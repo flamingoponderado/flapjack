@@ -365,3 +365,4 @@ val _ = emit "LOG2_TIMES2_1_typed" "LOG2_TIMES2_1";
 val _ = emit "BIT_11_typed" "BIT_11";
 val _ = emit "BIT_11_2_typed" "BIT_11_2";
 val _ = emit "C_BIT_11_typed" "C_BIT_11";
+val _ = emit "INJ_FAPPLY_FUPDATE_typed" "INJ_FAPPLY_FUPDATE";
