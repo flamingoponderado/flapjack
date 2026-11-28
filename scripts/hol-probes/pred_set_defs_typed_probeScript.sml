@@ -440,3 +440,12 @@ val _ = emit_exported "BIJ_DEF_typed" "BIJ_DEF";
 (* `PERMUTES` is an Overload in pred_setScript.sml:6263, not a DB entry. *)
 fun show_term label name tm = (print (label ^ "="); print_term tm; print "\n");
 val _ = show_term "PERMUTES_typed" "PERMUTES" ``\f (s:'a -> bool). BIJ f s s``;
+val _ = emit_exported "SUM_SET_DEF_typed" "SUM_SET_DEF";
+val _ = emit_exported "SUM_SET_THM_typed" "SUM_SET_THM";
+val _ = emit_exported "SUM_SET_EMPTY_typed" "SUM_SET_EMPTY";
+val _ = emit_exported "SUM_SET_SING_typed" "SUM_SET_SING";
+val _ = emit_exported "SUM_SET_INSERT_typed" "SUM_SET_INSERT";
+val _ = emit_exported "SUM_SET_SUBSET_LE_typed" "SUM_SET_SUBSET_LE";
+val _ = emit_exported "SUM_SET_IN_LE_typed" "SUM_SET_IN_LE";
+val _ = emit_exported "SUM_SET_DELETE_typed" "SUM_SET_DELETE";
+val _ = emit_exported "SUM_SET_UNION_typed" "SUM_SET_UNION";

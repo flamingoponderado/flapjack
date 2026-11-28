@@ -12869,6 +12869,9 @@ run_probe finite_map_defs_typed_probeScript.sml finite_map_defs_typed_probe.out 
 
 run_probe pred_set_defs_typed_probeScript.sml pred_set_defs_typed_probe.out \
   INJ_DEF_typed LINV_LO_typed LINV_OPT_def_typed SURJ_DEF_typed BIJ_DEF_typed PERMUTES_typed \
+  SUM_SET_DEF_typed SUM_SET_THM_typed SUM_SET_EMPTY_typed SUM_SET_SING_typed \
+  SUM_SET_INSERT_typed SUM_SET_SUBSET_LE_typed SUM_SET_IN_LE_typed \
+  SUM_SET_DELETE_typed SUM_SET_UNION_typed \
   "$hol_dir/src/pred_set/src/pred_setScript.sml" "$cake_dir/compiler/backend"
 
 run_probe bag_abbrev_typed_probeScript.sml bag_abbrev_typed_probe.out \
