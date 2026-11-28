@@ -10859,7 +10859,7 @@ run_probe misc_typed_probeScript.sml misc_typed_probe.out \
   ALL_DISTINCT_MAP_FST_enumerate_typed ORD_eq_0_typed \
   CHR_w2n_n2w_ORD_typed n2w_ORD_CHR_w2n_typed TAKE_DROP_SUBLIST_typed \
   CHR_w2n_n2w_ORD_simp_typed n2w_ORD_CHR_w2n_simp_typed MAX_LIST_intro_typed \
-  LOG2_TIMES2_1_typed \
+  LOG2_TIMES2_1_typed BIT_11_typed BIT_11_2_typed C_BIT_11_typed \
   "$cake_dir/misc/miscScript.sml" \
   "$cake_dir/misc"
 
@@ -12879,7 +12879,7 @@ run_probe bag_abbrev_typed_probeScript.sml bag_abbrev_typed_probe.out \
   "$hol_dir/src/bag/bagScript.sml" "$cake_dir/compiler/backend"
 
 run_probe hol_stdlib_tail_typed_probeScript.sml hol_stdlib_tail_typed_probe.out \
-  LEX_DEF_typed RPROD_DEF_typed OLEAST_def_typed OLEAST_INTRO_typed OPTREL_def_typed THE_DEF_typed LIST_REL_REPLICATE_same_typed locn_typed locs_typed merge_list_locs_def_typed sexp_typed TotOrder_imp_good_cmp_typed TotOrd_typed FOR_def_typed LOG2_def_typed LOG_exists_typed HEX_typed \
+  LEX_DEF_typed RPROD_DEF_typed OLEAST_def_typed OLEAST_INTRO_typed OPTREL_def_typed THE_DEF_typed LIST_REL_REPLICATE_same_typed locn_typed locs_typed merge_list_locs_def_typed sexp_typed TotOrder_imp_good_cmp_typed TotOrd_typed FOR_def_typed LOG2_def_typed LOG_exists_typed HEX_typed BIT_def_typed \
   "$hol_dir/src/coretypes/pairScript.sml" "$cake_dir/compiler/backend"
 
 

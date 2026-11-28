@@ -326,3 +326,6 @@ CHR_w2n_n2w_ORD_simp_typed=∀(c :char). CHR (w2n (n2w (ORD c) :word8)) = c
 n2w_ORD_CHR_w2n_simp_typed=∀(w :word8). (n2w (ORD (CHR (w2n w))) :word8) = w
 MAX_LIST_intro_typed=∀(ls :num list). (P :num -> bool) (0 :num) ∧ EVERY P ls ⇒ P (MAX_LIST ls)
 LOG2_TIMES2_1_typed=∀(n :num). (0 :num) < n ⇒ LOG2 ((2 :num) * n + (1 :num)) = LOG2 ((2 :num) * n)
+BIT_11_typed=∀(n :num) (m :num). BIT n = BIT m ⇔ n = m
+BIT_11_2_typed=∀(n :num) (m :num). (∀(z :num). z < (2 :num) ** MAX n m ⇒ (BIT n z ⇔ BIT m z)) ⇔ n = m
+C_BIT_11_typed=∀(n :num) (m :num). (∀(z :num). z ≤ LOG2 (MAX n m) ⇒ (BIT z n ⇔ BIT z m)) ⇔ n = m

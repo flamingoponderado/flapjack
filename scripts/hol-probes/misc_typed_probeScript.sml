@@ -362,3 +362,6 @@ val _ = emit "CHR_w2n_n2w_ORD_simp_typed" "CHR_w2n_n2w_ORD_simp";
 val _ = emit "n2w_ORD_CHR_w2n_simp_typed" "n2w_ORD_CHR_w2n_simp";
 val _ = emit "MAX_LIST_intro_typed" "MAX_LIST_intro";
 val _ = emit "LOG2_TIMES2_1_typed" "LOG2_TIMES2_1";
+val _ = emit "BIT_11_typed" "BIT_11";
+val _ = emit "BIT_11_2_typed" "BIT_11_2";
+val _ = emit "C_BIT_11_typed" "C_BIT_11";
