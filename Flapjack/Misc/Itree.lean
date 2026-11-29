@@ -2,6 +2,7 @@ module
 
 public import Flapjack.HolRef
 public import Mathlib.Data.List.Basic
+public import Mathlib.Order.FixedPoints
 
 @[expose] public section
 
@@ -1280,7 +1281,8 @@ theorem holStripTau_simps3 {α ε ρ : Type} (e : ε) (k : α → HolItree α ε
 /-- Original `strip_tau_inj`: the stripped observation is unique. -/
 @[hol "HOL/src/coalgebras/itreeTauScript.sml" "strip_tau_inj" 733]
 theorem holStripTau_inj {α ε ρ : Type} (t t' t'' : HolItree α ε ρ)
-    (h1 : HolStripTau t t') (h2 : HolStripTau t t'') : t' = t'' := by
+    (h : HolStripTau t t' ∧ HolStripTau t t'') : t' = t'' := by
+  obtain ⟨h1, h2⟩ := h
   induction h1 with
   | tau h' ih =>
     have h2' := holStripTau_tau_inv h2 rfl
@@ -1289,5 +1291,189 @@ theorem holStripTau_inj {α ε ρ : Type} (t t' t'' : HolItree α ε ρ)
     exact (holStripTau_vis_inv h2 rfl).symm
   | ret v =>
     exact (holStripTau_ret_inv h2 rfl).symm
+
+/-! ## Weak bisimulation: `itree_wbisim` -/
+
+/-- HOL `wbisim_functional_def` (`itreeTauScript.sml:748-757`): the functional
+    whose greatest fixed point is weak bisimilarity. -/
+def holWbisimFunctional {α ε ρ : Type} :
+    Set (HolItree α ε ρ × HolItree α ε ρ) →o Set (HolItree α ε ρ × HolItree α ε ρ) where
+  toFun R :=
+    {p | (∃ r, HolStripTau p.1 (ret r) ∧ HolStripTau p.2 (ret r)) ∨
+      (∃ (e : ε) (k k' : α → HolItree α ε ρ),
+        HolStripTau p.1 (vis e k) ∧ HolStripTau p.2 (vis e k') ∧
+          ∀ r, (k r, k' r) ∈ R) ∨
+      ∃ t t', p = (tau t, tau t') ∧ (t, t') ∈ R}
+  monotone' R S hRS := by
+    intro p hp
+    rcases hp with ⟨r, h1, h2⟩ | ⟨e, k, k', h1, h2, h3⟩ | ⟨t, t', he, h⟩
+    · exact Or.inl ⟨r, h1, h2⟩
+    · exact Or.inr (Or.inl ⟨e, k, k', h1, h2, fun r => hRS (h3 r)⟩)
+    · exact Or.inr (Or.inr ⟨t, t', he, hRS h⟩)
+
+/-- HOL `itree_wbisim` (`itreeTauScript.sml:740-746`): the greatest fixed
+    point of `wbisim_functional`. -/
+def HolWbisimSet {α ε ρ : Type} : Set (HolItree α ε ρ × HolItree α ε ρ) :=
+  (holWbisimFunctional (α := α) (ε := ε) (ρ := ρ)).gfp
+
+/-- Weak bisimilarity. -/
+def HolWbisim {α ε ρ : Type} (t t' : HolItree α ε ρ) : Prop :=
+  (t, t') ∈ HolWbisimSet
+
+/-- HOL `itree_wbisim_coind`: coinduction, from the functional's shape. -/
+theorem holWbisim_coind {α ε ρ : Type} (R : HolItree α ε ρ → HolItree α ε ρ → Prop)
+    (hR : ∀ t t', R t t' →
+      (∃ r, HolStripTau t (ret r) ∧ HolStripTau t' (ret r)) ∨
+      (∃ (e : ε) (k k' : α → HolItree α ε ρ),
+        HolStripTau t (vis e k) ∧ HolStripTau t' (vis e k') ∧ ∀ r, R (k r) (k' r)) ∨
+      ∃ t2 t3, t = tau t2 ∧ t' = tau t3 ∧ R t2 t3) :
+    ∀ t t', R t t' → HolWbisim t t' := by
+  intro t t' h
+  have hsub : {p : HolItree α ε ρ × HolItree α ε ρ | R p.1 p.2} ≤
+      holWbisimFunctional {p : HolItree α ε ρ × HolItree α ε ρ | R p.1 p.2} := by
+    intro p hp
+    rcases hR p.1 p.2 hp with ⟨r, h1, h2⟩ | ⟨e, k, k', h1, h2, h3⟩ | ⟨t2, t3, h1, h2, h3⟩
+    · exact Or.inl ⟨r, h1, h2⟩
+    · exact Or.inr (Or.inl ⟨e, k, k', h1, h2, fun r => h3 r⟩)
+    · exact Or.inr (Or.inr ⟨t2, t3, by rw [← h1, ← h2], h3⟩)
+  exact OrderHom.le_gfp (f := holWbisimFunctional) hsub h
+
+/-- HOL `itree_wbisim_cases`: the three shapes of a weak bisimulation. -/
+theorem holWbisim_cases {α ε ρ : Type} {t t' : HolItree α ε ρ}
+    (h : HolWbisim t t') :
+    (∃ r, HolStripTau t (ret r) ∧ HolStripTau t' (ret r)) ∨
+    (∃ (e : ε) (k k' : α → HolItree α ε ρ),
+      HolStripTau t (vis e k) ∧ HolStripTau t' (vis e k') ∧
+        ∀ r, HolWbisim (k r) (k' r)) ∨
+    ∃ t2 t3, t = tau t2 ∧ t' = tau t3 ∧ HolWbisim t2 t3 := by
+  have h' : (t, t') ∈ holWbisimFunctional HolWbisimSet := by
+    have hh : (t, t') ∈ HolWbisimSet := h
+    rw [HolWbisimSet, ← OrderHom.map_gfp] at hh
+    exact hh
+  rcases h' with ⟨r, h1, h2⟩ | ⟨e, k, k', h1, h2, h3⟩ | ⟨t2, t3, he, h3⟩
+  · exact Or.inl ⟨r, h1, h2⟩
+  · exact Or.inr (Or.inl ⟨e, k, k', h1, h2, fun r => h3 r⟩)
+  · have h1 : t = tau t2 := congrArg Prod.fst he
+    have h2 : t' = tau t3 := congrArg Prod.snd he
+    exact Or.inr (Or.inr ⟨t2, t3, h1, h2, h3⟩)
+
+/-- Original `itree_wbisim_refl`: weak bisimilarity is reflexive. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_wbisim_refl" 787]
+theorem holWbisim_refl {α ε ρ : Type} (t : HolItree α ε ρ) : HolWbisim t t := by
+  have h : ∀ t t' : HolItree α ε ρ, t = t' → HolWbisim t t' := by
+    intro t t' heq
+    subst heq
+    refine holWbisim_coind (R := fun x y => x = y) ?_ t t rfl
+    intro x y hxy
+    subst hxy
+    rcases itree_cases x with ⟨v, rfl⟩ | ⟨u, rfl⟩ | ⟨e, g, rfl⟩
+    · exact Or.inl ⟨v, HolStripTau.ret v, HolStripTau.ret v⟩
+    · exact Or.inr (Or.inr ⟨u, u, rfl, rfl, rfl⟩)
+    · exact Or.inr (Or.inl ⟨e, g, g, HolStripTau.vis e g, HolStripTau.vis e g,
+        fun r => rfl⟩)
+  exact h t t rfl
+
+/-- Original `itree_strong_bisimulation`: the strong bisimulation, where the
+    relation may be weakened by equality at every step. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_strong_bisimulation" 492]
+theorem holStrongBisimulation {α ε ρ : Type} (t1 t2 : HolItree α ε ρ) :
+    t1 = t2 ↔ ∃ R : HolItree α ε ρ → HolItree α ε ρ → Prop,
+      R t1 t2 ∧
+      (∀ x t, R (ret x) t → t = ret x) ∧
+      (∀ u t, R (tau u) t → ∃ v, t = tau v ∧ (R u v ∨ u = v)) ∧
+      (∀ a f t, R (vis a f) t → ∃ g, t = vis a g ∧ ∀ s, R (f s) (g s) ∨ f s = g s) := by
+  constructor
+  · intro h
+    subst h
+    refine ⟨fun x y => x = y, rfl, ?_, ?_, ?_⟩
+    · intro x t hxt
+      exact hxt.symm
+    · intro u t hut
+      exact ⟨u, hut.symm, Or.inr rfl⟩
+    · intro a f t hat
+      exact ⟨f, hat.symm, fun s => Or.inr rfl⟩
+  · rintro ⟨R, hR, h1, h2, h3⟩
+    rw [itree_bisimulation]
+    refine ⟨fun x y => R x y ∨ x = y, Or.inl hR, ?_, ?_, ?_⟩
+    · intro x t h
+      rcases h with h | h
+      · exact h1 x t h
+      · exact h.symm
+    · intro u t h
+      rcases h with h | h
+      · rcases h2 u t h with ⟨v, hv, hv'⟩
+        exact ⟨v, hv, hv'.elim (fun hr => Or.inl hr) (fun he => Or.inr he)⟩
+      · subst h
+        exact ⟨u, rfl, Or.inr rfl⟩
+    · intro a f t h
+      rcases h with h | h
+      · rcases h3 a f t h with ⟨g, hg, hg'⟩
+        exact ⟨g, hg, fun s =>
+          (hg' s).elim (fun hr => Or.inl hr) (fun he => Or.inr he)⟩
+      · subst h
+        exact ⟨f, rfl, fun s => Or.inr rfl⟩
+
+/-! ## `spin`: the ever-silent itree -/
+
+/-- HOL `spin` (`itreeTauScript.sml:1285-1286`): the ever-silent itree. -/
+def holSpin {α ε ρ : Type} : HolItree α ε ρ :=
+  holUnfold (fun _ => HolItreeNext.tau ()) ()
+
+/-- Original `spin`: `spin = Tau spin`. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "spin" 1289]
+theorem holSpin_eq {α ε ρ : Type} :
+    (holSpin (α := α) (ε := ε) (ρ := ρ)) = tau holSpin := by
+  apply ext_rep
+  funext path
+  cases path with
+  | nil => rfl
+  | cons y rest =>
+    cases y with
+    | none => rfl
+    | some a => rfl
+
+/-- Original `strip_tau_spin`: a tree with no non-silent observation is
+    `spin`. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "strip_tau_spin" 1297]
+theorem holStripTau_spin {α ε ρ : Type} (t : HolItree α ε ρ)
+    (h : ∀ t', ¬ HolStripTau t t') : t = holSpin := by
+  rw [itree_bisimulation]
+  refine ⟨fun x y => (∀ t', ¬ HolStripTau x t') ∧ y = holSpin,
+    ⟨h, rfl⟩, ?_, ?_, ?_⟩
+  · intro x t' hR
+    exact absurd (HolStripTau.ret x) (hR.1 (ret x))
+  · intro u t' hR
+    refine ⟨holSpin, hR.2.trans holSpin_eq, ?_, rfl⟩
+    intro t'' hsu
+    exact hR.1 t'' ((holStripTau_tau t'' u).mpr hsu)
+  · intro a f t' hR
+    exact absurd (HolStripTau.vis a f) (hR.1 (vis a f))
+
+/-- Original `spin_strip_tau`: nothing strips off `spin`. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "spin_strip_tau" 1315]
+theorem holSpin_strip_tau {α ε ρ : Type} (t : HolItree α ε ρ) :
+    ¬ HolStripTau (holSpin (α := α) (ε := ε) (ρ := ρ)) t := by
+  intro h
+  have aux : ∀ {s t : HolItree α ε ρ}, HolStripTau s t →
+      s = (holSpin (α := α) (ε := ε) (ρ := ρ)) → False := by
+    intro s t hs
+    induction hs with
+    | tau h' ih =>
+      intro hsp
+      apply ih
+      exact (itree_11.2.1 _ _).mp (hsp.trans holSpin_eq)
+    | vis e k =>
+      intro hsp
+      exact (itree_distinct.2.2 _ e k).symm (hsp.trans holSpin_eq)
+    | ret v =>
+      intro hsp
+      exact (itree_distinct.1 v _) (hsp.trans holSpin_eq)
+  exact aux h rfl
+
+/-- Original `Tau_INJ`: `Tau` is injective. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "Tau_INJ" 1391]
+theorem holTau_inj {α ε ρ : Type} :
+    Function.Injective (tau : HolItree α ε ρ → HolItree α ε ρ) :=
+  fun _ _ h => (itree_11.2.1 _ _).mp h
 
 end Flapjack

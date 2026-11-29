@@ -38,6 +38,8 @@ itree_bind_resp_wbisim_typed=∀(a :(α, β, γ) itree) (b :(α, β, γ) itree) 
 itree_iter_resp_wbisim_typed=∀(t :α) (k1 :α -> (β, γ, α + δ) itree) (k2 :α -> (β, γ, α + δ) itree). (∀(r :α). itree_wbisim (k1 r) (k2 r)) ⇒ itree_wbisim (itree_iter k1 t) (itree_iter k2 t)
 spin_typed=(spin :(α, β, γ) itree) = Tau (spin :(α, β, γ) itree)
 strip_tau_spin_typed=(∀(t' :(α, β, γ) itree). ¬strip_tau (t :(α, β, γ) itree) t') ⇒ t = (spin :(α, β, γ) itree)
+spin_strip_tau_typed=∀(t :(α, β, γ) itree). strip_tau (spin :(α, β, γ) itree) t ⇒ F
+Tau_INJ_typed=INJ (Tau :(α, β, γ) itree -> (α, β, γ) itree) 𝕌(:(α, β, γ) itree) 𝕌(:(α, β, γ) itree)
 untau_def_typed=(untau :(α, β, γ) itree -> (α, β, γ) itree$itree) = (itree_unfold (λ(t :(α, β, γ) itree). case some(t' :(α, β, γ) itree). strip_tau t t' of (NONE :(α, β, γ) itree option) => (Div' :(α, β, γ, (α, β, γ) itree) itree$itree_next) | SOME (Ret v :(α, β, γ) itree) => (Ret' v :(α, β, γ, (α, β, γ) itree) itree$itree_next) | SOME (Tau t') => (Div' :(α, β, γ, (α, β, γ) itree) itree$itree_next) | SOME (Vis e k) => (Vis' e k :(α, β, γ, (α, β, γ) itree) itree$itree_next)) :(α, β, γ) itree -> (α, β, γ) itree$itree)
 untau_IMP_wbisim_typed=∀(t :(α, β, γ) itree) (t' :(α, β, γ) itree). untau t = untau t' ⇒ itree_wbisim t t'
 wbisim_IMP_untau_typed=∀(t :(α, β, γ) itree) (t' :(α, β, γ) itree). itree_wbisim t t' ⇒ untau t = untau t'

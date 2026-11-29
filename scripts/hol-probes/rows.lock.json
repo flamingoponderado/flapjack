@@ -643,7 +643,7 @@
     {"bytes": 2996, "out": "inline_cake_bvi_probe.out", "rows": 1, "sha256": "4198b99e8942d88b585762b10d051f969efc110d9f671fe39c49265db7cd7ac2"},
     {"bytes": 1863, "out": "install_xor_word_probe.out", "rows": 1, "sha256": "fca19185336edbff3cc63bc09bcf2ef6469bf5ebac03dd2af17e8b973a1750a9"},
     {"bytes": 466, "out": "integer_division_probe.out", "rows": 2, "sha256": "559d33a09125041769b844746750d5a1e7e80319164e82b77d3d6faa59af7da7"},
-    {"bytes": 12286, "out": "itree_tau_typed_probe.out", "rows": 45, "sha256": "65ee49a09644434e4669209b60b7f47e5a65e5d6e34a045c486be24e0849790d"},
+    {"bytes": 12498, "out": "itree_tau_typed_probe.out", "rows": 47, "sha256": "386a5f9ce61cde693610bf49dcda03f41d9ec4a104fd0c8113b36af61e5d4ad0"},
     {"bytes": 1008, "out": "keep_annot_probe.out", "rows": 1, "sha256": "0e8bf163c41d6e8ca23c0abab93c800b6bd8776efabdd96291e35366f1036038"},
     {"bytes": 1008, "out": "keep_ident_probe.out", "rows": 1, "sha256": "bc97eea929af1b9e774eb34df94a042a8ec6ba2f1fb2a6e8ae5313d0d5725897"},
     {"bytes": 75, "out": "keep_kw_probe.out", "rows": 2, "sha256": "95504f40249189b9e583ccef958d4bba570b1cae1a408fc1a27ff9c4997749a7"},
