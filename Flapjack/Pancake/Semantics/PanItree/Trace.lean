@@ -219,4 +219,35 @@ theorem holTracePrefix0FunpowTau {σ : Type} {β : Type} (fs : HolFst σ) (n : N
   | succ k ih =>
       rw [Function.iterate_succ_apply', (holTracePrefix0Simps fs).2.1, ih]
 
+/-- HOL `lnil_def` (`pan_itreePropsScript.sml:376-377`, marked there as a
+    candidate move to `llistTheory`): the infinite lazy list of empty byte
+    lists. -/
+@[hol "cakeml/pancake/semantics/pan_itreePropsScript.sml" "lnil_def" 376]
+def holTraceLnil {α : Type} : HolLList (HolLList α) :=
+  lunfold (fun _ => some ((), (lnil : HolLList α))) ()
+
+/-- Every entry of `holTraceLnil` is the empty lazy list. -/
+theorem holTraceLnilStep {α : Type} (n : Nat) :
+    lunfoldStep (fun _ => some ((), (lnil : HolLList α))) () n =
+      some ((), (lnil : HolLList α)) := by
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+      simp only [lunfoldStep, ih, Option.bind]
+
+theorem holTraceLnilRep {α : Type} (n : Nat) :
+    (holTraceLnil (α := α)).rep n = some (lnil : HolLList α) := by
+  simp only [holTraceLnil, lunfold, holTraceLnilStep, Option.map_some]
+
+/-- HOL `lnil` (`pan_itreePropsScript.sml:380-383`): consing an empty list onto
+    the infinite list of empty lists changes nothing. -/
+@[hol "cakeml/pancake/semantics/pan_itreePropsScript.sml" "lnil" 380]
+theorem holTraceLnilCons {α : Type} :
+    lcons (lnil : HolLList α) (holTraceLnil (α := α)) = holTraceLnil := by
+  apply ext_of_rep
+  intro n
+  cases n with
+  | zero => simp [lcons, holTraceLnilRep]
+  | succ k => simp [lcons, holTraceLnilRep]
+
 end Flapjack
