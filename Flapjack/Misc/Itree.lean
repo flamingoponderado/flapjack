@@ -970,4 +970,324 @@ theorem holBind_assoc {α ε ρ δ γ : Type} (t : HolItree α ε δ)
     · subst heq
       exact ⟨f, rfl, fun s => Or.inr rfl⟩
 
+/-! ## Iteration: `itree_iter` -/
+
+/-- HOL `itree_iter_def` (`itreeTauScript.sml:649-659`): the one-step function
+    of the iteration. -/
+def holIterNext {α ε δ γ : Type} (body : δ → HolItree α ε (δ ⊕ γ)) :
+    HolItree α ε (δ ⊕ γ) → HolItreeNext α ε γ (HolItree α ε (δ ⊕ γ)) :=
+  fun u =>
+    match holFirstStep u with
+    | .ret (.inl seed') => .tau (body seed')
+    | .ret (.inr v) => .ret v
+    | .tau t' => .tau t'
+    | .vis e g => .vis e g
+
+/-- HOL `itree_iter` (`itreeTauScript.sml:649-659`). -/
+def holIter {α ε δ γ : Type} (body : δ → HolItree α ε (δ ⊕ γ)) (seed : δ) :
+    HolItree α ε γ :=
+  holUnfold (holIterNext body) (body seed)
+
+/-- The continuation of HOL's `itree_iter_thm`. -/
+def holIterK {α ε δ γ : Type} (body : δ → HolItree α ε (δ ⊕ γ)) :
+    δ ⊕ γ → HolItree α ε γ :=
+  fun x =>
+    match x with
+    | .inl a => tau (holIter body a)
+    | .inr b => ret b
+
+theorem holUnfold_iterNext {α ε δ γ : Type} (body : δ → HolItree α ε (δ ⊕ γ))
+    (t : HolItree α ε (δ ⊕ γ)) :
+    holUnfold (holIterNext body) t =
+      match holFirstStep t with
+      | .ret (.inl a) => tau (holIter body a)
+      | .ret (.inr b) => ret b
+      | .tau u => tau (holUnfold (holIterNext body) u)
+      | .vis e g => vis e (fun a => holUnfold (holIterNext body) (g a)) := by
+  cases hs : holFirstStep t with
+  | ret r =>
+    cases r with
+    | inl a =>
+      rw [holUnfold_eq]
+      simp only [holIterNext, hs]
+      rfl
+    | inr b =>
+      rw [holUnfold_eq]
+      simp only [holIterNext, hs]
+  | tau u =>
+    rw [holUnfold_eq]
+    simp only [holIterNext, hs]
+  | vis e g =>
+    rw [holUnfold_eq]
+    simp only [holIterNext, hs]
+
+/-- Original `itree_iter_thm`: the iteration as a bind. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_iter_thm" 661]
+theorem holIter_thm {α ε δ γ : Type} (body : δ → HolItree α ε (δ ⊕ γ))
+    (seed : δ) :
+    holIter body seed =
+      holBind (body seed)
+        (fun x => match x with
+          | .inl a => tau (holIter body a)
+          | .inr b => ret b) := by
+  have hk : (fun x => match x with
+        | .inl a => tau (holIter body a)
+        | .inr b => ret b) = holIterK body := rfl
+  rw [hk]
+  rw [itree_bisimulation]
+  refine ⟨fun x y => (∃ t, x = holUnfold (holIterNext body) t ∧
+      y = holBind t (holIterK body)) ∨ x = y,
+    Or.inl ⟨body seed, rfl, rfl⟩, ?_, ?_, ?_⟩
+  · intro x t'' h
+    rcases h with ⟨t, he1, he2⟩ | heq
+    · cases hs : holFirstStep t with
+      | ret r =>
+        cases r with
+        | inl a =>
+          rw [holUnfold_iterNext body t, hs] at he1
+          exact absurd he1 (itree_distinct.1 x _)
+        | inr b =>
+          rw [holUnfold_iterNext body t, hs] at he1
+          have hb := (itree_11.1 x b).mp he1
+          subst hb
+          rw [holBind_step t (holIterK body), hs] at he2
+          exact he2
+      | tau u =>
+        rw [holUnfold_iterNext body t, hs] at he1
+        exact absurd he1 (itree_distinct.1 x _)
+      | vis e g =>
+        rw [holUnfold_iterNext body t, hs] at he1
+        exact absurd he1 (itree_distinct.2.1 x e _)
+    · subst heq
+      rfl
+  · intro u t'' h
+    rcases h with ⟨t, he1, he2⟩ | heq
+    · cases hs : holFirstStep t with
+      | ret r =>
+        cases r with
+        | inl a =>
+          rw [holUnfold_iterNext body t, hs] at he1
+          rw [holBind_step t (holIterK body), hs] at he2
+          have hu := (itree_11.2.1 u (holIter body a)).mp he1
+          exact ⟨holIter body a, he2, Or.inr hu⟩
+        | inr b =>
+          rw [holUnfold_iterNext body t, hs] at he1
+          exact absurd he1.symm (itree_distinct.1 b u)
+      | tau u' =>
+        rw [holUnfold_iterNext body t, hs] at he1
+        rw [holBind_step t (holIterK body), hs] at he2
+        have hu := (itree_11.2.1 u (holUnfold (holIterNext body) u')).mp he1
+        exact ⟨holBind u' (holIterK body), he2, Or.inl ⟨u', hu, rfl⟩⟩
+      | vis e g =>
+        rw [holUnfold_iterNext body t, hs] at he1
+        exact absurd he1 (itree_distinct.2.2 u e _)
+    · subst heq
+      exact ⟨u, rfl, Or.inr rfl⟩
+  · intro a f t'' h
+    rcases h with ⟨t, he1, he2⟩ | heq
+    · cases hs : holFirstStep t with
+      | ret r =>
+        cases r with
+        | inl a' =>
+          rw [holUnfold_iterNext body t, hs] at he1
+          exact absurd he1.symm (itree_distinct.2.2 (holIter body a') a f)
+        | inr b =>
+          rw [holUnfold_iterNext body t, hs] at he1
+          exact absurd he1.symm (itree_distinct.2.1 b a f)
+      | tau u' =>
+        rw [holUnfold_iterNext body t, hs] at he1
+        exact absurd he1.symm
+          (itree_distinct.2.2 (holUnfold (holIterNext body) u') a f)
+      | vis e g =>
+        rw [holUnfold_iterNext body t, hs] at he1
+        rw [holBind_step t (holIterK body), hs] at he2
+        obtain ⟨he, hf⟩ := (itree_11.2.2 a f e
+          (fun s => holUnfold (holIterNext body) (g s))).mp he1
+        subst he
+        refine ⟨(fun s => holBind (g s) (holIterK body)), he2, ?_⟩
+        intro s
+        rw [hf]
+        exact Or.inl ⟨g s, rfl, rfl⟩
+    · subst heq
+      exact ⟨f, rfl, fun s => Or.inr rfl⟩
+
+/-! ## `strip_tau` -/
+
+/-- HOL `strip_tau` (`itreeTauScript.sml:699-703`): the first non-silent
+    observation of a tree, skipping any number of `Tau` steps. -/
+inductive HolStripTau {α ε ρ : Type} : HolItree α ε ρ → HolItree α ε ρ → Prop where
+  | tau {t t' : HolItree α ε ρ} : HolStripTau t t' → HolStripTau (tau t) t'
+  | vis (e : ε) (k : α → HolItree α ε ρ) : HolStripTau (vis e k) (vis e k)
+  | ret (v : ρ) : HolStripTau (ret v) (ret v)
+
+/-- HOL `strip_tau_cases`: the three ways a `strip_tau` step can be built. -/
+theorem holStripTau_cases {α ε ρ : Type} {t t' : HolItree α ε ρ}
+    (h : HolStripTau t t') :
+    (∃ u, t = tau u ∧ HolStripTau u t') ∨
+    (∃ (e : ε) (k : α → HolItree α ε ρ), t = vis e k ∧ t' = vis e k) ∨
+    (∃ v, t = ret v ∧ t' = ret v) := by
+  cases h with
+  | tau h' => exact Or.inl ⟨_, rfl, h'⟩
+  | vis e k => exact Or.inr (Or.inl ⟨e, k, rfl, rfl⟩)
+  | ret v => exact Or.inr (Or.inr ⟨v, rfl, rfl⟩)
+
+theorem holStripTau_not_tau_second {α ε ρ : Type} {t t' : HolItree α ε ρ}
+    (h : HolStripTau t t') :
+    ∀ u : HolItree α ε ρ, t' = tau u → False := by
+  induction h with
+  | tau h' ih =>
+    intro u hu
+    exact ih u hu
+  | vis e k =>
+    intro u hu
+    exact absurd hu.symm (itree_distinct.2.2 u e k)
+  | ret v =>
+    intro u hu
+    exact absurd hu.symm (itree_distinct.1 v u).symm
+
+theorem holStripTau_no_ret_vis {α ε ρ : Type} {t t' : HolItree α ε ρ}
+    (h : HolStripTau t t') :
+    ∀ (v : ρ) (e : ε) (k : α → HolItree α ε ρ),
+      t = ret v → t' = vis e k → False := by
+  induction h with
+  | tau h' ih =>
+    intro v e k h1 h2
+    exact absurd h1.symm (itree_distinct.1 v _)
+  | vis e0 k0 =>
+    intro v e k h1 h2
+    exact absurd h1.symm (itree_distinct.2.1 v e0 k0)
+  | ret v0 =>
+    intro v e k h1 h2
+    exact absurd h2 (itree_distinct.2.1 v0 e k)
+
+theorem holStripTau_no_vis_ret {α ε ρ : Type} {t t' : HolItree α ε ρ}
+    (h : HolStripTau t t') :
+    ∀ (v : ρ) (e : ε) (k : α → HolItree α ε ρ),
+      t = vis e k → t' = ret v → False := by
+  induction h with
+  | tau h' ih =>
+    intro v e k h1 h2
+    exact absurd h1 (itree_distinct.2.2 _ e k)
+  | vis e0 k0 =>
+    intro v e k h1 h2
+    exact absurd h2 (itree_distinct.2.1 v e0 k0).symm
+  | ret v0 =>
+    intro v e k h1 h2
+    exact absurd h1 (itree_distinct.2.1 v0 e k)
+
+theorem holStripTau_tau_inv {α ε ρ : Type} {u t' : HolItree α ε ρ}
+    (h : HolStripTau u t') {t : HolItree α ε ρ} (hu : u = tau t) :
+    HolStripTau t t' := by
+  rcases holStripTau_cases h with ⟨u0, h1, h'⟩ | ⟨e, k, h1, _⟩ | ⟨v, h1, _⟩
+  · have htu := (itree_11.2.1 u0 t).mp (h1.symm.trans hu)
+    subst htu
+    exact h'
+  · exact absurd (hu.symm.trans h1) (itree_distinct.2.2 t e k)
+  · exact absurd (hu.symm.trans h1) (itree_distinct.1 v t).symm
+
+theorem holStripTau_ret_inv {α ε ρ : Type} {t t' : HolItree α ε ρ}
+    (h : HolStripTau t t') {v : ρ} (h1 : t = ret v) : t' = ret v := by
+  rcases holStripTau_cases h with ⟨u, hu, _⟩ | ⟨e, k, h2, _⟩ | ⟨v0, h2, h3⟩
+  · exact absurd (h1.symm.trans hu) (itree_distinct.1 v u)
+  · exact absurd (h1.symm.trans h2) (itree_distinct.2.1 v e k)
+  · have hv : v = v0 := (itree_11.1 v v0).mp (h1.symm.trans h2)
+    subst hv
+    exact h3
+
+theorem holStripTau_vis_inv {α ε ρ : Type} {t t' : HolItree α ε ρ}
+    (h : HolStripTau t t') {e : ε} {k : α → HolItree α ε ρ}
+    (h1 : t = vis e k) : t' = vis e k := by
+  rcases holStripTau_cases h with ⟨u, hu, _⟩ | ⟨e0, k0, h2, h3⟩ | ⟨v, h2, _⟩
+  · exact absurd (h1.symm.trans hu) (itree_distinct.2.2 u e k).symm
+  · obtain ⟨he, hk⟩ := (itree_11.2.2 e k e0 k0).mp (h1.symm.trans h2)
+    rw [he, hk]
+    exact h3
+  · exact absurd (h1.symm.trans h2) (itree_distinct.2.1 v e k).symm
+
+theorem holStripTau_not_tau {α ε ρ : Type} (t' t : HolItree α ε ρ) :
+    ¬ HolStripTau t' (tau t) := by
+  intro h
+  exact holStripTau_not_tau_second h t rfl
+
+theorem holStripTau_ret_vis {α ε ρ : Type} (v : ρ) (e : ε)
+    (k : α → HolItree α ε ρ) : ¬ HolStripTau (ret v) (vis e k) := by
+  intro h
+  exact holStripTau_no_ret_vis h v e k rfl rfl
+
+theorem holStripTau_vis_ret {α ε ρ : Type} (v : ρ) (e : ε)
+    (k : α → HolItree α ε ρ) : ¬ HolStripTau (vis e k) (ret v) := by
+  intro h
+  exact holStripTau_no_vis_ret h v e k rfl rfl
+
+theorem holStripTau_tau {α ε ρ : Type} (t' t : HolItree α ε ρ) :
+    HolStripTau (tau t) t' ↔ HolStripTau t t' := by
+  constructor
+  · intro h
+    rcases holStripTau_cases h with ⟨u, hu, h'⟩ | ⟨e, k, h1, _⟩ | ⟨v, h1, _⟩
+    · have htu := (itree_11.2.1 t u).mp hu
+      subst htu
+      exact h'
+    · exact absurd h1 (itree_distinct.2.2 t e k)
+    · exact absurd h1 (itree_distinct.1 v t).symm
+  · intro h
+    exact HolStripTau.tau h
+
+/-- Original `strip_tau_simps`. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "strip_tau_simps" 705]
+theorem holStripTau_simps {α ε ρ δ ζ : Type} :
+    (∀ (t' t : HolItree α ε ρ), ¬ HolStripTau t' (tau t)) ∧
+    (∀ (v : ζ) (e : ε) (k : δ → HolItree δ ε ζ),
+      ¬ HolStripTau (ret v) (vis e k)) ∧
+    (∀ (v : ζ) (e : ε) (k : δ → HolItree δ ε ζ),
+      ¬ HolStripTau (vis e k) (ret v)) ∧
+    (∀ (t' t : HolItree α ε ρ), HolStripTau (tau t) t' ↔ HolStripTau t t') :=
+  ⟨holStripTau_not_tau, holStripTau_ret_vis, holStripTau_vis_ret, holStripTau_tau⟩
+
+/-- Original `strip_tau_simps2`. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "strip_tau_simps2" 721]
+theorem holStripTau_simps2 {α ε ρ : Type} (v v' : ρ) :
+    HolStripTau (ret v : HolItree α ε ρ) (ret v') ↔ v = v' := by
+  constructor
+  · intro h
+    rcases holStripTau_cases h with ⟨u, hu, _⟩ | ⟨e, k, h1, _⟩ | ⟨v0, h1, h2⟩
+    · exact absurd hu.symm (itree_distinct.1 v u).symm
+    · exact absurd h1.symm (itree_distinct.2.1 v e k).symm
+    · have hvv : v = v0 := (itree_11.1 v v0).mp h1
+      have hv' : v' = v0 := (itree_11.1 v' v0).mp h2
+      rw [hvv, hv']
+  · intro h
+    subst h
+    exact HolStripTau.ret v
+
+/-- Original `strip_tau_simps3`. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "strip_tau_simps3" 727]
+theorem holStripTau_simps3 {α ε ρ : Type} (e : ε) (k : α → HolItree α ε ρ)
+    (e' : ε) (k' : α → HolItree α ε ρ) :
+    HolStripTau (vis e k) (vis e' k') ↔ e = e' ∧ k = k' := by
+  constructor
+  · intro h
+    rcases holStripTau_cases h with ⟨u, hu, _⟩ | ⟨e0, k0, h1, h2⟩ | ⟨v, h1, _⟩
+    · exact absurd hu.symm (itree_distinct.2.2 u e k)
+    · obtain ⟨he, hk⟩ := (itree_11.2.2 e k e0 k0).mp h1
+      obtain ⟨he', hk'⟩ := (itree_11.2.2 e' k' e0 k0).mp h2
+      rw [he, he', hk, hk']
+      exact ⟨rfl, rfl⟩
+    · exact absurd h1.symm (itree_distinct.2.1 v e k)
+  · rintro ⟨he, hk⟩
+    rw [he, hk]
+    exact HolStripTau.vis e' k'
+
+/-- Original `strip_tau_inj`: the stripped observation is unique. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "strip_tau_inj" 733]
+theorem holStripTau_inj {α ε ρ : Type} (t t' t'' : HolItree α ε ρ)
+    (h1 : HolStripTau t t') (h2 : HolStripTau t t'') : t' = t'' := by
+  induction h1 with
+  | tau h' ih =>
+    have h2' := holStripTau_tau_inv h2 rfl
+    exact ih h2'
+  | vis e k =>
+    exact (holStripTau_vis_inv h2 rfl).symm
+  | ret v =>
+    exact (holStripTau_ret_inv h2 rfl).symm
+
 end Flapjack
