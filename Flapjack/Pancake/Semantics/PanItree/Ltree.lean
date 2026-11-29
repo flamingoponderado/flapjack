@@ -222,6 +222,67 @@ theorem holLtreeFunpowTau {σ : Type} {width : Nat} [NeZero width] {γ : Type}
       rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
       rw [holLtreeTau fs, ih]
 
+/-- HOL `ltree_not_Vis` (`pan_itreePropsScript.sml:22-35`): an `ltree`
+    observation is never a `Tau` iteration of a `Vis` node. -/
+@[hol "cakeml/pancake/semantics/pan_itreePropsScript.sml" "ltree_not_Vis" 22
+  (words_as_type_indexed_bitvec)]
+theorem holLtreeNotVis {σ : Type} {width : Nat} [NeZero width] {γ : Type}
+    (n : Nat) (e : HolFfiName × List (BitVec 8) × List (BitVec 8))
+    (k : γ → HolItree γ (HolFfiName × List (BitVec 8) × List (BitVec 8))
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width)))
+    (fs : HolFst σ)
+    (t : HolItree
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+      (HolFfiName × List (BitVec 8) × List (BitVec 8))
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width))) :
+    holLtree (γ := γ) fs t ≠ (tau^[n]) (vis e k) := by
+  induction n generalizing fs t with
+  | zero =>
+      rcases itree_cases t with ⟨r, rfl⟩ | ⟨u, rfl⟩ | ⟨a, g, rfl⟩
+      · rw [holLtreeRet]
+        exact itree_distinct.2.1 r _ _
+      · rw [holLtreeTau]
+        exact itree_distinct.2.2 _ _ _
+      · obtain ⟨s, c, ws⟩ := a
+        rw [(holLtreeSimps (γ₁ := γ) (γ₂ := γ) (γ₃ := γ) fs).2.2]
+        cases h : fs.1 s fs.2 c ws with
+        | ret fs' ws' =>
+            dsimp only
+            split_ifs with hlen
+            · exact itree_distinct.2.2 _ _ _
+            · exact itree_distinct.2.2 _ _ _
+        | final outcome =>
+            dsimp only
+            exact itree_distinct.2.2 _ _ _
+  | succ m ih =>
+      rcases itree_cases t with ⟨r, rfl⟩ | ⟨u, rfl⟩ | ⟨a, g, rfl⟩
+      · rw [holLtreeRet, Function.iterate_succ_apply']
+        exact itree_distinct.1 r _
+      · rw [holLtreeTau, Function.iterate_succ_apply']
+        intro hh
+        exact ih fs u ((itree_11.2.1 _ _).mp hh)
+      · obtain ⟨s, c, ws⟩ := a
+        rw [(holLtreeSimps (γ₁ := γ) (γ₂ := γ) (γ₃ := γ) fs).2.2,
+          Function.iterate_succ_apply']
+        cases h : fs.1 s fs.2 c ws with
+        | ret fs' ws' =>
+            dsimp only
+            split_ifs with hlen
+            · intro hh
+              exact ih (fs.1, fs') (g (.inl (.inr ws')))
+                ((itree_11.2.1 _ _).mp hh)
+            · intro hh
+              exact ih fs (g (.inl (.inl .failed)))
+                ((itree_11.2.1 _ _).mp hh)
+        | final outcome =>
+            dsimp only
+            intro hh
+            exact ih fs (g (.inl (.inl outcome)))
+              ((itree_11.2.1 _ _).mp hh)
+
 /-- HOL `div_Tau` (`pan_itreeSemScript.sml:1622-1629`): divergence is
     invariant under a leading `Tau`. -/
 @[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "div_Tau" 1622
