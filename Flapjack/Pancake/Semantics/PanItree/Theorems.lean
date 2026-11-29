@@ -21,7 +21,7 @@ injectivity and disjointness lemmas.
 
 namespace Flapjack
 
-open Flapjack.Pancake.PanLang (MlS ShapeHOL ExpHOL ProgHOL)
+open Flapjack.Pancake.PanLang (MlS ShapeHOL ExpHOL ProgHOL sizeOfShapeWithContextHOL)
 
 /-! Canonical finite-map witness for this module's `fmap_as_finite_support`
 qualifiers: re-exported from the owning carrier module `BState` so that the
@@ -834,5 +834,102 @@ theorem holMrecStore32 {width : Nat} [NeZero width] {β : Type}
                   | nStruct name fields => simp only [holMrec_simps_ret]
       | rStruct fields => simp only [holMrec_simps_ret]
       | nStruct name fields => simp only [holMrec_simps_ret]
+
+/-- HOL `mrec_prog_triv` (`pan_itreeSemScript.sml:1352-1360`): the trivial
+    programs finish immediately. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_prog_triv" 1352
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem holMrecProgTriv {width : Nat} [NeZero width] {β γ δ ε ζ : Type}
+    (tag text : MlS) (state : PanBStateFiniteExact width) :
+    (hProgMrec (β := β) ProgHOL.skip state = ret (.inr (none, state))) ∧
+    (hProgMrec (β := γ) ProgHOL.break state = ret (.inr (some .break, state))) ∧
+    (hProgMrec (β := δ) ProgHOL.tick state = ret (.inr (none, state))) ∧
+    (hProgMrec (β := ε) (ProgHOL.annot tag text) state = ret (.inr (none, state))) ∧
+    (hProgMrec (β := ζ) ProgHOL.continue state =
+      ret (.inr (some .continue, state))) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · rw [hProgMrec]
+    rw [show hProg (β := β) (ProgHOL.skip, state) = ret (.inr (none, state)) from rfl]
+    rw [holMrec_simps_ret]
+  · rw [hProgMrec]
+    rw [show hProg (β := γ) (ProgHOL.break, state) =
+        ret (.inr (some .break, state)) from rfl]
+    rw [holMrec_simps_ret]
+  · rw [hProgMrec]
+    rw [show hProg (β := δ) (ProgHOL.tick, state) = ret (.inr (none, state)) from rfl]
+    rw [holMrec_simps_ret]
+  · rw [hProgMrec]
+    rw [show hProg (β := ε) (ProgHOL.annot tag text, state) =
+        ret (.inr (none, state)) from rfl]
+    rw [holMrec_simps_ret]
+  · rw [hProgMrec]
+    rw [show hProg (β := ζ) (ProgHOL.continue, state) =
+        ret (.inr (some .continue, state)) from rfl]
+    rw [holMrec_simps_ret]
+
+/-- HOL `mrec_Return` (`pan_itreeSemScript.sml:1362-1372`): a `Return`
+    evaluates its expression and, when the value is small enough, finishes
+    with `SOME (Return value)` and emptied locals. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_Return" 1362
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem holMrecReturn {width : Nat} [NeZero width] {β : Type}
+    (expression : ExpHOL width) (state : PanBStateFiniteExact width)
+    [DecidablePred state.memaddrs] :
+    hProgMrec (β := β) (ProgHOL.return expression) state =
+      ret (.inr (match evalBStateHOLFinite state expression with
+      | none => (some .error, state)
+      | some value =>
+          if sizeOfShapeWithContextHOL state.structs (shapeOfHOLExact value) ≤ 32 then
+            (some (.returned value), emptyLocalsBState state)
+          else (some .error, state))) := by
+  rw [hProgMrec]
+  rw [show hProg (β := β) (ProgHOL.return expression, state) =
+      hProgReturn expression state from rfl]
+  rw [hProgReturn]
+  simp only [evalBStateHOLFinite_classical, holIteClassical]
+  cases hd : @evalBStateHOLFinite width _ state
+      (fun a => Classical.propDecidable (state.memaddrs a)) expression with
+  | none => simp only [holMrec_simps_ret]
+  | some value =>
+      by_cases hs : sizeOfShapeWithContextHOL state.structs (shapeOfHOLExact value) ≤ 32
+      · simp only [hs, ite_true, holMrec_simps_ret]
+      · simp only [hs, ite_false, holMrec_simps_ret]
+
+/-- HOL `mrec_Raise` (`pan_itreeSemScript.sml:1374-1384`): a `Raise` looks up
+    the exception shape, evaluates the value and, when the shapes match and the
+    value is small enough, finishes with `SOME (Exception eid value)`. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_Raise" 1374
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem holMrecRaise {width : Nat} [NeZero width] {β : Type}
+    (exceptionId : MlS) (expression : ExpHOL width) (state : PanBStateFiniteExact width)
+    [DecidablePred state.memaddrs] :
+    hProgMrec (β := β) (ProgHOL.raise exceptionId expression) state =
+      ret (.inr (match (state.eshapes.lookup exceptionId,
+          evalBStateHOLFinite state expression) with
+      | (some shape, some value) =>
+          if shapeEqHOL (shapeOfHOLExact value) shape ∧
+              sizeOfShapeWithContextHOL state.structs (shapeOfHOLExact value) ≤ 32 then
+            (some (.exception exceptionId value), emptyLocalsBState state)
+          else (some .error, state)
+      | _ => (some .error, state))) := by
+  rw [hProgMrec]
+  rw [show hProg (β := β) (ProgHOL.raise exceptionId expression, state) =
+      hProgRaise exceptionId expression state from rfl]
+  rw [hProgRaise]
+  simp only [evalBStateHOLFinite_classical, holIteClassical]
+  cases hl : state.eshapes.lookup exceptionId with
+  | none => simp only [holMrec_simps_ret]
+  | some shape =>
+      cases he : @evalBStateHOLFinite width _ state
+          (fun a => Classical.propDecidable (state.memaddrs a)) expression with
+      | none => simp only [holMrec_simps_ret]
+      | some value =>
+          by_cases hc : (shapeEqHOL (shapeOfHOLExact value) shape ∧
+              sizeOfShapeWithContextHOL state.structs (shapeOfHOLExact value) ≤ 32)
+          · simp only [hc, and_true, ite_true, holMrec_simps_ret]
+          · simp only [hc, ite_false, holMrec_simps_ret]
 
 end Flapjack
