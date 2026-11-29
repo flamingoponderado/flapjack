@@ -250,4 +250,73 @@ theorem holTraceLnilCons {α : Type} :
   | zero => simp [lcons, holTraceLnilRep]
   | succ k => simp [lcons, holTraceLnilRep]
 
+/-- The spin's root observation is a `Tau`, since `spin = Tau spin`. -/
+theorem holFirstStep_spin {α ε ρ : Type} :
+    holFirstStep (holSpin (α := α) (ε := ε) (ρ := ρ)) =
+      HolItreeNext.tau (holSpin (α := α) (ε := ε) (ρ := ρ)) := by
+  conv_lhs => rw [holSpin_eq]
+  exact holFirstStep_tau holSpin
+
+/-- HOL `trace_prefix_spin` (`pan_itreePropsScript.sml:388-401`): a diverging
+    tree produces no FFI trace. -/
+@[hol "cakeml/pancake/semantics/pan_itreePropsScript.sml" "trace_prefix_spin" 388
+  (words_as_type_indexed_bitvec)]
+theorem holTracePrefixSpin {σ : Type} {width : Nat} [NeZero width] (fs : HolFst σ) :
+    holTracePrefix fs
+        (holSpin : HolItree
+          ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+            (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+          (HolFfiName × List (BitVec 8) × List (BitVec 8))
+          ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+            (Option (PanSemResultExact width) × PanBStateFiniteExact width))) =
+      (lnil : HolLList HolIoEvent) := by
+  rw [holTracePrefix]
+  rw [lflatten_eq_lnil]
+  apply every_coind (P := fun x => x = (lnil : HolLList HolIoEvent))
+    (Q := fun ll => ll = holTraceLnil (α := HolIoEvent))
+  · intro hd t ht
+    have h1 : lcons hd t = lcons (lnil : HolLList HolIoEvent) holTraceLnil :=
+      ht.trans holTraceLnilCons.symm
+    exact ⟨(lcons_inj h1).1, (lcons_inj h1).2⟩
+  · rw [holTraceLnil]
+    rw [lunfold_bisimulation]
+    refine ⟨fun y1 (_ : Unit) =>
+      y1.2 = (holSpin : HolItree (PanItreePayload width)
+        (HolFfiName × List (BitVec 8) × List (BitVec 8))
+        (PanItreePayload width)), rfl, ?_⟩
+    intro y1 y2 hy
+    rw [hy]
+    refine Or.inr ⟨lnil, (y1.1, holSpin), (), ?_, ?_, ?_⟩
+    · simp only [holFirstStep_spin]
+    · rfl
+    · rfl
+
+/-- HOL `trace_prefix0_spin` (`pan_itreePropsScript.sml:447-459`): the
+    collapsed-answer trace of a diverging tree is empty. -/
+@[hol "cakeml/pancake/semantics/pan_itreePropsScript.sml" "trace_prefix0_spin" 447]
+theorem holTracePrefix0Spin {σ β : Type} (fs : HolFst σ) :
+    holTracePrefix0 fs
+        (holSpin : HolItree (HolFfiOutcome ⊕ List (BitVec 8))
+          (HolFfiName × List (BitVec 8) × List (BitVec 8)) β) =
+      (lnil : HolLList HolIoEvent) := by
+  rw [holTracePrefix0]
+  rw [lflatten_eq_lnil]
+  apply every_coind (P := fun x => x = (lnil : HolLList HolIoEvent))
+    (Q := fun ll => ll = holTraceLnil (α := HolIoEvent))
+  · intro hd t ht
+    have h1 : lcons hd t = lcons (lnil : HolLList HolIoEvent) holTraceLnil :=
+      ht.trans holTraceLnilCons.symm
+    exact ⟨(lcons_inj h1).1, (lcons_inj h1).2⟩
+  · rw [holTraceLnil]
+    rw [lunfold_bisimulation]
+    refine ⟨fun y1 (_ : Unit) =>
+      y1.2 = (holSpin : HolItree (HolFfiOutcome ⊕ List (BitVec 8))
+        (HolFfiName × List (BitVec 8) × List (BitVec 8)) β), rfl, ?_⟩
+    intro y1 y2 hy
+    rw [hy]
+    refine Or.inr ⟨lnil, (y1.1, holSpin), (), ?_, ?_, ?_⟩
+    · simp only [holFirstStep_spin]
+    · rfl
+    · rfl
+
 end Flapjack
