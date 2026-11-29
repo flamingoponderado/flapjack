@@ -23,6 +23,45 @@ namespace Flapjack
 
 open Flapjack.Pancake.PanLang (MlS ShapeHOL ExpHOL ProgHOL)
 
+/-! ### Rendering note: the evaluator's decidability instance
+
+The statement handlers (`hProgAssign`, `hProgStore`, ...) are defined under
+`letI := Classical.propDecidable`, so their `eval` occurrences carry that
+instance, while a theorem statement that mentions `evalBStateHOLFinite` carries
+the ambient `[DecidablePred state.memaddrs]`.  The two instances are
+propositionally equal (`Decidable` is a subsingleton), and the lemmas below
+normalise the handler side to the classical instance so the proofs can rewrite
+syntactically.  They are untagged Lean-side helpers. -/
+
+/-- The ambient decidability instance of `evalBStateHOLFinite` agrees with the
+    one the handlers use. -/
+theorem evalBStateHOLFinite_classical {width : Nat} [NeZero width]
+    (state : PanBStateFiniteExact width) [h : DecidablePred state.memaddrs]
+    (expression : ExpHOL width) :
+    evalBStateHOLFinite state expression =
+      @evalBStateHOLFinite width _ state
+        (fun a => Classical.propDecidable (state.memaddrs a)) expression := by
+  simp only [evalBStateHOLFinite_eq_toExact]
+  congr 1
+
+/-- `List.mapM` at the classical instance: the handlers evaluate the
+    argument list with `Classical.propDecidable`, the statements with the
+    ambient instance. -/
+theorem holMapMEvalClassical {width : Nat} [NeZero width]
+    (state : PanBStateFiniteExact width) [h : DecidablePred state.memaddrs]
+    (arguments : List (ExpHOL width)) :
+    arguments.mapM (evalBStateHOLFinite state) =
+      arguments.mapM (fun e => @evalBStateHOLFinite width _ state
+        (fun a => Classical.propDecidable (state.memaddrs a)) e) := by
+  congr 1
+  funext e
+  exact evalBStateHOLFinite_classical state e
+
+/-- `if` is independent of the `Decidable` instance. -/
+theorem holIteClassical {α : Type} (c : Prop) [h : Decidable c] (a b : α) :
+    @ite α c h a b = @ite α c (Classical.propDecidable c) a b := by
+  rw [Subsingleton.elim h (Classical.propDecidable c)]
+
 /-- HOL `FUNPOW_Ret_simp2` (`pan_itreeSemScript.sml:897-902`): a `Tau`
     iteration equals a `Ret` exactly when the count is zero.  As in the typed
     capture the two conjuncts carry independent answer/event types (only the
@@ -485,5 +524,70 @@ theorem holMrecRetINR {width : Nat} [NeZero width] {β : Type}
           · exact absurd hr (itree_distinct.2.1 x _ _).symm
           · exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
       · exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+
+/-- HOL `mrec_Assign` (`pan_itreeSemScript.sml:1132-1143`): the `mrec`
+    image of an assignment evaluates the expression once and either updates the
+    variable or returns `Error`. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_Assign" 1132
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem holMrecAssign {width : Nat} [NeZero width] {β : Type}
+    (kind : VarKind) (name : MlS) (value : ExpHOL width)
+    (state : PanBStateFiniteExact width) [DecidablePred state.memaddrs] :
+    hProgMrec (β := β) (ProgHOL.assign kind name value) state =
+      (match evalBStateHOLFinite state value with
+      | none => ret (.inr (some .error, state))
+      | some value' =>
+          ret (.inr (if isValidValueBState state kind name value' then
+              (none, setKvarBState kind name value' state)
+            else (some .error, state)))) := by
+  rw [hProgMrec]
+  rw [show hProg (β := β) (ProgHOL.assign kind name value, state) =
+      hProgAssign kind name value state from rfl]
+  rw [hProgAssign]
+  simp only [evalBStateHOLFinite_classical, holIteClassical]
+  cases h : @evalBStateHOLFinite width _ state
+      (fun a => Classical.propDecidable (state.memaddrs a)) value with
+  | none => simp only [holMrec_simps_ret]
+  | some value' =>
+      cases h2 : isValidValueBState state kind name value' with
+      | true => simp only [h2, ite_true, holMrec_simps_ret]
+      | false => simp only [h2, Bool.false_eq_true, ite_false, holMrec_simps_ret]
+
+/-- HOL `mrec_Primitive` (`pan_itreeSemScript.sml:1145-1158`): the `mrec`
+    image of a primitive operation evaluates the arguments, runs `pan_primop`
+    and either updates the local or returns `Error`. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_Primitive" 1145
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem holMrecPrimitive {width : Nat} [NeZero width] {β : Type}
+    (name : MlS) (operation : PrimOp) (arguments : List (ExpHOL width))
+    (state : PanBStateFiniteExact width) [DecidablePred state.memaddrs] :
+    hProgMrec (β := β) (ProgHOL.primitive name operation arguments) state =
+      ret (.inr (match arguments.mapM (evalBStateHOLFinite state) with
+      | none => (some .error, state)
+      | some values =>
+          match panPrimopHOLExact operation values with
+          | none => (some .error, state)
+          | some value =>
+              if isValidValueBState state .local name value then
+                (none, setVarBState name value state)
+              else (some .error, state))) := by
+  rw [hProgMrec]
+  rw [show hProg (β := β) (ProgHOL.primitive name operation arguments, state) =
+      hProgPrimitive name operation arguments state from rfl]
+  rw [hProgPrimitive]
+  simp only [holIteClassical, holMapMEvalClassical]
+  cases h : List.mapM (fun e => @evalBStateHOLFinite width _ state
+      (fun a => Classical.propDecidable (state.memaddrs a)) e) arguments with
+  | none => simp only [holMrec_simps_ret]
+  | some values =>
+      cases h2 : panPrimopHOLExact operation values with
+      | none => simp only [h2, holMrec_simps_ret]
+      | some value =>
+          cases h3 : isValidValueBState state .local name value with
+          | true => simp only [h2, h3, ite_true, holMrec_simps_ret]
+          | false =>
+              simp only [h2, h3, Bool.false_eq_true, ite_false, holMrec_simps_ret]
 
 end Flapjack

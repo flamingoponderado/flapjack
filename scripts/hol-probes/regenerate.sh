@@ -2403,6 +2403,8 @@ run_probe pan_itree_defs_typed_probeScript.sml pan_itree_defs_typed_probe.out \
   FUNPOW_Tau_Vis_eq_simp_typed FUNPOW_Vis_strip_typed FUNPOW_Vis_simp_typed \
   bind_FUNPOW_Vis_typed itree_bind_cases_typed mrec_FUNPOW_Ret_INR_typed \
   ltree_simps_typed nondiv_eq_Ret_typed div_Tau_typed div_Ret_typed \
+  mrec_Assign_typed mrec_Primitive_typed mrec_Store_typed \
+  mrec_StoreByte_typed mrec_Store32_typed \
   "$cake_dir/pancake/semantics/pan_itreeSemScript.sml"
 run_probe itree_tau_typed_probeScript.sml itree_tau_typed_probe.out \
   path_ok_def_typed itree_rep_ok_def_typed Ret_rep_def_typed \
