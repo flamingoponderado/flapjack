@@ -4586,6 +4586,7 @@ import Flapjack.Misc.Permutes
 import Flapjack.Misc.SetSum
 import Flapjack.Misc.TestBit
 import Flapjack.Misc.FiniteMapRange
+import Flapjack.Misc.MapKeysBij
 import Flapjack.Misc.Sptree.Range
 import Flapjack.Misc.Sptree.RangeDelete
 import Flapjack.Misc.Sptree.EqShape

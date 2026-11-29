@@ -10860,7 +10860,7 @@ run_probe misc_typed_probeScript.sml misc_typed_probe.out \
   CHR_w2n_n2w_ORD_typed n2w_ORD_CHR_w2n_typed TAKE_DROP_SUBLIST_typed \
   CHR_w2n_n2w_ORD_simp_typed n2w_ORD_CHR_w2n_simp_typed MAX_LIST_intro_typed \
   LOG2_TIMES2_1_typed BIT_11_typed BIT_11_2_typed C_BIT_11_typed \
-  INJ_FAPPLY_FUPDATE_typed \
+  INJ_FAPPLY_FUPDATE_typed BIJ_FLOOKUP_MAP_KEYS_typed \
   "$cake_dir/misc/miscScript.sml" \
   "$cake_dir/misc"
 

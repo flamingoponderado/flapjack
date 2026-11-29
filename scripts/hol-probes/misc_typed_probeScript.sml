@@ -366,3 +366,4 @@ val _ = emit "BIT_11_typed" "BIT_11";
 val _ = emit "BIT_11_2_typed" "BIT_11_2";
 val _ = emit "C_BIT_11_typed" "C_BIT_11";
 val _ = emit "INJ_FAPPLY_FUPDATE_typed" "INJ_FAPPLY_FUPDATE";
+val _ = emit "BIJ_FLOOKUP_MAP_KEYS_typed" "BIJ_FLOOKUP_MAP_KEYS";
