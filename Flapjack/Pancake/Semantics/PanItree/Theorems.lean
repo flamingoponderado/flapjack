@@ -21,6 +21,8 @@ injectivity and disjointness lemmas.
 
 namespace Flapjack
 
+open Flapjack.Pancake.PanLang (MlS ShapeHOL ExpHOL ProgHOL)
+
 /-- HOL `FUNPOW_Ret_simp2` (`pan_itreeSemScript.sml:897-902`): a `Tau`
     iteration equals a `Ret` exactly when the count is zero.  As in the typed
     capture the two conjuncts carry independent answer/event types (only the
@@ -332,5 +334,156 @@ theorem holItreeBindCases {α β γ δ : Type} (t : HolItree α β δ)
     · rw [ht, ht', holBind_funpow, holBind_ret]
     · rw [ht, ht', holBind_funpow, holBind_thm.2.2]
     · rw [ht, ht', holBind_spin]
+
+/-! ### The `mrec` result shape
+
+HOL's `mrec_Ret_INR` shows that an interpreter tree observed as a `Ret` can only
+carry an internal result (`INR`): every handler either returns `Ret (INR …)` or
+observes a `Vis` step, whose `mrec` image is a `Tau`/`Vis` tree. -/
+
+/-- A `mrec` tree is a `Ret` exactly when its input tree is: the other root
+    observations give `Tau`/`Vis` trees by `holMrec_simps`. -/
+theorem holMrecRetElim {α β γ δ : Type} (rh : β → HolItree α (β ⊕ γ) α)
+    (t : HolItree α (β ⊕ γ) δ) (x : δ) (h : holMrec rh t = ret x) :
+    ∃ r, t = ret r ∧ x = r := by
+  rcases itree_cases t with ⟨r, rfl⟩ | ⟨u, rfl⟩ | ⟨e, g, rfl⟩
+  · exact ⟨r, rfl, ((itree_11.1 r x).mp ((holMrec_simps_ret rh r).symm.trans h)).symm⟩
+  · rw [holMrec_simps_tau] at h
+    exact absurd h (itree_distinct.1 x _).symm
+  · cases e with
+    | inl d =>
+        rw [holMrec_simps_vis_inl] at h
+        exact absurd h (itree_distinct.1 x _).symm
+    | inr e' =>
+        rw [holMrec_simps_vis_inr] at h
+        exact absurd h (itree_distinct.2.1 x e' _).symm
+
+/-- HOL `mrec_Ret_INR` (`pan_itreeSemScript.sml:793-809`): a `Ret` observation
+    of the interpreter tree carries an internal result. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_Ret_INR" 793
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem holMrecRetINR {width : Nat} [NeZero width] {β : Type}
+    (program : ProgHOL width) (state : PanBStateFiniteExact width)
+    (x : β ⊕ (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+    (h : hProgMrec (β := β) program state = ret x) :
+    ∃ y : Option (PanSemResultExact width) × PanBStateFiniteExact width, x = .inr y := by
+  obtain ⟨r, hr, rfl⟩ := holMrecRetElim
+    (fun step => hProg (β := HolFfiOutcome ⊕ List (BitVec 8)) step)
+    (hProg (β := β) (program, state)) x h
+  cases program with
+  | skip =>
+      simp only [hProg] at hr
+      exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+  | annot tag text =>
+      simp only [hProg] at hr
+      exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+  | «break» =>
+      simp only [hProg] at hr
+      exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+  | «continue» =>
+      simp only [hProg] at hr
+      exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+  | tick =>
+      simp only [hProg] at hr
+      exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+  | assign kind name value =>
+      simp only [hProg, hProgAssign] at hr
+      repeat (split at hr)
+      all_goals exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+  | primitive name operation args =>
+      simp only [hProg, hProgPrimitive] at hr
+      repeat (split at hr)
+      all_goals exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+  | store address value =>
+      simp only [hProg, hProgStore] at hr
+      repeat (split at hr)
+      all_goals exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+  | store32 address value =>
+      simp only [hProg, hProgStore32] at hr
+      repeat (split at hr)
+      all_goals exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+  | storeByte address value =>
+      simp only [hProg, hProgStoreByte] at hr
+      repeat (split at hr)
+      all_goals exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+  | raise exception value =>
+      simp only [hProg, hProgRaise] at hr
+      repeat (split at hr)
+      all_goals exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+  | «return» value =>
+      simp only [hProg, hProgReturn] at hr
+      repeat (split at hr)
+      all_goals exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+  | dec name shape value body =>
+      simp only [hProg, hProgDec] at hr
+      repeat (split at hr)
+      · exact absurd hr (itree_distinct.2.1 x _ _).symm
+      · exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+      · exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+  | seq first second =>
+      simp only [hProg, hProgSeq] at hr
+      exact absurd hr (itree_distinct.2.1 x _ _).symm
+  | ite condition thenBranch elseBranch =>
+      simp only [hProg, hProgCond] at hr
+      repeat (split at hr)
+      · exact absurd hr (itree_distinct.2.1 x _ _).symm
+      · exact absurd hr (itree_distinct.2.1 x _ _).symm
+      · exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+  | «while» guard body =>
+      simp only [hProg, hProgWhile] at hr
+      rw [holIter_thm] at hr
+      repeat (split at hr)
+      · rw [holBind_thm.2.2] at hr
+        exact absurd hr (itree_distinct.2.1 x _ _).symm
+      · rw [holBind_thm.1] at hr
+        simp only [] at hr
+        exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+      · rw [holBind_thm.1] at hr
+        simp only [] at hr
+        exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+  | call info name args =>
+      simp only [hProg, hProgCall] at hr
+      repeat (split at hr)
+      · exact absurd hr (itree_distinct.2.1 x _ _).symm
+      · exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+      · exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+  | decCall name shape function args body =>
+      simp only [hProg, hProgDecCall] at hr
+      repeat (split at hr)
+      · exact absurd hr (itree_distinct.2.1 x _ _).symm
+      · exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+      · exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+  | extCall function confPtr confLen arrayPtr arrayLen =>
+      simp only [hProg, hProgExtCall] at hr
+      repeat (split at hr)
+      · exact absurd hr (itree_distinct.2.1 x _ _).symm
+      · exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+      · exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+      · exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+  | shMemLoad size kind name address =>
+      simp only [hProg, hProgShMemLoad] at hr
+      split at hr
+      · split at hr
+        · split at hr
+          · split at hr
+            · exact absurd hr (itree_distinct.2.1 x _ _).symm
+            · exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+          · split at hr
+            · exact absurd hr (itree_distinct.2.1 x _ _).symm
+            · exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+        · exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+      · exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+  | shMemStore size address value =>
+      simp only [hProg, hProgShMemStore] at hr
+      split at hr
+      · split at hr
+        · split at hr
+          · exact absurd hr (itree_distinct.2.1 x _ _).symm
+          · exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+        · split at hr
+          · exact absurd hr (itree_distinct.2.1 x _ _).symm
+          · exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
+      · exact ⟨_, ((itree_11.1 _ x).mp hr).symm⟩
 
 end Flapjack
