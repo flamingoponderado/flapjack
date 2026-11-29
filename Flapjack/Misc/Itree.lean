@@ -84,7 +84,10 @@ theorem holRetRep_ok {α ε ρ : Type} (x : ρ) : HolItreeRepOk (holRetRep (α :
     exact absurd (by
       intro xs y ys heq
       exact absurd heq (by simp)) h
-  | cons y rest => cases y <;> rfl
+  | cons y rest =>
+    cases y with
+    | none => rfl
+    | some _ => rfl
 
 theorem holTauRep_ok {α ε ρ : Type} {f : List (Option α) → HolItreeEl ε ρ}
     (hf : HolItreeRepOk f) : HolItreeRepOk (holTauRep f) := by
@@ -399,7 +402,10 @@ theorem itree_bisimulation {α ε ρ : Type} (t1 t2 : HolItree α ε ρ) :
           subst hv
           cases path with
           | nil => rfl
-          | cons y rest => cases y <;> rfl
+          | cons y rest =>
+            cases y with
+            | none => rfl
+            | some _ => rfl
         · obtain ⟨v', hv, hrel⟩ := h2 u' v hRuv
           subst hv
           cases path with
@@ -559,5 +565,409 @@ theorem holUnfold_eq {α ε ρ seed : Type} (f : seed → HolItreeNext α ε ρ 
       cases y with
       | none => simp [holUnfold, holUnfoldPath, hf]
       | some n => simp [holUnfold, holUnfoldPath, hf]
+
+/-! ## Bind: `itree_bind` -/
+
+/-- The root observation of a tree: `itree_CASE` read at the empty path, with
+    the continuation trees rebuilt from the rep. -/
+def holFirstStep {α ε ρ : Type} (t : HolItree α ε ρ) :
+    HolItreeNext α ε ρ (HolItree α ε ρ) :=
+  match t.rep [] with
+  | .ret r => .ret r
+  | .event e => .vis e (fun a => ⟨fun p => t.rep (some a :: p), visTail_ok t a⟩)
+  | .silence => .tau ⟨fun p => t.rep (none :: p), tauTail_ok t⟩
+
+theorem rep_silence_of_ret_nil {α ε ρ : Type} {t : HolItree α ε ρ} {r : ρ}
+    (h : t.rep [] = .ret r) (y : Option α) (rest : List (Option α)) :
+    t.rep (y :: rest) = .silence := by
+  apply t.ok
+  intro hok
+  have h' := hok [] y rest rfl
+  simp [h] at h'
+
+theorem rep_silence_of_event_nil {α ε ρ : Type} {t : HolItree α ε ρ} {e : ε}
+    (h : t.rep [] = .event e) (rest : List (Option α)) :
+    t.rep (none :: rest) = .silence := by
+  apply t.ok
+  intro hok
+  have h' := hok [] none rest rfl
+  simp [h] at h'
+
+theorem rep_silence_of_silence_nil {α ε ρ : Type} {t : HolItree α ε ρ}
+    (h : t.rep [] = .silence) (a : α) (rest : List (Option α)) :
+    t.rep (some a :: rest) = .silence := by
+  apply t.ok
+  intro hok
+  have h' := hok [] (some a) rest rfl
+  simp [h] at h'
+
+theorem ret_of_holFirstStep {α ε ρ : Type} {t : HolItree α ε ρ} {r : ρ}
+    (h : holFirstStep t = .ret r) : t = ret r := by
+  cases hr : t.rep [] with
+  | ret r' =>
+    simp [holFirstStep, hr] at h
+    subst h
+    apply ext_rep
+    funext path
+    cases path with
+    | nil => simp [hr]
+    | cons y rest =>
+      rw [ret_rep_cons]
+      exact rep_silence_of_ret_nil hr y rest
+  | event e => simp [holFirstStep, hr] at h
+  | silence => simp [holFirstStep, hr] at h
+
+theorem tau_of_holFirstStep {α ε ρ : Type} {t s : HolItree α ε ρ}
+    (h : holFirstStep t = .tau s) : t = tau s := by
+  cases hr : t.rep [] with
+  | ret r => simp [holFirstStep, hr] at h
+  | event e => simp [holFirstStep, hr] at h
+  | silence =>
+    simp [holFirstStep, hr] at h
+    subst h
+    apply ext_rep
+    funext path
+    cases path with
+    | nil => simp [hr]
+    | cons y rest =>
+      cases y with
+      | none => rfl
+      | some a =>
+        rw [tau_rep_some]
+        exact rep_silence_of_silence_nil hr a rest
+
+theorem vis_of_holFirstStep {α ε ρ : Type} {t : HolItree α ε ρ} {e : ε}
+    {g : α → HolItree α ε ρ} (h : holFirstStep t = .vis e g) : t = vis e g := by
+  cases hr : t.rep [] with
+  | ret r => simp [holFirstStep, hr] at h
+  | event e' =>
+    simp [holFirstStep, hr] at h
+    obtain ⟨he, hg⟩ := h
+    subst he
+    subst hg
+    apply ext_rep
+    funext path
+    cases path with
+    | nil => simp [hr]
+    | cons y rest =>
+      cases y with
+      | none =>
+        rw [vis_rep_none]
+        exact rep_silence_of_event_nil hr rest
+      | some a => rfl
+  | silence => simp [holFirstStep, hr] at h
+
+/-- HOL `itree_bind_def` (`itreeTauScript.sml:557-577`): the one-step function
+    of the bind, over the sum of the bound tree and the continuation trees. -/
+def holBindNext {α ε ρ δ : Type} (k : δ → HolItree α ε ρ) :
+    HolItree α ε δ ⊕ HolItree α ε ρ →
+      HolItreeNext α ε ρ (HolItree α ε δ ⊕ HolItree α ε ρ)
+  | .inl t =>
+    match holFirstStep t with
+    | .ret r =>
+      match holFirstStep (k r) with
+      | .ret s => .ret s
+      | .tau t' => .tau (.inr t')
+      | .vis e g => .vis e (fun a => .inr (g a))
+    | .tau t' => .tau (.inl t')
+    | .vis e g => .vis e (fun a => .inl (g a))
+  | .inr u =>
+    match holFirstStep u with
+    | .ret r => .ret r
+    | .tau t' => .tau (.inr t')
+    | .vis e g => .vis e (fun a => .inr (g a))
+
+/-- HOL `itree_bind` (`itreeTauScript.sml:557-577`). -/
+def holBind {α ε ρ δ : Type} (t : HolItree α ε δ) (k : δ → HolItree α ε ρ) :
+    HolItree α ε ρ :=
+  holUnfold (holBindNext k) (.inl t)
+
+@[simp] theorem holUnfold_rep {α ε ρ seed : Type}
+    (f : seed → HolItreeNext α ε ρ seed) (seed : seed) (path : List (Option α)) :
+    (holUnfold f seed).rep path = holUnfoldPath f seed path := rfl
+
+@[simp] theorem holBind_rep {α ε ρ δ : Type} (t : HolItree α ε δ)
+    (k : δ → HolItree α ε ρ) (path : List (Option α)) :
+    (holBind t k).rep path = holUnfoldPath (holBindNext k) (.inl t) path := rfl
+
+theorem holUnfoldPath_bindNext_inr {α ε ρ δ : Type} (k : δ → HolItree α ε ρ)
+    (u : HolItree α ε ρ) (path : List (Option α)) :
+    holUnfoldPath (holBindNext k) (.inr u) path = u.rep path := by
+  induction path generalizing u with
+  | nil =>
+    cases hr : u.rep [] with
+    | ret r => simp [holUnfoldPath, holBindNext, holFirstStep, hr]
+    | event e => simp [holUnfoldPath, holBindNext, holFirstStep, hr]
+    | silence => simp [holUnfoldPath, holBindNext, holFirstStep, hr]
+  | cons y rest ih =>
+    cases y with
+    | none =>
+      cases hr : u.rep [] with
+      | ret r =>
+        simp [holUnfoldPath, holBindNext, holFirstStep, hr]
+        exact (rep_silence_of_ret_nil hr none rest).symm
+      | event e =>
+        simp [holUnfoldPath, holBindNext, holFirstStep, hr]
+        exact (rep_silence_of_event_nil hr rest).symm
+      | silence =>
+        simp [holUnfoldPath, holBindNext, holFirstStep, hr]
+        exact ih ⟨fun p => u.rep (none :: p), tauTail_ok u⟩
+    | some a =>
+      cases hr : u.rep [] with
+      | ret r =>
+        simp [holUnfoldPath, holBindNext, holFirstStep, hr]
+        exact (rep_silence_of_ret_nil hr (some a) rest).symm
+      | event e =>
+        simp [holUnfoldPath, holBindNext, holFirstStep, hr]
+        exact ih ⟨fun p => u.rep (some a :: p), visTail_ok u a⟩
+      | silence =>
+        simp [holUnfoldPath, holBindNext, holFirstStep, hr]
+        exact (rep_silence_of_silence_nil hr a rest).symm
+
+theorem holUnfold_bindNext_inr {α ε ρ δ : Type} (k : δ → HolItree α ε ρ)
+    (u : HolItree α ε ρ) : holUnfold (holBindNext k) (.inr u) = u := by
+  apply ext_rep
+  funext path
+  exact holUnfoldPath_bindNext_inr k u path
+
+theorem holFirstStep_ret {α ε ρ : Type} (r : ρ) :
+    holFirstStep (ret r : HolItree α ε ρ) = .ret r := by
+  simp [holFirstStep]
+
+theorem holFirstStep_tau {α ε ρ : Type} (t : HolItree α ε ρ) :
+    holFirstStep (tau t) = .tau t := by
+  simp [holFirstStep]
+
+theorem holFirstStep_vis {α ε ρ : Type} (e : ε) (g : α → HolItree α ε ρ) :
+    holFirstStep (vis e g) = .vis e g := by
+  simp [holFirstStep]
+
+theorem holBind_ret {α ε ρ δ : Type} (r : δ) (k : δ → HolItree α ε ρ) :
+    holBind (ret r) k = k r := by
+  cases hk : holFirstStep (k r) with
+  | ret s =>
+    rw [ret_of_holFirstStep hk]
+    apply ext_rep
+    funext path
+    cases path with
+    | nil => simp [holBind, holUnfoldPath, holBindNext, holFirstStep_ret, hk]
+    | cons y rest =>
+      cases y with
+      | none =>
+        simp [holBind, holUnfoldPath, holBindNext, holFirstStep_ret, hk]
+      | some a =>
+        simp [holBind, holUnfoldPath, holBindNext, holFirstStep_ret, hk]
+  | tau t' =>
+    rw [tau_of_holFirstStep hk]
+    apply ext_rep
+    funext path
+    cases path with
+    | nil => simp [holBind, holUnfoldPath, holBindNext, holFirstStep_ret, hk]
+    | cons y rest =>
+      cases y with
+      | none =>
+        simp only [holBind_rep, holUnfoldPath, holBindNext, holFirstStep_ret, hk,
+          tau_rep_none]
+        exact holUnfoldPath_bindNext_inr k t' rest
+      | some a =>
+        simp [holBind, holUnfoldPath, holBindNext, holFirstStep_ret, hk]
+  | vis e g =>
+    rw [vis_of_holFirstStep hk]
+    apply ext_rep
+    funext path
+    cases path with
+    | nil => simp [holBind, holUnfoldPath, holBindNext, holFirstStep_ret, hk]
+    | cons y rest =>
+      cases y with
+      | none =>
+        simp [holBind, holUnfoldPath, holBindNext, holFirstStep_ret, hk]
+      | some a =>
+        simp only [holBind_rep, holUnfoldPath, holBindNext, holFirstStep_ret, hk,
+          vis_rep_some]
+        exact holUnfoldPath_bindNext_inr k (g a) rest
+
+theorem holBind_tau {α ε ρ δ : Type} (t : HolItree α ε δ)
+    (k : δ → HolItree α ε ρ) :
+    holBind (tau t) k = tau (holBind t k) := by
+  apply ext_rep
+  funext path
+  cases path with
+  | nil => simp [holBind, holUnfoldPath, holBindNext, holFirstStep_tau]
+  | cons y rest =>
+    cases y with
+    | none =>
+      simp only [holBind_rep, holUnfoldPath, holBindNext, holFirstStep_tau,
+        tau_rep_none]
+    | some a => simp [holBind, holUnfoldPath, holBindNext, holFirstStep_tau]
+
+theorem holBind_vis {α ε ρ δ : Type} (e : ε) (k' : α → HolItree α ε δ)
+    (k : δ → HolItree α ε ρ) :
+    holBind (vis e k') k = vis e (fun x => holBind (k' x) k) := by
+  apply ext_rep
+  funext path
+  cases path with
+  | nil => simp [holBind, holUnfoldPath, holBindNext, holFirstStep_vis]
+  | cons y rest =>
+    cases y with
+    | none => simp [holBind, holUnfoldPath, holBindNext, holFirstStep_vis]
+    | some a => simp [holBind, holUnfoldPath, holBindNext, holFirstStep_vis]
+
+/-- The one-step equation of the bind, from the root observation. -/
+theorem holBind_step {α ε ρ δ : Type} (t : HolItree α ε δ)
+    (k : δ → HolItree α ε ρ) :
+    holBind t k =
+      match holFirstStep t with
+      | .ret r => k r
+      | .tau t' => tau (holBind t' k)
+      | .vis e g => vis e (fun a => holBind (g a) k) := by
+  cases hs : holFirstStep t with
+  | ret r =>
+    rw [ret_of_holFirstStep hs]
+    exact holBind_ret r k
+  | tau t' =>
+    rw [tau_of_holFirstStep hs]
+    exact holBind_tau t' k
+  | vis e g =>
+    rw [vis_of_holFirstStep hs]
+    exact holBind_vis e g k
+
+/-- Original `itree_bind_thm`: the three computation equations of the bind. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_bind_thm" 613]
+theorem holBind_thm {α ε ρ δ : Type} :
+    (∀ (r : δ) (k : δ → HolItree α ε ρ), holBind (ret r) k = k r) ∧
+    (∀ (t : HolItree α ε δ) (k : δ → HolItree α ε ρ),
+      holBind (tau t) k = tau (holBind t k)) ∧
+    (∀ (e : ε) (k' : α → HolItree α ε δ) (k : δ → HolItree α ε ρ),
+      holBind (vis e k') k = vis e (fun x => holBind (k' x) k)) :=
+  ⟨holBind_ret, holBind_tau, holBind_vis⟩
+
+/-- Original `itree_bind_right_identity`: binding into `Ret` is the identity. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_bind_right_identity" 625]
+theorem holBind_right_identity {α ε ρ : Type} (t : HolItree α ε ρ) :
+    holBind t (fun x => ret x) = t := by
+  rw [itree_bisimulation]
+  refine ⟨fun x y => x = holBind y (fun x => ret x), rfl, ?_, ?_, ?_⟩
+  · intro x t' h
+    rcases itree_cases t' with ⟨r, rfl⟩ | ⟨u, rfl⟩ | ⟨a, f, rfl⟩
+    · simp only [holBind_ret] at h
+      have hx := (itree_11.1 x r).mp h
+      subst hx
+      rfl
+    · simp only [holBind_tau] at h
+      exact absurd h (itree_distinct.1 x _)
+    · simp only [holBind_vis] at h
+      exact absurd h (itree_distinct.2.1 x a _)
+  · intro u t' h
+    rcases itree_cases t' with ⟨r, rfl⟩ | ⟨v, rfl⟩ | ⟨a, f, rfl⟩
+    · simp only [holBind_ret] at h
+      exact absurd h.symm (itree_distinct.1 r u)
+    · simp only [holBind_tau] at h
+      have hu := (itree_11.2.1 u (holBind v (fun x => ret x))).mp h
+      exact ⟨v, rfl, hu⟩
+    · simp only [holBind_vis] at h
+      exact absurd h (itree_distinct.2.2 u a _)
+  · intro a f t' h
+    rcases itree_cases t' with ⟨r, rfl⟩ | ⟨u, rfl⟩ | ⟨a', g', rfl⟩
+    · simp only [holBind_ret] at h
+      exact absurd h.symm (itree_distinct.2.1 r a f)
+    · simp only [holBind_tau] at h
+      exact absurd h.symm (itree_distinct.2.2 (holBind u (fun x => ret x)) a f)
+    · simp only [holBind_vis] at h
+      obtain ⟨he, hf⟩ := (itree_11.2.2 a f a'
+        (fun x => holBind (g' x) (fun x => ret x))).mp h
+      subst he
+      refine ⟨g', rfl, ?_⟩
+      intro s
+      rw [hf]
+
+/-- The one-step equation of a double bind. -/
+theorem holBind_bind_step {α ε ρ δ γ : Type} (t : HolItree α ε δ)
+    (k : δ → HolItree α ε γ) (k' : γ → HolItree α ε ρ) :
+    holBind (holBind t k) k' =
+      match holFirstStep t with
+      | .ret r => holBind (k r) k'
+      | .tau s => tau (holBind (holBind s k) k')
+      | .vis e g => vis e (fun a => holBind (holBind (g a) k) k') := by
+  rw [holBind_step t k]
+  cases hs : holFirstStep t with
+  | ret r => simp
+  | tau s => simp only [holBind_tau]
+  | vis e g => simp only [holBind_vis]
+
+/-- The one-step equation of the composed continuation. -/
+theorem holBind_comp_step {α ε ρ δ γ : Type} (t : HolItree α ε δ)
+    (k : δ → HolItree α ε γ) (k' : γ → HolItree α ε ρ) :
+    holBind t (fun x => holBind (k x) k') =
+      match holFirstStep t with
+      | .ret r => holBind (k r) k'
+      | .tau s => tau (holBind s (fun x => holBind (k x) k'))
+      | .vis e g => vis e (fun a => holBind (g a) (fun x => holBind (k x) k')) := by
+  rw [holBind_step t (fun x => holBind (k x) k')]
+
+/-- Original `itree_bind_assoc`: the bind is associative. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_bind_assoc" 635]
+theorem holBind_assoc {α ε ρ δ γ : Type} (t : HolItree α ε δ)
+    (k : δ → HolItree α ε γ) (k' : γ → HolItree α ε ρ) :
+    holBind (holBind t k) k' = holBind t (fun x => holBind (k x) k') := by
+  rw [itree_bisimulation]
+  refine ⟨fun x y => (∃ t', x = holBind (holBind t' k) k' ∧
+      y = holBind t' (fun x => holBind (k x) k')) ∨ x = y,
+    Or.inl ⟨t, rfl, rfl⟩, ?_, ?_, ?_⟩
+  · intro x t'' h
+    rcases h with ⟨t', he1, he2⟩ | heq
+    · cases hs : holFirstStep t' with
+      | ret r =>
+        rw [holBind_bind_step t' k k', hs] at he1
+        rw [holBind_comp_step t' k k', hs] at he2
+        rw [he2, ← he1]
+      | tau s =>
+        rw [holBind_bind_step t' k k', hs] at he1
+        exact absurd he1 (itree_distinct.1 x _)
+      | vis e g =>
+        rw [holBind_bind_step t' k k', hs] at he1
+        exact absurd he1 (itree_distinct.2.1 x e _)
+    · subst heq
+      rfl
+  · intro u t'' h
+    rcases h with ⟨t', he1, he2⟩ | heq
+    · cases hs : holFirstStep t' with
+      | ret r =>
+        rw [holBind_bind_step t' k k', hs] at he1
+        rw [holBind_comp_step t' k k', hs] at he2
+        exact ⟨u, by rw [he2, ← he1], Or.inr rfl⟩
+      | tau s =>
+        rw [holBind_bind_step t' k k', hs] at he1
+        rw [holBind_comp_step t' k k', hs] at he2
+        have hu := (itree_11.2.1 u (holBind (holBind s k) k')).mp he1
+        exact ⟨holBind s (fun x => holBind (k x) k'), he2,
+          Or.inl ⟨s, hu, rfl⟩⟩
+      | vis e g =>
+        rw [holBind_bind_step t' k k', hs] at he1
+        exact absurd he1 (itree_distinct.2.2 u e _)
+    · subst heq
+      exact ⟨u, rfl, Or.inr rfl⟩
+  · intro a f t'' h
+    rcases h with ⟨t', he1, he2⟩ | heq
+    · cases hs : holFirstStep t' with
+      | ret r =>
+        rw [holBind_bind_step t' k k', hs] at he1
+        rw [holBind_comp_step t' k k', hs] at he2
+        exact ⟨f, by rw [he2, ← he1], fun s => Or.inr rfl⟩
+      | tau s =>
+        rw [holBind_bind_step t' k k', hs] at he1
+        exact absurd he1.symm (itree_distinct.2.2 _ a f)
+      | vis e g =>
+        rw [holBind_bind_step t' k k', hs] at he1
+        rw [holBind_comp_step t' k k', hs] at he2
+        obtain ⟨he, hf⟩ := (itree_11.2.2 a f e
+          (fun a' => holBind (holBind (g a') k) k')).mp he1
+        subst he
+        refine ⟨(fun a' => holBind (g a') (fun x => holBind (k x) k')), he2,
+          ?_⟩
+        intro s
+        rw [hf]
+        exact Or.inl ⟨g s, rfl, rfl⟩
+    · subst heq
+      exact ⟨f, rfl, fun s => Or.inr rfl⟩
 
 end Flapjack
