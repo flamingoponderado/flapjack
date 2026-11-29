@@ -454,4 +454,55 @@ noncomputable def hProgDecCall {width : Nat} [NeZero width] {β γ δ : Type}
       | none => ret (.inr (some .error, state))
   | none => ret (.inr (some .error, state))
 
+/-- HOL `h_prog_ext_call_def` (`pan_itreeSemScript.sml:415-443`): evaluate the
+    four expressions, read the configuration and array byte arrays, and emit
+    the FFI call `(ExtCall name, conf_bytes, array_bytes)` as an external event
+    (`Vis (INR …)`); the answer is either the outcome (final event with emptied
+    locals) or the returned bytes (written back into memory when the length is
+    unchanged), and HOL's empty-name case writes the array bytes directly. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "h_prog_ext_call_def" 415
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+noncomputable def hProgExtCall {width resultWidth : Nat} [NeZero width] [NeZero resultWidth]
+    {β γ δ : Type} (functionName : MlS) (configurationPtr configurationLength
+    arrayPointer arrayLength : ExpHOL width) (state : PanBStateFiniteExact width) :
+    HolItree ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕ β)
+      (γ ⊕ (HolFfiName × List (BitVec 8) × List (BitVec 8)))
+      (δ ⊕ (Option (PanSemResultExact resultWidth) × PanBStateFiniteExact width)) :=
+  letI := Classical.propDecidable
+  match evalBStateHOLFinite state configurationPtr,
+      evalBStateHOLFinite state configurationLength,
+      evalBStateHOLFinite state arrayPointer,
+      evalBStateHOLFinite state arrayLength with
+  | some (.val (.word configurationAddress)), some (.val (.word configurationSize)),
+    some (.val (.word arrayAddress)), some (.val (.word arraySize)) =>
+      match readBytearrayWordHOL (byteWidth := 8) configurationAddress configurationSize.toNat
+              (panMemLoadByteWord8HOL state.memory state.memaddrs state.be),
+            readBytearrayWordHOL (byteWidth := 8) arrayAddress arraySize.toNat
+              (panMemLoadByteWord8HOL state.memory state.memaddrs state.be) with
+      | some configurationBytes, some arrayBytes =>
+          if functionName.explode ≠ [] then
+            vis (.inr (HolFfiName.extCall functionName, configurationBytes, arrayBytes))
+              (fun answer =>
+                ret (.inr (match answer with
+                  | .inl (.inl outcome) =>
+                      (some (.finalFfi (HolFinalEvent.mk (HolFfiName.extCall functionName)
+                            configurationBytes arrayBytes outcome)), emptyLocalsBState state)
+                  | .inl (.inr newBytes) =>
+                      if newBytes.length = arrayBytes.length then
+                        let nextMemory := panWriteBytearrayWord8HOL arrayAddress newBytes
+                          state.memory state.memaddrs state.be
+                        (none, { state with memory := nextMemory })
+                      else
+                        let failedEvent := HolFinalEvent.mk (HolFfiName.extCall functionName)
+                          configurationBytes arrayBytes HolFfiOutcome.failed
+                        (some (.finalFfi failedEvent), emptyLocalsBState state)
+                  | .inr _ => (some .error, state))))
+          else
+            let nextMemory := panWriteBytearrayWord8HOL arrayAddress arrayBytes
+              state.memory state.memaddrs state.be
+            ret (.inr (none, { state with memory := nextMemory }))
+      | _, _ => ret (.inr (some .error, state))
+  | _, _, _, _ => ret (.inr (some .error, state))
+
 end Flapjack
