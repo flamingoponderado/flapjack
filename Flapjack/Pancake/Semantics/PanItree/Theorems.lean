@@ -2061,6 +2061,304 @@ theorem holMrecProgSimps {width : Nat} [NeZero width] :
   · intro β destination source state inst
     exact holMrecStoreByte destination source state
 
+/-- HOL `mrec_prog_nonrec` (`pan_itreeSemScript.sml:1529`): the `LIST_CONJ` of
+    `mrec_prog_simps`, `mrec_ShMemStore`, `mrec_ShMemLoad`, `mrec_Seq`,
+    `mrec_Call` and `mrec_DecCall`, in that order.  Each conjunct is the
+    reviewed port of the corresponding theorem, so the statement is exactly
+    HOL's conjunction of the six statements (HOL's `LIST_CONJ` does not
+    flatten the nested `mrec_prog_simps` conjunction) and the proof is the
+    conjunction introduction. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_prog_nonrec" 1530
+  (words_as_type_indexed_bitvec)]
+theorem holMrecProgNonrec {width : Nat} [NeZero width] :
+    ((∀ (β γ δ ε ζ : Type) (state : PanBStateFiniteExact width)
+        (tag text : MlS),
+        (hProgMrec (β := β) ProgHOL.skip state = ret (.inr (none, state))) ∧
+        (hProgMrec (β := γ) ProgHOL.break state =
+          ret (.inr (some .break, state))) ∧
+        (hProgMrec (β := δ) ProgHOL.tick state = ret (.inr (none, state))) ∧
+        (hProgMrec (β := ε) (ProgHOL.annot tag text) state =
+          ret (.inr (none, state))) ∧
+        (hProgMrec (β := ζ) ProgHOL.continue state =
+          ret (.inr (some .continue, state)))) ∧
+    (∀ (β : Type) (expression : ExpHOL width)
+        (state : PanBStateFiniteExact width) [DecidablePred state.memaddrs],
+        hProgMrec (β := β) (ProgHOL.return expression) state =
+          ret (.inr (match evalBStateHOLFinite state expression with
+          | none => (some .error, state)
+          | some value =>
+              if sizeOfShapeWithContextHOL state.structs (shapeOfHOLExact value) ≤ 32
+              then (some (.returned value), emptyLocalsBState state)
+              else (some .error, state)))) ∧
+    (∀ (β : Type) (exceptionId : MlS) (expression : ExpHOL width)
+        (state : PanBStateFiniteExact width) [DecidablePred state.memaddrs],
+        hProgMrec (β := β) (ProgHOL.raise exceptionId expression) state =
+          ret (.inr (match (state.eshapes.lookup exceptionId,
+              evalBStateHOLFinite state expression) with
+          | (some shape, some value) =>
+              if shapeEqHOL (shapeOfHOLExact value) shape ∧
+                  sizeOfShapeWithContextHOL state.structs (shapeOfHOLExact value) ≤ 32
+              then (some (.exception exceptionId value), emptyLocalsBState state)
+              else (some .error, state)
+          | _ => (some .error, state)))) ∧
+    (∀ (name : MlS) (shape : ShapeHOL) (initializer : ExpHOL width)
+        (body : ProgHOL width) (state : PanBStateFiniteExact width)
+        [DecidablePred state.memaddrs],
+        hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+            (ProgHOL.dec name shape initializer body) state =
+          match evalBStateHOLFinite state initializer with
+          | none => ret (.inr (some .error, state))
+          | some value =>
+              if shapeEqHOL (shapeOfHOLExact value) shape then
+                tau (holBind
+                  (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                    body (setVarBState name value state))
+                  (fun a =>
+                    ret (.inr (match a with
+                      | .inl _ => (some .error, state)
+                      | .inr (result, state') =>
+                          (result, { state' with
+                            locals := resVarHOLFinite state'.locals
+                              (name, state.locals.lookup name) })))))
+              else ret (.inr (some .error, state))) ∧
+    (∀ (β : Type) (kind : VarKind) (name : MlS) (value : ExpHOL width)
+        (state : PanBStateFiniteExact width) [DecidablePred state.memaddrs],
+        hProgMrec (β := β) (ProgHOL.assign kind name value) state =
+          (match evalBStateHOLFinite state value with
+          | none => ret (.inr (some .error, state))
+          | some value' =>
+              ret (.inr (if isValidValueBState state kind name value' then
+                  (none, setKvarBState kind name value' state)
+                else (some .error, state))))) ∧
+    (∀ (β : Type) (name : MlS) (operation : PrimOp)
+        (arguments : List (ExpHOL width))
+        (state : PanBStateFiniteExact width) [DecidablePred state.memaddrs],
+        hProgMrec (β := β) (ProgHOL.primitive name operation arguments) state =
+          ret (.inr (match arguments.mapM (evalBStateHOLFinite state) with
+          | none => (some .error, state)
+          | some values =>
+              match panPrimopHOLExact operation values with
+              | none => (some .error, state)
+              | some value =>
+                  if isValidValueBState state .local name value then
+                    (none, setVarBState name value state)
+                  else (some .error, state)))) ∧
+    (∀ (β : Type) (destination source : ExpHOL width)
+        (state : PanBStateFiniteExact width) [DecidablePred state.memaddrs],
+        hProgMrec (β := β) (ProgHOL.store destination source) state =
+          ret (.inr (match (evalBStateHOLFinite state destination,
+              evalBStateHOLFinite state source) with
+          | (none, _) => (some .error, state)
+          | (some (.val (.word _)), none) => (some .error, state)
+          | (some (.val (.word address)), some value) =>
+              match panMemStoresHOL address (flattenHOL value) state.memaddrs
+                  state.memory with
+              | some memory => (none, { state with memory := memory })
+              | none => (some .error, state)
+          | (some (.rStruct _), _) => (some .error, state)
+          | (some (.nStruct _ _), _) => (some .error, state)))) ∧
+    (∀ (β : Type) (destination source : ExpHOL width)
+        (state : PanBStateFiniteExact width) [DecidablePred state.memaddrs],
+        hProgMrec (β := β) (ProgHOL.store32 destination source) state =
+          ret (.inr (match (evalBStateHOLFinite state destination,
+              evalBStateHOLFinite state source) with
+          | (none, _) => (some .error, state)
+          | (some (.val (.word _)), none) => (some .error, state)
+          | (some (.val (.word address)), some (.val (.word value))) =>
+              match panMemStore32HOL state.memory state.memaddrs state.be address
+                  (BitVec.ofNat 32 value.toNat) with
+              | some memory => (none, { state with memory := memory })
+              | none => (some .error, state)
+          | (some (.val _), _) => (some .error, state)
+          | (some (.rStruct _), _) => (some .error, state)
+          | (some (.nStruct _ _), _) => (some .error, state)))) ∧
+    (∀ (β : Type) (destination source : ExpHOL width)
+        (state : PanBStateFiniteExact width) [DecidablePred state.memaddrs],
+        hProgMrec (β := β) (ProgHOL.storeByte destination source) state =
+          ret (.inr (match (evalBStateHOLFinite state destination,
+              evalBStateHOLFinite state source) with
+          | (none, _) => (some .error, state)
+          | (some (.val (.word _)), none) => (some .error, state)
+          | (some (.val (.word address)), some (.val (.word value))) =>
+              match panMemStoreByteWord8HOL state.memory state.memaddrs state.be
+                  address (BitVec.ofNat 8 value.toNat) with
+              | some memory => (none, { state with memory := memory })
+              | none => (some .error, state)
+          | (some (.val _), _) => (some .error, state)
+          | (some (.rStruct _), _) => (some .error, state)
+          | (some (.nStruct _ _), _) => (some .error, state))))) ∧
+    (∀ (operation : OpSize) (address value : ExpHOL width)
+        (state : PanBStateFiniteExact width)
+        [DecidablePred state.memaddrs] [DecidablePred state.shMemaddrs],
+        hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+            (ProgHOL.shMemStore operation address value) state =
+          match (evalBStateHOLFinite state address, evalBStateHOLFinite state value) with
+          | (some (.val (.word wordAddress)), some (.val (.word wordValue))) =>
+              if nbOpHOL operation = 0 then
+                if state.shMemaddrs wordAddress then
+                  vis (HolFfiName.sharedMem HolShmemOp.mappedWrite, [(0 : BitVec 8)],
+                      HolByte.wordToBytes wordValue false ++
+                        HolByte.wordToBytes wordAddress false)
+                    (fun answer => tau (holMrec hProgStep (ret (.inr (match answer with
+                      | .inl (.inl outcome) =>
+                          (some (.finalFfi (HolFinalEvent.mk
+                            (HolFfiName.sharedMem HolShmemOp.mappedWrite) [(0 : BitVec 8)]
+                            (HolByte.wordToBytes wordValue false ++
+                              HolByte.wordToBytes wordAddress false) outcome)),
+                            state)
+                      | .inl (.inr newBytes) =>
+                          if newBytes.length =
+                              (HolByte.wordToBytes wordValue false ++
+                                HolByte.wordToBytes wordAddress false).length then
+                            (none, state)
+                          else
+                            (some (.finalFfi (HolFinalEvent.mk
+                              (HolFfiName.sharedMem HolShmemOp.mappedWrite) [(0 : BitVec 8)]
+                              (HolByte.wordToBytes wordValue false ++
+                                HolByte.wordToBytes wordAddress false) HolFfiOutcome.failed)),
+                              state)
+                      | .inr _ => (some .error, state))))))
+                else ret (.inr (some .error, state))
+              else
+                if state.shMemaddrs (panByteAlignHOL wordAddress) then
+                  vis (HolFfiName.sharedMem HolShmemOp.mappedWrite,
+                      [BitVec.ofNat 8 (nbOpHOL operation)],
+                      (HolByte.wordToBytes wordValue false).take (nbOpHOL operation) ++
+                        HolByte.wordToBytes wordAddress false)
+                    (fun answer => tau (holMrec hProgStep (ret (.inr (match answer with
+                      | .inl (.inl outcome) =>
+                          (some (.finalFfi (HolFinalEvent.mk
+                            (HolFfiName.sharedMem HolShmemOp.mappedWrite)
+                            [BitVec.ofNat 8 (nbOpHOL operation)]
+                            ((HolByte.wordToBytes wordValue false).take (nbOpHOL operation) ++
+                              HolByte.wordToBytes wordAddress false) outcome)),
+                            state)
+                      | .inl (.inr newBytes) =>
+                          if newBytes.length =
+                              ((HolByte.wordToBytes wordValue false).take
+                                (nbOpHOL operation) ++
+                                HolByte.wordToBytes wordAddress false).length then
+                            (none, state)
+                          else
+                            (some (.finalFfi (HolFinalEvent.mk
+                              (HolFfiName.sharedMem HolShmemOp.mappedWrite)
+                              [BitVec.ofNat 8 (nbOpHOL operation)]
+                              ((HolByte.wordToBytes wordValue false).take
+                                (nbOpHOL operation) ++
+                                HolByte.wordToBytes wordAddress false) HolFfiOutcome.failed)),
+                              state)
+                      | .inr _ => (some .error, state))))))
+                else ret (.inr (some .error, state))
+          | (_, _) => ret (.inr (some .error, state))) ∧
+    (∀ (operation : OpSize) (kind : VarKind) (name : MlS)
+        (address : ExpHOL width) (state : PanBStateFiniteExact width)
+        [DecidablePred state.memaddrs] [DecidablePred state.shMemaddrs],
+        hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+            (ProgHOL.shMemLoad operation kind name address) state =
+          match (evalBStateHOLFinite state address, lookupKvarBState kind name state) with
+          | (some (.val (.word wordAddress)), some (.val _)) =>
+              if nbOpHOL operation = 0 then
+                if state.shMemaddrs wordAddress then
+                  vis (HolFfiName.sharedMem HolShmemOp.mappedRead, [(0 : BitVec 8)],
+                      HolByte.wordToBytes wordAddress false)
+                    (fun answer => tau (holMrec hProgStep (ret (.inr (match answer with
+                      | .inl (.inl outcome) =>
+                          (some (.finalFfi (HolFinalEvent.mk
+                            (HolFfiName.sharedMem HolShmemOp.mappedRead) [(0 : BitVec 8)]
+                            (HolByte.wordToBytes wordAddress false) outcome)),
+                            emptyLocalsBState state)
+                      | .inl (.inr newBytes) =>
+                          if newBytes.length =
+                              (HolByte.wordToBytes wordAddress false).length then
+                            (none, setKvarBState kind name
+                              (.val (.word (HolByte.wordOfBytes false 0 newBytes))) state)
+                          else
+                            (some (.finalFfi (HolFinalEvent.mk
+                              (HolFfiName.sharedMem HolShmemOp.mappedRead) [(0 : BitVec 8)]
+                              (HolByte.wordToBytes wordAddress false) HolFfiOutcome.failed)),
+                              emptyLocalsBState state)
+                      | .inr _ => (some .error, state))))))
+                else ret (.inr (some .error, state))
+              else
+                if state.shMemaddrs (panByteAlignHOL wordAddress) then
+                  vis (HolFfiName.sharedMem HolShmemOp.mappedRead,
+                      [BitVec.ofNat 8 (nbOpHOL operation)],
+                      HolByte.wordToBytes wordAddress false)
+                    (fun answer => tau (holMrec hProgStep (ret (.inr (match answer with
+                      | .inl (.inl outcome) =>
+                          (some (.finalFfi (HolFinalEvent.mk
+                            (HolFfiName.sharedMem HolShmemOp.mappedRead)
+                            [BitVec.ofNat 8 (nbOpHOL operation)]
+                            (HolByte.wordToBytes wordAddress false) outcome)),
+                            emptyLocalsBState state)
+                      | .inl (.inr newBytes) =>
+                          if newBytes.length =
+                              (HolByte.wordToBytes wordAddress false).length then
+                            (none, setKvarBState kind name
+                              (.val (.word (HolByte.wordOfBytes false 0 newBytes))) state)
+                          else
+                            (some (.finalFfi (HolFinalEvent.mk
+                              (HolFfiName.sharedMem HolShmemOp.mappedRead)
+                              [BitVec.ofNat 8 (nbOpHOL operation)]
+                              (HolByte.wordToBytes wordAddress false) HolFfiOutcome.failed)),
+                              emptyLocalsBState state)
+                      | .inr _ => (some .error, state))))))
+                else ret (.inr (some .error, state))
+          | (_, _) => ret (.inr (some .error, state))) ∧
+    (∀ (first second : ProgHOL width) (state : PanBStateFiniteExact width),
+        hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+            (ProgHOL.seq first second) state =
+          tau (holBind
+            (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) first state)
+            (fun a =>
+              match a with
+              | .inl _ => ret (.inr (some .error, state))
+              | .inr (result, state') =>
+                  match result with
+                  | none =>
+                      tau (holBind
+                        (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) second state')
+                        (fun a' =>
+                          ret (.inr (match a' with
+                            | .inl _ => (some .error, state)
+                            | .inr answer => answer))))
+                  | some result => ret (.inr (some result, state'))))) ∧
+    (∀ (callType : Option (Option (VarKind × MlS) × Option (MlS × MlS × ProgHOL width)))
+        (functionName : MlS) (arguments : List (ExpHOL width))
+        (state : PanBStateFiniteExact width) [DecidablePred state.memaddrs],
+        hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+            (ProgHOL.call callType functionName arguments) state =
+          match arguments.mapM (evalBStateHOLFinite state) with
+          | none => ret (.inr (some .error, state))
+          | some args =>
+              match lookupCodeCanonicalHOL state.code functionName args with
+              | none => ret (.inr (some .error, state))
+              | some (calleeProgram, newLocals, resultShape) =>
+                  tau (holBind
+                    (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) calleeProgram
+                      { state with locals := newLocals })
+                    (fun a => holMrec hProgStep
+                      (hHandleCallRet callType resultShape state a)))) ∧
+    (∀ (resultVariable : MlS) (shape : ShapeHOL) (functionName : MlS)
+        (arguments : List (ExpHOL width)) (continuation : ProgHOL width)
+        (state : PanBStateFiniteExact width) [DecidablePred state.memaddrs],
+        hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+            (ProgHOL.decCall resultVariable shape functionName arguments continuation) state =
+          match arguments.mapM (evalBStateHOLFinite state) with
+          | none => ret (.inr (some .error, state))
+          | some args =>
+              match lookupCodeCanonicalHOL state.code functionName args with
+              | none => ret (.inr (some .error, state))
+              | some (calleeProgram, newLocals, resultShape) =>
+                  tau (holBind
+                    (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) calleeProgram
+                      { state with locals := newLocals })
+                    (fun a => holMrec hProgStep
+                      (hHandleDecCallRet resultVariable shape continuation resultShape
+                        state a)))) :=
+  ⟨holMrecProgSimps, holMrecShMemStore, holMrecShMemLoad, holMrecSeq, holMrecCall,
+    holMrecDecCall⟩
+
 open Flapjack.Basis.Pure.MlString
 
 /-- The `While (Const 1w) Skip` loop is two `Tau` steps from itself. -/
