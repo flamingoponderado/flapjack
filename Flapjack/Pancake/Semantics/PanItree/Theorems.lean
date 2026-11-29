@@ -1283,4 +1283,138 @@ theorem holMrecHandleDecCallRetLemma {width : Nat} [NeZero width]
 
 end
 
+/-- HOL `mrec_h_handle_call_ret_lemma` (`pan_itreeSemScript.sml:1423-1457`):
+    `mrec` of the call answer handler: a matching `Exception` runs the handler
+    program, a matching `Return` finishes or stores the value in the declared
+    variable, and every other answer becomes an `Error` or propagates. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_h_handle_call_ret_lemma" 1423
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem holMrecHandleCallRetLemma {width : Nat} [NeZero width]
+    (callType : Option (Option (VarKind × MlS) × Option (MlS × MlS × ProgHOL width)))
+    (resultShape : ShapeHOL) (state : PanBStateFiniteExact width)
+    (answer : (HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+      (Option (PanSemResultExact width) × PanBStateFiniteExact width)) :
+    holMrec hProgStep
+      (hHandleCallRet (β := HolFfiOutcome ⊕ List (BitVec 8)) (γ := ProgHOL width)
+        (δ := HolFfiName × List (BitVec 8) × List (BitVec 8))
+        (ε := HolFfiOutcome ⊕ List (BitVec 8)) (ζ := HolFfiOutcome ⊕ List (BitVec 8))
+        callType resultShape state answer) =
+      match answer with
+      | .inl _ => ret (.inr (some .error, state))
+      | .inr (none, state') => ret (.inr (some .error, state'))
+      | .inr (some .break, state') => ret (.inr (some .error, state'))
+      | .inr (some .continue, state') => ret (.inr (some .error, state'))
+      | .inr (some (.exception exceptionId exceptionValue), state') =>
+          match callType with
+          | some (_, some (handlerId, handlerVariable, handlerProgram)) =>
+              if exceptionId = handlerId then
+                match state.eshapes.lookup exceptionId with
+                | some shape =>
+                    if shapeEqHOL (shapeOfHOLExact exceptionValue) shape ∧
+                        isValidValueBState state .local handlerVariable exceptionValue then
+                      tau (holBind
+                        (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) handlerProgram
+                          (setVarBState handlerVariable exceptionValue
+                            { state' with locals := state.locals }))
+                        (fun a => holMrec hProgStep
+                          (ret (.inr (match a with
+                            | .inl _ => (some .error, state')
+                            | .inr answer' => answer')))))
+                    else ret (.inr (some .error, state'))
+                | none => ret (.inr (some .error, state'))
+              else ret (.inr (some (.exception exceptionId exceptionValue),
+                emptyLocalsBState state'))
+          | _ => ret (.inr (some (.exception exceptionId exceptionValue),
+              emptyLocalsBState state'))
+      | .inr (some (.returned returnValue), state') =>
+          if shapeEqHOL (shapeOfHOLExact returnValue) resultShape = false then
+            ret (.inr (some .error, state'))
+          else
+            match callType with
+            | none => ret (.inr (some (.returned returnValue), emptyLocalsBState state'))
+            | some (none, _) => ret (.inr (none, { state' with locals := state.locals }))
+            | some (some (kind, name), _) =>
+                if isValidValueBState state kind name returnValue then
+                  ret (.inr (none, setKvarBState kind name returnValue
+                    { state' with locals := state.locals }))
+                else ret (.inr (some .error, state'))
+      | .inr (result, state') => ret (.inr (result, emptyLocalsBState state')) := by
+  simp only [hHandleCallRet]
+  cases answer with
+  | inl _ => simp only [holMrec_simps_ret]
+  | inr answer =>
+      rcases answer with ⟨result, state'⟩
+      cases result with
+      | none => simp only [holMrec_simps_ret]
+      | some res =>
+          cases res with
+          | error => simp only [holMrec_simps_ret]
+          | timeOut => simp only [holMrec_simps_ret]
+          | «break» => simp only [holMrec_simps_ret]
+          | «continue» => simp only [holMrec_simps_ret]
+          | returned returnValue =>
+              cases hs : shapeEqHOL (shapeOfHOLExact returnValue) resultShape with
+              | true =>
+                  simp only [hs, ite_true, Bool.true_eq_false, ite_false]
+                  cases hc : callType with
+                  | none => simp only [holMrec_simps_ret]
+                  | some inner =>
+                      rcases inner with ⟨kindOption, rest⟩
+                      cases kindOption with
+                      | none => simp only [holMrec_simps_ret]
+                      | some binding =>
+                          rcases binding with ⟨kind, name⟩
+                          cases hv : isValidValueBState state kind name returnValue with
+                          | true => simp only [hv, ite_true, holMrec_simps_ret]
+                          | false =>
+                              simp only [hv, Bool.false_eq_true, ite_false, holMrec_simps_ret]
+              | false => simp only [hs, Bool.false_eq_true, ite_false, ite_true,
+                  holMrec_simps_ret]
+          | exception exceptionId exceptionValue =>
+              cases hc : callType with
+              | none => simp [holMrec_simps_ret]
+              | some inner =>
+                  rcases inner with ⟨kindOption, handler⟩
+                  cases handler with
+                  | none =>
+                      cases kindOption with
+                      | none => simp [holMrec_simps_ret]
+                      | some binding => simp [holMrec_simps_ret]
+                  | some handlerInfo =>
+                      rcases handlerInfo with ⟨handlerId, handlerVariable, handlerProgram⟩
+                      cases kindOption
+                      all_goals
+                        by_cases he : exceptionId = handlerId
+                        · simp only [he, ite_true]
+                          cases hl : state.eshapes.lookup handlerId with
+                          | none => simp [holMrec_simps_ret]
+                          | some shape =>
+                              by_cases hb : shapeEqHOL (shapeOfHOLExact exceptionValue) shape =
+                                  true ∧
+                                  isValidValueBState state .local handlerVariable
+                                    exceptionValue = true
+                              · simp only [hb, and_true, ite_true, holMrec_simps_vis_inl,
+                                  holMrec_bind]
+                                rw [show hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                                    handlerProgram
+                                    (setVarBState handlerVariable exceptionValue
+                                      { state' with locals := state.locals }) =
+                                    holMrec hProgStep
+                                      (hProg (β := HolFfiOutcome ⊕ List (BitVec 8))
+                                        (handlerProgram, setVarBState handlerVariable
+                                          exceptionValue { state' with locals := state.locals }))
+                                    from rfl]
+                                congr 1
+                                congr 1
+                                funext a
+                                cases a with
+                                | inl _ => simp only [holMrec_simps_ret]
+                                | inr answer' =>
+                                    rcases answer' with ⟨result', state''⟩
+                                    simp only [holMrec_simps_ret]
+                              · simp only [hb, ite_false, holMrec_simps_ret]
+                        · simp only [he, ite_false, holMrec_simps_ret]
+          | finalFfi event => simp only [holMrec_simps_ret]
+
 end Flapjack
