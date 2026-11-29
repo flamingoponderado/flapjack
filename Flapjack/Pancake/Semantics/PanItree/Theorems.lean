@@ -2055,4 +2055,77 @@ theorem holMrecProgSimps {width : Nat} [NeZero width] :
   · intro β destination source state inst
     exact holMrecStoreByte destination source state
 
+open Flapjack.Basis.Pure.MlString
+
+/-- The `While (Const 1w) Skip` loop is two `Tau` steps from itself. -/
+theorem holMrecSkipLoopSpinTau {width : Nat} [NeZero width]
+    (state : PanBStateFiniteExact width) [DecidablePred state.memaddrs] :
+    hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+        (ProgHOL.while (ExpHOL.const (1 : BitVec width)) ProgHOL.skip) state =
+      tau (tau (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+        (ProgHOL.while (ExpHOL.const (1 : BitVec width)) ProgHOL.skip) state)) := by
+  have hone : (1 : BitVec width) ≠ 0 := by
+    intro h
+    have h' := congrArg BitVec.toNat h
+    have hw := NeZero.ne width
+    have hlt : 1 < 2 ^ width := Nat.one_lt_two_pow hw
+    simp [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hlt] at h'
+  have heval : evalBStateHOLFinite state (ExpHOL.const (1 : BitVec width)) =
+      some (.val (.word (1 : BitVec width))) := by
+    simp [evalBStateHOLFinite, evalBStateHOLExact]
+  have hskip := (holMrecProgTriv (β := HolFfiOutcome ⊕ List (BitVec 8))
+    (γ := HolFfiOutcome ⊕ List (BitVec 8)) (δ := HolFfiOutcome ⊕ List (BitVec 8))
+    (ε := HolFfiOutcome ⊕ List (BitVec 8)) (ζ := HolFfiOutcome ⊕ List (BitVec 8))
+    (MlString.implode []) (MlString.implode []) state).1
+  conv_lhs =>
+    rw [holMrecWhile]
+    simp only [heval]
+    rw [if_neg hone]
+    rw [hskip]
+    rw [holBind_ret]
+    simp only []
+
+/-- HOL `mrec_Skip_loop_spin` (`pan_itreeSemScript.sml:1034-1054`): the
+    `While (Const 1w) Skip` loop diverges. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_Skip_loop_spin" 1034
+  (words_as_type_indexed_bitvec)]
+theorem holMrecSkipLoopSpin {width : Nat} [NeZero width]
+    (state : PanBStateFiniteExact width) [DecidablePred state.memaddrs] :
+    hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+        (ProgHOL.while (ExpHOL.const (1 : BitVec width)) ProgHOL.skip) state =
+      (holSpin : HolItree ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+          (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+        (HolFfiName × List (BitVec 8) × List (BitVec 8))
+        ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+          (Option (PanSemResultExact width) × PanBStateFiniteExact width))) := by
+  let M := hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+    (ProgHOL.while (ExpHOL.const (1 : BitVec width)) ProgHOL.skip) state
+  let S : HolItree ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+      (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+      (HolFfiName × List (BitVec 8) × List (BitVec 8))
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width)) := holSpin
+  change M = S
+  rw [itree_bisimulation]
+  refine ⟨fun x y => (x = M ∧ y = S) ∨ (x = tau M ∧ y = S),
+    Or.inl ⟨rfl, rfl⟩, ?_, ?_, ?_⟩
+  · intro r t hR
+    exfalso
+    rcases hR with ⟨hx, _⟩ | ⟨hx, _⟩
+    · exact itree_distinct.1 r _ (hx.trans (holMrecSkipLoopSpinTau state))
+    · exact itree_distinct.1 r _ (hx.trans (congrArg tau (holMrecSkipLoopSpinTau state)))
+  · intro u t hR
+    rcases hR with ⟨hx, hy⟩ | ⟨hx, hy⟩
+    · have hu : u = tau M :=
+        (itree_11.2.1 u _).mp (hx.trans (holMrecSkipLoopSpinTau state))
+      exact ⟨S, hy.trans holSpin_eq, Or.inr ⟨hu, rfl⟩⟩
+    · have hu : u = M := (itree_11.2.1 u _).mp hx
+      exact ⟨S, hy.trans holSpin_eq, Or.inl ⟨hu, rfl⟩⟩
+  · intro a f t hR
+    exfalso
+    rcases hR with ⟨hx, _⟩ | ⟨hx, _⟩
+    · exact (itree_distinct.2.2 _ a f).symm (hx.trans (holMrecSkipLoopSpinTau state))
+    · exact (itree_distinct.2.2 _ a f).symm
+        (hx.trans (congrArg tau (holMrecSkipLoopSpinTau state)))
+
 end Flapjack
