@@ -2398,6 +2398,10 @@ run_probe pan_itree_defs_typed_probeScript.sml pan_itree_defs_typed_probe.out \
   mrec_sem_typed \
   ltree_def_typed comp_ffi_def_typed div_def_typed trace_prefix_def_typed \
   trace_prefix0_def_typed FUNPOW_Ret_simp2_typed \
+  mrec_Ret_INR_typed mrec_While_typed FUNPOW_Ret_strip_typed \
+  FUNPOW_Ret_simp_typed FUNPOW_Tau_Ret_eq_simp_typed bind_FUNPOW_Ret_typed \
+  FUNPOW_Tau_Vis_eq_simp_typed FUNPOW_Vis_strip_typed FUNPOW_Vis_simp_typed \
+  bind_FUNPOW_Vis_typed itree_bind_cases_typed mrec_FUNPOW_Ret_INR_typed \
   "$cake_dir/pancake/semantics/pan_itreeSemScript.sml"
 run_probe itree_tau_typed_probeScript.sml itree_tau_typed_probe.out \
   path_ok_def_typed itree_rep_ok_def_typed Ret_rep_def_typed \
