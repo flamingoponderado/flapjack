@@ -710,6 +710,20 @@ theorem resVarHOLFinite_classical {α β : Type} [h : DecidableEq α]
         (fun a b => Classical.propDecidable (a = b)) locals entry :=
   resVarHOLFinite_inst h _ locals entry
 
+/-- `lookup_code` is independent of its two `DecidableEq` instances: the handlers'
+    `letI := Classical.propDecidable` and the ambient instances agree. -/
+theorem lookupCodeCanonicalHOL_classical {ε β δ P : Type} [h1 : DecidableEq ε]
+    [h2 : DecidableEq β] {valueWidth : Nat} [inst : NeZero valueWidth]
+    (code : HolFiniteMapExact ε (List (β × ShapeHOL) × P × δ))
+    (fname : ε) (arguments : List (ValueHOL valueWidth)) :
+    @PanSemStateFiniteExact.lookupCodeCanonicalHOL ε β δ P h1 h2 valueWidth inst
+        code fname arguments =
+      @PanSemStateFiniteExact.lookupCodeCanonicalHOL ε β δ P
+        (fun a b => Classical.propDecidable (a = b))
+        (fun a b => Classical.propDecidable (a = b)) valueWidth inst code fname arguments := by
+  rw [Subsingleton.elim h1 (fun a b => Classical.propDecidable (a = b))]
+  rw [Subsingleton.elim h2 (fun a b => Classical.propDecidable (a = b))]
+
 /-- HOL `mrec_Store` (`pan_itreeSemScript.sml:1177-1189`): the `mrec` image of
     a store evaluates both operands and writes the flattened source value into
     memory, or returns `Error`. -/
@@ -1416,5 +1430,55 @@ theorem holMrecHandleCallRetLemma {width : Nat} [NeZero width]
                               · simp only [hb, ite_false, holMrec_simps_ret]
                         · simp only [he, ite_false, holMrec_simps_ret]
           | finalFfi event => simp only [holMrec_simps_ret]
+
+section
+
+open PanSemStateFiniteExact
+
+/-- HOL `mrec_Call` (`pan_itreeSemScript.sml:1390-1401`): a call evaluates its
+    arguments, looks the callee up and runs it, then hands the answer to
+    `h_handle_call_ret`.  HOL's source spells a redundant trailing `_` arm
+    after the `SOME` case; the typed capture `mrec_Call_typed` elaborates the
+    case to exactly the `NONE` and `SOME (q,r,rsh)` arms, which is what the
+    Lean match has. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_Call" 1390
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem holMrecCall {width : Nat} [NeZero width]
+    (callType : Option (Option (VarKind × MlS) × Option (MlS × MlS × ProgHOL width)))
+    (functionName : MlS) (arguments : List (ExpHOL width))
+    (state : PanBStateFiniteExact width) [DecidablePred state.memaddrs] :
+    hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+        (ProgHOL.call callType functionName arguments) state =
+      match arguments.mapM (evalBStateHOLFinite state) with
+      | none => ret (.inr (some .error, state))
+      | some args =>
+          match lookupCodeCanonicalHOL state.code functionName args with
+          | none => ret (.inr (some .error, state))
+          | some (calleeProgram, newLocals, resultShape) =>
+              tau (holBind
+                (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) calleeProgram
+                  { state with locals := newLocals })
+                (fun a => holMrec hProgStep
+                  (hHandleCallRet callType resultShape state a))) := by
+  rw [hProgMrec]
+  rw [show hProg (β := HolFfiOutcome ⊕ List (BitVec 8))
+      (ProgHOL.call callType functionName arguments, state) =
+      hProgCall callType functionName arguments state from rfl]
+  rw [hProgCall]
+  simp only [holMapMEvalClassical, lookupCodeCanonicalHOL_classical]
+  cases hm : List.mapM (fun e => @evalBStateHOLFinite width _ state
+      (fun a => Classical.propDecidable (state.memaddrs a)) e) arguments with
+  | none => simp only [holMrec_simps_ret]
+  | some args =>
+      simp
+      split
+      · rename_i hsome
+        simp only [hsome, holMrec_simps_vis_inl, holMrec_bind]
+        congr 1
+      · rename_i hnone
+        simp only [hnone, holMrec_simps_ret]
+
+end
 
 end Flapjack
