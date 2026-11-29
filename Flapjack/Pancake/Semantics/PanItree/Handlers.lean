@@ -305,4 +305,153 @@ noncomputable def hProgWhile {width resultWidth : Nat} [NeZero width] [NeZero re
         else ret (.inr (.inr (none, seed.2)))
     | _ => ret (.inr (.inr (some .error, seed.2)))) (body, state)
 
+/-! ### Calls: the call continuations and the call statements
+
+HOL's `h_handle_call_ret` / `h_handle_deccall_ret` are the continuations of
+the `Vis (INL (callee_prog, …))` call steps: they consume the callee's answer
+(`ζ ⊕ (Option (α result) × bstate)`) and produce the caller's result
+(`ε ⊕ (Option (α result) × bstate)`).  Their event type is
+`(γ × bstate) ⊕ δ`, where `γ` is the callee-program type variable exactly as
+the typed captures print it. -/
+
+/-- HOL `h_handle_call_ret_def` (`pan_itreeSemScript.sml:340-375`): every
+    non-`Return`/`Exception` answer is an `Error`; a `Return` checks the shape
+    and either propagates the return value (no call type), keeps the caller
+    locals, or stores into the declared result variable; an `Exception` either
+    propagates it (no handler) or, for a matching identifier, runs the handler
+    program on the exception value. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "h_handle_call_ret_def" 340
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+noncomputable def hHandleCallRet {width : Nat} [NeZero width] {β γ δ ε ζ : Type}
+    (callType : Option (Option (VarKind × MlS) × Option (MlS × MlS × γ)))
+    (resultShape : ShapeHOL) (state : PanBStateFiniteExact width)
+    (answer : ζ ⊕ (Option (PanSemResultExact width) × PanBStateFiniteExact width)) :
+    HolItree (β ⊕ (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+      ((γ × PanBStateFiniteExact width) ⊕ δ)
+      (ε ⊕ (Option (PanSemResultExact width) × PanBStateFiniteExact width)) :=
+  letI := Classical.propDecidable
+  match answer with
+  | .inl _ => ret (.inr (some .error, state))
+  | .inr (none, state') => ret (.inr (some .error, state'))
+  | .inr (some .break, state') => ret (.inr (some .error, state'))
+  | .inr (some .continue, state') => ret (.inr (some .error, state'))
+  | .inr (some (.returned returnValue), state') =>
+      if shapeEqHOL (shapeOfHOLExact returnValue) resultShape then
+        match callType with
+        | none => ret (.inr (some (.returned returnValue), emptyLocalsBState state'))
+        | some (none, _) => ret (.inr (none, { state' with locals := state.locals }))
+        | some (some (kind, name), _) =>
+            if isValidValueBState state kind name returnValue then
+              ret (.inr (none, setKvarBState kind name returnValue
+                { state' with locals := state.locals }))
+            else ret (.inr (some .error, state'))
+      else ret (.inr (some .error, state'))
+  | .inr (some (.exception exceptionId exceptionValue), state') =>
+      match callType with
+      | none => ret (.inr (some (.exception exceptionId exceptionValue),
+          emptyLocalsBState state'))
+      | some (_, none) => ret (.inr (some (.exception exceptionId exceptionValue),
+          emptyLocalsBState state'))
+      | some (_, some (handlerId, handlerVariable, handlerProgram)) =>
+          if exceptionId = handlerId then
+            match state.eshapes.lookup exceptionId with
+            | some shape =>
+                if shapeEqHOL (shapeOfHOLExact exceptionValue) shape ∧
+                    isValidValueBState state .local handlerVariable exceptionValue then
+                  vis (.inl (handlerProgram, setVarBState handlerVariable exceptionValue
+                      { state' with locals := state.locals }))
+                    (fun answer =>
+                      ret (.inr (match answer with
+                        | .inl _ => (some .error, state')
+                        | .inr (result, state'') => (result, state''))))
+                else ret (.inr (some .error, state'))
+            | none => ret (.inr (some .error, state'))
+          else ret (.inr (some (.exception exceptionId exceptionValue),
+            emptyLocalsBState state'))
+  | .inr (result, state') => ret (.inr (result, emptyLocalsBState state'))
+
+/-- HOL `h_prog_call_def` (`pan_itreeSemScript.sml:377-386`): evaluate the
+    arguments, look up the callee code, and hand the callee program with its
+    new locals to the caller as an internal step, answering through
+    `h_handle_call_ret`. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "h_prog_call_def" 377
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+noncomputable def hProgCall {width : Nat} [NeZero width] {β γ δ : Type}
+    (callType : Option (Option (VarKind × MlS) × Option (MlS × MlS × ProgHOL width)))
+    (functionName : MlS) (arguments : List (ExpHOL width))
+    (state : PanBStateFiniteExact width) :
+    HolItree (β ⊕ (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+      ((ProgHOL width × PanBStateFiniteExact width) ⊕ γ)
+      (δ ⊕ (Option (PanSemResultExact width) × PanBStateFiniteExact width)) :=
+  letI := Classical.propDecidable
+  match arguments.mapM (evalBStateHOLFinite state) with
+  | some values =>
+      match PanSemStateFiniteExact.lookupCodeCanonicalHOL state.code functionName values with
+      | some (calleeProgram, newLocals, resultShape) =>
+          vis (.inl (calleeProgram, { state with locals := newLocals }))
+            (hHandleCallRet callType resultShape state)
+      | none => ret (.inr (some .error, state))
+  | none => ret (.inr (some .error, state))
+
+/-- HOL `h_handle_deccall_ret_def` (`pan_itreeSemScript.sml:388-402`): as
+    `h_handle_call_ret`, but a `Return` whose value matches both the declared
+    and the callee shape runs the continuation program with the result stored
+    in `rt` and restores the caller binding of `rt` afterwards. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "h_handle_deccall_ret_def" 388
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+noncomputable def hHandleDecCallRet {width : Nat} [NeZero width] {β γ δ ε ζ : Type}
+    (resultVariable : MlS) (shape : ShapeHOL) (continuation : γ)
+    (resultShape : ShapeHOL) (state : PanBStateFiniteExact width)
+    (answer : ζ ⊕ (Option (PanSemResultExact width) × PanBStateFiniteExact width)) :
+    HolItree (β ⊕ (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+      ((γ × PanBStateFiniteExact width) ⊕ δ)
+      (ε ⊕ (Option (PanSemResultExact width) × PanBStateFiniteExact width)) :=
+  letI := Classical.propDecidable
+  match answer with
+  | .inl _ => ret (.inr (some .error, state))
+  | .inr (none, state') => ret (.inr (some .error, state'))
+  | .inr (some .break, state') => ret (.inr (some .error, state'))
+  | .inr (some .continue, state') => ret (.inr (some .error, state'))
+  | .inr (some (.returned returnValue), state') =>
+      if shapeEqHOL (shapeOfHOLExact returnValue) shape ∧
+          shapeEqHOL (shapeOfHOLExact returnValue) resultShape then
+        vis (.inl (continuation, setVarBState resultVariable returnValue
+            { state' with locals := state.locals }))
+          (fun answer =>
+            ret (.inr (match answer with
+              | .inl _ => (some .error, state')
+              | .inr (result, state'') =>
+                  (result, { state'' with
+                    locals := PanSemStateFiniteExact.resVarHOLFinite state''.locals
+                      (resultVariable, state.locals.lookup resultVariable) }))))
+      else ret (.inr (some .error, state'))
+  | .inr (result, state') => ret (.inr (result, emptyLocalsBState state'))
+
+/-- HOL `h_prog_deccall_def` (`pan_itreeSemScript.sml:404-413`): evaluate the
+    arguments, look up the callee, and run the callee program as an internal
+    step, answering through `h_handle_deccall_ret` with the continuation
+    program. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "h_prog_deccall_def" 404
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+noncomputable def hProgDecCall {width : Nat} [NeZero width] {β γ δ : Type}
+    (resultVariable : MlS) (shape : ShapeHOL) (functionName : MlS)
+    (arguments : List (ExpHOL width)) (continuation : ProgHOL width)
+    (state : PanBStateFiniteExact width) :
+    HolItree (β ⊕ (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+      ((ProgHOL width × PanBStateFiniteExact width) ⊕ γ)
+      (δ ⊕ (Option (PanSemResultExact width) × PanBStateFiniteExact width)) :=
+  letI := Classical.propDecidable
+  match arguments.mapM (evalBStateHOLFinite state) with
+  | some values =>
+      match PanSemStateFiniteExact.lookupCodeCanonicalHOL state.code functionName values with
+      | some (calleeProgram, newLocals, resultShape) =>
+          vis (.inl (calleeProgram, { state with locals := newLocals }))
+            (hHandleDecCallRet resultVariable shape continuation resultShape state)
+      | none => ret (.inr (some .error, state))
+  | none => ret (.inr (some .error, state))
+
 end Flapjack
