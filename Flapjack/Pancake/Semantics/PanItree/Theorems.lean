@@ -729,4 +729,110 @@ theorem holMrecStore {width : Nat} [NeZero width] {β : Type}
       | rStruct fields => simp only [holMrec_simps_ret]
       | nStruct name fields => simp only [holMrec_simps_ret]
 
+/-- HOL `mrec_StoreByte` (`pan_itreeSemScript.sml:1192-1205`): as `mrec_Store`,
+    but a single byte store of the low 8 bits (`w2w`). -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_StoreByte" 1192
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem holMrecStoreByte {width : Nat} [NeZero width] {β : Type}
+    (destination source : ExpHOL width) (state : PanBStateFiniteExact width)
+    [DecidablePred state.memaddrs] :
+    hProgMrec (β := β) (ProgHOL.storeByte destination source) state =
+      ret (.inr (match (evalBStateHOLFinite state destination,
+          evalBStateHOLFinite state source) with
+      | (none, _) => (some .error, state)
+      | (some (.val (.word _)), none) => (some .error, state)
+      | (some (.val (.word address)), some (.val (.word value))) =>
+          match panMemStoreByteWord8HOL state.memory state.memaddrs state.be address
+              (BitVec.ofNat 8 value.toNat) with
+          | some memory => (none, { state with memory := memory })
+          | none => (some .error, state)
+      | (some (.val _), _) => (some .error, state)
+      | (some (.rStruct _), _) => (some .error, state)
+      | (some (.nStruct _ _), _) => (some .error, state))) := by
+  rw [hProgMrec]
+  rw [show hProg (β := β) (ProgHOL.storeByte destination source, state) =
+      hProgStoreByte destination source state from rfl]
+  rw [hProgStoreByte]
+  simp only [evalBStateHOLFinite_classical, panMemStoreByteWord8HOL_classical]
+  cases hd : @evalBStateHOLFinite width _ state
+      (fun a => Classical.propDecidable (state.memaddrs a)) destination with
+  | none => simp only [holMrec_simps_ret]
+  | some destination' =>
+      cases destination' with
+      | val destinationValue =>
+          cases destinationValue with
+          | word address =>
+              cases hs : @evalBStateHOLFinite width _ state
+                  (fun a => Classical.propDecidable (state.memaddrs a)) source with
+              | none => simp only [holMrec_simps_ret]
+              | some value' =>
+                  cases value' with
+                  | val value =>
+                      cases value with
+                      | word bits =>
+                          cases hm : @panMemStoreByteWord8HOL width _ state.memory
+                              state.memaddrs
+                              (fun a => Classical.propDecidable (state.memaddrs a))
+                              state.be address (BitVec.ofNat 8 bits.toNat) with
+                          | none => simp only [hm, holMrec_simps_ret]
+                          | some memory => simp only [hm, holMrec_simps_ret]
+                  | rStruct fields => simp only [holMrec_simps_ret]
+                  | nStruct name fields => simp only [holMrec_simps_ret]
+      | rStruct fields => simp only [holMrec_simps_ret]
+      | nStruct name fields => simp only [holMrec_simps_ret]
+
+/-- HOL `mrec_Store32` (`pan_itreeSemScript.sml:1207-1220`): as `mrec_Store`,
+    but a 32-bit store of the low 32 bits (`w2w`). -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_Store32" 1207
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem holMrecStore32 {width : Nat} [NeZero width] {β : Type}
+    (destination source : ExpHOL width) (state : PanBStateFiniteExact width)
+    [DecidablePred state.memaddrs] :
+    hProgMrec (β := β) (ProgHOL.store32 destination source) state =
+      ret (.inr (match (evalBStateHOLFinite state destination,
+          evalBStateHOLFinite state source) with
+      | (none, _) => (some .error, state)
+      | (some (.val (.word _)), none) => (some .error, state)
+      | (some (.val (.word address)), some (.val (.word value))) =>
+          match panMemStore32HOL state.memory state.memaddrs state.be address
+              (BitVec.ofNat 32 value.toNat) with
+          | some memory => (none, { state with memory := memory })
+          | none => (some .error, state)
+      | (some (.val _), _) => (some .error, state)
+      | (some (.rStruct _), _) => (some .error, state)
+      | (some (.nStruct _ _), _) => (some .error, state))) := by
+  rw [hProgMrec]
+  rw [show hProg (β := β) (ProgHOL.store32 destination source, state) =
+      hProgStore32 destination source state from rfl]
+  rw [hProgStore32]
+  simp only [evalBStateHOLFinite_classical, panMemStore32HOL_classical]
+  cases hd : @evalBStateHOLFinite width _ state
+      (fun a => Classical.propDecidable (state.memaddrs a)) destination with
+  | none => simp only [holMrec_simps_ret]
+  | some destination' =>
+      cases destination' with
+      | val destinationValue =>
+          cases destinationValue with
+          | word address =>
+              cases hs : @evalBStateHOLFinite width _ state
+                  (fun a => Classical.propDecidable (state.memaddrs a)) source with
+              | none => simp only [holMrec_simps_ret]
+              | some value' =>
+                  cases value' with
+                  | val value =>
+                      cases value with
+                      | word bits =>
+                          cases hm : @panMemStore32HOL width _ state.memory
+                              state.memaddrs
+                              (fun a => Classical.propDecidable (state.memaddrs a))
+                              state.be address (BitVec.ofNat 32 bits.toNat) with
+                          | none => simp only [hm, holMrec_simps_ret]
+                          | some memory => simp only [hm, holMrec_simps_ret]
+                  | rStruct fields => simp only [holMrec_simps_ret]
+                  | nStruct name fields => simp only [holMrec_simps_ret]
+      | rStruct fields => simp only [holMrec_simps_ret]
+      | nStruct name fields => simp only [holMrec_simps_ret]
+
 end Flapjack
