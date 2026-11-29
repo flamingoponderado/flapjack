@@ -69,6 +69,7 @@ val _ = emit "h_prog_return_def_typed" pan_itreeSemTheory.h_prog_return_def;
 val _ = emit "h_prog_sh_mem_load_def_typed" pan_itreeSemTheory.h_prog_sh_mem_load_def;
 val _ = emit "h_prog_sh_mem_store_def_typed" pan_itreeSemTheory.h_prog_sh_mem_store_def;
 val _ = emit "h_prog_def_typed" pan_itreeSemTheory.h_prog_def;
+val _ = emit "itree_unfold_FUNPOW_Tau_typed" pan_itreeSemTheory.itree_unfold_FUNPOW_Tau;
 val _ = emit "itree_evaluate_def_typed" pan_itreeSemTheory.itree_evaluate_def;
 val _ = emit "ext_def_typed" pan_itreeSemTheory.ext_def;
 val _ = emit "bst_def_typed" pan_itreeSemTheory.bst_def;
