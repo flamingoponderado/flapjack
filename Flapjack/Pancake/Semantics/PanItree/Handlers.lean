@@ -40,6 +40,13 @@ namespace Flapjack
 
 open Flapjack.Pancake.PanLang (MlS ShapeHOL ExpHOL ProgHOL sizeOfShapeWithContextHOL)
 
+/-- The answer/payload type of HOL's `ptree` abbreviation
+    (`pan_itreeSemScript.sml:607`):
+    `(ffi_outcome + word8 list) + α result option # α bstate`. -/
+abbrev PanItreePayload (width : Nat) [NeZero width] :=
+  (HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+    (Option (PanSemResultExact width) × PanBStateFiniteExact width)
+
 /-! Canonical finite-map witness for this module's `fmap_as_finite_support`
 qualifiers: the `bstate` carrier's four finite-map fields are the canonical
 `HolFiniteMapExact` translation of HOL's `|->` fields, invertibly related to
