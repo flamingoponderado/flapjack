@@ -23,6 +23,20 @@ namespace Flapjack
 
 open Flapjack.Pancake.PanLang (MlS ShapeHOL ExpHOL ProgHOL)
 
+/-! Canonical finite-map witness for this module's `fmap_as_finite_support`
+qualifiers: re-exported from the owning carrier module `BState` so that the
+module-local witness shape the reference checker requires is present here. -/
+namespace PanItreeTheoremsWitness
+
+theorem holFmapAsFiniteSupportWitness {width : Nat} [NeZero width] :
+    (∀ (state : PanBStateExact width) (h : state.FiniteSupport),
+        (PanBStateFiniteExact.ofExact state h).toExact = state) ∧
+    (∀ state : PanBStateFiniteExact width,
+        PanBStateFiniteExact.ofExact state.toExact state.toExact_finiteSupport = state) :=
+  PanBStateFiniteExact.holFmapAsFiniteSupportWitness
+
+end PanItreeTheoremsWitness
+
 /-! ### Rendering note: the evaluator's decidability instance
 
 The statement handlers (`hProgAssign`, `hProgStore`, ...) are defined under
@@ -589,5 +603,130 @@ theorem holMrecPrimitive {width : Nat} [NeZero width] {β : Type}
           | true => simp only [h2, h3, ite_true, holMrec_simps_ret]
           | false =>
               simp only [h2, h3, Bool.false_eq_true, ite_false, holMrec_simps_ret]
+
+/-! The memory helpers of `panSem` take a `DecidablePred` instance for their
+    HOL `word set` domain; the handlers instantiate it with
+    `Classical.propDecidable` while the ported statements use the ambient one.
+    The four lemmas below are the instance-independent normalisations. -/
+
+/-- `mem_store` is independent of the `Decidable` instance. -/
+theorem panMemStoreHOL_inst {width : Nat} [NeZero width] (address : RiscV.Word width)
+    (value : HolWordLab width) (domain : RiscV.Word width → Prop)
+    (h1 h2 : DecidablePred domain) (memory : RiscV.Word width → HolWordLab width) :
+    @panMemStoreHOL width _ address value domain h1 memory =
+      @panMemStoreHOL width _ address value domain h2 memory := by
+  rw [Subsingleton.elim h1 h2]
+
+theorem panMemStoreHOL_classical {width : Nat} [NeZero width] (address : RiscV.Word width)
+    (value : HolWordLab width) (domain : RiscV.Word width → Prop) [h : DecidablePred domain]
+    (memory : RiscV.Word width → HolWordLab width) :
+    @panMemStoreHOL width _ address value domain h memory =
+      @panMemStoreHOL width _ address value domain
+        (fun a => Classical.propDecidable (domain a)) memory :=
+  panMemStoreHOL_inst address value domain h
+    (fun a => Classical.propDecidable (domain a)) memory
+
+/-- `mem_stores` is independent of the `Decidable` instance. -/
+theorem panMemStoresHOL_inst {width : Nat} [NeZero width] (address : RiscV.Word width)
+    (values : List (HolWordLab width)) (domain : RiscV.Word width → Prop)
+    (h1 h2 : DecidablePred domain) (memory : RiscV.Word width → HolWordLab width) :
+    @panMemStoresHOL width _ address values domain h1 memory =
+      @panMemStoresHOL width _ address values domain h2 memory := by
+  rw [Subsingleton.elim h1 h2]
+
+theorem panMemStoresHOL_classical {width : Nat} [NeZero width] (address : RiscV.Word width)
+    (values : List (HolWordLab width)) (domain : RiscV.Word width → Prop)
+    [h : DecidablePred domain] (memory : RiscV.Word width → HolWordLab width) :
+    @panMemStoresHOL width _ address values domain h memory =
+      @panMemStoresHOL width _ address values domain
+        (fun a => Classical.propDecidable (domain a)) memory :=
+  panMemStoresHOL_inst address values domain h
+    (fun a => Classical.propDecidable (domain a)) memory
+
+/-- `mem_store_byte` is independent of the `Decidable` instance. -/
+theorem panMemStoreByteWord8HOL_inst {width : Nat} [NeZero width]
+    (memory : RiscV.Word width → HolWordLab width) (domain : RiscV.Word width → Prop)
+    (h1 h2 : DecidablePred domain) (bigEndian : Bool) (address : RiscV.Word width)
+    (byte : BitVec 8) :
+    @panMemStoreByteWord8HOL width _ memory domain h1 bigEndian address byte =
+      @panMemStoreByteWord8HOL width _ memory domain h2 bigEndian address byte := by
+  rw [Subsingleton.elim h1 h2]
+
+theorem panMemStoreByteWord8HOL_classical {width : Nat} [NeZero width]
+    (memory : RiscV.Word width → HolWordLab width) (domain : RiscV.Word width → Prop)
+    [h : DecidablePred domain] (bigEndian : Bool) (address : RiscV.Word width)
+    (byte : BitVec 8) :
+    @panMemStoreByteWord8HOL width _ memory domain h bigEndian address byte =
+      @panMemStoreByteWord8HOL width _ memory domain
+        (fun a => Classical.propDecidable (domain a)) bigEndian address byte :=
+  panMemStoreByteWord8HOL_inst memory domain h
+    (fun a => Classical.propDecidable (domain a)) bigEndian address byte
+
+/-- `mem_store_32` is independent of the `Decidable` instance. -/
+theorem panMemStore32HOL_inst {width : Nat} [NeZero width]
+    (memory : RiscV.Word width → HolWordLab width) (domain : RiscV.Word width → Prop)
+    (h1 h2 : DecidablePred domain) (bigEndian : Bool) (address : RiscV.Word width)
+    (value : RiscV.Word 32) :
+    @panMemStore32HOL width _ memory domain h1 bigEndian address value =
+      @panMemStore32HOL width _ memory domain h2 bigEndian address value := by
+  rw [Subsingleton.elim h1 h2]
+
+theorem panMemStore32HOL_classical {width : Nat} [NeZero width]
+    (memory : RiscV.Word width → HolWordLab width) (domain : RiscV.Word width → Prop)
+    [h : DecidablePred domain] (bigEndian : Bool) (address : RiscV.Word width)
+    (value : RiscV.Word 32) :
+    @panMemStore32HOL width _ memory domain h bigEndian address value =
+      @panMemStore32HOL width _ memory domain
+        (fun a => Classical.propDecidable (domain a)) bigEndian address value :=
+  panMemStore32HOL_inst memory domain h
+    (fun a => Classical.propDecidable (domain a)) bigEndian address value
+
+/-- HOL `mrec_Store` (`pan_itreeSemScript.sml:1177-1189`): the `mrec` image of
+    a store evaluates both operands and writes the flattened source value into
+    memory, or returns `Error`. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_Store" 1177
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem holMrecStore {width : Nat} [NeZero width] {β : Type}
+    (destination source : ExpHOL width) (state : PanBStateFiniteExact width)
+    [DecidablePred state.memaddrs] :
+    hProgMrec (β := β) (ProgHOL.store destination source) state =
+      ret (.inr (match (evalBStateHOLFinite state destination,
+          evalBStateHOLFinite state source) with
+      | (none, _) => (some .error, state)
+      | (some (.val (.word _)), none) => (some .error, state)
+      | (some (.val (.word address)), some value) =>
+          match panMemStoresHOL address (flattenHOL value) state.memaddrs
+              state.memory with
+          | some memory => (none, { state with memory := memory })
+          | none => (some .error, state)
+      | (some (.rStruct _), _) => (some .error, state)
+      | (some (.nStruct _ _), _) => (some .error, state))) := by
+  rw [hProgMrec]
+  rw [show hProg (β := β)
+      (ProgHOL.store destination source, state) =
+        hProgStore destination source state from rfl]
+  rw [hProgStore]
+  simp only [evalBStateHOLFinite_classical, panMemStoresHOL_classical]
+  cases hd : @evalBStateHOLFinite width _ state
+      (fun a => Classical.propDecidable (state.memaddrs a)) destination with
+  | none => simp only [holMrec_simps_ret]
+  | some destination' =>
+      cases destination' with
+      | val destinationValue =>
+          cases destinationValue with
+          | word address =>
+              cases hs : @evalBStateHOLFinite width _ state
+                  (fun a => Classical.propDecidable (state.memaddrs a)) source with
+              | none => simp only [holMrec_simps_ret]
+              | some value' =>
+                  cases hm : @panMemStoresHOL width _ address (flattenHOL value')
+                      state.memaddrs
+                      (fun a => Classical.propDecidable (state.memaddrs a))
+                      state.memory with
+                  | none => simp only [hm, holMrec_simps_ret]
+                  | some memory => simp only [hm, holMrec_simps_ret]
+      | rStruct fields => simp only [holMrec_simps_ret]
+      | nStruct name fields => simp only [holMrec_simps_ret]
 
 end Flapjack

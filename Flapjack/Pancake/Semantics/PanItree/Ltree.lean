@@ -45,10 +45,15 @@ abbrev PanItreePayload (width : Nat) [NeZero width] :=
   (words_as_type_indexed_bitvec)]
 noncomputable def holLtree {σ : Type} {width : Nat} [NeZero width] {γ : Type}
     (fs : HolFst σ)
-    (t : HolItree (PanItreePayload width)
-      (HolFfiName × List (BitVec 8) × List (BitVec 8)) (PanItreePayload width)) :
+    (t : HolItree
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+      (HolFfiName × List (BitVec 8) × List (BitVec 8))
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width))) :
     HolItree γ (HolFfiName × List (BitVec 8) × List (BitVec 8))
-      (PanItreePayload width) :=
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width)) :=
   holIter
     (fun step =>
       match holFirstStep step.1 with
@@ -69,9 +74,15 @@ noncomputable def holLtree {σ : Type} {width : Nat} [NeZero width] {γ : Type}
   (words_as_type_indexed_bitvec)]
 def holDiv {σ : Type} {width : Nat} [NeZero width]
     (fs : HolFst σ)
-    (t : HolItree (PanItreePayload width)
-      (HolFfiName × List (BitVec 8) × List (BitVec 8)) (PanItreePayload width)) : Prop :=
-  ∀ (n : Nat) (r : PanItreePayload width),
+    (t : HolItree
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+      (HolFfiName × List (BitVec 8) × List (BitVec 8))
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width))) : Prop :=
+  ∀ (n : Nat)
+    (r : (HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+      (Option (PanSemResultExact width) × PanBStateFiniteExact width)),
     holLtree (γ := PanItreePayload width) fs t ≠ (tau^[n]) (ret r)
 
 /-- HOL `nondiv_eq_Ret` (`pan_itreeSemScript.sml:1616-1619`): not diverging is
@@ -80,10 +91,16 @@ def holDiv {σ : Type} {width : Nat} [NeZero width]
   (words_as_type_indexed_bitvec)]
 theorem holNondivEqRet {σ : Type} {width : Nat} [NeZero width]
     (fs : HolFst σ)
-    (t : HolItree (PanItreePayload width)
-      (HolFfiName × List (BitVec 8) × List (BitVec 8)) (PanItreePayload width)) :
+    (t : HolItree
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+      (HolFfiName × List (BitVec 8) × List (BitVec 8))
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width))) :
     ¬ holDiv fs t ↔
-      ∃ (n : Nat) (r : PanItreePayload width),
+      ∃ (n : Nat)
+        (r : (HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+          (Option (PanSemResultExact width) × PanBStateFiniteExact width)),
         holLtree (γ := PanItreePayload width) fs t = (tau^[n]) (ret r) := by
   simp only [holDiv, not_forall, Classical.not_not]
 
@@ -95,16 +112,28 @@ theorem holNondivEqRet {σ : Type} {width : Nat} [NeZero width]
   (words_as_type_indexed_bitvec)]
 theorem holLtreeSimps {σ : Type} {width : Nat} [NeZero width] {γ₁ γ₂ γ₃ : Type}
     (fs : HolFst σ) :
-    (∀ r : PanItreePayload width,
+    (∀ r : (HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width),
       holLtree (γ := γ₁) fs (ret r) =
         (ret r : HolItree γ₁ (HolFfiName × List (BitVec 8) × List (BitVec 8))
-          (PanItreePayload width))) ∧
-    (∀ u : HolItree (PanItreePayload width)
-        (HolFfiName × List (BitVec 8) × List (BitVec 8)) (PanItreePayload width),
+          ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+            (Option (PanSemResultExact width) × PanBStateFiniteExact width)))) ∧
+    (∀ u : HolItree
+        ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+          (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+        (HolFfiName × List (BitVec 8) × List (BitVec 8))
+        ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+          (Option (PanSemResultExact width) × PanBStateFiniteExact width)),
       holLtree (γ := γ₂) fs (tau u) = tau (holLtree (γ := γ₂) fs u)) ∧
     (∀ (s : HolFfiName) (c ws : List (BitVec 8))
-        (g : PanItreePayload width → HolItree (PanItreePayload width)
-          (HolFfiName × List (BitVec 8) × List (BitVec 8)) (PanItreePayload width)),
+        (g : ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+            (Option (PanSemResultExact width) × PanBStateFiniteExact width)) →
+          HolItree
+            ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+              (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+            (HolFfiName × List (BitVec 8) × List (BitVec 8))
+            ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+              (Option (PanSemResultExact width) × PanBStateFiniteExact width))),
       holLtree (γ := γ₃) fs (vis (s, c, ws) g) =
         (match fs.1 s fs.2 c ws with
         | .ret fs' ws' =>
@@ -159,8 +188,12 @@ theorem holLtreeRet {σ : Type} {width : Nat} [NeZero width] (fs : HolFst σ)
   (words_as_type_indexed_bitvec)]
 theorem holDivTau {σ : Type} {width : Nat} [NeZero width]
     (fs : HolFst σ)
-    (u : HolItree (PanItreePayload width)
-      (HolFfiName × List (BitVec 8) × List (BitVec 8)) (PanItreePayload width)) :
+    (u : HolItree
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+      (HolFfiName × List (BitVec 8) × List (BitVec 8))
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width))) :
     holDiv fs (tau u) ↔ holDiv fs u := by
   constructor
   · intro h n r hr
@@ -181,7 +214,9 @@ theorem holDivTau {σ : Type} {width : Nat} [NeZero width]
 @[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "div_Ret" 1631
   (words_as_type_indexed_bitvec)]
 theorem holDivRet {σ : Type} {width : Nat} [NeZero width]
-    (fs : HolFst σ) (r : PanItreePayload width) :
+    (fs : HolFst σ)
+    (r : (HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+      (Option (PanSemResultExact width) × PanBStateFiniteExact width)) :
     holDiv fs (ret r) ↔ False := by
   refine ⟨?_, False.elim⟩
   intro h
