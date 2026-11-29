@@ -1,9 +1,12 @@
 module
 
 public import Flapjack.Misc.Itree
+public import Flapjack.Byte
+public import Flapjack.Byte.WordOfBytes
 public import Flapjack.Pancake.PanLang.Exp
 public import Flapjack.Pancake.PanLang.Prog
 public import Flapjack.Pancake.Semantics.PanItree.BState
+public import Flapjack.Pancake.Semantics.PanItree.Sem
 public import Flapjack.Pancake.Semantics.PanSem.DecExact
 public import Flapjack.Pancake.Semantics.PanSemStateEval
 public import Flapjack.Pancake.PanLang.Decl
@@ -504,5 +507,219 @@ noncomputable def hProgExtCall {width resultWidth : Nat} [NeZero width] [NeZero 
             ret (.inr (none, { state with memory := nextMemory }))
       | _, _ => ret (.inr (some .error, state))
   | _, _, _, _ => ret (.inr (some .error, state))
+
+/-! ### Shared-memory handlers
+
+HOL's shared-memory statements emit `SharedMem MappedRead`/`MappedWrite`
+events whose payload is the `ev` triple `(ffiname, n2w nb :: [], bytes)`.  The
+typed captures generalise the `n2w nb` word to an independent word type
+(`δ word`/`ε word`), so the middle list is width-indexed by its own
+`eventWidth`; the returned bytes are the FFI answer (`ffi_outcome + word8
+list` for loads, a bare `β list` for stores, whose element type is never
+inspected). -/
+
+/-- HOL `h_prog_sh_mem_load_def` (`pan_itreeSemScript.sml:466-511`): evaluate
+    the address, require a word-valued destination variable, and emit a
+    `MappedRead` request for `word_to_bytes addr F`; the answer is either the
+    outcome (final event, emptied locals) or the returned bytes (written into
+    the destination word when the length matches).  A zero `nb_op` tests the
+    plain address, otherwise the byte-aligned one. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "h_prog_sh_mem_load_def" 466
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+noncomputable def hProgShMemLoad {width : Nat} [NeZero width] {eventWidth : Nat}
+    [NeZero eventWidth] {resultWidth : Nat} [NeZero resultWidth]
+    {β γ ε : Type} (operation : OpSize) (kind : VarKind) (name : MlS)
+    (address : ExpHOL width) (state : PanBStateFiniteExact width) :
+    HolItree ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕ β)
+      (γ ⊕ (HolFfiName × List (BitVec eventWidth) × List (BitVec 8)))
+      (ε ⊕ (Option (PanSemResultExact resultWidth) × PanBStateFiniteExact width)) :=
+  letI := Classical.propDecidable
+  match evalBStateHOLFinite state address with
+  | some (.val (.word wordAddress)) =>
+      match lookupKvarBState kind name state with
+      | some (.val _) =>
+          let byteCount := nbOpHOL operation
+          let sizeBytes := [BitVec.ofNat eventWidth byteCount]
+          let finalSizeBytes := [BitVec.ofNat 8 byteCount]
+          let bytes := HolByte.wordToBytes wordAddress false
+          let answerHandler (answer : (HolFfiOutcome ⊕ List (BitVec 8)) ⊕ β) :
+              HolItree ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕ β)
+                (γ ⊕ (HolFfiName × List (BitVec eventWidth) × List (BitVec 8)))
+                (ε ⊕ (Option (PanSemResultExact resultWidth) × PanBStateFiniteExact width)) :=
+            ret (.inr (match answer with
+              | .inl (.inl outcome) =>
+                  (some (.finalFfi (HolFinalEvent.mk
+                    (HolFfiName.sharedMem HolShmemOp.mappedRead) finalSizeBytes bytes outcome)),
+                    emptyLocalsBState state)
+              | .inl (.inr newBytes) =>
+                  if newBytes.length = bytes.length then
+                    (none, setKvarBState kind name
+                      (.val (.word (HolByte.wordOfBytes false 0 newBytes))) state)
+                  else
+                    let failedEvent := HolFinalEvent.mk
+                      (HolFfiName.sharedMem HolShmemOp.mappedRead) finalSizeBytes bytes
+                      HolFfiOutcome.failed
+                    (some (.finalFfi failedEvent), emptyLocalsBState state)
+              | .inr _ => (some .error, state)))
+          if byteCount = 0 then
+            if state.shMemaddrs wordAddress then
+              vis (.inr (HolFfiName.sharedMem HolShmemOp.mappedRead, sizeBytes, bytes))
+                answerHandler
+            else ret (.inr (some .error, state))
+          else
+            if state.shMemaddrs (panByteAlignHOL wordAddress) then
+              vis (.inr (HolFfiName.sharedMem HolShmemOp.mappedRead, sizeBytes, bytes))
+                answerHandler
+            else ret (.inr (some .error, state))
+      | _ => ret (.inr (some .error, state))
+  | _ => ret (.inr (some .error, state))
+
+/-- HOL `h_prog_sh_mem_store_def` (`pan_itreeSemScript.sml:513-553`): evaluate
+    address and value, require two words, and emit a `MappedWrite` request whose
+    bytes are `word_to_bytes w F ++ word_to_bytes addr F` for a zero `nb_op` and
+    `TAKE nb (word_to_bytes w F) ++ word_to_bytes addr F` otherwise (aligned
+    address); the answer only checks the returned length and leaves the state
+    unchanged. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "h_prog_sh_mem_store_def" 513
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+noncomputable def hProgShMemStore {width : Nat} [NeZero width] {eventWidth : Nat}
+    [NeZero eventWidth] {resultWidth : Nat} [NeZero resultWidth]
+    {β γ δ ζ : Type} (operation : OpSize) (address value : ExpHOL width)
+    (state : PanBStateFiniteExact width) :
+    HolItree ((HolFfiOutcome ⊕ List β) ⊕ γ)
+      (δ ⊕ (HolFfiName × List (BitVec eventWidth) × List (BitVec 8)))
+      (ζ ⊕ (Option (PanSemResultExact resultWidth) × PanBStateFiniteExact width)) :=
+  letI := Classical.propDecidable
+  match evalBStateHOLFinite state address, evalBStateHOLFinite state value with
+  | some (.val (.word wordAddress)), some (.val (.word wordValue)) =>
+      let byteCount := nbOpHOL operation
+      let sizeBytes := [BitVec.ofNat eventWidth byteCount]
+      let finalSizeBytes := [BitVec.ofNat 8 byteCount]
+      let addressBytes := HolByte.wordToBytes wordAddress false
+      let answerHandler (bytes : List (BitVec 8))
+          (answer : (HolFfiOutcome ⊕ List β) ⊕ γ) :
+          HolItree ((HolFfiOutcome ⊕ List β) ⊕ γ)
+            (δ ⊕ (HolFfiName × List (BitVec eventWidth) × List (BitVec 8)))
+            (ζ ⊕ (Option (PanSemResultExact resultWidth) × PanBStateFiniteExact width)) :=
+          ret (.inr (match answer with
+            | .inl (.inl outcome) =>
+                (some (.finalFfi (HolFinalEvent.mk
+                  (HolFfiName.sharedMem HolShmemOp.mappedWrite) finalSizeBytes bytes outcome)),
+                  state)
+            | .inl (.inr newBytes) =>
+                if newBytes.length = bytes.length then (none, state)
+                else
+                  let failedEvent := HolFinalEvent.mk
+                    (HolFfiName.sharedMem HolShmemOp.mappedWrite) finalSizeBytes bytes
+                    HolFfiOutcome.failed
+                  (some (.finalFfi failedEvent), state)
+            | .inr _ => (some .error, state)))
+      if byteCount = 0 then
+        let bytes := HolByte.wordToBytes wordValue false ++ addressBytes
+        if state.shMemaddrs wordAddress then
+          vis (.inr (HolFfiName.sharedMem HolShmemOp.mappedWrite, sizeBytes, bytes))
+            (answerHandler bytes)
+        else ret (.inr (some .error, state))
+      else
+        let bytes := (HolByte.wordToBytes wordValue false).take byteCount ++ addressBytes
+        if state.shMemaddrs (panByteAlignHOL wordAddress) then
+          vis (.inr (HolFfiName.sharedMem HolShmemOp.mappedWrite, sizeBytes, bytes))
+            (answerHandler bytes)
+        else ret (.inr (some .error, state))
+  | _, _ => ret (.inr (some .error, state))
+
+/-! ### The interpreter and the top-level evaluator
+
+HOL's `h_prog` dispatches on the program constructor and hands the statement to
+its handler; `mrec_sem` is HOL's `Overload mrec_sem = λp s. mrec h_prog
+(h_prog (p,s))`; `itree_evaluate` unfolds the `mrec` tree, mapping the answer
+`INL (ffi_outcome + word8 list)` to `(SOME Error, s)` and keeping the internal
+`INR (result, state)` answers, so the resulting itree answers FFI events with
+`ffi_outcome + word8 list` and returns `α result option # α bstate`. -/
+
+/-- HOL `h_prog_def` (`pan_itreeSemScript.sml:555-577`): the interpreter, one
+    clause per `prog` constructor in HOL's order. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "h_prog_def" 555
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+noncomputable def hProg {width : Nat} [NeZero width] {β : Type}
+    (step : ProgHOL width × PanBStateFiniteExact width) :
+    HolItree
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+      ((ProgHOL width × PanBStateFiniteExact width) ⊕
+        (HolFfiName × List (BitVec 8) × List (BitVec 8)))
+      (β ⊕ (Option (PanSemResultExact width) × PanBStateFiniteExact width)) :=
+  match step.1 with
+  | .skip => ret (.inr (none, step.2))
+  | .annot _ _ => ret (.inr (none, step.2))
+  | .dec name shape initializer body => hProgDec name shape initializer body step.2
+  | .assign kind name expression => hProgAssign kind name expression step.2
+  | .primitive name operation arguments => hProgPrimitive name operation arguments step.2
+  | .store destination source => hProgStore destination source step.2
+  | .store32 destination source => hProgStore32 destination source step.2
+  | .storeByte destination source => hProgStoreByte destination source step.2
+  | .shMemLoad operation kind name address =>
+      hProgShMemLoad operation kind name address step.2
+  | .shMemStore operation address expression =>
+      hProgShMemStore operation address expression step.2
+  | .seq first second => hProgSeq first second step.2
+  | .ite guard thenBranch elseBranch => hProgCond guard thenBranch elseBranch step.2
+  | .while guard body => hProgWhile guard body step.2
+  | .break => ret (.inr (some .break, step.2))
+  | .continue => ret (.inr (some .continue, step.2))
+  | .call callType target arguments => hProgCall callType target arguments step.2
+  | .decCall resultVariable shape target arguments continuation =>
+      hProgDecCall resultVariable shape target arguments continuation step.2
+  | .extCall functionName configurationPtr configurationLength arrayPtr arrayLength =>
+      hProgExtCall functionName configurationPtr configurationLength arrayPtr arrayLength
+        step.2
+  | .raise exceptionId expression => hProgRaise exceptionId expression step.2
+  | .return expression => hProgReturn expression step.2
+  | .tick => ret (.inr (none, step.2))
+
+/-- HOL `Overload mrec_sem = λp s. mrec h_prog (h_prog (p,s))`
+    (`pan_itreeSemScript.sml:791`): the interpreter's `mrec` tree, whose answer
+    and result types are both the `ptree` answer type. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_sem" 791
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+noncomputable def hProgMrec {width : Nat} [NeZero width]
+    (program : ProgHOL width) (state : PanBStateFiniteExact width) :
+    HolItree
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+      (HolFfiName × List (BitVec 8) × List (BitVec 8))
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width)) :=
+  holMrec hProg (hProg (program, state))
+
+/-- HOL `itree_evaluate_def` (`pan_itreeSemScript.sml:582-593`): unfold the
+    interpreter's `mrec` tree; `Ret` answers are normalised by `g` (internal
+    results pass through, FFI answers become `(SOME Error, s)`), `Tau` steps
+    stay, and `Vis` events are re-answered with the FFI answer half. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "itree_evaluate_def" 582
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+noncomputable def hProgItreeEvaluate {width : Nat} [NeZero width]
+    (program : ProgHOL width) (state : PanBStateFiniteExact width) :
+    HolItree (HolFfiOutcome ⊕ List (BitVec 8))
+      (HolFfiName × List (BitVec 8) × List (BitVec 8))
+      (Option (PanSemResultExact width) × PanBStateFiniteExact width) :=
+  let g : ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+      (Option (PanSemResultExact width) × PanBStateFiniteExact width)) →
+      (Option (PanSemResultExact width) × PanBStateFiniteExact width) :=
+    fun answer =>
+      match answer with
+      | .inr result => result
+      | .inl _ => (some .error, state)
+  holUnfold (fun tree =>
+    match holFirstStep tree with
+    | .ret result => .ret (g result)
+    | .tau inner => .tau inner
+    | .vis event continuation => .vis event (fun answer => continuation (.inl answer)))
+    (hProgMrec program state)
 
 end Flapjack
