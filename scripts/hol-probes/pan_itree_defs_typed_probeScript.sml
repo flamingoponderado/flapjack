@@ -73,8 +73,11 @@ val _ = emit "itree_unfold_FUNPOW_Tau_typed" pan_itreeSemTheory.itree_unfold_FUN
 val _ = emit "itree_evaluate_def_typed" pan_itreeSemTheory.itree_evaluate_def;
 val _ = emit "ext_def_typed" pan_itreeSemTheory.ext_def;
 val _ = emit "bst_def_typed" pan_itreeSemTheory.bst_def;
+val _ = (print "mrec_sem_typed=";
+  print (type_to_string (type_of ``mrec_sem``)); print "\n");
 val _ = emit "ltree_def_typed" pan_itreeSemTheory.ltree_def;
 val _ = emit "comp_ffi_def_typed" pan_itreeSemTheory.comp_ffi_def;
 val _ = emit "div_def_typed" pan_itreeSemTheory.div_def;
 val _ = emit "trace_prefix_def_typed" pan_itreeSemTheory.trace_prefix_def;
 val _ = emit "trace_prefix0_def_typed" pan_itreeSemTheory.trace_prefix0_def;
+val _ = emit "FUNPOW_Ret_simp2_typed" pan_itreeSemTheory.FUNPOW_Ret_simp2;

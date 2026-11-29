@@ -681,20 +681,27 @@ noncomputable def hProg {width : Nat} [NeZero width] {β : Type}
   | .tick => ret (.inr (none, step.2))
 
 /-- HOL `Overload mrec_sem = λp s. mrec h_prog (h_prog (p,s))`
-    (`pan_itreeSemScript.sml:791`): the interpreter's `mrec` tree, whose answer
-    and result types are both the `ptree` answer type. -/
+    (`pan_itreeSemScript.sml:791`): the interpreter's `mrec` tree.  The typed
+    capture `mrec_sem_typed` gives `α prog -> α bstate ->
+    ((ffi_outcome + word8 list) + α result option # α bstate, ev,
+    β + α result option # α bstate) itree`, so the result type keeps an
+    independent `β` while the handler instance is at
+    `ffi_outcome + word8 list` (HOL instantiates the polymorphic `h_prog`
+    twice). -/
 @[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_sem" 791
   (fmap_as_finite_support := [locals, globals, code, eshapes])
   (words_as_type_indexed_bitvec)]
-noncomputable def hProgMrec {width : Nat} [NeZero width]
+noncomputable def hProgMrec {width : Nat} [NeZero width] {β : Type}
     (program : ProgHOL width) (state : PanBStateFiniteExact width) :
     HolItree
       ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
         (Option (PanSemResultExact width) × PanBStateFiniteExact width))
       (HolFfiName × List (BitVec 8) × List (BitVec 8))
-      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
-        (Option (PanSemResultExact width) × PanBStateFiniteExact width)) :=
-  holMrec hProg (hProg (program, state))
+      (β ⊕ (Option (PanSemResultExact width) × PanBStateFiniteExact width)) :=
+  holMrec
+    (fun step : ProgHOL width × PanBStateFiniteExact width =>
+      hProg (β := HolFfiOutcome ⊕ List (BitVec 8)) step)
+    (hProg (β := β) (program, state))
 
 /-- HOL `itree_evaluate_def` (`pan_itreeSemScript.sml:582-593`): unfold the
     interpreter's `mrec` tree; `Ret` answers are normalised by `g` (internal

@@ -2395,8 +2395,9 @@ run_probe pan_itree_defs_typed_probeScript.sml pan_itree_defs_typed_probe.out \
   h_prog_ext_call_def_typed h_prog_raise_def_typed h_prog_return_def_typed \
   h_prog_sh_mem_load_def_typed h_prog_sh_mem_store_def_typed \
   h_prog_def_typed itree_evaluate_def_typed ext_def_typed bst_def_typed \
+  mrec_sem_typed \
   ltree_def_typed comp_ffi_def_typed div_def_typed trace_prefix_def_typed \
-  trace_prefix0_def_typed \
+  trace_prefix0_def_typed FUNPOW_Ret_simp2_typed \
   "$cake_dir/pancake/semantics/pan_itreeSemScript.sml"
 run_probe itree_tau_typed_probeScript.sml itree_tau_typed_probe.out \
   path_ok_def_typed itree_rep_ok_def_typed Ret_rep_def_typed \

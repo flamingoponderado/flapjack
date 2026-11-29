@@ -3850,6 +3850,7 @@ import Flapjack.Pancake.Semantics.PanSem.LookupCode
 import Flapjack.Pancake.Semantics.PanItree.BState
 import Flapjack.Pancake.Semantics.PanItree.Sem
 import Flapjack.Pancake.Semantics.PanItree.Handlers
+import Flapjack.Pancake.Semantics.PanItree.Theorems
 import Flapjack.Pancake.Semantics.PanSem.TotalSteps
 import Flapjack.Pancake.Semantics.PanSem.ValueHOL
 import Flapjack.Pancake.Semantics.PanSem.StateExact
