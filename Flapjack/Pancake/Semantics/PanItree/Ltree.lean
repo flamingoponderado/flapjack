@@ -136,4 +136,57 @@ theorem holLtreeSimps {σ : Type} {width : Nat} [NeZero width] {γ₁ γ₂ γ�
         simp only [holBind_thm.1]
         rw [holLtree]
 
+/-- The `Tau` clause of `holLtreeSimps` at the `ptree` input type, which is
+    what `holDiv` uses. -/
+theorem holLtreeTau {σ : Type} {width : Nat} [NeZero width] (fs : HolFst σ)
+    (u : HolItree (PanItreePayload width)
+      (HolFfiName × List (BitVec 8) × List (BitVec 8)) (PanItreePayload width)) :
+    holLtree (γ := PanItreePayload width) fs (tau u) =
+      tau (holLtree (γ := PanItreePayload width) fs u) :=
+  (holLtreeSimps (γ₁ := PanItreePayload width) (γ₂ := PanItreePayload width)
+    (γ₃ := PanItreePayload width) fs).2.1 u
+
+/-- The `Ret` clause of `holLtreeSimps` at the `ptree` input type. -/
+theorem holLtreeRet {σ : Type} {width : Nat} [NeZero width] (fs : HolFst σ)
+    (r : PanItreePayload width) :
+    holLtree (γ := PanItreePayload width) fs (ret r) = ret r :=
+  (holLtreeSimps (γ₁ := PanItreePayload width) (γ₂ := PanItreePayload width)
+    (γ₃ := PanItreePayload width) fs).1 r
+
+/-- HOL `div_Tau` (`pan_itreeSemScript.sml:1622-1629`): divergence is
+    invariant under a leading `Tau`. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "div_Tau" 1622
+  (words_as_type_indexed_bitvec)]
+theorem holDivTau {σ : Type} {width : Nat} [NeZero width]
+    (fs : HolFst σ)
+    (u : HolItree (PanItreePayload width)
+      (HolFfiName × List (BitVec 8) × List (BitVec 8)) (PanItreePayload width)) :
+    holDiv fs (tau u) ↔ holDiv fs u := by
+  constructor
+  · intro h n r hr
+    exact h (n + 1) r (by
+      rw [holLtreeTau fs, hr, Function.iterate_succ_apply'])
+  · intro h n r hr
+    cases n with
+    | zero =>
+        rw [holLtreeTau fs] at hr
+        exact absurd hr (itree_distinct.1 r _).symm
+    | succ k =>
+        rw [holLtreeTau fs] at hr
+        rw [Function.iterate_succ_apply'] at hr
+        exact h k r ((itree_11.2.1 _ _).mp hr)
+
+/-- HOL `div_Ret` (`pan_itreeSemScript.sml:1631-1636`): a `Ret` never
+    diverges. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "div_Ret" 1631
+  (words_as_type_indexed_bitvec)]
+theorem holDivRet {σ : Type} {width : Nat} [NeZero width]
+    (fs : HolFst σ) (r : PanItreePayload width) :
+    holDiv fs (ret r) ↔ False := by
+  refine ⟨?_, False.elim⟩
+  intro h
+  have hstep : holLtree (γ := PanItreePayload width) fs (ret r) ≠ ret r := h 0 r
+  rw [holLtreeRet fs] at hstep
+  exact hstep rfl
+
 end Flapjack
