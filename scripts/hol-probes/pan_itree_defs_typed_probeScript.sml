@@ -1,0 +1,79 @@
+(* Typed captures for the pan_itreeSem definitions that the itree port needs
+   first: the bstate helpers, mrec, the statement handlers, itree_evaluate,
+   ext/bst and the ltree/comp_ffi/div/trace_prefix boundary.  The theory is
+   built in the pinned CakeML tree; see scripts/hol-probes/README.md. *)
+load "preamble";
+load "pan_itreeSemTheory";
+open HolKernel Parse boolLib bossLib;
+open preamble;
+open pan_itreeSemTheory;
+val _ = Globals.linewidth := 1000000;
+val _ = show_types := true;
+
+fun emit label th = (print (label ^ "=");
+  app (fn h => (print_term h; print " ==> ")) (hyp th);
+  print_term (concl th); print "\n");
+
+fun ctorsOf d =
+  let
+    fun try n =
+      (TypeBase.constructors_of
+         (mk_type (d, List.tabulate (n, fn _ => alpha)))
+       handle _ => [])
+    fun first [] = []
+      | first (n :: ns) =
+          let val cs = try n in if null cs then first ns else cs end
+  in first [0, 1, 2, 3, 4] end;
+
+fun emitDatatype label name =
+  let val cs = ctorsOf name in
+    if null cs then false
+    else
+      (print (label ^ "=");
+       print (String.concatWith "; "
+         (List.map (fn c =>
+            let val (n, t) = dest_const c
+            in n ^ ":" ^ type_to_string t end) cs));
+       print "\n"; true)
+  end;
+
+val _ = emit "empty_locals_def_typed" pan_itreeSemTheory.empty_locals_def;
+(* the bstate record datatype: its constructor carries the field order/types *)
+val _ = if emitDatatype "bstate_typed" "bstate" then ()
+  else print "bstate_typed=<not found>\n";
+val _ = emit "set_var_def_typed" pan_itreeSemTheory.set_var_def;
+val _ = emit "set_global_def_typed" pan_itreeSemTheory.set_global_def;
+val _ = emit "set_kvar_def_typed" pan_itreeSemTheory.set_kvar_def;
+val _ = emit "lookup_kvar_def_typed" pan_itreeSemTheory.lookup_kvar_def;
+val _ = emit "is_valid_value_def_typed" pan_itreeSemTheory.is_valid_value_def;
+val _ = emit "eval_def_typed" pan_itreeSemTheory.eval_def;
+val _ = emit "mrec_def_typed" pan_itreeSemTheory.mrec_def;
+val _ = emit "mrec_simps_typed" pan_itreeSemTheory.mrec_simps;
+val _ = emit "mrec_bind_typed" pan_itreeSemTheory.mrec_bind;
+val _ = emit "h_prog_dec_def_typed" pan_itreeSemTheory.h_prog_dec_def;
+val _ = emit "h_prog_seq_def_typed" pan_itreeSemTheory.h_prog_seq_def;
+val _ = emit "h_prog_assign_def_typed" pan_itreeSemTheory.h_prog_assign_def;
+val _ = emit "h_prog_primitive_def_typed" pan_itreeSemTheory.h_prog_primitive_def;
+val _ = emit "h_prog_store_def_typed" pan_itreeSemTheory.h_prog_store_def;
+val _ = emit "h_prog_store_byte_def_typed" pan_itreeSemTheory.h_prog_store_byte_def;
+val _ = emit "h_prog_store_32_def_typed" pan_itreeSemTheory.h_prog_store_32_def;
+val _ = emit "h_prog_cond_def_typed" pan_itreeSemTheory.h_prog_cond_def;
+val _ = emit "h_prog_while_def_typed" pan_itreeSemTheory.h_prog_while_def;
+val _ = emit "h_handle_call_ret_def_typed" pan_itreeSemTheory.h_handle_call_ret_def;
+val _ = emit "h_prog_call_def_typed" pan_itreeSemTheory.h_prog_call_def;
+val _ = emit "h_handle_deccall_ret_def_typed" pan_itreeSemTheory.h_handle_deccall_ret_def;
+val _ = emit "h_prog_deccall_def_typed" pan_itreeSemTheory.h_prog_deccall_def;
+val _ = emit "h_prog_ext_call_def_typed" pan_itreeSemTheory.h_prog_ext_call_def;
+val _ = emit "h_prog_raise_def_typed" pan_itreeSemTheory.h_prog_raise_def;
+val _ = emit "h_prog_return_def_typed" pan_itreeSemTheory.h_prog_return_def;
+val _ = emit "h_prog_sh_mem_load_def_typed" pan_itreeSemTheory.h_prog_sh_mem_load_def;
+val _ = emit "h_prog_sh_mem_store_def_typed" pan_itreeSemTheory.h_prog_sh_mem_store_def;
+val _ = emit "h_prog_def_typed" pan_itreeSemTheory.h_prog_def;
+val _ = emit "itree_evaluate_def_typed" pan_itreeSemTheory.itree_evaluate_def;
+val _ = emit "ext_def_typed" pan_itreeSemTheory.ext_def;
+val _ = emit "bst_def_typed" pan_itreeSemTheory.bst_def;
+val _ = emit "ltree_def_typed" pan_itreeSemTheory.ltree_def;
+val _ = emit "comp_ffi_def_typed" pan_itreeSemTheory.comp_ffi_def;
+val _ = emit "div_def_typed" pan_itreeSemTheory.div_def;
+val _ = emit "trace_prefix_def_typed" pan_itreeSemTheory.trace_prefix_def;
+val _ = emit "trace_prefix0_def_typed" pan_itreeSemTheory.trace_prefix0_def;

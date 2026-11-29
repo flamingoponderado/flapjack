@@ -2382,6 +2382,40 @@ run_probe pan_sem_evaluate_fixed_store_probeScript.sml \
 run_probe pan_itree_evaluate_probeScript.sml pan_itree_evaluate_probe.out \
   itree_evaluate_skip itree_evaluate_tick \
   "$cake_dir/pancake/semantics/pan_itreeSemScript.sml"
+run_probe pan_itree_defs_typed_probeScript.sml pan_itree_defs_typed_probe.out \
+  empty_locals_def_typed bstate_typed set_var_def_typed set_global_def_typed \
+  set_kvar_def_typed lookup_kvar_def_typed is_valid_value_def_typed \
+  eval_def_typed mrec_def_typed mrec_simps_typed mrec_bind_typed \
+  h_prog_dec_def_typed h_prog_seq_def_typed h_prog_assign_def_typed \
+  h_prog_primitive_def_typed h_prog_store_def_typed \
+  h_prog_store_byte_def_typed h_prog_store_32_def_typed \
+  h_prog_cond_def_typed h_prog_while_def_typed \
+  h_handle_call_ret_def_typed h_prog_call_def_typed \
+  h_handle_deccall_ret_def_typed h_prog_deccall_def_typed \
+  h_prog_ext_call_def_typed h_prog_raise_def_typed h_prog_return_def_typed \
+  h_prog_sh_mem_load_def_typed h_prog_sh_mem_store_def_typed \
+  h_prog_def_typed itree_evaluate_def_typed ext_def_typed bst_def_typed \
+  ltree_def_typed comp_ffi_def_typed div_def_typed trace_prefix_def_typed \
+  trace_prefix0_def_typed \
+  "$cake_dir/pancake/semantics/pan_itreeSemScript.sml"
+run_probe itree_tau_typed_probeScript.sml itree_tau_typed_probe.out \
+  path_ok_def_typed itree_rep_ok_def_typed Ret_rep_def_typed \
+  Tau_rep_def_typed Vis_rep_def_typed Ret_def_typed Tau_def_typed \
+  Vis_def_typed Ret_11_typed Tau_11_typed Vis_11_typed itree_11_typed \
+  itree_distinct_typed itree_cases_typed itree_CASE_typed \
+  itree_CASE_eq_typed itree_unfold_typed itree_bisimulation_typed \
+  itree_strong_bisimulation_typed itree_bind_def_typed \
+  itree_bind_thm_typed itree_bind_right_identity_typed \
+  itree_bind_assoc_typed itree_iter_def_typed itree_iter_thm_typed \
+  strip_tau_rules_typed strip_tau_simps_typed strip_tau_simps2_typed \
+  strip_tau_simps3_typed strip_tau_inj_typed itree_wbisim_coind_typed \
+  itree_wbisim_refl_typed itree_wbisim_sym_typed \
+  itree_wbisim_trans_typed itree_wbisim_tau_eq_typed \
+  itree_wbisim_strip_tau_typed itree_bind_resp_wbisim_typed \
+  itree_iter_resp_wbisim_typed spin_typed strip_tau_spin_typed \
+  untau_def_typed untau_IMP_wbisim_typed wbisim_IMP_untau_typed \
+  itree_coind_upto_taus_typed cyclic_weak_bisim_upfrom_abs_typed \
+  "$hol_dir/src/coalgebras/itreeTauScript.sml" "$cake_dir/pancake/semantics"
 run_probe pan_ext_probeScript.sml pan_ext_probe.out \
   ext_ffi ext_locals \
   "$cake_dir/pancake/semantics/pan_itreeSemScript.sml"

@@ -1,0 +1,111 @@
+(* Typed captures for the HOL itree library declarations the Pancake itree
+   port needs: the coinductive type's constructors and case/bisimulation
+   laws (itreeTauTheory) and the bind/iter/strip_tau/wbisim laws.  The rep-level
+   definitions (Ret_rep/Tau_rep/Vis_rep/path_ok/itree_rep_ok) are deleted from
+   the theory export, so they are replayed from the pinned source text with
+   show_types on.  See scripts/hol-probes/README.md for the build recipe. *)
+load "preamble";
+load "itreeTauTheory";
+open HolKernel Parse boolLib bossLib;
+open preamble;
+open itreeTauTheory;
+val _ = Globals.linewidth := 1000000;
+val _ = show_types := true;
+
+fun emit label th = (print (label ^ "=");
+  app (fn h => (print_term h; print " ==> ")) (hyp th);
+  print_term (concl th); print "\n");
+
+(* The rep-level definitions are deleted from the theory export, so their
+   constants are fetched directly and replayed from the pinned source text
+   with show_types on. *)
+val repc = Term.prim_mk_const {Thy = "itreeTau", Name = "itree_rep"};
+val absc = Term.prim_mk_const {Thy = "itreeTau", Name = "itree_abs"};
+val retrepc = Term.prim_mk_const {Thy = "itreeTau", Name = "Ret_rep"};
+val taurepc = Term.prim_mk_const {Thy = "itreeTau", Name = "Tau_rep"};
+val visrepc = Term.prim_mk_const {Thy = "itreeTau", Name = "Vis_rep"};
+val retc = Term.prim_mk_const {Thy = "itreeTau", Name = "Ret"};
+val tauc = Term.prim_mk_const {Thy = "itreeTau", Name = "Tau"};
+val visc = Term.prim_mk_const {Thy = "itreeTau", Name = "Vis"};
+val pathokc = Term.prim_mk_const {Thy = "itreeTau", Name = "path_ok"};
+val repokc = Term.prim_mk_const {Thy = "itreeTau", Name = "itree_rep_ok"};
+val _ = List.app Parse.overload_on
+  [("itree_rep", repc), ("itree_abs", absc), ("Ret_rep", retrepc),
+   ("Tau_rep", taurepc), ("Vis_rep", visrepc), ("Ret", retc),
+   ("Tau", tauc), ("Vis", visc), ("path_ok", pathokc),
+   ("itree_rep_ok", repokc)];
+
+(* replay a source definition that is not exported from the theory DB *)
+fun replay label text =
+  (print (label ^ "=");
+   print_term (Parse.Term [QUOTE text]); print "\n");
+
+val _ = replay "path_ok_def_typed"
+  "!(path :'a option list) (f :('a option list) -> ('e,'r) itree_el). \
+   \ path_ok path f <=> \
+   \ !(xs :'a option list) (y :'a option) (ys :'a option list). \
+   \   path = xs ++ y::ys ==> \
+   \   case f xs of Return _ => F | Silence => y = NONE | Event e => IS_SOME y";
+
+val _ = replay "itree_rep_ok_def_typed"
+  "!(f :('a option list) -> ('e,'r) itree_el). \
+   \ itree_rep_ok f <=> !path. ~path_ok path f ==> f path = Silence";
+
+val _ = replay "Ret_rep_def_typed"
+  "!(x :'r). Ret_rep x = \(path :'a option list). if path = [] then Return x else Silence";
+
+val _ = replay "Tau_rep_def_typed"
+  "!(f :('a option list) -> ('e,'r) itree_el). \
+   \ Tau_rep f = \(path :'a option list). \
+   \   case path of [] => Silence | NONE::rest => f rest | SOME a::rest => Silence";
+
+val _ = replay "Vis_rep_def_typed"
+  "!(e :'e) (g :'a -> 'a option list -> ('e,'r) itree_el). \
+   \ Vis_rep e g = \(path :'a option list). \
+   \   case path of [] => Event e | NONE::rest => Silence | SOME a::rest => g a rest";
+
+val _ = replay "Ret_def_typed" "!(x :'r). Ret x = itree_abs (Ret_rep x)";
+val _ = replay "Tau_def_typed"
+  "!(t :('a,'e,'r) itree). Tau t = itree_abs (Tau_rep (itree_rep t))";
+val _ = replay "Vis_def_typed"
+  "!(e :'e) (g :'a -> ('a,'e,'r) itree). \
+   \ Vis e g = itree_abs (Vis_rep e (itree_rep o g))";
+
+val _ = emit "Ret_11_typed" itreeTauTheory.Ret_11;
+val _ = emit "Tau_11_typed" itreeTauTheory.Tau_11;
+val _ = emit "Vis_11_typed" itreeTauTheory.Vis_11;
+val _ = emit "itree_11_typed" itreeTauTheory.itree_11;
+val _ = emit "itree_distinct_typed" itreeTauTheory.itree_distinct;
+val _ = emit "itree_cases_typed" itreeTauTheory.itree_cases;
+val _ = emit "itree_CASE_typed" itreeTauTheory.itree_CASE;
+val _ = emit "itree_CASE_eq_typed" itreeTauTheory.itree_CASE_eq;
+val _ = emit "itree_unfold_typed" itreeTauTheory.itree_unfold;
+val _ = emit "itree_bisimulation_typed" itreeTauTheory.itree_bisimulation;
+val _ = emit "itree_strong_bisimulation_typed" itreeTauTheory.itree_strong_bisimulation;
+val _ = emit "itree_bind_def_typed" itreeTauTheory.itree_bind_def;
+val _ = emit "itree_bind_thm_typed" itreeTauTheory.itree_bind_thm;
+val _ = emit "itree_bind_right_identity_typed" itreeTauTheory.itree_bind_right_identity;
+val _ = emit "itree_bind_assoc_typed" itreeTauTheory.itree_bind_assoc;
+val _ = emit "itree_iter_def_typed" itreeTauTheory.itree_iter_def;
+val _ = emit "itree_iter_thm_typed" itreeTauTheory.itree_iter_thm;
+val _ = emit "strip_tau_rules_typed" itreeTauTheory.strip_tau_rules;
+val _ = emit "strip_tau_simps_typed" itreeTauTheory.strip_tau_simps;
+val _ = emit "strip_tau_simps2_typed" itreeTauTheory.strip_tau_simps2;
+val _ = emit "strip_tau_simps3_typed" itreeTauTheory.strip_tau_simps3;
+val _ = emit "strip_tau_inj_typed" itreeTauTheory.strip_tau_inj;
+val _ = emit "itree_wbisim_coind_typed" itreeTauTheory.itree_wbisim_coind;
+val _ = emit "itree_wbisim_refl_typed" itreeTauTheory.itree_wbisim_refl;
+val _ = emit "itree_wbisim_sym_typed" itreeTauTheory.itree_wbisim_sym;
+val _ = emit "itree_wbisim_trans_typed" itreeTauTheory.itree_wbisim_trans;
+val _ = emit "itree_wbisim_tau_eq_typed" itreeTauTheory.itree_wbisim_tau_eq;
+val _ = emit "itree_wbisim_strip_tau_typed" itreeTauTheory.itree_wbisim_strip_tau;
+val _ = emit "itree_bind_resp_wbisim_typed" itreeTauTheory.itree_bind_resp_wbisim;
+val _ = emit "itree_iter_resp_wbisim_typed" itreeTauTheory.itree_iter_resp_wbisim;
+val _ = emit "spin_typed" itreeTauTheory.spin;
+val _ = emit "strip_tau_spin_typed" itreeTauTheory.strip_tau_spin;
+val _ = emit "untau_def_typed" itreeTauTheory.untau_def;
+val _ = emit "untau_IMP_wbisim_typed" itreeTauTheory.untau_IMP_wbisim;
+val _ = emit "wbisim_IMP_untau_typed" itreeTauTheory.wbisim_IMP_untau;
+val _ = emit "itree_coind_upto_taus_typed" itreeTauTheory.itree_coind_upto_taus;
+val _ = emit "cyclic_weak_bisim_upfrom_abs_typed"
+  itreeTauTheory.cyclic_weak_bisim_upfrom_abs;
