@@ -722,4 +722,56 @@ noncomputable def hProgItreeEvaluate {width : Nat} [NeZero width]
     | .vis event continuation => .vis event (fun answer => continuation (.inl answer)))
     (hProgMrec program state)
 
+/-! ### The `panSem` ↔ `bstate` conversions
+
+`ext` adds HOL's `clock` and `'ffi ffi_state` to a `bstate`, and `bst` drops
+them; every other field is copied unchanged.  Both records are the reviewed
+exact carriers, so the fields cross without any representation change. -/
+
+/-- HOL `ext_def` (`pan_itreeSemScript.sml:625-631`): the `panSem` state with
+    the same fields as the `bstate` plus the given clock and FFI state.
+
+    Tag withheld: the declaration copies fields between two carriers
+    (`PanBStateFiniteExact` and `PanSemStateFiniteExact`) that both declare the
+    four translated `|->` fields, so the `fmap_as_finite_support` qualifier has
+    no unique owner and `check-hol-refs.py` rejects it.  The statement itself is
+    HOL-exact (same fields, same clock/FFI arguments); the tagging question is
+    recorded in `/tmp/flapjack-codewhale-questions.md`. -/
+def extHOL {width : Nat} {σ : Type} [NeZero width]
+    (state : PanBStateFiniteExact width) (clock : Nat) (ffi : HolFfiState σ) :
+    PanSemStateFiniteExact width σ :=
+  { locals := state.locals
+    globals := state.globals
+    structs := state.structs
+    code := state.code
+    eshapes := state.eshapes
+    memory := state.memory
+    memaddrs := state.memaddrs
+    shMemaddrs := state.shMemaddrs
+    clock := clock
+    be := state.be
+    ffi := ffi
+    baseAddr := state.baseAddr
+    topAddr := state.topAddr }
+
+/-- HOL `bst_def` (`pan_itreeSemScript.sml:692-698`): the `bstate` of a `panSem`
+    state, dropping the clock and the FFI state.
+
+    Tag withheld for the same two-carrier reason as `extHOL`: the four
+    translated `|->` fields are declared by both carriers, so
+    `fmap_as_finite_support` has no unique owner. -/
+def bstHOL {width : Nat} {σ : Type} [NeZero width]
+    (state : PanSemStateFiniteExact width σ) : PanBStateFiniteExact width :=
+  { locals := state.locals
+    globals := state.globals
+    structs := state.structs
+    code := state.code
+    eshapes := state.eshapes
+    memory := state.memory
+    memaddrs := state.memaddrs
+    shMemaddrs := state.shMemaddrs
+    be := state.be
+    baseAddr := state.baseAddr
+    topAddr := state.topAddr }
+
 end Flapjack

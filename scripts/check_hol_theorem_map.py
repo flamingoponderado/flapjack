@@ -81,6 +81,25 @@ def reviewed_note_pending_error(
 # inventory small and source-reviewed; a mismatch row is not generated merely
 # because an arbitrary Lean def happens to mention a HOL name.
 WITHDRAWN_HOL_DECLARATIONS = {
+    ("Flapjack/Pancake/Semantics/PanItree/Handlers.lean", "extHOL"): (
+        "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+        "ext_def",
+        "codewhale (itree port, 2026-11-29): HOL ext_def adds the clock and the 'ffi ffi_state to a "
+        "bstate, and the Lean declaration copies the same fields between PanBStateFiniteExact and "
+        "PanSemStateFiniteExact. Both carriers declare the four translated |-> fields "
+        "(locals/globals/code/eshapes), so the fmap_as_finite_support qualifier has no unique owner "
+        "and check-hol-refs.py rejects the tag. The statement itself is HOL-exact; the tag is "
+        "withdrawn pending a qualifier for field copies across two reviewed carriers."
+    ),
+    ("Flapjack/Pancake/Semantics/PanItree/Handlers.lean", "bstHOL"): (
+        "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+        "bst_def",
+        "codewhale (itree port, 2026-11-29): HOL bst_def drops clock and ffi from a panSem state, and "
+        "the Lean declaration copies the same eleven fields from PanSemStateFiniteExact to "
+        "PanBStateFiniteExact. The fmap_as_finite_support qualifier has no unique owner because both "
+        "carriers declare the four translated |-> fields; the tag is withdrawn pending a qualifier "
+        "for such cross-carrier field copies. The statement itself is HOL-exact."
+    ),
     ("Flapjack/Pancake/Proofs/PanGlobals.lean", "goodResHOL"): (
         "cakeml/pancake/proofs/pan_globalsProofScript.sml",
         "good_res_def",
