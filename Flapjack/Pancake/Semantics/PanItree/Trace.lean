@@ -91,4 +91,50 @@ noncomputable def holTracePrefix0 {σ β : Type}
               some ((step.1, k (.inl outcome)), lnil))
     (fs.2, th))
 
+/-- HOL `trace_prefix_simps` (`pan_itreeSemScript.sml:1655-1672`): a `Ret` ends
+    the trace, a `Tau` steps, and a `Vis` asks the oracle. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "trace_prefix_simps" 1657
+  (words_as_type_indexed_bitvec)]
+theorem holTracePrefixSimps {σ : Type} {width : Nat} [NeZero width] (fs : HolFst σ) :
+    (∀ r : (HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width),
+      holTracePrefix fs (ret r) = lnil) ∧
+    (∀ u : PanItreeTree width,
+      holTracePrefix fs (tau u) = holTracePrefix fs u) ∧
+    (∀ (s : HolFfiName) (c ws : List (BitVec 8))
+        (k : ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+            (Option (PanSemResultExact width) × PanBStateFiniteExact width)) →
+          PanItreeTree width),
+      holTracePrefix fs (vis (s, c, ws) k) =
+        match fs.1 s fs.2 c ws with
+        | .ret fs' ws' =>
+            if ws.length ≠ ws'.length then
+              holTracePrefix fs (k (.inl (.inl HolFfiOutcome.failed)))
+            else
+              lcons { name := s, configuration := c, bytes := ws.zip ws' }
+                (holTracePrefix (fs.1, fs') (k (.inl (.inr ws'))))
+        | .final outcome => holTracePrefix fs (k (.inl (.inl outcome)))) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro r
+    simp only [holTracePrefix]
+    rw [lunfoldHOL]
+    simp only [holFirstStep_ret, lflattenHOL_THM]
+  · intro u
+    simp only [holTracePrefix]
+    rw [lunfoldHOL]
+    simp only [holFirstStep_tau, lflattenHOL_THM]
+  · intro s c ws k
+    simp only [holTracePrefix]
+    rw [lunfoldHOL]
+    simp only [holFirstStep_vis]
+    cases ho : fs.1 s fs.2 c ws with
+    | ret fs' ws' =>
+        dsimp only
+        split_ifs with hlen
+        · simp only [lflattenHOL_THM]
+        · simp only [lflattenHOL_THM]
+    | final outcome =>
+        dsimp only
+        simp only [lflattenHOL_THM]
+
 end Flapjack
