@@ -430,4 +430,134 @@ theorem itree_bisimulation {α ε ρ : Type} (t1 t2 : HolItree α ε ρ) :
     funext path
     exact key path.length t1 t2 path rfl hR
 
+/-! ## Corecursion: `itree_unfold` -/
+
+/-- HOL `itree_next` (`itreeTauScript.sml:375-381`): the one-step
+    observation of a corecursive itree. -/
+inductive HolItreeNext (α ε ρ seed : Type) where
+  | ret (r : ρ)
+  | tau (s : seed)
+  | vis (e : ε) (g : α → seed)
+
+/-- HOL `itree_unfold_path_def` (`itreeTauScript.sml:385-399`): the rep of the
+    corecursion at a path. -/
+def holUnfoldPath {α ε ρ seed : Type} (f : seed → HolItreeNext α ε ρ seed) :
+    seed → List (Option α) → HolItreeEl ε ρ
+  | seed, [] =>
+    match f seed with
+    | .ret r => .ret r
+    | .tau _ => .silence
+    | .vis e _ => .event e
+  | seed, none :: rest =>
+    match f seed with
+    | .ret _ => .silence
+    | .tau s => holUnfoldPath f s rest
+    | .vis _ _ => .silence
+  | seed, some n :: rest =>
+    match f seed with
+    | .ret _ => .silence
+    | .tau _ => .silence
+    | .vis _ g => holUnfoldPath f (g n) rest
+
+/-- HOL `itree_rep_abs_itree_unfold_path` (`itreeTauScript.sml:407-427`): the
+    corecursion rep satisfies `itree_rep_ok`. -/
+theorem holUnfoldPath_ok {α ε ρ seed : Type} (f : seed → HolItreeNext α ε ρ seed)
+    (seed : seed) : HolItreeRepOk (holUnfoldPath f seed) := by
+  intro path h
+  induction path generalizing seed with
+  | nil =>
+    exact absurd (by
+      intro xs y ys heq
+      exact absurd heq (by simp)) h
+  | cons y rest ih =>
+    cases y with
+    | none =>
+      cases hf : f seed with
+      | ret r => simp only [holUnfoldPath, hf]
+      | tau s =>
+        simp only [holUnfoldPath, hf]
+        apply ih s
+        intro hok
+        apply h
+        intro xs y' ys heq
+        cases xs with
+        | nil =>
+          simp only [List.nil_append] at heq
+          injection heq with hy _
+          subst hy
+          simp only [holUnfoldPath, hf]
+        | cons z xs' =>
+          simp only [List.cons_append] at heq
+          injection heq with hz hrest
+          subst hz
+          simp only [holUnfoldPath, hf]
+          exact hok xs' y' ys hrest
+      | vis e g => simp only [holUnfoldPath, hf]
+    | some n =>
+      cases hf : f seed with
+      | ret r => simp only [holUnfoldPath, hf]
+      | tau s => simp only [holUnfoldPath, hf]
+      | vis e g =>
+        simp only [holUnfoldPath, hf]
+        apply ih (g n)
+        intro hok
+        apply h
+        intro xs y' ys heq
+        cases xs with
+        | nil =>
+          simp only [List.nil_append] at heq
+          injection heq with hy _
+          subst hy
+          simp [holUnfoldPath, hf]
+        | cons z xs' =>
+          simp only [List.cons_append] at heq
+          injection heq with hz hrest
+          subst hz
+          simp only [holUnfoldPath, hf]
+          exact hok xs' y' ys hrest
+
+/-- HOL `itree_unfold` (`itreeTauScript.sml:403-405`): the corecursive itree
+    built from a one-step function. -/
+def holUnfold {α ε ρ seed : Type} (f : seed → HolItreeNext α ε ρ seed)
+    (seed : seed) : HolItree α ε ρ :=
+  ⟨holUnfoldPath f seed, holUnfoldPath_ok f seed⟩
+
+/-- Original `itree_unfold`: the corecursion's one-step equation. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_unfold" 429]
+theorem holUnfold_eq {α ε ρ seed : Type} (f : seed → HolItreeNext α ε ρ seed)
+    (seed : seed) :
+    holUnfold f seed =
+      match f seed with
+      | .ret r => ret r
+      | .tau s => tau (holUnfold f s)
+      | .vis e g => vis e (fun a => holUnfold f (g a)) := by
+  cases hf : f seed with
+  | ret r =>
+    apply ext_rep
+    funext path
+    cases path with
+    | nil => simp [holUnfold, holUnfoldPath, hf]
+    | cons y rest =>
+      cases y with
+      | none => simp [holUnfold, holUnfoldPath, hf]
+      | some n => simp [holUnfold, holUnfoldPath, hf]
+  | tau s =>
+    apply ext_rep
+    funext path
+    cases path with
+    | nil => simp [holUnfold, holUnfoldPath, hf]
+    | cons y rest =>
+      cases y with
+      | none => simp [holUnfold, holUnfoldPath, hf]
+      | some n => simp [holUnfold, holUnfoldPath, hf]
+  | vis e g =>
+    apply ext_rep
+    funext path
+    cases path with
+    | nil => simp [holUnfold, holUnfoldPath, hf]
+    | cons y rest =>
+      cases y with
+      | none => simp [holUnfold, holUnfoldPath, hf]
+      | some n => simp [holUnfold, holUnfoldPath, hf]
+
 end Flapjack
