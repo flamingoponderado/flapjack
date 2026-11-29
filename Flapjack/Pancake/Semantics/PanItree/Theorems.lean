@@ -1479,6 +1479,49 @@ theorem holMrecCall {width : Nat} [NeZero width]
       · rename_i hnone
         simp only [hnone, holMrec_simps_ret]
 
+/-- HOL `mrec_DecCall` (`pan_itreeSemScript.sml:1407-1419`): as `mrec_Call`, but
+    the callee's answer goes through `h_handle_deccall_ret` with the declared
+    result variable, shape and continuation.  The typed capture
+    `mrec_DecCall_typed` has exactly the `NONE` and `SOME (q,r,rsh)` arms of
+    the source's `lookup_code` case. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_DecCall" 1407
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem holMrecDecCall {width : Nat} [NeZero width]
+    (resultVariable : MlS) (shape : ShapeHOL) (functionName : MlS)
+    (arguments : List (ExpHOL width)) (continuation : ProgHOL width)
+    (state : PanBStateFiniteExact width) [DecidablePred state.memaddrs] :
+    hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+        (ProgHOL.decCall resultVariable shape functionName arguments continuation) state =
+      match arguments.mapM (evalBStateHOLFinite state) with
+      | none => ret (.inr (some .error, state))
+      | some args =>
+          match lookupCodeCanonicalHOL state.code functionName args with
+          | none => ret (.inr (some .error, state))
+          | some (calleeProgram, newLocals, resultShape) =>
+              tau (holBind
+                (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) calleeProgram
+                  { state with locals := newLocals })
+                (fun a => holMrec hProgStep
+                  (hHandleDecCallRet resultVariable shape continuation resultShape state a))) := by
+  rw [hProgMrec]
+  rw [show hProg (β := HolFfiOutcome ⊕ List (BitVec 8))
+      (ProgHOL.decCall resultVariable shape functionName arguments continuation, state) =
+      hProgDecCall resultVariable shape functionName arguments continuation state from rfl]
+  rw [hProgDecCall]
+  simp only [holMapMEvalClassical, lookupCodeCanonicalHOL_classical]
+  cases hm : List.mapM (fun e => @evalBStateHOLFinite width _ state
+      (fun a => Classical.propDecidable (state.memaddrs a)) e) arguments with
+  | none => simp only [holMrec_simps_ret]
+  | some args =>
+      simp
+      split
+      · rename_i hsome
+        simp only [hsome, holMrec_simps_vis_inl, holMrec_bind]
+        congr 1
+      · rename_i hnone
+        simp only [hnone, holMrec_simps_ret]
+
 end
 
 end Flapjack
