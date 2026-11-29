@@ -26,7 +26,8 @@ canonical witness `holFmapAsFiniteSupportWitness`).
 
 namespace Flapjack
 
-open Flapjack.Pancake.PanLang (MlS ShapeHOL StructContextExact ProgHOL)
+open Flapjack.Pancake.PanLang (MlS ShapeHOL StructContextExact ProgHOL ExpHOL)
+open Flapjack.Pancake.PanLang (isWfShapeExactHOL structContextLookupHOL)
 
 /-- Broad counterpart of HOL `pan_itreeSem$bstate`: the same eleven fields in
     the same order, with the four finite-map fields as unrestricted lookups. -/
@@ -201,5 +202,143 @@ def isValidValueBState {width : Nat} [NeZero width]
   match lookupKvarBState kind name state with
   | some existing => shapeEqHOL (shapeOfHOLExact value) (shapeOfHOLExact existing)
   | none => false
+
+/-! ## The `eval_def` evaluator over `bstate`
+
+HOL `pan_itreeSem$eval_def` (`pan_itreeSemScript.sml:79-158`) has the same
+fifteen clauses as `panSem$eval_def`; only the state carrier differs (`bstate`
+has no `clock`/`ffi`). The clauses below mirror the reviewed `evalHOLExact`
+rendering clause for clause over the broad `PanBStateExact`; the tagged
+`evalBStateHOLFinite` delegates through `toExact` like `evalHOLFinite` does. -/
+
+mutual
+  /-- Function-backed rendering of HOL `pan_itreeSem$eval` over the broad
+      `bstate`; untagged because its map fields are unrestricted functions. -/
+  def evalBStateHOLExact {width : Nat} [NeZero width]
+      (state : PanBStateExact width) [DecidablePred state.memaddrs] :
+      ExpHOL width → Option (ValueHOL width)
+    | .const value => some (.val (.word value))
+    | .var kind name =>
+        match kind with
+        | .local => state.locals name
+        | .global => state.globals name
+    | .rstruct fields => (evalListBStateHOLExact state fields).map ValueHOL.rStruct
+    | .rfield index value =>
+        match evalBStateHOLExact state value with
+        | some (.rStruct values) => values[index]?
+        | _ => none
+    | .nstruct name fields =>
+        match structContextLookupHOL name state.structs with
+        | none => none
+        | some info =>
+            if info.fields.map Prod.fst = fields.map Prod.fst then
+              match evalListFieldsBStateHOLExact state fields with
+              | none => none
+              | some fieldValues =>
+                  if ((info.fields.map Prod.snd).zip
+                      (fieldValues.map (fun pair => shapeOfHOLExact pair.2))).all
+                      (fun pair => shapeEqHOL pair.1 pair.2) then
+                    some (.nStruct name fieldValues)
+                  else none
+            else none
+    | .nfield name value =>
+        match evalBStateHOLExact state value with
+        | some (.nStruct structName values) =>
+            if (structContextLookupHOL structName state.structs).isSome then
+              lookupFieldHOL name values
+            else none
+        | _ => none
+    | .load shape address =>
+        if isWfShapeExactHOL state.structs shape then
+          match evalBStateHOLExact state address with
+          | some (.val (.word word)) =>
+              memLoadHOLExact shape word state.memaddrs state.memory state.structs
+          | _ => none
+        else none
+    | .load32 address =>
+        match evalBStateHOLExact state address with
+        | some (.val (.word word)) =>
+            (panMemLoad32HOL state.memory state.memaddrs state.be word).map
+              (fun value => .val (.word (BitVec.ofNat width value.toNat)))
+        | _ => none
+    | .loadByte address =>
+        match evalBStateHOLExact state address with
+        | some (.val (.word word)) =>
+            (panMemLoadByteHOL state.memory state.memaddrs state.be word).map
+              (fun value => .val (.word (BitVec.ofNat width value.toNat)))
+        | _ => none
+    | .op operator arguments =>
+        match evalListBStateHOLExact state arguments with
+        | some values =>
+            if values.all valueIsWord then
+              (wordOpHOL operator (values.map valueWord)).map
+                (fun word => .val (.word word))
+            else none
+        | none => none
+    | .panop operator arguments =>
+        match evalListBStateHOLExact state arguments with
+        | some values =>
+            if values.all valueIsWord then
+              (panOpHOL operator (values.map valueWord)).map
+                (fun word => .val (.word word))
+            else none
+        | none => none
+    | .cmp operator left right =>
+        match evalBStateHOLExact state left, evalBStateHOLExact state right with
+        | some (.val (.word leftWord)), some (.val (.word rightWord)) =>
+            some (.val (.word
+              (if Flapjack.Compiler.Encoders.Asm.wordCmpHOL operator leftWord rightWord
+               then 1 else 0)))
+        | _, _ => none
+    | .shift operator left right =>
+        match evalBStateHOLExact state left, evalBStateHOLExact state right with
+        | some (.val (.word leftWord)), some (.val (.word rightWord)) =>
+            (wordShiftHOL operator leftWord rightWord.toNat).map
+              (fun word => .val (.word word))
+        | _, _ => none
+    | .baseAddr => some (.val (.word state.baseAddr))
+    | .topAddr => some (.val (.word state.topAddr))
+    | .bytesInWord => some (.val (.word (bytesInWordHOL width)))
+
+  /-- Untagged `OPT_MMAP eval` list step over the broad `bstate`. -/
+  def evalListBStateHOLExact {width : Nat} [NeZero width]
+      (state : PanBStateExact width) [DecidablePred state.memaddrs] :
+      List (ExpHOL width) → Option (List (ValueHOL width))
+    | [] => some []
+    | expression :: rest =>
+        match evalBStateHOLExact state expression, evalListBStateHOLExact state rest with
+        | some value, some values => some (value :: values)
+        | _, _ => none
+
+  /-- Untagged named-struct field-expression step over the broad `bstate`. -/
+  def evalListFieldsBStateHOLExact {width : Nat} [NeZero width]
+      (state : PanBStateExact width) [DecidablePred state.memaddrs] :
+      List (MlS × ExpHOL width) → Option (List (MlS × ValueHOL width))
+    | [] => some []
+    | (name, expression) :: rest =>
+        match evalBStateHOLExact state expression, evalListFieldsBStateHOLExact state rest with
+        | some value, some values => some ((name, value) :: values)
+        | _, _ => none
+end
+
+/-- HOL `pan_itreeSem$eval_def` over the reviewed `bstate` carrier: the same
+    fifteen clauses as `evalHOLFinite`, delegating through `toExact`. The four
+    `|->` fields and HOL's type-indexed `'a word` are recorded by the two
+    qualifiers. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "eval_def"
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+def evalBStateHOLFinite {width : Nat} [NeZero width]
+    (state : PanBStateFiniteExact width) [h : DecidablePred state.memaddrs] :
+    ExpHOL width → Option (ValueHOL width) :=
+  @evalBStateHOLExact width _ state.toExact h
+
+/-- Projection equality: the tagged evaluator is the broad one applied to
+    `toExact`. -/
+@[simp] theorem evalBStateHOLFinite_eq_toExact {width : Nat} [NeZero width]
+    (state : PanBStateFiniteExact width) [h : DecidablePred state.memaddrs]
+    (expression : ExpHOL width) :
+    evalBStateHOLFinite state expression =
+      @evalBStateHOLExact width _ state.toExact h expression := rfl
 
 end Flapjack
