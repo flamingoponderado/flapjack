@@ -37,6 +37,20 @@ theorem holFmapAsFiniteSupportWitness {width : Nat} [NeZero width] :
 
 end PanItreeTheoremsWitness
 
+/-- The `mrec` handler of `pan_itreeSem`: HOL's first `h_prog` occurrence, at the
+    answer type `ffi_outcome + word8 list`.  Spelled as an abbrev so that the
+    tagged statements can name it without repeating the lambda and its types. -/
+noncomputable abbrev hProgStep {width : Nat} [NeZero width] :
+    ProgHOL width × PanBStateFiniteExact width →
+      HolItree
+        ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+          (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+        ((ProgHOL width × PanBStateFiniteExact width) ⊕
+          (HolFfiName × List (BitVec 8) × List (BitVec 8)))
+        ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+          (Option (PanSemResultExact width) × PanBStateFiniteExact width)) :=
+  fun step => hProg (β := HolFfiOutcome ⊕ List (BitVec 8)) step
+
 /-! ### Rendering note: the evaluator's decidability instance
 
 The statement handlers (`hProgAssign`, `hProgStore`, ...) are defined under
@@ -1189,5 +1203,84 @@ theorem holMrecWhile {width : Nat} [NeZero width]
                     | finalFfi _ => simp only [holBind_ret, holMrec_simps_ret]
       | rStruct fields => simp only [holBind_ret, holMrec_simps_ret]
       | nStruct name fields => simp only [holBind_ret, holMrec_simps_ret]
+
+section
+
+open PanSemStateFiniteExact
+
+/-- HOL `mrec_h_handle_deccall_ret_lemma` (`pan_itreeSemScript.sml:1463-1483`):
+    `mrec` of the dec-call answer handler.  A matching `Return` runs the
+    continuation and restores the caller's binding of the result variable; every
+    other answer becomes an `Error` or propagates with emptied locals. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_h_handle_deccall_ret_lemma" 1463
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem holMrecHandleDecCallRetLemma {width : Nat} [NeZero width]
+    (resultVariable : MlS) (shape : ShapeHOL) (continuation : ProgHOL width)
+    (resultShape : ShapeHOL) (state : PanBStateFiniteExact width)
+    (answer : (HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+      (Option (PanSemResultExact width) × PanBStateFiniteExact width)) :
+    holMrec hProgStep
+      (hHandleDecCallRet (β := HolFfiOutcome ⊕ List (BitVec 8)) (γ := ProgHOL width)
+        (δ := HolFfiName × List (BitVec 8) × List (BitVec 8))
+        (ε := HolFfiOutcome ⊕ List (BitVec 8)) (ζ := HolFfiOutcome ⊕ List (BitVec 8))
+        resultVariable shape continuation resultShape state answer) =
+      match answer with
+      | .inl _ => ret (.inr (some .error, state))
+      | .inr (none, state') => ret (.inr (some .error, state'))
+      | .inr (some .break, state') => ret (.inr (some .error, state'))
+      | .inr (some .continue, state') => ret (.inr (some .error, state'))
+      | .inr (some (.returned returnValue), state') =>
+          if shapeEqHOL (shapeOfHOLExact returnValue) shape ∧
+              shapeEqHOL (shapeOfHOLExact returnValue) resultShape then
+            tau (holBind
+              (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) continuation
+                (setVarBState resultVariable returnValue { state' with locals := state.locals }))
+              (fun a => holMrec hProgStep
+                (ret (.inr (match a with
+                  | .inl _ => (some .error, state')
+                  | .inr (result, state'') =>
+                      (result, { state'' with
+                        locals := resVarHOLFinite state''.locals
+                          (resultVariable, state.locals.lookup resultVariable) }))))))
+          else ret (.inr (some .error, state'))
+      | .inr (result, state') => ret (.inr (result, emptyLocalsBState state')) := by
+  simp only [hHandleDecCallRet]
+  cases answer with
+  | inl _ => simp only [holMrec_simps_ret]
+  | inr answer =>
+      rcases answer with ⟨result, state'⟩
+      cases result with
+      | none => simp only [holMrec_simps_ret]
+      | some res =>
+          cases res with
+          | error => simp only [holMrec_simps_ret]
+          | timeOut => simp only [holMrec_simps_ret]
+          | «break» => simp only [holMrec_simps_ret]
+          | «continue» => simp only [holMrec_simps_ret]
+          | returned returnValue =>
+              by_cases hc : shapeEqHOL (shapeOfHOLExact returnValue) shape = true ∧
+                  shapeEqHOL (shapeOfHOLExact returnValue) resultShape = true
+              · simp only [hc, and_true, ite_true, resVarHOLFinite_classical,
+                  holMrec_simps_vis_inl, holMrec_bind]
+                rw [show hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) continuation
+                    (setVarBState resultVariable returnValue
+                      { state' with locals := state.locals }) =
+                    holMrec hProgStep (hProg (β := HolFfiOutcome ⊕ List (BitVec 8))
+                      (continuation, setVarBState resultVariable returnValue
+                        { state' with locals := state.locals })) from rfl]
+                congr 1
+                congr 1
+                funext a
+                cases a with
+                | inl _ => simp only [holMrec_simps_ret]
+                | inr answer =>
+                    rcases answer with ⟨result, state''⟩
+                    simp only [holMrec_simps_ret]
+              · simp only [hc, ite_false, holMrec_simps_ret]
+          | exception exceptionId exceptionValue => simp only [holMrec_simps_ret]
+          | finalFfi event => simp only [holMrec_simps_ret]
+
+end
 
 end Flapjack
