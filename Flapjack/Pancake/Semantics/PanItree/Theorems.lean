@@ -681,6 +681,21 @@ theorem panMemStore32HOL_classical {width : Nat} [NeZero width]
   panMemStore32HOL_inst memory domain h
     (fun a => Classical.propDecidable (domain a)) bigEndian address value
 
+/-- `res_var` is independent of the `DecidableEq` instance: the handler's
+    `letI := Classical.propDecidable` and the ambient instance must agree. -/
+theorem resVarHOLFinite_inst {α β : Type} (h1 h2 : DecidableEq α)
+    (locals : HolFiniteMapExact α β) (entry : α × Option β) :
+    @PanSemStateFiniteExact.resVarHOLFinite α β h1 locals entry =
+      @PanSemStateFiniteExact.resVarHOLFinite α β h2 locals entry := by
+  rw [Subsingleton.elim h1 h2]
+
+theorem resVarHOLFinite_classical {α β : Type} [h : DecidableEq α]
+    (locals : HolFiniteMapExact α β) (entry : α × Option β) :
+    @PanSemStateFiniteExact.resVarHOLFinite α β h locals entry =
+      @PanSemStateFiniteExact.resVarHOLFinite α β
+        (fun a b => Classical.propDecidable (a = b)) locals entry :=
+  resVarHOLFinite_inst h _ locals entry
+
 /-- HOL `mrec_Store` (`pan_itreeSemScript.sml:1177-1189`): the `mrec` image of
     a store evaluates both operands and writes the flattened source value into
     memory, or returns `Error`. -/
@@ -931,5 +946,126 @@ theorem holMrecRaise {width : Nat} [NeZero width] {β : Type}
               sizeOfShapeWithContextHOL state.structs (shapeOfHOLExact value) ≤ 32)
           · simp only [hc, and_true, ite_true, holMrec_simps_ret]
           · simp only [hc, ite_false, holMrec_simps_ret]
+
+/-- HOL `mrec_Seq` (`pan_itreeSemScript.sml:1085-1108`): `Seq` runs the first
+    program, and only a `NONE` answer runs the second one on the updated state.
+    Stated at HOL's `ptree` answer type (the `FFI` half of the answer), as in the
+    typed capture. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_Seq" 1085
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem holMrecSeq {width : Nat} [NeZero width]
+    (first second : ProgHOL width) (state : PanBStateFiniteExact width) :
+    hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+        (ProgHOL.seq first second) state =
+      tau (holBind
+        (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) first state)
+        (fun a =>
+          match a with
+          | .inl _ => ret (.inr (some .error, state))
+          | .inr (result, state') =>
+              match result with
+              | none =>
+                  tau (holBind
+                    (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) second state')
+                    (fun a' =>
+                      ret (.inr (match a' with
+                        | .inl _ => (some .error, state)
+                        | .inr answer => answer))))
+              | some result => ret (.inr (some result, state')))) := by
+  rw [hProgMrec]
+  rw [show hProg (β := HolFfiOutcome ⊕ List (BitVec 8))
+      (ProgHOL.seq first second, state) = hProgSeq first second state from rfl]
+  simp only [hProgSeq, holMrec_simps_vis_inl, holMrec_bind]
+  congr 1
+  congr 1
+  funext a
+  cases a with
+  | inl _ => simp only [holMrec_simps_ret]
+  | inr answer =>
+      rcases answer with ⟨result, state'⟩
+      cases result with
+      | none =>
+          simp only [holMrec_simps_vis_inl, holMrec_bind]
+          congr 1
+          congr 1
+          funext a'
+          cases a' with
+          | inl _ => simp only [holMrec_simps_ret]
+          | inr _ => simp only [holMrec_simps_ret]
+      | some result => simp only [holMrec_simps_ret]
+
+/-- `shapeEqHOL` is symmetric: the handler `h_prog_dec` tests `sh = shape_of
+    value`, while HOL's `mrec_Dec` states `shape_of value = sh`. -/
+private theorem shapeEqHOL_comm (left right : ShapeHOL) :
+    shapeEqHOL left right = shapeEqHOL right left := by
+  by_cases hab : left = right
+  · rw [show shapeEqHOL left right = true from (shapeEqHOL_eq_true left right).mpr hab,
+      show shapeEqHOL right left = true from (shapeEqHOL_eq_true right left).mpr hab.symm]
+  · have h1 : shapeEqHOL left right = false := by
+      cases h : shapeEqHOL left right with
+      | false => rfl
+      | true => exact absurd ((shapeEqHOL_eq_true left right).mp h) hab
+    have h2 : shapeEqHOL right left = false := by
+      cases h : shapeEqHOL right left with
+      | false => rfl
+      | true => exact absurd ((shapeEqHOL_eq_true right left).mp h) (fun hba => hab hba.symm)
+    rw [h1, h2]
+
+section
+
+open PanSemStateFiniteExact
+
+/-- HOL `mrec_Dec` (`pan_itreeSemScript.sml:1110-1130`): a `Dec` evaluates its
+    initializer, binds it when the shape matches and runs the body, restoring
+    the caller's binding of the variable afterwards. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_Dec" 1110
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem holMrecDec {width : Nat} [NeZero width]
+    (name : MlS) (shape : ShapeHOL) (initializer : ExpHOL width)
+    (body : ProgHOL width) (state : PanBStateFiniteExact width)
+    [DecidablePred state.memaddrs] :
+    hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+        (ProgHOL.dec name shape initializer body) state =
+      match evalBStateHOLFinite state initializer with
+      | none => ret (.inr (some .error, state))
+      | some value =>
+          if shapeEqHOL (shapeOfHOLExact value) shape then
+            tau (holBind
+              (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                body (setVarBState name value state))
+              (fun a =>
+                ret (.inr (match a with
+                  | .inl _ => (some .error, state)
+                  | .inr (result, state') =>
+                      (result, { state' with
+                        locals := resVarHOLFinite state'.locals
+                          (name, state.locals.lookup name) })))))
+          else ret (.inr (some .error, state)) := by
+  rw [hProgMrec]
+  rw [show hProg (β := HolFfiOutcome ⊕ List (BitVec 8))
+      (ProgHOL.dec name shape initializer body, state) =
+      hProgDec name shape initializer body state from rfl]
+  simp only [hProgDec, evalBStateHOLFinite_classical, holIteClassical,
+    resVarHOLFinite_classical]
+  cases he : @evalBStateHOLFinite width _ state
+      (fun a => Classical.propDecidable (state.memaddrs a)) initializer with
+  | none => simp only [holMrec_simps_ret]
+  | some value =>
+      simp only [shapeEqHOL_comm]
+      by_cases hs : shapeEqHOL shape (shapeOfHOLExact value)
+      · simp only [hs, ite_true, holMrec_simps_vis_inl, holMrec_bind]
+        congr 1
+        congr 1
+        funext a
+        cases a with
+        | inl _ => simp only [holMrec_simps_ret]
+        | inr answer =>
+            rcases answer with ⟨result, state'⟩
+            simp only [holMrec_simps_ret]
+      · simp only [hs, Bool.false_eq_true, ite_false, holMrec_simps_ret]
+
+end
 
 end Flapjack
