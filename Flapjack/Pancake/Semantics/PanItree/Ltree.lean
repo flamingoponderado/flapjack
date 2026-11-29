@@ -165,22 +165,45 @@ theorem holLtreeSimps {σ : Type} {width : Nat} [NeZero width] {γ₁ γ₂ γ�
         simp only [holBind_thm.1]
         rw [holLtree]
 
-/-- The `Tau` clause of `holLtreeSimps` at the `ptree` input type, which is
-    what `holDiv` uses. -/
-theorem holLtreeTau {σ : Type} {width : Nat} [NeZero width] (fs : HolFst σ)
-    (u : HolItree (PanItreePayload width)
-      (HolFfiName × List (BitVec 8) × List (BitVec 8)) (PanItreePayload width)) :
-    holLtree (γ := PanItreePayload width) fs (tau u) =
-      tau (holLtree (γ := PanItreePayload width) fs u) :=
-  (holLtreeSimps (γ₁ := PanItreePayload width) (γ₂ := PanItreePayload width)
-    (γ₃ := PanItreePayload width) fs).2.1 u
+/-- HOL's `ptree` abbreviation (`pan_itreeSemScript.sml:607`): the Pancake
+    interaction tree whose answers are `(ffi_outcome + word8 list) + α result
+    option # α bstate`, i.e. `(α, ev, payload α) itree`. -/
+abbrev HolPtree (width : Nat) [NeZero width] :=
+  HolItree (PanItreePayload width)
+    (HolFfiName × List (BitVec 8) × List (BitVec 8)) (PanItreePayload width)
 
-/-- The `Ret` clause of `holLtreeSimps` at the `ptree` input type. -/
-theorem holLtreeRet {σ : Type} {width : Nat} [NeZero width] (fs : HolFst σ)
-    (r : PanItreePayload width) :
-    holLtree (γ := PanItreePayload width) fs (ret r) = ret r :=
-  (holLtreeSimps (γ₁ := PanItreePayload width) (γ₂ := PanItreePayload width)
-    (γ₃ := PanItreePayload width) fs).1 r
+/-- The `Tau` clause of `holLtreeSimps` at the `ptree` input type, at any
+    answer type. -/
+theorem holLtreeTau {σ : Type} {width : Nat} [NeZero width] {γ : Type}
+    (fs : HolFst σ) (u : HolPtree width) :
+    holLtree (γ := γ) fs (tau u) = tau (holLtree (γ := γ) fs u) :=
+  (holLtreeSimps (γ₁ := γ) (γ₂ := γ) (γ₃ := γ) fs).2.1 u
+
+/-- The `Ret` clause of `holLtreeSimps` at the `ptree` input type, at any
+    answer type. -/
+theorem holLtreeRet {σ : Type} {width : Nat} [NeZero width] {γ : Type}
+    (fs : HolFst σ) (r : PanItreePayload width) :
+    holLtree (γ := γ) fs (ret r) = ret r :=
+  (holLtreeSimps (γ₁ := γ) (γ₂ := γ) (γ₃ := γ) fs).1 r
+
+/-- HOL `ltree_FUNPOW_Tau` (`pan_itreePropsScript.sml:15-20`): a `Tau`
+    iteration of the tree is a `Tau` iteration of the observation. -/
+@[hol "cakeml/pancake/semantics/pan_itreePropsScript.sml" "ltree_FUNPOW_Tau" 15
+  (words_as_type_indexed_bitvec)]
+theorem holLtreeFunpowTau {σ : Type} {width : Nat} [NeZero width] {γ : Type}
+    (fs : HolFst σ) (n : Nat)
+    (t : HolItree
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+      (HolFfiName × List (BitVec 8) × List (BitVec 8))
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width))) :
+    holLtree (γ := γ) fs ((tau^[n]) t) = (tau^[n]) (holLtree (γ := γ) fs t) := by
+  induction n generalizing t with
+  | zero => rfl
+  | succ k ih =>
+      rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+      rw [holLtreeTau fs, ih]
 
 /-- HOL `div_Tau` (`pan_itreeSemScript.sml:1622-1629`): divergence is
     invariant under a leading `Tau`. -/
@@ -223,5 +246,24 @@ theorem holDivRet {σ : Type} {width : Nat} [NeZero width]
   have hstep : holLtree (γ := PanItreePayload width) fs (ret r) ≠ ret r := h 0 r
   rw [holLtreeRet fs] at hstep
   exact hstep rfl
+
+/-- HOL `div_FUNPOW_Tau` (`pan_itreePropsScript.sml:94-99`): divergence is
+    invariant under a `Tau` iteration. -/
+@[hol "cakeml/pancake/semantics/pan_itreePropsScript.sml" "div_FUNPOW_Tau" 94
+  (words_as_type_indexed_bitvec)]
+theorem holDivFunpowTau {σ : Type} {width : Nat} [NeZero width]
+    (fs : HolFst σ) (n : Nat)
+    (t : HolItree
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+      (HolFfiName × List (BitVec 8) × List (BitVec 8))
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width))) :
+    holDiv fs ((tau^[n]) t) ↔ holDiv fs t := by
+  induction n generalizing t with
+  | zero => rfl
+  | succ k ih =>
+      rw [Function.iterate_succ_apply', holDivTau]
+      exact ih _
 
 end Flapjack

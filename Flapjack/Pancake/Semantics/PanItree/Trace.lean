@@ -183,4 +183,40 @@ theorem holTracePrefix0Simps {σ : Type} (fs : HolFst σ) :
         dsimp only
         simp only [lflattenHOL_THM]
 
+/-- The `Tau` clause of `holTracePrefixSimps`, as a rewrite rule. -/
+theorem holTracePrefixTau {σ : Type} {width : Nat} [NeZero width] (fs : HolFst σ)
+    (u : PanItreeTree width) :
+    holTracePrefix fs (tau u) = holTracePrefix fs u :=
+  (holTracePrefixSimps fs).2.1 u
+
+/-- HOL `trace_prefix_FUNPOW_Tau` (`pan_itreePropsScript.sml:423-428`): a `Tau`
+    iteration does not change the trace. -/
+@[hol "cakeml/pancake/semantics/pan_itreePropsScript.sml" "trace_prefix_FUNPOW_Tau" 423
+  (words_as_type_indexed_bitvec)]
+theorem holTracePrefixFunpowTau {σ : Type} {width : Nat} [NeZero width]
+    (fs : HolFst σ) (n : Nat)
+    (t : HolItree
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+      (HolFfiName × List (BitVec 8) × List (BitVec 8))
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width))) :
+    holTracePrefix fs ((tau^[n]) t) = holTracePrefix fs t := by
+  induction n generalizing t with
+  | zero => rfl
+  | succ k ih =>
+      rw [Function.iterate_succ_apply', holTracePrefixTau fs, ih]
+
+/-- HOL `trace_prefix0_FUNPOW_Tau` (`pan_itreePropsScript.sml:464-469`): the
+    same for the collapsed-answer trace. -/
+@[hol "cakeml/pancake/semantics/pan_itreePropsScript.sml" "trace_prefix0_FUNPOW_Tau" 464]
+theorem holTracePrefix0FunpowTau {σ : Type} {β : Type} (fs : HolFst σ) (n : Nat)
+    (t : HolItree (HolFfiOutcome ⊕ List (BitVec 8))
+      (HolFfiName × List (BitVec 8) × List (BitVec 8)) β) :
+    holTracePrefix0 fs ((tau^[n]) t) = holTracePrefix0 fs t := by
+  induction n generalizing t with
+  | zero => rfl
+  | succ k ih =>
+      rw [Function.iterate_succ_apply', (holTracePrefix0Simps fs).2.1, ih]
+
 end Flapjack

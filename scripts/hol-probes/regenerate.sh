@@ -2415,6 +2415,18 @@ run_probe pan_itree_defs_typed_probeScript.sml pan_itree_defs_typed_probe.out \
   trace_prefix_def_typed trace_prefix_simps_typed \
   trace_prefix0_def_typed trace_prefix0_simps_typed \
   "$cake_dir/pancake/semantics/pan_itreeSemScript.sml"
+run_probe pan_itree_props_typed_probeScript.sml pan_itree_props_typed_probe.out \
+  ltree_FUNPOW_Tau_typed ltree_not_Vis_typed ltree_spin_typed \
+  comp_ffi_FUNPOW_Tau_typed ltree_bind_typed comp_ffi_bind_typed \
+  div_FUNPOW_Tau_typed ltree_div_bind_typed div_bind1_typed div_bind2_typed \
+  div_bind_cases_typed div_imp_spin_typed div_eq_ltree_spin_typed \
+  nondiv_ltree_bind_lemma_typed nondiv_ltree_bind_lemma_alt_typed nondiv_INR_typed \
+  lnil_def_typed lnil_typed trace_prefix_spin_typed \
+  trace_prefix_bind_append_typed trace_prefix_FUNPOW_Tau_typed \
+  trace_prefix_bind_div_typed trace_prefix0_spin_typed \
+  trace_prefix0_FUNPOW_Tau_typed itree_unfold_spin_typed trace_eq_lemma_typed \
+  trace_prefix0_eq_trace_prefix_typed \
+  "$cake_dir/pancake/semantics/pan_itreePropsScript.sml"
 run_probe itree_tau_typed_probeScript.sml itree_tau_typed_probe.out \
   path_ok_def_typed itree_rep_ok_def_typed Ret_rep_def_typed \
   Tau_rep_def_typed Vis_rep_def_typed Ret_def_typed Tau_def_typed \
