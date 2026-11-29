@@ -95,16 +95,17 @@ noncomputable def holTracePrefix0 {σ β : Type}
     the trace, a `Tau` steps, and a `Vis` asks the oracle. -/
 @[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "trace_prefix_simps" 1657
   (words_as_type_indexed_bitvec)]
-theorem holTracePrefixSimps {σ : Type} {width : Nat} [NeZero width] (fs : HolFst σ) :
-    (∀ r : (HolFfiOutcome ⊕ List (BitVec 8)) ⊕
-        (Option (PanSemResultExact width) × PanBStateFiniteExact width),
+theorem holTracePrefixSimps {σ : Type} (fs : HolFst σ) :
+    (∀ {wRet : Nat} [NeZero wRet]
+        (r : (HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+          (Option (PanSemResultExact wRet) × PanBStateFiniteExact wRet)),
       holTracePrefix fs (ret r) = lnil) ∧
-    (∀ u : PanItreeTree width,
+    (∀ {wTau : Nat} [NeZero wTau] (u : PanItreeTree wTau),
       holTracePrefix fs (tau u) = holTracePrefix fs u) ∧
-    (∀ (s : HolFfiName) (c ws : List (BitVec 8))
+    (∀ {wVis : Nat} [NeZero wVis] (s : HolFfiName) (c ws : List (BitVec 8))
         (k : ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
-            (Option (PanSemResultExact width) × PanBStateFiniteExact width)) →
-          PanItreeTree width),
+            (Option (PanSemResultExact wVis) × PanBStateFiniteExact wVis)) →
+          PanItreeTree wVis),
       holTracePrefix fs (vis (s, c, ws) k) =
         match fs.1 s fs.2 c ws with
         | .ret fs' ws' =>
@@ -115,15 +116,15 @@ theorem holTracePrefixSimps {σ : Type} {width : Nat} [NeZero width] (fs : HolFs
                 (holTracePrefix (fs.1, fs') (k (.inl (.inr ws'))))
         | .final outcome => holTracePrefix fs (k (.inl (.inl outcome)))) := by
   refine ⟨?_, ?_, ?_⟩
-  · intro r
+  · intro _ _ _
     simp only [holTracePrefix]
     rw [lunfoldHOL]
     simp only [holFirstStep_ret, lflattenHOL_THM]
-  · intro u
+  · intro _ _ _
     simp only [holTracePrefix]
     rw [lunfoldHOL]
     simp only [holFirstStep_tau, lflattenHOL_THM]
-  · intro s c ws k
+  · intro _ _ s c ws k
     simp only [holTracePrefix]
     rw [lunfoldHOL]
     simp only [holFirstStep_vis]

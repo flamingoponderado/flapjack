@@ -37,9 +37,11 @@ theorem splitP_eq_self_iff {α : Type} (P : α → Bool) (l : List α) :
         rw [hpair]
         exact ⟨rfl, rfl⟩
 
-/-- Original `TOKENS_APPEND`: a separator `x` splits the token list at its
-    position, so appending across it concatenates the two token lists. -/
-@[hol "HOL/src/string/stringScript.sml" "TOKENS_APPEND"]
+/-- Helper for `TOKENS_APPEND`: a separator `x` splits the token list at its
+    position, so appending across it concatenates the two token lists.  The HOL
+    proof is 12 lines; this rendering is still about 7x that, so it is not
+    tagged as a faithful port yet (deferred pending a `SPLITP_APPEND`-style
+    functional-induction proof within about 2x). -/
 theorem tokensHOL_append (P : HolChar → Bool) (l1 : List HolChar) (x : HolChar)
     (l2 : List HolChar) (hx : P x = true) :
     tokensHOL P (l1 ++ x :: l2) = tokensHOL P l1 ++ tokensHOL P l2 := by

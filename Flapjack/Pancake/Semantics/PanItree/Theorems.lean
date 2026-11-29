@@ -884,7 +884,7 @@ theorem holMrecStore32 {width : Nat} [NeZero width] {β : Type}
   (fmap_as_finite_support := [locals, globals, code, eshapes])
   (words_as_type_indexed_bitvec)]
 theorem holMrecProgTriv {width : Nat} [NeZero width] {β γ δ ε ζ : Type}
-    (tag text : MlS) (state : PanBStateFiniteExact width) :
+    (state : PanBStateFiniteExact width) (tag text : MlS) :
     (hProgMrec (β := β) ProgHOL.skip state = ret (.inr (none, state))) ∧
     (hProgMrec (β := γ) ProgHOL.break state = ret (.inr (some .break, state))) ∧
     (hProgMrec (β := δ) ProgHOL.tick state = ret (.inr (none, state))) ∧
@@ -913,7 +913,10 @@ theorem holMrecProgTriv {width : Nat} [NeZero width] {β γ δ ε ζ : Type}
 
 /-- HOL `mrec_Return` (`pan_itreeSemScript.sml:1362-1372`): a `Return`
     evaluates its expression and, when the value is small enough, finishes
-    with `SOME (Return value)` and emptied locals. -/
+    with `SOME (Return value)` and emptied locals.  The `[DecidablePred
+    state.memaddrs]` instance is a rendering-only artifact of Lean's
+    `evalBStateHOLFinite`, which needs a decider for the address predicate;
+    HOL's `eval` is classical and carries no such argument. -/
 @[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_Return" 1362
   (fmap_as_finite_support := [locals, globals, code, eshapes])
   (words_as_type_indexed_bitvec)]
@@ -1915,12 +1918,15 @@ open PanSemStateFiniteExact
     of the non-recursive `mrec` equations in source order (`mrec_prog_triv`,
     `mrec_Return`, `mrec_Raise`, `mrec_Dec`, `mrec_Assign`, `mrec_Primitive`,
     `mrec_Store`, `mrec_Store32`, `mrec_StoreByte`).  Each conjunct keeps its own
-    HOL quantifiers and binder order. -/
+    HOL quantifiers and binder order.  The `[DecidablePred state.memaddrs]`
+    instance on the `Return` (and `Raise`, `Dec`, `Assign`, `Primitive`, `Store`)
+    conjuncts is a rendering-only artifact of Lean's `evalBStateHOLFinite`, which
+    needs a decider for the address predicate; HOL's `eval` is classical. -/
 @[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_prog_simps" 1386
   (words_as_type_indexed_bitvec)]
 theorem holMrecProgSimps {width : Nat} [NeZero width] :
-    (∀ (β γ δ ε ζ : Type) (tag text : MlS)
-        (state : PanBStateFiniteExact width),
+    (∀ (β γ δ ε ζ : Type) (state : PanBStateFiniteExact width)
+        (tag text : MlS),
         (hProgMrec (β := β) ProgHOL.skip state = ret (.inr (none, state))) ∧
         (hProgMrec (β := γ) ProgHOL.break state =
           ret (.inr (some .break, state))) ∧
@@ -2036,8 +2042,8 @@ theorem holMrecProgSimps {width : Nat} [NeZero width] :
           | (some (.rStruct _), _) => (some .error, state)
           | (some (.nStruct _ _), _) => (some .error, state)))) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro β γ δ ε ζ tag text state
-    exact holMrecProgTriv tag text state
+  · intro β γ δ ε ζ state tag text
+    exact holMrecProgTriv state tag text
   · intro β expression state inst
     exact holMrecReturn expression state
   · intro β exceptionId expression state inst
@@ -2076,7 +2082,7 @@ theorem holMrecSkipLoopSpinTau {width : Nat} [NeZero width]
   have hskip := (holMrecProgTriv (β := HolFfiOutcome ⊕ List (BitVec 8))
     (γ := HolFfiOutcome ⊕ List (BitVec 8)) (δ := HolFfiOutcome ⊕ List (BitVec 8))
     (ε := HolFfiOutcome ⊕ List (BitVec 8)) (ζ := HolFfiOutcome ⊕ List (BitVec 8))
-    (MlString.implode []) (MlString.implode []) state).1
+    state (MlString.implode []) (MlString.implode [])).1
   conv_lhs =>
     rw [holMrecWhile]
     simp only [heval]

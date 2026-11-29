@@ -742,8 +742,11 @@ exact carriers, so the fields cross without any representation change. -/
     (`PanBStateFiniteExact` and `PanSemStateFiniteExact`) that both declare the
     four translated `|->` fields, so the `fmap_as_finite_support` qualifier has
     no unique owner and `check-hol-refs.py` rejects it.  The statement itself is
-    HOL-exact (same fields, same clock/FFI arguments); the tagging question is
-    recorded in `/tmp/flapjack-codewhale-questions.md`. -/
+    HOL-exact (same fields, same clock/FFI arguments): HOL's `ext` copies
+    `locals`, `globals`, `structs`, `code`, `eshapes`, `memory`, `memaddrs`,
+    `shMemaddrs`, `be` from the `bstate` and installs the new clock and FFI
+    state, which is exactly the record assembled below.  It stays untagged
+    until a qualifier can name a single owner for those fields. -/
 def extHOL {width : Nat} {σ : Type} [NeZero width]
     (state : PanBStateFiniteExact width) (clock : Nat) (ffi : HolFfiState σ) :
     PanSemStateFiniteExact width σ :=

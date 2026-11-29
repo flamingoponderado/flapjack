@@ -338,7 +338,8 @@ theorem itree_cases {α ε ρ : Type} (t : HolItree α ε ρ) :
         simpa only [hrep] using (hok [] y rest rfl)
       exact t.ok (y :: rest) hbad
   | silence =>
-    right; left
+    right
+    left
     refine ⟨⟨fun p => t.rep (none :: p), tauTail_ok t⟩, ext_rep ?_⟩
     funext path
     cases path with
@@ -354,7 +355,8 @@ theorem itree_cases {α ε ρ : Type} (t : HolItree α ε ρ) :
           exact absurd h (by simp)
         exact t.ok (some a :: rest) hbad
   | event a =>
-    right; right
+    right
+    right
     refine ⟨a, fun b => ⟨fun p => t.rep (some b :: p), visTail_ok t b⟩, ext_rep ?_⟩
     funext path
     cases path with
