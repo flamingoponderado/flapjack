@@ -1,0 +1,94 @@
+module
+
+public import Flapjack.Pancake.Semantics.PanItree.Ltree
+public import Flapjack.Misc.LList
+
+@[expose] public section
+
+/-!
+# `pan_itreeSem`: `trace_prefix` and `trace_prefix0`
+
+HOL `pan_itreeSemScript.sml:1639-1712` defines the FFI trace of an interaction
+tree: `LFLATTEN (LUNFOLD step (SND fs, th))` where `step` walks `Ret`/`Tau`/`Vis`.
+A `Ret` ends the trace, a `Tau` steps without emitting, and a `Vis` asks the
+oracle: a length-preserving `Oracle_return` emits one `IO_event` with the zipped
+bytes and continues with the new host state, a length-changing one continues
+with `FFI_failed` and no event, and `Oracle_final` continues with the outcome.
+
+`trace_prefix0` is the same with the internal answers of `trace_prefix` collapsed
+(`INL (INL x)`/`INL (INR ws)` become `INL x`/`INR ws`).
+
+The source uses HOL's `LUNFOLD`/`LFLATTEN`, rendered here by `lunfold` and
+`lflatten` from `Flapjack/Misc/LList.lean`; `LNIL` is `lnil` and `IO_event s c
+(ZIP (ws, ws'))` is the `HolIoEvent` record with the zipped byte list.
+-/
+
+namespace Flapjack
+
+open Flapjack.Pancake.PanLang (MlS ShapeHOL ExpHOL ProgHOL)
+open Flapjack.HolLList
+
+/-- The itree payload `α ptree` spelled out so that the width-indexed carrier is
+    visible in the tagged signatures. -/
+abbrev PanItreeTree (width : Nat) [NeZero width] :=
+  HolItree ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+      (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+    (HolFfiName × List (BitVec 8) × List (BitVec 8))
+    ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+      (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+
+/-- HOL `trace_prefix_def` (`pan_itreeSemScript.sml:1639-1653`). -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "trace_prefix_def" 1639
+  (words_as_type_indexed_bitvec)]
+noncomputable def holTracePrefix {σ : Type} {width : Nat} [NeZero width]
+    (fs : HolFst σ)
+    (th : HolItree ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+      (HolFfiName × List (BitVec 8) × List (BitVec 8))
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width))) :
+    HolLList HolIoEvent :=
+  HolLList.lflatten (lunfold
+    (fun step : σ × PanItreeTree width =>
+      match holFirstStep step.2 with
+      | .ret _ => none
+      | .tau u => some ((step.1, u), lnil)
+      | .vis (s, conf, ws) k =>
+          match fs.1 s step.1 conf ws with
+          | .ret fs' ws' =>
+              if ws.length ≠ ws'.length then
+                some ((step.1, k (.inl (.inl HolFfiOutcome.failed))), lnil)
+              else
+                some ((fs', k (.inl (.inr ws'))),
+                  lcons { name := s, configuration := conf, bytes := ws.zip ws' } lnil)
+          | .final outcome =>
+              some ((step.1, k (.inl (.inl outcome))), lnil))
+    (fs.2, th))
+
+/-- HOL `trace_prefix0_def` (`pan_itreeSemScript.sml:1674-1689`): the trace
+    over an itree whose answer type is the FFI half, with the internal answers
+    collapsed (`INL (INL x)`/`INL (INR ws)` become `INL x`/`INR ws`). -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "trace_prefix0_def" 1674]
+noncomputable def holTracePrefix0 {σ β : Type}
+    (fs : HolFst σ)
+    (th : HolItree (HolFfiOutcome ⊕ List (BitVec 8))
+      (HolFfiName × List (BitVec 8) × List (BitVec 8)) β) : HolLList HolIoEvent :=
+  HolLList.lflatten (lunfold
+    (fun step : σ × HolItree (HolFfiOutcome ⊕ List (BitVec 8))
+        (HolFfiName × List (BitVec 8) × List (BitVec 8)) β =>
+      match holFirstStep step.2 with
+      | .ret _ => none
+      | .tau u => some ((step.1, u), lnil)
+      | .vis (s, conf, ws) k =>
+          match fs.1 s step.1 conf ws with
+          | .ret fs' ws' =>
+              if ws.length ≠ ws'.length then
+                some ((step.1, k (.inl HolFfiOutcome.failed)), lnil)
+              else
+                some ((fs', k (.inr ws')),
+                  lcons { name := s, configuration := conf, bytes := ws.zip ws' } lnil)
+          | .final outcome =>
+              some ((step.1, k (.inl outcome)), lnil))
+    (fs.2, th))
+
+end Flapjack
