@@ -331,3 +331,5 @@ BIT_11_2_typed=∀(n :num) (m :num). (∀(z :num). z < (2 :num) ** MAX n m ⇒ (
 C_BIT_11_typed=∀(n :num) (m :num). (∀(z :num). z ≤ LOG2 (MAX n m) ⇒ (BIT z n ⇔ BIT z m)) ⇔ n = m
 INJ_FAPPLY_FUPDATE_typed=INJ (FAPPLY (f :α |-> β)) (FDOM f) (FRANGE f) ∧ (s :α -> bool) = (k :α) INSERT FDOM f ∧ (v :β) ∉ FRANGE f ∧ (t :β -> bool) = v INSERT FRANGE f ⇒ INJ (FAPPLY f⟨k ↦ v⟩) s t
 BIJ_FLOOKUP_MAP_KEYS_typed=BIJ (bij :α -> β) 𝕌(:α) 𝕌(:β) ⇒ FLOOKUP (MAP_KEYS (LINV bij 𝕌(:α)) (f :β |-> γ)) (n :α) = FLOOKUP f (bij n)
+TOKENS_START_typed=∀(l :string) (a :char). TOKENS (λ(x :char). x = a) (STRING a l) = TOKENS (λ(x :char). x = a) l
+TOKENS_END_typed=∀(l :string) (a :char). TOKENS (λ(x :char). x = a) (STRCAT l (STRING a ("" :string))) = TOKENS (λ(x :char). x = a) l
