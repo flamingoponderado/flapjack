@@ -2427,6 +2427,18 @@ run_probe pan_itree_props_typed_probeScript.sml pan_itree_props_typed_probe.out 
   trace_prefix0_FUNPOW_Tau_typed itree_unfold_spin_typed trace_eq_lemma_typed \
   trace_prefix0_eq_trace_prefix_typed \
   "$cake_dir/pancake/semantics/pan_itreePropsScript.sml"
+run_probe pan_itree_equiv_typed_probeScript.sml pan_itree_equiv_typed_probe.out \
+  evaluate_invariant_oracle_typed explode_eq_implode_typed nondiv_evaluate_typed \
+  nondiv_evaluate_alt_typed evaluate_imp_nondiv_typed nondiv_not_timeout_typed \
+  nondiv_imp_evaluate_typed nondiv_imp_evaluate_alt_typed div_imp_timeout_typed \
+  evaluate_nondiv_trace_eq_typed nondiv_timeout_add_clock_typed \
+  timeout_div_LPREFIX_typed not_less_opt_lemma_typed mrec_Ret_evaluate_typed \
+  LFINITE_LAPPEND_EQ_NIL_typed mrec_FUNPOW_Ret_evaluate_typed \
+  mrec_Vis_no_trace_lemma_typed evaluate_mrec_FUNPOW_Ret_io_events_typed \
+  evaluate_mrec_FUNPOW_Ret_typed mrec_Vis_nondiv_lemma_typed \
+  div_no_trace_LNIL_typed bounded_trace_eq_typed evaluate_behaviour_def_typed \
+  itree_behaviour_def_typed evaluate_to_itree_typed \
+  "$cake_dir/pancake/proofs/pan_itreeEquivProofScript.sml"
 run_probe itree_tau_typed_probeScript.sml itree_tau_typed_probe.out \
   path_ok_def_typed itree_rep_ok_def_typed Ret_rep_def_typed \
   Tau_rep_def_typed Vis_rep_def_typed Ret_def_typed Tau_def_typed \

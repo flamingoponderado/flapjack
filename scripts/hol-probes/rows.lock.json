@@ -1154,6 +1154,7 @@
     {"bytes": 222, "out": "pan_itree_comp_ffi_probe.out", "rows": 7, "sha256": "97e67418f7666ffd6a28c97d50770e7eb37ed451d7c30c2ae2821bc1942fa006"},
     {"bytes": 130743, "out": "pan_itree_defs_typed_probe.out", "rows": 82, "sha256": "975d274694963c0603e177ac0e7aa1d448a9996c550edfc3440597bd90f69fa6"},
     {"bytes": 103, "out": "pan_itree_empty_locals_probe.out", "rows": 4, "sha256": "ec1b8d9c1a8dd37ddecf0cea902f8697559df918e65d83abbb528df3da112e44"},
+    {"bytes": 11192, "out": "pan_itree_equiv_typed_probe.out", "rows": 25, "sha256": "49d94c417e096840b87d5eb2b70a5544ecd685371c8181b74b0ffedc77c71a56"},
     {"bytes": 69, "out": "pan_itree_evaluate_probe.out", "rows": 3, "sha256": "f24d18e4d16cbfb0ee22d4f1d276917c7687a4c768fb5317a2ce5c8f01b2f299"},
     {"bytes": 85, "out": "pan_itree_h_handle_call_ret_probe.out", "rows": 4, "sha256": "5fedde4a849c1815c4fcef9ae198ba7a643701aa772c01108ba761beb69c3f20"},
     {"bytes": 76, "out": "pan_itree_h_handle_deccall_ret_probe.out", "rows": 4, "sha256": "a1c7809a92f23af33029766c04c3f4666c2f0277f7e2e2e3b7be349c25036b39"},
