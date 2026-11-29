@@ -87,4 +87,53 @@ theorem holNondivEqRet {σ : Type} {width : Nat} [NeZero width]
         holLtree (γ := PanItreePayload width) fs t = (tau^[n]) (ret r) := by
   simp only [holDiv, not_forall, Classical.not_not]
 
+/-- HOL `ltree_simps` (`pan_itreeSemScript.sml:1554-1566`): the `ltree`
+    observation of a `Ret` stays, of a `Tau` steps, and of a `Vis` asks the
+    oracle (length-preserving returns continue with the bytes and the new
+    state, length-changing ones with `FFI_failed`, finals with the outcome). -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "ltree_simps" 1554
+  (words_as_type_indexed_bitvec)]
+theorem holLtreeSimps {σ : Type} {width : Nat} [NeZero width] {γ₁ γ₂ γ₃ : Type}
+    (fs : HolFst σ) :
+    (∀ r : PanItreePayload width,
+      holLtree (γ := γ₁) fs (ret r) =
+        (ret r : HolItree γ₁ (HolFfiName × List (BitVec 8) × List (BitVec 8))
+          (PanItreePayload width))) ∧
+    (∀ u : HolItree (PanItreePayload width)
+        (HolFfiName × List (BitVec 8) × List (BitVec 8)) (PanItreePayload width),
+      holLtree (γ := γ₂) fs (tau u) = tau (holLtree (γ := γ₂) fs u)) ∧
+    (∀ (s : HolFfiName) (c ws : List (BitVec 8))
+        (g : PanItreePayload width → HolItree (PanItreePayload width)
+          (HolFfiName × List (BitVec 8) × List (BitVec 8)) (PanItreePayload width)),
+      holLtree (γ := γ₃) fs (vis (s, c, ws) g) =
+        (match fs.1 s fs.2 c ws with
+        | .ret fs' ws' =>
+            if ws.length = ws'.length then
+              tau (holLtree (γ := γ₃) (fs.1, fs') (g (.inl (.inr ws'))))
+            else tau (holLtree (γ := γ₃) fs (g (.inl (.inl .failed))))
+        | .final outcome => tau (holLtree (γ := γ₃) fs (g (.inl (.inl outcome)))))) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro r
+    rw [holLtree, holIter_thm]
+    simp only [holFirstStep_ret, holBind_thm.1]
+  · intro u
+    rw [holLtree, holIter_thm]
+    simp only [holFirstStep_tau, holBind_thm.1]
+    rw [holLtree]
+  · intro s c ws g
+    rw [holLtree, holIter_thm]
+    simp only [holFirstStep_vis]
+    cases h : fs.1 s fs.2 c ws with
+    | ret fs' ws' =>
+        simp only []
+        split
+        · simp only [holBind_thm.1]
+          rw [holLtree]
+        · simp only [holBind_thm.1]
+          rw [holLtree]
+    | final outcome =>
+        simp only []
+        simp only [holBind_thm.1]
+        rw [holLtree]
+
 end Flapjack
