@@ -1068,4 +1068,50 @@ theorem holMrecDec {width : Nat} [NeZero width]
 
 end
 
+/-- HOL `mrec_If` (`pan_itreeSemScript.sml:1160-1175`): an `If` evaluates its
+    guard; a nonzero word selects the first program, every other value is an
+    `Error`. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_If" 1160
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem holMrecIf {width : Nat} [NeZero width]
+    (guard : ExpHOL width) (thenProgram elseProgram : ProgHOL width)
+    (state : PanBStateFiniteExact width) [DecidablePred state.memaddrs] :
+    hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+        (ProgHOL.ite guard thenProgram elseProgram) state =
+      match evalBStateHOLFinite state guard with
+      | some (.val (.word value)) =>
+          tau (holBind
+            (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+              (if value ≠ 0 then thenProgram else elseProgram) state)
+            (fun a =>
+              ret (.inr (match a with
+                | .inl _ => (some .error, state)
+                | .inr answer => answer))))
+      | _ => ret (.inr (some .error, state)) := by
+  rw [hProgMrec]
+  rw [show hProg (β := HolFfiOutcome ⊕ List (BitVec 8))
+      (ProgHOL.ite guard thenProgram elseProgram, state) =
+      hProgCond guard thenProgram elseProgram state from rfl]
+  simp only [hProgCond, evalBStateHOLFinite_classical, holIteClassical]
+  cases he : @evalBStateHOLFinite width _ state
+      (fun a => Classical.propDecidable (state.memaddrs a)) guard with
+  | none => simp only [holMrec_simps_ret]
+  | some value =>
+      cases value with
+      | val wordValue =>
+          cases wordValue with
+          | word _ =>
+              simp only [holMrec_simps_vis_inl, holMrec_bind]
+              congr 1
+              congr 1
+              funext a
+              cases a with
+              | inl _ => simp only [holMrec_simps_ret]
+              | inr answer =>
+                  rcases answer with ⟨result, state'⟩
+                  simp only [holMrec_simps_ret]
+      | rStruct fields => simp only [holMrec_simps_ret]
+      | nStruct name fields => simp only [holMrec_simps_ret]
+
 end Flapjack
