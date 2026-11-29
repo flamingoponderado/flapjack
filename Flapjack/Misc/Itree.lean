@@ -1476,4 +1476,68 @@ theorem holTau_inj {α ε ρ : Type} :
     Function.Injective (tau : HolItree α ε ρ → HolItree α ε ρ) :=
   fun _ _ h => (itree_11.2.1 _ _).mp h
 
+/-- Original `strip_tau_FUNPOW`: a stripped observation is a `Tau` iterate. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "strip_tau_FUNPOW" 1414]
+theorem holStripTau_funpow {α ε ρ : Type} (t1 t2 : HolItree α ε ρ)
+    (h : HolStripTau t1 t2) : ∃ n, t1 = (tau^[n]) t2 := by
+  induction h with
+  | tau h' ih =>
+    obtain ⟨n, hn⟩ := ih
+    exact ⟨n + 1, by rw [hn, Function.iterate_succ_apply']⟩
+  | vis e k => exact ⟨0, rfl⟩
+  | ret v => exact ⟨0, rfl⟩
+
+/-- Original `FUNPOW_Tau_bind`: binding distributes over `Tau` iteration. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "FUNPOW_Tau_bind" 1493]
+theorem holBind_funpow {α ε ρ δ : Type} (n : Nat) (t : HolItree α ε δ)
+    (g : δ → HolItree α ε ρ) :
+    holBind ((tau^[n]) t) g = (tau^[n]) (holBind t g) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [Function.iterate_succ_apply', holBind_tau, ih,
+      Function.iterate_succ_apply']
+
+/-- Original `spin_bind`: binding `spin` is `spin`. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "spin_bind" 1538]
+theorem holBind_spin {α ε ρ δ : Type} (k : δ → HolItree α ε ρ) :
+    holBind (holSpin (α := α) (ε := ε) (ρ := δ)) k =
+      (holSpin (α := α) (ε := ε) (ρ := ρ)) := by
+  have hstep : holBind (holSpin (α := α) (ε := ε) (ρ := δ)) k =
+      tau (holBind holSpin k) := by
+    calc holBind holSpin k = holBind (tau holSpin) k :=
+          congrArg (fun t => holBind t k) holSpin_eq
+      _ = tau (holBind holSpin k) := holBind_tau holSpin k
+  rw [itree_bisimulation]
+  refine ⟨fun x y => x = holBind holSpin k ∧ y = holSpin, ⟨rfl, rfl⟩, ?_, ?_, ?_⟩
+  · intro x t hR
+    obtain ⟨h1, h2⟩ := hR
+    subst h2
+    have he : (ret x : HolItree α ε ρ) = tau (ret x) := by
+      rw [h1]
+      exact hstep
+    exact absurd he (itree_distinct.1 x _)
+  · intro u t hR
+    obtain ⟨h1, h2⟩ := hR
+    subst h2
+    refine ⟨holSpin, holSpin_eq, ?_, rfl⟩
+    exact (itree_11.2.1 u (holBind holSpin k)).mp (h1.trans hstep)
+  · intro a f t hR
+    obtain ⟨h1, h2⟩ := hR
+    subst h2
+    exact absurd (h1.trans hstep)
+      (itree_distinct.2.2 (holBind holSpin k) a f).symm
+
+/-- Original `spin_FUNPOW_Tau`: any `Tau` iterate of `spin` is `spin`. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "spin_FUNPOW_Tau" 1550]
+theorem holSpin_funpow {α ε ρ : Type} (n : Nat) :
+    (holSpin (α := α) (ε := ε) (ρ := ρ)) = (tau^[n]) holSpin := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    calc (holSpin (α := α) (ε := ε) (ρ := ρ))
+        = tau holSpin := holSpin_eq
+      _ = tau ((tau^[n]) holSpin) := congrArg tau ih
+      _ = (tau^[n + 1]) holSpin := (Function.iterate_succ_apply' tau n holSpin).symm
+
 end Flapjack
