@@ -2405,6 +2405,15 @@ run_probe pan_itree_defs_typed_probeScript.sml pan_itree_defs_typed_probe.out \
   ltree_simps_typed nondiv_eq_Ret_typed div_Tau_typed div_Ret_typed \
   mrec_Assign_typed mrec_Primitive_typed mrec_Store_typed \
   mrec_StoreByte_typed mrec_Store32_typed \
+  mrec_ShMemLoad_typed mrec_ShMemStore_typed \
+  mrec_Skip_loop_spin_typed Skip_loop_spin_typed mrec_Seq_typed \
+  mrec_Dec_typed mrec_If_typed mrec_Return_typed mrec_Raise_typed \
+  mrec_prog_simps_typed mrec_prog_triv_typed mrec_Call_typed \
+  mrec_DecCall_typed mrec_h_handle_call_ret_lemma_typed \
+  mrec_h_handle_deccall_ret_lemma_typed mrec_ExtCall_typed \
+  mrec_prog_nonrec_typed comp_ffi_def_typed comp_ffi_simps_typed \
+  trace_prefix_def_typed trace_prefix_simps_typed \
+  trace_prefix0_def_typed trace_prefix0_simps_typed \
   "$cake_dir/pancake/semantics/pan_itreeSemScript.sml"
 run_probe itree_tau_typed_probeScript.sml itree_tau_typed_probe.out \
   path_ok_def_typed itree_rep_ok_def_typed Ret_rep_def_typed \
