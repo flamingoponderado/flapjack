@@ -567,6 +567,14 @@ theorem holUnfold_eq {α ε ρ seed : Type} (f : seed → HolItreeNext α ε ρ 
       | none => simp [holUnfold, holUnfoldPath, hf]
       | some n => simp [holUnfold, holUnfoldPath, hf]
 
+/-- A seed whose step function returns `Tau` of itself unfolds to one `Tau`
+    step from itself. -/
+theorem holUnfold_tau_spin {α ε ρ seed : Type} (f : seed → HolItreeNext α ε ρ seed)
+    (s : seed) (hf : f s = .tau s) :
+    holUnfold f s = tau (holUnfold f s) := by
+  conv_lhs => rw [holUnfold_eq]
+  simp only [hf]
+
 /-! ## Bind: `itree_bind` -/
 
 /-- The root observation of a tree: `itree_CASE` read at the empty path, with

@@ -2128,4 +2128,70 @@ theorem holMrecSkipLoopSpin {width : Nat} [NeZero width]
     · exact (itree_distinct.2.2 _ a f).symm
         (hx.trans (congrArg tau (holMrecSkipLoopSpinTau state)))
 
+/-- The evaluated `While (Const 1w) Skip` loop is one `Tau` step from itself. -/
+theorem holItreeEvaluateSkipLoopSpinTau {width : Nat} [NeZero width]
+    (state : PanBStateFiniteExact width) :
+    hProgItreeEvaluate (ProgHOL.while (ExpHOL.const (1 : BitVec width)) ProgHOL.skip) state =
+      tau (hProgItreeEvaluate (ProgHOL.while (ExpHOL.const (1 : BitVec width)) ProgHOL.skip)
+        state) := by
+  classical
+  have hfs : holFirstStep (holSpin : HolItree
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+      (HolFfiName × List (BitVec 8) × List (BitVec 8))
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width))) =
+      HolItreeNext.tau (holSpin : HolItree
+        ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+          (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+        (HolFfiName × List (BitVec 8) × List (BitVec 8))
+        ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+          (Option (PanSemResultExact width) × PanBStateFiniteExact width))) := by
+    conv_lhs => rw [holSpin_eq]
+    exact holFirstStep_tau holSpin
+  rw [hProgItreeEvaluate]
+  rw [holMrecSkipLoopSpin state]
+  exact holUnfold_tau_spin _ _ (by simp only [hfs])
+
+/-- HOL `Skip_loop_spin` (`pan_itreeSemScript.sml:1058-1080`): the evaluated
+    `While (Const 1w) Skip` loop diverges. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "Skip_loop_spin" 1058
+  (words_as_type_indexed_bitvec)]
+theorem holSkipLoopSpin {width : Nat} [NeZero width]
+    (state : PanBStateFiniteExact width) :
+    hProgItreeEvaluate (ProgHOL.while (ExpHOL.const (1 : BitVec width)) ProgHOL.skip) state =
+      (holSpin : HolItree (HolFfiOutcome ⊕ List (BitVec 8))
+        (HolFfiName × List (BitVec 8) × List (BitVec 8))
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width)) := by
+  classical
+  let M := hProgItreeEvaluate (ProgHOL.while (ExpHOL.const (1 : BitVec width)) ProgHOL.skip)
+    state
+  let S : HolItree (HolFfiOutcome ⊕ List (BitVec 8))
+      (HolFfiName × List (BitVec 8) × List (BitVec 8))
+      (Option (PanSemResultExact width) × PanBStateFiniteExact width) := holSpin
+  change M = S
+  rw [itree_bisimulation]
+  refine ⟨fun x y => (x = M ∧ y = S) ∨ (x = tau M ∧ y = S),
+    Or.inl ⟨rfl, rfl⟩, ?_, ?_, ?_⟩
+  · intro r t hR
+    exfalso
+    rcases hR with ⟨hx, _⟩ | ⟨hx, _⟩
+    · exact itree_distinct.1 r _ (hx.trans (holItreeEvaluateSkipLoopSpinTau state))
+    · exact itree_distinct.1 r _
+        (hx.trans (congrArg tau (holItreeEvaluateSkipLoopSpinTau state)))
+  · intro u t hR
+    rcases hR with ⟨hx, hy⟩ | ⟨hx, hy⟩
+    · have hu : u = M :=
+        (itree_11.2.1 u _).mp (hx.trans (holItreeEvaluateSkipLoopSpinTau state))
+      exact ⟨S, hy.trans holSpin_eq, Or.inl ⟨hu, rfl⟩⟩
+    · have hu : u = M := (itree_11.2.1 u _).mp hx
+      exact ⟨S, hy.trans holSpin_eq, Or.inl ⟨hu, rfl⟩⟩
+  · intro a f t hR
+    exfalso
+    rcases hR with ⟨hx, _⟩ | ⟨hx, _⟩
+    · exact (itree_distinct.2.2 _ a f).symm
+        (hx.trans (holItreeEvaluateSkipLoopSpinTau state))
+    · exact (itree_distinct.2.2 _ a f).symm
+        (hx.trans (congrArg tau (holItreeEvaluateSkipLoopSpinTau state)))
+
 end Flapjack
