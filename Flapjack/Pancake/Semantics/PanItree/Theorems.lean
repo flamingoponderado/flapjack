@@ -1114,4 +1114,80 @@ theorem holMrecIf {width : Nat} [NeZero width]
       | rStruct fields => simp only [holMrec_simps_ret]
       | nStruct name fields => simp only [holMrec_simps_ret]
 
+/-- HOL `mrec_While` (`pan_itreeSemScript.sml:811-828`): a `While` tests the
+    guard; a zero word finishes with `NONE`, otherwise the body runs and
+    `NONE`/`Continue` iterate while `Break` finishes and every other result
+    propagates. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_While" 811
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem holMrecWhile {width : Nat} [NeZero width]
+    (guard : ExpHOL width) (body : ProgHOL width) (state : PanBStateFiniteExact width)
+    [DecidablePred state.memaddrs] :
+    hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) (ProgHOL.while guard body) state =
+      match evalBStateHOLFinite state guard with
+      | some (.val (.word value)) =>
+          if value = 0 then ret (.inr (none, state))
+          else
+            tau (holBind (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) body state)
+              (fun a =>
+                match a with
+                | .inl _ => ret (.inr (some .error, state))
+                | .inr (result, state') =>
+                    match result with
+                    | none => tau (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                        (ProgHOL.while guard body) state')
+                    | some .break => ret (.inr (none, state'))
+                    | some .continue => tau (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                        (ProgHOL.while guard body) state')
+                    | _ => ret (.inr (result, state'))))
+      | _ => ret (.inr (some .error, state)) := by
+  rw [hProgMrec]
+  rw [show hProg (β := HolFfiOutcome ⊕ List (BitVec 8))
+      (ProgHOL.while guard body, state) = hProgWhile guard body state from rfl]
+  rw [hProgWhile]
+  rw [holIter_thm]
+  simp only []
+  simp only [evalBStateHOLFinite_classical, holIteClassical]
+  cases he : @evalBStateHOLFinite width _ state
+      (fun a => Classical.propDecidable (state.memaddrs a)) guard with
+  | none => simp only [holBind_ret, holMrec_simps_ret]
+  | some value =>
+      cases value with
+      | val wordValue =>
+          rcases wordValue with ⟨bits⟩
+          simp only []
+          by_cases hz : bits = 0
+          · rw [if_pos hz]
+            rw [if_neg (by simp [hz])]
+            simp only [holBind_ret, holMrec_simps_ret]
+          · rw [if_neg hz]
+            rw [if_pos (by exact hz)]
+            simp only [holBind_vis, holMrec_simps_vis_inl, holMrec_bind]
+            congr 1
+            congr 1
+            funext a
+            cases a with
+            | inl _ => simp only [holBind_ret, holMrec_simps_ret]
+            | inr answer =>
+                rcases answer with ⟨result, state'⟩
+                simp only []
+                cases result with
+                | none =>
+                    simp only [holBind_ret, holMrec_simps_tau]
+                    rfl
+                | some res =>
+                    cases res with
+                    | error => simp only [holBind_ret, holMrec_simps_ret]
+                    | timeOut => simp only [holBind_ret, holMrec_simps_ret]
+                    | «break» => simp only [holBind_ret, holMrec_simps_ret]
+                    | «continue» =>
+                        simp only [holBind_ret, holMrec_simps_tau]
+                        rfl
+                    | returned _ => simp only [holBind_ret, holMrec_simps_ret]
+                    | exception _ _ => simp only [holBind_ret, holMrec_simps_ret]
+                    | finalFfi _ => simp only [holBind_ret, holMrec_simps_ret]
+      | rStruct fields => simp only [holBind_ret, holMrec_simps_ret]
+      | nStruct name fields => simp only [holBind_ret, holMrec_simps_ret]
+
 end Flapjack
