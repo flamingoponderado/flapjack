@@ -1522,7 +1522,6 @@ theorem holMrecDecCall {width : Nat} [NeZero width]
       · rename_i hnone
         simp only [hnone, holMrec_simps_ret]
 
-set_option pp.all true in
 /-- HOL `mrec_ShMemLoad` (`pan_itreeSemScript.sml:1222-1283`): a shared-memory
     load emits the `MappedRead` request and answers it — an outcome becomes a
     final event with emptied locals, returned bytes of the word's length are
@@ -1633,6 +1632,276 @@ theorem holMrecShMemLoad {width : Nat} [NeZero width]
                               | inr nb => rfl
                           | inr v => rfl
                         · simp only [if_neg hb, if_neg hm, holMrec_simps_ret]
+                  | rStruct _ => simp only [holMrec_simps_ret]
+                  | nStruct _ _ => simp only [holMrec_simps_ret]
+      | rStruct _ => simp only [holMrec_simps_ret]
+      | nStruct _ _ => simp only [holMrec_simps_ret]
+
+/-- HOL `mrec_ShMemStore` (`pan_itreeSemScript.sml:1285-1345`): a shared-memory
+    store emits the `MappedWrite` request with the value bytes (truncated to
+    `nb_op op` unless it is zero) followed by the address bytes, and only checks
+    the length of the returned bytes; the state is unchanged. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_ShMemStore" 1285
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem holMrecShMemStore {width : Nat} [NeZero width]
+    (operation : OpSize) (address value : ExpHOL width)
+    (state : PanBStateFiniteExact width)
+    [DecidablePred state.memaddrs] [DecidablePred state.shMemaddrs] :
+    hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+        (ProgHOL.shMemStore operation address value) state =
+      match (evalBStateHOLFinite state address, evalBStateHOLFinite state value) with
+      | (some (.val (.word wordAddress)), some (.val (.word wordValue))) =>
+          if nbOpHOL operation = 0 then
+            if state.shMemaddrs wordAddress then
+              vis (HolFfiName.sharedMem HolShmemOp.mappedWrite, [(0 : BitVec 8)],
+                  HolByte.wordToBytes wordValue false ++
+                    HolByte.wordToBytes wordAddress false)
+                (fun answer => tau (holMrec hProgStep (ret (.inr (match answer with
+                  | .inl (.inl outcome) =>
+                      (some (.finalFfi (HolFinalEvent.mk
+                        (HolFfiName.sharedMem HolShmemOp.mappedWrite) [(0 : BitVec 8)]
+                        (HolByte.wordToBytes wordValue false ++
+                          HolByte.wordToBytes wordAddress false) outcome)),
+                        state)
+                  | .inl (.inr newBytes) =>
+                      if newBytes.length =
+                          (HolByte.wordToBytes wordValue false ++
+                            HolByte.wordToBytes wordAddress false).length then
+                        (none, state)
+                      else
+                        (some (.finalFfi (HolFinalEvent.mk
+                          (HolFfiName.sharedMem HolShmemOp.mappedWrite) [(0 : BitVec 8)]
+                          (HolByte.wordToBytes wordValue false ++
+                            HolByte.wordToBytes wordAddress false) HolFfiOutcome.failed)),
+                          state)
+                  | .inr _ => (some .error, state))))))
+            else ret (.inr (some .error, state))
+          else
+            if state.shMemaddrs (panByteAlignHOL wordAddress) then
+              vis (HolFfiName.sharedMem HolShmemOp.mappedWrite,
+                  [BitVec.ofNat 8 (nbOpHOL operation)],
+                  (HolByte.wordToBytes wordValue false).take (nbOpHOL operation) ++
+                    HolByte.wordToBytes wordAddress false)
+                (fun answer => tau (holMrec hProgStep (ret (.inr (match answer with
+                  | .inl (.inl outcome) =>
+                      (some (.finalFfi (HolFinalEvent.mk
+                        (HolFfiName.sharedMem HolShmemOp.mappedWrite)
+                        [BitVec.ofNat 8 (nbOpHOL operation)]
+                        ((HolByte.wordToBytes wordValue false).take (nbOpHOL operation) ++
+                          HolByte.wordToBytes wordAddress false) outcome)),
+                        state)
+                  | .inl (.inr newBytes) =>
+                      if newBytes.length =
+                          ((HolByte.wordToBytes wordValue false).take
+                            (nbOpHOL operation) ++
+                            HolByte.wordToBytes wordAddress false).length then
+                        (none, state)
+                      else
+                        (some (.finalFfi (HolFinalEvent.mk
+                          (HolFfiName.sharedMem HolShmemOp.mappedWrite)
+                          [BitVec.ofNat 8 (nbOpHOL operation)]
+                          ((HolByte.wordToBytes wordValue false).take
+                            (nbOpHOL operation) ++
+                            HolByte.wordToBytes wordAddress false) HolFfiOutcome.failed)),
+                          state)
+                  | .inr _ => (some .error, state))))))
+            else ret (.inr (some .error, state))
+      | (_, _) => ret (.inr (some .error, state)) := by
+  rw [hProgMrec]
+  rw [show hProg (β := HolFfiOutcome ⊕ List (BitVec 8))
+      (ProgHOL.shMemStore operation address value, state) =
+      hProgShMemStore (eventWidth := 8) operation address value state from rfl]
+  rw [hProgShMemStore]
+  simp only [evalBStateHOLFinite_classical, holIteClassical]
+  cases ha : @evalBStateHOLFinite width _ state
+      (fun a => Classical.propDecidable (state.memaddrs a)) address with
+  | none => simp only [holMrec_simps_ret]
+  | some addressValue =>
+      cases addressValue with
+      | val wordValue =>
+          cases wordValue with
+          | word wordAddress =>
+              cases he : @evalBStateHOLFinite width _ state
+                  (fun a => Classical.propDecidable (state.memaddrs a)) value with
+              | none => simp only [holMrec_simps_ret]
+              | some valueValue =>
+                  cases valueValue with
+                  | val wordValue' =>
+                      cases wordValue' with
+                      | word wordValue =>
+                          by_cases hb : nbOpHOL operation = 0
+                          · by_cases hm : state.shMemaddrs wordAddress
+                            · simp only [if_pos hb, if_pos hm, holMrec_simps_vis_inr]
+                              have h0 : BitVec.ofNat 8 0 = (0 : BitVec 8) := by decide
+                              simp only [hb, h0]
+                              unfold hProgStep
+                              congr 1
+                              funext x
+                              cases x with
+                              | inl y =>
+                                  cases y with
+                                  | inl o => rfl
+                                  | inr nb =>
+                                      simp only [holIteClassical]
+                              | inr v => rfl
+                            · simp only [if_pos hb, if_neg hm, holMrec_simps_ret]
+                          · by_cases hm : state.shMemaddrs (panByteAlignHOL wordAddress)
+                            · simp only [if_neg hb, if_pos hm, holMrec_simps_vis_inr]
+                              unfold hProgStep
+                              congr 1
+                              funext x
+                              cases x with
+                              | inl y =>
+                                  cases y with
+                                  | inl o => rfl
+                                  | inr nb => rfl
+                              | inr v => rfl
+                            · simp only [if_neg hb, if_neg hm, holMrec_simps_ret]
+                  | rStruct _ => simp only [holMrec_simps_ret]
+                  | nStruct _ _ => simp only [holMrec_simps_ret]
+      | rStruct _ => simp only [holMrec_simps_ret]
+      | nStruct _ _ => simp only [holMrec_simps_ret]
+
+/-- HOL `mrec_ExtCall` (`pan_itreeSemScript.sml:1489-1526`): an external call
+    reads the configuration and array byte arrays, emits the `ExtCall` event
+    unless the name is empty, and answers it — an outcome becomes a final event
+    with emptied locals, returned bytes of the array's length are written back
+    into memory, and the empty-name case writes the array bytes directly. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_ExtCall" 1489
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem holMrecExtCall {width : Nat} [NeZero width]
+    (functionName : MlS) (configurationPtr configurationLength
+      arrayPointer arrayLength : ExpHOL width)
+    (state : PanBStateFiniteExact width) [DecidablePred state.memaddrs] :
+    hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+        (ProgHOL.extCall functionName configurationPtr configurationLength
+          arrayPointer arrayLength) state =
+      match (evalBStateHOLFinite state configurationPtr,
+          evalBStateHOLFinite state configurationLength,
+          evalBStateHOLFinite state arrayPointer,
+          evalBStateHOLFinite state arrayLength) with
+      | (some (.val (.word configurationAddress)), some (.val (.word configurationSize)),
+          some (.val (.word arrayAddress)), some (.val (.word arraySize))) =>
+          match (readBytearrayWordHOL (byteWidth := 8) configurationAddress
+                configurationSize.toNat
+                (@panMemLoadByteWord8HOL width _ state.memory state.memaddrs
+                  (fun a => Classical.propDecidable (state.memaddrs a)) state.be),
+              readBytearrayWordHOL (byteWidth := 8) arrayAddress arraySize.toNat
+                (@panMemLoadByteWord8HOL width _ state.memory state.memaddrs
+                  (fun a => Classical.propDecidable (state.memaddrs a)) state.be)) with
+          | (some configurationBytes, some arrayBytes) =>
+              if functionName.explode ≠ [] then
+                vis (HolFfiName.extCall functionName, configurationBytes, arrayBytes)
+                  (fun answer => tau (holMrec hProgStep (ret (.inr (match answer with
+                    | .inl (.inl outcome) =>
+                        (some (.finalFfi (HolFinalEvent.mk
+                          (HolFfiName.extCall functionName) configurationBytes
+                          arrayBytes outcome)), emptyLocalsBState state)
+                    | .inl (.inr newBytes) =>
+                        if newBytes.length = arrayBytes.length then
+                          (none, { state with memory :=
+                            (@panWriteBytearrayWord8HOL width _ arrayAddress newBytes
+                              state.memory state.memaddrs
+                              (fun a => Classical.propDecidable (state.memaddrs a))
+                              state.be) })
+                        else
+                          (some (.finalFfi (HolFinalEvent.mk
+                            (HolFfiName.extCall functionName) configurationBytes
+                            arrayBytes HolFfiOutcome.failed)),
+                            emptyLocalsBState state)
+                    | .inr _ => (some .error, state))))))
+              else
+                ret (.inr (none, { state with memory :=
+                  (@panWriteBytearrayWord8HOL width _ arrayAddress arrayBytes
+                    state.memory state.memaddrs
+                    (fun a => Classical.propDecidable (state.memaddrs a))
+                    state.be) }))
+          | (_, _) => ret (.inr (some .error, state))
+      | (_, _, _, _) => ret (.inr (some .error, state)) := by
+  rw [hProgMrec]
+  rw [show hProg (β := HolFfiOutcome ⊕ List (BitVec 8))
+      (ProgHOL.extCall functionName configurationPtr configurationLength
+        arrayPointer arrayLength, state) =
+      hProgExtCall functionName configurationPtr configurationLength
+        arrayPointer arrayLength state from rfl]
+  rw [hProgExtCall]
+  simp only [evalBStateHOLFinite_classical, holIteClassical]
+  cases h1 : @evalBStateHOLFinite width _ state
+      (fun a => Classical.propDecidable (state.memaddrs a)) configurationPtr with
+  | none => simp only [holMrec_simps_ret]
+  | some v1 =>
+      cases v1 with
+      | val w1 =>
+          cases w1 with
+          | word configurationAddress =>
+              cases h2 : @evalBStateHOLFinite width _ state
+                  (fun a => Classical.propDecidable (state.memaddrs a))
+                  configurationLength with
+              | none => simp only [holMrec_simps_ret]
+              | some v2 =>
+                  cases v2 with
+                  | val w2 =>
+                      cases w2 with
+                      | word configurationSize =>
+                          cases h3 : @evalBStateHOLFinite width _ state
+                              (fun a => Classical.propDecidable (state.memaddrs a))
+                              arrayPointer with
+                          | none => simp only [holMrec_simps_ret]
+                          | some v3 =>
+                              cases v3 with
+                              | val w3 =>
+                                  cases w3 with
+                                  | word arrayAddress =>
+                                      cases h4 : @evalBStateHOLFinite width _ state
+                                          (fun a => Classical.propDecidable
+                                            (state.memaddrs a)) arrayLength with
+                                      | none => simp only [holMrec_simps_ret]
+                                      | some v4 =>
+                                          cases v4 with
+                                          | val w4 =>
+                                              cases w4 with
+                                              | word arraySize =>
+                                                  simp only [readBytearrayWordHOL]
+                                                  cases hread1 : readBytearrayGenericHOL
+                                                      configurationAddress
+                                                      configurationSize.toNat
+                                                      (@panMemLoadByteWord8HOL width _
+                                                        state.memory state.memaddrs
+                                                        (fun a => Classical.propDecidable
+                                                          (state.memaddrs a)) state.be) with
+                                                  | none => simp only [holMrec_simps_ret]
+                                                  | some configurationBytes =>
+                                                      cases hread2 : readBytearrayGenericHOL
+                                                          arrayAddress
+                                                          arraySize.toNat
+                                                          (@panMemLoadByteWord8HOL width _
+                                                            state.memory state.memaddrs
+                                                            (fun a => Classical.propDecidable
+                                                              (state.memaddrs a)) state.be) with
+                                                      | none => simp only [holMrec_simps_ret]
+                                                      | some arrayBytes =>
+                                                          by_cases hn :
+                                                              functionName.explode ≠ []
+                                                          · simp only [if_pos hn,
+                                                              holMrec_simps_vis_inr]
+                                                            unfold hProgStep
+                                                            congr 1
+                                                            funext x
+                                                            cases x with
+                                                            | inl y =>
+                                                                cases y with
+                                                                | inl o => rfl
+                                                                | inr nb =>
+                                                                    rfl
+                                                            | inr v => rfl
+                                                          · simp only [if_neg hn,
+                                                              holMrec_simps_ret]
+                                          | rStruct _ => simp only [holMrec_simps_ret]
+                                          | nStruct _ _ => simp only [holMrec_simps_ret]
+                              | rStruct _ => simp only [holMrec_simps_ret]
+                              | nStruct _ _ => simp only [holMrec_simps_ret]
                   | rStruct _ => simp only [holMrec_simps_ret]
                   | nStruct _ _ => simp only [holMrec_simps_ret]
       | rStruct _ => simp only [holMrec_simps_ret]
