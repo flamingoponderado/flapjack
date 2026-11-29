@@ -137,4 +137,50 @@ theorem holTracePrefixSimps {σ : Type} {width : Nat} [NeZero width] (fs : HolFs
         dsimp only
         simp only [lflattenHOL_THM]
 
+/-- HOL `trace_prefix0_simps` (`pan_itreeSemScript.sml:1692-1709`): the same
+    three cases over the collapsed-answer tree. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "trace_prefix0_simps" 1692]
+theorem holTracePrefix0Simps {σ : Type} (fs : HolFst σ) :
+    (∀ {β : Type} (r : β),
+      holTracePrefix0 (β := β) fs (ret r) = lnil) ∧
+    (∀ {γ : Type}
+        (u : HolItree (HolFfiOutcome ⊕ List (BitVec 8))
+          (HolFfiName × List (BitVec 8) × List (BitVec 8)) γ),
+      holTracePrefix0 fs (tau u) = holTracePrefix0 fs u) ∧
+    (∀ {δ : Type} (s : HolFfiName) (c ws : List (BitVec 8))
+        (k : HolFfiOutcome ⊕ List (BitVec 8) →
+          HolItree (HolFfiOutcome ⊕ List (BitVec 8))
+            (HolFfiName × List (BitVec 8) × List (BitVec 8)) δ),
+      holTracePrefix0 fs (vis (s, c, ws) k) =
+        match fs.1 s fs.2 c ws with
+        | .ret fs' ws' =>
+            if ws.length ≠ ws'.length then
+              holTracePrefix0 fs (k (.inl HolFfiOutcome.failed))
+            else
+              lcons { name := s, configuration := c, bytes := ws.zip ws' }
+                (holTracePrefix0 (fs.1, fs') (k (.inr ws')))
+        | .final outcome => holTracePrefix0 fs (k (.inl outcome))) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro β r
+    simp only [holTracePrefix0]
+    rw [lunfoldHOL]
+    simp only [holFirstStep_ret, lflattenHOL_THM]
+  · intro γ u
+    simp only [holTracePrefix0]
+    rw [lunfoldHOL]
+    simp only [holFirstStep_tau, lflattenHOL_THM]
+  · intro δ s c ws k
+    simp only [holTracePrefix0]
+    rw [lunfoldHOL]
+    simp only [holFirstStep_vis]
+    cases ho : fs.1 s fs.2 c ws with
+    | ret fs' ws' =>
+        dsimp only
+        split_ifs with hlen
+        · simp only [lflattenHOL_THM]
+        · simp only [lflattenHOL_THM]
+    | final outcome =>
+        dsimp only
+        simp only [lflattenHOL_THM]
+
 end Flapjack
