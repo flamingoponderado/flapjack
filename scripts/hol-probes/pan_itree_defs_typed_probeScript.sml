@@ -93,3 +93,7 @@ val _ = emit "FUNPOW_Vis_simp_typed" pan_itreeSemTheory.FUNPOW_Vis_simp;
 val _ = emit "bind_FUNPOW_Vis_typed" pan_itreeSemTheory.bind_FUNPOW_Vis;
 val _ = emit "itree_bind_cases_typed" pan_itreeSemTheory.itree_bind_cases;
 val _ = emit "mrec_FUNPOW_Ret_INR_typed" pan_itreeSemTheory.mrec_FUNPOW_Ret_INR;
+val _ = emit "ltree_simps_typed" pan_itreeSemTheory.ltree_simps;
+val _ = emit "nondiv_eq_Ret_typed" pan_itreeSemTheory.nondiv_eq_Ret;
+val _ = emit "div_Tau_typed" pan_itreeSemTheory.div_Tau;
+val _ = emit "div_Ret_typed" pan_itreeSemTheory.div_Ret;
