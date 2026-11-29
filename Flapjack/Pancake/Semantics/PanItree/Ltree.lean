@@ -186,6 +186,23 @@ theorem holLtreeRet {σ : Type} {width : Nat} [NeZero width] {γ : Type}
     holLtree (γ := γ) fs (ret r) = ret r :=
   (holLtreeSimps (γ₁ := γ) (γ₂ := γ) (γ₃ := γ) fs).1 r
 
+/-- The `Vis` clause of `holLtreeSimps` at the `ptree` input type: the ffi
+    step, with the `Tau` of each oracle-result branch. -/
+theorem holLtreeVis {σ : Type} {width : Nat} [NeZero width]
+    (fs : HolFst σ) (s : HolFfiName) (c ws : List (BitVec 8))
+    (g : PanItreePayload width → HolPtree width) :
+    holLtree (γ := PanItreePayload width) fs (vis (s, c, ws) g) =
+      match fs.1 s fs.2 c ws with
+      | .ret fs' ws' =>
+          if ws.length = ws'.length then
+            tau (holLtree (γ := PanItreePayload width) (fs.1, fs')
+              (g (.inl (.inr ws'))))
+          else tau (holLtree (γ := PanItreePayload width) fs (g (.inl (.inl .failed))))
+      | .final outcome =>
+          tau (holLtree (γ := PanItreePayload width) fs (g (.inl (.inl outcome)))) :=
+  (holLtreeSimps (γ₁ := PanItreePayload width) (γ₂ := PanItreePayload width)
+    (γ₃ := PanItreePayload width) fs).2.2 s c ws g
+
 /-- HOL `ltree_FUNPOW_Tau` (`pan_itreePropsScript.sml:15-20`): a `Tau`
     iteration of the tree is a `Tau` iteration of the observation. -/
 @[hol "cakeml/pancake/semantics/pan_itreePropsScript.sml" "ltree_FUNPOW_Tau" 15
@@ -265,5 +282,210 @@ theorem holDivFunpowTau {σ : Type} {width : Nat} [NeZero width]
   | succ k ih =>
       rw [Function.iterate_succ_apply', holDivTau]
       exact ih _
+
+/-- HOL `ltree_spin` (`pan_itreePropsScript.sml:38-41`): the interpreter never
+    changes a diverging tree. -/
+@[hol "cakeml/pancake/semantics/pan_itreePropsScript.sml" "ltree_spin" 38
+  (words_as_type_indexed_bitvec)]
+theorem holLtreeSpin {σ : Type} {width : Nat} [NeZero width] {γ : Type}
+    (fs : HolFst σ) :
+    holLtree fs
+        (holSpin : HolItree
+          ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+            (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+          (HolFfiName × List (BitVec 8) × List (BitVec 8))
+          ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+            (Option (PanSemResultExact width) × PanBStateFiniteExact width))) =
+      (holSpin : HolItree γ (HolFfiName × List (BitVec 8) × List (BitVec 8))
+        (PanItreePayload width)) := by
+  rw [itree_bisimulation]
+  refine ⟨fun x y =>
+      (∃ fs' : HolFst σ, x = holLtree (γ := γ) fs'
+        (holSpin (α := PanItreePayload width)
+          (ε := HolFfiName × List (BitVec 8) × List (BitVec 8))
+          (ρ := PanItreePayload width))) ∧
+      y = holSpin (α := γ) (ε := HolFfiName × List (BitVec 8) × List (BitVec 8))
+        (ρ := PanItreePayload width),
+    ⟨⟨fs, rfl⟩, rfl⟩, ?_, ?_, ?_⟩
+  · intro r t hR
+    obtain ⟨fs', hfs'⟩ := hR.1
+    exfalso
+    have htau : holLtree (γ := γ) fs'
+        (holSpin (α := PanItreePayload width)
+          (ε := HolFfiName × List (BitVec 8) × List (BitVec 8))
+          (ρ := PanItreePayload width)) =
+        tau (holLtree (γ := γ) fs'
+          (holSpin (α := PanItreePayload width)
+            (ε := HolFfiName × List (BitVec 8) × List (BitVec 8))
+            (ρ := PanItreePayload width))) := by
+      conv_lhs => rw [holSpin_eq]
+      rw [holLtreeTau]
+    exact itree_distinct.1 r _ (hfs'.trans htau)
+  · intro u t hR
+    obtain ⟨fs', hfs'⟩ := hR.1
+    have htau : holLtree (γ := γ) fs'
+        (holSpin (α := PanItreePayload width)
+          (ε := HolFfiName × List (BitVec 8) × List (BitVec 8))
+          (ρ := PanItreePayload width)) =
+        tau (holLtree (γ := γ) fs'
+          (holSpin (α := PanItreePayload width)
+            (ε := HolFfiName × List (BitVec 8) × List (BitVec 8))
+            (ρ := PanItreePayload width))) := by
+      conv_lhs => rw [holSpin_eq]
+      rw [holLtreeTau]
+    have hu : u = holLtree (γ := γ) fs'
+        (holSpin (α := PanItreePayload width)
+          (ε := HolFfiName × List (BitVec 8) × List (BitVec 8))
+          (ρ := PanItreePayload width)) := (itree_11.2.1 u _).mp (hfs'.trans htau)
+    exact ⟨holSpin (α := γ) (ε := HolFfiName × List (BitVec 8) × List (BitVec 8))
+        (ρ := PanItreePayload width), hR.2.trans holSpin_eq, ⟨⟨fs', hu⟩, rfl⟩⟩
+  · intro a f t hR
+    obtain ⟨fs', hfs'⟩ := hR.1
+    exfalso
+    have htau : holLtree (γ := γ) fs'
+        (holSpin (α := PanItreePayload width)
+          (ε := HolFfiName × List (BitVec 8) × List (BitVec 8))
+          (ρ := PanItreePayload width)) =
+        tau (holLtree (γ := γ) fs'
+          (holSpin (α := PanItreePayload width)
+            (ε := HolFfiName × List (BitVec 8) × List (BitVec 8))
+            (ρ := PanItreePayload width))) := by
+      conv_lhs => rw [holSpin_eq]
+      rw [holLtreeTau]
+    exact (itree_distinct.2.2 _ a f).symm (hfs'.trans htau)
+
+/-- A `Tau` step preserves divergence (`div_def` with `FUNPOW_SUC`). -/
+theorem holDivTauStep {σ : Type} {width : Nat} [NeZero width]
+    (fs fs2 : HolFst σ) (t X : HolPtree width)
+    (hd : holDiv fs t)
+    (hstep : holLtree (γ := PanItreePayload width) fs t =
+      tau (holLtree (γ := PanItreePayload width) fs2 X)) :
+    holDiv fs2 X := by
+  intro m r hr
+  have h1 := hd (m + 1) r
+  rw [hstep, Function.iterate_succ_apply'] at h1
+  exact h1 (congrArg tau hr)
+
+/-- The `Vis` step of the interpreter: a `Tau` step to the continuation. -/
+theorem holDivVisStep {σ : Type} {width : Nat} [NeZero width]
+    (fs : HolFst σ) (s : HolFfiName) (c ws : List (BitVec 8))
+    (g : PanItreePayload width → HolPtree width)
+    (hd : holDiv fs (vis (s, c, ws) g)) :
+    ∃ fs2 : HolFst σ, ∃ X : HolPtree width,
+      holLtree (γ := PanItreePayload width) fs (vis (s, c, ws) g) =
+        tau (holLtree (γ := PanItreePayload width) fs2 X) ∧ holDiv fs2 X := by
+  cases hm : fs.1 s fs.2 c ws with
+  | ret fs2 ws' =>
+      by_cases hlen : ws.length = ws'.length
+      · have hstep := holLtreeVis fs s c ws g
+        simp only [hm] at hstep
+        rw [if_pos hlen] at hstep
+        exact ⟨(fs.1, fs2), g (.inl (.inr ws')), hstep,
+          holDivTauStep fs (fs.1, fs2) (vis (s, c, ws) g) (g (.inl (.inr ws'))) hd
+            hstep⟩
+      · have hstep := holLtreeVis fs s c ws g
+        simp only [hm] at hstep
+        rw [if_neg hlen] at hstep
+        exact ⟨fs, g (.inl (.inl .failed)), hstep,
+          holDivTauStep fs fs (vis (s, c, ws) g) (g (.inl (.inl .failed))) hd hstep⟩
+  | final o =>
+      have hstep := holLtreeVis fs s c ws g
+      simp only [hm] at hstep
+      exact ⟨fs, g (.inl (.inl o)), hstep,
+        holDivTauStep fs fs (vis (s, c, ws) g) (g (.inl (.inl o))) hd hstep⟩
+
+/-- HOL `div_imp_spin` (`pan_itreePropsScript.sml:162-183`): a diverging tree
+    is the interpreter's spin. -/
+@[hol "cakeml/pancake/semantics/pan_itreePropsScript.sml" "div_imp_spin" 162
+  (words_as_type_indexed_bitvec)]
+theorem holDivImpSpin {σ : Type} {width : Nat} [NeZero width]
+    (fs : HolFst σ)
+    (t : HolItree
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+      (HolFfiName × List (BitVec 8) × List (BitVec 8))
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width))) :
+    holDiv fs t →
+      holLtree fs t = (holSpin : HolItree (PanItreePayload width)
+        (HolFfiName × List (BitVec 8) × List (BitVec 8))
+        (PanItreePayload width)) := by
+  intro hd
+  apply Eq.symm
+  rw [itree_bisimulation]
+  refine ⟨fun x y => ∃ fs' : HolFst σ, ∃ t' : HolPtree width,
+      x = holSpin (α := PanItreePayload width)
+        (ε := HolFfiName × List (BitVec 8) × List (BitVec 8))
+        (ρ := PanItreePayload width) ∧
+      y = holLtree (γ := PanItreePayload width) fs' t' ∧ holDiv fs' t',
+    ⟨fs, t, rfl, rfl, hd⟩, ?_, ?_, ?_⟩
+  · intro r t' hR
+    obtain ⟨fs', t'', hx, -, -⟩ := hR
+    exfalso
+    exact itree_distinct.1 r _ (hx.trans holSpin_eq)
+  · intro u t' hR
+    obtain ⟨fs', t'', hx, hy, hdiv⟩ := hR
+    have hu : u = holSpin (α := PanItreePayload width)
+        (ε := HolFfiName × List (BitVec 8) × List (BitVec 8))
+        (ρ := PanItreePayload width) := (itree_11.2.1 u _).mp (hx.trans holSpin_eq)
+    cases hfs : holFirstStep t'' with
+    | ret r =>
+        exfalso
+        rw [ret_of_holFirstStep hfs] at hdiv
+        have h0 := hdiv 0 r
+        rw [holLtreeRet] at h0
+        exact h0 rfl
+    | tau u' =>
+        have hu' : t'' = tau u' := tau_of_holFirstStep hfs
+        rw [hu'] at hdiv
+        rw [hy, hu']
+        exact ⟨holLtree (γ := PanItreePayload width) fs' u', holLtreeTau fs' u',
+          ⟨fs', u', hu, rfl, (holDivTau fs' u').mp hdiv⟩⟩
+    | vis a g =>
+        have hvis : t'' = vis a g := vis_of_holFirstStep hfs
+        rw [hvis] at hdiv
+        obtain ⟨fs2, X, hstep, hdivX⟩ :=
+          holDivVisStep fs' a.1 a.2.1 a.2.2 g hdiv
+        rw [hy, hvis]
+        exact ⟨holLtree (γ := PanItreePayload width) fs2 X, hstep,
+          ⟨fs2, X, hu, rfl, hdivX⟩⟩
+  · intro a f t' hR
+    obtain ⟨fs', t'', hx, -, -⟩ := hR
+    exfalso
+    exact (itree_distinct.2.2 _ a f).symm (hx.trans holSpin_eq)
+
+/-- HOL `div_eq_ltree_spin` (`pan_itreePropsScript.sml:184-192`). -/
+@[hol "cakeml/pancake/semantics/pan_itreePropsScript.sml" "div_eq_ltree_spin" 184
+  (words_as_type_indexed_bitvec)]
+theorem holDivEqLtreeSpin {σ : Type} {width : Nat} [NeZero width]
+    (fs : HolFst σ)
+    (t : HolItree
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+      (HolFfiName × List (BitVec 8) × List (BitVec 8))
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width))) :
+    holDiv fs t ↔
+      holLtree fs t = (holSpin : HolItree (PanItreePayload width)
+        (HolFfiName × List (BitVec 8) × List (BitVec 8))
+        (PanItreePayload width)) := by
+  constructor
+  · exact holDivImpSpin fs t
+  · intro h n r hr
+    have h2 : holSpin (α := PanItreePayload width)
+        (ε := HolFfiName × List (BitVec 8) × List (BitVec 8))
+        (ρ := PanItreePayload width) = (tau^[n]) (ret r) := h ▸ hr
+    have h3 : (tau^[n]) (holSpin (α := PanItreePayload width)
+        (ε := HolFfiName × List (BitVec 8) × List (BitVec 8))
+        (ρ := PanItreePayload width)) = (tau^[n]) (ret r) :=
+      (holSpin_funpow n).symm.trans h2
+    have hinj : Function.Injective (fun x : HolItree (PanItreePayload width)
+        (HolFfiName × List (BitVec 8) × List (BitVec 8))
+        (PanItreePayload width) => tau x) := fun x y hxy => (itree_11.2.1 x y).mp hxy
+    have hret : holSpin (α := PanItreePayload width)
+        (ε := HolFfiName × List (BitVec 8) × List (BitVec 8))
+        (ρ := PanItreePayload width) = ret r :=
+      (Function.Injective.iterate hinj n) h3
+    exact itree_distinct.1 r _ (hret.symm.trans holSpin_eq)
 
 end Flapjack
