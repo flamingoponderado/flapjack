@@ -1522,6 +1522,122 @@ theorem holMrecDecCall {width : Nat} [NeZero width]
       · rename_i hnone
         simp only [hnone, holMrec_simps_ret]
 
+set_option pp.all true in
+/-- HOL `mrec_ShMemLoad` (`pan_itreeSemScript.sml:1222-1283`): a shared-memory
+    load emits the `MappedRead` request and answers it — an outcome becomes a
+    final event with emptied locals, returned bytes of the word's length are
+    stored in the kvar, and any other answer becomes an error. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "mrec_ShMemLoad" 1222
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem holMrecShMemLoad {width : Nat} [NeZero width]
+    (operation : OpSize) (kind : VarKind) (name : MlS)
+    (address : ExpHOL width) (state : PanBStateFiniteExact width)
+    [DecidablePred state.memaddrs] [DecidablePred state.shMemaddrs] :
+    hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+        (ProgHOL.shMemLoad operation kind name address) state =
+      match (evalBStateHOLFinite state address, lookupKvarBState kind name state) with
+      | (some (.val (.word wordAddress)), some (.val _)) =>
+          if nbOpHOL operation = 0 then
+            if state.shMemaddrs wordAddress then
+              vis (HolFfiName.sharedMem HolShmemOp.mappedRead, [(0 : BitVec 8)],
+                  HolByte.wordToBytes wordAddress false)
+                (fun answer => tau (holMrec hProgStep (ret (.inr (match answer with
+                  | .inl (.inl outcome) =>
+                      (some (.finalFfi (HolFinalEvent.mk
+                        (HolFfiName.sharedMem HolShmemOp.mappedRead) [(0 : BitVec 8)]
+                        (HolByte.wordToBytes wordAddress false) outcome)),
+                        emptyLocalsBState state)
+                  | .inl (.inr newBytes) =>
+                      if newBytes.length =
+                          (HolByte.wordToBytes wordAddress false).length then
+                        (none, setKvarBState kind name
+                          (.val (.word (HolByte.wordOfBytes false 0 newBytes))) state)
+                      else
+                        (some (.finalFfi (HolFinalEvent.mk
+                          (HolFfiName.sharedMem HolShmemOp.mappedRead) [(0 : BitVec 8)]
+                          (HolByte.wordToBytes wordAddress false) HolFfiOutcome.failed)),
+                          emptyLocalsBState state)
+                  | .inr _ => (some .error, state))))))
+            else ret (.inr (some .error, state))
+          else
+            if state.shMemaddrs (panByteAlignHOL wordAddress) then
+              vis (HolFfiName.sharedMem HolShmemOp.mappedRead,
+                  [BitVec.ofNat 8 (nbOpHOL operation)],
+                  HolByte.wordToBytes wordAddress false)
+                (fun answer => tau (holMrec hProgStep (ret (.inr (match answer with
+                  | .inl (.inl outcome) =>
+                      (some (.finalFfi (HolFinalEvent.mk
+                        (HolFfiName.sharedMem HolShmemOp.mappedRead)
+                        [BitVec.ofNat 8 (nbOpHOL operation)]
+                        (HolByte.wordToBytes wordAddress false) outcome)),
+                        emptyLocalsBState state)
+                  | .inl (.inr newBytes) =>
+                      if newBytes.length =
+                          (HolByte.wordToBytes wordAddress false).length then
+                        (none, setKvarBState kind name
+                          (.val (.word (HolByte.wordOfBytes false 0 newBytes))) state)
+                      else
+                        (some (.finalFfi (HolFinalEvent.mk
+                          (HolFfiName.sharedMem HolShmemOp.mappedRead)
+                          [BitVec.ofNat 8 (nbOpHOL operation)]
+                          (HolByte.wordToBytes wordAddress false) HolFfiOutcome.failed)),
+                          emptyLocalsBState state)
+                  | .inr _ => (some .error, state))))))
+            else ret (.inr (some .error, state))
+      | (_, _) => ret (.inr (some .error, state)) := by
+  rw [hProgMrec]
+  rw [show hProg (β := HolFfiOutcome ⊕ List (BitVec 8))
+      (ProgHOL.shMemLoad operation kind name address, state) =
+      hProgShMemLoad (eventWidth := 8) operation kind name address state from rfl]
+  rw [hProgShMemLoad]
+  simp only [evalBStateHOLFinite_classical, holIteClassical]
+  cases ha : @evalBStateHOLFinite width _ state
+      (fun a => Classical.propDecidable (state.memaddrs a)) address with
+  | none => simp only [holMrec_simps_ret]
+  | some addressValue =>
+      cases addressValue with
+      | val wordValue =>
+          cases wordValue with
+          | word wordAddress =>
+              cases hk : lookupKvarBState kind name state with
+              | none => simp only [holMrec_simps_ret]
+              | some kvarValue =>
+                  cases kvarValue with
+                  | val _ =>
+                      by_cases hb : nbOpHOL operation = 0
+                      · by_cases hm : state.shMemaddrs wordAddress
+                        · simp only [if_pos hb, if_pos hm, holMrec_simps_vis_inr]
+                          have h0 : BitVec.ofNat 8 0 = (0 : BitVec 8) := by decide
+                          simp only [hb, h0]
+                          unfold hProgStep
+                          congr 1
+                          funext x
+                          cases x with
+                          | inl y =>
+                              cases y with
+                              | inl o => rfl
+                              | inr nb =>
+                                  simp only [holIteClassical]
+                          | inr v => rfl
+                        · simp only [if_pos hb, if_neg hm, holMrec_simps_ret]
+                      · by_cases hm : state.shMemaddrs (panByteAlignHOL wordAddress)
+                        · simp only [if_neg hb, if_pos hm, holMrec_simps_vis_inr]
+                          unfold hProgStep
+                          congr 1
+                          funext x
+                          cases x with
+                          | inl y =>
+                              cases y with
+                              | inl o => rfl
+                              | inr nb => rfl
+                          | inr v => rfl
+                        · simp only [if_neg hb, if_neg hm, holMrec_simps_ret]
+                  | rStruct _ => simp only [holMrec_simps_ret]
+                  | nStruct _ _ => simp only [holMrec_simps_ret]
+      | rStruct _ => simp only [holMrec_simps_ret]
+      | nStruct _ _ => simp only [holMrec_simps_ret]
+
 end
 
 end Flapjack
