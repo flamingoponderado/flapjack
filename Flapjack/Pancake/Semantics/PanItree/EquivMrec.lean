@@ -1,0 +1,1662 @@
+module
+
+public import Flapjack.Pancake.Semantics.PanItree.Equiv
+public import Flapjack.Pancake.Semantics.PanItree.Defs
+public import Flapjack.Pancake.Semantics.PanItree.Eval
+public import Flapjack.Pancake.Semantics.PanItree.Theorems
+public import Flapjack.Pancake.PanLang.ProgHOLInduction
+
+@[expose] public section
+
+/-!
+# `mrec_Ret_evaluate`: `mrec_sem` agrees with the functional evaluator
+
+HOL `pan_itreeEquivProofScript.sml:1218`.  When the interaction-tree
+semantics `mrec_sem prog state` of a program is a `Ret` answer
+`INR (res, t)`, the functional evaluator `evaluate` of the same program at
+`state` returns `res` and ends at `t`, for every FFI state, and the caller's
+clock does not decrease.
+
+The tree carrier is the path-function `HolItree` of `Flapjack/Misc/Itree.lean`,
+so an equation `mrec_sem ... = ret x` is unfolded by `itree_11.1` into an
+equality of path functions; the first step of the tree then selects the arm of
+the program, which is why the proof is a structural induction over
+`progHOL` with one case per arm.  In each case the `holMrec<Arm>` clause
+lemma rewrites the tree equation, the `eval` of the argument expressions
+decides between an `Error` answer and a continuation, and the functional
+semantics is closed with the corresponding `evaluateHOLFiniteState` equation
+(`_total`, `_call_args_none`, `_call_lookup_none`), carried to the `extHOL`
+state by the `ext`/`bst` bridges.
+
+The `extCall` arm is where `call_FFI` is exercised: when the FFI name is the
+empty `mlstring`, `callFFIHOL` returns a `Ret` answer, which HOL's `call_FFI`
+also does, and otherwise the tree's `Ret` answer has to come from the
+`explode` path, so the arm is closed by `evaluateHOLFiniteState_extCall_source`.
+-/
+
+namespace Flapjack
+
+open Flapjack.Pancake.PanLang
+open Flapjack.Basis.Pure.MlString
+
+/-- Instance irrelevance of the exact evaluator. -/
+private theorem evalHOLExact_inst {width : Nat} {σ : Type} [NeZero width]
+    (state : PanSemStateExact width σ) (h1 h2 : DecidablePred state.memaddrs)
+    (e : ExpHOL width) :
+    @evalHOLExact width σ ‹NeZero width› state h1 e =
+      @evalHOLExact width σ ‹NeZero width› state h2 e :=
+  congrArg (fun i => @evalHOLExact width σ ‹NeZero width› state i e)
+    (Subsingleton.elim h1 h2)
+
+/-- The evaluator's exact `eval` on an `ext`-built state is the handler's
+    `bstate` evaluator (at the classical instance the evaluator uses). -/
+private theorem evalExtClassical {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
+    (e : ExpHOL width) :
+    @evalHOLExact width σ ‹NeZero width› (extHOL s k ffi).toExact
+        (fun a => Classical.propDecidable ((extHOL s k ffi).toExact.memaddrs a)) e =
+      @evalBStateHOLFinite width ‹NeZero width› s
+        (fun a => Classical.propDecidable (s.memaddrs a)) e := by
+  rw [evalHOLExact_inst (h1 := fun a => Classical.propDecidable (
+      (extHOL s k ffi).toExact.memaddrs a))
+    (h2 := fun a => Classical.propDecidable (s.memaddrs a))]
+  exact holEvalExt (s := s) (t := k) (ffi := ffi) (e := e)
+    (h := fun a => Classical.propDecidable (s.memaddrs a))
+
+private theorem shMemaddrsExt {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ) :
+    (extHOL s k ffi).shMemaddrs = s.shMemaddrs := rfl
+
+private theorem evalListExt {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
+    (expressions : List (ExpHOL width)) :
+    @PanSemStateFiniteExact.evalListHOLFinite width σ ‹NeZero width› (extHOL s k ffi)
+        (fun a => Classical.propDecidable ((extHOL s k ffi).memaddrs a)) expressions =
+      expressions.mapM (fun e => @evalBStateHOLFinite width ‹NeZero width› s
+        (fun a => Classical.propDecidable (s.memaddrs a)) e) := by
+  rw [PanSemStateFiniteExact.evalListHOLFinite_eq_toExact]
+  induction expressions with
+  | nil => rfl
+  | cons e rest ih =>
+      rw [List.mapM_cons, ← ih]
+      simp only [evalListHOLExact]
+      rw [evalExtClassical]
+      cases hx : @evalBStateHOLFinite width ‹NeZero width› s
+          (fun a => Classical.propDecidable (s.memaddrs a)) e with
+      | none => simp
+      | some value =>
+          cases hr : @evalListHOLExact width σ ‹NeZero width› (extHOL s k ffi).toExact
+              (fun a => Classical.propDecidable ((extHOL s k ffi).toExact.memaddrs a)) rest with
+          | none => simp
+          | some values => simp
+
+private theorem lookupCodeNoneOfCanonical {ε β δ P : Type} [DecidableEq ε] [DecidableEq β]
+    {valueWidth : Nat} [NeZero valueWidth]
+    (code : HolFiniteMapExact ε (List (β × ShapeHOL) × P × δ))
+    (fname : ε) (arguments : List (ValueHOL valueWidth))
+    (h : PanSemStateFiniteExact.lookupCodeCanonicalHOL code fname arguments = none) :
+    PanSemStateFiniteExact.lookupCodeHOLFinite code.lookup fname arguments = none := by
+  rw [PanSemStateFiniteExact.lookupCodeHOLFinite_eq_none_iff]
+  have hmap :=
+    PanSemStateFiniteExact.holFmapAsFiniteSupportHeterogeneousFunctionWitness_lookupCodeCanonicalHOL
+      code fname arguments
+  rw [h] at hmap
+  exact hmap.symm
+
+private theorem codeExt {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ) :
+    (extHOL s k ffi).code = s.code := rfl
+
+private theorem readBytearrayExt {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
+    (address : RiscV.Word width) (size : Nat) :
+    readBytearrayWordHOL (byteWidth := 8) address size
+        (@panMemLoadByteWord8HOL width ‹NeZero width› (extHOL s k ffi).memory
+          (extHOL s k ffi).memaddrs
+          (fun a => Classical.propDecidable ((extHOL s k ffi).memaddrs a))
+          (extHOL s k ffi).be) =
+      readBytearrayWordHOL (byteWidth := 8) address size
+        (@panMemLoadByteWord8HOL width ‹NeZero width› s.memory s.memaddrs
+          (fun a => Classical.propDecidable (s.memaddrs a)) s.be) := rfl
+
+private theorem ofExactMemExt {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
+    (m : RiscV.Word width → HolWordLab width)
+    (h : { (extHOL s k ffi).toExact with memory := m }.FiniteSupport) :
+    PanSemStateFiniteExact.ofExact { (extHOL s k ffi).toExact with memory := m } h =
+      extHOL { s with memory := m } k ffi := by
+  simp only [PanSemStateFiniteExact.ofExact, extHOL]
+
+private theorem errorGoalOf {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (res : Option (PanSemResultExact width))
+    (t : PanBStateFiniteExact width) (p : ProgHOL width)
+    (h : (ret (Sum.inr (some PanSemResultExact.error, s)) :
+        HolItree
+          ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+            (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+          (HolFfiName × List (BitVec 8) × List (BitVec 8))
+          ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+            (Option (PanSemResultExact width) × PanBStateFiniteExact width)))
+      = ret (Sum.inr (res, t)))
+    (hp : ∀ ffi : HolFfiState σ,
+      PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s 1 ffi) p =
+        (some .error, extHOL s 1 ffi)) :
+    ∃ k k' : Nat, ∀ ffi : HolFfiState σ,
+      PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi) p =
+        (res, extHOL t k' ffi) ∧
+        res ≠ some .timeOut ∧
+        (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧ k' ≤ k := by
+  have hp' := (itree_11.1 _ _).mp h
+  simp only [Sum.inr.injEq, Prod.mk.injEq] at hp'
+  obtain ⟨hres, ht⟩ := hp'
+  subst hres
+  subst ht
+  exact ⟨1, 1, fun ffi => ⟨hp ffi, by simp, by simp, le_rfl⟩⟩
+
+private theorem structsExt {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ) :
+    (extHOL s k ffi).structs = s.structs := rfl
+
+private theorem emptyLocalsExt {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ) :
+    PanSemStateFiniteExact.emptyLocalsHOLFinite (extHOL s k ffi) =
+      extHOL (emptyLocalsBState s) k ffi := rfl
+
+private theorem eshapesExt {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ) :
+    (extHOL s k ffi).eshapes = s.eshapes := rfl
+
+private theorem ofExactExt {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
+    (h : (extHOL s k ffi).toExact.FiniteSupport) :
+    PanSemStateFiniteExact.ofExact (extHOL s k ffi).toExact h = extHOL s k ffi := by
+  simp only [PanSemStateFiniteExact.ofExact, extHOL]
+
+private theorem isValidValueExt {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
+    (kind : VarKind) (name : MlS) {vw : Nat} [NeZero vw] (v : ValueHOL vw) :
+    PanSemStateFiniteExact.isValidValueHOLFinite (extHOL s k ffi) kind name v =
+      isValidValueBState s kind name v := rfl
+
+private theorem lookupKvarExt {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
+    (kind : VarKind) (name : MlS) :
+    PanSemStateFiniteExact.lookupKvarHOLFinite kind name (extHOL s k ffi) =
+      lookupKvarBState kind name s := rfl
+
+private theorem setVarExt {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
+    (name : MlS) (v : ValueHOL width) :
+    PanSemStateFiniteExact.setVarHOLFinite name v (extHOL s k ffi) =
+      extHOL (setVarBState name v s) k ffi := rfl
+
+private theorem setGlobalExt {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
+    (name : MlS) (v : ValueHOL width) :
+    PanSemStateFiniteExact.setGlobalHOLFinite name v (extHOL s k ffi) =
+      extHOL (setGlobalBState name v s) k ffi := rfl
+
+private theorem setKvarExt {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
+    (kind : VarKind) (name : MlS) (v : ValueHOL width) :
+    PanSemStateFiniteExact.setKvarHOLFinite kind name v (extHOL s k ffi) =
+      extHOL (setKvarBState kind name v s) k ffi := by
+  cases kind
+  · exact setVarExt s k ffi name v
+  · exact setGlobalExt s k ffi name v
+
+private theorem decClockExt {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ) :
+    PanSemStateFiniteExact.decClockHOLFinite (extHOL s k ffi) =
+      extHOL s (k - 1) ffi := rfl
+
+private theorem evalListExtClassical {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
+    (es : List (ExpHOL width)) :
+    @evalListHOLExact width σ ‹NeZero width› (extHOL s k ffi).toExact
+        (fun a => Classical.propDecidable ((extHOL s k ffi).toExact.memaddrs a)) es =
+      es.mapM (fun e => @evalBStateHOLFinite width ‹NeZero width› s
+        (fun a => Classical.propDecidable (s.memaddrs a)) e) := by
+  induction es with
+  | nil => rfl
+  | cons e es ih =>
+      simp only [List.mapM_cons, evalListHOLExact]
+      rw [evalExtClassical, ih]
+      cases h1 : @evalBStateHOLFinite width ‹NeZero width› s
+          (fun a => Classical.propDecidable (s.memaddrs a)) e with
+      | none => rfl
+      | some v =>
+          cases h2 : List.mapM (fun e => @evalBStateHOLFinite width ‹NeZero width› s
+              (fun a => Classical.propDecidable (s.memaddrs a)) e) es with
+          | none => rfl
+          | some vs => rfl
+
+private theorem evalHOLFiniteExtClassical {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
+    (e : ExpHOL width) :
+    @PanSemStateFiniteExact.evalHOLFinite width σ ‹NeZero width› (extHOL s k ffi)
+        (fun a => Classical.propDecidable ((extHOL s k ffi).memaddrs a)) e =
+      @evalBStateHOLFinite width ‹NeZero width› s
+        (fun a => Classical.propDecidable (s.memaddrs a)) e :=
+  evalExtClassical s k ffi e
+
+private theorem memoryExt {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
+    (m : RiscV.Word width → HolWordLab width) :
+    ({ extHOL s k ffi with memory := m } : PanSemStateFiniteExact width σ) =
+      extHOL { s with memory := m } k ffi := rfl
+
+private theorem memStoresExt {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
+    (address : RiscV.Word width) (words : List (HolWordLab width)) :
+    @panMemStoresHOL width ‹NeZero width› address words (extHOL s k ffi).memaddrs
+        (fun a => Classical.propDecidable ((extHOL s k ffi).memaddrs a))
+        (extHOL s k ffi).memory =
+      @panMemStoresHOL width ‹NeZero width› address words s.memaddrs
+        (fun a => Classical.propDecidable (s.memaddrs a)) s.memory := rfl
+
+private theorem memStore32Ext {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
+    (address : RiscV.Word width) (w : BitVec 32) :
+    @panMemStore32HOL width ‹NeZero width› (extHOL s k ffi).memory
+        (extHOL s k ffi).memaddrs
+        (fun a => Classical.propDecidable ((extHOL s k ffi).memaddrs a))
+        (extHOL s k ffi).be address w =
+      @panMemStore32HOL width ‹NeZero width› s.memory s.memaddrs
+        (fun a => Classical.propDecidable (s.memaddrs a)) s.be address w := rfl
+
+private theorem memStoreByteExt {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
+    (address : RiscV.Word width) (w : BitVec 8) :
+    @panMemStoreByteWord8HOL width ‹NeZero width› (extHOL s k ffi).memory
+        (extHOL s k ffi).memaddrs
+        (fun a => Classical.propDecidable ((extHOL s k ffi).memaddrs a))
+        (extHOL s k ffi).be address w =
+      @panMemStoreByteWord8HOL width ‹NeZero width› s.memory s.memaddrs
+        (fun a => Classical.propDecidable (s.memaddrs a)) s.be address w := rfl
+
+open Flapjack.Pancake.PanLang
+
+private noncomputable def writeMem {width : Nat} [NeZero width]
+    (s : PanBStateFiniteExact width) (address : BitVec width)
+    (bytes : List (BitVec 8)) : PanBStateFiniteExact width :=
+  letI : DecidablePred s.memaddrs := fun a => Classical.propDecidable (s.memaddrs a)
+  { s with memory := panWriteBytearrayWord8HOL address bytes s.memory s.memaddrs s.be }
+
+private theorem extCallEmptyAux {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (res : Option (PanSemResultExact width))
+    (t : PanBStateFiniteExact width) (fname : MlS)
+    (configuration configurationLength array arrayLength : ExpHOL width)
+    (x0 x1 x2 x3 : BitVec width) (confBytes arrBytes : List (BitVec 8))
+    (h0 : @evalBStateHOLFinite width ‹NeZero width› s
+      (fun a => Classical.propDecidable (s.memaddrs a)) configuration =
+      some (ValueHOL.val (HolWordLab.word x0)))
+    (h1 : @evalBStateHOLFinite width ‹NeZero width› s
+      (fun a => Classical.propDecidable (s.memaddrs a)) configurationLength =
+      some (ValueHOL.val (HolWordLab.word x1)))
+    (h2 : @evalBStateHOLFinite width ‹NeZero width› s
+      (fun a => Classical.propDecidable (s.memaddrs a)) array =
+      some (ValueHOL.val (HolWordLab.word x2)))
+    (h3 : @evalBStateHOLFinite width ‹NeZero width› s
+      (fun a => Classical.propDecidable (s.memaddrs a)) arrayLength =
+      some (ValueHOL.val (HolWordLab.word x3)))
+    (hb1 : readBytearrayWordHOL (byteWidth := 8) x0 x1.toNat
+      (@panMemLoadByteWord8HOL width ‹NeZero width› s.memory s.memaddrs
+        (fun a => Classical.propDecidable (s.memaddrs a)) s.be) = some confBytes)
+    (hb2 : readBytearrayWordHOL (byteWidth := 8) x2 x3.toNat
+      (@panMemLoadByteWord8HOL width ‹NeZero width› s.memory s.memaddrs
+        (fun a => Classical.propDecidable (s.memaddrs a)) s.be) = some arrBytes)
+    (h : (ret (Sum.inr (none, writeMem s x2 arrBytes)) :
+        HolItree
+          ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+            (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+          (HolFfiName × List (BitVec 8) × List (BitVec 8))
+          ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+            (Option (PanSemResultExact width) × PanBStateFiniteExact width)))
+      = ret (Sum.inr (res, t)))
+    (hexp : fname.explode = []) :
+    ∃ k k' : Nat, ∀ ffi : HolFfiState σ,
+      PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi)
+        (.extCall fname configuration configurationLength array arrayLength) =
+        (res, extHOL t k' ffi) ∧
+        res ≠ some .timeOut ∧
+        (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧ k' ≤ k := by
+  have hp := (itree_11.1 _ _).mp h
+  simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+  obtain ⟨hres, ht⟩ := hp
+  subst hres
+  subst ht
+  refine ⟨1, 1, fun ffi' => ⟨?_, by simp, by simp, le_rfl⟩⟩
+  simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_extCall_source,
+    evalHOLFiniteExtClassical, readBytearrayExt, h0, h1, h2, h3, hb1, hb2]
+  have hname : fname = Flapjack.Basis.Pure.MlString.MlString.implode [] := by
+    rw [← Flapjack.Basis.Pure.MlString.MlString.implode_explode fname, hexp]
+  rw [hname]
+  simp only [callFFIHOL, if_true]
+  rw [ofExactMemExt]
+  simp only [extHOL]
+  rfl
+
+open PanSemStateFiniteExact in
+open Flapjack.Basis.Pure.MlString in
+private theorem extCallAux {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (res : Option (PanSemResultExact width))
+    (t : PanBStateFiniteExact width) (fname : MlS)
+    (configuration configurationLength array arrayLength : ExpHOL width)
+    (h : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+      (.extCall fname configuration configurationLength array arrayLength) s =
+      ret (.inr (res, t))) :
+    ∃ k k' : Nat, ∀ ffi : HolFfiState σ,
+      PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi)
+        (.extCall fname configuration configurationLength array arrayLength) =
+        (res, extHOL t k' ffi) ∧
+        res ≠ some .timeOut ∧
+        (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧ k' ≤ k := by
+      rw [@holMrecExtCall width ‹NeZero width› fname configuration configurationLength
+        array arrayLength s (fun a => Classical.propDecidable (s.memaddrs a))] at h
+      cases h0 : @evalBStateHOLFinite width ‹NeZero width› s
+        (fun a => Classical.propDecidable (s.memaddrs a)) configuration with
+      | none =>
+          simp only [h0] at h
+          refine errorGoalOf s res t
+            (.extCall fname configuration
+            configurationLength array arrayLength) h ?_
+          intro ffi
+          simp only [evaluateHOLFiniteState_extCall_source,
+            evalHOLFiniteExtClassical,
+            h0]
+      | some v0 =>
+          match v0 with
+          | .val (.word x0) =>
+              cases h1 : @evalBStateHOLFinite width ‹NeZero width› s
+                (fun a => Classical.propDecidable (s.memaddrs a)) configurationLength with
+              | none =>
+                  simp only [h0, h1] at h
+                  refine errorGoalOf s res t
+                    (.extCall fname configuration
+                    configurationLength array arrayLength) h ?_
+                  intro ffi
+                  simp only [evaluateHOLFiniteState_extCall_source,
+                    evalHOLFiniteExtClassical,
+                    h0,
+                    h1]
+              | some v1 =>
+                  match v1 with
+                  | .val (.word x1) =>
+                      cases h2 : @evalBStateHOLFinite width ‹NeZero width› s
+                        (fun a => Classical.propDecidable (s.memaddrs a)) array with
+                      | none =>
+                          simp only [h0, h1, h2] at h
+                          refine errorGoalOf s res t
+                            (.extCall fname configuration
+                            configurationLength array arrayLength) h ?_
+                          intro ffi
+                          simp only [evaluateHOLFiniteState_extCall_source,
+                            evalHOLFiniteExtClassical,
+                            h0,
+                            h1,
+                            h2]
+                      | some v2 =>
+                          match v2 with
+                          | .val (.word x2) =>
+                              cases h3 : @evalBStateHOLFinite width ‹NeZero width› s
+                                (fun a => Classical.propDecidable (s.memaddrs a)) arrayLength with
+                              | none =>
+                                  simp only [h0, h1, h2, h3] at h
+                                  refine errorGoalOf s res t
+                                    (.extCall fname configuration
+                                    configurationLength array arrayLength) h ?_
+                                  intro ffi
+                                  simp only [evaluateHOLFiniteState_extCall_source,
+                                    evalHOLFiniteExtClassical,
+                                    h0,
+                                    h1,
+                                    h2,
+                                    h3]
+                              | some v3 =>
+                                  match v3 with
+                                  | .val (.word x3) =>
+                                      cases hb1 : readBytearrayWordHOL (byteWidth := 8) x0 x1.toNat
+                                        (@panMemLoadByteWord8HOL width ‹NeZero width›
+                                          s.memory s.memaddrs
+                                        (fun a => Classical.propDecidable (s.memaddrs a)) s.be) with
+                                      | none =>
+                                          simp only [h0, h1, h2, h3, hb1] at h
+                                          refine errorGoalOf s res t
+                                            (.extCall fname configuration
+                                            configurationLength array arrayLength) h ?_
+                                          intro ffi
+                                          simp only [evaluateHOLFiniteState_extCall_source,
+                                            evalHOLFiniteExtClassical,
+                                            readBytearrayExt,
+                                            h0,
+                                            h1,
+                                            h2,
+                                            h3,
+                                            hb1]
+                                      | some confBytes =>
+                                          cases hb2 :
+                                            readBytearrayWordHOL (byteWidth := 8) x2 x3.toNat
+                                            (@panMemLoadByteWord8HOL width ‹NeZero width›
+                                              s.memory s.memaddrs
+                                        (fun a => Classical.propDecidable (s.memaddrs a)) s.be) with
+                                          | none =>
+                                              simp only [h0, h1, h2, h3, hb1, hb2] at h
+                                              refine errorGoalOf s res t
+                                                (.extCall fname configuration
+                                                configurationLength array arrayLength) h ?_
+                                              intro ffi
+                                              simp only [evaluateHOLFiniteState_extCall_source,
+                                                evalHOLFiniteExtClassical,
+                                                readBytearrayExt,
+                                                h0,
+                                                h1,
+                                                h2,
+                                                h3,
+                                                hb1,
+                                                hb2]
+                                                  | some arrBytes =>
+                                                  by_cases hne : fname.explode ≠ []
+                                                  · simp only [h0, h1, h2,
+                                                      h3, hb1, hb2] at h
+                                                    rw [if_pos hne] at h
+                                                    exact absurd h
+                                                      (itree_distinct.2.1 _ _ _).symm
+                                                  · have hexp : fname.explode = [] := by
+                                                      simpa using hne
+                                                    have hneg : ¬(fname.explode ≠ []) := by
+                                                      rw [hexp]
+                                                      simp
+                                                    simp only [h0, h1, h2, h3, hb1, hb2] at h
+                                                    rw [if_neg hneg] at h
+                                                    exact extCallEmptyAux
+                                                      s res t fname
+                                                      configuration
+                                                      configurationLength
+                                                      array arrayLength
+                                                      x0 x1 x2 x3 confBytes arrBytes
+                                                      h0 h1 h2 h3 hb1 hb2
+                                                      (show ret (Sum.inr (none,
+                                                        writeMem s x2 arrBytes)) =
+                                                        ret (Sum.inr (res, t)) from h)
+                                                      hexp
+                                  | .rStruct f3 =>
+                                      simp only [h0, h1, h2, h3] at h
+                                      refine errorGoalOf s res t
+                                        (.extCall fname configuration
+                                        configurationLength array arrayLength) h ?_
+                                      intro ffi
+                                      simp only [evaluateHOLFiniteState_extCall_source,
+                                        evalHOLFiniteExtClassical,
+                                        h0,
+                                        h1,
+                                        h2,
+                                        h3]
+                                  | .nStruct f3 g3 =>
+                                      simp only [h0, h1, h2, h3] at h
+                                      refine errorGoalOf s res t
+                                        (.extCall fname configuration
+                                        configurationLength array arrayLength) h ?_
+                                      intro ffi
+                                      simp only [evaluateHOLFiniteState_extCall_source,
+                                        evalHOLFiniteExtClassical,
+                                        h0,
+                                        h1,
+                                        h2,
+                                        h3]
+                          | .rStruct f2 =>
+                              simp only [h0, h1, h2] at h
+                              refine errorGoalOf s res t
+                                (.extCall fname configuration
+                                configurationLength array arrayLength) h ?_
+                              intro ffi
+                              simp only [evaluateHOLFiniteState_extCall_source,
+                                evalHOLFiniteExtClassical,
+                                h0,
+                                h1,
+                                h2]
+                          | .nStruct f2 g2 =>
+                              simp only [h0, h1, h2] at h
+                              refine errorGoalOf s res t
+                                (.extCall fname configuration
+                                configurationLength array arrayLength) h ?_
+                              intro ffi
+                              simp only [evaluateHOLFiniteState_extCall_source,
+                                evalHOLFiniteExtClassical,
+                                h0,
+                                h1,
+                                h2]
+                  | .rStruct f1 =>
+                      simp only [h0, h1] at h
+                      refine errorGoalOf s res t
+                        (.extCall fname configuration
+                        configurationLength array arrayLength) h ?_
+                      intro ffi
+                      simp only [evaluateHOLFiniteState_extCall_source,
+                        evalHOLFiniteExtClassical,
+                        h0,
+                        h1]
+                  | .nStruct f1 g1 =>
+                      simp only [h0, h1] at h
+                      refine errorGoalOf s res t
+                        (.extCall fname configuration
+                        configurationLength array arrayLength) h ?_
+                      intro ffi
+                      simp only [evaluateHOLFiniteState_extCall_source,
+                        evalHOLFiniteExtClassical,
+                        h0,
+                        h1]
+          | .rStruct f0 =>
+              simp only [h0] at h
+              refine errorGoalOf s res t
+                (.extCall fname configuration
+                configurationLength array arrayLength) h ?_
+              intro ffi
+              simp only [evaluateHOLFiniteState_extCall_source,
+                evalHOLFiniteExtClassical,
+                h0]
+          | .nStruct f0 g0 =>
+              simp only [h0] at h
+              refine errorGoalOf s res t
+                (.extCall fname configuration
+                configurationLength array arrayLength) h ?_
+              intro ffi
+              simp only [evaluateHOLFiniteState_extCall_source,
+                evalHOLFiniteExtClassical,
+                h0]
+
+private theorem store32Aux {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (res : Option (PanSemResultExact width))
+    (t : PanBStateFiniteExact width) (destination source : ExpHOL width)
+    (hr : hProg (β := HolFfiOutcome ⊕ List (BitVec 8))
+      (.store32 destination source, s) = ret (.inr (res, t))) :
+    ∃ k k' : Nat, ∀ ffi : HolFfiState σ,
+      PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi) 
+          (.store32 destination source : ProgHOL width) =
+        (res, extHOL t k' ffi) ∧
+        res ≠ some .timeOut ∧
+        (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧ k' ≤ k := by
+  simp only [hProg, hProgStore32] at hr
+  cases hdst : @evalBStateHOLFinite width ‹NeZero width› s
+      (fun a => Classical.propDecidable (s.memaddrs a)) destination with
+  | none =>
+      simp only [hdst] at hr
+      have hp := (itree_11.1 _ _).mp hr
+      simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+      obtain ⟨hres, ht⟩ := hp
+      subst hres
+      subst ht
+      exact ⟨1, 1, fun _ => ⟨by
+        simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_store32,
+          evalExtClassical, hdst],
+        by simp, by simp, le_rfl⟩⟩
+  | some dv =>
+      cases dv with
+      | val wv =>
+          cases wv with
+          | word address =>
+              cases hsrc : @evalBStateHOLFinite width ‹NeZero width› s
+                  (fun a => Classical.propDecidable (s.memaddrs a)) source with
+              | none =>
+                  simp only [hdst, hsrc] at hr
+                  have hp := (itree_11.1 _ _).mp hr
+                  simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+                  obtain ⟨hres, ht⟩ := hp
+                  subst hres
+                  subst ht
+                  exact ⟨1, 1, fun _ => ⟨by
+                    simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_store32,
+                      evalExtClassical, hdst, hsrc],
+                    by simp, by simp, le_rfl⟩⟩
+              | some sv =>
+                  cases sv with
+                  | val ww =>
+                      cases ww with
+                      | word value =>
+                          cases hmem : @panMemStore32HOL width ‹NeZero width› s.memory
+                              s.memaddrs (fun a => Classical.propDecidable (s.memaddrs a))
+                              s.be address (BitVec.ofNat 32 value.toNat) with
+                          | none =>
+                              simp only [hdst, hsrc, hmem] at hr
+                              have hp := (itree_11.1 _ _).mp hr
+                              simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+                              obtain ⟨hres, ht⟩ := hp
+                              subst hres
+                              subst ht
+                              exact ⟨1, 1, fun _ => ⟨by
+                                simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_store32,
+                                  evalExtClassical, hdst, hsrc, hmem, memStore32Ext],
+                                by simp, by simp, le_rfl⟩⟩
+                          | some memory =>
+                              simp only [hdst, hsrc, hmem] at hr
+                              have hp := (itree_11.1 _ _).mp hr
+                              simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+                              obtain ⟨hres, ht⟩ := hp
+                              subst hres
+                              subst ht
+                              exact ⟨1, 1, fun _ => ⟨by
+                                simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_store32,
+                                  evalExtClassical, hdst, hsrc, hmem, memStore32Ext, memoryExt],
+                                by simp, by simp, le_rfl⟩⟩
+                  | rStruct fields =>
+                      simp only [hdst, hsrc] at hr
+                      have hp := (itree_11.1 _ _).mp hr
+                      simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+                      obtain ⟨hres, ht⟩ := hp
+                      subst hres
+                      subst ht
+                      exact ⟨1, 1, fun _ => ⟨by
+                        simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_store32,
+                          evalExtClassical, hdst, hsrc],
+                        by simp, by simp, le_rfl⟩⟩
+                  | nStruct name fields =>
+                      simp only [hdst, hsrc] at hr
+                      have hp := (itree_11.1 _ _).mp hr
+                      simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+                      obtain ⟨hres, ht⟩ := hp
+                      subst hres
+                      subst ht
+                      exact ⟨1, 1, fun _ => ⟨by
+                        simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_store32,
+                          evalExtClassical, hdst, hsrc],
+                        by simp, by simp, le_rfl⟩⟩
+      | rStruct fields =>
+          simp only [hdst] at hr
+          have hp := (itree_11.1 _ _).mp hr
+          simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+          obtain ⟨hres, ht⟩ := hp
+          subst hres
+          subst ht
+          exact ⟨1, 1, fun _ => ⟨by
+            simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_store32,
+              evalExtClassical, hdst],
+            by simp, by simp, le_rfl⟩⟩
+      | nStruct name fields =>
+          simp only [hdst] at hr
+          have hp := (itree_11.1 _ _).mp hr
+          simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+          obtain ⟨hres, ht⟩ := hp
+          subst hres
+          subst ht
+          exact ⟨1, 1, fun _ => ⟨by
+            simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_store32,
+              evalExtClassical, hdst],
+            by simp, by simp, le_rfl⟩⟩
+
+private theorem storeByteAux {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (res : Option (PanSemResultExact width))
+    (t : PanBStateFiniteExact width) (destination source : ExpHOL width)
+    (hr : hProg (β := HolFfiOutcome ⊕ List (BitVec 8))
+      (.storeByte destination source, s) = ret (.inr (res, t))) :
+    ∃ k k' : Nat, ∀ ffi : HolFfiState σ,
+      PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi) 
+          (.storeByte destination source : ProgHOL width) =
+        (res, extHOL t k' ffi) ∧
+        res ≠ some .timeOut ∧
+        (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧ k' ≤ k := by
+  simp only [hProg, hProgStoreByte] at hr
+  cases hdst : @evalBStateHOLFinite width ‹NeZero width› s
+      (fun a => Classical.propDecidable (s.memaddrs a)) destination with
+  | none =>
+      simp only [hdst] at hr
+      have hp := (itree_11.1 _ _).mp hr
+      simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+      obtain ⟨hres, ht⟩ := hp
+      subst hres
+      subst ht
+      exact ⟨1, 1, fun _ => ⟨by
+        simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_storeByte,
+          evalExtClassical, hdst],
+        by simp, by simp, le_rfl⟩⟩
+  | some dv =>
+      cases dv with
+      | val wv =>
+          cases wv with
+          | word address =>
+              cases hsrc : @evalBStateHOLFinite width ‹NeZero width› s
+                  (fun a => Classical.propDecidable (s.memaddrs a)) source with
+              | none =>
+                  simp only [hdst, hsrc] at hr
+                  have hp := (itree_11.1 _ _).mp hr
+                  simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+                  obtain ⟨hres, ht⟩ := hp
+                  subst hres
+                  subst ht
+                  exact ⟨1, 1, fun _ => ⟨by
+                    simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_storeByte,
+                      evalExtClassical, hdst, hsrc],
+                    by simp, by simp, le_rfl⟩⟩
+              | some sv =>
+                  cases sv with
+                  | val ww =>
+                      cases ww with
+                      | word value =>
+                          cases hmem : @panMemStoreByteWord8HOL width ‹NeZero width› s.memory
+                              s.memaddrs (fun a => Classical.propDecidable (s.memaddrs a))
+                              s.be address (BitVec.ofNat 8 value.toNat) with
+                          | none =>
+                              simp only [hdst, hsrc, hmem] at hr
+                              have hp := (itree_11.1 _ _).mp hr
+                              simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+                              obtain ⟨hres, ht⟩ := hp
+                              subst hres
+                              subst ht
+                              exact ⟨1, 1, fun _ => ⟨by
+                                simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_storeByte,
+                                  evalExtClassical, hdst, hsrc, hmem, memStoreByteExt],
+                                by simp, by simp, le_rfl⟩⟩
+                          | some memory =>
+                              simp only [hdst, hsrc, hmem] at hr
+                              have hp := (itree_11.1 _ _).mp hr
+                              simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+                              obtain ⟨hres, ht⟩ := hp
+                              subst hres
+                              subst ht
+                              exact ⟨1, 1, fun _ => ⟨by
+                                simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_storeByte,
+                                  evalExtClassical, hdst, hsrc, hmem, memStoreByteExt,
+                                      memoryExt],
+                                by simp, by simp, le_rfl⟩⟩
+                  | rStruct fields =>
+                      simp only [hdst, hsrc] at hr
+                      have hp := (itree_11.1 _ _).mp hr
+                      simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+                      obtain ⟨hres, ht⟩ := hp
+                      subst hres
+                      subst ht
+                      exact ⟨1, 1, fun _ => ⟨by
+                        simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_storeByte,
+                          evalExtClassical, hdst, hsrc],
+                        by simp, by simp, le_rfl⟩⟩
+                  | nStruct name fields =>
+                      simp only [hdst, hsrc] at hr
+                      have hp := (itree_11.1 _ _).mp hr
+                      simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+                      obtain ⟨hres, ht⟩ := hp
+                      subst hres
+                      subst ht
+                      exact ⟨1, 1, fun _ => ⟨by
+                        simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_storeByte,
+                          evalExtClassical, hdst, hsrc],
+                        by simp, by simp, le_rfl⟩⟩
+      | rStruct fields =>
+          simp only [hdst] at hr
+          have hp := (itree_11.1 _ _).mp hr
+          simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+          obtain ⟨hres, ht⟩ := hp
+          subst hres
+          subst ht
+          exact ⟨1, 1, fun _ => ⟨by
+            simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_storeByte,
+              evalExtClassical, hdst],
+            by simp, by simp, le_rfl⟩⟩
+      | nStruct name fields =>
+          simp only [hdst] at hr
+          have hp := (itree_11.1 _ _).mp hr
+          simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+          obtain ⟨hres, ht⟩ := hp
+          subst hres
+          subst ht
+          exact ⟨1, 1, fun _ => ⟨by
+            simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_storeByte,
+              evalExtClassical, hdst],
+            by simp, by simp, le_rfl⟩⟩
+
+private theorem shMemLoadAux {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (res : Option (PanSemResultExact width))
+    (t : PanBStateFiniteExact width) (operation : OpSize) (kind : VarKind) (name : MlS) 
+        (address : ExpHOL width)
+    (hr : hProg (β := HolFfiOutcome ⊕ List (BitVec 8))
+      (.shMemLoad operation kind name address, s) = ret (.inr (res, t))) :
+    ∃ k k' : Nat, ∀ ffi : HolFfiState σ,
+      PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi) 
+          (.shMemLoad operation kind name address : ProgHOL width) =
+        (res, extHOL t k' ffi) ∧
+        res ≠ some .timeOut ∧
+        (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧ k' ≤ k := by
+  simp only [hProg, hProgShMemLoad] at hr
+  cases haddr : @evalBStateHOLFinite width ‹NeZero width› s
+      (fun a => Classical.propDecidable (s.memaddrs a)) address with
+  | none =>
+      simp only [haddr] at hr
+      have hp := (itree_11.1 _ _).mp hr
+      simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+      obtain ⟨hres, ht⟩ := hp
+      subst hres
+      subst ht
+      exact ⟨1, 1, fun _ => ⟨by
+        simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemLoad_source,
+          evalHOLFiniteExtClassical, haddr],
+        by simp, by simp, le_rfl⟩⟩
+  | some av =>
+      cases av with
+      | val wv =>
+          cases wv with
+          | word addr =>
+              cases hkv : lookupKvarBState kind name s with
+              | none =>
+                  simp only [haddr, hkv] at hr
+                  have hp := (itree_11.1 _ _).mp hr
+                  simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+                  obtain ⟨hres, ht⟩ := hp
+                  subst hres
+                  subst ht
+                  exact ⟨1, 1, fun _ => ⟨by
+                    simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemLoad_source,
+                      evalHOLFiniteExtClassical, lookupKvarExt, haddr, hkv],
+                    by simp, by simp, le_rfl⟩⟩
+              | some kv =>
+                  cases kv with
+                  | val lv =>
+                      cases lv with
+                      | word _ =>
+                          by_cases hbc : nbOpHOL operation = 0
+                          · simp only [haddr, hkv, hbc, if_true] at hr
+                            by_cases hmem : s.shMemaddrs addr
+                            · simp only [hmem, if_true] at hr
+                              exact absurd hr (itree_distinct.2.1 _ _ _).symm
+                            · rw [if_neg hmem] at hr
+                              have hp := (itree_11.1 _ _).mp hr
+                              simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+                              obtain ⟨hres, ht⟩ := hp
+                              subst hres
+                              subst ht
+                              exact ⟨1, 1, fun _ => ⟨by
+                                simp only
+                                    [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemLoad_source,
+                                  PanSemStateFiniteExact.shMemLoadHOLFiniteExact, shMemaddrsExt,
+                                  if_true, if_false,
+                                  evalHOLFiniteExtClassical, lookupKvarExt, haddr, hkv, hbc,
+                                      hmem],
+                                by simp, by simp, le_rfl⟩⟩
+                          · simp only [haddr, hkv, hbc, if_false] at hr
+                            by_cases hmem : s.shMemaddrs (panByteAlignHOL addr)
+                            · simp only [hmem, if_true] at hr
+                              exact absurd hr (itree_distinct.2.1 _ _ _).symm
+                            · rw [if_neg hmem] at hr
+                              have hp := (itree_11.1 _ _).mp hr
+                              simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+                              obtain ⟨hres, ht⟩ := hp
+                              subst hres
+                              subst ht
+                              exact ⟨1, 1, fun _ => ⟨by
+                                simp only
+                                    [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemLoad_source,
+                                  PanSemStateFiniteExact.shMemLoadHOLFiniteExact, shMemaddrsExt,
+                                  if_false,
+                                  evalHOLFiniteExtClassical, lookupKvarExt, haddr, hkv, hbc,
+                                      hmem],
+                                by simp, by simp, le_rfl⟩⟩
+                  | rStruct fields =>
+                      simp only [haddr, hkv] at hr
+                      have hp := (itree_11.1 _ _).mp hr
+                      simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+                      obtain ⟨hres, ht⟩ := hp
+                      subst hres
+                      subst ht
+                      exact ⟨1, 1, fun _ => ⟨by
+                        simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemLoad_source,
+                          evalHOLFiniteExtClassical, lookupKvarExt, haddr, hkv],
+                        by simp, by simp, le_rfl⟩⟩
+                  | nStruct nm flds =>
+                      simp only [haddr, hkv] at hr
+                      have hp := (itree_11.1 _ _).mp hr
+                      simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+                      obtain ⟨hres, ht⟩ := hp
+                      subst hres
+                      subst ht
+                      exact ⟨1, 1, fun _ => ⟨by
+                        simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemLoad_source,
+                          evalHOLFiniteExtClassical, lookupKvarExt, haddr, hkv],
+                        by simp, by simp, le_rfl⟩⟩
+      | rStruct fields =>
+          simp only [haddr] at hr
+          have hp := (itree_11.1 _ _).mp hr
+          simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+          obtain ⟨hres, ht⟩ := hp
+          subst hres
+          subst ht
+          exact ⟨1, 1, fun _ => ⟨by
+            simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemLoad_source,
+              evalHOLFiniteExtClassical, haddr],
+            by simp, by simp, le_rfl⟩⟩
+      | nStruct nm flds =>
+          simp only [haddr] at hr
+          have hp := (itree_11.1 _ _).mp hr
+          simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+          obtain ⟨hres, ht⟩ := hp
+          subst hres
+          subst ht
+          exact ⟨1, 1, fun _ => ⟨by
+            simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemLoad_source,
+              evalHOLFiniteExtClassical, haddr],
+            by simp, by simp, le_rfl⟩⟩
+
+private theorem shMemStoreAux {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (res : Option (PanSemResultExact width))
+    (t : PanBStateFiniteExact width) (operation : OpSize) (address value : ExpHOL width)
+    (hr : hProg (β := HolFfiOutcome ⊕ List (BitVec 8))
+      (.shMemStore operation address value, s) = ret (.inr (res, t))) :
+    ∃ k k' : Nat, ∀ ffi : HolFfiState σ,
+      PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi) 
+          (.shMemStore operation address value : ProgHOL width) =
+        (res, extHOL t k' ffi) ∧
+        res ≠ some .timeOut ∧
+        (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧ k' ≤ k := by
+  simp only [hProg, hProgShMemStore] at hr
+  cases hdst : @evalBStateHOLFinite width ‹NeZero width› s
+      (fun a => Classical.propDecidable (s.memaddrs a)) address with
+  | none =>
+      simp only [hdst] at hr
+      have hp := (itree_11.1 _ _).mp hr
+      simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+      obtain ⟨hres, ht⟩ := hp
+      subst hres
+      subst ht
+      exact ⟨1, 1, fun _ => ⟨by
+        simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemStore_total,
+          evalExtClassical, hdst],
+        by simp, by simp, le_rfl⟩⟩
+  | some dv =>
+      cases dv with
+      | val wv =>
+          cases wv with
+          | word addr =>
+              cases hsrc : @evalBStateHOLFinite width ‹NeZero width› s
+                  (fun a => Classical.propDecidable (s.memaddrs a)) value with
+              | none =>
+                  simp only [hdst, hsrc] at hr
+                  have hp := (itree_11.1 _ _).mp hr
+                  simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+                  obtain ⟨hres, ht⟩ := hp
+                  subst hres
+                  subst ht
+                  exact ⟨1, 1, fun _ => ⟨by
+                    simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemStore_total,
+                      evalExtClassical, hdst, hsrc],
+                    by simp, by simp, le_rfl⟩⟩
+              | some sv =>
+                  cases sv with
+                  | val wsv =>
+                      cases wsv with
+                      | word bytes =>
+                          by_cases hbc : nbOpHOL operation = 0
+                          · simp only [hdst, hsrc, hbc, if_true] at hr
+                            by_cases hmem : s.shMemaddrs addr
+                            · simp only [hmem, if_true] at hr
+                              exact absurd hr (itree_distinct.2.1 _ _ _).symm
+                            · rw [if_neg hmem] at hr
+                              have hp := (itree_11.1 _ _).mp hr
+                              simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+                              obtain ⟨hres, ht⟩ := hp
+                              subst hres
+                              subst ht
+                              exact ⟨1, 1, fun _ => ⟨by
+                                simp only
+                                    [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemStore_total,
+                                  shMemStoreHOLExact, shMemaddrsExt,
+                                  if_true, if_false,
+                                  evalExtClassical, hdst, hsrc, hbc, hmem, ofExactExt],
+                                by simp, by simp, le_rfl⟩⟩
+                          · simp only [hdst, hsrc, hbc, if_false] at hr
+                            by_cases hmem : s.shMemaddrs (panByteAlignHOL addr)
+                            · simp only [hmem, if_true] at hr
+                              exact absurd hr (itree_distinct.2.1 _ _ _).symm
+                            · rw [if_neg hmem] at hr
+                              have hp := (itree_11.1 _ _).mp hr
+                              simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+                              obtain ⟨hres, ht⟩ := hp
+                              subst hres
+                              subst ht
+                              exact ⟨1, 1, fun _ => ⟨by
+                                simp only
+                                    [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemStore_total,
+                                  shMemStoreHOLExact, shMemaddrsExt,
+                                  if_false,
+                                  evalExtClassical, hdst, hsrc, hbc, hmem, ofExactExt],
+                                by simp, by simp, le_rfl⟩⟩
+                  | rStruct fields =>
+                      simp only [hdst, hsrc] at hr
+                      have hp := (itree_11.1 _ _).mp hr
+                      simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+                      obtain ⟨hres, ht⟩ := hp
+                      subst hres
+                      subst ht
+                      exact ⟨1, 1, fun _ => ⟨by
+                        simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemStore_total,
+                          evalExtClassical, hdst, hsrc],
+                        by simp, by simp, le_rfl⟩⟩
+                  | nStruct name fields =>
+                      simp only [hdst, hsrc] at hr
+                      have hp := (itree_11.1 _ _).mp hr
+                      simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+                      obtain ⟨hres, ht⟩ := hp
+                      subst hres
+                      subst ht
+                      exact ⟨1, 1, fun _ => ⟨by
+                        simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemStore_total,
+                          evalExtClassical, hdst, hsrc],
+                        by simp, by simp, le_rfl⟩⟩
+      | rStruct fields =>
+          simp only [hdst] at hr
+          have hp := (itree_11.1 _ _).mp hr
+          simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+          obtain ⟨hres, ht⟩ := hp
+          subst hres
+          subst ht
+          exact ⟨1, 1, fun _ => ⟨by
+            simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemStore_total,
+              evalExtClassical, hdst],
+            by simp, by simp, le_rfl⟩⟩
+      | nStruct name fields =>
+          simp only [hdst] at hr
+          have hp := (itree_11.1 _ _).mp hr
+          simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+          obtain ⟨hres, ht⟩ := hp
+          subst hres
+          subst ht
+          exact ⟨1, 1, fun _ => ⟨by
+            simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemStore_total,
+              evalExtClassical, hdst],
+            by simp, by simp, le_rfl⟩⟩
+
+/-- Internal form of `holMrecRetEvaluate` with the state parameters last, for
+    the size-of induction. -/
+private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
+    ∀ (p : ProgHOL width) (s : PanBStateFiniteExact width)
+      (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width),
+      hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s = ret (.inr (res, t)) →
+      ∃ k k' : Nat, ∀ ffi : HolFfiState σ,
+        PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi) p =
+          (res, extHOL t k' ffi) ∧
+          res ≠ some .timeOut ∧
+          (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧ k' ≤ k := by
+  intro p
+  refine progHOL_sizeOf_induction (motive := fun p => ∀ s res t,
+    hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s = ret (.inr (res, t)) →
+    ∃ k k' : Nat, ∀ ffi : HolFfiState σ,
+      PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi) p =
+        (res, extHOL t k' ffi) ∧
+        res ≠ some .timeOut ∧
+        (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧ k' ≤ k) ?_ p
+  intro p ih s res t h
+  obtain ⟨r, hr, rfl⟩ := holMrecRetElim hProgStep
+    (hProg (β := HolFfiOutcome ⊕ List (BitVec 8)) (p, s)) _ h
+  cases p with
+  | skip =>
+      simp only [hProg] at hr
+      have hp := (itree_11.1 _ _).mp hr
+      simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+      obtain ⟨hres, ht⟩ := hp
+      subst hres
+      subst ht
+      exact ⟨1, 1, fun _ => ⟨by simp [PanSemStateFiniteExact.evaluateHOLFiniteState_skip],
+        by simp, by simp, le_rfl⟩⟩
+  | annot tag text =>
+      simp only [hProg] at hr
+      have hp := (itree_11.1 _ _).mp hr
+      simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+      obtain ⟨hres, ht⟩ := hp
+      subst hres
+      subst ht
+      exact ⟨1, 1, fun _ => ⟨by simp [PanSemStateFiniteExact.evaluateHOLFiniteState_annot],
+        by simp, by simp, le_rfl⟩⟩
+  | «break» =>
+      simp only [hProg] at hr
+      have hp := (itree_11.1 _ _).mp hr
+      simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+      obtain ⟨hres, ht⟩ := hp
+      subst hres
+      subst ht
+      exact ⟨1, 1, fun _ => ⟨by simp [PanSemStateFiniteExact.evaluateHOLFiniteState_break],
+        by simp, by simp, le_rfl⟩⟩
+  | «continue» =>
+      simp only [hProg] at hr
+      have hp := (itree_11.1 _ _).mp hr
+      simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+      obtain ⟨hres, ht⟩ := hp
+      subst hres
+      subst ht
+      exact ⟨1, 1, fun _ => ⟨by simp [PanSemStateFiniteExact.evaluateHOLFiniteState_continue],
+        by simp, by simp, le_rfl⟩⟩
+  | tick =>
+      simp only [hProg] at hr
+      have hp := (itree_11.1 _ _).mp hr
+      simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+      obtain ⟨hres, ht⟩ := hp
+      subst hres
+      subst ht
+      exact ⟨1, 0, fun _ => ⟨by
+          simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_tick]
+          rfl, by simp, by simp, by decide⟩⟩
+  | assign kind name value =>
+      simp only [hProg, hProgAssign] at hr
+      cases hval : @evalBStateHOLFinite width ‹NeZero width› s
+          (fun a => Classical.propDecidable (s.memaddrs a)) value with
+      | none =>
+          simp only [hval] at hr
+          have hp := (itree_11.1 _ _).mp hr
+          simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+          obtain ⟨hres, ht⟩ := hp
+          subst hres
+          subst ht
+          exact ⟨1, 1, fun _ => ⟨by
+            simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_assign,
+              evalExtClassical, hval],
+            by simp, by simp, le_rfl⟩⟩
+      | some v =>
+          simp only [hval] at hr
+          cases hvalid : isValidValueBState s kind name v with
+          | true =>
+              simp only [hvalid, if_true] at hr
+              have hp := (itree_11.1 _ _).mp hr
+              simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+              obtain ⟨hres, ht⟩ := hp
+              subst hres
+              subst ht
+              exact ⟨1, 1, fun _ => ⟨by
+                simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_assign,
+                  evalExtClassical, hval, isValidValueExt, setKvarExt, hvalid]
+                simp,
+                by simp, by simp, le_rfl⟩⟩
+          | false =>
+              simp only [hvalid] at hr
+              have hp := (itree_11.1 _ _).mp hr
+              simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+              obtain ⟨hres, ht⟩ := hp
+              subst hres
+              subst ht
+              exact ⟨1, 1, fun _ => ⟨by
+                simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_assign,
+                  evalExtClassical, hval, isValidValueExt, hvalid]
+                simp,
+                by simp, by simp, le_rfl⟩⟩
+  | primitive name operator arguments =>
+      simp only [hProg, hProgPrimitive] at hr
+      cases hargs : arguments.mapM (fun e => @evalBStateHOLFinite width ‹NeZero width› s
+          (fun a => Classical.propDecidable (s.memaddrs a)) e) with
+      | none =>
+          simp only [hargs] at hr
+          have hp := (itree_11.1 _ _).mp hr
+          simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+          obtain ⟨hres, ht⟩ := hp
+          subst hres
+          subst ht
+          exact ⟨1, 1, fun _ => ⟨by
+            simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_primitive,
+              evalListExtClassical, hargs],
+            by simp, by simp, le_rfl⟩⟩
+      | some values =>
+          simp only [hargs] at hr
+          cases hpan : panPrimopHOLExact operator values with
+          | none =>
+              simp only [hpan] at hr
+              have hp := (itree_11.1 _ _).mp hr
+              simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+              obtain ⟨hres, ht⟩ := hp
+              subst hres
+              subst ht
+              exact ⟨1, 1, fun _ => ⟨by
+                simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_primitive,
+                  evalListExtClassical, hargs, hpan],
+                by simp, by simp, le_rfl⟩⟩
+          | some v =>
+              simp only [hpan] at hr
+              cases hvalid : isValidValueBState s .local name v with
+              | true =>
+                  simp only [hvalid] at hr
+                  have hp := (itree_11.1 _ _).mp hr
+                  simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+                  obtain ⟨hres, ht⟩ := hp
+                  subst hres
+                  subst ht
+                  exact ⟨1, 1, fun _ => ⟨by
+                    simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_primitive,
+                      evalListExtClassical, hargs, hpan, isValidValueExt, setVarExt, hvalid]
+                    simp,
+                    by simp, by simp, le_rfl⟩⟩
+              | false =>
+                  simp only [hvalid] at hr
+                  have hp := (itree_11.1 _ _).mp hr
+                  simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+                  obtain ⟨hres, ht⟩ := hp
+                  subst hres
+                  subst ht
+                  exact ⟨1, 1, fun _ => ⟨by
+                    simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_primitive,
+                      evalListExtClassical, hargs, hpan, isValidValueExt, hvalid]
+                    simp,
+                    by simp, by simp, le_rfl⟩⟩
+  | «return» value =>
+      simp only [hProg, hProgReturn] at hr
+      cases hval : @evalBStateHOLFinite width ‹NeZero width› s
+          (fun a => Classical.propDecidable (s.memaddrs a)) value with
+      | none =>
+          simp only [hval] at hr
+          have hp := (itree_11.1 _ _).mp hr
+          simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+          obtain ⟨hres, ht⟩ := hp
+          subst hres
+          subst ht
+          exact ⟨1, 1, fun _ => ⟨by
+            simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_return,
+              evalExtClassical, hval],
+            by simp, by simp, le_rfl⟩⟩
+      | some v =>
+          simp only [hval] at hr
+          by_cases hsize : Flapjack.Pancake.PanLang.sizeOfShapeWithContextHOL s.structs
+              (shapeOfHOLExact v) ≤ 32
+          · simp only [hsize, if_pos] at hr
+            have hp := (itree_11.1 _ _).mp hr
+            simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+            obtain ⟨hres, ht⟩ := hp
+            subst hres
+            subst ht
+            exact ⟨1, 1, fun ffi => ⟨by
+              have hc : Flapjack.Pancake.PanLang.sizeOfShapeWithContextHOL
+                  (extHOL s 1 ffi).structs (shapeOfHOLExact v) ≤ 32 := hsize
+              simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_return,
+                evalExtClassical, hval, hc, if_pos, emptyLocalsExt],
+              by simp, by simp, le_rfl⟩⟩
+          · simp only [hsize, if_false] at hr
+            have hp := (itree_11.1 _ _).mp hr
+            simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+            obtain ⟨hres, ht⟩ := hp
+            subst hres
+            subst ht
+            exact ⟨1, 1, fun ffi => ⟨by
+              have hc : ¬ Flapjack.Pancake.PanLang.sizeOfShapeWithContextHOL
+                  (extHOL s 1 ffi).structs (shapeOfHOLExact v) ≤ 32 := hsize
+              simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_return,
+                evalExtClassical, hval, hc, if_false],
+              by simp, by simp, le_rfl⟩⟩
+  | store destination source =>
+      simp only [hProg, hProgStore] at hr
+      cases hdst : @evalBStateHOLFinite width ‹NeZero width› s
+          (fun a => Classical.propDecidable (s.memaddrs a)) destination with
+      | none =>
+          simp only [hdst] at hr
+          have hp := (itree_11.1 _ _).mp hr
+          simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+          obtain ⟨hres, ht⟩ := hp
+          subst hres
+          subst ht
+          exact ⟨1, 1, fun _ => ⟨by
+            simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_store,
+              evalExtClassical, hdst],
+            by simp, by simp, le_rfl⟩⟩
+      | some dv =>
+          cases dv with
+          | val wv =>
+              cases wv with
+              | word address =>
+                  cases hsrc : @evalBStateHOLFinite width ‹NeZero width› s
+                      (fun a => Classical.propDecidable (s.memaddrs a)) source with
+                  | none =>
+                      simp only [hdst, hsrc] at hr
+                      have hp := (itree_11.1 _ _).mp hr
+                      simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+                      obtain ⟨hres, ht⟩ := hp
+                      subst hres
+                      subst ht
+                      exact ⟨1, 1, fun _ => ⟨by
+                        simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_store,
+                          evalExtClassical, hdst, hsrc],
+                        by simp, by simp, le_rfl⟩⟩
+                  | some sv =>
+                      cases hmem : @panMemStoresHOL width ‹NeZero width› address 
+                          (flattenHOL sv) s.memaddrs
+                          (fun a => Classical.propDecidable (s.memaddrs a)) s.memory with
+                      | none =>
+                          simp only [hdst, hsrc, hmem] at hr
+                          have hp := (itree_11.1 _ _).mp hr
+                          simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+                          obtain ⟨hres, ht⟩ := hp
+                          subst hres
+                          subst ht
+                          exact ⟨1, 1, fun _ => ⟨by
+                            simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_store,
+                              evalExtClassical, hdst, hsrc, hmem, memStoresExt],
+                            by simp, by simp, le_rfl⟩⟩
+                      | some memory =>
+                          simp only [hdst, hsrc, hmem] at hr
+                          have hp := (itree_11.1 _ _).mp hr
+                          simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+                          obtain ⟨hres, ht⟩ := hp
+                          subst hres
+                          subst ht
+                          exact ⟨1, 1, fun _ => ⟨by
+                            simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_store,
+                              evalExtClassical, hdst, hsrc, hmem, memStoresExt, memoryExt],
+                            by simp, by simp, le_rfl⟩⟩
+          | rStruct fields =>
+              simp only [hdst] at hr
+              have hp := (itree_11.1 _ _).mp hr
+              simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+              obtain ⟨hres, ht⟩ := hp
+              subst hres
+              subst ht
+              exact ⟨1, 1, fun _ => ⟨by
+                simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_store,
+                  evalExtClassical, hdst],
+                by simp, by simp, le_rfl⟩⟩
+          | nStruct name fields =>
+              simp only [hdst] at hr
+              have hp := (itree_11.1 _ _).mp hr
+              simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+              obtain ⟨hres, ht⟩ := hp
+              subst hres
+              subst ht
+              exact ⟨1, 1, fun _ => ⟨by
+                simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_store,
+                  evalExtClassical, hdst],
+                by simp, by simp, le_rfl⟩⟩
+  | store32 destination source =>
+      exact store32Aux s res t destination source hr
+  | storeByte destination source =>
+      exact storeByteAux s res t destination source hr
+  | shMemLoad operation kind name address =>
+      exact shMemLoadAux s res t operation kind name address hr
+  | shMemStore operation address value =>
+      exact shMemStoreAux s res t operation address value hr
+  | raise exceptionId expression =>
+      simp only [hProg, hProgRaise] at hr
+      cases hshape : s.eshapes.lookup exceptionId with
+      | none =>
+          simp only [hshape] at hr
+          have hp := (itree_11.1 _ _).mp hr
+          simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+          obtain ⟨hres, ht⟩ := hp
+          subst hres
+          subst ht
+          exact ⟨1, 1, fun _ => ⟨by
+            simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_raise,
+              evalExtClassical, eshapesExt, hshape],
+            by simp, by simp, le_rfl⟩⟩
+      | some shape =>
+          cases hvalue : @evalBStateHOLFinite width ‹NeZero width› s
+              (fun a => Classical.propDecidable (s.memaddrs a)) expression with
+          | none =>
+              simp only [hshape, hvalue] at hr
+              have hp := (itree_11.1 _ _).mp hr
+              simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+              obtain ⟨hres, ht⟩ := hp
+              subst hres
+              subst ht
+              exact ⟨1, 1, fun _ => ⟨by
+                simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_raise,
+                  evalExtClassical, eshapesExt, hshape, hvalue],
+                by simp, by simp, le_rfl⟩⟩
+          | some v =>
+              by_cases hc : (shapeEqHOL (shapeOfHOLExact v) shape ∧
+                  sizeOfShapeWithContextHOL s.structs (shapeOfHOLExact v) ≤ 32)
+              · simp only [hshape, hvalue, hc] at hr
+                have hp := (itree_11.1 _ _).mp hr
+                simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+                obtain ⟨hres, ht⟩ := hp
+                subst hres
+                subst ht
+                have hcond : shapeOfHOLExact v = shape ∧
+                    sizeOfShapeWithContextHOL s.structs (shapeOfHOLExact v) ≤ 32 :=
+                  ⟨(shapeEqHOL_eq_true (shapeOfHOLExact v) shape).mp hc.1, hc.2⟩
+                exact ⟨1, 1, fun ffi' => ⟨by
+                  simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_raise,
+                    evalExtClassical, eshapesExt, emptyLocalsExt,
+                    hshape, hvalue]
+                  have hcond' : shapeOfHOLExact v = shape ∧
+                      sizeOfShapeWithContextHOL (extHOL s 1 ffi').structs
+                        (shapeOfHOLExact v) ≤ 32 := by
+                    rw [structsExt]
+                    exact hcond
+                  rw [if_pos hcond'],
+                  by simp, by simp, le_rfl⟩⟩
+              · simp only [hshape, hvalue, hc] at hr
+                have hp := (itree_11.1 _ _).mp hr
+                simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+                obtain ⟨hres, ht⟩ := hp
+                subst hres
+                subst ht
+                have hcond : ¬(shapeOfHOLExact v = shape ∧
+                    sizeOfShapeWithContextHOL s.structs (shapeOfHOLExact v) ≤ 32) := by
+                  rintro ⟨heq, hsz⟩
+                  exact hc ⟨(shapeEqHOL_eq_true (shapeOfHOLExact v) shape).mpr heq, hsz⟩
+                exact ⟨1, 1, fun ffi' => ⟨by
+                  simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_raise,
+                    evalExtClassical, eshapesExt, hshape, hvalue]
+                  have hcond' : ¬(shapeOfHOLExact v = shape ∧
+                      sizeOfShapeWithContextHOL (extHOL s 1 ffi').structs
+                        (shapeOfHOLExact v) ≤ 32) := by
+                    rw [structsExt]
+                    exact hcond
+                  rw [if_neg hcond'],
+                  by simp, by simp, le_rfl⟩⟩
+  | seq first second =>
+      simp only [hProg, hProgSeq] at hr
+      exact absurd hr (itree_distinct.2.1 _ _ _).symm
+  | ite guard thenProgram elseProgram =>
+      simp only [hProg, hProgCond] at hr
+      cases hg : @evalBStateHOLFinite width ‹NeZero width› s
+          (fun a => Classical.propDecidable (s.memaddrs a)) guard with
+      | none =>
+          simp only [hg] at hr
+          have hp := (itree_11.1 _ _).mp hr
+          simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+          obtain ⟨hres, ht⟩ := hp
+          subst hres
+          subst ht
+          exact ⟨1, 1, fun _ => ⟨by
+            simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_ite,
+              evalExtClassical, hg],
+            by simp, by simp, le_rfl⟩⟩
+      | some v =>
+          cases v with
+          | val wv =>
+              cases wv with
+              | word value =>
+                  simp only [hg] at hr
+                  exact absurd hr (itree_distinct.2.1 _ _ _).symm
+          | rStruct fields =>
+              simp only [hg] at hr
+              have hp := (itree_11.1 _ _).mp hr
+              simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+              obtain ⟨hres, ht⟩ := hp
+              subst hres
+              subst ht
+              exact ⟨1, 1, fun _ => ⟨by
+                simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_ite,
+                  evalExtClassical, hg],
+                by simp, by simp, le_rfl⟩⟩
+          | nStruct nm flds =>
+              simp only [hg] at hr
+              have hp := (itree_11.1 _ _).mp hr
+              simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+              obtain ⟨hres, ht⟩ := hp
+              subst hres
+              subst ht
+              exact ⟨1, 1, fun _ => ⟨by
+                simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_ite,
+                  evalExtClassical, hg],
+                by simp, by simp, le_rfl⟩⟩
+  | dec name shape initializer body =>
+      simp only [hProg, hProgDec] at hr
+      cases hinit : @evalBStateHOLFinite width ‹NeZero width› s
+          (fun a => Classical.propDecidable (s.memaddrs a)) initializer with
+      | none =>
+          simp only [hinit] at hr
+          have hp := (itree_11.1 _ _).mp hr
+          simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+          obtain ⟨hres, ht⟩ := hp
+          subst hres
+          subst ht
+          exact ⟨1, 1, fun _ => ⟨by
+            simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_dec_total,
+              evalExtClassical, hinit],
+            by simp, by simp, le_rfl⟩⟩
+      | some value =>
+          by_cases hs : shapeEqHOL shape (shapeOfHOLExact value) = true
+          · simp only [hinit, hs] at hr
+            exact absurd hr (itree_distinct.2.1 _ _ _).symm
+          · have hsFalse : shapeEqHOL shape (shapeOfHOLExact value) = false := by
+              cases h : shapeEqHOL shape (shapeOfHOLExact value) with
+              | false => rfl
+              | true => exact absurd h hs
+            simp only [hinit, hsFalse] at hr
+            have hp := (itree_11.1 _ _).mp hr
+            simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+            obtain ⟨hres, ht⟩ := hp
+            subst hres
+            subst ht
+            exact ⟨1, 1, fun _ => ⟨by
+              simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_dec_total,
+                evalExtClassical, hinit, hsFalse, Bool.false_eq_true, if_false],
+              by simp, by simp, le_rfl⟩⟩
+  | «while» guard body =>
+      rw [@holMrecWhile width ‹NeZero width› guard body s
+        (fun a => Classical.propDecidable (s.memaddrs a))] at h
+      cases hg : @evalBStateHOLFinite width ‹NeZero width› s
+          (fun a => Classical.propDecidable (s.memaddrs a)) guard with
+      | none =>
+          rw [hg] at h
+          have hp := (itree_11.1 _ _).mp h
+          simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+          obtain ⟨hres, ht⟩ := hp
+          subst hres
+          subst ht
+          exact ⟨1, 1, fun _ => ⟨by
+            rw [PanSemStateFiniteExact.evaluateHOLFiniteState_while_total]
+            rw [evalHOLFiniteExtClassical]
+            simp only [hg],
+            by simp, by simp, le_rfl⟩⟩
+      | some v =>
+          cases v with
+          | val wv =>
+              cases wv with
+              | word value =>
+                  by_cases hz : value = 0
+                  · have hz' : ¬(value ≠ 0) := by
+                      rw [hz]
+                      simp
+                    simp only [hg, hz, if_true] at h
+                    have hp := (itree_11.1 _ _).mp h
+                    simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+                    obtain ⟨hres, ht⟩ := hp
+                    subst hres
+                    subst ht
+                    exact ⟨1, 1, fun _ => ⟨by
+                      rw [PanSemStateFiniteExact.evaluateHOLFiniteState_while_total]
+                      rw [evalHOLFiniteExtClassical]
+                      simp only [hg, hz', if_false],
+                      by simp, by simp, le_rfl⟩⟩
+                  · simp only [hg, hz, if_false] at h
+                    exact absurd h.symm (itree_distinct.1 _ _)
+          | rStruct fields =>
+              rw [hg] at h
+              have hp := (itree_11.1 _ _).mp h
+              simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+              obtain ⟨hres, ht⟩ := hp
+              subst hres
+              subst ht
+              exact ⟨1, 1, fun _ => ⟨by
+                simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_while_total,
+                  evalHOLFiniteExtClassical, hg],
+                by simp, by simp, le_rfl⟩⟩
+          | nStruct nm flds =>
+              rw [hg] at h
+              have hp := (itree_11.1 _ _).mp h
+              simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+              obtain ⟨hres, ht⟩ := hp
+              subst hres
+              subst ht
+              exact ⟨1, 1, fun _ => ⟨by
+                simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_while_total,
+                  evalHOLFiniteExtClassical, hg],
+                by simp, by simp, le_rfl⟩⟩
+  | call callType functionName arguments =>
+      rw [@holMrecCall width ‹NeZero width› callType functionName arguments s
+        (fun a => Classical.propDecidable (s.memaddrs a))] at h
+      cases hargs : arguments.mapM (fun e => @evalBStateHOLFinite width ‹NeZero width› s
+          (fun a => Classical.propDecidable (s.memaddrs a)) e) with
+      | none =>
+          simp only [hargs] at h
+          have hp := (itree_11.1 _ _).mp h
+          simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+          obtain ⟨hres, ht⟩ := hp
+          subst hres
+          subst ht
+          refine ⟨1, 1, fun ffi' => ⟨?_, by simp, by simp, le_rfl⟩⟩
+          refine evaluateHOLFiniteState_call_args_none
+            (extHOL s 1 ffi') callType functionName arguments ?_
+          simpa only [evalListExt] using hargs
+      | some args =>
+          cases hlook : PanSemStateFiniteExact.lookupCodeCanonicalHOL s.code functionName args with
+          | none =>
+              simp only [hargs, hlook] at h
+              have hp := (itree_11.1 _ _).mp h
+              simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+              obtain ⟨hres, ht⟩ := hp
+              subst hres
+              subst ht
+              refine ⟨1, 1, fun ffi' => ⟨?_, by simp, by simp, le_rfl⟩⟩
+              refine evaluateHOLFiniteState_call_lookup_none
+                (extHOL s 1 ffi') callType functionName arguments args ?_ ?_
+              · simpa only [evalListExt] using hargs
+              · rw [codeExt]
+                exact lookupCodeNoneOfCanonical s.code functionName args hlook
+          | some triple =>
+              simp only [hargs, hlook] at h
+              exact absurd h.symm (itree_distinct.1 _ _)
+  | decCall resultVariable shape functionName arguments continuation =>
+      rw [@holMrecDecCall width ‹NeZero width› resultVariable shape functionName arguments
+        continuation s (fun a => Classical.propDecidable (s.memaddrs a))] at h
+      cases hargs : arguments.mapM (fun e => @evalBStateHOLFinite width ‹NeZero width› s
+          (fun a => Classical.propDecidable (s.memaddrs a)) e) with
+      | none =>
+          simp only [hargs] at h
+          have hp := (itree_11.1 _ _).mp h
+          simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+          obtain ⟨hres, ht⟩ := hp
+          subst hres
+          subst ht
+          refine ⟨1, 1, fun ffi' => ⟨?_, by simp, by simp, le_rfl⟩⟩
+          rw [PanSemStateFiniteExact.evaluateHOLFiniteState_decCall_total]
+          rw [evalListExt]
+          simp only [hargs]
+      | some args =>
+          cases hlook : PanSemStateFiniteExact.lookupCodeCanonicalHOL s.code functionName args with
+          | none =>
+              simp only [hargs, hlook] at h
+              have hp := (itree_11.1 _ _).mp h
+              simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
+              obtain ⟨hres, ht⟩ := hp
+              subst hres
+              subst ht
+              refine ⟨1, 1, fun ffi' => ⟨?_, by simp, by simp, le_rfl⟩⟩
+              rw [PanSemStateFiniteExact.evaluateHOLFiniteState_decCall_total]
+              rw [evalListExt]
+              simp only [hargs, codeExt]
+              rw [lookupCodeNoneOfCanonical s.code functionName args hlook]
+          | some triple =>
+              simp only [hargs, hlook] at h
+              exact absurd h.symm (itree_distinct.1 _ _)
+  | extCall functionName configuration configurationLength array arrayLength =>
+      exact extCallAux s res t functionName configuration configurationLength array
+        arrayLength h
+
+/-- HOL `mrec_Ret_evaluate` (`pan_itreeEquivProofScript.sml:1218`): when the
+interaction-tree semantics of a program is a `Ret` answer, the functional
+evaluator agrees with it at the same state, for every FFI state and with
+the caller's clock not decreasing. -/
+@[hol "cakeml/pancake/proofs/pan_itreeEquivProofScript.sml" "mrec_Ret_evaluate" 1218
+(words_as_type_indexed_bitvec)]
+theorem holMrecRetEvaluate {width : Nat} {σ : Type} [NeZero width]
+(p : ProgHOL width) (s : PanBStateFiniteExact width)
+(res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width) :
+hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s = ret (.inr (res, t)) →
+∃ k k' : Nat, ∀ ffi : HolFfiState σ,
+  PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi) p =
+    (res, extHOL t k' ffi) ∧
+    res ≠ some .timeOut ∧
+    (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧ k' ≤ k :=
+fun h => mrecRetEvaluateAux p s res t h
+
+end Flapjack

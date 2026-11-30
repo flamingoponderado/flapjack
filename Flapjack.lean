@@ -3840,6 +3840,7 @@ import Flapjack.Pancake.Semantics.PanItree.Trace
 import Flapjack.Pancake.Semantics.PanItree.Equiv
 import Flapjack.Pancake.Semantics.PanItree.Eval
 import Flapjack.Pancake.Semantics.PanItree.Defs
+import Flapjack.Pancake.Semantics.PanItree.EquivMrec
 import Flapjack.Pancake.Semantics.PanSem.TotalSteps
 import Flapjack.Pancake.Semantics.PanSem.ValueHOL
 import Flapjack.Pancake.Semantics.PanSem.StateExact
