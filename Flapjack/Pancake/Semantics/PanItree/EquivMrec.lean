@@ -1858,4 +1858,101 @@ private theorem holFunpowRetDecStep {width : Nat} {σ : Type} [NeZero width]
           rw [setVarExt, hEq1 ffi]
           rfl
 
+/-- A `Tau` step whose continuation passes the sub-program's answer straight
+    through: the sub-program's own `Tau` iteration fixes the evaluator's answer
+    at the same clock.  Used by the `If` arms and by the second stage of `Seq`. -/
+private theorem holFunpowRetIdStep {width : Nat} {σ : Type} [NeZero width]
+    (m : Nat)
+    (ih : ∀ n' : Nat, n' < m + 1 →
+      ∀ (p : ProgHOL width) (s : PanBStateFiniteExact width)
+        (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width),
+        hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s =
+          (tau^[n']) (ret (.inr (res, t))) →
+        MrecRetEvaluateResult σ p s res t)
+    (sub : ProgHOL width) (s : PanBStateFiniteExact width)
+    (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width)
+    (h : tau (holBind (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) sub s)
+        (fun a : PanItreePayload width =>
+          ret ((.inr (match a with
+            | .inl _ => (some .error, s)
+            | .inr answer => answer)) : PanItreePayload width))) =
+      tau ((tau^[m]) (ret (.inr (res, t))))) :
+    ∃ k1 k1' : Nat,
+      (∀ ffi : HolFfiState σ,
+        PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k1 ffi) sub =
+          (res, extHOL t k1' ffi)) ∧
+      k1' ≤ k1 ∧ res ≠ some .timeOut ∧
+      (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) := by
+  classical
+  have h2 := holTauInj h
+  obtain ⟨r, n', m2, hA, hk, hsum⟩ :=
+    holBindFunpowRet _ _ m ((.inr (res, t)) : PanItreePayload width) h2
+  obtain ⟨y, hy⟩ := holMrecFunpowRetINR sub s n' r hA
+  rw [hy] at hA hk
+  obtain ⟨k1, k1', hEq1, hle1, hne1, hffi1⟩ := ih n' (by omega) sub s y.1 y.2 hA
+  obtain ⟨result, state'⟩ := y
+  dsimp only at hk
+  have hrt := holRetEqTauIter _ m2 _ hk
+  simp only [Sum.inr.injEq] at hrt
+  obtain ⟨hres, ht⟩ := Prod.mk.inj hrt.symm
+  subst hres
+  subst ht
+  exact ⟨k1, k1', hEq1, hle1, hne1, hffi1⟩
+
+/-- The `If` arm of `mrec_FUNPOW_Ret_evaluate`: the chosen branch's `Tau`
+    iteration determines the evaluator's answer at the same clock. -/
+private theorem holFunpowRetIteStep {width : Nat} {σ : Type} [NeZero width]
+    (m : Nat)
+    (ih : ∀ n' : Nat, n' < m + 1 →
+      ∀ (p : ProgHOL width) (s : PanBStateFiniteExact width)
+        (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width),
+        hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s =
+          (tau^[n']) (ret (.inr (res, t))) →
+        MrecRetEvaluateResult σ p s res t)
+    (guard : ExpHOL width) (thenBranch elseBranch : ProgHOL width)
+    (s : PanBStateFiniteExact width) (res : Option (PanSemResultExact width))
+    (t : PanBStateFiniteExact width)
+    (h : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+        (ProgHOL.ite guard thenBranch elseBranch) s =
+      tau ((tau^[m]) (ret (.inr (res, t))))) :
+    MrecRetEvaluateResult σ (ProgHOL.ite guard thenBranch elseBranch) s res t := by
+  classical
+  rw [holMrecIf guard thenBranch elseBranch] at h
+  cases hE : evalBStateHOLFinite s guard with
+  | none =>
+      simp only [hE] at h
+      exact absurd h (holRetNeTauIter _ _ _)
+  | some v =>
+      simp only [hE] at h
+      cases v with
+      | val wv =>
+          cases wv with
+          | word bits =>
+              dsimp only at h
+              by_cases hz : bits = 0
+              · rw [if_neg (by simp [hz])] at h
+                obtain ⟨k1, k1', hEq1, hle1, hne1, hffi1⟩ :=
+                  holFunpowRetIdStep m ih elseBranch s res t h
+                refine ⟨k1, k1', ?_, hle1, hne1, hffi1⟩
+                intro ffi
+                simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_ite,
+                  evalExtClassical, hE]
+                rw [if_pos hz]
+                exact hEq1 ffi
+              · rw [if_pos hz] at h
+                obtain ⟨k1, k1', hEq1, hle1, hne1, hffi1⟩ :=
+                  holFunpowRetIdStep m ih thenBranch s res t h
+                refine ⟨k1, k1', ?_, hle1, hne1, hffi1⟩
+                intro ffi
+                simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_ite,
+                  evalExtClassical, hE]
+                rw [if_neg hz]
+                exact hEq1 ffi
+      | rStruct fields =>
+          dsimp only at h
+          exact absurd h (holRetNeTauIter _ _ _)
+      | nStruct nm fields =>
+          dsimp only at h
+          exact absurd h (holRetNeTauIter _ _ _)
+
 end Flapjack
