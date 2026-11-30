@@ -1781,4 +1781,81 @@ private theorem holEvalAddClock {width : Nat} {σ : Type} [NeZero width]
   rw [holExtWithClock, holExtWithClock] at h
   exact h
 
+/-! ### `mrec_FUNPOW_Ret_evaluate`, one private step per program arm
+
+The main theorem is a strong induction on the `Tau` count followed by a case
+split on the program.  Every recursive call in an arm is at a strictly smaller
+`Tau` count, so the arms only need the strong induction hypothesis; each arm is
+proved here as a private step taking that hypothesis as a parameter, so the
+arms can be landed and checked one at a time. -/
+
+/-- The conclusion of `mrec_FUNPOW_Ret_evaluate` at one program and state:
+a `Tau` iteration of an `INR` answer pins the functional evaluator's result for
+every FFI state, keeps the caller's clock, and rules out `TimeOut` and
+`FinalFFI` answers.  The conjunction order is HOL's. -/
+private def MrecRetEvaluateResult {width : Nat} (σ : Type) [NeZero width]
+    (p : ProgHOL width) (s : PanBStateFiniteExact width)
+    (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width) : Prop :=
+  ∃ k k' : Nat,
+    (∀ ffi : HolFfiState σ,
+      PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi) p =
+        (res, extHOL t k' ffi)) ∧
+    k' ≤ k ∧ res ≠ some .timeOut ∧ (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe))
+
+/-- The `Dec` arm of `mrec_FUNPOW_Ret_evaluate` (`pan_itreeEquivProofScript.sml:
+1251`): the body's `Tau` iteration determines the evaluator's answer at the
+same clock, with the declared variable restored. -/
+private theorem holFunpowRetDecStep {width : Nat} {σ : Type} [NeZero width]
+    (m : Nat)
+    (ih : ∀ n' : Nat, n' < m + 1 →
+      ∀ (p : ProgHOL width) (s : PanBStateFiniteExact width)
+        (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width),
+        hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s =
+          (tau^[n']) (ret (.inr (res, t))) →
+        MrecRetEvaluateResult σ p s res t)
+    (name : MlS) (shape : ShapeHOL) (initializer : ExpHOL width) (body : ProgHOL width)
+    (s : PanBStateFiniteExact width) (res : Option (PanSemResultExact width))
+    (t : PanBStateFiniteExact width)
+    (h : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+        (ProgHOL.dec name shape initializer body) s =
+      tau ((tau^[m]) (ret (.inr (res, t))))) :
+    MrecRetEvaluateResult σ (ProgHOL.dec name shape initializer body) s res t := by
+  classical
+  rw [holMrecDec name shape initializer body] at h
+  cases hE : evalBStateHOLFinite s initializer with
+  | none =>
+      simp only [hE] at h
+      exact absurd h (holRetNeTauIter _ _ _)
+  | some value =>
+      simp only [hE] at h
+      cases hs : shapeEqHOL (shapeOfHOLExact value) shape with
+      | false =>
+          simp only [hs] at h
+          exact absurd h (holRetNeTauIter _ _ _)
+      | true =>
+          simp only [hs, ite_true] at h
+          have h2 := holTauInj h
+          obtain ⟨r, n', m2, hA, hk, hsum⟩ :=
+            holBindFunpowRet _ _ m ((.inr (res, t)) : PanItreePayload width) h2
+          obtain ⟨y, hy⟩ := holMrecFunpowRetINR body (setVarBState name value s) n' r hA
+          rw [hy] at hA hk
+          obtain ⟨k1, k1', hEq1, hle1, hne1, hffi1⟩ :=
+            ih n' (by omega) body (setVarBState name value s) y.1 y.2 hA
+          obtain ⟨result, state'⟩ := y
+          dsimp only at hk
+          have hrt := holRetEqTauIter _ m2 _ hk
+          simp only [Sum.inr.injEq] at hrt
+          obtain ⟨hres, ht⟩ := Prod.mk.inj hrt.symm
+          subst hres
+          subst ht
+          refine ⟨k1, k1', ?_, hle1, hne1, hffi1⟩
+          intro ffi
+          have hsc : shapeEqHOL shape (shapeOfHOLExact value) = true := by
+            rw [holShapeEqComm]
+            exact hs
+          rw [PanSemStateFiniteExact.evaluateHOLFiniteState_dec_total]
+          simp only [evalExtClassical, hE, hsc, ite_true]
+          rw [setVarExt, hEq1 ffi]
+          rfl
+
 end Flapjack
