@@ -2106,4 +2106,148 @@ private theorem ffi_ofExact_memory_ffi {width : Nat} {σ : Type} [NeZero width]
         support).ffi = ffi := by
   rw [ofExact_update_memory_ffi]
 
+/-- Flapjack-specific β-generalisation of the tagged `mrec_ExtCall`: the same
+    handler tree at the caller's answer type, so that the `extCall` arm of
+    `evaluate_mrec_FUNPOW_Ret_io_events` can run at an arbitrary `β`.  HOL has
+    no declaration for this generalisation; the proof is the one of
+    `mrec_ExtCall`, whose scrutinees do not mention `β`. -/
+private theorem holMrecExtCallGen {width : Nat} [NeZero width] {β : Type}
+    (functionName : MlS) (configurationPtr configurationLength
+      arrayPointer arrayLength : ExpHOL width)
+    (state : PanBStateFiniteExact width) [DecidablePred state.memaddrs] :
+    hProgMrec (β := β)
+        (ProgHOL.extCall functionName configurationPtr configurationLength
+          arrayPointer arrayLength) state =
+      match (evalBStateHOLFinite state configurationPtr,
+          evalBStateHOLFinite state configurationLength,
+          evalBStateHOLFinite state arrayPointer,
+          evalBStateHOLFinite state arrayLength) with
+      | (some (.val (.word configurationAddress)), some (.val (.word configurationSize)),
+          some (.val (.word arrayAddress)), some (.val (.word arraySize))) =>
+          match (readBytearrayWordHOL (byteWidth := 8) configurationAddress
+                configurationSize.toNat
+                (@panMemLoadByteWord8HOL width _ state.memory state.memaddrs
+                  (fun a => Classical.propDecidable (state.memaddrs a)) state.be),
+              readBytearrayWordHOL (byteWidth := 8) arrayAddress arraySize.toNat
+                (@panMemLoadByteWord8HOL width _ state.memory state.memaddrs
+                  (fun a => Classical.propDecidable (state.memaddrs a)) state.be)) with
+          | (some configurationBytes, some arrayBytes) =>
+              if functionName.explode ≠ [] then
+                vis (HolFfiName.extCall functionName, configurationBytes, arrayBytes)
+                  (fun answer => tau (holMrec hProgStep (ret (.inr (match answer with
+                    | .inl (.inl outcome) =>
+                        (some (.finalFfi (HolFinalEvent.mk
+                          (HolFfiName.extCall functionName) configurationBytes
+                          arrayBytes outcome)), emptyLocalsBState state)
+                    | .inl (.inr newBytes) =>
+                        if newBytes.length = arrayBytes.length then
+                          (none, { state with memory :=
+                            (@panWriteBytearrayWord8HOL width _ arrayAddress newBytes
+                              state.memory state.memaddrs
+                              (fun a => Classical.propDecidable (state.memaddrs a))
+                              state.be) })
+                        else
+                          (some (.finalFfi (HolFinalEvent.mk
+                            (HolFfiName.extCall functionName) configurationBytes
+                            arrayBytes HolFfiOutcome.failed)),
+                            emptyLocalsBState state)
+                    | .inr _ => (some .error, state))))))
+              else
+                ret (.inr (none, { state with memory :=
+                  (@panWriteBytearrayWord8HOL width _ arrayAddress arrayBytes
+                    state.memory state.memaddrs
+                    (fun a => Classical.propDecidable (state.memaddrs a))
+                    state.be) }))
+          | (_, _) => ret (.inr (some .error, state))
+      | (_, _, _, _) => ret (.inr (some .error, state)) := by
+  rw [hProgMrec]
+  rw [show hProg (β := β)
+      (ProgHOL.extCall functionName configurationPtr configurationLength
+        arrayPointer arrayLength, state) =
+      hProgExtCall (resultWidth := width)
+        (β := Option (PanSemResultExact width) × PanBStateFiniteExact width)
+        (γ := ProgHOL width × PanBStateFiniteExact width) (δ := β)
+        functionName configurationPtr configurationLength
+        arrayPointer arrayLength state from rfl]
+  rw [hProgExtCall]
+  simp only [evalBStateHOLFinite_classical, holIteClassical]
+  cases h1 : @evalBStateHOLFinite width _ state
+      (fun a => Classical.propDecidable (state.memaddrs a)) configurationPtr with
+  | none => simp only [holMrec_simps_ret]
+  | some v1 =>
+      cases v1 with
+      | val w1 =>
+          cases w1 with
+          | word configurationAddress =>
+              cases h2 : @evalBStateHOLFinite width _ state
+                  (fun a => Classical.propDecidable (state.memaddrs a))
+                  configurationLength with
+              | none => simp only [holMrec_simps_ret]
+              | some v2 =>
+                  cases v2 with
+                  | val w2 =>
+                      cases w2 with
+                      | word configurationSize =>
+                          cases h3 : @evalBStateHOLFinite width _ state
+                              (fun a => Classical.propDecidable (state.memaddrs a))
+                              arrayPointer with
+                          | none => simp only [holMrec_simps_ret]
+                          | some v3 =>
+                              cases v3 with
+                              | val w3 =>
+                                  cases w3 with
+                                  | word arrayAddress =>
+                                      cases h4 : @evalBStateHOLFinite width _ state
+                                          (fun a => Classical.propDecidable
+                                            (state.memaddrs a)) arrayLength with
+                                      | none => simp only [holMrec_simps_ret]
+                                      | some v4 =>
+                                          cases v4 with
+                                          | val w4 =>
+                                              cases w4 with
+                                              | word arraySize =>
+                                                  simp only [readBytearrayWordHOL]
+                                                  cases hread1 : readBytearrayGenericHOL
+                                                      configurationAddress
+                                                      configurationSize.toNat
+                                                      (@panMemLoadByteWord8HOL width _
+                                                        state.memory state.memaddrs
+                                                        (fun a => Classical.propDecidable
+                                                          (state.memaddrs a)) state.be) with
+                                                  | none => simp only [holMrec_simps_ret]
+                                                  | some configurationBytes =>
+                                                      cases hread2 : readBytearrayGenericHOL
+                                                          arrayAddress
+                                                          arraySize.toNat
+                                                          (@panMemLoadByteWord8HOL width _
+                                                            state.memory state.memaddrs
+                                                            (fun a => Classical.propDecidable
+                                                              (state.memaddrs a)) state.be) with
+                                                      | none => simp only [holMrec_simps_ret]
+                                                      | some arrayBytes =>
+                                                          by_cases hn :
+                                                              functionName.explode ≠ []
+                                                          · simp only [if_pos hn,
+                                                              holMrec_simps_vis_inr]
+                                                            unfold hProgStep
+                                                            congr 1
+                                                            funext x
+                                                            cases x with
+                                                            | inl y =>
+                                                                cases y with
+                                                                | inl o => rfl
+                                                                | inr nb =>
+                                                                    rfl
+                                                            | inr v => rfl
+                                                          · simp only [if_neg hn,
+                                                              holMrec_simps_ret]
+                                          | rStruct _ => simp only [holMrec_simps_ret]
+                                          | nStruct _ _ => simp only [holMrec_simps_ret]
+                              | rStruct _ => simp only [holMrec_simps_ret]
+                              | nStruct _ _ => simp only [holMrec_simps_ret]
+                  | rStruct _ => simp only [holMrec_simps_ret]
+                  | nStruct _ _ => simp only [holMrec_simps_ret]
+      | rStruct _ => simp only [holMrec_simps_ret]
+      | nStruct _ _ => simp only [holMrec_simps_ret]
+
 end Flapjack
