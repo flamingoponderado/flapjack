@@ -62,13 +62,13 @@ theorem holLfiniteLappendEqNil {α : Type} {ll : HolLList α} (hfin : LFinite ll
     rw [h]
     exact lappendHOL_nil_2nd ll
 
-/-- HOL `pan_itreeEquivProofScript.sml:3135` `evaluate_to_itree`: the trace of the
-    itree evaluator on a program and its starting bstate equals the trace of the
-    `mrec_sem` tree. This is the `evaluate_behaviour_def`/`itree_behaviour_def`
-    bridge: the itree side is `unfold` of the program's mrec tree. -/
-@[hol "cakeml/pancake/proofs/pan_itreeEquivProofScript.sml" "evaluate_to_itree" 3135
+/-- HOL `pan_itreePropsScript.sml:512` `trace_prefix0_eq_trace_prefix`: the trace of
+    the itree evaluator on a program and its starting bstate equals the trace of the
+    `mrec h_prog (h_prog (p,s))` tree. (HOL's `evaluate_to_itree` restates this for
+    `evaluate_behaviour`/`itree_behaviour`; that statement is still unported.) -/
+@[hol "cakeml/pancake/semantics/pan_itreePropsScript.sml" "trace_prefix0_eq_trace_prefix" 512
   (words_as_type_indexed_bitvec)]
-theorem holEvaluateToItree {σ : Type} {width : Nat} [NeZero width]
+theorem holTracePrefix0EqTracePrefix {σ : Type} {width : Nat} [NeZero width]
     (fs : HolFst σ) (p : ProgHOL width) (s : PanBStateFiniteExact width) :
     holTracePrefix0 fs (hProgItreeEvaluate p s) =
       holTracePrefix fs (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s) := by
