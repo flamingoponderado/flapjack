@@ -1836,4 +1836,230 @@ private theorem mrecFunpowRetP_shMemStore {width : Nat} {σ β : Type} [NeZero w
           simp only [holMrec_simps_ret]
           rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
 
+/-- The `shMemLoad` arm: an `FFI_return` from the shared-memory read changes the
+    FFI event list, contradicting the unchanged-event hypothesis; `FFI_final`
+    contradicts the no-`FinalFFI` hypothesis; every failed match returns the
+    original state and takes `n = 0`. -/
+private theorem mrecFunpowRetP_shMemLoad {width : Nat} {σ β : Type} [NeZero width]
+    (operation : OpSize) (kind : VarKind) (name : MlS)
+    (address : ExpHOL width) (s : PanSemStateFiniteExact width σ) :
+    MrecFunpowRetP (width := width) (σ := σ) β
+      (.shMemLoad operation kind name address, s) := by
+  classical
+  unfold MrecFunpowRetP
+  intro res t s' k ffi hEval hExt hIo hFfi hTimeout
+  rw [hExt] at hEval
+  rw [evaluateHOLFiniteState_shMemLoad_source] at hEval
+  dsimp only at hEval
+  rw [evalHOLFinite_eq_toExact] at hEval
+  rw [evalExtClassicalMemaddrs s' k ffi address] at hEval
+  rw [show PanSemStateFiniteExact.lookupKvarHOLFinite kind name (extHOL s' k ffi) =
+      lookupKvarBState kind name s' from rfl] at hEval
+  cases hd : @evalBStateHOLFinite width ‹NeZero width› s'
+      (fun a => Classical.propDecidable (s'.memaddrs a)) address with
+  | none =>
+      simp only [hd] at hEval
+      have hres := (Prod.mk.inj hEval).1
+      have ht := (Prod.mk.inj hEval).2
+      rw [← ht]
+      refine ⟨0, ?_⟩
+      rw [Function.iterate_zero_apply]
+      rw [hProgMrec]
+      rw [show hProg (β := β) (ProgHOL.shMemLoad operation kind name address, s') =
+          hProgShMemLoad (eventWidth := 8) operation kind name address s' from rfl]
+      rw [hProgShMemLoad]
+      simp only [holIteClassical]
+      simp only [hd]
+      simp only [holMrec_simps_ret]
+      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+      rw [← hres]
+  | some d =>
+      cases d with
+      | val v =>
+          cases v with
+          | word addr =>
+              cases hk : lookupKvarBState kind name s' with
+              | none =>
+                  simp only [hd, hk] at hEval
+                  have hres := (Prod.mk.inj hEval).1
+                  have ht := (Prod.mk.inj hEval).2
+                  rw [← ht]
+                  refine ⟨0, ?_⟩
+                  rw [Function.iterate_zero_apply]
+                  rw [hProgMrec]
+                  rw [show hProg (β := β) (ProgHOL.shMemLoad operation kind name address, s') =
+                      hProgShMemLoad (eventWidth := 8) operation kind name address s'
+                      from rfl]
+                  rw [hProgShMemLoad]
+                  simp only [holIteClassical]
+                  simp only [hd, hk]
+                  simp only [holMrec_simps_ret]
+                  rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+                  rw [← hres]
+              | some kv =>
+                  cases kv with
+                  | val wv =>
+                      cases wv with
+                      | word w =>
+                          simp only [hd, hk] at hEval
+                          by_cases hnb : nbOpHOL operation = 0
+                          · by_cases hm : (extHOL s' k ffi).shMemaddrs addr
+                            · cases hc : callFFIHOL (extHOL s' k ffi).ffi
+                                  (.sharedMem HolShmemOp.mappedRead)
+                                  [BitVec.ofNat 8 (nbOpHOL operation)]
+                                  (panWordToBytesHOL addr false) with
+                              | ret newFfi newBytes =>
+                                  unfold shMemLoadHOLFiniteExact at hEval
+                                  rw [if_pos hnb, if_pos hm] at hEval
+                                  simp only [hc] at hEval
+                                  have ht := (Prod.mk.inj hEval).2
+                                  have htffi : t.ffi.ioEvents = newFfi.ioEvents := by
+                                    rw [← ht]
+                                    rfl
+                                  rw [htffi] at hIo
+                                  exact absurd hIo (callFFIHOL_ret_ioEvents_ne _ newFfi
+                                    _ _ _ newBytes hc (by
+                                      intro h
+                                      cases h))
+                              | final event =>
+                                  unfold shMemLoadHOLFiniteExact at hEval
+                                  rw [if_pos hnb, if_pos hm] at hEval
+                                  simp only [hc] at hEval
+                                  have hres := (Prod.mk.inj hEval).1
+                                  exact absurd hres.symm (hFfi event)
+                            · unfold shMemLoadHOLFiniteExact at hEval
+                              rw [if_pos hnb, if_neg hm] at hEval
+                              have hres := (Prod.mk.inj hEval).1
+                              have ht := (Prod.mk.inj hEval).2
+                              rw [← ht]
+                              refine ⟨0, ?_⟩
+                              rw [Function.iterate_zero_apply]
+                              rw [hProgMrec]
+                              rw [show hProg (β := β)
+                                  (ProgHOL.shMemLoad operation kind name address, s') =
+                                  hProgShMemLoad (eventWidth := 8) operation kind name address
+                                    s' from rfl]
+                              rw [hProgShMemLoad]
+                              simp only [holIteClassical]
+                              simp only [hd, hk]
+                              rw [show s'.shMemaddrs addr =
+                                (extHOL s' k ffi).shMemaddrs addr from rfl]
+                              rw [if_pos hnb, if_neg hm]
+                              simp only [holMrec_simps_ret]
+                              rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+                              rw [← hres]
+                          · by_cases hm : (extHOL s' k ffi).shMemaddrs (panByteAlignHOL addr)
+                            · cases hc : callFFIHOL (extHOL s' k ffi).ffi
+                                  (.sharedMem HolShmemOp.mappedRead)
+                                  [BitVec.ofNat 8 (nbOpHOL operation)]
+                                  (panWordToBytesHOL addr false) with
+                              | ret newFfi newBytes =>
+                                  unfold shMemLoadHOLFiniteExact at hEval
+                                  rw [if_neg hnb, if_pos hm] at hEval
+                                  simp only [hc] at hEval
+                                  have ht := (Prod.mk.inj hEval).2
+                                  have htffi : t.ffi.ioEvents = newFfi.ioEvents := by
+                                    rw [← ht]
+                                    rfl
+                                  rw [htffi] at hIo
+                                  exact absurd hIo (callFFIHOL_ret_ioEvents_ne _ newFfi
+                                    _ _ _ newBytes hc (by
+                                      intro h
+                                      cases h))
+                              | final event =>
+                                  unfold shMemLoadHOLFiniteExact at hEval
+                                  rw [if_neg hnb, if_pos hm] at hEval
+                                  simp only [hc] at hEval
+                                  have hres := (Prod.mk.inj hEval).1
+                                  exact absurd hres.symm (hFfi event)
+                            · unfold shMemLoadHOLFiniteExact at hEval
+                              rw [if_neg hnb, if_neg hm] at hEval
+                              have hres := (Prod.mk.inj hEval).1
+                              have ht := (Prod.mk.inj hEval).2
+                              rw [← ht]
+                              refine ⟨0, ?_⟩
+                              rw [Function.iterate_zero_apply]
+                              rw [hProgMrec]
+                              rw [show hProg (β := β)
+                                  (ProgHOL.shMemLoad operation kind name address, s') =
+                                  hProgShMemLoad (eventWidth := 8) operation kind name address
+                                    s' from rfl]
+                              rw [hProgShMemLoad]
+                              simp only [holIteClassical]
+                              simp only [hd, hk]
+                              rw [show s'.shMemaddrs (panByteAlignHOL addr) =
+                                (extHOL s' k ffi).shMemaddrs (panByteAlignHOL addr) from rfl]
+                              rw [if_neg hnb, if_neg hm]
+                              simp only [holMrec_simps_ret]
+                              rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+                              rw [← hres]
+                  | rStruct fields =>
+                      simp only [hd, hk] at hEval
+                      have hres := (Prod.mk.inj hEval).1
+                      have ht := (Prod.mk.inj hEval).2
+                      rw [← ht]
+                      refine ⟨0, ?_⟩
+                      rw [Function.iterate_zero_apply]
+                      rw [hProgMrec]
+                      rw [show hProg (β := β)
+                          (ProgHOL.shMemLoad operation kind name address, s') =
+                          hProgShMemLoad (eventWidth := 8) operation kind name address s'
+                          from rfl]
+                      rw [hProgShMemLoad]
+                      simp only [holIteClassical]
+                      simp only [hd, hk]
+                      simp only [holMrec_simps_ret]
+                      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+                      rw [← hres]
+                  | nStruct name' fields =>
+                      simp only [hd, hk] at hEval
+                      have hres := (Prod.mk.inj hEval).1
+                      have ht := (Prod.mk.inj hEval).2
+                      rw [← ht]
+                      refine ⟨0, ?_⟩
+                      rw [Function.iterate_zero_apply]
+                      rw [hProgMrec]
+                      rw [show hProg (β := β)
+                          (ProgHOL.shMemLoad operation kind name address, s') =
+                          hProgShMemLoad (eventWidth := 8) operation kind name address s'
+                          from rfl]
+                      rw [hProgShMemLoad]
+                      simp only [holIteClassical]
+                      simp only [hd, hk]
+                      simp only [holMrec_simps_ret]
+                      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+                      rw [← hres]
+      | rStruct fields =>
+          simp only [hd] at hEval
+          have hres := (Prod.mk.inj hEval).1
+          have ht := (Prod.mk.inj hEval).2
+          rw [← ht]
+          refine ⟨0, ?_⟩
+          rw [Function.iterate_zero_apply]
+          rw [hProgMrec]
+          rw [show hProg (β := β) (ProgHOL.shMemLoad operation kind name address, s') =
+              hProgShMemLoad (eventWidth := 8) operation kind name address s' from rfl]
+          rw [hProgShMemLoad]
+          simp only [holIteClassical]
+          simp only [hd]
+          simp only [holMrec_simps_ret]
+          rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+          rw [← hres]
+      | nStruct name' fields =>
+          simp only [hd] at hEval
+          have hres := (Prod.mk.inj hEval).1
+          have ht := (Prod.mk.inj hEval).2
+          rw [← ht]
+          refine ⟨0, ?_⟩
+          rw [Function.iterate_zero_apply]
+          rw [hProgMrec]
+          rw [show hProg (β := β) (ProgHOL.shMemLoad operation kind name address, s') =
+              hProgShMemLoad (eventWidth := 8) operation kind name address s' from rfl]
+          rw [hProgShMemLoad]
+          simp only [holIteClassical]
+          simp only [hd]
+          simp only [holMrec_simps_ret]
+          rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+          rw [← hres]
+
 end Flapjack
