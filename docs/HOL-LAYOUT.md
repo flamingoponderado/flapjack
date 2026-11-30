@@ -205,6 +205,7 @@ the cited name occurs in one of the two syntactic forms.
 | `misc/miscScript.sml` (`opt_bind`) | `Flapjack/Misc/OptBind.lean` |
 | `misc/miscScript.sml` (`make_even`) | `Flapjack/Misc/MakeEven.lean` |
 | `misc/miscScript.sml` (`toAList_domain`) | `Flapjack/Misc/Sptree/ToAList.lean` |
+| `misc/miscScript.sml` (`copy_shape_def`, `lookup_copy_shape`, `eq_shape_IMP_domain`) | `Flapjack/Misc/Sptree/CopyShape.lean` |
 | `misc/miscScript.sml` (`lookup_vars`) | `Flapjack/Misc/LookupVars.lean` |
 | `compiler/backend/proofs/lab_filterProofScript.sml` | `Flapjack/Compiler/Backend/LabFilter/Proofs.lean` (submodules in `LabFilter/Proofs/`) |
 | `compiler/backend/proofs/lab_to_targetProofScript.sml` | `Flapjack/Compiler/Backend/LabToTarget/` (code similarity and structural preservation; `ShareMemDomain.lean` share_mem_domain_code_rel, `ShareMemState.lean` share_mem_state_rel) |

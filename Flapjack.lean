@@ -4577,6 +4577,7 @@ import Flapjack.Misc.MapKeysBij
 import Flapjack.Misc.Tokens
 import Flapjack.Misc.Itree
 import Flapjack.Misc.Sptree.Range
+import Flapjack.Misc.Sptree.CopyShape
 import Flapjack.Misc.Sptree.RangeDelete
 import Flapjack.Misc.Sptree.EqShape
 import Flapjack.Misc.Sptree.SubsptDelete

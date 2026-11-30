@@ -445,3 +445,8 @@ val _ = emit_exported "MOD_MINUS_typed" "MOD_MINUS";
 val _ = emit_exported "v2w_sing_typed" "v2w_sing";
 (* FOLDR_FUNPOW: right fold of a constant function is FUNPOW *)
 val _ = emit_exported "FOLDR_FUNPOW_typed" "FOLDR_FUNPOW";
+
+(* copy_shape family *)
+val _ = emit_exported "copy_shape_def_typed" "copy_shape_def";
+val _ = emit_exported "eq_shape_IMP_domain_typed" "eq_shape_IMP_domain";
+val _ = emit_exported "lookup_copy_shape_typed" "lookup_copy_shape";
