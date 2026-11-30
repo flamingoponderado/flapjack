@@ -2057,4 +2057,288 @@ private theorem holFunpowRetSeqStep {width : Nat} {σ : Type} [NeZero width]
           rw [Function.iterate_succ_apply'] at hk
           exact absurd hk.symm (holTauNeRet _ _)
 
+/-- The evaluator prologue of a `While` step at the nonzero clock `k + 1`: the
+    guard word is nonzero, the loop state's clock is nonzero, and the body runs
+    from the `dec_clock` of the loop state, which is `k`. -/
+private theorem holWhileEvalPrologue {width : Nat} {σ : Type} [NeZero width]
+    (guard : ExpHOL width) (body : ProgHOL width) (s : PanBStateFiniteExact width)
+    (bits : BitVec width) (k : Nat) (ffi : HolFfiState σ)
+    (hE : @evalBStateHOLFinite width ‹NeZero width› s
+      (fun a => Classical.propDecidable (s.memaddrs a)) guard =
+      some (.val (.word bits) : ValueHOL width))
+    (hz : bits ≠ 0) :
+    PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s (k + 1) ffi)
+        (ProgHOL.while guard body) =
+      (let entry := extHOL s k ffi
+       let bodyOutput := PanSemStateFiniteExact.evaluateHOLFiniteState entry body
+       let fixed := PanSemStateFiniteExact.fixClockHOLFinite entry bodyOutput
+       match bodyOutput.1 with
+       | none => PanSemStateFiniteExact.evaluateHOLFiniteState fixed.2
+           (ProgHOL.while guard body)
+       | some .continue => PanSemStateFiniteExact.evaluateHOLFiniteState fixed.2
+           (ProgHOL.while guard body)
+       | some .break => (none, fixed.2)
+       | some result => (some result, fixed.2)) := by
+  rw [PanSemStateFiniteExact.evaluateHOLFiniteState_while_total,
+    evalHOLFiniteExtClassical, hE]
+  dsimp only
+  rw [if_pos hz]
+  rw [if_neg (by simp [extHOL])]
+  rw [decClockExt, Nat.add_sub_cancel]
+  rfl
+
+/-- The `While` arm of `mrec_FUNPOW_Ret_evaluate`: the guard decides between the
+    immediate `Ret` answer and a body step whose answer either leaves the loop or
+    recurses at a smaller `Tau` count.  The loop's evaluator needs a nonzero
+    clock, so the outer clock is the body's start clock plus one. -/
+private theorem holFunpowRetWhileStep {width : Nat} {σ : Type} [NeZero width]
+    (m : Nat)
+    (ih : ∀ n' : Nat, n' < m + 1 →
+      ∀ (p : ProgHOL width) (s : PanBStateFiniteExact width)
+        (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width),
+        hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s =
+          (tau^[n']) (ret (.inr (res, t))) →
+        MrecRetEvaluateResult σ p s res t)
+    (guard : ExpHOL width) (body : ProgHOL width) (s : PanBStateFiniteExact width)
+    (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width)
+    (h : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) (ProgHOL.while guard body) s =
+      tau ((tau^[m]) (ret (.inr (res, t))))) :
+    MrecRetEvaluateResult σ (ProgHOL.while guard body) s res t := by
+  classical
+  rw [holMrecWhile guard body] at h
+  cases hE : evalBStateHOLFinite s guard with
+  | none =>
+      simp only [hE] at h
+      exact absurd h (holRetNeTauIter _ _ _)
+  | some v =>
+      simp only [hE] at h
+      cases v with
+      | val wv =>
+          cases wv with
+          | word bits =>
+              dsimp only at h
+              by_cases hz : bits = 0
+              · rw [if_pos hz] at h
+                exact absurd h (holRetNeTauIter _ _ _)
+              · rw [if_neg hz] at h
+                have h2 := holTauInj h
+                obtain ⟨r, n', m2, hA, hk, hsum⟩ :=
+                  holBindFunpowRet _ _ m ((.inr (res, t)) : PanItreePayload width) h2
+                obtain ⟨y, hy⟩ := holMrecFunpowRetINR body s n' r hA
+                rw [hy] at hA hk
+                obtain ⟨k1, k1', hEq1, hle1, hne1, hffi1⟩ :=
+                  ih n' (by omega) body s y.1 y.2 hA
+                obtain ⟨result, state'⟩ := y
+                dsimp only at hk
+                cases result with
+                | none =>
+                    dsimp only at hk
+                    cases m2 with
+                    | zero =>
+                        rw [Function.iterate_zero_apply] at hk
+                        exact absurd hk (holTauNeRet _ _)
+                    | succ j =>
+                        rw [Function.iterate_succ_apply'] at hk
+                        have h3 := holTauInj hk
+                        obtain ⟨k2, k2', hEq2, hle2, hne2, hffi2⟩ :=
+                          ih j (by omega) (ProgHOL.while guard body) state' res t h3
+                        by_cases hcase : k1' ≤ k2
+                        · obtain ⟨c, rfl⟩ : ∃ c, k2 = k1' + c := ⟨k2 - k1', by omega⟩
+                          refine ⟨k1 + c + 1, k2', ?_, by omega, hne2, hffi2⟩
+                          intro ffi
+                          have hb := holEvalAddClock body s none state' k1 k1' c (by simp) hEq1 ffi
+                          rw [holWhileEvalPrologue guard body s bits (k1 + c) ffi hE hz]
+                          dsimp only
+                          rw [hb]
+                          dsimp only
+                          have hfix := holFixClockOfLe
+                            (β := Option (PanSemResultExact width))
+                            (extHOL s (k1 + c) ffi) none
+                            (extHOL state' (k1' + c) ffi) (by
+                              show k1' + c ≤ k1 + c
+                              omega)
+                          rw [hfix]
+                          dsimp only
+                          exact hEq2 ffi
+                        · have hk2le : k2 ≤ k1' := by omega
+                          refine ⟨k1 + 1, k2' + (k1' - k2), ?_, by omega, hne2, hffi2⟩
+                          intro ffi
+                          rw [holWhileEvalPrologue guard body s bits k1 ffi hE hz]
+                          dsimp only
+                          rw [hEq1 ffi]
+                          dsimp only
+                          have hfix := holFixClockOfLe
+                            (β := Option (PanSemResultExact width))
+                            (extHOL s k1 ffi) none
+                            (extHOL state' k1' ffi) hle1
+                          rw [hfix]
+                          dsimp only
+                          have h2' := holEvalAddClock (ProgHOL.while guard body) state' res t
+                            k2 k2' (k1' - k2) hne2 hEq2 ffi
+                          rw [show k2 + (k1' - k2) = k1' by omega] at h2'
+                          exact h2'
+                | some r' =>
+                    cases r' with
+                    | «break» =>
+                        dsimp only at hk
+                        have hrt := holRetEqTauIter
+                          (Sum.inr ((none, state') :
+                            Option (PanSemResultExact width) × PanBStateFiniteExact width))
+                          m2 (Sum.inr (res, t) : PanItreePayload width) hk
+                        simp only [Sum.inr.injEq] at hrt
+                        obtain ⟨hres, ht⟩ := Prod.mk.inj hrt
+                        subst hres
+                        subst ht
+                        refine ⟨k1 + 1, k1', ?_, by omega, by simp, by simp⟩
+                        intro ffi
+                        rw [holWhileEvalPrologue guard body s bits k1 ffi hE hz]
+                        dsimp only
+                        rw [hEq1 ffi]
+                        dsimp only
+                        have hfix := holFixClockOfLe
+                          (β := Option (PanSemResultExact width))
+                          (extHOL s k1 ffi) (some PanSemResultExact.break)
+                          (extHOL state' k1' ffi) hle1
+                        rw [hfix]
+                    | «continue» =>
+                        cases m2 with
+                        | zero =>
+                            rw [Function.iterate_zero_apply] at hk
+                            exact absurd hk (holTauNeRet _ _)
+                        | succ j =>
+                            rw [Function.iterate_succ_apply'] at hk
+                            have h3 := holTauInj hk
+                            obtain ⟨k2, k2', hEq2, hle2, hne2, hffi2⟩ :=
+                              ih j (by omega) (ProgHOL.while guard body) state' res t h3
+                            by_cases hcase : k1' ≤ k2
+                            · obtain ⟨c, rfl⟩ : ∃ c, k2 = k1' + c := ⟨k2 - k1', by omega⟩
+                              refine ⟨k1 + c + 1, k2', ?_, by omega, hne2, hffi2⟩
+                              intro ffi
+                              have hb := holEvalAddClock body s
+                                (some PanSemResultExact.continue) state'
+                                k1 k1' c (by simp) hEq1 ffi
+                              rw [holWhileEvalPrologue guard body s bits (k1 + c) ffi hE hz]
+                              dsimp only
+                              rw [hb]
+                              dsimp only
+                              have hfix := holFixClockOfLe
+                                (β := Option (PanSemResultExact width))
+                                (extHOL s (k1 + c) ffi)
+                                (some PanSemResultExact.continue)
+                                (extHOL state' (k1' + c) ffi) (by
+                                  show k1' + c ≤ k1 + c
+                                  omega)
+                              rw [hfix]
+                              dsimp only
+                              exact hEq2 ffi
+                            · have hk2le : k2 ≤ k1' := by omega
+                              refine ⟨k1 + 1, k2' + (k1' - k2), ?_, by omega, hne2, hffi2⟩
+                              intro ffi
+                              rw [holWhileEvalPrologue guard body s bits k1 ffi hE hz]
+                              dsimp only
+                              rw [hEq1 ffi]
+                              dsimp only
+                              have hfix := holFixClockOfLe
+                                (β := Option (PanSemResultExact width))
+                                (extHOL s k1 ffi)
+                                (some PanSemResultExact.continue)
+                                (extHOL state' k1' ffi) hle1
+                              rw [hfix]
+                              dsimp only
+                              have h2' := holEvalAddClock (ProgHOL.while guard body) state' res t
+                                k2 k2' (k1' - k2) hne2 hEq2 ffi
+                              rw [show k2 + (k1' - k2) = k1' by omega] at h2'
+                              exact h2'
+                    | error =>
+                        dsimp only at hk
+                        have hrt := holRetEqTauIter
+                          (Sum.inr ((some PanSemResultExact.error, state') :
+                            Option (PanSemResultExact width) × PanBStateFiniteExact width))
+                          m2 (Sum.inr (res, t) : PanItreePayload width) hk
+                        simp only [Sum.inr.injEq] at hrt
+                        obtain ⟨hres, ht⟩ := Prod.mk.inj hrt
+                        subst hres
+                        subst ht
+                        refine ⟨k1 + 1, k1', ?_, by omega, by simp, by simp⟩
+                        intro ffi
+                        rw [holWhileEvalPrologue guard body s bits k1 ffi hE hz]
+                        dsimp only
+                        rw [hEq1 ffi]
+                        dsimp only
+                        have hfix := holFixClockOfLe
+                          (β := Option (PanSemResultExact width))
+                          (extHOL s k1 ffi) (some PanSemResultExact.error)
+                          (extHOL state' k1' ffi) hle1
+                        rw [hfix]
+                    | timeOut =>
+                        dsimp only at hk
+                        have hrt := holRetEqTauIter
+                          (Sum.inr ((some PanSemResultExact.timeOut, state') :
+                            Option (PanSemResultExact width) × PanBStateFiniteExact width))
+                          m2 (Sum.inr (res, t) : PanItreePayload width) hk
+                        simp only [Sum.inr.injEq] at hrt
+                        obtain ⟨hres, ht⟩ := Prod.mk.inj hrt
+                        subst hres
+                        subst ht
+                        exact absurd rfl hne1
+                    | returned v =>
+                        dsimp only at hk
+                        have hrt := holRetEqTauIter
+                          (Sum.inr ((some (PanSemResultExact.returned v), state') :
+                            Option (PanSemResultExact width) × PanBStateFiniteExact width))
+                          m2 (Sum.inr (res, t) : PanItreePayload width) hk
+                        simp only [Sum.inr.injEq] at hrt
+                        obtain ⟨hres, ht⟩ := Prod.mk.inj hrt
+                        subst hres
+                        subst ht
+                        refine ⟨k1 + 1, k1', ?_, by omega, by simp, by simp⟩
+                        intro ffi
+                        rw [holWhileEvalPrologue guard body s bits k1 ffi hE hz]
+                        dsimp only
+                        rw [hEq1 ffi]
+                        dsimp only
+                        have hfix := holFixClockOfLe
+                          (β := Option (PanSemResultExact width))
+                          (extHOL s k1 ffi) (some (PanSemResultExact.returned v))
+                          (extHOL state' k1' ffi) hle1
+                        rw [hfix]
+                    | exception i v =>
+                        dsimp only at hk
+                        have hrt := holRetEqTauIter
+                          (Sum.inr ((some (PanSemResultExact.exception i v), state') :
+                            Option (PanSemResultExact width) × PanBStateFiniteExact width))
+                          m2 (Sum.inr (res, t) : PanItreePayload width) hk
+                        simp only [Sum.inr.injEq] at hrt
+                        obtain ⟨hres, ht⟩ := Prod.mk.inj hrt
+                        subst hres
+                        subst ht
+                        refine ⟨k1 + 1, k1', ?_, by omega, by simp, by simp⟩
+                        intro ffi
+                        rw [holWhileEvalPrologue guard body s bits k1 ffi hE hz]
+                        dsimp only
+                        rw [hEq1 ffi]
+                        dsimp only
+                        have hfix := holFixClockOfLe
+                          (β := Option (PanSemResultExact width))
+                          (extHOL s k1 ffi) (some (PanSemResultExact.exception i v))
+                          (extHOL state' k1' ffi) hle1
+                        rw [hfix]
+                    | finalFfi fe =>
+                        dsimp only at hk
+                        have hrt := holRetEqTauIter
+                          (Sum.inr ((some (PanSemResultExact.finalFfi fe), state') :
+                            Option (PanSemResultExact width) × PanBStateFiniteExact width))
+                          m2 (Sum.inr (res, t) : PanItreePayload width) hk
+                        simp only [Sum.inr.injEq] at hrt
+                        obtain ⟨hres, ht⟩ := Prod.mk.inj hrt
+                        subst hres
+                        subst ht
+                        exact absurd rfl (hffi1 fe)
+      | rStruct fields =>
+          dsimp only at h
+          exact absurd h (holRetNeTauIter _ _ _)
+      | nStruct nm fields =>
+          dsimp only at h
+          exact absurd h (holRetNeTauIter _ _ _)
+
 end Flapjack
