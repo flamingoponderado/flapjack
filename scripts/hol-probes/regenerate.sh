@@ -2418,6 +2418,9 @@ run_probe pan_itree_defs_typed_probeScript.sml pan_itree_defs_typed_probe.out \
   ext_normalise_typed bst_normalise_typed ext_bst_id_typed bst_ext_id_typed \
   eval_ext_typed opt_mmap_eval_ext_typed eval_bst_typed \
   opt_mmap_eval_bst_typed eval_eq_typed \
+  empty_locals_defs_typed set_var_defs_typed set_global_defs_typed \
+  set_kvar_defs_typed lookup_kvar_defs_typed is_valid_value_defs_typed \
+  kvar_defs2_typed \
   "$cake_dir/pancake/semantics/pan_itreeSemScript.sml"
 run_probe pan_itree_props_typed_probeScript.sml pan_itree_props_typed_probe.out \
   ltree_FUNPOW_Tau_typed ltree_not_Vis_typed ltree_spin_typed \
