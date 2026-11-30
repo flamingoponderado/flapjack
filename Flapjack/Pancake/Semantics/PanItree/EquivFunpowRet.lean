@@ -405,4 +405,349 @@ private theorem mrecFunpowRetP_primitive {width : Nat} {σ β : Type} [NeZero wi
                 Bool.false_eq_true, ite_false]
               rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
 
+/-- The `store` arm: the destination must be a word and the source a word;
+    a successful write updates memory, every other case answers `Error`, and
+    no case touches the FFI event list, so `n = 0`. -/
+private theorem mrecFunpowRetP_store {width : Nat} {σ β : Type} [NeZero width]
+    (destination source : ExpHOL width) (s : PanSemStateFiniteExact width σ) :
+    MrecFunpowRetP (width := width) (σ := σ) β (.store destination source, s) := by
+  classical
+  unfold MrecFunpowRetP
+  intro res t s' k ffi hEval hExt hIo hFfi hTimeout
+  rw [hExt] at hEval
+  rw [PanSemStateFiniteExact.evaluateHOLFiniteState_store] at hEval
+  rw [evalExtClassicalMemaddrs s' k ffi destination] at hEval
+  cases hd : @evalBStateHOLFinite width ‹NeZero width› s'
+      (fun a => Classical.propDecidable (s'.memaddrs a)) destination with
+  | none =>
+      simp only [hd] at hEval
+      have hres := (Prod.mk.inj hEval).1
+      have ht := (Prod.mk.inj hEval).2
+      subst hres
+      rw [← ht]
+      refine ⟨0, ?_⟩
+      rw [Function.iterate_zero_apply]
+      rw [holMrecStore (β := β) destination source s']
+      simp only [hd]
+      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+  | some d =>
+      cases d with
+      | val v =>
+          cases v with
+          | word address =>
+              rw [evalExtClassicalMemaddrs s' k ffi source] at hEval
+              cases hs : @evalBStateHOLFinite width ‹NeZero width› s'
+                  (fun a => Classical.propDecidable (s'.memaddrs a)) source with
+              | none =>
+                  simp only [hd, hs] at hEval
+                  have hres := (Prod.mk.inj hEval).1
+                  have ht := (Prod.mk.inj hEval).2
+                  subst hres
+                  rw [← ht]
+                  refine ⟨0, ?_⟩
+                  rw [Function.iterate_zero_apply]
+                  rw [holMrecStore (β := β) destination source s']
+                  simp only [hd, hs]
+                  rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+              | some value =>
+                  simp only [hd, hs] at hEval
+                  rw [memStoresExt s' k ffi address (flattenHOL value)] at hEval
+                  cases hm : @panMemStoresHOL width ‹NeZero width› address
+                      (flattenHOL value) s'.memaddrs
+                      (fun a => Classical.propDecidable (s'.memaddrs a)) s'.memory with
+                  | none =>
+                      simp only [hm] at hEval
+                      have hres := (Prod.mk.inj hEval).1
+                      have ht := (Prod.mk.inj hEval).2
+                      subst hres
+                      rw [← ht]
+                      refine ⟨0, ?_⟩
+                      rw [Function.iterate_zero_apply]
+                      rw [holMrecStore (β := β) destination source s']
+                      simp only [hd, hs, hm]
+                      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+                  | some memory =>
+                      simp only [hm] at hEval
+                      have hres := (Prod.mk.inj hEval).1
+                      have ht := (Prod.mk.inj hEval).2
+                      subst hres
+                      have ht' : t = { extHOL s' k ffi with memory := memory } := ht.symm
+                      rw [ht']
+                      refine ⟨0, ?_⟩
+                      rw [Function.iterate_zero_apply]
+                      rw [holMrecStore (β := β) destination source s']
+                      simp only [hd, hs, hm]
+                      rw [(holBstExtId s' k ffi s'.locals memory k ffi).2.2.2.1]
+      | rStruct fields =>
+          simp only [hd] at hEval
+          have hres := (Prod.mk.inj hEval).1
+          have ht := (Prod.mk.inj hEval).2
+          subst hres
+          rw [← ht]
+          refine ⟨0, ?_⟩
+          rw [Function.iterate_zero_apply]
+          rw [holMrecStore (β := β) destination source s']
+          simp only [hd]
+          rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+      | nStruct name fields =>
+          simp only [hd] at hEval
+          have hres := (Prod.mk.inj hEval).1
+          have ht := (Prod.mk.inj hEval).2
+          subst hres
+          rw [← ht]
+          refine ⟨0, ?_⟩
+          rw [Function.iterate_zero_apply]
+          rw [holMrecStore (β := β) destination source s']
+          simp only [hd]
+          rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+
+/-- The `store32` arm: destination and source must be words; the low 32 bits
+    are written as one word, every other case answers `Error`. -/
+private theorem mrecFunpowRetP_store32 {width : Nat} {σ β : Type} [NeZero width]
+    (destination source : ExpHOL width) (s : PanSemStateFiniteExact width σ) :
+    MrecFunpowRetP (width := width) (σ := σ) β (.store32 destination source, s) := by
+  classical
+  unfold MrecFunpowRetP
+  intro res t s' k ffi hEval hExt hIo hFfi hTimeout
+  rw [hExt] at hEval
+  rw [PanSemStateFiniteExact.evaluateHOLFiniteState_store32] at hEval
+  rw [evalExtClassicalMemaddrs s' k ffi destination] at hEval
+  cases hd : @evalBStateHOLFinite width ‹NeZero width› s'
+      (fun a => Classical.propDecidable (s'.memaddrs a)) destination with
+  | none =>
+      simp only [hd] at hEval
+      have hres := (Prod.mk.inj hEval).1
+      have ht := (Prod.mk.inj hEval).2
+      subst hres
+      rw [← ht]
+      refine ⟨0, ?_⟩
+      rw [Function.iterate_zero_apply]
+      rw [holMrecStore32 (β := β) destination source s']
+      simp only [hd]
+      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+  | some d =>
+      cases d with
+      | val v =>
+          cases v with
+          | word address =>
+              rw [evalExtClassicalMemaddrs s' k ffi source] at hEval
+              cases hs : @evalBStateHOLFinite width ‹NeZero width› s'
+                  (fun a => Classical.propDecidable (s'.memaddrs a)) source with
+              | none =>
+                  simp only [hd, hs] at hEval
+                  have hres := (Prod.mk.inj hEval).1
+                  have ht := (Prod.mk.inj hEval).2
+                  subst hres
+                  rw [← ht]
+                  refine ⟨0, ?_⟩
+                  rw [Function.iterate_zero_apply]
+                  rw [holMrecStore32 (β := β) destination source s']
+                  simp only [hd, hs]
+                  rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+              | some value =>
+                  simp only [hd, hs] at hEval
+                  cases value with
+                  | val v2 =>
+                      cases v2 with
+                      | word bits =>
+                          dsimp only at hEval
+                          rw [memStore32Ext s' k ffi address
+                            (BitVec.ofNat 32 bits.toNat)] at hEval
+                          cases hm : @panMemStore32HOL width ‹NeZero width› s'.memory
+                              s'.memaddrs
+                              (fun a => Classical.propDecidable (s'.memaddrs a))
+                              s'.be address (BitVec.ofNat 32 bits.toNat) with
+                          | none =>
+                              simp only [hm] at hEval
+                              have hres := (Prod.mk.inj hEval).1
+                              have ht := (Prod.mk.inj hEval).2
+                              subst hres
+                              rw [← ht]
+                              refine ⟨0, ?_⟩
+                              rw [Function.iterate_zero_apply]
+                              rw [holMrecStore32 (β := β) destination source s']
+                              simp only [hd, hs, hm]
+                              rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+                          | some memory =>
+                              simp only [hm] at hEval
+                              have hres := (Prod.mk.inj hEval).1
+                              have ht := (Prod.mk.inj hEval).2
+                              subst hres
+                              have ht' : t = { extHOL s' k ffi with memory := memory } :=
+                                ht.symm
+                              rw [ht']
+                              refine ⟨0, ?_⟩
+                              rw [Function.iterate_zero_apply]
+                              rw [holMrecStore32 (β := β) destination source s']
+                              simp only [hd, hs, hm]
+                              rw [(holBstExtId s' k ffi s'.locals memory k ffi).2.2.2.1]
+                  | rStruct fields =>
+                      dsimp only at hEval
+                      have hres := (Prod.mk.inj hEval).1
+                      have ht := (Prod.mk.inj hEval).2
+                      subst hres
+                      rw [← ht]
+                      refine ⟨0, ?_⟩
+                      rw [Function.iterate_zero_apply]
+                      rw [holMrecStore32 (β := β) destination source s']
+                      simp only [hd, hs]
+                      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+                  | nStruct name fields =>
+                      dsimp only at hEval
+                      have hres := (Prod.mk.inj hEval).1
+                      have ht := (Prod.mk.inj hEval).2
+                      subst hres
+                      rw [← ht]
+                      refine ⟨0, ?_⟩
+                      rw [Function.iterate_zero_apply]
+                      rw [holMrecStore32 (β := β) destination source s']
+                      simp only [hd, hs]
+                      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+      | rStruct fields =>
+          simp only [hd] at hEval
+          have hres := (Prod.mk.inj hEval).1
+          have ht := (Prod.mk.inj hEval).2
+          subst hres
+          rw [← ht]
+          refine ⟨0, ?_⟩
+          rw [Function.iterate_zero_apply]
+          rw [holMrecStore32 (β := β) destination source s']
+          simp only [hd]
+          rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+      | nStruct name fields =>
+          simp only [hd] at hEval
+          have hres := (Prod.mk.inj hEval).1
+          have ht := (Prod.mk.inj hEval).2
+          subst hres
+          rw [← ht]
+          refine ⟨0, ?_⟩
+          rw [Function.iterate_zero_apply]
+          rw [holMrecStore32 (β := β) destination source s']
+          simp only [hd]
+          rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+
+/-- The `storeByte` arm: as `store32`, but a single byte (`word8`). -/
+private theorem mrecFunpowRetP_storeByte {width : Nat} {σ β : Type} [NeZero width]
+    (destination source : ExpHOL width) (s : PanSemStateFiniteExact width σ) :
+    MrecFunpowRetP (width := width) (σ := σ) β (.storeByte destination source, s) := by
+  classical
+  unfold MrecFunpowRetP
+  intro res t s' k ffi hEval hExt hIo hFfi hTimeout
+  rw [hExt] at hEval
+  rw [PanSemStateFiniteExact.evaluateHOLFiniteState_storeByte] at hEval
+  rw [evalExtClassicalMemaddrs s' k ffi destination] at hEval
+  cases hd : @evalBStateHOLFinite width ‹NeZero width› s'
+      (fun a => Classical.propDecidable (s'.memaddrs a)) destination with
+  | none =>
+      simp only [hd] at hEval
+      have hres := (Prod.mk.inj hEval).1
+      have ht := (Prod.mk.inj hEval).2
+      subst hres
+      rw [← ht]
+      refine ⟨0, ?_⟩
+      rw [Function.iterate_zero_apply]
+      rw [holMrecStoreByte (β := β) destination source s']
+      simp only [hd]
+      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+  | some d =>
+      cases d with
+      | val v =>
+          cases v with
+          | word address =>
+              rw [evalExtClassicalMemaddrs s' k ffi source] at hEval
+              cases hs : @evalBStateHOLFinite width ‹NeZero width› s'
+                  (fun a => Classical.propDecidable (s'.memaddrs a)) source with
+              | none =>
+                  simp only [hd, hs] at hEval
+                  have hres := (Prod.mk.inj hEval).1
+                  have ht := (Prod.mk.inj hEval).2
+                  subst hres
+                  rw [← ht]
+                  refine ⟨0, ?_⟩
+                  rw [Function.iterate_zero_apply]
+                  rw [holMrecStoreByte (β := β) destination source s']
+                  simp only [hd, hs]
+                  rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+              | some value =>
+                  simp only [hd, hs] at hEval
+                  cases value with
+                  | val v2 =>
+                      cases v2 with
+                      | word bits =>
+                          dsimp only at hEval
+                          rw [memStoreByteExt s' k ffi address
+                            (BitVec.ofNat 8 bits.toNat)] at hEval
+                          cases hm : @panMemStoreByteWord8HOL width ‹NeZero width›
+                              s'.memory s'.memaddrs
+                              (fun a => Classical.propDecidable (s'.memaddrs a))
+                              s'.be address (BitVec.ofNat 8 bits.toNat) with
+                          | none =>
+                              simp only [hm] at hEval
+                              have hres := (Prod.mk.inj hEval).1
+                              have ht := (Prod.mk.inj hEval).2
+                              subst hres
+                              rw [← ht]
+                              refine ⟨0, ?_⟩
+                              rw [Function.iterate_zero_apply]
+                              rw [holMrecStoreByte (β := β) destination source s']
+                              simp only [hd, hs, hm]
+                              rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+                          | some memory =>
+                              simp only [hm] at hEval
+                              have hres := (Prod.mk.inj hEval).1
+                              have ht := (Prod.mk.inj hEval).2
+                              subst hres
+                              have ht' : t = { extHOL s' k ffi with memory := memory } :=
+                                ht.symm
+                              rw [ht']
+                              refine ⟨0, ?_⟩
+                              rw [Function.iterate_zero_apply]
+                              rw [holMrecStoreByte (β := β) destination source s']
+                              simp only [hd, hs, hm]
+                              rw [(holBstExtId s' k ffi s'.locals memory k ffi).2.2.2.1]
+                  | rStruct fields =>
+                      dsimp only at hEval
+                      have hres := (Prod.mk.inj hEval).1
+                      have ht := (Prod.mk.inj hEval).2
+                      subst hres
+                      rw [← ht]
+                      refine ⟨0, ?_⟩
+                      rw [Function.iterate_zero_apply]
+                      rw [holMrecStoreByte (β := β) destination source s']
+                      simp only [hd, hs]
+                      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+                  | nStruct name fields =>
+                      dsimp only at hEval
+                      have hres := (Prod.mk.inj hEval).1
+                      have ht := (Prod.mk.inj hEval).2
+                      subst hres
+                      rw [← ht]
+                      refine ⟨0, ?_⟩
+                      rw [Function.iterate_zero_apply]
+                      rw [holMrecStoreByte (β := β) destination source s']
+                      simp only [hd, hs]
+                      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+      | rStruct fields =>
+          simp only [hd] at hEval
+          have hres := (Prod.mk.inj hEval).1
+          have ht := (Prod.mk.inj hEval).2
+          subst hres
+          rw [← ht]
+          refine ⟨0, ?_⟩
+          rw [Function.iterate_zero_apply]
+          rw [holMrecStoreByte (β := β) destination source s']
+          simp only [hd]
+          rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+      | nStruct name fields =>
+          simp only [hd] at hEval
+          have hres := (Prod.mk.inj hEval).1
+          have ht := (Prod.mk.inj hEval).2
+          subst hres
+          rw [← ht]
+          refine ⟨0, ?_⟩
+          rw [Function.iterate_zero_apply]
+          rw [holMrecStoreByte (β := β) destination source s']
+          simp only [hd]
+          rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+
 end Flapjack

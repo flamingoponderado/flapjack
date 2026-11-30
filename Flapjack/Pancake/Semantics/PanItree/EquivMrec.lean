@@ -212,6 +212,22 @@ private theorem decClockExt {width : Nat} {σ : Type} [NeZero width]
     PanSemStateFiniteExact.decClockHOLFinite (extHOL s k ffi) =
       extHOL s (k - 1) ffi := rfl
 
+/-- The `evalHOLExact` form of `evalExtClassical` with the evaluator's
+    `DecidablePred` over `state.memaddrs` (not `state.toExact.memaddrs`).  The
+    `store*`/`shMem*` equations of `evaluate_def` state their sub-expressions
+    this way, so the plain `evalHOLFinite` bridge does not match them. -/
+theorem evalExtClassicalMemaddrs {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
+    (e : ExpHOL width) :
+    @evalHOLExact width σ ‹NeZero width› (extHOL s k ffi).toExact
+        (fun a => Classical.propDecidable ((extHOL s k ffi).memaddrs a)) e =
+      @evalBStateHOLFinite width ‹NeZero width› s
+        (fun a => Classical.propDecidable (s.memaddrs a)) e := by
+  rw [evalHOLExact_inst (state := (extHOL s k ffi).toExact)
+    (h1 := fun a => Classical.propDecidable ((extHOL s k ffi).memaddrs a))
+    (h2 := fun a => Classical.propDecidable ((extHOL s k ffi).toExact.memaddrs a))]
+  exact evalExtClassical s k ffi e
+
 theorem evalListExtClassical {width : Nat} {σ : Type} [NeZero width]
     (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
     (es : List (ExpHOL width)) :
