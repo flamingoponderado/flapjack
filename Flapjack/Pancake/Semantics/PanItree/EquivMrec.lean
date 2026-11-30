@@ -4219,4 +4219,66 @@ private theorem holFunpowRetExtCallStep {width : Nat} {σ : Type} [NeZero width]
               simp only [h0] at h
               exact absurd h (holRetNeTauIter _ _ _)
 
+open PanSemStateFiniteExact
+
+/-- `extHOL` preserves the code lookup used by the canonical code lookup. -/
+private theorem lookupCodeExt {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
+    (fname : MlS) (args : List (ValueHOL width)) :
+    lookupCodeHOLFinite (extHOL s k ffi).code.lookup fname args =
+      lookupCodeCanonicalHOL s.code fname args := by
+  rw [show (extHOL s k ffi).code = s.code from rfl]
+
+/-- `extHOL` preserves `isValidValue` through `toExact`. -/
+private theorem isValidValueToExactExt {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
+    (kind : VarKind) (name : MlS) (v : ValueHOL width) :
+    isValidValueHOLExact (extHOL s k ffi).toExact kind name v =
+      isValidValueBState s kind name v := rfl
+
+/-- The three evaluator facts every `Call` arm branch needs. -/
+private theorem callEvalFacts {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k1 : Nat) (ffi : HolFfiState σ)
+    (arguments : List (ExpHOL width)) (args : List (ValueHOL width))
+    (functionName : MlS) (calleeProgram : ProgHOL width)
+    (newLocals : HolFiniteMapExact MlS (ValueHOL width)) (resultShape : ShapeHOL)
+    (hV : arguments.mapM (fun e => @evalBStateHOLFinite width ‹NeZero width› s
+      (fun a => Classical.propDecidable (s.memaddrs a)) e) = some args)
+    (hL : lookupCodeCanonicalHOL s.code functionName args =
+      some (calleeProgram, newLocals, resultShape)) :
+    @evalListHOLFinite width σ ‹NeZero width› (extHOL s (k1 + 1) ffi)
+        (fun address => Classical.propDecidable ((extHOL s (k1 + 1) ffi).memaddrs address))
+        arguments = some args ∧
+      lookupCodeHOLFinite (extHOL s (k1 + 1) ffi).code.lookup functionName args =
+        some (calleeProgram, newLocals, resultShape) ∧
+      (extHOL s (k1 + 1) ffi).clock ≠ 0 := by
+  refine ⟨?_, ?_, ?_⟩
+  · simp only [evalListExt, hV]
+  · simp only [lookupCodeExt, hL]
+  · rw [show (extHOL s (k1 + 1) ffi).clock = k1 + 1 from rfl]
+    exact Nat.succ_ne_zero k1
+
+/-- A `Call` arm branch whose answer is a bare `Ret`: read the answer off it.
+    The final clock is the callee's, because `Call` only decrements the clock
+    for the callee itself. -/
+private theorem holFunpowRetCallRetStep {width : Nat} {σ : Type} [NeZero width]
+    (m2 : Nat) (k1 k1' : Nat) (p : ProgHOL width) (s : PanBStateFiniteExact width)
+    (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width)
+    (res0 : Option (PanSemResultExact width)) (t0 : PanBStateFiniteExact width)
+    (hne : res0 ≠ some .timeOut)
+    (hffi : ∀ fe : HolFinalEvent, res0 ≠ some (.finalFfi fe))
+    (hle : k1' ≤ k1)
+    (hk : (ret (.inr (res0, t0)) :
+        HolItree (PanItreePayload width) HolEv (PanItreePayload width)) =
+      (tau^[m2]) (ret (.inr (res, t))))
+    (hE : ∀ ffi : HolFfiState σ,
+      evaluateHOLFiniteState (extHOL s (k1 + 1) ffi) p =
+        (res0, extHOL t0 k1' ffi)) :
+    MrecRetEvaluateResult σ p s res t := by
+  have hrt := holRetEqTauIter _ m2 _ hk
+  simp only [Sum.inr.injEq] at hrt
+  obtain ⟨hres, ht⟩ := Prod.mk.inj hrt
+  rw [← hres, ← ht]
+  exact ⟨k1 + 1, k1', hE, by omega, hne, hffi⟩
+
 end Flapjack
