@@ -4,6 +4,7 @@ public import Flapjack.Pancake.Semantics.PanItree.Equiv
 public import Flapjack.Pancake.Semantics.PanItree.Defs
 public import Flapjack.Pancake.Semantics.PanItree.Eval
 public import Flapjack.Pancake.Semantics.PanItree.Theorems
+public import Flapjack.Pancake.Semantics.PanProps.EvaluateAddClockEq
 public import Flapjack.Pancake.PanLang.ProgHOLInduction
 
 @[expose] public section
@@ -1669,5 +1670,115 @@ hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s = ret (.inr (res, t)) �
 fun h =>
   let ⟨k, k', hEq, hne, hffi, hle⟩ := mrecRetEvaluateAux p s res t h
   ⟨k, k', fun ffi => ⟨hEq ffi, hne, hffi, hle⟩⟩
+
+/-! ### Helpers for `mrec_FUNPOW_Ret_evaluate`
+
+The `Tau`/`Ret`/`Vis` injectivity and impossibility lemmas are private in
+`PanItree/Theorems.lean`, so this module carries its own copies for the
+`FUNPOW` clock theorem.  The record lemmas relate an `ext`-built `panSem` state
+to its `bstate` under clock shifts and field updates; they all hold
+definitionally because `extHOL` copies the fields unchanged. -/
+
+private theorem holTauInj {α ε ρ : Type} {a b : HolItree α ε ρ} (h : tau a = tau b) :
+    a = b :=
+  (itree_11 (α := α) (ε := ε) (ρ := ρ)).2.1 a b |>.mp h
+
+private theorem holRetInj {α ε ρ : Type} {a b : ρ} (h : (ret a : HolItree α ε ρ) = ret b) :
+    a = b :=
+  (itree_11 (α := α) (ε := ε) (ρ := ρ)).1 a b |>.mp h
+
+private theorem holTauNeRet {α ε ρ : Type} (a : HolItree α ε ρ) (b : ρ) :
+    (tau a : HolItree α ε ρ) ≠ ret b :=
+  fun h => itree_distinct.1 b a h.symm
+
+private theorem holRetNeTauIter {α ε ρ : Type} (a : ρ) (n : Nat) (b : ρ) :
+    (ret a : HolItree α ε ρ) ≠ tau ((tau^[n]) (ret b)) :=
+  fun h => itree_distinct.1 a ((tau^[n]) (ret b)) h
+
+private theorem holVisNeTauIter {α ε ρ : Type} (e : ε) (g : α → HolItree α ε ρ) (n : Nat)
+    (b : ρ) : (vis e g : HolItree α ε ρ) ≠ tau ((tau^[n]) (ret b)) :=
+  fun h => (itree_distinct.2.2 _ e g).symm h
+
+private theorem holRetEqTauIter {α ε ρ : Type} (r : ρ) (n : Nat) (x : ρ)
+    (h : (ret r : HolItree α ε ρ) = (tau^[n]) (ret x)) : r = x := by
+  cases n with
+  | zero =>
+      rw [Function.iterate_zero_apply] at h
+      exact holRetInj h
+  | succ j =>
+      rw [Function.iterate_succ_apply'] at h
+      exact absurd h (holRetNeTauIter r j x)
+
+private theorem holTauEqTauIter {α ε ρ : Type} (X : HolItree α ε ρ) (n : Nat) (x : ρ)
+    (h : (tau X : HolItree α ε ρ) = (tau^[n]) (ret x)) :
+    ∃ j, n = j + 1 ∧ X = (tau^[j]) (ret x) := by
+  cases n with
+  | zero =>
+      rw [Function.iterate_zero_apply] at h
+      exact absurd h (holTauNeRet X x)
+  | succ j =>
+      rw [Function.iterate_succ_apply'] at h
+      exact ⟨j, rfl, holTauInj h⟩
+
+private theorem holShapeEqComm (left right : ShapeHOL) :
+    shapeEqHOL left right = shapeEqHOL right left := by
+  by_cases hab : left = right
+  · subst hab
+    rfl
+  · have h1 : shapeEqHOL left right = false := by
+      cases h : shapeEqHOL left right with
+      | false => rfl
+      | true => exact absurd ((shapeEqHOL_eq_true left right).mp h) hab
+    have h2 : shapeEqHOL right left = false := by
+      cases h : shapeEqHOL right left with
+      | false => rfl
+      | true => exact absurd ((shapeEqHOL_eq_true right left).mp h) (Ne.symm hab)
+    rw [h1, h2]
+
+private theorem holExtWithClock {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k c : Nat) (ffi : HolFfiState σ) :
+    ({ extHOL s k ffi with clock := (extHOL s k ffi).clock + c } :
+        PanSemStateFiniteExact width σ) = extHOL s (k + c) ffi := rfl
+
+private theorem holExtWithLocals {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
+    (x : HolFiniteMapExact MlS (ValueHOL width)) :
+    ({ extHOL s k ffi with locals := x } : PanSemStateFiniteExact width σ) =
+      extHOL { s with locals := x } k ffi := rfl
+
+private theorem holResVarExt {width : Nat} {σ : Type} [NeZero width]
+    (s s' : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ) (name : MlS) :
+    HolFiniteMapExact.resVarEq (extHOL s' k ffi).locals (name, s.locals.lookup name) =
+      PanSemStateFiniteExact.resVarHOLFinite s'.locals (name, s.locals.lookup name) := rfl
+
+private theorem holCallEntryExt {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
+    (callee : HolFiniteMapExact MlS (ValueHOL width)) :
+    PanSemStateFiniteExact.callEntryStateHOLFinite (extHOL s k ffi) callee =
+      extHOL { s with locals := callee } (k - 1) ffi := rfl
+
+private theorem holFixClockOfLe {width : Nat} {σ : Type} [NeZero width] {β : Type}
+    (state : PanSemStateFiniteExact width σ) (result : β)
+    (post : PanSemStateFiniteExact width σ) (h : post.clock ≤ state.clock) :
+    PanSemStateFiniteExact.fixClockHOLFinite state (result, post) = (result, post) := by
+  simp only [PanSemStateFiniteExact.fixClockHOLFinite]
+  rw [if_neg (Nat.not_lt.mpr h)]
+
+/-- Shift a run of `p` from start clock `k` to start clock `k + c`; the final
+    clock moves by `c`.  This is HOL `evaluate_add_clock_eq` at the `ext`-built
+    states of this module. -/
+private theorem holEvalAddClock {width : Nat} {σ : Type} [NeZero width]
+    (p : ProgHOL width) (s : PanBStateFiniteExact width)
+    (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width)
+    (k k' c : Nat) (hne : res ≠ some .timeOut)
+    (hEq : ∀ ffi : HolFfiState σ,
+      PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi) p = (res, extHOL t k' ffi))
+    (ffi : HolFfiState σ) :
+    PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s (k + c) ffi) p =
+      (res, extHOL t (k' + c) ffi) := by
+  have h := panPropsEvaluateAddClockEq p (extHOL s k ffi) res (extHOL t k' ffi) c
+    ⟨hEq ffi, hne⟩
+  rw [holExtWithClock, holExtWithClock] at h
+  exact h
 
 end Flapjack
