@@ -2341,4 +2341,197 @@ private theorem holFunpowRetWhileStep {width : Nat} {σ : Type} [NeZero width]
           dsimp only at h
           exact absurd h (holRetNeTauIter _ _ _)
 
+/-- Pins a non-recursive program's bare `Ret` answer: the known answer's result
+    and state determine the hypothesis's result and state. -/
+private theorem holFunpowRetTrivPin {width : Nat} [NeZero width]
+    (p : ProgHOL width) (s : PanBStateFiniteExact width)
+    (res0 : Option (PanSemResultExact width))
+    (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width)
+    (hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s = ret (.inr (res0, s)))
+    (h : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s = ret (.inr (res, t))) :
+    res = res0 ∧ t = s := by
+  have hinj := holRetInj (hM.symm.trans h)
+  simp only [Sum.inr.injEq] at hinj
+  obtain ⟨h1, h2⟩ := Prod.mk.inj hinj
+  exact ⟨h1.symm, h2.symm⟩
+
+/-- A non-recursive program whose `mrec` answer is a bare `Ret` pins the
+    evaluator answer once the evaluator is known to agree at the chosen
+    clocks. -/
+private theorem holFunpowRetTrivStep {width : Nat} {σ : Type} [NeZero width]
+    (p : ProgHOL width) (s : PanBStateFiniteExact width)
+    (res : Option (PanSemResultExact width)) (k k' : Nat)
+    (hE : ∀ ffi : HolFfiState σ,
+      PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi) p =
+        (res, extHOL s k' ffi))
+    (hle : k' ≤ k)
+    (hne : res ≠ some .timeOut)
+    (hffi : ∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) :
+    MrecRetEvaluateResult σ p s res s :=
+  ⟨k, k', hE, hle, hne, hffi⟩
+
+/-- The `Ret` case of a non-recursive program: the hypothesis's answer is the
+    known one, so the conclusion follows from the evaluator agreement. -/
+private theorem holFunpowRetTrivZero {width : Nat} {σ : Type} [NeZero width]
+    (p : ProgHOL width) (s : PanBStateFiniteExact width)
+    (res0 : Option (PanSemResultExact width))
+    (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width)
+    (k k' : Nat)
+    (hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s = ret (.inr (res0, s)))
+    (h : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s = ret (.inr (res, t)))
+    (hE : ∀ ffi : HolFfiState σ,
+      PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi) p =
+        (res0, extHOL s k' ffi))
+    (hle : k' ≤ k)
+    (hne : res0 ≠ some .timeOut)
+    (hffi : ∀ fe : HolFinalEvent, res0 ≠ some (.finalFfi fe)) :
+    MrecRetEvaluateResult σ p s res t := by
+  obtain ⟨hres, ht⟩ := holFunpowRetTrivPin p s res0 res t hM h
+  rw [hres, ht]
+  exact holFunpowRetTrivStep p s res0 k k' hE hle hne hffi
+
+/-- The `Tau` case of a non-recursive program: a bare `Ret` answer contradicts
+    a `Tau` iteration. -/
+private theorem holFunpowRetTrivTau {width : Nat} [NeZero width]
+    (p : ProgHOL width) (s : PanBStateFiniteExact width)
+    (res0 : Option (PanSemResultExact width))
+    (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width)
+    (j : Nat)
+    (hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s = ret (.inr (res0, s)))
+    (h : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s =
+      tau ((tau^[j]) (ret (.inr (res, t))))) : False := by
+  rw [hM] at h
+  exact (holRetNeTauIter (.inr (res0, s) : PanItreePayload width) j (.inr (res, t))) h
+
+/-- The `Skip` arm of `mrec_FUNPOW_Ret_evaluate`: the answer is a bare `Ret`, so
+    the evaluator agrees at clock zero. -/
+private theorem holFunpowRetSkipStep {width : Nat} {σ : Type} [NeZero width]
+    (m : Nat) (s : PanBStateFiniteExact width)
+    (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width)
+    (h : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) ProgHOL.skip s =
+      (tau^[m]) (ret (.inr (res, t)))) :
+    MrecRetEvaluateResult σ ProgHOL.skip s res t := by
+  classical
+  have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) ProgHOL.skip s =
+      ret (.inr (none, s)) := by
+    rw [hProgMrec]
+    rw [show hProg (β := HolFfiOutcome ⊕ List (BitVec 8)) (ProgHOL.skip, s) =
+      ret (.inr (none, s)) from rfl]
+    rw [holMrec_simps_ret]
+  cases m with
+  | zero =>
+      rw [Function.iterate_zero_apply] at h
+      exact holFunpowRetTrivZero ProgHOL.skip s none res t 0 0 hM h (by
+        intro ffi
+        rw [evaluateHOLFiniteState_eq_evaluate_def]) (by omega) (by simp) (by simp)
+  | succ j =>
+      rw [Function.iterate_succ_apply'] at h
+      exact False.elim (holFunpowRetTrivTau ProgHOL.skip s none res t j hM h)
+
+/-- The `Break` arm of `mrec_FUNPOW_Ret_evaluate`: the answer is a bare `Ret`
+    carrying `Break`, so the evaluator agrees at clock zero. -/
+private theorem holFunpowRetBreakStep {width : Nat} {σ : Type} [NeZero width]
+    (m : Nat) (s : PanBStateFiniteExact width)
+    (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width)
+    (h : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) ProgHOL.break s =
+      (tau^[m]) (ret (.inr (res, t)))) :
+    MrecRetEvaluateResult σ ProgHOL.break s res t := by
+  classical
+  have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) ProgHOL.break s =
+      ret (.inr (some .break, s)) := by
+    rw [hProgMrec]
+    rw [show hProg (β := HolFfiOutcome ⊕ List (BitVec 8)) (ProgHOL.break, s) =
+      ret (.inr (some .break, s)) from rfl]
+    rw [holMrec_simps_ret]
+  cases m with
+  | zero =>
+      rw [Function.iterate_zero_apply] at h
+      exact holFunpowRetTrivZero ProgHOL.break s (some .break) res t 0 0 hM h (by
+        intro ffi
+        rw [evaluateHOLFiniteState_eq_evaluate_def]) (by omega) (by simp) (by simp)
+  | succ j =>
+      rw [Function.iterate_succ_apply'] at h
+      exact False.elim (holFunpowRetTrivTau ProgHOL.break s (some .break) res t j hM h)
+
+/-- The `Continue` arm of `mrec_FUNPOW_Ret_evaluate`: the answer is a bare `Ret`
+    carrying `Continue`, so the evaluator agrees at clock zero. -/
+private theorem holFunpowRetContinueStep {width : Nat} {σ : Type} [NeZero width]
+    (m : Nat) (s : PanBStateFiniteExact width)
+    (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width)
+    (h : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) ProgHOL.continue s =
+      (tau^[m]) (ret (.inr (res, t)))) :
+    MrecRetEvaluateResult σ ProgHOL.continue s res t := by
+  classical
+  have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) ProgHOL.continue s =
+      ret (.inr (some .continue, s)) := by
+    rw [hProgMrec]
+    rw [show hProg (β := HolFfiOutcome ⊕ List (BitVec 8)) (ProgHOL.continue, s) =
+      ret (.inr (some .continue, s)) from rfl]
+    rw [holMrec_simps_ret]
+  cases m with
+  | zero =>
+      rw [Function.iterate_zero_apply] at h
+      exact holFunpowRetTrivZero ProgHOL.continue s (some .continue) res t 0 0 hM h
+        (by
+          intro ffi
+          rw [evaluateHOLFiniteState_eq_evaluate_def]) (by omega) (by simp) (by simp)
+  | succ j =>
+      rw [Function.iterate_succ_apply'] at h
+      exact False.elim
+        (holFunpowRetTrivTau ProgHOL.continue s (some .continue) res t j hM h)
+
+/-- The `Annot` arm of `mrec_FUNPOW_Ret_evaluate`: the answer is a bare `Ret`
+    and the annotation leaves the state alone. -/
+private theorem holFunpowRetAnnotStep {width : Nat} {σ : Type} [NeZero width]
+    (m : Nat) (tag text : MlS) (s : PanBStateFiniteExact width)
+    (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width)
+    (h : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) (ProgHOL.annot tag text) s =
+      (tau^[m]) (ret (.inr (res, t)))) :
+    MrecRetEvaluateResult σ (ProgHOL.annot tag text) s res t := by
+  classical
+  have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) (ProgHOL.annot tag text) s =
+      ret (.inr (none, s)) := by
+    rw [hProgMrec]
+    rw [show hProg (β := HolFfiOutcome ⊕ List (BitVec 8)) (ProgHOL.annot tag text, s) =
+      ret (.inr (none, s)) from rfl]
+    rw [holMrec_simps_ret]
+  cases m with
+  | zero =>
+      rw [Function.iterate_zero_apply] at h
+      exact holFunpowRetTrivZero (ProgHOL.annot tag text) s none res t 0 0 hM h (by
+        intro ffi
+        rw [evaluateHOLFiniteState_eq_evaluate_def]) (by omega) (by simp) (by simp)
+  | succ j =>
+      rw [Function.iterate_succ_apply'] at h
+      exact False.elim
+        (holFunpowRetTrivTau (ProgHOL.annot tag text) s none res t j hM h)
+
+/-- The `Tick` arm of `mrec_FUNPOW_Ret_evaluate`: the answer is a bare `Ret`
+    while the evaluator spends one clock unit, so the outer clock is one. -/
+private theorem holFunpowRetTickStep {width : Nat} {σ : Type} [NeZero width]
+    (m : Nat) (s : PanBStateFiniteExact width)
+    (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width)
+    (h : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) ProgHOL.tick s =
+      (tau^[m]) (ret (.inr (res, t)))) :
+    MrecRetEvaluateResult σ ProgHOL.tick s res t := by
+  classical
+  have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) ProgHOL.tick s =
+      ret (.inr (none, s)) := by
+    rw [hProgMrec]
+    rw [show hProg (β := HolFfiOutcome ⊕ List (BitVec 8)) (ProgHOL.tick, s) =
+      ret (.inr (none, s)) from rfl]
+    rw [holMrec_simps_ret]
+  cases m with
+  | zero =>
+      rw [Function.iterate_zero_apply] at h
+      exact holFunpowRetTrivZero ProgHOL.tick s none res t 1 0 hM h (by
+        intro ffi
+        rw [evaluateHOLFiniteState_eq_evaluate_def]
+        dsimp only
+        rw [if_neg (by simp [extHOL])]
+        rw [decClockExt]) (by omega) (by simp) (by simp)
+  | succ j =>
+      rw [Function.iterate_succ_apply'] at h
+      exact False.elim (holFunpowRetTrivTau ProgHOL.tick s none res t j hM h)
+
 end Flapjack
