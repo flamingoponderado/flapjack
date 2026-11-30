@@ -3968,4 +3968,143 @@ private theorem holFunpowRetShMemStoreStep {width : Nat} {σ : Type} [NeZero wid
               evalExtClassical, ha]
           exact holFunpowRetErrStep m (ProgHOL.shMemStore operation address value) s res t hE h
 
+/-- The `ShMemLoad` arm of `mrec_FUNPOW_Ret_evaluate`: a shared-memory load
+    emits a `MappedRead` request when its address is shared and answers
+    `Error` otherwise, so only the error answer can be a bare `Ret`. -/
+private theorem holFunpowRetShMemLoadStep {width : Nat} {σ : Type} [NeZero width]
+    (m : Nat) (operation : OpSize) (kind : VarKind) (name : MlS)
+    (address : ExpHOL width) (s : PanBStateFiniteExact width)
+    (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width)
+    (h : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+      (ProgHOL.shMemLoad operation kind name address) s = (tau^[m]) (ret (.inr (res, t)))) :
+    MrecRetEvaluateResult σ (ProgHOL.shMemLoad operation kind name address) s res t := by
+  classical
+  rw [@holMrecShMemLoad width ‹NeZero width› operation kind name address s
+    (fun a => Classical.propDecidable (s.memaddrs a))
+    (fun a => Classical.propDecidable (s.shMemaddrs a))] at h
+  cases ha : @evalBStateHOLFinite width ‹NeZero width› s
+      (fun a => Classical.propDecidable (s.memaddrs a)) address with
+  | none =>
+      simp only [ha] at h
+      have hE : ∀ ffi : HolFfiState σ,
+          PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s 0 ffi)
+            (ProgHOL.shMemLoad operation kind name address) = (some .error, extHOL s 0 ffi) := by
+        intro ffi
+        simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemLoad_source,
+          evalHOLFiniteExtClassical, ha]
+      exact holFunpowRetErrStep m (ProgHOL.shMemLoad operation kind name address) s res t hE h
+  | some av =>
+      cases av with
+      | val w =>
+          cases w with
+          | word wordAddress =>
+              cases hk : lookupKvarBState kind name s with
+              | none =>
+                  simp only [ha, hk] at h
+                  have hE : ∀ ffi : HolFfiState σ,
+                      PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s 0 ffi)
+                        (ProgHOL.shMemLoad operation kind name address) =
+                        (some .error, extHOL s 0 ffi) := by
+                    intro ffi
+                    simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemLoad_source,
+                      evalHOLFiniteExtClassical, lookupKvarExt, ha, hk]
+                  exact holFunpowRetErrStep m
+                    (ProgHOL.shMemLoad operation kind name address) s res t hE h
+              | some kv =>
+                  cases kv with
+                  | val w2 =>
+                      cases w2 with
+                      | word _ =>
+                          by_cases hb : nbOpHOL operation = 0
+                          · by_cases hm : s.shMemaddrs wordAddress
+                            · simp only [ha, hk, hb, hm, if_true] at h
+                              cases m with
+                              | zero =>
+                                  rw [Function.iterate_zero_apply] at h
+                                  exact absurd h (holVisNeRet _ _ _)
+                              | succ j =>
+                                  rw [Function.iterate_succ_apply'] at h
+                                  exact absurd h (holVisNeTauIter _ _ _ _)
+                            · simp only [ha, hk, hb, hm, if_true] at h
+                              have hE : ∀ ffi : HolFfiState σ,
+                                  PanSemStateFiniteExact.evaluateHOLFiniteState
+                                    (extHOL s 0 ffi)
+                                    (ProgHOL.shMemLoad operation kind name address) =
+                                    (some .error, extHOL s 0 ffi) := by
+                                intro ffi
+                                simp only
+                                  [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemLoad_source,
+                                  PanSemStateFiniteExact.shMemLoadHOLFiniteExact,
+                                  shMemaddrsExt, if_true, if_false,
+                                  evalHOLFiniteExtClassical, lookupKvarExt, ha, hk, hb, hm]
+                              exact holFunpowRetErrStep m
+                                (ProgHOL.shMemLoad operation kind name address) s res t hE h
+                          · by_cases hm : s.shMemaddrs (panByteAlignHOL wordAddress)
+                            · simp only [ha, hk, hb, hm, if_false, if_true] at h
+                              cases m with
+                              | zero =>
+                                  rw [Function.iterate_zero_apply] at h
+                                  exact absurd h (holVisNeRet _ _ _)
+                              | succ j =>
+                                  rw [Function.iterate_succ_apply'] at h
+                                  exact absurd h (holVisNeTauIter _ _ _ _)
+                            · simp only [ha, hk, hb, hm, if_false, if_true] at h
+                              have hE : ∀ ffi : HolFfiState σ,
+                                  PanSemStateFiniteExact.evaluateHOLFiniteState
+                                    (extHOL s 0 ffi)
+                                    (ProgHOL.shMemLoad operation kind name address) =
+                                    (some .error, extHOL s 0 ffi) := by
+                                intro ffi
+                                simp only
+                                  [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemLoad_source,
+                                  PanSemStateFiniteExact.shMemLoadHOLFiniteExact,
+                                  shMemaddrsExt, if_true, if_false,
+                                  evalHOLFiniteExtClassical, lookupKvarExt, ha, hk, hb, hm]
+                              exact holFunpowRetErrStep m
+                                (ProgHOL.shMemLoad operation kind name address) s res t hE h
+                  | rStruct fields =>
+                      simp only [ha, hk] at h
+                      have hE : ∀ ffi : HolFfiState σ,
+                          PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s 0 ffi)
+                            (ProgHOL.shMemLoad operation kind name address) =
+                            (some .error, extHOL s 0 ffi) := by
+                        intro ffi
+                        simp only
+                          [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemLoad_source,
+                          evalHOLFiniteExtClassical, lookupKvarExt, ha, hk]
+                      exact holFunpowRetErrStep m
+                        (ProgHOL.shMemLoad operation kind name address) s res t hE h
+                  | nStruct name2 fields =>
+                      simp only [ha, hk] at h
+                      have hE : ∀ ffi : HolFfiState σ,
+                          PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s 0 ffi)
+                            (ProgHOL.shMemLoad operation kind name address) =
+                            (some .error, extHOL s 0 ffi) := by
+                        intro ffi
+                        simp only
+                          [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemLoad_source,
+                          evalHOLFiniteExtClassical, lookupKvarExt, ha, hk]
+                      exact holFunpowRetErrStep m
+                        (ProgHOL.shMemLoad operation kind name address) s res t hE h
+      | rStruct fields =>
+          simp only [ha] at h
+          have hE : ∀ ffi : HolFfiState σ,
+              PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s 0 ffi)
+                (ProgHOL.shMemLoad operation kind name address) =
+                (some .error, extHOL s 0 ffi) := by
+            intro ffi
+            simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemLoad_source,
+              evalHOLFiniteExtClassical, ha]
+          exact holFunpowRetErrStep m (ProgHOL.shMemLoad operation kind name address) s res t hE h
+      | nStruct name2 fields =>
+          simp only [ha] at h
+          have hE : ∀ ffi : HolFfiState σ,
+              PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s 0 ffi)
+                (ProgHOL.shMemLoad operation kind name address) =
+                (some .error, extHOL s 0 ffi) := by
+            intro ffi
+            simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemLoad_source,
+              evalHOLFiniteExtClassical, ha]
+          exact holFunpowRetErrStep m (ProgHOL.shMemLoad operation kind name address) s res t hE h
+
 end Flapjack
