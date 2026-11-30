@@ -2,3 +2,5 @@ LLOOKUP_typed=λ(l :α list) (n :num). oEL n l
 num_set_typed=Type num_set = :sptree$num_set
 FUNPOW_SUC_PLUS_typed=∀(n :num) (a :α). FUNPOW SUC n = $+ n
 MOD_MINUS_typed=(0 :num) < (p :num) ∧ (0 :num) < (k :num) ⇒ (p * k − (n :num) MOD (p * k)) MOD k = (k − n MOD k) MOD k
+v2w_sing_typed=(v2w [(b :bool)] :α word) = if b then (1w :α word) else (0w :α word)
+FOLDR_FUNPOW_typed=FOLDR (λ(x :β). (f :α -> α)) (x :α) (ls :β list) = FUNPOW f (LENGTH ls) x

@@ -441,3 +441,7 @@ val _ = type_label "num_set_typed" "misc" "num_set";
 val _ = emit_exported "FUNPOW_SUC_PLUS_typed" "FUNPOW_SUC_PLUS";
 (* MOD_MINUS: complement modulo a multiple *)
 val _ = emit_exported "MOD_MINUS_typed" "MOD_MINUS";
+(* v2w_sing: a one-bit bool vector as a word *)
+val _ = emit_exported "v2w_sing_typed" "v2w_sing";
+(* FOLDR_FUNPOW: right fold of a constant function is FUNPOW *)
+val _ = emit_exported "FOLDR_FUNPOW_typed" "FOLDR_FUNPOW";

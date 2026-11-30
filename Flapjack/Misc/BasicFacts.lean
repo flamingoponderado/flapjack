@@ -1474,4 +1474,14 @@ theorem funpowSucPlus (n : Nat) : (Nat.succ^[n]) = fun a => n + a := by
       rw [Function.iterate_succ_apply', ih]
       omega
 
+/-- Original `FOLDR_FUNPOW`: folding a constant function over a list is the
+same as iterating that function as many times as the list is long. -/
+@[hol "cakeml/misc/miscScript.sml" "FOLDR_FUNPOW"]
+theorem foldrFunpow {α β : Type} (f : α → α) (x : α) (ls : List β) :
+    ls.foldr (fun _ acc => f acc) x = (f^[ls.length]) x := by
+  induction ls with
+  | nil => rfl
+  | cons a as ih =>
+      rw [List.foldr_cons, ih, List.length_cons, Function.iterate_succ_apply']
+
 end Flapjack
