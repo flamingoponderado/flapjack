@@ -802,4 +802,111 @@ theorem holMrecDecGen {width : Nat} [NeZero width] {β : Type}
             rfl
       · simp only [hs, Bool.false_eq_true, ite_false, holMrec_simps_ret]
 
+/-- The `Dec` arm of `evaluate_mrec_FUNPOW_Ret_io_events`
+    (`pan_itreeEquivProofScript.sml:1698`, `>~[‘Dec’]`).  The body's run is the
+    induction hypothesis at `setVarBState name value s'`; the `tau` seed of
+    `holMrecDecGen` then adds exactly one `Tau` step.  The hypothesis is taken
+    at the handler's answer type (`HolFfiOutcome ⊕ List (BitVec 8)`), because
+    that is where `holMrecDecGen` runs the body, and its premise is the `Dec`
+    conjunct of `evaluateIndHOL` verbatim. -/
+private theorem mrecFunpowRetP_dec {width : Nat} {σ β : Type} [NeZero width]
+    (name : MlS) (shape : ShapeHOL) (initializer : ExpHOL width) (body : ProgHOL width)
+    (s : PanSemStateFiniteExact width σ)
+    (ih : ∀ value : ValueHOL width,
+      @evalHOLExact width σ ‹NeZero width› s.toExact
+          (fun a => Classical.propDecidable (s.memaddrs a)) initializer = some value ∧
+        shape = shapeOfHOLExact value →
+      MrecFunpowRetP (width := width) (σ := σ) (HolFfiOutcome ⊕ List (BitVec 8))
+        (body, { s with locals := s.locals.update (name, value) })) :
+    MrecFunpowRetP (width := width) (σ := σ) β (.dec name shape initializer body, s) := by
+  classical
+  unfold MrecFunpowRetP
+  intro res t s' k ffi hEval hExt hIo hFfi hTimeout
+  rw [hExt] at hEval
+  rw [PanSemStateFiniteExact.evaluateHOLFiniteState_dec_total] at hEval
+  dsimp only at hEval
+  rw [evalExtClassicalMemaddrs s' k ffi initializer] at hEval
+  cases hinit : @evalBStateHOLFinite width ‹NeZero width› s'
+      (fun a => Classical.propDecidable (s'.memaddrs a)) initializer with
+  | none =>
+      simp only [hinit] at hEval
+      have hres := (Prod.mk.inj hEval).1
+      have ht := (Prod.mk.inj hEval).2
+      subst hres
+      rw [← ht]
+      refine ⟨0, ?_⟩
+      rw [Function.iterate_zero_apply]
+      rw [holMrecDecGen name shape initializer body s']
+      simp only [hinit]
+      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+  | some value =>
+      cases hs : shapeEqHOL shape (shapeOfHOLExact value) with
+      | false =>
+          simp only [hinit, hs, Bool.false_eq_true, ite_false] at hEval
+          have hres := (Prod.mk.inj hEval).1
+          have ht := (Prod.mk.inj hEval).2
+          subst hres
+          rw [← ht]
+          refine ⟨0, ?_⟩
+          rw [Function.iterate_zero_apply]
+          rw [holMrecDecGen name shape initializer body s']
+          simp only [hinit, hs, Bool.false_eq_true, ite_false]
+          rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+      | true =>
+          simp only [hinit, hs, ite_true] at hEval
+          rw [setVarExt s' k ffi name value] at hEval
+          obtain ⟨resBody, tBody, hbodyOut⟩ :
+              ∃ (resBody : Option (PanSemResultExact width))
+                (tBody : PanSemStateFiniteExact width σ),
+                evaluateHOLFiniteState (extHOL (setVarBState name value s') k ffi) body =
+                  (resBody, tBody) := ⟨_, _, Prod.mk.eta.symm⟩
+          rw [hbodyOut] at hEval
+          dsimp only at hEval
+          have hres := (Prod.mk.inj hEval).1
+          have ht := (Prod.mk.inj hEval).2
+          have hsExt : s = extHOL s' k ffi := hExt
+          have hinitEx : @evalHOLExact width σ ‹NeZero width› s.toExact
+              (fun a => Classical.propDecidable (s.memaddrs a)) initializer = some value := by
+            rw [hsExt]
+            rw [evalExtClassicalMemaddrs s' k ffi initializer]
+            exact hinit
+          have hshape : shape = shapeOfHOLExact value :=
+            (shapeEqHOL_eq_true shape (shapeOfHOLExact value)).mp hs
+          have hsEq : ({ s with locals := s.locals.update (name, value) } :
+              PanSemStateFiniteExact width σ) =
+              extHOL (setVarBState name value s') k ffi := by
+            rw [hsExt]
+            exact setVarExt s' k ffi name value
+          have hbodyEval : evaluateHOLFiniteState
+              ({ s with locals := s.locals.update (name, value) } :
+                PanSemStateFiniteExact width σ) body = (resBody, tBody) := by
+            rw [hsEq, hbodyOut]
+          have hioEq : tBody.ffi.ioEvents = ffi.ioEvents := by
+            rw [← ht] at hIo
+            exact hIo
+          have hffiEq : ∀ fe : HolFinalEvent, resBody ≠ some (.finalFfi fe) := by
+            intro fe hfe
+            rw [hres] at hfe
+            exact hFfi fe hfe
+          have htoEq : resBody ≠ some .timeOut := by
+            intro hto
+            rw [hres] at hto
+            exact hTimeout hto
+          obtain ⟨n, hn⟩ := ih value ⟨hinitEx, hshape⟩ resBody tBody
+            (setVarBState name value s') k ffi hbodyEval hsEq hioEq hffiEq htoEq
+          refine ⟨n + 1, ?_⟩
+          rw [holMrecDecGen name shape initializer body s']
+          simp only [hinit, hs, ite_true]
+          rw [hn]
+          rw [holBind_funpow, holBind_ret]
+          dsimp only
+          rw [hres]
+          have hbstEq : ({ bstHOL tBody with
+              locals := resVarHOLFinite (bstHOL tBody).locals
+                (name, s'.locals.lookup name) } : PanBStateFiniteExact width) = bstHOL t := by
+            rw [← ht]
+            rfl
+          rw [hbstEq]
+          rw [Function.iterate_succ_apply']
+
 end Flapjack
