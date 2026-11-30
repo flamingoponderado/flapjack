@@ -2414,6 +2414,7 @@ run_probe pan_itree_defs_typed_probeScript.sml pan_itree_defs_typed_probe.out \
   mrec_prog_nonrec_typed comp_ffi_def_typed comp_ffi_simps_typed \
   trace_prefix_def_typed trace_prefix_simps_typed \
   trace_prefix0_def_typed trace_prefix0_simps_typed \
+  ext_access_typed bst_access_typed \
   "$cake_dir/pancake/semantics/pan_itreeSemScript.sml"
 run_probe pan_itree_props_typed_probeScript.sml pan_itree_props_typed_probe.out \
   ltree_FUNPOW_Tau_typed ltree_not_Vis_typed ltree_spin_typed \

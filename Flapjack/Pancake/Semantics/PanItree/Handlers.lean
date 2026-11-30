@@ -63,6 +63,26 @@ theorem holFmapAsFiniteSupportWitness {width : Nat} [NeZero width] :
         PanBStateFiniteExact.ofExact state.toExact state.toExact_finiteSupport = state) :=
   PanBStateFiniteExact.holFmapAsFiniteSupportWitness
 
+/-- Canonical `PanSemStateFiniteExact` roundtrip, re-exported for the
+    cross-carrier `fmap_as_finite_support_relation` qualifier on `ext_access`. -/
+theorem holFmapAsFiniteSupportRelationWitness_PanSemStateFiniteExact
+    {width : Nat} {σ : Type} [NeZero width] :
+    (∀ (state : PanSemStateExact width σ) (h : state.FiniteSupport),
+        (PanSemStateFiniteExact.ofExact state h).toExact = state) ∧
+    (∀ state : PanSemStateFiniteExact width σ,
+        PanSemStateFiniteExact.ofExact state.toExact state.toExact_finiteSupport = state) :=
+  PanSemStateFiniteExact.holFmapAsFiniteSupportWitness
+
+/-- Canonical `PanBStateFiniteExact` roundtrip, re-exported for the
+    cross-carrier `fmap_as_finite_support_relation` qualifier on `bst_access`. -/
+theorem holFmapAsFiniteSupportRelationWitness_PanBStateFiniteExact
+    {width : Nat} [NeZero width] :
+    (∀ (state : PanBStateExact width) (h : state.FiniteSupport),
+        (PanBStateFiniteExact.ofExact state h).toExact = state) ∧
+    (∀ state : PanBStateFiniteExact width,
+        PanBStateFiniteExact.ofExact state.toExact state.toExact_finiteSupport = state) :=
+  PanBStateFiniteExact.holFmapAsFiniteSupportWitness
+
 end PanItreeHandlerWitness
 
 /-- HOL `h_prog_assign_def` (`pan_itreeSemScript.sml:254-262`):
@@ -790,5 +810,55 @@ def bstHOL {width : Nat} {σ : Type} [NeZero width]
     be := state.be
     baseAddr := state.baseAddr
     topAddr := state.topAddr }
+
+/-- HOL `ext_access` (`pan_itreeSemScript.sml:643-662`): `ext` keeps every
+    `bstate` field and installs the given FFI state and clock. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "ext_access" 643
+  (fmap_as_finite_support_relation :=
+    [PanBStateFiniteExact.locals, PanBStateFiniteExact.globals,
+      PanBStateFiniteExact.code, PanBStateFiniteExact.eshapes,
+      PanSemStateFiniteExact.locals, PanSemStateFiniteExact.globals,
+      PanSemStateFiniteExact.code, PanSemStateFiniteExact.eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem holExtAccess {width : Nat} {σ : Type} [NeZero width]
+    (t : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ) :
+    ((extHOL t k ffi : PanSemStateFiniteExact width σ)).locals = t.locals ∧
+    (extHOL t k ffi).globals = t.globals ∧
+    (extHOL t k ffi).structs = t.structs ∧
+    (extHOL t k ffi).code = t.code ∧
+    (extHOL t k ffi).eshapes = t.eshapes ∧
+    (extHOL t k ffi).memory = t.memory ∧
+    (extHOL t k ffi).memaddrs = t.memaddrs ∧
+    (extHOL t k ffi).shMemaddrs = t.shMemaddrs ∧
+    (extHOL t k ffi).be = t.be ∧
+    (extHOL t k ffi).ffi = ffi ∧
+    (extHOL t k ffi).baseAddr = t.baseAddr ∧
+    (extHOL t k ffi).topAddr = t.topAddr ∧
+    (extHOL t k ffi).clock = k := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- HOL `bst_access` (`pan_itreeSemScript.sml:708-725`): `bst` keeps every
+    `panSem` state field except the clock and the FFI state. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "bst_access" 708
+  (fmap_as_finite_support_relation :=
+    [PanBStateFiniteExact.locals, PanBStateFiniteExact.globals,
+      PanBStateFiniteExact.code, PanBStateFiniteExact.eshapes,
+      PanSemStateFiniteExact.locals, PanSemStateFiniteExact.globals,
+      PanSemStateFiniteExact.code, PanSemStateFiniteExact.eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem holBstAccess {width : Nat} {σ : Type} [NeZero width]
+    (t : PanSemStateFiniteExact width σ) :
+    ((bstHOL t : PanBStateFiniteExact width)).locals = t.locals ∧
+    (bstHOL t).globals = t.globals ∧
+    (bstHOL t).structs = t.structs ∧
+    (bstHOL t).code = t.code ∧
+    (bstHOL t).eshapes = t.eshapes ∧
+    (bstHOL t).memory = t.memory ∧
+    (bstHOL t).memaddrs = t.memaddrs ∧
+    (bstHOL t).shMemaddrs = t.shMemaddrs ∧
+    (bstHOL t).be = t.be ∧
+    (bstHOL t).baseAddr = t.baseAddr ∧
+    (bstHOL t).topAddr = t.topAddr := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 end Flapjack
