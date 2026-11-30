@@ -4571,6 +4571,7 @@ import Flapjack.Misc.MiscThe
 import Flapjack.Misc.ListEl
 import Flapjack.Misc.ListRelation
 import Flapjack.Misc.List.SizePair
+import Flapjack.Misc.List.Flatten
 import Flapjack.Misc.Permutes
 import Flapjack.Misc.SetSum
 import Flapjack.Misc.TestBit
