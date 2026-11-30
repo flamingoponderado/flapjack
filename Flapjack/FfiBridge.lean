@@ -146,6 +146,21 @@ theorem holName_ne_empty_of_ne {name : String}
   rw [h2] at h1
   exact hne h1
 
+/-- A `mlstring` with nonempty `explode` is not the empty-name marker
+    `implode []`: HOL's external-call name is injective, and `implode []` is
+    the only `mlstring` whose `explode` is empty.  This is the `hname` premise
+    `callFFIHOL_ret_ioEvents_ne` needs to rule out an unchanged event log for a
+    nonempty external call. -/
+theorem holName_ne_empty_of_explode_ne
+    {name : Flapjack.Basis.Pure.MlString.MlString} (h : name.explode ≠ []) :
+    HolFfiName.extCall name ≠
+      HolFfiName.extCall (Flapjack.Basis.Pure.MlString.MlString.implode []) := by
+  intro heq
+  have hname : name = Flapjack.Basis.Pure.MlString.MlString.implode [] :=
+    (HolFfiName.extCall.injEq _ _).mp heq
+  rw [hname] at h
+  exact h (by simp)
+
 /-- Production `callFfi` on a nonempty external call whose oracle finalises. -/
 theorem callFfi_extCall_final {σ : Type} (state : FfiState σ) (name : String)
     (hne : name ≠ "") (configuration bytes : List UInt8) (outcome : FfiOutcome)
