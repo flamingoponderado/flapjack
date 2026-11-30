@@ -159,13 +159,17 @@ theorem holLtreeSimps {σ : Type} {width : Nat} [NeZero width] {γ₁ γ₂ γ�
         simp only [holBind_thm.1]
         rw [holLtree]
 
+/-- HOL `Type ev` (`pan_itreeSemScript.sml:171`): the interaction tree's FFI
+    event, a request name together with the request and the answer bytes. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "ev" 171]
+abbrev HolEv : Type := HolFfiName × List (BitVec 8) × List (BitVec 8)
+
 /-- HOL's `ptree` abbreviation (`pan_itreeSemScript.sml:607`): the Pancake
     interaction tree whose answers are `(ffi_outcome + word8 list) + α result
     option # α bstate`, i.e. `(α, ev, payload α) itree`. -/
 @[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "ptree" 607]
 abbrev HolPtree (width : Nat) [NeZero width] :=
-  HolItree (PanItreePayload width)
-    (HolFfiName × List (BitVec 8) × List (BitVec 8)) (PanItreePayload width)
+  HolItree (PanItreePayload width) HolEv (PanItreePayload width)
 
 /-- The `Tau` clause of `holLtreeSimps` at the `ptree` input type, at any
     answer type. -/
