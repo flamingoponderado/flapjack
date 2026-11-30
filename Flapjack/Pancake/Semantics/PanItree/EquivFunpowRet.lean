@@ -1090,6 +1090,86 @@ theorem holMrecIfGen {width : Nat} [NeZero width] {β : Type}
       | rStruct fields => simp only [holMrec_simps_ret]
       | nStruct name fields => simp only [holMrec_simps_ret]
 
+/-- Flapjack-specific generalisation of `holMrecWhile` to an arbitrary answer
+    type `β`: the body runs at the handler's answer type, while the recursive
+    occurrences of the loop stay at the caller's `β`.  Unlike `Dec`, `Seq` and
+    `If`, the loop is re-entered from a `tau` branch of the `holBind`
+    continuation rather than through a nested program, so that branch's answer
+    type is the caller's and cannot be re-instantiated at the handler type.
+    `holMrecWhile` is the special case `β = HolFfiOutcome ⊕ List (BitVec 8)`,
+    which is HOL's statement at `'a = ffi_outcome + word8 list`; the tagged
+    rendering is therefore a faithful instance, not a specialisation. -/
+theorem holMrecWhileGen {width : Nat} [NeZero width] {β : Type}
+    (guard : ExpHOL width) (body : ProgHOL width) (state : PanBStateFiniteExact width)
+    [DecidablePred state.memaddrs] :
+    hProgMrec (β := β) (ProgHOL.while guard body) state =
+      match evalBStateHOLFinite state guard with
+      | some (.val (.word value)) =>
+          if value = 0 then ret (.inr (none, state))
+          else
+            tau (holBind (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) body state)
+              (fun a =>
+                match a with
+                | .inl _ => ret (.inr (some .error, state))
+                | .inr (result, state') =>
+                    match result with
+                    | none => tau (hProgMrec (β := β)
+                        (ProgHOL.while guard body) state')
+                    | some .break => ret (.inr (none, state'))
+                    | some .continue => tau (hProgMrec (β := β)
+                        (ProgHOL.while guard body) state')
+                    | _ => ret (.inr (result, state'))))
+      | _ => ret (.inr (some .error, state)) := by
+  rw [hProgMrec]
+  rw [show hProg (β := β) (ProgHOL.while guard body, state) =
+      hProgWhile guard body state from rfl]
+  rw [hProgWhile]
+  rw [holIter_thm]
+  simp only []
+  simp only [evalBStateHOLFinite_classical, holIteClassical]
+  cases he : @evalBStateHOLFinite width _ state
+      (fun a => Classical.propDecidable (state.memaddrs a)) guard with
+  | none => simp only [holBind_ret, holMrec_simps_ret]
+  | some value =>
+      cases value with
+      | val wordValue =>
+          rcases wordValue with ⟨bits⟩
+          simp only []
+          by_cases hz : bits = 0
+          · rw [if_pos hz]
+            rw [if_neg (by simp [hz])]
+            simp only [holBind_ret, holMrec_simps_ret]
+          · rw [if_neg hz]
+            rw [if_pos (by exact hz)]
+            rw [holBind_vis]
+            rw [holMrec_simps_vis_inl]
+            rw [holMrec_bind_general]
+            congr 1
+            congr 1
+            funext a
+            cases a with
+            | inl _ => simp only [holBind_ret, holMrec_simps_ret]
+            | inr answer =>
+                rcases answer with ⟨result, state'⟩
+                simp only []
+                cases result with
+                | none =>
+                    simp only [holBind_ret, holMrec_simps_tau]
+                    rfl
+                | some res =>
+                    cases res with
+                    | error => simp only [holBind_ret, holMrec_simps_ret]
+                    | timeOut => simp only [holBind_ret, holMrec_simps_ret]
+                    | «break» => simp only [holBind_ret, holMrec_simps_ret]
+                    | «continue» =>
+                        simp only [holBind_ret, holMrec_simps_tau]
+                        rfl
+                    | returned _ => simp only [holBind_ret, holMrec_simps_ret]
+                    | exception _ _ => simp only [holBind_ret, holMrec_simps_ret]
+                    | finalFfi _ => simp only [holBind_ret, holMrec_simps_ret]
+      | rStruct fields => simp only [holBind_ret, holMrec_simps_ret]
+      | nStruct name fields => simp only [holBind_ret, holMrec_simps_ret]
+
 /-- The `If` arm of `evaluate_mrec_FUNPOW_Ret_io_events`
     (`pan_itreeEquivProofScript.sml:1698`, `>~[‘If’]`).  A non-word guard
     answers `Error` without a step; a word guard selects the branch, which is
