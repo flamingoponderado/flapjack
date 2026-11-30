@@ -802,6 +802,145 @@ theorem holMrecDecGen {width : Nat} [NeZero width] {β : Type}
             rfl
       · simp only [hs, Bool.false_eq_true, ite_false, holMrec_simps_ret]
 
+/-- Flapjack-specific generalisation of `holMrecSeq` to an arbitrary answer
+    type `β`: only the outermost `mrec` sits at the caller's `β`, while both
+    nested programs run at the handler's answer type
+    (`HolFfiOutcome ⊕ List (BitVec 8)`).  `holMrecSeq` is the special case
+    `β = HolFfiOutcome ⊕ List (BitVec 8)`, so that tagged statement is faithful
+    rather than over-specialised; `evaluate_mrec_FUNPOW_Ret_io_events` keeps
+    HOL's independent `ptree` answer type, which is exactly this outer `β`. -/
+theorem holMrecSeqGen {width : Nat} [NeZero width] {β : Type}
+    (first second : ProgHOL width) (state : PanBStateFiniteExact width) :
+    hProgMrec (β := β) (ProgHOL.seq first second) state =
+      tau (holBind
+        (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) first state)
+        (fun a =>
+          match a with
+          | .inl _ => ret (.inr (some .error, state))
+          | .inr (result, state') =>
+              match result with
+              | none =>
+                  tau (holBind
+                    (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) second state')
+                    (fun a' =>
+                      ret (.inr (match a' with
+                        | .inl _ => (some .error, state)
+                        | .inr answer => answer))))
+              | some result => ret (.inr (some result, state')))) := by
+  rw [hProgMrec]
+  rw [show hProg (β := β) (ProgHOL.seq first second, state) =
+      hProgSeq first second state from rfl]
+  simp only [hProgSeq, holMrec_simps_vis_inl, holMrec_bind_general]
+  congr 1
+  congr 1
+  funext a
+  cases a with
+  | inl _ => simp only [holMrec_simps_ret]
+  | inr answer =>
+      rcases answer with ⟨result, state'⟩
+      cases result with
+      | none =>
+          simp only [holMrec_simps_vis_inl, holMrec_bind_general]
+          congr 1
+          congr 1
+          funext a'
+          cases a' with
+          | inl _ => simp only [holMrec_simps_ret]
+          | inr _ => simp only [holMrec_simps_ret]
+      | some result => simp only [holMrec_simps_ret]
+
+/-- `Tau`-iteration arithmetic for the recursive arms: `tau` of an `n`-fold
+    iteration is the `(n+1)`-fold iteration, and two iterations compose by
+    adding their counts.  Stated generically so the arms can rewrite without
+    naming the tree, which would need its full dependent type. -/
+private theorem holTauIterateSucc {α ε ρ : Type} (n : Nat) (x : HolItree α ε ρ) :
+    tau ((tau^[n]) x) = (tau^[n + 1]) x := by
+  rw [Function.iterate_succ_apply']
+
+private theorem holTauIterateAdd {α ε ρ : Type} (n m : Nat) (x : HolItree α ε ρ) :
+    (tau^[n]) ((tau^[m]) x) = (tau^[n + m]) x := by
+  rw [← Function.iterate_add_apply]
+
+/-- The `Seq` arm of `evaluate_mrec_FUNPOW_Ret_io_events`
+    (`pan_itreeEquivProofScript.sml:1698`, `>~[‘Seq’]`).  The first program's
+    run is `ihFirst`; when it answers `none` the second runs from the state it
+    left, which is `ext (bst s1) s1.clock s1.ffi` by construction, and the two
+    stages' event lists agree because each only extends the list and the final
+    list is the caller's.  Two `tau` seeds and two nested runs give
+    `n = n1 + (n2 + 1) + 1`; when the first answers `some r` the tree stops
+    after one seed, `n = n1 + 1`. -/
+private theorem mrecFunpowRetP_seq {width : Nat} {σ β : Type} [NeZero width]
+    (first second : ProgHOL width) (s : PanSemStateFiniteExact width σ)
+    (ihFirst : MrecFunpowRetP (width := width) (σ := σ)
+      (HolFfiOutcome ⊕ List (BitVec 8)) (first, s))
+    (ihSecond : ∀ (res1 : Option (PanSemResultExact width))
+      (s1 : PanSemStateFiniteExact width σ),
+      evaluateHOLFiniteState s first = (res1, s1) ∧ res1 = none →
+      MrecFunpowRetP (width := width) (σ := σ)
+        (HolFfiOutcome ⊕ List (BitVec 8)) (second, s1)) :
+    MrecFunpowRetP (width := width) (σ := σ) β (.seq first second, s) := by
+  classical
+  unfold MrecFunpowRetP
+  intro res t s' k ffi hEval hExt hIo hFfi hTimeout
+  rw [hExt] at hEval
+  have hsExt : s = extHOL s' k ffi := hExt
+  rw [evaluateHOLFiniteState_seq_line780] at hEval
+  dsimp only at hEval
+  obtain ⟨res1, s1, hfirstOut⟩ :
+      ∃ (res1 : Option (PanSemResultExact width)) (s1 : PanSemStateFiniteExact width σ),
+        evaluateHOLFiniteState (extHOL s' k ffi) first = (res1, s1) :=
+    ⟨_, _, Prod.mk.eta.symm⟩
+  rw [hfirstOut] at hEval
+  dsimp only at hEval
+  have hfirstOut' : evaluateHOLFiniteState s first = (res1, s1) := by
+    rw [hsExt]
+    exact hfirstOut
+  cases res1 with
+  | none =>
+      dsimp only at hEval
+      have hmono1 : ffi.ioEvents <+: s1.ffi.ioEvents :=
+        evaluateHOLFiniteState_ioEvents_mono first (extHOL s' k ffi) none s1 hfirstOut
+      have hmono2 : s1.ffi.ioEvents <+: t.ffi.ioEvents :=
+        evaluateHOLFiniteState_ioEvents_mono second s1 res t hEval
+      have hio1 : s1.ffi.ioEvents = ffi.ioEvents := by
+        rw [hIo] at hmono2
+        exact (hmono1.eq_of_length
+          (Nat.le_antisymm hmono1.length_le hmono2.length_le)).symm
+      obtain ⟨n1, hn1⟩ := ihFirst none s1 s' k ffi hfirstOut' hsExt hio1
+        (fun fe h => by cases h) (fun h => by cases h)
+      have hext1 : s1 = extHOL (bstHOL s1) s1.clock s1.ffi := rfl
+      obtain ⟨n2, hn2⟩ := ihSecond none s1 ⟨hfirstOut', rfl⟩ res t (bstHOL s1) s1.clock
+        s1.ffi hEval hext1 (by rw [hIo, ← hio1]) hFfi hTimeout
+      refine ⟨(n1 + 1) + (n2 + 1), ?_⟩
+      rw [holMrecSeqGen first second s']
+      rw [hn1]
+      rw [holBind_funpow, holBind_ret]
+      dsimp only
+      rw [hn2]
+      rw [holBind_funpow, holBind_ret]
+      dsimp only
+      rw [holTauIterateSucc]
+      rw [holTauIterateSucc]
+      rw [holTauIterateAdd]
+  | some r =>
+      dsimp only at hEval
+      have hres : res = some r := (Prod.mk.inj hEval).1.symm
+      have ht : t = s1 := (Prod.mk.inj hEval).2.symm
+      obtain ⟨n1, hn1⟩ := ihFirst (some r) s1 s' k ffi hfirstOut' hsExt
+        (by rw [← hIo, ht]) (fun fe h => hFfi fe (by
+          rw [hres]
+          exact h))
+        (fun h => hTimeout (by
+          rw [hres]
+          exact h))
+      refine ⟨n1 + 1, ?_⟩
+      rw [holMrecSeqGen first second s']
+      rw [hn1]
+      rw [holBind_funpow, holBind_ret]
+      dsimp only
+      rw [hres, ht]
+      rw [holTauIterateSucc]
+
 /-- The `Dec` arm of `evaluate_mrec_FUNPOW_Ret_io_events`
     (`pan_itreeEquivProofScript.sml:1698`, `>~[‘Dec’]`).  The body's run is the
     induction hypothesis at `setVarBState name value s'`; the `tau` seed of
