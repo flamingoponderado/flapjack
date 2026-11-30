@@ -2403,6 +2403,65 @@ private theorem holFunpowRetTrivTau {width : Nat} [NeZero width]
   rw [hM] at h
   exact (holRetNeTauIter (.inr (res0, s) : PanItreePayload width) j (.inr (res, t))) h
 
+/-- General pin for an arm whose answer state is an arbitrary `t0` rather than
+    the input state. -/
+private theorem holFunpowRetGenPin {width : Nat} [NeZero width]
+    (p : ProgHOL width) (s : PanBStateFiniteExact width)
+    (res0 : Option (PanSemResultExact width)) (t0 : PanBStateFiniteExact width)
+    (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width)
+    (hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s = ret (.inr (res0, t0)))
+    (h : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s = ret (.inr (res, t))) :
+    res = res0 ∧ t = t0 := by
+  have hinj := holRetInj (hM.symm.trans h)
+  simp only [Sum.inr.injEq] at hinj
+  obtain ⟨h1, h2⟩ := Prod.mk.inj hinj
+  exact ⟨h1.symm, h2.symm⟩
+
+/-- General step: the evaluator agreement at the chosen clocks gives the
+    conclusion for an arbitrary answer state. -/
+private theorem holFunpowRetGenStep {width : Nat} {σ : Type} [NeZero width]
+    (p : ProgHOL width) (s : PanBStateFiniteExact width)
+    (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width) (k k' : Nat)
+    (hE : ∀ ffi : HolFfiState σ,
+      PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi) p =
+        (res, extHOL t k' ffi))
+    (hle : k' ≤ k)
+    (hne : res ≠ some .timeOut)
+    (hffi : ∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) :
+    MrecRetEvaluateResult σ p s res t :=
+  ⟨k, k', hE, hle, hne, hffi⟩
+
+/-- General `Ret` case: the hypothesis's answer is the known one. -/
+private theorem holFunpowRetGenZero {width : Nat} {σ : Type} [NeZero width]
+    (p : ProgHOL width) (s : PanBStateFiniteExact width)
+    (res0 : Option (PanSemResultExact width)) (t0 : PanBStateFiniteExact width)
+    (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width)
+    (k k' : Nat)
+    (hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s = ret (.inr (res0, t0)))
+    (h : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s = ret (.inr (res, t)))
+    (hE : ∀ ffi : HolFfiState σ,
+      PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi) p =
+        (res0, extHOL t0 k' ffi))
+    (hle : k' ≤ k)
+    (hne : res0 ≠ some .timeOut)
+    (hffi : ∀ fe : HolFinalEvent, res0 ≠ some (.finalFfi fe)) :
+    MrecRetEvaluateResult σ p s res t := by
+  obtain ⟨hres, ht⟩ := holFunpowRetGenPin p s res0 t0 res t hM h
+  rw [hres, ht]
+  exact holFunpowRetGenStep p s res0 t0 k k' hE hle hne hffi
+
+/-- General `Tau` case: a bare `Ret` answer contradicts a `Tau` iteration. -/
+private theorem holFunpowRetGenTau {width : Nat} [NeZero width]
+    (p : ProgHOL width) (s : PanBStateFiniteExact width)
+    (res0 : Option (PanSemResultExact width)) (t0 : PanBStateFiniteExact width)
+    (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width)
+    (j : Nat)
+    (hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s = ret (.inr (res0, t0)))
+    (h : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s =
+      tau ((tau^[j]) (ret (.inr (res, t))))) : False := by
+  rw [hM] at h
+  exact (holRetNeTauIter (.inr (res0, t0) : PanItreePayload width) j (.inr (res, t))) h
+
 /-- The `Skip` arm of `mrec_FUNPOW_Ret_evaluate`: the answer is a bare `Ret`, so
     the evaluator agrees at clock zero. -/
 private theorem holFunpowRetSkipStep {width : Nat} {σ : Type} [NeZero width]
@@ -2533,5 +2592,109 @@ private theorem holFunpowRetTickStep {width : Nat} {σ : Type} [NeZero width]
   | succ j =>
       rw [Function.iterate_succ_apply'] at h
       exact False.elim (holFunpowRetTrivTau ProgHOL.tick s none res t j hM h)
+
+/-- The `Assign` arm of `mrec_FUNPOW_Ret_evaluate`: the value is evaluated, and
+    a valid assignment updates the local; the evaluator agrees at clock zero. -/
+private theorem holFunpowRetAssignStep {width : Nat} {σ : Type} [NeZero width]
+    (m : Nat) (kind : VarKind) (name : MlS) (value : ExpHOL width)
+    (s : PanBStateFiniteExact width)
+    (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width)
+    (h : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+      (ProgHOL.assign kind name value) s = (tau^[m]) (ret (.inr (res, t)))) :
+    MrecRetEvaluateResult σ (ProgHOL.assign kind name value) s res t := by
+  classical
+  cases m with
+  | zero =>
+      rw [Function.iterate_zero_apply] at h
+      cases hV : @evalBStateHOLFinite width ‹NeZero width› s
+          (fun a => Classical.propDecidable (s.memaddrs a)) value with
+      | none =>
+          have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+              (ProgHOL.assign kind name value) s = ret (.inr (some .error, s)) := by
+            rw [holMrecAssign, evalBStateHOLFinite_classical, hV]
+          exact holFunpowRetGenZero (ProgHOL.assign kind name value) s (some .error) s
+            res t 0 0 hM h (by
+              intro ffi
+              rw [evaluateHOLFiniteState_eq_evaluate_def]
+              dsimp only
+              rw [← PanSemStateFiniteExact.evalHOLFinite_eq_toExact]
+              rw [evalHOLFiniteExtClassical]
+              rw [hV])
+            (by omega) (by simp) (by simp)
+      | some value' =>
+          cases hK : isValidValueBState s kind name value' with
+          | true =>
+              have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                  (ProgHOL.assign kind name value) s =
+                  ret (.inr (none, setKvarBState kind name value' s)) := by
+                rw [holMrecAssign, evalBStateHOLFinite_classical, hV]
+                dsimp only
+                rw [hK]
+                rfl
+              exact holFunpowRetGenZero (ProgHOL.assign kind name value) s none
+                (setKvarBState kind name value' s) res t 0 0 hM h (by
+                  intro ffi
+                  rw [evaluateHOLFiniteState_eq_evaluate_def]
+                  dsimp only
+                  rw [← PanSemStateFiniteExact.evalHOLFinite_eq_toExact]
+                  rw [evalHOLFiniteExtClassical]
+                  rw [hV]
+                  dsimp only
+                  rw [isValidValueExt]
+                  rw [hK]
+                  rw [if_pos rfl]
+                  rw [setKvarExt])
+                (by omega) (by simp) (by simp)
+          | false =>
+              have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                  (ProgHOL.assign kind name value) s = ret (.inr (some .error, s)) := by
+                rw [holMrecAssign, evalBStateHOLFinite_classical, hV]
+                dsimp only
+                rw [hK]
+                rfl
+              exact holFunpowRetGenZero (ProgHOL.assign kind name value) s (some .error) s
+                res t 0 0 hM h (by
+                  intro ffi
+                  rw [evaluateHOLFiniteState_eq_evaluate_def]
+                  dsimp only
+                  rw [← PanSemStateFiniteExact.evalHOLFinite_eq_toExact]
+                  rw [evalHOLFiniteExtClassical]
+                  rw [hV]
+                  dsimp only
+                  rw [isValidValueExt]
+                  rw [hK]
+                  rfl)
+                (by omega) (by simp) (by simp)
+  | succ j =>
+      rw [Function.iterate_succ_apply'] at h
+      cases hV : @evalBStateHOLFinite width ‹NeZero width› s
+          (fun a => Classical.propDecidable (s.memaddrs a)) value with
+      | none =>
+          have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+              (ProgHOL.assign kind name value) s = ret (.inr (some .error, s)) := by
+            rw [holMrecAssign, evalBStateHOLFinite_classical, hV]
+          exact False.elim (holFunpowRetGenTau (ProgHOL.assign kind name value) s
+            (some .error) s res t j hM h)
+      | some value' =>
+          cases hK : isValidValueBState s kind name value' with
+          | true =>
+              have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                  (ProgHOL.assign kind name value) s =
+                  ret (.inr (none, setKvarBState kind name value' s)) := by
+                rw [holMrecAssign, evalBStateHOLFinite_classical, hV]
+                dsimp only
+                rw [hK]
+                rfl
+              exact False.elim (holFunpowRetGenTau (ProgHOL.assign kind name value) s
+                none (setKvarBState kind name value' s) res t j hM h)
+          | false =>
+              have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                  (ProgHOL.assign kind name value) s = ret (.inr (some .error, s)) := by
+                rw [holMrecAssign, evalBStateHOLFinite_classical, hV]
+                dsimp only
+                rw [hK]
+                rfl
+              exact False.elim (holFunpowRetGenTau (ProgHOL.assign kind name value) s
+                (some .error) s res t j hM h)
 
 end Flapjack
