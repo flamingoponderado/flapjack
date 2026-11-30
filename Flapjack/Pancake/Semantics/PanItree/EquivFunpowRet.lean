@@ -1259,4 +1259,275 @@ private theorem mrecFunpowRetP_ite {width : Nat} {σ β : Type} [NeZero width]
           simp only [hguard]
           rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
 
+/-- The `While` arm of `evaluate_mrec_FUNPOW_Ret_io_events`
+    (`pan_itreeEquivProofScript.sml:1698`, `>~[‘While’]`).  A non-word guard and
+    a zero guard answer `Error`/`none` without a step; the zero-clock timeout
+    branch is excluded by `res ≠ SOME TimeOut`.  Otherwise the body runs at the
+    decremented clock (the induction hypothesis at the handler answer type) and
+    `holMrecWhileGen`'s `tau` seed plus the loop's own induction hypothesis give
+    `n = (n1 + 1) + (n2 + 1)` when the body re-enters the loop and `n = n1 + 1`
+    when it stops it.  The body's event list is the caller's because the loop's
+    run only extends it and the final list is the caller's. -/
+private theorem mrecFunpowRetP_while {width : Nat} {σ β : Type} [NeZero width]
+    (guard : ExpHOL width) (body : ProgHOL width) (s : PanSemStateFiniteExact width σ)
+    (ihBody : ∀ (w : BitVec width),
+      @evalHOLExact width σ ‹NeZero width› s.toExact
+          (fun a => Classical.propDecidable (s.memaddrs a)) guard = some (.val (.word w)) →
+      w ≠ 0 → s.clock ≠ 0 →
+      MrecFunpowRetP (width := width) (σ := σ) (HolFfiOutcome ⊕ List (BitVec 8))
+        (body, PanSemStateFiniteExact.decClockHOLFinite s))
+    (ihLoop : ∀ (resBody : Option (PanSemResultExact width))
+        (tBody : PanSemStateFiniteExact width σ),
+      evaluateHOLFiniteState (PanSemStateFiniteExact.decClockHOLFinite s) body =
+          (resBody, tBody) →
+      (resBody = none ∨ resBody = some .continue) →
+      MrecFunpowRetP (width := width) (σ := σ) β (.while guard body, tBody)) :
+    MrecFunpowRetP (width := width) (σ := σ) β (.while guard body, s) := by
+  classical
+  unfold MrecFunpowRetP
+  intro res t s' k ffi hEval hExt hIo hFfi hTimeout
+  rw [hExt] at hEval
+  have hsExt : s = extHOL s' k ffi := hExt
+  rw [PanSemStateFiniteExact.evaluateHOLFiniteState_while_fixClockRewrite] at hEval
+  rw [evalHOLFiniteExtClassical s' k ffi guard] at hEval
+  cases hg : @evalBStateHOLFinite width ‹NeZero width› s'
+      (fun a => Classical.propDecidable (s'.memaddrs a)) guard with
+  | none =>
+      simp only [hg] at hEval
+      have hres := (Prod.mk.inj hEval).1
+      have ht := (Prod.mk.inj hEval).2
+      subst hres
+      rw [← ht]
+      refine ⟨0, ?_⟩
+      rw [Function.iterate_zero_apply]
+      rw [holMrecWhileGen guard body s']
+      simp only [hg]
+      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+  | some v =>
+      cases v with
+      | val wv =>
+          cases wv with
+          | word value =>
+              by_cases hz : value = 0
+              · simp only [hg] at hEval
+                rw [if_neg (by simp [hz])] at hEval
+                have hres := (Prod.mk.inj hEval).1
+                have ht := (Prod.mk.inj hEval).2
+                subst hres
+                rw [← ht]
+                refine ⟨0, ?_⟩
+                rw [Function.iterate_zero_apply]
+                rw [holMrecWhileGen guard body s']
+                simp only [hg]
+                rw [if_pos hz]
+                rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+              · have hne : value ≠ 0 := hz
+                simp only [hg] at hEval
+                rw [if_pos hne] at hEval
+                by_cases hk : k = 0
+                · rw [if_pos (by
+                    rw [show (extHOL s' k ffi).clock = k from rfl]
+                    exact hk)] at hEval
+                  exact absurd (Prod.mk.inj hEval).1.symm hTimeout
+                · rw [if_neg (by
+                    intro h0
+                    exact hk ((show (extHOL s' k ffi).clock = k from rfl).symm.trans h0))] at hEval
+                  have hdec : PanSemStateFiniteExact.decClockHOLFinite (extHOL s' k ffi) =
+                      extHOL s' (k - 1) ffi :=
+                    (holExtNormalise s' k ffi s'.locals s'.memory k ffi k ffi).2.2.2.2
+                  rw [hdec] at hEval
+                  obtain ⟨resBody, tBody, hbodyOut⟩ :
+                      ∃ (resBody : Option (PanSemResultExact width))
+                        (tBody : PanSemStateFiniteExact width σ),
+                        evaluateHOLFiniteState (extHOL s' (k - 1) ffi) body =
+                          (resBody, tBody) :=
+                    ⟨_, _, Prod.mk.eta.symm⟩
+                  rw [hbodyOut] at hEval
+                  dsimp only at hEval
+                  have hguardEx : @evalHOLExact width σ ‹NeZero width› s.toExact
+                      (fun a => Classical.propDecidable (s.memaddrs a)) guard =
+                        some (.val (.word value)) := by
+                    rw [hsExt]
+                    rw [evalExtClassicalMemaddrs s' k ffi guard]
+                    exact hg
+                  have hclockN : s.clock ≠ 0 := by
+                    rw [hsExt]
+                    exact hk
+                  have hbodyEval : evaluateHOLFiniteState
+                      (PanSemStateFiniteExact.decClockHOLFinite s) body =
+                        (resBody, tBody) := by
+                    rw [hsExt, hdec]
+                    exact hbodyOut
+                  have hsBodyExt : PanSemStateFiniteExact.decClockHOLFinite s =
+                      extHOL s' (k - 1) ffi := by
+                    rw [hsExt]
+                    exact hdec
+                  cases resBody with
+                  | none =>
+                      simp only [] at hEval
+                      have hmono1 : ffi.ioEvents <+: tBody.ffi.ioEvents :=
+                        evaluateHOLFiniteState_ioEvents_mono body (extHOL s' (k - 1) ffi)
+                          none tBody hbodyOut
+                      have hmono2 : tBody.ffi.ioEvents <+: t.ffi.ioEvents :=
+                        evaluateHOLFiniteState_ioEvents_mono (.while guard body) tBody res t hEval
+                      have hioBody : tBody.ffi.ioEvents = ffi.ioEvents := by
+                        rw [hIo] at hmono2
+                        exact (hmono1.eq_of_length
+                          (Nat.le_antisymm hmono1.length_le hmono2.length_le)).symm
+                      obtain ⟨n1, hn1⟩ := ihBody value hguardEx hne hclockN none tBody
+                        s' (k - 1) ffi hbodyEval hsBodyExt hioBody
+                        (fun fe h => by cases h) (fun h => by cases h)
+                      obtain ⟨n2, hn2⟩ := ihLoop none tBody hbodyEval (Or.inl rfl) res t
+                        (bstHOL tBody) tBody.clock tBody.ffi hEval rfl
+                        (by rw [hIo, hioBody]) hFfi hTimeout
+                      refine ⟨(n1 + 1) + (n2 + 1), ?_⟩
+                      rw [holMrecWhileGen guard body s']
+                      simp only [hg]
+                      rw [if_neg hne]
+                      rw [hn1]
+                      rw [holBind_funpow, holBind_ret]
+                      dsimp only
+                      rw [hn2]
+                      rw [holTauIterateSucc]
+                      rw [holTauIterateSucc]
+                      rw [holTauIterateAdd]
+                  | some resBody' =>
+                      cases resBody' with
+                      | «continue» =>
+                          simp only [] at hEval
+                          have hmono1 : ffi.ioEvents <+: tBody.ffi.ioEvents :=
+                            evaluateHOLFiniteState_ioEvents_mono body (extHOL s' (k - 1) ffi)
+                              (some .continue) tBody hbodyOut
+                          have hmono2 : tBody.ffi.ioEvents <+: t.ffi.ioEvents :=
+                            evaluateHOLFiniteState_ioEvents_mono (.while guard body) tBody res t
+                              hEval
+                          have hioBody : tBody.ffi.ioEvents = ffi.ioEvents := by
+                            rw [hIo] at hmono2
+                            exact (hmono1.eq_of_length
+                              (Nat.le_antisymm hmono1.length_le hmono2.length_le)).symm
+                          obtain ⟨n1, hn1⟩ := ihBody value hguardEx hne hclockN (some .continue)
+                            tBody s' (k - 1) ffi hbodyEval hsBodyExt hioBody
+                            (fun fe h => by cases h) (fun h => by cases h)
+                          obtain ⟨n2, hn2⟩ := ihLoop (some .continue) tBody hbodyEval
+                            (Or.inr rfl) res t (bstHOL tBody) tBody.clock tBody.ffi hEval rfl
+                            (by rw [hIo, hioBody]) hFfi hTimeout
+                          refine ⟨(n1 + 1) + (n2 + 1), ?_⟩
+                          rw [holMrecWhileGen guard body s']
+                          simp only [hg]
+                          rw [if_neg hne]
+                          rw [hn1]
+                          rw [holBind_funpow, holBind_ret]
+                          dsimp only
+                          rw [hn2]
+                          rw [holTauIterateSucc]
+                          rw [holTauIterateSucc]
+                          rw [holTauIterateAdd]
+                      | «break» =>
+                          simp only [] at hEval
+                          have hres := (Prod.mk.inj hEval).1
+                          have ht := (Prod.mk.inj hEval).2
+                          subst hres
+                          rw [← ht]
+                          obtain ⟨n1, hn1⟩ := ihBody value hguardEx hne hclockN (some .break)
+                            tBody s' (k - 1) ffi hbodyEval hsBodyExt
+                            (by
+                              rw [← ht] at hIo
+                              exact hIo)
+                            (fun fe h => by cases h) (fun h => by cases h)
+                          refine ⟨n1 + 1, ?_⟩
+                          rw [holMrecWhileGen guard body s']
+                          simp only [hg]
+                          rw [if_neg hne]
+                          rw [hn1]
+                          rw [holBind_funpow, holBind_ret]
+                          dsimp only
+                          rw [holTauIterateSucc]
+                      | error =>
+                          simp only [] at hEval
+                          have hres := (Prod.mk.inj hEval).1
+                          have ht := (Prod.mk.inj hEval).2
+                          subst hres
+                          rw [← ht]
+                          obtain ⟨n1, hn1⟩ := ihBody value hguardEx hne hclockN (some .error)
+                            tBody s' (k - 1) ffi hbodyEval hsBodyExt
+                            (by
+                              rw [← ht] at hIo
+                              exact hIo) hFfi hTimeout
+                          refine ⟨n1 + 1, ?_⟩
+                          rw [holMrecWhileGen guard body s']
+                          simp only [hg]
+                          rw [if_neg hne]
+                          rw [hn1]
+                          rw [holBind_funpow, holBind_ret]
+                          dsimp only
+                          rw [holTauIterateSucc]
+                      | timeOut =>
+                          simp only [] at hEval
+                          have hres := (Prod.mk.inj hEval).1
+                          exact absurd hres.symm hTimeout
+                      | returned retv =>
+                          simp only [] at hEval
+                          have hres := (Prod.mk.inj hEval).1
+                          have ht := (Prod.mk.inj hEval).2
+                          subst hres
+                          rw [← ht]
+                          obtain ⟨n1, hn1⟩ := ihBody value hguardEx hne hclockN
+                            (some (.returned retv)) tBody s' (k - 1) ffi hbodyEval hsBodyExt
+                            (by
+                              rw [← ht] at hIo
+                              exact hIo) hFfi hTimeout
+                          refine ⟨n1 + 1, ?_⟩
+                          rw [holMrecWhileGen guard body s']
+                          simp only [hg]
+                          rw [if_neg hne]
+                          rw [hn1]
+                          rw [holBind_funpow, holBind_ret]
+                          dsimp only
+                          rw [holTauIterateSucc]
+                      | exception eid exn =>
+                          simp only [] at hEval
+                          have hres := (Prod.mk.inj hEval).1
+                          have ht := (Prod.mk.inj hEval).2
+                          subst hres
+                          rw [← ht]
+                          obtain ⟨n1, hn1⟩ := ihBody value hguardEx hne hclockN
+                            (some (.exception eid exn)) tBody s' (k - 1) ffi hbodyEval hsBodyExt
+                            (by
+                              rw [← ht] at hIo
+                              exact hIo) hFfi hTimeout
+                          refine ⟨n1 + 1, ?_⟩
+                          rw [holMrecWhileGen guard body s']
+                          simp only [hg]
+                          rw [if_neg hne]
+                          rw [hn1]
+                          rw [holBind_funpow, holBind_ret]
+                          dsimp only
+                          rw [holTauIterateSucc]
+                      | finalFfi fe =>
+                          simp only [] at hEval
+                          have hres := (Prod.mk.inj hEval).1
+                          exact absurd hres.symm (hFfi fe)
+      | rStruct fields =>
+          simp only [hg] at hEval
+          have hres := (Prod.mk.inj hEval).1
+          have ht := (Prod.mk.inj hEval).2
+          subst hres
+          rw [← ht]
+          refine ⟨0, ?_⟩
+          rw [Function.iterate_zero_apply]
+          rw [holMrecWhileGen guard body s']
+          simp only [hg]
+          rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+      | nStruct name fields =>
+          simp only [hg] at hEval
+          have hres := (Prod.mk.inj hEval).1
+          have ht := (Prod.mk.inj hEval).2
+          subst hres
+          rw [← ht]
+          refine ⟨0, ?_⟩
+          rw [Function.iterate_zero_apply]
+          rw [holMrecWhileGen guard body s']
+          simp only [hg]
+          rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+
 end Flapjack
