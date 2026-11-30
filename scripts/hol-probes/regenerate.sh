@@ -13014,7 +13014,7 @@ run_probe ffi_defs_typed_probeScript.sml ffi_defs_typed_probe.out \
   "$cake_dir/semantics/ffi/ffiScript.sml" "$cake_dir/semantics/ffi"
 
 run_probe misc_defs_typed_probeScript.sml misc_defs_typed_probe.out \
-  LLOOKUP_typed num_set_typed \
+  LLOOKUP_typed num_set_typed FUNPOW_SUC_PLUS_typed MOD_MINUS_typed \
   "$cake_dir/misc/miscScript.sml" "$cake_dir/misc"
 
 run_probe misc_find_index_typed_probeScript.sml misc_find_index_typed_probe.out \

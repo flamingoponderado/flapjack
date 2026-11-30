@@ -436,3 +436,8 @@ fun capture_val_quote label name =
 val _ = overload_term "LLOOKUP_typed" "LLOOKUP";
 (* num_set: Type abbreviation *)
 val _ = type_label "num_set_typed" "misc" "num_set";
+
+(* FUNPOW_SUC_PLUS: FUNPOW of SUC is addition *)
+val _ = emit_exported "FUNPOW_SUC_PLUS_typed" "FUNPOW_SUC_PLUS";
+(* MOD_MINUS: complement modulo a multiple *)
+val _ = emit_exported "MOD_MINUS_typed" "MOD_MINUS";

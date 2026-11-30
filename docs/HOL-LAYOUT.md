@@ -288,7 +288,8 @@ the cited name occurs in one of the two syntactic forms.
 | `misc/miscScript.sml` (`good_dimindex`) | `Flapjack/Misc/GoodDimindex.lean` (exact `good_dimindex` predicate) |
 | `misc/miscScript.sml` (`fun2set_disjoint_union`) | `Flapjack/Misc/Fun2SetUnion.lean` |
 | `misc/miscScript.sml` (`UPDATE_LIST`/`=++`, `APPLY_UPDATE_LIST_ALOOKUP`) | `Flapjack/Misc/UpdateList.lean` |
-| `misc/miscScript.sml` (`MOD_SUB_LEMMA`, `IMP_MULT_DIV_LESS`, `DIV_LESS_DIV`) | `Flapjack/Misc/DivModLemmas.lean` |
+| `misc/miscScript.sml` (`MOD_SUB_LEMMA`, `IMP_MULT_DIV_LESS`, `DIV_LESS_DIV`, `MOD_2EXP_0_EVEN`, `MOD_MINUS`) | `Flapjack/Misc/DivModLemmas.lean` |
+| `misc/miscScript.sml` (`FST_pair`/`SND_pair` and the elementary facts at the head of the script, `FUNPOW_SUC_PLUS`) | `Flapjack/Misc/BasicFacts.lean` |
 | `misc/miscScript.sml` (`DISJOINT_INTER`) | `Flapjack/Misc/DisjointInter.lean` |
 | `misc/miscScript.sml` (successor set images) | `Flapjack/Misc/SuccSet.lean` |
 | `misc/miscScript.sml` (sparse subtree domain) | `Flapjack/Misc/Sptree/Subspt/DomainSubset.lean` |
