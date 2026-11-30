@@ -3838,6 +3838,7 @@ import Flapjack.Pancake.Semantics.PanItree.Theorems
 import Flapjack.Pancake.Semantics.PanItree.Ltree
 import Flapjack.Pancake.Semantics.PanItree.Trace
 import Flapjack.Pancake.Semantics.PanItree.Equiv
+import Flapjack.Pancake.Semantics.PanItree.Eval
 import Flapjack.Pancake.Semantics.PanSem.TotalSteps
 import Flapjack.Pancake.Semantics.PanSem.ValueHOL
 import Flapjack.Pancake.Semantics.PanSem.StateExact
