@@ -2078,4 +2078,32 @@ private theorem hProgMrec_extCall_eq {width : Nat} [NeZero width] {β : Type}
           (γ := ProgHOL width × PanBStateFiniteExact width) (δ := β)
           function configuration configurationLength array arrayLength state) := rfl
 
+/-- Flapjack-specific projection bridge for the `extCall` return state: the
+    handler rebuilds `{ state with memory := m }` after the FFI call, and the
+    evaluator rebuilds the same finite state through `ofExact`; `bstHOL` reads
+    only the finite fields, so both agree.  HOL has no declaration for this
+    representation plumbing. -/
+private theorem bstHOL_ofExact_memory_ffi {width : Nat} {σ : Type} [NeZero width]
+    (state : PanSemStateFiniteExact width σ)
+    (memory : RiscV.Word width → HolWordLab width) (ffi : HolFfiState σ)
+    (support :
+      ({ state.toExact with memory := memory, ffi := ffi } :
+        PanSemStateExact width σ).FiniteSupport) :
+    bstHOL (PanSemStateFiniteExact.ofExact { state.toExact with memory := memory, ffi := ffi }
+        support) = { bstHOL state with memory := memory } := by
+  rw [ofExact_update_memory_ffi]
+  rfl
+
+/-- Flapjack-specific projection bridge: rebuilding the broad return state of an
+    external call through `ofExact` keeps the new FFI state. -/
+private theorem ffi_ofExact_memory_ffi {width : Nat} {σ : Type} [NeZero width]
+    (state : PanSemStateFiniteExact width σ)
+    (memory : RiscV.Word width → HolWordLab width) (ffi : HolFfiState σ)
+    (support :
+      ({ state.toExact with memory := memory, ffi := ffi } :
+        PanSemStateExact width σ).FiniteSupport) :
+    (PanSemStateFiniteExact.ofExact { state.toExact with memory := memory, ffi := ffi }
+        support).ffi = ffi := by
+  rw [ofExact_update_memory_ffi]
+
 end Flapjack
