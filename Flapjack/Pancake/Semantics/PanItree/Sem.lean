@@ -227,4 +227,136 @@ theorem holMrec_bind {α β δ : Type} (rh : δ → HolItree α (δ ⊕ β) α)
           exact Or.inl (Or.inr ⟨g s, k', rfl, rfl⟩)
     · exact absurd h1.symm (itree_distinct.2.2 _ a f)
 
+/-! ### The unrestricted `mrec_bind` law
+
+The tagged `holMrec_bind` above is the case where the answer type equals the
+event type, which is what `mrec_sem` needs because `h_prog`'s answers are the
+event type.  The itree `evaluate_mrec_FUNPOW_Ret_io_events` predicate keeps
+HOL's independent `ptree` answer type, so its recursive program arms need the
+form below, where the bound tree's answer type is unrelated to the event type.
+The four observation cases are the tagged laws without the type restriction. -/
+
+private theorem holMrec_bind_ret_general {α β δ γ ε : Type}
+    (rh : δ → HolItree α (δ ⊕ β) α) (r : γ) (k : γ → HolItree α (δ ⊕ β) ε) :
+    holMrec rh (holBind (ret r) k) = holMrec rh (k r) ∧
+    holBind (holMrec rh (ret r)) (fun x => holMrec rh (k x)) = holMrec rh (k r) := by
+  refine ⟨?_, ?_⟩
+  · rw [holBind_ret]
+  · rw [holMrec_simps_ret, holBind_ret]
+
+private theorem holMrec_bind_tau_general {α β δ γ ε : Type}
+    (rh : δ → HolItree α (δ ⊕ β) α) (s : HolItree α (δ ⊕ β) γ)
+    (k : γ → HolItree α (δ ⊕ β) ε) :
+    holMrec rh (holBind (tau s) k) = tau (holMrec rh (holBind s k)) ∧
+    holBind (holMrec rh (tau s)) (fun x => holMrec rh (k x)) =
+      tau (holBind (holMrec rh s) (fun x => holMrec rh (k x))) := by
+  refine ⟨?_, ?_⟩
+  · rw [holBind_tau, holMrec_simps_tau]
+  · rw [holMrec_simps_tau, holBind_tau]
+
+private theorem holMrec_bind_vis_inl_general {α β δ γ ε : Type}
+    (rh : δ → HolItree α (δ ⊕ β) α) (d : δ) (g : α → HolItree α (δ ⊕ β) γ)
+    (k : γ → HolItree α (δ ⊕ β) ε) :
+    holMrec rh (holBind (vis (.inl d) g) k) =
+      tau (holMrec rh (holBind (holBind (rh d) g) k)) ∧
+    holBind (holMrec rh (vis (.inl d) g)) (fun x => holMrec rh (k x)) =
+      tau (holBind (holMrec rh (holBind (rh d) g)) (fun x => holMrec rh (k x))) := by
+  refine ⟨?_, ?_⟩
+  · rw [holBind_vis, holMrec_simps_vis_inl, ← holBind_assoc]
+  · rw [holMrec_simps_vis_inl, holBind_tau]
+
+private theorem holMrec_bind_vis_inr_general {α β δ γ ε : Type}
+    (rh : δ → HolItree α (δ ⊕ β) α) (e : β) (g : α → HolItree α (δ ⊕ β) γ)
+    (k : γ → HolItree α (δ ⊕ β) ε) :
+    holMrec rh (holBind (vis (.inr e) g) k) =
+      vis e (fun x => tau (holMrec rh (holBind (g x) k))) ∧
+    holBind (holMrec rh (vis (.inr e) g)) (fun x => holMrec rh (k x)) =
+      vis e (fun x => tau (holBind (holMrec rh (g x)) (fun y => holMrec rh (k y)))) := by
+  refine ⟨?_, ?_⟩
+  · rw [holBind_vis, holMrec_simps_vis_inr]
+  · rw [holMrec_simps_vis_inr, holBind_vis]
+    congr 1
+    funext x
+    simp only [holBind_tau]
+
+/-- `mrec` distributes over `bind` for any answer types: the tagged
+    `holMrec_bind` restricted to answer type = event type.  The six recursive
+    arms of `evaluate_mrec_FUNPOW_Ret_io_events` all need this form. -/
+theorem holMrec_bind_general {α β δ γ ε : Type} (rh : δ → HolItree α (δ ⊕ β) α)
+    (ht : HolItree α (δ ⊕ β) γ) (k : γ → HolItree α (δ ⊕ β) ε) :
+    holMrec rh (holBind ht k) =
+      holBind (holMrec rh ht) (fun x => holMrec rh (k x)) := by
+  rw [holStrongBisimulation]
+  refine ⟨fun x y =>
+      (∃ (ht' : HolItree α (δ ⊕ β) γ) (k' : γ → HolItree α (δ ⊕ β) ε),
+        x = holMrec rh (holBind ht' k') ∧
+        y = holBind (holMrec rh ht') (fun x => holMrec rh (k' x))) ∨
+      (∃ (ht' : HolItree α (δ ⊕ β) γ) (k' : γ → HolItree α (δ ⊕ β) ε),
+        x = tau (holMrec rh (holBind ht' k')) ∧
+        y = tau (holBind (holMrec rh ht') (fun x => holMrec rh (k' x)))),
+    Or.inl ⟨ht, k, rfl, rfl⟩, ?_, ?_, ?_⟩
+  · intro x t hR
+    rcases hR with ⟨ht', k', h1, h2⟩ | ⟨ht', k', h1, h2⟩
+    · rcases itree_cases ht' with ⟨r, rfl⟩ | ⟨s, rfl⟩ | ⟨e, g, rfl⟩
+      · rw [(holMrec_bind_ret_general rh r k').1] at h1
+        rw [(holMrec_bind_ret_general rh r k').2] at h2
+        rw [h2, ← h1]
+      · rw [(holMrec_bind_tau_general rh s k').1] at h1
+        exact absurd h1 (itree_distinct.1 x _)
+      · cases e with
+        | inl d =>
+          rw [(holMrec_bind_vis_inl_general rh d g k').1] at h1
+          exact absurd h1 (itree_distinct.1 x _)
+        | inr e' =>
+          rw [(holMrec_bind_vis_inr_general rh e' g k').1] at h1
+          exact absurd h1 (itree_distinct.2.1 x e' _)
+    · exact absurd h1 (itree_distinct.1 x _)
+  · intro u t hR
+    rcases hR with ⟨ht', k', h1, h2⟩ | ⟨ht', k', h1, h2⟩
+    · rcases itree_cases ht' with ⟨r, rfl⟩ | ⟨s, rfl⟩ | ⟨e, g, rfl⟩
+      · rw [(holMrec_bind_ret_general rh r k').1] at h1
+        rw [(holMrec_bind_ret_general rh r k').2] at h2
+        exact ⟨u, h2.trans h1.symm, Or.inr rfl⟩
+      · rw [(holMrec_bind_tau_general rh s k').1] at h1
+        rw [(holMrec_bind_tau_general rh s k').2] at h2
+        have hu := (itree_11.2.1 u (holMrec rh (holBind s k'))).mp h1
+        exact ⟨_, h2, Or.inl (Or.inl ⟨s, k', hu, rfl⟩)⟩
+      · cases e with
+        | inl d =>
+          rw [(holMrec_bind_vis_inl_general rh d g k').1] at h1
+          rw [(holMrec_bind_vis_inl_general rh d g k').2] at h2
+          have hu := (itree_11.2.1 u
+            (holMrec rh (holBind (holBind (rh d) g) k'))).mp h1
+          exact ⟨_, h2, Or.inl (Or.inl ⟨holBind (rh d) g, k', hu, rfl⟩)⟩
+        | inr e' =>
+          rw [(holMrec_bind_vis_inr_general rh e' g k').1] at h1
+          exact absurd h1 (itree_distinct.2.2 u e' _)
+    · have hu := (itree_11.2.1 u (holMrec rh (holBind ht' k'))).mp h1
+      exact ⟨_, h2, Or.inl (Or.inl ⟨ht', k', hu, rfl⟩)⟩
+  · intro a f t hR
+    rcases hR with ⟨ht', k', h1, h2⟩ | ⟨ht', k', h1, h2⟩
+    · rcases itree_cases ht' with ⟨r, rfl⟩ | ⟨s, rfl⟩ | ⟨e, g, rfl⟩
+      · rw [(holMrec_bind_ret_general rh r k').1] at h1
+        rw [(holMrec_bind_ret_general rh r k').2] at h2
+        rw [← h1] at h2
+        exact ⟨f, h2, fun s => Or.inr rfl⟩
+      · rw [(holMrec_bind_tau_general rh s k').1] at h1
+        exact absurd h1.symm (itree_distinct.2.2 _ a f)
+      · cases e with
+        | inl d =>
+          rw [(holMrec_bind_vis_inl_general rh d g k').1] at h1
+          exact absurd h1.symm (itree_distinct.2.2 _ a f)
+        | inr e' =>
+          rw [(holMrec_bind_vis_inr_general rh e' g k').1] at h1
+          rw [(holMrec_bind_vis_inr_general rh e' g k').2] at h2
+          obtain ⟨ha, hf⟩ := (itree_11.2.2 a f e'
+            (fun x => tau (holMrec rh (holBind (g x) k')))).mp h1
+          subst ha
+          refine ⟨(fun x => tau (holBind (holMrec rh (g x))
+            (fun y => holMrec rh (k' y)))), h2, ?_⟩
+          intro s
+          rw [hf]
+          exact Or.inl (Or.inr ⟨g s, k', rfl, rfl⟩)
+    · exact absurd h1.symm (itree_distinct.2.2 _ a f)
+
 end Flapjack
