@@ -3627,14 +3627,16 @@ private theorem holFunpowRetStoreByteStep {width : Nat} {σ : Type} [NeZero widt
                               (ProgHOL.storeByte destination source) s =
                               ret (.inr (some .error, s)) := by
                             rw [holMrecStoreByte, evalBStateHOLFinite_classical, hd, hs]
-                          exact False.elim (holFunpowRetGenTau (ProgHOL.storeByte destination source)
+                          exact False.elim (holFunpowRetGenTau
+                            (ProgHOL.storeByte destination source)
                             s (some .error) s res t j hM h)
                       | nStruct name fields =>
                           have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
                               (ProgHOL.storeByte destination source) s =
                               ret (.inr (some .error, s)) := by
                             rw [holMrecStoreByte, evalBStateHOLFinite_classical, hd, hs]
-                          exact False.elim (holFunpowRetGenTau (ProgHOL.storeByte destination source)
+                          exact False.elim (holFunpowRetGenTau
+                            (ProgHOL.storeByte destination source)
                             s (some .error) s res t j hM h)
           | rStruct fields =>
               have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
