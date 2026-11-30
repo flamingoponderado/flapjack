@@ -334,4 +334,75 @@ private theorem mrecFunpowRetP_raise {width : Nat} {σ β : Type} [NeZero width]
             rw [if_neg (fun hb => hp ((raiseConditionIff value shape s'.structs).mp hb))]
             rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
 
+/-- The `primitive` arm: evaluate the arguments, run `pan_primop`, and when the
+    destination is valid update the local, otherwise `Error`.  Every branch
+    answers a bare `Ret`, so `n = 0`. -/
+private theorem mrecFunpowRetP_primitive {width : Nat} {σ β : Type} [NeZero width]
+    (name : MlS) (operation : PrimOp) (arguments : List (ExpHOL width))
+    (s : PanSemStateFiniteExact width σ) :
+    MrecFunpowRetP (width := width) (σ := σ) β (.primitive name operation arguments, s) := by
+  classical
+  unfold MrecFunpowRetP
+  intro res t s' k ffi hEval hExt hIo hFfi hTimeout
+  rw [hExt] at hEval
+  rw [PanSemStateFiniteExact.evaluateHOLFiniteState_primitive] at hEval
+  rw [evalListExtClassical s' k ffi arguments] at hEval
+  cases hv : arguments.mapM (fun e => @evalBStateHOLFinite width ‹NeZero width› s'
+      (fun a => Classical.propDecidable (s'.memaddrs a)) e) with
+  | none =>
+      simp only [hv] at hEval
+      have hres := (Prod.mk.inj hEval).1
+      have ht := (Prod.mk.inj hEval).2
+      subst hres
+      rw [← ht]
+      refine ⟨0, ?_⟩
+      rw [Function.iterate_zero_apply]
+      rw [holMrecPrimitive (β := β) name operation arguments s']
+      simp only [hv]
+      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+  | some values =>
+      simp only [hv] at hEval
+      cases hprim : panPrimopHOLExact operation values with
+      | none =>
+          simp only [hprim] at hEval
+          have hres := (Prod.mk.inj hEval).1
+          have ht := (Prod.mk.inj hEval).2
+          subst hres
+          rw [← ht]
+          refine ⟨0, ?_⟩
+          rw [Function.iterate_zero_apply]
+          rw [holMrecPrimitive (β := β) name operation arguments s']
+          simp only [hv, hprim]
+          rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+      | some value =>
+          simp only [hprim] at hEval
+          rw [isValidValueExt s' k ffi .local name value] at hEval
+          cases hvalid : isValidValueBState s' .local name value with
+          | true =>
+              simp only [hvalid, ite_true] at hEval
+              rw [setVarExt s' k ffi name value] at hEval
+              have hres := (Prod.mk.inj hEval).1
+              have ht := (Prod.mk.inj hEval).2
+              subst hres
+              rw [← ht]
+              refine ⟨0, ?_⟩
+              rw [Function.iterate_zero_apply]
+              rw [holMrecPrimitive (β := β) name operation arguments s']
+              simp only [hv, hprim, hvalid, ite_true]
+              rw [(holBstExtId (setVarBState name value s') k ffi
+                (setVarBState name value s').locals
+                (setVarBState name value s').memory k ffi).1]
+          | false =>
+              simp only [hvalid, Bool.false_eq_true, ite_false] at hEval
+              have hres := (Prod.mk.inj hEval).1
+              have ht := (Prod.mk.inj hEval).2
+              subst hres
+              rw [← ht]
+              refine ⟨0, ?_⟩
+              rw [Function.iterate_zero_apply]
+              rw [holMrecPrimitive (β := β) name operation arguments s']
+              simp only [hv, hprim, hvalid,
+                Bool.false_eq_true, ite_false]
+              rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+
 end Flapjack
