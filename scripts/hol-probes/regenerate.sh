@@ -2416,6 +2416,8 @@ run_probe pan_itree_defs_typed_probeScript.sml pan_itree_defs_typed_probe.out \
   trace_prefix0_def_typed trace_prefix0_simps_typed \
   ext_access_typed bst_access_typed \
   ext_normalise_typed bst_normalise_typed ext_bst_id_typed bst_ext_id_typed \
+  eval_ext_typed opt_mmap_eval_ext_typed eval_bst_typed \
+  opt_mmap_eval_bst_typed eval_eq_typed \
   "$cake_dir/pancake/semantics/pan_itreeSemScript.sml"
 run_probe pan_itree_props_typed_probeScript.sml pan_itree_props_typed_probe.out \
   ltree_FUNPOW_Tau_typed ltree_not_Vis_typed ltree_spin_typed \
