@@ -141,17 +141,18 @@ private theorem errorGoalOf {width : Nat} {σ : Type} [NeZero width]
     (hp : ∀ ffi : HolFfiState σ,
       PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s 1 ffi) p =
         (some .error, extHOL s 1 ffi)) :
-    ∃ k k' : Nat, ∀ ffi : HolFfiState σ,
-      PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi) p =
-        (res, extHOL t k' ffi) ∧
-        res ≠ some .timeOut ∧
-        (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧ k' ≤ k := by
+    ∃ k k' : Nat,
+      (∀ ffi : HolFfiState σ,
+        PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi) p =
+          (res, extHOL t k' ffi)) ∧
+      res ≠ some .timeOut ∧
+      (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧ k' ≤ k := by
   have hp' := (itree_11.1 _ _).mp h
   simp only [Sum.inr.injEq, Prod.mk.injEq] at hp'
   obtain ⟨hres, ht⟩ := hp'
   subst hres
   subst ht
-  exact ⟨1, 1, fun ffi => ⟨hp ffi, by simp, by simp, le_rfl⟩⟩
+  exact ⟨1, 1, ⟨hp, by simp, by simp, le_rfl⟩⟩
 
 private theorem structsExt {width : Nat} {σ : Type} [NeZero width]
     (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ) :
@@ -315,18 +316,19 @@ private theorem extCallEmptyAux {width : Nat} {σ : Type} [NeZero width]
             (Option (PanSemResultExact width) × PanBStateFiniteExact width)))
       = ret (Sum.inr (res, t)))
     (hexp : fname.explode = []) :
-    ∃ k k' : Nat, ∀ ffi : HolFfiState σ,
-      PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi)
-        (.extCall fname configuration configurationLength array arrayLength) =
-        (res, extHOL t k' ffi) ∧
-        res ≠ some .timeOut ∧
-        (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧ k' ≤ k := by
+    ∃ k k' : Nat,
+      (∀ ffi : HolFfiState σ,
+        PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi)
+          (.extCall fname configuration configurationLength array arrayLength) =
+          (res, extHOL t k' ffi)) ∧
+      res ≠ some .timeOut ∧
+      (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧ k' ≤ k := by
   have hp := (itree_11.1 _ _).mp h
   simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
   obtain ⟨hres, ht⟩ := hp
   subst hres
   subst ht
-  refine ⟨1, 1, fun ffi' => ⟨?_, by simp, by simp, le_rfl⟩⟩
+  refine ⟨1, 1, ⟨fun ffi' => ?_, by simp, by simp, le_rfl⟩⟩
   simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_extCall_source,
     evalHOLFiniteExtClassical, readBytearrayExt, h0, h1, h2, h3, hb1, hb2]
   have hname : fname = Flapjack.Basis.Pure.MlString.MlString.implode [] := by
@@ -346,12 +348,13 @@ private theorem extCallAux {width : Nat} {σ : Type} [NeZero width]
     (h : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
       (.extCall fname configuration configurationLength array arrayLength) s =
       ret (.inr (res, t))) :
-    ∃ k k' : Nat, ∀ ffi : HolFfiState σ,
-      PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi)
-        (.extCall fname configuration configurationLength array arrayLength) =
-        (res, extHOL t k' ffi) ∧
-        res ≠ some .timeOut ∧
-        (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧ k' ≤ k := by
+    ∃ k k' : Nat,
+      (∀ ffi : HolFfiState σ,
+        PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi)
+          (.extCall fname configuration configurationLength array arrayLength) =
+          (res, extHOL t k' ffi)) ∧
+      res ≠ some .timeOut ∧
+      (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧ k' ≤ k := by
       rw [@holMrecExtCall width ‹NeZero width› fname configuration configurationLength
         array arrayLength s (fun a => Classical.propDecidable (s.memaddrs a))] at h
       cases h0 : @evalBStateHOLFinite width ‹NeZero width› s
@@ -570,12 +573,13 @@ private theorem store32Aux {width : Nat} {σ : Type} [NeZero width]
     (t : PanBStateFiniteExact width) (destination source : ExpHOL width)
     (hr : hProg (β := HolFfiOutcome ⊕ List (BitVec 8))
       (.store32 destination source, s) = ret (.inr (res, t))) :
-    ∃ k k' : Nat, ∀ ffi : HolFfiState σ,
-      PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi) 
-          (.store32 destination source : ProgHOL width) =
-        (res, extHOL t k' ffi) ∧
-        res ≠ some .timeOut ∧
-        (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧ k' ≤ k := by
+    ∃ k k' : Nat,
+      (∀ ffi : HolFfiState σ,
+        PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi) 
+            (.store32 destination source : ProgHOL width) =
+          (res, extHOL t k' ffi)) ∧
+      res ≠ some .timeOut ∧
+      (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧ k' ≤ k := by
   simp only [hProg, hProgStore32] at hr
   cases hdst : @evalBStateHOLFinite width ‹NeZero width› s
       (fun a => Classical.propDecidable (s.memaddrs a)) destination with
@@ -586,7 +590,7 @@ private theorem store32Aux {width : Nat} {σ : Type} [NeZero width]
       obtain ⟨hres, ht⟩ := hp
       subst hres
       subst ht
-      exact ⟨1, 1, fun _ => ⟨by
+      exact ⟨1, 1, ⟨fun _ => by
         simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_store32,
           evalExtClassical, hdst],
         by simp, by simp, le_rfl⟩⟩
@@ -604,7 +608,7 @@ private theorem store32Aux {width : Nat} {σ : Type} [NeZero width]
                   obtain ⟨hres, ht⟩ := hp
                   subst hres
                   subst ht
-                  exact ⟨1, 1, fun _ => ⟨by
+                  exact ⟨1, 1, ⟨fun _ => by
                     simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_store32,
                       evalExtClassical, hdst, hsrc],
                     by simp, by simp, le_rfl⟩⟩
@@ -623,7 +627,7 @@ private theorem store32Aux {width : Nat} {σ : Type} [NeZero width]
                               obtain ⟨hres, ht⟩ := hp
                               subst hres
                               subst ht
-                              exact ⟨1, 1, fun _ => ⟨by
+                              exact ⟨1, 1, ⟨fun _ => by
                                 simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_store32,
                                   evalExtClassical, hdst, hsrc, hmem, memStore32Ext],
                                 by simp, by simp, le_rfl⟩⟩
@@ -634,7 +638,7 @@ private theorem store32Aux {width : Nat} {σ : Type} [NeZero width]
                               obtain ⟨hres, ht⟩ := hp
                               subst hres
                               subst ht
-                              exact ⟨1, 1, fun _ => ⟨by
+                              exact ⟨1, 1, ⟨fun _ => by
                                 simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_store32,
                                   evalExtClassical, hdst, hsrc, hmem, memStore32Ext, memoryExt],
                                 by simp, by simp, le_rfl⟩⟩
@@ -645,7 +649,7 @@ private theorem store32Aux {width : Nat} {σ : Type} [NeZero width]
                       obtain ⟨hres, ht⟩ := hp
                       subst hres
                       subst ht
-                      exact ⟨1, 1, fun _ => ⟨by
+                      exact ⟨1, 1, ⟨fun _ => by
                         simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_store32,
                           evalExtClassical, hdst, hsrc],
                         by simp, by simp, le_rfl⟩⟩
@@ -656,7 +660,7 @@ private theorem store32Aux {width : Nat} {σ : Type} [NeZero width]
                       obtain ⟨hres, ht⟩ := hp
                       subst hres
                       subst ht
-                      exact ⟨1, 1, fun _ => ⟨by
+                      exact ⟨1, 1, ⟨fun _ => by
                         simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_store32,
                           evalExtClassical, hdst, hsrc],
                         by simp, by simp, le_rfl⟩⟩
@@ -667,7 +671,7 @@ private theorem store32Aux {width : Nat} {σ : Type} [NeZero width]
           obtain ⟨hres, ht⟩ := hp
           subst hres
           subst ht
-          exact ⟨1, 1, fun _ => ⟨by
+          exact ⟨1, 1, ⟨fun _ => by
             simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_store32,
               evalExtClassical, hdst],
             by simp, by simp, le_rfl⟩⟩
@@ -678,7 +682,7 @@ private theorem store32Aux {width : Nat} {σ : Type} [NeZero width]
           obtain ⟨hres, ht⟩ := hp
           subst hres
           subst ht
-          exact ⟨1, 1, fun _ => ⟨by
+          exact ⟨1, 1, ⟨fun _ => by
             simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_store32,
               evalExtClassical, hdst],
             by simp, by simp, le_rfl⟩⟩
@@ -688,12 +692,13 @@ private theorem storeByteAux {width : Nat} {σ : Type} [NeZero width]
     (t : PanBStateFiniteExact width) (destination source : ExpHOL width)
     (hr : hProg (β := HolFfiOutcome ⊕ List (BitVec 8))
       (.storeByte destination source, s) = ret (.inr (res, t))) :
-    ∃ k k' : Nat, ∀ ffi : HolFfiState σ,
-      PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi) 
-          (.storeByte destination source : ProgHOL width) =
-        (res, extHOL t k' ffi) ∧
-        res ≠ some .timeOut ∧
-        (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧ k' ≤ k := by
+    ∃ k k' : Nat,
+      (∀ ffi : HolFfiState σ,
+        PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi) 
+            (.storeByte destination source : ProgHOL width) =
+          (res, extHOL t k' ffi)) ∧
+      res ≠ some .timeOut ∧
+      (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧ k' ≤ k := by
   simp only [hProg, hProgStoreByte] at hr
   cases hdst : @evalBStateHOLFinite width ‹NeZero width› s
       (fun a => Classical.propDecidable (s.memaddrs a)) destination with
@@ -704,7 +709,7 @@ private theorem storeByteAux {width : Nat} {σ : Type} [NeZero width]
       obtain ⟨hres, ht⟩ := hp
       subst hres
       subst ht
-      exact ⟨1, 1, fun _ => ⟨by
+      exact ⟨1, 1, ⟨fun _ => by
         simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_storeByte,
           evalExtClassical, hdst],
         by simp, by simp, le_rfl⟩⟩
@@ -722,7 +727,7 @@ private theorem storeByteAux {width : Nat} {σ : Type} [NeZero width]
                   obtain ⟨hres, ht⟩ := hp
                   subst hres
                   subst ht
-                  exact ⟨1, 1, fun _ => ⟨by
+                  exact ⟨1, 1, ⟨fun _ => by
                     simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_storeByte,
                       evalExtClassical, hdst, hsrc],
                     by simp, by simp, le_rfl⟩⟩
@@ -741,7 +746,7 @@ private theorem storeByteAux {width : Nat} {σ : Type} [NeZero width]
                               obtain ⟨hres, ht⟩ := hp
                               subst hres
                               subst ht
-                              exact ⟨1, 1, fun _ => ⟨by
+                              exact ⟨1, 1, ⟨fun _ => by
                                 simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_storeByte,
                                   evalExtClassical, hdst, hsrc, hmem, memStoreByteExt],
                                 by simp, by simp, le_rfl⟩⟩
@@ -752,7 +757,7 @@ private theorem storeByteAux {width : Nat} {σ : Type} [NeZero width]
                               obtain ⟨hres, ht⟩ := hp
                               subst hres
                               subst ht
-                              exact ⟨1, 1, fun _ => ⟨by
+                              exact ⟨1, 1, ⟨fun _ => by
                                 simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_storeByte,
                                   evalExtClassical, hdst, hsrc, hmem, memStoreByteExt,
                                       memoryExt],
@@ -764,7 +769,7 @@ private theorem storeByteAux {width : Nat} {σ : Type} [NeZero width]
                       obtain ⟨hres, ht⟩ := hp
                       subst hres
                       subst ht
-                      exact ⟨1, 1, fun _ => ⟨by
+                      exact ⟨1, 1, ⟨fun _ => by
                         simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_storeByte,
                           evalExtClassical, hdst, hsrc],
                         by simp, by simp, le_rfl⟩⟩
@@ -775,7 +780,7 @@ private theorem storeByteAux {width : Nat} {σ : Type} [NeZero width]
                       obtain ⟨hres, ht⟩ := hp
                       subst hres
                       subst ht
-                      exact ⟨1, 1, fun _ => ⟨by
+                      exact ⟨1, 1, ⟨fun _ => by
                         simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_storeByte,
                           evalExtClassical, hdst, hsrc],
                         by simp, by simp, le_rfl⟩⟩
@@ -786,7 +791,7 @@ private theorem storeByteAux {width : Nat} {σ : Type} [NeZero width]
           obtain ⟨hres, ht⟩ := hp
           subst hres
           subst ht
-          exact ⟨1, 1, fun _ => ⟨by
+          exact ⟨1, 1, ⟨fun _ => by
             simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_storeByte,
               evalExtClassical, hdst],
             by simp, by simp, le_rfl⟩⟩
@@ -797,7 +802,7 @@ private theorem storeByteAux {width : Nat} {σ : Type} [NeZero width]
           obtain ⟨hres, ht⟩ := hp
           subst hres
           subst ht
-          exact ⟨1, 1, fun _ => ⟨by
+          exact ⟨1, 1, ⟨fun _ => by
             simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_storeByte,
               evalExtClassical, hdst],
             by simp, by simp, le_rfl⟩⟩
@@ -808,12 +813,13 @@ private theorem shMemLoadAux {width : Nat} {σ : Type} [NeZero width]
         (address : ExpHOL width)
     (hr : hProg (β := HolFfiOutcome ⊕ List (BitVec 8))
       (.shMemLoad operation kind name address, s) = ret (.inr (res, t))) :
-    ∃ k k' : Nat, ∀ ffi : HolFfiState σ,
-      PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi) 
-          (.shMemLoad operation kind name address : ProgHOL width) =
-        (res, extHOL t k' ffi) ∧
-        res ≠ some .timeOut ∧
-        (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧ k' ≤ k := by
+    ∃ k k' : Nat,
+      (∀ ffi : HolFfiState σ,
+        PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi) 
+            (.shMemLoad operation kind name address : ProgHOL width) =
+          (res, extHOL t k' ffi)) ∧
+      res ≠ some .timeOut ∧
+      (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧ k' ≤ k := by
   simp only [hProg, hProgShMemLoad] at hr
   cases haddr : @evalBStateHOLFinite width ‹NeZero width› s
       (fun a => Classical.propDecidable (s.memaddrs a)) address with
@@ -824,7 +830,7 @@ private theorem shMemLoadAux {width : Nat} {σ : Type} [NeZero width]
       obtain ⟨hres, ht⟩ := hp
       subst hres
       subst ht
-      exact ⟨1, 1, fun _ => ⟨by
+      exact ⟨1, 1, ⟨fun _ => by
         simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemLoad_source,
           evalHOLFiniteExtClassical, haddr],
         by simp, by simp, le_rfl⟩⟩
@@ -841,7 +847,7 @@ private theorem shMemLoadAux {width : Nat} {σ : Type} [NeZero width]
                   obtain ⟨hres, ht⟩ := hp
                   subst hres
                   subst ht
-                  exact ⟨1, 1, fun _ => ⟨by
+                  exact ⟨1, 1, ⟨fun _ => by
                     simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemLoad_source,
                       evalHOLFiniteExtClassical, lookupKvarExt, haddr, hkv],
                     by simp, by simp, le_rfl⟩⟩
@@ -861,7 +867,7 @@ private theorem shMemLoadAux {width : Nat} {σ : Type} [NeZero width]
                               obtain ⟨hres, ht⟩ := hp
                               subst hres
                               subst ht
-                              exact ⟨1, 1, fun _ => ⟨by
+                              exact ⟨1, 1, ⟨fun _ => by
                                 simp only
                                     [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemLoad_source,
                                   PanSemStateFiniteExact.shMemLoadHOLFiniteExact, shMemaddrsExt,
@@ -879,7 +885,7 @@ private theorem shMemLoadAux {width : Nat} {σ : Type} [NeZero width]
                               obtain ⟨hres, ht⟩ := hp
                               subst hres
                               subst ht
-                              exact ⟨1, 1, fun _ => ⟨by
+                              exact ⟨1, 1, ⟨fun _ => by
                                 simp only
                                     [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemLoad_source,
                                   PanSemStateFiniteExact.shMemLoadHOLFiniteExact, shMemaddrsExt,
@@ -894,7 +900,7 @@ private theorem shMemLoadAux {width : Nat} {σ : Type} [NeZero width]
                       obtain ⟨hres, ht⟩ := hp
                       subst hres
                       subst ht
-                      exact ⟨1, 1, fun _ => ⟨by
+                      exact ⟨1, 1, ⟨fun _ => by
                         simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemLoad_source,
                           evalHOLFiniteExtClassical, lookupKvarExt, haddr, hkv],
                         by simp, by simp, le_rfl⟩⟩
@@ -905,7 +911,7 @@ private theorem shMemLoadAux {width : Nat} {σ : Type} [NeZero width]
                       obtain ⟨hres, ht⟩ := hp
                       subst hres
                       subst ht
-                      exact ⟨1, 1, fun _ => ⟨by
+                      exact ⟨1, 1, ⟨fun _ => by
                         simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemLoad_source,
                           evalHOLFiniteExtClassical, lookupKvarExt, haddr, hkv],
                         by simp, by simp, le_rfl⟩⟩
@@ -916,7 +922,7 @@ private theorem shMemLoadAux {width : Nat} {σ : Type} [NeZero width]
           obtain ⟨hres, ht⟩ := hp
           subst hres
           subst ht
-          exact ⟨1, 1, fun _ => ⟨by
+          exact ⟨1, 1, ⟨fun _ => by
             simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemLoad_source,
               evalHOLFiniteExtClassical, haddr],
             by simp, by simp, le_rfl⟩⟩
@@ -927,7 +933,7 @@ private theorem shMemLoadAux {width : Nat} {σ : Type} [NeZero width]
           obtain ⟨hres, ht⟩ := hp
           subst hres
           subst ht
-          exact ⟨1, 1, fun _ => ⟨by
+          exact ⟨1, 1, ⟨fun _ => by
             simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemLoad_source,
               evalHOLFiniteExtClassical, haddr],
             by simp, by simp, le_rfl⟩⟩
@@ -937,12 +943,13 @@ private theorem shMemStoreAux {width : Nat} {σ : Type} [NeZero width]
     (t : PanBStateFiniteExact width) (operation : OpSize) (address value : ExpHOL width)
     (hr : hProg (β := HolFfiOutcome ⊕ List (BitVec 8))
       (.shMemStore operation address value, s) = ret (.inr (res, t))) :
-    ∃ k k' : Nat, ∀ ffi : HolFfiState σ,
-      PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi) 
-          (.shMemStore operation address value : ProgHOL width) =
-        (res, extHOL t k' ffi) ∧
-        res ≠ some .timeOut ∧
-        (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧ k' ≤ k := by
+    ∃ k k' : Nat,
+      (∀ ffi : HolFfiState σ,
+        PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi) 
+            (.shMemStore operation address value : ProgHOL width) =
+          (res, extHOL t k' ffi)) ∧
+      res ≠ some .timeOut ∧
+      (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧ k' ≤ k := by
   simp only [hProg, hProgShMemStore] at hr
   cases hdst : @evalBStateHOLFinite width ‹NeZero width› s
       (fun a => Classical.propDecidable (s.memaddrs a)) address with
@@ -953,7 +960,7 @@ private theorem shMemStoreAux {width : Nat} {σ : Type} [NeZero width]
       obtain ⟨hres, ht⟩ := hp
       subst hres
       subst ht
-      exact ⟨1, 1, fun _ => ⟨by
+      exact ⟨1, 1, ⟨fun _ => by
         simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemStore_total,
           evalExtClassical, hdst],
         by simp, by simp, le_rfl⟩⟩
@@ -971,7 +978,7 @@ private theorem shMemStoreAux {width : Nat} {σ : Type} [NeZero width]
                   obtain ⟨hres, ht⟩ := hp
                   subst hres
                   subst ht
-                  exact ⟨1, 1, fun _ => ⟨by
+                  exact ⟨1, 1, ⟨fun _ => by
                     simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemStore_total,
                       evalExtClassical, hdst, hsrc],
                     by simp, by simp, le_rfl⟩⟩
@@ -991,7 +998,7 @@ private theorem shMemStoreAux {width : Nat} {σ : Type} [NeZero width]
                               obtain ⟨hres, ht⟩ := hp
                               subst hres
                               subst ht
-                              exact ⟨1, 1, fun _ => ⟨by
+                              exact ⟨1, 1, ⟨fun _ => by
                                 simp only
                                     [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemStore_total,
                                   shMemStoreHOLExact, shMemaddrsExt,
@@ -1008,7 +1015,7 @@ private theorem shMemStoreAux {width : Nat} {σ : Type} [NeZero width]
                               obtain ⟨hres, ht⟩ := hp
                               subst hres
                               subst ht
-                              exact ⟨1, 1, fun _ => ⟨by
+                              exact ⟨1, 1, ⟨fun _ => by
                                 simp only
                                     [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemStore_total,
                                   shMemStoreHOLExact, shMemaddrsExt,
@@ -1022,7 +1029,7 @@ private theorem shMemStoreAux {width : Nat} {σ : Type} [NeZero width]
                       obtain ⟨hres, ht⟩ := hp
                       subst hres
                       subst ht
-                      exact ⟨1, 1, fun _ => ⟨by
+                      exact ⟨1, 1, ⟨fun _ => by
                         simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemStore_total,
                           evalExtClassical, hdst, hsrc],
                         by simp, by simp, le_rfl⟩⟩
@@ -1033,7 +1040,7 @@ private theorem shMemStoreAux {width : Nat} {σ : Type} [NeZero width]
                       obtain ⟨hres, ht⟩ := hp
                       subst hres
                       subst ht
-                      exact ⟨1, 1, fun _ => ⟨by
+                      exact ⟨1, 1, ⟨fun _ => by
                         simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemStore_total,
                           evalExtClassical, hdst, hsrc],
                         by simp, by simp, le_rfl⟩⟩
@@ -1044,7 +1051,7 @@ private theorem shMemStoreAux {width : Nat} {σ : Type} [NeZero width]
           obtain ⟨hres, ht⟩ := hp
           subst hres
           subst ht
-          exact ⟨1, 1, fun _ => ⟨by
+          exact ⟨1, 1, ⟨fun _ => by
             simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemStore_total,
               evalExtClassical, hdst],
             by simp, by simp, le_rfl⟩⟩
@@ -1055,7 +1062,7 @@ private theorem shMemStoreAux {width : Nat} {σ : Type} [NeZero width]
           obtain ⟨hres, ht⟩ := hp
           subst hres
           subst ht
-          exact ⟨1, 1, fun _ => ⟨by
+          exact ⟨1, 1, ⟨fun _ => by
             simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemStore_total,
               evalExtClassical, hdst],
             by simp, by simp, le_rfl⟩⟩
@@ -1066,19 +1073,21 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
     ∀ (p : ProgHOL width) (s : PanBStateFiniteExact width)
       (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width),
       hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s = ret (.inr (res, t)) →
-      ∃ k k' : Nat, ∀ ffi : HolFfiState σ,
-        PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi) p =
-          (res, extHOL t k' ffi) ∧
-          res ≠ some .timeOut ∧
-          (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧ k' ≤ k := by
+      ∃ k k' : Nat,
+        (∀ ffi : HolFfiState σ,
+          PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi) p =
+            (res, extHOL t k' ffi)) ∧
+        res ≠ some .timeOut ∧
+        (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧ k' ≤ k := by
   intro p
   refine progHOL_sizeOf_induction (motive := fun p => ∀ s res t,
     hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s = ret (.inr (res, t)) →
-    ∃ k k' : Nat, ∀ ffi : HolFfiState σ,
-      PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi) p =
-        (res, extHOL t k' ffi) ∧
-        res ≠ some .timeOut ∧
-        (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧ k' ≤ k) ?_ p
+    ∃ k k' : Nat,
+      (∀ ffi : HolFfiState σ,
+        PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi) p =
+          (res, extHOL t k' ffi)) ∧
+      res ≠ some .timeOut ∧
+      (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧ k' ≤ k) ?_ p
   intro p ih s res t h
   obtain ⟨r, hr, rfl⟩ := holMrecRetElim hProgStep
     (hProg (β := HolFfiOutcome ⊕ List (BitVec 8)) (p, s)) _ h
@@ -1090,7 +1099,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
       obtain ⟨hres, ht⟩ := hp
       subst hres
       subst ht
-      exact ⟨1, 1, fun _ => ⟨by simp [PanSemStateFiniteExact.evaluateHOLFiniteState_skip],
+      exact ⟨1, 1, ⟨fun _ => by simp [PanSemStateFiniteExact.evaluateHOLFiniteState_skip],
         by simp, by simp, le_rfl⟩⟩
   | annot tag text =>
       simp only [hProg] at hr
@@ -1099,7 +1108,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
       obtain ⟨hres, ht⟩ := hp
       subst hres
       subst ht
-      exact ⟨1, 1, fun _ => ⟨by simp [PanSemStateFiniteExact.evaluateHOLFiniteState_annot],
+      exact ⟨1, 1, ⟨fun _ => by simp [PanSemStateFiniteExact.evaluateHOLFiniteState_annot],
         by simp, by simp, le_rfl⟩⟩
   | «break» =>
       simp only [hProg] at hr
@@ -1108,7 +1117,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
       obtain ⟨hres, ht⟩ := hp
       subst hres
       subst ht
-      exact ⟨1, 1, fun _ => ⟨by simp [PanSemStateFiniteExact.evaluateHOLFiniteState_break],
+      exact ⟨1, 1, ⟨fun _ => by simp [PanSemStateFiniteExact.evaluateHOLFiniteState_break],
         by simp, by simp, le_rfl⟩⟩
   | «continue» =>
       simp only [hProg] at hr
@@ -1117,7 +1126,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
       obtain ⟨hres, ht⟩ := hp
       subst hres
       subst ht
-      exact ⟨1, 1, fun _ => ⟨by simp [PanSemStateFiniteExact.evaluateHOLFiniteState_continue],
+      exact ⟨1, 1, ⟨fun _ => by simp [PanSemStateFiniteExact.evaluateHOLFiniteState_continue],
         by simp, by simp, le_rfl⟩⟩
   | tick =>
       simp only [hProg] at hr
@@ -1126,7 +1135,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
       obtain ⟨hres, ht⟩ := hp
       subst hres
       subst ht
-      exact ⟨1, 0, fun _ => ⟨by
+      exact ⟨1, 0, ⟨fun _ => by
           simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_tick]
           rfl, by simp, by simp, by decide⟩⟩
   | assign kind name value =>
@@ -1140,7 +1149,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
           obtain ⟨hres, ht⟩ := hp
           subst hres
           subst ht
-          exact ⟨1, 1, fun _ => ⟨by
+          exact ⟨1, 1, ⟨fun _ => by
             simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_assign,
               evalExtClassical, hval],
             by simp, by simp, le_rfl⟩⟩
@@ -1154,7 +1163,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
               obtain ⟨hres, ht⟩ := hp
               subst hres
               subst ht
-              exact ⟨1, 1, fun _ => ⟨by
+              exact ⟨1, 1, ⟨fun _ => by
                 simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_assign,
                   evalExtClassical, hval, isValidValueExt, setKvarExt, hvalid]
                 simp,
@@ -1166,7 +1175,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
               obtain ⟨hres, ht⟩ := hp
               subst hres
               subst ht
-              exact ⟨1, 1, fun _ => ⟨by
+              exact ⟨1, 1, ⟨fun _ => by
                 simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_assign,
                   evalExtClassical, hval, isValidValueExt, hvalid]
                 simp,
@@ -1182,7 +1191,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
           obtain ⟨hres, ht⟩ := hp
           subst hres
           subst ht
-          exact ⟨1, 1, fun _ => ⟨by
+          exact ⟨1, 1, ⟨fun _ => by
             simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_primitive,
               evalListExtClassical, hargs],
             by simp, by simp, le_rfl⟩⟩
@@ -1196,7 +1205,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
               obtain ⟨hres, ht⟩ := hp
               subst hres
               subst ht
-              exact ⟨1, 1, fun _ => ⟨by
+              exact ⟨1, 1, ⟨fun _ => by
                 simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_primitive,
                   evalListExtClassical, hargs, hpan],
                 by simp, by simp, le_rfl⟩⟩
@@ -1210,7 +1219,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
                   obtain ⟨hres, ht⟩ := hp
                   subst hres
                   subst ht
-                  exact ⟨1, 1, fun _ => ⟨by
+                  exact ⟨1, 1, ⟨fun _ => by
                     simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_primitive,
                       evalListExtClassical, hargs, hpan, isValidValueExt, setVarExt, hvalid]
                     simp,
@@ -1222,7 +1231,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
                   obtain ⟨hres, ht⟩ := hp
                   subst hres
                   subst ht
-                  exact ⟨1, 1, fun _ => ⟨by
+                  exact ⟨1, 1, ⟨fun _ => by
                     simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_primitive,
                       evalListExtClassical, hargs, hpan, isValidValueExt, hvalid]
                     simp,
@@ -1238,7 +1247,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
           obtain ⟨hres, ht⟩ := hp
           subst hres
           subst ht
-          exact ⟨1, 1, fun _ => ⟨by
+          exact ⟨1, 1, ⟨fun _ => by
             simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_return,
               evalExtClassical, hval],
             by simp, by simp, le_rfl⟩⟩
@@ -1252,7 +1261,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
             obtain ⟨hres, ht⟩ := hp
             subst hres
             subst ht
-            exact ⟨1, 1, fun ffi => ⟨by
+            exact ⟨1, 1, ⟨fun ffi => by
               have hc : Flapjack.Pancake.PanLang.sizeOfShapeWithContextHOL
                   (extHOL s 1 ffi).structs (shapeOfHOLExact v) ≤ 32 := hsize
               simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_return,
@@ -1264,7 +1273,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
             obtain ⟨hres, ht⟩ := hp
             subst hres
             subst ht
-            exact ⟨1, 1, fun ffi => ⟨by
+            exact ⟨1, 1, ⟨fun ffi => by
               have hc : ¬ Flapjack.Pancake.PanLang.sizeOfShapeWithContextHOL
                   (extHOL s 1 ffi).structs (shapeOfHOLExact v) ≤ 32 := hsize
               simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_return,
@@ -1281,7 +1290,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
           obtain ⟨hres, ht⟩ := hp
           subst hres
           subst ht
-          exact ⟨1, 1, fun _ => ⟨by
+          exact ⟨1, 1, ⟨fun _ => by
             simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_store,
               evalExtClassical, hdst],
             by simp, by simp, le_rfl⟩⟩
@@ -1299,7 +1308,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
                       obtain ⟨hres, ht⟩ := hp
                       subst hres
                       subst ht
-                      exact ⟨1, 1, fun _ => ⟨by
+                      exact ⟨1, 1, ⟨fun _ => by
                         simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_store,
                           evalExtClassical, hdst, hsrc],
                         by simp, by simp, le_rfl⟩⟩
@@ -1314,7 +1323,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
                           obtain ⟨hres, ht⟩ := hp
                           subst hres
                           subst ht
-                          exact ⟨1, 1, fun _ => ⟨by
+                          exact ⟨1, 1, ⟨fun _ => by
                             simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_store,
                               evalExtClassical, hdst, hsrc, hmem, memStoresExt],
                             by simp, by simp, le_rfl⟩⟩
@@ -1325,7 +1334,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
                           obtain ⟨hres, ht⟩ := hp
                           subst hres
                           subst ht
-                          exact ⟨1, 1, fun _ => ⟨by
+                          exact ⟨1, 1, ⟨fun _ => by
                             simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_store,
                               evalExtClassical, hdst, hsrc, hmem, memStoresExt, memoryExt],
                             by simp, by simp, le_rfl⟩⟩
@@ -1336,7 +1345,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
               obtain ⟨hres, ht⟩ := hp
               subst hres
               subst ht
-              exact ⟨1, 1, fun _ => ⟨by
+              exact ⟨1, 1, ⟨fun _ => by
                 simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_store,
                   evalExtClassical, hdst],
                 by simp, by simp, le_rfl⟩⟩
@@ -1347,7 +1356,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
               obtain ⟨hres, ht⟩ := hp
               subst hres
               subst ht
-              exact ⟨1, 1, fun _ => ⟨by
+              exact ⟨1, 1, ⟨fun _ => by
                 simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_store,
                   evalExtClassical, hdst],
                 by simp, by simp, le_rfl⟩⟩
@@ -1369,7 +1378,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
           obtain ⟨hres, ht⟩ := hp
           subst hres
           subst ht
-          exact ⟨1, 1, fun _ => ⟨by
+          exact ⟨1, 1, ⟨fun _ => by
             simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_raise,
               evalExtClassical, eshapesExt, hshape],
             by simp, by simp, le_rfl⟩⟩
@@ -1383,7 +1392,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
               obtain ⟨hres, ht⟩ := hp
               subst hres
               subst ht
-              exact ⟨1, 1, fun _ => ⟨by
+              exact ⟨1, 1, ⟨fun _ => by
                 simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_raise,
                   evalExtClassical, eshapesExt, hshape, hvalue],
                 by simp, by simp, le_rfl⟩⟩
@@ -1399,7 +1408,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
                 have hcond : shapeOfHOLExact v = shape ∧
                     sizeOfShapeWithContextHOL s.structs (shapeOfHOLExact v) ≤ 32 :=
                   ⟨(shapeEqHOL_eq_true (shapeOfHOLExact v) shape).mp hc.1, hc.2⟩
-                exact ⟨1, 1, fun ffi' => ⟨by
+                exact ⟨1, 1, ⟨fun ffi' => by
                   simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_raise,
                     evalExtClassical, eshapesExt, emptyLocalsExt,
                     hshape, hvalue]
@@ -1420,7 +1429,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
                     sizeOfShapeWithContextHOL s.structs (shapeOfHOLExact v) ≤ 32) := by
                   rintro ⟨heq, hsz⟩
                   exact hc ⟨(shapeEqHOL_eq_true (shapeOfHOLExact v) shape).mpr heq, hsz⟩
-                exact ⟨1, 1, fun ffi' => ⟨by
+                exact ⟨1, 1, ⟨fun ffi' => by
                   simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_raise,
                     evalExtClassical, eshapesExt, hshape, hvalue]
                   have hcond' : ¬(shapeOfHOLExact v = shape ∧
@@ -1444,7 +1453,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
           obtain ⟨hres, ht⟩ := hp
           subst hres
           subst ht
-          exact ⟨1, 1, fun _ => ⟨by
+          exact ⟨1, 1, ⟨fun _ => by
             simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_ite,
               evalExtClassical, hg],
             by simp, by simp, le_rfl⟩⟩
@@ -1462,7 +1471,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
               obtain ⟨hres, ht⟩ := hp
               subst hres
               subst ht
-              exact ⟨1, 1, fun _ => ⟨by
+              exact ⟨1, 1, ⟨fun _ => by
                 simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_ite,
                   evalExtClassical, hg],
                 by simp, by simp, le_rfl⟩⟩
@@ -1473,7 +1482,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
               obtain ⟨hres, ht⟩ := hp
               subst hres
               subst ht
-              exact ⟨1, 1, fun _ => ⟨by
+              exact ⟨1, 1, ⟨fun _ => by
                 simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_ite,
                   evalExtClassical, hg],
                 by simp, by simp, le_rfl⟩⟩
@@ -1488,7 +1497,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
           obtain ⟨hres, ht⟩ := hp
           subst hres
           subst ht
-          exact ⟨1, 1, fun _ => ⟨by
+          exact ⟨1, 1, ⟨fun _ => by
             simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_dec_total,
               evalExtClassical, hinit],
             by simp, by simp, le_rfl⟩⟩
@@ -1506,7 +1515,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
             obtain ⟨hres, ht⟩ := hp
             subst hres
             subst ht
-            exact ⟨1, 1, fun _ => ⟨by
+            exact ⟨1, 1, ⟨fun _ => by
               simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_dec_total,
                 evalExtClassical, hinit, hsFalse, Bool.false_eq_true, if_false],
               by simp, by simp, le_rfl⟩⟩
@@ -1522,7 +1531,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
           obtain ⟨hres, ht⟩ := hp
           subst hres
           subst ht
-          exact ⟨1, 1, fun _ => ⟨by
+          exact ⟨1, 1, ⟨fun _ => by
             rw [PanSemStateFiniteExact.evaluateHOLFiniteState_while_total]
             rw [evalHOLFiniteExtClassical]
             simp only [hg],
@@ -1542,7 +1551,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
                     obtain ⟨hres, ht⟩ := hp
                     subst hres
                     subst ht
-                    exact ⟨1, 1, fun _ => ⟨by
+                    exact ⟨1, 1, ⟨fun _ => by
                       rw [PanSemStateFiniteExact.evaluateHOLFiniteState_while_total]
                       rw [evalHOLFiniteExtClassical]
                       simp only [hg, hz', if_false],
@@ -1556,7 +1565,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
               obtain ⟨hres, ht⟩ := hp
               subst hres
               subst ht
-              exact ⟨1, 1, fun _ => ⟨by
+              exact ⟨1, 1, ⟨fun _ => by
                 simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_while_total,
                   evalHOLFiniteExtClassical, hg],
                 by simp, by simp, le_rfl⟩⟩
@@ -1567,7 +1576,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
               obtain ⟨hres, ht⟩ := hp
               subst hres
               subst ht
-              exact ⟨1, 1, fun _ => ⟨by
+              exact ⟨1, 1, ⟨fun _ => by
                 simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_while_total,
                   evalHOLFiniteExtClassical, hg],
                 by simp, by simp, le_rfl⟩⟩
@@ -1583,7 +1592,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
           obtain ⟨hres, ht⟩ := hp
           subst hres
           subst ht
-          refine ⟨1, 1, fun ffi' => ⟨?_, by simp, by simp, le_rfl⟩⟩
+          refine ⟨1, 1, ⟨fun ffi' => ?_, by simp, by simp, le_rfl⟩⟩
           refine evaluateHOLFiniteState_call_args_none
             (extHOL s 1 ffi') callType functionName arguments ?_
           simpa only [evalListExt] using hargs
@@ -1596,7 +1605,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
               obtain ⟨hres, ht⟩ := hp
               subst hres
               subst ht
-              refine ⟨1, 1, fun ffi' => ⟨?_, by simp, by simp, le_rfl⟩⟩
+              refine ⟨1, 1, ⟨fun ffi' => ?_, by simp, by simp, le_rfl⟩⟩
               refine evaluateHOLFiniteState_call_lookup_none
                 (extHOL s 1 ffi') callType functionName arguments args ?_ ?_
               · simpa only [evalListExt] using hargs
@@ -1617,7 +1626,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
           obtain ⟨hres, ht⟩ := hp
           subst hres
           subst ht
-          refine ⟨1, 1, fun ffi' => ⟨?_, by simp, by simp, le_rfl⟩⟩
+          refine ⟨1, 1, ⟨fun ffi' => ?_, by simp, by simp, le_rfl⟩⟩
           rw [PanSemStateFiniteExact.evaluateHOLFiniteState_decCall_total]
           rw [evalListExt]
           simp only [hargs]
@@ -1630,7 +1639,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
               obtain ⟨hres, ht⟩ := hp
               subst hres
               subst ht
-              refine ⟨1, 1, fun ffi' => ⟨?_, by simp, by simp, le_rfl⟩⟩
+              refine ⟨1, 1, ⟨fun ffi' => ?_, by simp, by simp, le_rfl⟩⟩
               rw [PanSemStateFiniteExact.evaluateHOLFiniteState_decCall_total]
               rw [evalListExt]
               simp only [hargs, codeExt]
@@ -1657,6 +1666,8 @@ hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s = ret (.inr (res, t)) �
     (res, extHOL t k' ffi) ∧
     res ≠ some .timeOut ∧
     (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧ k' ≤ k :=
-fun h => mrecRetEvaluateAux p s res t h
+fun h =>
+  let ⟨k, k', hEq, hne, hffi, hle⟩ := mrecRetEvaluateAux p s res t h
+  ⟨k, k', fun ffi => ⟨hEq ffi, hne, hffi, hle⟩⟩
 
 end Flapjack
