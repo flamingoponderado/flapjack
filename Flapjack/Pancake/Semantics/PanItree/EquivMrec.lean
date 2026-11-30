@@ -3910,7 +3910,7 @@ private theorem holFunpowRetShMemStoreStep {width : Nat} {σ : Type} [NeZero wid
                               | succ j =>
                                   rw [Function.iterate_succ_apply'] at h
                                   exact absurd h (holVisNeTauIter _ _ _ _)
-                            · simp only [ha, hv, hb, hm, if_false, if_true] at h
+                            · simp only [ha, hv, hb, hm, if_false] at h
                               have hE : ∀ ffi : HolFfiState σ,
                                   PanSemStateFiniteExact.evaluateHOLFiniteState
                                     (extHOL s 0 ffi)
@@ -3919,7 +3919,7 @@ private theorem holFunpowRetShMemStoreStep {width : Nat} {σ : Type} [NeZero wid
                                 intro ffi
                                 simp only
                                   [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemStore_total,
-                                  shMemStoreHOLExact, shMemaddrsExt, if_true, if_false,
+                                  shMemStoreHOLExact, shMemaddrsExt, if_false,
                                   evalExtClassical, ha, hv, hb, hm, ofExactExt]
                               exact holFunpowRetErrStep m
                                 (ProgHOL.shMemStore operation address value) s res t hE h
@@ -4048,7 +4048,7 @@ private theorem holFunpowRetShMemLoadStep {width : Nat} {σ : Type} [NeZero widt
                               | succ j =>
                                   rw [Function.iterate_succ_apply'] at h
                                   exact absurd h (holVisNeTauIter _ _ _ _)
-                            · simp only [ha, hk, hb, hm, if_false, if_true] at h
+                            · simp only [ha, hk, hb, hm, if_false] at h
                               have hE : ∀ ffi : HolFfiState σ,
                                   PanSemStateFiniteExact.evaluateHOLFiniteState
                                     (extHOL s 0 ffi)
@@ -4058,7 +4058,7 @@ private theorem holFunpowRetShMemLoadStep {width : Nat} {σ : Type} [NeZero widt
                                 simp only
                                   [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemLoad_source,
                                   PanSemStateFiniteExact.shMemLoadHOLFiniteExact,
-                                  shMemaddrsExt, if_true, if_false,
+                                  shMemaddrsExt, if_false,
                                   evalHOLFiniteExtClassical, lookupKvarExt, ha, hk, hb, hm]
                               exact holFunpowRetErrStep m
                                 (ProgHOL.shMemLoad operation kind name address) s res t hE h
