@@ -4107,4 +4107,116 @@ private theorem holFunpowRetShMemLoadStep {width : Nat} {σ : Type} [NeZero widt
               evalHOLFiniteExtClassical, ha]
           exact holFunpowRetErrStep m (ProgHOL.shMemLoad operation kind name address) s res t hE h
 
+/-- The `ExtCall` arm of `mrec_FUNPOW_Ret_evaluate`: a non-empty name emits the
+    `ExtCall` request (a `Vis` answer), so only the empty-name `Ret` answer can
+    reach a `Ret` iteration; that case is `extCallAux`. -/
+private theorem holFunpowRetExtCallStep {width : Nat} {σ : Type} [NeZero width]
+    (m : Nat) (fname : MlS) (configuration configurationLength array arrayLength : ExpHOL width)
+    (s : PanBStateFiniteExact width)
+    (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width)
+    (h : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+      (ProgHOL.extCall fname configuration configurationLength array arrayLength) s =
+      (tau^[m]) (ret (.inr (res, t)))) :
+    MrecRetEvaluateResult σ (ProgHOL.extCall fname configuration configurationLength
+      array arrayLength) s res t := by
+  classical
+  cases m with
+  | zero =>
+      rw [Function.iterate_zero_apply] at h
+      obtain ⟨k, k', hEq, hne, hffi, hle⟩ := extCallAux s res t fname configuration
+        configurationLength array arrayLength h
+      exact ⟨k, k', hEq, hle, hne, hffi⟩
+  | succ j =>
+      rw [Function.iterate_succ_apply'] at h
+      rw [@holMrecExtCall width ‹NeZero width› fname configuration configurationLength
+        array arrayLength s (fun a => Classical.propDecidable (s.memaddrs a))] at h
+      cases h0 : @evalBStateHOLFinite width ‹NeZero width› s
+          (fun a => Classical.propDecidable (s.memaddrs a)) configuration with
+      | none =>
+          simp only [h0] at h
+          exact absurd h (holRetNeTauIter _ _ _)
+      | some v0 =>
+          match v0 with
+          | .val (.word x0) =>
+              cases h1 : @evalBStateHOLFinite width ‹NeZero width› s
+                  (fun a => Classical.propDecidable (s.memaddrs a)) configurationLength with
+              | none =>
+                  simp only [h0, h1] at h
+                  exact absurd h (holRetNeTauIter _ _ _)
+              | some v1 =>
+                  match v1 with
+                  | .val (.word x1) =>
+                      cases h2 : @evalBStateHOLFinite width ‹NeZero width› s
+                          (fun a => Classical.propDecidable (s.memaddrs a)) array with
+                      | none =>
+                          simp only [h0, h1, h2] at h
+                          exact absurd h (holRetNeTauIter _ _ _)
+                      | some v2 =>
+                          match v2 with
+                          | .val (.word x2) =>
+                              cases h3 : @evalBStateHOLFinite width ‹NeZero width› s
+                                  (fun a => Classical.propDecidable (s.memaddrs a)) arrayLength with
+                              | none =>
+                                  simp only [h0, h1, h2, h3] at h
+                                  exact absurd h (holRetNeTauIter _ _ _)
+                              | some v3 =>
+                                  match v3 with
+                                  | .val (.word x3) =>
+                                      cases hb1 : readBytearrayWordHOL (byteWidth := 8) x0
+                                          x1.toNat
+                                          (@panMemLoadByteWord8HOL width ‹NeZero width›
+                                            s.memory s.memaddrs
+                                            (fun a => Classical.propDecidable
+                                              (s.memaddrs a)) s.be) with
+                                      | none =>
+                                          simp only [h0, h1, h2, h3, hb1] at h
+                                          exact absurd h (holRetNeTauIter _ _ _)
+                                      | some confBytes =>
+                                          cases hb2 : readBytearrayWordHOL (byteWidth := 8) x2
+                                              x3.toNat
+                                              (@panMemLoadByteWord8HOL width ‹NeZero width›
+                                                s.memory s.memaddrs
+                                                (fun a => Classical.propDecidable
+                                                  (s.memaddrs a)) s.be) with
+                                          | none =>
+                                              simp only [h0, h1, h2, h3, hb1, hb2] at h
+                                              exact absurd h (holRetNeTauIter _ _ _)
+                                          | some arrBytes =>
+                                              by_cases hne : fname.explode ≠ []
+                                              · simp only [h0, h1, h2, h3, hb1, hb2] at h
+                                                rw [if_pos hne] at h
+                                                exact absurd h (holVisNeTauIter _ _ _ _)
+                                              · have hexp : fname.explode = [] := by
+                                                  simpa using hne
+                                                have hneg : ¬(fname.explode ≠ []) := by
+                                                  rw [hexp]
+                                                  simp
+                                                simp only [h0, h1, h2, h3, hb1, hb2] at h
+                                                rw [if_neg hneg] at h
+                                                exact absurd h (holRetNeTauIter _ _ _)
+                                  | .rStruct f3 =>
+                                      simp only [h0, h1, h2, h3] at h
+                                      exact absurd h (holRetNeTauIter _ _ _)
+                                  | .nStruct f3 g3 =>
+                                      simp only [h0, h1, h2, h3] at h
+                                      exact absurd h (holRetNeTauIter _ _ _)
+                          | .rStruct f2 =>
+                              simp only [h0, h1, h2] at h
+                              exact absurd h (holRetNeTauIter _ _ _)
+                          | .nStruct f2 g2 =>
+                              simp only [h0, h1, h2] at h
+                              exact absurd h (holRetNeTauIter _ _ _)
+                  | .rStruct f1 =>
+                      simp only [h0, h1] at h
+                      exact absurd h (holRetNeTauIter _ _ _)
+                  | .nStruct f1 g1 =>
+                      simp only [h0, h1] at h
+                      exact absurd h (holRetNeTauIter _ _ _)
+          | .rStruct f0 =>
+              simp only [h0] at h
+              exact absurd h (holRetNeTauIter _ _ _)
+          | .nStruct f0 g0 =>
+              simp only [h0] at h
+              exact absurd h (holRetNeTauIter _ _ _)
+
 end Flapjack
