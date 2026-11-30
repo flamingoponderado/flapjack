@@ -3807,8 +3807,6 @@ import Flapjack.Display
 import Flapjack.Ffi
 import Flapjack.LoopFfi
 import Flapjack.PanItreeFfi
-import Flapjack.PanItreeTracePrefix
-import Flapjack.PanItreeLtree
 import Flapjack.PanHProgStore
 import Flapjack.PanHProg
 import Flapjack.PanHProgLoad
@@ -3824,7 +3822,6 @@ import Flapjack.PanSemSetKvar
 import Flapjack.PanSemLookupKvar
 import Flapjack.PanSemIsValidValue
 import Flapjack.PanSemWriteBytearray
-import Flapjack.PanItreeEvaluate
 import Flapjack.PanExt
 import Flapjack.PanHHandleCallRet
 import Flapjack.PanHHandleDecCallRet
@@ -3984,7 +3981,6 @@ import Flapjack.Pancake.LoopToWord.Proofs.CompileCorrect.Call
 import Flapjack.Pancake.LoopToWord.Proofs.CompileCorrect.Assembly
 import Flapjack.Pancake.LoopToWord.Proofs.StateRelImpSemantics
 import Flapjack.PanObservationalSemantics
-import Flapjack.PanMrec
 import Flapjack.PanHProgDec
 import Flapjack.PanHProgSeq
 import Flapjack.PanHProgCond
