@@ -2790,4 +2790,161 @@ private theorem holFunpowRetReturnStep {width : Nat} {σ : Type} [NeZero width]
             exact False.elim (holFunpowRetGenTau (ProgHOL.return expression) s
               (some .error) s res t j hM h)
 
+/-- The `Raise` shape test in HOL's `Prop` form is the `Bool` form used by the
+    `mrec` clause. -/
+private theorem raiseConditionIff {width : Nat} [NeZero width]
+    (value : ValueHOL width) (shape : ShapeHOL) (structs : StructContextExact) :
+    (shapeEqHOL (shapeOfHOLExact value) shape = true ∧
+        sizeOfShapeWithContextHOL structs (shapeOfHOLExact value) ≤ 32) ↔
+      (shapeOfHOLExact value = shape ∧
+        sizeOfShapeWithContextHOL structs (shapeOfHOLExact value) ≤ 32) := by
+  exact and_congr (shapeEqHOL_eq_true _ _) Iff.rfl
+
+/-- The `Raise` arm of `mrec_FUNPOW_Ret_evaluate`: the exception shape is looked
+    up, the value evaluated and, when the shapes match and the value is small
+    enough, the program finishes with `Exception`. -/
+private theorem holFunpowRetRaiseStep {width : Nat} {σ : Type} [NeZero width]
+    (m : Nat) (exceptionId : MlS) (expression : ExpHOL width)
+    (s : PanBStateFiniteExact width)
+    (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width)
+    (h : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+      (ProgHOL.raise exceptionId expression) s = (tau^[m]) (ret (.inr (res, t)))) :
+    MrecRetEvaluateResult σ (ProgHOL.raise exceptionId expression) s res t := by
+  classical
+  have hE0 : ∀ ffi : HolFfiState σ,
+      PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s 0 ffi)
+          (ProgHOL.raise exceptionId expression) =
+        (match (s.eshapes.lookup exceptionId,
+            @evalBStateHOLFinite width ‹NeZero width› s
+              (fun a => Classical.propDecidable (s.memaddrs a)) expression) with
+        | (some shape, some value) =>
+            if shapeOfHOLExact value = shape ∧
+                sizeOfShapeWithContextHOL s.structs (shapeOfHOLExact value) ≤ 32 then
+              (some (.exception exceptionId value), extHOL (emptyLocalsBState s) 0 ffi)
+            else (some .error, extHOL s 0 ffi)
+        | _ => (some .error, extHOL s 0 ffi)) := by
+    intro ffi
+    rw [evaluateHOLFiniteState_eq_evaluate_def]
+    dsimp only
+    rw [eshapesExt]
+    rw [← PanSemStateFiniteExact.evalHOLFinite_eq_toExact]
+    rw [evalHOLFiniteExtClassical]
+    rw [structsExt]
+    cases hl : s.eshapes.lookup exceptionId with
+    | none =>
+        dsimp only
+    | some shape =>
+        cases hv : @evalBStateHOLFinite width ‹NeZero width› s
+            (fun a => Classical.propDecidable (s.memaddrs a)) expression with
+        | none =>
+            dsimp only
+        | some value =>
+            dsimp only
+            by_cases hp : shapeOfHOLExact value = shape ∧
+                sizeOfShapeWithContextHOL s.structs (shapeOfHOLExact value) ≤ 32
+            · simp only [if_pos hp, emptyLocalsExt]
+            · simp only [if_neg hp]
+  cases m with
+  | zero =>
+      rw [Function.iterate_zero_apply] at h
+      cases hL : s.eshapes.lookup exceptionId with
+      | none =>
+          have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+              (ProgHOL.raise exceptionId expression) s = ret (.inr (some .error, s)) := by
+            rw [holMrecRaise, evalBStateHOLFinite_classical, hL]
+          exact holFunpowRetGenZero (ProgHOL.raise exceptionId expression) s (some .error) s
+            res t 0 0 hM h (by
+              intro ffi
+              rw [hE0 ffi]
+              simp only [hL])
+            (by omega) (by simp) (by simp)
+      | some shape =>
+          cases hV : @evalBStateHOLFinite width ‹NeZero width› s
+              (fun a => Classical.propDecidable (s.memaddrs a)) expression with
+          | none =>
+              have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                  (ProgHOL.raise exceptionId expression) s = ret (.inr (some .error, s)) := by
+                rw [holMrecRaise, evalBStateHOLFinite_classical, hL, hV]
+              exact holFunpowRetGenZero (ProgHOL.raise exceptionId expression) s
+                (some .error) s res t 0 0 hM h (by
+                  intro ffi
+                  rw [hE0 ffi]
+                  simp only [hL, hV])
+                (by omega) (by simp) (by simp)
+          | some value =>
+              by_cases hP : shapeOfHOLExact value = shape ∧
+                  sizeOfShapeWithContextHOL s.structs (shapeOfHOLExact value) ≤ 32
+              · have hC := (raiseConditionIff value shape s.structs).mpr hP
+                have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                    (ProgHOL.raise exceptionId expression) s =
+                    ret (.inr (some (.exception exceptionId value), emptyLocalsBState s)) := by
+                  rw [holMrecRaise, evalBStateHOLFinite_classical, hL, hV]
+                  dsimp only
+                  split_ifs
+                  rfl
+                exact holFunpowRetGenZero (ProgHOL.raise exceptionId expression) s
+                  (some (.exception exceptionId value)) (emptyLocalsBState s) res t 0 0
+                  hM h (by
+                    intro ffi
+                    rw [hE0 ffi]
+                    simp only [hL, hV, if_pos hP])
+                  (by omega) (by simp) (by simp)
+              · have hC : ¬ (shapeEqHOL (shapeOfHOLExact value) shape = true ∧
+                    sizeOfShapeWithContextHOL s.structs (shapeOfHOLExact value) ≤ 32) :=
+                  fun hb => hP ((raiseConditionIff value shape s.structs).mp hb)
+                have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                    (ProgHOL.raise exceptionId expression) s = ret (.inr (some .error, s)) := by
+                  rw [holMrecRaise, evalBStateHOLFinite_classical, hL, hV]
+                  dsimp only
+                  split_ifs
+                  rfl
+                exact holFunpowRetGenZero (ProgHOL.raise exceptionId expression) s
+                  (some .error) s res t 0 0 hM h (by
+                    intro ffi
+                    rw [hE0 ffi]
+                    simp only [hL, hV, if_neg hP])
+                  (by omega) (by simp) (by simp)
+  | succ j =>
+      rw [Function.iterate_succ_apply'] at h
+      cases hL : s.eshapes.lookup exceptionId with
+      | none =>
+          have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+              (ProgHOL.raise exceptionId expression) s = ret (.inr (some .error, s)) := by
+            rw [holMrecRaise, evalBStateHOLFinite_classical, hL]
+          exact False.elim (holFunpowRetGenTau (ProgHOL.raise exceptionId expression) s
+            (some .error) s res t j hM h)
+      | some shape =>
+          cases hV : @evalBStateHOLFinite width ‹NeZero width› s
+              (fun a => Classical.propDecidable (s.memaddrs a)) expression with
+          | none =>
+              have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                  (ProgHOL.raise exceptionId expression) s = ret (.inr (some .error, s)) := by
+                rw [holMrecRaise, evalBStateHOLFinite_classical, hL, hV]
+              exact False.elim (holFunpowRetGenTau (ProgHOL.raise exceptionId expression) s
+                (some .error) s res t j hM h)
+          | some value =>
+              by_cases hP : shapeOfHOLExact value = shape ∧
+                  sizeOfShapeWithContextHOL s.structs (shapeOfHOLExact value) ≤ 32
+              · have hC := (raiseConditionIff value shape s.structs).mpr hP
+                have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                    (ProgHOL.raise exceptionId expression) s =
+                    ret (.inr (some (.exception exceptionId value), emptyLocalsBState s)) := by
+                  rw [holMrecRaise, evalBStateHOLFinite_classical, hL, hV]
+                  dsimp only
+                  split_ifs
+                  rfl
+                exact False.elim (holFunpowRetGenTau (ProgHOL.raise exceptionId expression) s
+                  (some (.exception exceptionId value)) (emptyLocalsBState s) res t j hM h)
+              · have hC : ¬ (shapeEqHOL (shapeOfHOLExact value) shape = true ∧
+                    sizeOfShapeWithContextHOL s.structs (shapeOfHOLExact value) ≤ 32) :=
+                  fun hb => hP ((raiseConditionIff value shape s.structs).mp hb)
+                have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                    (ProgHOL.raise exceptionId expression) s = ret (.inr (some .error, s)) := by
+                  rw [holMrecRaise, evalBStateHOLFinite_classical, hL, hV]
+                  dsimp only
+                  split_ifs
+                  rfl
+                exact False.elim (holFunpowRetGenTau (ProgHOL.raise exceptionId expression) s
+                  (some .error) s res t j hM h)
+
 end Flapjack
