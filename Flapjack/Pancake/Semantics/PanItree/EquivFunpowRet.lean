@@ -150,72 +150,10 @@ private theorem mrecFunpowRetP_tick {width : Nat} {σ β : Type} [NeZero width]
 /-! ### Forward-direction bridges
 
 The evaluator's `eval` on an `ext`-built state is the handler's `bstate`
-evaluator (the same instance-irrelevance argument as in `EquivMrec`), and the
-`is_valid_value`/`set_kvar` operations commute with `ext`.  These are private
-copies because the originals in `EquivMrec` are file-private. -/
-
-/-- Instance irrelevance of the exact evaluator. -/
-private theorem retEvalHOLExactInst {width : Nat} {σ : Type} [NeZero width]
-    (state : PanSemStateExact width σ) (h1 h2 : DecidablePred state.memaddrs)
-    (e : ExpHOL width) :
-    @evalHOLExact width σ ‹NeZero width› state h1 e =
-      @evalHOLExact width σ ‹NeZero width› state h2 e :=
-  congrArg (fun i => @evalHOLExact width σ ‹NeZero width› state i e)
-    (Subsingleton.elim h1 h2)
-
-/-- The evaluator's exact `eval` on an `ext`-built state is the handler's
-    `bstate` evaluator. -/
-private theorem retEvalExtClassical {width : Nat} {σ : Type} [NeZero width]
-    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
-    (e : ExpHOL width) :
-    @evalHOLExact width σ ‹NeZero width› (extHOL s k ffi).toExact
-        (fun a => Classical.propDecidable ((extHOL s k ffi).toExact.memaddrs a)) e =
-      @evalBStateHOLFinite width ‹NeZero width› s
-        (fun a => Classical.propDecidable (s.memaddrs a)) e := by
-  rw [retEvalHOLExactInst (h1 := fun a => Classical.propDecidable (
-      (extHOL s k ffi).toExact.memaddrs a))
-    (h2 := fun a => Classical.propDecidable (s.memaddrs a))]
-  exact holEvalExt (s := s) (t := k) (ffi := ffi) (e := e)
-    (h := fun a => Classical.propDecidable (s.memaddrs a))
-
-/-- The finite evaluator on an `ext`-built state is the handler's `bstate`
-    evaluator, at the `.memaddrs` instance the `evaluate` clauses use. -/
-private theorem retEvalHOLFiniteExtClassical {width : Nat} {σ : Type} [NeZero width]
-    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
-    (e : ExpHOL width) :
-    @PanSemStateFiniteExact.evalHOLFinite width σ ‹NeZero width› (extHOL s k ffi)
-        (fun a => Classical.propDecidable ((extHOL s k ffi).memaddrs a)) e =
-      @evalBStateHOLFinite width ‹NeZero width› s
-        (fun a => Classical.propDecidable (s.memaddrs a)) e :=
-  retEvalExtClassical s k ffi e
-
-/-- `is_valid_value` commutes with `ext`. -/
-private theorem retIsValidValueExt {width : Nat} {σ : Type} [NeZero width]
-    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
-    (kind : VarKind) (name : MlS) {vw : Nat} [NeZero vw] (v : ValueHOL vw) :
-    PanSemStateFiniteExact.isValidValueHOLFinite (extHOL s k ffi) kind name v =
-      isValidValueBState s kind name v := rfl
-
-private theorem retSetVarExt {width : Nat} {σ : Type} [NeZero width]
-    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
-    (name : MlS) (v : ValueHOL width) :
-    PanSemStateFiniteExact.setVarHOLFinite name v (extHOL s k ffi) =
-      extHOL (setVarBState name v s) k ffi := rfl
-
-private theorem retSetGlobalExt {width : Nat} {σ : Type} [NeZero width]
-    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
-    (name : MlS) (v : ValueHOL width) :
-    PanSemStateFiniteExact.setGlobalHOLFinite name v (extHOL s k ffi) =
-      extHOL (setGlobalBState name v s) k ffi := rfl
-
-private theorem retSetKvarExt {width : Nat} {σ : Type} [NeZero width]
-    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
-    (kind : VarKind) (name : MlS) (v : ValueHOL width) :
-    PanSemStateFiniteExact.setKvarHOLFinite kind name v (extHOL s k ffi) =
-      extHOL (setKvarBState kind name v s) k ffi := by
-  cases kind
-  · exact retSetVarExt s k ffi name v
-  · exact retSetGlobalExt s k ffi name v
+evaluator (`evalHOLFiniteExtClassical` in `EquivMrec`), and
+`is_valid_value`/`set_kvar` commute with `ext` (`isValidValueExt`,
+`setKvarExt` in `EquivMrec`).  Those helpers are public, so the arms below
+reuse them directly. -/
 
 /-- The `assign` arm: evaluate the expression once; on `none` or an invalid
     destination answer `Error`, on a valid one update the variable.  Every
@@ -230,7 +168,7 @@ private theorem mrecFunpowRetP_assign {width : Nat} {σ β : Type} [NeZero width
   rw [hExt] at hEval
   rw [PanSemStateFiniteExact.evaluateHOLFiniteState_assign] at hEval
   rw [← PanSemStateFiniteExact.evalHOLFinite_eq_toExact] at hEval
-  rw [retEvalHOLFiniteExtClassical s' k ffi expression] at hEval
+  rw [evalHOLFiniteExtClassical s' k ffi expression] at hEval
   cases hval : @evalBStateHOLFinite width ‹NeZero width› s'
       (fun a => Classical.propDecidable (s'.memaddrs a)) expression with
   | none =>
@@ -246,11 +184,11 @@ private theorem mrecFunpowRetP_assign {width : Nat} {σ β : Type} [NeZero width
       rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
   | some value =>
       simp only [hval] at hEval
-      rw [retIsValidValueExt s' k ffi kind name value] at hEval
+      rw [isValidValueExt s' k ffi kind name value] at hEval
       cases hvalid : isValidValueBState s' kind name value with
       | true =>
           simp only [hvalid, ite_true] at hEval
-          rw [retSetKvarExt s' k ffi kind name value] at hEval
+          rw [setKvarExt s' k ffi kind name value] at hEval
           have hres := (Prod.mk.inj hEval).1
           have ht := (Prod.mk.inj hEval).2
           subst hres
@@ -286,7 +224,7 @@ private theorem mrecFunpowRetP_return {width : Nat} {σ β : Type} [NeZero width
   rw [hExt] at hEval
   rw [PanSemStateFiniteExact.evaluateHOLFiniteState_return] at hEval
   rw [← PanSemStateFiniteExact.evalHOLFinite_eq_toExact] at hEval
-  rw [retEvalHOLFiniteExtClassical s' k ffi expression] at hEval
+  rw [evalHOLFiniteExtClassical s' k ffi expression] at hEval
   cases hval : @evalBStateHOLFinite width ‹NeZero width› s'
       (fun a => Classical.propDecidable (s'.memaddrs a)) expression with
   | none =>
@@ -327,5 +265,73 @@ private theorem mrecFunpowRetP_return {width : Nat} {σ β : Type} [NeZero width
         simp only [hval]
         rw [if_neg hsize]
         rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+
+/-- The `raise` arm: look up the exception shape, evaluate the value, and when
+    the shapes match and the value is small enough finish with `Exception`.
+    Every branch answers a bare `Ret`, so `n = 0`. -/
+private theorem mrecFunpowRetP_raise {width : Nat} {σ β : Type} [NeZero width]
+    (exceptionId : MlS) (expression : ExpHOL width) (s : PanSemStateFiniteExact width σ) :
+    MrecFunpowRetP (width := width) (σ := σ) β (.raise exceptionId expression, s) := by
+  classical
+  unfold MrecFunpowRetP
+  intro res t s' k ffi hEval hExt hIo hFfi hTimeout
+  rw [hExt] at hEval
+  rw [evaluateHOLFiniteState_eq_evaluate_def] at hEval
+  dsimp only at hEval
+  rw [eshapesExt s' k ffi] at hEval
+  rw [← PanSemStateFiniteExact.evalHOLFinite_eq_toExact] at hEval
+  rw [evalHOLFiniteExtClassical s' k ffi expression] at hEval
+  rw [structsExt s' k ffi] at hEval
+  cases hl : s'.eshapes.lookup exceptionId with
+  | none =>
+      have hres := (Prod.mk.inj hEval).1
+      have ht := (Prod.mk.inj hEval).2
+      subst hres
+      rw [← ht]
+      refine ⟨0, ?_⟩
+      rw [Function.iterate_zero_apply]
+      rw [holMrecRaise (β := β) exceptionId expression s']
+      simp only [hl]
+      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+  | some shape =>
+      cases hv : @evalBStateHOLFinite width ‹NeZero width› s'
+          (fun a => Classical.propDecidable (s'.memaddrs a)) expression with
+      | none =>
+          simp only [hl, hv] at hEval
+          have hres := (Prod.mk.inj hEval).1
+          have ht := (Prod.mk.inj hEval).2
+          subst hres
+          rw [← ht]
+          refine ⟨0, ?_⟩
+          rw [Function.iterate_zero_apply]
+          rw [holMrecRaise (β := β) exceptionId expression s']
+          simp only [hl, hv]
+          rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+      | some value =>
+          simp only [hl, hv] at hEval
+          by_cases hp : shapeOfHOLExact value = shape ∧
+              sizeOfShapeWithContextHOL s'.structs (shapeOfHOLExact value) ≤ 32
+          · rw [if_pos hp] at hEval
+            have hres := (Prod.mk.inj hEval).1
+            have ht := (Prod.mk.inj hEval).2
+            subst hres
+            rw [← ht]
+            refine ⟨0, ?_⟩
+            rw [Function.iterate_zero_apply]
+            rw [holMrecRaise (β := β) exceptionId expression s']
+            simp only [hl, hv]
+            rw [if_pos ((raiseConditionIff value shape s'.structs).mpr hp)]
+            rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).2.2.2.2.1]
+          · rw [if_neg hp] at hEval
+            have hres := (Prod.mk.inj hEval).1
+            have ht := (Prod.mk.inj hEval).2
+            subst hres
+            rw [← ht]
+            refine ⟨0, ?_⟩
+            rw [Function.iterate_zero_apply]
+            rw [holMrecRaise (β := β) exceptionId expression s']
+            simp only [hl, hv]
+            rw [if_neg (fun hb => hp ((raiseConditionIff value shape s'.structs).mp hb))]
+            rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
 
 end Flapjack

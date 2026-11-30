@@ -41,7 +41,7 @@ open Flapjack.Pancake.PanLang
 open Flapjack.Basis.Pure.MlString
 
 /-- Instance irrelevance of the exact evaluator. -/
-private theorem evalHOLExact_inst {width : Nat} {σ : Type} [NeZero width]
+theorem evalHOLExact_inst {width : Nat} {σ : Type} [NeZero width]
     (state : PanSemStateExact width σ) (h1 h2 : DecidablePred state.memaddrs)
     (e : ExpHOL width) :
     @evalHOLExact width σ ‹NeZero width› state h1 e =
@@ -51,7 +51,7 @@ private theorem evalHOLExact_inst {width : Nat} {σ : Type} [NeZero width]
 
 /-- The evaluator's exact `eval` on an `ext`-built state is the handler's
     `bstate` evaluator (at the classical instance the evaluator uses). -/
-private theorem evalExtClassical {width : Nat} {σ : Type} [NeZero width]
+theorem evalExtClassical {width : Nat} {σ : Type} [NeZero width]
     (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
     (e : ExpHOL width) :
     @evalHOLExact width σ ‹NeZero width› (extHOL s k ffi).toExact
@@ -155,16 +155,16 @@ private theorem errorGoalOf {width : Nat} {σ : Type} [NeZero width]
   subst ht
   exact ⟨1, 1, ⟨hp, by simp, by simp, le_rfl⟩⟩
 
-private theorem structsExt {width : Nat} {σ : Type} [NeZero width]
+theorem structsExt {width : Nat} {σ : Type} [NeZero width]
     (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ) :
     (extHOL s k ffi).structs = s.structs := rfl
 
-private theorem emptyLocalsExt {width : Nat} {σ : Type} [NeZero width]
+theorem emptyLocalsExt {width : Nat} {σ : Type} [NeZero width]
     (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ) :
     PanSemStateFiniteExact.emptyLocalsHOLFinite (extHOL s k ffi) =
       extHOL (emptyLocalsBState s) k ffi := rfl
 
-private theorem eshapesExt {width : Nat} {σ : Type} [NeZero width]
+theorem eshapesExt {width : Nat} {σ : Type} [NeZero width]
     (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ) :
     (extHOL s k ffi).eshapes = s.eshapes := rfl
 
@@ -174,7 +174,7 @@ private theorem ofExactExt {width : Nat} {σ : Type} [NeZero width]
     PanSemStateFiniteExact.ofExact (extHOL s k ffi).toExact h = extHOL s k ffi := by
   simp only [PanSemStateFiniteExact.ofExact, extHOL]
 
-private theorem isValidValueExt {width : Nat} {σ : Type} [NeZero width]
+theorem isValidValueExt {width : Nat} {σ : Type} [NeZero width]
     (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
     (kind : VarKind) (name : MlS) {vw : Nat} [NeZero vw] (v : ValueHOL vw) :
     PanSemStateFiniteExact.isValidValueHOLFinite (extHOL s k ffi) kind name v =
@@ -186,19 +186,19 @@ private theorem lookupKvarExt {width : Nat} {σ : Type} [NeZero width]
     PanSemStateFiniteExact.lookupKvarHOLFinite kind name (extHOL s k ffi) =
       lookupKvarBState kind name s := rfl
 
-private theorem setVarExt {width : Nat} {σ : Type} [NeZero width]
+theorem setVarExt {width : Nat} {σ : Type} [NeZero width]
     (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
     (name : MlS) (v : ValueHOL width) :
     PanSemStateFiniteExact.setVarHOLFinite name v (extHOL s k ffi) =
       extHOL (setVarBState name v s) k ffi := rfl
 
-private theorem setGlobalExt {width : Nat} {σ : Type} [NeZero width]
+theorem setGlobalExt {width : Nat} {σ : Type} [NeZero width]
     (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
     (name : MlS) (v : ValueHOL width) :
     PanSemStateFiniteExact.setGlobalHOLFinite name v (extHOL s k ffi) =
       extHOL (setGlobalBState name v s) k ffi := rfl
 
-private theorem setKvarExt {width : Nat} {σ : Type} [NeZero width]
+theorem setKvarExt {width : Nat} {σ : Type} [NeZero width]
     (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
     (kind : VarKind) (name : MlS) (v : ValueHOL width) :
     PanSemStateFiniteExact.setKvarHOLFinite kind name v (extHOL s k ffi) =
@@ -212,7 +212,7 @@ private theorem decClockExt {width : Nat} {σ : Type} [NeZero width]
     PanSemStateFiniteExact.decClockHOLFinite (extHOL s k ffi) =
       extHOL s (k - 1) ffi := rfl
 
-private theorem evalListExtClassical {width : Nat} {σ : Type} [NeZero width]
+theorem evalListExtClassical {width : Nat} {σ : Type} [NeZero width]
     (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
     (es : List (ExpHOL width)) :
     @evalListHOLExact width σ ‹NeZero width› (extHOL s k ffi).toExact
@@ -248,7 +248,7 @@ private theorem evalListExtMemaddrs {width : Nat} {σ : Type} [NeZero width]
   rw [hinst]
   exact evalListExtClassical s k ffi es
 
-private theorem evalHOLFiniteExtClassical {width : Nat} {σ : Type} [NeZero width]
+theorem evalHOLFiniteExtClassical {width : Nat} {σ : Type} [NeZero width]
     (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
     (e : ExpHOL width) :
     @PanSemStateFiniteExact.evalHOLFinite width σ ‹NeZero width› (extHOL s k ffi)
@@ -2837,7 +2837,7 @@ private theorem holFunpowRetReturnStep {width : Nat} {σ : Type} [NeZero width]
 
 /-- The `Raise` shape test in HOL's `Prop` form is the `Bool` form used by the
     `mrec` clause. -/
-private theorem raiseConditionIff {width : Nat} [NeZero width]
+theorem raiseConditionIff {width : Nat} [NeZero width]
     (value : ValueHOL width) (shape : ShapeHOL) (structs : StructContextExact) :
     (shapeEqHOL (shapeOfHOLExact value) shape = true ∧
         sizeOfShapeWithContextHOL structs (shapeOfHOLExact value) ≤ 32) ↔
