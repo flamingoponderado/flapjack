@@ -2697,4 +2697,97 @@ private theorem holFunpowRetAssignStep {width : Nat} {σ : Type} [NeZero width]
               exact False.elim (holFunpowRetGenTau (ProgHOL.assign kind name value) s
                 (some .error) s res t j hM h)
 
+/-- The `Return` arm of `mrec_FUNPOW_Ret_evaluate`: the value is evaluated and,
+    when it is small enough, the program finishes with `Return value`. -/
+private theorem holFunpowRetReturnStep {width : Nat} {σ : Type} [NeZero width]
+    (m : Nat) (expression : ExpHOL width) (s : PanBStateFiniteExact width)
+    (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width)
+    (h : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+      (ProgHOL.return expression) s = (tau^[m]) (ret (.inr (res, t)))) :
+    MrecRetEvaluateResult σ (ProgHOL.return expression) s res t := by
+  classical
+  cases m with
+  | zero =>
+      rw [Function.iterate_zero_apply] at h
+      cases hV : @evalBStateHOLFinite width ‹NeZero width› s
+          (fun a => Classical.propDecidable (s.memaddrs a)) expression with
+      | none =>
+          have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+              (ProgHOL.return expression) s = ret (.inr (some .error, s)) := by
+            rw [holMrecReturn, evalBStateHOLFinite_classical, hV]
+          exact holFunpowRetGenZero (ProgHOL.return expression) s (some .error) s
+            res t 0 0 hM h (by
+              intro ffi
+              rw [evaluateHOLFiniteState_eq_evaluate_def]
+              dsimp only
+              rw [← PanSemStateFiniteExact.evalHOLFinite_eq_toExact]
+              rw [evalHOLFiniteExtClassical]
+              rw [hV])
+            (by omega) (by simp) (by simp)
+      | some value =>
+          by_cases hS : sizeOfShapeWithContextHOL s.structs (shapeOfHOLExact value) ≤ 32
+          · have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                (ProgHOL.return expression) s =
+                ret (.inr (some (.returned value), emptyLocalsBState s)) := by
+              rw [holMrecReturn, evalBStateHOLFinite_classical, hV]
+              dsimp only
+              rw [if_pos hS]
+            exact holFunpowRetGenZero (ProgHOL.return expression) s
+              (some (.returned value)) (emptyLocalsBState s) res t 0 0 hM h (by
+                intro ffi
+                rw [evaluateHOLFiniteState_eq_evaluate_def]
+                dsimp only
+                rw [← PanSemStateFiniteExact.evalHOLFinite_eq_toExact]
+                rw [evalHOLFiniteExtClassical]
+                rw [hV]
+                dsimp only
+                rw [structsExt]
+                rw [if_pos hS]
+                rw [emptyLocalsExt])
+              (by omega) (by simp) (by simp)
+          · have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                (ProgHOL.return expression) s = ret (.inr (some .error, s)) := by
+              rw [holMrecReturn, evalBStateHOLFinite_classical, hV]
+              dsimp only
+              rw [if_neg hS]
+            exact holFunpowRetGenZero (ProgHOL.return expression) s (some .error) s
+              res t 0 0 hM h (by
+                intro ffi
+                rw [evaluateHOLFiniteState_eq_evaluate_def]
+                dsimp only
+                rw [← PanSemStateFiniteExact.evalHOLFinite_eq_toExact]
+                rw [evalHOLFiniteExtClassical]
+                rw [hV]
+                dsimp only
+                rw [structsExt]
+                rw [if_neg hS])
+              (by omega) (by simp) (by simp)
+  | succ j =>
+      rw [Function.iterate_succ_apply'] at h
+      cases hV : @evalBStateHOLFinite width ‹NeZero width› s
+          (fun a => Classical.propDecidable (s.memaddrs a)) expression with
+      | none =>
+          have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+              (ProgHOL.return expression) s = ret (.inr (some .error, s)) := by
+            rw [holMrecReturn, evalBStateHOLFinite_classical, hV]
+          exact False.elim (holFunpowRetGenTau (ProgHOL.return expression) s
+            (some .error) s res t j hM h)
+      | some value =>
+          by_cases hS : sizeOfShapeWithContextHOL s.structs (shapeOfHOLExact value) ≤ 32
+          · have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                (ProgHOL.return expression) s =
+                ret (.inr (some (.returned value), emptyLocalsBState s)) := by
+              rw [holMrecReturn, evalBStateHOLFinite_classical, hV]
+              dsimp only
+              rw [if_pos hS]
+            exact False.elim (holFunpowRetGenTau (ProgHOL.return expression) s
+              (some (.returned value)) (emptyLocalsBState s) res t j hM h)
+          · have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                (ProgHOL.return expression) s = ret (.inr (some .error, s)) := by
+              rw [holMrecReturn, evalBStateHOLFinite_classical, hV]
+              dsimp only
+              rw [if_neg hS]
+            exact False.elim (holFunpowRetGenTau (ProgHOL.return expression) s
+              (some .error) s res t j hM h)
+
 end Flapjack
