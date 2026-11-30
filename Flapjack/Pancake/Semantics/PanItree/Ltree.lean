@@ -30,6 +30,7 @@ open Flapjack.Pancake.PanLang (MlS ShapeHOL ExpHOL ProgHOL)
 
 /-- HOL `Type fst` (`pan_itreeSemScript.sml:610`):
     `(ffiname -> β -> word8 list -> word8 list -> β oracle_result) # β`. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "fst" 610]
 abbrev HolFst (σ : Type) := HolOracle σ × σ
 
 /-- HOL `ltree_def` (`pan_itreeSemScript.sml:1537-1559`): run `t` against the
@@ -161,6 +162,7 @@ theorem holLtreeSimps {σ : Type} {width : Nat} [NeZero width] {γ₁ γ₂ γ�
 /-- HOL's `ptree` abbreviation (`pan_itreeSemScript.sml:607`): the Pancake
     interaction tree whose answers are `(ffi_outcome + word8 list) + α result
     option # α bstate`, i.e. `(α, ev, payload α) itree`. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "ptree" 607]
 abbrev HolPtree (width : Nat) [NeZero width] :=
   HolItree (PanItreePayload width)
     (HolFfiName × List (BitVec 8) × List (BitVec 8)) (PanItreePayload width)
