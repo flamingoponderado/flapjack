@@ -126,3 +126,7 @@ val _ = emit "trace_prefix0_def_typed" pan_itreeSemTheory.trace_prefix0_def;
 val _ = emit "trace_prefix0_simps_typed" pan_itreeSemTheory.trace_prefix0_simps;
 val _ = emit "ext_access_typed" pan_itreeSemTheory.ext_access;
 val _ = emit "bst_access_typed" pan_itreeSemTheory.bst_access;
+val _ = emit "ext_normalise_typed" pan_itreeSemTheory.ext_normalise;
+val _ = emit "bst_normalise_typed" pan_itreeSemTheory.bst_normalise;
+val _ = emit "ext_bst_id_typed" pan_itreeSemTheory.ext_bst_id;
+val _ = emit "bst_ext_id_typed" pan_itreeSemTheory.bst_ext_id;

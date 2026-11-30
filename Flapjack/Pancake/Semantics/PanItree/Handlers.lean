@@ -861,4 +861,49 @@ theorem holBstAccess {width : Nat} {σ : Type} [NeZero width]
     (bstHOL t).topAddr = t.topAddr := by
   exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
+/-- HOL `ext_normalise` (`pan_itreeSemScript.sml:680-689`): record updates on
+    the `ext` result commute past `ext`, and `dec_clock` lowers its clock. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "ext_normalise" 680
+  (fmap_as_finite_support_relation :=
+    [PanBStateFiniteExact.locals, PanBStateFiniteExact.globals,
+      PanBStateFiniteExact.code, PanBStateFiniteExact.eshapes,
+      PanSemStateFiniteExact.locals, PanSemStateFiniteExact.globals,
+      PanSemStateFiniteExact.code, PanSemStateFiniteExact.eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem holExtNormalise {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (t : Nat) (f : HolFfiState σ)
+    (x : HolFiniteMapExact MlS (ValueHOL width))
+    (m : RiscV.Word width → HolWordLab width)
+    (k : Nat) (ffi : HolFfiState σ) (k' : Nat) (ffi' : HolFfiState σ) :
+    ({ (extHOL s t f) with locals := x } : PanSemStateFiniteExact width σ) =
+        extHOL { s with locals := x } t f ∧
+    { (extHOL s t f) with memory := m } = extHOL { s with memory := m } t f ∧
+    { (extHOL s k ffi) with clock := k' } = extHOL s k' ffi ∧
+    { (extHOL s k ffi) with ffi := ffi' } = extHOL s k ffi' ∧
+    PanSemStateFiniteExact.decClockHOLFinite (extHOL s k f) = extHOL s (k - 1) f := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl⟩
+
+/-- HOL `bst_normalise` (`pan_itreeSemScript.sml:725-736`): record updates on
+    the `bst` result commute past `bst`, and the clock is dropped. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "bst_normalise" 724
+  (fmap_as_finite_support_relation :=
+    [PanBStateFiniteExact.locals, PanBStateFiniteExact.globals,
+      PanBStateFiniteExact.code, PanBStateFiniteExact.eshapes,
+      PanSemStateFiniteExact.locals, PanSemStateFiniteExact.globals,
+      PanSemStateFiniteExact.code, PanSemStateFiniteExact.eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem holBstNormalise {width : Nat} {σ : Type} [NeZero width]
+    (s : PanSemStateFiniteExact width σ)
+    (x : HolFiniteMapExact MlS (ValueHOL width))
+    (m : RiscV.Word width → HolWordLab width) (k : Nat) :
+    ({ (bstHOL s) with locals := x } : PanBStateFiniteExact width) =
+        bstHOL { s with locals := x } ∧
+    { (bstHOL s) with globals := x } = bstHOL { s with globals := x } ∧
+    { (bstHOL s) with memory := m } = bstHOL { s with memory := m } ∧
+    bstHOL { s with locals := x, clock := k } = bstHOL { s with locals := x } ∧
+    bstHOL { s with globals := x, clock := k } = bstHOL { s with globals := x } ∧
+    bstHOL { s with memory := m, clock := k } = bstHOL { s with memory := m } ∧
+    bstHOL { s with clock := k } = bstHOL s := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
 end Flapjack
