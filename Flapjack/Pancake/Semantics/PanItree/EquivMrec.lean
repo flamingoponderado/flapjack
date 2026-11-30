@@ -1955,4 +1955,106 @@ private theorem holFunpowRetIteStep {width : Nat} {σ : Type} [NeZero width]
           dsimp only at h
           exact absurd h (holRetNeTauIter _ _ _)
 
+/-- The `Seq` arm of `mrec_FUNPOW_Ret_evaluate`: the first stage's `Tau`
+    iteration, the `fix_clock` clamp and the second stage's iteration compose;
+    whichever stage starts later is shifted up so the two clocks meet. -/
+private theorem holFunpowRetSeqStep {width : Nat} {σ : Type} [NeZero width]
+    (m : Nat)
+    (ih : ∀ n' : Nat, n' < m + 1 →
+      ∀ (p : ProgHOL width) (s : PanBStateFiniteExact width)
+        (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width),
+        hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s =
+          (tau^[n']) (ret (.inr (res, t))) →
+        MrecRetEvaluateResult σ p s res t)
+    (first second : ProgHOL width) (s : PanBStateFiniteExact width)
+    (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width)
+    (h : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) (ProgHOL.seq first second) s =
+      tau ((tau^[m]) (ret (.inr (res, t))))) :
+    MrecRetEvaluateResult σ (ProgHOL.seq first second) s res t := by
+  classical
+  rw [holMrecSeq first second] at h
+  have h2 := holTauInj h
+  obtain ⟨r, n', m2, hA, hk, hsum⟩ :=
+    holBindFunpowRet _ _ m ((.inr (res, t)) : PanItreePayload width) h2
+  obtain ⟨y, hy⟩ := holMrecFunpowRetINR first s n' r hA
+  rw [hy] at hA hk
+  obtain ⟨k1, k1', hEq1, hle1, hne1, hffi1⟩ := ih n' (by omega) first s y.1 y.2 hA
+  obtain ⟨result, state'⟩ := y
+  dsimp only at hk
+  cases result with
+  | none =>
+      dsimp only at hk
+      cases m2 with
+      | zero =>
+          rw [Function.iterate_zero_apply] at hk
+          exact absurd hk (holTauNeRet _ _)
+      | succ j =>
+          rw [Function.iterate_succ_apply'] at hk
+          have h3 := holTauInj hk
+          obtain ⟨r2, n2, m3, hB, hk2, hsum2⟩ :=
+            holBindFunpowRet _ _ j ((.inr (res, t)) : PanItreePayload width) h3
+          obtain ⟨y2, hy2⟩ := holMrecFunpowRetINR second state' n2 r2 hB
+          rw [hy2] at hB hk2
+          obtain ⟨k2, k2', hEq2, hle2, hne2, hffi2⟩ :=
+            ih n2 (by omega) second state' y2.1 y2.2 hB
+          obtain ⟨res2, st2⟩ := y2
+          dsimp only at hk2
+          have hrt := holRetEqTauIter _ m3 _ hk2
+          simp only [Sum.inr.injEq] at hrt
+          obtain ⟨hres, ht⟩ := Prod.mk.inj hrt.symm
+          subst hres
+          subst ht
+          by_cases hcase : k1' ≤ k2
+          · obtain ⟨c, rfl⟩ : ∃ c, k2 = k1' + c := ⟨k2 - k1', by omega⟩
+            refine ⟨k1 + c, k2', ?_, by omega, hne2, hffi2⟩
+            intro ffi
+            have h1 := holEvalAddClock first s none state' k1 k1' c (by simp) hEq1 ffi
+            rw [PanSemStateFiniteExact.evaluateHOLFiniteState_seq, h1]
+            dsimp only
+            have hfix : PanSemStateFiniteExact.fixClockHOLFinite
+                (β := Option (PanSemResultExact width)) (extHOL s (k1 + c) ffi)
+                (none, extHOL state' (k1' + c) ffi) =
+                (none, extHOL state' (k1' + c) ffi) := by
+              apply holFixClockOfLe
+              show k1' + c ≤ k1 + c
+              omega
+            rw [hfix]
+            dsimp only
+            exact hEq2 ffi
+          · have hk2le : k2 ≤ k1' := by omega
+            refine ⟨k1, k2' + (k1' - k2), ?_, by omega, hne2, hffi2⟩
+            intro ffi
+            rw [PanSemStateFiniteExact.evaluateHOLFiniteState_seq, hEq1 ffi]
+            dsimp only
+            have hfix : PanSemStateFiniteExact.fixClockHOLFinite
+                (β := Option (PanSemResultExact width)) (extHOL s k1 ffi)
+                (none, extHOL state' k1' ffi) = (none, extHOL state' k1' ffi) :=
+              holFixClockOfLe _ _ _ hle1
+            rw [hfix]
+            dsimp only
+            have h2' := holEvalAddClock second state' res t k2 k2' (k1' - k2) hne2 hEq2 ffi
+            rw [show k2 + (k1' - k2) = k1' by omega] at h2'
+            exact h2'
+  | some result' =>
+      dsimp only at hk
+      cases m2 with
+      | zero =>
+          rw [Function.iterate_zero_apply] at hk
+          have hrt := holRetInj hk
+          simp only [Sum.inr.injEq] at hrt
+          obtain ⟨hres, ht⟩ := Prod.mk.inj hrt.symm
+          subst hres
+          refine ⟨k1, k1', ?_, hle1, hne1, hffi1⟩
+          intro ffi
+          rw [ht, PanSemStateFiniteExact.evaluateHOLFiniteState_seq, hEq1 ffi]
+          dsimp only
+          have hfix : PanSemStateFiniteExact.fixClockHOLFinite
+              (β := Option (PanSemResultExact width)) (extHOL s k1 ffi)
+              (some result', extHOL state' k1' ffi) =
+              (some result', extHOL state' k1' ffi) := holFixClockOfLe _ _ _ hle1
+          rw [hfix]
+      | succ j =>
+          rw [Function.iterate_succ_apply'] at hk
+          exact absurd hk.symm (holTauNeRet _ _)
+
 end Flapjack
