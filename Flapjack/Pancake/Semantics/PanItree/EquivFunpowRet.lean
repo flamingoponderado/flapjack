@@ -2062,51 +2062,20 @@ private theorem mrecFunpowRetP_shMemLoad {width : Nat} {σ β : Type} [NeZero wi
           rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
           rw [← hres]
 
-/-- Flapjack-specific unfolding bridge: when the `extCall` handler answers
-    `Error` with the original state, the caller-answer-type `mrec` run is that
-    same answer (`n = 0`).  HOL has no declaration for this β-generalisation;
-    the `extCall` arm uses it for every failed match. -/
-private theorem hProgMrec_extCall_of_handler_error {width : Nat} [NeZero width]
-    {β : Type} (function : MlS)
-    (configuration configurationLength array arrayLength : ExpHOL width)
-    (state : PanBStateFiniteExact width)
-    (h : hProgExtCall (resultWidth := width)
-        (β := Option (PanSemResultExact width) × PanBStateFiniteExact width)
-        (γ := ProgHOL width × PanBStateFiniteExact width) (δ := β)
-        function configuration configurationLength array arrayLength state
-        = ret (.inr (some .error, state))) :
+/-- Flapjack-specific unfolding identity for the `extCall` arm: the
+    caller-answer-type `mrec` run of an `extCall` is `holMrec` seeded with the
+    handler tree, which the arm then reduces per branch.  HOL has no
+    declaration for this β-generalisation. -/
+private theorem hProgMrec_extCall_eq {width : Nat} [NeZero width] {β : Type}
+    (function : MlS) (configuration configurationLength array arrayLength : ExpHOL width)
+    (state : PanBStateFiniteExact width) :
     hProgMrec (β := β) (ProgHOL.extCall function configuration configurationLength
-        array arrayLength) state = ret (.inr (some .error, state)) := by
-  rw [hProgMrec]
-  rw [show hProg (β := β) (ProgHOL.extCall function configuration configurationLength
-      array arrayLength, state) = hProgExtCall (resultWidth := width)
-      (β := Option (PanSemResultExact width) × PanBStateFiniteExact width)
-      (γ := ProgHOL width × PanBStateFiniteExact width) (δ := β) function configuration
-      configurationLength array arrayLength state from rfl]
-  rw [h]
-  simp only [holMrec_simps_ret]
-
-/-- Flapjack-specific unfolding bridge for the empty-name `extCall` shortcut:
-    when the handler writes the returned bytes straight into memory and answers
-    `none`, the caller-answer-type `mrec` run is that answer (`n = 0`). -/
-private theorem hProgMrec_extCall_of_handler_ret_none {width : Nat} [NeZero width]
-    {β : Type} (function : MlS)
-    (configuration configurationLength array arrayLength : ExpHOL width)
-    (state next : PanBStateFiniteExact width)
-    (h : hProgExtCall (resultWidth := width)
-        (β := Option (PanSemResultExact width) × PanBStateFiniteExact width)
-        (γ := ProgHOL width × PanBStateFiniteExact width) (δ := β)
-        function configuration configurationLength array arrayLength state
-        = ret (.inr (none, next))) :
-    hProgMrec (β := β) (ProgHOL.extCall function configuration configurationLength
-        array arrayLength) state = ret (.inr (none, next)) := by
-  rw [hProgMrec]
-  rw [show hProg (β := β) (ProgHOL.extCall function configuration configurationLength
-      array arrayLength, state) = hProgExtCall (resultWidth := width)
-      (β := Option (PanSemResultExact width) × PanBStateFiniteExact width)
-      (γ := ProgHOL width × PanBStateFiniteExact width) (δ := β) function configuration
-      configurationLength array arrayLength state from rfl]
-  rw [h]
-  simp only [holMrec_simps_ret]
+        array arrayLength) state =
+      holMrec (fun step : ProgHOL width × PanBStateFiniteExact width =>
+          hProg (β := HolFfiOutcome ⊕ List (BitVec 8)) step)
+        (hProgExtCall (resultWidth := width)
+          (β := Option (PanSemResultExact width) × PanBStateFiniteExact width)
+          (γ := ProgHOL width × PanBStateFiniteExact width) (δ := β)
+          function configuration configurationLength array arrayLength state) := rfl
 
 end Flapjack
