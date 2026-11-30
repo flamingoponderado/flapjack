@@ -204,7 +204,8 @@ the cited name occurs in one of the two syntactic forms.
 | `misc/miscScript.sml` (`list_subset`) | `Flapjack/Misc/ListSubset.lean` |
 | `misc/miscScript.sml` (`opt_bind`) | `Flapjack/Misc/OptBind.lean` |
 | `misc/miscScript.sml` (`make_even`) | `Flapjack/Misc/MakeEven.lean` |
-| `misc/miscScript.sml` (`toAList_domain`) | `Flapjack/Misc/Sptree/ToAList.lean` |
+| `misc/miscScript.sml` (`toAList_domain`, `empty_sub`) | `Flapjack/Misc/Sptree/ToAList.lean` |
+| `misc/miscScript.sml` (`asm_write_bytearray_unchanged_all_words`) | `Flapjack/Misc/AsmWriteBytearrayAllWords.lean` |
 | `misc/miscScript.sml` (`copy_shape_def`, `lookup_copy_shape`, `eq_shape_IMP_domain`) | `Flapjack/Misc/Sptree/CopyShape.lean` |
 | `misc/miscScript.sml` (`list_size_pair_size_MAP_FST_SND`) | `Flapjack/Misc/List/SizePair.lean` |
 | `misc/miscScript.sml` (`asm_write_bytearray_def`, `mem_eq_imp_asm_write_bytearray_eq`) | `Flapjack/Misc/AsmWriteBytearray.lean` |

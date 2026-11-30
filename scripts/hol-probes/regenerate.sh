@@ -13018,6 +13018,8 @@ run_probe misc_defs_typed_probeScript.sml misc_defs_typed_probe.out \
   v2w_sing_typed FOLDR_FUNPOW_typed \
   copy_shape_def_typed eq_shape_IMP_domain_typed lookup_copy_shape_typed \
   list_size_pair_size_MAP_FST_SND_typed mem_eq_imp_asm_write_bytearray_eq_typed \
+  empty_sub_typed ALL_DISTINCT_FLAT_typed \
+  asm_write_bytearray_unchanged_all_words_typed \
   "$cake_dir/misc/miscScript.sml" "$cake_dir/misc"
 
 run_probe misc_find_index_typed_probeScript.sml misc_find_index_typed_probe.out \

@@ -9,3 +9,6 @@ eq_shape_IMP_domain_typed=∀(t1 :α sptree$num_map) (t2 :β sptree$num_map). eq
 lookup_copy_shape_typed=∀(t1 :α sptree$num_map) (t2 :β sptree$num_map) (n :num). lookup n (copy_shape t1 t2) = lookup n t1
 list_size_pair_size_MAP_FST_SND_typed=list_size (pair_size (f :α -> num) (g :β -> num)) (ls :(α # β) list) = list_size f (MAP (FST :α # β -> α) ls) + list_size g (MAP (SND :α # β -> β) ls)
 mem_eq_imp_asm_write_bytearray_eq_typed=∀(a :α word) (bs :word8 list). (m1 :α word -> word8) (k :α word) = (m2 :α word -> word8) k ⇒ asm_write_bytearray a bs m1 k = asm_write_bytearray a bs m2 k
+empty_sub_typed=isEmpty (difference (a :α sptree$num_map) (b :α sptree$num_map)) ∧ subspt b a ⇒ (domain a :num -> bool) = (domain b :num -> bool)
+ALL_DISTINCT_FLAT_typed=∀(l :α list list). ALL_DISTINCT (FLAT l) ⇔ (∀(l0 :α list). MEM l0 l ⇒ ALL_DISTINCT l0) ∧ ∀(i :num) (j :num). i < j ∧ j < LENGTH l ⇒ ∀(e :α). MEM e l❲i❳ ⇒ ¬MEM e l❲j❳
+asm_write_bytearray_unchanged_all_words_typed=∀(a :α word) (bs :word8 list) (m :α word -> word8) (z :word8) (x :α word). x ∉ all_words a (LENGTH bs) ∧ z = m x ⇒ asm_write_bytearray a bs m x = z

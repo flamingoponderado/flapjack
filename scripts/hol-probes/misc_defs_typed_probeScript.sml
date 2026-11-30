@@ -454,3 +454,6 @@ val _ = emit_exported "lookup_copy_shape_typed" "lookup_copy_shape";
 (* size and bytearray facts *)
 val _ = emit_exported "list_size_pair_size_MAP_FST_SND_typed" "list_size_pair_size_MAP_FST_SND";
 val _ = emit_exported "mem_eq_imp_asm_write_bytearray_eq_typed" "mem_eq_imp_asm_write_bytearray_eq";
+val _ = emit_exported "empty_sub_typed" "empty_sub";
+val _ = emit_exported "ALL_DISTINCT_FLAT_typed" "ALL_DISTINCT_FLAT";
+val _ = emit_exported "asm_write_bytearray_unchanged_all_words_typed" "asm_write_bytearray_unchanged_all_words";
