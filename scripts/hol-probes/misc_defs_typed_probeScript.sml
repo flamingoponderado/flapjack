@@ -450,3 +450,7 @@ val _ = emit_exported "FOLDR_FUNPOW_typed" "FOLDR_FUNPOW";
 val _ = emit_exported "copy_shape_def_typed" "copy_shape_def";
 val _ = emit_exported "eq_shape_IMP_domain_typed" "eq_shape_IMP_domain";
 val _ = emit_exported "lookup_copy_shape_typed" "lookup_copy_shape";
+
+(* size and bytearray facts *)
+val _ = emit_exported "list_size_pair_size_MAP_FST_SND_typed" "list_size_pair_size_MAP_FST_SND";
+val _ = emit_exported "mem_eq_imp_asm_write_bytearray_eq_typed" "mem_eq_imp_asm_write_bytearray_eq";
