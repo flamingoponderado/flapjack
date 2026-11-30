@@ -233,6 +233,21 @@ private theorem evalListExtClassical {width : Nat} {σ : Type} [NeZero width]
           | none => rfl
           | some vs => rfl
 
+/-- The clause-level form of `evalListExtClassical`: the evaluator passes the
+    `DecidablePred` over `state.memaddrs`, not over `state.toExact.memaddrs`.
+    The two instances are definitionally equal. -/
+private theorem evalListExtMemaddrs {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
+    (es : List (ExpHOL width)) :
+    @evalListHOLExact width σ ‹NeZero width› (extHOL s k ffi).toExact
+        (fun a => Classical.propDecidable ((extHOL s k ffi).memaddrs a)) es =
+      es.mapM (fun e => @evalBStateHOLFinite width ‹NeZero width› s
+        (fun a => Classical.propDecidable (s.memaddrs a)) e) := by
+  have hinst : (fun a => Classical.propDecidable ((extHOL s k ffi).memaddrs a)) =
+      (fun a => Classical.propDecidable ((extHOL s k ffi).toExact.memaddrs a)) := rfl
+  rw [hinst]
+  exact evalListExtClassical s k ffi es
+
 private theorem evalHOLFiniteExtClassical {width : Nat} {σ : Type} [NeZero width]
     (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
     (e : ExpHOL width) :
@@ -3633,5 +3648,154 @@ private theorem holFunpowRetStoreByteStep {width : Nat} {σ : Type} [NeZero widt
                 rw [holMrecStoreByte, evalBStateHOLFinite_classical, hd]
               exact False.elim (holFunpowRetGenTau (ProgHOL.storeByte destination source) s
                 (some .error) s res t j hM h)
+
+/-- The `Primitive` arm of `mrec_FUNPOW_Ret_evaluate`: the arguments are
+    evaluated, the primitive operation runs, and a valid result updates the
+    local; every failure answers `Error`. -/
+private theorem holFunpowRetPrimitiveStep {width : Nat} {σ : Type} [NeZero width]
+    (m : Nat) (name : MlS) (operation : PrimOp) (arguments : List (ExpHOL width))
+    (s : PanBStateFiniteExact width)
+    (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width)
+    (h : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+      (ProgHOL.primitive name operation arguments) s =
+      (tau^[m]) (ret (.inr (res, t)))) :
+    MrecRetEvaluateResult σ (ProgHOL.primitive name operation arguments) s res t := by
+  classical
+  cases m with
+  | zero =>
+      rw [Function.iterate_zero_apply] at h
+      cases hV : arguments.mapM (fun e => @evalBStateHOLFinite width ‹NeZero width› s
+          (fun a => Classical.propDecidable (s.memaddrs a)) e) with
+      | none =>
+          have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+              (ProgHOL.primitive name operation arguments) s =
+              ret (.inr (some .error, s)) := by
+            rw [holMrecPrimitive, holMapMEvalClassical, hV]
+          exact holFunpowRetGenZero (ProgHOL.primitive name operation arguments) s
+            (some .error) s res t 0 0 hM h (by
+              intro ffi
+              rw [evaluateHOLFiniteState_eq_evaluate_def]
+              dsimp only
+              rw [evalListExtMemaddrs]
+              rw [hV])
+            (by omega) (by simp) (by simp)
+      | some values =>
+          cases hP : panPrimopHOLExact operation values with
+          | none =>
+              have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                  (ProgHOL.primitive name operation arguments) s =
+                  ret (.inr (some .error, s)) := by
+                rw [holMrecPrimitive, holMapMEvalClassical, hV]
+                dsimp only
+                rw [hP]
+              exact holFunpowRetGenZero (ProgHOL.primitive name operation arguments) s
+                (some .error) s res t 0 0 hM h (by
+                  intro ffi
+                  rw [evaluateHOLFiniteState_eq_evaluate_def]
+                  dsimp only
+                  rw [evalListExtMemaddrs]
+                  rw [hV]
+                  dsimp only
+                  rw [hP])
+                (by omega) (by simp) (by simp)
+          | some value =>
+              cases hK : isValidValueBState s .local name value with
+              | true =>
+                  have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                      (ProgHOL.primitive name operation arguments) s =
+                      ret (.inr (none, setVarBState name value s)) := by
+                    rw [holMrecPrimitive, holMapMEvalClassical, hV]
+                    dsimp only
+                    rw [hP]
+                    dsimp only
+                    rw [hK]
+                    rfl
+                  exact holFunpowRetGenZero (ProgHOL.primitive name operation arguments) s
+                    none (setVarBState name value s) res t 0 0 hM h (by
+                      intro ffi
+                      rw [evaluateHOLFiniteState_eq_evaluate_def]
+                      dsimp only
+                      rw [evalListExtMemaddrs]
+                      rw [hV]
+                      dsimp only
+                      rw [hP]
+                      dsimp only
+                      rw [isValidValueExt]
+                      rw [hK]
+                      rw [if_pos rfl]
+                      rw [setVarExt])
+                    (by omega) (by simp) (by simp)
+              | false =>
+                  have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                      (ProgHOL.primitive name operation arguments) s =
+                      ret (.inr (some .error, s)) := by
+                    rw [holMrecPrimitive, holMapMEvalClassical, hV]
+                    dsimp only
+                    rw [hP]
+                    dsimp only
+                    rw [hK]
+                    rfl
+                  exact holFunpowRetGenZero (ProgHOL.primitive name operation arguments) s
+                    (some .error) s res t 0 0 hM h (by
+                      intro ffi
+                      rw [evaluateHOLFiniteState_eq_evaluate_def]
+                      dsimp only
+                      rw [evalListExtMemaddrs]
+                      rw [hV]
+                      dsimp only
+                      rw [hP]
+                      dsimp only
+                      rw [isValidValueExt]
+                      rw [hK]
+                      rfl)
+                    (by omega) (by simp) (by simp)
+  | succ j =>
+      rw [Function.iterate_succ_apply'] at h
+      cases hV : arguments.mapM (fun e => @evalBStateHOLFinite width ‹NeZero width› s
+          (fun a => Classical.propDecidable (s.memaddrs a)) e) with
+      | none =>
+          have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+              (ProgHOL.primitive name operation arguments) s =
+              ret (.inr (some .error, s)) := by
+            rw [holMrecPrimitive, holMapMEvalClassical, hV]
+          exact False.elim (holFunpowRetGenTau (ProgHOL.primitive name operation arguments) s
+            (some .error) s res t j hM h)
+      | some values =>
+          cases hP : panPrimopHOLExact operation values with
+          | none =>
+              have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                  (ProgHOL.primitive name operation arguments) s =
+                  ret (.inr (some .error, s)) := by
+                rw [holMrecPrimitive, holMapMEvalClassical, hV]
+                dsimp only
+                rw [hP]
+              exact False.elim (holFunpowRetGenTau (ProgHOL.primitive name operation arguments)
+                s (some .error) s res t j hM h)
+          | some value =>
+              cases hK : isValidValueBState s .local name value with
+              | true =>
+                  have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                      (ProgHOL.primitive name operation arguments) s =
+                      ret (.inr (none, setVarBState name value s)) := by
+                    rw [holMrecPrimitive, holMapMEvalClassical, hV]
+                    dsimp only
+                    rw [hP]
+                    dsimp only
+                    rw [hK]
+                    rfl
+                  exact False.elim (holFunpowRetGenTau (ProgHOL.primitive name operation arguments)
+                    s none (setVarBState name value s) res t j hM h)
+              | false =>
+                  have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                      (ProgHOL.primitive name operation arguments) s =
+                      ret (.inr (some .error, s)) := by
+                    rw [holMrecPrimitive, holMapMEvalClassical, hV]
+                    dsimp only
+                    rw [hP]
+                    dsimp only
+                    rw [hK]
+                    rfl
+                  exact False.elim (holFunpowRetGenTau (ProgHOL.primitive name operation arguments)
+                    s (some .error) s res t j hM h)
 
 end Flapjack
