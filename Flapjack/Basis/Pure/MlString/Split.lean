@@ -392,17 +392,17 @@ decreasing_by
     omega
 
 /-- The empty list has no tokens. -/
-private theorem tokensHOL_nil (P : HolChar → Bool) : tokensHOL P [] = [] := by
+theorem tokensHOL_nil (P : HolChar → Bool) : tokensHOL P [] = [] := by
   rw [tokensHOL]
 
 /-- A separator at the head is skipped. -/
-private theorem tokensHOL_split_nil (P : HolChar → Bool) (h : HolChar) (t r : List HolChar)
+theorem tokensHOL_split_nil (P : HolChar → Bool) (h : HolChar) (t r : List HolChar)
     (hsp : splitP P (h :: t) = ([], r)) :
     tokensHOL P (h :: t) = tokensHOL P r.tail := by
   rw [tokensHOL, hsp]
 
 /-- A non-separator at the head starts a new token. -/
-private theorem tokensHOL_split_cons (P : HolChar → Bool) (h : HolChar) (t : List HolChar)
+theorem tokensHOL_split_cons (P : HolChar → Bool) (h : HolChar) (t : List HolChar)
     (a : HolChar) (as r : List HolChar) (hsp : splitP P (h :: t) = (a :: as, r)) :
     tokensHOL P (h :: t) = (a :: as) :: tokensHOL P r := by
   rw [tokensHOL, hsp]

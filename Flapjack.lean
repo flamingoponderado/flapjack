@@ -3847,6 +3847,13 @@ import Flapjack.PanShMemStore
 import Flapjack.PanEval
 import Flapjack.Pancake.Semantics.PanSem
 import Flapjack.Pancake.Semantics.PanSem.LookupCode
+import Flapjack.Pancake.Semantics.PanItree.BState
+import Flapjack.Pancake.Semantics.PanItree.Sem
+import Flapjack.Pancake.Semantics.PanItree.Handlers
+import Flapjack.Pancake.Semantics.PanItree.Theorems
+import Flapjack.Pancake.Semantics.PanItree.Ltree
+import Flapjack.Pancake.Semantics.PanItree.Trace
+import Flapjack.Pancake.Semantics.PanItree.Equiv
 import Flapjack.Pancake.Semantics.PanSem.TotalSteps
 import Flapjack.Pancake.Semantics.PanSem.ValueHOL
 import Flapjack.Pancake.Semantics.PanSem.StateExact
@@ -4583,6 +4590,12 @@ import Flapjack.Misc.MiscThe
 import Flapjack.Misc.ListEl
 import Flapjack.Misc.ListRelation
 import Flapjack.Misc.Permutes
+import Flapjack.Misc.SetSum
+import Flapjack.Misc.TestBit
+import Flapjack.Misc.FiniteMapRange
+import Flapjack.Misc.MapKeysBij
+import Flapjack.Misc.Tokens
+import Flapjack.Misc.Itree
 import Flapjack.Misc.Sptree.Range
 import Flapjack.Misc.Sptree.RangeDelete
 import Flapjack.Misc.Sptree.EqShape

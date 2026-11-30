@@ -439,3 +439,6 @@ val _ = emit_exported "FEVERY_DEF_typed" "FEVERY_DEF";
 val _ = emit_exported "DRESTRICT_DEF_typed" "DRESTRICT_DEF";
 val _ = emit_exported "FLOOKUP_DRESTRICT_typed" "FLOOKUP_DRESTRICT";
 val _ = emit_exported "FEVERY_ALL_FLOOKUP_typed" "FEVERY_ALL_FLOOKUP";
+val _ = emit_exported "FRANGE_DEF_typed" "FRANGE_DEF";
+val _ = emit_exported "IN_FRANGE_typed" "IN_FRANGE";
+val _ = emit_exported "FAPPLY_FUPDATE_THM_typed" "FAPPLY_FUPDATE_THM";

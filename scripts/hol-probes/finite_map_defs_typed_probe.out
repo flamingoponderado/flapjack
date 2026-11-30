@@ -5,3 +5,6 @@ FEVERY_DEF_typed=∀(P :α # β -> bool) (f :α |-> β). FEVERY P f ⇔ ∀(x :�
 DRESTRICT_DEF_typed=∀(f :α |-> β) (r :α -> bool). FDOM (DRESTRICT f r) = FDOM f ∩ r ∧ ∀(x :α). (DRESTRICT f r)⟨x⟩ = if x ∈ FDOM f ∩ r then f⟨x⟩ else (FEMPTY :α |-> β)⟨x⟩
 FLOOKUP_DRESTRICT_typed=∀(fm :α |-> β) (s :α -> bool) (k :α). FLOOKUP (DRESTRICT fm s) k = if k ∈ s then FLOOKUP fm k else (NONE :β option)
 FEVERY_ALL_FLOOKUP_typed=∀(P :α # β -> bool) (f :α |-> β). FEVERY P f ⇔ ∀(k :α) (v :β). FLOOKUP f k = SOME v ⇒ P (k,v)
+FRANGE_DEF_typed=∀(f :α |-> β). FRANGE f = {y | ∃(x :α). x ∈ FDOM f ∧ f⟨x⟩ = y}
+IN_FRANGE_typed=∀(f :α |-> β) (v :β). v ∈ FRANGE f ⇔ ∃(k :α). k ∈ FDOM f ∧ f⟨k⟩ = v
+FAPPLY_FUPDATE_THM_typed=∀(f :α |-> β) (a :α) (b :β) (x :α). f⟨a ↦ b⟩⟨x⟩ = if x = a then b else f⟨x⟩

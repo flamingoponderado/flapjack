@@ -507,3 +507,7 @@ val _ = (case DB.lookup {Thy="logroot",Name="LOG_exists"} of
 val _ = (case DB.lookup {Thy="ASCIInumbers",Name="HEX"} of
   NONE => raise Fail ("missing HEX")
   | SOME (th,_) => emit "HEX_typed" th);
+(* BIT_def: fetched from bitTheory *)
+val _ = (case DB.lookup {Thy="bit",Name="BIT_def"} of
+  NONE => raise Fail ("missing BIT_def")
+  | SOME (th,_) => emit "BIT_def_typed" th);

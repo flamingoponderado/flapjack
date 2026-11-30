@@ -4,3 +4,12 @@ LINV_OPT_def_typed=∀(f :α -> β) (s :α -> bool) (y :β). LINV_OPT f s y = if
 SURJ_DEF_typed=∀(f :α -> β) (s :α -> bool) (t :β -> bool). SURJ f s t ⇔ (∀(x :α). x ∈ s ⇒ f x ∈ t) ∧ ∀(x :β). x ∈ t ⇒ ∃(y :α). y ∈ s ∧ f y = x
 BIJ_DEF_typed=∀(f :α -> β) (s :α -> bool) (t :β -> bool). BIJ f s t ⇔ INJ f s t ∧ SURJ f s t
 PERMUTES_typed=λ(f :α -> α) (s :α -> bool). f PERMUTES s
+SUM_SET_DEF_typed=SUM_SET = ∑ (I :num -> num)
+SUM_SET_THM_typed=SUM_SET (∅ :num -> bool) = (0 :num) ∧ ∀(x :num) (s :num -> bool). FINITE s ⇒ SUM_SET (x INSERT s) = x + SUM_SET (s DELETE x)
+SUM_SET_EMPTY_typed=SUM_SET (∅ :num -> bool) = (0 :num)
+SUM_SET_SING_typed=∀(n :num). SUM_SET {n} = n
+SUM_SET_INSERT_typed=∀(s :num -> bool) (x :num). FINITE s ∧ x ∉ s ⇒ SUM_SET (x INSERT s) = x + SUM_SET s
+SUM_SET_SUBSET_LE_typed=∀(s :num -> bool) (t :num -> bool). FINITE t ∧ s ⊆ t ⇒ SUM_SET s ≤ SUM_SET t
+SUM_SET_IN_LE_typed=∀(x :num) (s :num -> bool). FINITE s ∧ x ∈ s ⇒ x ≤ SUM_SET s
+SUM_SET_DELETE_typed=∀(s :num -> bool). FINITE s ⇒ ∀(e :num). SUM_SET (s DELETE e) = if e ∈ s then SUM_SET s − e else SUM_SET s
+SUM_SET_UNION_typed=∀(s :num -> bool) (t :num -> bool). FINITE s ∧ FINITE t ⇒ SUM_SET (s ∪ t) = SUM_SET s + SUM_SET t − SUM_SET (s ∩ t)

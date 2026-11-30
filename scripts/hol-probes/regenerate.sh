@@ -2382,6 +2382,81 @@ run_probe pan_sem_evaluate_fixed_store_probeScript.sml \
 run_probe pan_itree_evaluate_probeScript.sml pan_itree_evaluate_probe.out \
   itree_evaluate_skip itree_evaluate_tick \
   "$cake_dir/pancake/semantics/pan_itreeSemScript.sml"
+run_probe pan_itree_defs_typed_probeScript.sml pan_itree_defs_typed_probe.out \
+  empty_locals_def_typed bstate_typed set_var_def_typed set_global_def_typed \
+  set_kvar_def_typed lookup_kvar_def_typed is_valid_value_def_typed \
+  eval_def_typed mrec_def_typed mrec_simps_typed mrec_bind_typed \
+  h_prog_dec_def_typed h_prog_seq_def_typed h_prog_assign_def_typed \
+  h_prog_primitive_def_typed h_prog_store_def_typed \
+  h_prog_store_byte_def_typed h_prog_store_32_def_typed \
+  h_prog_cond_def_typed h_prog_while_def_typed \
+  h_handle_call_ret_def_typed h_prog_call_def_typed \
+  h_handle_deccall_ret_def_typed h_prog_deccall_def_typed \
+  h_prog_ext_call_def_typed h_prog_raise_def_typed h_prog_return_def_typed \
+  h_prog_sh_mem_load_def_typed h_prog_sh_mem_store_def_typed \
+  h_prog_def_typed itree_evaluate_def_typed ext_def_typed bst_def_typed \
+  mrec_sem_typed \
+  ltree_def_typed comp_ffi_def_typed div_def_typed trace_prefix_def_typed \
+  trace_prefix0_def_typed FUNPOW_Ret_simp2_typed \
+  mrec_Ret_INR_typed mrec_While_typed FUNPOW_Ret_strip_typed \
+  FUNPOW_Ret_simp_typed FUNPOW_Tau_Ret_eq_simp_typed bind_FUNPOW_Ret_typed \
+  FUNPOW_Tau_Vis_eq_simp_typed FUNPOW_Vis_strip_typed FUNPOW_Vis_simp_typed \
+  bind_FUNPOW_Vis_typed itree_bind_cases_typed mrec_FUNPOW_Ret_INR_typed \
+  ltree_simps_typed nondiv_eq_Ret_typed div_Tau_typed div_Ret_typed \
+  mrec_Assign_typed mrec_Primitive_typed mrec_Store_typed \
+  mrec_StoreByte_typed mrec_Store32_typed \
+  mrec_ShMemLoad_typed mrec_ShMemStore_typed \
+  mrec_Skip_loop_spin_typed Skip_loop_spin_typed mrec_Seq_typed \
+  mrec_Dec_typed mrec_If_typed mrec_Return_typed mrec_Raise_typed \
+  mrec_prog_simps_typed mrec_prog_triv_typed mrec_Call_typed \
+  mrec_DecCall_typed mrec_h_handle_call_ret_lemma_typed \
+  mrec_h_handle_deccall_ret_lemma_typed mrec_ExtCall_typed \
+  mrec_prog_nonrec_typed comp_ffi_def_typed comp_ffi_simps_typed \
+  trace_prefix_def_typed trace_prefix_simps_typed \
+  trace_prefix0_def_typed trace_prefix0_simps_typed \
+  "$cake_dir/pancake/semantics/pan_itreeSemScript.sml"
+run_probe pan_itree_props_typed_probeScript.sml pan_itree_props_typed_probe.out \
+  ltree_FUNPOW_Tau_typed ltree_not_Vis_typed ltree_spin_typed \
+  comp_ffi_FUNPOW_Tau_typed ltree_bind_typed comp_ffi_bind_typed \
+  div_FUNPOW_Tau_typed ltree_div_bind_typed div_bind1_typed div_bind2_typed \
+  div_bind_cases_typed div_imp_spin_typed div_eq_ltree_spin_typed \
+  nondiv_ltree_bind_lemma_typed nondiv_ltree_bind_lemma_alt_typed nondiv_INR_typed \
+  lnil_def_typed lnil_typed trace_prefix_spin_typed \
+  trace_prefix_bind_append_typed trace_prefix_FUNPOW_Tau_typed \
+  trace_prefix_bind_div_typed trace_prefix0_spin_typed \
+  trace_prefix0_FUNPOW_Tau_typed itree_unfold_spin_typed trace_eq_lemma_typed \
+  trace_prefix0_eq_trace_prefix_typed \
+  "$cake_dir/pancake/semantics/pan_itreePropsScript.sml"
+run_probe pan_itree_equiv_typed_probeScript.sml pan_itree_equiv_typed_probe.out \
+  evaluate_invariant_oracle_typed explode_eq_implode_typed nondiv_evaluate_typed \
+  nondiv_evaluate_alt_typed evaluate_imp_nondiv_typed nondiv_not_timeout_typed \
+  nondiv_imp_evaluate_typed nondiv_imp_evaluate_alt_typed div_imp_timeout_typed \
+  evaluate_nondiv_trace_eq_typed nondiv_timeout_add_clock_typed \
+  timeout_div_LPREFIX_typed not_less_opt_lemma_typed mrec_Ret_evaluate_typed \
+  LFINITE_LAPPEND_EQ_NIL_typed mrec_FUNPOW_Ret_evaluate_typed \
+  mrec_Vis_no_trace_lemma_typed evaluate_mrec_FUNPOW_Ret_io_events_typed \
+  evaluate_mrec_FUNPOW_Ret_typed mrec_Vis_nondiv_lemma_typed \
+  div_no_trace_LNIL_typed bounded_trace_eq_typed evaluate_behaviour_def_typed \
+  itree_behaviour_def_typed evaluate_to_itree_typed \
+  "$cake_dir/pancake/proofs/pan_itreeEquivProofScript.sml"
+run_probe itree_tau_typed_probeScript.sml itree_tau_typed_probe.out \
+  path_ok_def_typed itree_rep_ok_def_typed Ret_rep_def_typed \
+  Tau_rep_def_typed Vis_rep_def_typed Ret_def_typed Tau_def_typed \
+  Vis_def_typed Ret_11_typed Tau_11_typed Vis_11_typed itree_11_typed \
+  itree_distinct_typed itree_cases_typed itree_CASE_typed \
+  itree_CASE_eq_typed itree_unfold_typed itree_bisimulation_typed \
+  itree_strong_bisimulation_typed itree_bind_def_typed \
+  itree_bind_thm_typed itree_bind_right_identity_typed \
+  itree_bind_assoc_typed itree_iter_def_typed itree_iter_thm_typed \
+  strip_tau_rules_typed strip_tau_simps_typed strip_tau_simps2_typed \
+  strip_tau_simps3_typed strip_tau_inj_typed itree_wbisim_coind_typed \
+  itree_wbisim_refl_typed itree_wbisim_sym_typed \
+  itree_wbisim_trans_typed itree_wbisim_tau_eq_typed \
+  itree_wbisim_strip_tau_typed itree_bind_resp_wbisim_typed \
+  itree_iter_resp_wbisim_typed spin_typed strip_tau_spin_typed \
+  untau_def_typed untau_IMP_wbisim_typed wbisim_IMP_untau_typed \
+  itree_coind_upto_taus_typed cyclic_weak_bisim_upfrom_abs_typed \
+  "$hol_dir/src/coalgebras/itreeTauScript.sml" "$cake_dir/pancake/semantics"
 run_probe pan_ext_probeScript.sml pan_ext_probe.out \
   ext_ffi ext_locals \
   "$cake_dir/pancake/semantics/pan_itreeSemScript.sml"
@@ -10859,6 +10934,9 @@ run_probe misc_typed_probeScript.sml misc_typed_probe.out \
   ALL_DISTINCT_MAP_FST_enumerate_typed ORD_eq_0_typed \
   CHR_w2n_n2w_ORD_typed n2w_ORD_CHR_w2n_typed TAKE_DROP_SUBLIST_typed \
   CHR_w2n_n2w_ORD_simp_typed n2w_ORD_CHR_w2n_simp_typed MAX_LIST_intro_typed \
+  LOG2_TIMES2_1_typed BIT_11_typed BIT_11_2_typed C_BIT_11_typed \
+  INJ_FAPPLY_FUPDATE_typed BIJ_FLOOKUP_MAP_KEYS_typed \
+  TOKENS_START_typed TOKENS_END_typed \
   "$cake_dir/misc/miscScript.sml" \
   "$cake_dir/misc"
 
@@ -12864,10 +12942,14 @@ run_probe logroot_defs_typed_probeScript.sml logroot_defs_typed_probe.out \
 run_probe finite_map_defs_typed_probeScript.sml finite_map_defs_typed_probe.out \
   FEMPTY_DEF_typed FUNION_DEF_typed FUNION_FUPDATE_2_typed FEVERY_DEF_typed \
   DRESTRICT_DEF_typed FLOOKUP_DRESTRICT_typed FEVERY_ALL_FLOOKUP_typed \
+  FRANGE_DEF_typed IN_FRANGE_typed FAPPLY_FUPDATE_THM_typed \
   "$hol_dir/src/finite_maps/finite_mapScript.sml" "$cake_dir/compiler/backend"
 
 run_probe pred_set_defs_typed_probeScript.sml pred_set_defs_typed_probe.out \
   INJ_DEF_typed LINV_LO_typed LINV_OPT_def_typed SURJ_DEF_typed BIJ_DEF_typed PERMUTES_typed \
+  SUM_SET_DEF_typed SUM_SET_THM_typed SUM_SET_EMPTY_typed SUM_SET_SING_typed \
+  SUM_SET_INSERT_typed SUM_SET_SUBSET_LE_typed SUM_SET_IN_LE_typed \
+  SUM_SET_DELETE_typed SUM_SET_UNION_typed \
   "$hol_dir/src/pred_set/src/pred_setScript.sml" "$cake_dir/compiler/backend"
 
 run_probe bag_abbrev_typed_probeScript.sml bag_abbrev_typed_probe.out \
@@ -12875,7 +12957,7 @@ run_probe bag_abbrev_typed_probeScript.sml bag_abbrev_typed_probe.out \
   "$hol_dir/src/bag/bagScript.sml" "$cake_dir/compiler/backend"
 
 run_probe hol_stdlib_tail_typed_probeScript.sml hol_stdlib_tail_typed_probe.out \
-  LEX_DEF_typed RPROD_DEF_typed OLEAST_def_typed OLEAST_INTRO_typed OPTREL_def_typed THE_DEF_typed LIST_REL_REPLICATE_same_typed locn_typed locs_typed merge_list_locs_def_typed sexp_typed TotOrder_imp_good_cmp_typed TotOrd_typed FOR_def_typed LOG2_def_typed LOG_exists_typed HEX_typed \
+  LEX_DEF_typed RPROD_DEF_typed OLEAST_def_typed OLEAST_INTRO_typed OPTREL_def_typed THE_DEF_typed LIST_REL_REPLICATE_same_typed locn_typed locs_typed merge_list_locs_def_typed sexp_typed TotOrder_imp_good_cmp_typed TotOrd_typed FOR_def_typed LOG2_def_typed LOG_exists_typed HEX_typed BIT_def_typed \
   "$hol_dir/src/coretypes/pairScript.sml" "$cake_dir/compiler/backend"
 
 
