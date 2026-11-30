@@ -257,13 +257,13 @@ theorem evalHOLFiniteExtClassical {width : Nat} {σ : Type} [NeZero width]
         (fun a => Classical.propDecidable (s.memaddrs a)) e :=
   evalExtClassical s k ffi e
 
-private theorem memoryExt {width : Nat} {σ : Type} [NeZero width]
+theorem memoryExt {width : Nat} {σ : Type} [NeZero width]
     (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
     (m : RiscV.Word width → HolWordLab width) :
     ({ extHOL s k ffi with memory := m } : PanSemStateFiniteExact width σ) =
       extHOL { s with memory := m } k ffi := rfl
 
-private theorem memStoresExt {width : Nat} {σ : Type} [NeZero width]
+theorem memStoresExt {width : Nat} {σ : Type} [NeZero width]
     (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
     (address : RiscV.Word width) (words : List (HolWordLab width)) :
     @panMemStoresHOL width ‹NeZero width› address words (extHOL s k ffi).memaddrs
@@ -272,7 +272,7 @@ private theorem memStoresExt {width : Nat} {σ : Type} [NeZero width]
       @panMemStoresHOL width ‹NeZero width› address words s.memaddrs
         (fun a => Classical.propDecidable (s.memaddrs a)) s.memory := rfl
 
-private theorem memStore32Ext {width : Nat} {σ : Type} [NeZero width]
+theorem memStore32Ext {width : Nat} {σ : Type} [NeZero width]
     (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
     (address : RiscV.Word width) (w : BitVec 32) :
     @panMemStore32HOL width ‹NeZero width› (extHOL s k ffi).memory
@@ -282,7 +282,7 @@ private theorem memStore32Ext {width : Nat} {σ : Type} [NeZero width]
       @panMemStore32HOL width ‹NeZero width› s.memory s.memaddrs
         (fun a => Classical.propDecidable (s.memaddrs a)) s.be address w := rfl
 
-private theorem memStoreByteExt {width : Nat} {σ : Type} [NeZero width]
+theorem memStoreByteExt {width : Nat} {σ : Type} [NeZero width]
     (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
     (address : RiscV.Word width) (w : BitVec 8) :
     @panMemStoreByteWord8HOL width ‹NeZero width› (extHOL s k ffi).memory
