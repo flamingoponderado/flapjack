@@ -689,6 +689,7 @@ def holBindNext {α ε ρ δ : Type} (k : δ → HolItree α ε ρ) :
     | .vis e g => .vis e (fun a => .inr (g a))
 
 /-- HOL `itree_bind` (`itreeTauScript.sml:557-577`). -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_bind_def" 557]
 def holBind {α ε ρ δ : Type} (t : HolItree α ε δ) (k : δ → HolItree α ε ρ) :
     HolItree α ε ρ :=
   holUnfold (holBindNext k) (.inl t)
@@ -995,6 +996,7 @@ def holIterNext {α ε δ γ : Type} (body : δ → HolItree α ε (δ ⊕ γ)) 
     | .vis e g => .vis e g
 
 /-- HOL `itree_iter` (`itreeTauScript.sml:649-659`). -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_iter_def" 649]
 def holIter {α ε δ γ : Type} (body : δ → HolItree α ε (δ ⊕ γ)) (seed : δ) :
     HolItree α ε γ :=
   holUnfold (holIterNext body) (body seed)
@@ -1126,6 +1128,7 @@ theorem holIter_thm {α ε δ γ : Type} (body : δ → HolItree α ε (δ ⊕ �
 
 /-- HOL `strip_tau` (`itreeTauScript.sml:699-703`): the first non-silent
     observation of a tree, skipping any number of `Tau` steps. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "strip_tau" 699]
 inductive HolStripTau {α ε ρ : Type} : HolItree α ε ρ → HolItree α ε ρ → Prop where
   | tau {t t' : HolItree α ε ρ} : HolStripTau t t' → HolStripTau (tau t) t'
   | vis (e : ε) (k : α → HolItree α ε ρ) : HolStripTau (vis e k) (vis e k)
