@@ -274,4 +274,58 @@ private theorem mrecFunpowRetP_assign {width : Nat} {σ β : Type} [NeZero width
           simp only [hval, hvalid, Bool.false_eq_true, ite_false]
           rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
 
+/-- The `return` arm: evaluate the value; if it is small enough the program
+    finishes with `Return value` and empty locals, otherwise `Error`.  Both
+    answers are bare `Ret`s, so `n = 0`. -/
+private theorem mrecFunpowRetP_return {width : Nat} {σ β : Type} [NeZero width]
+    (expression : ExpHOL width) (s : PanSemStateFiniteExact width σ) :
+    MrecFunpowRetP (width := width) (σ := σ) β (.return expression, s) := by
+  classical
+  unfold MrecFunpowRetP
+  intro res t s' k ffi hEval hExt hIo hFfi hTimeout
+  rw [hExt] at hEval
+  rw [PanSemStateFiniteExact.evaluateHOLFiniteState_return] at hEval
+  rw [← PanSemStateFiniteExact.evalHOLFinite_eq_toExact] at hEval
+  rw [retEvalHOLFiniteExtClassical s' k ffi expression] at hEval
+  cases hval : @evalBStateHOLFinite width ‹NeZero width› s'
+      (fun a => Classical.propDecidable (s'.memaddrs a)) expression with
+  | none =>
+      simp only [hval] at hEval
+      have hres := (Prod.mk.inj hEval).1
+      have ht := (Prod.mk.inj hEval).2
+      subst hres
+      rw [← ht]
+      refine ⟨0, ?_⟩
+      rw [Function.iterate_zero_apply]
+      rw [holMrecReturn (β := β) expression s']
+      simp only [hval]
+      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+  | some value =>
+      simp only [hval] at hEval
+      rw [show (extHOL s' k ffi).structs = s'.structs from rfl] at hEval
+      by_cases hsize : Flapjack.Pancake.PanLang.sizeOfShapeWithContextHOL
+          s'.structs (shapeOfHOLExact value) ≤ 32
+      · rw [if_pos hsize] at hEval
+        have hres := (Prod.mk.inj hEval).1
+        have ht := (Prod.mk.inj hEval).2
+        subst hres
+        rw [← ht]
+        refine ⟨0, ?_⟩
+        rw [Function.iterate_zero_apply]
+        rw [holMrecReturn (β := β) expression s']
+        simp only [hval]
+        rw [if_pos hsize]
+        rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).2.2.2.2.1]
+      · rw [if_neg hsize] at hEval
+        have hres := (Prod.mk.inj hEval).1
+        have ht := (Prod.mk.inj hEval).2
+        subst hres
+        rw [← ht]
+        refine ⟨0, ?_⟩
+        rw [Function.iterate_zero_apply]
+        rw [holMrecReturn (β := β) expression s']
+        simp only [hval]
+        rw [if_neg hsize]
+        rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+
 end Flapjack
