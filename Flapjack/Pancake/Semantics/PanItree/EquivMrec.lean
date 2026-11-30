@@ -3136,4 +3136,252 @@ private theorem holFunpowRetStoreStep {width : Nat} {σ : Type} [NeZero width]
               exact False.elim (holFunpowRetGenTau (ProgHOL.store destination source) s
                 (some .error) s res t j hM h)
 
+/-- The `Store32` arm of `mrec_FUNPOW_Ret_evaluate`: as `Store`, but a single
+    low-32-bit word store, and a non-word source answers `Error`. -/
+private theorem holFunpowRetStore32Step {width : Nat} {σ : Type} [NeZero width]
+    (m : Nat) (destination source : ExpHOL width)
+    (s : PanBStateFiniteExact width)
+    (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width)
+    (h : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+      (ProgHOL.store32 destination source) s = (tau^[m]) (ret (.inr (res, t)))) :
+    MrecRetEvaluateResult σ (ProgHOL.store32 destination source) s res t := by
+  classical
+  cases m with
+  | zero =>
+      rw [Function.iterate_zero_apply] at h
+      cases hd : @evalBStateHOLFinite width ‹NeZero width› s
+          (fun a => Classical.propDecidable (s.memaddrs a)) destination with
+      | none =>
+          have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+              (ProgHOL.store32 destination source) s = ret (.inr (some .error, s)) := by
+            rw [holMrecStore32, evalBStateHOLFinite_classical, hd]
+          exact holFunpowRetGenZero (ProgHOL.store32 destination source) s (some .error) s
+            res t 0 0 hM h (by
+              intro ffi
+              rw [evaluateHOLFiniteState_eq_evaluate_def]
+              dsimp only
+              rw [← PanSemStateFiniteExact.evalHOLFinite_eq_toExact]
+              rw [← PanSemStateFiniteExact.evalHOLFinite_eq_toExact]
+              rw [evalHOLFiniteExtClassical]
+              rw [evalHOLFiniteExtClassical]
+              rw [hd])
+            (by omega) (by simp) (by simp)
+      | some d =>
+          cases d with
+          | val v =>
+              cases v with
+              | word address =>
+                  cases hs : @evalBStateHOLFinite width ‹NeZero width› s
+                      (fun a => Classical.propDecidable (s.memaddrs a)) source with
+                  | none =>
+                      have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                          (ProgHOL.store32 destination source) s = ret (.inr (some .error, s)) := by
+                        rw [holMrecStore32, evalBStateHOLFinite_classical, hd, hs]
+                      exact holFunpowRetGenZero (ProgHOL.store32 destination source) s
+                        (some .error) s res t 0 0 hM h (by
+                          intro ffi
+                          rw [evaluateHOLFiniteState_eq_evaluate_def]
+                          dsimp only
+                          rw [← PanSemStateFiniteExact.evalHOLFinite_eq_toExact]
+                          rw [← PanSemStateFiniteExact.evalHOLFinite_eq_toExact]
+                          rw [evalHOLFiniteExtClassical]
+                          rw [evalHOLFiniteExtClassical]
+                          rw [hd]
+                          rw [hs])
+                        (by omega) (by simp) (by simp)
+                  | some value' =>
+                      cases value' with
+                      | val w =>
+                          cases w with
+                          | word value =>
+                              cases hm : @panMemStore32HOL width ‹NeZero width› s.memory
+                                  s.memaddrs
+                                  (fun a => Classical.propDecidable (s.memaddrs a))
+                                  s.be address (BitVec.ofNat 32 value.toNat) with
+                              | none =>
+                                  have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                                      (ProgHOL.store32 destination source) s =
+                                      ret (.inr (some .error, s)) := by
+                                    rw [holMrecStore32, evalBStateHOLFinite_classical, hd, hs]
+                                    dsimp only
+                                    rw [hm]
+                                  exact holFunpowRetGenZero (ProgHOL.store32 destination source) s
+                                    (some .error) s res t 0 0 hM h (by
+                                      intro ffi
+                                      rw [evaluateHOLFiniteState_eq_evaluate_def]
+                                      dsimp only
+                                      rw [← PanSemStateFiniteExact.evalHOLFinite_eq_toExact]
+                                      rw [← PanSemStateFiniteExact.evalHOLFinite_eq_toExact]
+                                      rw [evalHOLFiniteExtClassical]
+                                      rw [evalHOLFiniteExtClassical]
+                                      rw [hd]
+                                      rw [hs]
+                                      simp only [memStore32Ext]
+                                      rw [hm])
+                                    (by omega) (by simp) (by simp)
+                              | some memory =>
+                                  have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                                      (ProgHOL.store32 destination source) s =
+                                      ret (.inr (none, { s with memory := memory })) := by
+                                    rw [holMrecStore32, evalBStateHOLFinite_classical, hd, hs]
+                                    dsimp only
+                                    rw [hm]
+                                  exact holFunpowRetGenZero (ProgHOL.store32 destination source) s
+                                    none { s with memory := memory } res t 0 0 hM h (by
+                                      intro ffi
+                                      rw [evaluateHOLFiniteState_eq_evaluate_def]
+                                      dsimp only
+                                      rw [← PanSemStateFiniteExact.evalHOLFinite_eq_toExact]
+                                      rw [← PanSemStateFiniteExact.evalHOLFinite_eq_toExact]
+                                      rw [evalHOLFiniteExtClassical]
+                                      rw [evalHOLFiniteExtClassical]
+                                      rw [hd]
+                                      rw [hs]
+                                      simp only [memStore32Ext]
+                                      rw [hm]
+                                      simp only [memoryExt])
+                                    (by omega) (by simp) (by simp)
+                      | rStruct fields =>
+                          have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                              (ProgHOL.store32 destination source) s =
+                              ret (.inr (some .error, s)) := by
+                            rw [holMrecStore32, evalBStateHOLFinite_classical, hd, hs]
+                          exact holFunpowRetGenZero (ProgHOL.store32 destination source) s
+                            (some .error) s res t 0 0 hM h (by
+                              intro ffi
+                              rw [evaluateHOLFiniteState_eq_evaluate_def]
+                              dsimp only
+                              rw [← PanSemStateFiniteExact.evalHOLFinite_eq_toExact]
+                              rw [← PanSemStateFiniteExact.evalHOLFinite_eq_toExact]
+                              rw [evalHOLFiniteExtClassical]
+                              rw [evalHOLFiniteExtClassical]
+                              rw [hd]
+                              rw [hs])
+                            (by omega) (by simp) (by simp)
+                      | nStruct name fields =>
+                          have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                              (ProgHOL.store32 destination source) s =
+                              ret (.inr (some .error, s)) := by
+                            rw [holMrecStore32, evalBStateHOLFinite_classical, hd, hs]
+                          exact holFunpowRetGenZero (ProgHOL.store32 destination source) s
+                            (some .error) s res t 0 0 hM h (by
+                              intro ffi
+                              rw [evaluateHOLFiniteState_eq_evaluate_def]
+                              dsimp only
+                              rw [← PanSemStateFiniteExact.evalHOLFinite_eq_toExact]
+                              rw [← PanSemStateFiniteExact.evalHOLFinite_eq_toExact]
+                              rw [evalHOLFiniteExtClassical]
+                              rw [evalHOLFiniteExtClassical]
+                              rw [hd]
+                              rw [hs])
+                            (by omega) (by simp) (by simp)
+          | rStruct fields =>
+              have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                  (ProgHOL.store32 destination source) s = ret (.inr (some .error, s)) := by
+                rw [holMrecStore32, evalBStateHOLFinite_classical, hd]
+              exact holFunpowRetGenZero (ProgHOL.store32 destination source) s (some .error) s
+                res t 0 0 hM h (by
+                  intro ffi
+                  rw [evaluateHOLFiniteState_eq_evaluate_def]
+                  dsimp only
+                  rw [← PanSemStateFiniteExact.evalHOLFinite_eq_toExact]
+                  rw [← PanSemStateFiniteExact.evalHOLFinite_eq_toExact]
+                  rw [evalHOLFiniteExtClassical]
+                  rw [evalHOLFiniteExtClassical]
+                  rw [hd])
+                (by omega) (by simp) (by simp)
+          | nStruct name fields =>
+              have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                  (ProgHOL.store32 destination source) s = ret (.inr (some .error, s)) := by
+                rw [holMrecStore32, evalBStateHOLFinite_classical, hd]
+              exact holFunpowRetGenZero (ProgHOL.store32 destination source) s (some .error) s
+                res t 0 0 hM h (by
+                  intro ffi
+                  rw [evaluateHOLFiniteState_eq_evaluate_def]
+                  dsimp only
+                  rw [← PanSemStateFiniteExact.evalHOLFinite_eq_toExact]
+                  rw [← PanSemStateFiniteExact.evalHOLFinite_eq_toExact]
+                  rw [evalHOLFiniteExtClassical]
+                  rw [evalHOLFiniteExtClassical]
+                  rw [hd])
+                (by omega) (by simp) (by simp)
+  | succ j =>
+      rw [Function.iterate_succ_apply'] at h
+      cases hd : @evalBStateHOLFinite width ‹NeZero width› s
+          (fun a => Classical.propDecidable (s.memaddrs a)) destination with
+      | none =>
+          have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+              (ProgHOL.store32 destination source) s = ret (.inr (some .error, s)) := by
+            rw [holMrecStore32, evalBStateHOLFinite_classical, hd]
+          exact False.elim (holFunpowRetGenTau (ProgHOL.store32 destination source) s
+            (some .error) s res t j hM h)
+      | some d =>
+          cases d with
+          | val v =>
+              cases v with
+              | word address =>
+                  cases hs : @evalBStateHOLFinite width ‹NeZero width› s
+                      (fun a => Classical.propDecidable (s.memaddrs a)) source with
+                  | none =>
+                      have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                          (ProgHOL.store32 destination source) s = ret (.inr (some .error, s)) := by
+                        rw [holMrecStore32, evalBStateHOLFinite_classical, hd, hs]
+                      exact False.elim (holFunpowRetGenTau (ProgHOL.store32 destination source)
+                        s (some .error) s res t j hM h)
+                  | some value' =>
+                      cases value' with
+                      | val w =>
+                          cases w with
+                          | word value =>
+                              cases hm : @panMemStore32HOL width ‹NeZero width› s.memory
+                                  s.memaddrs
+                                  (fun a => Classical.propDecidable (s.memaddrs a))
+                                  s.be address (BitVec.ofNat 32 value.toNat) with
+                              | none =>
+                                  have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                                      (ProgHOL.store32 destination source) s =
+                                      ret (.inr (some .error, s)) := by
+                                    rw [holMrecStore32, evalBStateHOLFinite_classical, hd, hs]
+                                    dsimp only
+                                    rw [hm]
+                                  exact False.elim (holFunpowRetGenTau
+                                    (ProgHOL.store32 destination source) s
+                                    (some .error) s res t j hM h)
+                              | some memory =>
+                                  have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                                      (ProgHOL.store32 destination source) s =
+                                      ret (.inr (none, { s with memory := memory })) := by
+                                    rw [holMrecStore32, evalBStateHOLFinite_classical, hd, hs]
+                                    dsimp only
+                                    rw [hm]
+                                  exact False.elim (holFunpowRetGenTau
+                                    (ProgHOL.store32 destination source) s
+                                    none { s with memory := memory } res t j hM h)
+                      | rStruct fields =>
+                          have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                              (ProgHOL.store32 destination source) s =
+                              ret (.inr (some .error, s)) := by
+                            rw [holMrecStore32, evalBStateHOLFinite_classical, hd, hs]
+                          exact False.elim (holFunpowRetGenTau (ProgHOL.store32 destination source)
+                            s (some .error) s res t j hM h)
+                      | nStruct name fields =>
+                          have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                              (ProgHOL.store32 destination source) s =
+                              ret (.inr (some .error, s)) := by
+                            rw [holMrecStore32, evalBStateHOLFinite_classical, hd, hs]
+                          exact False.elim (holFunpowRetGenTau (ProgHOL.store32 destination source)
+                            s (some .error) s res t j hM h)
+          | rStruct fields =>
+              have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                  (ProgHOL.store32 destination source) s = ret (.inr (some .error, s)) := by
+                rw [holMrecStore32, evalBStateHOLFinite_classical, hd]
+              exact False.elim (holFunpowRetGenTau (ProgHOL.store32 destination source) s
+                (some .error) s res t j hM h)
+          | nStruct name fields =>
+              have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                  (ProgHOL.store32 destination source) s = ret (.inr (some .error, s)) := by
+                rw [holMrecStore32, evalBStateHOLFinite_classical, hd]
+              exact False.elim (holFunpowRetGenTau (ProgHOL.store32 destination source) s
+                (some .error) s res t j hM h)
+
 end Flapjack
