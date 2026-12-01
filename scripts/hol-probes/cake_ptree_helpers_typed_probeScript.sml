@@ -49,6 +49,12 @@ val _ = show "Papply_def_typed" cmlPtreeConversionTheory.Papply_def;
 val _ = show "maybe_handleRef_def_typed" cmlPtreeConversionTheory.maybe_handleRef_def;
 val _ = show "ptree_Pattern_def_typed" cmlPtreeConversionTheory.ptree_Pattern_def;
 val _ = show "ptree_PbaseList1_def_typed" cmlPtreeConversionTheory.ptree_PbaseList1_def;
+val _ = show "ptree_Expr_def_typed" cmlPtreeConversionTheory.ptree_Expr_def;
+val _ = show "ptree_SpecLine_def_typed" cmlPtreeConversionTheory.ptree_SpecLine_def;
+val _ = show "ptree_SpeclineList_def_typed" cmlPtreeConversionTheory.ptree_SpeclineList_def;
+val _ = show "ptree_SignatureValue_def_typed" cmlPtreeConversionTheory.ptree_SignatureValue_def;
+val _ = show "ptree_Decl_def_typed" cmlPtreeConversionTheory.ptree_Decl_def;
+val _ = show "ptree_TopLevelDecs_def_typed" cmlPtreeConversionTheory.ptree_TopLevelDecs_def;
 
 val _ = show "destTOK_def_typed" tokenUtilsTheory.destTOK_def;
 val _ = show "destLongidT_def_typed" tokenUtilsTheory.destLongidT_def;

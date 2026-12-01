@@ -11859,6 +11859,8 @@ run_probe cake_ptree_helpers_typed_probeScript.sml cake_ptree_helpers_typed_prob
   ptree_TypeDec_def_typed ptree_TypeAbbrevDec_def_typed ptree_OptTypEqn_def_typed \
   EtoPat_def_typed Papply_def_typed maybe_handleRef_def_typed \
   ptree_Pattern_def_typed ptree_PbaseList1_def_typed \
+  ptree_Expr_def_typed ptree_SpecLine_def_typed ptree_SpeclineList_def_typed \
+  ptree_SignatureValue_def_typed ptree_Decl_def_typed ptree_TopLevelDecs_def_typed \
   destTOK_def_typed destLongidT_def_typed destTyvarPT_def_typed destAlphaT_def_typed \
   destSymbolT_def_typed destIntT_def_typed destCharT_def_typed destStringT_def_typed \
   destWordT_def_typed destFFIT_def_typed isLower_def_typed isUpper_def_typed \
