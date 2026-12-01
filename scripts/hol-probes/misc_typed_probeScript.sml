@@ -371,3 +371,5 @@ val _ = emit "BIJ_FLOOKUP_MAP_KEYS_typed" "BIJ_FLOOKUP_MAP_KEYS";
 val _ = emit "TOKENS_START_typed" "TOKENS_START";
 val _ = emit "TOKENS_END_typed" "TOKENS_END";
 val _ = emit "IN_all_words_typed" "IN_all_words";
+val _ = emit "read_bytearray_IMP_mem_SOME_typed" "read_bytearray_IMP_mem_SOME";
+val _ = emit "read_bytearray_no_wrap_typed" "read_bytearray_no_wrap";

@@ -10947,6 +10947,7 @@ run_probe misc_typed_probeScript.sml misc_typed_probe.out \
   INJ_FAPPLY_FUPDATE_typed BIJ_FLOOKUP_MAP_KEYS_typed \
   TOKENS_START_typed TOKENS_END_typed \
   IN_all_words_typed \
+  read_bytearray_IMP_mem_SOME_typed read_bytearray_no_wrap_typed \
   "$cake_dir/misc/miscScript.sml" \
   "$cake_dir/misc"
 
