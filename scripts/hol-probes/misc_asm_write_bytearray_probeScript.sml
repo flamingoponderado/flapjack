@@ -13,3 +13,4 @@ val _ = print_eval "wa_wrap1" ``^w (1w:1 word)``;
 val _ = print_eval "wa_wrap255" ``^w (255w:1 word)``;
 val _ = show_thm "asm_write_bytearray_id_typed" miscTheory.asm_write_bytearray_id;
 val _ = show_thm "asm_write_bytearray_unchanged_alt_typed" miscTheory.asm_write_bytearray_unchanged_alt;
+val _ = show_thm "asm_write_bytearray_EL_typed" miscTheory.asm_write_bytearray_EL;

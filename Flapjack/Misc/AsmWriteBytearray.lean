@@ -2,6 +2,7 @@ module
 
 public import Flapjack.HolRef
 public import Flapjack.Misc.ListEl
+public import Mathlib.Data.BitVec
 public import Mathlib.Tactic.Abel
 
 @[expose] public section
@@ -111,5 +112,50 @@ theorem asmWriteBytearrayUnchangedAlt {width : Nat} [NeZero width] (a : BitVec w
       simp only [asmWriteBytearrayHOL]
       rw [if_neg hxa]
       exact ih (a + 1) hnotin'
+
+/-- Original `asm_write_bytearray_EL`: writing a byte list makes the address
+`a + n2w x` hold the `x`-th byte, provided the write does not wrap. -/
+@[hol "cakeml/misc/miscScript.sml" "asm_write_bytearray_EL"
+  (words_as_type_indexed_bitvec)]
+theorem asmWriteBytearrayEL {width : Nat} [NeZero width] (a : BitVec width)
+    (bs : List (BitVec 8)) (m : BitVec width → BitVec 8) (x : Nat)
+    (h : x < bs.length ∧ bs.length < 2 ^ width) :
+    asmWriteBytearrayHOL a bs m (a + BitVec.ofNat width x) = holEl x bs := by
+  induction bs generalizing a x with
+  | nil => exact absurd h.1 (by simp)
+  | cons b bs ih =>
+      cases x with
+      | zero =>
+          simp only [asmWriteBytearrayHOL, holEl, holHd]
+          simp
+      | succ j =>
+          obtain ⟨hx, hlen⟩ := h
+          have hj : j < bs.length := by
+            simp only [List.length_cons] at hx
+            omega
+          have hlen' : bs.length < 2 ^ width := by
+            simp only [List.length_cons] at hlen
+            omega
+          have hlt : j + 1 < 2 ^ width := by
+            simp only [List.length_cons] at hx
+            omega
+          have hne : a + BitVec.ofNat width (j + 1) ≠ a := by
+            intro he
+            have hz : BitVec.ofNat width (j + 1) = 0 := by
+              have h2 := congrArg (fun t => t - a) he
+              rw [add_sub_cancel_left, BitVec.sub_self] at h2
+              exact h2
+            have ht : (BitVec.ofNat width (j + 1)).toNat = 0 := by
+              rw [hz]
+              simp
+            rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hlt] at ht
+            omega
+          have heq : (a + 1) + BitVec.ofNat width j = a + BitVec.ofNat width (j + 1) := by
+            rw [BitVec.ofNat_add]
+            ac_rfl
+          simp only [asmWriteBytearrayHOL, if_neg hne]
+          rw [← heq]
+          rw [ih (a + 1) j ⟨hj, hlen'⟩]
+          simp only [holEl, List.tail_cons]
 
 end Flapjack
