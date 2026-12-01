@@ -4587,6 +4587,7 @@ import Flapjack.Misc.FiniteMapRange
 import Flapjack.Misc.FmapLinv
 import Flapjack.Misc.FmapUpdate
 import Flapjack.Misc.WordShifts
+import Flapjack.Misc.WordLt
 import Flapjack.Misc.FunFmap
 import Flapjack.Misc.Gspec
 import Flapjack.Misc.MapKeysBij
