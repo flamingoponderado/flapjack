@@ -492,6 +492,12 @@
   "reviewer": "Independent comparison with the source and check_freevars_add_typed confirms the ordered de Bruijn bound, named-variable list and semantic-type binders, the free-variable premise, and monotonic conclusion for every larger bound."
  },
 {
+  "hol_path": "cakeml/semantics/proofs/typeSysPropsScript.sml", "hol_name": "check_freevars_subst",
+  "lean_path": "Flapjack/TypeSysProps/Freevars.lean", "lean_name": "checkFreevarsSubst",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Independent comparison with the source and check_freevars_subst_typed confirms the ordered tvs, tvs2, t binders and the tvs', targs, tvs1 continuation, the equal-length and EVERY free-variable premises (rendered as one conjunctive hypothesis, as HOL's nested implication has them), and the free-variable conclusion for the de Bruijn substitution at level zero. EVERY is rendered as List.all."
+ },
+{
   "hol_path": "cakeml/semantics/proofs/typeSysPropsScript.sml", "hol_name": "tenv_abbrev_ok_lookup",
   "lean_path": "Flapjack/TypeSysProps/Abbrev.lean", "lean_name": "tenvAbbrevOkLookup",
   "statement_status": "reviewed_exact",

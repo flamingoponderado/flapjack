@@ -42,6 +42,53 @@ private theorem checkFreevarsListAdd (tvs : Nat) (names : List MlString) (ts : L
 termination_by sizeOf ts
 end
 
+mutual
+/-- Original `check_freevars_subst`: substituting well-formed type arguments
+preserves the free-variable bound. -/
+@[hol "cakeml/semantics/proofs/typeSysPropsScript.sml" "check_freevars_subst"]
+theorem checkFreevarsSubst (tvs : Nat) (names : List MlString) (t : SemanticT) :
+    checkFreevars tvs names t = true →
+      ∀ (tvs' : Nat) (targs : List SemanticT) (tvs1 : Nat),
+        tvs = targs.length + tvs' ∧
+          targs.all (checkFreevars (tvs1 + tvs') names) = true →
+        checkFreevars (tvs1 + tvs') names (deBruijnSubst 0 targs t) = true := by
+  intro checked tvs' targs tvs1 ⟨lengths, all⟩
+  cases t with
+  | var tv => simpa [checkFreevars, deBruijnSubst] using checked
+  | varDb n =>
+    simp only [checkFreevars, decide_eq_true_eq] at checked
+    by_cases small : n < targs.length
+    · have inside : 0 ≤ n ∧ n < targs.length + 0 := by omega
+      simp only [deBruijnSubst, dif_pos inside]
+      exact List.all_eq_true.mp all _ (List.getElem_mem small)
+    · have outside : ¬ (0 ≤ n ∧ n < targs.length + 0) := by omega
+      simp only [deBruijnSubst, dif_neg outside, if_pos (Nat.zero_le n)]
+      simp only [checkFreevars, decide_eq_true_eq]
+      omega
+  | app ts id =>
+    simp only [checkFreevars] at checked
+    simp only [deBruijnSubst, checkFreevars]
+    exact checkFreevarsSubstListHOL tvs names ts checked tvs' targs tvs1 ⟨lengths, all⟩
+termination_by sizeOf t
+
+/-- List traversal for the free-variable substitution induction, with no
+separate source declaration. -/
+private theorem checkFreevarsSubstListHOL (tvs : Nat) (names : List MlString)
+    (ts : List SemanticT) (checked : checkFreevarsList tvs names ts = true) :
+    ∀ (tvs' : Nat) (targs : List SemanticT) (tvs1 : Nat),
+      tvs = targs.length + tvs' ∧
+        targs.all (checkFreevars (tvs1 + tvs') names) = true →
+      checkFreevarsList (tvs1 + tvs') names (deBruijnSubstList 0 targs ts) = true := by
+  intro tvs' targs tvs1 ⟨lengths, all⟩
+  cases ts with
+  | nil => simp [checkFreevarsList, deBruijnSubstList]
+  | cons t rest =>
+    simp only [checkFreevarsList, deBruijnSubstList, Bool.and_eq_true] at checked ⊢
+    exact ⟨checkFreevarsSubst tvs names t checked.1 tvs' targs tvs1 ⟨lengths, all⟩,
+      checkFreevarsSubstListHOL tvs names rest checked.2 tvs' targs tvs1 ⟨lengths, all⟩⟩
+termination_by sizeOf ts
+end
+
 /-- The specialized type-substitution map agrees with the reviewed generic
 HOL association-list map. This Flapjack representation lemma is shared by
 the substitution and type-name proofs. -/
