@@ -77431,6 +77431,14 @@
     "reviewer": "flapjack-opus source comparison (bead flapjack-pxn.18.5.11.4.9) against sptreeScript.sml:1212-1288: !t1 t2. wf t1 /\\ wf t2 ==> ((t1 = t2) <=> !n. lookup n t1 = lookup n t2) over Spt with sptWf/sptLookup (key arithmetic (k-1) DIV 2 with EVEN selecting the left subtree). Untagged key-decomposition helpers (lookup at 2j+2/2j+1, wf nonempty tree has a key, keyless wf tree is LN) factor the source case analysis."
   },
 {
+    "hol_path": "cakeml/misc/miscScript.sml",
+    "hol_name": "spt_eq",
+    "lean_path": "Flapjack/Misc/Sptree/Range.lean",
+    "lean_name": "sptEq",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with spt_eq_typed: `∀(t1 :α sptree$num_map) (t2 :α sptree$num_map). t1 = t2 ⇔ eq_shape t1 t2 ∧ ∀(k :num) (v :α). lookup k t1 = SOME v ⇒ lookup k t2 = SOME v`. Lean keeps the binder order t1, t2; HOL's `eq_shape` Bool is `sptEqShape t1 t2 = true`, `lookup ... = SOME v` is `sptLookup ... = some v`. No wf premise, exactly as in HOL. Proof: induction on t1 generalizing t2 with a case split on t2, mirroring HOL's `Induct`/`Cases_on t2`; the BN/BS cases extract the child lookup conditions at keys 2j+2 and 2j+1 through the key-decomposition lemmas and apply the induction hypotheses."
+  },
+{
     "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
     "hol_name": "insert_notEmpty",
     "lean_path": "Flapjack/Misc/Sptree/Wf.lean",
