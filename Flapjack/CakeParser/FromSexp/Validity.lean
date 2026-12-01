@@ -439,6 +439,18 @@ theorem validSexp_opsexp (op : Flapjack.AstHOL.Op) : validSexp (opsexp op) = tru
     simp only [opsexp, validSexp, Bool.and_eq_true]
     exact ⟨by decide, validSexp_sexstr _⟩
 
+/-- Original `valid_sexp_arithsexp`: encoded arithmetic operators are valid. -/
+@[hol "cakeml/compiler/parsing/fromSexpScript.sml" "valid_sexp_arithsexp"]
+theorem validSexp_arithsexp (a : Flapjack.AstHOL.Arith) : validSexp (arithsexp a) = true := by
+  cases a
+  all_goals decide
+
+/-- Original `valid_sexp_logsexp`: encoded logical operators are valid. -/
+@[hol "cakeml/compiler/parsing/fromSexpScript.sml" "valid_sexp_logsexp"]
+theorem validSexp_logsexp (a : Flapjack.AstHOL.Lop) : validSexp (logsexp a) = true := by
+  cases a
+  all_goals decide
+
 /-- A constructor node is valid when its name and all arguments are. -/
 private theorem validSexp_node (name : String) (xs : List Sexp)
     (hname : validSexp (.sym ((ofString name).explode)) = true)

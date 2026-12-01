@@ -211,6 +211,32 @@ def typePes (tvs tvs' : Nat) (env : TypeEnv) (localEnv : TenvValExp)
       (patBindings p).Nodup ∧ TypeP tvs env p t₁ bindings ∧
         TypeE env (bindVarList tvs' bindings localEnv) e t₂
 
+/-- Original `type_pes_cons`: consing a pattern/expression pair adds its
+distinct bindings and the typing of that pair to the rest of the list. -/
+@[hol "cakeml/semantics/proofs/typeSysPropsScript.sml" "type_pes_cons"]
+theorem typePes_cons (tvs tvs' : Nat) (env : TypeEnv) (localEnv : TenvValExp)
+    (p : Pat) (e : Flapjack.AstHOL.Exp) (pes : List (Pat × Flapjack.AstHOL.Exp))
+    (t₁ t₂ : SemanticT) :
+    typePes tvs tvs' env localEnv ((p, e) :: pes) t₁ t₂ ↔
+      (patBindings p).Nodup ∧
+        (∃ bindings : List (MlString × SemanticT),
+          TypeP tvs env p t₁ bindings ∧
+            TypeE env (bindVarList tvs' bindings localEnv) e t₂) ∧
+        typePes tvs tvs' env localEnv pes t₁ t₂ := by
+  unfold typePes
+  constructor
+  · intro h
+    obtain ⟨bindings, hnodup, hpat, hexp⟩ := h p e (by simp)
+    refine ⟨hnodup, ⟨bindings, hpat, hexp⟩, ?_⟩
+    intro p' e' hmem
+    exact h p' e' (by simp [hmem])
+  · rintro ⟨hnodup, ⟨bindings, hpat, hexp⟩, htail⟩ p' e' hmem
+    rcases List.mem_cons.mp hmem with hhead | hmem
+    · rw [Prod.mk.injEq] at hhead
+      obtain ⟨rfl, rfl⟩ := hhead
+      exact ⟨bindings, hnodup, hpat, hexp⟩
+    · exact htail p' e' hmem
+
 /-- The inductive expression-list judgment is exactly HOL's `LIST_REL` of the
 single-expression judgment. -/
 @[hol "cakeml/semantics/proofs/typeSysPropsScript.sml" "type_es_list_rel"]
