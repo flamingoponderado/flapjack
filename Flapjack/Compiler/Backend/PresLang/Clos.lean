@@ -98,6 +98,12 @@ private def opw : BackendCommon.Opw → DisplayExpr
   | .andw => .string "Andw" | .orw => .string "Orw" | .xor => .string "Xor"
   | .add => .string "Add" | .sub => .string "Sub"
 
+/-- HOL `fp_top_to_display_def` (`presLangScript.sml:137`): the FP top
+    operator as a named item.  Untagged for the module's `String`-versus-
+    `mlstring` reason. -/
+def fpTopToDisplay : FpTop → DisplayExpr
+  | .fma => .string "FP_Fma"
+
 private def wordOp : ClosLang.WordOp → DisplayExpr
   | .wordOpw w o => item "WordOp" [Source.wordSize w, opw o]
   | .wordShift w s n => item "WordShift" [Source.wordSize w, Source.shift s, number n]
