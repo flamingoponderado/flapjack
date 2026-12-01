@@ -10,8 +10,14 @@ public import Flapjack.FpSemHOL
 namespace Flapjack.Compiler.Backend.ClosSem
 open Flapjack.SemanticPrimitivesHOL Flapjack.AstHOL
 
-/-- Word arithmetic selected by the closure operator. -/
-def applyWordOp {width : Nat} (op : BackendCommon.Opw) (a b : BitVec width) : BitVec width :=
+/-- Original `opw_lookup_def` (`closSemScript.sml`): the word operation
+selected by a closure word operator. HOL's `word_and`, `word_or`, `word_xor`,
+`word_add` and `word_sub` are the type-indexed `'a word` operations, rendered
+here as `BitVec` operations at the same width. -/
+@[hol "cakeml/compiler/backend/semantics/closSemScript.sml" "opw_lookup_def"
+  (words_as_type_indexed_bitvec)]
+def applyWordOp {width : Nat} [NeZero width] (op : BackendCommon.Opw)
+    (a b : BitVec width) : BitVec width :=
   match op with
   | .andw => a &&& b
   | .orw => a ||| b

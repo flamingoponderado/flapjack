@@ -19707,6 +19707,41 @@
   "reviewer": "Source comparison: Compared the fully typed bad_typed conjunction in clos_sem_thunk_probe.out: the mode is Evaluated and destThunk on the same value and reference map is not NotThunk. The refs input uses the canonical finite-support carrier and same-module lookup/support roundtrip witness; the probe and Lean parity tests cover evaluated and unevaluated modes and a non-thunk value."
 },
 {
+  "hol_path": "cakeml/compiler/backend/semantics/closSemScript.sml",
+  "hol_name": "store_thunk_def",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosSem/Thunk.lean",
+  "lean_name": "storeThunkGeneral",
+  "statement_status": "reviewed_fmap_as_finite_support_result",
+  "fmap_as_finite_support_result": true,
+  "reviewer": "Source comparison: Compared the fully typed store_typed capture in clos_sem_thunk_probe.out, which shows store_thunk polymorphic over the independent key type α and payload type β ref: it looks up the key, returns NONE unless the entry is a NotEvaluated thunk, and otherwise returns the map updated at that key. The Lean storeThunkGeneral keeps both type parameters independent, uses the canonical HolFiniteMapExact carrier for the input and optional result, and its same-module witness holFmapAsFiniteSupportResultWitness_storeThunkGeneral relates the result's lookup projection to the independent raw storeThunkRaw operation. The Nat/Value storeThunk specialization is a separate helper used by update_thunk."
+},
+{
+  "hol_path": "cakeml/compiler/backend/semantics/closSemScript.sml",
+  "hol_name": "update_thunk_def",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosSem/Thunk.lean",
+  "lean_name": "updateThunk",
+  "statement_status": "reviewed_fmap_as_finite_support_result",
+  "fmap_as_finite_support_result": true,
+  "reviewer": "Source comparison: Compared the fully typed update_typed conjunction in clos_sem_thunk_probe.out: for a single RefPtr F ptr and a single value, dest_thunk on that value is consulted; a NotThunk result stores a Thunk Evaluated value at ptr, any other dest_thunk result returns NONE, and every other argument shape returns NONE. The Lean updateThunk reproduces both HOL equations at the captured num-key, v-value instantiation, uses the canonical HolFiniteMapExact carrier, and its same-module witness holFmapAsFiniteSupportResultWitness_updateThunk relates the result's lookup projection to the independent raw updateThunkRaw operation."
+},
+{
+  "hol_path": "cakeml/compiler/backend/semantics/closSemScript.sml",
+  "hol_name": "opw_lookup_def",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosSem/Word.lean",
+  "lean_name": "applyWordOp",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison: Compared the typed opw_lookup_typed capture in clos_sem_basic_probe.out, which shows opw_lookup polymorphic over the type-indexed 'a word: Andw is $&&, Orw is $||, Xor is $??, Add is $+, Sub is $-. The Lean applyWordOp binds the word dimension as (width : Nat) with the [NeZero width] discharge and dispatches to the same BitVec operations at that width; it is the operation the closure word dispatcher actually runs."
+},
+{
+  "hol_path": "cakeml/compiler/backend/semantics/closSemScript.sml",
+  "hol_name": "exp_alt_size_def",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosSem/AltSize.lean",
+  "lean_name": "expAltSizeHOL",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison: Compared the typed exp_alt_size_typed conjunction in clos_sem_basic_probe.out equation by equation with the Lean mutual block. Each constructor equation is reproduced with the same summand order; tra_size, mlstring_size, option_size, list_size and op_size use the reviewed generated-size renderings traSizeHOL, mlstringSizeHOL, optionSizeHOL, listSizeHOL and opSizeHOL; exp1_alt_size and exp2_alt_size keep the num payload and exp3_alt_size is the expression-list component. The extra 100 charge for Op ThunkOp ForceThunk is preserved. The [local,simp] theorem exp3_alt_size is kept untagged because HOL does not export it."
+},
+{
     "hol_path": "cakeml/compiler/backend/clos_mtiScript.sml",
     "lean_path": "Flapjack/Compiler/Backend/ClosMti/Proofs/TotalView.lean",
     "statement_status": "reviewed_exact",

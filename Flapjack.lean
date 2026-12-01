@@ -904,6 +904,7 @@ import Flapjack.Compiler.Backend.Semantics.ClosSem.Call
 import Flapjack.Compiler.Backend.Semantics.ClosSem.Word
 import Flapjack.Compiler.Backend.Semantics.ClosSem.Install
 import Flapjack.Compiler.Backend.Semantics.ClosSem.Thunk
+import Flapjack.Compiler.Backend.Semantics.ClosSem.AltSize
 import Flapjack.Compiler.Backend.Semantics.ClosSem.ApplyBasic
 import Flapjack.Compiler.Backend.Semantics.ClosSem.ApplyBoolean
 import Flapjack.Compiler.Backend.ClosLang.HasInstallSource
