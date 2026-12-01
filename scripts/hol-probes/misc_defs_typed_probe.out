@@ -23,3 +23,4 @@ any_word64_ror_def_typed=∀(w :word64) (n :num). any_word64_ror w n = if (64 :n
 shift_left_rwt_typed=∀(a :α word) (n :num). a ≪ n = shift_left a n
 shift_right_rwt_typed=∀(a :α word) (n :num). a ⋙ n = shift_right a n
 arith_shift_right_rwt_typed=∀(a :α word) (n :num). a ≫ n = arith_shift_right a n
+bytes_in_memory_change_domain_typed=∀(a :α word) (bs :word8 list) (m :α word -> word8) (md1 :α word -> bool) (md2 :α word -> bool). bytes_in_memory a bs m md1 ∧ (∀(n :num). n < LENGTH bs ∧ a + (n2w n :α word) ∈ md1 ⇒ a + (n2w n :α word) ∈ md2) ⇒ bytes_in_memory a bs m md2

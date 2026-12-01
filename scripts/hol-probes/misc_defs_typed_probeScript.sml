@@ -475,3 +475,4 @@ val _ = emit_exported "any_word64_ror_def_typed" "any_word64_ror_def";
 val _ = emit_exported "shift_left_rwt_typed" "shift_left_rwt";
 val _ = emit_exported "shift_right_rwt_typed" "shift_right_rwt";
 val _ = emit_exported "arith_shift_right_rwt_typed" "arith_shift_right_rwt";
+val _ = emit_exported "bytes_in_memory_change_domain_typed" "bytes_in_memory_change_domain";

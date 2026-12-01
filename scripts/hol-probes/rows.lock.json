@@ -1058,7 +1058,7 @@
     {"bytes": 142, "out": "misc_app_list_probe.out", "rows": 6, "sha256": "fb4a280f0acd4ecd2b73b61d927fe830afcd31f0b24c963da8ea273d640455a8"},
     {"bytes": 480, "out": "misc_asm_write_bytearray_probe.out", "rows": 6, "sha256": "c41b046832cc1b1ee655d8715e0c4618117b88f7475ca6340032c7c11b117139"},
     {"bytes": 477, "out": "misc_bytes_in_mem_imp_probe.out", "rows": 10, "sha256": "314d02d1421fd1301d7957fd2a612c805a424c4a6eee1df1d6d46edfc6784d84"},
-    {"bytes": 6680, "out": "misc_defs_typed_probe.out", "rows": 25, "sha256": "ecddac07e23b46aad33f13e8f77223bbc4154b38161be17d4e0268a299bed0bc"},
+    {"bytes": 6975, "out": "misc_defs_typed_probe.out", "rows": 26, "sha256": "e96e12b00b38110f17c8036ca14c864066dd7d9084c7873a50e8641937b3b086"},
     {"bytes": 126, "out": "misc_even_from_list2_probe.out", "rows": 3, "sha256": "484b44e892012abd44c4b7ef22548dfa88e16d2188a3cd3a4fe83c7d1aae7d5a"},
     {"bytes": 401, "out": "misc_find_index_distinct_probe.out", "rows": 11, "sha256": "027136120f48a95073b598d0ccfcd72f2c83b060c217769b867afdf4ab775b44"},
     {"bytes": 340, "out": "misc_find_index_mem_probe.out", "rows": 12, "sha256": "0f2ab483d1baad86b1f756bd817b1b3b897624e684bad4f9785d0b7f43e518ac"},

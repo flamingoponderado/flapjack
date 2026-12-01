@@ -89,4 +89,29 @@ theorem bytesInMemory_EL {width : Nat} [NeZero width] (a : BitVec width)
       rw [advance] at hrec
       simpa using hrec
 
+/-- Original `bytes_in_memory_change_domain`: if the domain contains every
+address the byte list covers and grows to `md2` there, the byte-list-in-memory
+property holds in `md2` too. HOL's `∈ md` is the predicate application. -/
+@[hol "cakeml/misc/miscScript.sml" "bytes_in_memory_change_domain"
+  (words_as_type_indexed_bitvec)]
+theorem bytesInMemoryChangeDomain {width : Nat} [NeZero width] (a : BitVec width)
+    (bs : List (BitVec 8)) (m : BitVec width → BitVec 8) (md1 md2 : BitVec width → Prop)
+    (h : bytesInMemoryHOL a bs m md1 ∧
+      ∀ n, n < bs.length ∧ md1 (a + BitVec.ofNat width n) →
+        md2 (a + BitVec.ofNat width n)) :
+    bytesInMemoryHOL a bs m md2 := by
+  induction bs generalizing a with
+  | nil => trivial
+  | cons b bs ih =>
+      obtain ⟨hm, hd, htl⟩ := h.1
+      refine ⟨hm, ?_, ?_⟩
+      · simpa using h.2 0 ⟨by simp, by simpa using hd⟩
+      · apply ih (a + 1) ?_
+        constructor
+        · exact htl
+        · intro n hconj
+          obtain ⟨hn, hmem⟩ := hconj
+          rw [advance] at hmem ⊢
+          exact h.2 (n + 1) ⟨by simp [hn], hmem⟩
+
 end Flapjack
