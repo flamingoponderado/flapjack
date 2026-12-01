@@ -2554,4 +2554,87 @@ private theorem mrecFunpowRetP_extCall {width : Nat} {σ β : Type} [NeZero widt
               rw [hTree]
               simp only [h1]) (Prod.mk.inj hEval).1 (Prod.mk.inj hEval).2
 
+/-- Flapjack-specific β-generalisation of the tagged `mrec_Call`: the same
+    handler tree at the caller's answer type, so that the `call` arm of
+    `evaluate_mrec_FUNPOW_Ret_io_events` can run at an arbitrary `β`.  HOL has
+    no declaration for this generalisation; the proof is the one of
+    `mrec_Call`, whose scrutinees do not mention `β`. -/
+private theorem holMrecCallGen {width : Nat} [NeZero width] {β : Type}
+    (callType : Option (Option (VarKind × MlS) × Option (MlS × MlS × ProgHOL width)))
+    (functionName : MlS) (arguments : List (ExpHOL width))
+    (state : PanBStateFiniteExact width) [DecidablePred state.memaddrs] :
+    hProgMrec (β := β) (ProgHOL.call callType functionName arguments) state =
+      match arguments.mapM (evalBStateHOLFinite state) with
+      | none => ret (.inr (some .error, state))
+      | some args =>
+          match lookupCodeCanonicalHOL state.code functionName args with
+          | none => ret (.inr (some .error, state))
+          | some (calleeProgram, newLocals, resultShape) =>
+              tau (holBind
+                (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) calleeProgram
+                  { state with locals := newLocals })
+                (fun a => holMrec hProgStep
+                  (hHandleCallRet callType resultShape state a))) := by
+  rw [hProgMrec]
+  rw [show hProg (β := β) (ProgHOL.call callType functionName arguments, state) =
+      hProgCall (β := HolFfiOutcome ⊕ List (BitVec 8))
+        (γ := HolFfiName × List (BitVec 8) × List (BitVec 8)) (δ := β)
+        callType functionName arguments state from rfl]
+  rw [hProgCall]
+  simp only [holMapMEvalClassical, lookupCodeCanonicalHOL_classical]
+  cases hm : List.mapM (fun e => @evalBStateHOLFinite width _ state
+      (fun a => Classical.propDecidable (state.memaddrs a)) e) arguments with
+  | none => simp only [holMrec_simps_ret]
+  | some args =>
+      simp
+      split
+      · rename_i hsome
+        simp only [hsome, holMrec_simps_vis_inl]
+        rw [holMrec_bind_general]
+        rw [hProgMrec]
+      · rename_i hnone
+        simp only [hnone, holMrec_simps_ret]
+
+/-- Flapjack-specific β-generalisation of the tagged `mrec_DecCall`: the same
+    handler tree at the caller's answer type.  HOL has no declaration for this
+    generalisation. -/
+private theorem holMrecDecCallGen {width : Nat} [NeZero width] {β : Type}
+    (resultVariable : MlS) (shape : ShapeHOL) (functionName : MlS)
+    (arguments : List (ExpHOL width)) (continuation : ProgHOL width)
+    (state : PanBStateFiniteExact width) [DecidablePred state.memaddrs] :
+    hProgMrec (β := β)
+        (ProgHOL.decCall resultVariable shape functionName arguments continuation) state =
+      match arguments.mapM (evalBStateHOLFinite state) with
+      | none => ret (.inr (some .error, state))
+      | some args =>
+          match lookupCodeCanonicalHOL state.code functionName args with
+          | none => ret (.inr (some .error, state))
+          | some (calleeProgram, newLocals, resultShape) =>
+              tau (holBind
+                (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) calleeProgram
+                  { state with locals := newLocals })
+                (fun a => holMrec hProgStep
+                  (hHandleDecCallRet resultVariable shape continuation resultShape
+                    state a))) := by
+  rw [hProgMrec]
+  rw [show hProg (β := β)
+      (ProgHOL.decCall resultVariable shape functionName arguments continuation, state) =
+      hProgDecCall (β := HolFfiOutcome ⊕ List (BitVec 8))
+        (γ := HolFfiName × List (BitVec 8) × List (BitVec 8)) (δ := β)
+        resultVariable shape functionName arguments continuation state from rfl]
+  rw [hProgDecCall]
+  simp only [holMapMEvalClassical, lookupCodeCanonicalHOL_classical]
+  cases hm : List.mapM (fun e => @evalBStateHOLFinite width _ state
+      (fun a => Classical.propDecidable (state.memaddrs a)) e) arguments with
+  | none => simp only [holMrec_simps_ret]
+  | some args =>
+      simp
+      split
+      · rename_i hsome
+        simp only [hsome, holMrec_simps_vis_inl]
+        rw [holMrec_bind_general]
+        rw [hProgMrec]
+      · rename_i hnone
+        simp only [hnone, holMrec_simps_ret]
+
 end Flapjack
