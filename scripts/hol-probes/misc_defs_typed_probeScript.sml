@@ -467,3 +467,11 @@ val _ = emit_exported "num_to_hex_string_length_1_typed" "num_to_hex_string_leng
 val _ = emit_exported "num_to_hex_string_length_2_typed" "num_to_hex_string_length_2";
 (* fmap_update: HOL FUPDATE on a finite map *)
 val _ = emit_exported "fmap_update_def_typed" "fmap_update_def";
+(* shift helpers *)
+val _ = emit_exported "shift_left_def_typed" "shift_left_def";
+val _ = emit_exported "shift_right_def_typed" "shift_right_def";
+val _ = emit_exported "arith_shift_right_def_typed" "arith_shift_right_def";
+val _ = emit_exported "any_word64_ror_def_typed" "any_word64_ror_def";
+val _ = emit_exported "shift_left_rwt_typed" "shift_left_rwt";
+val _ = emit_exported "shift_right_rwt_typed" "shift_right_rwt";
+val _ = emit_exported "arith_shift_right_rwt_typed" "arith_shift_right_rwt";
