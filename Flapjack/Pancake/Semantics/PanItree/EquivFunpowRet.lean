@@ -2637,4 +2637,16 @@ private theorem holMrecDecCallGen {width : Nat} [NeZero width] {β : Type}
       · rename_i hnone
         simp only [hnone, holMrec_simps_ret]
 
+/-- Flapjack-specific bridge for the call/decCall arms: the evaluator's
+    argument-list check at `extHOL s k ffi` is the tree's `mapM` at the B state
+    `s`.  HOL has no declaration for this rendering. -/
+private theorem evalListExtBState {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
+    (arguments : List (ExpHOL width)) :
+    @evalListHOLFinite width σ ‹NeZero width› (extHOL s k ffi)
+        (fun a => Classical.propDecidable ((extHOL s k ffi).memaddrs a)) arguments =
+      arguments.mapM (fun e => @evalBStateHOLFinite width ‹NeZero width› s
+        (fun a => Classical.propDecidable (s.memaddrs a)) e) :=
+  evalListExtClassical s k ffi arguments
+
 end Flapjack
