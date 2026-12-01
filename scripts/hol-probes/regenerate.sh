@@ -13040,6 +13040,7 @@ run_probe misc_defs_typed_probeScript.sml misc_defs_typed_probe.out \
   any_word64_ror_def_typed shift_left_rwt_typed shift_right_rwt_typed \
   arith_shift_right_rwt_typed bytes_in_memory_change_domain_typed \
   word_lt_0w_typed word_sub_lt_typed \
+  num_from_hex_string_length_2_typed num_from_hex_string_leading_0_typed \
   "$cake_dir/misc/miscScript.sml" "$cake_dir/misc"
 
 run_probe misc_find_index_typed_probeScript.sml misc_find_index_typed_probe.out \
