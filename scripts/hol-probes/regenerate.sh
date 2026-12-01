@@ -13220,3 +13220,13 @@ run_probe ascii_numbers_typed_probeScript.sml ascii_numbers_typed_probe.out \
   isDigit_typed isHexDigit_typed isAlphaNum_typed isSpace_typed \
   "$hol_dir/src/string/ASCIInumbersScript.sml" \
   "$cake_dir/semantics"
+
+run_probe lexer_fun_typed_probeScript.sml lexer_fun_typed_probe.out \
+  mkCharS_typed read_while_typed read_while_thm_typed is_single_char_symbol_typed \
+  isSymbol_typed read_char_as_3digits_typed read_char_as_3digits_reduces_typed \
+  read_string_typed read_string_thm_typed skip_comment_typed skip_comment_thm_typed \
+  read_FFIcall_typed read_FFIcall_reduces_typed read_REPLcommand_typed \
+  read_REPLcommand_reduces_typed isAlphaNumPrime_typed read_Ident_ret_typed \
+  read_Ident_typed next_sym_typed \
+  "$cake_dir/semantics/lexer_funScript.sml" \
+  "$cake_dir/semantics"

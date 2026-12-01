@@ -1,0 +1,598 @@
+module
+
+public import Flapjack.CakeParser.Lexer
+public import Flapjack.Misc.ASCIInumbers
+public import Flapjack.Misc.ListEl
+
+@[expose] public section
+
+/-!
+# Faithful `lexer_fun` port
+
+Counterparts of the structural-recursion declarations in
+`cakeml/semantics/lexer_funScript.sml`: `mkCharS_def`, `read_while_def` and
+`read_while_thm`, `is_single_char_symbol_def`, `isSymbol_def`,
+`read_char_as_3digits_def` and `read_char_as_3digits_reduces`,
+`read_string_def`/`read_string_thm`, `skip_comment_def`/`skip_comment_thm`,
+`read_FFIcall_def`/`read_FFIcall_reduces_input`,
+`read_REPLcommand_def`/`read_REPLcommand_reduces_input`,
+`isAlphaNumPrime_def`, `read_Ident_ret_def`, `read_Ident_def` and
+`next_sym_def`.
+
+HOL's `string` is `char list`, so every string-valued argument and result is a
+`List HolChar` here (`HolChar = BitVec 8` is the reviewed `char` rendering),
+exactly as in `Flapjack/CakeParser/Lexer.lean`.  HOL's total `HD` is the
+reviewed `holHd`; the character predicates are the tagged `holIsDigit`,
+`holIsHexDigit`, `holIsAlphaNum` and `holIsSpace` from
+`Flapjack/Basis/Pure/MlString.lean`, with `isAlpha` as `isAlphaChar`.
+
+The executable fuel-based `nextSymbolFuel`/`lexFuel` in
+`Flapjack/CakeParser/Lexer.lean` stay as the compiler's observation layer; this
+module carries the faithful HOL-shaped recursion.
+-/
+
+namespace Flapjack.CakeParser.LexerHOL
+
+open Flapjack.Basis.Pure.MlString
+open Flapjack.Misc.Location
+open Flapjack.CakeParser.Lexer
+
+/-- HOL `mkCharS_def` (`lexer_funScript.sml:27`): a one-character string
+    literal becomes a `CharS`; every other symbol is an error. -/
+@[hol "cakeml/semantics/lexer_funScript.sml" "mkCharS_def"]
+noncomputable def mkCharS : Symbol → Symbol
+  | .stringS s => if s.length = 1 then .charS (holHd s) else .errorS
+  | _ => .errorS
+
+/-- HOL `read_while_def` (`lexer_funScript.sml:33`): collect the longest
+    prefix of the input satisfying `P`, prepending onto the accumulator `s` and
+    returning the reversed accumulator with the unconsumed rest. -/
+@[hol "cakeml/semantics/lexer_funScript.sml" "read_while_def"]
+def readWhile (P : HolChar → Bool) : List HolChar → List HolChar →
+    List HolChar × List HolChar
+  | [], s => (s.reverse, [])
+  | c :: cs, s => if P c then readWhile P cs (c :: s) else (s.reverse, c :: cs)
+
+/-- HOL `read_while_thm` (`lexer_funScript.sml:41`): `read_while` never
+    consumes more characters than it was given. -/
+@[hol "cakeml/semantics/lexer_funScript.sml" "read_while_thm"]
+theorem readWhile_thm (P : HolChar → Bool) (cs s : List HolChar)
+    (cs' s' : List HolChar) (h : readWhile P cs s = (s', cs')) :
+    cs'.length ≤ cs.length := by
+  induction cs generalizing s cs' s' with
+  | nil =>
+    simp only [readWhile] at h
+    have hcs : cs' = [] := by
+      simpa using congrArg Prod.snd h.symm
+    simp [hcs]
+  | cons c cs ih =>
+    cases hP : P c with
+    | true =>
+      simp only [readWhile, hP] at h
+      have := ih (c :: s) cs' s' h
+      simp at this ⊢
+      omega
+    | false =>
+      simp only [readWhile, hP] at h
+      obtain ⟨_, rfl⟩ := h
+      simp
+
+/-- HOL `is_single_char_symbol_def` (`lexer_funScript.sml:51`): the single
+    character delimiters. -/
+@[hol "cakeml/semantics/lexer_funScript.sml" "is_single_char_symbol_def"]
+def isSingleCharSymbol (c : HolChar) : Bool :=
+  (ofString "()[]{},;").explode.contains c
+
+/-- HOL `isSymbol_def` (`lexer_funScript.sml:55`): the symbolic characters, a
+    backquote followed by the punctuation set. -/
+@[hol "cakeml/semantics/lexer_funScript.sml" "isSymbol_def"]
+def isSymbolChar (c : HolChar) : Bool :=
+  (ofString "`!%&$#+-/:<=>?@\\~^|*").explode.contains c
+
+/-- The decimal value of three digit characters, as HOL's `FOLDL` over the
+    taken prefix in `read_char_as_3digits_def`; `none` as soon as a character
+    is not a decimal digit. -/
+def threeDigitsValue (ds : List HolChar) : Option Nat :=
+  ds.foldl (fun (a : Option Nat) (d : HolChar) =>
+      match a with
+      | none => none
+      | some a0 => if holIsDigit d then some (10 * a0 + (d.toNat - 48)) else none)
+    (some 0)
+
+/-- HOL `read_char_as_3digits_def` (`lexer_funScript.sml:65`): read three
+    decimal digits as a character code below 256, returning the character and
+    the remaining input.  HOL's `let ds = TAKE 3 str; rest = DROP 3 str in` is
+    inlined here; the `FOLDL` is the helper `threeDigitsValue`. -/
+@[hol "cakeml/semantics/lexer_funScript.sml" "read_char_as_3digits_def"]
+def readCharAs3Digits (str : List HolChar) : Option (HolChar × List HolChar) :=
+  if (str.take 3).length < 3 then none
+  else
+    match threeDigitsValue (str.take 3) with
+    | none => none
+    | some ci => if ci < 256 then some (BitVec.ofNat 8 ci, str.drop 3) else none
+
+/-- HOL `read_char_as_3digits_reduces` (`lexer_funScript.sml:88`): on success
+    exactly three characters are consumed. -/
+@[hol "cakeml/semantics/lexer_funScript.sml" "read_char_as_3digits_reduces"]
+theorem readCharAs3Digits_reduces (str0 : List HolChar) (c : HolChar)
+    (str : List HolChar) (h : readCharAs3Digits str0 = some (c, str)) :
+    str0.length = str.length + 3 := by
+  unfold readCharAs3Digits at h
+  by_cases hsmall : (str0.take 3).length < 3
+  · simp only [hsmall, if_true] at h
+    exact absurd h (by simp)
+  · simp only [hsmall, if_false] at h
+    cases hv : threeDigitsValue (str0.take 3) with
+    | none =>
+      simp only [hv] at h
+      exact absurd h (by simp)
+    | some ci =>
+      simp only [hv] at h
+      by_cases hlt : ci < 256
+      · simp only [hlt, if_true] at h
+        have hpair : (BitVec.ofNat 8 ci, str0.drop 3) = (c, str) := Option.some.inj h
+        obtain ⟨_, hstr⟩ := (Prod.mk.injEq ..).mp hpair
+        rw [← hstr]
+        have hmin : (str0.take 3).length = min 3 str0.length := List.length_take ..
+        have hge : 3 ≤ str0.length := by omega
+        have hdrop : (str0.drop 3).length = str0.length - 3 := List.length_drop ..
+        omega
+      · simp only [hlt, if_false] at h
+        exact absurd h (by simp)
+
+/-- The character produced by a backslash escape: `\\`, `\"`, and `\a`..`\r`;
+    `none` for any other character following a backslash. -/
+def escapeValue (x : HolChar) : Option HolChar :=
+  match x.toNat with
+  | 92 => some (BitVec.ofNat 8 92)
+  | 34 => some (BitVec.ofNat 8 34)
+  | 97 => some (BitVec.ofNat 8 7)
+  | 98 => some (BitVec.ofNat 8 8)
+  | 116 => some (BitVec.ofNat 8 9)
+  | 110 => some (BitVec.ofNat 8 10)
+  | 118 => some (BitVec.ofNat 8 11)
+  | 102 => some (BitVec.ofNat 8 12)
+  | 114 => some (BitVec.ofNat 8 13)
+  | _ => none
+
+/-- HOL `read_string_def` (`lexer_funScript.sml:98`): read a string literal
+    body up to the closing quote, translating the backslash escapes `\\`, `\"`,
+    `\a`..`\r` and three-digit decimal character codes.  `str` is the input after
+    the opening quote, `s` the accumulated characters and `loc` the position.
+    The nine escape clauses are the helper `escapeValue`; HOL's
+    `case read_char_as_3digits (c::cs) of SOME (c,cs') => read_string cs' ...`
+    is inlined as `DROP 3 (c::cs)`, which `read_char_as_3digits` returns on
+    success. -/
+@[hol "cakeml/semantics/lexer_funScript.sml" "read_string_def"]
+def readStringHOL : List HolChar → List HolChar → Locn →
+    Symbol × Locn × List HolChar
+  | [], _s, loc => (.errorS, loc, [])
+  | c :: cs, s, loc =>
+      if c = 34 then (.stringS s, loc, cs)
+      else if c = 10 then (.errorS, nextLine loc, cs)
+      else if c ≠ 92 then readStringHOL cs (s ++ [c]) (nextLoc 1 loc)
+      else
+        match cs with
+        | [] => (.errorS, loc, [])
+        | x :: rest =>
+            match escapeValue x with
+            | some v => readStringHOL rest (s ++ [v]) (nextLoc 2 loc)
+            | none =>
+                if holIsDigit x then
+                  if (x :: rest).length < 3 then (.errorS, loc, x :: rest)
+                  else
+                    match threeDigitsValue (x :: rest) with
+                    | none => (.errorS, loc, x :: rest)
+                    | some ci =>
+                        if ci < 256 then
+                          readStringHOL ((x :: rest).drop 3)
+                            (s ++ [BitVec.ofNat 8 ci]) (nextLoc 4 loc)
+                        else (.errorS, loc, x :: rest)
+                else (.errorS, loc, x :: rest)
+termination_by str _ _ => str.length
+decreasing_by
+  all_goals simp_wf
+  all_goals try simp only [List.length_drop]
+  all_goals omega
+
+/-- HOL `read_string_thm` (`lexer_funScript.sml:130`): `read_string` leaves at
+    most the input length plus the accumulated length unconsumed. -/
+@[hol "cakeml/semantics/lexer_funScript.sml" "read_string_thm"]
+theorem readStringHOL_thm :
+    ∀ (s t : List HolChar) (l l' : Locn) (x1 : Symbol) (x2 : List HolChar),
+      readStringHOL s t l = (x1, l', x2) → x2.length ≤ s.length + t.length := by
+  intro s
+  have key : ∀ n, ∀ (xs : List HolChar), xs.length = n →
+      ∀ (t : List HolChar) (l l' : Locn) (x1 : Symbol) (x2 : List HolChar),
+        readStringHOL xs t l = (x1, l', x2) → x2.length ≤ xs.length + t.length := by
+    intro n
+    induction n using Nat.strongRecOn with
+    | ind n ih =>
+      intro xs hlen t l l' x1 x2 h
+      match xs, hlen with
+      | [], _ =>
+        simp only [readStringHOL, Prod.mk.injEq] at h
+        obtain ⟨_, _, rfl⟩ := h
+        simp
+      | c :: cs, hlen =>
+        unfold readStringHOL at h
+        by_cases hq : c = 34
+        · simp only [hq, if_true, Prod.mk.injEq] at h
+          obtain ⟨_, _, rfl⟩ := h
+          simp only [List.length_cons]
+          omega
+        · simp only [hq, if_false] at h
+          by_cases hnl : c = 10
+          · simp only [hnl, if_true, Prod.mk.injEq] at h
+            obtain ⟨_, _, rfl⟩ := h
+            simp only [List.length_cons]
+            omega
+          · simp only [hnl, if_false] at h
+            split at h
+            · have hlt : cs.length < n := by
+                have : (c :: cs).length = n := hlen
+                simp at this ⊢
+                omega
+              have hrec := ih cs.length hlt cs rfl
+              have := hrec (t ++ [c]) (nextLoc 1 l) l' x1 x2 h
+              simp at this ⊢
+              omega
+            · cases cs with
+              | nil =>
+                simp only [Prod.mk.injEq] at h
+                obtain ⟨_, _, rfl⟩ := h
+                simp
+              | cons x rest =>
+                cases hv : escapeValue x with
+                | some v =>
+                  simp only [hv] at h
+                  have hlt : rest.length < n := by
+                    have h1 : (c :: x :: rest).length = n := hlen
+                    simp at h1 ⊢
+                    omega
+                  have hrec := ih rest.length hlt rest rfl
+                  have := hrec (t ++ [v]) (nextLoc 2 l) l' x1 x2 h
+                  simp at this ⊢
+                  omega
+                | none =>
+                  simp only [hv] at h
+                  by_cases hd : holIsDigit x
+                  · simp only [hd, if_true] at h
+                    by_cases hshort : (x :: rest).length < 3
+                    · simp only [hshort, if_true, Prod.mk.injEq] at h
+                      obtain ⟨_, _, rfl⟩ := h
+                      simp only [List.length_cons]
+                      omega
+                    · simp only [hshort, if_false] at h
+                      cases htv : threeDigitsValue (x :: rest) with
+                      | none =>
+                        simp only [htv] at h
+                        obtain ⟨_, _, rfl⟩ := h
+                        simp only [List.length_cons]
+                        omega
+                      | some ci =>
+                        simp only [htv] at h
+                        by_cases hci : ci < 256
+                        · simp only [hci, if_true] at h
+                          have hlt : ((x :: rest).drop 3).length < n := by
+                            have h2 : ((x :: rest).drop 3).length =
+                                (x :: rest).length - 3 := List.length_drop ..
+                            have h3 : (x :: rest).length + 1 = n := by
+                              have h1 : (c :: x :: rest).length = n := hlen
+                              simpa using h1
+                            omega
+                          have hrec := ih ((x :: rest).drop 3).length hlt
+                            ((x :: rest).drop 3) rfl
+                          have := hrec (t ++ [BitVec.ofNat 8 ci]) (nextLoc 4 l) l'
+                            x1 x2 h
+                          simp at this ⊢
+                          omega
+                        · simp only [hci, if_false, Prod.mk.injEq] at h
+                          obtain ⟨_, _, rfl⟩ := h
+                          simp only [List.length_cons]
+                          omega
+                  · simp only [hd] at h
+                    obtain ⟨_, _, rfl⟩ := h
+                    simp only [List.length_cons]
+                    omega
+  exact key s.length s rfl
+
+/-- HOL `skip_comment_def` (`lexer_funScript.sml:161`): skip a balanced
+    comment body, tracking nesting depth `d`; `none` when the input ends
+    inside the comment. -/
+@[hol "cakeml/semantics/lexer_funScript.sml" "skip_comment_def"]
+def skipCommentHOL : List HolChar → Nat → Locn → Option (List HolChar × Locn)
+  | [], _, _ => none
+  | [_], _, _ => none
+  | x :: y :: xs, d, loc =>
+      if [x, y] = [(40 : HolChar), 42] then skipCommentHOL xs (d + 1) (nextLoc 2 loc)
+      else if [x, y] = [(42 : HolChar), 41] then
+        if d = 0 then some (xs, nextLoc 2 loc)
+        else skipCommentHOL xs (d - 1) (nextLoc 2 loc)
+      else if x.toNat = 10 then skipCommentHOL (y :: xs) d (nextLine loc)
+      else skipCommentHOL (y :: xs) d (nextLoc 1 loc)
+termination_by xs _ _ => xs.length
+decreasing_by
+  all_goals simp_wf
+  all_goals omega
+
+/-- HOL `skip_comment_thm` (`lexer_funScript.sml:175`): the remaining input is
+    never longer than the input. -/
+@[hol "cakeml/semantics/lexer_funScript.sml" "skip_comment_thm"]
+theorem skipCommentHOL_thm :
+    ∀ (xs : List HolChar) (d : Nat) (l l' : Locn) (str : List HolChar),
+      skipCommentHOL xs d l = some (str, l') → str.length ≤ xs.length := by
+  intro xs
+  have key : ∀ n, ∀ (ys : List HolChar), ys.length = n →
+      ∀ (d : Nat) (l l' : Locn) (str : List HolChar),
+        skipCommentHOL ys d l = some (str, l') → str.length ≤ ys.length := by
+    intro n
+    induction n using Nat.strongRecOn with
+    | ind n ih =>
+      intro ys hlen d l l' str h
+      match ys, hlen with
+      | [], _ => simp [skipCommentHOL] at h
+      | [_], _ => simp [skipCommentHOL] at h
+      | x :: y :: xs, hlen =>
+        simp only [skipCommentHOL] at h
+        by_cases hopen : ([x, y] : List HolChar) = [40, 42]
+        · simp only [hopen, if_true] at h
+          have hlt : xs.length < n := by
+            have : (x :: y :: xs).length = n := hlen
+            simp at this ⊢
+            omega
+          have hrec := ih xs.length hlt xs rfl
+          have := hrec (d + 1) (nextLoc 2 l) l' str h
+          simp at this ⊢
+          omega
+        · simp only [hopen, if_false] at h
+          by_cases hclose : ([x, y] : List HolChar) = [42, 41]
+          · simp only [hclose, if_true] at h
+            by_cases hd : d = 0
+            · simp only [hd, if_true] at h
+              cases h
+              simp only [List.length_cons]
+              omega
+            · simp only [hd, if_false] at h
+              have hlt : xs.length < n := by
+                have : (x :: y :: xs).length = n := hlen
+                simp at this ⊢
+                omega
+              have hrec := ih xs.length hlt xs rfl
+              have := hrec (d - 1) (nextLoc 2 l) l' str h
+              simp at this ⊢
+              omega
+          · simp only [hclose, if_false] at h
+            have hlt : (y :: xs).length < n := by
+              have : (x :: y :: xs).length = n := hlen
+              simp at this ⊢
+              omega
+            have hrec := ih (y :: xs).length hlt (y :: xs) rfl
+            by_cases hnl : x.toNat = 10
+            · simp only [hnl, if_true] at h
+              have := hrec d (nextLine l) l' str h
+              simp at this ⊢
+              omega
+            · simp only [hnl, if_false] at h
+              have := hrec d (nextLoc 1 l) l' str h
+              simp at this ⊢
+              omega
+  exact key xs.length xs rfl
+
+/-- HOL `read_FFIcall_def` (`lexer_funScript.sml:186`): read the body of a
+    `#(` FFI call up to the closing parenthesis, accumulating non-space
+    characters reversed. -/
+@[hol "cakeml/semantics/lexer_funScript.sml" "read_FFIcall_def"]
+def readFfiCallHOL : List HolChar → List HolChar → Locn →
+    Symbol × Locn × List HolChar
+  | [], _acc, loc => (.errorS, loc, [])
+  | c :: s0, acc, loc =>
+      if c = 41 then (.ffiS acc.reverse, nextLoc 2 loc, s0)
+      else if c = 10 then (.errorS, loc, s0)
+      else if holIsSpace c then readFfiCallHOL s0 acc (nextLoc 1 loc)
+      else readFfiCallHOL s0 (c :: acc) (nextLoc 1 loc)
+
+/-- HOL `read_FFIcall_reduces_input` (`lexer_funScript.sml:197`): the
+    unconsumed input is never longer than the input. -/
+@[hol "cakeml/semantics/lexer_funScript.sml" "read_FFIcall_reduces_input"]
+theorem readFfiCallHOL_reduces :
+    ∀ (s0 a : List HolChar) (l0 : Locn) (t : Symbol) (l : Locn) (s : List HolChar),
+      readFfiCallHOL s0 a l0 = (t, l, s) → s.length < s0.length + 1 := by
+  intro s0
+  induction s0 with
+  | nil =>
+    intro a l0 t l s h
+    simp only [readFfiCallHOL, Prod.mk.injEq] at h
+    obtain ⟨_, _, rfl⟩ := h
+    simp
+  | cons c s0 ih =>
+    intro a l0 t l s h
+    unfold readFfiCallHOL at h
+    split at h
+    · obtain ⟨_, _, rfl⟩ := h
+      simp only [List.length_cons]
+      omega
+    · split at h
+      · obtain ⟨_, _, rfl⟩ := h
+        simp only [List.length_cons]
+        omega
+      · split at h
+        · have := ih a (nextLoc 1 l0) t l s h
+          simp only [List.length_cons] at this ⊢
+          omega
+        · have := ih (c :: a) (nextLoc 1 l0) t l s h
+          simp only [List.length_cons] at this ⊢
+          omega
+
+/-- HOL's `loc with col updated_by (+) n`: the `POSN` column shifted by `n`.
+    HOL leaves the other positions unspecified (`ARB`); `UNKNOWNpt` is a
+    concretisation, and `read_REPLcommand` only ever sees a `POSN`. -/
+def colShift (n : Nat) : Locn → Locn
+  | .posn r c => .posn r (c + n)
+  | _ => .unknownPt
+
+/-- HOL `read_REPLcommand_def` (`lexer_funScript.sml:206`): read the body of a
+    `#{` REPL command up to the closing brace, accumulating non-space
+    characters reversed and shifting the column. -/
+@[hol "cakeml/semantics/lexer_funScript.sml" "read_REPLcommand_def"]
+def readReplCommandHOL : List HolChar → List HolChar → Locn →
+    Symbol × Locn × List HolChar
+  | [], _acc, loc => (.errorS, loc, [])
+  | c :: s0, acc, loc =>
+      if c = 125 then (.ffiS acc.reverse, colShift 2 loc, s0)
+      else if c = 10 then (.errorS, loc, s0)
+      else if holIsSpace c then readReplCommandHOL s0 acc (colShift 1 loc)
+      else readReplCommandHOL s0 (c :: acc) (colShift 1 loc)
+
+/-- HOL `read_REPLcommand_reduces_input` (`lexer_funScript.sml:217`): the
+    unconsumed input is never longer than the input. -/
+@[hol "cakeml/semantics/lexer_funScript.sml" "read_REPLcommand_reduces_input"]
+theorem readReplCommandHOL_reduces :
+    ∀ (s0 a : List HolChar) (l0 : Locn) (t : Symbol) (l : Locn) (s : List HolChar),
+      readReplCommandHOL s0 a l0 = (t, l, s) → s.length < s0.length + 1 := by
+  intro s0
+  induction s0 with
+  | nil =>
+    intro a l0 t l s h
+    simp only [readReplCommandHOL, Prod.mk.injEq] at h
+    obtain ⟨_, _, rfl⟩ := h
+    simp
+  | cons c s0 ih =>
+    intro a l0 t l s h
+    unfold readReplCommandHOL at h
+    split at h
+    · obtain ⟨_, _, rfl⟩ := h
+      simp only [List.length_cons]
+      omega
+    · split at h
+      · obtain ⟨_, _, rfl⟩ := h
+        simp only [List.length_cons]
+        omega
+      · split at h
+        · have := ih a (colShift 1 l0) t l s h
+          simp only [List.length_cons] at this ⊢
+          omega
+        · have := ih (c :: a) (colShift 1 l0) t l s h
+          simp only [List.length_cons] at this ⊢
+          omega
+
+/-- HOL `isAlphaNumPrime_def` (`lexer_funScript.sml:225`): alphanumeric or one
+    of the identifier characters `'` and `_`. -/
+@[hol "cakeml/semantics/lexer_funScript.sml" "isAlphaNumPrime_def"]
+def isAlphaNumPrimeChar (c : HolChar) : Bool := holIsAlphaNum c || c = 39 || c = 95
+
+/-- HOL `read_Ident_ret_def` (`lexer_funScript.sml:229`): with no long
+    identifier prefix, return the identifier; otherwise return a `LongS`.  HOL
+    leaves `new_loc` and `rest` polymorphic, so the result type is
+    `symbol # α # β`. -/
+@[hol "cakeml/semantics/lexer_funScript.sml" "read_Ident_ret_def"]
+def readIdentRetHOL {α β : Type} (acc : List (List HolChar)) (n : List HolChar)
+    (newLoc : α) (rest : β) : Symbol × α × β :=
+  if acc.isEmpty then (.otherS n, newLoc, rest)
+  else (.longS acc.reverse n, newLoc, rest)
+
+/-- HOL `read_Ident_def` (`lexer_funScript.sml:234`): read an identifier or a
+    dotted long identifier, collecting the dot-separated prefixes. -/
+@[hol "cakeml/semantics/lexer_funScript.sml" "read_Ident_def"]
+def readIdentHOL : List HolChar → Locn → List (List HolChar) →
+    Symbol × Locn × List HolChar
+  | [], loc, _ => (.errorS, loc, [])
+  | c :: str, loc, acc =>
+      if isSingleCharSymbol c then
+        if acc.isEmpty then (.otherS [c], nextLoc 1 loc, str)
+        else (.errorS, loc, str)
+      else if isSymbolChar c then
+        let r := readWhile isSymbolChar str [c]
+        readIdentRetHOL acc r.1 (nextLoc r.1.length loc) r.2
+      else if isAlphaChar c then
+        match _hr : readWhile isAlphaNumPrimeChar str [c] with
+        | (n, rest) =>
+            match rest with
+            | [] => readIdentRetHOL acc n (nextLoc n.length loc) rest
+            | c1 :: rest1 =>
+                if c1 = 46 then readIdentHOL rest1 (nextLoc n.length loc) (n :: acc)
+                else readIdentRetHOL acc n (nextLoc n.length loc) rest
+      else (.errorS, loc, str)
+termination_by str _ _ => str.length
+decreasing_by
+  all_goals simp_wf
+  all_goals
+    first
+      | omega
+      | (have hle := readWhile_thm isAlphaNumPrimeChar str [c] (c1 :: rest1) n _hr
+         simp only [List.length_cons] at hle
+         omega)
+
+/-- HOL `next_sym_def` (`lexer_funScript.sml:255`): read the next source symbol
+    from the input, skipping whitespace and comments. -/
+@[hol "cakeml/semantics/lexer_funScript.sml" "next_sym_def"]
+noncomputable def nextSymHOL : List HolChar → Locn →
+    Option (Symbol × Locs × List HolChar)
+  | [], _ => none
+  | c :: str, loc =>
+      let tail := str.tail
+      if c = 10 then nextSymHOL str (nextLine loc)
+      else if holIsSpace c then nextSymHOL str (nextLoc 1 loc)
+      else if holIsDigit c then
+        if str ≠ [] ∧ c = 48 ∧ holHd str = 119 then
+          match tail with
+          | [] => some (.errorS, .locs loc loc, [])
+          | first :: rest =>
+              if holIsDigit first then
+                let r := readWhile holIsDigit tail []
+                some (.wordS (holNumFromDecString r.1),
+                  .locs loc (nextLoc (r.1.length + 1) loc), r.2)
+              else if first = 120 then
+                let r := readWhile holIsHexDigit tail.tail []
+                some (.wordS (holNumFromHexString r.1),
+                  .locs loc (nextLoc (r.1.length + 2) loc), r.2)
+              else some (.errorS, .locs loc loc, tail)
+        else
+          if str ≠ [] ∧ c = 48 ∧ holHd str = 120 then
+            let r := readWhile holIsHexDigit tail []
+            some (.numberS (Int.ofNat (holNumFromHexString r.1)),
+              .locs loc (nextLoc r.1.length loc), r.2)
+          else
+            let r := readWhile holIsDigit str []
+            some (.numberS (Int.ofNat (holNumFromDecString (c :: r.1))),
+              .locs loc (nextLoc r.1.length loc), r.2)
+      else if c = 126 ∧ str ≠ [] ∧ holIsDigit (holHd str) then
+        let r := readWhile holIsDigit str []
+        some (.numberS (-(Int.ofNat (holNumFromDecString r.1))),
+          .locs loc (nextLoc (r.1.length + 1) loc), r.2)
+      else if c = 39 then
+        let r := readWhile isAlphaNumPrimeChar str [c]
+        some (.otherS r.1, .locs loc (nextLoc (r.1.length - 1) loc), r.2)
+      else if c = 34 then
+        let r := readStringHOL str [] (nextLoc 1 loc)
+        some (r.1, .locs loc r.2.1, r.2.2)
+      else if ([42, 41] : List HolChar).isPrefixOf (c :: str) then
+        some (.errorS, .locs loc (nextLoc 2 loc), tail)
+      else if ([35, 34] : List HolChar).isPrefixOf (c :: str) then
+        let r := readStringHOL tail [] (nextLoc 2 loc)
+        some (mkCharS r.1, .locs loc r.2.1, r.2.2)
+      else if ([35, 40] : List HolChar).isPrefixOf (c :: str) then
+        let r := readFfiCallHOL tail [] (nextLoc 2 loc)
+        some (r.1, .locs loc r.2.1, r.2.2)
+      else if ([40, 42] : List HolChar).isPrefixOf (c :: str) then
+        match _hsc : skipCommentHOL tail 0 (nextLoc 2 loc) with
+        | none => some (.errorS, .locs loc (nextLoc 2 loc), [])
+        | some (rest', loc') => nextSymHOL rest' loc'
+      else if c = 95 then some (.otherS [95], .locs loc loc, str)
+      else
+        let r := readIdentHOL (c :: str) loc []
+        some (r.1, .locs loc r.2.1, r.2.2)
+termination_by str _ => str.length
+decreasing_by
+  all_goals simp_wf
+  all_goals
+    first
+      | omega
+      | (have hle := skipCommentHOL_thm tail 0 (nextLoc 2 loc) loc' rest' _hsc
+         have htail : tail.length ≤ str.length := by
+           have htail_eq : tail = str.tail := rfl
+           rw [htail_eq, List.length_tail]
+           omega
+         omega)
+
+end Flapjack.CakeParser.LexerHOL
