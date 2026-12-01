@@ -34,4 +34,12 @@ theorem memListSize {α : Type} (x : α) (ls : List α) (f : α → Nat) :
     · have := ih hx
       omega
 
+/-- Original `mem_size_lemma` (`fromSexpScript.sml`): a member's weight stays
+    below any bound on the whole list size. -/
+@[hol "cakeml/compiler/parsing/fromSexpScript.sml" "mem_size_lemma"]
+theorem memListSizeHOL_lt {α : Type} (sz : α → Nat) (xs : List α) (N : Nat) (x : α)
+    (bound : listSizeHOL sz xs < N) (mem : x ∈ xs) : sz x < N := by
+  have member := memListSize x xs sz mem
+  omega
+
 end Flapjack
