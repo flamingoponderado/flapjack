@@ -102,6 +102,16 @@ def test : Test → DisplayExpr
   | .compare c => item "Compare" [comparison c]
   | .altCompare c => item "AltCompare" [comparison c]
 
+/-- HOL `opb_to_display_def` (`presLangScript.sml:149`): the comparison
+    operator as a named item.  Untagged for the module's `String`-versus-
+    `mlstring` reason. -/
+def opbToDisplay : Opb → DisplayExpr := comparison
+
+/-- HOL `test_to_display_def` (`presLangScript.sml:195`): the word test as a
+    named item, with `Compare`/`AltCompare` carrying the operator child.
+    Untagged for the module's `String`-versus-`mlstring` reason. -/
+def testToDisplay : Test → DisplayExpr := test
+
 def shift : Shift → DisplayExpr
   | .lsl => .string "Lsl" | .lsr => .string "Lsr"
   | .asr => .string "Asr" | .ror => .string "Ror"
