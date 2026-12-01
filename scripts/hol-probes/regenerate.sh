@@ -10944,6 +10944,7 @@ run_probe misc_typed_probeScript.sml misc_typed_probe.out \
   LOG2_TIMES2_1_typed BIT_11_typed BIT_11_2_typed C_BIT_11_typed \
   INJ_FAPPLY_FUPDATE_typed BIJ_FLOOKUP_MAP_KEYS_typed \
   TOKENS_START_typed TOKENS_END_typed \
+  IN_all_words_typed \
   "$cake_dir/misc/miscScript.sml" \
   "$cake_dir/misc"
 

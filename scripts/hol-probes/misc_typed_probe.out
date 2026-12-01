@@ -333,3 +333,4 @@ INJ_FAPPLY_FUPDATE_typed=INJ (FAPPLY (f :α |-> β)) (FDOM f) (FRANGE f) ∧ (s 
 BIJ_FLOOKUP_MAP_KEYS_typed=BIJ (bij :α -> β) 𝕌(:α) 𝕌(:β) ⇒ FLOOKUP (MAP_KEYS (LINV bij 𝕌(:α)) (f :β |-> γ)) (n :α) = FLOOKUP f (bij n)
 TOKENS_START_typed=∀(l :string) (a :char). TOKENS (λ(x :char). x = a) (STRING a l) = TOKENS (λ(x :char). x = a) l
 TOKENS_END_typed=∀(l :string) (a :char). TOKENS (λ(x :char). x = a) (STRCAT l (STRING a ("" :string))) = TOKENS (λ(x :char). x = a) l
+IN_all_words_typed=(x :α word) ∈ all_words (base :α word) (n :num) ⇔ ∃(i :num). i < n ∧ x = base + (n2w i :α word)

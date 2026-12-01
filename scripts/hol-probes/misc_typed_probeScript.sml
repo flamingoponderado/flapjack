@@ -369,3 +369,4 @@ val _ = emit "INJ_FAPPLY_FUPDATE_typed" "INJ_FAPPLY_FUPDATE";
 val _ = emit "BIJ_FLOOKUP_MAP_KEYS_typed" "BIJ_FLOOKUP_MAP_KEYS";
 val _ = emit "TOKENS_START_typed" "TOKENS_START";
 val _ = emit "TOKENS_END_typed" "TOKENS_END";
+val _ = emit "IN_all_words_typed" "IN_all_words";
