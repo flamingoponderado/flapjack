@@ -158,4 +158,35 @@ theorem asmWriteBytearrayEL {width : Nat} [NeZero width] (a : BitVec width)
           rw [ih (a + 1) j ⟨hj, hlen'⟩]
           simp only [holEl, List.tail_cons]
 
+/-- Original `asm_write_bytearray_unchanged`: an address strictly before the
+start or at/after the written range keeps its old value, provided the write
+does not wrap. -/
+@[hol "cakeml/misc/miscScript.sml" "asm_write_bytearray_unchanged"
+  (words_as_type_indexed_bitvec)]
+theorem asmWriteBytearrayUnchanged {width : Nat} [NeZero width] (a : BitVec width)
+    (bs : List (BitVec 8)) (m : BitVec width → BitVec 8) (z : BitVec 8) (x : BitVec width)
+    (h : (x < a ∨ a + BitVec.ofNat width bs.length ≤ x) ∧
+      a.toNat + bs.length < 2 ^ width ∧ z = m x) :
+    asmWriteBytearrayHOL a bs m x = z := by
+  obtain ⟨hrange, hwrap, hz⟩ := h
+  apply asmWriteBytearrayUnchangedAlt a bs m z x hz
+  rintro ⟨k, hk, he⟩
+  have hklt : k < 2 ^ width := by omega
+  have hknw : a.toNat + k < 2 ^ width := by omega
+  have hnat : (a + BitVec.ofNat width k).toNat = a.toNat + k := by
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hklt, Nat.mod_eq_of_lt hknw]
+  have hnatlen : (a + BitVec.ofNat width bs.length).toNat = a.toNat + bs.length := by
+    have hlenlt : bs.length < 2 ^ width := by omega
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hlenlt, Nat.mod_eq_of_lt hwrap]
+  rcases hrange with hlt | hle
+  · rw [BitVec.lt_def] at hlt
+    have hx : x.toNat = a.toNat + k := by
+      rw [← he, hnat]
+    omega
+  · rw [BitVec.le_def] at hle
+    have hx : x.toNat = a.toNat + k := by
+      rw [← he, hnat]
+    rw [hnatlen] at hle
+    omega
+
 end Flapjack

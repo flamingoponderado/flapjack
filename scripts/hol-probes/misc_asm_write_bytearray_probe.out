@@ -11,3 +11,7 @@ asm_write_bytearray_unchanged_alt_typed=∀(a :α word) (bs :word8 list) (m :α 
 asm_write_bytearray_EL_typed=∀(a :α word) (bs :word8 list) (m :α word -> word8) (x :num).
   x < LENGTH bs ∧ LENGTH bs < dimword (:α) ⇒
   asm_write_bytearray a bs m (a + (n2w x :α word)) = bs❲x❳
+asm_write_bytearray_unchanged_typed=∀(a :α word) (bs :word8 list) (m :α word -> word8) (z :word8).
+  ((x :α word) <₊ a ∨ a + (n2w (LENGTH bs) :α word) ≤₊ x) ∧
+  w2n a + LENGTH bs < dimword (:α) ∧ z = m x ⇒
+  asm_write_bytearray a bs m x = z
