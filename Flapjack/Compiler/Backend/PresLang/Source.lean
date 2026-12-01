@@ -75,6 +75,11 @@ def pattern : Pat → DisplayExpr
 def wordSize : WordSize → DisplayExpr
   | .w8 => .string "W8" | .w64 => .string "W64"
 
+/-- HOL `word_size_to_display_def` (`presLangScript.sml:143`): the word size
+    as a named item.  Untagged for the module's `String`-versus-`mlstring`
+    reason. -/
+def wordSizeToDisplay : WordSize → DisplayExpr := wordSize
+
 private def primType : PrimType → DisplayExpr
   | .boolT => .string "BoolT" | .intT => .string "IntT"
   | .charT => .string "CharT" | .strT => .string "StrT"
