@@ -153,8 +153,8 @@ def holSeqs : List Exp → Exp
   | [] => .con none []
   | x :: xs => .let_ none x (holSeqs xs)
 
-/-- HOL `Apps_def` (`astScript.sml:300`): left-nested `Opapp` applications.
-    Untagged for the same missing-capture reason. -/
+/-- HOL `Apps_def` (`astScript.sml:300`): left-nested `Opapp` applications. -/
+@[hol "cakeml/semantics/astScript.sml" "Apps_def"]
 def holApps (f : Exp) : List Exp → Exp
   | [] => f
   | x :: xs => holApps (.app .opapp [f, x]) xs
@@ -164,5 +164,14 @@ def holApps (f : Exp) : List Exp → Exp
 def holFuns : List VarN → Exp → Exp
   | [], e => e
   | x :: xs, e => .fn x (holFuns xs e)
+
+/-- Original `Apps_append`: appending the argument lists nests the
+applications. -/
+@[hol "cakeml/semantics/proofs/evaluatePropsScript.sml" "Apps_append"]
+theorem holApps_append (xs ys : List Exp) (f : Exp) :
+    holApps f (xs ++ ys) = holApps (holApps f xs) ys := by
+  induction xs generalizing f with
+  | nil => rfl
+  | cons x xs ih => simp [holApps, ih]
 
 end Flapjack.AstHOL

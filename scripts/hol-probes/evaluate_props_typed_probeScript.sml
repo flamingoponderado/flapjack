@@ -17,6 +17,11 @@ fun emit label name =
     NONE => raise Fail (label ^ " is not exported by evaluateProps")
   | SOME (th,_) => show label th;
 
+fun emit_from label thy name =
+  case DB.lookup {Thy=thy,Name=name} of
+    NONE => raise Fail (label ^ " is not exported by " ^ thy)
+  | SOME (th,_) => show label th;
+
 fun dt_label label name =
   let
     fun try n =
@@ -32,6 +37,8 @@ fun dt_label label name =
   end;
 
 val _ = emit "evaluate_nil_typed" "evaluate_nil";
+val _ = emit_from "Apps_def_typed" "ast" "Apps_def";
+val _ = emit "Apps_append_typed" "Apps_append";
 val _ = emit "evaluate_next_type_stamp_mono_typed" "evaluate_next_type_stamp_mono";
 val _ = emit "evaluate_next_exn_stamp_mono_typed" "evaluate_next_exn_stamp_mono";
 val _ = emit "evaluate_refs_length_mono_typed" "evaluate_refs_length_mono";
