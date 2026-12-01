@@ -27,6 +27,11 @@ private def optional (f : α → DisplayExpr) : Option α → DisplayExpr
   | some x => item "some" [f x]
 private def cutsets (s : WordLangCutsetsHOL) : DisplayExpr := .tuple [Data.liveSet s.1, Data.liveSet s.2]
 
+/-- HOL `num_sets_to_display_def` (`presLangScript.sml:1345`): the pair of live
+    sets as a two-element tuple.  Untagged for the module's `String`-versus-
+    `mlstring` reason. -/
+def numSetsToDisplay (s : WordLangCutsetsHOL) : DisplayExpr := cutsets s
+
 /-- Display a store name, including its fixed-width temporary index. -/
 def store : WordStoreHOL → DisplayExpr
   | .nextFree => .string "NextFree" | .endOfHeap => .string "EndOfHeap"
@@ -37,22 +42,30 @@ def store : WordStoreHOL → DisplayExpr
   | .globReal => .string "GlobReal" | .handler => .string "Handler"
   | .genStart => .string "GenStart" | .codeBuffer => .string "CodeBuffer"
   | .codeBufferEnd => .string "CodeBufferEnd" | .bitmapBuffer => .string "BitmapBuffer"
-  | .bitmapBufferEnd => .string "BitmapBufferEnd" | .temp w => item "Temp" [wordToDisplay w]
+  | .bitmapBufferEnd => .string "BitmapBufferEnd" | .temp w => itemWithWord "Temp" w
 
 /-- Display a WordLang expression. -/
 def expression [CakeDisplayWord α] : WordLangExpHOL α → DisplayExpr
-  | .const w => item "Const" [wordToDisplay w]
+  | .const w => itemWithWord "Const" w
   | .var n => item "Var" [number n]
   | .lookup s => item "Lookup" [store s]
   | .load e => item "MemLoad" [expression e]
   | .op o es => item "Op" (Asm.binop o :: es.map expression)
   | .shift s a b => item "Shift" [Source.shift s, expression a, expression b]
 
+/-- HOL `word_exp_to_display_def` (`presLangScript.sml:1314`): the WordLang
+    expression.  Untagged for the module's `String`-versus-`mlstring` reason. -/
+def wordExpToDisplay [CakeDisplayWord α] (e : WordLangExpHOL α) : DisplayExpr := expression e
+
 /-- Flatten nested sequence nodes in execution order. -/
 def seqs (p : WordLangProgHOL α) (tail : List (WordLangProgHOL α)) : List (WordLangProgHOL α) :=
   match p with
   | .seq a b => seqs a (seqs b tail)
   | _ => p :: tail
+
+/-- HOL `word_seqs_def` (`presLangScript.sml:1297`): flatten the nested `Seq`
+    spine into the source-order list. -/
+def wordSeqs (p : WordLangProgHOL α) : List (WordLangProgHOL α) := seqs p []
 
 mutual
 /-- Display a program using the original depth and list fuel semantics. -/
@@ -108,18 +121,38 @@ private def exceptionHandler [CakeDisplayWord α] : Nat → Spt MlString →
       program fuel names p, .string (Clos.attachName names (some l)), number m]]
 end
 
+/-- HOL `word_prog_to_display_def` (`presLangScript.sml:1351`): the WordLang
+    program at the given display fuel.  Untagged for the module's
+    `String`-versus-`mlstring` reason. -/
+def wordProgToDisplay [CakeDisplayWord α] (fuel : Nat) (names : Spt MlString)
+    (p : WordLangProgHOL α) : DisplayExpr :=
+  program fuel names p
+
+/-- HOL `word_fun_to_display_def` (`presLangScript.sml:1456`): a WordLang function
+is its `func` tag, its resolved name, its even-numbered argument registers and its
+body at the original one-billion-step display fuel. -/
+def wordFunToDisplay [CakeDisplayWord α] (names : Spt MlString)
+    (f : Nat × Nat × WordLangProgHOL α) : DisplayExpr :=
+  .tuple [.string "func", .string (Clos.attachName names (some f.1)),
+    tupleNums ((List.range f.2.1).map (2 * ·)), program 1000000000 names f.2.2]
+
 /-- Render functions with even-numbered argument registers and Cake's
 one-billion-step display fuel. -/
 def functions [CakeDisplayWord α] (names : Spt MlString)
     (fs : List (Nat × Nat × WordLangProgHOL α)) : List String :=
-  mapAppendDisplayStrings (fun (n, arity, body) =>
-    displayStrTreeToStrings "\n\n" (displayToStrTree (.tuple [
-      .string "func", .string (Clos.attachName names (some n)),
-      tupleNums ((List.range arity).map (2 * ·)), program 1000000000 names body]))) fs
+  mapAppendDisplayStrings (fun f =>
+    displayStrTreeToStrings "\n\n" (displayToStrTree (wordFunToDisplay names f))) fs
 
 /-- Encode byte-valued display text without UTF-8 expansion. -/
 def functionBytes [CakeDisplayWord α] (names : Spt MlString)
     (fs : List (Nat × Nat × WordLangProgHOL α)) : List HolChar :=
   (functions names fs).flatMap fun fragment => fragment.toList.map (fun c => BitVec.ofNat 8 c.toNat)
+
+/-- HOL `word_to_strs_def` (`presLangScript.sml:1557`): render the WordLang
+    functions with CakeML's two-newline separator.  Untagged for the module's
+    `String`-versus-`mlstring` reason. -/
+def wordToStrs [CakeDisplayWord α] (names : Spt MlString)
+    (fs : List (Nat × Nat × WordLangProgHOL α)) : List String :=
+  functions names fs
 
 end Flapjack.Compiler.Backend.PresLang.Word

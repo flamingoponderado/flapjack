@@ -24,10 +24,19 @@ def binop : BinOp → DisplayExpr
   | .add => .string "Add" | .sub => .string "Sub" | .and => .string "And"
   | .or => .string "Or" | .xor => .string "Xor"
 
+/-- HOL `asm_binop_to_display_def` (`presLangScript.sml:994`): the binary
+    operator as a named item.  Untagged for the module's `String`-versus-
+    `mlstring` reason. -/
+def asmBinopToDisplay : BinOp → DisplayExpr := binop
+
 def comparison : Cmp → DisplayExpr
   | .equal => .string "Equal" | .lower => .string "Lower" | .less => .string "Less"
   | .test => .string "Test" | .notEqual => .string "NotEqual" | .notLower => .string "NotLower"
   | .notLess => .string "NotLess" | .notTest => .string "NotTest"
+
+/-- HOL `asm_cmp_to_display_def` (`presLangScript.sml:1045`): the comparison as
+    a named item.  Untagged for the module's `String`-versus-`mlstring` reason. -/
+def asmCmpToDisplay : Cmp → DisplayExpr := comparison
 
 def memoryOp : WordMemOp → DisplayExpr
   | .load => .string "Load" | .load8 => .string "Load8" | .load16 => .string "Load16"
@@ -36,7 +45,7 @@ def memoryOp : WordMemOp → DisplayExpr
 
 def regImm [CakeDisplayWord α] : WordRegImm α → DisplayExpr
   | .reg n => item "Reg" [number n]
-  | .imm w => item "Imm" [wordToDisplay w]
+  | .imm w => itemWithWord "Imm" w
 
 def address [CakeDisplayWord α] : WordLangAddr α → DisplayExpr
   | .addr n w => item "Addr" [number n, wordToDisplay w]
@@ -84,6 +93,11 @@ def floatingPoint : WordLangFp → DisplayExpr
   | .fpMovFromReg a b c => numbers "FPMovFromReg" [a,b,c]
   | .fpToInt a b => numbers "FPToInt" [a,b] | .fpFromInt a b => numbers "FPFromInt" [a,b]
 
+/-- HOL `asm_fp_to_display_def` (`presLangScript.sml:1057`): the FP instruction
+    as a named item with numbered operands.  Untagged for the module's
+    `String`-versus-`mlstring` reason. -/
+def asmFpToDisplay : WordLangFp → DisplayExpr := floatingPoint
+
 def instruction [CakeDisplayWord α] : WordLangInst α → DisplayExpr
   | .skip => .string "Skip"
   | .const n w => item "Const" [number n, wordToDisplay w]
@@ -91,13 +105,22 @@ def instruction [CakeDisplayWord α] : WordLangInst α → DisplayExpr
   | .mem op n addr => item "Mem" [memoryOp op, number n, address addr]
   | .fp f => item "FP" [floatingPoint f]
 
+/-- HOL `asm_inst_to_display_def` (`presLangScript.sml:1077`): the machine
+    instruction.  Untagged for the module's `String`-versus-`mlstring` reason. -/
+def asmInstToDisplay [CakeDisplayWord α] : WordLangInst α → DisplayExpr := instruction
+
 /-- The original spells the jump-register constructor `JumpReg>`. -/
 def assembly {width : Nat} : AsmData width → DisplayExpr
   | .inst i => instruction i
-  | .jump w => item "Jump" [wordToDisplay w]
+  | .jump w => itemWithWord "Jump" w
   | .jumpCmp c n r w => item "JumpCmp" [comparison c, number n, regImm r, wordToDisplay w]
-  | .call w => item "Call" [wordToDisplay w]
+  | .call w => itemWithWord "Call" w
   | .jumpReg n => item "JumpReg>" [number n]
   | .loc n w => item "Loc" [number n, wordToDisplay w]
+
+/-- HOL `asm_asm_to_display_def` (`presLangScript.sml:1088`): the encoded
+    assembly datum, including jumps, calls and location references.  Untagged
+    for the module's `String`-versus-`mlstring` reason. -/
+def asmAsmToDisplay {width : Nat} : AsmData width → DisplayExpr := assembly
 
 end Flapjack.Compiler.Backend.PresLang.Asm

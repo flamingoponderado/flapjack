@@ -143,6 +143,11 @@ def mapAppendDisplayStrings (render : α → List String) : List α → List Str
   | [] => []
   | value :: values => render value ++ mapAppendDisplayStrings render values
 
+/-- HOL `map_to_append_def` (`presLangScript.sml:1476`): render each element and
+    concatenate the fragments in order. -/
+def mapToAppend (render : α → List String) (xs : List α) : List String :=
+  mapAppendDisplayStrings render xs
+
 def emptyDisplayItem (name : String) : DisplayExpr :=
   .string name
 
@@ -188,6 +193,11 @@ def natToCakeHex (value : Nat) : String :=
 
 def wordToDisplay [CakeDisplayWord α] (value : α) : DisplayExpr :=
   emptyDisplayItem (natToCakeHex (CakeDisplayWord.toNat value))
+
+/-- HOL `item_with_word_def` (`presLangScript.sml:81`): a named item whose only
+    child is the CakeML hexadecimal rendering of the word. -/
+def itemWithWord [CakeDisplayWord α] (name : String) (value : α) : DisplayExpr :=
+  .item none name [wordToDisplay value]
 
 
 /-! The typed output-boundary counterpart of Cake's `any_pan_prog_pp_def`

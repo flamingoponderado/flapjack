@@ -80,6 +80,18 @@ def line (names : Spt MlString) : Line width → DisplayExpr
   | .asm (.shareMem op r addr) _ _ => item "share_mem" [Asm.memoryOp op, number r, Asm.address addr]
   | .labAsm op _ _ _ => operation names op
 
+/-- HOL `lab_asm_to_display_def` (`presLangScript.sml:1255`): the labelled
+    branch or FFI operation.  Untagged for the module's `String`-versus-
+    `mlstring` reason. -/
+def labAsmToDisplay (names : Spt MlString) (op : Operation width) : DisplayExpr :=
+  operation names op
+
+/-- HOL `lab_line_to_display_def` (`presLangScript.sml:1276`): the labelled
+    assembly line, with encoding and location metadata omitted.  Untagged for
+    the same reason. -/
+def labLineToDisplay (names : Spt MlString) (l : Line width) : DisplayExpr :=
+  line names l
+
 /-- HOL `ws_to_display_def` (`presLangScript.sml:1339`): each `(flag, word)`
     pair as a two-element tuple.  Untagged for the module's `String`-versus-
     `mlstring` reason. -/
@@ -89,14 +101,24 @@ def wsToDisplay [CakeDisplayWord α] : List (Bool × α) → List DisplayExpr
       .tuple [.string (if b then "True" else "False"), wordToDisplay x]
         :: wsToDisplay xs
 
+/-- HOL `lab_fun_to_display_def` (`presLangScript.sml:1289`): a section is the
+`List` of its resolved name followed by its rendered lines. -/
+def labFunToDisplay (names : Spt MlString) (sec : Section width) : DisplayExpr :=
+  .list (label names sec.sectionId :: sec.lines.map (line names))
+
 /-- Render sections in order using the original two-newline separator. -/
 def sections (names : Spt MlString) (ss : List (Section width)) : List String :=
   mapAppendDisplayStrings (fun sec =>
-    displayStrTreeToStrings "\n\n" (displayToStrTree
-      (.list (label names sec.sectionId :: sec.lines.map (line names))))) ss
+    displayStrTreeToStrings "\n\n" (displayToStrTree (labFunToDisplay names sec))) ss
 
 /-- Encode byte-valued display characters as original CakeML bytes. -/
 def sectionBytes (names : Spt MlString) (ss : List (Section width)) : List HolChar :=
   (sections names ss).flatMap fun fragment => fragment.toList.map (fun c => BitVec.ofNat 8 c.toNat)
+
+/-- HOL `lab_to_strs_def` (`presLangScript.sml:1571`): render the labelled
+    sections with CakeML's two-newline separator.  Untagged for the module's
+    `String`-versus-`mlstring` reason. -/
+def labToStrs (names : Spt MlString) (ss : List (Section width)) : List String :=
+  sections names ss
 
 end Flapjack.Compiler.Backend.PresLang.Lab

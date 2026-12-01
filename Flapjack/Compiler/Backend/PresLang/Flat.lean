@@ -43,6 +43,11 @@ def constructor : Option (Nat × Option Nat) → DisplayExpr
   | some (c, none) => item "ConIdUntyped" [number c]
   | some (c, some t) => item "ConIdTyped" [number c, number t]
 
+/-- HOL `opt_con_to_display_def` (`presLangScript.sml:420`): the optional
+    constructor identifier as `ConIdNone`/`ConIdUntyped`/`ConIdTyped`.  Untagged
+    for the module's `String`-versus-`mlstring` reason. -/
+def optConToDisplay : Option (Nat × Option Nat) → DisplayExpr := constructor
+
 /-- The original pattern printer omits constructor identifiers. -/
 def pattern : FlatLang.Pat → DisplayExpr
   | .pvar n => item "Pvar" [text n]
@@ -51,6 +56,11 @@ def pattern : FlatLang.Pat → DisplayExpr
   | .pcon _ ps => item "Pcon" (ps.map pattern)
   | .pas p n => item "Pas" [pattern p, text n]
   | .pref p => item "Pref" [pattern p]
+
+/-- HOL `flat_pat_to_display_def` (`presLangScript.sml:427`): the flat pattern,
+    whose `Pcon` case omits the constructor identifier.  Untagged for the
+    module's `String`-versus-`mlstring` reason. -/
+def flatPatToDisplay : FlatLang.Pat → DisplayExpr := pattern
 
 /-- Display flat-language operators with their numeric operands. -/
 def op : FlatLang.Op → DisplayExpr
@@ -62,6 +72,11 @@ def op : FlatLang.Op → DisplayExpr
   | .lenEq n => item "LenEq" [number n]
   | .el n => item "El" [number n]
   | .id => .string "Id"
+
+/-- HOL `flat_op_to_display_def` (`presLangScript.sml:445`): the flat operator
+    with its numeric operands.  Untagged for the module's `String`-versus-
+    `mlstring` reason. -/
+def flatOpToDisplay : FlatLang.Op → DisplayExpr := op
 
 private def optionName : Option MlString → DisplayExpr
   | none => .string "none"
@@ -95,9 +110,18 @@ private def functions : List (MlString × MlString × FlatLang.Exp) → List Dis
 termination_by xs => sizeOf xs
 end
 
+/-- HOL `flat_to_display_def` (`presLangScript.sml:483`): the flat expression.
+    Untagged for the module's `String`-versus-`mlstring` reason. -/
+def flatToDisplay : FlatLang.Exp → DisplayExpr := expression
+
 /-- Render the flat stage using CakeML's per-expression separators. -/
 def expressions (es : List FlatLang.Exp) : List String :=
   mapAppendDisplayStrings (fun e => displayStrTreeToStrings "\n\n" (displayToStrTree (expression e))) es
+
+/-- HOL `flat_to_strs_def` (`presLangScript.sml:1488`): render the flat
+    expressions with CakeML's two-newline separator.  Untagged for the module's
+    `String`-versus-`mlstring` reason. -/
+def flatToStrs (es : List FlatLang.Exp) : List String := expressions es
 
 /-- Convert byte-valued display characters back to the original output bytes. -/
 def expressionBytes (es : List FlatLang.Exp) : List HolChar :=

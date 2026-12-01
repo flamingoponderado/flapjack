@@ -56,11 +56,21 @@ private def constPart : ClosLang.ConstPart → DisplayExpr
   | .str s => item "Str" [.string ("\"" ++ Source.byteString s ++ "\"")]
   | .w64 w => item "W64" [wordToDisplay w]
 
+/-- HOL `const_part_to_display_def` (`presLangScript.sml:567`): the constant
+    part, with string constants quoted.  Untagged for the module's
+    `String`-versus-`mlstring` reason. -/
+def constPartToDisplay : ClosLang.ConstPart → DisplayExpr := constPart
+
 private def constant : ClosLang.Const → DisplayExpr
   | .constInt n => item "ConstInt" [integer n]
   | .constCons n cs => item "ConstCons" [number n, .tuple (cs.map constant)]
   | .constStr s => item "ConstStr" [.string ("\"" ++ Source.byteString s ++ "\"")]
   | .constWord64 w => item "ConstWord64" [wordToDisplay w]
+
+/-- HOL `const_to_display_def` (`presLangScript.sml:578`): the constant, with
+    string constants quoted.  Untagged for the module's `String`-versus-
+    `mlstring` reason. -/
+def constToDisplay : ClosLang.Const → DisplayExpr := constant
 
 private def block : ClosLang.BlockOp → DisplayExpr
   | .cons n => item "Cons" [number n] | .elemAt n => item "ElemAt" [number n]
@@ -98,9 +108,37 @@ private def opw : BackendCommon.Opw → DisplayExpr
   | .andw => .string "Andw" | .orw => .string "Orw" | .xor => .string "Xor"
   | .add => .string "Add" | .sub => .string "Sub"
 
-/-- HOL `fp_top_to_display_def` (`presLangScript.sml:137`): the FP top
+/-- HOL `opw_to_display_def` (`presLangScript.sml:159`): the word operator as
+    a named item.  Untagged for the module's `String`-versus-`mlstring` reason. -/
+def opwToDisplay : BackendCommon.Opw → DisplayExpr := opw
+
+/-- HOL `fp_cmp_to_display_def` (`presLangScript.sml:113`): the FP comparison
     operator as a named item.  Untagged for the module's `String`-versus-
     `mlstring` reason. -/
+def fpCmpToDisplay : FpCmp → DisplayExpr
+  | .less => .string "FP_Less"
+  | .lessEqual => .string "FP_LessEqual"
+  | .greater => .string "FP_Greater"
+  | .greaterEqual => .string "FP_GreaterEqual"
+  | .equal => .string "FP_Equal"
+
+/-- HOL `fp_uop_to_display_def` (`presLangScript.sml:122`): the FP unary
+    operator as a named item.  Untagged for the same reason. -/
+def fpUopToDisplay : FpUop → DisplayExpr
+  | .abs => .string "FP_Abs"
+  | .neg => .string "FP_Neg"
+  | .sqrt => .string "FP_Sqrt"
+
+/-- HOL `fp_bop_to_display_def` (`presLangScript.sml:129`): the FP binary
+    operator as a named item.  Untagged for the same reason. -/
+def fpBopToDisplay : FpBop → DisplayExpr
+  | .add => .string "FP_Add"
+  | .sub => .string "FP_Sub"
+  | .mul => .string "FP_Mul"
+  | .div => .string "FP_Div"
+
+/-- HOL `fp_top_to_display_def` (`presLangScript.sml:137`): the FP top
+    operator as a named item.  Untagged for the same reason. -/
 def fpTopToDisplay : FpTop → DisplayExpr
   | .fma => .string "FP_Fma"
 
@@ -110,13 +148,10 @@ private def wordOp : ClosLang.WordOp → DisplayExpr
   | .wordTest w t => item "WordTest" [Source.wordSize w, Source.test t]
   | .wordFromInt => .string "WordFromInt" | .wordToInt => .string "WordToInt"
   | .wordFromWord b => item "WordFromWord" [boolean b]
-  | .fpCmp .less => .string "FP_Less" | .fpCmp .lessEqual => .string "FP_LessEqual"
-  | .fpCmp .greater => .string "FP_Greater" | .fpCmp .greaterEqual => .string "FP_GreaterEqual"
-  | .fpCmp .equal => .string "FP_Equal" | .fpUop .abs => .string "FP_Abs"
-  | .fpUop .neg => .string "FP_Neg" | .fpUop .sqrt => .string "FP_Sqrt"
-  | .fpBop .add => .string "FP_Add" | .fpBop .sub => .string "FP_Sub"
-  | .fpBop .mul => .string "FP_Mul" | .fpBop .div => .string "FP_Div"
-  | .fpTop .fma => .string "FP_Fma"
+  | .fpCmp c => fpCmpToDisplay c
+  | .fpUop o => fpUopToDisplay o
+  | .fpBop o => fpBopToDisplay o
+  | .fpTop o => fpTopToDisplay o
 
 /-- Display all closure operators, including names for known labels. -/
 def op (names : Spt MlString) : ClosLang.Op → DisplayExpr
@@ -127,6 +162,12 @@ def op (names : Spt MlString) : ClosLang.Op → DisplayExpr
   | .label n => item "Label" [.string (attachName names (some n))]
   | .ffi s => item "FFI" [text s] | .intOp i => intOp i | .wordOp w => wordOp w
   | .install => .string "Install" | .thunkOp t => Source.thunk t
+
+/-- HOL `clos_op_to_display_def` (`presLangScript.sml:594`): the closure
+    operator, with labels resolved through the name table.  Untagged for the
+    module's `String`-versus-`mlstring` reason. -/
+def closOpToDisplay (names : Spt MlString) (o : ClosLang.Op) : DisplayExpr :=
+  op names o
 
 mutual
 /-- Render closure expressions with the original de Bruijn naming rules. -/
@@ -163,16 +204,32 @@ private def recursiveBindings (names : Spt MlString) (height index len : Nat) :
 termination_by es => sizeOf es
 end
 
+/-- HOL `clos_to_display_def` (`presLangScript.sml:690`): the closure expression
+    at the given height.  Untagged for the module's `String`-versus-`mlstring`
+    reason. -/
+def closToDisplay (names : Spt MlString) (height : Nat) (e : ClosLang.Exp) : DisplayExpr :=
+  expression names height e
+
+/-- HOL `clos_dec_to_display_def` (`presLangScript.sml:761`): a declaration is
+its `dec` tag followed by the expression at height 0. -/
+def closDecToDisplay (names : Spt MlString) (dec : ClosLang.Exp) : DisplayExpr :=
+  .tuple [.string "dec", expression names 0 dec]
+
+/-- HOL `clos_fun_to_display_def` (`presLangScript.sml:753`): a named function is
+its `func` tag, its resolved name, the reversed argument names and the body at the
+argument arity. -/
+def closFunToDisplay (names : Spt MlString) (f : Nat × Nat × ClosLang.Exp) : DisplayExpr :=
+  .tuple [.string "func", .string (attachName names (some f.1)),
+    .tuple ((List.range f.2.1).reverse.map varDisplay), expression names f.2.1 f.2.2]
+
 private def render (e : DisplayExpr) : List String :=
   displayStrTreeToStrings "\n\n" (displayToStrTree e)
 
 /-- Render closure declarations and named functions in original order. -/
 def programs (names : Spt MlString) (decls : List ClosLang.Exp)
     (functions : List (Nat × Nat × ClosLang.Exp)) : List String :=
-  mapAppendDisplayStrings (fun e => render (.tuple [.string "dec", expression names 0 e])) decls ++
-  mapAppendDisplayStrings (fun (n, arity, body) => render (.tuple [
-    .string "func", .string (attachName names (some n)),
-    .tuple ((List.range arity).reverse.map varDisplay), expression names arity body])) functions
+  mapAppendDisplayStrings (fun e => render (closDecToDisplay names e)) decls ++
+  mapAppendDisplayStrings (fun f => render (closFunToDisplay names f)) functions
 
 /-- Convert byte-valued display characters back to the original output bytes. -/
 def programBytes (names : Spt MlString) (decls : List ClosLang.Exp)
@@ -186,5 +243,12 @@ def sourcePrograms (decls : List ClosLang.Exp)
     (functions : List (Nat × Nat × ClosLang.Exp)) : List String :=
   let names := ClosToBvl.getSrcNames (decls ++ functions.map (fun (_, _, body) => body)) .ln
   programs names decls functions
+
+/-- HOL `clos_to_strs_def` (`presLangScript.sml:1495`): compute the source-name
+    table, then render declarations followed by functions.  Untagged for the
+    module's `String`-versus-`mlstring` reason. -/
+def closToStrs (decls : List ClosLang.Exp)
+    (functions : List (Nat × Nat × ClosLang.Exp)) : List String :=
+  sourcePrograms decls functions
 
 end Flapjack.Compiler.Backend.PresLang.Clos

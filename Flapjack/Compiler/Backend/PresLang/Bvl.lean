@@ -41,15 +41,31 @@ private def bindings (names : Spt MlString) (height index : Nat) : List Bvl.Exp 
 termination_by es => sizeOf es
 end
 
+/-- HOL `bvl_to_display_def` (`presLangScript.sml:776`): the BVL expression.
+    Untagged for the module's `String`-versus-`mlstring` reason. -/
+def bvlToDisplay (names : Spt MlString) (height : Nat) (e : Bvl.Exp) : DisplayExpr :=
+  expression names height e
+
+/-- HOL `bvl_fun_to_display_def` (`presLangScript.sml:819`): a BVL function is
+its `func` tag, its resolved name, the reversed argument names and the body at the
+argument arity. -/
+def bvlFunToDisplay (names : Spt MlString) (f : Nat × Nat × Bvl.Exp) : DisplayExpr :=
+  .tuple [.string "func", .string (Clos.attachName names (some f.1)),
+    .tuple ((List.range f.2.1).reverse.map varDisplay), expression names f.2.1 f.2.2]
+
 /-- Render BVL functions in input order using the original label table. -/
 def programs (names : Spt MlString) (functions : List (Nat × Nat × Bvl.Exp)) : List String :=
-  mapAppendDisplayStrings (fun (n, arity, body) =>
-    displayStrTreeToStrings "\n\n" (displayToStrTree (.tuple [
-      .string "func", .string (Clos.attachName names (some n)),
-      .tuple ((List.range arity).reverse.map varDisplay), expression names arity body]))) functions
+  mapAppendDisplayStrings (fun f =>
+    displayStrTreeToStrings "\n\n" (displayToStrTree (bvlFunToDisplay names f))) functions
 
 /-- Encode the byte-valued display text without UTF-8 expansion. -/
 def programBytes (names : Spt MlString) (functions : List (Nat × Nat × Bvl.Exp)) : List HolChar :=
   (programs names functions).flatMap fun fragment => fragment.toList.map (fun c => BitVec.ofNat 8 c.toNat)
+
+/-- HOL `bvl_to_strs_def` (`presLangScript.sml:1506`): render the BVL functions
+    with CakeML's two-newline separator.  Untagged for the module's
+    `String`-versus-`mlstring` reason. -/
+def bvlToStrs (names : Spt MlString) (fs : List (Nat × Nat × Bvl.Exp)) : List String :=
+  programs names fs
 
 end Flapjack.Compiler.Backend.PresLang.Bvl

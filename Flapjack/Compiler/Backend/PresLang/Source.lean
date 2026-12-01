@@ -67,6 +67,11 @@ def ident : Ident MlString MlString → DisplayExpr
   | .short n => item "Short" [text n]
   | .long n i => item "Long" [text n, ident i]
 
+/-- HOL `id_to_display_def` (`presLangScript.sml:289`): the identifier as a
+    named item, `Long` nesting its qualifier.  Untagged for the module's
+    `String`-versus-`mlstring` reason. -/
+def idToDisplay : Ident MlString MlString → DisplayExpr := ident
+
 def integerText (i : Int) : String :=
   if i < 0 then "~" ++ toString i.natAbs else toString i
 
@@ -79,6 +84,11 @@ def literal : Lit → DisplayExpr
   | .word64 w => item "Word64" [wordToDisplay w]
   | .float64 w => item "Float64" [wordToDisplay w]
 
+/-- HOL `lit_to_display_def` (`presLangScript.sml:85`): the literal as a named
+    item, words rendered by `word_to_display`.  Untagged for the module's
+    `String`-versus-`mlstring` reason. -/
+def litToDisplay : Lit → DisplayExpr := literal
+
 /-- Display a source type annotation. CakeML labels the `Atapp` case
 `Attup`; this seemingly surprising spelling is intentional. -/
 def astType : AstT → DisplayExpr
@@ -86,6 +96,10 @@ def astType : AstT → DisplayExpr
   | .atfun a b => item "Atfun" [astType a, astType b]
   | .attup ts => item "Attup" [.tuple (ts.map astType)]
   | .atapp ts id => item "Attup" [.tuple (ts.map astType), ident id]
+
+/-- HOL `ast_t_to_display_def` (`presLangScript.sml:296`): the source type
+    annotation.  Untagged for the module's `String`-versus-`mlstring` reason. -/
+def astTToDisplay : AstT → DisplayExpr := astType
 
 /-- Display a source pattern and its nested constructor arguments. -/
 def pattern : Pat → DisplayExpr
@@ -97,6 +111,10 @@ def pattern : Pat → DisplayExpr
   | .pref p => item "Pref" [pattern p]
   | .ptannot p t => item "Ptannot" [pattern p, astType t]
 
+/-- HOL `pat_to_display_def` (`presLangScript.sml:311`): the source pattern.
+    Untagged for the module's `String`-versus-`mlstring` reason. -/
+def patToDisplay : Pat → DisplayExpr := pattern
+
 def wordSize : WordSize → DisplayExpr
   | .w8 => .string "W8" | .w64 => .string "W64"
 
@@ -105,18 +123,28 @@ def wordSize : WordSize → DisplayExpr
     reason. -/
 def wordSizeToDisplay : WordSize → DisplayExpr := wordSize
 
-private def primType : PrimType → DisplayExpr
+/-- HOL `prim_type_to_display_def` (`presLangScript.sml:217`): the primitive
+    type as a named item.  Untagged for the module's `String`-versus-`mlstring`
+    reason. -/
+def primTypeToDisplay : PrimType → DisplayExpr
   | .boolT => .string "BoolT" | .intT => .string "IntT"
   | .charT => .string "CharT" | .strT => .string "StrT"
   | .float64T => .string "Float64T"
   | .wordT .w8 => .string "WordT_W8" | .wordT .w64 => .string "WordT_W64"
 
-private def arithmetic : Arith → DisplayExpr
+private def primType : PrimType → DisplayExpr := primTypeToDisplay
+
+/-- HOL `arith_to_display_def` (`presLangScript.sml:201`): the arithmetic
+    operator as a named item.  Untagged for the module's `String`-versus-
+    `mlstring` reason. -/
+def arithToDisplay : Arith → DisplayExpr
   | .add => .string "Add" | .sub => .string "Sub" | .mul => .string "Mul"
   | .div => .string "Div" | .mod => .string "Mod" | .neg => .string "Neg"
   | .and => .string "And" | .xor => .string "Xor" | .or => .string "Or"
   | .not => .string "Not" | .abs => .string "Abs" | .sqrt => .string "Sqrt"
   | .fma => .string "FMA"
+
+private def arithmetic : Arith → DisplayExpr := arithToDisplay
 
 def comparison : Opb → DisplayExpr
   | .lt => .string "Lt" | .gt => .string "Gt"
@@ -141,6 +169,10 @@ def shift : Shift → DisplayExpr
   | .lsl => .string "Lsl" | .lsr => .string "Lsr"
   | .asr => .string "Asr" | .ror => .string "Ror"
 
+/-- HOL `shift_to_display_def` (`presLangScript.sml:171`): the shift as a
+    named item.  Untagged for the module's `String`-versus-`mlstring` reason. -/
+def shiftToDisplay : Shift → DisplayExpr := shift
+
 /-- HOL `thunk_mode_to_display_def` (`presLangScript.sml:181`): the thunk
     evaluation mode as a named item.  Untagged for the module's `String`-versus-
     `mlstring` reason. -/
@@ -153,6 +185,11 @@ def thunk : ThunkOp → DisplayExpr
   | .allocThunk m => item "AllocThunk" [thunkMode m]
   | .updateThunk m => item "UpdateThunk" [thunkMode m]
   | .forceThunk => .string "ForceThunk"
+
+/-- HOL `thunk_op_to_display_def` (`presLangScript.sml:187`): the thunk
+    operation as a named item.  Untagged for the module's `String`-versus-
+    `mlstring` reason. -/
+def thunkOpToDisplay : ThunkOp → DisplayExpr := thunk
 
 /-- Display source primitives using the original explorer's spellings. -/
 def op : Op → DisplayExpr
@@ -218,6 +255,10 @@ private def functions : List (VarN × VarN × AstHOL.Exp) → List DisplayExpr
 termination_by xs => sizeOf xs
 end
 
+/-- HOL `exp_to_display_def` (`presLangScript.sml:331`): the source expression.
+    Untagged for the module's `String`-versus-`mlstring` reason. -/
+def expToDisplay : AstHOL.Exp → DisplayExpr := expression
+
 /-- Display source declarations, ignoring location annotations as in CakeML. -/
 def declaration : Dec → DisplayExpr
   | .dlet _ p e => item "Dlet" [pattern p, expression e]
@@ -231,10 +272,20 @@ def declaration : Dec → DisplayExpr
   | .dlocal xs ys => item "Dlocal" [.tuple (xs.map declaration), .tuple (ys.map declaration)]
   | .denv n => item "Denv" [text n]
 
+/-- HOL `source_to_display_dec_def` (`presLangScript.sml:381`): the source
+    declaration, ignoring location annotations.  Untagged for the module's
+    `String`-versus-`mlstring` reason. -/
+def sourceToDisplayDec : Dec → DisplayExpr := declaration
+
 /-- Source-stage output fragments. Non-ASCII HOL bytes are represented by
 characters with the same numeric values. -/
 def declarations (ds : List Dec) : List String :=
   mapAppendDisplayStrings (fun d => displayStrTreeToStrings "\n\n" (displayToStrTree (declaration d))) ds
+
+/-- HOL `source_to_strs_def` (`presLangScript.sml:1481`): render the source
+    declarations with CakeML's two-newline separator.  Untagged for the module's
+    `String`-versus-`mlstring` reason. -/
+def sourceToStrs (ds : List Dec) : List String := declarations ds
 
 /-- Encode the source-stage fragments as CakeML bytes. The display conversion
 above introduces only ASCII characters and scalar values obtained from HOL

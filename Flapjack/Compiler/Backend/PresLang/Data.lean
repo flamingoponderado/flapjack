@@ -77,12 +77,21 @@ def liveSet (s : NumSet) : DisplayExpr :=
   let keys := ((sptToAList s).map Prod.fst).mergeSort (· ≤ ·)
   .string ("{" ++ String.intercalate "," (keys.map toString) ++ "}")
 
+/-- HOL `num_set_to_display_def` (`presLangScript.sml:898`): the live set as a
+    brace-delimited string.  Untagged for the module's `String`-versus-`mlstring`
+    reason. -/
+def numSetToDisplay (s : NumSet) : DisplayExpr := liveSet s
+
 /-- Flatten nested sequences in source order, using an accumulator so that
 deeply nested programs do not require repeated list concatenation. -/
 def seqs (p : DataLang.Prog) (tail : List DataLang.Prog) : List DataLang.Prog :=
   match p with
   | .seq a b => seqs a (seqs b tail)
   | _ => p :: tail
+
+/-- HOL `data_seqs_def` (`presLangScript.sml:905`): flatten the nested `Seq`
+    spine into the source-order list. -/
+def dataSeqs (p : DataLang.Prog) : List DataLang.Prog := seqs p []
 
 private def returns (r : List Nat × NumSet) : DisplayExpr := .tuple [nums r.1, liveSet r.2]
 private def forceReturn (r : Nat × NumSet) : DisplayExpr := .tuple [number r.1, liveSet r.2]
@@ -114,15 +123,32 @@ private def programs : Nat → Spt MlString → List DataLang.Prog → List Disp
   | fuel + 1, names, p :: ps => program fuel names p :: programs fuel names ps
 end
 
+/-- HOL `data_prog_to_display_def` (`presLangScript.sml:927`): the DataLang
+    program at the given display fuel.  Untagged for the module's
+    `String`-versus-`mlstring` reason. -/
+def dataProgToDisplay (fuel : Nat) (names : Spt MlString) (p : DataLang.Prog) : DisplayExpr :=
+  program fuel names p
+
+/-- HOL `data_fun_to_display_def` (`presLangScript.sml:984`): a DataLang function
+is its `func` tag, its resolved name, its argument numbers and its body at the
+original one-billion-step display fuel. -/
+def dataFunToDisplay (names : Spt MlString) (f : Nat × Nat × DataLang.Prog) : DisplayExpr :=
+  .tuple [.string "func", .string (Clos.attachName names (some f.1)),
+    nums (List.range f.2.1), program 1000000000 names f.2.2]
+
 /-- Render DataLang functions using the original one-billion-step display fuel. -/
 def functions (names : Spt MlString) (fs : List (Nat × Nat × DataLang.Prog)) : List String :=
-  mapAppendDisplayStrings (fun (n, arity, body) =>
-    displayStrTreeToStrings "\n\n" (displayToStrTree (.tuple [
-      .string "func", .string (Clos.attachName names (some n)),
-      nums (List.range arity), program 1000000000 names body]))) fs
+  mapAppendDisplayStrings (fun f =>
+    displayStrTreeToStrings "\n\n" (displayToStrTree (dataFunToDisplay names f))) fs
 
 /-- Encode byte-valued display text without UTF-8 expansion. -/
 def functionBytes (names : Spt MlString) (fs : List (Nat × Nat × DataLang.Prog)) : List HolChar :=
   (functions names fs).flatMap fun fragment => fragment.toList.map (fun c => BitVec.ofNat 8 c.toNat)
+
+/-- HOL `data_to_strs_def` (`presLangScript.sml:1540`): render the DataLang
+    functions with CakeML's two-newline separator.  Untagged for the module's
+    `String`-versus-`mlstring` reason. -/
+def dataToStrs (names : Spt MlString) (fs : List (Nat × Nat × DataLang.Prog)) : List String :=
+  functions names fs
 
 end Flapjack.Compiler.Backend.PresLang.Data

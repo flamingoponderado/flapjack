@@ -38,13 +38,21 @@ def store : StackLang.StoreName → DisplayExpr
   | .globReal => .string "GlobReal" | .handler => .string "Handler"
   | .genStart => .string "GenStart" | .codeBuffer => .string "CodeBuffer"
   | .codeBufferEnd => .string "CodeBufferEnd" | .bitmapBuffer => .string "BitmapBuffer"
-  | .bitmapBufferEnd => .string "BitmapBufferEnd" | .temp w => item "Temp" [wordToDisplay w]
+  | .bitmapBufferEnd => .string "BitmapBufferEnd" | .temp w => itemWithWord "Temp" w
+
+/-- HOL `store_name_to_display_def` (`presLangScript.sml:1102`): the stack
+    store name.  Untagged for the module's `String`-versus-`mlstring` reason. -/
+def storeNameToDisplay : StackLang.StoreName → DisplayExpr := store
 
 /-- Flatten nested sequence nodes without repeated concatenation. -/
 def seqs (p : StackLang.ProgM α) (tail : List (StackLang.ProgM α)) : List (StackLang.ProgM α) :=
   match p with
   | .seq a b => seqs a (seqs b tail)
   | _ => p :: tail
+
+/-- HOL `stack_seqs_def` (`presLangScript.sml:1124`): flatten the nested `Seq`
+    spine into the source-order list. -/
+def stackSeqs (p : StackLang.ProgM α) : List (StackLang.ProgM α) := seqs p []
 
 mutual
 /-- Render StackLang, preserving the source's depth and list fuel. -/
@@ -100,14 +108,34 @@ private def programList [CakeDisplayWord α] : Nat → Spt MlString → List (St
   | fuel + 1, names, p :: ps => program fuel names p :: programList fuel names ps
 end
 
+/-- HOL `stack_prog_to_display_def` (`presLangScript.sml:1146`): the StackLang
+    program at the given display fuel.  Untagged for the module's
+    `String`-versus-`mlstring` reason. -/
+def stackProgToDisplay [CakeDisplayWord α] (fuel : Nat) (names : Spt MlString)
+    (p : StackLang.ProgM α) : DisplayExpr :=
+  program fuel names p
+
+/-- HOL `stack_fun_to_display_def` (`presLangScript.sml:1246`): a StackLang
+function is its `func` tag, its resolved name and its body at the original
+one-billion-step display fuel. -/
+def stackFunToDisplay [CakeDisplayWord α] (names : Spt MlString)
+    (f : Nat × StackLang.ProgM α) : DisplayExpr :=
+  .tuple [.string "func", label names f.1, program 1000000000 names f.2]
+
 /-- Render stack functions with CakeML's one-billion-step display fuel. -/
 def functions [CakeDisplayWord α] (names : Spt MlString) (fs : List (Nat × StackLang.ProgM α)) : List String :=
-  mapAppendDisplayStrings (fun (n, body) =>
-    displayStrTreeToStrings "\n\n" (displayToStrTree
-      (.tuple [.string "func", label names n, program 1000000000 names body]))) fs
+  mapAppendDisplayStrings (fun f =>
+    displayStrTreeToStrings "\n\n" (displayToStrTree (stackFunToDisplay names f))) fs
 
 /-- Convert byte-valued display characters to their original bytes. -/
 def functionBytes [CakeDisplayWord α] (names : Spt MlString) (fs : List (Nat × StackLang.ProgM α)) : List HolChar :=
   (functions names fs).flatMap fun fragment => fragment.toList.map (fun c => BitVec.ofNat 8 c.toNat)
+
+/-- HOL `stack_to_strs_def` (`presLangScript.sml:1564`): render the StackLang
+    functions with CakeML's two-newline separator.  Untagged for the module's
+    `String`-versus-`mlstring` reason. -/
+def stackToStrs [CakeDisplayWord α] (names : Spt MlString)
+    (fs : List (Nat × StackLang.ProgM α)) : List String :=
+  functions names fs
 
 end Flapjack.Compiler.Backend.PresLang.Stack
