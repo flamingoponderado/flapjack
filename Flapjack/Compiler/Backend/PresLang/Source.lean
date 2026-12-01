@@ -48,6 +48,14 @@ def numToVarn (n : Nat) : MlString := MlString.implode (numToVarnAux n)
     its variable name.  Untagged for the module's `String`-versus-`mlstring`
     reason. -/
 def displayNumAsVarn (n : Nat) : DisplayExpr := text (numToVarn n)
+
+/-- HOL `num_to_varn_list_def` (`presLangScript.sml:553`): the list of variable
+    names `h + n`, `h + n - 1`, …, `h + 1`.  Untagged for the module's
+    `String`-versus-`mlstring` reason. -/
+def numToVarnList (h n : Nat) : List MlString :=
+  if n = 0 then [] else numToVarn (h + n) :: numToVarnList h (n - 1)
+termination_by n
+decreasing_by omega
 private def item (name : String) (children : List DisplayExpr) : DisplayExpr :=
   .item none name children
 private def opt (f : α → DisplayExpr) : Option α → DisplayExpr
