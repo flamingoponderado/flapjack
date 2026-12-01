@@ -33,6 +33,8 @@ val _ = show "mFUPD_HD_def_typed" cmlPtreeConversionTheory.mFUPD_HD_def;
 val _ = show "msetfix_def_typed" cmlPtreeConversionTheory.msetfix_def;
 val _ = show "mpop_anonscope_def_typed" cmlPtreeConversionTheory.mpop_anonscope_def;
 val _ = show "mpop_namedscope_def_typed" cmlPtreeConversionTheory.mpop_namedscope_def;
+val _ = show "ptree_linfix_def_typed" cmlPtreeConversionTheory.ptree_linfix_def;
+val _ = show "Eseq_encode_def_typed" cmlPtreeConversionTheory.Eseq_encode_def;
 
 val _ = show "destTOK_def_typed" tokenUtilsTheory.destTOK_def;
 val _ = show "destLongidT_def_typed" tokenUtilsTheory.destLongidT_def;

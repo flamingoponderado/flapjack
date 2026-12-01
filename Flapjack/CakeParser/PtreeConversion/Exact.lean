@@ -1230,4 +1230,36 @@ def optLannot : Option Misc.Location.Locs → AstHOL.Exp → AstHOL.Exp
   | none, e => e
   | some l, e => .lannot e l
 
+/-- HOL's `mlptree`: the CakeML parse tree with `token` terminals, `MMLnonT`
+nonterminals and `locs` locations. -/
+abbrev Mlptree : Type :=
+  Misc.Grammar.ParseTree CakeParser.Token CakeParser.Nonterminal Misc.Location.Locs
+
+/-- Original `ptree_linfix_def`: collect the operands of a left-associative
+infix chain, checking each operator token and recursing into the front tree.
+Generic in the expression type, as in HOL. -/
+@[hol "cakeml/semantics/cmlPtreeConversionScript.sml" "ptree_linfix_def"]
+def ptreeLinfixHOL {α : Type} (topnt : CakeParser.Nonterminal) (opn : CakeParser.Token)
+    (elnt : Mlptree → Option α) : Mlptree → Option (List α)
+  | .leaf _ => none
+  | .node (rule, _) args =>
+    if rule = .inl topnt then
+      match args with
+      | [pt] => (elnt pt).map fun e => [e]
+      | [x, opPt, pt] =>
+        if tokcheckHOL opPt opn then
+          match ptreeLinfixHOL topnt opn elnt x with
+          | none => none
+          | some front => (elnt pt).map fun last => front ++ [last]
+        else none
+      | _ => none
+    else none
+
+/-- Original `Eseq_encode_def`: fold a list of expressions into nested `Let`s. -/
+@[hol "cakeml/semantics/cmlPtreeConversionScript.sml" "Eseq_encode_def"]
+def eseqEncode : List AstHOL.Exp → Option AstHOL.Exp
+  | [] => none
+  | [e] => some e
+  | e :: body :: rest => (eseqEncode (body :: rest)).map fun b => .let_ none e b
+
 end Flapjack.CakeParser.PtreeConversion.Exact
