@@ -8,6 +8,7 @@ public import Flapjack.Misc.ListEl
 /-! Free de Bruijn variables in closure-language expressions. -/
 namespace Flapjack.Compiler.Backend.ClosProps
 open ClosLang
+open Flapjack.Basis.Pure.MlString
 
 mutual
 
@@ -103,5 +104,45 @@ theorem freeVars_mapIdx {α : Type} [Nonempty α] (l : List α) (x : Nat)
       cases n with
       | zero => exact Or.inl (by simpa [holEl, holHd] using h)
       | succ n => exact Or.inr ⟨n, Nat.succ_lt_succ_iff.mp hn, by simpa [holEl] using h⟩
+
+/-- Original `fv1_thm` (`closPropsScript.sml:501`): the simplifier's form of
+    `fv_def` — the singleton predicate's equations, with the list predicate in
+    the `Let`/`Op`/`App`/`Call` clauses and the recursive-group `EXISTS` form in
+    `Letrec`.  Binder order follows the typed capture clause by clause. -/
+@[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "fv1_thm"]
+theorem freeVar_defs :
+    (∀ (y : Exp) (xs : List Exp) (x : Exp) (n : Nat),
+        freeVars n (x :: y :: xs) ↔ freeVar n x ∨ freeVars n (y :: xs)) ∧
+    (∀ (v0 : BackendCommon.Tra) (v : Nat) (n : Nat),
+        freeVar n (.var v0 v) ↔ n = v) ∧
+    (∀ (x3 x2 x1 : Exp) (v1 : BackendCommon.Tra) (n : Nat),
+        freeVar n (.ifThenElse v1 x1 x2 x3) ↔
+          freeVar n x1 ∨ freeVar n x2 ∨ freeVar n x3) ∧
+    (∀ (xs : List Exp) (x2 : Exp) (v2 : BackendCommon.Tra) (n : Nat),
+        freeVar n (.«let» v2 xs x2) ↔
+          freeVars n xs ∨ freeVar (n + xs.length) x2) ∧
+    (∀ (x1 : Exp) (v3 : BackendCommon.Tra) (n : Nat),
+        freeVar n (.raise v3 x1) ↔ freeVar n x1) ∧
+    (∀ (x1 : Exp) (v4 : BackendCommon.Tra) (n : Nat),
+        freeVar n (.tick v4 x1) ↔ freeVar n x1) ∧
+    (∀ (xs : List Exp) (v5 : BackendCommon.Tra) (op : Op) (n : Nat),
+        freeVar n (.op v5 op xs) ↔ freeVars n xs) ∧
+    (∀ (x2 : List Exp) (x1 : Exp) (v6 : BackendCommon.Tra) (n : Nat)
+        (loc_opt : Option Nat),
+        freeVar n (.app v6 loc_opt x1 x2) ↔ freeVar n x1 ∨ freeVars n x2) ∧
+    (∀ (x1 : Exp) (vs : Option (List Nat)) (v7 : MlString) (num_args : Nat)
+        (n : Nat) (loc : Option Nat),
+        freeVar n (.fn v7 loc vs num_args x1) ↔ freeVar (n + num_args) x1) ∧
+    (∀ (x1 : Exp) (vs : Option (List Nat)) (v8 : List MlString) (n : Nat)
+        (loc : Option Nat) (fns : List (Nat × Exp)),
+        freeVar n (.letrec v8 loc vs fns x1) ↔
+          (∃ entry ∈ fns, freeVar (n + entry.1 + fns.length) entry.2) ∨
+            freeVar (n + fns.length) x1) ∧
+    (∀ (x2 x1 : Exp) (v9 : BackendCommon.Tra) (n : Nat),
+        freeVar n (.handle v9 x1 x2) ↔ freeVar n x1 ∨ freeVar (n + 1) x2) ∧
+    (∀ (xs : List Exp) (v10 : BackendCommon.Tra) (ticks : Nat) (n : Nat)
+        (dest : Nat),
+        freeVar n (.call v10 ticks dest xs) ↔ freeVars n xs) := by
+  simp [freeVar, freeVars, freeVarExp, freeVarFuns_exists]
 
 end Flapjack.Compiler.Backend.ClosProps
