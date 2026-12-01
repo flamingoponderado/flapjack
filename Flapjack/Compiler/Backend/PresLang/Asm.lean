@@ -46,10 +46,31 @@ def arithmetic [CakeDisplayWord α] : WordLangArith α → DisplayExpr
   | .shift op d s r => item "Shift" [Source.shift op, number d, number s, regImm r]
   | .div a b c => numbers "Div" [a,b,c]
   | .longMul a b c d => numbers "LongMul" [a,b,c,d]
+
   | .longDiv a b c d e => numbers "LongDiv" [a,b,c,d,e]
   | .addCarry a b c d => numbers "AddCarry" [a,b,c,d]
   | .addOverflow a b c d => numbers "AddOverflow" [a,b,c,d]
   | .subOverflow a b c d => numbers "SubOverflow" [a,b,c,d]
+
+/-- HOL `asm_reg_imm_to_display_def` (`presLangScript.sml:1003`): a register or
+    immediate operand.  Untagged for the module's `String`-versus-`mlstring`
+    reason. -/
+def asmRegImmToDisplay [CakeDisplayWord α] : WordRegImm α → DisplayExpr :=
+  regImm
+
+/-- HOL `asm_addr_to_display_def` (`presLangScript.sml:1027`): an address as a
+    register plus a word. -/
+def asmAddrToDisplay [CakeDisplayWord α] : WordLangAddr α → DisplayExpr :=
+  address
+
+/-- HOL `asm_arith_to_display_def` (`presLangScript.sml:1009`): an arithmetic
+    operation. -/
+def asmArithToDisplay [CakeDisplayWord α] : WordLangArith α → DisplayExpr :=
+  arithmetic
+
+/-- HOL `asm_memop_to_display_def` (`presLangScript.sml:1033`): a memory
+    operation. -/
+def asmMemOpToDisplay : WordMemOp → DisplayExpr := memoryOp
 
 def floatingPoint : WordLangFp → DisplayExpr
   | .fpLess a b c => numbers "FPLess" [a,b,c]
