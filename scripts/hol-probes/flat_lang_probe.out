@@ -11,3 +11,10 @@ SmartIf_def_typed=∀(t :tra) (e :exp) (p :exp) (q :exp). SmartIf t e p q = case
 false_tag_def_typed=false_tag = (0 :num)
 true_tag_def_typed=true_tag = (1 :num)
 bool_to_tag_def_typed=∀(b :bool). bool_to_tag b = if b then true_tag else false_tag
+exp6_size_typed=exp6_size (xs :exp list) = LENGTH xs + (SUM (MAP exp_size xs) :num)
+exp1_size_typed=exp1_size (xs :(mlstring # mlstring # exp) list) = LENGTH xs + (SUM (MAP exp2_size xs) :num)
+exp3_size_typed=exp3_size (xs :(pat # exp) list) = LENGTH xs + (SUM (MAP exp5_size xs) :num)
+exp6_size_APPEND_typed=exp6_size ((e :exp list) ++ (e2 :exp list)) = exp6_size e + exp6_size e2
+exp6_size_REVERSE_typed=exp6_size (REVERSE (es :exp list)) = exp6_size es
+exp_size_MAP_typed=(∀(xs :(pat # exp) list). exp6_size (MAP (SND :pat # exp -> exp) xs) < exp3_size xs + (1 :num)) ∧ ∀(xs :(mlstring # mlstring # exp) list). exp6_size (MAP ((SND :mlstring # exp -> exp) ∘ (SND :mlstring # mlstring # exp -> mlstring # exp)) xs) < exp1_size xs + (1 :num)
+exp_size_MEM_typed=(∀(xs :exp list) (x :exp). MEM x xs ⇒ exp_size x < exp6_size xs) ∧ (∀(xs :(mlstring # mlstring # exp) list) (x :mlstring # mlstring # exp). MEM x xs ⇒ exp_size (SND (SND x)) < exp1_size xs) ∧ ∀(xs :(pat # exp) list) (x :pat # exp). MEM x xs ⇒ exp_size (SND x) < exp3_size xs

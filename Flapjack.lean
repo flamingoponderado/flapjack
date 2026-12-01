@@ -2099,6 +2099,7 @@ import Flapjack.Compiler.Backend.BackendCommon.Trace
 import Flapjack.Compiler.Backend.BackendCommon.BoolTags
 import Flapjack.Compiler.Backend.FlatLang
 import Flapjack.Compiler.Backend.FlatLang.GeneratedSize
+import Flapjack.Compiler.Backend.FlatLang.SizeLemmas
 import Flapjack.NamespaceHOL
 import Flapjack.Compiler.Backend.PresLang.Config
 import Flapjack.Compiler.Backend.PresLang.Source

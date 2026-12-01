@@ -21,3 +21,12 @@ val _ = if null (hyp (true_tag_def)) then () else raise Fail "hypotheses: true_t
 val _ = (print "true_tag_def_typed="; Lib.with_flag (Globals.show_types,true) print_term (concl (true_tag_def)); print "\n");
 val _ = if null (hyp (bool_to_tag_def)) then () else raise Fail "hypotheses: bool_to_tag_def";
 val _ = (print "bool_to_tag_def_typed="; Lib.with_flag (Globals.show_types,true) print_term (concl (bool_to_tag_def)); print "\n");
+fun show_size_thm label th = (print (label ^ "=");
+  Lib.with_flag (Globals.show_types,true) print_term (concl th); print "\n");
+val _ = show_size_thm "exp6_size_typed" flatLangTheory.exp6_size;
+val _ = show_size_thm "exp1_size_typed" flatLangTheory.exp1_size;
+val _ = show_size_thm "exp3_size_typed" flatLangTheory.exp3_size;
+val _ = show_size_thm "exp6_size_APPEND_typed" flatLangTheory.exp6_size_APPEND;
+val _ = show_size_thm "exp6_size_REVERSE_typed" flatLangTheory.exp6_size_REVERSE;
+val _ = show_size_thm "exp_size_MAP_typed" flatLangTheory.exp_size_MAP;
+val _ = show_size_thm "exp_size_MEM_typed" flatLangTheory.exp_size_MEM;
