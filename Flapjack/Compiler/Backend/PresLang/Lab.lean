@@ -80,6 +80,15 @@ def line (names : Spt MlString) : Line width → DisplayExpr
   | .asm (.shareMem op r addr) _ _ => item "share_mem" [Asm.memoryOp op, number r, Asm.address addr]
   | .labAsm op _ _ _ => operation names op
 
+/-- HOL `ws_to_display_def` (`presLangScript.sml:1339`): each `(flag, word)`
+    pair as a two-element tuple.  Untagged for the module's `String`-versus-
+    `mlstring` reason. -/
+def wsToDisplay [CakeDisplayWord α] : List (Bool × α) → List DisplayExpr
+  | [] => []
+  | (b, x) :: xs =>
+      .tuple [.string (if b then "True" else "False"), wordToDisplay x]
+        :: wsToDisplay xs
+
 /-- Render sections in order using the original two-newline separator. -/
 def sections (names : Spt MlString) (ss : List (Section width)) : List String :=
   mapAppendDisplayStrings (fun sec =>
