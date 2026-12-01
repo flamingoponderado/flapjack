@@ -15,3 +15,4 @@ val _ = show_thm "asm_write_bytearray_id_typed" miscTheory.asm_write_bytearray_i
 val _ = show_thm "asm_write_bytearray_unchanged_alt_typed" miscTheory.asm_write_bytearray_unchanged_alt;
 val _ = show_thm "asm_write_bytearray_EL_typed" miscTheory.asm_write_bytearray_EL;
 val _ = show_thm "asm_write_bytearray_unchanged_typed" miscTheory.asm_write_bytearray_unchanged;
+val _ = show_thm "asm_write_bytearray_append_typed" miscTheory.asm_write_bytearray_append;

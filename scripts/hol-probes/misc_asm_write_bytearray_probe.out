@@ -15,3 +15,8 @@ asm_write_bytearray_unchanged_typed=∀(a :α word) (bs :word8 list) (m :α word
   ((x :α word) <₊ a ∨ a + (n2w (LENGTH bs) :α word) ≤₊ x) ∧
   w2n a + LENGTH bs < dimword (:α) ∧ z = m x ⇒
   asm_write_bytearray a bs m x = z
+asm_write_bytearray_append_typed=∀(a :α word) (l1 :word8 list) (l2 :word8 list) (m :α word -> word8).
+  w2n a + LENGTH l1 + LENGTH l2 < dimword (:α) ⇒
+  asm_write_bytearray a (l1 ++ l2) m =
+  asm_write_bytearray (a + (n2w (LENGTH l1) :α word)) l2
+    (asm_write_bytearray a l1 m)
