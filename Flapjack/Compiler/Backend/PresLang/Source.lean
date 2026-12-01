@@ -31,6 +31,23 @@ def byteString (s : MlString) : String :=
   String.ofList (s.explode.map (fun b => Char.ofNat b.toNat))
 
 private def text (s : MlString) : DisplayExpr := .string (byteString s)
+
+/-- HOL `num_to_varn_aux_def` (`presLangScript.sml:537`): the base-26 variable
+    name for a number, as a character list. -/
+def numToVarnAux (n : Nat) : List HolChar :=
+  if n < 26 then [BitVec.ofNat 8 (97 + n)]
+  else numToVarnAux ((n / 26) - 1) ++ [BitVec.ofNat 8 (97 + (n % 26))]
+termination_by n
+decreasing_by omega
+
+/-- HOL `num_to_varn_def` (`presLangScript.sml:545`): the variable name for a
+    number.  Untagged for the module's `String`-versus-`mlstring` reason. -/
+def numToVarn (n : Nat) : MlString := MlString.implode (numToVarnAux n)
+
+/-- HOL `display_num_as_varn_def` (`presLangScript.sml:549`): a number shown as
+    its variable name.  Untagged for the module's `String`-versus-`mlstring`
+    reason. -/
+def displayNumAsVarn (n : Nat) : DisplayExpr := text (numToVarn n)
 private def item (name : String) (children : List DisplayExpr) : DisplayExpr :=
   .item none name children
 private def opt (f : α → DisplayExpr) : Option α → DisplayExpr
