@@ -13236,3 +13236,8 @@ run_probe pan_common_props_subspt_typed_probeScript.sml pan_common_props_subspt_
   subspt_same_insert_cancel_typed \
   "$cake_dir/pancake/semantics/pan_commonPropsScript.sml" \
   "$cake_dir/pancake/semantics"
+
+run_probe pan_common_props_remainder_typed_probeScript.sml pan_common_props_remainder_typed_probe.out \
+  map_flookup_fupdate_zip_not_mem_typed lookup_some_el_typed \
+  "$cake_dir/pancake/semantics/pan_commonPropsScript.sml" \
+  "$cake_dir/pancake/semantics"

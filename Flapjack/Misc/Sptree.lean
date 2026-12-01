@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.HolRef
+public import Flapjack.Misc.ListEl
 
 @[expose] public section
 
@@ -1468,6 +1469,22 @@ theorem sptAListLookup_mem {α : Type} (key : Nat) (entries : List (Nat × α))
       · have htail : sptAListLookup key entries = some value := by
           simpa [sptAListLookup, hkey] using hlookup
         exact List.mem_cons_of_mem _ (ih htail)
+
+/-- Original `lookup_some_el` (`pan_commonPropsScript.sml`): a successful
+    sparse-tree lookup through `fromAList` is an indexed element of the
+    association list.  HOL's total `EL` is the reviewed `holEl`. -/
+@[hol "cakeml/pancake/semantics/pan_commonPropsScript.sml" "lookup_some_el"
+  (total_function_inhabitants := [α])]
+theorem sptLookup_sptFromAList_some_el {α : Type} [Nonempty α]
+    (xs : List (Nat × α)) (n : Nat) (x : α)
+    (h : sptLookup n (sptFromAList xs) = some x) :
+    ∃ m, m < xs.length ∧ holEl m xs = (n, x) := by
+  rw [sptLookup_sptFromAList] at h
+  have hmem : (n, x) ∈ xs := sptAListLookup_mem n xs x h
+  obtain ⟨m, hm, hget⟩ := List.mem_iff_getElem.mp hmem
+  exact ⟨m, hm, by
+    rw [holEl_eq_getElem m xs hm]
+    exact hget⟩
 
 /-- External HOL-library lookup/fromAList/toAList observation on the exact
 unrestricted Spt carrier. sptFoldi_mem_address and sptFoldi_lookup_mem establish

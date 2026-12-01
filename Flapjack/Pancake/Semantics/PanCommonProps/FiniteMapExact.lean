@@ -812,4 +812,35 @@ theorem fmMultiUpdateExactHOL {α β : Type} [DecidableEq α]
   rw [hMself]
   exact FUPDATE_LIST_HOL_idem _ (xs.zip ys)
 
+/-- Canonical standalone-map witness for the exact
+    `map_flookup_fupdate_zip_not_mem` parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_mapFlookupFupdateZipNotMem_f
+    {α β : Type} (f : HolFiniteMapExact α β) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup f) f.finiteSupport = f := by
+  cases f
+  rfl
+
+/-- Exact statement of HOL `pan_commonProps$map_flookup_fupdate_zip_not_mem`
+    (`pan_commonPropsScript.sml`).  The typed capture gives
+    `∀(xs :α list) (ys :α list) (f :α |-> β) (n :γ). distinct_lists xs ys ∧
+    LENGTH xs = LENGTH (zs :β list) ⇒ MAP (FLOOKUP (f |++ ZIP (xs,zs))) ys =
+    MAP (FLOOKUP f) ys`.  `n` is HOL's vacuous binder, kept as `_n`; `zs` is
+    free in the source and is bound after the explicit binders in the
+    capture's order.  `distinct_lists` is the tagged `distinctListsHol`, `|++`
+    is `updateListEq` and `FLOOKUP` is `.lookup`. -/
+@[hol "cakeml/pancake/semantics/pan_commonPropsScript.sml" "map_flookup_fupdate_zip_not_mem"
+  (fmap_as_finite_support_parameters := [f])]
+theorem mapFlookupFupdateZipNotMem {α β γ : Type} [DecidableEq α]
+    (xs ys : List α) (f : HolFiniteMapExact α β) (_n : γ) (zs : List β)
+    (h : distinctListsHol xs ys = true ∧ xs.length = zs.length) :
+    (ys.map fun y => (f.updateListEq (xs.zip zs)).lookup y) =
+      (ys.map fun y => f.lookup y) := by
+  obtain ⟨hdisj, hlen⟩ := h
+  have hdisjoint : ListDisjoint xs ys :=
+    (distinctListsHol_eq_true_iff_listDisjoint xs ys).mp hdisj
+  apply List.map_congr_left
+  intro y hy
+  exact flookupFupdateZipNotMemExactHOL xs zs f y
+    ⟨hlen, fun hmem => hdisjoint y hmem hy⟩
+
 end Flapjack
