@@ -1982,6 +1982,13 @@
   "reviewer": "Compared evaluate_add_clock_type and the source: final and initial states, result, expressions and environment keep their HOL binder order; the full evaluation and non-timeout premise implies the original universally quantified clock update. Closure state refs and code use canonical finite support. The faithful evaluator inherits reals_as_rational_cuts and SOUNDNESS item 8."
  },
 {
+  "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml", "hol_name": "evaluate_add_clock_initial_state",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/ClockShift.lean", "lean_name": "evaluate_addClock_initialState",
+  "statement_status": "reviewed_fmap_as_finite_support", "fmap_as_finite_support": ["refs", "code"],
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison of evaluate_add_clock_initial_state_typed: the capture has the free binders (es, env, ffi, ma, code, co, cc, k, r, s') then the explicit ∀(extra :num), exactly the Lean order. Lean keeps HOL's single conjunction premise (evaluation from initial_state at clock k equals (r, s') and r is not Rtimeout_error) as one hypothesis, curries HOL's (es,env,state) tuple to evaluate es env state, and concludes evaluate es env (initial_state ... (k + extra)) = (r, s' with clock := s'.clock + extra). Closure state refs and code use canonical finite support, discharged by the same-module holFmapAsFiniteSupportWitness. The proof is HOL's: apply the ported evaluate_add_clock and identify {initial_state ... k with clock := k + extra} with initial_state ... (k + extra). The faithful evaluator inherits reals_as_rational_cuts and SOUNDNESS item 8."
+ },
+{
   "hol_path": "cakeml/semantics/proofs/semanticPrimitivesPropsScript.sml", "hol_name": "every_error_result_def",
   "lean_path": "Flapjack/SemanticPrimitivesProps/ResultRelation.lean", "lean_name": "everyErrorResult",
   "statement_status": "reviewed_exact",
@@ -19581,6 +19588,18 @@
       "code"
     ],
     "reviewer": "Compared all ten clauses of simple_state_relation_typed. Source and target compiler carriers remain independently polymorphic, with shared FFI carrier. Missing, byte-array, value-array and thunk lookups; FFI, domain and global observations; and FFI, reference and global updates retain the original directions and hypotheses. HOL FDOM equality is pointwise lookup-domain equivalence; updateEq implements HOL equality update. The imported reviewed State carrier has canonical refs and code maps with a local re-exported lookup/support roundtrip witness."
+  },
+{
+    "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml",
+    "hol_name": "simple_compile_state_rel_def",
+    "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/SimpleRelations.lean",
+    "lean_name": "simpleCompileStateRel",
+    "statement_status": "reviewed_fmap_as_finite_support",
+    "fmap_as_finite_support": [
+      "refs",
+      "code"
+    ],
+    "reviewer": "Source comparison of simple_compile_state_rel_def_typed: the four binders keep HOL's order (vr, sr, comp, cr), with comp : Program -> Program and cr on expression lists. As in HOL, sr relates two states of the same configuration type. Lean keeps the six conjuncts: simple_state_rel vr sr, t.clock = s.clock, s.compile = pure_cc comp t.compile, t.compile_oracle = pure_co comp o s.compile_oracle, the compiler obligation on SND (s.compile_oracle n) = (p,aux) (res = [] and LENGTH exps = LENGTH p and cr p exps), the empty-auxiliary-oracle clause SND (SND (s.compile_oracle n)) = [], and the shifted-state clause over shift_seq 1. The final record update is kept as the literal HOL update in the private helper compileRelShiftState (clock := n, compile_oracle := shift_seq 1 ..., code := s.code); the helper is definitionally that update. Closure state refs and code use canonical finite support, discharged by the same-module holFmapAsFiniteSupportWitness."
   },
 {
     "hol_path": "cakeml/compiler/backend/proofs/clos_mtiProofScript.sml",

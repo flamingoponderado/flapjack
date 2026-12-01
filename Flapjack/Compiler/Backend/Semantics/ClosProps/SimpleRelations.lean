@@ -1,6 +1,8 @@
 module
 
 public import Flapjack.Compiler.Backend.Semantics.ClosSem.State
+public import Flapjack.Compiler.Backend.BackendProps.Pure
+public import Flapjack.Misc.ShiftSeq
 public import Flapjack.FiniteMap.DomExact
 public import Flapjack.Misc.ListEl
 public import Flapjack.Misc.Option.Rel
@@ -8,9 +10,13 @@ public import Mathlib.Data.List.Forall2
 
 @[expose] public section
 
+-- Public declarations below use private helpers.
+set_option backward.privateInPublic true
+set_option backward.privateInPublic.warn false
+
 /-! Generic value conditions for closure-language simulations. -/
 namespace Flapjack.Compiler.Backend.ClosProps
-open ClosSem
+open ClosSem Flapjack.Compiler.Backend.BackendProps
 
 /-- Recognize ordinary and recursive closure values. -/
 @[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "isClos_def"]
@@ -88,6 +94,30 @@ def simpleStateRel {C D F : Type} (vr : Value → Value → Prop)
       { t with refs := t.refs.updateEq (ptr, .thunk mode w) }) ∧
   (∀ s t xs ys, sr s t ∧ List.Forall₂ (optionRel vr) xs ys →
     sr { s with globals := xs } { t with globals := ys })
+
+/-- HOL's `<| clock := n; compile_oracle := shift_seq 1 s.compile_oracle;
+    code := s.code |>` state update, kept as one literal record update. -/
+private def compileRelShiftState {C F : Type} (s : State C F) (n : Nat) : State C F :=
+  { s with clock := n, compileOracle := holShiftSeq 1 s.compileOracle, code := s.code }
+
+/-- Original `simple_compile_state_rel` (`closPropsScript.sml`): the state
+    relation plus the compiler-callback and oracle obligations. Source and
+    target states share one configuration type, as in HOL. -/
+@[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "simple_compile_state_rel_def"
+  (fmap_as_finite_support := [refs, code])]
+def simpleCompileStateRel {C F : Type} (vr : Value → Value → Prop)
+    (sr : State C F → State C F → Prop) (comp : Program → Program)
+    (cr : List ClosLang.Exp → List ClosLang.Exp → Prop) : Prop :=
+  simpleStateRel vr sr ∧
+    ∀ (s t : State C F), sr s t →
+      t.clock = s.clock ∧ s.compile = pureCc comp t.compile ∧
+        t.compileOracle = pureCo comp ∘ s.compileOracle ∧
+        (∀ (n : Nat) (exps : List ClosLang.Exp) (res : List (Nat × Nat × ClosLang.Exp))
+          (p : List ClosLang.Exp) (aux : List (Nat × Nat × ClosLang.Exp)),
+          (s.compileOracle n).2 = (p, aux) → comp (p, aux) = (exps, res) →
+          res = [] ∧ exps.length = p.length ∧ cr p exps) ∧
+        (∀ n, (s.compileOracle n).2.2 = []) ∧
+        ∀ n, sr (compileRelShiftState s n) (compileRelShiftState t n)
 
 /-- Closure recognition is exactly the two closure constructors. -/
 @[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "isClos_cases"]
