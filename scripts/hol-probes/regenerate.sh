@@ -13230,3 +13230,9 @@ run_probe lexer_fun_typed_probeScript.sml lexer_fun_typed_probe.out \
   read_Ident_typed next_sym_typed \
   "$cake_dir/semantics/lexer_funScript.sml" \
   "$cake_dir/semantics"
+
+run_probe pan_common_props_subspt_typed_probeScript.sml pan_common_props_subspt_typed_probe.out \
+  subspt_same_insert_subspt_typed subspt_insert_typed subspt_right_insert_subspt_typed \
+  subspt_same_insert_cancel_typed \
+  "$cake_dir/pancake/semantics/pan_commonPropsScript.sml" \
+  "$cake_dir/pancake/semantics"

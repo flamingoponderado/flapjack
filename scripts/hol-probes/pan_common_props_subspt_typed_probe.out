@@ -1,0 +1,4 @@
+subspt_same_insert_subspt_typed=∀(p :sptree$num_set) (q :sptree$num_set) (n :num). subspt p q ⇒ subspt (insert n () p) (insert n () q)
+subspt_insert_typed=∀(p :sptree$num_set) (n :num). subspt p (insert n () p)
+subspt_right_insert_subspt_typed=∀(p :sptree$num_set) (q :sptree$num_set) (n :num). subspt p q ⇒ subspt p (insert n () q)
+subspt_same_insert_cancel_typed=∀(p :sptree$num_set) (q :sptree$num_set) (n :num) (m :num). subspt p q ⇒ subspt (insert n () (insert m () (insert n () p))) (insert m () (insert n () q))
