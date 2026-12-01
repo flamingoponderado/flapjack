@@ -4578,6 +4578,7 @@ import Flapjack.Misc.SetSum
 import Flapjack.Misc.TestBit
 import Flapjack.Misc.FiniteMapRange
 import Flapjack.Misc.FmapLinv
+import Flapjack.Misc.Gspec
 import Flapjack.Misc.MapKeysBij
 import Flapjack.Misc.Tokens
 import Flapjack.Misc.Itree
