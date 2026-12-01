@@ -5039,6 +5039,7 @@ import Flapjack.FiniteMap.FunionFupdateExact
 import Flapjack.FiniteMap.AlistExact.Union
 import Flapjack.FiniteMap.DrestrictExact
 import Flapjack.FiniteMap.NotMemZip
+import Flapjack.Misc.LeastFrom
 /-!
 # Flapjack in Lean
 
