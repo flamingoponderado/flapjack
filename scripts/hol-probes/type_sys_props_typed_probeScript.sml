@@ -118,6 +118,7 @@ val _ = emit "type_e_subst_typed" "type_e_subst";
 val _ = emit "type_funs_find_recfun_typed" "type_funs_find_recfun";
 val _ = emit "type_funs_lookup_typed" "type_funs_lookup";
 val _ = emit "type_funs_tenv_exp_ok_typed" "type_funs_tenv_exp_ok";
+val _ = emit "tenv_val_exp_ok_bvl_tvs_typed" "tenv_val_exp_ok_bvl_tvs";
 val _ = emit "type_funs_Tfn_typed" "type_funs_Tfn";
 val _ = emit "type_funs_distinct_typed" "type_funs_distinct";
 val _ = emit "type_recfun_lookup_typed" "type_recfun_lookup";

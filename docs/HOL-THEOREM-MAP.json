@@ -455,6 +455,18 @@
   "reviewer": "Independent comparison with the source and tenv_val_exp_ok_bvl_funs_typed confirms the ordered function, binding, environment and local-environment carriers, both premises and the bound-function invariant conclusion. The source's unused polymorphic tenv_val binder is retained."
  },
 {
+  "hol_path": "cakeml/semantics/proofs/typeSysPropsScript.sml", "hol_name": "tenv_val_exp_ok_bvl_tvs",
+  "lean_path": "Flapjack/TypeSysProps/Environment.lean", "lean_name": "tenvValExpOkBvlTvs",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Independent comparison with the source and tenv_val_exp_ok_bvl_tvs_typed confirms the ordered funs, tenv, env, tvs, bindings and tenvE carriers, the type_funs premise at bind_var_list 0 bindings (bind_tvar tvs tenvE) together with tenv_val_exp_ok tenvE, and the conclusion tenv_val_exp_ok (bind_var_list tvs env tenvE)."
+ },
+{
+  "hol_path": "cakeml/semantics/proofs/typeSysPropsScript.sml", "hol_name": "type_funs_tenv_exp_ok",
+  "lean_path": "Flapjack/TypeSysProps/Environment.lean", "lean_name": "typeFunsTenvExpOk",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Independent comparison with the source and type_funs_tenv_exp_ok_typed confirms the ordered funs, env, tenv, tenvE, tvs and bindings carriers, the num_tvs tenvE = 0 premise with type_funs at bind_var_list 0 bindings (bind_tvar tvs tenvE), and the conclusion tenv_val_exp_ok (bind_var_list tvs env Empty)."
+ },
+{
   "hol_path": "cakeml/semantics/proofs/typeSysPropsScript.sml", "hol_name": "type_p_freevars",
   "lean_path": "Flapjack/TypeSysProps/Pattern.lean", "lean_name": "typePFreevars",
   "statement_status": "reviewed_exact",

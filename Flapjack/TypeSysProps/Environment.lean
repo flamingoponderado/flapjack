@@ -47,6 +47,64 @@ theorem tenvValExpOkBvlFuns {α : Type} (funs : List (MlString × MlString × Fl
       refine ⟨?_, ih _ tail⟩
       simpa [numTvsBindVarList] using free
 
+/-- Well-typed function bindings preserve the local value-environment invariant
+when they are added at the given de Bruijn level. -/
+@[hol "cakeml/semantics/proofs/typeSysPropsScript.sml" "tenv_val_exp_ok_bvl_tvs"]
+theorem tenvValExpOkBvlTvs (funs : List (MlString × MlString × Flapjack.AstHOL.Exp))
+    (env : TypeEnv) (output : List (MlString × SemanticT)) (tvs : Nat)
+    (bindings : List (MlString × SemanticT)) (localEnv : TenvValExp) :
+    TypeFuns env (bindVarList 0 bindings (bindTvar tvs localEnv)) funs output ∧
+      tenvValExpOk localEnv →
+      tenvValExpOk (bindVarList tvs output localEnv) := by
+  intro ⟨typed, ok⟩
+  induction funs generalizing output with
+  | nil =>
+    cases typed
+    simpa [bindVarList] using ok
+  | cons first rest ih =>
+    cases typed with
+    | cons envE name arg body funs binds t1 t2 free typed tail unique =>
+      have hnum : numTvs (bindVarList 0 bindings (bindTvar tvs localEnv)) =
+          tvs + numTvs localEnv := by
+        rw [numTvsBindVarList]
+        cases tvs with
+        | zero => simp [bindTvar]
+        | succ n => simp [bindTvar, numTvs]
+      simp only [bindVarList, tenvValExpOk]
+      refine ⟨?_, ih binds tail⟩
+      rw [numTvsBindVarList]
+      rw [hnum] at free
+      exact free
+
+/-- Function typing over a closed local environment yields a well-formed value
+environment. -/
+@[hol "cakeml/semantics/proofs/typeSysPropsScript.sml" "type_funs_tenv_exp_ok"]
+theorem typeFunsTenvExpOk (funs : List (MlString × MlString × Flapjack.AstHOL.Exp))
+    (output : List (MlString × SemanticT)) (env : TypeEnv) (localEnv : TenvValExp)
+    (tvs : Nat) (bindings : List (MlString × SemanticT)) :
+    numTvs localEnv = 0 ∧
+      TypeFuns env (bindVarList 0 bindings (bindTvar tvs localEnv)) funs output →
+      tenvValExpOk (bindVarList tvs output TenvValExp.empty) := by
+  intro ⟨hzero, typed⟩
+  induction funs generalizing output with
+  | nil =>
+    cases typed
+    simp [bindVarList, tenvValExpOk]
+  | cons first rest ih =>
+    cases typed with
+    | cons envE name arg body funs binds t1 t2 free typed tail unique =>
+      have hnum : numTvs (bindVarList 0 bindings (bindTvar tvs localEnv)) = tvs := by
+        rw [numTvsBindVarList]
+        cases tvs with
+        | zero => simp [bindTvar, hzero]
+        | succ n => simp [bindTvar, numTvs, hzero]
+      simp only [bindVarList, tenvValExpOk]
+      refine ⟨?_, ih binds tail⟩
+      rw [numTvsBindVarList]
+      simp only [numTvs, Nat.add_zero]
+      rw [hnum] at free
+      exact free
+
 /-- Adding well-formed monomorphic bindings preserves the local environment
 invariant. -/
 @[hol "cakeml/semantics/proofs/typeSysPropsScript.sml" "tenv_val_exp_ok_bvl"]
