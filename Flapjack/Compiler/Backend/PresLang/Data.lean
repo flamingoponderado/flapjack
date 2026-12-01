@@ -56,6 +56,22 @@ def itemWithNums (name : String) (ns : List Nat) : DisplayExpr :=
 def boolToDisplay (b : Bool) : DisplayExpr :=
   emptyItem (if b then "True" else "False")
 
+/-- HOL `separate_lines_def`: the named item whose children are the given
+    display expressions, after a `String name` header. -/
+def separateLines (name : String) (xs : List DisplayExpr) : DisplayExpr :=
+  .list (.string name :: xs)
+
+/-- HOL `add_name_hint_def`: a name hint bracketed with angle brackets. -/
+def addNameHint (pre nameHint : String) : String :=
+  pre ++ "<" ++ nameHint ++ ">"
+
+/-- HOL `commas_def`: join display strings with commas, leaving a single
+    element unseparated. -/
+def commas : List String → String
+  | [] => ""
+  | [x] => x
+  | x :: xs => x ++ "," ++ commas xs
+
 /-- Print the keys of a sparse live set in ascending numeric order. -/
 def liveSet (s : NumSet) : DisplayExpr :=
   let keys := ((sptToAList s).map Prod.fst).mergeSort (· ≤ ·)
