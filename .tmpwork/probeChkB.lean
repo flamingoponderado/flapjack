@@ -1,0 +1,9 @@
+import Mathlib.Data.List.Basic
+import Mathlib.Data.Nat.Find
+#check @Nat.find_spec
+#check @Nat.find_min
+#check @BitVec.setWidth_eq
+#check @List.map_id
+#check @List.getLast_cons
+#check @List.flatten_eq_nil
+#check @List.last_flatten

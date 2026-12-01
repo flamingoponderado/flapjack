@@ -1,0 +1,10 @@
+import Mathlib.Data.List.Basic
+#check @List.take_take
+#check @List.take_succ_cons
+#check @List.drop_append_of_le_length
+#check @List.drop_eq_nil_of_le
+#check @Nat.min_eq_left
+#check @List.filter_eq_nil_iff
+#check @List.mem_flatten
+#check @List.flatten_cons
+#check @List.all_cons

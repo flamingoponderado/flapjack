@@ -1,0 +1,359 @@
+ℹ [7743/8788] Replayed Flapjack.Test.PanStructsShapeMapParity
+info: Flapjack/Test/PanStructsShapeMapParity.lean:33:0: [true, true, true, true]
+ℹ [7899/8788] Replayed Flapjack.Test.WordToStackCallArgsCompilerParity
+info: Flapjack/Test/WordToStackCallArgsCompilerParity.lean:854:0: 'Flapjack.WordToStackProofs.CallArgsCompiler.wordToStackCallArgs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+ℹ [7900/8788] Replayed Flapjack.Test.WordToStackReturnCallArgsParity
+info: Flapjack/Test/WordToStackReturnCallArgsParity.lean:3157:0: 'Flapjack.Compiler.Backend.StackProps.callArgs' depends on axioms: [propext]
+info: Flapjack/Test/WordToStackReturnCallArgsParity.lean:3158:0: 'Flapjack.WordToStackProofs.stackMoveCallArgs' depends on axioms: [propext]
+info: Flapjack/Test/WordToStackReturnCallArgsParity.lean:3159:0: 'Flapjack.WordToStackProofs.copyRetAuxCallArgs' depends on axioms: [propext]
+info: Flapjack/Test/WordToStackReturnCallArgsParity.lean:3160:0: 'Flapjack.WordToStackProofs.copyRetCallArgs' depends on axioms: [propext]
+ℹ [7901/8788] Replayed Flapjack.Test.WordToStackRegBoundMonoParity
+info: Flapjack/Test/WordToStackRegBoundMonoParity.lean:1837:0: 'Flapjack.WordToStackProofs.regBoundMono' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [7902/8788] Replayed Flapjack.Test.WordToStackReturnRegBoundParity
+info: Flapjack/Test/WordToStackReturnRegBoundParity.lean:1573:0: 'Flapjack.WordToStackProofs.stackMoveRegBound' depends on axioms: [propext]
+info: Flapjack/Test/WordToStackReturnRegBoundParity.lean:1574:0: 'Flapjack.WordToStackProofs.copyRetAuxRegBound' depends on axioms: [propext, Quot.sound]
+info: Flapjack/Test/WordToStackReturnRegBoundParity.lean:1575:0: 'Flapjack.WordToStackProofs.copyRetRegBound' depends on axioms: [propext, Quot.sound]
+ℹ [7903/8788] Replayed Flapjack.Test.WordToStackAllocCompilerParity
+info: Flapjack/Test/WordToStackAllocCompilerParity.lean:191:0: 'Flapjack.WordToStackProofs.AllocArgs.wordToStackAllocArg' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [7948/8788] Replayed Flapjack.Test.WordConvsEveryVarInstMonoParity
+info: Flapjack/Test/WordConvsEveryVarInstMonoParity.lean:64:0: 'Flapjack.everyVarInstMono' depends on axioms: [propext]
+ℹ [7949/8788] Replayed Flapjack.Test.ParmovePreservesMovesParmoveParity
+info: Flapjack/Test/ParmovePreservesMovesParmoveParity.lean:29:0: 'Flapjack.Compiler.Backend.Parmove.parmovePreservesMoves' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [7950/8788] Replayed Flapjack.Test.ParmovePreservesMovesPmovParity
+info: Flapjack/Test/ParmovePreservesMovesPmovParity.lean:26:0: 'Flapjack.Compiler.Backend.Parmove.pmovPreservesMoves' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [7951/8788] Replayed Flapjack.Test.ParmovePreservesMovesStepsParity
+info: Flapjack/Test/ParmovePreservesMovesStepsParity.lean:42:0: 'Flapjack.Compiler.Backend.Parmove.stepsPreservesMoves' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [7952/8788] Replayed Flapjack.Test.RegAllocSortMovesRouteParity
+info: Flapjack/Test/RegAllocSortMovesRouteParity.lean:37:0: 'Flapjack.RiscV.CakeRegAlloc.cakeSortMoves_eq_legacy' depends on axioms: [propext, Quot.sound]
+info: Flapjack/Test/RegAllocSortMovesRouteParity.lean:38:0: 'Flapjack.RiscV.CakeRegAlloc.cakeSMerge_eq_legacy' depends on axioms: [propext, Quot.sound]
+ℹ [7953/8788] Replayed Flapjack.Test.ParmovePreservesMovesStepParity
+info: Flapjack/Test/ParmovePreservesMovesStepParity.lean:60:0: 'Flapjack.Compiler.Backend.Parmove.stepPreservesMoves' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [7954/8788] Replayed Flapjack.Test.ParmoveAllDistinctStepsParity
+info: Flapjack/Test/ParmoveAllDistinctStepsParity.lean:46:0: 'Flapjack.Compiler.Backend.Parmove.allDistinctSteps' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [7955/8788] Replayed Flapjack.Test.RegAllocSortMovesParity
+info: Flapjack/Test/RegAllocSortMovesParity.lean:35:0: 'Flapjack.RegAlloc.sortMoves' depends on axioms: [propext, Quot.sound]
+info: Flapjack/Test/RegAllocSortMovesParity.lean:36:0: 'Flapjack.RegAlloc.smerge' depends on axioms: [propext]
+info: Flapjack/Test/RegAllocSortMovesParity.lean:37:0: 'Flapjack.RegAlloc.memSmerge' depends on axioms: [propext, Quot.sound]
+ℹ [7960/8788] Replayed Flapjack.Test.MonadListPrimitivesParity
+info: Flapjack/Test/MonadListPrimitivesParity.lean:70:0: 'Flapjack.Translator.Monadic.MonadBase.mSubExnEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Flapjack/Test/MonadListPrimitivesParity.lean:71:0: 'Flapjack.Translator.Monadic.MonadBase.mUpdateExnEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [8007/8788] Replayed Flapjack.Test.Ffi
+info: Flapjack/Test/Ffi.lean:15:0: @panValueFfiExtCall_returned_ioEvents_prefix : ∀ {α σ : Type} [inst : BEq α] [inst_1 : Add α] [inst_2 : OfNat α 1]
+  (access : PanValueMemoryAccess α) (context : PanValueFfiContext α) (memory : α → Option (PanValue α))
+  (bytesInWord : α) (ffi : FfiState σ) (function : FunName) (configuration configurationLength array arrayLength : α)
+  (nextMemory : α → Option (PanValue α)) (nextFfi : FfiState σ),
+  panValueFfiExtCall access context memory bytesInWord ffi function configuration configurationLength array
+        arrayLength =
+      some (PanValueFfiExtCallResult.returned nextMemory nextFfi) →
+    ffi.ioEvents <+: nextFfi.ioEvents
+ℹ [8032/8788] Replayed Flapjack.Test.PanValueWfParity
+info: Flapjack/Test/PanValueWfParity.lean:48:0: true
+info: Flapjack/Test/PanValueWfParity.lean:72:0: true
+info: Flapjack/Test/PanValueWfParity.lean:98:0: true
+info: Flapjack/Test/PanValueWfParity.lean:111:0: true
+info: Flapjack/Test/PanValueWfParity.lean:143:0: true
+info: Flapjack/Test/PanValueWfParity.lean:182:0: true
+info: Flapjack/Test/PanValueWfParity.lean:200:0: true
+info: Flapjack/Test/PanValueWfParity.lean:222:0: true
+info: Flapjack/Test/PanValueWfParity.lean:224:0: true
+info: Flapjack/Test/PanValueWfParity.lean:246:0: @evalPanValueExps_replicate_const : ∀ {α : Type} [inst : BEq α] [inst_1 : OfNat α 0] [inst_2 : OfNat α 1]
+  [inst_3 : Add α] [inst_4 : Mul α] [inst_5 : Sub α] [inst_6 : AndOp α] [inst_7 : OrOp α] [inst_8 : HXor α α α]
+  [inst_9 : ShiftLeft α] [inst_10 : ShiftRight α] [inst_11 : LT α]
+  [inst_12 : DecidableRel fun left right => left < right] [inst_13 : PanCmp α] (structs : StructContext)
+  (locals globals : VarName → Option (PanValue α)) (memory : α → Option (PanValue α))
+  (baseAddress topAddress bytesInWord : α) (count : Nat),
+  List.mapM
+      (fun expression => evalPanValueExp structs locals globals memory baseAddress topAddress bytesInWord expression)
+      (List.replicate count (Exp.const 0)) =
+    some (List.replicate count (PanValue.word 0))
+info: Flapjack/Test/PanValueWfParity.lean:273:0: true
+info: Flapjack/Test/PanValueWfParity.lean:298:0: @evalPanValueExps_isWfShape : ∀ {α : Type} [inst : BEq α] [inst_1 : OfNat α 0] [inst_2 : OfNat α 1] [inst_3 : Add α]
+  [inst_4 : Mul α] [inst_5 : Sub α] [inst_6 : AndOp α] [inst_7 : OrOp α] [inst_8 : HXor α α α] [inst_9 : ShiftLeft α]
+  [inst_10 : ShiftRight α] [inst_11 : LT α] [inst_12 : DecidableRel fun left right => left < right] [inst_13 : PanCmp α]
+  (structs : StructContext) (locals globals : VarName → Option (PanValue α)) (memory : α → Option (PanValue α))
+  (baseAddress topAddress bytesInWord : α),
+  (∀ (name : VarName) (value : PanValue α), locals name = some value → panValueIsWf structs value = true) →
+    (∀ (name : VarName) (value : PanValue α), globals name = some value → panValueIsWf structs value = true) →
+      ∀ (expressions : List (Exp α)) (memoryAccess : Option (PanValueMemoryAccess α)) (values : List (PanValue α)),
+        evalPanValueExps structs locals globals memory baseAddress topAddress bytesInWord expressions memoryAccess =
+            some values →
+          panValueIsWfValues structs values = true
+ℹ [8041/8788] Replayed Flapjack.Test.PanToCrepCodeRelParity
+info: Flapjack/Test/PanToCrepCodeRelParity.lean:469:0: true
+ℹ [8045/8788] Replayed Flapjack.Test.PanCommonParity
+info: Flapjack/Test/PanCommonParity.lean:63:0: true
+ℹ [8076/8788] Replayed Flapjack.Test.CrepeExpressionStabilityParity
+info: Flapjack/Test/CrepeExpressionStabilityParity.lean:21:0: @evalCrepFullExpState_local_lookup_of_mem : ∀ {α : Type u_1} [inst : BEq α] [inst_1 : OfNat α 0] [inst_2 : OfNat α 1]
+  [inst_3 : Add α] [inst_4 : Mul α] [inst_5 : Sub α] [inst_6 : AndOp α] [inst_7 : OrOp α] [inst_8 : HXor α α α]
+  [inst_9 : ShiftLeft α] [inst_10 : ShiftRight α] [inst_11 : LT α]
+  [inst_12 : DecidableRel fun left right => left < right] [inst_13 : PanCmp α] (state : CrepState α)
+  (baseAddress topAddress : α) (expression : CrepExp α) (value : α) (name : Nat),
+  evalCrepFullExpState state baseAddress topAddress expression = some value →
+    name ∈ crepExpVars expression → ∃ w, state.locals name = some w
+info: Flapjack/Test/CrepeExpressionStabilityParity.lean:29:0: @exists_mapM_of_mem_flatten_map : ∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} (f : α → Option β) (g : α → List γ)
+  (es : List α) (vs : List β) (n : γ),
+  List.mapM f es = some vs → n ∈ (List.map g es).flatten → ∃ e, e ∈ es ∧ ∃ v, f e = some v ∧ n ∈ g e
+info: Flapjack/Test/CrepeExpressionStabilityParity.lean:30:0: @evalCrepFullExpsState_local_lookup_of_mem : ∀ {α : Type u_1} [inst : BEq α] [inst_1 : OfNat α 0] [inst_2 : OfNat α 1]
+  [inst_3 : Add α] [inst_4 : Mul α] [inst_5 : Sub α] [inst_6 : AndOp α] [inst_7 : OrOp α] [inst_8 : HXor α α α]
+  [inst_9 : ShiftLeft α] [inst_10 : ShiftRight α] [inst_11 : LT α]
+  [inst_12 : DecidableRel fun left right => left < right] [inst_13 : PanCmp α] (state : CrepState α)
+  (baseAddress topAddress : α) (expressions : List (CrepExp α)) (values : List α) (name : Nat),
+  List.mapM (evalCrepFullExpState state baseAddress topAddress) expressions = some values →
+    name ∈ (List.map crepExpVars expressions).flatten → ∃ w, state.locals name = some w
+ℹ [8109/8788] Replayed Flapjack.Test.WordToStackBitsParity
+info: Flapjack/Test/WordToStackBitsParity.lean:53:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:79:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:105:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:144:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:177:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:217:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:249:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:272:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:305:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:357:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:411:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:503:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:568:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:635:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:662:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:735:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:780:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:868:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:905:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:1000:0: true
+ℹ [8110/8788] Replayed Flapjack.Test.MlStringParity
+info: Flapjack/Test/MlStringParity.lean:34:0: true
+ℹ [8112/8788] Replayed Flapjack.Test.PanLangShapeHOLParity
+info: Flapjack/Test/PanLangShapeHOLParity.lean:75:0: true
+ℹ [8113/8788] Replayed Flapjack.Test.PanLangExpHOLParity
+info: Flapjack/Test/PanLangExpHOLParity.lean:129:0: true
+ℹ [8114/8788] Replayed Flapjack.Test.PanLangProgHOLParity
+info: Flapjack/Test/PanLangProgHOLParity.lean:162:0: true
+ℹ [8115/8788] Replayed Flapjack.Test.PanLangDeclHOLParity
+info: Flapjack/Test/PanLangDeclHOLParity.lean:80:0: true
+info: Flapjack/Test/PanLangDeclHOLParity.lean:185:0: (true, true)
+info: Flapjack/Test/PanLangDeclHOLParity.lean:202:0: true
+ℹ [8117/8788] Replayed Flapjack.Test.CrepExpHOLParity
+info: Flapjack/Test/CrepExpHOLParity.lean:86:0: true
+ℹ [8118/8788] Replayed Flapjack.Test.CrepProgHOLParity
+info: Flapjack/Test/CrepProgHOLParity.lean:105:0: true
+ℹ [8119/8788] Replayed Flapjack.Test.CrepHolStateParity
+info: Flapjack/Test/CrepHolStateParity.lean:48:0: true
+ℹ [8120/8788] Replayed Flapjack.Test.ParserByteNamesParity
+info: Flapjack/Test/ParserByteNamesParity.lean:68:0: true
+ℹ [8122/8788] Replayed Flapjack.Test.ParserKeywordParity
+info: Flapjack/Test/ParserKeywordParity.lean:57:0: true
+ℹ [8396/8788] Replayed Flapjack.Test.CrepFindLabParity
+info: Flapjack/Test/CrepFindLabParity.lean:46:0: true
+info: Flapjack/Test/CrepFindLabParity.lean:48:0: true
+✔ [8582/8790] Built Flapjack.Misc.Multiword.Length (697ms)
+✔ [8583/8790] Built Flapjack.Compiler.Backend.DataToWord.Build (850ms)
+✔ [8584/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Numbers (906ms)
+✔ [8585/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Values (966ms)
+✔ [8586/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Values.Stack (847ms)
+✔ [8587/8790] Built Flapjack.Misc.Multiword.Compare (1.8s)
+✔ [8588/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.ValueInv (1.2s)
+✔ [8589/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Values.Thunk (829ms)
+✔ [8590/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.ByteUpdateRefs (862ms)
+✔ [8591/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.ArrayUpdateRefs (862ms)
+✔ [8592/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Values.Timestamps (1.0s)
+✔ [8593/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.ValueLoc (1.1s)
+✔ [8594/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation (1.1s)
+✔ [8595/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.ValueInv.Reference (1.1s)
+✔ [8596/8790] Built Flapjack.Compiler.Backend.DataToWord.Control (2.7s)
+✔ [8597/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.ValueInv.HeapExtend (1.4s)
+✔ [8598/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.ByteUpdateValue (1.0s)
+✔ [8599/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.ValueInv.Restriction (1.2s)
+✔ [8600/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Assign.ConsExtendExpand (1.0s)
+✔ [8601/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.RefEquality (1.4s)
+✔ [8602/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Assign.FreeSpace (1.3s)
+✔ [8603/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.HeapLimit (1.5s)
+✔ [8604/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.Space (1.5s)
+✔ [8605/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.FreshBlock (1.5s)
+✔ [8606/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Assign.Offset (1.3s)
+✔ [8607/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Bignum.RealAddress (1.3s)
+✔ [8608/8790] Built Flapjack.Compiler.Backend.DataToWord.Total (1.4s)
+✔ [8609/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.ValueInv.Relocation (1.7s)
+✔ [8610/8790] Built Flapjack.Test.DataToWordFloatingParity (1.4s)
+✔ [8611/8790] Built Flapjack.Compiler.Backend.DataToWord.Stubs (1.6s)
+✔ [8612/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.Generational (1.0s)
+✔ [8613/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.Restriction (1.1s)
+✔ [8614/8790] Built Flapjack.Compiler.Backend.SourceToFlat.ToWordIncremental (784ms)
+✔ [8615/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.Relocation (990ms)
+✔ [8616/8790] Built Flapjack.Test.CakeWordDisplayParity (841ms)
+✔ [8617/8790] Built Flapjack.Compiler.Backend.DataToWord.CompleteStubs (972ms)
+✔ [8618/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.FreshBlockRef (1.5s)
+✔ [8619/8790] Built Flapjack.Compiler.Backend.SourceToFlat.ToRiscVIncremental (787ms)
+✔ [8620/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.StackPermute (981ms)
+✔ [8621/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.CodeRelation (679ms)
+✔ [8622/8790] Built Flapjack.Compiler.Backend.SourceToFlat.ToWord (904ms)
+✔ [8623/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.CollectorSimple (1.2s)
+✔ [8624/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.CodeOracleRelation (846ms)
+✔ [8625/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.Rearrange (1.1s)
+✔ [8626/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.StackOperations (1.2s)
+✔ [8627/8790] Built Flapjack.Compiler.Backend.SourceToFlat.ToRiscV (861ms)
+✔ [8628/8790] Built Flapjack.Compiler.Backend.BackendPasses.Word (992ms)
+✔ [8629/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.Unit (1.2s)
+✔ [8630/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.WordMlInvLookup (2.5s)
+✔ [8631/8790] Built Flapjack.Compiler.Backend.SourceToFlat.FromText (1.2s)
+✔ [8632/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.StateRelation (1.6s)
+✔ [8633/8790] Built Flapjack.Compiler.Backend.BackendPasses.WordOptimise (1.3s)
+✔ [8634/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.CodePointer (1.7s)
+✔ [8635/8790] Built Flapjack.Test.CakeIncrementalBviParity (3.0s)
+✔ [8636/8790] Built Flapjack.Compiler.Backend.Backend.SourcePipelineExecution (2.3s)
+✔ [8637/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.Bool (1.3s)
+✔ [8638/8790] Built Flapjack.Test.CakeWordStagesParity (2.2s)
+✔ [8639/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.SmallNumber (2.7s)
+✔ [8640/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Assign.Heap (1.4s)
+✔ [8641/8790] Built Flapjack.Test.CakeWordOptimiseStagesParity (1.3s)
+✔ [8642/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.BlockHeader (1.5s)
+✔ [8643/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.GlobalLookup (1.6s)
+✔ [8644/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.RootsValid (1.6s)
+✔ [8645/8790] Built Flapjack.Compiler.Backend.BackendPasses.Stack (1.6s)
+✔ [8646/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Correct.Skip (1.9s)
+✔ [8647/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.WordMlInvInsert (2.4s)
+✔ [8648/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.WordMlInvGetVars (2.5s)
+✔ [8649/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.BlockLookup (2.4s)
+✔ [8650/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.Number (1.4s)
+✔ [8651/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.BlockElement (1.1s)
+✔ [8652/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.MoveForward (1.2s)
+✔ [8653/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.CutState (2.0s)
+✔ [8654/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.BlockTests (1.6s)
+✔ [8655/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Assign.SilentFfi (2.4s)
+✔ [8656/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.NumberCompare (1.5s)
+✔ [8657/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.GenerationalForward (1.3s)
+✔ [8658/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Assign.Roots (1.0s)
+✔ [8659/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.BlockStack (1.6s)
+✔ [8660/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Correct.Move (2.4s)
+✔ [8661/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.CallEnv (2.7s)
+✔ [8662/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Assign.CutState (2.2s)
+✔ [8663/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.BlockHeaderInjective (1.0s)
+✔ [8664/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.CompareLoop (1.3s)
+✔ [8665/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.NumberArithmetic (1.4s)
+✔ [8666/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.PopEnv (5.4s)
+✔ [8667/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.ThunkHeap (1.3s)
+✔ [8668/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.BlockExplode (1.3s)
+✔ [8669/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.BlockEquality (1.4s)
+✔ [8670/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.ByteBitwise (1.3s)
+✔ [8671/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.GetVarsSnoc (1.0s)
+✔ [8672/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.CodePointer (2.1s)
+✔ [8673/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.CutEnvProperties (2.1s)
+✔ [8674/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.PopEnvSetVar (2.1s)
+✔ [8675/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.Depth.BlockPointer (1.4s)
+✔ [8676/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.Depth.Elements (1.3s)
+✔ [8677/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.PushCallEnv (2.3s)
+✔ [8678/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.PointerEquality (3.0s)
+✔ [8679/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.JumpExcState (2.0s)
+✔ [8680/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.Depth.Limit (1.1s)
+✔ [8681/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.SimpleEquality (1.4s)
+✔ [8682/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.FindCode (2.3s)
+✔ [8683/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.Depth.Size (2.1s)
+✔ [8684/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Assign.Const (9.4s)
+✔ [8685/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Assign.Label (1.6s)
+✔ [8686/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Assign.GlobalsPtr (1.8s)
+✔ [8687/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Assign.BoolNot (1.8s)
+✔ [8688/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.WordEquality (6.2s)
+✔ [8689/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.BoolLookup (1.7s)
+✔ [8690/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Assign.BoolTest (2.0s)
+✔ [8691/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.WordMemoryEquality (1.1s)
+✔ [8692/8790] Built Flapjack.Test.CakeClosureStagesParity (1.2s)
+✔ [8693/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.ByteArray (1.2s)
+✔ [8694/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.ValueEquality (2.7s)
+✔ [8695/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.NumberHeader (2.1s)
+✔ [8696/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.ValueArray (1.1s)
+✔ [8697/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.BytePacking (1.2s)
+✔ [8698/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.Depth.ResourceLimit (1.3s)
+✔ [8699/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.RefArrayElement (1.2s)
+✔ [8700/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.ByteUpdate (1.2s)
+✔ [8701/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.Word64 (1.3s)
+✔ [8702/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.WordEquality.List (2.1s)
+✔ [8703/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.SizeValues (1.3s)
+✔ [8704/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.WordCompare (1.3s)
+✔ [8705/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.GlobalsSet (1.2s)
+✔ [8706/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.ByteUpdateHeap (1.3s)
+✔ [8707/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.WordEquality.Word64 (1.6s)
+✔ [8708/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Assign.SizeSeen (1.5s)
+✔ [8709/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.Thunk (1.8s)
+✔ [8710/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.WordEquality.ByteArray (1.8s)
+✔ [8711/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.ByteUpdateValueHeap (1.3s)
+✔ [8712/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.BignumCompare (2.5s)
+✔ [8713/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.ThunkBits (1.2s)
+✔ [8714/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.WordEquality.Reference (1.8s)
+✔ [8715/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.ByteUpdateRefInv (1.1s)
+✔ [8716/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.ArrayUpdateValue (1.2s)
+✔ [8717/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.WordEquality.Number (1.4s)
+✔ [8718/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.ByteUpdateStack (1.1s)
+✔ [8719/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.HeapStore (1.2s)
+✔ [8720/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Assign.Global (5.5s)
+✔ [8721/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.ByteStore (982ms)
+✔ [8722/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.ArrayUpdateRestriction (993ms)
+✔ [8723/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.StoreList (980ms)
+✔ [8724/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.Memcpy (1.1s)
+✔ [8725/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.ArrayUpdateStack (1.2s)
+✔ [8726/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Assign.StoreList (1.1s)
+✔ [8727/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.MoveBlock (1.5s)
+✔ [8728/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.ArrayUpdateElement (1.3s)
+✔ [8729/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.Move (1.0s)
+✔ [8730/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.GenerationalNonRef (1.3s)
+✔ [8731/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.ArrayStore (1.2s)
+✔ [8732/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.GenerationalRef (2.1s)
+✔ [8733/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.RootsSimulation (1.2s)
+✔ [8734/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.PartialMove (2.1s)
+✔ [8735/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.GenerationalMove (1.1s)
+✔ [8736/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.PartialRoots (1.4s)
+✔ [8737/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.ListSimulation (1.4s)
+✔ [8738/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.WordEquality.Block (12s)
+✔ [8739/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.LoopEmpty (1.1s)
+✔ [8740/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.GenerationalRoots (1.5s)
+✔ [8741/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.PartialList (1.6s)
+✔ [8742/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Assign.SetGlobal (3.0s)
+✔ [8743/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.LoopArithmetic (1.1s)
+✔ [8744/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.GenerationalList (1.5s)
+✔ [8745/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.WordEquality.Complete (2.7s)
+✔ [8746/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.LoopCell (1.2s)
+✔ [8747/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.HeapWordList (1.3s)
+✔ [8748/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.GenerationalInvariant (1.5s)
+✔ [8749/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.WordEquality.Termination (1.1s)
+✔ [8750/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.LoopClaim (1.1s)
+✔ [8751/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.LoopRaw (1.6s)
+✔ [8752/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.GenerationalRefs (2.4s)
+✔ [8753/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.LoopPointer (2.3s)
+✔ [8754/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.Loop (2.6s)
+✔ [8755/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.GenerationalData (4.1s)
+✔ [8756/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.Full (1.8s)
+✔ [8757/8790] Built Flapjack.Compiler.Backend.GenGc.Proofs.Invariant (7.5s)
+✔ [8758/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Assign.SetGlobalsPtr (10s)
+✔ [8759/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.FullStore (1.4s)
+✔ [8760/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.GenerationalLoop (2.1s)
+✔ [8761/8790] Built Flapjack.Compiler.Backend.GenGc.Proofs.Correct (1.5s)
+✔ [8762/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Assign.MemCopy (1.6s)
+✔ [8763/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.Simple (1.1s)
+✔ [8764/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.PartialData (3.2s)
+✔ [8765/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.None (1.2s)
+✔ [8766/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.GenerationalFull (1.5s)
+✔ [8767/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.CollectorGenerational (1.4s)
+✔ [8768/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.CombinedSimple (1.2s)
+✔ [8769/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.CombinedNone (1.1s)
+✔ [8770/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.PartialRefs (1.7s)
+✔ [8771/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Assign.MemCopyCorrect (2.9s)
+✔ [8772/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.PartialFull (2.9s)
+✔ [8773/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.CombinedGenerational (1.1s)
+✔ [8774/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.GenerationalStore (2.8s)
+✔ [8775/8790] Built Flapjack.Compiler.Backend.GenGcPartial.Proofs.Simulation (3.8s)
+✔ [8776/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.CombinedStore (1.5s)
+✔ [8777/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.CollectorPartial (2.1s)
+✔ [8778/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.CollectorNone (996ms)
+✔ [8779/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.CollectorSimpleWord (1.1s)
+✔ [8780/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.CollectorGenerationalWord (1.3s)
+✔ [8781/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.CollectorCombined (1.1s)
+✔ [8782/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Relation.FreshBlockGc (1.0s)
+✔ [8783/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.WordGcCorrect (1.4s)
+✔ [8784/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.SizeVisited (42s)
+✔ [8785/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.SizeSoundness (1.1s)
+✔ [8786/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.WordGcSize (1.1s)
+✔ [8787/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.FrameRoots (1.2s)
+✔ [8788/8790] Built Flapjack.Compiler.Backend.DataToWord.Proofs.Gc.GetVarsPerm (1.1s)
+✔ [8789/8790] Built Flapjack (12s)
+Build completed successfully (8790 jobs).

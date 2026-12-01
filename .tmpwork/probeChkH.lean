@@ -1,0 +1,11 @@
+import Mathlib.Data.List.Basic
+import Mathlib.Data.Set.Card
+#check @List.map_fst_zip
+#check @List.map_congr_left
+#check @Set.injOn_of_ncard_image_eq
+#check @Set.Finite.ncard_image_le
+#check @Set.ncard_image_of_injOn
+#check @Set.Finite.image
+#check @Set.eq_of_subset_of_ncard_le
+#check @Set.ncard_eq_iff_eq
+#check @Set.insert

@@ -1,0 +1,152 @@
+ℹ [7950/8794] Replayed Flapjack.Test.PanStructsShapeMapParity
+info: Flapjack/Test/PanStructsShapeMapParity.lean:33:0: [true, true, true, true]
+ℹ [8106/8794] Replayed Flapjack.Test.WordToStackCallArgsCompilerParity
+info: Flapjack/Test/WordToStackCallArgsCompilerParity.lean:854:0: 'Flapjack.WordToStackProofs.CallArgsCompiler.wordToStackCallArgs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+ℹ [8107/8794] Replayed Flapjack.Test.WordToStackReturnCallArgsParity
+info: Flapjack/Test/WordToStackReturnCallArgsParity.lean:3157:0: 'Flapjack.Compiler.Backend.StackProps.callArgs' depends on axioms: [propext]
+info: Flapjack/Test/WordToStackReturnCallArgsParity.lean:3158:0: 'Flapjack.WordToStackProofs.stackMoveCallArgs' depends on axioms: [propext]
+info: Flapjack/Test/WordToStackReturnCallArgsParity.lean:3159:0: 'Flapjack.WordToStackProofs.copyRetAuxCallArgs' depends on axioms: [propext]
+info: Flapjack/Test/WordToStackReturnCallArgsParity.lean:3160:0: 'Flapjack.WordToStackProofs.copyRetCallArgs' depends on axioms: [propext]
+ℹ [8108/8794] Replayed Flapjack.Test.WordToStackRegBoundMonoParity
+info: Flapjack/Test/WordToStackRegBoundMonoParity.lean:1837:0: 'Flapjack.WordToStackProofs.regBoundMono' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [8109/8794] Replayed Flapjack.Test.WordToStackReturnRegBoundParity
+info: Flapjack/Test/WordToStackReturnRegBoundParity.lean:1573:0: 'Flapjack.WordToStackProofs.stackMoveRegBound' depends on axioms: [propext]
+info: Flapjack/Test/WordToStackReturnRegBoundParity.lean:1574:0: 'Flapjack.WordToStackProofs.copyRetAuxRegBound' depends on axioms: [propext, Quot.sound]
+info: Flapjack/Test/WordToStackReturnRegBoundParity.lean:1575:0: 'Flapjack.WordToStackProofs.copyRetRegBound' depends on axioms: [propext, Quot.sound]
+ℹ [8110/8794] Replayed Flapjack.Test.WordToStackAllocCompilerParity
+info: Flapjack/Test/WordToStackAllocCompilerParity.lean:191:0: 'Flapjack.WordToStackProofs.AllocArgs.wordToStackAllocArg' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [8155/8794] Replayed Flapjack.Test.WordConvsEveryVarInstMonoParity
+info: Flapjack/Test/WordConvsEveryVarInstMonoParity.lean:64:0: 'Flapjack.everyVarInstMono' depends on axioms: [propext]
+ℹ [8156/8794] Replayed Flapjack.Test.ParmovePreservesMovesParmoveParity
+info: Flapjack/Test/ParmovePreservesMovesParmoveParity.lean:29:0: 'Flapjack.Compiler.Backend.Parmove.parmovePreservesMoves' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [8157/8794] Replayed Flapjack.Test.ParmovePreservesMovesPmovParity
+info: Flapjack/Test/ParmovePreservesMovesPmovParity.lean:26:0: 'Flapjack.Compiler.Backend.Parmove.pmovPreservesMoves' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [8158/8794] Replayed Flapjack.Test.ParmovePreservesMovesStepsParity
+info: Flapjack/Test/ParmovePreservesMovesStepsParity.lean:42:0: 'Flapjack.Compiler.Backend.Parmove.stepsPreservesMoves' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [8159/8794] Replayed Flapjack.Test.RegAllocSortMovesRouteParity
+info: Flapjack/Test/RegAllocSortMovesRouteParity.lean:37:0: 'Flapjack.RiscV.CakeRegAlloc.cakeSortMoves_eq_legacy' depends on axioms: [propext, Quot.sound]
+info: Flapjack/Test/RegAllocSortMovesRouteParity.lean:38:0: 'Flapjack.RiscV.CakeRegAlloc.cakeSMerge_eq_legacy' depends on axioms: [propext, Quot.sound]
+ℹ [8160/8794] Replayed Flapjack.Test.ParmovePreservesMovesStepParity
+info: Flapjack/Test/ParmovePreservesMovesStepParity.lean:60:0: 'Flapjack.Compiler.Backend.Parmove.stepPreservesMoves' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [8161/8794] Replayed Flapjack.Test.ParmoveAllDistinctStepsParity
+info: Flapjack/Test/ParmoveAllDistinctStepsParity.lean:46:0: 'Flapjack.Compiler.Backend.Parmove.allDistinctSteps' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [8162/8794] Replayed Flapjack.Test.RegAllocSortMovesParity
+info: Flapjack/Test/RegAllocSortMovesParity.lean:35:0: 'Flapjack.RegAlloc.sortMoves' depends on axioms: [propext, Quot.sound]
+info: Flapjack/Test/RegAllocSortMovesParity.lean:36:0: 'Flapjack.RegAlloc.smerge' depends on axioms: [propext]
+info: Flapjack/Test/RegAllocSortMovesParity.lean:37:0: 'Flapjack.RegAlloc.memSmerge' depends on axioms: [propext, Quot.sound]
+ℹ [8167/8794] Replayed Flapjack.Test.MonadListPrimitivesParity
+info: Flapjack/Test/MonadListPrimitivesParity.lean:70:0: 'Flapjack.Translator.Monadic.MonadBase.mSubExnEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Flapjack/Test/MonadListPrimitivesParity.lean:71:0: 'Flapjack.Translator.Monadic.MonadBase.mUpdateExnEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [8214/8794] Replayed Flapjack.Test.Ffi
+info: Flapjack/Test/Ffi.lean:15:0: @panValueFfiExtCall_returned_ioEvents_prefix : ∀ {α σ : Type} [inst : BEq α] [inst_1 : Add α] [inst_2 : OfNat α 1]
+  (access : PanValueMemoryAccess α) (context : PanValueFfiContext α) (memory : α → Option (PanValue α))
+  (bytesInWord : α) (ffi : FfiState σ) (function : FunName) (configuration configurationLength array arrayLength : α)
+  (nextMemory : α → Option (PanValue α)) (nextFfi : FfiState σ),
+  panValueFfiExtCall access context memory bytesInWord ffi function configuration configurationLength array
+        arrayLength =
+      some (PanValueFfiExtCallResult.returned nextMemory nextFfi) →
+    ffi.ioEvents <+: nextFfi.ioEvents
+ℹ [8239/8794] Replayed Flapjack.Test.PanValueWfParity
+info: Flapjack/Test/PanValueWfParity.lean:48:0: true
+info: Flapjack/Test/PanValueWfParity.lean:72:0: true
+info: Flapjack/Test/PanValueWfParity.lean:98:0: true
+info: Flapjack/Test/PanValueWfParity.lean:111:0: true
+info: Flapjack/Test/PanValueWfParity.lean:143:0: true
+info: Flapjack/Test/PanValueWfParity.lean:182:0: true
+info: Flapjack/Test/PanValueWfParity.lean:200:0: true
+info: Flapjack/Test/PanValueWfParity.lean:222:0: true
+info: Flapjack/Test/PanValueWfParity.lean:224:0: true
+info: Flapjack/Test/PanValueWfParity.lean:246:0: @evalPanValueExps_replicate_const : ∀ {α : Type} [inst : BEq α] [inst_1 : OfNat α 0] [inst_2 : OfNat α 1]
+  [inst_3 : Add α] [inst_4 : Mul α] [inst_5 : Sub α] [inst_6 : AndOp α] [inst_7 : OrOp α] [inst_8 : HXor α α α]
+  [inst_9 : ShiftLeft α] [inst_10 : ShiftRight α] [inst_11 : LT α]
+  [inst_12 : DecidableRel fun left right => left < right] [inst_13 : PanCmp α] (structs : StructContext)
+  (locals globals : VarName → Option (PanValue α)) (memory : α → Option (PanValue α))
+  (baseAddress topAddress bytesInWord : α) (count : Nat),
+  List.mapM
+      (fun expression => evalPanValueExp structs locals globals memory baseAddress topAddress bytesInWord expression)
+      (List.replicate count (Exp.const 0)) =
+    some (List.replicate count (PanValue.word 0))
+info: Flapjack/Test/PanValueWfParity.lean:273:0: true
+info: Flapjack/Test/PanValueWfParity.lean:298:0: @evalPanValueExps_isWfShape : ∀ {α : Type} [inst : BEq α] [inst_1 : OfNat α 0] [inst_2 : OfNat α 1] [inst_3 : Add α]
+  [inst_4 : Mul α] [inst_5 : Sub α] [inst_6 : AndOp α] [inst_7 : OrOp α] [inst_8 : HXor α α α] [inst_9 : ShiftLeft α]
+  [inst_10 : ShiftRight α] [inst_11 : LT α] [inst_12 : DecidableRel fun left right => left < right] [inst_13 : PanCmp α]
+  (structs : StructContext) (locals globals : VarName → Option (PanValue α)) (memory : α → Option (PanValue α))
+  (baseAddress topAddress bytesInWord : α),
+  (∀ (name : VarName) (value : PanValue α), locals name = some value → panValueIsWf structs value = true) →
+    (∀ (name : VarName) (value : PanValue α), globals name = some value → panValueIsWf structs value = true) →
+      ∀ (expressions : List (Exp α)) (memoryAccess : Option (PanValueMemoryAccess α)) (values : List (PanValue α)),
+        evalPanValueExps structs locals globals memory baseAddress topAddress bytesInWord expressions memoryAccess =
+            some values →
+          panValueIsWfValues structs values = true
+ℹ [8248/8794] Replayed Flapjack.Test.PanToCrepCodeRelParity
+info: Flapjack/Test/PanToCrepCodeRelParity.lean:469:0: true
+ℹ [8252/8794] Replayed Flapjack.Test.PanCommonParity
+info: Flapjack/Test/PanCommonParity.lean:63:0: true
+ℹ [8283/8794] Replayed Flapjack.Test.CrepeExpressionStabilityParity
+info: Flapjack/Test/CrepeExpressionStabilityParity.lean:21:0: @evalCrepFullExpState_local_lookup_of_mem : ∀ {α : Type u_1} [inst : BEq α] [inst_1 : OfNat α 0] [inst_2 : OfNat α 1]
+  [inst_3 : Add α] [inst_4 : Mul α] [inst_5 : Sub α] [inst_6 : AndOp α] [inst_7 : OrOp α] [inst_8 : HXor α α α]
+  [inst_9 : ShiftLeft α] [inst_10 : ShiftRight α] [inst_11 : LT α]
+  [inst_12 : DecidableRel fun left right => left < right] [inst_13 : PanCmp α] (state : CrepState α)
+  (baseAddress topAddress : α) (expression : CrepExp α) (value : α) (name : Nat),
+  evalCrepFullExpState state baseAddress topAddress expression = some value →
+    name ∈ crepExpVars expression → ∃ w, state.locals name = some w
+info: Flapjack/Test/CrepeExpressionStabilityParity.lean:29:0: @exists_mapM_of_mem_flatten_map : ∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} (f : α → Option β) (g : α → List γ)
+  (es : List α) (vs : List β) (n : γ),
+  List.mapM f es = some vs → n ∈ (List.map g es).flatten → ∃ e, e ∈ es ∧ ∃ v, f e = some v ∧ n ∈ g e
+info: Flapjack/Test/CrepeExpressionStabilityParity.lean:30:0: @evalCrepFullExpsState_local_lookup_of_mem : ∀ {α : Type u_1} [inst : BEq α] [inst_1 : OfNat α 0] [inst_2 : OfNat α 1]
+  [inst_3 : Add α] [inst_4 : Mul α] [inst_5 : Sub α] [inst_6 : AndOp α] [inst_7 : OrOp α] [inst_8 : HXor α α α]
+  [inst_9 : ShiftLeft α] [inst_10 : ShiftRight α] [inst_11 : LT α]
+  [inst_12 : DecidableRel fun left right => left < right] [inst_13 : PanCmp α] (state : CrepState α)
+  (baseAddress topAddress : α) (expressions : List (CrepExp α)) (values : List α) (name : Nat),
+  List.mapM (evalCrepFullExpState state baseAddress topAddress) expressions = some values →
+    name ∈ (List.map crepExpVars expressions).flatten → ∃ w, state.locals name = some w
+ℹ [8316/8794] Replayed Flapjack.Test.WordToStackBitsParity
+info: Flapjack/Test/WordToStackBitsParity.lean:53:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:79:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:105:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:144:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:177:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:217:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:249:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:272:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:305:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:357:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:411:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:503:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:568:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:635:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:662:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:735:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:780:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:868:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:905:0: true
+info: Flapjack/Test/WordToStackBitsParity.lean:1000:0: true
+ℹ [8317/8794] Replayed Flapjack.Test.MlStringParity
+info: Flapjack/Test/MlStringParity.lean:34:0: true
+ℹ [8319/8794] Replayed Flapjack.Test.PanLangShapeHOLParity
+info: Flapjack/Test/PanLangShapeHOLParity.lean:75:0: true
+ℹ [8320/8794] Replayed Flapjack.Test.PanLangExpHOLParity
+info: Flapjack/Test/PanLangExpHOLParity.lean:129:0: true
+ℹ [8321/8794] Replayed Flapjack.Test.PanLangProgHOLParity
+info: Flapjack/Test/PanLangProgHOLParity.lean:162:0: true
+ℹ [8322/8794] Replayed Flapjack.Test.PanLangDeclHOLParity
+info: Flapjack/Test/PanLangDeclHOLParity.lean:80:0: true
+info: Flapjack/Test/PanLangDeclHOLParity.lean:185:0: (true, true)
+info: Flapjack/Test/PanLangDeclHOLParity.lean:202:0: true
+ℹ [8324/8794] Replayed Flapjack.Test.CrepExpHOLParity
+info: Flapjack/Test/CrepExpHOLParity.lean:86:0: true
+ℹ [8325/8794] Replayed Flapjack.Test.CrepProgHOLParity
+info: Flapjack/Test/CrepProgHOLParity.lean:105:0: true
+ℹ [8326/8794] Replayed Flapjack.Test.CrepHolStateParity
+info: Flapjack/Test/CrepHolStateParity.lean:48:0: true
+ℹ [8327/8794] Replayed Flapjack.Test.ParserByteNamesParity
+info: Flapjack/Test/ParserByteNamesParity.lean:68:0: true
+ℹ [8329/8794] Replayed Flapjack.Test.ParserKeywordParity
+info: Flapjack/Test/ParserKeywordParity.lean:57:0: true
+ℹ [8609/8794] Replayed Flapjack.Test.CrepFindLabParity
+info: Flapjack/Test/CrepFindLabParity.lean:46:0: true
+info: Flapjack/Test/CrepFindLabParity.lean:48:0: true
+✔ [8795/8796] Built Flapjack (2.9s)
+Build completed successfully (8796 jobs).

@@ -1,0 +1,12 @@
+theorem holMrec_simps {α β δ γ ε ζ : Type} :
+    (∀ (rh : δ → HolItree α (δ ⊕ β) α) (r : γ),
+      holMrec rh (ret r) = ret r) ∧
+    (∀ (rh : δ → HolItree α (δ ⊕ β) α) (u : HolItree α (δ ⊕ β) ε),
+      holMrec rh (tau u) = tau (holMrec rh u)) ∧
+    (∀ (rh : δ → HolItree α (δ ⊕ β) α) (seed : δ)
+        (k : α → HolItree α (δ ⊕ β) ζ),
+      holMrec rh (vis (.inl seed) k) = tau (holMrec rh (holBind (rh seed) k))) ∧
+    (∀ (rh : δ → HolItree α (δ ⊕ β) α) (e : β) (k : α → HolItree α (δ ⊕ β) ζ),
+      holMrec rh (vis (.inr e) k) = vis e (fun x => tau (holMrec rh (k x)))) := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> sorry
+

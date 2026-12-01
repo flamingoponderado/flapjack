@@ -255,4 +255,22 @@ def ptreeTypeAbbrevDecHOL : Mlptree → Option AstHOL.Dec
 
 end
 
+/-- Original `ptree_OptTypEqn_def`: an optional type equality; `some none`
+when the clause is absent and `some (some t)` when the `=` clause converts.
+Generic in the location type, as in HOL. -/
+@[hol "cakeml/semantics/cmlPtreeConversionScript.sml" "ptree_OptTypEqn_def"]
+def ptreeOptTypEqnHOL {loc : Type} :
+    TokenTree Nonterminal loc → Option (Option AstHOL.AstT)
+  | .leaf _ => none
+  | .node (rule, _) args =>
+    if rule ≠ .inl .nOptTypEqn then none
+    else
+      match args with
+      | [] => some none
+      | [eqtok, typPt] =>
+        if tokcheckHOL eqtok .equalsT then
+          (ptreeTypeHOL .nType typPt).map fun typ => some typ
+        else none
+      | _ => none
+
 end Flapjack.CakeParser.PtreeConversion.Exact

@@ -1,0 +1,13 @@
+import Mathlib.Data.List.Basic
+import Mathlib.Data.List.Forall2
+#check @List.getElem?_map
+#check @List.getElem?_range
+#check @List.getElem?_eq_getElem
+#check @List.getElem?_eq_none
+#check @List.getElem_zip
+#check @List.forall₂_iff_get
+#check @List.lookup_append
+#check @List.lookup_cons
+#check @List.length_zip
+#check @List.getElem_range
+#check @List.zip_map_left

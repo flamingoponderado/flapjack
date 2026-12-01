@@ -1,0 +1,9 @@
+import Mathlib.Data.List.Basic
+#check @List.cons_prefix_cons
+#check @List.isPrefix_cons
+#check @List.isPrefix_iff_eq_take
+#check @List.isPrefix_take
+#check @List.getElem_cons
+#check @List.isPrefix_nil
+#check @List.nil_prefix
+#check @List.IsPrefix.eq_of_length
