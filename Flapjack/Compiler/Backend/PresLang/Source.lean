@@ -101,8 +101,13 @@ def shift : Shift → DisplayExpr
   | .lsl => .string "Lsl" | .lsr => .string "Lsr"
   | .asr => .string "Asr" | .ror => .string "Ror"
 
-private def thunkMode : ThunkMode → DisplayExpr
+/-- HOL `thunk_mode_to_display_def` (`presLangScript.sml:181`): the thunk
+    evaluation mode as a named item.  Untagged for the module's `String`-versus-
+    `mlstring` reason. -/
+def thunkModeToDisplay : ThunkMode → DisplayExpr
   | .evaluated => .string "Evaluated" | .notEvaluated => .string "NotEvaluated"
+
+private def thunkMode : ThunkMode → DisplayExpr := thunkModeToDisplay
 
 def thunk : ThunkOp → DisplayExpr
   | .allocThunk m => item "AllocThunk" [thunkMode m]
@@ -135,8 +140,13 @@ def op : Op → DisplayExpr
   | .configGC => .string "ConfigGC" | .ffi _ => .string "FFI v35"
   | .eval => .string "Eval" | .envId => .string "Env_id"
 
-private def logical : Lop → DisplayExpr
+/-- HOL `lop_to_display_def` (`presLangScript.sml:227`): the logical
+    operator as a named item.  Untagged for the module's `String`-versus-
+    `mlstring` reason. -/
+def lopToDisplay : Lop → DisplayExpr
   | .andalso => .string "Andalso" | .orelse => .string "Orelse"
+
+private def logical : Lop → DisplayExpr := lopToDisplay
 
 mutual
 /-- Display a source expression and its pattern and recursive-function lists. -/
