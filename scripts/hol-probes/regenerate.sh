@@ -4265,7 +4265,7 @@ run_probe target_sem_encoded_bytes_probeScript.sml target_sem_encoded_bytes_prob
   "$cake_dir/compiler/backend/semantics/targetSemScript.sml" "$cake_dir/compiler/backend/semantics"
 
 run_probe misc_asm_write_bytearray_probeScript.sml misc_asm_write_bytearray_probe.out \
-  wa_empty wa_wrap0 wa_wrap1 wa_wrap255 \
+  wa_empty wa_wrap0 wa_wrap1 wa_wrap255 asm_write_bytearray_id_typed asm_write_bytearray_unchanged_alt_typed \
   "$cake_dir/misc/miscScript.sml" "$cake_dir/compiler/backend/semantics"
 
 run_probe word_lang_occurrences_exact_probeScript.sml word_lang_occurrences_exact_probe.out \

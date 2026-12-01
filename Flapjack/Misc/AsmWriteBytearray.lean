@@ -1,6 +1,8 @@
 module
 
 public import Flapjack.HolRef
+public import Flapjack.Misc.ListEl
+public import Mathlib.Tactic.Abel
 
 @[expose] public section
 
@@ -51,5 +53,63 @@ theorem memEqImpAsmWriteBytearrayEq {width : Nat} [NeZero width]
       · simp only [if_pos hk]
       · simp only [if_neg hk]
         exact ih _ _ _ h
+
+/-- Original `asm_write_bytearray_id`: if the memory already agrees with the
+written bytes at every address the write touches, the write is the identity. -/
+@[hol "cakeml/misc/miscScript.sml" "asm_write_bytearray_id"
+  (words_as_type_indexed_bitvec)]
+theorem asmWriteBytearrayId {width : Nat} [NeZero width] (a : BitVec width)
+    (bs : List (BitVec 8)) (m : BitVec width → BitVec 8)
+    (h : ∀ j, j < bs.length → m (a + BitVec.ofNat width j) = holEl j bs)
+    (x : BitVec width) : asmWriteBytearrayHOL a bs m x = m x := by
+  induction bs generalizing a with
+  | nil => simp only [asmWriteBytearrayHOL]
+  | cons b bs ih =>
+      have h0 : m a = b := by
+        have hh := h 0 (by simp)
+        simpa [holEl, holHd] using hh
+      simp only [asmWriteBytearrayHOL]
+      by_cases hx : x = a
+      · subst hx
+        rw [if_pos rfl]
+        exact h0.symm
+      · simp only [if_neg hx]
+        apply ih (a + 1) ?_
+        intro j hj
+        have hj' : j + 1 < (b :: bs).length := by simp [hj]
+        have hh := h (j + 1) hj'
+        rw [BitVec.ofNat_add] at hh
+        simp only [holEl, List.tail_cons] at hh
+        rw [← hh]
+        ac_rfl
+
+/-- Original `asm_write_bytearray_unchanged_alt`: an address outside the
+written range keeps its old value. -/
+@[hol "cakeml/misc/miscScript.sml" "asm_write_bytearray_unchanged_alt"
+  (words_as_type_indexed_bitvec)]
+theorem asmWriteBytearrayUnchangedAlt {width : Nat} [NeZero width] (a : BitVec width)
+    (bs : List (BitVec 8)) (m : BitVec width → BitVec 8) (z : BitVec 8) (x : BitVec width)
+    (h : z = m x) (hnotin : x ∉ {a + BitVec.ofNat width k | k < bs.length}) :
+    asmWriteBytearrayHOL a bs m x = z := by
+  induction bs generalizing a with
+  | nil =>
+      simp only [asmWriteBytearrayHOL]
+      exact h.symm
+  | cons b bs ih =>
+      have hxa : x ≠ a := by
+        intro he
+        apply hnotin
+        refine ⟨0, by simp, ?_⟩
+        rw [he]
+        simp
+      have hnotin' : x ∉ {a + 1 + BitVec.ofNat width k | k < bs.length} := by
+        rintro ⟨k, hk, he⟩
+        apply hnotin
+        refine ⟨k + 1, by simp [hk], ?_⟩
+        rw [← he, BitVec.ofNat_add]
+        ac_rfl
+      simp only [asmWriteBytearrayHOL]
+      rw [if_neg hxa]
+      exact ih (a + 1) hnotin'
 
 end Flapjack
