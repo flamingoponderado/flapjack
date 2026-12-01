@@ -79,6 +79,7 @@ def decodePair {α β : Type} (left : Sexp → Option α) (right : Sexp → Opti
   | _ => none
 
 /-- Unpack a constructor name and its proper argument list. -/
+@[hol "HOL/examples/formal-languages/context-free/simpleSexpScript.sml" "dstrip_sexp_def"]
 def stripConstructor : Sexp → Option (List HolChar × List Sexp)
   | .cons (.sym name) args => do some (name, ← decodeList some args)
   | _ => none

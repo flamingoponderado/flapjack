@@ -32,6 +32,7 @@ private def ascii (s : String) : List HolChar := (ofString s).explode
 abbrev nilSexp : Sexp := listsexp []
 
 /-- HOL `simpleSexp$strip_sxcons`: the elements of a proper list, or `none`. -/
+@[hol "HOL/examples/formal-languages/context-free/simpleSexpScript.sml" "strip_sxcons_def"]
 def stripSxCons : Sexp → Option (List Sexp)
   | .cons h t => (stripSxCons t).map (h :: ·)
   | .sym name => if name == ascii "nil" then some [] else none
