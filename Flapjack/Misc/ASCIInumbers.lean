@@ -25,6 +25,11 @@ def holN2s (b : Nat) (f : Nat → HolChar) (n : Nat) : List HolChar :=
 @[hol "HOL/src/string/ASCIInumbersScript.sml" "num_to_dec_string_def"]
 def holNumToDecString : Nat → List HolChar := holN2s 10 holHex
 
+/-- Exact HOL `num_to_hex_string_def`
+    (`HOL/src/string/ASCIInumbersScript.sml`): `n2s 16 HEX`. -/
+@[hol "HOL/src/string/ASCIInumbersScript.sml" "num_to_hex_string_def"]
+def holNumToHexString : Nat → List HolChar := holN2s 16 holHex
+
 /-- Exact HOL `s2n_def` (`HOL/src/string/ASCIInumbersScript.sml:16`): map
     every character through `f`, reverse, then fold least-significant first in
     the given base. -/

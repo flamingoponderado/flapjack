@@ -3495,6 +3495,7 @@ import Flapjack.Compiler.Encoders.AsmProps.EncoderCorrect
 import Flapjack.Compiler.Backend.Semantics.TargetSem.Machine
 import Flapjack.Misc.AsmWriteBytearray
 import Flapjack.Misc.AsmWriteBytearrayAllWords
+import Flapjack.Misc.NumToHexString
 import Flapjack.Misc.BytesInMemory
 import Flapjack.Compiler.Backend.Semantics.TargetSem.PostAsm
 import Flapjack.Compiler.Backend.Semantics.TargetSem.FfiReads

@@ -12,3 +12,6 @@ mem_eq_imp_asm_write_bytearray_eq_typed=∀(a :α word) (bs :word8 list). (m1 :�
 empty_sub_typed=isEmpty (difference (a :α sptree$num_map) (b :α sptree$num_map)) ∧ subspt b a ⇒ (domain a :num -> bool) = (domain b :num -> bool)
 ALL_DISTINCT_FLAT_typed=∀(l :α list list). ALL_DISTINCT (FLAT l) ⇔ (∀(l0 :α list). MEM l0 l ⇒ ALL_DISTINCT l0) ∧ ∀(i :num) (j :num). i < j ∧ j < LENGTH l ⇒ ∀(e :α). MEM e l❲i❳ ⇒ ¬MEM e l❲j❳
 asm_write_bytearray_unchanged_all_words_typed=∀(a :α word) (bs :word8 list) (m :α word -> word8) (z :word8) (x :α word). x ∉ all_words a (LENGTH bs) ∧ z = m x ⇒ asm_write_bytearray a bs m x = z
+num_to_hex_string_def_typed=num_to_hex_string = n2s (16 :num) HEX
+num_to_hex_string_length_1_typed=∀(x :num). x < (16 :num) ⇒ STRLEN (num_to_hex_string x) = (1 :num)
+num_to_hex_string_length_2_typed=∀(x :num). (16 :num) ≤ x ∧ x < (256 :num) ⇒ STRLEN (num_to_hex_string x) = (2 :num)

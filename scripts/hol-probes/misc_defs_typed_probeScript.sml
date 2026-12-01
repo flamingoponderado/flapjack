@@ -40,6 +40,11 @@ fun emit_exported label name =
     NONE => raise Fail ("missing export " ^ name)
   | SOME (th,_) => emit label th;
 
+fun emit_from label thy name =
+  case DB.lookup {Thy=thy,Name=name} of
+    NONE => raise Fail ("missing export " ^ name)
+  | SOME (th,_) => emit label th;
+
 val source_cake = case OS.Process.getEnv "CAKEML" of
     SOME p => p
   | NONE => raise Fail "CAKEML is required";
@@ -457,3 +462,6 @@ val _ = emit_exported "mem_eq_imp_asm_write_bytearray_eq_typed" "mem_eq_imp_asm_
 val _ = emit_exported "empty_sub_typed" "empty_sub";
 val _ = emit_exported "ALL_DISTINCT_FLAT_typed" "ALL_DISTINCT_FLAT";
 val _ = emit_exported "asm_write_bytearray_unchanged_all_words_typed" "asm_write_bytearray_unchanged_all_words";
+val _ = emit_from "num_to_hex_string_def_typed" "ASCIInumbers" "num_to_hex_string_def";
+val _ = emit_exported "num_to_hex_string_length_1_typed" "num_to_hex_string_length_1";
+val _ = emit_exported "num_to_hex_string_length_2_typed" "num_to_hex_string_length_2";
