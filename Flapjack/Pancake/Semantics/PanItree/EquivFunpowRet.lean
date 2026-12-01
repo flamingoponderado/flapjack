@@ -2670,4 +2670,11 @@ private theorem bstHOL_setLocals {width : Nat} {σ : Type} [NeZero width]
     (locals : HolFiniteMapExact MlS (ValueHOL width)) :
     bstHOL { state with locals := locals } = { bstHOL state with locals := locals } := rfl
 
+/-- `bstHOL` commutes with clearing the locals, so the evaluator's
+    `empty_locals` answer and the tree's `emptyLocalsBState` agree after the
+    `bstate` projection. -/
+private theorem bstHOL_emptyLocals {width : Nat} {σ : Type} [NeZero width]
+    (state : PanSemStateFiniteExact width σ) :
+    bstHOL (emptyLocalsHOLFinite state) = emptyLocalsBState (bstHOL state) := rfl
+
 end Flapjack
