@@ -2250,4 +2250,63 @@ private theorem holMrecExtCallGen {width : Nat} [NeZero width] {β : Type}
       | rStruct _ => simp only [holMrec_simps_ret]
       | nStruct _ _ => simp only [holMrec_simps_ret]
 
+/-- Flapjack-specific plain-instance restatement of the tagged `ExtCall`
+    evaluator equation: the four expression checks are stated with
+    `evalBStateHOLFinite` at the ambient `DecidablePred` instance, so that the
+    arm's `cases` hypotheses match them syntactically (the tagged equation
+    carries the explicit classical instance, which `cases` cannot match and
+    `simp` will not rewrite under a hypothesis's match scrutinee).  HOL has no
+    declaration for this rendering. -/
+private theorem evaluateHOLFiniteState_extCall_plain {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) [DecidablePred s.memaddrs] (k : Nat) (ffi : HolFfiState σ)
+    (function : MlS)
+    (configuration configurationLength array arrayLength : ExpHOL width) :
+    evaluateHOLFiniteState (extHOL s k ffi)
+        (.extCall function configuration configurationLength array arrayLength : ProgHOL width) =
+      match evalBStateHOLFinite s configuration,
+          evalBStateHOLFinite s configurationLength,
+          evalBStateHOLFinite s array,
+          evalBStateHOLFinite s arrayLength with
+      | some (.val (.word address1)), some (.val (.word length1)),
+        some (.val (.word address2)), some (.val (.word length2)) =>
+          match readBytearrayWordHOL (byteWidth := 8) address1 length1.toNat
+                (@panMemLoadByteWord8HOL width _ s.memory s.memaddrs
+                  (fun a => Classical.propDecidable (s.memaddrs a)) s.be),
+              readBytearrayWordHOL (byteWidth := 8) address2 length2.toNat
+                (@panMemLoadByteWord8HOL width _ s.memory s.memaddrs
+                  (fun a => Classical.propDecidable (s.memaddrs a)) s.be) with
+          | some bytes1, some bytes2 =>
+              match callFFIHOL ffi (.extCall function) bytes1 bytes2 with
+              | .final event =>
+                  (some (.finalFfi event), emptyLocalsHOLFinite (extHOL s k ffi))
+              | .ret newFfi newBytes =>
+                  (none, PanSemStateFiniteExact.ofExact
+                    { (extHOL s k ffi).toExact with
+                      memory := @panWriteBytearrayWord8HOL width _ address2 newBytes
+                        s.memory s.memaddrs
+                        (fun a => Classical.propDecidable (s.memaddrs a)) s.be
+                      ffi := newFfi }
+                    (by
+                      change ({ (extHOL s k ffi).toExact with
+                        memory := @panWriteBytearrayWord8HOL width _ address2 newBytes
+                          s.memory s.memaddrs
+                          (fun a => Classical.propDecidable (s.memaddrs a)) s.be
+                        ffi := newFfi } : PanSemStateExact width σ).FiniteSupport
+                      simpa [PanSemStateExact.FiniteSupport] using
+                        (extHOL s k ffi).toExact_finiteSupport))
+          | _, _ => (some .error, extHOL s k ffi)
+      | _, _, _, _ => (some .error, extHOL s k ffi) := by
+  rw [evaluateHOLFiniteState_extCall_source]
+  simp only [evalHOLFinite_eq_toExact]
+  rw [evalExtClassicalMemaddrs s k ffi configuration]
+  rw [evalExtClassicalMemaddrs s k ffi configurationLength]
+  rw [evalExtClassicalMemaddrs s k ffi array]
+  rw [evalExtClassicalMemaddrs s k ffi arrayLength]
+  rw [show (extHOL s k ffi).memory = s.memory from rfl]
+  rw [show (extHOL s k ffi).memaddrs = s.memaddrs from rfl]
+  rw [show (extHOL s k ffi).be = s.be from rfl]
+  rw [show (extHOL s k ffi).ffi = ffi from rfl]
+  simp only [← evalBStateHOLFinite_classical]
+  rfl
+
 end Flapjack
