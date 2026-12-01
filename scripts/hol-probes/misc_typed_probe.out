@@ -337,3 +337,5 @@ TOKENS_END_typed=∀(l :string) (a :char). TOKENS (λ(x :char). x = a) (STRCAT l
 IN_all_words_typed=(x :α word) ∈ all_words (base :α word) (n :num) ⇔ ∃(i :num). i < n ∧ x = base + (n2w i :α word)
 read_bytearray_IMP_mem_SOME_typed=∀(p :α word) (n :num) (m :α word -> β option) (ba :β list). read_bytearray p n m = SOME ba ⇒ ∀(k :α word). k ∈ all_words p n ⇒ IS_SOME (m k)
 read_bytearray_no_wrap_typed=∀(ptr :α word) (len :num). IS_SOME (read_bytearray ptr len (m :α word -> β option)) ∧ (∀(x :α word). IS_SOME (m x) ⇒ w2n x < dimword (:α) − (1 :num)) ∧ w2n ptr < dimword (:α) ⇒ w2n ptr + len < dimword (:α)
+inter_union_empty_typed=∀(a :α sptree$num_map) (b :α sptree$num_map) (c :β sptree$num_map). isEmpty (inter (union a b) c) ⇔ isEmpty (inter a c) ∧ isEmpty (inter b c)
+inter_insert_empty_typed=∀(n :num) (t1 :sptree$num_set) (t2 :α sptree$num_map). isEmpty (inter (insert n () t1) t2) ⇒ n ∉ (domain t2 :num -> bool) ∧ isEmpty (inter t1 t2)

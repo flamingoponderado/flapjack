@@ -373,3 +373,5 @@ val _ = emit "TOKENS_END_typed" "TOKENS_END";
 val _ = emit "IN_all_words_typed" "IN_all_words";
 val _ = emit "read_bytearray_IMP_mem_SOME_typed" "read_bytearray_IMP_mem_SOME";
 val _ = emit "read_bytearray_no_wrap_typed" "read_bytearray_no_wrap";
+val _ = emit "inter_union_empty_typed" "inter_union_empty";
+val _ = emit "inter_insert_empty_typed" "inter_insert_empty";

@@ -1596,4 +1596,19 @@ theorem lookupZero {α : Type} (n : Nat) (t : Spt α) (x : α)
   rw [h] at hnone
   simp at hnone
 
+/-- Flapjack infrastructure: the characteristic domain predicate is empty exactly
+when every lookup fails. This bridges `sptDomain t = EMPTY` and the
+lookup-level emptiness used by the tree lemmas. -/
+theorem sptDomain_eq_false {α : Type} (t : Spt α) :
+    (sptDomain t = fun _ => False) ↔ ∀ k, sptLookup k t = none := by
+  simp [sptDomain, funext_iff, Option.isSome_iff_exists]
+  constructor
+  · intro h k
+    cases hk : sptLookup k t with
+    | none => rfl
+    | some v => exact absurd hk (h k v)
+  · intro h x v hv
+    rw [h x] at hv
+    exact absurd hv (by simp)
+
 end Flapjack

@@ -4618,6 +4618,7 @@ import Flapjack.Translator.Monadic.MonadBase.Arrays
 import Flapjack.Misc.AppList
 import Flapjack.Misc.BasicFacts
 import Flapjack.Misc.Sptree
+import Flapjack.Misc.Sptree.InterEmpty
 import Flapjack.Misc.LList
 import Flapjack.Misc.LprefixLub
 import Flapjack.Misc.OptMmapCong

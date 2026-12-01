@@ -192,6 +192,21 @@ theorem sptWf_empty_of_lookup (t : Spt α) (hw : sptWf t = true)
 
 end KeyDecomposition
 
+/-- Exact HOL `domain_empty` (`hol4/src/finite_maps/sptreeScript.sml:950`): a
+well-formed tree is the empty tree exactly when its domain is empty. HOL's
+`domain t = EMPTY` is rendered as the characteristic predicate
+`sptDomain t = fun _ => False`. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "domain_empty"]
+theorem sptWfDomainEmpty {α : Type} (t : Spt α) (h : sptWf t = true) :
+    (t = .ln ↔ sptDomain t = fun _ => False) := by
+  constructor
+  · intro heq
+    subst heq
+    funext k
+    simp [sptDomain, sptLookup]
+  · intro hd
+    exact sptWf_empty_of_lookup t h ((sptDomain_eq_false t).mp hd)
+
 /-- Exact HOL `spt_eq_thm` (`HOL/src/finite_maps/sptreeScript.sml:1212-1288`):
 well-formed trees are equal exactly when all their lookups agree. -/
 @[hol "hol4/src/finite_maps/sptreeScript.sml" "spt_eq_thm"]

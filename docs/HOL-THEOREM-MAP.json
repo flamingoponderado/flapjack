@@ -8347,6 +8347,14 @@
 },
 {
   "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "domain_empty",
+  "lean_path": "Flapjack/Misc/Sptree/Wf.lean",
+  "lean_name": "sptWfDomainEmpty",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with domain_empty_typed: `∀(t :α num_map). wf t ⇒ (isEmpty t ⇔ domain t = (∅ :num -> bool))`. Lean keeps the binder order t then the wf premise; HOL's `isEmpty t` overload is `t = LN`, rendered as `t = .ln`, and `domain t = EMPTY` is the characteristic predicate `sptDomain t = fun _ => False` (the `num -> bool` set of `domain_def`). The backward direction uses the existing `sptWf_empty_of_lookup` invariant and the `sptDomain_eq_false` bridge."
+},
+{
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
   "hol_name": "spt",
   "lean_path": "Flapjack/Misc/Sptree.lean",
   "lean_name": "Spt",
@@ -76889,6 +76897,22 @@
     "lean_name": "sptLookup_sptUnion",
     "statement_status": "reviewed_exact",
     "reviewer": "flapjack-sol source comparison 2026-09-30, bead flapjack-r7ou: pinned HOL a390cbabd3a4521bab4ee20281e3e42933a8a3ae src/finite_maps/sptreeScript.sml:261. Original universal m1 m2 k order, generic payload, exact lookup of left-biased union, original NONE/SOME case equation. Compared Spt LN/LS/BN/BS payloads and numeric lookup branches against pinned source; no assumptions or carrier qualifiers added. Kernel checked, prerequisite to allocation live sets only. The Spt carrier and sptLookup are source-reviewed against the pinned HOL definitions."
+  },
+{
+    "hol_path": "cakeml/misc/miscScript.sml",
+    "hol_name": "inter_union_empty",
+    "lean_path": "Flapjack/Misc/Sptree/InterEmpty.lean",
+    "lean_name": "interUnionEmpty",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with inter_union_empty_typed: `∀(a :α sptree$num_map) (b :α sptree$num_map) (c :β sptree$num_map). isEmpty (inter (union a b) c) ⇔ isEmpty (inter a c) ∧ isEmpty (inter b c)`. Lean keeps the binder order a, b, c with independent payload types (α for a/b, β for c); HOL's `isEmpty t` overload is `t = LN`, rendered as `t = .ln`. The proof rewrites each emptiness through the reviewed `sptWfDomainEmpty` and `sptWfInter`, then distributes `¬((A∨B)∧C)` into the two conjuncts."
+  },
+{
+    "hol_path": "cakeml/misc/miscScript.sml",
+    "hol_name": "inter_insert_empty",
+    "lean_path": "Flapjack/Misc/Sptree/InterEmpty.lean",
+    "lean_name": "interInsertEmpty",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with inter_insert_empty_typed: `∀(n :num) (t1 :sptree$num_set) (t2 :α sptree$num_map). isEmpty (inter (insert n () t1) t2) ⇒ n ∉ (domain t2 :num -> bool) ∧ isEmpty (inter t1 t2)`. Lean keeps the binder order n, t1, t2; `num_set` is `unit spt` so t1 is `Spt Unit`, `insert n () t1` is `sptInsert n () t1`, `isEmpty` is `= .ln`, and `n ∉ domain t2` is `¬ sptMem n t2`. The proof derives the empty-domain hypothesis with `sptWfDomainEmpty`, pins `sptLookup n t2 = none` at key n through `sptLookup_sptInsert_same`, and re-derives the t1∩t2 emptiness by case-splitting the lookups."
   },
 {
     "lean_path": "Flapjack/Misc/Sptree.lean",

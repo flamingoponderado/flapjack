@@ -10948,6 +10948,7 @@ run_probe misc_typed_probeScript.sml misc_typed_probe.out \
   TOKENS_START_typed TOKENS_END_typed \
   IN_all_words_typed \
   read_bytearray_IMP_mem_SOME_typed read_bytearray_no_wrap_typed \
+  inter_union_empty_typed inter_insert_empty_typed \
   "$cake_dir/misc/miscScript.sml" \
   "$cake_dir/misc"
 
@@ -11652,7 +11653,7 @@ run_probe sptree_typed_probeScript.sml sptree_typed_probe.out \
   union_assoc_typed union_insert_LN_typed union_num_set_sym_typed spt_eq_thm_typed insert_notEmpty_typed \
   lookup_difference_typed wf_delete_typed wf_difference_typed wf_fromAList_typed wf_insert_typed \
   wf_inter_typed wf_union_typed inter_def_typed mk_wf_def_typed toList_def_typed toListA_def_typed \
-  size_insert_typed fromAList_toAList_typed \
+  size_insert_typed fromAList_toAList_typed domain_empty_typed \
   "$hol_dir/src/finite_maps/sptreeScript.sml" \
   "$hol_dir/src/finite_maps"
 

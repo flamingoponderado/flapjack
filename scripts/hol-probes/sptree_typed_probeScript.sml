@@ -147,5 +147,6 @@ val _ = emit "toList_def_typed" "toList_def";
 val _ = emit "toListA_def_typed" "toListA_def";
 val _ = emit "size_insert_typed" "size_insert";
 val _ = emit "fromAList_toAList_typed" "fromAList_toAList";
+val _ = emit "domain_empty_typed" "domain_empty";
 
 val _ = OS.Process.exit OS.Process.success;
