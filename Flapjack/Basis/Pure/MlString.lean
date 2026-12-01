@@ -51,6 +51,27 @@ def isUpperChar (c : HolChar) : Bool := 65 ≤ c.toNat && c.toNat ≤ 90
 @[hol "HOL/src/string/stringScript.sml" "isAlpha_def"]
 def isAlphaChar (c : HolChar) : Bool := isLowerChar c || isUpperChar c
 
+/-- Exact port of HOL `isDigit` (`HOL/src/string/stringScript.sml:82`): the
+    character code lies between `#"0"` and `#"9"`. -/
+@[hol "HOL/src/string/stringScript.sml" "isDigit_def"]
+def holIsDigit (c : HolChar) : Bool := 48 ≤ c.toNat && c.toNat ≤ 57
+
+/-- Exact port of HOL `isHexDigit` (`HOL/src/string/stringScript.sml:89`): a
+    decimal digit, a lowercase hex letter `a`..`f`, or `A`..`F`. -/
+@[hol "HOL/src/string/stringScript.sml" "isHexDigit_def"]
+def holIsHexDigit (c : HolChar) : Bool :=
+  (48 ≤ c.toNat && c.toNat ≤ 57) || (97 ≤ c.toNat && c.toNat ≤ 102) ||
+    (65 ≤ c.toNat && c.toNat ≤ 70)
+
+/-- Exact port of HOL `isAlphaNum` (`HOL/src/string/stringScript.sml:95`). -/
+@[hol "HOL/src/string/stringScript.sml" "isAlphaNum_def"]
+def holIsAlphaNum (c : HolChar) : Bool := isAlphaChar c || holIsDigit c
+
+/-- Exact port of HOL `isSpace` (`HOL/src/string/stringScript.sml:117`): the
+    space character or one of the control codes 9..13. -/
+@[hol "HOL/src/string/stringScript.sml" "isSpace_def"]
+def holIsSpace (c : HolChar) : Bool := c.toNat = 32 || (9 ≤ c.toNat && c.toNat ≤ 13)
+
 /-- Exact port of HOL `Datatype: mlstring = implode string`
     (`cakeml/basis/pure/mlstringScript.sml:19-21`).
 

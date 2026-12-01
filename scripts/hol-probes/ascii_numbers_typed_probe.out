@@ -1,0 +1,9 @@
+l2n_typed=(∀(b :num). l2n b ([] :num list) = (0 :num)) ∧ ∀(b :num) (h :num) (t :num list). l2n b (h::t) = h MOD b + b * l2n b t
+s2n_typed=∀(b :num) (f :char -> num) (s :string). s2n b f s = l2n b (MAP f (REVERSE s))
+unhex_typed=∀(c :char). UNHEX c = (let (n :num) = ORD c in if ORD #"0" ≤ n ∧ n ≤ ORD #"9" then n − ORD #"0" else if ORD #"a" ≤ n ∧ n ≤ ORD #"f" then (10 :num) + n − ORD #"a" else if ORD #"A" ≤ n ∧ n ≤ ORD #"F" then (10 :num) + n − ORD #"A" else (0 :num))
+num_from_dec_string_typed=toNum = s2n (10 :num) UNHEX
+num_from_hex_string_typed=num_from_hex_string = s2n (16 :num) UNHEX
+isDigit_typed=∀(c :char). isDigit c ⇔ (48 :num) ≤ ORD c ∧ ORD c ≤ (57 :num)
+isHexDigit_typed=∀(c :char). isHexDigit c ⇔ (48 :num) ≤ ORD c ∧ ORD c ≤ (57 :num) ∨ (97 :num) ≤ ORD c ∧ ORD c ≤ (102 :num) ∨ (65 :num) ≤ ORD c ∧ ORD c ≤ (70 :num)
+isAlphaNum_typed=∀(c :char). isAlphaNum c ⇔ isAlpha c ∨ isDigit c
+isSpace_typed=∀(c :char). isSpace c ⇔ ORD c = (32 :num) ∨ (9 :num) ≤ ORD c ∧ ORD c ≤ (13 :num)

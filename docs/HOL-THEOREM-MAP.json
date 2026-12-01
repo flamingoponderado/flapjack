@@ -74076,6 +74076,38 @@
     "reviewer": "flapjack-sol-c source comparison: Source83: exact partial application n2s10HEX with full character-list result and arbitrary Nat input including zero and beyond machine width. Original numeric_formatting probe and70matching kernel fixtures cover all six stages. Task-164 typed capture from the built HOL4 core theory (no rebuild): scripts/hol-probes/hol_asciinumbers_typed_probe.out `num_to_dec_string_def_typed` re-confirms `num_to_dec_string = n2s 10 HEX` (printed through HOL's `toString` overload), matching holNumToDecString."
   },
 {
+    "lean_path": "Flapjack/Misc/ASCIInumbers.lean",
+    "lean_name": "holS2n",
+    "hol_path": "HOL/src/string/ASCIInumbersScript.sml",
+    "hol_name": "s2n_def",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison against ascii_numbers_typed_probe.out s2n_typed: HOL s2n_def (ASCIInumbersScript.sml:16) is ∀(b :num) (f :char -> num) (s :string). s2n b f s = l2n b (MAP f (REVERSE s)). Lean's holS2n keeps the binder order b, f, s, renders HOL string as List HolChar (char list), MAP/REVERSE as map/reverse, and l2n as the tagged holL2n; no premise added. s2n returns num, rendered as Nat."
+  },
+{
+    "lean_path": "Flapjack/Misc/ASCIInumbers.lean",
+    "lean_name": "holUnhex",
+    "hol_path": "HOL/src/string/ASCIInumbersScript.sml",
+    "hol_name": "UNHEX",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison against ascii_numbers_typed_probe.out unhex_typed: HOL UNHEX (ASCIInumbersScript.sml:45) is ∀(c :char). UNHEX c = let n = ORD c in if ORD #\"0\" <= n /\\ n <= ORD #\"9\" then n - ORD #\"0\" else if ORD #\"a\" <= n /\\ n <= ORD #\"f\" then 10 + n - ORD #\"a\" else if ORD #\"A\" <= n /\\ n <= ORD #\"F\" then 10 + n - ORD #\"A\" else 0. Lean's holUnhex keeps the let, the same three digit ranges in HOL's order and the zero default, with ORD c = c.toNat on the reviewed canonical HolChar = BitVec 8 and the literal codes 48/57/97/102/65/70."
+  },
+{
+    "lean_path": "Flapjack/Misc/ASCIInumbers.lean",
+    "lean_name": "holNumFromDecString",
+    "hol_path": "HOL/src/string/ASCIInumbersScript.sml",
+    "hol_name": "num_from_dec_string_def",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison against ascii_numbers_typed_probe.out num_from_dec_string_typed: HOL num_from_dec_string_def (ASCIInumbersScript.sml:74) is num_from_dec_string = s2n 10 UNHEX (the capture prints the name through HOL's toNum overload). Lean's holNumFromDecString is the same partial application holS2n 10 holUnhex at type List HolChar -> Nat, with s2n the tagged holS2n and UNHEX the tagged holUnhex; no premise added."
+  },
+{
+    "lean_path": "Flapjack/Misc/ASCIInumbers.lean",
+    "lean_name": "holNumFromHexString",
+    "hol_path": "HOL/src/string/ASCIInumbersScript.sml",
+    "hol_name": "num_from_hex_string_def",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison against ascii_numbers_typed_probe.out num_from_hex_string_typed: HOL num_from_hex_string_def (ASCIInumbersScript.sml:76) is num_from_hex_string = s2n 16 UNHEX. Lean's holNumFromHexString is the same partial application holS2n 16 holUnhex at type List HolChar -> Nat, with s2n the tagged holS2n and UNHEX the tagged holUnhex; no premise added."
+  },
+{
     "hol_path": "HOL/src/n-bit/alignmentScript.sml",
     "hol_name": "align_def",
     "lean_path": "Flapjack/Misc/Alignment.lean",
@@ -76482,6 +76514,14 @@
     "hol_name": "n2l_def",
     "statement_status": "reviewed_exact",
     "reviewer": "flapjack-sol-c source comparison: Source21: Nat base/numeral, n<b OR b<2 single n MOD b digit, otherwise prepend n MOD b and recurse on n DIV b. Termination follows n DIV b<n only in the recursive branch; no base positivity premise. Bases0/1 retained. Original numeric_formatting probe and70matching kernel fixtures cover all six stages. Task-164 typed capture from the built HOL4 core theory (no rebuild): scripts/hol-probes/hol_numposrep_typed_probe.out `n2l_def_typed` re-confirms the single if equation over `n b` with `MOD`/`DIV`, matching holN2l's argument order `b n`."
+  },
+{
+    "lean_path": "Flapjack/Misc/Numposrep.lean",
+    "lean_name": "holL2n",
+    "hol_path": "HOL/src/list/src/numposrepScript.sml",
+    "hol_name": "l2n_def",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison against ascii_numbers_typed_probe.out l2n_typed: HOL l2n_def (numposrepScript.sml:16) is l2n b [] = 0 /\\ ∀(b h t). l2n b (h::t) = h MOD b + b * l2n b t. Lean's holL2n keeps the base parameter first and the same two clauses (empty list zero; h % b + b * recursion on the tail), with MOD as %, the numeral list rendered as List Nat and no premise added."
   },
 {
     "hol_path": "cakeml/misc/miscScript.sml",
@@ -139861,6 +139901,26 @@
     "lean_path": "Flapjack/Basis/Pure/MlString.lean", "lean_name": "isAlphaChar",
     "hol_path": "HOL/src/string/stringScript.sml", "hol_name": "isAlpha_def",
     "statement_status": "reviewed_exact", "reviewer": "task-160 source comparison against cake_ptree_helpers_typed_probe.out isAlpha_def_typed: HOL isAlpha_def (stringScript.sml:86) is ∀(c :char). isAlpha c ⇔ isLower c ∨ isUpper c. Lean's isAlphaChar c = isLowerChar c || isUpperChar c keeps the same disjunction over HolChar. No premise added. Task-164 typed capture from the built HOL4 core theory (no rebuild): scripts/hol-probes/hol_string_typed_probe.out `isalpha_def_typed` re-confirms `isLower c ∨ isUpper c` over a single `char`, matching isAlphaChar's Bool disjunction."
+  },
+{
+    "lean_path": "Flapjack/Basis/Pure/MlString.lean", "lean_name": "holIsDigit",
+    "hol_path": "HOL/src/string/stringScript.sml", "hol_name": "isDigit_def",
+    "statement_status": "reviewed_exact", "reviewer": "Source comparison against ascii_numbers_typed_probe.out isDigit_typed: HOL isDigit_def (stringScript.sml:82) is ∀(c :char). isDigit c ⇔ 48 ≤ ORD c ∧ ORD c ≤ 57. Lean's holIsDigit c = 48 ≤ c.toNat && c.toNat ≤ 57 keeps both bounds over the reviewed canonical HolChar = BitVec 8 with ORD as toNat; no premise added."
+  },
+{
+    "lean_path": "Flapjack/Basis/Pure/MlString.lean", "lean_name": "holIsHexDigit",
+    "hol_path": "HOL/src/string/stringScript.sml", "hol_name": "isHexDigit_def",
+    "statement_status": "reviewed_exact", "reviewer": "Source comparison against ascii_numbers_typed_probe.out isHexDigit_typed: HOL isHexDigit_def (stringScript.sml:89) is ∀(c :char). isHexDigit c ⇔ 48 ≤ ORD c ∧ ORD c ≤ 57 ∨ 97 ≤ ORD c ∧ ORD c ≤ 102 ∨ 65 ≤ ORD c ∧ ORD c ≤ 70. Lean's holIsHexDigit keeps the same three ranges in HOL's order with ORD as c.toNat on HolChar = BitVec 8; no premise added."
+  },
+{
+    "lean_path": "Flapjack/Basis/Pure/MlString.lean", "lean_name": "holIsAlphaNum",
+    "hol_path": "HOL/src/string/stringScript.sml", "hol_name": "isAlphaNum_def",
+    "statement_status": "reviewed_exact", "reviewer": "Source comparison against ascii_numbers_typed_probe.out isAlphaNum_typed: HOL isAlphaNum_def (stringScript.sml:95) is ∀(c :char). isAlphaNum c ⇔ isAlpha c ∨ isDigit c. Lean's holIsAlphaNum c = isAlphaChar c || holIsDigit c keeps the same disjunction over HolChar, using the tagged isAlphaChar and holIsDigit; no premise added."
+  },
+{
+    "lean_path": "Flapjack/Basis/Pure/MlString.lean", "lean_name": "holIsSpace",
+    "hol_path": "HOL/src/string/stringScript.sml", "hol_name": "isSpace_def",
+    "statement_status": "reviewed_exact", "reviewer": "Source comparison against ascii_numbers_typed_probe.out isSpace_typed: HOL isSpace_def (stringScript.sml:117) is ∀(c :char). isSpace c ⇔ ORD c = 32 ∨ 9 ≤ ORD c ∧ ORD c ≤ 13. Lean's holIsSpace c = c.toNat = 32 || (9 ≤ c.toNat && c.toNat ≤ 13) keeps the equality and the closed range over HolChar = BitVec 8; no premise added."
   },
 {
     "lean_path": "Flapjack/Misc/List.lean", "lean_name": "oHD",

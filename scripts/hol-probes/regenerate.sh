@@ -13214,3 +13214,9 @@ run_probe transfer_relation_typed_probeScript.sml transfer_relation_typed_probe.
   RES_FORALL_DEF_typed RES_EXISTS_DEF_typed \
   "$hol_dir/src/quotient/src/quotientScript.sml" \
   "$hol_dir/src/quotient/src"
+
+run_probe ascii_numbers_typed_probeScript.sml ascii_numbers_typed_probe.out \
+  l2n_typed s2n_typed unhex_typed num_from_dec_string_typed num_from_hex_string_typed \
+  isDigit_typed isHexDigit_typed isAlphaNum_typed isSpace_typed \
+  "$hol_dir/src/string/ASCIInumbersScript.sml" \
+  "$cake_dir/semantics"
