@@ -24,6 +24,38 @@ private def optional (f : α → DisplayExpr) : Option α → DisplayExpr
   | none => .string "none"
   | some x => item "some" [f x]
 
+/-! ## `presLangScript.sml` display constructors
+
+These are the named display definitions from `presLangScript.sml:17-70`. They
+are untagged for the reason the module header gives: the shared display tree
+uses Lean `String` rather than HOL `mlstring`, so `display$String`'s `mlstring`
+payload is not the Lean `String` payload and the statements would need the
+`names_as_string` qualifier and its byte-observability review. They are kept
+here as Flapjack infrastructure for the explorer. -/
+
+/-- HOL `empty_item_def`: the item with no children. -/
+def emptyItem (name : String) : DisplayExpr := .string name
+
+/-- HOL `num_to_display_def`: a `num` printed in decimal. -/
+def numToDisplay (n : Nat) : DisplayExpr := number n
+
+/-- HOL `int_to_display_def`: an integer printed in decimal. -/
+def intToDisplay (i : Int) : DisplayExpr := .string (toString i)
+
+/-- HOL `string_imp_def`: a bare string display. -/
+def stringImp (s : String) : DisplayExpr := .string s
+
+/-- HOL `item_with_num_def`: a named item with one numeric child. -/
+def itemWithNum (name : String) (n : Nat) : DisplayExpr := item name [numToDisplay n]
+
+/-- HOL `item_with_nums_def`: a named item with numeric children. -/
+def itemWithNums (name : String) (ns : List Nat) : DisplayExpr :=
+  item name (ns.map numToDisplay)
+
+/-- HOL `bool_to_display_def`: a boolean as a named item. -/
+def boolToDisplay (b : Bool) : DisplayExpr :=
+  emptyItem (if b then "True" else "False")
+
 /-- Print the keys of a sparse live set in ascending numeric order. -/
 def liveSet (s : NumSet) : DisplayExpr :=
   let keys := ((sptToAList s).map Prod.fst).mergeSort (· ≤ ·)
