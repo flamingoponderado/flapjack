@@ -2649,4 +2649,25 @@ private theorem evalListExtBState {width : Nat} {σ : Type} [NeZero width]
         (fun a => Classical.propDecidable (s.memaddrs a)) e) :=
   evalListExtClassical s k ffi arguments
 
+/-- The evaluator's callee entry `{ s.decClockHOLFinite with locals := newlocals }`
+    is the tree's `ext` of `s'` at the decremented clock with the callee locals:
+    the identity the call and decCall arms need to align their induction-hypothesis
+    premises with the tree's callee entry. -/
+private theorem decCallEntry_eq_extHOL {width : Nat} {σ : Type} [NeZero width]
+    (s : PanSemStateFiniteExact width σ) (s' : PanBStateFiniteExact width)
+    (k : Nat) (ffi : HolFfiState σ)
+    (newlocals : HolFiniteMapExact MlS (ValueHOL width))
+    (hsExt : s = extHOL s' k ffi) :
+    { s.decClockHOLFinite with locals := newlocals } =
+      extHOL { s' with locals := newlocals } (k - 1) ffi := by
+  subst hsExt
+  rfl
+
+/-- `bstHOL` commutes with replacing the locals, so the evaluator's continuation
+    state and the tree's handler state agree after the `bstate` projection. -/
+private theorem bstHOL_setLocals {width : Nat} {σ : Type} [NeZero width]
+    (state : PanSemStateFiniteExact width σ)
+    (locals : HolFiniteMapExact MlS (ValueHOL width)) :
+    bstHOL { state with locals := locals } = { bstHOL state with locals := locals } := rfl
+
 end Flapjack
