@@ -19515,6 +19515,14 @@
   },
 {
     "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml",
+    "hol_name": "val_rel_to_words_lemma",
+    "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/DecodeRelations.lean",
+    "lean_name": "valRel_to_words_lemma",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison of val_rel_to_words_lemma_typed: simple_val_rel (vr :v -> v -> bool) ⇒ ∀(xs :v list) (ys :v list). LIST_REL vr xs ys ⇒ ∀(ns :word64 list). xs = MAP Word64 ns ⇔ ys = MAP Word64 ns. Lean keeps the same binder order (vr, xs, ys, ns) with the single simpleValRel premise and the LIST_REL premise as one hypothesis; LIST_REL is List.Forall₂ vr, MAP Word64 is List.map Value.word64 over the reviewed BitVec 64 rendering of HOL word64, and HOL's boolean equality is rendered by ⇔. The proof follows HOL's LIST_REL induction, splitting on ns and using the reviewed word64 clause of simpleValRel on both sides."
+  },
+{
+    "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml",
     "hol_name": "v_rel_do_eq",
     "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/Equality.lean",
     "lean_name": "simpleValRel_doEq",

@@ -118,4 +118,42 @@ theorem simpleValRel_valueToWords (x y : Value) (vr : Value → Value → Prop)
         subst ys
         exact (related_mapped_right vr Value.word64 (fun _ _ => simple.2.2.1 _ _) words xs).mp lists
 
+/-- Original `val_rel_to_words_lemma` (`closPropsScript.sml`): related value
+    lists agree on whether they are a given word64 list. -/
+@[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "val_rel_to_words_lemma"]
+theorem valRel_to_words_lemma (vr : Value → Value → Prop) (simple : simpleValRel vr) :
+    ∀ (xs ys : List Value), List.Forall₂ vr xs ys →
+      ∀ ns : List (BitVec 64), (xs = ns.map Value.word64) ↔ (ys = ns.map Value.word64) := by
+  intro xs
+  induction xs with
+  | nil =>
+      intro ys related ns
+      cases ys with
+      | nil =>
+          cases related
+          cases ns with
+          | nil => simp
+          | cons word rest => simp
+      | cons y ys' => cases related
+  | cons x xs' ih =>
+      intro ys related ns
+      cases ys with
+      | nil => cases related
+      | cons y ys' =>
+          cases related with
+          | cons head tail =>
+              cases ns with
+              | nil => simp
+              | cons word rest =>
+                  have step : (x = Value.word64 word) ↔ (y = Value.word64 word) := by
+                    constructor
+                    · intro left
+                      cases left
+                      exact (simpleValRel_word64_left vr simple y word).mp head
+                    · intro right
+                      cases right
+                      exact (simple.2.2.1 x word).mp head
+                  simp only [List.map_cons, List.cons.injEq]
+                  rw [step, ih ys' tail rest]
+
 end Flapjack.Compiler.Backend.ClosProps
