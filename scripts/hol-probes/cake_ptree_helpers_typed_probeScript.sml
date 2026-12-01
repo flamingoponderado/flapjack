@@ -44,6 +44,11 @@ val _ = show "ptree_DtypeDecl_def_typed" cmlPtreeConversionTheory.ptree_DtypeDec
 val _ = show "ptree_TypeDec_def_typed" cmlPtreeConversionTheory.ptree_TypeDec_def;
 val _ = show "ptree_TypeAbbrevDec_def_typed" cmlPtreeConversionTheory.ptree_TypeAbbrevDec_def;
 val _ = show "ptree_OptTypEqn_def_typed" cmlPtreeConversionTheory.ptree_OptTypEqn_def;
+val _ = show "EtoPat_def_typed" cmlPtreeConversionTheory.EtoPat_def;
+val _ = show "Papply_def_typed" cmlPtreeConversionTheory.Papply_def;
+val _ = show "maybe_handleRef_def_typed" cmlPtreeConversionTheory.maybe_handleRef_def;
+val _ = show "ptree_Pattern_def_typed" cmlPtreeConversionTheory.ptree_Pattern_def;
+val _ = show "ptree_PbaseList1_def_typed" cmlPtreeConversionTheory.ptree_PbaseList1_def;
 
 val _ = show "destTOK_def_typed" tokenUtilsTheory.destTOK_def;
 val _ = show "destLongidT_def_typed" tokenUtilsTheory.destLongidT_def;

@@ -273,4 +273,171 @@ def ptreeOptTypEqnHOL {loc : Type} :
         else none
       | _ => none
 
+/-- Original `EtoPat_def`: a constructor or variable expression as the pattern
+with no arguments. HOL's wildcard clause is the `_ => none` fallback. -/
+@[hol "cakeml/semantics/cmlPtreeConversionScript.sml" "EtoPat_def"]
+def etoPatHOL : AstHOL.Exp → Option AstHOL.Pat
+  | .con x args =>
+    match args with
+    | [] => some (.pcon x [])
+    | _ => none
+  | .var (.short n) => some (.pvar n)
+  | .var (.long str n) => some (.pcon (some (.long str n)) [])
+  | _ => none
+
+/-- Original `Papply_def`: append an argument to a constructor pattern, leaving
+any other pattern unchanged. -/
+@[hol "cakeml/semantics/cmlPtreeConversionScript.sml" "Papply_def"]
+def papplyHOL (pat arg : AstHOL.Pat) : AstHOL.Pat :=
+  match pat with
+  | .pcon cn args => .pcon cn (args ++ [arg])
+  | _ => pat
+
+/-- Original `maybe_handleRef_def`: wrap the payload of a `Ref` constructor
+pattern in a `Pref`. -/
+@[hol "cakeml/semantics/cmlPtreeConversionScript.sml" "maybe_handleRef_def"]
+def maybeHandleRefHOL : AstHOL.Pat → AstHOL.Pat
+  | .pcon (some (.short nm)) [pat] =>
+      if nm = ofString "Ref" then .pref pat else .pcon (some (.short nm)) [pat]
+  | p => p
+
+mutual
+
+/-- Original `ptree_Pattern_def`: convert a pattern subtree at the given
+nonterminal, threading the mutually recursive `ptree_Plist` and
+`ptree_PbaseList1` helpers. Generic in the location type. -/
+@[hol "cakeml/semantics/cmlPtreeConversionScript.sml" "ptree_Pattern_def"]
+def ptreePatternHOL {loc : Type} (nm : CakeParser.Nonterminal) :
+    TokenTree Nonterminal loc → Option AstHOL.Pat
+  | .leaf _ => none
+  | .node (rule, _) args =>
+    if rule ≠ .inl nm then none
+    else if nm = .nPbase then
+      match args with
+      | [] => none
+      | [vic] =>
+        (ptreePatternHOL .nPtuple vic) <|>
+          ((ptreeConstructorNameHOL vic).map fun cname => .pcon (some cname) []) <|>
+          ((ptreeVHOL vic).map fun vname => .pvar vname) <|>
+          ((Misc.Grammar.destLf vic >>= Misc.Grammar.destTokSym) >>= fun t =>
+            (CakeParser.destIntT t >>= fun i => some (.plit (.intLit i))) <|>
+            (CakeParser.destStringT t >>= fun s => some (.plit (.strLit s))) <|>
+            (CakeParser.destCharT t >>= fun c => some (.plit (.char c)))) <|>
+          (if tokcheckHOL vic .underbarT then some .pany else none)
+      | [lb, rb] =>
+        if tokchecklHOL args [.lbrackT, .rbrackT] then
+          some (.pcon (some (.short (ofString "[]"))) [])
+        else if tokchecklHOL [lb] [.opT] then
+          (ptreeOpIDHOL rb).bind etoPatHOL
+        else none
+      | [lb, plistPt, rb] =>
+        if tokchecklHOL [lb, rb] [.lbrackT, .rbrackT] then
+          (ptreePlistHOL plistPt).map fun plist =>
+            plist.foldr
+              (fun p a => .pcon (some (.short (ofString "::"))) [p, a])
+              (.pcon (some (.short (ofString "[]"))) [])
+        else none
+      | _ => none
+    else if nm = .nPConApp then
+      match args with
+      | [] => none
+      | [cn] => (ptreeConstructorNameHOL cn).map fun cname => .pcon (some cname) []
+      | [cappPt, basePt] =>
+        (ptreePatternHOL .nPConApp cappPt).bind fun capp =>
+          (ptreePatternHOL .nPbase basePt).map fun base => papplyHOL capp base
+      | _ => none
+    else if nm = .nPapp then
+      match args with
+      | [] => none
+      | [pb] => ptreePatternHOL .nPbase pb
+      | [cappPt, ppt] =>
+        (ptreePatternHOL .nPConApp cappPt).bind fun capp =>
+          (ptreePatternHOL .nPbase ppt).map fun b => maybeHandleRefHOL (papplyHOL capp b)
+      | _ => none
+    else if nm = .nPcons then
+      match args with
+      | [] => none
+      | [papt] => ptreePatternHOL .nPapp papt
+      | [papt, consT, pconsPt] =>
+        if tokcheckHOL consT (.symbolT (ofString "::")) then
+          (ptreePatternHOL .nPapp papt).bind fun pa =>
+            (ptreePatternHOL .nPcons pconsPt).map fun patt =>
+              .pcon (some (.short (ofString "::"))) [pa, patt]
+        else none
+      | _ => none
+    else if nm = .nPas then
+      match args with
+      | [] => none
+      | [papt] => ptreePatternHOL .nPcons papt
+      | [vt, asT, papt] =>
+        if tokcheckHOL asT .asT then
+          (ptreePatternHOL .nPcons papt).bind fun pa =>
+            (ptreeVHOL vt).map fun vtt => .pas pa vtt
+        else none
+      | _ => none
+    else if nm = .nPattern then
+      match args with
+      | [] => none
+      | [pas] => ptreePatternHOL .nPas pas
+      | [pasPt, colonT, typePt] =>
+        if tokcheckHOL colonT .colonT then
+          (ptreePatternHOL .nPas pasPt).bind fun pc =>
+            (ptreeTypeHOL .nType typePt).map fun ty => .ptannot pc ty
+        else none
+      | _ => none
+    else if nm = .nPtuple then
+      match args with
+      | [] | [_] => none
+      | [lp, rp] =>
+        if tokchecklHOL [lp, rp] [.lparT, .rparT] then some (.pcon none []) else none
+      | [lp, plPt, rp] =>
+        if tokchecklHOL [lp, rp] [.lparT, .rparT] then
+          (ptreePlistHOL plPt).bind fun pl =>
+            match pl with
+            | [] => none
+            | [p] => some p
+            | _ => some (.pcon none pl)
+        else none
+      | _ => none
+    else none
+termination_by ptree => sizeOf ptree
+
+/-- Original `ptree_Plist_def`: the comma-separated list of `nPattern`
+patterns. -/
+def ptreePlistHOL {loc : Type} : TokenTree Nonterminal loc → Option (List AstHOL.Pat)
+  | .leaf _ => none
+  | .node (rule, _) args =>
+    if rule ≠ .inl .nPatternList then none
+    else
+      match args with
+      | [] => none
+      | [pPt] => (ptreePatternHOL .nPattern pPt).map fun p => [p]
+      | [pPt, ct, pl] =>
+        if tokcheckHOL ct .commaT then
+          (ptreePatternHOL .nPattern pPt).bind fun hdpat =>
+            (ptreePlistHOL pl).map fun tlpats => hdpat :: tlpats
+        else none
+      | _ => none
+termination_by ptree => sizeOf ptree
+
+/-- Original `ptree_PbaseList1_def`: the nonempty list of `nPbase` patterns,
+built with HOL's `lift SINGL` and `lift2 CONS`. -/
+@[hol "cakeml/semantics/cmlPtreeConversionScript.sml" "ptree_PbaseList1_def"]
+def ptreePbaseList1HOL {loc : Type} :
+    TokenTree Nonterminal loc → Option (List AstHOL.Pat)
+  | .leaf _ => none
+  | .node (rule, _) args =>
+    if rule ≠ .inl .nPbaseList1 then none
+    else
+      match args with
+      | [] => none
+      | [pPt] => (ptreePatternHOL .nPbase pPt).map fun p => [p]
+      | [pPt, plPt] =>
+        (ptreePatternHOL .nPbase pPt).bind fun x =>
+          (ptreePbaseList1HOL plPt).map fun y => x :: y
+      | _ => none
+termination_by ptree => sizeOf ptree
+
+end
+
 end Flapjack.CakeParser.PtreeConversion.Exact
