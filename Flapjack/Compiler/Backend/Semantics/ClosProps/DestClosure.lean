@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Compiler.Backend.Semantics.ClosSem.Call
+public import Flapjack.Compiler.Backend.Semantics.ClosProps.ClosureAccess
 public import Flapjack.Compiler.Backend.Semantics.ClosProps.SimpleRelations
 public import Flapjack.HolArb
 
@@ -914,6 +915,88 @@ theorem destClosure_full_split_prime (maxApp : Nat) (loc : Option Nat) (v : Valu
             simp only [destClosure, hfound, List.length_reverse, List.length_take]
             rw [if_pos (by simp [hcheck, hsmall]), if_neg hfull', ← henv, htakeUsed, hdropUsed]
             simp
+      · simp at run
+
+/-- The expression carrier is inhabited, so HOL's total `EL` rendering has an
+    instance to draw on. -/
+local instance destClosureExpInhabited : Nonempty ClosLang.Exp := ⟨.var .none 0⟩
+
+/-- Original `dest_closure_full_length` (`closPropsScript.sml`): a full
+    application satisfies the closure's parameter accounting. -/
+@[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "dest_closure_full_length"]
+theorem destClosure_full_length (maxApp : Nat) (l : Option Nat) (v : Value) (vs : List Value)
+    (e : ClosLang.Exp) (args rest : List Value)
+    (run : destClosure maxApp l v vs = some (.fullApp e args rest)) :
+    (cloToPartialArgs v).length < cloToNumParams v ∧
+      vs.length + (cloToPartialArgs v).length = cloToNumParams v + rest.length ∧
+      args.length = cloToNumParams v + (cloToEnv v).length := by
+  cases v <;> simp only [destClosure] at run <;> try contradiction
+  case closure location supplied captured arity expression =>
+    split at run
+    · rename_i valid
+      split at run
+      · simp at run
+      · simp only [Option.some.injEq, AppKind.fullApp.injEq] at run
+        rcases run with ⟨_, rfl, rfl⟩
+        simp only [Bool.and_eq_true, decide_eq_true_eq] at valid
+        have suppliedBound : supplied.length < arity := valid.2
+        simp only [cloToPartialArgs, cloToNumParams, cloToEnv]
+        have neededLe : arity - supplied.length ≤ vs.length := by omega
+        refine ⟨suppliedBound, ?_, ?_⟩
+        · have hrest : vs.length + supplied.length
+              = arity + ((vs.reverse.drop (arity - supplied.length)).reverse).length := by
+            rw [List.length_reverse, List.length_drop, List.length_reverse]
+            omega
+          exact hrest
+        · have hargs : ((vs.reverse.take (arity - supplied.length)).reverse
+              ++ (supplied ++ captured)).length = arity + captured.length := by
+            rw [List.length_append, List.length_reverse, List.length_take, List.length_reverse,
+              Nat.min_eq_left neededLe, List.length_append]
+            omega
+          exact hargs
+    · simp at run
+  case recclosure location supplied captured functions index =>
+    split at run
+    · simp at run
+    · rename_i arity expression found
+      split at run
+      · rename_i valid
+        split at run
+        · simp at run
+        · simp only [Option.some.injEq, AppKind.fullApp.injEq] at run
+          rcases run with ⟨_, rfl, rfl⟩
+          simp only [Bool.and_eq_true, decide_eq_true_eq] at valid
+          have suppliedBound : supplied.length < arity := valid.2
+          have entry : holEl index functions = (arity, expression) := by
+            obtain ⟨bound, hentry⟩ := (List.getElem?_eq_some_iff).mp found
+            rw [holEl_eq_getElem index functions bound]
+            exact hentry
+          have numParams : cloToNumParams
+              (Value.recclosure location supplied captured functions index) = arity := by
+            simp only [cloToNumParams]
+            rw [entry]
+          simp only [cloToPartialArgs, cloToEnv, genlist_range, List.append_assoc]
+          have neededLe : arity - supplied.length ≤ vs.length := by omega
+          refine ⟨?_, ?_, ?_⟩
+          · rw [numParams]
+            exact suppliedBound
+          · rw [numParams]
+            have hrest : vs.length + supplied.length
+                = arity + ((vs.reverse.drop (arity - supplied.length)).reverse).length := by
+              rw [List.length_reverse, List.length_drop, List.length_reverse]
+              omega
+            exact hrest
+          · rw [numParams]
+            simp only [List.length_append, List.length_map, List.length_range]
+            have hargs : ((vs.reverse.take (arity - supplied.length)).reverse
+                ++ (supplied ++ ((List.range functions.length).map
+                  (fun i => Value.recclosure location [] captured functions i) ++ captured))).length
+                = arity + (functions.length + captured.length) := by
+              rw [List.length_append, List.length_reverse, List.length_take, List.length_reverse,
+                Nat.min_eq_left neededLe, List.length_append, List.length_append, List.length_map,
+                List.length_range]
+              omega
+            exact hargs
       · simp at run
 
 end Flapjack.Compiler.Backend.ClosProps
