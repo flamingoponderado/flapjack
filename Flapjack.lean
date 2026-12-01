@@ -5041,6 +5041,7 @@ import Flapjack.FiniteMap.DrestrictExact
 import Flapjack.FiniteMap.NotMemZip
 import Flapjack.Misc.LeastFrom
 import Flapjack.Compiler.Backend.Semantics.ClosProps.ExpSize
+import Flapjack.Compiler.Backend.Semantics.ClosProps.SemanticsNil
 /-!
 # Flapjack in Lean
 
