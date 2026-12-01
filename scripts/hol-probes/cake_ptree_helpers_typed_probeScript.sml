@@ -35,6 +35,14 @@ val _ = show "mpop_anonscope_def_typed" cmlPtreeConversionTheory.mpop_anonscope_
 val _ = show "mpop_namedscope_def_typed" cmlPtreeConversionTheory.mpop_namedscope_def;
 val _ = show "ptree_linfix_def_typed" cmlPtreeConversionTheory.ptree_linfix_def;
 val _ = show "Eseq_encode_def_typed" cmlPtreeConversionTheory.Eseq_encode_def;
+val _ = show "ptree_Type_def_typed" cmlPtreeConversionTheory.ptree_Type_def;
+val _ = show "ptree_TypeName_def_typed" cmlPtreeConversionTheory.ptree_TypeName_def;
+val _ = show "ptree_PTbase_def_typed" cmlPtreeConversionTheory.ptree_PTbase_def;
+val _ = show "ptree_TbaseList_def_typed" cmlPtreeConversionTheory.ptree_TbaseList_def;
+val _ = show "ptree_Dconstructor_def_typed" cmlPtreeConversionTheory.ptree_Dconstructor_def;
+val _ = show "ptree_DtypeDecl_def_typed" cmlPtreeConversionTheory.ptree_DtypeDecl_def;
+val _ = show "ptree_TypeDec_def_typed" cmlPtreeConversionTheory.ptree_TypeDec_def;
+val _ = show "ptree_TypeAbbrevDec_def_typed" cmlPtreeConversionTheory.ptree_TypeAbbrevDec_def;
 
 val _ = show "destTOK_def_typed" tokenUtilsTheory.destTOK_def;
 val _ = show "destLongidT_def_typed" tokenUtilsTheory.destLongidT_def;
