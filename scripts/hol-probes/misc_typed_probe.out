@@ -21,6 +21,7 @@ bytes_in_memory_def_typed=(∀(a :α word) (m :α word -> word8) (dm :α word ->
 bytes_in_memory_APPEND_typed=∀(l1 :word8 list) (l2 :word8 list) (pc :α word) (mem :α word -> word8) (mem_domain :α word -> bool). bytes_in_memory pc (l1 ++ l2) mem mem_domain ⇔ bytes_in_memory pc l1 mem mem_domain ∧ bytes_in_memory (pc + (n2w (LENGTH l1) :α word)) l2 mem mem_domain
 bytes_in_memory_change_mem_typed=∀(a :α word) (bs :word8 list) (m1 :α word -> word8) (m2 :α word -> word8) (md :α word -> bool). bytes_in_memory a bs m1 md ∧ (∀(n :num). n < LENGTH bs ⇒ m1 (a + (n2w n :α word)) = m2 (a + (n2w n :α word))) ⇒ bytes_in_memory a bs m2 md
 bytes_in_memory_in_domain_typed=∀(a :α word) (bs :word8 list) (m :α word -> word8) (md :α word -> bool) (k :num). bytes_in_memory a bs m md ∧ k < LENGTH bs ⇒ a + (n2w k :α word) ∈ md
+bytes_in_memory_EL_typed=∀(a :α word) (bs :word8 list) (m :α word -> word8) (md :α word -> bool) (k :num). bytes_in_memory a bs m md ∧ k < LENGTH bs ⇒ m (a + (n2w k :α word)) = bs❲k❳
 find_index_def_typed=(∀(v0 :α) (v1 :num). find_index v0 ([] :α list) v1 = (NONE :num option)) ∧ ∀(y :α) (x :α) (xs :α list) (n :num). find_index y (x::xs) n = if x = y then SOME n else find_index y xs (n + (1 :num))
 find_index_APPEND_typed=∀(l1 :α list) (l2 :α list) (x' :α) (n :num). find_index x' (l1 ++ l2) n = case find_index x' l1 n of (NONE :num option) => find_index x' l2 (n + LENGTH l1) | SOME x => SOME x
 find_index_LESS_LENGTH_typed=∀(ls :α list) (n :α) (m :num) (i :num). find_index n ls m = SOME i ⇒ m ≤ i ∧ i < m + LENGTH ls

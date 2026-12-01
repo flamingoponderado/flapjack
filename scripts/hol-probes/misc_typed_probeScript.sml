@@ -54,6 +54,7 @@ val _ = emit "bytes_in_memory_def_typed" "bytes_in_memory_def";
 val _ = emit "bytes_in_memory_APPEND_typed" "bytes_in_memory_APPEND";
 val _ = emit "bytes_in_memory_change_mem_typed" "bytes_in_memory_change_mem";
 val _ = emit "bytes_in_memory_in_domain_typed" "bytes_in_memory_in_domain";
+val _ = emit "bytes_in_memory_EL_typed" "bytes_in_memory_EL";
 val _ = emit "find_index_def_typed" "find_index_def";
 val _ = emit "find_index_APPEND_typed" "find_index_APPEND";
 val _ = emit "find_index_LESS_LENGTH_typed" "find_index_LESS_LENGTH";

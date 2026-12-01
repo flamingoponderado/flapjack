@@ -66,4 +66,27 @@ theorem bytesInMemory_changeMem {width : Nat} [NeZero width]
     rw [advance]
     exact hm (n + 1) (by simpa using Nat.succ_lt_succ hn)
 
+/-- Original `bytes_in_memory_EL`: a byte in the region is the byte at its
+    offset. -/
+@[hol "cakeml/misc/miscScript.sml" "bytes_in_memory_EL" (words_as_type_indexed_bitvec)]
+theorem bytesInMemory_EL {width : Nat} [NeZero width] (a : BitVec width)
+    (bs : List (BitVec 8)) (m : BitVec width → BitVec 8) (md : BitVec width → Prop)
+    (k : Nat) (h : bytesInMemoryHOL a bs m md ∧ k < bs.length) :
+    m (a + BitVec.ofNat width k) = bs[k] := by
+  revert a k
+  induction bs with
+  | nil =>
+    intro a k h
+    simp at h
+  | cons x xs ih =>
+    intro a k h
+    obtain ⟨hb, hk⟩ := h
+    simp only [bytesInMemoryHOL, List.length_cons] at hb hk
+    rcases k with _ | j
+    · simp [hb.1]
+    · have hj : j < xs.length := by omega
+      have hrec := ih (a + 1) j ⟨hb.2.2, hj⟩
+      rw [advance] at hrec
+      simpa using hrec
+
 end Flapjack
