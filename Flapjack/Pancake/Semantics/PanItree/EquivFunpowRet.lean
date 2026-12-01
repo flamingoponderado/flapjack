@@ -2309,4 +2309,249 @@ private theorem evaluateHOLFiniteState_extCall_plain {width : Nat} {σ : Type} [
   simp only [← evalBStateHOLFinite_classical]
   rfl
 
+/-- Flapjack-specific bookkeeping for the `extCall` arm's `Error` branches: the
+    evaluator answered `Error` with the unchanged state, which is already the
+    handler's `Ret`, so the run has length `n = 0`.  HOL proves these branches
+    inline. -/
+private theorem mrecFunpowRetP_extCall_error {width : Nat} {σ β : Type} [NeZero width]
+    (function : MlS) (configuration configurationLength array arrayLength : ExpHOL width)
+    (s : PanBStateFiniteExact width) (t : PanSemStateFiniteExact width σ)
+    (res : Option (PanSemResultExact width)) (k : Nat) (ffi : HolFfiState σ)
+    (hTree : hProgMrec (β := β)
+        (ProgHOL.extCall function configuration configurationLength array arrayLength) s =
+      ret (.inr (some .error, s)))
+    (hres : some .error = res) (ht : extHOL s k ffi = t) :
+    ∃ n, hProgMrec (β := β)
+        (ProgHOL.extCall function configuration configurationLength array arrayLength) s =
+      (tau^[n]) (ret (.inr (res, bstHOL t))) := by
+  refine ⟨0, ?_⟩
+  rw [Function.iterate_zero_apply, ← hres, ← ht, hTree]
+  rfl
+
+/-- The `ExtCall` arm of `evaluate_mrec_FUNPOW_Ret_io_events`
+    (`pan_itreeEquivProofScript.sml:1698`, `>~[‘ExtCall’]`).  Four expression
+    checks and both byte-array reads must succeed; a final FFI event refutes
+    `hFfi`, and a returning call is possible only on the identity external-call
+    name (`callFFIHOL_return_unchanged`), which is the handler's empty-name
+    shortcut: `n = 0` with the array bytes written straight into memory. -/
+private theorem mrecFunpowRetP_extCall {width : Nat} {σ β : Type} [NeZero width]
+    (function : MlS) (configuration configurationLength array arrayLength : ExpHOL width)
+    (s : PanSemStateFiniteExact width σ) :
+    MrecFunpowRetP (width := width) (σ := σ) β
+      (.extCall function configuration configurationLength array arrayLength, s) := by
+  classical
+  unfold MrecFunpowRetP
+  intro res t s' k ffi hEval hExt hIo hFfi hTimeout
+  change ∃ n, hProgMrec (β := β)
+      (ProgHOL.extCall function configuration configurationLength array arrayLength) s' =
+    (tau^[n]) (ret (.inr (res, bstHOL t)))
+  rw [hExt] at hEval
+  rw [evaluateHOLFiniteState_extCall_plain s' k ffi function configuration
+    configurationLength array arrayLength] at hEval
+  have hTree : hProgMrec (β := β)
+      (ProgHOL.extCall function configuration configurationLength array arrayLength) s' = _ :=
+    holMrecExtCallGen function configuration configurationLength array arrayLength s'
+  cases h1 : evalBStateHOLFinite s' configuration with
+  | none =>
+      simp only [h1] at hEval
+      exact mrecFunpowRetP_extCall_error function configuration configurationLength array
+        arrayLength s' t res k ffi (by
+          rw [hTree]
+          simp only [h1]) (Prod.mk.inj hEval).1 (Prod.mk.inj hEval).2
+  | some v1 =>
+      cases v1 with
+      | val w1 =>
+          cases w1 with
+          | word configurationAddress =>
+              cases h2 : evalBStateHOLFinite s' configurationLength with
+              | none =>
+                  simp only [h1, h2] at hEval
+                  exact mrecFunpowRetP_extCall_error function configuration configurationLength
+                    array arrayLength s' t res k ffi (by
+                      rw [hTree]
+                      simp only [h1, h2]) (Prod.mk.inj hEval).1 (Prod.mk.inj hEval).2
+              | some v2 =>
+                  cases v2 with
+                  | val w2 =>
+                      cases w2 with
+                      | word configurationSize =>
+                          cases h3 : evalBStateHOLFinite s' array with
+                          | none =>
+                              simp only [h1, h2, h3] at hEval
+                              exact mrecFunpowRetP_extCall_error function configuration
+                                configurationLength array arrayLength s' t res k ffi (by
+                                  rw [hTree]
+                                  simp only [h1, h2, h3])
+                                (Prod.mk.inj hEval).1 (Prod.mk.inj hEval).2
+                          | some v3 =>
+                              cases v3 with
+                              | val w3 =>
+                                  cases w3 with
+                                  | word arrayAddress =>
+                                      cases h4 : evalBStateHOLFinite s' arrayLength with
+                                      | none =>
+                                          simp only [h1, h2, h3, h4] at hEval
+                                          exact mrecFunpowRetP_extCall_error function
+                                            configuration configurationLength array arrayLength
+                                            s' t res k ffi (by
+                                              rw [hTree]
+                                              simp only [h1, h2, h3, h4])
+                                            (Prod.mk.inj hEval).1 (Prod.mk.inj hEval).2
+                                      | some v4 =>
+                                          cases v4 with
+                                          | val w4 =>
+                                              cases w4 with
+                                              | word arraySize =>
+                                                  cases hread1 : readBytearrayGenericHOL
+                                                      configurationAddress
+                                                      configurationSize.toNat
+                                                      (@panMemLoadByteWord8HOL width _
+                                                        s'.memory s'.memaddrs
+                                                        (fun a => Classical.propDecidable
+                                                          (s'.memaddrs a)) s'.be) with
+                                                  | none =>
+                                                      simp only [readBytearrayWordHOL, h1, h2,
+                                                        h3, h4, hread1] at hEval
+                                                      exact mrecFunpowRetP_extCall_error
+                                                        function configuration
+                                                        configurationLength array arrayLength
+                                                        s' t res k ffi (by
+                                                          rw [hTree]
+                                                          simp only [readBytearrayWordHOL,
+                                                            h1, h2, h3, h4, hread1])
+                                                        (Prod.mk.inj hEval).1
+                                                        (Prod.mk.inj hEval).2
+                                                  | some configurationBytes =>
+                                                      cases hread2 : readBytearrayGenericHOL
+                                                          arrayAddress arraySize.toNat
+                                                          (@panMemLoadByteWord8HOL width _
+                                                            s'.memory s'.memaddrs
+                                                            (fun a => Classical.propDecidable
+                                                              (s'.memaddrs a)) s'.be) with
+                                                      | none =>
+                                                          simp only [readBytearrayWordHOL, h1, h2,
+                                                            h3, h4, hread1, hread2] at hEval
+                                                          exact mrecFunpowRetP_extCall_error
+                                                            function configuration
+                                                            configurationLength array
+                                                            arrayLength s' t res k ffi (by
+                                                              rw [hTree]
+                                                              simp only [readBytearrayWordHOL,
+                                                                h1, h2, h3, h4, hread1, hread2])
+                                                            (Prod.mk.inj hEval).1
+                                                            (Prod.mk.inj hEval).2
+                                                      | some arrayBytes =>
+                                                          simp only [readBytearrayWordHOL, h1, h2,
+                                                            h3, h4, hread1, hread2] at hEval
+                                                          cases hc : callFFIHOL ffi
+                                                              (.extCall function)
+                                                              configurationBytes arrayBytes with
+                                                          | final event =>
+                                                              rw [hc] at hEval
+                                                              exact absurd
+                                                                (Prod.mk.inj hEval).1.symm
+                                                                (hFfi event)
+                                                          | ret newFfi newBytes =>
+                                                              rw [hc] at hEval
+                                                              have htffi : t.ffi = newFfi := by
+                                                                rw [← (Prod.mk.inj hEval).2]
+                                                                exact ffi_ofExact_memory_ffi
+                                                                  (extHOL s' k ffi) _ newFfi _
+                                                              have hffi :
+                                                                newFfi.ioEvents = ffi.ioEvents := by
+                                                                rw [← htffi]
+                                                                exact hIo
+                                                              have hnext : newFfi = ffi :=
+                                                                callFFIHOL_ret_ffi_eq_of_ioEvents_eq
+                                                                  ffi newFfi (.extCall function)
+                                                                  configurationBytes arrayBytes
+                                                                  newBytes hc hffi
+                                                              rw [hnext] at hc
+                                                              have hempty :=
+                                                                (callFFIHOL_return_unchanged
+                                                                  ffi (.extCall function)
+                                                                  configurationBytes arrayBytes
+                                                                  newBytes).mp hc
+                                                              have hfn : function =
+                                                                Basis.Pure.MlString.MlString.implode
+                                                                  [] :=
+                                                                (HolFfiName.extCall.injEq _ _).mp
+                                                                  hempty.1
+                                                              have hexplode :
+                                                                function.explode = [] := by
+                                                                rw [hfn]
+                                                                rfl
+                                                              have hbst :
+                                                                bstHOL t = { s' with memory :=
+                                                                (@panWriteBytearrayWord8HOL width _
+                                                                    arrayAddress newBytes
+                                                                    s'.memory s'.memaddrs
+                                                                (fun a => Classical.propDecidable
+                                                                  (s'.memaddrs a)) s'.be) } := by
+                                                                rw [← (Prod.mk.inj hEval).2]
+                                                                exact bstHOL_ofExact_memory_ffi
+                                                                  (extHOL s' k ffi) _ newFfi _
+                                                              refine ⟨0, ?_⟩
+                                                              rw [Function.iterate_zero_apply]
+                                                              rw [← (Prod.mk.inj hEval).1, hbst]
+                                                              rw [hTree]
+                                                              simp only [readBytearrayWordHOL,
+                                                                h1, h2, h3, h4, hread1, hread2]
+                                                              rw [if_neg (by simp [hexplode])]
+                                                              rw [hempty.2]
+                                          | rStruct _ =>
+                                              simp only [h1, h2, h3, h4] at hEval
+                                              exact mrecFunpowRetP_extCall_error function
+                                                configuration configurationLength array arrayLength
+                                                s' t res k ffi (by
+                                                  rw [hTree]
+                                                  simp only [h1, h2, h3, h4])
+                                                (Prod.mk.inj hEval).1 (Prod.mk.inj hEval).2
+                                          | nStruct _ _ =>
+                                              simp only [h1, h2, h3, h4] at hEval
+                                              exact mrecFunpowRetP_extCall_error function
+                                                configuration configurationLength array arrayLength
+                                                s' t res k ffi (by
+                                                  rw [hTree]
+                                                  simp only [h1, h2, h3, h4])
+                                                (Prod.mk.inj hEval).1 (Prod.mk.inj hEval).2
+                              | rStruct _ =>
+                                  simp only [h1, h2, h3] at hEval
+                                  exact mrecFunpowRetP_extCall_error function configuration
+                                    configurationLength array arrayLength s' t res k ffi (by
+                                      rw [hTree]
+                                      simp only [h1, h2, h3])
+                                    (Prod.mk.inj hEval).1 (Prod.mk.inj hEval).2
+                              | nStruct _ _ =>
+                                  simp only [h1, h2, h3] at hEval
+                                  exact mrecFunpowRetP_extCall_error function configuration
+                                    configurationLength array arrayLength s' t res k ffi (by
+                                      rw [hTree]
+                                      simp only [h1, h2, h3])
+                                    (Prod.mk.inj hEval).1 (Prod.mk.inj hEval).2
+                  | rStruct _ =>
+                      simp only [h1, h2] at hEval
+                      exact mrecFunpowRetP_extCall_error function configuration
+                        configurationLength array arrayLength s' t res k ffi (by
+                          rw [hTree]
+                          simp only [h1, h2]) (Prod.mk.inj hEval).1 (Prod.mk.inj hEval).2
+                  | nStruct _ _ =>
+                      simp only [h1, h2] at hEval
+                      exact mrecFunpowRetP_extCall_error function configuration
+                        configurationLength array arrayLength s' t res k ffi (by
+                          rw [hTree]
+                          simp only [h1, h2]) (Prod.mk.inj hEval).1 (Prod.mk.inj hEval).2
+      | rStruct _ =>
+          simp only [h1] at hEval
+          exact mrecFunpowRetP_extCall_error function configuration configurationLength array
+            arrayLength s' t res k ffi (by
+              rw [hTree]
+              simp only [h1]) (Prod.mk.inj hEval).1 (Prod.mk.inj hEval).2
+      | nStruct _ _ =>
+          simp only [h1] at hEval
+          exact mrecFunpowRetP_extCall_error function configuration configurationLength array
+            arrayLength s' t res k ffi (by
+              rw [hTree]
+              simp only [h1]) (Prod.mk.inj hEval).1 (Prod.mk.inj hEval).2
+
 end Flapjack
