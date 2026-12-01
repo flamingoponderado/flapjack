@@ -109116,6 +109116,22 @@
     "reviewer": "flapjack-luna-a source comparison (2026-09-27; bead flapjack-qj5.12.6): compared with the DecCall conjunct at panSemScript.sml:694-714 in the original Definition evaluate_def at line 556; the retained fix_clock means it is NOT the line-780 rewritten conjunct. The Lean equation has exactly the constructor inputs and result/state pair: OPT_MMAP eval of arguments, lookup_code, zero-clock timeout with empty_locals, entry clock decrement/new locals, fix_clock body pair, NONE/Break/Continue to Error, both return shape checks, continuation after set_var using caller locals, res_var restoration, and empty_locals for other outcomes. There are no hargs/hlookup/hclock selectors, target-result assumptions, or recursive assembly-marker branch. Source helpers implement the same HOL operations: callEntryStateHOLFinite decrements clock/sets newlocals, fixClockHOLFinite preserves the result, shapeEqHOL implements HOL shape equality, and HolFiniteMapExact.resVarEq implements res_var/FLOOKUP/FUPDATE. PanSemStateFiniteExact is the matching 13-field state carrier; the four named maps use the same-module canonical HolFiniteMapExact witness. The width-indexed BitVec/NeZero carrier is the reviewed HOL positive word translation. The qualifiers record only those carrier translations; all statement branches were compared directly with the cited HOL clause.",
     "words_as_type_indexed_bitvec": true
   },
+  {
+    "hol_path": "cakeml/pancake/semantics/panSemScript.sml",
+    "hol_name": "evaluate_def",
+    "hol_line": 556,
+    "lean_path": "Flapjack/Pancake/Semantics/PanSem/EvaluateClock.lean",
+    "lean_name": "evaluateHOLFiniteState_call_total",
+    "statement_status": "reviewed_fmap_as_finite_support_words_as_type_indexed_bitvec",
+    "fmap_as_finite_support": [
+      "locals",
+      "globals",
+      "code",
+      "eshapes"
+    ],
+    "reviewer": "flapjack-luna-a source comparison (2026-12-01): compared with the Call conjunct at panSemScript.sml:657-693 in the original Definition evaluate_def at line 556; the retained fix_clock on the callee-body evaluation pair means it is NOT the line-780 rewritten conjunct. The Lean equation has exactly the constructor inputs and result/state pair: OPT_MMAP eval of arguments, lookup_code, zero-clock timeout with empty_locals, entry clock decrement/new locals, the fix_clock body pair, NONE/Break/Continue to Error at the callee post-state, the return shape check, the caltyp dispatch (NONE returns to empty_locals, SOME (NONE, _) restores caller locals, SOME (SOME (rk, rt), _) checks is_valid_value and set_kvar), and the exception dispatch (unhandled/no-handler to empty_locals, matching id with declared shape and is_valid_value runs the handler program from set_var, else Error). There are no branch selectors, target-result assumptions, or recursive assembly-marker branch. Source helpers implement the same HOL operations: callEntryStateHOLFinite decrements clock/sets newlocals, fixClockHOLFinite preserves the result, shapeEqHOL implements HOL shape equality, and HolFiniteMapExact.resVarEq implements res_var/FLOOKUP/FUPDATE. PanSemStateFiniteExact is the matching 13-field state carrier; the four named maps use the same-module canonical HolFiniteMapExact witness. The width-indexed BitVec/NeZero carrier is the reviewed HOL positive word translation. The qualifiers record only those carrier translations; all statement branches were compared directly with the cited HOL clause.",
+    "words_as_type_indexed_bitvec": true
+  },
 {
     "hol_path": "cakeml/pancake/semantics/panSemScript.sml",
     "hol_name": "evaluate_def",
