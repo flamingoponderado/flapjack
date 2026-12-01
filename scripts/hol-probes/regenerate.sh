@@ -13035,7 +13035,7 @@ run_probe misc_defs_typed_probeScript.sml misc_defs_typed_probe.out \
   empty_sub_typed ALL_DISTINCT_FLAT_typed \
   asm_write_bytearray_unchanged_all_words_typed \
   num_to_hex_string_def_typed num_to_hex_string_length_1_typed \
-  num_to_hex_string_length_2_typed \
+  num_to_hex_string_length_2_typed fmap_update_def_typed \
   "$cake_dir/misc/miscScript.sml" "$cake_dir/misc"
 
 run_probe misc_find_index_typed_probeScript.sml misc_find_index_typed_probe.out \

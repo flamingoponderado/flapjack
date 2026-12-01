@@ -465,3 +465,5 @@ val _ = emit_exported "asm_write_bytearray_unchanged_all_words_typed" "asm_write
 val _ = emit_from "num_to_hex_string_def_typed" "ASCIInumbers" "num_to_hex_string_def";
 val _ = emit_exported "num_to_hex_string_length_1_typed" "num_to_hex_string_length_1";
 val _ = emit_exported "num_to_hex_string_length_2_typed" "num_to_hex_string_length_2";
+(* fmap_update: HOL FUPDATE on a finite map *)
+val _ = emit_exported "fmap_update_def_typed" "fmap_update_def";
