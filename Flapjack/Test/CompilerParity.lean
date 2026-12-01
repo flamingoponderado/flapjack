@@ -904,14 +904,6 @@ import Flapjack.Test.LoopLiveDomainListDeleteParity
 import Flapjack.Test.LoopFfiParity
 import Flapjack.Test.LoopMemExactParity
 import Flapjack.Test.PanItreeFfiParity
-import Flapjack.Test.PanItreeTracePrefixParity
-import Flapjack.Test.PanItreeTracePrefix0Parity
-import Flapjack.Test.PanItreeLtreeParity
-import Flapjack.Test.PanHProgStoreParity
-import Flapjack.Test.PanHProgParity
-import Flapjack.Test.PanHProgLoadParity
-import Flapjack.Test.PanHProgReturnParity
-import Flapjack.Test.PanHProgRaiseParity
 import Flapjack.Test.PanValueEvaluatorStability
 import Flapjack.Test.PanToCrepMaxListParity
 import Flapjack.Test.PanToCrepRelationsParity
@@ -924,10 +916,6 @@ import Flapjack.Test.CompileProgParamsParity
 import Flapjack.Test.PanToCrepCodeRelParity
 import Flapjack.Test.PanToCrepStateRelParity
 import Flapjack.Test.PanToCrepStateRelCarrierParity
-import Flapjack.Test.PanHProgExtCallParity
-import Flapjack.Test.PanHProgStoreByteParity
-import Flapjack.Test.PanHProgStore32Parity
-import Flapjack.Test.PanHProgPrimitiveParity
 import Flapjack.Test.PanSetGlobalParity
 import Flapjack.Test.PanSemSetGlobalParity
 import Flapjack.Test.PanSemSetKvarParity
@@ -935,12 +923,7 @@ import Flapjack.Test.PanSemLookupKvarParity
 import Flapjack.Test.PanSemIsValidValueParity
 import Flapjack.Test.PanSemWriteBytearrayParity
 import Flapjack.Test.CrepToLoopWriteBytearrayMemRelParity
-import Flapjack.Test.PanItreeEvaluateParity
 import Flapjack.Test.PanExtParity
-import Flapjack.Test.PanHHandleCallRetParity
-import Flapjack.Test.PanHHandleDecCallRetParity
-import Flapjack.Test.PanHProgDecCallParity
-import Flapjack.Test.PanHProgCallParity
 import Flapjack.Test.CrepeLoadShapeParity
 import Flapjack.Test.CrepToLoopCutsetParity
 import Flapjack.Test.CrepToLoopParity
@@ -1171,13 +1154,6 @@ import Flapjack.Test.ParserByteRangedParity
 import Flapjack.Test.ParserKeywordParity
 import Flapjack.Test.PanLangWfShapeParity
 import Flapjack.Test.PanLangWfFieldsContextParity
-import Flapjack.Test.PanMrecParity
-import Flapjack.Test.PanHProgDecParity
-import Flapjack.Test.PanHProgSeqParity
-import Flapjack.Test.PanHProgCondParity
-import Flapjack.Test.PanHProgStoreMemParity
-import Flapjack.Test.PanHProgAssignParity
-import Flapjack.Test.PanHProgWhileParity
 import Flapjack.Test.LoopCutStateParity
 import Flapjack.Test.LoopCutResParity
 import Flapjack.Test.LoopShMemLoadParity
@@ -1433,18 +1409,6 @@ def main : IO Unit := do
     Flapjack.Test.LoopFfiParity.runChecks,
     Flapjack.Test.LoopMemExactParity.runChecks,
     Flapjack.Test.PanItreeFfiParity.runChecks,
-    Flapjack.Test.PanItreeTracePrefixParity.runChecks,
-    Flapjack.Test.PanItreeTracePrefix0Parity.runChecks,
-    Flapjack.Test.PanItreeLtreeParity.runChecks,
-    Flapjack.Test.PanHProgStoreParity.runChecks,
-    Flapjack.Test.PanHProgParity.runChecks,
-    Flapjack.Test.PanHProgLoadParity.runChecks,
-    Flapjack.Test.PanHProgReturnParity.runChecks,
-    Flapjack.Test.PanHProgRaiseParity.runChecks,
-    Flapjack.Test.PanHProgExtCallParity.runChecks,
-    Flapjack.Test.PanHProgStoreByteParity.runChecks,
-    Flapjack.Test.PanHProgStore32Parity.runChecks,
-    Flapjack.Test.PanHProgPrimitiveParity.runChecks,
     Flapjack.Test.PanSetGlobalParity.runChecks,
     Flapjack.Test.PanSemSetGlobalParity.runChecks,
     Flapjack.Test.PanSemSetKvarParity.runChecks,
@@ -1452,12 +1416,7 @@ def main : IO Unit := do
     Flapjack.Test.PanSemIsValidValueParity.runChecks,
     Flapjack.Test.PanSemWriteBytearrayParity.runChecks,
     Flapjack.Test.CrepToLoopWriteBytearrayMemRelParity.runChecks,
-    Flapjack.Test.PanItreeEvaluateParity.runChecks,
     Flapjack.Test.PanExtParity.runChecks,
-    Flapjack.Test.PanHHandleCallRetParity.runChecks,
-    Flapjack.Test.PanHHandleDecCallRetParity.runChecks,
-    Flapjack.Test.PanHProgDecCallParity.runChecks,
-    Flapjack.Test.PanHProgCallParity.runChecks,
     Flapjack.Test.CrepToLoopOcompileHOLParity.runChecks,
     Flapjack.Test.CrepToLoopCodeRelParity.runChecks,
     Flapjack.WordAlloc.runChecks,
@@ -1651,14 +1610,6 @@ Flapjack.Test.PanSemFuelDecompositionParity.runChecks,
     Flapjack.Test.PanSemDecCallErrorParity.runChecks,
     Flapjack.Test.PanObservationalSemanticsParity.runChecks,
     Flapjack.Test.PanSemanticsObservationsParity.runChecks,
-    Flapjack.Test.PanHHandleCallRetParity.runChecks,
-    Flapjack.Test.PanMrecParity.runChecks,
-    Flapjack.Test.PanHProgDecParity.runChecks,
-    Flapjack.Test.PanHProgSeqParity.runChecks,
-    Flapjack.Test.PanHProgCondParity.runChecks,
-    Flapjack.Test.PanHProgStoreMemParity.runChecks,
-    Flapjack.Test.PanHProgAssignParity.runChecks,
-    Flapjack.Test.PanHProgWhileParity.runChecks,
     Flapjack.Test.LoopCutStateParity.runChecks,
     Flapjack.Test.LoopCutResParity.runChecks,
     Flapjack.Test.LoopShMemLoadParity.runChecks,

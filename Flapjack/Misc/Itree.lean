@@ -689,6 +689,7 @@ def holBindNext {α ε ρ δ : Type} (k : δ → HolItree α ε ρ) :
     | .vis e g => .vis e (fun a => .inr (g a))
 
 /-- HOL `itree_bind` (`itreeTauScript.sml:557-577`). -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_bind_def" 557]
 def holBind {α ε ρ δ : Type} (t : HolItree α ε δ) (k : δ → HolItree α ε ρ) :
     HolItree α ε ρ :=
   holUnfold (holBindNext k) (.inl t)
@@ -995,6 +996,7 @@ def holIterNext {α ε δ γ : Type} (body : δ → HolItree α ε (δ ⊕ γ)) 
     | .vis e g => .vis e g
 
 /-- HOL `itree_iter` (`itreeTauScript.sml:649-659`). -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_iter_def" 649]
 def holIter {α ε δ γ : Type} (body : δ → HolItree α ε (δ ⊕ γ)) (seed : δ) :
     HolItree α ε γ :=
   holUnfold (holIterNext body) (body seed)
@@ -1126,6 +1128,7 @@ theorem holIter_thm {α ε δ γ : Type} (body : δ → HolItree α ε (δ ⊕ �
 
 /-- HOL `strip_tau` (`itreeTauScript.sml:699-703`): the first non-silent
     observation of a tree, skipping any number of `Tau` steps. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "strip_tau" 699]
 inductive HolStripTau {α ε ρ : Type} : HolItree α ε ρ → HolItree α ε ρ → Prop where
   | tau {t t' : HolItree α ε ρ} : HolStripTau t t' → HolStripTau (tau t) t'
   | vis (e : ε) (k : α → HolItree α ε ρ) : HolStripTau (vis e k) (vis e k)
@@ -1441,6 +1444,39 @@ theorem holSpin_eq {α ε ρ : Type} :
     cases y with
     | none => rfl
     | some a => rfl
+
+/-- HOL `itree_unfold_spin` (`pan_itreePropsScript.sml:472-478`): a step
+    function that maps `Tau u` to the `Tau'` constructor (the `tau` constructor
+    of `itree_next`) unfolds `spin` to itself.  Proved through
+    `itree_bisimulation` with the one-pair relation
+    `{(itree_unfold f spin, spin)}`, as in HOL. -/
+@[hol "cakeml/pancake/semantics/pan_itreePropsScript.sml" "itree_unfold_spin" 472]
+theorem holUnfold_spin {α ε ρ δ ε' ζ' : Type}
+    (f : HolItree α ε ρ → HolItreeNext δ ε' ζ' (HolItree α ε ρ))
+    (h : ∀ u, f (tau u) = .tau u) :
+    holUnfold f (holSpin (α := α) (ε := ε) (ρ := ρ)) =
+      holSpin (α := δ) (ε := ε') (ρ := ζ') := by
+  have hstep : f (holSpin (α := α) (ε := ε) (ρ := ρ)) =
+      .tau (holSpin (α := α) (ε := ε) (ρ := ρ)) := by
+    conv_lhs => rw [holSpin_eq]
+    exact h _
+  have hU : holUnfold f (holSpin (α := α) (ε := ε) (ρ := ρ)) =
+      tau (holUnfold f (holSpin (α := α) (ε := ε) (ρ := ρ))) :=
+    holUnfold_tau_spin f _ hstep
+  rw [itree_bisimulation]
+  refine ⟨fun a b =>
+    a = holUnfold f (holSpin (α := α) (ε := ε) (ρ := ρ)) ∧
+      b = holSpin (α := δ) (ε := ε') (ρ := ζ'), ⟨rfl, rfl⟩, ?_, ?_, ?_⟩
+  · rintro x t ⟨hx, _⟩
+    rw [hU] at hx
+    exact absurd hx (itree_distinct.1 x _)
+  · rintro u t ⟨hx, ht⟩
+    refine ⟨holSpin (α := δ) (ε := ε') (ρ := ζ'), ht.trans holSpin_eq, ?_, rfl⟩
+    rw [hU] at hx
+    exact (itree_11 (α := δ) (ε := ε') (ρ := ζ')).2.1 u _ |>.mp hx
+  · rintro a g t ⟨hx, _⟩
+    rw [hU] at hx
+    exact absurd hx (itree_distinct.2.2 _ a g).symm
 
 /-- Original `strip_tau_spin`: a tree with no non-silent observation is
     `spin`. -/

@@ -436,3 +436,24 @@ fun capture_val_quote label name =
 val _ = overload_term "LLOOKUP_typed" "LLOOKUP";
 (* num_set: Type abbreviation *)
 val _ = type_label "num_set_typed" "misc" "num_set";
+
+(* FUNPOW_SUC_PLUS: FUNPOW of SUC is addition *)
+val _ = emit_exported "FUNPOW_SUC_PLUS_typed" "FUNPOW_SUC_PLUS";
+(* MOD_MINUS: complement modulo a multiple *)
+val _ = emit_exported "MOD_MINUS_typed" "MOD_MINUS";
+(* v2w_sing: a one-bit bool vector as a word *)
+val _ = emit_exported "v2w_sing_typed" "v2w_sing";
+(* FOLDR_FUNPOW: right fold of a constant function is FUNPOW *)
+val _ = emit_exported "FOLDR_FUNPOW_typed" "FOLDR_FUNPOW";
+
+(* copy_shape family *)
+val _ = emit_exported "copy_shape_def_typed" "copy_shape_def";
+val _ = emit_exported "eq_shape_IMP_domain_typed" "eq_shape_IMP_domain";
+val _ = emit_exported "lookup_copy_shape_typed" "lookup_copy_shape";
+
+(* size and bytearray facts *)
+val _ = emit_exported "list_size_pair_size_MAP_FST_SND_typed" "list_size_pair_size_MAP_FST_SND";
+val _ = emit_exported "mem_eq_imp_asm_write_bytearray_eq_typed" "mem_eq_imp_asm_write_bytearray_eq";
+val _ = emit_exported "empty_sub_typed" "empty_sub";
+val _ = emit_exported "ALL_DISTINCT_FLAT_typed" "ALL_DISTINCT_FLAT";
+val _ = emit_exported "asm_write_bytearray_unchanged_all_words_typed" "asm_write_bytearray_unchanged_all_words";

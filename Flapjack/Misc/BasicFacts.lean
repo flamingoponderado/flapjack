@@ -1462,4 +1462,26 @@ theorem injMapEq2 {α β : Type} (f : α → β) (l1 l2 : List α)
         exact hinj x y ⟨by simp [hx], by simp [hy], hf⟩
       rw [ih bs hinj' htail]
 
+/-- Original `FUNPOW_SUC_PLUS`: iterating `SUC` `n` times is addition by `n`.
+HOL's statement carries a vacuous `∀a : α` binder (`a` occurs in neither side
+of the equation), so it is omitted here. -/
+@[hol "cakeml/misc/miscScript.sml" "FUNPOW_SUC_PLUS"]
+theorem funpowSucPlus (n : Nat) : (Nat.succ^[n]) = fun a => n + a := by
+  funext a
+  induction n with
+  | zero => simp
+  | succ m ih =>
+      rw [Function.iterate_succ_apply', ih]
+      omega
+
+/-- Original `FOLDR_FUNPOW`: folding a constant function over a list is the
+same as iterating that function as many times as the list is long. -/
+@[hol "cakeml/misc/miscScript.sml" "FOLDR_FUNPOW"]
+theorem foldrFunpow {α β : Type} (f : α → α) (x : α) (ls : List β) :
+    ls.foldr (fun _ acc => f acc) x = (f^[ls.length]) x := by
+  induction ls with
+  | nil => rfl
+  | cons a as ih =>
+      rw [List.foldr_cons, ih, List.length_cons, Function.iterate_succ_apply']
+
 end Flapjack

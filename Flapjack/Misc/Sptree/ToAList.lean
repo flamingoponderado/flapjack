@@ -173,4 +173,35 @@ theorem sptMemMapFstToAList {α : Type} (t : Spt α) :
     | none => simp [hl] at h
     | some v => exact ⟨(k, v), (sptMemToAList t k v).mpr hl, rfl⟩
 
+/-- Original `empty_sub`: an empty difference plus `subspt b a` forces the two
+domains to agree.  HOL's `isEmpty (difference a b)` is the overload
+`difference a b = LN`, and `subspt` is `sptSubspt`. -/
+@[hol "cakeml/misc/miscScript.sml" "empty_sub"]
+theorem sptEmptyDifference {α : Type} (a b : Spt α)
+    (h : sptDifference a b = .ln ∧ sptSubspt b a) :
+    sptDomain a = sptDomain b := by
+  obtain ⟨hdiff, hsub⟩ := h
+  funext k
+  show sptMem k a = sptMem k b
+  apply propext
+  have hlk : (if sptLookup k b = none then sptLookup k a else none) = none := by
+    rw [← sptLookupDifference a b k]
+    rw [hdiff]
+    rfl
+  constructor
+  · intro ha
+    cases hb : sptLookup k b with
+    | none =>
+        rw [hb] at hlk
+        simp at hlk
+        unfold sptMem sptDomain at ha
+        rw [hlk] at ha
+        simp at ha
+    | some v =>
+        unfold sptMem sptDomain
+        rw [hb]
+        rfl
+  · intro hb
+    exact (hsub k hb).1
+
 end Flapjack

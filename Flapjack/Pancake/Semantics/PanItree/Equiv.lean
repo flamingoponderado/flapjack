@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Pancake.Semantics.PanItree.Trace
+public import Flapjack.Pancake.Semantics.PanItree.Handlers
 public import Flapjack.Pancake.Semantics.PanProps.EvalInvariant
 public import Flapjack.Basis.Pure.MlString
 
@@ -60,5 +61,52 @@ theorem holLfiniteLappendEqNil {α : Type} {ll : HolLList α} (hfin : LFinite ll
   · intro h
     rw [h]
     exact lappendHOL_nil_2nd ll
+
+/-- HOL `pan_itreePropsScript.sml:512` `trace_prefix0_eq_trace_prefix`: the trace of
+    the itree evaluator on a program and its starting bstate equals the trace of the
+    `mrec h_prog (h_prog (p,s))` tree. (HOL's `evaluate_to_itree` restates this for
+    `evaluate_behaviour`/`itree_behaviour`; that statement is still unported.) -/
+@[hol "cakeml/pancake/semantics/pan_itreePropsScript.sml" "trace_prefix0_eq_trace_prefix" 512
+  (words_as_type_indexed_bitvec)]
+theorem holTracePrefix0EqTracePrefix {σ : Type} {width : Nat} [NeZero width]
+    (fs : HolFst σ) (p : ProgHOL width) (s : PanBStateFiniteExact width) :
+    holTracePrefix0 fs (hProgItreeEvaluate p s) =
+      holTracePrefix fs (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s) := by
+  let F₁ : HolPtree width → HolItreeNext (HolFfiOutcome ⊕ List (BitVec 8))
+      (HolFfiName × List (BitVec 8) × List (BitVec 8))
+      (Option (PanSemResultExact width) × PanBStateFiniteExact width) (HolPtree width) :=
+    fun tree => match holFirstStep tree with
+      | .ret result => .ret (match result with
+          | .inr r => r
+          | .inl _ => (some .error, s))
+      | .tau inner => .tau inner
+      | .vis event continuation => .vis event (fun answer => continuation (.inl answer))
+  let F₂ : HolPtree width → HolItreeNext (HolFfiOutcome ⊕ List (BitVec 8))
+      (HolFfiName × List (BitVec 8) × List (BitVec 8))
+      (Option (PanSemResultExact width) × PanBStateFiniteExact width) (HolPtree width) :=
+    fun x => match holFirstStep x with
+      | .ret r => .ret (match r with
+          | .inl _ => (some .error, s)
+          | .inr q => q)
+      | .tau u => .tau u
+      | .vis e g => .vis e (fun y => g (.inl y))
+  have hF : F₁ = F₂ := by
+    funext tree
+    dsimp only [F₁, F₂]
+    cases holFirstStep tree with
+    | ret result =>
+        cases result with
+        | inl _ => rfl
+        | inr _ => rfl
+    | tau _ => rfl
+    | vis _ _ => rfl
+  rw [hProgItreeEvaluate]
+  dsimp only
+  show holTracePrefix0 fs
+    (holUnfold F₁ (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s)) =
+    holTracePrefix fs (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s)
+  rw [hF]
+  exact holTraceEqLemma fs (some .error, s)
+    (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s)
 
 end Flapjack

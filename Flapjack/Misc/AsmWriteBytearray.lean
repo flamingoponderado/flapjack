@@ -33,4 +33,23 @@ def asmWriteBytearrayHOL {width : Nat} [NeZero width] (address : BitVec width)
   | [] => memory
   | x :: xs => fun k => if k = address then x else asmWriteBytearrayHOL (address + 1) xs memory k
 
+/-- Original `mem_eq_imp_asm_write_bytearray_eq`: two memories that agree at
+`k` stay equal at `k` after the same byte-array write. -/
+@[hol "cakeml/misc/miscScript.sml" "mem_eq_imp_asm_write_bytearray_eq"
+  (words_as_type_indexed_bitvec)]
+theorem memEqImpAsmWriteBytearrayEq {width : Nat} [NeZero width]
+    (a : BitVec width) (bs : List (BitVec 8)) (m1 : BitVec width → BitVec 8)
+    (k : BitVec width) (m2 : BitVec width → BitVec 8) :
+    m1 k = m2 k →
+      asmWriteBytearrayHOL a bs m1 k = asmWriteBytearrayHOL a bs m2 k := by
+  intro h
+  induction bs generalizing a m1 m2 with
+  | nil => exact h
+  | cons x xs ih =>
+      simp only [asmWriteBytearrayHOL]
+      by_cases hk : k = a
+      · simp only [if_pos hk]
+      · simp only [if_neg hk]
+        exact ih _ _ _ h
+
 end Flapjack

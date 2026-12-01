@@ -1,0 +1,1182 @@
+module
+
+public import Flapjack.Pancake.Semantics.PanItree.EquivMrec
+public import Flapjack.Pancake.Semantics.PanSem.EvaluateInd
+
+@[expose] public section
+
+/-!
+# `evaluate_mrec_FUNPOW_Ret_io_events`: evaluation is a finite `mrec` run
+
+HOL `pan_itreeEquivProofScript.sml:1698`.  When the functional evaluator
+`evaluate` of a program returns `(res, t)` from `ext s k ffi` and the FFI
+event list is unchanged, the interaction-tree semantics `mrec_sem prog s` is a
+finite run of `Tau` steps ending in the `Ret` answer `INR (res, bst t)`.
+
+This is the reverse of `mrec_FUNPOW_Ret_evaluate` (`EquivMrec.lean`): there
+the tree equation is the hypothesis and the evaluator the conclusion; here the
+evaluator is the hypothesis.  HOL proves it by `recInduct evaluate_ind`; the
+Lean port is the same structural induction, using `evaluateIndHOL`
+(`PanSem/EvaluateInd.lean`), with one helper per `progHOL` constructor.
+
+The predicate `MrecFunpowRetP` collects the four `ext`/FFI hypotheses and the
+existential `n`.  Each `Ret`-answer arm (`skip`, `annot`, `break`, `continue`,
+`tick`, `assign`, `primitive`, `store*`, `return`, `raise`, `shMem*`,
+`extCall`, and the `Error` branches of the recursive arms) takes `n = 0`: the
+tree is already the answer.  The recursive arms (`dec`, `seq`, `ite`, `while`,
+`call`, `decCall`) compose the inductive hypothesis with the `Tau` arithmetic
+of `holBind`.
+-/
+
+namespace Flapjack
+
+open Flapjack.Pancake.PanLang
+open PanSemStateFiniteExact
+
+/-- The induction predicate of `evaluate_mrec_FUNPOW_Ret_io_events`: from an
+    evaluation `evaluate (p, s0) = (res, t)` at `s0 = ext s k ffi` with an
+    unchanged FFI event list, `mrec_sem p s` is a finite `Tau` run to
+    `Ret (INR (res, bst t))`.  `β` is HOL's independent `ptree` answer type. -/
+private def MrecFunpowRetP {width : Nat} {σ : Type} [NeZero width] (β : Type) :
+    ProgHOL width × PanSemStateFiniteExact width σ → Prop :=
+  fun ps =>
+    ∀ (res : Option (PanSemResultExact width)) (t : PanSemStateFiniteExact width σ)
+      (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ),
+      PanSemStateFiniteExact.evaluateHOLFiniteState ps.2 ps.1 = (res, t) →
+      ps.2 = extHOL s k ffi →
+      t.ffi.ioEvents = ffi.ioEvents →
+      (∀ fe, res ≠ some (.finalFfi fe)) →
+      res ≠ some .timeOut →
+      ∃ n, hProgMrec (β := β) ps.1 s = (tau^[n]) (ret (.inr (res, bstHOL t)))
+
+/-- The `skip` arm: `skip` answers `none` and keeps the state, so `n = 0`. -/
+private theorem mrecFunpowRetP_skip {width : Nat} {σ β : Type} [NeZero width]
+    (s : PanSemStateFiniteExact width σ) :
+    MrecFunpowRetP (width := width) (σ := σ) β (.skip, s) := by
+  unfold MrecFunpowRetP
+  intro res t s' k ffi hEval hExt hIo hFfi hTimeout
+  rw [PanSemStateFiniteExact.evaluateHOLFiniteState_skip] at hEval
+  have hres := (Prod.mk.inj hEval).1
+  have ht := (Prod.mk.inj hEval).2
+  subst hres
+  rw [← ht]
+  have hbst := (holBstExtId s' k ffi s'.locals s'.memory k ffi).1
+  rw [← hExt] at hbst
+  refine ⟨0, ?_⟩
+  rw [Function.iterate_zero_apply]
+  rw [hbst]
+  simp only [hProgMrec, hProg, holMrec_simps_ret]
+
+/-- The `annot` arm: `annot` answers `none` and keeps the state, so `n = 0`. -/
+private theorem mrecFunpowRetP_annot {width : Nat} {σ β : Type} [NeZero width]
+    (tag text : MlS) (s : PanSemStateFiniteExact width σ) :
+    MrecFunpowRetP (width := width) (σ := σ) β (.annot tag text, s) := by
+  unfold MrecFunpowRetP
+  intro res t s' k ffi hEval hExt hIo hFfi hTimeout
+  rw [PanSemStateFiniteExact.evaluateHOLFiniteState_annot] at hEval
+  have hres := (Prod.mk.inj hEval).1
+  have ht := (Prod.mk.inj hEval).2
+  subst hres
+  rw [← ht]
+  have hbst := (holBstExtId s' k ffi s'.locals s'.memory k ffi).1
+  rw [← hExt] at hbst
+  refine ⟨0, ?_⟩
+  rw [Function.iterate_zero_apply]
+  rw [hbst]
+  simp only [hProgMrec, hProg, holMrec_simps_ret]
+
+/-- The `break` arm: `break` answers `some .break` and keeps the state, so
+    `n = 0`. -/
+private theorem mrecFunpowRetP_break {width : Nat} {σ β : Type} [NeZero width]
+    (s : PanSemStateFiniteExact width σ) :
+    MrecFunpowRetP (width := width) (σ := σ) β (.break, s) := by
+  unfold MrecFunpowRetP
+  intro res t s' k ffi hEval hExt hIo hFfi hTimeout
+  rw [PanSemStateFiniteExact.evaluateHOLFiniteState_break] at hEval
+  have hres := (Prod.mk.inj hEval).1
+  have ht := (Prod.mk.inj hEval).2
+  subst hres
+  rw [← ht]
+  have hbst := (holBstExtId s' k ffi s'.locals s'.memory k ffi).1
+  rw [← hExt] at hbst
+  refine ⟨0, ?_⟩
+  rw [Function.iterate_zero_apply]
+  rw [hbst]
+  simp only [hProgMrec, hProg, holMrec_simps_ret]
+
+/-- The `continue` arm: `continue` answers `some .continue` and keeps the
+    state, so `n = 0`. -/
+private theorem mrecFunpowRetP_continue {width : Nat} {σ β : Type} [NeZero width]
+    (s : PanSemStateFiniteExact width σ) :
+    MrecFunpowRetP (width := width) (σ := σ) β (.continue, s) := by
+  unfold MrecFunpowRetP
+  intro res t s' k ffi hEval hExt hIo hFfi hTimeout
+  rw [PanSemStateFiniteExact.evaluateHOLFiniteState_continue] at hEval
+  have hres := (Prod.mk.inj hEval).1
+  have ht := (Prod.mk.inj hEval).2
+  subst hres
+  rw [← ht]
+  have hbst := (holBstExtId s' k ffi s'.locals s'.memory k ffi).1
+  rw [← hExt] at hbst
+  refine ⟨0, ?_⟩
+  rw [Function.iterate_zero_apply]
+  rw [hbst]
+  simp only [hProgMrec, hProg, holMrec_simps_ret]
+
+/-- The `tick` arm: with a positive clock `tick` answers `none` and decreases
+    the clock; the `timeOut` branch is excluded by hypothesis, so `n = 0`. -/
+private theorem mrecFunpowRetP_tick {width : Nat} {σ β : Type} [NeZero width]
+    (s : PanSemStateFiniteExact width σ) :
+    MrecFunpowRetP (width := width) (σ := σ) β (.tick, s) := by
+  unfold MrecFunpowRetP
+  intro res t s' k ffi hEval hExt hIo hFfi hTimeout
+  rw [PanSemStateFiniteExact.evaluateHOLFiniteState_tick] at hEval
+  by_cases hclock : s.clock = 0
+  · rw [if_pos hclock] at hEval
+    have hres := (Prod.mk.inj hEval).1
+    exact absurd hres.symm hTimeout
+  · rw [if_neg hclock] at hEval
+    have hres := (Prod.mk.inj hEval).1
+    have ht := (Prod.mk.inj hEval).2
+    subst hres
+    rw [← ht]
+    have hbst := (holBstExtId s' k ffi s'.locals s'.memory k ffi).2.2.2.2.2
+    rw [← hExt] at hbst
+    refine ⟨0, ?_⟩
+    rw [Function.iterate_zero_apply]
+    rw [hbst]
+    simp only [hProgMrec, hProg, holMrec_simps_ret]
+
+/-! ### Forward-direction bridges
+
+The evaluator's `eval` on an `ext`-built state is the handler's `bstate`
+evaluator (`evalHOLFiniteExtClassical` in `EquivMrec`), and
+`is_valid_value`/`set_kvar` commute with `ext` (`isValidValueExt`,
+`setKvarExt` in `EquivMrec`).  Those helpers are public, so the arms below
+reuse them directly. -/
+
+/-- The `assign` arm: evaluate the expression once; on `none` or an invalid
+    destination answer `Error`, on a valid one update the variable.  Every
+    branch answers a bare `Ret`, so `n = 0`. -/
+private theorem mrecFunpowRetP_assign {width : Nat} {σ β : Type} [NeZero width]
+    (kind : VarKind) (name : MlS) (expression : ExpHOL width)
+    (s : PanSemStateFiniteExact width σ) :
+    MrecFunpowRetP (width := width) (σ := σ) β (.assign kind name expression, s) := by
+  classical
+  unfold MrecFunpowRetP
+  intro res t s' k ffi hEval hExt hIo hFfi hTimeout
+  rw [hExt] at hEval
+  rw [PanSemStateFiniteExact.evaluateHOLFiniteState_assign] at hEval
+  rw [← PanSemStateFiniteExact.evalHOLFinite_eq_toExact] at hEval
+  rw [evalHOLFiniteExtClassical s' k ffi expression] at hEval
+  cases hval : @evalBStateHOLFinite width ‹NeZero width› s'
+      (fun a => Classical.propDecidable (s'.memaddrs a)) expression with
+  | none =>
+      simp only [hval] at hEval
+      have hres := (Prod.mk.inj hEval).1
+      have ht := (Prod.mk.inj hEval).2
+      subst hres
+      rw [← ht]
+      refine ⟨0, ?_⟩
+      rw [Function.iterate_zero_apply]
+      rw [holMrecAssign (β := β) kind name expression s']
+      simp only [hval]
+      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+  | some value =>
+      simp only [hval] at hEval
+      rw [isValidValueExt s' k ffi kind name value] at hEval
+      cases hvalid : isValidValueBState s' kind name value with
+      | true =>
+          simp only [hvalid, ite_true] at hEval
+          rw [setKvarExt s' k ffi kind name value] at hEval
+          have hres := (Prod.mk.inj hEval).1
+          have ht := (Prod.mk.inj hEval).2
+          subst hres
+          rw [← ht]
+          refine ⟨0, ?_⟩
+          rw [Function.iterate_zero_apply]
+          rw [holMrecAssign (β := β) kind name expression s']
+          simp only [hval, hvalid, ite_true]
+          rw [(holBstExtId (setKvarBState kind name value s') k ffi
+            (setKvarBState kind name value s').locals
+            (setKvarBState kind name value s').memory k ffi).1]
+      | false =>
+          simp only [hvalid, Bool.false_eq_true, ite_false] at hEval
+          have hres := (Prod.mk.inj hEval).1
+          have ht := (Prod.mk.inj hEval).2
+          subst hres
+          rw [← ht]
+          refine ⟨0, ?_⟩
+          rw [Function.iterate_zero_apply]
+          rw [holMrecAssign (β := β) kind name expression s']
+          simp only [hval, hvalid, Bool.false_eq_true, ite_false]
+          rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+
+/-- The `return` arm: evaluate the value; if it is small enough the program
+    finishes with `Return value` and empty locals, otherwise `Error`.  Both
+    answers are bare `Ret`s, so `n = 0`. -/
+private theorem mrecFunpowRetP_return {width : Nat} {σ β : Type} [NeZero width]
+    (expression : ExpHOL width) (s : PanSemStateFiniteExact width σ) :
+    MrecFunpowRetP (width := width) (σ := σ) β (.return expression, s) := by
+  classical
+  unfold MrecFunpowRetP
+  intro res t s' k ffi hEval hExt hIo hFfi hTimeout
+  rw [hExt] at hEval
+  rw [PanSemStateFiniteExact.evaluateHOLFiniteState_return] at hEval
+  rw [← PanSemStateFiniteExact.evalHOLFinite_eq_toExact] at hEval
+  rw [evalHOLFiniteExtClassical s' k ffi expression] at hEval
+  cases hval : @evalBStateHOLFinite width ‹NeZero width› s'
+      (fun a => Classical.propDecidable (s'.memaddrs a)) expression with
+  | none =>
+      simp only [hval] at hEval
+      have hres := (Prod.mk.inj hEval).1
+      have ht := (Prod.mk.inj hEval).2
+      subst hres
+      rw [← ht]
+      refine ⟨0, ?_⟩
+      rw [Function.iterate_zero_apply]
+      rw [holMrecReturn (β := β) expression s']
+      simp only [hval]
+      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+  | some value =>
+      simp only [hval] at hEval
+      rw [show (extHOL s' k ffi).structs = s'.structs from rfl] at hEval
+      by_cases hsize : Flapjack.Pancake.PanLang.sizeOfShapeWithContextHOL
+          s'.structs (shapeOfHOLExact value) ≤ 32
+      · rw [if_pos hsize] at hEval
+        have hres := (Prod.mk.inj hEval).1
+        have ht := (Prod.mk.inj hEval).2
+        subst hres
+        rw [← ht]
+        refine ⟨0, ?_⟩
+        rw [Function.iterate_zero_apply]
+        rw [holMrecReturn (β := β) expression s']
+        simp only [hval]
+        rw [if_pos hsize]
+        rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).2.2.2.2.1]
+      · rw [if_neg hsize] at hEval
+        have hres := (Prod.mk.inj hEval).1
+        have ht := (Prod.mk.inj hEval).2
+        subst hres
+        rw [← ht]
+        refine ⟨0, ?_⟩
+        rw [Function.iterate_zero_apply]
+        rw [holMrecReturn (β := β) expression s']
+        simp only [hval]
+        rw [if_neg hsize]
+        rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+
+/-- The `raise` arm: look up the exception shape, evaluate the value, and when
+    the shapes match and the value is small enough finish with `Exception`.
+    Every branch answers a bare `Ret`, so `n = 0`. -/
+private theorem mrecFunpowRetP_raise {width : Nat} {σ β : Type} [NeZero width]
+    (exceptionId : MlS) (expression : ExpHOL width) (s : PanSemStateFiniteExact width σ) :
+    MrecFunpowRetP (width := width) (σ := σ) β (.raise exceptionId expression, s) := by
+  classical
+  unfold MrecFunpowRetP
+  intro res t s' k ffi hEval hExt hIo hFfi hTimeout
+  rw [hExt] at hEval
+  rw [evaluateHOLFiniteState_eq_evaluate_def] at hEval
+  dsimp only at hEval
+  rw [eshapesExt s' k ffi] at hEval
+  rw [← PanSemStateFiniteExact.evalHOLFinite_eq_toExact] at hEval
+  rw [evalHOLFiniteExtClassical s' k ffi expression] at hEval
+  rw [structsExt s' k ffi] at hEval
+  cases hl : s'.eshapes.lookup exceptionId with
+  | none =>
+      have hres := (Prod.mk.inj hEval).1
+      have ht := (Prod.mk.inj hEval).2
+      subst hres
+      rw [← ht]
+      refine ⟨0, ?_⟩
+      rw [Function.iterate_zero_apply]
+      rw [holMrecRaise (β := β) exceptionId expression s']
+      simp only [hl]
+      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+  | some shape =>
+      cases hv : @evalBStateHOLFinite width ‹NeZero width› s'
+          (fun a => Classical.propDecidable (s'.memaddrs a)) expression with
+      | none =>
+          simp only [hl, hv] at hEval
+          have hres := (Prod.mk.inj hEval).1
+          have ht := (Prod.mk.inj hEval).2
+          subst hres
+          rw [← ht]
+          refine ⟨0, ?_⟩
+          rw [Function.iterate_zero_apply]
+          rw [holMrecRaise (β := β) exceptionId expression s']
+          simp only [hl, hv]
+          rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+      | some value =>
+          simp only [hl, hv] at hEval
+          by_cases hp : shapeOfHOLExact value = shape ∧
+              sizeOfShapeWithContextHOL s'.structs (shapeOfHOLExact value) ≤ 32
+          · rw [if_pos hp] at hEval
+            have hres := (Prod.mk.inj hEval).1
+            have ht := (Prod.mk.inj hEval).2
+            subst hres
+            rw [← ht]
+            refine ⟨0, ?_⟩
+            rw [Function.iterate_zero_apply]
+            rw [holMrecRaise (β := β) exceptionId expression s']
+            simp only [hl, hv]
+            rw [if_pos ((raiseConditionIff value shape s'.structs).mpr hp)]
+            rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).2.2.2.2.1]
+          · rw [if_neg hp] at hEval
+            have hres := (Prod.mk.inj hEval).1
+            have ht := (Prod.mk.inj hEval).2
+            subst hres
+            rw [← ht]
+            refine ⟨0, ?_⟩
+            rw [Function.iterate_zero_apply]
+            rw [holMrecRaise (β := β) exceptionId expression s']
+            simp only [hl, hv]
+            rw [if_neg (fun hb => hp ((raiseConditionIff value shape s'.structs).mp hb))]
+            rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+
+/-- The `primitive` arm: evaluate the arguments, run `pan_primop`, and when the
+    destination is valid update the local, otherwise `Error`.  Every branch
+    answers a bare `Ret`, so `n = 0`. -/
+private theorem mrecFunpowRetP_primitive {width : Nat} {σ β : Type} [NeZero width]
+    (name : MlS) (operation : PrimOp) (arguments : List (ExpHOL width))
+    (s : PanSemStateFiniteExact width σ) :
+    MrecFunpowRetP (width := width) (σ := σ) β (.primitive name operation arguments, s) := by
+  classical
+  unfold MrecFunpowRetP
+  intro res t s' k ffi hEval hExt hIo hFfi hTimeout
+  rw [hExt] at hEval
+  rw [PanSemStateFiniteExact.evaluateHOLFiniteState_primitive] at hEval
+  rw [evalListExtClassical s' k ffi arguments] at hEval
+  cases hv : arguments.mapM (fun e => @evalBStateHOLFinite width ‹NeZero width› s'
+      (fun a => Classical.propDecidable (s'.memaddrs a)) e) with
+  | none =>
+      simp only [hv] at hEval
+      have hres := (Prod.mk.inj hEval).1
+      have ht := (Prod.mk.inj hEval).2
+      subst hres
+      rw [← ht]
+      refine ⟨0, ?_⟩
+      rw [Function.iterate_zero_apply]
+      rw [holMrecPrimitive (β := β) name operation arguments s']
+      simp only [hv]
+      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+  | some values =>
+      simp only [hv] at hEval
+      cases hprim : panPrimopHOLExact operation values with
+      | none =>
+          simp only [hprim] at hEval
+          have hres := (Prod.mk.inj hEval).1
+          have ht := (Prod.mk.inj hEval).2
+          subst hres
+          rw [← ht]
+          refine ⟨0, ?_⟩
+          rw [Function.iterate_zero_apply]
+          rw [holMrecPrimitive (β := β) name operation arguments s']
+          simp only [hv, hprim]
+          rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+      | some value =>
+          simp only [hprim] at hEval
+          rw [isValidValueExt s' k ffi .local name value] at hEval
+          cases hvalid : isValidValueBState s' .local name value with
+          | true =>
+              simp only [hvalid, ite_true] at hEval
+              rw [setVarExt s' k ffi name value] at hEval
+              have hres := (Prod.mk.inj hEval).1
+              have ht := (Prod.mk.inj hEval).2
+              subst hres
+              rw [← ht]
+              refine ⟨0, ?_⟩
+              rw [Function.iterate_zero_apply]
+              rw [holMrecPrimitive (β := β) name operation arguments s']
+              simp only [hv, hprim, hvalid, ite_true]
+              rw [(holBstExtId (setVarBState name value s') k ffi
+                (setVarBState name value s').locals
+                (setVarBState name value s').memory k ffi).1]
+          | false =>
+              simp only [hvalid, Bool.false_eq_true, ite_false] at hEval
+              have hres := (Prod.mk.inj hEval).1
+              have ht := (Prod.mk.inj hEval).2
+              subst hres
+              rw [← ht]
+              refine ⟨0, ?_⟩
+              rw [Function.iterate_zero_apply]
+              rw [holMrecPrimitive (β := β) name operation arguments s']
+              simp only [hv, hprim, hvalid,
+                Bool.false_eq_true, ite_false]
+              rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+
+/-- The `store` arm: the destination must be a word and the source a word;
+    a successful write updates memory, every other case answers `Error`, and
+    no case touches the FFI event list, so `n = 0`. -/
+private theorem mrecFunpowRetP_store {width : Nat} {σ β : Type} [NeZero width]
+    (destination source : ExpHOL width) (s : PanSemStateFiniteExact width σ) :
+    MrecFunpowRetP (width := width) (σ := σ) β (.store destination source, s) := by
+  classical
+  unfold MrecFunpowRetP
+  intro res t s' k ffi hEval hExt hIo hFfi hTimeout
+  rw [hExt] at hEval
+  rw [PanSemStateFiniteExact.evaluateHOLFiniteState_store] at hEval
+  rw [evalExtClassicalMemaddrs s' k ffi destination] at hEval
+  cases hd : @evalBStateHOLFinite width ‹NeZero width› s'
+      (fun a => Classical.propDecidable (s'.memaddrs a)) destination with
+  | none =>
+      simp only [hd] at hEval
+      have hres := (Prod.mk.inj hEval).1
+      have ht := (Prod.mk.inj hEval).2
+      subst hres
+      rw [← ht]
+      refine ⟨0, ?_⟩
+      rw [Function.iterate_zero_apply]
+      rw [holMrecStore (β := β) destination source s']
+      simp only [hd]
+      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+  | some d =>
+      cases d with
+      | val v =>
+          cases v with
+          | word address =>
+              rw [evalExtClassicalMemaddrs s' k ffi source] at hEval
+              cases hs : @evalBStateHOLFinite width ‹NeZero width› s'
+                  (fun a => Classical.propDecidable (s'.memaddrs a)) source with
+              | none =>
+                  simp only [hd, hs] at hEval
+                  have hres := (Prod.mk.inj hEval).1
+                  have ht := (Prod.mk.inj hEval).2
+                  subst hres
+                  rw [← ht]
+                  refine ⟨0, ?_⟩
+                  rw [Function.iterate_zero_apply]
+                  rw [holMrecStore (β := β) destination source s']
+                  simp only [hd, hs]
+                  rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+              | some value =>
+                  simp only [hd, hs] at hEval
+                  rw [memStoresExt s' k ffi address (flattenHOL value)] at hEval
+                  cases hm : @panMemStoresHOL width ‹NeZero width› address
+                      (flattenHOL value) s'.memaddrs
+                      (fun a => Classical.propDecidable (s'.memaddrs a)) s'.memory with
+                  | none =>
+                      simp only [hm] at hEval
+                      have hres := (Prod.mk.inj hEval).1
+                      have ht := (Prod.mk.inj hEval).2
+                      subst hres
+                      rw [← ht]
+                      refine ⟨0, ?_⟩
+                      rw [Function.iterate_zero_apply]
+                      rw [holMrecStore (β := β) destination source s']
+                      simp only [hd, hs, hm]
+                      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+                  | some memory =>
+                      simp only [hm] at hEval
+                      have hres := (Prod.mk.inj hEval).1
+                      have ht := (Prod.mk.inj hEval).2
+                      subst hres
+                      have ht' : t = { extHOL s' k ffi with memory := memory } := ht.symm
+                      rw [ht']
+                      refine ⟨0, ?_⟩
+                      rw [Function.iterate_zero_apply]
+                      rw [holMrecStore (β := β) destination source s']
+                      simp only [hd, hs, hm]
+                      rw [(holBstExtId s' k ffi s'.locals memory k ffi).2.2.2.1]
+      | rStruct fields =>
+          simp only [hd] at hEval
+          have hres := (Prod.mk.inj hEval).1
+          have ht := (Prod.mk.inj hEval).2
+          subst hres
+          rw [← ht]
+          refine ⟨0, ?_⟩
+          rw [Function.iterate_zero_apply]
+          rw [holMrecStore (β := β) destination source s']
+          simp only [hd]
+          rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+      | nStruct name fields =>
+          simp only [hd] at hEval
+          have hres := (Prod.mk.inj hEval).1
+          have ht := (Prod.mk.inj hEval).2
+          subst hres
+          rw [← ht]
+          refine ⟨0, ?_⟩
+          rw [Function.iterate_zero_apply]
+          rw [holMrecStore (β := β) destination source s']
+          simp only [hd]
+          rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+
+/-- The `store32` arm: destination and source must be words; the low 32 bits
+    are written as one word, every other case answers `Error`. -/
+private theorem mrecFunpowRetP_store32 {width : Nat} {σ β : Type} [NeZero width]
+    (destination source : ExpHOL width) (s : PanSemStateFiniteExact width σ) :
+    MrecFunpowRetP (width := width) (σ := σ) β (.store32 destination source, s) := by
+  classical
+  unfold MrecFunpowRetP
+  intro res t s' k ffi hEval hExt hIo hFfi hTimeout
+  rw [hExt] at hEval
+  rw [PanSemStateFiniteExact.evaluateHOLFiniteState_store32] at hEval
+  rw [evalExtClassicalMemaddrs s' k ffi destination] at hEval
+  cases hd : @evalBStateHOLFinite width ‹NeZero width› s'
+      (fun a => Classical.propDecidable (s'.memaddrs a)) destination with
+  | none =>
+      simp only [hd] at hEval
+      have hres := (Prod.mk.inj hEval).1
+      have ht := (Prod.mk.inj hEval).2
+      subst hres
+      rw [← ht]
+      refine ⟨0, ?_⟩
+      rw [Function.iterate_zero_apply]
+      rw [holMrecStore32 (β := β) destination source s']
+      simp only [hd]
+      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+  | some d =>
+      cases d with
+      | val v =>
+          cases v with
+          | word address =>
+              rw [evalExtClassicalMemaddrs s' k ffi source] at hEval
+              cases hs : @evalBStateHOLFinite width ‹NeZero width› s'
+                  (fun a => Classical.propDecidable (s'.memaddrs a)) source with
+              | none =>
+                  simp only [hd, hs] at hEval
+                  have hres := (Prod.mk.inj hEval).1
+                  have ht := (Prod.mk.inj hEval).2
+                  subst hres
+                  rw [← ht]
+                  refine ⟨0, ?_⟩
+                  rw [Function.iterate_zero_apply]
+                  rw [holMrecStore32 (β := β) destination source s']
+                  simp only [hd, hs]
+                  rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+              | some value =>
+                  simp only [hd, hs] at hEval
+                  cases value with
+                  | val v2 =>
+                      cases v2 with
+                      | word bits =>
+                          dsimp only at hEval
+                          rw [memStore32Ext s' k ffi address
+                            (BitVec.ofNat 32 bits.toNat)] at hEval
+                          cases hm : @panMemStore32HOL width ‹NeZero width› s'.memory
+                              s'.memaddrs
+                              (fun a => Classical.propDecidable (s'.memaddrs a))
+                              s'.be address (BitVec.ofNat 32 bits.toNat) with
+                          | none =>
+                              simp only [hm] at hEval
+                              have hres := (Prod.mk.inj hEval).1
+                              have ht := (Prod.mk.inj hEval).2
+                              subst hres
+                              rw [← ht]
+                              refine ⟨0, ?_⟩
+                              rw [Function.iterate_zero_apply]
+                              rw [holMrecStore32 (β := β) destination source s']
+                              simp only [hd, hs, hm]
+                              rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+                          | some memory =>
+                              simp only [hm] at hEval
+                              have hres := (Prod.mk.inj hEval).1
+                              have ht := (Prod.mk.inj hEval).2
+                              subst hres
+                              have ht' : t = { extHOL s' k ffi with memory := memory } :=
+                                ht.symm
+                              rw [ht']
+                              refine ⟨0, ?_⟩
+                              rw [Function.iterate_zero_apply]
+                              rw [holMrecStore32 (β := β) destination source s']
+                              simp only [hd, hs, hm]
+                              rw [(holBstExtId s' k ffi s'.locals memory k ffi).2.2.2.1]
+                  | rStruct fields =>
+                      dsimp only at hEval
+                      have hres := (Prod.mk.inj hEval).1
+                      have ht := (Prod.mk.inj hEval).2
+                      subst hres
+                      rw [← ht]
+                      refine ⟨0, ?_⟩
+                      rw [Function.iterate_zero_apply]
+                      rw [holMrecStore32 (β := β) destination source s']
+                      simp only [hd, hs]
+                      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+                  | nStruct name fields =>
+                      dsimp only at hEval
+                      have hres := (Prod.mk.inj hEval).1
+                      have ht := (Prod.mk.inj hEval).2
+                      subst hres
+                      rw [← ht]
+                      refine ⟨0, ?_⟩
+                      rw [Function.iterate_zero_apply]
+                      rw [holMrecStore32 (β := β) destination source s']
+                      simp only [hd, hs]
+                      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+      | rStruct fields =>
+          simp only [hd] at hEval
+          have hres := (Prod.mk.inj hEval).1
+          have ht := (Prod.mk.inj hEval).2
+          subst hres
+          rw [← ht]
+          refine ⟨0, ?_⟩
+          rw [Function.iterate_zero_apply]
+          rw [holMrecStore32 (β := β) destination source s']
+          simp only [hd]
+          rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+      | nStruct name fields =>
+          simp only [hd] at hEval
+          have hres := (Prod.mk.inj hEval).1
+          have ht := (Prod.mk.inj hEval).2
+          subst hres
+          rw [← ht]
+          refine ⟨0, ?_⟩
+          rw [Function.iterate_zero_apply]
+          rw [holMrecStore32 (β := β) destination source s']
+          simp only [hd]
+          rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+
+/-- The `storeByte` arm: as `store32`, but a single byte (`word8`). -/
+private theorem mrecFunpowRetP_storeByte {width : Nat} {σ β : Type} [NeZero width]
+    (destination source : ExpHOL width) (s : PanSemStateFiniteExact width σ) :
+    MrecFunpowRetP (width := width) (σ := σ) β (.storeByte destination source, s) := by
+  classical
+  unfold MrecFunpowRetP
+  intro res t s' k ffi hEval hExt hIo hFfi hTimeout
+  rw [hExt] at hEval
+  rw [PanSemStateFiniteExact.evaluateHOLFiniteState_storeByte] at hEval
+  rw [evalExtClassicalMemaddrs s' k ffi destination] at hEval
+  cases hd : @evalBStateHOLFinite width ‹NeZero width› s'
+      (fun a => Classical.propDecidable (s'.memaddrs a)) destination with
+  | none =>
+      simp only [hd] at hEval
+      have hres := (Prod.mk.inj hEval).1
+      have ht := (Prod.mk.inj hEval).2
+      subst hres
+      rw [← ht]
+      refine ⟨0, ?_⟩
+      rw [Function.iterate_zero_apply]
+      rw [holMrecStoreByte (β := β) destination source s']
+      simp only [hd]
+      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+  | some d =>
+      cases d with
+      | val v =>
+          cases v with
+          | word address =>
+              rw [evalExtClassicalMemaddrs s' k ffi source] at hEval
+              cases hs : @evalBStateHOLFinite width ‹NeZero width› s'
+                  (fun a => Classical.propDecidable (s'.memaddrs a)) source with
+              | none =>
+                  simp only [hd, hs] at hEval
+                  have hres := (Prod.mk.inj hEval).1
+                  have ht := (Prod.mk.inj hEval).2
+                  subst hres
+                  rw [← ht]
+                  refine ⟨0, ?_⟩
+                  rw [Function.iterate_zero_apply]
+                  rw [holMrecStoreByte (β := β) destination source s']
+                  simp only [hd, hs]
+                  rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+              | some value =>
+                  simp only [hd, hs] at hEval
+                  cases value with
+                  | val v2 =>
+                      cases v2 with
+                      | word bits =>
+                          dsimp only at hEval
+                          rw [memStoreByteExt s' k ffi address
+                            (BitVec.ofNat 8 bits.toNat)] at hEval
+                          cases hm : @panMemStoreByteWord8HOL width ‹NeZero width›
+                              s'.memory s'.memaddrs
+                              (fun a => Classical.propDecidable (s'.memaddrs a))
+                              s'.be address (BitVec.ofNat 8 bits.toNat) with
+                          | none =>
+                              simp only [hm] at hEval
+                              have hres := (Prod.mk.inj hEval).1
+                              have ht := (Prod.mk.inj hEval).2
+                              subst hres
+                              rw [← ht]
+                              refine ⟨0, ?_⟩
+                              rw [Function.iterate_zero_apply]
+                              rw [holMrecStoreByte (β := β) destination source s']
+                              simp only [hd, hs, hm]
+                              rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+                          | some memory =>
+                              simp only [hm] at hEval
+                              have hres := (Prod.mk.inj hEval).1
+                              have ht := (Prod.mk.inj hEval).2
+                              subst hres
+                              have ht' : t = { extHOL s' k ffi with memory := memory } :=
+                                ht.symm
+                              rw [ht']
+                              refine ⟨0, ?_⟩
+                              rw [Function.iterate_zero_apply]
+                              rw [holMrecStoreByte (β := β) destination source s']
+                              simp only [hd, hs, hm]
+                              rw [(holBstExtId s' k ffi s'.locals memory k ffi).2.2.2.1]
+                  | rStruct fields =>
+                      dsimp only at hEval
+                      have hres := (Prod.mk.inj hEval).1
+                      have ht := (Prod.mk.inj hEval).2
+                      subst hres
+                      rw [← ht]
+                      refine ⟨0, ?_⟩
+                      rw [Function.iterate_zero_apply]
+                      rw [holMrecStoreByte (β := β) destination source s']
+                      simp only [hd, hs]
+                      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+                  | nStruct name fields =>
+                      dsimp only at hEval
+                      have hres := (Prod.mk.inj hEval).1
+                      have ht := (Prod.mk.inj hEval).2
+                      subst hres
+                      rw [← ht]
+                      refine ⟨0, ?_⟩
+                      rw [Function.iterate_zero_apply]
+                      rw [holMrecStoreByte (β := β) destination source s']
+                      simp only [hd, hs]
+                      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+      | rStruct fields =>
+          simp only [hd] at hEval
+          have hres := (Prod.mk.inj hEval).1
+          have ht := (Prod.mk.inj hEval).2
+          subst hres
+          rw [← ht]
+          refine ⟨0, ?_⟩
+          rw [Function.iterate_zero_apply]
+          rw [holMrecStoreByte (β := β) destination source s']
+          simp only [hd]
+          rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+      | nStruct name fields =>
+          simp only [hd] at hEval
+          have hres := (Prod.mk.inj hEval).1
+          have ht := (Prod.mk.inj hEval).2
+          subst hres
+          rw [← ht]
+          refine ⟨0, ?_⟩
+          rw [Function.iterate_zero_apply]
+          rw [holMrecStoreByte (β := β) destination source s']
+          simp only [hd]
+          rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+
+/-- Flapjack-specific generalisation of `holMrecDec` to an arbitrary answer type
+    `β`.  The tagged rendering fixes the *inner* mrec at the handler's answer
+    type: `hProgDec`'s `vis` seed is `rh (body, …)`, i.e.
+    `hProg (β := HolFfiOutcome ⊕ List (BitVec 8))`, so only the outermost
+    program sits at the caller's `β`.  `evaluate_mrec_FUNPOW_Ret_io_events`
+    keeps HOL's independent `ptree` answer type, which is exactly this outer
+    `β`.  The shape test is written in the evaluator's argument order;
+    `shapeEqHOL_comm` relates it to the tagged form. -/
+theorem holMrecDecGen {width : Nat} [NeZero width] {β : Type}
+    (name : MlS) (shape : ShapeHOL) (initializer : ExpHOL width)
+    (body : ProgHOL width) (state : PanBStateFiniteExact width)
+    [DecidablePred state.memaddrs] :
+    hProgMrec (β := β) (ProgHOL.dec name shape initializer body) state =
+      match evalBStateHOLFinite state initializer with
+      | none => ret (.inr (some .error, state))
+      | some value =>
+          if shapeEqHOL shape (shapeOfHOLExact value) then
+            tau (holBind
+              (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                body (setVarBState name value state))
+              (fun a =>
+                ret (.inr (match a with
+                  | .inl _ => (some .error, state)
+                  | .inr (result, state') =>
+                      (result, { state' with
+                        locals := resVarHOLFinite state'.locals
+                          (name, state.locals.lookup name) })))))
+          else ret (.inr (some .error, state)) := by
+  rw [hProgMrec]
+  rw [show hProg (β := β) (ProgHOL.dec name shape initializer body, state) =
+      hProgDec name shape initializer body state from rfl]
+  simp only [hProgDec, evalBStateHOLFinite_classical, holIteClassical,
+    resVarHOLFinite_classical]
+  cases he : @evalBStateHOLFinite width _ state
+      (fun a => Classical.propDecidable (state.memaddrs a)) initializer with
+  | none => simp only [holMrec_simps_ret]
+  | some value =>
+      by_cases hs : shapeEqHOL shape (shapeOfHOLExact value)
+      · simp only [hs, ite_true, holMrec_simps_vis_inl]
+        rw [holMrec_bind_general]
+        simp only [holMrec_simps_ret]
+        rw [hProgMrec]
+        congr 1
+        congr 1
+        funext x
+        cases x with
+        | inl _ => rfl
+        | inr answer =>
+            rcases answer with ⟨result, state'⟩
+            rfl
+      · simp only [hs, Bool.false_eq_true, ite_false, holMrec_simps_ret]
+
+/-- Flapjack-specific generalisation of `holMrecSeq` to an arbitrary answer
+    type `β`: only the outermost `mrec` sits at the caller's `β`, while both
+    nested programs run at the handler's answer type
+    (`HolFfiOutcome ⊕ List (BitVec 8)`).  `holMrecSeq` is the special case
+    `β = HolFfiOutcome ⊕ List (BitVec 8)`, so that tagged statement is faithful
+    rather than over-specialised; `evaluate_mrec_FUNPOW_Ret_io_events` keeps
+    HOL's independent `ptree` answer type, which is exactly this outer `β`. -/
+theorem holMrecSeqGen {width : Nat} [NeZero width] {β : Type}
+    (first second : ProgHOL width) (state : PanBStateFiniteExact width) :
+    hProgMrec (β := β) (ProgHOL.seq first second) state =
+      tau (holBind
+        (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) first state)
+        (fun a =>
+          match a with
+          | .inl _ => ret (.inr (some .error, state))
+          | .inr (result, state') =>
+              match result with
+              | none =>
+                  tau (holBind
+                    (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) second state')
+                    (fun a' =>
+                      ret (.inr (match a' with
+                        | .inl _ => (some .error, state)
+                        | .inr answer => answer))))
+              | some result => ret (.inr (some result, state')))) := by
+  rw [hProgMrec]
+  rw [show hProg (β := β) (ProgHOL.seq first second, state) =
+      hProgSeq first second state from rfl]
+  simp only [hProgSeq, holMrec_simps_vis_inl, holMrec_bind_general]
+  congr 1
+  congr 1
+  funext a
+  cases a with
+  | inl _ => simp only [holMrec_simps_ret]
+  | inr answer =>
+      rcases answer with ⟨result, state'⟩
+      cases result with
+      | none =>
+          simp only [holMrec_simps_vis_inl, holMrec_bind_general]
+          congr 1
+          congr 1
+          funext a'
+          cases a' with
+          | inl _ => simp only [holMrec_simps_ret]
+          | inr _ => simp only [holMrec_simps_ret]
+      | some result => simp only [holMrec_simps_ret]
+
+/-- `Tau`-iteration arithmetic for the recursive arms: `tau` of an `n`-fold
+    iteration is the `(n+1)`-fold iteration, and two iterations compose by
+    adding their counts.  Stated generically so the arms can rewrite without
+    naming the tree, which would need its full dependent type. -/
+private theorem holTauIterateSucc {α ε ρ : Type} (n : Nat) (x : HolItree α ε ρ) :
+    tau ((tau^[n]) x) = (tau^[n + 1]) x := by
+  rw [Function.iterate_succ_apply']
+
+private theorem holTauIterateAdd {α ε ρ : Type} (n m : Nat) (x : HolItree α ε ρ) :
+    (tau^[n]) ((tau^[m]) x) = (tau^[n + m]) x := by
+  rw [← Function.iterate_add_apply]
+
+/-- The `Seq` arm of `evaluate_mrec_FUNPOW_Ret_io_events`
+    (`pan_itreeEquivProofScript.sml:1698`, `>~[‘Seq’]`).  The first program's
+    run is `ihFirst`; when it answers `none` the second runs from the state it
+    left, which is `ext (bst s1) s1.clock s1.ffi` by construction, and the two
+    stages' event lists agree because each only extends the list and the final
+    list is the caller's.  Two `tau` seeds and two nested runs give
+    `n = n1 + (n2 + 1) + 1`; when the first answers `some r` the tree stops
+    after one seed, `n = n1 + 1`. -/
+private theorem mrecFunpowRetP_seq {width : Nat} {σ β : Type} [NeZero width]
+    (first second : ProgHOL width) (s : PanSemStateFiniteExact width σ)
+    (ihFirst : MrecFunpowRetP (width := width) (σ := σ)
+      (HolFfiOutcome ⊕ List (BitVec 8)) (first, s))
+    (ihSecond : ∀ (res1 : Option (PanSemResultExact width))
+      (s1 : PanSemStateFiniteExact width σ),
+      evaluateHOLFiniteState s first = (res1, s1) ∧ res1 = none →
+      MrecFunpowRetP (width := width) (σ := σ)
+        (HolFfiOutcome ⊕ List (BitVec 8)) (second, s1)) :
+    MrecFunpowRetP (width := width) (σ := σ) β (.seq first second, s) := by
+  classical
+  unfold MrecFunpowRetP
+  intro res t s' k ffi hEval hExt hIo hFfi hTimeout
+  rw [hExt] at hEval
+  have hsExt : s = extHOL s' k ffi := hExt
+  rw [evaluateHOLFiniteState_seq_line780] at hEval
+  dsimp only at hEval
+  obtain ⟨res1, s1, hfirstOut⟩ :
+      ∃ (res1 : Option (PanSemResultExact width)) (s1 : PanSemStateFiniteExact width σ),
+        evaluateHOLFiniteState (extHOL s' k ffi) first = (res1, s1) :=
+    ⟨_, _, Prod.mk.eta.symm⟩
+  rw [hfirstOut] at hEval
+  dsimp only at hEval
+  have hfirstOut' : evaluateHOLFiniteState s first = (res1, s1) := by
+    rw [hsExt]
+    exact hfirstOut
+  cases res1 with
+  | none =>
+      dsimp only at hEval
+      have hmono1 : ffi.ioEvents <+: s1.ffi.ioEvents :=
+        evaluateHOLFiniteState_ioEvents_mono first (extHOL s' k ffi) none s1 hfirstOut
+      have hmono2 : s1.ffi.ioEvents <+: t.ffi.ioEvents :=
+        evaluateHOLFiniteState_ioEvents_mono second s1 res t hEval
+      have hio1 : s1.ffi.ioEvents = ffi.ioEvents := by
+        rw [hIo] at hmono2
+        exact (hmono1.eq_of_length
+          (Nat.le_antisymm hmono1.length_le hmono2.length_le)).symm
+      obtain ⟨n1, hn1⟩ := ihFirst none s1 s' k ffi hfirstOut' hsExt hio1
+        (fun fe h => by cases h) (fun h => by cases h)
+      have hext1 : s1 = extHOL (bstHOL s1) s1.clock s1.ffi := rfl
+      obtain ⟨n2, hn2⟩ := ihSecond none s1 ⟨hfirstOut', rfl⟩ res t (bstHOL s1) s1.clock
+        s1.ffi hEval hext1 (by rw [hIo, ← hio1]) hFfi hTimeout
+      refine ⟨(n1 + 1) + (n2 + 1), ?_⟩
+      rw [holMrecSeqGen first second s']
+      rw [hn1]
+      rw [holBind_funpow, holBind_ret]
+      dsimp only
+      rw [hn2]
+      rw [holBind_funpow, holBind_ret]
+      dsimp only
+      rw [holTauIterateSucc]
+      rw [holTauIterateSucc]
+      rw [holTauIterateAdd]
+  | some r =>
+      dsimp only at hEval
+      have hres : res = some r := (Prod.mk.inj hEval).1.symm
+      have ht : t = s1 := (Prod.mk.inj hEval).2.symm
+      obtain ⟨n1, hn1⟩ := ihFirst (some r) s1 s' k ffi hfirstOut' hsExt
+        (by rw [← hIo, ht]) (fun fe h => hFfi fe (by
+          rw [hres]
+          exact h))
+        (fun h => hTimeout (by
+          rw [hres]
+          exact h))
+      refine ⟨n1 + 1, ?_⟩
+      rw [holMrecSeqGen first second s']
+      rw [hn1]
+      rw [holBind_funpow, holBind_ret]
+      dsimp only
+      rw [hres, ht]
+      rw [holTauIterateSucc]
+
+/-- The `Dec` arm of `evaluate_mrec_FUNPOW_Ret_io_events`
+    (`pan_itreeEquivProofScript.sml:1698`, `>~[‘Dec’]`).  The body's run is the
+    induction hypothesis at `setVarBState name value s'`; the `tau` seed of
+    `holMrecDecGen` then adds exactly one `Tau` step.  The hypothesis is taken
+    at the handler's answer type (`HolFfiOutcome ⊕ List (BitVec 8)`), because
+    that is where `holMrecDecGen` runs the body, and its premise is the `Dec`
+    conjunct of `evaluateIndHOL` verbatim. -/
+private theorem mrecFunpowRetP_dec {width : Nat} {σ β : Type} [NeZero width]
+    (name : MlS) (shape : ShapeHOL) (initializer : ExpHOL width) (body : ProgHOL width)
+    (s : PanSemStateFiniteExact width σ)
+    (ih : ∀ value : ValueHOL width,
+      @evalHOLExact width σ ‹NeZero width› s.toExact
+          (fun a => Classical.propDecidable (s.memaddrs a)) initializer = some value ∧
+        shape = shapeOfHOLExact value →
+      MrecFunpowRetP (width := width) (σ := σ) (HolFfiOutcome ⊕ List (BitVec 8))
+        (body, { s with locals := s.locals.update (name, value) })) :
+    MrecFunpowRetP (width := width) (σ := σ) β (.dec name shape initializer body, s) := by
+  classical
+  unfold MrecFunpowRetP
+  intro res t s' k ffi hEval hExt hIo hFfi hTimeout
+  rw [hExt] at hEval
+  rw [PanSemStateFiniteExact.evaluateHOLFiniteState_dec_total] at hEval
+  dsimp only at hEval
+  rw [evalExtClassicalMemaddrs s' k ffi initializer] at hEval
+  cases hinit : @evalBStateHOLFinite width ‹NeZero width› s'
+      (fun a => Classical.propDecidable (s'.memaddrs a)) initializer with
+  | none =>
+      simp only [hinit] at hEval
+      have hres := (Prod.mk.inj hEval).1
+      have ht := (Prod.mk.inj hEval).2
+      subst hres
+      rw [← ht]
+      refine ⟨0, ?_⟩
+      rw [Function.iterate_zero_apply]
+      rw [holMrecDecGen name shape initializer body s']
+      simp only [hinit]
+      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+  | some value =>
+      cases hs : shapeEqHOL shape (shapeOfHOLExact value) with
+      | false =>
+          simp only [hinit, hs, Bool.false_eq_true, ite_false] at hEval
+          have hres := (Prod.mk.inj hEval).1
+          have ht := (Prod.mk.inj hEval).2
+          subst hres
+          rw [← ht]
+          refine ⟨0, ?_⟩
+          rw [Function.iterate_zero_apply]
+          rw [holMrecDecGen name shape initializer body s']
+          simp only [hinit, hs, Bool.false_eq_true, ite_false]
+          rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+      | true =>
+          simp only [hinit, hs, ite_true] at hEval
+          rw [setVarExt s' k ffi name value] at hEval
+          obtain ⟨resBody, tBody, hbodyOut⟩ :
+              ∃ (resBody : Option (PanSemResultExact width))
+                (tBody : PanSemStateFiniteExact width σ),
+                evaluateHOLFiniteState (extHOL (setVarBState name value s') k ffi) body =
+                  (resBody, tBody) := ⟨_, _, Prod.mk.eta.symm⟩
+          rw [hbodyOut] at hEval
+          dsimp only at hEval
+          have hres := (Prod.mk.inj hEval).1
+          have ht := (Prod.mk.inj hEval).2
+          have hsExt : s = extHOL s' k ffi := hExt
+          have hinitEx : @evalHOLExact width σ ‹NeZero width› s.toExact
+              (fun a => Classical.propDecidable (s.memaddrs a)) initializer = some value := by
+            rw [hsExt]
+            rw [evalExtClassicalMemaddrs s' k ffi initializer]
+            exact hinit
+          have hshape : shape = shapeOfHOLExact value :=
+            (shapeEqHOL_eq_true shape (shapeOfHOLExact value)).mp hs
+          have hsEq : ({ s with locals := s.locals.update (name, value) } :
+              PanSemStateFiniteExact width σ) =
+              extHOL (setVarBState name value s') k ffi := by
+            rw [hsExt]
+            exact setVarExt s' k ffi name value
+          have hbodyEval : evaluateHOLFiniteState
+              ({ s with locals := s.locals.update (name, value) } :
+                PanSemStateFiniteExact width σ) body = (resBody, tBody) := by
+            rw [hsEq, hbodyOut]
+          have hioEq : tBody.ffi.ioEvents = ffi.ioEvents := by
+            rw [← ht] at hIo
+            exact hIo
+          have hffiEq : ∀ fe : HolFinalEvent, resBody ≠ some (.finalFfi fe) := by
+            intro fe hfe
+            rw [hres] at hfe
+            exact hFfi fe hfe
+          have htoEq : resBody ≠ some .timeOut := by
+            intro hto
+            rw [hres] at hto
+            exact hTimeout hto
+          obtain ⟨n, hn⟩ := ih value ⟨hinitEx, hshape⟩ resBody tBody
+            (setVarBState name value s') k ffi hbodyEval hsEq hioEq hffiEq htoEq
+          refine ⟨n + 1, ?_⟩
+          rw [holMrecDecGen name shape initializer body s']
+          simp only [hinit, hs, ite_true]
+          rw [hn]
+          rw [holBind_funpow, holBind_ret]
+          dsimp only
+          rw [hres]
+          have hbstEq : ({ bstHOL tBody with
+              locals := resVarHOLFinite (bstHOL tBody).locals
+                (name, s'.locals.lookup name) } : PanBStateFiniteExact width) = bstHOL t := by
+            rw [← ht]
+            rfl
+          rw [hbstEq]
+          rw [Function.iterate_succ_apply']
+
+/-- Flapjack-specific generalisation of `holMrecIf` to an arbitrary answer
+    type `β`: only the outermost `mrec` sits at `β`, and the selected branch
+    runs at the handler's answer type.  `holMrecIf` is the special case
+    `β = HolFfiOutcome ⊕ List (BitVec 8)`. -/
+theorem holMrecIfGen {width : Nat} [NeZero width] {β : Type}
+    (guard : ExpHOL width) (thenProgram elseProgram : ProgHOL width)
+    (state : PanBStateFiniteExact width) [DecidablePred state.memaddrs] :
+    hProgMrec (β := β) (ProgHOL.ite guard thenProgram elseProgram) state =
+      match evalBStateHOLFinite state guard with
+      | some (.val (.word value)) =>
+          tau (holBind
+            (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+              (if value ≠ 0 then thenProgram else elseProgram) state)
+            (fun a =>
+              ret (.inr (match a with
+                | .inl _ => (some .error, state)
+                | .inr answer => answer))))
+      | _ => ret (.inr (some .error, state)) := by
+  rw [hProgMrec]
+  rw [show hProg (β := β) (ProgHOL.ite guard thenProgram elseProgram, state) =
+      hProgCond guard thenProgram elseProgram state from rfl]
+  simp only [hProgCond, evalBStateHOLFinite_classical, holIteClassical]
+  cases he : @evalBStateHOLFinite width _ state
+      (fun a => Classical.propDecidable (state.memaddrs a)) guard with
+  | none => simp only [holMrec_simps_ret]
+  | some value =>
+      cases value with
+      | val wordValue =>
+          cases wordValue with
+          | word _ =>
+              simp only [holMrec_simps_vis_inl, holMrec_bind_general]
+              congr 1
+              congr 1
+              funext a
+              cases a with
+              | inl _ => simp only [holMrec_simps_ret]
+              | inr answer =>
+                  rcases answer with ⟨result, state'⟩
+                  simp only [holMrec_simps_ret]
+      | rStruct fields => simp only [holMrec_simps_ret]
+      | nStruct name fields => simp only [holMrec_simps_ret]
+
+/-- The `If` arm of `evaluate_mrec_FUNPOW_Ret_io_events`
+    (`pan_itreeEquivProofScript.sml:1698`, `>~[‘If’]`).  A non-word guard
+    answers `Error` without a step; a word guard selects the branch, which is
+    the induction hypothesis, and the single `tau` seed of `holMrecIfGen`
+    gives `n = n1 + 1`. -/
+private theorem mrecFunpowRetP_ite {width : Nat} {σ β : Type} [NeZero width]
+    (guard : ExpHOL width) (thenProgram elseProgram : ProgHOL width)
+    (s : PanSemStateFiniteExact width σ)
+    (ih : ∀ (v1 : ValueHOL width) (v6 : HolWordLab width) (w : BitVec width),
+      @evalHOLExact width σ ‹NeZero width› s.toExact
+          (fun a => Classical.propDecidable (s.memaddrs a)) guard = some v1 ∧
+        v1 = .val v6 ∧ v6 = .word w →
+      MrecFunpowRetP (width := width) (σ := σ) (HolFfiOutcome ⊕ List (BitVec 8))
+        (if w ≠ 0 then thenProgram else elseProgram, s)) :
+    MrecFunpowRetP (width := width) (σ := σ) β
+      (.ite guard thenProgram elseProgram, s) := by
+  classical
+  unfold MrecFunpowRetP
+  intro res t s' k ffi hEval hExt hIo hFfi hTimeout
+  rw [hExt] at hEval
+  have hsExt : s = extHOL s' k ffi := hExt
+  rw [evaluateHOLFiniteState_ite] at hEval
+  rw [evalExtClassicalMemaddrs s' k ffi guard] at hEval
+  cases hguard : @evalBStateHOLFinite width ‹NeZero width› s'
+      (fun a => Classical.propDecidable (s'.memaddrs a)) guard with
+  | none =>
+      simp only [hguard] at hEval
+      have hres := (Prod.mk.inj hEval).1
+      have ht := (Prod.mk.inj hEval).2
+      subst hres
+      rw [← ht]
+      refine ⟨0, ?_⟩
+      rw [Function.iterate_zero_apply]
+      rw [holMrecIfGen guard thenProgram elseProgram s']
+      simp only [hguard]
+      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+  | some value =>
+      cases value with
+      | val wordValue =>
+          cases wordValue with
+          | word w =>
+              simp only [hguard] at hEval
+              have hguardEx : @evalHOLExact width σ ‹NeZero width› s.toExact
+                  (fun a => Classical.propDecidable (s.memaddrs a)) guard =
+                    some (.val (.word w)) := by
+                rw [hsExt]
+                rw [evalExtClassicalMemaddrs s' k ffi guard]
+                exact hguard
+              have hEvalS : evaluateHOLFiniteState s
+                  (if w ≠ 0 then thenProgram else elseProgram) = (res, t) := by
+                by_cases hw : w = 0
+                · rw [if_neg (fun h => h hw)]
+                  rw [if_pos hw] at hEval
+                  rw [← hsExt] at hEval
+                  exact hEval
+                · rw [if_pos hw]
+                  rw [if_neg hw] at hEval
+                  rw [← hsExt] at hEval
+                  exact hEval
+              obtain ⟨n1, hn1⟩ := ih (.val (.word w)) (.word w) w
+                ⟨hguardEx, rfl, rfl⟩ res t s' k ffi hEvalS hsExt hIo hFfi hTimeout
+              refine ⟨n1 + 1, ?_⟩
+              rw [holMrecIfGen guard thenProgram elseProgram s']
+              simp only [hguard]
+              rw [hn1]
+              rw [holBind_funpow, holBind_ret]
+              dsimp only
+              rw [holTauIterateSucc]
+      | rStruct fields =>
+          have hres := (Prod.mk.inj hEval).1
+          have ht := (Prod.mk.inj hEval).2
+          subst hres
+          rw [← ht]
+          refine ⟨0, ?_⟩
+          rw [Function.iterate_zero_apply]
+          rw [holMrecIfGen guard thenProgram elseProgram s']
+          simp only [hguard]
+          rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+      | nStruct name fields =>
+          have hres := (Prod.mk.inj hEval).1
+          have ht := (Prod.mk.inj hEval).2
+          subst hres
+          rw [← ht]
+          refine ⟨0, ?_⟩
+          rw [Function.iterate_zero_apply]
+          rw [holMrecIfGen guard thenProgram elseProgram s']
+          simp only [hguard]
+          rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+
+end Flapjack

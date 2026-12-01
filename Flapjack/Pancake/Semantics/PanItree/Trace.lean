@@ -320,4 +320,187 @@ theorem holTracePrefix0Spin {σ β : Type} (fs : HolFst σ) :
     · rfl
     · rfl
 
+set_option maxHeartbeats 800000 in
+set_option linter.unusedSimpArgs false in
+/-- HOL `trace_eq_lemma` (`pan_itreePropsScript.sml:484-512`): collapsing the
+    internal answers of the `itree_unfold` used by `itree_evaluate` gives the
+    same trace as `trace_prefix` on the original `ptree`.  HOL writes the
+    relabelling as `case x of Ret r => Ret' … | Tau t => Tau' t |
+    Vis e f => Vis' e (λx. f (INL x))`; over the reviewed carrier the case
+    split is `holFirstStep`.
+
+    The `linter.unusedSimpArgs` option is scoped to this proof: the `simp`
+    calls need their lemmas to beta-reduce the `lunfold` generators (removing
+    any of them makes the goal fail), but the linter inspects the goal before
+    that reduction and reports them as unused. -/
+@[hol "cakeml/pancake/semantics/pan_itreePropsScript.sml" "trace_eq_lemma" 484
+  (words_as_type_indexed_bitvec)]
+theorem holTraceEqLemma {σ : Type} {width : Nat} [NeZero width]
+    (fs : HolFst σ)
+    (a : Option (PanSemResultExact width) × PanBStateFiniteExact width)
+    (t : HolPtree width) :
+    holTracePrefix0 fs (holUnfold (fun x : HolPtree width =>
+      match holFirstStep x with
+      | .ret r => .ret (match r with
+          | .inl _ => a
+          | .inr p => p)
+      | .tau u => .tau u
+      | .vis e g => .vis e (fun y => g (.inl y))) t) =
+      holTracePrefix fs t := by
+  classical
+  set f : HolPtree width → HolItreeNext (HolFfiOutcome ⊕ List (BitVec 8))
+      (HolFfiName × List (BitVec 8) × List (BitVec 8))
+      (Option (PanSemResultExact width) × PanBStateFiniteExact width) (HolPtree width) :=
+    (fun x => match holFirstStep x with
+      | .ret r => .ret (match r with
+          | .inl _ => a
+          | .inr p => p)
+      | .tau u => .tau u
+      | .vis e g => .vis e (fun y => g (.inl y))) with hf
+  rw [holTracePrefix, holTracePrefix0]
+  apply congrArg HolLList.lflatten
+  rw [lunfold_bisimulation]
+  refine ⟨fun y1 y2 => y1.1 = y2.1 ∧ ∃ s : HolPtree width,
+      y1.2 = holUnfold f s ∧ y2.2 = s, ⟨rfl, t, rfl, rfl⟩, ?_⟩
+  rintro ⟨fs1, u1⟩ ⟨fs2, u2⟩ ⟨hfs, s, hu1, hu2⟩
+  rw [hfs, hu1, hu2]
+  have hfstep : f s = match holFirstStep s with
+      | .ret r => .ret (match r with
+          | .inl _ => a
+          | .inr p => p)
+      | .tau u => .tau u
+      | .vis e g => .vis e (fun y => g (.inl y)) := by rw [hf]
+  rw [holUnfold_eq, hfstep]
+  cases hs : holFirstStep s with
+  | ret r =>
+      left
+      refine ⟨?_, ?_⟩
+      · simp [holFirstStep_ret]
+      · simp [hs]
+  | tau u =>
+      right
+      refine ⟨lnil, (fs2, holUnfold f u), (fs2, u), ?_, ?_, ?_⟩
+      · simp [holFirstStep_tau]
+      · simp
+      · exact ⟨rfl, u, rfl, rfl⟩
+  | vis e g =>
+      obtain ⟨sname, conf, ws⟩ := e
+      right
+      rcases hres : fs.1 sname fs2 conf ws with ⟨fs', ws'⟩ | outcome
+      · by_cases hlen : ws.length = ws'.length
+        · refine ⟨lcons { name := sname, configuration := conf, bytes := ws.zip ws' } lnil,
+            (fs', holUnfold f (g (.inl (.inr ws')))), (fs', g (.inl (.inr ws'))), ?_, ?_, ?_⟩
+          · simp [holFirstStep_vis, hs, hres, hlen]
+          · simp [holFirstStep_vis, hs, hres, hlen]
+          · exact ⟨rfl, g (.inl (.inr ws')), rfl, rfl⟩
+        · refine ⟨lnil, (fs2, holUnfold f (g (.inl (.inl HolFfiOutcome.failed)))),
+            (fs2, g (.inl (.inl HolFfiOutcome.failed))), ?_, ?_, ?_⟩
+          · simp [holFirstStep_vis, hs, hres, hlen]
+          · simp [holFirstStep_vis, hs, hres, hlen]
+          · exact ⟨rfl, g (.inl (.inl HolFfiOutcome.failed)), rfl, rfl⟩
+      · refine ⟨lnil, (fs2, holUnfold f (g (.inl (.inl outcome)))),
+          (fs2, g (.inl (.inl outcome))), ?_, ?_, ?_⟩
+        · simp [holFirstStep_vis, hs, hres]
+        · simp [holFirstStep_vis, hs, hres]
+        · exact ⟨rfl, g (.inl (.inl outcome)), rfl, rfl⟩
+
+/-- HOL `trace_prefix_bind_div` (`pan_itreePropsScript.sml:430-446`): binding a
+    divergent tree leaves the FFI trace unchanged. -/
+@[hol "cakeml/pancake/semantics/pan_itreePropsScript.sml" "trace_prefix_bind_div" 430
+  (words_as_type_indexed_bitvec)]
+theorem holTracePrefixBindDiv {σ : Type} {width : Nat} [NeZero width]
+    (fs : HolFst σ)
+    (t : HolItree
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+      (HolFfiName × List (BitVec 8) × List (BitVec 8))
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width)))
+    (k : ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width)) →
+      HolItree
+        ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+          (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+        (HolFfiName × List (BitVec 8) × List (BitVec 8))
+        ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+          (Option (PanSemResultExact width) × PanBStateFiniteExact width))) :
+    holDiv fs t → holTracePrefix fs (holBind t k) = holTracePrefix fs t := by
+  intro hd
+  unfold holTracePrefix
+  congr 1
+  refine (lunfold_bisimulation ?_ ?_ (fs.2, holBind t k) (fs.2, t)).mpr ?_
+  refine ⟨fun y1 y2 => y1 = (y2.1, holBind y2.2 k) ∧ holDiv (fs.1, y2.1) y2.2,
+    ⟨rfl, hd⟩, ?_⟩
+  rintro y1 ⟨y2a, y2b⟩ ⟨hy1, hdiv⟩
+  subst hy1
+  cases hs : holFirstStep y2b with
+  | ret r =>
+      exfalso
+      have h0 := hdiv 0 r
+      rw [ret_of_holFirstStep hs, holLtreeRet] at h0
+      exact h0 rfl
+  | tau u =>
+      right
+      refine ⟨lnil, (y2a, holBind u k), (y2a, u), ?_, ?_, ?_⟩
+      · rw [tau_of_holFirstStep hs, holBind_tau, holFirstStep_tau]
+      · rw [tau_of_holFirstStep hs]
+      · rw [tau_of_holFirstStep hs] at hdiv
+        exact ⟨rfl, (holDivTau (fs.1, y2a) u).mp hdiv⟩
+  | vis e g =>
+      right
+      rw [vis_of_holFirstStep hs, holBind_vis, holFirstStep_vis]
+      rw [vis_of_holFirstStep hs] at hdiv
+      dsimp only
+      cases hm : fs.1 e.1 y2a e.2.1 e.2.2 with
+      | ret fs' ws' =>
+          dsimp only
+          by_cases hlen : e.2.2.length = ws'.length
+          · refine ⟨lcons { name := e.1, configuration := e.2.1, bytes := e.2.2.zip ws' } lnil,
+              (fs', holBind (g (.inl (.inr ws'))) k), (fs', g (.inl (.inr ws'))),
+              ?_, ?_, ?_⟩
+            · rw [if_neg (by simp [hlen])]
+            · rw [if_neg (by simp [hlen])]
+            · refine ⟨rfl, ?_⟩
+              have hstep : holLtree (γ := PanItreePayload width) (fs.1, y2a)
+                  (vis (e.1, e.2.1, e.2.2) g) =
+                  tau (holLtree (γ := PanItreePayload width) (fs.1, fs')
+                    (g (.inl (.inr ws')))) := by
+                have h2 := holLtreeVis (fs.1, y2a) e.1 e.2.1 e.2.2 g
+                simp only [hm] at h2
+                rw [if_pos hlen] at h2
+                exact h2
+              exact holDivTauStep (fs.1, y2a) (fs.1, fs')
+                (vis (e.1, e.2.1, e.2.2) g) (g (.inl (.inr ws'))) hdiv hstep
+          · refine ⟨lnil, (y2a, holBind (g (.inl (.inl .failed))) k),
+              (y2a, g (.inl (.inl .failed))), ?_, ?_, ?_⟩
+            · rw [if_pos hlen]
+            · rw [if_pos hlen]
+            · refine ⟨rfl, ?_⟩
+              have hstep : holLtree (γ := PanItreePayload width) (fs.1, y2a)
+                  (vis (e.1, e.2.1, e.2.2) g) =
+                  tau (holLtree (γ := PanItreePayload width) (fs.1, y2a)
+                    (g (.inl (.inl .failed)))) := by
+                have h2 := holLtreeVis (fs.1, y2a) e.1 e.2.1 e.2.2 g
+                simp only [hm] at h2
+                rw [if_neg hlen] at h2
+                exact h2
+              exact holDivTauStep (fs.1, y2a) (fs.1, y2a)
+                (vis (e.1, e.2.1, e.2.2) g) (g (.inl (.inl .failed))) hdiv hstep
+      | final o =>
+          dsimp only
+          refine ⟨lnil, (y2a, holBind (g (.inl (.inl o))) k), (y2a, g (.inl (.inl o))),
+            ?_, ?_, ?_⟩
+          · rfl
+          · rfl
+          · refine ⟨rfl, ?_⟩
+            have hstep : holLtree (γ := PanItreePayload width) (fs.1, y2a)
+                (vis (e.1, e.2.1, e.2.2) g) =
+                tau (holLtree (γ := PanItreePayload width) (fs.1, y2a)
+                  (g (.inl (.inl o)))) := by
+              have h2 := holLtreeVis (fs.1, y2a) e.1 e.2.1 e.2.2 g
+              simp only [hm] at h2
+              exact h2
+            exact holDivTauStep (fs.1, y2a) (fs.1, y2a)
+              (vis (e.1, e.2.1, e.2.2) g) (g (.inl (.inl o))) hdiv hstep
+
 end Flapjack

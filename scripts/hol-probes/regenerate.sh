@@ -2414,6 +2414,13 @@ run_probe pan_itree_defs_typed_probeScript.sml pan_itree_defs_typed_probe.out \
   mrec_prog_nonrec_typed comp_ffi_def_typed comp_ffi_simps_typed \
   trace_prefix_def_typed trace_prefix_simps_typed \
   trace_prefix0_def_typed trace_prefix0_simps_typed \
+  ext_access_typed bst_access_typed \
+  ext_normalise_typed bst_normalise_typed ext_bst_id_typed bst_ext_id_typed \
+  eval_ext_typed opt_mmap_eval_ext_typed eval_bst_typed \
+  opt_mmap_eval_bst_typed eval_eq_typed \
+  empty_locals_defs_typed set_var_defs_typed set_global_defs_typed \
+  set_kvar_defs_typed lookup_kvar_defs_typed is_valid_value_defs_typed \
+  kvar_defs2_typed \
   "$cake_dir/pancake/semantics/pan_itreeSemScript.sml"
 run_probe pan_itree_props_typed_probeScript.sml pan_itree_props_typed_probe.out \
   ltree_FUNPOW_Tau_typed ltree_not_Vis_typed ltree_spin_typed \
@@ -13007,7 +13014,12 @@ run_probe ffi_defs_typed_probeScript.sml ffi_defs_typed_probe.out \
   "$cake_dir/semantics/ffi/ffiScript.sml" "$cake_dir/semantics/ffi"
 
 run_probe misc_defs_typed_probeScript.sml misc_defs_typed_probe.out \
-  LLOOKUP_typed num_set_typed \
+  LLOOKUP_typed num_set_typed FUNPOW_SUC_PLUS_typed MOD_MINUS_typed \
+  v2w_sing_typed FOLDR_FUNPOW_typed \
+  copy_shape_def_typed eq_shape_IMP_domain_typed lookup_copy_shape_typed \
+  list_size_pair_size_MAP_FST_SND_typed mem_eq_imp_asm_write_bytearray_eq_typed \
+  empty_sub_typed ALL_DISTINCT_FLAT_typed \
+  asm_write_bytearray_unchanged_all_words_typed \
   "$cake_dir/misc/miscScript.sml" "$cake_dir/misc"
 
 run_probe misc_find_index_typed_probeScript.sml misc_find_index_typed_probe.out \

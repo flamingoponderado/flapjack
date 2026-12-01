@@ -204,7 +204,12 @@ the cited name occurs in one of the two syntactic forms.
 | `misc/miscScript.sml` (`list_subset`) | `Flapjack/Misc/ListSubset.lean` |
 | `misc/miscScript.sml` (`opt_bind`) | `Flapjack/Misc/OptBind.lean` |
 | `misc/miscScript.sml` (`make_even`) | `Flapjack/Misc/MakeEven.lean` |
-| `misc/miscScript.sml` (`toAList_domain`) | `Flapjack/Misc/Sptree/ToAList.lean` |
+| `misc/miscScript.sml` (`toAList_domain`, `empty_sub`) | `Flapjack/Misc/Sptree/ToAList.lean` |
+| `misc/miscScript.sml` (`asm_write_bytearray_unchanged_all_words`) | `Flapjack/Misc/AsmWriteBytearrayAllWords.lean` |
+| `misc/miscScript.sml` (`copy_shape_def`, `lookup_copy_shape`, `eq_shape_IMP_domain`) | `Flapjack/Misc/Sptree/CopyShape.lean` |
+| `misc/miscScript.sml` (`list_size_pair_size_MAP_FST_SND`) | `Flapjack/Misc/List/SizePair.lean` |
+| `misc/miscScript.sml` (`ALL_DISTINCT_FLAT`) | `Flapjack/Misc/List/Flatten.lean` |
+| `misc/miscScript.sml` (`asm_write_bytearray_def`, `mem_eq_imp_asm_write_bytearray_eq`) | `Flapjack/Misc/AsmWriteBytearray.lean` |
 | `misc/miscScript.sml` (`lookup_vars`) | `Flapjack/Misc/LookupVars.lean` |
 | `compiler/backend/proofs/lab_filterProofScript.sml` | `Flapjack/Compiler/Backend/LabFilter/Proofs.lean` (submodules in `LabFilter/Proofs/`) |
 | `compiler/backend/proofs/lab_to_targetProofScript.sml` | `Flapjack/Compiler/Backend/LabToTarget/` (code similarity and structural preservation; `ShareMemDomain.lean` share_mem_domain_code_rel, `ShareMemState.lean` share_mem_state_rel) |
@@ -279,16 +284,17 @@ the cited name occurs in one of the two syntactic forms.
 | `proofs/loop_to_wordProofScript.sml` | `Flapjack/Pancake/Proofs/LoopToWord/` (`EveryInstOkLess.lean`: `loop_inst_ok_def` and the `every_inst_ok_less` section, lines 2285-2380; other sections in sibling modules) |
 | `loop_to_wordScript.sml` | `Flapjack/Pancake/LoopToWord.lean` |
 | `semantics/panSemScript.sml` | `Flapjack/PanValueFfiClockSemantics.lean`, `Flapjack/Pancake/Semantics/PanSem.lean`, `PanSem/Primop.lean`, `PanSem/ValueHOL.lean`, `PanSem/MemLoadHOL.lean`, `PanSemStateEval.lean`, `PanSem/Semantics.lean` (exact `semantics_def` over `evaluateHOLFiniteState`) |
-| `semantics/pan_itreeSemScript.sml` | `Flapjack/PanBst.lean` (`bst`/`bstate`), `PanBStateUpdates.lean`, `PanBStateEmptyLocals.lean`, `PanSetGlobal.lean`, `PanSetKvar.lean`, `PanValues.lean`, `PanEval.lean`, `PanMrec.lean`, `PanExt.lean`, `PanItreeFfi.lean`, `PanItreeLtree.lean`, `PanItreeEvaluate.lean`, `PanItreeTracePrefix.lean`, `PanHProg.lean`, the `PanHProg*` per-statement handlers, `PanHHandleCallRet.lean` and `PanHHandleDecCallRet.lean` (untagged finite-observation parallel development: inductive `PanFfiTree`, a non-recursive `panHProg` dispatcher and fuel-indexed operations; the coinductive `itree` carrier and every tree-level declaration remain unported) |
-| `semantics/pan_itreePropsScript.sml` | no Lean counterpart yet; the properties of HOL's coinductive `itree` operations and statement handlers remain unported (the `PanItree*`/`PanHProg*` modules are a finite-observation parallel development, not ports) |
-| `proofs/pan_itreeEquivProofScript.sml` | no Lean counterpart yet; `evaluate_behaviour_def`, `itree_behaviour_def`, the `nondiv_*` and `div_imp_timeout` lemmas, `bounded_trace_eq` and `evaluate_to_itree` remain unported. `Flapjack/Misc/LList.lean` now carries the `LAPPEND`/`LFLATTEN` characterising equations that `itree_behaviour` needs |
+| `semantics/pan_itreeSemScript.sml` | `Flapjack/Misc/Itree.lean` (the `HolItree` carrier and the `itreeTau`/`itree` operations), `Flapjack/Misc/LList.lean` (`llist`), `Flapjack/PanBst.lean` (`bst`/`bstate`), `PanBStateUpdates.lean`, `PanBStateEmptyLocals.lean`, `PanSetGlobal.lean`, `PanSetKvar.lean`, `PanValues.lean`, `PanEval.lean`, `PanExt.lean`, `PanItreeFfi.lean` (the untagged fuel-based `comp_ffi` observation, kept until its faithful port lands), and `Flapjack/Pancake/Semantics/PanItree/{Sem,BState,Handlers,Ltree,Trace,Eval,Defs}.lean` (`mrec`, `mrec_sem`, `itree_evaluate`, the per-statement `h_prog` handlers, `ext`/`bst` and their field-copy lemmas, `eval_ext`/`eval_bst`/`eval_eq`, `ltree`, `div`, `spin`, `trace_prefix`, `trace_prefix0`, the `*_defs` bundles). 99 of 102 declarations are tagged; the 3 untagged ones are `comp_ffi_def`/`comp_ffi_simps` (the `WHILE` rendering question) and `h_prog_simple_defs` (a deliberately redundant `LIST_CONJ` of already tagged equations) |
+| `semantics/pan_itreePropsScript.sml` | `Flapjack/Misc/Itree.lean` (`itree_bind`, `itree_iter`, `strip_tau`, `itree_unfold_spin`), `Flapjack/Pancake/Semantics/PanItree/{Ltree,Trace,Equiv}.lean` (`ltree_spin`, `div_imp_spin`, `div_eq_ltree_spin`, `trace_eq_lemma`, `trace_prefix0_eq_trace_prefix`, `trace_prefix_spin`, `trace_prefix0_spin`). 18 of 27 declarations are tagged; the remaining nine are the `comp_ffi`-dependent family (`comp_ffi_FUNPOW_Tau`, `ltree_bind`, `comp_ffi_bind`, `div_bind2`, `div_bind_cases`, `nondiv_ltree_bind_lemma`, `nondiv_ltree_bind_lemma'`, `nondiv_INR`, `trace_prefix_bind_append`). `nondiv_INR` states no `comp_ffi` but rests on the same `mrec` equations |
+| `proofs/pan_itreeEquivProofScript.sml` | `Flapjack/Pancake/Semantics/PanItree/Equiv.lean` (`evaluate_invariant_oracle`, `explode_eq_implode`, `LFINITE_LAPPEND_EQ_NIL`) and `EquivMrec.lean` (`mrec_Ret_evaluate`, the agreement of `mrec_sem` with the functional evaluator on a `Ret` answer, one induction case per program constructor). The remaining theorems need `comp_ffi` (the `WHILE` rendering) or the `Diverge` carrier; `Flapjack/Misc/LList.lean` carries the `LAPPEND`/`LFLATTEN` characterising equations that `itree_behaviour` needs |
 | `semantics/pan_commonPropsScript.sml` | `Flapjack/Pancake/Semantics/PanCommonProps.lean` |
 | `pan_commonScript.sml` | `Flapjack/Pancake/PanCommon.lean` |
 | `misc/miscScript.sml` (`app_list`/`append`) | `Flapjack/Misc/AppList.lean` |
 | `misc/miscScript.sml` (`good_dimindex`) | `Flapjack/Misc/GoodDimindex.lean` (exact `good_dimindex` predicate) |
 | `misc/miscScript.sml` (`fun2set_disjoint_union`) | `Flapjack/Misc/Fun2SetUnion.lean` |
 | `misc/miscScript.sml` (`UPDATE_LIST`/`=++`, `APPLY_UPDATE_LIST_ALOOKUP`) | `Flapjack/Misc/UpdateList.lean` |
-| `misc/miscScript.sml` (`MOD_SUB_LEMMA`, `IMP_MULT_DIV_LESS`, `DIV_LESS_DIV`) | `Flapjack/Misc/DivModLemmas.lean` |
+| `misc/miscScript.sml` (`MOD_SUB_LEMMA`, `IMP_MULT_DIV_LESS`, `DIV_LESS_DIV`, `MOD_2EXP_0_EVEN`, `MOD_MINUS`) | `Flapjack/Misc/DivModLemmas.lean` |
+| `misc/miscScript.sml` (`FST_pair`/`SND_pair` and the elementary facts at the head of the script, `FUNPOW_SUC_PLUS`) | `Flapjack/Misc/BasicFacts.lean` |
 | `misc/miscScript.sml` (`DISJOINT_INTER`) | `Flapjack/Misc/DisjointInter.lean` |
 | `misc/miscScript.sml` (successor set images) | `Flapjack/Misc/SuccSet.lean` |
 | `misc/miscScript.sml` (sparse subtree domain) | `Flapjack/Misc/Sptree/Subspt/DomainSubset.lean` |

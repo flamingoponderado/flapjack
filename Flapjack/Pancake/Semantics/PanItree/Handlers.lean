@@ -40,6 +40,13 @@ namespace Flapjack
 
 open Flapjack.Pancake.PanLang (MlS ShapeHOL ExpHOL ProgHOL sizeOfShapeWithContextHOL)
 
+/-- The answer/payload type of HOL's `ptree` abbreviation
+    (`pan_itreeSemScript.sml:607`):
+    `(ffi_outcome + word8 list) + α result option # α bstate`. -/
+abbrev PanItreePayload (width : Nat) [NeZero width] :=
+  (HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+    (Option (PanSemResultExact width) × PanBStateFiniteExact width)
+
 /-! Canonical finite-map witness for this module's `fmap_as_finite_support`
 qualifiers: the `bstate` carrier's four finite-map fields are the canonical
 `HolFiniteMapExact` translation of HOL's `|->` fields, invertibly related to
@@ -50,6 +57,26 @@ namespace PanItreeHandlerWitness
 /-- The two `bstate` roundtrips: `toExact`/`ofExact` on the canonical carrier
     and on a finite-support broad state. -/
 theorem holFmapAsFiniteSupportWitness {width : Nat} [NeZero width] :
+    (∀ (state : PanBStateExact width) (h : state.FiniteSupport),
+        (PanBStateFiniteExact.ofExact state h).toExact = state) ∧
+    (∀ state : PanBStateFiniteExact width,
+        PanBStateFiniteExact.ofExact state.toExact state.toExact_finiteSupport = state) :=
+  PanBStateFiniteExact.holFmapAsFiniteSupportWitness
+
+/-- Canonical `PanSemStateFiniteExact` roundtrip, re-exported for the
+    cross-carrier `fmap_as_finite_support_relation` qualifier on `ext_access`. -/
+theorem holFmapAsFiniteSupportRelationWitness_PanSemStateFiniteExact
+    {width : Nat} {σ : Type} [NeZero width] :
+    (∀ (state : PanSemStateExact width σ) (h : state.FiniteSupport),
+        (PanSemStateFiniteExact.ofExact state h).toExact = state) ∧
+    (∀ state : PanSemStateFiniteExact width σ,
+        PanSemStateFiniteExact.ofExact state.toExact state.toExact_finiteSupport = state) :=
+  PanSemStateFiniteExact.holFmapAsFiniteSupportWitness
+
+/-- Canonical `PanBStateFiniteExact` roundtrip, re-exported for the
+    cross-carrier `fmap_as_finite_support_relation` qualifier on `bst_access`. -/
+theorem holFmapAsFiniteSupportRelationWitness_PanBStateFiniteExact
+    {width : Nat} [NeZero width] :
     (∀ (state : PanBStateExact width) (h : state.FiniteSupport),
         (PanBStateFiniteExact.ofExact state h).toExact = state) ∧
     (∀ state : PanBStateFiniteExact width,
@@ -783,5 +810,148 @@ def bstHOL {width : Nat} {σ : Type} [NeZero width]
     be := state.be
     baseAddr := state.baseAddr
     topAddr := state.topAddr }
+
+/-- HOL `ext_access` (`pan_itreeSemScript.sml:643-662`): `ext` keeps every
+    `bstate` field and installs the given FFI state and clock. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "ext_access" 643
+  (fmap_as_finite_support_relation :=
+    [PanBStateFiniteExact.locals, PanBStateFiniteExact.globals,
+      PanBStateFiniteExact.code, PanBStateFiniteExact.eshapes,
+      PanSemStateFiniteExact.locals, PanSemStateFiniteExact.globals,
+      PanSemStateFiniteExact.code, PanSemStateFiniteExact.eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem holExtAccess {width : Nat} {σ : Type} [NeZero width]
+    (t : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ) :
+    ((extHOL t k ffi : PanSemStateFiniteExact width σ)).locals = t.locals ∧
+    (extHOL t k ffi).globals = t.globals ∧
+    (extHOL t k ffi).structs = t.structs ∧
+    (extHOL t k ffi).code = t.code ∧
+    (extHOL t k ffi).eshapes = t.eshapes ∧
+    (extHOL t k ffi).memory = t.memory ∧
+    (extHOL t k ffi).memaddrs = t.memaddrs ∧
+    (extHOL t k ffi).shMemaddrs = t.shMemaddrs ∧
+    (extHOL t k ffi).be = t.be ∧
+    (extHOL t k ffi).ffi = ffi ∧
+    (extHOL t k ffi).baseAddr = t.baseAddr ∧
+    (extHOL t k ffi).topAddr = t.topAddr ∧
+    (extHOL t k ffi).clock = k := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- HOL `bst_access` (`pan_itreeSemScript.sml:708-725`): `bst` keeps every
+    `panSem` state field except the clock and the FFI state. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "bst_access" 708
+  (fmap_as_finite_support_relation :=
+    [PanBStateFiniteExact.locals, PanBStateFiniteExact.globals,
+      PanBStateFiniteExact.code, PanBStateFiniteExact.eshapes,
+      PanSemStateFiniteExact.locals, PanSemStateFiniteExact.globals,
+      PanSemStateFiniteExact.code, PanSemStateFiniteExact.eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem holBstAccess {width : Nat} {σ : Type} [NeZero width]
+    (t : PanSemStateFiniteExact width σ) :
+    ((bstHOL t : PanBStateFiniteExact width)).locals = t.locals ∧
+    (bstHOL t).globals = t.globals ∧
+    (bstHOL t).structs = t.structs ∧
+    (bstHOL t).code = t.code ∧
+    (bstHOL t).eshapes = t.eshapes ∧
+    (bstHOL t).memory = t.memory ∧
+    (bstHOL t).memaddrs = t.memaddrs ∧
+    (bstHOL t).shMemaddrs = t.shMemaddrs ∧
+    (bstHOL t).be = t.be ∧
+    (bstHOL t).baseAddr = t.baseAddr ∧
+    (bstHOL t).topAddr = t.topAddr := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- HOL `ext_normalise` (`pan_itreeSemScript.sml:680-689`): record updates on
+    the `ext` result commute past `ext`, and `dec_clock` lowers its clock. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "ext_normalise" 680
+  (fmap_as_finite_support_relation :=
+    [PanBStateFiniteExact.locals, PanBStateFiniteExact.globals,
+      PanBStateFiniteExact.code, PanBStateFiniteExact.eshapes,
+      PanSemStateFiniteExact.locals, PanSemStateFiniteExact.globals,
+      PanSemStateFiniteExact.code, PanSemStateFiniteExact.eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem holExtNormalise {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (t : Nat) (f : HolFfiState σ)
+    (x : HolFiniteMapExact MlS (ValueHOL width))
+    (m : RiscV.Word width → HolWordLab width)
+    (k : Nat) (ffi : HolFfiState σ) (k' : Nat) (ffi' : HolFfiState σ) :
+    ({ (extHOL s t f) with locals := x } : PanSemStateFiniteExact width σ) =
+        extHOL { s with locals := x } t f ∧
+    { (extHOL s t f) with memory := m } = extHOL { s with memory := m } t f ∧
+    { (extHOL s k ffi) with clock := k' } = extHOL s k' ffi ∧
+    { (extHOL s k ffi) with ffi := ffi' } = extHOL s k ffi' ∧
+    PanSemStateFiniteExact.decClockHOLFinite (extHOL s k f) = extHOL s (k - 1) f := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl⟩
+
+/-- HOL `bst_normalise` (`pan_itreeSemScript.sml:725-736`): record updates on
+    the `bst` result commute past `bst`, and the clock is dropped. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "bst_normalise" 724
+  (fmap_as_finite_support_relation :=
+    [PanBStateFiniteExact.locals, PanBStateFiniteExact.globals,
+      PanBStateFiniteExact.code, PanBStateFiniteExact.eshapes,
+      PanSemStateFiniteExact.locals, PanSemStateFiniteExact.globals,
+      PanSemStateFiniteExact.code, PanSemStateFiniteExact.eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem holBstNormalise {width : Nat} {σ : Type} [NeZero width]
+    (s : PanSemStateFiniteExact width σ)
+    (x : HolFiniteMapExact MlS (ValueHOL width))
+    (m : RiscV.Word width → HolWordLab width) (k : Nat) :
+    ({ (bstHOL s) with locals := x } : PanBStateFiniteExact width) =
+        bstHOL { s with locals := x } ∧
+    { (bstHOL s) with globals := x } = bstHOL { s with globals := x } ∧
+    { (bstHOL s) with memory := m } = bstHOL { s with memory := m } ∧
+    bstHOL { s with locals := x, clock := k } = bstHOL { s with locals := x } ∧
+    bstHOL { s with globals := x, clock := k } = bstHOL { s with globals := x } ∧
+    bstHOL { s with memory := m, clock := k } = bstHOL { s with memory := m } ∧
+    bstHOL { s with clock := k } = bstHOL s := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- HOL `ext_bst_id` (`pan_itreeSemScript.sml:767-780`): rebuilding a state
+    from its `bst` image and its clock/FFI state gives the state back. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "ext_bst_id" 757
+  (fmap_as_finite_support_relation :=
+    [PanBStateFiniteExact.locals, PanBStateFiniteExact.globals,
+      PanBStateFiniteExact.code, PanBStateFiniteExact.eshapes,
+      PanSemStateFiniteExact.locals, PanSemStateFiniteExact.globals,
+      PanSemStateFiniteExact.code, PanSemStateFiniteExact.eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem holExtBstId {width : Nat} {σ : Type} [NeZero width]
+    (s : PanSemStateFiniteExact width σ)
+    (x : HolFiniteMapExact MlS (ValueHOL width))
+    (m : RiscV.Word width → HolWordLab width)
+    (k : Nat) (ffi : HolFfiState σ) :
+    extHOL (bstHOL s : PanBStateFiniteExact width) s.clock s.ffi = s ∧
+    extHOL { bstHOL s with locals := x } s.clock s.ffi = { s with locals := x } ∧
+    extHOL { bstHOL s with globals := x } s.clock s.ffi = { s with globals := x } ∧
+    extHOL { bstHOL s with memory := m } s.clock s.ffi = { s with memory := m } ∧
+    extHOL (emptyLocalsBState (bstHOL s)) s.clock s.ffi =
+        PanSemStateFiniteExact.emptyLocalsHOLFinite s ∧
+    extHOL (bstHOL s) k s.ffi = { s with clock := k } ∧
+    extHOL (bstHOL s) s.clock ffi = { s with ffi := ffi } ∧
+    extHOL (bstHOL s) k ffi = { s with clock := k, ffi := ffi } := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- HOL `bst_ext_id` (`pan_itreeSemScript.sml:782-794`): dropping the clock and
+    FFI state of an `ext` image gives the original bstate back. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "bst_ext_id" 770
+  (fmap_as_finite_support_relation :=
+    [PanBStateFiniteExact.locals, PanBStateFiniteExact.globals,
+      PanBStateFiniteExact.code, PanBStateFiniteExact.eshapes,
+      PanSemStateFiniteExact.locals, PanSemStateFiniteExact.globals,
+      PanSemStateFiniteExact.code, PanSemStateFiniteExact.eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem holBstExtId {width : Nat} {σ : Type} [NeZero width]
+    (s : PanBStateFiniteExact width) (t : Nat) (f : HolFfiState σ)
+    (x : HolFiniteMapExact MlS (ValueHOL width))
+    (m : RiscV.Word width → HolWordLab width)
+    (k : Nat) (ffi : HolFfiState σ) :
+    bstHOL (extHOL s t f : PanSemStateFiniteExact width σ) = s ∧
+    bstHOL { (extHOL s t f) with locals := x } = { s with locals := x } ∧
+    bstHOL { (extHOL s t f) with globals := x } = { s with globals := x } ∧
+    bstHOL { (extHOL s t f) with memory := m } = { s with memory := m } ∧
+    bstHOL (PanSemStateFiniteExact.emptyLocalsHOLFinite (extHOL s k ffi)) =
+        emptyLocalsBState s ∧
+    bstHOL (PanSemStateFiniteExact.decClockHOLFinite (extHOL s k ffi)) = s := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 end Flapjack

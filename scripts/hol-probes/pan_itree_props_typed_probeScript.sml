@@ -6,6 +6,7 @@ load "pan_itreePropsTheory";
 open HolKernel Parse boolLib bossLib;
 open preamble;
 open pan_itreePropsTheory;
+open itreeTauTheory;
 val _ = Globals.linewidth := 1000000;
 val _ = show_types := true;
 
