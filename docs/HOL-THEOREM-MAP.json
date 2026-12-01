@@ -76915,6 +76915,14 @@
     "reviewer": "Source comparison with inter_insert_empty_typed: `∀(n :num) (t1 :sptree$num_set) (t2 :α sptree$num_map). isEmpty (inter (insert n () t1) t2) ⇒ n ∉ (domain t2 :num -> bool) ∧ isEmpty (inter t1 t2)`. Lean keeps the binder order n, t1, t2; `num_set` is `unit spt` so t1 is `Spt Unit`, `insert n () t1` is `sptInsert n () t1`, `isEmpty` is `= .ln`, and `n ∉ domain t2` is `¬ sptMem n t2`. The proof derives the empty-domain hypothesis with `sptWfDomainEmpty`, pins `sptLookup n t2 = none` at key n through `sptLookup_sptInsert_same`, and re-derives the t1∩t2 emptiness by case-splitting the lookups."
   },
 {
+    "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+    "hol_name": "union_num_set_sym",
+    "lean_path": "Flapjack/Misc/Sptree.lean",
+    "lean_name": "sptUnion_unit_sym",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with union_num_set_sym_typed: `∀(t1 :num_set) (t2 :num_set). union t1 t2 = union t2 t1`. Lean keeps the binder order t1, t2; `num_set` is `unit spt` so both operands are `Spt Unit`, and `union` is the reviewed `sptUnion`. Proof: induction on t1 generalizing t2 with a case split on t2, mirroring HOL's `Induct`/`CASE_TAC`; the `Unit` payloads are all `()` so the left-biased union is symmetric."
+  },
+{
     "lean_path": "Flapjack/Misc/Sptree.lean",
     "lean_name": "sptWf",
     "hol_path": "hol4/src/finite_maps/sptreeScript.sml",

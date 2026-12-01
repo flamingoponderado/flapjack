@@ -1611,4 +1611,27 @@ theorem sptDomain_eq_false {α : Type} (t : Spt α) :
     rw [h x] at hv
     exact absurd hv (by simp)
 
+/-- Exact HOL `union_num_set_sym` (`hol4/src/finite_maps/sptreeScript.sml:1893`):
+union is symmetric over `num_set` (`unit spt`), because every payload is `()`. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "union_num_set_sym"]
+theorem sptUnion_unit_sym (t1 t2 : Spt Unit) : sptUnion t1 t2 = sptUnion t2 t1 := by
+  induction t1 generalizing t2 with
+  | ln => cases t2 <;> simp [sptUnion]
+  | ls v =>
+      cases v
+      cases t2 <;> simp [sptUnion]
+  | bn l r ihl ihr =>
+      cases t2 with
+      | ln => simp [sptUnion]
+      | ls _ => simp [sptUnion]
+      | bn l2 r2 => simp [sptUnion, ihl l2, ihr r2]
+      | bs l2 _ r2 => simp [sptUnion, ihl l2, ihr r2]
+  | bs l v r ihl ihr =>
+      cases v
+      cases t2 with
+      | ln => simp [sptUnion]
+      | ls _ => simp [sptUnion]
+      | bn l2 r2 => simp [sptUnion, ihl l2, ihr r2]
+      | bs l2 _ r2 => simp [sptUnion, ihl l2, ihr r2]
+
 end Flapjack
