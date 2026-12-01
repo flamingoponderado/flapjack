@@ -11850,6 +11850,9 @@ run_probe token_utils_typed_probeScript.sml token_utils_typed_probe.out \
   destLongidT_EQ_SOME_typed destAlphaT_EQ_SOME_typed destSymbolT_EQ_SOME_typed \
   "$cake_dir/semantics/tokenUtilsScript.sml" "$cake_dir/semantics"
 run_probe cake_ptree_helpers_typed_probeScript.sml cake_ptree_helpers_typed_probe.out \
+  PCstate0_typed empty_PCstate0_def_typed mpushPC_scope_def_typed fixity_lookup_def_typed \
+  mfixity_lookup_def_typed mFUPD_HD_def_typed msetfix_def_typed \
+  mpop_anonscope_def_typed mpop_namedscope_def_typed \
   destTOK_def_typed destLongidT_def_typed destTyvarPT_def_typed destAlphaT_def_typed \
   destSymbolT_def_typed destIntT_def_typed destCharT_def_typed destStringT_def_typed \
   destWordT_def_typed destFFIT_def_typed isLower_def_typed isUpper_def_typed \

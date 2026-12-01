@@ -13,6 +13,27 @@ fun show label th = if null (hyp th) then
   (print (label ^ "="); print_term (concl th); print "\n")
   else raise Fail (label ^ " has hypotheses");
 
+fun dt_label label name =
+  let
+    val ty = mk_type (name, [])
+    val cs = TypeBase.constructors_of ty
+  in
+    print (label ^ "=");
+    print (String.concatWith "; " (map (fn c => let val (n,t) = dest_const c
+      in n ^ ":" ^ type_to_string t end) cs));
+    print "\n"
+  end;
+
+val _ = dt_label "PCstate0_typed" "PCstate0";
+val _ = show "empty_PCstate0_def_typed" cmlPtreeConversionTheory.empty_PCstate0_def;
+val _ = show "mpushPC_scope_def_typed" cmlPtreeConversionTheory.mpushPC_scope_def;
+val _ = show "fixity_lookup_def_typed" cmlPtreeConversionTheory.fixity_lookup_def;
+val _ = show "mfixity_lookup_def_typed" cmlPtreeConversionTheory.mfixity_lookup_def;
+val _ = show "mFUPD_HD_def_typed" cmlPtreeConversionTheory.mFUPD_HD_def;
+val _ = show "msetfix_def_typed" cmlPtreeConversionTheory.msetfix_def;
+val _ = show "mpop_anonscope_def_typed" cmlPtreeConversionTheory.mpop_anonscope_def;
+val _ = show "mpop_namedscope_def_typed" cmlPtreeConversionTheory.mpop_namedscope_def;
+
 val _ = show "destTOK_def_typed" tokenUtilsTheory.destTOK_def;
 val _ = show "destLongidT_def_typed" tokenUtilsTheory.destLongidT_def;
 val _ = show "destTyvarPT_def_typed" tokenUtilsTheory.destTyvarPT_def;

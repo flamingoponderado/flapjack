@@ -140016,6 +140016,66 @@
     "hol_path": "cakeml/semantics/cmlPtreeConversionScript.sml", "hol_name": "ifM_def",
     "statement_status": "reviewed_exact", "reviewer": "task-160 source comparison against cake_ptree_helpers_typed_probe.out ifM_def_typed: HOL ifM_def (cmlPtreeConversionScript.sml:96) is ∀(bM :bool option) (tM :α option) (eM :α option). ifM bM tM eM = OPTION_BIND bM (λb. if b then tM else eM). Lean's ifMHOL keeps the same bind and conditional over Option. No premise added."
   },
+  {
+    "lean_path": "Flapjack/CakeParser/PtreeConversion/State.lean", "lean_name": "PCstate0",
+    "hol_path": "cakeml/semantics/cmlPtreeConversionScript.sml", "hol_name": "PCstate0",
+    "statement_status": "reviewed_fmap_as_finite_support",
+    "reviewer": "Source comparison against cake_ptree_helpers_typed_probe.out PCstate0_typed: HOL PCstate0 is a record with fixities : mlstring |-> num option and ctr_arities : (mlstring, mlstring) id |-> num, in that order. Lean's PCstate0 structure keeps both fields as the canonical HolFiniteMapExact with the same value types. The same-module holFmapAsFiniteSupportWitness gives the two-way lookup/support roundtrip through PCstate0Broad. This records the map representation only.",
+    "fmap_as_finite_support": ["fixities", "ctr_arities"]
+  },
+  {
+    "lean_path": "Flapjack/CakeParser/PtreeConversion/State.lean", "lean_name": "emptyPCstate0",
+    "hol_path": "cakeml/semantics/cmlPtreeConversionScript.sml", "hol_name": "empty_PCstate0_def",
+    "statement_status": "reviewed_fmap_as_finite_support",
+    "reviewer": "Source comparison against empty_PCstate0_def_typed: empty_PCstate0 is the record with both fields FEMPTY. Lean's emptyPCstate0 builds the same record from HolFiniteMapExact.empty for each canonical field, which is the reviewed rendering of HOL FEMPTY on this carrier.",
+    "fmap_as_finite_support": ["fixities", "ctr_arities"]
+  },
+  {
+    "lean_path": "Flapjack/CakeParser/PtreeConversion/State.lean", "lean_name": "mpushPCscope",
+    "hol_path": "cakeml/semantics/cmlPtreeConversionScript.sml", "hol_name": "mpushPC_scope_def",
+    "statement_status": "reviewed_fmap_as_finite_support",
+    "reviewer": "Source comparison against mpushPC_scope_def_typed: mpushPC_scope is the action that pushes empty_PCstate0 onto the scope list. Lean's mpushPCscope has the same lambda, the same SOME result and the same pushed empty scope.",
+    "fmap_as_finite_support": ["fixities", "ctr_arities"]
+  },
+  {
+    "lean_path": "Flapjack/CakeParser/PtreeConversion/State.lean", "lean_name": "fixityLookup",
+    "hol_path": "cakeml/semantics/cmlPtreeConversionScript.sml", "hol_name": "fixity_lookup_def",
+    "statement_status": "reviewed_fmap_as_finite_support",
+    "reviewer": "Source comparison against fixity_lookup_def_typed: the empty scope list gives NONE; otherwise FLOOKUP of the head scope's fixities decides, with NONE continuing the search, SOME NONE stopping it and SOME (SOME v) returning v. Lean's fixityLookup keeps the three clauses with the same num option result; the name argument is applied first as in HOL's fixity_lookup nm pcs.",
+    "fmap_as_finite_support": ["fixities"]
+  },
+  {
+    "lean_path": "Flapjack/CakeParser/PtreeConversion/State.lean", "lean_name": "mfixityLookup",
+    "hol_path": "cakeml/semantics/cmlPtreeConversionScript.sml", "hol_name": "mfixity_lookup_def",
+    "statement_status": "reviewed_fmap_as_finite_support",
+    "reviewer": "Source comparison against mfixity_lookup_def_typed: mfixity_lookup nm maps OPTION_MAP (fun r. (r, pcs)) over fixity_lookup nm pcs. Lean's mfixityLookup is the same lambda with Option.map, keeping the scope list unchanged.",
+    "fmap_as_finite_support": ["fixities"]
+  },
+  {
+    "lean_path": "Flapjack/CakeParser/PtreeConversion/State.lean", "lean_name": "mFUPDHD",
+    "hol_path": "cakeml/semantics/cmlPtreeConversionScript.sml", "hol_name": "mFUPD_HD_def",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison against mFUPD_HD_def_typed: HOL mFUPD_HD is polymorphic, ∀(f :α -> α) (pcs :α list), with NONE on the empty list and SOME ((), f h :: t) otherwise. Lean's mFUPDHD is polymorphic over the same α with the same two clauses, so no carrier qualifier is needed."
+  },
+  {
+    "lean_path": "Flapjack/CakeParser/PtreeConversion/State.lean", "lean_name": "msetfix",
+    "hol_path": "cakeml/semantics/cmlPtreeConversionScript.sml", "hol_name": "msetfix_def",
+    "statement_status": "reviewed_fmap_as_finite_support",
+    "reviewer": "Source comparison against msetfix_def_typed: msetfix nm fix replaces the head scope's fixities by fm |+ (nm, fix). Lean's msetfix applies mFUPDHD to the head scope with fixities updated by HolFiniteMapExact.update (nm, fix), the reviewed rendering of FUPDATE on the canonical carrier.",
+    "fmap_as_finite_support": ["fixities"]
+  },
+  {
+    "lean_path": "Flapjack/CakeParser/PtreeConversion/State.lean", "lean_name": "mpopAnonscope",
+    "hol_path": "cakeml/semantics/cmlPtreeConversionScript.sml", "hol_name": "mpop_anonscope_def",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison against mpop_anonscope_def_typed: mpopscope is the action that drops the head scope, NONE on the empty list and SOME ((), t) otherwise. Lean's mpopAnonscope has the same two clauses and does not inspect the scope's map fields."
+  },
+  {
+    "lean_path": "Flapjack/CakeParser/PtreeConversion/State.lean", "lean_name": "mpopNamedscope",
+    "hol_path": "cakeml/semantics/cmlPtreeConversionScript.sml", "hol_name": "mpop_namedscope_def",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison against mpop_namedscope_def_typed: mpop_namedscope s drops the head scope only when at least two scopes remain, NONE for the empty list and the singleton. Lean's mpopNamedscope keeps the three clauses and the unused mlstring argument."
+  },
 {
     "lean_path": "Flapjack/CakeParser/PtreeConversion/Exact.lean", "lean_name": "isSymbolicConstructorHOL",
     "hol_path": "cakeml/semantics/cmlPtreeConversionScript.sml", "hol_name": "isSymbolicConstructor_def",
