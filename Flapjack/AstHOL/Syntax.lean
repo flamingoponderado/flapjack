@@ -146,4 +146,23 @@ theorem everyExpFuns_eq_all (predicate : Exp → Bool) (funs : List (VarN × Var
     obtain ⟨name, arg, expr⟩ := head
     simp [everyExpFuns, ih]
 
+/-- HOL `Seqs_def` (`astScript.sml:295`): right-nested `Let`s ending in an
+    empty constructor.  Untagged: no typed capture of `Seqs` has been recorded,
+    so the statement is not claimed reviewed. -/
+def holSeqs : List Exp → Exp
+  | [] => .con none []
+  | x :: xs => .let_ none x (holSeqs xs)
+
+/-- HOL `Apps_def` (`astScript.sml:300`): left-nested `Opapp` applications.
+    Untagged for the same missing-capture reason. -/
+def holApps (f : Exp) : List Exp → Exp
+  | [] => f
+  | x :: xs => holApps (.app .opapp [f, x]) xs
+
+/-- HOL `Funs_def` (`astScript.sml:305`): nested `Fun` abstractions.  Untagged
+    for the same missing-capture reason. -/
+def holFuns : List VarN → Exp → Exp
+  | [], e => e
+  | x :: xs, e => .fn x (holFuns xs e)
+
 end Flapjack.AstHOL
