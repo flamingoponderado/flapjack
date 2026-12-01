@@ -59,23 +59,6 @@ theorem forall₂_holLast {R : Value → Value → Prop} {left right : List Valu
       simp only [Flapjack.holLast]
       exact ih (by simp)
 
-/-- Original `LIST_REL_LAST` (`closPropsScript.sml`): related nonempty lists
-    have related last elements. -/
-@[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "LIST_REL_LAST"
-  (total_function_inhabitants := [α, β])]
-theorem listRel_holLast {α β : Type} [Nonempty α] [Nonempty β] (P : α → β → Prop)
-    (xs : List α) (ys : List β) (h : List.Forall₂ P xs ys ∧ xs ≠ []) :
-    P (Flapjack.holLast xs) (Flapjack.holLast ys) := by
-  obtain ⟨related, nonempty⟩ := h
-  induction related with
-  | nil => exact (nonempty rfl).elim
-  | cons head tail ih =>
-    cases tail with
-    | nil => simpa [Flapjack.holLast] using head
-    | cons head' tail' =>
-      simp only [Flapjack.holLast]
-      exact ih (by simp)
-
 /-- The closure state's canonical finite maps roundtrip through lookup and
 finite-support views. -/
 theorem holFmapAsFiniteSupportWitness {C F : Type} :
@@ -114,7 +97,7 @@ def simpleStateRel {C D F : Type} (vr : Value → Value → Prop)
 
 /-- HOL's `<| clock := n; compile_oracle := shift_seq 1 s.compile_oracle;
     code := s.code |>` state update, kept as one literal record update. -/
-private def compileRelShiftState {C F : Type} (s : State C F) (n : Nat) : State C F :=
+def compileRelShiftState {C F : Type} (s : State C F) (n : Nat) : State C F :=
   { s with clock := n, compileOracle := holShiftSeq 1 s.compileOracle, code := s.code }
 
 /-- Original `simple_compile_state_rel` (`closPropsScript.sml`): the state

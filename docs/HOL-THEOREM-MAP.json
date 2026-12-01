@@ -19611,15 +19611,16 @@
   },
 {
     "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml",
-    "hol_name": "LIST_REL_LAST",
-    "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/SimpleRelations.lean",
-    "lean_name": "listRel_holLast",
-    "statement_status": "reviewed_total_function_inhabitants",
-    "total_function_inhabitants": [
-      "α",
-      "β"
+    "hol_name": "simple_val_rel_do_install",
+    "hol_line": 2738,
+    "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/InstallStep.lean",
+    "lean_name": "simpleValRel_doInstall",
+    "statement_status": "reviewed_fmap_as_finite_support",
+    "fmap_as_finite_support": [
+      "refs",
+      "code"
     ],
-    "reviewer": "Source comparison of LIST_REL_LAST_typed: ∀(P :α -> β -> bool). LIST_REL P (xs :α list) (ys :β list) ∧ xs ≠ [] ⇒ P (LAST xs) (LAST ys). Lean keeps the binder order (P, xs, ys), the single conjunction premise as one hypothesis, LIST_REL as List.Forall₂ P, and renders HOL's total LAST by the reviewed holLast (Flapjack/Misc/ListEl.lean). HOL's LAST needs no inhabitancy premise because it is total on lists; the Lean rendering needs one Nonempty instance per element type, recorded by total_function_inhabitants for the independent type variables α and β, used only through holLast."
+    "reviewer": "Source comparison of simple_val_rel_do_install_typed: HOL quantifies comp explicitly and then has the free vr, sr, cr, s, t, xs and ys; Lean keeps that binder order, the same-configuration sr, and each conjunction premise (simple_val_rel vr ∧ simple_compile_state_rel vr sr comp cr) and (sr s t ∧ LIST_REL vr xs ys) as ONE hypothesis. The conclusion keeps HOL's case do_install xs s of with both branches in HOL's order: the Rerr branch is ∃ err2 t1, do_install ys t = (Rerr err2, t1) ∧ exc_rel vr err1 err2 ∧ sr s1 t1, and the Rval branch is ∃ exps2 t1, sr s1 t1 ∧ exps1 ≠ [] ∧ cr exps1 exps2 ∧ do_install ys t = (Rval exps2, t1); HOL's nested ?x. binders are the ∃. do_install is the tagged doInstall, Rerr/Rval are Result.err/Result.val and exc_rel is the tagged excRel. The state's refs and code are the canonical finite-map carriers, discharged by the same-module holFmapAsFiniteSupportWitness. Proof: the arity dispatch and both outcome shapes come from the existing Flapjack helpers install_related and doInstallLemmaOf; the two-argument case splits on the byte/word decoders, uses simple_val_rel_v_to_bytes and simple_val_rel_v_to_words, the compiler obligations at n = 0 (auxiliary = [] and comp (p, []) = (exps, []) with res = [] and LENGTH exps = LENGTH p), and the shifted-state sr clause. HOL's fs/EVERY_CASE_TAC/TYPE_CASE_TAC automation has no Lean counterpart here, so the case analysis is explicit and the proof is longer than HOL's 24 lines."
   },
 {
     "hol_path": "cakeml/compiler/backend/proofs/clos_mtiProofScript.sml",
