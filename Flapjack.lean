@@ -4841,6 +4841,7 @@ import Flapjack.Compiler.Backend.WordInst.ExecutableInstSelect
 import Flapjack.Compiler.Backend.WordInst.Proofs.PullExp
 import Flapjack.Compiler.Backend.WordInst.Proofs.InstSelect
 import Flapjack.Compiler.Backend.WordInst.Proofs.ThreeToTwo
+import Flapjack.Compiler.Backend.WordInst.Pmatch
 import Flapjack.Compiler.Backend.WordCopy.Proofs.Invariant
 import Flapjack.Compiler.Backend.WordCopy.Proofs.Models
 import Flapjack.Compiler.Backend.WordCopy.Proofs.Move

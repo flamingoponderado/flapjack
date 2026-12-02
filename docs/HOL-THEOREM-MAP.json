@@ -64156,6 +64156,69 @@
     "reviewer": "flapjack-opus5 source comparison 2026-10-03 bead .15.2.39 word_inst: if b then three_to_two_reg prog else prog. Fresh original EVAL (word_inst_select probe: 11 rows of inst_select under an ARB-with asm_config fixing valid_imm/addr_offset/hw_offset/byte_offset, and three_to_two_reg_prog) replayed exactly by kernel reduction in Flapjack/Test/WordInstSelectExactParity.lean; this replay caught and fixed a List.partition vs HOL PARTITION order difference. Regression evidence, not an equivalence proof. Proof-side port; executed RiscV/WordInstSelect.lean unchanged (routing tracked separately). 'a word is positive-width BitVec width; wordLang carriers are the reviewed WordLangProgHOL/WordLangExpHOL; asm_config is the reviewed AsmConfigExact."
   },
 {
+    "lean_path": "Flapjack/Compiler/Backend/WordInst/Pmatch.lean",
+    "lean_name": "convertSub_pmatch",
+    "hol_path": "cakeml/compiler/backend/word_instScript.sml",
+    "hol_name": "convert_sub_pmatch",
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "Compared convert_sub_pmatch_typed (scripts/hol-probes/word_inst_pmatch_probe.out): the explicit binder l and the free word type are preserved; Lean binds the width and the list in that order. The three clauses keep HOL's order and right-hand sides: the two-constant subtraction, the single-constant add of the negated word, and the fallback Op Sub."
+  },
+{
+    "lean_path": "Flapjack/Compiler/Backend/WordInst/Pmatch.lean",
+    "lean_name": "opConsts_pmatch",
+    "hol_path": "cakeml/compiler/backend/word_instScript.sml",
+    "hol_name": "op_consts_pmatch",
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "Compared op_consts_pmatch_typed (scripts/hol-probes/word_inst_pmatch_probe.out): the explicit binder op and the free word type are preserved. And maps to Const of the complemented zero word and every other operator to Const 0w, in HOL's clause order."
+  },
+{
+    "lean_path": "Flapjack/Compiler/Backend/WordInst/Pmatch.lean",
+    "lean_name": "pullExp_pmatch",
+    "hol_path": "cakeml/compiler/backend/word_instScript.sml",
+    "hol_name": "pull_exp_pmatch",
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "Compared pull_exp_pmatch_typed (scripts/hol-probes/word_inst_pmatch_probe.out): the explicit binder exp and the free word type are preserved. The seven clauses keep HOL's order: Op Sub through convert_sub of the mapped children, the empty and singleton operator lists, the general operator list through pull_ops and optimize_consts, Load, Shift, and the identity fallback."
+  },
+{
+    "lean_path": "Flapjack/Compiler/Backend/WordInst/Pmatch.lean",
+    "lean_name": "isLookupCurrHeap_pmatch",
+    "hol_path": "cakeml/compiler/backend/word_instScript.sml",
+    "hol_name": "is_Lookup_CurrHeap_pmatch",
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "Compared is_Lookup_CurrHeap_pmatch_typed (scripts/hol-probes/word_inst_pmatch_probe.out): the free expression variable and word type are preserved. The match returns T exactly for Lookup CurrHeap and F otherwise, which Lean states as Bool equality with true and false."
+  },
+{
+    "lean_path": "Flapjack/Compiler/Backend/WordInst/Pmatch.lean",
+    "lean_name": "instSelectExp_pmatch",
+    "hol_path": "cakeml/compiler/backend/word_instScript.sml",
+    "hol_name": "inst_select_exp_pmatch",
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "Compared inst_select_exp_pmatch_typed (scripts/hol-probes/word_inst_pmatch_probe.out): the explicit binders c, tar, temp, exp and the free asm_config word type are preserved in HOL order. All arms match: the nested Load(Op Add [exp';Const w]) case with both offset branches, the plain Load fallback, Const, Var, Lookup, the binary Op arm with its heap and Sub guards and its nested constant case, the Shift arm with the dimindex bound and the zero-shift move, and the Skip fallback."
+  },
+{
+    "lean_path": "Flapjack/Compiler/Backend/WordInst/Pmatch.lean",
+    "lean_name": "instSelect_pmatch",
+    "hol_path": "cakeml/compiler/backend/word_instScript.sml",
+    "hol_name": "inst_select_pmatch",
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "Compared inst_select_pmatch_typed (scripts/hol-probes/word_inst_pmatch_probe.out): the explicit binders c, temp, prog and the free asm_config word type are preserved in HOL order. Every clause matches: Assign, Set, Store with its nested Add/Const offset case, Seq, MustTerminate, the If arm, ShareInst with the same four disjuncts over load/store widths and offsets, Call with both selector matches, Loop, and the identity fallback. HOL's composition o is the nested application in the source order."
+  },
+{
+    "lean_path": "Flapjack/Compiler/Backend/WordInst/Pmatch.lean",
+    "lean_name": "threeToTwoReg_pmatch",
+    "hol_path": "cakeml/compiler/backend/word_instScript.sml",
+    "hol_name": "three_to_two_reg_pmatch",
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "Compared three_to_two_reg_pmatch_typed (scripts/hol-probes/word_inst_pmatch_probe.out): the explicit binder prog and the free word type are preserved. All clauses match: Binop, Shift, AddCarry, AddOverflow and SubOverflow move the second register into the first, OpCurrHeap, Seq, MustTerminate, If, Call with both selector matches, Loop, and the identity fallback."
+  },
+{
     "lean_path": "Flapjack/Compiler/Backend/WordInst/Proofs/InstSelect.lean",
     "lean_name": "inst_select_Loop_helper",
     "hol_path": "cakeml/compiler/backend/proofs/word_instProofScript.sml",

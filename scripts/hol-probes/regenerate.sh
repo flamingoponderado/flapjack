@@ -1959,6 +1959,11 @@ run_probe word_to_stack_selector_prelude_probeScript.sml word_to_stack_selector_
   selector_prelude_add selector_prelude_shift selector_prelude_shift_oob selector_prelude_heap \
   selector_prelude_load_offset selector_prelude_load_large_offset \
   "$cake_dir/compiler/backend/word_instScript.sml" "$cake_dir/compiler/backend"
+run_probe word_inst_pmatch_probeScript.sml word_inst_pmatch_probe.out \
+  convert_sub_pmatch_typed op_consts_pmatch_typed pull_exp_pmatch_typed \
+  is_Lookup_CurrHeap_pmatch_typed inst_select_exp_pmatch_typed inst_select_pmatch_typed \
+  three_to_two_reg_pmatch_typed \
+  "$cake_dir/compiler/backend/word_instScript.sml" "$cake_dir/compiler/backend"
 run_probe word_stack_frame_probeScript.sml word_stack_frame_probe.out \
   maxvar_skip limit_seq later_pair_f later_pair_alloc later_pair_slot_44 \
   later_pair_slot_46 later_pair_bounded one_spill_physical_slot one_spill_bitmap \
