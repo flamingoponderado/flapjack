@@ -44,3 +44,4 @@ val _ = emit "gO_destApx_def_typed" "gO_destApx_def";
 val _ = emit "merge_tup_def_typed" "merge_tup_def";
 val _ = emit "merge_alt_typed" "merge_alt";
 val _ = emit "isGlobal_pmatch_typed" "isGlobal_pmatch";
+val _ = emit "known_op_pmatch_typed" "known_op_pmatch";

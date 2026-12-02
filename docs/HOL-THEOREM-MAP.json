@@ -18558,6 +18558,11 @@
     "reviewer": "Compared known_op_typed and every source clause. The global carrier is the constructor-for-constructor spt tree; lookup and insert were compared with the pinned HOL definitions, including non-well-formed trees. Tuple EL uses the source signed bounds and a checked in-range list index. The executed traversal calls this total operation. The regenerated edge probe checks negative and out-of-range indices, impossible arguments, extra arguments and an invalid tree update."
   },
 {
+    "hol_path": "cakeml/compiler/backend/clos_knownScript.sml", "hol_name": "known_op_pmatch",
+    "lean_path": "Flapjack/Compiler/Backend/ClosKnown/KnownOp.lean", "lean_name": "knownOp_pmatch",
+    "statement_status": "reviewed_exact", "reviewer": "Source comparison with known_op_pmatch_typed: HOL states `known_op op as g = pmatch op of GlobOp (Global n) => if NULL as then (pmatch lookup n g of NONE => (Other,g) | SOME x => (x,g)) else (Other,g) | GlobOp (SetGlobal n) => (pmatch as of [] => (Other,g) | a::xs => case lookup n g of NONE => (Other, insert n a g) | SOME other => (Other, insert n (merge other a) g)) | BlockOp (Cons tg) => (Tuple tg as,g) | IntOp (Const i) => (Int i,g) | MemOp El => (pmatch as of [Tuple _ xs; Int i] => if 0 <= i and i < &LENGTH xs then (EL (Num i) xs,g) else (Other,g) | Impossible::xs => (Impossible,g) | _ :: Impossible :: xs => (Impossible,g) | _ => (Other,g)) | _ => (Other,g)`. Lean knownOp_pmatch keeps the binder order op, args, globals and reproduces the same nested structure: `NULL as` is `args.isEmpty`, the `lookup` cases are `sptLookup` matches, `insert` is `sptInsert`, `merge` is `mergeHOL`, `&LENGTH xs` is `Int.ofNat xs.length` and `EL (Num i) xs` is the checked list index `xs[i.toNat]'((Int.toNat_lt h.1).2 h.2)`. Proof: case analysis on op, then on its payload and on args (HOL's PMATCH_ELIM_CONV/every_case_tac), closing each branch with knownOpHOL's definition. No hypothesis is added."
+  },
+{
     "hol_path": "cakeml/compiler/backend/clos_knownScript.sml",
     "hol_name": "merge_def",
     "hol_line": 278,
