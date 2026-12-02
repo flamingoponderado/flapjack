@@ -2644,6 +2644,7 @@ import Flapjack.FiniteMap.Comparison
 import Flapjack.FiniteMap.Comparison.Properties
 import Flapjack.FiniteMap.AlistExact
 import Flapjack.FiniteMap.AlistExact.Append
+import Flapjack.FiniteMap.AlistExact.Update
 import Flapjack.FiniteMap.Exact.Submap
 import Flapjack.FiniteMap.DomExact
 import Flapjack.FiniteMap.DomainLookupExact

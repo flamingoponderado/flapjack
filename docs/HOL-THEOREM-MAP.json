@@ -4657,6 +4657,96 @@
     "reviewer": "Source comparison with the typed capture FUNION_alist_to_fmap_typed (scripts/hol-probes/hol_finitemap_alist_typed_probe.out): `∀(ls :(α # β) list) (fm :α |-> β). alist_to_fmap ls ⊌ fm = fm |++ REVERSE ls`. The binder order ls, fm matches; FUNION is the carrier union, |++ is updateListEq (HOL equality through DecidableEq), REVERSE is List.reverse and alist_to_fmap is the canonical alistToFmap with first-binding precedence; the capture's two independent type variables α, β are Lean's α, β. The standalone map parameter fm is the canonical finite-support carrier with its same-module lookup/support codec witness. No other statement difference."
   },
 {
+    "hol_path": "HOL/src/finite_maps/alistScript.sml",
+    "hol_name": "AFUPDKEY_def",
+    "lean_path": "Flapjack/FiniteMap/AlistExact/Update.lean",
+    "lean_name": "afUpdKey",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared the typed AFUPDKEY_def_typed capture: AFUPDKEY k f [] = [] and AFUPDKEY k f ((k',v)::rest) = if k = k' then (k,f v)::rest else (k',v)::AFUPDKEY k f rest. Lean's afUpdKey has the same two clauses over List (K × V), with HOL's pairs as Lean products and propositional key equality decided classically; the matching branch leaves the tail untouched as in HOL."
+  },
+{
+    "hol_path": "HOL/src/finite_maps/alistScript.sml",
+    "hol_name": "AFUPDKEY_ALOOKUP",
+    "lean_path": "Flapjack/FiniteMap/AlistExact/Update.lean",
+    "lean_name": "afUpdKey_alookup",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared the typed AFUPDKEY_ALOOKUP_typed capture: ALOOKUP (AFUPDKEY k2 f al) k1 = case ALOOKUP al k1 of NONE => NONE | SOME v => if k1 = k2 then SOME (f v) else SOME v, with free k2, f, al, k1 in that source order. Lean states the same equation with holALookup (the reviewed ALOOKUP_def rendering), the same binder order and the same option case; the test is HOL's k1 = k2."
+  },
+{
+    "hol_path": "HOL/src/finite_maps/alistScript.sml",
+    "hol_name": "MAP_FST_AFUPDKEY",
+    "lean_path": "Flapjack/FiniteMap/AlistExact/Update.lean",
+    "lean_name": "afUpdKey_map_fst",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared the typed MAP_FST_AFUPDKEY_typed capture: MAP FST (AFUPDKEY f k alist) = MAP FST alist, where HOL's binder names are swapped (its f is the key and its k the function). Lean states (afUpdKey f k alist).map Prod.fst = alist.map Prod.fst with the same binder order f, k, alist; FST is Prod.fst and MAP is List.map."
+  },
+{
+    "hol_path": "HOL/src/finite_maps/alistScript.sml",
+    "hol_name": "AFUPDKEY_unchanged",
+    "lean_path": "Flapjack/FiniteMap/AlistExact/Update.lean",
+    "lean_name": "afUpdKey_unchanged",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared the typed AFUPDKEY_unchanged_typed capture: forall k f alist. (forall v. ALOOKUP alist k = SOME v ==> f v = v) ==> AFUPDKEY k f alist = alist. Lean keeps HOL's binder order and the lookup premise over holALookup; no extra hypothesis."
+  },
+{
+    "hol_path": "HOL/src/finite_maps/alistScript.sml",
+    "hol_name": "AFUPDKEY_o",
+    "lean_path": "Flapjack/FiniteMap/AlistExact/Update.lean",
+    "lean_name": "afUpdKey_comp",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared the typed AFUPDKEY_o_typed capture: AFUPDKEY k f1 (AFUPDKEY k f2 al) = AFUPDKEY k (f1 o f2) al. Lean states the same equation with HOL's o as Lean composition f1 ∘ f2, which applies f2 first."
+  },
+{
+    "hol_path": "HOL/src/finite_maps/alistScript.sml",
+    "hol_name": "AFUPDKEY_eq",
+    "lean_path": "Flapjack/FiniteMap/AlistExact/Update.lean",
+    "lean_name": "afUpdKey_eq",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared the typed AFUPDKEY_eq_typed capture: forall k f1 l f2. (forall v. ALOOKUP l k = SOME v ==> f1 v = f2 v) ==> AFUPDKEY k f1 l = AFUPDKEY k f2 l. Lean keeps HOL's binder order k, f1, l, f2 and the lookup premise over holALookup."
+  },
+{
+    "hol_path": "HOL/src/finite_maps/alistScript.sml",
+    "hol_name": "AFUPDKEY_I",
+    "lean_path": "Flapjack/FiniteMap/AlistExact/Update.lean",
+    "lean_name": "afUpdKey_id",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared the typed AFUPDKEY_I_typed capture: AFUPDKEY (n :α) (I :β -> β) = (I :(α # β) list -> (α # β) list). Lean states afUpdKey k (fun v => v) = fun al => al, with HOL's I rendered by the identity function at both argument and result types."
+  },
+{
+    "hol_path": "HOL/src/finite_maps/alistScript.sml",
+    "hol_name": "LENGTH_AFUPDKEY",
+    "lean_path": "Flapjack/FiniteMap/AlistExact/Update.lean",
+    "lean_name": "afUpdKey_length",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared the typed LENGTH_AFUPDKEY_typed capture: forall ls. LENGTH (AFUPDKEY k f ls) = LENGTH ls, with the explicit universal ls before the free k and f. Lean keeps that binder order (ls) (k) (f) and the same equation."
+  },
+{
+    "hol_path": "HOL/src/finite_maps/alistScript.sml",
+    "hol_name": "AFUPDKEY_comm",
+    "lean_path": "Flapjack/FiniteMap/AlistExact/Update.lean",
+    "lean_name": "afUpdKey_comm",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared the typed AFUPDKEY_comm_typed capture: forall k1 k2 f1 f2 l. k1 <> k2 ==> AFUPDKEY k2 f2 (AFUPDKEY k1 f1 l) = AFUPDKEY k1 f1 (AFUPDKEY k2 f2 l). Lean keeps the binder order and the distinctness premise."
+  },
+{
+    "hol_path": "cakeml/misc/miscScript.sml",
+    "hol_name": "FST_EL_AFUPDKEY",
+    "lean_path": "Flapjack/FiniteMap/AlistExact/Update.lean",
+    "lean_name": "fst_holEl_afUpdKey",
+    "statement_status": "reviewed_total_function_inhabitants",
+    "total_function_inhabitants": ["K", "V"],
+    "reviewer": "Source comparison with FST_EL_AFUPDKEY_typed: forall n. n < LENGTH ls ==> FST (AFUPDKEY k f ls) EL n = FST ls EL n, with the explicit universal n before the free ls, k, f. Lean keeps that binder order and renders HOL's total EL by the reviewed holEl; the total_function_inhabitants qualifier names K and V, the type binders whose single Nonempty instances supply holEl's inhabitance for the element type K × V. The bound premise is HOL's."
+  },
+{
+    "hol_path": "cakeml/misc/miscScript.sml",
+    "hol_name": "EL_AFUPDKEY_unchanged",
+    "lean_path": "Flapjack/FiniteMap/AlistExact/Update.lean",
+    "lean_name": "holEl_afUpdKey_unchanged",
+    "statement_status": "reviewed_total_function_inhabitants",
+    "total_function_inhabitants": ["K", "V"],
+    "reviewer": "Source comparison with EL_AFUPDKEY_unchanged_typed: forall n. n < LENGTH ls ∧ FST ls EL n <> k ==> (AFUPDKEY k f ls) EL n = ls EL n. Lean keeps the binder order n, ls, k, f and keeps HOL's single conjunct premise as one hypothesis (n < ls.length ∧ Prod.fst (holEl n ls) ≠ k), rendering HOL's total EL by the reviewed holEl with the total_function_inhabitants qualifier on K and V, the binders carrying the Nonempty instances."
+  },
+{
     "hol_path": "cakeml/misc/miscScript.sml",
     "hol_name": "FUPDATE_LIST_alist_to_fmap",
     "lean_path": "Flapjack/FiniteMap/AlistExact/Union.lean",

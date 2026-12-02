@@ -5049,6 +5049,7 @@ run_probe hol_byte_typed_probeScript.sml hol_byte_typed_probe.out \
 
 run_probe hol_finitemap_alist_typed_probeScript.sml hol_finitemap_alist_typed_probe.out \
   ALOOKUP_def_typed ALOOKUP_APPEND_typed ALOOKUP_MEM_typed ALOOKUP_ALL_DISTINCT_MEM_typed alist_to_fmap_def_typed alist_to_fmap_APPEND_typed FUPDATE_LIST_typed FCARD_FUPDATE_typed FUNION_alist_to_fmap_typed \
+  AFUPDKEY_def_typed AFUPDKEY_ALOOKUP_typed MAP_FST_AFUPDKEY_typed AFUPDKEY_unchanged_typed AFUPDKEY_o_typed AFUPDKEY_eq_typed AFUPDKEY_I_typed LENGTH_AFUPDKEY_typed AFUPDKEY_comm_typed FST_EL_AFUPDKEY_typed EL_AFUPDKEY_unchanged_typed \
   "$repo_dir/HOL/src/finite_maps/alistScript.sml" "$cake_dir/pancake"
 
 run_probe machine_ieee_typed_probeScript.sml machine_ieee_typed_probe.out \
