@@ -147,8 +147,8 @@ theorem everyExpFuns_eq_all (predicate : Exp → Bool) (funs : List (VarN × Var
     simp [everyExpFuns, ih]
 
 /-- HOL `Seqs_def` (`astScript.sml:295`): right-nested `Let`s ending in an
-    empty constructor.  Untagged: no typed capture of `Seqs` has been recorded,
-    so the statement is not claimed reviewed. -/
+    empty constructor. -/
+@[hol "cakeml/semantics/astScript.sml" "Seqs_def"]
 def holSeqs : List Exp → Exp
   | [] => .con none []
   | x :: xs => .let_ none x (holSeqs xs)
@@ -159,8 +159,8 @@ def holApps (f : Exp) : List Exp → Exp
   | [] => f
   | x :: xs => holApps (.app .opapp [f, x]) xs
 
-/-- HOL `Funs_def` (`astScript.sml:305`): nested `Fun` abstractions.  Untagged
-    for the same missing-capture reason. -/
+/-- HOL `Funs_def` (`astScript.sml:305`): nested `Fun` abstractions. -/
+@[hol "cakeml/semantics/astScript.sml" "Funs_def"]
 def holFuns : List VarN → Exp → Exp
   | [], e => e
   | x :: xs, e => .fn x (holFuns xs e)

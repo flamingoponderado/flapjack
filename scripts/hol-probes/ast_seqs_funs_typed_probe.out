@@ -1,0 +1,2 @@
+Seqs_def_typed=Seqs ([] :exp list) = Con (NONE :(mlstring, mlstring) id option) ([] :exp list) ∧ ∀(x :exp) (xs :exp list). Seqs (x::xs) = Let (NONE :mlstring option) x (Seqs xs)
+Funs_def_typed=(∀(e :exp). Funs ([] :mlstring list) e = e) ∧ ∀(x :mlstring) (xs :mlstring list) (e :exp). Funs (x::xs) e = Fun x (Funs xs e)
