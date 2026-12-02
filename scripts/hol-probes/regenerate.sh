@@ -9258,7 +9258,7 @@ run_probe backend_common_operators_probeScript.sml backend_common_operators_prob
   "$cake_dir/compiler/backend/backend_commonScript.sml" "$cake_dir/compiler/backend"
 
 run_probe clos_lang_syntax_probeScript.sml clos_lang_syntax_probe.out \
-  const_case_def const_nchotomy const_part_case_def const_part_nchotomy int_op_case_def int_op_nchotomy word_op_case_def word_op_nchotomy block_op_case_def block_op_nchotomy glob_op_case_def glob_op_nchotomy mem_op_case_def mem_op_nchotomy op_case_def op_nchotomy exp_case_def exp_nchotomy pure_op_typed pure_typed \
+  const_case_def const_nchotomy const_part_case_def const_part_nchotomy int_op_case_def int_op_nchotomy word_op_case_def word_op_nchotomy block_op_case_def block_op_nchotomy glob_op_case_def glob_op_nchotomy mem_op_case_def mem_op_nchotomy op_case_def op_nchotomy exp_case_def exp_nchotomy pure_op_typed pure_typed exp1_size_lemma_typed \
   "$cake_dir/compiler/backend/closLangScript.sml" "$cake_dir/compiler/backend"
 
 run_probe clos_known_config_probeScript.sml clos_known_config_probe.out \

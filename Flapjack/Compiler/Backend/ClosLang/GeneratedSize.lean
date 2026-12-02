@@ -101,4 +101,21 @@ def expListSizeHOL : List Exp → Nat
   | [] => 0
   | e :: es => 1 + (expSizeHOL e + expListSizeHOL es)
 end
+
+/-- Original `exp1_size_lemma`: every member of a recursive-function group is
+    smaller than the group's size. -/
+@[hol "cakeml/compiler/backend/closLangScript.sml" "exp1_size_lemma"]
+theorem expFunsSizeHOL_mem (fns : List (Nat × Exp)) (n : Nat) (x : Exp)
+    (mem : (n, x) ∈ fns) : expSizeHOL x < expFunsSizeHOL fns := by
+  induction fns with
+  | nil => exact absurd mem (by simp)
+  | cons head tail ih =>
+    obtain ⟨name, expr⟩ := head
+    simp only [List.mem_cons, Prod.mk.injEq] at mem
+    simp only [expFunsSizeHOL]
+    rcases mem with ⟨rfl, rfl⟩ | hmem
+    · omega
+    · have := ih hmem
+      omega
+
 end Flapjack.Compiler.Backend.ClosLang

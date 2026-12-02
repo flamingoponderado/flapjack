@@ -612,3 +612,5 @@ pure_typed=(∀(v1 :num) (v0 :tra). pure (Var v0 v1 :exp) ⇔ T) ∧
      (v22 :mlstring list). pure (Letrec v22 v23 v24 v25 x :exp) ⇔ pure x) ∧
 ∀(v26 :tra) (opn :op) (es :exp list).
   pure (Op v26 opn es) ⇔ EVERY (λ(a :exp). pure a) es ∧ pure_op opn
+exp1_size_lemma_typed=∀(fns :(num # exp) list) (n :num) (x :exp).
+  MEM (n,x) fns ⇒ exp_size x < exp1_size fns

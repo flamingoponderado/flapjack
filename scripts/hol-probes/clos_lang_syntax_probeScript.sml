@@ -61,3 +61,6 @@ val _ = print "\n";
 val _ = print "pure_typed=";
 val _ = print_term (concl (DB.fetch "closLang" "pure_def"));
 val _ = print "\n";
+val _ = print "exp1_size_lemma_typed=";
+val _ = print_term (concl (DB.fetch "closLang" "exp1_size_lemma"));
+val _ = print "\n";
