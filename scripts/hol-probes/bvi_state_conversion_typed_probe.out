@@ -1,0 +1,6 @@
+bvl_to_bvi_def_typed=∀(s :(γ, 'ffi) bvlSem$state) (t :(γ, 'ffi) state). bvl_to_bvi s t = t with <|refs := s.refs; clock := s.clock; ffi := s.ffi|>
+bvl_to_bvi_with_refs_typed=bvl_to_bvi ((x :(α, β) bvlSem$state) with refs := (y :num |-> v ref)) (z :(α, β) state) = bvl_to_bvi x z with refs := y
+bvl_to_bvi_with_clock_typed=bvl_to_bvi ((x :(α, β) bvlSem$state) with clock := (y :num)) (z :(α, β) state) = bvl_to_bvi x z with clock := y
+bvl_to_bvi_with_ffi_typed=bvl_to_bvi ((x :(α, β) bvlSem$state) with ffi := (y :β ffi_state)) (z :(α, β) state) = bvl_to_bvi x z with ffi := y
+bvl_to_bvi_code_typed=(bvl_to_bvi (x :(α, β) bvlSem$state) (y :(α, β) state)).code = y.code
+bvl_to_bvi_clock_typed=(bvl_to_bvi (x :(α, β) bvlSem$state) (y :(α, β) state)).clock = x.clock

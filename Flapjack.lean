@@ -1718,6 +1718,7 @@ import Flapjack.Compiler.Backend.Semantics.BviProps.AdjustOracleHOL
 import Flapjack.Compiler.Backend.Semantics.BviProps.AdjustOracleEval
 import Flapjack.Compiler.Backend.Semantics.BviProps.ApplyClockShift
 import Flapjack.Compiler.Backend.Semantics.BviProps.InitialState
+import Flapjack.Compiler.Backend.Semantics.BviProps.StateConversion
 import Flapjack.Compiler.Backend.Semantics.BviProps.EvaluateLength
 import Flapjack.Compiler.Backend.Semantics.BviProps.EvaluateList
 import Flapjack.Compiler.Backend.Semantics.BviProps.ApplyClockEvents

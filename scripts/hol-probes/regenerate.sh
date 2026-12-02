@@ -11453,6 +11453,13 @@ run_probe misc_tokens_typed_probeScript.sml misc_tokens_typed_probe.out \
   "$cake_dir/misc/miscScript.sml" \
   "$cake_dir/misc"
 
+# Typed source typing for bviSem's bvl_to_bvi_def and bviProps' component laws.
+run_probe bvi_state_conversion_typed_probeScript.sml bvi_state_conversion_typed_probe.out \
+  bvl_to_bvi_def_typed bvl_to_bvi_with_refs_typed bvl_to_bvi_with_clock_typed \
+  bvl_to_bvi_with_ffi_typed bvl_to_bvi_code_typed bvl_to_bvi_clock_typed \
+  "$cake_dir/compiler/backend/semantics/bviPropsScript.sml" \
+  "$cake_dir/compiler/backend/semantics"
+
 # Typed source typing for clos_known's val_approx/globalOpt datatypes and the
 # isGlobal/gO_destApx helpers.
 run_probe clos_known_typed_probeScript.sml clos_known_typed_probe.out \
