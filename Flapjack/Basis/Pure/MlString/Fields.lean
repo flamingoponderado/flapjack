@@ -109,6 +109,20 @@ theorem fields_length (f : HolChar → Bool) (s : MlString) :
   unfold fields
   simpa using fieldsAux_length f s [] (strlen s) 0 (by omega)
 
+/-- Original miscScript `CONCAT_FIELDS`: the same statement as the tagged
+    `fields_filter`, restated for the miscScript copy of the theorem. -/
+@[hol "cakeml/misc/miscScript.sml" "CONCAT_FIELDS"]
+theorem concat_fields (ls : MlString) (P : HolChar → Bool) :
+    concat (fields P ls) = .implode ((explode ls).filter (fun c => !(P c))) :=
+  fields_concat P ls
+
+/-- Original miscScript `LENGTH_FIELDS`: the same statement as the tagged
+    `fields_length`, restated for the miscScript copy of the theorem. -/
+@[hol "cakeml/misc/miscScript.sml" "LENGTH_FIELDS"]
+theorem length_fields (ls : MlString) (P : HolChar → Bool) :
+    (fields P ls).length = ((explode ls).filter (fun c => P c)).length + 1 :=
+  fields_length P ls
+
 /-- Original `fields_alt_aux_def`: split at the separators, tracking the field
 start `i` and the scan position `j`. -/
 @[hol "cakeml/basis/pure/mlstringScript.sml" "fields_alt_aux_def"]

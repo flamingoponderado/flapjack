@@ -1,3 +1,5 @@
 least_from_thm_typed=least_from (P :num -> bool) (n :num) = if P n then n else least_from P (n + (1 :num))
 SUC_LEAST_typed=∀(x :num). (P :num -> bool) x ⇒ SUC ($LEAST P) = LEAST(x :num). (0 :num) < x ∧ P (PRE x)
 find_index_LEAST_EL_typed=∀(ls :α list) (x :α) (n :num). find_index x ls n = if MEM x ls then SOME (n + LEAST(n :num). x = ls❲n❳) else (NONE :num option)
+CONCAT_FIELDS_typed=∀(ls :string). CONCAT (FIELDS (P :char -> bool) ls) = FILTER ($¬ ∘ P) ls
+LENGTH_FIELDS_typed=∀(ls :string). LENGTH (FIELDS (P :char -> bool) ls) = STRLEN (FILTER P ls) + (1 :num)

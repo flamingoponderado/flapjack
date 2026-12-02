@@ -20,3 +20,5 @@ fun emit label name =
 val _ = emit "least_from_thm_typed" "least_from_thm";
 val _ = emit "SUC_LEAST_typed" "SUC_LEAST";
 val _ = emit "find_index_LEAST_EL_typed" "find_index_LEAST_EL";
+val _ = emit "CONCAT_FIELDS_typed" "CONCAT_FIELDS";
+val _ = emit "LENGTH_FIELDS_typed" "LENGTH_FIELDS";

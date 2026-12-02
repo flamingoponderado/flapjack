@@ -13397,6 +13397,6 @@ run_probe repl_types_type_v_invert_typed_probeScript.sml repl_types_type_v_inver
 
 # Typed source typing for misc's least_from_thm.
 run_probe misc_least_from_typed_probeScript.sml misc_least_from_typed_probe.out \
-  least_from_thm_typed SUC_LEAST_typed find_index_LEAST_EL_typed \
+  least_from_thm_typed SUC_LEAST_typed find_index_LEAST_EL_typed CONCAT_FIELDS_typed LENGTH_FIELDS_typed \
   "$cake_dir/misc/miscScript.sml" \
   "$cake_dir/misc"
