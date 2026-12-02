@@ -11402,6 +11402,12 @@ run_probe misc_alookup_typed_probeScript.sml misc_alookup_typed_probe.out \
   "$cake_dir/misc/miscScript.sml" \
   "$cake_dir/misc"
 
+# Typed source typing for misc's FOLDR_transitive_property.
+run_probe misc_foldr_typed_probeScript.sml misc_foldr_typed_probe.out \
+  FOLDR_transitive_property_typed \
+  "$cake_dir/misc/miscScript.sml" \
+  "$cake_dir/misc"
+
 # Typed source typing for clos_known's val_approx/globalOpt datatypes and the
 # isGlobal/gO_destApx helpers.
 run_probe clos_known_typed_probeScript.sml clos_known_typed_probe.out \

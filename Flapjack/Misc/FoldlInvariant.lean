@@ -62,4 +62,29 @@ theorem foldl_invariant_rest {α β : Type} [Nonempty α] (P : List α → β �
       have := hstep x (n + 1) ⟨hlen, by simpa using hn.2⟩
       simpa [holEl_cons_succ] using this
 
+/-- Original `FOLDR_transitive_property` (`miscScript.sml:1616-1628`): if `P`
+holds of the empty suffix and every step from a shorter suffix preserves it,
+then `P` holds of the whole list folded from the right. HOL's `bool`-valued `P`
+is kept as a `Bool` predicate, so the hypotheses state `P ... = true`; the single
+HOL conjunction premise stays one hypothesis. `EL` is the reviewed `holEl`
+rendering of HOL's total `EL`, so `α` carries its `Nonempty` instance. -/
+@[hol "cakeml/misc/miscScript.sml" "FOLDR_transitive_property"
+  (total_function_inhabitants := [α])]
+theorem foldrTransitiveProperty {α β : Type} [Nonempty α]
+    (P : List α → β → Bool) (ls : List α) (f : α → β → β) (a : β)
+    (h : P [] a = true ∧ ∀ n b, n < ls.length ∧ P (ls.drop (n + 1)) b = true →
+      P (ls.drop n) (f (holEl n ls) b) = true) :
+    P ls (ls.foldr f a) = true := by
+  induction ls generalizing a with
+  | nil => exact h.1
+  | cons x xs ih =>
+    obtain ⟨hbase, hstep⟩ := h
+    have ihx : P xs (xs.foldr f a) = true := by
+      refine ih a ⟨hbase, ?_⟩
+      intro n b hn
+      have hnext := hstep (n + 1) b ⟨by simpa using hn.1, by simpa using hn.2⟩
+      simpa [holEl_cons_succ] using hnext
+    have hlast := hstep 0 (xs.foldr f a) ⟨by simp, ihx⟩
+    simpa [holEl, holHd] using hlast
+
 end Flapjack

@@ -1,0 +1,1 @@
+FOLDR_transitive_property_typed=∀(P :α list -> β -> bool) (ls :α list) (f :α -> β -> β) (a :β). P ([] :α list) a ∧ (∀(n :num) (a :β). n < LENGTH ls ∧ P (DROP (SUC n) ls) a ⇒ P (DROP n ls) (f ls❲n❳ a)) ⇒ P ls (FOLDR f a ls)
