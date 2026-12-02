@@ -192,4 +192,31 @@ theorem holALookup_reverse_cons_some {K V : Type} (key : K) (value : V)
   | none => simp
   | some w => simp
 
+/-- Original `ALOOKUP_ZIP_MAP_SND`: looking up a key in a zipped association
+list whose second components are mapped is the mapped lookup of the un-mapped
+list. HOL states the function equality `ALOOKUP (ZIP(l1,MAP f l2)) =
+OPTION_MAP f o ALOOKUP (ZIP(l1,l2))`; here `OPTION_MAP f o` is the pointwise
+function `fun k => (…).map f` and HOL's explicit (vacuous) `k` is kept with its
+independent type `γ` as `_key`. -/
+@[hol "HOL/src/finite_maps/alistScript.sml" "ALOOKUP_ZIP_MAP_SND"]
+theorem holALookup_zip_map_snd {α β γ δ : Type} (l1 : List α) (l2 : List β)
+    (_key : γ) (f : β → δ) (hlen : l1.length = l2.length) :
+    holALookup (l1.zip (l2.map f)) = (fun k => (holALookup (l1.zip l2) k).map f) := by
+  classical
+  funext k
+  induction l1 generalizing l2 with
+  | nil =>
+    cases l2 with
+    | nil => rfl
+    | cons _ _ => simp at hlen
+  | cons a l1 ih =>
+    cases l2 with
+    | nil => simp at hlen
+    | cons b l2 =>
+      simp only [List.zip_cons_cons, List.map_cons, holALookup]
+      by_cases hk : k = a
+      · simp [hk]
+      · simp only [hk, if_false]
+        exact ih l2 (by simpa using hlen)
+
 end Flapjack
