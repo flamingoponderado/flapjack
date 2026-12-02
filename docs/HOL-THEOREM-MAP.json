@@ -73444,6 +73444,55 @@
     "reviewer": "flapjack-sol3 full source/type comparison2026-10-02 bead7xyb: original source311/359/370 complete 9-conjunct statement, all original free variables, register Nat/binop/positive-width arithmetic/word/native nine-field state carriers retained. Native Arithmetic source bodies compared to asmSem24-129; field order and original failure behavior unchanged. No extra premise, carrier restriction, missing conclusion, simulation or target-result assumption. HOL boolean equivalences are Lean Bool equalities; word/state/function/set fields retain equality. Fresh original15-row capture comprises three full statements/types and nine actual observations covering every arithmetic constructor, failing shift/div/longdiv and PC update. Generic theorem proofs kernel checked; native fixtures exercise failure changes while fields remain preserved and derive arbitrary-operation domain preservation from theorem. Only words_as_type_indexed_bitvec convention applies; no FP real rendering or total LOG2/HD/EL assumption. Whole ASM dispatcher, RTC invariants and compiler correctness remain unfinished."
   },
 {
+    "lean_path": "Flapjack/Compiler/Encoders/AsmProps/MemDomain.lean",
+    "lean_name": "memOp_outside_mem_domain",
+    "hol_path": "cakeml/compiler/encoders/asm/asmPropsScript.sml",
+    "hol_name": "mem_op_outside_mem_domain",
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "Source comparison with the typed capture mem_op_outside_mem_domain_typed (scripts/hol-probes/asm_props_mem_domain_typed_probe.out): ∀(m :memop) (n :num) (a :α addr) (s :α asm_state) (x :α word). x ∉ s.mem_domain ∧ ¬(mem_op m n a s).failed ⇒ (mem_op m n a s).mem x = s.mem x. Lean keeps the explicit HOL quantifier order m, n, a, s, x and keeps the single conjunction premise as one hypothesis. mem_domain membership is the predicate field memDomain, mem_op is the reviewed memOp over HolMemop, and the word carrier is the positive-width BitVec width of AsmState/HolAddr. The proof cases the eight memop constructors: loads never write memory, stores use the reviewed write_mem_word_mem_eq outside the domain. No other hypothesis or conclusion is changed."
+  },
+{
+    "lean_path": "Flapjack/Compiler/Encoders/AsmProps/MemDomain.lean",
+    "lean_name": "instUpd_outside_mem_domain",
+    "hol_path": "cakeml/compiler/encoders/asm/asmPropsScript.sml",
+    "hol_name": "inst_outside_mem_domain",
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "words_as_type_indexed_bitvec": true,
+    "inherits_reals_as_rational_cuts": true,
+    "reviewer": "Source comparison with the typed capture inst_outside_mem_domain_typed (scripts/hol-probes/asm_props_mem_domain_typed_probe.out): ∀(i :α inst). (x :α word) ∉ (s :α asm_state).mem_domain ∧ ¬(inst i s).failed ⇒ (inst i s).mem x = s.mem x. HOL quantifies only i explicitly; the free variables x and s follow it in their source order, so Lean binds i, then x, then s. The single conjunction premise stays one hypothesis. inst is the reviewed instUpd over HolInst; the arithmetic and FP branches use the Flapjack helpers arithUpd_mem and fpUpd_mem, and the memory branch uses the reviewed mem_op_outside_mem_domain port. Because instUpd reaches fpUpd, inherits_reals_as_rational_cuts records the inherited IEEE real rendering assumption of SOUNDNESS item 8."
+  },
+{
+    "lean_path": "Flapjack/Compiler/Encoders/AsmProps/MemDomain.lean",
+    "lean_name": "asmUpd_outside_mem_domain",
+    "hol_path": "cakeml/compiler/encoders/asm/asmPropsScript.sml",
+    "hol_name": "asm_outside_mem_domain",
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "words_as_type_indexed_bitvec": true,
+    "inherits_reals_as_rational_cuts": true,
+    "reviewer": "Source comparison with the typed capture asm_outside_mem_domain_typed (scripts/hol-probes/asm_props_mem_domain_typed_probe.out): ∀(i :α asm) (p :α word) (s :α asm_state) (x :α word). x ∉ s.mem_domain ∧ ¬(asm i p s).failed ⇒ (asm i p s).mem x = s.mem x. Lean keeps the explicit quantifier order i, p, s, x and the single conjunction premise as one hypothesis; HOL's asm is the reviewed asmUpd. The proof cases the six asm constructors, using inst_upd_outside_mem_domain for the Inst branch and unfolding upd_pc, jump_to_offset, upd_reg and assert for the rest. inherits_reals_as_rational_cuts records the inherited IEEE real rendering of fpUpd reached through asmUpd."
+  },
+{
+    "lean_path": "Flapjack/Compiler/Encoders/AsmProps/MemDomain.lean",
+    "lean_name": "asmStep_outside_mem_domain",
+    "hol_path": "cakeml/compiler/encoders/asm/asmPropsScript.sml",
+    "hol_name": "asm_step_outside_mem_domain",
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "words_as_type_indexed_bitvec": true,
+    "inherits_reals_as_rational_cuts": true,
+    "reviewer": "Source comparison with the typed capture asm_step_outside_mem_domain_typed (scripts/hol-probes/asm_props_mem_domain_typed_probe.out): asm_step (c) (s1) (i) (s2) ⇒ ∀(x). x ∉ s1.mem_domain ⇒ s2.mem x = s1.mem x. HOL quantifies only x explicitly, so Lean binds the explicit quantifier x first and then the free variables c, s1, i, s2 in their source order, with the asm_step premise as one hypothesis and the domain condition after it. asm_step is the reviewed asmStep; the proof reads its fifth conjunct (asmUpd ... = s2) and applies asm_outside_mem_domain. inherits_reals_as_rational_cuts records the inherited IEEE real rendering of fpUpd."
+  },
+{
+    "lean_path": "Flapjack/Compiler/Encoders/AsmProps/MemDomain.lean",
+    "lean_name": "rtcAsmStepOutsideMemDomain",
+    "hol_path": "cakeml/compiler/encoders/asm/asmPropsScript.sml",
+    "hol_name": "RTC_asm_step_outside_mem_domain",
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "words_as_type_indexed_bitvec": true,
+    "inherits_reals_as_rational_cuts": true,
+    "reviewer": "Source comparison with the typed capture RTC_asm_step_outside_mem_domain_typed (scripts/hol-probes/asm_props_mem_domain_typed_probe.out): ∀(s1) (s2). (λs1 s2. ∃i. asm_step c s1 i s2)꙳ s1 s2 ⇒ ∀(a). a ∉ s1.mem_domain ⇒ s2.mem a = s1.mem a. HOL quantifies s1, s2 and a explicitly and leaves c free, so Lean binds s1 and s2 first, then the free c, then the RTC premise as one hypothesis, then a and the domain condition. HOL's RTC is Relation.ReflTransGen over the same one-step relation. The proof carries memory-domain invariance along the run (asm_consts through asmStep_memDomain) and applies asm_step_outside_mem_domain at each step. inherits_reals_as_rational_cuts records the inherited IEEE real rendering of fpUpd."
+  },
+{
     "lean_path": "Flapjack/Compiler/Encoders/AsmProps/Deterministic.lean",
     "lean_name": "asmStep_deterministic",
     "hol_path": "cakeml/compiler/encoders/asm/asmPropsScript.sml",

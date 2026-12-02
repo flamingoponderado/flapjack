@@ -1,0 +1,5 @@
+mem_op_outside_mem_domain_typed=∀(m :memop) (n :num) (a :α addr) (s :α asm_state) (x :α word). x ∉ s.mem_domain ∧ ¬(mem_op m n a s).failed ⇒ (mem_op m n a s).mem x = s.mem x
+inst_outside_mem_domain_typed=∀(i :α inst). (x :α word) ∉ (s :α asm_state).mem_domain ∧ ¬(inst i s).failed ⇒ (inst i s).mem x = s.mem x
+asm_outside_mem_domain_typed=∀(i :α asm) (p :α word) (s :α asm_state) (x :α word). x ∉ s.mem_domain ∧ ¬(asm i p s).failed ⇒ (asm i p s).mem x = s.mem x
+asm_step_outside_mem_domain_typed=asm_step (c :α asm_config) (s1 :α asm_state) (i :α asm) (s2 :α asm_state) ⇒ ∀(x :α word). x ∉ s1.mem_domain ⇒ s2.mem x = s1.mem x
+RTC_asm_step_outside_mem_domain_typed=∀(s1 :α asm_state) (s2 :α asm_state). (λ(s1 :α asm_state) (s2 :α asm_state). ∃(i :α asm). asm_step (c :α asm_config) s1 i s2)꙳ s1 s2 ⇒ ∀(a :α word). a ∉ s1.mem_domain ⇒ s2.mem a = s1.mem a
