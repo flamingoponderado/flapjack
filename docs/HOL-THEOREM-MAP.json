@@ -81757,6 +81757,30 @@
   },
 {
     "hol_path": "cakeml/pancake/pan_simpScript.sml",
+    "hol_name": "seq_assoc_pmatch",
+    "lean_path": "Flapjack/Pancake/PanSimp.lean",
+    "lean_name": "seqAssocHOL_pmatch",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared seq_assoc_pmatch_typed (scripts/hol-probes/pan_simp_defs_typed_probe.out): the binders p, prog keep HOL's order. All nine arms match: Skip returns the prefix, Dec/If/While/DecCall wrap the recursed body in SmartSeq, Seq threads the prefix through both halves, Call rebuilds the return type through the same three-way case, Annot returns the prefix, and the fallback applies SmartSeq."
+  },
+{
+    "hol_path": "cakeml/pancake/pan_simpScript.sml",
+    "hol_name": "ret_to_tail_pmatch",
+    "lean_path": "Flapjack/Pancake/PanSimp.lean",
+    "lean_name": "retToTailHOL_pmatch",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared ret_to_tail_pmatch_typed (scripts/hol-probes/pan_simp_defs_typed_probe.out): the binder p is kept. All arms match: Skip, Dec, the Seq arm through seq_call_ret, If, While, the Call arm with the same three-way return-type case, DecCall, and the identity fallback."
+  },
+{
+    "hol_path": "cakeml/pancake/pan_simpScript.sml",
+    "hol_name": "compile_prog_pmatch",
+    "lean_path": "Flapjack/Pancake/PanSimp.lean",
+    "lean_name": "panSimpDeclsHOL_pmatch",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared compile_prog_pmatch_typed (scripts/hol-probes/pan_simp_defs_typed_probe.out): the free program list is bound explicitly, and the statement says the result is the map over it of a match that compiles each Function body and leaves every other declaration alone, exactly as HOL's MAP of the PMATCH."
+  },
+{
+    "hol_path": "cakeml/pancake/pan_simpScript.sml",
     "hol_name": "SmartSeq_def",
     "lean_path": "Flapjack/Pancake/PanSimp.lean",
     "lean_name": "smartSeqHOL",

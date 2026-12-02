@@ -13067,6 +13067,7 @@ run_probe loop_lang_defs_typed_probeScript.sml loop_lang_defs_typed_probe.out \
 
 run_probe pan_simp_defs_typed_probeScript.sml pan_simp_defs_typed_probe.out \
   seq_assoc_def_typed seq_call_ret_def_typed ret_to_tail_def_typed \
+  seq_assoc_pmatch_typed ret_to_tail_pmatch_typed compile_prog_pmatch_typed \
   "$cake_dir/pancake/pan_simpScript.sml" "$cake_dir/pancake"
 
 run_probe loop_sem_defs_typed_probeScript.sml loop_sem_defs_typed_probe.out \

@@ -1326,7 +1326,7 @@
     {"bytes": 56, "out": "pan_sh_mem_store_probe.out", "rows": 2, "sha256": "19274bae058db4facb6c7bb218d92924608c31fbd5f7e5f40015613947ee540e"},
     {"bytes": 58, "out": "pan_shape_of_probe.out", "rows": 3, "sha256": "f35fc544576dcbc4b3d1425049b137c57d91e4caf5a53974f66bc818f2efbb06"},
     {"bytes": 57, "out": "pan_simp_compile_probe.out", "rows": 3, "sha256": "708dacc3619cc46ad86d4235939dd5b298634a2bc3671437474baf80ed0d9a80"},
-    {"bytes": 12807, "out": "pan_simp_defs_typed_probe.out", "rows": 3, "sha256": "c009b5c8a1038da6460ea4a69dd8a527d09f8cfffe208b5314b0c625aaa0bc2a"},
+    {"bytes": 17626, "out": "pan_simp_defs_typed_probe.out", "rows": 6, "sha256": "74c39449c59199c790efdcd929c4f9ffb74aaaf337975e08afbf90fb907dd0a9"},
     {"bytes": 3520, "out": "pan_simp_semantics_statement_probe.out", "rows": 11, "sha256": "0ff7532c92695be4ddc283e20ed413e86a457c726925ebd5a23872134782b9d9"},
     {"bytes": 1455, "out": "pan_simp_validity_probe.out", "rows": 4, "sha256": "d1a1dbc25e9483e0871b2d6f91cdeb3fb8460b5408a2d9c7098b37d6820d4364"},
     {"bytes": 687, "out": "pan_source_entry_word_probe.out", "rows": 2, "sha256": "007079f25718e8beaf06234f8e331617b3643abcebf87249c08d7a0f5da16f89"},
