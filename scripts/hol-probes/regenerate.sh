@@ -11371,6 +11371,15 @@ run_probe stack_sem_typed_probeScript.sml stack_sem_typed_probe.out \
   "$cake_dir/compiler/backend/semantics/stackSemScript.sml" \
   "$cake_dir/compiler/backend/semantics"
 
+# Typed source typing for the four small stackSem helpers unset_var, read_stack,
+# read_stack_space and STOP (their stackSem state has `regs`, unlike the wordSem
+# capture of the same names).
+run_probe stack_sem_helpers_typed_probeScript.sml stack_sem_helpers_typed_probe.out \
+  stack_sem_unset_var_def_typed stack_sem_read_stack_def_typed \
+  stack_sem_read_stack_space_def_typed stack_sem_STOP_def_typed \
+  "$cake_dir/compiler/backend/semantics/stackSemScript.sml" \
+  "$cake_dir/compiler/backend/semantics"
+
 run_probe target_sem_typed_probeScript.sml target_sem_typed_probe.out \
   apply_oracle_def_typed encoded_bytes_in_mem_def_typed evaluate_def_typed read_ffi_bytearray_def_typed read_ffi_bytearrays_def_typed good_init_state_def_typed start_pc_ok_def_typed ccache_interfer_ok_def_typed \
   ffi_interfer_ok_def_typed code_loaded_def_typed get_reg_value_def_typed target_configured_def_typed machine_sem_def_typed is_valid_mapped_read_def_typed is_valid_mapped_write_def_typed mmio_pcs_min_index_def_typed \

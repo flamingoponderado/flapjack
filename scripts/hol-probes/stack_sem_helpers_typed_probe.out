@@ -1,0 +1,4 @@
+stack_sem_unset_var_def_typed=∀(v :num) (s :(α, γ, 'ffi) state). unset_var v s = s with regs := s.regs \\ v
+stack_sem_read_stack_def_typed=∀(s :(α, β, γ) state). read_stack s = s.stack
+stack_sem_read_stack_space_def_typed=∀(s :(α, β, γ) state). read_stack_space s = s.stack_space
+stack_sem_STOP_def_typed=∀(x :α). STOP x = x

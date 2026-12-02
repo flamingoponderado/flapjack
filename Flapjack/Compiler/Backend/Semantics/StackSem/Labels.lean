@@ -88,6 +88,11 @@ def locCheckExact {width : Nat} [NeZero width]
   (labels.2 = 0 ∧ sptMem labels.1 code) ∨
     ∃ key program, sptLookup key code = some program ∧ getLabelsExact program labels
 
+/-- HOL `STOP_def` (`stackSemScript.sml:663`): the polymorphic identity
+    placeholder used as a program no-op wrapper. -/
+@[hol "cakeml/compiler/backend/semantics/stackSemScript.sml" "STOP_def"]
+def stackStop {α : Type} (x : α) : α := x
+
 end Flapjack.StackSem
 
 namespace Flapjack.StackSemLabels

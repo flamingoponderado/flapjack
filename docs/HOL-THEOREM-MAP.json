@@ -40039,6 +40039,56 @@
     "reviewer": "flapjack-luna-b source comparison (2026-09-30; y19g.4), stackSemScript176-179: update regs at numerical key using canonical equality-based FUPDATE; other fields unchanged. Accepted imported StackSemStateFiniteExact owner, canonical same-module roundtrip re-export; positive word dimension, C/F Type0. No extra semantic premise, local carrier shadow, evaluator or production routing claim. Coordinator review required."
   },
 {
+    "lean_path": "Flapjack/Compiler/Backend/Semantics/StackSem/StateOps.lean",
+    "lean_name": "unsetVar",
+    "hol_path": "cakeml/compiler/backend/semantics/stackSemScript.sml",
+    "hol_name": "unset_var_def",
+    "statement_status": "reviewed_fmap_as_finite_support_words_as_type_indexed_bitvec",
+    "fmap_as_finite_support": [
+      "regs",
+      "fpRegs",
+      "store"
+    ],
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "Source comparison with the original stackSemScript.sml:725-727 `unset_var v (s:('a,'c,'ffi) stackSem$state) = s with regs := s.regs \\ v`, the domain subtraction of key v from the register map with every other field unchanged. Lean unsetVar keeps the binder order v, s and renders `s.regs \\ v` as s.regs.eraseEq v (HolFiniteMapExact domain subtraction, FDOMSUB_HOL); all other fields are preserved by the record update. Accepted imported StackSemStateFiniteExact owner with the canonical same-module roundtrip re-export; positive word dimension, C/F Type0. No extra premise, local carrier shadow, evaluator or production routing claim."
+  },
+{
+    "lean_path": "Flapjack/Compiler/Backend/Semantics/StackSem/StateOps.lean",
+    "lean_name": "readStack",
+    "hol_path": "cakeml/compiler/backend/semantics/stackSemScript.sml",
+    "hol_name": "read_stack_def",
+    "statement_status": "reviewed_fmap_as_finite_support_words_as_type_indexed_bitvec",
+    "fmap_as_finite_support": [
+      "regs",
+      "fpRegs",
+      "store"
+    ],
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "Source comparison with the original stackSemScript.sml:1144-1146 `read_stack s = (s:('a,'b,'c) stackSem$state).stack`, a plain projection of the stack field (List of WordLocW). Lean readStack keeps the same projection s.stack on the accepted imported StackSemStateFiniteExact owner with the canonical same-module roundtrip re-export; positive word dimension, C/F Type0. No extra premise, local carrier shadow, evaluator or production routing claim."
+  },
+{
+    "lean_path": "Flapjack/Compiler/Backend/Semantics/StackSem/StateOps.lean",
+    "lean_name": "readStackSpace",
+    "hol_path": "cakeml/compiler/backend/semantics/stackSemScript.sml",
+    "hol_name": "read_stack_space_def",
+    "statement_status": "reviewed_fmap_as_finite_support_words_as_type_indexed_bitvec",
+    "fmap_as_finite_support": [
+      "regs",
+      "fpRegs",
+      "store"
+    ],
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "Source comparison with the original stackSemScript.sml:1148-1150 `read_stack_space s = (s:('a,'b,'c) stackSem$state).stack_space`, a plain projection of the numeric stack_space field. Lean readStackSpace keeps the same projection s.stackSpace on the accepted imported StackSemStateFiniteExact owner with the canonical same-module roundtrip re-export; positive word dimension, C/F Type0. No extra premise, local carrier shadow, evaluator or production routing claim."
+  },
+{
+    "lean_path": "Flapjack/Compiler/Backend/Semantics/StackSem/Labels.lean",
+    "lean_name": "stackStop",
+    "hol_path": "cakeml/compiler/backend/semantics/stackSemScript.sml",
+    "hol_name": "STOP_def",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the original stackSemScript.sml:663-665 `STOP x = x`, the fully polymorphic identity placeholder used as a program no-op wrapper (`evaluate (STOP (Loop c1), dec_clock s1)`). Lean stackStop keeps the same polymorphic identity `stackStop x = x`; no carrier, qualifier or premise is involved."
+  },
+{
     "hol_path": "cakeml/compiler/backend/semantics/stackSemScript.sml",
     "hol_name": "copy_words_def",
     "lean_path": "Flapjack/Compiler/Backend/Semantics/StackSem/StoreConsts.lean",
