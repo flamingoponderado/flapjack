@@ -41,3 +41,6 @@ val _ = dt_label "val_approx_typed" "val_approx";
 val _ = dt_label "globalOpt_typed" "globalOpt";
 val _ = emit "isGlobal_def_typed" "isGlobal_def";
 val _ = emit "gO_destApx_def_typed" "gO_destApx_def";
+val _ = emit "merge_tup_def_typed" "merge_tup_def";
+val _ = emit "merge_alt_typed" "merge_alt";
+val _ = emit "isGlobal_pmatch_typed" "isGlobal_pmatch";

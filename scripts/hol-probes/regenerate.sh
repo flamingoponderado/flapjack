@@ -11399,6 +11399,7 @@ run_probe lexer_impl_typed_probeScript.sml lexer_impl_typed_probe.out \
 # isGlobal/gO_destApx helpers.
 run_probe clos_known_typed_probeScript.sml clos_known_typed_probe.out \
   val_approx_typed globalOpt_typed isGlobal_def_typed gO_destApx_def_typed \
+  merge_tup_def_typed merge_alt_typed isGlobal_pmatch_typed \
   "$cake_dir/compiler/backend/clos_knownScript.sml" \
   "$cake_dir/compiler/backend"
 

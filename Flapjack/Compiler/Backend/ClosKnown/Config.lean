@@ -40,6 +40,14 @@ def isGlobal : ClosLang.Op → Bool
   | .globOp (.global _) => true
   | _ => false
 
+/-- Original `isGlobal_pmatch`: the same truth table written as a pattern match.
+In Lean the match is definitionally `isGlobal`, so this is `rfl`. -/
+@[hol "cakeml/compiler/backend/clos_knownScript.sml" "isGlobal_pmatch"]
+theorem isGlobal_pmatch (op : ClosLang.Op) :
+    isGlobal op = (match op with
+      | .globOp (.global _) => true
+      | _ => false) := rfl
+
 /-- Original `gO_destApx_def`: an integer approximation is a `gO_Int`, an empty
 tuple is a `gO_NullTuple` at its tag, and everything else is `gO_None`. -/
 @[hol "cakeml/compiler/backend/clos_knownScript.sml" "gO_destApx_def"]

@@ -27808,6 +27808,30 @@
     "reviewer": "Source comparison with gO_destApx_def_typed (scripts/hol-probes/clos_known_typed_probe.out): HOL `gO_destApx (Int i) = gO_Int i`, `gO_destApx (Tuple tag args) = if NULL args then gO_NullTuple tag else gO_None`, and every other constructor (ClosNoInline, Clos, Other, Impossible) yields `gO_None`. Lean gODestApx keeps the same clauses over ValApprox/GlobalOpt; `NULL args` is `args.isEmpty`, and HOL `int` is Lean `Int`. No hypothesis is added."
   },
 {
+    "lean_path": "Flapjack/Compiler/Backend/ClosKnown/Merge.lean",
+    "lean_name": "mergeTup",
+    "hol_path": "cakeml/compiler/backend/clos_knownScript.sml",
+    "hol_name": "merge_tup_def",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with merge_tup_def_typed (scripts/hol-probes/clos_known_typed_probe.out): HOL's source clauses are, in order, `(Impossible,y) = y`, `(x,Impossible) = x`, `(Tuple tg1 xs, Tuple tg2 ys) = if LENGTH xs = LENGTH ys ∧ tg1 = tg2 then Tuple tg1 (MAP merge_tup (ZIP (xs,ys))) else Other`, the ClosNoInline/Clos/Int clauses with the same equality guards, and `(_,_) = Other`. Lean mergeTup keeps those clauses in the same source order over ValApprox, with `MAP merge_tup (ZIP (xs,ys))` rendered by the private helper mergeTupZip (a `ZIP`-style pairwise map, truncating at the shorter list) and the same equality guards. No hypothesis is added."
+  },
+{
+    "lean_path": "Flapjack/Compiler/Backend/ClosKnown/Merge.lean",
+    "lean_name": "mergeAlt",
+    "hol_path": "cakeml/compiler/backend/clos_knownScript.sml",
+    "hol_name": "merge_alt",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with merge_alt_typed (scripts/hol-probes/clos_known_typed_probe.out): HOL `∀(x :val_approx) (y :val_approx). merge x y = merge_tup (x,y)`. Lean mergeAlt keeps the binder order x, y and states mergeHOL x y = mergeTup (x, y). Proof: the mutual induction principle of mergeHOL/mergeListHOL (HOL's `merge_ind`) with the two motives mergeHOL x y = mergeTup (x,y) and mergeListHOL xs ys = mergeTupZip xs ys; the tuple clause uses the list motive, which replaces HOL's MAP2_MAP/LIST_EQ/EL_ZIP reasoning. No hypothesis is added."
+  },
+{
+    "lean_path": "Flapjack/Compiler/Backend/ClosKnown/Config.lean",
+    "lean_name": "isGlobal_pmatch",
+    "hol_path": "cakeml/compiler/backend/clos_knownScript.sml",
+    "hol_name": "isGlobal_pmatch",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with isGlobal_pmatch_typed (scripts/hol-probes/clos_known_typed_probe.out): HOL `∀(op :op). isGlobal op ⇔ PMATCH op [GlobOp (Global _) => T | _ => F]`. Lean isGlobal_pmatch states the same equality over the reviewed ClosLang.Op carrier with HOL's `pmatch` rendered as the Lean `match` expression `.globOp (.global _) => true | _ => false`; since that match is definitionally `isGlobal`, the proof is `rfl`. No hypothesis is added."
+  },
+{
     "lean_path": "Flapjack/Compiler/Backend/ClosKnown/Config.lean",
     "lean_name": "decInlineFactor",
     "hol_path": "cakeml/compiler/backend/clos_knownScript.sml",
