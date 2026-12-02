@@ -11233,6 +11233,40 @@
 },
 {
   "hol_path": "cakeml/compiler/backend/gc/gc_sharedScript.sml",
+  "hol_name": "heap_map_APPEND",
+  "lean_path": "Flapjack/Compiler/Backend/GcShared/HeapMap/Span.lean",
+  "lean_name": "heapMap_append",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["heapMap"],
+  "reviewer": "Compared heap_map_APPEND_typed: the appended heap's forwarding map is the left-biased FUNION of the two parts, with the second map based at the first heap's length; binders are xs, n, ys in source order and both heap payload types are independent. The imported reviewed heapMap producer has its canonical lookup witness."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gc_sharedScript.sml",
+  "hol_name": "FDOM_heap_map",
+  "lean_path": "Flapjack/Compiler/Backend/GcShared/HeapMap/Span.lean",
+  "lean_name": "fdom_heapMap",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": ["heapMap"],
+  "reviewer": "Compared FDOM_heap_map_typed: the exported statement is the Q.SPECL xs 0 specialization, so the heap end offset heap_length xs is absent from the zero-based forwarding map's domain, with independent heap payload types. The imported reviewed heapMap producer has its canonical lookup witness."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gc_sharedScript.sml",
+  "hol_name": "FINITE_heap_addresses",
+  "lean_path": "Flapjack/Compiler/Backend/GcShared/HeapMap/Span.lean",
+  "lean_name": "finite_heapAddresses",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared FINITE_heap_addresses_typed: every heap's starting-address set is finite for an arbitrary base, with the two heap payload types independent; Set.Finite renders HOL FINITE."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gc_sharedScript.sml",
+  "hol_name": "CARD_heap_addresses",
+  "lean_path": "Flapjack/Compiler/Backend/GcShared/HeapMap/Span.lean",
+  "lean_name": "card_heapAddresses",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared CARD_heap_addresses_typed: the starting-address set has exactly LENGTH xs elements for an arbitrary base, with the two heap payload types independent; Set.ncard renders HOL CARD."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gc_sharedScript.sml",
   "hol_name": "IN_heap_map_IMP",
   "lean_path": "Flapjack/Compiler/Backend/GcShared/HeapMap/Properties.lean",
   "lean_name": "in_heapMap_imp",

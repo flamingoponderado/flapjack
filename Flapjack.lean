@@ -516,6 +516,7 @@ import Flapjack.Compiler.Backend.GenGcPartial.Proofs.Invariants
 import Flapjack.Compiler.Backend.GenGcPartial.Proofs.Progress
 import Flapjack.Compiler.Backend.GenGcPartial.Proofs.Simulation
 import Flapjack.Compiler.Backend.GcShared.HeapLookupFacts
+import Flapjack.Compiler.Backend.GcShared.HeapMap.Span
 import Flapjack.Compiler.Backend.GcShared.Reachability
 import Flapjack.Compiler.Backend.DataToWord.Proofs.Memory.Reachability
 import Flapjack.Compiler.Backend.GcCombined.Collector

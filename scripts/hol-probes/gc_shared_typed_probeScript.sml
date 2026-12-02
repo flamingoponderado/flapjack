@@ -109,3 +109,5 @@ val _ = emit "heap_split_APPEND_if_typed" "heap_split_APPEND_if";
 val _ = emit "heap_split_0_typed" "heap_split_0";
 val _ = emit "FINITE_heap_addresses_typed" "FINITE_heap_addresses";
 val _ = emit "CARD_heap_addresses_typed" "CARD_heap_addresses";
+val _ = emit "heap_map_APPEND_typed" "heap_map_APPEND";
+val _ = emit "FDOM_heap_map_typed" "FDOM_heap_map";
