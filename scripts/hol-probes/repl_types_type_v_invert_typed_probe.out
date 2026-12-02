@@ -1,0 +1,2 @@
+type_v_invert_strlit_typed=∀(n :num) (ct :stamp |-> mlstring list # t list # num) (tenv :num |-> store_t) (l :v) (ty :t). l = (Litv (StrLit (t :mlstring)) :v) ∧ type_v n ct tenv l ty ⇒ ty = Tstring
+type_v_invert_exn_typed=∀(n :num) (ct :stamp |-> mlstring list # t list # num) (tenv :num |-> store_t) (l :v) (ty :t). l = Conv (SOME (ExnStamp (s :num))) (ls :v list) ∧ ctMap_ok ct ∧ type_v n ct tenv l ty ⇒ ty = Tapp ([] :t list) Texn_num

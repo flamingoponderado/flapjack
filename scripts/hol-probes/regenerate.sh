@@ -13379,3 +13379,15 @@ run_probe repl_types_ref_lookup_typed_probeScript.sml repl_types_ref_lookup_type
   ref_lookup_ok_def_typed \
   "$cake_dir/compiler/repl/repl_typesScript.sml" \
   "$cake_dir/compiler/repl"
+
+# Typed source typing for repl_types' type_v_invert_strlit/type_v_invert_exn.
+run_probe repl_types_type_v_invert_typed_probeScript.sml repl_types_type_v_invert_typed_probe.out \
+  type_v_invert_strlit_typed type_v_invert_exn_typed \
+  "$cake_dir/compiler/repl/repl_typesScript.sml" \
+  "$cake_dir/compiler/repl"
+
+# Typed source typing for misc's least_from_thm.
+run_probe misc_least_from_typed_probeScript.sml misc_least_from_typed_probe.out \
+  least_from_thm_typed \
+  "$cake_dir/misc/miscScript.sml" \
+  "$cake_dir/misc"

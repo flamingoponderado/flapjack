@@ -20,8 +20,9 @@ HOL's unspecified value, as for the `ARB` completions elsewhere in the port.
 The two tagged rows are therefore `reviewed_exact` with this rendering recorded
 in the reviewer note (the same precedent used for the `HolLList` carrier).
 
-`leastFrom_thm` is ported but untagged: the pinned probe set carries no typed
-capture for it.
+`leastFrom_thm` is tagged `reviewed_exact` as well; its typed capture
+`least_from_thm_typed` records the same `num -> bool` predicate rendered as
+`Nat → Prop`.
 -/
 
 namespace Flapjack
@@ -56,10 +57,8 @@ theorem leastThm (P : Nat → Prop) : holLeast {x | P x} = leastFrom P 0 := by
   · rw [dif_neg h]
 
 /-- HOL `least_from_thm` (`miscScript.sml:982`): `least_from` is the recursion
-    `P n → n`, otherwise `least_from P (n+1)`.
-
-    Tag withheld: the pinned probe set has no typed capture for this
-    declaration, so no manifest row can be added. -/
+    `P n → n`, otherwise `least_from P (n+1)`. -/
+@[hol "cakeml/misc/miscScript.sml" "least_from_thm"]
 theorem leastFrom_thm (P : Nat → Prop) (n : Nat) :
     leastFrom P n = if P n then n else leastFrom P (n + 1) := by
   classical

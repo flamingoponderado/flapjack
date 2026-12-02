@@ -1,0 +1,1 @@
+least_from_thm_typed=least_from (P :num -> bool) (n :num) = if P n then n else least_from P (n + (1 :num))
