@@ -1112,6 +1112,7 @@ import Flapjack.Compiler.Backend.Semantics.ClosProps.ClockShift
 import Flapjack.Compiler.Backend.Semantics.ClosProps.CodeGrowth
 import Flapjack.Misc.SuccSet
 import Flapjack.Misc.SumCmp
+import Flapjack.Misc.SetRelation
 import Flapjack.Compiler.Backend.ClosCall.Proofs.InstallSimulation
 import Flapjack.Compiler.Backend.ClosCall.Proofs.CallsCorrect
 import Flapjack.Compiler.Backend.ClosCall.Proofs.Semantics

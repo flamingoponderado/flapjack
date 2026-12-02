@@ -1,0 +1,5 @@
+domain_def_typed=∀(r :α # β -> bool). (domain r :α -> bool) = {x | ∃(y :β). (x,y) ∈ r}
+range_def_typed=∀(r :β # α -> bool). (range r :α -> bool) = {y | ∃(x :β). (x,y) ∈ r}
+rrestrict_def_typed=∀(r :α # α -> bool) (s :α -> bool). rrestrict r s = {(x,y) | (x,y) ∈ r ∧ x ∈ s ∧ y ∈ s}
+domain_rrestrict_subset_typed=(domain (rrestrict (r :α # α -> bool) (s :α -> bool)) :α -> bool) ⊆ (domain r :α -> bool) ∩ s
+range_rrestrict_subset_typed=(range (rrestrict (r :α # α -> bool) (s :α -> bool)) :α -> bool) ⊆ (range r :α -> bool) ∩ s

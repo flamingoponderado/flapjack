@@ -11492,6 +11492,14 @@ run_probe misc_sum_cmp_probeScript.sml misc_sum_cmp_probe.out \
   "$cake_dir/misc/miscScript.sml" \
   "$cake_dir/misc"
 
+# Typed source typing for set_relation domain/range/rrestrict and the misc
+# lemmas that use them.
+run_probe misc_set_relation_probeScript.sml misc_set_relation_probe.out \
+  domain_def_typed range_def_typed rrestrict_def_typed \
+  domain_rrestrict_subset_typed range_rrestrict_subset_typed \
+  "$cake_dir/misc/miscScript.sml" \
+  "$cake_dir/misc"
+
 # Typed source typing for misc's token lemmas over tokensHOL.
 run_probe misc_tokens_typed_probeScript.sml misc_tokens_typed_probe.out \
   EVERY_TOKENS_typed TOKENS_unchanged_typed TOKENS_FLAT_MAP_SNOC_typed \
