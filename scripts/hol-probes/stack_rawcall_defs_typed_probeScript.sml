@@ -406,3 +406,5 @@ val _ = emit_exported "dest_case_def_typed" "dest_case_def";
 val _ = emit_exported "comp_top_def_typed" "comp_top_def";
 val _ = emit_exported "seq_stack_alloc_pmatch_typed" "seq_stack_alloc_pmatch";
 val _ = emit_exported "dest_case_pmatch_typed" "dest_case_pmatch";
+val _ = emit_exported "comp_pmatch_typed" "comp_pmatch";
+val _ = emit_exported "comp_top_pmatch_typed" "comp_top_pmatch";
