@@ -1,1 +1,2 @@
 least_from_thm_typed=least_from (P :num -> bool) (n :num) = if P n then n else least_from P (n + (1 :num))
+SUC_LEAST_typed=∀(x :num). (P :num -> bool) x ⇒ SUC ($LEAST P) = LEAST(x :num). (0 :num) < x ∧ P (PRE x)

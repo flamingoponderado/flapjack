@@ -18,3 +18,4 @@ fun emit label name =
   | SOME (th,_) => show label th;
 
 val _ = emit "least_from_thm_typed" "least_from_thm";
+val _ = emit "SUC_LEAST_typed" "SUC_LEAST";
