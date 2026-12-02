@@ -5,3 +5,5 @@ compile_def_typed=(∀(env :num list) (d :num). compile env d ([] :exp list) = (
 compile_exp_def_typed=∀(x :exp). compile_exp x = case compile ([] :num list) (0 :num) [x] of ([] :exp list) => (Var (0 :num) :exp) | y::v3 => y
 compile_sing_typed=(∀(n :num list) (d :num) (e :exp). compile n d [e] = [compile_sing n d e]) ∧ ∀(n :num list) (d :num) (e :exp list). compile_list n d e = compile n d e
 compile_exp_eq_typed=∀(x :exp). compile_exp x = compile_sing ([] :num list) (0 :num) x
+compile_length_typed=∀(n :num list) (d :num) (xs :exp list). LENGTH (compile n d xs) = LENGTH xs
+compile_HD_SING_typed=[HD (compile (n :num list) (d :num) [(x :exp)])] = compile n d [x]

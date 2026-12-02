@@ -16,3 +16,5 @@ val _ = show "compile_def_typed" bvi_letTheory.compile_def;
 val _ = show "compile_exp_def_typed" bvi_letTheory.compile_exp_def;
 val _ = show "compile_sing_typed" bvi_letTheory.compile_sing;
 val _ = show "compile_exp_eq_typed" bvi_letTheory.compile_exp_eq;
+val _ = show "compile_length_typed" bvi_letTheory.compile_length;
+val _ = show "compile_HD_SING_typed" bvi_letTheory.compile_HD_SING;

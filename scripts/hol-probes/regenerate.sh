@@ -390,7 +390,7 @@ run_probe clos_annotate_original_lemmas_probeScript.sml clos_annotate_original_l
   alt_free_LENGTH_LEMMA_typed alt_free_LENGTH_typed alt_free_SING_typed LENGTH_FST_alt_free_typed HD_FST_alt_free_typed alt_free_CONS_typed shift_LENGTH_LEMMA_typed shift_SING_typed shift_CONS_typed HD_shift_typed "$cake_dir/compiler/backend/clos_annotateScript.sml" "$cake_dir/compiler/backend"
 
 run_probe clos_mti_source_probeScript.sml clos_mti_source_probe.out \
-  collect_args_size_typed collect_args_more_typed collect_args_zero_typed exp3_size_append_typed collect_apps_more_typed collect_apps_size_typed "$cake_dir/compiler/backend/clos_mtiScript.sml" "$cake_dir/compiler/backend"
+  collect_args_size_typed collect_args_more_typed collect_args_zero_typed exp3_size_append_typed collect_apps_more_typed collect_apps_size_typed compile_nil_typed "$cake_dir/compiler/backend/clos_mtiScript.sml" "$cake_dir/compiler/backend"
 
 run_probe bvl_inline_source_probeScript.sml bvl_inline_source_probe.out \
   is_small_eq_typed must_inline_eq_typed tick_inline_all_eq_typed LENGTH_tick_inline_typed HD_tick_inline_typed LENGTH_remove_ticks_typed remove_ticks_SING_typed let_op_sing_eq_typed "$cake_dir/compiler/backend/bvl_inlineScript.sml" "$cake_dir/compiler/backend"
@@ -10153,6 +10153,7 @@ run_probe bvl_handle_compile_correct_probeScript.sml bvl_handle_compile_correct_
 run_probe bvi_let_helpers_probeScript.sml bvi_let_helpers_probe.out \
   extract_def_typed extract_list_def_typed delete_var_def_typed \
   compile_def_typed compile_exp_def_typed compile_sing_typed compile_exp_eq_typed \
+  compile_length_typed compile_HD_SING_typed \
   "$cake_dir/compiler/backend/bvi_letScript.sml" \
   "$cake_dir/compiler/backend"
 

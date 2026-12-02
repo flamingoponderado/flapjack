@@ -476,6 +476,11 @@ theorem compile_eq_nil (enabled : Bool) (maxApp : Nat) (program : List Exp) :
     compile enabled maxApp program = [] ↔ program = [] := by
   cases enabled <;> simp [compile, introList]
 
+/-- Multi-argument compilation of the empty program is empty. -/
+@[hol "cakeml/compiler/backend/clos_mtiScript.sml" "compile_nil"]
+theorem compile_nil (enabled : Bool) (maxApp : Nat) : compile enabled maxApp [] = [] :=
+  (compile_eq_nil enabled maxApp []).2 rfl
+
 /-- Multi-argument introduction returns an empty list exactly for an empty input. -/
 @[hol "cakeml/compiler/backend/proofs/clos_mtiProofScript.sml" "intro_multi_EQ_NIL"]
 theorem introList_eq_nil (maxApp : Nat) (program : List Exp) :
