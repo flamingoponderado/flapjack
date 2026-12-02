@@ -1,0 +1,1 @@
+sum_cmp_def_typed=∀(c1 :α -> β -> ordering) (c2 :γ -> δ -> ordering) (x1 :α + γ) (x2 :β + δ). sum_cmp c1 c2 x1 x2 = case x1 of (INL n1 :α + γ) => (case x2 of (INL n2 :β + δ) => c1 n1 n2 | (INR v1 :β + δ) => Less) | (INR n1' :α + γ) => case x2 of (INL v :β + δ) => Greater | (INR n2 :β + δ) => c2 n1' n2

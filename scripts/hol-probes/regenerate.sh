@@ -11486,6 +11486,12 @@ run_probe misc_foldr_typed_probeScript.sml misc_foldr_typed_probe.out \
   "$cake_dir/misc/miscScript.sml" \
   "$cake_dir/misc"
 
+# Typed source typing for misc's sum_cmp_def.
+run_probe misc_sum_cmp_probeScript.sml misc_sum_cmp_probe.out \
+  sum_cmp_def_typed \
+  "$cake_dir/misc/miscScript.sml" \
+  "$cake_dir/misc"
+
 # Typed source typing for misc's token lemmas over tokensHOL.
 run_probe misc_tokens_typed_probeScript.sml misc_tokens_typed_probe.out \
   EVERY_TOKENS_typed TOKENS_unchanged_typed TOKENS_FLAT_MAP_SNOC_typed \
