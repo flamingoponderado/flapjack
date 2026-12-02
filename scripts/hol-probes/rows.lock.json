@@ -645,6 +645,7 @@
     {"bytes": 1863, "out": "install_xor_word_probe.out", "rows": 1, "sha256": "fca19185336edbff3cc63bc09bcf2ef6469bf5ebac03dd2af17e8b973a1750a9"},
     {"bytes": 466, "out": "integer_division_probe.out", "rows": 2, "sha256": "559d33a09125041769b844746750d5a1e7e80319164e82b77d3d6faa59af7da7"},
     {"bytes": 13163, "out": "itree_tau_typed_probe.out", "rows": 51, "sha256": "079899da6ed165feb1b801df547cfdae83f5aaf1206ee57fec896b8e2c8a77c1"},
+    {"bytes": 661, "out": "json_lang_typed_probe.out", "rows": 3, "sha256": "f88db095ee09eb57236a867ff4c3408fd02381366d97c27b40e49f747a07d219"},
     {"bytes": 1008, "out": "keep_annot_probe.out", "rows": 1, "sha256": "0e8bf163c41d6e8ca23c0abab93c800b6bd8776efabdd96291e35366f1036038"},
     {"bytes": 1008, "out": "keep_ident_probe.out", "rows": 1, "sha256": "bc97eea929af1b9e774eb34df94a042a8ec6ba2f1fb2a6e8ae5313d0d5725897"},
     {"bytes": 75, "out": "keep_kw_probe.out", "rows": 2, "sha256": "95504f40249189b9e583ccef958d4bba570b1cae1a408fc1a27ff9c4997749a7"},

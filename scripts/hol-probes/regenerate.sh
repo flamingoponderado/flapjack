@@ -11380,6 +11380,13 @@ run_probe stack_sem_helpers_typed_probeScript.sml stack_sem_helpers_typed_probe.
   "$cake_dir/compiler/backend/semantics/stackSemScript.sml" \
   "$cake_dir/compiler/backend/semantics"
 
+# Typed source typing for the self-contained jsonLang helpers concat_with,
+# printable and n_rev_hex_digs.
+run_probe json_lang_typed_probeScript.sml json_lang_typed_probe.out \
+  concat_with_def_typed printable_def_typed n_rev_hex_digs_typed \
+  "$cake_dir/compiler/backend/jsonLangScript.sml" \
+  "$cake_dir/compiler/backend"
+
 run_probe target_sem_typed_probeScript.sml target_sem_typed_probe.out \
   apply_oracle_def_typed encoded_bytes_in_mem_def_typed evaluate_def_typed read_ffi_bytearray_def_typed read_ffi_bytearrays_def_typed good_init_state_def_typed start_pc_ok_def_typed ccache_interfer_ok_def_typed \
   ffi_interfer_ok_def_typed code_loaded_def_typed get_reg_value_def_typed target_configured_def_typed machine_sem_def_typed is_valid_mapped_read_def_typed is_valid_mapped_write_def_typed mmio_pcs_min_index_def_typed \

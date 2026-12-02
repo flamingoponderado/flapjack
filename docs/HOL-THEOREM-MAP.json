@@ -77101,6 +77101,30 @@
     "reviewer": "Source comparison with num_to_hex_digit_def_typed (scripts/hol-probes/preslang_basics_typed_probe.out): HOL `∀(n :num). num_to_hex_digit n = if n < 10 then STRING (CHR (48 + n)) \"\" else if n < 16 then STRING (CHR (55 + n)) \"\" else \"\"` keeps the two guards, the offsets 48 and 55 and the empty fallback. HOL `string` is `char list`, rendered as `List HolChar` with `HolChar = BitVec 8`; `STRING c \"\"` is the singleton list and `CHR` is `BitVec.ofNat 8` (the canonical 256-element character). No hypothesis is added."
   },
 {
+    "hol_path": "cakeml/compiler/backend/jsonLangScript.sml",
+    "hol_name": "concat_with_def",
+    "lean_path": "Flapjack/Misc/AppList.lean",
+    "lean_name": "jsonConcatWith",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with concat_with_def_typed (scripts/hol-probes/json_lang_typed_probe.out): the capture shows the function is polymorphic over `α app_list`, not mlstring: `concat_with [] c = List []`, `concat_with [s] c = s`, `concat_with (s::v4::v5) c = Append s (Append c (concat_with (v4::v5) c))`. Lean jsonConcatWith keeps the same binder order and three clauses over the reviewed AppList carrier; `List []` is `.list []`, and `Append` is the `.append` constructor (HOL `++` on app_list is the constructor Append, not SmartAppend). No hypothesis is added."
+  },
+{
+    "hol_path": "cakeml/compiler/backend/jsonLangScript.sml",
+    "hol_name": "printable_def",
+    "lean_path": "Flapjack/Compiler/Backend/PresLang/Hex.lean",
+    "lean_name": "printable",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with printable_def_typed (scripts/hol-probes/json_lang_typed_probe.out): HOL `∀(c :char). printable c ⇔ ORD c ≥ 32 ∧ ORD c < 127 ∧ c ≠ #\"\\\"\" ∧ c ≠ #\"\\\\\"`. Lean printable keeps the same three conjuncts over `HolChar = BitVec 8`; ORD is `c.toNat`, `#\"\\\"\"` is `BitVec.ofNat 8 34` and `#\"\\\\\"` is `BitVec.ofNat 8 92`, and the HOL boolean ⇔ is the Bool `&&` chain. No hypothesis is added."
+  },
+{
+    "hol_path": "cakeml/compiler/backend/jsonLangScript.sml",
+    "hol_name": "n_rev_hex_digs",
+    "lean_path": "Flapjack/Compiler/Backend/PresLang/Hex.lean",
+    "lean_name": "nRevHexDigs",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with n_rev_hex_digs_typed (scripts/hol-probes/json_lang_typed_probe.out): HOL `n_rev_hex_digs 0 x = \"\"` and `n_rev_hex_digs (SUC n) x = STRCAT (num_to_hex_digit (x MOD 16)) (n_rev_hex_digs n (x DIV 16))`. Lean nRevHexDigs keeps the same two clauses over `Nat → Nat → List HolChar`; STRCAT on `string = char list` is list append, MOD/DIV are `%`/`/`, and num_to_hex_digit is numToHexDigit. No hypothesis is added."
+  },
+{
     "hol_path": "cakeml/compiler/backend/presLangScript.sml",
     "hol_name": "num_to_hex_digit_eq",
     "lean_path": "Flapjack/Compiler/Backend/PresLang/Hex.lean",

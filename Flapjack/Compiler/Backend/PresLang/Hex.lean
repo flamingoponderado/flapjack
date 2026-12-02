@@ -75,4 +75,18 @@ theorem numToHex_eq {width : Nat} [NeZero width] (w : BitVec width) :
     numToHex w.toNat = holWordToHexString w := by
   rw [holWordToHexString, holW2s, holN2s, numToHex_eq_n2l]
 
+/-- Original `printable_def` (`cakeml/compiler/backend/jsonLangScript.sml:32`):
+a character is printable when its code is in `[32, 127)` and it is neither a
+double quote nor a backslash. -/
+@[hol "cakeml/compiler/backend/jsonLangScript.sml" "printable_def"]
+def printable (c : HolChar) : Bool :=
+  32 ≤ c.toNat && c.toNat < 127 && c ≠ BitVec.ofNat 8 34 && c ≠ BitVec.ofNat 8 92
+
+/-- Original `n_rev_hex_digs` (`jsonLangScript.sml:42`): the reverse-order
+hexadecimal digits of a number, least significant first. -/
+@[hol "cakeml/compiler/backend/jsonLangScript.sml" "n_rev_hex_digs"]
+def nRevHexDigs : Nat → Nat → List HolChar
+  | 0, _ => []
+  | n + 1, x => numToHexDigit (x % 16) ++ nRevHexDigs n (x / 16)
+
 end Flapjack.Compiler.Backend.PresLang.Hex

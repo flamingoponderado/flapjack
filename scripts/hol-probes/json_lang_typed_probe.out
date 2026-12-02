@@ -1,0 +1,3 @@
+concat_with_def_typed=(∀(c :α app_list). concat_with ([] :α app_list list) c = List ([] :α list)) ∧ (∀(s :α app_list) (c :α app_list). concat_with [s] c = s) ∧ ∀(v5 :α app_list list) (v4 :α app_list) (s :α app_list) (c :α app_list). concat_with (s::v4::v5) c = Append s (Append c (concat_with (v4::v5) c))
+printable_def_typed=∀(c :char). printable c ⇔ ORD c ≥ (32 :num) ∧ ORD c < (127 :num) ∧ c ≠ #"\"" ∧ c ≠ #"\\"
+n_rev_hex_digs_typed=(∀(x :num). n_rev_hex_digs (0 :num) x = ("" :string)) ∧ ∀(n :num) (x :num). n_rev_hex_digs (SUC n) x = STRCAT (num_to_hex_digit (x MOD (16 :num))) (n_rev_hex_digs n (x DIV (16 :num)))
