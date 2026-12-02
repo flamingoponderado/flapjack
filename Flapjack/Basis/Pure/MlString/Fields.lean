@@ -109,20 +109,6 @@ theorem fields_length (f : HolChar → Bool) (s : MlString) :
   unfold fields
   simpa using fieldsAux_length f s [] (strlen s) 0 (by omega)
 
-/-- Original miscScript `CONCAT_FIELDS`: the same statement as the tagged
-    `fields_filter`, restated for the miscScript copy of the theorem. -/
-@[hol "cakeml/misc/miscScript.sml" "CONCAT_FIELDS"]
-theorem concat_fields (ls : MlString) (P : HolChar → Bool) :
-    concat (fields P ls) = .implode ((explode ls).filter (fun c => !(P c))) :=
-  fields_concat P ls
-
-/-- Original miscScript `LENGTH_FIELDS`: the same statement as the tagged
-    `fields_length`, restated for the miscScript copy of the theorem. -/
-@[hol "cakeml/misc/miscScript.sml" "LENGTH_FIELDS"]
-theorem length_fields (ls : MlString) (P : HolChar → Bool) :
-    (fields P ls).length = ((explode ls).filter (fun c => P c)).length + 1 :=
-  fields_length P ls
-
 /-- Original `fields_alt_aux_def`: split at the separators, tracking the field
 start `i` and the scan position `j`. -/
 @[hol "cakeml/basis/pure/mlstringScript.sml" "fields_alt_aux_def"]
@@ -205,47 +191,5 @@ theorem fields_alt (f : HolChar → Bool) (s : MlString) :
     fields f s = fieldsAltAux f s 0 0 (strlen s) := by
   rw [fields]
   exact fieldsAlt_fieldsAux f s (strlen s) [] 0 0 ⟨by omega, by omega, by omega, by simp⟩
-
-/-- Flapjack infrastructure: the field walk always returns at least one field. -/
-private theorem fieldsAux_ne_nil (f : HolChar → Bool) (s : MlString) :
-    ∀ (ss : List HolChar) (n len : Nat), fieldsAux f s ss n len ≠ [] := by
-  intro ss n len
-  induction len generalizing ss n with
-  | zero => simp [fieldsAux]
-  | succ len ih =>
-    rw [fieldsAux]
-    split
-    · simp
-    · exact ih _ _
-
-/-- Original `FIELDS_NEQ_NIL`: splitting a string into fields never returns the
-empty list. -/
-@[hol "cakeml/misc/miscScript.sml" "FIELDS_NEQ_NIL"]
-theorem fields_ne_nil (P : HolChar → Bool) (ls : MlString) : fields P ls ≠ [] := by
-  unfold fields
-  exact fieldsAux_ne_nil P ls [] 0 (strlen ls)
-
-/-- Exact HOL `splitlines_def`: split a string at newline characters, dropping a
-trailing newline. HOL's `NULL (LAST lines)` is decided with the last field and
-`FRONT` is `List.dropLast`; the field list is never empty (`FIELDS_NEQ_NIL`), so
-the last field is taken with that proof. -/
-@[hol "cakeml/misc/miscScript.sml" "splitlines_def"]
-noncomputable def splitlines (ls : MlString) : List MlString :=
-  let lines := fields (fun c => c = BitVec.ofNat 8 10) ls
-  if lines.getLast (fields_ne_nil (fun c => c = BitVec.ofNat 8 10) ls) = .implode [] then
-    lines.dropLast
-  else lines
-
-/-- Flapjack infrastructure: splitting the empty string yields one empty field. -/
-private theorem fields_implode_nil (f : HolChar → Bool) :
-    fields f (.implode []) = [.implode []] := by
-  rw [fields_alt, strlen_implode, List.length_nil, fieldsAltAux.eq_def]
-  rw [if_neg (by omega : ¬ 0 < 0), Nat.sub_self, substring_zero_len]
-
-/-- Original `splitlines_nil`: splitting the empty string yields no lines. -/
-@[hol "cakeml/misc/miscScript.sml" "splitlines_nil"]
-theorem splitlinesNil : splitlines (.implode []) = [] := by
-  simp only [splitlines, fields_implode_nil]
-  simp
 
 end Flapjack.Basis.Pure.MlString

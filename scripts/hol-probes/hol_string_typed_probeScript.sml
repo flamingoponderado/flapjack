@@ -15,3 +15,4 @@ val _ = show_thm "isalpha_def_typed" stringTheory.isAlpha_def;
 val _ = show_thm "char_size_def_typed" stringTheory.char_size_def;
 val _ = show_thm "tokens_def_typed" stringTheory.TOKENS_def;
 val _ = show_thm "tokens_append_typed" stringTheory.TOKENS_APPEND;
+val _ = show_thm "FIELDS_def_typed" stringTheory.FIELDS_def;
