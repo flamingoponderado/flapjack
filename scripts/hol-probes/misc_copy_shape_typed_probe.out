@@ -1,0 +1,1 @@
+shape_eq_copy_shape_typed=∀(t1 :α sptree$num_map) (t2 :β sptree$num_map). (domain t1 :num -> bool) = (domain t2 :num -> bool) ⇒ eq_shape (copy_shape t1 t2) t2

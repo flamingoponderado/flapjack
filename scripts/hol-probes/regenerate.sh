@@ -10952,6 +10952,12 @@ run_probe misc_typed_probeScript.sml misc_typed_probe.out \
   "$cake_dir/misc/miscScript.sml" \
   "$cake_dir/misc"
 
+# Typed source typing for misc$shape_eq_copy_shape (the copy_shape/eq_shape
+# domain theorem built on the [local] eq_shape_copy_shape and num_lemma).
+run_probe misc_copy_shape_typed_probeScript.sml misc_copy_shape_typed_probe.out \
+  shape_eq_copy_shape_typed \
+  "$cake_dir/misc/miscScript.sml" \
+  "$cake_dir/misc"
 run_probe mllist_typed_probeScript.sml mllist_typed_probe.out \
   sort2_tail_sort2_typed sort3_tail_sort3_typed mergetail_merge_typed merge_tail_acc_typed merge_tail_MEM_typed \
   mergesortN_tail_MEM_typed mergesort_tail_MEM_typed merge_tail_PERM_typed sort2_tail_PERM_typed sort3_tail_PERM_typed \
