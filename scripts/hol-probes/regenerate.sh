@@ -11395,6 +11395,13 @@ run_probe lexer_impl_typed_probeScript.sml lexer_impl_typed_probe.out \
   "$cake_dir/compiler/parsing/lexer_implScript.sml" \
   "$cake_dir/compiler/parsing"
 
+# Typed source typing for the misc ALOOKUP / FUPDATE_LIST lookup lemmas.
+run_probe misc_alookup_typed_probeScript.sml misc_alookup_typed_probe.out \
+  ALOOKUP_MAP_FST_INJ_SOME_typed flookup_update_list_none_typed \
+  flookup_update_list_some_typed \
+  "$cake_dir/misc/miscScript.sml" \
+  "$cake_dir/misc"
+
 # Typed source typing for clos_known's val_approx/globalOpt datatypes and the
 # isGlobal/gO_destApx helpers.
 run_probe clos_known_typed_probeScript.sml clos_known_typed_probe.out \

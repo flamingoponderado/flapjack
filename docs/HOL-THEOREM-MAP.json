@@ -8556,6 +8556,14 @@
   "reviewer": "Compared the typed alookup_def capture and hypothesis-free alookup_reversed_eq HOL replay. The replay reverses the equality operands to match Lean, with unrestricted key and value types. Task-164 typed capture from the built HOL4 core theory (no rebuild): scripts/hol-probes/hol_finitemap_alist_typed_probe.out `ALOOKUP_def_typed` re-confirms the capture confirms HOL's two clauses; the Lean rendering reverses the equality operands (`key = entryKey` for HOL's `x = q`), which does not change the result."
 },
 {
+  "hol_path": "cakeml/misc/miscScript.sml",
+  "hol_name": "ALOOKUP_MAP_FST_INJ_SOME",
+  "lean_path": "Flapjack/FiniteMap/AlistExact/Lookup.lean",
+  "lean_name": "alookupMapFstInjSome",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ALOOKUP_MAP_FST_INJ_SOME_typed (scripts/hol-probes/misc_alookup_typed_probe.out): ∀(ls :(α # β) list) (x :α) (y :β). ALOOKUP ls x = SOME y ∧ (∀(x' :α). IS_SOME (ALOOKUP ls x') ∧ (f :α -> γ) x' = f x ⇒ x = x') ⇒ ALOOKUP (MAP (f ## (g :β -> δ)) ls) (f x) = SOME (g y). Lean alookupMapFstInjSome keeps the explicit HOL quantifier order ls, x, y and then the free map functions f : α → γ and g : β → δ; the conjunction premise is one hypothesis, ALOOKUP is holALookup, IS_SOME is `.isSome`, MAP is List.map and `f ## g` is `Prod.map f g`. No premise or side condition is added; the proof inducts on ls mirroring HOL's Induct."
+},
+{
   "hol_path": "hol4/src/coretypes/optionScript.sml",
   "hol_name": "OPTREL_def",
   "lean_path": "Flapjack/Misc/Option/Rel.lean",
