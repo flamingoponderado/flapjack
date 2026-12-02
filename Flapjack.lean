@@ -4209,6 +4209,7 @@ import Flapjack.TypeSysProps.Freevars
 import Flapjack.TypeSysProps.Pattern
 import Flapjack.TypeSysProps.Expression
 import Flapjack.TypeSysProps.SubstInc
+import Flapjack.TypeSysProps.DbSubst
 import Flapjack.Compiler.Inference.TypeDCanon.WellFormed
 import Flapjack.Compiler.Inference.InferProps.ClosedSubst
 import Flapjack.Compiler.Inference.InferProps.Freevars
