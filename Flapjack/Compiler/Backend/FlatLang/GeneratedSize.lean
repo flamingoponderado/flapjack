@@ -106,4 +106,28 @@ def exp6SizeHOL : List Exp → Nat
   | e :: rest => 1 + (expSizeHOL e + exp6SizeHOL rest)
 end
 
+/-- Original `exp_size_map_snd`: projecting the branch expressions bounds their
+    list size by the branch-list size. -/
+@[hol "cakeml/compiler/backend/flat_elimScript.sml" "exp_size_map_snd"]
+theorem exp6SizeHOL_map_snd (p_es : List (Pat × Exp)) :
+    exp6SizeHOL (p_es.map Prod.snd) ≤ exp3SizeHOL p_es := by
+  induction p_es with
+  | nil => simp [exp3SizeHOL, exp6SizeHOL]
+  | cons head tail ih =>
+    obtain ⟨pat, body⟩ := head
+    simp [exp3SizeHOL, exp5SizeHOL, exp6SizeHOL]
+    omega
+
+/-- Original `exp_size_map_snd_snd`: projecting the bound bodies bounds their
+    list size by the binding-list size. -/
+@[hol "cakeml/compiler/backend/flat_elimScript.sml" "exp_size_map_snd_snd"]
+theorem exp6SizeHOL_map_snd_snd (vv_es : List (AstHOL.VarN × AstHOL.VarN × Exp)) :
+    exp6SizeHOL (vv_es.map (fun entry => Prod.snd (Prod.snd entry))) ≤ exp1SizeHOL vv_es := by
+  induction vv_es with
+  | nil => simp [exp1SizeHOL, exp6SizeHOL]
+  | cons head tail ih =>
+    obtain ⟨name, arg, body⟩ := head
+    simp [exp1SizeHOL, exp2SizeHOL, exp4SizeHOL, exp6SizeHOL]
+    omega
+
 end Flapjack.Compiler.Backend.FlatLang

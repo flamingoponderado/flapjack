@@ -46,3 +46,5 @@ val _ = emit "analyse_code_def_typed" "analyse_code_def";
 val _ = emit "keep_def_typed" "keep_def";
 val _ = emit "remove_unreachable_def_typed" "remove_unreachable_def";
 val _ = emit "has_Eval_dec_def_typed" "has_Eval_dec_def";
+val _ = emit "exp_size_map_snd_typed" "exp_size_map_snd";
+val _ = emit "exp_size_map_snd_snd_typed" "exp_size_map_snd_snd";

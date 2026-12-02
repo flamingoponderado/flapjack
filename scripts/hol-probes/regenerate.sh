@@ -11515,7 +11515,7 @@ run_probe semantic_primitives_props_typed_probeScript.sml semantic_primitives_pr
 
 run_probe flat_elim_typed_probeScript.sml flat_elim_typed_probe.out \
   remove_flat_prog_def_typed is_hidden_def_typed total_pat_def_typed is_pure_def_typed has_Eval_def_typed dest_GlobalVarInit_def_typed dest_GlobalVarLookup_def_typed find_loc_def_typed \
-  find_lookups_def_typed analyse_exp_def_typed code_analysis_union_def_typed analyse_code_def_typed keep_def_typed remove_unreachable_def_typed has_Eval_dec_def_typed \
+  find_lookups_def_typed analyse_exp_def_typed code_analysis_union_def_typed analyse_code_def_typed keep_def_typed remove_unreachable_def_typed has_Eval_dec_def_typed exp_size_map_snd_typed exp_size_map_snd_snd_typed \
   "$cake_dir/compiler/backend/flat_elimScript.sml" \
   "$cake_dir/compiler/backend"
 
