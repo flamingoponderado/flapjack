@@ -425,4 +425,128 @@ theorem splitlinesHOL_cons_fst_splitP (ls ln : List HolChar) (lns : List (List H
     rw [fieldsHOL_head newlineP hd tl] at hhead
     simpa using hhead
 
+/-- HOL's `if NULL (LAST lines) then FRONT lines else lines` on a field list,
+with `LAST` read through `getLast?` so no nonemptiness proof is needed. The
+empty field list can only arise from `FIELDS` on nothing, where both branches of
+the HOL conditional give `[]`. -/
+def dropTrailingEmpty (lines : List (List HolChar)) : List (List HolChar) :=
+  match lines.getLast? with
+  | some last => if last = [] then lines.dropLast else lines
+  | none => []
+
+/-- Flapjack infrastructure: `splitlines` is `dropTrailingEmpty` of the field
+list, since `FIELDS` is never empty. -/
+theorem splitlinesHOL_eq_dropTrailingEmpty (ls : List HolChar) :
+    splitlinesHOL ls = dropTrailingEmpty (fieldsHOL newlineP ls) := by
+  unfold splitlinesHOL dropTrailingEmpty
+  have hne := fieldsHOL_ne_nil newlineP ls
+  rw [List.getLast?_eq_some_getLast hne]
+
+/-- Flapjack infrastructure: a nonempty field list keeps its first field and
+drops the trailing empty field of the rest. -/
+theorem dropTrailingEmpty_cons (ln x : List HolChar) (xs : List (List HolChar)) :
+    dropTrailingEmpty (ln :: x :: xs) = ln :: dropTrailingEmpty (x :: xs) := by
+  unfold dropTrailingEmpty
+  have h1 : (ln :: x :: xs).getLast? = (x :: xs).getLast? := by
+    rw [List.getLast?_cons, List.getLast?_cons]
+    simp
+  rw [h1]
+  cases hg : (x :: xs).getLast? with
+  | none =>
+    rw [List.getLast?_eq_none_iff] at hg
+    simp at hg
+  | some v =>
+    by_cases hv : v = []
+    · simp [hv, List.dropLast_cons_cons]
+    · simp [hv]
+
+/-- Original `splitlines_next`: dropping past a line continues the split, and the
+line (with its separator) is a prefix of the input. -/
+@[hol "cakeml/misc/miscScript.sml" "splitlines_next"]
+theorem splitlinesHOL_next (ls ln : List HolChar) (lns : List (List HolChar))
+    (h : splitlinesHOL ls = ln :: lns) :
+    splitlinesHOL (ls.drop (ln.length + 1)) = lns ∧
+      ln <+: ls ∧ (ln.length < ls.length → ln ++ [BitVec.ofNat 8 10] <+: ls) := by
+  cases ls with
+  | nil =>
+    rw [splitlinesHOL_nil] at h
+    simp at h
+  | cons hd tl =>
+    have hfst := splitlinesHOL_cons_fst_splitP (hd :: tl) ln lns h
+    obtain ⟨f, rest, hfr⟩ : ∃ f rest, fieldsHOL newlineP (hd :: tl) = f :: rest := by
+      cases hv : fieldsHOL newlineP (hd :: tl) with
+      | nil => exact absurd hv (fieldsHOL_ne_nil newlineP (hd :: tl))
+      | cons f rest => exact ⟨f, rest, rfl⟩
+    have hfl : f = ln := by
+      have hh := fieldsHOL_head newlineP hd tl
+      rw [hfr] at hh
+      simp only [List.head?_cons] at hh
+      rw [hfst] at hh
+      exact Option.some.inj hh
+    have hb : ln :: lns = dropTrailingEmpty (ln :: rest) := by
+      rw [← h, splitlinesHOL_eq_dropTrailingEmpty, hfr, hfl]
+    cases rest with
+    | nil =>
+      have hlns : lns = [] := by
+        have hb' : ln :: lns = dropTrailingEmpty [ln] := hb
+        simp only [dropTrailingEmpty, List.getLast?_cons, Option.getD_none,
+          List.getLast?_nil] at hb'
+        by_cases hnil : ln = []
+        · simp [hnil] at hb'
+        · simp [hnil] at hb'
+          exact hb'
+      have hP : (hd :: tl).filter newlineP = [] := by
+        have hlen := fieldsHOL_length (hd :: tl) newlineP
+        rw [hfr] at hlen
+        simp only [List.length_cons, List.length_nil] at hlen
+        exact List.eq_nil_of_length_eq_zero (by omega)
+      have hall : ∀ c ∈ hd :: tl, newlineP c = false := by
+        intro c hc
+        have hnot := List.filter_eq_nil_iff.mp hP c hc
+        simpa using hnot
+      have hfls : f = hd :: tl := by
+        have hflat := fieldsHOL_flatten (hd :: tl) newlineP
+        rw [hfr] at hflat
+        simp only [List.flatten_cons, List.flatten_nil, List.append_nil] at hflat
+        rw [hflat, filter_not_eq_self newlineP (hd :: tl) hall]
+      have hln : ln = hd :: tl := by
+        rw [← hfl, hfls]
+      constructor
+      · have hdrop : (hd :: tl).drop (ln.length + 1) = [] := by
+          rw [hln]
+          exact List.drop_eq_nil_of_le (by omega)
+        rw [hdrop, splitlinesHOL_nil, hlns]
+      constructor
+      · rw [hln]
+        exact ⟨[], by simp⟩
+      · intro hshort
+        rw [hln] at hshort
+        omega
+    | cons x xs =>
+      have hb' : ln :: lns = ln :: dropTrailingEmpty (x :: xs) := by
+        rw [hb]
+        exact dropTrailingEmpty_cons ln x xs
+      have hlns : lns = dropTrailingEmpty (x :: xs) := (List.cons.inj hb').2
+      have hfr' : fieldsHOL newlineP (hd :: tl) = ln :: (x :: xs) := by
+        rw [hfr, hfl]
+      have hshort : ln.length < (hd :: tl).length := by
+        by_cases hc : (hd :: tl).length ≤ ln.length
+        · have hfull := fieldsHOL_full newlineP (hd :: tl) ln (x :: xs) hfr' hc
+          exact absurd hfull.2 (by simp)
+        · omega
+      have hnext := fieldsHOL_next (hd :: tl) ln (x :: xs) newlineP hfr' hshort
+      obtain ⟨hdrop, c, hpre, hpc⟩ := hnext
+      have hcEq : c = BitVec.ofNat 8 10 := by simpa [newlineP] using hpc
+      constructor
+      · rw [splitlinesHOL_eq_dropTrailingEmpty, hdrop, hlns]
+      constructor
+      · obtain ⟨t, ht⟩ := hpre
+        have hassoc : ln ++ c :: t = (ln ++ [c]) ++ t := by simp
+        refine ⟨c :: t, ?_⟩
+        rw [hassoc]
+        exact ht
+      · intro hshort
+        rw [hcEq] at hpre
+        exact hpre
+
 end Flapjack.Basis.Pure.MlString
