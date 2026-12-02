@@ -28,3 +28,4 @@ word_lt_0w_typed=(2 :num) * (n :num) < dimword (:α) ⇒ ((0w :α word) < (n2w n
 word_sub_lt_typed=(0w :α word) < (n :α word) ∧ (0w :α word) < (m :α word) ∧ n ≤ m ⇒ m − n < m
 num_from_hex_string_length_2_typed=num_from_hex_string (STRING (d1 :char) (STRING (d2 :char) ("" :string))) < (256 :num)
 num_from_hex_string_leading_0_typed=∀(ls :string). ls ≠ ("" :string) ⇒ num_from_hex_string (STRING #"0" ls) = num_from_hex_string ls
+num_from_hex_string_length_2_less_16_typed=∀(h1 :char) (h2 :char). isHexDigit h1 ⇒ num_from_hex_string (STRING h1 (STRING h2 ("" :string))) < (16 :num) ⇒ h1 = #"0"

@@ -90,4 +90,34 @@ theorem numFromHexString_leading_0 (ls : List HolChar) (_h : ls ≠ []) :
   simp only [List.map_append, List.map_cons, List.map_nil]
   rw [h0, holL2n_append_zero]
 
+/-- Original `num_from_hex_string_length_2_less_16`: a two-digit hexadecimal
+string decodes below 16 only when the leading digit is `#"0"`. -/
+@[hol "cakeml/misc/miscScript.sml" "num_from_hex_string_length_2_less_16"]
+theorem numFromHexString_length_2_less_16 (h1 h2 : HolChar)
+    (hx : holIsHexDigit h1 = true)
+    (hlt : holNumFromHexString [h1, h2] < 16) : h1 = 48 := by
+  have hval : holNumFromHexString [h1, h2]
+      = holUnhex h2 % 16 + 16 * (holUnhex h1 % 16) := by
+    simp [holNumFromHexString, holS2n, holL2n]
+  rw [hval] at hlt
+  have hm : holUnhex h1 % 16 = 0 := by omega
+  have hn : h1.toNat = 48 := by
+    by_cases hA : 48 ≤ h1.toNat ∧ h1.toNat ≤ 57
+    · simp only [holUnhex, if_pos hA] at hm
+      rw [Nat.mod_eq_of_lt (by omega)] at hm
+      omega
+    · by_cases hB : 97 ≤ h1.toNat ∧ h1.toNat ≤ 102
+      · simp only [holUnhex, if_neg hA, if_pos hB] at hm
+        rw [Nat.mod_eq_of_lt (by omega)] at hm
+        omega
+      · by_cases hC : 65 ≤ h1.toNat ∧ h1.toNat ≤ 70
+        · simp only [holUnhex, if_neg hA, if_neg hB, if_pos hC] at hm
+          rw [Nat.mod_eq_of_lt (by omega)] at hm
+          omega
+        · exfalso
+          simp only [holIsHexDigit, Bool.or_eq_true, Bool.and_eq_true,
+            decide_eq_true_eq] at hx
+          omega
+  exact BitVec.eq_of_toNat_eq (by simpa using hn)
+
 end Flapjack
