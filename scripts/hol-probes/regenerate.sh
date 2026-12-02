@@ -11293,11 +11293,17 @@ run_probe word_lang_stub_location_typed_probeScript.sml word_lang_stub_location_
   "$cake_dir/compiler/backend/wordLangScript.sml" \
   "$cake_dir/compiler/backend"
 
-# Typed source typing for asmProps' asm_deterministic.
+# Typed source typing for the asmProps memory-domain independence chain.
 run_probe asm_props_mem_domain_typed_probeScript.sml asm_props_mem_domain_typed_probe.out \
   mem_op_outside_mem_domain_typed inst_outside_mem_domain_typed \
   asm_outside_mem_domain_typed asm_step_outside_mem_domain_typed \
   RTC_asm_step_outside_mem_domain_typed \
+  "$cake_dir/compiler/encoders/asm/asmPropsScript.sml" \
+  "$cake_dir/compiler/encoders/asm"
+
+# Typed source typing for asmProps' sym_target_state_rel and RTC_asm_step_consts.
+run_probe asm_props_sym_target_typed_probeScript.sml asm_props_sym_target_typed_probe.out \
+  sym_target_state_rel_typed RTC_asm_step_consts_typed \
   "$cake_dir/compiler/encoders/asm/asmPropsScript.sml" \
   "$cake_dir/compiler/encoders/asm"
 

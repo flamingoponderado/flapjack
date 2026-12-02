@@ -21,6 +21,7 @@
     {"bytes": 1369, "out": "asm_props_encoder_correct_probe.out", "rows": 3, "sha256": "52271f08372005d4a4d0de5588704a15c46b8db7fdd73e5ed7908dfd70c833ac"},
     {"bytes": 925, "out": "asm_props_mem_domain_typed_probe.out", "rows": 5, "sha256": "a68b7e1ff1c566cc5bf811cb07f48398e9a03c8e955a583fafa1782509487efa"},
     {"bytes": 624, "out": "asm_props_mem_word_typed_probe.out", "rows": 2, "sha256": "e7d9a9b2fe7b3c078812148df4282f401fbf5e0c2fc7d25a9971332f3510ed41"},
+    {"bytes": 663, "out": "asm_props_sym_target_typed_probe.out", "rows": 2, "sha256": "e877830fcd3f146bda4e31f27c3add3fb4a3abafd59dfa89a1ab7554c9ca3804"},
     {"bytes": 7522, "out": "asm_props_typed_probe.out", "rows": 28, "sha256": "a05b1b95a66337f3d18700dbc1e88ac664e688329677125f35796ebdf4cf843e"},
     {"bytes": 520, "out": "asm_sem_mem_ops_probe.out", "rows": 14, "sha256": "aa65a4253cb8aaa1b827be5a3ff97b1c8208dba666b64111eafad722c4fcea9d"},
     {"bytes": 164, "out": "asm_sem_mem_word_probe.out", "rows": 15, "sha256": "d2c433230958dbc3bdfe4abd9baf8ec6e871987e98709ca900c8c536b8dfd4b4"},
