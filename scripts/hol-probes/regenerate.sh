@@ -3275,7 +3275,7 @@ run_probe flat_pattern_proof_typed_probeScript.sml flat_pattern_proof_typed_prob
   FLOOKUP_encode_refs_typed ALOOKUP_FILTER_EQ_typed FILTER_EQ_MONO_typed \
   FILTER_EQ_MONO_TRANS_typed v_rel_l_cases_typed naive_pattern_match_correct_inst_typed \
   fold_Boolv_typed do_app_thm_typed state_rel_IMP_clock_typed v_rel_ind_typed v_rel_cases_typed \
-  comp_thm_typed \
+  comp_thm_typed LENGTH_compile_exps_IMP_typed LENGTH_SND_compile_exps_typed \
   "$cake_dir/compiler/backend/proofs/flat_patternProofScript.sml" \
   "$cake_dir/compiler/backend/proofs"
 # The source_evalProof typed probe captures the statement of every reviewed

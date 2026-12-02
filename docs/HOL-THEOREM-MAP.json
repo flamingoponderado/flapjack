@@ -26426,6 +26426,22 @@
     "reviewer": "Compared all three tuple-premise conjuncts and their binders with the typed tuple_global_flag capture. Bool = true iff renders the HOL boolean equation; the compiler, global-bag traversal, and FlatLang expression and pattern carriers are reviewed."
   },
 {
+    "hol_path": "cakeml/compiler/backend/flat_patternScript.sml",
+    "hol_name": "LENGTH_compile_exps_IMP",
+    "lean_path": "Flapjack/Compiler/Backend/FlatPattern/Proofs/Lengths.lean",
+    "lean_name": "lengthCompileExpsImp",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared with the typed LENGTH_compile_exps_IMP capture: three conjuncts in the same order. The first is the vacuous `let v = compile_exp cfg x in T`, kept as `True` with both binders renamed `_` because they are unused; the second and third quantify cfg, the input list, the index, the flag and the output in HOL order and conclude output length equals input length from the tuple equality. Types are `exp`, `(flatLang$pat # exp) list`, `num`, `bool` as in the capture."
+  },
+{
+    "hol_path": "cakeml/compiler/backend/flat_patternScript.sml",
+    "hol_name": "LENGTH_SND_compile_exps",
+    "lean_path": "Flapjack/Compiler/Backend/FlatPattern/Proofs/Lengths.lean",
+    "lean_name": "lengthSndCompileExps",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared with the typed LENGTH_SND_compile_exps capture: both conjuncts state that the third component of the compiler result has the input length, for an expression list and for a match-row list. Lean binds the free variables cfg, xs, ps in source order as explicit arguments and renders SND (SND t) as `.2.2`."
+  },
+{
     "hol_path": "cakeml/compiler/backend/semantics/flatPropsScript.sml",
     "hol_name": "op_gbag_def",
     "lean_path": "Flapjack/Compiler/Backend/FlatProps/Globals.lean",
