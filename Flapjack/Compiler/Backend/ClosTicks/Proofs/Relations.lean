@@ -2,12 +2,22 @@ module
 
 public import Flapjack.Compiler.Backend.ClosTicks.Proofs.Production
 public import Flapjack.Compiler.Backend.ClosFvs.Proofs.Relations
+public import Flapjack.FiniteMap.DomainExact
 
 @[expose] public section
 
 /-! Relations used by the closure tick-removal simulation. -/
 namespace Flapjack.Compiler.Backend.ClosTicks
 open Flapjack.Compiler.Backend.ClosSem Flapjack.Compiler.Backend.BackendProps
+
+/-- Original `FMAP_REL_def`: the two finite maps have the same domain, and every
+    entry of the first is related to the corresponding entry of the second. -/
+@[hol "cakeml/compiler/backend/proofs/clos_ticksProofScript.sml" "FMAP_REL_def"
+  (fmap_as_finite_support_relation := [f1, f2])]
+def FmapRel {K V1 V2 : Type} (rel : V1 → V2 → Prop)
+    (f1 : HolFiniteMapExact K V1) (f2 : HolFiniteMapExact K V2) : Prop :=
+  f1.domain = f2.domain ∧
+    ∀ k v, f1.lookup k = some v → ∃ v2, f2.lookup k = some v2 ∧ rel v v2
 
 /-- Target code removes the source ticks. -/
 @[hol "cakeml/compiler/backend/proofs/clos_ticksProofScript.sml" "code_rel_def"]

@@ -57,4 +57,34 @@ def rtVarsHOL {α : Type} (fm : HolFiniteMapExact α Nat) (vs : List α) (mx : N
   | none => [mx + 1]
   | some m => m
 
+/-- Canonical standalone-map witness for the exact `rt_var_def` parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_rtVarHOL_fm {α : Type}
+    (fm : HolFiniteMapExact α Nat) :
+    rtVarsMapofBroad (rtVarsMaptoBroad_lookup fm) fm.finiteSupport = fm := by
+  cases fm
+  rfl
+
+/-- Exact port of HOL `rt_var_def` (`cakeml/pancake/crep_to_loopScript.sml:105-111`):
+
+```
+rt_var fm NONE (n:num) mx = n ∧
+rt_var fm (SOME v) n mx =
+  case FLOOKUP fm v of
+   | NONE => mx+1
+   | SOME m => m
+```
+
+The finite map `α |-> num` is the reviewed `HolFiniteMapExact α Nat`
+translation and `FLOOKUP` is `.lookup`; no quantifier, hypothesis, or side
+condition is added. -/
+@[hol "cakeml/pancake/crep_to_loopScript.sml" "rt_var_def"
+  (fmap_as_finite_support_parameters := [fm])]
+def rtVarHOL {α : Type} (fm : HolFiniteMapExact α Nat) (v : Option α) (n mx : Nat) : Nat :=
+  match v with
+  | none => n
+  | some key =>
+    match fm.lookup key with
+    | none => mx + 1
+    | some m => m
+
 end Flapjack

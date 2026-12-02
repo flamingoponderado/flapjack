@@ -363,7 +363,7 @@ run_probe clos_fvs_correctness_probeScript.sml clos_fvs_correctness_probe.out \
   "$cake_dir/compiler/backend/proofs/clos_fvsProofScript.sml" "$cake_dir/compiler/backend/proofs"
 
 run_probe clos_ticks_source_probeScript.sml clos_ticks_source_probe.out \
-  remove_ticks_typed remove_ticks_app_call_dests_typed remove_ticks_code_labels_typed remove_sing_typed remove_sing_eq_typed compile_inc_typed remove_obeys_max_app_typed remove_no_labels_typed code_rel_typed function_rel_typed value_rel_typed ref_rel_typed state_rel_typed code_rel_length_typed state_rel_max_app_typed state_rel_clock_typed mk_ticks_typed remove_mk_ticks_typed evaluate_mk_ticks_typed evaluate_remove_ticks_typed remove_var_ticks_typed remove_raise_ticks_typed remove_handle_ticks_typed remove_let_ticks_typed remove_if_ticks_typed remove_fn_ticks_typed remove_letrec_ticks_typed remove_call_ticks_typed remove_tick_typed remove_app_ticks_typed dest_closure_shape_typed remove_op_ticks_typed simple_val_rel_typed simple_state_rel_typed do_app_lemma_typed bytes_statement_typed words_statement_typed do_install_lemma_typed remove_ticks_correct_typed semantics_remove_ticks_typed rel_update_thunk_statement_typed rel_update_thunk_replay_typed state_rel_dec_clock_typed \
+  remove_ticks_typed remove_ticks_app_call_dests_typed remove_ticks_code_labels_typed remove_sing_typed remove_sing_eq_typed compile_inc_typed remove_obeys_max_app_typed remove_no_labels_typed code_rel_typed FMAP_REL_def_typed function_rel_typed value_rel_typed ref_rel_typed state_rel_typed code_rel_length_typed state_rel_max_app_typed state_rel_clock_typed mk_ticks_typed remove_mk_ticks_typed evaluate_mk_ticks_typed evaluate_remove_ticks_typed remove_var_ticks_typed remove_raise_ticks_typed remove_handle_ticks_typed remove_let_ticks_typed remove_if_ticks_typed remove_fn_ticks_typed remove_letrec_ticks_typed remove_call_ticks_typed remove_tick_typed remove_app_ticks_typed dest_closure_shape_typed remove_op_ticks_typed simple_val_rel_typed simple_state_rel_typed do_app_lemma_typed bytes_statement_typed words_statement_typed do_install_lemma_typed remove_ticks_correct_typed semantics_remove_ticks_typed rel_update_thunk_statement_typed rel_update_thunk_replay_typed state_rel_dec_clock_typed \
   "$cake_dir/compiler/backend/proofs/clos_ticksProofScript.sml" "$cake_dir/compiler/backend/proofs"
 
 run_probe clos_letop_source_probeScript.sml clos_letop_source_probe.out \
@@ -2604,7 +2604,12 @@ run_probe crep_get_eids_probeScript.sml crep_get_eids_probe.out \
 run_probe crep_vmap_ctxtfc_probeScript.sml crep_vmap_ctxtfc_probe.out \
   vmap_x vmap_eq_ctxt "$cake_dir/pancake/pan_to_crepScript.sml"
 run_probe crep_to_loop_rt_vars_typed_probeScript.sml crep_to_loop_rt_vars_typed_probe.out \
-  rt_vars_def_typed "$cake_dir/pancake/crep_to_loopScript.sml" "$cake_dir/pancake"
+  rt_vars_def_typed rt_var_def_typed "$cake_dir/pancake/crep_to_loopScript.sml" "$cake_dir/pancake"
+run_probe lab_sem_is_loc_typed_probeScript.sml lab_sem_is_loc_typed_probe.out \
+  is_Loc_def_typed "$cake_dir/compiler/backend/semantics/labSemScript.sml" \
+  "$cake_dir/compiler/backend/semantics"
+run_probe ffi_trace_oracle_typed_probeScript.sml ffi_trace_oracle_typed_probe.out \
+  trace_oracle_def_typed "$cake_dir/semantics/ffi/ffiScript.sml" "$cake_dir/semantics/ffi"
 run_probe dup_exn_eids_probeScript.sml dup_exn_eids_probe.out \
   dup_eids_lookup mixed_eids_lookup_a mixed_eids_lookup_e dup_compile done \
   "$cake_dir/pancake/pan_to_crepScript.sml"
@@ -11701,7 +11706,7 @@ run_probe loop_live_typed_probeScript.sml loop_live_typed_probe.out \
   "$cake_dir/pancake"
 
 run_probe infer_t_typed_probeScript.sml infer_t_typed_probe.out \
-  infer_t_typed get_tyname_def_typed type_ident_to_string_def_typed ty_var_name_def_typed add_parens_def_typed inf_type_to_string_rec_def_typed inf_type_to_string_def_typed \
+  infer_t_typed get_tyname_def_typed type_ident_to_string_def_typed ty_var_name_def_typed add_parens_def_typed commas_def_typed inf_type_to_string_rec_def_typed inf_type_to_string_def_typed \
   "$cake_dir/compiler/inference/infer_tScript.sml" \
   "$cake_dir/compiler/inference"
 

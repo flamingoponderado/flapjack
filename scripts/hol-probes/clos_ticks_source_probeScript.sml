@@ -23,6 +23,7 @@ val _ = show "remove_vars_none_typed" clos_ticksProofTheory.remove_ticks_every_F
 val _ = show "remove_obeys_max_app_typed" clos_ticksProofTheory.remove_ticks_obeys_max_app;
 val _ = show "remove_no_labels_typed" clos_ticksProofTheory.remove_ticks_no_Labels;
 val _ = show "code_rel_typed" clos_ticksProofTheory.code_rel_def;
+val _ = show "FMAP_REL_def_typed" clos_ticksProofTheory.FMAP_REL_def;
 val _ = show "function_rel_typed" clos_ticksProofTheory.f_rel_def;
 val _ = show "value_rel_typed" clos_ticksProofTheory.v_rel_rules;
 val _ = show "value_rel_simps_typed" clos_ticksProofTheory.v_rel_simps;

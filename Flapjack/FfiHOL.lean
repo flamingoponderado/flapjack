@@ -4,6 +4,7 @@ public import Flapjack.Ffi
 public import Flapjack.Basis.Pure.MlString
 public import Flapjack.HolRef
 public import Flapjack.Misc.LList
+public import Flapjack.Misc.Option
 
 @[expose] public section
 
@@ -322,5 +323,23 @@ inductive HolBehaviour where
   | diverge (events : HolLList HolIoEvent)
   | terminate (outcome : HolOutcome) (events : List HolIoEvent)
   | fail
+
+/-- Original `trace_oracle_def` (`cakeml/semantics/ffi/ffiScript.sml:107-115`):
+replay a recorded `io_event` trace, returning the tail as the next FFI state.
+`LHD`/`LTL` are `HolLList.lhd`/`HolLList.ltl`, `THE` is the reviewed `holThe`
+with the trace type's own inhabitedness supplied locally, and a head that does
+not match the call ends the run with `FFI_failed`. -/
+@[hol "cakeml/semantics/ffi/ffiScript.sml" "trace_oracle_def"]
+noncomputable def traceOracle (name : HolFfiName) (trace : HolLList HolIoEvent)
+    (configuration input : List (BitVec 8)) :
+    HolOracleResult (HolLList HolIoEvent) :=
+  letI : Nonempty (HolLList HolIoEvent) := ⟨HolLList.lnil⟩
+  match trace.lhd with
+  | none => .final .failed
+  | some event =>
+    if event.name = name ∧ event.bytes.map Prod.fst = input ∧
+        event.configuration = configuration then
+      .ret (holThe trace.ltl) (event.bytes.map Prod.snd)
+    else .final .failed
 
 end Flapjack
