@@ -1,0 +1,27 @@
+(* Typed source declarations for lexer_impl (task 273).
+
+   unhex_alt_def (:166), num_from_dec_string_alt_def (:170) and
+   num_from_hex_string_alt_def (:173) are the small decoder helpers ported as
+   unhexAlt, numFromDecStringAlt and numFromHexStringAlt.
+*)
+load "preamble";
+load "lexer_implTheory";
+open HolKernel Parse boolLib bossLib;
+open preamble lexer_implTheory;
+val _ = Globals.linewidth := 1000000;
+val _ = Globals.show_types := true;
+
+fun fetch1 name = DB.lookup {Thy="lexer_impl",Name=name};
+
+fun show label th = (print (label ^ "=");
+  app (fn h => (print_term h; print " ==> ")) (hyp th);
+  print_term (concl th); print "\n");
+
+fun emit label name =
+  case fetch1 name of
+    NONE => raise Fail (label ^ " is not exported by lexer_impl")
+  | SOME (th,_) => show label th;
+
+val _ = emit "unhex_alt_def_typed" "unhex_alt_def";
+val _ = emit "num_from_dec_string_alt_def_typed" "num_from_dec_string_alt_def";
+val _ = emit "num_from_hex_string_alt_def_typed" "num_from_hex_string_alt_def";

@@ -1,12 +1,14 @@
 module
 
 public import Flapjack.CakeParser.Lexer
+public import Flapjack.Misc.ASCIInumbers
 
 @[expose] public section
 
 /-! CakeML's top-level semicolon grouping over the functional lexer output. -/
 namespace Flapjack.CakeParser.LexerImpl
 open Flapjack.Misc.Location
+open Flapjack.Basis.Pure.MlString
 
 /-- Collect tokens through the first semicolon at nesting depth zero. -/
 @[hol "cakeml/compiler/parsing/lexer_implScript.sml" "lex_aux_tokens_def"]
@@ -31,5 +33,18 @@ def lexAllTokensFuel : Nat → List (Token × Locs) → Option (List (List (Toke
       match lexAuxTokens [] 0 input with
       | none => some []
       | some (chunk, rest) => do pure (chunk :: (← lexAllTokensFuel fuel rest))
+
+/-- Original `unhex_alt_def`: hexadecimal-digit decode with a zero fallback. -/
+@[hol "cakeml/compiler/parsing/lexer_implScript.sml" "unhex_alt_def"]
+def unhexAlt (c : HolChar) : Nat :=
+  if holIsHexDigit c then holUnhex c else 0
+
+/-- Original `num_from_dec_string_alt_def`: decimal decode via `unhex_alt`. -/
+@[hol "cakeml/compiler/parsing/lexer_implScript.sml" "num_from_dec_string_alt_def"]
+def numFromDecStringAlt : List HolChar → Nat := holS2n 10 unhexAlt
+
+/-- Original `num_from_hex_string_alt_def`: hexadecimal decode via `unhex_alt`. -/
+@[hol "cakeml/compiler/parsing/lexer_implScript.sml" "num_from_hex_string_alt_def"]
+def numFromHexStringAlt : List HolChar → Nat := holS2n 16 unhexAlt
 
 end Flapjack.CakeParser.LexerImpl

@@ -11387,6 +11387,14 @@ run_probe json_lang_typed_probeScript.sml json_lang_typed_probe.out \
   "$cake_dir/compiler/backend/jsonLangScript.sml" \
   "$cake_dir/compiler/backend"
 
+# Typed source typing for the lexer_impl decoder helpers unhex_alt,
+# num_from_dec_string_alt and num_from_hex_string_alt.
+run_probe lexer_impl_typed_probeScript.sml lexer_impl_typed_probe.out \
+  unhex_alt_def_typed num_from_dec_string_alt_def_typed \
+  num_from_hex_string_alt_def_typed \
+  "$cake_dir/compiler/parsing/lexer_implScript.sml" \
+  "$cake_dir/compiler/parsing"
+
 run_probe target_sem_typed_probeScript.sml target_sem_typed_probe.out \
   apply_oracle_def_typed encoded_bytes_in_mem_def_typed evaluate_def_typed read_ffi_bytearray_def_typed read_ffi_bytearrays_def_typed good_init_state_def_typed start_pc_ok_def_typed ccache_interfer_ok_def_typed \
   ffi_interfer_ok_def_typed code_loaded_def_typed get_reg_value_def_typed target_configured_def_typed machine_sem_def_typed is_valid_mapped_read_def_typed is_valid_mapped_write_def_typed mmio_pcs_min_index_def_typed \

@@ -1,0 +1,3 @@
+unhex_alt_def_typed=∀(x :char). unhex_alt x = if isHexDigit x then UNHEX x else (0 :num)
+num_from_dec_string_alt_def_typed=num_from_dec_string_alt = s2n (10 :num) unhex_alt
+num_from_hex_string_alt_def_typed=num_from_hex_string_alt = s2n (16 :num) unhex_alt

@@ -125079,6 +125079,30 @@
     "statement_status": "reviewed_exact", "reviewer": "Compared the typed lex_aux_tokens_def capture: the HOL if-chain returns SOME (REVERSE new_acc, rest) at SemicolonT with depth 0, increments for LetT/StructT/SigT/LparT, decrements for EndT/RparT, and otherwise recurses at the same depth. Lean's match has the same cases, acc.reverse and argument order. Token equality is structural BEq (derived DecidableEq over the same datatype), equivalent to HOL equality."
   },
 {
+    "lean_path": "Flapjack/CakeParser/LexerImpl.lean",
+    "lean_name": "unhexAlt",
+    "hol_path": "cakeml/compiler/parsing/lexer_implScript.sml",
+    "hol_name": "unhex_alt_def",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with unhex_alt_def_typed (scripts/hol-probes/lexer_impl_typed_probe.out): HOL `∀(x :char). unhex_alt x = if isHexDigit x then UNHEX x else 0`. Lean unhexAlt keeps the same conditional over `HolChar = BitVec 8`; isHexDigit is holIsHexDigit, UNHEX is holUnhex and 0n is `0 : Nat`. No hypothesis is added."
+  },
+{
+    "lean_path": "Flapjack/CakeParser/LexerImpl.lean",
+    "lean_name": "numFromDecStringAlt",
+    "hol_path": "cakeml/compiler/parsing/lexer_implScript.sml",
+    "hol_name": "num_from_dec_string_alt_def",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with num_from_dec_string_alt_def_typed (scripts/hol-probes/lexer_impl_typed_probe.out): HOL `num_from_dec_string_alt = s2n 10 unhex_alt`, a point-free definition. Lean numFromDecStringAlt is the same point-free definition `holS2n 10 unhexAlt` over `List HolChar → Nat`; s2n is holS2n and unhex_alt is unhexAlt. No hypothesis is added."
+  },
+{
+    "lean_path": "Flapjack/CakeParser/LexerImpl.lean",
+    "lean_name": "numFromHexStringAlt",
+    "hol_path": "cakeml/compiler/parsing/lexer_implScript.sml",
+    "hol_name": "num_from_hex_string_alt_def",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with num_from_hex_string_alt_def_typed (scripts/hol-probes/lexer_impl_typed_probe.out): HOL `num_from_hex_string_alt = s2n 16 unhex_alt`, a point-free definition. Lean numFromHexStringAlt is the same point-free definition `holS2n 16 unhexAlt` over `List HolChar → Nat`; s2n is holS2n and unhex_alt is unhexAlt. No hypothesis is added."
+  },
+{
     "lean_path": "Flapjack/CakeParser/Grammar.lean", "lean_name": "validMultSym",
     "hol_path": "cakeml/semantics/gramScript.sml", "hol_name": "validMultSym_def",
     "statement_status": "reviewed_exact", "reviewer": "Independently compared the typed gram_valid_sym_probe capture (`validMultSym s \u21d4 \"/\" \u227c s \u2228 \"*\" \u227c s \u2228 \"%\" \u227c s \u2228 \"&\" \u227c s`) with validMultSym: prefix \u227c is the leading-character test, rendered as the byte comparisons 47 ('/'), 42 ('*'), 37 ('%') and 38 ('&') on the head of the List HolChar spelling, with [] giving false."
