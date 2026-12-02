@@ -3121,6 +3121,7 @@ import Flapjack.Compiler.Backend.Parmove.TempBeforeAssign.FirstIndex
 import Flapjack.Misc.FindIndex
 import Flapjack.Misc.FindIndex.Distinct
 import Flapjack.Misc.FindIndex.Reverse
+import Flapjack.Misc.FindIndex.Least
 import Flapjack.Compiler.Backend.Parmove.DStepsSteps
 import Flapjack.Compiler.Backend.WordAlloc.StackOnly
 import Flapjack.Compiler.Backend.WordToStack.NativeTopCompile
