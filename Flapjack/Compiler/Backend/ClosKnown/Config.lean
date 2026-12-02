@@ -25,6 +25,29 @@ inductive InliningDecision where
   | annotate : Nat → InliningDecision
   | letInline : ClosLang.Exp → InliningDecision
 
+/-- Complete original `globalOpt` datatype: the approximation of a global
+operation, carrying the integer or tuple tag or nothing. -/
+@[hol "cakeml/compiler/backend/clos_knownScript.sml" "globalOpt"]
+inductive GlobalOpt where
+  | gOInt : Int → GlobalOpt
+  | gONullTuple : Nat → GlobalOpt
+  | gONone : GlobalOpt
+
+/-- Original `isGlobal_def`: true exactly for `GlobOp (Global _)`, false for
+any other operation. -/
+@[hol "cakeml/compiler/backend/clos_knownScript.sml" "isGlobal_def"]
+def isGlobal : ClosLang.Op → Bool
+  | .globOp (.global _) => true
+  | _ => false
+
+/-- Original `gO_destApx_def`: an integer approximation is a `gO_Int`, an empty
+tuple is a `gO_NullTuple` at its tag, and everything else is `gO_None`. -/
+@[hol "cakeml/compiler/backend/clos_knownScript.sml" "gO_destApx_def"]
+def gODestApx : ValApprox → GlobalOpt
+  | .int i => .gOInt i
+  | .tuple tag args => if args.isEmpty then .gONullTuple tag else .gONone
+  | _ => .gONone
+
 /-- Complete four-field configuration, with the literal spt approximation tree. -/
 @[hol "cakeml/compiler/backend/clos_knownScript.sml" "config"]
 structure Config where

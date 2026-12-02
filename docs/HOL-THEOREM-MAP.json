@@ -27785,6 +27785,30 @@
   },
 {
     "lean_path": "Flapjack/Compiler/Backend/ClosKnown/Config.lean",
+    "lean_name": "GlobalOpt",
+    "hol_path": "cakeml/compiler/backend/clos_knownScript.sml",
+    "hol_name": "globalOpt",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with globalOpt_typed (scripts/hol-probes/clos_known_typed_probe.out): HOL `gO_Int::int -> globalOpt; gO_NullTuple::num -> globalOpt; gO_None::globalOpt`. Lean GlobalOpt keeps the same three constructors and payloads, with HOL `int` rendered as Lean `Int` (the reviewed integer carrier used by holFp64ToInt). No constructor or payload was dropped."
+  },
+{
+    "lean_path": "Flapjack/Compiler/Backend/ClosKnown/Config.lean",
+    "lean_name": "isGlobal",
+    "hol_path": "cakeml/compiler/backend/clos_knownScript.sml",
+    "hol_name": "isGlobal_def",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with isGlobal_def_typed (scripts/hol-probes/clos_known_typed_probe.out): the capture expands HOL's two-clause definition into all thirteen `op` constructors: `GlobOp (Global v0)` is T and every other constructor (Label, FFI, IntOp, WordOp, BlockOp, GlobOp SetGlobal/AllocGlobal/GlobalsPtr/SetGlobalsPtr, MemOp, Install, ThunkOp) is F. Lean isGlobal is the two-clause definition over the reviewed ClosLang.Op/GlobOp carriers, `.globOp (.global _) => true` and `_ => false`, which is the same truth table."
+  },
+{
+    "lean_path": "Flapjack/Compiler/Backend/ClosKnown/Config.lean",
+    "lean_name": "gODestApx",
+    "hol_path": "cakeml/compiler/backend/clos_knownScript.sml",
+    "hol_name": "gO_destApx_def",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with gO_destApx_def_typed (scripts/hol-probes/clos_known_typed_probe.out): HOL `gO_destApx (Int i) = gO_Int i`, `gO_destApx (Tuple tag args) = if NULL args then gO_NullTuple tag else gO_None`, and every other constructor (ClosNoInline, Clos, Other, Impossible) yields `gO_None`. Lean gODestApx keeps the same clauses over ValApprox/GlobalOpt; `NULL args` is `args.isEmpty`, and HOL `int` is Lean `Int`. No hypothesis is added."
+  },
+{
+    "lean_path": "Flapjack/Compiler/Backend/ClosKnown/Config.lean",
     "lean_name": "decInlineFactor",
     "hol_path": "cakeml/compiler/backend/clos_knownScript.sml",
     "hol_name": "dec_inline_factor_def",

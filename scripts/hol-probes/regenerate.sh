@@ -11395,6 +11395,13 @@ run_probe lexer_impl_typed_probeScript.sml lexer_impl_typed_probe.out \
   "$cake_dir/compiler/parsing/lexer_implScript.sml" \
   "$cake_dir/compiler/parsing"
 
+# Typed source typing for clos_known's val_approx/globalOpt datatypes and the
+# isGlobal/gO_destApx helpers.
+run_probe clos_known_typed_probeScript.sml clos_known_typed_probe.out \
+  val_approx_typed globalOpt_typed isGlobal_def_typed gO_destApx_def_typed \
+  "$cake_dir/compiler/backend/clos_knownScript.sml" \
+  "$cake_dir/compiler/backend"
+
 run_probe target_sem_typed_probeScript.sml target_sem_typed_probe.out \
   apply_oracle_def_typed encoded_bytes_in_mem_def_typed evaluate_def_typed read_ffi_bytearray_def_typed read_ffi_bytearrays_def_typed good_init_state_def_typed start_pc_ok_def_typed ccache_interfer_ok_def_typed \
   ffi_interfer_ok_def_typed code_loaded_def_typed get_reg_value_def_typed target_configured_def_typed machine_sem_def_typed is_valid_mapped_read_def_typed is_valid_mapped_write_def_typed mmio_pcs_min_index_def_typed \
