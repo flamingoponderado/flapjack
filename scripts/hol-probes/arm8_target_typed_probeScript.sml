@@ -47,3 +47,5 @@ val _ = emit "arm8_enc_def_typed" "arm8_enc_def";
 val _ = emit "valid_immediate_def_typed" "valid_immediate_def";
 val _ = emit "arm8_config_def_typed" "arm8_config_def";
 val _ = emit "arm8_target_def_typed" "arm8_target_def";
+val _ = emit "log2_def_typed" "log2_def";
+val _ = emit "LOG2_log2_typed" "LOG2_log2";

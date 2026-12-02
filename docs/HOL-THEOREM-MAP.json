@@ -122248,6 +122248,22 @@
   },
 {
     "hol_path": "cakeml/compiler/encoders/arm8/arm8_targetScript.sml",
+    "hol_name": "log2_def",
+    "lean_path": "Flapjack/Compiler/Encoders/Arm8/Target.lean",
+    "lean_name": "arm8Log2",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared log2_def_typed (scripts/hol-probes/arm8_target_typed_probe.out): the explicit binder n and both branches are unchanged; HOL's n DIV 2 is Lean's n / 2 and the recursion is the same halving function."
+  },
+{
+    "hol_path": "cakeml/compiler/encoders/arm8/arm8_targetScript.sml",
+    "hol_name": "LOG2_log2",
+    "lean_path": "Flapjack/Compiler/Encoders/Arm8/Target.lean",
+    "lean_name": "arm8Log2_eq_holLOG2",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared LOG2_log2_typed (scripts/hol-probes/arm8_target_typed_probe.out): the explicit binder n, the nonzero premise and the conclusion log2 n = LOG2 n are unchanged, with LOG2 rendered as the tagged holLOG2."
+  },
+{
+    "hol_path": "cakeml/compiler/encoders/arm8/arm8_targetScript.sml",
     "hol_name": "arm8_shv_def",
     "lean_path": "Flapjack/Compiler/Encoders/Arm8/Target.lean",
     "lean_name": "arm8Shv",
