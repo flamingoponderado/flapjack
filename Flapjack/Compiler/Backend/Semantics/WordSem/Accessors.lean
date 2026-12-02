@@ -95,6 +95,15 @@ def wordSemIsWordLoc {width : Nat} [NeZero width] : WordLocW width → Bool
   | .word _ => true
   | _ => false
 
+/-- Original `isWord_exists`: the classifier holds exactly on the `Word`
+    constructor. -/
+@[hol "cakeml/compiler/backend/semantics/wordSemScript.sml" "isWord_exists"
+  (words_as_type_indexed_bitvec)]
+theorem wordSemIsWordLoc_exists {width : Nat} [NeZero width]
+    (value : WordLocW width) :
+    wordSemIsWordLoc value = true ↔ ∃ w, value = .word w := by
+  cases value <;> simp [wordSemIsWordLoc]
+
 /-- Exact HOL `word_cmp_def` (`wordSemScript.sml:56-68`).  On two `Word`s,
     each of HOL's eight clauses is the same comparison as the corresponding
     clause of the tagged `asm$word_cmp` (`wordCmpHOL`).  For example, `Less` is

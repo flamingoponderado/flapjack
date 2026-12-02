@@ -2610,6 +2610,9 @@ run_probe lab_sem_is_loc_typed_probeScript.sml lab_sem_is_loc_typed_probe.out \
   "$cake_dir/compiler/backend/semantics"
 run_probe ffi_trace_oracle_typed_probeScript.sml ffi_trace_oracle_typed_probe.out \
   trace_oracle_def_typed "$cake_dir/semantics/ffi/ffiScript.sml" "$cake_dir/semantics/ffi"
+run_probe word_sem_is_word_typed_probeScript.sml word_sem_is_word_typed_probe.out \
+  isWord_exists_typed "$cake_dir/compiler/backend/semantics/wordSemScript.sml" \
+  "$cake_dir/compiler/backend/semantics"
 run_probe dup_exn_eids_probeScript.sml dup_exn_eids_probe.out \
   dup_eids_lookup mixed_eids_lookup_a mixed_eids_lookup_e dup_compile done \
   "$cake_dir/pancake/pan_to_crepScript.sml"

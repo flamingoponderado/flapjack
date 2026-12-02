@@ -1,0 +1,1 @@
+isWord_exists_typed=isWord (x :α word_loc) ⇔ ∃(w :α word). x = Word w
