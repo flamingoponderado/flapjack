@@ -5003,7 +5003,7 @@ run_probe hol_sorting_typed_probeScript.sml hol_sorting_typed_probe.out \
   perm_def_typed sorted_def_typed sorted_eq_typed sorted_tl_typed part_def_typed parts_have_prop_typed partition_def_typed sorts_def_typed \
   "$repo_dir/HOL/src/sort/sortingScript.sml" "$cake_dir/compiler/backend/reg_alloc"
 run_probe hol_list_typed_probeScript.sml hol_list_typed_probe.out \
-  hd_typed last_def_typed last_cons_typed el_def_typed every2_lupdate_same_typed list_size_thm_typed ohd_def_typed \
+  hd_typed last_def_typed last_cons_typed el_def_typed every2_lupdate_same_typed list_size_thm_typed ohd_def_typed MEM_ZIP_typed \
   "$repo_dir/HOL/src/list/src/listScript.sml" "$cake_dir/pancake"
 run_probe hol_logroot_typed_probeScript.sml hol_logroot_typed_probe.out \
   log_exists_typed log_type log_spec_typed log_unique_typed \
