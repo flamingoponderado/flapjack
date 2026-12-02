@@ -42,6 +42,17 @@ def patListSizeHOL : List Pat → Nat
   | pat :: pats => 1 + (patSizeHOL pat + patListSizeHOL pats)
 end
 
+/-- Original `pat1_size` (`flat_patternScript.sml:48`): the pattern-list size is
+    the list length plus the sum of the element sizes. -/
+@[hol "cakeml/compiler/backend/flat_patternScript.sml" "pat1_size"]
+theorem patListSizeHOL_eq (xs : List Pat) :
+    patListSizeHOL xs = xs.length + (xs.map patSizeHOL).sum := by
+  induction xs with
+  | nil => simp [patListSizeHOL]
+  | cons pat pats ih =>
+    simp [patListSizeHOL, ih]
+    omega
+
 mutual
 /-- HOL's datatype-generated flat expression size. The full typed equations,
 including all six auxiliary sizes, are captured in
