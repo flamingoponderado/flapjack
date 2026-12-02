@@ -107,4 +107,84 @@ theorem typeSubst_deBruijnInc_list (ts' : List SemanticT) (ts : List SemanticT)
     rw [typeSubst_deBruijnInc_single (typeSubstMap (tvs.zip ts)) t ts tvs inc sk hlen rfl h1,
       ih h2]
 
+/-- Flapjack mutual helper for `type_subst_deBruijn_subst_single` and
+`type_subst_deBruijn_subst_list`: de Bruijn substituting a substituted type is
+substituting the substituted type, for a substitution map built from zipped
+name/value lists. -/
+theorem typeSubst_deBruijnSubst_aux (s : HolFiniteMapExact MlString SemanticT)
+    (ts : List SemanticT) (tvs : List MlString) (ts' : List SemanticT) (inc : Nat)
+    (hlen : tvs.length = ts.length)
+    (hs : s = typeSubstMap (tvs.zip ts)) :
+    (∀ t, checkFreevars 0 tvs t = true →
+        deBruijnSubst inc ts' (typeSubst s t) =
+          typeSubst (typeSubstMap (tvs.zip (ts.map (deBruijnSubst inc ts')))) t)
+    ∧ (∀ args, checkFreevarsList 0 tvs args = true →
+        deBruijnSubstList inc ts' (typeSubstList s args) =
+          typeSubstList (typeSubstMap (tvs.zip (ts.map (deBruijnSubst inc ts')))) args) := by
+  apply typeSubst.mutual_induct
+  · intro tv _
+    have hs1 : s.lookup tv = List.lookup tv (tvs.zip ts) := by
+      rw [hs]
+      exact lookupTypeSubstMap (tvs.zip ts) tv
+    have hs2 : (typeSubstMap (tvs.zip (ts.map (deBruijnSubst inc ts')))).lookup tv
+        = List.lookup tv (tvs.zip (ts.map (deBruijnSubst inc ts'))) :=
+      lookupTypeSubstMap (tvs.zip (ts.map (deBruijnSubst inc ts'))) tv
+    have hmap : List.lookup tv (tvs.zip (ts.map (deBruijnSubst inc ts')))
+        = (List.lookup tv (tvs.zip ts)).map (deBruijnSubst inc ts') := by
+      rw [← holALookup_eq_lookup, ← holALookup_eq_lookup]
+      rw [holALookup_zip_map_snd (α := MlString) (β := SemanticT) (γ := Unit) (δ := SemanticT)
+        tvs ts () (deBruijnSubst inc ts') hlen]
+    simp only [typeSubst]
+    rw [hs1, hs2, hmap]
+    cases h : List.lookup tv (tvs.zip ts) with
+    | none => simp [deBruijnSubst]
+    | some t' => simp
+  · intro n hck
+    simp only [checkFreevars, decide_eq_true_eq] at hck
+    omega
+  · intro args id ih hck
+    have h2 : checkFreevarsList 0 tvs args = true := by simpa [checkFreevars] using hck
+    simp only [typeSubst, deBruijnSubst]
+    rw [ih h2]
+  · intro _
+    simp only [typeSubstList, deBruijnSubstList]
+  · intro t args ih1 ih2 hck
+    simp only [checkFreevarsList, Bool.and_eq_true] at hck
+    obtain ⟨h1, h2⟩ := hck
+    simp only [typeSubstList, deBruijnSubstList]
+    rw [ih1 h1, ih2 h2]
+
+/-- Original `type_subst_deBruijn_subst_single` (`[local]`): de Bruijn
+substituting a substituted type is substituting the substituted type. -/
+theorem typeSubst_deBruijnSubst_single (s : HolFiniteMapExact MlString SemanticT)
+    (t : SemanticT) (ts : List SemanticT) (tvs : List MlString) (ts' : List SemanticT) (inc : Nat)
+    (hlen : tvs.length = ts.length) (hs : s = typeSubstMap (tvs.zip ts))
+    (hchk : checkFreevars 0 tvs t = true) :
+    deBruijnSubst inc ts' (typeSubst s t) =
+      typeSubst (typeSubstMap (tvs.zip (ts.map (deBruijnSubst inc ts')))) t :=
+  (typeSubst_deBruijnSubst_aux s ts tvs ts' inc hlen hs).1 t hchk
+
+/-- Original `type_subst_deBruijn_subst_list`: de Bruijn substituting each
+substituted type in a list is substituting each substituted type. HOL's single
+conjunction premise `LENGTH tvs = LENGTH ts ∧ EVERY (check_freevars 0 tvs) ts''`
+is kept as one hypothesis; the vacuous HOL binders `t : α` and `tvs' : β` are
+retained at their independent types. -/
+@[hol "cakeml/semantics/proofs/typeSysPropsScript.sml" "type_subst_deBruijn_subst_list"]
+theorem typeSubst_deBruijnSubst_list {α β : Type} (_t : α) (tvs : List MlString) (_tvs' : β)
+    (ts : List SemanticT) (ts' : List SemanticT) (ts'' : List SemanticT) (inc : Nat)
+    (h : tvs.length = ts.length ∧ ts''.all (checkFreevars 0 tvs) = true) :
+    (ts''.map (typeSubst (HolFiniteMapExact.alistToFmap (tvs.zip ts)))).map
+        (deBruijnSubst inc ts') =
+      ts''.map (typeSubst
+        (HolFiniteMapExact.alistToFmap (tvs.zip (ts.map (deBruijnSubst inc ts'))))) := by
+  obtain ⟨hlen, hevery⟩ := h
+  rw [alistToFmap_eq_typeSubstMap, alistToFmap_eq_typeSubstMap]
+  induction ts'' with
+  | nil => rfl
+  | cons t rest ih =>
+    simp only [List.map_cons, List.all_cons, Bool.and_eq_true] at hevery ⊢
+    obtain ⟨h1, h2⟩ := hevery
+    rw [typeSubst_deBruijnSubst_single (typeSubstMap (tvs.zip ts)) t ts tvs ts' inc hlen rfl h1,
+      ih h2]
+
 end Flapjack.TypeSysProps
