@@ -375,4 +375,54 @@ theorem splitlinesHOL_eq_nil (ls : List HolChar) : splitlinesHOL ls = [] ↔ ls 
     rw [h]
     exact splitlinesHOL_nil
 
+/-- Flapjack infrastructure: the first field of a cons string is the first
+`SPLITP` component. -/
+private theorem fieldsHOL_head (P : HolChar → Bool) (h : HolChar) (t : List HolChar) :
+    (fieldsHOL P (h :: t)).head? = some (splitP P (h :: t)).1 := by
+  induction h :: t using fieldsHOL.induct P with
+  | case1 => simp [fieldsHOL, splitP]
+  | case2 h' t' r hsplit ih =>
+    rw [fieldsHOL, hsplit]
+    simp
+  | case3 h' t' a as hsplit =>
+    rw [fieldsHOL, hsplit]
+    simp
+  | case4 h' t' a as b bs hsplit ih =>
+    rw [fieldsHOL, hsplit]
+    simp
+
+/-- Original `splitlines_CONS_FST_SPLITP`: the first line is the first `SPLITP`
+component of the input. -/
+@[hol "cakeml/misc/miscScript.sml" "splitlines_CONS_FST_SPLITP"]
+theorem splitlinesHOL_cons_fst_splitP (ls ln : List HolChar) (lns : List (List HolChar))
+    (h : splitlinesHOL ls = ln :: lns) : (splitP newlineP ls).1 = ln := by
+  have hhead : (fieldsHOL newlineP ls).head? = some ln := by
+    unfold splitlinesHOL at h
+    have hne := fieldsHOL_ne_nil newlineP ls
+    by_cases hlast : (fieldsHOL newlineP ls).getLast hne = []
+    · rw [if_pos hlast] at h
+      cases hx : fieldsHOL newlineP ls with
+      | nil => exact absurd hx hne
+      | cons x xs =>
+        cases xs with
+        | nil =>
+          rw [hx] at h
+          simp at h
+        | cons y ys =>
+          rw [hx] at h
+          simp only [List.dropLast_cons_cons] at h
+          obtain ⟨hln, _⟩ := List.cons.inj h
+          rw [hln]
+          simp
+    · rw [if_neg hlast] at h
+      rw [h]
+      simp
+  cases ls with
+  | nil =>
+    rw [splitlinesHOL_nil] at h
+    simp at h
+  | cons hd tl =>
+    rw [fieldsHOL_head newlineP hd tl] at hhead
+    simpa using hhead
+
 end Flapjack.Basis.Pure.MlString
