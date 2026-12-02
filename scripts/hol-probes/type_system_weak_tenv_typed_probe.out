@@ -1,0 +1,2 @@
+tscheme_inst2_def_typed=∀(v0 :α) (ts1 :num # t) (ts2 :num # t). tscheme_inst2 v0 ts1 ts2 ⇔ tscheme_inst ts1 ts2
+weak_tenv_def_typed=∀(tenv_impl :type_env) (tenv_spec :type_env). weak_tenv tenv_impl tenv_spec ⇔ nsSub (tscheme_inst2 :(mlstring, mlstring) id -> num # t -> num # t -> bool) tenv_spec.v tenv_impl.v ∧ nsSub (λ(i :(mlstring, mlstring) id) (x :mlstring list # t list # num) (y :mlstring list # t list # num). case (i,x,y) of (v,x,y) => x = y) tenv_spec.c tenv_impl.c

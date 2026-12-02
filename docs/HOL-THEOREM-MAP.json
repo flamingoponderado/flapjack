@@ -127574,6 +127574,22 @@
   },
 {
     "hol_path": "cakeml/semantics/typeSystemScript.sml",
+    "hol_name": "tscheme_inst2_def",
+    "lean_path": "Flapjack/TypeSystemHOL/Declarations.lean",
+    "lean_name": "tschemeInst2",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture tscheme_inst2_def_typed (scripts/hol-probes/type_system_weak_tenv_typed_probe.out): ∀(v0 :α) (ts1 :num # t) (ts2 :num # t). tscheme_inst2 v0 ts1 ts2 ⇔ tscheme_inst ts1 ts2. Lean tschemeInst2 keeps the binder order v0, ts1, ts2, renders the ignored first argument as a polymorphic α binder and defers to the reviewed tschemeInst. No other statement difference."
+  },
+{
+    "hol_path": "cakeml/semantics/typeSystemScript.sml",
+    "hol_name": "weak_tenv_def",
+    "lean_path": "Flapjack/TypeSystemHOL/Declarations.lean",
+    "lean_name": "weakTenv",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture weak_tenv_def_typed: ∀(tenv_impl :type_env) (tenv_spec :type_env). weak_tenv tenv_impl tenv_spec ⇔ nsSub tscheme_inst2 tenv_spec.v tenv_impl.v ∧ nsSub (λi x y. x = y) tenv_spec.c tenv_impl.c. Lean weakTenv keeps the binder order tenvImpl, tenvSpec and both nsSub conjuncts over the reviewed nsSub, tschemeInst2 and TypeEnv carriers; HOL's mlstring list # t list # num constructor payload is the Lean List MlString × List SemanticT × TypeIdent tuple and HOL's type_ident is num. No other statement difference."
+  },
+{
+    "hol_path": "cakeml/semantics/typeSystemScript.sml",
     "hol_name": "tenvLift_def",
     "lean_path": "Flapjack/TypeSystemHOL/Declarations.lean",
     "lean_name": "tenvLift",

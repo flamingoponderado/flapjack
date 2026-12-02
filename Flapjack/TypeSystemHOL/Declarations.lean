@@ -55,6 +55,21 @@ def tschemeInst (spec impl : Nat × SemanticT) : Prop :=
     subst.all (checkFreevars spec.1 []) = true ∧
     deBruijnSubst 0 subst impl.2 = spec.2
 
+/-- Original `tscheme_inst2_def`: HOL's `'a`-polymorphic instance test ignores
+    its first argument and defers to `tscheme_inst`. -/
+@[hol "cakeml/semantics/typeSystemScript.sml" "tscheme_inst2_def"]
+def tschemeInst2 {α : Type} (_ : α) (spec impl : Nat × SemanticT) : Prop :=
+  tschemeInst spec impl
+
+/-- Original `weak_tenv_def`: the implementation environment weakens the
+    specification's value environment by scheme instantiation and its
+    constructor environment by entry equality. -/
+@[hol "cakeml/semantics/typeSystemScript.sml" "weak_tenv_def"]
+def weakTenv (tenvImpl tenvSpec : TypeEnv) : Prop :=
+  nsSub tschemeInst2 tenvSpec.v tenvImpl.v ∧
+    nsSub (fun (_ : Ident MlString MlString)
+      (x y : List MlString × List SemanticT × TypeIdent) => x = y) tenvSpec.c tenvImpl.c
+
 @[hol "cakeml/semantics/typeSystemScript.sml" "tenvLift_def"]
 def tenvLift (name : MlString) (env : TypeEnv) : TypeEnv :=
   ⟨nsLift name env.v, nsLift name env.c, nsLift name env.t⟩
