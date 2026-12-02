@@ -65,4 +65,26 @@ def targetStateRel {width : Nat} [NeZero width] {state projection : Type}
       t.getReg ms i = s.regs i) ∧
     (∀ i, i < t.config.fpRegCount → t.getFpReg ms i = s.fpRegs i)
 
+/-- Original `sym_target_state_rel` (`asmPropsScript.sml:183-193`): the
+symmetric form of the target-state relation, with the equalities flipped.
+HOL proves it by unfolding `target_state_rel_def`. -/
+@[hol "cakeml/compiler/encoders/asm/asmPropsScript.sml" "sym_target_state_rel"
+  (words_as_type_indexed_bitvec)]
+theorem symTargetStateRel {width : Nat} [NeZero width] {state projection : Type}
+    (t : HolAsmTarget width state projection) (s : AsmState width) (ms : state) :
+    targetStateRel t s ms ↔
+      t.stateOk ms = true ∧ s.pc = t.getPc ms ∧
+      (∀ a, s.memDomain a → s.mem a = t.getByte ms a) ∧
+      (∀ i, i < t.config.regCount ∧ t.config.avoidRegs.contains i = false →
+        s.regs i = t.getReg ms i) ∧
+      (∀ i, i < t.config.fpRegCount → s.fpRegs i = t.getFpReg ms i) := by
+  rw [targetStateRel]
+  constructor
+  · rintro ⟨hok, hpc, hmem, hreg, hfp⟩
+    exact ⟨hok, hpc.symm, fun a ha => (hmem a ha).symm,
+      fun i hi => (hreg i hi).symm, fun i hi => (hfp i hi).symm⟩
+  · rintro ⟨hok, hpc, hmem, hreg, hfp⟩
+    exact ⟨hok, hpc.symm, fun a ha => (hmem a ha).symm,
+      fun i hi => (hreg i hi).symm, fun i hi => (hfp i hi).symm⟩
+
 end Flapjack

@@ -11313,6 +11313,12 @@ run_probe asm_props_deterministic_typed_probeScript.sml asm_props_deterministic_
   "$cake_dir/compiler/encoders/asm/asmPropsScript.sml" \
   "$cake_dir/compiler/encoders/asm"
 
+# Typed source typing for asmProps' read_bytearray_IMP_bytes_in_memory.
+run_probe asm_props_bytes_in_memory_typed_probeScript.sml asm_props_bytes_in_memory_typed_probe.out \
+  read_bytearray_IMP_bytes_in_memory_typed \
+  "$cake_dir/compiler/encoders/asm/asmPropsScript.sml" \
+  "$cake_dir/compiler/encoders/asm"
+
 run_probe stack_alloc_typed_probeScript.sml stack_alloc_typed_probe.out \
   comp_def_typed compile_def_typed next_lab_def_typed prog_comp_def_typed stubs_def_typed clear_top_inst_def_typed memcpy_code_def_typed SetNewTrigger_def_typed \
   word_gc_code_def_typed word_gc_move_bitmap_code_def_typed word_gc_move_bitmaps_code_def_typed word_gc_move_code_def_typed word_gc_move_list_code_def_typed word_gc_move_loop_code_def_typed word_gc_move_roots_bitmaps_code_def_typed word_gc_partial_or_full_def_typed \

@@ -73503,6 +73503,25 @@
     "reviewer": "Source comparison with the typed capture asm_deterministic_typed (scripts/hol-probes/asm_props_deterministic_typed_probe.out): ∀(c :α asm_config) (i :α asm) (s1 :α asm_state) (s2 :α asm_state) (s3 :α asm_state). asm_step c s1 i s2 ∧ asm_step c s1 i s3 ⇒ s2 = s3. Lean keeps the HOL binder order c, i, s1, s2, s3 and keeps the single conjunction premise as one hypothesis; the type-indexed 'a word dimension is the positive-width BitVec width carried by AsmState/AsmConfigExact, and asm_step is the reviewed asmStep. The proof reads the fifth conjunct (asmUpd ... = s2) of each hypothesis, so determinism follows from the functional update alone. The words_as_type_indexed_bitvec qualifier records only the standard word-dimension translation. The declaration reaches fpUpd through asmUpd, so inherits_reals_as_rational_cuts records the inherited IEEE real rendering assumption of SOUNDNESS item 8; no hypothesis or conclusion is changed."
   },
 {
+    "lean_path": "Flapjack/Compiler/Encoders/AsmProps/BytesInMemory.lean",
+    "lean_name": "readBytearrayImpBytesInMemory",
+    "hol_path": "cakeml/compiler/encoders/asm/asmPropsScript.sml",
+    "hol_name": "read_bytearray_IMP_bytes_in_memory",
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "Source comparison with the typed capture read_bytearray_IMP_bytes_in_memory_typed (scripts/hol-probes/asm_props_bytes_in_memory_typed_probe.out): ∀(p :α word) (n :num) (m :α word -> word8 option) (ba :word8 list) (m' :α word -> word8) (md :α word -> bool). n = LENGTH ba ∧ (∀(k :α word). k ∈ all_words p n ⇒ k ∈ md ∧ m k = SOME (m' k)) ∧ read_bytearray p n m = SOME ba ⇒ bytes_in_memory p ba m' md. Lean keeps the HOL binder order p, n, m, ba, m', md and the single conjunction premise as one hypothesis with its nested conjunction intact under the universal k; the type-indexed 'a word dimension is the positive-width BitVec width and word8 is BitVec 8. read_bytearray is the reviewed readBytearrayGenericHOL reader, which recurses on the length, all_words is the reviewed allWords set, and bytes_in_memory is the reviewed bytesInMemoryHOL predicate. The proof inducts on the length with the byte list, memories and domain generalised, matching HOL's Induct_on ba together with the LENGTH premise. The words_as_type_indexed_bitvec qualifier records only the standard word-dimension translation; no hypothesis or conclusion is changed."
+  },
+{
+    "lean_path": "Flapjack/Compiler/Encoders/AsmProps/AsmConsts.lean",
+    "lean_name": "rtcAsmStepConsts",
+    "hol_path": "cakeml/compiler/encoders/asm/asmPropsScript.sml",
+    "hol_name": "RTC_asm_step_consts",
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "words_as_type_indexed_bitvec": true,
+    "inherits_reals_as_rational_cuts": true,
+    "reviewer": "Source comparison with the typed capture RTC_asm_step_consts_typed (scripts/hol-probes/asm_props_sym_target_typed_probe.out): (λ(s1) (s2). ∃(i). asm_step (c) s1 i s2)꙳ s1 s2 ⇒ s2.mem_domain = s1.mem_domain ∧ s2.lr = s1.lr ∧ s2.align = s1.align ∧ (s2.be ⇔ s1.be). HOL quantifies nothing explicitly, so Lean binds the free variables in their source order s1, s2, c, then the RTC premise as one hypothesis. HOL's RTC is Relation.ReflTransGen over the same one-step relation and the boolean ⇔ is Lean equality. The proof carries all four constant fields along the run through asm_consts (asmStep_consts, rtcAsmStep_consts). inherits_reals_as_rational_cuts records the inherited IEEE real rendering of fpUpd reached through asmUpd."
+  },
+{
     "lean_path": "Flapjack/Compiler/Encoders/AsmProps/AsmConsts.lean",
     "lean_name": "asm_consts",
     "hol_path": "cakeml/compiler/encoders/asm/asmPropsScript.sml",
@@ -73731,6 +73750,15 @@
     "statement_status": "reviewed_words_as_type_indexed_bitvec",
     "words_as_type_indexed_bitvec": true,
     "reviewer": "flapjack-ds10 source comparison (2026-10-01, bead flapjack-pxn.18.5.15.10.2) vs asmPropsScript.sml:44-56: HOL target record fields config/next/get_pc/get_reg/get_fp_reg/get_byte/state_ok/proj in order; Lean HolAsmTarget preserves them over AsmConfigExact, BitVec width ([NeZero width]), BitVec 64 for word64, and polymorphic state/projection. word rendering qualified."
+  },
+{
+    "hol_path": "cakeml/compiler/encoders/asm/asmPropsScript.sml",
+    "hol_name": "sym_target_state_rel",
+    "lean_path": "Flapjack/Compiler/Encoders/AsmProps/Target.lean",
+    "lean_name": "symTargetStateRel",
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "Source comparison with the typed capture sym_target_state_rel_typed (scripts/hol-probes/asm_props_sym_target_typed_probe.out): ∀(t :(α, β, γ) target) (s :α asm_state) (ms :β). target_state_rel t s ms ⇔ t.state_ok ms ∧ s.pc = t.get_pc ms ∧ (∀(a :α word). a ∈ s.mem_domain ⇒ s.mem a = t.get_byte ms a) ∧ (∀(i :num). i < t.config.reg_count ∧ ¬MEM i t.config.avoid_regs ⇒ s.regs i = t.get_reg ms i) ∧ ∀(i :num). i < t.config.fp_reg_count ⇒ s.fp_regs i = t.get_fp_reg ms i. Lean keeps the explicit quantifier order t, s, ms and the same five conjuncts with the equalities in the flipped orientation HOL states; state_ok is stateOk ms = true, set membership is the memDomain predicate, ¬MEM i avoid_regs is avoidRegs.contains i = false, and the word carrier is the positive-width BitVec width. The proof unfolds the reviewed targetStateRel and flips each equality; no hypothesis or conjunct is added."
   },
 {
     "hol_path": "cakeml/compiler/encoders/asm/asmPropsScript.sml",

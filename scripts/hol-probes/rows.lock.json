@@ -17,6 +17,7 @@
     {"bytes": 671, "out": "asm_config_checks_probe.out", "rows": 46, "sha256": "dc6ea82d857a94d23fb468eb30c36618ef7f1c089e539752f07a96420fc7c76e"},
     {"bytes": 251, "out": "asm_inst_fragment_probe.out", "rows": 20, "sha256": "fb00053f44698704d47ad72155116e228341abdc8a31fca36f84735d31fe6183"},
     {"bytes": 126, "out": "asm_memory_shift_probe.out", "rows": 8, "sha256": "4127bc37122a7ca758123fa08ca515b75dff3b9cbd6b4fcced2fe7800703b78c"},
+    {"bytes": 316, "out": "asm_props_bytes_in_memory_typed_probe.out", "rows": 1, "sha256": "3d984647213e78e9fa606fba1c634f56af3703e69cd2e20cd9bce3662251436c"},
     {"bytes": 170, "out": "asm_props_deterministic_typed_probe.out", "rows": 1, "sha256": "8d3a2e03c64279c83cb061d140820928d56164bbcc0389a24d7f10634f7467d5"},
     {"bytes": 1369, "out": "asm_props_encoder_correct_probe.out", "rows": 3, "sha256": "52271f08372005d4a4d0de5588704a15c46b8db7fdd73e5ed7908dfd70c833ac"},
     {"bytes": 925, "out": "asm_props_mem_domain_typed_probe.out", "rows": 5, "sha256": "a68b7e1ff1c566cc5bf811cb07f48398e9a03c8e955a583fafa1782509487efa"},
