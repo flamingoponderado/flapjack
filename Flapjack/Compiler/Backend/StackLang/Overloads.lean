@@ -114,4 +114,17 @@ theorem listSeqHOL_eq_listSeq {width : Nat} [NeZero width] (xs : List (HolProg w
 @[hol "cakeml/compiler/backend/stackLangScript.sml" "gc_stub_location_def"]
 def gcStubLocation : Nat := stackNumStubs - 1
 
+/-- Exact HOL `store_consts_stub_location_def` (`stackLangScript.sml:95-97`). -/
+@[hol "cakeml/compiler/backend/stackLangScript.sml" "store_consts_stub_location_def"]
+def storeConstsStubLocation : Nat := gcStubLocation - 1
+
+/-- Original `gc_stub_location_eq` (`stackLangScript.sml:98-99`): the source
+computes the numeral by `EVAL`; the Lean definition reduces to it directly. -/
+@[hol "cakeml/compiler/backend/stackLangScript.sml" "gc_stub_location_eq"]
+theorem gcStubLocation_eq : gcStubLocation = 4 := rfl
+
+/-- Original `store_consts_stub_location_eq` (`stackLangScript.sml:100-101`). -/
+@[hol "cakeml/compiler/backend/stackLangScript.sml" "store_consts_stub_location_eq"]
+theorem storeConstsStubLocation_eq : storeConstsStubLocation = 3 := rfl
+
 end Flapjack.Compiler.Backend.StackLang

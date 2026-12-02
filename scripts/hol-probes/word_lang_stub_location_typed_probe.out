@@ -1,0 +1,2 @@
+raise_stub_location_eq_typed=raise_stub_location = (5 :num)
+store_consts_stub_location_eq_typed=store_consts_stub_location = (6 :num)

@@ -46164,6 +46164,30 @@
   },
 {
     "hol_path": "cakeml/compiler/backend/stackLangScript.sml",
+    "hol_name": "store_consts_stub_location_def",
+    "lean_path": "Flapjack/Compiler/Backend/StackLang/Overloads.lean",
+    "lean_name": "storeConstsStubLocation",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture store_consts_stub_location_def_typed (scripts/hol-probes/stack_lang_stub_location_typed_probe.out): store_consts_stub_location = gc_stub_location − (1 :num). Lean keeps the same definition over Nat subtraction and the reviewed gcStubLocation. The name sits in namespace Flapjack.Compiler.Backend.StackLang because Flapjack.storeConstsStubLocation already carries the wordLang definition of the same HOL name."
+  },
+{
+    "hol_path": "cakeml/compiler/backend/stackLangScript.sml",
+    "hol_name": "gc_stub_location_eq",
+    "lean_path": "Flapjack/Compiler/Backend/StackLang/Overloads.lean",
+    "lean_name": "gcStubLocation_eq",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture gc_stub_location_eq_typed (scripts/hol-probes/stack_lang_stub_location_typed_probe.out): gc_stub_location = (4 :num). HOL computes the numeral with EVAL from gc_stub_location_def; the Lean definition reduces to the same numeral by rfl, so the statement is exactly HOL's with no added hypothesis."
+  },
+{
+    "hol_path": "cakeml/compiler/backend/stackLangScript.sml",
+    "hol_name": "store_consts_stub_location_eq",
+    "lean_path": "Flapjack/Compiler/Backend/StackLang/Overloads.lean",
+    "lean_name": "storeConstsStubLocation_eq",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture store_consts_stub_location_eq_typed (scripts/hol-probes/stack_lang_stub_location_typed_probe.out): store_consts_stub_location = (3 :num). HOL computes the numeral with EVAL from store_consts_stub_location_def; the Lean definition reduces to the same numeral by rfl, so the statement is exactly HOL's with no added hypothesis."
+  },
+{
+    "hol_path": "cakeml/compiler/backend/stackLangScript.sml",
     "hol_name": "gc_stub_location_def",
     "lean_path": "Flapjack/Compiler/Backend/StackLang/Overloads.lean",
     "lean_name": "gcStubLocation",
@@ -110492,6 +110516,22 @@
     "lean_name": "storeConstsStubLocation",
     "statement_status": "reviewed_exact",
     "reviewer": "flapjack-deepseek-three (source comparison): HOL store_consts_stub_location = word_num_stubs - 1; Lean storeConstsStubLocation : Nat := wordNumStubs - 1; HOL row wl_store in scripts/hol-probes/word_to_stack_call_dest_probe.out."
+  },
+{
+    "hol_path": "cakeml/compiler/backend/wordLangScript.sml",
+    "hol_name": "raise_stub_location_eq",
+    "lean_path": "Flapjack/Pancake/WordLang.lean",
+    "lean_name": "raiseStubLocation_eq",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture raise_stub_location_eq_typed (scripts/hol-probes/word_lang_stub_location_typed_probe.out): raise_stub_location = (5 :num). HOL computes the numeral with EVAL from raise_stub_location_def; the Lean definition reduces to the same numeral by rfl, so the statement is exactly HOL's with no added hypothesis."
+  },
+{
+    "hol_path": "cakeml/compiler/backend/wordLangScript.sml",
+    "hol_name": "store_consts_stub_location_eq",
+    "lean_path": "Flapjack/Pancake/WordLang.lean",
+    "lean_name": "storeConstsStubLocation_eq",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture store_consts_stub_location_eq_typed (scripts/hol-probes/word_lang_stub_location_typed_probe.out): store_consts_stub_location = (6 :num). HOL computes the numeral with EVAL from store_consts_stub_location_def; the Lean definition reduces to the same numeral by rfl, so the statement is exactly HOL's with no added hypothesis. The short name also exists in Flapjack.Compiler.Backend.StackLang for the stackLang declaration; this row is the wordLang one in namespace Flapjack."
   },
 {
     "hol_path": "cakeml/compiler/backend/wordLangScript.sml",

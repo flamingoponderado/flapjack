@@ -11280,6 +11280,19 @@ run_probe asm_props_typed_probeScript.sml asm_props_typed_probe.out \
   "$cake_dir/compiler/encoders/asm/asmPropsScript.sml" \
   "$cake_dir/compiler/encoders/asm"
 
+# Typed source typing for the stackLang stub-location numerals.
+run_probe stack_lang_stub_location_typed_probeScript.sml stack_lang_stub_location_typed_probe.out \
+  store_consts_stub_location_def_typed gc_stub_location_eq_typed \
+  store_consts_stub_location_eq_typed \
+  "$cake_dir/compiler/backend/stackLangScript.sml" \
+  "$cake_dir/compiler/backend"
+
+# Typed source typing for the wordLang stub-location numerals.
+run_probe word_lang_stub_location_typed_probeScript.sml word_lang_stub_location_typed_probe.out \
+  raise_stub_location_eq_typed store_consts_stub_location_eq_typed \
+  "$cake_dir/compiler/backend/wordLangScript.sml" \
+  "$cake_dir/compiler/backend"
+
 # Typed source typing for asmProps' asm_deterministic.
 run_probe asm_props_deterministic_typed_probeScript.sml asm_props_deterministic_typed_probe.out \
   asm_deterministic_typed \
