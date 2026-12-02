@@ -107026,6 +107026,24 @@
   },
 {
     "hol_path": "cakeml/pancake/semantics/loopSemScript.sml",
+    "hol_name": "fix_clock_IMP_LESS_EQ",
+    "lean_path": "Flapjack/Pancake/Semantics/LoopSemStateExact.lean",
+    "lean_name": "fixClock_imp_le",
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "Compared fix_clock_IMP_LESS_EQ_typed (scripts/hol-probes/loop_sem_clock_probe.out): the explicit pair binder x and the free state s, result res and returned state s1 are kept in HOL order, and the incoming and returned states keep independent carriers (width/F vs width'/F' as the HOL type variables (α,'ffi) and (γ,δ)). The conclusion is the same clock inequality."
+  },
+{
+    "hol_path": "cakeml/pancake/semantics/loopSemScript.sml",
+    "hol_name": "set_vars_clock",
+    "lean_path": "Flapjack/Pancake/Semantics/LoopSemStateExact.lean",
+    "lean_name": "setVars_clock",
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "Compared set_vars_clock_typed (scripts/hol-probes/loop_sem_clock_probe.out): the explicit binders ns, vs, s in HOL order, the num list and word_loc list carriers, and the clock projection equation are unchanged."
+  },
+{
+    "hol_path": "cakeml/pancake/semantics/loopSemScript.sml",
     "hol_name": "eval_def",
     "lean_path": "Flapjack/Pancake/Semantics/LoopSemStateExact.lean",
     "lean_name": "eval",
@@ -107887,6 +107905,15 @@
     "statement_status": "reviewed_words_as_type_indexed_bitvec",
     "reviewer": "Compared the original shape_of_val theorem with show_types in pan_props_shape_res_var_probe.out: it has zero hypotheses and universally ranges over the HOL word-label payload. The Lean statement preserves the Val case and One result using HolWordLab and ValueHOL. The qualifier records the positive-width HOL word to BitVec translation; the payload is otherwise ignored.",
     "words_as_type_indexed_bitvec": true
+  },
+{
+    "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+    "hol_name": "v2word_def",
+    "lean_path": "Flapjack/Pancake/Semantics/PanProps.lean",
+    "lean_name": "v2word",
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "Compared v2word_def_typed (scripts/hol-probes/pan_props_v2word_probe.out): the specified equation v2word (ValWord v) = Word v is kept with the word_lab result carrier rendered as HolWordLab width. HOL's Definition supplies no equation for RStruct or NStruct, so those shapes take the unspecified ARB; the reviewed ARB decision concretises it as the zero word. The partial Option helper v2wordSpecifiedHOL it replaces was unused."
   },
 {
     "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",

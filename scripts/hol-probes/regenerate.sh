@@ -3061,6 +3061,10 @@ run_probe loop_sem_evaluate_control_probeScript.sml loop_sem_evaluate_control_pr
   ffi_empty_name "$cake_dir/pancake/semantics/loopSemScript.sml"
 run_probe loop_semantics_probeScript.sml loop_semantics_probe.out \
   return_clock_zero return_clock_one "$cake_dir/pancake/semantics/loopSemScript.sml"
+run_probe loop_sem_clock_probeScript.sml loop_sem_clock_probe.out \
+  fix_clock_IMP_LESS_EQ_typed set_vars_clock_typed \
+  "$cake_dir/pancake/semantics/loopSemScript.sml" \
+  "$cake_dir/pancake/semantics"
 run_probe loop_sem_lprefix_lub_probeScript.sml loop_sem_lprefix_lub_probe.out \
   empty_lub_0 singleton_lub_0 singleton_lub_1 \
   prefix_chain_lub_0 prefix_chain_lub_1 \
@@ -3905,6 +3909,10 @@ run_probe pan_common_props_fm_update_diff_vars_probeScript.sml pan_common_props_
 # size (panPropsScript.sml:184, using panLang size_of_sh_with_ctxt/size_of_shape).
 run_probe pan_props_size_with_ctxt_probeScript.sml pan_props_size_with_ctxt_probe.out \
   ssc_one ssc_eq_nested \
+  "$cake_dir/pancake/semantics/panPropsScript.sml" \
+  "$cake_dir/pancake/semantics"
+run_probe pan_props_v2word_probeScript.sml pan_props_v2word_probe.out \
+  v2word_def_typed \
   "$cake_dir/pancake/semantics/panPropsScript.sml" \
   "$cake_dir/pancake/semantics"
 

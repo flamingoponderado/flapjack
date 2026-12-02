@@ -1832,18 +1832,15 @@ theorem shapeOfHOLExact_val {width : Nat} [NeZero width] (value : HolWordLab wid
       Flapjack.Pancake.PanLang.ShapeHOL.one := by
   simp [shapeOfHOLExact]
 
-/-- Partial exact-carrier rendering of the only equation specified by HOL
-    `panProps$v2word_def` (`panPropsScript.sml:10`): `v2word (ValWord v) =
-    Word v`. The HOL definition gives no equation for `RStruct` or `NStruct`,
-    so this `Option` helper records the specified graph without choosing a
-    total-function extension. It is Flapjack proof infrastructure, not a
-    tagged port of the total HOL constant; the faithful replacement is tracked
-    by `flapjack-4ac.4.1.1`. -/
-def v2wordSpecifiedHOL {width : Nat} [NeZero width] :
-    ValueHOL width → Option (BitVec width)
-  | .val (.word word) => some word
-  | .rStruct _ => none
-  | .nStruct _ _ => none
+/-- Exact HOL `v2word_def` (`panPropsScript.sml:10`): `v2word (ValWord v) =
+    Word v`. HOL's `Definition` supplies no equation for `RStruct` or `NStruct`, so
+    those shapes take HOL's unspecified `ARB`; the completion is concretised as
+    the zero word, as the reviewed ARB decision allows. -/
+@[hol "cakeml/pancake/semantics/panPropsScript.sml" "v2word_def"
+  (words_as_type_indexed_bitvec)]
+def v2word {width : Nat} [NeZero width] : ValueHOL width → HolWordLab width
+  | .val word => word
+  | _ => .word 0
 
 
 /-! ## Exact `size_of_sh_with_ctxt_eq` over the exact carriers
