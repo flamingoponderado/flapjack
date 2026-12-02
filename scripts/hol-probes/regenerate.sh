@@ -11361,6 +11361,7 @@ run_probe word_simp_typed_probeScript.sml word_simp_typed_probe.out \
   dest_If_Eq_Imm_def_typed dest_Raise_num_pmatch_def_typed dest_Seq_def_typed dest_Seq_Assign_Const_def_typed drop_consts_def_typed get_var_imm_cs_def_typed is_gc_const_def_typed is_simple_pmatch_def_typed \
   push_out_if_def_typed push_out_if_aux_def_typed rewrite_duplicate_if_max_reassoc_def_typed Seq_assoc_def_typed simp_duplicate_if_def_typed SmartSeq_def_typed strip_const_def_typed try_if_hoist1_def_typed \
   try_if_hoist2_def_typed \
+  Seq_assoc_pmatch_typed dest_Seq_pmatch_typed dest_If_pmatch_typed dest_If_Eq_Imm_pmatch_typed dest_Seq_Assign_Const_pmatch_typed \
   "$cake_dir/compiler/backend/word_simpScript.sml" \
   "$cake_dir/compiler/backend"
 
