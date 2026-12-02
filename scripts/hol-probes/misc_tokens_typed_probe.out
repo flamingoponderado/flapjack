@@ -1,0 +1,3 @@
+EVERY_TOKENS_typed=∀(P :char -> bool) (ls :string). EVERY (EVERY ($¬ ∘ P)) (TOKENS P ls)
+TOKENS_unchanged_typed=EVERY ($¬ ∘ (P :char -> bool)) (ls :string) ⇒ TOKENS P ls = if NULL ls then ([] :string list) else [ls]
+TOKENS_FLAT_MAP_SNOC_typed=EVERY (EVERY (λ(y :char). (x :char) ≠ y)) (ls :string list) ∧ EVERY ($¬ ∘ (NULL :string -> bool)) ls ⇒ TOKENS ($= x) (CONCAT (MAP (SNOC x) ls)) = ls
