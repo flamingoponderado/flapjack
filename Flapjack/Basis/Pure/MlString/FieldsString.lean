@@ -549,4 +549,54 @@ theorem splitlinesHOL_next (ls ln : List HolChar) (lns : List (List HolChar))
         rw [hcEq] at hpre
         exact hpre
 
+/-- Original `FLAT_MAP_TOKENS_FIELDS`: tokenising the fields and flattening is
+the same as tokenising the whole string, when the separator predicate is
+refined. -/
+@[hol "cakeml/misc/miscScript.sml" "FLAT_MAP_TOKENS_FIELDS"]
+theorem flat_map_tokens_fields (P' : HolChar → Bool) (ls : List HolChar)
+    (P : HolChar → Bool) (h : ∀ x, P' x = true → P x = true) :
+    ((fieldsHOL P' ls).map (tokensHOL P)).flatten = tokensHOL P ls := by
+  have key : ∀ n, ∀ ls : List HolChar, ls.length = n →
+      ((fieldsHOL P' ls).map (tokensHOL P)).flatten = tokensHOL P ls := by
+    intro n
+    induction n using Nat.strongRecOn with
+    | ind n ih =>
+      intro ls hlen
+      cases ls with
+      | nil => simp [fieldsHOL, tokensHOL_nil]
+      | cons hd tl =>
+        obtain ⟨ln, rest, hfr⟩ : ∃ ln rest, fieldsHOL P' (hd :: tl) = ln :: rest := by
+          cases hv : fieldsHOL P' (hd :: tl) with
+          | nil => exact absurd hv (fieldsHOL_ne_nil P' (hd :: tl))
+          | cons ln rest => exact ⟨ln, rest, rfl⟩
+        rw [hfr]
+        simp only [List.map_cons, List.flatten_cons]
+        by_cases hshort : ln.length < (hd :: tl).length
+        · have hnext := fieldsHOL_next (hd :: tl) ln rest P' hfr hshort
+          obtain ⟨hdrop, c, hpre, hpc⟩ := hnext
+          have hpc' : P c = true := h c hpc
+          obtain ⟨t, ht⟩ := hpre
+          have ht' : ln ++ c :: t = hd :: tl := by
+            rw [← ht]
+            simp
+          have htl : t = (hd :: tl).drop (ln.length + 1) := by
+            rw [← ht', List.drop_append]
+            have h1 : ln.drop (ln.length + 1) = [] := List.drop_eq_nil_of_le (by omega)
+            have h2 : ln.length + 1 - ln.length = 1 := by omega
+            rw [h1, h2]
+            simp
+          have hlen' : t.length < n := by
+            rw [htl, List.length_drop, hlen]
+            omega
+          have hrest : fieldsHOL P' t = rest := by
+            rw [htl]
+            exact hdrop
+          have ih' := ih t.length hlen' t rfl
+          rw [hrest] at ih'
+          rw [ih', ← ht', tokensHOL_append P ln c t hpc']
+        · have hfull := fieldsHOL_full P' (hd :: tl) ln rest hfr (by omega)
+          rw [hfull.1, hfull.2]
+          simp
+  exact key ls.length ls rfl
+
 end Flapjack.Basis.Pure.MlString
