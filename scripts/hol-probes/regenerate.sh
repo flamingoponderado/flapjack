@@ -13400,3 +13400,10 @@ run_probe misc_least_from_typed_probeScript.sml misc_least_from_typed_probe.out 
   least_from_thm_typed SUC_LEAST_typed find_index_LEAST_EL_typed CONCAT_FIELDS_typed LENGTH_FIELDS_typed \
   "$cake_dir/misc/miscScript.sml" \
   "$cake_dir/misc"
+
+# Typed source typing for misc's string-carrier FIELDS/splitlines theorems.
+run_probe misc_fields_splitlines_typed_probeScript.sml misc_fields_splitlines_typed_probe.out \
+  FIELDS_next_typed FIELDS_full_typed splitlines_eq_nil_typed splitlines_CONS_FST_SPLITP_typed \
+  splitlines_next_typed FLAT_MAP_TOKENS_FIELDS_typed \
+  "$cake_dir/misc/miscScript.sml" \
+  "$cake_dir/misc"
