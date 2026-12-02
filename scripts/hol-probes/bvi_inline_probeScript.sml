@@ -11,3 +11,4 @@ fun show label th = if null (hyp th) then
 
 val _ = show "bvi_mk_tick_def_typed" bvi_inlineTheory.bvi_mk_tick_def;
 val _ = show "canonical_wrapper_def_typed" bvi_inlineTheory.canonical_wrapper_def;
+val _ = show "bvi_mk_tick_eq_typed" bvi_inlineTheory.bvi_mk_tick_eq;

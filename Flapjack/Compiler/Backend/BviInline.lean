@@ -21,6 +21,15 @@ def mkTick : Nat → Exp → Exp
   | 0, e => e
   | n + 1, e => .tick (mkTick n e)
 
+/-- Original `bvi_mk_tick_eq`: first-order form of the repeated tick, as used
+    by the compute-friendly proof. -/
+@[hol "cakeml/compiler/backend/bvi_inlineScript.sml" "bvi_mk_tick_eq"]
+theorem mkTick_eq (n : Nat) (e : Exp) :
+    mkTick n e = if n = 0 then e else .tick (mkTick (n - 1) e) := by
+  cases n with
+  | zero => simp [mkTick]
+  | succ k => simp [mkTick]
+
 /-- Check that expressions are exactly the variables named by the given
 indices. This is executable infrastructure for the wrapper recognizer. -/
 def matchesVariables : List Exp → List Nat → Bool

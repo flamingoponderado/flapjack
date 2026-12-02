@@ -10215,7 +10215,7 @@ run_probe bvl_jump_probeScript.sml bvl_jump_probe.out \
   "$cake_dir/compiler/backend/proofs"
 
 run_probe bvi_inline_probeScript.sml bvi_inline_probe.out \
-  bvi_mk_tick_def_typed canonical_wrapper_def_typed \
+  bvi_mk_tick_def_typed canonical_wrapper_def_typed bvi_mk_tick_eq_typed \
   "$cake_dir/compiler/backend/bvi_inlineScript.sml" \
   "$cake_dir/compiler/backend"
 
