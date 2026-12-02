@@ -404,3 +404,5 @@ val _ = emit_exported "seq_stack_alloc_def_typed" "seq_stack_alloc_def";
 val _ = emit_exported "collect_info_def_typed" "collect_info_def";
 val _ = emit_exported "dest_case_def_typed" "dest_case_def";
 val _ = emit_exported "comp_top_def_typed" "comp_top_def";
+val _ = emit_exported "seq_stack_alloc_pmatch_typed" "seq_stack_alloc_pmatch";
+val _ = emit_exported "dest_case_pmatch_typed" "dest_case_pmatch";

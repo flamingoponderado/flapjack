@@ -17,6 +17,16 @@ def seqStackAlloc {width : Nat} [NeZero width] : HolProg width → Option Nat
   | .seq (.stackAlloc k) _ => some k
   | _ => none
 
+/-- Original `seq_stack_alloc_pmatch`: the first-order pattern-match form of
+    the entry-allocation recognizer (HOL's `PMATCH` renders as a Lean `match`). -/
+@[hol "cakeml/compiler/backend/stack_rawcallScript.sml" "seq_stack_alloc_pmatch"
+  (words_as_type_indexed_bitvec)]
+theorem seqStackAlloc_pmatch {width : Nat} [NeZero width] (p : HolProg width) :
+    seqStackAlloc p = (match p with
+      | .seq (.stackAlloc k) _ => some k
+      | _ => none) := by
+  rfl
+
 /-- Original left-to-right information collection; later duplicate keys win. -/
 @[hol "cakeml/compiler/backend/stack_rawcallScript.sml" "collect_info_def"
   (words_as_type_indexed_bitvec)]
@@ -36,6 +46,27 @@ def destCase {width : Nat} [NeZero width] (first second : HolProg width) :
   match first, second with
   | .stackFree k, .call none (.inl dest) none => some (k, dest)
   | _, _ => none
+
+/-- Original `dest_case_pmatch`: the first-order pattern-match form of the
+    stack-release/direct-call recognizer (HOL's `PMATCH` renders as `match`). -/
+@[hol "cakeml/compiler/backend/stack_rawcallScript.sml" "dest_case_pmatch"
+  (words_as_type_indexed_bitvec)]
+theorem destCase_pmatch {width : Nat} [NeZero width] (p1 p2 : HolProg width) :
+    destCase p1 p2 = (match p1 with
+      | .stackFree k => (match p2 with
+        | .call none (.inl dest) none => some (k, dest)
+        | _ => none)
+      | _ => none) := by
+  cases p1 with
+  | stackFree k =>
+    cases p2 with
+    | call handler target tail =>
+      cases handler
+      all_goals cases target
+      all_goals cases tail
+      all_goals rfl
+    | _ => rfl
+  | _ => rfl
 
 /-- Original raw-call substitution, retaining the supplied default tree. -/
 @[hol "cakeml/compiler/backend/stack_rawcallScript.sml" "comp_seq_def"

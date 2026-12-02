@@ -12813,6 +12813,7 @@ run_probe pan_to_crep_primed_typed_probeScript.sml pan_to_crep_primed_typed_prob
 
 run_probe stack_rawcall_defs_typed_probeScript.sml stack_rawcall_defs_typed_probe.out \
   seq_stack_alloc_def_typed collect_info_def_typed dest_case_def_typed comp_top_def_typed \
+  seq_stack_alloc_pmatch_typed dest_case_pmatch_typed \
   "$cake_dir/compiler/backend/stack_rawcallScript.sml" \
   "$cake_dir/compiler/backend"
 
