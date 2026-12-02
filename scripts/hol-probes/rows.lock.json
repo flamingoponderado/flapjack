@@ -125,7 +125,7 @@
     {"bytes": 3759, "out": "binary_ieee_round_probe.out", "rows": 13, "sha256": "2568949fab64d29bfc38e41c18259047e2eb05e90ab7ec663383fd61600dcf9e"},
     {"bytes": 424, "out": "binary_ieee_two_dimensions_probe.out", "rows": 4, "sha256": "dac324b1ba6bab4a5f355e7a8aa5ef7ede95445de4ac5b3d27ab2fe956196373"},
     {"bytes": 18157, "out": "binary_ieee_typed_probe.out", "rows": 65, "sha256": "d650b05f288580f0532545fe4edde634982cd56b92f3d530565c2998d37e9c64"},
-    {"bytes": 48828, "out": "bvi_inline_labels_probe.out", "rows": 93, "sha256": "5a53e20eb19a2199372ce09cdd7c71161f5f18965a027e7d0d6b4a0a01475256"},
+    {"bytes": 50934, "out": "bvi_inline_labels_probe.out", "rows": 95, "sha256": "cfbbdb1d96f63ec89b672f18b523fae13c8fabba7af60ff48a8c6253be276aa2"},
     {"bytes": 4679, "out": "bvi_inline_probe.out", "rows": 3, "sha256": "7af61d61bdeba0a1bc3e81f58fe8de3417a896d66bfcc92789f714f6b03e52e5"},
     {"bytes": 3154, "out": "bvi_let_compile_probe.out", "rows": 7, "sha256": "e0f8c332f2d048f95e24dc36541537c1f9e31a60a4d8e3cd7e98982700938760"},
     {"bytes": 4567, "out": "bvi_let_helpers_probe.out", "rows": 9, "sha256": "94e1b53bea5252d73d325503ad787661c1de185cffd16414d9685bf9c4cccaaf"},

@@ -64,6 +64,31 @@ def canonicalWrapper (name arity : Nat) : Exp → Bool
 def wrapperOk (name arity : Nat) (body : Exp) : Bool :=
   canonicalWrapper name arity body
 
+/-- The canonical worker-wrapper shape is accepted: the arguments are the
+worker's three variables in order and the boxed values are the reversed
+result variables. -/
+@[hol "cakeml/compiler/backend/bvi_inlineScript.sml" "canonical_four_result_wrapper"]
+theorem canonical_four_result_wrapper :
+    wrapperOk 10 3
+      (.letCall 4 0 11 [.var 0, .var 1, .var 2]
+        (.op (.blockOp (.cons 7)) [.var 3, .var 2, .var 1, .var 0])) = true := by
+  decide
+
+/-- Every shape that deviates from the canonical wrapper is rejected. -/
+@[hol "cakeml/compiler/backend/bvi_inlineScript.sml" "malformed_wrappers_rejected"]
+theorem malformed_wrappers_rejected :
+    wrapperOk 10 3
+      (.letCall 4 0 10 [.var 0, .var 1, .var 2]
+        (.op (.blockOp (.cons 7)) [.var 0, .var 1, .var 2, .var 3])) = false ∧
+    wrapperOk 10 3
+      (.letCall 4 0 11 [.var 0, .var 2, .var 1]
+        (.op (.blockOp (.cons 7)) [.var 0, .var 1, .var 2, .var 3])) = false ∧
+    wrapperOk 10 3
+      (.letCall 4 0 11 [.var 0, .var 1, .var 2]
+        (.op (.blockOp (.cons 7)) [.var 0, .var 1, .var 2])) = false ∧
+    wrapperOk 10 3 (.return [.var 0, .var 1, .var 2]) = false := by
+  decide
+
 /-- Flapjack's bounded traversal of the BVI inliner. `Proofs.Total` proves a
 sufficient bound; the total HOL definition remains to be ported and reviewed. -/
 def inlineExpFuel : Nat → Spt (Nat × Exp) → Exp → Option Exp
