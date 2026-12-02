@@ -1,0 +1,1 @@
+ref_lookup_ok_def_typed=∀(refs :v store_v list) (name :(mlstring, mlstring) id) (ty :simple_type) (loc :num). ref_lookup_ok refs (name,ty,loc) ⇔ ∃(v :v). store_lookup loc refs = SOME (Refv v) ∧ (ty = Bool ⇒ v = Boolv T ∨ v = Boolv F) ∧ (ty = Str ⇒ ∃(t :mlstring). v = (Litv (StrLit t) :v)) ∧ (ty = Exn ⇒ ∃(s :num) (ls :v list). v = Conv (SOME (ExnStamp s)) ls)

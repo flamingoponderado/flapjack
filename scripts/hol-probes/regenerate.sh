@@ -13373,3 +13373,9 @@ run_probe type_system_weak_tenv_typed_probeScript.sml type_system_weak_tenv_type
   tscheme_inst2_def_typed weak_tenv_def_typed \
   "$cake_dir/semantics/typeSystemScript.sml" \
   "$cake_dir/semantics"
+
+# Typed source typing for repl_types' ref_lookup_ok_def.
+run_probe repl_types_ref_lookup_typed_probeScript.sml repl_types_ref_lookup_typed_probe.out \
+  ref_lookup_ok_def_typed \
+  "$cake_dir/compiler/repl/repl_typesScript.sml" \
+  "$cake_dir/compiler/repl"

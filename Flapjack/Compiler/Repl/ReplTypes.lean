@@ -116,4 +116,22 @@ def checkRefTypesTS (types : TypeEnv)
   nsLookup types.v entry.1 = some (0, .app [toTypeTS entry.2.1] TrefNum) ∧
     nsLookup env.v entry.1 = some (.loc true entry.2.2)
 
+/-- Original `ref_lookup_ok_def`: the store holds a value of the expected
+    reference type at the recorded location. -/
+@[hol "cakeml/compiler/repl/repl_typesScript.sml" "ref_lookup_ok_def"]
+def refLookupOk
+    (refs : Flapjack.SemanticPrimitivesHOL.Store Flapjack.SemanticPrimitivesHOL.Value)
+    (entry : Ident Flapjack.Basis.Pure.MlString.MlString
+        Flapjack.Basis.Pure.MlString.MlString × SimpleType × Nat) : Prop :=
+  ∃ v : Flapjack.SemanticPrimitivesHOL.Value,
+    Flapjack.SemanticPrimitivesHOL.storeLookup entry.2.2 refs = some (.refv v) ∧
+      (entry.2.1 = .bool →
+        v = Flapjack.SemanticPrimitivesHOL.boolValue true ∨
+          v = Flapjack.SemanticPrimitivesHOL.boolValue false) ∧
+      (entry.2.1 = .str → ∃ t : Flapjack.Basis.Pure.MlString.MlString,
+        v = .litv (.strLit t)) ∧
+      (entry.2.1 = .exn → ∃ s : Nat,
+        ∃ ls : List Flapjack.SemanticPrimitivesHOL.Value,
+          v = .conv (some (.exnStamp s)) ls)
+
 end Flapjack.Compiler.Repl.ReplTypes
