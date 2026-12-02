@@ -4667,6 +4667,24 @@
   },
 {
     "hol_path": "cakeml/misc/miscScript.sml",
+    "hol_name": "flookup_update_list_none",
+    "lean_path": "Flapjack/FiniteMap/AlistExact/Union.lean",
+    "lean_name": "lookup_updateListEq_none",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["m"],
+    "reviewer": "Source comparison with the typed capture flookup_update_list_none_typed (scripts/hol-probes/misc_alookup_typed_probe.out): `∀(x :α) (m :α |-> β) (l :(α # β) list). FLOOKUP (m |++ l) x = (NONE :β option) ⇔ FLOOKUP m x = (NONE :β option) ∧ ALOOKUP l x = (NONE :β option)`. The explicit HOL quantifier order x, m, l is kept; the conclusion is an iff whose right side is a conjunction, so both conjuncts stay conjuncts of the iff rather than becoming hypotheses. |++ is updateListEq, FLOOKUP is the carrier lookup, ALOOKUP is holALookup, and the independent type variables α, β match. The standalone map parameter m is the canonical finite-support carrier with its same-module lookup/support codec witness holFmapAsFiniteSupportParamWitness_lookup_updateListEq_none_m. The proof inducts on l and case-splits on the key, mirroring HOL's flookup_fupdate_list followed by every_case_tac; no hypothesis, side condition or conclusion is changed."
+  },
+{
+    "hol_path": "cakeml/misc/miscScript.sml",
+    "hol_name": "flookup_update_list_some",
+    "lean_path": "Flapjack/FiniteMap/AlistExact/Union.lean",
+    "lean_name": "lookup_updateListEq_some",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["m"],
+    "reviewer": "Source comparison with the typed capture flookup_update_list_some_typed (scripts/hol-probes/misc_alookup_typed_probe.out): `∀(x :α) (m :α |-> β) (l :(α # β) list) (y :β). FLOOKUP (m |++ l) x = SOME y ⇔ ALOOKUP (REVERSE l) x = SOME y ∨ ALOOKUP l x = (NONE :β option) ∧ FLOOKUP m x = SOME y`. The explicit HOL quantifier order x, m, l, y is kept, the disjunction keeps the same two sides in the same order, and the parenthesisation of the second disjunct is the conjunction of ALOOKUP failing on l with FLOOKUP succeeding on m. |++ is updateListEq, REVERSE is List.reverse, FLOOKUP is the carrier lookup, ALOOKUP is holALookup, and the independent type variables α, β match. The standalone map parameter m is the canonical finite-support carrier with its same-module lookup/support codec witness holFmapAsFiniteSupportParamWitness_lookup_updateListEq_some_m. The proof inducts on l, mirroring HOL's flookup_fupdate_list and every_case_tac; no hypothesis, side condition or conclusion is changed."
+  },
+{
+    "hol_path": "cakeml/misc/miscScript.sml",
     "hol_name": "ALL_DISTINCT_alist_to_fmap_REVERSE",
     "lean_path": "Flapjack/FiniteMap/AlistExact/Union.lean",
     "lean_name": "alistToFmapReverseNodup",

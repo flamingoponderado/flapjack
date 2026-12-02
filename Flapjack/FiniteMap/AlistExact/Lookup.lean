@@ -137,4 +137,59 @@ theorem alookupMapFstInjSome {α β γ δ : Type} (ls : List (α × β)) (x : α
       rw [if_neg hne]
       exact hres
 
+/-- Flapjack infrastructure: an association list and its reverse have the same
+key set, so a lookup succeeds on one exactly when it succeeds on the other.
+Supports the `FUPDATE_LIST` lookup laws; not a HOL declaration. -/
+theorem holALookup_reverse_exists {K V : Type} (entries : List (K × V)) (key : K) :
+    (∃ value, holALookup entries.reverse key = some value) ↔
+      ∃ value, holALookup entries key = some value := by
+  simp only [holALookup_exists_iff, List.mem_reverse]
+
+/-- Flapjack infrastructure: reversing an association list does not change
+whether a lookup fails. Supports the `FUPDATE_LIST` lookup laws; not a HOL
+declaration. -/
+theorem holALookup_reverse_none {K V : Type} (entries : List (K × V)) (key : K) :
+    holALookup entries.reverse key = none ↔ holALookup entries key = none := by
+  constructor
+  · intro h
+    cases hk : holALookup entries key with
+    | none => rfl
+    | some value =>
+      obtain ⟨w, hw⟩ := (holALookup_reverse_exists entries key).mpr ⟨value, hk⟩
+      rw [h] at hw
+      simp at hw
+  · intro h
+    cases hk : holALookup entries.reverse key with
+    | none => rfl
+    | some value =>
+      obtain ⟨w, hw⟩ := (holALookup_reverse_exists entries key).mp ⟨value, hk⟩
+      rw [h] at hw
+      simp at hw
+
+/-- Flapjack infrastructure: appending an association list whose lookup fails
+leaves the lookup result unchanged. Supports the `FUPDATE_LIST` lookup laws;
+not a HOL declaration. -/
+theorem holALookup_append_none_right {K V : Type} (left right : List (K × V)) (key : K)
+    (h : holALookup right key = none) :
+    holALookup (left ++ right) key = holALookup left key := by
+  rw [holALookup_append, h]
+  cases hl : holALookup left key with
+  | none => rfl
+  | some value => rfl
+
+/-- Flapjack infrastructure: lookup in the reverse of a list with a new head
+either finds the new head's value or falls back to the reversed tail. Supports
+the `FUPDATE_LIST` lookup laws; not a HOL declaration. -/
+theorem holALookup_reverse_cons_some {K V : Type} (key : K) (value : V)
+    (rest : List (K × V)) (target : V) :
+    holALookup ((key, value) :: rest).reverse key = some target ↔
+      holALookup rest.reverse key = some target ∨
+        (holALookup rest.reverse key = none ∧ value = target) := by
+  rw [List.reverse_cons, holALookup_append]
+  have hsingle : holALookup [(key, value)] key = some value := by simp [holALookup]
+  rw [hsingle]
+  cases hA : holALookup rest.reverse key with
+  | none => simp
+  | some w => simp
+
 end Flapjack
