@@ -106407,6 +106407,20 @@
   },
 {
     "hol_path": "cakeml/pancake/semantics/crepSemScript.sml",
+    "hol_name": "evaluate_clock",
+    "lean_path": "Flapjack/Pancake/Semantics/CrepSem/EvaluateInd.lean",
+    "lean_name": "evalCrepSemHOLProgExact_clock",
+    "statement_status": "reviewed_fmap_as_finite_support_words_as_type_indexed_bitvec",
+    "fmap_as_finite_support": [
+      "locals",
+      "globals",
+      "code"
+    ],
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "Source comparison with evaluate_clock_typed (scripts/hol-probes/crep_sem_defs_typed_probe.out): the binders prog, s, r, s' keep HOL's order, the program carrier is CrepProgHOL width, the state carrier is CrepSemHOLState width σ (whose locals/globals/code fields are the canonical HolFiniteMapExact translation), and the optional result is Option (CrepResultHOLExact width). The conclusion is the same clock inequality, derived from the reviewed evalCrepSemHOLProgExact_clock_le projection form."
+  },
+{
+    "hol_path": "cakeml/pancake/semantics/crepSemScript.sml",
     "hol_name": "dec_clock_def",
     "lean_path": "Flapjack/Pancake/Semantics/CrepSem/HOLState.lean",
     "lean_name": "decClockCrepSemHOL",

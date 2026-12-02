@@ -13058,6 +13058,7 @@ run_probe semantics_props_defs_typed_probeScript.sml semantics_props_defs_typed_
 
 run_probe crep_sem_defs_typed_probeScript.sml crep_sem_defs_typed_probe.out \
   crep_op_def_typed crep_primop_def_typed clock_eq_simp_typed sh_mem_op_clock_typed \
+  evaluate_clock_typed \
   "$cake_dir/pancake/semantics/crepSemScript.sml" "$cake_dir/pancake/semantics"
 
 run_probe loop_lang_defs_typed_probeScript.sml loop_lang_defs_typed_probe.out \

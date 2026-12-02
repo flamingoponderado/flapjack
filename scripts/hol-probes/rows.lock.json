@@ -415,7 +415,7 @@
     {"bytes": 271, "out": "crep_runtime_shared_mem_probe.out", "rows": 6, "sha256": "4a20163b6f3a5688d3c823db16672798f2a0ae7c0867c98c2b734e1fce249215"},
     {"bytes": 267, "out": "crep_runtime_word_boundary_probe.out", "rows": 12, "sha256": "130a862b898d10188abb7430615889c34761553828e74c0350a725925050367c"},
     {"bytes": 205, "out": "crep_runtime_write_bytes_probe.out", "rows": 7, "sha256": "735096f1060269edae98f0a3b419c705970ed64b6ddeefbef1498630d31858c2"},
-    {"bytes": 1109, "out": "crep_sem_defs_typed_probe.out", "rows": 4, "sha256": "d71d5b28ae944ddfa2146db0c7eb0c425ce5038b38b0e520a3fbba44e7116342"},
+    {"bytes": 1311, "out": "crep_sem_defs_typed_probe.out", "rows": 5, "sha256": "3f2753f09b2fbd51e97c7a80d031e87be844469be41d9851eceaf9956d415d29"},
     {"bytes": 2818, "out": "crep_sem_evaluate_ind_probe.out", "rows": 1, "sha256": "703bafcb0136744f54b191a9e3812d94159b083adfcff68aead6b77a98c7e000"},
     {"bytes": 527, "out": "crep_semantics_probe.out", "rows": 7, "sha256": "6f494e8f523ddf41258dd44f9a3d169dcc95d8db83cd8be1ae6d362800fa5ecd"},
     {"bytes": 74, "out": "crep_sh_mem_load_probe.out", "rows": 2, "sha256": "c5752680237d036477093e5ceba43a281f7acefd43865a94af4e6e4c86ed7466"},
