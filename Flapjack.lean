@@ -4207,6 +4207,7 @@ import Flapjack.TypeSysProps.Constructor
 import Flapjack.TypeSysProps.Abbrev
 import Flapjack.TypeSysProps.Freevars
 import Flapjack.TypeSysProps.Pattern
+import Flapjack.TypeSysProps.DeclTyping
 import Flapjack.TypeSysProps.Expression
 import Flapjack.TypeSysProps.SubstInc
 import Flapjack.TypeSysProps.DbSubst
