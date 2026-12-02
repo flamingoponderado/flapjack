@@ -1,0 +1,6 @@
+ADELKEY_def_typed=∀(k :α) (alist :(α # β) list). ADELKEY k alist = FILTER (λ(p :α # β). FST p ≠ k) alist
+MEM_ADELKEY_typed=∀(al :(α # β) list). MEM ((k1 :α),(v :β)) (ADELKEY (k2 :α) al) ⇔ k1 ≠ k2 ∧ MEM (k1,v) al
+ALOOKUP_ADELKEY_typed=∀(al :(α # β) list). ALOOKUP (ADELKEY (k1 :α) al) (k2 :α) = if k1 = k2 then (NONE :β option) else ALOOKUP al k2
+ADELKEY_AFUPDKEY_same_typed=∀(fd :α) (f :β -> β) (ls :(α # β) list). ADELKEY fd (AFUPDKEY fd f ls) = ADELKEY fd ls
+ADELKEY_unchanged_typed=∀(x :α) (ls :(α # β) list). ADELKEY x ls = ls ⇔ ¬MEM x (MAP (FST :α # β -> α) ls)
+ADELKEY_AFUPDKEY_typed=∀(ls :(α # β) list) (f :β -> β) (x :α) (y :α). x ≠ y ⇒ ADELKEY x (AFUPDKEY y f ls) = AFUPDKEY y f (ADELKEY x ls)

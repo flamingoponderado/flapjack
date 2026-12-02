@@ -4747,6 +4747,54 @@
     "reviewer": "Source comparison with EL_AFUPDKEY_unchanged_typed: forall n. n < LENGTH ls ∧ FST ls EL n <> k ==> (AFUPDKEY k f ls) EL n = ls EL n. Lean keeps the binder order n, ls, k, f and keeps HOL's single conjunct premise as one hypothesis (n < ls.length ∧ Prod.fst (holEl n ls) ≠ k), rendering HOL's total EL by the reviewed holEl with the total_function_inhabitants qualifier on K and V, the binders carrying the Nonempty instances."
   },
 {
+    "hol_path": "HOL/src/finite_maps/alistScript.sml",
+    "hol_name": "ADELKEY_def",
+    "lean_path": "Flapjack/FiniteMap/AlistExact/Delete.lean",
+    "lean_name": "adelKey",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared the typed ADELKEY_def_typed capture: forall k alist. ADELKEY k alist = FILTER (lambda p. FST p ne k) alist. Lean's adelKey filters the same association list on the same key-inequality predicate, with HOL's pair component FST as Prod.fst and propositional inequality decided classically."
+  },
+{
+    "hol_path": "HOL/src/finite_maps/alistScript.sml",
+    "hol_name": "MEM_ADELKEY",
+    "lean_path": "Flapjack/FiniteMap/AlistExact/Delete.lean",
+    "lean_name": "mem_adelKey",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared the typed MEM_ADELKEY_typed capture: forall al. MEM ((k1),(v)) (ADELKEY (k2) al) iff k1 ne k2 and MEM (k1,v) al, with the explicit universal al before the free k1, v, k2. Lean keeps that binder order and the same membership equivalence."
+  },
+{
+    "hol_path": "HOL/src/finite_maps/alistScript.sml",
+    "hol_name": "ALOOKUP_ADELKEY",
+    "lean_path": "Flapjack/FiniteMap/AlistExact/Delete.lean",
+    "lean_name": "adelKey_alookup",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared the typed ALOOKUP_ADELKEY_typed capture: forall al. ALOOKUP (ADELKEY (k1) al) (k2) = if k1 = k2 then NONE else ALOOKUP al k2. Lean states the same equation over holALookup with the explicit universal al first and the free k1, k2 after it."
+  },
+{
+    "hol_path": "HOL/src/finite_maps/alistScript.sml",
+    "hol_name": "ADELKEY_AFUPDKEY_same",
+    "lean_path": "Flapjack/FiniteMap/AlistExact/Delete.lean",
+    "lean_name": "adelKey_afUpdKey_same",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared the typed ADELKEY_AFUPDKEY_same_typed capture: forall fd f ls. ADELKEY fd (AFUPDKEY fd f ls) = ADELKEY fd ls. Lean keeps the binder order fd, f, ls and the same equation over adelKey and afUpdKey."
+  },
+{
+    "hol_path": "HOL/src/finite_maps/alistScript.sml",
+    "hol_name": "ADELKEY_unchanged",
+    "lean_path": "Flapjack/FiniteMap/AlistExact/Delete.lean",
+    "lean_name": "adelKey_unchanged",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared the typed ADELKEY_unchanged_typed capture: forall x ls. ADELKEY x ls = ls iff not MEM x (MAP FST ls). Lean states adelKey x ls = ls iff x not in ls.map Prod.fst, with HOL's MAP FST as List.map Prod.fst and the same binder order."
+  },
+{
+    "hol_path": "HOL/src/finite_maps/alistScript.sml",
+    "hol_name": "ADELKEY_AFUPDKEY",
+    "lean_path": "Flapjack/FiniteMap/AlistExact/Delete.lean",
+    "lean_name": "adelKey_afUpdKey",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared the typed ADELKEY_AFUPDKEY_typed capture: forall ls f x y. x ne y implies ADELKEY x (AFUPDKEY y f ls) = AFUPDKEY y f (ADELKEY x ls). Lean keeps the binder order ls, f, x, y and the distinctness premise."
+  },
+{
     "hol_path": "cakeml/misc/miscScript.sml",
     "hol_name": "FUPDATE_LIST_alist_to_fmap",
     "lean_path": "Flapjack/FiniteMap/AlistExact/Union.lean",
