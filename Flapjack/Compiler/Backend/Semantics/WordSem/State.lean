@@ -4,6 +4,7 @@ public import Flapjack.Compiler.Backend.Semantics.WordSem
 public import Flapjack.Pancake.WordLang
 public import Flapjack.Pancake.Semantics.CrepSem.HOLState
 public import Flapjack.Misc.Sptree
+public import Flapjack.Misc.PredSet
 public import Flapjack.FfiHOL
 
 @[expose] public section
@@ -295,5 +296,11 @@ def wordSemOptionAdd : Option Nat → Option Nat → Option Nat
 def wordSemStackSize {width : Nat} [NeZero width]
     (stack : List (WordSemStackFrame width)) : Option Nat :=
   stack.foldr (fun frame acc => wordSemOptionAdd (wordSemStackSizeFrame frame) acc) (some 1)
+
+/-- Exact HOL `gc_bij_ok_def` (`wordSemScript.sml:199-201`): every member of a
+sequence of index functions is a bijection on the whole type. -/
+@[hol "cakeml/compiler/backend/semantics/wordSemScript.sml" "gc_bij_ok_def"]
+def gcBijOk (seq : Nat → Nat → Nat) : Prop :=
+  ∀ n, holBij (seq n) (fun _ => True) (fun _ => True)
 
 end Flapjack

@@ -44442,6 +44442,14 @@
   },
 {
     "lean_path": "Flapjack/Compiler/Backend/Semantics/WordSem/State.lean",
+    "lean_name": "gcBijOk",
+    "hol_path": "cakeml/compiler/backend/semantics/wordSemScript.sml",
+    "hol_name": "gc_bij_ok_def",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared gc_bij_ok_def_typed (scripts/hol-probes/word_sem_gc_bij_probe.out): the single binder seq' of type num -> num -> num is kept, and the body is the pointwise bijection condition. HOL spells it PERMUTES (seq' n) UNIV; Lean writes holBij (seq n) (fun _ => True) (fun _ => True), and holPermutes is holBij by definition, so the two are the same proposition."
+  },
+{
+    "lean_path": "Flapjack/Compiler/Backend/Semantics/WordSem/State.lean",
     "lean_name": "WordSemResult",
     "hol_path": "cakeml/compiler/backend/semantics/wordSemScript.sml",
     "hol_name": "result",
@@ -125538,6 +125546,22 @@
     "hol_name": "pure_op_def",
     "statement_status": "reviewed_exact",
     "reviewer": "Compared pure_op_def_typed with source lines 10-22: the Label, FFI, IntOp Const with empty args, WordOp, BlockOp Cons and remaining operation clauses match; small_enough_int n is the -268435457 <= n <= 268435457 bound, and Lean's match on op and args covers the same eleven clauses. Task 147: the typed capture keeps the argument list's element type generic (`pure_op (op : op) (args :α list)`); the twin now binds {α : Type} for that list while the operation stays HOL's fixed op type (ClosLang.Op), so no type variable is identified."
+  },
+{
+    "lean_path": "Flapjack/Compiler/Backend/BviTmc.lean",
+    "lean_name": "destCons",
+    "hol_path": "cakeml/compiler/backend/bvi_tmcScript.sml",
+    "hol_name": "dest_Cons_def",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared dest_Cons_def_typed (scripts/hol-probes/bvi_tmc_source_probe.out): the specified equation dest_Cons (BlockOp (Cons block_tag)) = SOME block_tag is kept with the tag type num, and every other operator returns NONE. HOL expands the wildcard clause into one equation per op constructor; the Lean match over ClosLang.Op is the same function."
+  },
+{
+    "lean_path": "Flapjack/Compiler/Backend/BviTmc.lean",
+    "lean_name": "finaliseConsExp",
+    "hol_path": "cakeml/compiler/backend/bvi_tmcScript.sml",
+    "hol_name": "finalise_cons_def",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared finalise_cons_def_typed (scripts/hol-probes/bvi_tmc_source_probe.out): the single explicit binder i_top_ptr and the equation finalise_cons i_top_ptr = Op (MemOp FinaliseCons) [Var i_top_ptr] are unchanged, with the same MemOp constructor and singleton variable list."
   },
 {
     "lean_path": "Flapjack/Compiler/Backend/BviTmc.lean",
