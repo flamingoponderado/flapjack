@@ -1,0 +1,1 @@
+asm_deterministic_typed=∀(c :α asm_config) (i :α asm) (s1 :α asm_state) (s2 :α asm_state) (s3 :α asm_state). asm_step c s1 i s2 ∧ asm_step c s1 i s3 ⇒ s2 = s3

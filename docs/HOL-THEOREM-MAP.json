@@ -73420,6 +73420,16 @@
     "reviewer": "flapjack-sol3 full source/type comparison2026-10-02 bead7xyb: original source311/359/370 complete 9-conjunct statement, all original free variables, register Nat/binop/positive-width arithmetic/word/native nine-field state carriers retained. Native Arithmetic source bodies compared to asmSem24-129; field order and original failure behavior unchanged. No extra premise, carrier restriction, missing conclusion, simulation or target-result assumption. HOL boolean equivalences are Lean Bool equalities; word/state/function/set fields retain equality. Fresh original15-row capture comprises three full statements/types and nine actual observations covering every arithmetic constructor, failing shift/div/longdiv and PC update. Generic theorem proofs kernel checked; native fixtures exercise failure changes while fields remain preserved and derive arbitrary-operation domain preservation from theorem. Only words_as_type_indexed_bitvec convention applies; no FP real rendering or total LOG2/HD/EL assumption. Whole ASM dispatcher, RTC invariants and compiler correctness remain unfinished."
   },
 {
+    "lean_path": "Flapjack/Compiler/Encoders/AsmProps/Deterministic.lean",
+    "lean_name": "asmStep_deterministic",
+    "hol_path": "cakeml/compiler/encoders/asm/asmPropsScript.sml",
+    "hol_name": "asm_deterministic",
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "words_as_type_indexed_bitvec": true,
+    "inherits_reals_as_rational_cuts": true,
+    "reviewer": "Source comparison with the typed capture asm_deterministic_typed (scripts/hol-probes/asm_props_deterministic_typed_probe.out): ∀(c :α asm_config) (i :α asm) (s1 :α asm_state) (s2 :α asm_state) (s3 :α asm_state). asm_step c s1 i s2 ∧ asm_step c s1 i s3 ⇒ s2 = s3. Lean keeps the HOL binder order c, i, s1, s2, s3 and keeps the single conjunction premise as one hypothesis; the type-indexed 'a word dimension is the positive-width BitVec width carried by AsmState/AsmConfigExact, and asm_step is the reviewed asmStep. The proof reads the fifth conjunct (asmUpd ... = s2) of each hypothesis, so determinism follows from the functional update alone. The words_as_type_indexed_bitvec qualifier records only the standard word-dimension translation. The declaration reaches fpUpd through asmUpd, so inherits_reals_as_rational_cuts records the inherited IEEE real rendering assumption of SOUNDNESS item 8; no hypothesis or conclusion is changed."
+  },
+{
     "lean_path": "Flapjack/Compiler/Encoders/AsmProps/AsmConsts.lean",
     "lean_name": "asm_consts",
     "hol_path": "cakeml/compiler/encoders/asm/asmPropsScript.sml",
