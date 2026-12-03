@@ -27,8 +27,9 @@ def isFinal {α β γ : Type} (_conf : γ) (state : GcState α β) (ptr : Nat) :
 
 open Classical in
 /-- Source-shaped major-collection invariant. Its internal forwarding map
-uses the canonical finite-support representation; the declaration remains
-untagged until that internal representation can be recorded and reviewed. -/
+uses the canonical finite-support representation; the theorem map records it
+as a reviewed exact source statement (`gen_gcScript.sml`'s `gc_inv_def`). -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gc_inv_def"]
 def gcInv {α β : Type} (conf : Config β) (state : GcState α β)
     (heap0 : List (HeapElement α β)) (roots0 : List (HeapAddress α)) : Prop :=
   let copied := state.h1 ++ state.h2
@@ -54,7 +55,7 @@ def gcInv {α β : Type} (conf : Config β) (state : GcState α β)
       ∀ ptr value, .pointer ptr value ∈ xs → isFinal conf state j → f.lookup ptr ≠ none
 
 /-- A well-formed input heap initializes the major collector invariant. This
-Flapjack result concerns the untagged invariant above. -/
+Flapjack result concerns the source-shaped invariant above. -/
 theorem gcInv_init {α β : Type} (conf : Config β) (heap : List (HeapElement α β))
     (roots : List (HeapAddress α)) (good : heapOk heap conf.limit) :
     gcInv conf { emptyGcState with heap := heap, n := conf.limit, ok := decide (heapLength heap = conf.limit) } heap roots := by
@@ -1188,7 +1189,7 @@ theorem gcInv_data_scan_step {α β : Type} (conf : Config β) (state : GcState 
 
 /-- The data scan preserves the major collector invariant and all prior
 forwarding entries, and empties the pending data segment. This is stated for
-the untagged source-shaped invariant above. -/
+the source-shaped invariant above. -/
 theorem gcInv_moveData {α β : Type} (conf : Config β) (state : GcState α β)
     (heap0 : List (HeapElement α β)) (roots0 : List (HeapAddress α)) :
     gcInv conf state heap0 roots0 → state.r3 = [] → state.r2 = [] →
