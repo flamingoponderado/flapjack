@@ -144150,6 +144150,12 @@
   "reviewer": "Compared the typed HOL theorem and source: the original well-formedness premise, quantifier order and the induction premise over v1/u are preserved. The canonical map parameter has a codec witness."
 },
 {
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml", "hol_name": "t_vwalk_check",
+  "lean_path": "Flapjack/Compiler/Inference/InferProps/VwalkCheck.lean", "lean_name": "tVwalkCheck",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters", "fmap_as_finite_support_parameters": ["s"],
+  "reviewer": "Compared the typed HOL source and theorem: the well-formedness premise, the binder order n tvs uvs t and the uvs n conjunction premise are preserved; HOL's unused t : α binder is vacuous and kept as _t. The fmap_as_finite_support_parameters qualifier names s, which has a codec witness."
+},
+{
   "hol_path": "cakeml/compiler/inference/unifyScript.sml", "hol_name": "encode_vwalk",
   "lean_path": "Flapjack/Compiler/Inference/Unify/Walk.lean", "lean_name": "encodeVwalk",
   "statement_status": "reviewed_fmap_as_finite_support_parameters", "fmap_as_finite_support_parameters": ["subst"],

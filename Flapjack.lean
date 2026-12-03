@@ -4301,6 +4301,7 @@ import Flapjack.Compiler.Inference.InferProps.DeBruijn.IncCheck
 import Flapjack.Compiler.Inference.InferProps.CheckMonotone
 import Flapjack.Compiler.Inference.InferProps.SubstVar
 import Flapjack.Compiler.Inference.InferProps.CheckVars
+import Flapjack.Compiler.Inference.InferProps.VwalkCheck
 import Flapjack.Compiler.Inference.InferProps.EnvMonotone
 import Flapjack.Compiler.Inference.InferProps.InfTidsBounds
 import Flapjack.Compiler.Inference.Unify.Walk.ToVar
