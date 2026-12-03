@@ -547,6 +547,9 @@ elab "#emit_hol_ref_export" : command => do
         if !ref.holUnusedExistentialInhabitants.isEmpty then
           qualifiers := qualifiers ++
             [("hol_unused_existential_inhabitants", toJson ref.holUnusedExistentialInhabitants)]
+        if !ref.holChoiceInhabitants.isEmpty then
+          qualifiers := qualifiers ++
+            [("hol_choice_inhabitants", toJson ref.holChoiceInhabitants)]
         let mut fields : List (String × Json) := [
           ("lean_name", toJson name.toString),
           ("hol_path", toJson ref.path),

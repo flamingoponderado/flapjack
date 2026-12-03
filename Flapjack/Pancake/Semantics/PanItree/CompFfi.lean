@@ -112,6 +112,8 @@ theorem epsilon_if {α : Type} [Nonempty α] (h : Prop) [Decidable h]
     `@`-chosen reachable pair; `Classical.epsilon` is the same choice.  When the
     loop never reaches a `Ret` the pair is HOL's unspecified value, which is why
     the FFI state needs an inhabitant. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "comp_ffi_def"
+  (hol_choice_inhabitants := [σ])]
 noncomputable def holCompFfi {σ : Type} {width : Nat} [NeZero width] [Nonempty σ]
     (fs : HolFst σ) (t : HolPtree width) : HolPtree width × σ :=
   Classical.epsilon (fun out => CompFfiRel fs t out)
@@ -242,6 +244,8 @@ theorem compFfiRel_vis_iff {σ : Type} {width : Nat} [NeZero width]
 
 /-- HOL `comp_ffi_simps` (`pan_itreeSemScript.sml:1598-1606`): the loop halts
     at a `Ret`, strips a `Tau`, and answers a `Vis` from the oracle. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "comp_ffi_simps"
+  (hol_choice_inhabitants := [σ])]
 theorem holCompFfiSimps {σ : Type} {width : Nat} [NeZero width] [Nonempty σ]
     (fs : HolFst σ) :
     (∀ r : PanItreePayload width,

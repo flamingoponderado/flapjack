@@ -10030,6 +10030,26 @@
   "reviewer": "source comparison with the typed capture gc_inv_init_typed (gen_gc_typed_probe.out), recorded as reviewed_exact. HOL states heap_ok heap conf.limit ==> gc_inv conf (empty_state with <|heap := heap; n := conf.limit; ok := (heap_length heap = conf.limit)|>) heap roots, with conf, heap and roots universal and the heap_ok premise an implication; Lean keeps that quantifier order and renders the premise as the explicit binder good : heapOk heap conf.limit (one HOL premise, one hypothesis). The record update is emptyGcState with heap := heap, n := conf.limit, ok := decide (heapLength heap = conf.limit); ok is a Bool in HOL and decide renders the boolean expression, the same convention used throughout the gen_gc port. empty_state is emptyGcState, heap_element/gc_state/gc_conf are HeapElement/GcState/Config, heap_ok is heapOk and heap_length is heapLength; gc_inv is the tagged gcInv. Proof ported, no extra hypotheses."
 },
 {
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "comp_ffi_def",
+  "hol_line": 1574,
+  "lean_path": "Flapjack/Pancake/Semantics/PanItree/CompFfi.lean",
+  "lean_name": "holCompFfi",
+  "statement_status": "reviewed_hol_choice_inhabitants",
+  "hol_choice_inhabitants": ["\u03c3"],
+  "reviewer": "source comparison with the typed capture comp_ffi_def_typed (pan_itree_defs_typed_probe.out): HOL states comp_ffi fs t = WHILE P g (t, SND fs), where P is the guard that stops at a Ret and g is the one-step body. HOL's WHILE is @y. WHILE_REL P g x y, and Lean renders it as holCompFfi fs t = Classical.epsilon (fun out => CompFfiRel fs t out), where CompFfiRel is the least-fixpoint relation whose five rules are exactly WHILE_REL's base rule (a Ret halts at once) and one-step rules at that P (strip a Tau, or answer a Vis with the length-preserving return, the length failure, or the final outcome). Classical.epsilon is the rendering of HOL's choice operator @, so hol_choice_inhabitants records the single [Nonempty \u03c3] instance on the FFI-state binder: every HOL type is inhabited and @ is total via ARB when the loop diverges, while epsilon needs the instance explicitly. Carriers: HOL fst is the HolFst \u03c3 pair (oracle x host state), ptree is the HolPtree width abbreviation, FST/SND are the pair projections, and HOL's type-indexed 'a word dimension is the Nat width carried through HolPtree, so no separate word qualifier is recorded on this declaration. Definition only, no proof."
+},
+{
+  "hol_path": "cakeml/pancake/semantics/pan_itreeSemScript.sml",
+  "hol_name": "comp_ffi_simps",
+  "hol_line": 1598,
+  "lean_path": "Flapjack/Pancake/Semantics/PanItree/CompFfi.lean",
+  "lean_name": "holCompFfiSimps",
+  "statement_status": "reviewed_hol_choice_inhabitants",
+  "hol_choice_inhabitants": ["\u03c3"],
+  "reviewer": "source comparison with the typed capture comp_ffi_simps_typed (pan_itree_defs_typed_probe.out): the three equations agree one for one - comp_ffi fs (Ret r) = (Ret r, SND fs); comp_ffi fs (Tau t) = comp_ffi fs t; and comp_ffi fs (Vis (s,c,ws) g) = the oracle case with the LENGTH guard and the FFI_failed / final branches. The statement names holCompFfi, the tagged producer whose own source uses Classical.epsilon, so the [Nonempty \u03c3] instance is inherited through that reviewed rendering; hol_choice_inhabitants records it. Carriers and the HolPtree width abbreviation are as in comp_ffi_def. Proof ported, no extra hypotheses."
+},
+{
   "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
   "hol_name": "has_old_ptr_def",
   "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Simulation.lean",

@@ -88,6 +88,7 @@ ALLOWED_QUALIFIERS = {
     "new_ref_existential_inhabitants",
     "write_word64_existential_inhabitants",
     "hol_unused_existential_inhabitants",
+    "hol_choice_inhabitants",
 }
 BOOLEAN_QUALIFIERS = {
     "fmap_as_finite_support_result", "fmap_as_finite_support_equalities",
@@ -243,6 +244,7 @@ def manifest_qualifiers(record: dict[str, Any]) -> dict[str, Any]:
         "new_ref_existential_inhabitants",
         "write_word64_existential_inhabitants",
         "hol_unused_existential_inhabitants",
+        "hol_choice_inhabitants",
     ):
         if record.get(key, ()):
             qualifiers[key] = list(record[key])
@@ -429,6 +431,12 @@ def check_records(
                 qualifiers.get("total_function_inhabitants", [])):
             raise ValueError(
                 f"{record['lean_path']}:{record['lean_name']}: total-function inhabitant "
+                "qualifier differs from elaborated @[hol] exporter"
+            )
+        if (exported_qualifiers.get("hol_choice_inhabitants", []) !=
+                qualifiers.get("hol_choice_inhabitants", [])):
+            raise ValueError(
+                f"{record['lean_path']}:{record['lean_name']}: choice-inhabitant "
                 "qualifier differs from elaborated @[hol] exporter"
             )
         if (exported_qualifiers.get("hol_existential_inhabitants", []) !=

@@ -400,6 +400,9 @@ HOL_UNUSED_EXISTENTIAL_INHABITANTS_RE = re.compile(
 WRITE_WORD64_EXISTENTIAL_INHABITANTS_RE = re.compile(
     r'\(\s*write_word64_existential_inhabitants\s*:=\s*\[([^]]*)\]\s*\)'
 )
+HOL_CHOICE_INHABITANTS_RE = re.compile(
+    r'\(\s*hol_choice_inhabitants\s*:=\s*\[([^]]*)\]\s*\)'
+)
 # The reviewed renderings of HOL's total functions on bad input.  HOL returns
 # an unspecified value for `EL`/`HD`/`THE`/`LAST`/`ALOOKUP`/`LINV`/`ARB`; Lean
 # takes it from a `Nonempty`/`Inhabited` instance on the element type.
@@ -631,7 +634,8 @@ def hol_attribute_sites(lines: list[str], *, include_fmap_existentials: bool = F
                         include_gc_lemma_existential_inhabitants: bool = False,
                         include_new_ref_existential_inhabitants: bool = False,
                         include_write_word64_existential_inhabitants: bool = False,
-                        include_hol_unused_existential_inhabitants: bool = False):
+                        include_hol_unused_existential_inhabitants: bool = False,
+                        include_hol_choice_inhabitants: bool = False):
     """Yield HOL attributes, including attributes split across Lean lines."""
     comment_depth = 0
     start: int | None = None
@@ -832,6 +836,16 @@ def hol_attribute_sites(lines: list[str], *, include_fmap_existentials: bool = F
                 if include_hol_unused_existential_inhabitants:
                     matches = list(HOL_UNUSED_EXISTENTIAL_INHABITANTS_RE.finditer(attribute))
                     occurrences = attribute.count("hol_unused_existential_inhabitants")
+                    if occurrences == 0:
+                        names = ()
+                    elif occurrences != 1 or len(matches) != 1:
+                        names = ("",)
+                    else:
+                        names = tuple(field.strip() for field in matches[0].group(1).split(","))
+                    site += (names,)
+                if include_hol_choice_inhabitants:
+                    matches = list(HOL_CHOICE_INHABITANTS_RE.finditer(attribute))
+                    occurrences = attribute.count("hol_choice_inhabitants")
                     if occurrences == 0:
                         names = ()
                     elif occurrences != 1 or len(matches) != 1:
@@ -5179,6 +5193,72 @@ def total_function_inhabitants_errors(signature: str, declaration_source: str,
     return errors
 
 
+# The reviewed renderings of HOL's choice operator `@`. HOL types are always
+# inhabited; `Classical.epsilon` needs the instance explicitly, and a theorem
+# may inherit it through the reviewed producer `holCompFfi`.
+HOL_CHOICE_RENDERING_NAMES = ("Classical.epsilon", "holCompFfi")
+
+
+def hol_choice_inhabitants_errors(signature: str, declaration_source: str,
+                                  listed: tuple[str, ...]) -> list[str]:
+    """`(hol_choice_inhabitants := [...])` records that each listed type
+    binder's single `Nonempty`/`Inhabited` instance exists only to render HOL's
+    choice operator `@` as `Classical.epsilon`.  HOL types are always
+    inhabited, so the rendering needs the instance explicitly where HOL's
+    statement has no such hypothesis.  The qualifier records only that
+    rendering; it authorises no other instance, hypothesis, or statement
+    change, and source review must confirm the instance is used only through
+    that rendering."""
+    signature_code = strip_lean_comments(signature)
+    assignment = top_level_assignment_offset(signature_code)
+    if assignment is not None:
+        signature_code = signature_code[:assignment]
+    if not listed or "" in listed:
+        return ["hol_choice_inhabitants requires distinct type binders"]
+    duplicates = sorted({name for name in listed if listed.count(name) > 1})
+    if duplicates:
+        return [
+            "hol_choice_inhabitants lists "
+            f"{', '.join(duplicates)} more than once; distinct type binders are required"
+        ]
+    errors: list[str] = []
+    instances = [name.strip() for name in TOTAL_FUNCTION_INSTANCE_RE.findall(signature_code)]
+    type_binders: set[str] = set()
+    for match in TOTAL_FUNCTION_TYPE_BINDER_RE.finditer(signature_code):
+        type_binders.update(match.group(1).split())
+    for name in listed:
+        count = instances.count(name)
+        if count == 0:
+            errors.append(
+                f"hol_choice_inhabitants names {name}, which has no "
+                "Nonempty/Inhabited instance binder in the signature")
+        elif count > 1:
+            errors.append(
+                f"hol_choice_inhabitants names {name}, which has {count} "
+                "Nonempty/Inhabited instance binders; exactly one is required")
+        if name not in type_binders:
+            errors.append(
+                f"hol_choice_inhabitants names {name}, which is not a type binder "
+                "of the declaration")
+    for name in instances:
+        if name not in listed:
+            errors.append(
+                f"the signature binds a Nonempty/Inhabited instance for {name}, which "
+                "hol_choice_inhabitants does not list")
+    source_code = strip_lean_comments(declaration_source)
+    if re.search(r"\b(?:theorem|lemma)\b", signature_code):
+        assignment = top_level_assignment_offset(signature_code)
+        rendering_code = signature_code[:assignment] if assignment is not None else signature_code
+    else:
+        rendering_code = source_code
+    if not any(identifier_token_occurs(rendering_code, name)
+               for name in HOL_CHOICE_RENDERING_NAMES):
+        errors.append(
+            "hol_choice_inhabitants requires the declaration's own source to use a "
+            "reviewed choice rendering (" + ", ".join(HOL_CHOICE_RENDERING_NAMES) + ")")
+    return errors
+
+
 def join_env_locals_transitive_rendering(hol_path: str, hol_name: str, lean_path: str,
                                          lean_name: str, listed: tuple[str, ...]) -> str | None:
     """Only these reviewed GC declarations may inherit joinEnv's HOL THE instance.
@@ -6893,7 +6973,8 @@ def main(argv: list[str]) -> int:
              predicate_domain, fmap_universals, generalise_map, generalise_length,
              infer_subst_submap, total_function_inhabitants, hol_existential_inhabitants,
              gc_lemma_existential_inhabitants, new_ref_existential_inhabitants,
-             write_word64_existential_inhabitants, hol_unused_existential_inhabitants) in hol_attribute_sites(
+             write_word64_existential_inhabitants, hol_unused_existential_inhabitants,
+             hol_choice_inhabitants) in hol_attribute_sites(
                 lines, include_fmap_existentials=True,
                 include_word_dimension_width=True,
                 include_fmap_function=True,
@@ -6915,6 +6996,7 @@ def main(argv: list[str]) -> int:
                 include_new_ref_existential_inhabitants=True,
                 include_write_word64_existential_inhabitants=True,
                 include_hol_unused_existential_inhabitants=True,
+                include_hol_choice_inhabitants=True,
              ):
             where = f"{rel}:{number}"
             gc_ref = (hol_path, hol_name) == (
@@ -7012,6 +7094,28 @@ def main(argv: list[str]) -> int:
                     errors.extend(f"{where}: {error}" for error in make_ptr_existential_header_errors("\n".join(lines)))
                 if byte_array_ref:
                     errors.extend(f"{where}: {error}" for error in byte_array_existential_header_errors("\n".join(lines)))
+            choice_sites = {
+                "comp_ffi_def": "holCompFfi",
+                "comp_ffi_simps": "holCompFfiSimps",
+            }
+            choice_ref = (hol_path == "cakeml/pancake/semantics/pan_itreeSemScript.sml" and
+                          hol_name in choice_sites)
+            if choice_ref or hol_choice_inhabitants:
+                if not (choice_ref and hol_choice_inhabitants == ("σ",) and
+                        (rel, find_lean_decl(lines, number - 1)) ==
+                        ("Flapjack/Pancake/Semantics/PanItree/CompFfi.lean",
+                         choice_sites.get(hol_name)) and
+                        hol_line is None and not (
+                            list_fields or names_fields or boundary_fields or fmap_fields or fmap_result or
+                            fmap_relation or fmap_equalities or fmap_parameters or fmap_existentials or dimension_width or
+                            fmap_function_positions or fmap_heterogeneous_function_positions or reals_cuts or
+                            fmap_equality or result_observations or dimension_widths or fmap_tuple or nested_list_rel or
+                            predicate_domain or fmap_universals or generalise_map or generalise_length or
+                            infer_subst_submap or total_function_inhabitants or hol_existential_inhabitants or
+                            gc_lemma_existential_inhabitants or new_ref_existential_inhabitants or
+                            write_word64_existential_inhabitants or hol_unused_existential_inhabitants or
+                            words_bitvec)):
+                    errors.append(f"{where}: invalid choice-inhabitant target or qualifiers")
             walkstar_ref = (hol_path, hol_name) == (
                 "cakeml/compiler/inference/inferPropsScript.sml", "subst_infer_subst_swap")
             submap_ref = (hol_path, hol_name) == (
@@ -7206,7 +7310,8 @@ def main(argv: list[str]) -> int:
             inhabitant_signature = tagged_declaration_text(lines, number)
             inhabitant_qualified = bool(total_function_inhabitants or hol_existential_inhabitants or
                 gc_lemma_existential_inhabitants or new_ref_existential_inhabitants or
-                write_word64_existential_inhabitants or hol_unused_existential_inhabitants)
+                write_word64_existential_inhabitants or hol_unused_existential_inhabitants or
+                hol_choice_inhabitants)
             legacy_key = (rel, find_lean_decl(lines, number - 1), hol_path, hol_name)
             legacy_accepted = False
             if not inhabitant_qualified and legacy_key in baseline:
@@ -7229,6 +7334,10 @@ def main(argv: list[str]) -> int:
                     used_proof_only.add(legacy_key)
                     total_errors = []
                 errors.extend(f"{where}: {error}" for error in total_errors)
+            if hol_choice_inhabitants:
+                errors.extend(f"{where}: {error}" for error in hol_choice_inhabitants_errors(
+                    inhabitant_signature, tagged_declaration_source(lines, number),
+                    hol_choice_inhabitants))
             errors.extend(
                 f"{where}: {error}"
                 for error in reals_as_rational_cuts_errors(

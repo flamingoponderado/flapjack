@@ -998,6 +998,23 @@ audit checks that β occurs only in its instance and unused witness,
 and the manifest records the exact qualifier. These checks do not prove HOL
 correspondence: independently compare each complete typed source statement.
 
+**Qualify the rendering of HOL's choice operator.** HOL's `@` is total because
+every HOL type is inhabited, whereas Lean's `Classical.epsilon` carries an
+implicit `[Nonempty α]`. Use `(hol_choice_inhabitants := [α, ...])` when a
+declaration's only added hypothesis is such an instance, feeding
+`Classical.epsilon` as the rendering of `@`. Every listed name must be a type
+binder with exactly one `Nonempty`/`Inhabited` instance, every such instance in
+the signature must be listed, and the declaration's own source must use
+`Classical.epsilon` or name a reviewed producer that does: the theorem
+`holCompFfiSimps` inherits the instance through the tagged `holCompFfi`. The
+qualifier is restricted to `comp_ffi_def` and `comp_ffi_simps`; widen it only
+after adding checker and source-review rules for the new carrier. It records
+only that rendering and authorises no other instance, hypothesis, conclusion,
+or statement change; source review must confirm the instance is used only
+through that rendering. Use manifest status `reviewed_hol_choice_inhabitants`;
+it can never be `reviewed_exact`. `check_hol_ref_export.py` compares the
+manifest field with the elaborated attribute in both directions.
+
 **Port the executable path, too.** As HOL definitions are ported, make the
 compiler that `flapjack-compile` actually runs call the reviewed `@[hol]`
 definitions. A tagged proof-only duplicate beside a different production

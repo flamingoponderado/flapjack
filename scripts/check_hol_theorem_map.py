@@ -1101,6 +1101,7 @@ VALID_STATUSES = {
     "reviewed_word_dimensions_as_widths",
     "reviewed_reals_as_rational_cuts",
     "reviewed_total_function_inhabitants",
+    "reviewed_hol_choice_inhabitants",
     "reviewed_fmap_as_finite_support_words_as_type_indexed_bitvec",
     "reviewed_fmap_as_finite_support_relation_words_as_type_indexed_bitvec",
     "pending_statement_review",
@@ -1262,7 +1263,7 @@ def tagged_declarations(
             value = ("cakeml/compiler/inference/inferScript.sml", "generalise_def",
                      (), (), (), (), False, (), False, False, (), (), None, (), (),
                      False, False, (), (), (), (), (), (), ("subst", "component_2"), (), (),
-                     (), (), (), (), (), ())
+                     (), (), (), (), (), (), ())
             for _, lean_name in command_sites:
                 tagged[(rel, lean_name)] = value
         for (line, hol_path, hol_name, _hol_line, list_fields,
@@ -1275,7 +1276,8 @@ def tagged_declarations(
              predicate_domain, fmap_universals, generalise_map, generalise_length,
              infer_subst_submap, total_function_inhabitants, hol_existential_inhabitants,
              gc_lemma_existential_inhabitants, new_ref_existential_inhabitants,
-             write_word64_existential_inhabitants, hol_unused_existential_inhabitants) in HOL_ATTRIBUTE_SITES(
+             write_word64_existential_inhabitants, hol_unused_existential_inhabitants,
+             hol_choice_inhabitants) in HOL_ATTRIBUTE_SITES(
                  lines, include_fmap_existentials=True,
                  include_word_dimension_width=True,
                  include_fmap_function=True,
@@ -1297,6 +1299,7 @@ def tagged_declarations(
                  include_new_ref_existential_inhabitants=True,
                  include_write_word64_existential_inhabitants=True,
                  include_hol_unused_existential_inhabitants=True,
+                 include_hol_choice_inhabitants=True,
              ):
             lean_name = FIND_LEAN_DECL(lines, line - 1)
             key = (rel, lean_name)
@@ -1312,7 +1315,8 @@ def tagged_declarations(
                      predicate_domain, fmap_universals, generalise_map, generalise_length,
                      infer_subst_submap, total_function_inhabitants, hol_existential_inhabitants,
                      gc_lemma_existential_inhabitants, new_ref_existential_inhabitants,
-                     write_word64_existential_inhabitants, hol_unused_existential_inhabitants)
+                     write_word64_existential_inhabitants, hol_unused_existential_inhabitants,
+                     hol_choice_inhabitants)
             if key in tagged and tagged[key] != value:
                 raise ValueError(f"conflicting @[hol] references for {rel}:{lean_name}")
             tagged[key] = value
@@ -1332,6 +1336,7 @@ def build_inventory(root: Path = ROOT) -> list[dict[str, Any]]:
         predicate_domain, fmap_universals, generalise_map, generalise_length, infer_subst_submap,
         total_function_inhabitants, hol_existential_inhabitants, gc_lemma_existential_inhabitants,
         new_ref_existential_inhabitants, write_word64_existential_inhabitants, hol_unused_existential_inhabitants,
+        hol_choice_inhabitants,
     ) in tagged.items():
         entry = {
             "hol_path": hol_path,
@@ -1406,6 +1411,8 @@ def build_inventory(root: Path = ROOT) -> list[dict[str, Any]]:
             entry["write_word64_existential_inhabitants"] = list(write_word64_existential_inhabitants)
         if hol_unused_existential_inhabitants:
             entry["hol_unused_existential_inhabitants"] = list(hol_unused_existential_inhabitants)
+        if hol_choice_inhabitants:
+            entry["hol_choice_inhabitants"] = list(hol_choice_inhabitants)
         inventory[(lean_path, lean_name)] = entry
 
     for lean_path, lean_name in proof_theorem_declarations(root):
@@ -1810,6 +1817,7 @@ def validate_inventory(
         new_ref_existential_inhabitants = tag[29] if tag is not None and len(tag) > 29 else ()
         write_word64_existential_inhabitants = tag[30] if tag is not None and len(tag) > 30 else ()
         hol_unused_existential_inhabitants = tag[31] if tag is not None and len(tag) > 31 else ()
+        hol_choice_inhabitants = tag[32] if tag is not None and len(tag) > 32 else ()
         predicate_status = "reviewed_fmap_as_finite_support_parameter_predicate_domain"
         if tuple(record.get("fmap_as_finite_support_parameter_predicate_domain", ())) != predicate_domain:
             errors.append(f"{key[0]}:{key[1]}: predicate-domain binders do not match @[hol] tag")
@@ -2131,6 +2139,38 @@ def validate_inventory(
         elif status == "reviewed_total_function_inhabitants":
             errors.append(
                 f"{key[0]}:{key[1]}: reviewed_total_function_inhabitants needs a matching @[hol] qualifier"
+            )
+        if tuple(record.get("hol_choice_inhabitants", ())) != hol_choice_inhabitants:
+            errors.append(
+                f"{key[0]}:{key[1]}: manifest hol_choice_inhabitants does not match its @[hol] tag"
+            )
+        if hol_choice_inhabitants:
+            site = ("cakeml/pancake/semantics/pan_itreeSemScript.sml", "comp_ffi_def",
+                    "Flapjack/Pancake/Semantics/PanItree/CompFfi.lean", "holCompFfi")
+            simps_site = ("cakeml/pancake/semantics/pan_itreeSemScript.sml", "comp_ffi_simps",
+                          "Flapjack/Pancake/Semantics/PanItree/CompFfi.lean", "holCompFfiSimps")
+            other_representation = bool(
+                list_fields or names_fields or boundary_fields or fmap_fields or fmap_result
+                or fmap_relation or fmap_equalities or words_bitvec or fmap_parameters
+                or fmap_existentials or dimension_width or dimension_widths or fmap_function_positions
+                or fmap_heterogeneous_function_positions or reals_cuts or fmap_equality
+                or result_observations or fmap_tuple or nested_list_rel or predicate_domain
+                or fmap_universals or generalise_map or generalise_length or infer_subst_submap
+                or total_function_inhabitants
+            )
+            if ((hol_path, hol_name, key[0], key[1]) not in (site, simps_site) or
+                    hol_choice_inhabitants != ("σ",) or other_representation or
+                    status != "reviewed_hol_choice_inhabitants"):
+                errors.append(f"{key[0]}:{key[1]}: invalid choice-inhabitant site or status")
+            reviewer_text = reviewer.lower() if isinstance(reviewer, str) else ""
+            if "source" not in reviewer_text or "hol_choice_inhabitants" not in reviewer_text:
+                errors.append(
+                    f"{key[0]}:{key[1]}: hol_choice_inhabitants requires a source-comparison note "
+                    "naming the qualifier and the HOL choice operator rendered"
+                )
+        elif status == "reviewed_hol_choice_inhabitants":
+            errors.append(
+                f"{key[0]}:{key[1]}: reviewed_hol_choice_inhabitants needs a matching @[hol] qualifier"
             )
         if tuple(record.get("hol_existential_inhabitants", ())) != hol_existential_inhabitants:
             errors.append(f"{key[0]}:{key[1]}: existential inhabitants differ from @[hol] tag")

@@ -343,6 +343,16 @@ structure HolRef where
   writeWord64ExistentialInhabitants : Array String := #[]
   /-- Independent inhabited witness types at the reviewed unused-existential sites. -/
   holUnusedExistentialInhabitants : Array String := #[]
+  /-- Type binders whose single `Nonempty`/`Inhabited` instance exists only to
+      render HOL's choice operator `@` as `Classical.epsilon`. HOL types are
+      always inhabited, so the rendering needs the instance explicitly where
+      HOL's statement has no such hypothesis. Every listed name must be a type
+      binder with exactly one such instance, every instance in the signature
+      must be listed, and the declaration's own source must use
+      `Classical.epsilon`. The qualifier records only that rendering; it
+      authorises no other instance, hypothesis, or statement change, and source
+      review must confirm the instance is used only through that rendering. -/
+  holChoiceInhabitants : Array String := #[]
   deriving Inhabited, Repr, BEq
 
 open Lean Meta
@@ -386,6 +396,7 @@ syntax "(" "gc_lemma_existential_inhabitants" ":=" "[" ident,+ "]" ")" : holQual
 syntax "(" "new_ref_existential_inhabitants" ":=" "[" ident,+ "]" ")" : holQualifier
 syntax "(" "write_word64_existential_inhabitants" ":=" "[" ident,+ "]" ")" : holQualifier
 syntax "(" "hol_unused_existential_inhabitants" ":=" "[" ident,+ "]" ")" : holQualifier
+syntax "(" "hol_choice_inhabitants" ":=" "[" ident,+ "]" ")" : holQualifier
 syntax (name := hol) "hol " str str (num)? holQualifier* : attr
 
 private def checkedHolRef (path name : String) (line? : Option Nat := none)
@@ -408,7 +419,8 @@ private def checkedHolRef (path name : String) (line? : Option Nat := none)
     (fmapAsFiniteSupportParameterObservations : Bool := false)
     (fmapAsFiniteSupportParameterPredicateDomain : Array String := #[])
     (fmapAsFiniteSupportUniversals : Array String := #[])
-    (totalFunctionInhabitants : Array String := #[]) : CoreM HolRef := do
+    (totalFunctionInhabitants : Array String := #[])
+    (holChoiceInhabitants : Array String := #[]) : CoreM HolRef := do
   unless (path.startsWith "cakeml/" && path.endsWith ".sml" ||
       -- Pinned upstream HOL submodule; `scripts/check-hol-refs.py` verifies the
       -- gitlink, checkout commit and blob of every cited `HOL/...` file.
@@ -570,6 +582,8 @@ private def checkedHolRef (path name : String) (line? : Option Nat := none)
       throwError "@[hol]: nested_list_rel_as_mutual cannot combine with other qualifiers"
   if totalFunctionInhabitants.toList.eraseDups.length != totalFunctionInhabitants.size then
     throwError "@[hol]: total_function_inhabitants binders must be distinct"
+  if holChoiceInhabitants.toList.eraseDups.length != holChoiceInhabitants.size then
+    throwError "@[hol]: hol_choice_inhabitants binders must be distinct"
   pure {
     nestedListRelAsMutual := nestedListRelAsMutual,
     fmapAsFiniteSupportTuple := fmapAsFiniteSupportTuple,
@@ -580,6 +594,7 @@ private def checkedHolRef (path name : String) (line? : Option Nat := none)
       fmapAsFiniteSupportParameterPredicateDomain,
     fmapAsFiniteSupportUniversals := fmapAsFiniteSupportUniversals,
     totalFunctionInhabitants := totalFunctionInhabitants,
+    holChoiceInhabitants := holChoiceInhabitants,
     path, name, line?, listAsArray, namesAsString, namesAsStringBoundary,
     fmapAsFiniteSupport, fmapAsFiniteSupportResult, fmapAsFiniteSupportFunction,
     fmapAsFiniteSupportHeterogeneousFunction, fmapAsFiniteSupportParameters,
@@ -682,6 +697,9 @@ private def parseHolQualifier (stx : Syntax) : CoreM (String × Array String × 
   | `(holQualifier| (hol_unused_existential_inhabitants := [$binders:ident,*])) =>
       pure ("hol_unused_existential_inhabitants", binders.getElems.map
         (fun binder => binder.getId.eraseMacroScopes.toString), false, #[])
+  | `(holQualifier| (hol_choice_inhabitants := [$binders:ident,*])) =>
+      pure ("hol_choice_inhabitants", binders.getElems.map
+        (fun binder => binder.getId.eraseMacroScopes.toString), false, #[])
   | _ => throwError "@[hol]: malformed qualifier"
 
 private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
@@ -723,6 +741,7 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
     let mut newRefExistentialInhabitants : Array String := #[]
     let mut writeWord64ExistentialInhabitants : Array String := #[]
     let mut holUnusedExistentialInhabitants : Array String := #[]
+    let mut holChoiceInhabitants : Array String := #[]
     for qualifier in qualifiers do
       let (kind, fields, isResult, pairs) ← parseHolQualifier qualifier
       if kind == "list_as_array" then listAsArray := listAsArray ++ fields
@@ -819,6 +838,10 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
         if !holUnusedExistentialInhabitants.isEmpty then
           throwError "@[hol]: hol_unused_existential_inhabitants may appear only once"
         holUnusedExistentialInhabitants := fields
+      else if kind == "hol_choice_inhabitants" then
+        if !holChoiceInhabitants.isEmpty then
+          throwError "@[hol]: hol_choice_inhabitants may appear only once"
+        holChoiceInhabitants := fields
       else fmapAsFiniteSupport := fmapAsFiniteSupport ++ fields
     if seenGeneraliseMapQualifier then
       unless qualifiers.size == 1 && generaliseMapQualifier == #["subst", "component_2"] &&
@@ -844,7 +867,7 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
       wordsAsTypeIndexedBitvec wordDimensionAsWidth realsAsRationalCuts
       fmapAsFiniteSupportResultObservations wordDimensionsAsWidths
       fmapAsFiniteSupportTuple nestedListRelAsMutual parameterObservations
-      predicateDomain universalMaps totalFunctionInhabitants
+      predicateDomain universalMaps totalFunctionInhabitants holChoiceInhabitants
     let ref := { ref with fmapAsFiniteSupportParameterTupleResult := generaliseMapQualifier }
     let ref := { ref with fmapAsFiniteSupportParameterTupleObservations := generaliseLengthQualifier }
     let ref := { ref with fmapAsFiniteSupportConjunctUniversals := conjunctUniversals }
@@ -886,7 +909,19 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
       unless (consAlt || makePtr || byteArray) && line?.isNone && qualifiers.size == 3 &&
           holUnusedExistentialInhabitants == #["β._unused"] && ref.wordsAsTypeIndexedBitvec do
         throwError "@[hol]: unused witness qualifier requires a reviewed reference and its exact qualifiers"
-    pure { ref with holExistentialInhabitants, gcLemmaExistentialInhabitants, newRefExistentialInhabitants, writeWord64ExistentialInhabitants, holUnusedExistentialInhabitants }
+    if !holChoiceInhabitants.isEmpty then
+      unless path == "cakeml/pancake/semantics/pan_itreeSemScript.sml" &&
+          (name == "comp_ffi_def" || name == "comp_ffi_simps") &&
+          line?.isNone && qualifiers.size == 1 &&
+          holChoiceInhabitants == #["σ"] do
+        throwError "@[hol]: choice-inhabitant qualifier requires its reviewed reference"
+    let ref := { ref with holExistentialInhabitants := holExistentialInhabitants }
+    let ref := { ref with gcLemmaExistentialInhabitants := gcLemmaExistentialInhabitants }
+    let ref := { ref with newRefExistentialInhabitants := newRefExistentialInhabitants }
+    let ref := { ref with writeWord64ExistentialInhabitants := writeWord64ExistentialInhabitants }
+    let ref := { ref with holUnusedExistentialInhabitants := holUnusedExistentialInhabitants }
+    let ref := { ref with holChoiceInhabitants := holChoiceInhabitants }
+    pure ref
   match stx with
   | `(attr| hol $path:str $name:str $line:num $qualifiers:holQualifier*) =>
       parse path.getString name.getString (some line.getNat) qualifiers
@@ -1575,6 +1610,8 @@ private def HolRef.qualifierSuffix (ref : HolRef) : String :=
     s!" (gc_lemma_existential_inhabitants := [{String.intercalate ", " ref.gcLemmaExistentialInhabitants.toList}])"
   let unusedInhabitants := if ref.holUnusedExistentialInhabitants.isEmpty then "" else
     s!" (hol_unused_existential_inhabitants := [{String.intercalate ", " ref.holUnusedExistentialInhabitants.toList}])"
+  let choiceInhabitants := if ref.holChoiceInhabitants.isEmpty then "" else
+    s!" (hol_choice_inhabitants := [{String.intercalate ", " ref.holChoiceInhabitants.toList}])"
   let newRefInhabitants := if ref.newRefExistentialInhabitants.isEmpty then "" else
     s!" (new_ref_existential_inhabitants := [{String.intercalate ", " ref.newRefExistentialInhabitants.toList}])"
   let word64Inhabitants := if ref.writeWord64ExistentialInhabitants.isEmpty then "" else
@@ -1587,7 +1624,9 @@ private def HolRef.qualifierSuffix (ref : HolRef) : String :=
     fmapAsFiniteSupportExistentials ++ fmapAsFiniteSupportRelation ++
     fmapAsFiniteSupportEqualities ++ fmapAsFiniteSupportEquality ++
     wordsAsTypeIndexedBitvec ++ wordDimensionAsWidth ++ wordDimensionsAsWidths ++
-    realsAsRationalCuts ++ totalFunctionInhabitants ++ nested ++ existentialInhabitants ++ gcLemmaInhabitants ++ newRefInhabitants ++ word64Inhabitants ++ unusedInhabitants
+    realsAsRationalCuts ++ totalFunctionInhabitants ++ nested ++ existentialInhabitants ++
+    gcLemmaInhabitants ++ newRefInhabitants ++ word64Inhabitants ++ unusedInhabitants ++
+    choiceInhabitants
 
 /-! Parser regressions for the original syntax, each qualifier alone, and both
 qualifiers together. These elaborate temporary syntax values only; they do not
