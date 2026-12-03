@@ -4228,6 +4228,7 @@ import Flapjack.TypeSysProps.TypingLists
 import Flapjack.TypeSysProps.TenvEmpty
 import Flapjack.TypeSysProps.TenvValExp
 import Flapjack.TypeSysProps.ValueTypingFreevars
+import Flapjack.TypeSysProps.DeclTypingTenvOk
 import Flapjack.Compiler.Inference.InferProps.DeBruijn.Compose
 import Flapjack.Compiler.Inference.Unify.Walkstar.Empty
 import Flapjack.Compiler.Inference.Unify.Walkstar.Idempotent
