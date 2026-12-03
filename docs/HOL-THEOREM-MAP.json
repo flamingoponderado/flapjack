@@ -1601,6 +1601,12 @@
   "statement_status": "reviewed_exact",
   "reviewer": "Independent typed HOL comparison confirms the generalized free list binder, variable and first-list order, and the complete append iff. The old private duplicate was removed from the direct-call proof."
  },
+  {
+    "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml", "hol_name": "fv_GENLIST_Var",
+    "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/FreeVars/Append.lean", "lean_name": "freeVars_genlist_var",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared fv_GENLIST_Var_typed: ∀n. fv v (GENLIST (Var tra) n) ⇔ v < n (n explicit, v and tra free in that order). Lean binds v then tra then n, renders fv as freeVars, GENLIST (Var tra) as genlist (fun i => ClosLang.Exp.var tra i) and v < n unchanged. Proof: induction on n, splitting the genlist append with freeVars_append and the singleton with freeVarExp."
+  },
 {
   "hol_path": "cakeml/compiler/backend/proofs/clos_to_bvlProofScript.sml", "hol_name": "collect_apps_fv1",
   "lean_path": "Flapjack/Compiler/Backend/ClosToBvl/Proofs/MtiFreeVars.lean", "lean_name": "collectApps_freeVars",
