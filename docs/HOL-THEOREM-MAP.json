@@ -10019,7 +10019,17 @@
   "lean_name": "gcInv",
   "statement_status": "reviewed_exact",
   "reviewer": "source comparison with the typed capture gc_inv_def_typed (gen_gc_typed_probe.out), recorded as reviewed_exact per the approved gcInv decision; the clause groups agree clause for clause. (1) heap_length (h1 ++ h2) = a. (2) a + n + heap_length (r4 ++ r3 ++ r2 ++ r1) = conf.limit. (3) heap_length (FILTER (not isForwardPointer) state.heap) = n, rendered heapLength (state.heap.filter (fun h => not (isForwardPointer h))). (4) heap_length state.heap = conf.limit. (5) state.ok, rendered state.ok = true. (6) heap_ok heap0 conf.limit. (7) heaps_similar heap0 state.heap. (8) the six EVERY isDataElement segment clauses, rendered as forall h in segment, isDataElement h. (9) MEM (DataElement x l d) (r4 ++ r3 ++ r2 ++ r1) implies conf.isRef d, rendered as forall xs len payload, .dataElement xs len payload in references implies conf.isRef payload = true. (10) BIJ (heap_map1 state.heap) (FDOM (heap_map 0 state.heap)) (heap_addresses 0 (h1 ++ h2) UNION heap_addresses (a + n) (r4 ++ r3 ++ r2 ++ r1)), rendered holBij (heapMap1 state.heap) (fun i => f.lookup i is not none) target, with target the same two-segment UNION as a disjunction and FDOM as lookup-is-not-none. (11) the FLOOKUP / heap_lookup i heap0 / heap_lookup j heap' / ADDR_MAP / reachable_addresses clause, with HOL's let heap' = h1 ++ h2 ++ heap_expand n ++ r4 ++ r3 ++ r2 ++ r1 rendered as fullHeap, ADDR_MAP (heap_map1 state.heap) as addrMap (heapMap1 state.heap), and the final MEM (Pointer ptr d) xs AND is_final conf state j implies ptr in FDOM clause rendered as two curried implications. Carriers: HOL heap_element / num / gc_state / gc_conf are HeapElement / Nat / GcState / Config; the internal finite maps heap_map and heap_map1 are the canonical HolFiniteMapExact translation (heapMap and heapMap1), the same representation used throughout the gen_gc port, and no qualifier is recorded because the tagged signature names no finite-map carrier. is_final is the ported isFinal, heap_lookup is heapLookup, reachable_addresses is reachableAddresses, FILTER is List.filter and UNION is disjunction. Definition only, no proof."
-},{
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "gc_inv_init",
+  "hol_line": 1550,
+  "lean_path": "Flapjack/Compiler/Backend/GenGc/Proofs/Invariant.lean",
+  "lean_name": "gcInv_init",
+  "statement_status": "reviewed_exact",
+  "reviewer": "source comparison with the typed capture gc_inv_init_typed (gen_gc_typed_probe.out), recorded as reviewed_exact. HOL states heap_ok heap conf.limit ==> gc_inv conf (empty_state with <|heap := heap; n := conf.limit; ok := (heap_length heap = conf.limit)|>) heap roots, with conf, heap and roots universal and the heap_ok premise an implication; Lean keeps that quantifier order and renders the premise as the explicit binder good : heapOk heap conf.limit (one HOL premise, one hypothesis). The record update is emptyGcState with heap := heap, n := conf.limit, ok := decide (heapLength heap = conf.limit); ok is a Bool in HOL and decide renders the boolean expression, the same convention used throughout the gen_gc port. empty_state is emptyGcState, heap_element/gc_state/gc_conf are HeapElement/GcState/Config, heap_ok is heapOk and heap_length is heapLength; gc_inv is the tagged gcInv. Proof ported, no extra hypotheses."
+},
+{
   "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
   "hol_name": "has_old_ptr_def",
   "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Simulation.lean",
