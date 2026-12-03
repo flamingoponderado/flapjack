@@ -118,4 +118,27 @@ theorem expFunsSizeHOL_mem (fns : List (Nat × Exp)) (n : Nat) (x : Exp)
     · have := ih hmem
       omega
 
+/-- HOL exp2_size, the size of a single recursive function binding. -/
+def expPairSizeHOL (p : Nat × Exp) : Nat := 1 + (p.1 + expSizeHOL p.2)
+
+/-- Original `exp2_size_rw`: a binding's size is its components plus one. -/
+@[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "exp2_size_rw"]
+theorem expPairSizeHOL_rw (h : Nat × Exp) :
+    expPairSizeHOL h = 1 + h.1 + expSizeHOL h.2 := by
+  obtain ⟨n, e⟩ := h
+  simp only [expPairSizeHOL, Nat.add_assoc]
+
+/-- Original `exp1_size_rw`: the function-group size splits over the group. -/
+@[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "exp1_size_rw"]
+theorem expFunsSizeHOL_rw (fbinds : List (Nat × Exp)) :
+    expFunsSizeHOL fbinds =
+      expListSizeHOL (fbinds.map Prod.snd) + (fbinds.map Prod.fst).sum + fbinds.length := by
+  induction fbinds with
+  | nil => simp [expFunsSizeHOL, expListSizeHOL]
+  | cons head tail ih =>
+    obtain ⟨n, e⟩ := head
+    simp only [expFunsSizeHOL, expListSizeHOL, List.map_cons, List.sum_cons, List.length_cons,
+      ih]
+    omega
+
 end Flapjack.Compiler.Backend.ClosLang
