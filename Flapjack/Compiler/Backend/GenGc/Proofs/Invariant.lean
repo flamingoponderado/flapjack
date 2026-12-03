@@ -45,9 +45,7 @@ def gcInv {α β : Type} (conf : Config β) (state : GcState α β)
   (∀ h ∈ state.r1, isDataElement h) ∧ (∀ h ∈ state.r2, isDataElement h) ∧
   (∀ h ∈ state.r3, isDataElement h) ∧ (∀ h ∈ state.r4, isDataElement h) ∧
   (∀ xs len payload, .dataElement xs len payload ∈ references → conf.isRef payload = true) ∧
-  (∀ i, f.lookup i ≠ none → target (heapMap1 state.heap i)) ∧
-  (∀ i j, f.lookup i ≠ none → f.lookup j ≠ none → heapMap1 state.heap i = heapMap1 state.heap j → i = j) ∧
-  (∀ j, target j → ∃ i, f.lookup i ≠ none ∧ heapMap1 state.heap i = j) ∧
+  holBij (heapMap1 state.heap) (fun i => f.lookup i ≠ none) target ∧
   ∀ i j, f.lookup i = some j →
     ∃ xs len payload, heapLookup i heap0 = some (.dataElement xs len payload) ∧
       heapLookup j fullHeap = some (.dataElement
@@ -70,7 +68,7 @@ theorem gcInv_init {α β : Type} (conf : Config β) (heap : List (HeapElement �
   have filtered := filter_notForward heap noForward
   have similar := heapsSimilar_refl heap noForward
   have lengthEq : (heap.map elLength).sum = conf.limit := good.1
-  simp [gcInv, emptyGcState, heapAddresses, heapLength, filtered, similar, emptyMap, good, lengthEq]
+  simp [gcInv, holBij, holInj, holSurj, emptyGcState, heapAddresses, heapLength, filtered, similar, emptyMap, good, lengthEq]
 
 /-- Moving an immediate root leaves the major collector invariant unchanged.
 This is a Flapjack case helper for the source move theorem. -/
@@ -262,10 +260,18 @@ theorem gcInv_fresh_bijection {α β : Type} (conf : Config β) (state : GcState
     gcInv_fresh_target_fresh conf state heap0 roots0 ptr len value addresses payload invariant found
   have targetSet := gcInv_fresh_target_set conf state heap0 roots0 ptr len value addresses payload invariant found
   dsimp only at targetSet
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, mapsInto, injective, surjective, _⟩ := invariant
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, bij, _⟩ := invariant
+  obtain ⟨⟨mapsInto, injective⟩, ⟨_, surjective⟩⟩ := bij
   rw [heapEq] at mapsInto injective surjective
+  have injective' : ∀ i j,
+      (heapMap 0 (before ++ .dataElement addresses len payload :: after)).lookup i ≠ none →
+      (heapMap 0 (before ++ .dataElement addresses len payload :: after)).lookup j ≠ none →
+      holFapply (heapMap 0 (before ++ .dataElement addresses len payload :: after)) i =
+        holFapply (heapMap 0 (before ++ .dataElement addresses len payload :: after)) j → i = j := by
+    intro i j hi hj heq
+    exact injective i j ⟨hi, hj⟩ heq
   have bij := CopyingGc.finiteMap_bij_insert (heapMap 0 (before ++ .dataElement addresses len payload :: after))
-    oldTargets (heapLength before) target sourceFresh targetFresh mapsInto injective surjective
+    oldTargets (heapLength before) target sourceFresh targetFresh mapsInto injective' surjective
   have newMap := heapMap_replace_data before after target len addresses payload value
   rw [← newMap] at bij
   obtain ⟨newInto, newInjective, newSurjective⟩ := bij
@@ -470,7 +476,7 @@ theorem gcInv_fresh_old_lookup {α β : Type} (conf : Config β) (state : GcStat
     gcInv_fresh_forward_structure conf state heap0 roots0 (heapLength before) len state.a value addresses payload invariant found
   have finalEq := gcInv_fresh_isFinal conf state heap0 roots0 (heapLength before) len value addresses payload invariant found
   dsimp only at finalEq ⊢
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, entries⟩ := invariant
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, entries⟩ := invariant
   obtain ⟨xs, size, data, oldOriginal, oldCopied, reach, children⟩ := entries i j oldLookup
   have renamed : isFinal conf state j →
       addrMap (heapMap1 (before ++ .forwardPointer (if conf.isRef payload then state.a + (state.n - (len + 1)) else state.a) value len :: after)) xs =
@@ -716,7 +722,7 @@ theorem gcInv_fresh_post {α β : Type} (conf : Config β) (state : GcState α �
     structural.2.2.2.2.2.2.2.2.1, structural.2.2.2.2.2.2.2.2.2.1,
     structural.2.2.2.2.2.2.2.2.2.2.1, structural.2.2.2.2.2.2.2.2.2.2.2.1,
     structural.2.2.2.2.2.2.2.2.2.2.2.2.1, structural.2.2.2.2.2.2.2.2.2.2.2.2.2,
-    bij.1, bij.2.1, bij.2.2, ?_⟩
+    ⟨⟨bij.1, fun x y hxy heq => bij.2.1 x y hxy.1 hxy.2 heq⟩, ⟨bij.1, bij.2.2⟩⟩, ?_⟩
   all_goals
     intro i j lookup
     obtain ⟨xs, size, data, original, copied, reach, children⟩ := entries i j lookup
@@ -859,9 +865,11 @@ theorem gcInv_refs_finish {α β : Type} (conf : Config β) (state : GcState α 
     omega
   simp only [empty] at finalEq
   obtain ⟨allocated, balance, free, size, ok, good, similar, h1, h2, r1, r2, r3, r4, refs,
-    into, injective, surjective, entries⟩ := invariant
+    bij, entries⟩ := invariant
+  obtain ⟨⟨into, injective⟩, ⟨_, surjective⟩⟩ := bij
   simp only [gcInv, empty, List.append_nil, List.append_assoc]
-  refine ⟨allocated, ?_, free, size, ok, good, similar, h1, h2, ?_, ?_, ?_, r4, ?_, ?_, injective, ?_, ?_⟩
+  refine ⟨allocated, ?_, free, size, ok, good, similar, h1, h2, ?_, ?_, ?_, r4, ?_,
+    ⟨⟨?_, injective⟩, ⟨?_, ?_⟩⟩, ?_⟩
   · simpa [empty, List.append_assoc] using balance
   · intro h member
     simp only [List.mem_append] at member
@@ -871,6 +879,7 @@ theorem gcInv_refs_finish {α β : Type} (conf : Config β) (state : GcState α 
   · simp
   · simp
   · simpa [empty, List.append_assoc] using refs
+  · simpa [empty, List.append_assoc] using into
   · simpa [empty, List.append_assoc] using into
   · simpa [empty, List.append_assoc] using surjective
   · intro i j lookup
@@ -891,7 +900,8 @@ theorem gcInv_data_scan_children {α β : Type} (conf : Config β) (state : GcSt
     (head : state.h2 = .dataElement xs len payload :: pending) :
     ∀ ptr u, .pointer ptr u ∈ xs →
       isSomeDataOrForward (heapLookup ptr state.heap) ∧ reachableAddresses roots0 heap0 ptr := by
-  obtain ⟨allocated, _, _, _, _, heapGood, similar, _, _, _, _, _, _, _, _, _, surjective, entries⟩ := invariant
+  obtain ⟨allocated, _, _, _, _, heapGood, similar, _, _, _, _, _, _, _, bij, entries⟩ := invariant
+  obtain ⟨_, ⟨_, surjective⟩⟩ := bij
   have atBoundary : heapAddresses 0 (state.h1 ++ state.h2) (heapLength state.h1) := by
     rw [head, heapAddresses_append]
     simp [heapAddresses]
@@ -943,7 +953,8 @@ theorem gcInv_refs_scan_children {α β : Type} (conf : Config β) (state : GcSt
     (head : state.r2 = .dataElement xs len payload :: pending) :
     ∀ ptr u, .pointer ptr u ∈ xs →
       isSomeDataOrForward (heapLookup ptr state.heap) ∧ reachableAddresses roots0 heap0 ptr := by
-  obtain ⟨allocated, _, _, _, _, heapGood, similar, _, _, _, _, _, _, _, _, _, surjective, entries⟩ := invariant
+  obtain ⟨allocated, _, _, _, _, heapGood, similar, _, _, _, _, _, _, _, bij, entries⟩ := invariant
+  obtain ⟨_, ⟨_, surjective⟩⟩ := bij
   let boundary := state.a + state.n + heapLength (state.r4 ++ state.r3)
   have atBoundary : heapAddresses (state.a + state.n)
       (state.r4 ++ state.r3 ++ state.r2 ++ state.r1) boundary := by
@@ -1046,7 +1057,8 @@ theorem gcInv_data_scan_shift {α β : Type} (conf : Config β) (state : GcState
     (children : ∀ ptr u, .pointer ptr u ∈ xs → (heapMap 0 state.heap).lookup ptr ≠ none) :
     gcInv conf { state with h1 := state.h1 ++ [.dataElement (addrMap (heapMap1 state.heap) xs) len payload], h2 := tail } heap0 roots0 := by
   obtain ⟨allocated, balance, free, size, ok, good, similar, h1Data, h2Data,
-    r1Data, r2Data, r3Data, r4Data, refs, into, injective, surjective, entries⟩ := invariant
+    r1Data, r2Data, r3Data, r4Data, refs, bij, entries⟩ := invariant
+  obtain ⟨⟨into, injective⟩, ⟨_, surjective⟩⟩ := bij
   have tailData : ∀ h ∈ tail, isDataElement h := by
     intro h member
     exact h2Data h (by rw [head]; simp [member])
@@ -1076,8 +1088,12 @@ theorem gcInv_data_scan_shift {α β : Type} (conf : Config β) (state : GcState
     simp [heapLength, List.map_append, List.sum_append, elLength]
   simp only [gcInv]
   refine ⟨?_, balance, free, size, ok, good, similar, newData, tailData,
-    r1Data, r2Data, r3Data, r4Data, refs, ?_, injective, ?_, ?_⟩
+    r1Data, r2Data, r3Data, r4Data, refs, ⟨⟨?_, injective⟩, ⟨?_, ?_⟩⟩, ?_⟩
   · exact lengthEq.symm.trans allocated
+  · intro i defined
+    have mapped := into i defined
+    rw [← addressEq]
+    exact mapped
   · intro i defined
     have mapped := into i defined
     rw [← addressEq]
@@ -1252,7 +1268,8 @@ theorem gcInv_refs_scan_shift {α β : Type} (conf : Config β) (state : GcState
     (children : ∀ ptr u, .pointer ptr u ∈ xs → (heapMap 0 state.heap).lookup ptr ≠ none) :
     gcInv conf { state with r3 := state.r3 ++ [.dataElement (addrMap (heapMap1 state.heap) xs) len payload], r2 := tail } heap0 roots0 := by
   obtain ⟨allocated, balance, free, size, ok, good, similar, h1Data, h2Data,
-    r1Data, r2Data, r3Data, r4Data, refs, into, injective, surjective, entries⟩ := invariant
+    r1Data, r2Data, r3Data, r4Data, refs, bij, entries⟩ := invariant
+  obtain ⟨⟨into, injective⟩, ⟨_, surjective⟩⟩ := bij
   let mapped := addrMap (heapMap1 state.heap) xs
   let boundary := state.a + state.n + heapLength (state.r4 ++ state.r3)
   have tailData : ∀ h ∈ tail, isDataElement h := by
@@ -1287,7 +1304,7 @@ theorem gcInv_refs_scan_shift {α β : Type} (conf : Config β) (state : GcState
     omega
   simp only [gcInv]
   refine ⟨allocated, ?_, free, size, ok, good, similar, h1Data, h2Data,
-    r1Data, tailData, newData, r4Data, ?_, ?_, injective, ?_, ?_⟩
+    r1Data, tailData, newData, r4Data, ?_, ⟨⟨?_, injective⟩, ⟨?_, ?_⟩⟩, ?_⟩
   · simpa [head, heapLength, List.map_append, List.sum_append, elLength, Nat.add_assoc] using balance
   · intro ys n d member
     simp only [List.mem_append, List.mem_singleton] at member
@@ -1299,6 +1316,10 @@ theorem gcInv_refs_scan_shift {α β : Type} (conf : Config β) (state : GcState
         exact refTag
     · exact refs ys n d (by simp [head, old])
     · exact refs ys n d (by simp [old])
+  · intro i defined
+    have result := into i defined
+    rw [← refsEq]
+    exact result
   · intro i defined
     have result := into i defined
     rw [← refsEq]
@@ -1482,10 +1503,11 @@ theorem gcInv_startRefs {α β : Type} (conf : Config β) (state : GcState α β
     simp only [isFinal, r2Empty, r3Empty, heapLength, List.map_nil, List.sum_nil, Nat.add_zero]
     omega
   obtain ⟨allocated, balance, free, size, ok, good, similar, h1, h2, r1, r2, r3, r4, refs,
-    into, injective, surjective, entries⟩ := invariant
+    bij, entries⟩ := invariant
+  obtain ⟨⟨into, injective⟩, ⟨_, surjective⟩⟩ := bij
   simp only [gcInv, List.nil_append, r2Empty, r3Empty, List.append_nil] at *
   refine ⟨allocated, balance, free, size, ok, good, similar, h1, h2, r1, r4, ?_, ?_, refs,
-    into, injective, surjective, ?_⟩
+    ⟨⟨into, injective⟩, ⟨into, surjective⟩⟩, ?_⟩
   · simp
   · simp
   · intro i j lookup
@@ -1705,7 +1727,7 @@ theorem gcInv_final_isFinal {α β : Type} (conf : Config β) (state : GcState �
     (r3Empty : state.r3 = []) (r2Empty : state.r2 = [])
     (i : Nat) (defined : (heapMap 0 state.heap).lookup i ≠ none) :
     isFinal conf state (heapMap1 state.heap i) := by
-  have address := invariant.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 i defined
+  have address := invariant.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1.1.1 i defined
   simp only [h2Empty, r4Empty, r3Empty, r2Empty, List.append_nil, List.nil_append] at address
   simp only [isFinal, r4Empty, r3Empty, r2Empty, heapLength, List.map_nil, List.sum_nil, Nat.add_zero]
   rcases address with data | refs
@@ -1725,7 +1747,7 @@ theorem gcInv_final_domain {α β : Type} (conf : Config β) (state : GcState α
     (r3Empty : state.r3 = []) (r2Empty : state.r2 = [])
     (rootDomain : ∀ ptr u, .pointer ptr u ∈ roots → (heapMap 0 state.heap).lookup ptr ≠ none) :
     (fun ptr => (heapMap 0 state.heap).lookup ptr ≠ none) = reachableAddresses roots heap := by
-  have entries := invariant.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
+  have entries := invariant.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
   funext ptr
   apply propext
   constructor
@@ -1763,7 +1785,12 @@ theorem gcInv_final_related {α β : Type} (conf : Config β) (state : GcState �
     (r3Empty : state.r3 = []) (r2Empty : state.r2 = []) :
     gcRelated (heapMap 0 state.heap) heap (state.h1 ++ heapExpand state.n ++ state.r1) := by
   have invariantCopy := invariant
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, injective, _, entries⟩ := invariant
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, bij, entries⟩ := invariant
+  obtain ⟨_, injective⟩ := bij.1
+  have injective' : ∀ i j, (heapMap 0 state.heap).lookup i ≠ none →
+      (heapMap 0 state.heap).lookup j ≠ none → heapMap1 state.heap i = heapMap1 state.heap j → i = j := by
+    intro i j hi hj heq
+    exact injective i j ⟨hi, hj⟩ heq
   have entry : ∀ i, (heapMap 0 state.heap).lookup i ≠ none →
       ∃ xs len payload, heapLookup i heap = some (.dataElement xs len payload) ∧
         heapLookup (heapMap1 state.heap i) (state.h1 ++ heapExpand state.n ++ state.r1) =
@@ -1781,7 +1808,7 @@ theorem gcInv_final_related {α β : Type} (conf : Config β) (state : GcState �
       · simpa [mapValue, final, h2Empty, r4Empty, r3Empty, r2Empty] using newFound
       · intro ptr value member
         exact childDomain ptr value member final
-  refine ⟨?_, injective, ?_, ?_⟩
+  refine ⟨?_, injective', ?_, ?_⟩
   · intro i defined
     obtain ⟨xs, len, payload, _, found, _⟩ := entry i defined
     exact ⟨addrMap (heapMap1 state.heap) xs, len, payload, found⟩
@@ -1828,7 +1855,7 @@ theorem gcInv_final_target {α β : Type} (conf : Config β) (state : GcState α
     (heapAddresses 0 state.h1 target ∨ heapAddresses (state.a + state.n) state.r1 target) ↔
       isSomeDataElement (heapLookup target (state.h1 ++ heapExpand state.n ++ state.r1)) := by
   have allocated : heapLength state.h1 = state.a := by simpa [h2Empty] using invariant.1
-  have surjective := invariant.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  have surjective := invariant.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1.2.2
   have related := gcInv_final_related conf state heap roots invariant h2Empty r4Empty r3Empty r2Empty
   constructor
   · intro member
@@ -1869,8 +1896,8 @@ theorem gcInv_final_range {α β : Type} (conf : Config β) (state : GcState α 
     (r3Empty : state.r3 = []) (r2Empty : state.r2 = []) :
     (fun target => ∃ ptr, (heapMap 0 state.heap).lookup ptr = some target) =
       (fun target => isSomeDataElement (heapLookup target (state.h1 ++ heapExpand state.n ++ state.r1))) := by
-  have into := invariant.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have surjective := invariant.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  have into := invariant.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1.1.1
+  have surjective := invariant.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1.2.2
   funext target
   apply propext
   rw [← gcInv_final_target conf state heap roots invariant h2Empty r4Empty r3Empty r2Empty target]
@@ -1938,9 +1965,9 @@ theorem gcInv_final_filterLength {α β : Type} (conf : Config β) (state : GcSt
       heapLength (heapFilter (fun ptr => (heapMap 0 state.heap).lookup ptr ≠ none) heap) := by
   let source : Set Nat := fun ptr => (heapMap 0 state.heap).lookup ptr ≠ none
   let target : Set Nat := fun p => heapAddresses 0 state.h1 p ∨ heapAddresses (state.a + state.n) state.r1 p
-  have into := invariant.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have injective := invariant.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have surjective := invariant.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  have into := invariant.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1.1.1
+  have injective := invariant.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1.1.2
+  have surjective := invariant.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1.2.2
   have related := gcInv_final_related conf state heap roots invariant h2Empty r4Empty r3Empty r2Empty
   have maps : Set.MapsTo (heapMap1 state.heap) source target := by
     intro ptr defined
@@ -1950,7 +1977,7 @@ theorem gcInv_final_filterLength {α β : Type} (conf : Config β) (state : GcSt
     simpa [h2Empty, r4Empty, r3Empty, r2Empty] using member
   have inj : Set.InjOn (heapMap1 state.heap) source := by
     intro i hi j hj eq
-    exact injective i j hi hj eq
+    exact injective i j ⟨hi, hj⟩ eq
   have surj : Set.SurjOn (heapMap1 state.heap) source target := by
     intro j member
     change heapAddresses 0 state.h1 j ∨ heapAddresses (state.a + state.n) state.r1 j at member
