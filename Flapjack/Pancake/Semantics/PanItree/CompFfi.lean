@@ -1,0 +1,280 @@
+module
+
+public import Flapjack.Pancake.Semantics.PanItree.Ltree
+
+@[expose] public section
+
+/-!
+# `pan_itreeSem`: `comp_ffi`
+
+HOL `pan_itreeSemScript.sml:1574-1596` defines `comp_ffi`, a `WHILE` over the
+pair `(tree, FFI state)`: a `Tau` is stripped without emitting anything, a `Vis`
+is answered by the oracle, and the loop stops as soon as the tree is a `Ret`.
+The result is the pair `(tree, state)` the loop halts on.
+
+HOL's `WhileTheory.WHILE` is a least fixpoint (`WHILE_REL^*` plus `@`), not a
+recursive function, so the faithful rendering is the reachability relation
+`CompFfiRel` together with the choice of its witness.  This keeps the loop's
+genuine divergence: when no `Ret` is ever reached the relation is empty and the
+chosen pair is HOL's unspecified value.
+-/
+
+namespace Flapjack
+
+open Flapjack.Pancake.PanLang (MlS ShapeHOL ExpHOL ProgHOL)
+
+/-- HOL `comp_ffi_def` (`pan_itreeSemScript.sml:1574-1596`): the loop of
+    `comp_ffi` reaches `out` from `t` in finitely many iterations, where the
+    guard stops at a `Ret` and each iteration strips one `Tau` or answers one
+    `Vis`.  The rules are the three branches of the `WHILE` body; the FFI pair
+    is an index because the state advances on a length-preserving return. -/
+inductive CompFfiRel {σ : Type} {width : Nat} [NeZero width] :
+    HolFst σ → HolPtree width → HolPtree width × σ → Prop
+  | ret {fs : HolFst σ} (r : PanItreePayload width) :
+      CompFfiRel fs (ret r) (ret r, fs.2)
+  | tau {fs : HolFst σ} {t u : HolPtree width} {out : HolPtree width × σ}
+      (hstep : holFirstStep t = .tau u) :
+      CompFfiRel fs u out → CompFfiRel fs t out
+  | visRet {fs : HolFst σ} {s : HolFfiName} {c ws : List (BitVec 8)}
+      {g : PanItreePayload width → HolPtree width}
+      {fs' : σ} {ws' : List (BitVec 8)} {out : HolPtree width × σ}
+      (horacle : fs.1 s fs.2 c ws = .ret fs' ws')
+      (hlen : ws.length = ws'.length) :
+      CompFfiRel (fs.1, fs') (g (.inl (.inr ws'))) out →
+      CompFfiRel fs (vis (s, c, ws) g) out
+  | visFail {fs : HolFst σ} {s : HolFfiName} {c ws : List (BitVec 8)}
+      {g : PanItreePayload width → HolPtree width}
+      {fs' : σ} {ws' : List (BitVec 8)} {out : HolPtree width × σ}
+      (horacle : fs.1 s fs.2 c ws = .ret fs' ws')
+      (hlen : ws.length ≠ ws'.length) :
+      CompFfiRel fs (g (.inl (.inl .failed))) out →
+      CompFfiRel fs (vis (s, c, ws) g) out
+  | visFinal {fs : HolFst σ} {s : HolFfiName} {c ws : List (BitVec 8)}
+      {g : PanItreePayload width → HolPtree width}
+      {outcome : HolFfiOutcome} {out : HolPtree width × σ}
+      (horacle : fs.1 s fs.2 c ws = .final outcome) :
+      CompFfiRel fs (g (.inl (.inl outcome))) out →
+      CompFfiRel fs (vis (s, c, ws) g) out
+
+/-- The `ptree` type is inhabited, so the choice in `comp_ffi` is defined. -/
+instance holPtreeNonempty (width : Nat) [NeZero width] : Nonempty (HolPtree width) :=
+  ⟨ret (.inl (.inl .failed))⟩
+
+/-- `Ret` injectivity at the `ptree` instantiation. -/
+theorem holRetInjEq {width : Nat} [NeZero width] {r r' : PanItreePayload width} :
+    (ret r : HolPtree width) = ret r' ↔ r = r' :=
+  itree_11 (α := PanItreePayload width) (ε := HolEv) (ρ := PanItreePayload width) |>.1 r r'
+
+/-- `Ret` is not a `Tau` at the `ptree` instantiation. -/
+theorem holRetNeTau {width : Nat} [NeZero width] (r : PanItreePayload width)
+    (t : HolPtree width) : (ret r : HolPtree width) ≠ tau t :=
+  itree_distinct (α := PanItreePayload width) (ε := HolEv)
+    (ρ := PanItreePayload width) |>.1 r t
+
+/-- `Ret` is not a `Vis` at the `ptree` instantiation. -/
+theorem holRetNeVis {width : Nat} [NeZero width] (r : PanItreePayload width)
+    (e : HolEv) (g : PanItreePayload width → HolPtree width) :
+    (ret r : HolPtree width) ≠ vis e g :=
+  itree_distinct (α := PanItreePayload width) (ε := HolEv)
+    (ρ := PanItreePayload width) |>.2.1 r e g
+
+/-- `Tau` is not a `Vis` at the `ptree` instantiation. -/
+theorem holTauNeVis {width : Nat} [NeZero width] (t : HolPtree width)
+    (e : HolEv) (g : PanItreePayload width → HolPtree width) :
+    tau t ≠ (vis e g : HolPtree width) :=
+  itree_distinct (α := PanItreePayload width) (ε := HolEv)
+    (ρ := PanItreePayload width) |>.2.2 t e g
+
+/-- `Vis` injectivity at the `ptree` instantiation. -/
+theorem holVisInjEq {width : Nat} [NeZero width] {e e' : HolEv}
+    {g g' : PanItreePayload width → HolPtree width} :
+    (vis e g : HolPtree width) = vis e' g' ↔ e = e' ∧ g = g' :=
+  itree_11 (α := PanItreePayload width) (ε := HolEv)
+    (ρ := PanItreePayload width) |>.2.2 e g e' g'
+
+/-- `Classical.epsilon` respects pointwise-equivalent predicates. -/
+theorem epsilon_congr {α : Type} [Nonempty α] {p q : α → Prop}
+    (h : ∀ x, p x ↔ q x) : Classical.epsilon p = Classical.epsilon q := by
+  have hp : p = q := funext fun x => propext (h x)
+  rw [hp]
+
+/-- `Classical.epsilon` distributes over a decidable `if`. -/
+theorem epsilon_if {α : Type} [Nonempty α] (h : Prop) [Decidable h]
+    (p q : α → Prop) :
+    Classical.epsilon (fun x => if h then p x else q x) =
+      if h then Classical.epsilon p else Classical.epsilon q := by
+  by_cases hh : h
+  · simp only [if_pos hh]
+  · simp only [if_neg hh]
+
+/-- HOL `comp_ffi_def` (`pan_itreeSemScript.sml:1574-1596`): run the loop and
+    return the pair it halts on.  HOL writes this as `WHILE`, whose value is the
+    `@`-chosen reachable pair; `Classical.epsilon` is the same choice.  When the
+    loop never reaches a `Ret` the pair is HOL's unspecified value, which is why
+    the FFI state needs an inhabitant. -/
+noncomputable def holCompFfi {σ : Type} {width : Nat} [NeZero width] [Nonempty σ]
+    (fs : HolFst σ) (t : HolPtree width) : HolPtree width × σ :=
+  Classical.epsilon (fun out => CompFfiRel fs t out)
+
+/-- Inversion at a `Ret`: the loop halts at once. -/
+theorem compFfiRel_ret_char {σ : Type} {width : Nat} [NeZero width]
+    (fs : HolFst σ) (r : PanItreePayload width) {t : HolPtree width}
+    {out : HolPtree width × σ} (hrel : CompFfiRel fs t out)
+    (ht : t = ret r) : out = (ret r, fs.2) := by
+  cases hrel with
+  | ret r' =>
+      have hr : r' = r := holRetInjEq.mp ht
+      subst hr
+      rfl
+  | tau hstep hrec =>
+      rw [ht, holFirstStep_ret r] at hstep
+      exact absurd hstep (by
+        intro hc
+        cases hc)
+  | visRet horacle hlen hrec =>
+      exact absurd ht.symm (holRetNeVis r _ _)
+  | visFail horacle hlen hrec =>
+      exact absurd ht.symm (holRetNeVis r _ _)
+  | visFinal horacle hrec =>
+      exact absurd ht.symm (holRetNeVis r _ _)
+
+/-- Inversion at a `Tau`: the loop strips it. -/
+theorem compFfiRel_tau_char {σ : Type} {width : Nat} [NeZero width]
+    (fs : HolFst σ) (t : HolPtree width) {s : HolPtree width}
+    {out : HolPtree width × σ} (hrel : CompFfiRel fs s out)
+    (hs : s = tau t) : CompFfiRel fs t out := by
+  cases hrel with
+  | ret r' =>
+      exact absurd hs (holRetNeTau r' t)
+  | tau hstep hrec =>
+      rw [hs, holFirstStep_tau t] at hstep
+      rw [HolItreeNext.tau.injEq] at hstep
+      rw [← hstep] at hrec
+      exact hrec
+  | visRet horacle hlen hrec =>
+      exact absurd hs.symm (holTauNeVis t _ _)
+  | visFail horacle hlen hrec =>
+      exact absurd hs.symm (holTauNeVis t _ _)
+  | visFinal horacle hrec =>
+      exact absurd hs.symm (holTauNeVis t _ _)
+
+/-- Inversion at a `Vis`: the oracle decides the next tree. -/
+theorem compFfiRel_vis_char {σ : Type} {width : Nat} [NeZero width]
+    (fs : HolFst σ) (s : HolFfiName) (c ws : List (BitVec 8))
+    (g : PanItreePayload width → HolPtree width) {t : HolPtree width}
+    {out : HolPtree width × σ} (hrel : CompFfiRel fs t out)
+    (ht : t = vis (s, c, ws) g) :
+    (match fs.1 s fs.2 c ws with
+      | .ret fs' ws' =>
+          if ws.length = ws'.length then
+            CompFfiRel (fs.1, fs') (g (.inl (.inr ws'))) out
+          else CompFfiRel fs (g (.inl (.inl .failed))) out
+      | .final outcome => CompFfiRel fs (g (.inl (.inl outcome))) out) := by
+  cases hrel with
+  | ret r' =>
+      exact absurd ht (holRetNeVis r' (s, c, ws) g)
+  | tau hstep hrec =>
+      rw [ht, holFirstStep_vis (s, c, ws) g] at hstep
+      exact absurd hstep (by
+        intro hc
+        cases hc)
+  | visRet horacle hlen hrec =>
+      obtain ⟨hsc, hg⟩ := holVisInjEq.mp ht
+      injection hsc with hs1 hrest
+      injection hrest with hc1 hws1
+      subst hs1
+      subst hc1
+      subst hws1
+      subst hg
+      simp only [horacle]
+      exact if_pos hlen ▸ hrec
+  | visFail horacle hlen hrec =>
+      obtain ⟨hsc, hg⟩ := holVisInjEq.mp ht
+      injection hsc with hs1 hrest
+      injection hrest with hc1 hws1
+      subst hs1
+      subst hc1
+      subst hws1
+      subst hg
+      simp only [horacle]
+      exact if_neg hlen ▸ hrec
+  | visFinal horacle hrec =>
+      obtain ⟨hsc, hg⟩ := holVisInjEq.mp ht
+      injection hsc with hs1 hrest
+      injection hrest with hc1 hws1
+      subst hs1
+      subst hc1
+      subst hws1
+      subst hg
+      simp only [horacle]
+      exact hrec
+
+/-- The full characterisation at a `Vis`, both directions. -/
+theorem compFfiRel_vis_iff {σ : Type} {width : Nat} [NeZero width]
+    (fs : HolFst σ) (s : HolFfiName) (c ws : List (BitVec 8))
+    (g : PanItreePayload width → HolPtree width) (out : HolPtree width × σ) :
+    CompFfiRel fs (vis (s, c, ws) g) out ↔
+      (match fs.1 s fs.2 c ws with
+        | .ret fs' ws' =>
+            if ws.length = ws'.length then
+              CompFfiRel (fs.1, fs') (g (.inl (.inr ws'))) out
+            else CompFfiRel fs (g (.inl (.inl .failed))) out
+        | .final outcome => CompFfiRel fs (g (.inl (.inl outcome))) out) := by
+  constructor
+  · intro h
+    exact compFfiRel_vis_char fs s c ws g h rfl
+  · intro h
+    cases horacle : fs.1 s fs.2 c ws with
+    | ret fs' ws' =>
+        have hh : (if ws.length = ws'.length then
+              CompFfiRel (fs.1, fs') (g (.inl (.inr ws'))) out
+            else CompFfiRel fs (g (.inl (.inl .failed))) out) := by
+          simpa only [horacle] using h
+        by_cases hlen : ws.length = ws'.length
+        · rw [if_pos hlen] at hh
+          exact CompFfiRel.visRet horacle hlen hh
+        · rw [if_neg hlen] at hh
+          exact CompFfiRel.visFail horacle hlen hh
+    | final outcome =>
+        have hh : CompFfiRel fs (g (.inl (.inl outcome))) out := by
+          simpa only [horacle] using h
+        exact CompFfiRel.visFinal horacle hh
+
+/-- HOL `comp_ffi_simps` (`pan_itreeSemScript.sml:1598-1606`): the loop halts
+    at a `Ret`, strips a `Tau`, and answers a `Vis` from the oracle. -/
+theorem holCompFfiSimps {σ : Type} {width : Nat} [NeZero width] [Nonempty σ]
+    (fs : HolFst σ) :
+    (∀ r : PanItreePayload width,
+      holCompFfi fs (ret r) = (ret r, fs.2)) ∧
+    (∀ t : HolPtree width, holCompFfi fs (tau t) = holCompFfi fs t) ∧
+    (∀ (s : HolFfiName) (c ws : List (BitVec 8))
+        (g : PanItreePayload width → HolPtree width),
+      holCompFfi fs (vis (s, c, ws) g) =
+        (match fs.1 s fs.2 c ws with
+          | .ret fs' ws' =>
+              if ws.length = ws'.length then
+                holCompFfi (fs.1, fs') (g (.inl (.inr ws')))
+              else holCompFfi fs (g (.inl (.inl .failed)))
+          | .final outcome => holCompFfi fs (g (.inl (.inl outcome))))) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro r
+    unfold holCompFfi
+    rw [epsilon_congr (fun out =>
+      ⟨fun h => compFfiRel_ret_char fs r h rfl, fun h => h ▸ CompFfiRel.ret r⟩)]
+    exact Classical.epsilon_spec (p := fun out => out = (ret r, fs.2))
+      ⟨(ret r, fs.2), rfl⟩
+  · intro t
+    unfold holCompFfi
+    rw [epsilon_congr (fun out =>
+      ⟨fun h => compFfiRel_tau_char fs t h rfl,
+        fun h => CompFfiRel.tau (holFirstStep_tau t) h⟩)]
+  · intro s c ws g
+    unfold holCompFfi
+    rw [epsilon_congr (fun out => compFfiRel_vis_iff fs s c ws g out)]
+    cases horacle : fs.1 s fs.2 c ws with
+    | ret fs' ws' =>
+        simp only [epsilon_if]
+    | final outcome =>
+        simp only []
+
+end Flapjack

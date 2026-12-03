@@ -68,7 +68,8 @@ theorem gcInv_init {α β : Type} (conf : Config β) (heap : List (HeapElement �
   have filtered := filter_notForward heap noForward
   have similar := heapsSimilar_refl heap noForward
   have lengthEq : (heap.map elLength).sum = conf.limit := good.1
-  simp [gcInv, holBij, holInj, holSurj, emptyGcState, heapAddresses, heapLength, filtered, similar, emptyMap, good, lengthEq]
+  simp [gcInv, holBij, holInj, holSurj, emptyGcState, heapAddresses,
+    heapLength, filtered, similar, emptyMap, good, lengthEq]
 
 /-- Moving an immediate root leaves the major collector invariant unchanged.
 This is a Flapjack case helper for the source move theorem. -/
@@ -267,7 +268,8 @@ theorem gcInv_fresh_bijection {α β : Type} (conf : Config β) (state : GcState
       (heapMap 0 (before ++ .dataElement addresses len payload :: after)).lookup i ≠ none →
       (heapMap 0 (before ++ .dataElement addresses len payload :: after)).lookup j ≠ none →
       holFapply (heapMap 0 (before ++ .dataElement addresses len payload :: after)) i =
-        holFapply (heapMap 0 (before ++ .dataElement addresses len payload :: after)) j → i = j := by
+        holFapply (heapMap 0 (before ++ .dataElement addresses len payload :: after)) j →
+        i = j := by
     intro i j hi hj heq
     exact injective i j ⟨hi, hj⟩ heq
   have bij := CopyingGc.finiteMap_bij_insert (heapMap 0 (before ++ .dataElement addresses len payload :: after))
@@ -1788,7 +1790,8 @@ theorem gcInv_final_related {α β : Type} (conf : Config β) (state : GcState �
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, bij, entries⟩ := invariant
   obtain ⟨_, injective⟩ := bij.1
   have injective' : ∀ i j, (heapMap 0 state.heap).lookup i ≠ none →
-      (heapMap 0 state.heap).lookup j ≠ none → heapMap1 state.heap i = heapMap1 state.heap j → i = j := by
+      (heapMap 0 state.heap).lookup j ≠ none →
+      heapMap1 state.heap i = heapMap1 state.heap j → i = j := by
     intro i j hi hj heq
     exact injective i j ⟨hi, hj⟩ heq
   have entry : ∀ i, (heapMap 0 state.heap).lookup i ≠ none →
