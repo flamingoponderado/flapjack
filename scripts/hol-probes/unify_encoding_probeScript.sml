@@ -347,3 +347,4 @@ val _ = show "SOME_COND_typed" unifyTheory.SOME_COND;
 val _ = show "OPTION_MAP_BIND_typed" unifyTheory.OPTION_MAP_BIND;
 val _ = show "OPTION_BIND_MAP_typed" unifyTheory.OPTION_BIND_MAP;
 val _ = show "term_CASE_encode_typed" unifyTheory.term_CASE_encode;
+val _ = show "t_vwalk_ind_typed" (DISCH_ALL unifyTheory.t_vwalk_ind);

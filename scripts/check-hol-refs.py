@@ -6768,7 +6768,7 @@ def type_subst_walkstar_observer_errors(
         (" theorem holFmapAsFiniteSupportParamWitness_tWfsEqn_subst",
          "55445d872487eaa261a2ba56b07d52ccaab36983bff622779197beb7f5daf7a7"),
         (None, "433b404d7a4e2f5b76d589cf1b0850905932fa437b96228246addb6bf427a739"),
-        (None, "170799cff273e408f8c72e16f69147dfc197f111832970c007248ea7dcfa5ab6"),
+        (None, "ece0847bf9000611f3736e7cc14c40fe5ddb14c99762852eb1742b71b22f6036"),
     )
     if len(dependency_sources) != len(fingerprints):
         return ["type-substitution walkstar requires all reviewed source dependencies"]

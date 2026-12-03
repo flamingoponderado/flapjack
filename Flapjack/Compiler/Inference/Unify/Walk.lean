@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Compiler.Inference.Unify.Substitution
+public import Flapjack.Compiler.Inference.Unify.Vars
 public import Flapjack.HOL.Unification.Walk
 
 @[expose] public section
@@ -70,5 +71,33 @@ theorem encodeVwalk (subst : HolFiniteMapExact Nat InferT) (h : tWfs subst) : �
         simp [vR, found, encodeInferT, vars]
       | varDb n => simp [encodeInferT]
       | app ts tc => simp [encodeInferT]
+
+/-- The canonical inference substitution survives the broad-map codec. -/
+theorem holFmapAsFiniteSupportParamWitness_tVwalkInd_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport = s.finiteSupport ∧
+    FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  holFmapAsFiniteSupportParamWitness_tVR_subst s key
+
+@[hol "cakeml/compiler/inference/unifyScript.sml" "t_vwalk_ind"
+  (fmap_as_finite_support_parameters := [s])]
+theorem tVwalkInd (s : HolFiniteMapExact Nat InferT) (h : tWfs s) :
+    ∀ P : Nat → Prop,
+      (∀ v, (∀ v1 u, s.lookup v = some v1 ∧ v1 = .uvar u → P u) → P v) →
+      ∀ v, P v := by
+  intro P hP v
+  have hwf : WellFounded (tVR s) := h
+  induction v using hwf.induction with
+  | h x ih =>
+    apply hP x
+    intro v1 u hlook
+    obtain ⟨hv, hu⟩ := hlook
+    subst hu
+    apply ih u
+    rw [tVREqn]
+    rw [hv]
+    simp [tVarsEqn]
+    exact Set.mem_singleton u
 
 end Flapjack.Compiler.Inference.Unify

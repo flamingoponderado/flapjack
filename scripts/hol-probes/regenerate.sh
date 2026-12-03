@@ -10154,6 +10154,7 @@ run_probe unify_encoding_probeScript.sml unify_encoding_probe.out \
   RKC_def_typed substR_def_typed option_CASE_MAP_typed list_CASE_MAP_typed \
   option_map_itcase_typed option_map_COND_typed sptree_map_COND_typed SOME_COND_typed \
   OPTION_MAP_BIND_typed OPTION_BIND_MAP_typed term_CASE_encode_typed \
+  t_vwalk_ind_typed \
   "$cake_dir/compiler/inference/unifyScript.sml" \
   "$cake_dir/compiler/inference"
 
