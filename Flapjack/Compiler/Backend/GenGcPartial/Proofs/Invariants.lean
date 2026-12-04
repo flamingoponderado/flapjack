@@ -1369,4 +1369,76 @@ theorem newForwardMap_oldParts {α β γ : Type} (f : HolFiniteMapExact Nat Nat)
     (newForwardMap f conf heap).lookup n = some n := by
   rw [newForwardMap_fapply f conf heap n defined valid, if_pos outside]
 
+/-- HOL `gc_move_with_refs` ([local]): moving a root commutes with replacing the reference
+list. -/
+theorem gcMove_with_refs {α β : Type} (conf : Config β) (state : GcState α β)
+    (refs : List (HeapElement α β)) (l : HeapAddress α) :
+    gcMove conf { state with r1 := refs } l =
+      (let (xs, s) := gcMove conf state l
+       (xs, { s with r1 := refs })) := by
+  cases l with
+  | data d => rfl
+  | pointer ptr d =>
+      simp only [gcMove]
+      by_cases hout : ptr < conf.genStart ∨ conf.refsStart ≤ ptr
+      · simp only [hout, if_true]
+      · simp only [hout, if_false]
+        cases hl : heapLookup ptr state.heap with
+        | none => rfl
+        | some element =>
+            cases element with
+            | unused n => rfl
+            | forwardPointer p a len => rfl
+            | dataElement xs len payload => rfl
+
+/-- HOL `gc_move_with_refs'` ([local]): the same commutation with both reference fields
+replaced. -/
+theorem gcMove_with_refs' {α β : Type} (conf : Config β) (state : GcState α β)
+    (refs : List (HeapElement α β)) (l : HeapAddress α) :
+    gcMove conf { state with r2 := [], r1 := refs } l =
+      (let (xs, s) := gcMove conf state l
+       (xs, { s with r2 := [], r1 := refs })) := by
+  cases l with
+  | data d => rfl
+  | pointer ptr d =>
+      simp only [gcMove]
+      by_cases hout : ptr < conf.genStart ∨ conf.refsStart ≤ ptr
+      · simp only [hout, if_true]
+      · simp only [hout, if_false]
+        cases hl : heapLookup ptr state.heap with
+        | none => rfl
+        | some element =>
+            cases element with
+            | unused n => rfl
+            | forwardPointer p a len => rfl
+            | dataElement xs len payload => rfl
+
+/-- HOL `gc_move_list_with_refs` ([local]): moving a root list commutes with replacing
+the reference list. -/
+theorem gcMoveList_with_refs {α β : Type} (conf : Config β) (state : GcState α β)
+    (refs : List (HeapElement α β)) (l : List (HeapAddress α)) :
+    gcMoveList conf { state with r1 := refs } l =
+      (let (xs, s) := gcMoveList conf state l
+       (xs, { s with r1 := refs })) := by
+  induction l generalizing state with
+  | nil => rfl
+  | cons root roots ih =>
+      simp only [gcMoveList]
+      rw [gcMove_with_refs]
+      rw [ih]
+
+/-- HOL `gc_move_list_with_refs'` ([local]): the same commutation with both reference
+fields replaced. -/
+theorem gcMoveList_with_refs' {α β : Type} (conf : Config β) (state : GcState α β)
+    (refs : List (HeapElement α β)) (l : List (HeapAddress α)) :
+    gcMoveList conf { state with r2 := [], r1 := refs } l =
+      (let (xs, s) := gcMoveList conf state l
+       (xs, { s with r2 := [], r1 := refs })) := by
+  induction l generalizing state with
+  | nil => rfl
+  | cons root roots ih =>
+      simp only [gcMoveList]
+      rw [gcMove_with_refs']
+      rw [ih]
+
 end Flapjack.Compiler.Backend.GenGcPartial
