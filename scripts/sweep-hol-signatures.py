@@ -185,6 +185,8 @@ def emit_map(script):
     text = open('scripts/hol-probes/' + script, encoding='utf-8', errors='replace').read()
     for m in re.finditer(r'emit(?:_exported)?\s+"([^"]+)"\s+"([^"]+)"', text):
         res[m.group(1)] = m.group(2)
+    for m in re.finditer(r'emit(?:_exported)?\s+"([^"]+)"\s+[A-Za-z0-9_]+\.[A-Za-z0-9_\']+', text):
+        res[m.group(1)] = re.search(r'\.([A-Za-z0-9_\']+)$', m.group(0)).group(1)
     for m in re.finditer(r"show(?:_thm)?\s+\"([^\"]+)\"\s+[A-Za-z0-9_]+\.[A-Za-z0-9_']+", text):
         label = m.group(1).rstrip('=')
         name = re.search(r'\.([A-Za-z0-9_\']+)$', m.group(0)).group(1)

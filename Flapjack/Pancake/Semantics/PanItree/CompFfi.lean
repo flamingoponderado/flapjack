@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Pancake.Semantics.PanItree.Ltree
+public import Flapjack.Pancake.Semantics.PanItree.Theorems
 
 @[expose] public section
 
@@ -469,5 +470,92 @@ theorem holCompFfi_bind {σ : Type} {width : Nat} [NeZero width] [Nonempty σ]
           | final outcome =>
               simp only [hm] at h ⊢
               exact ih fs (g (.inl (.inl outcome))) r ((itree_11.2.1 _ _).mp h)
+
+/-- HOL `div_bind2` (`pan_itreePropsScript.sml:135-143`): if `X` reaches
+    `Ret r` under `fs`, the bind diverges exactly when the continuation does,
+    under the state `X` ended in. -/
+@[hol "cakeml/pancake/semantics/pan_itreePropsScript.sml" "div_bind2"
+  (hol_choice_inhabitants := [σ])]
+theorem holDiv_bind2 {σ : Type} {width : Nat} [NeZero width] [Nonempty σ]
+    (fs : HolFst σ) (X : HolPtree width) (n : Nat) (r : PanItreePayload width)
+    (Y : PanItreePayload width → HolPtree width) :
+    holLtree (γ := PanItreePayload width) fs X = (tau^[n]) (ret r) →
+      (holDiv fs (holBind X Y) ↔ holDiv (fs.1, (holCompFfi fs X).2) (Y r)) := by
+  intro h
+  have hbind : holLtree (γ := PanItreePayload width) fs (holBind X Y) =
+      (tau^[n])
+        (holLtree (γ := PanItreePayload width) (fs.1, (holCompFfi fs X).2) (Y r)) := by
+    rw [holLtree_bind, h, holBind_funpow, holBind_ret]
+  simp only [holDiv, hbind, ne_eq]
+  constructor
+  · intro hdiv m q hmq
+    exact hdiv (n + m) q (by rw [hmq, Function.iterate_add_apply])
+  · intro hdiv m q hmq
+    obtain ⟨hmn, hZ⟩ := holFunpowRetStrip _ q n m hmq
+    exact hdiv (m - n) q hZ
+
+/-- HOL `div_bind_cases` (`pan_itreePropsScript.sml:145-160`): a bind diverges
+    either because its head does, or because the continuation diverges at the
+    state a finite run of the head ends in. -/
+@[hol "cakeml/pancake/semantics/pan_itreePropsScript.sml" "div_bind_cases"
+  (hol_choice_inhabitants := [σ])]
+theorem holDiv_bind_cases {σ : Type} {width : Nat} [NeZero width] [Nonempty σ]
+    (fs : HolFst σ) (X : HolPtree width) (k : PanItreePayload width → HolPtree width) :
+    (holDiv fs (holBind X k) ↔
+      holDiv fs X ∨ ∃ (n : Nat) (r : PanItreePayload width),
+        holLtree (γ := PanItreePayload width) fs X = (tau^[n]) (ret r) ∧
+        holDiv (fs.1, (holCompFfi fs X).2) (k r)) := by
+  constructor
+  · intro hdiv
+    by_cases hx : holDiv fs X
+    · exact Or.inl hx
+    · obtain ⟨n, r, hn⟩ := (holNondivEqRet fs X).mp hx
+      exact Or.inr ⟨n, r, hn, (holDiv_bind2 fs X n r k hn).mp hdiv⟩
+  · rintro (hx | ⟨n, r, hn, hkr⟩)
+    · intro m q hmq
+      rw [holLtree_bind] at hmq
+      obtain ⟨r', n', m', h1, h2, h3⟩ := holBindFunpowRet _ _ m q hmq
+      exact hx n' r' h1
+    · exact (holDiv_bind2 fs X n r k hn).mpr hkr
+
+/-- HOL `nondiv_ltree_bind_lemma` (`pan_itreePropsScript.sml:186-200`): if the
+    bound `ltree` observation reaches a `Ret`, both halves do, with the counts
+    adding up. -/
+@[hol "cakeml/pancake/semantics/pan_itreePropsScript.sml" "nondiv_ltree_bind_lemma"
+  (hol_choice_inhabitants := [σ])]
+theorem holNondivLtreeBind {σ : Type} {width : Nat} [NeZero width] [Nonempty σ]
+    (fs : HolFst σ) (t : HolPtree width) (k : PanItreePayload width → HolPtree width)
+    (n : Nat) (r : PanItreePayload width) :
+    holBind (holLtree (γ := PanItreePayload width) fs t)
+        (fun a => holLtree (γ := PanItreePayload width) (fs.1, (holCompFfi fs t).2) (k a)) =
+          (tau^[n]) (ret r) →
+      ∃ (n' : Nat) (r' : PanItreePayload width),
+        holLtree (γ := PanItreePayload width) fs t = (tau^[n']) (ret r') ∧
+        ∃ (n'' : Nat),
+          holLtree (γ := PanItreePayload width) (fs.1, (holCompFfi fs t).2) (k r') =
+            (tau^[n'']) (ret r) ∧ n' + n'' = n := by
+  intro h
+  obtain ⟨r', n', n'', h1, h2, h3⟩ := holBindFunpowRet _ _ n r h
+  exact ⟨n', r', h1, n'', h2, h3.symm⟩
+
+/-- HOL `nondiv_ltree_bind_lemma'` (`pan_itreePropsScript.sml:202-217`): the
+    same with the continuation state named explicitly. -/
+@[hol "cakeml/pancake/semantics/pan_itreePropsScript.sml" "nondiv_ltree_bind_lemma'"
+  (hol_choice_inhabitants := [σ])]
+theorem holNondivLtreeBindAlt {σ : Type} {width : Nat} [NeZero width] [Nonempty σ]
+    (fs : HolFst σ) (t : HolPtree width) (fs' : HolFst σ)
+    (k : PanItreePayload width → HolPtree width) (n : Nat)
+    (r : PanItreePayload width) :
+    holBind (holLtree (γ := PanItreePayload width) fs t)
+        (fun a => holLtree (γ := PanItreePayload width) fs' (k a)) = (tau^[n]) (ret r) →
+      fs' = (fs.1, (holCompFfi fs t).2) →
+        ∃ (n' : Nat) (r' : PanItreePayload width),
+          holLtree (γ := PanItreePayload width) fs t = (tau^[n']) (ret r') ∧
+          ∃ (n'' : Nat),
+            holLtree (γ := PanItreePayload width) (fs.1, (holCompFfi fs t).2) (k r') =
+              (tau^[n'']) (ret r) ∧ n' + n'' = n := by
+  intro h hfs
+  subst hfs
+  exact holNondivLtreeBind fs t k n r h
 
 end Flapjack

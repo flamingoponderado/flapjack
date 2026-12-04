@@ -10120,6 +10120,54 @@
   "reviewer": "source comparison with the typed capture comp_ffi_bind_typed (pan_itree_props_typed_probe.out): HOL states ltree (fs :\u03b4 fst) (t :\u03b3 ptree) = FUNPOW Tau n (Ret r) \u21d2 comp_ffi fs (itree_bind t k) = comp_ffi (FST fs,SND (comp_ffi fs t)) (k r), with fs, t, n, r and k universal and ltree's result at (\u03b1, \u03b2, payload) itree. Lean keeps that binder order (fs, t, n, r, k), renders FUNPOW Tau n \u00b7 as (tau^[n]) \u00b7, itree_bind as holBind, FST/SND as the HolFst projections and comp_ffi as holCompFfi; the answer type stays free as \u03b3, and HOL's free event type is fixed at ev as already recorded for ltree_def/ltree_simps (ltree never emits a Vis). The statement names holCompFfi, the tagged producer whose own source uses Classical.epsilon, so the [Nonempty \u03c3] instance is inherited through that reviewed choice rendering; hol_choice_inhabitants records it. Proof: induction on n generalised over the oracle state and the tree, with one case split per first step (HOL's fs[] closes all of them); the declaration is about 3.5x HOL's 13 lines, the reviewed TOKENS-style allowance for faithful explicit case splits."
 },
 {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "div_bind2",
+  "hol_line": 134,
+  "lean_path": "Flapjack/Pancake/Semantics/PanItree/CompFfi.lean",
+  "lean_name": "holDiv_bind2",
+  "statement_status": "reviewed_hol_choice_inhabitants",
+  "hol_choice_inhabitants": [
+    "\u03c3"
+  ],
+  "reviewer": "source comparison with the typed capture div_bind2_typed (pan_itree_props_typed_probe.out): HOL states ltree (fs :\u03b2 fst) (X :\u03b1 ptree) = FUNPOW Tau n (Ret r) \u21d2 div fs (itree_bind X Y) = div (FST fs,SND (comp_ffi fs X)) (Y r), with fs, X, n, r and Y universal and both ltree observations at \u03b1 ptree, i.e. the answer type is the payload. Lean keeps that binder order (fs, X, n, r, Y), renders FUNPOW Tau n \u00b7 as (tau^[n]) \u00b7, itree_bind as holBind, FST/SND as the HolFst projections and comp_ffi as holCompFfi, and renders HOL's boolean equality of the two div propositions as \u2194 (the probe prints \u21d4). The statement names holCompFfi, the tagged producer whose own source uses Classical.epsilon, so the [Nonempty \u03c3] instance is inherited through that reviewed choice rendering; hol_choice_inhabitants records it. Proof: ltree_bind turns the bind observation into a Tau iterate of the continuation's observation, then FUNPOW_Ret_strip / FUNPOW_Ret_simp (holFunpowRetStrip / holFunpowRetSimp) split the two directions; shorter than HOL's proof, which closes the same steps with gs[]."
+},
+{
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "div_bind_cases",
+  "hol_line": 146,
+  "lean_path": "Flapjack/Pancake/Semantics/PanItree/CompFfi.lean",
+  "lean_name": "holDiv_bind_cases",
+  "statement_status": "reviewed_hol_choice_inhabitants",
+  "hol_choice_inhabitants": [
+    "\u03c3"
+  ],
+  "reviewer": "source comparison with the typed capture div_bind_cases_typed (pan_itree_props_typed_probe.out): div fs (itree_bind (X :\u03b1 ptree) k) = div fs X \u2228 (\u2203(n :num) (r :payload). ltree fs X = FUNPOW Tau n (Ret r) \u2227 div (FST fs,SND (comp_ffi fs X)) (k r)), with fs, X and k universal. Lean keeps that binder order and renders HOL's boolean equality as \u2194 (the probe prints \u21d4), FUNPOW Tau n \u00b7 as (tau^[n]) \u00b7, itree_bind as holBind, FST/SND as the HolFst projections and comp_ffi as holCompFfi. The statement names holCompFfi, the tagged producer whose own source uses Classical.epsilon, so the [Nonempty \u03c3] instance is inherited through that reviewed choice rendering; hol_choice_inhabitants records it. HOL does not mark the theorem [simp]; the Lean theorem is not marked either. Proof: the non-diverging head gives a Ret-reachable observation by nondiv_eq_Ret (holNondivEqRet) and div_bind2; the diverging branch reaches a contradiction through ltree_bind and bind_FUNPOW_Ret (holBindFunpowRet)."
+},
+{
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "nondiv_ltree_bind_lemma",
+  "hol_line": 194,
+  "lean_path": "Flapjack/Pancake/Semantics/PanItree/CompFfi.lean",
+  "lean_name": "holNondivLtreeBind",
+  "statement_status": "reviewed_hol_choice_inhabitants",
+  "hol_choice_inhabitants": [
+    "\u03c3"
+  ],
+  "reviewer": "source comparison with the typed capture nondiv_ltree_bind_lemma_typed (pan_itree_props_typed_probe.out): itree_bind (ltree (fs :\u03b2 fst) (t :\u03b1 ptree)) (ltree (FST fs,SND (comp_ffi fs t)) \u2218 k) = FUNPOW Tau n (Ret r) \u21d2 \u2203n' r'. ltree fs t = FUNPOW Tau n' (Ret r') \u2227 \u2203n''. ltree (FST fs,SND (comp_ffi fs t)) (k r') = FUNPOW Tau n'' (Ret r) \u2227 n' + n'' = n. Lean keeps the binder order fs, t, k, n, r, renders \u2218 as an explicit fun, FUNPOW Tau n \u00b7 as (tau^[n]) \u00b7, itree_bind as holBind and comp_ffi as holCompFfi, and keeps the two nested existentials with their binder order (n', r', then n''). The statement names holCompFfi, the tagged producer whose own source uses Classical.epsilon, so the [Nonempty \u03c3] instance is inherited through that reviewed choice rendering; hol_choice_inhabitants records it. Proof: bind_FUNPOW_Ret (holBindFunpowRet) states exactly this split, so the Lean proof is shorter than HOL's, which cases on div fs t and routes through ltree_div_bind to reach the same facts."
+},
+{
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "nondiv_ltree_bind_lemma'",
+  "hol_line": 209,
+  "lean_path": "Flapjack/Pancake/Semantics/PanItree/CompFfi.lean",
+  "lean_name": "holNondivLtreeBindAlt",
+  "statement_status": "reviewed_hol_choice_inhabitants",
+  "hol_choice_inhabitants": [
+    "\u03c3"
+  ],
+  "reviewer": "source comparison with the typed capture nondiv_ltree_bind_lemma_alt_typed (pan_itree_props_typed_probe.out): itree_bind (ltree (fs :\u03b2 fst) (t :\u03b1 ptree)) (ltree (fs' :\u03b2 fst) \u2218 k) = FUNPOW Tau n (Ret r) \u2227 fs' = (FST fs,SND (comp_ffi fs t)) \u21d2 \u2203n' r'. ltree fs t = FUNPOW Tau n' (Ret r') \u2227 \u2203n''. ltree (FST fs,SND (comp_ffi fs t)) (k r') = FUNPOW Tau n'' (Ret r) \u2227 n' + n'' = n. Lean keeps the binder order fs, t, fs', k, n, r and splits HOL's single conjunction premise into the two hypotheses the project rule requires (the bind equation, then the state equation). Renderings as in nondiv_ltree_bind_lemma: \u2218 as an explicit fun, FUNPOW Tau n \u00b7 as (tau^[n]) \u00b7, itree_bind as holBind, comp_ffi as holCompFfi. The statement names holCompFfi, the tagged producer whose own source uses Classical.epsilon, so the [Nonempty \u03c3] instance is inherited through that reviewed choice rendering; hol_choice_inhabitants records it. Proof: substitute the state equation and apply nondiv_ltree_bind_lemma (holNondivLtreeBind)."
+},
+{
   "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
   "hol_name": "has_old_ptr_def",
   "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Simulation.lean",
