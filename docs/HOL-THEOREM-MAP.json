@@ -152332,5 +152332,21 @@
   "lean_name": "typeDefToCtMap_mem",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison: HOL binds tenvT, next, tds, tids with free k and x, splits the premise ALOOKUP (...) k = SOME x /\\ LENGTH tds = LENGTH tids into two hypotheses, and concludes MEM (SND (SND x)) tids. Lean keeps that order (tenvT, next, tds, ids, k, x), renders ALOOKUP as List.lookup, SND (SND x) as x.2.2 and MEM as list membership. The proof follows HOL's ALOOKUP_APPEND/every_case_tac/ALOOKUP_MEM script: a successful lookup in the recursive part goes through the induction hypothesis, and one in the constructor part yields the definition's own identifier, which is the head of the identifier list."
+},
+{
+  "hol_path": "cakeml/misc/miscScript.sml",
+  "hol_name": "tlookup_bij_suff",
+  "lean_path": "Flapjack/Misc/Sptree/TlookupBij.lean",
+  "lean_name": "tlookup_bij_suff",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared the source and tlookup_bij_suff_typed (scripts/hol-probes/misc_typed_probe.out): HOL's `BIJ (tlookup names) UNIV UNIV` prints as `tlookup names PERMUTES UNIV`, and the hypothesis is `set (toList names) = domain names`. Lean keeps the same single binder, renders the hypothesis as the pointwise set equality `(fun v => v ∈ sptToList names) = sptDomain names` (set and domain are predicate sets) and the conclusion as `holBij (tlookup names) (fun _ => True) (fun _ => True)`, i.e. the PERMUTES abbreviation. The proof follows the source: the domain is finite (sptDomain_finite), its tlookup image is the domain itself (via MEM_toList/domain_lookup), cardImageIdBij upgrades that to a bijection on the domain, and tlookup_id extends it to UNIV exactly as HOL's BIJ_support does. Length note: about 2.5x the 22-line HOL proof because BIJ_support is not a separate Lean declaration and is spelled out here."
+},
+{
+  "hol_path": "cakeml/misc/miscScript.sml",
+  "hol_name": "tlookup_bij_iff",
+  "lean_path": "Flapjack/Misc/Sptree/TlookupBij.lean",
+  "lean_name": "tlookup_bij_iff",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared the source and tlookup_bij_iff_typed (scripts/hol-probes/misc_typed_probe.out): HOL states `tlookup names PERMUTES UNIV <=> set (toList names) = domain names`. Lean states the same equivalence with holBij (fun _ => True) (fun _ => True) for PERMUTES and the pointwise set equality for the hypothesis, keeping the single names binder. The reverse direction is tlookup_bij_suff; the forward direction follows HOL's BIJ_IFF_INV script: injectivity of tlookup turns a value's defining key into the value itself when the value is not a key, and surjectivity applied to a key contradicts the assumption that no key stores it (splitting on whether the witness is defined, which is what HOL's every_case_tac does)."
 }
 ]

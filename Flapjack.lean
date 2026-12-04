@@ -275,6 +275,8 @@ import Flapjack.RiscV.CorrectnessEncoding.ConstRun
 import Flapjack.Compiler.Backend.WordToStack.Proofs.CompCorrect.MoveFull
 import Flapjack.Compiler.Backend.WordToStack.Proofs.CompCorrect.MoveSourceState
 import Flapjack.Misc.Sptree.AlistInsertReverse
+import Flapjack.Misc.Sptree.DomainFinite
+import Flapjack.Misc.Sptree.TlookupBij
 import Flapjack.Misc.Address
 import Flapjack.Misc.ClockWeightInduction
 import Flapjack.Misc.RichList
