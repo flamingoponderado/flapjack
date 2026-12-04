@@ -10945,7 +10945,9 @@ run_probe misc_typed_probeScript.sml misc_typed_probe.out \
   SmartAppend_thm_typed SmartAppend_Nil_typed tlookup_id_typed \
   every_shim_typed every_shim2_typed MEM_ZIP2_typed \
   insert_atI_CONS_typed insert_atI_app_typed LESS_EQ_LENGTH_typed LESS_LENGTH_typed \
-  LIST_REL_MEM_typed LUPDATE_commutes_typed \
+  LIST_REL_MEM_typed LIST_REL_MAP_FILTER_NEQ_typed alist_insert_ALL_DISTINCT_typed \
+  n2l_DIV_MOD_typed Lnext_def_typed Lnext_pos_def_typed \
+  word_ror_eq_any_word64_ror_typed LUPDATE_commutes_typed \
   revtakerev_typed any_el_ALT_typed SUM_MAP_BOUND_typed \
   anub_eq_nil_typed anub_notin_acc_typed find_index_APPEND1_typed MAP_REVERSE_STEP_typed \
   MAPi_ID_typed ALL_DISTINCT_APPEND_APPEND_IMP_typed FOLDR_CONS_triple_typed MAP_ZIP_SND_triple_typed \

@@ -175,6 +175,12 @@ insert_atI_app_typed=∀(n :num) (l :α list) (c1 :α list) (c2 :α list). n + L
 LESS_EQ_LENGTH_typed=∀(xs :α list) (k :num). k ≤ LENGTH xs ⇒ ∃(ys1 :α list) (ys2 :α list). xs = ys1 ++ ys2 ∧ LENGTH ys1 = k
 LESS_LENGTH_typed=∀(xs :α list) (k :num). k < LENGTH xs ⇒ ∃(ys1 :α list) (y :α) (ys2 :α list). xs = ys1 ++ y::ys2 ∧ LENGTH ys1 = k
 LIST_REL_MEM_typed=∀(xs :α list) (ys :β list) (P :α -> β -> bool). LIST_REL P xs ys ⇔ LIST_REL (λ(x :α) (y :β). MEM x xs ∧ MEM y ys ⇒ P x y) xs ys
+LIST_REL_MAP_FILTER_NEQ_typed=∀(P :α -> β -> bool) (f1 :γ # δ -> α) (f2 :ε # ζ -> β) (z1 :δ) (z2 :ζ) (l1 :(γ # δ) list) (l2 :(ε # ζ) list). LIST_REL P (MAP f1 l1) (MAP f2 l2) ∧ (∀(y1 :γ # δ) (y2 :ε # ζ). MEM (y1,y2) (ZIP (l1,l2)) ⇒ (SND y1 ≠ z1 ⇔ SND y2 ≠ z2) ∧ P (f1 y1) (f2 y2)) ⇒ LIST_REL P (MAP f1 (FILTER (λ((x :γ),(y :δ)). y ≠ z1) l1)) (MAP f2 (FILTER (λ((x :ε),(y :ζ)). y ≠ z2) l2))
+alist_insert_ALL_DISTINCT_typed=∀(xs :num list) (ys :α list) (t :α sptree$num_map) (ls :(num # α) list). ALL_DISTINCT xs ∧ LENGTH xs = LENGTH ys ∧ PERM (ZIP (xs,ys)) ls ⇒ alist_insert xs ys t = alist_insert (MAP (FST :num # α -> num) ls) (MAP (SND :num # α -> α) ls) t
+n2l_DIV_MOD_typed=∀(b :num) (n :num) (k :num). (1 :num) < b ∧ (0 :num) < k ∧ b ** k ≤ n ⇒ n2l b (n MOD b ** k) ++ REPLICATE (k − LENGTH (n2l b (n MOD b ** k))) (0 :num) ++ n2l b (n DIV b ** k) = n2l b n
+Lnext_def_typed=∀(ll :α llist) (P :α llist -> bool). Lnext P ll = if eventually P ll then if P ll then (0 :num) else SUC (Lnext P (THE (LTL ll))) else (ARB :num)
+Lnext_pos_def_typed=∀(ll :num llist). Lnext_pos ll = Lnext (λ(ll :num llist). ∃(k :num). LHD ll = SOME k ∧ k ≠ (0 :num)) ll
+word_ror_eq_any_word64_ror_typed=∀(a :word64) (n :num). a ⇄ n = any_word64_ror a n
 LUPDATE_commutes_typed=∀(m :num) (n :num) (e1 :α) (e2 :α) (l :α list). m ≠ n ⇒ l❲m ↦ e1; n ↦ e2❳ = l❲n ↦ e2; m ↦ e1❳
 revtakerev_typed=∀(n :num) (l :α list). n ≤ LENGTH l ⇒ REVERSE (TAKE n (REVERSE l)) = DROP (LENGTH l − n) l
 any_el_ALT_typed=∀(l :α list) (n :num) (d :α). any_el n l d = if n < LENGTH l then l❲n❳ else d

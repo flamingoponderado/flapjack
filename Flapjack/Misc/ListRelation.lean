@@ -95,4 +95,63 @@ theorem listRelImpLast {α β : Type} [Nonempty α] [Nonempty β] (P : α → β
       exact absurd rfl hy
     exact ((listRelFrontLast xs ys P ⟨hx, hy⟩).mp hrel).2
 
+/-- Flapjack infrastructure: filtering at a value the head maps to drops it. -/
+private theorem filterConsEq {α β : Type} [DecidableEq β] (f : α → β) (z : β)
+    (a : α) (l : List α) (h : f a = z) :
+    (a :: l).filter (fun e => decide (f e ≠ z)) = l.filter (fun e => decide (f e ≠ z)) := by
+  simp [h]
+
+/-- Flapjack infrastructure: filtering at a value the head does not map to keeps
+it. -/
+private theorem filterConsNe {α β : Type} [DecidableEq β] (f : α → β) (z : β)
+    (a : α) (l : List α) (h : f a ≠ z) :
+    (a :: l).filter (fun e => decide (f e ≠ z)) =
+      a :: l.filter (fun e => decide (f e ≠ z)) := by
+  simp [h]
+
+/-- Original `LIST_REL_MAP_FILTER_NEQ`: mapping a relation over two lists that
+are filtered at the same element positions keeps them related. HOL states the
+two premises as one conjunction; the Lean declaration keeps one hypothesis per
+conjunct, and `LIST_REL` is `List.Forall₂`. HOL's Boolean `FILTER` predicate is
+rendered with `decide`, so the two filtered element types carry their
+`DecidableEq` instances (the codebase's rendering of HOL equality). -/
+@[hol "cakeml/misc/miscScript.sml" "LIST_REL_MAP_FILTER_NEQ"]
+theorem listRelMapFilterNeq {α β γ δ ε ζ : Type} [DecidableEq δ] [DecidableEq ζ]
+    (P : α → β → Prop) (f1 : γ × δ → α) (f2 : ε × ζ → β) (z1 : δ) (z2 : ζ)
+    (l1 : List (γ × δ)) (l2 : List (ε × ζ))
+    (hrel : List.Forall₂ P (l1.map f1) (l2.map f2))
+    (hzip : ∀ y1 y2, (y1, y2) ∈ l1.zip l2 →
+      (y1.2 ≠ z1 ↔ y2.2 ≠ z2) ∧ P (f1 y1) (f2 y2)) :
+    List.Forall₂ P ((l1.filter fun e => decide (e.2 ≠ z1)).map f1)
+      ((l2.filter fun e => decide (e.2 ≠ z2)).map f2) := by
+  induction l1 generalizing l2 with
+  | nil =>
+    cases l2 with
+    | nil => simp
+    | cons e2 rest2 => simp at hrel
+  | cons e1 rest1 ih =>
+    cases l2 with
+    | nil => simp at hrel
+    | cons e2 rest2 =>
+      simp only [List.map_cons, List.forall₂_cons] at hrel
+      have htailZip : ∀ y1 y2, (y1, y2) ∈ rest1.zip rest2 →
+          (y1.2 ≠ z1 ↔ y2.2 ≠ z2) ∧ P (f1 y1) (f2 y2) := by
+        intro y1 y2 hm
+        refine hzip y1 y2 ?_
+        rw [List.zip_cons_cons]
+        exact List.mem_cons_of_mem _ hm
+      have hhead := hzip e1 e2 (by
+        rw [List.zip_cons_cons]
+        exact List.mem_cons_self)
+      by_cases hz1 : e1.2 = z1
+      · have hz2 : e2.2 = z2 := by
+          by_contra hne
+          exact (hhead.1.mpr hne) hz1
+        rw [filterConsEq Prod.snd z1 e1 rest1 hz1, filterConsEq Prod.snd z2 e2 rest2 hz2]
+        exact ih rest2 hrel.2 htailZip
+      · have hz2 : e2.2 ≠ z2 := hhead.1.mp hz1
+        rw [filterConsNe Prod.snd z1 e1 rest1 hz1, filterConsNe Prod.snd z2 e2 rest2 hz2]
+        simp only [List.map_cons, List.forall₂_cons]
+        exact ⟨hhead.2, ih rest2 hrel.2 htailZip⟩
+
 end Flapjack
