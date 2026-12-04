@@ -87,4 +87,40 @@ theorem mem_option_set {α β : Type} (x : α) (opt : Option β) (Q : β → α 
   | none => simp
   | some y => simp
 
+/-- HOL `OPTION_BIND_def` (`hol4/src/coretypes/optionScript.sml:509-513`): the
+monadic bind. HOL states the two defining clauses; Lean's `Option.bind` has
+exactly those clauses, so the definition is the lambda form and the clauses
+follow by `rfl`. -/
+@[hol "hol4/src/coretypes/optionScript.sml" "OPTION_BIND_def"]
+def holOptionBind {α β : Type} (p : Option α) (f : α → Option β) : Option β :=
+  p.bind f
+
+/-- HOL `OPTION_BIND_EQUALS_OPTION` (`optionScript.sml:523-528`): the two
+clauses describing when a bind fails or succeeds. -/
+@[hol "hol4/src/coretypes/optionScript.sml" "OPTION_BIND_EQUALS_OPTION"]
+theorem option_bind_equals_option {α β : Type} (p : Option α) (f : α → Option β) (y : β) :
+    (holOptionBind p f = none ↔ p = none ∨ ∃ x, p = some x ∧ f x = none) ∧
+    (holOptionBind p f = some y ↔ ∃ x, p = some x ∧ f x = some y) := by
+  cases p with
+  | none => simp [holOptionBind]
+  | some val => simp [holOptionBind]
+
+/-- HOL `OPTION_IGNORE_BIND_def` (`optionScript.sml:551-553`): a bind that
+discards the first option's value. HOL's type letters are kept: the first
+argument carries HOL's `β` and the result HOL's `α`. -/
+@[hol "hol4/src/coretypes/optionScript.sml" "OPTION_IGNORE_BIND_def"]
+def holIgnoreBind {β α : Type} (m1 : Option β) (m2 : Option α) : Option α :=
+  holOptionBind m1 (fun _ => m2)
+
+/-- HOL `OPTION_IGNORE_BIND_EQUALS_OPTION` (`optionScript.sml:563-570`): the two
+clauses describing when an ignoring bind fails or succeeds. -/
+@[hol "hol4/src/coretypes/optionScript.sml" "OPTION_IGNORE_BIND_EQUALS_OPTION"]
+theorem option_ignore_bind_equals_option {α β : Type} (m1 : Option α) (m2 : Option β)
+    (y : β) :
+    (holIgnoreBind m1 m2 = none ↔ m1 = none ∨ m2 = none) ∧
+    (holIgnoreBind m1 m2 = some y ↔ ∃ x, m1 = some x ∧ m2 = some y) := by
+  cases m1 with
+  | none => simp [holIgnoreBind, holOptionBind]
+  | some val => simp [holIgnoreBind, holOptionBind]
+
 end Flapjack

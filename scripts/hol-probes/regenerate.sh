@@ -5017,6 +5017,8 @@ run_probe hol_logroot_typed_probeScript.sml hol_logroot_typed_probe.out \
   "$repo_dir/HOL/src/num/extra_theories/logrootScript.sml" "$cake_dir/pancake"
 run_probe hol_option_typed_probeScript.sml hol_option_typed_probe.out \
   some_def_typed the_def_typed optrel_def_typed \
+  option_bind_def_typed option_bind_equals_option_typed \
+  option_ignore_bind_def_typed option_ignore_bind_equals_option_typed \
   "$repo_dir/hol4/src/coretypes/optionScript.sml" "$cake_dir/pancake"
 
 run_probe hol_predset_typed_probeScript.sml hol_predset_typed_probe.out \

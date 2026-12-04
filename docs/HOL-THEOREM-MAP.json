@@ -8734,6 +8734,38 @@
   "reviewer": "Compared optrel_def and the hypothesis-free HOL optrel_clauses replay: HOL uses a disjunction with an existential, and the replay derives the four constructor cases used by the Lean match. Payload types remain independent. Task-164 typed capture from the built HOL4 core theory (no rebuild): scripts/hol-probes/hol_option_typed_probe.out `optrel_def_typed` re-confirms the independent `α` and `β` and the disjunctive definition; the Lean constructor match is equivalent to the two positive cases plus the false residue."
 },
 {
+  "hol_path": "hol4/src/coretypes/optionScript.sml",
+  "hol_name": "OPTION_BIND_def",
+  "lean_path": "Flapjack/Misc/Option.lean",
+  "lean_name": "holOptionBind",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared option_bind_def_typed (hol_option_typed_probe.out): (\u2200(f :\u03b2 -> \u03b1 option). OPTION_BIND NONE f = NONE) \u2227 \u2200(x :\u03b2) (f :\u03b2 -> \u03b1 option). OPTION_BIND (SOME x) f = f x. Lean's holOptionBind is the lambda form of Option.bind, whose two equation lemmas are exactly HOL's two clauses (both hold by rfl); the independent type variables keep HOL's positions (\u03b2 for the argument, \u03b1 for the result). Definition only, no proof."
+  },
+{
+  "hol_path": "hol4/src/coretypes/optionScript.sml",
+  "hol_name": "OPTION_BIND_EQUALS_OPTION",
+  "lean_path": "Flapjack/Misc/Option.lean",
+  "lean_name": "option_bind_equals_option",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared option_bind_equals_option_typed: (OPTION_BIND (p :\u03b1 option) (f :\u03b1 -> \u03b2 option) = NONE \u21d4 p = NONE \u2228 \u2203(x :\u03b1). p = SOME x \u2227 f x = NONE) \u2227 (OPTION_BIND p f = SOME (y :\u03b2) \u21d4 \u2203(x :\u03b1). p = SOME x \u2227 f x = SOME y). Lean keeps both clauses with HOL's binder order p, f, y and the same existentials; OPTION_BIND is holOptionBind. Proof: cases p, in place of HOL's OPTION_CASES_TAC + SRW_TAC."
+  },
+{
+  "hol_path": "hol4/src/coretypes/optionScript.sml",
+  "hol_name": "OPTION_IGNORE_BIND_def",
+  "lean_path": "Flapjack/Misc/Option.lean",
+  "lean_name": "holIgnoreBind",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared option_ignore_bind_def_typed: \u2200(m1 :\u03b2 option) (m2 :\u03b1 option). OPTION_IGNORE_BIND m1 m2 = OPTION_BIND m1 (K m2 :\u03b2 -> \u03b1 option). Lean's holIgnoreBind m1 m2 = holOptionBind m1 (fun _ => m2), i.e. HOL's K m2, with the type letters at HOL's positions (the first argument carries \u03b2 and the result \u03b1). Definition only, no proof."
+  },
+{
+  "hol_path": "hol4/src/coretypes/optionScript.sml",
+  "hol_name": "OPTION_IGNORE_BIND_EQUALS_OPTION",
+  "lean_path": "Flapjack/Misc/Option.lean",
+  "lean_name": "option_ignore_bind_equals_option",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared option_ignore_bind_equals_option_typed: (OPTION_IGNORE_BIND (m1 :\u03b1 option) (m2 :\u03b2 option) = NONE \u21d4 m1 = NONE \u2228 m2 = NONE) \u2227 (OPTION_IGNORE_BIND m1 m2 = SOME (y :\u03b2) \u21d4 \u2203(x :\u03b1). m1 = SOME x \u2227 m2 = SOME y). Lean keeps both clauses with HOL's binder order m1, m2, y; OPTION_IGNORE_BIND is holIgnoreBind. Proof: cases m1, in place of HOL's OPTION_CASES_TAC + SRW_TAC."
+  },
+{
   "hol_path": "cakeml/compiler/backend/proofs/flat_patternProofScript.sml",
   "hol_name": "LIST_REL_ALOOKUP_OPTREL",
   "lean_path": "Flapjack/Compiler/Backend/FlatPattern/Proofs/LookupRelation.lean",

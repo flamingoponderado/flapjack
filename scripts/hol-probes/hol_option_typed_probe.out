@@ -1,3 +1,7 @@
 some_def_typed=∀(P :α -> bool). $some P = if ∃(x :α). P x then SOME (@(x :α). P x) else (NONE :α option)
 the_def_typed=∀(x :α). THE (SOME x) = x
 optrel_def_typed=∀(R :α -> β -> bool) (x :α option) (y :β option). OPTREL R x y ⇔ x = (NONE :α option) ∧ y = (NONE :β option) ∨ ∃(x0 :α) (y0 :β). x = SOME x0 ∧ y = SOME y0 ∧ R x0 y0
+option_bind_def_typed=(∀(f :β -> α option). OPTION_BIND (NONE :β option) f = (NONE :α option)) ∧ ∀(x :β) (f :β -> α option). OPTION_BIND (SOME x) f = f x
+option_bind_equals_option_typed=(OPTION_BIND (p :α option) (f :α -> β option) = (NONE :β option) ⇔ p = (NONE :α option) ∨ ∃(x :α). p = SOME x ∧ f x = (NONE :β option)) ∧ (OPTION_BIND p f = SOME (y :β) ⇔ ∃(x :α). p = SOME x ∧ f x = SOME y)
+option_ignore_bind_def_typed=∀(m1 :β option) (m2 :α option). OPTION_IGNORE_BIND m1 m2 = OPTION_BIND m1 (K m2 :β -> α option)
+option_ignore_bind_equals_option_typed=(OPTION_IGNORE_BIND (m1 :α option) (m2 :β option) = (NONE :β option) ⇔ m1 = (NONE :α option) ∨ m2 = (NONE :β option)) ∧ (OPTION_IGNORE_BIND m1 m2 = SOME (y :β) ⇔ ∃(x :α). m1 = SOME x ∧ m2 = SOME y)

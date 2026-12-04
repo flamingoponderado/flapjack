@@ -11,3 +11,7 @@ fun show_thm label th =
 val _ = show_thm "some_def_typed" optionTheory.some_def;
 val _ = show_thm "the_def_typed" optionTheory.THE_DEF;
 val _ = show_thm "optrel_def_typed" optionTheory.OPTREL_def;
+val _ = show_thm "option_bind_def_typed" optionTheory.OPTION_BIND_def;
+val _ = show_thm "option_bind_equals_option_typed" optionTheory.OPTION_BIND_EQUALS_OPTION;
+val _ = show_thm "option_ignore_bind_def_typed" optionTheory.OPTION_IGNORE_BIND_def;
+val _ = show_thm "option_ignore_bind_equals_option_typed" optionTheory.OPTION_IGNORE_BIND_EQUALS_OPTION;
