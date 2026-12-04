@@ -152284,5 +152284,29 @@
   "lean_name": "infSetTidsIenvInitConfig",
   "statement_status": "reviewed_exact",
   "reviewer": "Compared the source and inf_set_tids_ienv_init_config_typed (scripts/hol-probes/env_rel_init_probe.out), which reconstructs the statement as inf_set_tids_ienv (count start_type_id) init_config. HOL's count n is {m | m < n}, so Lean renders the identifier set as fun id => id < startTypeId (startTypeId = 15, from start_type_id_def); the environment and the predicate are initConfig and infSetTidsIenv. The proof enumerates the three primitive namespaces (types, constructors, values) as the HOL EVAL_TAC script does. Length note: about 4x the HOL proof (36 lines against 9) because the three namespace inductions are written out explicitly where HOL's rpt conj_tac automation collapses them; every extra line is a faithful case split, not extra mathematics."
+},
+{
+  "hol_path": "cakeml/compiler/repl/repl_typesScript.sml",
+  "hol_name": "check_ref_types_check_ref_types_TS",
+  "lean_path": "Flapjack/Compiler/Repl/ReplTypes.lean",
+  "lean_name": "checkRefTypes_checkRefTypesTS",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared the source with the port: HOL's check_ref_types ienv env x implies check_ref_types_TS (ienv_to_tenv ienv) env x for the triple x = (name,ty,loc); Lean keeps the ienv-then-env binder order and the triple binder, renders the two checks as checkRefTypes/checkRefTypesTS and the conversion as ienvToTenv. The type half is proved by nsLookup_nsMap plus the tagged convert_t_to_type (convertT_toType), exactly the HOL ienv_to_tenv_def/nsLookup_nsMap/EVAL_TAC/convert_t_to_type rewrite; the value-environment conjunct is unchanged, so no carrier difference remains."
+},
+{
+  "hol_path": "cakeml/compiler/repl/repl_typesScript.sml",
+  "hol_name": "type_v_invert_strlit",
+  "lean_path": "Flapjack/Compiler/Repl/ReplTypes.lean",
+  "lean_name": "typeV_invert_strlit",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared the source with the port: HOL states !n ct tenv l ty. l = Litv (StrLit t) /\\ type_v n ct tenv l ty ==> ty = Tstring, with t a free string-literal payload. Lean keeps the same binder order n, ct, tenv, l, ty, then binds that payload as s, keeps HOL's redundant equality hypothesis l = litv (strLit s) (it is vacuous for the statement but retained), renders type_v as TypeV and Tstring as the Tstring abbreviation, and proves it by substituting l and casing on the TypeV derivation, as HOL's Induct_on type_v does."
+},
+{
+  "hol_path": "cakeml/compiler/repl/repl_typesScript.sml",
+  "hol_name": "type_v_invert_exn",
+  "lean_path": "Flapjack/Compiler/Repl/ReplTypes.lean",
+  "lean_name": "typeV_invert_exn",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared the source with the port: HOL states !n ct tenv l ty. l = Conv (SOME (ExnStamp s)) ls /\\ ctMap_ok ct /\\ type_v n ct tenv l ty ==> ty = Tapp [] Texn_num, with s and ls free. Lean keeps the binder order n, ct, tenv, l, ty, then binds s and ls, keeps the equality, renders ct_map_ok as ctMapOk and Tapp [] Texn_num as .app [] TexnNum. The proof cases on the TypeV derivation (only the constructor rule matches a Conv value), uses ctMapOk's exception conjunct to get params = [] and id = TexnNum, and closes args = [] through the arity equation, mirroring the HOL fs/EVAL_TAC script."
 }
 ]

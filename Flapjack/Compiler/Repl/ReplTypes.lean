@@ -4,6 +4,7 @@ public import Flapjack.TypeSoundInvariants
 public import Flapjack.PrimTypesHOL.Types
 public import Flapjack.Compiler.Inference.EnvRel
 public import Flapjack.Compiler.Inference.EnvRel.Relation
+public import Flapjack.TypeSoundInvariants.ValueTyping
 
 @[expose] public section
 
@@ -223,5 +224,51 @@ theorem infSetTidsIenvInitConfig :
     | long m id => simp [nsLookup] at h
     | short name =>
       repeat' first | split at h | subst v | simp_all [nsLookup]
+
+/-- Original `check_ref_types_check_ref_types_TS`: the inference-side reference
+check implies its declarative-environment analogue under `ienv_to_tenv`. -/
+@[hol "cakeml/compiler/repl/repl_typesScript.sml" "check_ref_types_check_ref_types_TS"]
+theorem checkRefTypes_checkRefTypesTS
+    (ienv : Flapjack.Compiler.Inference.Infer.Env)
+    (env : Flapjack.SemanticPrimitivesHOL.SemEnv Flapjack.SemanticPrimitivesHOL.Value)
+    (x : Ident Flapjack.Basis.Pure.MlString.MlString
+        Flapjack.Basis.Pure.MlString.MlString × SimpleType × Nat) :
+    checkRefTypes ienv env x →
+      checkRefTypesTS (Flapjack.Compiler.Inference.EnvRel.ienvToTenv ienv) env x := by
+  intro h
+  obtain ⟨name, ty, loc⟩ := x
+  unfold checkRefTypes at h
+  obtain ⟨htypes, henv⟩ := h
+  refine ⟨?_, henv⟩
+  unfold Flapjack.Compiler.Inference.EnvRel.ienvToTenv
+  rw [nsLookup_nsMap, htypes]
+  simp [Flapjack.Compiler.Inference.EnvRel.convertTEqn.2, convertT_toType]
+
+/-- Original `type_v_invert_strlit`: a string literal has type `Tstring`. HOL's
+redundant `l = Litv (StrLit t)` binder is retained. -/
+@[hol "cakeml/compiler/repl/repl_typesScript.sml" "type_v_invert_strlit"]
+theorem typeV_invert_strlit (n : Nat) (ct : CtorTypes) (tenv : StoreTypes)
+    (l : Flapjack.SemanticPrimitivesHOL.Value) (ty : SemanticT)
+    (s : Flapjack.Basis.Pure.MlString.MlString)
+    (heq : l = .litv (.strLit s)) (typed : TypeV n ct tenv l ty) : ty = Tstring := by
+  subst l
+  cases typed
+  rfl
+
+/-- Original `type_v_invert_exn`: a value carrying an exception stamp has type
+`Tapp [] Texn_num`, because `ct_map_ok` forces exception constructors to have no
+parameters and the exception type identifier. -/
+@[hol "cakeml/compiler/repl/repl_typesScript.sml" "type_v_invert_exn"]
+theorem typeV_invert_exn (n : Nat) (ct : CtorTypes) (tenv : StoreTypes)
+    (l : Flapjack.SemanticPrimitivesHOL.Value) (ty : SemanticT) (s : Nat)
+    (ls : List Flapjack.SemanticPrimitivesHOL.Value)
+    (heq : l = .conv (some (.exnStamp s)) ls) (ok : ctMapOk ct)
+    (typed : TypeV n ct tenv l ty) : ty = .app [] TexnNum := by
+  subst l
+  cases typed with
+  | constructor tvs ctors store vs params stamp args types id free arity values lookup =>
+    obtain ⟨rfl, rfl⟩ := ok.2.1 s params types id lookup
+    have hlen : args.length = 0 := by simpa using arity.symm
+    rw [List.eq_nil_of_length_eq_zero hlen]
 
 end Flapjack.Compiler.Repl.ReplTypes
