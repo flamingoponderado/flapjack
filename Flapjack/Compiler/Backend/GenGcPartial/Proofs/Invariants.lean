@@ -679,4 +679,81 @@ theorem hasOldPtr_append {α β γ : Type} (conf : Config α)
     · exact ⟨ptrs, len, payload, value, List.mem_append_left _ member, ptrMem, outside⟩
     · exact ⟨ptrs, len, payload, value, List.mem_append_right _ member, ptrMem, outside⟩
 
+/-- HOL `MAP_to_gen_heap_address_11`: the address translation is injective. The HOL proof is a
+one-line `Cases \\ Cases_on y \\ fs [to_gen_heap_address_def] \\ rw [] \\ fs []`; this explicit
+case split of the two constructors and the three translation branches is the faithful rendering
+of the same case analysis (about 60x the HOL length, noted per the explicit-case-split rule). -/
+theorem toGenHeapAddress_11 {α β : Type} (conf : Config β) (x y : HeapAddress α)
+    (h : toGenHeapAddress conf x = toGenHeapAddress conf y) : x = y := by
+  cases x with
+  | data a =>
+      cases y with
+      | data b =>
+          simp only [toGenHeapAddress] at h
+          injection h with h1
+          injection h1 with h2
+          rw [h2]
+      | pointer ptr b =>
+          simp only [toGenHeapAddress] at h
+          by_cases hp : ptr < conf.genStart
+          · rw [if_pos hp] at h
+            cases h
+          · by_cases hr : conf.refsStart ≤ ptr
+            · rw [if_neg hp, if_pos hr] at h
+              cases h
+            · rw [if_neg hp, if_neg hr] at h
+              cases h
+  | pointer ptr a =>
+      cases y with
+      | data b =>
+          simp only [toGenHeapAddress] at h
+          by_cases hp : ptr < conf.genStart
+          · rw [if_pos hp] at h
+            cases h
+          · by_cases hr : conf.refsStart ≤ ptr
+            · rw [if_neg hp, if_pos hr] at h
+              cases h
+            · rw [if_neg hp, if_neg hr] at h
+              cases h
+      | pointer ptr' b =>
+          simp only [toGenHeapAddress] at h
+          by_cases hp : ptr < conf.genStart
+          · rw [if_pos hp] at h
+            by_cases hp' : ptr' < conf.genStart
+            · rw [if_pos hp'] at h
+              injection h with h1
+              injection h1
+            · by_cases hr' : conf.refsStart ≤ ptr'
+              · rw [if_neg hp', if_pos hr'] at h
+                injection h with h1
+                injection h1
+              · rw [if_neg hp', if_neg hr'] at h
+                cases h
+          · by_cases hr : conf.refsStart ≤ ptr
+            · rw [if_neg hp, if_pos hr] at h
+              by_cases hp' : ptr' < conf.genStart
+              · rw [if_pos hp'] at h
+                injection h with h1
+                injection h1
+              · by_cases hr' : conf.refsStart ≤ ptr'
+                · rw [if_neg hp', if_pos hr'] at h
+                  injection h with h1
+                  injection h1
+                · rw [if_neg hp', if_neg hr'] at h
+                  cases h
+            · rw [if_neg hp, if_neg hr] at h
+              by_cases hp' : ptr' < conf.genStart
+              · rw [if_pos hp'] at h
+                cases h
+              · by_cases hr' : conf.refsStart ≤ ptr'
+                · rw [if_neg hp', if_pos hr'] at h
+                  cases h
+                · rw [if_neg hp', if_neg hr'] at h
+                  injection h with hptr hreal
+                  have hg : conf.genStart ≤ ptr := by omega
+                  have hg' : conf.genStart ≤ ptr' := by omega
+                  have hptr_eq : ptr = ptr' := by omega
+                  injection hreal with hval
+                  rw [hptr_eq, hval]
+
 end Flapjack.Compiler.Backend.GenGcPartial
