@@ -5017,7 +5017,7 @@ run_probe hol_predset_typed_probeScript.sml hol_predset_typed_probe.out \
   "$repo_dir/HOL/src/pred_set/src/pred_setScript.sml" "$cake_dir/pancake"
 
 run_probe hol_relation_typed_probeScript.sml hol_relation_typed_probe.out \
-  transitive_def_typed total_def_typed irreflexive_def_typed \
+  transitive_def_typed total_def_typed irreflexive_def_typed O_DEF_typed \
   "$repo_dir/HOL/src/relation/relationScript.sml" "$cake_dir/pancake"
 
 run_probe hol_pair_typed_probeScript.sml hol_pair_typed_probe.out \

@@ -77280,6 +77280,14 @@
     "reviewer": "flapjack-opus2 source comparison 2026-10-01 (bead flapjack-hk7x), pinned HOL submodule a390cbabd3a4521bab4ee20281e3e42933a8a3ae: relationScript.sml:21-24 transitive (R:'a->'a->bool) = !x y z. R x y /\\ R y z ==> R x z; the relation rendered as α → α → Prop (as for holSorted), the same single clause. Task-164 typed capture from the built HOL4 core theory (no rebuild): scripts/hol-probes/hol_relation_typed_probe.out `transitive_def_typed` re-confirms the single `α` and `∀ x y z. R x y ∧ R y z ⇒ R x z`, matching holTransitive."
   },
 {
+    "hol_path": "HOL/src/relation/relationScript.sml",
+    "hol_name": "O_DEF",
+    "lean_path": "Flapjack/Misc/Relation.lean",
+    "lean_name": "relComp",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with O_DEF_typed (hol_relation_typed_probe.out): \u2200(R1 :\u03b8 -> 'k -> bool) (R2 :\u03b7 -> \u03b8 -> bool) (x :\u03b7) (z :'k). (R1 \u2218\u1d63 R2) x z \u21d4 \u2203(y :\u03b8). R2 x y \u2227 R1 y z. Lean relComp keeps HOL's binder order R1, R2, x, z and the same body, with the three type variables at HOL's positions (R1 : \u03b8 \u2192 \u03ba \u2192 Prop, R2 : \u03b7 \u2192 \u03b8 \u2192 Prop, x : \u03b7, z : \u03ba). HOL's bool result is the standard Prop rendering, as for holTransitive and holTotal. Definition only, no proof."
+  },
+{
     "lean_path": "Flapjack/Misc/SetSep.lean",
     "lean_name": "cond",
     "hol_path": "HOL/examples/machine-code/hoare-triple/set_sepScript.sml",

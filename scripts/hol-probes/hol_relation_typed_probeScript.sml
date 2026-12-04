@@ -11,3 +11,4 @@ fun show_thm label th =
 val _ = show_thm "transitive_def_typed" relationTheory.transitive_def;
 val _ = show_thm "total_def_typed" relationTheory.total_def;
 val _ = show_thm "irreflexive_def_typed" relationTheory.irreflexive_def;
+val _ = show_thm "O_DEF_typed" relationTheory.O_DEF;
