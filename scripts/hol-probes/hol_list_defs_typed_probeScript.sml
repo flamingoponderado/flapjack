@@ -447,3 +447,6 @@ val _ = emit_exported "EVERY2_LUPDATE_same_typed" "EVERY2_LUPDATE_same";
 val _ = emit_exported_from "MAPi_def_typed" "indexedLists" "MAPi_def";
 val _ = emit_exported "INDEX_FIND_def_typed" "INDEX_FIND_def";
 val _ = emit_exported "FIND_def_typed" "FIND_def";
+val _ = emit_exported "nub_def_typed" "nub_def";
+val _ = emit_exported "nub_NIL_typed" "nub_NIL";
+val _ = emit_exported "nub_EQ0_typed" "nub_EQ0";

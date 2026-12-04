@@ -204,4 +204,30 @@ theorem foldrCons5tup {α β γ δ ε ζ : Type} (f : α → β → γ → δ �
     simp only [List.foldr_cons, List.map_cons, List.cons_append]
     rw [ih]
 
+/-- Exact HOL `nub_def` (`HOL/src/list/src/listScript.sml:4517-4520`): drop
+repeated elements, keeping the first occurrence. -/
+@[hol "HOL/src/list/src/listScript.sml" "nub_def"]
+def nub {α : Type} [DecidableEq α] : List α → List α
+  | [] => []
+  | x :: l => if x ∈ l then nub l else x :: nub l
+
+/-- HOL `nub_NIL` (`listScript.sml:4522`): the empty list has no duplicates. -/
+@[hol "HOL/src/list/src/listScript.sml" "nub_NIL"]
+theorem nub_nil {α : Type} [DecidableEq α] : nub ([] : List α) = [] := rfl
+
+/-- HOL `nub_EQ0` (`listScript.sml:4524-4528`): `nub` is empty exactly on the
+empty list. -/
+@[hol "HOL/src/list/src/listScript.sml" "nub_EQ0"]
+theorem nub_eq_nil {α : Type} [DecidableEq α] (l : List α) : nub l = [] ↔ l = [] := by
+  induction l with
+  | nil => simp [nub]
+  | cons x xs ih =>
+    by_cases hmem : x ∈ xs
+    · have hne : xs ≠ [] := by
+        intro hnil
+        rw [hnil] at hmem
+        simp at hmem
+      simp [nub, hmem, ih, hne]
+    · simp [nub, hmem]
+
 end Flapjack
