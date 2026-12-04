@@ -46,4 +46,55 @@ theorem gcForwardPtr_ok {α β : Type} (heap : List (HeapElement α β))
           obtain ⟨_, rfl⟩ := run
           exact ih _ tail' next
 
+/-- HOL `gc_forward_ptr_lookup_DataElement` (`[local]` in
+    `gen_gc_partialScript.sml:3008`): the forwarding-pointer update replaces one
+    element by a pointer of the same word length, so any data element visible
+    afterwards was already visible before. -/
+theorem gcForwardPtr_lookup_dataElement {α β : Type} (hs : List (HeapElement α β))
+    (n : Nat) (x : Nat) (a : α) (heap : List (HeapElement α β))
+    (n1 : Nat) (xs : List (HeapAddress α)) (l' : Nat) (d : β)
+    (run : gcForwardPtr n hs x a true = (heap, true))
+    (found : heapLookup n1 heap = some (.dataElement xs l' d)) :
+    heapLookup n1 hs = some (.dataElement xs l' d) := by
+  induction hs generalizing n heap n1 with
+  | nil => simp [gcForwardPtr] at run
+  | cons head tail ih =>
+      simp only [gcForwardPtr] at run
+      by_cases h0 : n = 0
+      · rw [if_pos h0] at run
+        cases head with
+        | unused len => simp at run
+        | forwardPointer p v len => simp at run
+        | dataElement ys len dd =>
+            simp only [elLength, Prod.mk.injEq, Nat.add_sub_cancel] at run
+            obtain ⟨heapEq, _⟩ := run
+            subst heapEq
+            simp only [heapLookup, elLength] at found ⊢
+            by_cases h1 : n1 = 0
+            · simp only [if_pos h1] at found ⊢
+              cases found
+            · by_cases h2 : n1 < len + 1
+              · simp_all
+              · simp_all
+      · by_cases h2 : n < elLength head
+        · rw [if_neg h0, if_pos h2] at run
+          simp at run
+        · rw [if_neg h0, if_neg h2] at run
+          cases step : gcForwardPtr (n - elLength head) tail x a true with
+          | mk ys ok' =>
+              simp only [step, Prod.mk.injEq] at run
+              obtain ⟨heapEq, okEq⟩ := run
+              subst heapEq
+              have stepTrue :
+                  gcForwardPtr (n - elLength head) tail x a true = (ys, true) := by
+                rw [step, okEq]
+              simp only [heapLookup] at found ⊢
+              by_cases h1 : n1 = 0
+              · simp only [if_pos h1] at found ⊢
+                exact found
+              · by_cases h3 : n1 < elLength head
+                · simp_all
+                · simp only [h1, h3, ↓reduceIte] at found ⊢
+                  exact ih (n - elLength head) ys (n1 - elLength head) stepTrue found
+
 end Flapjack.Compiler.Backend
