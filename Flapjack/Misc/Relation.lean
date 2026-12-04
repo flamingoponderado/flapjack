@@ -5,10 +5,10 @@ public import Flapjack.HolRef
 @[expose] public section
 
 /-!
-# HOL relations `transitive`, `total` and `O`
+# HOL relations `transitive`, `reflexive`, `total` and `O`
 
 Exact ports of `HOL/src/relation/relationScript.sml` `transitive_def` (21-24),
-`total_def` (56-58) and `O_DEF` (1981-1984),
+`reflexive_def` (29-31), `total_def` (56-58) and `O_DEF` (1981-1984),
 cited in the pinned upstream HOL submodule. HOL relations `'a -> 'a -> bool`
 are rendered as `α → α → Prop`, as for `holSorted`.
 -/
@@ -20,6 +20,12 @@ namespace Flapjack
 @[hol "HOL/src/relation/relationScript.sml" "transitive_def"]
 def holTransitive {α : Type} (R : α → α → Prop) : Prop :=
   ∀ x y z, R x y ∧ R y z → R x z
+
+/-- Exact HOL `reflexive_def` (`relationScript.sml:29-31`):
+`reflexive (R:'a->'a->bool) = !x. R x x`. -/
+@[hol "HOL/src/relation/relationScript.sml" "reflexive_def"]
+def holReflexive {α : Type} (R : α → α → Prop) : Prop :=
+  ∀ x, R x x
 
 /-- Exact HOL `total_def` (`relationScript.sml:56-58`):
 `total R = !x y. R x y \/ R y x`. -/

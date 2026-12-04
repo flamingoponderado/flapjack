@@ -3510,6 +3510,13 @@ run_probe misc_lookup_any_find_index_probeScript.sml misc_lookup_any_find_index_
   "$cake_dir/misc/miscScript.sml" \
   "$cake_dir/misc"
 
+# Typed captures for misc$FUNPOW_mono and misc$FUNPOW_refl_trans_chain: the
+# relation-valued iterate premise and the transitive/reflexive premise.
+run_probe misc_funpow_mono_typed_probeScript.sml misc_funpow_mono_typed_probe.out \
+  FUNPOW_mono_typed FUNPOW_refl_trans_chain_typed \
+  "$cake_dir/misc/miscScript.sml" \
+  "$cake_dir/misc"
+
 # Every name/var/stack-var predicates (num_set domain model): the probe also
 # shows every_stack_var ignores the scalar FFI registers (only every_name / body).
 run_probe word_lang_every_name_probeScript.sml word_lang_every_name_probe.out \
@@ -5017,7 +5024,7 @@ run_probe hol_predset_typed_probeScript.sml hol_predset_typed_probe.out \
   "$repo_dir/HOL/src/pred_set/src/pred_setScript.sml" "$cake_dir/pancake"
 
 run_probe hol_relation_typed_probeScript.sml hol_relation_typed_probe.out \
-  transitive_def_typed total_def_typed irreflexive_def_typed O_DEF_typed \
+  transitive_def_typed reflexive_def_typed total_def_typed irreflexive_def_typed O_DEF_typed \
   "$repo_dir/HOL/src/relation/relationScript.sml" "$cake_dir/pancake"
 
 run_probe hol_pair_typed_probeScript.sml hol_pair_typed_probe.out \

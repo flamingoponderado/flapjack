@@ -1,4 +1,5 @@
 transitive_def_typed=∀(R :α -> α -> bool). transitive R ⇔ ∀(x :α) (y :α) (z :α). R x y ∧ R y z ⇒ R x z
+reflexive_def_typed=∀(R :α -> α -> bool). reflexive R ⇔ ∀(x :α). R x x
 total_def_typed=∀(R :α -> α -> bool). total R ⇔ ∀(x :α) (y :α). R x y ∨ R y x
 irreflexive_def_typed=∀(R :α -> α -> bool). irreflexive R ⇔ ∀(x :α). ¬R x x
 O_DEF_typed=∀(R1 :θ -> 'k -> bool) (R2 :η -> θ -> bool) (x :η) (z :'k). (R1 ∘ᵣ R2) x z ⇔ ∃(y :θ). R2 x y ∧ R1 y z

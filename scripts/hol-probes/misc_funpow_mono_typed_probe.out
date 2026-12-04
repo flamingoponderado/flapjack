@@ -1,0 +1,2 @@
+FUNPOW_mono_typed=(∀(x :α) (y :β). (R1 :α -> β -> bool) x y ⇒ (R2 :α -> β -> bool) x y) ∧ (∀(R1 :α -> β -> bool) (R2 :α -> β -> bool). (∀(x :α) (y :β). R1 x y ⇒ R2 x y) ⇒ ∀(x :α) (y :β). (f :(α -> β -> bool) -> α -> β -> bool) R1 x y ⇒ f R2 x y) ⇒ ∀(n :num) (x :α) (y :β). FUNPOW f n R1 x y ⇒ FUNPOW f n R2 x y
+FUNPOW_refl_trans_chain_typed=transitive (P :α -> α -> bool) ∧ (reflexive P :bool) ⇒ ∀(n :num) (x :α). (∀(j :num). j < n ⇒ P (FUNPOW (f :α -> α) j x) (f (FUNPOW f j x))) ⇒ P x (FUNPOW f n x)
