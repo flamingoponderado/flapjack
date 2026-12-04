@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Compiler.Backend.GenGcPartial.Proofs.Simulation
+public import Flapjack.Compiler.Backend.GenGcPartial.Proofs.Progress
 
 @[expose] public section
 
@@ -342,5 +343,218 @@ theorem gcMove_inv {α β : Type} (root root' : HeapAddress α) (s1 s2 : GcState
                         exact Or.inr ⟨xs', len', data', p, ge, lt,
                           gcForwardPtr_lookup_dataElement s1.heap ptr s1.a d s2.heap p xs' len'
                             data' runTrue2 lu, isref⟩
+
+/-- Moving a list of roots preserves the collector relation (HOL
+`gc_move_list_inv`). -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "gc_move_list_inv"]
+theorem gcMoveList_inv {α β : Type} (roots roots' : List (HeapAddress α))
+    (s1 s2 : GcState α β) (conf : Config β)
+    (run : gcMoveList conf s1 roots = (roots', s2) ∧ s2.ok = true) :
+    simpleRel conf s1 s2 := by
+  obtain ⟨run, ok⟩ := run
+  induction roots generalizing s1 roots' s2 with
+  | nil =>
+      simp only [gcMoveList, Prod.mk.injEq] at run
+      obtain ⟨rfl, rfl⟩ := run
+      exact simpleRel_refl conf s1
+  | cons root roots ih =>
+      simp only [gcMoveList] at run
+      generalize headRun : gcMove conf s1 root = result at run
+      obtain ⟨rootMid, middle⟩ := result
+      generalize tailRun : gcMoveList conf middle roots = result at run
+      obtain ⟨tail, final⟩ := result
+      simp only [Prod.mk.injEq] at run
+      obtain ⟨-, rfl⟩ := run
+      have middleOk : middle.ok = true :=
+        gcMoveList_ok' conf roots tail middle final ⟨tailRun, ok⟩
+      have head : simpleRel conf s1 middle :=
+        gcMove_inv root rootMid s1 middle conf ⟨headRun, middleOk⟩
+      have rest : simpleRel conf middle final :=
+        ih (s1 := middle) (roots' := tail) (s2 := final) tailRun ok
+      exact simpleRel_trans conf s1 middle final head rest
+
+/-- Moving a list of reference elements preserves the collector relation (HOL
+`gc_move_ref_list_inv`). -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "gc_move_ref_list_inv"]
+theorem gcMoveRefList_inv {α β γ : Type} (refs refs' : List (HeapElement α β))
+    (s1 s2 : GcState α γ) (conf : Config γ)
+    (run : gcMoveRefList conf s1 refs = (refs', s2) ∧ s2.ok = true) :
+    simpleRel conf s1 s2 := by
+  obtain ⟨run, ok⟩ := run
+  induction refs generalizing s1 refs' s2 with
+  | nil =>
+      simp only [gcMoveRefList, Prod.mk.injEq] at run
+      obtain ⟨rfl, rfl⟩ := run
+      exact simpleRel_refl conf s1
+  | cons head tail ih =>
+      cases head with
+      | unused len =>
+          simp only [gcMoveRefList, Prod.mk.injEq] at run
+          obtain ⟨-, rfl⟩ := run
+          simp at ok
+      | forwardPointer ptr value len =>
+          simp only [gcMoveRefList, Prod.mk.injEq] at run
+          obtain ⟨-, rfl⟩ := run
+          simp at ok
+      | dataElement pointers len payload =>
+          simp only [gcMoveRefList] at run
+          generalize headRun : gcMoveList conf s1 pointers = result at run
+          obtain ⟨pointersMid, middle⟩ := result
+          generalize tailRun : gcMoveRefList conf middle tail = result at run
+          obtain ⟨tail1, final⟩ := result
+          simp only [Prod.mk.injEq] at run
+          obtain ⟨-, rfl⟩ := run
+          have middleOk : middle.ok = true :=
+            gcMoveRefList_ok' conf tail tail1 middle final ⟨tailRun, ok⟩
+          have head : simpleRel conf s1 middle :=
+            gcMoveList_inv pointers pointersMid s1 middle conf ⟨headRun, middleOk⟩
+          have rest : simpleRel conf middle final :=
+            ih (s1 := middle) (refs' := tail1) (s2 := final) tailRun ok
+          exact simpleRel_trans conf s1 middle final head rest
+
+/-- Scanning copied data preserves the collector relation (HOL
+`gc_move_data_inv`).  The HOL proof is about twenty lines of `every_case_tac`
+and `fs` automation; the explicit recursion-induction case analysis below is
+roughly eight times longer. -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "gc_move_data_inv"]
+theorem gcMoveData_inv {α β : Type} (conf : Config β) (s1 s2 : GcState α β)
+    (run : gcMoveData conf s1 = s2 ∧ s2.ok = true) :
+    simpleRel conf s1 s2 := by
+  obtain ⟨run, ok⟩ := run
+  revert s2
+  classical
+  induction s1 using gcMoveData.induct conf with
+  | case1 state empty =>
+    intro s2 run ok
+    unfold gcMoveData at run
+    simp only [empty] at run
+    subst s2
+    exact simpleRel_refl conf state
+  | case2 state head tail heap over =>
+    intro s2 run ok
+    unfold gcMoveData at run
+    simp only [heap, over, ↓reduceIte] at run
+    rw [← run] at ok
+    simp at ok
+  | case3 state tail roots len payload roots1 middle move heap bounded flag ih =>
+    intro s2 run ok
+    unfold gcMoveData at run
+    simp only [heap, bounded, ↓reduceIte, move] at run
+    set next : GcState α β :=
+      { old := middle.old, h1 := middle.h1 ++ [HeapElement.dataElement roots1 len payload],
+        h2 := List.drop 1 middle.h2, r4 := middle.r4, r3 := middle.r3, r2 := middle.r2,
+        r1 := middle.r1, a := middle.a, n := middle.n, ok := flag, heap := middle.heap,
+        heap0 := middle.heap0 } with hnext
+    have nextOk : flag = true := by
+      have := gcMoveData_ok' conf next s2 ⟨run, ok⟩
+      simpa [hnext] using this
+    simp only [flag, Bool.and_eq_true, decide_eq_true_eq] at nextOk
+    obtain ⟨⟨middleOk, -⟩, middleHead⟩ := nextOk
+    obtain ⟨rest, hrest⟩ := List.head?_eq_some_iff.mp middleHead
+    have nextH1 : next.h1 = middle.h1 ++ [HeapElement.dataElement roots1 len payload] := by
+      rw [hnext]
+    have nextH2 : next.h2 = rest := by
+      rw [hnext, hrest]
+      rfl
+    have nextHeap : next.heap = middle.heap := by rw [hnext]
+    have nextOld : next.old = middle.old := by rw [hnext]
+    have nextA : next.a = middle.a := by rw [hnext]
+    have nextN : next.n = middle.n := by rw [hnext]
+    have nextR1 : next.r1 = middle.r1 := by rw [hnext]
+    have nextR2 : next.r2 = middle.r2 := by rw [hnext]
+    have hElemLen : heapLength [HeapElement.dataElement roots1 len payload] = len + 1 := by
+      simp [heapLength, elLength]
+    have hHeadLenCons :
+        heapLength (HeapElement.dataElement roots len payload :: rest) =
+          len + 1 + heapLength rest := by
+      simp [heapLength, elLength, List.map_cons, List.sum_cons]
+    have hElemH1 :
+        heapLength (middle.h1 ++ [HeapElement.dataElement roots1 len payload]) =
+          heapLength middle.h1 + (len + 1) := by
+      rw [heapLength_append, hElemLen]
+    have hHeadH2 : heapLength middle.h2 = len + 1 + heapLength rest := by
+      rw [hrest, hHeadLenCons]
+    have hElemData :
+        isDataElement (α := α) (β := β) (HeapElement.dataElement roots1 len payload) :=
+      ⟨roots1, len, payload, rfl⟩
+    have hHeadData :
+        isDataElement (α := α) (β := β) (HeapElement.dataElement roots len payload) :=
+      ⟨roots, len, payload, rfl⟩
+    have hElemFwd :
+        isForwardPointer (HeapElement.dataElement roots1 len payload : HeapElement α β) = false :=
+      rfl
+    have hHeadFwd :
+        isForwardPointer (HeapElement.dataElement roots len payload : HeapElement α β) = false :=
+      rfl
+    have rel1 : simpleRel conf state middle :=
+      gcMoveList_inv roots roots1 state middle conf ⟨move, middleOk⟩
+    have rel3 : simpleRel conf next s2 := ih s2 run ok
+    have rel2 : simpleRel conf middle next := by
+      unfold simpleRel
+      refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+      · rw [nextOld]
+      · rw [nextH1, nextH2, nextN, hrest]
+        simp only [List.append_assoc, heapLength_append, hElemLen, hHeadLenCons]
+        omega
+      · intro ha
+        rw [nextA, nextH1, nextH2, hElemH1]
+        omega
+      · intro hf
+        rw [nextH1]
+        rw [List.forall_iff_forall_mem]
+        intro e he
+        rw [List.mem_append] at he
+        obtain hin | hinE := he
+        · exact List.forall_iff_forall_mem.mp hf e hin
+        · rw [List.mem_singleton] at hinE
+          rw [hinE]
+          exact hElemData
+      · rw [nextHeap, nextH1, nextH2, hrest]
+        simp only [List.append_assoc, heapLength_append, hElemLen, hHeadLenCons]
+      · rw [nextHeap]
+      · intro bal
+        obtain ⟨balLen, balSeg⟩ := bal
+        constructor
+        · rw [nextHeap, nextH1, nextH2]
+          simp only [heapLength_append, hElemLen]
+          omega
+        · rw [nextHeap, nextR1, nextR2, nextOld]
+          exact balSeg
+      · intro bad
+        unfold hasBadRef at bad ⊢
+        obtain hfirst | hsecond := bad
+        · obtain ⟨xs, size, data, mem, isref⟩ := hfirst
+          rw [nextH1, nextH2] at mem
+          simp only [List.append_assoc, List.mem_append, List.mem_singleton] at mem
+          obtain hin | hinE | hinRest := mem
+          · exact Or.inl ⟨xs, size, data, List.mem_append_left _ hin, isref⟩
+          · have hdata : data = payload := by
+              injection hinE with _ _ hd
+            rw [hdata] at isref
+            refine Or.inl ⟨roots, len, payload, List.mem_append_right _ ?_, isref⟩
+            rw [hrest]
+            exact List.mem_cons_self
+          · refine Or.inl ⟨xs, size, data, List.mem_append_right _ ?_, isref⟩
+            rw [hrest]
+            exact List.mem_cons_of_mem _ hinRest
+        · obtain ⟨xs, size, data, ptr, ge, lt, lu, isref⟩ := hsecond
+          rw [nextHeap] at lu
+          exact Or.inr ⟨xs, size, data, ptr, ge, lt, lu, isref⟩
+    have rel12 : simpleRel conf state next := simpleRel_trans conf state middle next rel1 rel2
+    exact simpleRel_trans conf state next s2 rel12 rel3
+  | case4 state head tail heap bounded notData =>
+    intro s2 run ok
+    cases head with
+    | unused len =>
+      unfold gcMoveData at run
+      simp only [heap, bounded, ↓reduceIte] at run
+      rw [← run] at ok
+      simp at ok
+    | forwardPointer ptr value len =>
+      unfold gcMoveData at run
+      simp only [heap, bounded, ↓reduceIte] at run
+      rw [← run] at ok
+      simp at ok
+    | dataElement roots len payload => exact False.elim (notData roots len payload rfl)
 
 end Flapjack.Compiler.Backend.GenGcPartial
