@@ -1186,9 +1186,10 @@ theorem partialGc_IMP {α β : Type} (conf : Config β) (roots roots1 : List (He
       heapLookup_similarShape conf heapRefs state1.r1 ptr xs len payload related found
     exact ⟨ys, len, payload, foundRight⟩
 
-/-- HOL `RootsRefs` (`Inductive` block in `gen_gc_partialScript.sml`): a reference heap
-paired with the roots it exposes. Ported without a typed capture and without an `@[hol]`
-tag; the probe fixture still needs the six rule types emitted. -/
+/-- HOL `RootsRefs` (`Inductive` block at `gen_gc_partialScript.sml:327`): a reference
+heap paired with the roots it exposes. Tagged from the typed capture
+`RootsRefs_typed`, which prints the six-rule conjunction with inferred types. -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "RootsRefs"]
 inductive RootsRefs {α β : Type} : List (HeapElement α β) → List (HeapAddress α) → Prop where
   | nil : RootsRefs [] []
   | pointer (ptrs : List (HeapAddress α)) (m : Nat) (b : β) (refs : List (HeapElement α β))
