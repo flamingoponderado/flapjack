@@ -1019,4 +1019,132 @@ theorem newForwardMap_fapply {α β γ : Type} (f : HolFiniteMapExact Nat Nat) (
       unfold newForwardLookup
       rw [if_neg hold, if_neg hge]
 
+/-- HOL `MEM_to_gen_heap_IMP_MEM` ([local]): a pointer occurring in a translated data
+element comes from a pointer inside the generation, with the translated address and value. -/
+theorem mem_toGenHeap_imp_mem {α β γ : Type} (conf : Config γ)
+    (heapCurrent : List (HeapElement α β))
+    (xs : List (HeapAddress (DataSort (HeapAddress α) α))) (l : Nat) (d : β) (ptr : Nat)
+    (u : DataSort (HeapAddress α) α)
+    (member : .dataElement xs l d ∈ toGenHeapList conf heapCurrent)
+    (ptrMember : .pointer ptr u ∈ xs) :
+    ∃ xs' u' ptr', .dataElement xs' l d ∈ heapCurrent ∧ .pointer ptr' u' ∈ xs' ∧
+      xs = xs'.map (toGenHeapAddress conf) ∧ ptr = ptr' - conf.genStart ∧ u = .real u' ∧
+      ptr' < conf.refsStart ∧ conf.genStart ≤ ptr' := by
+  obtain ⟨element, elementMem, elementEq⟩ := List.mem_map.mp member
+  cases element with
+  | unused n => simp [toGenHeapElement] at elementEq
+  | forwardPointer p a len => simp [toGenHeapElement] at elementEq
+  | dataElement xs' l' d' =>
+      simp only [toGenHeapElement] at elementEq
+      injection elementEq with hxs hl hd
+      obtain ⟨a, aMem, aEq⟩ := List.mem_map.mp (hxs ▸ ptrMember)
+      cases a with
+      | data d0 => simp [toGenHeapAddress] at aEq
+      | pointer ptr' u' =>
+          simp only [toGenHeapAddress] at aEq
+          by_cases hlow : ptr' < conf.genStart
+          · rw [if_pos hlow] at aEq
+            simp at aEq
+          · by_cases hhigh : conf.refsStart ≤ ptr'
+            · rw [if_neg hlow, if_pos hhigh] at aEq
+              simp at aEq
+            · rw [if_neg hlow, if_neg hhigh] at aEq
+              injection aEq with hptr hu
+              have hgen : conf.genStart ≤ ptr' := by omega
+              have hhigh' : ptr' < conf.refsStart := by omega
+              have elementMem' : .dataElement xs' l d ∈ heapCurrent := by
+                rw [← hl, ← hd]
+                exact elementMem
+              exact ⟨xs', u', ptr', elementMem', aMem, hxs.symm, hptr.symm, hu.symm, hhigh',
+                hgen⟩
+
+/-- Flapjack helper: lookup at offset zero of a data-element head. -/
+theorem heapLookup_dataElement_zero {α β : Type} (pointers : List (HeapAddress α)) (len : Nat)
+    (payload : β) (tail : List (HeapElement α β)) :
+    heapLookup 0 (.dataElement pointers len payload :: tail) =
+      some (.dataElement pointers len payload) := by
+  simp [heapLookup]
+
+/-- Flapjack helper: lookup inside a data-element head finds nothing. -/
+theorem heapLookup_dataElement_inside {α β : Type} (pointers : List (HeapAddress α)) (len : Nat)
+    (payload : β) (tail : List (HeapElement α β)) (ptr : Nat) (hzero : ptr ≠ 0)
+    (hinside : ptr < len + 1) :
+    heapLookup ptr (.dataElement pointers len payload :: tail) = none := by
+  simp [heapLookup, elLength, hzero, hinside]
+
+/-- Flapjack helper: lookup past a data-element head continues in the tail. -/
+theorem heapLookup_dataElement_step {α β : Type} (pointers : List (HeapAddress α)) (len : Nat)
+    (payload : β) (tail : List (HeapElement α β)) (ptr : Nat) (hzero : ptr ≠ 0)
+    (hinside : ¬ ptr < len + 1) :
+    heapLookup ptr (.dataElement pointers len payload :: tail) =
+      heapLookup (ptr - (len + 1)) tail := by
+  simp [heapLookup, elLength, hzero, hinside]
+
+/-- HOL `gc_move_ref_list_IMP` ([local]): moving the reference list preserves the generation
+segments and reference lists, the heap length, and data-element lookups. -/
+theorem gcMoveRefList_IMP {α β γ : Type} (conf : Config γ) (state : GcState α γ)
+    (refs : List (HeapElement α β)) (state1 : GcState α γ) (refs1 : List (HeapElement α β))
+    (run : gcMoveRefList conf state refs = (refs1, state1)) :
+    state1.old = state.old ∧ state1.r1 = state.r1 ∧ state1.r2 = state.r2 ∧
+      heapLength refs = heapLength refs1 ∧
+      (∀ ptr, isSomeDataElement (heapLookup ptr refs) →
+        isSomeDataElement (heapLookup ptr refs1)) := by
+  induction refs generalizing state refs1 state1 with
+  | nil =>
+      simp only [gcMoveRefList, Prod.mk.injEq] at run
+      obtain ⟨rfl, rfl⟩ := run
+      simp [heapLength]
+  | cons head tail ih =>
+      cases head with
+      | unused n =>
+          simp only [gcMoveRefList] at run
+          simp only [Prod.mk.injEq] at run
+          obtain ⟨rfl, rfl⟩ := run
+          simp [heapLength]
+      | forwardPointer p a len =>
+          simp only [gcMoveRefList] at run
+          simp only [Prod.mk.injEq] at run
+          obtain ⟨rfl, rfl⟩ := run
+          simp [heapLength]
+      | dataElement pointers len payload =>
+          simp only [gcMoveRefList] at run
+          generalize headRun : gcMoveList conf state pointers = result at run
+          obtain ⟨pointers1, middle⟩ := result
+          generalize tailRun : gcMoveRefList conf middle tail = result at run
+          obtain ⟨tail1, final⟩ := result
+          simp only [Prod.mk.injEq] at run
+          obtain ⟨rfl, rfl⟩ := run
+          obtain ⟨_, hold, _, _, _, hr2, hr1⟩ :=
+            gcMoveList_IMP pointers pointers1 state middle conf headRun
+          obtain ⟨told, tr1, tr2, tlen, tailLookup⟩ :=
+            ih (state := middle) (refs1 := tail1) (state1 := final) tailRun
+          refine ⟨?_, ?_, ?_, ?_, ?_⟩
+          · rw [told, hold]
+          · rw [tr1, hr1]
+          · rw [tr2, hr2]
+          · have tlen' : (List.map elLength tail).sum = (List.map elLength tail1).sum := tlen
+            simp only [heapLength, List.map_cons, List.sum_cons]
+            rw [tlen']
+            rfl
+          · intro ptr hsome
+            by_cases hinside : ptr < len + 1
+            · have hz : ptr = 0 := by
+                by_cases h0 : ptr = 0
+                · exact h0
+                · exfalso
+                  have hnone :=
+                    heapLookup_dataElement_inside pointers len payload tail ptr h0 hinside
+                  rw [hnone] at hsome
+                  simp [isSomeDataElement] at hsome
+              rw [hz] at hsome ⊢
+              rw [heapLookup_dataElement_zero]
+              exact ⟨pointers1, len, payload, rfl⟩
+            · have hzero : ptr ≠ 0 := by
+                intro h
+                rw [h] at hinside
+                simp at hinside
+              rw [heapLookup_dataElement_step pointers len payload tail ptr hzero hinside] at hsome
+              rw [heapLookup_dataElement_step pointers1 len payload tail1 ptr hzero hinside]
+              exact tailLookup _ hsome
+
 end Flapjack.Compiler.Backend.GenGcPartial
