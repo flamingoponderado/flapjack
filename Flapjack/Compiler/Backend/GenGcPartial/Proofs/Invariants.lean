@@ -650,4 +650,33 @@ theorem heapLookup_gt_false {α β : Type} (xs : List (HeapElement α β)) (n : 
           refine ih (n - elLength head) ?_ hsome
           omega
 
+theorem refsToRoots_append {α β γ : Type} (conf : Config β)
+    (xs ys : List (HeapElement α γ)) :
+    refsToRoots conf (xs ++ ys) = refsToRoots conf xs ++ refsToRoots conf ys := by
+  induction xs with
+  | nil => rfl
+  | cons head tail ih =>
+      cases head with
+      | unused len => simp [refsToRoots, ih]
+      | forwardPointer ptr value len => simp [refsToRoots, ih]
+      | dataElement ptrs len payload =>
+          simp only [refsToRoots, List.cons_append, List.append_assoc, ih]
+
+theorem hasOldPtr_append {α β γ : Type} (conf : Config α)
+    (xs ys : List (HeapElement β γ)) :
+    ∀ ptr, hasOldPtr conf (xs ++ ys) ptr ↔ hasOldPtr conf xs ptr ∨ hasOldPtr conf ys ptr := by
+  intro ptr
+  constructor
+  · intro h
+    obtain ⟨ptrs, len, payload, value, member, ptrMem, outside⟩ := h
+    rw [List.mem_append] at member
+    obtain hin | hin := member
+    · exact Or.inl ⟨ptrs, len, payload, value, hin, ptrMem, outside⟩
+    · exact Or.inr ⟨ptrs, len, payload, value, hin, ptrMem, outside⟩
+  · intro h
+    obtain ⟨ptrs, len, payload, value, member, ptrMem, outside⟩ |
+        ⟨ptrs, len, payload, value, member, ptrMem, outside⟩ := h
+    · exact ⟨ptrs, len, payload, value, List.mem_append_left _ member, ptrMem, outside⟩
+    · exact ⟨ptrs, len, payload, value, List.mem_append_right _ member, ptrMem, outside⟩
+
 end Flapjack.Compiler.Backend.GenGcPartial
