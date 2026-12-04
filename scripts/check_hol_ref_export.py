@@ -89,6 +89,7 @@ ALLOWED_QUALIFIERS = {
     "write_word64_existential_inhabitants",
     "hol_unused_existential_inhabitants",
     "hol_choice_inhabitants",
+    "fmap_as_finite_support_cross_carrier",
 }
 BOOLEAN_QUALIFIERS = {
     "fmap_as_finite_support_result", "fmap_as_finite_support_equalities",
@@ -245,6 +246,7 @@ def manifest_qualifiers(record: dict[str, Any]) -> dict[str, Any]:
         "write_word64_existential_inhabitants",
         "hol_unused_existential_inhabitants",
         "hol_choice_inhabitants",
+        "fmap_as_finite_support_cross_carrier",
     ):
         if record.get(key, ()):
             qualifiers[key] = list(record[key])
@@ -432,6 +434,12 @@ def check_records(
             raise ValueError(
                 f"{record['lean_path']}:{record['lean_name']}: total-function inhabitant "
                 "qualifier differs from elaborated @[hol] exporter"
+            )
+        if (exported_qualifiers.get("fmap_as_finite_support_cross_carrier", []) !=
+                qualifiers.get("fmap_as_finite_support_cross_carrier", [])):
+            raise ValueError(
+                f"{record['lean_path']}:{record['lean_name']}: cross-carrier qualifier "
+                "differs from elaborated @[hol] exporter"
             )
         if (exported_qualifiers.get("hol_choice_inhabitants", []) !=
                 qualifiers.get("hol_choice_inhabitants", [])):

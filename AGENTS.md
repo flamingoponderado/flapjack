@@ -695,6 +695,28 @@ and unrecognized declaration names rather than inferring their shape. For a
 theorem, it ignores owner evidence after the first let/have expression. A
 state-valued conversion cannot use this qualifier.
 
+**Qualify a state-valued field copy between two carriers.** Use
+`(fmap_as_finite_support_cross_carrier := (src := C1) (dst := C2)
+(fields := [f, ...]))` for a HOL definition that copies the named `|->` fields
+between two reviewed carriers that both declare them, such as the state-valued
+`ext_def`/`bst_def` conversions, where `fmap_as_finite_support` has no unique
+owner and `fmap_as_finite_support_relation` is restricted to `Prop`-valued
+relations. The two carriers must be distinct, resolve to one structure each in
+the module or its imports, and both declare every listed field with the
+canonical `HolFiniteMapExact` translation; the tagged declaration must name both
+carriers as whole identifiers. The module must contain a checked witness
+`holFmapAsFiniteSupportCrossCarrierWitness_<declaration>` naming both carriers
+and stating their field correspondence (for example, that dropping the copied
+fields from the converted value returns the original). The qualifier is
+restricted to `ext_def` and `bst_def`; widen it only after adding checker and
+source-review rules for the new carriers. It records only that translation and
+authorises no change to quantifiers, hypotheses, conclusions, `BEq` conditions
+or word models; it may combine only with `words_as_type_indexed_bitvec`, giving
+manifest status `reviewed_fmap_as_finite_support_cross_carrier` or its
+`_words_as_type_indexed_bitvec` form, and can never be `reviewed_exact`.
+`check_hol_ref_export.py` compares the manifest field with the elaborated
+attribute in both directions.
+
 **Qualify existential finite maps.** Use
 `(fmap_as_finite_support_existentials := [binder, ...])` for explicit HOL
 existential finite-map binders represented by `HolFiniteMapExact`. Each binder

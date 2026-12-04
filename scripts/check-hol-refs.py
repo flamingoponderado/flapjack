@@ -403,6 +403,12 @@ WRITE_WORD64_EXISTENTIAL_INHABITANTS_RE = re.compile(
 HOL_CHOICE_INHABITANTS_RE = re.compile(
     r'\(\s*hol_choice_inhabitants\s*:=\s*\[([^]]*)\]\s*\)'
 )
+FMAP_AS_FINITE_SUPPORT_CROSS_CARRIER_RE = re.compile(
+    r'\(\s*fmap_as_finite_support_cross_carrier\s*:=\s*'
+    r'\(\s*src\s*:=\s*([A-Za-z_][A-Za-z0-9_.\']*)\s*\)\s*'
+    r'\(\s*dst\s*:=\s*([A-Za-z_][A-Za-z0-9_.\']*)\s*\)\s*'
+    r'\(\s*fields\s*:=\s*\[([^]]*)\]\s*\)\s*\)'
+)
 # The reviewed renderings of HOL's total functions on bad input.  HOL returns
 # an unspecified value for `EL`/`HD`/`THE`/`LAST`/`ALOOKUP`/`LINV`/`ARB`; Lean
 # takes it from a `Nonempty`/`Inhabited` instance on the element type.
@@ -635,7 +641,8 @@ def hol_attribute_sites(lines: list[str], *, include_fmap_existentials: bool = F
                         include_new_ref_existential_inhabitants: bool = False,
                         include_write_word64_existential_inhabitants: bool = False,
                         include_hol_unused_existential_inhabitants: bool = False,
-                        include_hol_choice_inhabitants: bool = False):
+                        include_hol_choice_inhabitants: bool = False,
+                        include_fmap_cross_carrier: bool = False):
     """Yield HOL attributes, including attributes split across Lean lines."""
     comment_depth = 0
     start: int | None = None
@@ -853,6 +860,18 @@ def hol_attribute_sites(lines: list[str], *, include_fmap_existentials: bool = F
                     else:
                         names = tuple(field.strip() for field in matches[0].group(1).split(","))
                     site += (names,)
+                if include_fmap_cross_carrier:
+                    matches = list(FMAP_AS_FINITE_SUPPORT_CROSS_CARRIER_RE.finditer(attribute))
+                    occurrences = attribute.count("fmap_as_finite_support_cross_carrier")
+                    if occurrences == 0:
+                        entry = ()
+                    elif occurrences != 1 or len(matches) != 1:
+                        entry = ("", "", ())
+                    else:
+                        entry = (matches[0].group(1).strip(), matches[0].group(2).strip()) + tuple(
+                            field.strip() for field in matches[0].group(3).split(",")
+                            if field.strip())
+                    site += (entry,)
                 yield site
         start = None
         chunks = []
@@ -1916,6 +1935,88 @@ def _fmap_relation_witness_in(text: str, carrier: str) -> bool:
         if projects & reconstructions:
             return True
     return False
+
+
+@lru_cache(maxsize=None)
+def _cross_carrier_witness_in(text: str, lean_name: str, from_carrier: str,
+                              to_carrier: str) -> bool:
+    """Same-module kernel-checked witness for a cross-carrier field copy."""
+    source = strip_lean_comments(text)
+    pattern = re.compile(
+        rf"^\s*(?:@\[[\s\S]*?\]\s*)?(?:private\s+|protected\s+)?"
+        rf"(?:theorem|lemma)\s+"
+        rf"holFmapAsFiniteSupportCrossCarrierWitness_{re.escape(lean_name)}"
+        rf"(?![A-Za-z0-9_'.])(?P<statement>[\s\S]*?):=",
+        re.M,
+    )
+    for match in pattern.finditer(source):
+        statement = match.group("statement")
+        if (relation_carrier_occurs(statement, from_carrier) and
+                relation_carrier_occurs(statement, to_carrier) and
+                ("=" in statement or "\u2194" in statement)):
+            return True
+    return False
+
+
+def fmap_cross_carrier_errors(lines: list[str], module: str, declaration_text: str,
+                              lean_name: str, from_carrier: str, to_carrier: str,
+                              fields: tuple[str, ...]) -> list[str]:
+    """Validate `(fmap_as_finite_support_cross_carrier := ...)`.
+
+    Records that a HOL definition copies the named `|->` fields between two
+    reviewed carriers that both declare them.  The checker verifies the two
+    carriers resolve to one structure each, that every named field is declared
+    by both with the canonical `HolFiniteMapExact` translation, that the tagged
+    declaration names both carriers, and that a same-module witness exists.
+    This is syntactic; it does not establish HOL correspondence.
+    """
+    errors: list[str] = []
+    if not from_carrier or not to_carrier:
+        return ["cross-carrier qualifier requires a `from` and a `to` carrier"]
+    if from_carrier == to_carrier:
+        return ["cross-carrier qualifier requires two distinct carriers"]
+    if not fields or "" in fields:
+        return ["cross-carrier qualifier requires at least one field"]
+    duplicates = sorted({name for name in fields if fields.count(name) > 1})
+    if duplicates:
+        return [f"cross-carrier fields list {', '.join(duplicates)} more than once"]
+    local_types = structure_field_types(lines)
+    imported = imported_structure_field_types(module, str(ROOT))
+    for carrier in (from_carrier, to_carrier):
+        leaf = carrier.rsplit(".", 1)[-1]
+        owners: list[dict[str, str]] = []
+        if "." not in carrier:
+            if leaf in local_types:
+                owners.append(local_types[leaf])
+            for _source, _names, types in imported.get(leaf, []):
+                owners.append(types)
+        else:
+            for source, _names, types in imported.get(leaf, []):
+                qualified = _qualified_word_owner_names(source, leaf, str(ROOT))
+                if any(name == carrier or name.endswith("." + carrier) for name in qualified):
+                    owners.append(types)
+        if len(owners) != 1:
+            errors.append(
+                f"cross-carrier carrier `{carrier}` does not resolve to exactly one "
+                f"structure in this module or its imports ({len(owners)} found)")
+            continue
+        table = owners[0]
+        for field in fields:
+            if field not in table:
+                errors.append(f"cross-carrier carrier `{carrier}` has no field `{field}`")
+            elif "HolFiniteMapExact" not in table[field]:
+                errors.append(
+                    f"cross-carrier field `{carrier}.{field}` is not the canonical "
+                    "HolFiniteMapExact translation")
+        if not relation_carrier_occurs(declaration_text, carrier):
+            errors.append(
+                f"cross-carrier qualifier requires the tagged declaration to name `{carrier}`")
+    if not _cross_carrier_witness_in("\n".join(lines), lean_name, from_carrier, to_carrier):
+        errors.append(
+            f"cross-carrier qualifier requires a same-module theorem "
+            f"holFmapAsFiniteSupportCrossCarrierWitness_{lean_name} naming both carriers "
+            "and stating their field correspondence")
+    return errors
 
 
 def parameter_has_hol_finite_map_binder(declaration_text: str, name: str) -> bool:
@@ -6974,7 +7075,7 @@ def main(argv: list[str]) -> int:
              infer_subst_submap, total_function_inhabitants, hol_existential_inhabitants,
              gc_lemma_existential_inhabitants, new_ref_existential_inhabitants,
              write_word64_existential_inhabitants, hol_unused_existential_inhabitants,
-             hol_choice_inhabitants) in hol_attribute_sites(
+             hol_choice_inhabitants, fmap_cross_carrier) in hol_attribute_sites(
                 lines, include_fmap_existentials=True,
                 include_word_dimension_width=True,
                 include_fmap_function=True,
@@ -6997,6 +7098,7 @@ def main(argv: list[str]) -> int:
                 include_write_word64_existential_inhabitants=True,
                 include_hol_unused_existential_inhabitants=True,
                 include_hol_choice_inhabitants=True,
+                include_fmap_cross_carrier=True,
              ):
             where = f"{rel}:{number}"
             gc_ref = (hol_path, hol_name) == (
@@ -7116,6 +7218,34 @@ def main(argv: list[str]) -> int:
                             write_word64_existential_inhabitants or hol_unused_existential_inhabitants or
                             words_bitvec)):
                     errors.append(f"{where}: invalid choice-inhabitant target or qualifiers")
+            cross_sites = {
+                ("cakeml/pancake/semantics/pan_itreeSemScript.sml", "ext_def"):
+                    ("Flapjack/Pancake/Semantics/PanItree/Handlers.lean", "extHOL"),
+                ("cakeml/pancake/semantics/pan_itreeSemScript.sml", "bst_def"):
+                    ("Flapjack/Pancake/Semantics/PanItree/Handlers.lean", "bstHOL"),
+            }
+            cross_ref = (hol_path, hol_name) in cross_sites
+            if cross_ref or fmap_cross_carrier:
+                target = cross_sites.get((hol_path, hol_name))
+                if not (cross_ref and len(fmap_cross_carrier) >= 3 and
+                        (rel, find_lean_decl(lines, number - 1)) == target and
+                        hol_line is None and not (
+                            list_fields or names_fields or boundary_fields or fmap_fields or
+                            fmap_result or fmap_relation or fmap_equalities or fmap_parameters or
+                            fmap_existentials or dimension_width or fmap_function_positions or
+                            fmap_heterogeneous_function_positions or reals_cuts or fmap_equality or
+                            result_observations or dimension_widths or fmap_tuple or nested_list_rel or
+                            predicate_domain or fmap_universals or generalise_map or
+                            generalise_length or infer_subst_submap or total_function_inhabitants or
+                            hol_existential_inhabitants or gc_lemma_existential_inhabitants or
+                            new_ref_existential_inhabitants or write_word64_existential_inhabitants or
+                            hol_unused_existential_inhabitants or hol_choice_inhabitants)):
+                    errors.append(f"{where}: invalid cross-carrier target or qualifiers")
+                if cross_ref and len(fmap_cross_carrier) >= 3:
+                    errors.extend(f"{where}: {error}" for error in fmap_cross_carrier_errors(
+                        lines, module, tagged_declaration_source(lines, number),
+                        find_lean_decl(lines, number - 1), fmap_cross_carrier[0],
+                        fmap_cross_carrier[1], tuple(fmap_cross_carrier[2:])))
             walkstar_ref = (hol_path, hol_name) == (
                 "cakeml/compiler/inference/inferPropsScript.sml", "subst_infer_subst_swap")
             submap_ref = (hol_path, hol_name) == (

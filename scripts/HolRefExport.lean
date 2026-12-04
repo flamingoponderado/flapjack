@@ -550,6 +550,10 @@ elab "#emit_hol_ref_export" : command => do
         if !ref.holChoiceInhabitants.isEmpty then
           qualifiers := qualifiers ++
             [("hol_choice_inhabitants", toJson ref.holChoiceInhabitants)]
+        if !ref.fmapAsFiniteSupportCrossCarrier.isEmpty then
+          qualifiers := qualifiers ++
+            [("fmap_as_finite_support_cross_carrier",
+              toJson ref.fmapAsFiniteSupportCrossCarrier)]
         let mut fields : List (String × Json) := [
           ("lean_name", toJson name.toString),
           ("hol_path", toJson ref.path),

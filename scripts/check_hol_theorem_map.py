@@ -1102,6 +1102,8 @@ VALID_STATUSES = {
     "reviewed_reals_as_rational_cuts",
     "reviewed_total_function_inhabitants",
     "reviewed_hol_choice_inhabitants",
+    "reviewed_fmap_as_finite_support_cross_carrier",
+    "reviewed_fmap_as_finite_support_cross_carrier_words_as_type_indexed_bitvec",
     "reviewed_fmap_as_finite_support_words_as_type_indexed_bitvec",
     "reviewed_fmap_as_finite_support_relation_words_as_type_indexed_bitvec",
     "pending_statement_review",
@@ -1263,7 +1265,7 @@ def tagged_declarations(
             value = ("cakeml/compiler/inference/inferScript.sml", "generalise_def",
                      (), (), (), (), False, (), False, False, (), (), None, (), (),
                      False, False, (), (), (), (), (), (), ("subst", "component_2"), (), (),
-                     (), (), (), (), (), (), ())
+                     (), (), (), (), (), (), (), ())
             for _, lean_name in command_sites:
                 tagged[(rel, lean_name)] = value
         for (line, hol_path, hol_name, _hol_line, list_fields,
@@ -1277,7 +1279,7 @@ def tagged_declarations(
              infer_subst_submap, total_function_inhabitants, hol_existential_inhabitants,
              gc_lemma_existential_inhabitants, new_ref_existential_inhabitants,
              write_word64_existential_inhabitants, hol_unused_existential_inhabitants,
-             hol_choice_inhabitants) in HOL_ATTRIBUTE_SITES(
+             hol_choice_inhabitants, fmap_cross_carrier) in HOL_ATTRIBUTE_SITES(
                  lines, include_fmap_existentials=True,
                  include_word_dimension_width=True,
                  include_fmap_function=True,
@@ -1300,6 +1302,7 @@ def tagged_declarations(
                  include_write_word64_existential_inhabitants=True,
                  include_hol_unused_existential_inhabitants=True,
                  include_hol_choice_inhabitants=True,
+                 include_fmap_cross_carrier=True,
              ):
             lean_name = FIND_LEAN_DECL(lines, line - 1)
             key = (rel, lean_name)
@@ -1316,7 +1319,7 @@ def tagged_declarations(
                      infer_subst_submap, total_function_inhabitants, hol_existential_inhabitants,
                      gc_lemma_existential_inhabitants, new_ref_existential_inhabitants,
                      write_word64_existential_inhabitants, hol_unused_existential_inhabitants,
-                     hol_choice_inhabitants)
+                     hol_choice_inhabitants, fmap_cross_carrier)
             if key in tagged and tagged[key] != value:
                 raise ValueError(f"conflicting @[hol] references for {rel}:{lean_name}")
             tagged[key] = value
@@ -1336,7 +1339,7 @@ def build_inventory(root: Path = ROOT) -> list[dict[str, Any]]:
         predicate_domain, fmap_universals, generalise_map, generalise_length, infer_subst_submap,
         total_function_inhabitants, hol_existential_inhabitants, gc_lemma_existential_inhabitants,
         new_ref_existential_inhabitants, write_word64_existential_inhabitants, hol_unused_existential_inhabitants,
-        hol_choice_inhabitants,
+        hol_choice_inhabitants, fmap_cross_carrier,
     ) in tagged.items():
         entry = {
             "hol_path": hol_path,
@@ -1413,6 +1416,8 @@ def build_inventory(root: Path = ROOT) -> list[dict[str, Any]]:
             entry["hol_unused_existential_inhabitants"] = list(hol_unused_existential_inhabitants)
         if hol_choice_inhabitants:
             entry["hol_choice_inhabitants"] = list(hol_choice_inhabitants)
+        if fmap_cross_carrier:
+            entry["fmap_as_finite_support_cross_carrier"] = list(fmap_cross_carrier)
         inventory[(lean_path, lean_name)] = entry
 
     for lean_path, lean_name in proof_theorem_declarations(root):
@@ -1818,6 +1823,7 @@ def validate_inventory(
         write_word64_existential_inhabitants = tag[30] if tag is not None and len(tag) > 30 else ()
         hol_unused_existential_inhabitants = tag[31] if tag is not None and len(tag) > 31 else ()
         hol_choice_inhabitants = tag[32] if tag is not None and len(tag) > 32 else ()
+        fmap_cross_carrier = tag[33] if tag is not None and len(tag) > 33 else ()
         predicate_status = "reviewed_fmap_as_finite_support_parameter_predicate_domain"
         if tuple(record.get("fmap_as_finite_support_parameter_predicate_domain", ())) != predicate_domain:
             errors.append(f"{key[0]}:{key[1]}: predicate-domain binders do not match @[hol] tag")
@@ -2172,6 +2178,33 @@ def validate_inventory(
             errors.append(
                 f"{key[0]}:{key[1]}: reviewed_hol_choice_inhabitants needs a matching @[hol] qualifier"
             )
+        if tuple(record.get("fmap_as_finite_support_cross_carrier", ())) != fmap_cross_carrier:
+            errors.append(
+                f"{key[0]}:{key[1]}: manifest cross-carrier qualifier does not match its @[hol] tag"
+            )
+        if fmap_cross_carrier:
+            cross_sites = {
+                ("cakeml/pancake/semantics/pan_itreeSemScript.sml", "ext_def"):
+                    ("Flapjack/Pancake/Semantics/PanItree/Handlers.lean", "extHOL"),
+                ("cakeml/pancake/semantics/pan_itreeSemScript.sml", "bst_def"):
+                    ("Flapjack/Pancake/Semantics/PanItree/Handlers.lean", "bstHOL"),
+            }
+            target = cross_sites.get((hol_path, hol_name))
+            if (target is None or (key[0], key[1]) != target or len(fmap_cross_carrier) < 3 or
+                    status not in ("reviewed_fmap_as_finite_support_cross_carrier",
+                                   "reviewed_fmap_as_finite_support_cross_carrier_words_as_type_indexed_bitvec")):
+                errors.append(f"{key[0]}:{key[1]}: invalid cross-carrier site or status")
+            reviewer_text = reviewer.lower() if isinstance(reviewer, str) else ""
+            if "source" not in reviewer_text or "cross_carrier" not in reviewer_text:
+                errors.append(
+                    f"{key[0]}:{key[1]}: cross-carrier qualifier requires a source-comparison note "
+                    "naming the qualifier and the two carriers"
+                )
+        elif status in ("reviewed_fmap_as_finite_support_cross_carrier",
+                        "reviewed_fmap_as_finite_support_cross_carrier_words_as_type_indexed_bitvec"):
+            errors.append(
+                f"{key[0]}:{key[1]}: cross-carrier status needs a matching @[hol] qualifier"
+            )
         if tuple(record.get("hol_existential_inhabitants", ())) != hol_existential_inhabitants:
             errors.append(f"{key[0]}:{key[1]}: existential inhabitants differ from @[hol] tag")
         if hol_existential_inhabitants:
@@ -2401,6 +2434,7 @@ def validate_inventory(
             combined_existential_words_status,
             combined_relation_existential_words_status,
             combined_equality_words_status,
+            "reviewed_fmap_as_finite_support_cross_carrier_words_as_type_indexed_bitvec",
         }:
             errors.append(
                 f"{key[0]}:{key[1]}: words_as_type_indexed_bitvec @[hol] tag needs a reviewed "

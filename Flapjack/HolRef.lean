@@ -353,6 +353,12 @@ structure HolRef where
       authorises no other instance, hypothesis, or statement change, and source
       review must confirm the instance is used only through that rendering. -/
   holChoiceInhabitants : Array String := #[]
+  /-- A HOL definition that copies named `|->` fields between two reviewed
+      carriers (`from`, `to`) that both declare them, e.g. the state-valued
+      `ext_def`/`bst_def` conversions and `bvl_to_bvi_def`.  The array holds
+      `[from, to, field, ...]`.  It records only that translation: no change to
+      quantifiers, hypotheses, conclusions, `BEq` conditions or word models. -/
+  fmapAsFiniteSupportCrossCarrier : Array String := #[]
   deriving Inhabited, Repr, BEq
 
 open Lean Meta
@@ -397,6 +403,9 @@ syntax "(" "new_ref_existential_inhabitants" ":=" "[" ident,+ "]" ")" : holQuali
 syntax "(" "write_word64_existential_inhabitants" ":=" "[" ident,+ "]" ")" : holQualifier
 syntax "(" "hol_unused_existential_inhabitants" ":=" "[" ident,+ "]" ")" : holQualifier
 syntax "(" "hol_choice_inhabitants" ":=" "[" ident,+ "]" ")" : holQualifier
+syntax "(" "fmap_as_finite_support_cross_carrier" ":="
+  "(" ident ":=" ident ")" "(" ident ":=" ident ")"
+  "(" ident ":=" "[" ident,* "]" ")" ")" : holQualifier
 syntax (name := hol) "hol " str str (num)? holQualifier* : attr
 
 private def checkedHolRef (path name : String) (line? : Option Nat := none)
@@ -420,7 +429,8 @@ private def checkedHolRef (path name : String) (line? : Option Nat := none)
     (fmapAsFiniteSupportParameterPredicateDomain : Array String := #[])
     (fmapAsFiniteSupportUniversals : Array String := #[])
     (totalFunctionInhabitants : Array String := #[])
-    (holChoiceInhabitants : Array String := #[]) : CoreM HolRef := do
+    (holChoiceInhabitants : Array String := #[])
+    (fmapAsFiniteSupportCrossCarrier : Array String := #[]) : CoreM HolRef := do
   unless (path.startsWith "cakeml/" && path.endsWith ".sml" ||
       -- Pinned upstream HOL submodule; `scripts/check-hol-refs.py` verifies the
       -- gitlink, checkout commit and blob of every cited `HOL/...` file.
@@ -584,6 +594,10 @@ private def checkedHolRef (path name : String) (line? : Option Nat := none)
     throwError "@[hol]: total_function_inhabitants binders must be distinct"
   if holChoiceInhabitants.toList.eraseDups.length != holChoiceInhabitants.size then
     throwError "@[hol]: hol_choice_inhabitants binders must be distinct"
+  if !fmapAsFiniteSupportCrossCarrier.isEmpty &&
+      (fmapAsFiniteSupportCrossCarrier.size < 3 ||
+       fmapAsFiniteSupportCrossCarrier[0]! == fmapAsFiniteSupportCrossCarrier[1]!) then
+    throwError "@[hol]: cross-carrier qualifier requires two distinct carriers and a field"
   pure {
     nestedListRelAsMutual := nestedListRelAsMutual,
     fmapAsFiniteSupportTuple := fmapAsFiniteSupportTuple,
@@ -595,6 +609,7 @@ private def checkedHolRef (path name : String) (line? : Option Nat := none)
     fmapAsFiniteSupportUniversals := fmapAsFiniteSupportUniversals,
     totalFunctionInhabitants := totalFunctionInhabitants,
     holChoiceInhabitants := holChoiceInhabitants,
+    fmapAsFiniteSupportCrossCarrier := fmapAsFiniteSupportCrossCarrier,
     path, name, line?, listAsArray, namesAsString, namesAsStringBoundary,
     fmapAsFiniteSupport, fmapAsFiniteSupportResult, fmapAsFiniteSupportFunction,
     fmapAsFiniteSupportHeterogeneousFunction, fmapAsFiniteSupportParameters,
@@ -700,6 +715,16 @@ private def parseHolQualifier (stx : Syntax) : CoreM (String × Array String × 
   | `(holQualifier| (hol_choice_inhabitants := [$binders:ident,*])) =>
       pure ("hol_choice_inhabitants", binders.getElems.map
         (fun binder => binder.getId.eraseMacroScopes.toString), false, #[])
+  | `(holQualifier| (fmap_as_finite_support_cross_carrier :=
+        ($k1:ident := $v1:ident) ($k2:ident := $v2:ident)
+        ($k3:ident := [$fs:ident,*]))) =>
+      if k1.getId.eraseMacroScopes.toString != "src" ||
+          k2.getId.eraseMacroScopes.toString != "dst" ||
+          k3.getId.eraseMacroScopes.toString != "fields" then
+        throwError "@[hol]: cross-carrier qualifier requires src/dst/fields keys"
+      pure ("fmap_as_finite_support_cross_carrier",
+        #[v1.getId.eraseMacroScopes.toString, v2.getId.eraseMacroScopes.toString] ++
+          fs.getElems.map (fun field => field.getId.eraseMacroScopes.toString), false, #[])
   | _ => throwError "@[hol]: malformed qualifier"
 
 private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
@@ -742,6 +767,7 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
     let mut writeWord64ExistentialInhabitants : Array String := #[]
     let mut holUnusedExistentialInhabitants : Array String := #[]
     let mut holChoiceInhabitants : Array String := #[]
+    let mut crossCarrier : Array String := #[]
     for qualifier in qualifiers do
       let (kind, fields, isResult, pairs) ← parseHolQualifier qualifier
       if kind == "list_as_array" then listAsArray := listAsArray ++ fields
@@ -842,6 +868,10 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
         if !holChoiceInhabitants.isEmpty then
           throwError "@[hol]: hol_choice_inhabitants may appear only once"
         holChoiceInhabitants := fields
+      else if kind == "fmap_as_finite_support_cross_carrier" then
+        if !crossCarrier.isEmpty then
+          throwError "@[hol]: fmap_as_finite_support_cross_carrier may appear only once"
+        crossCarrier := fields
       else fmapAsFiniteSupport := fmapAsFiniteSupport ++ fields
     if seenGeneraliseMapQualifier then
       unless qualifiers.size == 1 && generaliseMapQualifier == #["subst", "component_2"] &&
@@ -868,6 +898,7 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
       fmapAsFiniteSupportResultObservations wordDimensionsAsWidths
       fmapAsFiniteSupportTuple nestedListRelAsMutual parameterObservations
       predicateDomain universalMaps totalFunctionInhabitants holChoiceInhabitants
+      crossCarrier
     let ref := { ref with fmapAsFiniteSupportParameterTupleResult := generaliseMapQualifier }
     let ref := { ref with fmapAsFiniteSupportParameterTupleObservations := generaliseLengthQualifier }
     let ref := { ref with fmapAsFiniteSupportConjunctUniversals := conjunctUniversals }
@@ -915,6 +946,16 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
           line?.isNone && qualifiers.size == 1 &&
           holChoiceInhabitants == #["σ"] do
         throwError "@[hol]: choice-inhabitant qualifier requires its reviewed reference"
+    if !crossCarrier.isEmpty then
+      let extFromB := crossCarrier == #["PanBStateFiniteExact", "PanSemStateFiniteExact",
+        "locals", "globals", "code", "eshapes"]
+      let extFromS := crossCarrier == #["PanSemStateFiniteExact", "PanBStateFiniteExact",
+        "locals", "globals", "code", "eshapes"]
+      let itreeConv := path == "cakeml/pancake/semantics/pan_itreeSemScript.sml" &&
+        (name == "ext_def" || name == "bst_def") && (extFromB || extFromS)
+      unless itreeConv && line?.isNone do
+        throwError "@[hol]: cross-carrier qualifier requires a reviewed reference"
+    let ref := { ref with fmapAsFiniteSupportCrossCarrier := crossCarrier }
     let ref := { ref with holExistentialInhabitants := holExistentialInhabitants }
     let ref := { ref with gcLemmaExistentialInhabitants := gcLemmaExistentialInhabitants }
     let ref := { ref with newRefExistentialInhabitants := newRefExistentialInhabitants }
@@ -1612,6 +1653,11 @@ private def HolRef.qualifierSuffix (ref : HolRef) : String :=
     s!" (hol_unused_existential_inhabitants := [{String.intercalate ", " ref.holUnusedExistentialInhabitants.toList}])"
   let choiceInhabitants := if ref.holChoiceInhabitants.isEmpty then "" else
     s!" (hol_choice_inhabitants := [{String.intercalate ", " ref.holChoiceInhabitants.toList}])"
+  let crossCarrier := if ref.fmapAsFiniteSupportCrossCarrier.isEmpty then "" else
+    s!" (fmap_as_finite_support_cross_carrier := (src := " ++
+      s!"{ref.fmapAsFiniteSupportCrossCarrier[0]!}) (dst := " ++
+      s!"{ref.fmapAsFiniteSupportCrossCarrier[1]!}) (fields := " ++
+      s!"[{String.intercalate ", " (ref.fmapAsFiniteSupportCrossCarrier.toList.drop 2)}]))"
   let newRefInhabitants := if ref.newRefExistentialInhabitants.isEmpty then "" else
     s!" (new_ref_existential_inhabitants := [{String.intercalate ", " ref.newRefExistentialInhabitants.toList}])"
   let word64Inhabitants := if ref.writeWord64ExistentialInhabitants.isEmpty then "" else
@@ -1626,7 +1672,7 @@ private def HolRef.qualifierSuffix (ref : HolRef) : String :=
     wordsAsTypeIndexedBitvec ++ wordDimensionAsWidth ++ wordDimensionsAsWidths ++
     realsAsRationalCuts ++ totalFunctionInhabitants ++ nested ++ existentialInhabitants ++
     gcLemmaInhabitants ++ newRefInhabitants ++ word64Inhabitants ++ unusedInhabitants ++
-    choiceInhabitants
+    choiceInhabitants ++ crossCarrier
 
 /-! Parser regressions for the original syntax, each qualifier alone, and both
 qualifiers together. These elaborate temporary syntax values only; they do not
