@@ -77442,6 +77442,22 @@
     "reviewer": "Source comparison with O_DEF_typed (hol_relation_typed_probe.out): \u2200(R1 :\u03b8 -> 'k -> bool) (R2 :\u03b7 -> \u03b8 -> bool) (x :\u03b7) (z :'k). (R1 \u2218\u1d63 R2) x z \u21d4 \u2203(y :\u03b8). R2 x y \u2227 R1 y z. Lean relComp keeps HOL's binder order R1, R2, x, z and the same body, with the three type variables at HOL's positions (R1 : \u03b8 \u2192 \u03ba \u2192 Prop, R2 : \u03b7 \u2192 \u03b8 \u2192 Prop, x : \u03b7, z : \u03ba). HOL's bool result is the standard Prop rendering, as for holTransitive and holTotal. Definition only, no proof."
   },
 {
+    "hol_path": "HOL/src/coretypes/pairScript.sml",
+    "hol_name": "RPROD_DEF",
+    "lean_path": "Flapjack/Misc/Relation.lean",
+    "lean_name": "relProd",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with rprod_def_typed (hol_pair_typed_probe.out): \u2200(R1 :\u03b1 -> \u03b2 -> bool) (R2 :\u03b3 -> \u03b4 -> bool). R1 ### R2 = (\u03bb((s :\u03b1),(t :\u03b3)) ((u :\u03b2),(v :\u03b4)). R1 s u \u2227 R2 t v). Lean relProd keeps HOL's binder order R1, R2 and the same body with the four independent type variables at HOL's positions: R1 : \u03b1 \u2192 \u03b2 \u2192 Prop, R2 : \u03b3 \u2192 \u03b4 \u2192 Prop, result \u03b1 \u00d7 \u03b3 \u2192 \u03b2 \u00d7 \u03b4 \u2192 Prop; HOL's ###/PAIR_REL is the RPROD overload. HOL's bool result is the standard Prop rendering. Definition only, no proof."
+  },
+{
+    "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml",
+    "hol_name": "PAIR_REL_SIMP",
+    "lean_path": "Flapjack/Misc/Relation.lean",
+    "lean_name": "relProd_simp",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with PAIR_REL_SIMP_typed (clos_props_typed_probe.out): (((R1 :\u03b1 -> \u03b2 -> bool) ### (R2 :\u03b3 -> \u03b4 -> bool)) (n :\u03b1 # \u03b3) ((c :\u03b2),(d :\u03b4)) \u21d4 \u2203(x :\u03b1) (y :\u03b3). n = (x,y) \u2227 R1 x c \u2227 R2 y d) \u2227 (((R1 ### R2) ((a :\u03b1),(b :\u03b3)) (m :\u03b2 # \u03b4)) \u21d4 \u2203(x :\u03b2) (y :\u03b4). m = (x,y) \u2227 R1 a x \u2227 R2 b y). Lean relProd_simp keeps both conjuncts, HOL's binder order R1, R2, n, c, d, a, b, m and the same existentials with the same type variables; ### is relProd (tagged from RPROD_DEF). Proof: the two constructor blocks discharge each direction, in place of HOL's Cases_on/simp automation."
+  },
+{
     "lean_path": "Flapjack/Misc/SetSep.lean",
     "lean_name": "cond",
     "hol_path": "HOL/examples/machine-code/hoare-triple/set_sepScript.sml",
