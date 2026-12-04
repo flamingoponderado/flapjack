@@ -152308,5 +152308,29 @@
   "lean_name": "typeV_invert_exn",
   "statement_status": "reviewed_exact",
   "reviewer": "Compared the source with the port: HOL states !n ct tenv l ty. l = Conv (SOME (ExnStamp s)) ls /\\ ctMap_ok ct /\\ type_v n ct tenv l ty ==> ty = Tapp [] Texn_num, with s and ls free. Lean keeps the binder order n, ct, tenv, l, ty, then binds s and ls, keeps the equality, renders ct_map_ok as ctMapOk and Tapp [] Texn_num as .app [] TexnNum. The proof cases on the TypeV derivation (only the constructor rule matches a Conv value), uses ctMapOk's exception conjunct to get params = [] and id = TexnNum, and closes args = [] through the arity equation, mirroring the HOL fs/EVAL_TAC script."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSysPropsScript.sml",
+  "hol_name": "type_def_to_ctMap_def",
+  "lean_path": "Flapjack/TypeSysProps/CtMap.lean",
+  "lean_name": "typeDefToCtMap",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison: HOL's two clauses take tenvT, the next stamp, the type-definition list and the identifier list, and append REVERSE (MAP ...) with the constructor stamp TypeStamp cn next_stamp and the substituted types. Lean keeps that argument order and clause shape (typeDefToCtMap tenvT next tds ids) with typeNameSubst for type_name_subst and Stamp.typeStamp for TypeStamp. HOL's definition covers only the equal-length inputs; Lean completes it with an explicit [] fallback for the other shapes, which no source theorem observes (every consumer assumes LENGTH tds = LENGTH ids), so the completion does not affect any ported statement."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSysPropsScript.sml",
+  "hol_name": "mem_type_def_to_ctMap",
+  "lean_path": "Flapjack/TypeSysProps/CtMap.lean",
+  "lean_name": "mem_typeDefToCtMap",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison: HOL binds tenvT, next, tds, ids, stamp, x and splits the premise MEM (stamp,x) (...) /\\ LENGTH tds = LENGTH ids into two hypotheses, concluding ?cn i. stamp = TypeStamp cn i /\\ next <= i /\\ i < next + LENGTH tds. Lean keeps the same binder order, the two separate hypotheses, and the three-conjunct existential with Stamp.typeStamp and tds.length. The proof is the same recursion induction as HOL's type_def_to_ctMap_ind: the recursive part uses the induction hypothesis and the constructor part supplies i = next."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSysPropsScript.sml",
+  "hol_name": "type_def_to_ctMap_mem",
+  "lean_path": "Flapjack/TypeSysProps/CtMap.lean",
+  "lean_name": "typeDefToCtMap_mem",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison: HOL binds tenvT, next, tds, tids with free k and x, splits the premise ALOOKUP (...) k = SOME x /\\ LENGTH tds = LENGTH tids into two hypotheses, and concludes MEM (SND (SND x)) tids. Lean keeps that order (tenvT, next, tds, ids, k, x), renders ALOOKUP as List.lookup, SND (SND x) as x.2.2 and MEM as list membership. The proof follows HOL's ALOOKUP_APPEND/every_case_tac/ALOOKUP_MEM script: a successful lookup in the recursive part goes through the induction hypothesis, and one in the constructor part yields the definition's own identifier, which is the head of the identifier list."
 }
 ]

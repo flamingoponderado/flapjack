@@ -4211,6 +4211,7 @@ import Flapjack.TypeSysProps.Pattern
 import Flapjack.TypeSysProps.DeclTyping
 import Flapjack.TypeSysProps.PatternBvl
 import Flapjack.TypeSysProps.CtorTenvMap
+import Flapjack.TypeSysProps.CtMap
 import Flapjack.TypeSysProps.Expression
 import Flapjack.TypeSysProps.SubstInc
 import Flapjack.TypeSysProps.DbSubst
