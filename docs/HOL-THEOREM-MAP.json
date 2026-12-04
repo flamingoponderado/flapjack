@@ -10098,6 +10098,52 @@
   "reviewer": "source comparison with the typed capture bvl_to_bvi_def_typed (bvi_state_conversion_typed_probe.out): \u2200(s :(\u03b3, 'ffi) bvlSem$state) (t :(\u03b3, 'ffi) state). bvl_to_bvi s t = t with <|refs := s.refs; clock := s.clock; ffi := s.ffi|>. Both HOL carriers are named state; Lean renders them BvlSem.State and BviState, and the qualifier names the ambiguous source carrier with the Lean identifier escape \u00abBvlSem.State\u00bb so it resolves to exactly one structure. The cross_carrier qualifier records the single translated |-> field refs, copied from the BVL state into the BVI state; both carriers declare refs at the canonical HolFiniteMapExact translation. The other two copied fields (clock, ffi) are not finite maps and are not listed. The same-module witness holFmapAsFiniteSupportCrossCarrierWitness_bvlToBvi states that the built BVI state carries the BVL state's refs. Definition only, no proof; the five component laws are separate declarations."
 },
 {
+  "hol_path": "cakeml/compiler/backend/semantics/bviPropsScript.sml",
+  "hol_name": "bvl_to_bvi_with_refs",
+  "hol_line": 37,
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/BviProps/StateConversion.lean",
+  "lean_name": "bvlToBvi_with_refs",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": ["y"],
+  "reviewer": "Source comparison with the typed capture bvl_to_bvi_with_refs_typed (bvi_state_conversion_typed_probe.out): bvl_to_bvi ((x :(\u03b1, \u03b2) bvlSem$state) with refs := (y :num |-> v ref)) (z :(\u03b1, \u03b2) state) = bvl_to_bvi x z with refs := y. The binder order x, y, z and the record-update form match HOL; HOL's `v ref` is the reviewed Lean `Ref Value` and `num |-> v ref` is the canonical HolFiniteMapExact Nat (Ref Value) translation. The only map carrier in the signature is the input `y`, recorded by fmap_as_finite_support_parameters; the same-module witness holFmapAsFiniteSupportParamWitness_bvlToBvi_with_refs_y states its lookup/finite-support roundtrip. The state carriers are the reviewed BvlSem.State/BviState ports and no word carrier appears."
+},
+{
+  "hol_path": "cakeml/compiler/backend/semantics/bviPropsScript.sml",
+  "hol_name": "bvl_to_bvi_with_clock",
+  "hol_line": 43,
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/BviProps/StateConversion.lean",
+  "lean_name": "bvlToBvi_with_clock",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture bvl_to_bvi_with_clock_typed: bvl_to_bvi ((x :(\u03b1, \u03b2) bvlSem$state) with clock := (y :num)) (z :(\u03b1, \u03b2) state) = bvl_to_bvi x z with clock := y. Binder order x, y, z, the record-update form and the numeric clock all match HOL. The two carriers are the reviewed BvlSem.State/BviState ports; no finite-map or word carrier occurs in the signature, so no qualifier is needed."
+},
+{
+  "hol_path": "cakeml/compiler/backend/semantics/bviPropsScript.sml",
+  "hol_name": "bvl_to_bvi_with_ffi",
+  "hol_line": 49,
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/BviProps/StateConversion.lean",
+  "lean_name": "bvlToBvi_with_ffi",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture bvl_to_bvi_with_ffi_typed: bvl_to_bvi ((x :(\u03b1, \u03b2) bvlSem$state) with ffi := (y :\u03b2 ffi_state)) (z :(\u03b1, \u03b2) state) = bvl_to_bvi x z with ffi := y. Binder order x, y, z and the record-update form match HOL. HOL's `'\u03b2 ffi_state` is the reviewed datatype port HolFfiState F (tagged `ffi_state`) with the host type bound as `{F : Type}`; no finite-map or word carrier occurs in the signature, so no qualifier is needed."
+},
+{
+  "hol_path": "cakeml/compiler/backend/semantics/bviPropsScript.sml",
+  "hol_name": "bvl_to_bvi_code",
+  "hol_line": 55,
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/BviProps/StateConversion.lean",
+  "lean_name": "bvlToBvi_code",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture bvl_to_bvi_code_typed: (bvl_to_bvi (x :(\u03b1, \u03b2) bvlSem$state) (y :(\u03b1, \u03b2) state)).code = y.code. Binder order x, y and the projection form match HOL. The carriers are the reviewed BvlSem.State/BviState ports; no finite-map or word carrier occurs in the signature."
+},
+{
+  "hol_path": "cakeml/compiler/backend/semantics/bviPropsScript.sml",
+  "hol_name": "bvl_to_bvi_clock",
+  "hol_line": 61,
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/BviProps/StateConversion.lean",
+  "lean_name": "bvlToBvi_clock",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture bvl_to_bvi_clock_typed: (bvl_to_bvi (x :(\u03b1, \u03b2) bvlSem$state) (y :(\u03b1, \u03b2) state)).clock = x.clock. Binder order x, y and the projection form match HOL, including that the clock is taken from the BVL state. The carriers are the reviewed BvlSem.State/BviState ports; no finite-map or word carrier occurs in the signature."
+},
+{
   "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
   "hol_name": "comp_ffi_FUNPOW_Tau",
   "hol_line": 48,

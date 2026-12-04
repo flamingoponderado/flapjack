@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Compiler.Backend.Semantics.BviSem.State
 public import Flapjack.Compiler.Backend.Semantics.BvlSem.State
+public import Flapjack.FiniteMap.BroadCodec
 
 @[expose] public section
 
@@ -14,13 +15,11 @@ Counterparts of `cakeml/compiler/backend/semantics/bviSemScript.sml`'s
 `clock` and `ffi` from the BVL state, so each component equation holds by
 construction.
 
-Tags withheld: both operands are state carriers whose `refs` field is the
-canonical `HolFiniteMapExact` translation of a HOL `|->`, so a faithful record
-needs a qualifier that spans two carriers.  `fmap_as_finite_support` requires a
-single owning carrier and `fmap_as_finite_support_relation` is restricted to
-Prop-valued relations, while the declaration returns a state.  The same gap is
-tracked for the state-valued `ext_def`/`bst_def` conversions, so these
-declarations are landed untagged until that qualifier is reviewed.
+Tags: the state-valued conversion carries the cross-carrier qualifier, which
+records that `bvlToBvi` copies the canonical `refs` map between the two state
+carriers.  The component theorems take the qualifier their own signature needs
+(a standalone finite-map parameter for `_with_refs`) and a plain tag otherwise;
+their statements are unchanged from the typed HOL capture.
 
 `bvi_to_bvl` is not ported here: its HOL record literal leaves `globals`,
 `compile` and `compile_oracle` at `ARB`, which needs an inhabitant for the
@@ -46,24 +45,40 @@ theorem holFmapAsFiniteSupportCrossCarrierWitness_bvlToBvi {C F : Type}
     (bvlToBvi s t).refs = s.refs := rfl
 
 /-- Original `bvl_to_bvi_with_refs`. -/
+@[hol "cakeml/compiler/backend/semantics/bviPropsScript.sml" "bvl_to_bvi_with_refs"
+  (fmap_as_finite_support_parameters := [y])]
 theorem bvlToBvi_with_refs {C F : Type} (x : State C F)
     (y : HolFiniteMapExact Nat (Ref Value)) (z : BviState C F) :
     bvlToBvi { x with refs := y } z = { bvlToBvi x z with refs := y } := rfl
 
+/-- Canonical map codec roundtrip for `bvl_to_bvi_with_refs`'s `refs` input. -/
+theorem holFmapAsFiniteSupportParamWitness_bvlToBvi_with_refs_y
+    (y : HolFiniteMapExact Nat (Ref Value)) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad y)).lookup key = y.lookup key ∧
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad y)).finiteSupport =
+      y.finiteSupport ∧
+    FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad y) = y := by
+  cases y
+  exact ⟨rfl, rfl, rfl⟩
+
 /-- Original `bvl_to_bvi_with_clock`. -/
+@[hol "cakeml/compiler/backend/semantics/bviPropsScript.sml" "bvl_to_bvi_with_clock"]
 theorem bvlToBvi_with_clock {C F : Type} (x : State C F) (y : Nat) (z : BviState C F) :
     bvlToBvi { x with clock := y } z = { bvlToBvi x z with clock := y } := rfl
 
 /-- Original `bvl_to_bvi_with_ffi`. -/
+@[hol "cakeml/compiler/backend/semantics/bviPropsScript.sml" "bvl_to_bvi_with_ffi"]
 theorem bvlToBvi_with_ffi {C F : Type} (x : State C F) (y : HolFfiState F)
     (z : BviState C F) :
     bvlToBvi { x with ffi := y } z = { bvlToBvi x z with ffi := y } := rfl
 
 /-- Original `bvl_to_bvi_code`. -/
+@[hol "cakeml/compiler/backend/semantics/bviPropsScript.sml" "bvl_to_bvi_code"]
 theorem bvlToBvi_code {C F : Type} (x : State C F) (y : BviState C F) :
     (bvlToBvi x y).code = y.code := rfl
 
 /-- Original `bvl_to_bvi_clock`. -/
+@[hol "cakeml/compiler/backend/semantics/bviPropsScript.sml" "bvl_to_bvi_clock"]
 theorem bvlToBvi_clock {C F : Type} (x : State C F) (y : BviState C F) :
     (bvlToBvi x y).clock = x.clock := rfl
 
