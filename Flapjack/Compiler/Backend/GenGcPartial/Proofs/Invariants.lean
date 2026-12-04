@@ -1623,4 +1623,294 @@ theorem gcMoveData_with_refs' {α β : Type} (conf : Config β) (state : GcState
       | dataElement xs len payload =>
           simp_all
 
+/-! ## Address translation for the forwarding-map lookup
+
+The lemmas below are Flapjack proof infrastructure for the HOL theorem
+`heap_lookup_by_f_isSomeData_lemma`: they recognise translated addresses, and
+evaluate the forwarding map at the two kinds of address it treats differently.
+-/
+
+/-- The translated address of a pointer inside the collected generation. -/
+theorem toGenHeapAddress_gen {α β : Type} (conf : Config β) (p : Nat) (v : α)
+    (low : conf.genStart ≤ p) (high : p < conf.refsStart) :
+    toGenHeapAddress conf (.pointer p v) = .pointer (p - conf.genStart) (.real v) := by
+  simp only [toGenHeapAddress]
+  rw [if_neg (Nat.not_lt.mpr low), if_neg (Nat.not_le.mpr high)]
+
+/-- The translated address of a pointer outside the collected generation. -/
+theorem toGenHeapAddress_out {α β : Type} (conf : Config β) (p : Nat) (v : α)
+    (out : p < conf.genStart ∨ conf.refsStart ≤ p) :
+    toGenHeapAddress conf (.pointer p v) = .data (.protectedValue (.pointer p v)) := by
+  simp only [toGenHeapAddress]
+  by_cases hlow : p < conf.genStart
+  · rw [if_pos hlow]
+  · rw [if_neg hlow]
+    rcases out with h | h
+    · exact absurd h hlow
+    · rw [if_pos h]
+
+/-- Translated addresses of data payloads are recognisable. -/
+theorem toGenHeapAddress_data_real_inv {α β : Type} (conf : Config β) (q : HeapAddress α) (a : α)
+    (h : toGenHeapAddress conf q = .data (.real a)) : q = .data a := by
+  cases q with
+  | data a' =>
+    simp only [toGenHeapAddress] at h
+    injection h with h1
+    injection h1 with h2
+    rw [h2]
+  | pointer p v =>
+    by_cases out : p < conf.genStart ∨ conf.refsStart ≤ p
+    · rw [toGenHeapAddress_out conf p v out] at h
+      injection h with h1
+      nomatch h1
+    · have low : conf.genStart ≤ p := Nat.le_of_not_lt (fun hlt => out (Or.inl hlt))
+      have high : p < conf.refsStart := Nat.lt_of_not_le (fun hle => out (Or.inr hle))
+      rw [toGenHeapAddress_gen conf p v low high] at h
+      nomatch h
+
+/-- Translated addresses of protected pointers are recognisable. -/
+theorem toGenHeapAddress_data_protected_inv {α β : Type} (conf : Config β)
+    (q : HeapAddress α) (p : Nat) (v : α)
+    (h : toGenHeapAddress conf q = .data (.protectedValue (.pointer p v))) :
+    q = .pointer p v := by
+  cases q with
+  | data a' =>
+    simp only [toGenHeapAddress] at h
+    injection h with h1
+    nomatch h1
+  | pointer p' v' =>
+    by_cases out : p' < conf.genStart ∨ conf.refsStart ≤ p'
+    · rw [toGenHeapAddress_out conf p' v' out] at h
+      injection h with h1
+      injection h1
+    · have low : conf.genStart ≤ p' := Nat.le_of_not_lt (fun hlt => out (Or.inl hlt))
+      have high : p' < conf.refsStart := Nat.lt_of_not_le (fun hle => out (Or.inr hle))
+      rw [toGenHeapAddress_gen conf p' v' low high] at h
+      nomatch h
+
+/-- Translated addresses of generation-local pointers are recognisable. -/
+theorem toGenHeapAddress_pointer_inv {α β : Type} (conf : Config β) (q : HeapAddress α)
+    (w : Nat) (v : α) (h : toGenHeapAddress conf q = .pointer w (.real v)) :
+    ∃ a, q = .pointer a v ∧ conf.genStart ≤ a ∧ a < conf.refsStart ∧ a - conf.genStart = w := by
+  cases q with
+  | data a' =>
+    simp only [toGenHeapAddress] at h
+    nomatch h
+  | pointer p v' =>
+    by_cases out : p < conf.genStart ∨ conf.refsStart ≤ p
+    · rw [toGenHeapAddress_out conf p v' out] at h
+      nomatch h
+    · have low : conf.genStart ≤ p := Nat.le_of_not_lt (fun hlt => out (Or.inl hlt))
+      have high : p < conf.refsStart := Nat.lt_of_not_le (fun hle => out (Or.inr hle))
+      rw [toGenHeapAddress_gen conf p v' low high] at h
+      injection h with h1 h2
+      injection h2 with h3
+      refine ⟨p, ?_, low, high, h1⟩
+      rw [h3]
+
+/-- Translating the expanded region leaves it unchanged. -/
+theorem map_toGenHeapElement_heapExpand {α β γ : Type} (conf : Config γ) (n : Nat) :
+    (heapExpand (α := α) (β := β) n).map (toGenHeapElement conf) =
+      heapExpand (α := DataSort (HeapAddress α) α) (β := β) n := by
+  simp only [heapExpand]
+  split
+  · rfl
+  · simp [toGenHeapElement]
+
+/-- The expanded region has the same total length in every element type. -/
+theorem heapLength_heapExpand_eq {α β α' β' : Type} (n : Nat) :
+    heapLength (heapExpand (α := α) (β := β) n) =
+      heapLength (heapExpand (α := α') (β := β') n) := by
+  simp only [heapExpand]
+  split
+  · rfl
+  · simp [heapLength, elLength]
+
+/-- The forwarding map keeps addresses that name data outside the collected
+generation. -/
+theorem newForwardMap_atOldPtr {α β γ : Type} (f : HolFiniteMapExact Nat Nat)
+    (conf : Config γ) (heap : List (HeapElement α β)) (p : Nat)
+    (old : p ∈ fOldPtrs conf heap) :
+    (newForwardMap f conf heap).lookup p = some p := by
+  show newForwardLookup f.lookup conf heap p = some p
+  unfold newForwardLookup
+  rw [if_pos old]
+
+/-- The forwarding map renames an address inside the collected generation. -/
+theorem newForwardMap_atGenPtr {α β γ : Type} (f : HolFiniteMapExact Nat Nat)
+    (conf : Config γ) (heap : List (HeapElement α β)) (p : Nat)
+    (low : conf.genStart ≤ p) (high : p < conf.refsStart) :
+    (newForwardMap f conf heap).lookup p =
+      (f.lookup (p - conf.genStart)).map (conf.genStart + ·) := by
+  have hold : p ∉ fOldPtrs conf heap := by
+    intro member
+    simp [fOldPtrs] at member
+    omega
+  show newForwardLookup f.lookup conf heap p = _
+  unfold newForwardLookup
+  rw [if_neg hold, if_pos low]
+
+/-- The forwarding map renames an in-generation address whose image is defined. -/
+theorem newForwardMap_atGenPtr_getD {α β γ : Type} (f : HolFiniteMapExact Nat Nat)
+    (conf : Config γ) (heap : List (HeapElement α β)) (p : Nat)
+    (low : conf.genStart ≤ p) (high : p < conf.refsStart)
+    (some' : f.lookup (p - conf.genStart) ≠ none) :
+    (newForwardMap f conf heap).lookup p =
+      some (conf.genStart + (f.lookup (p - conf.genStart)).getD 0) := by
+  rw [newForwardMap_atGenPtr f conf heap p low high]
+  cases hf : f.lookup (p - conf.genStart) with
+  | none => exact absurd hf some'
+  | some v => rfl
+
+/-- Renaming a pointer list by the new forwarding map recovers the source
+pointer list from its translated, renamed image. -/
+theorem addrMap_newForwardMap {α β γ : Type} (f : HolFiniteMapExact Nat Nat)
+    (conf : Config γ) (heap : List (HeapElement α β)) (xs ptrs : List (HeapAddress α))
+    (trans : ptrs.map (toGenHeapAddress conf) =
+      addrMap (fun a => (f.lookup a).getD 0) (toGenRoots conf xs))
+    (someData : ∀ u ptr, .pointer ptr u ∈ xs → isSomeDataElement (heapLookup ptr heap))
+    (inDom : ∀ ptr u, .pointer ptr u ∈ toGenRoots conf xs → f.lookup ptr ≠ none) :
+    addrMap (fun a => ((newForwardMap f conf heap).lookup a).getD 0) xs = ptrs := by
+  induction xs generalizing ptrs with
+  | nil =>
+    cases ptrs with
+    | nil => rfl
+    | cons q qs =>
+      have hl : qs.length + 1 = 0 := by
+        have h := congrArg List.length trans
+        simp only [toGenRoots, List.map_cons, List.map_nil, List.length_cons,
+          List.length_nil, List.length_map, addrMap] at h
+        exact h
+      exact absurd hl (by omega)
+  | cons head tail ih =>
+    cases ptrs with
+    | nil =>
+      have hl : 0 = (toGenRoots conf (head :: tail)).length := by
+        have h := congrArg List.length trans
+        simp only [List.map_nil, List.length_nil, ← addrMap_length, toGenRoots] at h
+        exact h
+      simp [toGenRoots] at hl
+    | cons q qs =>
+      have htrans : toGenHeapAddress conf q :: qs.map (toGenHeapAddress conf) =
+          addrMap (fun a => (f.lookup a).getD 0) (toGenRoots conf (head :: tail)) := by
+        simpa using trans
+      have someDataTail : ∀ u ptr, .pointer ptr u ∈ tail →
+          isSomeDataElement (heapLookup ptr heap) := by
+        intro u ptr member
+        exact someData u ptr (List.mem_cons.mpr (Or.inr member))
+      have inDomTail : ∀ ptr u, .pointer ptr u ∈ toGenRoots conf tail →
+          f.lookup ptr ≠ none := by
+        intro ptr u member
+        exact inDom ptr u (List.mem_cons.mpr (Or.inr member))
+      cases head with
+      | data a =>
+        simp only [toGenRoots, List.map_cons, toGenHeapAddress, addrMap] at htrans
+        injection htrans with hq hrest
+        have hq' : q = .data a := toGenHeapAddress_data_real_inv conf q a hq
+        have ih' := ih qs hrest someDataTail inDomTail
+        simp [addrMap, hq', ih']
+      | pointer p v =>
+        by_cases out : p < conf.genStart ∨ conf.refsStart ≤ p
+        · simp only [toGenRoots, List.map_cons] at htrans
+          rw [toGenHeapAddress_out conf p v out] at htrans
+          simp only [addrMap] at htrans
+          injection htrans with hq hrest
+          have hq' : q = .pointer p v := toGenHeapAddress_data_protected_inv conf q p v hq
+          have hold : p ∈ fOldPtrs conf heap := ⟨someData v p (by simp), out⟩
+          have hp : ((newForwardMap f conf heap).lookup p).getD 0 = p := by
+            rw [newForwardMap_atOldPtr f conf heap p hold]
+            rfl
+          have ih' := ih qs hrest someDataTail inDomTail
+          simp [addrMap, hq', hp, ih']
+        · have low : conf.genStart ≤ p := Nat.le_of_not_lt (fun hlt => out (Or.inl hlt))
+          have high : p < conf.refsStart := Nat.lt_of_not_le (fun hle => out (Or.inr hle))
+          have hmember : .pointer (p - conf.genStart) (.real v) ∈
+              toGenRoots conf (.pointer p v :: tail) := by
+            simpa [toGenRoots] using
+              ptr_real_lemma conf p v (.pointer p v :: tail) (by simp) low high
+          have hsome : f.lookup (p - conf.genStart) ≠ none := inDom _ _ hmember
+          simp only [toGenRoots, List.map_cons] at htrans
+          rw [toGenHeapAddress_gen conf p v low high] at htrans
+          simp only [addrMap] at htrans
+          injection htrans with hq hrest
+          obtain ⟨a, hq', alow, _ahigh, adiff⟩ :=
+            toGenHeapAddress_pointer_inv conf q _ v hq
+          have hp : ((newForwardMap f conf heap).lookup p).getD 0 = a := by
+            rw [newForwardMap_atGenPtr_getD f conf heap p low high hsome, ← adiff]
+            exact Nat.add_sub_cancel' alow
+          have ih' := ih qs hrest someDataTail inDomTail
+          simp [addrMap, hq', hp, ih']
+
+/-- HOL `heap_lookup_by_f_isSomeData_lemma` ([local]): renaming a data element's
+pointers by the partial collector's forwarding map matches the translated lookup
+in the major collector's heap.
+
+The HOL proof is about fifty lines of automation; the faithful rendering below
+adds the address-recognition and forwarding-map lemmas above, which have no
+HOL original.
+
+Two `heapExpand` occurrences are instantiated at different element types: the
+HOL statement uses one term for both, while the Lean translation of the heap
+element changes the address type (`toGenHeapElement`). -/
+theorem heapLookup_by_f_isSomeData_lemma {α β γ : Type} (h1 : List (HeapElement α β))
+    (x : Nat) (xs : List (HeapAddress α)) (state1 : GcState α β)
+    (heap : List (HeapElement α β)) (conf : Config γ) (f : HolFiniteMapExact Nat Nat)
+    (l : Nat) (d : β)
+    (found : heapLookup x (toGenHeapList conf h1 ++
+        heapExpand (α := DataSort (HeapAddress α) α) (β := β) state1.n) =
+      some (.dataElement (addrMap (fun a => (f.lookup a).getD 0) (toGenRoots conf xs)) l d))
+    (someData : ∀ u ptr, .pointer ptr u ∈ xs → isSomeDataElement (heapLookup ptr heap))
+    (inDom : ∀ ptr u, .pointer ptr u ∈ toGenRoots conf xs → f.lookup ptr ≠ none) :
+    heapLookup x (h1 ++ heapExpand (α := α) (β := β) state1.n ++ state1.r1) =
+      some (.dataElement
+        (addrMap (fun a => ((newForwardMap f conf heap).lookup a).getD 0) xs) l d) := by
+  have hx : x < heapLength (toGenHeapList conf h1 ++
+      heapExpand (α := DataSort (HeapAddress α) α) (β := β) state1.n) :=
+    heapLookup_less _ x _ found
+  have hlen : heapLength (toGenHeapList conf h1 ++
+      heapExpand (α := DataSort (HeapAddress α) α) (β := β) state1.n) =
+      heapLength (h1 ++ heapExpand (α := α) (β := β) state1.n) := by
+    rw [heapLength_append, heapLength_append, heapLength_toGenHeapList,
+      heapLength_heapExpand_eq (α := DataSort (HeapAddress α) α) (β := β)
+        (α' := α) (β' := β) state1.n]
+  have hinside : x < heapLength (h1 ++ heapExpand (α := α) (β := β) state1.n) :=
+    hlen ▸ hx
+  have hprefix : heapLookup x (h1 ++ heapExpand (α := α) (β := β) state1.n ++ state1.r1) =
+      heapLookup x (h1 ++ heapExpand (α := α) (β := β) state1.n) :=
+    heapLookup_append_left _ x _ hinside
+  have htrans : heapLookup x (toGenHeapList conf h1 ++
+        heapExpand (α := DataSort (HeapAddress α) α) (β := β) state1.n) =
+      (heapLookup x (h1 ++ heapExpand (α := α) (β := β) state1.n)).map
+        (toGenHeapElement conf) := by
+    rw [← heapLookup_toGenHeapList conf
+      (h1 ++ heapExpand (α := α) (β := β) state1.n) x]
+    simp only [toGenHeapList, List.map_append, map_toGenHeapElement_heapExpand]
+  have hfound : (heapLookup x (h1 ++ heapExpand (α := α) (β := β) state1.n)).map
+        (toGenHeapElement conf) =
+      some (.dataElement (addrMap (fun a => (f.lookup a).getD 0) (toGenRoots conf xs)) l d) := by
+    rw [← htrans]
+    exact found
+  obtain ⟨el, hel⟩ : ∃ el, heapLookup x (h1 ++ heapExpand (α := α) (β := β) state1.n) =
+      some el := by
+    cases hl : heapLookup x (h1 ++ heapExpand (α := α) (β := β) state1.n) with
+    | none =>
+      rw [hl] at hfound
+      simp at hfound
+    | some el => exact ⟨el, rfl⟩
+  have helmap : toGenHeapElement conf el =
+      .dataElement (addrMap (fun a => (f.lookup a).getD 0) (toGenRoots conf xs)) l d := by
+    rw [hel] at hfound
+    simpa using hfound
+  cases el with
+  | unused n =>
+    simp [toGenHeapElement] at helmap
+  | forwardPointer p a len =>
+    simp [toGenHeapElement] at helmap
+  | dataElement ptrs len payload =>
+    simp only [toGenHeapElement] at helmap
+    injection helmap with hptrs hlen' hpayload
+    have haddr : addrMap (fun a => ((newForwardMap f conf heap).lookup a).getD 0) xs = ptrs :=
+      addrMap_newForwardMap f conf heap xs ptrs hptrs someData inDom
+    rw [hprefix, hel, haddr, hlen', hpayload]
+
 end Flapjack.Compiler.Backend.GenGcPartial
