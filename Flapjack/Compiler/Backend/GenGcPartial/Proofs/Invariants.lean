@@ -911,4 +911,112 @@ theorem heapLookup_refs_alt {α β : Type} (conf : Config β) (roots : List (Hea
       after
   exact ⟨children1, len, data, refFound⟩
 
+/-- HOL `new_f_FDOM` ([local]): the domain of the partial collector's forwarding map. HOL's
+`FDOM` membership is rendered as `lookup x ≠ none`, and `x IN IMAGE ($+ gen_start) (FDOM f)`
+as `f.lookup (x - gen_start) ≠ none` (the `else` branch implies `gen_start ≤ x`). -/
+theorem newForwardMap_fdom {α β γ : Type} (f : HolFiniteMapExact Nat Nat) (conf : Config γ)
+    (heap : List (HeapElement α β)) (x : Nat)
+    (valid : ∀ i, f.lookup i ≠ none → isSomeDataElement (heapLookup (i + conf.genStart) heap)) :
+    ((newForwardMap f conf heap).lookup x ≠ none) ↔
+      (if x < conf.genStart ∨ conf.refsStart ≤ x then isSomeDataElement (heapLookup x heap)
+        else f.lookup (x - conf.genStart) ≠ none) := by
+  have holdSplit : (x ∈ fOldPtrs conf heap) ↔
+      (isSomeDataElement (heapLookup x heap) ∧ (x < conf.genStart ∨ conf.refsStart ≤ x)) := by
+    simp [fOldPtrs]
+  show newForwardLookup f.lookup conf heap x ≠ none ↔ _
+  by_cases hold : x ∈ fOldPtrs conf heap
+  · rw [if_pos (holdSplit.mp hold).2]
+    unfold newForwardLookup
+    rw [if_pos hold]
+    exact ⟨fun _ => (holdSplit.mp hold).1, fun _ => Option.some_ne_none x⟩
+  · unfold newForwardLookup
+    rw [if_neg hold]
+    by_cases hge : conf.genStart ≤ x
+    · rw [if_pos hge]
+      by_cases hrefs : conf.refsStart ≤ x
+      · rw [if_pos (Or.inr hrefs)]
+        have hnone : f.lookup (x - conf.genStart) = none := by
+          by_cases hs : f.lookup (x - conf.genStart) = none
+          · exact hs
+          · have hv := valid (x - conf.genStart) (by simp [hs])
+            rw [Nat.sub_add_cancel hge] at hv
+            exact absurd (holdSplit.mpr ⟨hv, Or.inr hrefs⟩) hold
+        rw [hnone]
+        exact ⟨fun h => absurd h (by simp),
+          fun h => absurd h (fun hs => hold (holdSplit.mpr ⟨hs, Or.inr hrefs⟩))⟩
+      · have hnotb : ¬ (x < conf.genStart ∨ conf.refsStart ≤ x) := by
+          intro h
+          rcases h with hlow | hr
+          · omega
+          · exact hrefs hr
+        rw [if_neg hnotb]
+        cases hf : f.lookup (x - conf.genStart) with
+        | none => simp
+        | some value => simp
+    · rw [if_neg hge]
+      rw [if_pos (Or.inl (by omega))]
+      have hnot : ¬ isSomeDataElement (heapLookup x heap) := by
+        intro hs
+        exact hold (holdSplit.mpr ⟨hs, Or.inl (by omega)⟩)
+      exact ⟨fun h => absurd h (by simp), fun h => absurd h hnot⟩
+
+/-- HOL `new_f_FAPPLY` ([local]): applying the forwarding map. The HOL value
+`f ' (x - gen_start)` is rendered as `(f.lookup (x - gen_start)).getD 0`; the domain
+hypothesis guarantees the key is present, so the default is never used. -/
+theorem newForwardMap_fapply {α β γ : Type} (f : HolFiniteMapExact Nat Nat) (conf : Config γ)
+    (heap : List (HeapElement α β)) (x : Nat)
+    (defined : (newForwardMap f conf heap).lookup x ≠ none)
+    (valid : ∀ i, f.lookup i ≠ none → isSomeDataElement (heapLookup (i + conf.genStart) heap)) :
+    (newForwardMap f conf heap).lookup x =
+      some (if x < conf.genStart ∨ conf.refsStart ≤ x then x
+        else conf.genStart + (f.lookup (x - conf.genStart)).getD 0) := by
+  have holdSplit : (x ∈ fOldPtrs conf heap) ↔
+      (isSomeDataElement (heapLookup x heap) ∧ (x < conf.genStart ∨ conf.refsStart ≤ x)) := by
+    simp [fOldPtrs]
+  show newForwardLookup f.lookup conf heap x = _
+  by_cases hold : x ∈ fOldPtrs conf heap
+  · rw [if_pos (holdSplit.mp hold).2]
+    unfold newForwardLookup
+    rw [if_pos hold]
+  · unfold newForwardLookup
+    rw [if_neg hold]
+    by_cases hge : conf.genStart ≤ x
+    · rw [if_pos hge]
+      by_cases hrefs : conf.refsStart ≤ x
+      · have hsome : f.lookup (x - conf.genStart) ≠ none := by
+          intro hnone
+          apply defined
+          change newForwardLookup f.lookup conf heap x = none
+          unfold newForwardLookup
+          rw [if_neg hold, if_pos hge]
+          rw [hnone]
+          rfl
+        have hv := valid (x - conf.genStart) hsome
+        rw [Nat.sub_add_cancel hge] at hv
+        exact absurd (holdSplit.mpr ⟨hv, Or.inr hrefs⟩) hold
+      · have hnotb : ¬ (x < conf.genStart ∨ conf.refsStart ≤ x) := by
+          intro h
+          rcases h with hlow | hr
+          · omega
+          · exact hrefs hr
+        rw [if_neg hnotb]
+        have hsome : f.lookup (x - conf.genStart) ≠ none := by
+          intro hnone
+          apply defined
+          change newForwardLookup f.lookup conf heap x = none
+          unfold newForwardLookup
+          rw [if_neg hold, if_pos hge]
+          rw [hnone]
+          rfl
+        cases hf : f.lookup (x - conf.genStart) with
+        | none => exact absurd hf hsome
+        | some value => simp
+    · have hlow : x < conf.genStart := by omega
+      rw [if_pos (Or.inl hlow)]
+      exfalso
+      apply defined
+      change newForwardLookup f.lookup conf heap x = none
+      unfold newForwardLookup
+      rw [if_neg hold, if_neg hge]
+
 end Flapjack.Compiler.Backend.GenGcPartial
