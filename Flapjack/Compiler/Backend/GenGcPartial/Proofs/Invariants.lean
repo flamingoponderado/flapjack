@@ -159,4 +159,188 @@ theorem elLength_toGenHeapElement {α β γ : Type} (conf : Config γ)
   cases element
   all_goals simp [toGenHeapElement, elLength]
 
+/-- Moving one root preserves the collector relation (HOL `gc_move_inv`).
+
+The HOL proof is four lines of `every_case_tac` automation; the faithful
+case analysis below, with the heap-length arithmetic spelled out, is roughly
+forty times longer. -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "gc_move_inv"]
+theorem gcMove_inv {α β : Type} (root root' : HeapAddress α) (s1 s2 : GcState α β)
+    (conf : Config β)
+    (run : gcMove conf s1 root = (root', s2) ∧ s2.ok = true) :
+    simpleRel conf s1 s2 := by
+  obtain ⟨run, ok⟩ := run
+  cases root with
+  | data d =>
+      simp only [gcMove, Prod.mk.injEq] at run
+      obtain ⟨-, rfl⟩ := run
+      exact simpleRel_refl conf s1
+  | pointer ptr d =>
+      by_cases outside : ptr < conf.genStart ∨ conf.refsStart ≤ ptr
+      · simp only [gcMove, outside, ↓reduceIte, Prod.mk.injEq] at run
+        obtain ⟨-, rfl⟩ := run
+        unfold simpleRel
+        refine ⟨rfl, rfl, ?_, ?_, rfl, rfl, ?_, ?_⟩
+        · intro ha
+          exact ha
+        · intro h
+          exact h
+        · intro h
+          exact h
+        · intro h
+          exact h
+      · cases lookup : heapLookup ptr s1.heap with
+        | none =>
+            simp only [gcMove, outside, ↓reduceIte, lookup, Prod.mk.injEq] at run
+            obtain ⟨-, rfl⟩ := run
+            simp at ok
+        | some element =>
+            cases element with
+            | unused len =>
+                simp only [gcMove, outside, ↓reduceIte, lookup, Prod.mk.injEq] at run
+                obtain ⟨-, rfl⟩ := run
+                simp at ok
+            | forwardPointer p v len =>
+                simp only [gcMove, outside, ↓reduceIte, lookup, Prod.mk.injEq] at run
+                obtain ⟨-, rfl⟩ := run
+                exact simpleRel_refl conf s1
+            | dataElement ys len payload =>
+                simp only [gcMove, outside, ↓reduceIte, lookup, Prod.mk.injEq] at run
+                obtain ⟨-, hs⟩ := run
+                obtain ⟨before, after, heapEq, ptrEq⟩ :=
+                  heapLookup_split s1.heap ptr (.dataElement ys len payload) lookup
+                have hbounds : conf.genStart ≤ ptr ∧ ptr < conf.refsStart := by
+                  omega
+                have hlenElem :
+                    heapLength [HeapElement.dataElement ys len payload] = len + 1 := by
+                  simp [heapLength, elLength]
+                have hdataElem :
+                    isDataElement (α := α) (β := β) (.dataElement ys len payload) :=
+                  ⟨ys, len, payload, rfl⟩
+                have hnotFwd :
+                    ¬ isDataElement (α := α) (β := β)
+                      (.forwardPointer s1.a d len : HeapElement α β) := by
+                  intro h
+                  obtain ⟨xs', len', data', heq⟩ := h
+                  cases heq
+                have hfwdElem :
+                    isForwardPointer (.dataElement ys len payload : HeapElement α β) = false :=
+                  rfl
+                have hfwdNew :
+                    isForwardPointer (.forwardPointer s1.a d len : HeapElement α β) = true :=
+                  rfl
+                set okIn : Bool :=
+                    (((s1.ok && decide (ptr < heapLength s1.heap)) &&
+                      decide (len + 1 ≤ s1.n)) && !(conf.isRef payload)) with hokIn
+                cases fwd : gcForwardPtr ptr s1.heap s1.a d okIn with
+                | mk heap' okv =>
+                    have hs_ok_eq :
+                        s2.ok = (gcForwardPtr ptr s1.heap s1.a d okIn).2 := by
+                      rw [← hs]
+                    rw [hs_ok_eq, fwd] at ok
+                    have okvTrue : okv = true := ok
+                    have runPair : gcForwardPtr ptr s1.heap s1.a d okIn = (heap', true) := by
+                      rw [fwd, okvTrue]
+                    have okInTrue : okIn = true :=
+                      gcForwardPtr_ok s1.heap ptr s1.a d okIn heap' runPair
+                    have hbound : len + 1 ≤ s1.n := by
+                      rw [hokIn] at okInTrue
+                      simp only [Bool.and_eq_true, decide_eq_true_eq] at okInTrue
+                      omega
+                    have heapRun :
+                        gcForwardPtr ptr s1.heap s1.a d okIn =
+                          (before ++ .forwardPointer s1.a d len :: after, okIn) := by
+                      rw [heapEq, ptrEq]
+                      rw [gcForwardPtr_thm before after ys len payload s1.a d okIn]
+                    have heapEq2 : heap' = before ++ .forwardPointer s1.a d len :: after := by
+                      have h2' : (heap', okv) =
+                          (before ++ .forwardPointer s1.a d len :: after, okIn) := by
+                        rw [← fwd]
+                        exact heapRun
+                      simp only [Prod.mk.injEq] at h2'
+                      exact h2'.1
+                    have hs_h2 :
+                        s2.h2 = s1.h2 ++ [HeapElement.dataElement ys len payload] := by
+                      rw [← hs]
+                    have hs_n : s2.n = s1.n - (len + 1) := by
+                      rw [← hs]
+                    have hs_a : s2.a = s1.a + len + 1 := by
+                      rw [← hs]
+                    have hs_heap :
+                        s2.heap = before ++ .forwardPointer s1.a d len :: after := by
+                      rw [← hs]
+                      show (gcForwardPtr ptr s1.heap s1.a d okIn).1 =
+                        before ++ .forwardPointer s1.a d len :: after
+                      rw [fwd, heapEq2]
+                    have hs_old : s2.old = s1.old := by rw [← hs]
+                    have hs_h1 : s2.h1 = s1.h1 := by rw [← hs]
+                    have hs_r1 : s2.r1 = s1.r1 := by rw [← hs]
+                    have hs_r2 : s2.r2 = s1.r2 := by rw [← hs]
+                    have runTrue :
+                        gcForwardPtr ptr s1.heap s1.a d true =
+                          (before ++ .forwardPointer s1.a d len :: after, true) := by
+                      rw [okInTrue] at heapRun
+                      exact heapRun
+                    have runTrue2 :
+                        gcForwardPtr ptr s1.heap s1.a d true = (s2.heap, true) := by
+                      rw [hs_heap]
+                      exact runTrue
+                    unfold simpleRel
+                    refine ⟨hs_old, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+                    · rw [hs_h1, hs_h2, hs_n]
+                      simp only [heapLength_append, heapLength_heapExpand, hlenElem]
+                      omega
+                    · intro ha
+                      rw [hs_a, hs_h1, hs_h2]
+                      simp only [heapLength_append, hlenElem]
+                      omega
+                    · intro h
+                      rw [hs_h1]
+                      exact h
+                    · rw [heapEq, hs_heap, hs_h1, hs_h2]
+                      simp [List.filter_append, hdataElem, hnotFwd, heapLength, elLength]
+                      omega
+                    · rw [heapEq, hs_heap]
+                      simp [List.filter_append, hfwdElem, hfwdNew, hdataElem, hnotFwd,
+                        heapLength, elLength]
+                      omega
+                    · intro bal
+                      obtain ⟨balLen, balSeg⟩ := bal
+                      constructor
+                      · rw [hs_heap, hs_h1, hs_h2]
+                        rw [heapEq] at balLen
+                        simp [List.filter_append, hfwdElem, hfwdNew, heapLength, elLength]
+                          at balLen ⊢
+                        omega
+                      · rw [hs_heap, hs_old, hs_r1, hs_r2]
+                        cases seg : heapSegment (conf.genStart, conf.refsStart) s1.heap with
+                        | none =>
+                            simp only [seg] at balSeg
+                        | some triple =>
+                            obtain ⟨x0, x1, x2⟩ := triple
+                            obtain ⟨y, hseg⟩ :=
+                              heapSegment_gcForwardPtr s1.heap
+                                (before ++ .forwardPointer s1.a d len :: after)
+                                conf.genStart conf.refsStart ptr s1.a d x0 x1 x2 seg runTrue
+                                hbounds.1 hbounds.2
+                            rw [hseg]
+                            simp only [seg] at balSeg
+                            exact balSeg
+                    · intro bad
+                      obtain hfirst | hsecond := bad
+                      · obtain ⟨xs', len', data', mem, isref⟩ := hfirst
+                        rw [hs_h1, hs_h2] at mem
+                        simp only [List.mem_append, List.mem_singleton] at mem
+                        obtain hin | hin2 | heqElem := mem
+                        · exact Or.inl ⟨xs', len', data', List.mem_append_left _ hin, isref⟩
+                        · exact Or.inl ⟨xs', len', data', List.mem_append_right _ hin2, isref⟩
+                        · injection heqElem with hxs hlen hdata
+                          rw [hdata] at isref
+                          refine Or.inr ⟨ys, len, payload, ptr, hbounds.1, hbounds.2, lookup,
+                            isref⟩
+                      · obtain ⟨xs', len', data', p, ge, lt, lu, isref⟩ := hsecond
+                        exact Or.inr ⟨xs', len', data', p, ge, lt,
+                          gcForwardPtr_lookup_dataElement s1.heap ptr s1.a d s2.heap p xs' len'
+                            data' runTrue2 lu, isref⟩
+
 end Flapjack.Compiler.Backend.GenGcPartial
