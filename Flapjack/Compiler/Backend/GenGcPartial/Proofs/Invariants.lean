@@ -59,6 +59,21 @@ noncomputable def simpleRel {α β : Type} (conf : Config α) (s1 s2 : GcState �
   (balancedState conf s1 → balancedState conf s2) ∧
   (hasBadRef conf s2 → hasBadRef conf s1)
 
+/-- The source relation is reflexive (HOL `simple_rel_refl`, `[local]`). -/
+theorem simpleRel_refl {α β : Type} (conf : Config α) (state : GcState β α) :
+    simpleRel conf state state := by
+  simp [simpleRel]
+
+/-- The source relation is transitive (HOL `simple_rel_trans`, `[local]`). -/
+theorem simpleRel_trans {α β : Type} (conf : Config α) (x1 x2 x3 : GcState β α)
+    (h12 : simpleRel conf x1 x2) (h23 : simpleRel conf x2 x3) :
+    simpleRel conf x1 x3 := by
+  simp only [simpleRel] at h12 h23 ⊢
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h12
+  obtain ⟨g1, g2, g3, g4, g5, g6, g7, g8⟩ := h23
+  exact ⟨g1.trans h1, g2.trans h2, fun h => g3 (h3 h), fun h => g4 (h4 h),
+    h5.trans g5, h6.trans g6, fun h => g7 (h7 h), fun h => h8 (g8 h)⟩
+
 /-- A one-element data heap has exactly the protected pointers of its children. -/
 @[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "has_old_ptr_simp"]
 theorem hasOldPtr_simp {α β γ : Type} (conf : Config α) (xs : List (HeapAddress β))
