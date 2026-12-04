@@ -1,6 +1,8 @@
 module
 
 public import Flapjack.Compiler.Inference.InferT.Display
+public import Flapjack.Compiler.Inference.Infer.HOLState
+public import Flapjack.Compiler.Inference.Unify.Walkstar
 public import Flapjack.Misc.Location
 public import Flapjack.Translator.Monadic.MonadBase
 
@@ -10,7 +12,8 @@ public import Flapjack.Translator.Monadic.MonadBase
 namespace Flapjack.Compiler.Inference.Infer.Operations
 open Flapjack.TypeSystemHOL Flapjack.NamespaceHOL Flapjack.Misc.Location
   Flapjack.Basis.Pure.MlString Flapjack.Translator.Monadic.MonadBase
-  Flapjack.Compiler.Inference.InferTDisplay
+  Flapjack.Compiler.Inference.InferTDisplay Flapjack.Compiler.Inference.Infer.HOLState
+  Flapjack.Compiler.Inference.Unify
 
 @[hol "cakeml/compiler/inference/inferScript.sml" "option_case_rand"]
 theorem optionCaseRand {α β γ : Type} (x : Option α) (y : β → γ)
@@ -79,7 +82,9 @@ theorem bindPair {state a b value error : Type} (op : M state (a × b) error)
   funext s
   cases h : op s with
   | mk result state => cases result with
-    | success pair => cases pair <;> simp [Flapjack.Translator.Monadic.MonadBase.bind, h]
+    | success pair =>
+      rcases pair with ⟨x, y⟩
+      simp [Flapjack.Translator.Monadic.MonadBase.bind, h]
     | failure e => simp [Flapjack.Translator.Monadic.MonadBase.bind, h]
 
 @[hol "cakeml/compiler/inference/inferScript.sml" "st_ex_bind_triple"]
@@ -102,6 +107,29 @@ def read {state error : Type} : M state state error :=
 @[hol "cakeml/compiler/inference/inferScript.sml" "write_def"]
 def write {state error : Type} (v : state) : M state Unit error :=
   fun _ => (.success (), v)
+
+/-- Re-exported canonical codec witness for the `InferState.subst` field: the
+operations below read the substitution from the state, so this module states the
+roundtrip locally (the proof is the one from `Infer.HOLState`). -/
+theorem holFmapAsFiniteSupportWitness :
+    (∀ s : InferState, ofBroad (toBroad s) = s) ∧
+    (∀ s : InferStateBroad, toBroad (ofBroad s) = s) :=
+  Flapjack.Compiler.Inference.Infer.HOLState.holFmapAsFiniteSupportWitness
+
+/-- HOL `apply_subst`: read the current substitution and normalize `t` with it.
+This is the monadic source operation; the pure `Unify.applySubst` renders HOL
+`capply_subst` from `unifyScript.sml` and is a different declaration. -/
+@[hol "cakeml/compiler/inference/inferScript.sml" "apply_subst_def"
+  (fmap_as_finite_support := [subst])]
+noncomputable def applySubst {error : Type} (t : InferT) : M InferState InferT error :=
+  bind read fun st => ret (tWalkstar st.subst t)
+/-- HOL `apply_subst_list`: read the current substitution and normalize every
+listed type with it. -/
+@[hol "cakeml/compiler/inference/inferScript.sml" "apply_subst_list_def"
+  (fmap_as_finite_support := [subst])]
+noncomputable def applySubstList {error : Type} (ts : List InferT) :
+    M InferState (List InferT) error :=
+  bind read fun st => ret (ts.map (tWalkstar st.subst))
 
 @[hol "cakeml/compiler/inference/inferScript.sml" "lookup_st_ex_def"]
 def lookupStEx {state value : Type} (l : LocErrInfo) (kind : MlString)
