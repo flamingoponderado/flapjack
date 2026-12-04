@@ -1484,4 +1484,38 @@ theorem refs_root_imp_isSomeData {α β : Type} (conf : Config β) (state1 : GcS
   exact isSomeData_toGenHeap_imp_isSomeData conf state1.h1 state1 (ptr - conf.genStart)
     ⟨ys, len', payload', hlookup⟩
 
+/-- HOL `IMP_gen_inv` ([local]): heap validity together with the generation constraints
+implies the collector invariant. -/
+theorem imp_genInv {α β : Type} (heap : List (HeapElement α β)) (conf : Config β)
+    (ok : heapOk heap conf.limit) (genOk : heapGenOk heap conf) :
+    genInv conf heap := by
+  obtain ⟨_, noForward, _⟩ := ok
+  obtain ⟨old, current, refs, lower, upper, dataOld, dataRefs, segment, ptrBound, nonRefOld,
+    nonRefCurrent, refRefs⟩ := genOk
+  refine ⟨lower, upper, old, current, refs, segment.symm, ?_, ?_, dataRefs, ?_, dataOld, ?_⟩
+  · rw [List.forall_iff_forall_mem]
+    intro e he
+    cases e with
+    | unused n => rfl
+    | forwardPointer p a len => rfl
+    | dataElement xs len payload =>
+        simp only [heapElementIsRef]
+        rw [nonRefOld xs len payload he]
+  · rw [List.forall_iff_forall_mem]
+    intro e he
+    cases e with
+    | unused n => rfl
+    | forwardPointer p a len => rfl
+    | dataElement xs len payload =>
+        simp only [heapElementIsRef]
+        rw [nonRefCurrent xs len payload he]
+  · intro n a len hmem
+    have hfilter : .forwardPointer n a len ∈ heap.filter isForwardPointer := by
+      rw [List.mem_filter]
+      exact ⟨hmem, by simp [isForwardPointer]⟩
+    rw [noForward] at hfilter
+    simp at hfilter
+  · intro xs len payload ptr value hmem
+    exact ptrBound ptr xs len payload value hmem
+
 end Flapjack.Compiler.Backend.GenGcPartial
