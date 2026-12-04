@@ -8765,6 +8765,7 @@
   "statement_status": "reviewed_exact",
   "reviewer": "Compared option_ignore_bind_equals_option_typed: (OPTION_IGNORE_BIND (m1 :\u03b1 option) (m2 :\u03b2 option) = NONE \u21d4 m1 = NONE \u2228 m2 = NONE) \u2227 (OPTION_IGNORE_BIND m1 m2 = SOME (y :\u03b2) \u21d4 \u2203(x :\u03b1). m1 = SOME x \u2227 m2 = SOME y). Lean keeps both clauses with HOL's binder order m1, m2, y; OPTION_IGNORE_BIND is holIgnoreBind. Proof: cases m1, in place of HOL's OPTION_CASES_TAC + SRW_TAC."
   },
+{"hol_path": "cakeml/misc/miscScript.sml", "hol_name": "option_eq_some", "lean_path": "Flapjack/Misc/Option.lean", "lean_name": "option_eq_some", "statement_status": "reviewed_exact", "reviewer": "Compared option_eq_some_typed (misc_typed_probe.out): the LIST_CONJ of OPTION_IGNORE_BIND_EQUALS_OPTION, OPTION_BIND_EQUALS_OPTION and OPTION_CHOICE_EQUALS_OPTION, with m1 : α option, m2 : β option, y : β, p : α option, f : α -> β option, and an inner ∀(x :α option) (y :α option) (z :α). Lean keeps HOL's right-nested conjunction of the three components in the same order, with the same variable order and type assignment; the third conjunct's inner y shadows HOL's outer y, so it is alpha-renamed to y-prime and no statement changes. HOL builds the bundle from the named theorems rather than by a new proof; the Lean bundle likewise discharges each component from the ported theorems."},
 {
   "hol_path": "cakeml/compiler/backend/proofs/flat_patternProofScript.sml",
   "hol_name": "LIST_REL_ALOOKUP_OPTREL",

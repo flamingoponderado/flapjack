@@ -123,4 +123,25 @@ theorem option_ignore_bind_equals_option {α β : Type} (m1 : Option α) (m2 : O
   | none => simp [holIgnoreBind, holOptionBind]
   | some val => simp [holIgnoreBind, holOptionBind]
 
+/-- HOL `option_eq_some` (`miscScript.sml:3210-3214`): `LIST_CONJ` of the three
+`*_EQUALS_OPTION` theorems. HOL builds it from the named theorems rather than
+by a new proof, so the Lean bundle is the conjunction of the three ported
+statements; the inner `∀` in the third conjunct shadows HOL's outer `y`, which
+is alpha-renamed here. -/
+@[hol "cakeml/misc/miscScript.sml" "option_eq_some"]
+theorem option_eq_some {α β : Type} (m1 : Option α) (m2 : Option β) (y : β)
+    (p : Option α) (f : α → Option β) :
+    (holIgnoreBind m1 m2 = none ↔ m1 = none ∨ m2 = none) ∧
+      (holIgnoreBind m1 m2 = some y ↔ ∃ x, m1 = some x ∧ m2 = some y) ∧
+    (holOptionBind p f = none ↔ p = none ∨ ∃ x, p = some x ∧ f x = none) ∧
+      (holOptionBind p f = some y ↔ ∃ x, p = some x ∧ f x = some y) ∧
+    (∀ (x y' : Option α) (z : α),
+      (x <|> y') = some z ↔ x = some z ∨ (x = none ∧ y' = some z)) := by
+  refine ⟨(option_ignore_bind_equals_option m1 m2 y).1,
+    (option_ignore_bind_equals_option m1 m2 y).2,
+    (option_bind_equals_option p f y).1,
+    (option_bind_equals_option p f y).2, ?_⟩
+  intro x y' z
+  exact option_choice_equals_option x y' z
+
 end Flapjack
