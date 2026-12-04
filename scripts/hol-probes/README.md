@@ -11081,6 +11081,15 @@ These read source from `$HOL4`; regenerate with `CAKEML=<cakeml tree>
 HOL4=<HOL tree> HOL_PROBE_ONLY=<probe>_probeScript.sml
 scripts/hol-probes/regenerate.sh`.
 
+`finite_map_union_comm_typed_probe.out` captures the typed HOL statement of
+`FUNION_COMM` for the reviewed `union_comm` row. Unlike the other finite-map
+probes it needs no CakeML theory (the statement only mentions `FUNION`, `FDOM`
+and `DISJOINT`), so it loads the pinned HOL `finite_mapTheory` directly and runs
+in `$hol_dir/src/finite_maps`; regenerate with `HOL4=<HOL tree>
+HOL_PROBE_ONLY=finite_map_union_comm_typed_probeScript.sml
+scripts/hol-probes/regenerate.sh` (the `CAKEML` tree only has to exist for the
+driver's source check).
+
 `hol_stdlib_tail_typed_probe.out` and `bag_abbrev_typed_probe.out` (17+1 rows)
 capture the remaining reviewed HOL stdlib rows: pair (`LEX_DEF`, `RPROD_DEF`),
 While (`OLEAST_def`, `OLEAST_INTRO`), option (`OPTREL_def`, `THE_DEF`),

@@ -19930,6 +19930,15 @@
     "reviewer": "Source comparison with funion_spec_typed: the two polymorphic input maps share key and value types, and the domain-union and unconditional FAPPLY conjuncts have the same order and conclusions as HOL. Nonempty beta renders HOL type inhabitedness. The canonical map codec witnesses cover both parameters; holFapply preserves the single unspecified out-of-domain value. Task-164 audit against the existing typed capture (built HOL4 core theory, no rebuild): the existing capture `funion_spec_typed` in scripts/hol-probes/finite_map_empty_probe.out already records the typed HOL statement; the carriers and quantifier order match the Lean declaration. total_function_inhabitants records the instance that renders HOL THE (through holFapply)."
   },
 {
+  "hol_path": "HOL/src/finite_maps/finite_mapScript.sml",
+  "hol_name": "FUNION_COMM",
+  "lean_path": "Flapjack/FiniteMap/UnionExact.lean",
+  "lean_name": "union_comm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with FUNION_COMM_typed (scripts/hol-probes/finite_map_union_comm_typed_probe.out): HOL binds f and g at the same key and value types, and the premise DISJOINT (FDOM f) (FDOM g) is the pointwise statement that no key is defined in both maps; the Lean premise states the same exclusion through lookup. Both sides are FUNION of the two maps, in opposite orders. The conclusion is the map equality itself; the fmap_as_finite_support_equality qualifier cannot apply because it requires a premise-free conclusion and an unconditional lookup witness, while this equality genuinely needs the disjointness premise. The canonical HolFiniteMapExact carrier is the reviewed finite-map translation."
+},
+
+{
     "hol_path": "HOL/src/finite_maps/finite_mapScript.sml",
     "hol_name": "FUNION_FUPDATE_2",
     "lean_path": "Flapjack/FiniteMap/FunionFupdateExact.lean",

@@ -13148,6 +13148,10 @@ run_probe finite_map_defs_typed_probeScript.sml finite_map_defs_typed_probe.out 
   FRANGE_DEF_typed IN_FRANGE_typed FAPPLY_FUPDATE_THM_typed \
   "$hol_dir/src/finite_maps/finite_mapScript.sml" "$cake_dir/compiler/backend"
 
+run_probe finite_map_union_comm_typed_probeScript.sml finite_map_union_comm_typed_probe.out \
+  FUNION_COMM_typed \
+  "$hol_dir/src/finite_maps/finite_mapScript.sml" "$hol_dir/src/finite_maps"
+
 run_probe pred_set_defs_typed_probeScript.sml pred_set_defs_typed_probe.out \
   INJ_DEF_typed LINV_LO_typed LINV_OPT_def_typed SURJ_DEF_typed BIJ_DEF_typed PERMUTES_typed \
   SUM_SET_DEF_typed SUM_SET_THM_typed SUM_SET_EMPTY_typed SUM_SET_SING_typed \

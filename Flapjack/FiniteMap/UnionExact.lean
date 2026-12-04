@@ -74,6 +74,36 @@ theorem union_spec {α β : Type} [Nonempty β]
     simp only [domainEq]
     cases h : left.lookup x <;> simp [holFapply, lookup_union, h]
 
+/-- HOL's `FUNION_COMM`: union is commutative when the domains are disjoint.
+HOL states the premise as `DISJOINT (FDOM f) (FDOM g)`, which is the same
+condition as "no key is defined in both maps"; the Lean statement writes it as
+the pointwise lookup exclusion. -/
+@[hol "HOL/src/finite_maps/finite_mapScript.sml" "FUNION_COMM"]
+theorem union_comm {α β : Type} (f g : HolFiniteMapExact α β)
+    (disjoint : ∀ key, f.lookup key ≠ none → g.lookup key ≠ none → False) :
+    f.union g = g.union f := by
+  have hfun : ∀ key, (f.union g).lookup key = (g.union f).lookup key := by
+    intro key
+    simp only [lookup_union]
+    cases hf : f.lookup key with
+    | none =>
+      cases hg : g.lookup key with
+      | none => simp
+      | some value => simp
+    | some value =>
+      have hg : g.lookup key = none := by
+        cases hg' : g.lookup key with
+        | none => rfl
+        | some other => exact (disjoint key (by simp [hf]) (by simp [hg'])).elim
+      simp [hg]
+  cases f with
+  | mk fl fs =>
+    cases g with
+    | mk gl gs =>
+      simp only [union] at hfun ⊢
+      congr 1
+      exact funext hfun
+
 private def toBroad (map : HolFiniteMapExact α β) := map.lookup
 
 private def ofBroad (lookup : α → Option β)
