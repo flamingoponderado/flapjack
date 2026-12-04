@@ -351,6 +351,7 @@ val _ = emit "v2w_32_F_typed" "v2w_32_F";
 val _ = emit "v2w_32_T_typed" "v2w_32_T";
 val _ = emit "FUPDATE_LIST_alist_to_fmap_typed" "FUPDATE_LIST_alist_to_fmap";
 val _ = emit "ALL_DISTINCT_alist_to_fmap_REVERSE_typed" "ALL_DISTINCT_alist_to_fmap_REVERSE";
+val _ = emit "DISTINCT_FUPDATE_LIST_UNION_typed" "DISTINCT_FUPDATE_LIST_UNION";
 val _ = emit "fevery_to_drestrict_typed" "fevery_to_drestrict";
 val _ = emit "FST_UNZIP_MAPi_typed" "FST_UNZIP_MAPi";
 val _ = emit "SND_UNZIP_MAPi_typed" "SND_UNZIP_MAPi";

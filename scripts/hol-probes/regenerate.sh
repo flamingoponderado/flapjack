@@ -10992,6 +10992,7 @@ run_probe misc_typed_probeScript.sml misc_typed_probe.out \
   NOT_MEM_FLOOKUP_ZIP_typed splitlines_nil_typed insert_atI_insert_atI_typed \
   v2w_sing_typed v2w_32_F_typed v2w_32_T_typed \
   FUPDATE_LIST_alist_to_fmap_typed ALL_DISTINCT_alist_to_fmap_REVERSE_typed \
+  DISTINCT_FUPDATE_LIST_UNION_typed \
   fevery_to_drestrict_typed FST_UNZIP_MAPi_typed SND_UNZIP_MAPi_typed \
   ALL_DISTINCT_MAP_FST_enumerate_typed ORD_eq_0_typed \
   CHR_w2n_n2w_ORD_typed n2w_ORD_CHR_w2n_typed TAKE_DROP_SUBLIST_typed \

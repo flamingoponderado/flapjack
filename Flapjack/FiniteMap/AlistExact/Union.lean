@@ -168,6 +168,34 @@ theorem alistToFmapReverseNodup [DecidableEq α] (entries : List (α × β))
       simp
     rw [funionFupdate2, if_neg hnotmem, union_empty_right]
 
+/-- Canonical-map witness for the `DISTINCT_FUPDATE_LIST_UNION` map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_distinctFupdateListUnion_f {α β : Type}
+    (f : HolFiniteMapExact α β) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup f) f.finiteSupport = f := by
+  cases f
+  rfl
+
+/-- Original `DISTINCT_FUPDATE_LIST_UNION` (`cakeml/misc/miscScript.sml:3228`):
+updating a map with a list whose keys are distinct and disjoint from the map's
+domain equals the union with the association-list map. HOL states the two
+premises as one conjunction; the Lean declaration keeps one hypothesis for each
+conjunct. -/
+@[hol "cakeml/misc/miscScript.sml" "DISTINCT_FUPDATE_LIST_UNION"
+  (fmap_as_finite_support_parameters := [f])]
+theorem distinctFupdateListUnion [DecidableEq α] (ls : List (α × β))
+    (f : HolFiniteMapExact α β)
+    (nodup : (ls.map Prod.fst).Nodup)
+    (disjoint : ∀ key, f.lookup key ≠ none → key ∈ ls.map Prod.fst → False) :
+    f.updateListEq ls = union f (alistToFmap ls) := by
+  rw [fupdateListAlistToFmap, alistToFmapReverseNodup ls nodup]
+  exact union_comm (alistToFmap ls) f (by
+    intro key hlookup hdefined
+    cases found : (alistToFmap ls).lookup key with
+    | none => exact hlookup found
+    | some value =>
+      exact disjoint key hdefined
+        (List.mem_map.mpr ⟨(key, value), lookup_alistToFmap_mem ls key value found, rfl⟩))
+
 /-- Flapjack infrastructure: lookup failure after `FUPDATE_LIST` on a raw lookup
 function. Supports the reviewed `flookup_update_list_none` port; not a HOL
 declaration. -/

@@ -4837,6 +4837,15 @@
     "reviewer": "Source comparison with the typed capture ALL_DISTINCT_alist_to_fmap_REVERSE_typed (scripts/hol-probes/misc_typed_probe.out): `ALL_DISTINCT (MAP (FST :α # β -> α) (ls :(α # β) list)) ⇒ alist_to_fmap (REVERSE ls) = alist_to_fmap ls`. ALL_DISTINCT (MAP FST ls) is (entries.map Prod.fst).Nodup, the single premise is kept as one hypothesis, REVERSE is List.reverse, the type variables α, β match, and both sides are the imported reviewed alistToFmap producer, whose canonical lookup/support witness is checked. The proof follows the HOL script: induction on the list, then the reviewed FUNION_FUPDATE_2 law applied with the empty map. No other statement difference."
   },
 {
+    "hol_path": "cakeml/misc/miscScript.sml",
+    "hol_name": "DISTINCT_FUPDATE_LIST_UNION",
+    "lean_path": "Flapjack/FiniteMap/AlistExact/Union.lean",
+    "lean_name": "distinctFupdateListUnion",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["f"],
+    "reviewer": "Source comparison with the typed capture DISTINCT_FUPDATE_LIST_UNION_typed (scripts/hol-probes/misc_typed_probe.out): `ALL_DISTINCT (MAP (FST :\u03b1 # \u03b2 -> \u03b1) (ls :(\u03b1 # \u03b2) list)) \u2227 DISJOINT (FDOM (f :\u03b1 |-> \u03b2)) (set (MAP (FST :\u03b1 # \u03b2 -> \u03b1) ls)) \u21d2 f |++ ls = f \u229c alist_to_fmap ls`. The binder order ls, f matches the capture; the single HOL conjunction premise is split into one hypothesis per conjunct (Nodup on the mapped keys, then the disjointness), the latter rendered as pointwise lookup exclusion from the keys of ls, which is the same condition as DISJOINT (FDOM f) (set (MAP FST ls)); |++ is updateListEq (HOL equality through DecidableEq), \u229c is union and alist_to_fmap is alistToFmap with first-binding precedence; the independent type variables \u03b1, \u03b2 match. The standalone map parameter f is the canonical finite-support carrier with its same-module lookup/support codec witness holFmapAsFiniteSupportParamWitness_distinctFupdateListUnion_f. As in the sibling rows FUNION_alist_to_fmap and FUPDATE_LIST_alist_to_fmap, the computed alistToFmap/union occurrences are reviewed here through the source comparison of this statement rather than through a separate observation qualifier. The proof follows the HOL script: FUPDATE_LIST_alist_to_fmap, then ALL_DISTINCT_alist_to_fmap_REVERSE, then FUNION_COMM with the disjointness premise; no hypothesis, side condition or conclusion is changed."
+  },
+{
     "hol_path": "HOL/src/finite_maps/finite_mapScript.sml",
     "hol_name": "DRESTRICT_DEF",
     "lean_path": "Flapjack/FiniteMap/DrestrictExact.lean",
