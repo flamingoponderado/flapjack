@@ -152265,5 +152265,24 @@
   "lean_name": "ienvOk_initConfig",
   "statement_status": "reviewed_exact",
   "reviewer": "Compared ienv_ok_init_config_replay_typed (scripts/hol-probes/env_rel_init_probe.out) with the original: HOL concludes ienv_ok {} init_config, where {} is the empty set of type identifiers; Lean renders that set as fun _ => False, so the statement is ienvOk (fun _ => False) initConfig with no binders. The proof follows the HOL script: split the declarative tenv_ok part off (tenvOkPrimTenv), then induct over identifiers in each namespace. This theorem replaces the private duplicate primitiveInferenceWellFormed that CompilerProof.lean previously carried for type_config_ok."
+},
+{
+  "hol_path": "cakeml/compiler/repl/repl_typesScript.sml",
+  "hol_name": "env_rel_init_config",
+  "lean_path": "Flapjack/Compiler/Repl/ReplTypes.lean",
+  "lean_name": "envRelInitConfig",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": [
+    "Flapjack.HolFiniteMapExact.holEmpty"
+  ],
+  "reviewer": "Compared the source and env_rel_init_config_typed (scripts/hol-probes/env_rel_init_probe.out), which reconstructs the statement as probe_env_rel prim_tenv init_config because envRelTheory is not loaded in that probe. HOL's env_rel is expanded one level, exactly as in the sibling env_rel_tenv_to_ienv and env_rel_empty ports, to expose the fixed FEMPTY substitution; Lean keeps all five conjuncts (ienv_ok with HOL's empty identifier set, tenv_ok, the module-domain equivalence, and the sound and complete models at holEmpty). The proof rewrites init_config = tenv_to_ienv prim_tenv and applies envRelTenvToIenv, mirroring the HOL simp+irule script."
+},
+{
+  "hol_path": "cakeml/compiler/repl/repl_typesScript.sml",
+  "hol_name": "inf_set_tids_ienv_init_config",
+  "lean_path": "Flapjack/Compiler/Repl/ReplTypes.lean",
+  "lean_name": "infSetTidsIenvInitConfig",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared the source and inf_set_tids_ienv_init_config_typed (scripts/hol-probes/env_rel_init_probe.out), which reconstructs the statement as inf_set_tids_ienv (count start_type_id) init_config. HOL's count n is {m | m < n}, so Lean renders the identifier set as fun id => id < startTypeId (startTypeId = 15, from start_type_id_def); the environment and the predicate are initConfig and infSetTidsIenv. The proof enumerates the three primitive namespaces (types, constructors, values) as the HOL EVAL_TAC script does. Length note: about 4x the HOL proof (36 lines against 9) because the three namespace inductions are written out explicitly where HOL's rpt conj_tac automation collapses them; every extra line is a faithful case split, not extra mathematics."
 }
 ]

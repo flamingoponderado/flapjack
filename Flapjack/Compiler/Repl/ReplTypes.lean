@@ -3,6 +3,7 @@ module
 public import Flapjack.TypeSoundInvariants
 public import Flapjack.PrimTypesHOL.Types
 public import Flapjack.Compiler.Inference.EnvRel
+public import Flapjack.Compiler.Inference.EnvRel.Relation
 
 @[expose] public section
 
@@ -155,5 +156,72 @@ theorem ienvOk_initConfig :
   cases id
   · simp [Flapjack.Compiler.Inference.Infer.initConfig, nsEmpty, nsLookup] at h
   · simp [Flapjack.Compiler.Inference.Infer.initConfig, nsEmpty, nsLookup] at h
+
+/-- Original `env_rel_init_config`: the primitive declarative environment
+relates to the initial inference environment. `env_rel` is expanded one level,
+as in the other ports of the relation, to expose its fixed empty substitution. -/
+@[hol "cakeml/compiler/repl/repl_typesScript.sml" "env_rel_init_config"
+  (fmap_as_finite_support_result_observations := [Flapjack.HolFiniteMapExact.holEmpty])]
+theorem envRelInitConfig :
+    Flapjack.Compiler.Inference.InferProps.ienvOk (fun _ => False)
+        Flapjack.Compiler.Inference.Infer.initConfig ∧
+      tenvOk primTenv ∧
+      (∀ path, nsLookupMod Flapjack.Compiler.Inference.Infer.initConfig.infV path = none ↔
+        nsLookupMod primTenv.v path = none) ∧
+      Flapjack.Compiler.Inference.EnvRel.envRelSoundModel HolFiniteMapExact.holEmpty
+        Flapjack.Compiler.Inference.Infer.initConfig primTenv .empty ∧
+      Flapjack.Compiler.Inference.EnvRel.envRelCompleteModel HolFiniteMapExact.holEmpty
+        Flapjack.Compiler.Inference.Infer.initConfig primTenv .empty := by
+  have result := Flapjack.Compiler.Inference.EnvRel.envRelTenvToIenv primTenv tenvOkPrimTenv
+  rw [← initConfig_eq_tenvToIenv] at result
+  exact result
+
+/-- Original `inf_set_tids_ienv_init_config`: every type identifier of the
+initial inference environment is below `start_type_id`, i.e. in HOL's
+`count start_type_id`. The proof enumerates the primitive environments, as the
+HOL `EVAL_TAC` script does. Length note: about 4x the HOL proof (9 lines) —
+the extra lines are the three explicit namespace inductions that HOL's
+`rpt conj_tac` automation collapses. -/
+@[hol "cakeml/compiler/repl/repl_typesScript.sml" "inf_set_tids_ienv_init_config"]
+theorem infSetTidsIenvInitConfig :
+    Flapjack.Compiler.Inference.InferProps.infSetTidsIenv
+      (fun id => id < Flapjack.Compiler.Inference.Infer.startTypeId)
+      Flapjack.Compiler.Inference.Infer.initConfig := by
+  unfold Flapjack.Compiler.Inference.InferProps.infSetTidsIenv
+    Flapjack.Compiler.Inference.Infer.initConfig
+  simp only [nsAll, primTenv, alistToNs, nsEmpty]
+  refine ⟨?_, ?_, ?_⟩
+  · -- type namespace
+    intro id v h
+    cases id with
+    | long m id => simp [nsLookup] at h
+    | short name =>
+      repeat' first | split at h | subst v | simp_all
+        [nsLookup, List.reverse_cons, List.reverse_nil, List.nil_append, List.cons_append,
+          List.lookup, Flapjack.Compiler.Inference.InferProps.infSetTidsSubset,
+          Flapjack.Compiler.Inference.InferProps.unconvertT,
+          Flapjack.Compiler.Inference.InferProps.unconvertTList,
+          Flapjack.Compiler.Inference.InferProps.infSetTids,
+          Flapjack.Compiler.Inference.InferProps.infSetTidsList,
+          Flapjack.Compiler.Inference.Infer.startTypeId]
+  · -- constructor namespace
+    intro id v h
+    cases id with
+    | long m id => simp [nsLookup] at h
+    | short name =>
+      repeat' first | split at h | subst v | simp_all
+        [nsLookup, List.reverse_cons, List.reverse_nil, List.nil_append, List.cons_append,
+          List.lookup, Flapjack.Compiler.Inference.InferProps.infSetTidsSubset,
+          Flapjack.Compiler.Inference.InferProps.unconvertT,
+          Flapjack.Compiler.Inference.InferProps.unconvertTList,
+          Flapjack.Compiler.Inference.InferProps.infSetTids,
+          Flapjack.Compiler.Inference.InferProps.infSetTidsList,
+          Flapjack.Compiler.Inference.Infer.startTypeId]
+  · -- value namespace
+    intro id v h
+    cases id with
+    | long m id => simp [nsLookup] at h
+    | short name =>
+      repeat' first | split at h | subst v | simp_all [nsLookup]
 
 end Flapjack.Compiler.Repl.ReplTypes

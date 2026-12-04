@@ -89,16 +89,6 @@ theorem typeConfigOk :
       Flapjack.Compiler.Inference.EnvRel.envRelSoundModel HolFiniteMapExact.holEmpty initConfig primTenv .empty ∧
       Flapjack.Compiler.Inference.EnvRel.envRelCompleteModel HolFiniteMapExact.holEmpty initConfig primTenv .empty) ∧
       infSetTidsIenv primTypeIds initConfig := by
-  refine ⟨?_, primitiveInferenceIds⟩
-  refine ⟨Flapjack.Compiler.Repl.ReplTypes.ienvOk_initConfig,
-    Flapjack.Compiler.Repl.ReplTypes.tenvOkPrimTenv, ?_, ?_, ?_⟩
-  · intro path
-    cases path <;> simp [initConfig, primTenv, nsEmpty, nsLookupMod]
-  · refine ⟨rfl, rfl, ?_⟩
-    intro id ts found
-    cases id <;> simp [initConfig, nsEmpty, nsLookup] at found
-  · refine ⟨rfl, rfl, ?_⟩
-    intro id tvs t found
-    cases id <;> simp [lookupVar, lookupVarE, tveLookup, primTenv, nsEmpty, nsLookup] at found
+  exact ⟨Flapjack.Compiler.Repl.ReplTypes.envRelInitConfig, primitiveInferenceIds⟩
 
 end Flapjack.Compiler.Proofs.CompilerProof

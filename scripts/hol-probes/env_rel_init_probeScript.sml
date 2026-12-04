@@ -819,6 +819,22 @@ val _ = print_term (Parse.Term `probe_env_rel
   <| inf_v := nsEmpty; inf_c := nsEmpty; inf_t := nsEmpty |>`);
 val _ = print "\n";
 
+val _ = print "env_rel_init_config_typed=";
+val _ = print_term (Parse.Term `probe_env_rel prim_tenv init_config`);
+val _ = print "\n";
+
+val _ = print "inf_set_tids_ienv_init_config_typed=";
+val _ = print_term (Parse.Term `inf_set_tids_ienv (count start_type_id) init_config`);
+val _ = print "\n";
+
+val _ = print "ienv_to_tenv_init_config_typed=";
+val _ = print_term (Parse.Term `probe_ienv_to_tenv init_config = prim_tenv`);
+val _ = print "\n";
+
+val _ = print "ienv_ok_init_config_typed=";
+val _ = print_term (Parse.Term `ienv_ok {} init_config`);
+val _ = print "\n";
+
 val lookup_var_empty_replay = Q.prove(
   `lookup_var x (bind_tvar tvs Empty) tenv = lookup_var x Empty tenv`,
   rw [bind_tvar_def, lookup_var_def, lookup_varE_def] >>

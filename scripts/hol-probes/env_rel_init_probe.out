@@ -161,6 +161,10 @@ env_rel_tenv_to_ienv_statement_typed=∀(tenv :type_env). tenv_ok tenv ⇒ probe
 env_rel_ienv_to_tenv_statement_typed=∀(ienv :inf_env). ienv_ok (∅ :num -> bool) ienv ⇒ probe_env_rel (probe_ienv_to_tenv ienv) ienv
 env_rel_extend_statement_typed=∀(tenv1 :type_env) (ienv1 :inf_env) (tenv2 :type_env) (ienv2 :inf_env). probe_env_rel tenv1 ienv1 ∧ probe_env_rel tenv2 ienv2 ⇒ probe_env_rel (extend_dec_tenv tenv1 tenv2) (extend_dec_ienv ienv1 ienv2)
 env_rel_empty_statement_typed=probe_env_rel <|v := (nsEmpty :(mlstring, mlstring, num # t) namespace); c := (nsEmpty :(mlstring, mlstring, mlstring list # t list # num) namespace); t := (nsEmpty :(mlstring, mlstring, mlstring list # t) namespace)|> <|inf_v := (nsEmpty :(mlstring, mlstring, num # infer_t) namespace); inf_c := (nsEmpty :(mlstring, mlstring, mlstring list # t list # num) namespace); inf_t := (nsEmpty :(mlstring, mlstring, mlstring list # t) namespace)|>
+env_rel_init_config_typed=probe_env_rel prim_tenv init_config
+inf_set_tids_ienv_init_config_typed=inf_set_tids_ienv (count start_type_id) init_config
+ienv_to_tenv_init_config_typed=probe_ienv_to_tenv init_config = prim_tenv
+ienv_ok_init_config_typed=ienv_ok (∅ :num -> bool) init_config
 lookup_var_empty_replay_typed=lookup_var (x :(mlstring, mlstring) id) (bind_tvar (tvs :num) Empty) (tenv :type_env) = lookup_var x Empty tenv
 env_rel_complete_bind_statement_typed=probe_env_rel_complete (FEMPTY :num |-> infer_t) (ienv :inf_env) (tenv :type_env) Empty ⇒ probe_env_rel_complete (FEMPTY :num |-> infer_t) ienv tenv (bind_tvar (tvs :num) Empty)
 Saved definition ____ "probe_set_ids_def"
