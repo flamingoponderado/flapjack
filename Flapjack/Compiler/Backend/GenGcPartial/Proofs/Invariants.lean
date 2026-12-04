@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Compiler.Backend.GenGcPartial.Proofs.Simulation
 public import Flapjack.Compiler.Backend.GenGcPartial.Proofs.Progress
+public import Flapjack.Compiler.Backend.GcShared.HeapLookupFacts
 
 @[expose] public section
 
@@ -861,5 +862,53 @@ theorem toGenHeapElement_isSomeData {α β γ : Type} (conf : Config γ)
     (h : isSomeDataElement (heapLookup n (toGenHeapList conf xs))) :
     isSomeDataElement (heapLookup n xs) := by
   simpa [toGenHeapList] using (isSomeDataElement_toGenHeapElement conf xs n).mp h
+
+/-- HOL `MEM_heap_old` ([local]): a lookup below the current-generation start finds an
+element of the old-generation segment. -/
+theorem mem_heapOld {α β : Type} (heap : List (HeapElement α β))
+    (heapOld heapCurrent heapRefs : List (HeapElement α β)) (n m i : Nat)
+    (x : HeapElement α β)
+    (segment : heapSegment (n, m) heap = some (heapOld, heapCurrent, heapRefs))
+    (_ordered : n ≤ m) (below : i < n) (found : heapLookup i heap = some x) :
+    x ∈ heapOld := by
+  obtain ⟨whole, firstLen, _, _⟩ :=
+    heapSegment_imp heap n m heapOld heapCurrent heapRefs segment
+  have hbelow : i < heapLength heapOld := by
+    rw [firstLen]
+    exact below
+  have hlookup : heapLookup i heap = heapLookup i heapOld := by
+    rw [← whole, List.append_assoc]
+    exact heapLookup_append_left heapOld i (heapCurrent ++ heapRefs) hbelow
+  rw [hlookup] at found
+  exact heapLookup_mem heapOld i x found
+
+/-- HOL `heap_lookup_old_IMP_ALT` ([local]): an old-generation object found before
+collection is still found in the collected old segment. -/
+theorem heapLookup_old_alt {α β : Type} (conf : Config β) (roots : List (HeapAddress α))
+    (heap : List (HeapElement α β)) (roots1 : List (HeapAddress α)) (state1 : GcState α β)
+    (x : Nat) (ys : List (HeapElement α β))
+    (run : partialGc conf (roots, heap) = (roots1, state1)) (invariant : genInv conf heap)
+    (someData : isSomeDataElement (heapLookup x heap)) (before : x < conf.genStart) :
+    isSomeDataElement (heapLookup x (state1.old ++ ys)) := by
+  obtain ⟨children, len, data, found⟩ := someData
+  exact ⟨children, len, data,
+    heapLookup_old conf roots roots1 heap state1 x ys children len data run invariant found before⟩
+
+/-- HOL `heap_lookup_refs_IMP_ALT` ([local]): a reference-region object is still found after
+collection, with its size and payload preserved. -/
+theorem heapLookup_refs_alt {α β : Type} (conf : Config β) (roots : List (HeapAddress α))
+    (heap : List (HeapElement α β)) (roots1 : List (HeapAddress α)) (state1 : GcState α β)
+    (x : Nat)
+    (run : partialGc conf (roots, heap) = (roots1, state1)) (invariant : genInv conf heap)
+    (someData : isSomeDataElement (heapLookup x heap))
+    (prefixSize : heapLength (state1.old ++ state1.h1 ++ heapExpand state1.n) = conf.refsStart)
+    (after : conf.refsStart ≤ x) :
+    isSomeDataElement
+      (heapLookup x (state1.old ++ state1.h1 ++ heapExpand state1.n ++ state1.r1)) := by
+  obtain ⟨children, len, data, found⟩ := someData
+  obtain ⟨children1, refFound⟩ :=
+    heapLookup_refs conf roots roots1 heap state1 x children len data run invariant found prefixSize
+      after
+  exact ⟨children1, len, data, refFound⟩
 
 end Flapjack.Compiler.Backend.GenGcPartial
