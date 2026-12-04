@@ -4,3 +4,10 @@ bvl_to_bvi_with_clock_typed=bvl_to_bvi ((x :(α, β) bvlSem$state) with clock :=
 bvl_to_bvi_with_ffi_typed=bvl_to_bvi ((x :(α, β) bvlSem$state) with ffi := (y :β ffi_state)) (z :(α, β) state) = bvl_to_bvi x z with ffi := y
 bvl_to_bvi_code_typed=(bvl_to_bvi (x :(α, β) bvlSem$state) (y :(α, β) state)).code = y.code
 bvl_to_bvi_clock_typed=(bvl_to_bvi (x :(α, β) bvlSem$state) (y :(α, β) state)).clock = x.clock
+bvi_to_bvl_def_typed=∀(s :(γ, 'ffi) state). bvi_to_bvl s = <|refs := s.refs; clock := s.clock; code := map (K (ARB :num # bvl$exp) :num # bvi$exp -> num # bvl$exp) s.code; ffi := s.ffi|>
+bvi_to_bvl_refs_typed=(bvi_to_bvl (x :(α, β) state)).refs = x.refs
+bvi_to_bvl_code_typed=(bvi_to_bvl (x :(α, β) state)).code = map (K (ARB :num # bvl$exp) :num # bvi$exp -> num # bvl$exp) x.code
+bvi_to_bvl_clock_typed=(bvi_to_bvl (x :(α, β) state)).clock = x.clock
+bvi_to_bvl_ffi_typed=(bvi_to_bvl (x :(β, α) state)).ffi = x.ffi
+bvi_to_bvl_to_bvi_with_ffi_typed=bvl_to_bvi (bvi_to_bvl (x :(α, β) state) with ffi := (f :β ffi_state)) x = x with ffi := f
+domain_bvi_to_bvl_code_typed=(domain (bvi_to_bvl (s :(α, β) state)).code :num -> bool) = (domain s.code :num -> bool)
