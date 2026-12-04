@@ -293,4 +293,110 @@ theorem holCompFfi_funpow {σ : Type} {width : Nat} [NeZero width] [Nonempty σ]
   | succ n ih =>
     rw [Function.iterate_succ_apply', (holCompFfiSimps fs).2.1, ih]
 
+/-- HOL `ltree_bind` (`pan_itreePropsScript.sml:55-79`): running a bound tree is
+    binding the two runs, the second under the state the first ends in.
+
+    HOL's proof is 25 lines (`Cases_on`, `CASE_TAC`, `metis_tac`); the Lean
+    proof spells out the same case splits, about 3.8x HOL's length (the
+    reviewed TOKENS-style allowance for faithful explicit case splits). -/
+@[hol "cakeml/pancake/semantics/pan_itreePropsScript.sml" "ltree_bind"
+  (hol_choice_inhabitants := [σ])]
+theorem holLtree_bind {σ : Type} {width : Nat} [NeZero width] [Nonempty σ]
+    {γ : Type} (fs : HolFst σ) (t : HolPtree width)
+    (k : PanItreePayload width → HolPtree width) :
+    holLtree (γ := γ) fs (holBind t k) =
+      holBind (holLtree (γ := γ) fs t)
+        (fun a => holLtree (γ := γ) (fs.1, (holCompFfi fs t).2) (k a)) := by
+  rw [holStrongBisimulation]
+  refine ⟨fun x y => ∃ (fs' : HolFst σ) (t' : HolPtree width),
+      x = holLtree (γ := γ) fs' (holBind t' k) ∧
+      y = holBind (holLtree (γ := γ) fs' t')
+        (fun a => holLtree (γ := γ) (fs'.1, (holCompFfi fs' t').2) (k a)),
+    ⟨fs, t, rfl, rfl⟩, ?_, ?_, ?_⟩
+  · intro x y hR
+    obtain ⟨fs', t', hx, hy⟩ := hR
+    cases hs : holFirstStep t' with
+    | ret r =>
+        rw [ret_of_holFirstStep hs] at hx hy
+        simp only [(holCompFfiSimps fs').1 r, holLtreeRet, holBind_ret] at hx hy ⊢
+        rw [hy, ← hx]
+    | tau u =>
+        rw [tau_of_holFirstStep hs] at hx
+        simp only [holBind_tau, holLtreeTau] at hx
+        exact absurd hx (itree_distinct.1 x _)
+    | vis e g =>
+        obtain ⟨s, c, ws⟩ := e
+        rw [vis_of_holFirstStep hs] at hx
+        simp only [holBind_vis] at hx
+        rw [(holLtreeSimps (γ₁ := γ) (γ₂ := γ) (γ₃ := γ) fs').2.2 s c ws
+          (fun a => holBind (g a) k)] at hx
+        cases hm : fs'.1 s fs'.2 c ws with
+        | ret fs'' ws' =>
+            simp only [hm] at hx
+            split_ifs at hx
+            · exact absurd hx (itree_distinct.1 x _)
+            · exact absurd hx (itree_distinct.1 x _)
+        | final outcome =>
+            simp only [hm] at hx
+            exact absurd hx (itree_distinct.1 x _)
+  · intro u y hR
+    obtain ⟨fs', t', hx, hy⟩ := hR
+    cases hs : holFirstStep t' with
+    | ret r =>
+        rw [ret_of_holFirstStep hs] at hx hy
+        simp only [(holCompFfiSimps fs').1 r, holLtreeRet, holBind_ret] at hx hy ⊢
+        exact ⟨u, hy.trans hx.symm, Or.inr rfl⟩
+    | tau u0 =>
+        rw [tau_of_holFirstStep hs] at hx hy
+        simp only [(holCompFfiSimps fs').2.1 u0, holBind_tau, holLtreeTau] at hx hy
+        exact ⟨_, hy, Or.inl ⟨fs', u0, (itree_11.2.1 _ _).mp hx, rfl⟩⟩
+    | vis e g =>
+        obtain ⟨s, c, ws⟩ := e
+        rw [vis_of_holFirstStep hs] at hx hy
+        simp only [holBind_vis] at hx hy
+        rw [(holLtreeSimps (γ₁ := γ) (γ₂ := γ) (γ₃ := γ) fs').2.2 s c ws
+          (fun a => holBind (g a) k)] at hx
+        rw [(holCompFfiSimps fs').2.2 s c ws g] at hy
+        rw [(holLtreeSimps (γ₁ := γ) (γ₂ := γ) (γ₃ := γ) fs').2.2 s c ws g] at hy
+        cases hm : fs'.1 s fs'.2 c ws with
+        | ret fs'' ws' =>
+            simp only [hm] at hx hy
+            split_ifs at hx hy
+            · simp only [holBind_tau] at hy
+              have hu := (itree_11.2.1 _ _).mp hx
+              exact ⟨_, hy, Or.inl ⟨(fs'.1, fs''), g (.inl (.inr ws')), hu, rfl⟩⟩
+            · simp only [holBind_tau] at hy
+              have hu := (itree_11.2.1 _ _).mp hx
+              exact ⟨_, hy, Or.inl ⟨fs', g (.inl (.inl .failed)), hu, rfl⟩⟩
+        | final outcome =>
+            simp only [hm, holBind_tau] at hx hy
+            have hu := (itree_11.2.1 _ _).mp hx
+            exact ⟨_, hy, Or.inl ⟨fs', g (.inl (.inl outcome)), hu, rfl⟩⟩
+  · intro e f y hR
+    obtain ⟨fs', t', hx, hy⟩ := hR
+    cases hs : holFirstStep t' with
+    | ret r =>
+        rw [ret_of_holFirstStep hs] at hx hy
+        simp only [(holCompFfiSimps fs').1 r, holLtreeRet, holBind_ret] at hx hy ⊢
+        exact ⟨f, hy.trans hx.symm, fun _ => Or.inr rfl⟩
+    | tau u =>
+        rw [tau_of_holFirstStep hs] at hx
+        simp only [holBind_tau, holLtreeTau] at hx
+        exact absurd hx.symm (itree_distinct.2.2 _ e f)
+    | vis e' g =>
+        obtain ⟨s, c, ws⟩ := e'
+        rw [vis_of_holFirstStep hs] at hx
+        simp only [holBind_vis] at hx
+        rw [(holLtreeSimps (γ₁ := γ) (γ₂ := γ) (γ₃ := γ) fs').2.2 s c ws
+          (fun a => holBind (g a) k)] at hx
+        cases hm : fs'.1 s fs'.2 c ws with
+        | ret fs'' ws' =>
+            simp only [hm] at hx
+            split_ifs at hx
+            · exact absurd hx.symm (itree_distinct.2.2 _ e f)
+            · exact absurd hx.symm (itree_distinct.2.2 _ e f)
+        | final outcome =>
+            simp only [hm] at hx
+            exact absurd hx.symm (itree_distinct.2.2 _ e f)
+
 end Flapjack

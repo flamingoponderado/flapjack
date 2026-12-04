@@ -5232,5 +5232,44 @@ class PropDefLeadingBinderTest(unittest.TestCase):
         self.assertEqual(code, 0, output)
 
 
+class HolChoiceInhabitantsRenderingTest(unittest.TestCase):
+    def test_accepts_inherited_comp_ffi_rendering(self):
+        check = CHECKER["hol_choice_inhabitants_errors"]
+        signature = (
+            "theorem holLtree_bind {σ : Type} {width : Nat} [NeZero width] [Nonempty σ]\n"
+            "    (fs : HolFst σ) (t : HolPtree width)\n"
+            "    (k : PanItreePayload width → HolPtree width) :\n"
+            "    holLtree fs (holBind t k) = holBind (holLtree fs t)\n"
+            "      (fun a => holLtree (fs.1, (holCompFfi fs t).2) (k a)) := by\n"
+            "  rfl\n"
+        )
+        self.assertEqual(check(signature, signature, ("σ",)), [])
+
+    def test_rejects_instance_without_choice_rendering(self):
+        check = CHECKER["hol_choice_inhabitants_errors"]
+        signature = (
+            "theorem plain {α : Type} [Nonempty α] (x : α) : x = x := by\n"
+            "  rfl\n"
+        )
+        self.assertEqual(
+            check(signature, signature, ("α",)),
+            ["hol_choice_inhabitants requires the declaration's own source to use a "
+             "reviewed choice rendering (Classical.epsilon, holCompFfi)"],
+        )
+
+    def test_rejects_unlisted_instance(self):
+        check = CHECKER["hol_choice_inhabitants_errors"]
+        signature = (
+            "theorem both {σ : Type} [Nonempty σ] {α : Type} [Nonempty α]\n"
+            "    (x : HolFst σ) (y : α) : Classical.epsilon (p := fun _ => True) = x := by\n"
+            "  rfl\n"
+        )
+        self.assertIn(
+            "the signature binds a Nonempty/Inhabited instance for α, which "
+            "hol_choice_inhabitants does not list",
+            check(signature, signature, ("σ",)),
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

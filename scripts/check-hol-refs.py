@@ -7196,20 +7196,18 @@ def main(argv: list[str]) -> int:
                     errors.extend(f"{where}: {error}" for error in make_ptr_existential_header_errors("\n".join(lines)))
                 if byte_array_ref:
                     errors.extend(f"{where}: {error}" for error in byte_array_existential_header_errors("\n".join(lines)))
-            choice_sites = {
-                ("cakeml/pancake/semantics/pan_itreeSemScript.sml", "comp_ffi_def"):
-                    "holCompFfi",
-                ("cakeml/pancake/semantics/pan_itreeSemScript.sml", "comp_ffi_simps"):
-                    "holCompFfiSimps",
-                ("cakeml/pancake/semantics/pan_itreePropsScript.sml", "comp_ffi_FUNPOW_Tau"):
-                    "holCompFfi_funpow",
+            choice_modules = {
+                "Flapjack/Pancake/Semantics/PanItree/CompFfi.lean",
+                "Flapjack/Pancake/Semantics/PanItree/Ltree.lean",
+                "Flapjack/Pancake/Semantics/PanItree/Trace.lean",
+                "Flapjack/Pancake/Semantics/PanItree/Equiv.lean",
             }
-            choice_ref = (hol_path, hol_name) in choice_sites
+            choice_signature = tagged_declaration_text(lines, number)
+            choice_ref = rel in choice_modules and any(
+                identifier_token_occurs(choice_signature, name)
+                for name in HOL_CHOICE_RENDERING_NAMES)
             if choice_ref or hol_choice_inhabitants:
                 if not (choice_ref and hol_choice_inhabitants == ("σ",) and
-                        (rel, find_lean_decl(lines, number - 1)) ==
-                        ("Flapjack/Pancake/Semantics/PanItree/CompFfi.lean",
-                         choice_sites.get((hol_path, hol_name))) and
                         hol_line is None and not (
                             list_fields or names_fields or boundary_fields or fmap_fields or fmap_result or
                             fmap_relation or fmap_equalities or fmap_parameters or fmap_existentials or dimension_width or

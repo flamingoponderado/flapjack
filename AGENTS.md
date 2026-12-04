@@ -1029,11 +1029,15 @@ binder with exactly one `Nonempty`/`Inhabited` instance, every such instance in
 the signature must be listed, and the declaration's own source must use
 `Classical.epsilon` or name a reviewed producer that does: the theorem
 `holCompFfiSimps` inherits the instance through the tagged `holCompFfi`. The
-qualifier is restricted to `comp_ffi_def` and `comp_ffi_simps`; widen it only
-after adding checker and source-review rules for the new carrier. It records
-only that rendering and authorises no other instance, hypothesis, conclusion,
-or statement change; source review must confirm the instance is used only
-through that rendering. Use manifest status `reviewed_hol_choice_inhabitants`;
+qualifier is restricted to declarations in the PanItree modules
+(`CompFfi.lean`, `Ltree.lean`, `Trace.lean`, `Equiv.lean`) whose own signature
+names a reviewed choice rendering (`Classical.epsilon` or `holCompFfi`); it may
+not combine with any representation qualifier, `words_as_type_indexed_bitvec`
+included, and the checker rejects every other module, name, or companion.
+Widen it only after adding checker and source-review rules for the new carrier.
+It records only that rendering and authorises no other instance, hypothesis,
+conclusion, or statement change; source review must confirm the instance is used
+only through that rendering. Use manifest status `reviewed_hol_choice_inhabitants`;
 it can never be `reviewed_exact`. `check_hol_ref_export.py` compares the
 manifest field with the elaborated attribute in both directions.
 

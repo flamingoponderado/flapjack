@@ -10096,6 +10096,18 @@
   "reviewer": "source comparison with the typed capture comp_ffi_FUNPOW_Tau_typed (pan_itree_props_typed_probe.out): HOL states comp_ffi fs (FUNPOW Tau n t) = comp_ffi fs t, with fs, t and n universal. Lean keeps that binder order and renders FUNPOW Tau n as (tau^[n]) t (Function.iterate), the same rendering used by the ported itreeTau lemmas. The statement names holCompFfi, the tagged producer whose own source uses Classical.epsilon, so the [Nonempty \u03c3] instance is inherited through that reviewed choice rendering; hol_choice_inhabitants records it. Proof: induction on n, using comp_ffi_simps' Tau equation."
 },
 {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "ltree_bind",
+  "hol_line": 55,
+  "lean_path": "Flapjack/Pancake/Semantics/PanItree/CompFfi.lean",
+  "lean_name": "holLtree_bind",
+  "statement_status": "reviewed_hol_choice_inhabitants",
+  "hol_choice_inhabitants": [
+    "\u03c3"
+  ],
+  "reviewer": "source comparison with the typed capture ltree_bind_typed (pan_itree_props_typed_probe.out): HOL states ltree (fs :\u03b2 fst) (itree_bind (t :\u03b4 ptree) (k :(ffi_outcome + word8 list) + \u03b4 result option # \u03b4 bstate -> \u03b4 ptree)) = itree_bind (ltree fs t) (ltree (FST fs,SND (comp_ffi fs t)) \u2218 k), with fs, t and k universal and the result at (\u03b1, \u03b3, payload) itree. Lean keeps the binder order fs, t, k (k : PanItreePayload width \u2192 HolPtree width), renders itree_bind as holBind, FST/SND as the HolFst projections, comp_ffi as holCompFfi and \u2218 as function composition, and keeps the answer type free as \u03b3; HolFst, HolPtree and PanItreePayload are the untagged abbrevs of pan_itreeSemScript.sml:610 and 607. HOL's event type is a free type variable because ltree never emits a Vis; the Lean carrier fixes it at ev, the same rendering already recorded for ltree_def and ltree_simps (every use is at the ptree types). The statement names holCompFfi, the tagged producer whose own source uses Classical.epsilon, so the [Nonempty \u03c3] instance is inherited through that reviewed choice rendering; hol_choice_inhabitants records it. Proof: holStrongBisimulation with the state-generalised relation \u2203 fs' t', x = ltree fs' (bind t' k) \u2227 y = bind (ltree fs' t') (ltree (FST fs',SND (comp_ffi fs' t')) \u2218 k), which generalises HOL's singleton CURRY set over the oracle state that the Vis steps continue at. HOL's proof is 25 lines; the Lean proof spells out the same case splits, about 3.8x HOL's proof length (the reviewed TOKENS-style allowance for faithful explicit case splits)."
+},
+{
   "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
   "hol_name": "has_old_ptr_def",
   "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Simulation.lean",
