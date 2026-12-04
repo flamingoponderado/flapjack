@@ -557,4 +557,97 @@ theorem gcMoveData_inv {α β : Type} (conf : Config β) (s1 s2 : GcState α β)
       simp at ok
     | dataElement roots len payload => exact False.elim (notData roots len payload rfl)
 
+/-- HOL `roots_ok_APPEND`, a local helper: a root list whose concatenation is
+valid is valid on both halves. -/
+theorem rootsOk_append {α β γ : Type} (left right : List (HeapAddress α))
+    (heap : List (HeapElement β γ)) :
+    rootsOk (left ++ right) heap → rootsOk left heap ∧ rootsOk right heap := by
+  intro h
+  constructor
+  · intro ptr value member
+    exact h ptr value (List.mem_append_left _ member)
+  · intro ptr value member
+    exact h ptr value (List.mem_append_right _ member)
+
+/-- HOL `roots_ok_CONS`, a local helper: the tail of a valid root list is
+valid. -/
+theorem rootsOk_cons {α β γ : Type} (head : HeapAddress α) (tail : List (HeapAddress α))
+    (heap : List (HeapElement β γ)) :
+    rootsOk (head :: tail) heap → rootsOk tail heap := by
+  intro h ptr value member
+  exact h ptr value (List.mem_cons_of_mem _ member)
+
+/-- HOL `heap_segment_length`, a local helper: splitting at the two heap-length
+boundaries returns the three original heaps. -/
+theorem heapSegment_length {α β : Type} (h1 h2 h3 : List (HeapElement α β)) :
+    heapSegment (heapLength h1, heapLength h1 + heapLength h2) (h1 ++ h2 ++ h3) =
+      some (h1, h2, h3) := by
+  simp only [heapSegment]
+  rw [List.append_assoc, heapSplit_length]
+  simp [heapSplit_length]
+
+/-- HOL `APPEND_LENGTH_IMP`, a local helper: concatenations of equal length
+have equal halves. -/
+theorem appendLengthImp {α : Type} (a b c d : List α)
+    (h : a ++ b = c ++ d ∧ a.length = c.length) : a = c ∧ b = d := by
+  obtain ⟨heq, hlen⟩ := h
+  have htake : a = c := by
+    have h1 : List.take a.length (a ++ b) = a := List.take_left
+    rw [heq, List.take_append_of_le_length (by omega)] at h1
+    rw [hlen, List.take_length] at h1
+    exact h1.symm
+  subst htake
+  exact ⟨rfl, List.append_cancel_left heq⟩
+
+/-- HOL `ADDR_MAP_ID`, a local helper: an address renaming that fixes every
+pointer in the list leaves the list unchanged. -/
+theorem addrMap_id {α : Type} (f : Nat → Nat) (xs : List (HeapAddress α))
+    (h : ∀ x u, .pointer x u ∈ xs → x = f x) : xs = addrMap f xs := by
+  induction xs with
+  | nil => rfl
+  | cons head tail ih =>
+      have htail : ∀ x u, .pointer x u ∈ tail → x = f x :=
+        fun x u hx => h x u (List.mem_cons_of_mem _ hx)
+      cases head with
+      | data value =>
+          show .data value :: tail = addrMap f (.data value :: tail)
+          rw [addrMap]
+          exact congrArg (List.cons (.data value)) (ih htail)
+      | pointer address value =>
+          have haddr : address = f address := h address value (List.mem_cons_self ..)
+          have hstep : addrMap f (.pointer address value :: tail) =
+              .pointer (f address) value :: addrMap f tail := rfl
+          show .pointer address value :: tail = addrMap f (.pointer address value :: tail)
+          rw [hstep, ← haddr]
+          exact congrArg (List.cons (.pointer address value)) (ih htail)
+
+/-- HOL `heap_lookup_GT_FALSE`, a local helper: a lookup past the heap length
+cannot return a data element. -/
+theorem heapLookup_gt_false {α β : Type} (xs : List (HeapElement α β)) (n : Nat)
+    (h : ¬ n < heapLength xs) : ¬ isSomeDataElement (heapLookup n xs) := by
+  induction xs generalizing n with
+  | nil =>
+      intro hsome
+      obtain ⟨xs', len', data', heq⟩ := hsome
+      simp [heapLookup] at heq
+  | cons head tail ih =>
+      intro hsome
+      have hlen : heapLength (head :: tail) = elLength head + heapLength tail := by
+        simp [heapLength]
+      by_cases hzero : n = 0
+      · subst hzero
+        rw [heapLookup] at hsome
+        obtain ⟨xs', len', data', heq⟩ := hsome
+        have hpos : 0 < elLength head := Nat.pos_of_ne_zero (elLength_not_zero head)
+        omega
+      · by_cases hlt : n < elLength head
+        · rw [heapLookup] at hsome
+          simp only [if_neg hzero, if_pos hlt] at hsome
+          obtain ⟨xs', len', data', heq⟩ := hsome
+          simp at heq
+        · rw [heapLookup] at hsome
+          simp only [if_neg hzero, if_neg hlt] at hsome
+          refine ih (n - elLength head) ?_ hsome
+          omega
+
 end Flapjack.Compiler.Backend.GenGcPartial
