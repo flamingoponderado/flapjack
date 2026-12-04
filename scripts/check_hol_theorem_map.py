@@ -2155,6 +2155,10 @@ def validate_inventory(
                     "Flapjack/Pancake/Semantics/PanItree/CompFfi.lean", "holCompFfi")
             simps_site = ("cakeml/pancake/semantics/pan_itreeSemScript.sml", "comp_ffi_simps",
                           "Flapjack/Pancake/Semantics/PanItree/CompFfi.lean", "holCompFfiSimps")
+            funpow_site = ("cakeml/pancake/semantics/pan_itreePropsScript.sml",
+                           "comp_ffi_FUNPOW_Tau",
+                           "Flapjack/Pancake/Semantics/PanItree/CompFfi.lean",
+                           "holCompFfi_funpow")
             other_representation = bool(
                 list_fields or names_fields or boundary_fields or fmap_fields or fmap_result
                 or fmap_relation or fmap_equalities or words_bitvec or fmap_parameters
@@ -2164,7 +2168,7 @@ def validate_inventory(
                 or fmap_universals or generalise_map or generalise_length or infer_subst_submap
                 or total_function_inhabitants
             )
-            if ((hol_path, hol_name, key[0], key[1]) not in (site, simps_site) or
+            if ((hol_path, hol_name, key[0], key[1]) not in (site, simps_site, funpow_site) or
                     hol_choice_inhabitants != ("σ",) or other_representation or
                     status != "reviewed_hol_choice_inhabitants"):
                 errors.append(f"{key[0]}:{key[1]}: invalid choice-inhabitant site or status")

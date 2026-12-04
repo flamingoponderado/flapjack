@@ -281,4 +281,16 @@ theorem holCompFfiSimps {σ : Type} {width : Nat} [NeZero width] [Nonempty σ]
     | final outcome =>
         simp only []
 
+/-- HOL `comp_ffi_FUNPOW_Tau` (`pan_itreePropsScript.sml:48`): running the loop
+    on a `Tau` iterate is the same as running it on the base tree. -/
+@[hol "cakeml/pancake/semantics/pan_itreePropsScript.sml" "comp_ffi_FUNPOW_Tau"
+  (hol_choice_inhabitants := [σ])]
+theorem holCompFfi_funpow {σ : Type} {width : Nat} [NeZero width] [Nonempty σ]
+    (fs : HolFst σ) (t : HolPtree width) (n : Nat) :
+    holCompFfi fs ((tau^[n]) t) = holCompFfi fs t := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [Function.iterate_succ_apply', (holCompFfiSimps fs).2.1, ih]
+
 end Flapjack

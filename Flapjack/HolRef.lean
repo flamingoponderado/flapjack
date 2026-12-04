@@ -941,9 +941,12 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
           holUnusedExistentialInhabitants == #["β._unused"] && ref.wordsAsTypeIndexedBitvec do
         throwError "@[hol]: unused witness qualifier requires a reviewed reference and its exact qualifiers"
     if !holChoiceInhabitants.isEmpty then
-      unless path == "cakeml/pancake/semantics/pan_itreeSemScript.sml" &&
-          (name == "comp_ffi_def" || name == "comp_ffi_simps") &&
-          line?.isNone && qualifiers.size == 1 &&
+      let choiceSites :=
+        (path == "cakeml/pancake/semantics/pan_itreeSemScript.sml" &&
+          (name == "comp_ffi_def" || name == "comp_ffi_simps")) ||
+        (path == "cakeml/pancake/semantics/pan_itreePropsScript.sml" &&
+          name == "comp_ffi_FUNPOW_Tau")
+      unless choiceSites && line?.isNone && qualifiers.size == 1 &&
           holChoiceInhabitants == #["σ"] do
         throwError "@[hol]: choice-inhabitant qualifier requires its reviewed reference"
     if !crossCarrier.isEmpty then

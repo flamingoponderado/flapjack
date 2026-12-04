@@ -10084,6 +10084,18 @@
   "reviewer": "source comparison with the typed captures ext_def_typed / bst_def_typed (pan_itree_defs_typed_probe.out).  The cross_carrier qualifier records that the four translated |-> fields locals, globals, code and eshapes are copied between the two reviewed carriers PanBStateFiniteExact and PanSemStateFiniteExact, which both declare them; each field's type is the canonical HolFiniteMapExact translation in both carriers. HOL's bst drops the clock and FFI state from a panSem state and keeps every other field; the Lean record keeps exactly those fields.  The same-module witness holFmapAsFiniteSupportCrossCarrierWitness_bstHOL states that re-extending the dropped state with its own clock and FFI state returns the original panSem state.  HOL's type-indexed 'a word dimension is the positive-width BitVec translation with [NeZero width].  Definition only, no proof."
 },
 {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "comp_ffi_FUNPOW_Tau",
+  "hol_line": 48,
+  "lean_path": "Flapjack/Pancake/Semantics/PanItree/CompFfi.lean",
+  "lean_name": "holCompFfi_funpow",
+  "statement_status": "reviewed_hol_choice_inhabitants",
+  "hol_choice_inhabitants": [
+    "\u03c3"
+  ],
+  "reviewer": "source comparison with the typed capture comp_ffi_FUNPOW_Tau_typed (pan_itree_props_typed_probe.out): HOL states comp_ffi fs (FUNPOW Tau n t) = comp_ffi fs t, with fs, t and n universal. Lean keeps that binder order and renders FUNPOW Tau n as (tau^[n]) t (Function.iterate), the same rendering used by the ported itreeTau lemmas. The statement names holCompFfi, the tagged producer whose own source uses Classical.epsilon, so the [Nonempty \u03c3] instance is inherited through that reviewed choice rendering; hol_choice_inhabitants records it. Proof: induction on n, using comp_ffi_simps' Tau equation."
+},
+{
   "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
   "hol_name": "has_old_ptr_def",
   "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Simulation.lean",
