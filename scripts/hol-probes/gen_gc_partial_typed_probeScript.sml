@@ -95,3 +95,4 @@ val _ = emit "gc_move_list_inv_typed" "gc_move_list_inv";
 val _ = emit "gc_move_ref_list_inv_typed" "gc_move_ref_list_inv";
 val _ = emit "gc_move_data_inv_typed" "gc_move_data_inv";
 val _ = emit "partial_gc_IMP_typed" "partial_gc_IMP";
+val _ = emit "f_old_ptrs_finite_open_typed" "f_old_ptrs_finite_open";

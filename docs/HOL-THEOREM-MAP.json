@@ -9731,6 +9731,15 @@
 },
 {
   "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
+  "hol_name": "f_old_ptrs_finite_open",
+  "hol_line": 1315,
+  "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Simulation.lean",
+  "lean_name": "fOldPtrs_finite_open",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Independent comparison with the typed capture f_old_ptrs_finite_open_typed: \u2200(heap :(\u03b1, \u03b2) heap_element list) (conf :\u03b3 gen_gc_partial_conf). FINITE {a | isSomeDataElement (heap_lookup a heap) \u2227 (a < conf.gen_start \u2228 conf.refs_start \u2264 a)}. HOL derives the declaration from f_old_ptrs_finite by rewriting f_old_ptrs_def, so the Lean statement spells the same unfolded set-builder over the reviewed heapLookup/isSomeDataElement renderings and its proof rewrites the tagged fOldPtrs definition into fOldPtrs_finite."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
   "hol_name": "heap_ok_simulation",
   "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Simulation.lean",
   "lean_name": "heapOk_simulation",

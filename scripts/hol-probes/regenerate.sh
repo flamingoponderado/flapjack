@@ -11164,6 +11164,7 @@ run_probe gen_gc_partial_typed_probeScript.sml gen_gc_partial_typed_probe.out \
   gc_move_data_ok_prime_typed gc_move_ref_list_heap_length_prime_typed \
   gc_move_inv_typed gc_move_list_inv_typed \
   gc_move_ref_list_inv_typed gc_move_data_inv_typed partial_gc_IMP_typed \
+  f_old_ptrs_finite_open_typed \
   "$cake_dir/compiler/backend/gc/gen_gc_partialScript.sml" \
   "$cake_dir/compiler/backend/gc"
 
