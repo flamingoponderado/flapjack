@@ -1208,4 +1208,165 @@ inductive RootsRefs {α β : Type} : List (HeapElement α β) → List (HeapAddr
       (a : α) (n : Nat) :
       RootsRefs refs roots → RootsRefs (.forwardPointer p a n :: refs) roots
 
+/-- HOL `LENGTH_ADDR_MAP` ([local]): renaming addresses preserves the root count. -/
+theorem length_addrMap {α : Type} (f : Nat → Nat) (xs : List (HeapAddress α)) :
+    (addrMap f xs).length = xs.length := by
+  induction xs with
+  | nil => rfl
+  | cons head tail ih =>
+      cases head <;> simp [addrMap, ih]
+
+/-- HOL `ptr_Real_lemma` ([local]): an in-generation pointer is translated to the shifted
+address and the real value. -/
+theorem ptr_real_lemma {α β : Type} (conf : Config β) (ptr : Nat) (u : α)
+    (ys : List (HeapAddress α)) (member : .pointer ptr u ∈ ys) (low : conf.genStart ≤ ptr)
+    (high : ptr < conf.refsStart) :
+    .pointer (ptr - conf.genStart) (.real u) ∈ ys.map (toGenHeapAddress conf) := by
+  have hmap : toGenHeapAddress conf (.pointer ptr u) =
+      .pointer (ptr - conf.genStart) (.real u) := by
+    simp only [toGenHeapAddress]
+    rw [if_neg (Nat.not_lt.mpr low), if_neg (Nat.not_le.mpr high)]
+  exact List.mem_map.mpr ⟨.pointer ptr u, member, hmap⟩
+
+/-- HOL `MEM_to_gen_roots_IMP_MEM` ([local]): a pointer in the translated roots comes from
+an in-generation pointer of the source roots. -/
+theorem mem_toGenRoots_imp_mem {α β : Type} (conf : Config β) (ptr : Nat)
+    (u : DataSort (HeapAddress α) α) (roots : List (HeapAddress α))
+    (member : .pointer ptr u ∈ toGenRoots conf roots) :
+    ∃ ptr' u', .pointer ptr' u' ∈ roots ∧ ptr = ptr' - conf.genStart ∧ u = .real u' ∧
+      conf.genStart ≤ ptr' ∧ ptr' < conf.refsStart := by
+  obtain ⟨a, aMem, aEq⟩ := List.mem_map.mp member
+  cases a with
+  | data d => simp [toGenHeapAddress] at aEq
+  | pointer ptr' u' =>
+      simp only [toGenHeapAddress] at aEq
+      by_cases hlow : ptr' < conf.genStart
+      · rw [if_pos hlow] at aEq
+        simp at aEq
+      · by_cases hhigh : conf.refsStart ≤ ptr'
+        · rw [if_neg hlow, if_pos hhigh] at aEq
+          simp at aEq
+        · rw [if_neg hlow, if_neg hhigh] at aEq
+          injection aEq with hptr hu
+          have hgen : conf.genStart ≤ ptr' := by omega
+          have hhigh' : ptr' < conf.refsStart := by omega
+          exact ⟨ptr', u', aMem, hptr.symm, hu.symm, hgen, hhigh'⟩
+
+/-- HOL `MEM_refs_to_roots_IMP_MEM` ([local]): a pointer in the extracted reference roots
+comes from a pointer list of some reference data element. -/
+theorem mem_refsToRoots_imp_mem {α β : Type} (conf : Config β) (ptr : Nat)
+    (u : DataSort (HeapAddress α) α) (heapRefs : List (HeapElement α β))
+    (member : .pointer ptr u ∈ refsToRoots conf heapRefs) :
+    ∃ xs l d ptr' u', .dataElement xs l d ∈ heapRefs ∧ .pointer ptr' u' ∈ xs ∧
+      ptr = ptr' - conf.genStart ∧ u = .real u' ∧ conf.genStart ≤ ptr' ∧
+      ptr' < conf.refsStart := by
+  induction heapRefs with
+  | nil => simp [refsToRoots] at member
+  | cons head tail ih =>
+      cases head with
+      | unused n =>
+          simp only [refsToRoots] at member
+          obtain ⟨xs, l, d, ptr', u', dMem, pMem, hptr, hu, hgen, hhigh⟩ := ih member
+          exact ⟨xs, l, d, ptr', u', by simp [dMem], pMem, hptr, hu, hgen, hhigh⟩
+      | forwardPointer p a len =>
+          simp only [refsToRoots] at member
+          obtain ⟨xs, l, d, ptr', u', dMem, pMem, hptr, hu, hgen, hhigh⟩ := ih member
+          exact ⟨xs, l, d, ptr', u', by simp [dMem], pMem, hptr, hu, hgen, hhigh⟩
+      | dataElement ptrs len payload =>
+          simp only [refsToRoots] at member
+          rcases List.mem_append.mp member with hhead | htail
+          · obtain ⟨a, aMem, aEq⟩ := List.mem_map.mp hhead
+            cases a with
+            | data d => simp [toGenHeapAddress] at aEq
+            | pointer ptr' u' =>
+                simp only [toGenHeapAddress] at aEq
+                by_cases hlow : ptr' < conf.genStart
+                · rw [if_pos hlow] at aEq
+                  simp at aEq
+                · by_cases hhigh : conf.refsStart ≤ ptr'
+                  · rw [if_neg hlow, if_pos hhigh] at aEq
+                    simp at aEq
+                  · rw [if_neg hlow, if_neg hhigh] at aEq
+                    injection aEq with hptr hu
+                    have hgen : conf.genStart ≤ ptr' := by omega
+                    have hhigh' : ptr' < conf.refsStart := by omega
+                    exact ⟨ptrs, len, payload, ptr', u', by simp, aMem, hptr.symm, hu.symm, hgen,
+                      hhigh'⟩
+          · obtain ⟨xs, l, d, ptr', u', dMem, pMem, hptr, hu, hgen, hhigh⟩ := ih htail
+            exact ⟨xs, l, d, ptr', u', by simp [dMem], pMem, hptr, hu, hgen, hhigh⟩
+
+/-- HOL `gc_move_ref_list_isSomeDataElement` ([local]): the lookup-preservation conjunct of
+`gc_move_ref_list_IMP`, stated separately. -/
+theorem gcMoveRefList_isSomeDataElement {α β γ : Type} (conf : Config γ)
+    (refs : List (HeapElement α β)) (ptr : Nat) (state : GcState α γ) (state1 : GcState α γ)
+    (refs1 : List (HeapElement α β)) (run : gcMoveRefList conf state refs = (refs1, state1))
+    (someData : isSomeDataElement (heapLookup ptr refs)) :
+    isSomeDataElement (heapLookup ptr refs1) :=
+  (gcMoveRefList_IMP conf state refs state1 refs1 run).2.2.2.2 ptr someData
+
+/-- Flapjack helper: the free-space expansion never contains a data element. -/
+theorem not_isSomeData_heapExpand {α β : Type} (n k : Nat) :
+    ¬ isSomeDataElement (heapLookup k (heapExpand (α := α) (β := β) n)) := by
+  intro h
+  obtain ⟨xs, len, d, hd⟩ := h
+  cases n with
+  | zero => simp [heapExpand, heapLookup] at hd
+  | succ m =>
+      have hexp : heapExpand (α := α) (β := β) (m + 1) = [.unused m] := by
+        simp [heapExpand]
+      rw [hexp] at hd
+      by_cases hk : k = 0
+      · rw [hk] at hd
+        simp [heapLookup] at hd
+      · simp [heapLookup, hk] at hd
+
+/-- HOL `isSomeData_to_gen_heap_IMP_isSomeData` ([local]): a data element found in the
+translated heap prefix is found in the source prefix. -/
+theorem isSomeData_toGenHeap_imp_isSomeData {α β γ : Type} (conf : Config γ)
+    (heap : List (HeapElement α β)) (state1 : GcState α γ) (ptr : Nat)
+    (someData : isSomeDataElement
+      (heapLookup ptr (toGenHeapList conf heap ++ heapExpand state1.n))) :
+    isSomeDataElement (heapLookup ptr (heap ++ heapExpand state1.n)) := by
+  have hlen : heapLength (toGenHeapList conf heap) = heapLength heap :=
+    heapLength_toGenHeapList conf heap
+  rw [GenGc.heapLookup_append] at someData
+  rw [GenGc.heapLookup_append]
+  by_cases hinside : ptr < heapLength heap
+  · rw [if_pos hinside]
+    have hinsideT : ptr < heapLength (toGenHeapList conf heap) := by
+      rw [hlen]
+      exact hinside
+    rw [if_pos hinsideT] at someData
+    simpa [toGenHeapList] using (isSomeDataElement_toGenHeapElement conf heap ptr).mp someData
+  · rw [if_neg hinside]
+    have houtsideT : ¬ ptr < heapLength (toGenHeapList conf heap) := by
+      rw [hlen]
+      exact hinside
+    rw [if_neg houtsideT] at someData
+    rw [hlen] at someData
+    exact absurd someData (not_isSomeData_heapExpand state1.n (ptr - heapLength heap))
+
+/-- HOL `partial_gc_refs_isSomeDataElement_isSomeDataElement` ([local]): the lookup-preservation
+conjunct of `partial_gc_IMP`, stated separately. -/
+theorem partialGc_refs_isSomeDataElement {α β : Type} (conf : Config β)
+    (roots roots1 : List (HeapAddress α)) (ptr : Nat) (heap : List (HeapElement α β))
+    (state1 : GcState α β) (heapCurrent heapRefs : List (HeapElement α β))
+    (run : partialGc conf (roots, heap) = (roots1, state1))
+    (segment : heapSegment (conf.genStart, conf.refsStart) heap =
+      some (state1.old, heapCurrent, heapRefs))
+    (someData : isSomeDataElement (heapLookup ptr heapRefs)) :
+    isSomeDataElement (heapLookup ptr state1.r1) :=
+  (partialGc_IMP conf roots roots1 heap state1.old heapCurrent heapRefs state1 run segment).2.2.2
+    ptr someData
+
+/-- HOL `new_f_old_parts` ([local]): outside the collected generation the forwarding map
+returns the address unchanged. -/
+theorem newForwardMap_oldParts {α β γ : Type} (f : HolFiniteMapExact Nat Nat) (conf : Config γ)
+    (heap : List (HeapElement α β)) (n : Nat)
+    (defined : (newForwardMap f conf heap).lookup n ≠ none)
+    (valid : ∀ i, f.lookup i ≠ none → isSomeDataElement (heapLookup (i + conf.genStart) heap))
+    (outside : n < conf.genStart ∨ conf.refsStart ≤ n) :
+    (newForwardMap f conf heap).lookup n = some n := by
+  rw [newForwardMap_fapply f conf heap n defined valid, if_pos outside]
+
 end Flapjack.Compiler.Backend.GenGcPartial
