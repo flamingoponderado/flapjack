@@ -1147,4 +1147,65 @@ theorem gcMoveRefList_IMP {α β γ : Type} (conf : Config γ) (state : GcState 
               rw [heapLookup_dataElement_step pointers1 len payload tail1 ptr hzero hinside]
               exact tailLookup _ hsome
 
+/-- HOL `partial_gc_IMP` ([local]): a successful partial collection records the old
+segment, preserves the reference-list size and the root count, and keeps every
+data-element lookup of the reference segment. -/
+theorem partialGc_IMP {α β : Type} (conf : Config β) (roots roots1 : List (HeapAddress α))
+    (heap heapOld heapCurrent heapRefs : List (HeapElement α β)) (state1 : GcState α β)
+    (run : partialGc conf (roots, heap) = (roots1, state1))
+    (segment : heapSegment (conf.genStart, conf.refsStart) heap =
+      some (heapOld, heapCurrent, heapRefs)) :
+    state1.old = heapOld ∧ heapLength state1.r1 = heapLength heapRefs ∧
+      roots.length = roots1.length ∧
+      (∀ ptr, isSomeDataElement (heapLookup ptr heapRefs) →
+        isSomeDataElement (heapLookup ptr state1.r1)) := by
+  obtain ⟨oldEq, related⟩ :=
+    partialGc_regions conf roots roots1 heap heapOld heapCurrent heapRefs state1 segment run
+  have hmapGen : ∀ left right : List (HeapElement α β),
+      List.Forall₂ (similarData conf) left right → left.map elLength = right.map elLength := by
+    intro left
+    induction left with
+    | nil =>
+        intro right hr
+        cases hr with
+        | nil => rfl
+    | cons head tail ihl =>
+        intro right hr
+        cases hr with
+        | cons hrel htail =>
+            simp only [List.map_cons]
+            rw [similarData_elLength conf _ _ hrel, ihl _ htail]
+  have hmap := hmapGen heapRefs state1.r1 related
+  have hlen : heapLength heapRefs = heapLength state1.r1 := by
+    simp only [heapLength, hmap]
+  refine ⟨oldEq, hlen.symm, ?_, ?_⟩
+  · exact (partialGc_length conf roots roots1 heap state1 run).symm
+  · intro ptr hsome
+    obtain ⟨xs, len, payload, found⟩ := hsome
+    obtain ⟨ys, foundRight⟩ :=
+      heapLookup_similarShape conf heapRefs state1.r1 ptr xs len payload related found
+    exact ⟨ys, len, payload, foundRight⟩
+
+/-- HOL `RootsRefs` (`Inductive` block in `gen_gc_partialScript.sml`): a reference heap
+paired with the roots it exposes. Ported without a typed capture and without an `@[hol]`
+tag; the probe fixture still needs the six rule types emitted. -/
+inductive RootsRefs {α β : Type} : List (HeapElement α β) → List (HeapAddress α) → Prop where
+  | nil : RootsRefs [] []
+  | pointer (ptrs : List (HeapAddress α)) (m : Nat) (b : β) (refs : List (HeapElement α β))
+      (roots : List (HeapAddress α)) (ptr : Nat) (a : α) :
+      RootsRefs (.dataElement ptrs m b :: refs) roots →
+      RootsRefs (.dataElement (.pointer ptr a :: ptrs) m b :: refs) (.pointer ptr a :: roots)
+  | data (ptrs : List (HeapAddress α)) (m : Nat) (b : β) (refs : List (HeapElement α β))
+      (roots : List (HeapAddress α)) (a : α) :
+      RootsRefs (.dataElement ptrs m b :: refs) roots →
+      RootsRefs (.dataElement (.data a :: ptrs) m b :: refs) (.data a :: roots)
+  | emptyDataElement (refs : List (HeapElement α β)) (roots : List (HeapAddress α)) (m : Nat)
+      (b : β) :
+      RootsRefs refs roots → RootsRefs (.dataElement [] m b :: refs) roots
+  | unused (refs : List (HeapElement α β)) (roots : List (HeapAddress α)) (n : Nat) :
+      RootsRefs refs roots → RootsRefs (.unused n :: refs) roots
+  | forwardPointer (refs : List (HeapElement α β)) (roots : List (HeapAddress α)) (p : Nat)
+      (a : α) (n : Nat) :
+      RootsRefs refs roots → RootsRefs (.forwardPointer p a n :: refs) roots
+
 end Flapjack.Compiler.Backend.GenGcPartial
