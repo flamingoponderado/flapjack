@@ -825,4 +825,41 @@ theorem gcForwardPtr_data_pres {α β : Type} (xs : List (HeapAddress α)) (l : 
             simp only [ih']
             tauto
 
+/-- HOL `FILTER_isForward_to_gen` ([local]): if the translated heap list has no forwarding
+pointers then neither does the source list. -/
+theorem filter_isForward_toGen {α β γ : Type} (conf : Config γ) (xs : List (HeapElement α β))
+    (h : (toGenHeapList conf xs).filter isForwardPointer = []) :
+    xs.filter isForwardPointer = [] := by
+  induction xs with
+  | nil => rfl
+  | cons head tail ih =>
+      cases head with
+      | unused n =>
+          have h' : (toGenHeapList conf tail).filter isForwardPointer = [] := by
+            simpa [toGenHeapList, toGenHeapElement, isForwardPointer] using h
+          simpa [toGenHeapList, toGenHeapElement, isForwardPointer] using ih h'
+      | forwardPointer ptr a len =>
+          simp [toGenHeapList, toGenHeapElement, isForwardPointer] at h
+      | dataElement ptrs len payload =>
+          have h' : (toGenHeapList conf tail).filter isForwardPointer = [] := by
+            simpa [toGenHeapList, toGenHeapElement, isForwardPointer] using h
+          simpa [toGenHeapList, toGenHeapElement, isForwardPointer] using ih h'
+
+/-- HOL `isSomeData_to_gen_heap_IMP` ([local]): a data element found in the translated heap
+list is also found in the source heap. -/
+theorem isSomeData_toGenHeap_imp {α β γ : Type} (xs : List (HeapElement α β)) (ptr : Nat)
+    (conf : Config γ) (ys : List (HeapAddress (DataSort (HeapAddress α) α))) (l : Nat) (d : β)
+    (h : heapLookup ptr (toGenHeapList conf xs) = some (.dataElement ys l d)) :
+    isSomeDataElement (heapLookup ptr xs) := by
+  have h' : isSomeDataElement (heapLookup ptr (toGenHeapList conf xs)) := ⟨ys, l, d, h⟩
+  simpa [toGenHeapList] using (isSomeDataElement_toGenHeapElement conf xs ptr).mp h'
+
+/-- HOL `to_gen_heap_element_isSomeData` ([local]): the translated heap list finds a data
+element only where the source heap does. -/
+theorem toGenHeapElement_isSomeData {α β γ : Type} (conf : Config γ)
+    (xs : List (HeapElement α β)) (n : Nat)
+    (h : isSomeDataElement (heapLookup n (toGenHeapList conf xs))) :
+    isSomeDataElement (heapLookup n xs) := by
+  simpa [toGenHeapList] using (isSomeDataElement_toGenHeapElement conf xs n).mp h
+
 end Flapjack.Compiler.Backend.GenGcPartial
