@@ -756,4 +756,73 @@ theorem toGenHeapAddress_11 {α β : Type} (conf : Config β) (x y : HeapAddress
                   injection hreal with hval
                   rw [hptr_eq, hval]
 
+/-- HOL `gc_move_list_APPEND` ([local]): moving a concatenated root list splits into the two
+successive moves, with the results concatenated. -/
+theorem gcMoveList_append {α β : Type} (conf : Config β) (state0 : GcState α β)
+    (xs ys : List (HeapAddress α)) (roots' : List (HeapAddress α)) (state' : GcState α β)
+    (h : gcMoveList conf state0 (xs ++ ys) = (roots', state')) :
+    ∃ roots1 roots2 state1,
+      gcMoveList conf state0 xs = (roots1, state1) ∧
+      gcMoveList conf state1 ys = (roots2, state') ∧
+      roots' = roots1 ++ roots2 := by
+  induction xs generalizing state0 roots' state' with
+  | nil => exact ⟨[], roots', state0, rfl, h, by simp⟩
+  | cons root roots ih =>
+      rw [List.cons_append] at h
+      simp only [gcMoveList] at h
+      rcases h1 : gcMove conf state0 root with ⟨root1, state1⟩
+      rw [h1] at h
+      dsimp only at h
+      rcases h2 : gcMoveList conf state1 (roots ++ ys) with ⟨roots2, state2⟩
+      rw [h2] at h
+      dsimp only at h
+      simp only [Prod.mk.injEq] at h
+      rcases h with ⟨hr, hs⟩
+      rw [← hr, ← hs]
+      obtain ⟨roots1, roots2', state1', h3, h4, h5⟩ := ih state1 roots2 state2 h2
+      refine ⟨root1 :: roots1, roots2', state1', ?_, h4, ?_⟩
+      · simp [gcMoveList, h1, h3]
+      · rw [h5]
+        rfl
+
+/-- HOL `gc_forward_ptr_data_pres` ([local]): forwarding preserves data-element membership, up
+to the element found at the forwarded offset. -/
+theorem gcForwardPtr_data_pres {α β : Type} (xs : List (HeapAddress α)) (l : Nat) (dd : β)
+    (x : List (HeapElement α β)) (a : Nat) (ptr : Nat) (d : α) (ok : Bool)
+    (x' : List (HeapElement α β)) (ok' : Bool)
+    (h : gcForwardPtr a x ptr d ok = (x', ok')) :
+    (HeapElement.dataElement xs l dd ∈ x ↔
+      HeapElement.dataElement xs l dd ∈ x' ∨ heapLookup a x = some (.dataElement xs l dd)) := by
+  induction x generalizing a ptr d ok x' ok' with
+  | nil =>
+      simp only [gcForwardPtr] at h
+      obtain ⟨rfl, rfl⟩ := h
+      simp [heapLookup]
+  | cons head tail ih =>
+      by_cases hzero : a = 0
+      · simp only [gcForwardPtr, if_pos hzero] at h
+        obtain ⟨rfl, rfl⟩ := h
+        rw [heapLookup]
+        simp only [hzero, if_true, List.mem_cons, Option.some.injEq, reduceCtorEq, false_or,
+          eq_comm]
+        exact or_comm
+      · by_cases hlt : a < elLength head
+        · simp only [gcForwardPtr, if_neg hzero, if_pos hlt] at h
+          obtain ⟨rfl, rfl⟩ := h
+          rw [heapLookup]
+          simp [hzero, hlt]
+        · simp only [gcForwardPtr, if_neg hzero, if_neg hlt] at h
+          cases hrec : gcForwardPtr (a - elLength head) tail ptr d ok with
+          | mk ys ok1 =>
+            rw [hrec] at h
+            dsimp only at h
+            simp only [Prod.mk.injEq] at h
+            rcases h with ⟨hx, hok⟩
+            rw [← hx]
+            rw [heapLookup]
+            simp only [hzero, if_false, hlt, List.mem_cons]
+            have ih' := ih (a - elLength head) ptr d ok ys ok1 hrec
+            simp only [ih']
+            tauto
+
 end Flapjack.Compiler.Backend.GenGcPartial
