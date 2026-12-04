@@ -342,6 +342,13 @@ theorem build_prefix_lub_intro {ls : HolLList α → Prop} (hchain : lprefixChai
     rw [h]
     exact buildLprefixLub_thm hchain
 
+/-- HOL `less_opt_def` (`lprefix_lubScript.sml:17-20`): an option bound is
+    `less_opt n` for `none` (unbounded) and for `some m` exactly when `n < m`. -/
+@[hol "hol4/examples/pl-semantics/lprefix_lub/lprefix_lubScript.sml" "less_opt_def"]
+def lessOpt (n : Nat) : Option Nat → Prop
+  | none => True
+  | some m => n < m
+
 /-! ### Chain/equality lemmas
 
 HOL `equiv_lprefix_chain`, `lprefix_rel` and the derived equality facts

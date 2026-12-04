@@ -8204,6 +8204,11 @@ run_probe lprefix_lub_finite_prefix_chain_probeScript.sml lprefix_lub_finite_pre
   prefix_chain_FILTER prefix_chain_FILTER_types prefix_chain_FILTER_hypotheses prefix_chain_FILTER_proved \
   "$cake_dir/compiler/backend/proofs/lab_to_targetProofScript.sml" "$cake_dir/compiler/backend/proofs"
 
+run_probe lprefix_lub_less_opt_typed_probeScript.sml lprefix_lub_less_opt_typed_probe.out \
+  less_opt_def_typed \
+  "$hol_dir/examples/pl-semantics/lprefix_lub/lprefix_lubScript.sml" \
+  "$hol_dir/examples/pl-semantics/lprefix_lub"
+
 run_probe list_last_probeScript.sml list_last_probe.out \
   last_definition last_type last_hypotheses last_cons_statement last_cons_hypotheses last_cons_proved \
   last_total_statement last_total_hypotheses last_total_proved \
