@@ -944,7 +944,9 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
       let choiceSites :=
         (path == "cakeml/pancake/semantics/pan_itreeSemScript.sml" ||
           path == "cakeml/pancake/semantics/pan_itreePropsScript.sml") &&
-        line?.isNone && qualifiers.size == 1 && holChoiceInhabitants == #["σ"]
+        line?.isNone && (qualifiers.size == 1 ||
+          (qualifiers.size == 2 && ref.wordsAsTypeIndexedBitvec)) &&
+        holChoiceInhabitants == #["σ"]
       unless choiceSites do
         throwError "@[hol]: choice-inhabitant qualifier requires its reviewed reference"
     if !crossCarrier.isEmpty then

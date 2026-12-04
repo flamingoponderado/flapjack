@@ -10168,6 +10168,19 @@
   "reviewer": "source comparison with the typed capture nondiv_ltree_bind_lemma_alt_typed (pan_itree_props_typed_probe.out): itree_bind (ltree (fs :\u03b2 fst) (t :\u03b1 ptree)) (ltree (fs' :\u03b2 fst) \u2218 k) = FUNPOW Tau n (Ret r) \u2227 fs' = (FST fs,SND (comp_ffi fs t)) \u21d2 \u2203n' r'. ltree fs t = FUNPOW Tau n' (Ret r') \u2227 \u2203n''. ltree (FST fs,SND (comp_ffi fs t)) (k r') = FUNPOW Tau n'' (Ret r) \u2227 n' + n'' = n. Lean keeps the binder order fs, t, fs', k, n, r and splits HOL's single conjunction premise into the two hypotheses the project rule requires (the bind equation, then the state equation). Renderings as in nondiv_ltree_bind_lemma: \u2218 as an explicit fun, FUNPOW Tau n \u00b7 as (tau^[n]) \u00b7, itree_bind as holBind, comp_ffi as holCompFfi. The statement names holCompFfi, the tagged producer whose own source uses Classical.epsilon, so the [Nonempty \u03c3] instance is inherited through that reviewed choice rendering; hol_choice_inhabitants records it. Proof: substitute the state equation and apply nondiv_ltree_bind_lemma (holNondivLtreeBind)."
 },
 {
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "trace_prefix_bind_append",
+  "hol_line": 405,
+  "lean_path": "Flapjack/Pancake/Semantics/PanItree/Trace.lean",
+  "lean_name": "holTracePrefixBindAppend",
+  "statement_status": "reviewed_hol_choice_inhabitants_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "hol_choice_inhabitants": [
+    "\u03c3"
+  ],
+  "reviewer": "source comparison with the typed capture trace_prefix_bind_append_typed (pan_itree_props_typed_probe.out): (\u2203(n :num). ltree (fs :\u03b4 fst) (t :\u03b3 ptree) = FUNPOW Tau n (Ret r)) \u21d2 trace_prefix fs (itree_bind t k) = trace_prefix fs t ++_l trace_prefix (FST fs,SND (comp_ffi fs t)) (k r), with fs, t, r and k universal and the \u2203n inside the hypothesis. Lean keeps the binder order of the capture (fs, t, r, k), renders ++_l as lappendHOL (HOL LAPPEND, llistScript.sml:781), FUNPOW Tau n \u00b7 as (tau^[n]) \u00b7, itree_bind as holBind, FST/SND as the HolFst projections and comp_ffi as holCompFfi; HOL's 'a ptree fixes ltree's answer type at the payload, which Lean states as \u03b3 := PanItreePayload width. The statement also translates HOL's type-indexed 'a word, so it carries words_as_type_indexed_bitvec (word8 is the fixed BitVec 8, the payload fields are PanSemResultExact/PanBStateFiniteExact at the same width). It names holCompFfi, the tagged producer whose own source uses Classical.epsilon, so the [Nonempty \u03c3] instance is inherited through that reviewed choice rendering; hol_choice_inhabitants records it, and the two qualifiers are reviewed together under the combined status. Proof: induction on n generalised over fs, t, r, k; the Vis step carries the emitted event through LAPPEND's cons equation (lappendHOL_spec.2) and the remaining trace through the induction hypothesis at the oracle's returned state. About 2.6x HOL's 17-line declaration, within the reviewed TOKENS-style allowance for faithful explicit case splits."
+},
+{
   "hol_path": "cakeml/compiler/backend/gc/gen_gc_partialScript.sml",
   "hol_name": "has_old_ptr_def",
   "lean_path": "Flapjack/Compiler/Backend/GenGcPartial/Proofs/Simulation.lean",

@@ -1102,6 +1102,7 @@ VALID_STATUSES = {
     "reviewed_reals_as_rational_cuts",
     "reviewed_total_function_inhabitants",
     "reviewed_hol_choice_inhabitants",
+    "reviewed_hol_choice_inhabitants_words_as_type_indexed_bitvec",
     "reviewed_fmap_as_finite_support_cross_carrier",
     "reviewed_fmap_as_finite_support_cross_carrier_words_as_type_indexed_bitvec",
     "reviewed_fmap_as_finite_support_words_as_type_indexed_bitvec",
@@ -2159,16 +2160,19 @@ def validate_inventory(
             }
             other_representation = bool(
                 list_fields or names_fields or boundary_fields or fmap_fields or fmap_result
-                or fmap_relation or fmap_equalities or words_bitvec or fmap_parameters
+                or fmap_relation or fmap_equalities or fmap_parameters
                 or fmap_existentials or dimension_width or dimension_widths or fmap_function_positions
                 or fmap_heterogeneous_function_positions or reals_cuts or fmap_equality
                 or result_observations or fmap_tuple or nested_list_rel or predicate_domain
                 or fmap_universals or generalise_map or generalise_length or infer_subst_submap
                 or total_function_inhabitants
             )
+            expected_choice_status = (
+                "reviewed_hol_choice_inhabitants_words_as_type_indexed_bitvec"
+                if words_bitvec else "reviewed_hol_choice_inhabitants")
             if (key[0] not in choice_modules or hol_choice_inhabitants != ("σ",) or
                     other_representation or
-                    status != "reviewed_hol_choice_inhabitants"):
+                    status != expected_choice_status):
                 errors.append(f"{key[0]}:{key[1]}: invalid choice-inhabitant site or status")
             reviewer_text = reviewer.lower() if isinstance(reviewer, str) else ""
             if "source" not in reviewer_text or "hol_choice_inhabitants" not in reviewer_text:
@@ -2437,6 +2441,7 @@ def validate_inventory(
             combined_relation_existential_words_status,
             combined_equality_words_status,
             "reviewed_fmap_as_finite_support_cross_carrier_words_as_type_indexed_bitvec",
+            "reviewed_hol_choice_inhabitants_words_as_type_indexed_bitvec",
         }:
             errors.append(
                 f"{key[0]}:{key[1]}: words_as_type_indexed_bitvec @[hol] tag needs a reviewed "

@@ -7216,8 +7216,7 @@ def main(argv: list[str]) -> int:
                             predicate_domain or fmap_universals or generalise_map or generalise_length or
                             infer_subst_submap or total_function_inhabitants or hol_existential_inhabitants or
                             gc_lemma_existential_inhabitants or new_ref_existential_inhabitants or
-                            write_word64_existential_inhabitants or hol_unused_existential_inhabitants or
-                            words_bitvec)):
+                            write_word64_existential_inhabitants or hol_unused_existential_inhabitants)):
                     errors.append(f"{where}: invalid choice-inhabitant target or qualifiers")
             cross_sites = {
                 ("cakeml/pancake/semantics/pan_itreeSemScript.sml", "ext_def"):
