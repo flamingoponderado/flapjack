@@ -436,6 +436,25 @@ val probe_ienv_to_tenv_def = Define `
        t := ienv.inf_t |>`;
 val _ = show "ienv_to_tenv_replay_typed" probe_ienv_to_tenv_def;
 
+val probe_convert_env_def = Define `
+  probe_convert_env s env =
+    MAP (\(x,t). (x, probe_convert_t (t_walkstar s t))) env`;
+val _ = show "convert_env_replay_typed" probe_convert_env_def;
+
+val ienv_to_tenv_extend_replay = Q.prove(
+  `!ienv1 ienv2. probe_ienv_to_tenv (extend_dec_ienv ienv2 ienv1) =
+     extend_dec_tenv (probe_ienv_to_tenv ienv2) (probe_ienv_to_tenv ienv1)`,
+  rw [probe_ienv_to_tenv_def, extend_dec_ienv_def, extend_dec_tenv_def,
+      namespacePropsTheory.nsMap_nsAppend]);
+val _ = show "ienv_to_tenv_extend_replay_typed" ienv_to_tenv_extend_replay;
+
+val ienv_to_tenv_lift_replay = Q.prove(
+  `!mn ienv. probe_ienv_to_tenv (lift_ienv mn ienv) =
+     tenvLift mn (probe_ienv_to_tenv ienv)`,
+  rw [probe_ienv_to_tenv_def, lift_ienv_def, tenvLift_def,
+      namespacePropsTheory.nsLift_nsMap]);
+val _ = show "ienv_to_tenv_lift_replay_typed" ienv_to_tenv_lift_replay;
+
 val _ = show "infer_deBruijn_inc_typed" inferTheory.infer_deBruijn_inc_def;
 
 val convert_inc_replay = Q.prove(

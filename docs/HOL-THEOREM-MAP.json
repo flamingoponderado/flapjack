@@ -144231,6 +144231,39 @@
     "reviewer": "Compared the original definition and tenv_to_ienv_replay_typed in env_rel_init_probe.out: the complete TypeEnv is converted by recursively mapping each value binding through unconvertT, preserving its variable count and copying the constructor and type namespaces. The capture reconstructs the source definition under a fresh HOL constant rather than fetching envRelTheory."
   },
 {
+    "hol_path": "cakeml/compiler/inference/proofs/envRelScript.sml",
+    "hol_name": "ienv_to_tenv_def",
+    "lean_path": "Flapjack/Compiler/Inference/EnvRel.lean",
+    "lean_name": "ienvToTenv",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared the original definition and ienv_to_tenv_replay_typed in env_rel_init_probe.out: the complete inference environment is converted by mapping each value scheme through convert_t while keeping its type-variable count, and the constructor and type namespaces are copied unchanged. HOL's nsMap applies its function to the value component of each binding, so the source lambda (tvs,t) -> (tvs, convert_t t) is exactly Lean's nsMap (fun p => (p.1, convertT p.2)); the definition is noncomputable because convert_t's unification-variable case is HOL's arbitrary value. The capture reconstructs the source definition under a fresh HOL constant rather than fetching envRelTheory."
+  },
+{
+    "hol_path": "cakeml/compiler/inference/proofs/envRelScript.sml",
+    "hol_name": "ienv_to_tenv_extend",
+    "lean_path": "Flapjack/Compiler/Inference/EnvRel.lean",
+    "lean_name": "ienvToTenvExtend",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared ienv_to_tenv_extend_replay_typed: HOL binds ienv1 then ienv2 and extends with extend_dec_ienv ienv2 ienv1 (the new environment first), concluding equality with extend_dec_tenv (ienv_to_tenv ienv2) (ienv_to_tenv ienv1). Lean keeps that binder order and argument order (extendDecIenv new old, extendDecTenv new old) and proves it by unfolding both conversions and using nsMap_nsAppend, mirroring the HOL rewrite. The capture replays the theorem over probe copies of convert_t and ienv_to_tenv."
+  },
+{
+    "hol_path": "cakeml/compiler/inference/proofs/envRelScript.sml",
+    "hol_name": "ienv_to_tenv_lift",
+    "lean_path": "Flapjack/Compiler/Inference/EnvRel.lean",
+    "lean_name": "ienvToTenvLift",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared ienv_to_tenv_lift_replay_typed: HOL binds mn then ienv and concludes ienv_to_tenv (lift_ienv mn ienv) = tenvLift mn (ienv_to_tenv ienv). Lean keeps the binder order, renders lift_ienv as liftIenv, tenvLift as tenvLift and proves it by unfolding both conversions and using nsLift_nsMap, mirroring the HOL rewrite. The capture replays the theorem over probe copies of convert_t and ienv_to_tenv."
+  },
+{
+    "hol_path": "cakeml/compiler/inference/proofs/envRelScript.sml",
+    "hol_name": "convert_env_def",
+    "lean_path": "Flapjack/Compiler/Inference/EnvRel.lean",
+    "lean_name": "convertEnv",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["s"],
+    "reviewer": "Source comparison: compared convert_env_replay_typed and the original definition; HOL binds s then env, with env an (alpha # infer_t) list whose identifier type is polymorphic, and maps each pair to (x, convert_t (t_walkstar s t)). Lean keeps the s-then-env order, keeps the identifier type as an independent implicit type variable, renders MAP as List.map, convert_t as convertT and t_walkstar as the tagged Unify.tWalkstar. The substitution s is the canonical finite-support map parameter with its same-module lookup/support codec witness holFmapAsFiniteSupportParamWitness_convertEnv_s; the result is a list, not a finite map. The capture replays the definition over probe copies of convert_t."
+  },
+{
   "hol_path": "cakeml/compiler/inference/inferScript.sml", "hol_name": "apply_subst_def",
   "lean_path": "Flapjack/Compiler/Inference/Infer/Operations.lean", "lean_name": "applySubst",
   "statement_status": "reviewed_fmap_as_finite_support", "fmap_as_finite_support": ["subst"],
