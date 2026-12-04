@@ -436,6 +436,19 @@ val probe_ienv_to_tenv_def = Define `
        t := ienv.inf_t |>`;
 val _ = show "ienv_to_tenv_replay_typed" probe_ienv_to_tenv_def;
 
+val ienv_to_tenv_init_config_replay = Q.prove(
+  `probe_ienv_to_tenv init_config = prim_tenv`,
+  EVAL_TAC);
+val _ = show "ienv_to_tenv_init_config_replay_typed" ienv_to_tenv_init_config_replay;
+
+val ienv_ok_init_config_replay = Q.prove(
+  `ienv_ok {} init_config`,
+  EVAL_TAC >>
+  CONJ_TAC >- (Induct >> simp [namespaceTheory.nsLookup_def]) >>
+  CONJ_TAC >- (Induct >> simp [namespaceTheory.nsLookup_def] >> rw [] >> EVAL_TAC) >>
+  Induct >> simp [namespaceTheory.nsLookup_def] >> rw [] >> EVAL_TAC);
+val _ = show "ienv_ok_init_config_replay_typed" ienv_ok_init_config_replay;
+
 val probe_convert_env_def = Define `
   probe_convert_env s env =
     MAP (\(x,t). (x, probe_convert_t (t_walkstar s t))) env`;

@@ -122,6 +122,8 @@ Saved induction _____ "probe_convert_t_ind"
 convert_t_replay_typed=(∀(n :num). probe_convert_t (Infer_Tvar_db n) = Tvar_db n) ∧ ∀(ts :infer_t list) (tc :num). probe_convert_t (Infer_Tapp ts tc) = Tapp (MAP (λ(a :infer_t). probe_convert_t a) ts) tc
 Saved definition ____ "probe_ienv_to_tenv_def"
 ienv_to_tenv_replay_typed=∀(ienv :inf_env). probe_ienv_to_tenv ienv = <|v := nsMap (λ((tvs :num),(t :infer_t)). (tvs,probe_convert_t t)) ienv.inf_v; c := ienv.inf_c; t := ienv.inf_t|>
+ienv_to_tenv_init_config_replay_typed=probe_ienv_to_tenv init_config = prim_tenv
+ienv_ok_init_config_replay_typed=ienv_ok (∅ :num -> bool) init_config
 Saved definition ____ "probe_convert_env_def"
 convert_env_replay_typed=∀(s :num |-> infer_t) (env :(α # infer_t) list). probe_convert_env s env = MAP (λ((x :α),(t :infer_t)). (x,probe_convert_t (t_walkstar s t))) env
 ienv_to_tenv_extend_replay_typed=∀(ienv1 :inf_env) (ienv2 :inf_env). probe_ienv_to_tenv (extend_dec_ienv ienv2 ienv1) = extend_dec_tenv (probe_ienv_to_tenv ienv2) (probe_ienv_to_tenv ienv1)

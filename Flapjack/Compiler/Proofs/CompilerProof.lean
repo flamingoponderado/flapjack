@@ -45,14 +45,6 @@ def readLimits {width : Nat} [NeZero width] {state projection : Type}
     (mc : Flapjack.MachineConfig width state projection) (ms : state) : Nat × Nat :=
   Flapjack.Compiler.Backend.BackendProof.readLimits cc.asmConfig cc.backendConfig mc ms
 
-/-- Inference-side well-formedness needed to establish the initial environment
-relation. This supports `type_config_ok`; it is not a separate HOL theorem. -/
-private theorem primitiveInferenceWellFormed : ienvOk (fun _ => False) initConfig := by
-  have declarative := Flapjack.Compiler.Repl.ReplTypes.tenvOkPrimTenv
-  refine ⟨?_, declarative.2.1, declarative.2.2⟩
-  intro id v h
-  cases id <;> simp [initConfig, nsEmpty, nsLookup] at h
-
 /-- The identifier-set conjunct needed for `type_config_ok`. This is a
 supporting fact, not a separate HOL theorem or the complete conjunction. -/
 private theorem primitiveInferenceIds : infSetTidsIenv primTypeIds initConfig := by
@@ -98,7 +90,8 @@ theorem typeConfigOk :
       Flapjack.Compiler.Inference.EnvRel.envRelCompleteModel HolFiniteMapExact.holEmpty initConfig primTenv .empty) ∧
       infSetTidsIenv primTypeIds initConfig := by
   refine ⟨?_, primitiveInferenceIds⟩
-  refine ⟨primitiveInferenceWellFormed, Flapjack.Compiler.Repl.ReplTypes.tenvOkPrimTenv, ?_, ?_, ?_⟩
+  refine ⟨Flapjack.Compiler.Repl.ReplTypes.ienvOk_initConfig,
+    Flapjack.Compiler.Repl.ReplTypes.tenvOkPrimTenv, ?_, ?_, ?_⟩
   · intro path
     cases path <;> simp [initConfig, primTenv, nsEmpty, nsLookupMod]
   · refine ⟨rfl, rfl, ?_⟩

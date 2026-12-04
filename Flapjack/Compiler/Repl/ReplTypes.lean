@@ -134,4 +134,26 @@ def refLookupOk
         ∃ ls : List Flapjack.SemanticPrimitivesHOL.Value,
           v = .conv (some (.exnStamp s)) ls)
 
+/-- Original `ienv_to_tenv_init_config`: converting the initial inference
+environment yields the primitive declarative type environment. -/
+@[hol "cakeml/compiler/repl/repl_typesScript.sml" "ienv_to_tenv_init_config"]
+theorem ienvToTenv_initConfig :
+    Flapjack.Compiler.Inference.EnvRel.ienvToTenv
+        Flapjack.Compiler.Inference.Infer.initConfig = primTenv := by
+  simp [Flapjack.Compiler.Inference.EnvRel.ienvToTenv,
+    Flapjack.Compiler.Inference.Infer.initConfig, primTenv, nsEmpty, nsMap.eq_1]
+
+/-- Original `ienv_ok_init_config`: the initial inference environment is well
+formed. HOL's `{}` is the empty identifier set, rendered as `fun _ => False`. -/
+@[hol "cakeml/compiler/repl/repl_typesScript.sml" "ienv_ok_init_config"]
+theorem ienvOk_initConfig :
+    Flapjack.Compiler.Inference.InferProps.ienvOk (fun _ => False)
+        Flapjack.Compiler.Inference.Infer.initConfig := by
+  have declarative := tenvOkPrimTenv
+  refine ⟨?_, declarative.2.1, declarative.2.2⟩
+  intro id v h
+  cases id
+  · simp [Flapjack.Compiler.Inference.Infer.initConfig, nsEmpty, nsLookup] at h
+  · simp [Flapjack.Compiler.Inference.Infer.initConfig, nsEmpty, nsLookup] at h
+
 end Flapjack.Compiler.Repl.ReplTypes
