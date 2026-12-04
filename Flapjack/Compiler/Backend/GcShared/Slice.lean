@@ -8,6 +8,74 @@ public import Flapjack.HolArb
 /-! Heap slicing from the shared collector development. -/
 namespace Flapjack.Compiler.Backend
 
+/-- Original `heap_split_APPEND_if`: splitting a concatenation either splits the
+    prefix (carrying the suffix along) or splits the suffix at the residual
+    offset (carrying the prefix along). -/
+@[hol "cakeml/compiler/backend/gc/gc_sharedScript.sml" "heap_split_APPEND_if"]
+theorem heapSplit_appendIf {α β : Type} (h1 : List (HeapElement α β)) (n : Nat)
+    (h2 : List (HeapElement α β)) :
+    heapSplit n (h1 ++ h2) =
+      if n < heapLength h1 then
+        (match heapSplit n h1 with
+          | none => none
+          | some (first, second) => some (first, second ++ h2))
+      else
+        (match heapSplit (n - heapLength h1) h2 with
+          | none => none
+          | some (first, second) => some (h1 ++ first, second)) := by
+  induction h1 generalizing n with
+  | nil =>
+      simp [heapLength]
+      cases heapSplit n h2 with
+      | none => rfl
+      | some pair =>
+          obtain ⟨first, second⟩ := pair
+          rfl
+  | cons head tail ih =>
+      simp only [List.cons_append]
+      have hexp : heapLength (head :: tail) = elLength head + heapLength tail := by
+        simp [heapLength]
+      by_cases hzero : n = 0
+      · subst hzero
+        have hpos : 0 < heapLength (head :: tail) := by
+          rw [hexp]
+          have : 0 < elLength head := by cases head <;> simp [elLength]
+          omega
+        simp only [heapSplit]
+        rw [if_pos hpos]
+        rfl
+      · by_cases hinside : n < elLength head
+        · have hlt : n < heapLength (head :: tail) := by
+            rw [hexp]
+            omega
+          simp only [heapSplit, hzero, hinside, hlt, ↓reduceIte]
+        · have hlt : n < heapLength (head :: tail) ↔
+              n - elLength head < heapLength tail := by
+            rw [hexp]
+            omega
+          simp only [heapSplit, hzero, hinside, ↓reduceIte]
+          rw [ih (n - elLength head)]
+          by_cases htail : n - elLength head < heapLength tail
+          · rw [if_pos htail, if_pos (hlt.mpr htail)]
+            cases heapSplit (n - elLength head) tail with
+            | none => rfl
+            | some pair =>
+                obtain ⟨first, second⟩ := pair
+                rfl
+          · have hsub : n - heapLength (head :: tail) =
+                n - elLength head - heapLength tail := by
+              rw [hexp]
+              omega
+            have hnlt : ¬ n < heapLength (head :: tail) := by
+              intro h
+              exact htail (hlt.mp h)
+            rw [if_neg htail, if_neg hnlt, hsub]
+            cases heapSplit (n - elLength head - heapLength tail) h2 with
+            | none => rfl
+            | some pair =>
+                obtain ⟨first, second⟩ := pair
+                rfl
+
 /-- Original `heap_split_0`: splitting at offset zero keeps the whole heap.
 HOL registers this as `[simp]`; the Lean port leaves it unregistered so the
 shared collector's existing proofs do not carry unused `heapSplit` simp
@@ -19,6 +87,21 @@ theorem heapSplit_zero {α β : Type} (heap : List (HeapElement α β)) :
   cases heap with
   | nil => simp [heapSplit]
   | cons head tail => simp [heapSplit]
+
+/-- Splitting at the word length of a prefix recovers both sides.  HOL's
+    `heap_split_APPEND` is already tagged in the DataToWord tree; this untagged
+    copy keeps `GenGcPartial` from depending on that tree. -/
+theorem heapSplit_appendAt {α β : Type} (first second : List (HeapElement α β)) :
+    heapSplit (heapLength first) (first ++ second) = some (first, second) := by
+  induction first with
+  | nil => simp [heapLength, heapSplit_zero]
+  | cons head tail ih =>
+      rw [heapSplit_appendIf (head :: tail) (heapLength (head :: tail)) second]
+      have hnot : ¬ heapLength (head :: tail) < heapLength (head :: tail) := by omega
+      rw [if_neg hnot]
+      have hsub : heapLength (head :: tail) - heapLength (head :: tail) = 0 := by omega
+      rw [hsub, heapSplit_zero]
+      simp
 
 /-- Drop a prefix ending at an element boundary; the source leaves an
 invalid split unspecified. -/
