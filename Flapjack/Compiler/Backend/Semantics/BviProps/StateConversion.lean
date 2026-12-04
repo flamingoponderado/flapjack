@@ -28,12 +28,22 @@ compiler configuration type `'c`, so it is tracked separately.
 -/
 
 namespace Flapjack.Compiler.Backend.Semantics.BviProps
+open Flapjack.Compiler.Backend
 open Flapjack.Compiler.Backend.BviSem Flapjack.Compiler.Backend.BvlSem
 
 /-- Original `bvl_to_bvi_def`: carry the BVL `refs`, `clock` and `ffi` into the
     BVI state and leave every other field alone. -/
-def bvlToBvi {C F : Type} (s : State C F) (t : BviState C F) : BviState C F :=
+@[hol "cakeml/compiler/backend/semantics/bviSemScript.sml" "bvl_to_bvi_def"
+  (fmap_as_finite_support_cross_carrier :=
+    (src := «BvlSem.State») (dst := BviState) (fields := [refs]))]
+def bvlToBvi {C F : Type} (s : BvlSem.State C F) (t : BviState C F) : BviState C F :=
   { t with refs := s.refs, clock := s.clock, ffi := s.ffi }
+
+/-- The field copy is exact: the BVI state built from a BVL state carries that
+    state's `refs`. -/
+theorem holFmapAsFiniteSupportCrossCarrierWitness_bvlToBvi {C F : Type}
+    (s : BvlSem.State C F) (t : BviState C F) :
+    (bvlToBvi s t).refs = s.refs := rfl
 
 /-- Original `bvl_to_bvi_with_refs`. -/
 theorem bvlToBvi_with_refs {C F : Type} (x : State C F)

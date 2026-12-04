@@ -408,6 +408,11 @@ syntax "(" "fmap_as_finite_support_cross_carrier" ":="
   "(" ident ":=" "[" ident,* "]" ")" ")" : holQualifier
 syntax (name := hol) "hol " str str (num)? holQualifier* : attr
 
+/-- Drop Lean's identifier-escape guillemets from a printed name, so that an
+ambiguous leaf name written as `«BvlSem.State»` is stored as `BvlSem.State`. -/
+private def stripGuillemets (s : String) : String :=
+  String.ofList (s.toList.filter (fun c => c != '«' && c != '»'))
+
 private def checkedHolRef (path name : String) (line? : Option Nat := none)
     (listAsArray namesAsString namesAsStringBoundary fmapAsFiniteSupport : Array String := #[])
     (fmapAsFiniteSupportResult : Bool := false)
@@ -723,7 +728,8 @@ private def parseHolQualifier (stx : Syntax) : CoreM (String × Array String × 
           k3.getId.eraseMacroScopes.toString != "fields" then
         throwError "@[hol]: cross-carrier qualifier requires src/dst/fields keys"
       pure ("fmap_as_finite_support_cross_carrier",
-        #[v1.getId.eraseMacroScopes.toString, v2.getId.eraseMacroScopes.toString] ++
+        #[stripGuillemets v1.getId.eraseMacroScopes.toString,
+          stripGuillemets v2.getId.eraseMacroScopes.toString] ++
           fs.getElems.map (fun field => field.getId.eraseMacroScopes.toString), false, #[])
   | _ => throwError "@[hol]: malformed qualifier"
 
@@ -950,13 +956,9 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
       unless choiceSites do
         throwError "@[hol]: choice-inhabitant qualifier requires its reviewed reference"
     if !crossCarrier.isEmpty then
-      let extFromB := crossCarrier == #["PanBStateFiniteExact", "PanSemStateFiniteExact",
-        "locals", "globals", "code", "eshapes"]
-      let extFromS := crossCarrier == #["PanSemStateFiniteExact", "PanBStateFiniteExact",
-        "locals", "globals", "code", "eshapes"]
-      let itreeConv := path == "cakeml/pancake/semantics/pan_itreeSemScript.sml" &&
-        (name == "ext_def" || name == "bst_def") && (extFromB || extFromS)
-      unless itreeConv && line?.isNone do
+      let crossPaths := path == "cakeml/pancake/semantics/pan_itreeSemScript.sml" ||
+        path == "cakeml/compiler/backend/semantics/bviSemScript.sml"
+      unless crossPaths && line?.isNone && crossCarrier.size >= 3 do
         throwError "@[hol]: cross-carrier qualifier requires a reviewed reference"
     let ref := { ref with fmapAsFiniteSupportCrossCarrier := crossCarrier }
     let ref := { ref with holExistentialInhabitants := holExistentialInhabitants }

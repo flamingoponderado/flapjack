@@ -5271,5 +5271,24 @@ class HolChoiceInhabitantsRenderingTest(unittest.TestCase):
         )
 
 
+class FmapCrossCarrierEscapeTest(unittest.TestCase):
+    def test_site_parser_strips_guillemets(self):
+        lines = ['@[hol "cakeml/x.sml" "x" '
+                 '(fmap_as_finite_support_cross_carrier := '
+                 '(src := \u00abBvlSem.State\u00bb) (dst := BviState) '
+                 '(fields := [refs]))]',
+                 'def x : Prop := True']
+        site = list(SITES(lines, include_fmap_cross_carrier=True))[0]
+        self.assertEqual(site[-1], ("BvlSem.State", "BviState", "refs"))
+
+    def test_site_parser_keeps_bare_names(self):
+        lines = ['@[hol "cakeml/x.sml" "x" '
+                 '(fmap_as_finite_support_cross_carrier := '
+                 '(src := State) (dst := BviState) (fields := [refs, code]))]',
+                 'def x : Prop := True']
+        site = list(SITES(lines, include_fmap_cross_carrier=True))[0]
+        self.assertEqual(site[-1], ("State", "BviState", "refs", "code"))
+
+
 if __name__ == "__main__":
     unittest.main()

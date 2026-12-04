@@ -2194,6 +2194,9 @@ def validate_inventory(
                     ("Flapjack/Pancake/Semantics/PanItree/Handlers.lean", "extHOL"),
                 ("cakeml/pancake/semantics/pan_itreeSemScript.sml", "bst_def"):
                     ("Flapjack/Pancake/Semantics/PanItree/Handlers.lean", "bstHOL"),
+                ("cakeml/compiler/backend/semantics/bviSemScript.sml", "bvl_to_bvi_def"):
+                    ("Flapjack/Compiler/Backend/Semantics/BviProps/StateConversion.lean",
+                     "bvlToBvi"),
             }
             target = cross_sites.get((hol_path, hol_name))
             if (target is None or (key[0], key[1]) != target or len(fmap_cross_carrier) < 3 or

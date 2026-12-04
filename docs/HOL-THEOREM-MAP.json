@@ -10084,6 +10084,20 @@
   "reviewer": "source comparison with the typed captures ext_def_typed / bst_def_typed (pan_itree_defs_typed_probe.out).  The cross_carrier qualifier records that the four translated |-> fields locals, globals, code and eshapes are copied between the two reviewed carriers PanBStateFiniteExact and PanSemStateFiniteExact, which both declare them; each field's type is the canonical HolFiniteMapExact translation in both carriers. HOL's bst drops the clock and FFI state from a panSem state and keeps every other field; the Lean record keeps exactly those fields.  The same-module witness holFmapAsFiniteSupportCrossCarrierWitness_bstHOL states that re-extending the dropped state with its own clock and FFI state returns the original panSem state.  HOL's type-indexed 'a word dimension is the positive-width BitVec translation with [NeZero width].  Definition only, no proof."
 },
 {
+  "hol_path": "cakeml/compiler/backend/semantics/bviSemScript.sml",
+  "hol_name": "bvl_to_bvi_def",
+  "hol_line": 50,
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/BviProps/StateConversion.lean",
+  "lean_name": "bvlToBvi",
+  "statement_status": "reviewed_fmap_as_finite_support_cross_carrier",
+  "fmap_as_finite_support_cross_carrier": [
+    "BvlSem.State",
+    "BviState",
+    "refs"
+  ],
+  "reviewer": "source comparison with the typed capture bvl_to_bvi_def_typed (bvi_state_conversion_typed_probe.out): \u2200(s :(\u03b3, 'ffi) bvlSem$state) (t :(\u03b3, 'ffi) state). bvl_to_bvi s t = t with <|refs := s.refs; clock := s.clock; ffi := s.ffi|>. Both HOL carriers are named state; Lean renders them BvlSem.State and BviState, and the qualifier names the ambiguous source carrier with the Lean identifier escape \u00abBvlSem.State\u00bb so it resolves to exactly one structure. The cross_carrier qualifier records the single translated |-> field refs, copied from the BVL state into the BVI state; both carriers declare refs at the canonical HolFiniteMapExact translation. The other two copied fields (clock, ffi) are not finite maps and are not listed. The same-module witness holFmapAsFiniteSupportCrossCarrierWitness_bvlToBvi states that the built BVI state carries the BVL state's refs. Definition only, no proof; the five component laws are separate declarations."
+},
+{
   "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
   "hol_name": "comp_ffi_FUNPOW_Tau",
   "hol_line": 48,

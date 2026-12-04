@@ -405,8 +405,8 @@ HOL_CHOICE_INHABITANTS_RE = re.compile(
 )
 FMAP_AS_FINITE_SUPPORT_CROSS_CARRIER_RE = re.compile(
     r'\(\s*fmap_as_finite_support_cross_carrier\s*:=\s*'
-    r'\(\s*src\s*:=\s*([A-Za-z_][A-Za-z0-9_.\']*)\s*\)\s*'
-    r'\(\s*dst\s*:=\s*([A-Za-z_][A-Za-z0-9_.\']*)\s*\)\s*'
+    r'\(\s*src\s*:=\s*(?:\u00ab)?([A-Za-z_][A-Za-z0-9_.\']*)(?:\u00bb)?\s*\)\s*'
+    r'\(\s*dst\s*:=\s*(?:\u00ab)?([A-Za-z_][A-Za-z0-9_.\']*)(?:\u00bb)?\s*\)\s*'
     r'\(\s*fields\s*:=\s*\[([^]]*)\]\s*\)\s*\)'
 )
 # The reviewed renderings of HOL's total functions on bad input.  HOL returns
@@ -7223,6 +7223,9 @@ def main(argv: list[str]) -> int:
                     ("Flapjack/Pancake/Semantics/PanItree/Handlers.lean", "extHOL"),
                 ("cakeml/pancake/semantics/pan_itreeSemScript.sml", "bst_def"):
                     ("Flapjack/Pancake/Semantics/PanItree/Handlers.lean", "bstHOL"),
+                ("cakeml/compiler/backend/semantics/bviSemScript.sml", "bvl_to_bvi_def"):
+                    ("Flapjack/Compiler/Backend/Semantics/BviProps/StateConversion.lean",
+                     "bvlToBvi"),
             }
             cross_ref = (hol_path, hol_name) in cross_sites
             if cross_ref or fmap_cross_carrier:

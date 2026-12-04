@@ -707,8 +707,12 @@ canonical `HolFiniteMapExact` translation; the tagged declaration must name both
 carriers as whole identifiers. The module must contain a checked witness
 `holFmapAsFiniteSupportCrossCarrierWitness_<declaration>` naming both carriers
 and stating their field correspondence (for example, that dropping the copied
-fields from the converted value returns the original). The qualifier is
-restricted to `ext_def` and `bst_def`; widen it only after adding checker and
+fields from the converted value returns the original). A carrier whose leaf name
+is declared by more than one structure — HOL's `bvl_to_bvi_def` converts
+`bvlSem$state` into `state`, both named `state` — is written with Lean's
+identifier escape, `(src := «BvlSem.State»)`, and must then appear as that
+qualified name in the tagged declaration. The qualifier is restricted to
+`ext_def`, `bst_def` and `bvl_to_bvi_def`; widen it only after adding checker and
 source-review rules for the new carriers. It records only that translation and
 authorises no change to quantifiers, hypotheses, conclusions, `BEq` conditions
 or word models; it may combine only with `words_as_type_indexed_bitvec`, giving
