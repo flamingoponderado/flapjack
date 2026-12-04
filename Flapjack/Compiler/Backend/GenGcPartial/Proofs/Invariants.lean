@@ -1441,4 +1441,47 @@ theorem gcMoveList_with_refs' {α β : Type} (conf : Config β) (state : GcState
       rw [gcMove_with_refs']
       rw [ih]
 
+/-- Flapjack helper: every translated pointer of a reference data element occurs in the
+extracted reference roots. -/
+theorem mem_refsToRoots_of_dataElement {α β : Type} (conf : Config β)
+    (refs : List (HeapElement α β)) (xs : List (HeapAddress α)) (l : Nat) (d : β)
+    (dataMem : .dataElement xs l d ∈ refs) :
+    ∀ a ∈ xs.map (toGenHeapAddress conf), a ∈ refsToRoots conf refs := by
+  induction refs with
+  | nil => simp at dataMem
+  | cons head tail ih =>
+      cases head with
+      | unused n =>
+          simp only [refsToRoots]
+          exact ih (by simpa using dataMem)
+      | forwardPointer p a len =>
+          simp only [refsToRoots]
+          exact ih (by simpa using dataMem)
+      | dataElement ptrs len payload =>
+          simp only [refsToRoots]
+          rcases List.mem_cons.mp dataMem with hhead | htail
+          · cases hhead
+            intro a ha
+            exact List.mem_append.mpr (Or.inl ha)
+          · intro a ha
+            exact List.mem_append.mpr (Or.inr (ih htail a ha))
+
+/-- HOL `refs_root_IMP_isSomeData` ([local]): an in-generation pointer of a reference
+data element names a data element of the copied heap. -/
+theorem refs_root_imp_isSomeData {α β : Type} (conf : Config β) (state1 : GcState α β)
+    (refs : List (HeapElement α β)) (xs : List (HeapAddress α)) (l : Nat) (d : β)
+    (ptr : Nat) (u : α)
+    (dataMem : .dataElement xs l d ∈ refs) (ptrMem : .pointer ptr u ∈ xs)
+    (rootsOkH : rootsOk (refsToRoots conf refs)
+      (toGenHeapList conf state1.h1 ++ heapExpand state1.n))
+    (high : ptr < conf.refsStart) (low : ¬ ptr < conf.genStart) :
+    isSomeDataElement (heapLookup (ptr - conf.genStart) (state1.h1 ++ heapExpand state1.n)) := by
+  have htrans : .pointer (ptr - conf.genStart) (.real u) ∈ xs.map (toGenHeapAddress conf) :=
+    ptr_real_lemma conf ptr u xs ptrMem (by omega) high
+  have hmember : .pointer (ptr - conf.genStart) (.real u) ∈ refsToRoots conf refs :=
+    mem_refsToRoots_of_dataElement conf refs xs l d dataMem _ htrans
+  obtain ⟨ys, len', payload', hlookup⟩ := rootsOkH _ _ hmember
+  exact isSomeData_toGenHeap_imp_isSomeData conf state1.h1 state1 (ptr - conf.genStart)
+    ⟨ys, len', payload', hlookup⟩
+
 end Flapjack.Compiler.Backend.GenGcPartial
