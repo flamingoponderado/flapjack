@@ -482,3 +482,4 @@ val _ = emit_exported "word_sub_lt_typed" "word_sub_lt";
 val _ = emit_exported "num_from_hex_string_length_2_typed" "num_from_hex_string_length_2";
 val _ = emit_exported "num_from_hex_string_leading_0_typed" "num_from_hex_string_leading_0";
 val _ = emit_exported "num_from_hex_string_length_2_less_16_typed" "num_from_hex_string_length_2_less_16";
+val _ = emit_exported "num_from_hex_string_num_to_hex_string_typed" "num_from_hex_string_num_to_hex_string";

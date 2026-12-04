@@ -120,4 +120,84 @@ theorem numFromHexString_length_2_less_16 (h1 h2 : HolChar)
           omega
   exact BitVec.eq_of_toNat_eq (by simpa using hn)
 
+/-- Every digit `holN2l` produces is below its base. -/
+private theorem holN2l_lt_base (b : Nat) (hb : 2 ≤ b) (n : Nat) :
+    ∀ d ∈ holN2l b n, d < b := by
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    rw [holN2l]
+    by_cases hsmall : n < b ∨ b < 2
+    · rw [if_pos hsmall]
+      intro d hd
+      simp only [List.mem_singleton] at hd
+      subst hd
+      exact Nat.mod_lt _ (by omega)
+    · rw [if_neg hsmall]
+      intro d hd
+      simp only [List.mem_cons] at hd
+      rcases hd with rfl | hd
+      · exact Nat.mod_lt _ (by omega)
+      · exact ih (n / b) (Nat.div_lt_self (by omega) (by omega)) d hd
+
+/-- Hexadecimal rendering of a digit below the base decodes back to it. -/
+private theorem holUnhex_holHex (d : Nat) (h : d < 16) : holUnhex (holHex d) = d := by
+  have hto : ∀ k, k < 256 → (BitVec.ofNat 8 k).toNat = k := by
+    intro k hk
+    rw [BitVec.toNat_ofNat]
+    exact Nat.mod_eq_of_lt (by omega)
+  by_cases h1 : d < 10
+  · have hc : holHex d = BitVec.ofNat 8 (48 + d) := by simp [holHex, h1]
+    have hn : (BitVec.ofNat 8 (48 + d)).toNat = 48 + d := hto _ (by omega)
+    simp only [hc, holUnhex, hn]
+    rw [if_pos (by omega : 48 ≤ 48 + d ∧ 48 + d ≤ 57)]
+    omega
+  · have hc : holHex d = BitVec.ofNat 8 (65 + (d - 10)) := by simp [holHex, h1, h]
+    have hn : (BitVec.ofNat 8 (65 + (d - 10))).toNat = 65 + (d - 10) := hto _ (by omega)
+    have hlo : ¬ (48 ≤ 65 + (d - 10) ∧ 65 + (d - 10) ≤ 57) := by omega
+    have hlo2 : ¬ (97 ≤ 65 + (d - 10) ∧ 65 + (d - 10) ≤ 102) := by omega
+    have hhi : 65 ≤ 65 + (d - 10) ∧ 65 + (d - 10) ≤ 70 := by omega
+    simp only [hc, holUnhex, hn, if_neg hlo, if_neg hlo2, if_pos hhi]
+    omega
+
+/-- Mapping the hex render/decode pair over base-16 digits is the identity. -/
+private theorem map_holUnhex_holHex (l : List Nat) (h : ∀ d ∈ l, d < 16) :
+    l.map (holUnhex ∘ holHex) = l := by
+  induction l with
+  | nil => rfl
+  | cons d rest ih =>
+    have hd : d < 16 := h d (by simp)
+    have hrest : ∀ x ∈ rest, x < 16 := fun x hx => h x (by simp [hx])
+    simp only [List.map_cons, Function.comp_apply, holUnhex_holHex d hd, ih hrest]
+
+/-- Rendering then decoding a numeral in base at least two is the identity. -/
+private theorem holL2n_holN2l (b : Nat) (hb : 2 ≤ b) (n : Nat) :
+    holL2n b (holN2l b n) = n := by
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    rw [holN2l]
+    by_cases hsmall : n < b ∨ b < 2
+    · rw [if_pos hsmall]
+      simp only [holL2n]
+      have hmod : n % b = n := Nat.mod_eq_of_lt (by omega)
+      simp [hmod]
+    · rw [if_neg hsmall]
+      simp only [holL2n]
+      have hlt : n / b < n := Nat.div_lt_self (by omega) (by omega)
+      rw [ih (n / b) hlt]
+      have hmod : n % b % b = n % b := Nat.mod_eq_of_lt (Nat.mod_lt n (by omega))
+      rw [hmod]
+      exact Nat.mod_add_div n b
+
+/-- Original `num_from_hex_string_num_to_hex_string`: hexadecimal rendering and
+decoding are inverse on numerals. -/
+@[hol "cakeml/misc/miscScript.sml" "num_from_hex_string_num_to_hex_string"]
+theorem numFromHexString_numToHexString (n : Nat) :
+    holNumFromHexString (holNumToHexString n) = n := by
+  have hmap : (holN2l 16 n).map (holUnhex ∘ holHex) = holN2l 16 n :=
+    map_holUnhex_holHex _ (holN2l_lt_base 16 (by decide) n)
+  simp only [holNumFromHexString, holNumToHexString, holN2s, holS2n,
+    List.reverse_reverse, List.map_map]
+  rw [hmap]
+  exact holL2n_holN2l 16 (by decide) n
+
 end Flapjack
