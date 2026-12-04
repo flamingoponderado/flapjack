@@ -1518,4 +1518,109 @@ theorem imp_genInv {α β : Type} (heap : List (HeapElement α β)) (conf : Conf
   · intro xs len payload ptr value hmem
     exact ptrBound ptr xs len payload value hmem
 
+/-- HOL `gc_move_data_with_refs` ([local]): scanning the copied data commutes with replacing
+the reference list. -/
+theorem gcMoveData_with_refs {α β : Type} (conf : Config β) (state : GcState α β)
+    (refs : List (HeapElement α β)) :
+    gcMoveData conf { state with r1 := refs } = { gcMoveData conf state with r1 := refs } := by
+  classical
+  induction state using gcMoveData.induct conf with
+  | case1 state empty =>
+      unfold gcMoveData
+      simp only [empty]
+  | case2 state head tail heap over =>
+      unfold gcMoveData
+      simp only [heap, over, ↓reduceIte]
+  | case3 state tail roots len payload roots1 middle move heap bounded flag ih =>
+      have hmoveRefs : gcMoveList conf
+          { old := state.old, h1 := state.h1,
+            h2 := HeapElement.dataElement roots len payload :: tail,
+            r4 := state.r4, r3 := state.r3, r2 := state.r2, r1 := refs, a := state.a,
+            n := state.n, ok := state.ok, heap := state.heap, heap0 := state.heap0 } roots =
+          (roots1, { middle with r1 := refs }) := by
+        have hlist := gcMoveList_with_refs conf state refs roots
+        rw [move] at hlist
+        rw [heap] at hlist
+        simpa using hlist
+      unfold gcMoveData
+      simp only [heap, bounded, ↓reduceIte, move, hmoveRefs]
+      set next : GcState α β :=
+        { old := middle.old, h1 := middle.h1 ++ [HeapElement.dataElement roots1 len payload],
+          h2 := List.drop 1 middle.h2, r4 := middle.r4, r3 := middle.r3, r2 := middle.r2,
+          r1 := middle.r1, a := middle.a, n := middle.n, ok := flag, heap := middle.heap,
+          heap0 := middle.heap0 } with hnext
+      have hstate :
+          ({ old := middle.old,
+              h1 := middle.h1 ++ [HeapElement.dataElement roots1 len payload],
+              h2 := List.drop 1 middle.h2, r4 := middle.r4, r3 := middle.r3,
+              r2 := middle.r2, r1 := refs, a := middle.a, n := middle.n, ok := flag,
+              heap := middle.heap, heap0 := middle.heap0 } : GcState α β) =
+            { next with r1 := refs } := by
+        rw [hnext]
+      rw [hstate]
+      exact ih
+  | case4 state head tail heap other =>
+      cases head with
+      | unused n =>
+          unfold gcMoveData
+          simp only [heap, other, ↓reduceIte]
+      | forwardPointer p a len =>
+          unfold gcMoveData
+          simp only [heap, other, ↓reduceIte]
+      | dataElement xs len payload =>
+          simp_all
+
+/-- HOL `gc_move_data_with_refs'` ([local]): the same commutation with both reference
+fields replaced. -/
+theorem gcMoveData_with_refs' {α β : Type} (conf : Config β) (state : GcState α β)
+    (refs : List (HeapElement α β)) :
+    gcMoveData conf { state with r2 := [], r1 := refs } =
+      { gcMoveData conf state with r2 := [], r1 := refs } := by
+  classical
+  induction state using gcMoveData.induct conf with
+  | case1 state empty =>
+      unfold gcMoveData
+      simp only [empty]
+  | case2 state head tail heap over =>
+      unfold gcMoveData
+      simp only [heap, over, ↓reduceIte]
+  | case3 state tail roots len payload roots1 middle move heap bounded flag ih =>
+      have hmoveRefs : gcMoveList conf
+          { old := state.old, h1 := state.h1,
+            h2 := HeapElement.dataElement roots len payload :: tail,
+            r4 := state.r4, r3 := state.r3, r2 := [], r1 := refs, a := state.a,
+            n := state.n, ok := state.ok, heap := state.heap, heap0 := state.heap0 } roots =
+          (roots1, { middle with r2 := [], r1 := refs }) := by
+        have hlist := gcMoveList_with_refs' conf state refs roots
+        rw [move] at hlist
+        rw [heap] at hlist
+        simpa using hlist
+      unfold gcMoveData
+      simp only [heap, bounded, ↓reduceIte, move, hmoveRefs]
+      set next : GcState α β :=
+        { old := middle.old, h1 := middle.h1 ++ [HeapElement.dataElement roots1 len payload],
+          h2 := List.drop 1 middle.h2, r4 := middle.r4, r3 := middle.r3, r2 := middle.r2,
+          r1 := middle.r1, a := middle.a, n := middle.n, ok := flag, heap := middle.heap,
+          heap0 := middle.heap0 } with hnext
+      have hstate :
+          ({ old := middle.old,
+              h1 := middle.h1 ++ [HeapElement.dataElement roots1 len payload],
+              h2 := List.drop 1 middle.h2, r4 := middle.r4, r3 := middle.r3,
+              r2 := [], r1 := refs, a := middle.a, n := middle.n, ok := flag,
+              heap := middle.heap, heap0 := middle.heap0 } : GcState α β) =
+            { next with r2 := [], r1 := refs } := by
+        rw [hnext]
+      rw [hstate]
+      exact ih
+  | case4 state head tail heap other =>
+      cases head with
+      | unused n =>
+          unfold gcMoveData
+          simp only [heap, other, ↓reduceIte]
+      | forwardPointer p a len =>
+          unfold gcMoveData
+          simp only [heap, other, ↓reduceIte]
+      | dataElement xs len payload =>
+          simp_all
+
 end Flapjack.Compiler.Backend.GenGcPartial
