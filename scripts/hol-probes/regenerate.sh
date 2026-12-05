@@ -5066,6 +5066,10 @@ run_probe indexed_lists_typed_probeScript.sml indexed_lists_typed_probe.out \
   FOLDRi_def_typed FOLDR_MAPi_typed FOLDRi_APPEND_typed \
   "$repo_dir/HOL/src/list/src/indexedListsScript.sml" "$cake_dir/pancake"
 
+run_probe mlstring_local_typed_probeScript.sml mlstring_local_typed_probe.out \
+  collate_aux_less_thm_typed collate_aux_equal_thm_typed collate_aux_greater_thm_typed \
+  "$cake_dir/basis/pure/mlstringScript.sml" "$cake_dir/basis/pure"
+
 run_probe hol_numposrep_typed_probeScript.sml hol_numposrep_typed_probe.out \
   n2l_def_typed num_from_oct_list_def_typed num_from_dec_list_def_typed \
   num_from_hex_list_def_typed num_to_bin_list_def_typed num_to_oct_list_def_typed \

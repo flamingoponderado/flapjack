@@ -1,0 +1,31 @@
+(* Typed replays of the `[local]` mlstring `collate_aux` theorems at the pinned
+   CakeML revision.  `[local]` theorems are not exported by the theory
+   database, so each statement is parsed from its exact source text in
+   mlstringTheory's scope with `show_types` on. *)
+load "preamble";
+load "mlstringTheory";
+open HolKernel Parse boolLib bossLib;
+open preamble mlstringTheory;
+val _ = Globals.linewidth := 1000000;
+val _ = Globals.show_types := true;
+
+val _ = print "collate_aux_less_thm_typed=";
+val _ = print_term (Parse.Term `!f s1 s2 n len.
+    n + len = strlen s1 /\ strlen s1 < strlen s2 ==>
+    collate_aux f s1 s2 Less n len =
+    mllist$collate f (DROP n (explode s1)) (DROP n (explode s2))`);
+val _ = print "\n";
+
+val _ = print "collate_aux_equal_thm_typed=";
+val _ = print_term (Parse.Term `!f s1 s2 n len.
+    n + len = strlen s2 /\ strlen s1 = strlen s2 ==>
+    collate_aux f s1 s2 Equal n len =
+    mllist$collate f (DROP n (explode s1)) (DROP n (explode s2))`);
+val _ = print "\n";
+
+val _ = print "collate_aux_greater_thm_typed=";
+val _ = print_term (Parse.Term `!f s1 s2 n len.
+    n + len = strlen s2 /\ strlen s2 < strlen s1 ==>
+    collate_aux f s1 s2 Greater n len =
+    mllist$collate f (DROP n (explode s1)) (DROP n (explode s2))`);
+val _ = print "\n";

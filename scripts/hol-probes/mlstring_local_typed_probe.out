@@ -1,0 +1,3 @@
+collate_aux_less_thm_typed=∀(f :char -> char -> ordering) (s1 :mlstring) (s2 :mlstring) (n :num) (len :num). n + len = strlen s1 ∧ strlen s1 < strlen s2 ⇒ collate_aux f s1 s2 Less n len = collate f (DROP n (explode s1)) (DROP n (explode s2))
+collate_aux_equal_thm_typed=∀(f :char -> char -> ordering) (s1 :mlstring) (s2 :mlstring) (n :num) (len :num). n + len = strlen s2 ∧ strlen s1 = strlen s2 ⇒ collate_aux f s1 s2 Equal n len = collate f (DROP n (explode s1)) (DROP n (explode s2))
+collate_aux_greater_thm_typed=∀(f :char -> char -> ordering) (s1 :mlstring) (s2 :mlstring) (n :num) (len :num). n + len = strlen s2 ∧ strlen s2 < strlen s1 ⇒ collate_aux f s1 s2 Greater n len = collate f (DROP n (explode s1)) (DROP n (explode s2))

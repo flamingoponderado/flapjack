@@ -258,4 +258,31 @@ theorem collate_thm (f : HolChar → HolChar → Ordering) (s1 s2 : MlString) :
     · rw [if_neg hgt, collateAux_eq f s1 s2 0 (strlen s2) (by omega) (by omega)]
       simp only [List.drop_zero]
 
+/-- Original `collate_aux_less_thm` (a `[local]` theorem): a shorter left
+string collates as `Less` against the dropped suffixes. -/
+@[hol "cakeml/basis/pure/mlstringScript.sml" "collate_aux_less_thm"]
+theorem collateAux_less (f : HolChar → HolChar → Ordering) (s1 s2 : MlString)
+    (n len : Nat) (hlen : n + len = strlen s1) (hlt : strlen s1 < strlen s2) :
+    collateAux f s1 s2 .lt n len =
+      Flapjack.Basis.Pure.MlList.collate f ((explode s1).drop n) ((explode s2).drop n) :=
+  collateAux_lt f s1 s2 n len hlen hlt
+
+/-- Original `collate_aux_equal_thm` (a `[local]` theorem): equal-length strings
+collate as `Equal` against the dropped suffixes. -/
+@[hol "cakeml/basis/pure/mlstringScript.sml" "collate_aux_equal_thm"]
+theorem collateAux_equal (f : HolChar → HolChar → Ordering) (s1 s2 : MlString)
+    (n len : Nat) (hlen : n + len = strlen s2) (heq : strlen s1 = strlen s2) :
+    collateAux f s1 s2 .eq n len =
+      Flapjack.Basis.Pure.MlList.collate f ((explode s1).drop n) ((explode s2).drop n) :=
+  collateAux_eq f s1 s2 n len hlen heq
+
+/-- Original `collate_aux_greater_thm` (a `[local]` theorem): a longer left
+string collates as `Greater` against the dropped suffixes. -/
+@[hol "cakeml/basis/pure/mlstringScript.sml" "collate_aux_greater_thm"]
+theorem collateAux_greater (f : HolChar → HolChar → Ordering) (s1 s2 : MlString)
+    (n len : Nat) (hlen : n + len = strlen s2) (hgt : strlen s2 < strlen s1) :
+    collateAux f s1 s2 .gt n len =
+      Flapjack.Basis.Pure.MlList.collate f ((explode s1).drop n) ((explode s2).drop n) :=
+  collateAux_gt f s1 s2 n len hlen hgt
+
 end Flapjack.Basis.Pure.MlString.Order
