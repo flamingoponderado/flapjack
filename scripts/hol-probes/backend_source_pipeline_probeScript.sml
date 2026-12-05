@@ -15,3 +15,6 @@ val _ = let val ty = mk_type ("backend_progs", [alpha])
 val _ = (print "empty_progs_def_typed="; print_thm backendTheory.empty_progs_def; print "\n");
 val _ = (print "keep_progs_def_typed="; print_thm backendTheory.keep_progs_def; print "\n");
 val _ = (print "set_oracle_def_typed="; print_thm backendTheory.set_oracle_def; print "\n");
+val _ = (print "ZIP_MAP_MAP_typed=";
+  print_term (Parse.Term `!(f :'a -> 'b) (g :'a -> 'c) (xs :'a list).
+     ZIP (MAP f xs, MAP g xs) = MAP (\x. (f x, g x)) xs`); print "\n");

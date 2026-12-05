@@ -153772,5 +153772,13 @@
   "lean_name": "holFmapComp_id",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with the typed replay I_o_f_typed (scripts/hol-probes/unify_fmsp_typed_probe.out), because HOL's I_o_f is [local] and not in the theory DB: ∀(m :α |-> β). (I :β -> β) o_f m = m. Lean holFmapComp_id keeps the single binder m and the same equation, rendering combinTheory's I by Lean's id and o_f by the canonical holFmapComp; the proof compares lookups and uses Option.map with id. No other statement difference."
+},
+{
+  "hol_path": "cakeml/compiler/backend/backendScript.sml",
+  "hol_name": "ZIP_MAP_MAP",
+  "lean_path": "Flapjack/Compiler/Backend/Backend.lean",
+  "lean_name": "zipMapMap",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture ZIP_MAP_MAP_typed (scripts/hol-probes/backend_source_pipeline_probe.out): \u2200(f :\u03b1 -> \u03b2) (g :\u03b1 -> \u03b3) (xs :\u03b1 list). ZIP (MAP f xs, MAP g xs) = MAP (\u03bbx. (f x, g x)) xs. Lean keeps HOL's free-variable order f, g, xs and all three independent type variables \u03b1, \u03b2, \u03b3 (both maps share the source type \u03b1), renders ZIP as List.zip, MAP as List.map and HOL's pair lambda as `fun x => (f x, g x)`. The proof inducts on xs exactly as HOL's `Induct \\ fs []`, four lines against three."
 }
 ]

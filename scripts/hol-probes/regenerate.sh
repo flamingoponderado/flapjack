@@ -972,7 +972,7 @@ run_probe backend_stack_frames_probeScript.sml backend_stack_frames_probe.out \
 
 run_probe backend_source_pipeline_probeScript.sml backend_source_pipeline_probe.out \
   to_flat_typed to_clos_typed to_bvl_typed to_bvi_typed to_data_typed \
-  backend_progs_typed empty_progs_def_typed keep_progs_def_typed set_oracle_def_typed \
+  backend_progs_typed empty_progs_def_typed keep_progs_def_typed set_oracle_def_typed ZIP_MAP_MAP_typed \
   "$cake_dir/compiler/backend/backendScript.sml" "$cake_dir/compiler/backend"
 
 run_probe lab_lang_datatypes_probeScript.sml lab_lang_datatypes_probe.out \

@@ -254,4 +254,13 @@ def ffinamesToStringList : List HolFfiName → List MlString
   | .extCall s :: rest => s :: ffinamesToStringList rest
   | .sharedMem _ :: rest => ffinamesToStringList rest
 
+/-- Original `ZIP_MAP_MAP` (source-local): zipping two maps of the same list is
+    the map of pairs. -/
+@[hol "cakeml/compiler/backend/backendScript.sml" "ZIP_MAP_MAP"]
+theorem zipMapMap {α β γ : Type} (f : α → β) (g : α → γ) (xs : List α) :
+    List.zip (List.map f xs) (List.map g xs) = List.map (fun x => (f x, g x)) xs := by
+  induction xs with
+  | nil => rfl
+  | cons a t ih => simp [ih]
+
 end Flapjack.Compiler.Backend.Backend
