@@ -12,6 +12,8 @@ fun show label th = (print (label ^ "=");
   app (fn h => (print_term h; print " ==> ")) (hyp th);
   print_term (concl th); print "\n");
 
+fun show_term label tm = (print (label ^ "="); print_term tm; print "\n");
+
 fun emit label name =
   case fetch1 name of
     NONE => raise Fail (label ^ " is not exported by semanticsProps")
@@ -31,6 +33,13 @@ fun dt_label label name =
         print "\n")
   end;
 
+val _ = show_term "with_clock_ffi_typed"
+  (Parse.Term `!(s :'ffi semanticPrimitives$state) (x :num). (s with clock := x).ffi = s.ffi`);
+val _ = show_term "clock_lemmas_typed"
+  (Parse.Term `!(x :'ffi semanticPrimitives$state) (c :num) (d :num).
+     ((x with clock := c).clock = c) /\
+     (((x with clock := c) with clock := d) = (x with clock := d)) /\
+     (x with clock := x.clock = x)`);
 val _ = emit "extend_with_resource_limit_def_typed" "extend_with_resource_limit_def";
 val _ = emit "extend_with_resource_limit_not_fail_typed" "extend_with_resource_limit_not_fail";
 val _ = emit "implements_def_typed" "implements_def";

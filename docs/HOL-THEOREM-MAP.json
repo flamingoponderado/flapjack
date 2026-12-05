@@ -128047,6 +128047,22 @@
   },
 {
     "hol_path": "cakeml/semantics/proofs/semanticsPropsScript.sml",
+    "hol_name": "with_clock_ffi",
+    "lean_path": "Flapjack/SemanticsProps/Clock.lean",
+    "lean_name": "withClock_ffi",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Independently compared the source statement (semanticsPropsScript.sml:70-71, a source-local [local] theorem) with the typed replay with_clock_ffi_typed (scripts/hol-probes/semantics_props_typed_probe.out): ∀(s :'ffi semanticPrimitives$state) (x :num). (s with clock := x).ffi = s.ffi. Lean keeps the binder order s, x, renders the HOL state record as the reviewed State σ carrier with σ : Type standing for 'ffi, and writes the record update as {s with clock := x}; the equation is the same. No other statement difference."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/semanticsPropsScript.sml",
+    "hol_name": "clock_lemmas",
+    "lean_path": "Flapjack/SemanticsProps/Clock.lean",
+    "lean_name": "clockLemmas",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Independently compared the source statement (semanticsPropsScript.sml:172-176, a source-local [local] theorem) with the typed replay clock_lemmas_typed (scripts/hol-probes/semantics_props_typed_probe.out): ∀(x :'ffi semanticPrimitives$state) (c :num) (d :num). (x with clock := c).clock = c ∧ x with <|clock := d; clock := c|> = x with clock := d ∧ x with clock := x.clock = x. Lean keeps the binder order x, c, d, writes the record updates as {x with clock := ...} and keeps the same three-way conjunction (HOL prints the nested update in the equivalent <|clock := d; clock := c|> form). No other statement difference."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/semanticsPropsScript.sml",
     "hol_name": "semantics_prog_deterministic",
     "lean_path": "Flapjack/SemanticsProps/Determinism.lean",
     "lean_name": "semanticsProg_deterministic",
