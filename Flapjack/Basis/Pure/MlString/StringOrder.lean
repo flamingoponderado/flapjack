@@ -361,6 +361,33 @@ theorem stringLt_trans (s1 s2 s3 : List HolChar)
   simp only [stringLt_eq_cmpList] at h ⊢
   exact cmpList_trans _ _ _ h.1 h.2
 
+/-- Original `string_lt_remove_take` (a `[local]` theorem): if the truncated
+prefixes are ordered, so are the lists. -/
+@[hol "cakeml/basis/pure/mlstringScript.sml" "string_lt_remove_take"]
+theorem stringLt_remove_take (s1 s2 : List HolChar) (x : Nat)
+    (h : stringLt (s1.take x) (s2.take x) = true) : stringLt s1 s2 = true := by
+  simp only [stringLt_eq_cmpList] at h ⊢
+  have hne : cmpList (s1.take x) (s2.take x) ≠ .eq := by
+    intro hc
+    rw [hc] at h
+    simp at h
+  rw [cmpList_take x s1 s2 hne]
+  exact h
+
+/-- Original `string_lt_take_mono` (a `[local]` theorem): truncating preserves
+the order up to equality. -/
+@[hol "cakeml/basis/pure/mlstringScript.sml" "string_lt_take_mono"]
+theorem stringLt_take_mono (s1 s2 : List HolChar) (x : Nat)
+    (h : stringLt s1 s2 = true) :
+    stringLt (s1.take x) (s2.take x) = true ∨ s1.take x = s2.take x := by
+  simp only [stringLt_eq_cmpList] at h ⊢
+  by_cases hcase : cmpList (s1.take x) (s2.take x) = .eq
+  · exact Or.inr ((cmpList_eq_iff _ _).mp hcase)
+  · have hlt : cmpList (s1.take x) (s2.take x) = .lt := by
+      rw [← cmpList_take x s1 s2 hcase]
+      exact h
+    exact Or.inl hlt
+
 /-! ## `compare_aux` and `compare` -/
 
 /-- One unfolding step of `compare_aux` at a positive length. -/

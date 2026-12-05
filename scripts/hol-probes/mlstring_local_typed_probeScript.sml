@@ -55,3 +55,11 @@ val _ = print "\n";
 val _ = print "take_prefix_typed=";
 val _ = print_term (Parse.Term `!l s. TAKE l s ≼ s`);
 val _ = print "\n";
+
+val _ = print "string_lt_remove_take_typed=";
+val _ = print_term (Parse.Term `!s1 s2 x. TAKE x s1 < TAKE x s2 ==> s1 < s2`);
+val _ = print "\n";
+
+val _ = print "string_lt_take_mono_typed=";
+val _ = print_term (Parse.Term `!s1 s2 x. s1 < s2 ==> TAKE x s1 < TAKE x s2 \/ (TAKE x s1 = TAKE x s2)`);
+val _ = print "\n";
