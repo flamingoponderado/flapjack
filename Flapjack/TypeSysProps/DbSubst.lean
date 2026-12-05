@@ -109,4 +109,49 @@ theorem deBruijnSubst2 {α β : Type} :
     have h := (deBruijnSubst2_aux sk targs targs').2 ts hcl
     rwa [deBruijnSubstList_eq_map, deBruijnSubstList_eq_map, deBruijnSubstList_eq_map] at h
 
+/-- Flapjack mutual helper for `deBuijn_inc_lem1`: the type and list forms
+    together, so the nested `List SemanticT` recursion lines up. -/
+private theorem deBruijnInc_lem1_aux (sk i2 : Nat) :
+    (∀ (t : SemanticT) (i1 : Nat),
+        deBruijnInc sk i1 (deBruijnInc 0 (sk + i2) t) =
+          deBruijnInc 0 (i1 + (sk + i2)) t) ∧
+      ∀ (ts : List SemanticT) (i1 : Nat),
+        deBruijnIncList sk i1 (deBruijnIncList 0 (sk + i2) ts) =
+          deBruijnIncList 0 (i1 + (sk + i2)) ts := by
+  refine deBruijnInc.mutual_induct
+    (fun (t : SemanticT) => ∀ (i1 : Nat),
+      deBruijnInc sk i1 (deBruijnInc 0 (sk + i2) t) = deBruijnInc 0 (i1 + (sk + i2)) t)
+    (fun (ts : List SemanticT) => ∀ (i1 : Nat),
+      deBruijnIncList sk i1 (deBruijnIncList 0 (sk + i2) ts) =
+        deBruijnIncList 0 (i1 + (sk + i2)) ts) ?_ ?_ ?_ ?_ ?_
+  · intro tv i1
+    simp [deBruijnInc]
+  · intro n i1
+    simp only [deBruijnInc, Nat.not_lt_zero, if_neg not_false]
+    rw [if_neg (by omega)]
+    congr 1
+    omega
+  · intro ts id ih i1
+    simp only [deBruijnInc, ih i1]
+  · intro i1
+    simp [deBruijnIncList]
+  · intro t ts iht ihts i1
+    simp only [deBruijnIncList, iht i1, ihts i1]
+
+/-- Original `deBuijn_inc_lem1` (`[local]` in HOL): incrementing twice composes
+    the amounts when the inner increment skips nothing. -/
+@[hol "cakeml/semantics/proofs/typeSysPropsScript.sml" "deBuijn_inc_lem1"]
+theorem deBruijnInc_lem1 (sk i2 : Nat) (t : SemanticT) (i1 : Nat) :
+    deBruijnInc sk i1 (deBruijnInc 0 (sk + i2) t) =
+      deBruijnInc 0 (i1 + (sk + i2)) t :=
+  (deBruijnInc_lem1_aux sk i2).1 t i1
+
+/-- Flapjack infrastructure: the mutual-recursion list helper is the mapped
+    pointwise increment. -/
+theorem deBruijnIncList_eq_map (skip amount : Nat) (ts : List SemanticT) :
+    deBruijnIncList skip amount ts = ts.map (deBruijnInc skip amount) := by
+  induction ts with
+  | nil => simp [deBruijnIncList]
+  | cons t ts ih => simp [deBruijnIncList, ih]
+
 end Flapjack.TypeSysProps

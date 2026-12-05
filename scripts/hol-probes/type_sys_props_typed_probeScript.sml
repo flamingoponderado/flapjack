@@ -15,6 +15,8 @@ fun emit label name =
     NONE => print (label ^ "=<not found in typeSysProps>\n")
   | SOME (th,_) => show label th;
 
+fun show_term label tm = (print (label ^ "="); print_term tm; print "\n");
+
 val _ = show "tenv_val_ok_nsEmpty_typed" typeSysPropsTheory.tenv_val_ok_nsEmpty;
 val _ = show "tenv_ctor_ok_nsEmpty_typed" typeSysPropsTheory.tenv_ctor_ok_nsEmpty;
 val _ = show "tenv_abbrev_ok_nsEmpty_typed" typeSysPropsTheory.tenv_abbrev_ok_nsEmpty;
@@ -132,4 +134,18 @@ val _ = emit "ctMap_ok_type_defs_typed" "ctMap_ok_type_defs";
 val _ = emit "union_decls_assoc_typed" "union_decls_assoc";
 val _ = emit "union_decls_sym_typed" "union_decls_sym";
 val _ = emit "union_decls_mods_typed" "union_decls_mods";
+val _ = show_term "deBuijn_inc_lem1_typed"
+  (Parse.Term `!sk i2 (t :t) i1. deBruijn_inc sk i1 (deBruijn_inc 0 (sk + i2) t) =
+     deBruijn_inc 0 (i1 + (sk + i2)) t`);
+val _ = show_term "type_e_subst_lem5_typed"
+  (Parse.Term `(!t n inc n' targs.
+     deBruijn_inc n inc
+       (deBruijn_subst (n + n') (MAP (deBruijn_inc 0 (n + n')) targs) t) =
+     deBruijn_subst (n + inc + n') (MAP (deBruijn_inc 0 (n + inc + n')) targs)
+       (deBruijn_inc n inc t)) ∧
+   (!ts n inc n' targs.
+     MAP (deBruijn_inc n inc)
+       (MAP (deBruijn_subst (n + n') (MAP (deBruijn_inc 0 (n + n')) targs)) ts) =
+     MAP (deBruijn_subst (n + inc + n') (MAP (deBruijn_inc 0 (n + inc + n')) targs))
+       (MAP (deBruijn_inc n inc) ts))`);
 val _ = emit "union_decls_empty_typed" "union_decls_empty";
