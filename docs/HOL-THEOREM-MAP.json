@@ -117172,6 +117172,22 @@
     "reviewer": "flapjack-opus3 source comparison 2026-10-04: num hypotheses n MOD k = 0 ∧ m MOD k = 0 ∧ 0 < k, conclusion (n − m) MOD k = 0 with truncated subtraction. Typed capture pan_target_root_leaves probe (show_types, no hypotheses)."
   },
 {
+    "hol_path": "HOL/src/num/theories/arithmeticScript.sml",
+    "hol_name": "MOD_MULT_MOD",
+    "lean_path": "Flapjack/Misc/DivModLemmas.lean",
+    "lean_name": "modMultMod",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared MOD_MULT_MOD_typed: ∀(m :num) (n :num). (0 < n) ∧ (0 < m) ⇒ ∀(x :num). x MOD (n * m) MOD n = x MOD n, binders m n then x. Lean modMultMod keeps that binder order and both positivity premises as separate hypotheses; they are unused because Nat.mod_mul_right_mod needs none, so they are written `_hn`/`_hm` (the repo's convention for vacuous HOL premises). The conclusion is the same nested MOD over n * m then n."
+  },
+{
+    "hol_path": "HOL/src/num/theories/arithmeticScript.sml",
+    "hol_name": "DIV_MOD_MOD_DIV",
+    "lean_path": "Flapjack/Misc/DivModLemmas.lean",
+    "lean_name": "divModModDiv",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared DIV_MOD_MOD_DIV_typed: ∀(m :num) (n :num) (k :num). 0 < n ∧ 0 < k ⇒ m DIV n MOD k = m MOD (n * k) DIV n. Lean divModModDiv keeps binders m n k, both positivity premises as separate hypotheses, and the same DIV/MOD nesting. The proof decomposes m as n * (m / n) + m % n and m / n as k * (m / n / k) + m / n % k, so it mirrors HOL's arithmetic rather than citing a Mathlib shortcut."
+  },
+{
     "lean_path": "Flapjack/Misc/DisjointInter.lean",
     "lean_name": "disjointInter",
     "hol_path": "cakeml/misc/miscScript.sml",

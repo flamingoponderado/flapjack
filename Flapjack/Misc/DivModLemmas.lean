@@ -99,4 +99,37 @@ theorem divEqDivImp {n n' d : Nat} (h : 0 < d ∧ n ≠ n' ∧ n / d * d = n' / 
     exact heq
   omega
 
+/-- Original `MOD_MULT_MOD` (`arithmeticScript.sml`, re-exported through
+`miscScript.sml`): reducing modulo `n * m` and then modulo `n` is reducing
+modulo `n` directly.  HOL's two positivity premises are vacuous here, so they
+are kept as binders and marked unused. -/
+@[hol "HOL/src/num/theories/arithmeticScript.sml" "MOD_MULT_MOD"]
+theorem modMultMod (m n : Nat) (_hn : 0 < n) (_hm : 0 < m) (x : Nat) :
+    x % (n * m) % n = x % n :=
+  Nat.mod_mul_right_mod x n m
+
+/-- Original `DIV_MOD_MOD_DIV` (`arithmeticScript.sml`, re-exported through
+`miscScript.sml`): dividing by `n` then reducing modulo `k` equals reducing
+modulo `n * k` then dividing by `n`. -/
+@[hol "HOL/src/num/theories/arithmeticScript.sml" "DIV_MOD_MOD_DIV"]
+theorem divModModDiv (m n k : Nat) (hn : 0 < n) (hk : 0 < k) :
+    m / n % k = m % (n * k) / n := by
+  have hr : m % n < n := Nat.mod_lt _ hn
+  have hs : m / n % k < k := Nat.mod_lt _ hk
+  have hX : m % n + n * (m / n % k) < n * k := by nlinarith
+  have hm : m = (m % n + n * (m / n % k)) + n * k * (m / n / k) := by
+    have h1 := Nat.div_add_mod m n
+    have h2 := Nat.div_add_mod (m / n) k
+    nlinarith
+  have hmod : ((m % n + n * (m / n % k)) + n * k * (m / n / k)) % (n * k)
+      = m % n + n * (m / n % k) := by
+    rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hX]
+  have hdiv : ((m % n + n * (m / n % k)) + n * k * (m / n / k)) / n
+      = m / n % k + k * (m / n / k) := by
+    have h3 : (m % n + n * (m / n % k)) + n * k * (m / n / k)
+        = m % n + n * (m / n % k + k * (m / n / k)) := by ring
+    rw [h3, Nat.add_mul_div_left _ _ hn, Nat.div_eq_of_lt hr, Nat.zero_add]
+  rw [hm, hmod, hdiv, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hs]
+  rw [Nat.add_mul_div_left _ _ hn, Nat.div_eq_of_lt hr, Nat.zero_add]
+
 end Flapjack.Misc.DivModLemmas
