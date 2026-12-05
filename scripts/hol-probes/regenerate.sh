@@ -11068,7 +11068,7 @@ run_probe mllist_typed_probeScript.sml mllist_typed_probe.out \
   "$cake_dir/basis/pure"
 
 run_probe mllist_local_typed_probeScript.sml mllist_local_typed_probe.out \
-  MAPI_thm_gen_typed partition_aux_thm_typed \
+  MAPI_thm_gen_typed partition_aux_thm_typed foldli_aux_thm_typed \
   "$cake_dir/basis/pure/mllistScript.sml" "$cake_dir/basis/pure"
 
 run_probe gc_shared_typed_probeScript.sml gc_shared_typed_probe.out \

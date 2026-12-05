@@ -18,3 +18,8 @@ val _ = print_term (Parse.Term `∀f l l1 l2.
     partition_aux f l l1 l2 =
     (REVERSE l1++(FILTER f l), REVERSE l2++(FILTER ($~ o f) l))`);
 val _ = print "\n";
+
+val _ = print "foldli_aux_thm_typed=";
+val _ = print_term (Parse.Term `∀l f e n. foldli_aux f e n l =
+    FOLDRi (\n'. f (LENGTH l + n - (SUC n'))) e (REVERSE l)`);
+val _ = print "\n";
