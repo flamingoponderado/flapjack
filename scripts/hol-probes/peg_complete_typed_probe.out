@@ -2,3 +2,9 @@ ALL_FST_NEQ_typed=∀(p :α # β) (x :α). (∀(y :β). p ≠ (x,y)) ⇔ ∃(x0 
 FST_NEQ_typed=∀(p :α # β) (x :α). FST p ≠ x ⇔ ∃(x0 :α) (y :β). p = (x0,y) ∧ x0 ≠ x
 MAP_EQ_CONS_typed=∀(f :α -> β) (l :α list) (h :β) (t :β list). MAP f l = h::t ⇔ ∃(h0 :α) (t0 :α list). l = h0::t0 ∧ f h0 = h ∧ MAP f t0 = t
 elim_disjineq_typed=∀(p :bool) (x :α) (y :α). p ∨ x ≠ y ⇔ x = y ⇒ p
+FST_EQ_typed=∀(p :α # β) (x :α). FST p = x ⇔ ∃(y :β). p = (x,y)
+FST_IN_typed=∀(p :α # β) (s :α -> bool). FST p ∈ s ⇔ ∃(tk :α) (l :β). p = (tk,l) ∧ tk ∈ s
+FST_NOTIN_typed=∀(p :α # β) (s :α -> bool). FST p ∉ s ⇔ ∃(tk :α) (l :β). p = (tk,l) ∧ tk ∉ s
+disjImpI_typed=∀(p :bool) (q :bool). ¬p ∨ q ⇔ p ⇒ q
+elim_det_typed=∀(P :α -> bool) (y :α). (∀(x :α). P x ⇔ x = y) ⇒ P y
+pmap_EQ_typed=∀(x :γ) (y :δ) (f :α -> γ) (g :β -> δ) (p :α # β). (x,y) = (f ## g) p ⇔ ∃(x0 :α) (y0 :β). p = (x0,y0) ∧ x = f x0 ∧ y = g y0

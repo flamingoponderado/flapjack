@@ -22,3 +22,18 @@ val _ = show_term "MAP_EQ_CONS_typed"
      MAP f l = h::t <=> (?h0 t0. l = h0::t0 /\ f h0 = h /\ MAP f t0 = t)`);
 val _ = show_term "elim_disjineq_typed"
   (Parse.Term `!(p :bool) (x :'a) (y :'a). p \/ x <> y <=> (x = y ==> p)`);
+val _ = show_term "FST_EQ_typed"
+  (Parse.Term `!(p :'a # 'b) (x :'a). FST p = x <=> (?y :'b. p = (x,y))`);
+val _ = show_term "FST_IN_typed"
+  (Parse.Term `!(p :'a # 'b) (s :'a -> bool). FST p IN s <=>
+     (?tk l. p = (tk,l) /\ tk IN s)`);
+val _ = show_term "FST_NOTIN_typed"
+  (Parse.Term `!(p :'a # 'b) (s :'a -> bool). FST p NOTIN s <=>
+     (?tk l. p = (tk,l) /\ tk NOTIN s)`);
+val _ = show_term "disjImpI_typed"
+  (Parse.Term `!(p :bool) (q :bool). ~p \/ q <=> (p ==> q)`);
+val _ = show_term "elim_det_typed"
+  (Parse.Term `!(P :'a -> bool) (y :'a). (!x. P x <=> (x = y)) ==> P y`);
+val _ = show_term "pmap_EQ_typed"
+  (Parse.Term `!(x :'c) (y :'d) (f :'a -> 'c) (g :'b -> 'd) (p :'a # 'b).
+     (x,y) = (f ## g) p <=> (?x0 y0. p = (x0,y0) /\ x = f x0 /\ y = g y0)`);

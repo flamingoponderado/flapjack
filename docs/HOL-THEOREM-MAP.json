@@ -141505,6 +141505,54 @@
   "reviewer": "Source comparison with the typed capture elim_disjineq_typed (scripts/hol-probes/peg_complete_typed_probe.out): \u2200(p :bool) (x :\u03b1) (y :\u03b1). p \u2228 x \u2260 y \u21d4 x = y \u21d2 p. Lean keeps the binder order p, x, y and the independent type variable \u03b1; HOL's bool formula p is rendered as a Lean Prop, which is this codebase's standard rendering of HOL bool-valued formulas. The proof is a case split on x = y, mirroring HOL's DECIDE_TAC."
 },
 {
+  "hol_path": "cakeml/compiler/parsing/proofs/pegCompleteScript.sml",
+  "hol_name": "FST_EQ",
+  "lean_path": "Flapjack/CakeParser/PegComplete.lean",
+  "lean_name": "fstEq",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture FST_EQ_typed (scripts/hol-probes/peg_complete_typed_probe.out): \u2200(p :\u03b1 # \u03b2) (x :\u03b1). FST p = x \u21d4 \u2208(y :\u03b2). p = (x,y). Lean keeps the binder order p, x and both independent type variables, rendering FST as p.1 and the pair as \u03b1 \u00d7 \u03b2. The proof mirrors HOL's `Cases_on p >> simp[]`."
+},
+{
+  "hol_path": "cakeml/compiler/parsing/proofs/pegCompleteScript.sml",
+  "hol_name": "FST_IN",
+  "lean_path": "Flapjack/CakeParser/PegComplete.lean",
+  "lean_name": "fstIn",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture FST_IN_typed (scripts/hol-probes/peg_complete_typed_probe.out): \u2200(p :\u03b1 # \u03b2) (s :\u03b1 -> bool). FST p \u2208 s \u21d4 \u2208(tk :\u03b1) (l :\u03b2). p = (tk,l) \u2227 tk \u2208 s. Lean keeps the binder order p, s, renders HOL's set-valued `s :\u03b1 -> bool` as a Lean `Set \u03b1`, FST as p.1 and IN as \u2208. The proof mirrors HOL's `Cases_on p >> simp[]`."
+},
+{
+  "hol_path": "cakeml/compiler/parsing/proofs/pegCompleteScript.sml",
+  "hol_name": "FST_NOTIN",
+  "lean_path": "Flapjack/CakeParser/PegComplete.lean",
+  "lean_name": "fstNotIn",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture FST_NOTIN_typed (scripts/hol-probes/peg_complete_typed_probe.out): \u2200(p :\u03b1 # \u03b2) (s :\u03b1 -> bool). FST p \u2209 s \u21d4 \u2208(tk :\u03b1) (l :\u03b2). p = (tk,l) \u2227 tk \u2209 s. Lean keeps the binder order p, s, renders `s :\u03b1 -> bool` as `Set \u03b1`, FST as p.1 and NOTIN as \u2209. The proof mirrors HOL's `Cases_on p >> simp[]`."
+},
+{
+  "hol_path": "cakeml/compiler/parsing/proofs/pegCompleteScript.sml",
+  "hol_name": "disjImpI",
+  "lean_path": "Flapjack/CakeParser/PegComplete.lean",
+  "lean_name": "disjImpI",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture disjImpI_typed (scripts/hol-probes/peg_complete_typed_probe.out): \u2200(p :bool) (q :bool). \u00acp \u2228 q \u21d4 p \u21d2 q. Lean keeps the binder order p, q; HOL's bool formulas are rendered as Lean Props, which is this codebase's standard rendering. The proof splits the disjunction and cases on p, mirroring HOL's DECIDE_TAC."
+},
+{
+  "hol_path": "cakeml/compiler/parsing/proofs/pegCompleteScript.sml",
+  "hol_name": "elim_det",
+  "lean_path": "Flapjack/CakeParser/PegComplete.lean",
+  "lean_name": "elimDet",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture elim_det_typed (scripts/hol-probes/peg_complete_typed_probe.out): \u2200(P :\u03b1 -> bool) (y :\u03b1). (\u2200(x :\u03b1). P x \u21d4 x = y) \u21d2 P y. Lean keeps the binder order P, y and the independent type variable \u03b1, rendering HOL's bool-valued predicate as `P : \u03b1 \u2192 Prop` and the premise as one hypothesis. The proof rewrites the hypothesis at y, mirroring HOL's METIS_TAC."
+},
+{
+  "hol_path": "cakeml/compiler/parsing/proofs/pegCompleteScript.sml",
+  "hol_name": "pmap_EQ",
+  "lean_path": "Flapjack/CakeParser/PegComplete.lean",
+  "lean_name": "pmapEq",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture pmap_EQ_typed (scripts/hol-probes/peg_complete_typed_probe.out): \u2200(x :\u03b3) (y :\u03b4) (f :\u03b1 -> \u03b3) (g :\u03b2 -> \u03b4) (p :\u03b1 # \u03b2). (x,y) = (f ## g) p \u21d4 \u2208(x0 :\u03b1) (y0 :\u03b2). p = (x0,y0) \u2227 x = f x0 \u2227 y = g y0. Lean keeps the binder order x, y, f, g, p and all four independent type variables, rendering HOL's pair map `##` as `Prod.map`. The proof splits the pair and both directions of the iff explicitly (HOL's `Cases_on p >> simp[]` collapses them)."
+},
+{
   "hol_path": "cakeml/basis/pure/mlintScript.sml",
   "hol_name": "fromChar_unsafe_thm",
   "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
