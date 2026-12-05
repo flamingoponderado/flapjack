@@ -1105,4 +1105,46 @@ theorem fromChars_IS_SOME_IFF (n : Nat) (s : MlString) (hn : n ≤ strlen s)
         exact ⟨(ih hn' hpos').mp hfa,
           (fromChars_range_IS_SOME_IFF str _ _ (by omega)).mp hbb⟩
 
+/-- Original `fromString_EQ_NONE`: a rendering that starts with a non-digit that is
+    not a sign character parses to nothing. HOL derives it with one `drule` on
+    `fromChars_IS_SOME_IFF`; Lean spells out the strlen, strsub and `all` facts, so
+    it is about 8x the 5-line HOL script, noted here and in the manifest. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "fromString_EQ_NONE"]
+theorem fromString_EQ_NONE (c : HolChar) (x : List HolChar)
+    (hdigit : holIsDigit c = false) (hplus : c ≠ BitVec.ofNat 8 43)
+    (htilde : c ≠ BitVec.ofNat 8 126) (hminus : c ≠ BitVec.ofNat 8 45) :
+    fromString (MlString.implode (c :: x)) = none := by
+  have hstrlen : strlen (MlString.implode (c :: x)) = x.length + 1 := by
+    rw [strlen_eq_explode_length, MlString.explode_implode]
+    simp
+  have hne0 : strlen (MlString.implode (c :: x)) ≠ 0 := by
+    rw [hstrlen]
+    simp
+  have hpos : 1 ≤ strlen (MlString.implode (c :: x)) := by
+    rw [hstrlen]
+    simp
+  have hsub : strsub (MlString.implode (c :: x)) 0 = c := by
+    rw [strsub]
+    simp [holEl, holHd, MlString.explode_implode]
+  rw [fromString, if_neg hne0, hsub]
+  simp only [htilde, hminus, hplus, false_or, if_false, Option.map_eq_none_iff]
+  have hall : ((MlString.implode (c :: x)).explode.take
+      (strlen (MlString.implode (c :: x)))).all holIsDigit = false := by
+    rw [hstrlen, MlString.explode_implode, List.take_of_length_le (by simp)]
+    rw [List.all_cons, hdigit]
+    simp
+  have hiff := fromChars_IS_SOME_IFF (strlen (MlString.implode (c :: x)))
+    (MlString.implode (c :: x)) (by simp [hstrlen]) hpos
+  have hn : (fromChars (strlen (MlString.implode (c :: x)))
+      (MlString.implode (c :: x))).isSome = false := by
+    cases hc : (fromChars (strlen (MlString.implode (c :: x)))
+        (MlString.implode (c :: x))).isSome with
+    | false => rfl
+    | true =>
+      rw [hiff] at hc
+      rw [hall] at hc
+      simp at hc
+  rw [Option.isSome_eq_false_iff] at hn
+  exact Option.isNone_iff_eq_none.mp hn
+
 end Flapjack.Basis.Pure.MlInt

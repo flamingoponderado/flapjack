@@ -141466,6 +141466,14 @@
 },
 {
   "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "fromString_EQ_NONE",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "fromString_EQ_NONE",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture fromString_EQ_NONE_typed (scripts/hol-probes/mlint_typed_probe.out): \u00acisDigit (c :char) \u2227 c \u2260 #\"+\" \u2227 c \u2260 #\"~\" \u2227 c \u2260 #\"-\" \u21d2 fromString (implode (STRING c (x :string))) = NONE. Lean keeps the binder order c, x and splits HOL's single conjunction premise into ONE hypothesis per conjunct in HOL order (holIsDigit c = false, c \u2260 43, c \u2260 126, c \u2260 45 as BitVec.ofNat 8 literals), rendering STRING c x as the cons c :: x, implode as MlString.implode and NONE as none. The proof unfolds fromString, discharges the strlen/strsub guards and feeds the reviewed fromChars_IS_SOME_IFF to get isSome = false; about 8x the 5-line HOL script because HOL's drule+fs collapses everything, noted beside the declaration. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
   "hol_name": "fromChar_unsafe_thm",
   "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
   "lean_name": "fromChar_unsafe_thm",

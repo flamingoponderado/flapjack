@@ -43,6 +43,7 @@ fromString_unsafe_thm_typed=∀(str :string). (HD str ≠ #"~" ⇒ EVERY isDigit
 fromChar_IS_SOME_IFF_typed=IS_SOME (fromChar (c :char)) ⇔ isDigit c
 fromChars_range_IS_SOME_IFF_typed=∀(s :mlstring) (x :num) (y :num). x + y ≤ strlen s ⇒ (IS_SOME (fromChars_range x y s) ⇔ EVERY isDigit (TAKE y (DROP x (explode s))))
 fromChars_IS_SOME_IFF_typed=∀(n :num) (s :mlstring). n ≤ strlen s ∧ n ≥ (1 :num) ⇒ (IS_SOME (fromChars n s) ⇔ EVERY isDigit (TAKE n (explode s)))
+fromString_EQ_NONE_typed=¬isDigit (c :char) ∧ c ≠ #"+" ∧ c ≠ #"~" ∧ c ≠ #"-" ⇒ (fromString (implode (STRING c (x :string))) :int option) = (NONE :int option)
 toString_len_typed=∀(i :num). STRLEN (toString i :string) + (1 :num) ≥ (2 :num)
 fromString_hd_typed=∀(i :num) (c :char). HD (toString i :string) = c ⇒ isDigit c
 toString_len_1_typed=∀(i :num). HD (toString i :string) ≠ #"~" ∧ HD (toString i :string) ≠ #"-" ∧ HD (toString i :string) ≠ #"+"
