@@ -8,3 +8,7 @@ FST_NOTIN_typed=∀(p :α # β) (s :α -> bool). FST p ∉ s ⇔ ∃(tk :α) (l 
 disjImpI_typed=∀(p :bool) (q :bool). ¬p ∨ q ⇔ p ⇒ q
 elim_det_typed=∀(P :α -> bool) (y :α). (∀(x :α). P x ⇔ x = y) ⇒ P y
 pmap_EQ_typed=∀(x :γ) (y :δ) (f :α -> γ) (g :β -> δ) (p :α # β). (x,y) = (f ## g) p ⇔ ∃(x0 :α) (y0 :β). p = (x0,y0) ∧ x = f x0 ∧ y = g y0
+leftLoc_def_typed=∀(l1 :locn) (l2 :locn). (leftLoc :locs -> locn) (Locs l1 l2) = l1
+rightLoc_def_typed=∀(l1 :locn) (l2 :locn). (rightLoc :locs -> locn) (Locs l1 l2) = l2
+merge_locs_LR_typed=∀(l1 :locs) (l2 :locs). merge_locs l1 l2 = Locs ((leftLoc :locs -> locn) l1) ((rightLoc :locs -> locn) l2)
+leftLoc_merge_locs_typed=∀(l1 :locs) (l2 :locs). (leftLoc :locs -> locn) (merge_locs l1 l2) = leftLoc l1

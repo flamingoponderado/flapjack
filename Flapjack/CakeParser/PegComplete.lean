@@ -2,6 +2,7 @@ module
 
 public import Flapjack.HolRef
 public import Mathlib.Data.Set.Basic
+public import Flapjack.Misc.Location.Merge
 
 @[expose] public section
 
@@ -12,6 +13,8 @@ Only the pair and list helpers that need no PEG machinery are ported here; the
 `peg`/`ptree` statements of that script wait on the remaining pegComplete
 prerequisites. -/
 namespace Flapjack.CakeParser
+
+open Flapjack.Misc.Location
 
 /-- Original `ALL_FST_NEQ`: a pair never equals `(x, y)` for any `y` exactly
     when its first component differs from `x`. -/
@@ -102,5 +105,36 @@ theorem pmapEq {α β γ δ : Type} (x : γ) (y : δ) (f : α → γ) (g : β �
   · rintro ⟨x0, y0, h1, hx, hy⟩
     cases h1
     exact Prod.ext hx hy
+
+/-- Original `leftLoc_def` (source-local definition): the left endpoint of a
+    span. HOL defines it with a wildcard; the Lean equation quantifies both
+    endpoints so the statement is the same universal equation. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "leftLoc_def"]
+def leftLoc : Locs → Locn
+  | .locs l1 _ => l1
+
+/-- Original `rightLoc_def` (source-local definition): the right endpoint of a
+    span. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "rightLoc_def"]
+def rightLoc : Locs → Locn
+  | .locs _ l2 => l2
+
+/-- Original `merge_locs_LR`: a span merge keeps the left endpoint of the first
+    span and the right endpoint of the second. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "merge_locs_LR"]
+theorem mergeLocsLR (l1 l2 : Locs) :
+    mergeLocs l1 l2 = .locs (leftLoc l1) (rightLoc l2) := by
+  cases l1 with
+  | locs a b =>
+    cases l2 with
+    | locs c d => rfl
+
+/-- Original `leftLoc_merge_locs`: merging does not change the left endpoint. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "leftLoc_merge_locs"]
+theorem leftLoc_mergeLocs (l1 l2 : Locs) :
+    leftLoc (mergeLocs l1 l2) = leftLoc l1 := by
+  rw [mergeLocsLR]
+  cases l1 with
+  | locs a b => rfl
 
 end Flapjack.CakeParser

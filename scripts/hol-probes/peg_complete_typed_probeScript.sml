@@ -1,11 +1,13 @@
 (* Typed captures for the pegComplete reviewed rows.
 
    `pegCompleteTheory` is not built in the probe build, so these statements are
-   replayed with `Parse.Term` in the core preamble scope; none of them mentions a
-   pegComplete constant (they are pair, list and proposition facts). *)
+   replayed with `Parse.Term` in the preamble/ast scope; none of them mentions a
+   pegComplete constant (they are pair, list, proposition and location facts, and
+   `astTheory` brings in `locationTheory`'s `locs`/`Locs`/`merge_locs`). *)
 load "preamble";
+load "astTheory";
 open HolKernel Parse boolLib bossLib;
-open preamble;
+open preamble locationTheory;
 val _ = Globals.linewidth := 1000000;
 val _ = Globals.show_types := true;
 
@@ -37,3 +39,13 @@ val _ = show_term "elim_det_typed"
 val _ = show_term "pmap_EQ_typed"
   (Parse.Term `!(x :'c) (y :'d) (f :'a -> 'c) (g :'b -> 'd) (p :'a # 'b).
      (x,y) = (f ## g) p <=> (?x0 y0. p = (x0,y0) /\ x = f x0 /\ y = g y0)`);
+val _ = show_term "leftLoc_def_typed"
+  (Parse.Term `!(l1 :locn) (l2 :locn). (leftLoc :locs -> locn) (Locs l1 l2) = l1`);
+val _ = show_term "rightLoc_def_typed"
+  (Parse.Term `!(l1 :locn) (l2 :locn). (rightLoc :locs -> locn) (Locs l1 l2) = l2`);
+val _ = show_term "merge_locs_LR_typed"
+  (Parse.Term `!(l1 :locs) (l2 :locs). merge_locs l1 l2 =
+     Locs ((leftLoc :locs -> locn) l1) ((rightLoc :locs -> locn) l2)`);
+val _ = show_term "leftLoc_merge_locs_typed"
+  (Parse.Term `!(l1 :locs) (l2 :locs).
+     (leftLoc :locs -> locn) (merge_locs l1 l2) = (leftLoc :locs -> locn) l1`);
