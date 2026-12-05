@@ -365,4 +365,6 @@ DIV_EQ_DIV_IMP_typed=∀(n :num) (n' :num) (d :num). (0 :num) < d ∧ n ≠ n' �
 EVERY_NOT_IMP_typed=∀(ls :α list) (a :α). EVERY ($¬ ∘ (λ(x :α). x = a)) ls ⇒ LIST_ELEM_COUNT a ls = (0 :num)
 LIST_ELEM_COUNT_CONS_typed=∀(h :α) (t :α list) (a :α). LIST_ELEM_COUNT a (h::t) = LIST_ELEM_COUNT a [h] + LIST_ELEM_COUNT a t
 FRONT_APPEND'_typed=∀(l :α list) (h :α list) (a :α) (b :α) (t :α list). l = h ++ [a; b] ++ t ⇒ FRONT l = h ++ FRONT ([a; b] ++ t)
+MOD_MULT_MOD_typed=∀(m :num) (n :num). (0 :num) < n ∧ (0 :num) < m ⇒ ∀(x :num). x MOD (n * m) MOD n = x MOD n
+DIV_MOD_MOD_DIV_typed=∀(m :num) (n :num) (k :num). (0 :num) < n ∧ (0 :num) < k ⇒ m DIV n MOD k = m MOD (n * k) DIV n
 spt_eq_typed=∀(t1 :α sptree$num_map) (t2 :α sptree$num_map). t1 = t2 ⇔ eq_shape t1 t2 ∧ ∀(k :num) (v :α). lookup k t1 = SOME v ⇒ lookup k t2 = SOME v

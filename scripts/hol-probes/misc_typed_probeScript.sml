@@ -422,4 +422,6 @@ val _ = show_term "LIST_ELEM_COUNT_CONS_typed"
 val _ = show_term "FRONT_APPEND'_typed"
   (Parse.Term `!l h a b t. l = h ++ [a; b] ++ t ==>
      FRONT l = h ++ FRONT([a; b] ++ t)`);
+val _ = emitIn "MOD_MULT_MOD_typed" "arithmetic" "MOD_MULT_MOD";
+val _ = emitIn "DIV_MOD_MOD_DIV_typed" "arithmetic" "DIV_MOD_MOD_DIV";
 val _ = emit "spt_eq_typed" "spt_eq";

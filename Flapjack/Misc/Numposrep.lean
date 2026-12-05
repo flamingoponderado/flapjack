@@ -968,4 +968,117 @@ theorem BITWISE_l2n_2 (l1 l2 : List Nat) (op : Bool → Bool → Bool)
         rw [h1, h2]
         omega
 
+/-- Private helper for `n2l_DIV_MOD`: the base-`b` digit list of
+    `q * b ^ k + r` is the low `k` digits of `r` zero-padded to `k` places
+    followed by the digits of `q`, for a nonzero high part `q` and `r < b ^ k`. -/
+private theorem holN2l_mul_pow_add (b : Nat) (hb : 1 < b) :
+    ∀ k q r : Nat, 1 ≤ k → 1 ≤ q → r < b ^ k →
+      holN2l b (q * b ^ k + r)
+        = holN2l b r ++ List.replicate (k - (holN2l b r).length) 0 ++ holN2l b q := by
+  intro k
+  induction k with
+  | zero =>
+    intro q r hk _
+    omega
+  | succ k ih =>
+    intro q r _ hq hr
+    have hbpos : 0 < b := by omega
+    rcases Nat.eq_zero_or_pos k with hk0 | hkpos
+    · subst hk0
+      simp only [Nat.pow_succ, Nat.pow_zero, Nat.one_mul] at hr ⊢
+      have hlow : holN2l b r = [r] := by
+        rw [holN2l, if_pos (Or.inl hr), Nat.mod_eq_of_lt hr]
+      have hmod : (q * b + r) % b = r := by
+        rw [Nat.add_comm (q * b) r, Nat.mul_comm q b, Nat.add_mul_mod_self_left,
+          Nat.mod_eq_of_lt hr]
+      have hdiv : (q * b + r) / b = q := by
+        rw [Nat.add_comm (q * b) r, Nat.mul_comm q b, Nat.add_mul_div_left _ _ hbpos,
+          Nat.div_eq_of_lt hr]
+        simp
+      have hge : ¬ (q * b + r < b) := by
+        have h1 : b ≤ q * b := by
+          calc b = 1 * b := (Nat.one_mul b).symm
+            _ ≤ q * b := Nat.mul_le_mul_right b hq
+        omega
+      have hunfold : holN2l b (q * b + r)
+          = (q * b + r) % b :: holN2l b ((q * b + r) / b) := by
+        rw [holN2l, if_neg (by omega)]
+      rw [hunfold, hmod, hdiv, hlow]
+      simp
+    · have hpow : b ^ k.succ = b ^ k * b := Nat.pow_succ b k
+      have hr0 : r % b < b := Nat.mod_lt r hbpos
+      have hr1 : r / b < b ^ k := by
+        have hlt : r < b * b ^ k := by
+          rw [Nat.mul_comm b (b ^ k), ← hpow]
+          exact hr
+        exact Nat.div_lt_of_lt_mul hlt
+      have hrdec : r = b * (r / b) + r % b := by
+        rw [Nat.mul_comm b (r / b)]
+        exact (Nat.div_add_mod' r b).symm
+      have hdec : q * b ^ k.succ + r = b * (q * b ^ k + r / b) + r % b := by
+        calc q * b ^ k.succ + r
+            = q * (b ^ k * b) + (b * (r / b) + r % b) := by
+              conv_lhs => rw [hpow, hrdec]
+          _ = b * (q * b ^ k) + (b * (r / b) + r % b) := by
+              rw [← Nat.mul_assoc, Nat.mul_comm (q * b ^ k) b]
+          _ = b * (q * b ^ k + r / b) + r % b := by
+              rw [Nat.mul_add, Nat.add_assoc]
+      have hmod : (q * b ^ k.succ + r) % b = r % b := by
+        rw [hdec, Nat.add_comm (b * (q * b ^ k + r / b)) (r % b),
+          Nat.add_mul_mod_self_left, Nat.mod_mod]
+      have hdiv : (q * b ^ k.succ + r) / b = q * b ^ k + r / b := by
+        rw [hdec, Nat.add_comm (b * (q * b ^ k + r / b)) (r % b),
+          Nat.add_mul_div_left _ _ hbpos, Nat.div_eq_of_lt hr0]
+        simp
+      have hge : ¬ (q * b ^ k.succ + r < b) := by
+        have hpowge : b ≤ b ^ k.succ := by
+          calc b = b ^ 1 := (Nat.pow_one b).symm
+            _ ≤ b ^ k.succ := Nat.pow_le_pow_right hbpos (by omega)
+        have h1 := Nat.mul_le_mul hq hpowge
+        simp only [Nat.one_mul] at h1
+        omega
+      have hunfold : holN2l b (q * b ^ k.succ + r)
+          = (q * b ^ k.succ + r) % b :: holN2l b ((q * b ^ k.succ + r) / b) := by
+        rw [holN2l, if_neg (by omega)]
+      have hih := ih q (r / b) hkpos hq hr1
+      rw [hunfold, hmod, hdiv, hih]
+      by_cases hrlt : r < b
+      · have hzero : r / b = 0 := Nat.div_eq_of_lt hrlt
+        have hlow : holN2l b r = [r] := by
+          rw [holN2l, if_pos (Or.inl hrlt), Nat.mod_eq_of_lt hrlt]
+        have hn0 : holN2l b 0 = [0] := by
+          rw [holN2l, if_pos (Or.inl hbpos), Nat.zero_mod]
+        have hrep : [0] ++ List.replicate (k - 1) 0 = List.replicate k 0 := by
+          have hk1 : k = (k - 1) + 1 := by omega
+          rw [hk1, List.replicate_succ]
+          rfl
+        rw [hlow, hzero, hn0, Nat.mod_eq_of_lt hrlt]
+        simp [hrep]
+      · have hunfold2 : holN2l b r = r % b :: holN2l b (r / b) := by
+          rw [holN2l, if_neg (by omega)]
+        have hsub : k + 1 - ((holN2l b (r / b)).length + 1)
+            = k - (holN2l b (r / b)).length := by
+          omega
+        rw [hunfold2, List.length_cons, hsub]
+        simp
+
+/-- Original `n2l_DIV_MOD`: splitting a base-`b` numeral at `b ^ k` gives the
+    low `k` digits (zero-padded) followed by the digits of the high part. -/
+@[hol "cakeml/misc/miscScript.sml" "n2l_DIV_MOD"]
+theorem n2l_DIV_MOD (b n k : Nat) (h : 1 < b ∧ 0 < k ∧ b ^ k ≤ n) :
+    holN2l b (n % b ^ k) ++ List.replicate (k - (holN2l b (n % b ^ k)).length) 0
+      ++ holN2l b (n / b ^ k) = holN2l b n := by
+  obtain ⟨hb, hk, hbn⟩ := h
+  have hbpos : 0 < b := by omega
+  have hpowpos : 0 < b ^ k := by
+    rw [Nat.pow_pos_iff]
+    exact Or.inl hbpos
+  have hq : 1 ≤ n / b ^ k := by
+    have hle := Nat.div_le_div_right (c := b ^ k) hbn
+    rwa [Nat.div_self hpowpos] at hle
+  have hsplit : n = n / b ^ k * b ^ k + n % b ^ k := (Nat.div_add_mod' n (b ^ k)).symm
+  conv_rhs => rw [hsplit]
+  exact (holN2l_mul_pow_add b hb k (n / b ^ k) (n % b ^ k) hk hq
+    (Nat.mod_lt n hpowpos)).symm
+
 end Flapjack

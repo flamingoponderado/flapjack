@@ -117182,6 +117182,14 @@
     "reviewer": "flapjack-opus3 source comparison 2026-10-04: n MOD k = 0 ∧ m MOD k = 0 ∧ n < m ∧ 0 < k ⇒ n DIV k < m DIV k. Typed capture pan_target_root_leaves probe (show_types, no hypotheses)."
   },
 {
+    "lean_path": "Flapjack/Misc/Numposrep.lean",
+    "lean_name": "n2l_DIV_MOD",
+    "hol_path": "cakeml/misc/miscScript.sml",
+    "hol_name": "n2l_DIV_MOD",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison against n2l_DIV_MOD_typed: the typed capture is ∀(b:num) (n:num) (k:num). 1 < b ∧ 0 < k ∧ b ** k ≤ n ⇒ n2l b (n MOD b ** k) ++ REPLICATE (k − LENGTH (n2l b (n MOD b ** k))) 0 ++ n2l b (n DIV b ** k) = n2l b n, reproduced with the same binder order b n k and the HOL conjunction premise kept as one hypothesis h : 1 < b ∧ 0 < k ∧ b ^ k ≤ n, HOL n2l as holN2l, REPLICATE as List.replicate, LENGTH as List.length and HOL ** as Nat power. Source: cakeml/misc/miscScript.sml:2961."
+  },
+{
     "lean_path": "Flapjack/Misc/WordLsImp.lean",
     "lean_name": "wordLsImp",
     "hol_path": "cakeml/misc/miscScript.sml",
