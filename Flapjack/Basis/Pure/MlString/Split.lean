@@ -116,6 +116,15 @@ theorem tokens_concat (f : HolChar → Bool) (s : MlString) :
   unfold tokens
   simpa using tokensAux_concat f s [] (strlen s) 0 (by omega)
 
+/-- Original `tokens_aux_filter` (a `[local]` theorem): concatenating the
+auxiliary token walk drops the separators from the remaining suffix. -/
+@[hol "cakeml/basis/pure/mlstringScript.sml" "tokens_aux_filter"]
+theorem tokensAux_filter (f : HolChar → Bool) (s : MlString) (ss : List HolChar)
+    (n len : Nat) (h : n + len = strlen s) :
+    concat (tokensAux f s ss n len) =
+      .implode (ss.reverse ++ ((explode s).drop n).filter (fun c => !(f c))) :=
+  tokensAux_concat f s ss len n h
+
 /-- Original `tokens_alt_aux_def`: collect the maximal runs of non-separator
 characters while tracking the run start `i` and the scan position `j`. -/
 @[hol "cakeml/basis/pure/mlstringScript.sml" "tokens_alt_aux_def"]

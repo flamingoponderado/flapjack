@@ -109,6 +109,24 @@ theorem fields_length (f : HolChar → Bool) (s : MlString) :
   unfold fields
   simpa using fieldsAux_length f s [] (strlen s) 0 (by omega)
 
+/-- Original `fields_aux_filter` (a `[local]` theorem): concatenating the
+auxiliary field walk drops the separators from the remaining suffix. -/
+@[hol "cakeml/basis/pure/mlstringScript.sml" "fields_aux_filter"]
+theorem fieldsAux_filter (f : HolChar → Bool) (s : MlString) (ss : List HolChar)
+    (n len : Nat) (h : n + len = strlen s) :
+    concat (fieldsAux f s ss n len) =
+      .implode (ss.reverse ++ ((explode s).drop n).filter (fun c => !(f c))) :=
+  fieldsAux_concat f s ss len n h
+
+/-- Original `fields_aux_length` (a `[local]` theorem): one field more than
+there are separators in the remaining suffix. -/
+@[hol "cakeml/basis/pure/mlstringScript.sml" "fields_aux_length"]
+theorem fieldsAux_length' (f : HolChar → Bool) (s : MlString) (ss : List HolChar)
+    (n len : Nat) (h : n + len = strlen s) :
+    (fieldsAux f s ss n len).length =
+      (((explode s).drop n).filter (fun c => f c)).length + 1 :=
+  fieldsAux_length f s ss len n h
+
 /-- Original `fields_alt_aux_def`: split at the separators, tracking the field
 start `i` and the scan position `j`. -/
 @[hol "cakeml/basis/pure/mlstringScript.sml" "fields_alt_aux_def"]

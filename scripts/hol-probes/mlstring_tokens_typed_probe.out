@@ -1,0 +1,3 @@
+tokens_aux_filter_typed=∀(f :char -> bool) (s :mlstring) (ss :string) (n :num) (len :num). n + len = strlen s ⇒ concat (tokens_aux f s ss n len) = implode (STRCAT (REVERSE ss) (FILTER ($¬ ∘ f) (DROP n (explode s))))
+fields_aux_filter_typed=∀(f :char -> bool) (s :mlstring) (ss :string) (n :num) (len :num). n + len = strlen s ⇒ concat (fields_aux f s ss n len) = implode (STRCAT (REVERSE ss) (FILTER ($¬ ∘ f) (DROP n (explode s))))
+fields_aux_length_typed=∀(f :char -> bool) (s :mlstring) (ss :string) (n :num) (len :num). n + len = strlen s ⇒ LENGTH (fields_aux f s ss n len) = STRLEN (FILTER f (DROP n (explode s))) + (1 :num)
