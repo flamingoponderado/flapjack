@@ -11,3 +11,4 @@ bvi_to_bvl_clock_typed=(bvi_to_bvl (x :(α, β) state)).clock = x.clock
 bvi_to_bvl_ffi_typed=(bvi_to_bvl (x :(β, α) state)).ffi = x.ffi
 bvi_to_bvl_to_bvi_with_ffi_typed=bvl_to_bvi (bvi_to_bvl (x :(α, β) state) with ffi := (f :β ffi_state)) x = x with ffi := f
 domain_bvi_to_bvl_code_typed=(domain (bvi_to_bvl (s :(α, β) state)).code :num -> bool) = (domain s.code :num -> bool)
+bvl_to_bvi_id_typed=bvl_to_bvi (bvi_to_bvl (s :(α, β) state)) s = s

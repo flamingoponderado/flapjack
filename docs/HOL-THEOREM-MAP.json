@@ -152414,5 +152414,74 @@
   "lean_name": "totOrd_sumCmp",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with the typed capture TotOrd_sum_typed (scripts/hol-probes/misc_typed_probe.out): TotOrd (c1 :α -> α -> ordering) ∧ TotOrd (c2 :β -> β -> ordering) ⇒ TotOrd (sum_cmp c1 c2). Lean totOrd_sumCmp keeps the binders c1, c2 and the type variables α, β in the capture's order, states HOL's conjunction premise as ONE hypothesis (orders), renders TotOrd by Flapjack.FiniteMap.Toto.totOrd, ordering by Ordering, and sum_cmp by the tagged sumCmp. Length note: about 2.3x the 8-line HOL proof; the extra lines are the explicit constructor case splits on the two sum arguments that HOL's AllCaseEqs() and FORALL_SUM collapse. No other statement difference."
+},
+{
+  "hol_path": "cakeml/compiler/backend/semantics/bviSemScript.sml",
+  "hol_name": "bvi_to_bvl_def",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/BviSem/Apply.lean",
+  "lean_name": "toBvl",
+  "statement_status": "reviewed_fmap_as_finite_support_cross_carrier",
+  "fmap_as_finite_support_cross_carrier": [
+    "BviState",
+    "BvlSem.State",
+    "refs"
+  ],
+  "reviewer": "Source comparison with the typed capture bvi_to_bvl_def_typed (scripts/hol-probes/bvi_state_conversion_typed_probe.out): ∀(s :(γ, 'ffi) state). bvi_to_bvl s = <|refs := s.refs; clock := s.clock; code := map (K (ARB :num # bvl$exp) :num # bvi$exp -> num # bvl$exp) s.code; ffi := s.ffi|>. Lean toBvl names both carriers (BviState and BvlSem.State) and copies refs between their canonical HolFiniteMapExact fields, recorded by the fmap_as_finite_support_cross_carrier qualifier with the same-module witness holFmapAsFiniteSupportCrossCarrierWitness_toBvl. HOL's record literal leaves globals, compile and compile_oracle at ARB; Lean takes them from one arbitrary BVL state whose own fields are arbitrary, and renders the per-payload ARB by the fixed holArb value at Nat × Bvl.Exp. The ARB instances are supplied explicitly, so no inhabitant qualifier is needed. No other statement difference."
+},
+{
+  "hol_path": "cakeml/compiler/backend/semantics/bviPropsScript.sml",
+  "hol_name": "bvi_to_bvl_refs",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/BviProps/StateConversion.lean",
+  "lean_name": "bviToBvl_refs",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture bvi_to_bvl_refs_typed (scripts/hol-probes/bvi_state_conversion_typed_probe.out): (bvi_to_bvl (x :(α, β) state)).refs = x.refs. Lean bviToBvl_refs keeps the single binder x and the same projection, with bvi_to_bvl rendered by the tagged toBvl. No other statement difference."
+},
+{
+  "hol_path": "cakeml/compiler/backend/semantics/bviPropsScript.sml",
+  "hol_name": "bvi_to_bvl_code",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/BviProps/StateConversion.lean",
+  "lean_name": "bviToBvl_code",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture bvi_to_bvl_code_typed (scripts/hol-probes/bvi_state_conversion_typed_probe.out): (bvi_to_bvl (x :(α, β) state)).code = map (K (ARB :num # bvl$exp) :num # bvi$exp -> num # bvl$exp) x.code. Lean bviToBvl_code keeps the binder x, renders sptree's map by sptMap over the source tree and the constant ARB by the fixed holArb value at Nat × Bvl.Exp, the same value toBvl uses. No other statement difference."
+},
+{
+  "hol_path": "cakeml/compiler/backend/semantics/bviPropsScript.sml",
+  "hol_name": "bvi_to_bvl_clock",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/BviProps/StateConversion.lean",
+  "lean_name": "bviToBvl_clock",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture bvi_to_bvl_clock_typed (scripts/hol-probes/bvi_state_conversion_typed_probe.out): (bvi_to_bvl (x :(α, β) state)).clock = x.clock. Lean bviToBvl_clock keeps the single binder x and the same projection. No other statement difference."
+},
+{
+  "hol_path": "cakeml/compiler/backend/semantics/bviPropsScript.sml",
+  "hol_name": "bvi_to_bvl_ffi",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/BviProps/StateConversion.lean",
+  "lean_name": "bviToBvl_ffi",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture bvi_to_bvl_ffi_typed (scripts/hol-probes/bvi_state_conversion_typed_probe.out): (bvi_to_bvl (x :(β, α) state)).ffi = x.ffi. Lean bviToBvl_ffi keeps the single binder x and the same projection; the capture's type variables appear in the order β, α because its FFI type is listed first, and Lean's two independent type binders match that count. No other statement difference."
+},
+{
+  "hol_path": "cakeml/compiler/backend/semantics/bviPropsScript.sml",
+  "hol_name": "bvi_to_bvl_to_bvi_with_ffi",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/BviProps/StateConversion.lean",
+  "lean_name": "bviToBvl_toBvi_with_ffi",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture bvi_to_bvl_to_bvi_with_ffi_typed (scripts/hol-probes/bvi_state_conversion_typed_probe.out): bvl_to_bvi (bvi_to_bvl (x :(α, β) state) with ffi := (f :β ffi_state)) x = x with ffi := f. Lean bviToBvl_toBvi_with_ffi keeps the binder order x, f, renders the conversions by the tagged toBvl and bvlToBvi and HOL's record update by Lean's structure update. No other statement difference."
+},
+{
+  "hol_path": "cakeml/compiler/backend/semantics/bviPropsScript.sml",
+  "hol_name": "bvl_to_bvi_id",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/BviProps/StateConversion.lean",
+  "lean_name": "bvlToBvi_id",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture bvl_to_bvi_id_typed (scripts/hol-probes/bvi_state_conversion_typed_probe.out): bvl_to_bvi (bvi_to_bvl (s :(α, β) state)) s = s. Lean bvlToBvi_id keeps the single binder s, renders the conversions by the tagged toBvl and bvlToBvi, and holds by construction because bvlToBvi copies refs, clock and ffi from s back into s. No other statement difference."
+},
+{
+  "hol_path": "cakeml/compiler/backend/semantics/bviPropsScript.sml",
+  "hol_name": "domain_bvi_to_bvl_code",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/BviSem/ApplyRuntimeFrame.lean",
+  "lean_name": "toBvl_domain",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture domain_bvi_to_bvl_code_typed (scripts/hol-probes/bvi_state_conversion_typed_probe.out): (domain (bvi_to_bvl (s :(α, β) state)).code :num -> bool) = (domain s.code :num -> bool). Lean toBvl_domain keeps the binder s and states sptDomain (toBvl s).code = sptDomain s.code, rendering HOL's domain by sptDomain; the proof is sptDomain_sptMap, the same map-domain fact HOL's domain_map gives. No other statement difference."
 }
 ]

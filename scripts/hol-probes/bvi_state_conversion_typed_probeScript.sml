@@ -37,3 +37,4 @@ val _ = emitProps "bvi_to_bvl_clock_typed" "bvi_to_bvl_clock";
 val _ = emitProps "bvi_to_bvl_ffi_typed" "bvi_to_bvl_ffi";
 val _ = emitProps "bvi_to_bvl_to_bvi_with_ffi_typed" "bvi_to_bvl_to_bvi_with_ffi";
 val _ = emitProps "domain_bvi_to_bvl_code_typed" "domain_bvi_to_bvl_code";
+val _ = emitProps "bvl_to_bvi_id_typed" "bvl_to_bvi_id";

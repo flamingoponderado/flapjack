@@ -11,11 +11,17 @@ public import Flapjack.HolArb
 namespace Flapjack.Compiler.Backend.BviSem
 open Flapjack.Compiler.Backend.BvlSem
 
-/-- Construct the BVL state used by the source fallback dispatcher. The
-unspecified fields come from one arbitrary BVL state, as in the source record
-literal; code retains its source tree shape with arbitrary BVL payloads. This
-remains untagged: HOL bvi_to_bvl_def needs a qualifier for a state-valued
-conversion between the two finite-map carriers. -/
+/-- Original `bvi_to_bvl_def`: the BVL state the source fallback dispatcher
+uses. The record literal names only `refs`, `clock`, `code` and `ffi`; HOL
+leaves `globals`, `compile` and `compile_oracle` at `ARB`, which this port
+takes from one arbitrary BVL state whose own fields are also arbitrary, and
+the per-payload `ARB` at the BVL code type is one fixed unspecified value. The
+`refs` field is copied between the two canonical `HolFiniteMapExact` state
+carriers, recorded by the cross-carrier qualifier; the `ARB` instances are
+supplied explicitly, so the definition needs no inhabitant qualifier. -/
+@[hol "cakeml/compiler/backend/semantics/bviSemScript.sml" "bvi_to_bvl_def"
+  (fmap_as_finite_support_cross_carrier :=
+    (src := BviState) (dst := «BvlSem.State») (fields := [refs]))]
 noncomputable def toBvl {C F : Type} (s : BviState C F) : BvlSem.State C F :=
   let config := (s.compileOracle 0).1
   let arbitraryCode : Nat × Bvl.Exp := @Flapjack.holArb (Nat × Bvl.Exp) ⟨(0, .var 0)⟩
@@ -24,6 +30,12 @@ noncomputable def toBvl {C F : Type} (s : BviState C F) : BvlSem.State C F :=
   let arbitrary := @Flapjack.holArb (BvlSem.State C F) ⟨seed⟩
   ⟨arbitrary.globals, s.refs, s.clock, arbitrary.compile, arbitrary.compileOracle,
     sptMap (fun _ => arbitraryCode) s.code, s.ffi⟩
+
+/-- The cross-carrier witness for `toBvl`: the conversion copies the BVI
+state's `refs` into the BVL state, so projecting them back returns the source
+map. -/
+theorem holFmapAsFiniteSupportCrossCarrierWitness_toBvl {C F : Type}
+    (s : BviState C F) : (toBvl s : BvlSem.State C F).refs = s.refs := rfl
 
 /-- Construct the same fallback state over explicit lookup views. The
 arbitrary fields and code-tree payload follow the original record construction. -/

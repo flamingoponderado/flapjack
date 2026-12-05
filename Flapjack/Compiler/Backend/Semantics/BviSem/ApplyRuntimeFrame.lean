@@ -59,7 +59,9 @@ theorem toBvl_runtimeFrame {C D F G : Type} (source : BviState C F) (target : Bv
   cases target
   rfl
 
-/-- The BVL conversion preserves a BVI code tree's domain. -/
+/-- Original `domain_bvi_to_bvl_code`: the BVL conversion preserves a BVI code
+    tree's domain. -/
+@[hol "cakeml/compiler/backend/semantics/bviPropsScript.sml" "domain_bvi_to_bvl_code"]
 theorem toBvl_domain {C F : Type} (source : BviState C F) :
     sptDomain (toBvl source).code = sptDomain source.code := by
   exact sptDomain_sptMap _ _

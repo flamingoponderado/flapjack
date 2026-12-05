@@ -11533,7 +11533,7 @@ run_probe bvi_state_conversion_typed_probeScript.sml bvi_state_conversion_typed_
   bvl_to_bvi_with_ffi_typed bvl_to_bvi_code_typed bvl_to_bvi_clock_typed \
   bvi_to_bvl_def_typed bvi_to_bvl_refs_typed bvi_to_bvl_code_typed \
   bvi_to_bvl_clock_typed bvi_to_bvl_ffi_typed bvi_to_bvl_to_bvi_with_ffi_typed \
-  domain_bvi_to_bvl_code_typed \
+  domain_bvi_to_bvl_code_typed bvl_to_bvi_id_typed \
   "$cake_dir/compiler/backend/semantics/bviPropsScript.sml" \
   "$cake_dir/compiler/backend/semantics"
 

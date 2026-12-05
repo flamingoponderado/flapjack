@@ -5301,5 +5301,15 @@ class FmapCrossCarrierEscapeTest(unittest.TestCase):
         self.assertEqual(site[-1], ("State", "BviState", "refs", "code"))
 
 
+class CrossCarrierSiteTest(unittest.TestCase):
+    def test_reviewed_conversion_sites_are_the_expected_declarations(self):
+        sites = CHECKER["CROSS_CARRIER_SITES"]
+        self.assertEqual(
+            sites[("cakeml/compiler/backend/semantics/bviSemScript.sml", "bvi_to_bvl_def")],
+            ("Flapjack/Compiler/Backend/Semantics/BviSem/Apply.lean", "toBvl"),
+        )
+        self.assertEqual(len(sites), 4)
+
+
 if __name__ == "__main__":
     unittest.main()

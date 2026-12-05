@@ -2190,15 +2190,7 @@ def validate_inventory(
                 f"{key[0]}:{key[1]}: manifest cross-carrier qualifier does not match its @[hol] tag"
             )
         if fmap_cross_carrier:
-            cross_sites = {
-                ("cakeml/pancake/semantics/pan_itreeSemScript.sml", "ext_def"):
-                    ("Flapjack/Pancake/Semantics/PanItree/Handlers.lean", "extHOL"),
-                ("cakeml/pancake/semantics/pan_itreeSemScript.sml", "bst_def"):
-                    ("Flapjack/Pancake/Semantics/PanItree/Handlers.lean", "bstHOL"),
-                ("cakeml/compiler/backend/semantics/bviSemScript.sml", "bvl_to_bvi_def"):
-                    ("Flapjack/Compiler/Backend/Semantics/BviProps/StateConversion.lean",
-                     "bvlToBvi"),
-            }
+            cross_sites = REFS["CROSS_CARRIER_SITES"]
             target = cross_sites.get((hol_path, hol_name))
             if (target is None or (key[0], key[1]) != target or len(fmap_cross_carrier) < 3 or
                     status not in ("reviewed_fmap_as_finite_support_cross_carrier",

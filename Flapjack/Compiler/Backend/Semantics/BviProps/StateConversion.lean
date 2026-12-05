@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Compiler.Backend.Semantics.BviSem.State
+public import Flapjack.Compiler.Backend.Semantics.BviSem.Apply
 public import Flapjack.Compiler.Backend.Semantics.BvlSem.State
 public import Flapjack.FiniteMap.BroadCodec
 
@@ -81,5 +82,42 @@ theorem bvlToBvi_code {C F : Type} (x : State C F) (y : BviState C F) :
 @[hol "cakeml/compiler/backend/semantics/bviPropsScript.sml" "bvl_to_bvi_clock"]
 theorem bvlToBvi_clock {C F : Type} (x : State C F) (y : BviState C F) :
     (bvlToBvi x y).clock = x.clock := rfl
+
+/-- Original `bvi_to_bvl_refs`: the conversion carries the BVI state's
+    references. -/
+@[hol "cakeml/compiler/backend/semantics/bviPropsScript.sml" "bvi_to_bvl_refs"]
+theorem bviToBvl_refs {C F : Type} (x : BviState C F) :
+    (toBvl x).refs = x.refs := rfl
+
+/-- Original `bvi_to_bvl_code`: the conversion keeps the code tree's shape and
+    replaces every payload with HOL's `ARB` at the BVL payload type, the same
+    fixed unspecified value the definition uses. -/
+@[hol "cakeml/compiler/backend/semantics/bviPropsScript.sml" "bvi_to_bvl_code"]
+theorem bviToBvl_code {C F : Type} (x : BviState C F) :
+    (toBvl x).code =
+      sptMap (fun _ => @Flapjack.holArb (Nat × Bvl.Exp) ⟨(0, Bvl.Exp.var 0)⟩) x.code := rfl
+
+/-- Original `bvi_to_bvl_clock`: the conversion carries the BVI state's clock. -/
+@[hol "cakeml/compiler/backend/semantics/bviPropsScript.sml" "bvi_to_bvl_clock"]
+theorem bviToBvl_clock {C F : Type} (x : BviState C F) :
+    (toBvl x).clock = x.clock := rfl
+
+/-- Original `bvi_to_bvl_ffi`: the conversion carries the BVI state's FFI
+    state. -/
+@[hol "cakeml/compiler/backend/semantics/bviPropsScript.sml" "bvi_to_bvl_ffi"]
+theorem bviToBvl_ffi {C F : Type} (x : BviState C F) :
+    (toBvl x).ffi = x.ffi := rfl
+
+/-- Original `bvi_to_bvl_to_bvi_with_ffi`: converting to BVL, replacing the
+    FFI state and converting back returns the BVI state with that FFI state. -/
+@[hol "cakeml/compiler/backend/semantics/bviPropsScript.sml"
+  "bvi_to_bvl_to_bvi_with_ffi"]
+theorem bviToBvl_toBvi_with_ffi {C F : Type} (x : BviState C F) (f : HolFfiState F) :
+    bvlToBvi { toBvl x with ffi := f } x = { x with ffi := f } := rfl
+
+/-- Original `bvl_to_bvi_id`: converting a BVI state to BVL and back is the
+    identity. -/
+@[hol "cakeml/compiler/backend/semantics/bviPropsScript.sml" "bvl_to_bvi_id"]
+theorem bvlToBvi_id {C F : Type} (s : BviState C F) : bvlToBvi (toBvl s) s = s := rfl
 
 end Flapjack.Compiler.Backend.Semantics.BviProps

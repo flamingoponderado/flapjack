@@ -1937,6 +1937,22 @@ def _fmap_relation_witness_in(text: str, carrier: str) -> bool:
     return False
 
 
+# Reviewed state-valued cross-carrier conversions.  Each site names the exact
+# Lean module and declaration; widen this only with source review of the new
+# carriers and their copied finite-map fields.
+CROSS_CARRIER_SITES = {
+    ("cakeml/pancake/semantics/pan_itreeSemScript.sml", "ext_def"):
+        ("Flapjack/Pancake/Semantics/PanItree/Handlers.lean", "extHOL"),
+    ("cakeml/pancake/semantics/pan_itreeSemScript.sml", "bst_def"):
+        ("Flapjack/Pancake/Semantics/PanItree/Handlers.lean", "bstHOL"),
+    ("cakeml/compiler/backend/semantics/bviSemScript.sml", "bvl_to_bvi_def"):
+        ("Flapjack/Compiler/Backend/Semantics/BviProps/StateConversion.lean",
+         "bvlToBvi"),
+    ("cakeml/compiler/backend/semantics/bviSemScript.sml", "bvi_to_bvl_def"):
+        ("Flapjack/Compiler/Backend/Semantics/BviSem/Apply.lean", "toBvl"),
+}
+
+
 @lru_cache(maxsize=None)
 def _cross_carrier_witness_in(text: str, lean_name: str, from_carrier: str,
                               to_carrier: str) -> bool:
@@ -7218,15 +7234,7 @@ def main(argv: list[str]) -> int:
                             gc_lemma_existential_inhabitants or new_ref_existential_inhabitants or
                             write_word64_existential_inhabitants or hol_unused_existential_inhabitants)):
                     errors.append(f"{where}: invalid choice-inhabitant target or qualifiers")
-            cross_sites = {
-                ("cakeml/pancake/semantics/pan_itreeSemScript.sml", "ext_def"):
-                    ("Flapjack/Pancake/Semantics/PanItree/Handlers.lean", "extHOL"),
-                ("cakeml/pancake/semantics/pan_itreeSemScript.sml", "bst_def"):
-                    ("Flapjack/Pancake/Semantics/PanItree/Handlers.lean", "bstHOL"),
-                ("cakeml/compiler/backend/semantics/bviSemScript.sml", "bvl_to_bvi_def"):
-                    ("Flapjack/Compiler/Backend/Semantics/BviProps/StateConversion.lean",
-                     "bvlToBvi"),
-            }
+            cross_sites = CROSS_CARRIER_SITES
             cross_ref = (hol_path, hol_name) in cross_sites
             if cross_ref or fmap_cross_carrier:
                 target = cross_sites.get((hol_path, hol_name))
