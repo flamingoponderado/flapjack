@@ -85,4 +85,18 @@ theorem modMinus {p k n : Nat} (h : 0 < p ∧ 0 < k) :
               rw [Nat.add_sub_assoc (Nat.le_of_lt hrlt)]
     rw [hL, Nat.add_comm, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
 
+/-- Full original `DIV_EQ_DIV_IMP`: equal quotients of a positive divisor force
+    different remainders. -/
+@[hol "cakeml/misc/miscScript.sml" "DIV_EQ_DIV_IMP"]
+theorem divEqDivImp {n n' d : Nat} (h : 0 < d ∧ n ≠ n' ∧ n / d * d = n' / d * d) :
+    n % d ≠ n' % d := by
+  obtain ⟨hd, hne, heq⟩ := h
+  intro hmod
+  have h1 := Nat.mod_add_div n d
+  have h2 := Nat.mod_add_div n' d
+  have hdmul : d * (n / d) = d * (n' / d) := by
+    rw [Nat.mul_comm d (n / d), Nat.mul_comm d (n' / d)]
+    exact heq
+  omega
+
 end Flapjack.Misc.DivModLemmas

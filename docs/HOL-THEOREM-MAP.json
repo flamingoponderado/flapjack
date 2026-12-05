@@ -8064,6 +8064,30 @@
   "reviewer": "Compared store_value_relation_monotonic in source_eval_oracle_adjust_probe.out: an arbitrary pointwise implication between relations over independent source and target value types lifts to the original store-value relation, with both curried premises retained."
 },
 {
+  "hol_path": "cakeml/misc/miscScript.sml",
+  "hol_name": "DIV_EQ_DIV_IMP",
+  "lean_path": "Flapjack/Misc/DivModLemmas.lean",
+  "lean_name": "divEqDivImp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay DIV_EQ_DIV_IMP_typed (scripts/hol-probes/misc_typed_probe.out): \u2200(n)(n')(d). 0 < d \u2227 n \u2260 n' \u2227 n DIV d * d = n' DIV d * d \u21d2 n MOD d \u2260 n' MOD d. HOL declares the theorem [local], so the capture is a typed replay of the exact source text parsed in miscTheory's scope. Lean divEqDivImp keeps the binder order n, n', d with the three conjuncts as one hypothesis, renders DIV as / and MOD as %. The proof rewrites both numbers as quotient times divisor plus remainder (Nat.mod_add_div) and derives n = n'. No other statement difference."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/semanticPrimitivesPropsScript.sml",
+  "hol_name": "pair_case_eq",
+  "lean_path": "Flapjack/SemanticPrimitivesProps/Basic.lean",
+  "lean_name": "pair_case_eq",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay pair_case_eq_typed (scripts/hol-probes/semantic_primitives_props_typed_probe.out): \u2200(x :\u03b1 # \u03b2) (f :\u03b1 -> \u03b2 -> \u03b3) (v :\u03b3). (pair_CASE x f :\u03b3) = v \u21d4 \u2203(x1 :\u03b1)(x2 :\u03b2). x = (x1,x2) \u2227 f x1 x2 = v. HOL declares it [local]; the typed replay parses the exact source text. Lean pair_case_eq keeps the binder order x, f, v and the three type variables, renders HOL's eliminator pair_CASE x f as Prod.casesOn x f (HOL's argument order: the pair first, then the function) and \u21d4 as \u2194. The proof destructures the pair. No other statement difference."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/semanticPrimitivesPropsScript.sml",
+  "hol_name": "pair_lam_lem",
+  "lean_path": "Flapjack/SemanticPrimitivesProps/Basic.lean",
+  "lean_name": "pair_lam_lem",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay pair_lam_lem_typed (scripts/hol-probes/semantic_primitives_props_typed_probe.out): \u2200(f :\u03b1 -> \u03b2 -> \u03b3) (v :\u03b3) (z :\u03b1 # \u03b2). (let ((x :\u03b1),(y :\u03b2)) = z in f x y) = v \u21d4 \u2203(x1 :\u03b1)(x2 :\u03b2). z = (x1,x2) \u2227 f x1 x2 = v. HOL declares it [local]; the typed replay parses the exact source text. Lean pair_lam_lem keeps the binder order f, v, z and the same pair pattern-let, rendering \u21d4 as \u2194. The proof destructures z. No other statement difference."
+},
+{
   "hol_path": "cakeml/compiler/backend/proofs/source_evalProofScript.sml",
   "hol_name": "forward_rules",
   "lean_path": "Flapjack/Compiler/Backend/SourceEval/Proofs/StateRelation.lean",

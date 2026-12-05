@@ -30,4 +30,33 @@ theorem boolValue_eq_iff (left right : Bool) :
   all_goals simp [boolValue]
   all_goals decide
 
+/-- Original `pair_case_eq`: a `pair_CASE` result is a pair projection.  HOL
+    declares it `[local]`; `pair_CASE x f` is rendered by `Prod.casesOn` in
+    HOL's argument order. -/
+@[hol "cakeml/semantics/proofs/semanticPrimitivesPropsScript.sml" "pair_case_eq"]
+theorem pair_case_eq {α β γ : Type} (x : α × β) (f : α → β → γ) (v : γ) :
+    Prod.casesOn x f = v ↔ ∃ x1 x2, x = (x1, x2) ∧ f x1 x2 = v := by
+  obtain ⟨a, b⟩ := x
+  simp only [Prod.mk.injEq]
+  constructor
+  · intro h
+    exact ⟨a, b, ⟨rfl, rfl⟩, h⟩
+  · rintro ⟨x1, x2, ⟨h1, h2⟩, hv⟩
+    subst h1 h2
+    exact hv
+
+/-- Original `pair_lam_lem`: the pattern `let` on a pair, HOL's `[local]`
+    companion of `pair_case_eq`. -/
+@[hol "cakeml/semantics/proofs/semanticPrimitivesPropsScript.sml" "pair_lam_lem"]
+theorem pair_lam_lem {α β γ : Type} (f : α → β → γ) (v : γ) (z : α × β) :
+    (let (x, y) := z; f x y) = v ↔ ∃ x1 x2, z = (x1, x2) ∧ f x1 x2 = v := by
+  obtain ⟨a, b⟩ := z
+  simp only [Prod.mk.injEq]
+  constructor
+  · intro h
+    exact ⟨a, b, ⟨rfl, rfl⟩, h⟩
+  · rintro ⟨x1, x2, ⟨h1, h2⟩, hv⟩
+    subst h1 h2
+    exact hv
+
 end Flapjack.SemanticPrimitivesProps

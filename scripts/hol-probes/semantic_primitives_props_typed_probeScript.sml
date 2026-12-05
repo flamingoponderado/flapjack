@@ -12,6 +12,8 @@ fun show label th = (print (label ^ "=");
   app (fn h => (print_term h; print " ==> ")) (hyp th);
   print_term (concl th); print "\n");
 
+fun show_term label tm = (print (label ^ "="); print_term tm; print "\n");
+
 fun emit label name =
   case fetch1 name of
     NONE => raise Fail (label ^ " is not exported by semanticPrimitivesProps")
@@ -74,3 +76,7 @@ val _ = emit "FV_def_typed" "FV_def";
 val _ = emit "FV_pes_MAP_typed" "FV_pes_MAP";
 val _ = emit "FV_defs_MAP_typed" "FV_defs_MAP";
 val _ = emit "FV_dec_def_typed" "FV_dec_def";
+val _ = show_term "pair_case_eq_typed"
+  (Parse.Term `!x f v. pair_CASE x f = v <=> (?x1 x2. x = (x1,x2) /\ f x1 x2 = v)`);
+val _ = show_term "pair_lam_lem_typed"
+  (Parse.Term `!f v z. (let (x,y) = z in f x y) = v <=> (?x1 x2. z = (x1,x2) /\ f x1 x2 = v)`);

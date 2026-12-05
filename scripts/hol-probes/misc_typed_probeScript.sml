@@ -15,6 +15,8 @@ fun show label th = (print (label ^ "=");
   app (fn h => (print_term h; print " ==> ")) (hyp th);
   print_term (concl th); print "\n");
 
+fun show_term label tm = (print (label ^ "="); print_term tm; print "\n");
+
 fun emit label name =
   case fetch1 name of
     NONE => raise Fail (label ^ " is not exported by misc")
@@ -405,4 +407,7 @@ val _ = emit "read_bytearray_IMP_mem_SOME_typed" "read_bytearray_IMP_mem_SOME";
 val _ = emit "read_bytearray_no_wrap_typed" "read_bytearray_no_wrap";
 val _ = emit "inter_union_empty_typed" "inter_union_empty";
 val _ = emit "inter_insert_empty_typed" "inter_insert_empty";
+val _ = show_term "DIV_EQ_DIV_IMP_typed"
+  (Parse.Term `!n n' d. 0 < d /\ n <> n' /\ (n DIV d * d = n' DIV d * d) ==>
+     n MOD d <> n' MOD d`);
 val _ = emit "spt_eq_typed" "spt_eq";

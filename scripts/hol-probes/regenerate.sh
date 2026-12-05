@@ -10927,7 +10927,7 @@ run_probe misc_typed_probeScript.sml misc_typed_probe.out \
   DIV_LESS_DIV_typed WORD_LS_IMP_typed SmartAppend_def_typed \
   FST_pair_typed SND_pair_typed FST_triple_typed SND_triple_typed LESS_1_typed \
   MEM_REPLICATE_EQ_typed LENGTH_TAKE_EQ_MIN_typed w2n_lt_256_typed IMP_IMP_typed \
-  SUBSET_IMP_typed DROP_NIL_typed times_add_o_typed \
+  SUBSET_IMP_typed DROP_NIL_typed times_add_o_typed DIV_EQ_DIV_IMP_typed \
   FST_5tup_typed SND_FST_pair_typed plus_compose_typed option_case_NONE_F_typed \
   MAP_FST_I_PAIR_MAP_typed FLAT_MAP_SING_typed FLAT_MAP_NIL_typed \
   ZIP_MAP_FST_SND_EQ_typed MAP_EQ_ID_typed SUM_REPLICATE_typed \
@@ -11583,6 +11583,7 @@ run_probe semantic_primitives_props_typed_probeScript.sml semantic_primitives_pr
   pmatch_append_typed pmatch_extend_typed pmatch_nsAppend_typed pmatch_nsAppend_No_match_typed pmatch_nsAppend_Match_typed pmatch_acc_typed \
   do_app_cases_typed do_app_NONE_ffi_typed do_app_SOME_ffi_same_typed do_app_ffi_unchanged_typed do_app_ffi_changed_typed do_app_not_timeout_typed do_app_type_error_typed \
   dest_Refv_def_typed sv_rel_O_typed FV_def_typed FV_pes_MAP_typed FV_defs_MAP_typed FV_dec_def_typed \
+  pair_case_eq_typed pair_lam_lem_typed \
   "$cake_dir/semantics/proofs/semanticPrimitivesPropsScript.sml" \
   "$cake_dir/semantics/proofs"
 
