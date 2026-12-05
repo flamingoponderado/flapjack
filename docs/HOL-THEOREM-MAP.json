@@ -141245,6 +141245,14 @@
 },
 {
   "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "fromString_unsafe_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "fromString_unsafe_thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with fromString_unsafe_thm_typed (scripts/hol-probes/mlint_typed_probe.out): \u2200(str :string). (HD str \u2260 #\"~\" \u21d2 EVERY isDigit str) \u2227 (HD str = #\"~\" \u21d2 EVERY isDigit (DROP 1 str)) \u21d2 fromString_unsafe (implode str) = if HD str = #\"~\" then -(&toNum (DROP 1 str)) else (&toNum str). Lean keeps HOL binder str and the two implications as ONE conjunction hypothesis; HD renders as holHd (HolChar = BitVec 8 is already Inhabited, so no qualifier is needed), DROP 1 as List.drop 1, implode as the MlString constructor, EVERY isDigit as List.all holIsDigit and ~&/& as -(Int.ofNat \u00b7) and Int.ofNat; toNum (num_from_dec_string) is the reviewed holNumFromDecString. The empty-string case needs no HD value: both if-branches are 0. The cons case splits on the head being 126, uses private substring/strsub facts, fromChars_range_unsafe_eq and fromChars_range_unsafe_thm; about 3.5x HOL's 11-line script because the substring and index bookkeeping is explicit (TOKENS-style relaxation). No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
   "hol_name": "int_to_string_def",
   "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
   "lean_name": "intToString",

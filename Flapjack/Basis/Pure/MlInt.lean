@@ -781,4 +781,66 @@ theorem fromChars_range_unsafe_eq (n : Nat) (s : MlString) (h : n ≤ strlen s) 
     rw [hsp, Nat.mul_comm (fromCharsRangeUnsafe 0 n' str) (10 ^ 8)]
     rfl
 
+/-- Original `fromString_unsafe_thm`: the unchecked integer parser decodes a
+    string whose head is `~` (negation) or a digit. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "fromString_unsafe_thm"]
+theorem fromString_unsafe_thm (str : List HolChar)
+    (h : (holHd str ≠ BitVec.ofNat 8 126 → str.all holIsDigit = true) ∧
+         (holHd str = BitVec.ofNat 8 126 → (str.drop 1).all holIsDigit = true)) :
+    fromStringUnsafe (.implode str) =
+      if holHd str = BitVec.ofNat 8 126
+      then -(Int.ofNat (holNumFromDecString (str.drop 1)))
+      else Int.ofNat (holNumFromDecString str) := by
+  obtain ⟨h1, h2⟩ := h
+  cases str with
+  | nil =>
+    rw [fromStringUnsafe, strlen_eq_explode_length, MlString.explode_implode]
+    simp only [List.length_nil, if_pos]
+    split
+    · simp [holNumFromDecString, holS2n, holL2n]
+    · simp [holNumFromDecString, holS2n, holL2n]
+  | cons x xs =>
+    have hstrlen' : strlen (.implode (x :: xs)) = xs.length + 1 := by
+      rw [strlen_eq_explode_length, MlString.explode_implode]
+      simp
+    have hsub0 : strsub (.implode (x :: xs)) 0 = x := by
+      rw [strsub, MlString.explode_implode]
+      exact (holEl_eq_getElem 0 (x :: xs) (by simp)).trans
+        (List.getElem_cons_zero x xs (by simp))
+    rw [fromStringUnsafe, hstrlen', holHd]
+    rw [if_neg (by omega : ¬ (xs.length + 1 = 0))]
+    rw [hsub0]
+    by_cases hhead : x = BitVec.ofNat 8 126
+    · have hsub : substring (.implode (x :: xs)) 1 xs.length = .implode xs := by
+        simp [substring, MlString.explode_implode, hstrlen']
+      have hlen : xs.length ≤ strlen (.implode xs) := by
+        rw [strlen_eq_explode_length, MlString.explode_implode]
+      have heq : fromCharsUnsafe xs.length (.implode xs) =
+          fromCharsRangeUnsafe 0 xs.length (.implode xs) :=
+        fromChars_range_unsafe_eq xs.length (.implode xs) hlen
+      have hxs : xs.all holIsDigit = true := by
+        have hd := h2 hhead
+        simpa using hd
+      have hkey : fromCharsUnsafe xs.length (.implode xs) = holNumFromDecString xs := by
+        rw [heq]
+        exact fromChars_range_unsafe_thm xs hxs
+      rw [Nat.add_sub_cancel]
+      rw [hsub]
+      rw [hkey]
+      rw [hhead]
+      simp
+    · have hlen2 : xs.length + 1 ≤ strlen (.implode (x :: xs)) := by
+        rw [hstrlen']
+      have heq2 : fromCharsUnsafe (xs.length + 1) (.implode (x :: xs)) =
+          fromCharsRangeUnsafe 0 (xs.length + 1) (.implode (x :: xs)) :=
+        fromChars_range_unsafe_eq (xs.length + 1) (.implode (x :: xs)) hlen2
+      have hxs2 : (x :: xs).all holIsDigit = true := h1 hhead
+      have hkey2 : fromCharsRangeUnsafe 0 (xs.length + 1) (.implode (x :: xs)) =
+          holNumFromDecString (x :: xs) := by
+        have hthm := fromChars_range_unsafe_thm (x :: xs) hxs2
+        simpa using hthm
+      rw [heq2]
+      rw [hkey2]
+      simp [hhead]
+
 end Flapjack.Basis.Pure.MlInt

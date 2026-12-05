@@ -39,4 +39,5 @@ num_to_str_APPEND_11_typed=STRCAT (s1 :string) (STRING (x1 :char) (xs1 :string))
 fromChars_range_unsafe_thm_typed=∀(str :string). EVERY isDigit str ⇒ fromChars_range_unsafe (0 :num) (STRLEN str) (implode str) = toNum str
 fromChars_range_unsafe_split_typed=∀(m :num) (n :num) (s :mlstring). m ≠ (0 :num) ∧ m < n ⇒ fromChars_range_unsafe (0 :num) n s = (10 :num) ** m * fromChars_range_unsafe (0 :num) (n − m) s + fromChars_range_unsafe (n − m) m s
 fromChars_range_unsafe_eq_typed=∀(n :num) (s :mlstring). n ≤ strlen s ⇒ fromChars_unsafe n s = fromChars_range_unsafe (0 :num) n s
+fromString_unsafe_thm_typed=∀(str :string). (HD str ≠ #"~" ⇒ EVERY isDigit str) ∧ (HD str = #"~" ⇒ EVERY isDigit (DROP (1 :num) str)) ⇒ fromString_unsafe (implode str) = if HD str = #"~" then -((&toNum (DROP (1 :num) str)) :int) else ((&toNum str) :int)
 fromChars_range_eq_unsafe_typed=∀(str :string) (l :num) (r :num). EVERY isDigit str ∧ l + r ≤ STRLEN str ⇒ fromChars_range l r (implode str) = SOME (fromChars_range_unsafe l r (implode str))
