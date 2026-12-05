@@ -322,4 +322,71 @@ theorem num_gcd_eq_gcd : numGcd = Nat.gcd := by
 @[hol "cakeml/basis/pure/mlintScript.sml" "int_gcd_def"]
 def intGcd (m n : Int) : Int := Int.ofNat (numGcd m.natAbs n.natAbs)
 
+private theorem dec_append (m d : Nat) (hm : m ≠ 0) (hd : d < 10) :
+    holNumToDecString (10 * m + d) = holNumToDecString m ++ [toChar d] := by
+  have h1 : holNumToDecString (10 * m + d) = ((holN2l 10 (10 * m + d)).map holHex).reverse := rfl
+  have h2 : holNumToDecString m = ((holN2l 10 m).map holHex).reverse := rfl
+  rw [h1, h2]
+  have hnot : ¬ (10 * m + d < 10 ∨ 10 < 2) := by omega
+  have hmod : (10 * m + d) % 10 = d := by
+    rw [Nat.add_comm (10 * m) d, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hd]
+  have hdiv : (10 * m + d) / 10 = m := by
+    rw [Nat.add_comm (10 * m) d, Nat.add_mul_div_left _ _ (by decide : 0 < 10),
+      Nat.div_eq_of_lt hd, Nat.zero_add]
+  conv_lhs => rw [holN2l]
+  rw [if_neg hnot, hmod, hdiv, List.map_cons, List.reverse_cons, ← toChar_HEX d (by omega)]
+
+private theorem dec_digit (k : Nat) (hk : k < 10) :
+    holNumToDecString k = [toChar k] := by
+  unfold holNumToDecString holN2s holN2l
+  rw [if_pos (Or.inl hk), Nat.mod_eq_of_lt hk]
+  simp [toChar_HEX k (by omega)]
+
+@[hol "cakeml/basis/pure/mlintScript.sml" "num_to_chars_thm"]
+theorem num_to_chars_thm (i j k : Nat) (acc : List HolChar) :
+    numToChars i j k acc = holNumToDecString (k + i * 10 ^ j) ++ acc := by
+  induction i, j, k, acc using numToChars.induct with
+  | case1 i k acc ih =>
+    rw [numToChars, ih]
+    have hval : i % 100000000 + k + i / 100000000 * 10 ^ expForDecEnc = k + i := by
+      rw [expForDecEnc]
+      have h := Nat.div_add_mod i 100000000
+      omega
+    rw [hval, Nat.pow_zero, Nat.mul_one]
+  | case2 i j k acc hcond =>
+    obtain ⟨hk, hi⟩ := hcond
+    rw [numToChars, if_pos ⟨hk, hi⟩]
+    have hk' : k + i * 10 ^ (j + 1) = k := by
+      rw [hi, Nat.zero_mul, Nat.add_zero]
+    rw [hk', dec_digit k hk]
+    rfl
+  | case3 i j k acc hnot ih =>
+    set t := i * 10 ^ j with ht_def
+    have hpow : i * 10 ^ (j + 1) = 10 * t := by
+      rw [Nat.pow_succ, ht_def]
+      rw [← Nat.mul_assoc, Nat.mul_comm (i * 10 ^ j) 10]
+    rw [numToChars, if_neg hnot, ih, hpow]
+    have hstep : k + 10 * t = 10 * (k / 10 + t) + k % 10 := by
+      have h := Nat.div_add_mod k 10
+      rw [Nat.mul_add]
+      omega
+    rw [hstep]
+    have hm : k / 10 + t ≠ 0 := by
+      intro ht0
+      have h1 := hstep
+      rw [ht0] at h1
+      have hk : k < 10 := by
+        have := Nat.mod_lt k (by decide : 0 < 10)
+        omega
+      have hi : t = 0 := by omega
+      have hi0 : i = 0 := by
+        rw [ht_def] at hi
+        rcases Nat.mul_eq_zero.mp hi with h | h
+        · exact h
+        · exact absurd h (pow_ne_zero _ (by decide : (10 : Nat) ≠ 0))
+      exact hnot ⟨hk, hi0⟩
+    rw [dec_append _ _ hm (Nat.mod_lt _ (by decide : 0 < 10))]
+    rw [List.append_assoc]
+    rfl
+
 end Flapjack.Basis.Pure.MlInt

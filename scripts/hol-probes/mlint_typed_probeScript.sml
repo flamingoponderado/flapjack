@@ -48,4 +48,5 @@ val _ = emit "toChar_HEX_typed" "toChar_HEX";
 val _ = emit "num_gcd_eq_gcd_typed" "num_gcd_eq_gcd";
 val _ = emit "fromChar_eq_unsafe_typed" "fromChar_eq_unsafe";
 val _ = emit "fromChars_range_unsafe_0_substring_thm_typed" "fromChars_range_unsafe_0_substring_thm";
+val _ = emit "num_to_chars_thm_typed" "num_to_chars_thm";
 val _ = emit "fromChars_range_eq_unsafe_typed" "fromChars_range_eq_unsafe";

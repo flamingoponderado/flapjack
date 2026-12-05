@@ -141149,6 +141149,14 @@
 },
 {
   "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "num_to_chars_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "num_to_chars_thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with num_to_chars_thm_typed (scripts/hol-probes/mlint_typed_probe.out): ∀(i j k :num) (acc :string). num_to_chars i j k acc = STRCAT (toString (k + i * 10 ** j)) acc. Lean keeps HOL binder order i, j, k, acc, the literal 10, ** as ^, STRCAT as ++, and renders toString by the reviewed holNumToDecString; acc is the HOL string = List HolChar carrier used throughout this module. The proof inducts on numToChars.induct (three HOL clauses) with private helpers dec_append (holNumToDecString (10*m+d) = holNumToDecString m ++ [toChar d]) and dec_digit (holNumToDecString k = [toChar k]), both derived from the reviewed holN2l/holHex/toChar_HEX renderings. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
   "hol_name": "int_to_string_def",
   "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
   "lean_name": "intToString",
