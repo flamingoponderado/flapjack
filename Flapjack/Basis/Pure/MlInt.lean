@@ -962,4 +962,147 @@ theorem toString_len_1 (i : Nat) :
     rw [hc] at hb
     simp at hb
 
+/-- Original `fromChars_IS_SOME_IFF`: the checked parser succeeds exactly on
+    digit-only strings. The proof follows HOL's `recInduct fromChars_ind`: the
+    small chunk delegates to `fromChars_range_IS_SOME_IFF`, the large chunk splits
+    the take into the recursive part and the final chunk. HOL collapses the four
+    cases with `fs[IS_SOME_EXISTS, EQ_IMP_THM, DNF_ss]`; the explicit case split
+    makes this about 3.4x its 34 lines, noted here and in the manifest. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "fromChars_IS_SOME_IFF"]
+theorem fromChars_IS_SOME_IFF (n : Nat) (s : MlString) (hn : n ≤ strlen s)
+    (hpos : 1 ≤ n) :
+    (fromChars n s).isSome = true ↔ ((s.explode.take n).all holIsDigit = true) := by
+  revert hn hpos
+  induction n, s using fromChars.induct with
+  | case1 x =>
+    intro hn hpos
+    omega
+  | case2 n str hsmall =>
+    intro hn hpos
+    rw [fromChars, if_pos hsmall,
+      fromChars_range_IS_SOME_IFF str 0 (n + 1) (by omega)]
+    simp
+  | case3 n str hbig n' front back a b hback hfront ih =>
+    intro hn hpos
+    have hpd : padLenDEC = 8 := rfl
+    have hn' : n + 1 - padLenDEC ≤ strlen str := by omega
+    have hpos' : 1 ≤ n + 1 - padLenDEC := by
+      rw [hpd] at hbig ⊢
+      omega
+    have hsum : n + 1 = (n + 1 - padLenDEC) + padLenDEC := by
+      rw [hpd]
+      omega
+    have hprefix : ∀ k, k ≤ n + 1 →
+        ((str.explode.take (n + 1)).all holIsDigit = true →
+         (str.explode.take k).all holIsDigit = true) := by
+      intro k hk hall
+      rw [show n + 1 = k + (n + 1 - k) by omega, List.take_add, List.all_append,
+        Bool.and_eq_true] at hall
+      exact hall.1
+    have hsplit : (str.explode.take (n + 1)).all holIsDigit =
+        ((str.explode.take (n + 1 - padLenDEC)).all holIsDigit &&
+         ((str.explode.drop (n + 1 - padLenDEC)).take padLenDEC).all holIsDigit) := by
+      rw [hsum, List.take_add, List.all_append, Nat.add_sub_cancel]
+    have hnot : ¬((str.explode.take (n + 1)).all holIsDigit = true) →
+        (str.explode.take (n + 1)).all holIsDigit = false := by
+      intro h
+      cases hh : (str.explode.take (n + 1)).all holIsDigit with
+      | false => rfl
+      | true => exact absurd hh h
+    rw [fromChars, if_neg hbig]
+    cases hf : fromChars (n + 1 - padLenDEC) str with
+    | none =>
+      have hL : ¬((str.explode.take (n + 1)).all holIsDigit = true) := by
+        intro hall
+        have h2 := hprefix (n + 1 - padLenDEC) (by omega) hall
+        rw [← ih hn' hpos'] at h2
+        rw [hf] at h2
+        simp at h2
+      cases hb : fromCharsRange (n + 1 - padLenDEC) padLenDEC str with
+      | none => simp [hf, hnot hL]
+      | some b' => simp [hf, hnot hL]
+    | some a' =>
+      cases hb : fromCharsRange (n + 1 - padLenDEC) padLenDEC str with
+      | none =>
+        have hL : ¬((str.explode.take (n + 1)).all holIsDigit = true) := by
+          intro hall
+          rw [hsplit, Bool.and_eq_true] at hall
+          rw [← fromChars_range_IS_SOME_IFF str _ _ (by omega)] at hall
+          rw [hb] at hall
+          simp at hall
+        simp [hb, hnot hL]
+      | some b' =>
+        simp only [hf, hb, Option.map_some, Option.isSome_some]
+        rw [hsplit, Bool.and_eq_true]
+        simp only [true_iff]
+        have hfa : (fromChars (n + 1 - padLenDEC) str).isSome = true := by
+          rw [hf]
+          rfl
+        have hbb : (fromCharsRange (n + 1 - padLenDEC) padLenDEC str).isSome = true := by
+          rw [hb]
+          rfl
+        exact ⟨(ih hn' hpos').mp hfa,
+          (fromChars_range_IS_SOME_IFF str _ _ (by omega)).mp hbb⟩
+  | case4 n str hbig n' front back hnone ih =>
+    intro hn hpos
+    have hpd : padLenDEC = 8 := rfl
+    have hn' : n + 1 - padLenDEC ≤ strlen str := by omega
+    have hpos' : 1 ≤ n + 1 - padLenDEC := by
+      rw [hpd] at hbig ⊢
+      omega
+    have hsum : n + 1 = (n + 1 - padLenDEC) + padLenDEC := by
+      rw [hpd]
+      omega
+    have hprefix : ∀ k, k ≤ n + 1 →
+        ((str.explode.take (n + 1)).all holIsDigit = true →
+         (str.explode.take k).all holIsDigit = true) := by
+      intro k hk hall
+      rw [show n + 1 = k + (n + 1 - k) by omega, List.take_add, List.all_append,
+        Bool.and_eq_true] at hall
+      exact hall.1
+    have hsplit : (str.explode.take (n + 1)).all holIsDigit =
+        ((str.explode.take (n + 1 - padLenDEC)).all holIsDigit &&
+         ((str.explode.drop (n + 1 - padLenDEC)).take padLenDEC).all holIsDigit) := by
+      rw [hsum, List.take_add, List.all_append, Nat.add_sub_cancel]
+    have hnot : ¬((str.explode.take (n + 1)).all holIsDigit = true) →
+        (str.explode.take (n + 1)).all holIsDigit = false := by
+      intro h
+      cases hh : (str.explode.take (n + 1)).all holIsDigit with
+      | false => rfl
+      | true => exact absurd hh h
+    rw [fromChars, if_neg hbig]
+    cases hf : fromChars (n + 1 - padLenDEC) str with
+    | none =>
+      have hL : ¬((str.explode.take (n + 1)).all holIsDigit = true) := by
+        intro hall
+        have h2 := hprefix (n + 1 - padLenDEC) (by omega) hall
+        rw [← ih hn' hpos'] at h2
+        rw [hf] at h2
+        simp at h2
+      cases hb : fromCharsRange (n + 1 - padLenDEC) padLenDEC str with
+      | none => simp [hf, hnot hL]
+      | some b' => simp [hf, hnot hL]
+    | some a' =>
+      cases hb : fromCharsRange (n + 1 - padLenDEC) padLenDEC str with
+      | none =>
+        have hL : ¬((str.explode.take (n + 1)).all holIsDigit = true) := by
+          intro hall
+          rw [hsplit, Bool.and_eq_true] at hall
+          rw [← fromChars_range_IS_SOME_IFF str _ _ (by omega)] at hall
+          rw [hb] at hall
+          simp at hall
+        simp [hb, hnot hL]
+      | some b' =>
+        simp only [hf, hb, Option.map_some, Option.isSome_some]
+        rw [hsplit, Bool.and_eq_true]
+        simp only [true_iff]
+        have hfa : (fromChars (n + 1 - padLenDEC) str).isSome = true := by
+          rw [hf]
+          rfl
+        have hbb : (fromCharsRange (n + 1 - padLenDEC) padLenDEC str).isSome = true := by
+          rw [hb]
+          rfl
+        exact ⟨(ih hn' hpos').mp hfa,
+          (fromChars_range_IS_SOME_IFF str _ _ (by omega)).mp hbb⟩
+
 end Flapjack.Basis.Pure.MlInt

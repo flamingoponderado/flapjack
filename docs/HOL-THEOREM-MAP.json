@@ -141458,6 +141458,14 @@
 },
 {
   "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "fromChars_IS_SOME_IFF",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "fromChars_IS_SOME_IFF",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture fromChars_IS_SOME_IFF_typed (scripts/hol-probes/mlint_typed_probe.out): \u2200(n :num) (s :mlstring). n \u2264 strlen s \u2227 n \u2265 1 \u21d2 (IS_SOME (fromChars n s) \u21d4 EVERY isDigit (TAKE n (explode s))). Lean keeps the binder order n, s and splits HOL's single conjunction premise into ONE hypothesis per conjunct (hn : n \u2264 strlen s, hpos : 1 \u2264 n), rendering IS_SOME as Option.isSome = true, EVERY as List.all ... = true, TAKE as List.take and isDigit as the reviewed holIsDigit. The proof follows HOL's recInduct fromChars_ind: the small chunk delegates to fromChars_range_IS_SOME_IFF, the large chunk splits take (n+1) into take n' ++ take padLenDEC (drop n') (n' = n+1-padLenDEC) and discharges each part with the induction hypothesis and the range lemma, using a prefix-monotonicity helper for the failing branches. HOL collapses the four cases with fs[IS_SOME_EXISTS, PULL_EXISTS, EQ_IMP_THM, DNF_ss]; the explicit case split makes this about 3.4x its 34 lines, noted beside the declaration. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
   "hol_name": "fromChar_unsafe_thm",
   "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
   "lean_name": "fromChar_unsafe_thm",
