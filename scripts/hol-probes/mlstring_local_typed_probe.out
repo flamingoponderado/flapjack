@@ -9,3 +9,4 @@ trichotomous_mlstring_lt_typed=trichotomous mlstring_lt
 take_prefix_typed=∀(l :num) (s :α list). TAKE l s ≼ s
 string_lt_remove_take_typed=∀(s1 :string) (s2 :string) (x :num). string_lt (TAKE x s1) (TAKE x s2) ⇒ string_lt s1 s2
 string_lt_take_mono_typed=∀(s1 :string) (s2 :string) (x :num). string_lt s1 s2 ⇒ string_lt (TAKE x s1) (TAKE x s2) ∨ TAKE x s1 = TAKE x s2
+string_prefix_le_typed=∀(s1 :string) (s2 :string). s1 ≼ s2 ⇒ string_le s1 s2

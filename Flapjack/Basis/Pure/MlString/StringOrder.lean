@@ -388,6 +388,21 @@ theorem stringLt_take_mono (s1 s2 : List HolChar) (x : Nat)
       exact h
     exact Or.inl hlt
 
+/-- Original `string_prefix_le` (a `[local]` theorem): a prefix is less than or
+equal to the whole. -/
+@[hol "cakeml/basis/pure/mlstringScript.sml" "string_prefix_le"]
+theorem stringLe_of_isPrefix (s1 s2 : List HolChar) (h : s1 <+: s2) :
+    stringLe s1 s2 = true := by
+  obtain ⟨t, ht⟩ := h
+  rw [← ht]
+  cases t with
+  | nil => simp [stringLe]
+  | cons c t =>
+    have hlt : stringLt s1 (s1 ++ (c :: t)) = true := by
+      rw [stringLt_eq_cmpList]
+      exact cmpList_self_append s1 (c :: t) (by simp)
+    simp [stringLe, hlt]
+
 /-! ## `compare_aux` and `compare` -/
 
 /-- One unfolding step of `compare_aux` at a positive length. -/
