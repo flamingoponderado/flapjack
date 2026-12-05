@@ -5062,6 +5062,10 @@ run_probe infer_props_local_typed_probeScript.sml infer_props_local_typed_probe.
   eta2_thm_typed count_list_one_typed \
   "$cake_dir/compiler/inference/inferPropsScript.sml" "$cake_dir/compiler/inference"
 
+run_probe indexed_lists_typed_probeScript.sml indexed_lists_typed_probe.out \
+  FOLDRi_def_typed FOLDR_MAPi_typed FOLDRi_APPEND_typed \
+  "$repo_dir/HOL/src/list/src/indexedListsScript.sml" "$cake_dir/pancake"
+
 run_probe hol_numposrep_typed_probeScript.sml hol_numposrep_typed_probe.out \
   n2l_def_typed num_from_oct_list_def_typed num_from_dec_list_def_typed \
   num_from_hex_list_def_typed num_to_bin_list_def_typed num_to_oct_list_def_typed \

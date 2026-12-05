@@ -1,0 +1,3 @@
+FOLDRi_def_typed=(∀(f :num -> β -> α -> α) (a :α). FOLDRi f a ([] :β list) = a) ∧ ∀(f :num -> β -> α -> α) (a :α) (h :β) (t :β list). FOLDRi f a (h::t) = f (0 :num) h (FOLDRi (f ∘ SUC) a t)
+FOLDR_MAPi_typed=∀(f :α -> β -> β) (g :num -> γ -> α) (a :β) (l :γ list). FOLDR f a (MAPi g l) = FOLDRi (($o f :(γ -> α) -> γ -> β -> β) ∘ g) a l
+FOLDRi_APPEND_typed=∀(f :num -> α -> β -> β). FOLDRi f (a :β) ((l1 :α list) ⧺ (l2 :α list)) = FOLDRi f (FOLDRi (f ∘ $+ (LENGTH l1)) a l2) l1

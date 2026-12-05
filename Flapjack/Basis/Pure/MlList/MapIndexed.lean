@@ -94,4 +94,35 @@ theorem holMapi_eq_map {β α : Type} (f : β → α) (xs : List β) :
   | nil => simp [holMapi]
   | cons x rest ih => simp [holMapi, ih]
 
+/-- HOL core `FOLDRi` (`indexedListsScript.sml:112`): the indexed right fold,
+whose recursion composes the function with `SUC`. -/
+@[hol "HOL/src/list/src/indexedListsScript.sml" "FOLDRi_def"]
+def holFoldri {α β : Type} (f : Nat → β → α → α) : List β → α → α
+  | [], a => a
+  | h :: t, a => f 0 h (holFoldri (fun n x y => f (n + 1) x y) t a)
+
+/-- Original `FOLDR_MAPi`: folding a mapped list is the indexed fold. -/
+@[hol "HOL/src/list/src/indexedListsScript.sml" "FOLDR_MAPi"]
+theorem holFoldr_holMapi {α β γ : Type} (f : α → β → β) (g : Nat → γ → α)
+    (a : β) (l : List γ) :
+    List.foldr f a (holMapi g l) = holFoldri (fun n x => f (g n x)) l a := by
+  induction l generalizing g a with
+  | nil => rfl
+  | cons h t ih =>
+    simp only [holMapi, holFoldri, List.foldr_cons]
+    rw [ih]
+
+/-- Original `FOLDRi_APPEND`: the indexed fold of an appended list. -/
+@[hol "HOL/src/list/src/indexedListsScript.sml" "FOLDRi_APPEND"]
+theorem holFoldri_append {α β : Type} (f : Nat → α → β → β) (a : β)
+    (l1 l2 : List α) :
+    holFoldri f (l1 ++ l2) a
+      = holFoldri f l1 (holFoldri (fun n x y => f (n + l1.length) x y) l2 a) := by
+  induction l1 generalizing a f with
+  | nil => simp [holFoldri]
+  | cons h t ih =>
+    simp only [List.cons_append, holFoldri, List.length_cons]
+    rw [ih (fun n x y => f (n + 1) x y)]
+    congr 1
+
 end Flapjack.Basis.Pure.MlList
