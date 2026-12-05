@@ -282,4 +282,10 @@ theorem permZip {α β : Type} (l1 l2 : List (α × β)) (h : List.Perm l1 l2)
   rw [h1, h2, List.map_snd_zip (by omega), List.map_snd_zip (by omega)] at hsnd
   exact ⟨hfst, hsnd⟩
 
+/-- Original `take_prefix` (a `[local]` theorem of `mlstringScript.sml`): a
+truncation is a prefix of the original list. -/
+@[hol "cakeml/basis/pure/mlstringScript.sml" "take_prefix"]
+theorem take_prefix {α : Type} (l : Nat) (s : List α) : (s.take l).IsPrefix s :=
+  List.take_prefix l s
+
 end Flapjack

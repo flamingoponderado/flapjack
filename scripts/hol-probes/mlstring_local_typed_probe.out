@@ -6,3 +6,4 @@ translate_aux_thm_typed=∀(f :char -> α) (s :mlstring) (n :num) (len :num). n 
 transitive_mlstring_lt_typed=transitive mlstring_lt
 irreflexive_mlstring_lt_typed=(irreflexive mlstring_lt :bool)
 trichotomous_mlstring_lt_typed=trichotomous mlstring_lt
+take_prefix_typed=∀(l :num) (s :α list). TAKE l s ≼ s

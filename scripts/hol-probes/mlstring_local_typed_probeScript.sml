@@ -51,3 +51,7 @@ val _ = print "\n";
 val _ = print "trichotomous_mlstring_lt_typed=";
 val _ = print_term (Parse.Term `trichotomous mlstring_lt`);
 val _ = print "\n";
+
+val _ = print "take_prefix_typed=";
+val _ = print_term (Parse.Term `!l s. TAKE l s ≼ s`);
+val _ = print "\n";
