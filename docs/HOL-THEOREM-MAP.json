@@ -152887,6 +152887,78 @@
 },
 {
   "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "LOG_l2n_dropWhile",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "LOG_l2n_dropWhile",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture LOG_l2n_dropWhile_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(b)(l). 1 < b \u2227 EXISTS (\u03bby. 0 \u2260 y) l \u2227 EVERY ($> b) l \u21d2 LOG b (l2n b l) = PRE (LENGTH (dropWhile ($= 0) (REVERSE l))). Lean LOG_l2n_dropWhile keeps the binder order b, l with the three conjuncts as one hypothesis, renders LOG as Nat.log, EXISTS (\u03bby. 0 \u2260 y) l as \u2203 y \u2208 l, y \u2260 0, EVERY ($> b) l as \u2200 x \u2208 l, x < b, PRE as - 1, dropWhile ($= 0) as List.dropWhile (\u00b7 = 0) and REVERSE as List.reverse. The proof is a reverseRecOn induction: a nonzero last digit adds b^xlen * x and gives log = xlen via Nat.log_eq_iff, a zero last digit drops the digit and recurses. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/num/extra_theories/bitScript.sml",
+  "hol_name": "MOD_2EXP_def",
+  "lean_path": "Flapjack/Misc/TestBit.lean",
+  "lean_name": "holMod2exp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture MOD_2EXP_def_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(x)(n). MOD_2EXP x n = n MOD 2 ** x, a definition. Lean holMod2exp keeps the binder order x, n and renders MOD as % and ** as ^. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/num/extra_theories/bitScript.sml",
+  "hol_name": "DIV_2EXP_def",
+  "lean_path": "Flapjack/Misc/TestBit.lean",
+  "lean_name": "holDiv2exp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture DIV_2EXP_def_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(x)(n). DIV_2EXP x n = n DIV 2 ** x, a definition. Lean holDiv2exp keeps the binder order x, n and renders DIV as / and ** as ^. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/num/extra_theories/bitScript.sml",
+  "hol_name": "TIMES_2EXP_def",
+  "lean_path": "Flapjack/Misc/TestBit.lean",
+  "lean_name": "holTimes2exp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture TIMES_2EXP_def_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(x)(n). TIMES_2EXP x n = n * 2 ** x, a definition. Lean holTimes2exp keeps the binder order x, n and renders ** as ^, keeping HOL's operand order n * 2 ** x. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/num/extra_theories/bitScript.sml",
+  "hol_name": "DIVMOD_2EXP_def",
+  "lean_path": "Flapjack/Misc/TestBit.lean",
+  "lean_name": "holDivmod2exp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture DIVMOD_2EXP_def_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(x)(n). DIVMOD_2EXP x n = (n DIV 2 ** x, n MOD 2 ** x), a definition returning a pair. Lean holDivmod2exp keeps the binder order x, n, the pair result with quotient first and remainder second, and renders DIV as /, MOD as %, ** as ^. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/num/extra_theories/bitScript.sml",
+  "hol_name": "SBIT_def",
+  "lean_path": "Flapjack/Misc/TestBit.lean",
+  "lean_name": "holSbit",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture SBIT_def_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(b)(n). SBIT b n = if b then 2 ** n else 0, a definition. Lean holSbit keeps the binder order b, n and renders the boolean test and ** as ^. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/num/extra_theories/bitScript.sml",
+  "hol_name": "BITS_def",
+  "lean_path": "Flapjack/Misc/TestBit.lean",
+  "lean_name": "holBits",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture BITS_def_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(h)(l)(n). BITS h l n = MOD_2EXP (SUC h - l) (DIV_2EXP l n), a definition. Lean holBits keeps the binder order h, l, n, renders SUC h - l as h + 1 - l and calls the ported holMod2exp and holDiv2exp. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "l2n_pow2_compute",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "l2n_pow2_compute",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture l2n_pow2_compute_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): (\u2200p. l2n (2 ** p) [] = 0) \u2227 (\u2200p h t. l2n (2 ** p) (h::t) = MOD_2EXP p h + TIMES_2EXP p (l2n (2 ** p) t)). Lean l2n_pow2_compute keeps the two conjuncts in order, with the same binders in each (p in the first, p, h, t in the second, t a digit list), renders ** as ^, l2n as holL2n, MOD_2EXP as holMod2exp and TIMES_2EXP as holTimes2exp. The proof is definitional plus commutativity of the product. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "n2l_pow2_compute",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "n2l_pow2_compute",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture n2l_pow2_compute_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200p n. 0 < p \u21d2 (n2l (2 ** p) n = let (q,r) = DIVMOD_2EXP p n in if q = 0 then [r] else r::n2l (2 ** p) q). Lean n2l_pow2_compute keeps the binder order p, n with 0 < p as a premise, the same pattern-let on DIVMOD_2EXP (rendered as holDivmod2exp), and renders ** as ^ and n2l as holN2l. The proof unfolds holN2l once, drops the false 2 ^ p < 2 disjunct, and splits on n < 2 ^ p using n / 2 ^ p = 0 \u2194 n < 2 ^ p. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
   "hol_name": "l2n_lt",
   "lean_path": "Flapjack/Misc/Numposrep.lean",
   "lean_name": "l2n_lt",

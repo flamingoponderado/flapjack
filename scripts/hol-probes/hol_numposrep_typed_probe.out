@@ -43,6 +43,14 @@ l2n_max_typed=(0 :num) < (b :num) ⇒ ∀(ls :num list). l2n b ls = b ** LENGTH 
 l2n_11_typed=∀(b :num) (l1 :num list) (l2 :num list). (1 :num) < b ∧ EVERY ($> b) l1 ∧ EVERY ($> b) l2 ⇒ (l2n b (l1 ⧺ [(1 :num)]) = l2n b (l2 ⧺ [(1 :num)]) ⇔ l1 = l2)
 LOG_l2n_dropWhile_typed=∀(b :num) (l :num list). (1 :num) < b ∧ EXISTS (λ(y :num). (0 :num) ≠ y) l ∧ EVERY ($> b) l ⇒ LOG b (l2n b l) = PRE (LENGTH (dropWhile ($= (0 :num)) (REVERSE l)))
 BITV_def_typed=∀(n :num) (b :num). BITV n b = BITS b b n
+MOD_2EXP_def_typed=∀(x :num) (n :num). MOD_2EXP x n = n MOD (2 :num) ** x
+DIV_2EXP_def_typed=∀(x :num) (n :num). DIV_2EXP x n = n DIV (2 :num) ** x
+TIMES_2EXP_def_typed=∀(x :num) (n :num). TIMES_2EXP x n = n * (2 :num) ** x
+DIVMOD_2EXP_def_typed=∀(x :num) (n :num). DIVMOD_2EXP x n = (n DIV (2 :num) ** x,n MOD (2 :num) ** x)
+SBIT_def_typed=∀(b :bool) (n :num). SBIT b n = if b then (2 :num) ** n else (0 :num)
+BITS_def_typed=∀(h :num) (l :num) (n :num). BITS h l n = MOD_2EXP (SUC h − l) (DIV_2EXP l n)
+l2n_pow2_compute_typed=(∀(p :num). l2n ((2 :num) ** p) ([] :num list) = (0 :num)) ∧ ∀(p :num) (h :num) (t :num list). l2n ((2 :num) ** p) (h::t) = MOD_2EXP p h + TIMES_2EXP p (l2n ((2 :num) ** p) t)
+n2l_pow2_compute_typed=∀(p :num) (n :num). (0 :num) < p ⇒ n2l ((2 :num) ** p) n = (let ((q :num),(r :num)) = DIVMOD_2EXP p n in if q = (0 :num) then [r] else r::n2l ((2 :num) ** p) q)
 l2n2_empty_typed=(l2n2 :α list -> num) ([] :α list) = ZERO
 l2n2_cons0_typed=∀(t :num list). (l2n2 :num list -> num) ((0 :num)::t) = <..num comp'n..>
 l2n2_cons1_typed=∀(t :num list). (l2n2 :num list -> num) ((1 :num)::t) = <..num comp'n..>

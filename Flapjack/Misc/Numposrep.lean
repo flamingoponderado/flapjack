@@ -798,4 +798,95 @@ theorem l2n_11 (b : Nat) (l1 l2 : List Nat)
   · intro heq
     rw [heq]
 
+/-- Original `LOG_l2n_dropWhile`: `LOG` counts the digits left after dropping
+    the trailing zeros. -/
+@[hol "HOL/src/list/src/numposrepScript.sml" "LOG_l2n_dropWhile"]
+theorem LOG_l2n_dropWhile (b : Nat) (l : List Nat)
+    (h : 1 < b ∧ (∃ y ∈ l, y ≠ 0) ∧ ∀ x ∈ l, x < b) :
+    Nat.log b (holL2n b l) = (l.reverse.dropWhile (· = 0)).length - 1 := by
+  obtain ⟨hb, hex, hbnd⟩ := h
+  induction l using List.reverseRecOn with
+  | nil =>
+    obtain ⟨y, hy, _⟩ := hex
+    simp at hy
+  | append_singleton xs x ih =>
+    rw [List.reverse_append, List.reverse_singleton, List.singleton_append,
+      List.dropWhile_cons]
+    by_cases hx0 : x = 0
+    · rw [if_pos (by simp [hx0])]
+      have hxval : holL2n b [x] = 0 := by
+        rw [hx0]
+        simp [holL2n]
+      rw [l2n_APPEND, hxval, Nat.mul_zero, Nat.add_zero]
+      have hex' : ∃ y ∈ xs, y ≠ 0 := by
+        obtain ⟨y, hy, hy0⟩ := hex
+        rw [List.mem_append, List.mem_singleton] at hy
+        rcases hy with hy | hy
+        · exact ⟨y, hy, hy0⟩
+        · exact absurd (hy.trans hx0) hy0
+      exact ih hex' (fun y hy => hbnd y (by simp [hy]))
+    · rw [if_neg (by simp [hx0])]
+      have hx : x < b := hbnd x (by simp)
+      have hxpos : 0 < x := Nat.pos_of_ne_zero hx0
+      have hxval : holL2n b [x] = x := by
+        simp only [holL2n, Nat.mod_eq_of_lt hx, Nat.mul_zero, Nat.add_zero]
+      rw [l2n_APPEND, hxval]
+      have hlen : (x :: xs.reverse).length - 1 = xs.length := by
+        simp
+      have hxs : holL2n b xs < b ^ xs.length := l2n_lt xs b (by omega)
+      have hge : b ^ xs.length ≤ holL2n b xs + b ^ xs.length * x := by
+        have hone : b ^ xs.length * 1 ≤ b ^ xs.length * x := Nat.mul_le_mul_left _ hxpos
+        omega
+      have hlt : holL2n b xs + b ^ xs.length * x < b ^ (xs.length + 1) := by
+        have hxle : x ≤ b - 1 := by omega
+        have hmul : b ^ xs.length * x ≤ b ^ xs.length * (b - 1) :=
+          Nat.mul_le_mul_left _ hxle
+        have hstep : b ^ xs.length + b ^ xs.length * (b - 1) = b ^ xs.length * b := by
+          have hb1 : 1 + (b - 1) = b := by omega
+          calc b ^ xs.length + b ^ xs.length * (b - 1)
+              = b ^ xs.length * 1 + b ^ xs.length * (b - 1) := by rw [Nat.mul_one]
+            _ = b ^ xs.length * (1 + (b - 1)) := by rw [Nat.mul_add]
+            _ = b ^ xs.length * b := by rw [hb1]
+        calc holL2n b xs + b ^ xs.length * x
+            < b ^ xs.length + b ^ xs.length * (b - 1) := by omega
+          _ = b ^ xs.length * b := hstep
+          _ = b ^ (xs.length + 1) := (Nat.pow_succ b xs.length).symm
+      rw [hlen, Nat.log_eq_iff (Or.inr ⟨by omega, by omega⟩)]
+      exact ⟨hge, hlt⟩
+
+/-- Original `l2n_pow2_compute`: base `2 ^ p` digit lists as `MOD_2EXP` and
+    `TIMES_2EXP`. -/
+@[hol "HOL/src/list/src/numposrepScript.sml" "l2n_pow2_compute"]
+theorem l2n_pow2_compute :
+    (∀ p : Nat, holL2n (2 ^ p) [] = 0) ∧
+      ∀ (p h : Nat) (t : List Nat), holL2n (2 ^ p) (h :: t) =
+        holMod2exp p h + holTimes2exp p (holL2n (2 ^ p) t) := by
+  constructor
+  · intro p
+    rfl
+  · intro p h t
+    simp only [holL2n, holMod2exp, holTimes2exp]
+    rw [Nat.mul_comm (holL2n (2 ^ p) t)]
+
+/-- Original `n2l_pow2_compute`: base `2 ^ p` digit lists split by
+    `DIVMOD_2EXP`. -/
+@[hol "HOL/src/list/src/numposrepScript.sml" "n2l_pow2_compute"]
+theorem n2l_pow2_compute (p n : Nat) (hp : 0 < p) :
+    holN2l (2 ^ p) n =
+      let (q, r) := holDivmod2exp p n
+      if q = 0 then [r] else r :: holN2l (2 ^ p) q := by
+  have hb2 : 2 ≤ 2 ^ p := by
+    calc 2 = 2 ^ 1 := by decide
+      _ ≤ 2 ^ p := Nat.pow_le_pow_right (by decide) hp
+  have hbfalse : ¬ (2 ^ p < 2) := by omega
+  have hdiv : n / 2 ^ p = 0 ↔ n < 2 ^ p := Nat.div_eq_zero_iff_lt (by omega)
+  rw [holN2l]
+  simp only [hbfalse, or_false]
+  by_cases h : n < 2 ^ p
+  · rw [if_pos h]
+    simp [holDivmod2exp, hdiv.mpr h]
+  · rw [if_neg h]
+    have hq : n / 2 ^ p ≠ 0 := fun hq => h (hdiv.mp hq)
+    simp [holDivmod2exp, hq]
+
 end Flapjack
