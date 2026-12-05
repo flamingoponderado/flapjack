@@ -17,6 +17,10 @@ namespace Flapjack.CakeParser
 
 open Flapjack.Misc.Location
 
+/-- HOL types are always inhabited; this instance lets the reviewed `holLast`
+    stand for HOL's total `LAST` on spans. -/
+instance : Nonempty Locs := ⟨.locs .unknownPt .unknownPt⟩
+
 /-- Original `ALL_FST_NEQ`: a pair never equals `(x, y)` for any `y` exactly
     when its first component differs from `x`. -/
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "ALL_FST_NEQ"]
@@ -170,5 +174,27 @@ theorem optionCaseEq {α β : Type} (optv : Option α) (n v : β) (sf : α → �
   cases optv with
   | none => simp
   | some a => simp
+
+/-- Original `merge_list_locs_HDLAST`: merging a nonempty list of spans equals
+    merging the head with the last span. HOL's `LAST` is rendered by the reviewed
+    `holLast`, which needs the `Nonempty Locs` instance above. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "merge_list_locs_HDLAST"]
+theorem mergeListLocsHDLAST :
+    ∀ (t : List Locs) (h : Locs),
+      mergeListLocs (h :: t) = mergeLocs h (holLast (h :: t)) := by
+  intro t
+  induction t with
+  | nil =>
+    intro h
+    simp [mergeListLocs, holLast, mergeLocs]
+  | cons y ys ih =>
+    intro h
+    cases ys with
+    | nil =>
+      simp [mergeListLocs, holLast]
+    | cons z zs =>
+      simp only [mergeListLocs]
+      rw [ih h]
+      rw [holLastCons.2 h z zs, holLastCons.2 h y (z :: zs), holLastCons.2 y z zs]
 
 end Flapjack.CakeParser

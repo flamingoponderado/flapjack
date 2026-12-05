@@ -15,3 +15,4 @@ leftLoc_merge_locs_typed=∀(l1 :locs) (l2 :locs). (leftLoc :locs -> locn) (merg
 rightLoc_merge_locs_typed=∀(l1 :locs) (l2 :locs). (rightLoc :locs -> locn) (merge_locs l1 l2) = rightLoc l2
 list_case_lemma_typed=∀(x :α) (a :α list) (f :α -> α list -> α list). [x] = (case a of ([] :α list) => ([] :α list) | h::t => f h t) ⇔ a ≠ ([] :α list) ∧ [x] = f (HD a) (TL a)
 option_case_eq_typed=∀(optv :α option) (n :β) (v :β) (sf :α -> β). (option_CASE optv n sf :β) = v ⇔ optv = (NONE :α option) ∧ n = v ∨ ∃(v0 :α). optv = SOME v0 ∧ sf v0 = v
+merge_list_locs_HDLAST_typed=∀(t :locs list) (h :locs). merge_list_locs (h::t) = merge_locs h (LAST (h::t))

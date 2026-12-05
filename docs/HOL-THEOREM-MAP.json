@@ -141610,6 +141610,14 @@
   "reviewer": "Source comparison with the typed capture option_case_eq_typed (scripts/hol-probes/peg_complete_typed_probe.out): \u2200(optv :\u03b1 option) (n :\u03b2) (v :\u03b2) (sf :\u03b1 -> \u03b2). option_CASE optv n sf = v \u21d4 (optv = NONE \u2227 n = v) \u2228 \u2208(v0 :\u03b1). optv = SOME v0 \u2227 sf v0 = v. Lean keeps the binder order optv, n, v, sf and both independent type variables, rendering option_CASE as Option.casesOn and NONE/SOME as none/some. The proof cases on optv, mirroring HOL's `Cases_on optv >> simp[]`."
 },
 {
+  "hol_path": "cakeml/compiler/parsing/proofs/pegCompleteScript.sml",
+  "hol_name": "merge_list_locs_HDLAST",
+  "lean_path": "Flapjack/CakeParser/PegComplete.lean",
+  "lean_name": "mergeListLocsHDLAST",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture merge_list_locs_HDLAST_typed (scripts/hol-probes/peg_complete_typed_probe.out): \u2200(t :locs list) (h :locs). merge_list_locs (h::t) = merge_locs h (LAST (h::t)). The capture keeps HOL's shape: the free t precedes the universal h. Lean keeps that binder order, renders merge_list_locs as mergeListLocs, merge_locs as mergeLocs and HOL's total LAST as the reviewed holLast, which needs the Nonempty Locs instance added above (HOL types are always inhabited; Locs is a concrete type, not a binder, so no total_function_inhabitants qualifier applies). The proof inducts on t with h quantified inside, then cases on the tail: the singleton branch uses mergeLocs h h = h and the longer branch rewrites mergeListLocs' fourth clause, the induction hypothesis and holLastCons. HOL does the same with Induct_on t, simp and Cases_on t."
+},
+{
   "hol_path": "cakeml/basis/pure/mlintScript.sml",
   "hol_name": "fromChar_unsafe_thm",
   "lean_path": "Flapjack/Basis/Pure/MlInt.lean",

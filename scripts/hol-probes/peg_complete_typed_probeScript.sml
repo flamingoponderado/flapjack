@@ -60,3 +60,6 @@ val _ = show_term "option_case_eq_typed"
   (Parse.Term `!(optv :'a option) (n :'b) (v :'b) (sf :'a -> 'b).
      (option_CASE optv n sf = v) <=>
      ((optv = NONE /\ n = v) \/ (?v0. optv = SOME v0 /\ sf v0 = v))`);
+val _ = show_term "merge_list_locs_HDLAST_typed"
+  (Parse.Term `!(t :locs list) (h :locs).
+     merge_list_locs (h::t) = merge_locs h (LAST (h::t))`);
