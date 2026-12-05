@@ -34,3 +34,8 @@ val _ = print "compare_aux_equal_typed=";
 val _ = print_term (Parse.Term `!s1 s2 ord_in start len.
     (compare_aux s1 s2 ord_in start len = EQUAL) ==> (ord_in = EQUAL)`);
 val _ = print "\n";
+
+val _ = print "translate_aux_thm_typed=";
+val _ = print_term (Parse.Term `!f s n len.
+    (n + len = strlen s) ==> (translate_aux f s n len = MAP f (DROP n (explode s)))`);
+val _ = print "\n";

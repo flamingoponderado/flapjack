@@ -1115,7 +1115,7 @@
     {"bytes": 6639, "out": "mlstring_char_typed_probe.out", "rows": 57, "sha256": "2352f33a882bb97d5fe4cf44bf1a4981a477ac016d5a3a0a06f7cc005762aec0"},
     {"bytes": 106, "out": "mlstring_defs_typed_probe.out", "rows": 2, "sha256": "47023f695fbb373eab4574c6600b5469da944e2be6a20950d6d1f1bf51820da8"},
     {"bytes": 110, "out": "mlstring_length_probe.out", "rows": 2, "sha256": "f9e4cad2e69c36e961af7452fb72853f2e6d0d3a7a3ecd7d071b910da6c06f30"},
-    {"bytes": 915, "out": "mlstring_local_typed_probe.out", "rows": 4, "sha256": "f1129a26129671847f737271d9e23654339fdf1ca8eb3aa1ee2907eb56bb4f09"},
+    {"bytes": 1069, "out": "mlstring_local_typed_probe.out", "rows": 5, "sha256": "bf5f6efce6a0f44b5c8e8374baf6151d1e6c446bc073229fb06c1dd39f3459b0"},
     {"bytes": 3730, "out": "mlstring_more_typed_probe.out", "rows": 22, "sha256": "2d304dc54f7791d3aaf6a531dc6f8d292640c0ffc4b40c5ebf355dc90a942670"},
     {"bytes": 5463, "out": "mlstring_order_typed_probe.out", "rows": 51, "sha256": "691ee21e1a8c79acd8ff9f9e73e8ca9e11c8b5e3e53036f206aaef27fa426c80"},
     {"bytes": 1368, "out": "mlstring_split_probe.out", "rows": 5, "sha256": "53b42aab5f587e6a5a112b9ce93f78590c98aaf5cbd5a802fe261346793f0ff6"},

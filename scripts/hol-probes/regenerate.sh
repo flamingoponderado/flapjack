@@ -5068,7 +5068,7 @@ run_probe indexed_lists_typed_probeScript.sml indexed_lists_typed_probe.out \
 
 run_probe mlstring_local_typed_probeScript.sml mlstring_local_typed_probe.out \
   collate_aux_less_thm_typed collate_aux_equal_thm_typed collate_aux_greater_thm_typed \
-  compare_aux_equal_typed \
+  compare_aux_equal_typed translate_aux_thm_typed \
   "$cake_dir/basis/pure/mlstringScript.sml" "$cake_dir/basis/pure"
 
 run_probe hol_numposrep_typed_probeScript.sml hol_numposrep_typed_probe.out \
