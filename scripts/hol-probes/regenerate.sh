@@ -13528,3 +13528,9 @@ run_probe misc_fields_splitlines_typed_probeScript.sml misc_fields_splitlines_ty
   splitlines_next_typed FLAT_MAP_TOKENS_FIELDS_typed \
   "$cake_dir/misc/miscScript.sml" \
   "$cake_dir/misc"
+
+# Typed source typing for pegComplete's pair/list helpers.
+run_probe peg_complete_typed_probeScript.sml peg_complete_typed_probe.out \
+  ALL_FST_NEQ_typed FST_NEQ_typed MAP_EQ_CONS_typed elim_disjineq_typed \
+  "$cake_dir/compiler/parsing/proofs/pegCompleteScript.sml" \
+  "$cake_dir/compiler/parsing/proofs"

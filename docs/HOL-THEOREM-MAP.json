@@ -141473,6 +141473,38 @@
   "reviewer": "Source comparison with the typed capture fromString_EQ_NONE_typed (scripts/hol-probes/mlint_typed_probe.out): \u00acisDigit (c :char) \u2227 c \u2260 #\"+\" \u2227 c \u2260 #\"~\" \u2227 c \u2260 #\"-\" \u21d2 fromString (implode (STRING c (x :string))) = NONE. Lean keeps the binder order c, x and splits HOL's single conjunction premise into ONE hypothesis per conjunct in HOL order (holIsDigit c = false, c \u2260 43, c \u2260 126, c \u2260 45 as BitVec.ofNat 8 literals), rendering STRING c x as the cons c :: x, implode as MlString.implode and NONE as none. The proof unfolds fromString, discharges the strlen/strsub guards and feeds the reviewed fromChars_IS_SOME_IFF to get isSome = false; about 8x the 5-line HOL script because HOL's drule+fs collapses everything, noted beside the declaration. No other statement difference."
 },
 {
+  "hol_path": "cakeml/compiler/parsing/proofs/pegCompleteScript.sml",
+  "hol_name": "ALL_FST_NEQ",
+  "lean_path": "Flapjack/CakeParser/PegComplete.lean",
+  "lean_name": "allFstNeq",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture ALL_FST_NEQ_typed (scripts/hol-probes/peg_complete_typed_probe.out): \u2200(p :\u03b1 # \u03b2) (x :\u03b1). (\u2200(y :\u03b2). p \u2260 (x,y)) \u21d4 \u2208(x0 :\u03b1) (y :\u03b2). p = (x0,y) \u2227 x0 \u2260 x. Lean keeps the binder order p, x and both independent type variables, rendering the HOL pair type as \u03b1 \u00d7 \u03b2 and the quantified variable y with the same type \u03b2. The proof is the same `Cases_on p >> simp[]` one-liner, written as an `obtain` on the pair followed by `simp`."
+},
+{
+  "hol_path": "cakeml/compiler/parsing/proofs/pegCompleteScript.sml",
+  "hol_name": "FST_NEQ",
+  "lean_path": "Flapjack/CakeParser/PegComplete.lean",
+  "lean_name": "fstNeq",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture FST_NEQ_typed (scripts/hol-probes/peg_complete_typed_probe.out): \u2200(p :\u03b1 # \u03b2) (x :\u03b1). FST p \u2260 x \u21d4 \u2208(x0 :\u03b1) (y :\u03b2). p = (x0,y) \u2227 x0 \u2260 x. Lean keeps the binder order p, x and both type variables, rendering HOL FST as the projection p.1. The proof mirrors HOL's `Cases_on p >> simp[]`."
+},
+{
+  "hol_path": "cakeml/compiler/parsing/proofs/pegCompleteScript.sml",
+  "hol_name": "MAP_EQ_CONS",
+  "lean_path": "Flapjack/CakeParser/PegComplete.lean",
+  "lean_name": "mapEqCons",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture MAP_EQ_CONS_typed (scripts/hol-probes/peg_complete_typed_probe.out): \u2200(f :\u03b1 -> \u03b2) (l :\u03b1 list) (h :\u03b2) (t :\u03b2 list). MAP f l = h::t \u21d4 \u2208(h0 :\u03b1) (t0 :\u03b1 list). l = h0::t0 \u2227 f h0 = h \u2227 MAP f t0 = t. Lean keeps the binder order f, l, h, t and both independent type variables, rendering MAP as List.map and the cons as ::. The statement is exactly Lean's List.map_eq_cons_iff, so the proof is that theorem applied directly, mirroring HOL's `metis_tac[MAP_EQ_CONS]`."
+},
+{
+  "hol_path": "cakeml/compiler/parsing/proofs/pegCompleteScript.sml",
+  "hol_name": "elim_disjineq",
+  "lean_path": "Flapjack/CakeParser/PegComplete.lean",
+  "lean_name": "elimDisjIneq",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture elim_disjineq_typed (scripts/hol-probes/peg_complete_typed_probe.out): \u2200(p :bool) (x :\u03b1) (y :\u03b1). p \u2228 x \u2260 y \u21d4 x = y \u21d2 p. Lean keeps the binder order p, x, y and the independent type variable \u03b1; HOL's bool formula p is rendered as a Lean Prop, which is this codebase's standard rendering of HOL bool-valued formulas. The proof is a case split on x = y, mirroring HOL's DECIDE_TAC."
+},
+{
   "hol_path": "cakeml/basis/pure/mlintScript.sml",
   "hol_name": "fromChar_unsafe_thm",
   "lean_path": "Flapjack/Basis/Pure/MlInt.lean",

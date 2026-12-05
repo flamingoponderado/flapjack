@@ -1,0 +1,4 @@
+ALL_FST_NEQ_typed=∀(p :α # β) (x :α). (∀(y :β). p ≠ (x,y)) ⇔ ∃(x0 :α) (y :β). p = (x0,y) ∧ x0 ≠ x
+FST_NEQ_typed=∀(p :α # β) (x :α). FST p ≠ x ⇔ ∃(x0 :α) (y :β). p = (x0,y) ∧ x0 ≠ x
+MAP_EQ_CONS_typed=∀(f :α -> β) (l :α list) (h :β) (t :β list). MAP f l = h::t ⇔ ∃(h0 :α) (t0 :α list). l = h0::t0 ∧ f h0 = h ∧ MAP f t0 = t
+elim_disjineq_typed=∀(p :bool) (x :α) (y :α). p ∨ x ≠ y ⇔ x = y ⇒ p
