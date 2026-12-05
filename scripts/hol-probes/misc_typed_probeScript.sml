@@ -415,4 +415,11 @@ val _ = show_term "EVERY_NOT_IMP_typed"
 val _ = show_term "LIST_ELEM_COUNT_CONS_typed"
   (Parse.Term `!h t a. LIST_ELEM_COUNT a (h::t) =
      LIST_ELEM_COUNT a [h] + LIST_ELEM_COUNT a t`);
+(* The label contains a single quote, so it is not listed in regenerate.sh's
+   label contract; the sweep still resolves it by the <hol_name>_typed label. *)
+(* The label contains a single quote, so it is not listed in regenerate.sh's
+   label contract; the sweep still resolves it by the <hol_name>_typed label. *)
+val _ = show_term "FRONT_APPEND'_typed"
+  (Parse.Term `!l h a b t. l = h ++ [a; b] ++ t ==>
+     FRONT l = h ++ FRONT([a; b] ++ t)`);
 val _ = emit "spt_eq_typed" "spt_eq";

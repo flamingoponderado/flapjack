@@ -364,4 +364,5 @@ inter_insert_empty_typed=∀(n :num) (t1 :sptree$num_set) (t2 :α sptree$num_map
 DIV_EQ_DIV_IMP_typed=∀(n :num) (n' :num) (d :num). (0 :num) < d ∧ n ≠ n' ∧ n DIV d * d = n' DIV d * d ⇒ n MOD d ≠ n' MOD d
 EVERY_NOT_IMP_typed=∀(ls :α list) (a :α). EVERY ($¬ ∘ (λ(x :α). x = a)) ls ⇒ LIST_ELEM_COUNT a ls = (0 :num)
 LIST_ELEM_COUNT_CONS_typed=∀(h :α) (t :α list) (a :α). LIST_ELEM_COUNT a (h::t) = LIST_ELEM_COUNT a [h] + LIST_ELEM_COUNT a t
+FRONT_APPEND'_typed=∀(l :α list) (h :α list) (a :α) (b :α) (t :α list). l = h ++ [a; b] ++ t ⇒ FRONT l = h ++ FRONT ([a; b] ++ t)
 spt_eq_typed=∀(t1 :α sptree$num_map) (t2 :α sptree$num_map). t1 = t2 ⇔ eq_shape t1 t2 ∧ ∀(k :num) (v :α). lookup k t1 = SOME v ⇒ lookup k t2 = SOME v

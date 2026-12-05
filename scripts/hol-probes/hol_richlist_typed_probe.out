@@ -8,3 +8,4 @@ splitp_append_typed=∀(l1 :α list) (l2 :α list). SPLITP (P :α -> bool) (l1 �
 splitp_nil_snd_every_typed=∀(ls :α list) (r :α list). SPLITP (P :α -> bool) ls = (r,([] :α list)) ⇔ r = ls ∧ EVERY ($¬ ∘ P) ls
 list_elem_count_def_typed=∀(e :α) (l :α list). LIST_ELEM_COUNT e l = LENGTH (FILTER (λ(x :α). x = e) l)
 COUNT_LIST_def_typed=COUNT_LIST (0 :num) = ([] :num list) ∧ ∀(n :num). COUNT_LIST (SUC n) = (0 :num)::MAP SUC (COUNT_LIST n)
+FRONT_APPEND_typed=∀(l1 :α list) (l2 :α list) (e :α). FRONT (l1 ⧺ e::l2) = l1 ⧺ FRONT (e::l2)

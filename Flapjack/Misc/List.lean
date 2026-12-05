@@ -240,4 +240,31 @@ def holFront {α : Type} : List α → List α
   | [_] => []
   | h :: t => h :: holFront t
 
+/-- The `FRONT` of a cons pair recurses on the tail. -/
+private theorem holFront_cons_cons {α : Type} (x y : α) (t : List α) :
+    holFront (x :: y :: t) = x :: holFront (y :: t) := rfl
+
+/-- Original `FRONT_APPEND`: appending a nonempty suffix keeps the prefix. -/
+@[hol "HOL/src/list/src/rich_listScript.sml" "FRONT_APPEND"]
+theorem holFront_append {α : Type} (l1 l2 : List α) (e : α) :
+    holFront (l1 ++ e :: l2) = l1 ++ holFront (e :: l2) := by
+  induction l1 with
+  | nil => rfl
+  | cons x t ih =>
+    cases t with
+    | nil => rfl
+    | cons y t' =>
+      show x :: holFront (y :: (t' ++ e :: l2)) =
+        x :: ((y :: t') ++ holFront (e :: l2))
+      rw [← ih]
+      rfl
+
+/-- Original `FRONT_APPEND'`: HOL's `[local]` form with the list fixed by an
+    equation. -/
+@[hol "cakeml/misc/miscScript.sml" "FRONT_APPEND'"]
+theorem frontAppend' {α : Type} (l h : List α) (a b : α) (t : List α)
+    (hl : l = h ++ [a, b] ++ t) : holFront l = h ++ holFront ([a, b] ++ t) := by
+  rw [hl, List.append_assoc]
+  exact holFront_append h (b :: t) a
+
 end Flapjack

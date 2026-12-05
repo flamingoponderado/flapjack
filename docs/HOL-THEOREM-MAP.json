@@ -152333,6 +152333,22 @@
 },
 {
   "hol_path": "HOL/src/list/src/rich_listScript.sml",
+  "hol_name": "FRONT_APPEND",
+  "lean_path": "Flapjack/Misc/List.lean",
+  "lean_name": "holFront_append",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture FRONT_APPEND_typed (scripts/hol-probes/hol_richlist_typed_probe.out): \u2200(l1 :\u03b1 list) (l2 :\u03b1 list) (e :\u03b1). FRONT (l1 \u29fa e::l2) = l1 \u29fa FRONT (e::l2). Lean holFront_append keeps the binder order l1, l2, e and the same equation, rendering FRONT as holFront and \u29fa as ++. The proof is an induction on l1 with the singleton case separated (holFront_cons_cons). No other statement difference."
+},
+{
+  "hol_path": "cakeml/misc/miscScript.sml",
+  "hol_name": "FRONT_APPEND'",
+  "lean_path": "Flapjack/Misc/List.lean",
+  "lean_name": "frontAppend'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay FRONT_APPEND'_typed (scripts/hol-probes/misc_typed_probe.out): \u2200(l)(h)(a)(b)(t). l = h ++ [a; b] ++ t \u21d2 FRONT l = h ++ FRONT ([a; b] ++ t). HOL declares it [local]; the typed replay parses the exact source text. Lean frontAppend' keeps the binder order l, h, a, b, t with the list equation as one hypothesis, renders FRONT as holFront and [a; b] as the two-element list. The proof rewrites l and appends associatively, then applies holFront_append (FRONT_APPEND). No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/rich_listScript.sml",
   "hol_name": "COUNT_LIST_def",
   "lean_path": "Flapjack/Misc/RichList.lean",
   "lean_name": "countList",

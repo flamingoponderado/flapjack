@@ -20,3 +20,4 @@ val _ = show_thm "splitp_append_typed" rich_listTheory.SPLITP_APPEND;
 val _ = show_thm "splitp_nil_snd_every_typed" rich_listTheory.SPLITP_NIL_SND_EVERY;
 val _ = show_thm "list_elem_count_def_typed" rich_listTheory.LIST_ELEM_COUNT_DEF;
 val _ = show_thm "COUNT_LIST_def_typed" rich_listTheory.COUNT_LIST_def;
+val _ = show_thm "FRONT_APPEND_typed" rich_listTheory.FRONT_APPEND;
