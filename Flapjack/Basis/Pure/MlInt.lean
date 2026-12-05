@@ -470,4 +470,23 @@ theorem num_to_str_thm (n : Nat) :
   rw [int_to_string_thm]
   simp
 
+private theorem holN2l_ne_nil (b n : Nat) : holN2l b n ≠ [] := by
+  rw [holN2l]
+  split
+  · simp
+  · simp
+
+/-- Original `num_to_str_not_nil`: the decimal rendering is never empty. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "num_to_str_not_nil"]
+theorem num_to_str_not_nil (i : Nat) (s : List HolChar)
+    (h : numToStr i = MlString.implode s) : s ≠ [] := by
+  intro hs
+  rw [hs] at h
+  rw [num_to_str_thm] at h
+  injection h with h
+  have hne := holN2l_ne_nil 10 i
+  unfold holNumToDecString holN2s at h
+  simp at h
+  exact hne h
+
 end Flapjack.Basis.Pure.MlInt

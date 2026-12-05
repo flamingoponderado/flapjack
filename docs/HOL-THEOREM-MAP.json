@@ -141181,6 +141181,14 @@
 },
 {
   "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "num_to_str_not_nil",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "num_to_str_not_nil",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with num_to_str_not_nil_typed (scripts/hol-probes/mlint_typed_probe.out): (toString (i :num) :mlstring) = implode (s :string) \u21d2 s \u2260 \"\". Lean keeps HOL binder order i then s, renders strlit s / implode s as MlString.implode s and \"\" as [], and states the implication as one hypothesis. The proof applies num_to_str_thm, the MlString.implode injection, and a private helper holN2l_ne_nil (holN2l b n is never empty because both clauses return a cons), about 2x the 4-line HOL proof because the reverse/map chain is unpacked explicitly. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
   "hol_name": "int_to_string_def",
   "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
   "lean_name": "intToString",
