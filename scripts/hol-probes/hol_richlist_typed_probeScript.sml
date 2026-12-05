@@ -18,3 +18,4 @@ val _ = show_thm "splitp_nil_fst_imp_typed" rich_listTheory.SPLITP_NIL_FST_IMP;
 val _ = show_thm "splitp_join_typed" rich_listTheory.SPLITP_JOIN;
 val _ = show_thm "splitp_append_typed" rich_listTheory.SPLITP_APPEND;
 val _ = show_thm "splitp_nil_snd_every_typed" rich_listTheory.SPLITP_NIL_SND_EVERY;
+val _ = show_thm "list_elem_count_def_typed" rich_listTheory.LIST_ELEM_COUNT_DEF;

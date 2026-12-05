@@ -5085,7 +5085,7 @@ run_probe hol_while_typed_probeScript.sml hol_while_typed_probe.out \
 run_probe hol_richlist_typed_probeScript.sml hol_richlist_typed_probe.out \
   list_rel_lastn_typed list_rel_replicate_same_typed splitp_typed splitl_def_typed \
   splitp_nil_fst_imp_typed splitp_join_typed splitp_append_typed \
-  splitp_nil_snd_every_typed \
+  splitp_nil_snd_every_typed list_elem_count_def_typed \
   "$repo_dir/HOL/src/list/src/rich_listScript.sml" "$cake_dir/pancake"
 
 run_probe hol_statetransformer_typed_probeScript.sml hol_statetransformer_typed_probe.out \
@@ -10928,6 +10928,7 @@ run_probe misc_typed_probeScript.sml misc_typed_probe.out \
   FST_pair_typed SND_pair_typed FST_triple_typed SND_triple_typed LESS_1_typed \
   MEM_REPLICATE_EQ_typed LENGTH_TAKE_EQ_MIN_typed w2n_lt_256_typed IMP_IMP_typed \
   SUBSET_IMP_typed DROP_NIL_typed times_add_o_typed DIV_EQ_DIV_IMP_typed \
+  EVERY_NOT_IMP_typed LIST_ELEM_COUNT_CONS_typed \
   FST_5tup_typed SND_FST_pair_typed plus_compose_typed option_case_NONE_F_typed \
   MAP_FST_I_PAIR_MAP_typed FLAT_MAP_SING_typed FLAT_MAP_NIL_typed \
   ZIP_MAP_FST_SND_EQ_typed MAP_EQ_ID_typed SUM_REPLICATE_typed \

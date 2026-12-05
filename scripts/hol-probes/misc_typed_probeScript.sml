@@ -410,4 +410,9 @@ val _ = emit "inter_insert_empty_typed" "inter_insert_empty";
 val _ = show_term "DIV_EQ_DIV_IMP_typed"
   (Parse.Term `!n n' d. 0 < d /\ n <> n' /\ (n DIV d * d = n' DIV d * d) ==>
      n MOD d <> n' MOD d`);
+val _ = show_term "EVERY_NOT_IMP_typed"
+  (Parse.Term `!ls a. EVERY ($~ o (\x. x = a)) ls ==> (LIST_ELEM_COUNT a ls = 0)`);
+val _ = show_term "LIST_ELEM_COUNT_CONS_typed"
+  (Parse.Term `!h t a. LIST_ELEM_COUNT a (h::t) =
+     LIST_ELEM_COUNT a [h] + LIST_ELEM_COUNT a t`);
 val _ = emit "spt_eq_typed" "spt_eq";

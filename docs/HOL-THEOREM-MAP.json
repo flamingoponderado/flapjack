@@ -152316,6 +152316,30 @@
   "reviewer": "Compared ienv_to_tenv_init_config_replay_typed (scripts/hol-probes/env_rel_init_probe.out) with the original: HOL concludes ienv_to_tenv init_config = prim_tenv. The capture replays the equation over probe_ienv_to_tenv (a copy of the definition over probe_convert_t) and closes it by EVAL_TAC because both sides evaluate fully. Lean states the identical equation with ienvToTenv, initConfig and primTenv and proves it by the same full evaluation (simp over the definitions and nsMap.eq_1); there are no binders and no side conditions."
 },
 {
+  "hol_path": "HOL/src/list/src/rich_listScript.sml",
+  "hol_name": "LIST_ELEM_COUNT_DEF",
+  "lean_path": "Flapjack/Misc/RichList.lean",
+  "lean_name": "listElemCount",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture list_elem_count_def_typed (scripts/hol-probes/hol_richlist_typed_probe.out): \u2200(e :\u03b1) (l :\u03b1 list). LIST_ELEM_COUNT e l = LENGTH (FILTER (\u03bbx. x = e) l), a definition. Lean listElemCount keeps the binder order e, l and renders LENGTH as List.length and FILTER with HOL's total equality as List.filter on decide (x = e); as for find_index_is_MEM, DecidableEq \u03b1 supplies HOL's propositional equality and is the only added instance. No other statement difference."
+},
+{
+  "hol_path": "cakeml/misc/miscScript.sml",
+  "hol_name": "LIST_ELEM_COUNT_CONS",
+  "lean_path": "Flapjack/Misc/RichList.lean",
+  "lean_name": "listElemCount_cons",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay LIST_ELEM_COUNT_CONS_typed (scripts/hol-probes/misc_typed_probe.out): \u2200(h :\u03b1) (t :\u03b1 list) (a :\u03b1). LIST_ELEM_COUNT a (h::t) = LIST_ELEM_COUNT a [h] + LIST_ELEM_COUNT a t. HOL declares it [local]; the typed replay parses the exact source text. Lean listElemCount_cons keeps the binder order h, t, a and the equation with LIST_ELEM_COUNT rendered as listElemCount; DecidableEq \u03b1 supplies HOL's total equality. The proof splits on h = a after List.filter_cons. No other statement difference."
+},
+{
+  "hol_path": "cakeml/misc/miscScript.sml",
+  "hol_name": "EVERY_NOT_IMP",
+  "lean_path": "Flapjack/Misc/RichList.lean",
+  "lean_name": "every_not_imp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay EVERY_NOT_IMP_typed (scripts/hol-probes/misc_typed_probe.out): \u2200(ls :\u03b1 list) (a :\u03b1). EVERY ($\u00ac \u2218 (\u03bbx. x = a)) ls \u21d2 LIST_ELEM_COUNT a ls = 0. HOL declares it [local]; the typed replay parses the exact source text. Lean every_not_imp keeps the binder order ls, a with the EVERY premise as one hypothesis, renders EVERY ($\u00ac \u2218 (\u03bbx. x = a)) ls as \u2200 x \u2208 ls, x \u2260 a and LIST_ELEM_COUNT as listElemCount; DecidableEq \u03b1 supplies HOL's total equality. The proof is a list induction using listElemCount_cons. No other statement difference."
+},
+{
   "hol_path": "cakeml/misc/miscScript.sml",
   "hol_name": "domain_EMPTY_lookup",
   "lean_path": "Flapjack/Misc/Sptree/CopyShape.lean",

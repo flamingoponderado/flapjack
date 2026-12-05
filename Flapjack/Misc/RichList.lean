@@ -195,4 +195,35 @@ theorem splitPSndDrop {α : Type} (P : α → Bool) (n : Nat) (l : List α)
       rw [List.drop_succ_cons, splitP, hfalse]
       exact ih tl htl
 
+/-- HOL `LIST_ELEM_COUNT` (`rich_listScript.sml:158`): the number of entries
+    equal to `e`.  HOL's total equality is rendered through `DecidableEq`. -/
+@[hol "HOL/src/list/src/rich_listScript.sml" "LIST_ELEM_COUNT_DEF"]
+def listElemCount {α : Type} [DecidableEq α] (e : α) (l : List α) : Nat :=
+  (l.filter (fun x => decide (x = e))).length
+
+/-- Original `LIST_ELEM_COUNT_CONS`: the count splits over a cons.  HOL
+    declares it `[local]`. -/
+@[hol "cakeml/misc/miscScript.sml" "LIST_ELEM_COUNT_CONS"]
+theorem listElemCount_cons {α : Type} [DecidableEq α] (h : α) (t : List α) (a : α) :
+    listElemCount a (h :: t) = listElemCount a [h] + listElemCount a t := by
+  simp only [listElemCount, List.filter_cons]
+  by_cases hh : h = a
+  · simp [hh]
+    omega
+  · simp [hh]
+
+/-- Original `EVERY_NOT_IMP`: a list with no entry equal to `a` counts zero.
+    HOL declares it `[local]`. -/
+@[hol "cakeml/misc/miscScript.sml" "EVERY_NOT_IMP"]
+theorem every_not_imp {α : Type} [DecidableEq α] (ls : List α) (a : α)
+    (h : ∀ x ∈ ls, x ≠ a) : listElemCount a ls = 0 := by
+  induction ls with
+  | nil => simp [listElemCount]
+  | cons x t ih =>
+    have hx : x ≠ a := h x (by simp)
+    have ht : ∀ y ∈ t, y ≠ a := fun y hy => h y (by simp [hy])
+    rw [listElemCount_cons, ih ht, Nat.add_zero]
+    simp only [listElemCount, List.filter_cons]
+    simp [hx]
+
 end Flapjack
