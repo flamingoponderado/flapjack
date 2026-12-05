@@ -5010,7 +5010,7 @@ run_probe hol_sorting_typed_probeScript.sml hol_sorting_typed_probe.out \
   perm_def_typed sorted_def_typed sorted_eq_typed sorted_tl_typed part_def_typed parts_have_prop_typed partition_def_typed sorts_def_typed \
   "$repo_dir/HOL/src/sort/sortingScript.sml" "$cake_dir/compiler/backend/reg_alloc"
 run_probe hol_list_typed_probeScript.sml hol_list_typed_probe.out \
-  hd_typed last_def_typed last_cons_typed el_def_typed every2_lupdate_same_typed list_size_thm_typed ohd_def_typed MEM_ZIP_typed \
+  hd_typed last_def_typed last_cons_typed el_def_typed every2_lupdate_same_typed list_size_thm_typed ohd_def_typed MEM_ZIP_typed FRONT_DEF_typed \
   "$repo_dir/HOL/src/list/src/listScript.sml" "$cake_dir/pancake"
 run_probe hol_logroot_typed_probeScript.sml hol_logroot_typed_probe.out \
   log_exists_typed log_type log_spec_typed log_unique_typed \
@@ -5085,7 +5085,7 @@ run_probe hol_while_typed_probeScript.sml hol_while_typed_probe.out \
 run_probe hol_richlist_typed_probeScript.sml hol_richlist_typed_probe.out \
   list_rel_lastn_typed list_rel_replicate_same_typed splitp_typed splitl_def_typed \
   splitp_nil_fst_imp_typed splitp_join_typed splitp_append_typed \
-  splitp_nil_snd_every_typed list_elem_count_def_typed \
+  splitp_nil_snd_every_typed list_elem_count_def_typed COUNT_LIST_def_typed \
   "$repo_dir/HOL/src/list/src/rich_listScript.sml" "$cake_dir/pancake"
 
 run_probe hol_statetransformer_typed_probeScript.sml hol_statetransformer_typed_probe.out \

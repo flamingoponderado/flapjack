@@ -230,4 +230,14 @@ theorem nub_eq_nil {α : Type} [DecidableEq α] (l : List α) : nub l = [] ↔ l
       simp [nub, hmem, ih, hne]
     · simp [nub, hmem]
 
+/-- HOL `FRONT` (`listScript.sml:2056`): every element but the last.  HOL's
+    equations `FRONT [] = []` and
+    `FRONT (h::t) = if t = [] then [] else h :: FRONT t` are rendered by
+    matching the empty, singleton and longer-list cases. -/
+@[hol "HOL/src/list/src/listScript.sml" "FRONT_DEF"]
+def holFront {α : Type} : List α → List α
+  | [] => []
+  | [_] => []
+  | h :: t => h :: holFront t
+
 end Flapjack

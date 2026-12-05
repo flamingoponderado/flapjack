@@ -7,3 +7,4 @@ splitp_join_typed=∀(ls :α list) (l :α list) (r :α list). SPLITP (P :α -> b
 splitp_append_typed=∀(l1 :α list) (l2 :α list). SPLITP (P :α -> bool) (l1 ⧺ l2) = if EXISTS P l1 then (FST (SPLITP P l1),SND (SPLITP P l1) ⧺ l2) else (l1 ⧺ FST (SPLITP P l2),SND (SPLITP P l2))
 splitp_nil_snd_every_typed=∀(ls :α list) (r :α list). SPLITP (P :α -> bool) ls = (r,([] :α list)) ⇔ r = ls ∧ EVERY ($¬ ∘ P) ls
 list_elem_count_def_typed=∀(e :α) (l :α list). LIST_ELEM_COUNT e l = LENGTH (FILTER (λ(x :α). x = e) l)
+COUNT_LIST_def_typed=COUNT_LIST (0 :num) = ([] :num list) ∧ ∀(n :num). COUNT_LIST (SUC n) = (0 :num)::MAP SUC (COUNT_LIST n)

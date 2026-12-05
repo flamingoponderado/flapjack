@@ -226,4 +226,10 @@ theorem every_not_imp {α : Type} [DecidableEq α] (ls : List α) (a : α)
     simp only [listElemCount, List.filter_cons]
     simp [hx]
 
+/-- HOL `COUNT_LIST` (`rich_listScript.sml:162`): `[0; 1; ...; n - 1]`. -/
+@[hol "HOL/src/list/src/rich_listScript.sml" "COUNT_LIST_def"]
+def countList : Nat → List Nat
+  | 0 => []
+  | n + 1 => 0 :: (countList n).map (· + 1)
+
 end Flapjack

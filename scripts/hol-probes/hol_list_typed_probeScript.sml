@@ -18,3 +18,4 @@ val _ = show_thm "every2_lupdate_same_typed" listTheory.EVERY2_LUPDATE_same;
 val _ = show_thm "list_size_thm_typed" listTheory.list_size_thm;
 val _ = show_thm "ohd_def_typed" listTheory.oHD_def;
 val _ = show_thm "MEM_ZIP_typed" listTheory.MEM_ZIP;
+val _ = show_thm "FRONT_DEF_typed" listTheory.FRONT_DEF;

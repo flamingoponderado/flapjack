@@ -152324,6 +152324,22 @@
   "reviewer": "Source comparison with the typed capture list_elem_count_def_typed (scripts/hol-probes/hol_richlist_typed_probe.out): \u2200(e :\u03b1) (l :\u03b1 list). LIST_ELEM_COUNT e l = LENGTH (FILTER (\u03bbx. x = e) l), a definition. Lean listElemCount keeps the binder order e, l and renders LENGTH as List.length and FILTER with HOL's total equality as List.filter on decide (x = e); as for find_index_is_MEM, DecidableEq \u03b1 supplies HOL's propositional equality and is the only added instance. No other statement difference."
 },
 {
+  "hol_path": "HOL/src/list/src/listScript.sml",
+  "hol_name": "FRONT_DEF",
+  "lean_path": "Flapjack/Misc/List.lean",
+  "lean_name": "holFront",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture FRONT_DEF_typed (scripts/hol-probes/hol_list_typed_probe.out): FRONT [] = [] \u2227 \u2200(h :\u03b1) (t :\u03b1 list). FRONT (h::t) = if t = [] then [] else h :: FRONT t, a definition. Lean holFront keeps HOL's two equations by matching the empty, singleton and longer-list cases (the singleton case is HOL's `t = []` branch and the longer-list case recurses on the tail). No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/rich_listScript.sml",
+  "hol_name": "COUNT_LIST_def",
+  "lean_path": "Flapjack/Misc/RichList.lean",
+  "lean_name": "countList",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture COUNT_LIST_def_typed (scripts/hol-probes/hol_richlist_typed_probe.out): COUNT_LIST 0 = [] \u2227 \u2200(n :num). COUNT_LIST (SUC n) = 0::MAP SUC (COUNT_LIST n), a definition. Lean countList keeps HOL's two equations, rendering SUC n as n + 1, MAP SUC as List.map (\u00b7 + 1) and the numeral 0 unchanged. No other statement difference."
+},
+{
   "hol_path": "cakeml/misc/miscScript.sml",
   "hol_name": "LIST_ELEM_COUNT_CONS",
   "lean_path": "Flapjack/Misc/RichList.lean",
