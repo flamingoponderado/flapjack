@@ -152958,6 +152958,30 @@
   "reviewer": "Source comparison with the typed capture n2l_pow2_compute_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200p n. 0 < p \u21d2 (n2l (2 ** p) n = let (q,r) = DIVMOD_2EXP p n in if q = 0 then [r] else r::n2l (2 ** p) q). Lean n2l_pow2_compute keeps the binder order p, n with 0 < p as a premise, the same pattern-let on DIVMOD_2EXP (rendered as holDivmod2exp), and renders ** as ^ and n2l as holN2l. The proof unfolds holN2l once, drops the false 2 ^ p < 2 disjunct, and splits on n < 2 ^ p using n / 2 ^ p = 0 \u2194 n < 2 ^ p. No other statement difference."
 },
 {
+  "hol_path": "HOL/src/num/extra_theories/bitScript.sml",
+  "hol_name": "BITWISE_def",
+  "lean_path": "Flapjack/Misc/TestBit.lean",
+  "lean_name": "holNumBitwise",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture BITWISE_def_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): (\u2200op x y. BITWISE 0 op x y = 0) \u2227 \u2200(n)(op)(x)(y). BITWISE (SUC n) op x y = BITWISE n op x y + SBIT (op (BIT n x) (BIT n y)) n, a recursive definition. Lean holNumBitwise keeps HOL's argument order n, op, x, y and its two cases (zero and successor), rendering SUC n as k + 1, BIT as holBit and SBIT as holSbit. It is named holNumBitwise because bitstring's list-level bitwise is already ported as holBitwise; the source comparison covers only this num-level BITWISE. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/num/extra_theories/bitScript.sml",
+  "hol_name": "BITWISE_EVAL",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "BITWISE_EVAL",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture BITWISE_EVAL_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(n)(op)(a)(b). BITWISE (SUC n) op a b = 2 * BITWISE n op (a DIV 2) (b DIV 2) + SBIT (op (ODD a) (ODD b)) 0. Lean BITWISE_EVAL keeps the binder order n, op, a, b, renders SUC n as n + 1, BITWISE as holNumBitwise, DIV as /, ODD a as a % 2 = 1 (the established ODD rendering) and SBIT as holSbit. The proof is an induction on n using Nat.testBit_succ and holSbit's two cases. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "BITWISE_l2n_2",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "BITWISE_l2n_2",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture BITWISE_l2n_2_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): LENGTH l1 = LENGTH l2 \u21d2 BITWISE (LENGTH l1) op (l2n 2 l1) (l2n 2 l2) = l2n 2 (MAP2 (\u03bbx y. bool_to_bit (op (ODD x) (ODD y))) l1 l2). Lean BITWISE_l2n_2 keeps the free-variable order l1, l2, op, the same length premise, renders LENGTH as List.length, BITWISE as holNumBitwise, MAP2 as List.zipWith, bool_to_bit as if-then-else with 1 and 0, and ODD as n % 2 = 1. Proof length note: the Lean proof is about 3.5x the 10-line HOL proof, because HOL's Induct/simp automation collapses the list cases, the division and modulo facts and the final Boolean case into automation steps; each Lean step is a faithful explicit split of those same cases and no case, hypothesis or conclusion is added. No other statement difference."
+},
+{
   "hol_path": "HOL/src/list/src/numposrepScript.sml",
   "hol_name": "l2n_lt",
   "lean_path": "Flapjack/Misc/Numposrep.lean",

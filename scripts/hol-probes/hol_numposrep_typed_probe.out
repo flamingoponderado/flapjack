@@ -51,6 +51,9 @@ SBIT_def_typed=∀(b :bool) (n :num). SBIT b n = if b then (2 :num) ** n else (0
 BITS_def_typed=∀(h :num) (l :num) (n :num). BITS h l n = MOD_2EXP (SUC h − l) (DIV_2EXP l n)
 l2n_pow2_compute_typed=(∀(p :num). l2n ((2 :num) ** p) ([] :num list) = (0 :num)) ∧ ∀(p :num) (h :num) (t :num list). l2n ((2 :num) ** p) (h::t) = MOD_2EXP p h + TIMES_2EXP p (l2n ((2 :num) ** p) t)
 n2l_pow2_compute_typed=∀(p :num) (n :num). (0 :num) < p ⇒ n2l ((2 :num) ** p) n = (let ((q :num),(r :num)) = DIVMOD_2EXP p n in if q = (0 :num) then [r] else r::n2l ((2 :num) ** p) q)
+BITWISE_def_typed=(∀(op :bool -> bool -> bool) (x :num) (y :num). BITWISE (0 :num) op x y = (0 :num)) ∧ ∀(n :num) (op :bool -> bool -> bool) (x :num) (y :num). BITWISE (SUC n) op x y = BITWISE n op x y + SBIT (op (BIT n x) (BIT n y)) n
+BITWISE_EVAL_typed=∀(n :num) (op :bool -> bool -> bool) (a :num) (b :num). BITWISE (SUC n) op a b = (2 :num) * BITWISE n op (a DIV (2 :num)) (b DIV (2 :num)) + SBIT (op (ODD a) (ODD b)) (0 :num)
+BITWISE_l2n_2_typed=LENGTH (l1 :num list) = LENGTH (l2 :num list) ⇒ BITWISE (LENGTH l1) (op :bool -> bool -> bool) (l2n (2 :num) l1) (l2n (2 :num) l2) = l2n (2 :num) (MAP2 (λ(x :num) (y :num). bool_to_bit (op (ODD x) (ODD y))) l1 l2)
 l2n2_empty_typed=(l2n2 :α list -> num) ([] :α list) = ZERO
 l2n2_cons0_typed=∀(t :num list). (l2n2 :num list -> num) ((0 :num)::t) = <..num comp'n..>
 l2n2_cons1_typed=∀(t :num list). (l2n2 :num list -> num) ((1 :num)::t) = <..num comp'n..>

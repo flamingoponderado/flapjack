@@ -889,4 +889,83 @@ theorem n2l_pow2_compute (p n : Nat) (hp : 0 < p) :
     have hq : n / 2 ^ p ≠ 0 := fun hq => h (hdiv.mp hq)
     simp [holDivmod2exp, hq]
 
+/-- Original `BITWISE_EVAL`: `BITWISE` peels the low bit, shifting both
+    numbers right. -/
+@[hol "HOL/src/num/extra_theories/bitScript.sml" "BITWISE_EVAL"]
+theorem BITWISE_EVAL (n : Nat) (op : Bool → Bool → Bool) (a b : Nat) :
+    holNumBitwise (n + 1) op a b =
+      2 * holNumBitwise n op (a / 2) (b / 2) + holSbit (op (a % 2 = 1) (b % 2 = 1)) 0 := by
+  induction n generalizing a b with
+  | zero => simp [holNumBitwise, holBit, Nat.testBit_zero]
+  | succ n ih =>
+    have hstep : holNumBitwise (n + 1 + 1) op a b =
+        holNumBitwise (n + 1) op a b
+          + holSbit (op (holBit (n + 1) a) (holBit (n + 1) b)) (n + 1) := rfl
+    have hbit : holBit (n + 1) a = holBit n (a / 2) := by
+      simp only [holBit, Nat.testBit_succ]
+    have hbit2 : holBit (n + 1) b = holBit n (b / 2) := by
+      simp only [holBit, Nat.testBit_succ]
+    have hunfold : holNumBitwise (n + 1) op (a / 2) (b / 2) =
+        holNumBitwise n op (a / 2) (b / 2)
+          + holSbit (op (holBit n (a / 2)) (holBit n (b / 2))) n := rfl
+    have hsbit : holSbit (op (holBit n (a / 2)) (holBit n (b / 2))) (n + 1) =
+        2 * holSbit (op (holBit n (a / 2)) (holBit n (b / 2))) n := by
+      cases op (holBit n (a / 2)) (holBit n (b / 2)) with
+      | true =>
+        simp [holSbit, Nat.pow_succ]
+        omega
+      | false => simp [holSbit]
+    rw [hstep, hbit, hbit2, ih a b, hunfold, hsbit]
+    omega
+
+/-- Original `BITWISE_l2n_2`: bitwise combination of two base-2 digit lists of
+    equal length.  The proof is about 3.5x the 10-line HOL proof because HOL's
+    `Induct`/`simp` automation collapses the list cases, the division and modulo
+    facts and the final Boolean case; every Lean step is a faithful explicit
+    split of those same cases. -/
+@[hol "HOL/src/list/src/numposrepScript.sml" "BITWISE_l2n_2"]
+theorem BITWISE_l2n_2 (l1 l2 : List Nat) (op : Bool → Bool → Bool)
+    (h : l1.length = l2.length) :
+    holNumBitwise l1.length op (holL2n 2 l1) (holL2n 2 l2) =
+      holL2n 2 (l1.zipWith (fun x y => if op (x % 2 = 1) (y % 2 = 1) then 1 else 0) l2) := by
+  induction l1 generalizing l2 with
+  | nil =>
+    cases l2 with
+    | nil => simp [holNumBitwise, holL2n]
+    | cons y ys => simp at h
+  | cons x xs ih =>
+    cases l2 with
+    | nil => simp at h
+    | cons y ys =>
+      have hlen : xs.length = ys.length := by
+        simp only [List.length_cons] at h
+        omega
+      have hih := ih ys hlen
+      have ha : (x % 2 + 2 * holL2n 2 xs) / 2 = holL2n 2 xs := by
+        rw [Nat.add_mul_div_left _ _ (by decide : 0 < 2),
+          Nat.div_eq_of_lt (Nat.mod_lt x (by decide : 0 < 2)), Nat.zero_add]
+      have hb : (y % 2 + 2 * holL2n 2 ys) / 2 = holL2n 2 ys := by
+        rw [Nat.add_mul_div_left _ _ (by decide : 0 < 2),
+          Nat.div_eq_of_lt (Nat.mod_lt y (by decide : 0 < 2)), Nat.zero_add]
+      have hmod : (x % 2 + 2 * holL2n 2 xs) % 2 = x % 2 := by
+        rw [Nat.add_mul_mod_self_left]
+        exact Nat.mod_mod x 2
+      have hmod2 : (y % 2 + 2 * holL2n 2 ys) % 2 = y % 2 := by
+        rw [Nat.add_mul_mod_self_left]
+        exact Nat.mod_mod y 2
+      simp only [List.length_cons, List.zipWith_cons_cons, holL2n]
+      rw [BITWISE_EVAL xs.length op (x % 2 + 2 * holL2n 2 xs)
+        (y % 2 + 2 * holL2n 2 ys), ha, hb, hmod, hmod2, hih]
+      cases hc : op (decide (x % 2 = 1)) (decide (y % 2 = 1)) with
+      | true =>
+        have h1 : holSbit true 0 = 1 := by simp [holSbit]
+        have h2 : (if true then (1 : Nat) else 0) % 2 = 1 := by decide
+        rw [h1, h2]
+        omega
+      | false =>
+        have h1 : holSbit false 0 = 0 := by simp [holSbit]
+        have h2 : (if false then (1 : Nat) else 0) % 2 = 0 := by decide
+        rw [h1, h2]
+        omega
+
 end Flapjack

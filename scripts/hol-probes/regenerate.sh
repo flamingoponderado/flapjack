@@ -5063,6 +5063,7 @@ run_probe hol_numposrep_typed_probeScript.sml hol_numposrep_typed_probe.out \
   MOD_2EXP_def_typed DIV_2EXP_def_typed TIMES_2EXP_def_typed \
   DIVMOD_2EXP_def_typed SBIT_def_typed BITS_def_typed \
   l2n_pow2_compute_typed n2l_pow2_compute_typed \
+  BITWISE_def_typed BITWISE_EVAL_typed BITWISE_l2n_2_typed \
   BITV_def_typed l2n2_empty_typed l2n2_cons0_typed l2n2_cons1_typed \
   "$repo_dir/HOL/src/list/src/numposrepScript.sml" "$cake_dir/pancake"
 

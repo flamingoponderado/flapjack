@@ -55,6 +55,15 @@ def holSbit (b : Bool) (n : Nat) : Nat := if b then 2 ^ n else 0
 @[hol "HOL/src/num/extra_theories/bitScript.sml" "BITS_def"]
 def holBits (h l n : Nat) : Nat := holMod2exp (h + 1 - l) (holDiv2exp l n)
 
+/-- HOL `BITWISE` (`bitScript.sml:65`): `BITWISE n op x y` combines the bits
+    below `n` of `x` and `y` with `op`.  Distinct from bitstring's list
+    `bitwise`. -/
+@[hol "HOL/src/num/extra_theories/bitScript.sml" "BITWISE_def"]
+def holNumBitwise (n : Nat) (op : Bool → Bool → Bool) (x y : Nat) : Nat :=
+  match n with
+  | 0 => 0
+  | k + 1 => holNumBitwise k op x y + holSbit (op (holBit k x) (holBit k y)) k
+
 /-- Original `BIT_11`: two bit functions agree exactly when the numbers do. -/
 @[hol "cakeml/misc/miscScript.sml" "BIT_11"]
 theorem holBit_fn_eq (n m : Nat) : (holBit n = holBit m) ↔ n = m := by
