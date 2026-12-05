@@ -449,3 +449,5 @@ val _ = emit_exported "SUM_SET_SUBSET_LE_typed" "SUM_SET_SUBSET_LE";
 val _ = emit_exported "SUM_SET_IN_LE_typed" "SUM_SET_IN_LE";
 val _ = emit_exported "SUM_SET_DELETE_typed" "SUM_SET_DELETE";
 val _ = emit_exported "SUM_SET_UNION_typed" "SUM_SET_UNION";
+val _ = emit_exported "DISJOINT_DEF_typed" "DISJOINT_DEF";
+val _ = emit_exported "IN_DISJOINT_typed" "IN_DISJOINT";

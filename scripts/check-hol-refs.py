@@ -415,6 +415,10 @@ FMAP_AS_FINITE_SUPPORT_CROSS_CARRIER_RE = re.compile(
 TOTAL_FUNCTION_RENDERING_NAMES = (
     "holEl", "holHd", "holLast", "holThe", "holLinv", "holArb",
     "holHdNil", "holFapply", "holFapplyOutside",
+    # `holFrange` (`FRANGE_DEF`) and `fevery` (`FEVERY_DEF`) are reviewed
+    # renderings whose own bodies apply `holFapply`; a declaration that only
+    # mentions them inherits the same inhabitant instance through them.
+    "holFrange", "fevery",
 )
 TOTAL_FUNCTION_INSTANCE_RE = re.compile(r"\[\s*(?:Nonempty|Inhabited)\s+([^\]]+)\]")
 # A binder group of type variables, for example `{α β : Type}` or `(α : Type u)`.

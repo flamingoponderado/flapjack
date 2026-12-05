@@ -5081,6 +5081,9 @@ import Flapjack.FiniteMap.NotMemZip
 import Flapjack.Misc.LeastFrom
 import Flapjack.Compiler.Backend.Semantics.ClosProps.ExpSize
 import Flapjack.Compiler.Backend.Semantics.ClosProps.SemanticsNil
+import Flapjack.Misc.Disjoint
+import Flapjack.FiniteMap.FeveryUnion
+import Flapjack.TypeSysProps.CtMapOk
 /-!
 # Flapjack in Lean
 

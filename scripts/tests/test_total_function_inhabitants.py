@@ -184,6 +184,22 @@ class TotalFunctionInhabitantsCheckerTest(unittest.TestCase):
         self.assertTrue(self.errors(names=listed(
             "(total_function_inhabitants := [α]) (total_function_inhabitants := [β])")))
 
+    def test_range_and_fevery_renderings_are_reviewed(self):
+        range_signature = (
+            "theorem t {α β : Type} [Nonempty β] (f : HolFiniteMapExact α β) (v : β) : "
+            "v ∈ holFrange f ↔ ∃ k, f.lookup k = some v :="
+        )
+        self.assertEqual(self.errors(signature=range_signature, source=range_signature,
+                                     names=("β",)), [])
+        fevery_signature = (
+            "theorem u {α β : Type} [Nonempty β] (P : α × β → Prop) "
+            "(m : HolFiniteMapExact α β) : fevery P m → fevery P m :="
+        )
+        self.assertEqual(self.errors(signature=fevery_signature, source=fevery_signature,
+                                     names=("β",)), [])
+        plain = "theorem w {α β : Type} [Nonempty β] : True :="
+        self.assertTrue(self.errors(signature=plain, source=plain, names=("β",)))
+
     def test_transitive_rendering_is_restricted_to_the_reviewed_sites(self):
         route = REFS["join_env_locals_transitive_rendering"]
         path = "cakeml/compiler/backend/proofs/data_to_word_gcProofScript.sml"

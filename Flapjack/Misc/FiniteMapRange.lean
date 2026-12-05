@@ -62,6 +62,38 @@ theorem holFmapAsFiniteSupportParamWitness_inFrange_f {α β : Type}
 theorem inFrange {α β : Type} [Nonempty β] (f : HolFiniteMapExact α β) (v : β) :
     v ∈ holFrange f ↔ ∃ k, k ∈ f.domain ∧ holFapply f k = v := Iff.rfl
 
+/-- Canonical map codec roundtrip for the `IN_FRANGE_FLOOKUP` map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_inFrangeFlookup_f {α β : Type}
+    (f : HolFiniteMapExact α β) (key : α) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad f)).lookup key = f.lookup key ∧
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad f)).finiteSupport = f.finiteSupport ∧
+    FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad f) = f := by
+  cases f
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- Original `IN_FRANGE_FLOOKUP`: range membership is having a defined key that
+    the lookup sends to that value.  The `[Nonempty β]` instance renders the
+    total `FAPPLY` that `holFrange` (`FRANGE_DEF`) applies to each domain key. -/
+@[hol "HOL/src/finite_maps/finite_mapScript.sml" "IN_FRANGE_FLOOKUP"
+  (fmap_as_finite_support_parameters := [f])
+  (total_function_inhabitants := [β])]
+theorem inFrangeFlookup {α β : Type} [Nonempty β] (f : HolFiniteMapExact α β) (v : β) :
+    v ∈ holFrange f ↔ ∃ k, f.lookup k = some v := by
+  constructor
+  · rintro ⟨k, hk, hkv⟩
+    cases hl : f.lookup k with
+    | none => exact absurd hl hk
+    | some w =>
+      have hwv : w = v := by
+        rw [← hkv]
+        exact (holFapply_of_lookup hl).symm
+      exact ⟨k, by rw [hl, hwv]⟩
+  · rintro ⟨k, hk⟩
+    refine ⟨k, ?_, holFapply_of_lookup hk⟩
+    change f.lookup k ≠ none
+    rw [hk]
+    simp
+
 /-- The lookup of an `updateEq` at the updated key and elsewhere. -/
 @[simp] theorem lookup_updateEq [DecidableEq α] (map : HolFiniteMapExact α β)
     (k : α) (v : β) (x : α) :

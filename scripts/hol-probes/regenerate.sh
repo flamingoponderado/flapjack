@@ -13152,7 +13152,8 @@ run_probe logroot_defs_typed_probeScript.sml logroot_defs_typed_probe.out \
 run_probe finite_map_defs_typed_probeScript.sml finite_map_defs_typed_probe.out \
   FEMPTY_DEF_typed FUNION_DEF_typed FUNION_FUPDATE_2_typed FEVERY_DEF_typed \
   DRESTRICT_DEF_typed FLOOKUP_DRESTRICT_typed FEVERY_ALL_FLOOKUP_typed \
-  FRANGE_DEF_typed IN_FRANGE_typed FAPPLY_FUPDATE_THM_typed \
+  FLOOKUP_FUNION_typed fevery_funion_typed \
+  FRANGE_DEF_typed IN_FRANGE_typed IN_FRANGE_FLOOKUP_typed FAPPLY_FUPDATE_THM_typed \
   o_f_DEF_typed FLOOKUP_o_f_typed o_f_FDOM_typed FDOM_o_f_typed o_f_FAPPLY_typed \
   "$hol_dir/src/finite_maps/finite_mapScript.sml" "$cake_dir/compiler/backend"
 
@@ -13165,6 +13166,7 @@ run_probe pred_set_defs_typed_probeScript.sml pred_set_defs_typed_probe.out \
   SUM_SET_DEF_typed SUM_SET_THM_typed SUM_SET_EMPTY_typed SUM_SET_SING_typed \
   SUM_SET_INSERT_typed SUM_SET_SUBSET_LE_typed SUM_SET_IN_LE_typed \
   SUM_SET_DELETE_typed SUM_SET_UNION_typed \
+  DISJOINT_DEF_typed IN_DISJOINT_typed \
   "$hol_dir/src/pred_set/src/pred_setScript.sml" "$cake_dir/compiler/backend"
 
 run_probe bag_abbrev_typed_probeScript.sml bag_abbrev_typed_probe.out \

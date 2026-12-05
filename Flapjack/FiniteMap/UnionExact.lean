@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Pancake.Semantics.CrepSem.HOLState
+public import Flapjack.FiniteMap.BroadCodec
 public import Flapjack.FiniteMap.DomainExact
 public import Flapjack.Misc.FiniteMapApply
 
@@ -41,9 +42,30 @@ theorem holFmapAsFiniteSupportResultWitness_union
     (left right : HolFiniteMapExact α β) (key : α) :
     (union left right).lookup key = unionRaw left.lookup right.lookup key := rfl
 
-/-- Unconditional observation law for the carrier extension, not a separately
-qualified port of HOL's theorem over its abstract finite-map carrier. -/
-@[simp] theorem lookup_union (left right : HolFiniteMapExact α β) (key : α) :
+/-- Canonical map codec roundtrip for the `FLOOKUP_FUNION` first map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_lookup_union_left {α β : Type}
+    (left : HolFiniteMapExact α β) (key : α) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad left)).lookup key = left.lookup key ∧
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad left)).finiteSupport = left.finiteSupport ∧
+    FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad left) = left := by
+  cases left
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- Canonical map codec roundtrip for the `FLOOKUP_FUNION` second map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_lookup_union_right {α β : Type}
+    (right : HolFiniteMapExact α β) (key : α) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad right)).lookup key = right.lookup key ∧
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad right)).finiteSupport = right.finiteSupport ∧
+    FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad right) = right := by
+  cases right
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- Original `FLOOKUP_FUNION`: looking up the left-biased union returns the left
+map's value where it is defined and the right map's value elsewhere. -/
+@[simp, hol "HOL/src/finite_maps/finite_mapScript.sml" "FLOOKUP_FUNION"
+  (fmap_as_finite_support_parameters := [left, right])]
+theorem lookup_union {α β : Type} (left : HolFiniteMapExact α β) (right : HolFiniteMapExact α β)
+    (key : α) :
     (left.union right).lookup key =
       match left.lookup key with
       | none => right.lookup key

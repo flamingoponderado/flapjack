@@ -945,7 +945,11 @@ name the qualifier and SOUNDNESS item 8, and it can never be `reviewed_exact`.
 bad input, so their HOL statements need no inhabitancy premise. The Lean
 renderings (`holEl`, `holHd`, `holLast`, `holThe`, `holLinv`, `holArb`,
 `holHdNil`, `holFapply`, `holFapplyOutside`) instead take a `[Nonempty _]` or
-`[Inhabited _]` instance on the element type. Record that rendering with
+`[Inhabited _]` instance on the element type. `holFrange` (`FRANGE_DEF`) and
+`fevery` (`FEVERY_DEF`) are reviewed renderings whose own bodies apply
+`holFapply`, so a declaration that names only one of them inherits the same
+instance and may list its type binder (as `IN_FRANGE_FLOOKUP` and
+`fevery_funion` do). Record that rendering with
 `(total_function_inhabitants := [α, β, ...])`, naming the declaration's type
 binders whose single instance exists only for it:
 
