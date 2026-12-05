@@ -184,7 +184,6 @@ theorem fromChar_eq_unsafe (c : HolChar) (h : holIsDigit c = true) :
 noncomputable def fromCharsRangeUnsafe (l : Nat) : Nat → MlString → Nat
   | 0, _ => 0
   | n + 1, str => fromCharsRangeUnsafe l n str * 10 + fromCharUnsafe (strsub str (l + n))
-termination_by n _ => n
 
 /-- Original `fromChars_range_def`: parse `n` checked digits starting at
     offset `l`. -/
@@ -197,7 +196,19 @@ noncomputable def fromCharsRange (l : Nat) : Nat → MlString → Option Nat
     match rest, head with
     | some a, some b => some (a + b)
     | _, _ => none
-termination_by n _ => n
+
+/-- Original `fromChars_range_unsafe_0_substring_thm`: parsing from the front
+    of a string only inspects a prefix of it. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "fromChars_range_unsafe_0_substring_thm"]
+theorem fromChars_range_unsafe_0_substring_thm (m r : Nat) (s : MlString) (h : r ≤ m) :
+    fromCharsRangeUnsafe 0 r s = fromCharsRangeUnsafe 0 r (substring s 0 m) := by
+  induction r with
+  | zero => rw [fromCharsRangeUnsafe, fromCharsRangeUnsafe]
+  | succ r ih =>
+    rw [fromCharsRangeUnsafe, fromCharsRangeUnsafe]
+    simp only [Nat.zero_add]
+    have hr : r < m := by omega
+    rw [ih (by omega), strsub_substring_zero r m s hr]
 
 /-- Original `fromChars_unsafe_def`: parse `n` unchecked digits, chunked by
     `padLen_DEC`. -/

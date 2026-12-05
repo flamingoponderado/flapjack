@@ -24,3 +24,4 @@ int_gcd_def_typed=∀(m :int) (n :int). int_gcd m n = ((&num_gcd (Num (ABS m)) (
 toChar_HEX_typed=(d :num) < (16 :num) ⇒ toChar d = HEX d
 num_gcd_eq_gcd_typed=num_gcd = gcd
 fromChar_eq_unsafe_typed=∀(char :char). isDigit char ⇒ fromChar char = SOME (fromChar_unsafe char)
+fromChars_range_unsafe_0_substring_thm_typed=∀(m :num) (r :num) (s :mlstring). r ≤ m ⇒ fromChars_range_unsafe (0 :num) r s = fromChars_range_unsafe (0 :num) r (substring s (0 :num) m)

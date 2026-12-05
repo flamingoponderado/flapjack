@@ -141282,6 +141282,14 @@
   },
 {
   "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "fromChars_range_unsafe_0_substring_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "fromChars_range_unsafe_0_substring_thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture fromChars_range_unsafe_0_substring_thm_typed (scripts/hol-probes/mlint_typed_probe.out): ∀(m :num) (r :num) (s :mlstring). r ≤ m ⇒ fromChars_range_unsafe 0 r s = fromChars_range_unsafe 0 r (substring s 0 m). Lean keeps the binder order m, r, s, the single bound premise as one hypothesis, and both sides with the same offsets, rendering substring and strsub through the reviewed mlstringScript ports and using the reviewed strsub_substring_zero (strsub_substring_0_thm). No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
   "hol_name": "fromChar_eq_unsafe",
   "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
   "lean_name": "fromChar_eq_unsafe",
