@@ -26,4 +26,7 @@ num_gcd_eq_gcd_typed=num_gcd = gcd
 fromChar_eq_unsafe_typed=∀(char :char). isDigit char ⇒ fromChar char = SOME (fromChar_unsafe char)
 fromChars_range_unsafe_0_substring_thm_typed=∀(m :num) (r :num) (s :mlstring). r ≤ m ⇒ fromChars_range_unsafe (0 :num) r s = fromChars_range_unsafe (0 :num) r (substring s (0 :num) m)
 num_to_chars_thm_typed=∀(i :num) (j :num) (k :num) (acc :string). num_to_chars i j k acc = STRCAT (toString (k + i * (10 :num) ** j) :string) acc
+int_to_string_thm_typed=int_to_string (neg_char :char) (i :int) = implode (STRCAT (if i < (0 :int) then STRING neg_char ("" :string) else ("" :string)) (toString (Num (ABS i)) :string))
+toString_thm_typed=(toString (i :int) :mlstring) = implode (STRCAT (if i < (0 :int) then "~" else ("" :string)) (toString (Num (ABS i)) :string))
+num_to_str_thm_typed=(toString (n :num) :mlstring) = implode (toString n :string)
 fromChars_range_eq_unsafe_typed=∀(str :string) (l :num) (r :num). EVERY isDigit str ∧ l + r ≤ STRLEN str ⇒ fromChars_range l r (implode str) = SOME (fromChars_range_unsafe l r (implode str))

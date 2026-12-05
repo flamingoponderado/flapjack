@@ -141157,6 +141157,30 @@
 },
 {
   "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "int_to_string_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "int_to_string_thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with int_to_string_thm_typed (scripts/hol-probes/mlint_typed_probe.out): int_to_string (neg_char :char) (i :int) = implode (STRCAT (if i < 0i then STRING neg_char \"\" else \"\") (toString (Num (ABS i)))). Lean keeps HOL binder order neg_char, i, renders STRING neg_char \"\" as the singleton [negChar] and the else branch as [], STRCAT as ++, Num (ABS i) as i.natAbs, and toString by the reviewed holNumToDecString; implode is the MlString constructor. The proof uses num_to_chars_thm plus an explicit sign case split, about 3x the 3-line HOL proof (TOKENS-style relaxation). No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "toString_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "toString_thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with toString_thm_typed (scripts/hol-probes/mlint_typed_probe.out): (toString (i :int) :mlstring) = implode (STRCAT (if i < 0i then \"~\" else \"\") (toString (Num (ABS i)))). Lean keeps the same right-hand side, rendering HOL string literal \"~\" as [BitVec.ofNat 8 126] (CHR 126) exactly as holToString's definition, STRCAT as ++, Num (ABS i) as i.natAbs, and toString by the reviewed holNumToDecString. Discharged from int_to_string_thm at negChar = BitVec.ofNat 8 126, mirroring HOL simp [toString_def1, int_to_string_thm]. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "num_to_str_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "num_to_str_thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with num_to_str_thm_typed (scripts/hol-probes/mlint_typed_probe.out): (toString (n :num) :mlstring) = implode (toString n :string), which is HOL num_to_str n = implode (num_to_dec_string n). Lean keeps the equation with numToStr n = MlString.implode (holNumToDecString n); HOL num-overloaded toString is the reviewed holNumToDecString. Discharged from int_to_string_thm at i = Int.ofNat n with Int.natAbs (ofNat n) = n, mirroring HOL fs [toString_thm, num_to_str_def]. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
   "hol_name": "int_to_string_def",
   "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
   "lean_name": "intToString",

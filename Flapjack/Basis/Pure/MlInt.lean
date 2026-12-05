@@ -389,4 +389,33 @@ theorem num_to_chars_thm (i j k : Nat) (acc : List HolChar) :
     rw [List.append_assoc]
     rfl
 
+@[hol "cakeml/basis/pure/mlintScript.sml" "int_to_string_thm"]
+theorem int_to_string_thm (negChar : HolChar) (i : Int) :
+    intToString negChar i =
+      MlString.implode ((if i < 0 then [negChar] else []) ++ holNumToDecString i.natAbs) := by
+  unfold intToString
+  by_cases h : 0 ≤ i
+  · rw [if_pos h, if_neg (by omega : ¬ i < 0)]
+    have h1 : i.toNat = i.natAbs := by omega
+    rw [h1, num_to_chars_thm]
+    simp
+  · rw [if_neg h, if_pos (by omega : i < 0)]
+    rw [num_to_chars_thm]
+    simp
+
+@[hol "cakeml/basis/pure/mlintScript.sml" "toString_thm"]
+theorem toString_thm (i : Int) :
+    holToString i =
+      MlString.implode
+        ((if i < 0 then [BitVec.ofNat 8 126] else []) ++ holNumToDecString i.natAbs) := by
+  unfold holToString
+  exact int_to_string_thm (BitVec.ofNat 8 126) i
+
+@[hol "cakeml/basis/pure/mlintScript.sml" "num_to_str_thm"]
+theorem num_to_str_thm (n : Nat) :
+    numToStr n = MlString.implode (holNumToDecString n) := by
+  unfold numToStr holToString
+  rw [int_to_string_thm]
+  simp
+
 end Flapjack.Basis.Pure.MlInt
