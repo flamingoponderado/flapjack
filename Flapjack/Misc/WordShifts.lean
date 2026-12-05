@@ -71,6 +71,105 @@ def anyWord64RorHOL (a : BitVec 64) (n : Nat) : BitVec 64 :=
 termination_by n
 decreasing_by all_goals omega
 
+/-- Two successive `rotateRightAux` steps compose when the amounts fit in the
+    width. HOL's `word_ror_def` and `CART_EQ` collapse this composition. -/
+private theorem rotateRightAux_comp (a : BitVec 64) (m k : Nat) (h : m + k ≤ 64) :
+    BitVec.rotateRightAux (BitVec.rotateRightAux a m) k =
+      BitVec.rotateRightAux a (m + k) := by
+  ext i hi
+  simp only [BitVec.rotateRightAux, BitVec.getElem_or, BitVec.getElem_ushiftRight,
+    BitVec.getElem_shiftLeft, BitVec.getLsbD_or, BitVec.getLsbD_ushiftRight,
+    BitVec.getLsbD_shiftLeft]
+  grind
+
+/-- Below the width, `rotateRight` is the plain auxiliary rotation. -/
+private theorem rotateRight_eq_aux {a : BitVec 64} {n : Nat} (hn : n < 64) :
+    a.rotateRight n = BitVec.rotateRightAux a n := by
+  simp [BitVec.rotateRight, Nat.mod_eq_of_lt hn]
+
+/-- `any_word64_ror` performs the same rotation as `word_ror`, by strong
+    induction on the rotation amount. -/
+private theorem anyWord64RorHOL_eq_aux (n : Nat) :
+    ∀ a : BitVec 64, a.rotateRight n = anyWord64RorHOL a n := by
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    intro a
+    rw [anyWord64RorHOL]
+    split
+    · rename_i h64
+      rw [← ih (n - 64) (by omega)]
+      have hmod : n % 64 = (n - 64) % 64 := by omega
+      rw [BitVec.rotateRight, BitVec.rotateRight, hmod]
+    · rename_i h64
+      split
+      · rename_i h32
+        rw [← ih (n - 32) (by omega)]
+        rw [rotateRight_eq_aux (show n < 64 by omega)]
+        rw [rotateRight_eq_aux (show n - 32 < 64 by omega)]
+        rw [rotateRight_eq_aux (show 32 < 64 by omega)]
+        rw [rotateRightAux_comp a 32 (n - 32) (by omega)]
+        congr 1
+        omega
+      · rename_i h32
+        split
+        · rename_i h16
+          rw [← ih (n - 16) (by omega)]
+          rw [rotateRight_eq_aux (show n < 64 by omega)]
+          rw [rotateRight_eq_aux (show n - 16 < 64 by omega)]
+          rw [rotateRight_eq_aux (show 16 < 64 by omega)]
+          rw [rotateRightAux_comp a 16 (n - 16) (by omega)]
+          congr 1
+          omega
+        · rename_i h16
+          split
+          · rename_i h8
+            rw [← ih (n - 8) (by omega)]
+            rw [rotateRight_eq_aux (show n < 64 by omega)]
+            rw [rotateRight_eq_aux (show n - 8 < 64 by omega)]
+            rw [rotateRight_eq_aux (show 8 < 64 by omega)]
+            rw [rotateRightAux_comp a 8 (n - 8) (by omega)]
+            congr 1
+            omega
+          · rename_i h8
+            split
+            · rename_i h4
+              rw [← ih (n - 4) (by omega)]
+              rw [rotateRight_eq_aux (show n < 64 by omega)]
+              rw [rotateRight_eq_aux (show n - 4 < 64 by omega)]
+              rw [rotateRight_eq_aux (show 4 < 64 by omega)]
+              rw [rotateRightAux_comp a 4 (n - 4) (by omega)]
+              congr 1
+              omega
+            · rename_i h4
+              split
+              · rename_i h2
+                rw [← ih (n - 2) (by omega)]
+                rw [rotateRight_eq_aux (show n < 64 by omega)]
+                rw [rotateRight_eq_aux (show n - 2 < 64 by omega)]
+                rw [rotateRight_eq_aux (show 2 < 64 by omega)]
+                rw [rotateRightAux_comp a 2 (n - 2) (by omega)]
+                congr 1
+                omega
+              · rename_i h2
+                split
+                · rename_i h1
+                  rw [rotateRight_eq_aux (show n < 64 by omega)]
+                  rw [rotateRight_eq_aux (show 1 < 64 by omega)]
+                  rw [show n = 1 by omega]
+                · rename_i h1
+                  rw [show n = 0 by omega]
+                  simp [BitVec.rotateRight, BitVec.rotateRightAux]
+
+/-- Original `word_ror_eq_any_word64_ror`: the power-of-two-step rotation equals
+    `word_ror`. Length note: about 3.6x the 11-line HOL proof; the extra lines
+    are the explicit per-step composition of `BitVec.rotateRightAux` and the
+    bit-level case analysis that HOL's `CART_EQ`/`word_ror_def` simplification
+    collapses. -/
+@[hol "cakeml/misc/miscScript.sml" "word_ror_eq_any_word64_ror"]
+theorem anyWord64RorHOL_eq (a : BitVec 64) (n : Nat) :
+    a.rotateRight n = anyWord64RorHOL a n :=
+  anyWord64RorHOL_eq_aux n a
+
 /-- Left shifts compose: shifting by `m` then `k` is shifting by `m + k`. -/
 theorem shiftLeft_add {width : Nat} (a : BitVec width) (m k : Nat) :
     (a <<< m) <<< k = a <<< (m + k) :=

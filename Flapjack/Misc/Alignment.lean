@@ -94,6 +94,18 @@ theorem holAligned_iff {width : Nat} [NeZero width] (p : Nat) (w : BitVec width)
     rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (Nat.lt_of_le_of_lt hle w.isLt)]
     exact Nat.div_mul_cancel (Nat.dvd_of_mod_eq_zero h)
 
+/-- Original `byte_align_extract` (`cakeml/misc/miscScript.sml`): at width 32,
+    `byte_align` keeps bits 31..2 and zeroes the low two bits.  HOL's `31 >< 2`
+    is `extractLsb' 2 30` (LSB-first) and `@@` is `++` (first operand high). -/
+@[hol "cakeml/misc/miscScript.sml" "byte_align_extract"]
+theorem byteAlign_extract (x : BitVec 32) :
+    holByteAlign (width := 32) x = (x.extractLsb' 2 30) ++ (0#2) := by
+  rw [holByteAlign, holAlign_eq_shift]
+  rw [holLOG2_eq_log2 (by decide), show Nat.log2 4 = 2 by decide]
+  ext i hi
+  simp only [BitVec.getElem_shiftLeft, BitVec.getElem_ushiftRight]
+  grind
+
 /-- Full original `aligned_add_sub` (`alignmentScript.sml:182-196`): adding or
 subtracting an aligned word preserves alignment, for every `p`. -/
 @[hol "HOL/src/n-bit/alignmentScript.sml" "aligned_add_sub" (words_as_type_indexed_bitvec)]
