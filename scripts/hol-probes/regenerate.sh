@@ -11055,7 +11055,7 @@ run_probe mllist_typed_probeScript.sml mllist_typed_probe.out \
   sort2_tail_sort2_typed sort3_tail_sort3_typed mergetail_merge_typed merge_tail_acc_typed merge_tail_MEM_typed \
   mergesortN_tail_MEM_typed mergesort_tail_MEM_typed merge_tail_PERM_typed sort2_tail_PERM_typed sort3_tail_PERM_typed \
   mergesortN_tail_PERM_typed sort_set_typed FIND_thm_typed index_find_thm_typed list_compare_def_typed \
-  foldli_thm_typed MAPI_thm_typed collate_cpn_reln_thm_typed tabulate_GENLIST_typed \
+  foldli_thm_typed MAPI_thm_typed collate_cpn_reln_thm_typed tabulate_aux_GENLIST_typed tabulate_GENLIST_typed \
   "$cake_dir/basis/pure/mllistScript.sml" \
   "$cake_dir/basis/pure"
 

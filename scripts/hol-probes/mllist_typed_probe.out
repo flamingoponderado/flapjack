@@ -16,4 +16,5 @@ list_compare_def_typed=(∀(cmp :α -> β -> ordering). list_cmp cmp ([] :α lis
 foldli_thm_typed=∀(f :num -> α -> β -> β) (e :β) (l :α list). foldli f e l = FOLDRi (λ(n :num). f (LENGTH l − SUC n)) e (REVERSE l)
 MAPI_thm_typed=∀(f :num -> α -> β) (l :α list). MAPi f l = (mapi f (0 :num) l :β list)
 collate_cpn_reln_thm_typed=∀(f :α -> α -> ordering) (l1 :α list) (l2 :α list). (∀(x1 :α) (x2 :α). f x1 x2 = Equal ⇔ x1 = x2) ⇒ (cpn_to_reln (collate f) l1 l2 ⇔ LLEX (cpn_to_reln f) l1 l2)
+tabulate_aux_GENLIST_typed=∀(n :num) (m :num) (f :num -> α) (acc :α list). tabulate_aux n m f acc = REVERSE acc ++ GENLIST (f ∘ FUNPOW SUC n) (m − n)
 tabulate_GENLIST_typed=∀(n :num). tabulate n (f :num -> α) = GENLIST f n

@@ -35,4 +35,5 @@ val _ = emit "list_compare_def_typed" "list_compare_def";
 val _ = emit "foldli_thm_typed" "foldli_thm";
 val _ = emit "MAPI_thm_typed" "MAPI_thm";
 val _ = emit "collate_cpn_reln_thm_typed" "collate_cpn_reln_thm";
+val _ = emit "tabulate_aux_GENLIST_typed" "tabulate_aux_GENLIST";
 val _ = emit "tabulate_GENLIST_typed" "tabulate_GENLIST";
