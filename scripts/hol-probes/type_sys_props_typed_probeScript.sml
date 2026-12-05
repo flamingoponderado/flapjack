@@ -161,6 +161,13 @@ val _ = show_term "type_subst_deBruijn_subst_single_typed"
      (s = alist_to_fmap (ZIP (tvs,ts))) ==>
      (deBruijn_subst inc ts' (type_subst (alist_to_fmap (ZIP (tvs,ts))) t) =
       type_subst (alist_to_fmap (ZIP (tvs,MAP (\t. deBruijn_subst inc ts' t) ts))) t)`);
+val _ = show_term "o_f_FRANGE2_typed"
+  (Parse.Term `!(y :'a) (f :'b -> 'a) (g :'c |-> 'b).
+     (?x. y = f x /\ x IN FRANGE g) ==> y IN FRANGE (f o_f g)`);
+val _ = show_term "all_distinct_map_fst_lemma_typed"
+  (Parse.Term `!(l :('a # 'b) list) (v :'b).
+     ALL_DISTINCT (MAP (\(x,y). x) l) ==>
+     ALL_DISTINCT (MAP (\(x,y). (x, v)) l)`);
 val _ = show_term "type_e_subst_lem5_typed"
   (Parse.Term `(!t n inc n' targs.
      deBruijn_inc n inc

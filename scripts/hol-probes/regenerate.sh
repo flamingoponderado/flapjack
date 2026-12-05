@@ -10177,6 +10177,7 @@ run_probe type_sys_props_typed_probeScript.sml type_sys_props_typed_probe.out \
   ctMap_ok_type_defs_typed union_decls_assoc_typed union_decls_sym_typed \
   union_decls_mods_typed deBuijn_inc_lem1_typed check_freevars_lem_typed \
   type_subst_deBruijn_inc_single_typed type_subst_deBruijn_subst_single_typed \
+  o_f_FRANGE2_typed all_distinct_map_fst_lemma_typed \
   type_e_subst_lem5_typed \
   union_decls_empty_typed \
   "$cake_dir/semantics/proofs/typeSysPropsScript.sml" \

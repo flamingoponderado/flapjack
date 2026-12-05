@@ -3,6 +3,7 @@ module
 public import Flapjack.Misc.FiniteMapApply
 public import Flapjack.FiniteMap.DomainExact
 public import Flapjack.FiniteMap.MapKeys
+public import Flapjack.Misc.FiniteMapRange
 
 @[expose] public section
 
@@ -91,5 +92,20 @@ theorem holFmapComp_id {α β : Type} (m : HolFiniteMapExact α β) :
   cases hsource : m.lookup k with
   | none => rfl
   | some value => rfl
+
+/-- Original `o_f_FRANGE2` (`typeSysPropsScript.sml`, source-local): a value of
+    the composed map's range is a source range value sent through `f`.  The
+    `Nonempty` instances render HOL's total `FAPPLY` inside `FRANGE`. -/
+@[hol "cakeml/semantics/proofs/typeSysPropsScript.sml" "o_f_FRANGE2"
+  (total_function_inhabitants := [β, γ])]
+theorem o_f_FRANGE2 {α β γ : Type} [Nonempty β] [Nonempty γ] (y : γ) (f : β → γ)
+    (g : HolFiniteMapExact α β) (h : ∃ x, y = f x ∧ x ∈ holFrange g) :
+    y ∈ holFrange (holFmapComp f g) := by
+  obtain ⟨x, hy, hx⟩ := h
+  rw [inFrangeFlookup] at hx ⊢
+  obtain ⟨k, hk⟩ := hx
+  exact ⟨k, by
+    rw [holFmapComp_lookup, hk]
+    simp [hy]⟩
 
 end Flapjack

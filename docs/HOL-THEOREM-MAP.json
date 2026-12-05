@@ -152479,6 +152479,14 @@
 },
 {
   "hol_path": "cakeml/semantics/proofs/typeSysPropsScript.sml",
+  "hol_name": "all_distinct_map_fst_lemma",
+  "lean_path": "Flapjack/TypeSysProps/CtMap.lean",
+  "lean_name": "allDistinctMapFst_lemma",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture all_distinct_map_fst_lemma_typed (scripts/hol-probes/type_sys_props_typed_probe.out): ∀(l :(α # β) list) (v :β). ALL_DISTINCT (MAP (λ((x :α),(y :β)). x) l) ⇒ ALL_DISTINCT (MAP (λ((x :α),(y :β)). (x,v)) l). Lean keeps the free-variable binder order l, v, renders ALL_DISTINCT by Nodup, MAP (λ(x,y). x) by List.map Prod.fst and MAP (λ(x,y). (x,v)) by List.map (fun p => (p.1, v)). The source declaration is [local]."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSysPropsScript.sml",
   "hol_name": "mem_type_def_to_ctMap",
   "lean_path": "Flapjack/TypeSysProps/CtMap.lean",
   "lean_name": "mem_typeDefToCtMap",
@@ -153167,6 +153175,18 @@
     "γ"
   ],
   "reviewer": "Source comparison with the typed capture o_f_FAPPLY_typed (scripts/hol-probes/finite_map_defs_typed_probe.out): ∀(f :β -> γ) (g :α |-> β) (x :α). x ∈ FDOM g ⇒ (f o_f g)⟨x⟩ = f g⟨x⟩. Lean holFmapComp_fapply keeps the binder order f, g, x, the single domain premise as one hypothesis, renders FAPPLY twice by holFapply and FDOM by domain. total_function_inhabitants records the two Nonempty instances that render HOL's total FAPPLY: β for the source map's value and γ for the composed map's value. No other statement difference."
+},
+{
+  "hol_path": "cakeml/semantics/proofs/typeSysPropsScript.sml",
+  "hol_name": "o_f_FRANGE2",
+  "lean_path": "Flapjack/Misc/FmapComp.lean",
+  "lean_name": "o_f_FRANGE2",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": [
+    "β",
+    "γ"
+  ],
+  "reviewer": "Source comparison with the typed capture o_f_FRANGE2_typed (scripts/hol-probes/type_sys_props_typed_probe.out): ∀(y :α) (f :β -> α) (g :γ |-> β). (∃(x :β). y = f x ∧ x ∈ FRANGE g) ⇒ y ∈ FRANGE (f o_f g). Lean keeps the free-variable binder order y, f, g (HOL quantifies none of them explicitly), renders FRANGE by holFrange and o_f by holFmapComp, and keeps the single implication premise. total_function_inhabitants records the two Nonempty instances that render HOL's total FAPPLY inside FRANGE: β for the source map's value and γ for the composed map's value. The source declaration is [local]."
 },
 {
   "hol_path": "cakeml/compiler/inference/unifyScript.sml",

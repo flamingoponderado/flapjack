@@ -129,4 +129,21 @@ theorem typeDefToCtMap_mem (tenvT : TenvAbbrev) (next : Nat) (tds : TypeDef)
       | nil => simp at length
       | cons id ids => exact (hcons tvs fst ctors rest id ids rfl rfl).elim
 
+/-- Original `all_distinct_map_fst_lemma` (`typeSysPropsScript.sml`,
+    source-local): pairing every first component with a fixed value keeps the
+    first components distinct. -/
+@[hol "cakeml/semantics/proofs/typeSysPropsScript.sml" "all_distinct_map_fst_lemma"]
+theorem allDistinctMapFst_lemma {α β : Type} (l : List (α × β)) (v : β)
+    (h : (l.map Prod.fst).Nodup) : (l.map (fun p : α × β => (p.1, v))).Nodup := by
+  induction l with
+  | nil => simp
+  | cons p rest ih =>
+    simp only [List.map_cons, List.nodup_cons] at h ⊢
+    refine ⟨?_, ih h.2⟩
+    intro hmem
+    obtain ⟨q, hq, hqeq⟩ := List.mem_map.mp hmem
+    have hfst : q.1 = p.1 := by
+      simpa using congrArg Prod.fst hqeq
+    exact h.1 (List.mem_map.mpr ⟨q, hq, hfst⟩)
+
 end Flapjack.TypeSysProps
