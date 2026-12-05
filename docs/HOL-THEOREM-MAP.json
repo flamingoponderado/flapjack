@@ -141221,6 +141221,14 @@
 },
 {
   "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "fromChars_range_unsafe_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "fromChars_range_unsafe_thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with fromChars_range_unsafe_thm_typed (scripts/hol-probes/mlint_typed_probe.out): \u2200(str :string). EVERY isDigit str \u21d2 fromChars_range_unsafe 0 (STRLEN str) (implode str) = toNum str. Lean keeps HOL binder str and the implication as ONE hypothesis, renders EVERY isDigit str as str.all holIsDigit = true, STRLEN str as str.length, strlit/implode as the MlString constructor and toNum (ASCIInumbers num_from_dec_string) as the reviewed holNumFromDecString. Instead of HOL SNOC_INDUCT the proof inducts on the prefix length: a private key lemma shows fromCharsRangeUnsafe 0 n (.implode str) = holNumFromDecString (str.take n) for n \u2264 str.length, using strsub/explode indexing, private fromCharUnsafe_eq_holUnhex (fromChar_unsafe_thm plus holUnhex) and private holNumFromDecString_append_singleton; about 3.5x the 25-line HOL proof because the chunk recursion, the take/snoc bookkeeping and the digit guards are explicit (TOKENS-style relaxation, faithful case analysis only). No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
   "hol_name": "int_to_string_def",
   "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
   "lean_name": "intToString",

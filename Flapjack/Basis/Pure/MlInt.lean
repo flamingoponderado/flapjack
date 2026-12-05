@@ -668,4 +668,61 @@ theorem num_to_str_APPEND_11 (s1 : List HolChar) (x1 : HolChar) (xs1 : List HolC
       have hd2 := num_to_str_every n2 s2 h2
       exact absurd (append_nonDigit_cancel s1 s2 xs1 xs2 x1 x2 hd1 hd2 hnd1 hnd2 hstr).1 hs
 
+private theorem fromCharUnsafe_eq_holUnhex (c : HolChar) (hc : holIsDigit c = true) :
+    fromCharUnsafe c = holUnhex c := by
+  have hd : 48 ≤ c.toNat ∧ c.toNat ≤ 57 := by
+    simpa [holIsDigit, Bool.and_eq_true] using hc
+  obtain ⟨lo, hi⟩ := hd
+  have hunhex : holUnhex c = c.toNat - 48 := by
+    unfold holUnhex
+    rw [if_pos ⟨lo, hi⟩]
+  rw [fromChar_unsafe_thm c hc, hunhex]
+  unfold holNumFromDecString holS2n holL2n
+  simp only [List.reverse_cons, List.reverse_nil, List.map_cons, List.map_nil, List.nil_append,
+    holL2n]
+  rw [hunhex, Nat.mod_eq_of_lt (by omega), Nat.mul_zero, Nat.add_zero]
+
+private theorem holNumFromDecString_append_singleton (l : List HolChar) (x : HolChar)
+    (hx : holIsDigit x = true) :
+    holNumFromDecString (l ++ [x]) = holUnhex x + 10 * holNumFromDecString l := by
+  have hd : 48 ≤ x.toNat ∧ x.toNat ≤ 57 := by
+    simpa [holIsDigit, Bool.and_eq_true] using hx
+  obtain ⟨lo, hi⟩ := hd
+  have hunhex_lt : holUnhex x < 10 := by
+    unfold holUnhex
+    rw [if_pos ⟨lo, hi⟩]
+    omega
+  unfold holNumFromDecString holS2n
+  simp only [List.reverse_append, List.reverse_singleton, List.map_cons,
+    List.singleton_append, holL2n]
+  rw [Nat.mod_eq_of_lt hunhex_lt]
+
+/-- Original `fromChars_range_unsafe_thm`: the unchecked chunked parser on an
+    all-digit string is its decimal decode. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "fromChars_range_unsafe_thm"]
+theorem fromChars_range_unsafe_thm (str : List HolChar) (h : str.all holIsDigit = true) :
+    fromCharsRangeUnsafe 0 str.length (.implode str) = holNumFromDecString str := by
+  have key : ∀ n, n ≤ str.length →
+      fromCharsRangeUnsafe 0 n (.implode str) = holNumFromDecString (str.take n) := by
+    intro n
+    induction n with
+    | zero =>
+      intro _
+      rw [fromCharsRangeUnsafe]
+      unfold holNumFromDecString holS2n holL2n
+      simp
+    | succ n ih =>
+      intro hn
+      have hidx : n < str.length := by omega
+      rw [fromCharsRangeUnsafe, ih (by omega)]
+      have hdigit : holIsDigit str[n] = true :=
+        List.all_eq_true.mp h _ (List.getElem_mem hidx)
+      have hstrsub : strsub (.implode str) (0 + n) = str[n] := by
+        rw [strsub, MlString.explode_implode]
+        simpa using holEl_eq_getElem n str hidx
+      rw [hstrsub, List.take_succ_eq_append_getElem hidx,
+        holNumFromDecString_append_singleton _ _ hdigit, fromCharUnsafe_eq_holUnhex _ hdigit]
+      omega
+  rw [key str.length (Nat.le_refl _), List.take_length]
+
 end Flapjack.Basis.Pure.MlInt
