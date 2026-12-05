@@ -11040,7 +11040,7 @@ run_probe misc_typed_probeScript.sml misc_typed_probe.out \
   IN_all_words_typed \
   read_bytearray_IMP_mem_SOME_typed read_bytearray_no_wrap_typed \
   inter_union_empty_typed inter_insert_empty_typed \
-  MOD_MULT_MOD_typed DIV_MOD_MOD_DIV_typed spt_eq_typed \
+  MOD_MULT_MOD_typed DIV_MOD_MOD_DIV_typed PERM_ZIP_typed spt_eq_typed \
   "$cake_dir/misc/miscScript.sml" \
   "$cake_dir/misc"
 

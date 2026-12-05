@@ -78355,6 +78355,14 @@
     "reviewer": "Source comparison with spt_eq_typed: `∀(t1 :α sptree$num_map) (t2 :α sptree$num_map). t1 = t2 ⇔ eq_shape t1 t2 ∧ ∀(k :num) (v :α). lookup k t1 = SOME v ⇒ lookup k t2 = SOME v`. Lean keeps the binder order t1, t2; HOL's `eq_shape` Bool is `sptEqShape t1 t2 = true`, `lookup ... = SOME v` is `sptLookup ... = some v`. No wf premise, exactly as in HOL. Proof: induction on t1 generalizing t2 with a case split on t2, mirroring HOL's `Induct`/`Cases_on t2`; the BN/BS cases extract the child lookup conditions at keys 2j+2 and 2j+1 through the key-decomposition lemmas and apply the induction hypotheses."
   },
 {
+  "hol_path": "cakeml/misc/miscScript.sml",
+  "hol_name": "PERM_ZIP",
+  "lean_path": "Flapjack/Misc/List.lean",
+  "lean_name": "permZip",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture PERM_ZIP_typed (scripts/hol-probes/misc_typed_probe.out): \u2200(l1 :(\u03b1 # \u03b2) list) (l2 :(\u03b1 # \u03b2) list). PERM l1 l2 \u21d2 \u2200(a :\u03b1 list) (b :\u03b2 list) (c :\u03b1 list) (d :\u03b2 list). l1 = ZIP (a,b) \u2227 l2 = ZIP (c,d) \u2227 LENGTH a = LENGTH b \u2227 LENGTH c = LENGTH d \u21d2 PERM a c \u2227 PERM b d. Lean keeps HOL's binder order l1, l2, the PERM premise, then a, b, c, d, and keeps both independent type variables \u03b1 and \u03b2 (the pair carrier is \u03b1 \u00d7 \u03b2, so a and c are \u03b1 lists and b and d are \u03b2 lists). HOL's single conjunction premise is split into ONE hypothesis per conjunct in HOL order (h1 = ZIP(a,b), h2 = ZIP(c,d), h3 = LENGTH a = LENGTH b, h4 = LENGTH c = LENGTH d), ZIP is rendered as List.zip and PERM as List.Perm. The proof does not follow HOL's PERM_IND induction: it maps Prod.fst and Prod.snd over the permutation and rewrites each side with List.map_fst_zip/List.map_snd_zip, which is 10 lines against HOL's ~50, so the 2x budget is comfortably met."
+},
+{
     "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
     "hol_name": "insert_notEmpty",
     "lean_path": "Flapjack/Misc/Sptree/Wf.lean",

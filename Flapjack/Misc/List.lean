@@ -267,4 +267,19 @@ theorem frontAppend' {α : Type} (l h : List α) (a b : α) (t : List α)
   rw [hl, List.append_assoc]
   exact holFront_append h (b :: t) a
 
+/-- Original `PERM_ZIP`: permuting a list of pairs permutes each component list.
+    HOL proves this by induction on the permutation derivation; Lean derives it
+    from `List.Perm.map` plus the projections of `zip`, which is far shorter. -/
+@[hol "cakeml/misc/miscScript.sml" "PERM_ZIP"]
+theorem permZip {α β : Type} (l1 l2 : List (α × β)) (h : List.Perm l1 l2)
+    (a : List α) (b : List β) (c : List α) (d : List β)
+    (h1 : l1 = List.zip a b) (h2 : l2 = List.zip c d)
+    (h3 : a.length = b.length) (h4 : c.length = d.length) :
+    List.Perm a c ∧ List.Perm b d := by
+  have hfst : List.Perm (List.map Prod.fst l1) (List.map Prod.fst l2) := h.map Prod.fst
+  have hsnd : List.Perm (List.map Prod.snd l1) (List.map Prod.snd l2) := h.map Prod.snd
+  rw [h1, h2, List.map_fst_zip (by omega), List.map_fst_zip (by omega)] at hfst
+  rw [h1, h2, List.map_snd_zip (by omega), List.map_snd_zip (by omega)] at hsnd
+  exact ⟨hfst, hsnd⟩
+
 end Flapjack

@@ -424,4 +424,5 @@ val _ = show_term "FRONT_APPEND'_typed"
      FRONT l = h ++ FRONT([a; b] ++ t)`);
 val _ = emitIn "MOD_MULT_MOD_typed" "arithmetic" "MOD_MULT_MOD";
 val _ = emitIn "DIV_MOD_MOD_DIV_typed" "arithmetic" "DIV_MOD_MOD_DIV";
+val _ = emit "PERM_ZIP_typed" "PERM_ZIP";
 val _ = emit "spt_eq_typed" "spt_eq";
