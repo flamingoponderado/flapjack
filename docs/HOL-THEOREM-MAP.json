@@ -141346,6 +141346,14 @@
 },
 {
   "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "fromChar_unsafe_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "fromChar_unsafe_thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with fromChar_unsafe_thm_typed (scripts/hol-probes/mlint_typed_probe.out): \u2200(h :char). isDigit h \u21d2 fromChar_unsafe h = toNum (STRING h \"\"), i.e. HOL fromChar_unsafe h = num_from_dec_string [h] (toNum is the ASCIInumbers s2n 10 UNHEX decode). Lean keeps the binder h and the implication as ONE hypothesis, renders isDigit h as holIsDigit h = true, STRING h \"\" as the singleton [c], and toNum as the reviewed holNumFromDecString; the proof unfolds holUnhex on the digit branch and reduces holL2n 10 [d] = d, about 2x the 8-line HOL proof because HOL uses a num_CONV computation. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
   "hol_name": "num_gcd_eq_gcd",
   "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
   "lean_name": "num_gcd_eq_gcd",

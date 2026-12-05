@@ -178,6 +178,24 @@ theorem fromChar_eq_unsafe (c : HolChar) (h : holIsDigit c = true) :
   all_goals simp_all
   omega
 
+/-- Original `fromChar_unsafe_thm`: the unchecked digit value of a decimal
+    digit character is its one-character decimal decode. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "fromChar_unsafe_thm"]
+theorem fromChar_unsafe_thm (h : HolChar) (hdigit : holIsDigit h = true) :
+    fromCharUnsafe h = holNumFromDecString [h] := by
+  have hd : 48 ≤ h.toNat ∧ h.toNat ≤ 57 := by
+    simpa [holIsDigit, Bool.and_eq_true] using hdigit
+  obtain ⟨lo, hi⟩ := hd
+  have hunhex : holUnhex h = h.toNat - 48 := by
+    unfold holUnhex
+    rw [if_pos ⟨lo, hi⟩]
+  unfold fromCharUnsafe holNumFromDecString holS2n
+  simp only [List.reverse_cons, List.reverse_nil, List.map_cons, List.map_nil, List.nil_append,
+    holL2n]
+  rw [Nat.mod_eq_of_lt (by omega)]
+  simp
+  exact hunhex.symm
+
 /-- Original `fromChars_range_unsafe_def`: parse `n` unchecked digits starting
     at offset `l`. -/
 @[hol "cakeml/basis/pure/mlintScript.sml" "fromChars_range_unsafe_def"]
