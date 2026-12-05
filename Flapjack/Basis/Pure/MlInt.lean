@@ -49,6 +49,43 @@ theorem toChar_HEX (d : Nat) (h : d < 16) : toChar d = holHex d := by
     congr 1
     omega
 
+/-- Original `add_lt_divisible_iff` (source-local): a divisible addend keeps
+    the sum below `n` exactly when both the summand and the addend are. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "add_lt_divisible_iff"]
+theorem add_lt_divisible_iff (y n x : Nat) (h : y % n = 0) :
+    x + y < n ↔ x < n ∧ y = 0 := by
+  constructor
+  · intro hlt
+    have hy : y = 0 := by
+      by_contra hyne
+      have hn : 0 < n := by
+        rcases Nat.eq_zero_or_pos n with hn0 | hnpos
+        · rw [hn0, Nat.mod_zero] at h
+          omega
+        · exact hnpos
+      have hle : n ≤ y :=
+        Nat.le_of_dvd (Nat.pos_of_ne_zero hyne) (Nat.dvd_iff_mod_eq_zero.mpr h)
+      omega
+    omega
+  · rintro ⟨hx, rfl⟩
+    simpa using hx
+
+/-- Original `ORD_HEX_BOUND1` (source-local): a decimal digit's code is at
+    least the code of `0`. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "ORD_HEX_BOUND1"]
+theorem ORD_HEX_BOUND1 (i : Nat) (h : i < 10) : 48 ≤ (holHex i).toNat := by
+  unfold holHex
+  rw [if_pos h, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+  omega
+
+/-- Original `ORD_HEX_BOUND2` (source-local): a decimal digit's code is at
+    most the code of `9`. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "ORD_HEX_BOUND2"]
+theorem ORD_HEX_BOUND2 (i : Nat) (h : i < 10) : (holHex i).toNat ≤ 57 := by
+  unfold holHex
+  rw [if_pos h, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
+  omega
+
 /-- Original `exp_for_dec_enc_def`: the decimal chunk exponent. -/
 @[hol "cakeml/basis/pure/mlintScript.sml" "exp_for_dec_enc_def"]
 def expForDecEnc : Nat := 8

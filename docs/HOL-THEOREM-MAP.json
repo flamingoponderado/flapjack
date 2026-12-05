@@ -141281,6 +141281,30 @@
     "statement_status": "reviewed_exact", "reviewer": "task-160 source comparison against cake_ptree_helpers_typed_probe.out isAlpha_def_typed: HOL isAlpha_def (stringScript.sml:86) is ∀(c :char). isAlpha c ⇔ isLower c ∨ isUpper c. Lean's isAlphaChar c = isLowerChar c || isUpperChar c keeps the same disjunction over HolChar. No premise added. Task-164 typed capture from the built HOL4 core theory (no rebuild): scripts/hol-probes/hol_string_typed_probe.out `isalpha_def_typed` re-confirms `isLower c ∨ isUpper c` over a single `char`, matching isAlphaChar's Bool disjunction."
   },
 {
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "add_lt_divisible_iff",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "add_lt_divisible_iff",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay add_lt_divisible_iff_typed (scripts/hol-probes/mlint_typed_probe.out): ∀(y :num) (n :num) (x :num). y MOD n = 0 ⇒ (x + y < n ⇔ x < n ∧ y = 0). Lean keeps HOL's free-variable order y, n, x, the single MOD premise as one hypothesis, and the same iff conclusion with MOD rendered as %. The source declaration is [local]. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "ORD_HEX_BOUND1",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "ORD_HEX_BOUND1",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay ORD_HEX_BOUND1_typed (scripts/hol-probes/mlint_typed_probe.out): ∀(i :num). i < 10 ⇒ 48 ≤ ORD (HEX i). Lean keeps the single binder and the single premise, rendering HEX as the reviewed holHex (Misc/ASCIInumbers.lean) and ORD as BitVec.toNat over HolChar = BitVec 8. The source declaration is [local]. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "ORD_HEX_BOUND2",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "ORD_HEX_BOUND2",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay ORD_HEX_BOUND2_typed (scripts/hol-probes/mlint_typed_probe.out): ∀(i :num). i < 10 ⇒ ORD (HEX i) ≤ 57. Lean keeps the single binder and the single premise with the same bound, rendering HEX as holHex and ORD as BitVec.toNat. The source declaration is [local]. No other statement difference."
+},
+{
     "lean_path": "Flapjack/Basis/Pure/MlString.lean", "lean_name": "holIsDigit",
     "hol_path": "HOL/src/string/stringScript.sml", "hol_name": "isDigit_def",
     "statement_status": "reviewed_exact", "reviewer": "Source comparison against ascii_numbers_typed_probe.out isDigit_typed: HOL isDigit_def (stringScript.sml:82) is ∀(c :char). isDigit c ⇔ 48 ≤ ORD c ∧ ORD c ≤ 57. Lean's holIsDigit c = 48 ≤ c.toNat && c.toNat ≤ 57 keeps both bounds over the reviewed canonical HolChar = BitVec 8 with ORD as toNat; no premise added."

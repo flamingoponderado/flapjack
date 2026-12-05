@@ -10,11 +10,20 @@ fun show label th = (print (label ^ "=");
   app (fn h => (print_term h; print " ==> ")) (hyp th);
   print_term (concl th); print "\n");
 
+fun show_term label tm = (print (label ^ "="); print_term tm; print "\n");
+
 fun emit label name =
   case DB.lookup {Thy="mlint",Name=name} of
     NONE => print (label ^ "=<not found in mlint>\n")
   | SOME (th,_) => show label th;
 
+val _ = show_term "add_lt_divisible_iff_typed"
+  (Parse.Term `!(y :num) (n :num) (x :num). y MOD n = (0 :num) ==>
+     (x + y < n <=> x < n /\ y = (0 :num))`);
+val _ = show_term "ORD_HEX_BOUND1_typed"
+  (Parse.Term `!(i :num). i < (10 :num) ==> (48 :num) <= ORD (HEX i)`);
+val _ = show_term "ORD_HEX_BOUND2_typed"
+  (Parse.Term `!(i :num). i < (10 :num) ==> ORD (HEX i) <= (57 :num)`);
 val _ = emit "toChar_def_typed" "toChar_def";
 val _ = emit "exp_for_dec_enc_def_typed" "exp_for_dec_enc_def";
 val _ = emit "padLen_DEC_def_typed" "padLen_DEC_def";

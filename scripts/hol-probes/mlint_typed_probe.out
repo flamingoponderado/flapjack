@@ -1,3 +1,6 @@
+add_lt_divisible_iff_typed=∀(y :num) (n :num) (x :num). y MOD n = (0 :num) ⇒ (x + y < n ⇔ x < n ∧ y = (0 :num))
+ORD_HEX_BOUND1_typed=∀(i :num). i < (10 :num) ⇒ (48 :num) ≤ ORD (HEX i)
+ORD_HEX_BOUND2_typed=∀(i :num). i < (10 :num) ⇒ ORD (HEX i) ≤ (57 :num)
 toChar_def_typed=∀(digit :num). toChar digit = if digit < (10 :num) then CHR (ORD #"0" + digit) else CHR (ORD #"A" + digit − (10 :num))
 exp_for_dec_enc_def_typed=exp_for_dec_enc = (8 :num)
 padLen_DEC_def_typed=padLen_DEC = exp_for_dec_enc

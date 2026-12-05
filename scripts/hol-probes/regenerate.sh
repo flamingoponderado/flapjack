@@ -3632,6 +3632,7 @@ run_probe mlstring_length_probeScript.sml mlstring_length_probe.out \
   strlen length_explode "$cake_dir/basis/pure/mlstringScript.sml" "$cake_dir/basis/pure"
 
 run_probe mlint_typed_probeScript.sml mlint_typed_probe.out \
+  add_lt_divisible_iff_typed ORD_HEX_BOUND1_typed ORD_HEX_BOUND2_typed \
   toChar_def_typed exp_for_dec_enc_def_typed padLen_DEC_def_typed maxSmall_DEC_def1_typed \
   num_to_chars_def_typed int_to_string_def_typed toString_def1_typed num_to_str_def_typed \
   fromChar_unsafe_def_typed fromChar_def_typed fromChars_range_unsafe_def_typed \
