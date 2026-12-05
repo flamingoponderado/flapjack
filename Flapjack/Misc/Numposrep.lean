@@ -3,6 +3,8 @@ module
 public import Flapjack.HolRef
 public import Flapjack.Misc.TestBit
 public import Lean.Elab.Tactic.Omega
+public import Mathlib.Data.List.Induction
+public import Mathlib.Data.Nat.Log
 
 @[expose] public section
 
@@ -242,5 +244,93 @@ theorem num_hex_list : numFromHexList ∘ numToHexList = id := by
   funext n
   simp only [Function.comp_apply, numFromHexList, numToHexList, List.reverse_reverse]
   exact l2n_n2l 16 n (by decide)
+
+/-- Original `l2n2`: the binary digit-list value. -/
+@[hol "HOL/src/list/src/numposrepScript.sml" "l2n2" 323]
+def l2n2 (l : List Nat) : Nat := holL2n 2 l
+
+/-- A list of zero digits has value zero. -/
+private theorem l2n_replicate_zero (b h : Nat) (_hb : 0 < b) :
+    holL2n b (List.replicate h 0) = 0 := by
+  induction h with
+  | zero => simp [holL2n]
+  | succ n ih => simp [List.replicate_succ, holL2n, ih]
+
+/-- Original `l2n_PAD_RIGHT_0`: padding a digit list on the right with zeros
+    does not change its value. -/
+@[hol "HOL/src/list/src/numposrepScript.sml" "l2n_PAD_RIGHT_0"]
+theorem l2n_PAD_RIGHT_0 (b h : Nat) (ls : List Nat) (hb : 0 < b) :
+    holL2n b (ls ++ List.replicate h 0) = holL2n b ls := by
+  induction ls with
+  | nil => simp [holL2n, l2n_replicate_zero b h hb]
+  | cons x t ih => simp only [List.cons_append, holL2n, ih]
+
+/-- Original `l2n_dropWhile_0`: dropping the trailing zero digits of a list does
+    not change its value. -/
+@[hol "HOL/src/list/src/numposrepScript.sml" "l2n_dropWhile_0"]
+theorem l2n_dropWhile_0 (b : Nat) (ls : List Nat) (hb : 0 < b) :
+    holL2n b ((ls.reverse.dropWhile (· = 0)).reverse) = holL2n b ls := by
+  induction ls using List.reverseRecOn with
+  | nil => simp [holL2n]
+  | append_singleton xs x ih =>
+    rw [List.reverse_append, List.reverse_singleton, List.singleton_append]
+    rw [List.dropWhile_cons]
+    by_cases hx : x = 0
+    · subst hx
+      rw [if_pos (by decide)]
+      rw [ih, l2n_SNOC_0 b xs hb]
+    · rw [if_neg (by simp [hx])]
+      simp
+
+/-- Original `n2l_BOUND`: every digit produced by `n2l` is below the base. -/
+@[hol "HOL/src/list/src/numposrepScript.sml" "n2l_BOUND"]
+theorem n2l_BOUND (b n : Nat) (hb : 0 < b) : ∀ x ∈ holN2l b n, x < b := by
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    rw [holN2l]
+    split
+    · rename_i h
+      intro x hx
+      simp only [List.mem_singleton] at hx
+      rw [hx]
+      exact Nat.mod_lt n hb
+    · rename_i h
+      intro x hx
+      simp only [List.mem_cons] at hx
+      rcases hx with rfl | hx
+      · exact Nat.mod_lt n hb
+      · have hdiv : n / b < n := Nat.div_lt_self (by omega) (by omega)
+        exact ih (n / b) hdiv x hx
+
+/-- Original `LENGTH_n2l`: the digit list of a positive number has
+    `LOG b n + 1` digits (HOL's specified `LOG` is `Nat.log` for bases above
+    one, the same rendering as `LOG2` to `Nat.log2`). -/
+@[hol "HOL/src/list/src/numposrepScript.sml" "LENGTH_n2l"]
+theorem LENGTH_n2l (b n : Nat) (hb : 1 < b) :
+    (holN2l b n).length = if n = 0 then 1 else Nat.log b n + 1 := by
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    rw [holN2l]
+    split
+    · rename_i h
+      by_cases hn0 : n = 0
+      · simp [hn0]
+      · have hlog : Nat.log b n = 0 := by
+          rw [Nat.log_eq_zero_iff]
+          omega
+        simp [hn0, hlog]
+    · rename_i h
+      have hb2 : b ≤ n := by omega
+      have hpos : 0 < n := by omega
+      have hdiv : n / b < n := Nat.div_lt_self hpos (by omega)
+      rw [List.length_cons, ih (n / b) hdiv]
+      have hq : n / b ≠ 0 := by
+        have hpos2 : 0 < n / b := Nat.div_pos hb2 (by omega)
+        omega
+      rw [if_neg hq]
+      have hn0 : n ≠ 0 := by omega
+      rw [if_neg hn0, Nat.log_div_base]
+      have hlog : 0 < Nat.log b n := Nat.log_pos hb hb2
+      omega
 
 end Flapjack

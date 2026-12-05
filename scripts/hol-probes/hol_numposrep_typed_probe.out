@@ -14,6 +14,10 @@ l2n_APPEND_typed=∀(b :num) (l1 :num list) (l2 :num list). l2n b (l1 ⧺ l2) = 
 l2n_SNOC_0_typed=∀(b :num) (ls :num list). (0 :num) < b ⇒ l2n b (SNOC (0 :num) ls) = l2n b ls
 l2n_eq_0_typed=∀(b :num). (0 :num) < b ⇒ ∀(l :num list). l2n b l = (0 :num) ⇔ EVERY ($= (0 :num) ∘ flip $MOD b) l
 l2n_n2l_typed=∀(b :num) (n :num). (1 :num) < b ⇒ l2n b (n2l b n) = n
+l2n2_typed=numposrep$l2n2 = l2n (2 :num)
+l2n_PAD_RIGHT_0_typed=(0 :num) < (b :num) ⇒ l2n b (PAD_RIGHT (0 :num) (h :num) (ls :num list)) = l2n b ls
+l2n_dropWhile_0_typed=∀(b :num) (ls :num list). (0 :num) < b ⇒ l2n b (REVERSE (dropWhile ($= (0 :num)) (REVERSE ls))) = l2n b ls
+n2l_BOUND_typed=∀(b :num) (n :num). (0 :num) < b ⇒ EVERY ($> b) (n2l b n)
 num_bin_list_typed=num_from_bin_list ∘ num_to_bin_list = (I :num -> num)
 num_dec_list_typed=num_from_dec_list ∘ num_to_dec_list = (I :num -> num)
 num_oct_list_typed=num_from_oct_list ∘ num_to_oct_list = (I :num -> num)

@@ -5053,7 +5053,8 @@ run_probe hol_numposrep_typed_probeScript.sml hol_numposrep_typed_probe.out \
   num_from_hex_list_def_typed num_to_bin_list_def_typed num_to_oct_list_def_typed \
   num_to_dec_list_def_typed num_to_hex_list_def_typed BOOLIFY_def_typed \
   n2lA_def_typed n2lA_n2l_typed n2l_n2lA_typed l2n_APPEND_typed l2n_SNOC_0_typed \
-  l2n_eq_0_typed l2n_n2l_typed num_bin_list_typed num_dec_list_typed \
+  l2n_eq_0_typed l2n_n2l_typed l2n2_typed l2n_PAD_RIGHT_0_typed \
+  l2n_dropWhile_0_typed n2l_BOUND_typed num_bin_list_typed num_dec_list_typed \
   num_oct_list_typed num_hex_list_typed LENGTH_n2l_typed \
   "$repo_dir/HOL/src/list/src/numposrepScript.sml" "$cake_dir/pancake"
 

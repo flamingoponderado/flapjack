@@ -152679,6 +152679,46 @@
 },
 {
   "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "l2n2",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "l2n2",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture l2n2_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): numposrep$l2n2 = l2n (2). Lean l2n2 is the eta-expanded holL2n 2 l over Nat lists, i.e. l2n at base 2. HOL marks the definition [nocompute]; the Lean definition is an ordinary def. No qualifier applies. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "l2n_PAD_RIGHT_0",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "l2n_PAD_RIGHT_0",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture l2n_PAD_RIGHT_0_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): 0 < b \u21d2 l2n b (PAD_RIGHT 0 h ls) = l2n b ls. Lean l2n_PAD_RIGHT_0 keeps the binder order b, h, ls with the 0 < b premise as one hypothesis and renders PAD_RIGHT 0 h ls as ls ++ List.replicate h 0 (padding with zero digits on the right). The proof is HOL's induction on ls plus a private lemma that a list of zero digits has value zero. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "l2n_dropWhile_0",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "l2n_dropWhile_0",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture l2n_dropWhile_0_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(b) (ls). 0 < b \u21d2 l2n b (REVERSE (dropWhile (\u03bbx. x = 0) (REVERSE ls))) = l2n b ls. Lean l2n_dropWhile_0 keeps the binder order b, ls with the 0 < b premise as one hypothesis, renders REVERSE as List.reverse, dropWhile as List.dropWhile with the Boolean predicate (\u00b7 = 0) and keeps the same nesting. The proof is HOL's SNOC_INDUCT (List.reverseRecOn) with l2n_SNOC_0 for the trailing zero. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "n2l_BOUND",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "n2l_BOUND",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture n2l_BOUND_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(b) (n). 0 < b \u21d2 EVERY ($> b) (n2l b n). Lean n2l_BOUND keeps the binder order b, n with the 0 < b premise as one hypothesis and renders EVERY ($> b) as \u2200 x \u2208 holN2l b n, x < b. The proof is HOL's completeInduct_on LOG b n, here a strong induction on n. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "LENGTH_n2l",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "LENGTH_n2l",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture LENGTH_n2l_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(b) (n). 1 < b \u21d2 LENGTH (n2l b n) = if n = 0 then 1 else SUC (LOG b n). Lean LENGTH_n2l keeps the binder order b, n with the 1 < b premise as one hypothesis, renders LENGTH as List.length, SUC as + 1, and HOL's specified LOG b n as Nat.log b n, which is the unique function satisfying HOL's LOG specification for bases above one (the same rendering LOG2 uses for Nat.log2). The proof is a strong induction on n using Nat.log_div_base and Nat.log_eq_zero_iff. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
   "hol_name": "l2n_lt",
   "lean_path": "Flapjack/Misc/Numposrep.lean",
   "lean_name": "l2n_lt",
