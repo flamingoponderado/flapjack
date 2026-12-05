@@ -489,4 +489,44 @@ theorem num_to_str_not_nil (i : Nat) (s : List HolChar)
   simp at h
   exact hne h
 
+private theorem holN2l_lt (b n d : Nat) (hb : 2 ≤ b) (hd : d ∈ holN2l b n) : d < b := by
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    rw [holN2l] at hd
+    split at hd
+    · simp at hd
+      subst hd
+      exact Nat.mod_lt _ (by omega)
+    · simp at hd
+      rcases hd with rfl | hd
+      · exact Nat.mod_lt _ (by omega)
+      · exact ih _ (Nat.div_lt_self (by omega) (by omega)) hd
+
+private theorem holIsDigit_holHex (d : Nat) (hd : d < 10) :
+    holIsDigit (holHex d) = true := by
+  have h1 : holHex d = BitVec.ofNat 8 (48 + d) := by
+    unfold holHex
+    rw [if_pos hd]
+  rw [h1, holIsDigit, Bool.and_eq_true]
+  constructor
+  · simp [BitVec.toNat_ofNat]
+    omega
+  · simp [BitVec.toNat_ofNat]
+    omega
+
+/-- Original `num_to_str_every`: every character of the decimal rendering is
+    a decimal digit. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "num_to_str_every"]
+theorem num_to_str_every (i : Nat) (s : List HolChar)
+    (h : numToStr i = MlString.implode s) : s.all holIsDigit = true := by
+  rw [num_to_str_thm] at h
+  injection h with h
+  rw [← h]
+  unfold holNumToDecString holN2s
+  rw [List.all_eq_true]
+  intro c hc
+  rw [List.mem_reverse] at hc
+  obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hc
+  exact holIsDigit_holHex d (holN2l_lt 10 i d (by decide) hd)
+
 end Flapjack.Basis.Pure.MlInt

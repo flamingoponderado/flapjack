@@ -141189,6 +141189,14 @@
 },
 {
   "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "num_to_str_every",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "num_to_str_every",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with num_to_str_every_typed (scripts/hol-probes/mlint_typed_probe.out): (toString (i :num) :mlstring) = implode (s :string) \u21d2 EVERY (\u03bb(x :char). 48 \u2264 ORD x \u2227 ORD x \u2264 57) s. Lean keeps HOL binder order i then s, renders EVERY as List.all and the digit predicate as the reviewed holIsDigit (whose definition is exactly 48 \u2264 ORD x \u2227 ORD x \u2264 57). The proof applies num_to_str_thm and the implode injection, then two private helpers: holN2l_lt (every digit of holN2l b n is < b for b \u2265 2) and holIsDigit_holHex (holHex d is a digit for d < 10), about 2.2x the 10-line HOL proof because HOL uses completeInduct_on and n2l_def directly. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
   "hol_name": "int_to_string_def",
   "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
   "lean_name": "intToString",
