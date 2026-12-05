@@ -23,3 +23,9 @@ num_dec_list_typed=num_from_dec_list ∘ num_to_dec_list = (I :num -> num)
 num_oct_list_typed=num_from_oct_list ∘ num_to_oct_list = (I :num -> num)
 num_hex_list_typed=num_from_hex_list ∘ num_to_hex_list = (I :num -> num)
 LENGTH_n2l_typed=∀(b :num) (n :num). (1 :num) < b ⇒ LENGTH (n2l b n) = if n = (0 :num) then (1 :num) else SUC (LOG b n)
+LENGTH_l2n_typed=∀(b :num) (l :num list). (1 :num) < b ∧ EVERY ($> b) l ∧ l2n b l ≠ (0 :num) ⇒ SUC (LOG b (l2n b l)) ≤ LENGTH l
+l2n_DIGIT_typed=∀(b :num) (l :num list) (x :num). (1 :num) < b ∧ EVERY ($> b) l ∧ x < LENGTH l ⇒ l2n b l DIV b ** x MOD b = l❲x❳
+EL_n2l_typed=∀(b :num) (x :num) (n :num). (1 :num) < b ∧ x < LENGTH (n2l b n) ⇒ (n2l b n)❲x❳ = n DIV b ** x MOD b
+BIT_l2n_2_typed=∀(x :num) (l :num list). EVERY ($> (2 :num)) l ⇒ (BIT x (l2n (2 :num) l) ⇔ x < LENGTH l ∧ l❲x❳ = (1 :num))
+l2n_2_neg_typed=∀(ls :num list). EVERY ($> (2 :num)) ls ⇒ l2n (2 :num) (MAP (λ(x :num). (1 :num) − x) ls) = (2 :num) ** LENGTH ls − SUC (l2n (2 :num) ls)
+LOG_l2n_typed=∀(b :num). (1 :num) < b ⇒ ∀(l :num list). l ≠ ([] :num list) ∧ (0 :num) < LAST l ∧ EVERY ($> b) l ⇒ LOG b (l2n b l) = PRE (LENGTH l)

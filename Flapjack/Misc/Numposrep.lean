@@ -2,6 +2,7 @@ module
 
 public import Flapjack.HolRef
 public import Flapjack.Misc.TestBit
+public import Flapjack.Misc.ListEl
 public import Lean.Elab.Tactic.Omega
 public import Mathlib.Data.List.Induction
 public import Mathlib.Data.Nat.Log
@@ -331,6 +332,166 @@ theorem LENGTH_n2l (b n : Nat) (hb : 1 < b) :
       have hn0 : n ≠ 0 := by omega
       rw [if_neg hn0, Nat.log_div_base]
       have hlog : 0 < Nat.log b n := Nat.log_pos hb hb2
+      omega
+
+/-- Every digit list whose entries are below the base has at most `LOG` digits. -/
+private theorem LENGTH_l2n_aux (b : Nat) (hb : 1 < b) :
+    ∀ l : List Nat, (∀ x ∈ l, x < b) → holL2n b l ≠ 0 →
+      Nat.log b (holL2n b l) + 1 ≤ l.length := by
+  intro l
+  induction l with
+  | nil =>
+    intro _ hne
+    exact absurd rfl hne
+  | cons x t ih =>
+    intro hbound hne
+    have hx : x < b := hbound x (by simp)
+    have htbound : ∀ y ∈ t, y < b := fun y hy => hbound y (by simp [hy])
+    have hxmod : x % b = x := Nat.mod_eq_of_lt hx
+    simp only [holL2n, List.length_cons] at hne ⊢
+    rw [hxmod] at hne ⊢
+    by_cases hL : holL2n b t = 0
+    · rw [hL] at hne ⊢
+      simp only [Nat.mul_zero, Nat.add_zero] at hne ⊢
+      have hlog : Nat.log b x = 0 := by
+        rw [Nat.log_eq_zero_iff]
+        omega
+      omega
+    · have ih' := ih htbound hL
+      have hvdiv : (x + b * holL2n b t) / b = holL2n b t := by
+        rw [Nat.add_mul_div_left x _ (by omega), Nat.div_eq_of_lt hx]
+        simp
+      have hb_le : b ≤ x + b * holL2n b t := by
+        have hLpos : 0 < holL2n b t := Nat.pos_of_ne_zero hL
+        have hmul : b * 1 ≤ b * holL2n b t := Nat.mul_le_mul_left b hLpos
+        omega
+      have hlogpos : 0 < Nat.log b (x + b * holL2n b t) := Nat.log_pos hb hb_le
+      have hlog : Nat.log b (x + b * holL2n b t) = Nat.log b (holL2n b t) + 1 := by
+        have hd := Nat.log_div_base b (x + b * holL2n b t)
+        rw [hvdiv] at hd
+        omega
+      omega
+
+/-- Original `LENGTH_l2n`: a nonzero digit list of digits below the base has at
+    most `LOG` digits. -/
+@[hol "HOL/src/list/src/numposrepScript.sml" "LENGTH_l2n"]
+theorem LENGTH_l2n (b : Nat) (l : List Nat)
+    (h : 1 < b ∧ (∀ x ∈ l, x < b) ∧ holL2n b l ≠ 0) :
+    Nat.log b (holL2n b l) + 1 ≤ l.length := by
+  obtain ⟨hb, hbound, hne⟩ := h
+  exact LENGTH_l2n_aux b hb l hbound hne
+
+/-- The digit at position `x` of the digit list is the `x`-th base-`b` digit. -/
+private theorem l2n_DIGIT_aux (b : Nat) (hb : 1 < b) (l : List Nat) (x : Nat)
+    (hbound : ∀ y ∈ l, y < b) (hx : x < l.length) :
+    (holL2n b l / b ^ x) % b = l[x] := by
+  induction l generalizing x with
+  | nil => exact absurd hx (by simp)
+  | cons y t ih =>
+    have hy : y < b := hbound y (by simp)
+    cases x with
+    | zero =>
+      simp [holL2n, Nat.mod_eq_of_lt hy]
+    | succ k =>
+      have hk : k < t.length := by
+        simp only [List.length_cons] at hx
+        omega
+      have htbound : ∀ z ∈ t, z < b := fun z hz => hbound z (by simp [hz])
+      have hv : holL2n b (y :: t) / b = holL2n b t := by
+        simp only [holL2n]
+        rw [Nat.mod_eq_of_lt hy, Nat.add_mul_div_left y _ (by omega), Nat.div_eq_of_lt hy]
+        simp
+      have hgoal := ih k htbound hk
+      simp only [List.getElem_cons_succ]
+      rw [Nat.pow_succ, Nat.mul_comm, ← Nat.div_div_eq_div_mul, hv]
+      exact hgoal
+
+/-- Original `l2n_DIGIT`: the digit list entry at `x` is the `x`-th base digit
+    of the value. -/
+@[hol "HOL/src/list/src/numposrepScript.sml" "l2n_DIGIT"]
+theorem l2n_DIGIT (b : Nat) (l : List Nat) (x : Nat)
+    (h : 1 < b ∧ (∀ y ∈ l, y < b) ∧ x < l.length) :
+    (holL2n b l / b ^ x) % b = l[x] := by
+  obtain ⟨hb, hbound, hx⟩ := h
+  exact l2n_DIGIT_aux b hb l x hbound hx
+
+/-- The digit-list entry at `x` is the `x`-th base digit of the number. -/
+private theorem EL_n2l_aux (b : Nat) (hb : 1 < b) (n : Nat) :
+    ∀ (x : Nat), x < (holN2l b n).length →
+      (holN2l b n)[x]? = some ((n / b ^ x) % b) := by
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    intro x hx
+    rw [holN2l] at hx ⊢
+    split
+    · rename_i h
+      rw [if_pos h] at hx
+      have hn : n < b := by omega
+      simp only [List.length_singleton] at hx
+      have hx0 : x = 0 := by omega
+      subst hx0
+      simp only [Nat.pow_zero, Nat.div_one, List.getElem?_cons_zero]
+    · rename_i h
+      rw [if_neg h] at hx
+      have hdiv : n / b < n := Nat.div_lt_self (by omega) (by omega)
+      cases x with
+      | zero =>
+        simp only [Nat.pow_zero, Nat.div_one, List.getElem?_cons_zero]
+      | succ k =>
+        simp only [List.length_cons] at hx
+        have hk : k < (holN2l b (n / b)).length := by omega
+        rw [List.getElem?_cons_succ, ih (n / b) hdiv k hk]
+        simp only [Nat.pow_succ', ← Nat.div_div_eq_div_mul]
+
+/-- Original `EL_n2l`: the digit list entry at `x` is the `x`-th base digit of
+    the number. -/
+@[hol "HOL/src/list/src/numposrepScript.sml" "EL_n2l"]
+theorem EL_n2l (b x n : Nat)
+    (h : 1 < b ∧ x < (holN2l b n).length) :
+    (holN2l b n)[x] = (n / b ^ x) % b := by
+  obtain ⟨hb, hx⟩ := h
+  have hsome := EL_n2l_aux b hb n x hx
+  rwa [List.getElem?_eq_getElem hx, Option.some.injEq] at hsome
+
+/-- Original `BIT_l2n_2`: bit `x` of a binary digit list's value is set exactly
+    when the list has an entry `x` equal to one. -/
+@[hol "HOL/src/list/src/numposrepScript.sml" "BIT_l2n_2"]
+theorem BIT_l2n_2 (x : Nat) (l : List Nat) (h : ∀ y ∈ l, y < 2) :
+    holBit x (holL2n 2 l) ↔ x < l.length ∧ holEl x l = 1 := by
+  have hbitEq : (holBit x (holL2n 2 l) = true) ↔ (holL2n 2 l / 2 ^ x) % 2 = 1 := by
+    simp [holBit, Nat.testBit_eq_decide_div_mod_eq]
+  by_cases hx : x < l.length
+  · rw [holEl_eq_getElem x l hx]
+    rw [hbitEq, l2n_DIGIT 2 l x ⟨by decide, h, hx⟩]
+    exact ⟨fun h1 => ⟨hx, h1⟩, fun h1 => h1.2⟩
+  · have hfalse : holBit x (holL2n 2 l) = false := by
+      have hlt := l2n_lt l 2 (by decide)
+      have hle : 2 ^ l.length ≤ 2 ^ x := Nat.pow_le_pow_right (by decide) (by omega)
+      exact Nat.testBit_eq_false_of_lt (Nat.lt_of_lt_of_le hlt hle)
+    rw [hfalse]
+    simp [hx]
+
+/-- Original `l2n_2_neg`: negating every bit of a binary digit list complements
+    its value in `2 ^ LENGTH ls`. -/
+@[hol "HOL/src/list/src/numposrepScript.sml" "l2n_2_neg"]
+theorem l2n_2_neg (ls : List Nat) (h : ∀ x ∈ ls, x < 2) :
+    holL2n 2 (ls.map (fun x => 1 - x)) = 2 ^ ls.length - (holL2n 2 ls + 1) := by
+  induction ls with
+  | nil => simp [holL2n]
+  | cons x t ih =>
+    have hx : x < 2 := h x (by simp)
+    have ht : ∀ y ∈ t, y < 2 := fun y hy => h y (by simp [hy])
+    have ih' := ih ht
+    have hlt := l2n_lt t 2 (by decide)
+    simp only [List.map_cons, holL2n, List.length_cons]
+    rw [ih', Nat.pow_succ']
+    have hx01 : x = 0 ∨ x = 1 := by omega
+    rcases hx01 with rfl | rfl
+    · simp only [Nat.reduceSub, Nat.zero_mod]
+      rw [Nat.mul_sub]
+      omega
+    · simp only [Nat.sub_self, Nat.zero_mod]
+      rw [Nat.mul_sub]
       omega
 
 end Flapjack

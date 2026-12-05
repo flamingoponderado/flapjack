@@ -152719,6 +152719,46 @@
 },
 {
   "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "LENGTH_l2n",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "LENGTH_l2n",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture LENGTH_l2n_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(b) (l). 1 < b \u2227 EVERY ($> b) l \u2227 l2n b l \u2260 0 \u21d2 SUC (LOG b (l2n b l)) \u2264 LENGTH l. Lean LENGTH_l2n keeps the binder order b, l with the three conjuncts as one hypothesis, renders EVERY ($> b) l as \u2200 x \u2208 l, x < b, SUC as + 1, and HOL's specified LOG b as Nat.log b (the unique function satisfying HOL's LOG specification for bases above one, the same rendering LOG2 uses for Nat.log2). The proof is a list induction on l with the division identity (x + b * l2n t) / b = l2n t and Nat.log_div_base. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "l2n_DIGIT",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "l2n_DIGIT",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture l2n_DIGIT_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(b) (l) (x). 1 < b \u2227 EVERY ($> b) l \u2227 x < LENGTH l \u21d2 l2n b l DIV b ** x MOD b = l\u2772x\u2773. Lean l2n_DIGIT keeps the binder order b, l, x with the three conjuncts as one hypothesis, renders DIV as /, ** as ^, MOD as %, LENGTH as List.length, and l\u2772x\u2773 as l[x]; the bound x < l.length discharges the getElem. The proof is a list induction generalizing x, splitting on x and using (y + b * l2n t) / b = l2n t. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "EL_n2l",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "EL_n2l",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture EL_n2l_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(b) (x) (n). 1 < b \u2227 x < LENGTH (n2l b n) \u21d2 (n2l b n)\u2772x\u2773 = n DIV b ** x MOD b. Lean EL_n2l keeps the binder order b, x, n with the two conjuncts as one hypothesis, renders DIV as /, ** as ^, MOD as %, LENGTH as List.length, and l\u2772x\u2773 as l[x]. The proof is a strong induction on n with a helper relating the option lookup to the digit formula, using Nat.pow_succ' and Nat.div_div_eq_div_mul. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "BIT_l2n_2",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "BIT_l2n_2",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture BIT_l2n_2_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(x) (l). EVERY ($> 2) l \u21d2 (BIT x (l2n 2 l) \u21d4 x < LENGTH l \u2227 l\u2772x\u2773 = 1). Lean BIT_l2n_2 keeps the binder order x, l with the EVERY premise as one hypothesis, renders EVERY ($> 2) l as \u2200 y \u2208 l, y < 2, BIT as holBit, \u2772x\u2773 as l[x] (via holEl, whose getElem rendering needs the bound), LENGTH as List.length, and the HOL \u21d4 as \u2194. The proof uses Nat.testBit_eq_decide_div_mod_eq and l2n_DIGIT. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "l2n_2_neg",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "l2n_2_neg",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture l2n_2_neg_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(ls). EVERY ($> 2) ls \u21d2 l2n 2 (MAP (\u03bbx. 1 \u2212 x) ls) = 2 ** LENGTH ls \u2212 SUC (l2n 2 ls). Lean l2n_2_neg keeps the binder order ls with the EVERY premise as one hypothesis, renders EVERY ($> 2) ls as \u2200 x \u2208 ls, x < 2, MAP as List.map, the truncated subtraction 1 \u2212 x as 1 - x, 2 ** LENGTH ls as 2 ^ ls.length, and SUC as + 1. The proof is a list induction using l2n_lt and Nat.mul_sub. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
   "hol_name": "l2n_lt",
   "lean_path": "Flapjack/Misc/Numposrep.lean",
   "lean_name": "l2n_lt",
