@@ -285,4 +285,22 @@ theorem collateAux_greater (f : HolChar → HolChar → Ordering) (s1 s2 : MlStr
       Flapjack.Basis.Pure.MlList.collate f ((explode s1).drop n) ((explode s2).drop n) :=
   collateAux_gt f s1 s2 n len hlen hgt
 
+/-- Original `compare_aux_equal` (a `[local]` theorem): a comparison that
+returns `Equal` must have started from `Equal`. -/
+@[hol "cakeml/basis/pure/mlstringScript.sml" "compare_aux_equal"]
+theorem compareAux_equal {s1 s2 : MlString} (ord : Ordering) (start len : Nat)
+    (h : compareAux s1 s2 ord start len = .eq) : ord = .eq := by
+  induction len generalizing start ord with
+  | zero =>
+    simp [compareAux] at h
+    exact h
+  | succ n ih =>
+    rw [compareAux] at h
+    simp only [Nat.succ_ne_zero, if_false] at h
+    split at h
+    · exact absurd h (by simp)
+    · split at h
+      · exact absurd h (by simp)
+      · exact ih ord (start + 1) h
+
 end Flapjack.Basis.Pure.MlString.Order

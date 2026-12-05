@@ -29,3 +29,8 @@ val _ = print_term (Parse.Term `!f s1 s2 n len.
     collate_aux f s1 s2 Greater n len =
     mllist$collate f (DROP n (explode s1)) (DROP n (explode s2))`);
 val _ = print "\n";
+
+val _ = print "compare_aux_equal_typed=";
+val _ = print_term (Parse.Term `!s1 s2 ord_in start len.
+    (compare_aux s1 s2 ord_in start len = EQUAL) ==> (ord_in = EQUAL)`);
+val _ = print "\n";
