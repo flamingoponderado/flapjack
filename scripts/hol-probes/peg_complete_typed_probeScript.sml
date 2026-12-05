@@ -63,3 +63,7 @@ val _ = show_term "option_case_eq_typed"
 val _ = show_term "merge_list_locs_HDLAST_typed"
   (Parse.Term `!(t :locs list) (h :locs).
      merge_list_locs (h::t) = merge_locs h (LAST (h::t))`);
+val _ = show_term "FLAT_EQ_CONS_typed"
+  (Parse.Term `!(ll :'a list list) (h :'a) (t :'a list).
+     FLAT ll = h::t <=>
+     (?p t0 s. ll = p ++ [h::t0] ++ s /\ EVERY ((=) []) p /\ FLAT (t0::s) = t)`);

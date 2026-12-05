@@ -197,4 +197,56 @@ theorem mergeListLocsHDLAST :
       rw [ih h]
       rw [holLastCons.2 h z zs, holLastCons.2 h y (z :: zs), holLastCons.2 y z zs]
 
+/-- Original `FLAT_EQ_CONS` (source-local): a flattened list of lists is a cons
+    exactly when the list is a prefix of empty lists, then a list starting with
+    the head, then a suffix whose flattening is the tail. HOL's `FLAT` is
+    rendered by `List.flatten` and `EVERY ((=) [])` by `List.all`. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "FLAT_EQ_CONS"]
+theorem flatEqCons {α : Type} :
+    ∀ (ll : List (List α)) (h : α) (t : List α),
+      List.flatten ll = h :: t ↔
+        ∃ p t0 s, ll = p ++ [h :: t0] ++ s ∧ p.all (fun l => l = []) = true ∧
+          List.flatten (t0 :: s) = t := by
+  intro ll
+  induction ll with
+  | nil =>
+    intro h t
+    simp
+  | cons l0 ll' ih =>
+    intro h t
+    rw [List.flatten_cons]
+    constructor
+    · intro hf
+      cases l0 with
+      | nil =>
+        simp only [List.nil_append] at hf
+        obtain ⟨p, t0, s, hll, hp, hfl⟩ := ih h t |>.mp hf
+        exact ⟨[] :: p, t0, s, by simp [hll], by simp [hp], hfl⟩
+      | cons a l0' =>
+        simp only [List.cons_append, List.cons.injEq] at hf
+        obtain ⟨ha, ht⟩ := hf
+        have hcons : (a :: l0') :: ll' = [] ++ [h :: l0'] ++ ll' := by
+          rw [ha]
+          simp
+        have hfl : List.flatten (l0' :: ll') = t := by
+          rw [← ht]
+          rfl
+        exact ⟨[], l0', ll', hcons, by simp, hfl⟩
+    · rintro ⟨p, t0, s, hll, hp, hfl⟩
+      cases p with
+      | nil =>
+        simp only [List.nil_append] at hll hp
+        injection hll with hl0 hrest
+        subst hl0 hrest
+        rw [← hfl]
+        rfl
+      | cons q p' =>
+        simp only [List.cons_append, List.all_cons, Bool.and_eq_true] at hll hp
+        injection hll with hl0 hrest
+        have hqnil : q = [] := by simpa using hp.1
+        subst hl0 hrest
+        rw [hqnil]
+        simp only [List.nil_append]
+        exact ih h t |>.mpr ⟨p', t0, s, rfl, hp.2, hfl⟩
+
 end Flapjack.CakeParser

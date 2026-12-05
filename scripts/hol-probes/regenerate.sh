@@ -13535,6 +13535,6 @@ run_probe peg_complete_typed_probeScript.sml peg_complete_typed_probe.out \
   FST_EQ_typed FST_IN_typed FST_NOTIN_typed disjImpI_typed elim_det_typed pmap_EQ_typed \
   leftLoc_def_typed rightLoc_def_typed merge_locs_LR_typed leftLoc_merge_locs_typed \
   rightLoc_merge_locs_typed list_case_lemma_typed option_case_eq_typed \
-  merge_list_locs_HDLAST_typed \
+  merge_list_locs_HDLAST_typed FLAT_EQ_CONS_typed \
   "$cake_dir/compiler/parsing/proofs/pegCompleteScript.sml" \
   "$cake_dir/compiler/parsing/proofs"

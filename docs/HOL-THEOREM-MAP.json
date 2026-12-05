@@ -141618,6 +141618,14 @@
   "reviewer": "Source comparison with the typed capture merge_list_locs_HDLAST_typed (scripts/hol-probes/peg_complete_typed_probe.out): \u2200(t :locs list) (h :locs). merge_list_locs (h::t) = merge_locs h (LAST (h::t)). The capture keeps HOL's shape: the free t precedes the universal h. Lean keeps that binder order, renders merge_list_locs as mergeListLocs, merge_locs as mergeLocs and HOL's total LAST as the reviewed holLast, which needs the Nonempty Locs instance added above (HOL types are always inhabited; Locs is a concrete type, not a binder, so no total_function_inhabitants qualifier applies). The proof inducts on t with h quantified inside, then cases on the tail: the singleton branch uses mergeLocs h h = h and the longer branch rewrites mergeListLocs' fourth clause, the induction hypothesis and holLastCons. HOL does the same with Induct_on t, simp and Cases_on t."
 },
 {
+  "hol_path": "cakeml/compiler/parsing/proofs/pegCompleteScript.sml",
+  "hol_name": "FLAT_EQ_CONS",
+  "lean_path": "Flapjack/CakeParser/PegComplete.lean",
+  "lean_name": "flatEqCons",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture FLAT_EQ_CONS_typed (scripts/hol-probes/peg_complete_typed_probe.out): \u2200(ll :\u03b1 list list) (h :\u03b1) (t :\u03b1 list). FLAT ll = h::t \u21d4 \u2208(p :\u03b1 list list) (t0 :\u03b1 list) (s :\u03b1 list list). ll = p ++ [h::t0] ++ s \u2227 EVERY ($= []) p \u2227 FLAT (t0::s) = t. Lean keeps HOL's binder order ll, h, t and the single type variable \u03b1, renders FLAT as List.flatten and EVERY ($= []) as `p.all (fun l => l = []) = true`. The proof inducts on ll as HOL does, then splits on the head list: the empty head uses the induction hypothesis and prefixes an extra empty list, the cons head takes p = [], t0 = the tail and s = ll'; the reverse direction splits the prefix on whether its head is empty. About 2.3x the 18-line HOL script because the prefix and cons case splits are explicit rather than `simp`-collapsed."
+},
+{
   "hol_path": "cakeml/basis/pure/mlintScript.sml",
   "hol_name": "fromChar_unsafe_thm",
   "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
