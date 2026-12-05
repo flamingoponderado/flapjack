@@ -5072,6 +5072,7 @@ run_probe mlstring_local_typed_probeScript.sml mlstring_local_typed_probe.out \
   transitive_mlstring_lt_typed irreflexive_mlstring_lt_typed trichotomous_mlstring_lt_typed \
   take_prefix_typed string_lt_remove_take_typed string_lt_take_mono_typed \
   string_prefix_le_typed compare_aux_spec_typed compare_aux_refl_typed \
+  isprefix_thm_aux_typed \
   "$cake_dir/basis/pure/mlstringScript.sml" "$cake_dir/basis/pure"
 
 run_probe mlstring_tokens_typed_probeScript.sml mlstring_tokens_typed_probe.out \

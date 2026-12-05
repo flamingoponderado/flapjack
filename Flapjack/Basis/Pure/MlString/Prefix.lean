@@ -116,6 +116,26 @@ theorem isStringThere_SEG (i1 i2 : Nat) (s1 s2 : List HolChar) (n : Nat)
       intro h
       exact heq h.1
 
+/-- Original `isprefix_thm_aux` (a `[local]` theorem): the auxiliary scan over
+`xs ++ ys` against `xs ++ zs` succeeds exactly when `ys` is a prefix of `zs`. -/
+@[hol "cakeml/basis/pure/mlstringScript.sml" "isprefix_thm_aux"]
+theorem isStringThereAux_append (ys xs zs : List HolChar) (h : ys.length ≤ zs.length) :
+    (isStringThereAux (.implode (xs ++ ys)) (.implode (xs ++ zs))
+        xs.length xs.length ys.length = true ↔ ys <+: zs) := by
+  have hlen : xs.length + ys.length ≤ (xs ++ ys).length ∧
+      xs.length + ys.length ≤ (xs ++ zs).length := by
+    simp only [List.length_append]
+    omega
+  rw [isStringThere_SEG xs.length xs.length (xs ++ ys) (xs ++ zs) ys.length hlen]
+  rw [List.drop_left, List.drop_left, List.take_length]
+  constructor
+  · intro hys
+    rw [hys]
+    exact List.take_prefix ys.length zs
+  · intro hp
+    obtain ⟨t, ht⟩ := hp
+    rw [← ht, List.take_left]
+
 /-- Original `isSubstring_aux_lemma`: a successful scan finds an occurrence. -/
 @[hol "cakeml/basis/pure/mlstringScript.sml" "isSubstring_aux_lemma"]
 theorem isSubstringAux_iff (i len : Nat) (s1 s2 : MlString) (lens1 : Nat)
