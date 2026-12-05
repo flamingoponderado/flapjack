@@ -853,4 +853,58 @@ theorem fromString_unsafe_thm (str : List HolChar)
       rw [hkey2]
       simp [hhead]
 
+/-- Original `fromChars_range_IS_SOME_IFF`: the bounded checked parser succeeds
+    exactly on decimal digits. The proof follows HOL's `Induct_on y`; the explicit
+    index/bound bookkeeping and the two `fromChar` cases make it about 4x the
+    10-line HOL script (HOL collapses them with `fs[IS_SOME_EXISTS]`/`DNF_ss`). -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "fromChars_range_IS_SOME_IFF"]
+theorem fromChars_range_IS_SOME_IFF (s : MlString) (x y : Nat)
+    (h : x + y ≤ strlen s) :
+    (fromCharsRange x y s).isSome = true ↔
+      ((s.explode.drop x).take y).all holIsDigit = true := by
+  induction y generalizing x with
+  | zero =>
+    rw [fromCharsRange]
+    simp
+  | succ y ih =>
+    have hidx : x + y < s.explode.length := by
+      rw [← strlen_eq_explode_length]
+      omega
+    have htake_len : y < (s.explode.drop x).length := by
+      rw [List.length_drop]
+      omega
+    have htake : (s.explode.drop x).take (y + 1) =
+        (s.explode.drop x).take y ++ [(s.explode.drop x)[y]] :=
+      List.take_succ_eq_append_getElem htake_len
+    have hget : (s.explode.drop x)[y] = s.explode[x + y] :=
+      List.getElem_drop (h := htake_len)
+    have hstrsub : strsub s (x + y) = s.explode[x + y] := by
+      rw [strsub]
+      exact holEl_eq_getElem (x + y) s.explode hidx
+    have hih := ih x (by omega)
+    rw [fromCharsRange]
+    cases hF : fromCharsRange x y s with
+    | none =>
+      have h2 : ((s.explode.drop x).take y).all holIsDigit = false := by
+        rw [hF] at hih
+        simpa using hih
+      rw [htake, List.all_append, h2]
+      simp [Option.map_none]
+    | some a =>
+      have h2 : ((s.explode.drop x).take y).all holIsDigit = true := by
+        rw [hF] at hih
+        simpa using hih
+      have hdigit : holIsDigit s.explode[x + y] =
+          (fromChar (strsub s (x + y))).isSome := by
+        rw [← hstrsub]
+        have hh := fromChar_IS_SOME_IFF (strsub s (x + y))
+        cases hd : fromChar (strsub s (x + y)) with
+        | none => simpa [hd] using hh.symm
+        | some b => simpa [hd] using hh.symm
+      rw [htake, List.all_append, hget]
+      simp only [List.all_cons, List.all_nil, Bool.and_true, h2, hdigit]
+      cases hd : fromChar (strsub s (x + y)) with
+      | none => simp
+      | some b => simp
+
 end Flapjack.Basis.Pure.MlInt

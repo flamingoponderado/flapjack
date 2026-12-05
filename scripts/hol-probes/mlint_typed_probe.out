@@ -41,4 +41,5 @@ fromChars_range_unsafe_split_typed=∀(m :num) (n :num) (s :mlstring). m ≠ (0 
 fromChars_range_unsafe_eq_typed=∀(n :num) (s :mlstring). n ≤ strlen s ⇒ fromChars_unsafe n s = fromChars_range_unsafe (0 :num) n s
 fromString_unsafe_thm_typed=∀(str :string). (HD str ≠ #"~" ⇒ EVERY isDigit str) ∧ (HD str = #"~" ⇒ EVERY isDigit (DROP (1 :num) str)) ⇒ fromString_unsafe (implode str) = if HD str = #"~" then -((&toNum (DROP (1 :num) str)) :int) else ((&toNum str) :int)
 fromChar_IS_SOME_IFF_typed=IS_SOME (fromChar (c :char)) ⇔ isDigit c
+fromChars_range_IS_SOME_IFF_typed=∀(s :mlstring) (x :num) (y :num). x + y ≤ strlen s ⇒ (IS_SOME (fromChars_range x y s) ⇔ EVERY isDigit (TAKE y (DROP x (explode s))))
 fromChars_range_eq_unsafe_typed=∀(str :string) (l :num) (r :num). EVERY isDigit str ∧ l + r ≤ STRLEN str ⇒ fromChars_range l r (implode str) = SOME (fromChars_range_unsafe l r (implode str))

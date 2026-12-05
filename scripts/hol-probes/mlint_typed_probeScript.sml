@@ -64,4 +64,5 @@ val _ = emit "fromChars_range_unsafe_split_typed" "fromChars_range_unsafe_split"
 val _ = emit "fromChars_range_unsafe_eq_typed" "fromChars_range_unsafe_eq";
 val _ = emit "fromString_unsafe_thm_typed" "fromString_unsafe_thm";
 val _ = emit "fromChar_IS_SOME_IFF_typed" "fromChar_IS_SOME_IFF";
+val _ = emit "fromChars_range_IS_SOME_IFF_typed" "fromChars_range_IS_SOME_IFF";
 val _ = emit "fromChars_range_eq_unsafe_typed" "fromChars_range_eq_unsafe";

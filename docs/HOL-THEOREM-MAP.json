@@ -141426,6 +141426,14 @@
 },
 {
   "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "fromChars_range_IS_SOME_IFF",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "fromChars_range_IS_SOME_IFF",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture fromChars_range_IS_SOME_IFF_typed (scripts/hol-probes/mlint_typed_probe.out): \u2200(s :mlstring) (x :num) (y :num). x + y \u2264 strlen s \u21d2 (IS_SOME (fromChars_range x y s) \u21d4 EVERY isDigit (TAKE y (DROP x (explode s)))). Lean keeps the binder order s, x, y and the single bound premise as ONE hypothesis, rendering IS_SOME as Option.isSome = true, EVERY as List.all ... = true, TAKE/DROP as List.take/List.drop and isDigit as the reviewed holIsDigit. The proof follows HOL's Induct_on y with explicit index bookkeeping (List.take_succ_eq_append_getElem, List.getElem_drop, strsub = holEl) and two fromChar cases; about 4x the 10-line HOL script because HOL's fs[IS_SOME_EXISTS, PULL_EXISTS, EQ_IMP_THM, DNF_ss] automation hides the existential and digit split. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
   "hol_name": "fromChar_unsafe_thm",
   "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
   "lean_name": "fromChar_unsafe_thm",
