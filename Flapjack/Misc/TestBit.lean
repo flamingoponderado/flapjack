@@ -20,6 +20,11 @@ of `n` (least significant bit is bit 0). -/
 @[hol "HOL/src/num/extra_theories/bitScript.sml" "BIT_def"]
 def holBit (b n : Nat) : Bool := n.testBit b
 
+/-- Original `NOT_BIT_GT_TWOEXP`: a number below `2 ^ i` has no set bit `i`. -/
+@[hol "HOL/src/num/extra_theories/bitScript.sml" "NOT_BIT_GT_TWOEXP"]
+theorem notBitGtTwoExp (i n : Nat) (bound : n < 2 ^ i) : holBit i n = false :=
+  Nat.testBit_eq_false_of_lt bound
+
 /-- Original `BIT_11`: two bit functions agree exactly when the numbers do. -/
 @[hol "cakeml/misc/miscScript.sml" "BIT_11"]
 theorem holBit_fn_eq (n m : Nat) : (holBit n = holBit m) ↔ n = m := by

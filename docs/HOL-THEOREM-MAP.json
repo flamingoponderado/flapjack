@@ -152483,5 +152483,37 @@
   "lean_name": "toBvl_domain",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with the typed capture domain_bvi_to_bvl_code_typed (scripts/hol-probes/bvi_state_conversion_typed_probe.out): (domain (bvi_to_bvl (s :(α, β) state)).code :num -> bool) = (domain s.code :num -> bool). Lean toBvl_domain keeps the binder s and states sptDomain (toBvl s).code = sptDomain s.code, rendering HOL's domain by sptDomain; the proof is sptDomain_sptMap, the same map-domain fact HOL's domain_map gives. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "num_from_bin_list_def",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "numFromBinList",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture num_from_bin_list_def_typed (scripts/hol-probes/misc_typed_probe.out): num_from_bin_list = l2n (2 :num) ∘ (REVERSE :num list -> num list). Lean numFromBinList eta-expands HOL's composition to fun l => holL2n 2 (List.reverse l), the same rendering the other ports use for a point-free definition; l2n is the tagged holL2n. No qualifier applies: no finite maps, words, or inhabitancy instances."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "l2n_lt",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "l2n_lt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture l2n_lt_typed (scripts/hol-probes/misc_typed_probe.out): ∀(l :num list) (b :num). (0 :num) < b ⇒ l2n b l < b ** LENGTH l. Lean l2n_lt keeps the binder order l, b, the positivity premise as one hypothesis, renders l2n by holL2n, b ** LENGTH l by b ^ l.length, and concludes the same strict bound. The proof follows HOL's list induction: the digit is reduced modulo b and the tail is bounded by the induction hypothesis. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/num/extra_theories/bitScript.sml",
+  "hol_name": "NOT_BIT_GT_TWOEXP",
+  "lean_path": "Flapjack/Misc/TestBit.lean",
+  "lean_name": "notBitGtTwoExp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture NOT_BIT_GT_TWOEXP_typed (scripts/hol-probes/misc_typed_probe.out): ∀(i :num) (n :num). n < (2 :num) ** i ⇒ ¬BIT i n. Lean notBitGtTwoExp keeps the capture's binder order i, n, renders BIT by holBit (Nat.testBit) and 2 ** i by 2 ^ i; the proof is Nat.testBit_eq_false_of_lt. No other statement difference."
+},
+{
+  "hol_path": "cakeml/misc/miscScript.sml",
+  "hol_name": "BIT_num_from_bin_list_leading",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "bitNumFromBinListLeading",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture BIT_num_from_bin_list_leading_typed (scripts/hol-probes/misc_typed_probe.out): ∀(l :num list) (x :num). EVERY ($> (2 :num)) l ∧ LENGTH l ≤ x ⇒ ¬BIT x (num_from_bin_list l). Lean bitNumFromBinListLeading keeps the binder order l, x, states HOL's conjunction premise as ONE hypothesis, renders EVERY ($> 2) l as ∀ y ∈ l, y < 2, LENGTH by length, BIT by holBit and num_from_bin_list by the tagged numFromBinList. HOL keeps the EVERY premise although its proof does not use it; the Lean statement keeps it too. The proof bounds the decoded list by 2 ^ length (l2n_lt), extends to 2 ^ x (length ≤ x) and applies Nat.testBit_eq_false_of_lt, as HOL's NOT_BIT_GT_TWOEXP route does. No other statement difference."
 }
 ]

@@ -178,6 +178,10 @@ TotOrd_sum_typed=TotOrd (c1 :α -> α -> ordering) ∧ TotOrd (c2 :β -> β -> o
 TotOrd_num_cmp_typed=TotOrd num_cmp
 num_cmp_thm_typed=num_cmp (n1 :num) (n2 :num) = if n1 < n2 then Less else if n2 < n1 then Greater else Equal
 num_cmp_def_typed=∀(n1 :num) (n2 :num). num_cmp n1 n2 = if n1 = n2 then Equal else if n1 < n2 then Less else Greater
+num_from_bin_list_def_typed=num_from_bin_list = l2n (2 :num) ∘ (REVERSE :num list -> num list)
+l2n_lt_typed=∀(l :num list) (b :num). (0 :num) < b ⇒ l2n b l < b ** LENGTH l
+NOT_BIT_GT_TWOEXP_typed=∀(i :num) (n :num). n < (2 :num) ** i ⇒ ¬BIT i n
+BIT_num_from_bin_list_leading_typed=∀(l :num list) (x :num). EVERY ($> (2 :num)) l ∧ LENGTH l ≤ x ⇒ ¬BIT x (num_from_bin_list l)
 every_shim_typed=∀(l :(α # β) list) (P :β -> bool). EVERY (λ((x :α),(y :β)). P y) l ⇔ EVERY P (MAP (SND :α # β -> β) l)
 every_shim2_typed=∀(l :(α # β) list) (P :α -> bool) (Q :β -> bool). EVERY (λ((x :α),(y :β)). P x ∧ Q y) l ⇔ EVERY (λ(x :α # β). P (FST x)) l ∧ EVERY (λ(x :α # β). Q (SND x)) l
 MEM_ZIP2_typed=∀(l1 :α list) (l2 :β list) (x :α # β). MEM x (ZIP (l1,l2)) ⇒ ∃(n :num). n < LENGTH l1 ∧ n < LENGTH l2 ∧ x = (l1❲n❳,l2❲n❳)

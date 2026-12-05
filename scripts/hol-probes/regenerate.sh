@@ -10945,6 +10945,8 @@ run_probe misc_typed_probeScript.sml misc_typed_probe.out \
   SmartAppend_thm_typed SmartAppend_Nil_typed tlookup_id_typed tlookup_bij_suff_typed tlookup_bij_iff_typed INJ_has_fmap_linv_typed has_fmap_linv_inj_typed fmap_linv_def_typed \
   fmap_linv_FAPPLY_typed FUN_FMAP_FAPPLY_FEMPTY_FAPPLY_typed \
   TotOrd_sum_typed TotOrd_num_cmp_typed num_cmp_thm_typed num_cmp_def_typed \
+  num_from_bin_list_def_typed l2n_lt_typed NOT_BIT_GT_TWOEXP_typed \
+  BIT_num_from_bin_list_leading_typed \
   every_shim_typed every_shim2_typed MEM_ZIP2_typed \
   insert_atI_CONS_typed insert_atI_app_typed LESS_EQ_LENGTH_typed LESS_LENGTH_typed \
   LIST_REL_MEM_typed LIST_REL_MAP_FILTER_NEQ_typed alist_insert_ALL_DISTINCT_typed \
