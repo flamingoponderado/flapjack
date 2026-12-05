@@ -192,7 +192,6 @@ def readStringHOL : List HolChar → List HolChar → Locn →
 termination_by str _ _ => str.length
 decreasing_by
   all_goals simp_wf
-  all_goals try simp only [List.length_drop]
   all_goals omega
 
 /-- HOL `read_string_thm` (`lexer_funScript.sml:130`): `read_string` leaves at

@@ -61,9 +61,12 @@ theorem dfnBEQ (rs1 rs2 : BitVec 5) (offs : BitVec 12) (s : riscv_state)
            else s.c_NextFetch s.procID) s.c_NextFetch } := by
   simp only [«dfn'BEQ», in32BitMode, curArch, architecture, MCSR]
   have hcases : ∀ b : BitVec 2, b = 0 ∨ b = 1 ∨ b = 2 ∨ b = 3 := by decide
-  rcases hcases (s.c_MCSR s.procID).mcpuid.ArchBase with h | h | h | h <;>
-    simp_all [branchOperand, branchTo, «write'NextFetch», GPR, gpr, beq_iff_eq, holWordExtract, ite_holUpdate] <;>
-    by_cases hr1 : rs1 = 0 <;> by_cases hr2 : rs2 = 0 <;> simp_all
+  rcases hcases (s.c_MCSR s.procID).mcpuid.ArchBase with h | h | h | h
+  all_goals simp_all [branchOperand, branchTo, «write'NextFetch», GPR, gpr,
+    beq_iff_eq, holWordExtract, ite_holUpdate]
+  all_goals by_cases hr1 : rs1 = 0
+  all_goals by_cases hr2 : rs2 = 0
+  all_goals simp_all
 
 @[hol "HOL/examples/l3-machine-code/riscv/step/riscv_stepScript.sml" "BNE"]
 theorem dfnBNE (rs1 rs2 : BitVec 5) (offs : BitVec 12) (s : riscv_state)
@@ -76,9 +79,12 @@ theorem dfnBNE (rs1 rs2 : BitVec 5) (offs : BitVec 12) (s : riscv_state)
            else s.c_NextFetch s.procID) s.c_NextFetch } := by
   simp only [«dfn'BNE», in32BitMode, curArch, architecture, MCSR]
   have hcases : ∀ b : BitVec 2, b = 0 ∨ b = 1 ∨ b = 2 ∨ b = 3 := by decide
-  rcases hcases (s.c_MCSR s.procID).mcpuid.ArchBase with h | h | h | h <;>
-    simp_all [branchOperand, branchTo, «write'NextFetch», GPR, gpr, beq_iff_eq, holWordExtract, ite_holUpdate_not] <;>
-    by_cases hr1 : rs1 = 0 <;> by_cases hr2 : rs2 = 0 <;> simp_all
+  rcases hcases (s.c_MCSR s.procID).mcpuid.ArchBase with h | h | h | h
+  all_goals simp_all [branchOperand, branchTo, «write'NextFetch», GPR, gpr,
+    beq_iff_eq, holWordExtract, ite_holUpdate_not]
+  all_goals by_cases hr1 : rs1 = 0
+  all_goals by_cases hr2 : rs2 = 0
+  all_goals simp_all
 
 @[hol "HOL/examples/l3-machine-code/riscv/step/riscv_stepScript.sml" "BLT"]
 theorem dfnBLT (rs1 rs2 : BitVec 5) (offs : BitVec 12) (s : riscv_state)
@@ -91,9 +97,12 @@ theorem dfnBLT (rs1 rs2 : BitVec 5) (offs : BitVec 12) (s : riscv_state)
            else s.c_NextFetch s.procID) s.c_NextFetch } := by
   simp only [«dfn'BLT», in32BitMode, curArch, architecture, MCSR]
   have hcases : ∀ b : BitVec 2, b = 0 ∨ b = 1 ∨ b = 2 ∨ b = 3 := by decide
-  rcases hcases (s.c_MCSR s.procID).mcpuid.ArchBase with h | h | h | h <;>
-    simp_all [branchOperand, branchTo, «write'NextFetch», GPR, gpr, beq_iff_eq, holWordExtract, ite_holUpdate] <;>
-    by_cases hr1 : rs1 = 0 <;> by_cases hr2 : rs2 = 0 <;> simp_all
+  rcases hcases (s.c_MCSR s.procID).mcpuid.ArchBase with h | h | h | h
+  all_goals simp_all [branchOperand, branchTo, «write'NextFetch», GPR, gpr,
+    beq_iff_eq, holWordExtract, ite_holUpdate]
+  all_goals by_cases hr1 : rs1 = 0
+  all_goals by_cases hr2 : rs2 = 0
+  all_goals simp_all
 
 @[hol "HOL/examples/l3-machine-code/riscv/step/riscv_stepScript.sml" "BLTU"]
 theorem dfnBLTU (rs1 rs2 : BitVec 5) (offs : BitVec 12) (s : riscv_state)
@@ -106,9 +115,12 @@ theorem dfnBLTU (rs1 rs2 : BitVec 5) (offs : BitVec 12) (s : riscv_state)
            else s.c_NextFetch s.procID) s.c_NextFetch } := by
   simp only [«dfn'BLTU», in32BitMode, curArch, architecture, MCSR]
   have hcases : ∀ b : BitVec 2, b = 0 ∨ b = 1 ∨ b = 2 ∨ b = 3 := by decide
-  rcases hcases (s.c_MCSR s.procID).mcpuid.ArchBase with h | h | h | h <;>
-    simp_all [branchOperand, branchTo, «write'NextFetch», GPR, gpr, beq_iff_eq, holWordExtract, ite_holUpdate] <;>
-    by_cases hr1 : rs1 = 0 <;> by_cases hr2 : rs2 = 0 <;> simp_all
+  rcases hcases (s.c_MCSR s.procID).mcpuid.ArchBase with h | h | h | h
+  all_goals simp_all [branchOperand, branchTo, «write'NextFetch», GPR, gpr,
+    beq_iff_eq, holWordExtract, ite_holUpdate]
+  all_goals by_cases hr1 : rs1 = 0
+  all_goals by_cases hr2 : rs2 = 0
+  all_goals simp_all
 
 @[hol "HOL/examples/l3-machine-code/riscv/step/riscv_stepScript.sml" "BGE"]
 theorem dfnBGE (rs1 rs2 : BitVec 5) (offs : BitVec 12) (s : riscv_state)
@@ -121,9 +133,12 @@ theorem dfnBGE (rs1 rs2 : BitVec 5) (offs : BitVec 12) (s : riscv_state)
            else s.c_NextFetch s.procID) s.c_NextFetch } := by
   simp only [«dfn'BGE», in32BitMode, curArch, architecture, MCSR]
   have hcases : ∀ b : BitVec 2, b = 0 ∨ b = 1 ∨ b = 2 ∨ b = 3 := by decide
-  rcases hcases (s.c_MCSR s.procID).mcpuid.ArchBase with h | h | h | h <;>
-    simp_all [branchOperand, branchTo, «write'NextFetch», GPR, gpr, beq_iff_eq, holWordExtract, ite_holUpdate] <;>
-    by_cases hr1 : rs1 = 0 <;> by_cases hr2 : rs2 = 0 <;> simp_all
+  rcases hcases (s.c_MCSR s.procID).mcpuid.ArchBase with h | h | h | h
+  all_goals simp_all [branchOperand, branchTo, «write'NextFetch», GPR, gpr,
+    beq_iff_eq, holWordExtract, ite_holUpdate]
+  all_goals by_cases hr1 : rs1 = 0
+  all_goals by_cases hr2 : rs2 = 0
+  all_goals simp_all
 
 @[hol "HOL/examples/l3-machine-code/riscv/step/riscv_stepScript.sml" "BGEU"]
 theorem dfnBGEU (rs1 rs2 : BitVec 5) (offs : BitVec 12) (s : riscv_state)
@@ -136,8 +151,11 @@ theorem dfnBGEU (rs1 rs2 : BitVec 5) (offs : BitVec 12) (s : riscv_state)
            else s.c_NextFetch s.procID) s.c_NextFetch } := by
   simp only [«dfn'BGEU», in32BitMode, curArch, architecture, MCSR]
   have hcases : ∀ b : BitVec 2, b = 0 ∨ b = 1 ∨ b = 2 ∨ b = 3 := by decide
-  rcases hcases (s.c_MCSR s.procID).mcpuid.ArchBase with h | h | h | h <;>
-    simp_all [branchOperand, branchTo, «write'NextFetch», GPR, gpr, beq_iff_eq, holWordExtract, ite_holUpdate] <;>
-    by_cases hr1 : rs1 = 0 <;> by_cases hr2 : rs2 = 0 <;> simp_all
+  rcases hcases (s.c_MCSR s.procID).mcpuid.ArchBase with h | h | h | h
+  all_goals simp_all [branchOperand, branchTo, «write'NextFetch», GPR, gpr,
+    beq_iff_eq, holWordExtract, ite_holUpdate]
+  all_goals by_cases hr1 : rs1 = 0
+  all_goals by_cases hr2 : rs2 = 0
+  all_goals simp_all
 
 end Flapjack.RiscV.L3.Step

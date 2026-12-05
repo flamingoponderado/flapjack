@@ -103,10 +103,12 @@ theorem dfnDIVU (rd rs1 rs2 : BitVec 5) (s : riscv_state)
           (s.c_gpr s.procID)) s.c_gpr } := by
   simp only [«dfn'DIVU»]
   have hcases : ∀ b : BitVec 2, b = 0 ∨ b = 1 ∨ b = 2 ∨ b = 3 := by decide
-  rcases hcases (s.c_MCSR s.procID).mcpuid.ArchBase with h | h | h | h <;>
-    simp_all [in32BitMode, curArch, architecture, MCSR, GPR, gpr,
-      ne_eq, «write'GPR», «write'gpr», holWordExtract, ite_holUpdate_gpr] <;>
-    by_cases h1 : rs1 = 0 <;> by_cases h2 : rs2 = 0 <;> simp_all
+  rcases hcases (s.c_MCSR s.procID).mcpuid.ArchBase with h | h | h | h
+  all_goals simp_all [in32BitMode, curArch, architecture, MCSR, GPR, gpr,
+    ne_eq, «write'GPR», «write'gpr», holWordExtract, ite_holUpdate_gpr]
+  all_goals by_cases h1 : rs1 = 0
+  all_goals by_cases h2 : rs2 = 0
+  all_goals simp_all
 
 @[hol "HOL/examples/l3-machine-code/riscv/step/riscv_stepScript.sml" "DIVU_NOP"]
 theorem dfnDIVUNop (rd rs1 rs2 : BitVec 5) (s : riscv_state)
