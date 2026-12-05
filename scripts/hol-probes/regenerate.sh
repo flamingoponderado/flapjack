@@ -3638,7 +3638,7 @@ run_probe mlint_typed_probeScript.sml mlint_typed_probe.out \
   fromChar_unsafe_def_typed fromChar_def_typed fromChars_range_unsafe_def_typed \
   fromChars_range_def_typed fromChars_unsafe_def_typed fromChars_def_typed \
   fromString_unsafe_def_typed fromString_def_typed fromNatString_def_typed \
-  int_cmp_def_typed num_gcd_def_typed int_gcd_def_typed toChar_HEX_typed \
+  int_cmp_def_typed num_gcd_def_typed int_gcd_def_typed toChar_HEX_typed num_gcd_eq_gcd_typed fromChar_eq_unsafe_typed \
   "$cake_dir/basis/pure/mlintScript.sml" "$cake_dir/basis/pure"
 
 run_probe mlstring_split_probeScript.sml mlstring_split_probe.out \

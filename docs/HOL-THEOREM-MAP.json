@@ -141282,6 +141282,22 @@
   },
 {
   "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "fromChar_eq_unsafe",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "fromChar_eq_unsafe",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture fromChar_eq_unsafe_typed (scripts/hol-probes/mlint_typed_probe.out): ∀(char :char). isDigit char ⇒ fromChar char = SOME (fromChar_unsafe char). Lean keeps the single binder and the single digit premise as one hypothesis, rendering HOL's Bool isDigit as holIsDigit c = true and SOME as some. The proof splits fromChar's ten digit cases and closes the fall-through with the 48..57 bounds, mirroring HOL's Cases_on + num_CONV script. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "num_gcd_eq_gcd",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "num_gcd_eq_gcd",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture num_gcd_eq_gcd_typed (scripts/hol-probes/mlint_typed_probe.out): num_gcd = gcd, a function equality with no binders. Lean proves the same equality against Lean's `Nat.gcd`, which has HOL's identical recursion `if m = 0 then n else gcd (n % m) m`, by `numGcd.induct` plus `Nat.gcd_zero_left` and `Nat.gcd_rec`; HOL's script uses `GCD_EFFICIENTLY` instead. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
   "hol_name": "add_lt_divisible_iff",
   "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
   "lean_name": "add_lt_divisible_iff",

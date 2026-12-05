@@ -165,6 +165,19 @@ def fromChar (c : HolChar) : Option Nat :=
   | 57 => some 9
   | _ => none
 
+/-- Original `fromChar_eq_unsafe`: on a decimal digit the checked parser agrees
+    with the unchecked one. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "fromChar_eq_unsafe"]
+theorem fromChar_eq_unsafe (c : HolChar) (h : holIsDigit c = true) :
+    fromChar c = some (fromCharUnsafe c) := by
+  have hd : 48 ≤ c.toNat ∧ c.toNat ≤ 57 := by
+    simpa [holIsDigit, Bool.and_eq_true] using h
+  obtain ⟨lo, hi⟩ := hd
+  unfold fromChar fromCharUnsafe
+  split
+  all_goals simp_all
+  omega
+
 /-- Original `fromChars_range_unsafe_def`: parse `n` unchecked digits starting
     at offset `l`. -/
 @[hol "cakeml/basis/pure/mlintScript.sml" "fromChars_range_unsafe_def"]
@@ -262,6 +275,16 @@ termination_by a _ => a
 decreasing_by
   have h : 0 < a := by omega
   exact Nat.mod_lt _ h
+
+/-- Original `num_gcd_eq_gcd`: Euclid's algorithm is Lean's `Nat.gcd`. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "num_gcd_eq_gcd"]
+theorem num_gcd_eq_gcd : numGcd = Nat.gcd := by
+  funext a b
+  induction a, b using numGcd.induct with
+  | case1 b => simp [numGcd, Nat.gcd_zero_left]
+  | case2 a b ha ih =>
+    rw [numGcd, if_neg ha, Nat.gcd_rec]
+    exact ih
 
 /-- Original `int_gcd_def`: gcd on the absolute values of two integers. -/
 @[hol "cakeml/basis/pure/mlintScript.sml" "int_gcd_def"]

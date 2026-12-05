@@ -45,3 +45,5 @@ val _ = emit "int_cmp_def_typed" "int_cmp_def";
 val _ = emit "num_gcd_def_typed" "num_gcd_def";
 val _ = emit "int_gcd_def_typed" "int_gcd_def";
 val _ = emit "toChar_HEX_typed" "toChar_HEX";
+val _ = emit "num_gcd_eq_gcd_typed" "num_gcd_eq_gcd";
+val _ = emit "fromChar_eq_unsafe_typed" "fromChar_eq_unsafe";
