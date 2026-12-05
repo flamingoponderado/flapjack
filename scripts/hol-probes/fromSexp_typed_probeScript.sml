@@ -410,4 +410,7 @@ val _ = emit_exported "typesexp_sexptype_typed" "typesexp_sexptype";
 val _ = emit_exported "isAlpha_isUpper_isLower_typed" "isAlpha_isUpper_isLower";
 val _ = emit_exported "isLower_isAlpha_typed" "isLower_isAlpha";
 val _ = emit_exported "sexplist_listsexp_imp_typed" "sexplist_listsexp_imp";
+val _ = emit_as "sexp_size_def_typed" (fetch_other ("simpleSexp", "sexp_size_def"));
+val _ = emit_as "sxMEM_def_typed" (fetch_other ("simpleSexp", "sxMEM_def"));
+val _ = emit_as "sxMEM_sizelt_typed" (fetch_other ("simpleSexp", "sxMEM_sizelt"));
 val _ = emit_exported "dstrip_sexp_size_typed" "dstrip_sexp_size";

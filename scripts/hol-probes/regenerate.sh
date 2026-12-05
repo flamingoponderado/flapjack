@@ -12426,6 +12426,7 @@ run_probe fromSexp_typed_probeScript.sml fromSexp_typed_probe.out \
   strip_sxcons_thm_typed dstrip_sexp_thm_typed \
   typesexp_sexptype_typed \
   isAlpha_isUpper_isLower_typed isLower_isAlpha_typed sexplist_listsexp_imp_typed \
+  sexp_size_def_typed sxMEM_def_typed sxMEM_sizelt_typed \
   dstrip_sexp_size_typed \
   "$cake_dir/compiler/parsing/fromSexpScript.sml" \
   "$cake_dir/compiler/parsing"

@@ -156,4 +156,7 @@ typesexp_sexptype_typed=∀(s :sexp) (t :ast_t). (sexptype s = SOME t ⇔ typese
 isAlpha_isUpper_isLower_typed=isAlpha (c :char) ⇒ (isUpper c ⇎ isLower c)
 isLower_isAlpha_typed=isLower (c :char) ⇒ isAlpha c
 sexplist_listsexp_imp_typed=sexplist (f :sexp -> α option) (listsexp (l1 :sexp list)) = SOME (l2 :α list) ⇒ ∀(n :num). n < LENGTH l1 ⇒ f l1❲n❳ = SOME l2❲n❳
+sexp_size_def_typed=(∀(a0 :sexp) (a1 :sexp). sexp_size ⟪a0 • a1⟫ = (1 :num) + (sexp_size a0 + sexp_size a1)) ∧ (∀(a :string). sexp_size (SX_SYM a) = (1 :num) + list_size char_size a) ∧ (∀(a :num). sexp_size ((&a) :sexp) = (1 :num) + a) ∧ ∀(a :string). sexp_size (SX_STR a) = (1 :num) + list_size char_size a
+sxMEM_def_typed=∀(e :sexp) (s :sexp). sxMEM e s ⇔ ∃(l :sexp list). strip_sxcons s = SOME l ∧ MEM e l
+sxMEM_sizelt_typed=∀(s1 :sexp) (s2 :sexp). sxMEM s1 s2 ⇒ sexp_size s1 < sexp_size s2
 dstrip_sexp_size_typed=∀(s :sexp) (sym :string) (args :sexp list). dstrip_sexp s = SOME (sym,args) ⇒ ∀(e :sexp). MEM e args ⇒ sexp_size e < sexp_size s

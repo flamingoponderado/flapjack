@@ -463,7 +463,9 @@ theorem decodePair_cong {α β : Type} (s1 s2 : Sexp) (p1 p1' : Sexp → Option 
   | num _ => simp [decodePair]
   | str _ => simp [decodePair]
 
-/-- HOL `simpleSexp$sxMEM`: the element occurs in the stripped list. -/
+/-- HOL `simpleSexp$sxMEM_def`: the element occurs in the stripped list,
+    rendered as HOL's boolean predicate (`sxMEM e s ⇔ ...`). -/
+@[hol "HOL/examples/formal-languages/context-free/simpleSexpScript.sml" "sxMEM_def"]
 def sxMem (e s : Sexp) : Bool :=
   match stripSxCons s with
   | some l => decide (e ∈ l)
@@ -532,5 +534,70 @@ theorem decodeList_listsexp_imp {α : Type} [Nonempty α] (f : Sexp → Option �
   rw [List.getElem?_eq_getElem hn, List.getElem?_eq_getElem hlen] at hget
   rw [holEl_eq_getElem n l1 hn, holEl_eq_getElem n l2 hlen]
   simpa using hget
+
+/-- HOL `simpleSexp$sexp_size_def`: one per constructor plus the payload size,
+    where `string_size` is the byte-list length (`list_size char_size`) and
+    `num_size` is the identity. -/
+@[hol "HOL/examples/formal-languages/context-free/simpleSexpScript.sml" "sexp_size_def"]
+def sexpSize : Sexp → Nat
+  | .cons head tail => 1 + (sexpSize head + sexpSize tail)
+  | .sym bytes => 1 + bytes.length
+  | .num value => 1 + value
+  | .str bytes => 1 + bytes.length
+
+/-- Original `sxMEM_sizelt`: a stripped element is strictly smaller than the
+    expression holding it. HOL's 7-line proof leans on `dsimp`/`res_tac`,
+    which collapse the induction and all four constructor cases; the Lean
+    proof is about 5x that length because each of those cases is explicit
+    here, which is the documented TOKENS-style relaxation. -/
+@[hol "HOL/examples/formal-languages/context-free/simpleSexpScript.sml" "sxMEM_sizelt"]
+theorem sxMem_sizeLt (s1 s2 : Sexp) (h : sxMem s1 s2 = true) :
+    sexpSize s1 < sexpSize s2 := by
+  induction s2 with
+  | cons hd tl _ihH ihT =>
+    rw [sxMem] at h
+    split at h
+    · rename_i l hsl
+      rw [stripSxCons, Option.map_eq_some_iff] at hsl
+      obtain ⟨l', ht, hl⟩ := hsl
+      rw [← hl] at h
+      have hmem : s1 ∈ hd :: l' := by simpa using h
+      rcases List.mem_cons.mp hmem with rfl | hmem
+      · rw [sexpSize]
+        omega
+      · have hm : sxMem s1 tl = true := by
+          simp [sxMem, ht, hmem]
+        have hlt := ihT hm
+        rw [sexpSize]
+        omega
+    · simp at h
+  | sym bytes =>
+    rw [sxMem] at h
+    split at h
+    · rename_i l hsl
+      rw [stripSxCons] at hsl
+      split at hsl
+      · simp_all
+      · simp at hsl
+    · simp at h
+  | num value =>
+    simp [sxMem, stripSxCons] at h
+  | str bytes =>
+    simp [sxMem, stripSxCons] at h
+
+/-- Original `dstrip_sexp_size`: every argument of a stripped constructor is
+    strictly smaller than the source expression. HOL inducts over all
+    expressions; here the constructor shape follows directly from
+    `stripConstructor_some`, so the argument size comes from `sxMem_sizeLt`. -/
+@[hol "cakeml/compiler/parsing/fromSexpScript.sml" "dstrip_sexp_size"]
+theorem stripConstructor_sizeLt (s : Sexp) (sym : List HolChar) (args : List Sexp)
+    (h : stripConstructor s = some (sym, args)) :
+    ∀ e, e ∈ args → sexpSize e < sexpSize s := by
+  have hs : s = .cons (.sym sym) (listsexp args) := (stripConstructor_some s sym args).mp h
+  intro e he
+  have hmem : sexpSize e < sexpSize (listsexp args) :=
+    sxMem_sizeLt e (listsexp args) (by simp [sxMem, stripSxCons_listsexp, he])
+  rw [hs, sexpSize]
+  omega
 
 end Flapjack.CakeParser.FromSexp
