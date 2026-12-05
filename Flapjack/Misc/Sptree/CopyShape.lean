@@ -59,9 +59,10 @@ noncomputable def sptCopyShape {α β : Type} : Spt α → Spt β → Spt α
   | .bs u1 x u2, .bs t1 _ t2 =>
       .bs (sptCopyShape u1 t1) x (sptCopyShape u2 t2)
 
-/-- An empty domain has no defined lookup.  HOL proves this as the `[local]`
-`domain_EMPTY_lookup`; it is a private step here. -/
-private theorem sptDomain_empty_lookup {α : Type} (t : Spt α)
+/-- Original `domain_EMPTY_lookup`: an empty domain has no defined lookup.
+    HOL declares it `[local]`. -/
+@[hol "cakeml/misc/miscScript.sml" "domain_EMPTY_lookup"]
+theorem sptDomain_empty_lookup {α : Type} (t : Spt α)
     (h : sptDomain t = (fun _ => False)) (n : Nat) : sptLookup n t = none := by
   have h' := congrFun h n
   unfold sptDomain at h'
@@ -71,8 +72,10 @@ private theorem sptDomain_empty_lookup {α : Type} (t : Spt α)
       rw [hl] at h'
       simp at h'
 
-/-- Copying the empty tree never produces a value. -/
-private theorem sptLookup_copyShape_ln {α β : Type} (t : Spt β) (n : Nat) :
+/-- Original `lookup_copy_shape_LN`: copying the empty tree never produces a
+    value.  HOL declares it `[local]`. -/
+@[hol "cakeml/misc/miscScript.sml" "lookup_copy_shape_LN"]
+theorem sptLookup_copyShape_ln {α β : Type} (t : Spt β) (n : Nat) :
     sptLookup n (sptCopyShape (.ln : Spt α) t) = none := by
   induction t generalizing n with
   | ln => rfl
@@ -408,7 +411,10 @@ private theorem sptDomain_bs_ls_bn_empty {α β : Type} {u1 : Spt α} {x : α} {
   · intro hf
     exact hf.elim
 
-private theorem sptEqShape_copyShape_emptyDomain {α β : Type} (s : Spt β)
+/-- Original `eq_shape_copy_shape`: copying the empty tree over a tree with an
+    empty domain preserves the shape.  HOL declares it `[local]`. -/
+@[hol "cakeml/misc/miscScript.sml" "eq_shape_copy_shape"]
+theorem sptEqShape_copyShape_emptyDomain {α β : Type} (s : Spt β)
     (h : sptDomain s = (fun _ => False)) :
     sptEqShape (sptCopyShape (.ln : Spt α) s) s = true := by
   induction s with

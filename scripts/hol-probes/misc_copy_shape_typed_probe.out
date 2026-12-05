@@ -1,1 +1,5 @@
 shape_eq_copy_shape_typed=∀(t1 :α sptree$num_map) (t2 :β sptree$num_map). (domain t1 :num -> bool) = (domain t2 :num -> bool) ⇒ eq_shape (copy_shape t1 t2) t2
+domain_EMPTY_lookup_typed=∀(t :α sptree$num_map). (domain t :num -> bool) = (∅ :num -> bool) ⇒ ∀(x :num). lookup x t = (NONE :α option)
+lookup_copy_shape_LN_typed=∀(s :α sptree$num_map) (n :num). lookup n (copy_shape (LN :β sptree$num_map) s) = (NONE :β option)
+eq_shape_copy_shape_typed=∀(s :α sptree$num_map). (domain s :num -> bool) = (∅ :num -> bool) ⇒ eq_shape (copy_shape (LN :β sptree$num_map) s) s
+num_lemma_typed=(∀(n :real). (0 :real) ≠ (2 :real) * n + (2 :real) ∧ (0 :real) ≠ (2 :real) * n + (1 :real)) ∧ (∀(n :real) (m :real). (2 :real) * n + (2 :real) = (2 :real) * m + (2 :real) ⇔ m = n) ∧ (∀(n :real) (m :real). (2 :real) * n + (1 :real) = (2 :real) * m + (1 :real) ⇔ m = n) ∧ ∀(n :real) (m :real). (2 :real) * n + (2 :real) ≠ (2 :real) * m + (1 :real)

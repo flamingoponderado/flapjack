@@ -11030,7 +11030,8 @@ run_probe misc_typed_probeScript.sml misc_typed_probe.out \
 # Typed source typing for misc$shape_eq_copy_shape (the copy_shape/eq_shape
 # domain theorem built on the [local] eq_shape_copy_shape and num_lemma).
 run_probe misc_copy_shape_typed_probeScript.sml misc_copy_shape_typed_probe.out \
-  shape_eq_copy_shape_typed \
+  shape_eq_copy_shape_typed domain_EMPTY_lookup_typed lookup_copy_shape_LN_typed \
+  eq_shape_copy_shape_typed num_lemma_typed \
   "$cake_dir/misc/miscScript.sml" \
   "$cake_dir/misc"
 run_probe mllist_typed_probeScript.sml mllist_typed_probe.out \

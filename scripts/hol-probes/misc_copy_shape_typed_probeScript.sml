@@ -24,3 +24,17 @@ fun emit label name =
   | SOME (th,_) => show label th;
 
 val _ = emit "shape_eq_copy_shape_typed" "shape_eq_copy_shape";
+
+(* Typed replays of the [local] helpers (not exported by miscTheory). *)
+fun show_term label tm = (print (label ^ "="); print_term tm; print "\n");
+val _ = show_term "domain_EMPTY_lookup_typed"
+  (Parse.Term `!t. domain t = {} ==> !x. lookup x t = NONE`);
+val _ = show_term "lookup_copy_shape_LN_typed"
+  (Parse.Term `!s n. lookup n (copy_shape LN s) = NONE`);
+val _ = show_term "eq_shape_copy_shape_typed"
+  (Parse.Term `!s. domain s = {} ==> eq_shape (copy_shape LN s) s`);
+val _ = show_term "num_lemma_typed"
+  (Parse.Term `(!n. 0 <> 2 * n + 2 /\ 0 <> 2 * n + 1) /\
+     (!n m. 2 * n + 2 = 2 * m + 2 <=> (m = n)) /\
+     (!n m. 2 * n + 1 = 2 * m + 1 <=> (m = n)) /\
+     (!n m. 2 * n + 2 <> 2 * m + 1)`);
