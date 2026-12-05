@@ -976,4 +976,48 @@ theorem strongLinearOrder_fastLt :
     holStrongLinearOrder (fun x y => fastLt x y = true) :=
   ⟨⟨irreflexive_fastLt, transitive_fastLt⟩, trichotomous_fastLt⟩
 
+/-- Original `compare_aux_spec` (a `[local]` theorem): the auxiliary comparison
+is the incoming ordering when the remaining suffixes agree, and otherwise the
+order of those suffixes. -/
+@[hol "cakeml/basis/pure/mlstringScript.sml" "compare_aux_spec"]
+theorem compareAux_spec (s1 s2 : MlString) (ord : Ordering) (start len : Nat)
+    (h1 : len + start ≤ strlen s1) (h2 : len + start ≤ strlen s2) :
+    compareAux s1 s2 ord start len =
+      (if ((explode s1).drop start).take len = ((explode s2).drop start).take len then ord
+       else if stringLt (((explode s1).drop start).take len)
+             (((explode s2).drop start).take len) = true then .lt else .gt) := by
+  rw [compareAux_take s1 s2 ord start len (by omega) (by omega)]
+  by_cases heq : ((explode s1).drop start).take len = ((explode s2).drop start).take len
+  · rw [if_pos heq, if_pos heq]
+  · rw [if_neg heq, if_neg heq]
+    by_cases hlt : stringLt (((explode s1).drop start).take len)
+        (((explode s2).drop start).take len) = true
+    · rw [if_pos hlt]
+      exact (stringLt_eq_cmpList _ _).mp hlt
+    · rw [if_neg hlt]
+      cases hc : cmpList (((explode s1).drop start).take len)
+          (((explode s2).drop start).take len) with
+      | lt => exact absurd ((stringLt_eq_cmpList _ _).mpr hc) hlt
+      | eq => exact absurd ((cmpList_eq_iff _ _).mp hc) heq
+      | gt => rfl
+
+/-- Original `compare_aux_refl` (a `[local]` theorem): an `Equal` comparison
+starting from `Equal` means the remaining suffixes agree. -/
+@[hol "cakeml/basis/pure/mlstringScript.sml" "compare_aux_refl"]
+theorem compareAux_refl (s1 s2 : MlString) (start len : Nat)
+    (h1 : start + len ≤ strlen s1) (h2 : start + len ≤ strlen s2) :
+    (compareAux s1 s2 .eq start len = .eq) ↔
+      ((explode s1).drop start).take len = ((explode s2).drop start).take len := by
+  rw [compareAux_spec s1 s2 .eq start len (by omega) (by omega)]
+  by_cases heq : ((explode s1).drop start).take len = ((explode s2).drop start).take len
+  · rw [if_pos heq]
+    simp [heq]
+  · rw [if_neg heq]
+    by_cases hlt : stringLt (((explode s1).drop start).take len)
+        (((explode s2).drop start).take len) = true
+    · rw [if_pos hlt]
+      simp [heq]
+    · rw [if_neg hlt]
+      simp [heq]
+
 end Flapjack.Basis.Pure.MlString.Order

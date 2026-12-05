@@ -10,3 +10,5 @@ take_prefix_typed=∀(l :num) (s :α list). TAKE l s ≼ s
 string_lt_remove_take_typed=∀(s1 :string) (s2 :string) (x :num). string_lt (TAKE x s1) (TAKE x s2) ⇒ string_lt s1 s2
 string_lt_take_mono_typed=∀(s1 :string) (s2 :string) (x :num). string_lt s1 s2 ⇒ string_lt (TAKE x s1) (TAKE x s2) ∨ TAKE x s1 = TAKE x s2
 string_prefix_le_typed=∀(s1 :string) (s2 :string). s1 ≼ s2 ⇒ string_le s1 s2
+compare_aux_spec_typed=∀(s1 :mlstring) (s2 :mlstring) (ord_in :ordering) (start :num) (len :num). len + start ≤ strlen s1 ∧ len + start ≤ strlen s2 ⇒ compare_aux s1 s2 ord_in start len = if TAKE len (DROP start (explode s1)) = TAKE len (DROP start (explode s2)) then ord_in else if string_lt (TAKE len (DROP start (explode s1))) (TAKE len (DROP start (explode s2))) then Less else Greater
+compare_aux_refl_typed=∀(s1 :mlstring) (s2 :mlstring) (start :num) (len :num). start + len ≤ strlen s1 ∧ start + len ≤ strlen s2 ⇒ (compare_aux s1 s2 Equal start len = Equal ⇔ TAKE len (DROP start (explode s1)) = TAKE len (DROP start (explode s2)))

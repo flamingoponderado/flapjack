@@ -67,3 +67,24 @@ val _ = print "\n";
 val _ = print "string_prefix_le_typed=";
 val _ = print_term (Parse.Term `!s1 s2. s1 ≼ s2 ==> s1 <= s2`);
 val _ = print "\n";
+
+val _ = print "compare_aux_spec_typed=";
+val _ = print_term (Parse.Term `!s1 s2 ord_in start len.
+    len + start ≤ strlen s1 /\ len + start ≤ strlen s2 ==>
+    (compare_aux s1 s2 ord_in start len =
+      if TAKE len (DROP start (explode s1)) = TAKE len (DROP start (explode s2)) then
+        ord_in
+      else if string_lt (TAKE len (DROP start (explode s1))) (TAKE len (DROP start (explode s2))) then
+        LESS
+      else
+        GREATER)`);
+val _ = print "\n";
+
+val _ = print "compare_aux_refl_typed=";
+val _ = print_term (Parse.Term `!s1 s2 start len.
+    start + len ≤ strlen s1 /\ start + len ≤ strlen s2
+    ==>
+    ((compare_aux s1 s2 EQUAL start len = EQUAL)
+     ⇔
+     (TAKE len (DROP start (explode s1)) = TAKE len (DROP start (explode s2))))`);
+val _ = print "\n";
