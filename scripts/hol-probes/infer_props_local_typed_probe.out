@@ -1,0 +1,2 @@
+eta2_thm_typed=(λ(x :α). (f :γ -> δ -> α -> β) (a :γ) (b :δ) x) = f a b
+count_list_one_typed=COUNT_LIST (1 :num) = [(0 :num)]

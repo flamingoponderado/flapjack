@@ -144417,6 +144417,22 @@
     "reviewer": "Source comparison with inf_set_tids_ienv_def_typed in infer_props_tids_probe.out: nsAll over the type, constructor and value namespaces preserves the original order, tuple fields, EVERY predicate and constructor identifier membership."
   },
 {
+    "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+    "hol_name": "eta2_thm",
+    "lean_path": "Flapjack/Compiler/Inference/InferProps.lean",
+    "lean_name": "eta2_thm",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed replay eta2_thm_typed in infer_props_local_typed_probe.out: (λ(x :α). (f :γ -> δ -> α -> β) (a :γ) (b :δ) x) = f a b. This is the `[local]` source theorem (\\x. f a b x) = f a b. Lean eta2_thm binds the same four type variables α β γ δ and the free variables f, a, b in that order, and the equality holds definitionally (eta)."
+  },
+{
+    "hol_path": "cakeml/compiler/inference/inferPropsScript.sml",
+    "hol_name": "count_list_one",
+    "lean_path": "Flapjack/Compiler/Inference/InferProps.lean",
+    "lean_name": "count_list_one",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed replay count_list_one_typed in infer_props_local_typed_probe.out: COUNT_LIST (1 :num) = [(0 :num)], a `[local]` theorem. Lean count_list_one states Flapjack.countList 1 = [0] over the tagged COUNT_LIST rendering (Flapjack/Misc/RichList.lean: countList (n+1) = 0 :: map (·+1) (countList n)), so the one-element list is definitional."
+  },
+{
     "hol_path": "cakeml/semantics/proofs/namespacePropsScript.sml",
     "hol_name": "nsAll_nsBind",
     "lean_path": "Flapjack/NamespaceProps.lean",
