@@ -41,4 +41,61 @@ theorem totOrderImpGoodCmp {α : Type} (comparison : α → α → Ordering)
     exact (ordered.1 x z).mpr (((ordered.1 x y).mp premises.1).trans
       ((ordered.1 y z).mp premises.2))
 
+/-- Original `num_cmp_def` (`HOL/src/finite_maps/comparisonScript.sml:69`): the
+    numeric comparator, derived there from
+    `ternaryComparisonsTheory.num_compare_def`, which tests equality first. -/
+@[hol "HOL/src/finite_maps/comparisonScript.sml" "num_cmp_def"]
+def numCmp (n1 n2 : Nat) : Ordering :=
+  if n1 = n2 then .eq else if n1 < n2 then .lt else .gt
+
+/-- Original `num_cmp_thm` (`cakeml/misc/miscScript.sml`): the numeric
+    comparator as a strict-order test, the shape it shares with
+    `mlint$int_cmp`. -/
+@[hol "cakeml/misc/miscScript.sml" "num_cmp_thm"]
+theorem numCmp_thm (n1 n2 : Nat) :
+    numCmp n1 n2 = if n1 < n2 then .lt else if n2 < n1 then .gt else .eq := by
+  by_cases heq : n1 = n2
+  · simp [numCmp, heq]
+  · by_cases hlt : n1 < n2
+    · simp [numCmp, heq, hlt]
+    · have hgt : n2 < n1 := by omega
+      simp [numCmp, heq, hlt, hgt]
+
+private theorem numCmp_eq_iff (x y : Nat) : numCmp x y = .eq ↔ x = y := by
+  by_cases h : x = y
+  · simp [numCmp, h]
+  · by_cases hlt : x < y
+    · simp [numCmp, h, hlt]
+    · simp [numCmp, h, hlt]
+
+private theorem numCmp_lt_iff (x y : Nat) : numCmp x y = .lt ↔ x < y := by
+  by_cases h : x = y
+  · simp [numCmp, h]
+  · by_cases hlt : x < y
+    · simp [numCmp, h, hlt]
+    · simp [numCmp, h, hlt]
+
+private theorem numCmp_gt_iff (x y : Nat) : numCmp x y = .gt ↔ y < x := by
+  by_cases h : x = y
+  · simp [numCmp, h]
+  · by_cases hlt : x < y
+    · have hge : ¬ y < x := by omega
+      simp [numCmp, h, hlt, hge]
+    · have hgt : y < x := by omega
+      simp [numCmp, h, hlt, hgt]
+
+/-- Original `TotOrd_num_cmp`: the numeric comparator is a total order.
+    Length note: the three helper lemmas above and this proof are about 4x the
+    8-line HOL proof; the extra lines are the explicit numeric case splits on
+    `n1 = n2`, `n1 < n2` and `n2 < n1` that HOL's `fs`/`simp` collapses. -/
+@[hol "cakeml/misc/miscScript.sml" "TotOrd_num_cmp"]
+theorem totOrd_numCmp : Flapjack.FiniteMap.Toto.totOrd numCmp := by
+  refine ⟨numCmp_eq_iff, ?_, ?_⟩
+  · intro x y
+    rw [numCmp_gt_iff, numCmp_lt_iff]
+  · intro x y z h
+    obtain ⟨h1, h2⟩ := h
+    rw [numCmp_lt_iff] at h1 h2 ⊢
+    omega
+
 end Flapjack.FiniteMap.Comparison

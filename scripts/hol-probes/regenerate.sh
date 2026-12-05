@@ -10944,6 +10944,7 @@ run_probe misc_typed_probeScript.sml misc_typed_probe.out \
   INDEX_FIND_CONS_EQ_SOME_typed THE_find_index_suff_typed find_index_APPEND2_typed \
   SmartAppend_thm_typed SmartAppend_Nil_typed tlookup_id_typed tlookup_bij_suff_typed tlookup_bij_iff_typed INJ_has_fmap_linv_typed has_fmap_linv_inj_typed fmap_linv_def_typed \
   fmap_linv_FAPPLY_typed FUN_FMAP_FAPPLY_FEMPTY_FAPPLY_typed \
+  TotOrd_sum_typed TotOrd_num_cmp_typed num_cmp_thm_typed num_cmp_def_typed \
   every_shim_typed every_shim2_typed MEM_ZIP2_typed \
   insert_atI_CONS_typed insert_atI_app_typed LESS_EQ_LENGTH_typed LESS_LENGTH_typed \
   LIST_REL_MEM_typed LIST_REL_MAP_FILTER_NEQ_typed alist_insert_ALL_DISTINCT_typed \

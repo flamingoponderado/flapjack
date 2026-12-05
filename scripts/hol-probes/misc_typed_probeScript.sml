@@ -1,6 +1,7 @@
 (* Typed source declarations for misc (task 148). *)
 load "preamble";
 load "miscTheory";
+load "comparisonTheory";
 open HolKernel Parse boolLib bossLib;
 open preamble miscTheory;
 val _ = Globals.linewidth := 1000000;
@@ -15,6 +16,11 @@ fun show label th = (print (label ^ "=");
 fun emit label name =
   case fetch1 name of
     NONE => raise Fail (label ^ " is not exported by misc")
+  | SOME (th,_) => show label th;
+
+fun emitIn label thy name =
+  case DB.lookup {Thy=thy,Name=name} of
+    NONE => raise Fail (label ^ " is not exported by " ^ thy)
   | SOME (th,_) => show label th;
 
 fun dt_label label name =
@@ -209,6 +215,10 @@ val _ = emit "has_fmap_linv_inj_typed" "has_fmap_linv_inj";
 val _ = emit "fmap_linv_def_typed" "fmap_linv_def";
 val _ = emit "fmap_linv_FAPPLY_typed" "fmap_linv_FAPPLY";
 val _ = emit "FUN_FMAP_FAPPLY_FEMPTY_FAPPLY_typed" "FUN_FMAP_FAPPLY_FEMPTY_FAPPLY";
+val _ = emit "TotOrd_sum_typed" "TotOrd_sum";
+val _ = emit "TotOrd_num_cmp_typed" "TotOrd_num_cmp";
+val _ = emit "num_cmp_thm_typed" "num_cmp_thm";
+val _ = emitIn "num_cmp_def_typed" "comparison" "num_cmp_def";
 val _ = emit "every_shim_typed" "every_shim";
 val _ = emit "every_shim2_typed" "every_shim2";
 val _ = emit "MEM_ZIP2_typed" "MEM_ZIP2";

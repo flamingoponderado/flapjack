@@ -152382,5 +152382,37 @@
     "β"
   ],
   "reviewer": "Source comparison with the typed capture has_fmap_linv_inj_typed (scripts/hol-probes/misc_typed_probe.out): (∃(g :α |-> β). fmap_linv (f :β |-> α) g) ⇔ INJ (FAPPLY f) (FDOM f) (FRANGE f). Lean hasFmapLinvInj states the same equivalence with f : HolFiniteMapExact α β and g : HolFiniteMapExact β α, i.e. the capture's type letters are exchanged consistently (HOL's α is Lean's β); the capture's first-mentioned type variable is α (in g's type) so the variable list agrees with the Lean binder order. The parameter witness holFmapAsFiniteSupportParamWitness_hasFmapLinvInj_f and the existential witness holFmapAsFiniteSupportExistentialWitness_hasFmapLinvInj_g cover the two map carriers, and total_function_inhabitants records the Nonempty β instance that renders HOL's total FAPPLY. The forward direction uses fmap_linv's lookup law to show that equal images give equal keys; the reverse is injHasFmapLinv."
+},
+{
+  "hol_path": "HOL/src/finite_maps/comparisonScript.sml",
+  "hol_name": "num_cmp_def",
+  "lean_path": "Flapjack/FiniteMap/Comparison.lean",
+  "lean_name": "numCmp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture num_cmp_def_typed (scripts/hol-probes/misc_typed_probe.out): ∀(n1 :num) (n2 :num). num_cmp n1 n2 = if n1 = n2 then Equal else if n1 < n2 then Less else Greater. comparisonScript derives num_cmp_def from ternaryComparisonsTheory.num_compare_def, and the capture shows the same three-branch body. Lean numCmp keeps both Nat binders in HOL's order and the same clause order (equality first, then less, then greater), rendering ordering by Ordering (.eq/.lt/.gt). No qualifier applies: no finite maps, words, or inhabitancy instances."
+},
+{
+  "hol_path": "cakeml/misc/miscScript.sml",
+  "hol_name": "num_cmp_thm",
+  "lean_path": "Flapjack/FiniteMap/Comparison.lean",
+  "lean_name": "numCmp_thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture num_cmp_thm_typed (scripts/hol-probes/misc_typed_probe.out): num_cmp (n1 :num) (n2 :num) = if n1 < n2 then Less else if n2 < n1 then Greater else Equal. Lean numCmp_thm keeps the binder order n1, n2 and the same strict-order clause shape, rendering Less/Greater/Equal as .lt/.gt/.eq. The proof splits on n1 = n2, n1 < n2 and n2 < n1 exactly as the source's `rw [comparisonTheory.num_cmp_def]` does. No other statement difference."
+},
+{
+  "hol_path": "cakeml/misc/miscScript.sml",
+  "hol_name": "TotOrd_num_cmp",
+  "lean_path": "Flapjack/FiniteMap/Comparison.lean",
+  "lean_name": "totOrd_numCmp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture TotOrd_num_cmp_typed (scripts/hol-probes/misc_typed_probe.out): TotOrd num_cmp. Lean totOrd_numCmp states Flapjack.FiniteMap.Toto.totOrd numCmp, the tagged rendering of TotOrd on the tagged numCmp. Length note: the three private helper lemmas numCmp_eq_iff/numCmp_lt_iff/numCmp_gt_iff and this proof are about 4x the 8-line HOL proof; the extra lines are the explicit numeric case splits on n1 = n2, n1 < n2 and n2 < n1 that HOL's fs/simp collapses, and the helpers are untagged. No other statement difference."
+},
+{
+  "hol_path": "cakeml/misc/miscScript.sml",
+  "hol_name": "TotOrd_sum",
+  "lean_path": "Flapjack/Misc/SumCmp.lean",
+  "lean_name": "totOrd_sumCmp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture TotOrd_sum_typed (scripts/hol-probes/misc_typed_probe.out): TotOrd (c1 :α -> α -> ordering) ∧ TotOrd (c2 :β -> β -> ordering) ⇒ TotOrd (sum_cmp c1 c2). Lean totOrd_sumCmp keeps the binders c1, c2 and the type variables α, β in the capture's order, states HOL's conjunction premise as ONE hypothesis (orders), renders TotOrd by Flapjack.FiniteMap.Toto.totOrd, ordering by Ordering, and sum_cmp by the tagged sumCmp. Length note: about 2.3x the 8-line HOL proof; the extra lines are the explicit constructor case splits on the two sum arguments that HOL's AllCaseEqs() and FORALL_SUM collapse. No other statement difference."
 }
 ]
