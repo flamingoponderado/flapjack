@@ -4,6 +4,7 @@ public import Flapjack.Basis.Pure.MlString
 public import Flapjack.Basis.Pure.MlString.Length
 public import Flapjack.Basis.Pure.MlString.Ops
 public import Flapjack.Misc.ASCIInumbers
+public import Flapjack.Misc.NumToHexString
 
 @[expose] public section
 
@@ -551,5 +552,53 @@ theorem num_to_str_imp_cons (i : Nat) (s : List HolChar)
     exact hall
   simp only [List.all_cons, Bool.and_eq_true] at hall'
   exact ⟨x, xs, by rw [← h, hx], hall'.1, hall'.2⟩
+
+private theorem holUnhex_holHex_digit (d : Nat) (h : d < 10) : holUnhex (holHex d) = d := by
+  have hto : ∀ k, k < 256 → (BitVec.ofNat 8 k).toNat = k := by
+    intro k hk
+    rw [BitVec.toNat_ofNat]
+    exact Nat.mod_eq_of_lt (by omega)
+  have hc : holHex d = BitVec.ofNat 8 (48 + d) := by
+    simp [holHex, h]
+  have hn : (BitVec.ofNat 8 (48 + d)).toNat = 48 + d := hto _ (by omega)
+  simp only [hc, holUnhex, hn]
+  rw [if_pos (by omega : 48 ≤ 48 + d ∧ 48 + d ≤ 57)]
+  omega
+
+private theorem map_holUnhex_holHex_digit (l : List Nat) (h : ∀ d ∈ l, d < 10) :
+    l.map (holUnhex ∘ holHex) = l := by
+  induction l with
+  | nil => rfl
+  | cons d rest ih =>
+    have hd : d < 10 := h d (by simp)
+    have hrest : ∀ x ∈ rest, x < 10 := fun x hx => h x (by simp [hx])
+    simp only [List.map_cons, Function.comp_apply, holUnhex_holHex_digit d hd, ih hrest]
+
+/-- Decimal rendering then decoding is the identity (base-10 analogue of the
+    reviewed `num_from_hex_string_num_to_hex_string`). -/
+theorem holNumFromDecString_numToDecString (n : Nat) :
+    holNumFromDecString (holNumToDecString n) = n := by
+  have hmap : (holN2l 10 n).map (holUnhex ∘ holHex) = holN2l 10 n :=
+    map_holUnhex_holHex_digit _ (fun d hd => holN2l_lt 10 n d (by decide) hd)
+  simp only [holNumFromDecString, holNumToDecString, holN2s, holS2n,
+    List.reverse_reverse, List.map_map]
+  rw [hmap]
+  exact holL2n_holN2l 10 (by decide) n
+
+private theorem holNumToDecString_inj (n0 n1 : Nat)
+    (h : holNumToDecString n0 = holNumToDecString n1) : n0 = n1 := by
+  have h' := congrArg holNumFromDecString h
+  rw [holNumFromDecString_numToDecString, holNumFromDecString_numToDecString] at h'
+  exact h'
+
+/-- Original `num_to_str_11`: the decimal rendering is injective. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "num_to_str_11"]
+theorem num_to_str_11 (n0 n1 : Nat) : numToStr n0 = numToStr n1 ↔ n0 = n1 := by
+  constructor
+  · intro h
+    rw [num_to_str_thm, num_to_str_thm] at h
+    exact holNumToDecString_inj n0 n1 (MlString.implode.inj h)
+  · intro h
+    rw [h]
 
 end Flapjack.Basis.Pure.MlInt

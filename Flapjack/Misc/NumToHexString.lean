@@ -169,8 +169,9 @@ private theorem map_holUnhex_holHex (l : List Nat) (h : ∀ d ∈ l, d < 16) :
     have hrest : ∀ x ∈ rest, x < 16 := fun x hx => h x (by simp [hx])
     simp only [List.map_cons, Function.comp_apply, holUnhex_holHex d hd, ih hrest]
 
-/-- Rendering then decoding a numeral in base at least two is the identity. -/
-private theorem holL2n_holN2l (b : Nat) (hb : 2 ≤ b) (n : Nat) :
+/-- Rendering then decoding a numeral in base at least two is the identity.
+    Shared with the decimal rendering (`mlint`), so it is public. -/
+theorem holL2n_holN2l (b : Nat) (hb : 2 ≤ b) (n : Nat) :
     holL2n b (holN2l b n) = n := by
   induction n using Nat.strongRecOn with
   | ind n ih =>

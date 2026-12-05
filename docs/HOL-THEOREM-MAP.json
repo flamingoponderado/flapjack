@@ -141205,6 +141205,14 @@
 },
 {
   "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "num_to_str_11",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "num_to_str_11",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with num_to_str_11_typed (scripts/hol-probes/mlint_typed_probe.out): (toString (n0 :num) :mlstring) = (toString (n1 :num) :mlstring) \u21d4 n0 = n1. Lean keeps HOL binder order n0, n1 and the iff, rendering HOL num-overloaded toString as numToStr (whose statement is the reviewed holNumToDecString). The proof uses num_to_str_thm, the MlString.implode injection, and a new untagged round-trip theorem holNumFromDecString_numToDecString (base-10 analogue of the reviewed num_from_hex_string_num_to_hex_string, reusing the now-public holL2n_holN2l round-trip and private digit-decode helpers), mirroring HOL fs [num_to_str_def, toString_thm]; about 2x the 4-line HOL proof. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
   "hol_name": "int_to_string_def",
   "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
   "lean_name": "intToString",
