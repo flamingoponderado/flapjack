@@ -141229,6 +141229,14 @@
 },
 {
   "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "fromChars_range_unsafe_split",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "fromChars_range_unsafe_split",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with fromChars_range_unsafe_split_typed (scripts/hol-probes/mlint_typed_probe.out): \u2200(m n :num) (s :mlstring). m \u2260 0 \u2227 m < n \u21d2 fromChars_range_unsafe 0 n s = 10 ** m * fromChars_range_unsafe 0 (n \u2212 m) s + fromChars_range_unsafe (n \u2212 m) m s. Lean keeps HOL binder order m, n, s, the conjunction as ONE hypothesis, ** as ^ and the natural subtraction as -. The proof follows HOL Induct_on m (base contradicts m \u2260 0), cases n (n = 0 contradicts m < n), then cases m: m = 1 needs Nat.mul_comm and the m + 2 step instantiates the generalised IH at n' and rewrites 10^(j+2) with Nat.pow_succ then Nat.add_mul/Nat.mul_assoc (no ring tactic available), about 2x the 10-line HOL proof. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
   "hol_name": "int_to_string_def",
   "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
   "lean_name": "intToString",

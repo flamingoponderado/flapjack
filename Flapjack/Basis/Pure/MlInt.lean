@@ -725,4 +725,35 @@ theorem fromChars_range_unsafe_thm (str : List HolChar) (h : str.all holIsDigit 
       omega
   rw [key str.length (Nat.le_refl _), List.take_length]
 
+/-- Original `fromChars_range_unsafe_split`: the chunked parser splits into a
+    shifted high part and the trailing `m` digits. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "fromChars_range_unsafe_split"]
+theorem fromChars_range_unsafe_split (m n : Nat) (s : MlString) (h : m ≠ 0 ∧ m < n) :
+    fromCharsRangeUnsafe 0 n s =
+      10 ^ m * fromCharsRangeUnsafe 0 (n - m) s + fromCharsRangeUnsafe (n - m) m s := by
+  induction m generalizing n with
+  | zero => exact absurd rfl h.1
+  | succ k ih =>
+    cases n with
+    | zero => omega
+    | succ n' =>
+      cases k with
+      | zero =>
+        have hsub : n' + 1 - 1 = n' := by omega
+        rw [hsub]
+        rw [fromCharsRangeUnsafe, fromCharsRangeUnsafe, fromCharsRangeUnsafe]
+        simp only [Nat.add_zero, Nat.zero_add]
+        omega
+      | succ j =>
+        have h1 : n' + 1 - (j + 2) = n' - (j + 1) := by omega
+        have hlt : j + 1 < n' := by omega
+        have hidx : n' - (j + 1) + (j + 1) = n' := by omega
+        rw [h1]
+        rw [fromCharsRangeUnsafe, fromCharsRangeUnsafe]
+        rw [hidx]
+        rw [ih n' ⟨by omega, hlt⟩]
+        rw [Nat.zero_add]
+        rw [Nat.pow_succ 10 (j + 1), Nat.add_mul, Nat.mul_assoc, Nat.add_assoc,
+          Nat.mul_assoc, Nat.mul_comm (fromCharsRangeUnsafe 0 (n' - (j + 1)) s) 10]
+
 end Flapjack.Basis.Pure.MlInt
