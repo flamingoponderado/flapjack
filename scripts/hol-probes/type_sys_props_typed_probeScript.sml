@@ -137,6 +137,14 @@ val _ = emit "union_decls_mods_typed" "union_decls_mods";
 val _ = show_term "deBuijn_inc_lem1_typed"
   (Parse.Term `!sk i2 (t :t) i1. deBruijn_inc sk i1 (deBruijn_inc 0 (sk + i2) t) =
      deBruijn_inc 0 (i1 + (sk + i2)) t`);
+val _ = show_term "check_freevars_lem_typed"
+  (Parse.Term `!(l :num) (tvs' :mlstring list) (t :t).
+     check_freevars l tvs' t ==>
+     !(targs :t list) (n1 :num) (tvs :num).
+       (l = n1 + LENGTH targs) /\
+       EVERY (check_freevars tvs tvs') targs ==>
+       check_freevars (n1 + tvs) tvs'
+         (deBruijn_subst n1 (MAP (deBruijn_inc 0 n1) targs) t)`);
 val _ = show_term "type_e_subst_lem5_typed"
   (Parse.Term `(!t n inc n' targs.
      deBruijn_inc n inc

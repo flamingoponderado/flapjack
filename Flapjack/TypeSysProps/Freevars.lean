@@ -240,6 +240,64 @@ private theorem checkFreevarsListDeBruijnInc (tvs : Nat) (names : List MlString)
 termination_by sizeOf ts
 end
 
+mutual
+/-- Original `check_freevars_lem`: a type argument list whose elements satisfy
+    the bound `tvs` may be substituted at depth `n1` into a type checked at
+    `n1 + LENGTH targs`, giving the bound `n1 + tvs`.  This is the source-local
+    HOL lemma. -/
+@[hol "cakeml/semantics/proofs/typeSysPropsScript.sml" "check_freevars_lem"]
+theorem checkFreevarsLem (l : Nat) (names : List MlString) (t : SemanticT) :
+    checkFreevars l names t = true →
+      ∀ (targs : List SemanticT) (n1 : Nat) (tvs : Nat),
+        l = n1 + targs.length ∧
+          targs.all (checkFreevars tvs names) = true →
+        checkFreevars (n1 + tvs) names
+          (deBruijnSubst n1 (targs.map (deBruijnInc 0 n1)) t) = true := by
+  intro checked targs n1 tvs ⟨lengths, all⟩
+  cases t with
+  | var tv => simpa [checkFreevars, deBruijnSubst] using checked
+  | varDb n =>
+    simp only [checkFreevars, decide_eq_true_eq] at checked
+    by_cases inside : n1 ≤ n
+    · have within : n - n1 < targs.length := by omega
+      have branch : n1 ≤ n ∧ n < (targs.map (deBruijnInc 0 n1)).length + n1 := by
+        rw [List.length_map]
+        omega
+      have targChecked : checkFreevars tvs names targs[n - n1] = true :=
+        (List.all_eq_true.mp all) _ (List.getElem_mem within)
+      simp only [deBruijnSubst, dif_pos branch, List.getElem_map]
+      exact checkFreevarsDeBruijnInc tvs names targs[n - n1] targChecked n1 0
+    · have outside : ¬ (n1 ≤ n ∧ n < (targs.map (deBruijnInc 0 n1)).length + n1) := by
+        rw [List.length_map]
+        omega
+      simp only [deBruijnSubst, dif_neg outside, if_neg inside, checkFreevars,
+        decide_eq_true_eq]
+      omega
+  | app ts id =>
+    simp only [checkFreevars] at checked
+    simp only [deBruijnSubst, checkFreevars]
+    exact checkFreevarsLemList l names ts checked targs n1 tvs ⟨lengths, all⟩
+termination_by sizeOf t
+
+/-- List recursion for the source-local substitution lemma, not a separate HOL
+    declaration. -/
+private theorem checkFreevarsLemList (l : Nat) (names : List MlString)
+    (ts : List SemanticT) (checked : checkFreevarsList l names ts = true) :
+    ∀ (targs : List SemanticT) (n1 : Nat) (tvs : Nat),
+      l = n1 + targs.length ∧
+        targs.all (checkFreevars tvs names) = true →
+      checkFreevarsList (n1 + tvs) names
+        (deBruijnSubstList n1 (targs.map (deBruijnInc 0 n1)) ts) = true := by
+  intro targs n1 tvs ⟨lengths, all⟩
+  cases ts with
+  | nil => simp [checkFreevarsList, deBruijnSubstList]
+  | cons t rest =>
+    simp only [checkFreevarsList, deBruijnSubstList, Bool.and_eq_true] at checked ⊢
+    exact ⟨checkFreevarsLem l names t checked.1 targs n1 tvs ⟨lengths, all⟩,
+      checkFreevarsLemList l names rest checked.2 targs n1 tvs ⟨lengths, all⟩⟩
+termination_by sizeOf ts
+end
+
 /-- List recursion for the zero-increment theorem, not a separate HOL
   declaration. -/
 private theorem deBruijnIncList_eq_map (skip amount : Nat) (ts : List SemanticT) :
