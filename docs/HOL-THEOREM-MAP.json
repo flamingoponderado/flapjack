@@ -141282,6 +141282,14 @@
   },
 {
   "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "fromChars_range_eq_unsafe",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "fromChars_range_eq_unsafe",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture fromChars_range_eq_unsafe_typed (scripts/hol-probes/mlint_typed_probe.out): ∀(str :string) (l :num) (r :num). EVERY isDigit str ∧ l + r ≤ STRLEN str ⇒ fromChars_range l r (implode str) = SOME (fromChars_range_unsafe l r (implode str)). Lean keeps the binder order str, l, r, the single conjunction premise as one hypothesis (obtain splits it), and both sides at the same offsets, rendering EVERY isDigit as str.all holIsDigit = true, STRLEN as List.length, implode as MlString.implode and SOME as some. The proof inducts on r and uses fromChar_eq_unsafe plus holEl_eq_getElem for the digit lookup. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
   "hol_name": "fromChars_range_unsafe_0_substring_thm",
   "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
   "lean_name": "fromChars_range_unsafe_0_substring_thm",

@@ -210,6 +210,27 @@ theorem fromChars_range_unsafe_0_substring_thm (m r : Nat) (s : MlString) (h : r
     have hr : r < m := by omega
     rw [ih (by omega), strsub_substring_zero r m s hr]
 
+/-- Original `fromChars_range_eq_unsafe`: on decimal digits the checked range
+    parser agrees with the unchecked one. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "fromChars_range_eq_unsafe"]
+theorem fromChars_range_eq_unsafe (str : List HolChar) (l r : Nat)
+    (h : str.all holIsDigit = true ∧ l + r ≤ str.length) :
+    fromCharsRange l r (.implode str) = some (fromCharsRangeUnsafe l r (.implode str)) := by
+  obtain ⟨hall, _⟩ := h
+  induction r with
+  | zero => rw [fromCharsRange, fromCharsRangeUnsafe]
+  | succ r ih =>
+    have hprev : l + r ≤ str.length := by omega
+    have hidx : l + r < str.length := by omega
+    have hdigit : holIsDigit str[l + r] = true :=
+      List.all_eq_true.mp hall _ (List.getElem_mem hidx)
+    have hstrsub : strsub (.implode str) (l + r) = str[l + r] := by
+      rw [strsub, MlString.explode_implode]
+      exact holEl_eq_getElem (l + r) str hidx
+    rw [fromCharsRange, fromCharsRangeUnsafe]
+    rw [ih hprev, hstrsub, fromChar_eq_unsafe _ hdigit]
+    rfl
+
 /-- Original `fromChars_unsafe_def`: parse `n` unchecked digits, chunked by
     `padLen_DEC`. -/
 @[hol "cakeml/basis/pure/mlintScript.sml" "fromChars_unsafe_def"]
