@@ -49,3 +49,14 @@ val _ = show_term "merge_locs_LR_typed"
 val _ = show_term "leftLoc_merge_locs_typed"
   (Parse.Term `!(l1 :locs) (l2 :locs).
      (leftLoc :locs -> locn) (merge_locs l1 l2) = (leftLoc :locs -> locn) l1`);
+val _ = show_term "rightLoc_merge_locs_typed"
+  (Parse.Term `!(l1 :locs) (l2 :locs).
+     (rightLoc :locs -> locn) (merge_locs l1 l2) = (rightLoc :locs -> locn) l2`);
+val _ = show_term "list_case_lemma_typed"
+  (Parse.Term `!(x :'a) (a :'a list) (f :'a -> 'a list -> 'a list).
+     ([x] = (case a of [] => [] | h::t => f h t)) <=>
+     (a <> [] /\ [x] = f (HD a) (TL a))`);
+val _ = show_term "option_case_eq_typed"
+  (Parse.Term `!(optv :'a option) (n :'b) (v :'b) (sf :'a -> 'b).
+     (option_CASE optv n sf = v) <=>
+     ((optv = NONE /\ n = v) \/ (?v0. optv = SOME v0 /\ sf v0 = v))`);

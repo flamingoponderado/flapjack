@@ -3,6 +3,7 @@ module
 public import Flapjack.HolRef
 public import Mathlib.Data.Set.Basic
 public import Flapjack.Misc.Location.Merge
+public import Flapjack.Misc.ListEl
 
 @[expose] public section
 
@@ -136,5 +137,38 @@ theorem leftLoc_mergeLocs (l1 l2 : Locs) :
   rw [mergeLocsLR]
   cases l1 with
   | locs a b => rfl
+
+/-- Original `rightLoc_merge_locs`: merging does not change the right endpoint
+    of the second span. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "rightLoc_merge_locs"]
+theorem rightLoc_mergeLocs (l1 l2 : Locs) :
+    rightLoc (mergeLocs l1 l2) = rightLoc l2 := by
+  rw [mergeLocsLR]
+  cases l2 with
+  | locs c d => rfl
+
+/-- Original `list_case_lemma` (source-local): a singleton list equals a case
+    split on a list exactly when the list is a cons and the singleton matches the
+    branch. HOL's `HD`/`TL` are rendered by the reviewed `holHd` (needs the
+    `Nonempty` instance standing for HOL's always-inhabited types) and `List.tail`. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "list_case_lemma"
+  (total_function_inhabitants := [α])]
+theorem listCaseLemma {α : Type} [Nonempty α] (x : α) (a : List α)
+    (f : α → List α → List α) :
+    ([x] = match a with | [] => [] | h :: t => f h t) ↔
+      a ≠ [] ∧ [x] = f (holHd a) a.tail := by
+  cases a with
+  | nil => simp
+  | cons h t => simp [holHd]
+
+/-- Original `option_case_eq` (source-local): an option case split equals `v`
+    exactly on the matching branch. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "option_case_eq"]
+theorem optionCaseEq {α β : Type} (optv : Option α) (n v : β) (sf : α → β) :
+    (Option.casesOn optv n sf = v) ↔
+      (optv = none ∧ n = v) ∨ ∃ v0, optv = some v0 ∧ sf v0 = v := by
+  cases optv with
+  | none => simp
+  | some a => simp
 
 end Flapjack.CakeParser

@@ -141585,6 +141585,31 @@
   "reviewer": "Source comparison with the typed capture leftLoc_merge_locs_typed (scripts/hol-probes/peg_complete_typed_probe.out): \u2200(l1 :locs) (l2 :locs). leftLoc (merge_locs l1 l2) = leftLoc l1. Lean keeps the binder order l1, l2 and renders merge_locs as mergeLocs and leftLoc as the definition above. The proof rewrites mergeLocsLR then cases on the first span, mirroring HOL's `simp[merge_locs_LR]`."
 },
 {
+  "hol_path": "cakeml/compiler/parsing/proofs/pegCompleteScript.sml",
+  "hol_name": "rightLoc_merge_locs",
+  "lean_path": "Flapjack/CakeParser/PegComplete.lean",
+  "lean_name": "rightLoc_mergeLocs",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture rightLoc_merge_locs_typed (scripts/hol-probes/peg_complete_typed_probe.out): \u2200(l1 :locs) (l2 :locs). rightLoc (merge_locs l1 l2) = rightLoc l2. Lean keeps the binder order l1, l2 and renders merge_locs as mergeLocs, rightLoc as the definition above. The proof rewrites mergeLocsLR then cases on the second span, mirroring HOL's `simp[merge_locs_LR]`."
+},
+{
+  "hol_path": "cakeml/compiler/parsing/proofs/pegCompleteScript.sml",
+  "hol_name": "list_case_lemma",
+  "lean_path": "Flapjack/CakeParser/PegComplete.lean",
+  "lean_name": "listCaseLemma",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["α"],
+  "reviewer": "Source comparison with the typed capture list_case_lemma_typed (scripts/hol-probes/peg_complete_typed_probe.out): \u2200(x :\u03b1) (a :\u03b1 list) (f :\u03b1 -> \u03b1 list -> \u03b1 list). [x] = (case a of [] => [] | h::t => f h t) \u21d4 a \u2260 [] \u2227 [x] = f (HD a) (TL a). Lean keeps the binder order x, a, f and the single type variable \u03b1 (the singleton and the branch result share it), renders HOL's case split as a Lean match, HD as the reviewed holHd and TL as List.tail. holHd needs a Nonempty \u03b1 instance standing for HOL's always-inhabited types, so the declaration carries the total_function_inhabitants qualifier for \u03b1. The proof cases on a, mirroring HOL's `Cases_on a >> simp[]`."
+},
+{
+  "hol_path": "cakeml/compiler/parsing/proofs/pegCompleteScript.sml",
+  "hol_name": "option_case_eq",
+  "lean_path": "Flapjack/CakeParser/PegComplete.lean",
+  "lean_name": "optionCaseEq",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture option_case_eq_typed (scripts/hol-probes/peg_complete_typed_probe.out): \u2200(optv :\u03b1 option) (n :\u03b2) (v :\u03b2) (sf :\u03b1 -> \u03b2). option_CASE optv n sf = v \u21d4 (optv = NONE \u2227 n = v) \u2228 \u2208(v0 :\u03b1). optv = SOME v0 \u2227 sf v0 = v. Lean keeps the binder order optv, n, v, sf and both independent type variables, rendering option_CASE as Option.casesOn and NONE/SOME as none/some. The proof cases on optv, mirroring HOL's `Cases_on optv >> simp[]`."
+},
+{
   "hol_path": "cakeml/basis/pure/mlintScript.sml",
   "hol_name": "fromChar_unsafe_thm",
   "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
