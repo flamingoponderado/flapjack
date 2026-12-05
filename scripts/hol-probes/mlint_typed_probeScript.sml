@@ -58,4 +58,5 @@ val _ = emit "num_to_str_not_nil_typed" "num_to_str_not_nil";
 val _ = emit "num_to_str_every_typed" "num_to_str_every";
 val _ = emit "num_to_str_imp_cons_typed" "num_to_str_imp_cons";
 val _ = emit "num_to_str_11_typed" "num_to_str_11";
+val _ = emit "num_to_str_APPEND_11_typed" "num_to_str_APPEND_11";
 val _ = emit "fromChars_range_eq_unsafe_typed" "fromChars_range_eq_unsafe";

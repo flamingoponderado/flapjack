@@ -35,4 +35,5 @@ num_to_str_not_nil_typed=(toString (i :num) :mlstring) = implode (s :string) ⇒
 num_to_str_every_typed=(toString (i :num) :mlstring) = implode (s :string) ⇒ EVERY (λ(x :char). (48 :num) ≤ ORD x ∧ ORD x ≤ (57 :num)) s
 num_to_str_imp_cons_typed=(toString (i :num) :mlstring) = implode (s :string) ⇒ ∃(x :char) (xs :string). s = STRING x xs ∧ (48 :num) ≤ ORD x ∧ ORD x ≤ (57 :num) ∧ EVERY (λ(x :char). (48 :num) ≤ ORD x ∧ ORD x ≤ (57 :num)) xs
 num_to_str_11_typed=(toString (n0 :num) :mlstring) = (toString (n1 :num) :mlstring) ⇔ n0 = n1
+num_to_str_APPEND_11_typed=STRCAT (s1 :string) (STRING (x1 :char) (xs1 :string)) = STRCAT (s2 :string) (STRING (x2 :char) (xs2 :string)) ∧ (toString (n1 :num) :mlstring) = implode s1 ∧ (toString (n2 :num) :mlstring) = implode s2 ∧ ¬((48 :num) ≤ ORD x1 ∧ ORD x1 ≤ (57 :num)) ∧ ¬((48 :num) ≤ ORD x2 ∧ ORD x2 ≤ (57 :num)) ⇒ n1 = n2 ∧ STRING x1 xs1 = STRING x2 xs2
 fromChars_range_eq_unsafe_typed=∀(str :string) (l :num) (r :num). EVERY isDigit str ∧ l + r ≤ STRLEN str ⇒ fromChars_range l r (implode str) = SOME (fromChars_range_unsafe l r (implode str))

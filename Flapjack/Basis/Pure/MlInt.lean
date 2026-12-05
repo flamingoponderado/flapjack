@@ -601,4 +601,71 @@ theorem num_to_str_11 (n0 n1 : Nat) : numToStr n0 = numToStr n1 ↔ n0 = n1 := b
   · intro h
     rw [h]
 
+/-- Appending a non-digit to an all-digit string identifies the split point:
+    the two digit prefixes are equal and so are the non-digit tails. -/
+private theorem append_nonDigit_cancel (s1 s2 xs1 xs2 : List HolChar) (x1 x2 : HolChar)
+    (hd1 : s1.all holIsDigit = true) (hd2 : s2.all holIsDigit = true)
+    (hnd1 : holIsDigit x1 = false) (hnd2 : holIsDigit x2 = false)
+    (h : s1 ++ (x1 :: xs1) = s2 ++ (x2 :: xs2)) :
+    s1 = s2 ∧ x1 :: xs1 = x2 :: xs2 := by
+  have hnd1' : holIsDigit x1 ≠ true := by
+    rw [hnd1]
+    decide
+  have hnd2' : holIsDigit x2 ≠ true := by
+    rw [hnd2]
+    decide
+  induction s1 generalizing s2 with
+  | nil =>
+    cases s2 with
+    | nil => exact ⟨rfl, h⟩
+    | cons y s2' =>
+      simp only [List.nil_append] at h
+      have hy : holIsDigit y = true := List.all_eq_true.mp hd2 y (by simp)
+      have hyx : x1 = y := by injection h with hyx _
+      subst hyx
+      exact absurd hy hnd1'
+  | cons y s1' ih =>
+    have hd1' : s1'.all holIsDigit = true := by
+      have := hd1
+      simp only [List.all_cons, Bool.and_eq_true] at this
+      exact this.2
+    cases s2 with
+    | nil =>
+      simp only [List.nil_append] at h
+      have hy : holIsDigit y = true := List.all_eq_true.mp hd1 y (by simp)
+      have hyx : y = x2 := by injection h with hyx _
+      subst hyx
+      exact absurd hy hnd2'
+    | cons z s2' =>
+      have hd2' : s2'.all holIsDigit = true := by
+        have := hd2
+        simp only [List.all_cons, Bool.and_eq_true] at this
+        exact this.2
+      injection h with hyz htail
+      obtain ⟨hs, hxs⟩ := ih s2' hd1' hd2' htail
+      exact ⟨by rw [hyz, hs], hxs⟩
+
+/-- Original `num_to_str_APPEND_11`: two decimal renderings that agree up to
+    the first appended non-digit character have equal numerals. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "num_to_str_APPEND_11"]
+theorem num_to_str_APPEND_11 (s1 : List HolChar) (x1 : HolChar) (xs1 : List HolChar)
+    (s2 : List HolChar) (x2 : HolChar) (xs2 : List HolChar) (n1 n2 : Nat)
+    (h : s1 ++ (x1 :: xs1) = s2 ++ (x2 :: xs2) ∧
+         numToStr n1 = MlString.implode s1 ∧
+         numToStr n2 = MlString.implode s2 ∧
+         holIsDigit x1 = false ∧ holIsDigit x2 = false) :
+    n1 = n2 ∧ x1 :: xs1 = x2 :: xs2 := by
+  obtain ⟨hstr, h1, h2, hnd1, hnd2⟩ := h
+  by_cases heq : n1 = n2
+  · subst heq
+    have hs : s1 = s2 := MlString.implode.inj (h1.symm.trans h2)
+    rw [hs] at hstr
+    exact ⟨rfl, List.append_cancel_left hstr⟩
+  · by_cases hs : s1 = s2
+    · subst hs
+      exact ⟨(num_to_str_11 n1 n2).mp (h1.trans h2.symm), List.append_cancel_left hstr⟩
+    · have hd1 := num_to_str_every n1 s1 h1
+      have hd2 := num_to_str_every n2 s2 h2
+      exact absurd (append_nonDigit_cancel s1 s2 xs1 xs2 x1 x2 hd1 hd2 hnd1 hnd2 hstr).1 hs
+
 end Flapjack.Basis.Pure.MlInt

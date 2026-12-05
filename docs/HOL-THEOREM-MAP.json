@@ -141213,6 +141213,14 @@
 },
 {
   "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "num_to_str_APPEND_11",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "num_to_str_APPEND_11",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with num_to_str_APPEND_11_typed (scripts/hol-probes/mlint_typed_probe.out): STRCAT s1 (STRING x1 xs1) = STRCAT s2 (STRING x2 xs2) \u2227 toString n1 = implode s1 \u2227 toString n2 = implode s2 \u2227 \u00ac(48 \u2264 ORD x1 \u2227 ORD x1 \u2264 57) \u2227 \u00ac(48 \u2264 ORD x2 \u2227 ORD x2 \u2264 57) \u21d2 n1 = n2 \u2227 STRING x1 xs1 = STRING x2 xs2. Lean keeps HOL binder order s1, x1, xs1, s2, x2, xs2, n1, n2 and the whole conjunction as ONE hypothesis; STRCAT renders as ++, STRING x xs as x :: xs, implode as the MlString constructor, toString as numToStr and the two non-digit guards as holIsDigit _ = false. The proof mirrors HOL: the n1 = n2 case cancels the common prefix, the s1 = s2 case uses num_to_str_11, and the rest goes through a private induction append_nonDigit_cancel (a digit prefix followed by a non-digit has a unique split), about 2.5x the 20-line HOL proof because the list induction and the digit/non-digit clashes are explicit. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
   "hol_name": "int_to_string_def",
   "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
   "lean_name": "intToString",
