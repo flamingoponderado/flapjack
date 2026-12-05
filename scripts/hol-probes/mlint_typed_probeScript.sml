@@ -61,4 +61,5 @@ val _ = emit "num_to_str_11_typed" "num_to_str_11";
 val _ = emit "num_to_str_APPEND_11_typed" "num_to_str_APPEND_11";
 val _ = emit "fromChars_range_unsafe_thm_typed" "fromChars_range_unsafe_thm";
 val _ = emit "fromChars_range_unsafe_split_typed" "fromChars_range_unsafe_split";
+val _ = emit "fromChars_range_unsafe_eq_typed" "fromChars_range_unsafe_eq";
 val _ = emit "fromChars_range_eq_unsafe_typed" "fromChars_range_eq_unsafe";

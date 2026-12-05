@@ -141237,6 +141237,14 @@
 },
 {
   "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "fromChars_range_unsafe_eq",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "fromChars_range_unsafe_eq",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with fromChars_range_unsafe_eq_typed (scripts/hol-probes/mlint_typed_probe.out): \u2200(n :num) (s :mlstring). n \u2264 strlen s \u21d2 fromChars_unsafe n s = fromChars_range_unsafe 0 n s. Lean keeps HOL binder order n, s and the implication as ONE hypothesis. The proof mirrors HOL recInduct fromChars_unsafe_ind (0 / n+1 \u2264 padLenDEC / else): the first two cases are definitional, the chunked case uses the IH at n+1-padLenDEC with the bound from Nat.sub_le, unfolds padLenDEC/maxSmallDEC/expForDecEnc and applies the reviewed fromChars_range_unsafe_split at 8, then Nat.mul_comm and rfl; about 2x the 7-line HOL proof because the chunk index bookkeeping is explicit. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
   "hol_name": "int_to_string_def",
   "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
   "lean_name": "intToString",

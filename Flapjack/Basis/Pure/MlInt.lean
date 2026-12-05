@@ -756,4 +756,29 @@ theorem fromChars_range_unsafe_split (m n : Nat) (s : MlString) (h : m ≠ 0 ∧
         rw [Nat.pow_succ 10 (j + 1), Nat.add_mul, Nat.mul_assoc, Nat.add_assoc,
           Nat.mul_assoc, Nat.mul_comm (fromCharsRangeUnsafe 0 (n' - (j + 1)) s) 10]
 
+/-- Original `fromChars_range_unsafe_eq`: on strings long enough the chunked
+    unchecked parser agrees with the plain unchecked one. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "fromChars_range_unsafe_eq"]
+theorem fromChars_range_unsafe_eq (n : Nat) (s : MlString) (h : n ≤ strlen s) :
+    fromCharsUnsafe n s = fromCharsRangeUnsafe 0 n s := by
+  revert h
+  induction n, s using fromCharsUnsafe.induct with
+  | case1 x =>
+    intro _
+    rw [fromCharsUnsafe, fromCharsRangeUnsafe]
+  | case2 n str hle =>
+    intro _
+    rw [fromCharsUnsafe, if_pos hle, fromCharsRangeUnsafe]
+  | case3 n str hgt n' ih =>
+    intro hn
+    rw [fromCharsUnsafe, if_neg hgt]
+    dsimp only
+    have hn' : n' ≤ strlen str := Nat.le_trans (Nat.sub_le _ _) hn
+    rw [ih hn']
+    unfold padLenDEC maxSmallDEC expForDecEnc
+    have hsp := fromChars_range_unsafe_split 8 (n + 1) str
+      ⟨by decide, Nat.lt_of_not_le hgt⟩
+    rw [hsp, Nat.mul_comm (fromCharsRangeUnsafe 0 n' str) (10 ^ 8)]
+    rfl
+
 end Flapjack.Basis.Pure.MlInt
