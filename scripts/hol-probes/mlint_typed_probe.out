@@ -1,0 +1,21 @@
+toChar_def_typed=∀(digit :num). toChar digit = if digit < (10 :num) then CHR (ORD #"0" + digit) else CHR (ORD #"A" + digit − (10 :num))
+exp_for_dec_enc_def_typed=exp_for_dec_enc = (8 :num)
+padLen_DEC_def_typed=padLen_DEC = exp_for_dec_enc
+maxSmall_DEC_def1_typed=maxSmall_DEC = (10 :num) ** exp_for_dec_enc
+num_to_chars_def_typed=(∀(k :num) (i :num) (acc :string). num_to_chars i (0 :num) k acc = num_to_chars (i DIV (100000000 :num)) exp_for_dec_enc (i MOD (100000000 :num) + k) acc) ∧ ∀(k :num) (j :num) (i :num) (acc :string). num_to_chars i (SUC j) k acc = if k < (10 :num) ∧ i = (0 :num) then STRING (toChar k) acc else num_to_chars i j (k DIV (10 :num)) (STRING (toChar (k MOD (10 :num))) acc)
+int_to_string_def_typed=∀(neg_char :char) (i :int). int_to_string neg_char i = if (0 :int) ≤ i then implode (num_to_chars (Num i) (0 :num) (0 :num) ("" :string)) else implode (STRING neg_char (num_to_chars (Num (ABS i)) (0 :num) (0 :num) ("" :string)))
+toString_def1_typed=∀(i :int). (toString i :mlstring) = int_to_string #"~" i
+num_to_str_def_typed=∀(n :num). (toString n :mlstring) = (toString ((&n) :int) :mlstring)
+fromChar_unsafe_def_typed=∀(char :char). fromChar_unsafe char = ORD char − ORD #"0"
+fromChar_def_typed=∀(char :char). fromChar char = case char of #"0" => SOME (0 :num) | #"1" => SOME (1 :num) | #"2" => SOME (2 :num) | #"3" => SOME (3 :num) | #"4" => SOME (4 :num) | #"5" => SOME (5 :num) | #"6" => SOME (6 :num) | #"7" => SOME (7 :num) | #"8" => SOME (8 :num) | #"9" => SOME (9 :num) | v => (NONE :num option)
+fromChars_range_unsafe_def_typed=(∀(l :num) (str :mlstring). fromChars_range_unsafe l (0 :num) str = (0 :num)) ∧ ∀(l :num) (n :num) (str :mlstring). fromChars_range_unsafe l (SUC n) str = fromChars_range_unsafe l n str * (10 :num) + fromChar_unsafe (strsub str (l + n))
+fromChars_range_def_typed=(∀(l :num) (str :mlstring). fromChars_range l (0 :num) str = SOME (0 :num)) ∧ ∀(l :num) (n :num) (str :mlstring). fromChars_range l (SUC n) str = (let (rest :num option) = OPTION_MAP ($* (10 :num)) (fromChars_range l n str) and (head :num option) = fromChar (strsub str (l + n)) in OPTION_MAP2 $+ rest head)
+fromChars_unsafe_def_typed=(∀(str :mlstring). fromChars_unsafe (0 :num) str = (0 :num)) ∧ ∀(v2 :num) (str :mlstring). fromChars_unsafe (SUC v2) str = if SUC v2 ≤ padLen_DEC then fromChars_range_unsafe (0 :num) (SUC v2) str else (let (n' :num) = SUC v2 − padLen_DEC; (front :num) = fromChars_unsafe n' str * maxSmall_DEC; (back :num) = fromChars_range_unsafe n' padLen_DEC str in front + back)
+fromChars_def_typed=(∀(str :mlstring). fromChars (0 :num) str = (NONE :num option)) ∧ ∀(v2 :num) (str :mlstring). fromChars (SUC v2) str = if SUC v2 ≤ padLen_DEC then fromChars_range (0 :num) (SUC v2) str else (let (n' :num) = SUC v2 − padLen_DEC; (front :num option) = OPTION_MAP ($* maxSmall_DEC) (fromChars n' str); (back :num option) = fromChars_range n' padLen_DEC str in OPTION_MAP2 $+ front back)
+fromString_unsafe_def_typed=∀(str :mlstring). fromString_unsafe str = if strlen str = (0 :num) then (0 :int) else if strsub str (0 :num) = #"~" then -((&fromChars_unsafe (strlen str − (1 :num)) (substring str (1 :num) (strlen str − (1 :num)))) :int) else ((&fromChars_unsafe (strlen str) str) :int)
+fromString_def_typed=∀(str :mlstring). (fromString str :int option) = if strlen str = (0 :num) then (NONE :int option) else if strsub str (0 :num) = #"~" ∨ strsub str (0 :num) = #"-" then OPTION_MAP (numeric_negate ∘ $&) (fromChars (strlen str − (1 :num)) (substring str (1 :num) (strlen str − (1 :num)))) else if strsub str (0 :num) = #"+" then OPTION_MAP $& (fromChars (strlen str − (1 :num)) (substring str (1 :num) (strlen str − (1 :num)))) else OPTION_MAP $& (fromChars (strlen str) str)
+fromNatString_def_typed=∀(str :mlstring). fromNatString str = case (fromString str :int option) of (NONE :int option) => (NONE :num option) | SOME i => if (0 :int) ≤ i then SOME (Num i) else (NONE :num option)
+int_cmp_def_typed=∀(i :int) (j :int). int_cmp i j = if i < j then Less else if j < i then Greater else Equal
+num_gcd_def_typed=∀(b :num) (a :num). num_gcd a b = if a = (0 :num) then b else num_gcd (b MOD a) a
+int_gcd_def_typed=∀(m :int) (n :int). int_gcd m n = ((&num_gcd (Num (ABS m)) (Num (ABS n))) :int)
+toChar_HEX_typed=(d :num) < (16 :num) ⇒ toChar d = HEX d

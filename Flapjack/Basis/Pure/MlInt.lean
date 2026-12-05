@@ -1,0 +1,233 @@
+module
+
+public import Flapjack.Basis.Pure.MlString
+public import Flapjack.Basis.Pure.MlString.Length
+public import Flapjack.Basis.Pure.MlString.Ops
+public import Flapjack.Misc.ASCIInumbers
+
+@[expose] public section
+
+/-!
+# Cake `mlint` integer/string conversions
+
+Counterparts of `cakeml/basis/pure/mlintScript.sml`: decimal rendering of
+integers (`toChar`, `num_to_chars`, `int_to_string`, `toString`, `num_to_str`)
+and the parsers (`fromChar`, `fromChars_range`, `fromChars`, `fromString`,
+`fromNatString`), plus `int_cmp` and the gcd helpers.
+
+`mlstring` is the reviewed `MlString` carrier (`implode`/`explode`), `strlen`,
+`strsub` and `substring` are the reviewed `mlstringScript` ports, and
+`num_to_dec_string`/`HEX` are the reviewed `ASCIInumbers` ports.  HOL's `CHR`
+and `ORD` are the untagged `holChr`/`holOrd` pair of
+`Flapjack/Compiler/Backend/Serialiser/NumListEncDec.lean` (`BitVec.ofNat 8`
+and `BitVec.toNat`); they are written out here so this basis module does not
+import a compiler module.
+
+HOL's `num_to_chars` and the two `fromChars` recursions use custom
+well-founded measures.  The Lean equations keep HOL's clauses; only the
+termination measure and its proof are Lean-side (they are not observable
+through the equation lemmas).
+-/
+
+namespace Flapjack.Basis.Pure.MlInt
+
+open Flapjack.Basis.Pure.MlString
+open Flapjack.Basis.Pure.MlString.MlString
+
+/-- Original `toChar_def`: a decimal/hex digit as a character. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "toChar_def"]
+def toChar (digit : Nat) : HolChar :=
+  if digit < 10 then BitVec.ofNat 8 (48 + digit) else BitVec.ofNat 8 (65 + digit - 10)
+
+/-- Original `toChar_HEX`: below 16 the digit rendering is the reviewed `HEX`. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "toChar_HEX"]
+theorem toChar_HEX (d : Nat) (h : d < 16) : toChar d = holHex d := by
+  unfold toChar holHex
+  by_cases hd : d < 10
+  · rw [if_pos hd, if_pos hd]
+  · rw [if_neg hd, if_neg hd, if_pos h]
+    congr 1
+    omega
+
+/-- Original `exp_for_dec_enc_def`: the decimal chunk exponent. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "exp_for_dec_enc_def"]
+def expForDecEnc : Nat := 8
+
+/-- Original `padLen_DEC_def`: the decimal chunk width. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "padLen_DEC_def"]
+def padLenDEC : Nat := expForDecEnc
+
+/-- Original `maxSmall_DEC_def1`: the largest value in one decimal chunk. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "maxSmall_DEC_def1"]
+def maxSmallDEC : Nat := 10 ^ expForDecEnc
+
+/-- Original `num_to_chars_def`: the decimal digits of `i`, least significant
+    first, in chunks of `exp_for_dec_enc` digits.  HOL splices the evaluated
+    `10 ** exp_for_dec_enc` as the literal `100000000` in its first clause; the
+    Lean clause keeps the same literal. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "num_to_chars_def"]
+def numToChars : Nat → Nat → Nat → List HolChar → List HolChar
+  | i, 0, k, acc => numToChars (i / 100000000) expForDecEnc ((i % 100000000) + k) acc
+  | i, j + 1, k, acc =>
+    if k < 10 ∧ i = 0 then toChar k :: acc
+    else numToChars i j (k / 10) (toChar (k % 10) :: acc)
+termination_by i j k _ => i * 10 ^ j + k + (expForDecEnc - j)
+decreasing_by
+  · simp only [expForDecEnc, Nat.pow_zero, Nat.mul_one]
+    have := Nat.div_add_mod i 100000000
+    omega
+  · simp only [expForDecEnc]
+    rw [Nat.pow_succ]
+    set m := i * 10 ^ j with hm
+    have hmul : i * (10 ^ j * 10) = m * 10 := by
+      rw [hm, Nat.mul_assoc]
+    rw [hmul]
+    by_cases hi : i = 0
+    · have hk : ¬ k < 10 := by
+        intro hk
+        exact ‹¬(k < 10 ∧ i = 0)› ⟨hk, hi⟩
+      omega
+    · have hm1 : 0 < m := by
+        rw [hm]
+        exact Nat.mul_pos (by omega) (Nat.pow_pos (by decide : 0 < 10))
+      simp only [Nat.succ_eq_add_one]
+      omega
+
+/-- Original `int_to_string_def`: decimal rendering with a caller-chosen sign
+    character. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "int_to_string_def"]
+def intToString (negChar : HolChar) (i : Int) : MlString :=
+  if 0 ≤ i then .implode (numToChars i.toNat 0 0 [])
+  else .implode (negChar :: numToChars i.natAbs 0 0 [])
+
+/-- Original `toString_def1`: integer rendering with the CakeML `~` sign. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "toString_def1"]
+def holToString (i : Int) : MlString := intToString (BitVec.ofNat 8 126) i
+
+/-- Original `num_to_str_def`: decimal rendering of a natural number. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "num_to_str_def"]
+def numToStr (n : Nat) : MlString := holToString (Int.ofNat n)
+
+/-- Original `fromChar_unsafe_def`: the unchecked digit value of a character. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "fromChar_unsafe_def"]
+def fromCharUnsafe (c : HolChar) : Nat := c.toNat - 48
+
+/-- Original `fromChar_def`: the checked digit value of a character. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "fromChar_def"]
+def fromChar (c : HolChar) : Option Nat :=
+  match c.toNat with
+  | 48 => some 0
+  | 49 => some 1
+  | 50 => some 2
+  | 51 => some 3
+  | 52 => some 4
+  | 53 => some 5
+  | 54 => some 6
+  | 55 => some 7
+  | 56 => some 8
+  | 57 => some 9
+  | _ => none
+
+/-- Original `fromChars_range_unsafe_def`: parse `n` unchecked digits starting
+    at offset `l`. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "fromChars_range_unsafe_def"]
+noncomputable def fromCharsRangeUnsafe (l : Nat) : Nat → MlString → Nat
+  | 0, _ => 0
+  | n + 1, str => fromCharsRangeUnsafe l n str * 10 + fromCharUnsafe (strsub str (l + n))
+termination_by n _ => n
+
+/-- Original `fromChars_range_def`: parse `n` checked digits starting at
+    offset `l`. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "fromChars_range_def"]
+noncomputable def fromCharsRange (l : Nat) : Nat → MlString → Option Nat
+  | 0, _ => some 0
+  | n + 1, str =>
+    let rest := (fromCharsRange l n str).map (· * 10)
+    let head := fromChar (strsub str (l + n))
+    match rest, head with
+    | some a, some b => some (a + b)
+    | _, _ => none
+termination_by n _ => n
+
+/-- Original `fromChars_unsafe_def`: parse `n` unchecked digits, chunked by
+    `padLen_DEC`. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "fromChars_unsafe_def"]
+noncomputable def fromCharsUnsafe : Nat → MlString → Nat
+  | 0, _ => 0
+  | n + 1, str =>
+    if n + 1 ≤ padLenDEC then fromCharsRangeUnsafe 0 (n + 1) str
+    else
+      let n' := (n + 1) - padLenDEC
+      let front := fromCharsUnsafe n' str * maxSmallDEC
+      let back := fromCharsRangeUnsafe n' padLenDEC str
+      front + back
+termination_by n _ => n
+decreasing_by
+  simp only [padLenDEC, expForDecEnc]
+  omega
+
+/-- Original `fromChars_def`: parse `n` checked digits, chunked by
+    `padLen_DEC`. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "fromChars_def"]
+noncomputable def fromChars : Nat → MlString → Option Nat
+  | 0, _ => none
+  | n + 1, str =>
+    if n + 1 ≤ padLenDEC then fromCharsRange 0 (n + 1) str
+    else
+      let n' := (n + 1) - padLenDEC
+      let front := (fromChars n' str).map (· * maxSmallDEC)
+      let back := fromCharsRange n' padLenDEC str
+      match front, back with
+      | some a, some b => some (a + b)
+      | _, _ => none
+termination_by n _ => n
+decreasing_by
+  simp only [padLenDEC, expForDecEnc]
+  omega
+
+/-- Original `fromString_unsafe_def`: unchecked integer parsing. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "fromString_unsafe_def"]
+noncomputable def fromStringUnsafe (str : MlString) : Int :=
+  if strlen str = 0 then 0
+  else if strsub str 0 = BitVec.ofNat 8 126 then
+    -(Int.ofNat (fromCharsUnsafe (strlen str - 1) (substring str 1 (strlen str - 1))))
+  else Int.ofNat (fromCharsUnsafe (strlen str) str)
+
+/-- Original `fromString_def`: checked integer parsing with `~`, `-` and `+`
+    sign characters. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "fromString_def"]
+noncomputable def fromString (str : MlString) : Option Int :=
+  if strlen str = 0 then none
+  else if strsub str 0 = BitVec.ofNat 8 126 ∨ strsub str 0 = BitVec.ofNat 8 45 then
+    (fromChars (strlen str - 1) (substring str 1 (strlen str - 1))).map
+      (fun n => -(Int.ofNat n))
+  else if strsub str 0 = BitVec.ofNat 8 43 then
+    (fromChars (strlen str - 1) (substring str 1 (strlen str - 1))).map Int.ofNat
+  else (fromChars (strlen str) str).map Int.ofNat
+
+/-- Original `fromNatString_def`: integer parsing restricted to naturals. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "fromNatString_def"]
+noncomputable def fromNatString (str : MlString) : Option Nat :=
+  match fromString str with
+  | none => none
+  | some i => if 0 ≤ i then some i.toNat else none
+
+/-- Original `int_cmp_def`: integer comparison, avoiding `=` for speed. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "int_cmp_def"]
+def intCmp (i j : Int) : Ordering :=
+  if i < j then Ordering.lt else if j < i then Ordering.gt else Ordering.eq
+
+/-- Original `num_gcd_def`: Euclid's algorithm on naturals. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "num_gcd_def"]
+def numGcd : Nat → Nat → Nat
+  | a, b => if a = 0 then b else numGcd (b % a) a
+termination_by a _ => a
+decreasing_by
+  have h : 0 < a := by omega
+  exact Nat.mod_lt _ h
+
+/-- Original `int_gcd_def`: gcd on the absolute values of two integers. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "int_gcd_def"]
+def intGcd (m n : Int) : Int := Int.ofNat (numGcd m.natAbs n.natAbs)
+
+end Flapjack.Basis.Pure.MlInt

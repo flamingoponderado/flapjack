@@ -4590,6 +4590,7 @@ import Flapjack.Basis.Pure.MlString.Split
 import Flapjack.Basis.Pure.MlString.Prefix
 import Flapjack.Basis.Pure.MlString.Order
 import Flapjack.Basis.Pure.MlString.StringOrder
+import Flapjack.Basis.Pure.MlInt
 import Flapjack.Compiler.Backend.MlStringBridge
 import Flapjack.Compiler.Backend.StackProps
 import Flapjack.Compiler.Backend.RegAlloc

@@ -141108,6 +141108,174 @@
     "statement_status": "reviewed_exact", "reviewer": "task-160 source comparison against cake_ptree_helpers_typed_probe.out isUpper_def_typed: HOL isUpper_def (stringScript.sml:82) gives ∀(c :char). isUpper c ⇔ (65 :num) ≤ ORD c ∧ ORD c ≤ (90 :num). Lean's isUpperChar c = 65 ≤ c.toNat ∧ c.toNat ≤ 90 over HolChar = BitVec 8 with ORD rendered as toNat. No premise added. Task-164 typed capture from the built HOL4 core theory (no rebuild): scripts/hol-probes/hol_string_typed_probe.out `isupper_def_typed` re-confirms the single `char` and the 65..90 `ORD` bounds, matching isUpperChar's Bool conjunction."
   },
 {
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "toChar_def",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "toChar",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture toChar_def_typed (scripts/hol-probes/mlint_typed_probe.out): ∀(digit :num). toChar digit = if digit < 10 then CHR (ORD #\"0\" + digit) else CHR (ORD #\"A\" + digit − 10). Lean keeps the single digit binder and both branches, rendering CHR/ORD through the reviewed HolChar = BitVec 8 carrier (BitVec.ofNat 8 / BitVec.toNat, the untagged holChr/holOrd pair) with #\"0\" = 48 and #\"A\" = 65. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "exp_for_dec_enc_def",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "expForDecEnc",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with exp_for_dec_enc_def_typed (scripts/hol-probes/mlint_typed_probe.out): exp_for_dec_enc = 8. Lean defines the same nullary constant as 8. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "padLen_DEC_def",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "padLenDEC",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with padLen_DEC_def_typed (scripts/hol-probes/mlint_typed_probe.out): padLen_DEC = exp_for_dec_enc. Lean keeps the same equation. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "maxSmall_DEC_def1",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "maxSmallDEC",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with maxSmall_DEC_def1_typed (scripts/hol-probes/mlint_typed_probe.out): maxSmall_DEC = 10 ** exp_for_dec_enc. Lean keeps the same equation, rendering HOL's ** as ^. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "num_to_chars_def",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "numToChars",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with num_to_chars_def_typed (scripts/hol-probes/mlint_typed_probe.out): the two HOL clauses num_to_chars i 0 k acc = num_to_chars (i DIV 100000000) exp_for_dec_enc (i MOD 100000000 + k) acc and num_to_chars i (SUC j) k acc = if k < 10 ∧ i = 0 then STRING (toChar k) acc else num_to_chars i j (k DIV 10) (STRING (toChar (k MOD 10)) acc). Lean keeps HOL's own argument order i, j, k, acc, the spliced literal 100000000 (= 10 ** exp_for_dec_enc), both DIV/MOD uses and the STRING cons; only the termination measure and its proof are Lean-side and not observable through the equation lemmas. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "int_to_string_def",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "intToString",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with int_to_string_def_typed (scripts/hol-probes/mlint_typed_probe.out): ∀(neg_char :char) (i :int). int_to_string neg_char i = if 0 ≤ i then implode (num_to_chars (Num i) 0 0 \"\") else implode (STRING neg_char (num_to_chars (Num (ABS i)) 0 0 \"\")). Lean keeps the binder order neg_char, i and both branches, rendering Num as Int.toNat, Num (ABS i) as Int.natAbs, implode as MlString.implode and STRING as List.cons. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "toString_def1",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "holToString",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with toString_def1_typed (scripts/hol-probes/mlint_typed_probe.out): ∀(i :int). toString i = int_to_string #\"~\" i. Lean keeps the single binder and the same equation with #\"~\" = 126; the Lean name holToString avoids clashing with Lean's built-in toString. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "num_to_str_def",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "numToStr",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with num_to_str_def_typed (scripts/hol-probes/mlint_typed_probe.out): ∀(n :num). toString n = toString (&n :int), where HOL's overloaded toString on the left is num_to_str. Lean keeps the single binder and the same equation, rendering & as Int.ofNat. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "fromChar_unsafe_def",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "fromCharUnsafe",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with fromChar_unsafe_def_typed (scripts/hol-probes/mlint_typed_probe.out): ∀(char :char). fromChar_unsafe char = ORD char − ORD #\"0\". Lean keeps the single binder and the same subtraction over HolChar = BitVec 8, rendering ORD as BitVec.toNat and #\"0\" as 48. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "fromChar_def",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "fromChar",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with fromChar_def_typed (scripts/hol-probes/mlint_typed_probe.out): ∀(char :char). fromChar char = case char of #\"0\" => SOME 0 | … | #\"9\" => SOME 9 | v => NONE. Lean keeps the same ten digit cases and the fall-through NONE, matching on the character code (48..57) rather than on BitVec literals, which is the same 256-element case analysis. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "fromChars_range_unsafe_def",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "fromCharsRangeUnsafe",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with fromChars_range_unsafe_def_typed (scripts/hol-probes/mlint_typed_probe.out): fromChars_range_unsafe l 0 str = 0 and fromChars_range_unsafe l (SUC n) str = fromChars_range_unsafe l n str * 10 + fromChar_unsafe (strsub str (l + n)). Lean keeps the fixed offset l and the two clauses with the same recursion. The definition is noncomputable because strsub renders HOL's total EL through the ARB-completed holEl. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "fromChars_range_def",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "fromCharsRange",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with fromChars_range_def_typed (scripts/hol-probes/mlint_typed_probe.out): fromChars_range l 0 str = SOME 0 and fromChars_range l (SUC n) str = let rest = OPTION_MAP ($* 10) (fromChars_range l n str) and head = fromChar (strsub str (l + n)) in OPTION_MAP2 $+ rest head. Lean keeps the two lets and the same OPTION_MAP/OPTION_MAP2 behaviour, writing OPTION_MAP2 $+ out as a match on the two options. The definition is noncomputable for the same strsub/holEl reason. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "fromChars_unsafe_def",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "fromCharsUnsafe",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with fromChars_unsafe_def_typed (scripts/hol-probes/mlint_typed_probe.out): fromChars_unsafe 0 str = 0 and fromChars_unsafe (SUC v2) str = if SUC v2 ≤ padLen_DEC then fromChars_range_unsafe 0 (SUC v2) str else let n' = SUC v2 − padLen_DEC; front = fromChars_unsafe n' str * maxSmall_DEC; back = fromChars_range_unsafe n' padLen_DEC str in front + back. Lean keeps both clauses and all three lets. Noncomputable for the same strsub/holEl reason. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "fromChars_def",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "fromChars",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with fromChars_def_typed (scripts/hol-probes/mlint_typed_probe.out): fromChars 0 str = NONE and fromChars (SUC v2) str = if SUC v2 ≤ padLen_DEC then fromChars_range 0 (SUC v2) str else let n' = SUC v2 − padLen_DEC; front = OPTION_MAP ($* maxSmall_DEC) (fromChars n' str); back = fromChars_range n' padLen_DEC str in OPTION_MAP2 $+ front back. Lean keeps both clauses, all three lets and the same OPTION_MAP2 behaviour. Noncomputable for the same strsub/holEl reason. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "fromString_unsafe_def",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "fromStringUnsafe",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with fromString_unsafe_def_typed (scripts/hol-probes/mlint_typed_probe.out): fromString_unsafe str = if strlen str = 0 then 0 else if strsub str 0 = #\"~\" then −&(fromChars_unsafe (strlen str − 1) (substring str 1 (strlen str − 1))) else &(fromChars_unsafe (strlen str) str). Lean keeps the same three-way branch, the strlen/substring offsets and both coercions, rendering −& as negation of Int.ofNat. Noncomputable for the same strsub/holEl reason. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "fromString_def",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "fromString",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with fromString_def_typed (scripts/hol-probes/mlint_typed_probe.out): fromString str = if strlen str = 0 then NONE else if strsub str 0 = #\"~\" ∨ strsub str 0 = #\"-\" then OPTION_MAP (numeric_negate ∘ $&) (fromChars (strlen str − 1) (substring str 1 (strlen str − 1))) else if strsub str 0 = #\"+\" then OPTION_MAP $& (fromChars (strlen str − 1) (substring str 1 (strlen str − 1))) else OPTION_MAP $& (fromChars (strlen str) str). Lean keeps every branch and offset, with #\"~\" = 126, #\"-\" = 45 and #\"+\" = 43, and renders OPTION_MAP as Option.map. Noncomputable for the same strsub/holEl reason. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "fromNatString_def",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "fromNatString",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with fromNatString_def_typed (scripts/hol-probes/mlint_typed_probe.out): fromNatString str = case fromString str of NONE => NONE | SOME i => if 0 ≤ i then SOME (Num i) else NONE. Lean keeps the same case analysis and the 0 ≤ i guard, rendering Num as Int.toNat. Noncomputable because it calls fromString. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "int_cmp_def",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "intCmp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with int_cmp_def_typed (scripts/hol-probes/mlint_typed_probe.out): ∀(i :int) (j :int). int_cmp i j = if i < j then Less else if j < i then Greater else Equal. Lean keeps the binder order and the same nested comparison, rendering Less/Greater/Equal as Ordering.lt/gt/eq. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "num_gcd_def",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "numGcd",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with num_gcd_def_typed (scripts/hol-probes/mlint_typed_probe.out): ∀(b :num) (a :num). num_gcd a b = if a = 0 then b else num_gcd (b MOD a) a. Lean keeps the single if clause and the same recursive call; only the termination measure is Lean-side. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "int_gcd_def",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "intGcd",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with int_gcd_def_typed (scripts/hol-probes/mlint_typed_probe.out): ∀(m :int) (n :int). int_gcd m n = &(num_gcd (Num (ABS m)) (Num (ABS n))). Lean keeps the binder order and renders Num (ABS x) as Int.natAbs and & as Int.ofNat. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "toChar_HEX",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "toChar_HEX",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with toChar_HEX_typed (scripts/hol-probes/mlint_typed_probe.out): d < 16 ⇒ toChar d = HEX d. Lean keeps the single premise as one hypothesis and renders HEX as the reviewed holHex (Misc/ASCIInumbers.lean); HOL's toChar writes 65 + d − 10 while HEX writes 65 + (d − 10), equal for d ≥ 10, which the proof uses. No other statement difference."
+},
+{
     "lean_path": "Flapjack/Basis/Pure/MlString.lean", "lean_name": "isAlphaChar",
     "hol_path": "HOL/src/string/stringScript.sml", "hol_name": "isAlpha_def",
     "statement_status": "reviewed_exact", "reviewer": "task-160 source comparison against cake_ptree_helpers_typed_probe.out isAlpha_def_typed: HOL isAlpha_def (stringScript.sml:86) is ∀(c :char). isAlpha c ⇔ isLower c ∨ isUpper c. Lean's isAlphaChar c = isLowerChar c || isUpperChar c keeps the same disjunction over HolChar. No premise added. Task-164 typed capture from the built HOL4 core theory (no rebuild): scripts/hol-probes/hol_string_typed_probe.out `isalpha_def_typed` re-confirms `isLower c ∨ isUpper c` over a single `char`, matching isAlphaChar's Bool disjunction."
