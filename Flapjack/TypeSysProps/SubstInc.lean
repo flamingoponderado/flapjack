@@ -77,14 +77,20 @@ theorem typeSubst_deBruijnInc_aux (s : HolFiniteMapExact MlString SemanticT)
     rw [ih1 h1, ih2 h2]
 
 /-- Original `type_subst_deBruijn_inc_single` (`[local]`): incrementing a
-substituted type is substituting the incremented type. -/
+substituted type is substituting the incremented type.  The HOL conjunction
+premise is kept as one hypothesis per conjunct, and the substitution map is
+built with the reviewed `alist_to_fmap` rendering. -/
+@[hol "cakeml/semantics/proofs/typeSysPropsScript.sml" "type_subst_deBruijn_inc_single"]
 theorem typeSubst_deBruijnInc_single (s : HolFiniteMapExact MlString SemanticT)
     (t : SemanticT) (ts : List SemanticT) (tvs : List MlString) (inc sk : Nat)
-    (hlen : tvs.length = ts.length) (hs : s = typeSubstMap (tvs.zip ts))
-    (hchk : checkFreevars 0 tvs t = true) :
+    (h : tvs.length = ts.length ∧ s = HolFiniteMapExact.alistToFmap (tvs.zip ts) ∧
+      checkFreevars 0 tvs t = true) :
     deBruijnInc sk inc (typeSubst s t) =
-      typeSubst (typeSubstMap (tvs.zip (ts.map (deBruijnInc sk inc)))) t :=
-  (typeSubst_deBruijnInc_aux s ts tvs inc sk hlen hs).1 t hchk
+      typeSubst (HolFiniteMapExact.alistToFmap (tvs.zip (ts.map (deBruijnInc sk inc)))) t := by
+  obtain ⟨hlen, hs, hchk⟩ := h
+  rw [alistToFmap_eq_typeSubstMap]
+  exact (typeSubst_deBruijnInc_aux s ts tvs inc sk hlen
+    (by rw [hs, alistToFmap_eq_typeSubstMap])).1 t hchk
 
 /-- Original `type_subst_deBruijn_inc_list`: incrementing each substituted type
 in a list is substituting each incremented type. HOL's single conjunction
@@ -98,14 +104,13 @@ theorem typeSubst_deBruijnInc_list (ts' : List SemanticT) (ts : List SemanticT)
       ts'.map (typeSubst
         (HolFiniteMapExact.alistToFmap (tvs.zip (ts.map (deBruijnInc sk inc))))) := by
   obtain ⟨hlen, hevery⟩ := h
-  rw [alistToFmap_eq_typeSubstMap, alistToFmap_eq_typeSubstMap]
   induction ts' with
   | nil => rfl
   | cons t rest ih =>
     simp only [List.map_cons, List.all_cons, Bool.and_eq_true] at hevery ⊢
     obtain ⟨h1, h2⟩ := hevery
-    rw [typeSubst_deBruijnInc_single (typeSubstMap (tvs.zip ts)) t ts tvs inc sk hlen rfl h1,
-      ih h2]
+    rw [typeSubst_deBruijnInc_single (HolFiniteMapExact.alistToFmap (tvs.zip ts)) t ts tvs
+      inc sk ⟨hlen, rfl, h1⟩, ih h2]
 
 /-- Flapjack mutual helper for `type_subst_deBruijn_subst_single` and
 `type_subst_deBruijn_subst_list`: de Bruijn substituting a substituted type is
@@ -155,14 +160,21 @@ theorem typeSubst_deBruijnSubst_aux (s : HolFiniteMapExact MlString SemanticT)
     rw [ih1 h1, ih2 h2]
 
 /-- Original `type_subst_deBruijn_subst_single` (`[local]`): de Bruijn
-substituting a substituted type is substituting the substituted type. -/
-theorem typeSubst_deBruijnSubst_single (s : HolFiniteMapExact MlString SemanticT)
-    (t : SemanticT) (ts : List SemanticT) (tvs : List MlString) (ts' : List SemanticT) (inc : Nat)
-    (hlen : tvs.length = ts.length) (hs : s = typeSubstMap (tvs.zip ts))
-    (hchk : checkFreevars 0 tvs t = true) :
+substituting a substituted type is substituting the substituted type.  HOL's
+binders are kept in source order, including the vacuous `tvs' : α`; the
+conjunction premise is one hypothesis per conjunct. -/
+@[hol "cakeml/semantics/proofs/typeSysPropsScript.sml" "type_subst_deBruijn_subst_single"]
+theorem typeSubst_deBruijnSubst_single {α : Type} (s : HolFiniteMapExact MlString SemanticT)
+    (t : SemanticT) (tvs : List MlString) (_tvs' : α) (ts : List SemanticT)
+    (ts' : List SemanticT) (inc : Nat)
+    (h : tvs.length = ts.length ∧ checkFreevars 0 tvs t = true ∧
+      s = HolFiniteMapExact.alistToFmap (tvs.zip ts)) :
     deBruijnSubst inc ts' (typeSubst s t) =
-      typeSubst (typeSubstMap (tvs.zip (ts.map (deBruijnSubst inc ts')))) t :=
-  (typeSubst_deBruijnSubst_aux s ts tvs ts' inc hlen hs).1 t hchk
+      typeSubst (HolFiniteMapExact.alistToFmap (tvs.zip (ts.map (deBruijnSubst inc ts')))) t := by
+  obtain ⟨hlen, hchk, hs⟩ := h
+  rw [alistToFmap_eq_typeSubstMap]
+  exact (typeSubst_deBruijnSubst_aux s ts tvs ts' inc hlen
+    (by rw [hs, alistToFmap_eq_typeSubstMap])).1 t hchk
 
 /-- Original `type_subst_deBruijn_subst_list`: de Bruijn substituting each
 substituted type in a list is substituting each substituted type. HOL's single
@@ -178,13 +190,12 @@ theorem typeSubst_deBruijnSubst_list {α β : Type} (_t : α) (tvs : List MlStri
       ts''.map (typeSubst
         (HolFiniteMapExact.alistToFmap (tvs.zip (ts.map (deBruijnSubst inc ts'))))) := by
   obtain ⟨hlen, hevery⟩ := h
-  rw [alistToFmap_eq_typeSubstMap, alistToFmap_eq_typeSubstMap]
   induction ts'' with
   | nil => rfl
   | cons t rest ih =>
     simp only [List.map_cons, List.all_cons, Bool.and_eq_true] at hevery ⊢
     obtain ⟨h1, h2⟩ := hevery
-    rw [typeSubst_deBruijnSubst_single (typeSubstMap (tvs.zip ts)) t ts tvs ts' inc hlen rfl h1,
-      ih h2]
+    rw [typeSubst_deBruijnSubst_single (HolFiniteMapExact.alistToFmap (tvs.zip ts)) t tvs () ts
+      ts' inc ⟨hlen, h1, rfl⟩, ih h2]
 
 end Flapjack.TypeSysProps

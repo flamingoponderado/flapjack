@@ -145,6 +145,22 @@ val _ = show_term "check_freevars_lem_typed"
        EVERY (check_freevars tvs tvs') targs ==>
        check_freevars (n1 + tvs) tvs'
          (deBruijn_subst n1 (MAP (deBruijn_inc 0 n1) targs) t)`);
+val _ = show_term "type_subst_deBruijn_inc_single_typed"
+  (Parse.Term `!(s :mlstring |-> t) (t :t) (ts :t list) (tvs :mlstring list)
+      (inc :num) (sk :num).
+     (LENGTH tvs = LENGTH ts) /\
+     (s = alist_to_fmap (ZIP (tvs,ts))) /\
+     check_freevars 0 tvs t ==>
+     (deBruijn_inc sk inc (type_subst s t) =
+      type_subst (alist_to_fmap (ZIP (tvs, MAP (\t. deBruijn_inc sk inc t) ts))) t)`);
+val _ = show_term "type_subst_deBruijn_subst_single_typed"
+  (Parse.Term `!(s :mlstring |-> t) (t :t) (tvs :mlstring list) (tvs' :'a)
+      (ts :t list) (ts' :t list) (inc :num).
+     (LENGTH tvs = LENGTH ts) /\
+     check_freevars 0 tvs t /\
+     (s = alist_to_fmap (ZIP (tvs,ts))) ==>
+     (deBruijn_subst inc ts' (type_subst (alist_to_fmap (ZIP (tvs,ts))) t) =
+      type_subst (alist_to_fmap (ZIP (tvs,MAP (\t. deBruijn_subst inc ts' t) ts))) t)`);
 val _ = show_term "type_e_subst_lem5_typed"
   (Parse.Term `(!t n inc n' targs.
      deBruijn_inc n inc
