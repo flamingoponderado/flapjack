@@ -210,6 +210,43 @@ class GeneraliseLengthQualifierInventoryTest(unittest.TestCase):
             {key: base[:2] + (("other",),) + base[3:] + (values,)}, set()))
 
 
+class ParametersExistentialsQualifierInventoryTest(unittest.TestCase):
+    def test_both_fields_and_the_combined_status_are_required(self):
+        record = {
+            "hol_path": "cakeml/misc/miscScript.sml",
+            "hol_name": "INJ_has_fmap_linv",
+            "lean_path": "Flapjack/Misc/FmapLinv.lean",
+            "lean_name": "injHasFmapLinv",
+            "statement_status":
+                "reviewed_fmap_as_finite_support_parameters_existentials",
+            "reviewer": "source comparison of the f parameter and the g existential",
+            "fmap_as_finite_support_parameters": ["f"],
+            "fmap_as_finite_support_existentials": ["g"],
+        }
+        key = (record["lean_path"], record["lean_name"])
+        base = (record["hol_path"], record["hol_name"], (), (), (), (), False, (),
+                False, False, (), (), None, (), (), False, False, (), (), (), (),
+                (), ())
+        tagged = {key: base[:10] + (("f",), ("g",)) + base[12:]}
+        self.assertEqual(MAP["validate_inventory"]([record], set(), tagged, set()), [])
+        for changed in (
+            {k: v for k, v in record.items()
+             if k != "fmap_as_finite_support_existentials"},
+            {k: v for k, v in record.items()
+             if k != "fmap_as_finite_support_parameters"},
+            {**record, "statement_status": "reviewed_fmap_as_finite_support_parameters"},
+            {**record, "statement_status": "reviewed_fmap_as_finite_support_existentials"},
+            {**record, "statement_status": "reviewed_exact"},
+            {**record, "reviewer": "source comparison"},
+        ):
+            with self.subTest(record=changed):
+                self.assertTrue(MAP["validate_inventory"]([changed], set(), tagged, set()))
+        self.assertTrue(MAP["validate_inventory"]([record], set(),
+            {key: base[:10] + (("f",),) + base[11:]}, set()))
+        self.assertTrue(MAP["validate_inventory"]([record], set(),
+            {key: base[:11] + (("g",),) + base[12:]}, set()))
+
+
 class InferSubstSubmapQualifierInventoryTest(unittest.TestCase):
     def test_exact_site_and_four_occurrences_are_required(self):
         field = "fmap_as_finite_support_conjunct_universals"

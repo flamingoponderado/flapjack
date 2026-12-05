@@ -539,6 +539,25 @@ Record the named parameters in the reviewed manifest, with the matching
 `reviewed_fmap_as_finite_support_parameters` status (or its supported combined
 status).
 
+**Qualify map parameters and existential map results together.** Use both
+`(fmap_as_finite_support_parameters := [binder, ...])` and
+`(fmap_as_finite_support_existentials := [binder, ...])` when a declaration
+consumes a canonical finite-map parameter and asserts a canonical finite map
+through an existential binder (for example HOL `INJ_has_fmap_linv`, which takes
+`f : α |-> β` and concludes `∃ g : β |-> α. fmap_linv f g`). Both lists are
+nonempty and their binders are distinct; the parameter witnesses
+(`holFmapAsFiniteSupportParamWitness_<declaration>_<binder>`) and existential
+witnesses (`holFmapAsFiniteSupportExistentialWitness_<declaration>_<binder>`)
+remain required, and the qualifiers cannot combine with any other finite-map
+qualifier. Use manifest status
+`reviewed_fmap_as_finite_support_parameters_existentials` with both
+`fmap_as_finite_support_parameters` and `fmap_as_finite_support_existentials`
+fields and a source-comparison note naming every parameter and every
+existential binder. The combination with `words_as_type_indexed_bitvec` is not
+supported yet; add its checker rules before tagging such a declaration. The
+syntactic checks and Lean witnesses do not establish HOL correspondence, so
+review the complete HOL statement and both map binders independently.
+
 **Qualify the closure simulation's predicate map domain.** The narrow
 `(fmap_as_finite_support_parameter_predicate_domain := [code1, rel])`
 qualifier covers both the direct HOL `|->` input `code1` and the first map

@@ -1087,6 +1087,7 @@ VALID_STATUSES = {
     "reviewed_fmap_as_finite_support_parameters_words_as_type_indexed_bitvec",
     "reviewed_fmap_as_finite_support_existentials",
     "reviewed_fmap_as_finite_support_existentials_words_as_type_indexed_bitvec",
+    "reviewed_fmap_as_finite_support_parameters_existentials",
     "reviewed_fmap_as_finite_support_relation_existentials_words_as_type_indexed_bitvec",
     "reviewed_fmap_as_finite_support_relation_existentials",
     "reviewed_fmap_as_finite_support_relation_existentials_universals",
@@ -2328,6 +2329,12 @@ def validate_inventory(
         combined_relation_existential_words_status = (
             "reviewed_fmap_as_finite_support_relation_existentials_words_as_type_indexed_bitvec"
         )
+        # A declaration may consume one canonical map parameter and return one
+        # canonical map through an existential; both witness and review rules
+        # remain separate, so the combined status is its own classification.
+        combined_parameters_existential_status = (
+            "reviewed_fmap_as_finite_support_parameters_existentials"
+        )
         if words_bitvec and fmap_fields and status != combined_words_status:
             errors.append(
                 f"{key[0]}:{key[1]}: fmap_as_finite_support combined with "
@@ -2473,6 +2480,7 @@ def validate_inventory(
             "reviewed_fmap_as_finite_support_parameters",
             combined_parameter_words_status,
             combined_observation_status,
+            combined_parameters_existential_status,
         }:
             errors.append(
                 f"{key[0]}:{key[1]}: fmap_as_finite_support_parameters needs reviewed_fmap_as_finite_support_parameters status"
@@ -2480,6 +2488,7 @@ def validate_inventory(
         if not fmap_parameters and status in {
             "reviewed_fmap_as_finite_support_parameters",
             combined_parameter_words_status,
+            combined_parameters_existential_status,
         }:
             errors.append(
                 f"{key[0]}:{key[1]}: reviewed_fmap_as_finite_support_parameters needs the matching @[hol] qualifier"
@@ -2507,6 +2516,7 @@ def validate_inventory(
             universal_status,
             combined_relation_existential_words_status,
             nested_relation_existential_status,
+            combined_parameters_existential_status,
         }:
             errors.append(
                 f"{key[0]}:{key[1]}: fmap_as_finite_support_existentials @[hol] tag needs a reviewed "
@@ -2520,6 +2530,7 @@ def validate_inventory(
             universal_status,
             combined_relation_existential_words_status,
             nested_relation_existential_status,
+            combined_parameters_existential_status,
         }:
             errors.append(
                 f"{key[0]}:{key[1]}: reviewed_fmap_as_finite_support_existentials needs a "

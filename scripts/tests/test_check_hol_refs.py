@@ -916,6 +916,17 @@ End
               False, (), ("inl_bag",))],
         )
 
+    def test_combined_parameters_and_existentials_qualifiers(self):
+        self.assertEqual(
+            list(SITES([
+                '@[hol "cakeml/misc/miscScript.sml" "INJ_has_fmap_linv"',
+                '  (fmap_as_finite_support_parameters := [f])',
+                '  (fmap_as_finite_support_existentials := [g])]',
+            ], include_fmap_existentials=True)),
+            [(1, "cakeml/misc/miscScript.sml", "INJ_has_fmap_linv", None,
+              (), (), (), (), False, (), False, False, ("f",), ("g",))],
+        )
+
     def test_fmap_existential_requires_explicit_exact_carrier_and_witness(self):
         lines = [
             "theorem holFmapAsFiniteSupportExistentialWitness_eval_bag",

@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Misc.FiniteMapApply
 public import Flapjack.Misc.FiniteMapRange
+public import Flapjack.Misc.PredSet
 
 @[expose] public section
 
@@ -79,5 +80,129 @@ theorem fmapLinv_unique {α β : Type} [Nonempty β]
     | mk l2 s2 =>
       simp only at hfun
       simp only [hfun]
+
+/-- Canonical codec for `injHasFmapLinv`'s source map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_injHasFmapLinv_f {α β : Type}
+    (f : HolFiniteMapExact α β) (key : α) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad f)).lookup key = f.lookup key ∧
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad f)).finiteSupport = f.finiteSupport ∧
+    FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad f) = f := by
+  cases f
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- Canonical codec for `injHasFmapLinv`'s existential inverse map. -/
+theorem holFmapAsFiniteSupportExistentialWitness_injHasFmapLinv_g {α β : Type}
+    (g : HolFiniteMapExact β α) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad g)).lookup = g.lookup ∧
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad g)).finiteSupport = g.finiteSupport ∧
+    FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad g) = g := by
+  cases g
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- Original `INJ_has_fmap_linv`: an injection on its own domain has an inverse
+map. The support of the inverse is the source map's support keys taken through
+`FAPPLY`; HOL gets that from `FUN_FMAP`, whose support is the source range.
+The map parameter `f` and the existential inverse `g` both use the canonical
+`HolFiniteMapExact` carrier, recorded by the parameter and existential
+qualifiers; the `Nonempty β` instance renders HOL's total `FAPPLY` on its
+unspecified out-of-domain value.
+Length note: about 4.5x the 8-line HOL proof. The extra lines are the explicit
+`HolFiniteMapExact` construction (the choice-based lookup plus its finite-support
+witness), which HOL obtains from the primitive `FUN_FMAP`; no extra mathematics
+is added. -/
+@[hol "cakeml/misc/miscScript.sml" "INJ_has_fmap_linv"
+  (fmap_as_finite_support_parameters := [f])
+  (fmap_as_finite_support_existentials := [g])
+  (total_function_inhabitants := [β])]
+theorem injHasFmapLinv {α β : Type} [Nonempty β] (f : HolFiniteMapExact α β)
+    (inj : holInj (holFapply f) f.domain (holFrange f)) :
+    ∃ g : HolFiniteMapExact β α, fmapLinv f g := by
+  classical
+  obtain ⟨-, hinj⟩ := inj
+  obtain ⟨keys, hkeys⟩ := f.finiteSupport
+  let g : HolFiniteMapExact β α :=
+    { lookup := fun y =>
+        if h : ∃ x, x ∈ f.domain ∧ holFapply f x = y then some (Classical.choose h) else none
+      finiteSupport := ⟨keys.map (holFapply f), by
+        intro y hy
+        have hex : ∃ x, x ∈ f.domain ∧ holFapply f x = y := by
+          by_contra hno
+          simp [hno] at hy
+        obtain ⟨x, hx, hxy⟩ := hex
+        have hxk : x ∈ keys := hkeys x hx
+        exact List.mem_map.2 ⟨x, hxk, hxy⟩⟩ }
+  refine ⟨g, ?_, ?_⟩
+  · funext y
+    apply propext
+    constructor
+    · intro hdom
+      change g.lookup y ≠ none at hdom
+      by_contra hno
+      have hnone : g.lookup y = none := by
+        simp only [g]
+        exact dif_neg hno
+      rw [hnone] at hdom
+      exact hdom rfl
+    · intro hrange
+      change g.lookup y ≠ none
+      obtain ⟨x, hx, hxy⟩ := hrange
+      have hex : ∃ x', x' ∈ f.domain ∧ holFapply f x' = y := ⟨x, hx, hxy⟩
+      have hsome : g.lookup y = some (Classical.choose hex) := by
+        simp only [g]
+        exact dif_pos hex
+      rw [hsome]
+      exact Option.some_ne_none _
+  · intro x hx
+    have hex : ∃ x', x' ∈ f.domain ∧ holFapply f x' = holFapply f x := ⟨x, hx, rfl⟩
+    have hchoice := Classical.choose_spec hex
+    have hsame : Classical.choose hex = x := hinj _ _ ⟨hchoice.1, hx⟩ hchoice.2
+    have hsome : g.lookup (holFapply f x) = some (Classical.choose hex) := by
+      simp only [g]
+      exact dif_pos hex
+    rw [hsome, hsame]
+
+/-- Canonical codec for `hasFmapLinvInj`'s source map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_hasFmapLinvInj_f {α β : Type}
+    (f : HolFiniteMapExact α β) (key : α) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad f)).lookup key = f.lookup key ∧
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad f)).finiteSupport = f.finiteSupport ∧
+    FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad f) = f := by
+  cases f
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- Canonical codec for `hasFmapLinvInj`'s existential inverse map. -/
+theorem holFmapAsFiniteSupportExistentialWitness_hasFmapLinvInj_g {α β : Type}
+    (g : HolFiniteMapExact β α) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad g)).lookup = g.lookup ∧
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad g)).finiteSupport = g.finiteSupport ∧
+    FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad g) = g := by
+  cases g
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- Original `has_fmap_linv_inj`: having an inverse map is exactly injectivity
+on the domain. The map parameter `f` and the existential inverse `g` both use
+the canonical `HolFiniteMapExact` carrier, recorded by the parameter and
+existential qualifiers; the `Nonempty β` instance renders HOL's total `FAPPLY`
+on its unspecified out-of-domain value. -/
+@[hol "cakeml/misc/miscScript.sml" "has_fmap_linv_inj"
+  (fmap_as_finite_support_parameters := [f])
+  (fmap_as_finite_support_existentials := [g])
+  (total_function_inhabitants := [β])]
+theorem hasFmapLinvInj {α β : Type} [Nonempty β] (f : HolFiniteMapExact α β) :
+    (∃ g : HolFiniteMapExact β α, fmapLinv f g) ↔
+      holInj (holFapply f) f.domain (holFrange f) := by
+  constructor
+  · rintro ⟨g, hdomain, hlookup⟩
+    refine ⟨?_, ?_⟩
+    · intro x hx
+      exact ⟨x, hx, rfl⟩
+    · intro x y hxy heq
+      have hx' : g.lookup (holFapply f x) = some x := hlookup x hxy.1
+      have hy' : g.lookup (holFapply f y) = some y := hlookup y hxy.2
+      rw [heq] at hx'
+      rw [hx'] at hy'
+      exact Option.some.inj hy'
+  · intro inj
+    exact injHasFmapLinv f inj
 
 end Flapjack
