@@ -516,17 +516,40 @@ private theorem holIsDigit_holHex (d : Nat) (hd : d < 10) :
 
 /-- Original `num_to_str_every`: every character of the decimal rendering is
     a decimal digit. -/
-@[hol "cakeml/basis/pure/mlintScript.sml" "num_to_str_every"]
-theorem num_to_str_every (i : Nat) (s : List HolChar)
-    (h : numToStr i = MlString.implode s) : s.all holIsDigit = true := by
-  rw [num_to_str_thm] at h
-  injection h with h
-  rw [← h]
+private theorem holNumToDecString_all_digit (i : Nat) :
+    (holNumToDecString i).all holIsDigit = true := by
   unfold holNumToDecString holN2s
   rw [List.all_eq_true]
   intro c hc
   rw [List.mem_reverse] at hc
   obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hc
   exact holIsDigit_holHex d (holN2l_lt 10 i d (by decide) hd)
+
+@[hol "cakeml/basis/pure/mlintScript.sml" "num_to_str_every"]
+theorem num_to_str_every (i : Nat) (s : List HolChar)
+    (h : numToStr i = MlString.implode s) : s.all holIsDigit = true := by
+  rw [num_to_str_thm] at h
+  injection h with h
+  rw [← h]
+  exact holNumToDecString_all_digit i
+
+/-- Original `num_to_str_imp_cons`: the decimal rendering starts with a digit
+    and the rest is all digits. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "num_to_str_imp_cons"]
+theorem num_to_str_imp_cons (i : Nat) (s : List HolChar)
+    (h : numToStr i = MlString.implode s) :
+    ∃ x xs, s = x :: xs ∧ holIsDigit x = true ∧ xs.all holIsDigit = true := by
+  rw [num_to_str_thm] at h
+  injection h with h
+  have hne : holNumToDecString i ≠ [] := by
+    unfold holNumToDecString holN2s
+    simp [holN2l_ne_nil]
+  have hall := holNumToDecString_all_digit i
+  obtain ⟨x, xs, hx⟩ := List.exists_cons_of_ne_nil hne
+  have hall' : (x :: xs).all holIsDigit = true := by
+    rw [← hx]
+    exact hall
+  simp only [List.all_cons, Bool.and_eq_true] at hall'
+  exact ⟨x, xs, by rw [← h, hx], hall'.1, hall'.2⟩
 
 end Flapjack.Basis.Pure.MlInt

@@ -33,4 +33,5 @@ fromChars_eq_unsafe_typed=∀(n :num) (s :mlstring). EVERY isDigit (explode s) �
 fromChar_unsafe_thm_typed=∀(h :char). isDigit h ⇒ fromChar_unsafe h = toNum (STRING h ("" :string))
 num_to_str_not_nil_typed=(toString (i :num) :mlstring) = implode (s :string) ⇒ s ≠ ("" :string)
 num_to_str_every_typed=(toString (i :num) :mlstring) = implode (s :string) ⇒ EVERY (λ(x :char). (48 :num) ≤ ORD x ∧ ORD x ≤ (57 :num)) s
+num_to_str_imp_cons_typed=(toString (i :num) :mlstring) = implode (s :string) ⇒ ∃(x :char) (xs :string). s = STRING x xs ∧ (48 :num) ≤ ORD x ∧ ORD x ≤ (57 :num) ∧ EVERY (λ(x :char). (48 :num) ≤ ORD x ∧ ORD x ≤ (57 :num)) xs
 fromChars_range_eq_unsafe_typed=∀(str :string) (l :num) (r :num). EVERY isDigit str ∧ l + r ≤ STRLEN str ⇒ fromChars_range l r (implode str) = SOME (fromChars_range_unsafe l r (implode str))
