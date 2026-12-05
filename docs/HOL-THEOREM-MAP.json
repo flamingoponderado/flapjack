@@ -141418,6 +141418,14 @@
 },
 {
   "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "fromChar_IS_SOME_IFF",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "fromChar_IS_SOME_IFF",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with fromChar_IS_SOME_IFF_typed (scripts/hol-probes/mlint_typed_probe.out): IS_SOME (fromChar c) \u21d4 isDigit c. Lean keeps the binder c and the iff, rendering IS_SOME as Option.isSome = true and isDigit as the reviewed holIsDigit (definitionally 48 \u2264 ORD c \u2227 ORD c \u2264 57). The proof unfolds both definitions, splits on the ten digit literals and closes the default case with omega from the ten negations, mirroring HOL simp[fromChar_def] + IF_CASES_TAC; about 2x the 7-line HOL proof. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
   "hol_name": "fromChar_unsafe_thm",
   "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
   "lean_name": "fromChar_unsafe_thm",

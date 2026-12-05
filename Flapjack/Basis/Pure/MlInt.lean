@@ -166,6 +166,16 @@ def fromChar (c : HolChar) : Option Nat :=
   | 57 => some 9
   | _ => none
 
+/-- Original `fromChar_IS_SOME_IFF`: the checked parser succeeds exactly on
+    decimal digits. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "fromChar_IS_SOME_IFF"]
+theorem fromChar_IS_SOME_IFF (c : HolChar) :
+    (fromChar c).isSome = true ↔ holIsDigit c = true := by
+  unfold fromChar holIsDigit
+  split
+  all_goals simp_all
+  omega
+
 /-- Original `fromChar_eq_unsafe`: on a decimal digit the checked parser agrees
     with the unchecked one. -/
 @[hol "cakeml/basis/pure/mlintScript.sml" "fromChar_eq_unsafe"]
