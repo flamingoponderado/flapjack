@@ -907,4 +907,59 @@ theorem fromChars_range_IS_SOME_IFF (s : MlString) (x y : Nat)
       | none => simp
       | some b => simp
 
+/-- Original `toString_len` (source-local): a decimal rendering has at least one
+    character, so its length plus one is at least two. HOL closes this with
+    `Cases_on toString i`; Lean needs the nonemptiness lemma explicitly (about 8
+    lines against 1). -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "toString_len"]
+theorem toString_len (i : Nat) : strlen (numToStr i) + 1 ≥ 2 := by
+  rw [num_to_str_thm, strlen_eq_explode_length, MlString.explode_implode]
+  have hne : holNumToDecString i ≠ [] :=
+    num_to_str_not_nil i (holNumToDecString i) (by rw [num_to_str_thm])
+  cases hl : holNumToDecString i with
+  | nil => exact absurd hl hne
+  | cons x xs => simp
+
+/-- Original `fromString_hd` (source-local): the head of a decimal rendering is
+    a digit. HOL reads it off `EVERY_isDigit_num_to_dec_string`; Lean unfolds the
+    rendering and takes the first conjunct of the `all` split (about 4x). -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "fromString_hd"]
+theorem fromString_hd (i : Nat) (c : HolChar)
+    (h : holHd (numToStr i).explode = c) : holIsDigit c = true := by
+  rw [num_to_str_thm, MlString.explode_implode] at h
+  have hne : holNumToDecString i ≠ [] :=
+    num_to_str_not_nil i (holNumToDecString i) (by rw [num_to_str_thm])
+  cases hl : holNumToDecString i with
+  | nil => exact absurd hl hne
+  | cons x xs =>
+    rw [hl] at h
+    simp only [holHd] at h
+    rw [← h]
+    have hev := num_to_str_every i (x :: xs) (by rw [num_to_str_thm, hl])
+    rw [List.all_cons, Bool.and_eq_true] at hev
+    exact hev.1
+
+/-- Original `toString_len_1` (source-local): the head of a decimal rendering is
+    never the sign character. HOL refutes it with `fromString_hd` and `EVAL_TAC`;
+    Lean derives the digit bounds and contradicts each literal (about 4x). -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "toString_len_1"]
+theorem toString_len_1 (i : Nat) :
+    holHd (numToStr i).explode ≠ BitVec.ofNat 8 126 ∧
+    holHd (numToStr i).explode ≠ BitVec.ofNat 8 45 ∧
+    holHd (numToStr i).explode ≠ BitVec.ofNat 8 43 := by
+  have hd := fromString_hd i (holHd (numToStr i).explode) rfl
+  have hb : 48 ≤ (holHd (numToStr i).explode).toNat ∧
+      (holHd (numToStr i).explode).toNat ≤ 57 := by
+    simpa [holIsDigit, Bool.and_eq_true] using hd
+  refine ⟨?_, ?_, ?_⟩
+  · intro hc
+    rw [hc] at hb
+    simp at hb
+  · intro hc
+    rw [hc] at hb
+    simp at hb
+  · intro hc
+    rw [hc] at hb
+    simp at hb
+
 end Flapjack.Basis.Pure.MlInt

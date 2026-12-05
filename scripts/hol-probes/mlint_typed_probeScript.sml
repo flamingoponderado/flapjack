@@ -65,4 +65,10 @@ val _ = emit "fromChars_range_unsafe_eq_typed" "fromChars_range_unsafe_eq";
 val _ = emit "fromString_unsafe_thm_typed" "fromString_unsafe_thm";
 val _ = emit "fromChar_IS_SOME_IFF_typed" "fromChar_IS_SOME_IFF";
 val _ = emit "fromChars_range_IS_SOME_IFF_typed" "fromChars_range_IS_SOME_IFF";
+val _ = show_term "toString_len_typed"
+  (Parse.Term `!(i :num). STRLEN (toString i) + (1 :num) >= (2 :num)`);
+val _ = show_term "fromString_hd_typed"
+  (Parse.Term `!(i :num) (c :char). (HD (toString i) = c) ==> isDigit c`);
+val _ = show_term "toString_len_1_typed"
+  (Parse.Term `!(i :num). ~(HD (toString i) = #"~") /\ ~(HD (toString i) = #"-") /\ ~(HD (toString i) = #"+")`);
 val _ = emit "fromChars_range_eq_unsafe_typed" "fromChars_range_eq_unsafe";

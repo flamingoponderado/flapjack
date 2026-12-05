@@ -141434,6 +141434,30 @@
 },
 {
   "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "toString_len",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "toString_len",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture toString_len_typed (scripts/hol-probes/mlint_typed_probe.out): \u2200(i :num). STRLEN (toString i :string) + 1 \u2265 2. Lean keeps the single binder i, rendering HOL toString on a num as the reviewed numToStr (num_to_str) and STRLEN as strlen. The proof unfolds num_to_str_thm, derives nonemptiness of holNumToDecString from the reviewed num_to_str_not_nil and splits the list, about 8 lines against HOL's single Cases_on toString i line because HOL evaluates the string directly; the multiple is recorded here. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "fromString_hd",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "fromString_hd",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture fromString_hd_typed (scripts/hol-probes/mlint_typed_probe.out): \u2200(i :num) (c :char). HD (toString i :string) = c \u21d2 isDigit c. Lean keeps the binder order i, c and the single equality premise as ONE hypothesis, rendering toString on a num as numToStr, HOL's mlstring HD as the reviewed holHd applied to the exploded list, and isDigit as holIsDigit c = true. The proof unfolds the rendering, splits holNumToDecString and takes the first conjunct of the reviewed num_to_str_every, about 4x the 3-line HOL script. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "toString_len_1",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "toString_len_1",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture toString_len_1_typed (scripts/hol-probes/mlint_typed_probe.out): \u2200(i :num). HD (toString i :string) \u2260 #\"~\" \u2227 \u2260 #\"-\" \u2227 \u2260 #\"+\". Lean keeps the binder i and the three top-level negated equalities, rendering HD on the rendered string as holHd on the exploded list and the literals as BitVec.ofNat 8 126 / 45 / 43 (ORD of ~, -, +). The proof derives the digit bounds from the reviewed fromString_hd and contradicts each literal, about 4x the 4-line HOL script (HOL uses EVAL_TAC). No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
   "hol_name": "fromChar_unsafe_thm",
   "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
   "lean_name": "fromChar_unsafe_thm",
