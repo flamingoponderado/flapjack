@@ -25,6 +25,11 @@ def holBit (b n : Nat) : Bool := n.testBit b
 theorem notBitGtTwoExp (i n : Nat) (bound : n < 2 ^ i) : holBit i n = false :=
   Nat.testBit_eq_false_of_lt bound
 
+/-- HOL `BITV` (`bitScript.sml:44`): `BITV n b = BITS b b n`, bit `b` of `n` as
+    the number zero or one. -/
+@[hol "HOL/src/num/extra_theories/bitScript.sml" "BITV_def"]
+def holBitv (n b : Nat) : Nat := n / 2 ^ b % 2
+
 /-- Original `BIT_11`: two bit functions agree exactly when the numbers do. -/
 @[hol "cakeml/misc/miscScript.sml" "BIT_11"]
 theorem holBit_fn_eq (n m : Nat) : (holBit n = holBit m) ↔ n = m := by

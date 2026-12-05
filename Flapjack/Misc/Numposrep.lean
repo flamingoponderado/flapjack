@@ -494,4 +494,308 @@ theorem l2n_2_neg (ls : List Nat) (h : ∀ x ∈ ls, x < 2) :
       rw [Nat.mul_sub]
       omega
 
+/-- Original `n2lA_10`: the base-ten specialization of the accumulator form. -/
+@[hol "HOL/src/list/src/numposrepScript.sml" "n2lA_10"]
+theorem n2lA_10 {α : Type} (A : List α) (f : Nat → α) (n : Nat) :
+    n2lA A f 10 n = if n < 10 then f n :: A else n2lA (f (n % 10) :: A) f 10 (n / 10) := by
+  conv_lhs => rw [n2lA]
+  simp only [Nat.reduceLT, or_false]
+  by_cases h : n < 10
+  · rw [if_pos h, if_pos h, Nat.mod_eq_of_lt h]
+  · rw [if_neg h, if_neg h]
+
+/-- HOL's local `MOD_EQ_0_0`: a number below the base whose remainder is zero
+    is zero. -/
+@[hol "HOL/src/list/src/numposrepScript.sml" "MOD_EQ_0_0"]
+theorem MOD_EQ_0_0 (n b : Nat) (_hb : 0 < b) (hmod : n % b = 0) (hlt : n < b) :
+    n = 0 := by
+  rw [Nat.mod_eq_of_lt hlt] at hmod
+  exact hmod
+
+/-- HOL's local `LOG_DIV_LESS`: dividing by the base decreases `LOG`. -/
+@[hol "HOL/src/list/src/numposrepScript.sml" "LOG_DIV_LESS"]
+theorem LOG_DIV_LESS (b n : Nat) (h : b ≤ n ∧ 1 < b) :
+    Nat.log b (n / b) < Nat.log b n := by
+  obtain ⟨hbn, hb⟩ := h
+  have hpos : 0 < Nat.log b n := Nat.log_pos hb hbn
+  have hd := Nat.log_div_base b n
+  omega
+
+/-- HOL's local `lem`: one more digit never shortens the digit list. -/
+@[hol "HOL/src/list/src/numposrepScript.sml" "lem" 148]
+theorem n2l_div_length_lem (b n : Nat) (hb : 1 < b) :
+    (holN2l b n).length - 1 ≤ (holN2l b (n / b)).length := by
+  rw [LENGTH_n2l b n hb, LENGTH_n2l b (n / b) hb]
+  split
+  · omega
+  · rename_i hn
+    split
+    · rename_i hq
+      have hlt : n < b := (Nat.div_eq_zero_iff_lt (by omega)).mp hq
+      have hlog : Nat.log b n = 0 := by
+        rw [Nat.log_eq_zero_iff]
+        omega
+      omega
+    · rename_i hq
+      rw [Nat.log_div_base]
+      omega
+
+/-- HOL's local `EXP_MONO`: a number below `b ^ m` stays below `b ^ n` for
+    `m < n`. -/
+@[hol "HOL/src/list/src/numposrepScript.sml" "EXP_MONO"]
+theorem EXP_MONO (b m n x : Nat) (h : 1 < b ∧ m < n ∧ x < b ^ m) :
+    b ^ m + x < b ^ n := by
+  obtain ⟨hb, hmn, hx⟩ := h
+  have hb2 : 2 ≤ b := by omega
+  have hstep : b ^ (m + 1) ≤ b ^ n := Nat.pow_le_pow_right (by omega) hmn
+  have hmul : b ^ m * 2 ≤ b ^ m * b := Nat.mul_le_mul_left _ hb2
+  calc b ^ m + x < b ^ m + b ^ m := by omega
+    _ = b ^ m * 2 := by omega
+    _ ≤ b ^ m * b := hmul
+    _ = b ^ (m + 1) := (Nat.pow_succ b m).symm
+    _ ≤ b ^ n := hstep
+
+/-- HOL's local `l2n_b_1`: the single digit one has value one. -/
+@[hol "HOL/src/list/src/numposrepScript.sml" "l2n_b_1"]
+theorem l2n_b_1 (b : Nat) (hb : 1 < b) : holL2n b [1] = 1 := by
+  simp only [holL2n, Nat.mod_eq_of_lt hb, Nat.mul_zero, Nat.add_zero]
+
+/-- HOL's local `l2n2_empty`: the empty binary digit list is zero. -/
+@[hol "HOL/src/list/src/numposrepScript.sml" "l2n2_empty"]
+theorem l2n2_empty : l2n2 [] = 0 := by
+  simp [l2n2, holL2n]
+
+/-- HOL's local `l2n2_cons0`: a leading zero digit doubles the value (HOL's
+    `iDUB` is `2 * n`). -/
+@[hol "HOL/src/list/src/numposrepScript.sml" "l2n2_cons0"]
+theorem l2n2_cons0 (t : List Nat) : l2n2 (0 :: t) = 2 * l2n2 t := by
+  simp only [l2n2, holL2n, Nat.zero_mod, Nat.zero_add]
+
+/-- HOL's local `l2n2_cons1`: a leading one digit adds one to twice the value
+    (HOL's `BIT1` is `2 * n + 1`). -/
+@[hol "HOL/src/list/src/numposrepScript.sml" "l2n2_cons1"]
+theorem l2n2_cons1 (t : List Nat) : l2n2 (1 :: t) = 2 * l2n2 t + 1 := by
+  simp only [l2n2, holL2n, Nat.mod_eq_of_lt (by decide : 1 < 2), Nat.add_comm]
+
+/-- Two digit lists of equal length with equal values have equal entries. -/
+private theorem l2n_eq_of_length {b : Nat} (hb : 1 < b) {l1 l2 : List Nat}
+    (hlen : l1.length = l2.length)
+    (hbnd : ∀ x ∈ l1, x < b) (hbnd2 : ∀ x ∈ l2, x < b)
+    (hval : holL2n b l1 = holL2n b l2) : l1 = l2 := by
+  apply List.ext_getElem (by omega)
+  intro i h1 h2
+  have h1' := l2n_DIGIT b l1 i ⟨hb, hbnd, h1⟩
+  have h2' := l2n_DIGIT b l2 i ⟨hb, hbnd2, h2⟩
+  rw [← hval] at h2'
+  rw [← h1', ← h2']
+
+/-- Appending a singleton makes it the `holLast` entry. -/
+private theorem holLast_append_singleton {α : Type} [Nonempty α] (xs : List α) (x : α) :
+    holLast (xs ++ [x]) = x := by
+  induction xs with
+  | nil => simp [holLast]
+  | cons y ys ih =>
+    rw [List.cons_append, holLast_cons]
+    rw [if_neg (by simp), ih]
+
+/-- Original `LOG_l2n`: a digit list ending in a nonzero digit has `LOG` equal
+    to its length minus one. -/
+@[hol "HOL/src/list/src/numposrepScript.sml" "LOG_l2n"]
+theorem LOG_l2n (b : Nat) (l : List Nat) (hb : 1 < b)
+    (h : l ≠ [] ∧ 0 < holLast l ∧ ∀ x ∈ l, x < b) :
+    Nat.log b (holL2n b l) = l.length - 1 := by
+  obtain ⟨hne, hlast, hbnd⟩ := h
+  induction l using List.reverseRecOn with
+  | nil => exact absurd rfl hne
+  | append_singleton xs x ih =>
+    rw [holLast_append_singleton xs x] at hlast
+    have hx : x < b := hbnd x (by simp)
+    have hxval : holL2n b [x] = x := by
+      simp only [holL2n, Nat.mod_eq_of_lt hx, Nat.mul_zero, Nat.add_zero]
+    rw [l2n_APPEND, hxval]
+    rw [List.length_append, List.length_singleton]
+    have hxs : holL2n b xs < b ^ xs.length := l2n_lt xs b (by omega)
+    have hb2 : 2 ≤ b := by omega
+    have hge : b ^ xs.length ≤ holL2n b xs + b ^ xs.length * x := by
+      have hone : b ^ xs.length * 1 ≤ b ^ xs.length * x := Nat.mul_le_mul_left _ hlast
+      omega
+    have hlt : holL2n b xs + b ^ xs.length * x < b ^ (xs.length + 1) := by
+      have hxle : x ≤ b - 1 := by omega
+      have hmul : b ^ xs.length * x ≤ b ^ xs.length * (b - 1) :=
+        Nat.mul_le_mul_left _ hxle
+      have hstep : b ^ xs.length + b ^ xs.length * (b - 1) = b ^ xs.length * b := by
+        have hb1 : 1 + (b - 1) = b := by omega
+        calc b ^ xs.length + b ^ xs.length * (b - 1)
+            = b ^ xs.length * 1 + b ^ xs.length * (b - 1) := by rw [Nat.mul_one]
+          _ = b ^ xs.length * (1 + (b - 1)) := by rw [Nat.mul_add]
+          _ = b ^ xs.length * b := by rw [hb1]
+      calc holL2n b xs + b ^ xs.length * x
+          < b ^ xs.length + b ^ xs.length * (b - 1) := by omega
+        _ = b ^ xs.length * b := hstep
+        _ = b ^ (xs.length + 1) := (Nat.pow_succ b xs.length).symm
+    rw [Nat.log_eq_iff (Or.inr ⟨by omega, by omega⟩)]
+    constructor
+    · exact hge
+    · exact hlt
+
+/-- The digits above `LOG` are zero, so truncating at `LOG + 1` keeps the
+    value. -/
+private theorem l2n_take_log (b : Nat) (l : List Nat) (hb : 1 < b)
+    (hbnd : ∀ x ∈ l, x < b) (_hne : holL2n b l ≠ 0) :
+    holL2n b (l.take (Nat.log b (holL2n b l) + 1)) = holL2n b l := by
+  have hloglt : holL2n b l < b ^ (Nat.log b (holL2n b l) + 1) :=
+    Nat.lt_pow_succ_log_self (by omega) _
+  have hdrop : holL2n b (l.drop (Nat.log b (holL2n b l) + 1)) = 0 := by
+    rw [l2n_eq_0 b (by omega)]
+    intro y hy
+    obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hy
+    rw [List.length_drop] at hj
+    rw [List.getElem_drop]
+    have hdigit := l2n_DIGIT b l (Nat.log b (holL2n b l) + 1 + j)
+      ⟨hb, hbnd, by omega⟩
+    have hbig : holL2n b l < b ^ (Nat.log b (holL2n b l) + 1 + j) := by
+      calc holL2n b l < b ^ (Nat.log b (holL2n b l) + 1) := hloglt
+        _ ≤ b ^ (Nat.log b (holL2n b l) + 1 + j) :=
+            Nat.pow_le_pow_right (by omega) (by omega)
+    rw [Nat.div_eq_of_lt hbig, Nat.zero_mod] at hdigit
+    rw [← hdigit, Nat.zero_mod]
+  have hsplit := l2n_APPEND b (l.take (Nat.log b (holL2n b l) + 1))
+    (l.drop (Nat.log b (holL2n b l) + 1))
+  rw [List.take_append_drop] at hsplit
+  rw [hdrop, Nat.mul_zero, Nat.add_zero] at hsplit
+  exact hsplit.symm
+
+/-- Original `n2l_l2n`: converting a digit list to a number and back returns
+    the leading `LOG + 1` digits (HOL also proves the `[local]` general form
+    with an explicit value `n`; this is its instantiation at `n = l2n b l`). -/
+@[hol "HOL/src/list/src/numposrepScript.sml" "n2l_l2n" 200]
+theorem n2l_l2n (b : Nat) (l : List Nat)
+    (h : 1 < b ∧ ∀ x ∈ l, x < b) :
+    holN2l b (holL2n b l) =
+      if holL2n b l = 0 then [0] else l.take (Nat.log b (holL2n b l) + 1) := by
+  obtain ⟨hb, hbnd⟩ := h
+  by_cases hne : holL2n b l = 0
+  · rw [if_pos hne, hne]
+    rw [holN2l]
+    rw [if_pos (Or.inl (by omega)), Nat.zero_mod]
+  · rw [if_neg hne]
+    have hk : (holN2l b (holL2n b l)).length = Nat.log b (holL2n b l) + 1 := by
+      rw [LENGTH_n2l b _ hb, if_neg hne]
+    have hk2 : (l.take (Nat.log b (holL2n b l) + 1)).length =
+        Nat.log b (holL2n b l) + 1 := by
+      rw [List.length_take]
+      have := LENGTH_l2n b l ⟨hb, hbnd, hne⟩
+      omega
+    refine l2n_eq_of_length hb (by omega) ?_ ?_ ?_
+    · exact n2l_BOUND b _ (by omega)
+    · intro x hx
+      exact hbnd x (List.mem_of_mem_take hx)
+    · rw [l2n_n2l b _ hb]
+      exact (l2n_take_log b l hb hbnd hne).symm
+
+/-- Original `BIT_num_from_bin_list`: bit `x` of a binary digit list's value is
+    the entry at `x` of the reversed list. -/
+@[hol "HOL/src/list/src/numposrepScript.sml" "BIT_num_from_bin_list"]
+theorem BIT_num_from_bin_list (x : Nat) (l : List Nat)
+    (h : (∀ y ∈ l, y < 2) ∧ x < l.length) :
+    holBit x (numFromBinList l) ↔ holEl x l.reverse = 1 := by
+  obtain ⟨hbnd, hx⟩ := h
+  have hbnd' : ∀ y ∈ l.reverse, y < 2 := fun y hy => hbnd y (List.mem_reverse.mp hy)
+  have hlen : x < l.reverse.length := by simpa using hx
+  rw [numFromBinList, BIT_l2n_2 x l.reverse hbnd',
+    holEl_eq_getElem x l.reverse hlen]
+  exact ⟨fun h1 => h1.2, fun h1 => ⟨hlen, h1⟩⟩
+
+/-- Original `EL_num_to_bin_list`: the reversed binary digit list of `n` has
+    bit `x` of `n` at position `x` (HOL's `BITV n x` is `BITS x x n`). -/
+@[hol "HOL/src/list/src/numposrepScript.sml" "EL_num_to_bin_list"]
+theorem EL_num_to_bin_list (x n : Nat) (h : x < (numToBinList n).length) :
+    holEl x (numToBinList n).reverse = holBitv n x := by
+  have hrev : (numToBinList n).reverse = holN2l 2 n := by
+    simp [numToBinList]
+  have hlen : x < (holN2l 2 n).length := by
+    rw [← hrev, List.length_reverse]
+    exact h
+  rw [hrev, holEl_eq_getElem x (holN2l 2 n) hlen]
+  rw [EL_n2l 2 x n ⟨by decide, hlen⟩]
+  rfl
+
+/-- Original `l2n_max`: the maximal value of a digit list is all `b - 1`
+    digits. -/
+@[hol "HOL/src/list/src/numposrepScript.sml" "l2n_max"]
+theorem l2n_max (b : Nat) (hb : 0 < b) :
+    ∀ ls : List Nat, holL2n b ls = b ^ ls.length - 1 ↔ ∀ x ∈ ls, x % b = b - 1 := by
+  intro ls
+  induction ls with
+  | nil =>
+    simp [holL2n]
+  | cons h t ih =>
+    simp only [holL2n, List.length_cons, Nat.pow_succ', List.mem_cons, forall_eq_or_imp]
+    have hX : 1 ≤ b ^ t.length := Nat.one_le_pow _ _ hb
+    have hsplit : b * (b ^ t.length - 1) + (b - 1) = b * b ^ t.length - 1 := by
+      have hble : b ≤ b * b ^ t.length := by
+        have h1 : b * 1 ≤ b * b ^ t.length := Nat.mul_le_mul_left b hX
+        simpa using h1
+      rw [Nat.mul_sub_left_distrib, Nat.mul_one]
+      omega
+    constructor
+    · intro hv
+      have h2 : (h % b + b * holL2n b t) % b = b - 1 := by
+        rw [hv, ← hsplit, Nat.mul_add_mod_self_left, Nat.mod_eq_of_lt (by omega)]
+      have h1 : (h % b + b * holL2n b t) % b = h % b := by
+        rw [Nat.add_mul_mod_self_left (h % b) b (holL2n b t), Nat.mod_mod]
+      have hmod : h % b = b - 1 := by omega
+      have hval : holL2n b t = b ^ t.length - 1 := by
+        have hsum : h % b + b * holL2n b t = b * (b ^ t.length - 1) + (b - 1) := by
+          rw [hv, hsplit]
+        have hbb : b * holL2n b t = b * (b ^ t.length - 1) := by omega
+        exact Nat.mul_left_cancel hb hbb
+      exact ⟨hmod, ih.mp hval⟩
+    · rintro ⟨hh, ht⟩
+      have hval : holL2n b t = b ^ t.length - 1 := ih.mpr ht
+      rw [hval, hh, ← hsplit]
+      omega
+
+/-- Original `l2n_11`: appending the digit one separates digit lists. -/
+@[hol "HOL/src/list/src/numposrepScript.sml" "l2n_11"]
+theorem l2n_11 (b : Nat) (l1 l2 : List Nat)
+    (h : 1 < b ∧ (∀ x ∈ l1, x < b) ∧ (∀ x ∈ l2, x < b)) :
+    holL2n b (l1 ++ [1]) = holL2n b (l2 ++ [1]) ↔ l1 = l2 := by
+  obtain ⟨hb, hb1, hb2⟩ := h
+  have hv1 : holL2n b (l1 ++ [1]) = holL2n b l1 + b ^ l1.length := by
+    rw [l2n_APPEND, l2n_b_1 b hb, Nat.mul_one]
+  have hv2 : holL2n b (l2 ++ [1]) = holL2n b l2 + b ^ l2.length := by
+    rw [l2n_APPEND, l2n_b_1 b hb, Nat.mul_one]
+  have hlt1 : holL2n b l1 < b ^ l1.length := l2n_lt l1 b (by omega)
+  have hlt2 : holL2n b l2 < b ^ l2.length := l2n_lt l2 b (by omega)
+  have hb2' : 2 ≤ b := by omega
+  constructor
+  · intro heq
+    rw [hv1, hv2] at heq
+    have hlen : l1.length = l2.length := by
+      rcases Nat.lt_trichotomy l1.length l2.length with hlt | heqlen | hgt
+      · exfalso
+        have hmono : b ^ (l1.length + 1) ≤ b ^ l2.length :=
+          Nat.pow_le_pow_right (by omega) hlt
+        have hstep : b ^ l1.length * 2 ≤ b ^ (l1.length + 1) := by
+          rw [Nat.pow_succ', Nat.mul_comm b (b ^ l1.length)]
+          exact Nat.mul_le_mul_left _ hb2'
+        rw [Nat.pow_succ'] at hmono hstep
+        omega
+      · exact heqlen
+      · exfalso
+        have hmono : b ^ (l2.length + 1) ≤ b ^ l1.length :=
+          Nat.pow_le_pow_right (by omega) hgt
+        have hstep : b ^ l2.length * 2 ≤ b ^ (l2.length + 1) := by
+          rw [Nat.pow_succ', Nat.mul_comm b (b ^ l2.length)]
+          exact Nat.mul_le_mul_left _ hb2'
+        rw [Nat.pow_succ'] at hmono hstep
+        omega
+    have hval : holL2n b l1 = holL2n b l2 := by
+      rw [hlen] at heq
+      omega
+    exact l2n_eq_of_length hb hlen hb1 hb2 hval
+  · intro heq
+    rw [heq]
+
 end Flapjack

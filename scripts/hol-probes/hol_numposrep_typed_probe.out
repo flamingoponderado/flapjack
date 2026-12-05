@@ -29,3 +29,20 @@ EL_n2l_typed=∀(b :num) (x :num) (n :num). (1 :num) < b ∧ x < LENGTH (n2l b n
 BIT_l2n_2_typed=∀(x :num) (l :num list). EVERY ($> (2 :num)) l ⇒ (BIT x (l2n (2 :num) l) ⇔ x < LENGTH l ∧ l❲x❳ = (1 :num))
 l2n_2_neg_typed=∀(ls :num list). EVERY ($> (2 :num)) ls ⇒ l2n (2 :num) (MAP (λ(x :num). (1 :num) − x) ls) = (2 :num) ** LENGTH ls − SUC (l2n (2 :num) ls)
 LOG_l2n_typed=∀(b :num). (1 :num) < b ⇒ ∀(l :num list). l ≠ ([] :num list) ∧ (0 :num) < LAST l ∧ EVERY ($> b) l ⇒ LOG b (l2n b l) = PRE (LENGTH l)
+n2lA_10_typed=n2lA (A :α list) (f :num -> α) (10 :num) (n :num) = if n < (10 :num) then f n::A else n2lA (f (n MOD (10 :num))::A) f (10 :num) (n DIV (10 :num))
+MOD_EQ_0_0_typed=∀(n :num) (b :num). (0 :num) < b ⇒ n MOD b = (0 :num) ⇒ n < b ⇒ n = (0 :num)
+LOG_DIV_LESS_typed=∀(b :num) (n :num). b ≤ n ∧ (1 :num) < b ⇒ LOG b (n DIV b) < LOG b n
+lem_typed=∀(b :num) (n :num). (1 :num) < b ⇒ PRE (LENGTH (n2l b n)) ≤ LENGTH (n2l b (n DIV b))
+EXP_MONO_typed=∀(b :num) (m :num) (n :num) (x :num). (1 :num) < b ∧ m < n ∧ x < b ** m ⇒ b ** m + x < b ** n
+l2n_b_1_typed=∀(b :num). (1 :num) < b ⇒ l2n b [(1 :num)] = (1 :num)
+n2l_l2n_general_typed=∀(b :num) (n :num) (l :num list). (1 :num) < b ∧ EVERY ($> b) l ∧ n = l2n b l ⇒ n2l b n = if n = (0 :num) then [(0 :num)] else TAKE (SUC (LOG b n)) l
+n2l_l2n_typed=∀(b :num) (l :num list). (1 :num) < b ∧ EVERY ($> b) l ⇒ n2l b (l2n b l) = if l2n b l = (0 :num) then [(0 :num)] else TAKE (SUC (LOG b (l2n b l))) l
+BIT_num_from_bin_list_typed=∀(x :num) (l :num list). EVERY ($> (2 :num)) l ∧ x < LENGTH l ⇒ (BIT x (num_from_bin_list l) ⇔ (REVERSE l)❲x❳ = (1 :num))
+EL_num_to_bin_list_typed=∀(x :num) (n :num). x < LENGTH (num_to_bin_list n) ⇒ (REVERSE (num_to_bin_list n))❲x❳ = BITV n x
+l2n_max_typed=(0 :num) < (b :num) ⇒ ∀(ls :num list). l2n b ls = b ** LENGTH ls − (1 :num) ⇔ EVERY ($= (b − (1 :num)) ∘ flip $MOD b) ls
+l2n_11_typed=∀(b :num) (l1 :num list) (l2 :num list). (1 :num) < b ∧ EVERY ($> b) l1 ∧ EVERY ($> b) l2 ⇒ (l2n b (l1 ⧺ [(1 :num)]) = l2n b (l2 ⧺ [(1 :num)]) ⇔ l1 = l2)
+LOG_l2n_dropWhile_typed=∀(b :num) (l :num list). (1 :num) < b ∧ EXISTS (λ(y :num). (0 :num) ≠ y) l ∧ EVERY ($> b) l ⇒ LOG b (l2n b l) = PRE (LENGTH (dropWhile ($= (0 :num)) (REVERSE l)))
+BITV_def_typed=∀(n :num) (b :num). BITV n b = BITS b b n
+l2n2_empty_typed=(l2n2 :α list -> num) ([] :α list) = ZERO
+l2n2_cons0_typed=∀(t :num list). (l2n2 :num list -> num) ((0 :num)::t) = <..num comp'n..>
+l2n2_cons1_typed=∀(t :num list). (l2n2 :num list -> num) ((1 :num)::t) = <..num comp'n..>

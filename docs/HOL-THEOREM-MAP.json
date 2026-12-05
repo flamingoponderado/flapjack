@@ -152758,6 +152758,134 @@
   "reviewer": "Source comparison with the typed capture l2n_2_neg_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(ls). EVERY ($> 2) ls \u21d2 l2n 2 (MAP (\u03bbx. 1 \u2212 x) ls) = 2 ** LENGTH ls \u2212 SUC (l2n 2 ls). Lean l2n_2_neg keeps the binder order ls with the EVERY premise as one hypothesis, renders EVERY ($> 2) ls as \u2200 x \u2208 ls, x < 2, MAP as List.map, the truncated subtraction 1 \u2212 x as 1 - x, 2 ** LENGTH ls as 2 ^ ls.length, and SUC as + 1. The proof is a list induction using l2n_lt and Nat.mul_sub. No other statement difference."
 },
 {
+  "hol_path": "HOL/src/num/extra_theories/bitScript.sml",
+  "hol_name": "BITV_def",
+  "lean_path": "Flapjack/Misc/TestBit.lean",
+  "lean_name": "holBitv",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture BITV_def_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(n)(b). BITV n b = BITS b b n, a definition. Lean holBitv keeps the binder order n, b and renders BITS b b n, the single digit at position b of n, as n / 2 ^ b % 2, the standard reading of BITS low high n = (n DIV 2^low) MOD 2^(high-low+1). No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "n2lA_10",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "n2lA_10",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture n2lA_10_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(A :\u03b1 list) (f :num -> \u03b1) (10 :num) (n :num). n2lA A f 10 n = if n < 10 then f n::A else n2lA (f (n MOD 10)::A) f 10 (n DIV 10). Lean n2lA_10 keeps the binder order A, f, n with the literal base 10, and renders MOD as %, DIV as /. The proof unfolds n2lA once, drops the false b < 2 disjunct and uses n MOD 10 = n under n < 10, which is how HOL's simplification obtains f n::A. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "MOD_EQ_0_0",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "MOD_EQ_0_0",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay MOD_EQ_0_0_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(n)(b). 0 < b \u21d2 n MOD b = 0 \u21d2 n < b \u21d2 n = 0. HOL declares this theorem [local], so the capture is a typed replay of the exact source text parsed in numposrepTheory's scope; the source typing is num for both binders. Lean MOD_EQ_0_0 keeps the binder order n, b with three separate premises (no conjunction), renders MOD as %; the unused 0 < b premise is retained and marked _hb. The proof rewrites n % b = n under n < b. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "LOG_DIV_LESS",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "LOG_DIV_LESS",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay LOG_DIV_LESS_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(b)(n). b \u2264 n \u2227 1 < b \u21d2 LOG b (n DIV b) < LOG b n. HOL declares it [local]; the typed replay parses the source text in numposrepTheory's scope, so the source typing is num. Lean LOG_DIV_LESS keeps the binder order b, n with the conjunction as one hypothesis, renders LOG as Nat.log (HOL's specified LOG for bases above one) and DIV as /. The proof uses Nat.log_div_base and Nat.log_pos. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "lem",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "n2l_div_length_lem",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay lem_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(b)(n). 1 < b \u21d2 PRE (LENGTH (n2l b n)) \u2264 LENGTH (n2l b (n DIV b)). HOL names this [local] theorem lem; the typed replay parses the exact source text, so the source typing is num. Lean n2l_div_length_lem keeps the binder order b, n and the same inequality, rendering PRE as - 1, LENGTH as List.length, n2l as holN2l and DIV as /. The proof splits LENGTH_n2l on both sides and uses Nat.div_eq_zero_iff_lt and Nat.log_div_base. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "EXP_MONO",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "EXP_MONO",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay EXP_MONO_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(b)(m)(n)(x). 1 < b \u2227 m < n \u2227 x < b ** m \u21d2 b ** m + x < b ** n. HOL declares it [local]; the typed replay parses the exact source text, so the source typing is num. Lean EXP_MONO keeps the binder order b, m, n, x with the conjunction as one hypothesis and renders ** as ^. The proof bounds b ** m + x by b ** m * 2, uses Nat.pow_le_pow_right and Nat.pow_succ. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "l2n_b_1",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "l2n_b_1",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay l2n_b_1_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(b). 1 < b \u21d2 l2n b [1] = 1. HOL declares it [local]; the typed replay parses the exact source text, so the source typing is num. Lean l2n_b_1 keeps the binder b and the equation with l2n rendered as holL2n; the proof reduces 1 MOD b to 1 under 1 < b. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "l2n2_empty",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "l2n2_empty",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay l2n2_empty_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): l2n2 [] = ZERO. HOL declares it [local]; the typed replay parses the exact source text, so the source typing is num list -> num. Lean l2n2_empty keeps the equation and renders ZERO as the numeral 0, the value HOL's ZERO denotes. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "l2n2_cons0",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "l2n2_cons0",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay l2n2_cons0_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(t). l2n2 (0::t) = numeral$iDUB (l2n2 t). HOL declares it [local]; the typed replay parses the exact source text, so the source typing is num list. Lean l2n2_cons0 keeps the binder t and renders iDUB n, HOL numeralTheory's doubling operation, as 2 * n. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "l2n2_cons1",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "l2n2_cons1",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay l2n2_cons1_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(t). l2n2 (1::t) = arithmetic$BIT1 (l2n2 t). HOL declares it [local]; the typed replay parses the exact source text, so the source typing is num list. Lean l2n2_cons1 keeps the binder t and renders BIT1 n, HOL arithmeticTheory's 2n+1, as 2 * n + 1. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "LOG_l2n",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "LOG_l2n",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture LOG_l2n_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(b). 1 < b \u21d2 \u2200(l). l \u2260 [] \u2227 0 < LAST l \u2227 EVERY ($> b) l \u21d2 LOG b (l2n b l) = PRE (LENGTH l). Lean LOG_l2n keeps the binder order b, l with 1 < b and the three conjuncts as hypotheses (the conjunction is one hypothesis), renders LOG as Nat.log (HOL's specified LOG for bases above one), LAST as the total-function rendering holLast, PRE as - 1 and EVERY ($> b) l as \u2200 x \u2208 l, x < b. The proof splits l as xs ++ [x] (reverseRecOn), so holLast is x, and bounds l2n xs + b^xlen * x between b^xlen and b^(xlen+1) via Nat.log_eq_iff. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "n2l_l2n",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "n2l_l2n",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture n2l_l2n_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(b)(l). 1 < b \u2227 EVERY ($> b) l \u21d2 n2l b (l2n b l) = if l2n b l = 0 then [0] else TAKE (SUC (LOG b (l2n b l))) l. This is the exported (non-local) n2l_l2n; HOL also proves the [local] general form with an explicit n = l2n b l, which this statement instantiates. Lean n2l_l2n keeps the binder order b, l with the conjunction as one hypothesis, renders TAKE as List.take, SUC as + 1, LOG as Nat.log and EVERY as \u2200 x \u2208 l, x < b. The proof compares lengths (LENGTH_n2l, LENGTH_l2n) and values (l2n_n2l, l2n_take_log) and applies the private injectivity lemma l2n_eq_of_length. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "BIT_num_from_bin_list",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "BIT_num_from_bin_list",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture BIT_num_from_bin_list_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(x)(l). EVERY ($> 2) l \u2227 x < LENGTH l \u21d2 (BIT x (num_from_bin_list l) \u21d4 (REVERSE l)\u2772x\u2773 = 1). Lean BIT_num_from_bin_list keeps the binder order x, l with the conjunction as one hypothesis, renders BIT as holBit, num_from_bin_list as numFromBinList, LENGTH as List.length, REVERSE as List.reverse and the total-function EL as holEl (the bound x < l.length discharges its getElem). The proof applies BIT_l2n_2 to the reversed list. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "EL_num_to_bin_list",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "EL_num_to_bin_list",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture EL_num_to_bin_list_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(x)(n). x < LENGTH (num_to_bin_list n) \u21d2 (REVERSE (num_to_bin_list n))\u2772x\u2773 = BITV n x. Lean EL_num_to_bin_list keeps the binder order x, n and the same equation, rendering num_to_bin_list as numToBinList, REVERSE as List.reverse, EL as holEl, LENGTH as List.length and BITV n x, HOL's BITS x x n, as holBitv n x = n / 2 ^ x % 2. The proof rewrites REVERSE (num_to_bin_list n) to holN2l 2 n and applies EL_n2l. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "l2n_max",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "l2n_max",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture l2n_max_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): 0 < b \u21d2 \u2200(ls). l2n b ls = b ** LENGTH ls \u2212 1 \u21d4 EVERY ($= (b \u2212 1) \u2218 flip $MOD b) ls. Lean l2n_max keeps the binder b with 0 < b and then \u2200 ls, renders ** as ^, LENGTH as List.length and the predicate EVERY ($= (b - 1) \u2218 flip $MOD b) ls as \u2200 x \u2208 ls, x % b = b - 1. The proof is a list induction using the identity b*(b^len-1) + (b-1) = b*b^len - 1 and modular arithmetic (Nat.mul_add_mod_self_left, Nat.add_mul_mod_self_left, Nat.mod_mod). No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "l2n_11",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "l2n_11",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture l2n_11_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(b)(l1)(l2). 1 < b \u2227 EVERY ($> b) l1 \u2227 EVERY ($> b) l2 \u21d2 (l2n b (l1 \u29fa [1]) = l2n b (l2 \u29fa [1]) \u21d4 l1 = l2). Lean l2n_11 keeps the binder order b, l1, l2 with the conjunction as one hypothesis, renders \u29fa as ++, EVERY ($> b) as \u2200 x \u2208 l, x < b and \u21d4 as \u2194. The proof writes each value as l2n l + b^len and shows the lengths agree (a shorter list is strictly smaller because l2n l < b^len), then applies the private injectivity lemma l2n_eq_of_length. No other statement difference."
+},
+{
   "hol_path": "HOL/src/list/src/numposrepScript.sml",
   "hol_name": "l2n_lt",
   "lean_path": "Flapjack/Misc/Numposrep.lean",

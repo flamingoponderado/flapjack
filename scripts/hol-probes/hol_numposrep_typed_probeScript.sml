@@ -1,11 +1,16 @@
 (* Typed HOL numposrepTheory n2l_def at the pinned HOL revision. *)
 load "bossLib";
 load "numposrepTheory";
+load "bitTheory";
 open HolKernel Parse boolLib bossLib numposrepTheory;
 val _ = Globals.linewidth := 1000;
 fun show_thm label th =
   (print label; print "=";
    Lib.with_flag (Globals.show_types, true) print_term (concl th);
+   print "\n");
+fun show_term label tm =
+  (print label; print "=";
+   Lib.with_flag (Globals.show_types, true) print_term tm;
    print "\n");
 val _ = show_thm "n2l_def_typed" numposrepTheory.n2l_def;
 val _ = show_thm "num_from_oct_list_def_typed" numposrepTheory.num_from_oct_list_def;
@@ -38,3 +43,27 @@ val _ = show_thm "EL_n2l_typed" numposrepTheory.EL_n2l;
 val _ = show_thm "BIT_l2n_2_typed" numposrepTheory.BIT_l2n_2;
 val _ = show_thm "l2n_2_neg_typed" numposrepTheory.l2n_2_neg;
 val _ = show_thm "LOG_l2n_typed" numposrepTheory.LOG_l2n;
+val _ = show_thm "n2lA_10_typed" numposrepTheory.n2lA_10;
+val _ = show_term "MOD_EQ_0_0_typed"
+  (Parse.Term `!n b. 0 < b ==> (n MOD b = 0) ==> n < b ==> (n = 0)`);
+val _ = show_term "LOG_DIV_LESS_typed"
+  (Parse.Term `!b n. b <= n /\ 1 < b ==> LOG b (n DIV b) < LOG b n`);
+val _ = show_term "lem_typed"
+  (Parse.Term `!b n. 1 < b ==> PRE (LENGTH (n2l b n)) <= LENGTH (n2l b (n DIV b))`);
+val _ = show_term "EXP_MONO_typed"
+  (Parse.Term `!b m n x. 1 < b /\ m < n /\ x < b ** m ==> (b ** m + x < b ** n)`);
+val _ = show_term "l2n_b_1_typed"
+  (Parse.Term `!b. 1 < b ==> (l2n b [1] = 1)`);
+val _ = show_term "n2l_l2n_general_typed"
+  (Parse.Term `!b n l. 1 < b /\ EVERY ($> b) l /\ (n = l2n b l) ==>
+     (n2l b n = if n = 0 then [0] else TAKE (SUC (LOG b n)) l)`);
+val _ = show_thm "n2l_l2n_typed" numposrepTheory.n2l_l2n;
+val _ = show_thm "BIT_num_from_bin_list_typed" numposrepTheory.BIT_num_from_bin_list;
+val _ = show_thm "EL_num_to_bin_list_typed" numposrepTheory.EL_num_to_bin_list;
+val _ = show_thm "l2n_max_typed" numposrepTheory.l2n_max;
+val _ = show_thm "l2n_11_typed" numposrepTheory.l2n_11;
+val _ = show_thm "LOG_l2n_dropWhile_typed" numposrepTheory.LOG_l2n_dropWhile;
+val _ = show_thm "BITV_def_typed" bitTheory.BITV_def;
+val _ = show_term "l2n2_empty_typed" (Parse.Term `l2n2 [] = ZERO`);
+val _ = show_term "l2n2_cons0_typed" (Parse.Term `!t. l2n2 (0::t) = numeral$iDUB (l2n2 t)`);
+val _ = show_term "l2n2_cons1_typed" (Parse.Term `!t. l2n2 (1::t) = arithmetic$BIT1 (l2n2 t)`);
