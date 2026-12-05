@@ -141322,6 +141322,14 @@
 },
 {
   "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "fromChars_eq_unsafe",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "fromChars_eq_unsafe",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with fromChars_eq_unsafe_typed (scripts/hol-probes/mlint_typed_probe.out): \u2200(n :num) (s :mlstring). EVERY isDigit (explode s) \u2227 n \u2264 strlen s \u2227 n \u2265 1 \u21d2 fromChars n s = SOME (fromChars_unsafe n s). Lean keeps HOL binder order n then the string, phrasing the mlstring as .implode str over str : List HolChar (every MlString is implode of its explode), EVERY isDigit (explode s) as str.all holIsDigit = true, strlen s as str.length, SOME as some and the conjunction as ONE hypothesis. The proof follows HOL fromChars_ind (0 / \u2264 padLenDEC / else cases) using fromChars_range_eq_unsafe, about 1.8x the 13-line HOL proof because the strong induction and the padLenDEC side conditions are explicit. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
   "hol_name": "fromChars_range_unsafe_0_substring_thm",
   "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
   "lean_name": "fromChars_range_unsafe_0_substring_thm",

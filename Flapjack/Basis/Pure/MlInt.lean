@@ -267,6 +267,40 @@ decreasing_by
   simp only [padLenDEC, expForDecEnc]
   omega
 
+/-- Original `fromChars_eq_unsafe`: the checked parser agrees with the
+    unchecked one on digit-only strings of sufficient length. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "fromChars_eq_unsafe"]
+theorem fromChars_eq_unsafe (n : Nat) (str : List HolChar)
+    (h : str.all holIsDigit = true ∧ n ≤ str.length ∧ 1 ≤ n) :
+    fromChars n (.implode str) = some (fromCharsUnsafe n (.implode str)) := by
+  obtain ⟨hall, hlen, hpos⟩ := h
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    match n with
+    | 0 => omega
+    | k + 1 =>
+      have hpadpos : 0 < padLenDEC := by
+        unfold padLenDEC
+        decide
+      by_cases hle : k + 1 ≤ padLenDEC
+      · rw [fromChars, fromCharsUnsafe, if_pos hle, if_pos hle]
+        rw [fromChars_range_eq_unsafe]
+        exact ⟨hall, by simpa using hlen⟩
+      · have hpadle : padLenDEC ≤ k + 1 := Nat.le_of_lt (Nat.lt_of_not_le hle)
+        have hn'len : (k + 1) - padLenDEC ≤ str.length :=
+          Nat.le_trans (Nat.sub_le _ _) hlen
+        have hn'lt : (k + 1) - padLenDEC < k + 1 := Nat.sub_lt (by omega) hpadpos
+        have hn'pos : 1 ≤ (k + 1) - padLenDEC :=
+          Nat.succ_le_of_lt (Nat.sub_pos_of_lt (Nat.lt_of_not_le hle))
+        rw [fromChars, fromCharsUnsafe, if_neg hle, if_neg hle]
+        dsimp only
+        rw [ih _ hn'lt hn'len hn'pos]
+        rw [fromChars_range_eq_unsafe _ _ _
+          ⟨hall, by
+            rw [Nat.sub_add_cancel hpadle]
+            exact hlen⟩]
+        simp
+
 /-- Original `fromString_unsafe_def`: unchecked integer parsing. -/
 @[hol "cakeml/basis/pure/mlintScript.sml" "fromString_unsafe_def"]
 noncomputable def fromStringUnsafe (str : MlString) : Int :=

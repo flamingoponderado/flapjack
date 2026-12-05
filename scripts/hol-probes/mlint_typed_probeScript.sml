@@ -52,4 +52,5 @@ val _ = emit "num_to_chars_thm_typed" "num_to_chars_thm";
 val _ = emit "int_to_string_thm_typed" "int_to_string_thm";
 val _ = emit "toString_thm_typed" "toString_thm";
 val _ = emit "num_to_str_thm_typed" "num_to_str_thm";
+val _ = emit "fromChars_eq_unsafe_typed" "fromChars_eq_unsafe";
 val _ = emit "fromChars_range_eq_unsafe_typed" "fromChars_range_eq_unsafe";
