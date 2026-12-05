@@ -48,6 +48,13 @@ theorem holMapi_eq_mapi {β α : Type} (f : Nat → β → α) (l : List β) :
     holMapi f l = mapi f 0 l := by
   simpa using holMapi_shift f l 0
 
+/-- Original `MAPI_thm_gen` (a `[local]` theorem): composing `MAPi`'s function
+with a shift is `mapi` started at that offset. -/
+@[hol "cakeml/basis/pure/mllistScript.sml" "MAPI_thm_gen"]
+theorem holMapi_gen {α β : Type} (f : Nat → α → β) (l : List α) (x : Nat) :
+    holMapi (fun a => f (a + x)) l = mapi f x l :=
+  holMapi_shift f l x
+
 /-- Original `MAPi_ID`: indexing with the identity function is the identity.
 HOL marks this `[simp]`; Lean keeps it as a function equality, so the attribute
 is not reproduced (its pointwise form is a separate rewrite). -/

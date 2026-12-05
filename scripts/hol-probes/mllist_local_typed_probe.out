@@ -1,0 +1,2 @@
+MAPI_thm_gen_typed=∀(f :num -> α -> β) (l :α list) (x :num). MAPi (λ(a :num). f (a + x)) l = (mapi f x l :β list)
+partition_aux_thm_typed=∀(f :α -> bool) (l :α list) (l1 :α list) (l2 :α list). partition_aux f l l1 l2 = (REVERSE l1 ++ FILTER f l,REVERSE l2 ++ FILTER ($¬ ∘ f) l)

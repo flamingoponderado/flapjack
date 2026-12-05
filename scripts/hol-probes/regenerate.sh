@@ -11063,6 +11063,10 @@ run_probe mllist_typed_probeScript.sml mllist_typed_probe.out \
   "$cake_dir/basis/pure/mllistScript.sml" \
   "$cake_dir/basis/pure"
 
+run_probe mllist_local_typed_probeScript.sml mllist_local_typed_probe.out \
+  MAPI_thm_gen_typed partition_aux_thm_typed \
+  "$cake_dir/basis/pure/mllistScript.sml" "$cake_dir/basis/pure"
+
 run_probe gc_shared_typed_probeScript.sml gc_shared_typed_probe.out \
   heap_restrict_def_typed heap_drop_def_typed heap_take_def_typed heap_split_heap_length_typed heap_segment_IMP_typed gc_state_typed empty_state_def_typed heap_segment_def_typed \
   heap_lookup_PREFIX_typed heap_lookup_EXTEND_typed isSomeDataOrForward_lemma_typed isSomeForwardPointer_def_typed isSomeDataOrForward_def_typed FILTER_LEMMA_typed heaps_similar_REFL_typed heap_map_EMPTY_typed \
