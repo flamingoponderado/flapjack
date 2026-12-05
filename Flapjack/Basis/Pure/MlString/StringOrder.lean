@@ -732,19 +732,22 @@ theorem strlit_le_strlit (s1 s2 : List HolChar) :
   simp only [explode_implode, Bool.or_eq_true, decide_eq_true_eq, MlString.implode.injEq]
 
 /-- Original `transitive_mlstring_lt` (HOL `[local]`). -/
-private theorem transitive_mlstringLt : holTransitive (fun x y => mlstringLt x y = true) := by
+@[hol "cakeml/basis/pure/mlstringScript.sml" "transitive_mlstring_lt"]
+theorem transitive_mlstringLt : holTransitive (fun x y => mlstringLt x y = true) := by
   intro x y z h
   change mlstringLt x y = true ∧ mlstringLt y z = true at h
   exact mlstringLt_trans x y z h
 
 /-- Original `irreflexive_mlstring_lt` (HOL `[local]`). -/
-private theorem irreflexive_mlstringLt : holIrreflexive (fun x y => mlstringLt x y = true) := by
+@[hol "cakeml/basis/pure/mlstringScript.sml" "irreflexive_mlstring_lt"]
+theorem irreflexive_mlstringLt : holIrreflexive (fun x y => mlstringLt x y = true) := by
   intro x h
   change mlstringLt x x = true at h
   exact mlstringLt_nonrefl x h
 
 /-- Original `trichotomous_mlstring_lt` (HOL `[local]`). -/
-private theorem trichotomous_mlstringLt :
+@[hol "cakeml/basis/pure/mlstringScript.sml" "trichotomous_mlstring_lt"]
+theorem trichotomous_mlstringLt :
     holTrichotomous (fun x y => mlstringLt x y = true) := by
   intro a b
   change mlstringLt a b = true ∨ mlstringLt b a = true ∨ a = b

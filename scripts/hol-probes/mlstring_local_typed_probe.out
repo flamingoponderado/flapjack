@@ -3,3 +3,6 @@ collate_aux_equal_thm_typed=∀(f :char -> char -> ordering) (s1 :mlstring) (s2 
 collate_aux_greater_thm_typed=∀(f :char -> char -> ordering) (s1 :mlstring) (s2 :mlstring) (n :num) (len :num). n + len = strlen s2 ∧ strlen s2 < strlen s1 ⇒ collate_aux f s1 s2 Greater n len = collate f (DROP n (explode s1)) (DROP n (explode s2))
 compare_aux_equal_typed=∀(s1 :mlstring) (s2 :mlstring) (ord_in :ordering) (start :num) (len :num). compare_aux s1 s2 ord_in start len = Equal ⇒ ord_in = Equal
 translate_aux_thm_typed=∀(f :char -> α) (s :mlstring) (n :num) (len :num). n + len = strlen s ⇒ translate_aux f s n len = MAP f (DROP n (explode s))
+transitive_mlstring_lt_typed=transitive mlstring_lt
+irreflexive_mlstring_lt_typed=(irreflexive mlstring_lt :bool)
+trichotomous_mlstring_lt_typed=trichotomous mlstring_lt

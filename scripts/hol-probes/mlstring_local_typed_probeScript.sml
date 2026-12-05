@@ -39,3 +39,15 @@ val _ = print "translate_aux_thm_typed=";
 val _ = print_term (Parse.Term `!f s n len.
     (n + len = strlen s) ==> (translate_aux f s n len = MAP f (DROP n (explode s)))`);
 val _ = print "\n";
+
+val _ = print "transitive_mlstring_lt_typed=";
+val _ = print_term (Parse.Term `transitive mlstring_lt`);
+val _ = print "\n";
+
+val _ = print "irreflexive_mlstring_lt_typed=";
+val _ = print_term (Parse.Term `irreflexive mlstring_lt`);
+val _ = print "\n";
+
+val _ = print "trichotomous_mlstring_lt_typed=";
+val _ = print_term (Parse.Term `trichotomous mlstring_lt`);
+val _ = print "\n";
