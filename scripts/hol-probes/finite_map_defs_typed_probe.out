@@ -8,3 +8,8 @@ FEVERY_ALL_FLOOKUP_typed=∀(P :α # β -> bool) (f :α |-> β). FEVERY P f ⇔ 
 FRANGE_DEF_typed=∀(f :α |-> β). FRANGE f = {y | ∃(x :α). x ∈ FDOM f ∧ f⟨x⟩ = y}
 IN_FRANGE_typed=∀(f :α |-> β) (v :β). v ∈ FRANGE f ⇔ ∃(k :α). k ∈ FDOM f ∧ f⟨k⟩ = v
 FAPPLY_FUPDATE_THM_typed=∀(f :α |-> β) (a :α) (b :β) (x :α). f⟨a ↦ b⟩⟨x⟩ = if x = a then b else f⟨x⟩
+o_f_DEF_typed=∀(f :β -> γ) (g :α |-> β). FDOM (f o_f g) = FDOM g ∧ ∀(x :α). x ∈ FDOM (f o_f g) ⇒ (f o_f g)⟨x⟩ = f g⟨x⟩
+FLOOKUP_o_f_typed=FLOOKUP ((f :γ -> α) o_f (fm :β |-> γ)) (k :β) = case FLOOKUP fm k of (NONE :γ option) => (NONE :α option) | SOME v => SOME (f v)
+o_f_FDOM_typed=∀(f :β -> γ) (g :α |-> β). FDOM g = FDOM (f o_f g)
+FDOM_o_f_typed=∀(f :β -> γ) (g :α |-> β). FDOM (f o_f g) = FDOM g
+o_f_FAPPLY_typed=∀(f :β -> γ) (g :α |-> β) (x :α). x ∈ FDOM g ⇒ (f o_f g)⟨x⟩ = f g⟨x⟩

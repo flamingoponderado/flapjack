@@ -13153,6 +13153,7 @@ run_probe finite_map_defs_typed_probeScript.sml finite_map_defs_typed_probe.out 
   FEMPTY_DEF_typed FUNION_DEF_typed FUNION_FUPDATE_2_typed FEVERY_DEF_typed \
   DRESTRICT_DEF_typed FLOOKUP_DRESTRICT_typed FEVERY_ALL_FLOOKUP_typed \
   FRANGE_DEF_typed IN_FRANGE_typed FAPPLY_FUPDATE_THM_typed \
+  o_f_DEF_typed FLOOKUP_o_f_typed o_f_FDOM_typed FDOM_o_f_typed o_f_FAPPLY_typed \
   "$hol_dir/src/finite_maps/finite_mapScript.sml" "$cake_dir/compiler/backend"
 
 run_probe finite_map_union_comm_typed_probeScript.sml finite_map_union_comm_typed_probe.out \
@@ -13422,6 +13423,7 @@ run_probe preslang_basics_typed_probeScript.sml preslang_basics_typed_probe.out 
 run_probe unify_fmsp_typed_probeScript.sml unify_fmsp_typed_probe.out \
   fm2sp_delete_typed domain_fm2sp_typed RKC_def_typed surj_RKC_typed \
   substR_FDOM_typed substR_FLOOKUP_typed substR_RFORALL_typed wfs_rule_typed \
+  I_o_f_typed \
   "$cake_dir/compiler/inference/unifyScript.sml" \
   "$cake_dir/compiler/inference"
 

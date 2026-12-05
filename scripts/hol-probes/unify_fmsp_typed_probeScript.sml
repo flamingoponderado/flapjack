@@ -42,4 +42,10 @@ val _ = emit "substR_FLOOKUP_typed" "substR_FLOOKUP";
 val _ = emit "substR_RFORALL_typed" "substR_RFORALL";
 val _ = emit "wfs_rule_typed" "wfs_rule";
 
+(* `I_o_f` is `[local]` in unifyScript.sml, so it is not in the theory DB.
+   This is the typed replay of its source statement with the map type pinned. *)
+val _ = let
+    val tm = ``!(m :('a,'b) fmap). I o_f m = m``
+  in print "I_o_f_typed="; print_term tm; print "\n" end;
+
 val _ = OS.Process.exit OS.Process.success;

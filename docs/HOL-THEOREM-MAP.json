@@ -152515,5 +152515,49 @@
   "lean_name": "bitNumFromBinListLeading",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with the typed capture BIT_num_from_bin_list_leading_typed (scripts/hol-probes/misc_typed_probe.out): ∀(l :num list) (x :num). EVERY ($> (2 :num)) l ∧ LENGTH l ≤ x ⇒ ¬BIT x (num_from_bin_list l). Lean bitNumFromBinListLeading keeps the binder order l, x, states HOL's conjunction premise as ONE hypothesis, renders EVERY ($> 2) l as ∀ y ∈ l, y < 2, LENGTH by length, BIT by holBit and num_from_bin_list by the tagged numFromBinList. HOL keeps the EVERY premise although its proof does not use it; the Lean statement keeps it too. The proof bounds the decoded list by 2 ^ length (l2n_lt), extends to 2 ^ x (length ≤ x) and applies Nat.testBit_eq_false_of_lt, as HOL's NOT_BIT_GT_TWOEXP route does. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/finite_maps/finite_mapScript.sml",
+  "hol_name": "FLOOKUP_o_f",
+  "lean_path": "Flapjack/Misc/FmapComp.lean",
+  "lean_name": "holFmapComp_lookup",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture FLOOKUP_o_f_typed (scripts/hol-probes/finite_map_defs_typed_probe.out): FLOOKUP ((f :γ -> α) o_f (fm :β |-> γ)) (k :β) = case FLOOKUP fm k of (NONE :γ option) => (NONE :α option) | SOME v => SOME (f v). Lean holFmapComp_lookup keeps the binder order f, g, k and states (holFmapComp f g).lookup k = (g.lookup k).map f, i.e. exactly HOL's case on FLOOKUP with Option.map; the type letters are consistently exchanged (HOL's γ is Lean's β and HOL's α is Lean's γ), so the sweep's three type binders agree. holFmapComp is the untagged canonical translation of HOL's o_f specification (new_specification, MAP_KEYS precedent); the two specification conjuncts are the separately tagged o_f_FDOM and o_f_FAPPLY rows. The equation holds by definition (rfl). No other statement difference."
+},
+{
+  "hol_path": "HOL/src/finite_maps/finite_mapScript.sml",
+  "hol_name": "o_f_FDOM",
+  "lean_path": "Flapjack/Misc/FmapComp.lean",
+  "lean_name": "holFmapComp_fdom",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture o_f_FDOM_typed (scripts/hol-probes/finite_map_defs_typed_probe.out): ∀(f :β -> γ) (g :α |-> β). FDOM g = FDOM (f o_f g). Lean holFmapComp_fdom keeps the binder order f, g and the same orientation (the source domain on the left), rendering FDOM by HolFiniteMapExact.domain; the proof compares the lookups and observes that Option.map f is none exactly when the source lookup is none. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/finite_maps/finite_mapScript.sml",
+  "hol_name": "FDOM_o_f",
+  "lean_path": "Flapjack/Misc/FmapComp.lean",
+  "lean_name": "holFmapComp_fdom'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture FDOM_o_f_typed (scripts/hol-probes/finite_map_defs_typed_probe.out): ∀(f :β -> γ) (g :α |-> β). FDOM (f o_f g) = FDOM g. HOL derives FDOM_o_f as GSYM o_f_FDOM; Lean holFmapComp_fdom' is the same orientation reversed and is proved as the symmetric of holFmapComp_fdom. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/finite_maps/finite_mapScript.sml",
+  "hol_name": "o_f_FAPPLY",
+  "lean_path": "Flapjack/Misc/FmapComp.lean",
+  "lean_name": "holFmapComp_fapply",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": [
+    "β",
+    "γ"
+  ],
+  "reviewer": "Source comparison with the typed capture o_f_FAPPLY_typed (scripts/hol-probes/finite_map_defs_typed_probe.out): ∀(f :β -> γ) (g :α |-> β) (x :α). x ∈ FDOM g ⇒ (f o_f g)⟨x⟩ = f g⟨x⟩. Lean holFmapComp_fapply keeps the binder order f, g, x, the single domain premise as one hypothesis, renders FAPPLY twice by holFapply and FDOM by domain. total_function_inhabitants records the two Nonempty instances that render HOL's total FAPPLY: β for the source map's value and γ for the composed map's value. No other statement difference."
+},
+{
+  "hol_path": "cakeml/compiler/inference/unifyScript.sml",
+  "hol_name": "I_o_f",
+  "lean_path": "Flapjack/Misc/FmapComp.lean",
+  "lean_name": "holFmapComp_id",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay I_o_f_typed (scripts/hol-probes/unify_fmsp_typed_probe.out), because HOL's I_o_f is [local] and not in the theory DB: ∀(m :α |-> β). (I :β -> β) o_f m = m. Lean holFmapComp_id keeps the single binder m and the same equation, rendering combinTheory's I by Lean's id and o_f by the canonical holFmapComp; the proof compares lookups and uses Option.map with id. No other statement difference."
 }
 ]

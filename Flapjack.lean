@@ -4610,6 +4610,7 @@ import Flapjack.Misc.Permutes
 import Flapjack.Misc.SetSum
 import Flapjack.Misc.TestBit
 import Flapjack.Misc.FiniteMapRange
+import Flapjack.Misc.FmapComp
 import Flapjack.Misc.FmapLinv
 import Flapjack.Misc.FmapUpdate
 import Flapjack.Misc.WordShifts
