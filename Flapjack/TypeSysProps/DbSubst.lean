@@ -154,4 +154,88 @@ theorem deBruijnIncList_eq_map (skip amount : Nat) (ts : List SemanticT) :
   | nil => simp [deBruijnIncList]
   | cons t ts ih => simp [deBruijnIncList, ih]
 
+/-- Original `type_e_subst_lem5` (`[local]` in HOL): incrementing after a
+    substitution is the substitution of the incremented type, with the
+    replacement list shifted by the same amount. -/
+@[hol "cakeml/semantics/proofs/typeSysPropsScript.sml" "type_e_subst_lem5"]
+theorem type_e_subst_lem5 :
+    (∀ (t : SemanticT) (n inc n' : Nat) (targs : List SemanticT),
+        deBruijnInc n inc
+            (deBruijnSubst (n + n') (targs.map (deBruijnInc 0 (n + n'))) t) =
+          deBruijnSubst (n + inc + n') (targs.map (deBruijnInc 0 (n + inc + n')))
+            (deBruijnInc n inc t)) ∧
+      ∀ (ts : List SemanticT) (n inc n' : Nat) (targs : List SemanticT),
+        (ts.map (deBruijnSubst (n + n') (targs.map (deBruijnInc 0 (n + n'))))).map
+            (deBruijnInc n inc) =
+          (ts.map (deBruijnInc n inc)).map
+            (deBruijnSubst (n + inc + n') (targs.map (deBruijnInc 0 (n + inc + n')))) := by
+  refine deBruijnInc.mutual_induct
+    (fun (t : SemanticT) => ∀ (n inc n' : Nat) (targs : List SemanticT),
+      deBruijnInc n inc
+          (deBruijnSubst (n + n') (targs.map (deBruijnInc 0 (n + n'))) t) =
+        deBruijnSubst (n + inc + n') (targs.map (deBruijnInc 0 (n + inc + n')))
+          (deBruijnInc n inc t))
+    (fun (ts : List SemanticT) => ∀ (n inc n' : Nat) (targs : List SemanticT),
+      (ts.map (deBruijnSubst (n + n') (targs.map (deBruijnInc 0 (n + n'))))).map
+          (deBruijnInc n inc) =
+        (ts.map (deBruijnInc n inc)).map
+          (deBruijnSubst (n + inc + n') (targs.map (deBruijnInc 0 (n + inc + n')))))
+    ?_ ?_ ?_ ?_ ?_
+  · intro tv n inc n' targs
+    simp [deBruijnInc, deBruijnSubst]
+  · intro x n inc n' targs
+    have hinc : ∀ y : Nat, n ≤ y → deBruijnInc n inc (.varDb y) = .varDb (y + inc) := by
+      intro y hy
+      rw [deBruijnInc, if_neg (by omega)]
+    by_cases hxn : x < n
+    · have h1 : ¬ (n + n' ≤ x) := by omega
+      have h2 : ¬ (n + inc + n' ≤ x) := by omega
+      rw [deBruijnSubst, dif_neg (by omega), if_neg h1]
+      rw [deBruijnInc, if_pos hxn]
+      rw [deBruijnSubst, dif_neg (by omega), if_neg h2]
+    · by_cases hnn : n + n' ≤ x
+      · by_cases hin : x < (targs.map (deBruijnInc 0 (n + n'))).length + (n + n')
+        · have hlen : (targs.map (deBruijnInc 0 (n + n'))).length = targs.length := by
+            simp only [List.length_map]
+          rw [deBruijnSubst, dif_pos ⟨hnn, hin⟩]
+          rw [hinc x (by omega)]
+          have hin2 : n + inc + n' ≤ x + inc ∧
+              x + inc < (targs.map (deBruijnInc 0 (n + inc + n'))).length + (n + inc + n') := by
+            have hlen2 : (targs.map (deBruijnInc 0 (n + inc + n'))).length = targs.length := by
+              simp only [List.length_map]
+            exact ⟨by omega, by omega⟩
+          rw [deBruijnSubst, dif_pos hin2]
+          simp only [List.getElem_map]
+          have hidx : x + inc - (n + inc + n') = x - (n + n') := by omega
+          rw [getElem_congr_idx hidx]
+          rw [deBruijnInc_lem1 n n' (targs[x - (n + n')]'(by omega)) inc]
+          have harg : inc + (n + n') = n + inc + n' := by omega
+          rw [harg]
+        · have hlen : (targs.map (deBruijnInc 0 (n + n'))).length = targs.length := by
+            simp only [List.length_map]
+          have hlen2 : (targs.map (deBruijnInc 0 (n + inc + n'))).length = targs.length := by
+            simp only [List.length_map]
+          have hout2 : ¬ (x + inc < (targs.map (deBruijnInc 0 (n + inc + n'))).length
+              + (n + inc + n')) := by omega
+          rw [deBruijnSubst, dif_neg (by omega), if_pos hnn]
+          rw [hinc x (by omega)]
+          rw [deBruijnSubst, dif_neg (by omega), if_pos (by omega : n + inc + n' ≤ x + inc)]
+          rw [hinc (x - (targs.map (deBruijnInc 0 (n + n'))).length) (by omega)]
+          simp only [List.length_map]
+          congr 1
+          omega
+      · have h2 : ¬ (n + inc + n' ≤ x + inc) := by omega
+        rw [deBruijnSubst, dif_neg (by omega), if_neg hnn]
+        rw [hinc x (by omega)]
+        rw [deBruijnSubst, dif_neg (by omega), if_neg h2]
+  · intro ts id ih n inc n' targs
+    simp only [deBruijnInc, deBruijnSubst]
+    rw [deBruijnSubstList_eq_map, deBruijnIncList_eq_map, deBruijnIncList_eq_map,
+      deBruijnSubstList_eq_map]
+    rw [ih n inc n' targs]
+  · intro n inc n' targs
+    rfl
+  · intro t ts iht ihts n inc n' targs
+    simp only [List.map_cons, iht n inc n' targs, ihts n inc n' targs]
+
 end Flapjack.TypeSysProps

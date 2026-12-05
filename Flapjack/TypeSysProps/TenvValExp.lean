@@ -3,6 +3,7 @@ module
 public import Flapjack.TypeSoundInvariants
 public import Flapjack.FiniteMap.AlistExact.Lookup
 public import Flapjack.TypeSysProps.Freevars
+public import Flapjack.TypeSysProps.DbSubst
 
 @[expose] public section
 
@@ -396,5 +397,32 @@ theorem deBruijnSubstTenvE_bvl (tenv1 : List (MlString × SemanticT))
   | cons entry rest ih =>
     rcases entry with ⟨x, t⟩
     simp only [bindVarList, List.map_cons, deBruijnSubstTenvE, numTvs_bindVarList, ih]
+
+/-- Original `tveLookup_subst_some`: a successful lookup through a substituted
+    environment returns the same binding with the type substituted, shifting
+    the replacement list by the binding's own increment. -/
+@[hol "cakeml/semantics/proofs/typeSysPropsScript.sml" "tveLookup_subst_some"]
+theorem tveLookup_subst_some (n : MlString) (e : TenvValExp) (targs : List SemanticT)
+    (tvs : Nat) (t : SemanticT) (inc : Nat) (h : tveLookup n inc e = some (tvs, t)) :
+    tveLookup n inc (deBruijnSubstTenvE targs e) =
+      some (tvs, deBruijnSubst (tvs + inc + numTvs e)
+        (targs.map (deBruijnInc 0 (tvs + inc + numTvs e))) t) := by
+  induction e generalizing inc with
+  | empty => simp [tveLookup] at h
+  | bindTvar k env ih =>
+    simp only [tveLookup, deBruijnSubstTenvE, numTvs] at h ⊢
+    have hstep := ih (inc + k) h
+    rw [hstep]
+    have harg : tvs + (inc + k) + numTvs env = tvs + inc + (k + numTvs env) := by omega
+    rw [harg]
+  | bindName x k t0 env ih =>
+    simp only [tveLookup, deBruijnSubstTenvE, numTvs] at h ⊢
+    by_cases same : x = n
+    · rw [if_pos same] at h ⊢
+      simp only [Option.some.injEq, Prod.mk.injEq] at h
+      obtain ⟨rfl, rfl⟩ := h
+      rw [type_e_subst_lem5.1 t0 k inc (numTvs env) targs]
+    · rw [if_neg same] at h ⊢
+      exact ih inc h
 
 end Flapjack.TypeSysProps
