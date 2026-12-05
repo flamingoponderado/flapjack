@@ -153780,5 +153780,29 @@
   "lean_name": "zipMapMap",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with the typed capture ZIP_MAP_MAP_typed (scripts/hol-probes/backend_source_pipeline_probe.out): \u2200(f :\u03b1 -> \u03b2) (g :\u03b1 -> \u03b3) (xs :\u03b1 list). ZIP (MAP f xs, MAP g xs) = MAP (\u03bbx. (f x, g x)) xs. Lean keeps HOL's free-variable order f, g, xs and all three independent type variables \u03b1, \u03b2, \u03b3 (both maps share the source type \u03b1), renders ZIP as List.zip, MAP as List.map and HOL's pair lambda as `fun x => (f x, g x)`. The proof inducts on xs exactly as HOL's `Induct \\ fs []`, four lines against three."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "heap_length_CONS",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc.lean",
+  "lean_name": "heapLength_cons",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture heap_length_CONS_typed (scripts/hol-probes/gen_gc_more_typed_probe.out): \u2200(x :(\u03b1, \u03b2) heap_element) (xs :(\u03b1, \u03b2) heap_element list). heap_length (x::xs) = el_length x + heap_length xs. Lean keeps the binder order x, xs and both independent type variables \u03b1, \u03b2, rendering heap_element as HeapElement \u03b1 \u03b2, heap_length as the reviewed heapLength and el_length as the reviewed elLength. The proof is `simp [heapLength]`, the same unfolding as HOL's `fs [heap_length_def]`."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "MEM_heap_expand_FALSE",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc.lean",
+  "lean_name": "notMem_heapExpand_dataElement",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture MEM_heap_expand_FALSE_typed (scripts/hol-probes/gen_gc_more_typed_probe.out): \u2200(xs :\u03b1 heap_address list) (l :num) (d :\u03b2) (n :num). \u00acMEM (DataElement xs l d) (heap_expand n :(\u03b1, \u03b2) heap_element list). Lean keeps HOL's free-variable order xs, l, d before the universal n and both independent type variables, rendering heap_address as HeapAddress \u03b1, DataElement as HeapElement.dataElement (same argument order: addresses, num, data), MEM as \u2208 and heap_expand as the reviewed heapExpand. The proof cases on n and simplifies, mirroring HOL's `Cases \\ fs [MEM, heap_expand_def]`."
+},
+{
+  "hol_path": "cakeml/compiler/backend/gc/gen_gcScript.sml",
+  "hol_name": "NOT_IN_heap_addresses_less",
+  "lean_path": "Flapjack/Compiler/Backend/GenGc.lean",
+  "lean_name": "not_heapAddresses_of_lt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture NOT_IN_heap_addresses_less_typed (scripts/hol-probes/gen_gc_more_typed_probe.out): \u2200(xs :(\u03b1, \u03b2) heap_element list) (m :num) (n :num). m < n \u21d2 m \u2209 heap_addresses n xs. Lean keeps the binder order xs, m, n and both type variables, renders HOL's set membership `m IN heap_addresses n xs` as the Prop-valued predicate `heapAddresses n xs m` (the same predicate applied to m) and the implication as one hypothesis. The proof inducts on xs generalizing n, splitting the disjunction of heapAddresses and using `elLength head > 0` to push the bound, mirroring HOL's `Induct \\ rw [] \\ fs [heap_addresses_def]`."
 }
 ]

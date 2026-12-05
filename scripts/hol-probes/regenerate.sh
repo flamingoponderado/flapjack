@@ -11688,6 +11688,7 @@ run_probe stack_rawcall_proof_typed_probeScript.sml stack_rawcall_proof_typed_pr
 run_probe gen_gc_more_typed_probeScript.sml gen_gc_more_typed_probe.out \
   heap_lookup_EXTEND_typed LESS_IMP_heap_lookup_typed heap_lookup_IMP_MEM_typed \
   heap_lookup_LENGTH_typed IMP_reachable_addresses_typed gc_forward_ptr_ok_typed \
+  heap_length_CONS_typed MEM_heap_expand_FALSE_typed NOT_IN_heap_addresses_less_typed \
   "$cake_dir/compiler/backend/gc/gen_gcScript.sml" \
   "$cake_dir/compiler/backend/gc"
 run_probe gen_gc_typed_probeScript.sml gen_gc_typed_probe.out \

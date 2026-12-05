@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Compiler.Backend.GcShared.State
+public import Flapjack.Compiler.Backend.GcShared.HeapMap
 
 @[expose] public section
 
@@ -203,5 +204,35 @@ noncomputable def genGc {α β : Type} (conf : Config β)
   let state := { emptyGcState with heap := heap, n := conf.limit, ok := decide (heapLength heap = conf.limit) }
   let (roots1, state1) := gcMoveList conf state roots
   (roots1, gcMoveLoop conf state1 conf.limit)
+
+/-- Original `heap_length_CONS` (source-local): heap length splits at the head. -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "heap_length_CONS"]
+theorem heapLength_cons {α β : Type} (x : HeapElement α β) (xs : List (HeapElement α β)) :
+    heapLength (x :: xs) = elLength x + heapLength xs := by
+  simp [heapLength]
+
+/-- Original `MEM_heap_expand_FALSE` (source-local): an expanded heap region never
+    contains a data element. -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "MEM_heap_expand_FALSE"]
+theorem notMem_heapExpand_dataElement {α β : Type} (xs : List (HeapAddress α))
+    (l : Nat) (d : β) (n : Nat) :
+    ¬ (HeapElement.dataElement xs l d ∈ (heapExpand n : List (HeapElement α β))) := by
+  cases n with
+  | zero => simp [heapExpand]
+  | succ k => simp [heapExpand]
+
+/-- Original `NOT_IN_heap_addresses_less` (source-local): an address below the base
+    is not a heap address. -/
+@[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "NOT_IN_heap_addresses_less"]
+theorem not_heapAddresses_of_lt {α β : Type} (xs : List (HeapElement α β)) (m n : Nat)
+    (h : m < n) : ¬ heapAddresses n xs m := by
+  induction xs generalizing n with
+  | nil => simp [heapAddresses]
+  | cons head tail ih =>
+    simp only [heapAddresses]
+    rintro (rfl | hmem)
+    · omega
+    · have pos : 0 < elLength head := by cases head <;> simp [elLength]
+      exact ih (n + elLength head) (by omega) hmem
 
 end Flapjack.Compiler.Backend.GenGc

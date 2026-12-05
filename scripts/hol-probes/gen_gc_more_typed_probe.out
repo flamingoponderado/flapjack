@@ -4,3 +4,6 @@ heap_lookup_IMP_MEM_typed=∀(x :(α, β) heap_element list) (n :num) (y :(α, �
 heap_lookup_LENGTH_typed=∀(xs :(α, β) heap_element list) (x :(α, β) heap_element) (ys :(α, β) heap_element list) (l :num). heap_length xs = l ⇒ heap_lookup l (xs ++ x::ys) = SOME x
 IMP_reachable_addresses_typed=∀(i :num) (ptr :num) (u :α) (xs :α heap_address list) (l :num) (d :β). reachable_addresses (roots0 :γ heap_address list) (heap0 :(α, β) heap_element list) i ∧ MEM (Pointer ptr u) xs ∧ heap_lookup i heap0 = SOME (DataElement xs l d) ⇒ reachable_addresses roots0 heap0 ptr
 gc_forward_ptr_ok_typed=∀(heap :(α, β) heap_element list) (n :num) (a :num) (d :α) (c :bool) (x :(α, β) heap_element list). gc_forward_ptr n heap a d c = (x,T) ⇒ c
+heap_length_CONS_typed=∀(x :(α, β) heap_element) (xs :(α, β) heap_element list). heap_length (x::xs) = el_length x + heap_length xs
+MEM_heap_expand_FALSE_typed=∀(xs :α heap_address list) (l :num) (d :β) (n :num). ¬MEM (DataElement xs l d) (heap_expand n :(α, β) heap_element list)
+NOT_IN_heap_addresses_less_typed=∀(xs :(α, β) heap_element list) (m :num) (n :num). m < n ⇒ m ∉ heap_addresses n xs
