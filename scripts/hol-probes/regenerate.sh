@@ -5049,7 +5049,12 @@ run_probe hol_bit_typed_probeScript.sml hol_bit_typed_probe.out \
   "$repo_dir/HOL/src/num/extra_theories/bitScript.sml" "$cake_dir/pancake"
 
 run_probe hol_numposrep_typed_probeScript.sml hol_numposrep_typed_probe.out \
-  n2l_def_typed \
+  n2l_def_typed num_from_oct_list_def_typed num_from_dec_list_def_typed \
+  num_from_hex_list_def_typed num_to_bin_list_def_typed num_to_oct_list_def_typed \
+  num_to_dec_list_def_typed num_to_hex_list_def_typed BOOLIFY_def_typed \
+  n2lA_def_typed n2lA_n2l_typed n2l_n2lA_typed l2n_APPEND_typed l2n_SNOC_0_typed \
+  l2n_eq_0_typed l2n_n2l_typed num_bin_list_typed num_dec_list_typed \
+  num_oct_list_typed num_hex_list_typed LENGTH_n2l_typed \
   "$repo_dir/HOL/src/list/src/numposrepScript.sml" "$cake_dir/pancake"
 
 run_probe hol_indexedlists_typed_probeScript.sml hol_indexedlists_typed_probe.out \

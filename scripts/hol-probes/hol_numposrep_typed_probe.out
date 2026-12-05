@@ -1,1 +1,21 @@
 n2l_def_typed=∀(n :num) (b :num). n2l b n = if n < b ∨ b < (2 :num) then [n MOD b] else n MOD b::n2l b (n DIV b)
+num_from_oct_list_def_typed=num_from_oct_list = l2n (8 :num) ∘ (REVERSE :num list -> num list)
+num_from_dec_list_def_typed=num_from_dec_list = l2n (10 :num) ∘ (REVERSE :num list -> num list)
+num_from_hex_list_def_typed=num_from_hex_list = l2n (16 :num) ∘ (REVERSE :num list -> num list)
+num_to_bin_list_def_typed=num_to_bin_list = (REVERSE :num list -> num list) ∘ n2l (2 :num)
+num_to_oct_list_def_typed=num_to_oct_list = (REVERSE :num list -> num list) ∘ n2l (8 :num)
+num_to_dec_list_def_typed=num_to_dec_list = (REVERSE :num list -> num list) ∘ n2l (10 :num)
+num_to_hex_list_def_typed=num_to_hex_list = (REVERSE :num list -> num list) ∘ n2l (16 :num)
+BOOLIFY_def_typed=(∀(m :num) (a :bool list). BOOLIFY (0 :num) m a = a) ∧ ∀(n :num) (m :num) (a :bool list). BOOLIFY (SUC n) m a = BOOLIFY n (DIV2 m) (ODD m::a)
+n2lA_def_typed=∀(n :num) (f :num -> α) (b :num) (A :α list). n2lA A f b n = if n < b ∨ b < (2 :num) then f (n MOD b)::A else n2lA (f (n MOD b)::A) f b (n DIV b)
+n2lA_n2l_typed=∀(A :α list) (n :num). n2lA A (f :num -> α) (b :num) n = MAP f (REVERSE (n2l b n)) ⧺ A
+n2l_n2lA_typed=n2l (b :num) (n :num) = REVERSE (n2lA ([] :num list) (I :num -> num) b n)
+l2n_APPEND_typed=∀(b :num) (l1 :num list) (l2 :num list). l2n b (l1 ⧺ l2) = l2n b l1 + b ** LENGTH l1 * l2n b l2
+l2n_SNOC_0_typed=∀(b :num) (ls :num list). (0 :num) < b ⇒ l2n b (SNOC (0 :num) ls) = l2n b ls
+l2n_eq_0_typed=∀(b :num). (0 :num) < b ⇒ ∀(l :num list). l2n b l = (0 :num) ⇔ EVERY ($= (0 :num) ∘ flip $MOD b) l
+l2n_n2l_typed=∀(b :num) (n :num). (1 :num) < b ⇒ l2n b (n2l b n) = n
+num_bin_list_typed=num_from_bin_list ∘ num_to_bin_list = (I :num -> num)
+num_dec_list_typed=num_from_dec_list ∘ num_to_dec_list = (I :num -> num)
+num_oct_list_typed=num_from_oct_list ∘ num_to_oct_list = (I :num -> num)
+num_hex_list_typed=num_from_hex_list ∘ num_to_hex_list = (I :num -> num)
+LENGTH_n2l_typed=∀(b :num) (n :num). (1 :num) < b ⇒ LENGTH (n2l b n) = if n = (0 :num) then (1 :num) else SUC (LOG b n)

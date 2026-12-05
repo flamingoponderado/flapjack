@@ -152527,6 +152527,158 @@
 },
 {
   "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "num_from_oct_list_def",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "numFromOctList",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture num_from_oct_list_def_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): num_from_oct_list = l2n (8) \u2218 REVERSE. Lean numFromOctList is the eta-expanded holL2n 8 l.reverse, i.e. l2n 8 composed with REVERSE, over Nat lists. No qualifier applies: no finite maps, words or inhabitancy instances. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "num_from_dec_list_def",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "numFromDecList",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture num_from_dec_list_def_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): num_from_dec_list = l2n (10) \u2218 REVERSE. Lean numFromDecList is holL2n 10 l.reverse, the same composition over Nat lists. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "num_from_hex_list_def",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "numFromHexList",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture num_from_hex_list_def_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): num_from_hex_list = l2n (16) \u2218 REVERSE. Lean numFromHexList is holL2n 16 l.reverse, the same composition over Nat lists. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "num_to_bin_list_def",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "numToBinList",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture num_to_bin_list_def_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): num_to_bin_list = REVERSE \u2218 n2l (2). Lean numToBinList is (holN2l 2 n).reverse, the same composition over Nat. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "num_to_oct_list_def",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "numToOctList",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture num_to_oct_list_def_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): num_to_oct_list = REVERSE \u2218 n2l (8). Lean numToOctList is (holN2l 8 n).reverse. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "num_to_dec_list_def",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "numToDecList",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture num_to_dec_list_def_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): num_to_dec_list = REVERSE \u2218 n2l (10). Lean numToDecList is (holN2l 10 n).reverse. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "num_to_hex_list_def",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "numToHexList",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture num_to_hex_list_def_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): num_to_hex_list = REVERSE \u2218 n2l (16). Lean numToHexList is (holN2l 16 n).reverse. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "BOOLIFY_def",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "boolify",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture BOOLIFY_def_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): BOOLIFY 0 m a = a and BOOLIFY (SUC n) m a = BOOLIFY n (DIV2 m) (ODD m :: a). Lean boolify keeps both clauses with the binder order n, m, a, renders SUC as n + 1, DIV2 m as m / 2 and ODD m as the Boolean decide (m % 2 = 1). No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "n2lA_def",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "n2lA",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture n2lA_def_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): n2lA A f b n = if n < b \u2228 b < 2 then f (n MOD b) :: A else n2lA (f (n MOD b) :: A) f b (n DIV b). Lean n2lA keeps HOL's argument order A, f, b, n (the capture prints the free variables sorted as n, f, b, A; the source's parameter order is A, f, b, n), renders MOD/DIV as % and /, and is recursive on n with the same guard and accumulator update. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "n2lA_n2l",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "n2lA_n2l",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture n2lA_n2l_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(A) (n). n2lA A f b n = MAP f (REVERSE (n2l b n)) ++ A, with f and b free. Lean n2lA_n2l keeps that order A, n, f, b, renders MAP as List.map, REVERSE as reverse and ++ as List append, and n2l as holN2l. The proof is a strong induction on n generalizing the accumulator, mirroring HOL's completeInduct_on n. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "n2l_n2lA",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "n2l_n2lA",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture n2l_n2lA_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): n2l b n = REVERSE (n2lA [] I b n). Lean n2l_n2lA keeps the binder order b, n, renders I as id and derives the equation from n2lA_n2l with the identity map and empty accumulator. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "l2n_APPEND",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "l2n_APPEND",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture l2n_APPEND_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): l2n b (l1 ++ l2) = l2n b l1 + b ** LENGTH l1 * l2n b l2. Lean l2n_APPEND keeps the binder order b, l1, l2, renders ++ as List append, LENGTH as List.length and ** as ^. The proof is HOL's induction on l1 with the exponent rewritten by pow_succ. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "l2n_SNOC_0",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "l2n_SNOC_0",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture l2n_SNOC_0_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(b) (ls). 0 < b \u21d2 l2n b (SNOC 0 ls) = l2n b ls. Lean l2n_SNOC_0 keeps the binder order b, ls with the 0 < b premise as one hypothesis (kept even though the proof does not use it, as in HOL) and renders SNOC 0 ls as ls ++ [0]. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "l2n_eq_0",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "l2n_eq_0",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture l2n_eq_0_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(b). 0 < b \u21d2 \u2200(l). l2n b l = 0 \u21d4 EVERY (\u03bbx. x MOD b = 0) l. Lean l2n_eq_0 keeps the binder order b, hb, l and renders EVERY as \u2200 x \u2208 l, x % b = 0. The proof is HOL's induction on l with the addition and product zero laws. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "l2n_n2l",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "l2n_n2l",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture l2n_n2l_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): \u2200(b) (n). 1 < b \u21d2 l2n b (n2l b n) = n. Lean l2n_n2l keeps the binder order b, n with the 1 < b premise as one hypothesis, renders l2n and n2l as the tagged holL2n and holN2l, and proves it by strong induction on n (HOL's completeInduct_on LOG b n) closing with Nat.mod_add_div. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "num_bin_list",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "num_bin_list",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture num_bin_list_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): num_from_bin_list \u2218 num_to_bin_list = I. Lean num_bin_list keeps the composition equality over Nat, renders \u2218 as Function.comp and I as id, and derives it from l2n_n2l at base 2 after cancelling the double reverse. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "num_oct_list",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "num_oct_list",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture num_oct_list_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): num_from_oct_list \u2218 num_to_oct_list = I. Lean num_oct_list is the same composition equality over Nat with \u2218 as Function.comp and I as id, from l2n_n2l at base 8. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "num_dec_list",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "num_dec_list",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture num_dec_list_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): num_from_dec_list \u2218 num_to_dec_list = I. Lean num_dec_list is the same composition equality over Nat with \u2218 as Function.comp and I as id, from l2n_n2l at base 10. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
+  "hol_name": "num_hex_list",
+  "lean_path": "Flapjack/Misc/Numposrep.lean",
+  "lean_name": "num_hex_list",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture num_hex_list_typed (scripts/hol-probes/hol_numposrep_typed_probe.out): num_from_hex_list \u2218 num_to_hex_list = I. Lean num_hex_list is the same composition equality over Nat with \u2218 as Function.comp and I as id, from l2n_n2l at base 16. No other statement difference."
+},
+{
+  "hol_path": "HOL/src/list/src/numposrepScript.sml",
   "hol_name": "l2n_lt",
   "lean_path": "Flapjack/Misc/Numposrep.lean",
   "lean_name": "l2n_lt",
