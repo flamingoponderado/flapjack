@@ -222,6 +222,38 @@ theorem holChar_eq_thm (c1 c2 : HolChar) :
     (c1 = c2) ↔ c1.toNat = c2.toNat :=
   BitVec.toNat_inj.symm
 
+/-- Original `char_nchotomy`: every character is `CHR` of some number. -/
+@[hol "HOL/src/string/stringScript.sml" "char_nchotomy"]
+theorem holChar_nchotomy (c : HolChar) : ∃ n : Nat, c = BitVec.ofNat 8 n :=
+  ⟨c.toNat, (holChr_ord c).symm⟩
+
+/-- Original `ranged_char_nchotomy`: every character is `CHR` of a number
+    below 256. -/
+@[hol "HOL/src/string/stringScript.sml" "ranged_char_nchotomy"]
+theorem holRangedChar_nchotomy (c : HolChar) :
+    ∃ n : Nat, c = BitVec.ofNat 8 n ∧ n < 256 :=
+  ⟨c.toNat, (holChr_ord c).symm, holOrd_bound c⟩
+
+/-- Original `RC_char_lt`: the reflexive closure of the character order is its
+    non-strict order. HOL's `RC R` is `\x y. x = y \/ R x y`, and `char_lt`
+    and `char_le` are the `BitVec 8` order and its non-strict version, so the
+    Lean statement is the pointwise function equality. -/
+@[hol "HOL/src/string/stringScript.sml" "RC_char_lt"]
+theorem holRC_char_lt :
+    (fun a b : HolChar => a = b ∨ a < b) = fun a b : HolChar => a ≤ b := by
+  funext a b
+  apply propext
+  have h1 : a < b ↔ a.toNat < b.toNat := BitVec.lt_def
+  have h2 : a ≤ b ↔ a.toNat ≤ b.toNat := BitVec.le_def
+  have h3 : a = b ↔ a.toNat = b.toNat := (holOrd_11 a b).symm
+  rw [h1, h2, h3]
+  constructor
+  · rintro (h | h)
+    · omega
+    · omega
+  · intro h
+    omega
+
 /-- Exact port of HOL `Datatype: mlstring = implode string`
     (`cakeml/basis/pure/mlstringScript.sml:19-21`).
 

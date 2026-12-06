@@ -64,6 +64,10 @@ CHAR_EQ_THM_typed=∀(c1 :char) (c2 :char). c1 = c2 ⇔ ORD c1 = ORD c2
 TOKENS_NIL_typed=∀(ls :string). TOKENS (f :char -> bool) ls = ([] :string list) ⇔ EVERY f ls
 TOKENS_FRONT_typed=¬NULL (ls :string) ∧ (P :char -> bool) (LAST ls) ⇒ TOKENS P (FRONT ls) = TOKENS P ls
 TOKENS_APPEND_typed=∀(P :char -> bool) (l1 :string) (x :char) (l2 :string). P x ⇒ TOKENS P (STRCAT l1 (STRING x l2)) = TOKENS P l1 ++ TOKENS P l2
+char_nchotomy_typed=∀(c :char). ∃(n :num). c = CHR n
+ranged_char_nchotomy_typed=∀(c :char). ∃(n :num). c = CHR n ∧ n < (256 :num)
+RC_char_lt_typed=RC char_lt = char_le
+WF_char_lt_typed=WF char_lt
 oHD_def_typed=∀(l :α list). oHD l = case l of ([] :α list) => (NONE :α option) | h::v1 => SOME h
 ifM_def_typed=∀(bM :bool option) (tM :α option) (eM :α option). ifM bM tM eM = OPTION_BIND bM (λ(b :bool). if b then tM else eM)
 tokcheckl_def_typed=∀(toks :α list) (pts :(α, β, γ) parsetree list). tokcheckl pts toks ⇔ case (pts,toks) of (([] :(α, β, γ) parsetree list),([] :α list)) => T | (([] :(α, β, γ) parsetree list),v10::v11) => F | (pt::prest,([] :α list)) => F | (pt::prest,tok::tokrest) => tokcheck pt tok ∧ tokcheckl prest tokrest
