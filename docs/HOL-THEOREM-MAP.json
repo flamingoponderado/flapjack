@@ -1619,6 +1619,15 @@
   },
 {
     "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+    "hol_name": "type_env_conv_thm",
+    "lean_path": "Flapjack/TypeSound/Basic.lean",
+    "lean_name": "typeEnvConv_thm",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["ctMap"],
+    "reviewer": "Source comparison with the typed replay type_env_conv_thm_typed (scripts/hol-probes/type_sound_typed_probe.out): the source theorem is [local], and the replay records the polymorphic statement ∀(ctMap :α |-> β # γ list # δ) (envC :(ε, ζ, num # α) namespace) (tenvC :(ε, ζ, β # γ list # δ) namespace). nsAll2 (type_ctor ctMap :(ε, ζ) id -> num # α -> β # γ list # δ -> bool) envC tenvC ⇒ ∀(cn :(ε, ζ) id) (tvs :β) (ts :γ list) (tn :η) (ti :δ). (nsLookup tenvC cn = SOME (tvs,ts,ti) ⇒ ∃(cn' :θ) (stamp :α). nsLookup envC cn = SOME (LENGTH ts,stamp) ∧ FLOOKUP ctMap stamp = SOME (tvs,ts,ti)) ∧ (nsLookup tenvC cn = NONE ⇒ nsLookup envC cn = NONE). Lean keeps the source polymorphism generically: α, β, γ, δ, ε, ζ and η are bound as type variables, ctMap at HolFiniteMapExact α (β × List γ × δ), the namespaces at Namespace ε ζ, and the explicit quantifier order ctMap envC tenvC (then the nsAll2 premise) cn tvs ts tn ti is preserved. The eighth type variable θ is the type of the existential cn', which does not occur in the body; the binder and its type are omitted because the existential is vacuous (source review: the body only constrains stamp), and the unused tn binder is kept as _tn. The DecidableEq ε and DecidableEq ζ instances are the same rendering of HOL's type equality that the tagged nsAll2_nsLookup2 and nsAll2_nsLookup_none carry. HOL's PairCases_on v1 and fs [type_ctor_def] step is the Lean typeCtor unfolding, and the two conclusions come from nsAll2_nsLookup2 and nsAll2_nsLookup_none respectively. The signature sweep's E flag on this row counts eight source type variables against seven Lean type binders; the missing one is θ, the vacuous existential's type, as recorded here. ctMap is a bare HolFiniteMapExact parameter, hence fmap_as_finite_support_parameters with the same-module roundtrip witness holFmapAsFiniteSupportParamWitness_typeEnvConv_thm_ctMap. The signature sweep raises a C flag on this row only because its capture parser reads just the first parenthesised binder of each ∀ group, so the explicit group ∀(tvs :β) (ts :γ list) (tn :η) (ti :δ) is read as the single binder tvs and the earlier explicit binders envC and tenvC are mistaken for free variables occurring before the explicit cn; the written order is HOL's explicit order ctMap envC tenvC, then cn tvs ts tn ti."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
     "hol_name": "type_all_env_extend",
     "lean_path": "Flapjack/TypeSound/Basic.lean",
     "lean_name": "typeAllEnv_extend",

@@ -89,3 +89,16 @@ val _ = (print "type_sound_invariant_union_typed=";
     `type_sound_invariant st env ctMap tenvS (tids1 ∪ tids2) tenv
        ==> type_sound_invariant st env ctMap tenvS tids1 tenv`);
   print "\n");
+
+(* Literal source replay of typeSoundScript.sml:314 (`type_env_conv_thm` is [local]). *)
+val _ = (print "type_env_conv_thm_typed=";
+  print_term (Parse.Term `
+    !ctMap envC tenvC.
+      nsAll2 (type_ctor ctMap) envC tenvC ==>
+      !cn tvs ts tn ti.
+        (nsLookup tenvC cn = SOME (tvs,ts,ti) ==>
+         ?cn' stamp.
+           nsLookup envC cn = SOME (LENGTH ts,stamp) /\
+           FLOOKUP ctMap stamp = SOME (tvs, ts, ti)) /\
+        (nsLookup tenvC cn = NONE ==> nsLookup envC cn = NONE)`);
+  print "\n");

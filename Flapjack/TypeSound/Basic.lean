@@ -7,6 +7,7 @@ public import Flapjack.AstHOL
 public import Flapjack.TypeSoundInvariants.ValueTyping
 public import Flapjack.TypeSysProps.TypingLists
 public import Flapjack.NamespaceProps.AppendStandard
+public import Flapjack.NamespaceProps.Sub
 public import Flapjack.Pancake.Semantics.PanCommonProps.FiniteMapExact
 public import Flapjack.FiniteMap.UnionExact
 public import Flapjack.FiniteMap.SubmapExact
@@ -80,6 +81,52 @@ theorem sameType_refl (t : Stamp) : sameType t t = true := by
   cases t with
   | typeStamp cn n => simp [sameType]
   | exnStamp ex => simp [sameType]
+
+/-- Canonical-map witness for the `type_env_conv_thm` constructor map. -/
+theorem holFmapAsFiniteSupportParamWitness_typeEnvConv_thm_ctMap {α β γ δ : Type}
+    (ctMap : HolFiniteMapExact α (β × List γ × δ)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctMap) ctMap.finiteSupport = ctMap := by
+  cases ctMap
+  rfl
+
+/-- Original `type_env_conv_thm` (`typeSoundScript.sml:314`, `[local]`): a two-way
+    related constructor namespace and constructor type environment agree on every
+    looked-up constructor, and agree on which identifiers are absent. The source is
+    polymorphic in eight type variables; Lean keeps seven of them generically
+    (`α` the stamp type, `β` the type-variable list, `γ` the semantic type, `δ` the
+    type identifier, `ε`/`ζ` the module and constructor names, `η` the unused type
+    name) and omits the eighth, the type of the existential `cn'`, together with that
+    binder: `cn'` does not occur in the body, so the existential over it is vacuous.
+    The unused `tn` binder is kept as `_tn`. The `DecidableEq` instances are the
+    same rendering of HOL's type equality that the tagged `nsAll2_nsLookup2` and
+    `nsAll2_nsLookup_none` carry, and the `typeCtor` rendering supplies both the map
+    entry and the arity/`LENGTH ts` agreement. The evidence is the literal typed
+    replay `type_env_conv_thm_typed` in `scripts/hol-probes/type_sound_typed_probe.out`. -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "type_env_conv_thm"
+  (fmap_as_finite_support_parameters := [ctMap])]
+theorem typeEnvConv_thm {α β γ δ ε ζ η : Type} [DecidableEq ε] [DecidableEq ζ]
+    (ctMap : HolFiniteMapExact α (β × List γ × δ))
+    (envC : NamespaceHOL.Namespace ε ζ (Nat × α))
+    (tenvC : NamespaceHOL.Namespace ε ζ (β × List γ × δ))
+    (hall : NamespaceHOL.nsAll2 (typeCtor ctMap) envC tenvC)
+    (cn : NamespaceHOL.Ident ε ζ) (tvs : β) (ts : List γ) (_tn : η) (ti : δ) :
+    (NamespaceHOL.nsLookup tenvC cn = some (tvs, ts, ti) →
+      ∃ stamp, NamespaceHOL.nsLookup envC cn = some (ts.length, stamp) ∧
+        ctMap.lookup stamp = some (tvs, ts, ti)) ∧
+    (NamespaceHOL.nsLookup tenvC cn = none → NamespaceHOL.nsLookup envC cn = none) := by
+  refine ⟨?_, ?_⟩
+  · intro hlookup
+    obtain ⟨runtime, hruntime, hctor⟩ :=
+      NamespaceHOL.nsAll2_nsLookup2 (typeCtor ctMap) envC tenvC cn (tvs, ts, ti)
+        ⟨hlookup, hall⟩
+    simp only [typeCtor] at hctor
+    obtain ⟨hmap, harity⟩ := hctor
+    have hsome : NamespaceHOL.nsLookup envC cn = some (ts.length, runtime.2) := by
+      rw [harity]
+      exact hruntime
+    exact ⟨runtime.2, hsome, hmap⟩
+  · intro hnone
+    exact (NamespaceHOL.nsAll2_nsLookup_none (typeCtor ctMap) envC tenvC cn hall).mpr hnone
 
 /-- Original `type_funs_fst` (`typeSoundScript.sml:332`, `[local]`): a typed
     function list carries the same function names as its binding list. HOL inducts
