@@ -117,6 +117,48 @@ theorem holAlignLs {width : Nat} [NeZero width] (p : Nat) (n : BitVec width) :
   have h2 : n.toNat / 2 ^ p * 2 ^ p ≤ n.toNat := Nat.div_mul_le_self _ _
   omega
 
+/-- Original `aligned_between` (`alignmentScript.sml:387`): a word strictly
+    below a byte-aligned word that lies strictly above its alignment is itself
+    below it. HOL's `~aligned p n` premise is kept for faithfulness even though
+    the conclusion follows without it (if `n` were aligned then `align p n = n`),
+    so it is named `_h1`.
+
+    `holAligned_iff` gives `m.toNat % 2 ^ p = 0`, so `m.toNat` is
+    `(m.toNat / 2 ^ p) * 2 ^ p`; `holAlign_eq_div` plus `Nat.mod_eq_of_lt` turns
+    the third premise into `n.toNat / 2 ^ p * 2 ^ p < m.toNat`. Since `n.toNat` is
+    at most `n.toNat / 2 ^ p * 2 ^ p + 2 ^ p`, the conclusion follows. -/
+@[hol "HOL/src/n-bit/alignmentScript.sml" "aligned_between"
+  (words_as_type_indexed_bitvec)]
+theorem holAlignedBetween {width : Nat} [NeZero width] (p : Nat) (n m : BitVec width)
+    (_h1 : holAligned p n = false) (h2 : holAligned p m = true)
+    (h3 : holAlign p n < m) : n < m := by
+  rw [BitVec.lt_def] at h3 ⊢
+  rw [holAlign_eq_div, BitVec.toNat_ofNat] at h3
+  have hm : m.toNat % 2 ^ p = 0 := (holAligned_iff p m).mp h2
+  have hpos : 0 < 2 ^ p := Nat.two_pow_pos p
+  have hle : n.toNat / 2 ^ p * 2 ^ p ≤ n.toNat := Nat.div_mul_le_self _ _
+  have hltw : n.toNat / 2 ^ p * 2 ^ p < 2 ^ width := Nat.lt_of_le_of_lt hle n.isLt
+  rw [Nat.mod_eq_of_lt hltw] at h3
+  have hmul : m.toNat = m.toNat / 2 ^ p * 2 ^ p := by
+    have hd := Nat.div_add_mod m.toNat (2 ^ p)
+    rw [Nat.mul_comm (2 ^ p)] at hd
+    omega
+  have hn : n.toNat < n.toNat / 2 ^ p * 2 ^ p + 2 ^ p := by
+    have hmod := Nat.mod_lt n.toNat hpos
+    have hd := Nat.div_add_mod n.toNat (2 ^ p)
+    rw [Nat.mul_comm (2 ^ p)] at hd
+    omega
+  have hmge : n.toNat / 2 ^ p * 2 ^ p + 2 ^ p ≤ m.toNat := by
+    rw [hmul] at h3 ⊢
+    have hq : n.toNat / 2 ^ p < m.toNat / 2 ^ p := Nat.lt_of_mul_lt_mul_right h3
+    have hs : n.toNat / 2 ^ p + 1 ≤ m.toNat / 2 ^ p := hq
+    have hcalc : (n.toNat / 2 ^ p + 1) * 2 ^ p =
+        n.toNat / 2 ^ p * 2 ^ p + 2 ^ p := by
+      rw [Nat.add_mul, Nat.one_mul]
+    rw [← hcalc]
+    exact Nat.mul_le_mul_right _ hs
+  omega
+
 /-- Original `byte_align_extract` (`cakeml/misc/miscScript.sml`): at width 32,
     `byte_align` keeps bits 31..2 and zeroes the low two bits.  HOL's `31 >< 2`
     is `extractLsb' 2 30` (LSB-first) and `@@` is `++` (first operand high). -/
