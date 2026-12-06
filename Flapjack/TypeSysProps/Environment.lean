@@ -4,6 +4,7 @@ public import Flapjack.TypeSoundInvariants
 public import Flapjack.TypeSystemHOL.Declarations
 public import Flapjack.NamespaceProps
 public import Flapjack.NamespaceProps.All
+public import Flapjack.NamespaceProps.InstanceIrrelevance
 public import Flapjack.TypeSysProps.Freevars
 
 @[expose] public section
@@ -390,5 +391,47 @@ theorem eLookupV_weak (n : Ident MlString MlString) (tenv tenv' : TypeEnv)
   obtain ⟨entry, hentry, hrel⟩ := hweak.1.1 n (tvs, t) hlookup
   obtain ⟨tvs', t'⟩ := entry
   exact ⟨tvs', t', hentry, hrel⟩
+
+/-- Substituting the identity context leaves any in-range type unchanged, so
+    the de Bruijn variables below the bound all pass the free-variable check. -/
+private theorem rangeVarDb_all (n : Nat) :
+    ((List.range n).map SemanticT.varDb).all (checkFreevars n []) = true := by
+  rw [List.all_eq_true]
+  intro t ht
+  obtain ⟨i, hi, rfl⟩ := List.mem_map.mp ht
+  have hlt : i < n := List.mem_range.mp hi
+  simp [checkFreevars, hlt]
+
+/-- Original `weak_tenv_refl` (`weakeningScript.sml:39`): a well-formed value
+    environment weakens itself. HOL's `nsSub_refl` takes the reflexive value
+    relation `check_freevars` and the vacuous constructor relation `T`; Lean
+    unfolds `weakTenv`'s `nsSub` directly. `tenvValOk` was elaborated under
+    `TypeSoundInvariants`'s classical instance while `weakTenv`'s `nsSub` uses
+    the global `instDecidableEqMlString`, so the lookup hypothesis is moved
+    across with `nsLookup_decEq_irrel`; HOL has a single equality and needs no
+    such step. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "weak_tenv_refl"]
+theorem weakTenv_refl (tenv : TypeEnv) (hok : tenvValOk tenv.v) : weakTenv tenv tenv := by
+  simp only [weakTenv, tenvValOk, nsSub, nsAll] at hok ⊢
+  constructor
+  · constructor
+    · intro id v1 found
+      have irrel := nsLookup_decEq_irrel instDecidableEqMlString
+        (Classical.typeDecidableEq MlString) instDecidableEqMlString
+        (Classical.typeDecidableEq MlString) tenv.v id
+      have foundSpec := found
+      rw [irrel] at foundSpec
+      have hfree : checkFreevars v1.1 [] v1.2 = true := hok id v1 foundSpec
+      refine ⟨v1, found, ?_⟩
+      refine ⟨(List.range v1.1).map SemanticT.varDb, by simp, hfree, ?_, ?_⟩
+      · exact rangeVarDb_all v1.1
+      · exact deBruijnSubst_id.1 v1.2 v1.1 hfree
+    · intro path absent
+      exact absent
+  · constructor
+    · intro id v1 found
+      exact ⟨v1, found, rfl⟩
+    · intro path absent
+      exact absent
 
 end Flapjack.TypeSysProps

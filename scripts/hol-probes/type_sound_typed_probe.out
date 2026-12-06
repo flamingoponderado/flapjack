@@ -38,3 +38,10 @@ weak_tenvE_bind_tvar_typed=∀(tenv :tenv_val_exp) (tenv' :tenv_val_exp) (tvs :n
 weak_tenvE_bind_var_list_typed=∀(bindings :(mlstring # t) list) (tenvE :tenv_val_exp) (tenvE' :tenv_val_exp) (n :α) (tvs :num) (t :β). weak_tenvE tenvE' tenvE ⇒ weak_tenvE (bind_var_list tvs bindings tenvE') (bind_var_list tvs bindings tenvE)
 eLookupC_weak_typed=∀(cn :(mlstring, mlstring) id) (tenv :type_env) (tenv' :type_env) (tvs :mlstring list) (ts :t list) (tn :num). weak_tenv tenv' tenv ∧ nsLookup tenv.c cn = SOME (tvs,ts,tn) ⇒ nsLookup tenv'.c cn = SOME (tvs,ts,tn)
 eLookupV_weak_typed=∀(n :(mlstring, mlstring) id) (tenv :type_env) (tenv' :type_env) (tvs :num) (t :t). weak_tenv tenv' tenv ∧ nsLookup tenv.v n = SOME (tvs,t) ⇒ ∃(tvs' :num) (t' :t). nsLookup tenv'.v n = SOME (tvs',t') ∧ tscheme_inst (tvs,t) (tvs',t')
+weak_tenv_refl_typed=∀(tenv :type_env). tenv_val_ok tenv.v ⇒ weak_tenv tenv tenv
+weakCT_def_typed=∀(cenv_impl :α |-> β) (cenv_spec :α |-> β). weakCT cenv_impl cenv_spec ⇔ cenv_spec ⊑ cenv_impl
+weak_ctMap_lookup_typed=∀(ctMap :α |-> β # γ) (ctMap' :α |-> β # γ) (tvs :β) (ts :γ) (stamp :α). weakCT ctMap' ctMap ∧ FLOOKUP ctMap stamp = SOME (tvs,ts) ⇒ FLOOKUP ctMap' stamp = SOME (tvs,ts)
+weakCT_refl_typed=∀(ctMap :α |-> β). weakCT ctMap ctMap
+weakCT_trans_typed=∀(C1 :α |-> β) (C2 :α |-> β) (C3 :α |-> β). weakCT C1 C2 ∧ weakCT C2 C3 ⇒ weakCT C1 C3
+disjoint_env_weakCT_typed=∀(ctMap :α |-> β) (ctMap' :α |-> β). DISJOINT (FDOM ctMap') (FDOM ctMap) ⇒ weakCT (ctMap' ⊌ ctMap) ctMap
+weakCT2_typed=∀(ctMap :α |-> β) (ctMap' :α |-> β). weakCT (ctMap' ⊌ ctMap) ctMap'

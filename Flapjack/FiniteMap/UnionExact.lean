@@ -3,6 +3,7 @@ module
 public import Flapjack.Pancake.Semantics.CrepSem.HOLState
 public import Flapjack.FiniteMap.BroadCodec
 public import Flapjack.FiniteMap.DomainExact
+public import Flapjack.FiniteMap.SubmapExact
 public import Flapjack.Misc.FiniteMapApply
 
 @[expose] public section
@@ -148,5 +149,23 @@ theorem holFmapAsFiniteSupportParamWitness_union_spec_right
     (ofBroad (toBroad right) right.finiteSupport).finiteSupport = right.finiteSupport ∧
     ofBroad (toBroad right) right.finiteSupport = right :=
   holFmapAsFiniteSupportParamWitness_union_spec_left right key
+
+/-- HOL's `SUBMAP_FUNION`: a map is a submap of the left-biased union when
+    it is a submap of the left operand, or a submap of the right operand with
+    the two domains disjoint. -/
+theorem submap_union {α β : Type} (f g h : HolFiniteMapExact α β)
+    (premise : f.submap g ∨
+      (∀ key, f.lookup key ≠ none → g.lookup key ≠ none → False) ∧ f.submap h) :
+    f.submap (g.union h) := by
+  rcases premise with hleft | ⟨hdisj, hright⟩
+  · intro key value found
+    rw [lookup_union, hleft key value found]
+  · intro key value found
+    have hgNone : g.lookup key = none := by
+      cases hg : g.lookup key with
+      | none => rfl
+      | some v => exact (hdisj key (by simp [found]) (by simp [hg])).elim
+    rw [lookup_union, hgNone]
+    exact hright key value found
 
 end Flapjack.HolFiniteMapExact

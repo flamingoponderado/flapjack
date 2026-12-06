@@ -184,3 +184,33 @@ val _ = (print "eLookupV_weak_typed=";
       ==>
       ?tvs' t'. nsLookup tenv'.v n = SOME (tvs',t') /\ tscheme_inst (tvs,t) (tvs',t')`);
   print "\n");
+
+(* Literal source replay of weakeningScript.sml:39. *)
+val _ = (print "weak_tenv_refl_typed=";
+  print_term (Parse.Term `
+    !tenv. tenv_val_ok tenv.v ==> weak_tenv tenv tenv`); print "\n");
+
+(* Literal source replays of weakeningScript.sml:333-372. *)
+val _ = (print "weakCT_def_typed=";
+  print_term (Parse.Term `
+    !cenv_impl cenv_spec. weakCT cenv_impl cenv_spec <=> cenv_spec SUBMAP cenv_impl`); print "\n");
+val _ = (print "weak_ctMap_lookup_typed=";
+  print_term (Parse.Term `
+    !ctMap ctMap' tvs ts stamp.
+      weakCT ctMap' ctMap /\
+      FLOOKUP ctMap stamp = SOME (tvs,ts)
+      ==>
+      FLOOKUP ctMap' stamp = SOME (tvs,ts)`); print "\n");
+val _ = (print "weakCT_refl_typed=";
+  print_term (Parse.Term `!ctMap. weakCT ctMap ctMap`); print "\n");
+val _ = (print "weakCT_trans_typed=";
+  print_term (Parse.Term `
+    !C1 C2 C3. weakCT C1 C2 /\ weakCT C2 C3 ==> weakCT C1 C3`); print "\n");
+val _ = (print "disjoint_env_weakCT_typed=";
+  print_term (Parse.Term `
+    !ctMap ctMap'.
+      DISJOINT (FDOM ctMap') (FDOM ctMap)
+      ==>
+      weakCT (FUNION ctMap' ctMap) ctMap`); print "\n");
+val _ = (print "weakCT2_typed=";
+  print_term (Parse.Term `!ctMap ctMap'. weakCT (FUNION ctMap' ctMap) ctMap'`); print "\n");

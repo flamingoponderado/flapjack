@@ -13193,7 +13193,9 @@ run_probe type_sound_typed_probeScript.sml type_sound_typed_probe.out \
   type_recfun_env_help_typed type_recfun_env_typed \
   weak_tenvE_freevars_typed weak_tenvE_bind_typed weak_tenvE_opt_bind_typed \
   weak_tenvE_bind_tvar_typed weak_tenvE_bind_var_list_typed \
-  eLookupC_weak_typed eLookupV_weak_typed \
+  eLookupC_weak_typed eLookupV_weak_typed weak_tenv_refl_typed \
+  weakCT_def_typed weak_ctMap_lookup_typed weakCT_refl_typed weakCT_trans_typed \
+  disjoint_env_weakCT_typed weakCT2_typed \
   "$cake_dir/semantics/proofs/typeSoundScript.sml" \
   "$cake_dir/semantics/proofs"
 

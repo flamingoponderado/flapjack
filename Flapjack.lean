@@ -4202,6 +4202,7 @@ import Flapjack.NamespaceProps.Mono
 import Flapjack.NamespaceProps.Bind
 import Flapjack.NamespaceProps.Sing
 import Flapjack.NamespaceProps.Sub
+import Flapjack.NamespaceProps.InstanceIrrelevance
 import Flapjack.NamespaceProps.Dom
 import Flapjack.NamespaceProps.AlistLookup
 import Flapjack.NamespaceProps.LiftFold
@@ -4236,6 +4237,8 @@ import Flapjack.Compiler.Inference.TypeEDeterm
 import Flapjack.TypeSysProps.TypingLists
 import Flapjack.TypeSysProps.TenvEmpty
 import Flapjack.TypeSysProps.TenvValExp
+import Flapjack.TypeSysProps.Environment
+import Flapjack.TypeSysProps.Weakening
 import Flapjack.TypeSysProps.ValueTypingFreevars
 import Flapjack.TypeSysProps.DeclTypingTenvOk
 import Flapjack.Compiler.Inference.InferProps.DeBruijn.Compose

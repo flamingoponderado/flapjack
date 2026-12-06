@@ -1744,6 +1744,68 @@
     "reviewer": "Source comparison with the typed capture eLookupV_weak_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(n :(mlstring, mlstring) id) (tenv :type_env) (tenv' :type_env) (tvs :num) (t :t). weak_tenv tenv' tenv ∧ nsLookup tenv.v n = SOME (tvs,t) ⇒ ∃(tvs' :num) (t' :t). nsLookup tenv'.v n = SOME (tvs',t') ∧ tscheme_inst (tvs,t) (tvs',t'). Binder order n, tenv, tenv', tvs, t matches the source and the existential binders tvs', t' keep their order. HOL rewrites nsSub_def and tscheme_inst2_def and then pairs the witness; Lean takes the value conjunct of weakTenv, which is nsSub with tschemeInst, and destructs the related pair. The signature sweep flags this row under A because HOL's single conjunction premise is split into two Lean hypotheses; that split is the reviewed form and drops no conjunct."
   },
 {
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "weak_tenv_refl",
+    "lean_path": "Flapjack/TypeSysProps/Environment.lean",
+    "lean_name": "weakTenv_refl",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture weak_tenv_refl_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(tenv :type_env). tenv_val_ok tenv.v ⇒ weak_tenv tenv tenv. The binder tenv and the single hypothesis match; the environment field tenv.v is the Lean TypeEnv.v. HOL proves the statement through nsSub_refl with the reflexive value relation check_freevars and the vacuous constructor relation T, so Lean unfolds weakTenv's nsSub directly: the value conjunct takes the identity substitution MAP Tvar_db (COUNT_LIST tvs) (List.range in Lean) and discharges its three side conditions with the tenv_val_ok hypothesis, rangeVarDb_all and deBruijnSubst_id, and the constructor conjunct uses the reflexive equality relation. tenvValOk was elaborated under TypeSoundInvariants's classical DecidableEq instance while weakTenv's nsSub carries the global instDecidableEqMlString, so the lookup hypothesis is moved across with the untagged nsLookup_decEq_irrel helper from Flapjack/NamespaceProps/InstanceIrrelevance.lean; HOL has a single equality and needs no such step."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "weakCT_def",
+    "lean_path": "Flapjack/TypeSysProps/Weakening.lean",
+    "lean_name": "weakCT",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["ctMapImpl", "ctMapSpec"],
+    "reviewer": "Source comparison with the typed capture weakCT_def_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(cenv_impl :α |-> β) (cenv_spec :α |-> β). weakCT cenv_impl cenv_spec ⇔ cenv_spec ⊑ cenv_impl. The source is polymorphic in α |-> β, so weakCT keeps {α β : Type} and HOL's SUBMAP becomes the canonical submap on HolFiniteMapExact; the binder order impl then spec is preserved and HOL's ⇔ is Lean's definitional equality of propositions. Both binders are bare HolFiniteMapExact parameters, hence fmap_as_finite_support_parameters with the two same-module codec witnesses."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "weak_ctMap_lookup",
+    "lean_path": "Flapjack/TypeSysProps/Weakening.lean",
+    "lean_name": "weakCtMap_lookup",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["ctMap", "ctMapImpl"],
+    "reviewer": "Source comparison with the typed capture weak_ctMap_lookup_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(ctMap :α |-> β # γ) (ctMap' :α |-> β # γ) (tvs :β) (ts :γ) (stamp :α). weakCT ctMap' ctMap ∧ FLOOKUP ctMap stamp = SOME (tvs,ts) ⇒ FLOOKUP ctMap' stamp = SOME (tvs,ts). Binder order ctMap, ctMapImpl, tvs, ts, stamp matches the source (HOL's primed binder ctMap' is renamed ctMapImpl because the checker's witness-name pattern cannot resolve a trailing prime), with the map value β # γ rendered as the Lean pair β × γ so HOL's SOME (tvs,ts) is some (tvs, ts). HOL states one conjunction premise and closes the goal with FLOOKUP_SUBMAP; Lean keeps one hypothesis per conjunct and applies the submap relation directly. The signature sweep flags this row under A because HOL's single conjunction premise is split into two Lean hypotheses; that split is the reviewed form and drops no conjunct."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "weakCT_refl",
+    "lean_path": "Flapjack/TypeSysProps/Weakening.lean",
+    "lean_name": "weakCT_refl",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["ctMap"],
+    "reviewer": "Source comparison with the typed capture weakCT_refl_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(ctMap :α |-> β). weakCT ctMap ctMap. The source is polymorphic in α |-> β and monomorphic otherwise; HOL's SUBMAP_REFL is the canonical submap_refl on HolFiniteMapExact. The single map binder is a bare HolFiniteMapExact parameter, hence fmap_as_finite_support_parameters with its codec witness."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "weakCT_trans",
+    "lean_path": "Flapjack/TypeSysProps/Weakening.lean",
+    "lean_name": "weakCT_trans",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["C1", "C2", "C3"],
+    "reviewer": "Source comparison with the typed capture weakCT_trans_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(C1 :α |-> β) (C2 :α |-> β) (C3 :α |-> β). weakCT C1 C2 ∧ weakCT C2 C3 ⇒ weakCT C1 C3. Binder order C1, C2, C3 matches the source and the maps stay polymorphic. HOL states the two premises as one conjunction and uses SUBMAP_TRANS; Lean keeps one hypothesis per conjunct and applies submap_trans to the reversed pair, because weakCT C1 C2 is C2 SUBMAP C1. The signature sweep flags this row under A because HOL's single conjunction premise is split into two Lean hypotheses; that split is the reviewed form and drops no conjunct."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "disjoint_env_weakCT",
+    "lean_path": "Flapjack/TypeSysProps/Weakening.lean",
+    "lean_name": "disjointEnv_weakCT",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["ctMap", "ctMapImpl"],
+    "reviewer": "Source comparison with the typed capture disjoint_env_weakCT_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(ctMap :α |-> β) (ctMap' :α |-> β). DISJOINT (FDOM ctMap') (FDOM ctMap) ⇒ weakCT (FUNION ctMap' ctMap) ctMap. Binder order ctMap, ctMap' matches the source. HOL's DISJOINT (FDOM ctMap') (FDOM ctMap) is the pointwise exclusion of defined keys, which is how the Lean statement writes it; FUNION ctMap' ctMap is the left-biased canonical union (HOL's primed binder ctMap' is written ctMapImpl in Lean, since the checker's witness-name pattern cannot resolve a trailing prime). HOL closes the goal with SUBMAP_FUNION, DISJOINT_SYM and SUBMAP_REFL; Lean uses the untagged submap_union lemma with the flipped exclusion."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "weakCT2",
+    "lean_path": "Flapjack/TypeSysProps/Weakening.lean",
+    "lean_name": "weakCT2",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["ctMap", "ctMapImpl"],
+    "reviewer": "Source comparison with the typed capture weakCT2_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(ctMap :α |-> β) (ctMap' :α |-> β). weakCT (FUNION ctMap' ctMap) ctMap'. Binder order ctMap, ctMapImpl matches the source (HOL's primed binder ctMap' is renamed ctMapImpl because the checker's witness-name pattern cannot resolve a trailing prime) and the maps stay polymorphic. HOL's FUNION is the left-biased canonical union, so the left operand is a submap of the union without any disjointness premise; Lean applies the untagged submap_union lemma with its first disjunct."
+  },
+{
     "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
     "hol_name": "type_all_env_extend",
     "lean_path": "Flapjack/TypeSound/Basic.lean",
