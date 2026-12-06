@@ -214,3 +214,29 @@ val _ = (print "disjoint_env_weakCT_typed=";
       weakCT (FUNION ctMap' ctMap) ctMap`); print "\n");
 val _ = (print "weakCT2_typed=";
   print_term (Parse.Term `!ctMap ctMap'. weakCT (FUNION ctMap' ctMap) ctMap'`); print "\n");
+
+(* Literal source replays of weakeningScript.sml:327, 378 and 396. *)
+val _ = (print "gt_0_typed=";
+  print_term (Parse.Term `!x:num. x >= 0`); print "\n");
+val _ = (print "type_tenv_ctor_weakening_typed=";
+  print_term (Parse.Term `
+    !ctMap tenvC envC ctMap'.
+      weakCT ctMap' ctMap /\
+      nsAll2 (type_ctor ctMap) envC tenvC
+      ==>
+      nsAll2 (type_ctor ctMap') envC tenvC`); print "\n");
+val _ = (print "type_tenv_val_weakening_lemma_typed=";
+  print_term (Parse.Term `
+    !ctMap tenvS tenvV envV ctMap' tenvS'.
+      weakCT ctMap' ctMap /\
+      weakS tenvS' tenvS /\
+      nsAll2 (\i v (tvs,t).
+              !tvs' ctMap' tenvS'.
+                (tvs = 0 \/ tvs = tvs') /\
+                weakCT ctMap' ctMap /\
+                weakS tenvS' tenvS
+                ==>
+                type_v tvs' ctMap' tenvS' v t)
+             envV tenvV
+      ==>
+      nsAll2 (\i v (tvs,t). type_v tvs ctMap' tenvS' v t) envV tenvV`); print "\n");

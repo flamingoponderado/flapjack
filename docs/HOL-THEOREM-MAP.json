@@ -1806,6 +1806,32 @@
     "reviewer": "Source comparison with the typed capture weakCT2_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(ctMap :α |-> β) (ctMap' :α |-> β). weakCT (FUNION ctMap' ctMap) ctMap'. Binder order ctMap, ctMapImpl matches the source (HOL's primed binder ctMap' is renamed ctMapImpl because the checker's witness-name pattern cannot resolve a trailing prime) and the maps stay polymorphic. HOL's FUNION is the left-biased canonical union, so the left operand is a submap of the union without any disjointness premise; Lean applies the untagged submap_union lemma with its first disjunct."
   },
 {
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "gt_0",
+    "lean_path": "Flapjack/TypeSysProps/Weakening.lean",
+    "lean_name": "gt_0",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture gt_0_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(x :num). x ≥ (0 :num). The binder and the arithmetic form match; HOL closes the goal with decide_tac and Lean uses Nat.zero_le."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "type_tenv_ctor_weakening",
+    "lean_path": "Flapjack/TypeSysProps/Weakening.lean",
+    "lean_name": "typeTenvCtor_weakening",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["ctMap", "ctMapImpl"],
+    "reviewer": "Source comparison with the typed capture type_tenv_ctor_weakening_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(ctMap :α |-> β # γ list # δ) (tenvC :(ε, ζ, β # γ list # δ) namespace) (envC :(ε, ζ, num # α) namespace) (ctMap' :α |-> β # γ list # δ). weakCT ctMap' ctMap ∧ nsAll2 (type_ctor ctMap) envC tenvC ⇒ nsAll2 (type_ctor ctMap') envC tenvC. Binder order ctMap, tenvC, envC, ctMapImpl matches the source; HOL's primed binder ctMap' is renamed ctMapImpl because the checker's witness-name pattern cannot resolve a trailing prime. The maps stay polymorphic and the two namespace parameters carry explicit DecidableEq instances for HOL's implicit equality. HOL states one conjunction premise and Lean keeps one hypothesis per conjunct; the pointwise implication is discharged with weakCtMap_lookup instead of FLOOKUP_SUBMAP. Both map binders are bare HolFiniteMapExact parameters, hence fmap_as_finite_support_parameters and the two same-module codec witnesses. The signature sweep flags this row under A because HOL's conjunction premises are split into one Lean hypothesis each; that split is the reviewed form and drops no conjunct."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "type_tenv_val_weakening_lemma",
+    "lean_path": "Flapjack/TypeSysProps/Weakening.lean",
+    "lean_name": "typeTenvVal_weakening_lemma",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["ctMap", "tenvS", "ctMapImpl", "tenvSImpl"],
+    "reviewer": "Source comparison with the typed capture type_tenv_val_weakening_lemma_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(ctMap :stamp |-> mlstring list # t list # num) (tenvS :num |-> store_t) (tenvV :(α, β, num # t) namespace) (envV :(α, β, v) namespace) (ctMap' :stamp |-> mlstring list # t list # num) (tenvS' :num |-> store_t). weakCT ctMap' ctMap ∧ weakS tenvS' tenvS ∧ nsAll2 (λ(i) (v) ((tvs),(t)). ∀(tvs') (ctMap') (tenvS'). (tvs = 0 ∨ tvs = tvs') ∧ weakCT ctMap' ctMap ∧ weakS tenvS' tenvS ⇒ type_v tvs' ctMap' tenvS' v t) envV tenvV ⇒ nsAll2 (λ(i) (v) ((tvs),(t)). type_v tvs ctMap' tenvS' v t) envV tenvV. Binder order ctMap, tenvS, tenvV, envV, ctMapImpl, tenvSImpl matches the source (the primed implementation maps are renamed because the checker's witness-name pattern cannot resolve a trailing prime); the value environment stays polymorphic in its module and name types and the two namespace parameters carry explicit DecidableEq instances. HOL's inner binders tvs', ctMap' and tenvS' shadow the outer implementation binders, so Lean names them tvs', ctors and store, which is alpha-equivalent. Each conjunction inside the relation is split into one Lean hypothesis, and the conclusion's type_v uses the outer implementation maps at the entry's own variable count, as in HOL. All four map binders are bare HolFiniteMapExact parameters, hence fmap_as_finite_support_parameters and the four same-module codec witnesses. The signature sweep flags this row under A because HOL's conjunction premises are split into one Lean hypothesis each; that split is the reviewed form and drops no conjunct."
+  },
+{
     "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
     "hol_name": "type_all_env_extend",
     "lean_path": "Flapjack/TypeSound/Basic.lean",

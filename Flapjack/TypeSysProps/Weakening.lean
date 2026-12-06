@@ -1,6 +1,10 @@
 module
 
 public import Flapjack.TypeSysProps.Environment
+public import Flapjack.TypeSound.Basic
+public import Flapjack.TypeSoundInvariants.CtorMap
+public import Flapjack.TypeSoundInvariants.ValueTyping
+public import Flapjack.NamespaceProps.Mono
 public import Flapjack.FiniteMap.UnionExact
 public import Flapjack.FiniteMap.SubmapExact
 public import Flapjack.Pancake.Semantics.PanCommonProps.FiniteMapExact
@@ -20,7 +24,8 @@ the use sites.
 -/
 namespace Flapjack.TypeSysProps
 open Flapjack Flapjack.TypeSystemHOL Flapjack.Basis.Pure.MlString Flapjack.HolFiniteMapExact
-  Flapjack.SemanticPrimitivesHOL
+  Flapjack.SemanticPrimitivesHOL Flapjack.NamespaceHOL Flapjack.TypeSound
+  Flapjack.TypeSoundInvariants
 
 /-- Original `weakCT_def`: the specification's map is a submap of the
     implementation's. HOL's `SUBMAP` is the canonical lookup-containment
@@ -169,6 +174,104 @@ theorem holFmapAsFiniteSupportParamWitness_weakCT2_ctMapImpl {α β : Type}
     holFiniteMapofBroad (holFiniteMaptoBroadlookup ctMapImpl) ctMapImpl.finiteSupport =
       ctMapImpl := by
   cases ctMapImpl
+  rfl
+
+/-- Original `gt_0` (`weakeningScript.sml:327`): every natural number is at
+    least zero. HOL closes it with `decide_tac`; Lean uses `Nat.zero_le`. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "gt_0"]
+theorem gt_0 (x : Nat) : x ≥ 0 := Nat.zero_le x
+
+/-- Original `type_tenv_ctor_weakening` (`weakeningScript.sml:378`): replacing a
+    constructor map by a wider one keeps every `nsAll2 (type_ctor ctMap)`
+    hypothesis. HOL applies `nsAll2_mono` with the pointwise implication
+    discharged by `FLOOKUP_SUBMAP`; Lean applies the same lemma and discharges
+    the implication with `weakCtMap_lookup`. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "type_tenv_ctor_weakening"
+  (fmap_as_finite_support_parameters := [ctMap, ctMapImpl])]
+theorem typeTenvCtor_weakening {α β γ δ ε ζ : Type} [DecidableEq ε] [DecidableEq ζ]
+    (ctMap : HolFiniteMapExact α (β × List γ × δ))
+    (tenvC : Namespace ε ζ (β × List γ × δ)) (envC : Namespace ε ζ (Nat × α))
+    (ctMapImpl : HolFiniteMapExact α (β × List γ × δ))
+    (hweak : weakCT ctMapImpl ctMap)
+    (hall : nsAll2 (typeCtor ctMap) envC tenvC) :
+    nsAll2 (typeCtor ctMapImpl) envC tenvC := by
+  refine nsAll2_mono (typeCtor ctMap) (typeCtor ctMapImpl) ?_ envC tenvC hall
+  intro id v w h
+  exact ⟨weakCtMap_lookup ctMap ctMapImpl w.1 (w.2.1, w.2.2) v.2 hweak h.1, h.2⟩
+
+/-- Original `type_tenv_val_weakening_lemma` (`weakeningScript.sml:396`): a value
+    environment whose entries type under any weaker constructor and store map
+    also types under the two implementation maps at the entry's own variable
+    count. HOL's inner binders `tvs'`, `ctMap'` and `tenvS'` shadow the outer
+    implementation binders; Lean names them `tvs'`, `ctors` and `store` to keep
+    the two apart, which is alpha-equivalent. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "type_tenv_val_weakening_lemma"
+  (fmap_as_finite_support_parameters := [ctMap, tenvS, ctMapImpl, tenvSImpl])]
+theorem typeTenvVal_weakening_lemma {α β : Type} [DecidableEq α] [DecidableEq β]
+    (ctMap : HolFiniteMapExact Flapjack.SemanticPrimitivesHOL.Stamp
+      (List MlString × List SemanticT × TypeIdent))
+    (tenvS : HolFiniteMapExact Nat StoreT)
+    (tenvV : Namespace α β (Nat × SemanticT))
+    (envV : Namespace α β Flapjack.SemanticPrimitivesHOL.Value)
+    (ctMapImpl : HolFiniteMapExact Flapjack.SemanticPrimitivesHOL.Stamp
+      (List MlString × List SemanticT × TypeIdent))
+    (tenvSImpl : HolFiniteMapExact Nat StoreT)
+    (hweakCT : weakCT ctMapImpl ctMap) (hweakS : weakS tenvSImpl tenvS)
+    (hall : nsAll2 (fun _ (v : Flapjack.SemanticPrimitivesHOL.Value) (entry : Nat × SemanticT) =>
+        ∀ (tvs' : Nat) (ctors : CtorTypes) (store : StoreTypes),
+          (entry.1 = 0 ∨ entry.1 = tvs') → weakCT ctors ctMap → weakS store tenvS →
+            TypeV tvs' ctors store v entry.2) envV tenvV) :
+    nsAll2 (fun _ (v : Flapjack.SemanticPrimitivesHOL.Value) (entry : Nat × SemanticT) =>
+      TypeV entry.1 ctMapImpl tenvSImpl v entry.2) envV tenvV := by
+  refine nsAll2_mono _ _ ?_ envV tenvV hall
+  intro id v w h
+  exact h w.1 ctMapImpl tenvSImpl (Or.inr rfl) hweakCT hweakS
+
+/-- Canonical-map codec witness for `type_tenv_ctor_weakening`'s spec map. -/
+theorem holFmapAsFiniteSupportParamWitness_typeTenvCtor_weakening_ctMap {α β γ δ : Type}
+    (ctMap : HolFiniteMapExact α (β × List γ × δ)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctMap) ctMap.finiteSupport = ctMap := by
+  cases ctMap
+  rfl
+
+/-- Canonical-map codec witness for `type_tenv_ctor_weakening`'s impl map. -/
+theorem holFmapAsFiniteSupportParamWitness_typeTenvCtor_weakening_ctMapImpl {α β γ δ : Type}
+    (ctMapImpl : HolFiniteMapExact α (β × List γ × δ)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctMapImpl) ctMapImpl.finiteSupport =
+      ctMapImpl := by
+  cases ctMapImpl
+  rfl
+
+/-- Canonical-map codec witness for `type_tenv_val_weakening_lemma`'s spec ctor map. -/
+theorem holFmapAsFiniteSupportParamWitness_typeTenvVal_weakening_lemma_ctMap
+    (ctMap : HolFiniteMapExact Flapjack.SemanticPrimitivesHOL.Stamp
+      (List MlString × List SemanticT × TypeIdent)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctMap) ctMap.finiteSupport = ctMap := by
+  cases ctMap
+  rfl
+
+/-- Canonical-map codec witness for `type_tenv_val_weakening_lemma`'s spec store map. -/
+theorem holFmapAsFiniteSupportParamWitness_typeTenvVal_weakening_lemma_tenvS
+    (tenvS : HolFiniteMapExact Nat StoreT) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup tenvS) tenvS.finiteSupport = tenvS := by
+  cases tenvS
+  rfl
+
+/-- Canonical-map codec witness for `type_tenv_val_weakening_lemma`'s impl ctor map. -/
+theorem holFmapAsFiniteSupportParamWitness_typeTenvVal_weakening_lemma_ctMapImpl
+    (ctMapImpl : HolFiniteMapExact Flapjack.SemanticPrimitivesHOL.Stamp
+      (List MlString × List SemanticT × TypeIdent)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctMapImpl) ctMapImpl.finiteSupport =
+      ctMapImpl := by
+  cases ctMapImpl
+  rfl
+
+/-- Canonical-map codec witness for `type_tenv_val_weakening_lemma`'s impl store map. -/
+theorem holFmapAsFiniteSupportParamWitness_typeTenvVal_weakening_lemma_tenvSImpl
+    (tenvSImpl : HolFiniteMapExact Nat StoreT) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup tenvSImpl) tenvSImpl.finiteSupport =
+      tenvSImpl := by
+  cases tenvSImpl
   rfl
 
 end Flapjack.TypeSysProps
