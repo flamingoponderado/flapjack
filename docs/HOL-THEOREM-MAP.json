@@ -1917,6 +1917,15 @@
     "reviewer": "Source comparison with the typed capture opapp_type_sound_typed (scripts/hol-probes/type_sound_typed_probe.out): ctMap, tenvS, vs, ts and t are bound in that order; the three-conjunct premise becomes three Lean hypotheses; the conclusion is the same four existentials env, e, tenv and tenvE with the same six conjuncts tenv_ok, tenv_val_exp_ok, num_tvs = 0, type_all_env ctMap tenvS env (tenv with v := add_tenvE tenvE tenv.v), type_e and do_opapp vs = SOME (env,e). HOL's type_op Opapp renders as typeOp .opapp, LIST_REL as List.Forall₂ over the tagged TypeV, add_tenvE as addTenvE. The two parameter maps use the canonical HolFiniteMapExact carrier, hence the parameter qualifier with its two codec witnesses. The proof mirrors HOL: type_op_cases then prim_canonical_values_thm, the closure case through nsAll2_nsBind and type_v_freevars, the recursive-closure case through type_funs_find_recfun, type_recfun_lookup, tenv_val_exp_ok_bvl_funs, type_recfun_env, build_rec_env_merge and nsAll2_nsBindList. No other carrier differs."
   },
   {
+    "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+    "hol_name": "build_conv_type_sound",
+    "lean_path": "Flapjack/TypeSound/BuildConv.lean",
+    "lean_name": "buildConv_type_sound",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["ctMap", "tenvS"],
+    "reviewer": "Source comparison with the typed capture build_conv_type_sound_typed (scripts/hol-probes/type_sound_typed_probe.out): envC, cn, vs, tvs, ts, ctMap, tenvS, ts', tn, tenvC, tvs', tenvE and l are bound in that order; the seven-conjunct premise becomes seven Lean hypotheses and the conclusion is the same existential value with build_conv and type_v at Tapp ts' tn. HOL's Bool-valued EVERY over ts' is rendered as a bounded universal (forall t in ts', check_freevars ...), LENGTH as List.length, LIST_REL as List.Forall₂ over the tagged TypeV, alist_to_fmap (ZIP (tvs',ts')) as typeSubstMap (tvs'.zip ts') and Tapp as SemanticT.app. The two parameter maps use the canonical HolFiniteMapExact carrier, hence the parameter qualifier with its two codec witnesses. The proof mirrors HOL: type_env_conv_thm recovers the runtime constructor arity and the constructor-map entry, do_con_check_build_conv produces the built value, build_conv_def identifies it as Conv (SOME stamp) (REVERSE vs), and the TypeV constructor rule is discharged with the num_tvs/bind_tvar arithmetic, the arity equality and EVERY2_REVERSE1 over the argument list. No other carrier differs."
+  },
+  {
     "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
     "hol_name": "type_s_weakening",
     "lean_path": "Flapjack/TypeSysProps/Weakening.lean",

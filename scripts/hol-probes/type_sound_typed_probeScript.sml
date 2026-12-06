@@ -346,3 +346,5 @@ val _ = (print "store_alloc_type_sound_typed=";
          FLOOKUP tenvS' n = SOME st)`); print "\n");
 
 val _ = emit "opapp_type_sound_typed" "opapp_type_sound";
+
+val _ = emit "build_conv_type_sound_typed" "build_conv_type_sound";
