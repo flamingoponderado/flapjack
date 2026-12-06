@@ -94,6 +94,51 @@ theorem doEq_Boolv (b b' : Bool) :
       decide
     | false => simp [doEq, doEqList, boolValue]
 
+/-- HOL's `EVERY_REPLICATE` (`typeSoundScript.sml:1309`), left untagged: HOL states
+    a Bool equality between `EVERY` over `vs` and `EVERY` over the `ZIP` with
+    `REPLICATE (LENGTH vs) t'`. Lean's `TypeV` is an inductive `Prop` with no
+    `Decidable` instance, so the Bool-valued form cannot be rendered as
+    `decide`; the faithful statement is the propositional equivalence of the two
+    `List.Forall`s (see question Q26). -/
+theorem everyReplicate (tvs : Nat) (ctMap : CtorTypes) (tenv : StoreTypes)
+    (t' : SemanticT) (vs : List Value) :
+    List.Forall (fun x => TypeV tvs ctMap tenv x t') vs ↔
+      List.Forall (fun p => TypeV tvs ctMap tenv p.1 p.2)
+        (List.zip vs (List.replicate vs.length t')) := by
+  induction vs with
+  | nil => simp
+  | cons v vs ih =>
+    simp only [List.length_cons]
+    rw [List.replicate_succ, List.zip_cons_cons]
+    simp [ih]
+
+/-- HOL's `EVERY_LIST_REL` (`typeSoundScript.sml:1316`), left untagged for the same
+    reason as `everyReplicate`: HOL equates the Bool-valued `EVERY` with the
+    Bool-valued `LIST_REL`, and the undecidable `TypeV` forces the propositional
+    form (`List.Forall` versus `List.Forall₂`, matching the existing
+    `TypeVList ↔ List.Forall₂ (TypeV …)`). -/
+theorem everyListRel (n : Nat) (ctMap : CtorTypes) (tenvS : StoreTypes)
+    (t : SemanticT) (vs : List Value) :
+    List.Forall (fun v => TypeV n ctMap tenvS v t) vs ↔
+      List.Forall₂ (TypeV n ctMap tenvS) vs (List.replicate vs.length t) := by
+  induction vs with
+  | nil => simp
+  | cons v vs ih =>
+    simp only [List.length_cons]
+    rw [List.replicate_succ]
+    simp [ih]
+
+/-- Original `same_ctor_and_same_tid` (`typeSoundScript.sml:1112`): two stamps with
+    the same constructor and the same type are equal. HOL states the two premises
+    as one conjunction; Lean keeps one hypothesis per conjunct. `same_ctor` is
+    `stamp1 = stamp2` in HOL, so the `same_type` conjunct is vacuous: it is kept
+    as `_h2` and documented rather than dropped. -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "same_ctor_and_same_tid"]
+theorem sameCtor_and_sameTid (stamp1 stamp2 : Stamp)
+    (h1 : sameCtor stamp1 stamp2 = true) (_h2 : sameType stamp1 stamp2 = true) :
+    stamp1 = stamp2 := by
+  exact of_decide_eq_true h1
+
 /-- Canonical-map witness for the `type_all_env_extend` constructor-map parameter. -/
 theorem holFmapAsFiniteSupportParamWitness_typeAllEnv_extend_ctors
     (ctors : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :

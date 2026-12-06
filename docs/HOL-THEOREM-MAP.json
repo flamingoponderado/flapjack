@@ -1453,6 +1453,14 @@
   },
 {
     "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+    "hol_name": "same_ctor_and_same_tid",
+    "lean_path": "Flapjack/TypeSound/Basic.lean",
+    "lean_name": "sameCtor_and_sameTid",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture same_ctor_and_same_tid_typed (scripts/hol-probes/type_sound_typed_probe.out): \u2200(stamp1 :stamp) (stamp2 :stamp). same_ctor stamp1 stamp2 \u2227 same_type stamp1 stamp2 \u21d2 stamp1 = stamp2. Binder order stamp1, stamp2 is kept. HOL states the two premises as one conjunction; Lean keeps one hypothesis per conjunct, `h1 : sameCtor stamp1 stamp2 = true` and `_h2 : sameType stamp1 stamp2 = true`, with the Bool-valued predicates rendered as `= true` (the codebase convention, e.g. `heapElementIsRef conf e = false`). Source review confirms the `same_type` conjunct is vacuous: HOL's `same_ctor_def` is `same_ctor stamp1 stamp2 \u21d4 stamp1 = stamp2`, so `h1` alone yields the conclusion; the conjunct is retained as `_h2` rather than dropped. Lean's `sameCtor` is `decide (a = b)`, so the proof is `of_decide_eq_true h1` rather than HOL's two `Cases_on`s."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
     "hol_name": "type_all_env_extend",
     "lean_path": "Flapjack/TypeSound/Basic.lean",
     "lean_name": "typeAllEnv_extend",
