@@ -78192,6 +78192,14 @@
     "statement_status": "reviewed_exact",
     "reviewer": "Source comparison with PAIR_REL_SIMP_typed (clos_props_typed_probe.out): (((R1 :\u03b1 -> \u03b2 -> bool) ### (R2 :\u03b3 -> \u03b4 -> bool)) (n :\u03b1 # \u03b3) ((c :\u03b2),(d :\u03b4)) \u21d4 \u2203(x :\u03b1) (y :\u03b3). n = (x,y) \u2227 R1 x c \u2227 R2 y d) \u2227 (((R1 ### R2) ((a :\u03b1),(b :\u03b3)) (m :\u03b2 # \u03b4)) \u21d4 \u2203(x :\u03b2) (y :\u03b4). m = (x,y) \u2227 R1 a x \u2227 R2 b y). Lean relProd_simp keeps both conjuncts, HOL's binder order R1, R2, n, c, d, a, b, m and the same existentials with the same type variables; ### is relProd (tagged from RPROD_DEF). Proof: the two constructor blocks discharge each direction, in place of HOL's Cases_on/simp automation."
   },
+  {
+    "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml",
+    "hol_name": "dest_closure_full_split'",
+    "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosSem/Call.lean",
+    "lean_name": "destClosure_fullSplit",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with dest_closure_full_split_prime_typed (scripts/hol-probes/clos_props_typed_probe.out): the binders max_app, loc, v, vs, e, env and rest keep HOL's order, the single premise is the same full-application equation and the conclusion is the same existential used with vs = rest ++ used and a second full application that leaves an empty remaining list. The witness is (vs.reverse.take (arity - supplied.length)).reverse; the closure clause is discharged through the tagged dest_closure_closure_source equation and the recclosure clause through the definition with functions[index]? = SOME (arity,body) fixed. Two untagged Flapjack helpers (checkLoc_some_none and checkLoc_none_req) handle the requested-location cases of check_loc. No carriers differ."
+  },
 {
     "lean_path": "Flapjack/Misc/SetSep.lean",
     "lean_name": "cond",

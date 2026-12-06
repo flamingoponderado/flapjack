@@ -168,6 +168,130 @@ theorem destClosure_length {α : Type} (maxApp : Nat) (requested : Option Nat)
     rest.length < args.length :=
   destClosure_full_remaining_lt maxApp requested function args env rest body result
 
+/-- A requested closure location with no supplied location never passes the
+application check. Flapjack-only helper for `destClosure_fullSplit`. -/
+private theorem checkLoc_some_none (maxApp address parameters arguments supplied : Nat) :
+    checkLoc maxApp (some address) (none : Option Nat) parameters arguments supplied = false := by
+  simp [checkLoc]
+
+/-- Without a requested location the application check only bounds the argument
+count. Flapjack-only helper for `destClosure_fullSplit`. -/
+private theorem checkLoc_none_req (maxApp : Nat) (location : Option Nat)
+    (parameters arguments supplied : Nat) :
+    checkLoc maxApp none location parameters arguments supplied = decide (arguments ≤ maxApp) := by
+  cases location <;> rfl
+
+/-- Original `dest_closure_full_split'` (`closPropsScript.sml:1428`): a full
+application splits the argument list into the consumed arguments (returned as the
+remaining list) and the ones already applied, and re-applying with only the
+consumed arguments yields the same body and environment with nothing left over. -/
+@[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "dest_closure_full_split'"]
+theorem destClosure_fullSplit (maxApp : Nat) (loc : Option Nat) (v : Value)
+    (vs : List Value) (e : ClosLang.Exp) (env rest : List Value)
+    (h : destClosure maxApp loc v vs = some (.fullApp e env rest)) :
+    ∃ used, vs = rest ++ used ∧ destClosure maxApp loc v used = some (.fullApp e env []) := by
+  cases v with
+  | closure location supplied env₀ arity body =>
+    rw [destClosure_closure_source] at h
+    split at h
+    · rename_i hok
+      split at h
+      · rename_i hge
+        obtain ⟨he, henv, hrest⟩ := AppKind.fullApp.inj (Option.some.inj h)
+        have hneed : arity - supplied.length ≤ vs.length := by omega
+        refine ⟨(vs.reverse.take (arity - supplied.length)).reverse, ?_, ?_⟩
+        · rw [← hrest, ← List.reverse_append, List.take_append_drop, List.reverse_reverse]
+        · rw [← he, ← henv, destClosure_closure_source]
+          have hlen : ((vs.reverse.take (arity - supplied.length)).reverse).length =
+              arity - supplied.length := by
+            rw [List.length_reverse, List.length_take]
+            exact Nat.min_eq_left (by simpa using hneed)
+          have hcheck : checkLoc maxApp loc location arity
+              ((vs.reverse.take (arity - supplied.length)).reverse).length supplied.length =
+              true := by
+            rw [hlen]
+            cases loc with
+            | none =>
+              simp only [checkLoc, decide_eq_true_eq] at hok ⊢
+              omega
+            | some address =>
+              simp only [checkLoc, decide_eq_true_eq] at hok ⊢
+              obtain ⟨⟨-, hsup, hloc⟩, -⟩ := hok
+              simp only [hsup, Nat.sub_zero]
+              exact ⟨trivial, trivial, hloc⟩
+          have hge' : ¬ (((vs.reverse.take (arity - supplied.length)).reverse).length +
+              supplied.length < arity) := by
+            rw [hlen]
+            omega
+          rw [if_pos ⟨hcheck, hok.2⟩, if_pos hge']
+          simp only [List.reverse_reverse, List.take_take, Nat.min_self,
+            List.length_take, Nat.min_le_left, List.drop_eq_nil_of_le]
+          rfl
+      · rename_i hlt
+        simp at h
+    · simp at h
+  | recclosure location supplied env₀ functions index =>
+    cases hlook : functions[index]? with
+    | none =>
+      rw [destClosure] at h
+      simp [hlook] at h
+    | some entry =>
+      obtain ⟨arity, body⟩ := entry
+      rw [destClosure] at h
+      simp only [hlook] at h
+      split at h
+      · rename_i hok
+        simp only [Bool.and_eq_true, decide_eq_true_eq] at hok
+        split at h
+        · simp at h
+        · rename_i hge
+          obtain ⟨he, henv, hrest⟩ := AppKind.fullApp.inj (Option.some.inj h)
+          have hneed : arity - supplied.length ≤ vs.length := by omega
+          refine ⟨(vs.reverse.take (arity - supplied.length)).reverse, ?_, ?_⟩
+          · rw [← hrest, ← List.reverse_append, List.take_append_drop, List.reverse_reverse]
+          · rw [← he, ← henv]
+            rw [destClosure]
+            simp only [hlook]
+            have hlen : ((vs.reverse.take (arity - supplied.length)).reverse).length =
+                arity - supplied.length := by
+              rw [List.length_reverse, List.length_take]
+              exact Nat.min_eq_left (by simpa using hneed)
+            have hcheck : checkLoc maxApp loc (location.map fun l => 2 * index + l) arity
+                ((vs.reverse.take (arity - supplied.length)).reverse).length supplied.length =
+                true := by
+              rw [hlen]
+              cases loc with
+              | none =>
+                simp only [checkLoc, decide_eq_true_eq] at hok ⊢
+                omega
+              | some address =>
+                cases location with
+                | none =>
+                  simp only [Option.map] at hok ⊢
+                  rw [checkLoc_some_none] at hok ⊢
+                  simp at hok
+                | some a =>
+                  simp only [Option.map, checkLoc, decide_eq_true_eq] at hok ⊢
+                  obtain ⟨⟨-, hsup, hloc⟩, -⟩ := hok
+                  simp only [hsup, Nat.sub_zero]
+                  exact ⟨trivial, trivial, hloc⟩
+            have hge' : ¬ (((vs.reverse.take (arity - supplied.length)).reverse).length +
+                supplied.length < arity) := by
+              rw [hlen]
+              omega
+            rw [if_pos (by
+              simp only [Bool.and_eq_true, decide_eq_true_eq]
+              exact ⟨hcheck, hok.2⟩), if_neg hge']
+            simp only [List.reverse_reverse, List.take_take, Nat.min_self,
+              List.length_take, Nat.min_le_left, List.drop_eq_nil_of_le]
+            rfl
+      · simp at h
+  | number _ => simp [destClosure] at h
+  | word64 _ => simp [destClosure] at h
+  | block _ _ => simp [destClosure] at h
+  | byteVector _ => simp [destClosure] at h
+  | refPtr _ _ => simp [destClosure] at h
+
 /-- Restrict an environment when requested by the closure optimizer. -/
 @[hol "cakeml/compiler/backend/semantics/closSemScript.sml" "clos_env_def"]
 def closEnv {α : Type} (restrict : Bool) (names : List Nat) (env : List α) : Option (List α) :=
