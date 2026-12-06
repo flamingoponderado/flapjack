@@ -5068,6 +5068,7 @@ import Flapjack.Misc.Irreflexive
 import Flapjack.Misc.StrongOrder
 import Flapjack.Misc.FindIndex.MapInj
 import Flapjack.Misc.FindIndex.Alookup
+import Flapjack.Misc.FindIndex.FilterZip
 import Flapjack.Misc.LastN
 import Flapjack.Misc.Sptree.FromList2.Lookup
 import Flapjack.Misc.Sptree.SizeInsert

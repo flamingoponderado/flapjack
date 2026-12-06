@@ -76355,6 +76355,15 @@
     "reviewer": "flapjack-luna-c original1123-1130: arbitrary list,target,offset,index with successful find_index=SOME index premise; BOTH offset<=index and index<offset+LENGTH list retained. Generic propositional equality, no zero-offset/unique-match/size premise. Native list induction and arithmetic derive bounds. Eight original search/lower/upper tuples include first/duplicate/last/large-offset and absent/empty strict-bound sentinels, matching kernel fixture tuples and six theorem callsites."
   },
 {
+    "lean_path": "Flapjack/Misc/FindIndex/FilterZip.lean",
+    "lean_name": "findIndexInFilterZipEq",
+    "hol_path": "cakeml/misc/miscScript.sml",
+    "hol_name": "find_index_in_FILTER_ZIP_EQ",
+    "statement_status": "reviewed_total_function_inhabitants",
+    "total_function_inhabitants": ["α", "β"],
+    "reviewer": "Source comparison from the typed capture find_index_in_FILTER_ZIP_EQ_typed (misc_typed_probe.out): ∀(P :α -> bool) (l1 :α list) (l2 :(α # β) list) (x :α) (n1 :num) (n2 :num) (v1 :β list) (j1 :num) (j2 :num). LENGTH l1 = LENGTH v1 ∧ FILTER (P ∘ (FST :α # β -> α)) (ZIP (l1,v1)) = l2 ∧ find_index x l1 n1 = SOME (n1 + j1) ∧ find_index x (MAP (FST :α # β -> α) l2) n2 = SOME (n2 + j2) ∧ P x ⇒ j1 < LENGTH l1 ∧ j2 < LENGTH l2 ∧ (ZIP (l1,v1))❲j1❳ = l2❲j2❳. Binder order P, l1, l2, x, n1, n2, v1, j1, j2 is kept; α and β are Lean type parameters. HOL's P : α -> bool is α → Bool, P ∘ FST is fun p => P p.1, ZIP is List.zip, MAP FST is List.map Prod.fst, and the total ❲❳ EL is holEl, whose [Nonempty α] and [Nonempty β] instances render HOL's always-inhabited types (hence total_function_inhabitants := [α, β]). The five conjunct premises are separate hypotheses per the project rule; DecidableEq α supplies HOL propositional equality only, exactly as in the accepted find_index_def row. HOL's proof is an induction on l1 with CASE_TAC on x = h, Cases_on j1/j2/v1 and fsrw_tac[ARITH_ss] automation; the Lean proof mirrors that structure, adding explicit findIndexLessLength applications for the impossible zero cases because the two arithmetic rewrites are not automatic. Length: 69 Lean proof lines against 33 HOL lines, about 2.1x; the excess is the mandatory one-goal-per-line layout (no `;` or `<;>` joins) for the three conjunct triples."
+  },
+{
     "lean_path": "Flapjack/Misc/FindIndex/Distinct.lean",
     "lean_name": "findIndex_allDistinct_elEq",
     "hol_path": "cakeml/misc/miscScript.sml",

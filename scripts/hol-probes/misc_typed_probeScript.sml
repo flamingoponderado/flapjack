@@ -447,3 +447,4 @@ val _ = show_term "EVEN_fromList2_lemma_typed"
   (Parse.Term `!l n t. EVEN n /\ (!x. x IN domain t ==> EVEN x) ==>
      !x. x IN domain (SND (FOLDL (λ(i,t) a. (i + 2, insert i a t)) (n,t) l)) ==> EVEN x`);
 val _ = emit "byte_align_IN_IMP_IN_range_typed" "byte_align_IN_IMP_IN_range";
+val _ = emit "find_index_in_FILTER_ZIP_EQ_typed" "find_index_in_FILTER_ZIP_EQ";
