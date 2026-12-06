@@ -4909,6 +4909,24 @@
   },
 {
     "hol_path": "HOL/src/finite_maps/finite_mapScript.sml",
+    "hol_name": "FRANGE_DEF",
+    "lean_path": "Flapjack/FiniteMap/RangeExact.lean",
+    "lean_name": "range",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["map"],
+    "reviewer": "Source comparison with the typed capture FRANGE_DEF_typed (scripts/hol-probes/finite_map_defs_typed_probe.out): ∀(f :α |-> β). FRANGE f = {y | ∃(x :α). x ∈ FDOM f ∧ f⟨x⟩ = y}. Lean writes the same set as {value | ∃ key, map.lookup key = some value}: HOL's x ∈ FDOM f becomes map.lookup x ≠ none and f⟨x⟩ = y becomes map.lookup x = some y, so the two forms agree clause for clause. The single map binder `map` is a bare HolFiniteMapExact parameter (HOL's |-> carrier), hence the parameters qualifier and the same-module roundtrip witness holFmapAsFiniteSupportParamWitness_range_map."
+  },
+{
+    "hol_path": "HOL/src/finite_maps/finite_mapScript.sml",
+    "hol_name": "o_f_DEF",
+    "lean_path": "Flapjack/FiniteMap/ComposeExact.lean",
+    "lean_name": "composeFun",
+    "statement_status": "reviewed_fmap_as_finite_support_result",
+    "fmap_as_finite_support_result": true,
+    "reviewer": "Source comparison with the typed captures o_f_DEF_typed and FLOOKUP_o_f_typed (scripts/hol-probes/finite_map_defs_typed_probe.out): o_f_DEF states FDOM (f o_f g) = FDOM g ∧ ∀(x). x ∈ FDOM (f o_f g) ⇒ (f o_f g)⟨x⟩ = f g⟨x⟩, and FLOOKUP_o_f_typed states FLOOKUP ((f) o_f (fm)) k = case FLOOKUP fm k of NONE => NONE | SOME v => SOME (f v). The canonical `composeFun f map` has lookup `composeRaw f map.lookup key = (map.lookup key).map f`, which keeps absence exactly and applies `f` only on the domain, so both HOL clauses hold; the support witness is `map`'s own key list, which is why FDOM is unchanged. The result carrier is the reviewed HolFiniteMapExact translation, hence fmap_as_finite_support_result and the same-module lookup witness holFmapAsFiniteSupportResultWitness_composeFun, which equates the tagged operation's lookup with the independent raw composition."
+  },
+{
+    "hol_path": "HOL/src/finite_maps/finite_mapScript.sml",
     "hol_name": "FEVERY_DEF",
     "lean_path": "Flapjack/FiniteMap/DrestrictExact.lean",
     "lean_name": "fevery",

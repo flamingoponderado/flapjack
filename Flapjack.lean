@@ -2655,6 +2655,8 @@ import Flapjack.FiniteMap.AlistExact.Delete
 import Flapjack.FiniteMap.Exact.Submap
 import Flapjack.FiniteMap.DomExact
 import Flapjack.FiniteMap.DomainLookupExact
+import Flapjack.FiniteMap.RangeExact
+import Flapjack.FiniteMap.ComposeExact
 import Flapjack.Misc.BalancedMap.Core
 import Flapjack.Misc.BalancedMap.Insert
 import Flapjack.Misc.BalancedMap.Invariants
