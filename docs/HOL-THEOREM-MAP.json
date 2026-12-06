@@ -295,6 +295,12 @@
   "statement_status": "reviewed_exact",
   "reviewer": "Independent source comparison and check_dups_eq_find_dup_typed confirm unrestricted element, state, result and error types, all binders, no extra premises, and both complete success and failure outcomes."
  },
+ {
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml", "hol_name": "check_dups_success",
+  "lean_path": "Flapjack/Compiler/Inference/Infer/Duplicates.lean", "lean_name": "checkDups_success",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with check_dups_success_typed (scripts/hol-probes/infer_generalise_typed_probe.out): the binders l, f, ls, s, r and s' keep HOL's order, with r : Unit because the M_success value type of check_dups is unit, and the statement is the same iff with s' = s and ALL_DISTINCT ls rendered as List.Nodup. No hypotheses are added and the types stay unrestricted. The proof inducts on ls exactly as HOL does; the executable duplicate checker is reached through the untagged helper checkDupsExec_success under a DecidableEq instance, which is how Flapjack renders HOL's unrestricted equality (the noncomputable checkDups wraps checkDupsExec at Classical.typeDecidableEq)."
+ },
 {
   "hol_path": "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml", "hol_name": "infer_type_subst_check_t_less",
   "lean_path": "Flapjack/Compiler/Inference/InferEComplete/SubstCheck.lean", "lean_name": "inferTypeSubstCheckTLess",

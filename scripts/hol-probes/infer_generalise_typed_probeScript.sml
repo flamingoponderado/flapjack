@@ -46,3 +46,6 @@ val _ = (print "extend_dec_ienv_empty_typed=";
   print_term (concl (DB.fetch "inferProps" "extend_dec_ienv_empty")); print "\n");
 val _ = (print "ienv_unchanged_typed=";
   print_term (concl (DB.fetch "inferProps" "ienv_unchanged")); print "\n");
+
+val _ = (print "check_dups_success_typed=";
+  print_term (concl (DB.fetch "inferProps" "check_dups_success")); print "\n");
