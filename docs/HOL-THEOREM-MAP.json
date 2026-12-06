@@ -1505,6 +1505,24 @@
     "reviewer": "Source comparison with the typed capture store_type_extension_refl_typed (scripts/hol-probes/type_sound_typed_probe.out): \u2200(tenvS :\u03b1 |-> \u03b2). store_type_extension tenvS tenvS. The polymorphism and the single binder are kept. HOL proves it with qexists_tac `FEMPTY`; Lean uses the same witness, the tagged `empty`, and the identity `union empty tenvS = tenvS` (a Flapjack-only structural fact proved by cases and rfl), with the disjointness side condition discharged by `Or.inl rfl`. The binder is a bare HolFiniteMapExact parameter, hence fmap_as_finite_support_parameters with the same-module roundtrip witness holFmapAsFiniteSupportParamWitness_storeTypeExtension_refl_tenvS."
   },
 {
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "weakS_def",
+    "lean_path": "Flapjack/TypeSound/Basic.lean",
+    "lean_name": "weakS",
+    "statement_status": "reviewed_fmap_as_finite_support_relation",
+    "fmap_as_finite_support_relation": ["tenvS", "tenvS'"],
+    "reviewer": "Source comparison with the typed capture weakS_def_typed (scripts/hol-probes/type_sound_typed_probe.out, fetched from the weakening theory): \u2200(tenvS :\u03b1 |-> \u03b2) (tenvS' :\u03b1 |-> \u03b2). weakS tenvS tenvS' \u21d4 tenvS' \u2291 tenvS. HOL's declaration is polymorphic in the map key and value types; Lean keeps the same polymorphism with implicit {\u03b1 \u03b2 : Type} and the same binder order tenvS, tenvS'. HOL's \u2291 (SUBMAP) is the tagged `submap`, whose definition `\u2200 key value, f.lookup key = some value \u2192 g.lookup key = some value` has the same direction as HOL's SUBMAP. Both binders are bare standalone HolFiniteMapExact parameters of a Prop-valued definition, hence fmap_as_finite_support_relation with the bare entries [tenvS, tenvS'], which needs no carrier witness (there is no carrier structure, only the two map binders); the parameters qualifier cannot be used here because its witness-name check rejects the apostrophe in HOL's binder `tenvS'`."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+    "hol_name": "store_type_extension_weakS",
+    "lean_path": "Flapjack/TypeSound/Basic.lean",
+    "lean_name": "storeTypeExtension_weakS",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["tenvS1", "tenvS2"],
+    "reviewer": "Source comparison with the typed capture store_type_extension_weakS_typed (scripts/hol-probes/type_sound_typed_probe.out): \u2200(tenvS1 :\u03b1 |-> \u03b2) (tenvS2 :\u03b1 |-> \u03b2). store_type_extension tenvS1 tenvS2 \u21d2 weakS tenvS2 tenvS1. The polymorphism, binder order and the tagged `weakS`/`storeTypeExtension` are kept. HOL proves it by unfolding store_type_extension_def and weakS_def plus FLOOKUP_FUNION and the disjointness conjunct; Lean destructs the extension witness, rewrites the second map with the union equation and the tagged `lookup_union`, then splits on the witness map's lookup at the key: when it is `none` the goal is exactly the hypothesis, and when it is `some w` the disjointness conjunct forces `tenvS1.lookup key = none`, contradicting the hypothesis. Both binders are bare HolFiniteMapExact parameters, hence fmap_as_finite_support_parameters with the two same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_storeTypeExtension_weakS_tenvS1 and _tenvS2."
+  },
+{
     "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
     "hol_name": "type_all_env_extend",
     "lean_path": "Flapjack/TypeSound/Basic.lean",

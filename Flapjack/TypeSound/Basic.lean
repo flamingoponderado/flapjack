@@ -9,6 +9,7 @@ public import Flapjack.TypeSysProps.TypingLists
 public import Flapjack.NamespaceProps.AppendStandard
 public import Flapjack.Pancake.Semantics.PanCommonProps.FiniteMapExact
 public import Flapjack.FiniteMap.UnionExact
+public import Flapjack.FiniteMap.SubmapExact
 public import Mathlib.Data.List.Basic
 public import Mathlib.Data.List.Forall2
 public import Mathlib.Data.Set.Lattice
@@ -607,5 +608,51 @@ theorem storeTypeExtension_refl {α β : Type} (tenvS : HolFiniteMapExact α β)
     exact hident.symm
   · intro l
     exact Or.inl rfl
+
+/-- Original `weakS_def` (`weakeningScript.sml:19`): the store typing `tenvS` weakens
+    to `tenvS'` exactly when `tenvS'` is a submap of `tenvS`. HOL's `\u2291` is the
+    tagged `submap`. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "weakS_def"
+  (fmap_as_finite_support_relation := [tenvS, tenvS'])]
+def weakS {α β : Type} (tenvS : HolFiniteMapExact α β)
+    (tenvS' : HolFiniteMapExact α β) : Prop :=
+  submap tenvS' tenvS
+
+/-- Canonical-map witness for the `store_type_extension_weakS` first map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_storeTypeExtension_weakS_tenvS1 {α β : Type}
+    (tenvS1 : HolFiniteMapExact α β) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup tenvS1) tenvS1.finiteSupport = tenvS1 := by
+  cases tenvS1
+  rfl
+
+/-- Canonical-map witness for the `store_type_extension_weakS` second map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_storeTypeExtension_weakS_tenvS2 {α β : Type}
+    (tenvS2 : HolFiniteMapExact α β) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup tenvS2) tenvS2.finiteSupport = tenvS2 := by
+  cases tenvS2
+  rfl
+
+/-- Original `store_type_extension_weakS` (`typeSoundScript.sml:511`): a store-type
+    extension is a weakening. HOL proves it by unfolding both definitions; Lean
+    uses the tagged `lookup_union` and the disjointness side condition. -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "store_type_extension_weakS"
+  (fmap_as_finite_support_parameters := [tenvS1, tenvS2])]
+theorem storeTypeExtension_weakS {α β : Type} (tenvS1 : HolFiniteMapExact α β)
+    (tenvS2 : HolFiniteMapExact α β) (h : storeTypeExtension tenvS1 tenvS2) :
+    weakS tenvS2 tenvS1 := by
+  obtain ⟨tenvS', hEq, hdisj⟩ := h
+  intro key value hlookup
+  rw [hEq, lookup_union]
+  cases h' : tenvS'.lookup key with
+  | none => exact hlookup
+  | some w =>
+    have hnone : tenvS1.lookup key = none := by
+      rcases hdisj key with h1 | h2
+      · exact absurd h1 (by
+          rw [h']
+          simp)
+      · exact h2
+    rw [hnone] at hlookup
+    cases hlookup
 
 end Flapjack.TypeSound

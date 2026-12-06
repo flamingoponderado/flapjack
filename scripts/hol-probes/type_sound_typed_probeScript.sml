@@ -12,6 +12,11 @@ fun show label th = (print (label ^ "=");
   app (fn h => (print_term h; print " ==> ")) (hyp th);
   print_term (concl th); print "\n");
 
+fun emitThy label thy name =
+  case DB.lookup {Thy=thy,Name=name} of
+    NONE => raise Fail (label ^ " is not exported by " ^ thy)
+  | SOME (th,_) => show label th;
+
 fun emit label name =
   case fetch1 name of
     NONE => raise Fail (label ^ " is not exported by typeSound")
@@ -28,4 +33,6 @@ val _ = emit "type_v_list_to_v_APPEND_typed" "type_v_list_to_v_APPEND";
 val _ = emit "prim_canonical_values_thm_typed" "prim_canonical_values_thm";
 val _ = emit "store_type_extension_def_typed" "store_type_extension_def";
 val _ = emit "store_type_extension_refl_typed" "store_type_extension_refl";
+val _ = emit "store_type_extension_weakS_typed" "store_type_extension_weakS";
+val _ = emitThy "weakS_def_typed" "weakening" "weakS_def";
 val _ = emit "type_all_env_extend_typed" "type_all_env_extend";
