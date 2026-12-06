@@ -416,4 +416,109 @@ theorem tokensHOL_split_cons (P : HolChar → Bool) (h : HolChar) (t : List HolC
     tokensHOL P (h :: t) = (a :: as) :: tokensHOL P r := by
   rw [tokensHOL, hsp]
 
+/-- Original `TOKENS_NIL`: a character list has no tokens exactly when every
+    character is a separator. HOL states it with the predicate `f` free and
+    quantifies only over `ls`, so the Lean statement keeps `ls` as the explicit
+    binder and puts `f` after it; `EVERY f ls` is `ls.all P`. -/
+@[hol "HOL/src/string/stringScript.sml" "TOKENS_NIL"]
+theorem tokensHOL_nil_iff (ls : List HolChar) (P : HolChar → Bool) :
+    tokensHOL P ls = [] ↔ ls.all P = true := by
+  induction ls with
+  | nil => simp [tokensHOL]
+  | cons h t ih =>
+    by_cases hp : P h
+    · rw [tokensHOL_split_nil P h t (h :: t) (by simp [splitP, hp])]
+      simp [hp, ih]
+    · have hsp : splitP P (h :: t) = (h :: (splitP P t).1, (splitP P t).2) := by
+        simp [splitP, hp]
+      rw [tokensHOL_split_cons P h t h (splitP P t).1 (splitP P t).2 hsp]
+      simp [hp]
+
+/-- A list with no `P` element splits into itself and an empty remainder. -/
+private theorem splitP_any_false {P : HolChar → Bool} {t : List HolChar}
+    (ht : t.any P = false) : splitP P t = (t, []) := by
+  induction t with
+  | nil => simp [splitP]
+  | cons h tl ih =>
+    rw [List.any_cons, Bool.or_eq_false_iff] at ht
+    obtain ⟨hh, ht'⟩ := ht
+    have hpf : P h = false := by simpa using hh
+    rw [splitP, if_neg (by simp [hpf])]
+    rw [ih ht']
+
+/-- Splitting `t ++ x :: l2` when `x` satisfies the predicate: the first
+    component is unchanged and the remainder is extended, unless `t` has no
+    satisfying element, in which case the whole of `t` is consumed. -/
+private theorem splitP_append_sep (P : HolChar → Bool) (x : HolChar) (hx : P x = true)
+    (t l2 : List HolChar) :
+    splitP P (t ++ x :: l2) =
+      if t.any P then ((splitP P t).1, (splitP P t).2 ++ x :: l2) else (t, x :: l2) := by
+  rw [splitP_append]
+  by_cases ht : t.any P
+  · rw [if_pos ht, if_pos ht]
+  · rw [if_neg ht, if_neg ht]
+    simp [splitP, hx]
+
+/-- The remainder of a split is no longer than the list. -/
+private theorem splitP_snd_length_le (P : HolChar → Bool) (t : List HolChar) :
+    (splitP P t).2.length ≤ t.length := by
+  induction t with
+  | nil => simp [splitP]
+  | cons h tl ih =>
+    by_cases hp : P h
+    · simp [splitP, hp]
+    · simp [splitP, hp]
+      omega
+
+/-- Original `TOKENS_APPEND`: a separator `x` splits the tokens, so appending
+    `x :: l2` after `l1` appends `l2`'s tokens. HOL proves it by `TOKENS_ind`
+    with `SPLITP_APPEND`, `SPLITP_NIL_SND_EVERY` and `EXISTS` case splits in
+    about 20 lines; the Lean proof makes those splits explicit and runs to
+    about 60 lines (3x), the faithful-case-split allowance recorded beside the
+    declaration and in the manifest reviewer field. -/
+@[hol "HOL/src/string/stringScript.sml" "TOKENS_APPEND"]
+theorem tokensHOL_append_sep (P : HolChar → Bool) (l1 : List HolChar) (x : HolChar)
+    (l2 : List HolChar) (hx : P x = true) :
+    tokensHOL P (l1 ++ x :: l2) = tokensHOL P l1 ++ tokensHOL P l2 := by
+  have main : ∀ n, ∀ l1 : List HolChar, l1.length = n →
+      ∀ l2, tokensHOL P (l1 ++ x :: l2) = tokensHOL P l1 ++ tokensHOL P l2 := by
+    intro n
+    refine Nat.strongRecOn (motive := fun n => ∀ l1 : List HolChar, l1.length = n →
+      ∀ l2, tokensHOL P (l1 ++ x :: l2) = tokensHOL P l1 ++ tokensHOL P l2) n ?_
+    intro n ih l1 hl l2
+    cases l1 with
+      | nil =>
+        rw [List.nil_append]
+        rw [tokensHOL_split_nil P x l2 (x :: l2) (by simp [splitP, hx])]
+        simp [tokensHOL]
+      | cons h t =>
+        rw [List.cons_append]
+        have ht_lt : t.length < n := by
+          simp only [List.length_cons] at hl
+          omega
+        by_cases hp : P h
+        · rw [tokensHOL_split_nil P h t (h :: t) (by simp [splitP, hp])]
+          rw [tokensHOL_split_nil P h (t ++ x :: l2) (h :: (t ++ x :: l2))
+            (by simp [splitP, hp])]
+          exact ih t.length ht_lt t rfl l2
+        · rw [tokensHOL_split_cons P h t h (splitP P t).1 (splitP P t).2
+            (by simp [splitP, hp])]
+          rw [tokensHOL_split_cons P h (t ++ x :: l2) h
+            (splitP P (t ++ x :: l2)).1 (splitP P (t ++ x :: l2)).2
+            (by simp [splitP, hp])]
+          rw [splitP_append_sep P x hx t l2]
+          by_cases ht : t.any P
+          · rw [if_pos ht]
+            have hlen : (splitP P t).2.length < n := by
+              have hle := splitP_snd_length_le P t
+              omega
+            rw [ih (splitP P t).2.length hlen (splitP P t).2 rfl l2]
+            rw [List.cons_append]
+          · rw [if_neg ht]
+            have htf : t.any P = false := by simpa using ht
+            rw [splitP_any_false htf]
+            rw [tokensHOL_split_nil P x l2 (x :: l2) (by simp [splitP, hx])]
+            simp [tokensHOL]
+  exact main l1.length l1 rfl l2
+
 end Flapjack.Basis.Pure.MlString

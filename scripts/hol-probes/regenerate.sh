@@ -12121,6 +12121,7 @@ run_probe cake_ptree_helpers_typed_probeScript.sml cake_ptree_helpers_typed_prob
   ORD_11_typed CHR_11_typed ORD_ONTO_typed CHR_ONTO_typed \
   CHR_ORD_typed ORD_CHR_typed ORD_CHR_RWT_typed ORD_BOUND_typed \
   CHAR_EQ_THM_typed \
+  TOKENS_NIL_typed TOKENS_FRONT_typed TOKENS_APPEND_typed \
   oHD_def_typed ifM_def_typed tokcheckl_def_typed \
   singleSymP_def_typed isSymbolicConstructor_def_typed isConstructor_def_typed detuplify_pmatch_typed \
   "$cake_dir/semantics/tokenUtilsScript.sml" "$cake_dir/semantics"
