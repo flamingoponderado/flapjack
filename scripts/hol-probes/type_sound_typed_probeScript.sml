@@ -139,3 +139,48 @@ val _ = (print "type_recfun_env_typed=";
                (MAP (\ (fn,n,e). (fn,Recclosure env funs fn)) funs)
                (MAP (\ (x,t). (x,tvs,t)) bindings)`);
   print "\n");
+
+(* Literal source replays of weakeningScript.sml:80, 90, 101, 110, 124, 146 and 158. *)
+val _ = (print "weak_tenvE_freevars_typed=";
+  print_term (Parse.Term `
+    !tenv tenv' tvs t.
+      weak_tenvE tenv' tenv /\
+      check_freevars (num_tvs tenv) tvs t
+      ==>
+      check_freevars (num_tvs tenv') tvs t`); print "\n");
+val _ = (print "weak_tenvE_bind_typed=";
+  print_term (Parse.Term `
+    !tenv tenv' n tvs t.
+      weak_tenvE tenv' tenv ==>
+      weak_tenvE (Bind_name n tvs t tenv') (Bind_name n tvs t tenv)`); print "\n");
+val _ = (print "weak_tenvE_opt_bind_typed=";
+  print_term (Parse.Term `
+    !tenv tenv' n tvs t.
+      weak_tenvE tenv' tenv ==>
+      weak_tenvE (opt_bind_name n tvs t tenv') (opt_bind_name n tvs t tenv)`); print "\n");
+val _ = (print "weak_tenvE_bind_tvar_typed=";
+  print_term (Parse.Term `
+    !tenv tenv' tvs.
+      weak_tenvE tenv' tenv ==>
+      weak_tenvE (bind_tvar tvs tenv') (bind_tvar tvs tenv)`); print "\n");
+val _ = (print "weak_tenvE_bind_var_list_typed=";
+  print_term (Parse.Term `
+    !bindings tenvE tenvE' n tvs t.
+      weak_tenvE tenvE' tenvE ==>
+      weak_tenvE (bind_var_list tvs bindings tenvE') (bind_var_list tvs bindings tenvE)`);
+  print "\n");
+val _ = (print "eLookupC_weak_typed=";
+  print_term (Parse.Term `
+    !cn tenv tenv' tvs ts tn.
+      weak_tenv tenv' tenv /\
+      nsLookup tenv.c cn = SOME (tvs,ts,tn)
+      ==>
+      nsLookup tenv'.c cn = SOME (tvs,ts,tn)`); print "\n");
+val _ = (print "eLookupV_weak_typed=";
+  print_term (Parse.Term `
+    !n tenv tenv' tvs t.
+      weak_tenv tenv' tenv /\
+      nsLookup tenv.v n = SOME (tvs,t)
+      ==>
+      ?tvs' t'. nsLookup tenv'.v n = SOME (tvs',t') /\ tscheme_inst (tvs,t) (tvs',t')`);
+  print "\n");

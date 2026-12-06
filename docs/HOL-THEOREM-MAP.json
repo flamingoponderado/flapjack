@@ -1688,6 +1688,62 @@
     "reviewer": "Source comparison with the typed capture weak_tenvE_refl_typed (scripts/hol-probes/type_sound_typed_probe.out): \u2200(tenvE :tenv_val_exp). weak_tenvE tenvE tenvE. HOL unfolds the definition and closes the goal; Lean proves the length conjunct by Nat.le_refl and the lookup iff conjunct by Iff.rfl."
   },
 {
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "weak_tenvE_freevars",
+    "lean_path": "Flapjack/TypeSysProps/TenvValExp.lean",
+    "lean_name": "weakTenvE_freevars",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture weak_tenvE_freevars_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(tenv :tenv_val_exp) (tenv' :tenv_val_exp) (tvs :mlstring list) (t :t). weak_tenvE tenv' tenv ∧ check_freevars (num_tvs tenv) tvs t ⇒ check_freevars (num_tvs tenv') tvs t. Binder order tenv, tenv', tvs, t matches the source. The bound list tvs is a HOL mlstring list, which Lean keeps as List MlString. HOL closes the goal with check_freevars_add; Lean applies checkFreevarsAdd at num_tvs tenv with the bound numTvs tenv' ≤ numTvs tenv taken from the first conjunct of weakTenvE. The signature sweep flags this row under A because HOL's single conjunction premise is split into two Lean hypotheses; that split is the reviewed form and drops no conjunct."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "weak_tenvE_bind",
+    "lean_path": "Flapjack/TypeSysProps/TenvValExp.lean",
+    "lean_name": "weakTenvE_bind",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture weak_tenvE_bind_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(tenv :tenv_val_exp) (tenv' :tenv_val_exp) (n :mlstring) (tvs :num) (t :t). weak_tenvE tenv' tenv ⇒ weak_tenvE (Bind_name n tvs t tenv') (Bind_name n tvs t tenv). Binder order tenv, tenv', n, tvs, t matches the source; HOL's Bind_name constructor is the Lean constructor TenvValExp.bindName with the same mlstring name argument. HOL's every_case_tac is the if split on the bound name in tveLookup; Lean performs that split with by_cases and rewrites both sides with the same branch."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "weak_tenvE_opt_bind",
+    "lean_path": "Flapjack/TypeSysProps/TenvValExp.lean",
+    "lean_name": "weakTenvE_opt_bind",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture weak_tenvE_opt_bind_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(tenv :tenv_val_exp) (tenv' :tenv_val_exp) (n :mlstring option) (tvs :num) (t :t). weak_tenvE tenv' tenv ⇒ weak_tenvE (opt_bind_name n tvs t tenv') (opt_bind_name n tvs t tenv). Binder order tenv, tenv', n, tvs, t matches the source and the optional name stays an Option MlString. HOL unfolds opt_bind_name and num_tvs and case-splits; Lean case-splits on the option, using the hypothesis itself for none and weakTenvE_bind for some."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "weak_tenvE_bind_tvar",
+    "lean_path": "Flapjack/TypeSysProps/TenvValExp.lean",
+    "lean_name": "weakTenvE_bind_tvar",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture weak_tenvE_bind_tvar_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(tenv :tenv_val_exp) (tenv' :tenv_val_exp) (tvs :num). weak_tenvE tenv' tenv ⇒ weak_tenvE (bind_tvar tvs tenv') (bind_tvar tvs tenv). Binder order tenv, tenv', tvs matches the source. HOL unfolds bind_tvar and settles the arithmetic with decide_tac; Lean splits on tvs = 0 (identity case) and otherwise shows numTvs grows by tvs on both sides, then replays the lookup hypothesis at the shifted increment inc + tvs."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "weak_tenvE_bind_var_list",
+    "lean_path": "Flapjack/TypeSysProps/TenvValExp.lean",
+    "lean_name": "weakTenvE_bind_var_list",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture weak_tenvE_bind_var_list_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(bindings :(mlstring # t) list) (tenvE :tenv_val_exp) (tenvE' :tenv_val_exp) (n :α) (tvs :num) (t :β). weak_tenvE tenvE' tenvE ⇒ weak_tenvE (bind_var_list tvs bindings tenvE') (bind_var_list tvs bindings tenvE). Source comparison with the typed capture shows the HOL statement carries two extra binders n : α and t : β that occur in no premise and no conclusion, so they are vacuous and are omitted in Lean (documented beside the declaration); the remaining binder order bindings, tenvE, tenvE', tvs is preserved. HOL inducts on bindings and PairCases the head; Lean inducts on the list and destructures the pair, applying weakTenvE_bind."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "eLookupC_weak",
+    "lean_path": "Flapjack/TypeSysProps/Environment.lean",
+    "lean_name": "eLookupC_weak",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture eLookupC_weak_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(cn :(mlstring, mlstring) id) (tenv :type_env) (tenv' :type_env) (tvs :mlstring list) (ts :t list) (tn :num). weak_tenv tenv' tenv ∧ nsLookup tenv.c cn = SOME (tvs,ts,tn) ⇒ nsLookup tenv'.c cn = SOME (tvs,ts,tn). Binder order cn, tenv, tenv', tvs, ts, tn matches the source; the identifier type (mlstring, mlstring) id is Lean Ident MlString MlString and the constructor namespace field is tenv.c on both sides. HOL rewrites with nsSub_def; Lean uses the constructor conjunct of weakTenv and then the equality of the related entry. The signature sweep flags this row under A because HOL's single conjunction premise is split into two Lean hypotheses; that split is the reviewed form and drops no conjunct."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "eLookupV_weak",
+    "lean_path": "Flapjack/TypeSysProps/Environment.lean",
+    "lean_name": "eLookupV_weak",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture eLookupV_weak_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(n :(mlstring, mlstring) id) (tenv :type_env) (tenv' :type_env) (tvs :num) (t :t). weak_tenv tenv' tenv ∧ nsLookup tenv.v n = SOME (tvs,t) ⇒ ∃(tvs' :num) (t' :t). nsLookup tenv'.v n = SOME (tvs',t') ∧ tscheme_inst (tvs,t) (tvs',t'). Binder order n, tenv, tenv', tvs, t matches the source and the existential binders tvs', t' keep their order. HOL rewrites nsSub_def and tscheme_inst2_def and then pairs the witness; Lean takes the value conjunct of weakTenv, which is nsSub with tschemeInst, and destructs the related pair. The signature sweep flags this row under A because HOL's single conjunction premise is split into two Lean hypotheses; that split is the reviewed form and drops no conjunct."
+  },
+{
     "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
     "hol_name": "type_all_env_extend",
     "lean_path": "Flapjack/TypeSound/Basic.lean",

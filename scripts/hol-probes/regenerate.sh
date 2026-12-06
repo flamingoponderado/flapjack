@@ -13191,6 +13191,9 @@ run_probe type_sound_typed_probeScript.sml type_sound_typed_probe.out \
   same_type_refl_typed sing_list_typed type_v_Boolv_typed type_funs_fst_typed \
   check_ctor_tenv_dups_typed type_sound_invariant_union_typed type_env_conv_thm_typed \
   type_recfun_env_help_typed type_recfun_env_typed \
+  weak_tenvE_freevars_typed weak_tenvE_bind_typed weak_tenvE_opt_bind_typed \
+  weak_tenvE_bind_tvar_typed weak_tenvE_bind_var_list_typed \
+  eLookupC_weak_typed eLookupV_weak_typed \
   "$cake_dir/semantics/proofs/typeSoundScript.sml" \
   "$cake_dir/semantics/proofs"
 

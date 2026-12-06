@@ -367,4 +367,28 @@ theorem typeDsSing (extra : Bool) (tenv : TypeEnv) (d : Dec) (ids : TypeIds) (r 
     rw [unionEmpty, extendEmpty] at built
     exact built
 
+/-- Original `eLookupC_weak` (`weakeningScript.sml:138`): a constructor lookup
+    in the implementation environment is found unchanged in the weaker one, because
+    `weak_tenv`'s constructor relation is `nsSub` with equality. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "eLookupC_weak"]
+theorem eLookupC_weak (cn : Ident MlString MlString) (tenv tenv' : TypeEnv)
+    (tvs : List MlString) (ts : List SemanticT) (tn : TypeIdent)
+    (hweak : weakTenv tenv' tenv) (hlookup : nsLookup tenv.c cn = some (tvs, ts, tn)) :
+    nsLookup tenv'.c cn = some (tvs, ts, tn) := by
+  obtain ⟨entry, hentry, heq⟩ := hweak.2.1 cn (tvs, ts, tn) hlookup
+  rw [heq]
+  exact hentry
+
+/-- Original `eLookupV_weak` (`weakeningScript.sml:148`): a variable lookup in the
+    implementation environment is found in the weaker one at a related type scheme,
+    because `weak_tenv`'s value relation is `nsSub` with `tscheme_inst`. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "eLookupV_weak"]
+theorem eLookupV_weak (n : Ident MlString MlString) (tenv tenv' : TypeEnv)
+    (tvs : Nat) (t : SemanticT)
+    (hweak : weakTenv tenv' tenv) (hlookup : nsLookup tenv.v n = some (tvs, t)) :
+    ∃ tvs' t', nsLookup tenv'.v n = some (tvs', t') ∧ tschemeInst (tvs, t) (tvs', t') := by
+  obtain ⟨entry, hentry, hrel⟩ := hweak.1.1 n (tvs, t) hlookup
+  obtain ⟨tvs', t'⟩ := entry
+  exact ⟨tvs', t', hentry, hrel⟩
+
 end Flapjack.TypeSysProps

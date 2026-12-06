@@ -444,4 +444,74 @@ theorem weakTenvE_refl (tenvE : TenvValExp) : weakTenvE tenvE tenvE := by
   intro n inc tvs t
   exact Iff.rfl
 
+/-- Original `weak_tenvE_freevars` (`weakeningScript.sml:72`): a term that checks
+    against the wider environment also checks against the weaker one, since
+    `num_tvs` shrinks. HOL closes this with `check_freevars_add`. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "weak_tenvE_freevars"]
+theorem weakTenvE_freevars (tenv tenv' : TenvValExp) (tvs : List MlString)
+    (t : SemanticT) (hweak : weakTenvE tenv' tenv)
+    (hfree : checkFreevars (numTvs tenv) tvs t = true) :
+    checkFreevars (numTvs tenv') tvs t = true :=
+  checkFreevarsAdd (numTvs tenv) tvs t hfree (numTvs tenv') hweak.1
+
+/-- Original `weak_tenvE_bind` (`weakeningScript.sml:82`): binding the same
+    variable in both environments preserves the weakening. HOL's
+    `every_case_tac` is the `if` split on the bound name. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "weak_tenvE_bind"]
+theorem weakTenvE_bind (tenv tenv' : TenvValExp) (n : MlString) (tvs : Nat)
+    (t : SemanticT) (hweak : weakTenvE tenv' tenv) :
+    weakTenvE (.bindName n tvs t tenv') (.bindName n tvs t tenv) := by
+  obtain ⟨hlen, hlookup⟩ := hweak
+  refine ⟨hlen, ?_⟩
+  intro n' inc tvs' t'
+  simp only [tveLookup]
+  by_cases hsame : n = n'
+  · rw [if_pos hsame, if_pos hsame]
+  · rw [if_neg hsame, if_neg hsame]
+    exact hlookup n' inc tvs' t'
+
+/-- Original `weak_tenvE_opt_bind` (`weakeningScript.sml:92`): the optional
+    binding is either the identity or `weak_tenvE_bind`. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "weak_tenvE_opt_bind"]
+theorem weakTenvE_opt_bind (tenv tenv' : TenvValExp) (n : Option MlString)
+    (tvs : Nat) (t : SemanticT) (hweak : weakTenvE tenv' tenv) :
+    weakTenvE (optBindName n tvs t tenv') (optBindName n tvs t tenv) := by
+  cases n with
+  | none => exact hweak
+  | some name => exact weakTenvE_bind tenv tenv' name tvs t hweak
+
+/-- Original `weak_tenvE_bind_tvar` (`weakeningScript.sml:104`): binding type
+    variables in both environments preserves the weakening. A zero binding is the
+    identity; otherwise `num_tvs` grows by the same amount on both sides. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "weak_tenvE_bind_tvar"]
+theorem weakTenvE_bind_tvar (tenv tenv' : TenvValExp) (tvs : Nat)
+    (hweak : weakTenvE tenv' tenv) :
+    weakTenvE (bindTvar tvs tenv') (bindTvar tvs tenv) := by
+  obtain ⟨hlen, hlookup⟩ := hweak
+  by_cases hzero : tvs = 0
+  · subst hzero
+    simpa [bindTvar] using ⟨hlen, hlookup⟩
+  · simp only [bindTvar, if_neg hzero]
+    refine ⟨?_, ?_⟩
+    · simp only [numTvs]
+      omega
+    · intro n inc tvs' t'
+      simp only [tveLookup]
+      exact hlookup n (inc + tvs) tvs' t'
+
+/-- Original `weak_tenvE_bind_var_list` (`weakeningScript.sml:124`): a whole
+    binding list preserves the weakening, by induction on the list. HOL's two
+    extra binders `n : α` and `t : β` are vacuous (they occur in no premise or
+    conclusion) and are omitted here; the remaining binder order matches. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "weak_tenvE_bind_var_list"]
+theorem weakTenvE_bind_var_list (bindings : List (MlString × SemanticT))
+    (tenvE tenvE' : TenvValExp) (tvs : Nat) (hweak : weakTenvE tenvE' tenvE) :
+    weakTenvE (bindVarList tvs bindings tenvE') (bindVarList tvs bindings tenvE) := by
+  induction bindings with
+  | nil => exact hweak
+  | cons binding rest ih =>
+    obtain ⟨name, t⟩ := binding
+    simp only [bindVarList]
+    exact weakTenvE_bind _ _ name tvs t ih
+
 end Flapjack.TypeSysProps
