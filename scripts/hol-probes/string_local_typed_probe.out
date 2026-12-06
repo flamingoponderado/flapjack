@@ -1,3 +1,5 @@
 SPLITP_MONO_typed=∀(P :α -> bool) (l :α list). LENGTH (SND (SPLITP P l)) ≤ LENGTH l
 TAIL_MONO_typed=∀(l :α list). l ≠ ([] :α list) ⇒ LENGTH (TL l) < LENGTH l
 STRCAT_EQ_EMPTY_typed=∀(l1 :string) (l2 :string). STRCAT l1 l2 = ("" :string) ⇔ l1 = ("" :string) ∧ l2 = ("" :string)
+UNIV_IMAGE_CHR_count_256_typed=𝕌(:char) = IMAGE CHR (count (256 :num))
+FINITE_UNIV_char_typed=FINITE 𝕌(:char)

@@ -5086,6 +5086,7 @@ import Flapjack.Compiler.Backend.Semantics.ClosProps.SemanticsNil
 import Flapjack.Misc.Disjoint
 import Flapjack.FiniteMap.FeveryUnion
 import Flapjack.TypeSysProps.CtMapOk
+import Flapjack.Misc.CharSet
 /-!
 # Flapjack in Lean
 

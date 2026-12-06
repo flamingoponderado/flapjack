@@ -24,3 +24,6 @@ val _ = print_term (Parse.Term `!l. ~(l = []) ==> LENGTH (TL l) < LENGTH l`);
 val _ = print "\n";
 
 val _ = show "STRCAT_EQ_EMPTY_typed" stringTheory.STRCAT_EQ_EMPTY;
+
+val _ = show "UNIV_IMAGE_CHR_count_256_typed" stringTheory.UNIV_IMAGE_CHR_count_256;
+val _ = show "FINITE_UNIV_char_typed" stringTheory.FINITE_UNIV_char;

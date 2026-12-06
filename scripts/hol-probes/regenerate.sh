@@ -5080,6 +5080,7 @@ run_probe mlstring_local_typed_probeScript.sml mlstring_local_typed_probe.out \
 # HOL/src/string/stringScript.sml (no theory-database entry exists for them).
 run_probe string_local_typed_probeScript.sml string_local_typed_probe.out \
   SPLITP_MONO_typed TAIL_MONO_typed STRCAT_EQ_EMPTY_typed \
+  UNIV_IMAGE_CHR_count_256_typed FINITE_UNIV_char_typed \
   "$repo_dir/HOL/src/string/stringScript.sml" "$repo_dir/HOL/src/string"
 
 run_probe mlstring_tokens_typed_probeScript.sml mlstring_tokens_typed_probe.out \

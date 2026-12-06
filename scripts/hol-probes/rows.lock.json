@@ -2153,7 +2153,7 @@
     {"bytes": 121, "out": "state_transformer_for_probe.out", "rows": 4, "sha256": "b70a797dd7ed2d03898ee89393b2c25e9dd94e1265bb28dda45d87cbd0b6c28d"},
     {"bytes": 13870, "out": "store_init_probe.out", "rows": 34, "sha256": "35ed1c605a56ff0cd259b440614e170994b13fca30642fb64236837824bbf0a4"},
     {"bytes": 6035, "out": "store_list_code_probe.out", "rows": 26, "sha256": "34da3bfe4d7c8fe09e8bd8c812547038778c983a096cf560a2b1c2ecdf5f3949"},
-    {"bytes": 296, "out": "string_local_typed_probe.out", "rows": 3, "sha256": "87dfd7bbf12b452906dabc527ecbbde9f8a2ac7476947133f27d08f634b4c036"},
+    {"bytes": 412, "out": "string_local_typed_probe.out", "rows": 5, "sha256": "41c81ad9aad130ceea3371147862bf225e7f9936b15ee84461c02f2c0b8c6a0a"},
     {"bytes": 1328, "out": "target_asm_step_evaluate_probe.out", "rows": 2, "sha256": "95472ca163a07efd12e6e6afbd8185801ba6b33fa5b8aaa9605b6f032c692b29"},
     {"bytes": 201, "out": "target_callee_saved_probe.out", "rows": 2, "sha256": "014f3662a60d930b12ec30265e9ca306d310de3a91f00a19ed898250debb69f5"},
     {"bytes": 1428, "out": "target_constructed_oracles_probe.out", "rows": 2, "sha256": "0fa9b9fdcc31d707255a80ebe08275e30823b451b91b94a392a7f8ec201d403b"},
