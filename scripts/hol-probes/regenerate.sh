@@ -5076,6 +5076,12 @@ run_probe mlstring_local_typed_probeScript.sml mlstring_local_typed_probe.out \
   isprefix_thm_aux_typed \
   "$cake_dir/basis/pure/mlstringScript.sml" "$cake_dir/basis/pure"
 
+# Typed replays of the `[local]` SPLITP_MONO/TAIL_MONO re-proved inside
+# HOL/src/string/stringScript.sml (no theory-database entry exists for them).
+run_probe string_local_typed_probeScript.sml string_local_typed_probe.out \
+  SPLITP_MONO_typed TAIL_MONO_typed STRCAT_EQ_EMPTY_typed \
+  "$repo_dir/HOL/src/string/stringScript.sml" "$repo_dir/HOL/src/string"
+
 run_probe mlstring_tokens_typed_probeScript.sml mlstring_tokens_typed_probe.out \
   tokens_aux_filter_typed fields_aux_filter_typed fields_aux_length_typed \
   "$cake_dir/basis/pure/mlstringScript.sml" "$cake_dir/basis/pure"
