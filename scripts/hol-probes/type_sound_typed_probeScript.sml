@@ -23,4 +23,5 @@ val _ = emit "v_unchanged_typed" "v_unchanged";
 val _ = emit "check_dup_ctors_thm_typed" "check_dup_ctors_thm";
 val _ = emit "do_eq_Boolv_typed" "do_eq_Boolv";
 val _ = emit "same_ctor_and_same_tid_typed" "same_ctor_and_same_tid";
+val _ = emit "type_v_list_to_v_typed" "type_v_list_to_v";
 val _ = emit "type_all_env_extend_typed" "type_all_env_extend";

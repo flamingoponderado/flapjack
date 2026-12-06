@@ -139,6 +139,83 @@ theorem sameCtor_and_sameTid (stamp1 stamp2 : Stamp)
     stamp1 = stamp2 := by
   exact of_decide_eq_true h1
 
+/-- Flapjack proof infrastructure for `type_v_list_to_v`: a value that decodes to
+    the list `xs` is exactly the re-encoding of `xs`. Not a separate HOL
+    declaration. -/
+private theorem eq_listToValue_of_valueToList (x : Value) (xs : List Value)
+    (h : valueToList x = some xs) : x = listToValue xs := by
+  induction xs generalizing x with
+  | nil =>
+    rw [valueToList.eq_def] at h
+    split at h
+    · split at h
+      · rename_i hst
+        rw [hst]
+        rfl
+      · cases h
+    · rename_i stamp head tail
+      split at h
+      · rename_i hst
+        cases hz : valueToList tail with
+        | none =>
+          simp only [hz] at h
+          simp at h
+        | some zs =>
+          simp only [hz, Option.map_some] at h
+          simp at h
+      · cases h
+    · cases h
+  | cons y ys ih =>
+    rw [valueToList.eq_def] at h
+    split at h
+    · split at h
+      · rename_i hst
+        simp at h
+      · cases h
+    · rename_i stamp head tail
+      split at h
+      · rename_i hst
+        cases hz : valueToList tail with
+        | none =>
+          simp only [hz] at h
+          simp at h
+        | some zs =>
+          simp only [hz, Option.map_some, Option.some.injEq, List.cons.injEq] at h
+          obtain ⟨rfl, rfl⟩ := h
+          rw [hst, ih tail hz]
+          rfl
+      · cases h
+    · cases h
+
+/-- Canonical-map witness for the `type_v_list_to_v` constructor-map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_typeV_listToValue_ctMap
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctMap) ctMap.finiteSupport = ctMap := by
+  cases ctMap
+  rfl
+
+/-- Canonical-map witness for the `type_v_list_to_v` store-typing parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_typeV_listToValue_tenvS
+    (tenvS : HolFiniteMapExact Nat StoreT) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup tenvS) tenvS.finiteSupport = tenvS := by
+  cases tenvS
+  rfl
+
+/-- Original `type_v_list_to_v` (`typeSoundScript.sml:634`): a value typed at `t`
+    that decodes to the list `xs` makes the re-encoded list typed at `t`. HOL
+    states the two premises as one conjunction; Lean keeps one hypothesis per
+    conjunct. -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "type_v_list_to_v"
+  (fmap_as_finite_support_parameters := [ctMap, tenvS])]
+theorem typeV_listToValue (n : Nat)
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+    (tenvS : HolFiniteMapExact Nat StoreT)
+    (x : Value) (xs : List Value) (t : SemanticT)
+    (h1 : TypeV n ctMap tenvS x t) (h2 : valueToList x = some xs) :
+    TypeV n ctMap tenvS (listToValue xs) t := by
+  rw [← eq_listToValue_of_valueToList x xs h2]
+  exact h1
+
 /-- Canonical-map witness for the `type_all_env_extend` constructor-map parameter. -/
 theorem holFmapAsFiniteSupportParamWitness_typeAllEnv_extend_ctors
     (ctors : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :

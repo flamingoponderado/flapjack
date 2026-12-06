@@ -1461,6 +1461,15 @@
   },
 {
     "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+    "hol_name": "type_v_list_to_v",
+    "lean_path": "Flapjack/TypeSound/Basic.lean",
+    "lean_name": "typeV_listToValue",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["ctMap", "tenvS"],
+    "reviewer": "Source comparison with the typed capture type_v_list_to_v_typed (scripts/hol-probes/type_sound_typed_probe.out): \u2200(x :v) (xs :v list) (t :t). type_v (n :num) (ctMap :stamp |-> mlstring list # t list # num) (tenvS :num |-> store_t) x t \u2227 v_to_list x = SOME xs \u21d2 type_v n ctMap tenvS (list_to_v xs) t. Binder order keeps HOL's free variables n, ctMap, tenvS ahead of the explicit quantifiers x, xs, t, and HOL's single conjunction premise becomes two hypotheses `h1` (type_v) and `h2` (v_to_list). Both ctMap and tenvS are HOL `|->` finite maps represented by the reviewed canonical HolFiniteMapExact carrier and are bare binders of the tagged declaration, hence fmap_as_finite_support_parameters with the two same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_typeV_listToValue_ctMap and _tenvS. `v_to_list` is the tagged `valueToList` and `list_to_v` the tagged `listToValue`. HOL proves the statement by `recInduct v_to_list_ind` over the value; Lean instead proves the untagged infrastructure lemma eq_listToValue_of_valueToList (`v_to_list x = SOME xs \u21d2 x = list_to_v xs`) by induction on xs and then rewrites, so the tagged proof is two lines. The lemma is Flapjack infrastructure, not a separate HOL declaration. The signature sweep raises a C flag on this row only because its capture parser reads just the first `\u2200` binder group (`x`) as explicit and tests free variables by substring (`n` matches inside `num`); the binder order actually written is HOL's free n, ctMap, tenvS followed by the explicit x, xs, t."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
     "hol_name": "type_all_env_extend",
     "lean_path": "Flapjack/TypeSound/Basic.lean",
     "lean_name": "typeAllEnv_extend",
