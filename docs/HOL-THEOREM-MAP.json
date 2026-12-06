@@ -1542,6 +1542,15 @@
   },
 {
     "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+    "hol_name": "ctor_canonical_values_thm",
+    "lean_path": "Flapjack/TypeSound/Basic.lean",
+    "lean_name": "ctorCanonicalValues",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["ctMap", "tenvS"],
+    "reviewer": "Source comparison with the typed capture ctor_canonical_values_thm_typed (scripts/hol-probes/type_sound_typed_probe.out). HOL states three conjuncts, each with its premises as one right-nested conjunction; Lean keeps one hypothesis per conjunct premise. The source has no explicit quantifiers and its free variables appear in the order tvs ctMap tenvS v t ts ti stamp tvs' ts'; Lean keeps exactly that binder order and keeps `Tapp ts ti` as `.app ts ti`. Conjunct 1 (Tbool) follows HOL's metis step deriving stamp = TypeStamp «True»/«False» bool_type_num from ctMap_ok's same_type conjunct and ctMap_has_bools: Lean renders it as the untagged boolStampShape helper, and `Boolv b` as the tagged boolValue. Conjunct 2 is exactly has_lists_v_to_list and is discharged by the tagged hasListsValueToList. Conjunct 3 (Tapp ts ti with a looked-up stamp) uses the untagged notPrimConstructor for every primitive-typed TypeV constructor (the same ctMap_ok argument as prim_canonical_values_thm), typeFunsTfn to turn the recursive-closure binding type into TfnNum, and ctMap_ok's same_type conjunct to produce the TypeStamp/ExnStamp witness in the constructor case. Both binders are bare HolFiniteMapExact parameters, hence fmap_as_finite_support_parameters with the same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_ctorCanonicalValues_ctMap/_tenvS. PROOF LENGTH: 52 Lean proof lines against 33 HOL lines (about 1.6x). The signature sweep raises a D flag on this row only because its word-order extraction sees the standalone `stamp` and `t` inside ctMap's own type annotation `stamp |-> mlstring list # t list # num` before `tenvS` and `v`; the written order is HOL's first-appearance order tvs, ctMap, tenvS, v, t, ts, ti, stamp, tvs', ts'."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
     "hol_name": "type_all_env_extend",
     "lean_path": "Flapjack/TypeSound/Basic.lean",
     "lean_name": "typeAllEnv_extend",

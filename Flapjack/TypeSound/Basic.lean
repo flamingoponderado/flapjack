@@ -721,6 +721,146 @@ theorem hasListsValueToList
         values typed lookup distinct member =>
       exact (notRecclosureType typed lookup (by simp [Tlist, TlistNum])).elim
 
+/-- Flapjack infrastructure for `ctor_canonical_values_thm`: a constructor-map entry
+    at the boolean type number is the `True` or the `False` stamp. `ctMapOk` forces
+    the stamp's type identity to `bool_type_num` (its `same_type` conjunct against
+    the `True` entry of `ctMapHasBools`), and `ctMapHasBools` forbids every other
+    constructor name at that stamp. Not a HOL declaration. -/
+private theorem boolStampShape
+    {ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)}
+    (hok : ctMapOk ctMap) (hbools : ctMapHasBools ctMap)
+    (stamp : Stamp) (params : List MlString) (types : List SemanticT)
+    (lookup : ctMap.lookup stamp = some (params, types, TboolNum)) :
+    (stamp = .typeStamp (ofString "True") boolTypeNum ∧ params = [] ∧ types = []) ∨
+    (stamp = .typeStamp (ofString "False") boolTypeNum ∧ params = [] ∧ types = []) := by
+  obtain ⟨hbt, hbf, hbother⟩ := hbools
+  rw [ctMapOk] at hok
+  obtain ⟨_, hok2, _, hok4⟩ := hok
+  cases stamp with
+  | exnStamp ex =>
+    exact absurd (hok2 ex params types TboolNum lookup).2 (by simp [TboolNum, TexnNum])
+  | typeStamp cn id =>
+    have hid : id = boolTypeNum := by
+      have hs := hok4 (.typeStamp cn id) params types TboolNum
+        (.typeStamp (ofString "True") boolTypeNum) [] [] ⟨lookup, hbt⟩
+      simp [sameType] at hs
+      exact hs
+    rw [hid] at lookup ⊢
+    have hcn : cn = ofString "True" ∨ cn = ofString "False" := by
+      by_cases h1 : cn = ofString "True"
+      · exact Or.inl h1
+      · by_cases h2 : cn = ofString "False"
+        · exact Or.inr h2
+        · rw [hbother cn ⟨h1, h2⟩] at lookup
+          simp at lookup
+    rcases hcn with h | h
+    · subst h
+      rw [hbt] at lookup
+      simp only [Option.some.injEq, Prod.mk.injEq] at lookup
+      obtain ⟨hp, ht, _⟩ := lookup
+      exact Or.inl ⟨rfl, hp.symm, ht.symm⟩
+    · subst h
+      rw [hbf] at lookup
+      simp only [Option.some.injEq, Prod.mk.injEq] at lookup
+      obtain ⟨hp, ht, _⟩ := lookup
+      exact Or.inr ⟨rfl, hp.symm, ht.symm⟩
+
+/-- Canonical-map witness for the `ctor_canonical_values_thm` constructor map. -/
+theorem holFmapAsFiniteSupportParamWitness_ctorCanonicalValues_ctMap
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctMap) ctMap.finiteSupport = ctMap := by
+  cases ctMap
+  rfl
+
+/-- Canonical-map witness for the `ctor_canonical_values_thm` store typing. -/
+theorem holFmapAsFiniteSupportParamWitness_ctorCanonicalValues_tenvS
+    (tenvS : HolFiniteMapExact Nat StoreT) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup tenvS) tenvS.finiteSupport = tenvS := by
+  cases tenvS
+  rfl
+
+/-- Original `ctor_canonical_values_thm` (`typeSoundScript.sml:184`): a value typed
+    at `Tbool` is a boolean value; a value typed at a list type decodes to a value
+    list whose members are typed at the element type (this conjunct is
+    `has_lists_v_to_list`); and a value typed at `Tapp ts ti` whose stamp is looked
+    up at the same type identity carries a stamp of the same type as that stamp.
+    HOL states each conjunct's premises as one conjunction; Lean keeps one
+    hypothesis per conjunct. The source has no explicit quantifiers, and its free
+    variables appear in the order `tvs ctMap tenvS v t ts ti stamp tvs' ts'`, which
+    Lean keeps, as recorded by the typed capture `ctor_canonical_values_thm_typed`. -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "ctor_canonical_values_thm"
+  (fmap_as_finite_support_parameters := [ctMap, tenvS])]
+theorem ctorCanonicalValues
+    (tvs : Nat)
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+    (tenvS : HolFiniteMapExact Nat StoreT)
+    (v : Value) (t : SemanticT) (ts : List SemanticT) (ti : TypeIdent)
+    (stamp : Stamp) (tvs' : List MlString) (ts' : List SemanticT) :
+    (TypeV tvs ctMap tenvS v Tbool → ctMapOk ctMap → ctMapHasBools ctMap →
+      ∃ b, v = boolValue b) ∧
+    (TypeV tvs ctMap tenvS v (Tlist t) → ctMapOk ctMap → ctMapHasLists ctMap →
+      ∃ vs, valueToList v = some vs ∧ List.Forall (fun x => TypeV tvs ctMap tenvS x t) vs ∧
+        (t = Tchar → ∃ vs, valueToCharList v = some vs) ∧
+        (t = Tstring → ∃ str, valuesToString vs = some str)) ∧
+    (TypeV tvs ctMap tenvS v (.app ts ti) → ctMapOk ctMap →
+      ctMap.lookup stamp = some (tvs', ts', ti) →
+      (∃ cn n vs, sameType stamp (.typeStamp cn n) = true ∧
+        v = .conv (some (.typeStamp cn n)) vs) ∨
+      (∃ n vs, sameType stamp (.exnStamp n) = true ∧
+        v = .conv (some (.exnStamp n)) vs)) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro hv hok hbools
+    cases hv with
+    | constructor _ _ _ _ params stamp0 _ types _ free arity values lookup =>
+      rcases boolStampShape hok hbools stamp0 params types lookup with
+        ⟨hstamp, hparams, htypes⟩ | ⟨hstamp, hparams, htypes⟩
+      · subst hstamp
+        subst hparams
+        subst htypes
+        simp only [List.map_nil] at values
+        cases values
+        exact ⟨true, rfl⟩
+      · subst hstamp
+        subst hparams
+        subst htypes
+        simp only [List.map_nil] at values
+        cases values
+        exact ⟨false, rfl⟩
+    | recclosure _ _ _ env funs name _ tenv localEnv bindings tenvOk localOk closed constructors
+        values typed lookup distinct member =>
+      exact (notRecclosureType typed lookup (by simp [Tbool, TboolNum])).elim
+  · intro hv hok hlists
+    exact hasListsValueToList ctMap tvs tenvS t v hok hlists hv
+  · intro hv hok hlookup
+    have hok4 := hok.2.2.2
+    cases hv with
+    | intLit | charLit | stringLit | word8Lit | word64Lit | float64Lit | tuple | reference
+    | byteArray | array | vector | closure =>
+      exact (notPrimConstructor hok stamp tvs' ts' _ (by decide) (by decide) hlookup).elim
+    | recclosure _ _ _ env funs name _ tenv localEnv bindings tenvOk localOk closed constructors
+        values typed lookup distinct member =>
+      obtain ⟨a, b, ht, _⟩ := typeFunsTfn tenv (bindVarList 0 bindings (bindTvar tvs localEnv))
+        funs bindings (.app ts ti) name ⟨typed, lookup⟩
+      simp only [SemanticT.app.injEq] at ht
+      obtain ⟨rfl, rfl⟩ := ht
+      exact (notPrimConstructor hok stamp tvs' ts' TfnNum (by simp [primTypeNums])
+        (by simp [TexnNum]) hlookup).elim
+    | constructor _ _ _ _ params stamp0 _ types _ free arity values lookup0 =>
+      have hsame := hok4 stamp0 params types ti stamp tvs' ts' ⟨lookup0, hlookup⟩
+      cases stamp with
+      | typeStamp cn n =>
+        cases stamp0 with
+        | typeStamp cn0 n0 =>
+          have hs := hsame
+          simp [sameType] at hs
+          refine Or.inl ⟨cn0, n0, _, ?_, rfl⟩
+          simp [sameType, hs]
+        | exnStamp ex => simp [sameType] at hsame
+      | exnStamp n =>
+        cases stamp0 with
+        | typeStamp cn0 n0 => simp [sameType] at hsame
+        | exnStamp ex => exact Or.inr ⟨ex, _, by simp [sameType], rfl⟩
+
 /-- Canonical-map witness for the `type_all_env_extend` constructor-map parameter. -/
 theorem holFmapAsFiniteSupportParamWitness_typeAllEnv_extend_ctors
     (ctors : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :
