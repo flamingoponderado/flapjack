@@ -93,6 +93,21 @@ def holIsAscii (c : HolChar) : Bool := c.toNat ≤ 127
 @[hol "HOL/src/string/stringScript.sml" "isCntrl_def"]
 def holIsCntrl (c : HolChar) : Bool := c.toNat < 32 || 127 ≤ c.toNat
 
+/-- Exact port of HOL `toLower` (`HOL/src/string/stringScript.sml`): an
+    uppercase character is shifted down by 32. HOL's `CHR` is rendered by
+    `BitVec.ofNat 8`; for an uppercase `c` the argument `ORD c + 32` is at most
+    122, so it is always below 256, where this agrees with HOL's `CHR`. -/
+@[hol "HOL/src/string/stringScript.sml" "toLower_def"]
+def holToLower (c : HolChar) : HolChar :=
+  if isUpperChar c then BitVec.ofNat 8 (c.toNat + 32) else c
+
+/-- Exact port of HOL `toUpper`: a lowercase character is shifted up by 32.
+    For a lowercase `c` the argument `ORD c - 32` is at least 65, so it is
+    below 256 and the `BitVec.ofNat 8` rendering agrees with HOL's `CHR`. -/
+@[hol "HOL/src/string/stringScript.sml" "toUpper_def"]
+def holToUpper (c : HolChar) : HolChar :=
+  if isLowerChar c then BitVec.ofNat 8 (c.toNat - 32) else c
+
 /-- Original `isAlphaNum_isPrint`: an alphanumeric character is printable. -/
 @[hol "HOL/src/string/stringScript.sml" "isAlphaNum_isPrint"]
 theorem isAlphaNum_isPrint (x : HolChar) :
@@ -117,6 +132,95 @@ theorem isHexDigit_isPrint (x : HolChar) :
     holIsHexDigit x = true → holIsPrint x = true := by
   intro h
   exact isAlphaNum_isPrint x (isHexDigit_isAlphaNum x h)
+
+/-! ## The `CHR`/`ORD` bijection
+
+HOL's `char` is the 256-element type with the bijection `CHR : num -> char` and
+`ORD : char -> num` (`HOL/src/string/stringScript.sml:20-50`). `HolChar` is
+`BitVec 8`, so `ORD` is `BitVec.toNat` and `CHR` is rendered by
+`BitVec.ofNat 8`, the same carrier as everywhere else in Flapjack. Every
+ported statement keeps HOL's `n < 256` side condition, which is exactly the
+range where `BitVec.ofNat 8` agrees with HOL's `CHR`; HOL's value outside that
+range is `ARB` and no ported statement uses it. -/
+
+/-- `CHR r` for `r < 256` is the character with code `r`. -/
+private theorem holChr_toNat_of_lt (r : Nat) (hr : r < 256) :
+    (BitVec.ofNat 8 r).toNat = r := by
+  rw [BitVec.toNat_ofNat]
+  have h256 : (2 : Nat) ^ 8 = 256 := by decide
+  rw [h256, Nat.mod_eq_of_lt hr]
+
+/-- Original `ORD_11`: `ORD` is injective. -/
+@[hol "HOL/src/string/stringScript.sml" "ORD_11"]
+theorem holOrd_11 (a a' : HolChar) : a.toNat = a'.toNat ↔ a = a' :=
+  BitVec.toNat_inj
+
+/-- Original `CHR_11`: `CHR` is injective on the 256 characters; both premises
+    are retained. -/
+@[hol "HOL/src/string/stringScript.sml" "CHR_11"]
+theorem holChr_11 (r r' : Nat) (hr : r < 256) (hr' : r' < 256) :
+    (BitVec.ofNat 8 r = BitVec.ofNat 8 r' ↔ r = r') := by
+  rw [← BitVec.toNat_inj, holChr_toNat_of_lt r hr, holChr_toNat_of_lt r' hr']
+
+/-- Original `ORD_ONTO`: every `r < 256` is the code of some character. -/
+@[hol "HOL/src/string/stringScript.sml" "ORD_ONTO"]
+theorem holOrd_onto (r : Nat) : r < 256 ↔ ∃ a : HolChar, r = a.toNat := by
+  constructor
+  · intro hr
+    exact ⟨BitVec.ofNat 8 r, (holChr_toNat_of_lt r hr).symm⟩
+  · rintro ⟨a, rfl⟩
+    have h := BitVec.isLt a
+    have h256 : (2 : Nat) ^ 8 = 256 := by decide
+    rw [h256] at h
+    exact h
+
+/-- Original `CHR_ONTO`: every character is `CHR` of a code below 256. -/
+@[hol "HOL/src/string/stringScript.sml" "CHR_ONTO"]
+theorem holChr_onto (a : HolChar) :
+    ∃ r : Nat, a = BitVec.ofNat 8 r ∧ r < 256 := by
+  refine ⟨a.toNat, ?_, ?_⟩
+  · simp
+  · have h := BitVec.isLt a
+    have h256 : (2 : Nat) ^ 8 = 256 := by decide
+    rw [h256] at h
+    exact h
+
+/-- Original `CHR_ORD`: `CHR (ORD a) = a`. -/
+@[hol "HOL/src/string/stringScript.sml" "CHR_ORD"]
+theorem holChr_ord (a : HolChar) : BitVec.ofNat 8 a.toNat = a := by simp
+
+/-- Original `ORD_CHR`: `r < 256` iff `ORD (CHR r) = r`. -/
+@[hol "HOL/src/string/stringScript.sml" "ORD_CHR"]
+theorem holOrd_chr (r : Nat) : r < 256 ↔ (BitVec.ofNat 8 r).toNat = r := by
+  constructor
+  · intro hr
+    exact holChr_toNat_of_lt r hr
+  · intro h
+    have hlt := BitVec.isLt (BitVec.ofNat 8 r)
+    rw [h] at hlt
+    have h256 : (2 : Nat) ^ 8 = 256 := by decide
+    rw [h256] at hlt
+    exact hlt
+
+/-- Original `ORD_CHR_RWT`: `ORD (CHR r) = r` for `r < 256`. -/
+@[hol "HOL/src/string/stringScript.sml" "ORD_CHR_RWT"]
+theorem holOrd_chr_rwt (r : Nat) (hr : r < 256) :
+    (BitVec.ofNat 8 r).toNat = r :=
+  holChr_toNat_of_lt r hr
+
+/-- Original `ORD_BOUND`: every character code is below 256. -/
+@[hol "HOL/src/string/stringScript.sml" "ORD_BOUND"]
+theorem holOrd_bound (c : HolChar) : c.toNat < 256 := by
+  have h := BitVec.isLt c
+  have h256 : (2 : Nat) ^ 8 = 256 := by decide
+  rw [h256] at h
+  exact h
+
+/-- Original `CHAR_EQ_THM`: character equality is code equality. -/
+@[hol "HOL/src/string/stringScript.sml" "CHAR_EQ_THM"]
+theorem holChar_eq_thm (c1 c2 : HolChar) :
+    (c1 = c2) ↔ c1.toNat = c2.toNat :=
+  BitVec.toNat_inj.symm
 
 /-- Exact port of HOL `Datatype: mlstring = implode string`
     (`cakeml/basis/pure/mlstringScript.sml:19-21`).

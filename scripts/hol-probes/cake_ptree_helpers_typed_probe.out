@@ -50,6 +50,17 @@ isCntrl_def_typed=∀(c :char). isCntrl c ⇔ ORD c < (32 :num) ∨ (127 :num) �
 isAlphaNum_isPrint_typed=∀(x :char). isAlphaNum x ⇒ isPrint x
 isHexDigit_isAlphaNum_typed=∀(x :char). isHexDigit x ⇒ isAlphaNum x
 isHexDigit_isPrint_typed=∀(x :char). isHexDigit x ⇒ isPrint x
+toLower_def_typed=∀(c :char). toLower c = if isUpper c then CHR (ORD c + (32 :num)) else c
+toUpper_def_typed=∀(c :char). toUpper c = if isLower c then CHR (ORD c − (32 :num)) else c
+ORD_11_typed=∀(a :char) (a' :char). ORD a = ORD a' ⇔ a = a'
+CHR_11_typed=∀(r :num) (r' :num). r < (256 :num) ⇒ r' < (256 :num) ⇒ (CHR r = CHR r' ⇔ r = r')
+ORD_ONTO_typed=∀(r :num). r < (256 :num) ⇔ ∃(a :char). r = ORD a
+CHR_ONTO_typed=∀(a :char). ∃(r :num). a = CHR r ∧ r < (256 :num)
+CHR_ORD_typed=∀(a :char). CHR (ORD a) = a
+ORD_CHR_typed=∀(r :num). r < (256 :num) ⇔ ORD (CHR r) = r
+ORD_CHR_RWT_typed=∀(r :num). r < (256 :num) ⇒ ORD (CHR r) = r
+ORD_BOUND_typed=∀(c :char). ORD c < (256 :num)
+CHAR_EQ_THM_typed=∀(c1 :char) (c2 :char). c1 = c2 ⇔ ORD c1 = ORD c2
 oHD_def_typed=∀(l :α list). oHD l = case l of ([] :α list) => (NONE :α option) | h::v1 => SOME h
 ifM_def_typed=∀(bM :bool option) (tM :α option) (eM :α option). ifM bM tM eM = OPTION_BIND bM (λ(b :bool). if b then tM else eM)
 tokcheckl_def_typed=∀(toks :α list) (pts :(α, β, γ) parsetree list). tokcheckl pts toks ⇔ case (pts,toks) of (([] :(α, β, γ) parsetree list),([] :α list)) => T | (([] :(α, β, γ) parsetree list),v10::v11) => F | (pt::prest,([] :α list)) => F | (pt::prest,tok::tokrest) => tokcheck pt tok ∧ tokcheckl prest tokrest
