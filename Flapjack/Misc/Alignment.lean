@@ -104,6 +104,19 @@ theorem holAligned_iff {width : Nat} [NeZero width] (p : Nat) (w : BitVec width)
     rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (Nat.lt_of_le_of_lt hle w.isLt)]
     exact Nat.div_mul_cancel (Nat.dvd_of_mod_eq_zero h)
 
+/-- Original `align_ls` (`alignmentScript.sml:357`): aligning never grows the
+    word. `holAlign_eq_div` writes `align p n` as the low `p` bits cleared, so
+    its value is at most `n.toNat`. -/
+@[hol "HOL/src/n-bit/alignmentScript.sml" "align_ls"
+  (words_as_type_indexed_bitvec)]
+theorem holAlignLs {width : Nat} [NeZero width] (p : Nat) (n : BitVec width) :
+    holAlign p n ≤ n := by
+  rw [holAlign_eq_div, BitVec.le_def, BitVec.toNat_ofNat]
+  have h1 : n.toNat / 2 ^ p * 2 ^ p % 2 ^ width ≤ n.toNat / 2 ^ p * 2 ^ p :=
+    Nat.mod_le _ _
+  have h2 : n.toNat / 2 ^ p * 2 ^ p ≤ n.toNat := Nat.div_mul_le_self _ _
+  omega
+
 /-- Original `byte_align_extract` (`cakeml/misc/miscScript.sml`): at width 32,
     `byte_align` keeps bits 31..2 and zeroes the low two bits.  HOL's `31 >< 2`
     is `extractLsb' 2 30` (LSB-first) and `@@` is `++` (first operand high). -/
