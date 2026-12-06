@@ -371,3 +371,4 @@ PERM_ZIP_typed=∀(l1 :(α # β) list) (l2 :(α # β) list). PERM l1 l2 ⇒ ∀(
 spt_eq_typed=∀(t1 :α sptree$num_map) (t2 :α sptree$num_map). t1 = t2 ⇔ eq_shape t1 t2 ∧ ∀(k :num) (v :α). lookup k t1 = SOME v ⇒ lookup k t2 = SOME v
 NOT_w2w_bit_typed=∀(w :word8) (i :num). (8 :num) ≤ i ∧ i < dimindex (:β) ⇒ ¬(((w2w w :β word) ' i) :bool)
 byte_index_LESS_IMP_typed=∀(a :α word) (be :bool) (a' :α word) (i :num). (dimindex (:α) = (32 :num) ∨ dimindex (:α) = (64 :num)) ∧ byte_index a be < byte_index a' be ∧ i < (8 :num) ⇒ byte_index a be + i < byte_index a' be ∧ byte_index a be ≤ i + byte_index a' be ∧ byte_index a be + (8 :num) ≤ i + byte_index a' be ∧ i + byte_index a' be < byte_index a be + dimindex (:α)
+EVEN_fromList2_lemma_typed=∀(l :α list) (n :num) (t :α sptree$num_map). EVEN n ∧ (∀(x :num). x ∈ (domain t :num -> bool) ⇒ EVEN x) ⇒ ∀(x :num). x ∈ (domain (SND (FOLDL (λ((i :num),(t :α sptree$num_map)) (a :α). (i + (2 :num),insert i a t)) (n,t) l)) :num -> bool) ⇒ EVEN x
