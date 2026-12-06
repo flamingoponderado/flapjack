@@ -259,3 +259,16 @@ val _ = (print "weak_extend_dec_tenv_typed=";
       weak tenv2 tenv3
       ==>
       weak (extend_dec_tenv tenv1 tenv2) (extend_dec_tenv tenv1 tenv3)`); print "\n");
+
+(* Literal source replay of weakeningScript.sml:208. *)
+val _ = (print "type_p_weakening_typed=";
+  print_term (Parse.Term `
+    (!(tvs:num) (tenv:type_env) (p:pat) (t:t) (bindings:(mlstring # t) list).
+       type_p tvs tenv p t bindings ==>
+       !(tenv':type_env) (tvs':num). tvs' >= tvs /\ weak tenv' tenv ==>
+         type_p tvs' tenv' p t bindings) /\
+    (!(tvs:num) (tenv:type_env) (ps:pat list) (ts:t list)
+       (bindings:(mlstring # t) list).
+       type_ps tvs tenv ps ts bindings ==>
+       !(tenv':type_env) (tvs':num). tvs' >= tvs /\ weak tenv' tenv ==>
+         type_ps tvs' tenv' ps ts bindings)`); print "\n");

@@ -9,6 +9,7 @@ public import Flapjack.NamespaceProps.AppendLookup
 public import Flapjack.FiniteMap.UnionExact
 public import Flapjack.FiniteMap.SubmapExact
 public import Flapjack.Pancake.Semantics.PanCommonProps.FiniteMapExact
+public import Flapjack.TypeSystemHOL.Patterns
 
 @[expose] public section
 
@@ -307,5 +308,119 @@ theorem holFmapAsFiniteSupportParamWitness_typeTenvVal_weakening_lemma_tenvSImpl
       tenvSImpl := by
   cases tenvSImpl
   rfl
+
+/-- Weakening monotonicity of `checkFreevars` over an element list: every element
+that passes at `tvs` also passes at a larger `tvs'`. -/
+private theorem allCheckFreevarsMono (ts : List SemanticT) (tvs tvs' : Nat)
+    (h : ts.all (checkFreevars tvs []) = true) (hle : tvs ≤ tvs') :
+    ts.all (checkFreevars tvs' []) = true := by
+  rw [List.all_eq_true] at h ⊢
+  intro t ht
+  exact checkFreevarsAdd tvs [] t (h t ht) tvs' hle
+
+/-- `type_p_weakening` for the `TypeP` judgement: pattern typing survives the
+replacement of the constructor environment by a weaker one and a larger variable
+count. Proof by recursion on the `TypeP` derivation (HOL `type_p_weakening`'s
+`Induct_on \`TypeP ...\``). -/
+private theorem typeP_weakening_P (tvs : Nat) (tenv : TypeEnv)
+    (p : AstHOL.Pat) (t : SemanticT) (bindings : List (MlString × SemanticT))
+    (h : TypeP tvs tenv p t bindings) :
+    ∀ (tenvImpl : TypeEnv) (tvs' : Nat), tvs' ≥ tvs → weak tenvImpl tenv →
+      TypeP tvs' tenvImpl p t bindings := by
+  refine @TypeP.rec tvs tenv
+    (fun p t bindings _ => ∀ (tenvImpl : TypeEnv) (tvs' : Nat),
+      tvs' ≥ tvs → weak tenvImpl tenv → TypeP tvs' tenvImpl p t bindings)
+    (fun ps ts bindings _ => ∀ (tenvImpl : TypeEnv) (tvs' : Nat),
+      tvs' ≥ tvs → weak tenvImpl tenv → TypePs tvs' tenvImpl ps ts bindings)
+    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ p t bindings h
+  case refine_1 =>
+    intro t free tenvImpl tvs' hle hweak
+    exact .any tvs' tenvImpl t (checkFreevarsAdd tvs [] t free tvs' hle)
+  case refine_2 =>
+    intro name t free tenvImpl tvs' hle hweak
+    exact .var tvs' tenvImpl name t (checkFreevarsAdd tvs [] t free tvs' hle)
+  case refine_3 =>
+    intro n tenvImpl tvs' hle hweak
+    exact .intLit tvs' tenvImpl n
+  case refine_4 =>
+    intro c tenvImpl tvs' hle hweak
+    exact .charLit tvs' tenvImpl c
+  case refine_5 =>
+    intro s tenvImpl tvs' hle hweak
+    exact .stringLit tvs' tenvImpl s
+  case refine_6 =>
+    intro w tenvImpl tvs' hle hweak
+    exact .word8Lit tvs' tenvImpl w
+  case refine_7 =>
+    intro w tenvImpl tvs' hle hweak
+    exact .word64Lit tvs' tenvImpl w
+  case refine_8 =>
+    intro name ps types params id args bindings free arity typed lookup ih tenvImpl tvs' hle hweak
+    have hfree' := allCheckFreevarsMono args tvs tvs' free hle
+    have hlookup' := eLookupC_weak name tenv tenvImpl params types id hweak.2 lookup
+    exact .constructor tvs' tenvImpl name ps types params id args bindings
+      hfree' arity (ih tenvImpl tvs' hle hweak) hlookup'
+  case refine_9 =>
+    intro ps types bindings typed ih tenvImpl tvs' hle hweak
+    exact .tuple tvs' tenvImpl ps types bindings (ih tenvImpl tvs' hle hweak)
+  case refine_10 =>
+    intro p t bindings typed ih tenvImpl tvs' hle hweak
+    exact .reference tvs' tenvImpl p t bindings (ih tenvImpl tvs' hle hweak)
+  case refine_11 =>
+    intro p name t bindings typed ih tenvImpl tvs' hle hweak
+    exact .asPattern tvs' tenvImpl p name t bindings (ih tenvImpl tvs' hle hweak)
+  case refine_12 =>
+    intro p t bindings free names typed ih tenvImpl tvs' hle hweak
+    have names' : checkTypeNames tenvImpl.t t = true := by
+      rwa [hweak.1]
+    have ih' := ih tenvImpl tvs' hle hweak
+    rw [← hweak.1] at ih'
+    have step := TypeP.annotation tvs' tenvImpl p t bindings free names' ih'
+    rwa [hweak.1] at step
+  case refine_13 =>
+    intro tenvImpl tvs' hle hweak
+    exact .nil tvs' tenvImpl
+  case refine_14 =>
+    intro p ps t ts bindings rest head tail ihHead ihTail tenvImpl tvs' hle hweak
+    exact .cons tvs' tenvImpl p ps t ts bindings rest
+      (ihHead tenvImpl tvs' hle hweak) (ihTail tenvImpl tvs' hle hweak)
+
+/-- `type_p_weakening` for the `TypePs` judgement: the list analogue, by induction
+on the pattern list. -/
+private theorem typeP_weakening_Ps (tvs : Nat) (tenv : TypeEnv)
+    (ps : List AstHOL.Pat) (ts : List SemanticT) (bindings : List (MlString × SemanticT))
+    (h : TypePs tvs tenv ps ts bindings) :
+    ∀ (tenvImpl : TypeEnv) (tvs' : Nat), tvs' ≥ tvs → weak tenvImpl tenv →
+      TypePs tvs' tenvImpl ps ts bindings := by
+  induction ps generalizing ts bindings with
+  | nil =>
+    intro tenvImpl tvs' hle hweak
+    cases h
+    exact .nil tvs' tenvImpl
+  | cons p ps ih =>
+    intro tenvImpl tvs' hle hweak
+    cases h
+    rename_i head tail
+    exact .cons tvs' tenvImpl p ps _ _ _ _
+      (typeP_weakening_P tvs tenv p _ _ head tenvImpl tvs' hle hweak)
+      (ih _ _ tail tenvImpl tvs' hle hweak)
+
+/-- HOL `type_p_weakening`: both the `TypeP` and the `TypePs` judgement are
+monotone in the constructor environment (weaker) and in the variable count
+(larger). -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "type_p_weakening"]
+theorem typeP_weakening :
+    (∀ (tvs : Nat) (tenv : TypeEnv) (p : AstHOL.Pat) (t : SemanticT)
+        (bindings : List (MlString × SemanticT)),
+        TypeP tvs tenv p t bindings →
+        ∀ (tenvImpl : TypeEnv) (tvs' : Nat), tvs' ≥ tvs → weak tenvImpl tenv →
+          TypeP tvs' tenvImpl p t bindings) ∧
+    (∀ (tvs : Nat) (tenv : TypeEnv) (ps : List AstHOL.Pat) (ts : List SemanticT)
+        (bindings : List (MlString × SemanticT)),
+        TypePs tvs tenv ps ts bindings →
+        ∀ (tenvImpl : TypeEnv) (tvs' : Nat), tvs' ≥ tvs → weak tenvImpl tenv →
+          TypePs tvs' tenvImpl ps ts bindings) :=
+  ⟨fun tvs tenv p t bindings h => typeP_weakening_P tvs tenv p t bindings h,
+    fun tvs tenv ps ts bindings h => typeP_weakening_Ps tvs tenv ps ts bindings h⟩
 
 end Flapjack.TypeSysProps

@@ -1855,6 +1855,14 @@
     "statement_status": "reviewed_exact",
     "reviewer": "Source comparison with the typed capture weak_extend_dec_tenv_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(tenv1 :type_env) (tenv2 :type_env) (tenv3 :type_env). tenv_ok tenv1 ∧ weak tenv2 tenv3 ⇒ weak (extend_dec_tenv tenv1 tenv2) (extend_dec_tenv tenv1 tenv3). Binder order matches and the environments are whole TypeEnv values, so no representation qualifier applies. The type-abbreviation component is appended identically on both sides, which Lean closes by rewriting the shared equality; the rest is weak_tenv_extend_dec_tenv applied to tenv_ok's first conjunct. The signature sweep flags this row under A because HOL's single conjunction premise is split into two Lean hypotheses; that split is the reviewed form and drops no conjunct."
   },
+  {
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "type_p_weakening",
+    "lean_path": "Flapjack/TypeSysProps/Weakening.lean",
+    "lean_name": "typeP_weakening",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture type_p_weakening_typed (scripts/hol-probes/type_sound_typed_probe.out): each conjunct quantifies tvs, tenv, then the pattern (or pattern list), its type and the bindings, and concludes that the judgement holds at tenv' with the larger tvs' under tvs' >= tvs and weak tenv' tenv. Lean keeps HOL's binder order, the num carriers stay Nat, and HOL's single conjunction premise becomes two hypotheses (tvs' ≥ tvs → weak tenvImpl tenv →) as the reviewed split form. The pattern, type and environment carriers are constructor-for-constructor ports, so no representation qualifier applies. The proof mirrors HOL's ho_match_mp_tac type_p_ind: recursion on the TypeP derivation for the pattern conjunct and induction on the pattern list for the list conjunct."
+  },
 {
     "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
     "hol_name": "type_all_env_extend",
