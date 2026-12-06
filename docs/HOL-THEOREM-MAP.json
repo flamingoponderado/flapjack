@@ -1832,6 +1832,30 @@
     "reviewer": "Source comparison with the typed capture type_tenv_val_weakening_lemma_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(ctMap :stamp |-> mlstring list # t list # num) (tenvS :num |-> store_t) (tenvV :(α, β, num # t) namespace) (envV :(α, β, v) namespace) (ctMap' :stamp |-> mlstring list # t list # num) (tenvS' :num |-> store_t). weakCT ctMap' ctMap ∧ weakS tenvS' tenvS ∧ nsAll2 (λ(i) (v) ((tvs),(t)). ∀(tvs') (ctMap') (tenvS'). (tvs = 0 ∨ tvs = tvs') ∧ weakCT ctMap' ctMap ∧ weakS tenvS' tenvS ⇒ type_v tvs' ctMap' tenvS' v t) envV tenvV ⇒ nsAll2 (λ(i) (v) ((tvs),(t)). type_v tvs ctMap' tenvS' v t) envV tenvV. Binder order ctMap, tenvS, tenvV, envV, ctMapImpl, tenvSImpl matches the source (the primed implementation maps are renamed because the checker's witness-name pattern cannot resolve a trailing prime); the value environment stays polymorphic in its module and name types and the two namespace parameters carry explicit DecidableEq instances. HOL's inner binders tvs', ctMap' and tenvS' shadow the outer implementation binders, so Lean names them tvs', ctors and store, which is alpha-equivalent. Each conjunction inside the relation is split into one Lean hypothesis, and the conclusion's type_v uses the outer implementation maps at the entry's own variable count, as in HOL. All four map binders are bare HolFiniteMapExact parameters, hence fmap_as_finite_support_parameters and the four same-module codec witnesses. The signature sweep flags this row under A because HOL's conjunction premises are split into one Lean hypothesis each; that split is the reviewed form and drops no conjunct."
   },
 {
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "weak_def",
+    "lean_path": "Flapjack/TypeSysProps/Weakening.lean",
+    "lean_name": "weak",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture weak_def_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(tenv' :type_env) (tenv :type_env). weak tenv' tenv ⇔ tenv'.t = tenv.t ∧ weak_tenv tenv' tenv. Binder order tenv', tenv matches and both conjuncts are the tagged weakTenv and the type-abbreviation field equality, so the definition is exact."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "weak_tenv_extend_dec_tenv",
+    "lean_path": "Flapjack/TypeSysProps/Weakening.lean",
+    "lean_name": "weakTenv_extendDecTenv",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture weak_tenv_extend_dec_tenv_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(tenv1 :type_env) (tenv2 :type_env) (tenv3 :type_env). tenv_val_ok tenv1.v ∧ weak_tenv tenv2 tenv3 ⇒ weak_tenv (extend_dec_tenv tenv1 tenv2) (extend_dec_tenv tenv1 tenv3). Binder order tenv1, tenv2, tenv3 matches; the environments are whole TypeEnv values, not bare finite-map parameters, so no representation qualifier applies. HOL states one conjunction premise and Lean keeps one hypothesis per conjunct; the proof combines weakTenv_refl with nsSub_nsAppend2 for both the value and constructor maps. The signature sweep flags this row under A because HOL's single conjunction premise is split into two Lean hypotheses; that split is the reviewed form and drops no conjunct."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "weak_extend_dec_tenv",
+    "lean_path": "Flapjack/TypeSysProps/Weakening.lean",
+    "lean_name": "weak_extendDecTenv",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture weak_extend_dec_tenv_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(tenv1 :type_env) (tenv2 :type_env) (tenv3 :type_env). tenv_ok tenv1 ∧ weak tenv2 tenv3 ⇒ weak (extend_dec_tenv tenv1 tenv2) (extend_dec_tenv tenv1 tenv3). Binder order matches and the environments are whole TypeEnv values, so no representation qualifier applies. The type-abbreviation component is appended identically on both sides, which Lean closes by rewriting the shared equality; the rest is weak_tenv_extend_dec_tenv applied to tenv_ok's first conjunct. The signature sweep flags this row under A because HOL's single conjunction premise is split into two Lean hypotheses; that split is the reviewed form and drops no conjunct."
+  },
+{
     "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
     "hol_name": "type_all_env_extend",
     "lean_path": "Flapjack/TypeSound/Basic.lean",

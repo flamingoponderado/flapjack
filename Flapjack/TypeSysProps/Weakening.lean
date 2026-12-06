@@ -5,6 +5,7 @@ public import Flapjack.TypeSound.Basic
 public import Flapjack.TypeSoundInvariants.CtorMap
 public import Flapjack.TypeSoundInvariants.ValueTyping
 public import Flapjack.NamespaceProps.Mono
+public import Flapjack.NamespaceProps.AppendLookup
 public import Flapjack.FiniteMap.UnionExact
 public import Flapjack.FiniteMap.SubmapExact
 public import Flapjack.Pancake.Semantics.PanCommonProps.FiniteMapExact
@@ -86,6 +87,39 @@ theorem weakCT2 {α β : Type} (ctMap : HolFiniteMapExact α β)
     (ctMapImpl : HolFiniteMapExact α β) :
     weakCT (ctMapImpl.union ctMap) ctMapImpl :=
   submap_union ctMapImpl ctMapImpl ctMap (Or.inl (submap_refl ctMapImpl))
+
+/-- Original `weak_def`: the implementation environment has the specification's
+    type-abbreviation map and weakens its value and constructor maps. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "weak_def"]
+def weak (tenvImpl tenvSpec : TypeEnv) : Prop :=
+  tenvImpl.t = tenvSpec.t ∧ weakTenv tenvImpl tenvSpec
+
+/-- Original `weak_tenv_extend_dec_tenv` (`weakeningScript.sml:657`): extending
+    both environments by the same well-formed declaration environment keeps the
+    weakening, because the shared part is appended on the left on both sides.
+    HOL derives `weak_tenv tenv1 tenv1` from `weak_tenv_refl` and combines the two
+    sub-relations with `nsSub_nsAppend2`. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "weak_tenv_extend_dec_tenv"]
+theorem weakTenv_extendDecTenv (tenv1 tenv2 tenv3 : TypeEnv)
+    (hok : tenvValOk tenv1.v) (hweak : weakTenv tenv2 tenv3) :
+    weakTenv (extendDecTenv tenv1 tenv2) (extendDecTenv tenv1 tenv3) := by
+  have hrefl := weakTenv_refl tenv1 hok
+  refine ⟨?_, ?_⟩
+  · exact nsSub_nsAppend2 tschemeInst2 tenv1.v tenv3.v tenv2.v ⟨hrefl.1, hweak.1⟩
+  · exact nsSub_nsAppend2 (fun _ (x y : List MlString × List SemanticT × TypeIdent) => x = y)
+      tenv1.c tenv3.c tenv2.c ⟨hrefl.2, hweak.2⟩
+
+/-- Original `weak_extend_dec_tenv` (`weakeningScript.sml:666`): the environment
+    weakening is preserved by extending both environments by the same
+    well-formed declaration environment. The type-abbreviation component is
+    shared, so its equality is immediate. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "weak_extend_dec_tenv"]
+theorem weak_extendDecTenv (tenv1 tenv2 tenv3 : TypeEnv)
+    (hok : tenvOk tenv1) (hweak : weak tenv2 tenv3) :
+    weak (extendDecTenv tenv1 tenv2) (extendDecTenv tenv1 tenv3) := by
+  obtain ⟨htEq, hweakTenv⟩ := hweak
+  refine ⟨?_, weakTenv_extendDecTenv tenv1 tenv2 tenv3 hok.1 hweakTenv⟩
+  simp [extendDecTenv, htEq]
 
 /-- Canonical-map codec witness for the `weakCT_def` implementation map. -/
 theorem holFmapAsFiniteSupportParamWitness_weakCT_ctMapImpl {α β : Type}

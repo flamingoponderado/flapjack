@@ -240,3 +240,22 @@ val _ = (print "type_tenv_val_weakening_lemma_typed=";
              envV tenvV
       ==>
       nsAll2 (\i v (tvs,t). type_v tvs ctMap' tenvS' v t) envV tenvV`); print "\n");
+
+(* Literal source replays of weakeningScript.sml:203, 657 and 666. *)
+val _ = (print "weak_def_typed=";
+  print_term (Parse.Term `
+    !tenv' tenv. weak tenv' tenv <=> tenv'.t = tenv.t /\ weak_tenv tenv' tenv`); print "\n");
+val _ = (print "weak_tenv_extend_dec_tenv_typed=";
+  print_term (Parse.Term `
+    !tenv1 tenv2 tenv3.
+      tenv_val_ok tenv1.v /\
+      weak_tenv tenv2 tenv3
+      ==>
+      weak_tenv (extend_dec_tenv tenv1 tenv2) (extend_dec_tenv tenv1 tenv3)`); print "\n");
+val _ = (print "weak_extend_dec_tenv_typed=";
+  print_term (Parse.Term `
+    !tenv1 tenv2 tenv3.
+      tenv_ok tenv1 /\
+      weak tenv2 tenv3
+      ==>
+      weak (extend_dec_tenv tenv1 tenv2) (extend_dec_tenv tenv1 tenv3)`); print "\n");

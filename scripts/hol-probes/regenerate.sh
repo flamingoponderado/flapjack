@@ -13197,6 +13197,7 @@ run_probe type_sound_typed_probeScript.sml type_sound_typed_probe.out \
   weakCT_def_typed weak_ctMap_lookup_typed weakCT_refl_typed weakCT_trans_typed \
   disjoint_env_weakCT_typed weakCT2_typed \
   gt_0_typed type_tenv_ctor_weakening_typed type_tenv_val_weakening_lemma_typed \
+  weak_def_typed weak_tenv_extend_dec_tenv_typed weak_extend_dec_tenv_typed \
   "$cake_dir/semantics/proofs/typeSoundScript.sml" \
   "$cake_dir/semantics/proofs"
 
