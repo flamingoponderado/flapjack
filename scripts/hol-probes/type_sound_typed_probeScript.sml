@@ -79,3 +79,13 @@ val _ = (print "type_funs_fst_typed=";
   print_term (Parse.Term
     `!tenv tenvE funs tenv'. type_funs tenv tenvE funs tenv' ==> MAP FST funs = MAP FST tenv'`);
   print "\n");
+
+(* Literal source replays of typeSoundScript.sml:2052 and :2043 ([local]). *)
+val _ = (print "check_ctor_tenv_dups_typed=";
+  print_term (Parse.Term `!tenvT tds. check_ctor_tenv tenvT tds ==> EVERY check_dup_ctors tds`);
+  print "\n");
+val _ = (print "type_sound_invariant_union_typed=";
+  print_term (Parse.Term
+    `type_sound_invariant st env ctMap tenvS (tids1 ∪ tids2) tenv
+       ==> type_sound_invariant st env ctMap tenvS tids1 tenv`);
+  print "\n");

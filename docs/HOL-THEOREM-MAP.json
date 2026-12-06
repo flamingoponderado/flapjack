@@ -1602,6 +1602,23 @@
   },
 {
     "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+    "hol_name": "check_ctor_tenv_dups",
+    "lean_path": "Flapjack/TypeSound/Basic.lean",
+    "lean_name": "checkCtorTenvDups",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed replay check_ctor_tenv_dups_typed (scripts/hol-probes/type_sound_typed_probe.out): the source theorem is [local], and the replay records \u2200(tenvT :(mlstring, mlstring, mlstring list # t) namespace) (tds :(mlstring list # mlstring # (mlstring # ast_t list) list) list). check_ctor_tenv tenvT tds \u21d2 EVERY check_dup_ctors tds, which is exactly Lean's checkCtorTenv env tds \u2192 \u2200 d \u2208 tds, checkDupCtors d = true with tenvT : TenvAbbrev and tds : TypeDef (the same list abbrev). HOL's Bool-valued EVERY is rendered propositionally, the same convention used for prim_canonical_values_thm. HOL inducts on the recursive check_ctor_tenv relation; Lean inducts on the definition list and unfolds checkCtorTenv one step, then splits the membership."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+    "hol_name": "type_sound_invariant_union",
+    "lean_path": "Flapjack/TypeSound/Basic.lean",
+    "lean_name": "typeSoundInvariant_union",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["ctors", "store"],
+    "reviewer": "Source comparison with the typed replay type_sound_invariant_union_typed (scripts/hol-probes/type_sound_typed_probe.out): the source theorem is [local], and the replay records type_sound_invariant (st :\u03b1 semanticPrimitives$state) (env :v sem_env) (ctMap :stamp |-> mlstring list # t list # num) (tenvS :num |-> store_t) ((tids1 :num -> bool) \u222a (tids2 :num -> bool)) (tenv :type_env) \u21d2 type_sound_invariant st env ctMap tenvS tids1 tenv. The free variables appear in the order st env ctMap tenvS tids1 tids2 tenv, which Lean keeps (the state type parameter is the implicit \u03c3). HOL's set union \u222a on num set is rendered by the Flapjack helper unionTypeIds, definitionally fun id => tids1 id \u222a tids2 id, because the Lean TypeIds carrier is a bare predicate; this is a definitional unfolding of the same set, not a changed statement. The proof follows HOL's rw [type_sound_invariant_def, consistent_ct_map_def] step: only consistentCtMap inspects the identifier set, and its first conjunct is weakened from the union to tids1. Both binders are bare HolFiniteMapExact parameters, hence fmap_as_finite_support_parameters with the same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_typeSoundInvariant_union_ctors/_store."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
     "hol_name": "type_all_env_extend",
     "lean_path": "Flapjack/TypeSound/Basic.lean",
     "lean_name": "typeAllEnv_extend",

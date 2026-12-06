@@ -21,3 +21,5 @@ same_type_refl_typed=∀(t :stamp). same_type t t
 sing_list_typed=∀(l :α list). LENGTH l = (1 :num) ⇔ ∃(x :α). l = [x]
 type_v_Boolv_typed=ctMap_has_bools (ctMap :stamp |-> mlstring list # t list # num) ⇒ type_v (tvs :num) ctMap (tenvS :num |-> store_t) (Boolv (b :bool)) Tbool
 type_funs_fst_typed=∀(tenv :type_env) (tenvE :tenv_val_exp) (funs :(mlstring # mlstring # exp) list) (tenv' :(mlstring # t) list). type_funs tenv tenvE funs tenv' ⇒ MAP (FST :mlstring # mlstring # exp -> mlstring) funs = MAP (FST :mlstring # t -> mlstring) tenv'
+check_ctor_tenv_dups_typed=∀(tenvT :(mlstring, mlstring, mlstring list # t) namespace) (tds :(mlstring list # mlstring # (mlstring # ast_t list) list) list). check_ctor_tenv tenvT tds ⇒ EVERY check_dup_ctors tds
+type_sound_invariant_union_typed=type_sound_invariant (st :α semanticPrimitives$state) (env :v sem_env) (ctMap :stamp |-> mlstring list # t list # num) (tenvS :num |-> store_t) ((tids1 :num -> bool) ∪ (tids2 :num -> bool)) (tenv :type_env) ⇒ type_sound_invariant st env ctMap tenvS tids1 tenv

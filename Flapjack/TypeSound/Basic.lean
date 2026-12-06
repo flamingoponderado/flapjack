@@ -1037,6 +1037,65 @@ theorem typeAllEnv_extend
       (fun x v entry => TypeV entry.1 ctors store v entry.2)
       env1.v env2.v tenv1.v tenv2.v ⟨hv1, hv2⟩
 
+/-- Original `check_ctor_tenv_dups` (`typeSoundScript.sml:2052`, `[local]`): a list
+    of type definitions accepted by the constructor-environment check has its
+    duplicate-constructor check set for every entry. HOL inducts on the recursive
+    `check_ctor_tenv` relation (`check_ctor_tenv_ind`) and unfolds the definition;
+    Lean inducts on the definition list and unfolds `checkCtorTenv` the same way.
+    HOL's Bool-valued `EVERY check_dup_ctors tds` is rendered as
+    `∀ d ∈ tds, checkDupCtors d = true`, the same propositional rendering used for
+    the other `EVERY` premises. The evidence is the literal typed replay
+    `check_ctor_tenv_dups_typed` in `scripts/hol-probes/type_sound_typed_probe.out`. -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "check_ctor_tenv_dups"]
+theorem checkCtorTenvDups (env : TenvAbbrev) (tds : TypeDef) :
+    checkCtorTenv env tds → ∀ d ∈ tds, checkDupCtors d = true := by
+  induction tds with
+  | nil =>
+    intro _ d hd
+    simp at hd
+  | cons td rest ih =>
+    intro h d hd
+    obtain ⟨tvs, name, ctors⟩ := td
+    simp only [checkCtorTenv] at h
+    obtain ⟨hdup, -, -, -, htail⟩ := h
+    simp only [List.mem_cons] at hd
+    rcases hd with rfl | hmem
+    · exact hdup
+    · exact ih htail d hmem
+
+/-- Canonical-map witness for the `type_sound_invariant_union` constructor map. -/
+theorem holFmapAsFiniteSupportParamWitness_typeSoundInvariant_union_ctors
+    (ctors : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctors) ctors.finiteSupport = ctors := by
+  cases ctors
+  rfl
+
+/-- Canonical-map witness for the `type_sound_invariant_union` store typing. -/
+theorem holFmapAsFiniteSupportParamWitness_typeSoundInvariant_union_store
+    (store : HolFiniteMapExact Nat StoreT) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup store) store.finiteSupport = store := by
+  cases store
+  rfl
+
+/-- Original `type_sound_invariant_union` (`typeSoundScript.sml:2043`, `[local]`):
+    the invariant holds for the first identifier set whenever it holds for the union
+    of two identifier sets. HOL's `∪` on `num set` is rendered by the Flapjack helper
+    `unionTypeIds`, definitionally `fun id => tids1 id ∨ tids2 id`; only
+    `consistentCtMap` inspects the identifier set, so the proof weakens its first
+    conjunct. The evidence is the literal typed replay
+    `type_sound_invariant_union_typed`. -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "type_sound_invariant_union"
+  (fmap_as_finite_support_parameters := [ctors, store])]
+theorem typeSoundInvariant_union {σ : Type} (st : State σ) (env : SemEnv Value)
+    (ctors : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+    (store : HolFiniteMapExact Nat StoreT) (tids1 tids2 : TypeIds) (tenv : TypeEnv)
+    (h : typeSoundInvariant st env ctors store (unionTypeIds tids1 tids2) tenv) :
+    typeSoundInvariant st env ctors store tids1 tenv := by
+  obtain ⟨h1, h2, h3, h4, h5⟩ := h
+  refine ⟨h1, h2, ⟨?_, h3.2⟩, h4, h5⟩
+  intro id hid
+  exact h3.1 id (Or.inl hid)
+
 /-- Canonical-map witness for the `store_type_extension_def` first map parameter. -/
 theorem holFmapAsFiniteSupportParamWitness_storeTypeExtension_tenvS1 {α β : Type}
     (tenvS1 : HolFiniteMapExact α β) :
