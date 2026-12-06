@@ -58,6 +58,16 @@ noncomputable def holByteAlign {width : Nat} [NeZero width] (w : BitVec width) :
 noncomputable def holByteAligned {width : Nat} [NeZero width] (w : BitVec width) : Bool :=
   holAligned (holLOG2 (width / 8)) w
 
+/-- Original `WORD_LOWER_EQ_TRANS` (`wordsScript.sml:4757`): the word order
+    `<=+` is transitive. HOL proves it by `PROVE_TAC [WORD_LS,LESS_EQ_TRANS]`;
+    Lean reduces it to the `toNat` order and `omega`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_LOWER_EQ_TRANS"
+  (words_as_type_indexed_bitvec)]
+theorem holWordLowerEqTrans {width : Nat} [NeZero width] (a b c : BitVec width)
+    (hab : a ≤ b) (hbc : b ≤ c) : a ≤ c := by
+  rw [BitVec.le_def] at hab hbc ⊢
+  omega
+
 /-- `align p` clears the low `p` bits (Flapjack infrastructure). -/
 theorem holAlign_eq_shift {width : Nat} [NeZero width] (p : Nat) (w : BitVec width) :
     holAlign p w = (w >>> p) <<< p := by
