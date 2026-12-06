@@ -431,3 +431,13 @@ val _ = emit "spt_eq_typed" "spt_eq";
 val _ = show_term "NOT_w2w_bit_typed"
   (Parse.Term `!(w:word8) (i:num). 8 <= i /\ i < dimindex (:'b) ==>
      ~((w2w:word8->'b word) w ' i)`);
+
+(* `byte_index_LESS_IMP` is `[local]`, so its statement is replayed from source. *)
+val _ = show_term "byte_index_LESS_IMP_typed"
+  (Parse.Term `!(a:'a word) be (a':'a word) (i:num).
+     (dimindex (:'a) = 32 \/ dimindex (:'a) = 64) /\
+     byte_index a be < byte_index a' be /\ i < 8 ==>
+     byte_index a be + i < byte_index a' be /\
+     byte_index a be <= i + byte_index a' be /\
+     byte_index a be + 8 <= i + byte_index a' be /\
+     i + byte_index a' be < byte_index a be + dimindex (:α)`);

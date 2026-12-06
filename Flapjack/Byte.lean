@@ -38,4 +38,68 @@ def wordToBytes {width : Nat} [NeZero width] (value : BitVec width)
     (bigEndian : Bool) : List (BitVec 8) :=
   wordToBytesAux (width / 8) value bigEndian
 
+/-- `byte_index` is always a multiple of 8: it is `8 * k` for the byte slot
+    `k`. Flapjack-only helper for `byte_index_LESS_IMP`. -/
+private theorem byteIndexModEight {width : Nat} [NeZero width] (x : BitVec width)
+    (be : Bool) : byteIndex x be % 8 = 0 := by
+  cases be
+  · unfold byteIndex
+    simp only [Bool.false_eq_true, if_false]
+    omega
+  · unfold byteIndex
+    simp only [if_true]
+    omega
+
+/-- `byte_index` is below the word width when the width is 32 or 64 bits: the
+    byte slot is below `width / 8`, so `8 * slot < width`. Flapjack-only
+    helper for `byte_index_LESS_IMP`. -/
+private theorem byteIndexLtWidth {width : Nat} [NeZero width] (x : BitVec width)
+    (be : Bool) (hdim : width = 32 ∨ width = 64) : byteIndex x be < width := by
+  obtain hd | hd := hdim
+  · subst hd
+    have hm : x.toNat % 4 < 4 := Nat.mod_lt _ (by omega)
+    cases be
+    · unfold byteIndex
+      simp only [Bool.false_eq_true, if_false]
+      omega
+    · unfold byteIndex
+      simp only [if_true]
+      omega
+  · subst hd
+    have hm : x.toNat % 8 < 8 := Nat.mod_lt _ (by omega)
+    cases be
+    · unfold byteIndex
+      simp only [Bool.false_eq_true, if_false]
+      omega
+    · unfold byteIndex
+      simp only [if_true]
+      omega
+
+/-- Original `byte_index_LESS_IMP` (`cakeml/misc/miscScript.sml`, a `[local]`
+    theorem): for 32- or 64-bit words, if `a`'s byte index is strictly below
+    `a'`'s and `i < 8`, then `a`'s byte index plus `i` stays below `a'`'s, and
+    `a'`'s stays inside `a`'s window widened by a full word. The three conjunct
+    premises are separate hypotheses in HOL's variable order `a`, `be`, `a'`,
+    `i`; the conclusion keeps HOL's four-way conjunction. -/
+@[hol "cakeml/misc/miscScript.sml" "byte_index_LESS_IMP"
+  (words_as_type_indexed_bitvec)]
+theorem byteIndexLessImp (width : Nat) [NeZero width] (a : BitVec width) (be : Bool)
+    (a' : BitVec width) (i : Nat)
+    (hdim : width = 32 ∨ width = 64)
+    (hlt : byteIndex a be < byteIndex a' be)
+    (hi : i < 8) :
+    byteIndex a be + i < byteIndex a' be ∧
+      byteIndex a be ≤ i + byteIndex a' be ∧
+      byteIndex a be + 8 ≤ i + byteIndex a' be ∧
+      i + byteIndex a' be < byteIndex a be + width := by
+  have hw8 : width % 8 = 0 := by
+    obtain hd | hd := hdim
+    · omega
+    · omega
+  have hb8 : byteIndex a be % 8 = 0 := byteIndexModEight a be
+  have hb8' : byteIndex a' be % 8 = 0 := byteIndexModEight a' be
+  have hbw : byteIndex a be < width := byteIndexLtWidth a be hdim
+  have hbw' : byteIndex a' be < width := byteIndexLtWidth a' be hdim
+  omega
+
 end Flapjack.HolByte
