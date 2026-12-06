@@ -148,6 +148,169 @@ theorem typeFuns_fst (tenv : TypeEnv) (tenvE : TenvValExp)
     | cons _ name arg body funs bindings t1 t2 free typed tail unique =>
       simp [ih bindings tail]
 
+/-! Flapjack proof infrastructure for `type_recfun_env_help`: a list lookup implies
+    membership of the key in the list's `FST` projection. Not a HOL declaration. -/
+private theorem lookup_mem_fst {α β : Type} [BEq α] [LawfulBEq α] :
+    ∀ (l : List (α × β)) (k : α) (v : β), List.lookup k l = some v → k ∈ l.map Prod.fst := by
+  intro l
+  induction l with
+  | nil =>
+    intro k v h
+    simp [List.lookup] at h
+  | cons p ps ih =>
+    intro k v h
+    obtain ⟨k', v'⟩ := p
+    rw [List.lookup_cons] at h
+    split at h
+    · rename_i hbeq
+      simp only [Option.some.injEq] at h
+      have hkk : k = k' := by simpa using hbeq
+      subst hkk
+      subst h
+      simp
+    · exact List.mem_cons_of_mem _ (ih k v h)
+
+/-- Canonical-map witness for the `type_recfun_env_help` constructor map. -/
+theorem holFmapAsFiniteSupportParamWitness_typeRecfunEnv_help_ctMap
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctMap) ctMap.finiteSupport = ctMap := by
+  cases ctMap
+  rfl
+
+/-- Canonical-map witness for the `type_recfun_env_help` store typing. -/
+theorem holFmapAsFiniteSupportParamWitness_typeRecfunEnv_help_tenvS
+    (tenvS : HolFiniteMapExact Nat StoreT) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup tenvS) tenvS.finiteSupport = tenvS := by
+  cases tenvS
+  rfl
+
+/-- Original `type_recfun_env_help` (`typeSoundScript.sml:346`, `[local]`): for a
+    binding list whose entries are all present in a distinct function list, every
+    recursive closure built from that function list is typed at its binding type.
+    HOL's vacuous `fn` binder is polymorphic (`fn :α` in the typed replay
+    `type_recfun_env_help_typed`), so Lean binds `{α : Type}` and keeps it as `_fn`.
+    HOL states the eight premises as one right-nested conjunction; Lean keeps one
+    hypothesis per conjunct, and the lookup premise's inner `fn` binder becomes the
+    bound `name` of the hypothesis. HOL inducts on `funs` and inverts the head
+    `type_e_cases`; Lean inducts on the list with the lookup property inside the
+    induction motive (so the tail gets the property restricted by the head's
+    `lookup = none`), and inverts the mutual `TypeFuns` derivation with `cases`. The
+    recursive closure typing is built with the `TypeV` `recclosure` rule, taking the
+    namespace premise from `type_all_env` through the untagged `typeVEnv_iff`, and the
+    `member` premise from the tail-`FST` equality of the tagged `typeFuns_fst` plus
+    the untagged `lookup_mem_fst` helper. -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "type_recfun_env_help"
+  (fmap_as_finite_support_parameters := [ctMap, tenvS])]
+theorem typeRecfunEnv_help {α : Type} (_fn : α)
+    (funs funs' : List (MlString × MlString × AstHOL.Exp))
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+    (tenv : TypeEnv) (bindings : List (MlString × SemanticT))
+    (tenvE : TenvValExp) (env : SemEnv Value) (tenvS : HolFiniteMapExact Nat StoreT)
+    (tvs : Nat) (bindings' : List (MlString × SemanticT))
+    (hdistinct : (funs'.map Prod.fst).Nodup)
+    (hok : tenvOk tenv)
+    (hall : typeAllEnv ctMap tenvS env { tenv with v := addTenvE tenvE tenv.v })
+    (hvalOk : tenvValExpOk tenvE)
+    (hnum : numTvs tenvE = 0)
+    (hlookup : ∀ (name : MlString) (t : SemanticT), bindings.lookup name = some t →
+      bindings'.lookup name = some t)
+    (hfuns' : TypeFuns tenv (bindVarList 0 bindings' (bindTvar tvs tenvE)) funs' bindings')
+    (hfuns : TypeFuns tenv (bindVarList 0 bindings' (bindTvar tvs tenvE)) funs bindings) :
+    List.Forall₂ (fun (p : MlString × Value) (q : MlString × Nat × SemanticT) =>
+        p.1 = q.1 ∧ TypeV q.2.1 ctMap tenvS p.2 q.2.2)
+      (funs.map fun (fn, _n, _e) => (fn, .recclosure env funs' fn))
+      (bindings.map fun (x, t) => (x, tvs, t)) := by
+  have main : ∀ (funs : List (MlString × MlString × AstHOL.Exp))
+      (bindings : List (MlString × SemanticT)),
+      TypeFuns tenv (bindVarList 0 bindings' (bindTvar tvs tenvE)) funs bindings →
+      (∀ (name : MlString) (t : SemanticT), bindings.lookup name = some t →
+        bindings'.lookup name = some t) →
+      List.Forall₂ (fun (p : MlString × Value) (q : MlString × Nat × SemanticT) =>
+          p.1 = q.1 ∧ TypeV q.2.1 ctMap tenvS p.2 q.2.2)
+        (funs.map fun (fn, _n, _e) => (fn, .recclosure env funs' fn))
+        (bindings.map fun (x, t) => (x, tvs, t)) := by
+    intro funs
+    induction funs with
+    | nil =>
+      intro bindings hf hlk
+      cases hf
+      exact List.Forall₂.nil
+    | cons f fs ih =>
+      intro bindings hf hlk
+      obtain ⟨name, arg, body⟩ := f
+      cases hf with
+      | cons _ _ _ _ _ bindingsTail t1 t2 free typed tail unique =>
+        have hbind : List.lookup name ((name, .app [t1, t2] 4) :: bindingsTail)
+            = some (.app [t1, t2] 4) := by
+          rw [List.lookup_cons]
+          simp
+        have hbind' : bindings'.lookup name = some (.app [t1, t2] 4) := hlk name _ hbind
+        have hmem : name ∈ bindings'.map Prod.fst :=
+          lookup_mem_fst bindings' name (.app [t1, t2] 4) hbind'
+        have hfst := typeFuns_fst tenv (bindVarList 0 bindings' (bindTvar tvs tenvE))
+          funs' bindings' hfuns'
+        rw [← hfst] at hmem
+        have hlkTail : ∀ (name' : MlString) (t : SemanticT),
+            bindingsTail.lookup name' = some t → bindings'.lookup name' = some t := by
+          intro name' t h
+          apply hlk name' t
+          rw [List.lookup_cons]
+          split
+          · rename_i hbeq
+            have hsame : name' = name := by simpa using hbeq
+            subst hsame
+            rw [unique] at h
+            cases h
+          · exact h
+        refine List.Forall₂.cons ?_ (ih bindingsTail tail hlkTail)
+        refine ⟨rfl, ?_⟩
+        exact TypeV.recclosure tvs ctMap tenvS env funs' name (.app [t1, t2] 4) tenv tenvE
+          bindings' hok hvalOk hnum hall.1
+          ((typeVEnv_iff ctMap tenvS env.v (addTenvE tenvE tenv.v)).mpr hall.2)
+          hfuns' hbind' hdistinct hmem
+  exact main funs bindings hfuns hlookup
+
+/-- Canonical-map witness for the `type_recfun_env` constructor map. -/
+theorem holFmapAsFiniteSupportParamWitness_typeRecfunEnv_ctMap
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctMap) ctMap.finiteSupport = ctMap := by
+  cases ctMap
+  rfl
+
+/-- Canonical-map witness for the `type_recfun_env` store typing. -/
+theorem holFmapAsFiniteSupportParamWitness_typeRecfunEnv_tenvS
+    (tenvS : HolFiniteMapExact Nat StoreT) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup tenvS) tenvS.finiteSupport = tenvS := by
+  cases tenvS
+  rfl
+
+/-- Original `type_recfun_env` (`typeSoundScript.sml:395`, `[local]`): every
+    recursive closure built from a distinct typed function list is typed at its
+    binding type, without the extra `bindings'` list. HOL proves it by instantiating
+    `type_recfun_env_help` at `bindings' := bindings` (the lookup property is then
+    reflexive) with an arbitrary `fn`; Lean does the same, supplying the vacuous
+    polymorphic `_fn` at `MlString`. The evidence is the literal typed replay
+    `type_recfun_env_typed`. -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "type_recfun_env"
+  (fmap_as_finite_support_parameters := [ctMap, tenvS])]
+theorem typeRecfunEnv
+    (funs : List (MlString × MlString × AstHOL.Exp))
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+    (tenvS : HolFiniteMapExact Nat StoreT) (tvs : Nat) (tenv : TypeEnv)
+    (tenvE : TenvValExp) (env : SemEnv Value) (bindings : List (MlString × SemanticT))
+    (hok : tenvOk tenv)
+    (hall : typeAllEnv ctMap tenvS env { tenv with v := addTenvE tenvE tenv.v })
+    (hvalOk : tenvValExpOk tenvE)
+    (hnum : numTvs tenvE = 0)
+    (hfuns : TypeFuns tenv (bindVarList 0 bindings (bindTvar tvs tenvE)) funs bindings)
+    (hdistinct : (funs.map Prod.fst).Nodup) :
+    List.Forall₂ (fun (p : MlString × Value) (q : MlString × Nat × SemanticT) =>
+        p.1 = q.1 ∧ TypeV q.2.1 ctMap tenvS p.2 q.2.2)
+      (funs.map fun (fn, _n, _e) => (fn, .recclosure env funs fn))
+      (bindings.map fun (x, t) => (x, tvs, t)) :=
+  typeRecfunEnv_help (ofString "") funs funs ctMap tenv bindings tenvE env tenvS tvs bindings
+    hdistinct hok hall hvalOk hnum (fun _ _ h => h) hfuns hfuns
+
 /-- Canonical-map witness for the `type_v_Boolv` constructor-map parameter. -/
 theorem holFmapAsFiniteSupportParamWitness_typeV_boolValue_ctMap
     (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :

@@ -1628,6 +1628,24 @@
   },
 {
     "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+    "hol_name": "type_recfun_env_help",
+    "lean_path": "Flapjack/TypeSound/Basic.lean",
+    "lean_name": "typeRecfunEnv_help",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["ctMap", "tenvS"],
+    "reviewer": "Source comparison with the typed replay type_recfun_env_help_typed (scripts/hol-probes/type_sound_typed_probe.out): the source theorem is [local], and the replay records ∀(fn :α) (funs :(mlstring # mlstring # exp) list) (funs' :(mlstring # mlstring # exp) list) (ctMap :stamp |-> mlstring list # t list # num) (tenv :type_env) (bindings :(mlstring # t) list) (tenvE :tenv_val_exp) (env :v sem_env) (tenvS :num |-> store_t) (tvs :num) (bindings' :(mlstring # t) list). ALL_DISTINCT (MAP FST funs') ∧ tenv_ok tenv ∧ type_all_env ctMap tenvS env (tenv with v := add_tenvE tenvE tenv.v) ∧ tenv_val_exp_ok tenvE ∧ num_tvs tenvE = 0 ∧ (!fn t. ALOOKUP bindings fn = SOME t ⇒ ALOOKUP bindings' fn = SOME t) ∧ type_funs ... funs' bindings' ∧ type_funs ... funs bindings ⇒ LIST_REL ... The explicit quantifier order fn funs funs' ctMap tenv bindings tenvE env tenvS tvs bindings' is preserved; the vacuous polymorphic fn binder is kept as {α : Type} (_fn : α), and the lookup premise's inner fn binder becomes the bound name of the hypothesis. HOL states the eight premises as one right-nested conjunction; Lean keeps one hypothesis per conjunct, the required mapping. HOL's LIST_REL is List.Forall₂ with the same relation, Recclosure env funs' fn the tagged .recclosure, and the triple (x,tvs,t) the nested pair MlString × Nat × SemanticT. The proof follows HOL's induct_on funs: Lean inducts on the list with the lookup property inside the induction motive (HOL re-instantiates the first assumption at the tail), inverts the mutual TypeFuns derivation with cases (Lean's induction tactic cannot target it), derives the tail lookup property from the head's lookup = none, builds the recursive-closure typing with the TypeV recclosure rule taking the namespace premise from type_all_env through the untagged typeVEnv_iff, and derives the member premise from the tagged typeFuns_fst plus the untagged lookup_mem_fst helper. PROOF LENGTH: about 60 Lean proof lines against 38 HOL lines (about 1.6x). Both binders are bare HolFiniteMapExact parameters, hence fmap_as_finite_support_parameters with the same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_typeRecfunEnv_help_ctMap/_tenvS. Sweep A flag (hol_conj = 7, lean_conj = 0): HOL states the premises as one right-nested conjunction and Lean keeps one hypothesis per conjunct, the required mapping, so no top-level conjunction remains in the Lean hypotheses."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+    "hol_name": "type_recfun_env",
+    "lean_path": "Flapjack/TypeSound/Basic.lean",
+    "lean_name": "typeRecfunEnv",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["ctMap", "tenvS"],
+    "reviewer": "Source comparison with the typed replay type_recfun_env_typed (scripts/hol-probes/type_sound_typed_probe.out): the source theorem is [local], and the replay records ∀(funs :(mlstring # mlstring # exp) list) (ctMap :stamp |-> mlstring list # t list # num) (tenvS :num |-> store_t) (tvs :num) (tenv :type_env) (tenvE :tenv_val_exp) (env :v sem_env) (bindings :(mlstring # t) list). tenv_ok tenv ∧ type_all_env ctMap tenvS env (tenv with v := add_tenvE tenvE tenv.v) ∧ tenv_val_exp_ok tenvE ∧ num_tvs tenvE = 0 ∧ type_funs tenv (bind_var_list 0 bindings (bind_tvar tvs tenvE)) funs bindings ∧ ALL_DISTINCT (MAP FST funs) ⇒ LIST_REL ... The explicit quantifier order funs ctMap tenvS tvs tenv tenvE env bindings and the six-premise conjunction mapping to six hypotheses are preserved. HOL proves it with metis_tac [type_recfun_env_help]; Lean instantiates the tagged typeRecfunEnv_help at bindings' := bindings with the reflexive lookup property and an arbitrary vacuous fn (ofString, the empty string), which is the same instantiation. Both binders are bare HolFiniteMapExact parameters, hence fmap_as_finite_support_parameters with the same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_typeRecfunEnv_ctMap/_tenvS. Sweep A flag (hol_conj = 5, lean_conj = 0): HOL states the premises as one right-nested conjunction and Lean keeps one hypothesis per conjunct, the required mapping, so no top-level conjunction remains in the Lean hypotheses."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
     "hol_name": "type_all_env_extend",
     "lean_path": "Flapjack/TypeSound/Basic.lean",
     "lean_name": "typeAllEnv_extend",

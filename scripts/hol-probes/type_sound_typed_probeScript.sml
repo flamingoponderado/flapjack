@@ -102,3 +102,35 @@ val _ = (print "type_env_conv_thm_typed=";
            FLOOKUP ctMap stamp = SOME (tvs, ts, ti)) /\
         (nsLookup tenvC cn = NONE ==> nsLookup envC cn = NONE)`);
   print "\n");
+
+(* Literal source replays of typeSoundScript.sml:346 and :395 ([local]). *)
+val _ = (print "type_recfun_env_help_typed=";
+  print_term (Parse.Term `
+    !fn funs funs' ctMap tenv bindings tenvE env tenvS tvs bindings'.
+      ALL_DISTINCT (MAP FST funs') /\
+      tenv_ok tenv /\
+      type_all_env ctMap tenvS env (tenv with v := add_tenvE tenvE tenv.v) /\
+      tenv_val_exp_ok tenvE /\
+      num_tvs tenvE = 0 /\
+      (!fn t. (ALOOKUP bindings fn = SOME t) ==> (ALOOKUP bindings' fn = SOME t)) /\
+      type_funs tenv (bind_var_list 0 bindings' (bind_tvar tvs tenvE)) funs' bindings' /\
+      type_funs tenv (bind_var_list 0 bindings' (bind_tvar tvs tenvE)) funs bindings
+      ==>
+      LIST_REL (\ (x,y) (x',y'). x = x' /\ (\ (tvs,t). type_v tvs ctMap tenvS y t) y')
+               (MAP (\ (fn,n,e). (fn,Recclosure env funs' fn)) funs)
+               (MAP (\ (x,t). (x,tvs,t)) bindings)`);
+  print "\n");
+val _ = (print "type_recfun_env_typed=";
+  print_term (Parse.Term `
+    !funs ctMap tenvS tvs tenv tenvE env bindings.
+      tenv_ok tenv /\
+      type_all_env ctMap tenvS env (tenv with v := add_tenvE tenvE tenv.v) /\
+      tenv_val_exp_ok tenvE /\
+      num_tvs tenvE = 0 /\
+      type_funs tenv (bind_var_list 0 bindings (bind_tvar tvs tenvE)) funs bindings /\
+      ALL_DISTINCT (MAP FST funs)
+      ==>
+      LIST_REL (\ (x,y) (x',y'). x = x' /\ (\ (tvs,t). type_v tvs ctMap tenvS y t) y')
+               (MAP (\ (fn,n,e). (fn,Recclosure env funs fn)) funs)
+               (MAP (\ (x,t). (x,tvs,t)) bindings)`);
+  print "\n");
