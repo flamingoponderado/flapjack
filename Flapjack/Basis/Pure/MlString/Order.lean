@@ -322,7 +322,9 @@ theorem compareAux_sym (s1 s2 : MlString) (ordIn : Ordering) (start len : Nat)
       rw [compareAux]
       simp
     rw [hL, hR]
-    cases ordIn <;> cases ordOut <;> simp
+    cases ordIn
+    all_goals cases ordOut
+    all_goals simp
   | succ n ih =>
     have hsub : n + 1 - 1 = n := by omega
     have hL : compareAux s1 s2 ordIn start (n + 1) =
@@ -343,10 +345,12 @@ theorem compareAux_sym (s1 s2 : MlString) (ordIn : Ordering) (start len : Nat)
         rw [BitVec.lt_def] at h1 ⊢
         omega
       simp only [if_pos h1, if_neg h2]
-      cases ordOut <;> simp
+      cases ordOut
+      all_goals simp
     · by_cases h2 : strsub s1 start < strsub s2 start
       · simp only [if_pos h2, if_neg h1]
-        cases ordOut <;> simp
+        cases ordOut
+        all_goals simp
       · simp only [if_neg h2, if_neg h1]
         exact ih ordIn (start + 1) ordOut
 
