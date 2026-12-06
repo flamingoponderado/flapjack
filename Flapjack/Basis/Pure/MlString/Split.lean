@@ -61,6 +61,61 @@ noncomputable def tokensAux (f : HolChar → Bool) (s : MlString) (ss : List Hol
 noncomputable def tokens (f : HolChar → Bool) (s : MlString) : List MlString :=
   tokensAux f s [] 0 (strlen s)
 
+/-- Lean-only specification function for `tokensAux`, used by the port of
+    `TOKENS_eq_tokens_aux`. It walks the remaining characters exactly as
+    `tokensAux` walks its fuel, and returns the tokens as character lists. -/
+private def tokensAuxSpec (P : HolChar → Bool) (ss : List HolChar) :
+    List HolChar → List (List HolChar)
+  | [] => match ss with
+      | [] => []
+      | _ => [ss.reverse]
+  | y :: ys =>
+    if P y then
+      match ss with
+      | [] => tokensAuxSpec P [] ys
+      | _ => ss.reverse :: tokensAuxSpec P [] ys
+    else tokensAuxSpec P (y :: ss) ys
+
+/-- Lean-only helper for the port of `TOKENS_eq_tokens_aux`: mapping `explode`
+    over the fuel-driven `tokensAux` equals the specification function applied
+    to the dropped suffix, whenever the fuel matches the suffix length. -/
+private theorem tokensAux_spec (P : HolChar → Bool) (s : MlString) :
+    ∀ (ss : List HolChar) (len n : Nat), n + len = (explode s).length →
+      (tokensAux P s ss n len).map MlString.explode =
+        tokensAuxSpec P ss ((explode s).drop n) := by
+  intro ss len n
+  revert ss n
+  induction len with
+  | zero =>
+    intro ss n h
+    have hn : (explode s).length ≤ n := by omega
+    rw [List.drop_eq_nil_of_le hn]
+    cases ss with
+    | nil => simp only [tokensAux, tokensAuxSpec, List.map_nil]
+    | cons h t =>
+      simp only [tokensAux, tokensAuxSpec, List.map_cons, List.map_nil, explode_implode]
+  | succ len ih =>
+    intro ss n h
+    have hn : n < (explode s).length := by omega
+    have hnext : n + 1 + len = (explode s).length := by omega
+    have hsub : strsub s n = (explode s)[n] := holEl_eq_getElem n (explode s) hn
+    simp only [tokensAux, hsub, List.drop_eq_getElem_cons hn]
+    by_cases hf : P (explode s)[n]
+    · cases ss with
+      | nil =>
+        simp only [hf, if_true, tokensAuxSpec]
+        exact ih [] (n + 1) hnext
+      | cons h t =>
+        simp only [hf, if_true, tokensAuxSpec, List.map_cons, explode_implode]
+        rw [ih [] (n + 1) hnext]
+    · cases ss with
+      | nil =>
+        simp only [hf, Bool.false_eq_true, if_false, tokensAuxSpec]
+        exact ih [(explode s)[n]] (n + 1) hnext
+      | cons h t =>
+        simp only [hf, Bool.false_eq_true, if_false, tokensAuxSpec]
+        exact ih ((explode s)[n] :: h :: t) (n + 1) hnext
+
 /-- Concatenating the tokens drops the separator characters. -/
 private theorem tokensAux_concat (f : HolChar → Bool) (s : MlString) :
     ∀ (ss : List HolChar) (len n : Nat), n + len = strlen s →
