@@ -49,3 +49,8 @@ val _ = (print "ienv_unchanged_typed=";
 
 val _ = (print "check_dups_success_typed=";
   print_term (concl (DB.fetch "inferProps" "check_dups_success")); print "\n");
+
+val _ = (print "build_ctor_tenv_FOLDR_typed=";
+  print_term (concl (DB.fetch "inferProps" "build_ctor_tenv_FOLDR")); print "\n");
+val _ = (print "build_ctor_tenv_FOLDL_typed=";
+  print_term (concl (DB.fetch "inferProps" "build_ctor_tenv_FOLDL")); print "\n");

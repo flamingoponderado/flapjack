@@ -301,6 +301,18 @@
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with check_dups_success_typed (scripts/hol-probes/infer_generalise_typed_probe.out): the binders l, f, ls, s, r and s' keep HOL's order, with r : Unit because the M_success value type of check_dups is unit, and the statement is the same iff with s' = s and ALL_DISTINCT ls rendered as List.Nodup. No hypotheses are added and the types stay unrestricted. The proof inducts on ls exactly as HOL does; the executable duplicate checker is reached through the untagged helper checkDupsExec_success under a DecidableEq instance, which is how Flapjack renders HOL's unrestricted equality (the noncomputable checkDups wraps checkDupsExec at Classical.typeDecidableEq)."
  },
+ {
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml", "hol_name": "build_ctor_tenv_FOLDR",
+  "lean_path": "Flapjack/TypeSystemHOL/Declarations.lean", "lean_name": "buildCtorTenv_FOLDR",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with build_ctor_tenv_FOLDR_typed (scripts/hol-probes/infer_generalise_typed_probe.out): tenvT, tds and ids are bound in HOL's order with the same independent type variables alpha (tvs), beta (tn), gamma (ctor name), delta (type id) and the module type of the resulting namespace, and the LENGTH tds = LENGTH ids premise is the only hypothesis. The right-hand side is the same right fold of per-definition namespaces: MAP2 becomes List.zipWith, MAP (alist_to_ns o REVERSE) becomes the elementwise alistToNs (...).reverse applied after the zip, and FOLDR (C nsAppend) becomes List.foldr with the flipped append. The proof mirrors HOL's recInduct build_ctor_tenv_ind by induction on tds generalising ids."
+ },
+ {
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml", "hol_name": "build_ctor_tenv_FOLDL",
+  "lean_path": "Flapjack/TypeSystemHOL/Declarations.lean", "lean_name": "buildCtorTenv_FOLDL",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with build_ctor_tenv_FOLDL_typed (scripts/hol-probes/infer_generalise_typed_probe.out): same binders, premise and per-definition namespaces as build_ctor_tenv_FOLDR, with FOLDL nsAppend over the REVERSE of the mapped zipped list. The proof mirrors HOL: FOLDL_FOLDR_REVERSE is Lean's List.foldl_eq_foldr_reverse, after which the FOLDR statement applies."
+ },
 {
   "hol_path": "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml", "hol_name": "infer_type_subst_check_t_less",
   "lean_path": "Flapjack/Compiler/Inference/InferEComplete/SubstCheck.lean", "lean_name": "inferTypeSubstCheckTLess",
