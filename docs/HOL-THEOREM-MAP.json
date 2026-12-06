@@ -1524,6 +1524,15 @@
   },
 {
     "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+    "hol_name": "store_type_extension_trans",
+    "lean_path": "Flapjack/TypeSound/Basic.lean",
+    "lean_name": "storeTypeExtension_trans",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["s1", "s2", "s3"],
+    "reviewer": "Source comparison with the typed capture store_type_extension_trans_typed (scripts/hol-probes/type_sound_typed_probe.out): \u2200(s1 :\u03b1 |-> \u03b2) (s2 :\u03b1 |-> \u03b2) (s3 :\u03b1 |-> \u03b2). store_type_extension s1 s2 \u2227 store_type_extension s2 s3 \u21d2 store_type_extension s1 s3. The polymorphism, binder order s1, s2, s3 and the tagged `storeTypeExtension` are kept; HOL's single conjunction premise becomes two hypotheses h12 and h23. HOL witnesses the conclusion with `FUNION tenvS'' tenvS'` and rewrites by FUNION_ASSOC and FLOOKUP_FUNION; Lean uses the same witness `union s3' s2'`, the new untagged Flapjack lemma `union_assoc` (left-biased union associativity on the canonical carrier, proved by cases plus funext over the lookup functions, with the finite-support fields discharged by proof irrelevance) in place of FUNION_ASSOC, and the tagged `lookup_union` in place of FLOOKUP_FUNION. The disjointness side condition is discharged by the same case analysis as HOL's `every_case_tac`: if `s1.lookup l` is `none` the second disjunct holds; otherwise `hdisj12` forces `s2'.lookup l = none`, whence `s2.lookup l` is defined and `hdisj23` forces `s3'.lookup l = none`, so the union is undefined at `l`. All three binders are bare HolFiniteMapExact parameters, hence fmap_as_finite_support_parameters with the three same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_storeTypeExtension_trans_s1/_s2/_s3."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
     "hol_name": "type_all_env_extend",
     "lean_path": "Flapjack/TypeSound/Basic.lean",
     "lean_name": "typeAllEnv_extend",

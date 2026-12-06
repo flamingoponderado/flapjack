@@ -10,5 +10,6 @@ prim_canonical_values_thm_typed=(type_v (tvs :num) (ctMap :stamp |-> mlstring li
 store_type_extension_def_typed=∀(tenvS1 :α |-> β) (tenvS2 :α |-> β). store_type_extension tenvS1 tenvS2 ⇔ ∃(tenvS' :α |-> β). tenvS2 = tenvS' ⊌ tenvS1 ∧ ∀(l :α). FLOOKUP tenvS' l = (NONE :β option) ∨ FLOOKUP tenvS1 l = (NONE :β option)
 store_type_extension_refl_typed=∀(tenvS :α |-> β). store_type_extension tenvS tenvS
 store_type_extension_weakS_typed=∀(tenvS1 :α |-> β) (tenvS2 :α |-> β). store_type_extension tenvS1 tenvS2 ⇒ weakS tenvS2 tenvS1
+store_type_extension_trans_typed=∀(s1 :α |-> β) (s2 :α |-> β) (s3 :α |-> β). store_type_extension s1 s2 ∧ store_type_extension s2 s3 ⇒ store_type_extension s1 s3
 weakS_def_typed=∀(tenvS :α |-> β) (tenvS' :α |-> β). weakS tenvS tenvS' ⇔ tenvS' ⊑ tenvS
 type_all_env_extend_typed=type_all_env (ctMap :stamp |-> mlstring list # t list # num) (tenvS :num |-> store_t) (env1 :v sem_env) (tenv1 :type_env) ∧ type_all_env ctMap tenvS (env2 :v sem_env) (tenv2 :type_env) ⇒ type_all_env ctMap tenvS ((env1 +++ env2) :v sem_env) (extend_dec_tenv tenv1 tenv2)

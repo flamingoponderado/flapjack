@@ -34,5 +34,6 @@ val _ = emit "prim_canonical_values_thm_typed" "prim_canonical_values_thm";
 val _ = emit "store_type_extension_def_typed" "store_type_extension_def";
 val _ = emit "store_type_extension_refl_typed" "store_type_extension_refl";
 val _ = emit "store_type_extension_weakS_typed" "store_type_extension_weakS";
+val _ = emit "store_type_extension_trans_typed" "store_type_extension_trans";
 val _ = emitThy "weakS_def_typed" "weakening" "weakS_def";
 val _ = emit "type_all_env_extend_typed" "type_all_env_extend";

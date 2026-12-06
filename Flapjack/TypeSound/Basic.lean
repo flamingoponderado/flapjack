@@ -655,4 +655,78 @@ theorem storeTypeExtension_weakS {α β : Type} (tenvS1 : HolFiniteMapExact α �
     rw [hnone] at hlookup
     cases hlookup
 
+/-- Flapjack infrastructure for `store_type_extension_trans`: left-biased union is
+    associative on the canonical carrier. HOL's `FUNION_ASSOC` is not ported as a
+    separate declaration. -/
+theorem union_assoc {α β : Type} (a b c : HolFiniteMapExact α β) :
+    union (union a b) c = union a (union b c) := by
+  cases a with
+  | mk la fa =>
+    cases b with
+    | mk lb fb =>
+      cases c with
+      | mk lc fc =>
+        simp only [union]
+        congr 1
+        funext key
+        cases hla : la key with
+        | none =>
+          cases hlb : lb key with
+          | none => rfl
+          | some v => rfl
+        | some v => rfl
+
+/-- Canonical-map witness for the `store_type_extension_trans` first map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_storeTypeExtension_trans_s1 {α β : Type}
+    (s1 : HolFiniteMapExact α β) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup s1) s1.finiteSupport = s1 := by
+  cases s1
+  rfl
+
+/-- Canonical-map witness for the `store_type_extension_trans` second map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_storeTypeExtension_trans_s2 {α β : Type}
+    (s2 : HolFiniteMapExact α β) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup s2) s2.finiteSupport = s2 := by
+  cases s2
+  rfl
+
+/-- Canonical-map witness for the `store_type_extension_trans` third map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_storeTypeExtension_trans_s3 {α β : Type}
+    (s3 : HolFiniteMapExact α β) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup s3) s3.finiteSupport = s3 := by
+  cases s3
+  rfl
+
+/-- Original `store_type_extension_trans` (`typeSoundScript.sml:528`): store-type
+    extension is transitive. HOL states the two premises as one conjunction; Lean
+    keeps one hypothesis per conjunct, and uses the associativity of `union` in
+    place of HOL's `FUNION_ASSOC`. -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "store_type_extension_trans"
+  (fmap_as_finite_support_parameters := [s1, s2, s3])]
+theorem storeTypeExtension_trans {α β : Type} (s1 : HolFiniteMapExact α β)
+    (s2 : HolFiniteMapExact α β) (s3 : HolFiniteMapExact α β)
+    (h12 : storeTypeExtension s1 s2) (h23 : storeTypeExtension s2 s3) :
+    storeTypeExtension s1 s3 := by
+  obtain ⟨s2', hEq12, hdisj12⟩ := h12
+  obtain ⟨s3', hEq23, hdisj23⟩ := h23
+  refine ⟨union s3' s2', ?_, ?_⟩
+  · rw [hEq23, hEq12, union_assoc]
+  · intro l
+    cases h1 : s1.lookup l with
+    | none => exact Or.inr rfl
+    | some v =>
+      have hs2' : s2'.lookup l = none := by
+        rcases hdisj12 l with h | h
+        · exact h
+        · rw [h1] at h
+          cases h
+      have hs3' : s3'.lookup l = none := by
+        rcases hdisj23 l with h | h
+        · exact h
+        · rw [hEq12, lookup_union, hs2'] at h
+          rw [h1] at h
+          cases h
+      rw [lookup_union, hs3', hs2']
+      exact Or.inl rfl
+
 end Flapjack.TypeSound
