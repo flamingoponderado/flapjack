@@ -672,4 +672,187 @@ theorem typeE_weakening :
     fun tenv tenvE funs bindings tenv' tenvE' h hweak hweakE =>
       typeE_weakening_lem.2.2 tenv tenvE funs bindings h tenv' tenvE' hweak hweakE⟩
 
+/-- Local-environment weakening for a type-variable bind at a larger variable
+count: the source's `weak_tenvE_bind_tvar2` (weakeningScript.sml:113, local) supplies
+exactly this for a closed, well-formed environment, which is the shape used by
+`type_v_weakening`'s closure and recursion-closure rules. The increment is
+irrelevant in a zero-bound environment by `tveLookup_no_tvs`. -/
+private theorem weakTenvE_bindTvar_le (localEnv : TenvValExp) (tvs tvs' : Nat)
+    (hok : tenvValExpOk localEnv) (hclosed : numTvs localEnv = 0) (hle : tvs ≤ tvs') :
+    weakTenvE (bindTvar tvs' localEnv) (bindTvar tvs localEnv) := by
+  refine ⟨?_, ?_⟩
+  · by_cases h0 : tvs = 0
+    · subst h0
+      simp [bindTvar, hclosed]
+    · have h1 : tvs' ≠ 0 := by omega
+      simp only [bindTvar, if_neg h0, if_neg h1, numTvs]
+      omega
+  · intro n inc l t
+    by_cases h0 : tvs = 0
+    · subst h0
+      have hl : bindTvar 0 localEnv = localEnv := by simp [bindTvar]
+      rw [hl]
+      by_cases h1 : tvs' = 0
+      · subst h1
+        simp [bindTvar]
+      · simp only [bindTvar, if_neg h1, tveLookup]
+        rw [tveLookup_no_tvs inc l localEnv n t ⟨hok, hclosed⟩,
+          tveLookup_no_tvs (inc + tvs') l localEnv n t ⟨hok, hclosed⟩]
+    · have h1 : tvs' ≠ 0 := by omega
+      simp only [bindTvar, if_neg h0, if_neg h1, tveLookup]
+      rw [tveLookup_no_tvs (inc + tvs) l localEnv n t ⟨hok, hclosed⟩,
+        tveLookup_no_tvs (inc + tvs') l localEnv n t ⟨hok, hclosed⟩]
+
+/-- Original `type_v_weakening` (`weakeningScript.sml:431`): value typing is
+monotone in the constructor and store maps, provided the variable count is kept
+or generalised from zero. HOL's inner binders `ctMap'` and `tenvS'` shadow the
+outer specification maps, so Lean names the implementation maps `ctorsImpl` and
+`storeImpl`, which is alpha-equivalent. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "type_v_weakening"
+  (fmap_as_finite_support_parameters := [ctors, store, ctorsImpl, storeImpl])]
+theorem typeV_weakening :
+    ∀ (tvs : Nat)
+      (ctors : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+      (store : HolFiniteMapExact Nat StoreT) (v : Value) (t : SemanticT),
+      TypeV tvs ctors store v t →
+      ∀ (tvs' : Nat)
+        (ctorsImpl : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+        (storeImpl : HolFiniteMapExact Nat StoreT),
+        (tvs = 0 ∨ tvs = tvs') → weakCT ctorsImpl ctors → weakS storeImpl store →
+          TypeV tvs' ctorsImpl storeImpl v t := by
+  intro tvs ctors store v t typed
+  let P := fun (tvs : Nat) (ctors : CtorTypes) (store : StoreTypes) (v : Value) (t : SemanticT)
+    (_ : TypeV tvs ctors store v t) =>
+    ∀ (tvs' : Nat) (ctorsImpl : CtorTypes) (storeImpl : StoreTypes),
+      (tvs = 0 ∨ tvs = tvs') → weakCT ctorsImpl ctors → weakS storeImpl store →
+        TypeV tvs' ctorsImpl storeImpl v t
+  let Ps := fun (tvs : Nat) (ctors : CtorTypes) (store : StoreTypes) (vs : List Value)
+    (ts : List SemanticT) (_ : TypeVList tvs ctors store vs ts) =>
+    ∀ (tvs' : Nat) (ctorsImpl : CtorTypes) (storeImpl : StoreTypes),
+      (tvs = 0 ∨ tvs = tvs') → weakCT ctorsImpl ctors → weakS storeImpl store →
+        TypeVList tvs' ctorsImpl storeImpl vs ts
+  let Pe := fun (ctors : CtorTypes) (store : StoreTypes)
+    (values : Namespace MlString MlString Value)
+    (types : Namespace MlString MlString (Nat × SemanticT))
+    (_ : TypeVEnv ctors store values types) =>
+    ∀ (ctorsImpl : CtorTypes) (storeImpl : StoreTypes),
+      weakCT ctorsImpl ctors → weakS storeImpl store → TypeVEnv ctorsImpl storeImpl values types
+  refine TypeV.rec (motive_1 := P) (motive_2 := Ps) (motive_3 := Pe)
+    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ typed
+  all_goals dsimp only [P, Ps, Pe]
+  case refine_1 =>
+    intro tvs ctors store n tvs' ctors' store' hdisj hweakCT hweakS
+    exact .intLit tvs' ctors' store' n
+  case refine_2 =>
+    intro tvs ctors store c tvs' ctors' store' hdisj hweakCT hweakS
+    exact .charLit tvs' ctors' store' c
+  case refine_3 =>
+    intro tvs ctors store s tvs' ctors' store' hdisj hweakCT hweakS
+    exact .stringLit tvs' ctors' store' s
+  case refine_4 =>
+    intro tvs ctors store w tvs' ctors' store' hdisj hweakCT hweakS
+    exact .word8Lit tvs' ctors' store' w
+  case refine_5 =>
+    intro tvs ctors store w tvs' ctors' store' hdisj hweakCT hweakS
+    exact .word64Lit tvs' ctors' store' w
+  case refine_6 =>
+    intro tvs ctors store w tvs' ctors' store' hdisj hweakCT hweakS
+    exact .float64Lit tvs' ctors' store' w
+  case refine_7 =>
+    intro tvs ctors store vs ps sp args types id free arity values lookup ih tvs' ctI stI hd hwc hws
+    have hle : tvs ≤ tvs' := by rcases hd with h | h <;> omega
+    have free' : args.all (checkFreevars tvs' []) = true := by
+      rw [List.all_eq_true] at free ⊢
+      intro ty ht
+      exact checkFreevarsAdd tvs [] ty (free ty ht) tvs' hle
+    exact .constructor tvs' ctI stI vs ps sp args types id free' arity
+      (ih tvs' ctI stI hd hwc hws)
+      (weakCtMap_lookup ctors ctI ps (types, id) sp hwc lookup)
+  case refine_8 =>
+    intro tvs ctors store vs types values ih tvs' ctors' store' hdisj hweakCT hweakS
+    exact .tuple tvs' ctors' store' vs types (ih tvs' ctors' store' hdisj hweakCT hweakS)
+  case refine_9 =>
+    intro tvs ct st env tenv le nm bd t1 t2 ok lok z cons vals free bt ih tvs' ctI stI hd hwc hws
+    have hle : tvs ≤ tvs' := by rcases hd with h | h <;> omega
+    have cons' := typeTenvCtor_weakening ct tenv.c env.c ctI hwc cons
+    have vals' := ih ctI stI hwc hws
+    have free' : checkFreevars tvs' [] t1 = true := checkFreevarsAdd tvs [] t1 free tvs' hle
+    have envWeak : weakTenvE (.bindName nm 0 t1 (bindTvar tvs' le))
+        (.bindName nm 0 t1 (bindTvar tvs le)) :=
+      weakTenvE_bind (bindTvar tvs le) (bindTvar tvs' le) nm 0 t1
+        (weakTenvE_bindTvar_le le tvs tvs' lok z hle)
+    have bt' := typeE_weakening.1 tenv (.bindName nm 0 t1 (bindTvar tvs le))
+      bd t2 tenv (.bindName nm 0 t1 (bindTvar tvs' le)) bt
+      ⟨rfl, weakTenv_refl tenv ok.1⟩ envWeak
+    exact .closure tvs' ctI stI env tenv le nm bd t1 t2 ok lok z cons' vals' free' bt'
+  case refine_10 =>
+    intro tvs ct st ev funs nm ty tv le bs ok lok z cons vals tp lk nd m ih tvs' ctI stI hd hwc hws
+    have hle : tvs ≤ tvs' := by rcases hd with h | h <;> omega
+    have cons' := typeTenvCtor_weakening ct tv.c ev.c ctI hwc cons
+    have vals' := ih ctI stI hwc hws
+    have envWeak : weakTenvE (bindVarList 0 bs (bindTvar tvs' le))
+        (bindVarList 0 bs (bindTvar tvs le)) :=
+      weakTenvE_bind_var_list bs _ _ 0 (weakTenvE_bindTvar_le le tvs tvs' lok z hle)
+    have typed' := typeE_weakening.2.2 tv (bindVarList 0 bs (bindTvar tvs le))
+      funs bs tv (bindVarList 0 bs (bindTvar tvs' le)) tp
+      ⟨rfl, weakTenv_refl tv ok.1⟩ envWeak
+    exact .recclosure tvs' ctI stI ev funs nm ty tv le bs ok lok z cons' vals' typed' lk nd m
+  case refine_11 =>
+    intro tvs ctors store n t free lookup tvs' ctors' store' hdisj hweakCT hweakS
+    exact .reference tvs' ctors' store' n t free (hweakS n (.refT t) lookup)
+  case refine_12 =>
+    intro tvs ctors store n lookup tvs' ctors' store' hdisj hweakCT hweakS
+    exact .byteArray tvs' ctors' store' n (hweakS n .w8arrayT lookup)
+  case refine_13 =>
+    intro tvs ctors store n t free lookup tvs' ctors' store' hdisj hweakCT hweakS
+    exact .array tvs' ctors' store' n t free (hweakS n (.varrayT t) lookup)
+  case refine_14 =>
+    intro tvs ctors store vs t free values ih tvs' ctors' store' hdisj hweakCT hweakS
+    exact .vector tvs' ctors' store' vs t free
+      (fun v hv => ih v hv tvs' ctors' store' hdisj hweakCT hweakS)
+  case refine_15 =>
+    intro tvs ctors store tvs' ctors' store' hdisj hweakCT hweakS
+    exact .nil tvs' ctors' store'
+  case refine_16 =>
+    intro tvs ctors store v t vs ts head tail ihh iht tvs' ctors' store' hdisj hweakCT hweakS
+    exact .cons tvs' ctors' store' v t vs ts (ihh tvs' ctors' store' hdisj hweakCT hweakS)
+      (iht tvs' ctors' store' hdisj hweakCT hweakS)
+  case refine_17 =>
+    intro ct st vals tys fwd bwd fwdL fwdT fwdM bwdL bwdT bwdM ihf ihb ctI stI hc hs
+    exact .related ctI stI vals tys fwd bwd fwdL
+      (fun id v h => ihf id v h (fwd id v).1 ctI stI (Or.inr rfl) hc hs)
+      fwdM bwdL
+      (fun id entry h => ihb id entry h entry.1 ctI stI (Or.inr rfl) hc hs)
+      bwdM
+
+/-- Canonical-map codec witness for `type_v_weakening`'s specification ctor map. -/
+theorem holFmapAsFiniteSupportParamWitness_typeV_weakening_ctors
+    (ctors : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctors) ctors.finiteSupport = ctors := by
+  cases ctors
+  rfl
+
+/-- Canonical-map codec witness for `type_v_weakening`'s specification store map. -/
+theorem holFmapAsFiniteSupportParamWitness_typeV_weakening_store
+    (store : HolFiniteMapExact Nat StoreT) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup store) store.finiteSupport = store := by
+  cases store
+  rfl
+
+/-- Canonical-map codec witness for `type_v_weakening`'s implementation ctor map. -/
+theorem holFmapAsFiniteSupportParamWitness_typeV_weakening_ctorsImpl
+    (ctorsImpl : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctorsImpl) ctorsImpl.finiteSupport =
+      ctorsImpl := by
+  cases ctorsImpl
+  rfl
+
+/-- Canonical-map codec witness for `type_v_weakening`'s implementation store map. -/
+theorem holFmapAsFiniteSupportParamWitness_typeV_weakening_storeImpl
+    (storeImpl : HolFiniteMapExact Nat StoreT) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup storeImpl) storeImpl.finiteSupport =
+      storeImpl := by
+  cases storeImpl
+  rfl
+
 end Flapjack.TypeSysProps

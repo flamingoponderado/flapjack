@@ -1871,6 +1871,15 @@
     "statement_status": "reviewed_exact",
     "reviewer": "Source comparison with the typed capture type_e_weakening_typed (scripts/hol-probes/type_sound_typed_probe.out): all three conjuncts bind tenv, tenvE, the expression (or list, or function list with its bindings) and then tenv' and tenvE' up front, exactly as the source, and conclude the judgement at the weaker environments. HOL's single conjunction premise becomes three hypotheses (TypeE → weak → weakTenvE →) as the reviewed split form, which is why the signature sweep flags this row under A. The environments, expressions and types are constructor-for-constructor ports, so no representation qualifier applies. The proof projects the private mutual weakening lemma typeE_weakening_lem, mirroring the source's metis_tac."
   },
+  {
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "type_v_weakening",
+    "lean_path": "Flapjack/TypeSysProps/Weakening.lean",
+    "lean_name": "typeV_weakening",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["ctors", "store", "ctorsImpl", "storeImpl"],
+    "reviewer": "Source comparison with the typed capture type_v_weakening_typed (scripts/hol-probes/type_sound_typed_probe.out): tvs, ctMap, tenvS, v, t are bound first, then the derivation, then tvs', ctMap' and tenvS' with the conjunction premise (tvs = 0 or tvs = tvs') and weakCT ctMap' ctMap and weakS tenvS' tenvS. Lean keeps that binder order and splits the conjunction premise into three hypotheses as the reviewed form, which is why the signature sweep flags this row under A. HOL's inner binders ctMap' and tenvS' shadow the outer specification maps, so the Lean implementation maps are named ctorsImpl and storeImpl (alpha-equivalent). The four HOL finite-map binders are the canonical HolFiniteMapExact carriers, hence fmap_as_finite_support_parameters with the four codec witnesses; no other carrier differs."
+  },
 {
     "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
     "hol_name": "type_all_env_extend",

@@ -289,3 +289,13 @@ val _ = (print "type_e_weakening_typed=";
        (tenv':type_env) (tenvE':tenv_val_exp).
        type_funs tenv tenvE funs bindings /\ weak tenv' tenv /\ weak_tenvE tenvE' tenvE ==>
        type_funs tenv' tenvE' funs bindings)`); print "\n");
+
+(* Literal source replay of weakeningScript.sml:431. *)
+val _ = (print "type_v_weakening_typed=";
+  print_term (Parse.Term `
+    (!(tvs:num) (ctMap:stamp |-> mlstring list # t list # num) (tenvS:num |-> store_t)
+       (v:v) (t:t).
+       type_v tvs ctMap tenvS v t ==>
+       !(tvs':num) (ctMap':stamp |-> mlstring list # t list # num) (tenvS':num |-> store_t).
+         ((tvs = (0:num)) \/ (tvs = tvs')) /\ weakCT ctMap' ctMap /\ weakS tenvS' tenvS ==>
+         type_v tvs' ctMap' tenvS' v t)`); print "\n");
