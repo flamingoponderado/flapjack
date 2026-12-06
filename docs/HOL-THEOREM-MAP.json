@@ -1654,6 +1654,24 @@
     "reviewer": "Source comparison with the typed capture store_assign_type_sound_typed (scripts/hol-probes/type_sound_typed_probe.out): \u2200(ctMap :stamp |-> mlstring list # t list # num) (tenvS :num |-> store_t) (store :v store_v list) (sv :v store_v) (st :store_t) (l :num). type_s ctMap store tenvS \u2227 FLOOKUP tenvS l = SOME st \u2227 type_sv ctMap tenvS sv st \u21d2 \u2203(store' :v store_v list). store_assign l sv store = SOME store' \u2227 type_s ctMap store' tenvS. The binder order ctMap tenvS store sv st l and the three conjunct premises mapping to three hypotheses are preserved. store_assign is the tagged storeAssign (the do-block over store[n]?), type_s and type_sv the tagged typeS and typeSv, store_v_same_type the tagged storeValueSameType. The proof follows HOL's rw [store_assign_def, type_s_def, store_v_same_type_def]: the domain conjunct of typeS gives the old store value at l (with its typeSv via the pointwise conjunct), the same-shape fact comes from casing StoreT and the two store values against typeSv (only the refT/w8arrayT/varrayT shapes survive), and the resulting store is store.set l sv whose lookups agree with the old store off l and return sv at l. PROOF LENGTH: about 45 Lean proof lines against 30 HOL lines (about 1.5x). Sweep A flag (hol_conj = 2, lean_conj = 0): HOL states the three premises as one right-nested conjunction and Lean keeps one hypothesis per conjunct, the required mapping. Both binders are bare HolFiniteMapExact parameters, hence fmap_as_finite_support_parameters with the same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_storeAssign_type_sound_ctMap/_tenvS."
   },
 {
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "weakS_refl",
+    "lean_path": "Flapjack/TypeSound/Basic.lean",
+    "lean_name": "weakS_refl",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["tenvS"],
+    "reviewer": "Source comparison with the typed capture weakS_refl_typed (scripts/hol-probes/type_sound_typed_probe.out): \u2200(tenvS :\u03b1 |-> \u03b2). weakS tenvS tenvS, polymorphic in the map key and value types, which Lean keeps. HOL unfolds weakS and uses SUBMAP_refl; Lean uses the tagged submap_refl on the tagged weakS rendering (tenvS' SUBMAP tenvS becomes submap tenvS' tenvS). tenvS is a bare HolFiniteMapExact parameter, hence fmap_as_finite_support_parameters with the same-module roundtrip witness holFmapAsFiniteSupportParamWitness_weakS_refl_tenvS."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "weakS_bind",
+    "lean_path": "Flapjack/TypeSound/Basic.lean",
+    "lean_name": "weakS_bind",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["tenvS"],
+    "reviewer": "Source comparison with the typed capture weakS_bind_typed (scripts/hol-probes/type_sound_typed_probe.out): \u2200(l :\u03b1) (t :\u03b2) (tenvS :\u03b1 |-> \u03b2). FLOOKUP tenvS l = NONE \u21d2 weakS tenvS\u27e8l \u21a6 t\u27e9 tenvS, polymorphic in the key and value types, which Lean keeps. HOL's tenvS |+ (l,t) is the tagged HolFiniteMapExact.update, and FLOOKUP tenvS l = NONE is tenvS.lookup l = none. The BEq \u03b1 and LawfulBEq \u03b1 instances are the same rendering of HOL's type equality that the tagged update carries. HOL proves it by unfolding weakS, FLOOKUP_UPDATE and flookup_thm; Lean shows the original map is a submap of the update: at a key equal to l the original lookup is none (hypothesis h), and at any other key the update returns the original lookup. tenvS is a bare HolFiniteMapExact parameter, hence fmap_as_finite_support_parameters with the same-module roundtrip witness holFmapAsFiniteSupportParamWitness_weakS_bind_tenvS."
+  },
+{
     "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
     "hol_name": "type_all_env_extend",
     "lean_path": "Flapjack/TypeSound/Basic.lean",

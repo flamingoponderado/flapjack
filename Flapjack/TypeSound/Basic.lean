@@ -1442,6 +1442,46 @@ def weakS {α β : Type} (tenvS : HolFiniteMapExact α β)
     (tenvS' : HolFiniteMapExact α β) : Prop :=
   submap tenvS' tenvS
 
+/-- Canonical-map witness for the `weakS_refl` map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_weakS_refl_tenvS {α β : Type}
+    (tenvS : HolFiniteMapExact α β) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup tenvS) tenvS.finiteSupport = tenvS := by
+  cases tenvS
+  rfl
+
+/-- Original `weakS_refl` (`weakeningScript.sml:62`): the store-typing weakening is
+    reflexive. HOL unfolds `weakS` and uses `SUBMAP_refl`; Lean uses the tagged
+    `submap_refl`. The source is polymorphic in the map key and value types, which
+    Lean keeps. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "weakS_refl"
+  (fmap_as_finite_support_parameters := [tenvS])]
+theorem weakS_refl {α β : Type} (tenvS : HolFiniteMapExact α β) : weakS tenvS tenvS :=
+  submap_refl tenvS
+
+/-- Canonical-map witness for the `weakS_bind` map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_weakS_bind_tenvS {α β : Type}
+    (tenvS : HolFiniteMapExact α β) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup tenvS) tenvS.finiteSupport = tenvS := by
+  cases tenvS
+  rfl
+
+/-- Original `weakS_bind` (`weakeningScript.sml:68`): updating a store typing at an
+    undefined location weakens to the original. HOL's `tenvS |+ (l,t)` is the tagged
+    `update`; `FLOOKUP tenvS l = NONE` is `tenvS.lookup l = none`. The `BEq`/`LawfulBEq`
+    instances are the same rendering of HOL's type equality that the tagged `update`
+    carries, and the source's polymorphic key and value types are kept. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "weakS_bind"
+  (fmap_as_finite_support_parameters := [tenvS])]
+theorem weakS_bind {α β : Type} [BEq α] [LawfulBEq α] (l : α) (t : β)
+    (tenvS : HolFiniteMapExact α β) (h : tenvS.lookup l = none) :
+    weakS (tenvS.update (l, t)) tenvS := by
+  intro key value found
+  by_cases hk : l == key
+  · have hkey : l = key := beq_iff_eq.mp hk
+    rw [← hkey, h] at found
+    cases found
+  · simpa [HolFiniteMapExact.update, FUPDATE, hk] using found
+
 /-- Canonical-map witness for the `store_type_extension_weakS` first map parameter. -/
 theorem holFmapAsFiniteSupportParamWitness_storeTypeExtension_weakS_tenvS1 {α β : Type}
     (tenvS1 : HolFiniteMapExact α β) :
