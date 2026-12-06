@@ -1908,6 +1908,15 @@
     "reviewer": "Source comparison with the typed capture store_alloc_type_sound_typed (scripts/hol-probes/type_sound_typed_probe.out): ctMap, tenvS, store, sv and st are bound in that order, the three conjunctive premises become three Lean hypotheses, and the conclusion is the same existential store, extended store typing and fresh location with store_type_extension, store_alloc, type_s and FLOOKUP at the new location. HOL's existential binder tenvS' is renamed tenvSImpl because the existential witness-name check cannot match a prime-suffixed binder; the renaming is alpha-equivalent. The two parameter maps and the existential map use the canonical HolFiniteMapExact carrier, hence the parameter and existential qualifiers with their codec witnesses. The ctMap_ok premise is vacuous in the source proof and retained. No other carrier differs."
   },
   {
+    "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+    "hol_name": "opapp_type_sound",
+    "lean_path": "Flapjack/TypeSound/OpApp.lean",
+    "lean_name": "opapp_type_sound",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["ctMap", "tenvS"],
+    "reviewer": "Source comparison with the typed capture opapp_type_sound_typed (scripts/hol-probes/type_sound_typed_probe.out): ctMap, tenvS, vs, ts and t are bound in that order; the three-conjunct premise becomes three Lean hypotheses; the conclusion is the same four existentials env, e, tenv and tenvE with the same six conjuncts tenv_ok, tenv_val_exp_ok, num_tvs = 0, type_all_env ctMap tenvS env (tenv with v := add_tenvE tenvE tenv.v), type_e and do_opapp vs = SOME (env,e). HOL's type_op Opapp renders as typeOp .opapp, LIST_REL as List.Forall₂ over the tagged TypeV, add_tenvE as addTenvE. The two parameter maps use the canonical HolFiniteMapExact carrier, hence the parameter qualifier with its two codec witnesses. The proof mirrors HOL: type_op_cases then prim_canonical_values_thm, the closure case through nsAll2_nsBind and type_v_freevars, the recursive-closure case through type_funs_find_recfun, type_recfun_lookup, tenv_val_exp_ok_bvl_funs, type_recfun_env, build_rec_env_merge and nsAll2_nsBindList. No other carrier differs."
+  },
+  {
     "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
     "hol_name": "type_s_weakening",
     "lean_path": "Flapjack/TypeSysProps/Weakening.lean",

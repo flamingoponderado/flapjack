@@ -344,3 +344,5 @@ val _ = (print "store_alloc_type_sound_typed=";
          store_alloc sv store = (store', n) /\
          type_s ctMap store' tenvS' /\
          FLOOKUP tenvS' n = SOME st)`); print "\n");
+
+val _ = emit "opapp_type_sound_typed" "opapp_type_sound";
