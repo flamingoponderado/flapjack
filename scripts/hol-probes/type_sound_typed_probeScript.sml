@@ -26,4 +26,6 @@ val _ = emit "same_ctor_and_same_tid_typed" "same_ctor_and_same_tid";
 val _ = emit "type_v_list_to_v_typed" "type_v_list_to_v";
 val _ = emit "type_v_list_to_v_APPEND_typed" "type_v_list_to_v_APPEND";
 val _ = emit "prim_canonical_values_thm_typed" "prim_canonical_values_thm";
+val _ = emit "store_type_extension_def_typed" "store_type_extension_def";
+val _ = emit "store_type_extension_refl_typed" "store_type_extension_refl";
 val _ = emit "type_all_env_extend_typed" "type_all_env_extend";

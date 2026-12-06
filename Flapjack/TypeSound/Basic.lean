@@ -8,6 +8,7 @@ public import Flapjack.TypeSoundInvariants.ValueTyping
 public import Flapjack.TypeSysProps.TypingLists
 public import Flapjack.NamespaceProps.AppendStandard
 public import Flapjack.Pancake.Semantics.PanCommonProps.FiniteMapExact
+public import Flapjack.FiniteMap.UnionExact
 public import Mathlib.Data.List.Basic
 public import Mathlib.Data.List.Forall2
 public import Mathlib.Data.Set.Lattice
@@ -559,5 +560,52 @@ theorem typeAllEnv_extend
   · exact NamespaceHOL.nsAll2NsAppendStd
       (fun x v entry => TypeV entry.1 ctors store v entry.2)
       env1.v env2.v tenv1.v tenv2.v ⟨hv1, hv2⟩
+
+/-- Canonical-map witness for the `store_type_extension_def` first map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_storeTypeExtension_tenvS1 {α β : Type}
+    (tenvS1 : HolFiniteMapExact α β) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup tenvS1) tenvS1.finiteSupport = tenvS1 := by
+  cases tenvS1
+  rfl
+
+/-- Canonical-map witness for the `store_type_extension_def` second map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_storeTypeExtension_tenvS2 {α β : Type}
+    (tenvS2 : HolFiniteMapExact α β) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup tenvS2) tenvS2.finiteSupport = tenvS2 := by
+  cases tenvS2
+  rfl
+
+/-- Original `store_type_extension_def` (`typeSoundScript.sml:505`): the store typing
+    `tenvS2` extends `tenvS1` when it is a left-biased union with a map whose defined
+    keys are disjoint from `tenvS1`'s. HOL's `⊌` is the tagged `union` and `FLOOKUP`
+    is the carrier's `lookup`. -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "store_type_extension_def"
+  (fmap_as_finite_support_parameters := [tenvS1, tenvS2])]
+def storeTypeExtension {α β : Type} (tenvS1 : HolFiniteMapExact α β)
+    (tenvS2 : HolFiniteMapExact α β) : Prop :=
+  ∃ tenvS' : HolFiniteMapExact α β,
+    tenvS2 = union tenvS' tenvS1 ∧
+    ∀ l : α, tenvS'.lookup l = (none : Option β) ∨ tenvS1.lookup l = (none : Option β)
+
+/-- Canonical-map witness for the `store_type_extension_refl` map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_storeTypeExtension_refl_tenvS {α β : Type}
+    (tenvS : HolFiniteMapExact α β) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup tenvS) tenvS.finiteSupport = tenvS := by
+  cases tenvS
+  rfl
+
+/-- Original `store_type_extension_refl` (`typeSoundScript.sml:520`): every store
+    typing extends itself, witnessed by the empty map. -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "store_type_extension_refl"
+  (fmap_as_finite_support_parameters := [tenvS])]
+theorem storeTypeExtension_refl {α β : Type} (tenvS : HolFiniteMapExact α β) :
+    storeTypeExtension tenvS tenvS := by
+  refine ⟨empty, ?_, ?_⟩
+  · have hident : union empty tenvS = tenvS := by
+      cases tenvS
+      rfl
+    exact hident.symm
+  · intro l
+    exact Or.inl rfl
 
 end Flapjack.TypeSound

@@ -1488,6 +1488,24 @@
   },
 {
     "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+    "hol_name": "store_type_extension_def",
+    "lean_path": "Flapjack/TypeSound/Basic.lean",
+    "lean_name": "storeTypeExtension",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["tenvS1", "tenvS2"],
+    "reviewer": "Source comparison with the typed capture store_type_extension_def_typed (scripts/hol-probes/type_sound_typed_probe.out): \u2200(tenvS1 :\u03b1 |-> \u03b2) (tenvS2 :\u03b1 |-> \u03b2). store_type_extension tenvS1 tenvS2 \u21d4 \u2203(tenvS' :\u03b1 |-> \u03b2). tenvS2 = tenvS' \u228c tenvS1 \u2227 \u2200(l :\u03b1). FLOOKUP tenvS' l = (NONE :\u03b2 option) \u2228 FLOOKUP tenvS1 l = (NONE :\u03b2 option). HOL's declaration is polymorphic in the map key and value types; Lean keeps the same polymorphism with implicit {\u03b1 \u03b2 : Type} and the same binder order tenvS1, tenvS2. HOL's \u228c (FUNION) is the tagged `union` and FLOOKUP is the carrier's `lookup`, with the explicit `(NONE :\u03b2 option)` ascription written `(none : Option \u03b2)`. The existential tenvS' is a canonical HolFiniteMapExact binder of the same type. Both explicit map parameters are bare HolFiniteMapExact binders, hence fmap_as_finite_support_parameters with the two same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_storeTypeExtension_tenvS1 and _tenvS2."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+    "hol_name": "store_type_extension_refl",
+    "lean_path": "Flapjack/TypeSound/Basic.lean",
+    "lean_name": "storeTypeExtension_refl",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["tenvS"],
+    "reviewer": "Source comparison with the typed capture store_type_extension_refl_typed (scripts/hol-probes/type_sound_typed_probe.out): \u2200(tenvS :\u03b1 |-> \u03b2). store_type_extension tenvS tenvS. The polymorphism and the single binder are kept. HOL proves it with qexists_tac `FEMPTY`; Lean uses the same witness, the tagged `empty`, and the identity `union empty tenvS = tenvS` (a Flapjack-only structural fact proved by cases and rfl), with the disjointness side condition discharged by `Or.inl rfl`. The binder is a bare HolFiniteMapExact parameter, hence fmap_as_finite_support_parameters with the same-module roundtrip witness holFmapAsFiniteSupportParamWitness_storeTypeExtension_refl_tenvS."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
     "hol_name": "type_all_env_extend",
     "lean_path": "Flapjack/TypeSound/Basic.lean",
     "lean_name": "typeAllEnv_extend",
