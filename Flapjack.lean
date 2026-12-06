@@ -4328,6 +4328,7 @@ import Flapjack.TypeSoundInvariants
 import Flapjack.TypeSoundInvariants.CtorMap
 import Flapjack.TypeSoundInvariants.ValueTyping
 import Flapjack.TypeSound.Basic
+import Flapjack.TypeSound.StoreAlloc
 import Flapjack.Compiler.Inference.TypeDCanon
 import Flapjack.Compiler.Inference.TypeDCanon.Bijection
 import Flapjack.Compiler.Inference.TypeDCanon.LocalEnv

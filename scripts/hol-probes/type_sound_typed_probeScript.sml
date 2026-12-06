@@ -332,3 +332,15 @@ val _ = (print "type_d_weakening_typed=";
        type_ds check tenv d decls tenv' ==>
        !(tenv'':type_env). check = F /\ tenv_ok tenv'' /\ weak tenv'' tenv ==>
        type_ds check tenv'' d decls tenv')`); print "\n");
+
+(* Literal source replay of typeSoundScript.sml:576. *)
+val _ = (print "store_alloc_type_sound_typed=";
+  print_term (Parse.Term `
+    (!(ctMap:stamp |-> mlstring list # t list # num) (tenvS:num |-> store_t)
+       (store:v store_v list) (sv:v store_v) (st:store_t).
+       ctMap_ok ctMap /\ type_s ctMap store tenvS /\ type_sv ctMap tenvS sv st ==>
+       ?(store':v store_v list) (tenvS':num |-> store_t) (n:num).
+         store_type_extension tenvS tenvS' /\
+         store_alloc sv store = (store', n) /\
+         type_s ctMap store' tenvS' /\
+         FLOOKUP tenvS' n = SOME st)`); print "\n");
