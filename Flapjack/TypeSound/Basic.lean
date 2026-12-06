@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.SemanticPrimitivesHOL.Operations
 public import Flapjack.SemanticPrimitivesHOL.Control
 public import Flapjack.TypeSystemHOL.Environments
 public import Flapjack.AstHOL
@@ -72,6 +73,26 @@ theorem v_unchanged {α : Type} (tenv : TypeEnv) (_x : α) :
 theorem checkDupCtors_thm (tvs : List MlString) (tn : MlString)
     (condefs : List (MlString × List AstT)) :
     checkDupCtors (tvs, tn, condefs) = decide (condefs.map Prod.fst).Nodup := rfl
+
+/-- Original `do_eq_Boolv` (`typeSoundScript.sml:673`): comparing two boolean
+    values yields their equality. HOL's `Eq_val (b = b')` has a Bool-valued
+    `=`, rendered as `decide (b = b')`. -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "do_eq_Boolv"]
+theorem doEq_Boolv (b b' : Bool) :
+    doEq (boolValue b) (boolValue b') = .val (decide (b = b')) := by
+  cases b with
+  | true =>
+    cases b' with
+    | true => simp [doEq, doEqList, boolValue]
+    | false =>
+      simp [doEq, boolValue, ofString]
+      decide
+  | false =>
+    cases b' with
+    | true =>
+      simp [doEq, boolValue, ofString]
+      decide
+    | false => simp [doEq, doEqList, boolValue]
 
 /-- Canonical-map witness for the `type_all_env_extend` constructor-map parameter. -/
 theorem holFmapAsFiniteSupportParamWitness_typeAllEnv_extend_ctors

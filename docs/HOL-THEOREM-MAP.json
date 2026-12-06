@@ -1445,6 +1445,14 @@
   },
 {
     "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+    "hol_name": "do_eq_Boolv",
+    "lean_path": "Flapjack/TypeSound/Basic.lean",
+    "lean_name": "doEq_Boolv",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture do_eq_Boolv_typed (scripts/hol-probes/type_sound_typed_probe.out): do_eq (Boolv (b :bool)) (Boolv (b' :bool)) = Eq_val (b ⇔ b'). HOL prints its Bool-valued `=` as ⇔; Lean writes `doEq (boolValue b) (boolValue b') = .val (decide (b = b'))`, where `boolValue` renders `Boolv` and `EqResult.val` renders `Eq_val`, with the Bool-valued equality rendered as `decide`. Binder order b, b' is kept. HOL proves it by Cases_on twice plus gvs; Lean splits the same two cases explicitly, with the cross cases needing `Basis.Pure.MlString.ofString` unfolded so the `True`/`False` constructor names are decided."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
     "hol_name": "type_all_env_extend",
     "lean_path": "Flapjack/TypeSound/Basic.lean",
     "lean_name": "typeAllEnv_extend",

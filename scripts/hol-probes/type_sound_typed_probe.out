@@ -2,4 +2,5 @@ list_rel_flat_typed=∀(R :α -> β -> bool) (l1 :α list list) (l2 :β list lis
 disjoint_image_typed=∀(s1 :α -> bool) (s2 :α -> bool) (f :α -> β). DISJOINT (IMAGE f s1) (IMAGE f s2) ⇒ DISJOINT s1 s2
 v_unchanged_typed=∀(tenv :type_env) (x :α). tenv with v := tenv.v = tenv
 check_dup_ctors_thm_typed=check_dup_ctors ((tvs :mlstring list),(tn :mlstring),(condefs :(mlstring # ast_t list) list)) ⇔ ALL_DISTINCT (MAP (FST :mlstring # ast_t list -> mlstring) condefs)
+do_eq_Boolv_typed=do_eq (Boolv (b :bool)) (Boolv (b' :bool)) = Eq_val (b ⇔ b')
 type_all_env_extend_typed=type_all_env (ctMap :stamp |-> mlstring list # t list # num) (tenvS :num |-> store_t) (env1 :v sem_env) (tenv1 :type_env) ∧ type_all_env ctMap tenvS (env2 :v sem_env) (tenv2 :type_env) ⇒ type_all_env ctMap tenvS ((env1 +++ env2) :v sem_env) (extend_dec_tenv tenv1 tenv2)
