@@ -272,3 +272,20 @@ val _ = (print "type_p_weakening_typed=";
        type_ps tvs tenv ps ts bindings ==>
        !(tenv':type_env) (tvs':num). tvs' >= tvs /\ weak tenv' tenv ==>
          type_ps tvs' tenv' ps ts bindings)`); print "\n");
+
+(* Literal source replay of weakeningScript.sml:316. *)
+val _ = (print "type_e_weakening_typed=";
+  print_term (Parse.Term `
+    (!(tenv:type_env) (tenvE:tenv_val_exp) (e:exp) (t:t)
+       (tenv':type_env) (tenvE':tenv_val_exp).
+       type_e tenv tenvE e t /\ weak tenv' tenv /\ weak_tenvE tenvE' tenvE ==>
+       type_e tenv' tenvE' e t) /\
+    (!(tenv:type_env) (tenvE:tenv_val_exp) (es:exp list) (ts:t list)
+       (tenv':type_env) (tenvE':tenv_val_exp).
+       type_es tenv tenvE es ts /\ weak tenv' tenv /\ weak_tenvE tenvE' tenvE ==>
+       type_es tenv' tenvE' es ts) /\
+    (!(tenv:type_env) (tenvE:tenv_val_exp)
+       (funs:(mlstring # mlstring # exp) list) (bindings:(mlstring # t) list)
+       (tenv':type_env) (tenvE':tenv_val_exp).
+       type_funs tenv tenvE funs bindings /\ weak tenv' tenv /\ weak_tenvE tenvE' tenvE ==>
+       type_funs tenv' tenvE' funs bindings)`); print "\n");

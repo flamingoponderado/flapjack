@@ -10,6 +10,8 @@ public import Flapjack.FiniteMap.UnionExact
 public import Flapjack.FiniteMap.SubmapExact
 public import Flapjack.Pancake.Semantics.PanCommonProps.FiniteMapExact
 public import Flapjack.TypeSystemHOL.Patterns
+public import Flapjack.TypeSystemHOL.Expressions
+public import Flapjack.TypeSysProps.TenvValExp
 
 @[expose] public section
 
@@ -422,5 +424,252 @@ theorem typeP_weakening :
           TypePs tvs' tenvImpl ps ts bindings) :=
   ⟨fun tvs tenv p t bindings h => typeP_weakening_P tvs tenv p t bindings h,
     fun tvs tenv ps ts bindings h => typeP_weakening_Ps tvs tenv ps ts bindings h⟩
+
+/-- Original `type_e_weakening_lem` (`weakeningScript.sml:222`, local): expression,
+expression-list and function typing are monotone in the constructor environment
+(weaker) and in the local environment (weaker). The source proves this by
+`ho_match_mp_tac type_e_ind`; Lean recurses over the mutual block `TypeE`,
+`TypeEs`, `TypeFuns`, `TypeBranches` with one motive per family. The pattern
+premise of the branch rules is discharged by `typeP_weakening`, and every
+environment-sensitive premise (`checkFreevars`, `lookup_var`, constructor
+lookup) is transported with the ported weakening lemmas. -/
+private theorem typeE_weakening_lem :
+    (∀ (tenv : TypeEnv) (tenvE : TenvValExp) (e : AstHOL.Exp) (t : SemanticT),
+        TypeE tenv tenvE e t →
+        ∀ (tenv' : TypeEnv) (tenvE' : TenvValExp), weak tenv' tenv → weakTenvE tenvE' tenvE →
+          TypeE tenv' tenvE' e t) ∧
+    (∀ (tenv : TypeEnv) (tenvE : TenvValExp) (es : List AstHOL.Exp) (ts : List SemanticT),
+        TypeEs tenv tenvE es ts →
+        ∀ (tenv' : TypeEnv) (tenvE' : TenvValExp), weak tenv' tenv → weakTenvE tenvE' tenvE →
+          TypeEs tenv' tenvE' es ts) ∧
+    (∀ (tenv : TypeEnv) (tenvE : TenvValExp)
+        (funs : List (MlString × MlString × AstHOL.Exp)) (bindings : List (MlString × SemanticT)),
+        TypeFuns tenv tenvE funs bindings →
+        ∀ (tenv' : TypeEnv) (tenvE' : TenvValExp), weak tenv' tenv → weakTenvE tenvE' tenvE →
+          TypeFuns tenv' tenvE' funs bindings) := by
+  refine ⟨?_, ?_, ?_⟩
+  all_goals
+    intro tenv tenvE e t typed
+    let P := fun (tenvE : TenvValExp) (e : AstHOL.Exp) (t : SemanticT)
+      (_ : TypeE tenv tenvE e t) =>
+      ∀ (tenv' : TypeEnv) (tenvE' : TenvValExp), weak tenv' tenv → weakTenvE tenvE' tenvE →
+        TypeE tenv' tenvE' e t
+    let Ps := fun (tenvE : TenvValExp) (es : List AstHOL.Exp) (ts : List SemanticT)
+      (_ : TypeEs tenv tenvE es ts) =>
+      ∀ (tenv' : TypeEnv) (tenvE' : TenvValExp), weak tenv' tenv → weakTenvE tenvE' tenvE →
+        TypeEs tenv' tenvE' es ts
+    let Pf := fun (tenvE : TenvValExp) (funs : List (MlString × MlString × AstHOL.Exp))
+      (bindings : List (MlString × SemanticT)) (_ : TypeFuns tenv tenvE funs bindings) =>
+      ∀ (tenv' : TypeEnv) (tenvE' : TenvValExp), weak tenv' tenv → weakTenvE tenvE' tenvE →
+        TypeFuns tenv' tenvE' funs bindings
+    let Pb := fun (tenvE : TenvValExp) (input output : SemanticT)
+      (clauses : List (AstHOL.Pat × AstHOL.Exp))
+      (_ : TypeBranches tenv tenvE input output clauses) =>
+      ∀ (tenv' : TypeEnv) (tenvE' : TenvValExp), weak tenv' tenv → weakTenvE tenvE' tenvE →
+        TypeBranches tenv' tenvE' input output clauses
+    first
+    | refine TypeE.rec (motive_1 := P) (motive_2 := Ps) (motive_3 := Pf) (motive_4 := Pb)
+        ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ typed
+    | refine TypeEs.rec (motive_1 := P) (motive_2 := Ps) (motive_3 := Pf) (motive_4 := Pb)
+        ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ typed
+    | refine TypeFuns.rec (motive_1 := P) (motive_2 := Ps) (motive_3 := Pf) (motive_4 := Pb)
+        ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ typed
+    all_goals dsimp only [P, Ps, Pf, Pb]
+    case refine_1 =>
+      intro localEnv n tenv' tenvE' hweak hweakE
+      exact .intLit tenv' tenvE' n
+    case refine_2 =>
+      intro localEnv c tenv' tenvE' hweak hweakE
+      exact .charLit tenv' tenvE' c
+    case refine_3 =>
+      intro localEnv s tenv' tenvE' hweak hweakE
+      exact .stringLit tenv' tenvE' s
+    case refine_4 =>
+      intro localEnv w tenv' tenvE' hweak hweakE
+      exact .word8Lit tenv' tenvE' w
+    case refine_5 =>
+      intro localEnv w tenv' tenvE' hweak hweakE
+      exact .word64Lit tenv' tenvE' w
+    case refine_6 =>
+      intro localEnv w tenv' tenvE' hweak hweakE
+      exact .float64Lit tenv' tenvE' w
+    case refine_7 =>
+      intro localEnv e t free h ih tenv' tenvE' hweak hweakE
+      exact .raise tenv' tenvE' e t (weakTenvE_freevars localEnv tenvE' [] t hweakE free)
+        (ih tenv' tenvE' hweak hweakE)
+    case refine_8 =>
+      intro localEnv e clauses t h nonempty hb ih ihb tenv' tenvE' hweak hweakE
+      exact .handle tenv' tenvE' e clauses t (ih tenv' tenvE' hweak hweakE) nonempty
+        (ihb tenv' tenvE' hweak hweakE)
+    case refine_9 =>
+      intro localEnv name es params id args types free arity h lookup ih tenv' tenvE' hweak hweakE
+      have free' : args.all (checkFreevars (numTvs tenvE') []) = true := by
+        rw [List.all_eq_true] at free ⊢
+        intro ty ht
+        exact checkFreevarsAdd (numTvs localEnv) [] ty (free ty ht) (numTvs tenvE') hweakE.1
+      exact .constructor tenv' tenvE' name es params id args types free' arity
+        (ih tenv' tenvE' hweak hweakE)
+        (eLookupC_weak name tenv tenv' params types id hweak.2 lookup)
+    case refine_10 =>
+      intro localEnv es types h ih tenv' tenvE' hweak hweakE
+      exact .tuple tenv' tenvE' es types (ih tenv' tenvE' hweak hweakE)
+    case refine_11 =>
+      intro localEnv name t args tvs arity free lookup tenv' tenvE' hweak hweakE
+      have free' : args.all (checkFreevars (numTvs tenvE') []) = true := by
+        rw [List.all_eq_true] at free ⊢
+        intro ty ht
+        exact checkFreevarsAdd (numTvs localEnv) [] ty (free ty ht) (numTvs tenvE') hweakE.1
+      cases hlv : lookupVarE name localEnv with
+      | some val =>
+        obtain ⟨tvs0, t0⟩ := val
+        have hsame : (tvs0, t0) = (tvs, t) := by
+          simpa [lookupVar, hlv] using lookup
+        obtain ⟨rfl, rfl⟩ := hsame
+        have hlv' : lookupVarE name tenvE' = some (tvs, t) := by
+          cases name with
+          | short n =>
+            have h0 : tveLookup n 0 localEnv = some (tvs, t) := by
+              simpa [lookupVarE] using hlv
+            simpa [lookupVarE] using (hweakE.2 n 0 tvs t).mp h0
+          | long m n => simp [lookupVarE] at hlv
+        have hfind' : lookupVar name tenvE' tenv' = some (tvs, t) := by
+          simp [lookupVar, hlv']
+        exact .var tenv' tenvE' name t args tvs arity free' hfind'
+      | none =>
+        have hspec : nsLookup tenv.v name = some (tvs, t) := by
+          simpa [lookupVar, hlv] using lookup
+        have hlv' : lookupVarE name tenvE' = none := by
+          cases name with
+          | long m n => simp [lookupVarE]
+          | short n =>
+            have h0 : tveLookup n 0 localEnv = none := by
+              simpa [lookupVarE] using hlv
+            cases h1 : tveLookup n 0 tenvE' with
+            | none => simp [lookupVarE, h1]
+            | some v =>
+              obtain ⟨tvs1, t1⟩ := v
+              have h2 : tveLookup n 0 localEnv = some (tvs1, t1) :=
+                (hweakE.2 n 0 tvs1 t1).mpr h1
+              rw [h0] at h2
+              exact absurd h2 (by simp)
+        obtain ⟨tvs', t', hfind, hinst⟩ := eLookupV_weak name tenv tenv' tvs t hweak.2 hspec
+        obtain ⟨subst, hlen, hclosed, hall, hsub⟩ := hinst
+        have hfind' : lookupVar name tenvE' tenv' = some (tvs', t') := by
+          simp [lookupVar, hlv', hfind]
+        have hlen' : tvs' = (subst.map (deBruijnSubst 0 args)).length := by
+          simp [hlen]
+        have hfree'' : (subst.map (deBruijnSubst 0 args)).all
+            (checkFreevars (numTvs tenvE') []) = true := by
+          rw [List.all_eq_true] at hall ⊢
+          intro s hs
+          obtain ⟨s0, hs0, rfl⟩ := List.mem_map.1 hs
+          have hspec0 : checkFreevars args.length [] s0 = true := by
+            rw [← arity]
+            exact hall s0 hs0
+          exact deBruijnSubstCheckFreevars2 (numTvs tenvE') [] s0 args () () ⟨hspec0, free'⟩
+        have hty : deBruijnSubst 0 (subst.map (deBruijnSubst 0 args)) t' =
+            deBruijnSubst 0 args t := by
+          have h2 := (deBruijnSubst2 (α := Unit) (β := Unit)).1 t' 0 subst args ()
+            (hlen ▸ hclosed)
+          rw [deBruijnInc_zero.2 args 0, hsub] at h2
+          exact h2.symm
+        exact hty ▸ .var tenv' tenvE' name t' (subst.map (deBruijnSubst 0 args)) tvs'
+          hlen' hfree'' hfind'
+    case refine_12 =>
+      intro localEnv name body t₁ t₂ free h ih tenv' tenvE' hweak hweakE
+      exact .fn tenv' tenvE' name body t₁ t₂
+        (weakTenvE_freevars localEnv tenvE' [] t₁ hweakE free)
+        (ih tenv' (.bindName name 0 t₁ tenvE') hweak
+          (weakTenvE_bind localEnv tenvE' name 0 t₁ hweakE))
+    case refine_13 =>
+      intro localEnv op es ts t h operator free ih tenv' tenvE' hweak hweakE
+      exact .app tenv' tenvE' op es ts t (ih tenv' tenvE' hweak hweakE) operator
+        (weakTenvE_freevars localEnv tenvE' [] t hweakE free)
+    case refine_14 =>
+      intro localEnv op e₁ e₂ h1 h2 ih1 ih2 tenv' tenvE' hweak hweakE
+      exact .log tenv' tenvE' op e₁ e₂ (ih1 tenv' tenvE' hweak hweakE)
+        (ih2 tenv' tenvE' hweak hweakE)
+    case refine_15 =>
+      intro localEnv guard yes no t h1 h2 h3 ih1 ih2 ih3 tenv' tenvE' hweak hweakE
+      exact .if_ tenv' tenvE' guard yes no t (ih1 tenv' tenvE' hweak hweakE)
+        (ih2 tenv' tenvE' hweak hweakE) (ih3 tenv' tenvE' hweak hweakE)
+    case refine_16 =>
+      intro localEnv e clauses t₁ t₂ h nonempty hb ih ihb tenv' tenvE' hweak hweakE
+      exact .match_ tenv' tenvE' e clauses t₁ t₂ (ih tenv' tenvE' hweak hweakE) nonempty
+        (ihb tenv' tenvE' hweak hweakE)
+    case refine_17 =>
+      intro localEnv name e₁ e₂ t₁ t₂ hv hb ihv ihb tenv' tenvE' hweak hweakE
+      exact .let_ tenv' tenvE' name e₁ e₂ t₁ t₂ (ihv tenv' tenvE' hweak hweakE)
+        (ihb tenv' (optBindName name 0 t₁ tenvE') hweak
+          (weakTenvE_opt_bind localEnv tenvE' name 0 t₁ hweakE))
+    case refine_18 =>
+      intro localEnv funs e t bindings hf hb ihf ihb tenv' tenvE' hweak hweakE
+      exact .letrec tenv' tenvE' funs e t bindings
+        (ihf tenv' (bindVarList 0 bindings tenvE') hweak
+          (weakTenvE_bind_var_list bindings localEnv tenvE' 0 hweakE))
+        (ihb tenv' (bindVarList 0 bindings tenvE') hweak
+          (weakTenvE_bind_var_list bindings localEnv tenvE' 0 hweakE))
+    case refine_19 =>
+      intro localEnv e t free names h ih tenv' tenvE' hweak hweakE
+      have names' : checkTypeNames tenv'.t t = true := by rwa [hweak.1]
+      have ih' := ih tenv' tenvE' hweak hweakE
+      rw [← hweak.1] at ih'
+      have step := TypeE.annotation tenv' tenvE' e t free names' ih'
+      rwa [hweak.1] at step
+    case refine_20 =>
+      intro localEnv e loc t h ih tenv' tenvE' hweak hweakE
+      exact .location tenv' tenvE' e loc t (ih tenv' tenvE' hweak hweakE)
+    case refine_21 =>
+      intro localEnv tenv' tenvE' hweak hweakE
+      exact .nil tenv' tenvE'
+    case refine_22 =>
+      intro localEnv e es t ts hh ht ihh iht tenv' tenvE' hweak hweakE
+      exact .cons tenv' tenvE' e es t ts (ihh tenv' tenvE' hweak hweakE)
+        (iht tenv' tenvE' hweak hweakE)
+    case refine_23 =>
+      intro localEnv tenv' tenvE' hweak hweakE
+      exact .nil tenv' tenvE'
+    case refine_24 =>
+      intro localEnv name arg body funs bs t₁ t₂ free h ht unique ih iht tenv' tenvE' hweak hweakE
+      exact .cons tenv' tenvE' name arg body funs bs t₁ t₂
+        (weakTenvE_freevars localEnv tenvE' [] (.app [t₁, t₂] 4) hweakE free)
+        (ih tenv' (.bindName arg 0 t₁ tenvE') hweak
+          (weakTenvE_bind localEnv tenvE' arg 0 t₁ hweakE))
+        (iht tenv' tenvE' hweak hweakE) unique
+    case refine_25 =>
+      intro localEnv input output tenv' tenvE' hweak hweakE
+      exact .nil tenv' tenvE' input output
+    case refine_26 =>
+      intro localEnv input output p body rest bs nd pattern h ht ih iht tenv' tenvE' hweak hweakE
+      have pattern' := typeP_weakening.1 (numTvs localEnv) tenv p input bs pattern
+        tenv' (numTvs tenvE') hweakE.1 hweak
+      exact .cons tenv' tenvE' input output p body rest bs nd pattern'
+        (ih tenv' (bindVarList 0 bs tenvE') hweak
+          (weakTenvE_bind_var_list bs localEnv tenvE' 0 hweakE))
+        (iht tenv' tenvE' hweak hweakE)
+
+/-- HOL `type_e_weakening`: the weakening monotonicity of the three typing
+judgements, stated with all environments quantified up front. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "type_e_weakening"]
+theorem typeE_weakening :
+    (∀ (tenv : TypeEnv) (tenvE : TenvValExp) (e : AstHOL.Exp) (t : SemanticT)
+        (tenv' : TypeEnv) (tenvE' : TenvValExp),
+        TypeE tenv tenvE e t → weak tenv' tenv → weakTenvE tenvE' tenvE →
+          TypeE tenv' tenvE' e t) ∧
+    (∀ (tenv : TypeEnv) (tenvE : TenvValExp) (es : List AstHOL.Exp) (ts : List SemanticT)
+        (tenv' : TypeEnv) (tenvE' : TenvValExp),
+        TypeEs tenv tenvE es ts → weak tenv' tenv → weakTenvE tenvE' tenvE →
+          TypeEs tenv' tenvE' es ts) ∧
+    (∀ (tenv : TypeEnv) (tenvE : TenvValExp)
+        (funs : List (MlString × MlString × AstHOL.Exp)) (bindings : List (MlString × SemanticT))
+        (tenv' : TypeEnv) (tenvE' : TenvValExp),
+        TypeFuns tenv tenvE funs bindings → weak tenv' tenv → weakTenvE tenvE' tenvE →
+          TypeFuns tenv' tenvE' funs bindings) :=
+  ⟨fun tenv tenvE e t tenv' tenvE' h hweak hweakE =>
+      typeE_weakening_lem.1 tenv tenvE e t h tenv' tenvE' hweak hweakE,
+    fun tenv tenvE es ts tenv' tenvE' h hweak hweakE =>
+      typeE_weakening_lem.2.1 tenv tenvE es ts h tenv' tenvE' hweak hweakE,
+    fun tenv tenvE funs bindings tenv' tenvE' h hweak hweakE =>
+      typeE_weakening_lem.2.2 tenv tenvE funs bindings h tenv' tenvE' hweak hweakE⟩
 
 end Flapjack.TypeSysProps
