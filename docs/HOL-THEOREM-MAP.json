@@ -1672,6 +1672,22 @@
     "reviewer": "Source comparison with the typed capture weakS_bind_typed (scripts/hol-probes/type_sound_typed_probe.out): \u2200(l :\u03b1) (t :\u03b2) (tenvS :\u03b1 |-> \u03b2). FLOOKUP tenvS l = NONE \u21d2 weakS tenvS\u27e8l \u21a6 t\u27e9 tenvS, polymorphic in the key and value types, which Lean keeps. HOL's tenvS |+ (l,t) is the tagged HolFiniteMapExact.update, and FLOOKUP tenvS l = NONE is tenvS.lookup l = none. The BEq \u03b1 and LawfulBEq \u03b1 instances are the same rendering of HOL's type equality that the tagged update carries. HOL proves it by unfolding weakS, FLOOKUP_UPDATE and flookup_thm; Lean shows the original map is a submap of the update: at a key equal to l the original lookup is none (hypothesis h), and at any other key the update returns the original lookup. tenvS is a bare HolFiniteMapExact parameter, hence fmap_as_finite_support_parameters with the same-module roundtrip witness holFmapAsFiniteSupportParamWitness_weakS_bind_tenvS."
   },
 {
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "weak_tenvE_def",
+    "lean_path": "Flapjack/TypeSysProps/TenvValExp.lean",
+    "lean_name": "weakTenvE",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture weak_tenvE_def_typed (scripts/hol-probes/type_sound_typed_probe.out): \u2200(tenv :tenv_val_exp) (tenv' :tenv_val_exp). weak_tenvE tenv tenv' \u21d4 num_tvs tenv \u2265 num_tvs tenv' \u2227 \u2200(n :mlstring) (inc :num) (tvs :num) (t :t). tveLookup n inc tenv' = SOME (tvs,t) \u21d4 tveLookup n inc tenv = SOME (tvs,t). The source is monomorphic in tenv_val_exp and uses only the tagged num_tvs and tveLookup, so the statement is exact; HOL's \u2265 is written numTvs tenv' \u2264 numTvs tenv and the lookup comparison keeps its direction (tenv' on the left of the iff)."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "weak_tenvE_refl",
+    "lean_path": "Flapjack/TypeSysProps/TenvValExp.lean",
+    "lean_name": "weakTenvE_refl",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture weak_tenvE_refl_typed (scripts/hol-probes/type_sound_typed_probe.out): \u2200(tenvE :tenv_val_exp). weak_tenvE tenvE tenvE. HOL unfolds the definition and closes the goal; Lean proves the length conjunct by Nat.le_refl and the lookup iff conjunct by Iff.rfl."
+  },
+{
     "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
     "hol_name": "type_all_env_extend",
     "lean_path": "Flapjack/TypeSound/Basic.lean",

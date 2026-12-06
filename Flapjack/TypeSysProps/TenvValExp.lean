@@ -425,4 +425,23 @@ theorem tveLookup_subst_some (n : MlString) (e : TenvValExp) (targs : List Seman
     · rw [if_neg same] at h ⊢
       exact ih inc h
 
+/-- Original `weak_tenvE_def` (`weakeningScript.sml:10`): a local type environment
+    weakens to another when the other has no more type variables and every lookup
+    agrees. HOL's `num_tvs tenv ≥ num_tvs tenv'` is `numTvs tenv' ≤ numTvs tenv`, and
+    the source is monomorphic in `tenv_val_exp`. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "weak_tenvE_def"]
+def weakTenvE (tenv tenv' : TenvValExp) : Prop :=
+  numTvs tenv' ≤ numTvs tenv ∧
+    ∀ (n : MlString) (inc tvs : Nat) (t : SemanticT),
+      (tveLookup n inc tenv' = some (tvs, t)) ↔ (tveLookup n inc tenv = some (tvs, t))
+
+/-- Original `weak_tenvE_refl` (`weakeningScript.sml:17`): the local-environment
+    weakening is reflexive. HOL unfolds the definition; Lean proves the two conjuncts
+    directly. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "weak_tenvE_refl"]
+theorem weakTenvE_refl (tenvE : TenvValExp) : weakTenvE tenvE tenvE := by
+  refine ⟨Nat.le_refl _, ?_⟩
+  intro n inc tvs t
+  exact Iff.rfl
+
 end Flapjack.TypeSysProps
