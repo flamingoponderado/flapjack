@@ -11377,7 +11377,7 @@ run_probe clos_props_typed_probeScript.sml clos_props_typed_probe.out \
   app_call_dests_cons_typed any_dest_cons_typed call_dest_cons_typed app_dest_cons_typed any_dest_append_typed \
   call_dest_append_typed app_dest_append_typed app_call_dests_map_typed any_dests_call_dests_app_dests_typed \
   get_code_labels_code_locs_typed initial_state_clock_typed \
-  code_locs_def_typed every_Fn_SOME_def_typed \
+  code_locs_def_typed every_Fn_SOME_def_typed code_locs_append_typed every_Fn_SOME_EVERY_typed \
   "$cake_dir/compiler/backend/semantics/closPropsScript.sml" \
   "$cake_dir/compiler/backend/semantics"
 

@@ -353,3 +353,5 @@ val _ = emit "get_code_labels_code_locs_typed" "get_code_labels_code_locs";
 val _ = emit "initial_state_clock_typed" "initial_state_clock";
 val _ = emit "code_locs_def_typed" "code_locs_def";
 val _ = emit "every_Fn_SOME_def_typed" "every_Fn_SOME_def";
+val _ = emit "code_locs_append_typed" "code_locs_append";
+val _ = emit "every_Fn_SOME_EVERY_typed" "every_Fn_SOME_EVERY";
