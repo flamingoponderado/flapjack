@@ -1891,6 +1891,14 @@
   },
   {
     "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "type_d_weakening",
+    "lean_path": "Flapjack/TypeSysProps/Weakening.lean",
+    "lean_name": "typeD_weakening",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture type_d_weakening_typed (scripts/hol-probes/type_sound_typed_probe.out): both conjuncts bind check, tenv, the declaration (or declaration list), decls and tenv', then tenv'' with the three conjunctive premises check = F, tenv_ok tenv'' and weak tenv'' tenv, and conclude the judgement at tenv'' with the same check, declarations and result environment. Lean keeps that binder order and splits the conjunction premise into three hypotheses, which is why the sweep flags this row under A; HOL prints check = F as check iff F for a boolean, and Lean writes check = false. The declaration, environment and type-id carriers are constructor-for-constructor ports, so no representation qualifier applies."
+  },
+  {
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
     "hol_name": "type_s_weakening",
     "lean_path": "Flapjack/TypeSysProps/Weakening.lean",
     "lean_name": "typeS_weakening",

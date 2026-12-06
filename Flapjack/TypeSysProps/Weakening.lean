@@ -12,6 +12,7 @@ public import Flapjack.Pancake.Semantics.PanCommonProps.FiniteMapExact
 public import Flapjack.TypeSystemHOL.Patterns
 public import Flapjack.TypeSystemHOL.Expressions
 public import Flapjack.TypeSysProps.TenvValExp
+public import Flapjack.TypeSysProps.DeclTypingTenvOk
 
 @[expose] public section
 
@@ -1016,5 +1017,100 @@ theorem holFmapAsFiniteSupportParamWitness_typeAllEnv_weakening_tenvSImpl
       tenvSImpl := by
   cases tenvSImpl
   rfl
+
+/-- Original `type_d_weakening` (`weakeningScript.sml:672`): declaration typing is
+monotone in the constructor environment when the extra checks are switched off.
+HOL's `ho_match_mp_tac type_d_ind` covers the mutual `type_d`/`type_ds` block;
+Lean recurses over `TypeD`/`TypeDs` with one motive per family. The `check = F`
+hypothesis makes the principal and restricted premises vacuous, and the nested
+declaration environments are transported with `extendDecTenvOk`,
+`weak_extendDecTenv` and `typeDTenvOkHelper`. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "type_d_weakening"]
+theorem typeD_weakening :
+    (∀ (check : Bool) (tenv : TypeEnv) (d : AstHOL.Dec) (ids : TypeIds) (tenv' : TypeEnv),
+        TypeD check tenv d ids tenv' →
+        ∀ (tenv'' : TypeEnv), check = false → tenvOk tenv'' → weak tenv'' tenv →
+          TypeD check tenv'' d ids tenv') ∧
+    (∀ (check : Bool) (tenv : TypeEnv) (ds : List AstHOL.Dec) (ids : TypeIds)
+        (tenv' : TypeEnv),
+        TypeDs check tenv ds ids tenv' →
+        ∀ (tenv'' : TypeEnv), check = false → tenvOk tenv'' → weak tenv'' tenv →
+          TypeDs check tenv'' ds ids tenv') := by
+  refine ⟨?_, ?_⟩
+  all_goals
+    intro check tenv d ids tenv' typed
+    let P := fun (env : TypeEnv) (d : AstHOL.Dec) (ids : TypeIds) (env' : TypeEnv)
+      (_ : TypeD check env d ids env') =>
+      ∀ (tenv'' : TypeEnv), check = false → tenvOk tenv'' → weak tenv'' env →
+        TypeD check tenv'' d ids env'
+    let Ps := fun (env : TypeEnv) (ds : List AstHOL.Dec) (ids : TypeIds) (env' : TypeEnv)
+      (_ : TypeDs check env ds ids env') =>
+      ∀ (tenv'' : TypeEnv), check = false → tenvOk tenv'' → weak tenv'' env →
+        TypeDs check tenv'' ds ids env'
+    first
+    | refine TypeD.rec (motive_1 := P) (motive_2 := Ps) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ typed
+    | refine TypeDs.rec (motive_1 := P) (motive_2 := Ps) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ typed
+    all_goals dsimp only [P, Ps] at *
+    case refine_1 =>
+      intro tvs env p e t bs loc value distinct pattern expression principal tenv'' hcheck hok hweak
+      refine .value check tvs tenv'' p e t bs loc value distinct ?_ ?_ ?_
+      · exact typeP_weakening.1 tvs env p t bs pattern tenv'' tvs (Nat.le_refl tvs) hweak
+      · exact typeE_weakening.1 env (bindTvar tvs .empty) e t tenv'' (bindTvar tvs .empty)
+          expression hweak (weakTenvE_refl (bindTvar tvs .empty))
+      · intro h
+        rw [hcheck] at h
+        exact absurd h (by simp)
+    case refine_2 =>
+      intro env p e t bindings loc restricted distinct pattern expression tenv'' hcheck hok hweak
+      refine .monomorphic check tenv'' p e t bindings loc ?_ distinct ?_ ?_
+      · intro h
+        rw [hcheck] at h
+        exact absurd h (by simp)
+      · exact typeP_weakening.1 0 env p t bindings pattern tenv'' 0 (Nat.le_refl 0) hweak
+      · exact typeE_weakening.1 env .empty e t tenv'' .empty expression hweak
+          (weakTenvE_refl .empty)
+    case refine_3 =>
+      intro env funs bindings tvs loc typed principal tenv'' hcheck hok hweak
+      refine .recursive check tenv'' funs bindings tvs loc ?_ ?_
+      · exact typeE_weakening.2.2 env (bindVarList 0 bindings (bindTvar tvs .empty)) funs
+          bindings tenv'' (bindVarList 0 bindings (bindTvar tvs .empty)) typed hweak
+          (weakTenvE_refl (bindVarList 0 bindings (bindTvar tvs .empty)))
+      · intro h
+        rw [hcheck] at h
+        exact absurd h (by simp)
+    case refine_4 =>
+      intro env defs ids newTypes loc distinct fresh valid arity types tenv'' hcheck hok hweak
+      rw [← hweak.1] at valid ⊢
+      exact .datatype check tenv'' defs ids newTypes loc distinct fresh valid arity types
+    case refine_5 =>
+      intro env tvs name t loc free names distinct tenv'' hcheck hok hweak
+      rw [← hweak.1] at names ⊢
+      exact .abbreviation check tenv'' tvs name t loc free names distinct
+    case refine_6 =>
+      intro env name ts loc free names tenv'' hcheck hok hweak
+      rw [← hweak.1] at names ⊢
+      exact .exception check tenv'' name ts loc free names
+    case refine_7 =>
+      intro env name ds ids newEnv typed ih tenv'' hcheck hok hweak
+      exact .module_ check tenv'' name ds ids newEnv (ih tenv'' hcheck hok hweak)
+    case refine_8 =>
+      intro env pd qd env₁ env₂ ids₁ ids₂ first second dj ihf ihs tenv'' hcheck hok hweak
+      have first' := ihf tenv'' hcheck hok hweak
+      have hokEnv₁ := typeDTenvOkHelper.2 check tenv'' pd ids₁ env₁ first' hok
+      have hweakEnv := weak_extendDecTenv env₁ tenv'' env hokEnv₁ hweak
+      have hokEnv := extendDecTenvOk env₁ tenv'' ⟨hokEnv₁, hok⟩
+      exact .local_ check tenv'' pd qd env₁ env₂ ids₁ ids₂ first'
+        (ihs (extendDecTenv env₁ tenv'') hcheck hokEnv hweakEnv) dj
+    case refine_9 =>
+      intro env tenv'' hcheck hok hweak
+      exact .nil check tenv''
+    case refine_10 =>
+      intro env d ds env₁ env₂ ids₁ ids₂ head tail disjoint ihh iht tenv'' hcheck hok hweak
+      have head' := ihh tenv'' hcheck hok hweak
+      have hokEnv₁ := typeDTenvOkHelper.1 check tenv'' d ids₁ env₁ head' hok
+      have hweakEnv := weak_extendDecTenv env₁ tenv'' env hokEnv₁ hweak
+      have hokEnv := extendDecTenvOk env₁ tenv'' ⟨hokEnv₁, hok⟩
+      exact .cons check tenv'' d ds env₁ env₂ ids₁ ids₂ head'
+        (iht (extendDecTenv env₁ tenv'') hcheck hokEnv hweakEnv) disjoint
 
 end Flapjack.TypeSysProps

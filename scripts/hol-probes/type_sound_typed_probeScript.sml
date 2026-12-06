@@ -320,3 +320,15 @@ val _ = (print "type_all_env_weakening_typed=";
        (tenvS':num |-> store_t).
        weakCT ctMap' ctMap /\ weakS tenvS' tenvS /\ type_all_env ctMap tenvS env tenv ==>
        type_all_env ctMap' tenvS' env tenv)`); print "\n");
+
+(* Literal source replay of weakeningScript.sml:672. *)
+val _ = (print "type_d_weakening_typed=";
+  print_term (Parse.Term `
+    (!(check:bool) (tenv:type_env) (d:dec) (decls:num -> bool) (tenv':type_env).
+       type_d check tenv d decls tenv' ==>
+       !(tenv'':type_env). check = F /\ tenv_ok tenv'' /\ weak tenv'' tenv ==>
+       type_d check tenv'' d decls tenv') /\
+    (!(check:bool) (tenv:type_env) (d:dec list) (decls:num -> bool) (tenv':type_env).
+       type_ds check tenv d decls tenv' ==>
+       !(tenv'':type_env). check = F /\ tenv_ok tenv'' /\ weak tenv'' tenv ==>
+       type_ds check tenv'' d decls tenv')`); print "\n");
