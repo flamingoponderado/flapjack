@@ -1992,6 +1992,7 @@ import Flapjack.Compiler.Backend.Semantics.ClosProps.EvaluateTimeout
 import Flapjack.Compiler.Backend.Semantics.ClosProps.EqualitySym
 import Flapjack.Compiler.Backend.Semantics.ClosProps.NoMti
 import Flapjack.Compiler.Backend.Semantics.ClosProps.Syntactic
+import Flapjack.Compiler.Backend.Semantics.ClosProps.Syntactic.CodeLocs
 import Flapjack.Compiler.Backend.Semantics.ClosProps.FnAnnotations
 import Flapjack.Compiler.Backend.Semantics.ClosProps.InstallConst
 import Flapjack.Compiler.Backend.Semantics.ClosProps.NoMtiSyntactic

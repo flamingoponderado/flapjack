@@ -351,3 +351,5 @@ val _ = emit "app_call_dests_map_typed" "app_call_dests_map";
 val _ = emit "any_dests_call_dests_app_dests_typed" "any_dests_call_dests_app_dests";
 val _ = emit "get_code_labels_code_locs_typed" "get_code_labels_code_locs";
 val _ = emit "initial_state_clock_typed" "initial_state_clock";
+val _ = emit "code_locs_def_typed" "code_locs_def";
+val _ = emit "every_Fn_SOME_def_typed" "every_Fn_SOME_def";

@@ -24,4 +24,19 @@ def valueListSizeHOL : List Value → Nat
   | [] => 0
   | value :: rest => 1 + (valueSizeHOL value + valueListSizeHOL rest)
 end
+
+/-- A member of a value list is strictly smaller than the list's size. -/
+@[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "v_size_lemma"]
+theorem valueSize_lt_valueListSize (v : Value) (vl : List Value) (h : v ∈ vl) :
+    valueSizeHOL v < valueListSizeHOL vl := by
+  induction vl with
+  | nil => simp at h
+  | cons x rest ih =>
+    simp only [valueListSizeHOL]
+    rcases List.mem_cons.mp h with hx | hr
+    · rw [hx]
+      omega
+    · have := ih hr
+      omega
+
 end Flapjack.Compiler.Backend.ClosSem
