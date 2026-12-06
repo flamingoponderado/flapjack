@@ -89,6 +89,13 @@ val _ = print_term (Parse.Term `!s1 s2 start len.
      (TAKE len (DROP start (explode s1)) = TAKE len (DROP start (explode s2))))`);
 val _ = print "\n";
 
+val _ = print "compare_aux_sym_typed=";
+val _ = print_term (Parse.Term `!s1 s2 ord_in start len ord_out.
+    (compare_aux s1 s2 ord_in start len = ord_out)
+    ⇔
+    (compare_aux s2 s1 (flip_ord ord_in) start len = flip_ord ord_out)`);
+val _ = print "\n";
+
 val _ = print "isprefix_thm_aux_typed=";
 val _ = print_term (Parse.Term `!ys xs zs.
     LENGTH ys <= LENGTH zs ==>
