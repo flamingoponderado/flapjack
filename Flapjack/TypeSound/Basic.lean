@@ -347,6 +347,86 @@ theorem typeV_boolValue
     exact TypeV.constructor tvs ctMap tenvS [] [] (.typeStamp (ofString "False") boolTypeNum)
       [] [] TboolNum rfl rfl (TypeVList.nil tvs ctMap tenvS) hbools.2.1
 
+/-- Canonical-map witness for the `store_assign_type_sound` constructor map. -/
+theorem holFmapAsFiniteSupportParamWitness_storeAssign_type_sound_ctMap
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctMap) ctMap.finiteSupport = ctMap := by
+  cases ctMap
+  rfl
+
+/-- Canonical-map witness for the `store_assign_type_sound` store typing. -/
+theorem holFmapAsFiniteSupportParamWitness_storeAssign_type_sound_tenvS
+    (tenvS : HolFiniteMapExact Nat StoreT) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup tenvS) tenvS.finiteSupport = tenvS := by
+  cases tenvS
+  rfl
+
+/-- Original `store_assign_type_sound` (`typeSoundScript.sml:545`): assigning a
+    store value of the type recorded for that location keeps the store well typed.
+    HOL states the three premises as one conjunction; Lean keeps one hypothesis per
+    conjunct, and the explicit quantifier order ctMap tenvS store sv st l is
+    preserved. `store_assign` is the tagged `storeAssign` (the `do`-block over
+    `store[n]?`), `type_s`/`type_sv` the tagged `typeS`/`typeSv`, and HOL's
+    `store_v_same_type_def` case split is discharged by cases over the `StoreT`
+    constructor and the two store values. The new store is `store.set l sv`, whose
+    lookups agree with the old store off `l` and return `sv` at `l`. -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "store_assign_type_sound"
+  (fmap_as_finite_support_parameters := [ctMap, tenvS])]
+theorem storeAssign_type_sound
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+    (tenvS : HolFiniteMapExact Nat StoreT) (store : Store Value)
+    (sv : StoreValue Value) (st : StoreT) (l : Nat)
+    (hts : typeS ctMap store tenvS)
+    (hlookup : tenvS.lookup l = some st)
+    (htsv : typeSv ctMap tenvS sv st) :
+    ∃ store', storeAssign l sv store = some store' ∧ typeS ctMap store' tenvS := by
+  obtain ⟨old, hold⟩ := (hts l).1.mp ⟨st, hlookup⟩
+  simp only [storeLookup] at hold
+  have holdTyped : typeSv ctMap tenvS old st := (hts l).2 st old ⟨hlookup, hold⟩
+  have hbound : l < store.length := (List.getElem?_eq_some_iff.mp hold).1
+  have hsame : storeValueSameType old sv = true := by
+    cases st with
+    | refT t =>
+      cases old
+      all_goals cases sv
+      all_goals simp [typeSv, storeValueSameType] at holdTyped htsv ⊢
+    | w8arrayT =>
+      cases old
+      all_goals cases sv
+      all_goals simp [typeSv, storeValueSameType] at holdTyped htsv ⊢
+    | varrayT t =>
+      cases old
+      all_goals cases sv
+      all_goals simp [typeSv, storeValueSameType] at holdTyped htsv ⊢
+  have hassign : storeAssign l sv store = some (store.set l sv) := by
+    simp only [storeAssign]
+    rw [hold]
+    simp [hsame]
+  refine ⟨store.set l sv, hassign, ?_⟩
+  intro loc
+  refine ⟨?_, ?_⟩
+  · by_cases h : loc = l
+    · subst h
+      simp only [storeLookup, List.getElem?_set_self hbound]
+      exact ⟨fun _ => ⟨sv, rfl⟩, fun _ => ⟨st, hlookup⟩⟩
+    · have hset : (store.set l sv)[loc]? = store[loc]? := List.getElem?_set_ne (Ne.symm h)
+      rw [storeLookup, hset]
+      simpa only [storeLookup] using (hts loc).1
+  · intro t v hpair
+    obtain ⟨hlk, hsv⟩ := hpair
+    by_cases h : loc = l
+    · subst h
+      simp only [storeLookup, List.getElem?_set_self hbound, Option.some.injEq] at hsv
+      subst hsv
+      have htst : t = st := by
+        rw [hlookup] at hlk
+        exact (Option.some.inj hlk).symm
+      subst htst
+      exact htsv
+    · have hset : (store.set l sv)[loc]? = store[loc]? := List.getElem?_set_ne (Ne.symm h)
+      rw [storeLookup, hset] at hsv
+      exact (hts loc).2 t v ⟨hlk, by simpa only [storeLookup] using hsv⟩
+
 /-- Original `v_unchanged` (`typeSoundScript.sml:75`): updating the value
     environment to itself leaves the declarative environment unchanged. HOL's
     unused `!x` binder is kept as `_x`. -/

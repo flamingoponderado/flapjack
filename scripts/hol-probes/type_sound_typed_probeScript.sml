@@ -38,6 +38,7 @@ val _ = emit "store_type_extension_trans_typed" "store_type_extension_trans";
 val _ = emitThy "weakS_def_typed" "weakening" "weakS_def";
 val _ = emit "type_all_env_extend_typed" "type_all_env_extend";
 val _ = emit "ctor_canonical_values_thm_typed" "ctor_canonical_values_thm";
+val _ = emit "store_assign_type_sound_typed" "store_assign_type_sound";
 (* Literal source replay of typeSoundScript.sml:138-149 (`has_lists_v_to_list` is
    [local], so it is not exported by typeSoundTheory; the replay records the exact
    source typing under show_types, with `v` free as in the source). *)

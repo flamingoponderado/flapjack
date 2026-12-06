@@ -13185,7 +13185,7 @@ run_probe semantics_props_defs_typed_probeScript.sml semantics_props_defs_typed_
 
 run_probe type_sound_typed_probeScript.sml type_sound_typed_probe.out \
   list_rel_flat_typed disjoint_image_typed v_unchanged_typed check_dup_ctors_thm_typed type_all_env_extend_typed \
-  ctor_canonical_values_thm_typed has_lists_v_to_list_typed \
+  ctor_canonical_values_thm_typed store_assign_type_sound_typed has_lists_v_to_list_typed \
   prim_canonical_Boolv_thm_typed prim_canonical_Boolv_cases_typed \
   same_type_refl_typed sing_list_typed type_v_Boolv_typed type_funs_fst_typed \
   check_ctor_tenv_dups_typed type_sound_invariant_union_typed type_env_conv_thm_typed \

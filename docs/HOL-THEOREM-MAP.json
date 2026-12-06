@@ -1646,6 +1646,15 @@
   },
 {
     "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+    "hol_name": "store_assign_type_sound",
+    "lean_path": "Flapjack/TypeSound/Basic.lean",
+    "lean_name": "storeAssign_type_sound",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["ctMap", "tenvS"],
+    "reviewer": "Source comparison with the typed capture store_assign_type_sound_typed (scripts/hol-probes/type_sound_typed_probe.out): \u2200(ctMap :stamp |-> mlstring list # t list # num) (tenvS :num |-> store_t) (store :v store_v list) (sv :v store_v) (st :store_t) (l :num). type_s ctMap store tenvS \u2227 FLOOKUP tenvS l = SOME st \u2227 type_sv ctMap tenvS sv st \u21d2 \u2203(store' :v store_v list). store_assign l sv store = SOME store' \u2227 type_s ctMap store' tenvS. The binder order ctMap tenvS store sv st l and the three conjunct premises mapping to three hypotheses are preserved. store_assign is the tagged storeAssign (the do-block over store[n]?), type_s and type_sv the tagged typeS and typeSv, store_v_same_type the tagged storeValueSameType. The proof follows HOL's rw [store_assign_def, type_s_def, store_v_same_type_def]: the domain conjunct of typeS gives the old store value at l (with its typeSv via the pointwise conjunct), the same-shape fact comes from casing StoreT and the two store values against typeSv (only the refT/w8arrayT/varrayT shapes survive), and the resulting store is store.set l sv whose lookups agree with the old store off l and return sv at l. PROOF LENGTH: about 45 Lean proof lines against 30 HOL lines (about 1.5x). Sweep A flag (hol_conj = 2, lean_conj = 0): HOL states the three premises as one right-nested conjunction and Lean keeps one hypothesis per conjunct, the required mapping. Both binders are bare HolFiniteMapExact parameters, hence fmap_as_finite_support_parameters with the same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_storeAssign_type_sound_ctMap/_tenvS."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
     "hol_name": "type_all_env_extend",
     "lean_path": "Flapjack/TypeSound/Basic.lean",
     "lean_name": "typeAllEnv_extend",
