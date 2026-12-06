@@ -16,3 +16,4 @@ implements_strengthen_typed=∀(b :bool) (b' :bool) (x :behaviour -> bool) (y :b
 implements_IMP_implements_typed=implements' (b :bool) (x :behaviour -> bool) (y :behaviour -> bool) ⇒ implements x y
 semantics_prog_Terminate_not_Fail_typed=semantics_prog (s :α semanticPrimitives$state) (e :v sem_env) (p :dec list) (Terminate (x :outcome) (y :io_event list)) ⇒ ¬semantics_prog s e p Fail ∧ semantics_prog s e p = {Terminate x y}
 semantics_prog_Diverge_not_Fail_typed=semantics_prog (s :α semanticPrimitives$state) (e :v sem_env) (p :dec list) (Diverge (y :io_event llist)) ⇒ ¬semantics_prog s e p Fail ∧ semantics_prog s e p = {Diverge y}
+state_invariant_def_typed=∀(st :α state). state_invariant st ⇔ ∃(ctMap :stamp |-> mlstring list # t list # num) (tenvS :num |-> store_t). FRANGE (((SND :t list # num -> num) ∘ (SND :mlstring list # t list # num -> t list # num)) o_f ctMap) ⊆ st.type_ids ∧ type_sound_invariant st.sem_st st.sem_env ctMap tenvS (∅ :num -> bool) st.tenv

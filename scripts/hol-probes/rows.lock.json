@@ -1679,7 +1679,7 @@
     {"bytes": 2351, "out": "semantics_defs_typed_probe.out", "rows": 2, "sha256": "c0dbfb453513bbe0a9f84940267f75482415276a9e9a047802258efc3eb1df86"},
     {"bytes": 575, "out": "semantics_props_defs_typed_probe.out", "rows": 4, "sha256": "76e91617d84f7c29e8009616f7692885f78c417981fa515c9ec0adab0f2eb80e"},
     {"bytes": 985, "out": "semantics_props_implements_probe.out", "rows": 5, "sha256": "f53da98daaa2a6e22393170064c07d3e6061da99974fe450827eef806ca8415a"},
-    {"bytes": 3246, "out": "semantics_props_typed_probe.out", "rows": 18, "sha256": "9fcbe1201111042eae22ac91fc073591ab1417046647c71e232feedea0fe6c91"},
+    {"bytes": 3596, "out": "semantics_props_typed_probe.out", "rows": 19, "sha256": "94552eb1b9ddadaa1bc4a753111e9ea28d5d69815678f0812061c289f4e5bb3f"},
     {"bytes": 104, "out": "seq_assoc_probe.out", "rows": 4, "sha256": "8ab5e367a9c452fccd1b21d7336832c7a367af7cbddda67f170d0645699f5892"},
     {"bytes": 147, "out": "seq_call_ret_probe.out", "rows": 3, "sha256": "d1b446c7ea60af5120fc2c1103e2b564d2eb064d0550eb52fa39cb5efa2a2012"},
     {"bytes": 181, "out": "set_sep_assoc_probe.out", "rows": 4, "sha256": "472eede40f3af29408dfac8b09479a08eb332298f7abd822a1b9976ed295c972"},

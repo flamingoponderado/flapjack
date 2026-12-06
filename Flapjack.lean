@@ -3719,6 +3719,7 @@ import Flapjack.PrimTypesHOL.Types
 import Flapjack.SemanticsHOL.Typed
 import Flapjack.SemanticsProps.Clock
 import Flapjack.SemanticsProps.Determinism
+import Flapjack.SemanticsProps.StateInvariant
 import Flapjack.AstHOL
 import Flapjack.Compiler.Backend.BackendCommon
 import Flapjack.Compiler.Backend.BackendCommon.UpperW2w

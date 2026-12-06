@@ -115619,6 +115619,15 @@
     "reviewer": "flapjack-sol source comparison (2026-10-01, bead flapjack-pxn.18.5.15.10.1.3): original semanticsPropsScript204-295 on already reviewed native HolBehaviour/HolOutcome/HolIoEvent/HolLList from FfiHOL. HOL sets are membership predicates, ordinary list prefix is List.IsPrefix and LPREFIX is HolLList.lprefix. Extension retains original behaviors and adds exactly Resource_limit_hit finite prefixes of terminating/diverging traces; true precise flag retains original set, false extends. Implements keeps original Fail-not-in-source guard and subset conclusion. Full prime trans retains compiled/intermediate/source/bool universal binders and original conjunction, deriving intermediate non-Fail internally. Unprimed trans retains two implications, false-flag theorem function equality, not-fail original conjunction, finite-prefix lemma original polymorphic list statement. No added evaluation, success, target result or IH premise. No variable word dimension or String/Array translation: canonical event bytes are exact fixed BitVec8, names HolFfiName/MlS. Synthesized monotonicity/idempotence helpers have no separate HOL original; legacy CakeBehaviour is not used and remains untagged."
   },
 {
+    "hol_path": "cakeml/semantics/proofs/semanticsPropsScript.sml",
+    "hol_name": "state_invariant_def",
+    "lean_path": "Flapjack/SemanticsProps/StateInvariant.lean",
+    "lean_name": "stateInvariant",
+    "statement_status": "reviewed_fmap_as_finite_support_existentials",
+    "fmap_as_finite_support_existentials": ["ctors", "store"],
+    "reviewer": "Source comparison with the typed capture state_invariant_def_typed (scripts/hol-probes/semantics_props_typed_probe.out): ∀(st :α state). state_invariant st ⇔ ∃(ctMap :stamp |-> mlstring list # t list # num) (tenvS :num |-> store_t). FRANGE (((SND :t list # num -> num) ∘ (SND :mlstring list # t list # num -> t list # num)) o_f ctMap) ⊆ st.type_ids ∧ type_sound_invariant st.sem_st st.sem_env ctMap tenvS (∅ :num -> bool) st.tenv. The state type is the tagged SourceState (semanticsScript `state`), whose field order tenv, typeIds, semSt, semEnv matches the record. HOL's `(SND ∘ SND)` selects the `num` component of each constructor entry, so the composition is `composeFun (fun entry => entry.2.2) ctors`; FRANGE is the tagged `range`, `⊆` compares sets, and `(∅ :num -> bool)` is the empty type-identifier set `(∅ : Set Nat)`. Both ctMap and tenvS are HOL existential binders, rendered as the existential `ctors` and `store` at the canonical HolFiniteMapExact translation, hence fmap_as_finite_support_existentials and the two same-module roundtrip witnesses holFmapAsFiniteSupportExistentialWitness_stateInvariant_ctors/_store."
+  },
+{
     "lean_path": "Flapjack/Translator/Monadic/MonadBase.lean",
     "lean_name": "Exc",
     "hol_path": "cakeml/translator/monadic/monad_base/ml_monadBaseScript.sml",
