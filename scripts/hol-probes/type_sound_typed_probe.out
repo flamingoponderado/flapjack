@@ -1,0 +1,4 @@
+list_rel_flat_typed=∀(R :α -> β -> bool) (l1 :α list list) (l2 :β list list). LIST_REL (LIST_REL R) l1 l2 ⇒ LIST_REL R (FLAT l1) (FLAT l2)
+disjoint_image_typed=∀(s1 :α -> bool) (s2 :α -> bool) (f :α -> β). DISJOINT (IMAGE f s1) (IMAGE f s2) ⇒ DISJOINT s1 s2
+v_unchanged_typed=∀(tenv :type_env) (x :α). tenv with v := tenv.v = tenv
+check_dup_ctors_thm_typed=check_dup_ctors ((tvs :mlstring list),(tn :mlstring),(condefs :(mlstring # ast_t list) list)) ⇔ ALL_DISTINCT (MAP (FST :mlstring # ast_t list -> mlstring) condefs)

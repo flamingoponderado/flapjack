@@ -1412,6 +1412,38 @@
   "reviewer": "Source comparison with the typed capture type_sound_invariant_def_typed (env_rel_init_probe.out): ∀(st :α state) (env) (ctMap) (tenvS) (type_idents :num -> bool) (tenv). type_sound_invariant st env ctMap tenvS type_idents tenv ⇔ tenv_ok tenv ∧ good_ctMap ctMap ∧ consistent_ctMap st type_idents ctMap ∧ type_all_env ctMap tenvS env tenv ∧ type_s ctMap st.refs tenvS. Binder order st, env, ctMap, tenvS, type_idents, tenv is kept (Lean binds the state type σ implicitly first); all five conjuncts appear in HOL's order. ctors and store are the two bare HolFiniteMapExact binders listed; the state's refs is HOL's store list, not a map, and is not listed."
  },
 {
+    "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+    "hol_name": "list_rel_flat",
+    "lean_path": "Flapjack/TypeSound/Basic.lean",
+    "lean_name": "listRelFlat",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture list_rel_flat_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(R :α -> β -> bool) (l1 :α list list) (l2 :β list list). LIST_REL (LIST_REL R) l1 l2 ⇒ LIST_REL R (FLAT l1) (FLAT l2). Binder order R, l1, l2 is kept; HOL LIST_REL is Lean List.Forall₂ constructor-for-constructor, FLAT is List.flatten, and HOL's bool-valued relation argument becomes α → β → Prop. HOL proves it by induction on l1 plus EVERY2_APPEND_suff; Lean uses the untagged forall₂_append helper because EVERY2_APPEND_suff is not ported separately."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+    "hol_name": "disjoint_image",
+    "lean_path": "Flapjack/TypeSound/Basic.lean",
+    "lean_name": "disjointImage",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture disjoint_image_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(s1 :α -> bool) (s2 :α -> bool) (f :α -> β). DISJOINT (IMAGE f s1) (IMAGE f s2) ⇒ DISJOINT s1 s2. Binder order s1, s2, f is kept; HOL α -> bool sets are Lean Set α, IMAGE is `''` and DISJOINT is Lean Disjoint. The proof is direct: a shared element x gives the same image element on both sides."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+    "hol_name": "v_unchanged",
+    "lean_path": "Flapjack/TypeSound/Basic.lean",
+    "lean_name": "v_unchanged",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture v_unchanged_typed (scripts/hol-probes/type_sound_typed_probe.out): ∀(tenv :type_env) (x :α). tenv with v := tenv.v = tenv. Binder order tenv, x is kept; HOL's unused `!x` binder is retained as `_x` with its own type variable α. The HOL proof uses type_env_component_equality; Lean's record update is definitionally the original structure, so the proof is `rfl`."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+    "hol_name": "check_dup_ctors_thm",
+    "lean_path": "Flapjack/TypeSound/Basic.lean",
+    "lean_name": "checkDupCtors_thm",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture check_dup_ctors_thm_typed (scripts/hol-probes/type_sound_typed_probe.out): check_dup_ctors ((tvs :mlstring list),(tn :mlstring),(condefs :(mlstring # ast_t list) list)) ⇔ ALL_DISTINCT (MAP (FST :mlstring # ast_t list -> mlstring) condefs). HOL states a bool equality printed as ⇔; Lean writes `checkDupCtors (tvs, tn, condefs) = decide (condefs.map Prod.fst).Nodup`, with HOL's Bool-valued ALL_DISTINCT rendered as `decide (…).Nodup` (Lean's ALL_DISTINCT is the Prop List.Nodup). The tuple argument order tvs, tn, condefs is kept; checkDupCtors is defined as exactly that decide, so the proof is `rfl` rather than HOL's induction."
+  },
+{
   "hol_path": "cakeml/semantics/proofs/typeSoundInvariantsScript.sml", "hol_name": "tenv_val_exp_ok_def",
   "lean_path": "Flapjack/TypeSoundInvariants.lean", "lean_name": "tenvValExpOk",
   "statement_status": "reviewed_exact",

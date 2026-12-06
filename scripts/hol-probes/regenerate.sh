@@ -13183,6 +13183,11 @@ run_probe semantics_props_defs_typed_probeScript.sml semantics_props_defs_typed_
   "$cake_dir/semantics/proofs/semanticsPropsScript.sml" \
   "$cake_dir/semantics/proofs"
 
+run_probe type_sound_typed_probeScript.sml type_sound_typed_probe.out \
+  list_rel_flat_typed disjoint_image_typed v_unchanged_typed check_dup_ctors_thm_typed \
+  "$cake_dir/semantics/proofs/typeSoundScript.sml" \
+  "$cake_dir/semantics/proofs"
+
 run_probe crep_sem_defs_typed_probeScript.sml crep_sem_defs_typed_probe.out \
   crep_op_def_typed crep_primop_def_typed clock_eq_simp_typed sh_mem_op_clock_typed \
   evaluate_clock_typed \

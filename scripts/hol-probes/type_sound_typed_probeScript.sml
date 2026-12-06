@@ -1,0 +1,23 @@
+(* Typed source declarations for typeSound (misc/typeSound cluster). *)
+load "preamble";
+load "typeSoundTheory";
+open HolKernel Parse boolLib bossLib;
+open preamble typeSoundTheory;
+val _ = Globals.linewidth := 1000000;
+val _ = Globals.show_types := true;
+
+fun fetch1 name = DB.lookup {Thy="typeSound",Name=name};
+
+fun show label th = (print (label ^ "=");
+  app (fn h => (print_term h; print " ==> ")) (hyp th);
+  print_term (concl th); print "\n");
+
+fun emit label name =
+  case fetch1 name of
+    NONE => raise Fail (label ^ " is not exported by typeSound")
+  | SOME (th,_) => show label th;
+
+val _ = emit "list_rel_flat_typed" "list_rel_flat";
+val _ = emit "disjoint_image_typed" "disjoint_image";
+val _ = emit "v_unchanged_typed" "v_unchanged";
+val _ = emit "check_dup_ctors_thm_typed" "check_dup_ctors_thm";
