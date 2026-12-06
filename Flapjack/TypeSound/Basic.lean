@@ -331,6 +331,33 @@ theorem holFmapAsFiniteSupportParamWitness_primCanonicalValues_tenvS
   cases tenvS
   rfl
 
+/-- Flapjack infrastructure for `prim_canonical_values_thm`: a value's stamp cannot map
+    to a primitive type number, because `ctMapOk` forbids type stamps at primitive
+    numbers and exception stamps map only to `TexnNum`. Not a HOL declaration. -/
+private theorem notPrimConstructor
+    {ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)}
+    (hok : ctMapOk ctMap) (stamp : Stamp) (params : List MlString) (types : List SemanticT)
+    (ti : TypeIdent) (hin : ti ∈ primTypeNums) (hne : ti ≠ TexnNum)
+    (lookup : ctMap.lookup stamp = some (params, types, ti)) : False := by
+  rw [ctMapOk] at hok
+  obtain ⟨_, hok2, hok3, _⟩ := hok
+  cases stamp with
+  | typeStamp cn id => exact absurd (hok3 cn id params types ti lookup) (by simp [hin])
+  | exnStamp ex => exact hne (hok2 ex params types ti lookup).2
+
+/-- Flapjack infrastructure for `prim_canonical_values_thm`: every binding type of a
+    typed function list is a function type, so a recursive closure cannot carry any
+    other type. Not a HOL declaration. -/
+private theorem notRecclosureType {tvs : Nat} {tenv : TypeEnv} {localEnv : TenvValExp}
+    {funs : List (MlString × MlString × AstHOL.Exp)} {bindings : List (MlString × SemanticT)}
+    {name : MlString} {ty : SemanticT}
+    (typed : TypeFuns tenv (bindVarList 0 bindings (bindTvar tvs localEnv)) funs bindings)
+    (lookup : bindings.lookup name = some ty) (hshape : ∀ a b, ty ≠ .app [a, b] 4) : False := by
+  obtain ⟨t₁, t₂, ht, _⟩ :=
+    typeFunsTfn tenv (bindVarList 0 bindings (bindTvar tvs localEnv)) funs bindings ty name
+      ⟨typed, lookup⟩
+  exact hshape t₁ t₂ ht
+
 /-- Original `prim_canonical_values_thm` (`typeSoundScript.sml:98`): a value of each
     primitive type has the corresponding canonical shape. HOL states twelve
     right-nested conjunctions of implications; Lean keeps one hypothesis per
@@ -366,139 +393,76 @@ theorem primCanonicalValues
       ∃ vs, v = .vectorv vs ∧ ∀ x ∈ vs, TypeV tvs ctMap tenvS x t) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro hv hok
-    rw [ctMapOk] at hok
-    obtain ⟨hok1, hok2, hok3, hok4⟩ := hok
     cases hv with
     | intLit => exact ⟨_, rfl⟩
     | constructor _ _ _ vs params stamp _ types _ free arity values lookup =>
-      cases stamp with
-      | typeStamp cn id =>
-        exact absurd (hok3 cn id params types TintNum lookup) (by simp [primTypeNums])
-      | exnStamp ex =>
-        exact absurd (hok2 ex params types TintNum lookup).2 (by simp [TintNum, TexnNum])
+      exact (notPrimConstructor hok stamp params types TintNum (by simp [primTypeNums])
+        (by simp [TintNum, TexnNum]) lookup).elim
     | recclosure _ _ _ env funs name _ tenv localEnv bindings tenvOk localOk closed constructors
         values typed lookup distinct member =>
-      obtain ⟨t₁, t₂, ht, _⟩ :=
-        typeFunsTfn tenv (bindVarList 0 bindings (bindTvar tvs localEnv)) funs bindings Tint name
-          ⟨typed, lookup⟩
-      exact absurd ht (by simp [Tint, TintNum])
+      exact (notRecclosureType typed lookup (by simp [Tint, TintNum])).elim
   · intro hv hok
-    rw [ctMapOk] at hok
-    obtain ⟨hok1, hok2, hok3, hok4⟩ := hok
     cases hv with
     | charLit => exact ⟨_, rfl⟩
     | constructor _ _ _ vs params stamp _ types _ free arity values lookup =>
-      cases stamp with
-      | typeStamp cn id =>
-        exact absurd (hok3 cn id params types TcharNum lookup) (by simp [primTypeNums])
-      | exnStamp ex =>
-        exact absurd (hok2 ex params types TcharNum lookup).2 (by simp [TcharNum, TexnNum])
+      exact (notPrimConstructor hok stamp params types TcharNum (by simp [primTypeNums])
+        (by simp [TcharNum, TexnNum]) lookup).elim
     | recclosure _ _ _ env funs name _ tenv localEnv bindings tenvOk localOk closed constructors
         values typed lookup distinct member =>
-      obtain ⟨t₁, t₂, ht, _⟩ :=
-        typeFunsTfn tenv (bindVarList 0 bindings (bindTvar tvs localEnv)) funs bindings Tchar name
-          ⟨typed, lookup⟩
-      exact absurd ht (by simp [Tchar, TcharNum])
+      exact (notRecclosureType typed lookup (by simp [Tchar, TcharNum])).elim
   · intro hv hok
-    rw [ctMapOk] at hok
-    obtain ⟨hok1, hok2, hok3, hok4⟩ := hok
     cases hv with
     | stringLit => exact ⟨_, rfl⟩
     | constructor _ _ _ vs params stamp _ types _ free arity values lookup =>
-      cases stamp with
-      | typeStamp cn id =>
-        exact absurd (hok3 cn id params types TstringNum lookup) (by simp [primTypeNums])
-      | exnStamp ex =>
-        exact absurd (hok2 ex params types TstringNum lookup).2 (by simp [TstringNum, TexnNum])
+      exact (notPrimConstructor hok stamp params types TstringNum (by simp [primTypeNums])
+        (by simp [TstringNum, TexnNum]) lookup).elim
     | recclosure _ _ _ env funs name _ tenv localEnv bindings tenvOk localOk closed constructors
         values typed lookup distinct member =>
-      obtain ⟨t₁, t₂, ht, _⟩ :=
-        typeFunsTfn tenv (bindVarList 0 bindings (bindTvar tvs localEnv)) funs bindings Tstring name
-          ⟨typed, lookup⟩
-      exact absurd ht (by simp [Tstring, TstringNum])
+      exact (notRecclosureType typed lookup (by simp [Tstring, TstringNum])).elim
   · intro hv hok
-    rw [ctMapOk] at hok
-    obtain ⟨hok1, hok2, hok3, hok4⟩ := hok
     cases hv with
     | word8Lit => exact ⟨_, rfl⟩
     | constructor _ _ _ vs params stamp _ types _ free arity values lookup =>
-      cases stamp with
-      | typeStamp cn id =>
-        exact absurd (hok3 cn id params types Tword8Num lookup) (by simp [primTypeNums])
-      | exnStamp ex =>
-        exact absurd (hok2 ex params types Tword8Num lookup).2 (by simp [Tword8Num, TexnNum])
+      exact (notPrimConstructor hok stamp params types Tword8Num (by simp [primTypeNums])
+        (by simp [Tword8Num, TexnNum]) lookup).elim
     | recclosure _ _ _ env funs name _ tenv localEnv bindings tenvOk localOk closed constructors
         values typed lookup distinct member =>
-      obtain ⟨t₁, t₂, ht, _⟩ :=
-        typeFunsTfn tenv (bindVarList 0 bindings (bindTvar tvs localEnv)) funs bindings Tword8 name
-          ⟨typed, lookup⟩
-      exact absurd ht (by simp [Tword8, Tword8Num])
+      exact (notRecclosureType typed lookup (by simp [Tword8, Tword8Num])).elim
   · intro hv hok
-    rw [ctMapOk] at hok
-    obtain ⟨hok1, hok2, hok3, hok4⟩ := hok
     cases hv with
     | word64Lit => exact ⟨_, rfl⟩
     | constructor _ _ _ vs params stamp _ types _ free arity values lookup =>
-      cases stamp with
-      | typeStamp cn id =>
-        exact absurd (hok3 cn id params types Tword64Num lookup) (by simp [primTypeNums])
-      | exnStamp ex =>
-        exact absurd (hok2 ex params types Tword64Num lookup).2 (by simp [Tword64Num, TexnNum])
+      exact (notPrimConstructor hok stamp params types Tword64Num (by simp [primTypeNums])
+        (by simp [Tword64Num, TexnNum]) lookup).elim
     | recclosure _ _ _ env funs name _ tenv localEnv bindings tenvOk localOk closed constructors
         values typed lookup distinct member =>
-      obtain ⟨t₁, t₂, ht, _⟩ :=
-        typeFunsTfn tenv (bindVarList 0 bindings (bindTvar tvs localEnv)) funs bindings Tword64 name
-          ⟨typed, lookup⟩
-      exact absurd ht (by simp [Tword64, Tword64Num])
+      exact (notRecclosureType typed lookup (by simp [Tword64, Tword64Num])).elim
   · intro hv hok
-    rw [ctMapOk] at hok
-    obtain ⟨hok1, hok2, hok3, hok4⟩ := hok
     cases hv with
     | float64Lit => exact ⟨_, rfl⟩
     | constructor _ _ _ vs params stamp _ types _ free arity values lookup =>
-      cases stamp with
-      | typeStamp cn id =>
-        exact absurd (hok3 cn id params types TdoubleNum lookup) (by simp [primTypeNums])
-      | exnStamp ex =>
-        exact absurd (hok2 ex params types TdoubleNum lookup).2 (by simp [TdoubleNum, TexnNum])
+      exact (notPrimConstructor hok stamp params types TdoubleNum (by simp [primTypeNums])
+        (by simp [TdoubleNum, TexnNum]) lookup).elim
     | recclosure _ _ _ env funs name _ tenv localEnv bindings tenvOk localOk closed constructors
         values typed lookup distinct member =>
-      obtain ⟨t₁, t₂, ht, _⟩ :=
-        typeFunsTfn tenv (bindVarList 0 bindings (bindTvar tvs localEnv)) funs bindings Tdouble name
-          ⟨typed, lookup⟩
-      exact absurd ht (by simp [Tdouble, TdoubleNum])
+      exact (notRecclosureType typed lookup (by simp [Tdouble, TdoubleNum])).elim
   · intro hv hok
-    rw [ctMapOk] at hok
-    obtain ⟨hok1, hok2, hok3, hok4⟩ := hok
     cases hv with
     | tuple => exact ⟨_, rfl, (typeVList_length (by assumption)).symm⟩
     | constructor _ _ _ vs params stamp _ types _ free arity values lookup =>
-      cases stamp with
-      | typeStamp cn id =>
-        exact absurd (hok3 cn id params types TtupNum lookup) (by simp [primTypeNums])
-      | exnStamp ex =>
-        exact absurd (hok2 ex params types TtupNum lookup).2 (by simp [TtupNum, TexnNum])
+      exact (notPrimConstructor hok stamp params types TtupNum (by simp [primTypeNums])
+        (by simp [TtupNum, TexnNum]) lookup).elim
     | recclosure _ _ _ env funs name _ tenv localEnv bindings tenvOk localOk closed constructors
         values typed lookup distinct member =>
-      obtain ⟨t₁, t₂, ht, _⟩ :=
-        typeFunsTfn tenv (bindVarList 0 bindings (bindTvar tvs localEnv)) funs bindings (Ttup ts)
-          name ⟨typed, lookup⟩
-      exact absurd ht (by simp [Ttup, TtupNum])
+      exact (notRecclosureType typed lookup (by simp [Ttup, TtupNum])).elim
   · intro hv hok
-    rw [ctMapOk] at hok
-    obtain ⟨hok1, hok2, hok3, hok4⟩ := hok
     cases hv with
     | closure => exact Or.inl ⟨_, _, _, rfl⟩
     | recclosure => exact Or.inr ⟨_, _, _, rfl⟩
     | constructor _ _ _ vs params stamp _ types _ free arity values lookup =>
-      cases stamp with
-      | typeStamp cn id =>
-        exact absurd (hok3 cn id params types TfnNum lookup) (by simp [primTypeNums])
-      | exnStamp ex =>
-        exact absurd (hok2 ex params types TfnNum lookup).2 (by simp [TfnNum, TexnNum])
+      exact (notPrimConstructor hok stamp params types TfnNum (by simp [primTypeNums])
+        (by simp [TfnNum, TexnNum]) lookup).elim
   · intro hv hok hts
-    rw [ctMapOk] at hok
-    obtain ⟨hok1, hok2, hok3, hok4⟩ := hok
     cases hv with
     | reference _ _ _ n _ free lookup =>
       have hs := hts n
@@ -510,20 +474,12 @@ theorem primCanonicalValues
       | varray vs => simp [typeSv] at hsv
       | thunk mode value => simp [typeSv] at hsv
     | constructor _ _ _ vs params stamp _ types _ free arity values lookup =>
-      cases stamp with
-      | typeStamp cn id =>
-        exact absurd (hok3 cn id params types TrefNum lookup) (by simp [primTypeNums])
-      | exnStamp ex =>
-        exact absurd (hok2 ex params types TrefNum lookup).2 (by simp [TrefNum, TexnNum])
+      exact (notPrimConstructor hok stamp params types TrefNum (by simp [primTypeNums])
+        (by simp [TrefNum, TexnNum]) lookup).elim
     | recclosure _ _ _ env funs name _ tenv localEnv bindings tenvOk localOk closed constructors
         values typed lookup distinct member =>
-      obtain ⟨t₁, t₂, ht, _⟩ :=
-        typeFunsTfn tenv (bindVarList 0 bindings (bindTvar tvs localEnv)) funs bindings (Tref t1)
-          name ⟨typed, lookup⟩
-      exact absurd ht (by simp [Tref, TrefNum])
+      exact (notRecclosureType typed lookup (by simp [Tref, TrefNum])).elim
   · intro hv hok hts
-    rw [ctMapOk] at hok
-    obtain ⟨hok1, hok2, hok3, hok4⟩ := hok
     cases hv with
     | byteArray _ _ _ n lookup =>
       have hs := hts n
@@ -535,21 +491,12 @@ theorem primCanonicalValues
       | varray vs => simp [typeSv] at hsv
       | thunk mode value => simp [typeSv] at hsv
     | constructor _ _ _ vs params stamp _ types _ free arity values lookup =>
-      cases stamp with
-      | typeStamp cn id =>
-        exact absurd (hok3 cn id params types Tword8arrayNum lookup) (by simp [primTypeNums])
-      | exnStamp ex =>
-        exact absurd (hok2 ex params types Tword8arrayNum lookup).2
-          (by simp [Tword8arrayNum, TexnNum])
+      exact (notPrimConstructor hok stamp params types Tword8arrayNum (by simp [primTypeNums])
+        (by simp [Tword8arrayNum, TexnNum]) lookup).elim
     | recclosure _ _ _ env funs name _ tenv localEnv bindings tenvOk localOk closed constructors
         values typed lookup distinct member =>
-      obtain ⟨t₁, t₂, ht, _⟩ :=
-        typeFunsTfn tenv (bindVarList 0 bindings (bindTvar tvs localEnv)) funs bindings Tword8array
-          name ⟨typed, lookup⟩
-      exact absurd ht (by simp [Tword8array, Tword8arrayNum])
+      exact (notRecclosureType typed lookup (by simp [Tword8array, Tword8arrayNum])).elim
   · intro hv hok hts
-    rw [ctMapOk] at hok
-    obtain ⟨hok1, hok2, hok3, hok4⟩ := hok
     cases hv with
     | array _ _ _ n _ free lookup =>
       have hs := hts n
@@ -561,34 +508,20 @@ theorem primCanonicalValues
       | varray vs => exact ⟨n, vs, rfl, hv2, by simpa [typeSv] using hsv, lookup⟩
       | thunk mode value => simp [typeSv] at hsv
     | constructor _ _ _ vs params stamp _ types _ free arity values lookup =>
-      cases stamp with
-      | typeStamp cn id =>
-        exact absurd (hok3 cn id params types TarrayNum lookup) (by simp [primTypeNums])
-      | exnStamp ex =>
-        exact absurd (hok2 ex params types TarrayNum lookup).2 (by simp [TarrayNum, TexnNum])
+      exact (notPrimConstructor hok stamp params types TarrayNum (by simp [primTypeNums])
+        (by simp [TarrayNum, TexnNum]) lookup).elim
     | recclosure _ _ _ env funs name _ tenv localEnv bindings tenvOk localOk closed constructors
         values typed lookup distinct member =>
-      obtain ⟨t₁, t₂, ht, _⟩ :=
-        typeFunsTfn tenv (bindVarList 0 bindings (bindTvar tvs localEnv)) funs bindings (Tarray t)
-          name ⟨typed, lookup⟩
-      exact absurd ht (by simp [Tarray, TarrayNum])
+      exact (notRecclosureType typed lookup (by simp [Tarray, TarrayNum])).elim
   · intro hv hok
-    rw [ctMapOk] at hok
-    obtain ⟨hok1, hok2, hok3, hok4⟩ := hok
     cases hv with
     | vector => exact ⟨_, rfl, by assumption⟩
     | constructor _ _ _ vs params stamp _ types _ free arity values lookup =>
-      cases stamp with
-      | typeStamp cn id =>
-        exact absurd (hok3 cn id params types TvectorNum lookup) (by simp [primTypeNums])
-      | exnStamp ex =>
-        exact absurd (hok2 ex params types TvectorNum lookup).2 (by simp [TvectorNum, TexnNum])
+      exact (notPrimConstructor hok stamp params types TvectorNum (by simp [primTypeNums])
+        (by simp [TvectorNum, TexnNum]) lookup).elim
     | recclosure _ _ _ env funs name _ tenv localEnv bindings tenvOk localOk closed constructors
         values typed lookup distinct member =>
-      obtain ⟨t₁, t₂, ht, _⟩ :=
-        typeFunsTfn tenv (bindVarList 0 bindings (bindTvar tvs localEnv)) funs bindings (Tvector t)
-          name ⟨typed, lookup⟩
-      exact absurd ht (by simp [Tvector, TvectorNum])
+      exact (notRecclosureType typed lookup (by simp [Tvector, TvectorNum])).elim
 
 /-- Canonical-map witness for the `type_all_env_extend` constructor-map parameter. -/
 theorem holFmapAsFiniteSupportParamWitness_typeAllEnv_extend_ctors
