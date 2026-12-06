@@ -254,6 +254,28 @@ theorem holRC_char_lt :
   · intro h
     omega
 
+/-- Original `WF_char_lt`: the character order is well founded. It is
+    transferred from the well-founded order on `num` along `ORD`, i.e.
+    `BitVec.toNat`. -/
+@[hol "HOL/src/string/stringScript.sml" "WF_char_lt"]
+theorem holWF_char_lt : WellFounded (fun a b : HolChar => a < b) := by
+  have h : (fun a b : HolChar => a < b) = (fun a b => a.toNat < b.toNat) := by
+    funext a b
+    exact propext BitVec.lt_def
+  rw [h]
+  exact InvImage.wf BitVec.toNat Nat.lt_wfRel.wf
+
+/-- Original `CHAR_INDUCT_THM`: it suffices to prove a Boolean property for
+    `CHR n` for every `n < 256`. HOL's `P` is `char -> bool`, so the Lean
+    statement keeps `P : HolChar → Bool` and renders `P x` as `P x = true`. -/
+@[hol "HOL/src/string/stringScript.sml" "CHAR_INDUCT_THM"]
+theorem holChar_induct (P : HolChar → Bool)
+    (hchr : ∀ n : Nat, n < 256 → P (BitVec.ofNat 8 n) = true) (c : HolChar) :
+    P c = true := by
+  have hc : BitVec.ofNat 8 c.toNat = c := holChr_ord c
+  rw [← hc]
+  exact hchr c.toNat (holOrd_bound c)
+
 /-- Exact port of HOL `Datatype: mlstring = implode string`
     (`cakeml/basis/pure/mlstringScript.sml:19-21`).
 

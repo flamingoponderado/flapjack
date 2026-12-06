@@ -12123,6 +12123,7 @@ run_probe cake_ptree_helpers_typed_probeScript.sml cake_ptree_helpers_typed_prob
   CHAR_EQ_THM_typed \
   TOKENS_NIL_typed TOKENS_FRONT_typed TOKENS_APPEND_typed \
   char_nchotomy_typed ranged_char_nchotomy_typed RC_char_lt_typed WF_char_lt_typed \
+  CHAR_INDUCT_THM_typed char_size_def_typed \
   oHD_def_typed ifM_def_typed tokcheckl_def_typed \
   singleSymP_def_typed isSymbolicConstructor_def_typed isConstructor_def_typed detuplify_pmatch_typed \
   "$cake_dir/semantics/tokenUtilsScript.sml" "$cake_dir/semantics"

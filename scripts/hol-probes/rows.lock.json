@@ -213,7 +213,7 @@
     {"bytes": 290, "out": "cake_peg_grammar_probe.out", "rows": 2, "sha256": "01ff8beec721fb376cb134c2059febeaa32fb5311773729ae620c19532d456ce"},
     {"bytes": 3127, "out": "cake_program_semantics_probe.out", "rows": 7, "sha256": "a0e0a424795cbd9d371fac37e492e32db46333b226bce4685d406e5faf4ddead"},
     {"bytes": 629, "out": "cake_ptree_expr_probe.out", "rows": 3, "sha256": "1f840a3937352342f3abc339e41948e25ee9a420ddd08350340596892037123b"},
-    {"bytes": 88407, "out": "cake_ptree_helpers_typed_probe.out", "rows": 77, "sha256": "68cff2ab45c05b7c8b880a5e35006826b269ea4934f3b85ddbae6c3011d3d0bd"},
+    {"bytes": 88574, "out": "cake_ptree_helpers_typed_probe.out", "rows": 79, "sha256": "4828b471ae1e61d645dc1ac6c8b146971bc88a9a320b339052d7e88a32a6ee46"},
     {"bytes": 256, "out": "cake_ptree_pattern_probe.out", "rows": 3, "sha256": "d0baec19b7b638d590d9191f2423854a3856d55bdff8a75d6c4c477b5e642887"},
     {"bytes": 195, "out": "cake_ptree_type_probe.out", "rows": 2, "sha256": "f91593a9f6b284c626053a77e3d2aa1eda766373cc67050dcf51b3286c8f014d"},
     {"bytes": 25013, "out": "cake_riscv_export_probe.out", "rows": 3, "sha256": "216f715cea60869b099e6fda02d98ece510e2ef1f23d21fb1d0adb8360f14986"},
