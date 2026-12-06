@@ -1113,4 +1113,36 @@ theorem typeD_weakening :
       exact .cons check tenv'' d ds env₁ env₂ ids₁ ids₂ head'
         (iht (extendDecTenv env₁ tenv'') hcheck hokEnv hweakEnv) disjoint
 
+/-- Original `weak_tenvE_bind_tvar2` (`weakeningScript.sml:113`, local): in a
+closed, well-formed local environment, binding type variables on the
+implementation side only needs the zero binding on the specification side. The
+source's unused `n` and `t` binders are retained. -/
+private theorem weakTenvE_bind_tvar2 (tenv tenv' : TenvValExp) (_n : MlString) (tvs : Nat)
+    (_t : SemanticT) (hok : tenvValExpOk tenv) (hzero : numTvs tenv = 0)
+    (hweak : weakTenvE tenv' tenv) :
+    weakTenvE (bindTvar tvs tenv') (bindTvar 0 tenv) := by
+  have hl0 : bindTvar 0 tenv = tenv := by simp [bindTvar]
+  refine ⟨?_, ?_⟩
+  · rw [hl0, hzero]
+    exact Nat.zero_le _
+  · intro n inc l t2
+    rw [hl0]
+    by_cases h0 : tvs = 0
+    · subst h0
+      have hl1 : bindTvar 0 tenv' = tenv' := by simp [bindTvar]
+      rw [hl1]
+      exact hweak.2 n inc l t2
+    · have hl1 : bindTvar tvs tenv' = .bindTvar tvs tenv' := by simp [bindTvar, h0]
+      rw [hl1]
+      simp only [tveLookup]
+      exact Iff.trans (tveLookup_no_tvs inc l tenv n t2 ⟨hok, hzero⟩)
+        (Iff.trans (tveLookup_no_tvs (inc + tvs) l tenv n t2 ⟨hok, hzero⟩).symm
+          (hweak.2 n (inc + tvs) l t2))
+
+/-- Original `remove_lambda_prod` (`weakeningScript.sml:423`, local): the
+tuple-destructuring lambda and its projection form are the same function. In
+Lean both sides are definitionally equal, so the proof is `rfl`. -/
+private theorem removeLambdaProd {α β : Type} (P : α → β → Prop) :
+    (fun x : α × β => P x.1 x.2) = fun xy => P (Prod.fst xy) (Prod.snd xy) := rfl
+
 end Flapjack.TypeSysProps
