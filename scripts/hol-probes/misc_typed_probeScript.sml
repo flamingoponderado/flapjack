@@ -426,3 +426,8 @@ val _ = emitIn "MOD_MULT_MOD_typed" "arithmetic" "MOD_MULT_MOD";
 val _ = emitIn "DIV_MOD_MOD_DIV_typed" "arithmetic" "DIV_MOD_MOD_DIV";
 val _ = emit "PERM_ZIP_typed" "PERM_ZIP";
 val _ = emit "spt_eq_typed" "spt_eq";
+
+(* `NOT_w2w_bit` is `[local]`, so its statement is replayed from source text. *)
+val _ = show_term "NOT_w2w_bit_typed"
+  (Parse.Term `!(w:word8) (i:num). 8 <= i /\ i < dimindex (:'b) ==>
+     ~((w2w:word8->'b word) w ' i)`);

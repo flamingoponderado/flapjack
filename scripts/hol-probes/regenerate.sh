@@ -11007,7 +11007,7 @@ run_probe misc_typed_probeScript.sml misc_typed_probe.out \
   TotOrd_sum_typed TotOrd_num_cmp_typed num_cmp_thm_typed num_cmp_def_typed \
   num_from_bin_list_def_typed l2n_lt_typed NOT_BIT_GT_TWOEXP_typed \
   BIT_num_from_bin_list_leading_typed \
-  every_shim_typed every_shim2_typed MEM_ZIP2_typed \
+  every_shim_typed every_shim2_typed MEM_ZIP2_typed NOT_w2w_bit_typed \
   insert_atI_CONS_typed insert_atI_app_typed LESS_EQ_LENGTH_typed LESS_LENGTH_typed \
   LIST_REL_MEM_typed LIST_REL_MAP_FILTER_NEQ_typed alist_insert_ALL_DISTINCT_typed \
   n2l_DIV_MOD_typed Lnext_def_typed Lnext_pos_def_typed \

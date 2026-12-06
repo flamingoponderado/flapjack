@@ -369,3 +369,4 @@ MOD_MULT_MOD_typed=∀(m :num) (n :num). (0 :num) < n ∧ (0 :num) < m ⇒ ∀(x
 DIV_MOD_MOD_DIV_typed=∀(m :num) (n :num) (k :num). (0 :num) < n ∧ (0 :num) < k ⇒ m DIV n MOD k = m MOD (n * k) DIV n
 PERM_ZIP_typed=∀(l1 :(α # β) list) (l2 :(α # β) list). PERM l1 l2 ⇒ ∀(a :α list) (b :β list) (c :α list) (d :β list). l1 = ZIP (a,b) ∧ l2 = ZIP (c,d) ∧ LENGTH a = LENGTH b ∧ LENGTH c = LENGTH d ⇒ PERM a c ∧ PERM b d
 spt_eq_typed=∀(t1 :α sptree$num_map) (t2 :α sptree$num_map). t1 = t2 ⇔ eq_shape t1 t2 ∧ ∀(k :num) (v :α). lookup k t1 = SOME v ⇒ lookup k t2 = SOME v
+NOT_w2w_bit_typed=∀(w :word8) (i :num). (8 :num) ≤ i ∧ i < dimindex (:β) ⇒ ¬(((w2w w :β word) ' i) :bool)
