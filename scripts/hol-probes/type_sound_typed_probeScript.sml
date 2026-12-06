@@ -37,3 +37,18 @@ val _ = emit "store_type_extension_weakS_typed" "store_type_extension_weakS";
 val _ = emit "store_type_extension_trans_typed" "store_type_extension_trans";
 val _ = emitThy "weakS_def_typed" "weakening" "weakS_def";
 val _ = emit "type_all_env_extend_typed" "type_all_env_extend";
+(* Literal source replay of typeSoundScript.sml:138-149 (`has_lists_v_to_list` is
+   [local], so it is not exported by typeSoundTheory; the replay records the exact
+   source typing under show_types, with `v` free as in the source). *)
+val _ = (print "has_lists_v_to_list_typed=";
+  print_term (Parse.Term `
+    !ctMap tvs tenvS t3.
+      ctMap_ok ctMap /\
+      ctMap_has_lists ctMap /\
+      type_v tvs ctMap tenvS v (Tlist t3)
+      ==>
+      ?vs. v_to_list v = SOME vs /\
+           EVERY (\v. type_v tvs ctMap tenvS v t3) vs /\
+           (t3 = Tchar ==> ?vs. v_to_char_list v = SOME vs) /\
+           (t3 = Tstring ==> ?str. vs_to_string vs = SOME str)`);
+  print "\n");

@@ -1533,6 +1533,15 @@
   },
 {
     "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+    "hol_name": "has_lists_v_to_list",
+    "lean_path": "Flapjack/TypeSound/Basic.lean",
+    "lean_name": "hasListsValueToList",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["ctMap", "tenvS"],
+    "reviewer": "Source comparison with the typed replay has_lists_v_to_list_typed (scripts/hol-probes/type_sound_typed_probe.out): the source theorem is [local], so typeSoundTheory does not export it, and the replay records the exact source typing ∀(ctMap :stamp |-> mlstring list # t list # num) (tvs :num) (tenvS :num |-> store_t) (t3 :t). ctMap_ok ctMap ∧ ctMap_has_lists ctMap ∧ type_v tvs ctMap tenvS (v :v) (Tlist t3) ⇒ ∃(vs :v list). v_to_list v = SOME vs ∧ EVERY (λ(v :v). type_v tvs ctMap tenvS v t3) vs ∧ (t3 = Tchar ⇒ ∃(vs :string). v_to_char_list v = SOME vs) ∧ (t3 = Tstring ⇒ ∃(str :mlstring). vs_to_string vs = SOME str), with v free after the explicit ctMap tvs tenvS t3 quantifiers, which Lean keeps as the last binder. HOL's single conjunction premise becomes hok, hlists and hv, one hypothesis per conjunct. The proof follows HOL's measure induction on v_size v, rendered with valueToList.induct; HOL's metis step deriving stamp = TypeStamp cn list_type_num from ctMap_ok's same_type conjunct plus ctMap_has_lists is the untagged helper listStampShape, and the LIST_REL/EVERY2 shape analysis is listValueShape. HOL's v_to_char_list/vs_to_string steps use prim_canonical_values_thm, here via the untagged canonicalCharShape and canonicalStringShape helpers. The recursive call is on the tail at the same t3, as in HOL. Both binders are bare HolFiniteMapExact parameters, hence fmap_as_finite_support_parameters with the same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_hasListsValueToList_ctMap/_tenvS. Sweep A flag (hol_conj = 2, lean_conj = 0): HOL states the three premises as one right-nested conjunction and Lean keeps one hypothesis per conjunct, the required mapping, so no top-level conjunction remains in the Lean hypotheses."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
     "hol_name": "type_all_env_extend",
     "lean_path": "Flapjack/TypeSound/Basic.lean",
     "lean_name": "typeAllEnv_extend",

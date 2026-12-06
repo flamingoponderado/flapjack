@@ -525,6 +525,202 @@ theorem primCanonicalValues
         values typed lookup distinct member =>
       exact (notRecclosureType typed lookup (by simp [Tvector, TvectorNum])).elim
 
+/-! Flapjack proof infrastructure for `has_lists_v_to_list`: the stamp analysis of
+    a constructor-map entry at the list type number, and the resulting shape of
+    the decoded value list. These are not separate HOL declarations. -/
+
+/-- Flapjack infrastructure for `has_lists_v_to_list`: a constructor-map entry at
+    the list type number is either the empty-list or the cons-list stamp. `ctMapOk`
+    forces the stamp's type identity to `list_type_num` (its `same_type` conjunct
+    against the `::` entry of `ctMapHasLists`), and `ctMapHasLists` forbids every
+    other constructor name at that stamp. Not a HOL declaration. -/
+private theorem listStampShape
+    {ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)}
+    (hok : ctMapOk ctMap) (hlists : ctMapHasLists ctMap)
+    (stamp : Stamp) (params : List MlString) (types : List SemanticT)
+    (lookup : ctMap.lookup stamp = some (params, types, TlistNum)) :
+    (stamp = .typeStamp (ofString "[]") listTypeNum ∧ params = [ofString "'a"] ∧ types = []) ∨
+    (stamp = .typeStamp (ofString "::") listTypeNum ∧ params = [ofString "'a"] ∧
+      types = [.var (ofString "'a"), Tlist (.var (ofString "'a"))]) := by
+  obtain ⟨hcl1, hcl2, hcl3⟩ := hlists
+  rw [ctMapOk] at hok
+  obtain ⟨_, hok2, _, hok4⟩ := hok
+  cases stamp with
+  | exnStamp ex =>
+    exact absurd (hok2 ex params types TlistNum lookup).2 (by simp [TlistNum, TexnNum])
+  | typeStamp cn id =>
+    have hid : id = listTypeNum := by
+      have hs := hok4 (.typeStamp cn id) params types TlistNum
+        (.typeStamp (ofString "::") listTypeNum) [ofString "'a"]
+        [.var (ofString "'a"), Tlist (.var (ofString "'a"))] ⟨lookup, hcl2⟩
+      simp [sameType] at hs
+      exact hs
+    rw [hid] at lookup ⊢
+    have hcn : cn = ofString "::" ∨ cn = ofString "[]" := by
+      by_cases h1 : cn = ofString "::"
+      · exact Or.inl h1
+      · by_cases h2 : cn = ofString "[]"
+        · exact Or.inr h2
+        · rw [hcl3 cn ⟨h1, h2⟩] at lookup
+          simp at lookup
+    rcases hcn with h | h
+    · subst h
+      rw [hcl2] at lookup
+      simp only [Option.some.injEq, Prod.mk.injEq] at lookup
+      obtain ⟨hp, ht, _⟩ := lookup
+      exact Or.inr ⟨rfl, hp.symm, ht.symm⟩
+    · subst h
+      rw [hcl1] at lookup
+      simp only [Option.some.injEq, Prod.mk.injEq] at lookup
+      obtain ⟨hp, ht, _⟩ := lookup
+      exact Or.inl ⟨rfl, hp.symm, ht.symm⟩
+
+/-- Flapjack infrastructure for `has_lists_v_to_list`: substituting `'a` by the
+    element type in the list-constructor argument types turns the typed value list
+    into an empty or a two-element list. Not a HOL declaration. -/
+private theorem listValueShape
+    {ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)}
+    {tvs : Nat} {tenvS : HolFiniteMapExact Nat StoreT} {t3 : SemanticT}
+    {vs : List Value} {params : List MlString} {types : List SemanticT} {stamp : Stamp}
+    (hok : ctMapOk ctMap) (hlists : ctMapHasLists ctMap)
+    (lookup : ctMap.lookup stamp = some (params, types, TlistNum))
+    (values : TypeVList tvs ctMap tenvS vs
+      (types.map (typeSubst (typeSubstMap (params.zip [t3]))))) :
+    (stamp = .typeStamp (ofString "[]") listTypeNum ∧ vs = []) ∨
+    (stamp = .typeStamp (ofString "::") listTypeNum ∧
+      ∃ head tail, vs = [head, tail] ∧ TypeV tvs ctMap tenvS head t3 ∧
+        TypeV tvs ctMap tenvS tail (Tlist t3)) := by
+  rcases listStampShape hok hlists stamp params types lookup with
+    ⟨hstamp, hparams, htypes⟩ | ⟨hstamp, hparams, htypes⟩
+  · subst htypes
+    simp only [List.map_nil] at values
+    cases values
+    exact Or.inl ⟨hstamp, rfl⟩
+  · subst htypes
+    subst hparams
+    have hmap : List.map (typeSubst (typeSubstMap ([ofString "'a"].zip [t3])))
+        [.var (ofString "'a"), Tlist (.var (ofString "'a"))] = [t3, Tlist t3] := by
+      simp only [List.zip_cons_cons, List.zip_nil_left, List.map_cons, List.map_nil]
+      rw [typeSubst_var_singleton, typeSubstMap_singleton_list]
+    rw [hmap] at values
+    cases values
+    rename_i hhead htail
+    cases htail
+    rename_i htailv hnil
+    cases hnil
+    exact Or.inr ⟨hstamp, _, _, rfl, hhead, htailv⟩
+
+/-- Flapjack infrastructure for `has_lists_v_to_list`: the char conjunct of
+    `prim_canonical_values_thm` at a fixed dummy environment. Not a HOL declaration. -/
+private theorem canonicalCharShape {tvs : Nat}
+    {ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)}
+    {tenvS : HolFiniteMapExact Nat StoreT} {v : Value}
+    (hv : TypeV tvs ctMap tenvS v Tchar) (hok : ctMapOk ctMap) :
+    ∃ c, v = .litv (.char c) := by
+  obtain ⟨-, hchar, -, -⟩ := primCanonicalValues tvs ctMap tenvS v [] Tint Tint [] Tint
+  exact hchar hv hok
+
+/-- Flapjack infrastructure for `has_lists_v_to_list`: the string conjunct of
+    `prim_canonical_values_thm` at a fixed dummy environment. Not a HOL declaration. -/
+private theorem canonicalStringShape {tvs : Nat}
+    {ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)}
+    {tenvS : HolFiniteMapExact Nat StoreT} {v : Value}
+    (hv : TypeV tvs ctMap tenvS v Tstring) (hok : ctMapOk ctMap) :
+    ∃ s, v = .litv (.strLit s) := by
+  obtain ⟨-, -, hstring, -⟩ := primCanonicalValues tvs ctMap tenvS v [] Tint Tint [] Tint
+  exact hstring hv hok
+
+/-- Canonical-map witness for the `has_lists_v_to_list` constructor-map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_hasListsValueToList_ctMap
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctMap) ctMap.finiteSupport = ctMap := by
+  cases ctMap
+  rfl
+
+/-- Canonical-map witness for the `has_lists_v_to_list` store-typing parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_hasListsValueToList_tenvS
+    (tenvS : HolFiniteMapExact Nat StoreT) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup tenvS) tenvS.finiteSupport = tenvS := by
+  cases tenvS
+  rfl
+
+/-- Original `has_lists_v_to_list` (`typeSoundScript.sml:138`, `[local]`): a value
+    typed at a list type decodes to a value list whose members are typed at the
+    element type, and the char and string decoders succeed when the element type
+    is `Tchar` or `Tstring`. HOL states the three premises as one conjunction;
+    Lean keeps one hypothesis per conjunct. The source is `[local]`, so the
+    evidence is the literal typed replay `has_lists_v_to_list_typed` in
+    `scripts/hol-probes/type_sound_typed_probe.out`, which records `v :v` free
+    after the explicit `ctMap tvs tenvS t3` quantifiers. -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "has_lists_v_to_list"
+  (fmap_as_finite_support_parameters := [ctMap, tenvS])]
+theorem hasListsValueToList
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+    (tvs : Nat) (tenvS : HolFiniteMapExact Nat StoreT) (t3 : SemanticT) (v : Value)
+    (hok : ctMapOk ctMap) (hlists : ctMapHasLists ctMap)
+    (hv : TypeV tvs ctMap tenvS v (Tlist t3)) :
+    ∃ vs, valueToList v = some vs ∧
+      List.Forall (fun x => TypeV tvs ctMap tenvS x t3) vs ∧
+      (t3 = Tchar → ∃ vs, valueToCharList v = some vs) ∧
+      (t3 = Tstring → ∃ str, valuesToString vs = some str) := by
+  induction v using valueToList.induct with
+  | case1 =>
+    exact ⟨[], by simp [valueToList], by simp,
+      fun _ => ⟨[], by simp [valueToCharList]⟩, fun _ => ⟨ofString "", rfl⟩⟩
+  | case2 stamp hne =>
+    cases hv with
+    | constructor _ _ _ _ params _ _ types _ free arity values lookup =>
+      rcases listValueShape hok hlists lookup values with ⟨hstamp, _⟩ | ⟨_, head, tail, hvs, _, _⟩
+      · exact absurd hstamp hne
+      · simp at hvs
+  | case3 head tail ih =>
+    cases hv with
+    | constructor _ _ _ _ params _ _ types _ free arity values lookup =>
+      rcases listValueShape hok hlists lookup values with
+        ⟨hstamp, hvs⟩ | ⟨_, head', tail', hvs, hhead, htail⟩
+      · exact absurd hstamp (by decide)
+      · simp at hvs
+        obtain ⟨rfl, rfl⟩ := hvs
+        obtain ⟨vs, hvl, hfa, hch, hst⟩ := ih htail
+        refine ⟨head :: vs, ?_, (List.forall_cons _ _ _).mpr ⟨hhead, hfa⟩, ?_, ?_⟩
+        · rw [valueToList.eq_def]
+          simp only []
+          rw [hvl]
+          rfl
+        · intro ht3
+          subst ht3
+          obtain ⟨c, hc⟩ := canonicalCharShape hhead hok
+          obtain ⟨cs, hcs⟩ := hch rfl
+          refine ⟨c :: cs, ?_⟩
+          rw [hc, valueToCharList.eq_def]
+          simp only []
+          rw [hcs]
+          rfl
+        · intro ht3
+          subst ht3
+          obtain ⟨s, hs⟩ := canonicalStringShape hhead hok
+          obtain ⟨str, hstr⟩ := hst rfl
+          refine ⟨MlString.concat [s, str], ?_⟩
+          rw [hs, valuesToString.eq_def]
+          simp only []
+          rw [hstr]
+          rfl
+  | case4 stamp head tail hne =>
+    cases hv with
+    | constructor _ _ _ _ params _ _ types _ free arity values lookup =>
+      rcases listValueShape hok hlists lookup values with ⟨_, hvs⟩ | ⟨hstamp, _, _, _, _, _⟩
+      · simp at hvs
+      · exact absurd hstamp hne
+  | case5 x hnil hcons =>
+    cases hv with
+    | constructor _ _ _ _ params stamp _ types _ free arity values lookup =>
+      rcases listValueShape hok hlists lookup values with ⟨_, hvs⟩ | ⟨_, head, tail, hvs, _, _⟩
+      · exact (hnil stamp (by simp [hvs])).elim
+      · exact (hcons stamp head tail (by simp [hvs])).elim
+    | recclosure _ _ _ env funs name _ tenv localEnv bindings tenvOk localOk closed constructors
+        values typed lookup distinct member =>
+      exact (notRecclosureType typed lookup (by simp [Tlist, TlistNum])).elim
+
 /-- Canonical-map witness for the `type_all_env_extend` constructor-map parameter. -/
 theorem holFmapAsFiniteSupportParamWitness_typeAllEnv_extend_ctors
     (ctors : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :
