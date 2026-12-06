@@ -1444,6 +1444,15 @@
     "reviewer": "Source comparison with the typed capture check_dup_ctors_thm_typed (scripts/hol-probes/type_sound_typed_probe.out): check_dup_ctors ((tvs :mlstring list),(tn :mlstring),(condefs :(mlstring # ast_t list) list)) ⇔ ALL_DISTINCT (MAP (FST :mlstring # ast_t list -> mlstring) condefs). HOL states a bool equality printed as ⇔; Lean writes `checkDupCtors (tvs, tn, condefs) = decide (condefs.map Prod.fst).Nodup`, with HOL's Bool-valued ALL_DISTINCT rendered as `decide (…).Nodup` (Lean's ALL_DISTINCT is the Prop List.Nodup). The tuple argument order tvs, tn, condefs is kept; checkDupCtors is defined as exactly that decide, so the proof is `rfl` rather than HOL's induction."
   },
 {
+    "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+    "hol_name": "type_all_env_extend",
+    "lean_path": "Flapjack/TypeSound/Basic.lean",
+    "lean_name": "typeAllEnv_extend",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["ctors", "store"],
+    "reviewer": "Source comparison with the typed capture type_all_env_extend_typed (scripts/hol-probes/type_sound_typed_probe.out): type_all_env (ctMap :stamp |-> mlstring list # t list # num) (tenvS :num |-> store_t) (env1 :v sem_env) (tenv1 :type_env) ∧ type_all_env ctMap tenvS (env2 :v sem_env) (tenv2 :type_env) ⇒ type_all_env ctMap tenvS ((env1 +++ env2) :v sem_env) (extend_dec_tenv tenv1 tenv2). Binder order ctMap, tenvS, env1, tenv1, env2, tenv2 is kept; HOL's `+++` on `v sem_env` is `extendDecEnv`, and `extend_dec_tenv` is the tagged `extendDecTenv`. HOL states the two premises as one conjunction; Lean keeps one hypothesis per conjunct. Both ctMap and tenvS are bare HolFiniteMapExact binders, hence fmap_as_finite_support_parameters and the two same-module roundtrip witnesses. The proof uses `nsAll2NsAppendStd` (new untagged infrastructure in Flapjack/NamespaceProps/AppendStandard.lean): `NamespaceProps.nsAll2NsAppend` was elaborated after that file's `local instance appendClassicalDecidableEq`, so its `DecidableEq` arguments are classical and cannot be applied to `typeAllEnv`'s hypotheses, which carry `instDecidableEqMlString`. The standard-instance copy re-derives the private `nsAll2Domains` helper and reuses the public `nsDom_nsAppend_equal` and `nsLookup_append_transfer`."
+  },
+{
   "hol_path": "cakeml/semantics/proofs/typeSoundInvariantsScript.sml", "hol_name": "tenv_val_exp_ok_def",
   "lean_path": "Flapjack/TypeSoundInvariants.lean", "lean_name": "tenvValExpOk",
   "statement_status": "reviewed_exact",

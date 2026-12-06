@@ -13184,7 +13184,7 @@ run_probe semantics_props_defs_typed_probeScript.sml semantics_props_defs_typed_
   "$cake_dir/semantics/proofs"
 
 run_probe type_sound_typed_probeScript.sml type_sound_typed_probe.out \
-  list_rel_flat_typed disjoint_image_typed v_unchanged_typed check_dup_ctors_thm_typed \
+  list_rel_flat_typed disjoint_image_typed v_unchanged_typed check_dup_ctors_thm_typed type_all_env_extend_typed \
   "$cake_dir/semantics/proofs/typeSoundScript.sml" \
   "$cake_dir/semantics/proofs"
 

@@ -21,3 +21,4 @@ val _ = emit "list_rel_flat_typed" "list_rel_flat";
 val _ = emit "disjoint_image_typed" "disjoint_image";
 val _ = emit "v_unchanged_typed" "v_unchanged";
 val _ = emit "check_dup_ctors_thm_typed" "check_dup_ctors_thm";
+val _ = emit "type_all_env_extend_typed" "type_all_env_extend";

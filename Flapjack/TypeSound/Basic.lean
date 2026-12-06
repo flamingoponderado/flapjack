@@ -3,6 +3,9 @@ module
 public import Flapjack.SemanticPrimitivesHOL.Control
 public import Flapjack.TypeSystemHOL.Environments
 public import Flapjack.AstHOL
+public import Flapjack.TypeSoundInvariants.ValueTyping
+public import Flapjack.NamespaceProps.AppendStandard
+public import Flapjack.Pancake.Semantics.PanCommonProps.FiniteMapExact
 public import Mathlib.Data.List.Basic
 public import Mathlib.Data.Set.Lattice
 
@@ -12,7 +15,7 @@ public import Mathlib.Data.Set.Lattice
 namespace Flapjack.TypeSound
 
 open Flapjack Flapjack.SemanticPrimitivesHOL Flapjack.TypeSystemHOL Flapjack.AstHOL
-  Flapjack.Basis.Pure.MlString
+  Flapjack.Basis.Pure.MlString Flapjack.TypeSoundInvariants Flapjack.HolFiniteMapExact
 
 /-- Flapjack infrastructure: `LIST_REL` (Lean `List.Forall₂`) is closed under
     list append. HOL's `EVERY2_APPEND_suff` is not ported separately. -/
@@ -69,5 +72,42 @@ theorem v_unchanged {α : Type} (tenv : TypeEnv) (_x : α) :
 theorem checkDupCtors_thm (tvs : List MlString) (tn : MlString)
     (condefs : List (MlString × List AstT)) :
     checkDupCtors (tvs, tn, condefs) = decide (condefs.map Prod.fst).Nodup := rfl
+
+/-- Canonical-map witness for the `type_all_env_extend` constructor-map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_typeAllEnv_extend_ctors
+    (ctors : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctors) ctors.finiteSupport = ctors := by
+  cases ctors
+  rfl
+
+/-- Canonical-map witness for the `type_all_env_extend` store-typing parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_typeAllEnv_extend_store
+    (store : HolFiniteMapExact Nat StoreT) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup store) store.finiteSupport = store := by
+  cases store
+  rfl
+
+/-- Original `type_all_env_extend` (`typeSoundScript.sml:2059`): extending both
+    the semantic and the declarative environment preserves the constructor and
+    value namespace agreement. HOL states the two premises as one conjunction;
+    Lean keeps one hypothesis per conjunct. `nsAll2NsAppendStd` is the copy of
+    `nsAll2_nsAppend` carrying the standard `DecidableEq` instances that
+    `typeAllEnv` was elaborated with. -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "type_all_env_extend"
+  (fmap_as_finite_support_parameters := [ctors, store])]
+theorem typeAllEnv_extend
+    (ctors : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+    (store : HolFiniteMapExact Nat StoreT)
+    (env1 : SemEnv Value) (tenv1 : TypeEnv) (env2 : SemEnv Value) (tenv2 : TypeEnv)
+    (h1 : typeAllEnv ctors store env1 tenv1) (h2 : typeAllEnv ctors store env2 tenv2) :
+    typeAllEnv ctors store (extendDecEnv env1 env2) (extendDecTenv tenv1 tenv2) := by
+  obtain ⟨hc1, hv1⟩ := h1
+  obtain ⟨hc2, hv2⟩ := h2
+  refine ⟨?_, ?_⟩
+  · exact NamespaceHOL.nsAll2NsAppendStd (typeCtor ctors)
+      env1.c env2.c tenv1.c tenv2.c ⟨hc1, hc2⟩
+  · exact NamespaceHOL.nsAll2NsAppendStd
+      (fun x v entry => TypeV entry.1 ctors store v entry.2)
+      env1.v env2.v tenv1.v tenv2.v ⟨hv1, hv2⟩
 
 end Flapjack.TypeSound
