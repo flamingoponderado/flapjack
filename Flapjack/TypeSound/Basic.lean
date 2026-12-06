@@ -861,6 +861,71 @@ theorem ctorCanonicalValues
         | typeStamp cn0 n0 => simp [sameType] at hsame
         | exnStamp ex => exact Or.inr ⟨ex, _, by simp [sameType], rfl⟩
 
+/-- Canonical-map witness for the `prim_canonical_Boolv_thm` constructor map. -/
+theorem holFmapAsFiniteSupportParamWitness_primCanonicalBoolValue_ctMap
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctMap) ctMap.finiteSupport = ctMap := by
+  cases ctMap
+  rfl
+
+/-- Canonical-map witness for the `prim_canonical_Boolv_thm` store typing. -/
+theorem holFmapAsFiniteSupportParamWitness_primCanonicalBoolValue_tenvS
+    (tenvS : HolFiniteMapExact Nat StoreT) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup tenvS) tenvS.finiteSupport = tenvS := by
+  cases tenvS
+  rfl
+
+/-- Original `prim_canonical_Boolv_thm` (`typeSoundScript.sml:678`): a value typed at
+    `Tbool` is a boolean value. It is the first conjunct of
+    `ctor_canonical_values_thm`, which is how HOL proves it. HOL states the three
+    premises as one conjunction; Lean keeps one hypothesis per conjunct, and the
+    source's free variables appear in the order `tvs ctMap tenvS v`. -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "prim_canonical_Boolv_thm"
+  (fmap_as_finite_support_parameters := [ctMap, tenvS])]
+theorem primCanonicalBoolValue
+    (tvs : Nat)
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+    (tenvS : HolFiniteMapExact Nat StoreT) (v : Value)
+    (hv : TypeV tvs ctMap tenvS v Tbool) (hok : ctMapOk ctMap) (hbools : ctMapHasBools ctMap) :
+    ∃ b, v = boolValue b :=
+  (ctorCanonicalValues tvs ctMap tenvS v Tint [] TintNum (.typeStamp (ofString "") 0) [] []).1
+    hv hok hbools
+
+/-- Canonical-map witness for the `prim_canonical_Boolv_cases` constructor map. -/
+theorem holFmapAsFiniteSupportParamWitness_primCanonicalBoolValue_cases_ctMap
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctMap) ctMap.finiteSupport = ctMap := by
+  cases ctMap
+  rfl
+
+/-- Canonical-map witness for the `prim_canonical_Boolv_cases` store typing. -/
+theorem holFmapAsFiniteSupportParamWitness_primCanonicalBoolValue_cases_tenvS
+    (tenvS : HolFiniteMapExact Nat StoreT) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup tenvS) tenvS.finiteSupport = tenvS := by
+  cases tenvS
+  rfl
+
+/-- Original `prim_canonical_Boolv_cases` (`typeSoundScript.sml:681`, `[local]`): a
+    value typed at `Tapp [] Tbool_num` is one of the two boolean values. HOL rewrites
+    `Tbool` back to `Tapp [] Tbool_num`, applies `prim_canonical_Boolv_thm` and cases
+    the boolean; Lean states it at the tagged `Tbool` abbrev and keeps one hypothesis
+    per conjunct premise. The source is `[local]`, so the evidence is the literal
+    typed replay `prim_canonical_Boolv_cases_typed` in
+    `scripts/hol-probes/type_sound_typed_probe.out`, which records `Tapp [] Tbool_num`
+    and `Boolv T ∨ Boolv F` with the free variables `tvs ctMap tenvS v`. -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "prim_canonical_Boolv_cases"
+  (fmap_as_finite_support_parameters := [ctMap, tenvS])]
+theorem primCanonicalBoolValue_cases
+    (tvs : Nat)
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+    (tenvS : HolFiniteMapExact Nat StoreT) (v : Value)
+    (hv : TypeV tvs ctMap tenvS v Tbool) (hok : ctMapOk ctMap) (hbools : ctMapHasBools ctMap) :
+    v = boolValue true ∨ v = boolValue false := by
+  obtain ⟨b, hb⟩ := primCanonicalBoolValue tvs ctMap tenvS v hv hok hbools
+  cases b with
+  | false => exact Or.inr hb
+  | true => exact Or.inl hb
+
 /-- Canonical-map witness for the `type_all_env_extend` constructor-map parameter. -/
 theorem holFmapAsFiniteSupportParamWitness_typeAllEnv_extend_ctors
     (ctors : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :

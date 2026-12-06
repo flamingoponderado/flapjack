@@ -1551,6 +1551,24 @@
   },
 {
     "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+    "hol_name": "prim_canonical_Boolv_thm",
+    "lean_path": "Flapjack/TypeSound/Basic.lean",
+    "lean_name": "primCanonicalBoolValue",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["ctMap", "tenvS"],
+    "reviewer": "Source comparison with the typed capture prim_canonical_Boolv_thm_typed (scripts/hol-probes/type_sound_typed_probe.out): type_v (tvs :num) (ctMap :stamp |-> mlstring list # t list # num) (tenvS :num |-> store_t) (v :v) Tbool \u2227 ctMap_ok ctMap \u2227 ctMap_has_bools ctMap \u21d2 \u2203(b :bool). v = Boolv b, with the free variables in the order tvs ctMap tenvS v, which Lean keeps. HOL states the three premises as one conjunction and Lean keeps one hypothesis per conjunct, the required mapping. HOL proves the theorem with metis_tac [ctor_canonical_values_thm]; Lean projects the first conjunct of the tagged ctorCanonicalValues, with irrelevant dummy arguments for its other conjuncts' variables, and `Boolv b` is the tagged boolValue. Both binders are bare HolFiniteMapExact parameters, hence fmap_as_finite_support_parameters with the same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_primCanonicalBoolValue_ctMap/_tenvS. Sweep A flag (hol_conj = 2, lean_conj = 0): HOL states the three premises as one right-nested conjunction and Lean keeps one hypothesis per conjunct, the required mapping, so no top-level conjunction remains in the Lean hypotheses."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+    "hol_name": "prim_canonical_Boolv_cases",
+    "lean_path": "Flapjack/TypeSound/Basic.lean",
+    "lean_name": "primCanonicalBoolValue_cases",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["ctMap", "tenvS"],
+    "reviewer": "Source comparison with the typed replay prim_canonical_Boolv_cases_typed (scripts/hol-probes/type_sound_typed_probe.out): the source theorem is [local], so typeSoundTheory does not export it, and the replay records type_v (tvs :num) (ctMap :stamp |-> mlstring list # t list # num) (tenvS :num |-> store_t) (v :v) (Tapp ([] :t list) Tbool_num) \u2227 ctMap_ok ctMap \u2227 ctMap_has_bools ctMap \u21d2 v = Boolv T \u2228 v = Boolv F, with the free variables in the order tvs ctMap tenvS v, which Lean keeps. HOL rewrites Tbool back to Tapp [] Tbool_num (GSYM Tbool_def); Lean states the same proposition at the tagged Tbool abbrev, an abbreviation rewrite only. `Boolv T`/`Boolv F` are the tagged boolValue true/false. HOL states the three premises as one conjunction and Lean keeps one hypothesis per conjunct. The proof cases the boolean returned by the tagged primCanonicalBoolValue. Both binders are bare HolFiniteMapExact parameters, hence fmap_as_finite_support_parameters with the same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_primCanonicalBoolValue_cases_ctMap/_tenvS. Sweep A flag (hol_conj = 2, lean_conj = 0): HOL states the three premises as one right-nested conjunction and Lean keeps one hypothesis per conjunct, the required mapping, so no top-level conjunction remains in the Lean hypotheses."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
     "hol_name": "type_all_env_extend",
     "lean_path": "Flapjack/TypeSound/Basic.lean",
     "lean_name": "typeAllEnv_extend",

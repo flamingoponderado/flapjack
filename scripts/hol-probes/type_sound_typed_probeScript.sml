@@ -53,3 +53,15 @@ val _ = (print "has_lists_v_to_list_typed=";
            (t3 = Tchar ==> ?vs. v_to_char_list v = SOME vs) /\
            (t3 = Tstring ==> ?str. vs_to_string vs = SOME str)`);
   print "\n");
+
+val _ = emit "prim_canonical_Boolv_thm_typed" "prim_canonical_Boolv_thm";
+(* Literal source replay of typeSoundScript.sml:681-688 (`prim_canonical_Boolv_cases`
+   is [local]; the replay records the exact source typing under show_types). *)
+val _ = (print "prim_canonical_Boolv_cases_typed=";
+  print_term (Parse.Term `
+    type_v tvs ctMap tenvS v (Tapp [] Tbool_num) /\
+    ctMap_ok ctMap /\
+    ctMap_has_bools ctMap
+    ==>
+    v = Boolv T \/ v = Boolv F`);
+  print "\n");
