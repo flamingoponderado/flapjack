@@ -313,6 +313,18 @@
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with build_ctor_tenv_FOLDL_typed (scripts/hol-probes/infer_generalise_typed_probe.out): same binders, premise and per-definition namespaces as build_ctor_tenv_FOLDR, with FOLDL nsAppend over the REVERSE of the mapped zipped list. The proof mirrors HOL: FOLDL_FOLDR_REVERSE is Lean's List.foldl_eq_foldr_reverse, after which the FOLDR statement applies."
  },
+ {
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml", "hol_name": "t_ind",
+  "lean_path": "Flapjack/TypeSystemHOL.lean", "lean_name": "t_ind",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with t_ind_typed (scripts/hol-probes/infer_generalise_typed_probe.out): HOL's predicate P : t -> bool is rendered as P : SemanticT -> Prop and EVERY P l as the bounded universal forall a in l, P a, which is the established rendering of Bool-valued EVERY. The three-conjunct premise becomes three hypotheses and the conclusion is the same forall t, P t. The proof uses the nested datatype recursor SemanticT.rec with the list motive forall a in l, P a, because Lean's induction tactic rejects nested inductive types."
+ },
+ {
+  "hol_path": "cakeml/compiler/inference/inferPropsScript.sml", "hol_name": "typeSystem_t_ind",
+  "lean_path": "Flapjack/TypeSystemHOL.lean", "lean_name": "typeSystem_t_ind",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with typeSystem_t_ind_typed (scripts/hol-probes/infer_generalise_typed_probe.out): the same source induction principle with its own hypothesis bundle, P : SemanticT -> Prop, the three premise conjuncts as three hypotheses and the conclusion forall v2, P v2. The capture's binder name v2 is the induction target and is kept. Proof by the nested recursor SemanticT.rec."
+ },
 {
   "hol_path": "cakeml/compiler/inference/proofs/infer_eCompleteScript.sml", "hol_name": "infer_type_subst_check_t_less",
   "lean_path": "Flapjack/Compiler/Inference/InferEComplete/SubstCheck.lean", "lean_name": "inferTypeSubstCheckTLess",

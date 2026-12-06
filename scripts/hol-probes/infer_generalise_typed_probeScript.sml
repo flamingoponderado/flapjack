@@ -54,3 +54,8 @@ val _ = (print "build_ctor_tenv_FOLDR_typed=";
   print_term (concl (DB.fetch "inferProps" "build_ctor_tenv_FOLDR")); print "\n");
 val _ = (print "build_ctor_tenv_FOLDL_typed=";
   print_term (concl (DB.fetch "inferProps" "build_ctor_tenv_FOLDL")); print "\n");
+
+val _ = (print "t_ind_typed=";
+  print_term (concl (DB.fetch "inferProps" "t_ind")); print "\n");
+val _ = (print "typeSystem_t_ind_typed=";
+  print_term (concl (DB.fetch "inferProps" "typeSystem_t_ind")); print "\n");

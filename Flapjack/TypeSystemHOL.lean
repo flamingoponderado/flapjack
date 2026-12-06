@@ -18,6 +18,38 @@ inductive SemanticT where
   | app : List SemanticT → TypeIdent → SemanticT
   deriving Repr
 
+/-- Original `t_ind` (`inferPropsScript.sml:2462`): the induction principle of the
+    source type datatype, with HOL's Bool-valued `EVERY P l` rendered as a bounded
+    universal. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "t_ind"]
+theorem t_ind (P : SemanticT → Prop)
+    (hvar : ∀ m, P (.var m)) (hdb : ∀ n, P (.varDb n))
+    (happ : ∀ l n, (∀ a ∈ l, P a) → P (.app l n)) :
+    ∀ t, P t :=
+  SemanticT.rec (motive_1 := P) (motive_2 := fun l => ∀ a ∈ l, P a)
+    hvar hdb (fun l n ih => happ l n ih)
+    (fun a ha => by simp at ha)
+    (fun head tail hh ht a ha => by
+      rcases List.mem_cons.mp ha with rfl | hmem
+      · exact hh
+      · exact ht a hmem)
+
+/-- Original `typeSystem_t_ind` (`inferPropsScript.sml:2574`): the same source
+    induction principle stated with its own hypothesis bundle. The capture's
+    vacuous binder `v2` is the induction target and is kept. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "typeSystem_t_ind"]
+theorem typeSystem_t_ind (P : SemanticT → Prop)
+    (hvar : ∀ tv, P (.var tv)) (hdb : ∀ n, P (.varDb n))
+    (happ : ∀ ts' tn, (∀ a ∈ ts', P a) → P (.app ts' tn)) :
+    ∀ v2, P v2 :=
+  SemanticT.rec (motive_1 := P) (motive_2 := fun l => ∀ a ∈ l, P a)
+    hvar hdb (fun l n ih => happ l n ih)
+    (fun a ha => by simp at ha)
+    (fun head tail hh ht a ha => by
+      rcases List.mem_cons.mp ha with rfl | hmem
+      · exact hh
+      · exact ht a hmem)
+
 end Flapjack.TypeSystemHOL
 
 namespace Flapjack.TypeSystemHOL

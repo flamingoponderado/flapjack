@@ -962,7 +962,7 @@ run_probe infer_generalise_typed_probeScript.sml infer_generalise_typed_probe.ou
   infer_subst_FEMPTY_typed subst_infer_subst_swap_typed t_vars_inc_typed inc_wfs_typed vwalk_inc_typed \
   walk_inc_typed walkstar_inc_typed walkstar_inc2_typed infer_deBruijn_inc0_typed infer_deBruijn_inc0_id_typed \
   extend_dec_ienv_empty_typed ienv_unchanged_typed check_dups_success_typed \
-  build_ctor_tenv_FOLDR_typed build_ctor_tenv_FOLDL_typed \
+  build_ctor_tenv_FOLDR_typed build_ctor_tenv_FOLDL_typed t_ind_typed typeSystem_t_ind_typed \
   "$cake_dir/compiler/inference/inferScript.sml" "$cake_dir/compiler/inference"
 
 run_probe compiler_config_probeScript.sml compiler_config_probe.out \
