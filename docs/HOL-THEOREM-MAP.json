@@ -1470,6 +1470,15 @@
   },
 {
     "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+    "hol_name": "type_v_list_to_v_APPEND",
+    "lean_path": "Flapjack/TypeSound/Basic.lean",
+    "lean_name": "typeV_listToValue_append",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["ctMap", "tenvS"],
+    "reviewer": "Source comparison with the typed capture type_v_list_to_v_APPEND_typed (scripts/hol-probes/type_sound_typed_probe.out): \u2200(xs :v list) (ys :v list) (t :t). ctMap_has_lists (ctMap :stamp |-> mlstring list # t list # num) \u2227 type_v (0 :num) ctMap (tenvS :num |-> store_t) (list_to_v xs) (Tapp [t] Tlist_num) \u2227 type_v (0 :num) ctMap tenvS (list_to_v ys) (Tapp [t] Tlist_num) \u21d2 type_v (0 :num) ctMap tenvS (list_to_v (xs ++ ys)) (Tapp [t] Tlist_num). Binder order keeps HOL's free variables ctMap, tenvS ahead of the explicit xs, ys, t; HOL's single conjunction premise becomes three hypotheses (hcl, hx, hy). Both ctMap and tenvS are HOL `|->` finite maps represented by the reviewed canonical HolFiniteMapExact carrier and are bare binders, hence fmap_as_finite_support_parameters with the two same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_typeV_listToValue_append_ctMap and _tenvS. `Tapp [t] Tlist_num` is written `Tlist t`, the tagged abbrev `SemanticT.app [t] TlistNum` (TypeSystemHOL.lean:73), so the induction hypothesis applies directly. HOL proves it by `Induct` plus `type_v_cases` inversion; Lean inverts `hx` (only the `constructor` rule survives because the value is a concrete `conv (some ...)`), reads params = [\u00ab'a\u00bb] and types = [Tvar \u00ab'a\u00bb; Tlist (Tvar \u00ab'a\u00bb)] from the tagged `ctMapHasLists`, computes the singleton substitution with four untagged Flapjack helper lemmas (typeSubst_var_singleton, typeSubstList_one, typeSubst_app_one, typeSubstMap_singleton_list), inverts the two-element TypeVList, applies the IH and rebuilds the constructor rule. The proof is about 40 Lean lines against 18 HOL lines (about 2.2x), inside the 2x budget; the helpers are Flapjack infrastructure, not separate HOL declarations."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
     "hol_name": "type_all_env_extend",
     "lean_path": "Flapjack/TypeSound/Basic.lean",
     "lean_name": "typeAllEnv_extend",

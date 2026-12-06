@@ -216,6 +216,98 @@ theorem typeV_listToValue (n : Nat)
   rw [← eq_listToValue_of_valueToList x xs h2]
   exact h1
 
+/-! Flapjack proof infrastructure for `type_v_list_to_v_APPEND`: substituting the
+    single type variable `'a` by `t` in the list-constructor argument types. These
+    are not separate HOL declarations. -/
+
+private theorem typeSubst_var_singleton (name : MlString) (t : SemanticT) :
+    typeSubst (typeSubstMap [(name, t)]) (.var name) = t := by
+  simp only [typeSubst.eq_def, List.lookup, lookupTypeSubstMap]
+  simp
+
+private theorem typeSubstList_one (s : HolFiniteMapExact MlString SemanticT) (u : SemanticT) :
+    typeSubstList s [u] = [typeSubst s u] := by
+  rw [typeSubstList.eq_def]
+  simp only []
+  rw [typeSubstList.eq_def]
+
+private theorem typeSubst_app_one (s : HolFiniteMapExact MlString SemanticT) (u : SemanticT)
+    (id : TypeIdent) : typeSubst s (.app [u] id) = .app [typeSubst s u] id := by
+  rw [typeSubst.eq_def]
+  simp only []
+  rw [typeSubstList_one]
+
+private theorem typeSubstMap_singleton_list (name : MlString) (t : SemanticT) :
+    typeSubst (typeSubstMap [(name, t)]) (Tlist (.var name)) = Tlist t := by
+  show typeSubst (typeSubstMap [(name, t)]) (.app [.var name] TlistNum) = .app [t] TlistNum
+  rw [typeSubst_app_one, typeSubst_var_singleton]
+
+/-- Canonical-map witness for the `type_v_list_to_v_APPEND` constructor-map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_typeV_listToValue_append_ctMap
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctMap) ctMap.finiteSupport = ctMap := by
+  cases ctMap
+  rfl
+
+/-- Canonical-map witness for the `type_v_list_to_v_APPEND` store-typing parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_typeV_listToValue_append_tenvS
+    (tenvS : HolFiniteMapExact Nat StoreT) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup tenvS) tenvS.finiteSupport = tenvS := by
+  cases tenvS
+  rfl
+
+/-- Original `type_v_list_to_v_APPEND` (`typeSoundScript.sml:641`): appending two
+    lists whose encodings are both typed at the same element type yields an
+    encoding typed at that element type. HOL states the three premises as one
+    conjunction; Lean keeps one hypothesis per conjunct. -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "type_v_list_to_v_APPEND"
+  (fmap_as_finite_support_parameters := [ctMap, tenvS])]
+theorem typeV_listToValue_append
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+    (tenvS : HolFiniteMapExact Nat StoreT) :
+    ∀ (xs ys : List Value) (t : SemanticT),
+      ctMapHasLists ctMap →
+      TypeV 0 ctMap tenvS (listToValue xs) (Tlist t) →
+      TypeV 0 ctMap tenvS (listToValue ys) (Tlist t) →
+      TypeV 0 ctMap tenvS (listToValue (xs ++ ys)) (Tlist t) := by
+  intro xs
+  induction xs with
+  | nil =>
+    intro ys t hcl hx hy
+    simpa [listToValue] using hy
+  | cons x xs ih =>
+    intro ys t hcl hx hy
+    obtain ⟨hcl1, hcl2, hcl3⟩ := hcl
+    simp only [listToValue, List.cons_append] at hx ⊢
+    cases hx with
+    | constructor _ _ _ _ params _ _ types _ free arity values lookup =>
+      rw [hcl2] at lookup
+      simp only [Option.some.injEq, Prod.mk.injEq] at lookup
+      obtain ⟨hp, ht, _⟩ := lookup
+      rw [← hp, ← ht] at values
+      rw [← hp] at arity
+      have hmap : List.map (typeSubst (typeSubstMap ([ofString "'a"].zip [t])))
+          [.var (ofString "'a"), Tlist (.var (ofString "'a"))] = [t, Tlist t] := by
+        simp only [List.zip_cons_cons, List.zip_nil_left, List.map_cons, List.map_nil]
+        rw [typeSubst_var_singleton, typeSubstMap_singleton_list]
+      rw [hmap] at values
+      cases values
+      rename_i hxt htail
+      cases htail
+      rename_i hxs' _hnil
+      have hxs'' := ih ys t ⟨hcl1, hcl2, hcl3⟩ hxs' hy
+      have hvals : TypeVList 0 ctMap tenvS [x, listToValue (xs ++ ys)]
+          (List.map (typeSubst (typeSubstMap ([ofString "'a"].zip [t])))
+            [.var (ofString "'a"), Tlist (.var (ofString "'a"))]) := by
+        rw [hmap]
+        exact TypeVList.cons 0 ctMap tenvS x t [listToValue (xs ++ ys)] [Tlist t]
+          hxt (TypeVList.cons 0 ctMap tenvS (listToValue (xs ++ ys)) (Tlist t) [] []
+            hxs'' (TypeVList.nil 0 ctMap tenvS))
+      exact TypeV.constructor 0 ctMap tenvS [x, listToValue (xs ++ ys)] [ofString "'a"]
+        (.typeStamp (ofString "::") listTypeNum) [t]
+        [.var (ofString "'a"), Tlist (.var (ofString "'a"))] TlistNum
+        free arity hvals hcl2
+
 /-- Canonical-map witness for the `type_all_env_extend` constructor-map parameter. -/
 theorem holFmapAsFiniteSupportParamWitness_typeAllEnv_extend_ctors
     (ctors : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :
