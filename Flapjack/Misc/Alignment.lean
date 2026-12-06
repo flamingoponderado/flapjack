@@ -171,6 +171,37 @@ theorem byteAlign_extract (x : BitVec 32) :
   simp only [BitVec.getElem_shiftLeft, BitVec.getElem_ushiftRight]
   grind
 
+/-- Original `byte_align_IN_IMP_IN_range` (`cakeml/misc/miscScript.sml:3612`):
+    a byte-aligned word lying inside the range `dm = {w | low ≤+ w ∧ w <+ hi}`
+    contains its own byte alignment. HOL's `byte_aligned low` premise is kept for
+    faithfulness even though HOL's proof never uses it (the lower bound follows
+    from `align_ls` alone), so it is named `_h3`. -/
+@[hol "cakeml/misc/miscScript.sml" "byte_align_IN_IMP_IN_range"
+  (words_as_type_indexed_bitvec)]
+theorem byteAlignInImpInRange {width : Nat} [NeZero width]
+    (a : BitVec width) (dm : BitVec width → Prop) (low hi : BitVec width)
+    (h1 : dm (holByteAlign a)) (h2 : dm = fun w => low ≤ w ∧ w < hi)
+    (_h3 : holByteAligned low = true) (h4 : holByteAligned hi = true) :
+    dm a := by
+  simp only [h2] at h1 ⊢
+  obtain ⟨hlo, hhi⟩ := h1
+  refine ⟨?_, ?_⟩
+  · exact holWordLowerEqTrans low (holByteAlign a) a hlo
+      (holAlignLs (holLOG2 (width / 8)) a)
+  · by_cases hba : holByteAligned a = true
+    · have hb : holByteAlign a = a := by
+        unfold holByteAligned holAligned at hba
+        unfold holByteAlign
+        simpa using hba
+      rw [hb] at hhi
+      exact hhi
+    · have hbb : holByteAligned a = false := by
+        cases hv : holByteAligned a
+        · rfl
+        · exact absurd hv hba
+      unfold holByteAligned at hbb
+      exact holAlignedBetween (holLOG2 (width / 8)) a hi hbb h4 hhi
+
 /-- Full original `aligned_add_sub` (`alignmentScript.sml:182-196`): adding or
 subtracting an aligned word preserves alignment, for every `p`. -/
 @[hol "HOL/src/n-bit/alignmentScript.sml" "aligned_add_sub" (words_as_type_indexed_bitvec)]
