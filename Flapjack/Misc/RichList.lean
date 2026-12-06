@@ -145,6 +145,20 @@ theorem splitP_snd_nil_iff {α : Type} (P : α → Bool) (ls r : List α) :
         rw [Prod.mk.injEq]
         exact ⟨by rw [hr, hsplit_t], by rw [hsplit_t]⟩
 
+/-- Original `SPLITP_MONO` (re-proved as a `[local]` theorem inside
+    `HOL/src/string/stringScript.sml`): the remainder of a split is no longer
+    than the list. -/
+@[hol "HOL/src/string/stringScript.sml" "SPLITP_MONO"]
+theorem splitP_snd_length_le {α : Type} (P : α → Bool) (l : List α) :
+    (splitP P l).2.length ≤ l.length := by
+  induction l with
+  | nil => simp [splitP]
+  | cons h t ih =>
+    by_cases hp : P h
+    · simp [splitP, hp]
+    · simp [splitP, hp]
+      omega
+
 /-- Original `SPLITP_CONS_IMP`: a split whose second component is nonempty has
 an element satisfying the predicate. -/
 @[hol "cakeml/misc/miscScript.sml" "SPLITP_CONS_IMP"]

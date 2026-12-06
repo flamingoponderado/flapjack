@@ -276,6 +276,14 @@ theorem holChar_induct (P : HolChar → Bool)
   rw [← hc]
   exact hchr c.toNat (holOrd_bound c)
 
+/-- Original `STRCAT_EQ_EMPTY`: a concatenation of strings is empty exactly
+    when both parts are. HOL's `string` is `char list`, so `STRCAT` is `++`
+    and `""` is `[]`. -/
+@[hol "HOL/src/string/stringScript.sml" "STRCAT_EQ_EMPTY"]
+theorem holStrcat_eq_empty (l1 l2 : List HolChar) :
+    l1 ++ l2 = [] ↔ l1 = [] ∧ l2 = [] :=
+  List.append_eq_nil_iff
+
 /-- Exact port of HOL `Datatype: mlstring = implode string`
     (`cakeml/basis/pure/mlstringScript.sml:19-21`).
 

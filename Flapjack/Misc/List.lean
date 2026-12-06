@@ -288,4 +288,14 @@ truncation is a prefix of the original list. -/
 theorem take_prefix {α : Type} (l : Nat) (s : List α) : (s.take l).IsPrefix s :=
   List.take_prefix l s
 
+/-- Original `TAIL_MONO` (re-proved as a `[local]` theorem inside
+    `HOL/src/string/stringScript.sml`): dropping the head shortens a nonempty
+    list. -/
+@[hol "HOL/src/string/stringScript.sml" "TAIL_MONO"]
+theorem holTail_mono {α : Type} (l : List α) (h : l ≠ []) :
+    l.tail.length < l.length := by
+  cases l with
+  | nil => simp at h
+  | cons hd tl => simp
+
 end Flapjack

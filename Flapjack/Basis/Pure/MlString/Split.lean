@@ -459,17 +459,6 @@ private theorem splitP_append_sep (P : HolChar → Bool) (x : HolChar) (hx : P x
   · rw [if_neg ht, if_neg ht]
     simp [splitP, hx]
 
-/-- The remainder of a split is no longer than the list. -/
-private theorem splitP_snd_length_le (P : HolChar → Bool) (t : List HolChar) :
-    (splitP P t).2.length ≤ t.length := by
-  induction t with
-  | nil => simp [splitP]
-  | cons h tl ih =>
-    by_cases hp : P h
-    · simp [splitP, hp]
-    · simp [splitP, hp]
-      omega
-
 /-- Original `TOKENS_APPEND`: a separator `x` splits the tokens, so appending
     `x :: l2` after `l1` appends `l2`'s tokens. HOL proves it by `TOKENS_ind`
     with `SPLITP_APPEND`, `SPLITP_NIL_SND_EVERY` and `EXISTS` case splits in
