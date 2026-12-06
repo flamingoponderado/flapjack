@@ -1384,6 +1384,34 @@
   "reviewer": "Independent comparison with HOL source and ctMap_ok_replay_typed confirms the constructor-map carrier, lookup rendering of FEVERY, exception and primitive-type exclusions, and same-type condition. The canonical map parameter has a same-module lookup and finite-support codec roundtrip."
  },
 {
+  "hol_path": "cakeml/semantics/proofs/typeSoundInvariantsScript.sml", "hol_name": "type_sv_def",
+  "lean_path": "Flapjack/TypeSoundInvariants/ValueTyping.lean", "lean_name": "typeSv",
+  "statement_status": "reviewed_fmap_as_finite_support_relation",
+  "fmap_as_finite_support_relation": ["ctors", "store"],
+  "reviewer": "Source comparison with the typed capture type_sv_def_typed (env_rel_init_probe.out): ten clauses. The three productive ones agree exactly — type_sv ctMap tenvS (Refv v') (Ref_t t) ⇔ type_v 0 ctMap tenvS v' t, type_sv ctMap tenvS (W8array v) W8array_t ⇔ T, and type_sv ctMap tenvS (Varray vs) (Varray_t t) ⇔ EVERY (λv. type_v 0 ctMap tenvS v t) vs; the seven impossible pairs are all ⇔ F and Lean's `| _, _ => False` fallback covers exactly those. HOL's argument order ctMap, tenvS, then the (value, store_t) pair is kept as ctors, store; `EVERY` becomes ∀ value ∈ values and HOL's `type_v 0` becomes `TypeV 0`. Both ctors and store are bare HolFiniteMapExact binders (the CtorTypes/StoreTypes abbrevs), so they are listed under fmap_as_finite_support_relation and need no carrier witness."
+ },
+{
+  "hol_path": "cakeml/semantics/proofs/typeSoundInvariantsScript.sml", "hol_name": "type_s_def",
+  "lean_path": "Flapjack/TypeSoundInvariants/ValueTyping.lean", "lean_name": "typeS",
+  "statement_status": "reviewed_fmap_as_finite_support_relation",
+  "fmap_as_finite_support_relation": ["ctors", "types"],
+  "reviewer": "Source comparison with the typed capture type_s_def_typed (env_rel_init_probe.out): ∀(ctMap) (envS :v store_v list) (tenvS). type_s ctMap envS tenvS ⇔ ∀(l). ((∃st. FLOOKUP tenvS l = SOME st) ⇔ ∃v. store_lookup l envS = SOME v) ∧ ∀(st) (sv). FLOOKUP tenvS l = SOME st ∧ store_lookup l envS = SOME sv ⇒ type_sv ctMap tenvS sv st. Binder order ctMap, envS, tenvS is kept as ctors, values, types; FLOOKUP becomes `.lookup … = some …`, store_lookup stays storeLookup, and the single ∀(l) with its iff plus the ∀st sv clause is preserved. ctors and types are the two bare HolFiniteMapExact binders listed; envS is HOL's `v store_v list`, not a finite map, so it is not listed."
+ },
+{
+  "hol_path": "cakeml/semantics/proofs/typeSoundInvariantsScript.sml", "hol_name": "type_all_env_def",
+  "lean_path": "Flapjack/TypeSoundInvariants/ValueTyping.lean", "lean_name": "typeAllEnv",
+  "statement_status": "reviewed_fmap_as_finite_support_relation",
+  "fmap_as_finite_support_relation": ["ctors", "store"],
+  "reviewer": "Source comparison with the typed capture type_all_env_def_typed (env_rel_init_probe.out): ∀(ctMap) (tenvS) (env) (tenv). type_all_env ctMap tenvS env tenv ⇔ nsAll2 (type_ctor ctMap) env.c tenv.c ∧ nsAll2 (λi v (tvs,t). type_v tvs ctMap tenvS v t) env.v tenv.v. Binder order ctMap, tenvS, env, tenv is kept; nsAll2's second relation is the lambda over the (num, t) pair, matching Lean's `fun _ v entry => TypeV entry.1 ctors store v entry.2`. ctors and store are the two bare HolFiniteMapExact binders listed; env and tenv are the semantic/declarative namespaces, not finite maps."
+ },
+{
+  "hol_path": "cakeml/semantics/proofs/typeSoundInvariantsScript.sml", "hol_name": "type_sound_invariant_def",
+  "lean_path": "Flapjack/TypeSoundInvariants/ValueTyping.lean", "lean_name": "typeSoundInvariant",
+  "statement_status": "reviewed_fmap_as_finite_support_relation",
+  "fmap_as_finite_support_relation": ["ctors", "store"],
+  "reviewer": "Source comparison with the typed capture type_sound_invariant_def_typed (env_rel_init_probe.out): ∀(st :α state) (env) (ctMap) (tenvS) (type_idents :num -> bool) (tenv). type_sound_invariant st env ctMap tenvS type_idents tenv ⇔ tenv_ok tenv ∧ good_ctMap ctMap ∧ consistent_ctMap st type_idents ctMap ∧ type_all_env ctMap tenvS env tenv ∧ type_s ctMap st.refs tenvS. Binder order st, env, ctMap, tenvS, type_idents, tenv is kept (Lean binds the state type σ implicitly first); all five conjuncts appear in HOL's order. ctors and store are the two bare HolFiniteMapExact binders listed; the state's refs is HOL's store list, not a map, and is not listed."
+ },
+{
   "hol_path": "cakeml/semantics/proofs/typeSoundInvariantsScript.sml", "hol_name": "tenv_val_exp_ok_def",
   "lean_path": "Flapjack/TypeSoundInvariants.lean", "lean_name": "tenvValExpOk",
   "statement_status": "reviewed_exact",
