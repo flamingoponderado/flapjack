@@ -42,6 +42,14 @@ destFFIT_def_typed=destFFIT (FFIT (s :mlstring)) = SOME s ∧ destFFIT (Whitespa
 isLower_def_typed=∀(c :char). isLower c ⇔ (97 :num) ≤ ORD c ∧ ORD c ≤ (122 :num)
 isUpper_def_typed=∀(c :char). isUpper c ⇔ (65 :num) ≤ ORD c ∧ ORD c ≤ (90 :num)
 isAlpha_def_typed=∀(c :char). isAlpha c ⇔ isLower c ∨ isUpper c
+isPrint_def_typed=∀(c :char). isPrint c ⇔ (32 :num) ≤ ORD c ∧ ORD c < (127 :num)
+isGraph_def_typed=∀(c :char). isGraph c ⇔ isPrint c ∧ ¬isSpace c
+isPunct_def_typed=∀(c :char). isPunct c ⇔ isGraph c ∧ ¬isAlphaNum c
+isAscii_def_typed=∀(c :char). isAscii c ⇔ ORD c ≤ (127 :num)
+isCntrl_def_typed=∀(c :char). isCntrl c ⇔ ORD c < (32 :num) ∨ (127 :num) ≤ ORD c
+isAlphaNum_isPrint_typed=∀(x :char). isAlphaNum x ⇒ isPrint x
+isHexDigit_isAlphaNum_typed=∀(x :char). isHexDigit x ⇒ isAlphaNum x
+isHexDigit_isPrint_typed=∀(x :char). isHexDigit x ⇒ isPrint x
 oHD_def_typed=∀(l :α list). oHD l = case l of ([] :α list) => (NONE :α option) | h::v1 => SOME h
 ifM_def_typed=∀(bM :bool option) (tM :α option) (eM :α option). ifM bM tM eM = OPTION_BIND bM (λ(b :bool). if b then tM else eM)
 tokcheckl_def_typed=∀(toks :α list) (pts :(α, β, γ) parsetree list). tokcheckl pts toks ⇔ case (pts,toks) of (([] :(α, β, γ) parsetree list),([] :α list)) => T | (([] :(α, β, γ) parsetree list),v10::v11) => F | (pt::prest,([] :α list)) => F | (pt::prest,tok::tokrest) => tokcheck pt tok ∧ tokcheckl prest tokrest

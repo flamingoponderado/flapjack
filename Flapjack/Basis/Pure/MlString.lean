@@ -72,6 +72,52 @@ def holIsAlphaNum (c : HolChar) : Bool := isAlphaChar c || holIsDigit c
 @[hol "HOL/src/string/stringScript.sml" "isSpace_def"]
 def holIsSpace (c : HolChar) : Bool := c.toNat = 32 || (9 ≤ c.toNat && c.toNat ≤ 13)
 
+/-- Exact port of HOL `isPrint` (`HOL/src/string/stringScript.sml`): the
+    character code lies between `#" "` and 126. -/
+@[hol "HOL/src/string/stringScript.sml" "isPrint_def"]
+def holIsPrint (c : HolChar) : Bool := 32 ≤ c.toNat && c.toNat < 127
+
+/-- Exact port of HOL `isGraph`: printable and not whitespace. -/
+@[hol "HOL/src/string/stringScript.sml" "isGraph_def"]
+def holIsGraph (c : HolChar) : Bool := holIsPrint c && !holIsSpace c
+
+/-- Exact port of HOL `isPunct`: graphic and not alphanumeric. -/
+@[hol "HOL/src/string/stringScript.sml" "isPunct_def"]
+def holIsPunct (c : HolChar) : Bool := holIsGraph c && !holIsAlphaNum c
+
+/-- Exact port of HOL `isAscii`: the character code is at most 127. -/
+@[hol "HOL/src/string/stringScript.sml" "isAscii_def"]
+def holIsAscii (c : HolChar) : Bool := c.toNat ≤ 127
+
+/-- Exact port of HOL `isCntrl`: below `#" "` or at least 127. -/
+@[hol "HOL/src/string/stringScript.sml" "isCntrl_def"]
+def holIsCntrl (c : HolChar) : Bool := c.toNat < 32 || 127 ≤ c.toNat
+
+/-- Original `isAlphaNum_isPrint`: an alphanumeric character is printable. -/
+@[hol "HOL/src/string/stringScript.sml" "isAlphaNum_isPrint"]
+theorem isAlphaNum_isPrint (x : HolChar) :
+    holIsAlphaNum x = true → holIsPrint x = true := by
+  rw [holIsAlphaNum, holIsPrint, isAlphaChar, isLowerChar, isUpperChar, holIsDigit]
+  simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]
+  rintro ((h | h) | h)
+  all_goals omega
+
+/-- Original `isHexDigit_isAlphaNum`: a hexadecimal digit is alphanumeric. -/
+@[hol "HOL/src/string/stringScript.sml" "isHexDigit_isAlphaNum"]
+theorem isHexDigit_isAlphaNum (x : HolChar) :
+    holIsHexDigit x = true → holIsAlphaNum x = true := by
+  rw [holIsHexDigit, holIsAlphaNum, isAlphaChar, isLowerChar, isUpperChar, holIsDigit]
+  simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]
+  rintro ((h | h) | h)
+  all_goals omega
+
+/-- Original `isHexDigit_isPrint`: a hexadecimal digit is printable. -/
+@[hol "HOL/src/string/stringScript.sml" "isHexDigit_isPrint"]
+theorem isHexDigit_isPrint (x : HolChar) :
+    holIsHexDigit x = true → holIsPrint x = true := by
+  intro h
+  exact isAlphaNum_isPrint x (isHexDigit_isAlphaNum x h)
+
 /-- Exact port of HOL `Datatype: mlstring = implode string`
     (`cakeml/basis/pure/mlstringScript.sml:19-21`).
 
