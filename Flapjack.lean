@@ -5087,6 +5087,7 @@ import Flapjack.Misc.Disjoint
 import Flapjack.FiniteMap.FeveryUnion
 import Flapjack.TypeSysProps.CtMapOk
 import Flapjack.Misc.CharSet
+import Flapjack.Misc.MlStringTokens
 /-!
 # Flapjack in Lean
 
