@@ -65,3 +65,17 @@ val _ = (print "prim_canonical_Boolv_cases_typed=";
     ==>
     v = Boolv T \/ v = Boolv F`);
   print "\n");
+
+(* Literal source replays of typeSoundScript.sml:232, :59, :422 and :332; these
+   theorems are [local], so the replays record their exact source typing. *)
+val _ = (print "same_type_refl_typed=";
+  print_term (Parse.Term `!t. same_type t t`); print "\n");
+val _ = (print "sing_list_typed=";
+  print_term (Parse.Term `!l. LENGTH l = 1 <=> ?x. l = [x]`); print "\n");
+val _ = (print "type_v_Boolv_typed=";
+  print_term (Parse.Term `ctMap_has_bools ctMap ==> type_v tvs ctMap tenvS (Boolv b) Tbool`);
+  print "\n");
+val _ = (print "type_funs_fst_typed=";
+  print_term (Parse.Term
+    `!tenv tenvE funs tenv'. type_funs tenv tenvE funs tenv' ==> MAP FST funs = MAP FST tenv'`);
+  print "\n");

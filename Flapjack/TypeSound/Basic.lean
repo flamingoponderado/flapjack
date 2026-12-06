@@ -63,6 +63,80 @@ theorem disjointImage {α β : Type} (s1 s2 : Set α) (f : α → β) :
   intro x hx1 hx2
   exact h ⟨x, hx1, rfl⟩ ⟨x, hx2, rfl⟩
 
+/-- Original `sing_list` (`typeSoundScript.sml:59`, `[local]`): a list has length
+    one exactly when it is a singleton. The source is `[local]`, so the evidence is
+    the literal typed replay `sing_list_typed` in
+    `scripts/hol-probes/type_sound_typed_probe.out`. -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "sing_list"]
+theorem singList {α : Type} (l : List α) : l.length = 1 ↔ ∃ x, l = [x] :=
+  List.length_eq_one_iff
+
+/-- Original `same_type_refl` (`typeSoundScript.sml:232`, `[local]`): the stamp type
+    relation is reflexive. HOL cases the stamp; Lean does the same on the Lean
+    `Stamp` constructors. The evidence is the literal typed replay
+    `same_type_refl_typed`. -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "same_type_refl"]
+theorem sameType_refl (t : Stamp) : sameType t t = true := by
+  cases t with
+  | typeStamp cn n => simp [sameType]
+  | exnStamp ex => simp [sameType]
+
+/-- Original `type_funs_fst` (`typeSoundScript.sml:332`, `[local]`): a typed
+    function list carries the same function names as its binding list. HOL inducts
+    on `funs` and inverts the `type_e_cases` of the head body; Lean inducts on the
+    list and inverts the mutual `TypeFuns` derivation (Lean's `induction` cannot
+    target the mutually inductive relation, so the derivation is inverted by
+    `cases` in the step). HOL's `MAP FST` on triples is `Prod.fst`. The evidence is
+    the literal typed replay `type_funs_fst_typed`. -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "type_funs_fst"]
+theorem typeFuns_fst (tenv : TypeEnv) (tenvE : TenvValExp)
+    (funs : List (MlString × MlString × AstHOL.Exp)) (tenv' : List (MlString × SemanticT))
+    (h : TypeFuns tenv tenvE funs tenv') : funs.map Prod.fst = tenv'.map Prod.fst := by
+  induction funs generalizing tenv' with
+  | nil =>
+    cases h
+    rfl
+  | cons f fs ih =>
+    cases h with
+    | cons _ name arg body funs bindings t1 t2 free typed tail unique =>
+      simp [ih bindings tail]
+
+/-- Canonical-map witness for the `type_v_Boolv` constructor-map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_typeV_boolValue_ctMap
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctMap) ctMap.finiteSupport = ctMap := by
+  cases ctMap
+  rfl
+
+/-- Canonical-map witness for the `type_v_Boolv` store-typing parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_typeV_boolValue_tenvS
+    (tenvS : HolFiniteMapExact Nat StoreT) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup tenvS) tenvS.finiteSupport = tenvS := by
+  cases tenvS
+  rfl
+
+/-- Original `type_v_Boolv` (`typeSoundScript.sml:422`, `[local]`): a boolean value
+    is typed at `Tbool` whenever the constructor map carries the boolean
+    constructors. HOL builds the constructor rule with the empty argument list and
+    discharges the length premise with `LENGTH_NIL`; Lean uses the same `TypeV`
+    constructor instance with the empty value list. The source is `[local]`, so the
+    evidence is the literal typed replay `type_v_Boolv_typed`, whose free variables
+    appear in the order `ctMap tvs tenvS b`; Lean keeps that order. `Boolv b` is the
+    tagged `boolValue`. -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "type_v_Boolv"
+  (fmap_as_finite_support_parameters := [ctMap, tenvS])]
+theorem typeV_boolValue
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+    (tvs : Nat) (tenvS : HolFiniteMapExact Nat StoreT) (b : Bool)
+    (hbools : ctMapHasBools ctMap) : TypeV tvs ctMap tenvS (boolValue b) Tbool := by
+  cases b with
+  | true =>
+    exact TypeV.constructor tvs ctMap tenvS [] [] (.typeStamp (ofString "True") boolTypeNum)
+      [] [] TboolNum rfl rfl (TypeVList.nil tvs ctMap tenvS) hbools.1
+  | false =>
+    exact TypeV.constructor tvs ctMap tenvS [] [] (.typeStamp (ofString "False") boolTypeNum)
+      [] [] TboolNum rfl rfl (TypeVList.nil tvs ctMap tenvS) hbools.2.1
+
 /-- Original `v_unchanged` (`typeSoundScript.sml:75`): updating the value
     environment to itself leaves the declarative environment unchanged. HOL's
     unused `!x` binder is kept as `_x`. -/

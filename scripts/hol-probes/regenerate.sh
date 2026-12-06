@@ -13187,6 +13187,7 @@ run_probe type_sound_typed_probeScript.sml type_sound_typed_probe.out \
   list_rel_flat_typed disjoint_image_typed v_unchanged_typed check_dup_ctors_thm_typed type_all_env_extend_typed \
   ctor_canonical_values_thm_typed has_lists_v_to_list_typed \
   prim_canonical_Boolv_thm_typed prim_canonical_Boolv_cases_typed \
+  same_type_refl_typed sing_list_typed type_v_Boolv_typed type_funs_fst_typed \
   "$cake_dir/semantics/proofs/typeSoundScript.sml" \
   "$cake_dir/semantics/proofs"
 

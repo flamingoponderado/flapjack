@@ -2199,7 +2199,7 @@
     {"bytes": 680, "out": "transfer_relation_typed_probe.out", "rows": 6, "sha256": "457bfde8ed041843b8f413c7edcafb0bb189865af25bc6fa0d6402b35c2fa599"},
     {"bytes": 327, "out": "try_ProgNT_probe.out", "rows": 1, "sha256": "d014b3d6330bcb3a87d9557af3b376904c972664ce15feabe8e01adb55fbe0a5"},
     {"bytes": 777, "out": "type_sound_env_probe.out", "rows": 5, "sha256": "de3323dfbf3f8d637b83c91731d2a46c19f43cb806fee547fd412d6b04873b73"},
-    {"bytes": 6140, "out": "type_sound_typed_probe.out", "rows": 19, "sha256": "3ac214a02980c639eaf4206c7140e82cdb74a5814ca78aac77dbf68206aa6e84"},
+    {"bytes": 6694, "out": "type_sound_typed_probe.out", "rows": 23, "sha256": "f9096ceb7adfabfc48503aeb8ad337a500562bdf32e4c9aac2466e94ad041d43"},
     {"bytes": 34229, "out": "type_sys_props_typed_probe.out", "rows": 123, "sha256": "4d0f48dc085228279e6c1023c1aca871d48aa350b20ed783bd881b7ad73caa13"},
     {"bytes": 13967, "out": "type_system_defs_typed_probe.out", "rows": 7, "sha256": "6aead212d8206fe4a5973713f4575dde6346f01ca0adc24f031443ba5ba8a67c"},
     {"bytes": 22124, "out": "type_system_typed_probe.out", "rows": 60, "sha256": "4aef21a3dde4e1168771f4093f6f805e993e18c0bb0eacfe472519e7469557cd"},

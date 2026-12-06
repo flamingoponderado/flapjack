@@ -1569,6 +1569,39 @@
   },
 {
     "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+    "hol_name": "sing_list",
+    "lean_path": "Flapjack/TypeSound/Basic.lean",
+    "lean_name": "singList",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed replay sing_list_typed (scripts/hol-probes/type_sound_typed_probe.out): the source theorem is [local], so typeSoundTheory does not export it, and the replay records \u2200(l :\u03b1 list). LENGTH l = (1 :num) \u21d4 \u2203(x :\u03b1). l = [x], with the polymorphic element type implicit as in HOL. Lean states exactly that proposition and discharges it with the Mathlib lemma List.length_eq_one_iff, so no case split on the list is needed; HOL cases the list twice."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+    "hol_name": "same_type_refl",
+    "lean_path": "Flapjack/TypeSound/Basic.lean",
+    "lean_name": "sameType_refl",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed replay same_type_refl_typed (scripts/hol-probes/type_sound_typed_probe.out): the source theorem is [local], and the replay records \u2200(t :stamp). same_type t t. Lean states the Bool-valued form sameType t t = true, matching the tagged sameType rendering used by ctMapOk, and cases the two Stamp constructors exactly as HOL's Cases_on."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+    "hol_name": "type_funs_fst",
+    "lean_path": "Flapjack/TypeSound/Basic.lean",
+    "lean_name": "typeFuns_fst",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed replay type_funs_fst_typed (scripts/hol-probes/type_sound_typed_probe.out): the source theorem is [local], and the replay records \u2200(tenv :type_env) (tenvE :tenv_val_exp) (funs :(mlstring # mlstring # exp) list) (tenv' :(mlstring # t) list). type_funs tenv tenvE funs tenv' \u21d2 MAP (FST :mlstring # mlstring # exp -> mlstring) funs = MAP (FST :mlstring # t -> mlstring) tenv'. Lean keeps the four explicit binders in that order, HOL's one conjunction premise becomes the hypothesis h, and both MAP FST occurrences are Prod.fst. HOL inducts on funs and inverts the type_e_cases of the head body; Lean also inducts on the list, but Lean's induction tactic cannot target the mutually inductive TypeFuns, so the derivation is inverted with cases in the step (the constructor's env/localEnv fields are determined by the indices and are not named)."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
+    "hol_name": "type_v_Boolv",
+    "lean_path": "Flapjack/TypeSound/Basic.lean",
+    "lean_name": "typeV_boolValue",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["ctMap", "tenvS"],
+    "reviewer": "Source comparison with the typed replay type_v_Boolv_typed (scripts/hol-probes/type_sound_typed_probe.out): the source theorem is [local], and the replay records ctMap_has_bools (ctMap :stamp |-> mlstring list # t list # num) \u21d2 type_v (tvs :num) ctMap (tenvS :num |-> store_t) (Boolv (b :bool)) Tbool, whose free variables appear in the order ctMap tvs tenvS b; Lean keeps exactly that binder order. The single premise is the hypothesis hbools. `Boolv b` is the tagged boolValue, and the conclusion is the tagged Tbool abbrev. HOL builds the constructor rule with an empty argument list, discharges the length premise with LENGTH_NIL and looks the stamp up in ctMap_has_bools; Lean uses the same TypeV constructor instance with the empty value list, the empty parameter/type lists and the matching boolean stamp. Both binders are bare HolFiniteMapExact parameters, hence fmap_as_finite_support_parameters with the same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_typeV_boolValue_ctMap/_tenvS."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
     "hol_name": "type_all_env_extend",
     "lean_path": "Flapjack/TypeSound/Basic.lean",
     "lean_name": "typeAllEnv_extend",
