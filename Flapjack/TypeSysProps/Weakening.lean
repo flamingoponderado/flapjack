@@ -855,4 +855,166 @@ theorem holFmapAsFiniteSupportParamWitness_typeV_weakening_storeImpl
   cases storeImpl
   rfl
 
+/-- Original `type_sv_weakening` (`weakeningScript.sml:549`): store-value typing is
+monotone in the constructor and store-type maps. HOL splits on the store value and
+the store type with `Cases_on`; Lean does the same over the reviewed `StoreValue`
+and `StoreT` carriers, where the impossible HOL store types are absent. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "type_sv_weakening"
+  (fmap_as_finite_support_parameters := [ctMap, tenvS, ctMapImpl, tenvSImpl])]
+theorem typeSv_weakening
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+    (tenvS : HolFiniteMapExact Nat StoreT) (st : StoreT) (sv : StoreValue Value)
+    (ctMapImpl : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+    (tenvSImpl : HolFiniteMapExact Nat StoreT)
+    (hweakCT : weakCT ctMapImpl ctMap) (hweakS : weakS tenvSImpl tenvS)
+    (h : typeSv ctMap tenvS sv st) :
+    typeSv ctMapImpl tenvSImpl sv st := by
+  cases sv with
+  | refv value =>
+    cases st with
+    | refT t =>
+      exact typeV_weakening 0 ctMap tenvS value t h 0 ctMapImpl tenvSImpl (Or.inl rfl)
+        hweakCT hweakS
+    | w8arrayT => exact h
+    | varrayT t => exact h
+  | w8array _ =>
+    cases st with
+    | refT t => exact h
+    | w8arrayT => exact trivial
+    | varrayT t => exact h
+  | varray values =>
+    cases st with
+    | refT t => exact h
+    | w8arrayT => exact h
+    | varrayT t =>
+      intro value hv
+      exact typeV_weakening 0 ctMap tenvS value t (h value hv) 0 ctMapImpl tenvSImpl
+        (Or.inl rfl) hweakCT hweakS
+  | thunk _ _ => exact h
+
+/-- Original `type_s_weakening` (`weakeningScript.sml:566`): the store typing is
+monotone in the constructor map alone, because the store-type map is unchanged and
+reflexive under `weakS`. HOL's binder names are swapped relative to `type_s_def`
+(`tenvS` is the store and `st` the store-type map); Lean keeps the source order. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "type_s_weakening"
+  (fmap_as_finite_support_parameters := [ctMap, st, ctMapImpl])]
+theorem typeS_weakening
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+    (tenvS : Store Value) (st : HolFiniteMapExact Nat StoreT)
+    (ctMapImpl : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+    (hweakCT : weakCT ctMapImpl ctMap) (h : typeS ctMap tenvS st) :
+    typeS ctMapImpl tenvS st := by
+  unfold typeS at h ⊢
+  intro loc
+  obtain ⟨hdom, hsv⟩ := h loc
+  refine ⟨hdom, ?_⟩
+  intro t v hv
+  exact typeSv_weakening ctMap st t v ctMapImpl st hweakCT (weakS_refl st) (hsv t v hv)
+
+/-- Original `type_all_env_weakening` (`weakeningScript.sml:525`): the whole-
+environment typing relation is monotone in the constructor and store-type maps. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "type_all_env_weakening"
+  (fmap_as_finite_support_parameters := [ctMap, tenvS, ctMapImpl, tenvSImpl])]
+theorem typeAllEnv_weakening
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+    (tenvS : HolFiniteMapExact Nat StoreT) (tenv : TypeEnv) (env : SemEnv Value)
+    (ctMapImpl : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+    (tenvSImpl : HolFiniteMapExact Nat StoreT)
+    (hweakCT : weakCT ctMapImpl ctMap) (hweakS : weakS tenvSImpl tenvS)
+    (hall : typeAllEnv ctMap tenvS env tenv) :
+    typeAllEnv ctMapImpl tenvSImpl env tenv := by
+  refine ⟨typeTenvCtor_weakening ctMap tenv.c env.c ctMapImpl hweakCT hall.1, ?_⟩
+  refine nsAll2_mono _ _ ?_ env.v tenv.v hall.2
+  intro id v w h
+  exact typeV_weakening w.1 ctMap tenvS v w.2 h w.1 ctMapImpl tenvSImpl (Or.inr rfl)
+    hweakCT hweakS
+
+/-- Canonical-map codec witness for `typeSv_weakening`'s specification ctor map. -/
+theorem holFmapAsFiniteSupportParamWitness_typeSv_weakening_ctMap
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctMap) ctMap.finiteSupport =
+      ctMap := by
+  cases ctMap
+  rfl
+
+/-- Canonical-map codec witness for `typeSv_weakening`'s specification store-type map. -/
+theorem holFmapAsFiniteSupportParamWitness_typeSv_weakening_tenvS
+    (tenvS : HolFiniteMapExact Nat StoreT) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup tenvS) tenvS.finiteSupport =
+      tenvS := by
+  cases tenvS
+  rfl
+
+/-- Canonical-map codec witness for `typeSv_weakening`'s implementation ctor map. -/
+theorem holFmapAsFiniteSupportParamWitness_typeSv_weakening_ctMapImpl
+    (ctMapImpl : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctMapImpl) ctMapImpl.finiteSupport =
+      ctMapImpl := by
+  cases ctMapImpl
+  rfl
+
+/-- Canonical-map codec witness for `typeSv_weakening`'s implementation store-type map. -/
+theorem holFmapAsFiniteSupportParamWitness_typeSv_weakening_tenvSImpl
+    (tenvSImpl : HolFiniteMapExact Nat StoreT) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup tenvSImpl) tenvSImpl.finiteSupport =
+      tenvSImpl := by
+  cases tenvSImpl
+  rfl
+
+/-- Canonical-map codec witness for `typeS_weakening`'s specification ctor map. -/
+theorem holFmapAsFiniteSupportParamWitness_typeS_weakening_ctMap
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctMap) ctMap.finiteSupport =
+      ctMap := by
+  cases ctMap
+  rfl
+
+/-- Canonical-map codec witness for `typeS_weakening`'s store-type map. -/
+theorem holFmapAsFiniteSupportParamWitness_typeS_weakening_st
+    (st : HolFiniteMapExact Nat StoreT) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup st) st.finiteSupport =
+      st := by
+  cases st
+  rfl
+
+/-- Canonical-map codec witness for `typeS_weakening`'s implementation ctor map. -/
+theorem holFmapAsFiniteSupportParamWitness_typeS_weakening_ctMapImpl
+    (ctMapImpl : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctMapImpl) ctMapImpl.finiteSupport =
+      ctMapImpl := by
+  cases ctMapImpl
+  rfl
+
+/-- Canonical-map codec witness for `typeAllEnv_weakening`'s specification ctor map. -/
+theorem holFmapAsFiniteSupportParamWitness_typeAllEnv_weakening_ctMap
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctMap) ctMap.finiteSupport =
+      ctMap := by
+  cases ctMap
+  rfl
+
+/-- Canonical-map codec witness for `typeAllEnv_weakening`'s specification store-type map. -/
+theorem holFmapAsFiniteSupportParamWitness_typeAllEnv_weakening_tenvS
+    (tenvS : HolFiniteMapExact Nat StoreT) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup tenvS) tenvS.finiteSupport =
+      tenvS := by
+  cases tenvS
+  rfl
+
+/-- Canonical-map codec witness for `typeAllEnv_weakening`'s implementation ctor map. -/
+theorem holFmapAsFiniteSupportParamWitness_typeAllEnv_weakening_ctMapImpl
+    (ctMapImpl : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctMapImpl) ctMapImpl.finiteSupport =
+      ctMapImpl := by
+  cases ctMapImpl
+  rfl
+
+/-- Canonical-map codec witness for `typeAllEnv_weakening`'s implementation store-type map. -/
+theorem holFmapAsFiniteSupportParamWitness_typeAllEnv_weakening_tenvSImpl
+    (tenvSImpl : HolFiniteMapExact Nat StoreT) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup tenvSImpl) tenvSImpl.finiteSupport =
+      tenvSImpl := by
+  cases tenvSImpl
+  rfl
+
 end Flapjack.TypeSysProps

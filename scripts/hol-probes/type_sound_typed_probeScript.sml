@@ -299,3 +299,24 @@ val _ = (print "type_v_weakening_typed=";
        !(tvs':num) (ctMap':stamp |-> mlstring list # t list # num) (tenvS':num |-> store_t).
          ((tvs = (0:num)) \/ (tvs = tvs')) /\ weakCT ctMap' ctMap /\ weakS tenvS' tenvS ==>
          type_v tvs' ctMap' tenvS' v t)`); print "\n");
+
+(* Literal source replays of weakeningScript.sml:549, 566 and 525. *)
+val _ = (print "type_sv_weakening_typed=";
+  print_term (Parse.Term `
+    (!(ctMap:stamp |-> mlstring list # t list # num) (tenvS:num |-> store_t) (st:store_t)
+       (sv:v store_v) (ctMap':stamp |-> mlstring list # t list # num) (tenvS':num |-> store_t).
+       type_sv ctMap tenvS sv st /\ weakCT ctMap' ctMap /\ weakS tenvS' tenvS ==>
+       type_sv ctMap' tenvS' sv st)`); print "\n");
+val _ = (print "type_s_weakening_typed=";
+  print_term (Parse.Term `
+    (!(ctMap:stamp |-> mlstring list # t list # num) (tenvS:v store_v list)
+       (st:num |-> store_t) (ctMap':stamp |-> mlstring list # t list # num).
+       type_s ctMap tenvS st /\ weakCT ctMap' ctMap ==>
+       type_s ctMap' tenvS st)`); print "\n");
+val _ = (print "type_all_env_weakening_typed=";
+  print_term (Parse.Term `
+    (!(ctMap:stamp |-> mlstring list # t list # num) (tenvS:num |-> store_t)
+       (tenv:type_env) (env:v sem_env) (ctMap':stamp |-> mlstring list # t list # num)
+       (tenvS':num |-> store_t).
+       weakCT ctMap' ctMap /\ weakS tenvS' tenvS /\ type_all_env ctMap tenvS env tenv ==>
+       type_all_env ctMap' tenvS' env tenv)`); print "\n");

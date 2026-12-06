@@ -1880,6 +1880,33 @@
     "fmap_as_finite_support_parameters": ["ctors", "store", "ctorsImpl", "storeImpl"],
     "reviewer": "Source comparison with the typed capture type_v_weakening_typed (scripts/hol-probes/type_sound_typed_probe.out): tvs, ctMap, tenvS, v, t are bound first, then the derivation, then tvs', ctMap' and tenvS' with the conjunction premise (tvs = 0 or tvs = tvs') and weakCT ctMap' ctMap and weakS tenvS' tenvS. Lean keeps that binder order and splits the conjunction premise into three hypotheses as the reviewed form, which is why the signature sweep flags this row under A. HOL's inner binders ctMap' and tenvS' shadow the outer specification maps, so the Lean implementation maps are named ctorsImpl and storeImpl (alpha-equivalent). The four HOL finite-map binders are the canonical HolFiniteMapExact carriers, hence fmap_as_finite_support_parameters with the four codec witnesses; no other carrier differs."
   },
+  {
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "type_all_env_weakening",
+    "lean_path": "Flapjack/TypeSysProps/Weakening.lean",
+    "lean_name": "typeAllEnv_weakening",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["ctMap", "tenvS", "ctMapImpl", "tenvSImpl"],
+    "reviewer": "Source comparison with the typed capture type_all_env_weakening_typed (scripts/hol-probes/type_sound_typed_probe.out): ctMap, tenvS, tenv, env, ctMap' and tenvS' are bound in that order and the three conjunctive premises become three Lean hypotheses. The whole-environment relation is the reviewed typeAllEnv definition over the same canonical map carriers, so fmap_as_finite_support_parameters names the four map binders; no other carrier differs."
+  },
+  {
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "type_s_weakening",
+    "lean_path": "Flapjack/TypeSysProps/Weakening.lean",
+    "lean_name": "typeS_weakening",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["ctMap", "st", "ctMapImpl"],
+    "reviewer": "Source comparison with the typed capture type_s_weakening_typed (scripts/hol-probes/type_sound_typed_probe.out): the source binds ctMap, tenvS, st and ctMap' where tenvS is the store (store_v list) and st is the store-type map, which is the reverse of type_s_def's argument order; Lean keeps that source binder order and the same type_s ctMap tenvS st application. HOL's conjunction premise becomes two Lean hypotheses. The store-type map is unchanged and discharged by weakS_refl, exactly as in the source. The three map binders are canonical HolFiniteMapExact carriers, hence fmap_as_finite_support_parameters."
+  },
+  {
+    "hol_path": "cakeml/semantics/proofs/weakeningScript.sml",
+    "hol_name": "type_sv_weakening",
+    "lean_path": "Flapjack/TypeSysProps/Weakening.lean",
+    "lean_name": "typeSv_weakening",
+    "statement_status": "reviewed_fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameters": ["ctMap", "tenvS", "ctMapImpl", "tenvSImpl"],
+    "reviewer": "Source comparison with the typed capture type_sv_weakening_typed (scripts/hol-probes/type_sound_typed_probe.out): ctMap, tenvS, st, sv, ctMap' and tenvS' are bound in that order and the conclusion keeps type_sv at the weaker maps. Lean keeps the binder order and splits HOL's conjunction premise into three hypotheses as the reviewed form. The store value and store type are the reviewed StoreValue and StoreT carriers used by the tagged typeSv definition; StoreT keeps the three productive HOL store types, whose impossible siblings make type_sv false. The four map binders are canonical HolFiniteMapExact carriers, hence fmap_as_finite_support_parameters."
+  },
 {
     "hol_path": "cakeml/semantics/proofs/typeSoundScript.sml",
     "hol_name": "type_all_env_extend",
