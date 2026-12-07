@@ -172,6 +172,7 @@ import Flapjack.Compiler.Backend.WordElim.Proofs.ConstWrites
 import Flapjack.Compiler.Backend.WordElim.Proofs.Vars
 import Flapjack.Compiler.Backend.WordElim.Proofs.Memory
 import Flapjack.Compiler.Backend.WordElim.Proofs.StoreMemory
+import Flapjack.Compiler.Backend.WordElim.Proofs.StateRel
 import Flapjack.RiscV.CorrectnessEncoding.ShiftRorImmediate
 import Flapjack.RiscV.CorrectnessEncoding.RorExecution
 import Flapjack.RiscV.CorrectnessEncoding.RorStep

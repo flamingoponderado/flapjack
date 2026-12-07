@@ -13621,5 +13621,10 @@ run_probe word_elim_source_probeScript.sml word_elim_source_probe.out \
   gc_no_new_locs_def_typed word_state_rel_def_typed \
   domain_get_store_typed get_store_update_typed domain_get_memory_typed \
   get_memory_update_typed domain_find_loc_state_typed \
+  word_state_rel_get_var_typed word_state_rel_get_store_typed \
+  word_state_rel_get_vars_typed word_state_rel_set_var_typed \
+  word_state_rel_set_var_word_typed word_state_rel_set_fp_var_typed \
+  word_state_rel_get_fp_var_typed word_state_rel_mem_load_typed \
+  word_state_rel_mem_load_32_typed word_state_rel_assign_NONE_typed \
   "$cake_dir/compiler/backend/proofs/word_elimProofScript.sml" \
   "$cake_dir/compiler/backend/proofs"
