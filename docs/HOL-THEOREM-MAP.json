@@ -110261,6 +110261,16 @@
     "words_as_type_indexed_bitvec": true,
     "reviewer": "flapjack-luna-c source comparison2026-09-30,4ac.4.110: literal panProps1628-1638 has sole semantics_decls s start code != Fail premise and existential body/rshape with FLOOKUP(s.code |++ functions code) start=SOME([],body,rshape). Same binders, premise, update-list and existential conclusion in Lean. Exact semanticsDecls structural prepass/evaluator failure branches excluded internally; evaluateDecls code-update and zero-clock non-failure helper derive the entry without extra premises. PanSemStateFiniteExact canonical locals/globals/code/eshapes maps with genuine same-module roundtrip; positive BitVec width, NeZero, universe0 FFI host; exact MlS names and lists retained. Proof-only, no routing claim. Coordinator source review pending."
   },
+  {
+    "lean_path": "Flapjack/Pancake/Semantics/PanProps/HasMain.lean",
+    "lean_name": "semanticsDeclsHasMain",
+    "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+    "hol_name": "semantics_decls_has_main",
+    "statement_status": "reviewed_fmap_as_finite_support_words_as_type_indexed_bitvec",
+    "fmap_as_finite_support": ["locals", "globals", "code", "eshapes"],
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "Literal panPropsScript.sml:1611-1626 source comparison: the statement is identical to the reviewed prime copy at 1628-1638 — sole `semantics_decls s start code <> Fail` premise, existential body/rshape, conclusion `FLOOKUP (s.code |++ functions code) start = SOME ([],body,rshape)` — and the two HOL proofs are textually identical. Lean restates the prime statement with the same binders state, start, code, the same sole non-Fail premise, rendering |++ as updateList and FLOOKUP as lookup, and derives it from semanticsDeclsHasMainPrime. The finite-map and word qualifiers are the prime row's reviewed ones (PanSemStateFiniteExact locals/globals/code/eshapes, positive BitVec width, NeZero, universe-0 FFI host, exact MlS names and lists). No other statement difference."
+  },
 {
     "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
     "hol_name": "list_rel_length_shape_of_flatten_better",
