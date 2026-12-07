@@ -752,4 +752,27 @@ theorem wordStateRel_wordExp {width : Nat} [NeZero width] {C : Type} {F : Type}
       · exact ihTail e hmem)
     exp
 
+/-- Exact HOL `word_state_rel_assign_NONE` (`word_elimProofScript.sml:649-656`):
+    `assign` fails exactly when `word_exp` does, and the relation fixes `word_exp`,
+    so both states fail together.  HOL's free variables are `reg`, `exp`, `s`,
+    `reachable` and `t` in that order. -/
+@[hol "cakeml/compiler/backend/proofs/word_elimProofScript.sml" "word_state_rel_assign_NONE"
+  (fmap_as_finite_support := [fpRegs, store]) (words_as_type_indexed_bitvec)]
+theorem wordStateRel_assign_NONE {width : Nat} [NeZero width] {C : Type} {F : Type}
+    (reg : Nat) (exp : WordLangExpHOL (BitVec width))
+    (s : WordSemStateFiniteExact width C F) (reachable : NumSet)
+    (t : WordSemStateFiniteExact width C F) :
+    wordStateRel reachable s t →
+      (WordSemStateFiniteExact.assign reg exp s = none ↔
+        WordSemStateFiniteExact.assign reg exp t = none) := by
+  intro hrel
+  have hword : WordSemStateFiniteExact.wordExp t exp =
+      WordSemStateFiniteExact.wordExp s exp :=
+    wordStateRel_wordExp s exp t reachable hrel
+  simp only [WordSemStateFiniteExact.assign]
+  rw [hword]
+  cases hw : WordSemStateFiniteExact.wordExp s exp with
+  | none => simp
+  | some w => simp
+
 end Flapjack.Compiler.Backend.WordElim
