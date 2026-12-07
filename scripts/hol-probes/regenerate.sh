@@ -1166,6 +1166,7 @@ run_probe target_interference_contracts_probeScript.sml target_interference_cont
 
 run_probe target_encoder_step_state_probeScript.sml target_encoder_step_state_probe.out \
   encoder_step_state_full_statement encoder_rtc_state_full_statement \
+  read_ffi_bytearray_IMP_SUBSET_prog_addresses_typed \
   "$cake_dir/compiler/backend/semantics/targetPropsScript.sml" "$cake_dir/compiler/backend/semantics"
 
 run_probe target_asm_step_evaluate_probeScript.sml target_asm_step_evaluate_probe.out \

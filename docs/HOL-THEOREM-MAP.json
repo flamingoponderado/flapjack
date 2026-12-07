@@ -41935,6 +41935,15 @@
     "words_as_type_indexed_bitvec": true,
     "reviewer": "flapjack-ds10 source comparison (bead flapjack-bkw2) against targetSemScript.sml:60-68: read_bytearray (mc.target.get_reg ms ptr_reg) (w2n (mc.target.get_reg ms len_reg)) (\\a. if a IN mc.prog_addresses then SOME (mc.target.get_byte ms a) else NONE). Lean renderBytearrayWordHOL (byteWidth:=8) over BitVec width/BitVec 8 with the same program-address restriction."
   },
+  {
+    "hol_path": "cakeml/compiler/backend/semantics/targetPropsScript.sml",
+    "hol_name": "read_ffi_bytearray_IMP_SUBSET_prog_addresses",
+    "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetSem/FfiReads.lean",
+    "lean_name": "readFfiBytearray_subsetProgAddresses",
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "Source comparison with the typed capture read_ffi_bytearray_IMP_SUBSET_prog_addresses_typed (scripts/hol-probes/target_encoder_step_state_probe.out): read_ffi_bytearray (mc :(α, β, γ) machine_config) (a :num) (l :num) (ms :β) = SOME (bytes :word8 list) ⇒ all_words (mc.target.get_reg ms a) (LENGTH bytes) ⊆ mc.prog_addresses. Lean keeps the free-variable order mc, a, l, ms, bytes and the single success premise as ONE hypothesis, rendering machine_config as MachineConfig width state projection, get_reg/get_byte as getReg/getByte, LENGTH as .length, all_words as the reviewed allWords (words qualifier) and word8 list as List (BitVec 8); ⊆ is HOL SUBSET. HOL inducts on the length register's w2n with read_bytearray_def and all_words_def; Lean applies the reviewed readBytearrayImpMemSome and readBytearrayGenericHOL_length instead, about 2x its 12 lines, noted beside the declaration. No other statement difference."
+  },
 {
     "hol_path": "cakeml/compiler/backend/semantics/targetSemScript.sml",
     "hol_name": "read_ffi_bytearrays_def",

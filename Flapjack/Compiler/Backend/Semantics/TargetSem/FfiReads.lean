@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Compiler.Backend.Semantics.TargetSem.Machine
+public import Flapjack.Misc.Words.ReadBytearrayAllWords
 public import Flapjack.Pancake.Semantics.LoopSem
 
 @[expose] public section
@@ -15,6 +16,7 @@ prerequisites.  These are the exact `read_ffi_bytearray_def` and
 namespace Flapjack
 
 open Flapjack.Compiler.Encoders.Asm
+open Flapjack.Misc.Words
 
 /-- Exact HOL `read_ffi_bytearray_def`
     (`cakeml/compiler/backend/semantics/targetSemScript.sml:60-68`): read
@@ -44,5 +46,38 @@ noncomputable def readFfiBytearraysHOL {width : Nat} [NeZero width]
     Option (List (BitVec 8)) × Option (List (BitVec 8)) :=
   (readFfiBytearrayHOL mc mc.ptrReg mc.lenReg ms,
     readFfiBytearrayHOL mc mc.ptr2Reg mc.len2Reg ms)
+
+/-- Original `read_ffi_bytearray_IMP_SUBSET_prog_addresses`: a successful
+    program-restricted byte read only touches program addresses. HOL proves it
+    by `Induct_on n` over `read_bytearray_def` and `all_words_def`; Lean reuses
+    the reviewed `readBytearrayImpMemSome` and
+    `readBytearrayGenericHOL_length` instead (about 2x its 12 lines). -/
+@[hol "cakeml/compiler/backend/semantics/targetPropsScript.sml"
+  "read_ffi_bytearray_IMP_SUBSET_prog_addresses"
+  (words_as_type_indexed_bitvec)]
+theorem readFfiBytearray_subsetProgAddresses {width : Nat} [NeZero width]
+    {state projection : Type}
+    (mc : MachineConfig width state projection) (a l : Nat) (ms : state)
+    (bytes : List (BitVec 8))
+    (h : readFfiBytearrayHOL mc a l ms = some bytes) :
+    allWords (mc.target.getReg ms a) bytes.length ⊆ mc.progAddresses := by
+  classical
+  intro k hk
+  have hread : readBytearrayGenericHOL (mc.target.getReg ms a)
+      (mc.target.getReg ms l).toNat
+      (fun address => if mc.progAddresses address then
+        some (mc.target.getByte ms address) else none) = some bytes := by
+    simpa only [readFfiBytearrayHOL, readBytearrayWordHOL] using h
+  have hlen : bytes.length = (mc.target.getReg ms l).toNat :=
+    readBytearrayGenericHOL_length _ _ _ bytes hread
+  have hmem := readBytearrayImpMemSome (mc.target.getReg ms a)
+    (mc.target.getReg ms l).toNat
+    (fun address => if mc.progAddresses address then
+      some (mc.target.getByte ms address) else none) bytes hread
+  rw [hlen] at hk
+  have hsome := hmem k hk
+  by_cases hp : mc.progAddresses k
+  · exact hp
+  · simp [hp] at hsome
 
 end Flapjack
