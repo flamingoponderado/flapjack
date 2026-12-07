@@ -955,17 +955,18 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
         throwError "@[hol]: conjunct-universal qualifier requires its reviewed HOL reference and ordered occurrences"
     if setAsListCanonical &&
         (!listAsArray.isEmpty || !namesAsString.isEmpty || !namesAsStringBoundary.isEmpty ||
-         !fmapAsFiniteSupport.isEmpty || fmapAsFiniteSupportResult ||
+         fmapAsFiniteSupportResult ||
          !fmapAsFiniteSupportFunction.isEmpty ||
          !fmapAsFiniteSupportHeterogeneousFunction.isEmpty ||
-         !fmapAsFiniteSupportParameters.isEmpty || !fmapAsFiniteSupportExistentials.isEmpty ||
+         !fmapAsFiniteSupportExistentials.isEmpty ||
          !fmapAsFiniteSupportRelation.isEmpty || fmapAsFiniteSupportEqualities ||
          fmapAsFiniteSupportEquality || !fmapAsFiniteSupportResultObservations.isEmpty ||
          parameterObservations || wordDimensionAsWidth.isSome ||
          !wordDimensionsAsWidths.isEmpty || realsAsRationalCuts ||
          !nestedListRelAsMutual.isEmpty || fmapAsFiniteSupportEmpty) then
       throwError ("@[hol]: set_as_list_canonical cannot combine with other representation " ++
-        "qualifiers except words_as_type_indexed_bitvec")
+        "qualifiers except words_as_type_indexed_bitvec, fmap_as_finite_support and " ++
+        "fmap_as_finite_support_parameters")
     let ref ← checkedHolRef path name line? listAsArray namesAsString namesAsStringBoundary
       fmapAsFiniteSupport fmapAsFiniteSupportResult fmapAsFiniteSupportFunction
       fmapAsFiniteSupportHeterogeneousFunction fmapAsFiniteSupportParameters

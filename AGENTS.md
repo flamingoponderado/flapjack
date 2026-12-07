@@ -974,10 +974,15 @@ order-insensitive sparse-tree insertion, and the sets involved are finite, so
 no downstream statement depends on the enumeration order. It authorizes no
 other statement, hypothesis, carrier, evaluator or word-model difference. It
 may combine with `words_as_type_indexed_bitvec` (the usual word carrier in
-those declarations) but not with any finite-map, array, string-name, nested-
-relation or real-rendering qualifier. Source review must compare the complete
-typed HOL declaration and confirm both the finiteness of the enumerated set and
-that the consuming operation is order-insensitive. The status is
+those declarations), and with `fmap_as_finite_support` or
+`fmap_as_finite_support_parameters` when the declaration's own signature names
+the `HolFiniteMapExact` carrier or field the enumeration reads (for example a
+`word_elimProof` location collector over a `|->` store or over a state carrier
+with finite-map fields); those two combinations keep the finite-map qualifier's
+witness and field checks. It may not combine with any array, string-name,
+nested-relation or real-rendering qualifier. Source review must compare the
+complete typed HOL declaration and confirm both the finiteness of the
+enumerated set and that the consuming operation is order-insensitive. The status is
 `reviewed_set_as_list_canonical` when no other qualifier applies; otherwise the
 status the other qualifiers require is kept and the manifest records
 `"set_as_list_canonical": true`. `check_hol_ref_export.py` compares that field

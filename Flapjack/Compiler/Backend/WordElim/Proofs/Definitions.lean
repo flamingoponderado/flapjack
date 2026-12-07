@@ -4,6 +4,8 @@ public import Flapjack.Compiler.Backend.WordElim.Definitions
 public import Flapjack.Compiler.Backend.FlatElim.Proofs.Reachability
 public import Flapjack.Compiler.Backend.Semantics.WordSem.Alloc
 public import Flapjack.Compiler.Backend.Semantics.WordSem.Accessors
+public import Flapjack.Misc.FiniteMapRange
+public import Flapjack.Misc.SetToList
 
 @[expose] public section
 
@@ -19,21 +21,41 @@ relations `code_rel`, `code_closed`, `gc_no_new_locs`, `word_state_rel`.
 The state is the tagged `WordSemStateFiniteExact`, so every word_loc map is a
 `Spt (WordLocW width)` and every memory is `BitVec width → WordLocW width`.
 
-**Open rendering decision.** HOL's `get_store` enumerates `SET_TO_LIST (FRANGE
+**`SET_TO_LIST` rendering.** HOL's `get_store` enumerates `SET_TO_LIST (FRANGE
 st)` and `get_memory` enumerates `SET_TO_LIST (IMAGE mem mdom)`.  HOL's
-`SET_TO_LIST` is choice-based and its order is unspecified; the repository has
-no reviewed rendering of it, and `spt` insertion is order-sensitive in tree
-shape.  The two definitions below therefore enumerate the finite support /
-memory domain in a canonical order, which preserves the *domain* (the only
-observation used by every theorem of this script) but not the tree shape.
-They are consequently UNTAGGED, as are `find_loc_state` and `word_state_rel`,
-which call them.  A faithful port needs the `SET_TO_LIST` rendering decision.
+`SET_TO_LIST` is choice-based and its order is unspecified; the reviewed
+`setToList` (`Flapjack/Misc/SetToList.lean`) enumerates a finite set in the
+canonical `Finset.toList` order.  The two definitions therefore follow HOL's
+clauses literally with `(set_as_list_canonical)`, which records that
+order-independence is claimed only up to the observed domain: every theorem of
+this script consumes the enumeration through sparse-tree insertion and observes
+only the resulting domain.  `get_store` also takes its `|->` store through the
+canonical `HolFiniteMapExact` carrier, recorded by
+`(fmap_as_finite_support_parameters := [store])`.
 -/
 
 namespace Flapjack.Compiler.Backend.WordElim
 
 open WordSemAllocSupport WordSemStateFiniteExact
 open Flapjack.Compiler.Backend.FlatElim
+
+namespace WordElimDefinitionsSupport
+
+/-- Same-module canonical finite-support witness for the `fpRegs`/`store`
+    fields named by the tagged `find_loc_state_def` of this module. -/
+theorem holFmapAsFiniteSupportWitness {width : Nat} [NeZero width] {C : Type} {F : Type} :
+    (∀ (state : WordSemStateBroad width C F) (h : state.FiniteSupport),
+        (WordSemStateBroad.ofBroad state h).toBroad = state) ∧
+    (∀ state : WordSemStateFiniteExact width C F,
+        WordSemStateBroad.ofBroad state.toBroad state.toBroad_finiteSupport = state) :=
+  WordSemStateExact.holFmapAsFiniteSupportWitness
+
+end WordElimDefinitionsSupport
+
+/-- HOL types are inhabited, so `WordLocW width` has a value for the total
+    `FAPPLY` that the reviewed `holFrange` rendering of `FRANGE` applies. -/
+instance wordElimWordLocWNonempty {width : Nat} [NeZero width] : Nonempty (WordLocW width) :=
+  ⟨.word 0⟩
 
 /-! ## Locations in the state -/
 
@@ -75,21 +97,30 @@ def getLocals {width : Nat} [NeZero width] : Spt (WordLocW width) → NumSet
       | some location => sptInsert location () both
       | none => both
 
-/-- HOL `get_store_def` (`word_elimProofScript.sml:130-135`): collect the `Loc`
-    blocks in the store range.  UNTAGGED: HOL enumerates `SET_TO_LIST (FRANGE
-    st)`, whose order is unspecified, while this definition folds over the
-    finite support keys; the domain agrees, the tree shape need not (see the
-    module note). -/
+/-- Exact HOL `get_store_def` (`word_elimProofScript.sml:130-135`): collect the
+    `Loc` blocks in the store range.  HOL's `SET_TO_LIST (FRANGE st)` is the
+    reviewed canonical `setToList` enumeration, recorded by
+    `(set_as_list_canonical)`; `FRANGE` is the reviewed `holFrange`, and
+    `MAP THE (FILTER IS_SOME (MAP dest_word_loc l))` is `filterMap`.
+    `FOLDL insert LN` is the left fold below. -/
+@[hol "cakeml/compiler/backend/proofs/word_elimProofScript.sml" "get_store_def"
+  (set_as_list_canonical) (fmap_as_finite_support_parameters := [store])
+  (words_as_type_indexed_bitvec)]
 noncomputable def getStore {width : Nat} [NeZero width]
     (store : HolFiniteMapExact WordStoreHOL (WordLocW width)) : NumSet :=
-  let keys := Classical.choose store.finiteSupport
-  keys.foldl (fun accumulator key =>
-    match store.lookup key with
-    | none => accumulator
-    | some value =>
-        match destWordLoc value with
-        | some location => sptInsert location () accumulator
-        | none => accumulator) .ln
+  let locSet := setToList (holFrange store)
+  let locList := locSet.filterMap destWordLoc
+  locList.foldl (fun accumulator location => sptInsert location () accumulator) .ln
+
+/-- Canonical map codec roundtrip for `get_store_def`'s store parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_getStore_store {width : Nat} [NeZero width]
+    (store : HolFiniteMapExact WordStoreHOL (WordLocW width)) (key : WordStoreHOL) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad store)).lookup key = store.lookup key ∧
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad store)).finiteSupport =
+      store.finiteSupport ∧
+    FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad store) = store := by
+  cases store
+  exact ⟨rfl, rfl, rfl⟩
 
 /-- Exact HOL `get_num_wordloc_alist_def` (`word_elimProofScript.sml:160-164`):
     collect the `Loc` blocks in an association list's values.  HOL's `MAP THE
@@ -114,22 +145,28 @@ def getStack {width : Nat} [NeZero width] :
         (sptUnion (getNumWordlocAlist nonGcCutset) (getNumWordlocAlist gcCutset))
         (getStack rest)
 
-/-- HOL `get_memory_def` (`word_elimProofScript.sml:289-295`): collect the
-    `Loc` blocks of the memory image of `mdomain`.  UNTAGGED for the same
-    `SET_TO_LIST` reason as `getStore`; the enumeration is over the (finite)
-    memory domain in a canonical order. -/
+/-- Exact HOL `get_memory_def` (`word_elimProofScript.sml:289-295`): collect
+    the `Loc` blocks of the memory image of `mdomain`.  HOL's set comprehension
+    `IMAGE mem mdom` is `Set.image`, `SET_TO_LIST` is the reviewed canonical
+    `setToList`, and the `MAP THE (FILTER IS_SOME ...)` chain is `filterMap`.
+    `(set_as_list_canonical)` records the canonical enumeration order. -/
+@[hol "cakeml/compiler/backend/proofs/word_elimProofScript.sml" "get_memory_def"
+  (set_as_list_canonical) (words_as_type_indexed_bitvec)]
 noncomputable def getMemory {width : Nat} [NeZero width]
     (memory : BitVec width → WordLocW width) (mdomain : BitVec width → Bool) : NumSet :=
-  let addresses := (List.range (2 ^ width)).map (fun index => BitVec.ofNat width index)
-  let locations := (addresses.filter (fun address => mdomain address)).map memory
-  locations.foldl (fun accumulator value =>
-    match destWordLoc value with
-    | some location => sptInsert location () accumulator
-    | none => accumulator) .ln
+  let locSet := setToList (Set.image memory {address | mdomain address = true})
+  let locList := locSet.filterMap destWordLoc
+  locList.foldl (fun accumulator location => sptInsert location () accumulator) .ln
 
-/-- HOL `find_loc_state_def` (`word_elimProofScript.sml:335-342`): the union of
-    the four location sets.  UNTAGGED because it calls the untagged `getStore`
-    and `getMemory` (see the module note). -/
+/-- Exact HOL `find_loc_state_def` (`word_elimProofScript.sml:335-342`): the
+    union of the four location sets.  The body calls the two tagged
+    enumerations, so it inherits their canonical-order rendering
+    (`set_as_list_canonical`); the state carrier is the tagged
+    `WordSemStateFiniteExact` whose `fpRegs`/`store` fields are the canonical
+    finite maps (`fmap_as_finite_support`). -/
+@[hol "cakeml/compiler/backend/proofs/word_elimProofScript.sml" "find_loc_state_def"
+  (set_as_list_canonical) (fmap_as_finite_support := [fpRegs, store])
+  (words_as_type_indexed_bitvec)]
 noncomputable def findLocState {width : Nat} [NeZero width] {C : Type} {F : Type}
     (state : WordSemStateFiniteExact width C F) : NumSet :=
   let locals := getLocals state.locals

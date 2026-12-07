@@ -13614,3 +13614,12 @@ run_probe peg_complete_typed_probeScript.sml peg_complete_typed_probe.out \
   merge_list_locs_HDLAST_typed FLAT_EQ_CONS_typed \
   "$cake_dir/compiler/parsing/proofs/pegCompleteScript.sml" \
   "$cake_dir/compiler/parsing/proofs"
+
+# Typed source typing for word_elimProof's store/memory/location definitions.
+run_probe word_elim_source_probeScript.sml word_elim_source_probe.out \
+  get_store_def_typed get_memory_def_typed find_loc_state_def_typed \
+  gc_no_new_locs_def_typed word_state_rel_def_typed \
+  domain_get_store_typed get_store_update_typed domain_get_memory_typed \
+  get_memory_update_typed domain_find_loc_state_typed \
+  "$cake_dir/compiler/backend/proofs/word_elimProofScript.sml" \
+  "$cake_dir/compiler/backend/proofs"

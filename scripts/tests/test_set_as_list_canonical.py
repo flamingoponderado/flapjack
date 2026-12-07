@@ -72,6 +72,38 @@ class SetAsListCanonicalTest(unittest.TestCase):
                 exported_row({"set_as_list_canonical": ["not", "a", "bool"]}), 1
             )
 
+    def test_combines_with_finite_map_parameters(self):
+        record = manifest_row(
+            statement_status="reviewed_fmap_as_finite_support_parameters_words_as_type_indexed_bitvec",
+            fmap_as_finite_support_parameters=["store"],
+            words_as_type_indexed_bitvec=True,
+            set_as_list_canonical=True,
+        )
+        export = exported_row(
+            {
+                "fmap_as_finite_support_parameters": ["store"],
+                "words_as_type_indexed_bitvec": True,
+                "set_as_list_canonical": True,
+            }
+        )
+        self.assertEqual(EXPORT["check_records"]([record], [export]), 1)
+
+    def test_combines_with_finite_map_fields(self):
+        record = manifest_row(
+            statement_status="reviewed_fmap_as_finite_support_words_as_type_indexed_bitvec",
+            fmap_as_finite_support=["fpRegs", "store"],
+            words_as_type_indexed_bitvec=True,
+            set_as_list_canonical=True,
+        )
+        export = exported_row(
+            {
+                "fmap_as_finite_support": ["fpRegs", "store"],
+                "words_as_type_indexed_bitvec": True,
+                "set_as_list_canonical": True,
+            }
+        )
+        self.assertEqual(EXPORT["check_records"]([record], [export]), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
