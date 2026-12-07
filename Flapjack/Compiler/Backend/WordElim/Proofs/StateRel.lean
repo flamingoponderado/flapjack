@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Compiler.Backend.WordElim.Proofs.Definitions
+public import Flapjack.Compiler.Backend.WordElim.Proofs.StoreMemory
 public import Flapjack.Compiler.Backend.Semantics.WordSem.Accessors
 public import Flapjack.Compiler.Backend.Semantics.WordSem.Env
 
@@ -120,5 +121,120 @@ theorem wordStateRel_memLoad_32 {width : Nat} [NeZero width] {C : Type} {F : Typ
   rw [wordStateRel] at h
   rcases h with ⟨_, _, _, _, hmemory, hmdomain, _, _, _, _, _, _, _, _, _, _, hbe, _⟩
   simp only [hmemory, hmdomain, hbe]
+
+/-- Exact HOL `word_state_rel_set_var` (`word_elimProofScript.sml:553-566`):
+    updating one local in both states keeps the relation, provided the new
+    value's location is already reachable.  HOL's conjunction premise is one
+    hypothesis here. -/
+@[hol "cakeml/compiler/backend/proofs/word_elimProofScript.sml" "word_state_rel_set_var"
+  (fmap_as_finite_support := [fpRegs, store]) (words_as_type_indexed_bitvec)]
+theorem wordStateRel_setVar {width : Nat} [NeZero width] {C : Type} {F : Type}
+    (reachable : NumSet) (s t : WordSemStateFiniteExact width C F)
+    (v : WordLocW width) (n : Nat) :
+    (wordStateRel reachable s t ∧
+      (match destWordLoc v with
+        | none => (∅ : Set Nat)
+        | some location => {location}) ⊆ sptDomainSet reachable) →
+      wordStateRel reachable (WordSemStateFiniteExact.setVar n v s)
+        (WordSemStateFiniteExact.setVar n v t) := by
+  intro h
+  rcases h with ⟨hrel, hsubset⟩
+  rw [wordStateRel] at hrel ⊢
+  rcases hrel with ⟨hlocals, hfpRegs, hstore, hstack, hmemory, hmdomain, hshMdomain,
+    hpermute, hcompile, hcompileOracle, hcodeBuffer, hdataBuffer, hgcFun, hhandler,
+    hclock, htermdep, hbe, hffi, hlocalsSize, hstackMax, hstackLimit, hstackSize,
+    hcodeRel, hdomain⟩
+  have hlocals' : (WordSemStateFiniteExact.setVar n v t).locals =
+      (WordSemStateFiniteExact.setVar n v s).locals := by
+    simp [WordSemStateFiniteExact.setVar, hlocals]
+  refine ⟨hlocals', hfpRegs, hstore, hstack, hmemory, hmdomain, hshMdomain, hpermute,
+    hcompile, hcompileOracle, hcodeBuffer, hdataBuffer, hgcFun, hhandler, hclock,
+    htermdep, hbe, hffi, hlocalsSize, hstackMax, hstackLimit, hstackSize, hcodeRel, ?_⟩
+  intro x hx
+  have hx' : x ∈ sptDomainSet (findLocState (WordSemStateFiniteExact.setVar n v s)) := hx
+  have hunion := domain_findLocState (WordSemStateFiniteExact.setVar n v s)
+  rw [hunion] at hx'
+  have hinsert := getLocals_insert n v s.locals
+  rcases hx' with ((hgl | hgs) | hgk) | hgm
+  · rcases hinsert hgl with hgl | hgl
+    · exact hdomain x (by
+        show x ∈ sptDomainSet (findLocState s)
+        rw [domain_findLocState s]
+        exact Or.inl (Or.inl (Or.inl hgl)))
+    · exact hsubset hgl
+  · exact hdomain x (by
+      show x ∈ sptDomainSet (findLocState s)
+      rw [domain_findLocState s]
+      exact Or.inl (Or.inl (Or.inr hgs)))
+  · exact hdomain x (by
+      show x ∈ sptDomainSet (findLocState s)
+      rw [domain_findLocState s]
+      exact Or.inl (Or.inr hgk))
+  · exact hdomain x (by
+      show x ∈ sptDomainSet (findLocState s)
+      rw [domain_findLocState s]
+      exact Or.inr hgm)
+
+/-- Exact HOL `word_state_rel_set_var_word` (`word_elimProofScript.sml:569-574`):
+    setting a word-valued local needs no reachability premise, because
+    `dest_word_loc (Word w) = NONE`. -/
+@[hol "cakeml/compiler/backend/proofs/word_elimProofScript.sml" "word_state_rel_set_var_word"
+  (fmap_as_finite_support := [fpRegs, store]) (words_as_type_indexed_bitvec)]
+theorem wordStateRel_setVar_word {width : Nat} [NeZero width] {C : Type} {F : Type}
+    (reachable : NumSet) (s t : WordSemStateFiniteExact width C F)
+    (n : Nat) (w : BitVec width) :
+    wordStateRel reachable s t →
+      wordStateRel reachable (WordSemStateFiniteExact.setVar n (.word w) s)
+        (WordSemStateFiniteExact.setVar n (.word w) t) := by
+  intro h
+  refine wordStateRel_setVar reachable s t (.word w) n ⟨h, ?_⟩
+  intro x hx
+  simp at hx
+
+/-- Exact HOL `word_state_rel_set_fp_var` (`word_elimProofScript.sml:600-606`):
+    updating one floating-point register in both states keeps the relation.
+    The state's domain does not change, so the reachability conjunct follows
+    from the premise. -/
+@[hol "cakeml/compiler/backend/proofs/word_elimProofScript.sml" "word_state_rel_set_fp_var"
+  (fmap_as_finite_support := [fpRegs, store]) (words_as_type_indexed_bitvec)]
+theorem wordStateRel_setFpVar {width : Nat} [NeZero width] {C : Type} {F : Type}
+    (reachable : NumSet) (s t : WordSemStateFiniteExact width C F)
+    (n : Nat) (v : BitVec 64) :
+    wordStateRel reachable s t →
+      wordStateRel reachable (WordSemStateFiniteExact.setFpVar n v s)
+        (WordSemStateFiniteExact.setFpVar n v t) := by
+  intro h
+  rw [wordStateRel] at h ⊢
+  rcases h with ⟨hlocals, hfpRegs, hstore, hstack, hmemory, hmdomain, hshMdomain,
+    hpermute, hcompile, hcompileOracle, hcodeBuffer, hdataBuffer, hgcFun, hhandler,
+    hclock, htermdep, hbe, hffi, hlocalsSize, hstackMax, hstackLimit, hstackSize,
+    hcodeRel, hdomain⟩
+  have hfpRegs' : (WordSemStateFiniteExact.setFpVar n v t).fpRegs =
+      (WordSemStateFiniteExact.setFpVar n v s).fpRegs := by
+    simp [WordSemStateFiniteExact.setFpVar, hfpRegs]
+  refine ⟨hlocals, hfpRegs', hstore, hstack, hmemory, hmdomain, hshMdomain, hpermute,
+    hcompile, hcompileOracle, hcodeBuffer, hdataBuffer, hgcFun, hhandler, hclock,
+    htermdep, hbe, hffi, hlocalsSize, hstackMax, hstackLimit, hstackSize, hcodeRel, ?_⟩
+  intro x hx
+  have hx' : x ∈ sptDomainSet (findLocState (WordSemStateFiniteExact.setFpVar n v s)) := hx
+  have hunion := domain_findLocState (WordSemStateFiniteExact.setFpVar n v s)
+  rw [hunion] at hx'
+  rcases hx' with ((hgl | hgs) | hgk) | hgm
+  · exact hdomain x (by
+      show x ∈ sptDomainSet (findLocState s)
+      rw [domain_findLocState s]
+      exact Or.inl (Or.inl (Or.inl hgl)))
+  · exact hdomain x (by
+      show x ∈ sptDomainSet (findLocState s)
+      rw [domain_findLocState s]
+      exact Or.inl (Or.inl (Or.inr hgs)))
+  · exact hdomain x (by
+      show x ∈ sptDomainSet (findLocState s)
+      rw [domain_findLocState s]
+      exact Or.inl (Or.inr hgk))
+  · exact hdomain x (by
+      show x ∈ sptDomainSet (findLocState s)
+      rw [domain_findLocState s]
+      exact Or.inr hgm)
 
 end Flapjack.Compiler.Backend.WordElim
