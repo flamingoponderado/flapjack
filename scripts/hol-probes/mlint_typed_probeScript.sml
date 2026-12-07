@@ -74,3 +74,9 @@ val _ = show_term "fromString_hd_typed"
 val _ = show_term "toString_len_1_typed"
   (Parse.Term `!(i :num). ~(HD (toString i) = #"~") /\ ~(HD (toString i) = #"-") /\ ~(HD (toString i) = #"+")`);
 val _ = emit "fromChars_range_eq_unsafe_typed" "fromChars_range_eq_unsafe";
+val _ = emit "padLen_DEC_eq_typed" "padLen_DEC_eq";
+val _ = emit "maxSmall_DEC_def_typed" "maxSmall_DEC_def";
+val _ = emit "toString_def_typed" "toString_def";
+val _ = emit "fromString_toString_Num_typed" "fromString_toString_Num";
+val _ = emit "fromString_toString_typed" "fromString_toString";
+val _ = emit "fromNatString_toString_typed" "fromNatString_toString";

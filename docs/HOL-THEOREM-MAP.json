@@ -142334,6 +142334,54 @@
   "reviewer": "Source comparison with the typed replay ORD_HEX_BOUND2_typed (scripts/hol-probes/mlint_typed_probe.out): ∀(i :num). i < 10 ⇒ ORD (HEX i) ≤ 57. Lean keeps the single binder and the single premise with the same bound, rendering HEX as holHex and ORD as BitVec.toNat. The source declaration is [local]. No other statement difference."
 },
 {
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "padLen_DEC_eq",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "padLen_DEC_eq",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture padLen_DEC_eq_typed (scripts/hol-probes/mlint_typed_probe.out): padLen_DEC = 8. HOL proves this by EVAL; Lean evaluates the two-step definition (padLenDEC := expForDecEnc := 8) by rfl, and the capture fixes the numeral 8. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "maxSmall_DEC_def",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "maxSmall_DEC_def",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture maxSmall_DEC_def_typed (scripts/hol-probes/mlint_typed_probe.out): maxSmall_DEC = 100000000. HOL proves this by EVAL over maxSmall_DEC_def1; Lean computes 10 ^ expForDecEnc with expForDecEnc := 8 by decide, and the capture fixes the numeral. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "toString_def",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "toString_def",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture toString_def_typed (scripts/hol-probes/mlint_typed_probe.out): ∀(i :int). (toString i :mlstring) = if 0 ≤ i then implode (num_to_chars (Num i) 0 0 \"\") else implode (STRING #\"~\" (num_to_chars (Num (ABS i)) 0 0 \"\")). Lean keeps the binder i and the same branch condition, rendering Num i as i.toNat, Num (ABS i) as i.natAbs, #\"~\" as BitVec.ofNat 8 126 and implode/num_to_chars as MlString.implode/numToChars. The proof unfolds holToString and intToString and closes by rfl. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "fromString_toString_Num",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "fromString_toString_Num",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture fromString_toString_Num_typed (scripts/hol-probes/mlint_typed_probe.out): 0 ≤ n ⇒ fromString (implode (toString (Num n))) = SOME n. Lean keeps the Int binder n and the single premise 0 ≤ n, rendering Num n as n.toNat, toString (Num n) as holNumToDecString n.toNat and SOME as some. HOL rewrites with fromString_thm, EVERY_isDigit_num_to_dec_string and toNum_toString; Lean instead replays the chunked-parser lemmas (fromChars_eq_unsafe, fromChars_range_unsafe_eq, fromChars_range_unsafe_thm) and the decimal decode identity, about 2x the 11-line HOL script, noted beside the declaration. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "fromString_toString",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "fromString_toString",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture fromString_toString_typed (scripts/hol-probes/mlint_typed_probe.out): ∀(i :int). (fromString (toString i) :int option) = SOME i. Lean keeps the binder i and the conclusion over holToString. HOL closes this with simp [toString_def1]; Lean splits on the sign, replays fromString_toString_Num for the non-negative branch, and for the negative branch shows that the substring after the ~ is the digit part and that -(ofNat natAbs) = i. The explicit substring/strlen bookkeeping makes the proof about 12x its 4 HOL lines; the multiple is disclosed beside the declaration and here (TOKENS-style explicit case-split relaxation). No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "fromNatString_toString",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "fromNatString_toString",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture fromNatString_toString_typed (scripts/hol-probes/mlint_typed_probe.out): ∀(n :num). fromNatString (toString n) = SOME n. Lean keeps the Nat binder and the single conclusion, rendering toString n as numToStr (tagged num_to_str_def, i.e. the rendering of Num n). HOL closes with fs [num_to_str_def, fromNatString_def]; Lean rewrites num_to_str_thm, unfolds fromNatString and applies fromString_toString_Num. No other statement difference."
+},
+{
     "lean_path": "Flapjack/Basis/Pure/MlString.lean", "lean_name": "holIsDigit",
     "hol_path": "HOL/src/string/stringScript.sml", "hol_name": "isDigit_def",
     "statement_status": "reviewed_exact", "reviewer": "Source comparison against ascii_numbers_typed_probe.out isDigit_typed: HOL isDigit_def (stringScript.sml:82) is ∀(c :char). isDigit c ⇔ 48 ≤ ORD c ∧ ORD c ≤ 57. Lean's holIsDigit c = 48 ≤ c.toNat && c.toNat ≤ 57 keeps both bounds over the reviewed canonical HolChar = BitVec 8 with ORD as toNat; no premise added."

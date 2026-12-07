@@ -1147,4 +1147,160 @@ theorem fromString_EQ_NONE (c : HolChar) (x : List HolChar)
   rw [Option.isSome_eq_false_iff] at hn
   exact Option.isNone_iff_eq_none.mp hn
 
+/-- Original `padLen_DEC_eq`: the decimal chunk width evaluates to `8`. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "padLen_DEC_eq"]
+theorem padLen_DEC_eq : padLenDEC = 8 := rfl
+
+/-- Original `maxSmall_DEC_def`: the largest value in one decimal chunk. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "maxSmall_DEC_def"]
+theorem maxSmall_DEC_def : maxSmallDEC = 100000000 := by
+  unfold maxSmallDEC expForDecEnc
+  decide
+
+/-- Original `toString_def`: `toString_def1` with `int_to_string_def` unfolded. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "toString_def"]
+theorem toString_def (i : Int) :
+    holToString i =
+      if 0 ≤ i then MlString.implode (numToChars i.toNat 0 0 [])
+      else MlString.implode (BitVec.ofNat 8 126 :: numToChars i.natAbs 0 0 []) := by
+  unfold holToString intToString
+  rfl
+
+/-- A nonempty decimal rendering is a nonempty character list. -/
+private theorem holNumToDecString_ne_nil (n : Nat) : holNumToDecString n ≠ [] := by
+  unfold holNumToDecString holN2s
+  simp [holN2l_ne_nil]
+
+/-- The chunked checked parser returns the decimal decode of a digit string. -/
+private theorem fromChars_holNumToDecString (n : Nat) :
+    fromChars (holNumToDecString n).length
+        (MlString.implode (holNumToDecString n)) = some n := by
+  have hall := holNumToDecString_all_digit n
+  have hne := holNumToDecString_ne_nil n
+  have hpos : 1 ≤ (holNumToDecString n).length := by
+    cases h : holNumToDecString n with
+    | nil => exact absurd h hne
+    | cons x xs => simp
+  have hlen : (holNumToDecString n).length ≤
+      strlen (MlString.implode (holNumToDecString n)) := by
+    rw [strlen_implode]
+  rw [fromChars_eq_unsafe _ _ ⟨hall, hlen, hpos⟩]
+  rw [fromChars_range_unsafe_eq _ _ hlen, fromChars_range_unsafe_thm _ hall,
+    holNumFromDecString_numToDecString]
+
+/-- A decimal digit is never one of the three sign characters. -/
+private theorem holIsDigit_ne_sign (c : HolChar) (h : holIsDigit c = true) :
+    c ≠ BitVec.ofNat 8 126 ∧ c ≠ BitVec.ofNat 8 45 ∧ c ≠ BitVec.ofNat 8 43 := by
+  have hb : 48 ≤ c.toNat ∧ c.toNat ≤ 57 := by
+    simpa [holIsDigit, Bool.and_eq_true] using h
+  refine ⟨?_, ?_, ?_⟩
+  · intro hc
+    rw [hc] at hb
+    simp at hb
+  · intro hc
+    rw [hc] at hb
+    simp at hb
+  · intro hc
+    rw [hc] at hb
+    simp at hb
+
+/-- Original `fromString_toString_Num`: parsing the decimal rendering of a
+    non-negative integer returns it. HOL derives this from `fromString_thm`,
+    `EVERY_isDigit_num_to_dec_string` and `toNum_toString`; Lean routes it
+    through the chunked-parser lemmas above (about 2x the 11-line script). -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "fromString_toString_Num"]
+theorem fromString_toString_Num (n : Int) (h : 0 ≤ n) :
+    fromString (MlString.implode (holNumToDecString n.toNat)) = some n := by
+  have hall := holNumToDecString_all_digit n.toNat
+  obtain ⟨c, cs, hc⟩ := List.exists_cons_of_ne_nil (holNumToDecString_ne_nil n.toNat)
+  have hdigit : holIsDigit c = true := by
+    rw [hc] at hall
+    rw [List.all_cons, Bool.and_eq_true] at hall
+    exact hall.1
+  have hsign := holIsDigit_ne_sign c hdigit
+  have hstrlen : strlen (MlString.implode (holNumToDecString n.toNat)) =
+      (holNumToDecString n.toNat).length := strlen_implode _
+  have hne0 : strlen (MlString.implode (holNumToDecString n.toNat)) ≠ 0 := by
+    rw [hstrlen, hc]
+    simp
+  have hsub : strsub (MlString.implode (holNumToDecString n.toNat)) 0 = c := by
+    rw [hc]
+    rw [strsub]
+    simp [holEl, holHd, MlString.explode_implode]
+  rw [fromString, if_neg hne0, hsub]
+  simp only [hsign.1, hsign.2.1, hsign.2.2, false_or, if_false]
+  rw [hstrlen, fromChars_holNumToDecString]
+  simp only [Option.map_some]
+  exact congrArg some (Int.toNat_of_nonneg h)
+
+/-- Original `fromString_toString`: parsing a decimal rendering returns the
+    rendered integer. HOL closes this with `simp [toString_def1]`; Lean splits
+    on the sign and replays `fromString_toString_Num` on the digit part. The
+    substring/strlen bookkeeping that HOL's simplifier discharges makes the
+    proof about 12x its 4 HOL lines, disclosed here and in the manifest
+    reviewer note (TOKENS-style explicit case-split relaxation). -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "fromString_toString"]
+theorem fromString_toString (i : Int) : fromString (holToString i) = some i := by
+  rw [toString_thm]
+  by_cases h : 0 ≤ i
+  · rw [if_neg (by omega : ¬ i < 0), List.nil_append]
+    have hnat : i.natAbs = i.toNat := by omega
+    rw [hnat]
+    exact fromString_toString_Num i h
+  · rw [if_pos (by omega : i < 0)]
+    have hne : holNumToDecString i.natAbs ≠ [] := holNumToDecString_ne_nil i.natAbs
+    have hlen : strlen (MlString.implode ([BitVec.ofNat 8 126] ++
+        holNumToDecString i.natAbs)) = (holNumToDecString i.natAbs).length + 1 := by
+      rw [strlen_implode]
+      simp
+    have hne0 : strlen (MlString.implode ([BitVec.ofNat 8 126] ++
+        holNumToDecString i.natAbs)) ≠ 0 := by
+      rw [hlen]
+      simp
+    have hsub : strsub (MlString.implode ([BitVec.ofNat 8 126] ++
+        holNumToDecString i.natAbs)) 0 = BitVec.ofNat 8 126 := by
+      rw [strsub]
+      simp [holEl, holHd, MlString.explode_implode]
+    have hsubstr : substring (MlString.implode ([BitVec.ofNat 8 126] ++
+        holNumToDecString i.natAbs)) 1
+        (strlen (MlString.implode ([BitVec.ofNat 8 126] ++
+          holNumToDecString i.natAbs)) - 1) =
+        MlString.implode (holNumToDecString i.natAbs) := by
+      rw [hlen, substring, strlen_implode]
+      rw [show (holNumToDecString i.natAbs).length + 1 - 1 =
+          (holNumToDecString i.natAbs).length by omega]
+      have hbound : 1 + (holNumToDecString i.natAbs).length ≤
+          ([BitVec.ofNat 8 126] ++ holNumToDecString i.natAbs).length := by
+        rw [List.length_append]
+        simp
+      rw [if_pos hbound]
+      rw [MlString.explode_implode, List.drop_one]
+      rw [show ([BitVec.ofNat 8 126] ++ holNumToDecString i.natAbs).tail =
+          holNumToDecString i.natAbs by rfl]
+      rw [List.take_length]
+    rw [fromString, if_neg hne0, hsub, hsubstr]
+    rw [if_pos (Or.inl rfl)]
+    rw [hlen]
+    rw [show (holNumToDecString i.natAbs).length + 1 - 1 =
+        (holNumToDecString i.natAbs).length by omega]
+    rw [fromChars_holNumToDecString]
+    have hneg : -(Int.ofNat i.natAbs) = i := by
+      rcases Int.natAbs_eq i with h | h
+      · omega
+      · exact h.symm
+    simp only [Option.map_some]
+    rw [hneg]
+
+/-- Original `fromNatString_toString`: natural-number parsing of a decimal
+    rendering returns the rendered number. HOL closes this with
+    `fs [num_to_str_def, fromNatString_def]` and the `[simp]` lemma above. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "fromNatString_toString"]
+theorem fromNatString_toString (n : Nat) : fromNatString (numToStr n) = some n := by
+  have hparse : fromString (MlString.implode (holNumToDecString n)) = some (Int.ofNat n) :=
+    fromString_toString_Num (Int.ofNat n) (Int.natCast_nonneg n)
+  rw [num_to_str_thm]
+  unfold fromNatString
+  rw [hparse]
+  simp
+
 end Flapjack.Basis.Pure.MlInt

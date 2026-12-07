@@ -48,3 +48,9 @@ toString_len_typed=∀(i :num). STRLEN (toString i :string) + (1 :num) ≥ (2 :n
 fromString_hd_typed=∀(i :num) (c :char). HD (toString i :string) = c ⇒ isDigit c
 toString_len_1_typed=∀(i :num). HD (toString i :string) ≠ #"~" ∧ HD (toString i :string) ≠ #"-" ∧ HD (toString i :string) ≠ #"+"
 fromChars_range_eq_unsafe_typed=∀(str :string) (l :num) (r :num). EVERY isDigit str ∧ l + r ≤ STRLEN str ⇒ fromChars_range l r (implode str) = SOME (fromChars_range_unsafe l r (implode str))
+padLen_DEC_eq_typed=padLen_DEC = (8 :num)
+maxSmall_DEC_def_typed=maxSmall_DEC = (100000000 :num)
+toString_def_typed=∀(i :int). (toString i :mlstring) = if (0 :int) ≤ i then implode (num_to_chars (Num i) (0 :num) (0 :num) ("" :string)) else implode (STRING #"~" (num_to_chars (Num (ABS i)) (0 :num) (0 :num) ("" :string)))
+fromString_toString_Num_typed=(0 :int) ≤ (n :int) ⇒ (fromString (implode (toString (Num n) :string)) :int option) = SOME n
+fromString_toString_typed=∀(i :int). (fromString (toString i :mlstring) :int option) = SOME i
+fromNatString_toString_typed=∀(n :num). fromNatString (toString n :mlstring) = SOME n
