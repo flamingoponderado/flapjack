@@ -167,4 +167,183 @@ theorem doApp_ffi_unchanged {σ : Type} (st : Store Value) (ffi : HolFfiState σ
   all_goals (try (contradiction))
   all_goals (try rfl)
 
+/-- A failing bounds check fails for any FFI state. Untagged Flapjack
+infrastructure. -/
+theorem boundsFailure_none_ffi {σ τ : Type} (refs : Store Value) (ffi : HolFfiState σ)
+    (ffi' : HolFfiState τ) (isUnsafe : Bool)
+    (h : boundsFailure (refs, ffi) isUnsafe = none) :
+    boundsFailure (refs, ffi') isUnsafe = none := by
+  unfold boundsFailure at h ⊢
+  repeat' split at h
+  repeat' split
+  all_goals (try (simp at h))
+  all_goals (try (simp at ⊢))
+  all_goals (try (contradiction))
+  all_goals (try rfl)
+
+/-- An out-of-range indexed read fails for any FFI state. Untagged Flapjack
+infrastructure. -/
+theorem readIndexed_none_ffi {σ τ α : Type} (refs : Store Value) (ffi : HolFfiState σ)
+    (ffi' : HolFfiState τ) (isUnsafe : Bool) (items : List α) (index : Int)
+    (toValue : α → Value)
+    (h : readIndexed (refs, ffi) isUnsafe items index toValue = none) :
+    readIndexed (refs, ffi') isUnsafe items index toValue = none := by
+  unfold readIndexed at h ⊢
+  repeat' split at h
+  repeat' split
+  all_goals (try (simp at h))
+  all_goals (try (simp at ⊢))
+  all_goals (try (exact boundsFailure_none_ffi _ _ _ _ (by assumption)))
+  all_goals (try assumption)
+  all_goals (try (contradiction))
+  all_goals (try rfl)
+
+/-- A failing indexed update fails for any FFI state. Untagged Flapjack
+infrastructure. -/
+theorem updateIndexed_none_ffi {σ τ α : Type} (refs : Store Value) (ffi : HolFfiState σ)
+    (ffi' : HolFfiState τ) (isUnsafe : Bool) (address : Nat) (items : List α)
+    (index : Int) (value : α) (asStore : List α → StoreValue Value)
+    (h : updateIndexed (refs, ffi) isUnsafe address items index value asStore = none) :
+    updateIndexed (refs, ffi') isUnsafe address items index value asStore = none := by
+  unfold updateIndexed at h ⊢
+  repeat' split at h
+  repeat' split
+  all_goals (try (simp at h))
+  all_goals (try (simp at ⊢))
+  all_goals (try (exact boundsFailure_none_ffi _ _ _ _ (by assumption)))
+  all_goals (try assumption)
+  all_goals (try (contradiction))
+  all_goals (try rfl)
+
+/-- A failing thunk operation fails for any FFI state. The thunk dispatcher is
+polymorphic in its result's error type, so the statement pins it to `Value`.
+Untagged Flapjack infrastructure. -/
+theorem thunkOp_none_ffi {σ τ : Type} (refs : Store Value) (ffi : HolFfiState σ)
+    (ffi' : HolFfiState τ) (op : ThunkOp) (values : List Value)
+    (h : (thunkOp (refs, ffi) op values : Option (StoreFfi Value σ × Result Value Value))
+      = none) :
+    (thunkOp (refs, ffi') op values : Option (StoreFfi Value τ × Result Value Value))
+      = none := by
+  unfold thunkOp at h ⊢
+  repeat' split at h
+  repeat' split
+  all_goals (try (simp at h))
+  all_goals (try (simp at ⊢))
+  all_goals (try assumption)
+  all_goals (try (contradiction))
+  all_goals (try rfl)
+  all_goals (try simp_all)
+
+/-- The store type check ignores the byte-array contents. Untagged Flapjack
+infrastructure. -/
+theorem storeValueSameType_w8array (old : StoreValue Value) (bytes bytes' : List (BitVec 8)) :
+    storeValueSameType old (.w8array bytes) = storeValueSameType old (.w8array bytes') := by
+  cases old
+  all_goals (simp [storeValueSameType])
+
+/-- A byte-array store assignment that fails for one byte list fails for any
+other, because `storeAssign` consults only the slot and the value's constructor.
+Untagged Flapjack infrastructure. -/
+theorem storeAssign_w8array_none (address : Nat) (refs : Store Value)
+    (bytes bytes' : List (BitVec 8))
+    (h : storeAssign address (.w8array bytes) refs = none) :
+    storeAssign address (.w8array bytes') refs = none := by
+  unfold storeAssign at h ⊢
+  cases hx : refs[address]? with
+  | none => simp
+  | some old =>
+    simp only [hx, Bind.bind, Option.bind_some] at h ⊢
+    rw [storeValueSameType_w8array old bytes bytes'] at h
+    split at h
+    split
+    all_goals (try (simp at h))
+    all_goals (try (simp at ⊢))
+    all_goals (try (contradiction))
+    all_goals (try rfl)
+    all_goals (try simp_all)
+
+/-- A byte-array store assignment succeeds whenever the slot holds a byte
+array: the store type check holds and the address is in range. Untagged
+Flapjack infrastructure. -/
+theorem storeAssign_w8array_some (address : Nat) (refs : Store Value)
+    (items bytes : List (BitVec 8))
+    (h : storeLookup address refs = some (.w8array items)) :
+    ∃ s', storeAssign address (.w8array bytes) refs = some s' := by
+  unfold storeLookup at h
+  unfold storeAssign
+  rw [h]
+  simp only [Bind.bind, Option.bind_some, storeValueSameType]
+  exact ⟨_, rfl⟩
+
+/-- The `∀ a, ¬ … = some a` form of a failed byte-array assignment is
+refutable from a successful store lookup. Untagged Flapjack infrastructure. -/
+theorem storeAssign_w8array_notAllNone (address : Nat) (refs : Store Value)
+    (items bytes : List (BitVec 8))
+    (h : storeLookup address refs = some (.w8array items)) :
+    ¬ ∀ a : Store Value, ¬ storeAssign address (.w8array bytes) refs = some a := by
+  intro hnone
+  obtain ⟨s', hs'⟩ := storeAssign_w8array_some address refs items bytes h
+  exact hnone s' hs'
+
+/-- A failing numeric application fails for any FFI state. Untagged Flapjack
+infrastructure. -/
+theorem doAppNumericCore_none_ffi {σ τ : Type} (refs : Store Value) (ffi : HolFfiState σ)
+    (op : Op) (args : List Value) (ffi' : HolFfiState τ)
+    (h : doAppNumericCore (refs, ffi) op args = none) :
+    doAppNumericCore (refs, ffi') op args = none := by
+  unfold doAppNumericCore at h ⊢
+  repeat' split at h
+  repeat' split
+  all_goals (try (simp at h))
+  all_goals (try (simp at ⊢))
+  all_goals (try assumption)
+  all_goals (try (contradiction))
+  all_goals (try rfl)
+  all_goals (try simp_all)
+
+/-- A failing basic application fails for any FFI state. Only the FFI case can
+consult the FFI state, and there both branches yield a result, so `none` can
+only come from the argument or store checks. Untagged Flapjack infrastructure. -/
+theorem doAppBasic_none_ffi {σ τ : Type} (refs : Store Value) (ffi : HolFfiState σ) (op : Op)
+    (args : List Value) (ffi' : HolFfiState τ)
+    (h : (doAppBasic (refs, ffi) op args).getD none = none) :
+    (doAppBasic (refs, ffi') op args).getD none = none := by
+  cases op
+  all_goals (try (simp only [doAppBasic] at h ⊢))
+  all_goals (try (repeat' split at h))
+  all_goals (try (repeat' split))
+  all_goals (try (simp at h))
+  all_goals (try (simp at ⊢))
+  all_goals (try (exact readIndexed_none_ffi _ _ _ _ _ _ _ (by assumption)))
+  all_goals (try (exact updateIndexed_none_ffi _ _ _ _ _ _ _ _ _ (by assumption)))
+  all_goals (try (exact thunkOp_none_ffi _ _ _ _ _ (by assumption)))
+  all_goals (try (exact boundsFailure_none_ffi _ _ _ _ (by assumption)))
+  all_goals (try assumption)
+  all_goals (try exfalso)
+  all_goals (try (exact storeAssign_w8array_notAllNone _ _ _ _ (by assumption) (by assumption)))
+  all_goals (try (contradiction))
+  all_goals (try rfl)
+  all_goals (try simp_all)
+
+/-- HOL's `do_app_NONE_ffi`: failure does not depend on the FFI state, even
+when the two states have unrelated types. HOL proves it with a five-line
+`Cases_on`/`every_case_tac` script; the explicit per-operation split here is
+about 2-3x that, inside the documented explicit-case-split relaxation. -/
+@[hol "cakeml/semantics/proofs/semanticPrimitivesPropsScript.sml" "do_app_NONE_ffi"]
+theorem doApp_none_ffi {σ τ : Type} (refs : Store Value) (ffi : HolFfiState σ) (op : Op)
+    (args : List Value) (ffi' : HolFfiState τ)
+    (h : doApp (refs, ffi) op args = none) : doApp (refs, ffi') op args = none := by
+  cases op
+  all_goals (try (simp only [doApp] at h ⊢))
+  all_goals (try (repeat' split at h))
+  all_goals (try (repeat' split))
+  all_goals (try (simp at h))
+  all_goals (try (simp at ⊢))
+  all_goals (try (exact doAppBasic_none_ffi _ _ _ _ _ (by assumption)))
+  all_goals (try (exact doAppNumericCore_none_ffi _ _ _ _ _ (by assumption)))
+  all_goals (try assumption)
+  all_goals (try (contradiction))
+  all_goals (try rfl)
+  all_goals (try simp_all)
+
 end Flapjack.SemanticPrimitivesHOL
