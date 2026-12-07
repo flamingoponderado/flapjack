@@ -113,4 +113,54 @@ theorem mRefAssignEq {α β : Type} (state : List α) (e : β) (n : Nat) (x : α
     mRefAssign e (.storeRef n) x state = (.success (), refAssign n x state) := by
   rw [mRefAssign, mRefAssignAuxEq state e n x h]
 
+/-- The auxiliary reference read returns the indexed element when the index is
+    in range. Flapjack helper for `Mdref_eq`; HOL proves the corresponding step
+    inline, so there is no separate source declaration. -/
+theorem mDrefAux_success {α β : Type} [Nonempty α] (e : β) (n : Nat) (s : List α)
+    (h : n < s.length) : mDrefAux e n s = .success (holEl n s) := by
+  induction s generalizing n with
+  | nil => simp at h
+  | cons y s ih =>
+      cases n with
+      | zero => simp [mDrefAux, holEl, holHd]
+      | succ k =>
+          simp only [mDrefAux, Nat.succ_ne_zero, if_false, holEl_cons_succ]
+          have hk : k < s.length := by
+            simp at h
+            omega
+          exact ih k hk
+
+/-- Original `dref_first`: the reference at the current store length is the
+    element just pushed. Left untagged: HOL states the result through `dref`, so
+    this statement never names a reviewed total-function rendering directly and
+    `total_function_inhabitants` cannot be attached; its `[Nonempty α]` instance
+    flows from the tagged `dref` rendering (see the progress notes for the
+    requested transitive-use extension). -/
+theorem drefFirst {α : Type} [Nonempty α] (s : List α) (r : α) :
+    dref s.length (r :: s) = r := by
+  simp only [dref, List.length_cons]
+  have hidx : s.length + 1 - s.length - 1 = 0 := by omega
+  rw [hidx]
+  simp [holEl, holHd]
+
+/-- Original `dref_cons_state`: pushing an element does not change the reference
+    read when the index is already in range. Untagged for the same reason as
+    `drefFirst`: the statement mentions `dref`, not `holEl`. -/
+theorem drefConsState {α : Type} [Nonempty α] (n : Nat) (state : List α) (x : α)
+    (h : n < state.length) : dref n (x :: state) = dref n state := by
+  simp only [dref, List.length_cons]
+  have hidx : state.length + 1 - n - 1 = state.length - n := by omega
+  rw [hidx]
+  have hstep : state.length - n = (state.length - n - 1) + 1 := by omega
+  rw [hstep, holEl_cons_succ, Nat.add_sub_cancel]
+
+/-- Original `Mdref_eq`: an in-range reference read succeeds with the indexed
+    element and keeps the store. Untagged for the same reason as `drefFirst`:
+    the statement mentions `mDref`/`dref`, not `holEl`. -/
+theorem mDrefEq {α β : Type} [Nonempty α] (state : List α) (n : Nat) (e : β)
+    (h : n < state.length) :
+    mDref e (.storeRef n) state = (.success (dref n state), state) := by
+  simp only [mDref, dref]
+  rw [mDrefAux_success e (state.length - n - 1) state (by omega)]
+
 end Flapjack.Translator.Monadic.MonadBase
