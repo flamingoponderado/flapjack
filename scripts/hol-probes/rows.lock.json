@@ -568,7 +568,7 @@
     {"bytes": 16781, "out": "flat_elim_typed_probe.out", "rows": 17, "sha256": "4724522395b5b0d44975da97a3c9c0256c4bedf9d19f8a0b692cfa69750d8b52"},
     {"bytes": 125212, "out": "flat_elim_value_globals_probe.out", "rows": 128, "sha256": "0b2aacdb7415030f3e2ff06d935fdd11ed007a43ca507331dc1aa0a10ad963c5"},
     {"bytes": 149, "out": "flat_lang_ids_typed_probe.out", "rows": 3, "sha256": "acb11ea478c4d54e4a820b48a0b3018602ce91cf4eaffe6ecbdca63637369c60"},
-    {"bytes": 12559, "out": "flat_lang_probe.out", "rows": 20, "sha256": "8619578b6681402c18e940d6445e3b308c13a70e1c5bce8715741b91d195b222"},
+    {"bytes": 13029, "out": "flat_lang_probe.out", "rows": 21, "sha256": "12c9694bd1e6b0967c0da60260ee27d3872f84794d9605a65b8dc91cd7113d86"},
     {"bytes": 324, "out": "flat_pattern_config_probe.out", "rows": 7, "sha256": "35fe497e7d2febc3a1371ca4a9bf51fcdee1685065191b2a062c9f49d0d7f476"},
     {"bytes": 36159, "out": "flat_pattern_global_flag_probe.out", "rows": 116, "sha256": "f32a33441f9fd093add590da0a7bcf4ec7ed9ad6d7249b8103dc9b405d451bd1"},
     {"bytes": 66890, "out": "flat_pattern_install_relation_probe.out", "rows": 178, "sha256": "bb9005417fd3a25be159fc6e94289f307ff3237853c3af93b7a6653bc69e538b"},

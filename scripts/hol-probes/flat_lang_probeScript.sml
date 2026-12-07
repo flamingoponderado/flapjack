@@ -15,6 +15,7 @@ val _ = if null (hyp (Bool_def)) then () else raise Fail "hypotheses: Bool_def";
 val _ = (print "Bool_def_typed="; Lib.with_flag (Globals.show_types,true) print_term (concl (Bool_def)); print "\n");
 val _ = if null (hyp (SmartIf_def)) then () else raise Fail "hypotheses: SmartIf_def";
 val _ = (print "SmartIf_def_typed="; Lib.with_flag (Globals.show_types,true) print_term (concl (SmartIf_def)); print "\n");
+val _ = (print "SmartIf_PMATCH_typed="; Lib.with_flag (Globals.show_types,true) print_term (concl flatLangTheory.SmartIf_PMATCH); print "\n");
 val _ = if null (hyp (false_tag_def)) then () else raise Fail "hypotheses: false_tag_def";
 val _ = (print "false_tag_def_typed="; Lib.with_flag (Globals.show_types,true) print_term (concl (false_tag_def)); print "\n");
 val _ = if null (hyp (true_tag_def)) then () else raise Fail "hypotheses: true_tag_def";

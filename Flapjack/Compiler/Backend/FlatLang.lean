@@ -122,4 +122,24 @@ def smartIf (t : Tra) (e p q : Exp) : Exp :=
       else .if_ t e p q
   | _ => .if_ t e p q
 
+/-- Exact HOL `SmartIf_PMATCH` (`flatLangScript.sml`): `SmartIf` is the
+    pattern match on a single `Con` with a `(tag, SOME id)` payload and the
+    empty argument list, falling back to `If t e p q` otherwise. HOL states
+    the right-hand side through its `PMATCH` encoding constant; the Lean
+    statement is the same match written directly, which is exactly what HOL's
+    own `PMATCH_ELIM_CONV` (used in the HOL proof) turns it into, and it is
+    definitionally `smartIf`. Binder order is HOL's (`t`, `e`, `p`, `q`), and
+    `flatLang$exp` carries no type variable in this pinned HOL version. -/
+@[hol "cakeml/compiler/backend/flatLangScript.sml" "SmartIf_PMATCH"]
+theorem smartIf_PMATCH (t : Tra) (e p q : Exp) :
+    smartIf t e p q =
+      match e with
+      | .con _ (some (tag, some id)) [] =>
+          if id = boolId then
+            if tag = trueTag then p
+            else if tag = falseTag then q
+            else .if_ t e p q
+          else .if_ t e p q
+      | _ => .if_ t e p q := rfl
+
 end Flapjack.Compiler.Backend.FlatLang
