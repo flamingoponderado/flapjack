@@ -557,4 +557,126 @@ theorem wordStateRel_jumpExc {width : Nat} [NeZero width] {C : Type} {F : Type}
   · rw [if_neg hcond] at hjump
     simp at hjump
 
+/-- Flapjack-only helper: the state `gc` returns. -/
+def gcState {width : Nat} [NeZero width] {C : Type} {F : Type}
+    (state : WordSemStateFiniteExact width C F) (stack : List (WordSemStackFrame width))
+    (memory : BitVec width → WordLocW width)
+    (store : HolFiniteMapExact WordStoreHOL (WordLocW width)) :
+    WordSemStateFiniteExact width C F :=
+  { state with
+    stack := stack,
+    store := store,
+    memory := memory }
+
+/-- Flapjack-only helper: after `gc`, the collected location set stays inside
+    `reachable`, using `gc_no_new_locs`'s three inclusions. -/
+theorem findLocState_gc_subset {width : Nat} [NeZero width] {C : Type} {F : Type}
+    (state : WordSemStateFiniteExact width C F) (reachable : NumSet)
+    (hdomain : ∀ x, sptMem x (findLocState state) → sptMem x reachable)
+    (stack : List (WordSemStackFrame width)) (memory : BitVec width → WordLocW width)
+    (store : HolFiniteMapExact WordStoreHOL (WordLocW width))
+    (hstack : sptDomainSet (getStack stack) ⊆ sptDomainSet (getStack state.stack))
+    (hmemory : sptDomainSet (getMemory memory state.mdomain) ⊆
+      sptDomainSet (getMemory state.memory state.mdomain))
+    (hstore : sptDomainSet (getStore store) ⊆ sptDomainSet (getStore state.store))
+    (x : Nat) (hmem : sptMem x (findLocState (gcState state stack memory store))) :
+    sptMem x reachable := by
+  have hx : x ∈ sptDomainSet (findLocState (gcState state stack memory store)) := hmem
+  rw [domain_findLocState] at hx
+  rcases hx with ((hl | hst) | hk) | hm
+  · exact hdomain x (by
+      show x ∈ sptDomainSet (findLocState state)
+      rw [domain_findLocState state]
+      exact Or.inl (Or.inl (Or.inl hl)))
+  · exact hdomain x (by
+      show x ∈ sptDomainSet (findLocState state)
+      rw [domain_findLocState state]
+      exact Or.inl (Or.inl (Or.inr (hstore hst))))
+  · exact hdomain x (by
+      show x ∈ sptDomainSet (findLocState state)
+      rw [domain_findLocState state]
+      exact Or.inl (Or.inr (hstack hk)))
+  · exact hdomain x (by
+      show x ∈ sptDomainSet (findLocState state)
+      rw [domain_findLocState state]
+      exact Or.inr (hmemory hm))
+
+/-- Exact HOL `word_state_rel_gc` (`word_elimProofScript.sml:836-850`): when the
+    collector succeeds on the first state and never adds locations, it succeeds
+    on the second with the relation carried over.  HOL's conjunction premise is
+    one hypothesis here. -/
+@[hol "cakeml/compiler/backend/proofs/word_elimProofScript.sml" "word_state_rel_gc"
+  (fmap_as_finite_support := [fpRegs, store]) (words_as_type_indexed_bitvec)]
+theorem wordStateRel_gc {width : Nat} [NeZero width] {C : Type} {F : Type}
+    (reachable : NumSet) (s t : WordSemStateFiniteExact width C F)
+    (s1 : WordSemStateFiniteExact width C F) :
+    (wordStateRel reachable s t ∧ gcNoNewLocs s.gcFun) →
+      WordSemStateFiniteExact.gc s = some s1 →
+        ∃ t1, WordSemStateFiniteExact.gc t = some t1 ∧
+          wordStateRel reachable s1 t1 := by
+  intro h hgc
+  rcases h with ⟨hrel, hnonew⟩
+  rw [wordStateRel] at hrel
+  rcases hrel with ⟨hlocals, hfpRegs, hstore, hstack, hmemory, hmdomain, hshMdomain,
+    hpermute, hcompile, hcompileOracle, hcodeBuffer, hdataBuffer, hgcFun, hhandler,
+    hclock, htermdep, hbe, hffi, hlocalsSize, hstackMax, hstackLimit, hstackSize,
+    hcodeRel, hdomain⟩
+  unfold WordSemStateFiniteExact.gc at hgc
+  dsimp only at hgc
+  cases hfun : s.gcFun (wordSemEncStack s.stack, s.memory, s.mdomain, s.store) with
+  | none =>
+      rw [hfun] at hgc
+      dsimp only at hgc
+      simp at hgc
+  | some result =>
+      obtain ⟨wl, m, st⟩ := result
+      rw [hfun] at hgc
+      dsimp only at hgc
+      cases hdec : wordSemDecStack wl s.stack with
+      | none =>
+          rw [hdec] at hgc
+          dsimp only at hgc
+          simp at hgc
+      | some stack =>
+          rw [hdec] at hgc
+          dsimp only at hgc
+          simp only [Option.some.injEq] at hgc
+          subst hgc
+          have hfunT : t.gcFun (wordSemEncStack t.stack, t.memory, t.mdomain, t.store) =
+              some (wl, m, st) := by
+            have hcopy := hfun
+            rw [← hstack, ← hmemory, ← hmdomain, ← hstore, ← hgcFun] at hcopy
+            exact hcopy
+          have hdecT : wordSemDecStack wl t.stack = some stack := by
+            have hcopy := hdec
+            rw [← hstack] at hcopy
+            exact hcopy
+          have hgcT : WordSemStateFiniteExact.gc t = some (gcState t stack m st) := by
+            unfold WordSemStateFiniteExact.gc
+            dsimp only
+            rw [hfunT]
+            dsimp only
+            rw [hdecT]
+            rfl
+          refine ⟨gcState t stack m st, hgcT, ?_⟩
+          change wordStateRel reachable (gcState s stack m st) (gcState t stack m st)
+          rw [wordStateRel]
+          refine ⟨hlocals, hfpRegs, rfl, rfl, rfl, hmdomain, hshMdomain, hpermute,
+            hcompile, hcompileOracle, hcodeBuffer, hdataBuffer, hgcFun, hhandler,
+            hclock, htermdep, hbe, hffi, hlocalsSize, hstackMax, hstackLimit,
+            hstackSize, hcodeRel, ?_⟩
+          obtain ⟨h1, h2, h3⟩ :=
+            hnonew s.stack s.memory s.mdomain s.store wl m st stack ⟨hfun, hdec⟩
+          intro x hx
+          exact findLocState_gc_subset s reachable hdomain stack m st
+            (by
+              intro y hy
+              exact h1 y hy)
+            (by
+              intro y hy
+              exact h2 y hy)
+            (by
+              intro y hy
+              exact h3 y hy) x hx
+
 end Flapjack.Compiler.Backend.WordElim
