@@ -11555,10 +11555,11 @@ run_probe stack_sem_helpers_typed_probeScript.sml stack_sem_helpers_typed_probe.
   "$cake_dir/compiler/backend/semantics/stackSemScript.sml" \
   "$cake_dir/compiler/backend/semantics"
 
-# Typed source typing for the self-contained jsonLang helpers concat_with,
-# printable and n_rev_hex_digs.
+# Typed source typing for the jsonLang helpers concat_with, printable,
+# n_rev_hex_digs, encode_str and the json_to_mlstring/mem_to_string bundle.
 run_probe json_lang_typed_probeScript.sml json_lang_typed_probe.out \
   concat_with_def_typed printable_def_typed n_rev_hex_digs_typed \
+  encode_str_def_typed json_to_mlstring_def_typed \
   "$cake_dir/compiler/backend/jsonLangScript.sml" \
   "$cake_dir/compiler/backend"
 

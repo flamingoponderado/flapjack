@@ -78603,6 +78603,38 @@
     "reviewer": "Source comparison with n_rev_hex_digs_typed (scripts/hol-probes/json_lang_typed_probe.out): HOL `n_rev_hex_digs 0 x = \"\"` and `n_rev_hex_digs (SUC n) x = STRCAT (num_to_hex_digit (x MOD 16)) (n_rev_hex_digs n (x DIV 16))`. Lean nRevHexDigs keeps the same two clauses over `Nat → Nat → List HolChar`; STRCAT on `string = char list` is list append, MOD/DIV are `%`/`/`, and num_to_hex_digit is numToHexDigit. No hypothesis is added."
   },
 {
+    "hol_path": "cakeml/compiler/backend/jsonLangScript.sml",
+    "hol_name": "obj",
+    "lean_path": "Flapjack/Compiler/Backend/JsonLang.lean",
+    "lean_name": "Json",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Exact Datatype port of HOL `obj` (`cakeml/compiler/backend/jsonLangScript.sml:17-24`): `obj = Object ((mlstring # obj) list) | Array (obj list) | String mlstring | Int int | Bool bool | Null`. Lean `Json` has the same six constructors in the same order with the same payloads over the reviewed `MlString = implode string` carrier: `object (List (MlString × Json))` for the member list, `array (List Json)` for the recursive array, `string MlString`, `int Int` (HOL `int`), `bool Bool` and the nullary `null`. Constructor casing differs only; there is no width index and no typeclass side condition. A datatype is not a theorem, so it has no typed capture row; the shape above is the typed source declaration, as for the `app_list`/`mlstring` datatype rows."
+  },
+{
+    "hol_path": "cakeml/compiler/backend/jsonLangScript.sml",
+    "hol_name": "encode_str_def",
+    "lean_path": "Flapjack/Compiler/Backend/JsonLang.lean",
+    "lean_name": "encodeStr",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with encode_str_def_typed (scripts/hol-probes/json_lang_typed_probe.out): `∀(unicode :bool) (s :mlstring). encode_str unicode s = (let (s2 :string) = explode s in if EVERY printable s2 then s else concat (MAP (λ(c :char). if printable c then implode (STRING c \"\") else if unicode then implode (STRCAT \"\\u\" (REVERSE (n_rev_hex_digs 4 (ORD c)))) else concat [«\\»; (toString (ORD c) :mlstring)]) s2))`. Lean encodeStr keeps the two binders in HOL order (`unicode` then `s`), the same let-bound explode, the same EVERY printable test and the same three branches: `MlString.implode [c]` for a printable character, `MlString.implode ([92, 117] ++ (nRevHexDigs 4 (ORD c)).reverse)` for the unicode escape and `MlString.concat [«\\»; numToStr (ORD c)]` otherwise. Both HOL `concat`s are `mlstring$concat` (every MAP branch yields an mlstring), matching `MlString.concat`; HOL `toString` on `num` is the mlint overload `num_to_str` (`numToStr`), and ORD c is `c.toNat` over `HolChar = BitVec 8`. No hypothesis is added."
+  },
+{
+    "hol_path": "cakeml/compiler/backend/jsonLangScript.sml",
+    "hol_name": "json_to_mlstring_def",
+    "lean_path": "Flapjack/Compiler/Backend/JsonLang.lean",
+    "lean_name": "jsonToMlstring",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with json_to_mlstring_def_typed (scripts/hol-probes/json_lang_typed_probe.out), first conjunct: `∀(obj :obj). json_to_mlstring obj = case obj of Object mems => Append (Append (List [«{»]) (concat_with (MAP (λ(a :mlstring # obj). mem_to_string a) mems) (List [«,»]))) (List [«}»]) | Array obs => Append (Append (List [«[»]) (concat_with (MAP (λ(a :obj). json_to_mlstring a) obs) (List [«,»]))) (List [«]»]) | String s => List [«\"»; encode_str T s; «\"»] | Int i => List [(toString i :mlstring)] | Bool T => List [«true»] | Bool F => List [«false»] | Null => List [«null»]`. Lean jsonToMlstring keeps the same single binder `obj : Json` and the same case over the reviewed `AppList`/`MlString` carriers: the object and array arms wrap the same left-nested `Append (Append (List [opener]) (concat_with ...)) (List [closer])` built with jsonConcatWith and `List [«,»]`, the string arm is `List [«\"»; encodeStr true s; «\"»]`, the integer arm `List [holToString i]` (HOL `toString` on `int`), and the boolean arm keeps the source's single `Bool b` arm with `if b then ... else ...`; the capture displays that arm as two clauses `Bool T`/`Bool F`, which agree with the `if` on both boolean values. The recursion on members and array elements uses the sizeOf measure, with the mutual partner memToString. No hypothesis is added."
+  },
+{
+    "hol_path": "cakeml/compiler/backend/jsonLangScript.sml",
+    "hol_name": "json_to_mlstring_def",
+    "lean_path": "Flapjack/Compiler/Backend/JsonLang.lean",
+    "lean_name": "memToString",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with json_to_mlstring_def_typed (scripts/hol-probes/json_lang_typed_probe.out), second conjunct (`mem_to_string`): `∀(n_obj :mlstring # obj). mem_to_string n_obj = (let ((n :mlstring),(obj :obj)) = n_obj in Append (List [«\"»; n; «\":»]) (json_to_mlstring obj))`. Lean memToString keeps the same single pair binder `member : MlString × Json`, the same let-destructuring into `(n, obj)` and the same `Append (List [«\"»; n; «\":»]) (json_to_mlstring obj)` over the reviewed `AppList`/`MlString` carriers; the recursion on the value component is the mutual partner jsonToMlstring under the sizeOf measure. No hypothesis is added."
+  },
+{
     "hol_path": "cakeml/compiler/backend/presLangScript.sml",
     "hol_name": "num_to_hex_digit_eq",
     "lean_path": "Flapjack/Compiler/Backend/PresLang/Hex.lean",
