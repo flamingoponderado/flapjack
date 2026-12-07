@@ -956,17 +956,17 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
     if setAsListCanonical &&
         (!listAsArray.isEmpty || !namesAsString.isEmpty || !namesAsStringBoundary.isEmpty ||
          fmapAsFiniteSupportResult ||
-         !fmapAsFiniteSupportFunction.isEmpty ||
          !fmapAsFiniteSupportHeterogeneousFunction.isEmpty ||
          !fmapAsFiniteSupportExistentials.isEmpty ||
-         !fmapAsFiniteSupportRelation.isEmpty || fmapAsFiniteSupportEqualities ||
+         fmapAsFiniteSupportEqualities ||
          fmapAsFiniteSupportEquality || !fmapAsFiniteSupportResultObservations.isEmpty ||
          parameterObservations || wordDimensionAsWidth.isSome ||
          !wordDimensionsAsWidths.isEmpty || realsAsRationalCuts ||
          !nestedListRelAsMutual.isEmpty || fmapAsFiniteSupportEmpty) then
       throwError ("@[hol]: set_as_list_canonical cannot combine with other representation " ++
-        "qualifiers except words_as_type_indexed_bitvec, fmap_as_finite_support and " ++
-        "fmap_as_finite_support_parameters")
+        "qualifiers except words_as_type_indexed_bitvec and the finite-map qualifiers " ++
+        "fmap_as_finite_support, fmap_as_finite_support_parameters, " ++
+        "fmap_as_finite_support_relation and fmap_as_finite_support_function")
     let ref ← checkedHolRef path name line? listAsArray namesAsString namesAsStringBoundary
       fmapAsFiniteSupport fmapAsFiniteSupportResult fmapAsFiniteSupportFunction
       fmapAsFiniteSupportHeterogeneousFunction fmapAsFiniteSupportParameters

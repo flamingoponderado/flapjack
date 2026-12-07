@@ -104,6 +104,44 @@ class SetAsListCanonicalTest(unittest.TestCase):
         )
         self.assertEqual(EXPORT["check_records"]([record], [export]), 1)
 
+    def test_combines_with_finite_map_relation(self):
+        record = manifest_row(
+            statement_status="reviewed_fmap_as_finite_support_relation_words_as_type_indexed_bitvec",
+            fmap_as_finite_support_relation=[
+                "WordSemStateFiniteExact.fpRegs",
+                "WordSemStateFiniteExact.store",
+            ],
+            words_as_type_indexed_bitvec=True,
+            set_as_list_canonical=True,
+        )
+        export = exported_row(
+            {
+                "fmap_as_finite_support_relation": [
+                    "WordSemStateFiniteExact.fpRegs",
+                    "WordSemStateFiniteExact.store",
+                ],
+                "words_as_type_indexed_bitvec": True,
+                "set_as_list_canonical": True,
+            }
+        )
+        self.assertEqual(EXPORT["check_records"]([record], [export]), 1)
+
+    def test_combines_with_finite_map_function(self):
+        record = manifest_row(
+            statement_status="reviewed_fmap_as_finite_support_function_words_as_type_indexed_bitvec",
+            fmap_as_finite_support_function=["argument_4", "result_3"],
+            words_as_type_indexed_bitvec=True,
+            set_as_list_canonical=True,
+        )
+        export = exported_row(
+            {
+                "fmap_as_finite_support_function": ["argument_4", "result_3"],
+                "words_as_type_indexed_bitvec": True,
+                "set_as_list_canonical": True,
+            }
+        )
+        self.assertEqual(EXPORT["check_records"]([record], [export]), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

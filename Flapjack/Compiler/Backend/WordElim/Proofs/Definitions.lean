@@ -197,9 +197,16 @@ def codeClosed {α β γ : Type} (reachable : Spt γ)
       ∀ n m, sptMem n reachable ∧ isReachable (analyseWordCode code1) n m →
         sptMem m reachable
 
-/-- HOL `gc_no_new_locs_def` (`word_elimProofScript.sml:366-373`): the garbage
-    collector never adds locations.  UNTAGGED because it calls the untagged
-    `getStore`/`getMemory` (see the module note). -/
+/-- Exact HOL `gc_no_new_locs_def` (`word_elimProofScript.sml:366-373`): the
+    garbage collector never adds locations.  The `gc` argument is the reviewed
+    `WordSemGcFun` alias, whose `argument_4`/`result_3` slots are the canonical
+    `HolFiniteMapExact` store (`fmap_as_finite_support_function`); the body
+    calls the two tagged `SET_TO_LIST` users, so it inherits their canonical
+    enumeration order (`set_as_list_canonical`).  HOL's premise is one
+    conjunction and the conclusion three conjuncts, both kept in HOL's order. -/
+@[hol "cakeml/compiler/backend/proofs/word_elimProofScript.sml" "gc_no_new_locs_def"
+  (fmap_as_finite_support_function := [argument_4, result_3])
+  (set_as_list_canonical) (words_as_type_indexed_bitvec)]
 def gcNoNewLocs {width : Nat} [NeZero width] (gc : WordSemGcFun width) : Prop :=
   ∀ (stack : List (WordSemStackFrame width))
     (memory : BitVec width → WordLocW width) (mdomain : BitVec width → Bool)
@@ -213,12 +220,32 @@ def gcNoNewLocs {width : Nat} [NeZero width] (gc : WordSemGcFun width) : Prop :=
           (∀ n, sptMem n (getMemory memory1 mdomain) → sptMem n (getMemory memory mdomain)) ∧
             ∀ n, sptMem n (getStore store1) → sptMem n (getStore store)
 
-/-- HOL `word_state_rel_def` (`word_elimProofScript.sml:375-403`): the original
-    state `t` and the removed state `s` agree on every field, agree on the
-    reachable code, and every location of `t` is reachable.  HOL names its two
-    state parameters `t` and `s` in that order, which this definition keeps.
-    UNTAGGED because it calls the untagged `find_loc_state` (see the module
-    note). -/
+namespace WordElimDefinitionsRelationSupport
+
+/-- Canonical `WordSemStateFiniteExact` roundtrip, re-exported for the
+    `fmap_as_finite_support_relation` qualifier on `wordStateRel`. -/
+theorem holFmapAsFiniteSupportRelationWitness_WordSemStateFiniteExact
+    {width : Nat} [NeZero width] {C : Type} {F : Type} :
+    (∀ (state : WordSemStateBroad width C F) (h : state.FiniteSupport),
+        (WordSemStateBroad.ofBroad state h).toBroad = state) ∧
+    (∀ state : WordSemStateFiniteExact width C F,
+        WordSemStateBroad.ofBroad state.toBroad state.toBroad_finiteSupport = state) :=
+  WordSemStateExact.holFmapAsFiniteSupportWitness
+
+end WordElimDefinitionsRelationSupport
+
+/-- Exact HOL `word_state_rel_def` (`word_elimProofScript.sml:375-403`): the
+    original state `t` and the removed state `s` agree on every field, agree on
+    the reachable code, and every location of `t` is reachable.  HOL names its
+    two state parameters `t` and `s` in that order, which this definition keeps.
+    The relation traverses the `fpRegs`/`store` fields of the tagged
+    `WordSemStateFiniteExact` carrier (`fmap_as_finite_support_relation`) and
+    observes `find_loc_state` only through domain membership, so the canonical
+    enumeration order is recorded by `set_as_list_canonical`. -/
+@[hol "cakeml/compiler/backend/proofs/word_elimProofScript.sml" "word_state_rel_def"
+  (fmap_as_finite_support_relation := [WordSemStateFiniteExact.fpRegs,
+    WordSemStateFiniteExact.store])
+  (set_as_list_canonical) (words_as_type_indexed_bitvec)]
 def wordStateRel {width : Nat} [NeZero width] {C : Type} {F : Type}
     (reachable : NumSet)
     (t s : WordSemStateFiniteExact width C F) : Prop :=

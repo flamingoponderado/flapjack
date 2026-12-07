@@ -407,7 +407,14 @@ abbreviation. Keep the same-module `holFmapAsFiniteSupportWitness` and record
 the two positions and the source comparison in the manifest; use status
 `reviewed_fmap_as_finite_support_function` (or its combined
 `_words_as_type_indexed_bitvec` status). This qualifier is mutually exclusive
-with the other finite-map qualifiers. Its syntactic checker and Lean witness
+with the other finite-map qualifiers, except that a declaration may add
+`(set_as_list_canonical)` when its own source also enumerates `SET_TO_LIST`.
+A `Prop`-valued predicate whose only argument is the reviewed `WordSemGcFun`
+alias inherits the alias's slots with `[argument_4, result_3]` together with
+`(words_as_type_indexed_bitvec)`; the approved references are
+`wordPropsScript.sml gc_fun_ok_def`, `word_simpProofScript.sml
+gc_fun_const_ok_def` and `word_elimProofScript.sml gc_no_new_locs_def`. Its
+syntactic checker and Lean witness
 do not prove HOL-to-Lean equivalence; review the entire function domain,
 codomain, and surrounding word/set carriers against HOL before tagging.
 
@@ -974,15 +981,18 @@ order-insensitive sparse-tree insertion, and the sets involved are finite, so
 no downstream statement depends on the enumeration order. It authorizes no
 other statement, hypothesis, carrier, evaluator or word-model difference. It
 may combine with `words_as_type_indexed_bitvec` (the usual word carrier in
-those declarations), and with `fmap_as_finite_support` or
-`fmap_as_finite_support_parameters` when the declaration's own signature names
-the `HolFiniteMapExact` carrier or field the enumeration reads (for example a
-`word_elimProof` location collector over a `|->` store or over a state carrier
-with finite-map fields); those two combinations keep the finite-map qualifier's
-witness and field checks. It may not combine with any array, string-name,
-nested-relation or real-rendering qualifier. Source review must compare the
-complete typed HOL declaration and confirm both the finiteness of the
-enumerated set and that the consuming operation is order-insensitive. The status is
+those declarations), and with `fmap_as_finite_support`,
+`fmap_as_finite_support_parameters`, `fmap_as_finite_support_relation` or
+`fmap_as_finite_support_function` when the declaration's own signature names
+the `HolFiniteMapExact` carrier, field, relation or function alias the
+enumeration reads (for example a `word_elimProof` location collector over a
+`|->` store, over a state carrier with finite-map fields, or a gc predicate
+over the reviewed `WordSemGcFun` alias); those combinations keep the
+finite-map qualifier's witness and field checks. It may not combine with any
+array, string-name, nested-relation or real-rendering qualifier. Source review
+must compare the complete typed HOL declaration and confirm both the
+finiteness of the enumerated set and that the consuming operation is
+order-insensitive. The status is
 `reviewed_set_as_list_canonical` when no other qualifier applies; otherwise the
 status the other qualifiers require is kept and the manifest records
 `"set_as_list_canonical": true`. `check_hol_ref_export.py` compares that field

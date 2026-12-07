@@ -3323,17 +3323,26 @@ def reviewed_gc_function_alias(module: str, root: str) -> str | None:
 
 
 # The only HOL predicates over the reviewed `gc_fun_type` alias that may inherit
-# its argument_4/result_3 slots: wordProps `gc_fun_ok_def` and word_simpProof
-# `gc_fun_const_ok_def` (word_simpProofScript.sml:135-139), both unary
+# its argument_4/result_3 slots: wordProps `gc_fun_ok_def`, word_simpProof
+# `gc_fun_const_ok_def` (word_simpProofScript.sml:135-139) and word_elimProof
+# `gc_no_new_locs_def` (word_elimProofScript.sml:366-373), all unary
 # predicates `f : 'a gc_fun_type -> bool`. Each was source-reviewed separately;
 # any further predicate needs its own review and an entry here.
 GC_FUNCTION_PREDICATE_REFERENCES = frozenset({
     ("cakeml/compiler/backend/semantics/wordPropsScript.sml", "gc_fun_ok_def"),
     ("cakeml/compiler/backend/proofs/word_simpProofScript.sml", "gc_fun_const_ok_def"),
+    ("cakeml/compiler/backend/proofs/word_elimProofScript.sml", "gc_no_new_locs_def"),
 })
 
 
-def gc_function_predicate_signature(source: str, decl_name: str) -> bool:
+# Binder names of the approved gc predicates (HOL's own names).
+GC_FUNCTION_PREDICATE_BINDERS = {
+    "gc_no_new_locs_def": "gc",
+}
+
+
+def gc_function_predicate_signature(source: str, decl_name: str,
+                                    binder: str = "f") -> bool:
     """Require the single alias argument and self-contained positive width."""
     if not re.search(rf"\bdef\s+{re.escape(decl_name)}\b", strip_lean_comments(source)):
         return False
@@ -3344,7 +3353,7 @@ def gc_function_predicate_signature(source: str, decl_name: str) -> bool:
     groups, result = parsed
     return ([(kind, " ".join(inner.split())) for kind, inner in groups] ==
             [("{", "width : Nat"), ("[", "NeZero width"),
-             ("(", "f : WordSemGcFun width")] and result == "Prop")
+             ("(", binder + " : WordSemGcFun width")] and result == "Prop")
 
 
 def fmap_as_finite_support_function_errors(
@@ -3356,9 +3365,10 @@ def fmap_as_finite_support_function_errors(
     """Validate the exact nested finite-map slots of a function type alias.
 
     Normally this qualifier requires a type abbreviation with one top-level
-    arrow, a tuple argument, and an Option-wrapped tuple result. The sole
-    approved predicate extensions are original wordProps gc_fun_ok_def and
-    word_simpProof gc_fun_const_ok_def (GC_FUNCTION_PREDICATE_REFERENCES), each
+    arrow, a tuple argument, and an Option-wrapped tuple result. The approved
+    predicate extensions are original wordProps gc_fun_ok_def, word_simpProof
+    gc_fun_const_ok_def and word_elimProof gc_no_new_locs_def
+    (GC_FUNCTION_PREDICATE_REFERENCES), each
     with its one WordSemGcFun argument: they inherit exactly the existing reviewed
     alias slots and positive word width. This does not review predicate clauses
     or authorize an arbitrary higher-order predicate or alias. The
@@ -3367,7 +3377,9 @@ def fmap_as_finite_support_function_errors(
     types, and account for every such occurrence in the abbreviation.
     """
     if (hol_reference in GC_FUNCTION_PREDICATE_REFERENCES and module and root
-            and gc_function_predicate_signature(declaration_source, decl_name)):
+            and gc_function_predicate_signature(
+                declaration_source, decl_name,
+                GC_FUNCTION_PREDICATE_BINDERS.get(hol_reference[1], "f"))):
         if not words_bitvec:
             return ["gc predicate must inherit words_as_type_indexed_bitvec together with map slots"]
         if positions != ("argument_4", "result_3"):
@@ -5896,7 +5908,8 @@ def words_as_type_indexed_bitvec_errors(
                  if tuple(site[1:3]) in GC_FUNCTION_PREDICATE_REFERENCES
                  and site[11] and site[-1] == ("argument_4", "result_3")
                  and gc_function_predicate_signature(
-                     tagged_declaration_source(lines, site[0]), declaration)]
+                     tagged_declaration_source(lines, site[0]), declaration,
+                     GC_FUNCTION_PREDICATE_BINDERS.get(site[2], "f"))]
         carrier_ok = bool(len(sites) == 1 and reviewed_gc_function_alias(module, root))
     pending_predicate_errors: list[str] = []
     # A theorem stated over a reviewed internally-word predicate (HOL
