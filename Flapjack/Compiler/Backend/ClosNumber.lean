@@ -86,4 +86,23 @@ def ignoreTable {State Code State' Code' Aux : Type} (f : State → Code → Sta
   let (st', code') := f st input.1
   (st', (code', input.2))
 
+/-- Original `renumber_code_locs_length`: the location traversal keeps the
+    length of every expression list, and the HOL mutual induction's vacuous
+    expression clause is retained verbatim as `True`. -/
+@[hol "cakeml/compiler/backend/clos_numberScript.sml" "renumber_code_locs_length"]
+theorem renumber_code_locs_length :
+    (∀ (n : Nat) (xs : List Exp), (renumberList n xs).2.length = xs.length) ∧
+    (∀ (_n : Nat) (_x : Exp), True) := by
+  constructor
+  · intro n xs
+    induction xs generalizing n with
+    | nil => rfl
+    | cons x xs ih =>
+      simp only [renumberList]
+      obtain ⟨m, y⟩ := renumber n x
+      have h := ih m
+      simp [h]
+  · intro _ _
+    trivial
+
 end Flapjack.Compiler.Backend.ClosNumber

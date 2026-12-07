@@ -125558,6 +125558,14 @@
     "statement_status": "reviewed_exact",
     "reviewer": "Compared renumber_def_typed in clos_number_correctness_probe.out and every source expression clause. The reviewed closure-language carrier preserves all constructors and payloads, the traversal preserves source order, App resets its location and Call becomes IntOp Add. The Letrec auxiliary traversal is proved equal in both components to the source map-and-zip traversal by renumberFuns_eq_numberedBodies; renumber_letrec_source checks the complete executed clause, including the reserved-location count. The production traversal is this definition. Source review and Lean checking do not establish cross-language equivalence."
   },
+  {
+    "lean_path": "Flapjack/Compiler/Backend/ClosNumber.lean",
+    "lean_name": "renumber_code_locs_length",
+    "hol_path": "cakeml/compiler/backend/clos_numberScript.sml",
+    "hol_name": "renumber_code_locs_length",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture renumber_code_locs_length_typed (scripts/hol-probes/clos_number_correctness_probe.out): (∀(x :num) (y :closLang$exp list). LENGTH (SND (renumber_code_locs_list x y)) = LENGTH y) ∧ ∀(x :num) (y :closLang$exp). T. Lean keeps both conjuncts in HOL order, including the mutual induction's vacuous expression clause as True with its two binders retained (renamed _n/_x only to satisfy Lean's unused-binder linter); the list conjunct binds n, xs and renders SND as .2 and LENGTH as .length over the tagged renumberList. HOL proves this with ho_match_mp_tac renumber_code_locs_ind and METIS_TAC[PAIR,FST,SND]; Lean inducts on the expression list generalizing the counter and rewrites with the induction hypothesis. No other statement difference."
+  },
 {
     "lean_path": "Flapjack/Compiler/Backend/ClosNumber.lean",
     "lean_name": "renumberList",
