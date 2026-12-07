@@ -13636,3 +13636,10 @@ run_probe word_elim_source_probeScript.sml word_elim_source_probe.out \
   word_state_rel_word_exp_typed \
   "$cake_dir/compiler/backend/proofs/word_elimProofScript.sml" \
   "$cake_dir/compiler/backend/proofs"
+
+# Typed source typing for semanticPrimitivesProps' do_app state/abort/FFI laws.
+run_probe semantic_primitives_props_probeScript.sml semantic_primitives_props_probe.out \
+  do_app_not_timeout_typed do_app_type_error_typed do_app_NONE_ffi_typed \
+  do_app_ffi_unchanged_typed do_app_SOME_ffi_same_typed do_app_ffi_changed_typed \
+  "$cake_dir/semantics/proofs/semanticPrimitivesPropsScript.sml" \
+  "$cake_dir/semantics/proofs"

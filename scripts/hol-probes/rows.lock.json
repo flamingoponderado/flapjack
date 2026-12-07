@@ -1673,6 +1673,7 @@
     {"bytes": 70, "out": "riscv_word_extract_6_probe.out", "rows": 3, "sha256": "2a76f66b9bd0087af59dbb398721b2952ebfc72b752fe9287174792497d4dd72"},
     {"bytes": 216, "out": "sem_prims_types_typed_probe.out", "rows": 3, "sha256": "30df9221c142da06f46913454068291a98ba22d32106cff860f8e271472cb6af"},
     {"bytes": 6591, "out": "semantic_primitives_props_local_typed_probe.out", "rows": 35, "sha256": "4624ab706e205e47c604f9405e128234a6dc969c141fa1b692098ac19ab6bf1a"},
+    {"bytes": 2130, "out": "semantic_primitives_props_probe.out", "rows": 6, "sha256": "b8bcdde4cdd23dfc0b1ac45a9b12721204ceaf8c51384a2711ce3e315abdd578"},
     {"bytes": 33141, "out": "semantic_primitives_props_typed_probe.out", "rows": 45, "sha256": "3dd4801f3cac3956a9cb4990d3bac5b20cbc1df615dc628956fe4de4333d6eb4"},
     {"bytes": 705, "out": "semantic_primitives_source_probe.out", "rows": 10, "sha256": "dd9119d1af14f862133cb07cf13057b20c82ba6e1819eca9c7ade5e6d92f3944"},
     {"bytes": 904, "out": "semantic_primitives_type_num_typed_probe.out", "rows": 18, "sha256": "43d876dba8088ed6cc94112b8d5698c2941d99e509c4361c2a41f1ecf4b51dad"},

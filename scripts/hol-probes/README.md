@@ -11218,3 +11218,12 @@ scripts/hol-probes/regenerate.sh`. The Lean counterparts are in
 `FlatSem/Primitives.lean`, and the replay rows are in
 `Flapjack/Test/CakeFlatSemAltSizeParity.lean`. This is source-review evidence,
 not a cross-language equivalence proof.
+
+`semantic_primitives_props_probe.out` captures `semanticPrimitivesPropsTheory`'s
+`do_app_not_timeout`, `do_app_type_error`, `do_app_NONE_ffi`,
+`do_app_ffi_unchanged`, `do_app_SOME_ffi_same` and `do_app_ffi_changed` with
+inferred types, including the independent FFI state types of the two
+cross-FFI-state theorems, and checks that none has hypotheses. Regenerate with
+`HOL_PROBE_ONLY=semantic_primitives_props_probeScript.sml scripts/hol-probes/regenerate.sh`
+using the pinned CakeML and HOL revisions. This is source-review evidence,
+not a cross-language equivalence proof.
