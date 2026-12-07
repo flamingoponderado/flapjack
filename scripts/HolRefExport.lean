@@ -492,6 +492,8 @@ elab "#emit_hol_ref_export" : command => do
             toJson (ref.fmapAsFiniteSupportRelation.map (fun entry => if entry.1.isEmpty then entry.2 else s!"{entry.1}.{entry.2}"))),
           ("fmap_as_finite_support_equalities", toJson ref.fmapAsFiniteSupportEqualities),
           ("words_as_type_indexed_bitvec", toJson ref.wordsAsTypeIndexedBitvec)]
+        if ref.setAsListCanonical then
+          qualifiers := qualifiers ++ [("set_as_list_canonical", toJson true)]
         if ref.fmapAsFiniteSupportEquality then
           qualifiers := qualifiers ++ [("fmap_as_finite_support_equality", toJson true)]
         if ref.fmapAsFiniteSupportEmpty then

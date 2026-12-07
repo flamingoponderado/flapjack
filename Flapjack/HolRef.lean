@@ -321,6 +321,17 @@ structure HolRef where
       explicit Nat binders with separate NeZero instances. This records only
       numeric dimindex/dimword translation, not word or real approximation. -/
   wordDimensionsAsWidths : Array String := #[]
+  /-- Canonical finite-set enumeration rendering: the HOL declaration uses
+      `SET_TO_LIST` (whose order is unspecified, since HOL builds it by
+      repeated `CHOICE`), and the Lean counterpart uses the reviewed canonical
+      `setToList` (`Flapjack/Misc/SetToList.lean`, the `Finset.toList` order).
+      The qualifier records that order-independence is claimed only up to the
+      observed domain: every observed use consumes the enumeration through
+      order-insensitive sparse-tree insertion, and the sets involved are
+      finite (HOL's `SET_TO_LIST` diverges on infinite sets, where the Lean
+      rendering returns the empty list). It authorizes no other statement,
+      hypothesis, carrier or evaluator difference. -/
+  setAsListCanonical : Bool := false
   /-- Reviewed binary64 real-rendering translation: HOL `real` values inside
       the HOL standard-library IEEE rounding specification (`binary_ieee`,
       `machine_ieee`) are represented by Lean `Rat` when the real is rational
@@ -406,6 +417,7 @@ syntax "(" "fmap_as_finite_support_equalities" ")" : holQualifier
 syntax "(" "fmap_as_finite_support_equality" ")" : holQualifier
 syntax "(" "fmap_as_finite_support_empty" ")" : holQualifier
 syntax "(" "words_as_type_indexed_bitvec" ")" : holQualifier
+syntax "(" "set_as_list_canonical" ")" : holQualifier
 syntax "(" "word_dimension_as_width" ":=" ident ")" : holQualifier
 syntax "(" "word_dimensions_as_widths" ":=" "[" ident,* "]" ")" : holQualifier
 syntax "(" "reals_as_rational_cuts" ")" : holQualifier
@@ -450,7 +462,8 @@ private def checkedHolRef (path name : String) (line? : Option Nat := none)
     (totalFunctionInhabitants : Array String := #[])
     (holChoiceInhabitants : Array String := #[])
     (fmapAsFiniteSupportCrossCarrier : Array String := #[])
-    (fmapAsFiniteSupportEmpty : Bool := false) : CoreM HolRef := do
+    (fmapAsFiniteSupportEmpty : Bool := false)
+    (setAsListCanonical : Bool := false) : CoreM HolRef := do
   unless (path.startsWith "cakeml/" && path.endsWith ".sml" ||
       -- Pinned upstream HOL submodule; `scripts/check-hol-refs.py` verifies the
       -- gitlink, checkout commit and blob of every cited `HOL/...` file.
@@ -648,6 +661,7 @@ private def checkedHolRef (path name : String) (line? : Option Nat := none)
     holChoiceInhabitants := holChoiceInhabitants,
     fmapAsFiniteSupportCrossCarrier := fmapAsFiniteSupportCrossCarrier,
     fmapAsFiniteSupportEmpty := fmapAsFiniteSupportEmpty,
+    setAsListCanonical := setAsListCanonical,
     path, name, line?, listAsArray, namesAsString, namesAsStringBoundary,
     fmapAsFiniteSupport, fmapAsFiniteSupportResult, fmapAsFiniteSupportFunction,
     fmapAsFiniteSupportHeterogeneousFunction, fmapAsFiniteSupportParameters,
@@ -725,6 +739,8 @@ private def parseHolQualifier (stx : Syntax) : CoreM (String × Array String × 
       pure ("fmap_as_finite_support_empty", #[], true, #[])
   | `(holQualifier| (words_as_type_indexed_bitvec)) =>
       pure ("words_as_type_indexed_bitvec", #[], true, #[])
+  | `(holQualifier| (set_as_list_canonical)) =>
+      pure ("set_as_list_canonical", #[], true, #[])
   | `(holQualifier| (word_dimension_as_width := $width:ident)) =>
       pure ("word_dimension_as_width", #[width.getId.eraseMacroScopes.toString], false, #[])
   | `(holQualifier| (word_dimensions_as_widths := [$widths:ident,*])) =>
@@ -795,6 +811,7 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
     let mut fmapAsFiniteSupportEquality : Bool := false
     let mut fmapAsFiniteSupportEmpty : Bool := false
     let mut wordsAsTypeIndexedBitvec : Bool := false
+    let mut setAsListCanonical : Bool := false
     let mut wordDimensionAsWidth : Option String := none
     let mut wordDimensionsAsWidths : Array String := #[]
     let mut seenWordDimensionsAsWidths := false
@@ -871,6 +888,7 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
           throwError "@[hol]: fmap_as_finite_support_empty may appear only once"
         fmapAsFiniteSupportEmpty := true
       else if kind == "words_as_type_indexed_bitvec" then wordsAsTypeIndexedBitvec := isResult
+      else if kind == "set_as_list_canonical" then setAsListCanonical := isResult
       else if kind == "word_dimension_as_width" then
         if wordDimensionAsWidth.isSome then
           throwError "@[hol]: word_dimension_as_width may appear only once"
@@ -935,6 +953,19 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
       unless qualifiers.size == 1 && path == "cakeml/compiler/inference/inferPropsScript.sml" &&
           (submap || walkstar) && line?.isNone do
         throwError "@[hol]: conjunct-universal qualifier requires its reviewed HOL reference and ordered occurrences"
+    if setAsListCanonical &&
+        (!listAsArray.isEmpty || !namesAsString.isEmpty || !namesAsStringBoundary.isEmpty ||
+         !fmapAsFiniteSupport.isEmpty || fmapAsFiniteSupportResult ||
+         !fmapAsFiniteSupportFunction.isEmpty ||
+         !fmapAsFiniteSupportHeterogeneousFunction.isEmpty ||
+         !fmapAsFiniteSupportParameters.isEmpty || !fmapAsFiniteSupportExistentials.isEmpty ||
+         !fmapAsFiniteSupportRelation.isEmpty || fmapAsFiniteSupportEqualities ||
+         fmapAsFiniteSupportEquality || !fmapAsFiniteSupportResultObservations.isEmpty ||
+         parameterObservations || wordDimensionAsWidth.isSome ||
+         !wordDimensionsAsWidths.isEmpty || realsAsRationalCuts ||
+         !nestedListRelAsMutual.isEmpty || fmapAsFiniteSupportEmpty) then
+      throwError ("@[hol]: set_as_list_canonical cannot combine with other representation " ++
+        "qualifiers except words_as_type_indexed_bitvec")
     let ref ← checkedHolRef path name line? listAsArray namesAsString namesAsStringBoundary
       fmapAsFiniteSupport fmapAsFiniteSupportResult fmapAsFiniteSupportFunction
       fmapAsFiniteSupportHeterogeneousFunction fmapAsFiniteSupportParameters
@@ -944,7 +975,7 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
       fmapAsFiniteSupportResultObservations wordDimensionsAsWidths
       fmapAsFiniteSupportTuple nestedListRelAsMutual parameterObservations
       predicateDomain universalMaps totalFunctionInhabitants holChoiceInhabitants
-      crossCarrier fmapAsFiniteSupportEmpty
+      crossCarrier fmapAsFiniteSupportEmpty setAsListCanonical
     let ref := { ref with fmapAsFiniteSupportParameterTupleResult := generaliseMapQualifier }
     let ref := { ref with fmapAsFiniteSupportParameterTupleObservations := generaliseLengthQualifier }
     let ref := { ref with fmapAsFiniteSupportConjunctUniversals := conjunctUniversals }

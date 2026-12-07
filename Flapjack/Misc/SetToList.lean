@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.HolRef
 public import Mathlib.Data.Set.Finite.Basic
 
 @[expose] public section
@@ -29,8 +30,11 @@ noncomputable def setToList {α : Type} (s : Set α) : List α :=
   if h : s.Finite then h.toFinset.toList else []
 
 /-- Original `MEM_SET_TO_LIST` (`listScript.sml:2839`): membership in the
-enumeration is membership in the finite set. -/
-theorem mem_setToList {α : Type} {s : Set α} (h : s.Finite) (x : α) :
+enumeration is membership in the finite set.  The enumeration order is
+unspecified in HOL (repeated `CHOICE`), so the canonical `setToList` order is
+recorded by `(set_as_list_canonical)`. -/
+@[hol "HOL/src/list/src/listScript.sml" "MEM_SET_TO_LIST" (set_as_list_canonical)]
+theorem mem_setToList {α : Type} (s : Set α) (h : s.Finite) (x : α) :
     x ∈ setToList s ↔ x ∈ s := by
   rw [setToList, dif_pos h]
   rw [Finset.mem_toList, Set.Finite.mem_toFinset]

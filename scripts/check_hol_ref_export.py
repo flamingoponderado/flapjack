@@ -91,6 +91,7 @@ ALLOWED_QUALIFIERS = {
     "hol_unused_existential_inhabitants",
     "hol_choice_inhabitants",
     "fmap_as_finite_support_cross_carrier",
+    "set_as_list_canonical",
 }
 BOOLEAN_QUALIFIERS = {
     "fmap_as_finite_support_result", "fmap_as_finite_support_equalities",
@@ -98,6 +99,7 @@ BOOLEAN_QUALIFIERS = {
     "words_as_type_indexed_bitvec",
     "reals_as_rational_cuts",
     "fmap_as_finite_support_parameter_observations",
+    "set_as_list_canonical",
 }
 
 
@@ -477,6 +479,12 @@ def check_records(
                 qualifiers.get("hol_unused_existential_inhabitants", [])):
             raise ValueError(
                 f"{record['lean_path']}:{record['lean_name']}: unused existential inhabitant "
+                "qualifier differs from elaborated @[hol] exporter"
+            )
+        if (bool(exported_qualifiers.get("set_as_list_canonical", False)) !=
+                bool(qualifiers.get("set_as_list_canonical", False))):
+            raise ValueError(
+                f"{record['lean_path']}:{record['lean_name']}: set_as_list_canonical "
                 "qualifier differs from elaborated @[hol] exporter"
             )
         if (exported_qualifiers.get("reals_as_rational_cuts", False)

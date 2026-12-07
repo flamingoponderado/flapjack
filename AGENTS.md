@@ -960,6 +960,30 @@ applies; otherwise the status the other qualifiers require is kept and the
 manifest records `"reals_as_rational_cuts": true`. The manifest note must
 name the qualifier and SOUNDNESS item 8, and it can never be `reviewed_exact`.
 
+**Qualify canonical finite-set enumerations.** Use
+`(set_as_list_canonical)` on a tagged declaration whose own source (signature
+or body, comments excluded) names HOL's `SET_TO_LIST` (`HOL/src/list/src/
+listScript.sml:2757`). HOL builds that list by repeatedly taking `CHOICE` of the
+non-empty remainder, so the order of the result is unspecified; the Lean
+counterpart uses the reviewed canonical `setToList`
+(`Flapjack/Misc/SetToList.lean`), the `Finset.toList` order of
+`s.Finite.toFinset`, and the empty list for an infinite set (HOL's definition
+diverges there). The qualifier records that order-independence is claimed only
+up to the observed domain: every observed use consumes the enumeration through
+order-insensitive sparse-tree insertion, and the sets involved are finite, so
+no downstream statement depends on the enumeration order. It authorizes no
+other statement, hypothesis, carrier, evaluator or word-model difference. It
+may combine with `words_as_type_indexed_bitvec` (the usual word carrier in
+those declarations) but not with any finite-map, array, string-name, nested-
+relation or real-rendering qualifier. Source review must compare the complete
+typed HOL declaration and confirm both the finiteness of the enumerated set and
+that the consuming operation is order-insensitive. The status is
+`reviewed_set_as_list_canonical` when no other qualifier applies; otherwise the
+status the other qualifiers require is kept and the manifest records
+`"set_as_list_canonical": true`. `check_hol_ref_export.py` compares that field
+in both directions with the elaborated `@[hol]` attribute; the attribute and
+export checks validate the shape only and do not establish HOL correspondence.
+
 **Qualify total-function inhabitant instances.** HOL's total functions `EL`,
 `HD`, `THE`, `LAST`, `ALOOKUP`, `LINV` and `ARB` return an unspecified value on
 bad input, so their HOL statements need no inhabitancy premise. The Lean

@@ -451,3 +451,4 @@ val _ = emit_exported "nub_def_typed" "nub_def";
 val _ = emit_exported "nub_NIL_typed" "nub_NIL";
 val _ = emit_exported "nub_EQ0_typed" "nub_EQ0";
 val _ = emit_exported "LLEX_def_typed" "LLEX_def";
+val _ = emit_exported "MEM_SET_TO_LIST_typed" "MEM_SET_TO_LIST";

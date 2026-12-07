@@ -1104,6 +1104,7 @@ VALID_STATUSES = {
     "reviewed_reals_as_rational_cuts",
     "reviewed_total_function_inhabitants",
     "reviewed_hol_choice_inhabitants",
+    "reviewed_set_as_list_canonical",
     "reviewed_hol_choice_inhabitants_words_as_type_indexed_bitvec",
     "reviewed_fmap_as_finite_support_cross_carrier",
     "reviewed_fmap_as_finite_support_cross_carrier_words_as_type_indexed_bitvec",
