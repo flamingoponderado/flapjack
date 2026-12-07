@@ -13180,7 +13180,8 @@ run_probe data_props_local_typed_probeScript.sml data_props_local_typed_probe.ou
 
 run_probe gram_defs_typed_probeScript.sml gram_defs_typed_probe.out \
   validMultSym_def_typed validAddSym_def_typed validRelSym_def_typed \
-  validListSym_def_typed validPrefixSym_def_typed \
+  validListSym_def_typed validPrefixSym_def_typed disjneq_typed \
+  validSym_incompatibility_typed \
   "$cake_dir/semantics/gramScript.sml" \
   "$cake_dir/semantics"
 

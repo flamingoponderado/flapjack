@@ -611,7 +611,7 @@
     {"bytes": 85, "out": "get_forced_probe.out", "rows": 3, "sha256": "dbbd9f8c08b112f906815c4dc2caee7aa703bc95064e85ff5ac3d2ee89e48c65"},
     {"bytes": 163, "out": "get_stack_only_probe.out", "rows": 9, "sha256": "7ee09206a54c2b6be8c4daca516f7bb4768f6ba48a94a40d838770318e9b157f"},
     {"bytes": 88, "out": "globals_lookup_probe.out", "rows": 3, "sha256": "c446a12949f8e3acf58fee8139991a07cd8d7559f6eb5a367123f21021b4c978"},
-    {"bytes": 616, "out": "gram_defs_typed_probe.out", "rows": 5, "sha256": "56e646ebd116533dc5c14e2ee18bd3cf870fe92d153d33b98e146e155667e8d4"},
+    {"bytes": 1137, "out": "gram_defs_typed_probe.out", "rows": 7, "sha256": "fe5572cb83f5b4be6e670633bac74af5ef9a901dfe6e430b6233d37c56fd87a0"},
     {"bytes": 626, "out": "gram_valid_sym_probe.out", "rows": 5, "sha256": "a613e15d9d33dac5c95f4fe027b8cfd9d94efc53e60bbd742b8c7dcae1fb32e5"},
     {"bytes": 1003, "out": "grammar_parsetree_typed_probe.out", "rows": 7, "sha256": "f5aab4d344e291988820a3790e5634fc9deffb254804a54b714b3e723773d0f5"},
     {"bytes": 1649, "out": "grammar_typed_probe.out", "rows": 7, "sha256": "f260ed4c74f2aa4acce9d632910557a690b817cd2399c76502524f06c0158f00"},

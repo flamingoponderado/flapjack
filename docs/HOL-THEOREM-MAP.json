@@ -126849,6 +126849,16 @@
     "statement_status": "reviewed_exact", "reviewer": "Independently compared the typed gram_valid_sym_probe capture (`validPrefixSym s \u21d4 s = \"~\" \u2228 \"!\" \u227c s \u2228 \"?\" \u227c s`) with validPrefixSym: the exact list [126] for \"~\" and the head bytes 33 ('!') and 63 ('?') for the prefix cases."
   },
 {
+    "lean_path": "Flapjack/CakeParser/Grammar.lean", "lean_name": "disjneq",
+    "hol_path": "cakeml/semantics/gramScript.sml", "hol_name": "disjneq",
+    "statement_status": "reviewed_exact", "reviewer": "Compared the typed disjneq_typed capture (`(x :α) ≠ (y :α) ∨ (P :bool) ⇔ x = y ⇒ P`) with disjneq: the same disequality-or-proposition equivalence, HOL's free type variable α becomes the Lean type parameter α, and HOL's bool P becomes a Lean Prop."
+  },
+{
+    "lean_path": "Flapjack/CakeParser/Grammar.lean", "lean_name": "validSym_incompatibility",
+    "hol_path": "cakeml/semantics/gramScript.sml", "hol_name": "validSym_incompatibility",
+    "statement_status": "reviewed_exact", "reviewer": "Compared the typed validSym_incompatibility_typed capture with validSym_incompatibility: the same ten pairwise negated conjunctions in the same order over one character list s (HOL string). The proof splits the list into zero, one, two and three-or-more elements and decides the first-character byte cases with bv_decide."
+  },
+{
     "lean_path": "Flapjack/CakeParser/PegChecks.lean", "lean_name": "AlphaCheck",
     "hol_path": "cakeml/compiler/parsing/pegexec_cml_foScript.sml", "hol_name": "token_alpha_check",
     "statement_status": "reviewed_exact", "reviewer": "source comparison 2026-11-10: typed token_alpha_check_typed in pegexec_cml_fo_source_probe.out gives the three nullary constructors TokenAlpha_nonempty, TokenAlpha_upper_initial and TokenAlpha_lower_initial_not_reserved; Lean AlphaCheck has the same three nullary constructors in the same order."
