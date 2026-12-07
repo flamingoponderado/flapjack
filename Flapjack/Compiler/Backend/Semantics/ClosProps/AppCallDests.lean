@@ -1,7 +1,11 @@
-import Flapjack.Compiler.Backend.ClosLang.Syntax
-import Mathlib.Data.Set.Basic
-import Mathlib.Data.Set.Lattice
-import Lean.Elab.Tactic.Omega
+module
+
+public import Flapjack.Compiler.Backend.ClosLang.Syntax
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Data.Set.Lattice
+public import Lean.Elab.Tactic.Omega
+
+@[expose] public section
 
 /-! Source closure application and call destinations. -/
 namespace Flapjack.Compiler.Backend.ClosProps
