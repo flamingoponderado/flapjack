@@ -679,4 +679,77 @@ theorem wordStateRel_gc {width : Nat} [NeZero width] {C : Type} {F : Type}
               intro y hy
               exact h3 y hy) x hx
 
+/-- Flapjack-only helper: `the_words` over a mapped list depends only on the
+    pointwise values. -/
+theorem theWords_map_congr {width : Nat} [NeZero width] {C : Type} {F : Type}
+    (s1 s2 : WordSemStateFiniteExact width C F) :
+    ∀ (exps : List (WordLangExpHOL (BitVec width))),
+      (∀ e ∈ exps, WordSemStateFiniteExact.wordExp s2 e =
+        WordSemStateFiniteExact.wordExp s1 e) →
+      theWords (exps.map fun e => WordSemStateFiniteExact.wordExp s2 e) =
+        theWords (exps.map fun e => WordSemStateFiniteExact.wordExp s1 e) := by
+  intro exps
+  induction exps with
+  | nil =>
+      intro _
+      rfl
+  | cons head tail ih =>
+      intro hpoint
+      simp only [List.map_cons, theWords]
+      rw [hpoint head List.mem_cons_self]
+      rw [ih (by
+        intro e he
+        exact hpoint e (List.mem_cons_of_mem head he))]
+
+/-- Exact HOL `word_state_rel_word_exp` (`word_elimProofScript.sml:608-616`):
+    the relation fixes every field `word_exp` reads, so both states evaluate an
+    expression identically.  HOL's `recInduct word_exp_ind` is the
+    `WordLangExpHOL.rec` recursor here, with the nested-list motive for `op`'s
+    argument list. -/
+@[hol "cakeml/compiler/backend/proofs/word_elimProofScript.sml" "word_state_rel_word_exp"
+  (fmap_as_finite_support := [fpRegs, store]) (words_as_type_indexed_bitvec)]
+theorem wordStateRel_wordExp {width : Nat} [NeZero width] {C : Type} {F : Type}
+    (s1 : WordSemStateFiniteExact width C F) (exp : WordLangExpHOL (BitVec width))
+    (s2 : WordSemStateFiniteExact width C F) (reachable : NumSet) :
+    wordStateRel reachable s1 s2 →
+      WordSemStateFiniteExact.wordExp s2 exp = WordSemStateFiniteExact.wordExp s1 exp :=
+  WordLangExpHOL.rec
+    (motive_1 := fun e => wordStateRel reachable s1 s2 →
+      WordSemStateFiniteExact.wordExp s2 e = WordSemStateFiniteExact.wordExp s1 e)
+    (motive_2 := fun es => ∀ e ∈ es, wordStateRel reachable s1 s2 →
+      WordSemStateFiniteExact.wordExp s2 e = WordSemStateFiniteExact.wordExp s1 e)
+    (fun _ _ => by
+      simp only [WordSemStateFiniteExact.wordExp])
+    (fun name hrel => by
+      simp only [WordSemStateFiniteExact.wordExp]
+      exact wordStateRel_getVar reachable s1 s2 name hrel)
+    (fun store hrel => by
+      simp only [WordSemStateFiniteExact.wordExp]
+      exact wordStateRel_getStore reachable s1 s2 store hrel)
+    (fun address ih hrel => by
+      simp only [WordSemStateFiniteExact.wordExp]
+      rw [ih hrel]
+      cases hvalue : WordSemStateFiniteExact.wordExp s1 address with
+      | none => rfl
+      | some value =>
+          cases value with
+          | word w =>
+              simp only [wordStateRel_memLoad reachable s1 s2 w hrel]
+          | loc block offset => rfl)
+    (fun operator args ih hrel => by
+      have hmap := theWords_map_congr s1 s2 args (fun e he => ih e he hrel)
+      simp only [WordSemStateFiniteExact.wordExp]
+      rw [List.attach_map_val, List.attach_map_val]
+      rw [hmap])
+    (fun operator left right ihl ihr hrel => by
+      simp only [WordSemStateFiniteExact.wordExp]
+      rw [ihl hrel, ihr hrel])
+    (fun e he => by
+      simp at he)
+    (fun head tail ihHead ihTail e he => by
+      rcases List.mem_cons.mp he with rfl | hmem
+      · exact ihHead
+      · exact ihTail e hmem)
+    exp
+
 end Flapjack.Compiler.Backend.WordElim
