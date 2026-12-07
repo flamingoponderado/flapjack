@@ -11204,3 +11204,17 @@ cd /path/to/cakeml-probe-build/compiler && \
 ```
 
 Selector: `HOL_PROBE_ONLY=compiler_cli_typed_probeScript.sml`.
+
+# Flat expression alternative size
+
+`cake_flat_sem_alt_size_probeScript.sml` captures the typed equations of
+`exp_alt_size` (all six auxiliary components in one conjunction) and
+`dec_alt_size`, the single-clause `the_Litv_Float64`, and the two theorems
+`exp6_alt_size` and `pmatch_rows_Match_exp_alt_size` of
+`cakeml/compiler/backend/semantics/flatSemScript.sml`. Regenerate with
+`HOL_PROBE_ONLY=cake_flat_sem_alt_size_probeScript.sml
+scripts/hol-probes/regenerate.sh`. The Lean counterparts are in
+`Flapjack/Compiler/Backend/Semantics/FlatSem/AltSize.lean` and
+`FlatSem/Primitives.lean`, and the replay rows are in
+`Flapjack/Test/CakeFlatSemAltSizeParity.lean`. This is source-review evidence,
+not a cross-language equivalence proof.

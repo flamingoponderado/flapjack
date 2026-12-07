@@ -932,6 +932,7 @@ import Flapjack.Compiler.Backend.Semantics.FlatSem.Conversions
 import Flapjack.Compiler.Backend.Semantics.FlatSem.Primitives
 import Flapjack.Compiler.Backend.Semantics.FlatSem.Test
 import Flapjack.Compiler.Backend.Semantics.FlatSem.PatternMatch
+import Flapjack.Compiler.Backend.Semantics.FlatSem.AltSize
 import Flapjack.Compiler.Backend.Semantics.FlatSem.Eval
 import Flapjack.Compiler.Backend.Semantics.FlatSem.Thunk
 import Flapjack.Compiler.Backend.Semantics.FlatSem.ApplyFlat

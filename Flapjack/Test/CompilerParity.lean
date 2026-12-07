@@ -381,6 +381,7 @@ import Flapjack.Test.CakeFlatSemConversionsParity
 import Flapjack.Test.CakeFlatSemPrimitiveParity
 import Flapjack.Test.CakeFlatSemTestParity
 import Flapjack.Test.CakeFlatSemPatternParity
+import Flapjack.Test.CakeFlatSemAltSizeParity
 import Flapjack.Test.CakeFlatSemEvalParity
 import Flapjack.Test.CakeFlatSemThunkParity
 import Flapjack.Test.CakeStoreUpdateParity

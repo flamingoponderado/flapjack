@@ -129784,6 +129784,46 @@
     "reviewer": "Compared rows_typed and the recursive source clauses: row payloads have an independent generic type, and the compiler and FFI state types remain independent. Both select the first match while retaining a type error from any later row."
   },
 {
+    "hol_path": "cakeml/compiler/backend/semantics/flatSemScript.sml",
+    "hol_name": "exp_alt_size_def",
+    "lean_path": "Flapjack/Compiler/Backend/Semantics/FlatSem/AltSize.lean",
+    "lean_name": "expAltSizeHOL",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison: compared the typed exp_alt_size_typed capture in cake_flat_sem_alt_size_probe.out equation by equation with the Lean mutual block. Each constructor equation keeps HOL's summand order; tra_size, lit_size, mlstring_size, option_size, pair_size, op_size and pat_size use the reviewed generated-size renderings traSizeHOL, litSizeHOL, mlstringSizeHOL, optionSizeHOL, pairSizeHOL, FlatLang.opSizeHOL and FlatLang.patSizeHOL. The Con tag is (num # num option) option and the Letrec bindings are (mlstring # mlstring # exp) list, as in the capture. The App clause keeps HOL's parenthesisation and the extra 100 charge for Src (ThunkOp ForceThunk). exp1_alt_size to exp6_alt_size are the untagged components of the same mutual block."
+  },
+{
+    "hol_path": "cakeml/compiler/backend/semantics/flatSemScript.sml",
+    "hol_name": "dec_alt_size_def",
+    "lean_path": "Flapjack/Compiler/Backend/Semantics/FlatSem/AltSize.lean",
+    "lean_name": "decAltSizeHOL",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared dec_alt_size_typed: the declaration size is one plus exp_alt_size on the same flat expression."
+  },
+{
+    "hol_path": "cakeml/compiler/backend/semantics/flatSemScript.sml",
+    "hol_name": "the_Litv_Float64_def",
+    "lean_path": "Flapjack/Compiler/Backend/Semantics/FlatSem/Primitives.lean",
+    "lean_name": "theLitvFloat64",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared the_Litv_Float64_typed: the single HOL clause projects the word64 payload of a Float64 literal. HOL completes the missing cases with ARB; the Lean rendering concretises them as Flapjack.holArb (BitVec 64), the same rendering used for the reviewed semanticPrimitives declaration."
+  },
+{
+    "hol_path": "cakeml/compiler/backend/semantics/flatSemScript.sml",
+    "hol_name": "exp6_alt_size",
+    "lean_path": "Flapjack/Compiler/Backend/Semantics/FlatSem/AltSize.lean",
+    "lean_name": "exp6AltSizeHOL_eq",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared exp6_alt_size_typed: the expression-list alternative size equals LENGTH xs + SUM (MAP exp_alt_size xs)."
+  },
+{
+    "hol_path": "cakeml/compiler/backend/semantics/flatSemScript.sml",
+    "hol_name": "pmatch_rows_Match_exp_alt_size",
+    "lean_path": "Flapjack/Compiler/Backend/Semantics/FlatSem/AltSize.lean",
+    "lean_name": "pmatchRows_match_expAltSizeHOL",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared pmatch_rows_Match_exp_alt_size_typed: a matched row body is smaller than the branch-list alternative size. HOL's explicitly quantified env has an independent type γ and is vacuous in the statement, so it is retained as _env; HOL's free env' and p are implicitly quantified and appear after the explicit binders, as in the capture."
+  },
+{
     "hol_path": "cakeml/compiler/backend/proofs/source_to_flatProofScript.sml",
     "hol_name": "genv_c_ok_same_type_FST_eq_imp_same_ctor",
     "lean_path": "Flapjack/Compiler/Backend/SourceToFlat/Proofs/PatternStamps.lean",
