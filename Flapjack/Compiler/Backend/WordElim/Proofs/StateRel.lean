@@ -237,4 +237,86 @@ theorem wordStateRel_setFpVar {width : Nat} [NeZero width] {C : Type} {F : Type}
       rw [domain_findLocState s]
       exact Or.inr hgm)
 
+/-- Exact HOL `word_state_rel_set_vars` (`word_elimProofScript.sml:577-598`):
+    assigning a whole list of locals keeps the relation, provided every new
+    value's location is reachable and the two lists have the same length.
+    HOL's three conjuncts are ONE hypothesis; HOL's `BIGUNION (set (MAP ...))`
+    is the pointwise existential over `values`. -/
+@[hol "cakeml/compiler/backend/proofs/word_elimProofScript.sml" "word_state_rel_set_vars"
+  (fmap_as_finite_support := [fpRegs, store]) (words_as_type_indexed_bitvec)]
+theorem wordStateRel_setVars {width : Nat} [NeZero width] {C : Type} {F : Type}
+    (reachable : NumSet) (s t : WordSemStateFiniteExact width C F)
+    (values : List (WordLocW width)) (names : List Nat) :
+    (wordStateRel reachable s t ∧
+      {location | ∃ value ∈ values,
+        location ∈ (match destWordLoc value with
+          | none => (∅ : Set Nat)
+          | some n => ({n} : Set Nat))} ⊆ sptDomainSet reachable ∧
+      names.length = values.length) →
+      wordStateRel reachable (WordSemStateFiniteExact.setVars names values s)
+        (WordSemStateFiniteExact.setVars names values t) := by
+  intro h
+  rcases h with ⟨hrel, hsubset, hlen⟩
+  revert values hsubset hlen
+  induction names with
+  | nil =>
+      intro values hsubset hlen
+      have hvalues : values = [] := List.eq_nil_of_length_eq_zero hlen.symm
+      subst hvalues
+      have hstate : ∀ state : WordSemStateFiniteExact width C F,
+          WordSemStateFiniteExact.setVars [] [] state = state := by
+        intro state
+        cases state
+        rfl
+      rw [hstate, hstate]
+      exact hrel
+  | cons name names ih =>
+      intro values hsubset hlen
+      cases values with
+      | nil => simp at hlen
+      | cons value values =>
+          have hhead : (match destWordLoc value with
+              | none => (∅ : Set Nat)
+              | some location => ({location} : Set Nat)) ⊆ sptDomainSet reachable := by
+            intro location hlocation
+            exact hsubset ⟨value, List.mem_cons_self, hlocation⟩
+          have htail : {location | ∃ other ∈ values,
+              location ∈ (match destWordLoc other with
+                | none => (∅ : Set Nat)
+                | some n => ({n} : Set Nat))} ⊆ sptDomainSet reachable := by
+            rintro location ⟨other, hother, hlocation⟩
+            exact hsubset ⟨other, List.mem_cons_of_mem value hother, hlocation⟩
+          have hlen' : names.length = values.length := by
+            simpa using hlen
+          have htailrel := ih values htail hlen'
+          have hrel' := wordStateRel_setVar reachable
+            (WordSemStateFiniteExact.setVars names values s)
+            (WordSemStateFiniteExact.setVars names values t) value name ⟨htailrel, hhead⟩
+          have hstep : ∀ state : WordSemStateFiniteExact width C F,
+              WordSemStateFiniteExact.setVars (name :: names) (value :: values) state =
+                WordSemStateFiniteExact.setVar name value
+                  (WordSemStateFiniteExact.setVars names values state) := by
+            intro state
+            cases state
+            rfl
+          rw [hstep s, hstep t]
+          exact hrel'
+
+/-- Exact HOL `word_state_rel_pop_env_NONE` (`word_elimProofScript.sml:801-806`):
+    `pop_env` only inspects the stack, which the relation fixes. -/
+@[hol "cakeml/compiler/backend/proofs/word_elimProofScript.sml" "word_state_rel_pop_env_NONE"
+  (fmap_as_finite_support := [fpRegs, store]) (words_as_type_indexed_bitvec)]
+theorem wordStateRel_popEnv_NONE {width : Nat} [NeZero width] {C : Type} {F : Type}
+    (reachable : NumSet) (s t : WordSemStateFiniteExact width C F) :
+    wordStateRel reachable s t →
+      (WordSemStateFiniteExact.popEnv s = none ↔
+        WordSemStateFiniteExact.popEnv t = none) := by
+  intro h
+  rw [wordStateRel] at h
+  rcases h with ⟨_, _, _, hstack, _⟩
+  simp only [WordSemStateFiniteExact.popEnv]
+  rw [hstack]
+  repeat' split
+  all_goals simp
+
 end Flapjack.Compiler.Backend.WordElim

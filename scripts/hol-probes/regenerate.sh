@@ -13626,5 +13626,8 @@ run_probe word_elim_source_probeScript.sml word_elim_source_probe.out \
   word_state_rel_set_var_word_typed word_state_rel_set_fp_var_typed \
   word_state_rel_get_fp_var_typed word_state_rel_mem_load_typed \
   word_state_rel_mem_load_32_typed word_state_rel_assign_NONE_typed \
+  word_state_rel_set_vars_typed word_state_rel_pop_env_NONE_typed \
+  word_state_rel_pop_env_typed word_state_rel_jump_exc_typed \
+  word_state_rel_word_exp_typed \
   "$cake_dir/compiler/backend/proofs/word_elimProofScript.sml" \
   "$cake_dir/compiler/backend/proofs"
