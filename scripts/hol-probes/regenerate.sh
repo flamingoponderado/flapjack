@@ -978,6 +978,7 @@ run_probe backend_source_pipeline_probeScript.sml backend_source_pipeline_probe.
 
 run_probe lab_lang_datatypes_probeScript.sml lab_lang_datatypes_probe.out \
   lab_typed asm_with_lab_typed asm_or_cbw_typed line_typed sec_typed \
+  section_num_typed section_lines_typed \
   "$cake_dir/compiler/backend/labLangScript.sml" "$cake_dir/compiler/backend"
 
 run_probe data_word_force_typed_probeScript.sml data_word_force_typed_probe.out \
