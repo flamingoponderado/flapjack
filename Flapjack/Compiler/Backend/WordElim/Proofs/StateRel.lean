@@ -450,4 +450,111 @@ theorem wordStateRel_popEnv {width : Nat} [NeZero width] {C : Type} {F : Type}
                 exact findLocState_popEnv_subset s reachable hdomain lsz e0 e handler rest
                   (by rw [hs, hf]) x hx
 
+/-- Flapjack-only helper: the state `jumpExc` returns for a frame with a
+    handler. -/
+def jumpExcState {width : Nat} [NeZero width] {C : Type} {F : Type}
+    (state : WordSemStateFiniteExact width C F) (handler : Nat) (lsz : Option Nat)
+    (e0 e : List (Nat × WordLocW width)) (rest : List (WordSemStackFrame width)) :
+    WordSemStateFiniteExact width C F :=
+  { state with
+    handler := handler,
+    locals := sptUnion (sptFromAList e) (sptFromAList e0),
+    stack := rest,
+    localsSize := lsz }
+
+/-- Flapjack-only helper: after `jumpExc`, the collected location set stays
+    inside `reachable`, because the frame comes from the last `count` frames of
+    the stack and its two cut sets plus the tail are part of that stack. -/
+theorem findLocState_jumpExc_subset {width : Nat} [NeZero width] {C : Type} {F : Type}
+    (state : WordSemStateFiniteExact width C F) (reachable : NumSet)
+    (hdomain : ∀ x, sptMem x (findLocState state) → sptMem x reachable)
+    (count handler : Nat) (lsz : Option Nat) (e0 e : List (Nat × WordLocW width))
+    (n l1 l2 : Nat) (rest : List (WordSemStackFrame width))
+    (shape : wordSemLastN count state.stack =
+      .stackFrame lsz e0 e (some (n, l1, l2)) :: rest) (x : Nat)
+    (hmem : sptMem x (findLocState (jumpExcState state handler lsz e0 e rest))) :
+    sptMem x reachable := by
+  have hstackdom : sptDomainSet (getStack state.stack) ⊆ sptDomainSet reachable := by
+    intro y hy
+    exact hdomain y (by
+      show y ∈ sptDomainSet (findLocState state)
+      rw [domain_findLocState state]
+      exact Or.inl (Or.inr hy))
+  have hlastn : sptDomainSet (getStack (wordSemLastN count state.stack)) ⊆
+      sptDomainSet reachable := by
+    intro y hy
+    exact hstackdom (getStack_LASTN state.stack count hy)
+  have hframe := getStack_hd_thm (wordSemLastN count state.stack) (sptDomainSet reachable)
+    e e0 (some (n, l1, l2)) rest lsz ⟨hlastn, shape⟩
+  have hx : x ∈ sptDomainSet (findLocState (jumpExcState state handler lsz e0 e rest)) := hmem
+  rw [domain_findLocState] at hx
+  rcases hx with ((hl | hst) | hk) | hm
+  · exact hframe.1 hl
+  · have hst' : x ∈ sptDomainSet (getStore state.store) := hst
+    exact hdomain x (by
+      show x ∈ sptDomainSet (findLocState state)
+      rw [domain_findLocState state]
+      exact Or.inl (Or.inl (Or.inr hst')))
+  · exact hframe.2 hk
+  · have hm' : x ∈ sptDomainSet (getMemory state.memory state.mdomain) := hm
+    exact hdomain x (by
+      show x ∈ sptDomainSet (findLocState state)
+      rw [domain_findLocState state]
+      exact Or.inr hm')
+
+/-- Exact HOL `word_state_rel_jump_exc` (`word_elimProofScript.sml:819-834`):
+    when `jump_exc` succeeds on the first state it succeeds on the second with
+    the same two returned numbers, and the relation carries over. -/
+@[hol "cakeml/compiler/backend/proofs/word_elimProofScript.sml" "word_state_rel_jump_exc"
+  (fmap_as_finite_support := [fpRegs, store]) (words_as_type_indexed_bitvec)]
+theorem wordStateRel_jumpExc {width : Nat} [NeZero width] {C : Type} {F : Type}
+    (reachable : NumSet) (s t : WordSemStateFiniteExact width C F)
+    (s1 : WordSemStateFiniteExact width C F) (l1 l2 : Nat) :
+    wordStateRel reachable s t →
+      WordSemStateFiniteExact.jumpExc s = some (s1, l1, l2) →
+        ∃ t1, WordSemStateFiniteExact.jumpExc t = some (t1, l1, l2) ∧
+          wordStateRel reachable s1 t1 := by
+  intro hrel hjump
+  rw [wordStateRel] at hrel
+  rcases hrel with ⟨_, hfpRegs, hstore, hstack, hmemory, hmdomain, hshMdomain,
+    hpermute, hcompile, hcompileOracle, hcodeBuffer, hdataBuffer, hgcFun, hhandler,
+    hclock, htermdep, hbe, hffi, _, hstackMax, hstackLimit, hstackSize,
+    hcodeRel, hdomain⟩
+  unfold WordSemStateFiniteExact.jumpExc at hjump ⊢
+  rw [hhandler, hstack]
+  by_cases hcond : s.handler < s.stack.length
+  · rw [if_pos hcond] at hjump ⊢
+    cases hlastn : wordSemLastN (s.handler + 1) s.stack with
+    | nil =>
+        rw [hlastn] at hjump
+        simp at hjump
+    | cons frame rest =>
+        rw [hlastn] at hjump
+        cases hf : frame with
+        | stackFrame lsz e0 e handler =>
+            rw [hf] at hjump
+            cases hh : handler with
+            | none =>
+                rw [hh] at hjump
+                simp at hjump
+            | some triple =>
+                obtain ⟨n, m1, m2⟩ := triple
+                rw [hh] at hjump
+                simp only [Option.some.injEq, Prod.mk.injEq] at hjump
+                obtain ⟨hs1, hl1, hl2⟩ := hjump
+                subst hs1 hl1 hl2
+                refine ⟨jumpExcState t n lsz e0 e rest, rfl, ?_⟩
+                change wordStateRel reachable (jumpExcState s n lsz e0 e rest)
+                  (jumpExcState t n lsz e0 e rest)
+                rw [wordStateRel]
+                refine ⟨rfl, hfpRegs, hstore, rfl, hmemory, hmdomain, hshMdomain,
+                  hpermute, hcompile, hcompileOracle, hcodeBuffer, hdataBuffer, hgcFun,
+                  rfl, hclock, htermdep, hbe, hffi, rfl, hstackMax, hstackLimit,
+                  hstackSize, hcodeRel, ?_⟩
+                intro x hx
+                exact findLocState_jumpExc_subset s reachable hdomain
+                  (s.handler + 1) n lsz e0 e n m1 m2 rest (by rw [hlastn, hf, hh]) x hx
+  · rw [if_neg hcond] at hjump
+    simp at hjump
+
 end Flapjack.Compiler.Backend.WordElim
