@@ -3,6 +3,7 @@ module
 public import Flapjack.Compiler.Backend.WordElim.Proofs.Definitions
 public import Flapjack.Compiler.Backend.WordElim.Proofs.Locations
 public import Flapjack.Compiler.Backend.WordElim.Proofs.Memory
+public import Flapjack.Compiler.Backend.Semantics.WordSem
 public import Flapjack.Misc.FiniteMapRange
 public import Flapjack.Misc.SetToList
 public import Mathlib.Data.Set.Finite.Basic
@@ -228,5 +229,49 @@ theorem domain_findLocState {width : Nat} [NeZero width] {C : Type} {F : Type}
       sptDomainSet (getStack s.stack) ∪ sptDomainSet (getMemory s.memory s.mdomain))
   simp only [sptDomainSet_mem, sptMem_sptUnion, Set.mem_union]
   tauto
+
+/-- Exact HOL `get_memory_write_bytearray_lemma`
+    (`word_elimProofScript.sml:477-492`): writing a byte array into memory adds
+    no location that was not already reachable.  HOL's free variables are `mem`,
+    `mdom`, `reachable`, `c`, `r` and `be` in that order; `reachable` is an
+    arbitrary `num_map`, so the Lean statement keeps the same polymorphism over
+    its value type.  HOL's `Induct_on r` becomes the list induction here, and
+    each step is the tagged `mem_store_byte_aux_def` rendering followed by the
+    tagged `get_memory_update` subset, exactly as in the HOL proof. -/
+@[hol "cakeml/compiler/backend/proofs/word_elimProofScript.sml" "get_memory_write_bytearray_lemma"
+  (words_as_type_indexed_bitvec)]
+theorem getMemory_writeBytearrayExact_subset {width : Nat} [NeZero width] {β : Type}
+    (memory : BitVec width → WordLocW width) (mdomain : BitVec width → Bool)
+    (reachable : Spt β) (address : BitVec width) (bytes : List (BitVec 8))
+    (bigEndian : Bool) :
+    sptDomainSet (getMemory memory mdomain) ⊆ sptDomainSet reachable →
+      sptDomainSet
+        (getMemory (writeBytearrayExact address bytes memory mdomain bigEndian) mdomain) ⊆
+        sptDomainSet reachable := by
+  intro hsub
+  induction bytes generalizing address with
+  | nil => simpa [writeBytearrayExact] using hsub
+  | cons byte bytes ih =>
+      simp only [writeBytearrayExact]
+      cases hstore : memStoreByteAuxExact
+          (writeBytearrayExact (address + 1) bytes memory mdomain bigEndian)
+          mdomain bigEndian address byte with
+      | none => simpa [hstore] using hsub
+      | some newMemory =>
+          have ih' : sptDomainSet (getMemory
+              (writeBytearrayExact (address + 1) bytes memory mdomain bigEndian) mdomain) ⊆
+              sptDomainSet reachable := ih (address + 1)
+          simp only [memStoreByteAuxExact] at hstore
+          split at hstore
+          · rename_i value hvalue
+            split at hstore
+            · rename_i hdom
+              obtain rfl := Option.some.inj hstore
+              refine Set.Subset.trans ?_ ih'
+              refine Set.Subset.trans (getMemory_update (riscvByteAlignHOL address) (.word _)
+                (writeBytearrayExact (address + 1) bytes memory mdomain bigEndian) mdomain) ?_
+              simp [destWordLoc]
+            · simp at hstore
+          · simp at hstore
 
 end Flapjack.Compiler.Backend.WordElim
