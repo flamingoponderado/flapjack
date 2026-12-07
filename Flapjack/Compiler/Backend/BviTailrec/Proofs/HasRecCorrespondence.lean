@@ -169,5 +169,20 @@ theorem hasRecBounded_eq_hasRec1 (fuel loc : Nat) (expression : Exp) :
     hasRecBounded fuel loc expression = some (hasRec1 loc expression) := by
   rw [hasRecBounded_eq, hasRec1, hasRec_sing_eq]
 
+/-- Original `has_rec_test1`: the source test expression `Let [] (Call 0
+(SOME 0) [] NONE)` is not a recursive call (`EVAL_TAC` in HOL). HOL states the
+Bool-valued `has_rec1` with `⇔ F`; Lean states the Boolean equality. -/
+@[hol "cakeml/compiler/backend/bvi_tailrecScript.sml" "has_rec_test1"]
+theorem hasRec_test1 : hasRec1 0 (.let [] (.call 0 (some 0) [] none)) = false := by
+  simp [hasRec1, hasRec]
+
+/-- Original `has_rec_test2`: the source test expression
+`Op (IntOp Add) [Call 0 (SOME 0) [] NONE; Var 0]` is a recursive call inside an
+arithmetic operation (`EVAL_TAC` in HOL). HOL states the Bool-valued `has_rec1`
+with `⇔ T`; Lean states the Boolean equality. -/
+@[hol "cakeml/compiler/backend/bvi_tailrecScript.sml" "has_rec_test2"]
+theorem hasRec_test2 :
+    hasRec1 0 (.op (.intOp .add) [.call 0 (some 0) [] none, .var 0]) = true := by
+  simp [hasRec1, hasRec, isRec]
 
 end Flapjack.Compiler.Backend.BviTailrec

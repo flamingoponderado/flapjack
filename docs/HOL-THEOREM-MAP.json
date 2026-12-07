@@ -136558,6 +136558,22 @@
 },
 {
   "hol_path": "cakeml/compiler/backend/bvi_tailrecScript.sml",
+  "hol_name": "has_rec_test1",
+  "lean_path": "Flapjack/Compiler/Backend/BviTailrec/Proofs/HasRecCorrespondence.lean",
+  "lean_name": "hasRec_test1",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with has_rec_test1_typed (scripts/hol-probes/bvi_tailrec_source_probe.out): `has_rec1 (0 :num) (Let ([] :exp list) (Call (0 :num) (SOME (0 :num)) ([] :exp list) (NONE :exp option))) ⇔ F`. Lean hasRec_test1 states the same concrete test expression over the reviewed `Bvi.Exp` carrier (`Let [] (Call 0 (SOME 0) [] NONE)` is `.let [] (.call 0 (some 0) [] none)`) and the Bool-valued `has_rec1` as the Boolean equality `= false` (HOL writes the `⇔ F` form; the repo renders Bool-valued HOL predicates as Boolean equalities throughout). HOL closes the lemma with `EVAL_TAC`; Lean unfolds `hasRec1`/`hasRec`. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/compiler/backend/bvi_tailrecScript.sml",
+  "hol_name": "has_rec_test2",
+  "lean_path": "Flapjack/Compiler/Backend/BviTailrec/Proofs/HasRecCorrespondence.lean",
+  "lean_name": "hasRec_test2",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with has_rec_test2_typed (scripts/hol-probes/bvi_tailrec_source_probe.out): `has_rec1 (0 :num) (Op (IntOp Add) [(Call (0 :num) (SOME (0 :num)) ([] :exp list) (NONE :exp option)); (Var (0 :num))]) ⇔ T`. Lean hasRec_test2 states the same concrete test expression over the reviewed `Bvi.Exp` carrier (`Op (IntOp Add) [...]` is `.op (.intOp .add) [...]`, with `.call 0 (some 0) [] none` and `.var 0` as the arguments) and the Bool-valued `has_rec1` as the Boolean equality `= true`. HOL closes the lemma with `EVAL_TAC`; Lean unfolds `hasRec1`/`hasRec`/`isRec`. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/compiler/backend/bvi_tailrecScript.sml",
   "hol_name": "has_rec_sing_def",
   "lean_path": "Flapjack/Compiler/Backend/BviTailrec/Proofs/HasRecCorrespondence.lean",
   "lean_name": "hasRecList",

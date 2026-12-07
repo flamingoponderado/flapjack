@@ -76,3 +76,5 @@ val _ = show "LENGTH_scan_expr_typed" bvi_tailrecTheory.LENGTH_scan_expr;
 val _ = show "scan_expr_SING_typed" bvi_tailrecTheory.scan_expr_SING;
 val _ = show "scan_expr_HD_SING_typed" bvi_tailrecTheory.scan_expr_HD_SING;
 val _ = show "check_exp_SOME_simp_typed" bvi_tailrecTheory.check_exp_SOME_simp;
+val _ = show "has_rec_test1_typed" bvi_tailrecTheory.has_rec_test1;
+val _ = show "has_rec_test2_typed" bvi_tailrecTheory.has_rec_test2;

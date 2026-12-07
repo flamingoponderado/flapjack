@@ -137,7 +137,7 @@
     {"bytes": 13700, "out": "bvi_tailrec_frontend_probe.out", "rows": 17, "sha256": "a607dd9c3e666a63d9d508e579f31601cec57f43391366aafe92839139d8f265"},
     {"bytes": 4325, "out": "bvi_tailrec_proof_source_probe.out", "rows": 17, "sha256": "36ce174a044a4b1c76ea006593501890f0017cab21e6360d09c64ecf0bbbcfaf"},
     {"bytes": 25344, "out": "bvi_tailrec_semantics_probe.out", "rows": 77, "sha256": "25354483e1b6c3f1bd3d3f2c0f12cb11d33cb062b559e77e6b5bef3e90e890ee"},
-    {"bytes": 34100, "out": "bvi_tailrec_source_probe.out", "rows": 57, "sha256": "43b7b5f54bca4315af48ffa37d1609435e1734c10821fb486c68da8c0cb10865"},
+    {"bytes": 34401, "out": "bvi_tailrec_source_probe.out", "rows": 59, "sha256": "061ed7fde6e51309b8b5d5dada37ced9f7e6fe13daca775331683c1b8272a64f"},
     {"bytes": 3716, "out": "bvi_tmc_frontend_probe.out", "rows": 2, "sha256": "5bb7b83707dffad561d6ebc16d63611740d05ed32ec21056d32a868f061b2e95"},
     {"bytes": 71851, "out": "bvi_tmc_proof_source_probe.out", "rows": 182, "sha256": "5f4f270814916a00975b7e21cc493061efcc862ce0893287fb30ef23cf0b5b4c"},
     {"bytes": 30073, "out": "bvi_tmc_source_probe.out", "rows": 61, "sha256": "aa5aa000878b46a3e1eafce46e564951fdfc020fbbb257943f0669b4dbb54333"},
