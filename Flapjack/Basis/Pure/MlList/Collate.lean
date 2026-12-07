@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.HolRef
+public import Flapjack.Misc.ListLex
 
 @[expose] public section
 
@@ -14,8 +15,8 @@ Lean counterparts of `collate_def`, `collate_equal_thm`, `collate_short_thm`,
 HOL's `ordering` is rendered by Lean `Ordering.lt/eq/gt` constructor for
 constructor.  `cpn_to_reln` is boolean-valued, so its HOL boolean equation
 `f x1 x2 = LESS` is Lean `==`.  HOL `IS_PREFIX` is `List.IsPrefix` (`<+:`).
-`collate_cpn_reln_thm` is not ported: it uses HOL `LLEX`, which has no decided
-Lean rendering.  `list_compare_def` is HOL's alias for
+`collate_cpn_reln_thm` is proved over the `Flapjack.Misc.ListLex` port of HOL
+`LLEX_def`.  `list_compare_def` is HOL's alias for
 `ternaryComparisonsTheory.list_compare_def`, ported here clause for clause.
 -/
 
@@ -122,5 +123,52 @@ theorem collateLong {α : Type} (f : α → α → Ordering) (l1 l2 : List α)
               simp only [collate]
               rw [if_pos (h x)]
               exact ih _ hne' hpre'
+
+/-- Original `collate_cpn_reln_thm`: under an equality-reflecting comparison,
+    the `LESS` projection of `collate` is HOL `LLEX` on the `LESS` projection
+    of the comparison. HOL's proof is a single `ho_match_mp_tac collate_ind`
+    with `rw [collate_def, cpn_to_reln_def, LLEX_def]`; Lean splits the two
+    lists and the three `Ordering` cases explicitly (about 6x its 7 lines,
+    disclosed here and in the manifest reviewer note). -/
+@[hol "cakeml/basis/pure/mllistScript.sml" "collate_cpn_reln_thm"]
+theorem collate_cpn_reln_thm {α : Type} [DecidableEq α] (f : α → α → Ordering)
+    (l1 l2 : List α) (h : ∀ x1 x2 : α, f x1 x2 = Ordering.eq ↔ x1 = x2) :
+    cpnToRel (collate f) l1 l2 = holLLex (cpnToRel f) l1 l2 := by
+  induction l1 generalizing l2 with
+  | nil =>
+    cases l2 with
+    | nil => rfl
+    | cons y ys => rfl
+  | cons x xs ih =>
+    cases l2 with
+    | nil => rfl
+    | cons y ys =>
+      cases hf : f x y with
+      | lt =>
+        simp only [cpnToRel, collate, holLLex_cons_cons, hf]
+        rfl
+      | eq =>
+        have hxy : x = y := (h x y).mp hf
+        have hR : (f x y == Ordering.lt) = false := by
+          rw [hf]
+          rfl
+        have hcoll : collate f (x :: xs) (y :: ys) = collate f xs ys := by
+          simp only [collate]
+          rw [if_pos hf]
+        simp only [cpnToRel, holLLex_cons_cons, hcoll, hR]
+        rw [if_pos hxy]
+        exact ih ys
+      | gt =>
+        have hR : (f x y == Ordering.lt) = false := by
+          rw [hf]
+          rfl
+        have hne : x ≠ y := by
+          intro hxy
+          have heq : f x y = Ordering.eq := (h x y).mpr hxy
+          rw [heq] at hf
+          exact absurd hf (by decide : Ordering.eq ≠ Ordering.gt)
+        simp only [cpnToRel, collate, holLLex_cons_cons, hf]
+        rw [if_neg hne]
+        rfl
 
 end Flapjack.Basis.Pure.MlList

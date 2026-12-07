@@ -9,3 +9,4 @@ FIND_def_typed=∀(P :α -> bool). FIND P = OPTION_MAP (SND :num # α -> α) ∘
 nub_def_typed=nub ([] :α list) = ([] :α list) ∧ ∀(x :α) (l :α list). nub (x::l) = if MEM x l then nub l else x::nub l
 nub_NIL_typed=nub ([] :α list) = ([] :α list)
 nub_EQ0_typed=nub (l :α list) = ([] :α list) ⇔ l = ([] :α list)
+LLEX_def_typed=(∀(R :α -> α -> bool) (l2 :α list). LLEX R ([] :α list) l2 ⇔ l2 ≠ ([] :α list)) ∧ ∀(R :α -> α -> bool) (h1 :α) (t1 :α list) (l2 :α list). LLEX R (h1::t1) l2 ⇔ case l2 of ([] :α list) => F | h2::t2 => if R h1 h2 then T else if h1 = h2 then LLEX R t1 t2 else F
