@@ -12179,6 +12179,7 @@ run_probe pancake_pan_globals_proof_typed_probeScript.sml \
   "$cake_dir/pancake/proofs"
 run_probe pancake_crep_to_loop_proof_typed_probeScript.sml \
   pancake_crep_to_loop_proof_typed_probe.out \
+  alookup_el_pair_eq_el_typed \
   all_distinct_ctxt_lookup_all_distinct_typed \
   member_cutset_survives_comp_exps_flip_typed \
   "$cake_dir/pancake/proofs/crep_to_loopProofScript.sml" \

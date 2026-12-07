@@ -50,6 +50,33 @@ theorem holAlookup_snd_eq_of_mem_name {α β : Type} [DecidableEq α] :
         · simp only [hk, if_false] at hlookup
           exact holAlookup_snd_eq_of_mem_name t key value entry hlookup hdistinct.2 hentry hname
 
+/-- Exact HOL `alookup_el_pair_eq_el`
+    (`cakeml/pancake/proofs/crep_to_loopProofScript.sml:...`): a distinct-keyed
+    program whose `start` entry carries the empty parameter list and payload
+    `cp` has that payload at the index whose key is `start`.
+
+    HOL `EL` is the total `holEl` rendering (`total_function_inhabitants`
+    records the `Nonempty` instances the total function needs on its element
+    type `α × (List β × γ)`, discharged here from `α` and `γ`), `ALOOKUP` is
+    the shared untagged `holAlookup` infrastructure, and `ALL_DISTINCT (MAP
+    FST prog)` is `(prog.map Prod.fst).Nodup`. `DecidableEq α` encodes HOL's
+    equality in the lookup. The four premises keep HOL's order and shape. -/
+@[hol "cakeml/pancake/proofs/crep_to_loopProofScript.sml" "alookup_el_pair_eq_el"
+  (total_function_inhabitants := [α, γ])]
+theorem alookupElPairEqEl {α β γ : Type} [DecidableEq α] [Nonempty α] [Nonempty γ]
+    (prog : List (α × (List β × γ))) (start : α) (cp : γ) (n : Nat)
+    (hshape : holEl n prog = (start, [], (holEl n prog).2.2))
+    (hdistinct : (prog.map Prod.fst).Nodup)
+    (hbound : n < prog.length)
+    (halookup : holAlookup prog start = some ([], cp)) :
+    holEl n prog = (start, [], cp) := by
+  rw [holEl_eq_getElem n prog hbound] at hshape ⊢
+  have hmem : prog[n]'hbound ∈ prog := List.getElem_mem hbound
+  have hname : (prog[n]'hbound).1 = start := congrArg Prod.fst hshape
+  have hsnd := holAlookup_snd_eq_of_mem_name prog start ([], cp) (prog[n]'hbound)
+    halookup hdistinct hmem hname
+  rw [← hname, ← hsnd]
+
 variable {width : Nat} [NeZero width]
 
 /-- Exact HOL `survives_nested_seq_intro` (`loopPropsScript.sml:719-723`). -/

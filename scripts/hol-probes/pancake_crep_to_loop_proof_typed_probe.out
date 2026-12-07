@@ -1,3 +1,4 @@
+alookup_el_pair_eq_el_typed=∀(prog :(α # β list # γ) list) (start :α) (cp :γ) (n :num). prog❲n❳ = (start,([] :β list),SND (SND prog❲n❳)) ∧ ALL_DISTINCT (MAP (FST :α # β list # γ -> α) prog) ∧ n < LENGTH prog ∧ ALOOKUP prog start = SOME (([] :β list),cp) ⇒ prog❲n❳ = (start,([] :β list),cp)
 all_distinct_ctxt_lookup_all_distinct_typed=ALL_DISTINCT (rts :num list) ∧ distinct_vars (ctxt :context).vars ⇒ ALL_DISTINCT (rt_vars ctxt.vars rts (n :num))
 assigned_vars_MAPi_Assign_typed=∀(les :α loopLang$exp list) (offset :num). assigned_vars (nested_seq (MAPi (λ(n :num). (Assign (n + offset) :α loopLang$exp -> α loopLang$prog)) les)) = GENLIST ($+ offset) (LENGTH les)
 assigned_vars_nested_seq_assign_typed=∀(vs :num list) (es :α loopLang$exp list). LENGTH vs = LENGTH es ⇒ assigned_vars (nested_seq (MAP2 (Assign :num -> α loopLang$exp -> α loopLang$prog) vs es :α loopLang$prog list)) = vs
