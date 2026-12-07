@@ -253,7 +253,7 @@
     {"bytes": 1812, "out": "clos_annotate_shift_replay_probe.out", "rows": 1, "sha256": "208a635be0e6cf3ec2b8ba6efa1a54d55a9a4570a520193b01ba4b085642a42d"},
     {"bytes": 26011, "out": "clos_call_code_list_probe.out", "rows": 69, "sha256": "d141558e8a6d79f82bbbb922741e25973ed362461309cb7d89890fc4f80a9b72"},
     {"bytes": 4255, "out": "clos_call_env_rel_probe.out", "rows": 16, "sha256": "c914924c6f1934e3f1f1b6345e04bb10cf53b758e37bb51d6aff3c0a68daa143"},
-    {"bytes": 8414, "out": "clos_call_free_correct_probe.out", "rows": 16, "sha256": "674f296689cd0310171d81e5427ff7cfa1f936f11db20dbe5e4664c94d65626b"},
+    {"bytes": 8507, "out": "clos_call_free_correct_probe.out", "rows": 17, "sha256": "6a34b13d3e3d839bba527985ce52378bf0054d0323cd1dd3fb503442d9f32374"},
     {"bytes": 12976, "out": "clos_call_frontend_probe.out", "rows": 15, "sha256": "5ba874fcb34c381c4f312a2d38e217fea489ddd6fc0c328861b39058ac01647f"},
     {"bytes": 1805, "out": "clos_call_install_probe.out", "rows": 1, "sha256": "443504825e65fa933bded528f095d3d183a106f9b3325aec9a7f8fe386b07b1b"},
     {"bytes": 556, "out": "clos_call_scalar_lists_probe.out", "rows": 2, "sha256": "06648de2a067d2b0c03fa2473b77768afc09b208126ae3e9dd8a35ffc1fe7261"},

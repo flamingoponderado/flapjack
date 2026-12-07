@@ -754,7 +754,7 @@ run_probe clos_call_env_rel_probeScript.sml clos_call_env_rel_probe.out \
   fv_type fv1_type fv_def fv1_def ref_rel_type ref_rel_def env_rel_type env_rel_def env_rel_mono env_rel_cong env_rel_drop env_rel_drop_args fv_cases fv_negative env_cases ref_cases "$cake_dir/compiler/backend/semantics/closPropsScript.sml" "$cake_dir/compiler/backend/proofs"
 
 run_probe clos_call_free_correct_probeScript.sml clos_call_free_correct_probe.out \
-  free_def_typed closed_def_typed free_thm closed_fn closed_fn_fv closed_cases group_cases free_sing_def_typed free_sing_eq_typed free_LENGTH_typed free_SING_typed LENGTH_FST_free_typed HD_FST_free_typed free_CONS_typed EL_MEM_LEMMA_typed compile_nil_typed "$cake_dir/compiler/backend/proofs/clos_callProofScript.sml" "$cake_dir/compiler/backend/proofs"
+  free_def_typed closed_def_typed free_thm closed_fn closed_fn_fv closed_cases group_cases free_sing_def_typed free_sing_eq_typed free_LENGTH_typed free_SING_typed LENGTH_FST_free_typed HD_FST_free_typed free_CONS_typed EL_MEM_LEMMA_typed compile_nil_typed closed_eq_typed "$cake_dir/compiler/backend/proofs/clos_callProofScript.sml" "$cake_dir/compiler/backend/proofs"
 
 run_probe clos_call_stub_probeScript.sml clos_call_stub_probe.out \
   variables_type variables_def calls_list_type calls_list_def calls_list_mapi calls_list_length_typed code_locs_GENLIST_Var_typed fv_GENLIST_Var_tra_typed evaluate_GENLIST_Var_tra_typed compile_ALL_DISTINCT_typed calls_fv1_subset_typed calls_fv_imp_typed no_Labels_GENLIST_Var_typed no_Labels_calls_list_typed obeys_max_app_GENLIST_Var_typed obeys_max_app_calls_list_typed cases "$cake_dir/compiler/backend/clos_callScript.sml" "$cake_dir/compiler/backend/proofs"

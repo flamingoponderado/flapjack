@@ -20,3 +20,4 @@ val _ = (print "HD_FST_free_typed="; Lib.with_flag (Globals.show_types,true) pri
 val _ = (print "free_CONS_typed="; Lib.with_flag (Globals.show_types,true) print_term (concl clos_callTheory.free_CONS); print "\n");
 val _ = (print "EL_MEM_LEMMA_typed="; Lib.with_flag (Globals.show_types,true) print_term ``!(xs :'a list) (i :num) (x :'a). i < LENGTH xs /\ (x = EL i xs) ==> MEM x xs``; print "\n");
 val _ = (print "compile_nil_typed="; Lib.with_flag (Globals.show_types,true) print_term (concl clos_callTheory.compile_nil); print "\n");
+val _ = (print "closed_eq_typed="; Lib.with_flag (Globals.show_types,true) print_term (concl clos_callTheory.closed_eq); print "\n");

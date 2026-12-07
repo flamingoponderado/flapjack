@@ -24,6 +24,26 @@ theorem free_sing_eq :
   · intro es
     rfl
 
+/-- Exact HOL `closed_eq` (`cakeml/compiler/backend/clos_callScript.sml`):
+    the closedness test is emptiness of the free-variable set of the single
+    traversal. HOL's `isEmpty` on the `db_to_set` image is the shared
+    `sptIsEmpty`/`dbToSet` rendering, and `closed` is the tagged `closed_def`
+    abbreviation over `ClosKnown.closedHOL`. HOL's `closLang$exp` word-type
+    variable is vacuous here: the Lean `ClosLang.Exp` is word-monomorphic, as
+    in the neighbouring `free_sing_eq` port. The proof goes through the
+    tagged `free_sing_eq` singleton law. -/
+@[hol "cakeml/compiler/backend/clos_callScript.sml" "closed_eq"]
+theorem closed_eq (x : Exp) :
+    closed x = sptIsEmpty (dbToSet (freeSing x).2) := by
+  have h := free_sing_eq.1 x
+  cases hfs : freeSing x with
+  | mk e vs =>
+      rw [hfs] at h
+      simp only at h
+      have hs : (free [x]).2 = vs := congrArg Prod.snd h
+      show sptIsEmpty (dbToSet (freeHOL [x]).2) = sptIsEmpty (dbToSet vs)
+      rw [hs]
+
 /-- Free-variable analysis preserves the number of top-level expressions. -/
 @[hol "cakeml/compiler/backend/clos_callScript.sml" "free_LENGTH"]
 theorem free_LENGTH (xs : List Exp) (ys : List Exp) (vars : DbVarSet)
