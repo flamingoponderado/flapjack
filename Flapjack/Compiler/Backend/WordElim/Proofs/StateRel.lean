@@ -822,4 +822,117 @@ theorem wordStateRel_inst_NONE {width : Nat} [NeZero width] {C : Type} {F : Type
     | exact Iff.rfl
     | simp_all
 
+/-- `Option.map WordLocW.word` never yields a `Loc`, which is how `word_exp`
+    rules out a location result for `Op` and `Shift`.  Untagged helper for
+    `wordStateRel_wordExp_loc_reachable`. -/
+theorem mapWordLocWord_ne_loc {width : Nat} [NeZero width]
+    (o : Option (BitVec width)) (block offset : Nat) :
+    Option.map WordLocW.word o ≠ some (.loc block offset) := by
+  cases o with
+  | none => simp
+  | some w => simp
+
+/-- Auxiliary for `wordStateRel_assign_SOME`: every location that `word_exp`
+    can return is already in `reachable`.  HOL proves this inline from
+    `domain_get_locals_lookup`, `domain_get_store` and `domain_get_memory`
+    after `Cases_on exp`; the case split is explicit here. -/
+theorem wordStateRel_wordExp_loc_reachable {width : Nat} [NeZero width] {C : Type} {F : Type}
+    (reachable : NumSet) (s t : WordSemStateFiniteExact width C F)
+    (exp : WordLangExpHOL (BitVec width)) (block offset : Nat) :
+    wordStateRel reachable s t →
+      WordSemStateFiniteExact.wordExp s exp = some (.loc block offset) →
+        sptMem block reachable := by
+  intro hrel hloc
+  rw [wordStateRel] at hrel
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hdomain⟩ := hrel
+  have hfind : sptMem block (findLocState s) := by
+    cases exp with
+    | const w => simp [WordSemStateFiniteExact.wordExp] at hloc
+    | var v =>
+        simp only [WordSemStateFiniteExact.wordExp] at hloc
+        simp only [WordSemStateFiniteExact.getVar] at hloc
+        have hmem : sptMem block (getLocals s.locals) :=
+          (domainGetLocalsLookup block s.locals).mpr ⟨v, offset, hloc⟩
+        simp [findLocState, sptMem_sptUnion, hmem]
+    | lookup name =>
+        simp only [WordSemStateFiniteExact.wordExp] at hloc
+        simp only [WordSemStateFiniteExact.getStore] at hloc
+        have hmem : sptMem block (getStore s.store) :=
+          (domain_getStore block s.store).mpr ⟨name, offset, hloc⟩
+        simp [findLocState, sptMem_sptUnion, hmem]
+    | load address =>
+        simp only [WordSemStateFiniteExact.wordExp] at hloc
+        cases hw : WordSemStateFiniteExact.wordExp s address with
+        | none => simp [hw] at hloc
+        | some v =>
+            cases v with
+            | loc b o => simp [hw] at hloc
+            | word w =>
+                simp only [hw, WordSemStateFiniteExact.memLoad] at hloc
+                by_cases hmd : s.mdomain w = true
+                · simp [hmd] at hloc
+                  have hmem : sptMem block (getMemory s.memory s.mdomain) :=
+                    (domain_getMemory s.memory s.mdomain block).mpr ⟨w, offset, hmd, hloc⟩
+                  simp [findLocState, sptMem_sptUnion, hmem]
+                · simp [hmd] at hloc
+    | op operator args =>
+        simp only [WordSemStateFiniteExact.wordExp] at hloc
+        cases hws : theWords
+            (args.attach.map fun ⟨e, _⟩ => WordSemStateFiniteExact.wordExp s e) with
+        | none =>
+            simp only [hws] at hloc
+            simp at hloc
+        | some ws =>
+            simp only [hws] at hloc
+            exact absurd hloc (mapWordLocWord_ne_loc (wordOpHOL operator ws) block offset)
+    | shift sh e1 e2 =>
+        simp only [WordSemStateFiniteExact.wordExp] at hloc
+        split at hloc
+        · rename_i w w1 h1 h2
+          exact absurd hloc (mapWordLocWord_ne_loc (wordShiftHOL sh w w1.toNat) block offset)
+        · simp at hloc
+  exact hdomain block hfind
+
+/-- Exact HOL `word_state_rel_assign_SOME` (`word_elimProofScript.sml:685-733`):
+    a successful `assign` in both states keeps the relation.  HOL's free
+    variables are `reachable`, `s`, `t`, `reg`, `exp`, `s1` and `t1` in that
+    order.  The two states evaluate `exp` identically, so both write the same
+    value; a `Word` value leaves the domain alone, and a `Loc` value is
+    reachable because `word_exp` only returns locations already in `reachable`. -/
+@[hol "cakeml/compiler/backend/proofs/word_elimProofScript.sml" "word_state_rel_assign_SOME"
+  (fmap_as_finite_support := [fpRegs, store]) (words_as_type_indexed_bitvec)]
+theorem wordStateRel_assign_SOME {width : Nat} [NeZero width] {C : Type} {F : Type}
+    (reachable : NumSet) (s t : WordSemStateFiniteExact width C F)
+    (reg : Nat) (exp : WordLangExpHOL (BitVec width))
+    (s1 t1 : WordSemStateFiniteExact width C F) :
+    wordStateRel reachable s t →
+      WordSemStateFiniteExact.assign reg exp s = some s1 →
+        WordSemStateFiniteExact.assign reg exp t = some t1 →
+          wordStateRel reachable s1 t1 := by
+  intro hrel hs ht
+  have hword := wordStateRel_wordExp s exp t reachable hrel
+  simp only [WordSemStateFiniteExact.assign] at hs ht
+  rw [hword] at ht
+  cases hw : WordSemStateFiniteExact.wordExp s exp with
+  | none =>
+      simp only [hw] at hs
+      simp at hs
+  | some v =>
+      simp only [hw] at hs ht
+      cases v with
+      | word w =>
+          obtain rfl := Option.some.inj hs
+          obtain rfl := Option.some.inj ht
+          exact wordStateRel_setVar_word reachable s t reg w hrel
+      | loc block offset =>
+          obtain rfl := Option.some.inj hs
+          obtain rfl := Option.some.inj ht
+          have hmem : sptMem block reachable :=
+            wordStateRel_wordExp_loc_reachable reachable s t exp block offset hrel hw
+          refine wordStateRel_setVar reachable s t (.loc block offset) reg ⟨hrel, ?_⟩
+          intro x hx
+          simp only [destWordLoc, Set.mem_singleton_iff] at hx
+          subst x
+          exact hmem
+
 end Flapjack.Compiler.Backend.WordElim
