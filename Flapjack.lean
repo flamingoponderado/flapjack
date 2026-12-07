@@ -5105,6 +5105,7 @@ import Flapjack.Misc.MlStringTokens
 import Flapjack.Misc.Words.WidenBit
 import Flapjack.Misc.Sptree.EvenDomain
 import Flapjack.Compiler.Backend.JsonLang
+import Flapjack.Compiler.Backend.LabToTarget.ByteWords
 /-!
 # Flapjack in Lean
 

@@ -31,6 +31,25 @@ enc_secs_again_aligned=∀(pos :num) (labs :num sptree$num_map sptree$num_map) (
 enc_secs_again_aligned_types=(pos :num)::num;(labs :num sptree$num_map sptree$num_map)::num sptree$num_map sptree$num_map;(ffis :ffiname list)::ffiname list;(enc :α asm -> word8 list)::α asm -> word8 list;(lines :α sec list)::α sec list;(res :α sec list)::α sec list;(ok :bool)::bool;(len :num)::num;
 MOD_0_source=(k :num) MOD (0 :num) = k ∧ (0 :num) MOD (n :num) = (0 :num)
 MOD_0_source_types=(n :num)::num;(k :num)::num;
+set_bytes_def=(∀(a :α word) (be :bool). set_bytes a be ([] :word8 list) = (0w :α word)) ∧
+∀(a :α word) (be :bool) (b :word8) (bs :word8 list).
+  set_bytes a be (b::bs) =
+  set_byte a b (set_bytes (a + (1w :α word)) be bs) be
+set_bytes_def_types=
+make_word_def=∀(be :bool) (m :α word -> word8) (a :α word).
+  make_word be m a =
+  if dimindex (:α) = (32 :num) then
+    Word
+      (set_bytes a be
+         [m a; m (a + (1w :α word)); m (a + (2w :α word));
+          m (a + (3w :α word))])
+  else
+    Word
+      (set_bytes a be
+         [m a; m (a + (1w :α word)); m (a + (2w :α word));
+          m (a + (3w :α word)); m (a + (4w :α word)); m (a + (5w :α word));
+          m (a + (6w :α word)); m (a + (7w :α word))])
+make_word_def_types=(be :bool)::bool;(m :α word -> word8)::α word -> word8;(a :α word)::α word;
 zero_label_aligned=T
 nonzero_label_not_aligned=T
 both_lengths_required=T

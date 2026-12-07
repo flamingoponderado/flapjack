@@ -32530,6 +32530,24 @@
     "reviewer": "flapjack-sol3 complete source9549 and fresh exported definition/fulltype0hyp: all12 input arguments and independent generic compile configuration beta/target state/projection/FFI hosts retained, complete23-field literal native LabSem.State constructor. Native AsmState/MachineConfig/LabSem.State/WordLocW/Spt/Line/Section/Boolean domains match reviewed source carriers; positive word width, fixed word8 buffer and fixed word64 FP registers retained. Standard words_as_type_indexed_bitvec only. Total source registers wrapped in Word, same fp registers/memory/domains, pc/clock0/failedFalse, actual target endian, same FFI, four imported reviewed actual target register oracles, same code/compile/compiler oracle, all pointer/length fields, literal Option link-reg SOME n/NONE0 branch, empty code buffer with actual cbpos/cbspace. No substituted configuration/default/target eval/success premise and no hold policy change. Fresh original fullbody/type0hyp and23 generic source field equalities allT; native whole-state constructor and all23 generic field consumers preserve arbitrary C, S, Q, F. This original proof-script initializer constructs the state used by still-open151 initialization simulation, not an operational compiler algorithm; no executed compiler replacement or full initializer/machine/end-to-end closure is inferred. Source comparison/regression is not cross-language equivalence."
   },
 {
+    "hol_path": "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml",
+    "hol_name": "set_bytes_def",
+    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/ByteWords.lean",
+    "lean_name": "setBytes",
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "reviewer": "Source comparison with set_bytes_def (scripts/hol-probes/lab_to_target_alignment_probe.out): `(∀(a :α word) (be :bool). set_bytes a be ([] :word8 list) = (0w :α word)) ∧ ∀(a :α word) (be :bool) (b :word8) (bs :word8 list). set_bytes a be (b::bs) = set_byte a b (set_bytes (a + (1w :α word)) be bs) be`. Lean setBytes keeps the same two clauses over `BitVec width` with `[NeZero width]` (HOL `'a word` with `dimindex (:'a) > 0`): the empty list yields the zero word, and the cons clause writes the tail first at `a + 1` and then byte `b` at `a`, exactly HOL's `set_byte a b (...) be`. `set_byte` is the tagged setByte and `word8` is `BitVec 8`. No hypothesis is added.",
+    "words_as_type_indexed_bitvec": true
+  },
+{
+    "hol_path": "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml",
+    "hol_name": "make_word_def",
+    "lean_path": "Flapjack/Compiler/Backend/LabToTarget/ByteWords.lean",
+    "lean_name": "makeWord",
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "reviewer": "Source comparison with make_word_def (scripts/hol-probes/lab_to_target_alignment_probe.out; the captured types are `(be :bool)`, `(m :α word -> word8)` and `(a :α word)`): `make_word be m a = if dimindex (:α) = (32 :num) then Word (set_bytes a be [m a; m (a + 1w); m (a + 2w); m (a + 3w)]) else Word (set_bytes a be [m a; ...; m (a + 7w)])`. Lean makeWord keeps the same three binders in HOL order (`be`, `m`, `a`), the same `dimindex (:'α) = 32` test rendered as `width = 32` under `[NeZero width]`, the same four-byte list at width 32 and the same eight-byte list otherwise, and returns `WordLocW.word` of the assembled word (HOL `Word` of `word_loc`). The byte memory `m` is `BitVec width -> BitVec 8` and `set_bytes` is setBytes. No hypothesis is added.",
+    "words_as_type_indexed_bitvec": true
+  },
+{
     "lean_path": "Flapjack/Compiler/Backend/LabToTarget/Initialization/BasicCases.lean",
     "lean_name": "makeInit_stateRel_basicCases",
     "hol_path": "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml",
