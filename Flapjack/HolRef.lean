@@ -286,6 +286,19 @@ structure HolRef where
       statement only; it does not authorize changed hypotheses, conclusions,
       side conditions, or word-model differences. -/
   fmapAsFiniteSupportEquality : Bool := false
+  /-- The constant empty finite-map carrier: HOL's `FEMPTY` (a bare constant
+      empty `|->` map) is rendered by the reviewed constant
+      `HolFiniteMapExact.empty` in the tagged declaration's own signature. The
+      qualifier covers only that constant occurrence: no `HolFiniteMapExact`
+      binder may appear in the signature (those need
+      `fmap_as_finite_support_parameters`), and it cannot combine with any
+      other representation qualifier. A same-module checked witness
+      `holFmapAsFiniteSupportEmptyWitness_<decl>` must state the unconditional
+      lookup-level correspondence of the canonical empty carrier to the raw
+      constant-`none` map. This is a representation statement only; it
+      authorizes no changed quantifiers, hypotheses, conclusions, side
+      conditions, or word-model differences. -/
+  fmapAsFiniteSupportEmpty : Bool := false
   /-- The candidate standard translation of HOL's type-indexed `'a word` (with
       dimension `dimindex (:α)`) to Lean's positive-width `BitVec width` and of
       HOL's `'ffi ffi_state` to a universe-0 Lean host type. A declaration
@@ -391,6 +404,7 @@ syntax "(" "fmap_as_finite_support_existentials" ":=" "[" ident,+ "]" ")" : holQ
 syntax "(" "fmap_as_finite_support_relation" ":=" "[" ident,* "]" ")" : holQualifier
 syntax "(" "fmap_as_finite_support_equalities" ")" : holQualifier
 syntax "(" "fmap_as_finite_support_equality" ")" : holQualifier
+syntax "(" "fmap_as_finite_support_empty" ")" : holQualifier
 syntax "(" "words_as_type_indexed_bitvec" ")" : holQualifier
 syntax "(" "word_dimension_as_width" ":=" ident ")" : holQualifier
 syntax "(" "word_dimensions_as_widths" ":=" "[" ident,* "]" ")" : holQualifier
@@ -435,7 +449,8 @@ private def checkedHolRef (path name : String) (line? : Option Nat := none)
     (fmapAsFiniteSupportUniversals : Array String := #[])
     (totalFunctionInhabitants : Array String := #[])
     (holChoiceInhabitants : Array String := #[])
-    (fmapAsFiniteSupportCrossCarrier : Array String := #[]) : CoreM HolRef := do
+    (fmapAsFiniteSupportCrossCarrier : Array String := #[])
+    (fmapAsFiniteSupportEmpty : Bool := false) : CoreM HolRef := do
   unless (path.startsWith "cakeml/" && path.endsWith ".sml" ||
       -- Pinned upstream HOL submodule; `scripts/check-hol-refs.py` verifies the
       -- gitlink, checkout commit and blob of every cited `HOL/...` file.
@@ -595,6 +610,23 @@ private def checkedHolRef (path name : String) (line? : Option Nat := none)
         !fmapAsFiniteSupportResultObservations.isEmpty || wordsAsTypeIndexedBitvec ||
         wordDimensionAsWidth.isSome || !wordDimensionsAsWidths.isEmpty || realsAsRationalCuts then
       throwError "@[hol]: nested_list_rel_as_mutual cannot combine with other qualifiers"
+  if fmapAsFiniteSupportEmpty &&
+      (!listAsArray.isEmpty || !namesAsString.isEmpty || !namesAsStringBoundary.isEmpty ||
+       !fmapAsFiniteSupport.isEmpty || fmapAsFiniteSupportResult ||
+       !fmapAsFiniteSupportFunction.isEmpty || !fmapAsFiniteSupportTuple.isEmpty ||
+       !fmapAsFiniteSupportHeterogeneousFunction.isEmpty ||
+       !fmapAsFiniteSupportParameters.isEmpty ||
+       !fmapAsFiniteSupportExistentials.isEmpty || !fmapAsFiniteSupportRelation.isEmpty ||
+       fmapAsFiniteSupportEqualities || fmapAsFiniteSupportEquality ||
+       !fmapAsFiniteSupportResultObservations.isEmpty ||
+       fmapAsFiniteSupportParameterObservations ||
+       !fmapAsFiniteSupportParameterPredicateDomain.isEmpty ||
+       !fmapAsFiniteSupportUniversals.isEmpty || !nestedListRelAsMutual.isEmpty ||
+       wordsAsTypeIndexedBitvec || wordDimensionAsWidth.isSome ||
+       !wordDimensionsAsWidths.isEmpty || realsAsRationalCuts ||
+       !holChoiceInhabitants.isEmpty) then
+    throwError "@[hol]: fmap_as_finite_support_empty is mutually exclusive with \
+      other representation qualifiers"
   if totalFunctionInhabitants.toList.eraseDups.length != totalFunctionInhabitants.size then
     throwError "@[hol]: total_function_inhabitants binders must be distinct"
   if holChoiceInhabitants.toList.eraseDups.length != holChoiceInhabitants.size then
@@ -615,6 +647,7 @@ private def checkedHolRef (path name : String) (line? : Option Nat := none)
     totalFunctionInhabitants := totalFunctionInhabitants,
     holChoiceInhabitants := holChoiceInhabitants,
     fmapAsFiniteSupportCrossCarrier := fmapAsFiniteSupportCrossCarrier,
+    fmapAsFiniteSupportEmpty := fmapAsFiniteSupportEmpty,
     path, name, line?, listAsArray, namesAsString, namesAsStringBoundary,
     fmapAsFiniteSupport, fmapAsFiniteSupportResult, fmapAsFiniteSupportFunction,
     fmapAsFiniteSupportHeterogeneousFunction, fmapAsFiniteSupportParameters,
@@ -688,6 +721,8 @@ private def parseHolQualifier (stx : Syntax) : CoreM (String × Array String × 
       pure ("fmap_as_finite_support_equalities", #[], true, #[])
   | `(holQualifier| (fmap_as_finite_support_equality)) =>
       pure ("fmap_as_finite_support_equality", #[], true, #[])
+  | `(holQualifier| (fmap_as_finite_support_empty)) =>
+      pure ("fmap_as_finite_support_empty", #[], true, #[])
   | `(holQualifier| (words_as_type_indexed_bitvec)) =>
       pure ("words_as_type_indexed_bitvec", #[], true, #[])
   | `(holQualifier| (word_dimension_as_width := $width:ident)) =>
@@ -758,6 +793,7 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
     let mut fmapAsFiniteSupportRelation : Array (String × String) := #[]
     let mut fmapAsFiniteSupportEqualities : Bool := false
     let mut fmapAsFiniteSupportEquality : Bool := false
+    let mut fmapAsFiniteSupportEmpty : Bool := false
     let mut wordsAsTypeIndexedBitvec : Bool := false
     let mut wordDimensionAsWidth : Option String := none
     let mut wordDimensionsAsWidths : Array String := #[]
@@ -830,6 +866,10 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
         if fmapAsFiniteSupportEquality then
           throwError "@[hol]: fmap_as_finite_support_equality may appear only once"
         fmapAsFiniteSupportEquality := true
+      else if kind == "fmap_as_finite_support_empty" then
+        if fmapAsFiniteSupportEmpty then
+          throwError "@[hol]: fmap_as_finite_support_empty may appear only once"
+        fmapAsFiniteSupportEmpty := true
       else if kind == "words_as_type_indexed_bitvec" then wordsAsTypeIndexedBitvec := isResult
       else if kind == "word_dimension_as_width" then
         if wordDimensionAsWidth.isSome then
@@ -904,7 +944,7 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
       fmapAsFiniteSupportResultObservations wordDimensionsAsWidths
       fmapAsFiniteSupportTuple nestedListRelAsMutual parameterObservations
       predicateDomain universalMaps totalFunctionInhabitants holChoiceInhabitants
-      crossCarrier
+      crossCarrier fmapAsFiniteSupportEmpty
     let ref := { ref with fmapAsFiniteSupportParameterTupleResult := generaliseMapQualifier }
     let ref := { ref with fmapAsFiniteSupportParameterTupleObservations := generaliseLengthQualifier }
     let ref := { ref with fmapAsFiniteSupportConjunctUniversals := conjunctUniversals }
@@ -1633,6 +1673,8 @@ private def HolRef.qualifierSuffix (ref : HolRef) : String :=
     " (fmap_as_finite_support_equalities)" else ""
   let fmapAsFiniteSupportEquality := if ref.fmapAsFiniteSupportEquality then
     " (fmap_as_finite_support_equality)" else ""
+  let fmapAsFiniteSupportEmpty := if ref.fmapAsFiniteSupportEmpty then
+    " (fmap_as_finite_support_empty)" else ""
   let wordsAsTypeIndexedBitvec := if ref.wordsAsTypeIndexedBitvec then
     " (words_as_type_indexed_bitvec)" else ""
   let wordDimensionAsWidth := ref.wordDimensionAsWidth.map
@@ -1674,6 +1716,7 @@ private def HolRef.qualifierSuffix (ref : HolRef) : String :=
     fmapAsFiniteSupportParameters ++ predicateDomain ++ universalMaps ++
     fmapAsFiniteSupportExistentials ++ fmapAsFiniteSupportRelation ++
     fmapAsFiniteSupportEqualities ++ fmapAsFiniteSupportEquality ++
+    fmapAsFiniteSupportEmpty ++
     wordsAsTypeIndexedBitvec ++ wordDimensionAsWidth ++ wordDimensionsAsWidths ++
     realsAsRationalCuts ++ totalFunctionInhabitants ++ nested ++ existentialInhabitants ++
     gcLemmaInhabitants ++ newRefInhabitants ++ word64Inhabitants ++ unusedInhabitants ++

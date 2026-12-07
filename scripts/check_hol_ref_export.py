@@ -78,6 +78,7 @@ ALLOWED_QUALIFIERS = {
     "fmap_as_finite_support_existentials",
     "fmap_as_finite_support_relation", "fmap_as_finite_support_equalities",
     "fmap_as_finite_support_equality",
+    "fmap_as_finite_support_empty",
     "words_as_type_indexed_bitvec",
     "word_dimension_as_width", "word_dimensions_as_widths",
     "reals_as_rational_cuts",
@@ -93,7 +94,8 @@ ALLOWED_QUALIFIERS = {
 }
 BOOLEAN_QUALIFIERS = {
     "fmap_as_finite_support_result", "fmap_as_finite_support_equalities",
-    "fmap_as_finite_support_equality", "words_as_type_indexed_bitvec",
+    "fmap_as_finite_support_equality", "fmap_as_finite_support_empty",
+    "words_as_type_indexed_bitvec",
     "reals_as_rational_cuts",
     "fmap_as_finite_support_parameter_observations",
 }

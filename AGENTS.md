@@ -539,6 +539,26 @@ Record the named parameters in the reviewed manifest, with the matching
 `reviewed_fmap_as_finite_support_parameters` status (or its supported combined
 status).
 
+**Qualify a constant empty finite-map carrier.** Use
+`(fmap_as_finite_support_empty)` when a tagged declaration states its map as
+HOL's constant `FEMPTY` (a bare constant empty `|->` map), which Lean renders
+with the reviewed constant `HolFiniteMapExact.empty`. The qualifier covers only
+that constant occurrence: the tagged declaration's own signature must mention
+`HolFiniteMapExact.empty`, and no `HolFiniteMapExact` binder may appear (a named
+input map needs `fmap_as_finite_support_parameters`, and a map-valued result
+needs `fmap_as_finite_support_result`). It cannot combine with any other
+representation qualifier except `total_function_inhabitants`, whose instances
+may still render HOL's total functions inside the same statement. The module
+must contain a checked `holFmapAsFiniteSupportEmptyWitness_<declaration>` whose
+statement is an unconditional equality applying `.lookup` to
+`HolFiniteMapExact.empty` on one side and relating it to the raw constant-`none`
+map on the other, without mentioning the tagged declaration. The reference
+checker verifies carrier and witness shape and Lake checks the proof; neither
+establishes HOL correspondence. The qualifier is a representation statement
+only: it authorizes no changed quantifiers, hypotheses, conclusions, side
+conditions, or word-model differences, and the manifest uses status
+`reviewed_fmap_as_finite_support_empty` after source comparison.
+
 **Qualify map parameters and existential map results together.** Use both
 `(fmap_as_finite_support_parameters := [binder, ...])` and
 `(fmap_as_finite_support_existentials := [binder, ...])` when a declaration

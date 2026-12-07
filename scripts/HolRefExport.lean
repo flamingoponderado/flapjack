@@ -494,6 +494,8 @@ elab "#emit_hol_ref_export" : command => do
           ("words_as_type_indexed_bitvec", toJson ref.wordsAsTypeIndexedBitvec)]
         if ref.fmapAsFiniteSupportEquality then
           qualifiers := qualifiers ++ [("fmap_as_finite_support_equality", toJson true)]
+        if ref.fmapAsFiniteSupportEmpty then
+          qualifiers := qualifiers ++ [("fmap_as_finite_support_empty", toJson true)]
         if ref.fmapAsFiniteSupportParameterObservations then
           qualifiers := qualifiers ++ [("fmap_as_finite_support_parameter_observations", toJson true)]
         if !ref.fmapAsFiniteSupportParameterPredicateDomain.isEmpty then

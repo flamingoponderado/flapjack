@@ -363,6 +363,14 @@ class HolRefExportTest(unittest.TestCase):
             {},
         )
 
+    def test_fmap_as_finite_support_empty_qualifier_must_match(self):
+        self.check_qualifier(
+            "reviewed_fmap_as_finite_support_empty",
+            {"fmap_as_finite_support_empty": True},
+            {"fmap_as_finite_support_empty": True},
+            {},
+        )
+
     def test_fmap_as_finite_support_parameters_qualifier_must_match(self):
         self.check_qualifier(
             "reviewed_fmap_as_finite_support_parameters",

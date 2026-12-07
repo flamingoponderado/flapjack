@@ -457,17 +457,26 @@ theorem noOverlapFlookupDistinctExactHOL {α β γ : Type} [DecidableEq γ]
   intro value hxmem hymem
   exact hxy (hno.2 x y a b xs ys ⟨hx, hy, fun hdisj => hdisj value hxmem hymem⟩)
 
-/-- Exact statement of HOL `pan_commonProps$not_mem_fst_zip_flookup_empty`
-    (`pan_commonPropsScript.sml:575-583`), over the canonical carrier but
-    deliberately untagged.  The typed capture gives
+/-- Canonical constant-empty-carrier witness for the exact
+    `not_mem_fst_zip_flookup_empty` statement: the reviewed canonical empty map
+    looks up nothing, matching HOL's constant `FEMPTY`. -/
+theorem holFmapAsFiniteSupportEmptyWitness_notMemFstZipFlookupEmptyExactHOL
+    {α β : Type} :
+    (HolFiniteMapExact.empty : HolFiniteMapExact α β).lookup =
+      (fun _ => (none : Option β)) := by
+  funext key
+  rfl
+
+/-- Exact port of HOL `pan_commonProps$not_mem_fst_zip_flookup_empty`
+    (`pan_commonPropsScript.sml:575-583`) over the reviewed constant
+    `HolFiniteMapExact.empty` carrier.  The typed capture gives
     `∀(xs :α list) (ys :β list) (x :α). ¬MEM x xs ∧ ALL_DISTINCT xs ∧
     LENGTH xs = LENGTH ys ⇒ FLOOKUP ((FEMPTY :α |-> β) |++ ZIP (xs,ys)) x =
-    (NONE :β option)`.  `FEMPTY` is the *constant* `HolFiniteMapExact.empty`,
-    not an input binder, and the reviewed `fmap_as_finite_support_parameters`
-    qualifier covers only explicitly named `HolFiniteMapExact` parameters, so no
-    existing qualifier records this constant-carrier rendering; the theorem
-    therefore stays untagged until a qualifier for a constant finite-map
-    carrier is reviewed.  `|++` is `updateListEq` and `FLOOKUP` is `.lookup`. -/
+    (NONE :β option)`.  HOL's `FEMPTY` is the *constant* empty map, which the
+    reviewed `fmap_as_finite_support_empty` qualifier records; `|++` is
+    `updateListEq` and `FLOOKUP` is `.lookup`. -/
+@[hol "cakeml/pancake/semantics/pan_commonPropsScript.sml" "not_mem_fst_zip_flookup_empty"
+  (fmap_as_finite_support_empty)]
 theorem notMemFstZipFlookupEmptyExactHOL {α β : Type} [DecidableEq α]
     (xs : List α) (ys : List β) (x : α)
     (h : x ∉ xs ∧ xs.Nodup ∧ xs.length = ys.length) :
@@ -666,17 +675,28 @@ theorem mapSomeTheMapExactHOL {α β : Type} [Nonempty β]
           rw [hx]
           rfl
 
-/-- Exact statement of HOL `pan_commonProps$fm_empty_zip_flookup_el`
-    (`pan_commonPropsScript.sml:479-508`), over the canonical carrier but
-    deliberately untagged: HOL's `FEMPTY` is the constant
-    `HolFiniteMapExact.empty`, which no reviewed qualifier covers.  The typed
-    capture gives `∀(xs :α list) (ys :β list) (zs :γ list) (n :num) (x :α).
+/-- Canonical constant-empty-carrier witness for the exact
+    `fm_empty_zip_flookup_el` statement. -/
+theorem holFmapAsFiniteSupportEmptyWitness_fmEmptyZipFlookupElExactHOL
+    {α β γ : Type} :
+    (HolFiniteMapExact.empty : HolFiniteMapExact α (β × γ)).lookup =
+      (fun _ => (none : Option (β × γ))) := by
+  funext key
+  rfl
+
+/-- Exact port of HOL `pan_commonProps$fm_empty_zip_flookup_el`
+    (`pan_commonPropsScript.sml:479-508`) over the reviewed constant
+    `HolFiniteMapExact.empty` carrier.  The typed capture gives
+    `∀(xs :α list) (ys :β list) (zs :γ list) (n :num) (x :α).
     ALL_DISTINCT xs ∧ LENGTH xs = LENGTH ys ∧ LENGTH ys = LENGTH zs ∧
     n < LENGTH xs ∧ xs❲n❳ = x ⇒ FLOOKUP ((FEMPTY :α |-> β # γ) |++
-    ZIP (xs,ZIP (ys,zs))) x = SOME (ys❲n❳,zs❲n❳)`.  `|++` is `updateListEq`
-    and `FLOOKUP` is `.lookup`; the premise and conclusion `EL` are the reviewed
-    total `holEl` (hence `Nonempty α`), as for the other premise-internal EL
-    renderings. -/
+    ZIP (xs,ZIP (ys,zs))) x = SOME (ys❲n❳,zs❲n❳)`.  `FEMPTY` is the constant
+    empty map, recorded by `fmap_as_finite_support_empty`; `|++` is
+    `updateListEq` and `FLOOKUP` is `.lookup`.  The premise and conclusion
+    `EL` are the reviewed total `holEl`, whose `Nonempty` instances record that
+    every HOL type is inhabited (`total_function_inhabitants`). -/
+@[hol "cakeml/pancake/semantics/pan_commonPropsScript.sml" "fm_empty_zip_flookup_el"
+  (fmap_as_finite_support_empty) (total_function_inhabitants := [α, β, γ])]
 theorem fmEmptyZipFlookupElExactHOL {α β γ : Type} [DecidableEq α] [Nonempty α]
     [Nonempty β] [Nonempty γ]
     (xs : List α) (ys : List β) (zs : List γ) (n : Nat) (x : α)
@@ -701,16 +721,27 @@ theorem fmEmptyZipFlookupElExactHOL {α β γ : Type} [DecidableEq α] [Nonempty
   exact FLOOKUP_FUPDATE_LIST_HOL_zip_zip
     (HolFiniteMapExact.empty : HolFiniteMapExact α (β × γ)).lookup xs ys zs hd h1 h2 n hn
 
-/-- Exact statement of HOL `pan_commonProps$fupdate_flookup_zip_elim`
-    (`pan_commonPropsScript.sml:546-573`), over the canonical carrier but
-    deliberately untagged because both sides use the constant
-    `HolFiniteMapExact.empty`, which no reviewed qualifier covers.  The typed
-    capture gives `∀(xs :α list) (ys :β list) (zs :α list) (as :β list)
+/-- Canonical constant-empty-carrier witness for the exact
+    `fupdate_flookup_zip_elim` statement. -/
+theorem holFmapAsFiniteSupportEmptyWitness_fupdateFlookupZipElimExactHOL
+    {α β : Type} :
+    (HolFiniteMapExact.empty : HolFiniteMapExact α β).lookup =
+      (fun _ => (none : Option β)) := by
+  funext key
+  rfl
+
+/-- Exact port of HOL `pan_commonProps$fupdate_flookup_zip_elim`
+    (`pan_commonPropsScript.sml:546-573`) over the reviewed constant
+    `HolFiniteMapExact.empty` carrier.  The typed capture gives
+    `∀(xs :α list) (ys :β list) (zs :α list) (as :β list)
     (x :α). FLOOKUP ((FEMPTY :α |-> β) |++ ZIP (xs,ys)) x = NONE ∧
     LENGTH zs = LENGTH as ∧ LENGTH xs = LENGTH ys ∧ ALL_DISTINCT xs ⇒
     FLOOKUP ((FEMPTY :α |-> β) |++ ZIP (xs,ys) |++ ZIP (zs,as)) x =
-    FLOOKUP ((FEMPTY :α |-> β) |++ ZIP (zs,as)) x`.  `|++` is `updateListEq`
-    and `FLOOKUP` is `.lookup`. -/
+    FLOOKUP ((FEMPTY :α |-> β) |++ ZIP (zs,as)) x`.  Both sides use the constant
+    empty map, recorded by `fmap_as_finite_support_empty`; `|++` is
+    `updateListEq` and `FLOOKUP` is `.lookup`. -/
+@[hol "cakeml/pancake/semantics/pan_commonPropsScript.sml" "fupdate_flookup_zip_elim"
+  (fmap_as_finite_support_empty)]
 theorem fupdateFlookupZipElimExactHOL {α β : Type} [DecidableEq α]
     (xs : List α) (ys : List β) (zs : List α) (as : List β) (x : α)
     (h : ((HolFiniteMapExact.empty : HolFiniteMapExact α β).updateListEq

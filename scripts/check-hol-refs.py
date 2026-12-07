@@ -370,6 +370,9 @@ FMAP_AS_FINITE_SUPPORT_EQUALITIES_RE = re.compile(
 FMAP_AS_FINITE_SUPPORT_EQUALITY_RE = re.compile(
     r'\(\s*fmap_as_finite_support_equality\s*\)'
 )
+FMAP_AS_FINITE_SUPPORT_EMPTY_RE = re.compile(
+    r'\(\s*fmap_as_finite_support_empty\s*\)'
+)
 WORDS_AS_TYPE_INDEXED_BITVEC_RE = re.compile(
     r'\(\s*words_as_type_indexed_bitvec\s*\)'
 )
@@ -630,6 +633,7 @@ def hol_attribute_sites(lines: list[str], *, include_fmap_existentials: bool = F
                         include_fmap_heterogeneous_function: bool = False,
                         include_reals_as_rational_cuts: bool = False,
                         include_fmap_as_finite_support_equality: bool = False,
+                        include_fmap_as_finite_support_empty: bool = False,
                         include_result_observations: bool = False,
                         include_word_dimensions_widths: bool = False,
                         include_fmap_tuple: bool = False,
@@ -876,6 +880,8 @@ def hol_attribute_sites(lines: list[str], *, include_fmap_existentials: bool = F
                             field.strip() for field in matches[0].group(3).split(",")
                             if field.strip())
                     site += (entry,)
+                if include_fmap_as_finite_support_empty:
+                    site += (bool(FMAP_AS_FINITE_SUPPORT_EMPTY_RE.search(attribute)),)
                 yield site
         start = None
         chunks = []
@@ -4660,6 +4666,129 @@ def fmap_as_finite_support_equality_errors(
     return errors
 
 
+def fmap_as_finite_support_empty_witness_name(decl_name: str) -> str:
+    return f"holFmapAsFiniteSupportEmptyWitness_{decl_name}"
+
+
+def fmap_as_finite_support_empty_errors(
+    lines: list[str], module: str,
+    declaration_text: str, decl_name: str,
+) -> list[str]:
+    """Validate a declaration that uses the constant empty finite map.
+
+    HOL declarations such as the `pan_commonProps` zip/lookup lemmas state their
+    maps as the constant `FEMPTY`. Lean renders that constant with the reviewed
+    canonical `HolFiniteMapExact.empty`, which no binder-based qualifier covers
+    because there is no input parameter to witness. This qualifier records only
+    that constant carrier:
+
+    - the tagged declaration's own signature must mention
+      `HolFiniteMapExact.empty`;
+    - no `HolFiniteMapExact` *binder* may appear in the signature (a named input
+      map needs `fmap_as_finite_support_parameters`, a map-valued result needs
+      `fmap_as_finite_support_result`), so the qualifier cannot silently cover
+      an unrelated map;
+    - a same-module checked witness
+      `holFmapAsFiniteSupportEmptyWitness_<decl>` must state the unconditional
+      lookup-level correspondence of the canonical empty carrier to the raw
+      constant-`none` map, and must not mention the tagged declaration.
+
+    The checks are syntactic: they do not prove that the Lean witness
+    corresponds to HOL `FEMPTY`, so source review must compare the declaration
+    and the witness. Passing this gate is not a proof of the correspondence.
+    """
+    errors: list[str] = []
+    if "HolFiniteMapExact.empty" not in declaration_text:
+        errors.append(
+            "fmap_as_finite_support_empty requires the tagged declaration's own "
+            "signature to use the reviewed constant `HolFiniteMapExact.empty`"
+        )
+    binder = re.compile(
+        r"[({]\s*[A-Za-z_][A-Za-z0-9_']*\s*:\s*(?:Flapjack\.)?HolFiniteMapExact\b"
+    )
+    if binder.search(declaration_text) is not None:
+        errors.append(
+            "fmap_as_finite_support_empty must not cover a named "
+            "HolFiniteMapExact binder; use the parameter or result qualifier"
+        )
+    witness = fmap_as_finite_support_empty_witness_name(decl_name)
+    source = strip_lean_comments("\n".join(lines))
+    statements = _statements_of_declaration(source, witness)
+    if not statements:
+        errors.append(
+            "fmap_as_finite_support_empty requires same-module canonical "
+            f"witness `{witness}`"
+        )
+        return errors
+    if _witness_has_ambient_context(source, witness):
+        errors.append(
+            f"witness `{witness}` requires self-contained binders; active "
+            "ambient variable/include/omit commands can introduce inherited "
+            "proof premises"
+        )
+    for statement in statements:
+        if identifier_token_occurs(statement, decl_name):
+            errors.append(
+                f"witness `{witness}` mentions the tagged declaration "
+                f"`{decl_name}`; an ignored-proof witness is rejected"
+            )
+            continue
+        colon = _last_top_level_colon(statement)
+        conclusion = statement[colon + 1:] if colon >= 0 else statement
+        segments: list[str] = []
+        rest = conclusion
+        while True:
+            split = _split_top_level(rest, ("\u2192", "->"))
+            if split is None:
+                segments.append(rest)
+                break
+            segments.append(split[0])
+            rest = split[1]
+        premises, final = segments[:-1], segments[-1]
+        binder_zone = statement[:colon] if colon >= 0 else ""
+        if premises:
+            errors.append(
+                f"witness `{witness}` must be unconditional; it introduces an "
+                "arrow premise"
+            )
+            continue
+        if any(_is_proof_premise_type(type_text)
+               for type_text in _binder_types(binder_zone)):
+            errors.append(
+                f"witness `{witness}` must be unconditional; a binder is a proof "
+                "premise, not typed data"
+            )
+            continue
+        sides = _split_top_level(_strip_outer_parens(final), ("=",))
+        if sides is None:
+            errors.append(
+                f"witness `{witness}` must state a lookup equality of the "
+                "canonical empty carrier"
+            )
+            continue
+        left, right = sides
+        if _strip_outer_parens(left) == _strip_outer_parens(right):
+            errors.append(
+                f"witness `{witness}` is a self-equality; it must relate the "
+                "canonical empty carrier to the raw constant-`none` map"
+            )
+            continue
+        empty_side = None
+        raw_side = None
+        for side in (left, right):
+            if "HolFiniteMapExact.empty" in side and ".lookup" in side:
+                empty_side = side
+            elif "none" in side:
+                raw_side = side
+        if empty_side is None or raw_side is None:
+            errors.append(
+                f"witness `{witness}` must apply `.lookup` to "
+                "`HolFiniteMapExact.empty` on one side and relate it to the raw "
+                "constant-`none` map on the other"
+            )
+    return errors
+
+
 def has_list_array_witness(lines: list[str], field: str) -> bool:
     """Require a same-module, kernel-checked representation theorem for a field.
 
@@ -7095,13 +7224,14 @@ def main(argv: list[str]) -> int:
              infer_subst_submap, total_function_inhabitants, hol_existential_inhabitants,
              gc_lemma_existential_inhabitants, new_ref_existential_inhabitants,
              write_word64_existential_inhabitants, hol_unused_existential_inhabitants,
-             hol_choice_inhabitants, fmap_cross_carrier) in hol_attribute_sites(
+             hol_choice_inhabitants, fmap_cross_carrier, fmap_empty) in hol_attribute_sites(
                 lines, include_fmap_existentials=True,
                 include_word_dimension_width=True,
                 include_fmap_function=True,
                 include_fmap_heterogeneous_function=True,
                 include_reals_as_rational_cuts=True,
                 include_fmap_as_finite_support_equality=True,
+                include_fmap_as_finite_support_empty=True,
                 include_result_observations=True,
                 include_word_dimensions_widths=True,
                 include_fmap_tuple=True,
@@ -7612,6 +7742,32 @@ def main(argv: list[str]) -> int:
                 errors.extend(
                     f"{where}: {error}"
                     for error in fmap_as_finite_support_equality_errors(
+                        lines, rel, tagged_declaration_text(lines, number), lean_decl
+                    )
+                )
+            if fmap_empty:
+                if (list_fields or names_fields or boundary_fields or fmap_fields
+                        or fmap_result or fmap_function_positions or fmap_tuple
+                        or fmap_heterogeneous_function_positions or fmap_parameters
+                        or fmap_existentials or fmap_relation or fmap_equalities
+                        or fmap_equality or result_observations or words_bitvec
+                        or dimension_width is not None or dimension_widths
+                        or reals_cuts or nested_list_rel or predicate_domain
+                        or fmap_universals or generalise_map or generalise_length
+                        or infer_subst_submap
+                        or hol_existential_inhabitants
+                        or gc_lemma_existential_inhabitants
+                        or new_ref_existential_inhabitants
+                        or write_word64_existential_inhabitants
+                        or hol_unused_existential_inhabitants
+                        or hol_choice_inhabitants or fmap_cross_carrier):
+                    errors.append(
+                        f"{where}: fmap_as_finite_support_empty is mutually "
+                        "exclusive with other representation qualifiers"
+                    )
+                errors.extend(
+                    f"{where}: {error}"
+                    for error in fmap_as_finite_support_empty_errors(
                         lines, rel, tagged_declaration_text(lines, number), lean_decl
                     )
                 )

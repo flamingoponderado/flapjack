@@ -5301,6 +5301,117 @@ class FmapCrossCarrierEscapeTest(unittest.TestCase):
         self.assertEqual(site[-1], ("State", "BviState", "refs", "code"))
 
 
+class FmapEmptyQualifierTest(unittest.TestCase):
+    """Constant empty finite-map carrier qualifier shape checks."""
+
+    SITES_FLAG = dict(include_fmap_as_finite_support_empty=True)
+
+    def test_qualifier_site_flag(self):
+        sites = list(SITES(
+            ['@[hol "cakeml/pancake/semantics/pan_commonPropsScript.sml" "fm_empty_zip_flookup_el"',
+             '  (fmap_as_finite_support_empty)]'],
+            **self.SITES_FLAG,
+        ))
+        self.assertEqual(len(sites), 1)
+        self.assertEqual(sites[0][-1], True)
+
+    def test_accepts_constant_carrier_with_witness(self):
+        declaration = (
+            "theorem fmEmptyZipFlookupElExactHOL {\u03b1 \u03b2 : Type} (xs : List \u03b1) :\n"
+            "    ((HolFiniteMapExact.empty : HolFiniteMapExact \u03b1 \u03b2).updateListEq xs).lookup 0 =\n"
+            "      none"
+        )
+        lines = [
+            declaration + " := by rfl",
+            "",
+            "theorem holFmapAsFiniteSupportEmptyWitness_fmEmptyZipFlookupElExactHOL",
+            "    {\u03b1 \u03b2 : Type} :",
+            "    (HolFiniteMapExact.empty : HolFiniteMapExact \u03b1 \u03b2).lookup =",
+            "      (fun _ => (none : Option \u03b2)) := by",
+            "  funext key",
+            "  rfl",
+        ]
+        errors = CHECKER["fmap_as_finite_support_empty_errors"](
+            lines, "Example.lean", declaration, "fmEmptyZipFlookupElExactHOL")
+        self.assertEqual(errors, [])
+
+    def test_rejects_missing_witness(self):
+        declaration = (
+            "theorem t :\n"
+            "    (HolFiniteMapExact.empty : HolFiniteMapExact Nat Nat).lookup 0 = none"
+        )
+        lines = [declaration + " := by rfl"]
+        errors = CHECKER["fmap_as_finite_support_empty_errors"](
+            lines, "Example.lean", declaration, "t")
+        self.assertTrue(
+            any("requires same-module canonical" in e for e in errors), errors)
+
+    def test_rejects_named_map_binder(self):
+        declaration = (
+            "theorem t (f : HolFiniteMapExact Nat Nat) :\n"
+            "    HolFiniteMapExact.empty = f"
+        )
+        lines = [
+            declaration + " := by rfl",
+            "theorem holFmapAsFiniteSupportEmptyWitness_t :",
+            "    (HolFiniteMapExact.empty : HolFiniteMapExact Nat Nat).lookup =",
+            "      (fun _ => (none : Option Nat)) := by",
+            "  funext key",
+            "  rfl",
+        ]
+        errors = CHECKER["fmap_as_finite_support_empty_errors"](
+            lines, "Example.lean", declaration, "t")
+        self.assertTrue(
+            any("must not cover a named" in e for e in errors), errors)
+
+    def test_rejects_missing_empty_constant(self):
+        declaration = "theorem t :\n    (a : HolFiniteMapExact Nat Nat).lookup 0 = none"
+        lines = [
+            declaration + " := by rfl",
+            "theorem holFmapAsFiniteSupportEmptyWitness_t :",
+            "    (HolFiniteMapExact.empty : HolFiniteMapExact Nat Nat).lookup =",
+            "      (fun _ => (none : Option Nat)) := by",
+            "  funext key",
+            "  rfl",
+        ]
+        errors = CHECKER["fmap_as_finite_support_empty_errors"](
+            lines, "Example.lean", declaration, "t")
+        self.assertTrue(
+            any("own signature to use the reviewed constant" in e for e in errors), errors)
+
+    def test_rejects_self_equality_witness(self):
+        declaration = (
+            "theorem t :\n"
+            "    (HolFiniteMapExact.empty : HolFiniteMapExact Nat Nat).lookup 0 = none"
+        )
+        lines = [
+            declaration + " := by rfl",
+            "theorem holFmapAsFiniteSupportEmptyWitness_t :",
+            "    (HolFiniteMapExact.empty : HolFiniteMapExact Nat Nat).lookup =",
+            "      (HolFiniteMapExact.empty : HolFiniteMapExact Nat Nat).lookup := by",
+            "  rfl",
+        ]
+        errors = CHECKER["fmap_as_finite_support_empty_errors"](
+            lines, "Example.lean", declaration, "t")
+        self.assertTrue(any("self-equality" in e for e in errors), errors)
+
+    def test_rejects_witness_without_lookup_on_empty(self):
+        declaration = (
+            "theorem t :\n"
+            "    (HolFiniteMapExact.empty : HolFiniteMapExact Nat Nat).lookup 0 = none"
+        )
+        lines = [
+            declaration + " := by rfl",
+            "theorem holFmapAsFiniteSupportEmptyWitness_t :",
+            "    (HolFiniteMapExact.empty : HolFiniteMapExact Nat Nat) =",
+            "      (fun _ => (none : Option Nat)) := by",
+            "  rfl",
+        ]
+        errors = CHECKER["fmap_as_finite_support_empty_errors"](
+            lines, "Example.lean", declaration, "t")
+        self.assertTrue(any("apply `.lookup`" in e for e in errors), errors)
+
+
 class CrossCarrierSiteTest(unittest.TestCase):
     def test_reviewed_conversion_sites_are_the_expected_declarations(self):
         sites = CHECKER["CROSS_CARRIER_SITES"]
