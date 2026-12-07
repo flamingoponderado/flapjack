@@ -20342,6 +20342,14 @@
     "statement_status": "reviewed_exact",
     "reviewer": "Compared sv_rel_trans_typed in semantic_primitives_props_local_typed_probe.out: the transitive hypothesis keeps its conjunctive premise as one hypothesis, and the conclusion keeps three independently quantified store entries with the conjunctive premise split into the two related hypotheses; the thunk arm also needs the mode equality to be transitive."
   },
+  {
+    "hol_path": "cakeml/semantics/proofs/semanticPrimitivesPropsScript.sml",
+    "hol_name": "sv_rel_O",
+    "lean_path": "Flapjack/SemanticPrimitivesProps/StoreRelation.lean",
+    "lean_name": "storeValueRel_comp",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with the typed capture sv_rel_O_typed (scripts/hol-probes/semantic_primitives_props_typed_probe.out): ∀(R1 :α -> β -> bool) (R2 :γ -> α -> bool). sv_rel (R1 ∘ᵣ R2) = sv_rel R1 ∘ᵣ sv_rel R2. Lean keeps the three independent type variables α, β and γ (R1 : α → B → Prop, R2 : C → A → Prop), the binder order R1, R2, and renders HOL's Boolean relations as Prop and the infix composition ∘ᵣ as the reviewed relComp (tagged O_DEF), so both sides are functions StoreValue C → StoreValue B → Prop. The proof splits the two entries and eliminates the intermediate entry in each of the sixteen constructor pairs, and proves the array case with an explicit Forall₂ induction in each direction; that explicit case split makes it about 12x its 5-line HOL script (HOL's srw_tac with sv_rel_cases, O_DEF and LIST_REL_O collapses everything), noted beside the declaration. No other statement difference."
+  },
 {
     "hol_path": "cakeml/semantics/proofs/semanticPrimitivesPropsScript.sml",
     "hol_name": "with_same_v",

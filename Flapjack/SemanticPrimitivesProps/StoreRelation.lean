@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Misc.List
 public import Flapjack.Misc.ListLookupRel
+public import Flapjack.Misc.Relation
 public import Flapjack.SemanticPrimitivesHOL
 public import Batteries.Data.List.Basic
 
@@ -145,5 +146,90 @@ theorem storeValueRel_trans {A : Type} (R : A → A → Prop)
     | exact forall₂_trans trans xy yz
     | exact ⟨xy.1.trans yz.1, trans _ _ _ ⟨xy.2, yz.2⟩⟩
     | simp_all [storeValueRel]
+
+set_option linter.unusedSimpArgs false in
+/-- Original `sv_rel_O`: composition of the element relation lifts to
+    composition of the store-entry relation. HOL's `srw_tac` with `sv_rel_cases`,
+    `O_DEF` and `LIST_REL_O` collapses every constructor case; Lean splits the
+    two entries, eliminates the intermediate entry in each of the sixteen
+    constructor pairs, and proves the array case with an explicit `Forall₂`
+    induction in each direction (about 12x its 5 lines, disclosed here and in
+    the manifest reviewer note). -/
+@[hol "cakeml/semantics/proofs/semanticPrimitivesPropsScript.sml" "sv_rel_O"]
+theorem storeValueRel_comp {A B C : Type} (R1 : A → B → Prop) (R2 : C → A → Prop) :
+    storeValueRel (relComp R1 R2) = relComp (storeValueRel R1) (storeValueRel R2) := by
+  funext x y
+  simp only [relComp]
+  cases x <;> cases y <;> simp [storeValueRel]
+  all_goals first
+    | (intro z
+       cases z <;> simp [storeValueRel])
+    | skip
+  case refv.refv a b =>
+    constructor
+    · intro h
+      obtain ⟨m, h2, h1⟩ := h
+      exact ⟨.refv m, by simp [storeValueRel, h2], by simp [storeValueRel, h1]⟩
+    · rintro ⟨z, h2, h1⟩
+      cases z with
+      | refv m =>
+        simp only [storeValueRel] at h2 h1
+        exact ⟨m, h2, h1⟩
+      | w8array w => simp [storeValueRel] at h2
+      | varray vs => simp [storeValueRel] at h2
+      | thunk m v => simp [storeValueRel] at h2
+  case w8array.w8array u v =>
+    constructor
+    · intro h
+      exact ⟨.w8array u, by simp [storeValueRel, h], by simp [storeValueRel, h]⟩
+    · rintro ⟨z, h2, h1⟩
+      cases z with
+      | refv m => simp [storeValueRel] at h2
+      | w8array w =>
+        simp only [storeValueRel] at h2 h1
+        rw [h2, h1]
+      | varray vs => simp [storeValueRel] at h2
+      | thunk m v => simp [storeValueRel] at h2
+  case thunk.thunk m a m' c =>
+    constructor
+    · rintro ⟨hm, h⟩
+      obtain ⟨b, h2, h1⟩ := h
+      exact ⟨.thunk m b, by simp [storeValueRel, h2], by simp [storeValueRel, hm, h1]⟩
+    · rintro ⟨z, h2, h1⟩
+      cases z with
+      | refv m0 => simp [storeValueRel] at h2
+      | w8array w => simp [storeValueRel] at h2
+      | varray vs => simp [storeValueRel] at h2
+      | thunk n b =>
+        simp only [storeValueRel] at h2 h1
+        exact ⟨h2.1.trans h1.1, ⟨b, h2.2, h1.2⟩⟩
+  case varray.varray us vs =>
+    constructor
+    · intro h
+      induction h with
+      | nil => exact ⟨.varray [], .nil, .nil⟩
+      | cons hab _ ih =>
+        obtain ⟨m, h2, h1⟩ := hab
+        obtain ⟨z, hz2, hz1⟩ := ih
+        cases z with
+        | refv m0 => simp [storeValueRel] at hz2
+        | w8array w => simp [storeValueRel] at hz2
+        | varray mid => exact ⟨.varray (m :: mid), .cons h2 hz2, .cons h1 hz1⟩
+        | thunk m0 v => simp [storeValueRel] at hz2
+    · rintro ⟨z, h2, h1⟩
+      cases z with
+      | refv m => simp [storeValueRel] at h2
+      | w8array w => simp [storeValueRel] at h2
+      | thunk m v => simp [storeValueRel] at h2
+      | varray mid =>
+        simp only [storeValueRel] at h2 h1
+        induction h2 generalizing vs with
+        | nil =>
+          cases h1
+          exact .nil
+        | cons hab _ ih =>
+          cases h1 with
+          | cons hcd hrest =>
+            exact .cons ⟨_, hab, hcd⟩ (ih _ hrest)
 
 end Flapjack.SemanticPrimitivesProps
