@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Compiler.Backend.WordElim.Proofs.Definitions
 public import Flapjack.Compiler.Backend.WordElim.Proofs.StoreMemory
+public import Flapjack.Compiler.Backend.WordElim.Proofs.Stacks
 public import Flapjack.Compiler.Backend.Semantics.WordSem.Accessors
 public import Flapjack.Compiler.Backend.Semantics.WordSem.Env
 
@@ -318,5 +319,135 @@ theorem wordStateRel_popEnv_NONE {width : Nat} [NeZero width] {C : Type} {F : Ty
   rw [hstack]
   repeat' split
   all_goals simp
+
+/-- Flapjack-only helper: after popping a frame, the collected location set of
+    the popped state stays inside `reachable`, because the frame's two cut sets
+    and the tail are all part of the original stack's location set. -/
+theorem findLocState_popEnv_subset {width : Nat} [NeZero width] {C : Type} {F : Type}
+    (state : WordSemStateFiniteExact width C F) (reachable : NumSet)
+    (hdomain : ∀ x, sptMem x (findLocState state) → sptMem x reachable)
+    (lsz : Option Nat) (e0 e : List (Nat × WordLocW width))
+    (handler : Option (Nat × Nat × Nat)) (rest : List (WordSemStackFrame width))
+    (shape : state.stack = .stackFrame lsz e0 e handler :: rest) (x : Nat)
+    (hmem : sptMem x (findLocState { state with
+      locals := sptUnion (sptFromAList e) (sptFromAList e0), stack := rest,
+      localsSize := lsz })) :
+    sptMem x reachable := by
+  have hstackdom : sptDomainSet (getStack state.stack) ⊆ sptDomainSet reachable := by
+    intro y hy
+    exact hdomain y (by
+      show y ∈ sptDomainSet (findLocState state)
+      rw [domain_findLocState state]
+      exact Or.inl (Or.inr hy))
+  have hframe := getStack_hd_thm state.stack (sptDomainSet reachable) e e0 handler rest lsz
+    ⟨hstackdom, shape⟩
+  have hx : x ∈ sptDomainSet (findLocState { state with
+      locals := sptUnion (sptFromAList e) (sptFromAList e0), stack := rest,
+      localsSize := lsz }) := hmem
+  rw [domain_findLocState] at hx
+  rcases hx with ((hl | hst) | hk) | hm
+  · exact hframe.1 hl
+  · have hst' : x ∈ sptDomainSet (getStore state.store) := hst
+    exact hdomain x (by
+      show x ∈ sptDomainSet (findLocState state)
+      rw [domain_findLocState state]
+      exact Or.inl (Or.inl (Or.inr hst')))
+  · exact hframe.2 hk
+  · have hm' : x ∈ sptDomainSet (getMemory state.memory state.mdomain) := hm
+    exact hdomain x (by
+      show x ∈ sptDomainSet (findLocState state)
+      rw [domain_findLocState state]
+      exact Or.inr hm')
+
+/-- Flapjack-only helper: the state `popEnv` returns when popping the head
+    frame of a stack whose handler is empty. -/
+def popEnvState {width : Nat} [NeZero width] {C : Type} {F : Type}
+    (state : WordSemStateFiniteExact width C F) (lsz : Option Nat)
+    (e0 e : List (Nat × WordLocW width)) (rest : List (WordSemStackFrame width)) :
+    WordSemStateFiniteExact width C F :=
+  { state with
+    locals := sptUnion (sptFromAList e) (sptFromAList e0),
+    stack := rest,
+    localsSize := lsz }
+
+/-- Flapjack-only helper: the state `popEnv` returns when the popped frame
+    installs a handler. -/
+def popEnvStateHandler {width : Nat} [NeZero width] {C : Type} {F : Type}
+    (state : WordSemStateFiniteExact width C F) (lsz : Option Nat)
+    (e0 e : List (Nat × WordLocW width)) (rest : List (WordSemStackFrame width))
+    (n : Nat) : WordSemStateFiniteExact width C F :=
+  { state with
+    locals := sptUnion (sptFromAList e) (sptFromAList e0),
+    stack := rest,
+    localsSize := lsz,
+    handler := n }
+
+/-- Exact HOL `word_state_rel_pop_env` (`word_elimProofScript.sml:808-817`):
+    when `pop_env` succeeds on the first state it succeeds on the second with
+    the same returned fields, and the relation carries over.  HOL binds
+    `reachable s t s1 l1 l2`; `l1`/`l2` are unused vacuous HOL variables of
+    independent types, so they are omitted here (documented in the reviewer
+    note). -/
+@[hol "cakeml/compiler/backend/proofs/word_elimProofScript.sml" "word_state_rel_pop_env"
+  (fmap_as_finite_support := [fpRegs, store]) (words_as_type_indexed_bitvec)]
+theorem wordStateRel_popEnv {width : Nat} [NeZero width] {C : Type} {F : Type}
+    (reachable : NumSet) (s t : WordSemStateFiniteExact width C F)
+    (s1 : WordSemStateFiniteExact width C F) :
+    wordStateRel reachable s t →
+      WordSemStateFiniteExact.popEnv s = some s1 →
+        ∃ t1, WordSemStateFiniteExact.popEnv t = some t1 ∧
+          wordStateRel reachable s1 t1 := by
+  intro hrel hpop
+  rw [wordStateRel] at hrel
+  rcases hrel with ⟨_, hfpRegs, hstore, hstack, hmemory, hmdomain, hshMdomain,
+    hpermute, hcompile, hcompileOracle, hcodeBuffer, hdataBuffer, hgcFun, hhandler,
+    hclock, htermdep, hbe, hffi, _, hstackMax, hstackLimit, hstackSize,
+    hcodeRel, hdomain⟩
+  unfold WordSemStateFiniteExact.popEnv at hpop ⊢
+  rw [hstack]
+  cases hs : s.stack with
+  | nil =>
+      rw [hs] at hpop
+      simp at hpop
+  | cons frame rest =>
+      rw [hs] at hpop
+      cases hf : frame with
+      | stackFrame lsz e0 e handler =>
+          rw [hf] at hpop
+          cases hh : handler with
+          | none =>
+              rw [hh] at hpop
+              simp only [Option.some.injEq] at hpop
+              subst hpop
+              let t1 : WordSemStateFiniteExact width C F := popEnvState t lsz e0 e rest
+              refine ⟨t1, ?_, ?_⟩
+              · rfl
+              · change wordStateRel reachable (popEnvState s lsz e0 e rest) t1
+                rw [wordStateRel]
+                refine ⟨rfl, hfpRegs, hstore, rfl, hmemory, hmdomain, hshMdomain,
+                  hpermute, hcompile, hcompileOracle, hcodeBuffer, hdataBuffer, hgcFun,
+                  hhandler, hclock, htermdep, hbe, hffi, rfl, hstackMax, hstackLimit,
+                  hstackSize, hcodeRel, ?_⟩
+                intro x hx
+                exact findLocState_popEnv_subset s reachable hdomain lsz e0 e handler rest
+                  (by rw [hs, hf]) x hx
+          | some triple =>
+              obtain ⟨n, l1, l2⟩ := triple
+              rw [hh] at hpop
+              simp only [Option.some.injEq] at hpop
+              subst hpop
+              let t1 : WordSemStateFiniteExact width C F :=
+                popEnvStateHandler t lsz e0 e rest n
+              refine ⟨t1, ?_, ?_⟩
+              · rfl
+              · change wordStateRel reachable (popEnvStateHandler s lsz e0 e rest n) t1
+                rw [wordStateRel]
+                refine ⟨rfl, hfpRegs, hstore, rfl, hmemory, hmdomain, hshMdomain,
+                  hpermute, hcompile, hcompileOracle, hcodeBuffer, hdataBuffer, hgcFun,
+                  rfl, hclock, htermdep, hbe, hffi, rfl, hstackMax, hstackLimit,
+                  hstackSize, hcodeRel, ?_⟩
+                intro x hx
+                exact findLocState_popEnv_subset s reachable hdomain lsz e0 e handler rest
+                  (by rw [hs, hf]) x hx
 
 end Flapjack.Compiler.Backend.WordElim
