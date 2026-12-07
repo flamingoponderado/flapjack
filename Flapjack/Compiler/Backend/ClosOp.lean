@@ -240,4 +240,52 @@ def smartOp (trace : BackendCommon.Tra) (op : Op) (xs : List Exp) : Exp :=
 def smartFuel (_fuel : Nat) (trace : BackendCommon.Tra) (op : Op) (xs : List Exp) : Option Exp :=
   some (smartOp trace op xs)
 
+/-- Original `cons_measure_def` (`clos_opScript.sml:256`): the size of the
+constructor tree rooted at an expression.  HOL writes the definition as a
+`PMATCH` on `dest_Op dest_Cons x`; Lean states the equivalent constructor
+pattern (`dest_Op dest_Cons x = SOME (t, xs)` holds exactly for
+`x = Op _ (BlockOp (Cons t)) xs`), and `consMeasure_cons_form` proves the
+captured `PMATCH` equation verbatim. -/
+@[hol "cakeml/compiler/backend/clos_opScript.sml" "cons_measure_def"]
+def consMeasure (e : Exp) : Nat :=
+  match e with
+  | .op _ (.blockOp (.cons _)) xs => (xs.map consMeasure).sum + xs.length + 1
+  | _ => 0
+termination_by sizeOf e
+decreasing_by
+  all_goals simp_wf
+  all_goals (have := List.sizeOf_lt_of_mem (by assumption))
+  all_goals omega
+
+/-- Flapjack helper (no HOL counterpart): the defining equation of
+`cons_measure_def` written in HOL's `PMATCH` form. -/
+theorem consMeasure_cons_form (x : Exp) :
+    consMeasure x = match cons x with
+      | none => 0
+      | some (_, xs) => (xs.map consMeasure).sum + xs.length + 1 := by
+  cases x with
+  | op tra op args =>
+    cases op with
+    | blockOp b =>
+      cases b with
+      | cons tag => simp [cons, destOp, destCons, consMeasure]
+      | _ => simp [cons, destOp, destCons, consMeasure]
+    | _ => simp [cons, destOp, destCons, consMeasure]
+  | _ => simp [cons, destOp, consMeasure]
+
+/-- Original `cons_measure_lemma` (`clos_opScript.sml:270`): the three clauses
+HOL uses in the `eq_pure_list` termination proof, with its five free variables
+`x`, `t`, `xs`, `y`, `i` bound in first-occurrence order. -/
+@[hol "cakeml/compiler/backend/clos_opScript.sml" "cons_measure_lemma"]
+theorem cons_measure_lemma (x : Exp) (t : Nat) (xs : List Exp) (y : Exp) (i : Nat) :
+    (cons x = some (t, xs) → consMeasure x = (xs.map consMeasure).sum + xs.length + 1) ∧
+    (cons x = none → consMeasure x = 0) ∧
+    consMeasure (.op .none (.blockOp (.elemAt i)) [y]) = 0 := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro h
+    rw [consMeasure_cons_form, h]
+  · intro h
+    rw [consMeasure_cons_form, h]
+  · simp [consMeasure]
+
 end Flapjack.Compiler.Backend.ClosOp

@@ -34,3 +34,5 @@ val _ = show "eq_any_typed" clos_opTheory.eq_any_def;
 val _ = show "eq_op_typed" clos_opTheory.eq_op_def;
 val _ = show "smart_prime_typed" clos_opTheory.SmartOp'_def;
 val _ = show "smart_typed" clos_opTheory.SmartOp_def;
+val _ = show "cons_measure_typed" clos_opTheory.cons_measure_def;
+val _ = show "cons_measure_lemma_typed" clos_opTheory.cons_measure_lemma;

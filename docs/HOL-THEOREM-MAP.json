@@ -19422,6 +19422,22 @@
   },
 {
     "hol_path": "cakeml/compiler/backend/clos_opScript.sml",
+    "hol_name": "cons_measure_def",
+    "lean_path": "Flapjack/Compiler/Backend/ClosOp.lean",
+    "lean_name": "consMeasure",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with cons_measure_typed (scripts/hol-probes/clos_op_definitions_probe.out): `∀(x :exp). cons_measure x = PMATCH (dest_Op dest_Cons x) [PMATCH_ROW (λ(_ :unit). (NONE :(num # exp list) option)) (λ(_ :unit). T) (λ(_ :unit). (0 :num)); PMATCH_ROW (λ((_0 :num),(xs :exp list)). SOME (_0,xs)) (λ((_0 :num),(xs :exp list)). T) (λ((_0 :num),(xs :exp list)). (SUM (MAP (λ(a :exp). cons_measure a) xs) :num) + LENGTH xs + (1 :num))]`. HOL's local overload `dest_Op_Cons` is `dest_Op dest_Cons` (clos_opScript.sml:141), i.e. Lean `cons`, and the `PMATCH` has exactly two rows: the `NONE` row returns 0 and the `SOME (_0,xs)` row returns `SUM (MAP cons_measure xs) + LENGTH xs + 1`. Lean consMeasure states those same two clauses over the equivalent constructor pattern (`dest_Op dest_Cons x = SOME (t,xs)` holds exactly for `x = Op _ (BlockOp (Cons t)) xs`), because a `match` on the function call `cons x` does not give the equation compiler the hypothesis it needs for the sizeOf termination proof. The captured `PMATCH` equation is proved verbatim as consMeasure_cons_form (untagged Flapjack helper with no HOL counterpart). SUM is `.sum`, MAP is `.map` and LENGTH is `.length`. No hypothesis is added."
+  },
+{
+    "hol_path": "cakeml/compiler/backend/clos_opScript.sml",
+    "hol_name": "cons_measure_lemma",
+    "lean_path": "Flapjack/Compiler/Backend/ClosOp.lean",
+    "lean_name": "cons_measure_lemma",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison with cons_measure_lemma_typed (scripts/hol-probes/clos_op_definitions_probe.out): `(dest_Op dest_Cons (x :exp) = SOME ((t :num),(xs :exp list)) ⇒ cons_measure x = (SUM (MAP cons_measure xs) :num) + LENGTH xs + (1 :num)) ∧ (dest_Op dest_Cons x = (NONE :(num # exp list) option) ⇒ cons_measure x = (0 :num)) ∧ cons_measure (Op None (BlockOp (ElemAt (i :num))) [(y :exp)]) = (0 :num)`. The HOL statement has no explicit quantifiers; its five free variables are `x`, `t`, `xs`, `y`, `i` in first-occurrence order, which is the Lean binder order. The three conjuncts are the same: the two `dest_Op dest_Cons` implications over Lean `cons` (with `SUM`/`MAP`/`LENGTH` as `.sum`/`.map`/`.length`) and the `ElemAt` case `consMeasure (.op .none (.blockOp (.elemAt i)) [y]) = 0`. No hypothesis is added. The signature sweep flags this row as D (free-variable order) because it derives the Lean order from first textual occurrence: in the third conjunct `ElemAt i` precedes `[y]`. HOL's free-variable enumeration is `x`, `t`, `xs`, `y`, `i`, and Lean binds exactly that order, so the flag is a false positive of the sweep's occurrence heuristic; the statement is identical."
+  },
+{
+    "hol_path": "cakeml/compiler/backend/clos_opScript.sml",
     "hol_name": "ConjList_def",
     "lean_path": "Flapjack/Compiler/Backend/ClosOp.lean",
     "lean_name": "conjList",
