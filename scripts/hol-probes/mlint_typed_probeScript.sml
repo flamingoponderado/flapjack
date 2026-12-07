@@ -80,3 +80,6 @@ val _ = emit "toString_def_typed" "toString_def";
 val _ = emit "fromString_toString_Num_typed" "fromString_toString_Num";
 val _ = emit "fromString_toString_typed" "fromString_toString";
 val _ = emit "fromNatString_toString_typed" "fromNatString_toString";
+val _ = emit "fromString_thm_typed" "fromString_thm";
+val _ = emit "fromString_eq_unsafe_typed" "fromString_eq_unsafe";
+val _ = emit "fromString_int_to_string_typed" "fromString_int_to_string";

@@ -142382,6 +142382,30 @@
   "reviewer": "Source comparison with the typed capture fromNatString_toString_typed (scripts/hol-probes/mlint_typed_probe.out): ∀(n :num). fromNatString (toString n) = SOME n. Lean keeps the Nat binder and the single conclusion, rendering toString n as numToStr (tagged num_to_str_def, i.e. the rendering of Num n). HOL closes with fs [num_to_str_def, fromNatString_def]; Lean rewrites num_to_str_thm, unfolds fromNatString and applies fromString_toString_Num. No other statement difference."
 },
 {
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "fromString_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "fromString_thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture fromString_thm_typed (scripts/hol-probes/mlint_typed_probe.out): ∀(str :string). str ≠ \"\" ∧ (HD str ≠ #\"~\" ∧ HD str ≠ #\"-\" ∧ HD str ≠ #\"+\" ⇒ EVERY isDigit str) ∧ (HD str = #\"~\" ∨ HD str = #\"-\" ∨ HD str = #\"+\" ⇒ EVERY isDigit (DROP 1 str) ∧ STRLEN str ≥ 2) ⇒ fromString (implode str) = SOME (if HD str = #\"~\" ∨ HD str = #\"-\" then -(&toNum (DROP 1 str)) else if HD str = #\"+\" then (&toNum (DROP 1 str)) else (&toNum str)). Lean keeps the binder str and splits HOL's single conjunction premise into ONE hypothesis per conjunct in HOL order: hne (str ≠ []), hdigit (the first implication, antecedent conjunction kept as HOL writes it) and hsign (the second implication, disjunction antecedent and conjunctive consequent kept as HOL writes it). HD renders as holHd, DROP 1 as List.drop 1, STRLEN as strlen, EVERY isDigit as List.all holIsDigit, implode as MlString.implode, #\"~\"/#\"-\"/#\"+\" as BitVec.ofNat 8 126/45/43 and num_from_dec_string as the reviewed holNumFromDecString. The proof splits on the head character and replays fromChars_eq_unsafe, fromChars_range_unsafe_eq and fromChars_range_unsafe_thm, about 3x the 20-line HOL script, noted beside the declaration. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "fromString_eq_unsafe",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "fromString_eq_unsafe",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture fromString_eq_unsafe_typed (scripts/hol-probes/mlint_typed_probe.out): the captured statement is identical to fromString_thm_typed, because the source derives this theorem with SIMP_RULE [GSYM fromString_unsafe_thm] and that rewrite does not match the three-branch right-hand side of fromString_thm. Lean therefore restates exactly the fromString_thm statement (same binder, same three split hypotheses hne/hdigit/hsign, same renderings) and proves it from fromString_thm. No other statement difference."
+},
+{
+  "hol_path": "cakeml/basis/pure/mlintScript.sml",
+  "hol_name": "fromString_int_to_string",
+  "lean_path": "Flapjack/Basis/Pure/MlInt.lean",
+  "lean_name": "fromString_int_to_string",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture fromString_int_to_string_typed (scripts/hol-probes/mlint_typed_probe.out): neg_char = #\"~\" ∨ neg_char = #\"-\" ⇒ fromString (int_to_string neg_char i) = SOME i. Lean keeps the binder order negChar, i and HOL's single disjunction premise as ONE hypothesis, rendering #\"~\"/#\"-\" as BitVec.ofNat 8 126/45. The proof rewrites int_to_string_thm, splits on the sign and replays fromString_thm with premises discharged from holNumToDecString_all_digit and the decimal-decode identity, about 3x the 18-line HOL script, noted beside the declaration. No other statement difference."
+},
+{
     "lean_path": "Flapjack/Basis/Pure/MlString.lean", "lean_name": "holIsDigit",
     "hol_path": "HOL/src/string/stringScript.sml", "hol_name": "isDigit_def",
     "statement_status": "reviewed_exact", "reviewer": "Source comparison against ascii_numbers_typed_probe.out isDigit_typed: HOL isDigit_def (stringScript.sml:82) is ∀(c :char). isDigit c ⇔ 48 ≤ ORD c ∧ ORD c ≤ 57. Lean's holIsDigit c = 48 ≤ c.toNat && c.toNat ≤ 57 keeps both bounds over the reviewed canonical HolChar = BitVec 8 with ORD as toNat; no premise added."

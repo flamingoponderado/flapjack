@@ -1303,4 +1303,245 @@ theorem fromNatString_toString (n : Nat) : fromNatString (numToStr n) = some n :
   rw [hparse]
   simp
 
+/-- The decimal rendering of a cons is one character longer. -/
+private theorem strlen_implode_cons (c : HolChar) (cs : List HolChar) :
+    strlen (MlString.implode (c :: cs)) = cs.length + 1 := by
+  rw [strlen_implode]
+  simp
+
+/-- `strsub` of a rendered cons at index zero is its head. -/
+private theorem strsub_implode_cons (c : HolChar) (cs : List HolChar) :
+    strsub (MlString.implode (c :: cs)) 0 = c := by
+  rw [strsub]
+  simp [holEl, holHd, MlString.explode_implode]
+
+/-- Dropping the head of a rendered cons leaves the tail rendering. -/
+private theorem substring_implode_cons_tail (c : HolChar) (cs : List HolChar) :
+    substring (MlString.implode (c :: cs)) 1
+        (strlen (MlString.implode (c :: cs)) - 1) = MlString.implode cs := by
+  rw [substring]
+  rw [strlen_implode_cons]
+  rw [show cs.length + 1 - 1 = cs.length by omega]
+  rw [if_pos (by omega : 1 + cs.length ≤ cs.length + 1)]
+  rw [MlString.explode_implode]
+  simp
+
+/-- The chunked checked parser returns the decimal decode of a nonempty digit
+    string. -/
+private theorem fromChars_implode_digits (s : List HolChar) (hne : s ≠ [])
+    (hall : s.all holIsDigit = true) :
+    fromChars s.length (MlString.implode s) = some (holNumFromDecString s) := by
+  have hpos : 1 ≤ s.length := by
+    cases h : s with
+    | nil => exact absurd h hne
+    | cons x xs => simp
+  have hlen : s.length ≤ strlen (MlString.implode s) := by
+    rw [strlen_implode]
+  rw [fromChars_eq_unsafe _ _ ⟨hall, hlen, hpos⟩]
+  rw [fromChars_range_unsafe_eq _ _ hlen, fromChars_range_unsafe_thm _ hall]
+
+/-- Original `fromString_thm`: the checked parser decodes a signed decimal
+    rendering. HOL splits the empty-string case with `Cases`, then drives
+    `fromChars_eq_unsafe`, `fromChars_range_unsafe_eq` and
+    `fromChars_range_unsafe_thm` through `DEP_REWRITE_TAC` and `metis`; Lean
+    splits on the head character explicitly and replays the same chunked-parser
+    lemmas (about 3x the 20-line script, noted beside the declaration). -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "fromString_thm"]
+theorem fromString_thm (str : List HolChar)
+    (hne : str ≠ [])
+    (hdigit : (holHd str ≠ BitVec.ofNat 8 126 ∧ holHd str ≠ BitVec.ofNat 8 45 ∧
+        holHd str ≠ BitVec.ofNat 8 43) → str.all holIsDigit = true)
+    (hsign : (holHd str = BitVec.ofNat 8 126 ∨ holHd str = BitVec.ofNat 8 45 ∨
+        holHd str = BitVec.ofNat 8 43) →
+        (str.drop 1).all holIsDigit = true ∧ 2 ≤ str.length) :
+    fromString (MlString.implode str) =
+      some (if holHd str = BitVec.ofNat 8 126 ∨ holHd str = BitVec.ofNat 8 45 then
+          -(Int.ofNat (holNumFromDecString (str.drop 1)))
+        else if holHd str = BitVec.ofNat 8 43 then
+          Int.ofNat (holNumFromDecString (str.drop 1))
+        else Int.ofNat (holNumFromDecString str)) := by
+  obtain ⟨c, cs, rfl⟩ := List.exists_cons_of_ne_nil hne
+  have hhd : holHd (c :: cs) = c := rfl
+  have hstrlen := strlen_implode_cons c cs
+  have hne0 : strlen (MlString.implode (c :: cs)) ≠ 0 := by
+    rw [hstrlen]
+    simp
+  rw [fromString, if_neg hne0, strsub_implode_cons]
+  by_cases hneg : c = BitVec.ofNat 8 126 ∨ c = BitVec.ofNat 8 45
+  · have hante : holHd (c :: cs) = BitVec.ofNat 8 126 ∨
+        holHd (c :: cs) = BitVec.ofNat 8 45 ∨
+        holHd (c :: cs) = BitVec.ofNat 8 43 := by
+      rw [hhd]
+      rcases hneg with h | h
+      · exact Or.inl h
+      · exact Or.inr (Or.inl h)
+    obtain ⟨hall, hlen2⟩ := hsign hante
+    have hcs : cs ≠ [] := by
+      intro h
+      rw [h] at hlen2
+      simp at hlen2
+    have hval := fromChars_implode_digits cs hcs hall
+    rw [if_pos hneg, hhd, if_pos hneg, substring_implode_cons_tail, hstrlen]
+    rw [show cs.length + 1 - 1 = cs.length by omega, hval]
+    simp only [Option.map_some]
+    rfl
+  · by_cases hplus : c = BitVec.ofNat 8 43
+    · have hante : holHd (c :: cs) = BitVec.ofNat 8 126 ∨
+          holHd (c :: cs) = BitVec.ofNat 8 45 ∨
+          holHd (c :: cs) = BitVec.ofNat 8 43 := by
+        rw [hhd]
+        exact Or.inr (Or.inr hplus)
+      obtain ⟨hall, hlen2⟩ := hsign hante
+      have hcs : cs ≠ [] := by
+        intro h
+        rw [h] at hlen2
+        simp at hlen2
+      have hval := fromChars_implode_digits cs hcs hall
+      rw [if_neg hneg, hhd, if_neg hneg, if_pos hplus, if_pos hplus]
+      rw [substring_implode_cons_tail, hstrlen]
+      rw [show cs.length + 1 - 1 = cs.length by omega, hval]
+      simp only [Option.map_some]
+      rfl
+    · have hante : holHd (c :: cs) ≠ BitVec.ofNat 8 126 ∧
+          holHd (c :: cs) ≠ BitVec.ofNat 8 45 ∧
+          holHd (c :: cs) ≠ BitVec.ofNat 8 43 := by
+        rw [hhd]
+        refine ⟨?_, ?_, hplus⟩
+        · intro h
+          exact hneg (Or.inl h)
+        · intro h
+          exact hneg (Or.inr h)
+      have hd : (c :: cs).all holIsDigit = true := hdigit hante
+      have hval := fromChars_implode_digits (c :: cs) (by simp) hd
+      have hval' : fromChars (cs.length + 1) (MlString.implode (c :: cs)) =
+          some (holNumFromDecString (c :: cs)) := hval
+      rw [if_neg hneg, hhd, if_neg hneg, if_neg hplus, if_neg hplus, hstrlen, hval']
+      simp only [Option.map_some]
+
+/-- Original `fromString_eq_unsafe`: the source derives it from `fromString_thm`
+    with `GSYM fromString_unsafe_thm`, which rewrites nothing because
+    `fromString_unsafe_thm`'s right-hand side has a different branch shape; the
+    captured statement is therefore identical to `fromString_thm`. Lean keeps
+    the same statement and proves it from `fromString_thm`. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "fromString_eq_unsafe"]
+theorem fromString_eq_unsafe (str : List HolChar)
+    (hne : str ≠ [])
+    (hdigit : (holHd str ≠ BitVec.ofNat 8 126 ∧ holHd str ≠ BitVec.ofNat 8 45 ∧
+        holHd str ≠ BitVec.ofNat 8 43) → str.all holIsDigit = true)
+    (hsign : (holHd str = BitVec.ofNat 8 126 ∨ holHd str = BitVec.ofNat 8 45 ∨
+        holHd str = BitVec.ofNat 8 43) →
+        (str.drop 1).all holIsDigit = true ∧ 2 ≤ str.length) :
+    fromString (MlString.implode str) =
+      some (if holHd str = BitVec.ofNat 8 126 ∨ holHd str = BitVec.ofNat 8 45 then
+          -(Int.ofNat (holNumFromDecString (str.drop 1)))
+        else if holHd str = BitVec.ofNat 8 43 then
+          Int.ofNat (holNumFromDecString (str.drop 1))
+        else Int.ofNat (holNumFromDecString str)) :=
+  fromString_thm str hne hdigit hsign
+
+/-- The head of a decimal rendering is a digit. -/
+private theorem holIsDigit_holHd_decString (n : Nat) :
+    holIsDigit (holHd (holNumToDecString n)) = true := by
+  obtain ⟨c, cs, hc⟩ := List.exists_cons_of_ne_nil (holNumToDecString_ne_nil n)
+  have hall := holNumToDecString_all_digit n
+  rw [hc] at hall ⊢
+  rw [List.all_cons, Bool.and_eq_true] at hall
+  exact hall.1
+
+/-- The head of a decimal rendering is never a sign character. -/
+private theorem holHd_decString_ne_sign (n : Nat) :
+    holHd (holNumToDecString n) ≠ BitVec.ofNat 8 126 ∧
+    holHd (holNumToDecString n) ≠ BitVec.ofNat 8 45 ∧
+    holHd (holNumToDecString n) ≠ BitVec.ofNat 8 43 :=
+  holIsDigit_ne_sign _ (holIsDigit_holHd_decString n)
+
+/-- Original `fromString_int_to_string`: parsing `int_to_string` with a `~` or
+    `-` sign returns the rendered integer. HOL rewrites with
+    `int_to_string_thm`, applies `fromString_thm` and discharges its premises
+    from `EVERY_isDigit_num_to_dec_string`, `toString_len` and
+    `toString_len_1`; Lean replays `fromString_thm` after splitting on the
+    sign, about 3x the 18-line script, noted beside the declaration. -/
+@[hol "cakeml/basis/pure/mlintScript.sml" "fromString_int_to_string"]
+theorem fromString_int_to_string (negChar : HolChar) (i : Int)
+    (h : negChar = BitVec.ofNat 8 126 ∨ negChar = BitVec.ofNat 8 45) :
+    fromString (intToString negChar i) = some i := by
+  rw [int_to_string_thm]
+  by_cases hneg : i < 0
+  · rw [if_pos hneg]
+    have hd := holNumToDecString_all_digit i.natAbs
+    have hhead : holHd (negChar :: holNumToDecString i.natAbs) = negChar := rfl
+    have hdigit : (holHd (negChar :: holNumToDecString i.natAbs) ≠
+        BitVec.ofNat 8 126 ∧
+        holHd (negChar :: holNumToDecString i.natAbs) ≠ BitVec.ofNat 8 45 ∧
+        holHd (negChar :: holNumToDecString i.natAbs) ≠ BitVec.ofNat 8 43) →
+        (negChar :: holNumToDecString i.natAbs).all holIsDigit = true := by
+      intro hc
+      rw [hhead] at hc
+      rcases h with hh | hh
+      · exact absurd hh hc.1
+      · exact absurd hh hc.2.1
+    have hsign : (holHd (negChar :: holNumToDecString i.natAbs) =
+        BitVec.ofNat 8 126 ∨
+        holHd (negChar :: holNumToDecString i.natAbs) = BitVec.ofNat 8 45 ∨
+        holHd (negChar :: holNumToDecString i.natAbs) = BitVec.ofNat 8 43) →
+        ((negChar :: holNumToDecString i.natAbs).drop 1).all holIsDigit = true ∧
+        2 ≤ (negChar :: holNumToDecString i.natAbs).length := by
+      intro _
+      have hpos : 1 ≤ (holNumToDecString i.natAbs).length := by
+        cases hh : holNumToDecString i.natAbs with
+        | nil => exact absurd hh (holNumToDecString_ne_nil i.natAbs)
+        | cons x xs => simp
+      refine ⟨hd, ?_⟩
+      rw [List.length_cons]
+      omega
+    have hval := fromString_thm (negChar :: holNumToDecString i.natAbs)
+      (by simp) hdigit hsign
+    change fromString (MlString.implode (negChar :: holNumToDecString i.natAbs)) =
+      some i
+    have hcond : holHd (negChar :: holNumToDecString i.natAbs) =
+        BitVec.ofNat 8 126 ∨
+        holHd (negChar :: holNumToDecString i.natAbs) = BitVec.ofNat 8 45 := by
+      rw [hhead]
+      exact h
+    rw [hval, if_pos hcond]
+    have hnegEq : -(Int.ofNat i.natAbs) = i := by
+      rcases Int.natAbs_eq i with hh | hh
+      · omega
+      · exact hh.symm
+    rw [show (negChar :: holNumToDecString i.natAbs).drop 1 =
+        holNumToDecString i.natAbs from rfl,
+      holNumFromDecString_numToDecString, hnegEq]
+  · rw [if_neg hneg, List.nil_append]
+    have hge : 0 ≤ i := by omega
+    have hd := holNumToDecString_all_digit i.natAbs
+    have hsigns := holHd_decString_ne_sign i.natAbs
+    have hdigit : (holHd (holNumToDecString i.natAbs) ≠ BitVec.ofNat 8 126 ∧
+        holHd (holNumToDecString i.natAbs) ≠ BitVec.ofNat 8 45 ∧
+        holHd (holNumToDecString i.natAbs) ≠ BitVec.ofNat 8 43) →
+        (holNumToDecString i.natAbs).all holIsDigit = true := fun _ => hd
+    have hsign : (holHd (holNumToDecString i.natAbs) = BitVec.ofNat 8 126 ∨
+        holHd (holNumToDecString i.natAbs) = BitVec.ofNat 8 45 ∨
+        holHd (holNumToDecString i.natAbs) = BitVec.ofNat 8 43) →
+        ((holNumToDecString i.natAbs).drop 1).all holIsDigit = true ∧
+        2 ≤ (holNumToDecString i.natAbs).length := by
+      intro hc
+      rcases hc with hh | hh
+      · exact absurd hh hsigns.1
+      · rcases hh with hh | hh
+        · exact absurd hh hsigns.2.1
+        · exact absurd hh hsigns.2.2
+    have hval := fromString_thm (holNumToDecString i.natAbs)
+      (holNumToDecString_ne_nil i.natAbs) hdigit hsign
+    have hcond : ¬(holHd (holNumToDecString i.natAbs) = BitVec.ofNat 8 126 ∨
+        holHd (holNumToDecString i.natAbs) = BitVec.ofNat 8 45) := by
+      intro hc
+      rcases hc with hh | hh
+      · exact hsigns.1 hh
+      · exact hsigns.2.1 hh
+    rw [hval, if_neg hcond]
+    rw [if_neg hsigns.2.2, holNumFromDecString_numToDecString]
+    have hnat : i.natAbs = i.toNat := by omega
+    rw [hnat]
+    exact congrArg some (Int.toNat_of_nonneg hge)
+
 end Flapjack.Basis.Pure.MlInt
