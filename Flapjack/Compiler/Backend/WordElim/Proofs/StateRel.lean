@@ -5,6 +5,7 @@ public import Flapjack.Compiler.Backend.WordElim.Proofs.StoreMemory
 public import Flapjack.Compiler.Backend.WordElim.Proofs.Stacks
 public import Flapjack.Compiler.Backend.Semantics.WordSem.Accessors
 public import Flapjack.Compiler.Backend.Semantics.WordSem.Env
+public import Flapjack.Compiler.Backend.Semantics.WordSem.Inst
 
 @[expose] public section
 
@@ -774,5 +775,51 @@ theorem wordStateRel_assign_NONE {width : Nat} [NeZero width] {C : Type} {F : Ty
   cases hw : WordSemStateFiniteExact.wordExp s exp with
   | none => simp
   | some w => simp
+
+/-- Exact HOL `word_state_rel_inst_NONE` (`word_elimProofScript.sml:658-681`):
+    `inst` fails exactly when one of its operand reads fails, and the relation
+    fixes every read it performs, so both states fail together.  HOL's free
+    variables are `reachable`, `s`, `t` and `i` in that order.  HOL's
+    `Cases_on i >> fs[] >> every_case_tac` case split over the five instruction
+    forms and their operand reads is the explicit `repeat' split` here. -/
+@[hol "cakeml/compiler/backend/proofs/word_elimProofScript.sml" "word_state_rel_inst_NONE"
+  (fmap_as_finite_support := [fpRegs, store]) (words_as_type_indexed_bitvec)]
+theorem wordStateRel_inst_NONE {width : Nat} [NeZero width] {C : Type} {F : Type}
+    (reachable : NumSet) (s t : WordSemStateFiniteExact width C F)
+    (i : WordLangInst (BitVec width)) :
+    wordStateRel reachable s t →
+      (WordSemStateFiniteExact.inst i s = none ↔
+        WordSemStateFiniteExact.inst i t = none) := by
+  intro hrel
+  have hassign : ∀ reg exp,
+      WordSemStateFiniteExact.assign reg exp s = none ↔
+        WordSemStateFiniteExact.assign reg exp t = none :=
+    fun reg exp => wordStateRel_assign_NONE reg exp s reachable t hrel
+  have hword : ∀ exp,
+      WordSemStateFiniteExact.wordExp t exp = WordSemStateFiniteExact.wordExp s exp :=
+    fun exp => wordStateRel_wordExp s exp t reachable hrel
+  have hvar : ∀ v, WordSemStateFiniteExact.getVar v t = WordSemStateFiniteExact.getVar v s :=
+    fun v => wordStateRel_getVar reachable s t v hrel
+  have hvars : ∀ vs,
+      WordSemStateFiniteExact.getVars vs t = WordSemStateFiniteExact.getVars vs s :=
+    fun vs => wordStateRel_getVars reachable s t vs hrel
+  have hload : ∀ a,
+      WordSemStateFiniteExact.memLoad a t = WordSemStateFiniteExact.memLoad a s :=
+    fun a => wordStateRel_memLoad reachable s t a hrel
+  have hfp : ∀ v,
+      WordSemStateFiniteExact.getFpVar v t = WordSemStateFiniteExact.getFpVar v s :=
+    fun v => (wordStateRel_getFpVar reachable s t v hrel).symm
+  rw [wordStateRel] at hrel
+  obtain ⟨_, _, _, _, hmemory, hmdomain, _, _, _, _, _, _, _, _, _, _, hbe, _, _, _, _,
+    _, _, _⟩ := hrel
+  unfold WordSemStateFiniteExact.inst WordSemStateFiniteExact.memStore
+  simp only [hword, hvar, hvars, hload, hfp, hmemory, hmdomain, hbe]
+  repeat' split
+  all_goals
+    first
+    | exact hassign _ _
+    | exact iff_of_false (Option.some_ne_none _) (Option.some_ne_none _)
+    | exact Iff.rfl
+    | simp_all
 
 end Flapjack.Compiler.Backend.WordElim
