@@ -643,6 +643,21 @@ theorem rangedItem₂ {name : String} (h : NameRanged name)
     rw [hc]
     exact hsecond
 
+/-- The unfolded `item` obligation for three ranged children. -/
+theorem rangedItem₃ {name : String} (h : NameRanged name)
+    {first second third : DisplayExpr} (hfirst : DisplayExprRanged first)
+    (hsecond : DisplayExprRanged second) (hthird : DisplayExprRanged third) :
+    NameRanged name ∧ ∀ child ∈ [first, second, third], DisplayExprRanged child := by
+  refine ⟨h, ?_⟩
+  intro child hc
+  rcases List.mem_cons.mp hc with rfl | hc
+  · exact hfirst
+  · rcases List.mem_cons.mp hc with rfl | hc
+    · exact hsecond
+    · rw [List.mem_singleton] at hc
+      rw [hc]
+      exact hthird
+
 /-- The unfolded `item` obligation for an arbitrary child list. -/
 theorem rangedItemList {name : String} (h : NameRanged name)
     {children : List DisplayExpr} (hchildren : ∀ child ∈ children, DisplayExprRanged child) :

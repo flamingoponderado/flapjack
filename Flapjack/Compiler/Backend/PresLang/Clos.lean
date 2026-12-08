@@ -248,8 +248,13 @@ def op (names : Spt MlString) : ClosLang.Op → DisplayExpr
   | .install => .string "Install" | .thunkOp t => Source.thunk t
 
 /-- HOL `clos_op_to_display_def` (`presLangScript.sml:594`): the closure
-    operator, with labels resolved through the name table.  Untagged for the
-    module's `String`-versus-`mlstring` reason. -/
+    operator, with labels resolved through the name table.  Anonymous
+    `mlstring` labels, the resolved `attach_name` label and the quoted FFI
+    string are rendered as Lean `String`s with no named binder (empty-list
+    qualifier); `holMlStringWitness_closOpToDisplay` proves the tree
+    byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "clos_op_to_display_def" 594
+  (names_as_string := []) (names_as_string_boundary := [])]
 def closOpToDisplay (names : Spt MlString) (o : ClosLang.Op) : DisplayExpr :=
   op names o
 
@@ -417,5 +422,111 @@ theorem holMlStringWitness_constToDisplay (c : ClosLang.Const) :
     rcases List.mem_cons.mp hx with rfl | hx
     · exact hhead
     · exact htail x hx
+
+/-! ## Byte-range witness for the tagged closure-operator printer -/
+
+/-- Booleans print as `True`/`False`, both byte-rangeable. -/
+private theorem boolean_ranged (b : Bool) : DisplayExprRanged (boolean b) := by
+  cases b with
+  | true =>
+    simp only [boolean, DisplayExprRanged]
+    decide
+  | false =>
+    simp only [boolean, DisplayExprRanged]
+    decide
+
+/-- Byte-range witness for the `BlockOp` branch. -/
+private theorem block_ranged (b : ClosLang.BlockOp) : DisplayExprRanged (block b) := by
+  cases b
+  all_goals simp only [block, item, DisplayExprRanged]
+  all_goals first
+    | decide
+    | exact Source.rangedItem₁ (by decide) (number_ranged _)
+    | exact Source.rangedItem₂ (by decide) (number_ranged _) (number_ranged _)
+    | exact Source.rangedItem₁ (by decide) (Source.holMlStringWitness_testToDisplay _)
+    | exact Source.rangedItem₁ (by decide) (holMlStringWitness_constToDisplay _)
+    | exact Source.rangedItem₁ (by decide) (holMlStringWitness_constPartToDisplay _)
+    | exact Source.rangedItemList (by decide)
+        (Source.forall_mem_map_display constPart _
+          (fun x _ => holMlStringWitness_constPartToDisplay x))
+
+/-- Byte-range witness for the `MemOp` branch. -/
+private theorem memory_ranged (m : ClosLang.MemOp) : DisplayExprRanged (memory m) := by
+  cases m
+  all_goals simp only [memory, item, DisplayExprRanged]
+  all_goals first
+    | decide
+    | exact Source.rangedItem₁ (by decide) (boolean_ranged _)
+    | exact Source.rangedItem₂ (by decide) (boolean_ranged _)
+        (Source.holMlStringWitness_opbToDisplay _)
+    | exact Source.rangedItem₂ (by decide) (number_ranged _) (number_ranged _)
+
+/-- Byte-range witness for the `IntOp` branch. -/
+private theorem intOp_ranged (i : ClosLang.IntOp) : DisplayExprRanged (intOp i) := by
+  cases i
+  all_goals simp only [intOp, item, DisplayExprRanged]
+  all_goals first
+    | decide
+    | exact Source.rangedItem₁ (by decide) (integer_ranged _)
+    | exact Source.rangedItem₁ (by decide) (number_ranged _)
+
+/-- Byte-range witness for the `WordOp` branch. -/
+private theorem wordOp_ranged (w : ClosLang.WordOp) : DisplayExprRanged (wordOp w) := by
+  cases w
+  all_goals simp only [wordOp, item, DisplayExprRanged]
+  all_goals first
+    | decide
+    | exact Source.rangedItem₂ (by decide) (Source.holMlStringWitness_wordSizeToDisplay _)
+        (holMlStringWitness_opwToDisplay _)
+    | exact Source.rangedItem₃ (by decide) (Source.holMlStringWitness_wordSizeToDisplay _)
+        (Source.holMlStringWitness_shiftToDisplay _) (number_ranged _)
+    | exact Source.rangedItem₂ (by decide) (Source.holMlStringWitness_wordSizeToDisplay _)
+        (Source.holMlStringWitness_testToDisplay _)
+    | exact Source.rangedItem₁ (by decide) (boolean_ranged _)
+    | exact holMlStringWitness_fpCmpToDisplay _
+    | exact holMlStringWitness_fpUopToDisplay _
+    | exact holMlStringWitness_fpBopToDisplay _
+    | exact holMlStringWitness_fpTopToDisplay _
+
+/-- Byte-range witness for `closOpToDisplay`: every label is ASCII, the
+    resolved label and FFI string are byte-strings, and every nested printer is
+    a tagged byte-rangeable witness. -/
+theorem holMlStringWitness_closOpToDisplay (names : Spt MlString) (o : ClosLang.Op) :
+    DisplayExprRanged (closOpToDisplay names o) := by
+  cases o with
+  | globOp g =>
+    cases g
+    all_goals simp only [closOpToDisplay, op, item, DisplayExprRanged]
+    all_goals first
+      | decide
+      | exact Source.rangedItem₁ (by decide) (number_ranged _)
+  | blockOp b =>
+    simp only [closOpToDisplay, op]
+    exact block_ranged b
+  | memOp m =>
+    simp only [closOpToDisplay, op]
+    exact memory_ranged m
+  | intOp i =>
+    simp only [closOpToDisplay, op]
+    exact intOp_ranged i
+  | wordOp w =>
+    simp only [closOpToDisplay, op]
+    exact wordOp_ranged w
+  | label n =>
+    simp only [closOpToDisplay, op, item, DisplayExprRanged]
+    exact Source.rangedItem₁ (by decide) (by
+      simp only [DisplayExprRanged]
+      exact holMlStringWitness_attachName names (some n))
+  | ffi s =>
+    simp only [closOpToDisplay, op, item, DisplayExprRanged]
+    exact Source.rangedItem₁ (by decide) (by
+      simp only [text, DisplayExprRanged]
+      exact Source.nameRanged_byteString s)
+  | install =>
+    simp only [closOpToDisplay, op, DisplayExprRanged]
+    decide
+  | thunkOp t =>
+    simp only [closOpToDisplay, op]
+    exact Source.holMlStringWitness_thunkOpToDisplay t
 
 end Flapjack.Compiler.Backend.PresLang.Clos
