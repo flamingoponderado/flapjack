@@ -104,6 +104,35 @@ theorem holAligned_iff {width : Nat} [NeZero width] (p : Nat) (w : BitVec width)
     rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (Nat.lt_of_le_of_lt hle w.isLt)]
     exact Nat.div_mul_cancel (Nat.dvd_of_mod_eq_zero h)
 
+/-- HOL `aligned_align` (`alignmentScript.sml:47-51`), at every alignment `p`:
+    aligning produces an aligned word, including for the unconstrained `LOG2 0`
+    value at widths below 8.  `holAlign_eq_div` writes `align p w` as the low `p`
+    bits cleared, so its value is divisible by `2 ^ p` unless `p` exceeds the
+    width, in which case the alignment is zero.  Untagged infrastructure. -/
+theorem holAligned_align {width : Nat} [NeZero width] (p : Nat) (w : BitVec width) :
+    holAligned p (holAlign p w) = true := by
+  rw [holAligned_iff, holAlign_eq_div, BitVec.toNat_ofNat]
+  by_cases hp : p ≤ width
+  · have hdvd : 2 ^ p ∣ w.toNat / 2 ^ p * 2 ^ p := Nat.dvd_mul_left _ _
+    have hdvd2 : 2 ^ p ∣ 2 ^ width := Nat.pow_dvd_pow 2 hp
+    exact Nat.mod_eq_zero_of_dvd ((Nat.dvd_mod_iff hdvd2).mpr hdvd)
+  · have hw : w.toNat / 2 ^ p = 0 := by
+      rw [Nat.div_eq_of_lt]
+      have hlt := w.isLt
+      have hpow : 2 ^ width ≤ 2 ^ p :=
+        Nat.pow_le_pow_right (by decide) (Nat.le_of_lt (Nat.lt_of_not_le hp))
+      omega
+    simp [hw]
+
+/-- HOL `byte_aligned (byte_align w)` (`alignmentScript.sml:23-29` combined with
+    `aligned_align`): byte-aligning yields a byte-aligned address at every width,
+    with the single `LOG2 (width DIV 8)` value used on both sides.  Untagged
+    infrastructure. -/
+theorem holByteAligned_byteAlign {width : Nat} [NeZero width] (w : BitVec width) :
+    holByteAligned (holByteAlign w) = true := by
+  unfold holByteAligned holByteAlign
+  exact holAligned_align _ w
+
 /-- Original `align_ls` (`alignmentScript.sml:357`): aligning never grows the
     word. `holAlign_eq_div` writes `align p n` as the low `p` bits cleared, so
     its value is at most `n.toNat`. -/

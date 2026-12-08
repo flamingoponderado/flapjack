@@ -29843,6 +29843,42 @@
   },
 {
     "lean_path": "Flapjack/Compiler/Backend/LabProps/DomainAlignment.lean",
+    "lean_name": "memLoad32_alignDm",
+    "hol_path": "cakeml/compiler/backend/semantics/labPropsScript.sml",
+    "hol_name": "mem_load_32_align_dm",
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "full source comparison labPropsScript.sml: the original implication is retained verbatim, one hypothesis per premise, HOL binder order s/be/x/y (mem/s first for the store forms), and no extra good_dimindex or width premise. HOL byte_aligned/byte_align at dimindex DIV 8 = 0 depend on the unconstrained LOG2 0; this row is the reviewed Log2ZeroParametric rendering, keeping that single value as the explicit log2Zero parameter used on BOTH sides (the memory operation's byte alignment and the align_dm domain), so the proof needs no 8 <= width hypothesis and production riscvByteAlignHOL/panByteAlignHOL is unchanged. At widths of at least 8 holLOG2 (width DIV 8) = Nat.log2 (width DIV 8) by holLOG2_eq_log2, so the parametric statement specialises to production; the domain collapse is HOL aligned_align at that same value (holAligned_align). Native fully qualified LabSem.State positive-width/C/FFI carriers and Bool set intersection. Fresh original fulltypes/hyp0/kernelT capture from lab_props_alignment_dm_memory_probe. Proof is 2 Lean lines against the 10-line HOL script (shorter, because holAligned_align is a separate untagged lemma). End-to-end compiler correctness remains open."
+  },
+{
+    "lean_path": "Flapjack/Compiler/Backend/LabProps/DomainAlignment.lean",
+    "lean_name": "memLoadByteAux_alignDm",
+    "hol_path": "cakeml/compiler/backend/semantics/labPropsScript.sml",
+    "hol_name": "mem_load_byte_aux_align_dm",
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "full source comparison labPropsScript.sml: the original implication is retained verbatim, one hypothesis per premise, HOL binder order s/be/x/y (mem/s first for the store forms), and no extra good_dimindex or width premise. HOL byte_aligned/byte_align at dimindex DIV 8 = 0 depend on the unconstrained LOG2 0; this row is the reviewed Log2ZeroParametric rendering, keeping that single value as the explicit log2Zero parameter used on BOTH sides (the memory operation's byte alignment and the align_dm domain), so the proof needs no 8 <= width hypothesis and production riscvByteAlignHOL/panByteAlignHOL is unchanged. At widths of at least 8 holLOG2 (width DIV 8) = Nat.log2 (width DIV 8) by holLOG2_eq_log2, so the parametric statement specialises to production; the domain collapse is HOL aligned_align at that same value (holAligned_align). Native fully qualified LabSem.State positive-width/C/FFI carriers and Bool set intersection. Fresh original fulltypes/hyp0/kernelT capture from lab_props_alignment_dm_memory_probe. Proof is 2 Lean lines against the 9-line HOL script (shorter, because holAligned_align is a separate untagged lemma). End-to-end compiler correctness remains open."
+  },
+{
+    "lean_path": "Flapjack/Compiler/Backend/LabProps/DomainAlignment.lean",
+    "lean_name": "memStore32_alignDm",
+    "hol_path": "cakeml/compiler/backend/semantics/labPropsScript.sml",
+    "hol_name": "mem_store_32_align_dm",
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "full source comparison labPropsScript.sml: the original implication is retained verbatim, one hypothesis per premise, HOL binder order s/be/x/y (mem/s first for the store forms), and no extra good_dimindex or width premise. HOL byte_aligned/byte_align at dimindex DIV 8 = 0 depend on the unconstrained LOG2 0; this row is the reviewed Log2ZeroParametric rendering, keeping that single value as the explicit log2Zero parameter used on BOTH sides (the memory operation's byte alignment and the align_dm domain), so the proof needs no 8 <= width hypothesis and production riscvByteAlignHOL/panByteAlignHOL is unchanged. At widths of at least 8 holLOG2 (width DIV 8) = Nat.log2 (width DIV 8) by holLOG2_eq_log2, so the parametric statement specialises to production; the domain collapse is HOL aligned_align at that same value (holAligned_align). Native fully qualified LabSem.State positive-width/C/FFI carriers and Bool set intersection. Fresh original fulltypes/hyp0/kernelT capture from lab_props_alignment_dm_memory_probe. Proof is 2 Lean lines against the 10-line HOL script (shorter, because holAligned_align is a separate untagged lemma). End-to-end compiler correctness remains open."
+  },
+{
+    "lean_path": "Flapjack/Compiler/Backend/LabProps/DomainAlignment.lean",
+    "lean_name": "memStoreByteAux_alignDm",
+    "hol_path": "cakeml/compiler/backend/semantics/labPropsScript.sml",
+    "hol_name": "mem_store_byte_aux_align_dm",
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "full source comparison labPropsScript.sml: the original implication is retained verbatim, one hypothesis per premise, HOL binder order s/be/x/y (mem/s first for the store forms), and no extra good_dimindex or width premise. HOL byte_aligned/byte_align at dimindex DIV 8 = 0 depend on the unconstrained LOG2 0; this row is the reviewed Log2ZeroParametric rendering, keeping that single value as the explicit log2Zero parameter used on BOTH sides (the memory operation's byte alignment and the align_dm domain), so the proof needs no 8 <= width hypothesis and production riscvByteAlignHOL/panByteAlignHOL is unchanged. At widths of at least 8 holLOG2 (width DIV 8) = Nat.log2 (width DIV 8) by holLOG2_eq_log2, so the parametric statement specialises to production; the domain collapse is HOL aligned_align at that same value (holAligned_align). Native fully qualified LabSem.State positive-width/C/FFI carriers and Bool set intersection. Fresh original fulltypes/hyp0/kernelT capture from lab_props_alignment_dm_memory_probe. Proof is 2 Lean lines against the 9-line HOL script (shorter, because holAligned_align is a separate untagged lemma). End-to-end compiler correctness remains open."
+  },
+{
+    "lean_path": "Flapjack/Compiler/Backend/LabProps/DomainAlignment.lean",
     "lean_name": "alignDmWithClock",
     "hol_path": "cakeml/compiler/backend/semantics/labPropsScript.sml",
     "hol_name": "align_dm_with_clock",

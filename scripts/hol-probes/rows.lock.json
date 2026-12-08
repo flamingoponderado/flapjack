@@ -782,7 +782,7 @@
     {"bytes": 827, "out": "lab_lang_datatypes_probe.out", "rows": 7, "sha256": "4f62f41382fdcff721ad9705605ca1792c1f20ac0880434a9353f828e7be2c4c"},
     {"bytes": 2269, "out": "lab_props_alignment_dm_control_probe.out", "rows": 24, "sha256": "0f324e2bc9dc33217e7535d6afa1d8d1bfdd08dc33e8dffa0dab5aa3e5561800"},
     {"bytes": 707, "out": "lab_props_alignment_dm_evaluate_probe.out", "rows": 8, "sha256": "bea7689f7a18ec7340494f4b28dfad4323bcc8b4d2a2482c07a7d447cbc35cbb"},
-    {"bytes": 2010, "out": "lab_props_alignment_dm_memory_probe.out", "rows": 24, "sha256": "b270c97281054595df52fcafbdc577368910631790c0cfedb86c93821e508036"},
+    {"bytes": 3984, "out": "lab_props_alignment_dm_memory_probe.out", "rows": 40, "sha256": "140a37ab53c4e5e9d3cfb0f351dc3384d172212842d6305a8928f7632db4ae87"},
     {"bytes": 1609, "out": "lab_props_alignment_operations_probe.out", "rows": 24, "sha256": "1a3b4469ecca949a1626aac4b713f89dcdae89f9ec85062451aab8d8aa857b2b"},
     {"bytes": 4115, "out": "lab_props_alignment_primitives_probe.out", "rows": 56, "sha256": "bdc12e7c62ef0db37f2c9bb0eb313056b6c6b85afb2b5be57f7e836c81e3b236"},
     {"bytes": 718, "out": "lab_props_alignment_sdm_evaluate_probe.out", "rows": 8, "sha256": "f776109b9afe8f239414d399e423a387ab38b21e8f741592256b5bb0e5d9a3c9"},

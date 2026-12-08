@@ -34,3 +34,29 @@ align_dm (asm_inst i s)
 asm_inst_align_dm_types=(s :(α, β, γ) labSem$state)::(α, β, γ) labSem$state;(i :α inst)::α inst;
 asm_inst_align_dm_hypotheses=0
 asm_inst_align_dm_proved=T
+mem_load_32_align_dm=mem_load_32 (s :(α, β, γ) labSem$state).mem s.mem_domain (be :bool)
+  (x :α word) = SOME (y :word32) ⇒
+mem_load_32 s.mem (align_dm s).mem_domain be x = SOME y
+mem_load_32_align_dm_types=(y :word32)::word32;(x :α word)::α word;(be :bool)::bool;(s :(α, β, γ) labSem$state)::(α, β, γ) labSem$state;
+mem_load_32_align_dm_hypotheses=0
+mem_load_32_align_dm_proved=T
+mem_load_byte_aux_align_dm=mem_load_byte_aux (s :(α, β, γ) labSem$state).mem s.mem_domain (be :bool)
+  (x :α word) = SOME (y :word8) ⇒
+mem_load_byte_aux s.mem (align_dm s).mem_domain be x = SOME y
+mem_load_byte_aux_align_dm_types=(y :word8)::word8;(x :α word)::α word;(be :bool)::bool;(s :(α, β, γ) labSem$state)::(α, β, γ) labSem$state;
+mem_load_byte_aux_align_dm_hypotheses=0
+mem_load_byte_aux_align_dm_proved=T
+mem_store_32_align_dm=mem_store_32 (mem :α word -> α word_loc)
+  (s :(α, β, γ) labSem$state).mem_domain (be :bool) (x :α word) (c :word32) =
+SOME (y :α word -> α word_loc) ⇒
+mem_store_32 mem (align_dm s).mem_domain be x c = SOME y
+mem_store_32_align_dm_types=(y :α word -> α word_loc)::α word -> α word_loc;(c :word32)::word32;(x :α word)::α word;(be :bool)::bool;(s :(α, β, γ) labSem$state)::(α, β, γ) labSem$state;(mem :α word -> α word_loc)::α word -> α word_loc;
+mem_store_32_align_dm_hypotheses=0
+mem_store_32_align_dm_proved=T
+mem_store_byte_aux_align_dm=mem_store_byte_aux (mem :α word -> α word_loc)
+  (s :(α, β, γ) labSem$state).mem_domain (be :bool) (x :α word) (c :word8) =
+SOME (y :α word -> α word_loc) ⇒
+mem_store_byte_aux mem (align_dm s).mem_domain be x c = SOME y
+mem_store_byte_aux_align_dm_types=(y :α word -> α word_loc)::α word -> α word_loc;(c :word8)::word8;(x :α word)::α word;(be :bool)::bool;(s :(α, β, γ) labSem$state)::(α, β, γ) labSem$state;(mem :α word -> α word_loc)::α word -> α word_loc;
+mem_store_byte_aux_align_dm_hypotheses=0
+mem_store_byte_aux_align_dm_proved=T
