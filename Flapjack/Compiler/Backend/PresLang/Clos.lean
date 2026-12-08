@@ -4,6 +4,7 @@ public import Flapjack.Compiler.Backend.PresLang.Flat
 public import Flapjack.Compiler.Backend.ClosLang.Syntax
 public import Flapjack.Compiler.Backend.ClosToBvl.Names
 public import Flapjack.Misc.Sptree
+public import Flapjack.Pancake.PanLang.NameRangedToString
 
 @[expose] public section
 
@@ -18,7 +19,7 @@ because the shared display tree uses String-backed names rather than HOL
 driver does not yet execute this module. -/
 namespace Flapjack.Compiler.Backend.PresLang.Clos
 
-open Flapjack.Basis.Pure.MlString
+open Flapjack.Basis.Pure.MlString Flapjack.Pancake.PanLang
 open Flapjack.Compiler.Backend
 
 private def text (s : MlString) : DisplayExpr := .string (Source.byteString s)
@@ -43,12 +44,40 @@ private def varDisplay (n : Nat) : DisplayExpr := .string (varName n)
 private def varNames (base count : Nat) : List DisplayExpr :=
   (List.range count).reverse.map (fun i => varDisplay (base + i + 1))
 
-/-- Render optional code labels using CakeML's sparse name table. -/
+/-- HOL `attach_name_def` (`presLangScript.sml:559`): the code label for a
+    de Bruijn index, `none` when absent and `name@index` when the sparse name
+    table has an entry. The payload is HOL's `mlstring` rendered as Lean
+    `String`, and no named binder carries it, so the qualifier uses empty lists;
+    `holMlStringWitness_attachName` proves the output byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "attach_name_def" 559
+  (names_as_string := []) (names_as_string_boundary := [])]
 def attachName (names : Spt MlString) : Option Nat → String
   | none => "none"
   | some n => match sptLookup n names with
     | none => toString n
     | some s => Source.byteString s ++ "@" ++ toString n
+
+/-- Byte-range witness for `attachName`: the literal `none`, the decimal index,
+    and a name from the sparse table rendered through `byteString`, which is
+    always byte-rangeable. -/
+theorem holMlStringWitness_attachName (names : Spt MlString) (d : Option Nat) :
+    NameRanged (attachName names d) := by
+  cases d with
+  | none =>
+    show NameRanged "none"
+    decide
+  | some n =>
+    show NameRanged (match sptLookup n names with
+      | none => toString n
+      | some s => Source.byteString s ++ "@" ++ toString n)
+    cases hl : sptLookup n names with
+    | none =>
+      simpa [hl] using nameRanged_toString n
+    | some s =>
+      simpa [hl] using
+        nameRanged_append
+          (nameRanged_append (Source.nameRanged_byteString s) (by decide : NameRanged "@"))
+          (nameRanged_toString n)
 
 private def constPart : ClosLang.ConstPart → DisplayExpr
   | .int n => item "Int" [integer n]

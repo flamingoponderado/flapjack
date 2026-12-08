@@ -101,12 +101,31 @@ def separateLines (name : String) (xs : List DisplayExpr) : DisplayExpr :=
 def addNameHint (pre nameHint : String) : String :=
   pre ++ "<" ++ nameHint ++ ">"
 
-/-- HOL `commas_def`: join display strings with commas, leaving a single
-    element unseparated. -/
+/-- HOL `commas_def` (`presLangScript.sml:682`): join display strings with
+    commas, leaving a single element unseparated. The parameter is an
+    `mlstring list` in HOL and a `List String` here, and no named binder carries
+    the payload, so the qualifier uses empty lists;
+    `holMlStringWitness_commas` proves the joined output byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "commas_def" 682
+  (names_as_string := []) (names_as_string_boundary := [])]
 def commas : List String → String
   | [] => ""
   | [x] => x
   | x :: xs => x ++ "," ++ commas xs
+
+/-- Byte-range witness for `commas`: joining byte-rangeable fragments with the
+    ASCII comma stays byte-rangeable. -/
+theorem holMlStringWitness_commas : ∀ (xs : List String),
+    (∀ s ∈ xs, NameRanged s) → NameRanged (commas xs)
+  | [], _ => by simp [commas, NameRanged]
+  | [x], h => by simpa [commas] using h x (by simp)
+  | x :: y :: ys, h => by
+    have hstep : NameRanged (x ++ "," ++ commas (y :: ys)) :=
+      nameRanged_append
+        (nameRanged_append (h x (by simp)) (by decide : NameRanged ","))
+        (holMlStringWitness_commas (y :: ys)
+          (fun s hs => h s (List.mem_cons_of_mem x hs)))
+    simpa [commas] using hstep
 
 /-- Print the keys of a sparse live set in ascending numeric order. -/
 def liveSet (s : NumSet) : DisplayExpr :=
