@@ -2,6 +2,7 @@ module
 
 public import Flapjack.AstHOL.Syntax
 public import Flapjack.Display
+public import Flapjack.Pancake.PanLang.NameRangedToString
 
 @[expose] public section
 
@@ -103,9 +104,35 @@ def ident : Ident MlString MlString → DisplayExpr
   | .long n i => item "Long" [text n, ident i]
 
 /-- HOL `id_to_display_def` (`presLangScript.sml:289`): the identifier as a
-    named item, `Long` nesting its qualifier.  Untagged for the module's
-    `String`-versus-`mlstring` reason. -/
+    named item, `Long` nesting its qualifier. The `mlstring` names become the
+    payload, so `n` is byte-observable; the item names are literals. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "id_to_display_def" 289
+  (names_as_string := [n]) (names_as_string_boundary := [n])]
 def idToDisplay : Ident MlString MlString → DisplayExpr := ident
+
+/-- Byte-range witness for `idToDisplay`: every `Short`/`Long` payload is a
+    byte-string rendered from an `MlString`, which is always byte-rangeable. -/
+theorem holMlStringWitness_idToDisplay (i : Ident MlString MlString) :
+    DisplayExprRanged (idToDisplay i) := by
+  induction i with
+  | short n =>
+    simp only [idToDisplay, ident, item, text, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rw [List.mem_singleton] at hc
+    rw [hc]
+    simp only [DisplayExprRanged]
+    exact nameRanged_byteString n
+  | long n i ih =>
+    simp only [idToDisplay, ident, item, text, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · simp only [DisplayExprRanged]
+      exact nameRanged_byteString n
+    · rw [List.mem_singleton] at hc
+      rw [hc]
+      exact ih
 
 def integerText (i : Int) : String :=
   if i < 0 then "~" ++ toString i.natAbs else toString i

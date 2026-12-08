@@ -43,10 +43,45 @@ def constructor : Option (Nat × Option Nat) → DisplayExpr
   | some (c, none) => item "ConIdUntyped" [number c]
   | some (c, some t) => item "ConIdTyped" [number c, number t]
 
+private theorem number_ranged (n : Nat) : DisplayExprRanged (number n) := by
+  simp only [number, DisplayExprRanged]
+  exact Flapjack.Pancake.PanLang.nameRanged_toString n
+
 /-- HOL `opt_con_to_display_def` (`presLangScript.sml:420`): the optional
-    constructor identifier as `ConIdNone`/`ConIdUntyped`/`ConIdTyped`.  Untagged
-    for the module's `String`-versus-`mlstring` reason. -/
+    constructor identifier as `ConIdNone`/`ConIdUntyped`/`ConIdTyped`. The item
+    names are anonymous `mlstring` literals, so the qualifier uses empty lists;
+    `holMlStringWitness_optConToDisplay` proves the tree byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "opt_con_to_display_def" 420
+  (names_as_string := []) (names_as_string_boundary := [])]
 def optConToDisplay : Option (Nat × Option Nat) → DisplayExpr := constructor
+
+/-- Byte-range witness for `optConToDisplay`: the three item names are ASCII and
+    the numeric children are decimal. -/
+theorem holMlStringWitness_optConToDisplay (ocon : Option (Nat × Option Nat)) :
+    DisplayExprRanged (optConToDisplay ocon) := by
+  cases ocon with
+  | none =>
+    simp only [optConToDisplay, constructor, DisplayExprRanged]
+    decide
+  | some p =>
+    obtain ⟨c, t⟩ := p
+    cases t with
+    | none =>
+      simp only [optConToDisplay, constructor, item, DisplayExprRanged]
+      refine ⟨by decide, ?_⟩
+      intro child hc
+      rw [List.mem_singleton] at hc
+      rw [hc]
+      exact number_ranged c
+    | some t =>
+      simp only [optConToDisplay, constructor, item, DisplayExprRanged]
+      refine ⟨by decide, ?_⟩
+      intro child hc
+      rcases List.mem_cons.mp hc with rfl | hc
+      · exact number_ranged c
+      · rw [List.mem_singleton] at hc
+        rw [hc]
+        exact number_ranged t
 
 /-- The original pattern printer omits constructor identifiers. -/
 def pattern : FlatLang.Pat → DisplayExpr
