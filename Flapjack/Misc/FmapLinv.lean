@@ -42,20 +42,47 @@ theorem fmapLinv_FAPPLY {α β : Type} [Nonempty α] [Nonempty β]
     holFapply g (holFapply f x) = x :=
   holFapply_of_lookup (h.2 x hx)
 
-/-- HOL `fmap_linv_unique` (`miscScript.sml:1532`): a map has at most one
-    inverse, so two inverses of `f` are equal.  Both inverse maps are canonical
-    finite-support carriers.
+/-- Canonical codec for `fmapLinv_unique`'s source map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_fmapLinv_unique_f {α β : Type}
+    (f : HolFiniteMapExact α β) (key : α) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad f)).lookup key = f.lookup key ∧
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad f)).finiteSupport = f.finiteSupport ∧
+    FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad f) = f := by
+  cases f
+  exact ⟨rfl, rfl, rfl⟩
 
-    Tag withheld: the statement's `[Nonempty β]` instance is required by
-    `fmapLinv`'s rendering of HOL's total `FAPPLY`, but this statement does not
-    mention `FAPPLY` itself, so `total_function_inhabitants` cannot be attached
-    (the checker requires the declaration's own source to use a reviewed
-    total-function rendering), while the instance alone requires that
-    qualifier.  The two qualifier rules are mutually unsatisfiable here. -/
+/-- Canonical codec for the first inverse map of `fmapLinv_unique`. -/
+theorem holFmapAsFiniteSupportParamWitness_fmapLinv_unique_f1 {α β : Type}
+    (f1 : HolFiniteMapExact β α) (key : β) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad f1)).lookup key = f1.lookup key ∧
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad f1)).finiteSupport = f1.finiteSupport ∧
+    FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad f1) = f1 := by
+  cases f1
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- Canonical codec for the second inverse map of `fmapLinv_unique`. -/
+theorem holFmapAsFiniteSupportParamWitness_fmapLinv_unique_f2 {α β : Type}
+    (f2 : HolFiniteMapExact β α) (key : β) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad f2)).lookup key = f2.lookup key ∧
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad f2)).finiteSupport = f2.finiteSupport ∧
+    FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad f2) = f2 := by
+  cases f2
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- HOL `fmap_linv_unique` (`miscScript.sml:1532`): a map has at most one
+    inverse, so two inverses of `f` are equal.  All three maps are canonical
+    finite-support carriers, recorded by the parameter qualifier.  The single
+    `Nonempty β` instance renders HOL's total `FAPPLY` through the tagged
+    producer `fmapLinv` (whose body applies `holFapply`); the manifest records
+    it as `inherited_from: fmapLinv`, the reviewed transitive rendering. -/
+@[hol "cakeml/misc/miscScript.sml" "fmap_linv_unique"
+  (fmap_as_finite_support_parameters := [f, f1, f2])
+  (total_function_inhabitants := [β])]
 theorem fmapLinv_unique {α β : Type} [Nonempty β]
     (f : HolFiniteMapExact α β) (f1 : HolFiniteMapExact β α)
     (f2 : HolFiniteMapExact β α)
-    (h1 : fmapLinv f f1) (h2 : fmapLinv f f2) : f1 = f2 := by
+    (h : fmapLinv f f1 ∧ fmapLinv f f2) : f1 = f2 := by
+  obtain ⟨h1, h2⟩ := h
   have hfun : f1.lookup = f2.lookup := by
     funext k
     by_cases hk : ∃ x, x ∈ f.domain ∧ holFapply f x = k
