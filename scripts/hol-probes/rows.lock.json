@@ -1540,7 +1540,7 @@
     {"bytes": 1885, "out": "pred_set_defs_typed_probe.out", "rows": 17, "sha256": "e778b6bc8e248b3b1b0480ae4ed6de99523700362f4661e000a4b4c90cf35243"},
     {"bytes": 353, "out": "pres_lang_config_probe.out", "rows": 7, "sha256": "da093b2f718e09a2b47b42423dc02af873560656d84178e48aaf54d4566a9853"},
     {"bytes": 59, "out": "pres_lang_datatype_typed_probe.out", "rows": 1, "sha256": "c38cf8a8d6ca5e6ced14bc3b04a6e77184fbc1969014a575a16de29f84532be6"},
-    {"bytes": 6154, "out": "preslang_basics_typed_probe.out", "rows": 34, "sha256": "9b3db45c045e2a474ff11a212b552097d9869492a474baa06c0c555269049234"},
+    {"bytes": 10691, "out": "preslang_basics_typed_probe.out", "rows": 47, "sha256": "1423594da0541caf40495ac9b7f9f5fa740b02e49d2cb79d7bdc9e9ed1affd63"},
     {"bytes": 759, "out": "prim_sem_env_eq_probe.out", "rows": 1, "sha256": "b80703292b9ed318ac5f69c5c21d1d7a7529052996aa26d98a3b30d9b7b69af7"},
     {"bytes": 800, "out": "prim_sem_env_probe.out", "rows": 4, "sha256": "1f6afe485af8efc4c32e3d5a6ebcc82fcd79904aac2b42578a776ad6c1577140"},
     {"bytes": 690, "out": "prim_types_defs_typed_probe.out", "rows": 2, "sha256": "de75b4741fe6f0ebaf013fd369dc35e69a61b580fe5b8fa6d367882fbf0070d9"},

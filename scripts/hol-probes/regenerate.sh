@@ -13551,6 +13551,11 @@ run_probe preslang_basics_typed_probeScript.sml preslang_basics_typed_probe.out 
   word_size_to_display_def_typed fp_top_to_display_def_typed \
   thunk_mode_to_display_def_typed test_to_display_def_typed id_to_display_def_typed \
   opt_con_to_display_def_typed asm_reg_imm_to_display_def_typed ws_to_display_def_typed \
+  asm_binop_to_display_def_typed asm_cmp_to_display_def_typed \
+  asm_memop_to_display_def_typed asm_fp_to_display_def_typed \
+  opw_to_display_def_typed fp_cmp_to_display_def_typed fp_uop_to_display_def_typed \
+  fp_bop_to_display_def_typed prim_type_to_display_def_typed opb_to_display_def_typed \
+  shift_to_display_def_typed thunk_op_to_display_def_typed lop_to_display_def_typed \
   "$cake_dir/compiler/backend/presLangScript.sml" \
   "$cake_dir/compiler/backend"
 
