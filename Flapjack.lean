@@ -136,6 +136,7 @@ import Flapjack.SemanticPrimitivesHOL.Primitives
 import Flapjack.SemanticPrimitivesHOL.Compare
 import Flapjack.SemanticPrimitivesHOL.Test
 import Flapjack.SemanticPrimitivesHOL.ApplyProps
+import Flapjack.SemanticPrimitivesHOL.ApplyFfiSame
 import Flapjack.RiscV.NativeBackendOutput
 import Flapjack.Compiler.Backend.RiscVConfig.Executable
 import Flapjack.RiscV.CorrectnessEncoding.BitRewrites
