@@ -621,7 +621,7 @@ private theorem displayExprRanged_wordToDisplay {width : Nat} (v : BitVec width)
   exact nameRanged_natToCakeHex _
 
 /-- The unfolded `item` obligation for a one-child item. -/
-private theorem rangedItem₁ {name : String} (h : NameRanged name) {only : DisplayExpr}
+theorem rangedItem₁ {name : String} (h : NameRanged name) {only : DisplayExpr}
     (honly : DisplayExprRanged only) :
     NameRanged name ∧ ∀ child ∈ [only], DisplayExprRanged child := by
   refine ⟨h, ?_⟩
@@ -629,6 +629,24 @@ private theorem rangedItem₁ {name : String} (h : NameRanged name) {only : Disp
   rw [List.mem_singleton] at hc
   rw [hc]
   exact honly
+
+/-- The unfolded `item` obligation for two ranged children. -/
+theorem rangedItem₂ {name : String} (h : NameRanged name)
+    {first second : DisplayExpr} (hfirst : DisplayExprRanged first)
+    (hsecond : DisplayExprRanged second) :
+    NameRanged name ∧ ∀ child ∈ [first, second], DisplayExprRanged child := by
+  refine ⟨h, ?_⟩
+  intro child hc
+  rcases List.mem_cons.mp hc with rfl | hc
+  · exact hfirst
+  · rw [List.mem_singleton] at hc
+    rw [hc]
+    exact hsecond
+
+/-- The unfolded `item` obligation for an arbitrary child list. -/
+theorem rangedItemList {name : String} (h : NameRanged name)
+    {children : List DisplayExpr} (hchildren : ∀ child ∈ children, DisplayExprRanged child) :
+    NameRanged name ∧ ∀ child ∈ children, DisplayExprRanged child := ⟨h, hchildren⟩
 
 /-- Byte-range witness for `litToDisplay`: integer, character, string and word
     payloads, each byte-rangeable by the cited lemmas. -/
@@ -750,13 +768,13 @@ private theorem rangedThunkItem (t : ThunkOp) : DisplayExprRanged (thunk t) := b
   exact holMlStringWitness_thunkOpToDisplay t
 
 /-- A `.tuple` is byte-rangeable when every member is. -/
-private theorem displayExprRanged_tuple {ds : List DisplayExpr}
+theorem displayExprRanged_tuple {ds : List DisplayExpr}
     (h : ∀ d ∈ ds, DisplayExprRanged d) : DisplayExprRanged (.tuple ds) := by
   simp only [DisplayExprRanged]
   exact h
 
 /-- Every image of a ranged list is ranged. -/
-private theorem forall_mem_map_display {α : Type} (f : α → DisplayExpr) (xs : List α)
+theorem forall_mem_map_display {α : Type} (f : α → DisplayExpr) (xs : List α)
     (h : ∀ x ∈ xs, DisplayExprRanged (f x)) :
     ∀ d ∈ xs.map f, DisplayExprRanged d := by
   intro d hd

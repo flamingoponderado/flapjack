@@ -90,5 +90,8 @@ val _ = emit "arith_to_display_def_typed" "arith_to_display_def";
 val _ = emit "op_to_display_def_typed" "op_to_display_def";
 val _ = emit "pat_to_display_def_typed" "pat_to_display_def";
 val _ = emit "exp_to_display_def_typed" "exp_to_display_def";
+val _ = emit "flat_pat_to_display_def_typed" "flat_pat_to_display_def";
+val _ = emit "flat_op_to_display_def_typed" "flat_op_to_display_def";
+val _ = emit "flat_to_display_def_typed" "flat_to_display_def";
 
 val _ = OS.Process.exit OS.Process.success;
