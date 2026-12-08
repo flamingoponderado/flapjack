@@ -4756,6 +4756,7 @@ import Flapjack.Compiler.Backend.LabToTarget.Labels
 import Flapjack.Compiler.Backend.StackNames
 import Flapjack.Compiler.Backend.StackNames.NamesOk
 import Flapjack.FiniteMap.MapKeys
+import Flapjack.FiniteMap.MapKeysDrestrict
 import Flapjack.Compiler.Backend.StackNames.Proofs.RenameState
 import Flapjack.Compiler.Backend.StackNames.Proofs.CompCorrect
 import Flapjack.Compiler.Backend.StackNames.Proofs.CompileSemantics

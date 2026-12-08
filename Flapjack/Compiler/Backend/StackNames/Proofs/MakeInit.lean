@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Compiler.Backend.StackNames.Proofs.CompileSemantics
 public import Flapjack.Misc.PredSet
+public import Flapjack.Pancake.Semantics.PanCommonProps.FiniteMapExact
 
 @[expose] public section
 
@@ -51,7 +52,16 @@ noncomputable def makeInit {width : Nat} [NeZero width] {C F : Type} (f : Spt Na
 
 namespace MakeInit
 
-/-- HOL `MAP_KEYS_BIJ_LINV` on the finite-support carrier (Flapjack infrastructure). -/
+/-- Canonical-map codec witness for the `MAP_KEYS_BIJ_LINV` input map. -/
+theorem holFmapAsFiniteSupportParamWitness_mapKeys_mapKeys_linv_m {β : Type}
+    (m : HolFiniteMapExact Nat β) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup m) m.finiteSupport = m := by
+  cases m
+  rfl
+
+/-- HOL `MAP_KEYS_BIJ_LINV` on the finite-support carrier. -/
+@[hol "HOL/src/finite_maps/finite_mapScript.sml" "MAP_KEYS_BIJ_LINV" 2652
+  (fmap_as_finite_support_parameters := [m])]
 theorem mapKeys_mapKeys_linv {β : Type} {g : Nat → Nat} (hg : Function.Bijective g)
     (m : HolFiniteMapExact Nat β) :
     HolFiniteMapExact.mapKeys g (HolFiniteMapExact.mapKeys (holLinv g (fun _ => True)) m) = m := by
