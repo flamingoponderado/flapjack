@@ -40,6 +40,7 @@ inductive HolItreeEl (ε ρ : Type) where
 
 /-- HOL `path_ok` (`itreeTauScript.sml:38-46`): a path may not continue past a
     `Return`, `Silence` consumes no input, and `Event` consumes one input. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "path_ok_def" 38]
 def holPathOk {α ε ρ : Type} (path : List (Option α))
     (f : List (Option α) → HolItreeEl ε ρ) : Prop :=
   ∀ xs y ys, path = xs ++ y :: ys →
@@ -50,6 +51,7 @@ def holPathOk {α ε ρ : Type} (path : List (Option α))
 
 /-- HOL `itree_rep_ok` (`itreeTauScript.sml:48-52`): every bad path leads to
     the `Silence` element. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_rep_ok_def" 48]
 def HolItreeRepOk {α ε ρ : Type} (f : List (Option α) → HolItreeEl ε ρ) : Prop :=
   ∀ path, ¬ holPathOk path f → f path = .silence
 
@@ -60,11 +62,13 @@ structure HolItree (α ε ρ : Type) where
   ok : HolItreeRepOk rep
 
 /-- HOL `Ret_rep_def` (`itreeTauScript.sml:96-99`). -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "Ret_rep_def" 96]
 def holRetRep {α ε ρ : Type} (x : ρ) : List (Option α) → HolItreeEl ε ρ
   | [] => .ret x
   | _ :: _ => .silence
 
 /-- HOL `Tau_rep_def` (`itreeTauScript.sml:101-105`). -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "Tau_rep_def" 101]
 def holTauRep {α ε ρ : Type} (f : List (Option α) → HolItreeEl ε ρ) :
     List (Option α) → HolItreeEl ε ρ
   | [] => .silence
@@ -72,6 +76,7 @@ def holTauRep {α ε ρ : Type} (f : List (Option α) → HolItreeEl ε ρ) :
   | some _ :: _ => .silence
 
 /-- HOL `Vis_rep_def` (`itreeTauScript.sml:107-113`). -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "Vis_rep_def" 108]
 def holVisRep {α ε ρ : Type} (e : ε) (g : α → List (Option α) → HolItreeEl ε ρ) :
     List (Option α) → HolItreeEl ε ρ
   | [] => .event e
@@ -145,15 +150,21 @@ theorem holVisRep_ok {α ε ρ : Type} (e : ε)
         subst hz
         exact hok xs' y' ys hrest
 
-/-- HOL `Ret_def` (`itreeTauScript.sml:116-118`). -/
+/-- HOL `Ret_def` (`itreeTauScript.sml:116-118`): `Ret x` is `itree_abs` of
+    `Ret_rep x`; with the structure carrier that is the subtype element. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "Ret_def" 116]
 def ret {α ε ρ : Type} (x : ρ) : HolItree α ε ρ :=
   ⟨holRetRep x, holRetRep_ok x⟩
 
-/-- HOL `Tau_def` (`itreeTauScript.sml:120-122`). -/
+/-- HOL `Tau_def` (`itreeTauScript.sml:120-122`): `itree_abs` of
+    `Tau_rep` applied to the representative. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "Tau_def" 120]
 def tau {α ε ρ : Type} (t : HolItree α ε ρ) : HolItree α ε ρ :=
   ⟨holTauRep t.rep, holTauRep_ok t.ok⟩
 
-/-- HOL `Vis_def` (`itreeTauScript.sml:124-126`). -/
+/-- HOL `Vis_def` (`itreeTauScript.sml:124-126`): `itree_abs` of
+    `Vis_rep` composed with the representative of each continuation. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "Vis_def" 124]
 def vis {α ε ρ : Type} (e : ε) (g : α → HolItree α ε ρ) : HolItree α ε ρ :=
   ⟨holVisRep e (fun a => (g a).rep), holVisRep_ok e (fun a => (g a).ok)⟩
 
