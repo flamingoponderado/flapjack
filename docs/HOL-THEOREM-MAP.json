@@ -141307,6 +141307,30 @@
     "reviewer": "Flapjack-only checked-from_stack agreement: when the driver-side register-range guard accepts the stack_to_lab output, the checked sibling returns exactly the reviewed from_stack tuple. No separately named HOL declaration; the reviewed from_stack/from_lab definitions are unchanged."
   },
 {
+    "lean_path": "Flapjack/Compiler/Backend/BviTmc/Proofs/CodeNames.lean",
+    "lean_name": "freeNames_mult_F",
+    "hol_path": "cakeml/compiler/backend/proofs/bvi_tmcProofScript.sml",
+    "hol_name": "free_names_mult_F",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison of the local HOL statement (bvi_tmcProofScript.sml:209): the typed capture shows `free_names n (...) ⇔ F` with HOL binder order n, k. `free_names` is a ⇔-defined Prop, so HOL's `⇔ F` is rendered as Lean's `¬ freeNames ...` (definitionally `p ↔ False`); no other change to the statement, premises or carriers. The proof is 2 Lean lines against the 4-line HOL script, which supplies the same arithmetic witness. End-to-end compiler correctness remains open."
+  },
+{
+    "lean_path": "Flapjack/Compiler/Backend/BviTmc/Proofs/CodeNames.lean",
+    "lean_name": "freeNames_refl_F",
+    "hol_path": "cakeml/compiler/backend/proofs/bvi_tmcProofScript.sml",
+    "hol_name": "free_names_refl_F",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison of the local HOL statement (bvi_tmcProofScript.sml:215): the typed capture shows `free_names n (...) ⇔ F` with HOL binder order n. `free_names` is a ⇔-defined Prop, so HOL's `⇔ F` is rendered as Lean's `¬ freeNames ...` (definitionally `p ↔ False`); no other change to the statement, premises or carriers. The proof is 2 Lean lines against the 4-line HOL script, which supplies the same arithmetic witness. End-to-end compiler correctness remains open."
+  },
+{
+    "lean_path": "Flapjack/Compiler/Backend/BviTmc/Proofs/CodeNames.lean",
+    "lean_name": "freeNames_succ_F",
+    "hol_path": "cakeml/compiler/backend/proofs/bvi_tmcProofScript.sml",
+    "hol_name": "free_names_succ_F",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison of the local HOL statement (bvi_tmcProofScript.sml:221): the typed capture shows `free_names n (...) ⇔ F` with HOL binder order n, k. `free_names` is a ⇔-defined Prop, so HOL's `⇔ F` is rendered as Lean's `¬ freeNames ...` (definitionally `p ↔ False`); no other change to the statement, premises or carriers. The proof is 3 Lean lines against the 4-line HOL script, which supplies the same arithmetic witness. End-to-end compiler correctness remains open."
+  },
+{
     "hol_path": null,
     "hol_name": null,
     "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/ExecutableCompileDefinitions.lean",

@@ -78,5 +78,31 @@ theorem inputCondition_of_names {α : Type} (next : Nat) (program : List (Nat ×
     obtain ⟨member, above⟩ := List.mem_filter.mp member
     exact outside entry member (by simpa using above)
 
+/-- Local HOL `free_names_mult_F`: a name of the form
+    `n + k * bvl_to_bvi_namespaces` is reachable from `n`, so it is not free.
+    HOL states it as `free_names n (...) ⇔ F`; Lean's `¬ freeNames ...` is the
+    same proposition. -/
+@[hol "cakeml/compiler/backend/proofs/bvi_tmcProofScript.sml" "free_names_mult_F"]
+theorem freeNames_mult_F (n k : Nat) :
+    ¬ freeNames n (n + k * Flapjack.bvlToBviNamespaces) := by
+  intro h
+  exact h k (by rw [Nat.mul_comm])
+
+/-- Local HOL `free_names_refl_F`: a name is never free at its own namespace
+    start (`k = 0`). -/
+@[hol "cakeml/compiler/backend/proofs/bvi_tmcProofScript.sml" "free_names_refl_F"]
+theorem freeNames_refl_F (n : Nat) : ¬ freeNames n n := by
+  intro h
+  exact h 0 (by simp)
+
+/-- Local HOL `free_names_succ_F`: `n + (ns + k * ns)` is reachable from `n` at
+    `k + 1`. -/
+@[hol "cakeml/compiler/backend/proofs/bvi_tmcProofScript.sml" "free_names_succ_F"]
+theorem freeNames_succ_F (n k : Nat) :
+    ¬ freeNames n
+      (n + (Flapjack.bvlToBviNamespaces + k * Flapjack.bvlToBviNamespaces)) := by
+  intro h
+  refine h (k + 1) ?_
+  simp [Nat.mul_succ, Nat.mul_comm, Nat.add_comm]
 
 end Flapjack.Compiler.Backend.BviTmc

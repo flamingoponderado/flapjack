@@ -643,3 +643,10 @@ val _ = show "compile_prog_good_code_labels_typed" bvi_tmcProofTheory.compile_pr
 val _ = show "compile_prog_semantics_typed" bvi_tmcProofTheory.compile_prog_semantics;
 val _ = show "compile_each_semantics_typed" bvi_tmcProofTheory.compile_each_semantics;
 val _ = show "is_block_op_cons_def_typed" bvi_tmcProofTheory.is_block_op_cons_def;
+fun show_term label tm = (print (label ^ "="); print_term tm; print "\n");
+val _ = show_term "free_names_mult_F_typed"
+  (Parse.Term `!n k. free_names n (n + k * bvl_to_bvi_namespaces) <=> F`);
+val _ = show_term "free_names_refl_F_typed"
+  (Parse.Term `!n. free_names n n <=> F`);
+val _ = show_term "free_names_succ_F_typed"
+  (Parse.Term `!n k. free_names n (n + (bvl_to_bvi_namespaces + k * bvl_to_bvi_namespaces)) <=> F`);
