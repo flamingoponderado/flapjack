@@ -96,5 +96,8 @@ val _ = emit "flat_to_display_def_typed" "flat_to_display_def";
 val _ = emit "const_part_to_display_def_typed" "const_part_to_display_def";
 val _ = emit "const_to_display_def_typed" "const_to_display_def";
 val _ = emit "clos_op_to_display_def_typed" "clos_op_to_display_def";
+val _ = emit "clos_to_display_def_typed" "clos_to_display_def";
+val _ = emit "clos_fun_to_display_def_typed" "clos_fun_to_display_def";
+val _ = emit "clos_dec_to_display_def_typed" "clos_dec_to_display_def";
 
 val _ = OS.Process.exit OS.Process.success;

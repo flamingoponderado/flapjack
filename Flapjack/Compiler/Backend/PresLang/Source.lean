@@ -35,7 +35,7 @@ def byteString (s : MlString) : String :=
 
 /-- A value below 256 printed through `Char.ofNat` keeps its value, so every
     character `byteString` builds is the scalar with the input byte's value. -/
-private theorem char_ofNat_toNat_of_lt_256 (n : Nat) (h : n < 256) :
+theorem char_ofNat_toNat_of_lt_256 (n : Nat) (h : n < 256) :
     (Char.ofNat n).toNat = n := by
   have hv : n.isValidChar := by
     simp [Nat.isValidChar]

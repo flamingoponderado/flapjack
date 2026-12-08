@@ -258,6 +258,13 @@ def op (names : Spt MlString) : ClosLang.Op → DisplayExpr
 def closOpToDisplay (names : Spt MlString) (o : ClosLang.Op) : DisplayExpr :=
   op names o
 
+/-- HOL `commas_def` (`presLangScript.sml:682`) over the name-hint list: the
+    hints separated by commas. -/
+private def commasHints : List String → String
+  | [] => ""
+  | [x] => x
+  | x :: y :: zs => x ++ "," ++ commasHints (y :: zs)
+
 mutual
 /-- Render closure expressions with the original de Bruijn naming rules. -/
 def expression (names : Spt MlString) (height : Nat) : ClosLang.Exp → DisplayExpr
@@ -272,9 +279,11 @@ def expression (names : Spt MlString) (height : Nat) : ClosLang.Exp → DisplayE
   | .fn hint loc free arity e => traced .none ("fn<" ++ Source.byteString hint ++ ">")
       [optional number loc, optional (fun ns => .tuple (ns.map number)) free,
        .tuple (varNames height arity), expression names height e]
-  | .letrec hints loc free fs e => traced .none ("letrec<" ++ String.intercalate "," (hints.map Source.byteString) ++ ">")
+  | .letrec hints loc free fs e =>
+    traced .none ("letrec<" ++ commasHints (hints.map Source.byteString) ++ ">")
       [optional number loc, optional (fun ns => .tuple (ns.map number)) free,
-       .tuple (recursiveBindings names height (fs.length - 1) fs.length fs), expression names height e]
+       .tuple (recursiveBindings names height (fs.length - 1) fs.length fs),
+       expression names height e]
   | .op t o es => traced t "op" (op .ln o :: es.map (expression names height))
 termination_by e => sizeOf e
 
@@ -294,19 +303,31 @@ termination_by es => sizeOf es
 end
 
 /-- HOL `clos_to_display_def` (`presLangScript.sml:690`): the closure expression
-    at the given height.  Untagged for the module's `String`-versus-`mlstring`
-    reason. -/
+    at the given height.  Identifier payloads, the resolved labels and the
+    `fn<...>`/`letrec<...>` name hints are `mlstring`s rendered as Lean
+    `String`s with no named binder (empty-list qualifier);
+    `holMlStringWitness_closToDisplay` proves the tree byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "clos_to_display_def" 690
+  (names_as_string := []) (names_as_string_boundary := [])]
 def closToDisplay (names : Spt MlString) (height : Nat) (e : ClosLang.Exp) : DisplayExpr :=
   expression names height e
 
 /-- HOL `clos_dec_to_display_def` (`presLangScript.sml:761`): a declaration is
-its `dec` tag followed by the expression at height 0. -/
+its `dec` tag followed by the expression at height 0.  The ASCII tag is an
+anonymous `mlstring` payload (empty-list qualifier);
+`holMlStringWitness_closDecToDisplay` proves the tree byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "clos_dec_to_display_def" 761
+  (names_as_string := []) (names_as_string_boundary := [])]
 def closDecToDisplay (names : Spt MlString) (dec : ClosLang.Exp) : DisplayExpr :=
   .tuple [.string "dec", expression names 0 dec]
 
 /-- HOL `clos_fun_to_display_def` (`presLangScript.sml:753`): a named function is
 its `func` tag, its resolved name, the reversed argument names and the body at the
-argument arity. -/
+argument arity.  The ASCII tag, the resolved label and the argument names are
+rendered as Lean `String`s with no named binder (empty-list qualifier);
+`holMlStringWitness_closFunToDisplay` proves the tree byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "clos_fun_to_display_def" 753
+  (names_as_string := []) (names_as_string_boundary := [])]
 def closFunToDisplay (names : Spt MlString) (f : Nat × Nat × ClosLang.Exp) : DisplayExpr :=
   .tuple [.string "func", .string (attachName names (some f.1)),
     .tuple ((List.range f.2.1).reverse.map varDisplay), expression names f.2.1 f.2.2]
@@ -528,5 +549,276 @@ theorem holMlStringWitness_closOpToDisplay (names : Spt MlString) (o : ClosLang.
   | thunkOp t =>
     simp only [closOpToDisplay, op]
     exact Source.holMlStringWitness_thunkOpToDisplay t
+
+/-- The spreadsheet-style de Bruijn name `a, ..., z, aa, ...` is byte-rangeable. -/
+theorem nameRanged_varName (n : Nat) : NameRanged (varName n) := by
+  induction n using varName.induct with
+  | case1 n hlt =>
+    unfold varName
+    rw [if_pos hlt]
+    unfold NameRanged
+    rw [String.singleton_eq_ofList, String.toList_ofList]
+    intro c hc
+    rw [List.mem_singleton] at hc
+    rw [hc]
+    have hbound : 97 + n % 26 < 256 := by
+      have := Nat.mod_lt n (by decide : 0 < 26)
+      omega
+    rw [Source.char_ofNat_toNat_of_lt_256 _ hbound]
+    omega
+  | case2 n hge ih =>
+    unfold varName
+    rw [if_neg hge]
+    unfold NameRanged
+    rw [String.toList_append]
+    intro c hc
+    rcases List.mem_append.mp hc with hc | hc
+    · exact ih c hc
+    · rw [String.singleton_eq_ofList, String.toList_ofList] at hc
+      rw [List.mem_singleton] at hc
+      rw [hc]
+      have hbound : 97 + n % 26 < 256 := by
+        have := Nat.mod_lt n (by decide : 0 < 26)
+        omega
+      rw [Source.char_ofNat_toNat_of_lt_256 _ hbound]
+      omega
+
+/-- A single de Bruijn name display is byte-rangeable. -/
+private theorem varDisplay_ranged (n : Nat) : DisplayExprRanged (varDisplay n) := by
+  simp only [varDisplay, DisplayExprRanged]
+  exact nameRanged_varName n
+
+/-- The de Bruijn name list is byte-rangeable. -/
+private theorem varNames_ranged (base count : Nat) :
+    DisplayExprRanged (.tuple (varNames base count)) := by
+  simp only [varNames]
+  exact Source.displayExprRanged_tuple
+    (Source.forall_mem_map_display (fun i => varDisplay (base + i + 1))
+      (List.range count).reverse (fun i _ => varDisplay_ranged (base + i + 1)))
+
+/-- An `option_to_display` rendering is byte-rangeable when its printer is. -/
+private theorem optional_ranged {α : Type} (f : α → DisplayExpr)
+    (hf : ∀ x, DisplayExprRanged (f x)) (o : Option α) :
+    DisplayExprRanged (optional f o) := by
+  cases o with
+  | none =>
+    simp only [optional, DisplayExprRanged]
+    decide
+  | some x =>
+    simp only [optional, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rw [List.mem_singleton] at hc
+    rw [hc]
+    exact hf x
+
+/-- The `fn<...>`/`letrec<...>` name hint is byte-rangeable. -/
+private theorem nameHint_ranged (pre hint : String)
+    (hpre : NameRanged pre) (hhint : NameRanged hint) :
+    NameRanged (pre ++ "<" ++ hint ++ ">") := by
+  refine nameRanged_append (nameRanged_append (nameRanged_append hpre (by decide)) hhint)
+    (by decide)
+
+/-- Comma-separated name hints are byte-rangeable. -/
+private theorem nameRanged_commasHints : ∀ (xs : List String),
+    (∀ s ∈ xs, NameRanged s) → NameRanged (commasHints xs)
+  | [], _ => by
+      simp only [commasHints, NameRanged]
+      decide
+  | [x], h => by
+      simpa [commasHints] using h x (by simp)
+  | x :: y :: zs, h => by
+      simp only [commasHints]
+      exact nameRanged_append (nameRanged_append (h x (by simp)) (by decide))
+        (nameRanged_commasHints (y :: zs) (fun s hs => h s (by simp [hs])))
+
+/-- Byte-range witness for `closToDisplay`: every label is ASCII, every name is
+    the byte-string de Bruijn spelling, and every nested expression, binding
+    list and recursive binding list is ranged by the induction hypotheses. -/
+theorem holMlStringWitness_closToDisplay (names : Spt MlString) (height : Nat)
+    (e : ClosLang.Exp) : DisplayExprRanged (closToDisplay names height e) := by
+  refine expression.induct
+    (motive1 := fun height e => DisplayExprRanged (closToDisplay names height e))
+    (motive2 := fun height index len fs =>
+      ∀ d ∈ recursiveBindings names height index len fs, DisplayExprRanged d)
+    (motive3 := fun height index es => ∀ d ∈ bindings names height index es, DisplayExprRanged d)
+    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ height e
+  · intro height t n
+    simp only [closToDisplay, expression, traced, DisplayExprRanged]
+    exact Source.rangedItem₁ (by decide) (varDisplay_ranged _)
+  · intro height t a b c iha ihb ihc
+    simp only [closToDisplay, expression, traced, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact iha
+    · rcases List.mem_cons.mp hc with rfl | hc
+      · exact ihb
+      · rw [List.mem_singleton] at hc
+        rw [hc]
+        exact ihc
+  · intro height a es e ihs ihE
+    simp only [closToDisplay, expression, DisplayExprRanged]
+    intro child hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · simp only [DisplayExprRanged]
+      decide
+    · rcases List.mem_cons.mp hc with rfl | hc
+      · exact Source.displayExprRanged_tuple ihs
+      · rw [List.mem_singleton] at hc
+        rw [hc]
+        exact ihE
+  · intro height t e ih
+    simp only [closToDisplay, expression, traced, DisplayExprRanged]
+    exact Source.rangedItem₁ (by decide) ih
+  · intro height t e ih
+    simp only [closToDisplay, expression, traced, DisplayExprRanged]
+    exact Source.rangedItem₁ (by decide) ih
+  · intro height t a b iha ihb
+    simp only [closToDisplay, expression, traced, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact iha
+    · rcases List.mem_cons.mp hc with rfl | hc
+      · exact varDisplay_ranged _
+      · rw [List.mem_singleton] at hc
+        rw [hc]
+        exact ihb
+  · intro height t ticks dest es ihs
+    simp only [closToDisplay, expression, traced, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rw [List.mem_append] at hc
+    rcases hc with hc | hc
+    · rcases List.mem_cons.mp hc with rfl | hc
+      · exact number_ranged _
+      · rw [List.mem_singleton] at hc
+        rw [hc]
+        simp only [DisplayExprRanged]
+        exact holMlStringWitness_attachName names (some dest)
+    · exact Source.forall_mem_map_display (expression names height) es ihs child hc
+  · intro height t arity e es ihE ihs
+    simp only [closToDisplay, expression, traced, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rw [List.mem_append] at hc
+    rcases hc with hc | hc
+    · rcases List.mem_cons.mp hc with rfl | hc
+      · exact optional_ranged number (fun n => number_ranged n) arity
+      · rw [List.mem_singleton] at hc
+        rw [hc]
+        exact ihE
+    · exact Source.forall_mem_map_display (expression names height) es ihs child hc
+  · intro height hint loc free arity e ih
+    simp only [closToDisplay, expression, traced, DisplayExprRanged]
+    refine ⟨nameHint_ranged "fn" (Source.byteString hint) (by decide)
+      (Source.nameRanged_byteString hint), ?_⟩
+    intro child hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact optional_ranged number (fun n => number_ranged n) loc
+    · rcases List.mem_cons.mp hc with rfl | hc
+      · exact optional_ranged (fun ns => .tuple (ns.map number)) (fun ns => by
+          simp only [DisplayExprRanged]
+          exact Source.forall_mem_map_display number ns (fun m _ => number_ranged m)) free
+      · rcases List.mem_cons.mp hc with rfl | hc
+        · exact varNames_ranged _ _
+        · rw [List.mem_singleton] at hc
+          rw [hc]
+          exact ih
+  · intro height hints loc free fs e ihFs ihE
+    simp only [closToDisplay, expression, traced, DisplayExprRanged]
+    refine ⟨nameHint_ranged "letrec"
+      (commasHints (hints.map Source.byteString)) (by decide)
+      (nameRanged_commasHints (hints.map Source.byteString) (fun s hs => by
+        obtain ⟨m, _, rfl⟩ := List.mem_map.mp hs
+        exact Source.nameRanged_byteString m)), ?_⟩
+    intro child hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact optional_ranged number (fun n => number_ranged n) loc
+    · rcases List.mem_cons.mp hc with rfl | hc
+      · exact optional_ranged (fun ns => .tuple (ns.map number)) (fun ns => by
+          simp only [DisplayExprRanged]
+          exact Source.forall_mem_map_display number ns (fun m _ => number_ranged m)) free
+      · rcases List.mem_cons.mp hc with rfl | hc
+        · exact Source.displayExprRanged_tuple ihFs
+        · rw [List.mem_singleton] at hc
+          rw [hc]
+          exact ihE
+  · intro height t o es ihs
+    simp only [closToDisplay, expression, traced, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact holMlStringWitness_closOpToDisplay Spt.ln o
+    · exact Source.forall_mem_map_display (expression names height) es ihs child hc
+  · intro height index len d hd
+    simp only [recursiveBindings] at hd
+    simp at hd
+  · intro height index len arity e es ihE ihRest d hd
+    simp only [recursiveBindings] at hd
+    rcases List.mem_cons.mp hd with rfl | hd
+    · simp only [DisplayExprRanged]
+      intro child hc
+      rcases List.mem_cons.mp hc with rfl | hc
+      · exact varDisplay_ranged _
+      · rcases List.mem_cons.mp hc with rfl | hc
+        · exact varNames_ranged _ _
+        · rw [List.mem_singleton] at hc
+          rw [hc]
+          exact ihE
+    · exact ihRest d hd
+  · intro height index d hd
+    simp only [bindings] at hd
+    simp at hd
+  · intro height index e es ihE ihRest d hd
+    simp only [bindings] at hd
+    rcases List.mem_cons.mp hd with rfl | hd
+    · simp only [DisplayExprRanged]
+      intro child hc
+      rcases List.mem_cons.mp hc with rfl | hc
+      · exact varDisplay_ranged _
+      · rcases List.mem_cons.mp hc with rfl | hc
+        · simp only [DisplayExprRanged]
+          decide
+        · rw [List.mem_singleton] at hc
+          rw [hc]
+          exact ihE
+    · exact ihRest d hd
+
+/-- Byte-range witness for `closFunToDisplay`: the tags are ASCII, the label is
+    byte-rangeable by `holMlStringWitness_attachName`, the argument names are
+    de Bruijn displays and the body is the tagged `closToDisplay`. -/
+theorem holMlStringWitness_closFunToDisplay (names : Spt MlString)
+    (f : Nat × Nat × ClosLang.Exp) : DisplayExprRanged (closFunToDisplay names f) := by
+  obtain ⟨n, argc, body⟩ := f
+  simp only [closFunToDisplay, DisplayExprRanged]
+  intro child hc
+  rcases List.mem_cons.mp hc with rfl | hc
+  · simp only [DisplayExprRanged]
+    decide
+  · rcases List.mem_cons.mp hc with rfl | hc
+    · simp only [DisplayExprRanged]
+      exact holMlStringWitness_attachName names (some n)
+    · rcases List.mem_cons.mp hc with rfl | hc
+      · exact Source.displayExprRanged_tuple
+          (Source.forall_mem_map_display varDisplay (List.range argc).reverse
+            (fun i _ => varDisplay_ranged i))
+      · rw [List.mem_singleton] at hc
+        rw [hc]
+        exact holMlStringWitness_closToDisplay names argc body
+
+/-- Byte-range witness for `closDecToDisplay`: the ASCII tag and the tagged
+    expression at height 0. -/
+theorem holMlStringWitness_closDecToDisplay (names : Spt MlString) (dec : ClosLang.Exp) :
+    DisplayExprRanged (closDecToDisplay names dec) := by
+  simp only [closDecToDisplay, DisplayExprRanged]
+  intro child hc
+  rcases List.mem_cons.mp hc with rfl | hc
+  · simp only [DisplayExprRanged]
+    decide
+  · rw [List.mem_singleton] at hc
+    rw [hc]
+    exact holMlStringWitness_closToDisplay names 0 dec
 
 end Flapjack.Compiler.Backend.PresLang.Clos
