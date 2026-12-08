@@ -93,7 +93,11 @@ def boolToDisplay (b : Bool) : DisplayExpr :=
 def separateLines (name : String) (xs : List DisplayExpr) : DisplayExpr :=
   .list (.string name :: xs)
 
-/-- HOL `add_name_hint_def`: a name hint bracketed with angle brackets. -/
+/-- HOL `add_name_hint_def` (`presLangScript.sml:478`): a name hint bracketed
+    with angle brackets. Both identifiers become the output payload, so both
+    are byte-observable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "add_name_hint_def" 478
+  (names_as_string := [pre, nameHint]) (names_as_string_boundary := [pre, nameHint])]
 def addNameHint (pre nameHint : String) : String :=
   pre ++ "<" ++ nameHint ++ ">"
 
@@ -224,6 +228,16 @@ theorem holMlStringWitness_itemWithNums (name : String) (ns : List Nat)
   intro c hc
   obtain ⟨a, _, rfl⟩ := List.mem_map.mp hc
   exact holMlStringWitness_numToDisplay a
+
+/-- Byte-range witness for `addNameHint`: the two inputs plus the ASCII angle
+    brackets. -/
+theorem holMlStringWitness_addNameHint (pre nameHint : String)
+    (hpre : NameRanged pre) (hnameHint : NameRanged nameHint) :
+    NameRanged (addNameHint pre nameHint) := by
+  rw [addNameHint]
+  exact nameRanged_append
+    (nameRanged_append (nameRanged_append hpre (by decide : NameRanged "<")) hnameHint)
+    (by decide : NameRanged ">")
 
 /-- Byte-range witness for `boolToDisplay`: the `True`/`False` literals are
     ASCII. -/

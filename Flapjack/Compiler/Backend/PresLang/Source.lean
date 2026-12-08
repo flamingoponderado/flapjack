@@ -30,10 +30,33 @@ open Flapjack.AstHOL Flapjack.NamespaceHOL Flapjack.Basis.Pure.MlString
 def byteString (s : MlString) : String :=
   String.ofList (s.explode.map (fun b => Char.ofNat b.toNat))
 
+/-- A value below 256 printed through `Char.ofNat` keeps its value, so every
+    character `byteString` builds is the scalar with the input byte's value. -/
+private theorem char_ofNat_toNat_of_lt_256 (n : Nat) (h : n < 256) :
+    (Char.ofNat n).toNat = n := by
+  have hv : n.isValidChar := by
+    simp [Nat.isValidChar]
+    omega
+  rw [Char.ofNat]
+  simp only [dif_pos hv]
+  show (BitVec.ofNatLT n _).toNat = n
+  exact BitVec.toNat_ofNatLT n _
+
+/-- `byteString` produces a byte-rangeable `String`. -/
+theorem nameRanged_byteString (s : MlString) :
+    Flapjack.Pancake.PanLang.NameRanged (byteString s) := by
+  unfold byteString Flapjack.Pancake.PanLang.NameRanged
+  rw [String.toList_ofList]
+  intro c hc
+  obtain ⟨b, _, rfl⟩ := List.mem_map.mp hc
+  rw [char_ofNat_toNat_of_lt_256 b.toNat b.isLt]
+  exact b.isLt
+
 private def text (s : MlString) : DisplayExpr := .string (byteString s)
 
 /-- HOL `num_to_varn_aux_def` (`presLangScript.sml:537`): the base-26 variable
     name for a number, as a character list. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "num_to_varn_aux_def" 537]
 def numToVarnAux (n : Nat) : List HolChar :=
   if n < 26 then [BitVec.ofNat 8 (97 + n)]
   else numToVarnAux ((n / 26) - 1) ++ [BitVec.ofNat 8 (97 + (n % 26))]
@@ -41,17 +64,29 @@ termination_by n
 decreasing_by omega
 
 /-- HOL `num_to_varn_def` (`presLangScript.sml:545`): the variable name for a
-    number.  Untagged for the module's `String`-versus-`mlstring` reason. -/
+    number. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "num_to_varn_def" 545]
 def numToVarn (n : Nat) : MlString := MlString.implode (numToVarnAux n)
 
 /-- HOL `display_num_as_varn_def` (`presLangScript.sml:549`): a number shown as
-    its variable name.  Untagged for the module's `String`-versus-`mlstring`
-    reason. -/
+    its variable name. The only carrier difference is HOL's `mlstring` payload
+    rendered as Lean `String`; no named binder carries it, so the qualifier uses
+    empty lists and `holMlStringWitness_displayNumAsVarn` proves the bytes are
+    preserved. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "display_num_as_varn_def" 549
+  (names_as_string := []) (names_as_string_boundary := [])]
 def displayNumAsVarn (n : Nat) : DisplayExpr := text (numToVarn n)
 
+/-- Byte-range witness for `displayNumAsVarn`: every byte of the variable name
+    is embedded as the scalar with the same value. -/
+theorem holMlStringWitness_displayNumAsVarn (n : Nat) :
+    DisplayExprRanged (displayNumAsVarn n) := by
+  simp only [displayNumAsVarn, text, DisplayExprRanged]
+  exact nameRanged_byteString (numToVarn n)
+
 /-- HOL `num_to_varn_list_def` (`presLangScript.sml:553`): the list of variable
-    names `h + n`, `h + n - 1`, …, `h + 1`.  Untagged for the module's
-    `String`-versus-`mlstring` reason. -/
+    names `h + n`, `h + n - 1`, …, `h + 1`. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "num_to_varn_list_def" 553]
 def numToVarnList (h n : Nat) : List MlString :=
   if n = 0 then [] else numToVarn (h + n) :: numToVarnList h (n - 1)
 termination_by n

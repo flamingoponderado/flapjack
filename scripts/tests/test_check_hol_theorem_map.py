@@ -1613,6 +1613,30 @@ class ValidateInventoryTest(unittest.TestCase):
         )
         self.assertTrue(any("cannot have reviewed_exact status" in error for error in errors))
 
+    def test_names_as_string_note_accepts_camel_case_identifiers(self):
+        tagged = {
+            (self.path, "exampleTheorem"): (
+                "cakeml/pancake/proofs/exampleProofScript.sml",
+                "example_theorem",
+                (),
+                ("pre", "nameHint"),
+                ("pre", "nameHint"),
+            )
+        }
+        record = self.record(
+            statement_status="reviewed_names_as_string",
+            reviewer=("Codex (HOL source review: Classification: pre: byte-observable; "
+                      "nameHint: byte-observable.)"),
+            names_as_string=["pre", "nameHint"],
+            names_as_string_boundary=["pre", "nameHint"],
+        )
+        self.assertEqual(
+            MAP["validate_inventory"](
+                [record], {(self.path, "exampleTheorem")}, tagged
+            ),
+            [],
+        )
+
     def test_missing_proofs_declaration_fails(self):
         errors = MAP["validate_inventory"](
             [], {(self.path, "exampleTheorem")}, {}

@@ -53,5 +53,14 @@ val _ = emit "item_with_word_def_typed" "item_with_word_def";
 val _ = emit "map_to_append_def_typed" "map_to_append_def";
 val _ = emit "source_to_strs_def_typed" "source_to_strs_def";
 val _ = emit "flat_to_strs_def_typed" "flat_to_strs_def";
+val _ = emit "add_name_hint_def_typed" "add_name_hint_def";
+val _ = emit "commas_def_typed" "commas_def";
+val _ = emit "num_set_to_display_def_typed" "num_set_to_display_def";
+val _ = emit "num_to_varn_def_typed" "num_to_varn_def";
+val _ = emit "num_to_varn_aux_def_typed" "num_to_varn_aux_def";
+val _ = emit "num_to_varn_list_def_typed" "num_to_varn_list_def";
+val _ = emit "display_num_as_varn_def_typed" "display_num_as_varn_def";
+val _ = emit "data_seqs_def_typed" "data_seqs_def";
+val _ = emit "attach_name_def_typed" "attach_name_def";
 
 val _ = OS.Process.exit OS.Process.success;

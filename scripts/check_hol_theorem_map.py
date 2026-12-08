@@ -2846,7 +2846,7 @@ def validate_inventory(
         }:
             reviewer_text = reviewer.lower() if isinstance(reviewer, str) else ""
             if "source" not in reviewer_text or any(
-                field not in reviewer_text for field in names_fields
+                field.lower() not in reviewer_text for field in names_fields
             ):
                 errors.append(
                     f"{key[0]}:{key[1]}: {status} needs a source-review note that "
@@ -2857,7 +2857,7 @@ def validate_inventory(
                     "byte-observable" if identifier in boundary_fields
                     else "equality/map-key-only"
                 )
-                if f"{identifier}: {classification}" not in reviewer_text:
+                if f"{identifier.lower()}: {classification}" not in reviewer_text:
                     errors.append(
                         f"{key[0]}:{key[1]}: source-review note must classify "
                         f"{identifier} as {classification}"

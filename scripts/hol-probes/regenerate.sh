@@ -13544,6 +13544,9 @@ run_probe preslang_basics_typed_probeScript.sml preslang_basics_typed_probe.out 
   num_to_hex_def_typed num_to_hex_digit_def_typed num_to_hex_digit_eq_typed separate_lines_def_typed \
   num_to_hex_mlstring_def_typed word_to_display_def_typed item_with_word_def_typed \
   map_to_append_def_typed source_to_strs_def_typed flat_to_strs_def_typed \
+  add_name_hint_def_typed commas_def_typed num_set_to_display_def_typed \
+  num_to_varn_def_typed num_to_varn_aux_def_typed num_to_varn_list_def_typed \
+  display_num_as_varn_def_typed data_seqs_def_typed attach_name_def_typed \
   "$cake_dir/compiler/backend/presLangScript.sml" \
   "$cake_dir/compiler/backend"
 
