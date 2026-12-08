@@ -69,8 +69,11 @@ theorem numToHex_eq_n2l (n : Nat) : numToHex n = ((holN2l 16 n).map holHex).reve
       simp [h, hlt, hd, hih]
 
 /-- Original `num_to_hex_eq`: the hexadecimal rendering of a word equals the
-standard `word_to_hex_string`. Untagged: its typed capture has not been
-recorded in a probe row yet, so the word carrier claim is not reviewed. -/
+standard `word_to_hex_string`. `w2n` is `BitVec.toNat` and
+`word_to_hex_string` is the tagged `holWordToHexString`, both under the
+positive-width word translation. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "num_to_hex_eq" 62
+  (words_as_type_indexed_bitvec)]
 theorem numToHex_eq {width : Nat} [NeZero width] (w : BitVec width) :
     numToHex w.toNat = holWordToHexString w := by
   rw [holWordToHexString, holW2s, holN2s, numToHex_eq_n2l]
