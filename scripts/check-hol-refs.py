@@ -7179,6 +7179,21 @@ def main(argv: list[str]) -> int:
 
     observation_manifest = ROOT / "docs/HOL-THEOREM-MAP.json"
     observation_records = json.loads(observation_manifest.read_text()) if observation_manifest.is_file() else []
+    # Reviewed transitive-rendering rows: `inherited_from` names the tagged
+    # producer whose `total_function_inhabitants` instance a dependent
+    # declaration reuses (for example the ml_monadBase `dref` laws).  It
+    # generalises the earlier hard-wired joinEnv list; the producer must itself
+    # be a tagged total_function_inhabitants declaration.
+    manifest_inherited_from = {
+        (row.get("lean_path"), row.get("lean_name"), row.get("hol_path"), row.get("hol_name")):
+            row.get("inherited_from")
+        for row in observation_records
+        if isinstance(row, dict) and row.get("inherited_from")
+    }
+    inherited_producers = {
+        row.get("lean_name") for row in observation_records
+        if isinstance(row, dict) and row.get("total_function_inhabitants")
+    }
     # The prospective audit must not freeze shared sources while the theorem
     # is untagged. Once a tag is introduced, audit all its dependencies.
     unifier_ref = ("HOL/examples/algorithms/unification/triangular/first-order/unifDefScript.sml",
@@ -7613,6 +7628,14 @@ def main(argv: list[str]) -> int:
                 transitive = join_env_locals_transitive_rendering(
                     hol_path, hol_name, rel, find_lean_decl(lines, number - 1),
                     total_function_inhabitants)
+                inherited = manifest_inherited_from.get(legacy_key)
+                if inherited is not None:
+                    if inherited not in inherited_producers:
+                        errors.append(
+                            f"{where}: inherited_from names {inherited}, which is not a tagged "
+                            "total_function_inhabitants declaration")
+                    elif transitive is None:
+                        transitive = inherited
                 total_errors = total_function_inhabitants_errors(
                     inhabitant_signature, tagged_declaration_source(lines, number),
                     total_function_inhabitants, transitive)

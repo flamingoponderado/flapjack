@@ -1679,6 +1679,12 @@ def validate_inventory(
     data_declarations_: set[tuple[str, str]] | None = None,
 ) -> list[str]:
     errors: list[str] = []
+    # Tagged producers whose `total_function_inhabitants` instance a dependent
+    # declaration may reuse through the manifest field `inherited_from`.
+    inherited_producers = {
+        record.get("lean_name") for record in records
+        if isinstance(record, dict) and record.get("total_function_inhabitants")
+    }
     by_key: dict[tuple[str, str], dict[str, Any]] = {}
     for index, record in enumerate(records, start=1):
         missing_fields = FIELDS - record.keys()
@@ -2187,6 +2193,27 @@ def validate_inventory(
                     f"{key[0]}:{key[1]}: total_function_inhabitants requires a "
                     "source-comparison note naming the qualifier and the HOL total function(s) rendered"
                 )
+            inherited_from = record.get("inherited_from")
+            if inherited_from is not None:
+                if not isinstance(inherited_from, str) or not inherited_from.strip():
+                    errors.append(
+                        f"{key[0]}:{key[1]}: inherited_from must name one tagged producer"
+                    )
+                elif inherited_from not in inherited_producers:
+                    errors.append(
+                        f"{key[0]}:{key[1]}: inherited_from names {inherited_from}, which is not "
+                        "a tagged total_function_inhabitants declaration"
+                    )
+                elif "inherited_from" not in reviewer_text:
+                    errors.append(
+                        f"{key[0]}:{key[1]}: inherited_from requires a source-comparison note "
+                        "naming the inherited rendering"
+                    )
+        elif record.get("inherited_from") is not None:
+            errors.append(
+                f"{key[0]}:{key[1]}: inherited_from is only for a "
+                "total_function_inhabitants declaration"
+            )
         elif status == "reviewed_total_function_inhabitants":
             errors.append(
                 f"{key[0]}:{key[1]}: reviewed_total_function_inhabitants needs a matching @[hol] qualifier"

@@ -1047,6 +1047,25 @@ the exporter checks their complete independently written types and producer
 metadata. Proof-body mentions do not justify this qualifier. These checks do
 not replace comparison with typed HOL.
 
+**Record a reviewed transitive total-function rendering.** When a declaration's
+own source names only a *tagged producer* that itself carries
+`total_function_inhabitants`, and no reviewed rendering appears directly in its
+signature, record the producer in the manifest field
+`"inherited_from": "<producer Lean name>"` on the dependent row instead of
+extending the hard-wired `joinEnv` list. The named producer must resolve to
+another row in the same manifest that carries a non-empty
+`total_function_inhabitants` list, and its identifier must occur in the
+dependent declaration's own signature (a proof-body mention does not count).
+The reviewer note must name `inherited_from` and the inherited rendering.
+`check-hol-refs.py` feeds the named producer into the same
+`total_function_inhabitants` validation used for the hard-wired sites, and
+`check_hol_theorem_map.py` rejects an unknown producer and an `inherited_from`
+field on a declaration without the qualifier. The field records only that the
+instance renders HOL's unspecified value through that producer; it authorises
+no other instance, hypothesis, or statement change, and the elaborated
+exporter's checks are unchanged. The hard-wired `joinEnv`/`joinEnvLocals`
+restriction remains binding for those declarations.
+
 **Qualify unused HOL existential types.** The narrow
 `hol_existential_inhabitants := [T2._t2, W1._w1, W2._w2]` qualifier applies
 only to `stateRel_gcGen` for HOL `state_rel_gc_gen`. HOL's three independent

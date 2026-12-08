@@ -131,11 +131,11 @@ theorem mDrefAux_success {α β : Type} [Nonempty α] (e : β) (n : Nat) (s : Li
           exact ih k hk
 
 /-- Original `dref_first`: the reference at the current store length is the
-    element just pushed. Left untagged: HOL states the result through `dref`, so
-    this statement never names a reviewed total-function rendering directly and
-    `total_function_inhabitants` cannot be attached; its `[Nonempty α]` instance
-    flows from the tagged `dref` rendering (see the progress notes for the
-    requested transitive-use extension). -/
+    element just pushed. The `[Nonempty α]` instance flows from the tagged
+    `dref` rendering through the reviewed `inherited_from` route; the statement
+    itself names `dref`, not `holEl`. -/
+@[hol "cakeml/translator/monadic/monad_base/ml_monadBaseScript.sml" "dref_first"
+  (total_function_inhabitants := [α])]
 theorem drefFirst {α : Type} [Nonempty α] (s : List α) (r : α) :
     dref s.length (r :: s) = r := by
   simp only [dref, List.length_cons]
@@ -144,8 +144,10 @@ theorem drefFirst {α : Type} [Nonempty α] (s : List α) (r : α) :
   simp [holEl, holHd]
 
 /-- Original `dref_cons_state`: pushing an element does not change the reference
-    read when the index is already in range. Untagged for the same reason as
-    `drefFirst`: the statement mentions `dref`, not `holEl`. -/
+    read when the index is already in range. The `[Nonempty α]` instance is
+    inherited from the tagged `dref` rendering. -/
+@[hol "cakeml/translator/monadic/monad_base/ml_monadBaseScript.sml" "dref_cons_state"
+  (total_function_inhabitants := [α])]
 theorem drefConsState {α : Type} [Nonempty α] (n : Nat) (state : List α) (x : α)
     (h : n < state.length) : dref n (x :: state) = dref n state := by
   simp only [dref, List.length_cons]
@@ -155,8 +157,10 @@ theorem drefConsState {α : Type} [Nonempty α] (n : Nat) (state : List α) (x :
   rw [hstep, holEl_cons_succ, Nat.add_sub_cancel]
 
 /-- Original `Mdref_eq`: an in-range reference read succeeds with the indexed
-    element and keeps the store. Untagged for the same reason as `drefFirst`:
-    the statement mentions `mDref`/`dref`, not `holEl`. -/
+    element and keeps the store. The `[Nonempty α]` instance is inherited from
+    the tagged `dref` rendering; `β` carries no instance. -/
+@[hol "cakeml/translator/monadic/monad_base/ml_monadBaseScript.sml" "Mdref_eq"
+  (total_function_inhabitants := [α])]
 theorem mDrefEq {α β : Type} [Nonempty α] (state : List α) (n : Nat) (e : β)
     (h : n < state.length) :
     mDref e (.storeRef n) state = (.success (dref n state), state) := by
