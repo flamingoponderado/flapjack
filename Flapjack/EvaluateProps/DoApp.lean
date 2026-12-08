@@ -259,4 +259,16 @@ theorem doApp_ffi_mono {σ : Type} (refs : Store Value) (ffi : HolFfiState σ) (
   obtain ⟨t, ht⟩ := (doApp_ioEventsMono refs ffi op args refs' ffi' res h).1
   exact ⟨t, ht.symm⟩
 
+/-- HOL's `do_app_ffi_unchanged` (evaluatePropsScript 826-836): the
+`semanticPrimitivesPropsTheory.do_app_SOME_ffi_same` law in its curried form,
+with the replacement FFI state bound at the end of the statement. -/
+@[hol "cakeml/semantics/proofs/evaluatePropsScript.sml" "do_app_ffi_unchanged"]
+theorem doApp_ffi_unchanged {σ τ : Type} (refs : Store Value) (ffi : HolFfiState σ)
+    (op : Op) (vs : List Value) (refs' : Store Value) (res : Result Value Value)
+    (h : doApp (refs, ffi) op vs = some ((refs', ffi), res))
+    (hne : ∀ outcome, res ≠ .err (.abort (.ffiError outcome))) :
+    ∀ ffi2 : HolFfiState τ, doApp (refs, ffi2) op vs = some ((refs', ffi2), res) := by
+  intro ffi2
+  exact doApp_some_ffi_same refs ffi op vs refs' res ffi2 ⟨h, hne⟩
+
 end Flapjack.EvaluateProps

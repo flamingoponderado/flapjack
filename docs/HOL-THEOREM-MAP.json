@@ -128621,6 +128621,15 @@
   },
 {
     "hol_path": "cakeml/semantics/proofs/evaluatePropsScript.sml",
+    "hol_name": "do_app_ffi_unchanged",
+    "lean_path": "Flapjack/EvaluateProps/DoApp.lean",
+    "lean_name": "doApp_ffi_unchanged",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared do_app_ffi_unchanged_eval_typed with source lines 826-836: HOL's `do_app (refs, ffi : α ffi_state) op vs = SOME ((refs', ffi), r) ⇒ (∀outcome. r ≠ Rerr (Rabort (Rffi_error outcome))) ⇒ ∀ffi2 : β ffi_state. do_app (refs, ffi2) op vs = SOME ((refs', ffi2), r)` keeps the binder order refs, ffi, op, vs, refs', r and the two INDEPENDENT FFI state type variables, both of which the Lean statement retains as {σ τ : Type}; the two curried `⇒` premises are two hypothesis binders and the trailing `∀ffi2` is the conclusion's explicit quantifier, not a binder ahead of the premises. The content is the semanticPrimitivesProps `do_app_SOME_ffi_same` law (one conjunctive premise there, two curried premises here), so the Lean proof applies the tagged `doApp_some_ffi_same` after introducing ffi2, against HOL's ten-line `do_app_cases`/`gvs`/`call_FFI_return_unchanged` script. Inherits reals_as_rational_cuts through doApp; see SOUNDNESS item 8.",
+    "inherits_reals_as_rational_cuts": true
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/evaluatePropsScript.sml",
     "hol_name": "evaluate_call_FFI_rel",
     "lean_path": "Flapjack/EvaluateProps/EvaluateFfiFull.lean",
     "lean_name": "evaluateCallFFIRel",
