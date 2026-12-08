@@ -128630,6 +128630,14 @@
   },
 {
     "hol_path": "cakeml/semantics/proofs/evaluatePropsScript.sml",
+    "hol_name": "pmatch_not_type_error_EQ",
+    "lean_path": "Flapjack/EvaluateProps/PatternMatchEq.lean",
+    "lean_name": "pmatchNotTypeErrorEQ",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared pmatch_not_type_error_EQ_typed (`evaluate_props_typed_probe.out`) with source lines 1120-1153: HOL's eight-fold conjunction over `pmatch`/`pmatch_list` keeps the free-variable order envC, refs, v, acc, n, name, xs, vs, p, ps, which the Lean statement retains as binders; `Match_type_error` is `.typeError`, `No_match` `.noMatch`, `Match a` `.match a`, `SOME`/`NONE` the `some`/`none` constructors, `LENGTH` `.length`, `same_type` the tagged `sameType`, and `nsLookup` the tagged `nsLookup`. The one difference is HOL's `(∀(a :α). pmatch ... = No_match ⇒ ...)` conjunct, whose binder is unused and so is generalized to a fresh type variable; over HOL's inhabited types it is equivalent to the bare implication, which the Lean statement uses (documented beside the declaration). The two existential clauses keep HOL's witnesses `ys t l stamp` in order and its `t = stamp ⇒ ...` guard, whose `same_ctor` reading is `sameCtor`; every clause is proved by cases on the pattern value, the namespace lookup and the three boolean guards, and the `pmatch_list` clauses by cases on the recursive result, against HOL's 37-line `fs`/`every_case_tac` script."
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/evaluatePropsScript.sml",
     "hol_name": "evaluate_call_FFI_rel",
     "lean_path": "Flapjack/EvaluateProps/EvaluateFfiFull.lean",
     "lean_name": "evaluateCallFFIRel",

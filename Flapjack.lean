@@ -3696,6 +3696,7 @@ import Flapjack.EvaluateProps.Append
 import Flapjack.EvaluateProps.BasicFacts
 import Flapjack.EvaluateProps.ClockRestart
 import Flapjack.EvaluateProps.DoApp
+import Flapjack.EvaluateProps.PatternMatchEq
 import Flapjack.EvaluateProps.EvaluateFfi
 import Flapjack.EvaluateProps.EvaluateFfiFull
 import Flapjack.EvaluateProps.ClockIo
