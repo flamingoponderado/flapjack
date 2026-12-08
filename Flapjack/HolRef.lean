@@ -389,8 +389,8 @@ open Lean Meta
 
 declare_syntax_cat holQualifier
 syntax "(" "list_as_array" ":=" "[" ident,+ "]" ")" : holQualifier
-syntax "(" "names_as_string" ":=" "[" ident,+ "]" ")" : holQualifier
-syntax "(" "names_as_string_boundary" ":=" "[" ident,+ "]" ")" : holQualifier
+syntax "(" "names_as_string" ":=" "[" ident,* "]" ")" : holQualifier
+syntax "(" "names_as_string_boundary" ":=" "[" ident,* "]" ")" : holQualifier
 syntax "(" "fmap_as_finite_support" ":=" "[" ident,+ "]" ")" : holQualifier
 syntax "(" "fmap_as_finite_support_function" ":=" "[" ident,+ "]" ")" : holQualifier
 syntax "(" "fmap_as_finite_support_tuple" ":=" "[" ident,+ "]" ")" : holQualifier

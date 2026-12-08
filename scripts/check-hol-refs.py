@@ -4905,12 +4905,33 @@ def names_as_string_errors(
     module: str,
     declaration: str,
 ) -> list[str]:
-    """Validate reviewed HOL `mlstring` identifiers and byte boundaries."""
+    """Validate reviewed HOL `mlstring` identifiers and byte boundaries.
+
+    The qualifier may be written with an empty list
+    (`(names_as_string := [])`), which records that the declaration's only
+    carrier difference is an `mlstring` payload rendered as Lean `String` and
+    that no named identifier binder carries it.  In that form the byte-range
+    guarantee is still required: the same-module checked witness
+    `holMlStringWitness_<declaration>` must exist.  The source parser encodes
+    an empty list as the single empty-string field.
+    """
     errors: list[str] = []
+    identifiers = tuple(identifier for identifier in identifiers if identifier)
+    boundary_identifiers = tuple(
+        identifier for identifier in boundary_identifiers if identifier
+    )
     if len(set(identifiers)) != len(identifiers):
         errors.append("names_as_string identifiers must be distinct")
     if len(set(boundary_identifiers)) != len(boundary_identifiers):
         errors.append("names_as_string_boundary identifiers must be distinct")
+    if not identifiers and not boundary_identifiers:
+        if not has_mlstring_witness(lines, declaration):
+            errors.append(
+                f"empty names_as_string qualifier in {module}:{declaration} has no "
+                f"same-module checked witness `holMlStringWitness_{declaration}` "
+                "with a NameRanged or DisplayExprRanged result"
+            )
+        return errors
     for identifier in boundary_identifiers:
         if identifier not in identifiers:
             errors.append(

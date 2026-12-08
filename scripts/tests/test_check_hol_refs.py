@@ -2511,6 +2511,40 @@ End
             [],
         )
 
+    def test_empty_qualifier_accepts_witness_and_ignores_empty_fields(self):
+        lines = [
+            "def numToDisplay (n : Nat) : DisplayExpr := .string (toString n)",
+            "theorem holMlStringWitness_numToDisplay (n : Nat) :",
+            "    DisplayExprRanged (numToDisplay n) := by",
+            "  exact displayExprRanged_numToDisplay n",
+        ]
+        # The source parser encodes `(names_as_string := [])` as `("",)`.
+        self.assertEqual(
+            CHECKER["names_as_string_errors"](
+                lines, ("",), ("",), "PresLang/Data.lean", "numToDisplay"
+            ),
+            [],
+        )
+
+    def test_empty_qualifier_requires_same_module_witness(self):
+        lines = ["def numToDisplay (n : Nat) : DisplayExpr := .string (toString n)"]
+        errors = CHECKER["names_as_string_errors"](
+            lines, ("",), ("",), "PresLang/Data.lean", "numToDisplay"
+        )
+        self.assertTrue(any("empty names_as_string qualifier" in error for error in errors))
+
+    def test_empty_qualifier_rejects_boundary_identifier(self):
+        lines = [
+            "def numToDisplay (n : Nat) : DisplayExpr := .string (toString n)",
+            "theorem holMlStringWitness_numToDisplay (n : Nat) :",
+            "    DisplayExprRanged (numToDisplay n) := by",
+            "  exact displayExprRanged_numToDisplay n",
+        ]
+        errors = CHECKER["names_as_string_errors"](
+            lines, ("",), ("name",), "PresLang/Data.lean", "numToDisplay"
+        )
+        self.assertTrue(any("not listed by names_as_string" in error for error in errors))
+
     def test_duplicate_name_requires_correct_line(self):
         path = Path(__file__).resolve().parents[2] / \
             "cakeml/pancake/proofs/pan_to_crepProofScript.sml"

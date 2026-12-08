@@ -345,11 +345,17 @@ output is a display tree (`Flapjack/Display.lean`): the tree predicate requires
 every payload string in the tree to satisfy `NameRanged`, which is the
 byte-range obligation for the whole result. Input premises such as
 `NameRanged name` are allowed; source review must verify that the executed path
-supplies them. Because the qualifier lists identifiers, a declaration whose HOL
-statement has an `mlstring` payload but no named binder (for example a number
-printed by `toString`) cannot be tagged until a qualifier for anonymous
-payloads exists; leave it untagged and record the gap. The reference checker
-verifies the witness name/result shape and
+supplies them. A declaration whose HOL statement has an `mlstring` payload but
+no named identifier binder (for example a numeral printed by `toString`, or a
+literal display name) is written with the empty list
+`(names_as_string := [])` (and `(names_as_string_boundary := [])` when the
+boundary list is written): that records the `mlstring`-to-`String` payload
+rendering without inventing an identifier. The empty form still requires the
+same-module checked witness `holMlStringWitness_<LeanDeclaration>` with a
+`NameRanged` or `DisplayExprRanged` result, the reviewer note must contain the
+words `no named binder` and explain why every payload is byte-rangeable, and
+the theorem map must record the empty lists rather than omit the fields. The
+reference checker verifies the witness name/result shape and
 manifest classification, while Lake checks the proof. Neither check establishes
 HOL correspondence or premise discharge; record those in source review. The
 theorem map records both qualifier lists, and `check_hol_ref_export.py` compares

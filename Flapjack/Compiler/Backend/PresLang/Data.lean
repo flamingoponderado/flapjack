@@ -44,16 +44,19 @@ byte-rangeable (`NameRanged`), the Lean counterpart of HOL's 8-bit `char` list. 
 def emptyItem (name : String) : DisplayExpr := .string name
 
 /-- HOL `num_to_display_def` (`presLangScript.sml:18`): a `num` printed in
-    decimal. Untagged: HOL's result payload is an `mlstring` built by `toString`
-    while the Lean tree payload is a `String`, and no named binder carries it,
-    so `names_as_string` (whose lists must be nonempty) has nothing to name.
-    The payload is byte-rangeable by `nameRanged_toString`. -/
+    decimal. The only carrier difference is HOL's `mlstring` payload rendered as
+    Lean `String`; no named binder carries it, so the qualifier is written with
+    empty lists. The decimal payload is byte-rangeable by `nameRanged_toString`
+    and `holMlStringWitness_numToDisplay` states that over the display tree. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "num_to_display_def"
+  (names_as_string := []) (names_as_string_boundary := [])]
 def numToDisplay (n : Nat) : DisplayExpr := number n
 
 /-- HOL `int_to_display_def` (`presLangScript.sml:22`): an integer printed in
-    decimal. Untagged for the same reason as `numToDisplay`: the `mlstring`
-    payload has no named binder. It is byte-rangeable by
-    `nameRanged_toString_int`. -/
+    decimal. Same empty-list form as `numToDisplay`; the signed decimal payload
+    is byte-rangeable by `nameRanged_toString_int`. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "int_to_display_def"
+  (names_as_string := []) (names_as_string_boundary := [])]
 def intToDisplay (i : Int) : DisplayExpr := .string (toString i)
 
 /-- HOL `string_imp_def` (`presLangScript.sml:26`): a bare string display. -/
@@ -75,8 +78,11 @@ def itemWithNums (name : String) (ns : List Nat) : DisplayExpr :=
   item name (ns.map numToDisplay)
 
 /-- HOL `bool_to_display_def` (`presLangScript.sml:38`): a boolean as a named
-    item. Untagged: the `True`/`False` payload literals are `mlstring` in HOL
-    and `String` here, and no named binder carries them. -/
+    item. The `True`/`False` literals are `mlstring` in HOL and `String` here and
+    no named binder carries them, so the qualifier uses empty lists;
+    `holMlStringWitness_boolToDisplay` proves the two literals byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "bool_to_display_def"
+  (names_as_string := []) (names_as_string_boundary := [])]
 def boolToDisplay (b : Bool) : DisplayExpr :=
   emptyItem (if b then "True" else "False")
 
@@ -218,6 +224,18 @@ theorem holMlStringWitness_itemWithNums (name : String) (ns : List Nat)
   intro c hc
   obtain ⟨a, _, rfl⟩ := List.mem_map.mp hc
   exact holMlStringWitness_numToDisplay a
+
+/-- Byte-range witness for `boolToDisplay`: the `True`/`False` literals are
+    ASCII. -/
+theorem holMlStringWitness_boolToDisplay (b : Bool) :
+    DisplayExprRanged (boolToDisplay b) := by
+  cases b
+  · show DisplayExprRanged (emptyItem "False")
+    simp [emptyItem, DisplayExprRanged]
+    decide
+  · show DisplayExprRanged (emptyItem "True")
+    simp [emptyItem, DisplayExprRanged]
+    decide
 
 /-- Byte-range witness for `separateLines`: the header name and the given
     children. -/

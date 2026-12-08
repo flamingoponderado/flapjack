@@ -1537,6 +1537,82 @@ class ValidateInventoryTest(unittest.TestCase):
             [],
         )
 
+    def test_empty_names_as_string_qualifier_keeps_presence(self):
+        tagged = {
+            (self.path, "exampleTheorem"): (
+                "cakeml/pancake/proofs/exampleProofScript.sml",
+                "example_theorem",
+                (),
+                ("",),
+                ("",),
+            )
+        }
+        record = self.record(
+            statement_status="reviewed_names_as_string",
+            reviewer="Codex (HOL source review: no named binder; payload from toString)",
+            names_as_string=[],
+            names_as_string_boundary=[],
+        )
+        self.assertEqual(
+            MAP["validate_inventory"](
+                [record], {(self.path, "exampleTheorem")}, tagged
+            ),
+            [],
+        )
+        omitted = self.record(
+            statement_status="reviewed_names_as_string",
+            reviewer="Codex (HOL source review: no named binder; payload from toString)",
+        )
+        errors = MAP["validate_inventory"](
+            [omitted], {(self.path, "exampleTheorem")}, tagged
+        )
+        self.assertTrue(
+            any("names_as_string qualifier presence does not match" in error
+                for error in errors)
+        )
+
+    def test_empty_names_as_string_qualifier_needs_no_named_binder_note(self):
+        tagged = {
+            (self.path, "exampleTheorem"): (
+                "cakeml/pancake/proofs/exampleProofScript.sml",
+                "example_theorem",
+                (),
+                ("",),
+                ("",),
+            )
+        }
+        record = self.record(
+            statement_status="reviewed_names_as_string",
+            reviewer="Codex (HOL source review of the declaration)",
+            names_as_string=[],
+            names_as_string_boundary=[],
+        )
+        errors = MAP["validate_inventory"](
+            [record], {(self.path, "exampleTheorem")}, tagged
+        )
+        self.assertTrue(any("no named binder" in error for error in errors))
+
+    def test_empty_names_as_string_qualifier_rejects_reviewed_exact(self):
+        tagged = {
+            (self.path, "exampleTheorem"): (
+                "cakeml/pancake/proofs/exampleProofScript.sml",
+                "example_theorem",
+                (),
+                ("",),
+                ("",),
+            )
+        }
+        record = self.record(
+            statement_status="reviewed_exact",
+            reviewer="source comparison",
+            names_as_string=[],
+            names_as_string_boundary=[],
+        )
+        errors = MAP["validate_inventory"](
+            [record], {(self.path, "exampleTheorem")}, tagged
+        )
+        self.assertTrue(any("cannot have reviewed_exact status" in error for error in errors))
+
     def test_missing_proofs_declaration_fails(self):
         errors = MAP["validate_inventory"](
             [], {(self.path, "exampleTheorem")}, {}

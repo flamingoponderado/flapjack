@@ -1712,8 +1712,15 @@ def validate_inventory(
         if tag is not None and len(tag) < 8:
             tag = tag + ((),) * (8 - len(tag))
         list_fields = tag[2] if tag is not None else ()
-        names_fields = tag[3] if tag is not None else ()
-        boundary_fields = tag[4] if tag is not None else ()
+        names_raw = tag[3] if tag is not None else ()
+        boundary_raw = tag[4] if tag is not None else ()
+        # The source parser encodes an empty qualifier list as the single
+        # empty-string field, so presence survives: `()` is absent and `("",)`
+        # is `(names_as_string := [])`.
+        names_present = bool(names_raw)
+        boundary_present = bool(boundary_raw)
+        names_fields = tuple(field for field in names_raw if field)
+        boundary_fields = tuple(field for field in boundary_raw if field)
         fmap_fields = tag[5] if tag is not None else ()
         fmap_result = bool(tag[6]) if tag is not None else False
         fmap_relation = tag[7] if tag is not None else ()
@@ -1926,6 +1933,8 @@ def validate_inventory(
         manifest_list_fields = tuple(record.get("list_as_array", ()))
         manifest_names_fields = tuple(record.get("names_as_string", ()))
         manifest_boundary_fields = tuple(record.get("names_as_string_boundary", ()))
+        manifest_names_present = "names_as_string" in record
+        manifest_boundary_present = "names_as_string_boundary" in record
         manifest_fmap_fields = tuple(record.get("fmap_as_finite_support", ()))
         manifest_fmap_result = bool(record.get("fmap_as_finite_support_result", False))
         manifest_fmap_function = tuple(record.get("fmap_as_finite_support_function", ()))
@@ -1945,11 +1954,21 @@ def validate_inventory(
             errors.append(
                 f"{key[0]}:{key[1]}: manifest list_as_array fields do not match its @[hol] tag"
             )
-        if manifest_names_fields != names_fields:
+        if manifest_names_present != names_present:
+            errors.append(
+                f"{key[0]}:{key[1]}: manifest names_as_string qualifier presence does not "
+                "match its @[hol] tag"
+            )
+        elif manifest_names_present and manifest_names_fields != names_fields:
             errors.append(
                 f"{key[0]}:{key[1]}: manifest names_as_string fields do not match its @[hol] tag"
             )
-        if manifest_boundary_fields != boundary_fields:
+        if manifest_boundary_present != boundary_present:
+            errors.append(
+                f"{key[0]}:{key[1]}: manifest names_as_string_boundary qualifier presence does "
+                "not match its @[hol] tag"
+            )
+        elif manifest_boundary_present and manifest_boundary_fields != boundary_fields:
             errors.append(
                 f"{key[0]}:{key[1]}: manifest names_as_string_boundary fields do not match its @[hol] tag"
             )
@@ -2726,12 +2745,12 @@ def validate_inventory(
             errors.append(
                 f"{key[0]}:{key[1]}: reviewed_list_as_array needs a qualified @[hol] tag"
             )
-        if names_fields and status == "reviewed_exact":
+        if names_present and status == "reviewed_exact":
             errors.append(
                 f"{key[0]}:{key[1]}: names_as_string @[hol] tag cannot have reviewed_exact status; "
                 "use reviewed_names_as_string after source comparison"
             )
-        if names_fields and status not in {
+        if names_present and status not in {
             "reviewed_names_as_string",
             "reviewed_list_as_array_names_as_string",
         }:
@@ -2739,7 +2758,7 @@ def validate_inventory(
                 f"{key[0]}:{key[1]}: names_as_string @[hol] tag needs a reviewed "
                 "source classification"
             )
-        if not names_fields and status == "reviewed_names_as_string":
+        if not names_present and status == "reviewed_names_as_string":
             errors.append(
                 f"{key[0]}:{key[1]}: reviewed_names_as_string needs a names_as_string @[hol] tag"
             )
@@ -2842,6 +2861,13 @@ def validate_inventory(
                     errors.append(
                         f"{key[0]}:{key[1]}: source-review note must classify "
                         f"{identifier} as {classification}"
+                    )
+            if names_present and not names_fields:
+                if "no named binder" not in reviewer_text:
+                    errors.append(
+                        f"{key[0]}:{key[1]}: an empty names_as_string qualifier needs a "
+                        "source-review note stating that no named binder carries the payload "
+                        "(`no named binder`)"
                     )
         if (hol_path is None) != (hol_name is None):
             errors.append(f"{key[0]}:{key[1]}: HOL path and name must both be set or null")
