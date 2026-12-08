@@ -16,10 +16,11 @@ Source comparison found the equations and theorem premises for
 `read_write_bytearray_lemma` (`panPropsScript.sml:1119`) aligned with HOL, but
 both Lean statements use `List UInt8` where HOL uses `word8 list` (Lean's exact
 HOL word8 carrier is `List (BitVec 8)`). Their helper chain has the same
-unqualified mismatch. These declarations are now deliberately untagged; the
-faithful byte-carrier replacement is tracked by
-`flapjack-4ac.5.16.5.4`. `HolWordLab` and the address-set representation remain
-unchanged. -/
+unqualified mismatch. The UInt8 declarations remain untagged as production
+helpers; the faithful `word8` carriers are the tagged
+`readWriteBytearrayLemmaWord8` below and `panWriteBytearrayWord8HOL` /
+`panMemLoadByteWord8HOL` / `panMemStoreByteWord8HOL`. `HolWordLab` and the
+address-set representation remain unchanged. -/
 
 namespace Flapjack
 
@@ -186,6 +187,94 @@ theorem readWriteBytearrayLemma {width : Nat} [NeZero width]
                     · rw [if_neg hcur]
                   · exfalso
                     simp only [panMemLoadByteHOL, hcell, hdom, if_false] at hload
+                    exact absurd hload (Option.some_ne_none b).symm
+
+/-- Flapjack bridge (no HOL declaration): the `word8` byte extraction agrees
+    with the `UInt8` helper on the numeric byte value, at every width. -/
+theorem panGetByteWord8HOL_toNat {width : Nat} (addr : RiscV.Word width)
+    (value : RiscV.Word width) (be : Bool) :
+    (panGetByteWord8HOL addr value be).toNat = (panGetByteHOL addr value be).toNat := by
+  simp only [panGetByteWord8HOL, panGetByteHOL, BitVec.toNat_ofNat]
+  split <;> simp
+
+/-- HOL `read_write_bytearray_lemma` (`panPropsScript.sml:1119`) over the exact
+    `word8` carriers: reading `n` bytes through `mem_load_byte` and writing them
+    back leaves memory unchanged at `good_dimindex` widths. HOL's binder order
+    n, addr, bytes with free m, addrs, be is preserved, and the `good_dimindex`
+    premise stays a single conjunctive antecedent.
+
+    Length note: about 8x the six-line HOL script. HOL discharges the same case
+    analysis with `rw[read_bytearray_def,AllCaseEqs(),mem_load_byte_def]` and two
+    `gvs` calls; the Lean proof spells out the read's two `Option` binds, the
+    memory cell and domain case split, and the byte roundtrip explicitly. No
+    extra mathematics is added. -/
+@[hol "cakeml/pancake/semantics/panPropsScript.sml" "read_write_bytearray_lemma" 1119
+  (words_as_type_indexed_bitvec)]
+theorem readWriteBytearrayLemmaWord8 {width : Nat} [NeZero width]
+    (n : Nat) (addr : RiscV.Word width) (bytes : List (BitVec 8))
+    (m : RiscV.Word width → HolWordLab width)
+    (addrs : RiscV.Word width → Prop) [DecidablePred addrs]
+    (be : Bool)
+    (h : goodDimindex width ∧
+      readBytearrayGenericHOL addr n (panMemLoadByteWord8HOL m addrs be) = some bytes) :
+    panWriteBytearrayWord8HOL addr bytes m addrs be = m := by
+  obtain ⟨hgood, hread⟩ := h
+  have hwidth : 8 ≤ width := by
+    rcases (by simpa only [goodDimindex] using hgood) with h | h <;> omega
+  induction n generalizing addr bytes with
+  | zero =>
+      simp only [readBytearrayGenericHOL] at hread
+      have hbytes : bytes = [] := by simpa using hread.symm
+      subst bytes
+      rfl
+  | succ k ih =>
+      rw [readBytearrayGenericHOL] at hread
+      cases hload : panMemLoadByteWord8HOL m addrs be addr with
+      | none =>
+          simp only [hload] at hread
+          exact absurd hread (Option.some_ne_none bytes).symm
+      | some b =>
+          simp only [hload] at hread
+          cases hrest : readBytearrayGenericHOL (addr + 1) k
+              (panMemLoadByteWord8HOL m addrs be) with
+          | none =>
+              simp only [hrest] at hread
+              exact absurd hread (Option.some_ne_none bytes).symm
+          | some bs =>
+              simp only [hrest] at hread
+              have hbytes : bytes = b :: bs := by
+                injection hread with h
+                exact h.symm
+              subst bytes
+              have htail : panWriteBytearrayWord8HOL (addr + 1) bs m addrs be = m :=
+                ih (addr + 1) bs hrest
+              rw [panWriteBytearrayWord8HOL, htail]
+              cases hcell : m (panByteAlignHOL (width := width) addr) with
+              | word v =>
+                  by_cases hdom : addrs (panByteAlignHOL (width := width) addr)
+                  · have hb : b = panGetByteWord8HOL addr v be := by
+                      have hEq : some (panGetByteWord8HOL addr v be) = some b := by
+                        simpa only [panMemLoadByteWord8HOL, hcell, hdom, if_true] using hload
+                      injection hEq with h
+                      exact h.symm
+                    have hstore : panMemStoreByteWord8HOL m addrs be addr b
+                        = some (fun current =>
+                            if current = panByteAlignHOL (width := width) addr then
+                              .word (panSetByteHOL addr (BitVec.ofNat width b.toNat) v be)
+                            else m current) := by
+                      simp only [panMemStoreByteWord8HOL, hcell, hdom, if_true]
+                    rw [hstore]
+                    dsimp only
+                    funext current
+                    by_cases hcur : current = panByteAlignHOL (width := width) addr
+                    · subst hcur
+                      rw [if_pos rfl, hcell]
+                      congr 1
+                      rw [hb, panGetByteWord8HOL_toNat addr v be]
+                      exact panSetByteHOL_panGetByteHOL addr v be hwidth
+                    · rw [if_neg hcur]
+                  · exfalso
+                    simp only [panMemLoadByteWord8HOL, hcell, hdom, if_false] at hload
                     exact absurd hload (Option.some_ne_none b).symm
 
 end Flapjack
