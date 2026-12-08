@@ -51,6 +51,7 @@ val _ = emit "num_to_hex_mlstring_def_typed" "num_to_hex_mlstring_def";
 val _ = emit "word_to_display_def_typed" "word_to_display_def";
 val _ = emit "item_with_word_def_typed" "item_with_word_def";
 val _ = emit "map_to_append_def_typed" "map_to_append_def";
+val _ = emit "ast_t_to_display_def_typed" "ast_t_to_display_def";
 val _ = emit "source_to_strs_def_typed" "source_to_strs_def";
 val _ = emit "flat_to_strs_def_typed" "flat_to_strs_def";
 val _ = emit "add_name_hint_def_typed" "add_name_hint_def";

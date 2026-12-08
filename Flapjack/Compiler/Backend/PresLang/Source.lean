@@ -160,8 +160,66 @@ def astType : AstT → DisplayExpr
   | .atapp ts id => item "Attup" [.tuple (ts.map astType), ident id]
 
 /-- HOL `ast_t_to_display_def` (`presLangScript.sml:296`): the source type
-    annotation.  Untagged for the module's `String`-versus-`mlstring` reason. -/
+    annotation. The `Atvar` payload and the identifier's names are `mlstring`s in
+    HOL and Lean `String`s here, so the qualifier uses empty lists;
+    `holMlStringWitness_astTToDisplay` proves the tree byte-rangeable. The HOL
+    definition's mutual `ast_t_to_display_list` clause is the `List.map` here. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "ast_t_to_display_def" 296
+  (names_as_string := []) (names_as_string_boundary := [])]
 def astTToDisplay : AstT → DisplayExpr := astType
+
+/-- Byte-range witness for `astTToDisplay`: every payload is either a byte-string
+rendered from an `MlString` or an identifier already covered by
+`holMlStringWitness_idToDisplay`. -/
+theorem holMlStringWitness_astTToDisplay (t : AstT) :
+    DisplayExprRanged (astTToDisplay t) :=
+  AstT.rec (motive_1 := fun t => DisplayExprRanged (astTToDisplay t))
+    (motive_2 := fun ts => ∀ x ∈ ts, DisplayExprRanged (astTToDisplay x))
+    (fun n => by
+      simp only [astTToDisplay, astType, item, text, DisplayExprRanged]
+      exact ⟨by decide, fun child hc => by
+        rw [List.mem_singleton] at hc
+        rw [hc]
+        simp only [DisplayExprRanged]
+        exact nameRanged_byteString n⟩)
+    (fun a b iha ihb => by
+      simp only [astTToDisplay, astType, item, DisplayExprRanged]
+      refine ⟨by decide, ?_⟩
+      intro child hc
+      rcases List.mem_cons.mp hc with rfl | hc
+      · exact iha
+      · rw [List.mem_singleton] at hc
+        rw [hc]
+        exact ihb)
+    (fun ts ih => by
+      simp only [astTToDisplay, astType, item, DisplayExprRanged]
+      refine ⟨by decide, ?_⟩
+      intro child hc
+      rw [List.mem_singleton] at hc
+      rw [hc]
+      simp only [DisplayExprRanged]
+      intro c hc'
+      obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hc'
+      exact ih x hx)
+    (fun ts id ih => by
+      simp only [astTToDisplay, astType, item, DisplayExprRanged]
+      refine ⟨by decide, ?_⟩
+      intro child hc
+      rcases List.mem_cons.mp hc with rfl | hc
+      · simp only [DisplayExprRanged]
+        intro c hc'
+        obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hc'
+        exact ih x hx
+      · rw [List.mem_singleton] at hc
+        rw [hc]
+        exact holMlStringWitness_idToDisplay id)
+    (fun x hx => by simp at hx)
+    (fun head tail ih ihs => by
+      intro x hx
+      rcases List.mem_cons.mp hx with rfl | hx
+      · exact ih
+      · exact ihs x hx)
+    t
 
 /-- Display a source pattern and its nested constructor arguments. -/
 def pattern : Pat → DisplayExpr
