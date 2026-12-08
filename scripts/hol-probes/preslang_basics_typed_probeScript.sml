@@ -85,5 +85,10 @@ val _ = emit "shift_to_display_def_typed" "shift_to_display_def";
 val _ = emit "thunk_op_to_display_def_typed" "thunk_op_to_display_def";
 val _ = emit "lop_to_display_def_typed" "lop_to_display_def";
 val _ = emit "num_to_hex_eq_typed" "num_to_hex_eq";
+val _ = emit "lit_to_display_def_typed" "lit_to_display_def";
+val _ = emit "arith_to_display_def_typed" "arith_to_display_def";
+val _ = emit "op_to_display_def_typed" "op_to_display_def";
+val _ = emit "pat_to_display_def_typed" "pat_to_display_def";
+val _ = emit "exp_to_display_def_typed" "exp_to_display_def";
 
 val _ = OS.Process.exit OS.Process.success;
