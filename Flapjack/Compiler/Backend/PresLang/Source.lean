@@ -3,6 +3,7 @@ module
 public import Flapjack.AstHOL.Syntax
 public import Flapjack.Display
 public import Flapjack.Pancake.PanLang.NameRangedToString
+public import Flapjack.Misc.HexNameRanged
 
 @[expose] public section
 
@@ -26,6 +27,7 @@ The explorer does not yet execute this source-stage printer. -/
 namespace Flapjack.Compiler.Backend.PresLang.Source
 
 open Flapjack.AstHOL Flapjack.NamespaceHOL Flapjack.Basis.Pure.MlString
+open Flapjack.Pancake.PanLang
 
 /-- Embed each HOL character as the scalar with the same byte value. -/
 def byteString (s : MlString) : String :=
@@ -147,8 +149,13 @@ def literal : Lit → DisplayExpr
   | .float64 w => item "Float64" [wordToDisplay w]
 
 /-- HOL `lit_to_display_def` (`presLangScript.sml:85`): the literal as a named
-    item, words rendered by `word_to_display`.  Untagged for the module's
-    `String`-versus-`mlstring` reason. -/
+    item, words rendered by `word_to_display`.  The payloads are HOL `mlstring`s
+    rendered as Lean `String`s with no named binder, so the qualifier uses empty
+    lists; `holMlStringWitness_litToDisplay` proves the tree byte-rangeable.
+    Fixed-width `word8`/`word64`/`float64` keep the concrete `BitVec` instances
+    of `wordToDisplay`. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "lit_to_display_def" 85
+  (names_as_string := []) (names_as_string_boundary := [])]
 def litToDisplay : Lit → DisplayExpr := literal
 
 /-- Display a source type annotation. CakeML labels the `Atapp` case
@@ -232,7 +239,11 @@ def pattern : Pat → DisplayExpr
   | .ptannot p t => item "Ptannot" [pattern p, astType t]
 
 /-- HOL `pat_to_display_def` (`presLangScript.sml:311`): the source pattern.
-    Untagged for the module's `String`-versus-`mlstring` reason. -/
+    Identifier payloads are `mlstring`s rendered as Lean `String`s with no
+    named binder (empty-list qualifier); `holMlStringWitness_patToDisplay`
+    proves the tree byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "pat_to_display_def" 311
+  (names_as_string := []) (names_as_string_boundary := [])]
 def patToDisplay : Pat → DisplayExpr := pattern
 
 def wordSize : WordSize → DisplayExpr
@@ -295,8 +306,11 @@ theorem holMlStringWitness_primTypeToDisplay (t : PrimType) :
 private def primType : PrimType → DisplayExpr := primTypeToDisplay
 
 /-- HOL `arith_to_display_def` (`presLangScript.sml:201`): the arithmetic
-    operator as a named item.  Untagged for the module's `String`-versus-
-    `mlstring` reason. -/
+    operator as a named item.  The labels are anonymous `mlstring` payloads
+    (empty-list qualifier); `holMlStringWitness_arithToDisplay` proves them
+    byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "arith_to_display_def" 201
+  (names_as_string := []) (names_as_string_boundary := [])]
 def arithToDisplay : Arith → DisplayExpr
   | .add => .string "Add" | .sub => .string "Sub" | .mul => .string "Mul"
   | .div => .string "Div" | .mod => .string "Mod" | .neg => .string "Neg"
@@ -477,6 +491,14 @@ def op : Op → DisplayExpr
   | .configGC => .string "ConfigGC" | .ffi _ => .string "FFI v35"
   | .eval => .string "Eval" | .envId => .string "Env_id"
 
+/-- HOL `op_to_display_def` (`presLangScript.sml:231`): the source operator.
+    Anonymous `mlstring` labels and the decimal shift count are rendered as
+    Lean `String`s (empty-list qualifier); `holMlStringWitness_opToDisplay`
+    proves the tree byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "op_to_display_def" 232
+  (names_as_string := []) (names_as_string_boundary := [])]
+def opToDisplay : Op → DisplayExpr := op
+
 /-- HOL `lop_to_display_def` (`presLangScript.sml:227`): the logical
     operator as a named item, with anonymous `mlstring` labels (empty-list
     qualifier). -/
@@ -525,7 +547,11 @@ termination_by xs => sizeOf xs
 end
 
 /-- HOL `exp_to_display_def` (`presLangScript.sml:331`): the source expression.
-    Untagged for the module's `String`-versus-`mlstring` reason. -/
+    Identifier payloads are `mlstring`s rendered as Lean `String`s with no
+    named binder (empty-list qualifier); `holMlStringWitness_expToDisplay`
+    proves the tree byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "exp_to_display_def" 331
+  (names_as_string := []) (names_as_string_boundary := [])]
 def expToDisplay : AstHOL.Exp → DisplayExpr := expression
 
 /-- Display source declarations, ignoring location annotations as in CakeML. -/
@@ -542,8 +568,11 @@ def declaration : Dec → DisplayExpr
   | .denv n => item "Denv" [text n]
 
 /-- HOL `source_to_display_dec_def` (`presLangScript.sml:381`): the source
-    declaration, ignoring location annotations.  Untagged for the module's
-    `String`-versus-`mlstring` reason. -/
+    declaration, ignoring location annotations.  Identifier payloads are
+    `mlstring`s rendered as Lean `String`s with no named binder, so the
+    declaration needs the `names_as_string` qualifier; its byte-range witness
+    over the nested declaration/type-definition lists is still pending, so it
+    stays untagged for now. -/
 def sourceToDisplayDec : Dec → DisplayExpr := declaration
 
 /-- Source-stage output fragments. Non-ASCII HOL bytes are represented by
@@ -562,5 +591,453 @@ bytes, so this reverses `byteString` without applying UTF-8 encoding. -/
 def declarationBytes (ds : List Dec) : List HolChar :=
   (declarations ds).flatMap fun fragment =>
     fragment.toList.map (fun c => BitVec.ofNat 8 c.toNat)
+
+
+/-! ## Byte-range witnesses for the tagged source printers -/
+
+/-- `integerText` is byte-rangeable: an optional `~` followed by decimal digits. -/
+private theorem nameRanged_integerText (i : Int) : NameRanged (integerText i) := by
+  unfold integerText
+  split
+  · exact nameRanged_append (by decide) (nameRanged_toString _)
+  · exact nameRanged_toString_int i
+
+/-- CakeML's character literal rendering `#"c"` is byte-rangeable: the byte is
+    embedded as the scalar with the same value. -/
+private theorem nameRanged_charLit (c : BitVec 8) :
+    NameRanged ("#\"" ++ String.singleton (Char.ofNat c.toNat) ++ "\"") := by
+  refine nameRanged_append (nameRanged_append (by decide) ?_) (by decide)
+  unfold NameRanged
+  rw [String.singleton_eq_ofList, String.toList_ofList]
+  intro d hd
+  rw [List.mem_singleton] at hd
+  rw [hd, char_ofNat_toNat_of_lt_256 c.toNat c.isLt]
+  exact c.isLt
+
+/-- A fixed-width word rendered by `wordToDisplay` is byte-rangeable. -/
+private theorem displayExprRanged_wordToDisplay {width : Nat} (v : BitVec width) :
+    DisplayExprRanged (wordToDisplay v) := by
+  simp only [wordToDisplay, emptyDisplayItem, DisplayExprRanged]
+  exact nameRanged_natToCakeHex _
+
+/-- The unfolded `item` obligation for a one-child item. -/
+private theorem rangedItem₁ {name : String} (h : NameRanged name) {only : DisplayExpr}
+    (honly : DisplayExprRanged only) :
+    NameRanged name ∧ ∀ child ∈ [only], DisplayExprRanged child := by
+  refine ⟨h, ?_⟩
+  intro child hc
+  rw [List.mem_singleton] at hc
+  rw [hc]
+  exact honly
+
+/-- Byte-range witness for `litToDisplay`: integer, character, string and word
+    payloads, each byte-rangeable by the cited lemmas. -/
+theorem holMlStringWitness_litToDisplay (l : Lit) :
+    DisplayExprRanged (litToDisplay l) := by
+  cases l with
+  | intLit n =>
+    simp only [litToDisplay, literal, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rw [List.mem_singleton] at hc
+    rw [hc]
+    simp only [DisplayExprRanged]
+    exact nameRanged_integerText n
+  | char c =>
+    simp only [litToDisplay, literal, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rw [List.mem_singleton] at hc
+    rw [hc]
+    simp only [DisplayExprRanged]
+    exact nameRanged_charLit c
+  | strLit s =>
+    simp only [litToDisplay, literal, item, text, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rw [List.mem_singleton] at hc
+    rw [hc]
+    simp only [DisplayExprRanged]
+    exact nameRanged_byteString s
+  | word8 w =>
+    simp only [litToDisplay, literal, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rw [List.mem_singleton] at hc
+    rw [hc]
+    exact displayExprRanged_wordToDisplay w
+  | word64 w =>
+    simp only [litToDisplay, literal, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rw [List.mem_singleton] at hc
+    rw [hc]
+    exact displayExprRanged_wordToDisplay w
+  | float64 w =>
+    simp only [litToDisplay, literal, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rw [List.mem_singleton] at hc
+    rw [hc]
+    exact displayExprRanged_wordToDisplay w
+
+/-- Byte-range witness for `arithToDisplay`: the thirteen ASCII labels. -/
+theorem holMlStringWitness_arithToDisplay (a : Arith) :
+    DisplayExprRanged (arithToDisplay a) := by
+  cases a
+  all_goals simp only [arithToDisplay, DisplayExprRanged]
+  all_goals decide
+
+/-- The `Arith` branch of `opToDisplay`. -/
+private theorem rangedArithItem (a : Arith) (t : PrimType) :
+    NameRanged "Arith" ∧ ∀ child ∈ [arithmetic a, primType t], DisplayExprRanged child := by
+  refine ⟨by decide, ?_⟩
+  intro child hc
+  rcases List.mem_cons.mp hc with rfl | hc
+  · simp only [arithmetic]
+    exact holMlStringWitness_arithToDisplay a
+  · rw [List.mem_singleton] at hc
+    rw [hc]
+    simp only [primType]
+    exact holMlStringWitness_primTypeToDisplay t
+
+/-- The `FromTo` branch of `opToDisplay`. -/
+private theorem rangedFromToItem (first second : PrimType) :
+    NameRanged "FromTo" ∧ ∀ child ∈ [primType first, primType second], DisplayExprRanged child := by
+  refine ⟨by decide, ?_⟩
+  intro child hc
+  rcases List.mem_cons.mp hc with rfl | hc
+  · simp only [primType]
+    exact holMlStringWitness_primTypeToDisplay first
+  · rw [List.mem_singleton] at hc
+    rw [hc]
+    simp only [primType]
+    exact holMlStringWitness_primTypeToDisplay second
+
+/-- The `Shift` branch of `opToDisplay`. -/
+private theorem rangedShiftItem (w : WordSize) (s : Shift) (n : Nat) :
+    NameRanged "Shift" ∧
+      ∀ child ∈ [wordSize w, shift s, .string (toString n)], DisplayExprRanged child := by
+  refine ⟨by decide, ?_⟩
+  intro child hc
+  rcases List.mem_cons.mp hc with rfl | hc
+  · simp only [wordSize]
+    exact holMlStringWitness_wordSizeToDisplay w
+  · rcases List.mem_cons.mp hc with rfl | hc
+    · simp only [shift]
+      exact holMlStringWitness_shiftToDisplay s
+    · rw [List.mem_singleton] at hc
+      rw [hc]
+      simp only [DisplayExprRanged]
+      exact nameRanged_toString n
+
+/-- The `Test` branch of `opToDisplay`. -/
+private theorem rangedTestItem (t : Test) (ty : PrimType) :
+    NameRanged "Test" ∧ ∀ child ∈ [test t, primType ty], DisplayExprRanged child := by
+  refine ⟨by decide, ?_⟩
+  intro child hc
+  rcases List.mem_cons.mp hc with rfl | hc
+  · simp only [test]
+    exact holMlStringWitness_testToDisplay t
+  · rw [List.mem_singleton] at hc
+    rw [hc]
+    simp only [primType]
+    exact holMlStringWitness_primTypeToDisplay ty
+
+/-- The `ThunkOp` branch of `opToDisplay`. -/
+private theorem rangedThunkItem (t : ThunkOp) : DisplayExprRanged (thunk t) := by
+  simp only [thunk]
+  exact holMlStringWitness_thunkOpToDisplay t
+
+/-- A `.tuple` is byte-rangeable when every member is. -/
+private theorem displayExprRanged_tuple {ds : List DisplayExpr}
+    (h : ∀ d ∈ ds, DisplayExprRanged d) : DisplayExprRanged (.tuple ds) := by
+  simp only [DisplayExprRanged]
+  exact h
+
+/-- Every image of a ranged list is ranged. -/
+private theorem forall_mem_map_display {α : Type} (f : α → DisplayExpr) (xs : List α)
+    (h : ∀ x ∈ xs, DisplayExprRanged (f x)) :
+    ∀ d ∈ xs.map f, DisplayExprRanged d := by
+  intro d hd
+  obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hd
+  exact h x hx
+
+/-- An `option_to_display` rendering is byte-rangeable when its printer is. -/
+private theorem displayExprRanged_opt {α : Type} (f : α → DisplayExpr)
+    (hf : ∀ x, DisplayExprRanged (f x)) (o : Option α) :
+    DisplayExprRanged (opt f o) := by
+  cases o with
+  | none =>
+    simp only [opt, DisplayExprRanged]
+    decide
+  | some x =>
+    simp only [opt, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rw [List.mem_singleton] at hc
+    rw [hc]
+    exact hf x
+
+/-- Byte-range witness for `patToDisplay`: every identifier payload is a
+    byte-string and every nested pattern is ranged by the induction hypothesis. -/
+theorem holMlStringWitness_patToDisplay (p : Pat) :
+    DisplayExprRanged (patToDisplay p) := by
+  apply Pat.rec (motive_1 := fun p => DisplayExprRanged (patToDisplay p))
+    (motive_2 := fun ps => ∀ q ∈ ps, DisplayExprRanged (patToDisplay q))
+  case pany =>
+    simp only [patToDisplay, pattern, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    simp at hc
+  case pvar =>
+    intro n
+    simp only [patToDisplay, pattern, item, DisplayExprRanged]
+    exact rangedItem₁ (by decide) (by
+      simp only [text, DisplayExprRanged]
+      exact nameRanged_byteString n)
+  case plit =>
+    intro l
+    simp only [patToDisplay, pattern, item, DisplayExprRanged]
+    exact rangedItem₁ (by decide) (holMlStringWitness_litToDisplay l)
+  case pcon =>
+    intro id ps ih
+    simp only [patToDisplay, pattern, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact displayExprRanged_opt ident (fun i => holMlStringWitness_idToDisplay i) id
+    · rw [List.mem_singleton] at hc
+      rw [hc]
+      exact displayExprRanged_tuple (forall_mem_map_display pattern ps ih)
+  case pref =>
+    intro p ih
+    simp only [patToDisplay, pattern, item, DisplayExprRanged]
+    exact rangedItem₁ (by decide) ih
+  case pas =>
+    intro p n ih
+    simp only [patToDisplay, pattern, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact ih
+    · rw [List.mem_singleton] at hc
+      rw [hc]
+      simp only [text, DisplayExprRanged]
+      exact nameRanged_byteString n
+  case ptannot =>
+    intro p t ih
+    simp only [patToDisplay, pattern, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact ih
+    · rw [List.mem_singleton] at hc
+      rw [hc]
+      exact holMlStringWitness_astTToDisplay t
+  case nil =>
+    intro q hq
+    simp at hq
+  case cons =>
+    intro head tail hhead htail q hq
+    rcases List.mem_cons.mp hq with rfl | hq
+    · exact hhead
+    · exact htail q hq
+
+/-- Byte-range witness for `opToDisplay`: every label is ASCII, every nested
+    child is a byte-rangeable tagged printer, and the shift count is printed in
+    decimal. -/
+theorem holMlStringWitness_opToDisplay (o : Op) :
+    DisplayExprRanged (opToDisplay o) := by
+  cases o
+  all_goals simp only [opToDisplay, op, item, DisplayExprRanged]
+  all_goals first
+    | decide
+    | exact rangedArithItem _ _
+    | exact rangedFromToItem _ _
+    | exact rangedShiftItem _ _ _
+    | exact rangedTestItem _ _
+    | exact rangedThunkItem _
+
+/-- Every clause tuple built by `clauses` is byte-rangeable. -/
+private theorem forall_mem_clauses (cs : List (Pat × AstHOL.Exp))
+    (h : ∀ c ∈ cs, DisplayExprRanged (.tuple [pattern c.1, expression c.2])) :
+    ∀ d ∈ clauses cs, DisplayExprRanged d := by
+  induction cs with
+  | nil =>
+    intro d hd
+    simp only [clauses] at hd
+    simp at hd
+  | cons c rest ih =>
+    obtain ⟨p, ex⟩ := c
+    intro d hd
+    simp only [clauses] at hd
+    rcases List.mem_cons.mp hd with rfl | hd
+    · exact h (p, ex) (by simp)
+    · exact ih (fun c' hc' => h c' (by simp [hc'])) d hd
+
+/-- Every function tuple built by `functions` is byte-rangeable. -/
+private theorem forall_mem_functions (fs : List (VarN × VarN × AstHOL.Exp))
+    (h : ∀ f ∈ fs, DisplayExprRanged (.tuple [text f.1, text f.2.1, expression f.2.2])) :
+    ∀ d ∈ functions fs, DisplayExprRanged d := by
+  induction fs with
+  | nil =>
+    intro d hd
+    simp only [functions] at hd
+    simp at hd
+  | cons f rest ih =>
+    obtain ⟨m, n, ex⟩ := f
+    intro d hd
+    simp only [functions] at hd
+    rcases List.mem_cons.mp hd with rfl | hd
+    · exact h (m, n, ex) (by simp)
+    · exact ih (fun f' hf' => h f' (by simp [hf'])) d hd
+
+/-- Byte-range witness for `expToDisplay`: every payload is a byte-string or
+    an ASCII label, and every nested pattern, clause and function body is
+    ranged by the induction hypotheses. -/
+theorem holMlStringWitness_expToDisplay (e : AstHOL.Exp) :
+    DisplayExprRanged (expToDisplay e) := by
+  refine expression.induct
+    (motive1 := fun e => DisplayExprRanged (expToDisplay e))
+    (motive2 := fun fs => ∀ d ∈ functions fs, DisplayExprRanged d)
+    (motive3 := fun cs => ∀ d ∈ clauses cs, DisplayExprRanged d)
+    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ e
+  · intro l
+    simp only [expToDisplay, expression, item, DisplayExprRanged]
+    exact rangedItem₁ (by decide) (holMlStringWitness_litToDisplay l)
+  · intro e ih
+    simp only [expToDisplay, expression, item, DisplayExprRanged]
+    exact rangedItem₁ (by decide) ih
+  · intro id es ihs
+    simp only [expToDisplay, expression, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact displayExprRanged_opt ident (fun i => holMlStringWitness_idToDisplay i) id
+    · rw [List.mem_singleton] at hc
+      rw [hc]
+      exact displayExprRanged_tuple (forall_mem_map_display expression es ihs)
+  · intro id
+    simp only [expToDisplay, expression, item, DisplayExprRanged]
+    exact rangedItem₁ (by decide) (holMlStringWitness_idToDisplay id)
+  · intro n e ih
+    simp only [expToDisplay, expression, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · simp only [text, DisplayExprRanged]
+      exact nameRanged_byteString n
+    · rw [List.mem_singleton] at hc
+      rw [hc]
+      exact ih
+  · intro o es ihs
+    simp only [expToDisplay, expression, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact holMlStringWitness_opToDisplay o
+    · exact forall_mem_map_display expression es ihs child hc
+  · intro o a b iha ihb
+    simp only [expToDisplay, expression, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · simp only [logical]
+      exact holMlStringWitness_lopToDisplay o
+    · rcases List.mem_cons.mp hc with rfl | hc
+      · exact iha
+      · rw [List.mem_singleton] at hc
+        rw [hc]
+        exact ihb
+  · intro a b c iha ihb ihc
+    simp only [expToDisplay, expression, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact iha
+    · rcases List.mem_cons.mp hc with rfl | hc
+      · exact ihb
+      · rw [List.mem_singleton] at hc
+        rw [hc]
+        exact ihc
+  · intro n a b iha ihb
+    simp only [expToDisplay, expression, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact displayExprRanged_opt text (fun s => by
+        simp only [text, DisplayExprRanged]
+        exact nameRanged_byteString s) n
+    · rcases List.mem_cons.mp hc with rfl | hc
+      · exact iha
+      · rw [List.mem_singleton] at hc
+        rw [hc]
+        exact ihb
+  · intro e cases ihE ihCs
+    simp only [expToDisplay, expression, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact ihE
+    · rw [List.mem_singleton] at hc
+      rw [hc]
+      exact displayExprRanged_tuple ihCs
+  · intro e cases ihE ihCs
+    simp only [expToDisplay, expression, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact ihE
+    · rw [List.mem_singleton] at hc
+      rw [hc]
+      exact displayExprRanged_tuple ihCs
+  · intro fs e ihFs ihE
+    simp only [expToDisplay, expression, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact displayExprRanged_tuple ihFs
+    · rw [List.mem_singleton] at hc
+      rw [hc]
+      exact ihE
+  · intro e a ih
+    simp only [expToDisplay, expression, item, DisplayExprRanged]
+    exact rangedItem₁ (by decide) ih
+  · intro e a ih
+    simp only [expToDisplay, expression, item, DisplayExprRanged]
+    exact rangedItem₁ (by decide) ih
+  · intro d hd
+    simp only [functions] at hd
+    simp at hd
+  · intro m n e rest ihE ihRest d hd
+    simp only [functions] at hd
+    rcases List.mem_cons.mp hd with rfl | hd
+    · simp only [DisplayExprRanged]
+      intro child hc
+      rcases List.mem_cons.mp hc with rfl | hc
+      · simp only [text, DisplayExprRanged]
+        exact nameRanged_byteString m
+      · rcases List.mem_cons.mp hc with rfl | hc
+        · simp only [text, DisplayExprRanged]
+          exact nameRanged_byteString n
+        · rw [List.mem_singleton] at hc
+          rw [hc]
+          exact ihE
+    · exact ihRest d hd
+  · intro d hd
+    simp only [clauses] at hd
+    simp at hd
+  · intro p e rest ihE ihRest d hd
+    simp only [clauses] at hd
+    rcases List.mem_cons.mp hd with rfl | hd
+    · simp only [DisplayExprRanged]
+      intro child hc
+      rcases List.mem_cons.mp hc with rfl | hc
+      · exact holMlStringWitness_patToDisplay p
+      · rw [List.mem_singleton] at hc
+        rw [hc]
+        exact ihE
+    · exact ihRest d hd
 
 end Flapjack.Compiler.Backend.PresLang.Source
