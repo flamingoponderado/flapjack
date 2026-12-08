@@ -58,6 +58,7 @@ val _ = emit "io_events_mono_antisym_typed" "io_events_mono_antisym";
 val _ = emit "call_FFI_rel_io_events_mono_typed" "call_FFI_rel_io_events_mono";
 val _ = emit "do_app_call_FFI_rel_typed" "do_app_call_FFI_rel";
 val _ = emit "do_app_io_events_mono_typed" "do_app_io_events_mono";
+val _ = emit "pmatch_not_type_error_EQ_typed" "pmatch_not_type_error_EQ";
 val _ = emit "do_app_ffi_mono_typed" "do_app_ffi_mono";
 val _ = emit "do_app_ffi_unchanged_eval_typed" "do_app_ffi_unchanged";
 val _ = emit "do_app_SOME_ffi_same_oracle_state_typed" "do_app_SOME_ffi_same_oracle_state";
