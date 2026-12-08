@@ -60,3 +60,17 @@ mem_store_byte_aux mem (align_dm s).mem_domain be x c = SOME y
 mem_store_byte_aux_align_dm_types=(y :α word -> α word_loc)::α word -> α word_loc;(c :word8)::word8;(x :α word)::α word;(be :bool)::bool;(s :(α, β, γ) labSem$state)::(α, β, γ) labSem$state;(mem :α word -> α word_loc)::α word -> α word_loc;
 mem_store_byte_aux_align_dm_hypotheses=0
 mem_store_byte_aux_align_dm_proved=T
+read_bytearray_mem_load_byte_aux_align_dm=∀(y :num) (x :α word).
+  read_bytearray x y
+    (mem_load_byte_aux (s :(α, β, γ) labSem$state).mem
+       (align_dm s).mem_domain s.be) =
+  read_bytearray x y (mem_load_byte_aux s.mem s.mem_domain s.be)
+read_bytearray_mem_load_byte_aux_align_dm_types=(y :num)::num;(x :α word)::α word;(s :(α, β, γ) labSem$state)::(α, β, γ) labSem$state;
+read_bytearray_mem_load_byte_aux_align_dm_hypotheses=0
+read_bytearray_mem_load_byte_aux_align_dm_proved=T
+write_bytearray_align_dm=∀(y :word8 list) (x :α word).
+  write_bytearray x y (s :(α, β, γ) labSem$state).mem (align_dm s).mem_domain
+    s.be = write_bytearray x y s.mem s.mem_domain s.be
+write_bytearray_align_dm_types=(y :word8 list)::word8 list;(x :α word)::α word;(s :(α, β, γ) labSem$state)::(α, β, γ) labSem$state;
+write_bytearray_align_dm_hypotheses=0
+write_bytearray_align_dm_proved=T
