@@ -200,13 +200,39 @@ theorem holMlStringWitness_wordSizeToDisplay (x : WordSize) :
     decide
 
 /-- HOL `prim_type_to_display_def` (`presLangScript.sml:217`): the primitive
-    type as a named item.  Untagged for the module's `String`-versus-`mlstring`
-    reason. -/
+    type as a named item, with anonymous `mlstring` labels (empty-list
+    qualifier). -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "prim_type_to_display_def" 217
+  (names_as_string := []) (names_as_string_boundary := [])]
 def primTypeToDisplay : PrimType → DisplayExpr
   | .boolT => .string "BoolT" | .intT => .string "IntT"
   | .charT => .string "CharT" | .strT => .string "StrT"
   | .float64T => .string "Float64T"
   | .wordT .w8 => .string "WordT_W8" | .wordT .w64 => .string "WordT_W64"
+
+/-- Byte-range witness for `primTypeToDisplay`: the seven ASCII labels. -/
+theorem holMlStringWitness_primTypeToDisplay (t : PrimType) :
+    DisplayExprRanged (primTypeToDisplay t) := by
+  cases t with
+  | boolT =>
+    simp only [primTypeToDisplay, DisplayExprRanged]
+    decide
+  | intT =>
+    simp only [primTypeToDisplay, DisplayExprRanged]
+    decide
+  | charT =>
+    simp only [primTypeToDisplay, DisplayExprRanged]
+    decide
+  | strT =>
+    simp only [primTypeToDisplay, DisplayExprRanged]
+    decide
+  | float64T =>
+    simp only [primTypeToDisplay, DisplayExprRanged]
+    decide
+  | wordT w =>
+    cases w
+    all_goals simp only [primTypeToDisplay, DisplayExprRanged]
+    all_goals decide
 
 private def primType : PrimType → DisplayExpr := primTypeToDisplay
 
@@ -232,8 +258,10 @@ def test : Test → DisplayExpr
   | .altCompare c => item "AltCompare" [comparison c]
 
 /-- HOL `opb_to_display_def` (`presLangScript.sml:149`): the comparison
-    operator as a named item.  Untagged for the module's `String`-versus-
-    `mlstring` reason. -/
+    operator as a named item, with anonymous `mlstring` labels (empty-list
+    qualifier). -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "opb_to_display_def" 149
+  (names_as_string := []) (names_as_string_boundary := [])]
 def opbToDisplay : Opb → DisplayExpr := comparison
 
 /-- Byte-range fact for the comparison operator labels (`Lt`/`Gt`/`Leq`/`Geq`). -/
@@ -251,6 +279,11 @@ private theorem comparison_ranged (c : Opb) : DisplayExprRanged (comparison c) :
   · show DisplayExprRanged (comparison .geq)
     simp only [comparison, DisplayExprRanged]
     decide
+
+/-- Byte-range witness for `opbToDisplay`: the comparison labels already shown
+    byte-rangeable by `comparison_ranged`. -/
+theorem holMlStringWitness_opbToDisplay (c : Opb) :
+    DisplayExprRanged (opbToDisplay c) := comparison_ranged c
 
 /-- HOL `test_to_display_def` (`presLangScript.sml:195`): the word test as a
     named item, with `Compare`/`AltCompare` carrying the operator child. The
@@ -289,8 +322,17 @@ def shift : Shift → DisplayExpr
   | .asr => .string "Asr" | .ror => .string "Ror"
 
 /-- HOL `shift_to_display_def` (`presLangScript.sml:171`): the shift as a
-    named item.  Untagged for the module's `String`-versus-`mlstring` reason. -/
+    named item, with anonymous `mlstring` labels (empty-list qualifier). -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "shift_to_display_def" 171
+  (names_as_string := []) (names_as_string_boundary := [])]
 def shiftToDisplay : Shift → DisplayExpr := shift
+
+/-- Byte-range witness for `shiftToDisplay`: the four ASCII labels. -/
+theorem holMlStringWitness_shiftToDisplay (s : Shift) :
+    DisplayExprRanged (shiftToDisplay s) := by
+  cases s
+  all_goals simp only [shiftToDisplay, shift, DisplayExprRanged]
+  all_goals decide
 
 /-- HOL `thunk_mode_to_display_def` (`presLangScript.sml:181`): the thunk
     evaluation mode as a named item. Empty-list qualifier: anonymous `mlstring`
@@ -319,9 +361,37 @@ def thunk : ThunkOp → DisplayExpr
   | .forceThunk => .string "ForceThunk"
 
 /-- HOL `thunk_op_to_display_def` (`presLangScript.sml:187`): the thunk
-    operation as a named item.  Untagged for the module's `String`-versus-
-    `mlstring` reason. -/
+    operation as a named item, with anonymous `mlstring` labels (empty-list
+    qualifier). -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "thunk_op_to_display_def" 187
+  (names_as_string := []) (names_as_string_boundary := [])]
 def thunkOpToDisplay : ThunkOp → DisplayExpr := thunk
+
+/-- Byte-range witness for `thunkOpToDisplay`: the ASCII item names and the
+    byte-rangeable thunk-mode child. -/
+theorem holMlStringWitness_thunkOpToDisplay (op : ThunkOp) :
+    DisplayExprRanged (thunkOpToDisplay op) := by
+  cases op with
+  | allocThunk m =>
+    show DisplayExprRanged (thunkOpToDisplay (.allocThunk m))
+    simp only [thunkOpToDisplay, thunk, thunkMode, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rw [List.mem_singleton] at hc
+    rw [hc]
+    exact holMlStringWitness_thunkModeToDisplay m
+  | updateThunk m =>
+    show DisplayExprRanged (thunkOpToDisplay (.updateThunk m))
+    simp only [thunkOpToDisplay, thunk, thunkMode, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rw [List.mem_singleton] at hc
+    rw [hc]
+    exact holMlStringWitness_thunkModeToDisplay m
+  | forceThunk =>
+    show DisplayExprRanged (thunkOpToDisplay .forceThunk)
+    simp only [thunkOpToDisplay, thunk, DisplayExprRanged]
+    decide
 
 /-- Display source primitives using the original explorer's spellings. -/
 def op : Op → DisplayExpr
@@ -350,10 +420,19 @@ def op : Op → DisplayExpr
   | .eval => .string "Eval" | .envId => .string "Env_id"
 
 /-- HOL `lop_to_display_def` (`presLangScript.sml:227`): the logical
-    operator as a named item.  Untagged for the module's `String`-versus-
-    `mlstring` reason. -/
+    operator as a named item, with anonymous `mlstring` labels (empty-list
+    qualifier). -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "lop_to_display_def" 227
+  (names_as_string := []) (names_as_string_boundary := [])]
 def lopToDisplay : Lop → DisplayExpr
   | .andalso => .string "Andalso" | .orelse => .string "Orelse"
+
+/-- Byte-range witness for `lopToDisplay`: the two ASCII labels. -/
+theorem holMlStringWitness_lopToDisplay (op : Lop) :
+    DisplayExprRanged (lopToDisplay op) := by
+  cases op
+  all_goals simp only [lopToDisplay, DisplayExprRanged]
+  all_goals decide
 
 private def logical : Lop → DisplayExpr := lopToDisplay
 

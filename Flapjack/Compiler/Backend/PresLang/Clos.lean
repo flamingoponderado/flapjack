@@ -138,12 +138,24 @@ private def opw : BackendCommon.Opw → DisplayExpr
   | .add => .string "Add" | .sub => .string "Sub"
 
 /-- HOL `opw_to_display_def` (`presLangScript.sml:159`): the word operator as
-    a named item.  Untagged for the module's `String`-versus-`mlstring` reason. -/
+    a named item. Anonymous `mlstring` labels, so the qualifier uses empty
+    lists; `holMlStringWitness_opwToDisplay` proves the tree byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "opw_to_display_def" 159
+  (names_as_string := []) (names_as_string_boundary := [])]
 def opwToDisplay : BackendCommon.Opw → DisplayExpr := opw
 
+/-- Byte-range witness for `opwToDisplay`: the five ASCII labels. -/
+theorem holMlStringWitness_opwToDisplay (op : BackendCommon.Opw) :
+    DisplayExprRanged (opwToDisplay op) := by
+  cases op
+  all_goals simp only [opwToDisplay, opw, DisplayExprRanged]
+  all_goals decide
+
 /-- HOL `fp_cmp_to_display_def` (`presLangScript.sml:113`): the FP comparison
-    operator as a named item.  Untagged for the module's `String`-versus-
-    `mlstring` reason. -/
+    operator as a named item, with anonymous `mlstring` labels (empty-list
+    qualifier). -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "fp_cmp_to_display_def" 113
+  (names_as_string := []) (names_as_string_boundary := [])]
 def fpCmpToDisplay : FpCmp → DisplayExpr
   | .less => .string "FP_Less"
   | .lessEqual => .string "FP_LessEqual"
@@ -151,20 +163,45 @@ def fpCmpToDisplay : FpCmp → DisplayExpr
   | .greaterEqual => .string "FP_GreaterEqual"
   | .equal => .string "FP_Equal"
 
+/-- Byte-range witness for `fpCmpToDisplay`: the five ASCII labels. -/
+theorem holMlStringWitness_fpCmpToDisplay (c : FpCmp) :
+    DisplayExprRanged (fpCmpToDisplay c) := by
+  cases c
+  all_goals simp only [fpCmpToDisplay, DisplayExprRanged]
+  all_goals decide
+
 /-- HOL `fp_uop_to_display_def` (`presLangScript.sml:122`): the FP unary
-    operator as a named item.  Untagged for the same reason. -/
+    operator as a named item, with anonymous `mlstring` labels. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "fp_uop_to_display_def" 122
+  (names_as_string := []) (names_as_string_boundary := [])]
 def fpUopToDisplay : FpUop → DisplayExpr
   | .abs => .string "FP_Abs"
   | .neg => .string "FP_Neg"
   | .sqrt => .string "FP_Sqrt"
 
+/-- Byte-range witness for `fpUopToDisplay`: the three ASCII labels. -/
+theorem holMlStringWitness_fpUopToDisplay (op : FpUop) :
+    DisplayExprRanged (fpUopToDisplay op) := by
+  cases op
+  all_goals simp only [fpUopToDisplay, DisplayExprRanged]
+  all_goals decide
+
 /-- HOL `fp_bop_to_display_def` (`presLangScript.sml:129`): the FP binary
-    operator as a named item.  Untagged for the same reason. -/
+    operator as a named item, with anonymous `mlstring` labels. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "fp_bop_to_display_def" 129
+  (names_as_string := []) (names_as_string_boundary := [])]
 def fpBopToDisplay : FpBop → DisplayExpr
   | .add => .string "FP_Add"
   | .sub => .string "FP_Sub"
   | .mul => .string "FP_Mul"
   | .div => .string "FP_Div"
+
+/-- Byte-range witness for `fpBopToDisplay`: the four ASCII labels. -/
+theorem holMlStringWitness_fpBopToDisplay (op : FpBop) :
+    DisplayExprRanged (fpBopToDisplay op) := by
+  cases op
+  all_goals simp only [fpBopToDisplay, DisplayExprRanged]
+  all_goals decide
 
 /-- HOL `fp_top_to_display_def` (`presLangScript.sml:137`): the FP top
     operator as a named item. Empty-list qualifier: an anonymous `mlstring`

@@ -11,8 +11,12 @@ set_option backward.privateInPublic.warn false
 
 /-! Assembly display shared by the WordLang, StackLang and LabLang explorer
 printers. The definitions follow the `asm_*_to_display_def` group in
-`cakeml/compiler/backend/presLangScript.sml`; they remain untagged while the
-String-backed display carrier and word representation are under review. -/
+`cakeml/compiler/backend/presLangScript.sml`. HOL's `sExp` payloads are
+`mlstring` while the display tree uses Lean `String`, so each tagged definition
+carries the empty-list `names_as_string` form (no named binder carries the
+payload) with a `holMlStringWitness_<decl>` establishing `DisplayExprRanged`.
+The word-carrying definitions remain untagged while the word representation is
+under review. -/
 namespace Flapjack.Compiler.Backend.PresLang.Asm
 open Flapjack.Compiler.Encoders.Asm
 
@@ -20,14 +24,40 @@ private def item (name : String) (xs : List DisplayExpr) : DisplayExpr := .item 
 private def number (n : Nat) : DisplayExpr := .string (toString n)
 private def numbers (name : String) (ns : List Nat) : DisplayExpr := item name (ns.map number)
 
+/-- Byte-range of a printed number: the ASCII decimal digits. -/
+private theorem number_ranged (n : Nat) : DisplayExprRanged (number n) := by
+  simp only [number, DisplayExprRanged]
+  exact Flapjack.Pancake.PanLang.nameRanged_toString n
+
+/-- Byte-range of a named item whose children are printed numbers. -/
+private theorem numbers_ranged (name : String)
+    (h : Flapjack.Pancake.PanLang.NameRanged name) (ns : List Nat) :
+    DisplayExprRanged (numbers name ns) := by
+  simp only [numbers, item, DisplayExprRanged]
+  refine ⟨h, ?_⟩
+  intro child hc
+  rw [List.mem_map] at hc
+  obtain ⟨n, -, rfl⟩ := hc
+  exact number_ranged n
+
 def binop : BinOp → DisplayExpr
   | .add => .string "Add" | .sub => .string "Sub" | .and => .string "And"
   | .or => .string "Or" | .xor => .string "Xor"
 
 /-- HOL `asm_binop_to_display_def` (`presLangScript.sml:994`): the binary
-    operator as a named item.  Untagged for the module's `String`-versus-
-    `mlstring` reason. -/
+    operator as a named item. The labels are anonymous `mlstring` literals, so
+    the qualifier uses empty lists; `holMlStringWitness_asmBinopToDisplay`
+    proves the tree byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "asm_binop_to_display_def" 994
+  (names_as_string := []) (names_as_string_boundary := [])]
 def asmBinopToDisplay : BinOp → DisplayExpr := binop
+
+/-- Byte-range witness for `asmBinopToDisplay`: the five ASCII labels. -/
+theorem holMlStringWitness_asmBinopToDisplay (op : BinOp) :
+    DisplayExprRanged (asmBinopToDisplay op) := by
+  cases op
+  all_goals simp only [asmBinopToDisplay, binop, DisplayExprRanged]
+  all_goals decide
 
 def comparison : Cmp → DisplayExpr
   | .equal => .string "Equal" | .lower => .string "Lower" | .less => .string "Less"
@@ -35,8 +65,17 @@ def comparison : Cmp → DisplayExpr
   | .notLess => .string "NotLess" | .notTest => .string "NotTest"
 
 /-- HOL `asm_cmp_to_display_def` (`presLangScript.sml:1045`): the comparison as
-    a named item.  Untagged for the module's `String`-versus-`mlstring` reason. -/
+    a named item, with anonymous `mlstring` labels (empty-list qualifier). -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "asm_cmp_to_display_def" 1045
+  (names_as_string := []) (names_as_string_boundary := [])]
 def asmCmpToDisplay : Cmp → DisplayExpr := comparison
+
+/-- Byte-range witness for `asmCmpToDisplay`: the eight ASCII labels. -/
+theorem holMlStringWitness_asmCmpToDisplay (op : Cmp) :
+    DisplayExprRanged (asmCmpToDisplay op) := by
+  cases op
+  all_goals simp only [asmCmpToDisplay, comparison, DisplayExprRanged]
+  all_goals decide
 
 def memoryOp : WordMemOp → DisplayExpr
   | .load => .string "Load" | .load8 => .string "Load8" | .load16 => .string "Load16"
@@ -78,8 +117,17 @@ def asmArithToDisplay [CakeDisplayWord α] : WordLangArith α → DisplayExpr :=
   arithmetic
 
 /-- HOL `asm_memop_to_display_def` (`presLangScript.sml:1033`): a memory
-    operation. -/
+    operation, with anonymous `mlstring` labels (empty-list qualifier). -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "asm_memop_to_display_def" 1033
+  (names_as_string := []) (names_as_string_boundary := [])]
 def asmMemOpToDisplay : WordMemOp → DisplayExpr := memoryOp
+
+/-- Byte-range witness for `asmMemOpToDisplay`: the eight ASCII labels. -/
+theorem holMlStringWitness_asmMemOpToDisplay (op : WordMemOp) :
+    DisplayExprRanged (asmMemOpToDisplay op) := by
+  cases op
+  all_goals simp only [asmMemOpToDisplay, memoryOp, DisplayExprRanged]
+  all_goals decide
 
 def floatingPoint : WordLangFp → DisplayExpr
   | .fpLess a b c => numbers "FPLess" [a,b,c]
@@ -94,9 +142,21 @@ def floatingPoint : WordLangFp → DisplayExpr
   | .fpToInt a b => numbers "FPToInt" [a,b] | .fpFromInt a b => numbers "FPFromInt" [a,b]
 
 /-- HOL `asm_fp_to_display_def` (`presLangScript.sml:1057`): the FP instruction
-    as a named item with numbered operands.  Untagged for the module's
-    `String`-versus-`mlstring` reason. -/
+    as a named item with numbered operands. The item names are anonymous
+    `mlstring` literals (empty-list qualifier) and the children are decimal
+    `num` payloads; `holMlStringWitness_asmFpToDisplay` proves the tree
+    byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "asm_fp_to_display_def" 1057
+  (names_as_string := []) (names_as_string_boundary := [])]
 def asmFpToDisplay : WordLangFp → DisplayExpr := floatingPoint
+
+/-- Byte-range witness for `asmFpToDisplay`: ASCII item names with printed
+    number children. -/
+theorem holMlStringWitness_asmFpToDisplay (op : WordLangFp) :
+    DisplayExprRanged (asmFpToDisplay op) := by
+  cases op
+  all_goals simp only [asmFpToDisplay, floatingPoint]
+  all_goals exact numbers_ranged _ (by decide) _
 
 def instruction [CakeDisplayWord α] : WordLangInst α → DisplayExpr
   | .skip => .string "Skip"
