@@ -313,6 +313,26 @@ theorem itree_11 {α ε ρ : Type} :
     · rintro ⟨rfl, rfl⟩
       rfl
 
+/-- Original `Ret_11`: `Ret` is injective.  The first conjunct of `itree_11`. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "Ret_11" 178]
+theorem ret_inj {α ε ρ : Type} (x y : ρ) :
+    (ret x : HolItree α ε ρ) = ret y ↔ x = y :=
+  (itree_11 (α := α) (ε := ε) (ρ := ρ)).1 x y
+
+/-- Original `Tau_11`: `Tau` is injective.  The second conjunct of `itree_11`. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "Tau_11" 195]
+theorem tau_inj {α ε ρ : Type} (x y : HolItree α ε ρ) :
+    tau x = tau y ↔ x = y :=
+  (itree_11 (α := α) (ε := ε) (ρ := ρ)).2.1 x y
+
+/-- Original `Vis_11`: `Vis` is injective in the event and in the continuation.
+    The third conjunct of `itree_11`. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "Vis_11" 217]
+theorem vis_inj {α ε ρ : Type} (x : ε) (f : α → HolItree α ε ρ)
+    (y : ε) (g : α → HolItree α ε ρ) :
+    (vis x f : HolItree α ε ρ) = vis y g ↔ x = y ∧ f = g :=
+  (itree_11 (α := α) (ε := ε) (ρ := ρ)).2.2 x f y g
+
 /-- Original `itree_distinct`: the three constructors are distinct. -/
 @[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_distinct"]
 theorem itree_distinct {α ε ρ : Type} :
@@ -598,6 +618,87 @@ def holFirstStep {α ε ρ : Type} (t : HolItree α ε ρ) :
   | .ret r => .ret r
   | .event e => .vis e (fun a => ⟨fun p => t.rep (some a :: p), visTail_ok t a⟩)
   | .silence => .tau ⟨fun p => t.rep (none :: p), tauTail_ok t⟩
+
+/-- HOL `itree_CASE` (`itreeTauScript.sml:322-328`): apply the handler that
+    matches the root observation. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_CASE" 322]
+def itreeCase {α ε ρ β : Type} (t : HolItree α ε ρ) (fRet : ρ → β)
+    (fTau : HolItree α ε ρ → β) (fVis : ε → (α → HolItree α ε ρ) → β) : β :=
+  match holFirstStep t with
+  | .ret r => fRet r
+  | .tau s => fTau s
+  | .vis e g => fVis e g
+
+private theorem itreeCase_ret {α ε ρ β : Type} (r : ρ) (fRet : ρ → β)
+    (fTau : HolItree α ε ρ → β) (fVis : ε → (α → HolItree α ε ρ) → β) :
+    itreeCase (ret r) fRet fTau fVis = fRet r := by
+  simp only [itreeCase, holFirstStep, ret_rep_nil]
+
+private theorem itreeCase_tau {α ε ρ β : Type} (t : HolItree α ε ρ) (fRet : ρ → β)
+    (fTau : HolItree α ε ρ → β) (fVis : ε → (α → HolItree α ε ρ) → β) :
+    itreeCase (tau t) fRet fTau fVis = fTau t := by
+  simp only [itreeCase, holFirstStep, tau_rep_nil]
+  congr 1
+
+private theorem itreeCase_vis {α ε ρ β : Type} (a : ε) (g : α → HolItree α ε ρ)
+    (fRet : ρ → β) (fTau : HolItree α ε ρ → β)
+    (fVis : ε → (α → HolItree α ε ρ) → β) :
+    itreeCase (vis a g) fRet fTau fVis = fVis a g := by
+  simp only [itreeCase, holFirstStep, vis_rep_nil]
+  congr 1
+
+/-- Original `itree_CASE` (`itreeTauScript.sml:330-334`): the three equations.
+    Free variables are bound in HOL's first-occurrence order
+    r, ret, tau, vis, t, a, g; the handlers are renamed `fRet`/`fTau`/`fVis`
+    because Lean's constructors are the lowercase `ret`/`tau`/`vis`. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_CASE" 330]
+theorem itreeCase_ret_tau_vis {α ε ρ β : Type} (r : ρ) (fRet : ρ → β)
+    (fTau : HolItree α ε ρ → β) (fVis : ε → (α → HolItree α ε ρ) → β)
+    (t : HolItree α ε ρ) (a : ε) (g : α → HolItree α ε ρ) :
+    itreeCase (ret r) fRet fTau fVis = fRet r ∧
+      itreeCase (tau t) fRet fTau fVis = fTau t ∧
+      itreeCase (vis a g) fRet fTau fVis = fVis a g :=
+  ⟨itreeCase_ret r fRet fTau fVis, itreeCase_tau t fRet fTau fVis,
+    itreeCase_vis a g fRet fTau fVis⟩
+
+/-- Original `itree_CASE_eq` (`itreeTauScript.sml:356-361`): the case result is
+    `v` exactly when the tree is one of the three constructors with a handler
+    value `v`. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_CASE_eq" 356]
+theorem itreeCase_eq {α ε ρ β : Type} (t : HolItree α ε ρ) (fRet : ρ → β)
+    (fTau : HolItree α ε ρ → β) (fVis : ε → (α → HolItree α ε ρ) → β) (v : β) :
+    itreeCase t fRet fTau fVis = v ↔
+      (∃ r, t = ret r ∧ fRet r = v) ∨
+      (∃ u, t = tau u ∧ fTau u = v) ∨
+      ∃ a g, t = vis a g ∧ fVis a g = v := by
+  rcases itree_cases t with ⟨r, rfl⟩ | ⟨u, rfl⟩ | ⟨a, g, rfl⟩
+  · rw [itreeCase_ret]
+    constructor
+    · intro h
+      exact Or.inl ⟨r, rfl, h⟩
+    · rintro (⟨r', hr, hv⟩ | ⟨u', hu, _⟩ | ⟨a', g', ha, _⟩)
+      · obtain rfl := (ret_inj r r').mp hr
+        exact hv
+      · exact absurd hu (itree_distinct.1 r u')
+      · exact absurd ha (itree_distinct.2.1 r a' g')
+  · rw [itreeCase_tau]
+    constructor
+    · intro h
+      exact Or.inr (Or.inl ⟨u, rfl, h⟩)
+    · rintro (⟨r', hr, _⟩ | ⟨u', hu, hv⟩ | ⟨a', g', ha, _⟩)
+      · exact absurd hr.symm (itree_distinct.1 r' u)
+      · obtain rfl := (tau_inj u u').mp hu
+        exact hv
+      · exact absurd ha (itree_distinct.2.2 u a' g')
+  · rw [itreeCase_vis]
+    constructor
+    · intro h
+      exact Or.inr (Or.inr ⟨a, g, rfl, h⟩)
+    · rintro (⟨r', hr, _⟩ | ⟨u', hu, _⟩ | ⟨a', g', ha, hv⟩)
+      · exact absurd hr.symm (itree_distinct.2.1 r' a g)
+      · exact absurd hu.symm (itree_distinct.2.2 u' a g)
+      · obtain ⟨rfl, rfl⟩ := (vis_inj a g a' g').mp ha
+        exact hv
 
 theorem rep_silence_of_ret_nil {α ε ρ : Type} {t : HolItree α ε ρ} {r : ρ}
     (h : t.rep [] = .ret r) (y : Option α) (rest : List (Option α)) :
