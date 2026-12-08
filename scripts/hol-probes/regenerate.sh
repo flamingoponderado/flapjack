@@ -13568,6 +13568,7 @@ run_probe preslang_basics_typed_probeScript.sml preslang_basics_typed_probe.out 
   num_to_hex_eq_typed lit_to_display_def_typed arith_to_display_def_typed \
   op_to_display_def_typed pat_to_display_def_typed exp_to_display_def_typed \
   flat_pat_to_display_def_typed flat_op_to_display_def_typed flat_to_display_def_typed \
+  const_part_to_display_def_typed const_to_display_def_typed \
   "$cake_dir/compiler/backend/presLangScript.sml" \
   "$cake_dir/compiler/backend"
 

@@ -86,8 +86,12 @@ private def constPart : ClosLang.ConstPart → DisplayExpr
   | .w64 w => item "W64" [wordToDisplay w]
 
 /-- HOL `const_part_to_display_def` (`presLangScript.sml:567`): the constant
-    part, with string constants quoted.  Untagged for the module's
-    `String`-versus-`mlstring` reason. -/
+    part, with string constants quoted.  Anonymous `mlstring` labels and the
+    quoted string payload are rendered as Lean `String`s with no named binder
+    (empty-list qualifier); `holMlStringWitness_constPartToDisplay` proves the
+    tree byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "const_part_to_display_def" 567
+  (names_as_string := []) (names_as_string_boundary := [])]
 def constPartToDisplay : ClosLang.ConstPart → DisplayExpr := constPart
 
 private def constant : ClosLang.Const → DisplayExpr
@@ -97,8 +101,12 @@ private def constant : ClosLang.Const → DisplayExpr
   | .constWord64 w => item "ConstWord64" [wordToDisplay w]
 
 /-- HOL `const_to_display_def` (`presLangScript.sml:578`): the constant, with
-    string constants quoted.  Untagged for the module's `String`-versus-
-    `mlstring` reason. -/
+    string constants quoted.  Anonymous `mlstring` labels and the quoted string
+    payload are rendered as Lean `String`s with no named binder (empty-list
+    qualifier); `holMlStringWitness_constToDisplay` proves the tree
+    byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "const_to_display_def" 578
+  (names_as_string := []) (names_as_string_boundary := [])]
 def constToDisplay : ClosLang.Const → DisplayExpr := constant
 
 private def block : ClosLang.BlockOp → DisplayExpr
@@ -326,5 +334,88 @@ def sourcePrograms (decls : List ClosLang.Exp)
 def closToStrs (decls : List ClosLang.Exp)
     (functions : List (Nat × Nat × ClosLang.Exp)) : List String :=
   sourcePrograms decls functions
+
+/-! ## Byte-range witnesses for the tagged constant printers -/
+
+/-- Decimal numbers are byte-rangeable. -/
+private theorem number_ranged (n : Nat) : DisplayExprRanged (number n) := by
+  simp only [number, DisplayExprRanged]
+  exact nameRanged_toString n
+
+/-- Signed decimals are byte-rangeable. -/
+private theorem integer_ranged (n : Int) : DisplayExprRanged (integer n) := by
+  simp only [integer, DisplayExprRanged]
+  exact Source.nameRanged_integerText n
+
+/-- A quoted string constant is byte-rangeable. -/
+private theorem quoted_ranged (s : MlString) :
+    DisplayExprRanged (.string ("\"" ++ Source.byteString s ++ "\"")) := by
+  simp only [DisplayExprRanged]
+  refine nameRanged_append (nameRanged_append (by decide) (Source.nameRanged_byteString s))
+    (by decide)
+
+/-- Byte-range witness for `constPartToDisplay`: the labels are ASCII, the
+    integers and constructor tags are decimals, the string payload is a quoted
+    byte-string, and the word is the fixed `BitVec 64` rendering. -/
+theorem holMlStringWitness_constPartToDisplay (c : ClosLang.ConstPart) :
+    DisplayExprRanged (constPartToDisplay c) := by
+  cases c with
+  | int n =>
+    simp only [constPartToDisplay, constPart, item, DisplayExprRanged]
+    exact Source.rangedItem₁ (by decide) (integer_ranged n)
+  | con n ns =>
+    simp only [constPartToDisplay, constPart, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact number_ranged n
+    · rw [List.mem_singleton] at hc
+      rw [hc]
+      exact Source.displayExprRanged_tuple
+        (Source.forall_mem_map_display number ns (fun m _ => number_ranged m))
+  | str s =>
+    simp only [constPartToDisplay, constPart, item, DisplayExprRanged]
+    exact Source.rangedItem₁ (by decide) (quoted_ranged s)
+  | w64 w =>
+    simp only [constPartToDisplay, constPart, item, DisplayExprRanged]
+    exact Source.rangedItem₁ (by decide) (Source.displayExprRanged_wordToDisplay w)
+
+/-- Byte-range witness for `constToDisplay`: the same payloads as the constant
+    part, with the nested constant list ranged by the induction hypothesis. -/
+theorem holMlStringWitness_constToDisplay (c : ClosLang.Const) :
+    DisplayExprRanged (constToDisplay c) := by
+  apply ClosLang.Const.rec (motive_1 := fun c => DisplayExprRanged (constToDisplay c))
+    (motive_2 := fun cs => ∀ x ∈ cs, DisplayExprRanged (constToDisplay x))
+  case constInt =>
+    intro n
+    simp only [constToDisplay, constant, item, DisplayExprRanged]
+    exact Source.rangedItem₁ (by decide) (integer_ranged n)
+  case constCons =>
+    intro n cs ih
+    simp only [constToDisplay, constant, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact number_ranged n
+    · rw [List.mem_singleton] at hc
+      rw [hc]
+      exact Source.displayExprRanged_tuple
+        (Source.forall_mem_map_display constant cs ih)
+  case constStr =>
+    intro s
+    simp only [constToDisplay, constant, item, DisplayExprRanged]
+    exact Source.rangedItem₁ (by decide) (quoted_ranged s)
+  case constWord64 =>
+    intro w
+    simp only [constToDisplay, constant, item, DisplayExprRanged]
+    exact Source.rangedItem₁ (by decide) (Source.displayExprRanged_wordToDisplay w)
+  case nil =>
+    intro x hx
+    simp at hx
+  case cons =>
+    intro head tail hhead htail x hx
+    rcases List.mem_cons.mp hx with rfl | hx
+    · exact hhead
+    · exact htail x hx
 
 end Flapjack.Compiler.Backend.PresLang.Clos

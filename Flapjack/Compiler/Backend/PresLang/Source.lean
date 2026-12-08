@@ -596,7 +596,7 @@ def declarationBytes (ds : List Dec) : List HolChar :=
 /-! ## Byte-range witnesses for the tagged source printers -/
 
 /-- `integerText` is byte-rangeable: an optional `~` followed by decimal digits. -/
-private theorem nameRanged_integerText (i : Int) : NameRanged (integerText i) := by
+theorem nameRanged_integerText (i : Int) : NameRanged (integerText i) := by
   unfold integerText
   split
   · exact nameRanged_append (by decide) (nameRanged_toString _)
@@ -615,7 +615,7 @@ private theorem nameRanged_charLit (c : BitVec 8) :
   exact c.isLt
 
 /-- A fixed-width word rendered by `wordToDisplay` is byte-rangeable. -/
-private theorem displayExprRanged_wordToDisplay {width : Nat} (v : BitVec width) :
+theorem displayExprRanged_wordToDisplay {width : Nat} (v : BitVec width) :
     DisplayExprRanged (wordToDisplay v) := by
   simp only [wordToDisplay, emptyDisplayItem, DisplayExprRanged]
   exact nameRanged_natToCakeHex _

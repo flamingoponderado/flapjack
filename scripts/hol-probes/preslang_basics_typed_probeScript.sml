@@ -93,5 +93,7 @@ val _ = emit "exp_to_display_def_typed" "exp_to_display_def";
 val _ = emit "flat_pat_to_display_def_typed" "flat_pat_to_display_def";
 val _ = emit "flat_op_to_display_def_typed" "flat_op_to_display_def";
 val _ = emit "flat_to_display_def_typed" "flat_to_display_def";
+val _ = emit "const_part_to_display_def_typed" "const_part_to_display_def";
+val _ = emit "const_to_display_def_typed" "const_to_display_def";
 
 val _ = OS.Process.exit OS.Process.success;
