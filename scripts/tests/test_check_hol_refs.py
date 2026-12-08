@@ -2495,6 +2495,22 @@ End
         ]
         self.assertFalse(CHECKER["has_mlstring_witness"](lines, "freshNameHOL"))
 
+    def test_boundary_witness_may_conclude_display_tree_ranged(self):
+        lines = [
+            "def itemWithNum (num : Nat) (name : String) : DisplayExpr := name",
+            "theorem holMlStringWitness_itemWithNum (num : Nat) (name : String)",
+            "    (hname : NameRanged name) :",
+            "    DisplayExprRanged (itemWithNum num name) := by",
+            "  exact displayExprRanged_itemWithNum num name hname",
+        ]
+        self.assertTrue(CHECKER["has_mlstring_witness"](lines, "itemWithNum"))
+        self.assertEqual(
+            CHECKER["names_as_string_errors"](
+                lines, ("name",), ("name",), "PresLang/Data.lean", "itemWithNum"
+            ),
+            [],
+        )
+
     def test_duplicate_name_requires_correct_line(self):
         path = Path(__file__).resolve().parents[2] / \
             "cakeml/pancake/proofs/pan_to_crepProofScript.sml"

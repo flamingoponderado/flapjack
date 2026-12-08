@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Compiler.Backend.PresLang.Clos
 public import Flapjack.Compiler.Backend.DataLang.Syntax
+public import Flapjack.Pancake.PanLang.NameRangedToString
 
 @[expose] public section
 
@@ -11,11 +12,14 @@ set_option backward.privateInPublic.warn false
 
 /-! Data-language explorer display corresponding to `data_seqs_def`,
 `data_prog_to_display_def`, `data_fun_to_display_def` and `data_to_strs_def`
-in `cakeml/compiler/backend/presLangScript.sml`. This is untagged because
-the shared display tree uses Lean strings rather than HOL `mlstring`; byte
-encoding correspondence and explorer wiring remain open. -/
+in `cakeml/compiler/backend/presLangScript.sml`. The basic display
+constructors are tagged under `names_as_string`/`names_as_string_boundary`
+with byte-range witnesses (`DisplayExprRanged`); the program printers that
+build on the fuel-based walk remain untagged, as byte encoding of their
+nested payloads and the explorer wiring are still open. -/
 namespace Flapjack.Compiler.Backend.PresLang.Data
 open Flapjack.Basis.Pure.MlString Flapjack.Compiler.Backend
+open Flapjack.Pancake.PanLang
 
 private def item (name : String) (xs : List DisplayExpr) : DisplayExpr := .item none name xs
 private def number (n : Nat) : DisplayExpr := .string (toString n)
@@ -26,38 +30,60 @@ private def optional (f : α → DisplayExpr) : Option α → DisplayExpr
 
 /-! ## `presLangScript.sml` display constructors
 
-These are the named display definitions from `presLangScript.sml:17-70`. They
-are untagged for the reason the module header gives: the shared display tree
-uses Lean `String` rather than HOL `mlstring`, so `display$String`'s `mlstring`
-payload is not the Lean `String` payload and the statements would need the
-`names_as_string` qualifier and its byte-observability review. They are kept
-here as Flapjack infrastructure for the explorer. -/
+These are the named display definitions from `presLangScript.sml:14-50`.
+HOL's `sExp` payloads are `mlstring` while the shared display tree uses Lean
+`String`, so each carries the `names_as_string` qualifier: identifier binders
+that end up as tree payloads are listed in `names_as_string_boundary` and come
+with a `holMlStringWitness_<decl>` establishing `DisplayExprRanged` on the
+result. The tree-level predicate requires every payload string to be
+byte-rangeable (`NameRanged`), the Lean counterpart of HOL's 8-bit `char` list. -/
 
-/-- HOL `empty_item_def`: the item with no children. -/
+/-- HOL `empty_item_def` (`presLangScript.sml:14`): the item with no children. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "empty_item_def"
+  (names_as_string := [name]) (names_as_string_boundary := [name])]
 def emptyItem (name : String) : DisplayExpr := .string name
 
-/-- HOL `num_to_display_def`: a `num` printed in decimal. -/
+/-- HOL `num_to_display_def` (`presLangScript.sml:18`): a `num` printed in
+    decimal. Untagged: HOL's result payload is an `mlstring` built by `toString`
+    while the Lean tree payload is a `String`, and no named binder carries it,
+    so `names_as_string` (whose lists must be nonempty) has nothing to name.
+    The payload is byte-rangeable by `nameRanged_toString`. -/
 def numToDisplay (n : Nat) : DisplayExpr := number n
 
-/-- HOL `int_to_display_def`: an integer printed in decimal. -/
+/-- HOL `int_to_display_def` (`presLangScript.sml:22`): an integer printed in
+    decimal. Untagged for the same reason as `numToDisplay`: the `mlstring`
+    payload has no named binder. It is byte-rangeable by
+    `nameRanged_toString_int`. -/
 def intToDisplay (i : Int) : DisplayExpr := .string (toString i)
 
-/-- HOL `string_imp_def`: a bare string display. -/
+/-- HOL `string_imp_def` (`presLangScript.sml:26`): a bare string display. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "string_imp_def"
+  (names_as_string := [s]) (names_as_string_boundary := [s])]
 def stringImp (s : String) : DisplayExpr := .string s
 
-/-- HOL `item_with_num_def`: a named item with one numeric child. -/
+/-- HOL `item_with_num_def` (`presLangScript.sml:30`): a named item with one
+    numeric child. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "item_with_num_def"
+  (names_as_string := [name]) (names_as_string_boundary := [name])]
 def itemWithNum (name : String) (n : Nat) : DisplayExpr := item name [numToDisplay n]
 
-/-- HOL `item_with_nums_def`: a named item with numeric children. -/
+/-- HOL `item_with_nums_def` (`presLangScript.sml:34`): a named item with
+    numeric children. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "item_with_nums_def"
+  (names_as_string := [name]) (names_as_string_boundary := [name])]
 def itemWithNums (name : String) (ns : List Nat) : DisplayExpr :=
   item name (ns.map numToDisplay)
 
-/-- HOL `bool_to_display_def`: a boolean as a named item. -/
+/-- HOL `bool_to_display_def` (`presLangScript.sml:38`): a boolean as a named
+    item. Untagged: the `True`/`False` payload literals are `mlstring` in HOL
+    and `String` here, and no named binder carries them. -/
 def boolToDisplay (b : Bool) : DisplayExpr :=
   emptyItem (if b then "True" else "False")
 
-/-- HOL `separate_lines_def`: the named item whose children are the given
-    display expressions, after a `String name` header. -/
+/-- HOL `separate_lines_def` (`presLangScript.sml:48`): the named item whose
+    children are the given display expressions, after a `String name` header. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "separate_lines_def"
+  (names_as_string := [name]) (names_as_string_boundary := [name])]
 def separateLines (name : String) (xs : List DisplayExpr) : DisplayExpr :=
   .list (.string name :: xs)
 
@@ -150,5 +176,59 @@ def functionBytes (names : Spt MlString) (fs : List (Nat × Nat × DataLang.Prog
     `String`-versus-`mlstring` reason. -/
 def dataToStrs (names : Spt MlString) (fs : List (Nat × Nat × DataLang.Prog)) : List String :=
   functions names fs
+
+/-- Byte-range witness for `emptyItem`: the single payload is the input name. -/
+theorem holMlStringWitness_emptyItem (name : String) (hname : NameRanged name) :
+    DisplayExprRanged (emptyItem name) := by
+  simpa [emptyItem, DisplayExprRanged] using hname
+
+/-- Byte-range witness for `numToDisplay`: decimal digits from `toString`. -/
+theorem holMlStringWitness_numToDisplay (n : Nat) :
+    DisplayExprRanged (numToDisplay n) := by
+  simp only [numToDisplay, number, DisplayExprRanged]
+  exact nameRanged_toString n
+
+/-- Byte-range witness for `intToDisplay`: a sign and decimal digits. -/
+theorem holMlStringWitness_intToDisplay (i : Int) :
+    DisplayExprRanged (intToDisplay i) := by
+  simp only [intToDisplay, DisplayExprRanged]
+  exact nameRanged_toString_int i
+
+/-- Byte-range witness for `stringImp`: the single payload is the input string. -/
+theorem holMlStringWitness_stringImp (s : String) (hs : NameRanged s) :
+    DisplayExprRanged (stringImp s) := by
+  simpa [stringImp, DisplayExprRanged] using hs
+
+/-- Byte-range witness for `itemWithNum`: the name and the decimal child. -/
+theorem holMlStringWitness_itemWithNum (name : String) (n : Nat) (hname : NameRanged name) :
+    DisplayExprRanged (itemWithNum name n) := by
+  simp only [itemWithNum, item, DisplayExprRanged]
+  refine ⟨hname, ?_⟩
+  intro c hc
+  rw [List.mem_singleton] at hc
+  rw [hc]
+  exact holMlStringWitness_numToDisplay n
+
+/-- Byte-range witness for `itemWithNums`: the name and every decimal child. -/
+theorem holMlStringWitness_itemWithNums (name : String) (ns : List Nat)
+    (hname : NameRanged name) :
+    DisplayExprRanged (itemWithNums name ns) := by
+  simp only [itemWithNums, item, DisplayExprRanged]
+  refine ⟨hname, ?_⟩
+  intro c hc
+  obtain ⟨a, _, rfl⟩ := List.mem_map.mp hc
+  exact holMlStringWitness_numToDisplay a
+
+/-- Byte-range witness for `separateLines`: the header name and the given
+    children. -/
+theorem holMlStringWitness_separateLines (name : String) (xs : List DisplayExpr)
+    (hname : NameRanged name) (hxs : ∀ x ∈ xs, DisplayExprRanged x) :
+    DisplayExprRanged (separateLines name xs) := by
+  simp only [separateLines, DisplayExprRanged, List.mem_cons]
+  intro child hc
+  rcases hc with h | h
+  · rw [h]
+    simpa [DisplayExprRanged] using hname
+  · exact hxs child h
 
 end Flapjack.Compiler.Backend.PresLang.Data

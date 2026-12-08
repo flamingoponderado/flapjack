@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Pancake.PanLang
+public import Flapjack.Pancake.PanLang.Prog
 public import Flapjack.Pancake.CrepLang
 public import Flapjack.Pancake.LoopLang
 public import Flapjack.NumSet
@@ -31,6 +32,19 @@ inductive DisplayExpr where
   | tuple (children : List DisplayExpr)
   | list (children : List DisplayExpr)
   deriving Repr
+
+/-- Every `String` payload in a display tree is byte-rangeable.  This is the
+tree-level counterpart of `NameRanged` (`Flapjack/Pancake/PanLang/Prog.lean:25`),
+used when a HOL `sExp` -- whose `String`/`Item` payloads are `mlstring` -- is
+rendered with Lean `String`.  Untagged infrastructure: it records the
+byte-rangeability obligation for a display result, not a cross-language
+correspondence. -/
+def DisplayExprRanged : DisplayExpr → Prop
+  | .item _ name children =>
+      Flapjack.Pancake.PanLang.NameRanged name ∧ ∀ child ∈ children, DisplayExprRanged child
+  | .string value => Flapjack.Pancake.PanLang.NameRanged value
+  | .tuple children => ∀ child ∈ children, DisplayExprRanged child
+  | .list children => ∀ child ∈ children, DisplayExprRanged child
 
 /-! The small string-tree and pretty intermediate languages used by Cake's
     `display_to_str_tree`/`str_tree_to_strs` boundary. -/

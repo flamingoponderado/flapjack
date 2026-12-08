@@ -340,9 +340,16 @@ HOL declaration. Classify each identifier in the reviewer note as
 `equality/map-key-only` or `byte-observable`; the latter must also appear in
 `(names_as_string_boundary := [...])`. For each byte-observable declaration,
 provide a same-module `holMlStringWitness_<LeanDeclaration>` whose conclusion
-is `NameRanged` on that declaration's output. Input premises such as
+is `NameRanged` on that declaration's output, or `DisplayExprRanged` when the
+output is a display tree (`Flapjack/Display.lean`): the tree predicate requires
+every payload string in the tree to satisfy `NameRanged`, which is the
+byte-range obligation for the whole result. Input premises such as
 `NameRanged name` are allowed; source review must verify that the executed path
-supplies them. The reference checker verifies the witness name/result shape and
+supplies them. Because the qualifier lists identifiers, a declaration whose HOL
+statement has an `mlstring` payload but no named binder (for example a number
+printed by `toString`) cannot be tagged until a qualifier for anonymous
+payloads exists; leave it untagged and record the gap. The reference checker
+verifies the witness name/result shape and
 manifest classification, while Lake checks the proof. Neither check establishes
 HOL correspondence or premise discharge; record those in source review. The
 theorem map records both qualifier lists, and `check_hol_ref_export.py` compares

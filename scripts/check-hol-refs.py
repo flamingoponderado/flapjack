@@ -4864,10 +4864,12 @@ def has_mlstring_witness(lines: list[str], declaration: str) -> bool:
     """Require a same-module byte-range theorem for a byte-observable tag.
 
     The theorem is named for the tagged declaration and its result must
-    establish `NameRanged`. Input range premises are allowed. This syntax check
-    does not establish that the result is the right output or that a premise is
-    discharged on the executed path; Lean checks the proof and source review
-    records those obligations.
+    establish `NameRanged` on a `String` result, or `DisplayExprRanged` on a
+    display-tree result (the reviewed tree-level counterpart used when a HOL
+    `sExp` payload is rendered with Lean `String`).  Input range premises are
+    allowed.  This syntax check does not establish that the result is the right
+    output or that a premise is discharged on the executed path; Lean checks
+    the proof and source review records those obligations.
     """
     source = strip_lean_comments("\n".join(lines))
     pattern = re.compile(
@@ -4891,7 +4893,7 @@ def has_mlstring_witness(lines: list[str], declaration: str) -> bool:
             continue
         result_type = statement[result_start:]
         result = result_type.strip()
-        if re.match(r"^(?:[A-Za-z0-9_]+\.)*NameRanged\b", result):
+        if re.match(r"^(?:[A-Za-z0-9_]+\.)*(?:NameRanged|DisplayExprRanged)\b", result):
             return True
     return False
 
@@ -4919,7 +4921,7 @@ def names_as_string_errors(
             errors.append(
                 f"names_as_string_boundary identifier `{identifier}` in {module}:{declaration} "
                 f"has no same-module checked witness `holMlStringWitness_{declaration}` "
-                "with a NameRanged result"
+                "with a NameRanged or DisplayExprRanged result"
             )
     return errors
 

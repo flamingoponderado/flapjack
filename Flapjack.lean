@@ -3823,6 +3823,7 @@ import Flapjack.Pancake.PanLang
 import Flapjack.Pancake.PanLang.Shape
 import Flapjack.Pancake.PanLang.Exp
 import Flapjack.Pancake.PanLang.Prog
+import Flapjack.Pancake.PanLang.NameRangedToString
 import Flapjack.Pancake.PanLang.Prog.FreeVarIdsCodec
 import Flapjack.Pancake.PanGlobals.CallHandlerExact
 import Flapjack.Pancake.PanGlobals.DeclarationProgramRoute
