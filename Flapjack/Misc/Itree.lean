@@ -1498,6 +1498,20 @@ theorem holWbisim_refl {α ε ρ : Type} (t : HolItree α ε ρ) : HolWbisim t t
         fun r => rfl⟩)
   exact h t t rfl
 
+/-- Original `itree_wbisim_sym` (`itreeTauScript.sml:796-804`): weak
+    bisimilarity is symmetric.  Coinduction on the reversed relation, with
+    `itree_wbisim_cases` on the hypothesis as in HOL. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_wbisim_sym" 796]
+theorem holWbisim_sym {α ε ρ : Type} (t t' : HolItree α ε ρ) :
+    HolWbisim t t' → HolWbisim t' t := by
+  refine holWbisim_coind (R := fun x y => HolWbisim y x) ?_ t' t
+  intro x y hxy
+  rcases holWbisim_cases hxy with ⟨r, h1, h2⟩ | ⟨e, k, k', h1, h2, h3⟩ |
+    ⟨t2, t3, he1, he2, h3⟩
+  · exact Or.inl ⟨r, h2, h1⟩
+  · exact Or.inr (Or.inl ⟨e, k', k, h2, h1, fun r => h3 r⟩)
+  · exact Or.inr (Or.inr ⟨t3, t2, he2, he1, h3⟩)
+
 /-- Original `itree_strong_bisimulation`: the strong bisimulation, where the
     relation may be weakened by equality at every step. -/
 @[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_strong_bisimulation" 492]
