@@ -78545,6 +78545,14 @@
     "reviewer": "flapjack-sol2 source comparison2026-10-03 full original miscScript4086–4096. Arbitrary natural key list, independent generic payload list and arbitrary native Spt payload tree; only ALL_DISTINCT keys and equal key/value list lengths imply equality reversing both insertion lists. No WF/tree shape/read/lookup/postcondition hypothesis added. Both complete tree expressions use actual native alist_insert, including truncation behavior; proof derives paired append and pull-insert from existing literal unrestricted native insert_swap. Original finite native tree carrier is constructor-for-constructor, no finite-map qualifier appropriate. Fresh literal original proof replay and typed closed theorem capture regression evidence, no cross-language equivalence claim."
   },
 {
+    "lean_path": "Flapjack/Misc/Sptree/AlistInsertReverse.lean",
+    "lean_name": "alistInsertAllDistinct",
+    "hol_path": "cakeml/misc/miscScript.sml",
+    "hol_name": "alist_insert_ALL_DISTINCT",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison of alist_insert_ALL_DISTINCT_typed (miscScript.sml:4097-4119): arbitrary natural key list, independent generic payload list, arbitrary native Spt payload tree and an arbitrary pair list; the three original conjunction premises (ALL_DISTINCT xs, LENGTH xs = LENGTH ys, PERM (ZIP (xs,ys)) ls) are kept as three separate hypotheses in HOL binder order xs, ys, t, ls, with no WF/tree-shape/read hypothesis added. Both sides are the exact sptAlistInsert rendering of alist_insert over the reviewed Spt constructor carrier. The proof is about 2.6x the 22-line HOL script; the extra lines are the explicit append_of_mem/perm_middle/cons_inv decomposition and the membership side condition that HOL's PERM_CONS_EQ_APPEND and metis_tac collapse, disclosed beside the declaration. The signature sweep's A flag on this row (capture premise count 2, Lean premise count 0) is the documented conjunction-split false positive: HOL states one three-way conjunction while the Lean statement keeps three separate hypotheses, as the checklist requires. End-to-end compiler correctness remains open."
+  },
+{
     "lean_path": "Flapjack/Misc/Sptree/FilterV.lean",
     "lean_name": "sptFilterV",
     "hol_path": "hol4/src/finite_maps/sptreeScript.sml",

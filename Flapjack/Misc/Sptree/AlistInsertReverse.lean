@@ -69,4 +69,63 @@ theorem alistInsertReverse {α : Type} (keys : List Nat) (values : List α) (tre
       rw [ih values (sptInsert key value tree) parts.2 tailLength]
       exact pullInsert keys values key value tree parts.1
 
+/-- Original `alist_insert_ALL_DISTINCT` (`miscScript.sml:4097-4119`): inserting a
+    distinct key list and an equally long value list agrees with inserting the two
+    projections of any permutation of the zipped pair list.  The three original
+    conjunction premises are kept as separate hypotheses, and the induction is
+    HOL's `alist_insert_ind` rendered as structural recursion on `xs` with the
+    value list and the permutation list generalised.  Length note: about 2.6x the
+    22-line HOL proof; the extra lines are the explicit `append_of_mem` /
+    `perm_middle` /
+    `cons_inv` decomposition and the membership side condition that HOL's
+    `PERM_CONS_EQ_APPEND` and `metis_tac` collapse. -/
+@[hol "cakeml/misc/miscScript.sml" "alist_insert_ALL_DISTINCT"]
+theorem alistInsertAllDistinct {α : Type} (xs : List Nat) (ys : List α) (t : Spt α)
+    (ls : List (Nat × α)) (distinct : xs.Nodup) (lengths : xs.length = ys.length)
+    (perm : ls.Perm (xs.zip ys)) :
+    LoopSemStateFiniteExact.sptAlistInsert xs ys t =
+    LoopSemStateFiniteExact.sptAlistInsert (ls.map Prod.fst) (ls.map Prod.snd) t := by
+  induction xs generalizing ys ls with
+  | nil =>
+      cases ys with
+      | nil =>
+          have hls : ls = [] := by
+            have hp : ls.Perm [] := by simpa using perm
+            exact hp.eq_nil
+          subst hls
+          simp [LoopSemStateFiniteExact.sptAlistInsert]
+      | cons y ys' => simp at lengths
+  | cons x xs ih =>
+      cases ys with
+      | nil => simp at lengths
+      | cons y ys' =>
+          have hlen : xs.length = ys'.length := by simpa using lengths
+          have hmem : (x, y) ∈ ls := perm.symm.subset (by simp)
+          obtain ⟨M, N, hls⟩ := List.append_of_mem hmem
+          have hperm' : List.Perm ((x, y) :: xs.zip ys') (M ++ (x, y) :: N) :=
+            hls ▸ perm.symm
+          have hperm : List.Perm (xs.zip ys') (M ++ N) :=
+            (hperm'.trans List.perm_middle).cons_inv
+          have hnotmem : x ∉ M.map Prod.fst := by
+            intro hx
+            have hx' : x ∈ (M ++ N).map Prod.fst := by
+              rw [List.map_append]
+              exact List.mem_append_left _ hx
+            have hmap : ((M ++ N).map Prod.fst).Perm xs := by
+              have hp := hperm.map Prod.fst
+              rw [List.map_fst_zip (l₁ := xs) (l₂ := ys') (by omega)] at hp
+              exact hp.symm
+            exact (List.nodup_cons.mp distinct).1 (hmap.subset hx')
+          subst hls
+          simp only [List.map_append, List.map_cons]
+          rw [appendInsert (M.map Prod.fst) (M.map Prod.snd) (x :: N.map Prod.fst)
+              (y :: N.map Prod.snd) t (by simp)]
+          simp only [LoopSemStateFiniteExact.sptAlistInsert]
+          rw [pullInsert (M.map Prod.fst) (M.map Prod.snd) x y _ hnotmem]
+          congr 1
+          rw [ih ys' (M ++ N) (List.nodup_cons.mp distinct).2 hlen hperm.symm]
+          simp only [List.map_append]
+          rw [appendInsert (M.map Prod.fst) (M.map Prod.snd) (N.map Prod.fst)
+              (N.map Prod.snd) t (by simp)]
+
 end Flapjack.Misc.SptreeAlistInsertReverse
