@@ -13564,6 +13564,7 @@ run_probe preslang_basics_typed_probeScript.sml preslang_basics_typed_probe.out 
   opw_to_display_def_typed fp_cmp_to_display_def_typed fp_uop_to_display_def_typed \
   fp_bop_to_display_def_typed prim_type_to_display_def_typed opb_to_display_def_typed \
   shift_to_display_def_typed thunk_op_to_display_def_typed lop_to_display_def_typed \
+  num_to_hex_eq_typed \
   "$cake_dir/compiler/backend/presLangScript.sml" \
   "$cake_dir/compiler/backend"
 

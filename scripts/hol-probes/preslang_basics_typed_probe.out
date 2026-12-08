@@ -45,3 +45,4 @@ opb_to_display_def_typed=opb_to_display Lt = empty_item «Lt» ∧ opb_to_displa
 shift_to_display_def_typed=shift_to_display Lsl = empty_item «Lsl» ∧ shift_to_display Lsr = empty_item «Lsr» ∧ shift_to_display Asr = empty_item «Asr» ∧ shift_to_display Ror = empty_item «Ror»
 thunk_op_to_display_def_typed=(∀(m :thunk_mode). thunk_op_to_display (AllocThunk m) = Item (NONE :tra option) «AllocThunk» [thunk_mode_to_display m]) ∧ (∀(m :thunk_mode). thunk_op_to_display (UpdateThunk m) = Item (NONE :tra option) «UpdateThunk» [thunk_mode_to_display m]) ∧ thunk_op_to_display ForceThunk = empty_item «ForceThunk»
 lop_to_display_def_typed=lop_to_display Andalso = empty_item «Andalso» ∧ lop_to_display Orelse = empty_item «Orelse»
+num_to_hex_eq_typed=∀*(w :α word) . num_to_hex (w2n (w :α word)) = word_to_hex_string w

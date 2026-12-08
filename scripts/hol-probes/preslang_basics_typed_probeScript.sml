@@ -83,5 +83,6 @@ val _ = emit "opb_to_display_def_typed" "opb_to_display_def";
 val _ = emit "shift_to_display_def_typed" "shift_to_display_def";
 val _ = emit "thunk_op_to_display_def_typed" "thunk_op_to_display_def";
 val _ = emit "lop_to_display_def_typed" "lop_to_display_def";
+val _ = emit "num_to_hex_eq_typed" "num_to_hex_eq";
 
 val _ = OS.Process.exit OS.Process.success;
