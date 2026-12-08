@@ -167,9 +167,19 @@ def fpBopToDisplay : FpBop → DisplayExpr
   | .div => .string "FP_Div"
 
 /-- HOL `fp_top_to_display_def` (`presLangScript.sml:137`): the FP top
-    operator as a named item.  Untagged for the same reason. -/
+    operator as a named item. Empty-list qualifier: an anonymous `mlstring`
+    literal; `holMlStringWitness_fpTopToDisplay` proves it byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "fp_top_to_display_def" 137
+  (names_as_string := []) (names_as_string_boundary := [])]
 def fpTopToDisplay : FpTop → DisplayExpr
   | .fma => .string "FP_Fma"
+
+/-- Byte-range witness for `fpTopToDisplay`: the ASCII label. -/
+theorem holMlStringWitness_fpTopToDisplay (op : FpTop) :
+    DisplayExprRanged (fpTopToDisplay op) := by
+  cases op
+  simp only [fpTopToDisplay, DisplayExprRanged]
+  decide
 
 private def wordOp : ClosLang.WordOp → DisplayExpr
   | .wordOpw w o => item "WordOp" [Source.wordSize w, opw o]

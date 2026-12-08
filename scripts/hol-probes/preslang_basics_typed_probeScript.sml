@@ -62,5 +62,13 @@ val _ = emit "num_to_varn_list_def_typed" "num_to_varn_list_def";
 val _ = emit "display_num_as_varn_def_typed" "display_num_as_varn_def";
 val _ = emit "data_seqs_def_typed" "data_seqs_def";
 val _ = emit "attach_name_def_typed" "attach_name_def";
+val _ = emit "word_size_to_display_def_typed" "word_size_to_display_def";
+val _ = emit "fp_top_to_display_def_typed" "fp_top_to_display_def";
+val _ = emit "thunk_mode_to_display_def_typed" "thunk_mode_to_display_def";
+val _ = emit "test_to_display_def_typed" "test_to_display_def";
+val _ = emit "id_to_display_def_typed" "id_to_display_def";
+val _ = emit "opt_con_to_display_def_typed" "opt_con_to_display_def";
+val _ = emit "asm_reg_imm_to_display_def_typed" "asm_reg_imm_to_display_def";
+val _ = emit "ws_to_display_def_typed" "ws_to_display_def";
 
 val _ = OS.Process.exit OS.Process.success;

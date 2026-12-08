@@ -13547,6 +13547,9 @@ run_probe preslang_basics_typed_probeScript.sml preslang_basics_typed_probe.out 
   add_name_hint_def_typed commas_def_typed num_set_to_display_def_typed \
   num_to_varn_def_typed num_to_varn_aux_def_typed num_to_varn_list_def_typed \
   display_num_as_varn_def_typed data_seqs_def_typed attach_name_def_typed \
+  word_size_to_display_def_typed fp_top_to_display_def_typed \
+  thunk_mode_to_display_def_typed test_to_display_def_typed id_to_display_def_typed \
+  opt_con_to_display_def_typed asm_reg_imm_to_display_def_typed ws_to_display_def_typed \
   "$cake_dir/compiler/backend/presLangScript.sml" \
   "$cake_dir/compiler/backend"
 
