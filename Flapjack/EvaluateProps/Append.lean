@@ -40,6 +40,50 @@ theorem evaluate_cons {σ : Type} (st : State σ) (env : SemEnv Value) (expr : A
           | err error => simp [h2]
           | val tailValues => simp [h2, headValue, holHd]
 
+/-- Original `evaluate_Apps_Rerr`: a failing argument list makes the
+left-nested `Opapp` application fail with the same state and error. -/
+@[hol "cakeml/semantics/proofs/evaluatePropsScript.sml" "evaluate_Apps_Rerr"]
+theorem evaluate_Apps_Rerr {σ : Type} (xs : List AstHOL.Exp) (f : AstHOL.Exp) (st : State σ)
+    (env : SemEnv Value) (s1 : State σ) (e : ErrorResult Value) :
+    evaluate st env xs = (s1, .err e) →
+    evaluate st env [holApps f xs.reverse] = (s1, .err e) := by
+  induction xs generalizing f st env s1 e with
+  | nil =>
+    intro h
+    simp [evaluate] at h
+  | cons first rest ih =>
+    intro h
+    have appErr : ∀ (second : AstHOL.Exp) (middle : State σ),
+        evaluate st env [first, second] = (middle, .err e) →
+        evaluate st env [.app .opapp [second, first]] = (middle, .err e) := by
+      intro second middle h2
+      have hrev : ([second, first] : List AstHOL.Exp).reverse = [first, second] := by simp
+      simp only [evaluate]
+      rw [hrev, (fixClockEvaluate st env [first, second] []).1, h2]
+    rw [evaluate_cons] at h
+    simp only [List.reverse_cons, holApps_append, holApps]
+    cases hfirst : evaluate st env [first] with
+    | mk middle result =>
+      cases result with
+      | err err =>
+        simp only [hfirst, Prod.mk.injEq, Result.err.injEq] at h
+        obtain ⟨rfl, rfl⟩ := h
+        exact appErr (holApps f rest.reverse) middle (by
+          rw [evaluate_cons st env first [holApps f rest.reverse]]
+          rw [hfirst])
+      | val values =>
+        cases hrest : evaluate middle env rest with
+        | mk last restResult =>
+          cases restResult with
+          | val tail => simp [hfirst, hrest] at h
+          | err err =>
+            simp only [hfirst, hrest, Prod.mk.injEq, Result.err.injEq] at h
+            obtain ⟨rfl, rfl⟩ := h
+            exact appErr (holApps f rest.reverse) last (by
+              rw [evaluate_cons st env first [holApps f rest.reverse]]
+              rw [hfirst]
+              simp only [ih f middle env last err hrest])
+
 @[hol "cakeml/semantics/proofs/evaluatePropsScript.sml" "evaluate_append"]
 theorem evaluate_append {σ : Type} (st : State σ) (env : SemEnv Value)
     (xs ys : List AstHOL.Exp) :
