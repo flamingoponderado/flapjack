@@ -46,6 +46,20 @@ theorem compileList_length (limit env : Nat) (expressions : List Exp) :
         simp [compile, compileList, headRun, tailRun] at ih ⊢
         exact ih
 
+/-- Original `compile_sing`: compiling a singleton expression list produces a
+    singleton expression list.  HOL derives it from the length invariant
+    (`compile_length`); the premise keeps HOL's exact tuple shape, whose last
+    component is the pair `s : num # bool`. -/
+@[hol "cakeml/compiler/backend/bvl_handleScript.sml" "compile_sing"]
+theorem compileSing_singleton (limit env : Nat) (x : Exp) (dx : List Exp)
+    (lx : DbVarSet) (s : Nat × Bool) (run : compile limit env [x] = (dx, lx, s)) :
+    ∃ y, dx = [y] := by
+  have hlen : dx.length = 1 := by
+    have h := compileList_length limit env [x]
+    rw [run] at h
+    simpa using h
+  exact List.length_eq_one_iff.mp hlen
+
 /-- Check the empty and multi-element clauses of the original list traversal. -/
 theorem compile_list_equations (limit env : Nat) (x y : Exp) (xs : List Exp) :
     compile limit env [] = ([], .empty, 0, true) ∧

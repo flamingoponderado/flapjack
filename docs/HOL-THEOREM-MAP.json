@@ -122087,6 +122087,14 @@
     "reviewer": "Flapjack-specific internal list-length or mutual-induction proof factoring for the separately tagged full original expression compiler validity theorem in the same module; no standalone HOL declaration or completed port claim."
   },
 {
+    "lean_path": "Flapjack/Compiler/Backend/BvlHandle/SourceCompile.lean",
+    "lean_name": "compileSing_singleton",
+    "hol_path": "cakeml/compiler/backend/bvl_handleScript.sml",
+    "hol_name": "compile_sing",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison of compile_sing_typed (bvl_handleScript.sml:338-344): the HOL statement compile l n [x] = ((dx : exp list),(lx : db_var_set),(s : num # bool)) ⇒ ∃ y. dx = [y] is retained verbatim with HOL binder order l, n, x, dx, lx, s and the tuple premise shape (its last component is the pair s : num # bool). The proof mirrors HOL's derivation from the length invariant compile_length (LENGTH (FST (compile l n [x])) = LENGTH [x], then LENGTH_NIL) using compileList_length and List.length_eq_one_iff; about 1.5x the 6-line HOL script. No premise, carrier or side condition added. End-to-end compiler correctness remains open."
+  },
+{
     "hol_path": null,
     "hol_name": null,
     "lean_path": "Flapjack/Pancake/Proofs/PanToWord/PanToCrepCompileExpValidity.lean",

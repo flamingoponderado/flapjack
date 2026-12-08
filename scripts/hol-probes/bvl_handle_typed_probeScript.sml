@@ -50,3 +50,4 @@ val _ = emit "OptionalLetLet_sing_def_typed" "OptionalLetLet_sing_def";
 val _ = emit "OptionalLetLet_def_typed" "OptionalLetLet_def";
 val _ = emit "OptionalLetLet_sing_eq_typed" "OptionalLetLet_sing_eq";
 val _ = emit "compile_sing_def_typed" "compile_sing_def";
+val _ = emit "compile_sing_typed" "compile_sing";
