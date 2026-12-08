@@ -3,6 +3,7 @@ module
 public import Flapjack.EvaluateProps
 public import Aesop
 public import Flapjack.SemanticPrimitivesHOL.ApplyNumeric
+public import Flapjack.SemanticPrimitivesHOL.ApplyFfiSame
 
 @[expose] public section
 
@@ -130,5 +131,132 @@ theorem doApp_ioEventsMono {σ : Type} (store : Store Value) (ffi : HolFfiState 
     (h : doApp (store, ffi) op values = some ((store', ffi'), result)) :
     ioEventsMonoHOL ffi ffi' :=
   callFFIRelHOL_rtc_ioEventsMono ffi ffi' (doApp_callFFIRel store ffi op values store' ffi' result h)
+
+open Flapjack.AstHOL
+
+/-- The FFI arm of `do_app`: replacing the event log of the FFI state shifts the
+returned log by the replaced prefix, leaving the store and result unchanged.
+Untagged Flapjack infrastructure. -/
+theorem doAppFfi_some_oracle_state {σ : Type} (refs : Store Value) (ffi : HolFfiState σ)
+    (name : Flapjack.Basis.Pure.MlString.MlString) (args : List Value)
+    (refs' : Store Value) (ffi' : HolFfiState σ) (res : Result Value Value)
+    (l : List HolIoEvent)
+    (h : doApp (refs, ffi) (.ffi name) args = some ((refs', ffi'), res)) :
+    doApp (refs, { ffi with ioEvents := l }) (.ffi name) args =
+      some ((refs', { ffi' with
+        ioEvents := l ++ ffi'.ioEvents.drop ffi.ioEvents.length }), res) := by
+  simp only [doApp, doAppNumericCore] at h ⊢
+  simp only [doAppBasic, Option.getD_some] at h ⊢
+  cases args with
+  | nil => simp at h
+  | cons first rest =>
+    cases rest with
+    | nil => simp at h
+    | cons second rest =>
+      cases rest with
+      | nil =>
+        cases first with
+        | litv l' =>
+          cases l' with
+          | strLit configuration =>
+            cases second with
+            | loc _ address =>
+              try dsimp only at h ⊢
+              cases hstore : storeLookup address refs with
+              | none =>
+                  rw [hstore] at h
+                  simp at h ⊢
+              | some stored =>
+                  cases stored with
+                  | refv _ =>
+                      rw [hstore] at h
+                      simp at h
+                  | varray _ =>
+                      rw [hstore] at h
+                      simp at h
+                  | thunk _ _ =>
+                      rw [hstore] at h
+                      simp at h
+                  | w8array bytes =>
+                      rw [hstore] at h
+                      try dsimp only at h ⊢
+                      cases hcall : callFFIHOL ffi (.extCall name)
+                          configuration.explode bytes with
+                      | final event =>
+                          rw [hcall] at h
+                          simp only [Option.some.injEq, Prod.mk.injEq] at h
+                          obtain ⟨⟨hr, hffi⟩, hres⟩ := h
+                          subst hr
+                          subst hffi
+                          subst hres
+                          rw [callFFIHOL_log_final ffi (.extCall name)
+                            configuration.explode bytes l event hcall]
+                          simp
+                      | ret ffiNew bytesNew =>
+                          rw [hcall] at h
+                          simp only [Bind.bind, Option.bind_eq_some_iff, Option.some.injEq,
+                            Prod.mk.injEq] at h
+                          obtain ⟨store', hstore', hpair⟩ := h
+                          obtain ⟨⟨hr1, hr2⟩, hres⟩ := hpair
+                          subst hr1
+                          subst hr2
+                          subst hres
+                          rw [callFFIHOL_log_ret ffi (.extCall name)
+                            configuration.explode bytes l ffiNew bytesNew hcall]
+                          dsimp only
+                          rw [hstore']
+                          simp
+            | conv _ _ => simp at h
+            | closure _ _ _ => simp at h
+            | recclosure _ _ _ => simp at h
+            | litv _ => simp at h
+            | vectorv _ => simp at h
+            | env _ _ => simp at h
+          | intLit _ => simp at h
+          | char _ => simp at h
+          | word8 _ => simp at h
+          | word64 _ => simp at h
+          | float64 _ => simp at h
+        | conv _ _ => simp at h
+        | closure _ _ _ => simp at h
+        | recclosure _ _ _ => simp at h
+        | loc _ _ => simp at h
+        | vectorv _ => simp at h
+        | env _ _ => simp at h
+      | cons _ _ => simp at h
+
+/-- HOL's `do_app_SOME_ffi_same_oracle_state`: replacing the event log of the
+FFI state only shifts the returned log by the replaced prefix; the store and
+result are reproduced. The FFI arm uses the two `callFFIHOL_log` helpers, every
+other operation preserves the FFI state (HOL's `AllCaseEqs`/`PURE_FULL_CASE_TAC`
+script). -/
+@[hol "cakeml/semantics/proofs/evaluatePropsScript.sml" "do_app_SOME_ffi_same_oracle_state"]
+theorem doApp_some_ffi_same_oracle_state {σ : Type} (refs : Store Value)
+    (ffi : HolFfiState σ) (op : Op) (args : List Value) (refs' : Store Value)
+    (ffi' : HolFfiState σ) (res : Result Value Value) (l : List HolIoEvent)
+    (h : doApp (refs, ffi) op args = some ((refs', ffi'), res)) :
+    doApp (refs, { ffi with ioEvents := l }) op args =
+      some ((refs', { ffi' with
+        ioEvents := l ++ ffi'.ioEvents.drop ffi.ioEvents.length }), res) := by
+  by_cases hop : ∃ name, op = .ffi name
+  · obtain ⟨name, rfl⟩ := hop
+    exact doAppFfi_some_oracle_state refs ffi name args refs' ffi' res l h
+  · have hop' : ∀ name, op ≠ .ffi name := by
+      intro name heq
+      exact hop ⟨name, heq⟩
+    have hffi : ffi = ffi' := doApp_ffi_unchanged refs ffi op args refs' ffi' res hop' h
+    rw [← hffi] at h ⊢
+    have hrep := doApp_replaceFfi refs ffi { ffi with ioEvents := l } op args refs' res hop' h
+    simpa using hrep
+
+/-- HOL's `do_app_ffi_mono`: primitive execution only extends the event log. -/
+@[hol "cakeml/semantics/proofs/evaluatePropsScript.sml" "do_app_ffi_mono"]
+theorem doApp_ffi_mono {σ : Type} (refs : Store Value) (ffi : HolFfiState σ) (op : Op)
+    (args : List Value) (refs' : Store Value) (ffi' : HolFfiState σ)
+    (res : Result Value Value)
+    (h : doApp (refs, ffi) op args = some ((refs', ffi'), res)) :
+    ∃ l, ffi'.ioEvents = ffi.ioEvents ++ l := by
+  obtain ⟨t, ht⟩ := (doApp_ioEventsMono refs ffi op args refs' ffi' res h).1
+  exact ⟨t, ht.symm⟩
 
 end Flapjack.EvaluateProps

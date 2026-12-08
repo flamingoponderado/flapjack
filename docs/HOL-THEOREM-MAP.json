@@ -128603,6 +128603,24 @@
   },
 {
     "hol_path": "cakeml/semantics/proofs/evaluatePropsScript.sml",
+    "hol_name": "do_app_ffi_mono",
+    "lean_path": "Flapjack/EvaluateProps/DoApp.lean",
+    "lean_name": "doApp_ffi_mono",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared do_app_ffi_mono_typed with source lines 1157-1167: HOL's `do_app (refs, ffi : 'ffi ffi_state) op args = SOME ((refs', ffi'), r) ⇒ ∃l. ffi'.io_events = ffi.io_events ++ l` keeps the binder order refs, ffi, op, args, refs', ffi', r, one FFI state type variable, and a single (non-conjunctive) premise; `io_event list` is `List HolIoEvent`, `SOME` is `some`. The Lean proof reuses the tagged `do_app_io_events_mono` (`ioEventsMonoHOL`): its prefix conjunct is `∃ t, ffi.ioEvents ++ t = ffi'.ioEvents`, which is the HOL existential up to the equation's orientation, so the theorem is a two-line consequence of it against HOL's twelve-line `gvs`/`PURE_FULL_CASE_TAC` script. Inherits reals_as_rational_cuts through doApp; see SOUNDNESS item 8.",
+    "inherits_reals_as_rational_cuts": true
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/evaluatePropsScript.sml",
+    "hol_name": "do_app_SOME_ffi_same_oracle_state",
+    "lean_path": "Flapjack/EvaluateProps/DoApp.lean",
+    "lean_name": "doApp_some_ffi_same_oracle_state",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Compared do_app_SOME_ffi_same_oracle_state_typed with source lines 1173-1190: HOL's `do_app (refs, ffi) op args = SOME ((refs', ffi'), r) ⇒ do_app (refs, ffi with io_events := l) op args = SOME ((refs', ffi' with io_events := l ++ DROP (LENGTH ffi.io_events) ffi'.io_events), r)` keeps the binder order refs, ffi, op, args, refs', ffi', r, l, one FFI state type variable and one premise; the log replacement is `{ ffi with ioEvents := l }`, DROP is `List.drop` and LENGTH is `.length`. The FFI arm uses the untagged `callFFIHOL_log_ret`/`callFFIHOL_log_final`: replacing the log leaves the oracle and ffi_state untouched, so the same oracle result and appended event are produced, and dropping the replaced prefix returns the appended suffix; every other arm has ffi' = ffi by the tagged `do_app_ffi_unchanged`, so the drop is empty, and `doApp_replaceFfi` reproduces the store and result. HOL closes the same cases with a fifteen-line `PURE_FULL_CASE_TAC` script; the Lean proof is the per-operation split, inside the documented explicit-case-split relaxation. Inherits reals_as_rational_cuts through doApp; see SOUNDNESS item 8.",
+    "inherits_reals_as_rational_cuts": true
+  },
+{
+    "hol_path": "cakeml/semantics/proofs/evaluatePropsScript.sml",
     "hol_name": "evaluate_call_FFI_rel",
     "lean_path": "Flapjack/EvaluateProps/EvaluateFfiFull.lean",
     "lean_name": "evaluateCallFFIRel",
