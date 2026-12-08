@@ -78553,6 +78553,22 @@
     "reviewer": "Source comparison of alist_insert_ALL_DISTINCT_typed (miscScript.sml:4097-4119): arbitrary natural key list, independent generic payload list, arbitrary native Spt payload tree and an arbitrary pair list; the three original conjunction premises (ALL_DISTINCT xs, LENGTH xs = LENGTH ys, PERM (ZIP (xs,ys)) ls) are kept as three separate hypotheses in HOL binder order xs, ys, t, ls, with no WF/tree-shape/read hypothesis added. Both sides are the exact sptAlistInsert rendering of alist_insert over the reviewed Spt constructor carrier. The proof is about 2.6x the 22-line HOL script; the extra lines are the explicit append_of_mem/perm_middle/cons_inv decomposition and the membership side condition that HOL's PERM_CONS_EQ_APPEND and metis_tac collapse, disclosed beside the declaration. The signature sweep's A flag on this row (capture premise count 2, Lean premise count 0) is the documented conjunction-split false positive: HOL states one three-way conjunction while the Lean statement keeps three separate hypotheses, as the checklist requires. End-to-end compiler correctness remains open."
   },
 {
+    "lean_path": "Flapjack/Misc/PairCmp.lean",
+    "lean_name": "pairCmp",
+    "hol_path": "HOL/src/finite_maps/comparisonScript.sml",
+    "hol_name": "pair_cmp_def",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison of pair_cmp_def_typed: HOL pair_cmp c1 c2 (x : α # γ) (y : β # δ) with four independent type variables (c1 : α -> β -> ordering, c2 : γ -> δ -> ordering) is rendered as pairCmp over Lean Ordering; the HOL case split `case c1 (FST x) (FST y) of Less => Less | Equal => c2 (SND x) (SND y) | Greater => Greater` is exactly the if written here (fall through on equality, otherwise return the first comparison). Binder order c1, c2, x, y retained. No premise, carrier or side condition added. End-to-end compiler correctness remains open."
+  },
+{
+    "lean_path": "Flapjack/Misc/PairCmp.lean",
+    "lean_name": "totOrd_pairCmp",
+    "hol_path": "cakeml/misc/miscScript.sml",
+    "hol_name": "TotOrd_pair_cmp",
+    "statement_status": "reviewed_exact",
+    "reviewer": "Source comparison of TotOrd_pair_cmp_typed: TotOrd c1 ∧ TotOrd c2 ⇒ TotOrd (pair_cmp c1 c2) with c1 : α -> α -> ordering and c2 : β -> β -> ordering; the two conjuncts are kept as two separate hypotheses h1 and h2, as the checklist requires, with HOL binder order c1, c2 then the premises. The conclusion is the same TotOrd predicate over the same pairCmp rendering. HOL proves this in one line through pair_cmp_lexTO and TO_lexTO; this port instead splits on the two component comparisons and is about 12x the 5-line HOL script, which is disclosed beside the declaration under the reviewed greater-than-4x policy and listed in the progress file. The signature sweep's A flag on this row is the documented conjunction-split false positive (one HOL conjunction premise, two Lean hypotheses). End-to-end compiler correctness remains open."
+  },
+{
     "lean_path": "Flapjack/Misc/Sptree/FilterV.lean",
     "lean_name": "sptFilterV",
     "hol_path": "hol4/src/finite_maps/sptreeScript.sml",

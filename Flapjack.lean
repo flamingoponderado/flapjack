@@ -4647,6 +4647,7 @@ import Flapjack.Misc.Sptree.EqShape
 import Flapjack.Misc.Sptree.SubsptDelete
 import Flapjack.Misc.Sptree.NatSetFromList
 import Flapjack.Misc.Pair
+import Flapjack.Misc.PairCmp
 import Flapjack.Misc.Relation
 import Flapjack.Misc.Rtc
 import Flapjack.Misc.Sorting

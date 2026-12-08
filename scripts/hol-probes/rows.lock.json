@@ -1140,6 +1140,7 @@
     {"bytes": 1799, "out": "numeric_formatting_probe.out", "rows": 70, "sha256": "c9000da280438db7f19365b8a8726dbfea23c494b842c730ad6f97397b34d366"},
     {"bytes": 227, "out": "ocompile_probe.out", "rows": 5, "sha256": "c97ad0ed71e245ecddef24f2f1722b9cd5a591f5531ed21f28dd592d1cba9f35"},
     {"bytes": 208, "out": "old_exp_shape_probe.out", "rows": 10, "sha256": "631de63b5fea5a6ae8914a3ef640f7d786bd58a4db36dc278f4f8395a384489e"},
+    {"bytes": 323, "out": "pair_cmp_typed_probe.out", "rows": 2, "sha256": "98000b0f74a693fd0edbb0b61c1ab4974a4976edcc0f3a7bf1ecbe3ba146a567"},
     {"bytes": 190, "out": "pan_bst_probe.out", "rows": 12, "sha256": "a197b7b6a0785ff533d07dea782622e4c4b94435d3214e27284bc096fb33f8a2"},
     {"bytes": 182, "out": "pan_clock_program_route_probe.out", "rows": 3, "sha256": "8b60c42bfcf8d7aa5a9e6379f2eb0a3a65cd04d6967dc78cd83bf0c123541c1a"},
     {"bytes": 115, "out": "pan_common_defs_typed_probe.out", "rows": 1, "sha256": "59ba5493be94c6331f5dc9667876537e7a7230401fb0044604d4cd45b1ec23d0"},

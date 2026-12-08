@@ -11086,6 +11086,12 @@ run_probe misc_typed_probeScript.sml misc_typed_probe.out \
   "$cake_dir/misc/miscScript.sml" \
   "$cake_dir/misc"
 
+# Typed captures for finite_maps pair_cmp_def and misc TotOrd_pair_cmp.
+run_probe pair_cmp_typed_probeScript.sml pair_cmp_typed_probe.out \
+  pair_cmp_def_typed TotOrd_pair_cmp_typed \
+  "$cake_dir/misc/miscScript.sml" \
+  "$cake_dir/misc"
+
 # Typed source typing for misc$shape_eq_copy_shape (the copy_shape/eq_shape
 # domain theorem built on the [local] eq_shape_copy_shape and num_lemma).
 run_probe misc_copy_shape_typed_probeScript.sml misc_copy_shape_typed_probe.out \

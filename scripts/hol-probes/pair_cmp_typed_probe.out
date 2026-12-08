@@ -1,0 +1,2 @@
+pair_cmp_def_typed=pair_cmp (c1 :α -> β -> ordering) (c2 :γ -> δ -> ordering) (x :α # γ) (y :β # δ) = case c1 (FST x) (FST y) of Less => Less | Equal => c2 (SND x) (SND y) | Greater => Greater
+TotOrd_pair_cmp_typed=TotOrd (c1 :α -> α -> ordering) ∧ TotOrd (c2 :β -> β -> ordering) ⇒ TotOrd (pair_cmp c1 c2)
