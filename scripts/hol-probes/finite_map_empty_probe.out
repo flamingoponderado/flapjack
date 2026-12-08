@@ -1,3 +1,6 @@
 fempty_typed=(FEMPTY :α |-> β) = fmap_ABS (λ(a :α). (INR () :β + unit))
 flookup_empty_typed=FLOOKUP (FEMPTY :β |-> α) (k :β) = (NONE :α option)
 funion_spec_typed=∀(f :α |-> β) (g :α |-> β). FDOM (f ⊌ g) = FDOM f ∪ FDOM g ∧ ∀(x :α). (f ⊌ g)⟨x⟩ = if x ∈ FDOM f then f⟨x⟩ else g⟨x⟩
+map_keys_bij_linv_typed=(f :num -> num) PERMUTES 𝕌(:num) ⇒ MAP_KEYS f (MAP_KEYS (LINV f 𝕌(:num)) (t :num |-> α)) = t
+domsub_map_keys_typed=BIJ (f :α -> β) 𝕌(:α) 𝕌(:β) ⇒ MAP_KEYS f (fm :α |-> γ) \\ f (s :α) = MAP_KEYS f (fm \\ s)
+drestrict_map_keys_image_typed=INJ (f :α -> β) 𝕌(:α) 𝕌(:β) ⇒ DRESTRICT (MAP_KEYS f (fm :α |-> γ)) (IMAGE f (s :α -> bool)) = MAP_KEYS f (DRESTRICT fm s)

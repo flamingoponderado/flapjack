@@ -556,7 +556,7 @@
     {"bytes": 512, "out": "finite_map_alist_probe.out", "rows": 3, "sha256": "e1d1b94e58f053851ed02d134af90cfdccde87a39dfe418b2ae8060802a09608"},
     {"bytes": 225, "out": "finite_map_card_update_probe.out", "rows": 5, "sha256": "6bb864cfc83cfa17651ffab5b0e9d6f10098214704efb39753e7f8e0aec72d6c"},
     {"bytes": 2248, "out": "finite_map_defs_typed_probe.out", "rows": 18, "sha256": "42ac8a6abbaf8cefe16b34c06a225f4534ba211bb43e3ecafee9746bc648365b"},
-    {"bytes": 319, "out": "finite_map_empty_probe.out", "rows": 3, "sha256": "d799283d314f4491fa1b503215cea9334d97af537abf6b32f6fd08715786d2ec"},
+    {"bytes": 740, "out": "finite_map_empty_probe.out", "rows": 6, "sha256": "5c8885600d02f6d4d8516def5b0eaa808ed9ed98d1dac256a6776446373b058b"},
     {"bytes": 101, "out": "finite_map_union_comm_typed_probe.out", "rows": 1, "sha256": "08f885a7cb0255c71453953f227b894313c792ca1bae7a3ac9f251b2cda495b6"},
     {"bytes": 228, "out": "finite_map_union_probe.out", "rows": 8, "sha256": "9df93e08f2137b5180c972581a77fa17b58b34a87053825d96ce587699361820"},
     {"bytes": 19979, "out": "fixed_stubs_word_probe.out", "rows": 1, "sha256": "0d0dea949f9108bb5b13c64b48330b20be1bb8a2207bc01ef986042047d50156"},
