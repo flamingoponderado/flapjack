@@ -222,7 +222,7 @@ def wordToDisplay [CakeDisplayWord α] (value : α) : DisplayExpr :=
 
 /-- Byte-range witness for `wordToDisplay`: the hexadecimal `mlstring` payload
     decodes to byte-rangeable ASCII digits. -/
-theorem holMlStringWitness_wordToDisplay {α : Type} [CakeDisplayWord α]
+theorem holMlStringWitness_wordToDisplay {α : Type u_1} [CakeDisplayWord α]
     (value : α) : DisplayExprRanged (wordToDisplay value) := by
   simp only [wordToDisplay, emptyDisplayItem, DisplayExprRanged]
   exact nameRanged_toStringOfBytes_numToHexMlstring _
@@ -244,7 +244,7 @@ def itemWithWord [CakeDisplayWord α] (name : String) (value : α) : DisplayExpr
 
 /-- Byte-range witness for `itemWithWord`: the item name is byte-rangeable by
     hypothesis and the only child is the byte-rangeable word rendering. -/
-theorem holMlStringWitness_itemWithWord {α : Type} [CakeDisplayWord α]
+theorem holMlStringWitness_itemWithWord {α : Type u_1} [CakeDisplayWord α]
     (name : String) (value : α) (hname : Flapjack.Pancake.PanLang.NameRanged name) :
     DisplayExprRanged (itemWithWord name value) := by
   simp only [itemWithWord, DisplayExprRanged]

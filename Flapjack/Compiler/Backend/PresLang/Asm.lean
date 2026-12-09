@@ -110,7 +110,7 @@ def asmRegImmToDisplay [CakeDisplayWord α] : WordRegImm α → DisplayExpr :=
   regImm
 
 /-- Byte-range witness for `asmRegImmToDisplay`. -/
-theorem holMlStringWitness_asmRegImmToDisplay {α : Type} [CakeDisplayWord α]
+theorem holMlStringWitness_asmRegImmToDisplay {α : Type u_1} [CakeDisplayWord α]
     (r : WordRegImm α) : DisplayExprRanged (asmRegImmToDisplay r) := by
   cases r with
   | reg n =>
@@ -140,7 +140,7 @@ def asmAddrToDisplay [CakeDisplayWord α] : WordLangAddr α → DisplayExpr :=
   address
 
 /-- Byte-range witness for `asmAddrToDisplay`. -/
-theorem holMlStringWitness_asmAddrToDisplay {α : Type} [CakeDisplayWord α]
+theorem holMlStringWitness_asmAddrToDisplay {α : Type u_1} [CakeDisplayWord α]
     (a : WordLangAddr α) : DisplayExprRanged (asmAddrToDisplay a) := by
   cases a with
   | addr n w =>
@@ -165,7 +165,7 @@ def asmArithToDisplay [CakeDisplayWord α] : WordLangArith α → DisplayExpr :=
   arithmetic
 
 /-- Byte-range witness for `asmArithToDisplay`. -/
-theorem holMlStringWitness_asmArithToDisplay {α : Type} [CakeDisplayWord α]
+theorem holMlStringWitness_asmArithToDisplay {α : Type u_1} [CakeDisplayWord α]
     (a : WordLangArith α) : DisplayExprRanged (asmArithToDisplay a) := by
   cases a with
   | binop op d s r =>
@@ -274,7 +274,7 @@ def asmInstToDisplay [CakeDisplayWord α] : WordLangInst α → DisplayExpr :=
   instruction
 
 /-- Byte-range witness for `asmInstToDisplay`. -/
-theorem holMlStringWitness_asmInstToDisplay {α : Type} [CakeDisplayWord α]
+theorem holMlStringWitness_asmInstToDisplay {α : Type u_1} [CakeDisplayWord α]
     (i : WordLangInst α) : DisplayExprRanged (asmInstToDisplay i) := by
   cases i with
   | skip =>
