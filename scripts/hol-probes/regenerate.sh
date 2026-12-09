@@ -11946,6 +11946,8 @@ run_probe sptree_typed_probeScript.sml sptree_typed_probe.out \
   lookup_difference_typed wf_delete_typed wf_difference_typed wf_fromAList_typed wf_insert_typed \
   wf_inter_typed wf_union_typed inter_def_typed mk_wf_def_typed toList_def_typed toListA_def_typed \
   size_insert_typed fromAList_toAList_typed domain_empty_typed \
+  spt_left_def_typed spt_right_def_typed spt_center_def_typed \
+  lookup_0_spt_center_typed lookup_spt_right_typed lookup_spt_left_typed \
   "$hol_dir/src/finite_maps/sptreeScript.sml" \
   "$hol_dir/src/finite_maps"
 

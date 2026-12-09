@@ -73,3 +73,9 @@ toListA_def_typed=(∀(acc :α list). toListA acc (LN :α num_map) = acc) ∧ (�
 size_insert_typed=∀(k :num) (v :α) (m :α num_map). size (insert k v m) = if k ∈ domain m then size m else size m + (1 :num)
 fromAList_toAList_typed=∀(t :α num_map). wf t ⇒ fromAList (toAList t) = t
 domain_empty_typed=∀(t :α num_map). wf t ⇒ (isEmpty t ⇔ domain t = (∅ :num -> bool))
+spt_left_def_typed=isEmpty (spt_left (LN :α num_map)) ∧ (∀(x :α). isEmpty (spt_left ⦕ 0 ↦ x ⦖)) ∧ (∀(t1 :α num_map) (t2 :α num_map). spt_left (BN t1 t2) = t1) ∧ ∀(t1 :α num_map) (x :α) (t2 :α num_map). spt_left (BS t1 x t2) = t1
+spt_right_def_typed=isEmpty (spt_right (LN :α num_map)) ∧ (∀(x :α). isEmpty (spt_right ⦕ 0 ↦ x ⦖)) ∧ (∀(t1 :α num_map) (t2 :α num_map). spt_right (BN t1 t2) = t2) ∧ ∀(t1 :α num_map) (x :α) (t2 :α num_map). spt_right (BS t1 x t2) = t2
+spt_center_def_typed=∀*(v2 :α num_map) (v1 :α num_map) (t2 :α num_map) (t1 :α num_map) (x :α) . spt_center ⦕ 0 ↦ (x :α) ⦖ = SOME x ∧ spt_center (BS (t1 :α num_map) x (t2 :α num_map)) = SOME x ∧ spt_center (LN :α num_map) = (NONE :α option) ∧ spt_center (BN (v1 :α num_map) (v2 :α num_map)) = (NONE :α option)
+lookup_0_spt_center_typed=∀(spt :α num_map). lookup (0 :num) spt = spt_center spt
+lookup_spt_right_typed=∀*(spt :α num_map) (i :num) . lookup (i :num) (spt_right (spt :α num_map)) = lookup (i * (2 :num) + (1 :num)) spt
+lookup_spt_left_typed=∀*(spt :α num_map) (i :num) . lookup (i :num) (spt_left (spt :α num_map)) = lookup (i * (2 :num) + (2 :num)) spt

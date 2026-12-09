@@ -148,5 +148,11 @@ val _ = emit "toListA_def_typed" "toListA_def";
 val _ = emit "size_insert_typed" "size_insert";
 val _ = emit "fromAList_toAList_typed" "fromAList_toAList";
 val _ = emit "domain_empty_typed" "domain_empty";
+val _ = emit "spt_left_def_typed" "spt_left_def";
+val _ = emit "spt_right_def_typed" "spt_right_def";
+val _ = emit "spt_center_def_typed" "spt_center_def";
+val _ = emit "lookup_0_spt_center_typed" "lookup_0_spt_center";
+val _ = emit "lookup_spt_right_typed" "lookup_spt_right";
+val _ = emit "lookup_spt_left_typed" "lookup_spt_left";
 
 val _ = OS.Process.exit OS.Process.success;

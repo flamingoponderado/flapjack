@@ -204,4 +204,105 @@ theorem sptEmptyDifference {α : Type} (a b : Spt α)
   · intro hb
     exact (hsub k hb).1
 
+/-! ## Navigation: `spt_left`, `spt_right` and `spt_center` -/
+
+/-- Original `spt_left_def`: the left subtree of a node, `LN` at a leaf. HOL's
+`isEmpty t` is the overload for `t = LN`, so the first two clauses read
+`sptLeft .ln = .ln` and `sptLeft (.ls _) = .ln`. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "spt_left_def"]
+def sptLeft {α : Type} : Spt α → Spt α
+  | .ln => .ln
+  | .ls _ => .ln
+  | .bn left _ => left
+  | .bs left _ _ => left
+
+@[simp] theorem sptLeft_ln {α : Type} : sptLeft (.ln : Spt α) = .ln := rfl
+
+@[simp] theorem sptLeft_ls {α : Type} (value : α) : sptLeft (.ls value) = .ln := rfl
+
+@[simp] theorem sptLeft_bn {α : Type} (left right : Spt α) :
+    sptLeft (.bn left right) = left := rfl
+
+@[simp] theorem sptLeft_bs {α : Type} (left : Spt α) (value : α) (right : Spt α) :
+    sptLeft (.bs left value right) = left := rfl
+
+/-- Original `spt_right_def`: the right subtree of a node, `LN` at a leaf
+(`isEmpty t` is HOL's overload for `t = LN`). -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "spt_right_def"]
+def sptRight {α : Type} : Spt α → Spt α
+  | .ln => .ln
+  | .ls _ => .ln
+  | .bn _ right => right
+  | .bs _ _ right => right
+
+@[simp] theorem sptRight_ln {α : Type} : sptRight (.ln : Spt α) = .ln := rfl
+
+@[simp] theorem sptRight_ls {α : Type} (value : α) : sptRight (.ls value) = .ln := rfl
+
+@[simp] theorem sptRight_bn {α : Type} (left right : Spt α) :
+    sptRight (.bn left right) = right := rfl
+
+@[simp] theorem sptRight_bs {α : Type} (left : Spt α) (value : α) (right : Spt α) :
+    sptRight (.bs left value right) = right := rfl
+
+/-- Original `spt_center_def`: the stored value of a leaf or a `BS` node, and
+`NONE` at `LN` and `BN`. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "spt_center_def"]
+def sptCenter {α : Type} : Spt α → Option α
+  | .ls value => some value
+  | .bs _ value _ => some value
+  | _ => none
+
+@[simp] theorem sptCenter_ln {α : Type} : sptCenter (.ln : Spt α) = none := rfl
+
+@[simp] theorem sptCenter_ls {α : Type} (value : α) : sptCenter (.ls value) = some value := rfl
+
+@[simp] theorem sptCenter_bn {α : Type} (left right : Spt α) :
+    sptCenter (.bn left right) = none := rfl
+
+@[simp] theorem sptCenter_bs {α : Type} (left : Spt α) (value : α) (right : Spt α) :
+    sptCenter (.bs left value right) = some value := rfl
+
+/-- Original `lookup_0_spt_center`: looking up the root address is exactly the
+centre value. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "lookup_0_spt_center"]
+theorem sptLookup_zero_eq_sptCenter {α : Type} (tree : Spt α) :
+    sptLookup 0 tree = sptCenter tree := by
+  cases tree
+  all_goals rfl
+
+/-- Original `lookup_spt_right`: the right subtree stores the odd child address
+`2 * i + 1`. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "lookup_spt_right"]
+theorem sptLookup_sptRight {α : Type} (i : Nat) (tree : Spt α) :
+    sptLookup i (sptRight tree) = sptLookup (i * 2 + 1) tree := by
+  have hne : i * 2 + 1 ≠ 0 := by omega
+  cases tree with
+  | ln => rfl
+  | ls value => simp only [sptRight, sptLookup, hne, if_false]
+  | bn left right =>
+      have hmod : (i * 2 + 1) % 2 = 1 := by omega
+      simp [sptRight, sptLookup, hmod]
+  | bs left value right =>
+      have hmod : (i * 2 + 1) % 2 = 1 := by omega
+      simp [sptRight, sptLookup, hmod]
+
+/-- Original `lookup_spt_left`: the left subtree stores the even child address
+`2 * i + 2`. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "lookup_spt_left"]
+theorem sptLookup_sptLeft {α : Type} (i : Nat) (tree : Spt α) :
+    sptLookup i (sptLeft tree) = sptLookup (i * 2 + 2) tree := by
+  have hne : i * 2 + 2 ≠ 0 := by omega
+  cases tree with
+  | ln => rfl
+  | ls value => simp only [sptLeft, sptLookup, hne, if_false]
+  | bn left right =>
+      have hmod : (i * 2 + 2) % 2 = 0 := by omega
+      have hdiv : (i * 2 + 1) / 2 = i := by omega
+      simp [sptLeft, sptLookup, hmod, hdiv]
+  | bs left value right =>
+      have hmod : (i * 2 + 2) % 2 = 0 := by omega
+      have hdiv : (i * 2 + 1) / 2 = i := by omega
+      simp [sptLeft, sptLookup, hmod, hdiv]
+
 end Flapjack
