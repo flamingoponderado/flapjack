@@ -13752,6 +13752,6 @@ run_probe peg_base_typed_probeScript.sml peg_base_typed_probe.out \
   pegsym_typed peg_typed pegresult_typed isSuccess_def_typed isFailure_def_typed \
   resultmap_def_typed MAXerr_def_typed optmax_def_typed sloc_def_typed \
   resultmap_EQ_Success_typed resultmap_EQ_Failure_typed resultmap_I_typed \
-  sloc_thm_typed \
+  sloc_thm_typed peg_eval_typed peg_eval_list_typed \
   "$hol_dir/examples/formal-languages/context-free/pegScript.sml" \
   "$hol_dir/examples/formal-languages/context-free"

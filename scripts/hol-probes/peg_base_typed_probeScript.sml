@@ -38,3 +38,5 @@ val _ = emit "resultmap_EQ_Success_typed" pegTheory.resultmap_EQ_Success;
 val _ = emit "resultmap_EQ_Failure_typed" pegTheory.resultmap_EQ_Failure;
 val _ = emit "resultmap_I_typed" pegTheory.resultmap_I;
 val _ = emit "sloc_thm_typed" pegTheory.sloc_thm;
+val _ = emit "peg_eval_typed" pegTheory.peg_eval_rules;
+val _ = emit "peg_eval_list_typed" pegTheory.peg_eval_list;
