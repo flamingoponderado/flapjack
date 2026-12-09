@@ -34,3 +34,6 @@ semantics_prog_sing_typed=∃(x :behaviour). semantics_prog (s :α semanticPrimi
 to_bvi_perf_calls_typed=∀(c :config) (c' :config) (prog :dec list) (p :(num # num # bvi$exp) list) (n :mlstring sptree$num_map). to_bvi c prog = (c',p,n) ⇒ (c.stack_conf.perf_calls ⇔ c'.stack_conf.perf_calls)
 to_data_perf_calls_typed=∀(c :config) (c' :config) (prog :dec list) (p :(num # num # dataLang$prog) list) (n :mlstring sptree$num_map). to_data c prog = (c',p,n) ⇒ (c.stack_conf.perf_calls ⇔ c'.stack_conf.perf_calls)
 compile_lab_domain_labels_typed=compile_lab (asm_conf :α asm_config) (c :lab_to_target$config) (prog :α sec list) = SOME ((b :word8 list),(c' :lab_to_target$config)) ⇒ (domain c'.labels :num -> bool) = IMAGE (FST :num # num -> num) (get_code_labels prog :num # num -> bool) ∪ (domain c.labels :num -> bool)
+pad_code_no_share_mem_inst_typed=no_share_mem_inst (sec_list :α sec list) ⇒ no_share_mem_inst (pad_code (nop :word8 list) sec_list)
+enc_sec_list_no_share_mem_inst_typed=no_share_mem_inst (code :α sec list) ⇒ no_share_mem_inst (enc_sec_list (enc :α asm -> word8 list) code)
+upd_lab_len_no_share_mem_inst_typed=∀(pos :num). no_share_mem_inst (sec_list :α sec list) ⇒ no_share_mem_inst (upd_lab_len pos sec_list)

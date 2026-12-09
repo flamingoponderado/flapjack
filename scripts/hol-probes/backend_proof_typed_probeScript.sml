@@ -473,3 +473,6 @@ val _ = emit_exported "semantics_prog_sing_typed" "semantics_prog_sing";
 val _ = emit_exported "to_bvi_perf_calls_typed" "to_bvi_perf_calls";
 val _ = emit_exported "to_data_perf_calls_typed" "to_data_perf_calls";
 val _ = emit_exported "compile_lab_domain_labels_typed" "compile_lab_domain_labels";
+val _ = emit_exported "pad_code_no_share_mem_inst_typed" "pad_code_no_share_mem_inst";
+val _ = emit_exported "enc_sec_list_no_share_mem_inst_typed" "enc_sec_list_no_share_mem_inst";
+val _ = emit_exported "upd_lab_len_no_share_mem_inst_typed" "upd_lab_len_no_share_mem_inst";
