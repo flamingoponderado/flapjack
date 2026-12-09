@@ -1,0 +1,13 @@
+locnrow_def_typed=∀(r :num) (c :num). (POSN r c).row = r
+locncol_def_typed=∀(r :num) (c :num). (POSN r c).col = c
+locnle_def_typed=∀(l1 :locn) (l2 :locn). locnle l1 l2 ⇔ l1 = l2 ∨ l1 = UNKNOWNpt ∨ l2 = EOFpt ∨ l2 ≠ UNKNOWNpt ∧ l1 ≠ EOFpt ∧ (l1.row < l2.row ∨ l1.row = l2.row ∧ l1.col < l2.col)
+locsle_def_typed=locsle (Locs (l1 :locn) (v0 :locn)) (Locs (l2 :locn) (v1 :locn)) ⇔ locnle l1 l2
+locnle_REFL_typed=locnle (l :locn) l
+locnle_total_typed=locnle (l1 :locn) (l2 :locn) ∨ locnle l2 l1
+locnle_ANTISYM_typed=locnle (l1 :locn) (l2 :locn) ∧ locnle l2 l1 ⇒ l1 = l2
+locnle_TRANS_typed=locnle (l1 :locn) (l2 :locn) ∧ locnle l2 (l3 :locn) ⇒ locnle l1 l3
+locnle_end_typed=locnle EOFpt (l :locn) ⇔ l = EOFpt
+locnle_unknown_typed=locnle (l :locn) UNKNOWNpt ⇔ l = UNKNOWNpt
+locsle_REFL_typed=locsle (l :locs) l
+locsle_total_typed=locsle (l1 :locs) (l2 :locs) ∨ locsle l2 l1
+locsle_TRANS_typed=locsle (l1 :locs) (l2 :locs) ∧ locsle l2 (l3 :locs) ⇒ locsle l1 l3

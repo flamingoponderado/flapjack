@@ -981,6 +981,7 @@
     {"bytes": 44351, "out": "list_lookup_probe.out", "rows": 486, "sha256": "9799fff1f34eade059c21d752556314d34cb6bcff19a23f5e7bb7d7dc0afe9e3"},
     {"bytes": 985, "out": "list_next_var_rename_lemma1_probe.out", "rows": 9, "sha256": "c9790cbf4f3cc71fbed4ef5081511a37d24c63f04d5c05a6bc92eb04c8136429"},
     {"bytes": 160, "out": "load_globals_alt_probe.out", "rows": 1, "sha256": "5667b70821d5145e4d08249a14b1f17ecf8be1bdbe33324508081d04b7178d4e"},
+    {"bytes": 1002, "out": "location_typed_probe.out", "rows": 13, "sha256": "fba9540926e83c91ce76304e467448fa5e739813395f1d15445bd6bbe040cd16"},
     {"bytes": 332, "out": "logroot_defs_typed_probe.out", "rows": 3, "sha256": "8fdd5ce7a9e238a7216d54a97e5904244ffc594a7c7e29c97e28ad5e847e372a"},
     {"bytes": 359, "out": "logroot_log_spec_probe.out", "rows": 8, "sha256": "5cf619f4ed1260f0f44d1fd9811776080f9c6bd5d8d2c15ca74482e492c464ea"},
     {"bytes": 2466, "out": "longdiv_code_probe.out", "rows": 3, "sha256": "bd61a29e95403e5a53ca9682d3632f3a7320454ecf635d5dd451501d3e923ede"},

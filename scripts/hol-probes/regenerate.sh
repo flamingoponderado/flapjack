@@ -13737,3 +13737,12 @@ run_probe semantic_primitives_props_probeScript.sml semantic_primitives_props_pr
   do_app_ffi_unchanged_typed do_app_SOME_ffi_same_typed do_app_ffi_changed_typed \
   "$cake_dir/semantics/proofs/semanticPrimitivesPropsScript.sml" \
   "$cake_dir/semantics/proofs"
+
+# Typed source captures for the HOL location ordering (`locnle`/`locsle`).
+run_probe location_typed_probeScript.sml location_typed_probe.out \
+  locnrow_def_typed locncol_def_typed locnle_def_typed locsle_def_typed \
+  locnle_REFL_typed locnle_total_typed locnle_ANTISYM_typed locnle_TRANS_typed \
+  locnle_end_typed locnle_unknown_typed locsle_REFL_typed locsle_total_typed \
+  locsle_TRANS_typed \
+  "$hol_dir/examples/formal-languages/context-free/locationScript.sml" \
+  "$hol_dir/examples/formal-languages/context-free"
