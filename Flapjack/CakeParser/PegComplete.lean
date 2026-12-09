@@ -4,6 +4,7 @@ public import Flapjack.HolRef
 public import Mathlib.Data.Set.Basic
 public import Flapjack.Misc.Location.Merge
 public import Flapjack.Misc.ListEl
+public import Flapjack.CakeParser.ParseTree
 
 @[expose] public section
 
@@ -248,5 +249,154 @@ theorem flatEqCons {α : Type} :
         rw [hqnil]
         simp only [List.nil_append]
         exact ih h t |>.mpr ⟨p', t0, s, rfl, hp.2, hfl⟩
+
+/-! ## Left insertion and leftmost descent over the CakeML parse-tree instance
+
+The original `left_insert1`/`left_insert2`/`left_insert`/`leftmost` helpers
+rebuild a left-recursive spine after a PEG `rpt` has produced the operand list.
+They are stated over the CakeML instantiation of the generic `parsetree`
+(`Lf`/`Nd` with `MMLnonT` and `token`), which is the Lean `ParseTree` carrier;
+`mkNT` is the original `INL : MMLnonT -> NT` overload, rendered as `Sum.inl`. -/
+
+/-- Original `left_insert1_def`: insert `pt` at the leftmost position of a
+    `nEapp` spine, merging the source spans.  `ptree_loc` is
+    `ParseTree.location` and `mkNd` is `ParseTree.ParseTree.mkNode`. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "left_insert1_def"]
+def leftInsert1 (pt : ParseTree) : ParseTree → ParseTree
+  | .leaf symbol loc => .leaf symbol (mergeLocs pt.location loc)
+  | .node n loc subs =>
+    match subs with
+    | [] => .node n (mergeLocs pt.location loc) [pt]
+    | [x] => ParseTree.mkNode n [ParseTree.mkNode n [pt], x]
+    | x :: xs => ParseTree.mkNode n (leftInsert1 pt x :: xs)
+
+/-- Original `left_insert1_FOLDL`: left insertion commutes with the left fold
+    that rebuilds a left-recursive spine. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "left_insert1_FOLDL"]
+theorem leftInsert1_foldl (pt : ParseTree) (P : Nonterminal) :
+    ∀ (acc : ParseTree) (arg : List ParseTree),
+      leftInsert1 pt (arg.foldl (fun a b => ParseTree.mkNode (.inl P) [a, b]) acc) =
+        arg.foldl (fun a b => ParseTree.mkNode (.inl P) [a, b]) (leftInsert1 pt acc) := by
+  intro acc arg
+  induction arg generalizing acc with
+  | nil => rfl
+  | cons a rest ih =>
+    simp only [List.foldl_cons]
+    rw [ih (ParseTree.mkNode (.inl P) [acc, a])]
+    simp [leftInsert1, ParseTree.mkNode]
+
+/-- Original `ptree_loc_mkNd`: the span of a rebuilt node is the span of its
+    children. -/
+@[simp, hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "ptree_loc_mkNd"]
+theorem location_mkNode (n : Rule) (subs : List ParseTree) :
+    (ParseTree.mkNode n subs).location = ParseTree.listLocation subs := rfl
+
+/-- Original `left_insert2_def`: insert a `nTbase` tree at the leftmost position
+    of a `nDType` spine. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "left_insert2_def"]
+def leftInsert2 (pt : ParseTree) : ParseTree → ParseTree
+  | .leaf symbol loc => .leaf symbol (mergeLocs pt.location loc)
+  | .node n loc subs =>
+    match subs with
+    | [] => .node n (mergeLocs pt.location loc) [pt]
+    | [.node _ _ [tyop]] => ParseTree.mkNode n [ParseTree.mkNode n [pt], tyop]
+    | x :: ys => ParseTree.mkNode n (leftInsert2 pt x :: ys)
+
+/-- Original `left_insert2_FOLDL`: left insertion into a `nDType` spine
+    commutes with the left fold. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "left_insert2_FOLDL"]
+theorem leftInsert2_foldl (pt : ParseTree) (P : Nonterminal) :
+    ∀ (acc : ParseTree) (arg : List ParseTree),
+      leftInsert2 pt (arg.foldl (fun a b => ParseTree.mkNode (.inl P) [a, b]) acc) =
+        arg.foldl (fun a b => ParseTree.mkNode (.inl P) [a, b]) (leftInsert2 pt acc) := by
+  intro acc arg
+  induction arg generalizing acc with
+  | nil => rfl
+  | cons a rest ih =>
+    simp only [List.foldl_cons]
+    rw [ih (ParseTree.mkNode (.inl P) [acc, a])]
+    simp [leftInsert2, ParseTree.mkNode]
+
+/-- Original `left_insert_def`: insert `c` at the leftmost position of a
+    left-associative spine headed by `p`, with `sep` as the separator. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "left_insert_def"]
+def leftInsert : ParseTree → Rule → ParseTree → ParseTree → ParseTree
+  | .leaf symbol loc, _, _, c => .leaf symbol (mergeLocs c.location loc)
+  | .node n loc subs, p, sep, c =>
+    if n ≠ p then .node n (mergeLocs c.location loc) subs
+    else
+      match subs with
+      | [c0] => ParseTree.mkNode p [ParseTree.mkNode p [c], sep, c0]
+      | [p', s', c'] => ParseTree.mkNode p [leftInsert p' p sep c, s', c']
+      | _ => .node n (mergeLocs c.location loc) subs
+
+/-- Original `left_insert_mkNd`: the two rebuilt-node shapes of `left_insert`. -/
+@[simp, hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "left_insert_mkNd"]
+theorem leftInsert_mkNode (n : Rule) (sep c c0 p' s' c' : ParseTree) :
+    leftInsert (ParseTree.mkNode n [c0]) n sep c =
+        ParseTree.mkNode n [ParseTree.mkNode n [c], sep, c0] ∧
+      leftInsert (ParseTree.mkNode n [p', s', c']) n sep c =
+        ParseTree.mkNode n [leftInsert p' n sep c, s', c'] := by
+  constructor
+  · simp [leftInsert, ParseTree.mkNode]
+  · simp [leftInsert, ParseTree.mkNode]
+
+/-- Original `left_insert1_mkNd`: left insertion into a single-child `nEapp`
+    spine. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "left_insert1_mkNd"]
+theorem leftInsert1_mkNode (pt1 pt2 : ParseTree) :
+    leftInsert1 pt1 (ParseTree.mkNode (.inl Nonterminal.nEapp) [pt2]) =
+      ParseTree.mkNode (.inl Nonterminal.nEapp)
+        [ParseTree.mkNode (.inl Nonterminal.nEapp) [pt1], pt2] := by
+  simp [leftInsert1, ParseTree.mkNode]
+
+/-- Original `left_insert2_mkNd`: left insertion into a single-child `nDType`
+    spine over a one-child node. -/
+@[simp, hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "left_insert2_mkNd"]
+theorem leftInsert2_mkNode (bpt sub : ParseTree) (n : Rule) :
+    leftInsert2 bpt (ParseTree.mkNode (.inl Nonterminal.nDType) [ParseTree.mkNode n [sub]]) =
+      ParseTree.mkNode (.inl Nonterminal.nDType)
+        [ParseTree.mkNode (.inl Nonterminal.nDType) [bpt], sub] := by
+  simp [leftInsert2, ParseTree.mkNode]
+
+/-- Original `leftmost_def`: descend to the leftmost `nTbase` leaf.  The
+    original selects `HD args` under the non-empty guard; the guard is checked
+    first here, so no unspecified `HD` default is needed. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "leftmost_def"]
+def leftmost : ParseTree → ParseTree
+  | .leaf symbol loc => .leaf symbol loc
+  | .node n loc args =>
+    match args with
+    | [] => .node n loc args
+    | h :: _ => if n = .inl Nonterminal.nTbase then h else leftmost h
+
+/-- Original `leftmost_mkNd_DType`: the leftmost leaf of a `nDType` node is the
+    leftmost leaf of its first child. -/
+@[simp, hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "leftmost_mkNd_DType"]
+theorem leftmost_mkNode_DType (c : ParseTree) (cs : List ParseTree) :
+    leftmost (ParseTree.mkNode (.inl Nonterminal.nDType) (c :: cs)) = leftmost c := by
+  simp [leftmost, ParseTree.mkNode]
+
+/-- Original `leftmost_mkNd_Tbase`: a `nTbase` node's leftmost leaf is its first
+    child. -/
+@[simp, hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "leftmost_mkNd_Tbase"]
+theorem leftmost_mkNode_Tbase (x : ParseTree) (xs : List ParseTree) :
+    leftmost (ParseTree.mkNode (.inl Nonterminal.nTbase) (x :: xs)) = x := by
+  simp [leftmost, ParseTree.mkNode]
+
+/-- Original `leftmost_FOLDL`: a left fold of `nDType` nodes keeps the leftmost
+    leaf of the accumulator. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "leftmost_FOLDL"]
+theorem leftmost_foldl :
+    ∀ (acc : ParseTree) (args : List ParseTree),
+      leftmost (args.foldl (fun a b => ParseTree.mkNode (.inl Nonterminal.nDType) [a, b]) acc) =
+        leftmost acc := by
+  intro acc args
+  induction args generalizing acc with
+  | nil => rfl
+  | cons a rest ih =>
+    simp only [List.foldl_cons]
+    rw [ih (ParseTree.mkNode (.inl Nonterminal.nDType) [acc, a])]
+    simp [leftmost_mkNode_DType]
 
 end Flapjack.CakeParser
