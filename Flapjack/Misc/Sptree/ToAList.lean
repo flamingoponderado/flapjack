@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.HolRef
+public import Flapjack.Misc.Sorting
 public import Flapjack.Misc.Sptree.Wf
 
 @[expose] public section
@@ -872,5 +873,196 @@ theorem sptsToAListAux_properties {α : Type} (i : Nat) (xs : List (Nat × Spt �
           rw [inclistStable_cons (α := α) j0 spt tail hs]
           simp
 
+
+/-- Transitivity of `<` on `Nat` as HOL's `transitive` relation. Lean-only
+infrastructure for the `spts_to_alist` sortedness proofs. -/
+theorem holTransitive_lt : holTransitive (· < · : Nat → Nat → Prop) :=
+  fun _ _ _ h => Nat.lt_trans h.1 h.2
+
+/-- A one-element list is pairwise `<`. Lean-only helper. -/
+private theorem pairwise_lt_single (a : Nat) : ([a] : List Nat).Pairwise (· < ·) :=
+  List.pairwise_cons.mpr ⟨by simp, List.Pairwise.nil⟩
+
+/-- Replacing the last element of an ascending list by a larger one keeps it
+ascending. Lean-only helper for the empty-pending case of the sortedness
+invariant. -/
+private theorem pairwise_lt_replace_last {l : List Nat} (a b : Nat)
+    (h : (l ++ [a]).Pairwise (· < ·)) (hab : a < b) :
+    (l ++ [b]).Pairwise (· < ·) := by
+  obtain ⟨hl, _, hall⟩ := List.pairwise_append.mp h
+  refine List.pairwise_append.mpr ⟨hl, pairwise_lt_single b, ?_⟩
+  intro x hx y hy
+  rw [List.mem_singleton] at hy
+  rw [hy]
+  exact Nat.lt_trans (hall x hx a (List.mem_singleton.mpr rfl)) hab
+
+/-- Appending a larger element after the last one keeps an ascending list
+ascending. Lean-only helper for the non-empty-pending case of the sortedness
+invariant. -/
+private theorem pairwise_lt_append_two {l : List Nat} (a b : Nat) (hab : a < b)
+    (h : (l ++ [a]).Pairwise (· < ·)) : (l ++ [a] ++ [b]).Pairwise (· < ·) := by
+  refine List.pairwise_append.mpr ⟨h, pairwise_lt_single b, ?_⟩
+  intro x hx y hy
+  rw [List.mem_singleton] at hy
+  rw [hy]
+  obtain ⟨_, _, hall⟩ := List.pairwise_append.mp h
+  rcases List.mem_append.mp hx with hx | hx
+  · exact Nat.lt_trans (hall x hx a (List.mem_singleton.mpr rfl)) hab
+  · rw [List.mem_singleton] at hx
+    rw [hx]
+    exact hab
+
+/-- Original `spts_to_alist_aux_SORTED` (`sptreeScript.sml:2600`, a `[local]`
+theorem): the walk keeps pending keys positive and the reversed centre
+accumulator sorted, given positive pending keys and a sorted reversed centre
+prefix. HOL proves it by `ho_match_mp_tac spts_to_alist_aux_ind` in 45 lines,
+while the Lean proof is about 150 (3.3x): it converts `SORTED (<)` to
+`List.Pairwise (· < ·)` through `pairwise_of_holSorted`/`holSorted_of_pairwise`
+and uses the pairwise helpers above. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "spts_to_alist_aux_SORTED"]
+theorem sptsToAListAux_sorted {α : Type} (i : Nat) (xs : List (Nat × Spt α))
+    (accCent : List (Nat × α)) (accRight accLeft : List (Nat × Spt α)) (repeatFlag : Bool)
+    (j : Nat) (ys : List (Nat × Spt α)) (acc2 : List (Nat × α)) (repeat2 : Bool)
+    (h : sptsToAListAux i xs accCent accRight accLeft repeatFlag = (j, ys, acc2, repeat2))
+    (hxs : ∀ p ∈ xs, 0 < p.1) (hR : ∀ p ∈ accRight, 0 < p.1)
+    (hL : ∀ p ∈ accLeft, 0 < p.1)
+    (hS : holSorted (· < ·) ((i :: accCent.map Prod.fst).reverse)) :
+    (∀ p ∈ ys, 0 < p.1) ∧ holSorted (· < ·) ((j :: acc2.map Prod.fst).reverse) := by
+  induction xs generalizing i accCent accRight accLeft repeatFlag j ys acc2 repeat2 with
+  | nil =>
+    simp only [sptsToAListAux, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl, rfl, rfl⟩ := h
+    refine ⟨?_, ?_⟩
+    · intro p hp
+      rcases List.mem_append.mp hp with hp | hp
+      · exact hR p (List.mem_reverse.mp hp)
+      · exact hL p (List.mem_reverse.mp hp)
+    · exact hS
+  | cons head tail ih =>
+    obtain ⟨j0, spt⟩ := head
+    have hj0 : 0 < j0 := hxs (j0, spt) List.mem_cons_self
+    have htail : ∀ p ∈ tail, 0 < p.1 := fun p hp => hxs p (List.mem_cons_of_mem _ hp)
+    have hSp : ((accCent.map Prod.fst).reverse ++ [i]).Pairwise (· < ·) := by
+      rw [← List.reverse_cons]
+      exact pairwise_of_holSorted (· < ·) holTransitive_lt _ hS
+    simp only [sptsToAListAux] at h
+    cases hs : sptIsEmpty spt
+    case true =>
+      simp only [hs, if_true] at h
+      refine ih (i + j0) accCent (sptsToAListAddPause j0 accRight)
+        (sptsToAListAddPause j0 accLeft) repeatFlag j ys acc2 repeat2 h htail ?_ ?_ ?_
+      · intro p hp
+        cases accRight with
+        | nil =>
+          simp only [sptsToAListAddPause, List.mem_singleton] at hp
+          rw [hp]
+          exact hj0
+        | cons hd tl =>
+          simp only [sptsToAListAddPause, List.mem_cons] at hp
+          rcases hp with hp | hp
+          · rw [hp]
+            have := hR hd List.mem_cons_self
+            omega
+          · exact hR p (List.mem_cons_of_mem _ hp)
+      · intro p hp
+        cases accLeft with
+        | nil =>
+          simp only [sptsToAListAddPause, List.mem_singleton] at hp
+          rw [hp]
+          exact hj0
+        | cons hd tl =>
+          simp only [sptsToAListAddPause, List.mem_cons] at hp
+          rcases hp with hp | hp
+          · rw [hp]
+            have := hL hd List.mem_cons_self
+            omega
+          · exact hL p (List.mem_cons_of_mem _ hp)
+      · refine holSorted_of_pairwise (· < ·) _ ?_
+        rw [List.reverse_cons]
+        exact pairwise_lt_replace_last i (i + j0) hSp (by omega)
+    case false =>
+      simp only [hs, Bool.false_eq_true, if_false] at h
+      cases hc : sptCenter spt
+      case none =>
+        simp only [hc] at h
+        refine ih (i + j0) accCent ((j0, sptRight spt) :: accRight)
+          ((j0, sptLeft spt) :: accLeft) true j ys acc2 repeat2 h htail ?_ ?_ ?_
+        · intro p hp
+          simp only [List.mem_cons] at hp
+          rcases hp with hp | hp
+          · rw [hp]
+            exact hj0
+          · exact hR p hp
+        · intro p hp
+          simp only [List.mem_cons] at hp
+          rcases hp with hp | hp
+          · rw [hp]
+            exact hj0
+          · exact hL p hp
+        · refine holSorted_of_pairwise (· < ·) _ ?_
+          rw [List.reverse_cons]
+          exact pairwise_lt_replace_last i (i + j0) hSp (by omega)
+      case some c =>
+        simp only [hc] at h
+        refine ih (i + j0) ([(i, c)] ++ accCent) ((j0, sptRight spt) :: accRight)
+          ((j0, sptLeft spt) :: accLeft) true j ys acc2 repeat2 h htail ?_ ?_ ?_
+        · intro p hp
+          simp only [List.mem_cons] at hp
+          rcases hp with hp | hp
+          · rw [hp]
+            exact hj0
+          · exact hR p hp
+        · intro p hp
+          simp only [List.mem_cons] at hp
+          rcases hp with hp | hp
+          · rw [hp]
+            exact hj0
+          · exact hL p hp
+        · refine holSorted_of_pairwise (· < ·) _ ?_
+          simp only [List.map_append, List.map_cons, List.map_nil, List.reverse_cons]
+          rw [List.reverse_append]
+          simp only [List.reverse_cons, List.reverse_nil, List.nil_append]
+          exact pairwise_lt_append_two i (i + j0) (by omega) hSp
+
+/-- A sorted list with an appended last element stays sorted when that element
+is dropped. Lean-only helper for the terminal branch of `spts_to_alist`. -/
+private theorem holSorted_lt_prefix {l : List Nat} (x : Nat)
+    (h : holSorted (· < ·) (l ++ [x])) : holSorted (· < ·) l := by
+  have hp : (l ++ [x]).Pairwise (· < ·) :=
+    pairwise_of_holSorted (· < ·) holTransitive_lt _ h
+  exact holSorted_of_pairwise (· < ·) _ (List.pairwise_append.mp hp).1
+
+/-- Original `SORTED_spts_to_alist` (`sptreeScript.sml:2646`, a `[local]`
+theorem): the `spts_to_alist` walk returns a key-sorted association list when
+the pending keys are positive and the reversed centre accumulator is sorted.
+HOL proves it by `ho_match_mp_tac spts_to_alist_ind` in 13 lines, while the
+Lean proof is about 40 (3x) by `fun_induction` on the recursive walk, applying
+`sptsToAListAux_sorted` in both branches and taking the sorted prefix in the
+terminal branch. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "SORTED_spts_to_alist"]
+theorem sorted_sptsToAList {α : Type} (i : Nat) (xs : List (Nat × Spt α))
+    (accCent : List (Nat × α))
+    (hS : holSorted (· < ·) ((i :: accCent.map Prod.fst).reverse))
+    (hxs : ∀ p ∈ xs, 0 < p.1) :
+    holSorted (· < ·) ((sptsToAList i xs accCent).map Prod.fst) := by
+  fun_induction sptsToAList i xs accCent with
+  | case1 i xs accCent i' xs' accCent' hrep ih =>
+    have hR : ∀ p ∈ ([] : List (Nat × Spt α)), 0 < p.1 := by simp
+    have hL : ∀ p ∈ ([] : List (Nat × Spt α)), 0 < p.1 := by simp
+    obtain ⟨hxs', hS'⟩ :=
+      sptsToAListAux_sorted i xs accCent [] [] false i' xs' accCent' true hrep hxs hR hL hS
+    rw [hrep]
+    simp only [if_true]
+    exact ih hS' hxs'
+  | case2 i xs accCent i' xs' accCent' repeatFlag' hrep hne =>
+    have hR : ∀ p ∈ ([] : List (Nat × Spt α)), 0 < p.1 := by simp
+    have hL : ∀ p ∈ ([] : List (Nat × Spt α)), 0 < p.1 := by simp
+    obtain ⟨hxs', hS'⟩ :=
+      sptsToAListAux_sorted i xs accCent [] [] false i' xs' accCent' repeatFlag' hrep hxs hR hL hS
+    rw [hrep]
+    simp only [hne, Bool.false_eq_true, if_false]
+    rw [List.map_reverse]
+    rw [List.reverse_cons] at hS'
+    exact holSorted_lt_prefix i' hS'
 
 end Flapjack

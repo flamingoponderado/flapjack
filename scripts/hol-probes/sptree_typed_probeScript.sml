@@ -184,4 +184,58 @@ val _ = print "\n";
 
 val _ = emit "spts_to_alist_aux_properties_typed" "spts_to_alist_aux_properties";
 
+(* `gather_inclist_offsets_MAP_I` is `[local]`: replay its source statement. *)
+val _ = print "gather_inclist_offsets_MAP_I_typed=";
+val _ = print_term (Parse.Term `!f (xs :(num # 'a) list).
+  gather_inclist_offsets (MAP (I ## f) xs) = MAP (I ## f) (gather_inclist_offsets xs)`);
+val _ = print "\n";
+
+(* `spts_to_alist_aux_MEM`, `MEM_spts_to_alist`, `spts_to_alist_aux_SORTED`
+   and `SORTED_spts_to_alist` are `[local]`: replay their source statements. *)
+val _ = print "spts_to_alist_aux_MEM_typed=";
+val _ = print_term (Parse.Term `! (i :num) (xs :(num # 'a spt) list) (acc_cent :(num # 'a) list)
+  (repeat :bool).
+  ! (j :num) (ys :(num # 'a spt) list) (acc2 :(num # 'a) list) (repeat2 :bool).
+    spts_to_alist_aux i xs acc_cent [] [] repeat = (j, ys, acc2, repeat2) ==>
+  ! (k :num) (v :'a).
+    (MEM (k, v) acc2 \/ (?j1 j2 spt. MEM (j1, spt) (inclist_stable ys) /\
+        k = j + j1 + (j2 * SUM (MAP FST ys)) /\ lookup j2 spt = SOME v)) <=>
+    (MEM (k, v) acc_cent \/ (?j1 j2 spt. MEM (j1, spt) (inclist_stable xs) /\
+        k = i + j1 + (j2 * SUM (MAP FST xs)) /\ lookup j2 spt = SOME v))`);
+val _ = print "\n";
+
+val _ = print "MEM_spts_to_alist_typed=";
+val _ = print_term (Parse.Term `! (i :num) (xs :(num # 'a spt) list) (acc_cent :(num # 'a) list).
+  ! (k :num) (v :'a). (MEM (k, v) (spts_to_alist i xs acc_cent) <=>
+    MEM (k, v) acc_cent \/
+    (?j1 j2 spt. MEM (j1, spt) (inclist_stable xs) /\
+        k = i + j1 + (j2 * SUM (MAP FST xs)) /\ lookup j2 spt = SOME v))`);
+val _ = print "\n";
+
+val _ = print "spts_to_alist_aux_SORTED_typed=";
+val _ = print_term (Parse.Term `! (i :num) (xs :(num # 'a spt) list) (acc_cent :(num # 'a) list)
+  (acc_right :(num # 'a spt) list) (acc_left :(num # 'a spt) list) (repeat :bool).
+  ! (j :num) (ys :(num # 'a spt) list) (acc2 :(num # 'a) list) (repeat2 :bool).
+    spts_to_alist_aux i xs acc_cent acc_right acc_left repeat = (j, ys, acc2, repeat2) ==>
+    EVERY ((\i. 0 < i) o FST) xs /\
+    EVERY ((\i. 0 < i) o FST) acc_right /\
+    EVERY ((\i. 0 < i) o FST) acc_left /\
+    SORTED (<) (REVERSE (i :: MAP FST acc_cent)) ==>
+    EVERY ((\i. 0 < i) o FST) ys /\
+    SORTED (<) (REVERSE (j :: MAP FST acc2))`);
+val _ = print "\n";
+
+val _ = print "SORTED_spts_to_alist_typed=";
+val _ = print_term (Parse.Term `! (i :num) (xs :(num # 'a spt) list) (acc_cent :(num # 'a) list).
+  SORTED (<) (REVERSE (i :: MAP FST acc_cent)) /\
+  EVERY ((\i. 0 < i) o FST) xs
+  ==>
+  SORTED (<) (MAP FST (spts_to_alist i xs acc_cent))`);
+val _ = print "\n";
+
+val _ = emit "MEM_toSortedAList_typed" "MEM_toSortedAList";
+val _ = emit "SORTED_toSortedAList_typed" "SORTED_toSortedAList";
+val _ = emit "ALOOKUP_toSortedAList_typed" "ALOOKUP_toSortedAList";
+val _ = emit "toSortedAList_fromList_typed" "toSortedAList_fromList";
+
 val _ = OS.Process.exit OS.Process.success;
