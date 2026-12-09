@@ -293,4 +293,90 @@ inductive PegEvalList {α β γ ε : Type} (G : Peg α β γ ε) :
       PegEvalList G (s0, e) (s2, c :: cs, eo)
 end
 
+/-! `peg0`, `peggt0` and `pegfail` (`pegScript.sml:255-306`): the mutual
+zero-, positive- and failing-consumption predicates.  HOL states each rule's
+premise as a disjunction of cases; Lean's inductives require constructor
+arguments, so every disjunct is a separate constructor (`choice1`/`choice2`,
+`seq1`/`seq2`/`seq3`, `not1`/`not2`), which is the same least fixpoint: each
+constructor is exactly one HOL disjunct, and no rule is added or dropped. -/
+mutual
+/-- Original `peg0` (`pegScript.sml:255-306`): the expression consumes no
+    input when it succeeds.  HOL declares `peg0`, `peggt0` and `pegfail` in one
+    inductive block, ported here as the mutual `Peg0`, `PegGt0` and `PegFail`
+    (the block is one HOL declaration, so one manifest row covers all three). -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "peg0"]
+inductive Peg0 {α β γ ε : Type} (G : Peg α β γ ε) : PegSym α β γ ε → Prop where
+  | empty (c : γ) : Peg0 G (.empty c)
+  | rpt (e : PegSym α β γ ε) (f : List γ → γ) : PegFail G e → Peg0 G (.rpt e f)
+  | nt (n : Sum β Nat) (f : γ → γ) (rule : PegSym α β γ ε) :
+      G.rules.lookup n = some rule → Peg0 G rule → Peg0 G (.nt n f)
+  | seq (e1 e2 : PegSym α β γ ε) (f : γ → γ → γ) :
+      Peg0 G e1 → Peg0 G e2 → Peg0 G (.seq e1 e2 f)
+  | choice1 (e1 e2 : PegSym α β γ ε) (f : Sum γ γ → γ) :
+      Peg0 G e1 → Peg0 G (.choice e1 e2 f)
+  | choice2 (e1 e2 : PegSym α β γ ε) (f : Sum γ γ → γ) :
+      PegFail G e1 → Peg0 G e2 → Peg0 G (.choice e1 e2 f)
+  | not (e : PegSym α β γ ε) (c : γ) : PegFail G e → Peg0 G (.not e c)
+
+/-- Original `peggt0` (`pegScript.sml:255-306`), part of the same HOL
+    `peg0` inductive block: the expression consumes at least one input symbol
+    whenever it succeeds.  The block is one HOL declaration, so the manifest
+    row for `peg0` covers this predicate too. -/
+inductive PegGt0 {α β γ ε : Type} (G : Peg α β γ ε) : PegSym α β γ ε → Prop where
+  | any (f : α × Locs → γ) : PegGt0 G (.any f)
+  | tok (t : α → Bool) (f : α × Locs → γ) : PegGt0 G (.tok t f)
+  | rpt (e : PegSym α β γ ε) (f : List γ → γ) : PegGt0 G e → PegGt0 G (.rpt e f)
+  | nt (n : Sum β Nat) (f : γ → γ) (rule : PegSym α β γ ε) :
+      G.rules.lookup n = some rule → PegGt0 G rule → PegGt0 G (.nt n f)
+  | seq1 (e1 e2 : PegSym α β γ ε) (f : γ → γ → γ) :
+      PegGt0 G e1 → Peg0 G e2 → PegGt0 G (.seq e1 e2 f)
+  | seq2 (e1 e2 : PegSym α β γ ε) (f : γ → γ → γ) :
+      PegGt0 G e1 → PegGt0 G e2 → PegGt0 G (.seq e1 e2 f)
+  | seq3 (e1 e2 : PegSym α β γ ε) (f : γ → γ → γ) :
+      Peg0 G e1 → PegGt0 G e2 → PegGt0 G (.seq e1 e2 f)
+  | choice1 (e1 e2 : PegSym α β γ ε) (f : Sum γ γ → γ) :
+      PegGt0 G e1 → PegGt0 G (.choice e1 e2 f)
+  | choice2 (e1 e2 : PegSym α β γ ε) (f : Sum γ γ → γ) :
+      PegFail G e1 → PegGt0 G e2 → PegGt0 G (.choice e1 e2 f)
+
+/-- Original `pegfail` (`pegScript.sml:255-306`), part of the same HOL `peg0`
+    inductive block: the expression always fails.  The manifest row for `peg0`
+    covers this predicate too. -/
+inductive PegFail {α β γ ε : Type} (G : Peg α β γ ε) : PegSym α β γ ε → Prop where
+  | any (f : α × Locs → γ) : PegFail G (.any f)
+  | tok (t : α → Bool) (f : α × Locs → γ) : PegFail G (.tok t f)
+  | nt (n : Sum β Nat) (f : γ → γ) (rule : PegSym α β γ ε) :
+      G.rules.lookup n = some rule → PegFail G rule → PegFail G (.nt n f)
+  | seq1 (e1 e2 : PegSym α β γ ε) (f : γ → γ → γ) :
+      PegFail G e1 → PegFail G (.seq e1 e2 f)
+  | seq2 (e1 e2 : PegSym α β γ ε) (f : γ → γ → γ) :
+      Peg0 G e1 → PegFail G e2 → PegFail G (.seq e1 e2 f)
+  | seq3 (e1 e2 : PegSym α β γ ε) (f : γ → γ → γ) :
+      PegGt0 G e1 → PegFail G e2 → PegFail G (.seq e1 e2 f)
+  | choice (e1 e2 : PegSym α β γ ε) (f : Sum γ γ → γ) :
+      PegFail G e1 → PegFail G e2 → PegFail G (.choice e1 e2 f)
+  | not1 (e : PegSym α β γ ε) (c : γ) : Peg0 G e → PegFail G (.not e c)
+  | not2 (e : PegSym α β γ ε) (c : γ) : PegGt0 G e → PegFail G (.not e c)
+  | error (e : ε) : PegFail G (.error e)
+end
+
+/-- Original `wfpeg` (`pegScript.sml:379-395`): every reachable expression is
+    well formed, with HOL's rule-recursion, `seq`-guarded and `rpt`-non-empty
+    conditions. -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "wfpeg"]
+inductive WfPeg {α β γ ε : Type} (G : Peg α β γ ε) : PegSym α β γ ε → Prop where
+  | nt (n : Sum β Nat) (f : γ → γ) (rule : PegSym α β γ ε) :
+      G.rules.lookup n = some rule → WfPeg G rule → WfPeg G (.nt n f)
+  | empty (c : γ) : WfPeg G (.empty c)
+  | any (f : α × Locs → γ) : WfPeg G (.any f)
+  | tok (t : α → Bool) (f : α × Locs → γ) : WfPeg G (.tok t f)
+  | error (e : ε) : WfPeg G (.error e)
+  | not (e : PegSym α β γ ε) (c : γ) : WfPeg G e → WfPeg G (.not e c)
+  | seq (e1 e2 : PegSym α β γ ε) (f : γ → γ → γ) :
+      WfPeg G e1 → (Peg0 G e1 → WfPeg G e2) → WfPeg G (.seq e1 e2 f)
+  | choice (e1 e2 : PegSym α β γ ε) (f : Sum γ γ → γ) :
+      WfPeg G e1 → WfPeg G e2 → WfPeg G (.choice e1 e2 f)
+  | rpt (e : PegSym α β γ ε) (f : List γ → γ) :
+      WfPeg G e → (Peg0 G e → False) → WfPeg G (.rpt e f)
+
 end Flapjack.Misc.Peg

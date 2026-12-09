@@ -40,3 +40,7 @@ val _ = emit "resultmap_I_typed" pegTheory.resultmap_I;
 val _ = emit "sloc_thm_typed" pegTheory.sloc_thm;
 val _ = emit "peg_eval_typed" pegTheory.peg_eval_rules;
 val _ = emit "peg_eval_list_typed" pegTheory.peg_eval_list;
+val _ = emit "peg0_typed" pegTheory.peg0_rules;
+val _ = emit "peggt0_typed" pegTheory.peg0_rules;
+val _ = emit "pegfail_typed" pegTheory.peg0_rules;
+val _ = emit "wfpeg_typed" pegTheory.wfpeg_rules;
