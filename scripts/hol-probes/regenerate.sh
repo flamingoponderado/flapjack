@@ -8000,6 +8000,9 @@ run_probe stack_remove_comp_correct_full_probeScript.sml stack_remove_comp_corre
 run_probe stack_props_evaluate_io_events_mono_probeScript.sml stack_props_evaluate_io_events_mono_probe.out \
   single_run_events_statement single_run_events_proved \
   "$cake_dir/compiler/backend/semantics/stackPropsScript.sml" "$cake_dir/compiler/backend/semantics"
+run_probe stack_props_semantics_prefix_probeScript.sml stack_props_semantics_prefix_probe.out \
+  semantics_Terminate_IMP_PREFIX_typed \
+  "$cake_dir/compiler/backend/semantics/stackPropsScript.sml" "$cake_dir/compiler/backend/semantics"
 run_probe word_to_stack_initial_state_rel_probeScript.sml word_to_stack_initial_state_rel_probe.out \
   init_state_ok_definition init_state_ok_hypotheses init_state_ok_type initial_state_relation_statement initial_state_relation_proved initial_state_relation_hypotheses \
   "$cake_dir/compiler/backend/proofs/word_to_stackProofScript.sml" "$cake_dir/compiler/backend/proofs"

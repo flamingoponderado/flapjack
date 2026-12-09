@@ -2279,6 +2279,7 @@ import Flapjack.Compiler.Backend.StackRemove.Proofs.InitProp
 import Flapjack.Compiler.Backend.StackRemove.Proofs.InitReadMemory
 import Flapjack.Compiler.Backend.StackProps.EvaluateAddClockIoEventsMono
 import Flapjack.Compiler.Backend.StackProps.EvaluateIoEventsMono
+import Flapjack.Compiler.Backend.StackProps.SemanticsPrefix
 import Flapjack.RiscV.L3.Defs.CSRDispatch
 import Flapjack.Compiler.Backend.StackRawCall.Proofs.CompCorrect.AssemblyScript
 import Flapjack.Compiler.Backend.StackRawCall.Proofs.CompCorrect.JumpLower
