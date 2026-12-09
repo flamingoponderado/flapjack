@@ -449,3 +449,4 @@ val _ = show_term "EVEN_fromList2_lemma_typed"
 val _ = emit "byte_align_IN_IMP_IN_range_typed" "byte_align_IN_IMP_IN_range";
 val _ = emit "find_index_in_FILTER_ZIP_EQ_typed" "find_index_in_FILTER_ZIP_EQ";
 val _ = emit "BAG_ALL_DISTINCT_FOLDR_BAG_UNION_typed" "BAG_ALL_DISTINCT_FOLDR_BAG_UNION";
+val _ = emit "ALL_DISTINCT_PERM_ALOOKUP_ZIP_typed" "ALL_DISTINCT_PERM_ALOOKUP_ZIP";

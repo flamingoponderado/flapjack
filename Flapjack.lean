@@ -282,6 +282,7 @@ import Flapjack.Misc.Sptree.AlistInsertReverse
 import Flapjack.Misc.Sptree.DomainFinite
 import Flapjack.Misc.Sptree.TlookupBij
 import Flapjack.Misc.Address
+import Flapjack.Misc.AlookupZip
 import Flapjack.Misc.ClockWeightInduction
 import Flapjack.Misc.RichList
 import Flapjack.Misc.RichListProps
