@@ -18,3 +18,4 @@ mc_init_ok_with_clos_conf_updated_typed=mc_init_ok (asm_conf :α asm_config) ((c
 no_mti_IMP_obeys_max_app_typed=∀(m :num) (exp :closLang$exp). (0 :num) < m ∧ no_mti exp ⇒ obeys_max_app m exp
 set_oracle_simp_typed=(backend_config_ok (asm_conf :α asm_config) (set_oracle (c :config) (x :num sptree$num_map option list)) ⇔ backend_config_ok asm_conf c) ∧ (mc_init_ok asm_conf (set_oracle c x) :(α, β, γ) machine_config -> bool) = (mc_init_ok asm_conf c :(α, β, γ) machine_config -> bool) ∧ (set_oracle c x).stack_conf = c.stack_conf
 the_EvalDecs_def_typed=∀(x :eval_decs_state). the_EvalDecs (EvalDecs x) = x
+mc_init_ok_call_empty_ffi_typed=(mc_init_ok (asm_conf :α asm_config) ((cc :config) with data_conf updated_by (λ(c :data_to_word$config). c with call_empty_ffi updated_by (x :bool -> bool))) :(α, β, γ) machine_config -> bool) = (mc_init_ok asm_conf cc :(α, β, γ) machine_config -> bool)
