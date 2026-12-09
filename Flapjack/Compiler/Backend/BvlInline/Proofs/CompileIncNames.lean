@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Compiler.Backend.BviInline.Proofs.CodeLabels
+public import Flapjack.Compiler.Backend.BackendProps.OracleMonotonic
 public import Flapjack.Compiler.Backend.BackendProps.StateCompiler
 public import Flapjack.Compiler.Backend.BvlInline.SourceCompile
 
@@ -39,5 +40,32 @@ theorem bviInline_stateCo_mapFst {α β : Type}
       (co n).2.map Prod.fst := by
   simp only [BackendProps.stateCo]
   exact BviInline.Proofs.compileInc_mapFst _ _ _ _ rfl
+
+/-- Exact HOL `oracle_monotonic_bvi_inline` (`backendProofScript.sml:1773`):
+    the entry-name oracle `set ∘ MAP FST ∘ SND` cannot see incremental BVI
+    inlining, so monotonicity of the threaded oracle equals that of the input.
+    HOL's `set` on a list (`set_def`, `set l = {x | MEM x l}`) is rendered as the
+    membership set-builder `{y | y ∈ l}`. -/
+@[hol "cakeml/compiler/backend/proofs/backendProofScript.sml" "oracle_monotonic_bvi_inline"]
+theorem oracleMonotonic_bviInline {α : Type} (R : Nat → Nat → Prop) (init : Set Nat)
+    (co : Nat → ((Spt (Nat × Bvi.Exp) × α) × List (Nat × Nat × Bvi.Exp))) :
+    BackendProps.oracleMonotonic (fun x => {y | y ∈ x.2.map Prod.fst}) R init
+      (BackendProps.stateCo BviInline.compileIncSource co) ↔
+    BackendProps.oracleMonotonic (fun x => {y | y ∈ x.2.map Prod.fst}) R init co := by
+  simp [BackendProps.oracleMonotonic, bviInline_stateCo_mapFst]
+
+/-- Exact HOL `oracle_monotonic_bvi_inline_inter` (`backendProofScript.sml:1783`):
+    the namespace-sliced projection of the entry-name oracle cannot see
+    incremental BVI inlining either.  The same `set`-on-a-list rendering
+    (`set_def`) applies, with HOL's intersection written `∩`. -/
+@[hol "cakeml/compiler/backend/proofs/backendProofScript.sml"
+  "oracle_monotonic_bvi_inline_inter"]
+theorem oracleMonotonic_bviInline_inter {α : Type} (s : Set Nat) (R : Nat → Nat → Prop)
+    (init : Set Nat)
+    (co : Nat → ((Spt (Nat × Bvi.Exp) × α) × List (Nat × Nat × Bvi.Exp))) :
+    BackendProps.oracleMonotonic (fun x => {y | y ∈ x.2.map Prod.fst} ∩ s) R init
+      (BackendProps.stateCo BviInline.compileIncSource co) ↔
+    BackendProps.oracleMonotonic (fun x => {y | y ∈ x.2.map Prod.fst} ∩ s) R init co := by
+  simp [BackendProps.oracleMonotonic, bviInline_stateCo_mapFst]
 
 end Flapjack.Compiler.Backend.BvlInline
