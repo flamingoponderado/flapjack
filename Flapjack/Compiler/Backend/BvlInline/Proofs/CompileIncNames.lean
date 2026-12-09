@@ -1,10 +1,12 @@
 module
 
+public import Flapjack.Compiler.Backend.BviInline.Proofs.CodeLabels
+public import Flapjack.Compiler.Backend.BackendProps.StateCompiler
 public import Flapjack.Compiler.Backend.BvlInline.SourceCompile
 
 @[expose] public section
 
-/-! backendProofScript.sml: incremental BVL inlining preserves entry names. -/
+/-! backendProofScript.sml: incremental BVL/BVI inlining preserves entry names. -/
 namespace Flapjack.Compiler.Backend.BvlInline
 open Bvl
 
@@ -26,5 +28,16 @@ theorem inlineCompileIncNames (l : Nat) (b : Bool) (i : Nat) (spt : Spt (Nat × 
     rfl
   rw [hopt]
   exact mapFstTickInlineAll l spt prog
+
+/-- HOL `bvi_inline_state_co_MAP_FST` (`backendProofScript.sml:1763-1771`):
+    threading the BVI inliner through `state_co` preserves the entry names of
+    the oracle's program component. -/
+@[hol "cakeml/compiler/backend/proofs/backendProofScript.sml" "bvi_inline_state_co_MAP_FST"]
+theorem bviInline_stateCo_mapFst {α β : Type}
+    (co : β → ((Spt (Nat × Bvi.Exp) × α) × List (Nat × Nat × Bvi.Exp))) (n : β) :
+    (BackendProps.stateCo BviInline.compileIncSource co n).2.map Prod.fst =
+      (co n).2.map Prod.fst := by
+  simp only [BackendProps.stateCo]
+  exact BviInline.Proofs.compileInc_mapFst _ _ _ _ rfl
 
 end Flapjack.Compiler.Backend.BvlInline

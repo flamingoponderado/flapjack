@@ -479,3 +479,4 @@ val _ = emit_exported "upd_lab_len_no_share_mem_inst_typed" "upd_lab_len_no_shar
 val _ = emit_exported "enc_secs_again_no_share_mem_inst_typed" "enc_secs_again_no_share_mem_inst";
 val _ = emit_exported "source_compile_pattern_cfg_typed" "source_compile_pattern_cfg";
 val _ = emit_exported "inline_compile_inc_names_typed" "inline_compile_inc_names";
+val _ = emit_exported "bvi_inline_state_co_MAP_FST_typed" "bvi_inline_state_co_MAP_FST";
