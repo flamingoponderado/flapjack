@@ -11,6 +11,7 @@ val _ = (print "bag_type=";
 val _ = show_thm "EMPTY_BAG_typed=" bagTheory.EMPTY_BAG;
 val _ = show_thm "BAG_INN_typed=" bagTheory.BAG_INN;
 val _ = show_thm "BAG_IN_typed=" bagTheory.BAG_IN;
+val _ = show_thm "BAG_IN_BAG_INSERT_typed=" bagTheory.BAG_IN_BAG_INSERT;
 val _ = show_thm "BAG_UNION_typed=" bagTheory.BAG_UNION;
 val _ = show_thm "BAG_INSERT_typed=" bagTheory.BAG_INSERT;
 val _ = show_thm "SUB_BAG_typed=" bagTheory.SUB_BAG;

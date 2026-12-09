@@ -139649,6 +139649,15 @@
 },
 {
   "hol_path": "HOL/src/bag/bagScript.sml",
+  "hol_name": "BAG_IN_BAG_INSERT",
+  "hol_line": 179,
+  "lean_path": "Flapjack/Misc/Bag.lean",
+  "lean_name": "bagIn_bagInsert",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against BAG_IN_BAG_INSERT_typed: ∀(b :α -> num) (e1 :α) (e2 :α). e1 ⋲ BAG_INSERT e2 b ⇔ e1 = e2 ∨ e1 ⋲ b. Lean keeps HOL's binder order (b, e₁, e₂) and states the same iff with `bagInsert` and `bagIn`; `⋲` is HOL's `BAG_IN`. The proof splits on e₁ = e₂ and reduces to the `Nat` multiplicity arithmetic of `bagInsert`."
+},
+{
+  "hol_path": "HOL/src/bag/bagScript.sml",
   "hol_name": "BAG_ALL_DISTINCT",
   "lean_path": "Flapjack/Misc/Bag.lean",
   "lean_name": "bagAllDistinct",

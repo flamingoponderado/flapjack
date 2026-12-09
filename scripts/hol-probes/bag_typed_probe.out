@@ -2,6 +2,7 @@ bag_type=:α -> num
 EMPTY_BAG_typed=({||} :α -> num) = (K (0 :num) :α -> num)
 BAG_INN_typed=∀(e :α) (n :num) (b :α -> num). BAG_INN e n b ⇔ b e ≥ n
 BAG_IN_typed=∀(e :α) (b :α -> num). e ⋲ b ⇔ BAG_INN e (1 :num) b
+BAG_IN_BAG_INSERT_typed=∀(b :α -> num) (e1 :α) (e2 :α). e1 ⋲ BAG_INSERT e2 b ⇔ e1 = e2 ∨ e1 ⋲ b
 BAG_UNION_typed=∀(b :α -> num) (c :α -> num). b ⊎ c = (λ(x :α). b x + c x)
 BAG_INSERT_typed=∀(e :α) (b :α -> num). BAG_INSERT e b = (λ(x :α). if x = e then b e + (1 :num) else b x)
 SUB_BAG_typed=∀(b1 :α -> num) (b2 :α -> num). b1 ≤ b2 ⇔ ∀(x :α) (n :num). BAG_INN x n b1 ⇒ BAG_INN x n b2

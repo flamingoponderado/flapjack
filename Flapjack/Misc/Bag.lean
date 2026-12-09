@@ -231,14 +231,15 @@ theorem bagDisjoint_bagDiff {α : Type} (b₁ b₂ : Bag α) :
   simp only [bagDiff, bagIn, bagInn] at hc
   omega
 
-/-- Membership in an inserted bag: the inserted element, or membership in the
-    original bag. -/
-private theorem bagIn_bagInsert {α : Type} (e : α) (b : Bag α) (x : α) :
-    bagIn x (bagInsert e b) ↔ (x = e ∨ bagIn x b) := by
-  by_cases hx : x = e
-  · subst hx
+/-- HOL `BAG_IN_BAG_INSERT`: membership in an inserted bag is the inserted
+    element or membership in the original bag. -/
+@[hol "HOL/src/bag/bagScript.sml" "BAG_IN_BAG_INSERT"]
+theorem bagIn_bagInsert {α : Type} (b : Bag α) (e₁ e₂ : α) :
+    bagIn e₁ (bagInsert e₂ b) ↔ (e₁ = e₂ ∨ bagIn e₁ b) := by
+  by_cases h : e₁ = e₂
+  · subst h
     simp [bagIn, bagInn, bagInsert]
-  · simp [bagIn, bagInn, bagInsert, hx]
+  · simp [bagIn, bagInn, bagInsert, h]
 
 /-- HOL `BAG_DISJOINT_BAG_INSERT`: disjointness from an inserted bag on either
     side. -/
