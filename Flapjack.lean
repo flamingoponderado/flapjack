@@ -4676,7 +4676,6 @@ import Flapjack.Misc.Sptree.FromAList.Lookup
 import Flapjack.Misc.Sptree.FromAList.Append
 import Flapjack.Translator.Monadic.MonadBase.Arrays
 import Flapjack.Misc.AppList
-import Flapjack.Misc.HexNameRanged
 import Flapjack.Misc.BasicFacts
 import Flapjack.Misc.Sptree
 import Flapjack.Misc.Sptree.InterEmpty

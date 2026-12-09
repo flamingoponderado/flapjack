@@ -4,6 +4,7 @@ public import Flapjack.Compiler.Backend.PresLang.Asm
 public import Flapjack.Compiler.Backend.PresLang.Clos
 public import Flapjack.Compiler.Backend.StackLang.Prog
 public import Flapjack.Misc.AppList
+public import Flapjack.Compiler.Backend.PresLang.Hex
 
 @[expose] public section
 
@@ -17,6 +18,7 @@ and String-backed display tree need source correspondence review; the
 explorer driver does not yet execute this module. -/
 namespace Flapjack.Compiler.Backend.PresLang.Stack
 open Flapjack.Basis.Pure.MlString Flapjack.Compiler.Backend
+open Flapjack.Compiler.Backend.PresLang.Hex
 open Flapjack.Compiler.Encoders.Asm
 
 /-- Convert the width-indexed source carrier to the corresponding generic
@@ -97,13 +99,16 @@ def program [CakeDisplayWord α] : Nat → Spt MlString → StackLang.ProgM α �
     | .rawCall n => item "raw_call" [label names n]
     | .stackAlloc n => numbers "stack_alloc" [n]
     | .stackFree n => numbers "stack_free" [n]
-    | .stackStore n m => .tuple [.string ("stack[" ++ natToCakeHex n ++ "] := " ++ toString m)]
+    | .stackStore n m => .tuple [.string ("stack[" ++
+        toStringOfBytes (numToHexMlstring n) ++ "] := " ++ toString m)]
     | .stackStoreAny n m => .tuple [.string ("stack[var " ++ toString n ++ "] := " ++ toString m)]
-    | .stackLoad n m => .tuple [.string (toString n ++ " := stack[" ++ natToCakeHex m ++ "]")]
+    | .stackLoad n m => .tuple [.string (toString n ++ " := stack[" ++
+        toStringOfBytes (numToHexMlstring m) ++ "]")]
     | .stackLoadAny n m => .tuple [.string (toString n ++ " := stack[var " ++ toString m ++ "]")]
     | .stackGetSize n => numbers "stack_get_size" [n]
     | .stackSetSize n => numbers "stack_set_size" [n]
-    | .bitmapLoad n m => .tuple [.string (toString n ++ " := bitmap[" ++ natToCakeHex m ++ "]")]
+    | .bitmapLoad n m => .tuple [.string (toString n ++ " := bitmap[" ++
+        toStringOfBytes (numToHexMlstring m) ++ "]")]
     | .halt n => numbers "halt" [n]
 
 private def programList [CakeDisplayWord α] : Nat → Spt MlString → List (StackLang.ProgM α) → List DisplayExpr

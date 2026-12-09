@@ -1105,6 +1105,7 @@ VALID_STATUSES = {
     "reviewed_total_function_inhabitants",
     "reviewed_hol_choice_inhabitants",
     "reviewed_set_as_list_canonical",
+    "reviewed_cake_display_word",
     "reviewed_hol_choice_inhabitants_words_as_type_indexed_bitvec",
     "reviewed_fmap_as_finite_support_cross_carrier",
     "reviewed_fmap_as_finite_support_cross_carrier_words_as_type_indexed_bitvec",
@@ -1269,7 +1270,7 @@ def tagged_declarations(
             value = ("cakeml/compiler/inference/inferScript.sml", "generalise_def",
                      (), (), (), (), False, (), False, False, (), (), None, (), (),
                      False, False, (), (), (), (), (), (), ("subst", "component_2"), (), (),
-                     (), (), (), (), (), (), (), (), False)
+                     (), (), (), (), (), (), (), (), False, ())
             for _, lean_name in command_sites:
                 tagged[(rel, lean_name)] = value
         for (line, hol_path, hol_name, _hol_line, list_fields,
@@ -1283,7 +1284,8 @@ def tagged_declarations(
              infer_subst_submap, total_function_inhabitants, hol_existential_inhabitants,
              gc_lemma_existential_inhabitants, new_ref_existential_inhabitants,
              write_word64_existential_inhabitants, hol_unused_existential_inhabitants,
-             hol_choice_inhabitants, fmap_cross_carrier, fmap_empty) in HOL_ATTRIBUTE_SITES(
+             hol_choice_inhabitants, fmap_cross_carrier, fmap_empty,
+             cake_display_word) in HOL_ATTRIBUTE_SITES(
                  lines, include_fmap_existentials=True,
                  include_word_dimension_width=True,
                  include_fmap_function=True,
@@ -1308,6 +1310,7 @@ def tagged_declarations(
                  include_hol_unused_existential_inhabitants=True,
                  include_hol_choice_inhabitants=True,
                  include_fmap_cross_carrier=True,
+                 include_cake_display_word=True,
              ):
             lean_name = FIND_LEAN_DECL(lines, line - 1)
             key = (rel, lean_name)
@@ -1324,7 +1327,8 @@ def tagged_declarations(
                      infer_subst_submap, total_function_inhabitants, hol_existential_inhabitants,
                      gc_lemma_existential_inhabitants, new_ref_existential_inhabitants,
                      write_word64_existential_inhabitants, hol_unused_existential_inhabitants,
-                     hol_choice_inhabitants, fmap_cross_carrier, fmap_empty)
+                     hol_choice_inhabitants, fmap_cross_carrier, fmap_empty,
+                     cake_display_word)
             if key in tagged and tagged[key] != value:
                 raise ValueError(f"conflicting @[hol] references for {rel}:{lean_name}")
             tagged[key] = value
@@ -1344,7 +1348,7 @@ def build_inventory(root: Path = ROOT) -> list[dict[str, Any]]:
         predicate_domain, fmap_universals, generalise_map, generalise_length, infer_subst_submap,
         total_function_inhabitants, hol_existential_inhabitants, gc_lemma_existential_inhabitants,
         new_ref_existential_inhabitants, write_word64_existential_inhabitants, hol_unused_existential_inhabitants,
-        hol_choice_inhabitants, fmap_cross_carrier, fmap_empty,
+        hol_choice_inhabitants, fmap_cross_carrier, fmap_empty, cake_display_word,
     ) in tagged.items():
         entry = {
             "hol_path": hol_path,
@@ -1358,6 +1362,8 @@ def build_inventory(root: Path = ROOT) -> list[dict[str, Any]]:
             entry["list_as_array"] = list(list_fields)
         if names_fields:
             entry["names_as_string"] = list(names_fields)
+        if cake_display_word:
+            entry["cake_display_word"] = list(cake_display_word)
         if boundary_fields:
             entry["names_as_string_boundary"] = list(boundary_fields)
         if fmap_fields:
@@ -1745,6 +1751,7 @@ def validate_inventory(
         generalise_length = tag[24] if tag is not None and len(tag) > 24 else ()
         infer_subst_submap = tag[25] if tag is not None and len(tag) > 25 else ()
         fmap_empty = bool(tag[34]) if tag is not None and len(tag) > 34 else False
+        cake_display_word = tag[35] if tag is not None and len(tag) > 35 else ()
         generalise_key = "fmap_as_finite_support_parameter_tuple_result"
         generalise_status = "reviewed_" + generalise_key
         generalise_ref = ("cakeml/compiler/inference/inferScript.sml", "generalise_def")
@@ -1935,6 +1942,7 @@ def validate_inventory(
         manifest_boundary_fields = tuple(record.get("names_as_string_boundary", ()))
         manifest_names_present = "names_as_string" in record
         manifest_boundary_present = "names_as_string_boundary" in record
+        manifest_cake_display_word = tuple(record.get("cake_display_word", ()))
         manifest_fmap_fields = tuple(record.get("fmap_as_finite_support", ()))
         manifest_fmap_result = bool(record.get("fmap_as_finite_support_result", False))
         manifest_fmap_function = tuple(record.get("fmap_as_finite_support_function", ()))
@@ -1962,6 +1970,10 @@ def validate_inventory(
         elif manifest_names_present and manifest_names_fields != names_fields:
             errors.append(
                 f"{key[0]}:{key[1]}: manifest names_as_string fields do not match its @[hol] tag"
+            )
+        if manifest_cake_display_word != cake_display_word:
+            errors.append(
+                f"{key[0]}:{key[1]}: manifest cake_display_word binders do not match its @[hol] tag"
             )
         if manifest_boundary_present != boundary_present:
             errors.append(
@@ -2761,6 +2773,33 @@ def validate_inventory(
         if not names_present and status == "reviewed_names_as_string":
             errors.append(
                 f"{key[0]}:{key[1]}: reviewed_names_as_string needs a names_as_string @[hol] tag"
+            )
+        if cake_display_word:
+            if status == "reviewed_exact":
+                errors.append(
+                    f"{key[0]}:{key[1]}: cake_display_word @[hol] tag cannot have reviewed_exact "
+                    "status; use reviewed_cake_display_word (or reviewed_names_as_string when "
+                    "names_as_string is also tagged)"
+                )
+            expected_cake_status = (
+                "reviewed_names_as_string" if names_present else "reviewed_cake_display_word"
+            )
+            if status != expected_cake_status:
+                errors.append(
+                    f"{key[0]}:{key[1]}: cake_display_word needs {expected_cake_status} "
+                    "after source comparison"
+                )
+            reviewer_text = reviewer.lower() if isinstance(reviewer, str) else ""
+            if "source" not in reviewer_text or any(
+                binder.lower() not in reviewer_text for binder in cake_display_word
+            ):
+                errors.append(
+                    f"{key[0]}:{key[1]}: cake_display_word review must name the source and "
+                    "every CakeDisplayWord type binder"
+                )
+        elif status == "reviewed_cake_display_word":
+            errors.append(
+                f"{key[0]}:{key[1]}: reviewed_cake_display_word needs a cake_display_word @[hol] tag"
             )
         if fmap_fields and status == "reviewed_exact":
             errors.append(

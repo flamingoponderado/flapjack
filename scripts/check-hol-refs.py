@@ -317,6 +317,9 @@ NAMES_AS_STRING_RE = re.compile(r'\(\s*names_as_string\s*:=\s*\[([^]]*)\]\s*\)')
 NAMES_AS_STRING_BOUNDARY_RE = re.compile(
     r'\(\s*names_as_string_boundary\s*:=\s*\[([^]]*)\]\s*\)'
 )
+CAKE_DISPLAY_WORD_RE = re.compile(
+    r'\(\s*cake_display_word\s*:=\s*\[([^]]*)\]\s*\)'
+)
 FMAP_AS_FINITE_SUPPORT_RE = re.compile(
     r'\(\s*fmap_as_finite_support\s*:=\s*\[([^]]*)\]\s*\)'
 )
@@ -650,7 +653,8 @@ def hol_attribute_sites(lines: list[str], *, include_fmap_existentials: bool = F
                         include_write_word64_existential_inhabitants: bool = False,
                         include_hol_unused_existential_inhabitants: bool = False,
                         include_hol_choice_inhabitants: bool = False,
-                        include_fmap_cross_carrier: bool = False):
+                        include_fmap_cross_carrier: bool = False,
+                        include_cake_display_word: bool = False):
     """Yield HOL attributes, including attributes split across Lean lines."""
     comment_depth = 0
     start: int | None = None
@@ -882,6 +886,15 @@ def hol_attribute_sites(lines: list[str], *, include_fmap_existentials: bool = F
                     site += (entry,)
                 if include_fmap_as_finite_support_empty:
                     site += (bool(FMAP_AS_FINITE_SUPPORT_EMPTY_RE.search(attribute)),)
+                if include_cake_display_word:
+                    matches = list(CAKE_DISPLAY_WORD_RE.finditer(attribute))
+                    binders = tuple(
+                        field.strip() for match in matches
+                        for field in match.group(1).split(",")
+                    )
+                    if len(matches) > 1:
+                        binders += ("",)  # Repeated qualifiers fail closed.
+                    site += (binders,)
                 yield site
         start = None
         chunks = []
@@ -4898,6 +4911,100 @@ def has_mlstring_witness(lines: list[str], declaration: str) -> bool:
     return False
 
 
+def has_cake_display_word_witness(lines: list[str], declaration: str) -> bool:
+    """Require a same-module instance-agreement theorem for a display tag.
+
+    The theorem is named for the tagged declaration and must state an
+    unconditional equality between `CakeDisplayWord.toNat` and `BitVec.toNat`
+    applied to the same term, with the canonical `[NeZero width]` discharge of
+    the positive-width instance.  It certifies the production instantiation
+    used by the declaration; it does not establish that the declaration's
+    statement matches HOL.
+    """
+    source = strip_lean_comments("\n".join(lines))
+    pattern = re.compile(
+        rf"^\s*(?:@\[[\s\S]*?\]\s*)?(?:private\s+|protected\s+)?"
+        rf"(?:theorem|lemma)\s+holCakeDisplayWordWitness_{re.escape(declaration)}\b"
+        rf"(?P<type>[\s\S]*?):=",
+        re.M,
+    )
+    for match in pattern.finditer(source):
+        statement = match.group("type")
+        if not re.search(r"\[\s*NeZero\s+[A-Za-z_][A-Za-z0-9_']*\s*\]", statement):
+            continue
+        depth = 0
+        split_at: int | None = None
+        for index, char in enumerate(statement):
+            if char in "([{":
+                depth += 1
+            elif char in ")]}":
+                depth -= 1
+            elif char == "=" and depth == 0:
+                if statement[index:index + 2] == "==":
+                    continue
+                split_at = index
+                break
+        if split_at is None:
+            continue
+        left = statement[:split_at].strip()
+        right = statement[split_at + 1:].strip()
+
+        def projection(text: str, carrier: str) -> str | None:
+            found = re.search(rf"\b{carrier}\.toNat\s+(.+)$", text, re.S)
+            return found.group(1).strip() if found else None
+
+        lhs = projection(left, "CakeDisplayWord")
+        rhs = projection(right, "BitVec")
+        if lhs is None or rhs is None:
+            lhs = projection(right, "CakeDisplayWord")
+            rhs = projection(left, "BitVec")
+        if lhs is None or rhs is None or lhs != rhs:
+            continue
+        return True
+    return False
+
+
+def cake_display_word_errors(
+    lines: list[str],
+    binders: tuple[str, ...],
+    module: str,
+    declaration: str,
+    declaration_source: str,
+) -> list[str]:
+    """Validate the reviewed `CakeDisplayWord` rendering of HOL words.
+
+    Each listed name must be a type binder carrying exactly one
+    `[CakeDisplayWord _]` instance in the tagged declaration's signature, and
+    the module must contain the checked instance-agreement witness
+    `holCakeDisplayWordWitness_<declaration>`.  This syntactic check does not
+    establish HOL correspondence; source review compares the typed capture.
+    """
+    errors: list[str] = []
+    binders = tuple(binder for binder in binders if binder)
+    if not binders:
+        errors.append(
+            f"empty cake_display_word qualifier in {module}:{declaration} has no type binder"
+        )
+    if len(set(binders)) != len(binders):
+        errors.append("cake_display_word binders must be distinct")
+    for binder in binders:
+        pattern = re.compile(
+            r"[\[({]\s*CakeDisplayWord\s+" + re.escape(binder) + r"\s*[\])}]"
+        )
+        if not pattern.search(declaration_source):
+            errors.append(
+                f"cake_display_word binder `{binder}` in {module}:{declaration} is not "
+                "bound with a `[CakeDisplayWord ...]` instance"
+            )
+    if not has_cake_display_word_witness(lines, declaration):
+        errors.append(
+            f"cake_display_word in {module}:{declaration} has no same-module checked "
+            f"witness `holCakeDisplayWordWitness_{declaration}` proving that "
+            "CakeDisplayWord.toNat agrees with BitVec.toNat at the canonical instance"
+        )
+    return errors
+
+
 def names_as_string_errors(
     lines: list[str],
     identifiers: tuple[str, ...],
@@ -7275,7 +7382,8 @@ def main(argv: list[str]) -> int:
              infer_subst_submap, total_function_inhabitants, hol_existential_inhabitants,
              gc_lemma_existential_inhabitants, new_ref_existential_inhabitants,
              write_word64_existential_inhabitants, hol_unused_existential_inhabitants,
-             hol_choice_inhabitants, fmap_cross_carrier, fmap_empty) in hol_attribute_sites(
+             hol_choice_inhabitants, fmap_cross_carrier, fmap_empty,
+             cake_display_word) in hol_attribute_sites(
                 lines, include_fmap_existentials=True,
                 include_word_dimension_width=True,
                 include_fmap_function=True,
@@ -7300,6 +7408,7 @@ def main(argv: list[str]) -> int:
                 include_hol_unused_existential_inhabitants=True,
                 include_hol_choice_inhabitants=True,
                 include_fmap_cross_carrier=True,
+                include_cake_display_word=True,
              ):
             where = f"{rel}:{number}"
             gc_ref = (hol_path, hol_name) == (
@@ -7837,6 +7946,32 @@ def main(argv: list[str]) -> int:
                         lines, names_fields, boundary_fields, rel, lean_decl
                     )
                 )
+            if cake_display_word:
+                errors.extend(
+                    f"{where}: {error}"
+                    for error in cake_display_word_errors(
+                        lines, cake_display_word, rel, lean_decl,
+                        tagged_declaration_text(lines, number),
+                    )
+                )
+                if (list_fields or fmap_fields or fmap_result
+                        or fmap_function_positions or fmap_tuple
+                        or fmap_heterogeneous_function_positions or fmap_parameters
+                        or fmap_existentials or fmap_relation or fmap_equalities
+                        or fmap_equality or fmap_empty or words_bitvec
+                        or dimension_width is not None or dimension_widths or reals_cuts
+                        or nested_list_rel or predicate_domain or fmap_universals
+                        or generalise_map or generalise_length or infer_subst_submap
+                        or hol_existential_inhabitants
+                        or gc_lemma_existential_inhabitants
+                        or new_ref_existential_inhabitants
+                        or write_word64_existential_inhabitants
+                        or hol_unused_existential_inhabitants
+                        or hol_choice_inhabitants or fmap_cross_carrier
+                        or result_observations or total_function_inhabitants):
+                    errors.append(
+                        f"{where}: cake_display_word may combine only with names_as_string"
+                    )
             if words_bitvec:
                 # The narrow tuple gate above checks the entire original
                 # ClockValueInv signature and the ValueContext/ValueHeap alias

@@ -5472,5 +5472,94 @@ class CrossCarrierSiteTest(unittest.TestCase):
         self.assertEqual(len(sites), 4)
 
 
+class CakeDisplayWordTest(unittest.TestCase):
+    def test_qualifier_parser_keeps_empty_and_duplicate_binders(self):
+        def fields(qualifiers):
+            lines = [f'@[hol "cakeml/x.sml" "x" {qualifiers}]', 'def x : Prop := True']
+            return list(SITES(lines, include_cake_display_word=True))[0][-1]
+        self.assertEqual(fields("(cake_display_word := [\u03b1])"), ("\u03b1",))
+        self.assertEqual(fields("(cake_display_word := [])"), ("",))
+        self.assertEqual(
+            fields("(cake_display_word := [\u03b1]) (cake_display_word := [\u03b1])"),
+            ("\u03b1", "\u03b1", ""),
+        )
+
+    def test_accepts_binder_and_instance_witness(self):
+        lines = [
+            "def wordToDisplay [CakeDisplayWord \u03b1] (value : \u03b1) : DisplayExpr :=",
+            "  emptyDisplayItem (natToCakeHex (CakeDisplayWord.toNat value))",
+            "theorem holCakeDisplayWordWitness_wordToDisplay {width : Nat} [NeZero width]",
+            "    (v : BitVec width) :",
+            "    CakeDisplayWord.toNat v = BitVec.toNat v := by",
+            "  rfl",
+        ]
+        self.assertTrue(
+            CHECKER["has_cake_display_word_witness"](lines, "wordToDisplay")
+        )
+        self.assertEqual(
+            CHECKER["cake_display_word_errors"](
+                lines, ("\u03b1",), "Display.lean", "wordToDisplay",
+                "def wordToDisplay [CakeDisplayWord \u03b1] (value : \u03b1) : DisplayExpr",
+            ),
+            [],
+        )
+
+    def test_missing_binder_instance_is_rejected(self):
+        lines = [
+            "def wordToDisplay (value : \u03b1) : DisplayExpr := emptyDisplayItem \"x\"",
+            "theorem holCakeDisplayWordWitness_wordToDisplay {width : Nat} [NeZero width]",
+            "    (v : BitVec width) :",
+            "    CakeDisplayWord.toNat v = BitVec.toNat v := by",
+            "  rfl",
+        ]
+        errors = CHECKER["cake_display_word_errors"](
+            lines, ("\u03b1",), "Display.lean", "wordToDisplay",
+            "def wordToDisplay (value : \u03b1) : DisplayExpr",
+        )
+        self.assertTrue(any("is not bound" in error for error in errors), errors)
+
+    def test_missing_witness_is_rejected(self):
+        lines = ["def wordToDisplay [CakeDisplayWord \u03b1] (value : \u03b1) := value"]
+        errors = CHECKER["cake_display_word_errors"](
+            lines, ("\u03b1",), "Display.lean", "wordToDisplay",
+            "def wordToDisplay [CakeDisplayWord \u03b1] (value : \u03b1)",
+        )
+        self.assertTrue(any("no same-module checked" in error for error in errors), errors)
+
+    def test_witness_must_compare_the_same_term(self):
+        lines = [
+            "theorem holCakeDisplayWordWitness_wordToDisplay {width : Nat} [NeZero width]",
+            "    (v : BitVec width) :",
+            "    CakeDisplayWord.toNat v = BitVec.toNat 0 := by",
+            "  rfl",
+        ]
+        self.assertFalse(
+            CHECKER["has_cake_display_word_witness"](lines, "wordToDisplay")
+        )
+
+    def test_witness_requires_positive_width_instance(self):
+        lines = [
+            "theorem holCakeDisplayWordWitness_wordToDisplay {width : Nat}",
+            "    (v : BitVec width) :",
+            "    CakeDisplayWord.toNat v = BitVec.toNat v := by",
+            "  rfl",
+        ]
+        self.assertFalse(
+            CHECKER["has_cake_display_word_witness"](lines, "wordToDisplay")
+        )
+
+    def test_empty_binder_list_is_rejected(self):
+        errors = CHECKER["cake_display_word_errors"](
+            ["def x : Nat := 0"], ("",), "Display.lean", "x", "def x : Nat",
+        )
+        self.assertTrue(any("has no type binder" in error for error in errors), errors)
+
+    def test_duplicate_binders_are_rejected(self):
+        errors = CHECKER["cake_display_word_errors"](
+            ["def x : Nat := 0"], ("\u03b1", "\u03b1"), "Display.lean", "x", "def x : Nat",
+        )
+        self.assertTrue(any("must be distinct" in error for error in errors), errors)
+
+
 if __name__ == "__main__":
     unittest.main()

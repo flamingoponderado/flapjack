@@ -92,6 +92,7 @@ ALLOWED_QUALIFIERS = {
     "hol_choice_inhabitants",
     "fmap_as_finite_support_cross_carrier",
     "set_as_list_canonical",
+    "cake_display_word",
 }
 BOOLEAN_QUALIFIERS = {
     "fmap_as_finite_support_result", "fmap_as_finite_support_equalities",
@@ -251,6 +252,7 @@ def manifest_qualifiers(record: dict[str, Any]) -> dict[str, Any]:
         "hol_unused_existential_inhabitants",
         "hol_choice_inhabitants",
         "fmap_as_finite_support_cross_carrier",
+        "cake_display_word",
     ):
         if record.get(key, ()):
             qualifiers[key] = list(record[key])
@@ -479,6 +481,12 @@ def check_records(
                 qualifiers.get("hol_unused_existential_inhabitants", [])):
             raise ValueError(
                 f"{record['lean_path']}:{record['lean_name']}: unused existential inhabitant "
+                "qualifier differs from elaborated @[hol] exporter"
+            )
+        if (exported_qualifiers.get("cake_display_word", []) !=
+                qualifiers.get("cake_display_word", [])):
+            raise ValueError(
+                f"{record['lean_path']}:{record['lean_name']}: cake_display_word "
                 "qualifier differs from elaborated @[hol] exporter"
             )
         if (bool(exported_qualifiers.get("set_as_list_canonical", False)) !=

@@ -5,6 +5,7 @@ public import Flapjack.Pancake.PanLang.Prog
 public import Flapjack.Pancake.CrepLang
 public import Flapjack.Pancake.LoopLang
 public import Flapjack.NumSet
+public import Flapjack.Compiler.Backend.PresLang.Hex
 
 @[expose] public section
 
@@ -18,6 +19,9 @@ ported Pancake helpers below all use `NONE`.
 -/
 
 namespace Flapjack
+
+open Flapjack.Basis.Pure.MlString
+open Flapjack.Compiler.Backend.PresLang.Hex
 
 inductive DisplayTrace where
   | cons (trace : DisplayTrace) (number : Nat)
@@ -193,25 +197,67 @@ instance : CakeDisplayWord Nat where
 instance (width : Nat) : CakeDisplayWord (BitVec width) where
   toNat := BitVec.toNat
 
-def cakeHexUpper : Char → Char
-  | 'a' => 'A'
-  | 'b' => 'B'
-  | 'c' => 'C'
-  | 'd' => 'D'
-  | 'e' => 'E'
-  | 'f' => 'F'
-  | digit => digit
+/-- The hexadecimal `mlstring` rendering decoded to `String` is byte-rangeable:
+    every payload byte is a `BitVec 8` and `Char.ofNat` preserves its code. -/
+theorem nameRanged_toStringOfBytes_numToHexMlstring (n : Nat) :
+    Flapjack.Pancake.PanLang.NameRanged (toStringOfBytes (numToHexMlstring n)) := by
+  unfold Flapjack.Pancake.PanLang.NameRanged toStringOfBytes numToHexMlstring
+  simp only [String.toList_ofList, MlString.explode_implode, List.mem_map]
+  rintro c ⟨b, -, rfl⟩
+  rw [ofNat_toNat_char]
+  have := b.isLt
+  omega
 
-def natToCakeHex (value : Nat) : String :=
-  "0x" ++ String.ofList ((Nat.toDigits 16 value).map cakeHexUpper)
-
+/-- Original `word_to_display_def` (`presLangScript.sml:77`): the word's
+    natural number rendered as the `0x`-prefixed hexadecimal `mlstring`,
+    decoded to the display tree's `String` payload.  HOL `w2n` is the reviewed
+    `CakeDisplayWord` projection of HOL `'a word`, and the `mlstring` payload has
+    no named binder (`names_as_string` empty form) and
+    `holMlStringWitness_wordToDisplay` proves the tree byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "word_to_display_def" 77
+  (names_as_string := []) (cake_display_word := [α])]
 def wordToDisplay [CakeDisplayWord α] (value : α) : DisplayExpr :=
-  emptyDisplayItem (natToCakeHex (CakeDisplayWord.toNat value))
+  emptyDisplayItem
+    (toStringOfBytes (numToHexMlstring (CakeDisplayWord.toNat value)))
 
-/-- HOL `item_with_word_def` (`presLangScript.sml:81`): a named item whose only
-    child is the CakeML hexadecimal rendering of the word. -/
+/-- Byte-range witness for `wordToDisplay`: the hexadecimal `mlstring` payload
+    decodes to byte-rangeable ASCII digits. -/
+theorem holMlStringWitness_wordToDisplay {α : Type} [CakeDisplayWord α]
+    (value : α) : DisplayExprRanged (wordToDisplay value) := by
+  simp only [wordToDisplay, emptyDisplayItem, DisplayExprRanged]
+  exact nameRanged_toStringOfBytes_numToHexMlstring _
+
+/-- The reviewed `CakeDisplayWord` instance used by `wordToDisplay` is the
+    canonical `BitVec` projection at a positive width. -/
+theorem holCakeDisplayWordWitness_wordToDisplay {width : Nat} [NeZero width]
+    (v : BitVec width) : CakeDisplayWord.toNat v = BitVec.toNat v := rfl
+
+/-- Original `item_with_word_def` (`presLangScript.sml:81`): a named item whose
+    only child is the CakeML hexadecimal rendering of the word.  The `name`
+    binder is byte-observable and `α` carries the reviewed `CakeDisplayWord`
+    rendering. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "item_with_word_def" 81
+  (names_as_string := [name]) (names_as_string_boundary := [name])
+  (cake_display_word := [α])]
 def itemWithWord [CakeDisplayWord α] (name : String) (value : α) : DisplayExpr :=
   .item none name [wordToDisplay value]
+
+/-- Byte-range witness for `itemWithWord`: the item name is byte-rangeable by
+    hypothesis and the only child is the byte-rangeable word rendering. -/
+theorem holMlStringWitness_itemWithWord {α : Type} [CakeDisplayWord α]
+    (name : String) (value : α) (hname : Flapjack.Pancake.PanLang.NameRanged name) :
+    DisplayExprRanged (itemWithWord name value) := by
+  simp only [itemWithWord, DisplayExprRanged]
+  refine ⟨hname, ?_⟩
+  intro child hc
+  rw [List.mem_singleton] at hc
+  rw [hc]
+  exact holMlStringWitness_wordToDisplay value
+
+/-- The reviewed `CakeDisplayWord` instance used by `itemWithWord` is the
+    canonical `BitVec` projection at a positive width. -/
+theorem holCakeDisplayWordWitness_itemWithWord {width : Nat} [NeZero width]
+    (v : BitVec width) : CakeDisplayWord.toNat v = BitVec.toNat v := rfl
 
 
 /-! The typed output-boundary counterpart of Cake's `any_pan_prog_pp_def`

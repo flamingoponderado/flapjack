@@ -482,6 +482,7 @@ elab "#emit_hol_ref_export" : command => do
           ("list_as_array", toJson ref.listAsArray),
           ("names_as_string", toJson ref.namesAsString),
           ("names_as_string_boundary", toJson ref.namesAsStringBoundary),
+          ("cake_display_word", toJson ref.cakeDisplayWord),
           ("fmap_as_finite_support", toJson ref.fmapAsFiniteSupport),
           ("fmap_as_finite_support_result", toJson ref.fmapAsFiniteSupportResult),
           ("fmap_as_finite_support_function", toJson ref.fmapAsFiniteSupportFunction),

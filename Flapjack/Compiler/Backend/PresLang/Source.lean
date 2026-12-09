@@ -3,7 +3,6 @@ module
 public import Flapjack.AstHOL.Syntax
 public import Flapjack.Display
 public import Flapjack.Pancake.PanLang.NameRangedToString
-public import Flapjack.Misc.HexNameRanged
 
 @[expose] public section
 
@@ -620,7 +619,7 @@ private theorem nameRanged_charLit (c : BitVec 8) :
 theorem displayExprRanged_wordToDisplay {width : Nat} (v : BitVec width) :
     DisplayExprRanged (wordToDisplay v) := by
   simp only [wordToDisplay, emptyDisplayItem, DisplayExprRanged]
-  exact nameRanged_natToCakeHex _
+  exact nameRanged_toStringOfBytes_numToHexMlstring _
 
 /-- The unfolded `item` obligation for a one-child item. -/
 theorem rangedItem₁ {name : String} (h : NameRanged name) {only : DisplayExpr}

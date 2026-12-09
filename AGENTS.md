@@ -362,6 +362,29 @@ theorem map records both qualifier lists, and `check_hol_ref_export.py` compares
 them with the elaborated attribute. Do not add this
 qualifier to production declarations until checker tests and source review pass.
 
+**Qualify the CakeDisplayWord rendering of HOL words.** Use
+`(cake_display_word := [α, ...])` when a display declaration renders HOL's
+`'a word` carrier through the reviewed `CakeDisplayWord` class
+(`Flapjack/Display.lean`), the executable production rendering whose reviewed
+instance is `BitVec width` with `CakeDisplayWord.toNat = BitVec.toNat`. Each
+listed name must be a type binder carrying exactly one `[CakeDisplayWord _]`
+instance in the tagged declaration's signature, and the module must contain a
+same-module checked witness `holCakeDisplayWordWitness_<declaration>` stating an
+unconditional equality between `CakeDisplayWord.toNat` and `BitVec.toNat`
+applied to the same term, with the canonical `[NeZero width]` discharge of the
+positive-width instance. The qualifier may combine only with
+`names_as_string` (the display output is a `String`-backed tree): then the
+manifest keeps status `reviewed_names_as_string`; alone it uses
+`reviewed_cake_display_word`. The manifest records the ordered binder list, the
+reviewer note names the source and every binder, and
+`check_hol_ref_export.py` compares the field with the elaborated attribute in
+both directions. The checker and the witness establish syntax and kernel
+validity only; source review must compare the complete typed HOL declaration,
+including which `w2n` occurrences are rendered by the class, and the qualifier
+authorizes no other change to hypotheses, results or word models. Do not add
+this qualifier to production declarations until checker tests and source review
+pass.
+
 **Qualify canonical finite-map carriers.** Use
 `(fmap_as_finite_support := [field, ...])` when a HOL `|->` finite-map field is
 represented by the reviewed canonical Lean translation `HolFiniteMapExact`

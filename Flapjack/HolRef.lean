@@ -170,6 +170,18 @@ structure HolRef where
   /-- Subset of `namesAsString` identifiers classified by source review as
       byte-observable; these require a same-module checked witness. -/
   namesAsStringBoundary : Array String := #[]
+  /-- Type binders whose HOL `'a word` carrier is represented in the display
+      path by the reviewed `CakeDisplayWord` class, the executable production
+      rendering whose reviewed instance is `BitVec width` with
+      `CakeDisplayWord.toNat = BitVec.toNat`. Each listed name must be a type
+      binder with exactly one `[CakeDisplayWord _]` instance in the signature,
+      and the module must contain the checked witness
+      `holCakeDisplayWordWitness_<declaration>` proving that the class
+      projection agrees with `BitVec.toNat` at the canonical instance. This is
+      a representation statement only: it authorizes no other change to the
+      declaration's hypotheses, result or word model, and it may combine only
+      with `names_as_string`. -/
+  cakeDisplayWord : Array String := #[]
   /-- Structure fields whose HOL `|->` finite-map carrier is represented by the
       reviewed canonical translation `HolFiniteMapExact`. Each named field must
       be a field of a same-module structure whose declared type uses
@@ -391,6 +403,7 @@ declare_syntax_cat holQualifier
 syntax "(" "list_as_array" ":=" "[" ident,+ "]" ")" : holQualifier
 syntax "(" "names_as_string" ":=" "[" ident,* "]" ")" : holQualifier
 syntax "(" "names_as_string_boundary" ":=" "[" ident,* "]" ")" : holQualifier
+syntax "(" "cake_display_word" ":=" "[" ident,+ "]" ")" : holQualifier
 syntax "(" "fmap_as_finite_support" ":=" "[" ident,+ "]" ")" : holQualifier
 syntax "(" "fmap_as_finite_support_function" ":=" "[" ident,+ "]" ")" : holQualifier
 syntax "(" "fmap_as_finite_support_tuple" ":=" "[" ident,+ "]" ")" : holQualifier
@@ -440,7 +453,8 @@ private def stripGuillemets (s : String) : String :=
   String.ofList (s.toList.filter (fun c => c != '«' && c != '»'))
 
 private def checkedHolRef (path name : String) (line? : Option Nat := none)
-    (listAsArray namesAsString namesAsStringBoundary fmapAsFiniteSupport : Array String := #[])
+    (listAsArray namesAsString namesAsStringBoundary cakeDisplayWord
+      fmapAsFiniteSupport : Array String := #[])
     (fmapAsFiniteSupportResult : Bool := false)
     (fmapAsFiniteSupportFunction : Array String := #[])
     (fmapAsFiniteSupportHeterogeneousFunction : Array String := #[])
@@ -485,6 +499,26 @@ private def checkedHolRef (path name : String) (line? : Option Nat := none)
     throwError "@[hol]: names_as_string_boundary identifiers must be distinct"
   unless namesAsStringBoundary.all namesAsString.contains do
     throwError "@[hol]: names_as_string_boundary identifiers must also appear in names_as_string"
+  if cakeDisplayWord.toList.eraseDups.length != cakeDisplayWord.size then
+    throwError "@[hol]: cake_display_word binders must be distinct"
+  if !cakeDisplayWord.isEmpty &&
+      (!listAsArray.isEmpty ||
+       !fmapAsFiniteSupport.isEmpty || fmapAsFiniteSupportResult ||
+       !fmapAsFiniteSupportFunction.isEmpty || !fmapAsFiniteSupportTuple.isEmpty ||
+       !fmapAsFiniteSupportHeterogeneousFunction.isEmpty ||
+       !fmapAsFiniteSupportParameters.isEmpty ||
+       !fmapAsFiniteSupportExistentials.isEmpty ||
+       !fmapAsFiniteSupportRelation.isEmpty || fmapAsFiniteSupportEqualities ||
+       fmapAsFiniteSupportEquality || fmapAsFiniteSupportEmpty ||
+       !fmapAsFiniteSupportResultObservations.isEmpty ||
+       fmapAsFiniteSupportParameterObservations ||
+       !fmapAsFiniteSupportParameterPredicateDomain.isEmpty ||
+       !fmapAsFiniteSupportUniversals.isEmpty || wordsAsTypeIndexedBitvec ||
+       wordDimensionAsWidth.isSome || !wordDimensionsAsWidths.isEmpty ||
+       realsAsRationalCuts || !nestedListRelAsMutual.isEmpty ||
+       !totalFunctionInhabitants.isEmpty || !holChoiceInhabitants.isEmpty ||
+       !fmapAsFiniteSupportCrossCarrier.isEmpty || setAsListCanonical) then
+    throwError "@[hol]: cake_display_word may combine only with names_as_string"
   if fmapAsFiniteSupport.toList.eraseDups.length != fmapAsFiniteSupport.size then
     throwError "@[hol]: fmap_as_finite_support fields must be distinct"
   if fmapAsFiniteSupportFunction.toList.eraseDups.length != fmapAsFiniteSupportFunction.size then
@@ -662,6 +696,7 @@ private def checkedHolRef (path name : String) (line? : Option Nat := none)
     fmapAsFiniteSupportCrossCarrier := fmapAsFiniteSupportCrossCarrier,
     fmapAsFiniteSupportEmpty := fmapAsFiniteSupportEmpty,
     setAsListCanonical := setAsListCanonical,
+    cakeDisplayWord := cakeDisplayWord,
     path, name, line?, listAsArray, namesAsString, namesAsStringBoundary,
     fmapAsFiniteSupport, fmapAsFiniteSupportResult, fmapAsFiniteSupportFunction,
     fmapAsFiniteSupportHeterogeneousFunction, fmapAsFiniteSupportParameters,
@@ -678,6 +713,9 @@ private def parseHolQualifier (stx : Syntax) : CoreM (String × Array String × 
       pure ("names_as_string", names.getElems.map (fun name => name.getId.eraseMacroScopes.toString), false, #[])
   | `(holQualifier| (names_as_string_boundary := [$names:ident,*])) =>
       pure ("names_as_string_boundary", names.getElems.map (fun name => name.getId.eraseMacroScopes.toString), false, #[])
+  | `(holQualifier| (cake_display_word := [$binders:ident,*])) =>
+      pure ("cake_display_word", binders.getElems.map
+        (fun binder => binder.getId.eraseMacroScopes.toString), false, #[])
   | `(holQualifier| (fmap_as_finite_support := [$fields:ident,*])) =>
       pure ("fmap_as_finite_support", fields.getElems.map (fun field => field.getId.eraseMacroScopes.toString), false, #[])
   | `(holQualifier| (fmap_as_finite_support_function := [$positions:ident,*])) =>
@@ -789,6 +827,7 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
     let mut listAsArray : Array String := #[]
     let mut namesAsString : Array String := #[]
     let mut namesAsStringBoundary : Array String := #[]
+    let mut cakeDisplayWord : Array String := #[]
     let mut fmapAsFiniteSupport : Array String := #[]
     let mut fmapAsFiniteSupportFunction : Array String := #[]
     let mut fmapAsFiniteSupportTuple : Array String := #[]
@@ -832,6 +871,7 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
       if kind == "list_as_array" then listAsArray := listAsArray ++ fields
       else if kind == "names_as_string" then namesAsString := namesAsString ++ fields
       else if kind == "names_as_string_boundary" then namesAsStringBoundary := namesAsStringBoundary ++ fields
+      else if kind == "cake_display_word" then cakeDisplayWord := cakeDisplayWord ++ fields
       else if kind == "fmap_as_finite_support_result" then fmapAsFiniteSupportResult := isResult
       else if kind == "fmap_as_finite_support_function" then fmapAsFiniteSupportFunction := fmapAsFiniteSupportFunction ++ fields
       else if kind == "fmap_as_finite_support_tuple" then fmapAsFiniteSupportTuple := fmapAsFiniteSupportTuple ++ fields
@@ -968,7 +1008,7 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
         "fmap_as_finite_support, fmap_as_finite_support_parameters, " ++
         "fmap_as_finite_support_relation and fmap_as_finite_support_function")
     let ref ← checkedHolRef path name line? listAsArray namesAsString namesAsStringBoundary
-      fmapAsFiniteSupport fmapAsFiniteSupportResult fmapAsFiniteSupportFunction
+      cakeDisplayWord fmapAsFiniteSupport fmapAsFiniteSupportResult fmapAsFiniteSupportFunction
       fmapAsFiniteSupportHeterogeneousFunction fmapAsFiniteSupportParameters
       fmapAsFiniteSupportExistentials fmapAsFiniteSupportRelation
       fmapAsFiniteSupportEqualities fmapAsFiniteSupportEquality
@@ -1675,6 +1715,8 @@ private def HolRef.qualifierSuffix (ref : HolRef) : String :=
     s!" (names_as_string := [{String.intercalate ", " ref.namesAsString.toList}])"
   let namesAsStringBoundary := if ref.namesAsStringBoundary.isEmpty then "" else
     s!" (names_as_string_boundary := [{String.intercalate ", " ref.namesAsStringBoundary.toList}])"
+  let cakeDisplayWord := if ref.cakeDisplayWord.isEmpty then "" else
+    s!" (cake_display_word := [{String.intercalate ", " ref.cakeDisplayWord.toList}])"
   let fmapAsFiniteSupport := if ref.fmapAsFiniteSupport.isEmpty then "" else
     s!" (fmap_as_finite_support := [{String.intercalate ", " ref.fmapAsFiniteSupport.toList}])"
   let fmapAsFiniteSupportResult := if ref.fmapAsFiniteSupportResult then
@@ -1741,7 +1783,7 @@ private def HolRef.qualifierSuffix (ref : HolRef) : String :=
     s!" (new_ref_existential_inhabitants := [{String.intercalate ", " ref.newRefExistentialInhabitants.toList}])"
   let word64Inhabitants := if ref.writeWord64ExistentialInhabitants.isEmpty then "" else
     s!" (write_word64_existential_inhabitants := [{String.intercalate ", " ref.writeWord64ExistentialInhabitants.toList}])"
-  observations ++ listAsArray ++ namesAsString ++ namesAsStringBoundary ++
+  observations ++ listAsArray ++ namesAsString ++ namesAsStringBoundary ++ cakeDisplayWord ++
     fmapAsFiniteSupport ++ fmapAsFiniteSupportResult ++ fmapAsFiniteSupportFunction ++
     fmapAsFiniteSupportTuple ++ fmapAsFiniteSupportHeterogeneousFunction ++
     generaliseMapQualifier ++ generaliseLengthQualifier ++ conjunctUniversals ++
