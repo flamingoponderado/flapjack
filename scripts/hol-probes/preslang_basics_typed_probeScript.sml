@@ -103,5 +103,6 @@ val _ = emit "bvl_to_display_def_typed" "bvl_to_display_def";
 val _ = emit "bvl_fun_to_display_def_typed" "bvl_fun_to_display_def";
 val _ = emit "bvi_to_display_def_typed" "bvi_to_display_def";
 val _ = emit "bvi_fun_to_display_def_typed" "bvi_fun_to_display_def";
+val _ = emit "source_to_display_dec_def_typed" "source_to_display_dec_def";
 
 val _ = OS.Process.exit OS.Process.success;

@@ -13573,6 +13573,7 @@ run_probe preslang_basics_typed_probeScript.sml preslang_basics_typed_probe.out 
   clos_fun_to_display_def_typed clos_dec_to_display_def_typed \
   bvl_to_display_def_typed bvl_fun_to_display_def_typed \
   bvi_to_display_def_typed bvi_fun_to_display_def_typed \
+  source_to_display_dec_def_typed \
   "$cake_dir/compiler/backend/presLangScript.sml" \
   "$cake_dir/compiler/backend"
 

@@ -570,9 +570,11 @@ def declaration : Dec → DisplayExpr
 /-- HOL `source_to_display_dec_def` (`presLangScript.sml:381`): the source
     declaration, ignoring location annotations.  Identifier payloads are
     `mlstring`s rendered as Lean `String`s with no named binder, so the
-    declaration needs the `names_as_string` qualifier; its byte-range witness
-    over the nested declaration/type-definition lists is still pending, so it
-    stays untagged for now. -/
+    declaration carries the empty-list `names_as_string` qualifier;
+    `holMlStringWitness_sourceToDisplayDec` proves the tree byte-rangeable over
+    the nested declaration, type-definition and function lists. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "source_to_display_dec_def" 381
+  (names_as_string := []) (names_as_string_boundary := [])]
 def sourceToDisplayDec : Dec → DisplayExpr := declaration
 
 /-- Source-stage output fragments. Non-ASCII HOL bytes are represented by
@@ -1072,5 +1074,98 @@ theorem holMlStringWitness_expToDisplay (e : AstHOL.Exp) :
         rw [hc]
         exact ihE
     · exact ihRest d hd
+
+/-- A single byte-string display is byte-rangeable. -/
+private theorem text_ranged (s : MlString) : DisplayExprRanged (text s) := by
+  simp only [text, DisplayExprRanged]
+  exact nameRanged_byteString s
+
+/-- Byte-range witness for `sourceToDisplayDec`: every identifier payload is a
+    byte-string and the nested declaration, type-definition and function lists
+    are ranged by the induction hypotheses. -/
+theorem holMlStringWitness_sourceToDisplayDec (d : Dec) :
+    DisplayExprRanged (sourceToDisplayDec d) := by
+  have h : DisplayExprRanged (declaration d) := by
+    induction d using declaration.induct with
+    | case1 a p e =>
+      simp only [declaration, item, DisplayExprRanged]
+      exact rangedItem₂ (by decide) (holMlStringWitness_patToDisplay p)
+        (holMlStringWitness_expToDisplay e)
+    | case2 a fs =>
+      simp only [declaration, item, DisplayExprRanged]
+      refine ⟨by decide, ?_⟩
+      intro child hc
+      refine forall_mem_functions fs (fun f _ =>
+        displayExprRanged_tuple (fun d hd => ?_)) child hc
+      rcases List.mem_cons.mp hd with rfl | hd
+      · exact text_ranged f.1
+      · rcases List.mem_cons.mp hd with rfl | hd
+        · exact text_ranged f.2.1
+        · rw [List.mem_singleton] at hd
+          rw [hd]
+          exact holMlStringWitness_expToDisplay f.2.2
+    | case3 a ts =>
+      simp only [declaration, item, DisplayExprRanged]
+      refine ⟨by decide, ?_⟩
+      intro child hc
+      obtain ⟨⟨ns, n, ctors⟩, _, rfl⟩ := List.mem_map.mp hc
+      refine displayExprRanged_tuple (fun d hd => ?_)
+      rcases List.mem_cons.mp hd with rfl | hd
+      · exact displayExprRanged_tuple
+          (forall_mem_map_display text ns (fun s _ => text_ranged s))
+      · rcases List.mem_cons.mp hd with rfl | hd
+        · exact text_ranged n
+        · rw [List.mem_singleton] at hd
+          rw [hd]
+          refine displayExprRanged_tuple (fun e he => ?_)
+          obtain ⟨⟨c, tys⟩, _, rfl⟩ := List.mem_map.mp he
+          refine displayExprRanged_tuple (fun g hg => ?_)
+          rcases List.mem_cons.mp hg with rfl | hg
+          · exact text_ranged c
+          · rw [List.mem_singleton] at hg
+            rw [hg]
+            exact displayExprRanged_tuple
+              (forall_mem_map_display astType tys
+                (fun t _ => holMlStringWitness_astTToDisplay t))
+    | case4 a ns n t =>
+      simp only [declaration, item, DisplayExprRanged]
+      refine ⟨by decide, ?_⟩
+      intro child hc
+      rcases List.mem_cons.mp hc with rfl | hc
+      · exact displayExprRanged_tuple
+          (forall_mem_map_display text ns (fun s _ => text_ranged s))
+      · rcases List.mem_cons.mp hc with rfl | hc
+        · exact text_ranged n
+        · rw [List.mem_singleton] at hc
+          rw [hc]
+          exact holMlStringWitness_astTToDisplay t
+    | case5 a n ts =>
+      simp only [declaration, item, DisplayExprRanged]
+      exact rangedItem₂ (by decide) (text_ranged n)
+        (displayExprRanged_tuple
+          (forall_mem_map_display astType ts
+            (fun t _ => holMlStringWitness_astTToDisplay t)))
+    | case6 n ds ih =>
+      simp only [declaration, item, DisplayExprRanged]
+      refine ⟨by decide, ?_⟩
+      intro child hc
+      rcases List.mem_cons.mp hc with rfl | hc
+      · exact text_ranged n
+      · rw [List.mem_singleton] at hc
+        rw [hc]
+        exact displayExprRanged_tuple (forall_mem_map_display declaration ds ih)
+    | case7 xs ys ihxs ihys =>
+      simp only [declaration, item, DisplayExprRanged]
+      refine ⟨by decide, ?_⟩
+      intro child hc
+      rcases List.mem_cons.mp hc with rfl | hc
+      · exact displayExprRanged_tuple (forall_mem_map_display declaration xs ihxs)
+      · rw [List.mem_singleton] at hc
+        rw [hc]
+        exact displayExprRanged_tuple (forall_mem_map_display declaration ys ihys)
+    | case8 n =>
+      simp only [declaration, item, DisplayExprRanged]
+      exact rangedItem₁ (by decide) (text_ranged n)
+  simpa only [sourceToDisplayDec] using h
 
 end Flapjack.Compiler.Backend.PresLang.Source
