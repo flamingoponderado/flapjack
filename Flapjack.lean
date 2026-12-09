@@ -322,6 +322,7 @@ import Flapjack.Compiler.Backend.BackendProof.SectionLabels
 import Flapjack.Compiler.Backend.BackendProof.BasicFacts
 import Flapjack.Compiler.Backend.BackendProof.ShareMemSafety
 import Flapjack.Compiler.Backend.BackendProof.SourceCompile
+import Flapjack.Compiler.Backend.BackendProof.CompileNoStubsPureCo
 import Flapjack.Compiler.Backend.DataToWord.Proofs.OptionLe
 import Flapjack.Compiler.Backend.DataToWord.Proofs.Limits
 import Flapjack.Compiler.Backend.DataToWord.Proofs.Mask

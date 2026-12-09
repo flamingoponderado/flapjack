@@ -484,3 +484,4 @@ val _ = emit_exported "oracle_monotonic_subset_inject_typed" "oracle_monotonic_s
 val _ = emit_exported "oracle_monotonic_bvi_inline_typed" "oracle_monotonic_bvi_inline";
 val _ = emit_exported "oracle_monotonic_bvi_inline_inter_typed" "oracle_monotonic_bvi_inline_inter";
 val _ = emit_exported "oracle_monotonic_handle_init_component_typed" "oracle_monotonic_handle_init_component";
+val _ = emit_exported "compile_no_stubs_wrap_pure_co_typed" "compile_no_stubs_wrap_pure_co";
