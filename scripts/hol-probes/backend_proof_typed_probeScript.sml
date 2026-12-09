@@ -472,3 +472,4 @@ val _ = emit_exported "PERM_toAList_fromAList_typed" "PERM_toAList_fromAList";
 val _ = emit_exported "semantics_prog_sing_typed" "semantics_prog_sing";
 val _ = emit_exported "to_bvi_perf_calls_typed" "to_bvi_perf_calls";
 val _ = emit_exported "to_data_perf_calls_typed" "to_data_perf_calls";
+val _ = emit_exported "compile_lab_domain_labels_typed" "compile_lab_domain_labels";

@@ -33,3 +33,4 @@ PERM_toAList_fromAList_typed=∀(p :(num # α) list). ALL_DISTINCT (MAP (FST :nu
 semantics_prog_sing_typed=∃(x :behaviour). semantics_prog (s :α semanticPrimitives$state) (env :semanticPrimitives$v sem_env) (prog :dec list) = {x}
 to_bvi_perf_calls_typed=∀(c :config) (c' :config) (prog :dec list) (p :(num # num # bvi$exp) list) (n :mlstring sptree$num_map). to_bvi c prog = (c',p,n) ⇒ (c.stack_conf.perf_calls ⇔ c'.stack_conf.perf_calls)
 to_data_perf_calls_typed=∀(c :config) (c' :config) (prog :dec list) (p :(num # num # dataLang$prog) list) (n :mlstring sptree$num_map). to_data c prog = (c',p,n) ⇒ (c.stack_conf.perf_calls ⇔ c'.stack_conf.perf_calls)
+compile_lab_domain_labels_typed=compile_lab (asm_conf :α asm_config) (c :lab_to_target$config) (prog :α sec list) = SOME ((b :word8 list),(c' :lab_to_target$config)) ⇒ (domain c'.labels :num -> bool) = IMAGE (FST :num # num -> num) (get_code_labels prog :num # num -> bool) ∪ (domain c.labels :num -> bool)
