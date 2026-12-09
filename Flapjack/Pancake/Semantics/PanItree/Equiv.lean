@@ -3,6 +3,7 @@ module
 public import Flapjack.Pancake.Semantics.PanItree.Trace
 public import Flapjack.Pancake.Semantics.PanItree.Handlers
 public import Flapjack.Pancake.Semantics.PanProps.EvalInvariant
+public import Flapjack.Pancake.Semantics.PanProps.EvaluateAddClockIoEventsMono
 public import Flapjack.Misc.LprefixLub
 public import Flapjack.Basis.Pure.MlString
 
@@ -62,6 +63,73 @@ theorem holLfiniteLappendEqNil {α : Type} {ll : HolLList α} (hfin : LFinite ll
   · intro h
     rw [h]
     exact lappendHOL_nil_2nd ll
+
+namespace PanItreeEquivSupport
+
+/-- Canonical finite-support roundtrip for the four state map fields, used by the
+    `fmap_as_finite_support` qualifier of the `evaluate`-based declaration below. -/
+theorem holFmapAsFiniteSupportWitness {width : Nat} {σ : Type} [NeZero width] :
+    (∀ (state : PanSemStateExact width σ) (h : state.FiniteSupport),
+        (PanSemStateFiniteExact.ofExact state h).toExact = state) ∧
+    (∀ state : PanSemStateFiniteExact width σ,
+        PanSemStateFiniteExact.ofExact state.toExact state.toExact_finiteSupport = state) :=
+  PanSemStateFiniteExact.holFmapAsFiniteSupportWitness
+
+end PanItreeEquivSupport
+
+/-- HOL `not_less_opt_lemma` (`pan_itreeEquivProofScript.sml:1171-1210`, marked
+    there as a candidate move to `panProps`): if the length of the observed trace
+    of every clocked run is bounded by `n`, then it is eventually constant.  The
+    proof is the HOL one: the length function is monotone (clock-increase prefix
+    monotonicity), and a monotone sequence bounded by `n` cannot strictly
+    increase `n + 1` times. -/
+@[hol "cakeml/pancake/proofs/pan_itreeEquivProofScript.sml" "not_less_opt_lemma" 1171
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem notLessOptLemma {width : Nat} {σ : Type} [NeZero width]
+    (n : Nat) (prog : ProgHOL width) (s : PanSemStateFiniteExact width σ)
+    (h : ∀ k, ¬ lessOpt n
+        (some ((PanSemStateFiniteExact.evaluateHOLFiniteState { s with clock := k }
+          prog).2.ffi.ioEvents.length))) :
+    ∃ k', ∀ k, k' ≤ k →
+      (PanSemStateFiniteExact.evaluateHOLFiniteState { s with clock := k }
+        prog).2.ffi.ioEvents.length =
+        (PanSemStateFiniteExact.evaluateHOLFiniteState { s with clock := k' }
+          prog).2.ffi.ioEvents.length := by
+  let f : Nat → Nat := fun x =>
+    (PanSemStateFiniteExact.evaluateHOLFiniteState { s with clock := x }
+      prog).2.ffi.ioEvents.length
+  have hbound : ∀ k, f k ≤ n := by
+    intro k
+    have hk := h k
+    simp only [f, lessOpt] at hk ⊢
+    omega
+  have hmono : ∀ k k', k ≤ k' → f k ≤ f k' := by
+    intro k k' hkk
+    obtain ⟨extra, rfl⟩ := Nat.exists_eq_add_of_le hkk
+    have hpre := panPropsEvaluateAddClockIoEventsMono prog { s with clock := k } extra
+    have hlen := List.IsPrefix.length_le hpre
+    simpa [f] using hlen
+  have hstab : ∃ k, ∀ k' ≥ k, f k' ≤ f k := by
+    by_contra hno
+    push Not at hno
+    choose g hg using hno
+    let seq : Nat → Nat := fun i => (g^[i]) 0
+    have hseq : ∀ i, f 0 + i ≤ f (seq i) := by
+      intro i
+      induction i with
+      | zero => simp [seq]
+      | succ i ih =>
+        have hsucc : seq (i + 1) = g (seq i) := by
+          simp [seq, Function.iterate_succ_apply']
+        rw [hsucc]
+        have hstep := (hg (seq i)).2
+        omega
+    have hbig := hseq (n + 1)
+    have hle := hbound (seq (n + 1))
+    omega
+  obtain ⟨k₀, hk₀⟩ := hstab
+  exact ⟨k₀, fun k hk => le_antisymm (hk₀ k hk) (hmono k₀ k hk)⟩
 
 /-- HOL `pan_itreePropsScript.sml:512` `trace_prefix0_eq_trace_prefix`: the trace of
     the itree evaluator on a program and its starting bstate equals the trace of the
