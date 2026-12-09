@@ -351,6 +351,14 @@ fun capture label name =
   let val tm = Parse.Term [QUOTE (strip_antiquote (statement_of name))]
   in (print (label ^ "="); print_term tm; print "\n") end;
 
+(* `Theorem name[local] = REWRITE_CONV [...] ``term``` : run the same
+   conversion and capture its derived conclusion, so the fixture records the
+   statement HOL actually proves rather than the pre-rewrite term. *)
+fun capture_conv label name conv tm =
+  (print (label ^ "=");
+   print_term (concl (conv (Parse.Term [QUOTE tm])));
+   print "\n");
+
 (* `val name = Q.prove(`stmt`, ...)` : capture the quoted statement itself. *)
 fun qprove_term_of name =
   let
@@ -455,3 +463,8 @@ val _ = emit_exported "stack_labels_ok_FST_code_labels_Section_num_typed" "stack
 val _ = emit_exported "known_option_upd_val_spt_eq_typed" "known_option_upd_val_spt_eq";
 val _ = capture "FST_SND_EQ_source_statement_typed" "FST_SND_EQ";
 val _ = capture "PERMUTE_IMP_LINV_source_statement_typed" "PERMUTE_IMP_LINV";
+val _ = emit_exported "known_compile_inc_retreive_spt_typed" "known_compile_inc_retreive_spt";
+val _ = capture "keep_progs_T_source_statement_typed" "keep_progs_T";
+val _ = capture_conv "SND_flat_to_clos_inc_compile_derived_typed" "SND_flat_to_clos_inc_compile"
+  (REWRITE_CONV [flat_to_closTheory.inc_compile_decs_def])
+  "SND (flat_to_clos$inc_compile_decs (p :flatLang$exp list))";

@@ -1,6 +1,8 @@
 module
 
 public import Flapjack.Misc.Permutes
+public import Flapjack.Compiler.Backend.Backend.Progs
+public import Flapjack.Compiler.Backend.FlatToClos.Compile
 
 @[expose] public section
 
@@ -41,5 +43,27 @@ theorem permuteImpLinv {α : Type} [Nonempty α] (f : α → α) :
   · intro hxy
     rw [hxy]
     exact (holLinvDef f (fun _ => True) (fun _ => True) hperm.1 y trivial).symm
+
+/-- Original `keep_progs_T` (`backendProofScript.sml:487`, `[local]`): keeping
+programs under a true flag is the identity. HOL's `I` is Lean's `id` and its
+`T` is `true`. -/
+@[hol "cakeml/compiler/backend/proofs/backendProofScript.sml" "keep_progs_T" 487]
+theorem keepProgs_true {α : Type} :
+    (Backend.keepProgs (α := α) true : List α → List α) = id := by
+  funext ps
+  simp [Backend.keepProgs]
+
+/-- Original `SND_flat_to_clos_inc_compile` (`backendProofScript.sml:1066`,
+`[local]`): HOL derives it by rewriting `SND (flat_to_clos_inc_compile p)`
+with `inc_compile_decs_def`, so its right side is the one-step unfolding with
+the `let` still in place; the Lean statement keeps that same equation, which
+holds definitionally. -/
+@[hol "cakeml/compiler/backend/proofs/backendProofScript.sml"
+  "SND_flat_to_clos_inc_compile" 1066]
+theorem snd_incCompileDecs {α : Type} (p : List FlatLang.Exp) :
+    (FlatToClos.incCompileDecs (α := α) p).2 =
+      (let xs := FlatToClos.compileDecs p ++
+          FlatToClos.compileDecs [.con .none none []]
+       (ClosInterp.insertInterp xs, [])).2 := rfl
 
 end Flapjack.Compiler.Backend.BackendProof

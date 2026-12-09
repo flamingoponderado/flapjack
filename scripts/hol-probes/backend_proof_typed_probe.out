@@ -26,3 +26,6 @@ stack_labels_ok_FST_code_labels_Section_num_typed=labels_ok (code :α sec list) 
 known_option_upd_val_spt_eq_typed=(IS_SOME (option_upd_val_spt (spt :val_approx sptree$num_map) (kc :clos_known$config option)) ⇔ IS_SOME kc) ∧ known_static_conf (option_upd_val_spt spt kc) = known_static_conf kc
 FST_SND_EQ_source_statement_typed=(FST (x :α # β) = (y :α) ∧ SND x = (z :β) ⇔ x = (y,z)) ∧ (SND x = z ∧ FST x = y ⇔ x = (y,z))
 PERMUTE_IMP_LINV_source_statement_typed=(f :α -> α) PERMUTES 𝕌(:α) ⇒ ∀(x :α) (y :α). y = LINV f 𝕌(:α) x ⇔ x = f y
+known_compile_inc_retreive_spt_typed=known_compile_inc (known_static_conf (kcfg1 :clos_known$config option)) (option_val_approx_spt (kcfg2 :clos_known$config option)) (p :closLang$exp list # α list) = ((spt :val_approx sptree$num_map),(p' :closLang$exp list # α list)) ∧ (IS_SOME kcfg2 ⇔ IS_SOME kcfg1) ⇒ option_val_approx_spt (option_upd_val_spt spt kcfg2) = spt
+keep_progs_T_source_statement_typed=(keep_progs T :α list -> α list) = (I :α list -> α list)
+SND_flat_to_clos_inc_compile_derived_typed=SND (inc_compile_decs (p :flatLang$exp list) :closLang$exp list # α list) = SND (let (xs :closLang$exp list) = (compile_decs p :closLang$exp list) ++ (compile_decs [(Con None (NONE :(num # num option) option) ([] :flatLang$exp list) :flatLang$exp)] :closLang$exp list) in (insert_interp xs,([] :α list)))

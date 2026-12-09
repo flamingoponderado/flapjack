@@ -43,4 +43,30 @@ theorem knownOptionUpdValSpt_eq (spt : Spt ValApprox) (kc : Option Config) :
   | none => simp [optionUpdValSpt]
   | some c => simp [optionUpdValSpt, knownStaticConf, resetInlineFactor]
 
+/-- Original `known_compile_inc_retreive_spt` (`backendProofScript.sml:2979`):
+when both configurations agree on being enabled, the retained approximations of
+the updated configuration are exactly the ones the incremental pass produced.
+HOL cases on the two options; the disabled/disabled case reads the incoming
+approximations from `known_compile_inc`, and the disabled/enabled and
+enabled/disabled cases contradict the `IS_SOME` agreement. -/
+@[hol "cakeml/compiler/backend/proofs/backendProofScript.sml"
+  "known_compile_inc_retreive_spt" 2979]
+theorem knownCompileInc_retreiveSpt {α : Type} (kcfg1 kcfg2 : Option Config)
+    (p : List Exp × List α) (spt : Spt ValApprox) (p' : List Exp × List α) :
+    (knownCompileInc (knownStaticConf kcfg1) (optionValApproxSpt kcfg2) p = (spt, p') ∧
+      Option.isSome kcfg2 = Option.isSome kcfg1) →
+    optionValApproxSpt (optionUpdValSpt spt kcfg2) = spt := by
+  rintro ⟨h, hisSome⟩
+  cases kcfg2 with
+  | none =>
+    cases kcfg1 with
+    | none =>
+      simp only [knownStaticConf, optionValApproxSpt, knownCompileInc] at h ⊢
+      exact congrArg Prod.fst h
+    | some c1 => simp at hisSome
+  | some c2 =>
+    cases kcfg1 with
+    | none => simp at hisSome
+    | some c1 => simp [optionValApproxSpt, optionUpdValSpt]
+
 end Flapjack.Compiler.Backend.ClosKnown
