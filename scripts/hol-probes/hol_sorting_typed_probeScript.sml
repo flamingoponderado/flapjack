@@ -19,3 +19,4 @@ val _ = show_thm "parts_have_prop_typed" sortingTheory.PARTs_HAVE_PROP;
 val _ = show_thm "partition_def_typed" sortingTheory.PARTITION_DEF;
 val _ = show_thm "sorts_def_typed" sortingTheory.SORTS_DEF;
 val _ = show_thm "sorted_all_distinct_typed" sortingTheory.SORTED_ALL_DISTINCT;
+val _ = show_thm "perm_all_distinct_typed" sortingTheory.PERM_ALL_DISTINCT;

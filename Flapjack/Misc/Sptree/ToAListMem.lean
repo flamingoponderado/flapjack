@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Misc.Sptree.ToAList
 public import Flapjack.FiniteMap.AlistExact.Lookup
+public import Mathlib.Data.List.Nodup
 
 @[expose] public section
 
@@ -481,5 +482,36 @@ theorem alookup_sptToSortedAList {α : Type} (i : Nat) (spt : Spt α) :
   | some val =>
     have hmem : (i, val) ∈ sptToSortedAList spt := (mem_sptToSortedAList spt val i).mpr h
     exact holALookup_of_distinct_member _ i val ⟨sptAllDistinctMapFstToSortedAList spt, hmem⟩
+/-- Exact HOL `PERM_ALL_DISTINCT` (`HOL/src/sort/sortingScript.sml:1004`):
+two lists with distinct elements and the same members are permutations. The
+three-conjunct HOL premise is split into three Lean hypotheses. It lives here
+rather than in `Flapjack/Misc/Sorting.lean` because its `List.count` proof
+needs `Mathlib.Data.List.Nodup`, whose simp lemmas would slow the existing
+`instSelect_labPres` proof downstream. -/
+@[hol "HOL/src/sort/sortingScript.sml" "PERM_ALL_DISTINCT"]
+theorem holPerm_of_nodup {α : Type} (l1 l2 : List α)
+    (h1 : l1.Nodup) (h2 : l2.Nodup) (hx : ∀ x, x ∈ l1 ↔ x ∈ l2) :
+    holPerm l1 l2 := by
+  classical
+  rw [holPerm_iff, List.perm_iff_count]
+  intro a
+  by_cases ha : a ∈ l1
+  · have ha2 : a ∈ l2 := (hx a).mp ha
+    rw [List.count_eq_one_of_mem h1 ha, List.count_eq_one_of_mem h2 ha2]
+  · have ha2 : a ∉ l2 := fun h => ha ((hx a).mpr h)
+    rw [List.count_eq_zero_of_not_mem ha, List.count_eq_zero_of_not_mem ha2]
+
+/-- Original `PERM_toAList_toSortedAList` (`sptreeScript.sml:2774`): the
+pre-order enumeration and the key-sorted enumeration of a tree are
+permutations, by `PERM_ALL_DISTINCT`. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "PERM_toAList_toSortedAList"]
+theorem holPerm_toAList_toSortedAList {α : Type} (t : Spt α) :
+    holPerm (sptToAList t) (sptToSortedAList t) := by
+  refine holPerm_of_nodup _ _ ?_ ?_ ?_
+  · exact List.Nodup.of_map Prod.fst (sptAllDistinctMapFstToAList t)
+  · exact List.Nodup.of_map Prod.fst (sptAllDistinctMapFstToSortedAList t)
+  · intro x
+    obtain ⟨k, v⟩ := x
+    rw [sptMemToAList, mem_sptToSortedAList]
 
 end Flapjack

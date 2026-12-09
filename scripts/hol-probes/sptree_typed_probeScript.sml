@@ -244,6 +244,7 @@ val _ = emit "MEM_toSortedAList_typed" "MEM_toSortedAList";
 val _ = emit "ALOOKUP_toAList_typed" "ALOOKUP_toAList";
 val _ = emit "SORTED_toSortedAList_typed" "SORTED_toSortedAList";
 val _ = emit "ALOOKUP_toSortedAList_typed" "ALOOKUP_toSortedAList";
+val _ = emit "PERM_toAList_toSortedAList_typed" "PERM_toAList_toSortedAList";
 val _ = emit "toSortedAList_fromList_typed" "toSortedAList_fromList";
 
 val _ = OS.Process.exit OS.Process.success;

@@ -5033,7 +5033,7 @@ run_probe hol_mergesort_probeScript.sml hol_mergesort_probe.out \
 
 run_probe hol_sorting_typed_probeScript.sml hol_sorting_typed_probe.out \
   perm_def_typed sorted_def_typed sorted_eq_typed sorted_tl_typed part_def_typed parts_have_prop_typed partition_def_typed sorts_def_typed \
-  sorted_all_distinct_typed \
+  sorted_all_distinct_typed perm_all_distinct_typed \
   "$repo_dir/HOL/src/sort/sortingScript.sml" "$cake_dir/compiler/backend/reg_alloc"
 run_probe hol_list_typed_probeScript.sml hol_list_typed_probe.out \
   hd_typed last_def_typed last_cons_typed el_def_typed every2_lupdate_same_typed list_size_thm_typed ohd_def_typed MEM_ZIP_typed FRONT_DEF_typed \
@@ -11958,6 +11958,7 @@ run_probe sptree_typed_probeScript.sml sptree_typed_probe.out \
   gather_inclist_offsets_MAP_I_typed bit_cases_typed spts_to_alist_aux_MEM_typed MEM_spts_to_alist_typed \
   spts_to_alist_aux_SORTED_typed SORTED_spts_to_alist_typed \
   MEM_toSortedAList_typed ALOOKUP_toAList_typed SORTED_toSortedAList_typed ALOOKUP_toSortedAList_typed \
+  PERM_toAList_toSortedAList_typed \
   toSortedAList_fromList_typed \
   "$hol_dir/src/finite_maps/sptreeScript.sml" \
   "$hol_dir/src/finite_maps"

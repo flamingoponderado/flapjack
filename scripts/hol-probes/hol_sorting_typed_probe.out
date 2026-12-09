@@ -7,3 +7,4 @@ parts_have_prop_typed=∀(P :α -> bool) (L :α list) (A :α list) (B :α list) 
 partition_def_typed=∀(P :α -> bool) (l :α list). PARTITION P l = PART P l ([] :α list) ([] :α list)
 sorts_def_typed=∀(f :(α -> α -> bool) -> α list -> α list) (R :α -> α -> bool). SORTS f R ⇔ ∀(l :α list). PERM l (f R l) ∧ SORTED R (f R l)
 sorted_all_distinct_typed=irreflexive (R :α -> α -> bool) ∧ transitive R ⇒ ∀(ls :α list). SORTED R ls ⇒ ALL_DISTINCT ls
+perm_all_distinct_typed=∀(l1 :α list) (l2 :α list). ALL_DISTINCT l1 ∧ ALL_DISTINCT l2 ∧ (∀(x :α). MEM x l1 ⇔ MEM x l2) ⇒ PERM l1 l2
