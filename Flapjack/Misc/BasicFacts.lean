@@ -2,6 +2,7 @@ module
 
 public import Flapjack.HolRef
 public import Flapjack.Misc.ListEl
+public import Flapjack.Misc.RichList
 public import Flapjack.Misc.Relation
 public import Flapjack.FiniteMap.AlistExact.Lookup
 public import Mathlib.Data.Set.Basic
@@ -9,6 +10,7 @@ public import Mathlib.Data.Set.Lattice
 public import Mathlib.Data.List.Basic
 public import Mathlib.Data.List.Forall2
 public import Mathlib.Data.List.Induction
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
 
 @[expose] public section
 
@@ -1132,6 +1134,40 @@ theorem sum_range_double (n : Nat) : 2 * (List.range n).sum = n * (n - 1) := by
 theorem sum_range {n : Nat} : (List.range n).sum = n * (n - 1) / 2 := by
   have h := sum_range_double n
   omega
+
+/-- Flapjack infrastructure: HOL `COUNT_LIST` builds the same list as
+`List.range`. -/
+private theorem countList_eq_range : ∀ n : Nat, countList n = List.range n
+  | 0 => rfl
+  | n + 1 => by
+    rw [countList, List.range_succ_eq_map, countList_eq_range n]
+
+/-- Original `SUM_MAP_COUNT_LIST` (`miscScript.sml:2074`): the sum of
+`0..n-1` shifted by `k` is `n * (2k + n - 1) / 2`. HOL's `COUNT_LIST` is
+`countList` (the same list as `List.range`), `SUM` is `List.sum` and `$+ k` is
+`fun x => x + k`. -/
+@[hol "cakeml/misc/miscScript.sml" "SUM_MAP_COUNT_LIST"]
+theorem sum_map_countList (n k : Nat) :
+    ((countList n).map (fun x => x + k)).sum = n * (2 * k + n - 1) / 2 := by
+  rw [countList_eq_range]
+  have h1 : ((List.range n).map (fun x => x + k)).sum = (List.range n).sum + n * k := by
+    rw [List.sum_map_add]
+    simp [List.sum_replicate, List.length_range]
+  rw [h1]
+  rcases n with _ | m
+  · simp
+  · have hd := sum_range_double (m + 1)
+    have hd' : 2 * (List.range (m + 1)).sum = (m + 1) * m := by
+      rw [hd]
+      have h : m + 1 - 1 = m := by omega
+      rw [h]
+    have hsub : 2 * k + (m + 1) - 1 = 2 * k + m := by omega
+    rw [hsub]
+    have h2 : 2 * ((List.range (m + 1)).sum + (m + 1) * k) = (m + 1) * (2 * k + m) := by
+      rw [Nat.mul_add, hd', Nat.mul_add (m + 1) (2 * k) m]
+      simp only [Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm, Nat.add_comm]
+    rw [← h2]
+    rw [Nat.mul_div_cancel_left _ (by omega)]
 
 /-- Original `insert_atI_app`: writing a longer overwrite is writing the second
 part after the first. -/

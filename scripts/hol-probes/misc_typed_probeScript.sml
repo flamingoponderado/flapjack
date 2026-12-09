@@ -499,3 +499,4 @@ fun capture label name =
   (print (label ^ "="); print_term (statement_of name); print "\n");
 
 val _ = capture "FRONT_COUNT_IMP_source_statement_typed" "FRONT_COUNT_IMP";
+val _ = emit "SUM_MAP_COUNT_LIST_typed" "SUM_MAP_COUNT_LIST";
