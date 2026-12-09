@@ -570,4 +570,307 @@ theorem gatherInclistOffsets_map_snd {α : Type} (xs : List (Nat × α)) :
     obtain ⟨inc, x⟩ := head
     simp [gatherInclistOffsets, ih, List.map_map, Function.comp_def]
 
+/-- Lean rendering of the `[local]` HOL overload `inclist_stable`
+(`sptreeScript.sml:2470`): the gathered pending list with its `LN` entries
+removed. HOL declares it with `Overload`, so it has no source declaration to
+tag, and the two `[local]` theorems that use it are ported below. -/
+def inclistStable {α : Type} (xs : List (Nat × Spt α)) : List (Nat × Spt α) :=
+  (gatherInclistOffsets xs).filter (fun p => Bool.not (sptIsEmpty p.2))
+
+@[simp] theorem inclistStable_nil {α : Type} :
+    inclistStable ([] : List (Nat × Spt α)) = [] := by
+  unfold inclistStable
+  rw [show gatherInclistOffsets ([] : List (Nat × Spt α)) = [] from rfl]
+  rw [List.filter_nil]
+
+/-- Gathering distributes over append, and the filtered `LN` entries of the
+second list inherit the first list's key sum, exactly as
+`gather_inclist_offsets_append` does. -/
+theorem inclistStable_append {α : Type} (xs ys : List (Nat × Spt α)) :
+    inclistStable (xs ++ ys) =
+      inclistStable xs ++
+        (inclistStable ys).map (fun p => ((xs.map Prod.fst).sum + p.1, p.2)) := by
+  have hpred : (fun p : Nat × Spt α => Bool.not (sptIsEmpty p.2)) ∘
+      (fun p : Nat × Spt α => ((xs.map Prod.fst).sum + p.1, p.2)) =
+      (fun p : Nat × Spt α => Bool.not (sptIsEmpty p.2)) := by
+    funext p
+    rfl
+  unfold inclistStable
+  rw [gatherInclistOffsets_append]
+  rw [List.filter_append]
+  rw [List.filter_map]
+  rw [hpred]
+
+/-- A single pending entry gathers to offset `0`, and the `LN` case is dropped. -/
+theorem inclistStable_single {α : Type} (j : Nat) (spt : Spt α) :
+    inclistStable [(j, spt)] = if sptIsEmpty spt then [] else [(0, spt)] := by
+  unfold inclistStable
+  rw [show gatherInclistOffsets [(j, spt)] = [(0, spt)] from rfl]
+  rw [List.filter_cons]
+  rw [List.filter_nil]
+  cases sptIsEmpty spt with
+  | true => simp
+  | false => simp
+
+/-- An `LN` head is dropped, and its key shifts the gathered offsets of the
+tail. -/
+theorem inclistStable_cons_ln {α : Type} (j : Nat) (ys : List (Nat × Spt α)) :
+    inclistStable ((j, .ln) :: ys) =
+      (inclistStable ys).map (fun p => (j + p.1, p.2)) := by
+  have hpred : (fun p : Nat × Spt α => Bool.not (sptIsEmpty p.2)) ∘
+      (fun p : Nat × Spt α => (j + p.1, p.2)) =
+      (fun p : Nat × Spt α => Bool.not (sptIsEmpty p.2)) := by
+    funext p
+    rfl
+  unfold inclistStable
+  rw [show gatherInclistOffsets ((j, .ln) :: ys) =
+      (0, .ln) :: (gatherInclistOffsets ys).map (fun p => (j + p.1, p.2)) from rfl]
+  rw [List.filter_cons]
+  simp only [sptIsEmpty_ln, Bool.not_true, Bool.false_eq_true, if_false]
+  rw [List.filter_map]
+  rw [hpred]
+
+/-- A non-empty pending entry survives the stable gather at offset `0`, and its
+key shifts the following entries. Lean-only companion of
+`inclistStable_cons_ln`. -/
+theorem inclistStable_cons {α : Type} (j : Nat) (spt : Spt α) (ys : List (Nat × Spt α))
+    (h : sptIsEmpty spt = false) :
+    inclistStable ((j, spt) :: ys) =
+      (0, spt) :: (inclistStable ys).map (fun p => (j + p.1, p.2)) := by
+  have h1 : inclistStable ((j, spt) :: ys) =
+      inclistStable [(j, spt)] ++ (inclistStable ys).map
+        (fun p => ((([(j, spt)] : List (Nat × Spt α)).map Prod.fst).sum + p.1, p.2)) :=
+    inclistStable_append (α := α) [(j, spt)] ys
+  rw [h1]
+  rw [inclistStable_single]
+  simp only [h, Bool.false_eq_true, if_false]
+  have hs : ((([(j, spt)] : List (Nat × Spt α)).map Prod.fst).sum) = j := rfl
+  rw [hs]
+  rfl
+
+/-- `inclist_stable` of a single entry does not depend on that entry's key. -/
+theorem inclistStable_single_key {α : Type} (i j : Nat) (spt : Spt α) :
+    inclistStable [(i, spt)] = inclistStable [(j, spt)] := by
+  rw [inclistStable_single i spt]
+  rw [inclistStable_single j spt]
+
+/-- Original `[local]` `gather_add_pause` (`sptreeScript.sml:2472-2479`):
+    pausing an empty pending list does not change its stable form. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "gather_add_pause"]
+theorem inclistStable_addPause_reverse {α : Type} (j : Nat) (xs : List (Nat × Spt α)) :
+    inclistStable (sptsToAListAddPause j xs).reverse = inclistStable xs.reverse := by
+  cases xs with
+  | nil =>
+    simp [sptsToAListAddPause, inclistStable_single]
+  | cons head tail =>
+    obtain ⟨i, spt⟩ := head
+    simp only [sptsToAListAddPause, List.reverse_cons]
+    rw [inclistStable_append]
+    rw [inclistStable_append]
+    rw [inclistStable_single_key (i + j) i spt]
+
+/-- Inserting an `LN` entry whose key equals the offset increase of the
+    preceding entry keeps the stable form. -/
+theorem inclistStable_append_shift_ln {α : Type} (a : List (Nat × Spt α)) (i j : Nat)
+    (spt : Spt α) (b : List (Nat × Spt α)) :
+    inclistStable (a ++ [(i, spt)] ++ (j, .ln) :: b) =
+      inclistStable (a ++ [(i + j, spt)] ++ b) := by
+  have h : inclistStable ([(i, spt)] ++ (j, .ln) :: b) =
+      inclistStable ([(i + j, spt)] ++ b) := by
+    have h1 : inclistStable ([(i, spt)] ++ (j, .ln) :: b) =
+        inclistStable [(i, spt)] ++ (inclistStable ((j, .ln) :: b)).map
+          (fun p => ((([(i, spt)] : List (Nat × Spt α)).map Prod.fst).sum + p.1, p.2)) :=
+      inclistStable_append _ _
+    have h2 : inclistStable ([(i + j, spt)] ++ b) =
+        inclistStable [(i + j, spt)] ++ (inclistStable b).map
+          (fun p => ((([(i + j, spt)] : List (Nat × Spt α)).map Prod.fst).sum + p.1, p.2)) :=
+      inclistStable_append _ _
+    rw [h1]
+    rw [h2]
+    rw [inclistStable_single_key i (i + j) spt]
+    rw [inclistStable_cons_ln]
+    have hs1 : ((([(i, spt)] : List (Nat × Spt α)).map Prod.fst).sum) = i := rfl
+    have hs2 : ((([(i + j, spt)] : List (Nat × Spt α)).map Prod.fst).sum) = i + j := rfl
+    rw [hs1]
+    rw [hs2]
+    rw [List.map_map]
+    have hfun : (fun p : Nat × Spt α => (i + p.1, p.2)) ∘
+        (fun p : Nat × Spt α => (j + p.1, p.2)) =
+        (fun p : Nat × Spt α => (i + j + p.1, p.2)) := by
+      funext p
+      simp only [Function.comp_def, Prod.mk.injEq, and_true]
+      omega
+    rw [hfun]
+  rw [List.append_assoc]
+  rw [List.append_assoc]
+  have h1 : inclistStable (a ++ ([(i, spt)] ++ (j, .ln) :: b)) =
+      inclistStable a ++ (inclistStable ([(i, spt)] ++ (j, .ln) :: b)).map
+        (fun p => ((a.map Prod.fst).sum + p.1, p.2)) :=
+    inclistStable_append a _
+  have h2 : inclistStable (a ++ ([(i + j, spt)] ++ b)) =
+      inclistStable a ++ (inclistStable ([(i + j, spt)] ++ b)).map
+        (fun p => ((a.map Prod.fst).sum + p.1, p.2)) :=
+    inclistStable_append a _
+  rw [h1]
+  rw [h2]
+  rw [h]
+
+/-- Pausing the head of a pending list keeps the stable form when the head is
+    followed by an `LN` entry whose key is the pause amount. -/
+theorem inclistStable_addPause_cons_ln {α : Type} (j : Nat)
+    (accRight b : List (Nat × Spt α)) :
+    inclistStable (accRight.reverse ++ (j, .ln) :: b) =
+      inclistStable ((sptsToAListAddPause j accRight).reverse ++ b) := by
+  cases accRight with
+  | nil =>
+    simp [sptsToAListAddPause]
+  | cons head rest =>
+    obtain ⟨i, spt⟩ := head
+    simp only [sptsToAListAddPause, List.reverse_cons]
+    exact inclistStable_append_shift_ln rest.reverse i j spt b
+
+/-- Original `spts_to_alist_aux_properties` (`sptreeScript.sml:2481`): the
+five-conjunct invariant of the `spts_to_alist_aux` walk: the returned offset is
+the start offset plus the pending key sum, the pending list keeps the total key
+sum, its stable form is the `inclist_stable` of the right/left children lists,
+the centre accumulator is the reversed flattening of the stable pending list,
+and the repeat flag records whether any subtree was non-empty. HOL proves it by
+`ho_match_mp_tac spts_to_alist_aux_ind` in 42 lines, while the Lean proof is about
+140 (3.3x) because the `inclist_stable` rewrites need explicit
+`inclistStable_append` splits and `Nat`-offset arithmetic instead of HOL's
+`simp`-driven rewriting. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "spts_to_alist_aux_properties"]
+theorem sptsToAListAux_properties {α : Type} (i : Nat) (xs : List (Nat × Spt α))
+    (accCent : List (Nat × α)) (accRight accLeft : List (Nat × Spt α))
+    (repeatFlag : Bool) (j : Nat) (ys : List (Nat × Spt α)) (acc2 : List (Nat × α))
+    (repeat2 : Bool)
+    (h : sptsToAListAux i xs accCent accRight accLeft repeatFlag = (j, ys, acc2, repeat2)) :
+    j = i + (xs.map Prod.fst).sum ∧
+    (ys.map Prod.fst).sum = ((accRight ++ accLeft ++ xs ++ xs).map Prod.fst).sum ∧
+    inclistStable ys = inclistStable (accRight.reverse ++
+        xs.map (fun p => (p.1, sptRight p.2)) ++ accLeft.reverse ++
+        xs.map (fun p => (p.1, sptLeft p.2))) ∧
+    acc2 = ((inclistStable xs).map (fun p => match sptCenter p.2 with
+      | none => [] | some v => [(i + p.1, v)])).flatten.reverse ++ accCent ∧
+    repeat2 = (repeatFlag || !(inclistStable xs).isEmpty) := by
+  induction xs generalizing i accCent accRight accLeft repeatFlag j ys acc2 repeat2 with
+  | nil =>
+    simp only [sptsToAListAux, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl, rfl, rfl⟩ := h
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩
+    · simp
+    · simp [List.map_append, List.sum_append, List.map_reverse, List.sum_reverse]
+    · simp [inclistStable_append]
+    · simp
+    · simp
+  | cons head tail ih =>
+    obtain ⟨j0, spt⟩ := head
+    simp only [sptsToAListAux] at h
+    cases hs : sptIsEmpty spt
+    case true =>
+      simp only [hs, if_true] at h
+      obtain ⟨h1, h2, h3, h4, h5⟩ :=
+        ih (i + j0) accCent (sptsToAListAddPause j0 accRight)
+          (sptsToAListAddPause j0 accLeft) repeatFlag j ys acc2 repeat2 h
+      have hspt : spt = .ln := sptIsEmpty_eq_true hs
+      subst spt
+      refine ⟨?_, ?_, ?_, ?_, ?_⟩
+      · simp only [List.map_cons, List.sum_cons] at h1 ⊢
+        omega
+      · simp only [List.map_append, List.map_cons, List.sum_append, List.sum_cons] at h2 ⊢
+        rw [sptsToAListAddPause_sum] at h2
+        rw [sptsToAListAddPause_sum] at h2
+        omega
+      · rw [h3]
+        simp only [List.map_cons, sptRight_ln, sptLeft_ln]
+        simp [inclistStable_append, inclistStable_cons_ln, inclistStable_addPause_reverse,
+          sptsToAListAddPause_sum, List.map_append, List.map_reverse, List.sum_reverse,
+          List.map_map, Function.comp_def, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]
+      · rw [h4]
+        rw [inclistStable_cons_ln]
+        rw [List.map_map]
+        have hfun : ((fun p : Nat × Spt α => match sptCenter p.2 with
+              | none => [] | some v => [(i + p.1, v)]) ∘
+            (fun p : Nat × Spt α => (j0 + p.1, p.2))) =
+            (fun p : Nat × Spt α => match sptCenter p.2 with
+              | none => [] | some v => [(i + j0 + p.1, v)]) := by
+          funext p
+          obtain ⟨k, s⟩ := p
+          simp only [Function.comp_def]
+          cases sptCenter s with
+          | none => rfl
+          | some v => simp only [Nat.add_assoc]
+        rw [hfun]
+      · rw [h5]
+        rw [inclistStable_cons_ln]
+        simp
+    case false =>
+      simp only [hs, Bool.false_eq_true, if_false] at h
+      cases hc : sptCenter spt
+      case none =>
+        simp only [hc] at h
+        obtain ⟨h1, h2, h3, h4, h5⟩ :=
+          ih (i + j0) accCent ((j0, sptRight spt) :: accRight)
+            ((j0, sptLeft spt) :: accLeft) true j ys acc2 repeat2 h
+        refine ⟨?_, ?_, ?_, ?_, ?_⟩
+        · simp only [List.map_cons, List.sum_cons] at h1 ⊢
+          omega
+        · simp only [List.map_append, List.map_cons, List.sum_append, List.sum_cons] at h2 ⊢
+          omega
+        · rw [h3]
+          simp only [List.reverse_cons, List.append_assoc]
+          rfl
+        · rw [h4]
+          rw [inclistStable_cons (α := α) j0 spt tail hs]
+          simp only [hc, List.map_cons, List.flatten_cons, List.map_map, List.nil_append]
+          have hfun : ((fun p : Nat × Spt α => match sptCenter p.2 with
+                | none => [] | some v => [(i + p.1, v)]) ∘
+              (fun p : Nat × Spt α => (j0 + p.1, p.2))) =
+              (fun p : Nat × Spt α => match sptCenter p.2 with
+                | none => [] | some v => [(i + j0 + p.1, v)]) := by
+            funext p
+            obtain ⟨k, s⟩ := p
+            simp only [Function.comp_def]
+            cases sptCenter s with
+            | none => rfl
+            | some v => simp only [Nat.add_assoc]
+          rw [hfun]
+        · rw [h5]
+          rw [inclistStable_cons (α := α) j0 spt tail hs]
+          simp
+      case some c =>
+        simp only [hc] at h
+        obtain ⟨h1, h2, h3, h4, h5⟩ :=
+          ih (i + j0) ([(i, c)] ++ accCent) ((j0, sptRight spt) :: accRight)
+            ((j0, sptLeft spt) :: accLeft) true j ys acc2 repeat2 h
+        refine ⟨?_, ?_, ?_, ?_, ?_⟩
+        · simp only [List.map_cons, List.sum_cons] at h1 ⊢
+          omega
+        · simp only [List.map_append, List.map_cons, List.sum_append, List.sum_cons] at h2 ⊢
+          omega
+        · rw [h3]
+          simp only [List.reverse_cons, List.append_assoc]
+          rfl
+        · rw [h4]
+          rw [inclistStable_cons (α := α) j0 spt tail hs]
+          simp only [hc, List.map_cons, List.flatten_cons, List.map_map]
+          have hfun : ((fun p : Nat × Spt α => match sptCenter p.2 with
+                | none => [] | some v => [(i + p.1, v)]) ∘
+              (fun p : Nat × Spt α => (j0 + p.1, p.2))) =
+              (fun p : Nat × Spt α => match sptCenter p.2 with
+                | none => [] | some v => [(i + j0 + p.1, v)]) := by
+            funext p
+            obtain ⟨k, s⟩ := p
+            simp only [Function.comp_def]
+            cases sptCenter s with
+            | none => rfl
+            | some v => simp only [Nat.add_assoc]
+          rw [hfun]
+          simp only [List.reverse_append, List.reverse_cons, List.reverse_nil,
+            List.nil_append, Nat.add_zero, List.append_assoc]
+        · rw [h5]
+          rw [inclistStable_cons (α := α) j0 spt tail hs]
+          simp
+
+
 end Flapjack

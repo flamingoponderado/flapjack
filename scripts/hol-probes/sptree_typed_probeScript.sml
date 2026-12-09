@@ -171,4 +171,17 @@ val _ = print_term (Parse.Term `!j (q :(num # 'a spt) list).
   SUM (MAP FST (spts_to_alist_add_pause j q)) = j + SUM (MAP FST q)`);
 val _ = print "\n";
 
+(* `inclist_stable` is a `[local]` Overload, so it is not exported either;
+   reinstall it from its source definition before replaying `gather_add_pause`. *)
+val _ = overload_on ("inclist_stable",
+  ``\xs :(num # 'a spt) list.
+      FILTER ((~) o isEmpty o SND) (gather_inclist_offsets xs)``);
+val _ = print "gather_add_pause_typed=";
+val _ = print_term (Parse.Term `!j (xs :(num # 'a spt) list).
+  inclist_stable (REVERSE (spts_to_alist_add_pause j xs)) =
+  inclist_stable (REVERSE xs)`);
+val _ = print "\n";
+
+val _ = emit "spts_to_alist_aux_properties_typed" "spts_to_alist_aux_properties";
+
 val _ = OS.Process.exit OS.Process.success;
