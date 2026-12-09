@@ -469,3 +469,4 @@ val _ = capture_conv "SND_flat_to_clos_inc_compile_derived_typed" "SND_flat_to_c
   (REWRITE_CONV [flat_to_closTheory.inc_compile_decs_def])
   "SND (flat_to_clos$inc_compile_decs (p :flatLang$exp list))";
 val _ = emit_exported "PERM_toAList_fromAList_typed" "PERM_toAList_fromAList";
+val _ = emit_exported "semantics_prog_sing_typed" "semantics_prog_sing";
