@@ -32,6 +32,26 @@ theorem oracleMonotonic_subset {α β γ : Type} (small large : Set α)
   · intro i x y hx hy
     exact ordered.2 i x y (subsets.1 hx) (subsets.2 i hy)
 
+/-- Exact HOL `oracle_monotonic_subset_inject`
+    (`backendProofScript.sml:1791`): an injective map `g` carries monotonicity
+    backwards from the image.  HOL's three premises are one conjunction, and the
+    oracle-entry types of `co` and `co'` are independent (`δ` and `γ`). -/
+@[hol "cakeml/compiler/backend/proofs/backendProofScript.sml" "oracle_monotonic_subset_inject"]
+theorem oracleMonotonic_subsetInject {α β γ δ : Type} (g : α → β)
+    (R : β → β → Prop) (R' : α → α → Prop) (init' : Set α) (init : Set β)
+    (f' : γ → Set α) (co' : Nat → γ) (f : δ → Set β) (co : Nat → δ)
+    (h : (∀ x y, R (g x) (g y) → R' x y) ∧ g '' init' ⊆ init ∧
+      ∀ n, g '' (f' (co' n)) ⊆ f (co n))
+    (ordered : oracleMonotonic f R init co) :
+    oracleMonotonic f' R' init' co' := by
+  obtain ⟨h1, h2, h3⟩ := h
+  obtain ⟨hm1, hm2⟩ := ordered
+  constructor
+  · intro i j x y lt hx hy
+    exact h1 _ _ (hm1 i j _ _ lt (h3 i ⟨x, hx, rfl⟩) (h3 j ⟨y, hy, rfl⟩))
+  · intro i x y hx hy
+    exact h1 _ _ (hm2 i _ _ (h2 ⟨x, hx, rfl⟩) (h3 i ⟨y, hy, rfl⟩))
+
 /-- Exact HOL `oracle_monotonic_shift_subset` (`backendPropsScript.sml:130`):
     shifting both the initial set and every observed set by a fixed offset
     preserves monotonicity, with HOL's single conjunction premise and its

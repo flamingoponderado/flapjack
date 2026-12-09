@@ -60,7 +60,7 @@
     {"bytes": 2640, "out": "backend_oracle_monotonic_probe.out", "rows": 11, "sha256": "aadd5137ddce5db977a863e7d7754b31818d5f5fbe636241cc017e2b841516f2"},
     {"bytes": 1473, "out": "backend_prim_src_config_probe.out", "rows": 2, "sha256": "1e78745de866afe3264b1e17e50c62edaf1ffe1c43ff32065e788be256beea2d"},
     {"bytes": 2156, "out": "backend_proof_pipeline_typed_probe.out", "rows": 7, "sha256": "9ead3eac3c750bcb9735a3ff55d9e069f4a394d75fc19153542bc6127ab42964"},
-    {"bytes": 11100, "out": "backend_proof_typed_probe.out", "rows": 43, "sha256": "8ed1acf2d31c1df54ea95ae9f814267581eee6a443a795df33aa4e65f41d34ac"},
+    {"bytes": 11502, "out": "backend_proof_typed_probe.out", "rows": 44, "sha256": "b678f7401d88c58bc9f9d7c262f12b98c421053655c930e7c7b8efb0eefe2ee2"},
     {"bytes": 1504, "out": "backend_props_option_max_probe.out", "rows": 9, "sha256": "ce88d95623849789e5e6d60cebe928bd06aa433764efcdccbba9f3de1eee13ac"},
     {"bytes": 7202, "out": "backend_props_state_oracle_probe.out", "rows": 22, "sha256": "67271289f4e771e5ec1241c63bc0e9ca5e3bbdd733bacf7c089d8676b5a3b0ef"},
     {"bytes": 9465, "out": "backend_props_typed_probe.out", "rows": 47, "sha256": "85d1323a92ff5f6d9423c8f7b0a60614bffbe80dd6b1ca889be9a5baa826cf7b"},
