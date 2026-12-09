@@ -533,4 +533,41 @@ list by the `spts_to_alist` walk starting from address 1. -/
 def sptToSortedAList {α : Type} (spt : Spt α) : List (Nat × α) :=
   sptsToAList 0 [(1, spt)] []
 
+/-! ## `gather_inclist_offsets`: pending-list offsets -/
+
+/-- Original `gather_inclist_offsets_def`: prefix every pending entry's offset
+with the accumulated one, resetting the head to `0`. HOL's `(+) inc ## I` is
+`fun p => (inc + p.1, p.2)`. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "gather_inclist_offsets_def"]
+def gatherInclistOffsets {α : Type} : List (Nat × α) → List (Nat × α)
+  | [] => []
+  | (inc, x) :: xs =>
+      (0, x) :: (gatherInclistOffsets xs).map (fun p => (inc + p.1, p.2))
+
+/-- Original `gather_inclist_offsets_append`: gathering a concatenation adds the
+first list's key sum to every offset of the second. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "gather_inclist_offsets_append"]
+theorem gatherInclistOffsets_append {α : Type} (xs ys : List (Nat × α)) :
+    gatherInclistOffsets (xs ++ ys) =
+      gatherInclistOffsets xs ++
+        (gatherInclistOffsets ys).map
+          (fun p => ((xs.map Prod.fst).sum + p.1, p.2)) := by
+  induction xs with
+  | nil => simp [gatherInclistOffsets]
+  | cons head tail ih =>
+    obtain ⟨inc, x⟩ := head
+    simp [gatherInclistOffsets, ih, List.map_append, List.map_map, Function.comp_def,
+      Nat.add_assoc]
+
+/-- Original `MAP_SND_gather_inclist_offsets`: gathering offsets leaves the
+payload order unchanged. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "MAP_SND_gather_inclist_offsets"]
+theorem gatherInclistOffsets_map_snd {α : Type} (xs : List (Nat × α)) :
+    (gatherInclistOffsets xs).map Prod.snd = xs.map Prod.snd := by
+  induction xs with
+  | nil => rfl
+  | cons head tail ih =>
+    obtain ⟨inc, x⟩ := head
+    simp [gatherInclistOffsets, ih, List.map_map, Function.comp_def]
+
 end Flapjack

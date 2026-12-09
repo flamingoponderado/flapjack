@@ -159,6 +159,9 @@ val _ = emit "spts_to_alist_aux_def_typed" "spts_to_alist_aux_def";
 val _ = emit "spts_to_alist_aux_size_typed" "spts_to_alist_aux_size";
 val _ = emit "spts_to_alist_def_typed" "spts_to_alist_def";
 val _ = emit "toSortedAList_def_typed" "toSortedAList_def";
+val _ = emit "gather_inclist_offsets_def_typed" "gather_inclist_offsets_def";
+val _ = emit "gather_inclist_offsets_append_typed" "gather_inclist_offsets_append";
+val _ = emit "MAP_SND_gather_inclist_offsets_typed" "MAP_SND_gather_inclist_offsets";
 
 (* `SUM_add_pause` is a `[local]` theorem, so it is not exported by the theory
    database; replay its source statement instead. *)
