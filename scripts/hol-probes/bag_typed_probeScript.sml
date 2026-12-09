@@ -30,6 +30,8 @@ val _ = show_thm "BAG_DISJOINT_def_typed=" bagTheory.BAG_DISJOINT;
 val _ = show_thm "BAG_ALL_DISTINCT_BAG_UNION_typed=" bagTheory.BAG_ALL_DISTINCT_BAG_UNION;
 val _ = show_thm "BAG_DISJOINT_SYM_typed=" bagTheory.BAG_DISJOINT_SYM;
 val _ = show_thm "BAG_DISJOINT_FOLDR_BAG_UNION_typed=" bagTheory.BAG_DISJOINT_FOLDR_BAG_UNION;
+val _ = show_thm "BAG_DISJOINT_BAG_IN_typed=" bagTheory.BAG_DISJOINT_BAG_IN;
+val _ = show_thm "BAG_DISJOINT_BAG_UNION_typed=" bagTheory.BAG_DISJOINT_BAG_UNION;
 val _ = show_thm "BAG_IMAGE_DEF_typed=" bagTheory.BAG_IMAGE_DEF;
 val _ = show_thm "BAG_FILTER_DEF_typed=" bagTheory.BAG_FILTER_DEF;
 val _ = show_thm "BAG_CARD_typed=" bagTheory.BAG_CARD;

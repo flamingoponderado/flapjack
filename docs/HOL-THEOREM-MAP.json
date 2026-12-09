@@ -139595,6 +139595,24 @@
 },
 {
   "hol_path": "HOL/src/bag/bagScript.sml",
+  "hol_name": "BAG_DISJOINT_BAG_IN",
+  "hol_line": 1216,
+  "lean_path": "Flapjack/Misc/Bag.lean",
+  "lean_name": "bagDisjoint_bagIn",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against BAG_DISJOINT_BAG_IN_typed: ∀(b1 b2 :α -> num). BAG_DISJOINT b1 b2 = (!e. ~(BAG_IN e b1) \\/ ~(BAG_IN e b2)). Lean states the same characterisation with `bagDisjoint` and `bagIn`; HOL's boolean `=` between predicates is the iff `↔`, the established rendering for this module's bool-valued bag predicates. The proof splits on membership of the element in the first bag."
+},
+{
+  "hol_path": "HOL/src/bag/bagScript.sml",
+  "hol_name": "BAG_DISJOINT_BAG_UNION",
+  "hol_line": 1238,
+  "lean_path": "Flapjack/Misc/Bag.lean",
+  "lean_name": "bagDisjoint_bagUnion",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against BAG_DISJOINT_BAG_UNION_typed: (BAG_DISJOINT b1 (BAG_UNION b2 b3) ⇔ BAG_DISJOINT b1 b2 ∧ BAG_DISJOINT b1 b3) ∧ (BAG_DISJOINT (BAG_UNION b1 b2) b3 ⇔ BAG_DISJOINT b1 b3 ∧ BAG_DISJOINT b2 b3). Lean keeps the same two conjuncts and binder order (b₁, b₂, b₃) with `bagUnion`; the second half is derived from the first by the tagged `bagDisjoint_sym`. HOL's boolean `=` is the iff `↔`."
+},
+{
+  "hol_path": "HOL/src/bag/bagScript.sml",
   "hol_name": "BAG_ALL_DISTINCT",
   "lean_path": "Flapjack/Misc/Bag.lean",
   "lean_name": "bagAllDistinct",

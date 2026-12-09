@@ -194,6 +194,43 @@ private theorem bagDisjoint_union {α : Type} (b x y : Bag α) :
     · exact hy e ⟨hc.1, by omega⟩
     · exact hx e ⟨hc.1, by omega⟩
 
+/-- HOL `BAG_DISJOINT_BAG_IN`: disjointness as the element-wise disjunction of
+    non-membership. -/
+@[hol "HOL/src/bag/bagScript.sml" "BAG_DISJOINT_BAG_IN"]
+theorem bagDisjoint_bagIn {α : Type} (b₁ b₂ : Bag α) :
+    bagDisjoint b₁ b₂ ↔ ∀ e, ¬ bagIn e b₁ ∨ ¬ bagIn e b₂ := by
+  simp only [bagDisjoint]
+  constructor
+  · intro h e
+    by_cases h1 : bagIn e b₁
+    · right
+      intro h2
+      exact h e ⟨h1, h2⟩
+    · left
+      exact h1
+  · intro h e hc
+    rcases h e with h1 | h2
+    · exact h1 hc.1
+    · exact h2 hc.2
+
+/-- HOL `BAG_DISJOINT_BAG_UNION`: a bag is disjoint from a union on either
+    side exactly when it is disjoint from both parts. -/
+@[hol "HOL/src/bag/bagScript.sml" "BAG_DISJOINT_BAG_UNION"]
+theorem bagDisjoint_bagUnion {α : Type} (b₁ b₂ b₃ : Bag α) :
+    (bagDisjoint b₁ (bagUnion b₂ b₃) ↔
+      bagDisjoint b₁ b₂ ∧ bagDisjoint b₁ b₃) ∧
+    (bagDisjoint (bagUnion b₁ b₂) b₃ ↔
+      bagDisjoint b₁ b₃ ∧ bagDisjoint b₂ b₃) := by
+  refine ⟨bagDisjoint_union b₁ b₂ b₃, ?_⟩
+  constructor
+  · intro h
+    obtain ⟨h1, h2⟩ := (bagDisjoint_union b₃ b₁ b₂).mp ((bagDisjoint_sym _ _).mp h)
+    exact ⟨(bagDisjoint_sym _ _).mp h1, (bagDisjoint_sym _ _).mp h2⟩
+  · rintro ⟨h1, h2⟩
+    exact (bagDisjoint_sym _ _).mpr
+      ((bagDisjoint_union b₃ b₁ b₂).mpr
+        ⟨(bagDisjoint_sym _ _).mpr h1, (bagDisjoint_sym _ _).mpr h2⟩)
+
 /-- Disjointness from a right fold of unions: the folded bag is disjoint from
     `b₁` exactly when every bag in `b₀ :: ls` is. -/
 @[hol "HOL/src/bag/bagScript.sml" "BAG_DISJOINT_FOLDR_BAG_UNION"]
