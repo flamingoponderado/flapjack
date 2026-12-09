@@ -11958,7 +11958,7 @@ run_probe sptree_typed_probeScript.sml sptree_typed_probe.out \
   gather_inclist_offsets_MAP_I_typed bit_cases_typed spts_to_alist_aux_MEM_typed MEM_spts_to_alist_typed \
   spts_to_alist_aux_SORTED_typed SORTED_spts_to_alist_typed \
   MEM_toSortedAList_typed ALOOKUP_toAList_typed SORTED_toSortedAList_typed ALOOKUP_toSortedAList_typed \
-  PERM_toAList_toSortedAList_typed \
+  PERM_toAList_toSortedAList_typed set_MAP_FST_toAList_domain_typed \
   toSortedAList_fromList_typed \
   "$hol_dir/src/finite_maps/sptreeScript.sml" \
   "$hol_dir/src/finite_maps"

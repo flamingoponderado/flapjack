@@ -102,4 +102,5 @@ ALOOKUP_toAList_typed=∀(t :α num_map) (x :num). ALOOKUP (toAList t) x = looku
 SORTED_toSortedAList_typed=∀*(spt :α num_map) . SORTED $< (MAP (FST :num # α -> num) (toSortedAList (spt :α num_map)))
 ALOOKUP_toSortedAList_typed=∀*(i :num) (spt :α num_map) . ALOOKUP (toSortedAList (spt :α num_map)) (i :num) = lookup i spt
 PERM_toAList_toSortedAList_typed=∀*(t :α num_map) . PERM (toAList (t :α num_map)) (toSortedAList t)
+set_MAP_FST_toAList_domain_typed=∀*(t :α num_map) . set (MAP (FST :num # α -> num) (toAList (t :α num_map))) = domain t
 toSortedAList_fromList_typed=∀*(ls :α list) . toSortedAList (fromList (ls :α list)) = ZIP (COUNT_LIST (LENGTH ls),ls)
