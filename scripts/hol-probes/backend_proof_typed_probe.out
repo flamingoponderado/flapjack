@@ -23,3 +23,6 @@ backend_config_ok_call_empty_ffi_typed=backend_config_ok (asm_conf :α asm_confi
 known_compile_static_conf_typed=(compile (kc :clos_known$config option) (es :closLang$exp list) :clos_known$config option # closLang$exp list) = ((kc' :clos_known$config option),(es' :closLang$exp list)) ⇒ known_static_conf kc' = known_static_conf kc
 sec_labels_ok_FST_code_labels_Section_num_typed=EVERY (sec_labels_ok :α sec -> bool) (code :α sec list) ⇒ IMAGE (FST :num # num -> num) (get_code_labels code :num # num -> bool) = set (MAP (Section_num :α sec -> num) code)
 stack_labels_ok_FST_code_labels_Section_num_typed=labels_ok (code :α sec list) ⇒ IMAGE (FST :num # num -> num) (get_code_labels code :num # num -> bool) = set (MAP (Section_num :α sec -> num) code)
+known_option_upd_val_spt_eq_typed=(IS_SOME (option_upd_val_spt (spt :val_approx sptree$num_map) (kc :clos_known$config option)) ⇔ IS_SOME kc) ∧ known_static_conf (option_upd_val_spt spt kc) = known_static_conf kc
+FST_SND_EQ_source_statement_typed=(FST (x :α # β) = (y :α) ∧ SND x = (z :β) ⇔ x = (y,z)) ∧ (SND x = z ∧ FST x = y ⇔ x = (y,z))
+PERMUTE_IMP_LINV_source_statement_typed=(f :α -> α) PERMUTES 𝕌(:α) ⇒ ∀(x :α) (y :α). y = LINV f 𝕌(:α) x ⇔ x = f y

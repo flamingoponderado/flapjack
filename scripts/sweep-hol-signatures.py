@@ -179,8 +179,9 @@ def probe_registry():
 def emit_map(script):
     """label -> HOL name from a probe script, for every capture style the
     probes use: `emit`/`emit_exported` (label, name), `show`/`show_thm`
-    (label, `Theory.Name`), `dt_label` (label, name) and `type_label`
-    (label, theory, name)."""
+    (label, `Theory.Name`), `dt_label` (label, name), `type_label`
+    (label, theory, name) and `capture` (label, source-theorem name, used for
+    `[local]` theorems the theory DB does not export)."""
     res = {}
     text = open('scripts/hol-probes/' + script, encoding='utf-8', errors='replace').read()
     for m in re.finditer(r'emit(?:_exported)?\s+"([^"]+)"\s+"([^"]+)"', text):
@@ -192,6 +193,8 @@ def emit_map(script):
         name = re.search(r'\.([A-Za-z0-9_\']+)$', m.group(0)).group(1)
         res[label] = name
     for m in re.finditer(r'dt_label\s+"([^"]+)"\s+"([^"]+)"', text):
+        res[m.group(1)] = m.group(2)
+    for m in re.finditer(r'capture\s+"([^"]+)"\s+"([^"]+)"', text):
         res[m.group(1)] = m.group(2)
     for m in re.finditer(r'type_label\s+"([^"]+)"\s+"[^"]+"\s+"([^"]+)"', text):
         res[m.group(1)] = m.group(2)

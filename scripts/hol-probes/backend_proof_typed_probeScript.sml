@@ -452,3 +452,6 @@ val _ = emit_exported "backend_config_ok_call_empty_ffi_typed" "backend_config_o
 val _ = emit_exported "known_compile_static_conf_typed" "known_compile_static_conf";
 val _ = emit_exported "sec_labels_ok_FST_code_labels_Section_num_typed" "sec_labels_ok_FST_code_labels_Section_num";
 val _ = emit_exported "stack_labels_ok_FST_code_labels_Section_num_typed" "stack_labels_ok_FST_code_labels_Section_num";
+val _ = emit_exported "known_option_upd_val_spt_eq_typed" "known_option_upd_val_spt_eq";
+val _ = capture "FST_SND_EQ_source_statement_typed" "FST_SND_EQ";
+val _ = capture "PERMUTE_IMP_LINV_source_statement_typed" "PERMUTE_IMP_LINV";
