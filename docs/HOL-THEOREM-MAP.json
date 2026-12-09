@@ -139613,6 +139613,15 @@
 },
 {
   "hol_path": "HOL/src/bag/bagScript.sml",
+  "hol_name": "BAG_DISJOINT_BAG_INSERT",
+  "hol_line": 1225,
+  "lean_path": "Flapjack/Misc/Bag.lean",
+  "lean_name": "bagDisjoint_bagInsert",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against BAG_DISJOINT_BAG_INSERT_typed: (∀(b1 b2 :α -> num) (e1 :α). BAG_DISJOINT (BAG_INSERT e1 b1) b2 ⇔ ¬(e1 ⋲ b2) ∧ BAG_DISJOINT b1 b2) ∧ (∀(b1 b2 :β -> num) (e2 :β). BAG_DISJOINT b1 (BAG_INSERT e2 b2) ⇔ ¬(e2 ⋲ b1) ∧ BAG_DISJOINT b1 b2). HOL generalises each conjunct separately, so Lean keeps the two independent element types α and β and the same binder order (b₁, b₂, e) in each conjunct; `BAG_INSERT` is `bagInsert`, `BAG_IN` is `bagIn`, and HOL's boolean `=` is the iff `↔`. The proof uses the private `bagIn_bagInsert` membership characterisation (`bagIn x (bagInsert e b) ↔ x = e ∨ bagIn x b`)."
+},
+{
+  "hol_path": "HOL/src/bag/bagScript.sml",
   "hol_name": "BAG_ALL_DISTINCT",
   "lean_path": "Flapjack/Misc/Bag.lean",
   "lean_name": "bagAllDistinct",

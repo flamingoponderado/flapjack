@@ -213,6 +213,59 @@ theorem bagDisjoint_bagIn {α : Type} (b₁ b₂ : Bag α) :
     · exact h1 hc.1
     · exact h2 hc.2
 
+/-- Membership in an inserted bag: the inserted element, or membership in the
+    original bag. -/
+private theorem bagIn_bagInsert {α : Type} (e : α) (b : Bag α) (x : α) :
+    bagIn x (bagInsert e b) ↔ (x = e ∨ bagIn x b) := by
+  by_cases hx : x = e
+  · subst hx
+    simp [bagIn, bagInn, bagInsert]
+  · simp [bagIn, bagInn, bagInsert, hx]
+
+/-- HOL `BAG_DISJOINT_BAG_INSERT`: disjointness from an inserted bag on either
+    side. -/
+@[hol "HOL/src/bag/bagScript.sml" "BAG_DISJOINT_BAG_INSERT"]
+theorem bagDisjoint_bagInsert {α β : Type} :
+    (∀ (b₁ b₂ : Bag α) (e₁ : α),
+      bagDisjoint (bagInsert e₁ b₁) b₂ ↔ ¬ bagIn e₁ b₂ ∧ bagDisjoint b₁ b₂) ∧
+    (∀ (b₁ b₂ : Bag β) (e₂ : β),
+      bagDisjoint b₁ (bagInsert e₂ b₂) ↔ ¬ bagIn e₂ b₁ ∧ bagDisjoint b₁ b₂) := by
+  constructor
+  · intro b₁ b₂ e₁
+    constructor
+    · intro h
+      constructor
+      · intro hb
+        have h' := h e₁
+        rw [bagIn_bagInsert] at h'
+        exact h' ⟨Or.inl rfl, hb⟩
+      · intro x hc
+        have h' := h x
+        rw [bagIn_bagInsert] at h'
+        exact h' ⟨Or.inr hc.1, hc.2⟩
+    · rintro ⟨hne, hd⟩ x hc
+      rw [bagIn_bagInsert] at hc
+      rcases hc.1 with rfl | h1
+      · exact hne hc.2
+      · exact hd x ⟨h1, hc.2⟩
+  · intro b₁ b₂ e₂
+    constructor
+    · intro h
+      constructor
+      · intro hb
+        have h' := h e₂
+        rw [bagIn_bagInsert] at h'
+        exact h' ⟨hb, Or.inl rfl⟩
+      · intro x hc
+        have h' := h x
+        rw [bagIn_bagInsert] at h'
+        exact h' ⟨hc.1, Or.inr hc.2⟩
+    · rintro ⟨hne, hd⟩ x hc
+      rw [bagIn_bagInsert] at hc
+      rcases hc.2 with rfl | h2
+      · exact hne hc.1
+      · exact hd x ⟨hc.1, h2⟩
+
 /-- HOL `BAG_DISJOINT_BAG_UNION`: a bag is disjoint from a union on either
     side exactly when it is disjoint from both parts. -/
 @[hol "HOL/src/bag/bagScript.sml" "BAG_DISJOINT_BAG_UNION"]

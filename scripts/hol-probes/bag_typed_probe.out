@@ -20,6 +20,7 @@ BAG_DISJOINT_SYM_typed=∀(b1 :α -> num) (b2 :α -> num). BAG_DISJOINT b1 b2 �
 BAG_DISJOINT_FOLDR_BAG_UNION_typed=∀(ls :(α -> num) list) (b0 :α -> num) (b1 :α -> num). BAG_DISJOINT b1 (FOLDR ($⊎ :(α -> num) -> (α -> num) -> α -> num) b0 ls) ⇔ EVERY (BAG_DISJOINT b1) (b0::ls)
 BAG_DISJOINT_BAG_IN_typed=∀(b1 :α -> num) (b2 :α -> num). BAG_DISJOINT b1 b2 ⇔ ∀(e :α). ¬(e ⋲ b1) ∨ ¬(e ⋲ b2)
 BAG_DISJOINT_BAG_UNION_typed=(BAG_DISJOINT (b1 :α -> num) ((b2 :α -> num) ⊎ (b3 :α -> num)) ⇔ BAG_DISJOINT b1 b2 ∧ BAG_DISJOINT b1 b3) ∧ (BAG_DISJOINT (b1 ⊎ b2) b3 ⇔ BAG_DISJOINT b1 b3 ∧ BAG_DISJOINT b2 b3)
+BAG_DISJOINT_BAG_INSERT_typed=(∀(b1 :α -> num) (b2 :α -> num) (e1 :α). BAG_DISJOINT (BAG_INSERT e1 b1) b2 ⇔ ¬(e1 ⋲ b2) ∧ BAG_DISJOINT b1 b2) ∧ ∀(b1 :β -> num) (b2 :β -> num) (e2 :β). BAG_DISJOINT b1 (BAG_INSERT e2 b2) ⇔ ¬(e2 ⋲ b1) ∧ BAG_DISJOINT b1 b2
 BAG_IMAGE_DEF_typed=∀(f :β -> α) (b :β -> num). BAG_IMAGE f b = (λ(e :α). (let (sb :β -> num) = BAG_FILTER (λ(e0 :β). f e0 = e) b in if FINITE_BAG sb then BAG_CARD sb else (1 :num)))
 BAG_FILTER_DEF_typed=∀(P :α -> bool) (b :α -> num). BAG_FILTER P b = (λ(e :α). if P e then b e else (0 :num))
 BAG_CARD_typed=∀(b :α -> num). FINITE_BAG b ⇒ BAG_CARD_RELn b (BAG_CARD b)
