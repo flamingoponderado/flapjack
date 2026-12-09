@@ -1,1 +1,2 @@
 semantics_Terminate_IMP_PREFIX_typed=semantics (start :num) (s1 :(α, β, γ) state) = Terminate (x :outcome) (l :io_event list) ⇒ s1.ffi.io_events ≼ l
+semantics_Diverge_IMP_LPREFIX_typed=semantics (start :num) (s1 :(α, β, γ) state) = Diverge (l :io_event llist) ⇒ LPREFIX (fromList s1.ffi.io_events :io_event llist) l

@@ -15,3 +15,5 @@ fun emit label th = (print (label ^ "=");
 
 val _ = emit "semantics_Terminate_IMP_PREFIX_typed"
   stackPropsTheory.semantics_Terminate_IMP_PREFIX;
+val _ = emit "semantics_Diverge_IMP_LPREFIX_typed"
+  stackPropsTheory.semantics_Diverge_IMP_LPREFIX;
