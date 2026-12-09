@@ -6159,9 +6159,6 @@ run_probe word_cse_move_locals_typed_probeScript.sml word_cse_move_locals_typed_
 run_probe backend_heap_typed_probeScript.sml backend_heap_typed_probe.out \
   heap_address_Pointer_type heap_address_Data_type heap_element_Unused_type heap_element_ForwardPointer_type heap_element_DataElement_type refs_to_addresses_def_statement compile_to_word_conventions2_source_statement_typed compile_to_word_conventions2_compile_constant cond16bit_inst_select_exp_prime_statement \
   "$cake_dir/compiler/backend/proofs/backendProofScript.sml" "$cake_dir/compiler/backend/proofs"
-run_probe backend_no_mti_arity_typed_probeScript.sml backend_no_mti_arity_typed_probe.out \
-  no_mti_IMP_obeys_max_app_typed EVERY_no_mti_IMP_obeys_max_app_typed \
-  "$cake_dir/compiler/backend/proofs/backendProofScript.sml" "$cake_dir/compiler/backend/proofs"
 run_probe word_cse_comp_correct_probeScript.sml word_cse_comp_correct_probe.out \
   comp_correct_statement comp_correct_hypotheses word_common_subexp_elim_correct_statement word_common_subexp_elim_correct_hypotheses comp_correct_typed \
   "$cake_dir/compiler/backend/proofs/word_cseProofScript.sml" "$cake_dir/compiler/backend/proofs"
@@ -13186,7 +13183,7 @@ run_probe backend_proof_typed_probeScript.sml backend_proof_typed_probe.out \
   opt_eval_config_wf_def_typed is_safe_for_space_def_typed PAIR_MAP_EQ_EQ_typed EVERY_no_mti_IMP_obeys_max_app_typed \
   backend_config_ok_with_bvl_conf_updated_typed backend_config_ok_with_word_to_word_conf_updated_typed \
   mc_init_ok_with_bvl_conf_updated_typed mc_init_ok_with_word_to_word_conf_updated_typed \
-  mc_init_ok_with_clos_conf_updated_typed no_mti_IMP_obeys_max_app_typed \
+  mc_init_ok_with_clos_conf_updated_typed no_mti_IMP_obeys_max_app_typed set_oracle_simp_typed \
   "$cake_dir/compiler/backend/proofs/backendProofScript.sml" \
   "$cake_dir/compiler/backend/proofs"
 

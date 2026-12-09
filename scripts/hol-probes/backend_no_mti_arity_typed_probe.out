@@ -1,2 +1,0 @@
-no_mti_IMP_obeys_max_app_typed=∀(m :num) (exp :closLang$exp). (0 :num) < m ∧ no_mti exp ⇒ obeys_max_app m exp
-EVERY_no_mti_IMP_obeys_max_app_typed=∀(e3 :α). (0 :num) < (m :num) ∧ EVERY no_mti (exps :closLang$exp list) ⇒ EVERY (obeys_max_app m) exps
