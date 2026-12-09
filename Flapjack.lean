@@ -318,6 +318,7 @@ import Flapjack.Compiler.Backend.BackendProof.NoMtiArity
 import Flapjack.Compiler.Backend.BackendProof.SetOracle
 import Flapjack.Compiler.Backend.BackendProof.EvalDecs
 import Flapjack.Compiler.Backend.BackendProof.ConfUpdates
+import Flapjack.Compiler.Backend.BackendProof.SectionLabels
 import Flapjack.Compiler.Backend.DataToWord.Proofs.OptionLe
 import Flapjack.Compiler.Backend.DataToWord.Proofs.Limits
 import Flapjack.Compiler.Backend.DataToWord.Proofs.Mask

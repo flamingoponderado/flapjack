@@ -450,3 +450,5 @@ val _ = emit_exported "the_EvalDecs_def_typed" "the_EvalDecs_def";
 val _ = emit_exported "mc_init_ok_call_empty_ffi_typed" "mc_init_ok_call_empty_ffi";
 val _ = emit_exported "backend_config_ok_call_empty_ffi_typed" "backend_config_ok_call_empty_ffi";
 val _ = emit_exported "known_compile_static_conf_typed" "known_compile_static_conf";
+val _ = emit_exported "sec_labels_ok_FST_code_labels_Section_num_typed" "sec_labels_ok_FST_code_labels_Section_num";
+val _ = emit_exported "stack_labels_ok_FST_code_labels_Section_num_typed" "stack_labels_ok_FST_code_labels_Section_num";
