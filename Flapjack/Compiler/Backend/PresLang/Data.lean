@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Compiler.Backend.PresLang.Clos
 public import Flapjack.Misc.AppList
+public import Flapjack.Misc.Sptree.ToAList
 public import Flapjack.Compiler.Backend.DataLang.Syntax
 public import Flapjack.Pancake.PanLang.NameRangedToString
 
@@ -128,25 +129,49 @@ theorem holMlStringWitness_commas : ∀ (xs : List String),
           (fun s hs => h s (List.mem_cons_of_mem x hs)))
     simpa [commas] using hstep
 
-/-- Print the keys of a sparse live set in ascending numeric order. -/
-def liveSet (s : NumSet) : DisplayExpr :=
-  let keys := ((sptToAList s).map Prod.fst).mergeSort (· ≤ ·)
-  .string ("{" ++ String.intercalate "," (keys.map toString) ++ "}")
+/-- HOL `num_set_to_display_def` (`presLangScript.sml:898`): the live set as a
+brace-delimited string of its keys in ascending numeric order, enumerated by
+`sptree$toSortedAList`. The only carrier difference is HOL's `mlstring` payload
+rendered as Lean `String`; no named binder carries it, so the qualifier uses
+empty lists, and `holMlStringWitness_numSetToDisplay` proves the result
+byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "num_set_to_display_def" 898
+  (names_as_string := []) (names_as_string_boundary := [])]
+def numSetToDisplay {α : Type} (ns : Spt α) : DisplayExpr :=
+  .string ("{" ++ commas (((sptToSortedAList ns).map Prod.fst).map toString) ++ "}")
 
-/-- Byte-range of a live-set rendering: braces and commas are ASCII and every
-    key is printed by the byte-rangeable decimal `toString`. -/
-theorem displayExprRanged_liveSet (s : NumSet) : DisplayExprRanged (liveSet s) := by
-  unfold liveSet DisplayExprRanged
+/-- Byte-range witness for `numSetToDisplay`: braces and commas are ASCII and
+every key is printed by the byte-rangeable decimal `toString`. -/
+theorem holMlStringWitness_numSetToDisplay {α : Type} (ns : Spt α) :
+    DisplayExprRanged (numSetToDisplay ns) := by
+  unfold numSetToDisplay DisplayExprRanged
   refine nameRanged_append (nameRanged_append (by decide) ?_) (by decide)
-  exact nameRanged_intercalate "," (by decide) _ (fun x hx => by
+  exact holMlStringWitness_commas _ (fun x hx => by
     rw [List.mem_map] at hx
     obtain ⟨n, -, rfl⟩ := hx
     exact nameRanged_toString n)
 
-/-- HOL `num_set_to_display_def` (`presLangScript.sml:898`): the live set as a
-    brace-delimited string.  Untagged for the module's `String`-versus-`mlstring`
-    reason. -/
-def numSetToDisplay (s : NumSet) : DisplayExpr := liveSet s
+/-- HOL `num_sets_to_display_def` (`presLangScript.sml:1345`): a pair of live
+sets printed as a two-element tuple. The only carrier difference is HOL's
+`mlstring` payload rendered as Lean `String`; no named binder carries it, so
+the qualifier uses empty lists, and `holMlStringWitness_numSetsToDisplay`
+proves the result byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "num_sets_to_display_def" 1345
+  (names_as_string := []) (names_as_string_boundary := [])]
+def numSetsToDisplay {α β : Type} (p : Spt α × Spt β) : DisplayExpr :=
+  .tuple [numSetToDisplay p.1, numSetToDisplay p.2]
+
+/-- Byte-range witness for `numSetsToDisplay`: both components are byte-rangeable
+live-set renderings. -/
+theorem holMlStringWitness_numSetsToDisplay {α β : Type} (p : Spt α × Spt β) :
+    DisplayExprRanged (numSetsToDisplay p) := by
+  obtain ⟨l, r⟩ := p
+  unfold numSetsToDisplay DisplayExprRanged
+  intro child hchild
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hchild
+  rcases hchild with rfl | rfl
+  · exact holMlStringWitness_numSetToDisplay l
+  · exact holMlStringWitness_numSetToDisplay r
 
 /-- Flatten nested sequences in source order, using an accumulator so that
 deeply nested programs do not require repeated list concatenation. -/
@@ -162,8 +187,10 @@ def dataSeqs : DataLang.Prog → AppList DataLang.Prog
   | .seq x y => .append (dataSeqs x) (dataSeqs y)
   | z => .list [z]
 
-private def returns (r : List Nat × NumSet) : DisplayExpr := .tuple [nums r.1, liveSet r.2]
-private def forceReturn (r : Nat × NumSet) : DisplayExpr := .tuple [number r.1, liveSet r.2]
+private def returns (r : List Nat × NumSet) : DisplayExpr :=
+  .tuple [nums r.1, numSetToDisplay r.2]
+private def forceReturn (r : Nat × NumSet) : DisplayExpr :=
+  .tuple [number r.1, numSetToDisplay r.2]
 
 mutual
 /-- Render a DataLang program with the original depth/list fuel behavior. -/
@@ -178,10 +205,12 @@ def program : Nat → Spt MlString → DataLang.Prog → DisplayExpr
         | none => .string "none"
         | some (v, body) => item "some" [.tuple [number v, program fuel names body]]]
     | .force ret loc src => item "force" [optional forceReturn ret, number loc, number src]
-    | .assign n op args live => .tuple [number n, .string ":=", Clos.op names op, nums args, optional liveSet live]
+    | .assign n op args live =>
+        .tuple [number n, .string ":=", Clos.op names op, nums args,
+          optional numSetToDisplay live]
     | .seq a b => .list (.string "seq" :: programs fuel names (seqs a (seqs b [])))
     | .ifThenElse n a b => item "if" [number n, program fuel names a, program fuel names b]
-    | .makeSpace n live => item "make_space" [number n, liveSet live]
+    | .makeSpace n live => item "make_space" [number n, numSetToDisplay live]
     | .raise n => item "raise" [number n]
     | .return ns => item "return" [nums ns]
     | .tick => .string "tick"

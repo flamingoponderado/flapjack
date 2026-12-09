@@ -527,4 +527,10 @@ decreasing_by
   have hstrict := hsz.2 (by assumption) rfl
   simpa using hstrict
 
+/-- Original `toSortedAList_def`: enumerate a tree as a key-sorted association
+list by the `spts_to_alist` walk starting from address 1. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "toSortedAList_def"]
+def sptToSortedAList {α : Type} (spt : Spt α) : List (Nat × α) :=
+  sptsToAList 0 [(1, spt)] []
+
 end Flapjack

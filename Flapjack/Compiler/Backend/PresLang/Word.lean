@@ -26,7 +26,7 @@ private def tupleNums (ns : List Nat) : DisplayExpr := .tuple (ns.map number)
 private def optional (f : α → DisplayExpr) : Option α → DisplayExpr
   | none => .string "none"
   | some x => item "some" [f x]
-private def cutsets (s : WordLangCutsetsHOL) : DisplayExpr := .tuple [Data.liveSet s.1, Data.liveSet s.2]
+private def cutsets (s : WordLangCutsetsHOL) : DisplayExpr := Data.numSetsToDisplay s
 
 /-- Byte-range of a printed number: the ASCII decimal digits. -/
 private theorem number_ranged (n : Nat) : DisplayExprRanged (number n) := by
@@ -47,18 +47,8 @@ private theorem numbers_ranged (name : String)
 /-- Byte-range of the live-set pair. -/
 private theorem cutsets_ranged (s : WordLangCutsetsHOL) :
     DisplayExprRanged (cutsets s) := by
-  simp only [cutsets, DisplayExprRanged]
-  intro child hc
-  rcases List.mem_cons.mp hc with rfl | hc
-  · exact Data.displayExprRanged_liveSet s.1
-  rw [List.mem_singleton] at hc
-  rw [hc]
-  exact Data.displayExprRanged_liveSet s.2
-
-/-- HOL `num_sets_to_display_def` (`presLangScript.sml:1345`): the pair of live
-    sets as a two-element tuple.  Untagged for the module's `String`-versus-
-    `mlstring` reason. -/
-def numSetsToDisplay (s : WordLangCutsetsHOL) : DisplayExpr := cutsets s
+  simp only [cutsets]
+  exact Data.holMlStringWitness_numSetsToDisplay s
 
 /-- Display a store name, including its fixed-width temporary index. -/
 def store : WordStoreHOL → DisplayExpr
@@ -206,7 +196,9 @@ def program [CakeDisplayWord α] : Nat → Spt MlString → WordLangProgHOL α �
     | .opCurrHeap op a b => .tuple [number a, .string ":=", .string "CurrHeap", Asm.binop op, number b]
     | .seq a b => .list (.string "seq" :: programList fuel names (seqs a (seqs b [])))
     | .ite cmp n r a b => item "if" [.tuple [Asm.comparison cmp, number n, Asm.regImm r], program fuel names a, program fuel names b]
-    | .loop live body after => item "Loop" [Data.liveSet live, program fuel names body, Data.liveSet after]
+    | .loop live body after =>
+        item "Loop" [Data.numSetToDisplay live, program fuel names body,
+          Data.numSetToDisplay after]
     | .alloc n live => item "alloc" [number n, cutsets live]
     | .storeConsts a b c d ws => item "store_consts" [number a, number b, number c, number d,
         .tuple (ws.map (fun (flag, w) => .tuple [.string (if flag then "True" else "False"), wordToDisplay w]))]
@@ -488,12 +480,12 @@ private theorem program_ranged_aux {α : Type u_1} [CakeDisplayWord α] (fuel : 
         refine ⟨by decide, ?_⟩
         intro child hc
         rcases List.mem_cons.mp hc with rfl | hc
-        · exact Data.displayExprRanged_liveSet live
+        · exact Data.holMlStringWitness_numSetToDisplay live
         rcases List.mem_cons.mp hc with rfl | hc
         · exact ihp names body
         rw [List.mem_singleton] at hc
         rw [hc]
-        exact Data.displayExprRanged_liveSet after
+        exact Data.holMlStringWitness_numSetToDisplay after
       | alloc n live =>
         simp only [program, item, DisplayExprRanged]
         refine ⟨by decide, ?_⟩

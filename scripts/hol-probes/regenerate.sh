@@ -11949,7 +11949,8 @@ run_probe sptree_typed_probeScript.sml sptree_typed_probe.out \
   spt_left_def_typed spt_right_def_typed spt_center_def_typed \
   lookup_0_spt_center_typed lookup_spt_right_typed lookup_spt_left_typed \
   spts_to_alist_add_pause_def_typed spts_to_alist_aux_def_typed \
-  spts_to_alist_aux_size_typed spts_to_alist_def_typed SUM_add_pause_typed \
+  spts_to_alist_aux_size_typed spts_to_alist_def_typed toSortedAList_def_typed \
+  SUM_add_pause_typed \
   "$hol_dir/src/finite_maps/sptreeScript.sml" \
   "$hol_dir/src/finite_maps"
 

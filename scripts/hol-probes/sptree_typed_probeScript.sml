@@ -158,6 +158,7 @@ val _ = emit "spts_to_alist_add_pause_def_typed" "spts_to_alist_add_pause_def";
 val _ = emit "spts_to_alist_aux_def_typed" "spts_to_alist_aux_def";
 val _ = emit "spts_to_alist_aux_size_typed" "spts_to_alist_aux_size";
 val _ = emit "spts_to_alist_def_typed" "spts_to_alist_def";
+val _ = emit "toSortedAList_def_typed" "toSortedAList_def";
 
 (* `SUM_add_pause` is a `[local]` theorem, so it is not exported by the theory
    database; replay its source statement instead. *)
