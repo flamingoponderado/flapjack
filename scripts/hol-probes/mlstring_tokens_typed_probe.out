@@ -1,3 +1,7 @@
 tokens_aux_filter_typed=∀(f :char -> bool) (s :mlstring) (ss :string) (n :num) (len :num). n + len = strlen s ⇒ concat (tokens_aux f s ss n len) = implode (STRCAT (REVERSE ss) (FILTER ($¬ ∘ f) (DROP n (explode s))))
 fields_aux_filter_typed=∀(f :char -> bool) (s :mlstring) (ss :string) (n :num) (len :num). n + len = strlen s ⇒ concat (fields_aux f s ss n len) = implode (STRCAT (REVERSE ss) (FILTER ($¬ ∘ f) (DROP n (explode s))))
 fields_aux_length_typed=∀(f :char -> bool) (s :mlstring) (ss :string) (n :num) (len :num). n + len = strlen s ⇒ LENGTH (fields_aux f s ss n len) = STRLEN (FILTER f (DROP n (explode s))) + (1 :num)
+TOKENS_eq_tokens_aux_typed=∀(P :char -> bool) (ls :mlstring) (ss :string) (n :num) (len :num). n + len = STRLEN (explode ls) ⇒ MAP explode (tokens_aux P ls ss n len) = case ss of ("" :string) => TOKENS P (DROP n (explode ls)) | STRING h t => if len ≠ (0 :num) ∧ ¬P (explode ls)❲n❳ then STRCAT (REVERSE (STRING h t)) (HD (TOKENS P (DROP n (explode ls))))::TL (TOKENS P (DROP n (explode ls))) else if len ≠ (0 :num) then REVERSE (STRING h t)::TOKENS P (DROP n (explode ls)) else [REVERSE (STRING h t)]
+TOKENS_eq_tokens_typed=∀(P :char -> bool) (ls :mlstring). MAP explode (tokens P ls) = TOKENS P (explode ls)
+TOKENS_eq_tokens_sym_typed=∀(P :char -> bool) (ls :mlstring). tokens P ls = MAP implode (TOKENS P (explode ls))
+tokens_append_typed=∀(P :char -> bool) (s1 :mlstring) (x :char) (s2 :mlstring). P x ⇒ tokens P (s1 ^ (toString x :mlstring) ^ s2) = tokens P s1 ++ tokens P s2

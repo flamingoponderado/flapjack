@@ -565,4 +565,182 @@ theorem tokensHOL_append_sep (P : HolChar → Bool) (l1 : List HolChar) (x : Hol
             simp [tokensHOL]
   exact main l1.length l1 rfl l2
 
+/-- Lean-only right-hand side of `TOKENS_eq_tokens_aux`: the tokens of the
+    remaining characters `cs`, with the current run `ss` (stored reversed)
+    completed and emitted first. HOL writes it as a `case ss of` on the
+    fuel-driven `tokens_aux`, using `EL n`, `DROP n`, `HD`, `TL` and `TOKENS`.
+    `holHd` renders `HD` and `.tail` renders `TL`. Public because the statement
+    of the tagged `tokensAux_explode_TOKENS` names it. -/
+noncomputable def tokensAuxSpecHOL (P : HolChar → Bool) (ss : List HolChar)
+    (cs : List HolChar) : List (List HolChar) :=
+  match ss with
+  | [] => tokensHOL P cs
+  | hd :: tl =>
+    if cs ≠ [] ∧ !(P cs[0]!) then
+      ((hd :: tl).reverse ++ holHd (tokensHOL P cs)) :: (tokensHOL P cs).tail
+    else if cs ≠ [] then (hd :: tl).reverse :: tokensHOL P cs
+    else [(hd :: tl).reverse]
+
+/-- The cons step of `tokensHOL` when the head is a separator. -/
+private theorem tokensHOL_cons_true (P : HolChar → Bool) (y : HolChar) (ys : List HolChar)
+    (hp : P y = true) : tokensHOL P (y :: ys) = tokensHOL P ys := by
+  have hsp : splitP P (y :: ys) = ([], y :: ys) := by simp [splitP, hp]
+  rw [tokensHOL_split_nil P y ys (y :: ys) hsp, List.tail_cons]
+
+/-- The cons step of `tokensHOL` when the head is not a separator. -/
+private theorem tokensHOL_cons_false (P : HolChar → Bool) (y : HolChar) (ys : List HolChar)
+    (hp : P y = false) :
+    tokensHOL P (y :: ys) = (y :: (splitP P ys).1) :: tokensHOL P (splitP P ys).2 := by
+  have hsp : splitP P (y :: ys) = (y :: (splitP P ys).1, (splitP P ys).2) := by
+    simp [splitP, hp]
+  rw [tokensHOL_split_cons P y ys y (splitP P ys).1 (splitP P ys).2 hsp]
+
+/-- The fuel-driven specification `tokensAuxSpec` matches the `TOKENS`-based
+    right-hand side of `TOKENS_eq_tokens_aux`, for every current run. -/
+private theorem tokensAuxSpec_eq_HOL (P : HolChar → Bool) (ss : List HolChar) :
+    ∀ cs, tokensAuxSpec P ss cs = tokensAuxSpecHOL P ss cs := by
+  intro cs
+  induction cs generalizing ss with
+  | nil =>
+    cases ss with
+    | nil => simp only [tokensAuxSpec, tokensAuxSpecHOL, tokensHOL]
+    | cons hd tl => simp [tokensAuxSpec, tokensAuxSpecHOL]
+  | cons y ys ih =>
+    cases hp : P y
+    case false =>
+      have hT := tokensHOL_cons_false P y ys hp
+      simp only [tokensAuxSpec, hp]
+      rw [ih (y :: ss)]
+      cases ys with
+      | nil =>
+        cases ss with
+        | nil => simp [tokensAuxSpecHOL, hT, splitP, tokensHOL_nil]
+        | cons hd tl => simp [tokensAuxSpecHOL, hT, splitP, holHd, hp, tokensHOL_nil]
+      | cons y0 ys' =>
+        cases hp0 : P y0
+        case false =>
+          have hT0 := tokensHOL_cons_false P y0 ys' hp0
+          cases ss with
+          | nil => simp [tokensAuxSpecHOL, hT, hT0, splitP, hp0, holHd]
+          | cons hd tl => simp [tokensAuxSpecHOL, hT, hT0, splitP, hp0, hp, holHd]
+        case true =>
+          have hT0 := tokensHOL_cons_true P y0 ys' hp0
+          cases ss with
+          | nil => simp [tokensAuxSpecHOL, hT, hT0, splitP, hp0]
+          | cons hd tl => simp [tokensAuxSpecHOL, hT, hT0, splitP, hp0, hp, holHd]
+    case true =>
+      have hT := tokensHOL_cons_true P y ys hp
+      cases ss with
+      | nil => simp [tokensAuxSpec, tokensAuxSpecHOL, hp, hT, ih []]
+      | cons hd tl =>
+        simp [tokensAuxSpec, tokensAuxSpecHOL, hp, hT, ih []]
+
+/-- Inside the drop, HOL's `EL n (explode ls)` is the head of the remaining
+    characters. -/
+private theorem holEl_drop_getElem_bang (l : List HolChar) (n : Nat) (hn : n < l.length) :
+    holEl n l = (l.drop n)[0]! := by
+  rw [holEl_eq_getElem n l hn, List.drop_eq_getElem_cons hn, List.getElem!_cons_zero]
+
+/-- Bridge between the `TOKENS`-shaped helper and HOL's literal right-hand
+    side of `TOKENS_eq_tokens_aux`: `DROP n` is empty exactly when `len` is
+    zero, and `EL n (explode ls)` is the head of that drop. -/
+private theorem tokensAuxSpecHOL_drop (P : HolChar → Bool) (ls : MlString)
+    (n len : Nat) (h : n + len = (explode ls).length) :
+    ∀ ss, tokensAuxSpecHOL P ss ((explode ls).drop n) =
+      match ss with
+      | [] => tokensHOL P ((explode ls).drop n)
+      | hd :: tl =>
+        if len ≠ 0 ∧ !(P (holEl n (explode ls))) then
+          ((hd :: tl).reverse ++ holHd (tokensHOL P ((explode ls).drop n))) ::
+            (tokensHOL P ((explode ls).drop n)).tail
+        else if len ≠ 0 then
+          (hd :: tl).reverse :: tokensHOL P ((explode ls).drop n)
+        else [(hd :: tl).reverse] := by
+  intro ss
+  cases ss with
+  | nil => simp only [tokensAuxSpecHOL]
+  | cons hd tl =>
+    show tokensAuxSpecHOL P (hd :: tl) ((explode ls).drop n) =
+      (if len ≠ 0 ∧ !(P (holEl n (explode ls))) then
+        ((hd :: tl).reverse ++ holHd (tokensHOL P ((explode ls).drop n))) ::
+          (tokensHOL P ((explode ls).drop n)).tail
+      else if len ≠ 0 then
+        (hd :: tl).reverse :: tokensHOL P ((explode ls).drop n)
+      else [(hd :: tl).reverse])
+    have hlenlen : ((explode ls).drop n).length = len := by
+      rw [List.length_drop]
+      omega
+    by_cases hlen : len = 0
+    · have hnil : (explode ls).drop n = [] := by
+        apply List.eq_nil_of_length_eq_zero
+        rw [hlenlen, hlen]
+      simp [tokensAuxSpecHOL, hnil, hlen]
+    · have hne : (explode ls).drop n ≠ [] := by
+        intro h0
+        rw [h0, List.length_nil] at hlenlen
+        omega
+      have hn : n < (explode ls).length := by omega
+      have hel : holEl n (explode ls) = ((explode ls).drop n)[0]! :=
+        holEl_drop_getElem_bang (explode ls) n hn
+      simp [tokensAuxSpecHOL, hne, hel, hlen]
+
+/-- Original `TOKENS_eq_tokens_aux`: mapping `explode` over the fuel-driven
+    token walk equals HOL's `TOKENS` of the remaining characters, with the
+    current run completed. HOL proves it by induction on `tokens_aux`'s length
+    argument with `SPLITP`/`DROP` case splits in about 55 lines. The Lean
+    proof applies the module's private walk lemma `tokensAux_spec` and the
+    private `TOKENS`-shaped specification lemmas. -/
+@[hol "cakeml/basis/pure/mlstringScript.sml" "TOKENS_eq_tokens_aux"]
+theorem tokensAux_explode_TOKENS (P : HolChar → Bool) (ls : MlString) (ss : List HolChar)
+    (n len : Nat) (h : n + len = (explode ls).length) :
+    (tokensAux P ls ss n len).map explode =
+      match ss with
+      | [] => tokensHOL P ((explode ls).drop n)
+      | hd :: tl =>
+        if len ≠ 0 ∧ !(P (holEl n (explode ls))) then
+          ((hd :: tl).reverse ++ holHd (tokensHOL P ((explode ls).drop n))) ::
+            (tokensHOL P ((explode ls).drop n)).tail
+        else if len ≠ 0 then
+          (hd :: tl).reverse :: tokensHOL P ((explode ls).drop n)
+        else [(hd :: tl).reverse] := by
+  rw [tokensAux_spec P ls ss len n h, tokensAuxSpec_eq_HOL]
+  exact tokensAuxSpecHOL_drop P ls n len h ss
+
+/-- Original `TOKENS_eq_tokens`: tokenising a string and exploding the tokens
+    equals HOL's `TOKENS` of its character list. -/
+@[hol "cakeml/basis/pure/mlstringScript.sml" "TOKENS_eq_tokens"]
+theorem tokens_explode_TOKENS (P : HolChar → Bool) (ls : MlString) :
+    (tokens P ls).map explode = tokensHOL P (explode ls) := by
+  unfold tokens
+  rw [tokensAux_spec P ls [] (strlen ls) 0
+    (by rw [Nat.zero_add, strlen_eq_explode_length ls]), tokensAuxSpec_eq_HOL]
+  simp only [tokensAuxSpecHOL, List.drop_zero]
+
+/-- Original `TOKENS_eq_tokens_sym`: the symmetric form of
+    `TOKENS_eq_tokens`, mapping `implode` back over the `TOKENS` list. HOL
+    derives it from `TOKENS_eq_tokens` by `AP_TERM` on `MAP implode`. -/
+@[hol "cakeml/basis/pure/mlstringScript.sml" "TOKENS_eq_tokens_sym"]
+theorem tokens_eq_MAP_implode_TOKENS (P : HolChar → Bool) (ls : MlString) :
+    tokens P ls = (tokensHOL P (explode ls)).map implode := by
+  have h := congrArg (List.map implode) (tokens_explode_TOKENS P ls)
+  simp only [List.map_map, Function.comp_def] at h
+  rw [show (fun s => implode (explode s)) = id from funext implode_explode, List.map_id] at h
+  exact h
+
+/-- Original `tokens_append`: a separating character splits the tokens, so
+    appending its one-character string between `s1` and `s2` appends `s2`'s
+    tokens. HOL derives it from `TOKENS_eq_tokens_sym` and `TOKENS_APPEND`
+    through `explode`/`STRCAT` rewrites in about 10 lines. The Lean proof
+    applies the same two tagged theorems plus `List.map_append`. -/
+@[hol "cakeml/basis/pure/mlstringScript.sml" "tokens_append"]
+theorem tokens_strcat_chrToStr (P : HolChar → Bool) (s1 : MlString) (x : HolChar)
+    (s2 : MlString) (hx : P x = true) :
+    tokens P (strcat (strcat s1 (chrToStr x)) s2) = tokens P s1 ++ tokens P s2 := by
+  have hexp : explode (strcat (strcat s1 (chrToStr x)) s2) = explode s1 ++ x :: explode s2 := by
+    rw [explode_strcat, explode_strcat, explode_chrToStr, List.append_assoc,
+      List.singleton_append]
+  rw [tokens_eq_MAP_implode_TOKENS P (strcat (strcat s1 (chrToStr x)) s2),
+    tokens_eq_MAP_implode_TOKENS P s1, tokens_eq_MAP_implode_TOKENS P s2, hexp,
+    tokensHOL_append_sep P (explode s1) x (explode s2) hx, List.map_append]
+
 end Flapjack.Basis.Pure.MlString

@@ -5100,6 +5100,8 @@ run_probe string_local_typed_probeScript.sml string_local_typed_probe.out \
 
 run_probe mlstring_tokens_typed_probeScript.sml mlstring_tokens_typed_probe.out \
   tokens_aux_filter_typed fields_aux_filter_typed fields_aux_length_typed \
+  TOKENS_eq_tokens_aux_typed TOKENS_eq_tokens_typed TOKENS_eq_tokens_sym_typed \
+  tokens_append_typed \
   "$cake_dir/basis/pure/mlstringScript.sml" "$cake_dir/basis/pure"
 
 run_probe hol_numposrep_typed_probeScript.sml hol_numposrep_typed_probe.out \
