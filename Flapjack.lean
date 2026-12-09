@@ -1144,6 +1144,7 @@ import Flapjack.Compiler.Backend.BvlInline.Proofs.ApplySimulation
 import Flapjack.Compiler.Backend.BvlInline.Proofs.RemoveTicksSimulation
 import Flapjack.Compiler.Backend.BvlInline.Proofs.CompileProg
 import Flapjack.Compiler.Backend.BvlInline.Proofs.ExpRel
+import Flapjack.Compiler.Backend.BvlInline.Proofs.CompileIncNames
 import Flapjack.Compiler.Backend.BvlInline.Proofs.TickInlineRel
 import Flapjack.Compiler.Backend.BvlInline.Small
 import Flapjack.Compiler.Backend.BvlInline.Proofs.SmallProduction
