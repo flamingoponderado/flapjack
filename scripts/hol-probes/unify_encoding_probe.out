@@ -262,3 +262,5 @@ OPTION_MAP_BIND_typed=OPTION_MAP (f :β -> α) (monad_bind (m :γ option) (mf :�
 OPTION_BIND_MAP_typed=monad_bind (OPTION_MAP (f :γ -> β) (m :γ option)) (mf :β -> α option) = monad_bind m (mf ∘ f)
 term_CASE_encode_typed=(term_CASE (encode_infer_t (v :infer_t)) (vf :num -> α) (pf :atom term -> atom term -> α) (cf :atom -> α) :α) = (infer_t_CASE v (cf ∘ DB_tag) (λ(l :infer_t list) (n :num). pf (Const Tapp_tag) (Pair (Const (TC_tag n)) (encode_infer_ts l))) vf :α)
 t_vwalk_ind_typed=t_wfs (s :num |-> infer_t) ⇒ ∀(P :num -> bool). (∀(v :num). (∀(v1 :infer_t) (u :num). FLOOKUP s v = SOME v1 ∧ v1 = Infer_Tuvar u ⇒ P u) ⇒ P v) ⇒ ∀(v :num). P v
+encode_t_vs_ts_typed=encode_infer_t (x :infer_t) ≠ encode_infer_ts (l :infer_t list)
+map_decode_encode_typed=cwfs (s :infer_t sptree$num_map) ⇒ map decode_infer_t (map encode_infer_t s) = s
