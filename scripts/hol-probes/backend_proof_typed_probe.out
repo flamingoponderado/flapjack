@@ -38,3 +38,4 @@ pad_code_no_share_mem_inst_typed=no_share_mem_inst (sec_list :α sec list) ⇒ n
 enc_sec_list_no_share_mem_inst_typed=no_share_mem_inst (code :α sec list) ⇒ no_share_mem_inst (enc_sec_list (enc :α asm -> word8 list) code)
 upd_lab_len_no_share_mem_inst_typed=∀(pos :num). no_share_mem_inst (sec_list :α sec list) ⇒ no_share_mem_inst (upd_lab_len pos sec_list)
 enc_secs_again_no_share_mem_inst_typed=∀(done :bool). enc_secs_again (pos :num) (labs :num sptree$num_map sptree$num_map) (ffi_names :ffiname list) (enc :α asm -> word8 list) (sec_list :α sec list) = ((code :α sec list),done) ∧ no_share_mem_inst sec_list ⇒ no_share_mem_inst code
+source_compile_pattern_cfg_typed=((compile (c :source_to_flat$config) (p :dec list) :source_to_flat$config # flatLang$exp list) = ((c' :source_to_flat$config),(p' :flatLang$exp list)) ⇒ c'.pattern_cfg = c.pattern_cfg) ∧ (inc_compile (env_id :num # num) c p = (c',p') ⇒ c'.pattern_cfg = c.pattern_cfg)

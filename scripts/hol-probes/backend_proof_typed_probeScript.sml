@@ -477,3 +477,4 @@ val _ = emit_exported "pad_code_no_share_mem_inst_typed" "pad_code_no_share_mem_
 val _ = emit_exported "enc_sec_list_no_share_mem_inst_typed" "enc_sec_list_no_share_mem_inst";
 val _ = emit_exported "upd_lab_len_no_share_mem_inst_typed" "upd_lab_len_no_share_mem_inst";
 val _ = emit_exported "enc_secs_again_no_share_mem_inst_typed" "enc_secs_again_no_share_mem_inst";
+val _ = emit_exported "source_compile_pattern_cfg_typed" "source_compile_pattern_cfg";
