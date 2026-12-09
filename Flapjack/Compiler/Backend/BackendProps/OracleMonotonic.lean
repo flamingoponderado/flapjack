@@ -52,6 +52,26 @@ theorem oracleMonotonic_subsetInject {α β γ δ : Type} (g : α → β)
   · intro i x y hx hy
     exact h1 _ _ (hm2 i _ _ (h2 ⟨x, hx, rfl⟩) (h3 i ⟨y, hy, rfl⟩))
 
+/-- Exact HOL `oracle_monotonic_handle_init_component`
+    (`backendProofScript.sml:1801`): monotonicity is unchanged when the part of
+    the initial set already covered by the extra relation `D` is removed.
+    HOL's two premises are one conjunction and its `∀ D` binder comes first. -/
+@[hol "cakeml/compiler/backend/proofs/backendProofScript.sml"
+  "oracle_monotonic_handle_init_component"]
+theorem oracleMonotonic_handleInitComponent {α β : Type} (D : Set α)
+    (f : β → Set α) (co : Nat → β) (R : α → α → Prop) (init : Set α)
+    (h : (∀ i x y, x ∈ D ∧ y ∈ f (co i) → R x y) ∧
+      oracleMonotonic f R (init \ D) co) :
+    oracleMonotonic f R init co := by
+  obtain ⟨h1, h2⟩ := h
+  obtain ⟨hm1, hm2⟩ := h2
+  constructor
+  · exact hm1
+  · intro i x y hx hy
+    by_cases hd : x ∈ D
+    · exact h1 i x y ⟨hd, hy⟩
+    · exact hm2 i x y (Set.mem_sdiff_of_mem hx hd) hy
+
 /-- Exact HOL `oracle_monotonic_shift_subset` (`backendPropsScript.sml:130`):
     shifting both the initial set and every observed set by a fixed offset
     preserves monotonicity, with HOL's single conjunction premise and its

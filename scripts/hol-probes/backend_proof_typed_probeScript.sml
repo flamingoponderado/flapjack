@@ -483,3 +483,4 @@ val _ = emit_exported "bvi_inline_state_co_MAP_FST_typed" "bvi_inline_state_co_M
 val _ = emit_exported "oracle_monotonic_subset_inject_typed" "oracle_monotonic_subset_inject";
 val _ = emit_exported "oracle_monotonic_bvi_inline_typed" "oracle_monotonic_bvi_inline";
 val _ = emit_exported "oracle_monotonic_bvi_inline_inter_typed" "oracle_monotonic_bvi_inline_inter";
+val _ = emit_exported "oracle_monotonic_handle_init_component_typed" "oracle_monotonic_handle_init_component";
