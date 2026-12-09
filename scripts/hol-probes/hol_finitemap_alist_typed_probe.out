@@ -8,3 +8,4 @@ FUPDATE_LIST_typed=($|++ :(α |-> β) -> (α # β) list -> (α |-> β)) = FOLDL 
 FCARD_FUPDATE_typed=∀(fm :α |-> β) (a :α) (b :β). FCARD fm⟨a ↦ b⟩ = if a ∈ FDOM fm then FCARD fm else (1 :num) + FCARD fm
 FUNION_alist_to_fmap_typed=∀(ls :(α # β) list) (fm :α |-> β). alist_to_fmap ls ⊌ fm = fm |++ REVERSE ls
 ALOOKUP_ZIP_MAP_SND_typed=∀(l1 :α list) (l2 :β list) (k :γ) (f :β -> δ). LENGTH l1 = LENGTH l2 ⇒ ALOOKUP (ZIP (l1,MAP f l2)) = OPTION_MAP f ∘ ALOOKUP (ZIP (l1,l2))
+ALOOKUP_FAILS_typed=ALOOKUP (l :(β # α) list) (x :β) = (NONE :α option) ⇔ ∀(k :β) (v :α). MEM (k,v) l ⇒ k ≠ x

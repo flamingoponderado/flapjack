@@ -18,3 +18,4 @@ val _ = show_thm "FUPDATE_LIST_typed=" finite_mapTheory.FUPDATE_LIST;
 val _ = show_thm "FCARD_FUPDATE_typed=" finite_mapTheory.FCARD_FUPDATE;
 val _ = show_thm "FUNION_alist_to_fmap_typed=" alistTheory.FUNION_alist_to_fmap;
 val _ = show_thm "ALOOKUP_ZIP_MAP_SND_typed=" alistTheory.ALOOKUP_ZIP_MAP_SND;
+val _ = show_thm "ALOOKUP_FAILS_typed=" alistTheory.ALOOKUP_FAILS;

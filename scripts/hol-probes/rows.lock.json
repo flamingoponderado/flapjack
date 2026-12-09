@@ -624,7 +624,7 @@
     {"bytes": 2343, "out": "hol_byte_typed_probe.out", "rows": 12, "sha256": "60f6a63a436240412093a8813900357bae560c0212910695d17f49b70603384e"},
     {"bytes": 1657, "out": "hol_comparison_typed_probe.out", "rows": 3, "sha256": "b89d5462549dcb32adc14e0442e3f65d58ccdcc5b03bfa373e3fe20bc7d3a0b1"},
     {"bytes": 729, "out": "hol_fcp_index_n2w_probe.out", "rows": 14, "sha256": "cbfcab37c2a20141de3fde298902170ea01db94109cfe82029568dd26e51e19d"},
-    {"bytes": 1448, "out": "hol_finitemap_alist_typed_probe.out", "rows": 10, "sha256": "86d2c7425a35886fef1204468f352ac3fcc4a0080ab01fc20ccb54eaad4d616f"},
+    {"bytes": 1572, "out": "hol_finitemap_alist_typed_probe.out", "rows": 11, "sha256": "6c9e891b3a9aabb6a49f00fff0e1fe7da4e7912c5f122f9fb3b02ad55024a5a8"},
     {"bytes": 166, "out": "hol_indexedlists_typed_probe.out", "rows": 1, "sha256": "0f157f0c629948463b9ff0a6b20b286c1ea5676ad31651282c3909ecf632b203"},
     {"bytes": 64, "out": "hol_integer_typed_probe.out", "rows": 2, "sha256": "6e412b309ab4d338735795309ddb77d55770d9fedf6c6327b08d4243598fec63"},
     {"bytes": 1710, "out": "hol_list_defs_typed_probe.out", "rows": 13, "sha256": "91fa7c87eeb544087b7f4c7974967aa6ce32a457b01a02dd2b5b40fc03c645be"},

@@ -5157,7 +5157,7 @@ run_probe hol_byte_typed_probeScript.sml hol_byte_typed_probe.out \
   "$repo_dir/HOL/src/n-bit/byteScript.sml" "$cake_dir/pancake"
 
 run_probe hol_finitemap_alist_typed_probeScript.sml hol_finitemap_alist_typed_probe.out \
-  ALOOKUP_def_typed ALOOKUP_APPEND_typed ALOOKUP_MEM_typed ALOOKUP_ALL_DISTINCT_MEM_typed alist_to_fmap_def_typed alist_to_fmap_APPEND_typed FUPDATE_LIST_typed FCARD_FUPDATE_typed FUNION_alist_to_fmap_typed ALOOKUP_ZIP_MAP_SND_typed \
+  ALOOKUP_def_typed ALOOKUP_APPEND_typed ALOOKUP_MEM_typed ALOOKUP_ALL_DISTINCT_MEM_typed alist_to_fmap_def_typed alist_to_fmap_APPEND_typed FUPDATE_LIST_typed FCARD_FUPDATE_typed FUNION_alist_to_fmap_typed ALOOKUP_ZIP_MAP_SND_typed ALOOKUP_FAILS_typed \
   "$repo_dir/HOL/src/finite_maps/alistScript.sml" "$cake_dir/pancake"
 
 run_probe hol_alist_afupdkey_typed_probeScript.sml hol_alist_afupdkey_typed_probe.out \

@@ -219,4 +219,31 @@ theorem holALookup_zip_map_snd {α β γ δ : Type} (l1 : List α) (l2 : List β
       · simp only [hk, if_false]
         exact ih l2 (by simpa using hlen)
 
+/-- HOL `ALOOKUP_FAILS`: a lookup fails exactly when no entry carries the key. -/
+@[hol "HOL/src/finite_maps/alistScript.sml" "ALOOKUP_FAILS"]
+theorem holALookup_fails {K V : Type} (entries : List (K × V)) (key : K) :
+    holALookup entries key = none ↔ ∀ k v, (k, v) ∈ entries → k ≠ key := by
+  induction entries with
+  | nil => simp [holALookup]
+  | cons entry rest ih =>
+    obtain ⟨k, v⟩ := entry
+    by_cases hk : key = k
+    · subst hk
+      simp only [holALookup, if_pos]
+      constructor
+      · intro h
+        exact absurd h (by simp)
+      · intro h
+        exact absurd rfl (h key v (by simp))
+    · simp only [holALookup, if_neg hk]
+      constructor
+      · intro h k' v' hmem
+        simp only [List.mem_cons, Prod.mk.injEq] at hmem
+        rcases hmem with ⟨rfl, rfl⟩ | hmem
+        · intro hkeq
+          exact hk hkeq.symm
+        · exact ih.mp h k' v' hmem
+      · intro h
+        exact ih.mpr (fun k' v' hmem => h k' v' (by simp [hmem]))
+
 end Flapjack
