@@ -117,6 +117,9 @@ val _ = emit "call_FFI_return_unchanged_typed" "call_FFI_return_unchanged";
 val _ = emit "evaluate_set_init_clock_typed" "evaluate_set_init_clock";
 val _ = emit "evaluate_Apps_Rerr_typed" "evaluate_Apps_Rerr";
 val _ = emit "evaluate_Apps_f_err_typed" "evaluate_Apps_f_err";
+val _ = emit "evaluate_Apps_Funs_typed" "evaluate_Apps_Funs";
+val _ = emit "evaluate_Apps_Funs_timeout_typed" "evaluate_Apps_Funs_timeout";
+val _ = emit "evaluate_Apps_typed" "evaluate_Apps";
 
 (* `[local]` theorems are not exported by the theory DB; parse their statements
    from the pinned source text. *)
