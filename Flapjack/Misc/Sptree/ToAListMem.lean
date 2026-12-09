@@ -61,7 +61,7 @@ theorem sptIsEmpty_sptLeft {α : Type} (x : Spt α) (h : sptIsEmpty (sptLeft x) 
 /-- Members of `inclistStable` over a list whose payload is mapped by `f` are
 exactly the non-empty images of the stable entries of the original list.
 Lean-only helper for the membership characterization. -/
-private theorem inclistStable_map_child {α : Type} (xs : List (Nat × Spt α))
+theorem inclistStable_map_child {α : Type} (xs : List (Nat × Spt α))
     (f : Spt α → Spt α)
     (hf : ∀ x : Spt α, sptIsEmpty (f x) = false → sptIsEmpty x = false) :
     ∀ (j : Nat) (spt : Spt α),
@@ -121,7 +121,7 @@ private theorem nat_bit_cases' (n : Nat) :
 
 /-- Membership in the stable form of the concatenated right/left child lists,
 expressed through stable entries of the parent list. Lean-only helper. -/
-private theorem mem_inclistStable_children {α : Type} (xs : List (Nat × Spt α)) (j1 : Nat)
+theorem mem_inclistStable_children {α : Type} (xs : List (Nat × Spt α)) (j1 : Nat)
     (spt : Spt α) :
     ((j1, spt) ∈ inclistStable (xs.map (fun p => (p.1, sptRight p.2)) ++
         xs.map (fun p => (p.1, sptLeft p.2))) ↔
@@ -259,7 +259,7 @@ theorem): a `(key, value)` pair is in the centre accumulator of the walk exactly
 when it is already in the input accumulator or is a lookup at the offset index
 `j2` of a stable pending subtree. HOL proves it by rewriting with the invariant,
 `MEM_FLAT`/`MEM_MAP`/`MEM_FILTER`, `gather_inclist_offsets_append`,
-`gather_inclist_offsets_MAP_I` and `bit_cases` in 48 lines; the Lean proof is
+`gather_inclist_offsets_MAP_I` and `bit_cases` in 48 lines, while the Lean proof is
 about 200 lines (about 4x, disclosed) with the same decomposition, explicit
 offset arithmetic (`index_right`/`index_left` and their inverses) and the
 `inclistStable` child correspondence. -/
@@ -345,5 +345,75 @@ theorem sptsToAListAux_mem {α : Type} (i : Nat) (xs : List (Nat × Spt α))
         have hne : j2 ≠ 0 := by omega
         exact (sptsToAListAux_mem_ys i j xs ys h1 hsum hst k v).mpr
           ⟨j1, j2, spt, hp, hk, hl, hne⟩
+/-- If the stable form of a pending list is empty then so is the stable form of
+its concatenated right/left child lists. Lean-only helper. -/
+private theorem inclistStable_children_nil {α : Type} (xs : List (Nat × Spt α))
+    (h : inclistStable xs = []) :
+    inclistStable (xs.map (fun p => (p.1, sptRight p.2)) ++
+      xs.map (fun p => (p.1, sptLeft p.2))) = [] := by
+  apply List.eq_nil_iff_forall_not_mem.mpr
+  intro x hx
+  obtain ⟨j1, spt⟩ := x
+  rw [mem_inclistStable_children] at hx
+  obtain ⟨-, ⟨p, hp, -, -⟩ | ⟨p, hp, -, -⟩⟩ := hx
+  · rw [h] at hp
+    simp at hp
+  · rw [h] at hp
+    simp at hp
+
+/-- Original `MEM_spts_to_alist` (`sptreeScript.sml:2592`, a `[local]`
+theorem): a `(key, value)` pair is in the `spts_to_alist` result exactly when it
+is in the input accumulator or a lookup at the offset index of a stable pending
+subtree. HOL proves it by `ho_match_mp_tac spts_to_alist_ind` in 18 lines with
+the invariant and `spts_to_alist_aux_MEM`, while the Lean proof is about 45 lines
+(2.5x) by `fun_induction`, applying `sptsToAListAux_mem` in both branches and
+using the empty-stable-form case of the terminal branch. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "MEM_spts_to_alist"]
+theorem mem_sptsToAList {α : Type} (i : Nat) (xs : List (Nat × Spt α))
+    (accCent : List (Nat × α)) (k : Nat) (v : α) :
+    ((k, v) ∈ sptsToAList i xs accCent) ↔
+      ((k, v) ∈ accCent ∨ ∃ (j1 : Nat) (j2 : Nat) (spt : Spt α),
+        (j1, spt) ∈ inclistStable xs ∧ k = i + j1 + j2 * (xs.map Prod.fst).sum ∧
+          sptLookup j2 spt = some v) := by
+  fun_induction sptsToAList i xs accCent with
+  | case1 i xs accCent i' xs' accCent' hrep ih =>
+    have hm := sptsToAListAux_mem i xs accCent false i' xs' accCent' true hrep k v
+    rw [hrep]
+    simp only [if_true]
+    rw [ih]
+    exact hm
+  | case2 i xs accCent i' xs' accCent' repeatFlag' hrep hne =>
+    have hm := sptsToAListAux_mem i xs accCent false i' xs' accCent' repeatFlag' hrep k v
+    obtain ⟨-, -, h3, -, h5⟩ :=
+      sptsToAListAux_properties i xs accCent [] [] false i' xs' accCent' repeatFlag' hrep
+    have h5' : (!(inclistStable xs).isEmpty) = false := by
+      rw [h5] at hne
+      simpa using hne
+    have hempty : inclistStable xs = [] := by
+      cases hxs' : inclistStable xs with
+      | nil => rfl
+      | cons a b =>
+        rw [hxs'] at h5'
+        simp at h5'
+    have hysnil : inclistStable xs' = [] := by
+      rw [h3]
+      simp only [List.reverse_nil, List.nil_append, List.append_nil]
+      exact inclistStable_children_nil xs hempty
+    rw [hrep]
+    simp only [hne, Bool.false_eq_true, if_false]
+    rw [List.mem_reverse]
+    have hYSfalse : ¬ (∃ (j1 : Nat) (j2 : Nat) (spt : Spt α),
+        (j1, spt) ∈ inclistStable xs' ∧ k = i' + j1 + j2 * (xs'.map Prod.fst).sum ∧
+          sptLookup j2 spt = some v) := by
+      rintro ⟨j1, j2, spt, hp, -, -⟩
+      rw [hysnil] at hp
+      simp at hp
+    constructor
+    · intro h
+      exact hm.mp (Or.inl h)
+    · intro h
+      rcases hm.mpr h with h' | hYS
+      · exact h'
+      · exact absurd hYS hYSfalse
 
 end Flapjack
