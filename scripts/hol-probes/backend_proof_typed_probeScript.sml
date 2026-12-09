@@ -476,3 +476,4 @@ val _ = emit_exported "compile_lab_domain_labels_typed" "compile_lab_domain_labe
 val _ = emit_exported "pad_code_no_share_mem_inst_typed" "pad_code_no_share_mem_inst";
 val _ = emit_exported "enc_sec_list_no_share_mem_inst_typed" "enc_sec_list_no_share_mem_inst";
 val _ = emit_exported "upd_lab_len_no_share_mem_inst_typed" "upd_lab_len_no_share_mem_inst";
+val _ = emit_exported "enc_secs_again_no_share_mem_inst_typed" "enc_secs_again_no_share_mem_inst";

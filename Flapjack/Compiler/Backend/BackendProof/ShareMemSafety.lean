@@ -5,6 +5,7 @@ public import Flapjack.Compiler.Backend.LabLang.HOL
 public import Flapjack.Compiler.Backend.LabToTarget.CodeSimilar
 public import Flapjack.Compiler.Backend.LabToTarget.CodeSimilar.CodeSafety
 public import Flapjack.Compiler.Backend.LabToTarget.CodeSimilar.Encoding
+public import Flapjack.Compiler.Backend.LabToTarget.ComputedLabelPreservation
 public import Flapjack.Compiler.Backend.LabToTarget.CodeSimilar.LabelUpdates
 public import Flapjack.Compiler.Backend.LabToTarget.CodeSimilar.Padding
 public import Flapjack.Compiler.Backend.LabToTarget.Encoding
@@ -47,6 +48,20 @@ theorem encSecList_noShareMemInst {width : Nat} [NeZero width]
   codeSimilar_noShareMem code (encSecList enc code)
     ⟨codeSimilar_sym (encSecList enc code) code
         ((codeSimilar_encSecList code code enc).mpr (codeSimilar_refl code)), h⟩
+
+/-- HOL `enc_secs_again_no_share_mem_inst` (`backendProofScript.sml:3441-3451`):
+    re-encoding keeps shared-memory-instruction exclusion. -/
+@[hol "cakeml/compiler/backend/proofs/backendProofScript.sml" "enc_secs_again_no_share_mem_inst"
+  (words_as_type_indexed_bitvec)]
+theorem encSecsAgain_noShareMemInst {width : Nat} [NeZero width] (done : Bool)
+    (pos : Nat) (labs : Spt (Spt Nat)) (ffis : List HolFfiName)
+    (enc : HolAsm width → List (BitVec 8))
+    (secList code : List (Section (Line (AsmOrCbw (HolAsm width) HolMemop (HolAddr width))
+      (AsmWithLab HolCmp (HolRegImm width) MlString) (BitVec width))))
+    (h : encSecsAgain pos labs ffis enc secList = (code, done) ∧ noShareMemInst secList) :
+    noShareMemInst code :=
+  codeSimilar_noShareMem secList code
+    ⟨encSecsAgain_implies_similar pos labs ffis enc secList code done h.1, h.2⟩
 
 /-- HOL `upd_lab_len_no_share_mem_inst` (`backendProofScript.sml:3453-3463`):
     updating label lengths keeps shared-memory-instruction exclusion. -/
