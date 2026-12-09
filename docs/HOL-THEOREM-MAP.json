@@ -139559,6 +139559,42 @@
 },
 {
   "hol_path": "HOL/src/bag/bagScript.sml",
+  "hol_name": "BAG_DISJOINT",
+  "hol_line": 1194,
+  "lean_path": "Flapjack/Misc/Bag.lean",
+  "lean_name": "bagDisjoint",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against BAG_DISJOINT_def_typed: ∀(b1 b2 :α -> num). BAG_DISJOINT b1 b2 ⇔ DISJOINT (SET_OF_BAG b1) (SET_OF_BAG b2). Lean's `bagDisjoint` inlines the two reviewed definitions: `SET_OF_BAG b = λx. BAG_IN x b` (tagged `setOfBag`, `bagIn`) and HOL's `DISJOINT s t` = no element lies in both, so the body is `∀ x, ¬(bagIn x b₁ ∧ bagIn x b₂)`, definitionally the HOL right-hand side after unfolding. The bag carrier is the reviewed `Bag α = α → Nat`; no words, maps or other carriers occur."
+},
+{
+  "hol_path": "HOL/src/bag/bagScript.sml",
+  "hol_name": "BAG_ALL_DISTINCT_BAG_UNION",
+  "hol_line": 2475,
+  "lean_path": "Flapjack/Misc/Bag.lean",
+  "lean_name": "bagAllDistinctBagUnion",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against BAG_ALL_DISTINCT_BAG_UNION_typed: ∀(b1 b2 :α -> num). BAG_ALL_DISTINCT (b1 ⊎ b2) ⇔ BAG_ALL_DISTINCT b1 ∧ BAG_ALL_DISTINCT b2 ∧ BAG_DISJOINT b1 b2. Lean states the same iff with `bagAllDistinct` (`∀ e, b e ≤ 1`), `bagUnion` (`fun x => b₁ x + b₂ x`) and the tagged `bagDisjoint`; binders and the conjunction shape are unchanged. The proof splits the pointwise arithmetic over `Nat` multiplicities."
+},
+{
+  "hol_path": "HOL/src/bag/bagScript.sml",
+  "hol_name": "BAG_DISJOINT_SYM",
+  "hol_line": 2586,
+  "lean_path": "Flapjack/Misc/Bag.lean",
+  "lean_name": "bagDisjoint_sym",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against BAG_DISJOINT_SYM_typed: ∀(b1 b2 :α -> num). BAG_DISJOINT b1 b2 ⇔ BAG_DISJOINT b2 b1. Lean states the same symmetric iff over the tagged `bagDisjoint`; the proof is the symmetry of the element-wise conjunction."
+},
+{
+  "hol_path": "HOL/src/bag/bagScript.sml",
+  "hol_name": "BAG_DISJOINT_FOLDR_BAG_UNION",
+  "hol_line": 2595,
+  "lean_path": "Flapjack/Misc/Bag.lean",
+  "lean_name": "bagDisjoint_foldrBagUnion",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against BAG_DISJOINT_FOLDR_BAG_UNION_typed: ∀(ls :(α -> num) list) (b0 b1 :α -> num). BAG_DISJOINT b1 (FOLDR (⊎) b0 ls) ⇔ EVERY (BAG_DISJOINT b1) (b0::ls). Lean keeps the binder order (ls, b₀, b₁), `FOLDR (⊎)` as `ls.foldr bagUnion b₀`, and renders HOL's `EVERY p (b0::ls)` as `∀ x ∈ b₀ :: ls, p x`; the proof inducts on `ls` with the tagged `bagDisjoint_union` helper."
+},
+{
+  "hol_path": "HOL/src/bag/bagScript.sml",
   "hol_name": "BAG_ALL_DISTINCT",
   "lean_path": "Flapjack/Misc/Bag.lean",
   "lean_name": "bagAllDistinct",

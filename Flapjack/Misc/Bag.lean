@@ -132,4 +132,79 @@ theorem bagUnion_empty_right {α : Type} (b : Bag α) : bagUnion b emptyBag = b 
 theorem bagUnion_empty_left {α : Type} (b : Bag α) : bagUnion emptyBag b = b :=
   (bagUnion_empty (α := α) (β := α) (γ := α)).2.1 b
 
+/-- HOL `BAG_DISJOINT`: two bags are disjoint when no element occurs in both.
+    HOL writes `DISJOINT (SET_OF_BAG b1) (SET_OF_BAG b2)`; `DISJOINT s t` and
+    `SET_OF_BAG b x = BAG_IN x b` are reviewed definitions, unfolded here. -/
+@[hol "HOL/src/bag/bagScript.sml" "BAG_DISJOINT"]
+def bagDisjoint {α : Type} (b₁ b₂ : Bag α) : Prop :=
+  ∀ x, ¬ (bagIn x b₁ ∧ bagIn x b₂)
+
+/-- The union of two bags is all-distinct exactly when both are all-distinct
+    and they are disjoint. -/
+@[hol "HOL/src/bag/bagScript.sml" "BAG_ALL_DISTINCT_BAG_UNION"]
+theorem bagAllDistinctBagUnion {α : Type} (b₁ b₂ : Bag α) :
+    bagAllDistinct (bagUnion b₁ b₂) ↔
+      (bagAllDistinct b₁ ∧ bagAllDistinct b₂ ∧ bagDisjoint b₁ b₂) := by
+  simp only [bagAllDistinct, bagUnion, bagDisjoint, bagIn, bagInn]
+  constructor
+  · intro h
+    refine ⟨fun e => ?_, fun e => ?_, fun e hboth => ?_⟩
+    · have := h e
+      omega
+    · have := h e
+      omega
+    · obtain ⟨a, b⟩ := hboth
+      have := h e
+      omega
+  · rintro ⟨h1, h2, hd⟩ e
+    have h1e := h1 e
+    have h2e := h2 e
+    by_cases hb : b₁ e = 0
+    · rw [hb]
+      omega
+    · by_cases hc : b₂ e = 0
+      · rw [hc]
+        omega
+      · exfalso
+        have hge1 : 1 ≤ b₁ e := by omega
+        have hge2 : 1 ≤ b₂ e := by omega
+        exact hd e ⟨hge1, hge2⟩
+
+/-- Bag disjointness is symmetric. -/
+@[hol "HOL/src/bag/bagScript.sml" "BAG_DISJOINT_SYM"]
+theorem bagDisjoint_sym {α : Type} (b₁ b₂ : Bag α) :
+    bagDisjoint b₁ b₂ ↔ bagDisjoint b₂ b₁ := by
+  simp only [bagDisjoint]
+  exact ⟨fun h x hc => h x hc.symm, fun h x hc => h x hc.symm⟩
+
+/-- A bag is disjoint from a union exactly when it is disjoint from both
+    parts. -/
+private theorem bagDisjoint_union {α : Type} (b x y : Bag α) :
+    bagDisjoint b (bagUnion x y) ↔ bagDisjoint b x ∧ bagDisjoint b y := by
+  simp only [bagDisjoint, bagUnion, bagIn, bagInn]
+  constructor
+  · intro h
+    constructor
+    · intro e hc
+      exact h e ⟨hc.1, by omega⟩
+    · intro e hc
+      exact h e ⟨hc.1, by omega⟩
+  · rintro ⟨hx, hy⟩ e hc
+    by_cases hx0 : x e = 0
+    · exact hy e ⟨hc.1, by omega⟩
+    · exact hx e ⟨hc.1, by omega⟩
+
+/-- Disjointness from a right fold of unions: the folded bag is disjoint from
+    `b₁` exactly when every bag in `b₀ :: ls` is. -/
+@[hol "HOL/src/bag/bagScript.sml" "BAG_DISJOINT_FOLDR_BAG_UNION"]
+theorem bagDisjoint_foldrBagUnion {α : Type} (ls : List (Bag α)) (b₀ b₁ : Bag α) :
+    bagDisjoint b₁ (ls.foldr bagUnion b₀) ↔
+      ∀ x ∈ b₀ :: ls, bagDisjoint b₁ x := by
+  induction ls with
+  | nil => simp
+  | cons h t ih =>
+    simp only [List.foldr_cons, bagDisjoint_union, ih, List.forall_mem_cons]
+    exact ⟨fun ⟨hb, h0, ht⟩ => ⟨h0, hb, ht⟩,
+      fun ⟨h0, hb, ht⟩ => ⟨hb, h0, ht⟩⟩
+
 end Flapjack

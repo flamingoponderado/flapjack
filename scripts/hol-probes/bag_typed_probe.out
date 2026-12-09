@@ -14,6 +14,10 @@ FINITE_BAG_INSERT_typed=∀(b :α -> num). FINITE_BAG b ⇒ ∀(e :α). FINITE_B
 FINITE_BAG_UNION_1_typed=∀(b1 :α -> num). FINITE_BAG b1 ⇒ ∀(b2 :α -> num). FINITE_BAG b2 ⇒ FINITE_BAG (b1 ⊎ b2)
 BAG_UNION_EMPTY_typed=(∀(b :α -> num). b ⊎ ({||} :α -> num) = b) ∧ (∀(b :β -> num). ({||} :β -> num) ⊎ b = b) ∧ ∀(b1 :γ -> num) (b2 :γ -> num). b1 ⊎ b2 = ({||} :γ -> num) ⇔ b1 = ({||} :γ -> num) ∧ b2 = ({||} :γ -> num)
 BAG_ALL_DISTINCT_SUB_BAG_typed=∀(s :α -> num) (t :α -> num). s ≤ t ∧ BAG_ALL_DISTINCT t ⇒ BAG_ALL_DISTINCT s
+BAG_DISJOINT_def_typed=∀(b1 :α -> num) (b2 :α -> num). BAG_DISJOINT b1 b2 ⇔ DISJOINT (SET_OF_BAG b1) (SET_OF_BAG b2)
+BAG_ALL_DISTINCT_BAG_UNION_typed=∀(b1 :α -> num) (b2 :α -> num). BAG_ALL_DISTINCT (b1 ⊎ b2) ⇔ BAG_ALL_DISTINCT b1 ∧ BAG_ALL_DISTINCT b2 ∧ BAG_DISJOINT b1 b2
+BAG_DISJOINT_SYM_typed=∀(b1 :α -> num) (b2 :α -> num). BAG_DISJOINT b1 b2 ⇔ BAG_DISJOINT b2 b1
+BAG_DISJOINT_FOLDR_BAG_UNION_typed=∀(ls :(α -> num) list) (b0 :α -> num) (b1 :α -> num). BAG_DISJOINT b1 (FOLDR ($⊎ :(α -> num) -> (α -> num) -> α -> num) b0 ls) ⇔ EVERY (BAG_DISJOINT b1) (b0::ls)
 BAG_IMAGE_DEF_typed=∀(f :β -> α) (b :β -> num). BAG_IMAGE f b = (λ(e :α). (let (sb :β -> num) = BAG_FILTER (λ(e0 :β). f e0 = e) b in if FINITE_BAG sb then BAG_CARD sb else (1 :num)))
 BAG_FILTER_DEF_typed=∀(P :α -> bool) (b :α -> num). BAG_FILTER P b = (λ(e :α). if P e then b e else (0 :num))
 BAG_CARD_typed=∀(b :α -> num). FINITE_BAG b ⇒ BAG_CARD_RELn b (BAG_CARD b)
