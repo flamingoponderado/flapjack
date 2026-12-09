@@ -20,3 +20,4 @@ set_oracle_simp_typed=(backend_config_ok (asm_conf :α asm_config) (set_oracle (
 the_EvalDecs_def_typed=∀(x :eval_decs_state). the_EvalDecs (EvalDecs x) = x
 mc_init_ok_call_empty_ffi_typed=(mc_init_ok (asm_conf :α asm_config) ((cc :config) with data_conf updated_by (λ(c :data_to_word$config). c with call_empty_ffi updated_by (x :bool -> bool))) :(α, β, γ) machine_config -> bool) = (mc_init_ok asm_conf cc :(α, β, γ) machine_config -> bool)
 backend_config_ok_call_empty_ffi_typed=backend_config_ok (asm_conf :α asm_config) ((cc :config) with data_conf updated_by (λ(c :data_to_word$config). c with call_empty_ffi updated_by (x :bool -> bool))) ⇔ backend_config_ok asm_conf cc
+known_compile_static_conf_typed=(compile (kc :clos_known$config option) (es :closLang$exp list) :clos_known$config option # closLang$exp list) = ((kc' :clos_known$config option),(es' :closLang$exp list)) ⇒ known_static_conf kc' = known_static_conf kc
