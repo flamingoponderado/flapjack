@@ -78,6 +78,7 @@ val MEM_toListA_statement =
 val _ = (print "MEM_toListA_typed="; print_term MEM_toListA_statement; print "\n");
 val _ = emit "MEM_toList_typed" "MEM_toList";
 val _ = emit "domain_lookup_typed" "domain_lookup";
+val _ = emit "lookup_NONE_domain_typed" "lookup_NONE_domain";
 val _ = emit "spt_typed" "spt";
 val _ = emit "lookup_def_typed" "lookup_def";
 val _ = emit "insert_def_typed" "insert_def";

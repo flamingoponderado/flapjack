@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.HolRef
+public import Flapjack.Misc.Irreflexive
 public import Flapjack.Misc.Relation
 public import Flapjack.Misc.List
 
@@ -115,6 +116,22 @@ theorem holSortedTl {α : Type} (R : α → α → Prop) (x : α) (xs : List α)
   cases xs with
   | nil => intro _; trivial
   | cons y rest => exact fun h => h.2
+
+/-- Exact HOL `SORTED_ALL_DISTINCT` (`sortingScript.sml:1853-1860`): an
+irreflexive and transitive relation's sorted list has distinct elements. HOL's
+conjunction premise is split into two Lean hypotheses. -/
+@[hol "HOL/src/sort/sortingScript.sml" "SORTED_ALL_DISTINCT"]
+theorem holSorted_all_distinct {α : Type} (R : α → α → Prop) (ls : List α)
+    (hIrr : holIrreflexive R) (hTr : holTransitive R) (hS : holSorted R ls) :
+    ls.Nodup := by
+  induction ls with
+  | nil => exact List.nodup_nil
+  | cons x xs ih =>
+    rw [holSortedEq R xs x hTr] at hS
+    rw [List.nodup_cons]
+    refine ⟨?_, ih hS.1⟩
+    intro hx
+    exact hIrr x (hS.2 x hx)
 
 /-- Exact HOL `PART_DEF` (`sortingScript.sml:643-648`): each element is
 prepended to the accumulator its predicate selects, so both buckets come out

@@ -879,6 +879,11 @@ infrastructure for the `spts_to_alist` sortedness proofs. -/
 theorem holTransitive_lt : holTransitive (· < · : Nat → Nat → Prop) :=
   fun _ _ _ h => Nat.lt_trans h.1 h.2
 
+/-- Irreflexivity of `<` on `Nat` as HOL's `irreflexive` relation. Lean-only
+infrastructure for the key-distinctness proofs. -/
+theorem holIrreflexive_lt : holIrreflexive (· < · : Nat → Nat → Prop) :=
+  fun x => Nat.lt_irrefl x
+
 /-- A one-element list is pairwise `<`. Lean-only helper. -/
 private theorem pairwise_lt_single (a : Nat) : ([a] : List Nat).Pairwise (· < ·) :=
   List.pairwise_cons.mpr ⟨by simp, List.Pairwise.nil⟩
@@ -1064,5 +1069,35 @@ theorem sorted_sptsToAList {α : Type} (i : Nat) (xs : List (Nat × Spt α))
     rw [List.map_reverse]
     rw [List.reverse_cons] at hS'
     exact holSorted_lt_prefix i' hS'
+/-- Original `lookup_NONE_domain` (`sptreeScript.sml:637`): a key has no
+value exactly when it is not in the tree's domain. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "lookup_NONE_domain"]
+theorem sptLookup_none_iff {α : Type} (t : Spt α) (k : Nat) :
+    (sptLookup k t = none) ↔ ¬ sptMem k t := by
+  rw [sptMem_iff_lookup]
+  cases sptLookup k t with
+  | none => simp
+  | some v => simp
+
+/-- Original `SORTED_toSortedAList` (`sptreeScript.sml:2668`): the key-sorted
+enumeration has ascending keys. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "SORTED_toSortedAList"]
+theorem sorted_sptToSortedAList {α : Type} (spt : Spt α) :
+    holSorted (· < ·) ((sptToSortedAList spt).map Prod.fst) := by
+  unfold sptToSortedAList
+  refine sorted_sptsToAList 0 [(1, spt)] [] ?_ ?_
+  · simp [holSorted]
+  · intro p hp
+    rw [List.mem_singleton] at hp
+    rw [hp]
+    simp
+
+/-- Original `ALL_DISTINCT_MAP_FST_toSortedAList` (`sptreeScript.sml:2753`):
+the key-sorted enumeration has distinct keys. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "ALL_DISTINCT_MAP_FST_toSortedAList"]
+theorem sptAllDistinctMapFstToSortedAList {α : Type} (t : Spt α) :
+    ((sptToSortedAList t).map Prod.fst).Nodup := by
+  exact holSorted_all_distinct (· < ·) _ holIrreflexive_lt holTransitive_lt
+    (sorted_sptToSortedAList t)
 
 end Flapjack

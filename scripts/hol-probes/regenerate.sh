@@ -5033,6 +5033,7 @@ run_probe hol_mergesort_probeScript.sml hol_mergesort_probe.out \
 
 run_probe hol_sorting_typed_probeScript.sml hol_sorting_typed_probe.out \
   perm_def_typed sorted_def_typed sorted_eq_typed sorted_tl_typed part_def_typed parts_have_prop_typed partition_def_typed sorts_def_typed \
+  sorted_all_distinct_typed \
   "$repo_dir/HOL/src/sort/sortingScript.sml" "$cake_dir/compiler/backend/reg_alloc"
 run_probe hol_list_typed_probeScript.sml hol_list_typed_probe.out \
   hd_typed last_def_typed last_cons_typed el_def_typed every2_lupdate_same_typed list_size_thm_typed ohd_def_typed MEM_ZIP_typed FRONT_DEF_typed \
@@ -11933,6 +11934,7 @@ run_probe binary_ieee_typed_probeScript.sml binary_ieee_typed_probe.out \
 
 run_probe sptree_typed_probeScript.sml sptree_typed_probe.out \
   domain_def_typed domain_fromList_typed MEM_toListA_typed MEM_toList_typed domain_lookup_typed \
+  lookup_NONE_domain_typed \
   spt_typed lookup_def_typed insert_def_typed mk_BN_def_typed mk_BS_def_typed union_def_typed \
   fromAList_def_typed size_def_typed delete_def_typed fromList_def_typed lookup_mk_wf_typed wf_mk_wf_typed domain_inter_typed \
   domain_union_typed lookup_inter_typed lookup_union_typed wf_def_typed filter_v_def_typed lookup_filter_v_typed \
