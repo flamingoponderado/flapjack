@@ -446,3 +446,4 @@ val _ = emit_exported "mc_init_ok_with_word_to_word_conf_updated_typed" "mc_init
 val _ = emit_exported "mc_init_ok_with_clos_conf_updated_typed" "mc_init_ok_with_clos_conf_updated";
 val _ = emit_exported "no_mti_IMP_obeys_max_app_typed" "no_mti_IMP_obeys_max_app";
 val _ = emit_exported "set_oracle_simp_typed" "set_oracle_simp";
+val _ = emit_exported "the_EvalDecs_def_typed" "the_EvalDecs_def";
