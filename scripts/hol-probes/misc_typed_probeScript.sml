@@ -450,3 +450,52 @@ val _ = emit "byte_align_IN_IMP_IN_range_typed" "byte_align_IN_IMP_IN_range";
 val _ = emit "find_index_in_FILTER_ZIP_EQ_typed" "find_index_in_FILTER_ZIP_EQ";
 val _ = emit "BAG_ALL_DISTINCT_FOLDR_BAG_UNION_typed" "BAG_ALL_DISTINCT_FOLDR_BAG_UNION";
 val _ = emit "ALL_DISTINCT_PERM_ALOOKUP_ZIP_typed" "ALL_DISTINCT_PERM_ALOOKUP_ZIP";
+
+(* `[local]` theorems are not exported by the theory DB; parse their statements
+   from the pinned source text. *)
+val source_cake = case OS.Process.getEnv "CAKEML" of
+    SOME p => p
+  | NONE => raise Fail "CAKEML is required";
+
+val source_text =
+  let val stream = TextIO.openIn (OS.Path.concat (source_cake, "misc/miscScript.sml"))
+      val text = TextIO.inputAll stream
+  in TextIO.closeIn stream; text end;
+
+val source_lines = String.fields (fn c => c = #"\n") source_text;
+
+fun strip_leading s =
+  Substring.string (Substring.dropl (fn c => c = #" " orelse c = #"\t")
+    (Substring.full s));
+
+fun statement_of name =
+  let
+    fun isHead kw l =
+      let val l' = strip_leading l
+      in String.isPrefix kw l' andalso
+         let val rest = strip_leading (String.extract (l', String.size kw, NONE))
+         in String.isPrefix name rest andalso
+            (String.size rest = String.size name orelse
+             let val c = String.sub (rest, String.size name)
+             in not (Char.isAlphaNum c) andalso c <> #"_" end)
+         end
+      end
+    fun scan [] = raise Fail ("missing declaration " ^ name)
+      | scan (l :: rest) =
+          if isHead "Theorem" l then ("Proof", rest)
+          else if isHead "Definition" l then ("End", rest)
+          else scan rest
+    val (stop, body) = scan source_lines
+    fun take [] = []
+      | take (l :: rest) =
+          if String.isPrefix stop (strip_leading l) then [] else l :: take rest
+    val stmt = String.concatWith "\n" (take body)
+  in
+    if String.size stmt = 0 then raise Fail ("empty statement " ^ name)
+    else Parse.Term [QUOTE stmt]
+  end;
+
+fun capture label name =
+  (print (label ^ "="); print_term (statement_of name); print "\n");
+
+val _ = capture "FRONT_COUNT_IMP_source_statement_typed" "FRONT_COUNT_IMP";

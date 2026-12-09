@@ -11097,6 +11097,7 @@ run_probe misc_typed_probeScript.sml misc_typed_probe.out \
   MOD_MULT_MOD_typed DIV_MOD_MOD_DIV_typed PERM_ZIP_typed spt_eq_typed \
   BAG_ALL_DISTINCT_FOLDR_BAG_UNION_typed \
   ALL_DISTINCT_PERM_ALOOKUP_ZIP_typed \
+  FRONT_COUNT_IMP_source_statement_typed \
   "$cake_dir/misc/miscScript.sml" \
   "$cake_dir/misc"
 

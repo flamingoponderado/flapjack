@@ -1540,7 +1540,10 @@ theorem divEqDivImp (d n n' : Nat)
   exact h1.symm.trans h2
 
 /-- HOL `num_lemma`, a local helper: parity facts about `2 * n + 1` and
-`2 * n + 2`. -/
+`2 * n + 2`. NOT a faithful port: HOL's overload resolution gives the middle
+two conjuncts type `real` (verified with `show_types`), so they are not Nat
+facts. The declaration is left untagged until a plain-real rendering decision
+exists. The HOL `num` conjuncts are what `shape_eq_copy_shape` consumes. -/
 theorem numLemma :
     (∀ n : Nat, 0 ≠ 2 * n + 2 ∧ 0 ≠ 2 * n + 1) ∧
     (∀ n m : Nat, (2 * n + 2 = 2 * m + 2 ↔ m = n)) ∧

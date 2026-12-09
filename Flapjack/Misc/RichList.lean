@@ -2,6 +2,7 @@ module
 
 public import Flapjack.HolRef
 public import Batteries.Data.List.Basic
+public import Flapjack.Misc.List
 
 @[expose] public section
 
@@ -245,5 +246,34 @@ theorem every_not_imp {α : Type} [DecidableEq α] (ls : List α) (a : α)
 def countList : Nat → List Nat
   | 0 => []
   | n + 1 => 0 :: (countList n).map (· + 1)
+
+/-- Original `FRONT_COUNT_IMP` (`miscScript.sml:2459`, `[local]`): dropping
+the last element changes an element count by at most one. HOL's `FRONT` is the
+tagged `holFront` and `LIST_ELEM_COUNT` the tagged `listElemCount`. -/
+@[hol "cakeml/misc/miscScript.sml" "FRONT_COUNT_IMP" 2459]
+theorem front_count_imp {α : Type} [DecidableEq α] (l1 l2 : List α) (a : α) :
+    l1 ≠ [] ∧ holFront l1 = l2 →
+      listElemCount a l2 = listElemCount a l1 ∨
+        listElemCount a l2 + 1 = listElemCount a l1 := by
+  induction l1 generalizing l2 with
+  | nil =>
+    rintro ⟨hne, -⟩
+    exact absurd rfl hne
+  | cons x xs ih =>
+    rintro ⟨-, hfront⟩
+    cases xs with
+    | nil =>
+      simp only [holFront] at hfront
+      subst hfront
+      by_cases h : x = a
+      · simp [listElemCount, h]
+      · simp [listElemCount, h]
+    | cons y ys =>
+      simp only [holFront] at hfront
+      subst hfront
+      have ih' := ih (holFront (y :: ys)) ⟨by simp, rfl⟩
+      rw [listElemCount_cons x (holFront (y :: ys)) a,
+        listElemCount_cons x (y :: ys) a]
+      omega
 
 end Flapjack
