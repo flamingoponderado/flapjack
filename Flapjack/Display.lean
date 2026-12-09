@@ -6,6 +6,7 @@ public import Flapjack.Pancake.CrepLang
 public import Flapjack.Pancake.LoopLang
 public import Flapjack.NumSet
 public import Flapjack.Compiler.Backend.PresLang.Hex
+public import Flapjack.Misc.AppList
 
 @[expose] public section
 
@@ -161,10 +162,13 @@ def mapAppendDisplayStrings (render : α → List String) : List α → List Str
   | [] => []
   | value :: values => render value ++ mapAppendDisplayStrings render values
 
-/-- HOL `map_to_append_def` (`presLangScript.sml:1476`): render each element and
-    concatenate the fragments in order. -/
-def mapToAppend (render : α → List String) (xs : List α) : List String :=
-  mapAppendDisplayStrings render xs
+/-- HOL `map_to_append_def` (`presLangScript.sml:1476`): build the `app_list`
+    concatenation tree over the rendered elements, `Nil` for the empty list and
+    `Append (List (f x)) (map_to_append f xs)` for a cons. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "map_to_append_def" 1476]
+def mapToAppend {α β : Type} (render : α → List β) : List α → AppList β
+  | [] => .nil
+  | value :: values => .append (.list (render value)) (mapToAppend render values)
 
 def emptyDisplayItem (name : String) : DisplayExpr :=
   .string name
