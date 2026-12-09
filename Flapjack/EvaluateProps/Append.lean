@@ -84,6 +84,49 @@ theorem evaluate_Apps_Rerr {σ : Type} (xs : List AstHOL.Exp) (f : AstHOL.Exp) (
               rw [hfirst]
               simp only [ih f middle env last err hrest])
 
+/-- Original `evaluate_Apps_f_err`: when the final expression fails after the
+argument list succeeds, the left-nested `Opapp` application fails with the same
+state and error.  HOL binds a vacuous `envs1 :α` that its statement never uses;
+it is omitted here (vacuous for this statement). -/
+@[hol "cakeml/semantics/proofs/evaluatePropsScript.sml" "evaluate_Apps_f_err"]
+theorem evaluate_Apps_f_err {σ : Type} (xs : List AstHOL.Exp) (vs : List Value)
+    (st : State σ) (f : AstHOL.Exp) (s1 s2 : State σ) (env : SemEnv Value)
+    (error : ErrorResult Value) :
+    evaluate st env xs = (s1, .val vs) ∧
+      evaluate s1 env [f] = (s2, .err error) →
+    evaluate st env [holApps f xs.reverse] = (s2, .err error) := by
+  induction xs generalizing f st env s1 s2 vs error with
+  | nil =>
+    intro ⟨h, hf⟩
+    simp only [evaluate, Prod.mk.injEq] at h
+    obtain ⟨rfl, _⟩ := h
+    simpa [holApps] using hf
+  | cons first rest ih =>
+    intro ⟨h, hf⟩
+    rw [List.reverse_cons, holApps_append]
+    simp only [holApps]
+    rw [evaluate_cons] at h
+    cases hf1 : evaluate st env [first] with
+    | mk middle result =>
+      cases result with
+      | err err => simp [hf1] at h
+      | val values =>
+        cases hr : evaluate middle env rest with
+        | mk last restResult =>
+          cases restResult with
+          | err err => simp [hf1, hr] at h
+          | val tail =>
+            simp only [hf1, hr, Prod.mk.injEq] at h
+            obtain ⟨rfl, _⟩ := h
+            have hX := ih tail middle f last s2 env error ⟨hr, hf⟩
+            have hargs :
+                evaluate st env [first, holApps f rest.reverse] = (s2, .err error) := by
+              rw [evaluate_cons st env first [holApps f rest.reverse], hf1]
+              simp only [hX]
+            rw [evaluate, List.reverse_cons, List.reverse_singleton, List.cons_append,
+              List.nil_append, (fixClockEvaluate st env [first, holApps f rest.reverse] []).1,
+              hargs]
+
 @[hol "cakeml/semantics/proofs/evaluatePropsScript.sml" "evaluate_append"]
 theorem evaluate_append {σ : Type} (st : State σ) (env : SemEnv Value)
     (xs ys : List AstHOL.Exp) :
