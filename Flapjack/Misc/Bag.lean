@@ -316,4 +316,77 @@ theorem bagDisjoint_foldrBagUnion {α : Type} (ls : List (Bag α)) (b₀ b₁ : 
     exact ⟨fun ⟨hb, h0, ht⟩ => ⟨h0, hb, ht⟩,
       fun ⟨h0, hb, ht⟩ => ⟨hb, h0, ht⟩⟩
 
+/-- Decompose the index-form condition at a cons: the head's disjointness
+    from the initial bag and from every later bag, plus the tail condition. -/
+private theorem foldrIndex_cons {α : Type} (h : Bag α) (t : List (Bag α)) (b₀ : Bag α) :
+    ((∀ n, n < (h :: t).length →
+        bagDisjoint ((h :: t)[n]!) b₀ ∧ bagAllDistinct ((h :: t)[n]!) ∧
+          ∀ m, m < n → bagDisjoint ((h :: t)[n]!) ((h :: t)[m]!)) ↔
+      (bagDisjoint h b₀ ∧ bagAllDistinct h ∧
+        (∀ x ∈ t, bagDisjoint h x) ∧
+        ∀ n, n < t.length →
+          bagDisjoint (t[n]!) b₀ ∧ bagAllDistinct (t[n]!) ∧
+            ∀ m, m < n → bagDisjoint (t[n]!) (t[m]!))) := by
+  rw [List.length_cons]
+  constructor
+  · intro H
+    have h0 := H 0 (by omega)
+    simp only [List.getElem!_cons_zero] at h0
+    obtain ⟨hb, hall, -⟩ := h0
+    refine ⟨hb, hall, ?_, ?_⟩
+    · intro x hx
+      obtain ⟨k, hk, hkx⟩ := List.mem_iff_getElem.mp hx
+      have hget : t[k]! = t[k] := by simp [List.getElem?_eq_getElem hk]
+      have hstep := (H (k + 1) (by omega)).2.2 0 (by omega)
+      simp only [List.getElem!_cons_succ, List.getElem!_cons_zero] at hstep
+      rw [hget, hkx] at hstep
+      exact (bagDisjoint_sym _ _).mp hstep
+    · intro n hn
+      have hstep := H (n + 1) (by omega)
+      simp only [List.getElem!_cons_succ] at hstep
+      refine ⟨hstep.1, hstep.2.1, ?_⟩
+      intro m hm
+      have hm' := hstep.2.2 (m + 1) (by omega)
+      simp only [List.getElem!_cons_succ] at hm'
+      exact hm'
+  · rintro ⟨hb0, hall, hx, H⟩ n hn
+    cases n with
+    | zero =>
+      simp only [List.getElem!_cons_zero]
+      exact ⟨hb0, hall, fun m hm => absurd hm (Nat.not_lt_zero m)⟩
+    | succ k =>
+      have hk : k < t.length := by omega
+      have hget : t[k]! = t[k] := by simp [List.getElem?_eq_getElem hk]
+      have hkQ := H k hk
+      simp only [List.getElem!_cons_succ]
+      refine ⟨hkQ.1, hkQ.2.1, ?_⟩
+      intro m hm
+      cases m with
+      | zero =>
+        simp only [List.getElem!_cons_zero]
+        rw [hget]
+        exact (bagDisjoint_sym _ _).mpr (hx (t[k]) (List.getElem_mem hk))
+      | succ j =>
+        have hj := hkQ.2.2 j (by omega)
+        simp only [List.getElem!_cons_succ]
+        exact hj
+
+/-- HOL `BAG_ALL_DISTINCT_FOLDR_BAG_UNION`: a right fold of bag unions is
+    all-distinct exactly when the initial bag and every listed bag are
+    all-distinct and pairwise disjoint. -/
+@[hol "cakeml/misc/miscScript.sml" "BAG_ALL_DISTINCT_FOLDR_BAG_UNION"]
+theorem bagAllDistinct_foldrBagUnion {α : Type} (ls : List (Bag α)) (b₀ : Bag α) :
+    bagAllDistinct (ls.foldr bagUnion b₀) ↔
+      (bagAllDistinct b₀ ∧
+        ∀ n, n < ls.length →
+          bagDisjoint (ls[n]!) b₀ ∧ bagAllDistinct (ls[n]!) ∧
+            ∀ m, m < n → bagDisjoint (ls[n]!) (ls[m]!)) := by
+  induction ls with
+  | nil => simp
+  | cons h t ih =>
+    rw [List.foldr_cons, bagAllDistinctBagUnion, ih, bagDisjoint_foldrBagUnion,
+      List.forall_mem_cons, foldrIndex_cons]
+    simp only [and_assoc, and_left_comm, and_comm]
+
+
 end Flapjack

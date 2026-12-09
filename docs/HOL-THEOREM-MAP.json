@@ -139657,6 +139657,15 @@
   "reviewer": "Source comparison against BAG_IN_BAG_INSERT_typed: ∀(b :α -> num) (e1 :α) (e2 :α). e1 ⋲ BAG_INSERT e2 b ⇔ e1 = e2 ∨ e1 ⋲ b. Lean keeps HOL's binder order (b, e₁, e₂) and states the same iff with `bagInsert` and `bagIn`; `⋲` is HOL's `BAG_IN`. The proof splits on e₁ = e₂ and reduces to the `Nat` multiplicity arithmetic of `bagInsert`."
 },
 {
+  "hol_path": "cakeml/misc/miscScript.sml",
+  "hol_name": "BAG_ALL_DISTINCT_FOLDR_BAG_UNION",
+  "hol_line": 3382,
+  "lean_path": "Flapjack/Misc/Bag.lean",
+  "lean_name": "bagAllDistinct_foldrBagUnion",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against BAG_ALL_DISTINCT_FOLDR_BAG_UNION_typed: ∀(ls :(α -> num) list) (b0 :α -> num). BAG_ALL_DISTINCT (FOLDR (⊎) b0 ls) ⇔ BAG_ALL_DISTINCT b0 ∧ ∀(n :num). n < LENGTH ls ⇒ BAG_DISJOINT ls❲n❳ b0 ∧ BAG_ALL_DISTINCT ls❲n❳ ∧ ∀(m :num). m < n ⇒ BAG_DISJOINT ls❲n❳ ls❲m❳. Lean keeps the binder order (ls, b₀), renders `FOLDR (⊎)` as `ls.foldr bagUnion b₀`, `LENGTH ls` as `ls.length`, HOL's total `EL n ls` as `ls[n]!` (exact under the `n < ls.length` guard), and the bag predicates as `bagAllDistinct`/`bagDisjoint`. The proof inducts on `ls` with the tagged `bagAllDistinctBagUnion`, `bagDisjoint_foldrBagUnion` and the private `foldrIndex_cons` index decomposition (head case `n = 0`, successor case `n = k+1`, and `∀ x ∈ t` versus `∀ k < t.length` via `List.mem_iff_getElem`)."
+},
+{
   "hol_path": "HOL/src/bag/bagScript.sml",
   "hol_name": "BAG_ALL_DISTINCT",
   "lean_path": "Flapjack/Misc/Bag.lean",

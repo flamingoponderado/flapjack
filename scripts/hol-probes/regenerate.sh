@@ -11093,6 +11093,7 @@ run_probe misc_typed_probeScript.sml misc_typed_probe.out \
   read_bytearray_IMP_mem_SOME_typed read_bytearray_no_wrap_typed \
   inter_union_empty_typed inter_insert_empty_typed \
   MOD_MULT_MOD_typed DIV_MOD_MOD_DIV_typed PERM_ZIP_typed spt_eq_typed \
+  BAG_ALL_DISTINCT_FOLDR_BAG_UNION_typed \
   "$cake_dir/misc/miscScript.sml" \
   "$cake_dir/misc"
 
