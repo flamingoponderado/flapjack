@@ -13183,7 +13183,7 @@ run_probe backend_proof_typed_probeScript.sml backend_proof_typed_probe.out \
   opt_eval_config_wf_def_typed is_safe_for_space_def_typed PAIR_MAP_EQ_EQ_typed EVERY_no_mti_IMP_obeys_max_app_typed \
   backend_config_ok_with_bvl_conf_updated_typed backend_config_ok_with_word_to_word_conf_updated_typed \
   mc_init_ok_with_bvl_conf_updated_typed mc_init_ok_with_word_to_word_conf_updated_typed \
-  mc_init_ok_with_clos_conf_updated_typed no_mti_IMP_obeys_max_app_typed set_oracle_simp_typed the_EvalDecs_def_typed mc_init_ok_call_empty_ffi_typed \
+  mc_init_ok_with_clos_conf_updated_typed no_mti_IMP_obeys_max_app_typed set_oracle_simp_typed the_EvalDecs_def_typed mc_init_ok_call_empty_ffi_typed backend_config_ok_call_empty_ffi_typed \
   "$cake_dir/compiler/backend/proofs/backendProofScript.sml" \
   "$cake_dir/compiler/backend/proofs"
 

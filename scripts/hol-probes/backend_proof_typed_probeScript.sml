@@ -448,3 +448,4 @@ val _ = emit_exported "no_mti_IMP_obeys_max_app_typed" "no_mti_IMP_obeys_max_app
 val _ = emit_exported "set_oracle_simp_typed" "set_oracle_simp";
 val _ = emit_exported "the_EvalDecs_def_typed" "the_EvalDecs_def";
 val _ = emit_exported "mc_init_ok_call_empty_ffi_typed" "mc_init_ok_call_empty_ffi";
+val _ = emit_exported "backend_config_ok_call_empty_ffi_typed" "backend_config_ok_call_empty_ffi";
