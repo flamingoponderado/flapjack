@@ -13687,6 +13687,11 @@ run_probe peg_complete_typed_probeScript.sml peg_complete_typed_probe.out \
   leftLoc_def_typed rightLoc_def_typed merge_locs_LR_typed leftLoc_merge_locs_typed \
   rightLoc_merge_locs_typed list_case_lemma_typed option_case_eq_typed \
   merge_list_locs_HDLAST_typed FLAT_EQ_CONS_typed \
+  left_insert1_def_typed left_insert1_FOLDL_typed ptree_loc_mkNd_typed \
+  left_insert2_def_typed left_insert2_FOLDL_typed left_insert_def_typed \
+  left_insert_mkNd_typed left_insert1_mkNd_typed left_insert2_mkNd_typed \
+  leftmost_def_typed leftmost_mkNd_DType_typed leftmost_mkNd_Tbase_typed \
+  leftmost_FOLDL_typed \
   "$cake_dir/compiler/parsing/proofs/pegCompleteScript.sml" \
   "$cake_dir/compiler/parsing/proofs"
 

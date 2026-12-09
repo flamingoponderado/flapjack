@@ -67,3 +67,42 @@ val _ = show_term "FLAT_EQ_CONS_typed"
   (Parse.Term `!(ll :'a list list) (h :'a) (t :'a list).
      FLAT ll = h::t <=>
      (?p t0 s. ll = p ++ [h::t0] ++ s /\ EVERY ((=) []) p /\ FLAT (t0::s) = t)`);
+
+(* The parse-tree helper declarations themselves, read from the built
+   `pegCompleteTheory` so the capture is the elaborated HOL statement. *)
+load "pegCompleteTheory";
+
+fun show label th =
+  let val fvs = free_vars (concl th) in
+    (print (label ^ "=");
+     if null fvs then ()
+     else (print "∀*";
+           app (fn v =>
+             let val ts = type_to_string (type_of v)
+                 val ts = if String.sub (ts, 0) = #":"
+                          then String.extract (ts, 1, NONE) else ts
+             in print "("; print (#1 (dest_var v));
+                print " :"; print ts; print ") " end) fvs;
+           print ". ");
+     app (fn h => (print_term h; print " ==> ")) (hyp th);
+     print_term (concl th); print "\n")
+  end;
+
+fun emit label name =
+  case DB.lookup {Thy = "pegComplete", Name = name} of
+    SOME (th, _) => show label th
+  | NONE => print (label ^ "=<not found in pegComplete>\n");
+
+val _ = emit "left_insert1_def_typed" "left_insert1_def";
+val _ = emit "left_insert1_FOLDL_typed" "left_insert1_FOLDL";
+val _ = emit "ptree_loc_mkNd_typed" "ptree_loc_mkNd";
+val _ = emit "left_insert2_def_typed" "left_insert2_def";
+val _ = emit "left_insert2_FOLDL_typed" "left_insert2_FOLDL";
+val _ = emit "left_insert_def_typed" "left_insert_def";
+val _ = emit "left_insert_mkNd_typed" "left_insert_mkNd";
+val _ = emit "left_insert1_mkNd_typed" "left_insert1_mkNd";
+val _ = emit "left_insert2_mkNd_typed" "left_insert2_mkNd";
+val _ = emit "leftmost_def_typed" "leftmost_def";
+val _ = emit "leftmost_mkNd_DType_typed" "leftmost_mkNd_DType";
+val _ = emit "leftmost_mkNd_Tbase_typed" "leftmost_mkNd_Tbase";
+val _ = emit "leftmost_FOLDL_typed" "leftmost_FOLDL";
