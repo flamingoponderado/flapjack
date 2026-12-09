@@ -3,6 +3,7 @@ module
 public import Flapjack.Compiler.Backend.PresLang.Asm
 public import Flapjack.Compiler.Backend.PresLang.Clos
 public import Flapjack.Compiler.Backend.StackLang.Prog
+public import Flapjack.Misc.AppList
 
 @[expose] public section
 
@@ -50,9 +51,12 @@ def seqs (p : StackLang.ProgM α) (tail : List (StackLang.ProgM α)) : List (Sta
   | .seq a b => seqs a (seqs b tail)
   | _ => p :: tail
 
-/-- HOL `stack_seqs_def` (`presLangScript.sml:1124`): flatten the nested `Seq`
-    spine into the source-order list. -/
-def stackSeqs (p : StackLang.ProgM α) : List (StackLang.ProgM α) := seqs p []
+/-- Original `stack_seqs_def` (`presLangScript.sml:1124`): the `Seq` spine as
+    an `app_list` of its nodes, `Append` for `Seq` and `List [z]` otherwise. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "stack_seqs_def"]
+def stackSeqs : StackLang.ProgM α → AppList (StackLang.ProgM α)
+  | .seq x y => .append (stackSeqs x) (stackSeqs y)
+  | z => .list [z]
 
 mutual
 /-- Render StackLang, preserving the source's depth and list fuel. -/

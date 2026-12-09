@@ -3,6 +3,7 @@ module
 public import Flapjack.Compiler.Backend.PresLang.Asm
 public import Flapjack.Compiler.Backend.PresLang.Clos
 public import Flapjack.Compiler.Backend.PresLang.Data
+public import Flapjack.Misc.AppList
 public import Flapjack.Pancake.WordLang
 
 @[expose] public section
@@ -63,9 +64,12 @@ def seqs (p : WordLangProgHOL α) (tail : List (WordLangProgHOL α)) : List (Wor
   | .seq a b => seqs a (seqs b tail)
   | _ => p :: tail
 
-/-- HOL `word_seqs_def` (`presLangScript.sml:1297`): flatten the nested `Seq`
-    spine into the source-order list. -/
-def wordSeqs (p : WordLangProgHOL α) : List (WordLangProgHOL α) := seqs p []
+/-- Original `word_seqs_def` (`presLangScript.sml:1297`): the `Seq` spine as
+    an `app_list` of its nodes, `Append` for `Seq` and `List [z]` otherwise. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "word_seqs_def"]
+def wordSeqs : WordLangProgHOL α → AppList (WordLangProgHOL α)
+  | .seq x y => .append (wordSeqs x) (wordSeqs y)
+  | z => .list [z]
 
 mutual
 /-- Display a program using the original depth and list fuel semantics. -/

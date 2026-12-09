@@ -13581,6 +13581,31 @@ run_probe preslang_basics_typed_probeScript.sml preslang_basics_typed_probe.out 
   bvl_to_display_def_typed bvl_fun_to_display_def_typed \
   bvi_to_display_def_typed bvi_fun_to_display_def_typed \
   source_to_display_dec_def_typed \
+  stack_seqs_def_typed \
+  word_seqs_def_typed \
+  data_prog_to_display_def_typed \
+  data_fun_to_display_def_typed \
+  asm_arith_to_display_def_typed \
+  asm_addr_to_display_def_typed \
+  asm_inst_to_display_def_typed \
+  asm_asm_to_display_def_typed \
+  store_name_to_display_def_typed \
+  stack_prog_to_display_def_typed \
+  stack_fun_to_display_def_typed \
+  lab_asm_to_display_def_typed \
+  lab_line_to_display_def_typed \
+  lab_fun_to_display_def_typed \
+  word_exp_to_display_def_typed \
+  num_sets_to_display_def_typed \
+  word_prog_to_display_def_typed \
+  word_fun_to_display_def_typed \
+  clos_to_strs_def_typed \
+  bvl_to_strs_def_typed \
+  bvi_to_strs_def_typed \
+  data_to_strs_def_typed \
+  word_to_strs_def_typed \
+  stack_to_strs_def_typed \
+  lab_to_strs_def_typed \
   "$cake_dir/compiler/backend/presLangScript.sml" \
   "$cake_dir/compiler/backend"
 

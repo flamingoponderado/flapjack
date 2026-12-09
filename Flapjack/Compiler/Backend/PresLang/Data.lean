@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Compiler.Backend.PresLang.Clos
+public import Flapjack.Misc.AppList
 public import Flapjack.Compiler.Backend.DataLang.Syntax
 public import Flapjack.Pancake.PanLang.NameRangedToString
 
@@ -144,9 +145,12 @@ def seqs (p : DataLang.Prog) (tail : List DataLang.Prog) : List DataLang.Prog :=
   | .seq a b => seqs a (seqs b tail)
   | _ => p :: tail
 
-/-- HOL `data_seqs_def` (`presLangScript.sml:905`): flatten the nested `Seq`
-    spine into the source-order list. -/
-def dataSeqs (p : DataLang.Prog) : List DataLang.Prog := seqs p []
+/-- Original `data_seqs_def` (`presLangScript.sml:905`): the `Seq` spine as an
+    `app_list` of its nodes, `Append` for `Seq` and `List [z]` otherwise. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "data_seqs_def"]
+def dataSeqs : DataLang.Prog → AppList DataLang.Prog
+  | .seq x y => .append (dataSeqs x) (dataSeqs y)
+  | z => .list [z]
 
 private def returns (r : List Nat × NumSet) : DisplayExpr := .tuple [nums r.1, liveSet r.2]
 private def forceReturn (r : Nat × NumSet) : DisplayExpr := .tuple [number r.1, liveSet r.2]
