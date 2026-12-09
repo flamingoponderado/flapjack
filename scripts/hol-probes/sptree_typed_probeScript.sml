@@ -154,5 +154,17 @@ val _ = emit "spt_center_def_typed" "spt_center_def";
 val _ = emit "lookup_0_spt_center_typed" "lookup_0_spt_center";
 val _ = emit "lookup_spt_right_typed" "lookup_spt_right";
 val _ = emit "lookup_spt_left_typed" "lookup_spt_left";
+val _ = emit "spts_to_alist_add_pause_def_typed" "spts_to_alist_add_pause_def";
+val _ = emit "spts_to_alist_aux_def_typed" "spts_to_alist_aux_def";
+val _ = emit "spts_to_alist_aux_size_typed" "spts_to_alist_aux_size";
+val _ = emit "spts_to_alist_def_typed" "spts_to_alist_def";
+
+(* `SUM_add_pause` is a `[local]` theorem, so it is not exported by the theory
+   database; replay its source statement instead. *)
+open rich_listTheory;
+val _ = print "SUM_add_pause_typed=";
+val _ = print_term (Parse.Term `!j (q :(num # 'a spt) list).
+  SUM (MAP FST (spts_to_alist_add_pause j q)) = j + SUM (MAP FST q)`);
+val _ = print "\n";
 
 val _ = OS.Process.exit OS.Process.success;
