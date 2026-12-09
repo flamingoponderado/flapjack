@@ -28,6 +28,22 @@ private def optional (f : α → DisplayExpr) : Option α → DisplayExpr
   | some x => item "some" [f x]
 private def cutsets (s : WordLangCutsetsHOL) : DisplayExpr := .tuple [Data.liveSet s.1, Data.liveSet s.2]
 
+/-- Byte-range of a printed number: the ASCII decimal digits. -/
+private theorem number_ranged (n : Nat) : DisplayExprRanged (number n) := by
+  simp only [number, DisplayExprRanged]
+  exact Flapjack.Pancake.PanLang.nameRanged_toString n
+
+/-- Byte-range of the live-set pair. -/
+private theorem cutsets_ranged (s : WordLangCutsetsHOL) :
+    DisplayExprRanged (cutsets s) := by
+  simp only [cutsets, DisplayExprRanged]
+  intro child hc
+  rcases List.mem_cons.mp hc with rfl | hc
+  · exact Data.displayExprRanged_liveSet s.1
+  rw [List.mem_singleton] at hc
+  rw [hc]
+  exact Data.displayExprRanged_liveSet s.2
+
 /-- HOL `num_sets_to_display_def` (`presLangScript.sml:1345`): the pair of live
     sets as a two-element tuple.  Untagged for the module's `String`-versus-
     `mlstring` reason. -/
@@ -45,6 +61,21 @@ def store : WordStoreHOL → DisplayExpr
   | .codeBufferEnd => .string "CodeBufferEnd" | .bitmapBuffer => .string "BitmapBuffer"
   | .bitmapBufferEnd => .string "BitmapBufferEnd" | .temp w => itemWithWord "Temp" w
 
+/-- Byte-range of a store-name rendering (the `store_name_to_display` shape at
+    the WordLang store carrier). -/
+private theorem store_ranged (s : WordStoreHOL) : DisplayExprRanged (store s) := by
+  cases s
+  all_goals
+    first
+    | (simp only [store, DisplayExprRanged]
+       decide)
+    | (simp only [store, itemWithWord, DisplayExprRanged]
+       refine ⟨by decide, ?_⟩
+       intro child hc
+       rw [List.mem_singleton] at hc
+       rw [hc]
+       exact holMlStringWitness_wordToDisplay _)
+
 /-- Display a WordLang expression. -/
 def expression [CakeDisplayWord α] : WordLangExpHOL α → DisplayExpr
   | .const w => itemWithWord "Const" w
@@ -54,9 +85,81 @@ def expression [CakeDisplayWord α] : WordLangExpHOL α → DisplayExpr
   | .op o es => item "Op" (Asm.binop o :: es.map expression)
   | .shift s a b => item "Shift" [Source.shift s, expression a, expression b]
 
-/-- HOL `word_exp_to_display_def` (`presLangScript.sml:1314`): the WordLang
-    expression.  Untagged for the module's `String`-versus-`mlstring` reason. -/
+/-- Original `word_exp_to_display_def` (`presLangScript.sml:1314`): the WordLang
+    expression, the shared `expression` case function.  The labels are anonymous
+    `mlstring`s (empty-list qualifier) and the word payloads use the reviewed
+    `CakeDisplayWord` binder.  `holMlStringWitness_wordExpToDisplay` proves the
+    tree byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "word_exp_to_display_def" 1314
+  (names_as_string := []) (names_as_string_boundary := []) (cake_display_word := [α])]
 def wordExpToDisplay [CakeDisplayWord α] (e : WordLangExpHOL α) : DisplayExpr := expression e
+
+/-- Byte-range witness for `wordExpToDisplay`, by the nested induction of the
+    expression carrier: every operand list is handled through its own motive. -/
+theorem holMlStringWitness_wordExpToDisplay {α : Type} [CakeDisplayWord α]
+    (e : WordLangExpHOL α) : DisplayExprRanged (wordExpToDisplay e) := by
+  refine WordLangExpHOL.rec
+    (motive_1 := fun e => DisplayExprRanged (wordExpToDisplay e))
+    (motive_2 := fun es => ∀ d ∈ es.map expression, DisplayExprRanged d)
+    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ e
+  · intro w
+    simp only [wordExpToDisplay, expression, itemWithWord, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rw [List.mem_singleton] at hc
+    rw [hc]
+    exact holMlStringWitness_wordToDisplay w
+  · intro n
+    simp only [wordExpToDisplay, expression, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rw [List.mem_singleton] at hc
+    rw [hc]
+    exact number_ranged n
+  · intro s
+    simp only [wordExpToDisplay, expression, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rw [List.mem_singleton] at hc
+    rw [hc]
+    exact store_ranged s
+  · intro address ih
+    simp only [wordExpToDisplay, expression, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rw [List.mem_singleton] at hc
+    rw [hc]
+    exact ih
+  · intro operator args ih
+    simp only [wordExpToDisplay, expression, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact Asm.holMlStringWitness_asmBinopToDisplay operator
+    exact ih child hc
+  · intro operator left right ihleft ihright
+    simp only [wordExpToDisplay, expression, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact Source.holMlStringWitness_shiftToDisplay operator
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact ihleft
+    rw [List.mem_singleton] at hc
+    rw [hc]
+    exact ihright
+  · intro d hd
+    rw [List.map_nil] at hd
+    exact absurd hd (by simp)
+  · intro head tail ihhead ihtail d hd
+    rw [List.map_cons, List.mem_cons] at hd
+    rcases hd with rfl | hd
+    · exact ihhead
+    · exact ihtail d hd
+
+/-- The reviewed `CakeDisplayWord` instance used by `wordExpToDisplay`. -/
+theorem holCakeDisplayWordWitness_wordExpToDisplay {width : Nat} [NeZero width]
+    (v : BitVec width) : CakeDisplayWord.toNat v = BitVec.toNat v := rfl
 
 /-- Flatten nested sequence nodes in execution order. -/
 def seqs (p : WordLangProgHOL α) (tail : List (WordLangProgHOL α)) : List (WordLangProgHOL α) :=

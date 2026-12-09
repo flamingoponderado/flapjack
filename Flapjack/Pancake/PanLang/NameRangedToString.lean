@@ -86,4 +86,26 @@ theorem nameRanged_toString_int (i : Int) : NameRanged (toString i) := by
     refine nameRanged_append (by decide : NameRanged "-") ?_
     simpa [Int.repr] using nameRanged_toString n.succ
 
+/-- Intercalating a byte-rangeable separator between byte-rangeable strings is
+    byte-rangeable. -/
+theorem nameRanged_intercalate (sep : String) (hsep : NameRanged sep) :
+    ∀ xs : List String, (∀ x ∈ xs, NameRanged x) →
+      NameRanged (String.intercalate sep xs) := by
+  intro xs
+  induction xs with
+  | nil =>
+    intro _
+    simp only [String.intercalate_nil]
+    decide
+  | cons x xs ih =>
+    intro hx
+    cases xs with
+    | nil =>
+      simpa only [String.intercalate_singleton] using hx x (by simp)
+    | cons y ys =>
+      rw [String.intercalate_cons_cons]
+      exact nameRanged_append
+        (nameRanged_append (hx x (by simp)) hsep)
+        (ih (fun z hz => hx z (by simp [hz])))
+
 end Flapjack.Pancake.PanLang

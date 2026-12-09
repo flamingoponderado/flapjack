@@ -133,6 +133,16 @@ def liveSet (s : NumSet) : DisplayExpr :=
   let keys := ((sptToAList s).map Prod.fst).mergeSort (· ≤ ·)
   .string ("{" ++ String.intercalate "," (keys.map toString) ++ "}")
 
+/-- Byte-range of a live-set rendering: braces and commas are ASCII and every
+    key is printed by the byte-rangeable decimal `toString`. -/
+theorem displayExprRanged_liveSet (s : NumSet) : DisplayExprRanged (liveSet s) := by
+  unfold liveSet DisplayExprRanged
+  refine nameRanged_append (nameRanged_append (by decide) ?_) (by decide)
+  exact nameRanged_intercalate "," (by decide) _ (fun x hx => by
+    rw [List.mem_map] at hx
+    obtain ⟨n, -, rfl⟩ := hx
+    exact nameRanged_toString n)
+
 /-- HOL `num_set_to_display_def` (`presLangScript.sml:898`): the live set as a
     brace-delimited string.  Untagged for the module's `String`-versus-`mlstring`
     reason. -/

@@ -31,8 +31,14 @@ private def number (n : Nat) : DisplayExpr := .string (toString n)
 private def numbers (name : String) (ns : List Nat) : DisplayExpr := item name (ns.map number)
 private def label (names : Spt MlString) (n : Nat) : DisplayExpr := .string (Clos.attachName names (some n))
 
-/-- The monomorphic stack store-name carrier has a fixed 5-bit temporary. -/
-def store : StackLang.StoreName → DisplayExpr
+/-- Original `store_name_to_display_def` (`presLangScript.sml:1102`): the stack
+    store name.  HOL's `store_name` is monomorphic and its only payload is the
+    fixed 5-bit `Temp` field, rendered by `item_with_word`.  The labels are
+    anonymous `mlstring`s (empty-list qualifier) and
+    `holMlStringWitness_storeNameToDisplay` proves the tree byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "store_name_to_display_def" 1102
+  (names_as_string := []) (names_as_string_boundary := [])]
+def storeNameToDisplay : StackLang.StoreName → DisplayExpr
   | .nextFree => .string "NextFree" | .endOfHeap => .string "EndOfHeap"
   | .triggerGC => .string "TriggerGC" | .heapLength => .string "HeapLength"
   | .progStart => .string "ProgStart" | .bitmapBase => .string "BitmapBase"
@@ -43,9 +49,21 @@ def store : StackLang.StoreName → DisplayExpr
   | .codeBufferEnd => .string "CodeBufferEnd" | .bitmapBuffer => .string "BitmapBuffer"
   | .bitmapBufferEnd => .string "BitmapBufferEnd" | .temp w => itemWithWord "Temp" w
 
-/-- HOL `store_name_to_display_def` (`presLangScript.sml:1102`): the stack
-    store name.  Untagged for the module's `String`-versus-`mlstring` reason. -/
-def storeNameToDisplay : StackLang.StoreName → DisplayExpr := store
+/-- Byte-range witness for `storeNameToDisplay`: the ASCII labels and the
+    byte-rangeable `Temp` word rendering. -/
+theorem holMlStringWitness_storeNameToDisplay (st : StackLang.StoreName) :
+    DisplayExprRanged (storeNameToDisplay st) := by
+  cases st
+  all_goals
+    first
+    | (simp only [storeNameToDisplay, DisplayExprRanged]
+       decide)
+    | (simp only [storeNameToDisplay, itemWithWord, DisplayExprRanged]
+       refine ⟨by decide, ?_⟩
+       intro child hc
+       rw [List.mem_singleton] at hc
+       rw [hc]
+       exact holMlStringWitness_wordToDisplay _)
 
 /-- Flatten nested sequence nodes without repeated concatenation. -/
 def seqs (p : StackLang.ProgM α) (tail : List (StackLang.ProgM α)) : List (StackLang.ProgM α) :=
@@ -67,8 +85,8 @@ def program [CakeDisplayWord α] : Nat → Spt MlString → StackLang.ProgM α �
   | fuel + 1, names, p => match p with
     | .skip => .string "skip"
     | .inst i => Asm.instruction i
-    | .get n s => .tuple [number n, .string "<-", store s]
-    | .set s n => .tuple [store s, .string "<-", number n]
+    | .get n s => .tuple [number n, .string "<-", storeNameToDisplay s]
+    | .set s n => .tuple [storeNameToDisplay s, .string "<-", number n]
     | .opCurrHeap op a b => .tuple [number a, .string ":=", .string "CurrHeap", Asm.binop op, number b]
     | .call ret dest handler => item "call" [
         match ret with

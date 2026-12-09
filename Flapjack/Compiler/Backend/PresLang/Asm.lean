@@ -100,21 +100,122 @@ def arithmetic [CakeDisplayWord α] : WordLangArith α → DisplayExpr
   | .addOverflow a b c d => numbers "AddOverflow" [a,b,c,d]
   | .subOverflow a b c d => numbers "SubOverflow" [a,b,c,d]
 
-/-- HOL `asm_reg_imm_to_display_def` (`presLangScript.sml:1003`): a register or
-    immediate operand.  Untagged for the module's `String`-versus-`mlstring`
-    reason. -/
+/-- Original `asm_reg_imm_to_display_def` (`presLangScript.sml:1003`): a
+    register or immediate operand, `Reg` with a printed register or `Imm` with
+    the byte-rangeable word rendering.  `α` carries the reviewed
+    `CakeDisplayWord` rendering and the labels are anonymous `mlstring`s. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "asm_reg_imm_to_display_def" 1003
+  (names_as_string := []) (names_as_string_boundary := []) (cake_display_word := [α])]
 def asmRegImmToDisplay [CakeDisplayWord α] : WordRegImm α → DisplayExpr :=
   regImm
 
-/-- HOL `asm_addr_to_display_def` (`presLangScript.sml:1027`): an address as a
-    register plus a word. -/
+/-- Byte-range witness for `asmRegImmToDisplay`. -/
+theorem holMlStringWitness_asmRegImmToDisplay {α : Type} [CakeDisplayWord α]
+    (r : WordRegImm α) : DisplayExprRanged (asmRegImmToDisplay r) := by
+  cases r with
+  | reg n =>
+    simp only [asmRegImmToDisplay, regImm, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rw [List.mem_singleton] at hc
+    rw [hc]
+    exact number_ranged n
+  | imm w =>
+    simp only [asmRegImmToDisplay, regImm, itemWithWord, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rw [List.mem_singleton] at hc
+    rw [hc]
+    exact holMlStringWitness_wordToDisplay w
+
+/-- The reviewed `CakeDisplayWord` instance used by `asmRegImmToDisplay`. -/
+theorem holCakeDisplayWordWitness_asmRegImmToDisplay {width : Nat} [NeZero width]
+    (v : BitVec width) : CakeDisplayWord.toNat v = BitVec.toNat v := rfl
+
+/-- Original `asm_addr_to_display_def` (`presLangScript.sml:1027`): an address
+    as a register plus a word. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "asm_addr_to_display_def" 1027
+  (names_as_string := []) (names_as_string_boundary := []) (cake_display_word := [α])]
 def asmAddrToDisplay [CakeDisplayWord α] : WordLangAddr α → DisplayExpr :=
   address
 
-/-- HOL `asm_arith_to_display_def` (`presLangScript.sml:1009`): an arithmetic
-    operation. -/
+/-- Byte-range witness for `asmAddrToDisplay`. -/
+theorem holMlStringWitness_asmAddrToDisplay {α : Type} [CakeDisplayWord α]
+    (a : WordLangAddr α) : DisplayExprRanged (asmAddrToDisplay a) := by
+  cases a with
+  | addr n w =>
+    simp only [asmAddrToDisplay, address, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact number_ranged n
+    rw [List.mem_singleton] at hc
+    rw [hc]
+    exact holMlStringWitness_wordToDisplay w
+
+/-- The reviewed `CakeDisplayWord` instance used by `asmAddrToDisplay`. -/
+theorem holCakeDisplayWordWitness_asmAddrToDisplay {width : Nat} [NeZero width]
+    (v : BitVec width) : CakeDisplayWord.toNat v = BitVec.toNat v := rfl
+
+/-- Original `asm_arith_to_display_def` (`presLangScript.sml:1009`): an
+    arithmetic operation. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "asm_arith_to_display_def" 1009
+  (names_as_string := []) (names_as_string_boundary := []) (cake_display_word := [α])]
 def asmArithToDisplay [CakeDisplayWord α] : WordLangArith α → DisplayExpr :=
   arithmetic
+
+/-- Byte-range witness for `asmArithToDisplay`. -/
+theorem holMlStringWitness_asmArithToDisplay {α : Type} [CakeDisplayWord α]
+    (a : WordLangArith α) : DisplayExprRanged (asmArithToDisplay a) := by
+  cases a with
+  | binop op d s r =>
+    simp only [asmArithToDisplay, arithmetic, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact holMlStringWitness_asmBinopToDisplay op
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact number_ranged d
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact number_ranged s
+    rw [List.mem_singleton] at hc
+    rw [hc]
+    exact holMlStringWitness_asmRegImmToDisplay r
+  | shift op d s r =>
+    simp only [asmArithToDisplay, arithmetic, item, DisplayExprRanged]
+    refine ⟨by decide, ?_⟩
+    intro child hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact Source.holMlStringWitness_shiftToDisplay op
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact number_ranged d
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact number_ranged s
+    rw [List.mem_singleton] at hc
+    rw [hc]
+    exact holMlStringWitness_asmRegImmToDisplay r
+  | div a b c =>
+    simp only [asmArithToDisplay, arithmetic]
+    exact numbers_ranged "Div" (by decide) [a, b, c]
+  | longMul a b c d =>
+    simp only [asmArithToDisplay, arithmetic]
+    exact numbers_ranged "LongMul" (by decide) [a, b, c, d]
+  | longDiv a b c d e =>
+    simp only [asmArithToDisplay, arithmetic]
+    exact numbers_ranged "LongDiv" (by decide) [a, b, c, d, e]
+  | addCarry a b c d =>
+    simp only [asmArithToDisplay, arithmetic]
+    exact numbers_ranged "AddCarry" (by decide) [a, b, c, d]
+  | addOverflow a b c d =>
+    simp only [asmArithToDisplay, arithmetic]
+    exact numbers_ranged "AddOverflow" (by decide) [a, b, c, d]
+  | subOverflow a b c d =>
+    simp only [asmArithToDisplay, arithmetic]
+    exact numbers_ranged "SubOverflow" (by decide) [a, b, c, d]
+
+/-- The reviewed `CakeDisplayWord` instance used by `asmArithToDisplay`. -/
+theorem holCakeDisplayWordWitness_asmArithToDisplay {width : Nat} [NeZero width]
+    (v : BitVec width) : CakeDisplayWord.toNat v = BitVec.toNat v := rfl
 
 /-- HOL `asm_memop_to_display_def` (`presLangScript.sml:1033`): a memory
     operation, with anonymous `mlstring` labels (empty-list qualifier). -/
@@ -165,9 +266,38 @@ def instruction [CakeDisplayWord α] : WordLangInst α → DisplayExpr
   | .mem op n addr => item "Mem" [memoryOp op, number n, address addr]
   | .fp f => item "FP" [floatingPoint f]
 
-/-- HOL `asm_inst_to_display_def` (`presLangScript.sml:1077`): the machine
-    instruction.  Untagged for the module's `String`-versus-`mlstring` reason. -/
-def asmInstToDisplay [CakeDisplayWord α] : WordLangInst α → DisplayExpr := instruction
+/-- Original `asm_inst_to_display_def` (`presLangScript.sml:1077`): the machine
+    instruction. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "asm_inst_to_display_def" 1077
+  (names_as_string := []) (names_as_string_boundary := []) (cake_display_word := [α])]
+def asmInstToDisplay [CakeDisplayWord α] : WordLangInst α → DisplayExpr :=
+  instruction
+
+/-- Byte-range witness for `asmInstToDisplay`. -/
+theorem holMlStringWitness_asmInstToDisplay {α : Type} [CakeDisplayWord α]
+    (i : WordLangInst α) : DisplayExprRanged (asmInstToDisplay i) := by
+  cases i with
+  | skip =>
+    simp only [asmInstToDisplay, instruction, DisplayExprRanged]
+    decide
+  | const n w =>
+    simp only [asmInstToDisplay, instruction, item, DisplayExprRanged]
+    exact Source.rangedItem₂ (by decide) (number_ranged n)
+      (holMlStringWitness_wordToDisplay w)
+  | arith a =>
+    simp only [asmInstToDisplay, instruction, item, DisplayExprRanged]
+    exact Source.rangedItem₁ (by decide) (holMlStringWitness_asmArithToDisplay a)
+  | mem op n addr =>
+    simp only [asmInstToDisplay, instruction, item, DisplayExprRanged]
+    exact Source.rangedItem₃ (by decide) (holMlStringWitness_asmMemOpToDisplay op)
+      (number_ranged n) (holMlStringWitness_asmAddrToDisplay addr)
+  | fp f =>
+    simp only [asmInstToDisplay, instruction, item, DisplayExprRanged]
+    exact Source.rangedItem₁ (by decide) (holMlStringWitness_asmFpToDisplay f)
+
+/-- The reviewed `CakeDisplayWord` instance used by `asmInstToDisplay`. -/
+theorem holCakeDisplayWordWitness_asmInstToDisplay {width : Nat} [NeZero width]
+    (v : BitVec width) : CakeDisplayWord.toNat v = BitVec.toNat v := rfl
 
 /-- The original spells the jump-register constructor `JumpReg>`. -/
 def assembly {width : Nat} : AsmData width → DisplayExpr
