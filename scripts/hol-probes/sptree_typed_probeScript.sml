@@ -186,6 +186,7 @@ val _ = print "\n";
 val _ = emit "spts_to_alist_aux_properties_typed" "spts_to_alist_aux_properties";
 
 (* `gather_inclist_offsets_MAP_I` is `[local]`: replay its source statement. *)
+(* `gather_inclist_offsets_MAP_I` is `[local]`: replay its source statement. *)
 val _ = print "gather_inclist_offsets_MAP_I_typed=";
 val _ = print_term (Parse.Term `!f (xs :(num # 'a) list).
   gather_inclist_offsets (MAP (I ## f) xs) = MAP (I ## f) (gather_inclist_offsets xs)`);
@@ -232,6 +233,11 @@ val _ = print_term (Parse.Term `! (i :num) (xs :(num # 'a spt) list) (acc_cent :
   EVERY ((\i. 0 < i) o FST) xs
   ==>
   SORTED (<) (MAP FST (spts_to_alist i xs acc_cent))`);
+val _ = print "\n";
+
+(* `bit_cases` is `[local]`: replay its source statement. *)
+val _ = print "bit_cases_typed=";
+val _ = print_term (Parse.Term `! (n :num). n = 0 \/ (?m. n = 2 * m + 1) \/ (?m. n = 2 * m + 2)`);
 val _ = print "\n";
 
 val _ = emit "MEM_toSortedAList_typed" "MEM_toSortedAList";
