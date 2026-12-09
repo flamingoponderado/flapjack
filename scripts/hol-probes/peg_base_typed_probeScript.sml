@@ -1,0 +1,40 @@
+(* Typed captures for the generic PEG carriers and result helpers of
+   `pegScript.sml` (`pegTheory` is built in the HOL installation). *)
+load "pegTheory";
+open HolKernel Parse boolLib bossLib;
+open pegTheory;
+val _ = Globals.linewidth := 1000000;
+val _ = Globals.show_types := true;
+
+fun emit label th = (print (label ^ "=");
+  app (fn h => (print_term h; print " ==> ")) (hyp th);
+  print_term (concl th); print "\n");
+
+fun dt_label label name =
+  let
+    fun try n =
+      let val ty = mk_type (name, List.tabulate (n, fn _ => alpha))
+      in SOME (TypeBase.constructors_of ty) end handle _ => NONE
+    fun first [] = NONE | first (n::ns) = case try n of SOME c => SOME c | NONE => first ns
+  in
+    case first [0,1,2,3,4] of
+      NONE => raise Fail (label ^ " is not a datatype")
+    | SOME cs => (print (label ^ "=");
+        print (String.concatWith "; " (map (fn c => let val (n,t) = dest_const c in n ^ ":" ^ type_to_string t end) cs));
+        print "\n")
+  end;
+
+val _ = dt_label "pegsym_typed" "pegsym";
+val _ = dt_label "peg_typed" "peg";
+val _ = dt_label "pegresult_typed" "pegresult";
+
+val _ = emit "isSuccess_def_typed" pegTheory.isSuccess_def;
+val _ = emit "isFailure_def_typed" pegTheory.isFailure_def;
+val _ = emit "resultmap_def_typed" pegTheory.resultmap_def;
+val _ = emit "MAXerr_def_typed" pegTheory.MAXerr_def;
+val _ = emit "optmax_def_typed" pegTheory.optmax_def;
+val _ = emit "sloc_def_typed" pegTheory.sloc_def;
+val _ = emit "resultmap_EQ_Success_typed" pegTheory.resultmap_EQ_Success;
+val _ = emit "resultmap_EQ_Failure_typed" pegTheory.resultmap_EQ_Failure;
+val _ = emit "resultmap_I_typed" pegTheory.resultmap_I;
+val _ = emit "sloc_thm_typed" pegTheory.sloc_thm;

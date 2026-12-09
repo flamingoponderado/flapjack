@@ -1,0 +1,13 @@
+pegsym_typed=empty::γ -> (α, β, γ, ε) pegsym; any::(α # locs -> γ) -> (α, β, γ, ε) pegsym; tok::(α -> bool) -> (α # locs -> γ) -> (α, β, γ, ε) pegsym; nt::β + num -> (γ -> γ) -> (α, β, γ, ε) pegsym; seq::(α, β, γ, ε) pegsym -> (α, β, γ, ε) pegsym -> (γ -> γ -> γ) -> (α, β, γ, ε) pegsym; choice::(α, β, γ, ε) pegsym -> (α, β, γ, ε) pegsym -> (γ + γ -> γ) -> (α, β, γ, ε) pegsym; rpt::(α, β, γ, ε) pegsym -> (γ list -> γ) -> (α, β, γ, ε) pegsym; not::(α, β, γ, ε) pegsym -> γ -> (α, β, γ, ε) pegsym; error::ε -> (α, β, γ, ε) pegsym
+peg_typed=recordtype.peg::(α, β, γ, ε) pegsym -> ε -> ε -> ε -> ε -> (β + num |-> (α, β, γ, ε) pegsym) -> (α, β, γ, ε) peg
+pegresult_typed=Success::α -> γ -> (locs # ε) option -> (α, γ, ε) pegresult; Failure::locs -> ε -> (α, γ, ε) pegresult
+isSuccess_def_typed=(∀(v0 :α) (v1 :β) (v2 :(locs # γ) option). isSuccess (Success v0 v1 v2) ⇔ T) ∧ ∀(v3 :locs) (v4 :γ). isSuccess (Failure v3 v4 :(α, β, γ) pegresult) ⇔ F
+isFailure_def_typed=(∀(v0 :α) (v1 :β) (v2 :(locs # γ) option). isFailure (Success v0 v1 v2) ⇔ F) ∧ ∀(v3 :locs) (v4 :γ). isFailure (Failure v3 v4 :(α, β, γ) pegresult) ⇔ T
+resultmap_def_typed=(∀(f :δ -> β) (a :α) (c :δ) (eo :(locs # γ) option). resultmap f (Success a c eo) = Success a (f c) eo) ∧ ∀(f :δ -> β) (fl :locs) (fe :γ). resultmap f (Failure fl fe :(α, δ, γ) pegresult) = (Failure fl fe :(α, β, γ) pegresult)
+MAXerr_def_typed=∀(fl1 :locs) (fe1 :α) (fl2 :locs) (fe2 :α). MAXerr (fl1,fe1) (fl2,fe2) = if locsle fl1 fl2 then (fl2,fe2) else (fl1,fe1)
+optmax_def_typed=optmax (f :α -> α -> α) (NONE :α option) (NONE :α option) = (NONE :α option) ∧ optmax f (NONE :α option) (SOME (x :α)) = SOME x ∧ optmax f (SOME x) (NONE :α option) = SOME x ∧ optmax f (SOME x) (SOME (y :α)) = SOME (f x y)
+sloc_def_typed=sloc ([] :(α # locs) list) = Locs EOFpt EOFpt ∧ ∀(h :α # locs) (t :(α # locs) list). sloc (h::t) = SND h
+resultmap_EQ_Success_typed=resultmap (f :δ -> β) (r :(α, δ, γ) pegresult) = Success (a :α) (x :β) (eo :(locs # γ) option) ⇔ ∃(x0 :δ). r = Success a x0 eo ∧ x = f x0
+resultmap_EQ_Failure_typed=(resultmap (f :δ -> β) (r :(α, δ, γ) pegresult) = (Failure (fl :locs) (fe :γ) :(α, β, γ) pegresult) ⇔ r = (Failure fl fe :(α, δ, γ) pegresult)) ∧ ((Failure fl fe :(α, β, γ) pegresult) = resultmap f r ⇔ r = (Failure fl fe :(α, δ, γ) pegresult))
+resultmap_I_typed=resultmap (I :β -> β) (r :(α, β, γ) pegresult) = r
+sloc_thm_typed=sloc ([] :(α # locs) list) = Locs EOFpt EOFpt ∧ sloc (((c :β),(l :locs))::(t :(β # locs) list)) = l

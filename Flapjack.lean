@@ -3727,6 +3727,7 @@ import Flapjack.EvaluateProps.ClockIoConsequences
 import Flapjack.Compiler.Inference.InferT.Display
 import Flapjack.Compiler.Inference.Infer.TypesOutput
 import Flapjack.Misc.Grammar
+import Flapjack.Misc.Peg
 import Flapjack.CakeParser.ParseTree.Grammar
 import Flapjack.CakeParser.CfgGrammar
 import Flapjack.CakeParser.CfgValidation

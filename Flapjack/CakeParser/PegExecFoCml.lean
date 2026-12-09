@@ -5,6 +5,7 @@ public import Flapjack.CakeParser.PegEval
 public import Flapjack.CakeParser.PegExecHelpers
 public import Flapjack.CakeParser.PegSyntax
 public import Flapjack.Misc.ListEl
+public import Flapjack.Misc.Peg
 
 @[expose] public section
 
@@ -29,18 +30,16 @@ namespace Flapjack.CakeParser
 open Flapjack.Basis.Pure.MlString
 open Flapjack.Basis.Pure.MlString.MlString
 open Flapjack.Misc.Location
+open Flapjack.Misc.Peg
 open PegActions
 open PegChecks
 open PegSyntax
 open PegEval
 open PegGrammar
 
-/-- Exact HOL `pegresult` (`HOL/examples/formal-languages/context-free/pegScript.sml:34-37`):
-`Success 'a 'c ((locs # 'e) option) | Failure locs 'e`. -/
-@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "pegresult"]
-inductive PegResult (α β ε : Type) where
-  | success : α → β → Option (Locs × ε) → PegResult α β ε
-  | failure : Locs → ε → PegResult α β ε
+/-! HOL's `pegresult` is the generic carrier ported as `PegResult` in
+`Flapjack.Misc.Peg`, together with its `isSuccess`/`isFailure`/`resultmap`
+helpers. -/
 
 /-- Original `kont_fo`: the defunctionalized continuation stack. -/
 @[hol "cakeml/compiler/parsing/pegexec_cml_foScript.sml" "kont_fo"]
