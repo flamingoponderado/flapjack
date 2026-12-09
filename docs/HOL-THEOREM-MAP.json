@@ -139622,6 +139622,33 @@
 },
 {
   "hol_path": "HOL/src/bag/bagScript.sml",
+  "hol_name": "BAG_DIFF",
+  "hol_line": 58,
+  "lean_path": "Flapjack/Misc/Bag.lean",
+  "lean_name": "bagDiff",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against BAG_DIFF_typed: ∀(b1 b2 :α -> num). b1 − b2 = (λx. b1 x − b2 x). HOL overloads `-` as `BAG_DIFF`; Lean names the definition `bagDiff` and renders the body as `fun x => b₁ x - b₂ x` over `Nat` multiplicities. The bag carrier is the reviewed `Bag α = α → Nat`; no other carrier occurs."
+},
+{
+  "hol_path": "HOL/src/bag/bagScript.sml",
+  "hol_name": "BAG_DISJOINT_EMPTY",
+  "hol_line": 1199,
+  "lean_path": "Flapjack/Misc/Bag.lean",
+  "lean_name": "bagDisjoint_empty",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against BAG_DISJOINT_EMPTY_typed: ∀(b :α -> num). BAG_DISJOINT b ({||} :α -> num) ∧ BAG_DISJOINT ({||} :α -> num) b. Lean states the same two-sided conjunction with `bagDisjoint` and `emptyBag`; the proof reduces membership in the empty bag to `1 ≤ 0`."
+},
+{
+  "hol_path": "HOL/src/bag/bagScript.sml",
+  "hol_name": "BAG_DISJOINT_DIFF",
+  "hol_line": 1206,
+  "lean_path": "Flapjack/Misc/Bag.lean",
+  "lean_name": "bagDisjoint_bagDiff",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against BAG_DISJOINT_DIFF_typed: ∀(B1 B2 :α -> num). BAG_DISJOINT (B1 − B2) (B2 − B1). Lean states the same disjointness over the tagged `bagDiff` (`B1 − B2` is `bagDiff b₁ b₂`); the proof shows the two truncated differences cannot both have multiplicity at least one."
+},
+{
+  "hol_path": "HOL/src/bag/bagScript.sml",
   "hol_name": "BAG_ALL_DISTINCT",
   "lean_path": "Flapjack/Misc/Bag.lean",
   "lean_name": "bagAllDistinct",

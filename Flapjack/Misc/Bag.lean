@@ -213,6 +213,24 @@ theorem bagDisjoint_bagIn {α : Type} (b₁ b₂ : Bag α) :
     · exact h1 hc.1
     · exact h2 hc.2
 
+/-- HOL `BAG_DIFF`: pointwise multiplicity subtraction. -/
+@[hol "HOL/src/bag/bagScript.sml" "BAG_DIFF"]
+def bagDiff {α : Type} (b₁ b₂ : Bag α) : Bag α := fun x => b₁ x - b₂ x
+
+/-- The empty bag is disjoint from every bag on both sides. -/
+@[hol "HOL/src/bag/bagScript.sml" "BAG_DISJOINT_EMPTY"]
+theorem bagDisjoint_empty {α : Type} (b : Bag α) :
+    bagDisjoint b emptyBag ∧ bagDisjoint emptyBag b := by
+  simp [bagDisjoint, bagIn, bagInn, emptyBag]
+
+/-- Two bags and their mutual differences are disjoint. -/
+@[hol "HOL/src/bag/bagScript.sml" "BAG_DISJOINT_DIFF"]
+theorem bagDisjoint_bagDiff {α : Type} (b₁ b₂ : Bag α) :
+    bagDisjoint (bagDiff b₁ b₂) (bagDiff b₂ b₁) := by
+  intro x hc
+  simp only [bagDiff, bagIn, bagInn] at hc
+  omega
+
 /-- Membership in an inserted bag: the inserted element, or membership in the
     original bag. -/
 private theorem bagIn_bagInsert {α : Type} (e : α) (b : Bag α) (x : α) :
