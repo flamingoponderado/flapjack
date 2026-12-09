@@ -98,6 +98,7 @@ spts_to_alist_aux_SORTED_typed=∀(i :num) (xs :(num # α num_map) list) (acc_ce
 SORTED_spts_to_alist_typed=∀(i :num) (xs :(num # α num_map) list) (acc_cent :(num # α) list). SORTED $< (REVERSE (i::MAP (FST :num # α -> num) acc_cent)) ∧ EVERY ((λ(i :num). (0 :num) < i) ∘ (FST :num # α num_map -> num)) xs ⇒ SORTED $< (MAP (FST :num # α -> num) (spts_to_alist i xs acc_cent))
 bit_cases_typed=∀(n :num). n = (0 :num) ∨ (∃(m :num). n = (2 :num) * m + (1 :num)) ∨ ∃(m :num). n = (2 :num) * m + (2 :num)
 MEM_toSortedAList_typed=∀*(spt :α num_map) (x :α) (i :num) . MEM ((i :num),(x :α)) (toSortedAList (spt :α num_map)) ⇔ lookup i spt = SOME x
+ALOOKUP_toAList_typed=∀(t :α num_map) (x :num). ALOOKUP (toAList t) x = lookup x t
 SORTED_toSortedAList_typed=∀*(spt :α num_map) . SORTED $< (MAP (FST :num # α -> num) (toSortedAList (spt :α num_map)))
 ALOOKUP_toSortedAList_typed=∀*(i :num) (spt :α num_map) . ALOOKUP (toSortedAList (spt :α num_map)) (i :num) = lookup i spt
 toSortedAList_fromList_typed=∀*(ls :α list) . toSortedAList (fromList (ls :α list)) = ZIP (COUNT_LIST (LENGTH ls),ls)

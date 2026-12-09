@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Misc.Sptree.ToAList
+public import Flapjack.FiniteMap.AlistExact.Lookup
 
 @[expose] public section
 
@@ -415,5 +416,70 @@ theorem mem_sptsToAList {α : Type} (i : Nat) (xs : List (Nat × Spt α))
       rcases hm.mpr h with h' | hYS
       · exact h'
       · exact absurd hYS hYSfalse
+/-- Original `MEM_toSortedAList` (`sptreeScript.sml:2661`): the key-sorted
+enumeration holds exactly the tree's lookups. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "MEM_toSortedAList"]
+theorem mem_sptToSortedAList {α : Type} (spt : Spt α) (x : α) (i : Nat) :
+    ((i, x) ∈ sptToSortedAList spt) ↔ sptLookup i spt = some x := by
+  unfold sptToSortedAList
+  rw [mem_sptsToAList]
+  rw [inclistStable_single]
+  cases hs : sptIsEmpty spt with
+  | true =>
+    have hspt : spt = .ln := by
+      cases spt with
+      | ln => rfl
+      | ls _ => simp [sptIsEmpty] at hs
+      | bn _ _ => simp [sptIsEmpty] at hs
+      | bs _ _ _ => simp [sptIsEmpty] at hs
+    rw [hspt] at *
+    simp
+  | false =>
+    simp only [Bool.false_eq_true, if_false, List.not_mem_nil, false_or,
+      List.mem_singleton, Prod.mk.injEq]
+    constructor
+    · rintro ⟨j1, j2, spt', ⟨h1, h2⟩, hk, hl⟩
+      rw [h2] at hl
+      rw [h1] at hk
+      simp at hk
+      rw [hk]
+      exact hl
+    · intro h
+      refine ⟨0, i, spt, ⟨rfl, rfl⟩, ?_, h⟩
+      simp
+
+/-- Original `ALOOKUP_toAList` (`sptreeScript.sml:928`): association-list
+lookup over `toAList` agrees with the tree lookup. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "ALOOKUP_toAList"]
+theorem alookup_sptToAList {α : Type} (t : Spt α) (x : Nat) :
+    holALookup (sptToAList t) x = sptLookup x t := by
+  cases h : sptLookup x t with
+  | none =>
+    rw [holALookup_fails]
+    intro k v hk hkx
+    rw [hkx] at hk
+    have hm := (sptMemToAList t x v).mp hk
+    rw [h] at hm
+    simp at hm
+  | some val =>
+    have hmem : (x, val) ∈ sptToAList t := (sptMemToAList t x val).mpr h
+    exact holALookup_of_distinct_member _ x val ⟨sptAllDistinctMapFstToAList t, hmem⟩
+
+/-- Original `ALOOKUP_toSortedAList` (`sptreeScript.sml:2672`): association-list
+lookup over the key-sorted enumeration agrees with the tree lookup. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "ALOOKUP_toSortedAList"]
+theorem alookup_sptToSortedAList {α : Type} (i : Nat) (spt : Spt α) :
+    holALookup (sptToSortedAList spt) i = sptLookup i spt := by
+  cases h : sptLookup i spt with
+  | none =>
+    rw [holALookup_fails]
+    intro k v hk hkx
+    rw [hkx] at hk
+    have hm := (mem_sptToSortedAList spt v i).mp hk
+    rw [h] at hm
+    simp at hm
+  | some val =>
+    have hmem : (i, val) ∈ sptToSortedAList spt := (mem_sptToSortedAList spt val i).mpr h
+    exact holALookup_of_distinct_member _ i val ⟨sptAllDistinctMapFstToSortedAList spt, hmem⟩
 
 end Flapjack

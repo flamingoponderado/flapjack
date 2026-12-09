@@ -241,6 +241,7 @@ val _ = print_term (Parse.Term `! (n :num). n = 0 \/ (?m. n = 2 * m + 1) \/ (?m.
 val _ = print "\n";
 
 val _ = emit "MEM_toSortedAList_typed" "MEM_toSortedAList";
+val _ = emit "ALOOKUP_toAList_typed" "ALOOKUP_toAList";
 val _ = emit "SORTED_toSortedAList_typed" "SORTED_toSortedAList";
 val _ = emit "ALOOKUP_toSortedAList_typed" "ALOOKUP_toSortedAList";
 val _ = emit "toSortedAList_fromList_typed" "toSortedAList_fromList";
