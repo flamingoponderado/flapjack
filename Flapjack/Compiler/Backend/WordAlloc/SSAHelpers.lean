@@ -78,4 +78,55 @@ def loopSetup {width : Nat} [NeZero width] (names exitNames : Spt Unit) (ssa : S
     listNextVarRenameMove ssaExt naExt refreshLs
   (.seq fakeProg refreshMov, ssaRefreshed, naRefreshed)
 
+/-- turbo: variables a word program may write or the SSA pass may rename,
+over-approximated.  Calls, `alloc`, `install` and `ffi` count every variable
+of their cutsets (the SSA pass renames those across the call).  Every
+`inst` counts every integer register it mentions as a destination. -/
+def progWrites {width : Nat} [NeZero width] :
+    WordLangProgHOL (BitVec width) → List Nat
+  | .move _ moves => moves.map Prod.fst
+  | .inst (.const r _) => [r]
+  | .inst (.arith (.binop _ r _ _)) | .inst (.arith (.shift _ r _ _))
+  | .inst (.arith (.div r _ _)) => [r]
+  | .inst (.arith (.longMul r1 r2 _ _)) | .inst (.arith (.longDiv r1 r2 _ _ _))
+  | .inst (.arith (.addCarry r1 r2 _ _)) | .inst (.arith (.addOverflow r1 r2 _ _))
+  | .inst (.arith (.subOverflow r1 r2 _ _)) => [r1, r2]
+  | .inst (.mem _ r _) => [r]
+  | .inst (.fp (.fpLess r _ _)) | .inst (.fp (.fpLessEqual r _ _))
+  | .inst (.fp (.fpEqual r _ _)) => [r]
+  | .inst (.fp (.fpMovToReg r1 r2 _)) => [r1, r2]
+  | .inst _ => []
+  | .assign n _ | .get n _ | .opCurrHeap _ n _ | .locValue n _ | .shareInst _ n _ => [n]
+  | .alloc n cs => n :: (sptToAList (sptUnion cs.1 cs.2)).map Prod.fst
+  | .storeConsts a b c d _ => [a, b, c, d]
+  | .install a b c d cs => a :: b :: c :: d :: (sptToAList (sptUnion cs.1 cs.2)).map Prod.fst
+  | .ffi _ _ _ _ _ cs => (sptToAList (sptUnion cs.1 cs.2)).map Prod.fst
+  | .mustTerminate p => progWrites p
+  | .seq p q | .ite _ _ _ p q => progWrites p ++ progWrites q
+  | .loop _ p _ => progWrites p
+  | .call returns _ _ handler =>
+      (match returns with
+       | none => []
+       | some (vs, cs, retHandler, _, _) =>
+           vs ++ (sptToAList (sptUnion cs.1 cs.2)).map Prod.fst ++ progWrites retHandler) ++
+      (match handler with
+       | none => []
+       | some (n, h, _, _) => n :: progWrites h)
+  | _ => []
+
+/-- turbo: `loopSetup` that refreshes only the live variables the body may
+write (`writes`); a loop-invariant variable keeps its SSA name, so the back
+edge needs no reconciling move for it. -/
+def loopSetupW {width : Nat} [NeZero width] (writes : List Nat)
+    (names exitNames : Spt Unit) (ssa : Spt Nat)
+    (na : Nat) : WordLangProgHOL (BitVec width) × Spt Nat × Nat :=
+  let allVarsLs := (sptToAList (sptUnion names exitNames)).map Prod.fst
+  let extendLs := allVarsLs.filter fun v => (sptLookup v ssa).isNone
+  let refreshLs := allVarsLs.filter fun v => (sptLookup v ssa).isSome && writes.contains v
+  let (freshPosLs, ssaExt, naExt) := listNextVarRename extendLs ssa na
+  let fakeProg := (freshPosLs.map fun r => fakeMove r).foldr .seq .skip
+  let (refreshMov, ssaRefreshed, naRefreshed) :=
+    listNextVarRenameMove ssaExt naExt refreshLs
+  (.seq fakeProg refreshMov, ssaRefreshed, naRefreshed)
+
 end Flapjack.Compiler.Backend.WordAlloc

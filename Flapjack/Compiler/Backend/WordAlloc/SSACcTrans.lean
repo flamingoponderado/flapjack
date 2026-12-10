@@ -191,7 +191,8 @@ def ssaCcTrans {width : Nat} [NeZero width] :
       let (v', ssa', na') := nextVarRename v ssa na
       (.shareInst op v' exp', ssa', na')
   | .loop names body exitNames, ssa, na, lt =>
-    let (setupProg, ssaRefreshed, naRefreshed) := loopSetup names exitNames ssa na
+    let (setupProg, ssaRefreshed, naRefreshed) :=
+      loopSetupW (progWrites body) names exitNames ssa na
     let ssaNames := applyNummapKey (optionLookup ssaRefreshed) names
     let ssaExit := applyNummapKey (optionLookup ssaRefreshed) exitNames
     let ssaBody := sptInter ssaRefreshed names
