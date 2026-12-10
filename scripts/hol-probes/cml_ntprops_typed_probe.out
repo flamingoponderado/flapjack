@@ -13,3 +13,7 @@ firstSet_nMultOps_typed=firstSet cmlG ((NN nMultOps :(token, MMLnonT) symbol)::(
 firstSet_nRelOps_typed=firstSet cmlG ((NN nRelOps :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = EqualsT INSERT {SymbolT s | validRelSym (explode s)}
 firstSet_nAddOps_typed=firstSet cmlG ((NN nAddOps :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = {SymbolT s | validAddSym (explode s)}
 firstSet_nListOps_typed=firstSet cmlG ((NN nListOps :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = {SymbolT s | validListSym (explode s)}
+firstSet_nEtuple_typed=firstSet cmlG [(NN nEtuple :(token, MMLnonT) symbol)] = {LparT}
+firstSet_nEliteral_typed=firstSet cmlG [(NN nEliteral :(token, MMLnonT) symbol)] = {IntT i | T} ∪ {StringT s | T} ∪ {CharT c | T} ∪ {WordT w | T} ∪ {FFIT s | T}
+firstSet_nUQConstructorName_typed=firstSet cmlG ((NN nUQConstructorName :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = {AlphaT s | s ≠ «» ∧ isUpper (strsub s (0 :num))}
+firstSet_nV_typed=firstSet cmlG ((NN nV :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = {AlphaT s | s ≠ «» ∧ ¬isUpper (strsub s (0 :num)) ∧ s ≠ «before» ∧ s ≠ «div» ∧ s ≠ «mod» ∧ s ≠ «o»} ∪ {SymbolT s | validPrefixSym (explode s)}

@@ -792,4 +792,208 @@ theorem firstSet_nMultOps (rest : List (Symbol Token Nonterminal)) :
       rw [firstSet_TOK, Set.mem_singleton_iff]
       exact hs
 
+/-- The `cmlG` rule of `nEtuple`. -/
+private theorem cmlG_lookup_Etuple :
+    cmlG.rules.lookup (mkNT .nEtuple) = some (fun r =>
+      r = [Symbol.tok .lparT, Symbol.nt (mkNT .nElist2), Symbol.tok .rparT]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- Original `firstSet_nEtuple` (`cmlNTPropsScript.sml:242`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nEtuple"]
+theorem firstSet_nEtuple : firstSet cmlG [Symbol.nt (mkNT .nEtuple)] = {.lparT} :=
+  firstSet_nt_single _ _ _ cmlG_lookup_Etuple
+
+/-- The `cmlG` rule of `nEliteral`. -/
+private theorem cmlG_lookup_Eliteral :
+    cmlG.rules.lookup (mkNT .nEliteral) = some (fun r =>
+      (∃ i, r = [Symbol.tok (.intT i)]) ∨
+      (∃ c, r = [Symbol.tok (.charT c)]) ∨
+      (∃ m, r = [Symbol.tok (.stringT m)]) ∨
+      (∃ n, r = [Symbol.tok (.wordT n)]) ∨
+      (∃ m, r = [Symbol.tok (.ffiT m)])) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- Original `firstSet_nEliteral` (`cmlNTPropsScript.sml:248`).
+
+    Size disclosure (Q27): HOL closes this with `simp` plus one extensionality
+    step; Lean walks the five literal productions of the reviewed rule table by
+    hand because there is no `cmlG_applied` bundle. -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nEliteral"]
+theorem firstSet_nEliteral :
+    firstSet cmlG [Symbol.nt (mkNT .nEliteral)] =
+      Set.range Token.intT ∪ Set.range Token.stringT ∪ Set.range Token.charT ∪
+        Set.range Token.wordT ∪ Set.range Token.ffiT := by
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, cmlG_lookup_Eliteral⟩, cmlG_lookup_Eliteral]
+  have hnull : (if nullable cmlG [Symbol.nt (mkNT .nEliteral)] then firstSet cmlG [] else ∅)
+      = (∅ : Set Token) := by
+    split
+    · rw [firstSet_NIL]
+    · rfl
+  rw [hnull, Set.union_empty]
+  ext tk
+  simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
+    Set.mem_union, Set.mem_range]
+  constructor
+  · rintro ⟨i, hi, ht⟩
+    rcases hi with ⟨n, rfl⟩ | ⟨c, rfl⟩ | ⟨m, rfl⟩ | ⟨n, rfl⟩ | ⟨m, rfl⟩
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      exact Or.inl (Or.inl (Or.inl (Or.inl ⟨n, ht.symm⟩)))
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      exact Or.inl (Or.inl (Or.inr ⟨c, ht.symm⟩))
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      exact Or.inl (Or.inl (Or.inl (Or.inr ⟨m, ht.symm⟩)))
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      exact Or.inl (Or.inr ⟨n, ht.symm⟩)
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      exact Or.inr ⟨m, ht.symm⟩
+  · intro h
+    rcases h with h | h
+    · rcases h with h | h
+      · rcases h with h | h
+        · rcases h with ⟨n, hn⟩ | ⟨m, hm⟩
+          · refine ⟨_, Or.inl ⟨n, rfl⟩, ?_⟩
+            rw [firstSet_TOK, Set.mem_singleton_iff]
+            exact hn.symm
+          · refine ⟨_, Or.inr (Or.inr (Or.inl ⟨m, rfl⟩)), ?_⟩
+            rw [firstSet_TOK, Set.mem_singleton_iff]
+            exact hm.symm
+        · rcases h with ⟨c, hc⟩
+          refine ⟨_, Or.inr (Or.inl ⟨c, rfl⟩), ?_⟩
+          rw [firstSet_TOK, Set.mem_singleton_iff]
+          exact hc.symm
+      · rcases h with ⟨n, hn⟩
+        refine ⟨_, Or.inr (Or.inr (Or.inr (Or.inl ⟨n, rfl⟩))), ?_⟩
+        rw [firstSet_TOK, Set.mem_singleton_iff]
+        exact hn.symm
+    · rcases h with ⟨m, hm⟩
+      refine ⟨_, Or.inr (Or.inr (Or.inr (Or.inr ⟨m, rfl⟩))), ?_⟩
+      rw [firstSet_TOK, Set.mem_singleton_iff]
+      exact hm.symm
+
+/-- The `cmlG` rule of `nUQConstructorName`. -/
+private theorem cmlG_lookup_UQConstructorName :
+    cmlG.rules.lookup (mkNT .nUQConstructorName) = some (fun r =>
+      ∃ s, s ≠ ofString "" ∧ isUpperChar (strsub s 0) = true ∧
+        r = [Symbol.tok (.alphaT s)]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nUQConstructorName` has only a token-headed production, so it is never
+    nullable. -/
+private theorem not_nullable_UQConstructorName :
+    ¬ nullable cmlG [Symbol.nt (mkNT .nUQConstructorName)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_UQConstructorName, Option.some.injEq] at hlook
+  have hmem' : ∃ s, s ≠ ofString "" ∧ isUpperChar (strsub s 0) = true ∧
+      r = [Symbol.tok (.alphaT s)] := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  obtain ⟨s, -, -, rfl⟩ := hmem'
+  exact nullable_CONS_TOK cmlG (.alphaT s) [] hr
+
+/-- Original `firstSet_nUQConstructorName` (`cmlNTPropsScript.sml:197`).
+
+    Size disclosure (Q27): HOL closes this with `simp` plus extensionality; the
+    Lean proof additionally discharges non-nullability by hand because there is
+    no `cmlG_FDOM` bundle. -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nUQConstructorName"]
+theorem firstSet_nUQConstructorName (rest : List (Symbol Token Nonterminal)) :
+    firstSet cmlG (Symbol.nt (mkNT .nUQConstructorName) :: rest) =
+      {t : Token | ∃ s, s ≠ ofString "" ∧ isUpperChar (strsub s 0) = true ∧
+        t = .alphaT s} := by
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, cmlG_lookup_UQConstructorName⟩, cmlG_lookup_UQConstructorName]
+  rw [if_neg not_nullable_UQConstructorName, Set.union_empty]
+  ext tk
+  simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left']
+  constructor
+  · rintro ⟨i, hi, ht⟩
+    rcases hi with ⟨s, hne, hup, rfl⟩
+    rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+    exact ⟨s, hne, hup, ht⟩
+  · rintro ⟨s, hne, hup, hs⟩
+    refine ⟨_, ⟨s, hne, hup, rfl⟩, ?_⟩
+    rw [firstSet_TOK, Set.mem_singleton_iff]
+    exact hs
+
+/-- The `cmlG` rule of `nV`. -/
+private theorem cmlG_lookup_V :
+    cmlG.rules.lookup (mkNT .nV) = some (fun r =>
+      (∃ s, s ∉ ({(ofString "before"), (ofString "div"), (ofString "mod"),
+          (ofString "o")} : Set MlString) ∧
+          s ≠ ofString "" ∧
+          isUpperChar (strsub s 0) = false ∧
+          r = [Symbol.tok (.alphaT s)]) ∨
+      (∃ s, validPrefixSym (MlString.explode s) = true ∧
+        r = [Symbol.tok (.symbolT s)])) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nV` has only token-headed productions, so it is never nullable. -/
+private theorem not_nullable_V : ¬ nullable cmlG [Symbol.nt (mkNT .nV)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_V, Option.some.injEq] at hlook
+  have hmem' : (∃ s, s ∉ ({(ofString "before"), (ofString "div"), (ofString "mod"),
+          (ofString "o")} : Set MlString) ∧
+          s ≠ ofString "" ∧
+          isUpperChar (strsub s 0) = false ∧
+          r = [Symbol.tok (.alphaT s)]) ∨
+      (∃ s, validPrefixSym (MlString.explode s) = true ∧
+        r = [Symbol.tok (.symbolT s)]) := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  rcases hmem' with ⟨s, -, -, -, rfl⟩ | ⟨s, -, rfl⟩
+  · exact nullable_CONS_TOK cmlG (.alphaT s) [] hr
+  · exact nullable_CONS_TOK cmlG (.symbolT s) [] hr
+
+/-- Original `firstSet_nV` (`cmlNTPropsScript.sml:178`).
+
+    Size disclosure (Q27): HOL closes this with `simp` plus extensionality; the
+    Lean proof walks the two predicate-guarded productions directly (no
+    `cmlG_applied`) and discharges non-nullability by hand (no `cmlG_FDOM`).
+    HOL's `¬isUpper (strsub s 0)` is `isUpperChar (strsub s 0) = false`, and
+    `s ∉ {before; div; mod; o}` is spelled out as the four disequalities in
+    HOL's statement order. -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nV"]
+theorem firstSet_nV (rest : List (Symbol Token Nonterminal)) :
+    firstSet cmlG (Symbol.nt (mkNT .nV) :: rest) =
+      {t : Token | ∃ s, s ≠ ofString "" ∧ isUpperChar (strsub s 0) = false ∧
+        s ≠ ofString "before" ∧ s ≠ ofString "div" ∧ s ≠ ofString "mod" ∧
+        s ≠ ofString "o" ∧ t = .alphaT s} ∪
+        {t : Token | ∃ s, t = .symbolT s ∧
+          validPrefixSym (MlString.explode s) = true} := by
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, cmlG_lookup_V⟩, cmlG_lookup_V]
+  rw [if_neg not_nullable_V, Set.union_empty]
+  ext tk
+  simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
+    Set.mem_union]
+  constructor
+  · rintro ⟨i, hi, ht⟩
+    rcases hi with ⟨s, hnot, hne, hup, rfl⟩ | ⟨s, hvalid, rfl⟩
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hnot
+      obtain ⟨h1, h2, h3, h4⟩ := hnot
+      exact Or.inl ⟨s, hne, hup, h1, h2, h3, h4, ht⟩
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      exact Or.inr ⟨s, ht, hvalid⟩
+  · rintro (⟨s, hne, hup, h1, h2, h3, h4, hs⟩ | ⟨s, hs, hvalid⟩)
+    · refine ⟨_, Or.inl ⟨s, ?_, hne, hup, rfl⟩, ?_⟩
+      · simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
+        exact ⟨h1, h2, h3, h4⟩
+      · rw [firstSet_TOK, Set.mem_singleton_iff]
+        exact hs
+    · refine ⟨_, Or.inr ⟨s, hvalid, rfl⟩, ?_⟩
+      rw [firstSet_TOK, Set.mem_singleton_iff]
+      exact hs
+
 end Flapjack.CakeParser

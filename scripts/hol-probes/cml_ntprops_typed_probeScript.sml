@@ -30,3 +30,7 @@ val _ = emitIn "firstSet_nMultOps_typed" "cmlNTProps" "firstSet_nMultOps";
 val _ = emitIn "firstSet_nRelOps_typed" "cmlNTProps" "firstSet_nRelOps";
 val _ = emitIn "firstSet_nAddOps_typed" "cmlNTProps" "firstSet_nAddOps";
 val _ = emitIn "firstSet_nListOps_typed" "cmlNTProps" "firstSet_nListOps";
+val _ = emitIn "firstSet_nEtuple_typed" "cmlNTProps" "firstSet_nEtuple";
+val _ = emitIn "firstSet_nEliteral_typed" "cmlNTProps" "firstSet_nEliteral";
+val _ = emitIn "firstSet_nUQConstructorName_typed" "cmlNTProps" "firstSet_nUQConstructorName";
+val _ = emitIn "firstSet_nV_typed" "cmlNTProps" "firstSet_nV";
