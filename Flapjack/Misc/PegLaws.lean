@@ -1,6 +1,6 @@
 module
 
-public import Flapjack.Misc.Peg
+public import Flapjack.Misc.PegGrammar
 
 @[expose] public section
 
@@ -1410,5 +1410,217 @@ theorem lemma4_1a {α β γ ε : Type} (G : Peg α β γ ε) :
     exact (h2 s0 e s0 rl err h).1 rfl
   · intro s0 e s rl err h hlt
     exact (h2 s0 e s rl err h).2 hlt
+
+/-- Original `reducing_peg_eval_makes_list` (`pegScript.sml:456`): a
+    non-`peg0` expression whose evaluation is total on shorter inputs always
+    has a repetition-list result.  HOL marks this theorem `[local]`, so it is
+    not exported and has no typed capture. -/
+theorem reducing_peg_eval_makes_list {α β γ ε : Type} (G : Peg α β γ ε)
+    (e : PegSym α β γ ε) (n : Nat) :
+    (∀ (s : List (α × Locs)), s.length < n → ∃ r, PegEval G (s, e) r) →
+    (Peg0 G e → False) → ∀ (s0 : List (α × Locs)), s0.length < n →
+      ∃ (s' : List (α × Locs)) (rl : List γ) (err : Locs × ε),
+        PegEvalList G (s0, e) (s', rl, err) := by
+  intro hsmall hnotpeg0 s0 hlen
+  suffices H : ∀ (m : Nat), ∀ (t : List (α × Locs)), t.length = m → t.length < n →
+      ∃ (s' : List (α × Locs)) (rl : List γ) (err : Locs × ε),
+        PegEvalList G (t, e) (s', rl, err) by
+    exact H s0.length s0 rfl hlen
+  intro m
+  induction m using Nat.strong_induction_on with
+  | _ m ih =>
+    intro t htlen htlt
+    obtain ⟨r, hr⟩ := hsmall t htlt
+    rcases r with ⟨s1, c, eo⟩ | ⟨fl, fe⟩
+    · have hne : s1 ≠ t := by
+        intro hEq
+        rw [hEq] at hr
+        exact hnotpeg0 ((lemma4_1a G).1.1 t e c eo hr)
+      rcases peg_eval_suffix_cons G t e s1 c eo hr with hEq | ⟨_, hlt2⟩
+      · exact absurd hEq.symm hne
+      · obtain ⟨s2, rl, err, hlist⟩ := ih s1.length (by omega) s1 rfl (by omega)
+        exact ⟨s2, c :: rl, err, PegEvalList.listCons e eo err t s1 s2 c rl hr hlist⟩
+    · exact ⟨t, [], (fl, fe), PegEvalList.listNil e t fl fe hr⟩
+
+/-- Original `peg_eval_total` (`pegScript.sml:468`): every expression reachable
+    in a well-formed grammar has a parse result at every input.  The
+    `[Nonempty γ]` instance renders the total `FAPPLY` that the reviewed
+    `Gexprs` applies through `holFrange`. -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "peg_eval_total"
+  (total_function_inhabitants := [γ])]
+theorem peg_eval_total {α β γ ε : Type} [Nonempty γ] (G : Peg α β γ ε) :
+    wfG G → ∀ (s : List (α × Locs)) (e : PegSym α β γ ε), e ∈ Gexprs G →
+      ∃ r, PegEval G (s, e) r := by
+  intro hwf
+  suffices H : ∀ (m : Nat), ∀ (s : List (α × Locs)), s.length = m →
+      ∀ (e : PegSym α β γ ε), e ∈ Gexprs G → ∃ r, PegEval G (s, e) r by
+    intro s e he
+    exact H s.length s rfl e he
+  intro m
+  induction m using Nat.strong_induction_on with
+  | _ m ih =>
+    intro s hslen e he
+    have hwpe : WfPeg G e := hwf e he
+    revert he
+    induction hwpe with
+    | nt n' f rule hlook hrule ihw =>
+      intro he
+      have hfr : rule ∈ holFrange G.rules := (inFrangeFlookup G.rules rule).2 ⟨n', hlook⟩
+      have hmem : rule ∈ Gexprs G := by
+        rw [Gexprs]
+        exact Set.mem_sUnion.2
+          ⟨subexprs rule,
+            Set.mem_image_of_mem subexprs (Set.mem_insert_of_mem _ hfr),
+            subexprs_included rule⟩
+      obtain ⟨res, hres⟩ := ihw hmem
+      exact ⟨resultmap f res, PegEval.nt n' s f rule res hlook hres⟩
+    | empty c =>
+      intro _
+      exact ⟨.success s c none, PegEval.empty s c⟩
+    | any f =>
+      intro _
+      cases s with
+      | nil => exact ⟨.failure eof G.anyEof, PegEval.anyFailure f⟩
+      | cons h t => exact ⟨.success t (f h) none, PegEval.anySuccess h t f⟩
+    | tok t' f =>
+      intro _
+      cases s with
+      | nil => exact ⟨.failure eof G.tokEof, PegEval.tokFailureEof t' f⟩
+      | cons h t =>
+        cases hp : t' h.1 with
+        | true => exact ⟨.success t (f h) none, PegEval.tokSuccess h t t' f hp⟩
+        | false => exact ⟨.failure h.2 G.tokFalse, PegEval.tokFailureF h t t' f hp⟩
+    | error e' =>
+      intro _
+      exact ⟨.failure (sloc s) e', PegEval.error e' s⟩
+    | not e' c hwf_e ihw =>
+      intro he
+      have hmem : e' ∈ Gexprs G :=
+        (IN_Gexprs_E e' c G e' e' (fun a b => a) (Sum.elim id id)
+          (fun _ => Classical.arbitrary γ)).1 he
+      obtain ⟨res, hres⟩ := ihw hmem
+      rcases res with ⟨s1, c1, eo⟩ | ⟨fl, fe⟩
+      · exact ⟨.failure (sloc s) G.notFail,
+          PegEval.notFailure e' s (.success s1 c1 eo) c hres rfl⟩
+      · exact ⟨.success s c none, PegEval.notSuccess e' s c (.failure fl fe) hres rfl⟩
+    | seq e1 e2 f hwf1 hwf2 ih1 ih2 =>
+      intro he
+      obtain ⟨he1, he2⟩ :=
+        (IN_Gexprs_E e1 (Classical.arbitrary γ) G e1 e2 f (Sum.elim id id)
+          (fun _ => Classical.arbitrary γ)).2.1 he
+      obtain ⟨res, hres⟩ := ih1 he1
+      rcases res with ⟨s1, c1, eo⟩ | ⟨fl, fe⟩
+      · by_cases hEq : s1 = s
+        · rw [hEq] at hres
+          have hp0 : Peg0 G e1 := (lemma4_1a G).1.1 s e1 c1 eo hres
+          obtain ⟨res2, hres2⟩ := ih2 hp0 he2
+          rcases res2 with ⟨s2, c2, eo2⟩ | ⟨fl2, fe2⟩
+          · exact ⟨.success s2 (f c1 c2) eo2,
+              PegEval.seqSuccess e1 e2 s s s2 c1 c2 f eo eo2 hres hres2⟩
+          · exact ⟨.failure fl2 fe2,
+              PegEval.seqFail2 e1 e2 f s eo s c1 fl2 fe2 hres hres2⟩
+        · have hlt : s1.length < s.length := by
+            rcases peg_eval_suffix_cons G s e1 s1 c1 eo hres with hEq2 | ⟨_, hlt2⟩
+            · exact absurd hEq2.symm hEq
+            · exact hlt2
+          obtain ⟨res2, hres2⟩ := ih s1.length (by omega) s1 rfl e2 he2
+          rcases res2 with ⟨s2, c2, eo2⟩ | ⟨fl2, fe2⟩
+          · exact ⟨.success s2 (f c1 c2) eo2,
+              PegEval.seqSuccess e1 e2 s s1 s2 c1 c2 f eo eo2 hres hres2⟩
+          · exact ⟨.failure fl2 fe2,
+              PegEval.seqFail2 e1 e2 f s eo s1 c1 fl2 fe2 hres hres2⟩
+      · exact ⟨.failure fl fe, PegEval.seqFail1 e1 e2 s f fl fe hres⟩
+    | choice e1 e2 f hwf1 hwf2 ih1 ih2 =>
+      intro he
+      obtain ⟨he1, he2⟩ :=
+        (IN_Gexprs_E e1 (Classical.arbitrary γ) G e1 e2 (fun a b => a) f
+          (fun _ => Classical.arbitrary γ)).2.2.1 he
+      obtain ⟨res1, hres1⟩ := ih1 he1
+      rcases res1 with ⟨s1, c1, eo1⟩ | ⟨fl1, fe1⟩
+      · exact ⟨.success s1 (f (.inl c1)) eo1,
+          PegEval.choiceSuccess1 e1 e2 s f s1 c1 eo1 hres1⟩
+      · obtain ⟨res2, hres2⟩ := ih2 he2
+        rcases res2 with ⟨s2, c2, eo2⟩ | ⟨fl2, fe2⟩
+        · exact ⟨.success s2 (f (.inr c2)) (optmax maxErr (some (fl1, fe1)) eo2),
+            PegEval.choiceSuccess2 e1 e2 s s2 c2 eo2 f fl1 fe1 hres1 hres2⟩
+        · exact ⟨.failure (maxErr (fl1, fe1) (fl2, fe2)).1
+              (maxErr (fl1, fe1) (fl2, fe2)).2,
+            PegEval.choiceFail e1 e2 s f fl1 fe1 fl2 fe2 hres1 hres2⟩
+    | rpt e' f hwf_e hnotpeg0 ihw =>
+      intro he
+      have hmem : e' ∈ Gexprs G :=
+        (IN_Gexprs_E e' (Classical.arbitrary γ) G e' e' (fun a b => a) (Sum.elim id id)
+          f).2.2.2 he
+      obtain ⟨res, hres⟩ := ihw hmem
+      rcases res with ⟨s1, c1, eo⟩ | ⟨fl, fe⟩
+      · have hne : s1 ≠ s := by
+          intro hEq
+          rw [hEq] at hres
+          exact hnotpeg0 ((lemma4_1a G).1.1 s e' c1 eo hres)
+        have hlt : s1.length < s.length := by
+          rcases peg_eval_suffix_cons G s e' s1 c1 eo hres with hEq2 | ⟨_, hlt2⟩
+          · exact absurd hEq2.symm hne
+          · exact hlt2
+        obtain ⟨s2, rl, err, hlist⟩ :=
+          reducing_peg_eval_makes_list G e' s.length
+            (fun t ht => ih t.length (by omega) t rfl e' hmem) hnotpeg0 s1 hlt
+        have hlist' : PegEvalList G (s, e') (s2, c1 :: rl, err) :=
+          PegEvalList.listCons e' eo err s s1 s2 c1 rl hres hlist
+        exact ⟨.success s2 (f (c1 :: rl)) (some err),
+          PegEval.rpt e' f s s2 (c1 :: rl) err hlist'⟩
+      · exact ⟨.success s (f []) (some (fl, fe)),
+          PegEval.rpt e' f s s [] (fl, fe) (PegEvalList.listNil e' s fl fe hres)⟩
+
+/-- Original `peg_badrpt` (`pegScript.sml:236`): an expression that succeeds
+    without consuming input cannot be repeated, because the repetition would
+    need an unbounded list of zero-width steps. -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "peg_badrpt"]
+theorem peg_badrpt {α β γ ε : Type} (G : Peg α β γ ε) (s0 : List (α × Locs))
+    (e : PegSym α β γ ε) (r : γ) (eo : Option (Locs × ε)) (f : List γ → γ) :
+    PegEval G (s0, e) (.success s0 r eo) →
+      ∀ r' : PegResult (List (α × Locs)) γ ε, ¬ PegEval G (s0, .rpt e f) r' := by
+  intro h r' h'
+  have key : ∀ (s : List (α × Locs)) (srl : List (α × Locs) × List γ × (Locs × ε)),
+      PegEvalList G (s, e) srl → e = e → s = s0 → False := by
+    intro s srl hpl
+    exact PegEvalList.rec
+      (motive_1 := fun _ _ _ => True)
+      (motive_2 := fun a _ _ => a.2 = e → a.1 = s0 → False)
+      (fun s c => trivial)
+      (fun n s f rule res hlook hpe ih => trivial)
+      (fun h t f => trivial)
+      (fun f => trivial)
+      (fun e t P f hp => trivial)
+      (fun h t P f hp => trivial)
+      (fun P f => trivial)
+      (fun e s c fr hpe hif ih => trivial)
+      (fun e s r c hpe his ih => trivial)
+      (fun e1 e2 s f fl fe hpe ih => trivial)
+      (fun e1 e2 f s0' eo s1 c1 fl fe hpe1 hpe2 ih1 ih2 => trivial)
+      (fun e1 e2 s0' s1 s2 c1 c2 f eo1 eo2 hpe1 hpe2 ih1 ih2 => trivial)
+      (fun e1 e2 s f fl1 fe1 fl2 fe2 hpe1 hpe2 ih1 ih2 => trivial)
+      (fun e1 e2 s0' f s r eo hpe ih => trivial)
+      (fun e1 e2 s0' s r eo f fl fe hpe1 hpe2 ih1 ih2 => trivial)
+      (fun e s => trivial)
+      (fun e f s s1 list err hpel ih => trivial)
+      (fun e' s fl fe hpe ih he' hs => by
+        have he'' : e' = e := he'
+        have hs' : s = s0 := hs
+        rw [he'', hs'] at hpe
+        have hbad : (.failure fl fe : PegResult (List (α × Locs)) γ ε) = .success s0 r eo :=
+          ((peg_deterministic G).1 s0 e (.success s0 r eo) h (.failure fl fe)).1 hpe
+        cases hbad)
+      (fun e' eo0 eo' s0' s1 s2 c cs hpe hpel ih1 ih2 he' hs => by
+        have he'' : e' = e := he'
+        have hs' : s0' = s0 := hs
+        rw [he'', hs'] at hpe
+        have heq : (.success s1 c eo0 : PegResult (List (α × Locs)) γ ε) = .success s0 r eo :=
+          ((peg_deterministic G).1 s0 e (.success s0 r eo) h (.success s1 c eo0)).1 hpe
+        simp only [PegResult.success.injEq] at heq
+        obtain ⟨hs1, _, _⟩ := heq
+        exact ih2 he'' hs1)
+      hpl
+  rcases (peg_eval_rpt G s0 e f r').1 h' with ⟨i, l, err, hpel, _⟩
+  exact key s0 (i, l, err) hpel rfl rfl
 
 end Flapjack.Misc.Peg
