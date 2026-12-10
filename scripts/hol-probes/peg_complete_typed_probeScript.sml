@@ -124,3 +124,6 @@ val _ = emit "stoppers_def_typed" "stoppers_def";
 val _ = emit "nUQConstructorName_input_monotone_typed" "nUQConstructorName_input_monotone";
 val _ = emit "peg_eval_NT_NONE_typed" "peg_eval_NT_NONE";
 val _ = emit "nUQTyOp_input_monotone_typed" "nUQTyOp_input_monotone";
+val _ = emit "nTyOp_input_monotone_typed" "nTyOp_input_monotone";
+val _ = emit "nUQTyOp_input_monotone_prime_typed" "nUQTyOp_input_monotone'";
+val _ = emit "nTyOp_input_monotone_prime_typed" "nTyOp_input_monotone'";

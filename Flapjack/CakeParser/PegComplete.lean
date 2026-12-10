@@ -5,6 +5,7 @@ public import Mathlib.Data.Set.Basic
 public import Flapjack.Misc.Location.Merge
 public import Flapjack.Misc.ListEl
 public import Flapjack.Misc.Peg
+public import Flapjack.Misc.PegLaws
 public import Flapjack.CakeParser.ParseTree
 public import Flapjack.CakeParser.PegCml
 public import Flapjack.CakeParser.CmlGrammar
@@ -876,5 +877,113 @@ theorem nUQTyOp_input_monotone
       exact PegEval.tokSuccess (tk, l) (i ++ sfx) _ _ hP
     · exact PegEval.empty (i ++ sfx) []
     · simpa using hr0
+
+/-- A failing `nUQTyOp` parse on a non-empty input fails at its head token, so
+    appending to the rest of the input preserves the failure. HOL's
+    `nTyOp_input_monotone` needs this for the `isLongidT` alternative of the
+    ordered choice: the `nUQTyOp` alternative must keep failing on the extended
+    input. -/
+private theorem nUQTyOp_failure_append (h : Token) (l : Locs)
+    (t : List (Token × Locs)) (fl : Locs) (fe : MlString)
+    (sfx : List (Token × Locs))
+    (hf : PegEval cmlPEG ((h, l) :: t, .nt (mkNT .nUQTyOp) id) (.failure fl fe)) :
+    PegEval cmlPEG ((h, l) :: (t ++ sfx), .nt (mkNT .nUQTyOp) id) (.failure fl fe) := by
+  rw [peg_eval_NT_NONE] at hf ⊢
+  obtain ⟨rule, hlook, hpe⟩ := hf
+  have hrule : cmlPEG.rules.lookup (mkNT .nUQTyOp) =
+      some (pegfCml (.tok isAlphaSym mktokLf) (bindNT .nUQTyOp)) := by
+    simp only [cmlPEG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+      FUPDATE_LIST_HOL_cons]
+    rfl
+  rw [hrule] at hlook
+  obtain rfl := Option.some.inj hlook
+  refine ⟨_, hrule, ?_⟩
+  rw [pegfCml, peg_eval_seq_NONE] at hpe ⊢
+  rcases hpe with htok | ⟨i, r, eo, _, hempty⟩
+  · rw [peg_eval_tok_NONE] at htok
+    rcases htok with ⟨h', t', hi, hfl, hfe, hP⟩ | ⟨hi, _, _⟩
+    · refine Or.inl ?_
+      obtain ⟨hp, rfl⟩ := (List.cons.injEq ..).mp hi
+      obtain ⟨rfl, rfl⟩ := (Prod.mk.injEq ..).mp hp
+      rw [peg_eval_tok_NONE]
+      exact Or.inl ⟨h', t ++ sfx, rfl, hfl, hfe, hP⟩
+    · simp at hi
+  · cases hempty
+
+/-- Original `nTyOp_input_monotone` (`pegCompleteScript.sml:1088`): a successful
+    `nTyOp` parse survives appending to the rest of the input. HOL proves it with
+    `choicel_cons`, the first alternative through the `nUQTyOp` determinism
+    corollary and the second by `Cases_on tk`. Here the ordered choice is walked
+    with the `PegEval.choice*` constructors: the `nUQTyOp` alternative reuses
+    `nUQTyOp_input_monotone`, and in the token alternative its failure is kept by
+    `nUQTyOp_failure_append` because the accepted head token is not an
+    `isAlphaSym` token. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "nTyOp_input_monotone"]
+theorem nTyOp_input_monotone
+    (i0 : List (Token × Locs)) (i : List (Token × Locs))
+    (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
+    (eo : Option (Locs × MlString)) (sfx : List (Token × Locs))
+    (h : PegEval cmlPEG (i0, .nt (mkNT .nTyOp) id) (.success i r eo)) :
+    PegEval cmlPEG (i0 ++ sfx, .nt (mkNT .nTyOp) id) (.success (i ++ sfx) r eo) := by
+  rw [peg_eval_NT_SOME] at h ⊢
+  obtain ⟨r0, rule, hr, hlook, hpe⟩ := h
+  have hrule : cmlPEG.rules.lookup (mkNT .nTyOp) =
+      some (pegfCml (choicelCml [pnt .nUQTyOp, .tok isLongidT mktokLf])
+        (bindNT .nTyOp)) := by
+    simp only [cmlPEG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+      FUPDATE_LIST_HOL_cons]
+    rfl
+  rw [hrule] at hlook
+  obtain rfl := Option.some.inj hlook
+  refine ⟨r0, _, hr, hrule, ?_⟩
+  rw [pegfCml, peg_eval_seq_SOME] at hpe ⊢
+  obtain ⟨i1, r1, r2, eo1, h1, h2, hr0⟩ := hpe
+  cases h2 with
+  | empty s c =>
+    refine ⟨i ++ sfx, r1, [], eo1, ?_, PegEval.empty (i ++ sfx) [], ?_⟩
+    · simp only [choicelCml] at h1 ⊢
+      cases h1 with
+      | choiceSuccess1 _ _ _ _ _ _ _ hnt =>
+        apply PegEval.choiceSuccess1
+        simpa [pnt] using nUQTyOp_input_monotone i0 i _ _ sfx hnt
+      | choiceSuccess2 _ _ _ _ _ _ _ fl fe hfail htail =>
+        cases htail with
+        | choiceSuccess1 _ _ _ _ _ _ _ htok =>
+          rw [peg_eval_tok_SOME] at htok
+          obtain ⟨tk, l, hP, hi0, rfl, rfl⟩ := htok
+          obtain rfl := hi0
+          apply PegEval.choiceSuccess2
+          · exact nUQTyOp_failure_append tk l i fl fe sfx (by simpa [pnt] using hfail)
+          · apply PegEval.choiceSuccess1
+            exact PegEval.tokSuccess (tk, l) (i ++ sfx) isLongidT mktokLf hP
+        | choiceSuccess2 _ _ _ _ _ _ _ _ _ _ hnot =>
+          cases hnot with
+          | notSuccess e s c fr hpe' his =>
+            cases hpe'
+            simp [isFailure] at his
+    · simpa using hr0
+
+/-- Original `nUQTyOp_input_monotone'` (`pegCompleteScript.sml:1085`): HOL's
+    `MATCH_MP peg_det` corollary of `nUQTyOp_input_monotone`, giving the
+    determinism form of the monotone evaluation. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "nUQTyOp_input_monotone'"]
+theorem nUQTyOp_input_monotone' (i0 : List (Token × Locs)) (i : List (Token × Locs))
+    (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
+    (eo : Option (Locs × MlString)) (sfx : List (Token × Locs))
+    (h : PegEval cmlPEG (i0, .nt (mkNT .nUQTyOp) id) (.success i r eo)) :
+    ∀ sr', PegEval cmlPEG (i0 ++ sfx, .nt (mkNT .nUQTyOp) id) sr' ↔
+      sr' = .success (i ++ sfx) r eo :=
+  (peg_deterministic cmlPEG).1 _ _ _ (nUQTyOp_input_monotone i0 i r eo sfx h)
+
+/-- Original `nTyOp_input_monotone'` (`pegCompleteScript.sml:1102`): HOL's
+    `MATCH_MP peg_det` corollary of `nTyOp_input_monotone`. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "nTyOp_input_monotone'"]
+theorem nTyOp_input_monotone' (i0 : List (Token × Locs)) (i : List (Token × Locs))
+    (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
+    (eo : Option (Locs × MlString)) (sfx : List (Token × Locs))
+    (h : PegEval cmlPEG (i0, .nt (mkNT .nTyOp) id) (.success i r eo)) :
+    ∀ sr', PegEval cmlPEG (i0 ++ sfx, .nt (mkNT .nTyOp) id) sr' ↔
+      sr' = .success (i ++ sfx) r eo :=
+  (peg_deterministic cmlPEG).1 _ _ _ (nTyOp_input_monotone i0 i r eo sfx h)
 
 end Flapjack.CakeParser

@@ -1537,7 +1537,7 @@
     {"bytes": 17831, "out": "pattern_exh_typed_probe.out", "rows": 84, "sha256": "c5f1be6b493639036685957339c28242ccb04bcfce43dbc26f2ae352b94276ca"},
     {"bytes": 8883, "out": "pattern_semantics_typed_probe.out", "rows": 12, "sha256": "53e92c1abb8fe61699fdbef2b887180fdf09b1e8b41c13d7be06cf44130bf529"},
     {"bytes": 28144, "out": "peg_base_typed_probe.out", "rows": 62, "sha256": "b33dd0b5d5d7329139768828533e369d727ea847485e846b43eeb23501e39b89"},
-    {"bytes": 28261, "out": "peg_complete_typed_probe.out", "rows": 50, "sha256": "3b3505b52390a3715fb6f2b5164aefe04d539460682e7482a3cfe29caacd85b3"},
+    {"bytes": 30772, "out": "peg_complete_typed_probe.out", "rows": 53, "sha256": "846a6d5b5350ebbf0a9e3717f35ecd0f2fd6064085c2186eaad0f1a0bcca43fa"},
     {"bytes": 12452, "out": "peg_sound_typed_probe.out", "rows": 31, "sha256": "60c0cc0ceb57217ab15c5c9e4445742a400d8c6d677e14fcd983d20a579ca2cd"},
     {"bytes": 3997, "out": "pegexec_cml_fo_fold_probe.out", "rows": 15, "sha256": "a3645b0c4e174467da70ca7b185ff98f4e8d152647e02a3e5935be4d31cb81e0"},
     {"bytes": 20926, "out": "pegexec_cml_fo_machine_typed_probe.out", "rows": 12, "sha256": "aa91dc99d6c696443efbb0e07cc66e395d3c160a1aa4f5f4c0000bee474c6243"},

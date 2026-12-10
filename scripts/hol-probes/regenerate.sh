@@ -13755,7 +13755,8 @@ run_probe peg_complete_typed_probeScript.sml peg_complete_typed_probe.out \
   seql_cons_typed seql_cons_SOME_typed peg_seql_NONE_det_typed \
   peg_eval_tokSymP_NONE_typed nestoppers_def_typed stoppers_def_typed \
   nUQConstructorName_input_monotone_typed peg_eval_NT_NONE_typed \
-  nUQTyOp_input_monotone_typed \
+  nUQTyOp_input_monotone_typed nTyOp_input_monotone_typed \
+  nUQTyOp_input_monotone_prime_typed nTyOp_input_monotone_prime_typed \
   "$cake_dir/compiler/parsing/proofs/pegCompleteScript.sml" \
   "$cake_dir/compiler/parsing/proofs"
 
