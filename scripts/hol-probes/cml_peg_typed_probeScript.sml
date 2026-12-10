@@ -1,0 +1,30 @@
+(* Typed captures for the `cmlPEGScript.sml` grammar-building helpers ported in
+   `Flapjack/CakeParser/PegCml.lean`.  `cmlPEGTheory` is built in the CakeML
+   probe installation; each definition's exported equation theorem is emitted
+   with its types. *)
+load "cmlPEGTheory";
+open HolKernel Parse boolLib bossLib;
+
+open cmlPEGTheory;
+val _ = Globals.linewidth := 1000000;
+val _ = show_types := true;
+
+fun emit label th = (print (label ^ "=");
+  app (fn h => (print_term h; print " ==> ")) (hyp th);
+  print_term (concl th); print "\n");
+
+val _ = emit "sumID_def_typed" cmlPEGTheory.sumID_def;
+val _ = emit "mktokLf_def_typed" cmlPEGTheory.mktokLf_def;
+val _ = emit "mkNd_def_typed" cmlPEGTheory.mkNd_def;
+val _ = emit "bindNT0_def_typed" cmlPEGTheory.bindNT0_def;
+val _ = emit "bindNT_def_typed" cmlPEGTheory.bindNT_def;
+val _ = emit "mk_linfix_def_typed" cmlPEGTheory.mk_linfix_def;
+val _ = emit "mk_rinfix_def_typed" cmlPEGTheory.mk_rinfix_def;
+val _ = emit "peg_linfix_def_typed" cmlPEGTheory.peg_linfix_def;
+val _ = emit "choicel_def_typed_cml" cmlPEGTheory.choicel_def;
+val _ = emit "pegf_def_typed_cml" cmlPEGTheory.pegf_def;
+val _ = emit "seql_def_typed" cmlPEGTheory.seql_def;
+val _ = emit "try_def_typed" cmlPEGTheory.try_def;
+val _ = emit "tokeq_def_typed" cmlPEGTheory.tokeq_def;
+val _ = emit "tokSymP_def_typed" cmlPEGTheory.tokSymP_def;
+val _ = emit "pnt_def_typed" cmlPEGTheory.pnt_def;

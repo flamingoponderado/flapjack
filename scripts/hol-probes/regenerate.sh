@@ -12907,6 +12907,14 @@ run_probe set_sep_typed_probeScript.sml set_sep_typed_probe.out \
   "$hol_dir/examples/machine-code/hoare-triple/set_sepScript.sml" \
   "$hol_dir/examples/machine-code/hoare-triple"
 
+run_probe cml_peg_typed_probeScript.sml cml_peg_typed_probe.out \
+  sumID_def_typed mktokLf_def_typed mkNd_def_typed bindNT0_def_typed \
+  bindNT_def_typed mk_linfix_def_typed mk_rinfix_def_typed peg_linfix_def_typed \
+  choicel_def_typed_cml pegf_def_typed_cml seql_def_typed try_def_typed \
+  tokeq_def_typed tokSymP_def_typed pnt_def_typed \
+  "$cake_dir/compiler/parsing/cmlPEGScript.sml" \
+  "$cake_dir/compiler/parsing"
+
 run_probe grammar_typed_probeScript.sml grammar_typed_probe.out \
   grammar_typed ptree_fringe_def_typed real_fringe_def_typed valid_locs_def_typed \
   valid_ptree_def_typed complete_ptree_def_typed valid_lptree_def_typed \

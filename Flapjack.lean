@@ -4144,6 +4144,7 @@ import Flapjack.CakeParser.LexerHOL
 import Flapjack.CakeParser.PegChecks
 import Flapjack.CakeParser.PegActions
 import Flapjack.CakeParser.PegComplete
+import Flapjack.CakeParser.PegCml
 import Flapjack.CakeParser.PegExecHelpers
 import Flapjack.CakeParser.PegEval
 import Flapjack.CakeParser.PegExecFoCml
