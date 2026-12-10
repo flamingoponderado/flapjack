@@ -19,3 +19,9 @@ val _ = emitIn "firstSet_def_typed" "NTproperties" "firstSet_def";
 val _ = emitIn "firstSet_nonempty_fringe_typed" "NTproperties" "firstSet_nonempty_fringe";
 val _ = emitIn "IN_firstSet_typed" "NTproperties" "IN_firstSet";
 val _ = emitIn "nullable_def_typed" "NTproperties" "nullable_def";
+
+val _ = emitIn "derives_TOK_typed" "NTproperties" "derives_TOK";
+val _ = emitIn "nullable_NIL_typed" "NTproperties" "nullable_NIL";
+val _ = emitIn "nullable_CONS_TOK_typed" "NTproperties" "nullable_CONS_TOK";
+val _ = emitIn "nullable_CONS_NT_typed" "NTproperties" "nullable_CONS_NT";
+val _ = emitIn "firstSet_NIL_typed" "NTproperties" "firstSet_NIL";

@@ -49,24 +49,4 @@ theorem cmlG_FDOM :
 def fringeLengths {α β : Type} (G : Grammar α β) (sf : List (Symbol α β)) : Set Nat :=
   {n | ∃ i : List α, Derives G sf (i.map Symbol.tok) ∧ n = i.length}
 
-/-- Original `derives_singleTOK` (`gramPropsScript.sml:322`): a single token
-    derives only itself. -/
-@[hol "cakeml/semantics/proofs/gramPropsScript.sml" "derives_singleTOK"]
-theorem derives_singleTOK {α β : Type} (G : Grammar α β) (t : α) (l : List (Symbol α β)) :
-    Derives G [Symbol.tok t] l ↔ l = [Symbol.tok t] := by
-  constructor
-  · intro h
-    induction h with
-    | refl => rfl
-    | tail hab hbc ih =>
-      rw [ih] at hbc
-      obtain ⟨p, sym, rhs, s, hsf1, -, -⟩ := hbc
-      have hmem : Symbol.nt sym ∈ ([Symbol.tok t] : List (Symbol α β)) := by
-        rw [hsf1]
-        simp
-      simp at hmem
-  · intro h
-    subst h
-    exact Relation.ReflTransGen.refl
-
 end Flapjack.CakeParser

@@ -2,3 +2,8 @@ firstSet_def_typed=∀(G :(α, β) grammar) (sf :(α, β) symbol list). firstSet
 firstSet_nonempty_fringe_typed=∀(pt :(α, β, γ) parsetree) (t :α) (rest :(α, β) symbol list). ptree_fringe pt = (TOK t :(α, β) symbol)::rest ∧ valid_ptree (G :(α, β) grammar) pt ⇒ t ∈ firstSet G [ptree_head pt]
 IN_firstSet_typed=(t :α) ∈ firstSet (G :(α, β) grammar) [(sym :(α, β) symbol)] ⇒ ∃(pt :(α, β, unit) parsetree) (rest :(α, β) symbol list). ptree_head pt = sym ∧ valid_ptree G pt ∧ ptree_fringe pt = (TOK t :(α, β) symbol)::rest
 nullable_def_typed=∀(G :(α, β) grammar) (sf :(α, β) symbol list). nullable G sf ⇔ derives G sf ([] :(α, β) symbol list)
+derives_TOK_typed=∀(G :(α, β) grammar) (p :(α, β) symbol list) (s :(α, β) symbol list) (t :α) (sf :(α, β) symbol list). derives G (p ⧺ [(TOK t :(α, β) symbol)] ⧺ s) sf ⇒ ∃(ps :(α, β) symbol list) (ss :(α, β) symbol list). sf = ps ⧺ [(TOK t :(α, β) symbol)] ⧺ ss ∧ derives G p ps ∧ derives G s ss
+nullable_NIL_typed=nullable (G :(α, β) grammar) ([] :(α, β) symbol list) ⇔ T
+nullable_CONS_TOK_typed=nullable (G :(α, β) grammar) ((TOK (t :α) :(α, β) symbol)::(rest :(α, β) symbol list)) ⇔ F
+nullable_CONS_NT_typed=nullable (G :(α, β) grammar) ((NT (n :β + num) :(α, β) symbol)::(rest :(α, β) symbol list)) ⇔ nullable G rest ∧ n ∈ FDOM G.rules ∧ ∃(r :(α, β) symbol list). r ∈ G.rules⟨n⟩ ∧ nullable G r
+firstSet_NIL_typed=firstSet (G :(α, β) grammar) ([] :(α, β) symbol list) = (∅ :α -> bool)
