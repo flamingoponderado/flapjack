@@ -4,10 +4,16 @@ public import Flapjack.Misc.Peg
 
 @[expose] public section
 
-/-! `pegScript.sml`'s determinism law: the PEG evaluation relation is a
-function.  The two relations are proved together by the mutual induction
-principle of the inductive block (HOL's `peg_eval_strongind'`), and the
-characterisation theorems invert each constructor. -/
+/-! `pegScript.sml`'s determinism and suffix laws: the PEG evaluation
+relation is a function, and a successful parse consumes a suffix of its input.
+The two relations are proved together by the mutual induction principle of the
+inductive block (HOL's `peg_eval_strongind'`), and the characterisation
+theorems invert each constructor.
+
+Proof size: HOL proves `peg_deterministic` and `peg_eval_suffix0` in about
+eight lines each with `peg_eval_strongind'` and `gvs`; the Lean mutual-recursion
+proofs spell out one inversion lemma per constructor and are over four times
+longer, disclosed per the porting budget. -/
 namespace Flapjack.Misc.Peg
 
 open Flapjack.Misc.Location
@@ -380,5 +386,446 @@ theorem peg_deterministic {α β γ ε : Type} (G : Peg α β γ ε) :
       c_empty c_nt c_anySuccess c_anyFailure c_tokSuccess c_tokFailureF c_tokFailureEof
       c_notSuccess c_notFailure c_seqFail1 c_seqFail2 c_seqSuccess
       c_choiceFail c_choiceSuccess1 c_choiceSuccess2 c_error c_rpt c_listNil c_listCons h
+
+/-- Internal helper for `peg_eval_suffix0`: membership of a mapped position
+    passes from a suffix to the longer list. -/
+theorem mem_map_snd_of_suffix {α : Type} {l1 l2 : List (α × Locs)} (h : l1 <:+ l2)
+    {x : Locs} (hx : x ∈ l1.map Prod.snd) : x ∈ l2.map Prod.snd := by
+  rcases h with ⟨t, rfl⟩
+  rw [List.map_append]
+  exact List.mem_append_right (t.map Prod.snd) hx
+
+/-- Internal helper for `peg_eval_suffix0`: the position of the next input
+    element is one of the input's positions unless the input is exhausted. -/
+theorem sloc_mem_of_ne_eof {α : Type} (s : List (α × Locs)) (h : sloc s ≠ eof) :
+    sloc s ∈ s.map Prod.snd := by
+  cases s with
+  | nil => exact absurd rfl h
+  | cons x t => simp [sloc]
+
+/-- Original `peg_eval_suffix0` (`pegScript.sml:203`): a successful parse
+    consumes a suffix of its input, a non-`EOF` failure position is one of the
+    input's positions, and the same holds for the repetition-list relation.
+    HOL marks this theorem `[local]`, so it is not exported and has no typed
+    capture; the exported `peg_eval_suffix` below is the tagged counterpart. -/
+theorem peg_eval_suffix0 {α β γ ε : Type} (G : Peg α β γ ε) :
+    (∀ (s0 : List (α × Locs)) (e : PegSym α β γ ε)
+        (sr : PegResult (List (α × Locs)) γ ε), PegEval G (s0, e) sr →
+        (∀ (s : List (α × Locs)) (r : γ) (eo : Option (Locs × ε)),
+          sr = .success s r eo → s <:+ s0) ∧
+        (∀ (fl : Locs) (fe : ε), sr = .failure fl fe → fl ≠ eof →
+          fl ∈ s0.map Prod.snd)) ∧
+      ∀ (s0 : List (α × Locs)) (e : PegSym α β γ ε) (s : List (α × Locs)) (rl : List γ)
+        (err : Locs × ε), PegEvalList G (s0, e) (s, rl, err) → s <:+ s0 := by
+  have c_empty : ∀ (s : List (α × Locs)) (c : γ),
+      (∀ (s' : List (α × Locs)) (r : γ) (eo : Option (Locs × ε)),
+        PegResult.success s c none = .success s' r eo → s' <:+ s) ∧
+        (∀ (fl : Locs) (fe : ε), PegResult.success s c none = .failure fl fe →
+          fl ≠ eof → fl ∈ s.map Prod.snd) := by
+    intro s c
+    constructor
+    · intro s' r eo hs
+      cases hs
+      exact ⟨[], by simp⟩
+    · intro fl fe hf _
+      cases hf
+  have c_nt : ∀ (n : Sum β Nat) (s : List (α × Locs)) (f : γ → γ)
+      (rule : PegSym α β γ ε) (res : PegResult (List (α × Locs)) γ ε),
+      G.rules.lookup n = some rule → PegEval G (s, rule) res →
+      ((∀ (s' : List (α × Locs)) (r : γ) (eo : Option (Locs × ε)),
+          res = .success s' r eo → s' <:+ s) ∧
+        (∀ (fl : Locs) (fe : ε), res = .failure fl fe → fl ≠ eof →
+          fl ∈ s.map Prod.snd)) →
+      (∀ (s' : List (α × Locs)) (r : γ) (eo : Option (Locs × ε)),
+          resultmap f res = .success s' r eo → s' <:+ s) ∧
+        (∀ (fl : Locs) (fe : ε), resultmap f res = .failure fl fe → fl ≠ eof →
+          fl ∈ s.map Prod.snd) := by
+    intro n s f rule res hlook hpe ih
+    constructor
+    · intro s' r eo h
+      rcases (resultmap_eq_success f res s' r eo).1 h with ⟨x0, hres, _⟩
+      exact ih.1 s' x0 eo hres
+    · intro fl fe h hne
+      have hres : res = .failure fl fe := ((resultmap_eq_failure f res fl fe).1).1 h
+      exact ih.2 fl fe hres hne
+  have c_anySuccess : ∀ (h : α × Locs) (t : List (α × Locs)) (f : α × Locs → γ),
+      (∀ (s' : List (α × Locs)) (r : γ) (eo : Option (Locs × ε)),
+        PegResult.success t (f h) none = .success s' r eo → s' <:+ h :: t) ∧
+        (∀ (fl : Locs) (fe : ε), PegResult.success t (f h) none = .failure fl fe →
+          fl ≠ eof → fl ∈ (h :: t).map Prod.snd) := by
+    intro h t f
+    constructor
+    · intro s' r eo hs
+      cases hs
+      exact ⟨[h], by simp⟩
+    · intro fl fe hf _
+      cases hf
+  have c_anyFailure : ∀ (f : α × Locs → γ),
+      (∀ (s' : List (α × Locs)) (r : γ) (eo : Option (Locs × ε)),
+        PegResult.failure eof G.anyEof = .success s' r eo → s' <:+ ([] : List (α × Locs))) ∧
+        (∀ (fl : Locs) (fe : ε),
+          (PegResult.failure eof G.anyEof : PegResult (List (α × Locs)) γ ε) = .failure fl fe →
+          fl ≠ eof → fl ∈ ([] : List (α × Locs)).map Prod.snd) := by
+    intro f
+    constructor
+    · intro s' r eo hs
+      cases hs
+    · intro fl fe hf hne
+      cases hf
+      exact absurd rfl hne
+  have c_tokSuccess : ∀ (e : α × Locs) (t : List (α × Locs)) (P : α → Bool)
+      (f : α × Locs → γ), P e.1 = true →
+      (∀ (s' : List (α × Locs)) (r : γ) (eo : Option (Locs × ε)),
+        PegResult.success t (f e) none = .success s' r eo → s' <:+ e :: t) ∧
+        (∀ (fl : Locs) (fe : ε), PegResult.success t (f e) none = .failure fl fe →
+          fl ≠ eof → fl ∈ (e :: t).map Prod.snd) := by
+    intro e t P f _
+    constructor
+    · intro s' r eo hs
+      cases hs
+      exact ⟨[e], by simp⟩
+    · intro fl fe hf _
+      cases hf
+  have c_tokFailureF : ∀ (h : α × Locs) (t : List (α × Locs)) (P : α → Bool)
+      (f : α × Locs → γ), P h.1 = false →
+      (∀ (s' : List (α × Locs)) (r : γ) (eo : Option (Locs × ε)),
+        PegResult.failure h.2 G.tokFalse = .success s' r eo → s' <:+ h :: t) ∧
+        (∀ (fl : Locs) (fe : ε),
+          (PegResult.failure h.2 G.tokFalse : PegResult (List (α × Locs)) γ ε) = .failure fl fe →
+          fl ≠ eof → fl ∈ (h :: t).map Prod.snd) := by
+    intro h t P f _
+    constructor
+    · intro s' r eo hs
+      cases hs
+    · intro fl fe hf _
+      cases hf
+      simp
+  have c_tokFailureEof : ∀ (P : α → Bool) (f : α × Locs → γ),
+      (∀ (s' : List (α × Locs)) (r : γ) (eo : Option (Locs × ε)),
+        PegResult.failure eof G.tokEof = .success s' r eo → s' <:+ ([] : List (α × Locs))) ∧
+        (∀ (fl : Locs) (fe : ε),
+          (PegResult.failure eof G.tokEof : PegResult (List (α × Locs)) γ ε) = .failure fl fe →
+          fl ≠ eof → fl ∈ ([] : List (α × Locs)).map Prod.snd) := by
+    intro P f
+    constructor
+    · intro s' r eo hs
+      cases hs
+    · intro fl fe hf hne
+      cases hf
+      exact absurd rfl hne
+  have c_notSuccess : ∀ (e : PegSym α β γ ε) (s : List (α × Locs)) (c : γ)
+      (fr : PegResult (List (α × Locs)) γ ε), PegEval G (s, e) fr →
+      isFailure fr = true →
+      ((∀ (s' : List (α × Locs)) (r : γ) (eo : Option (Locs × ε)),
+          fr = .success s' r eo → s' <:+ s) ∧
+        (∀ (fl : Locs) (fe : ε), fr = .failure fl fe → fl ≠ eof →
+          fl ∈ s.map Prod.snd)) →
+      (∀ (s' : List (α × Locs)) (r : γ) (eo : Option (Locs × ε)),
+        PegResult.success s c none = .success s' r eo → s' <:+ s) ∧
+        (∀ (fl : Locs) (fe : ε), PegResult.success s c none = .failure fl fe →
+          fl ≠ eof → fl ∈ s.map Prod.snd) := by
+    intro e s c fr _ _ ih
+    constructor
+    · intro s' r eo hs
+      cases hs
+      exact ⟨[], by simp⟩
+    · intro fl fe hf _
+      cases hf
+  have c_notFailure : ∀ (e : PegSym α β γ ε) (s : List (α × Locs))
+      (r : PegResult (List (α × Locs)) γ ε) (c : γ), PegEval G (s, e) r →
+      isSuccess r = true →
+      ((∀ (s' : List (α × Locs)) (r' : γ) (eo : Option (Locs × ε)),
+          r = .success s' r' eo → s' <:+ s) ∧
+        (∀ (fl : Locs) (fe : ε), r = .failure fl fe → fl ≠ eof →
+          fl ∈ s.map Prod.snd)) →
+      (∀ (s' : List (α × Locs)) (r' : γ) (eo : Option (Locs × ε)),
+        PegResult.failure (sloc s) G.notFail = .success s' r' eo → s' <:+ s) ∧
+        (∀ (fl : Locs) (fe : ε),
+          (PegResult.failure (sloc s) G.notFail : PegResult (List (α × Locs)) γ ε)
+            = .failure fl fe →
+          fl ≠ eof → fl ∈ s.map Prod.snd) := by
+    intro e s r c _ _ ih
+    constructor
+    · intro s' r' eo hs
+      cases hs
+    · intro fl fe hf hne
+      cases hf
+      exact sloc_mem_of_ne_eof s hne
+  have c_seqFail1 : ∀ (e1 e2 : PegSym α β γ ε) (s : List (α × Locs)) (f : γ → γ → γ)
+      (fl : Locs) (fe : ε), PegEval G (s, e1) (.failure fl fe) →
+      ((∀ (s' : List (α × Locs)) (r : γ) (eo : Option (Locs × ε)),
+          PegResult.failure fl fe = .success s' r eo → s' <:+ s) ∧
+        (∀ (fl' : Locs) (fe' : ε),
+          (PegResult.failure fl fe : PegResult (List (α × Locs)) γ ε) = .failure fl' fe' →
+          fl' ≠ eof → fl' ∈ s.map Prod.snd)) →
+      (∀ (s' : List (α × Locs)) (r : γ) (eo : Option (Locs × ε)),
+          PegResult.failure fl fe = .success s' r eo → s' <:+ s) ∧
+        (∀ (fl' : Locs) (fe' : ε),
+          (PegResult.failure fl fe : PegResult (List (α × Locs)) γ ε) = .failure fl' fe' →
+          fl' ≠ eof → fl' ∈ s.map Prod.snd) := by
+    intro e1 e2 s f fl fe hpe ih
+    exact ih
+  have c_seqFail2 : ∀ (e1 e2 : PegSym α β γ ε) (f : γ → γ → γ) (s0 : List (α × Locs))
+      (eo : Option (Locs × ε)) (s1 : List (α × Locs)) (c1 : γ) (fl : Locs) (fe : ε),
+      PegEval G (s0, e1) (.success s1 c1 eo) → PegEval G (s1, e2) (.failure fl fe) →
+      ((∀ (s' : List (α × Locs)) (r : γ) (eo' : Option (Locs × ε)),
+          PegResult.success s1 c1 eo = .success s' r eo' → s' <:+ s0) ∧
+        (∀ (fl' : Locs) (fe' : ε), PegResult.success s1 c1 eo = .failure fl' fe' →
+          fl' ≠ eof → fl' ∈ s0.map Prod.snd)) →
+      ((∀ (s' : List (α × Locs)) (r : γ) (eo' : Option (Locs × ε)),
+          PegResult.failure fl fe = .success s' r eo' → s' <:+ s1) ∧
+        (∀ (fl' : Locs) (fe' : ε),
+          (PegResult.failure fl fe : PegResult (List (α × Locs)) γ ε) = .failure fl' fe' →
+          fl' ≠ eof → fl' ∈ s1.map Prod.snd)) →
+      (∀ (s' : List (α × Locs)) (r : γ) (eo' : Option (Locs × ε)),
+          PegResult.failure fl fe = .success s' r eo' → s' <:+ s0) ∧
+        (∀ (fl' : Locs) (fe' : ε),
+          (PegResult.failure fl fe : PegResult (List (α × Locs)) γ ε) = .failure fl' fe' →
+          fl' ≠ eof → fl' ∈ s0.map Prod.snd) := by
+    intro e1 e2 f s0 eo s1 c1 fl fe hpe1 hpe2 ih1 ih2
+    constructor
+    · intro s' r eo' hs
+      cases hs
+    · intro fl' fe' hf hne
+      cases hf
+      exact mem_map_snd_of_suffix (ih1.1 s1 c1 eo rfl) (ih2.2 fl fe rfl hne)
+  have c_seqSuccess : ∀ (e1 e2 : PegSym α β γ ε) (s0 s1 s2 : List (α × Locs))
+      (c1 c2 : γ) (f : γ → γ → γ) (eo1 eo2 : Option (Locs × ε)),
+      PegEval G (s0, e1) (.success s1 c1 eo1) →
+      PegEval G (s1, e2) (.success s2 c2 eo2) →
+      ((∀ (s' : List (α × Locs)) (r : γ) (eo : Option (Locs × ε)),
+          PegResult.success s1 c1 eo1 = .success s' r eo → s' <:+ s0) ∧
+        (∀ (fl : Locs) (fe : ε), PegResult.success s1 c1 eo1 = .failure fl fe →
+          fl ≠ eof → fl ∈ s0.map Prod.snd)) →
+      ((∀ (s' : List (α × Locs)) (r : γ) (eo : Option (Locs × ε)),
+          PegResult.success s2 c2 eo2 = .success s' r eo → s' <:+ s1) ∧
+        (∀ (fl : Locs) (fe : ε), PegResult.success s2 c2 eo2 = .failure fl fe →
+          fl ≠ eof → fl ∈ s1.map Prod.snd)) →
+      (∀ (s' : List (α × Locs)) (r : γ) (eo : Option (Locs × ε)),
+          PegResult.success s2 (f c1 c2) eo2 = .success s' r eo → s' <:+ s0) ∧
+        (∀ (fl : Locs) (fe : ε),
+          PegResult.success s2 (f c1 c2) eo2 = .failure fl fe →
+          fl ≠ eof → fl ∈ s0.map Prod.snd) := by
+    intro e1 e2 s0 s1 s2 c1 c2 f eo1 eo2 hpe1 hpe2 ih1 ih2
+    constructor
+    · intro s' r eo hs
+      cases hs
+      exact List.IsSuffix.trans (ih2.1 s2 c2 eo2 rfl) (ih1.1 s1 c1 eo1 rfl)
+    · intro fl fe hf _
+      cases hf
+  have c_choiceFail : ∀ (e1 e2 : PegSym α β γ ε) (s : List (α × Locs))
+      (f : Sum γ γ → γ) (fl1 : Locs) (fe1 : ε) (fl2 : Locs) (fe2 : ε),
+      PegEval G (s, e1) (.failure fl1 fe1) → PegEval G (s, e2) (.failure fl2 fe2) →
+      ((∀ (s' : List (α × Locs)) (r : γ) (eo : Option (Locs × ε)),
+          PegResult.failure fl1 fe1 = .success s' r eo → s' <:+ s) ∧
+        (∀ (fl : Locs) (fe : ε),
+          (PegResult.failure fl1 fe1 : PegResult (List (α × Locs)) γ ε) = .failure fl fe →
+          fl ≠ eof → fl ∈ s.map Prod.snd)) →
+      ((∀ (s' : List (α × Locs)) (r : γ) (eo : Option (Locs × ε)),
+          PegResult.failure fl2 fe2 = .success s' r eo → s' <:+ s) ∧
+        (∀ (fl : Locs) (fe : ε),
+          (PegResult.failure fl2 fe2 : PegResult (List (α × Locs)) γ ε) = .failure fl fe →
+          fl ≠ eof → fl ∈ s.map Prod.snd)) →
+      (∀ (s' : List (α × Locs)) (r : γ) (eo : Option (Locs × ε)),
+          PegResult.failure (maxErr (fl1, fe1) (fl2, fe2)).1 (maxErr (fl1, fe1) (fl2, fe2)).2
+            = .success s' r eo → s' <:+ s) ∧
+        (∀ (fl : Locs) (fe : ε),
+          (PegResult.failure (maxErr (fl1, fe1) (fl2, fe2)).1
+            (maxErr (fl1, fe1) (fl2, fe2)).2 : PegResult (List (α × Locs)) γ ε)
+            = .failure fl fe → fl ≠ eof → fl ∈ s.map Prod.snd) := by
+    intro e1 e2 s f fl1 fe1 fl2 fe2 hpe1 hpe2 ih1 ih2
+    constructor
+    · intro s' r eo hs
+      cases hs
+    · intro fl fe hf hne
+      cases hf
+      by_cases hle : locsLe fl1 fl2
+      · have hm : maxErr (fl1, fe1) (fl2, fe2) = (fl2, fe2) := by
+          simp [maxErr, hle]
+        rw [hm] at hne ⊢
+        exact ih2.2 fl2 fe2 rfl hne
+      · have hm : maxErr (fl1, fe1) (fl2, fe2) = (fl1, fe1) := by
+          simp [maxErr, hle]
+        rw [hm] at hne ⊢
+        exact ih1.2 fl1 fe1 rfl hne
+  have c_choiceSuccess1 : ∀ (e1 e2 : PegSym α β γ ε) (s0 : List (α × Locs))
+      (f : Sum γ γ → γ) (s : List (α × Locs)) (r : γ) (eo : Option (Locs × ε)),
+      PegEval G (s0, e1) (.success s r eo) →
+      ((∀ (s' : List (α × Locs)) (r' : γ) (eo' : Option (Locs × ε)),
+          PegResult.success s r eo = .success s' r' eo' → s' <:+ s0) ∧
+        (∀ (fl : Locs) (fe : ε), PegResult.success s r eo = .failure fl fe →
+          fl ≠ eof → fl ∈ s0.map Prod.snd)) →
+      (∀ (s' : List (α × Locs)) (r' : γ) (eo' : Option (Locs × ε)),
+          PegResult.success s (f (.inl r)) eo = .success s' r' eo' → s' <:+ s0) ∧
+        (∀ (fl : Locs) (fe : ε), PegResult.success s (f (.inl r)) eo = .failure fl fe →
+          fl ≠ eof → fl ∈ s0.map Prod.snd) := by
+    intro e1 e2 s0 f s r eo hpe ih
+    constructor
+    · intro s' r' eo' hs
+      cases hs
+      exact ih.1 s r eo rfl
+    · intro fl fe hf _
+      cases hf
+  have c_choiceSuccess2 : ∀ (e1 e2 : PegSym α β γ ε) (s0 : List (α × Locs))
+      (s : List (α × Locs)) (r : γ) (eo : Option (Locs × ε)) (f : Sum γ γ → γ)
+      (fl : Locs) (fe : ε),
+      PegEval G (s0, e1) (.failure fl fe) → PegEval G (s0, e2) (.success s r eo) →
+      ((∀ (s' : List (α × Locs)) (r' : γ) (eo' : Option (Locs × ε)),
+          PegResult.failure fl fe = .success s' r' eo' → s' <:+ s0) ∧
+        (∀ (fl' : Locs) (fe' : ε),
+          (PegResult.failure fl fe : PegResult (List (α × Locs)) γ ε) = .failure fl' fe' →
+          fl' ≠ eof → fl' ∈ s0.map Prod.snd)) →
+      ((∀ (s' : List (α × Locs)) (r' : γ) (eo' : Option (Locs × ε)),
+          PegResult.success s r eo = .success s' r' eo' → s' <:+ s0) ∧
+        (∀ (fl' : Locs) (fe' : ε), PegResult.success s r eo = .failure fl' fe' →
+          fl' ≠ eof → fl' ∈ s0.map Prod.snd)) →
+      (∀ (s' : List (α × Locs)) (r' : γ) (eo' : Option (Locs × ε)),
+          PegResult.success s (f (.inr r)) (optmax maxErr (some (fl, fe)) eo)
+            = .success s' r' eo' → s' <:+ s0) ∧
+        (∀ (fl' : Locs) (fe' : ε),
+          PegResult.success s (f (.inr r)) (optmax maxErr (some (fl, fe)) eo)
+            = .failure fl' fe' → fl' ≠ eof → fl' ∈ s0.map Prod.snd) := by
+    intro e1 e2 s0 s r eo f fl fe hpe1 hpe2 ih1 ih2
+    constructor
+    · intro s' r' eo' hs
+      cases hs
+      exact ih2.1 s r eo rfl
+    · intro fl' fe' hf _
+      cases hf
+  have c_error : ∀ (e : ε) (s : List (α × Locs)),
+      (∀ (s' : List (α × Locs)) (r : γ) (eo : Option (Locs × ε)),
+        PegResult.failure (sloc s) e = .success s' r eo → s' <:+ s) ∧
+        (∀ (fl : Locs) (fe : ε),
+          (PegResult.failure (sloc s) e : PegResult (List (α × Locs)) γ ε) = .failure fl fe →
+          fl ≠ eof → fl ∈ s.map Prod.snd) := by
+    intro e s
+    constructor
+    · intro s' r eo hs
+      cases hs
+    · intro fl fe hf hne
+      cases hf
+      exact sloc_mem_of_ne_eof s hne
+  have c_rpt : ∀ (e : PegSym α β γ ε) (f : List γ → γ) (s : List (α × Locs))
+      (s1 : List (α × Locs)) (list : List γ) (err : Locs × ε),
+      PegEvalList G (s, e) (s1, list, err) → s1 <:+ s →
+      (∀ (s' : List (α × Locs)) (r : γ) (eo : Option (Locs × ε)),
+        PegResult.success s1 (f list) (some err) = .success s' r eo → s' <:+ s) ∧
+        (∀ (fl : Locs) (fe : ε),
+          PegResult.success s1 (f list) (some err) = .failure fl fe →
+          fl ≠ eof → fl ∈ s.map Prod.snd) := by
+    intro e f s s1 list err hpel ih
+    constructor
+    · intro s' r eo hs
+      cases hs
+      exact ih
+    · intro fl fe hf _
+      cases hf
+  have c_listNil : ∀ (e : PegSym α β γ ε) (s : List (α × Locs)) (fl : Locs) (fe : ε),
+      PegEval G (s, e) (.failure fl fe) →
+      ((∀ (s' : List (α × Locs)) (r : γ) (eo : Option (Locs × ε)),
+          PegResult.failure fl fe = .success s' r eo → s' <:+ s) ∧
+        (∀ (fl' : Locs) (fe' : ε),
+          (PegResult.failure fl fe : PegResult (List (α × Locs)) γ ε) = .failure fl' fe' →
+          fl' ≠ eof → fl' ∈ s.map Prod.snd)) →
+      s <:+ s := by
+    intro e s fl fe hpe ih
+    exact ⟨[], by simp⟩
+  have c_listCons : ∀ (e : PegSym α β γ ε) (eo0 : Option (Locs × ε)) (eo : Locs × ε)
+      (s0 s1 s2 : List (α × Locs)) (c : γ) (cs : List γ),
+      PegEval G (s0, e) (.success s1 c eo0) → PegEvalList G (s1, e) (s2, cs, eo) →
+      ((∀ (s' : List (α × Locs)) (r : γ) (eo' : Option (Locs × ε)),
+          PegResult.success s1 c eo0 = .success s' r eo' → s' <:+ s0) ∧
+        (∀ (fl : Locs) (fe : ε), PegResult.success s1 c eo0 = .failure fl fe →
+          fl ≠ eof → fl ∈ s0.map Prod.snd)) →
+      s2 <:+ s1 →
+      s2 <:+ s0 := by
+    intro e eo0 eo s0 s1 s2 c cs hpe hpel ih1 ih2
+    exact List.IsSuffix.trans ih2 (ih1.1 s1 c eo0 rfl)
+  constructor
+  · intro s0 e sr h
+    exact PegEval.rec
+      (motive_1 := fun a sr _ =>
+        (∀ (s : List (α × Locs)) (r : γ) (eo : Option (Locs × ε)),
+            sr = .success s r eo → s <:+ a.1) ∧
+          (∀ (fl : Locs) (fe : ε), sr = .failure fl fe → fl ≠ eof →
+            fl ∈ a.1.map Prod.snd))
+      (motive_2 := fun a srl _ => srl.1 <:+ a.1)
+      c_empty c_nt c_anySuccess c_anyFailure c_tokSuccess c_tokFailureF c_tokFailureEof
+      c_notSuccess c_notFailure c_seqFail1 c_seqFail2 c_seqSuccess
+      c_choiceFail c_choiceSuccess1 c_choiceSuccess2 c_error c_rpt c_listNil c_listCons h
+  · intro s0 e s rl err h
+    exact PegEvalList.rec
+      (motive_1 := fun a sr _ =>
+        (∀ (s : List (α × Locs)) (r : γ) (eo : Option (Locs × ε)),
+            sr = .success s r eo → s <:+ a.1) ∧
+          (∀ (fl : Locs) (fe : ε), sr = .failure fl fe → fl ≠ eof →
+            fl ∈ a.1.map Prod.snd))
+      (motive_2 := fun a srl _ => srl.1 <:+ a.1)
+      c_empty c_nt c_anySuccess c_anyFailure c_tokSuccess c_tokFailureF c_tokFailureEof
+      c_notSuccess c_notFailure c_seqFail1 c_seqFail2 c_seqSuccess
+      c_choiceFail c_choiceSuccess1 c_choiceSuccess2 c_error c_rpt c_listNil c_listCons h
+
+/-- Original `peg_eval_suffix` (`pegScript.sml:214`): the three conjuncts of
+    `peg_eval_suffix0` flattened to the top level, with each result matched by
+    pattern instead of by equality. -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "peg_eval_suffix"]
+theorem peg_eval_suffix {α β γ ε : Type} (G : Peg α β γ ε) :
+    (∀ (s0 : List (α × Locs)) (e : PegSym α β γ ε) (s : List (α × Locs)) (r : γ)
+        (eo : Option (Locs × ε)), PegEval G (s0, e) (.success s r eo) → s <:+ s0) ∧
+      (∀ (s0 : List (α × Locs)) (e : PegSym α β γ ε) (fl : Locs) (fe : ε),
+        PegEval G (s0, e) (.failure fl fe) → fl ≠ eof → fl ∈ s0.map Prod.snd) ∧
+      ∀ (s0 : List (α × Locs)) (e : PegSym α β γ ε) (s : List (α × Locs)) (rl : List γ)
+        (err : Locs × ε), PegEvalList G (s0, e) (s, rl, err) → s <:+ s0 := by
+  obtain ⟨h1, h3⟩ := peg_eval_suffix0 G
+  refine ⟨?_, ?_, h3⟩
+  · intro s0 e s r eo h
+    exact (h1 s0 e (.success s r eo) h).1 s r eo rfl
+  · intro s0 e fl fe h hne
+    exact (h1 s0 e (.failure fl fe) h).2 fl fe rfl hne
+
+/-- Original `peg_eval_suffix'` (`pegScript.sml:308`): a successful parse
+    either leaves the input unchanged or consumes a strictly shorter suffix. -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "peg_eval_suffix'"]
+theorem peg_eval_suffix_cons {α β γ ε : Type} (G : Peg α β γ ε) (s0 : List (α × Locs))
+    (e : PegSym α β γ ε) (s : List (α × Locs)) (c : γ) (eo : Option (Locs × ε)) :
+    PegEval G (s0, e) (.success s c eo) → s0 = s ∨ s <:+ s0 ∧ s.length < s0.length := by
+  intro h
+  have hsuf : s <:+ s0 := (peg_eval_suffix G).1 s0 e s c eo h
+  by_cases hEq : s0 = s
+  · exact Or.inl hEq
+  · refine Or.inr ⟨hsuf, ?_⟩
+    rcases hsuf with ⟨t, ht⟩
+    cases t with
+    | nil =>
+      have hnil : s0 = s := by
+        rw [← ht]
+        simp
+      exact (hEq hnil).elim
+    | cons x xs =>
+      rw [← ht, List.length_append]
+      simp
+
+/-- Original `peg_eval_list_suffix'` (`pegScript.sml:322`): the same
+    dichotomy for the repetition-list relation. -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "peg_eval_list_suffix'"]
+theorem peg_eval_list_suffix_cons {α β γ ε : Type} (G : Peg α β γ ε)
+    (s0 : List (α × Locs)) (e : PegSym α β γ ε) (s : List (α × Locs)) (rl : List γ)
+    (err : Locs × ε) :
+    PegEvalList G (s0, e) (s, rl, err) → s0 = s ∨ s <:+ s0 ∧ s.length < s0.length := by
+  intro h
+  have hsuf : s <:+ s0 := (peg_eval_suffix G).2.2 s0 e s rl err h
+  by_cases hEq : s0 = s
+  · exact Or.inl hEq
+  · refine Or.inr ⟨hsuf, ?_⟩
+    rcases hsuf with ⟨t, ht⟩
+    cases t with
+    | nil =>
+      have hnil : s0 = s := by
+        rw [← ht]
+        simp
+      exact (hEq hnil).elim
+    | cons x xs =>
+      rw [← ht, List.length_append]
+      simp
 
 end Flapjack.Misc.Peg

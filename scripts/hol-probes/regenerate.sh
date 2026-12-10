@@ -13759,5 +13759,7 @@ run_probe peg_base_typed_probeScript.sml peg_base_typed_probe.out \
   peg_eval_choicel_NIL_typed peg_eval_choicel_CONS_typed peg_eval_rpt_typed pegfail_empty_typed peg0_empty_typed peg0_not_typed peg0_choice_typed peg0_choicel_typed peg0_seq_typed peg0_tok_typed peg0_pegf_typed peg0_error_typed \
   UNCURRY_Failure_EQ_Success_typed FORALL_result_typed EXISTS_result_typed IS_PREFIX_MEM_typed Gexprs_subexprs_typed IN_Gexprs_E_typed \
   peg_deterministic_typed \
+  peg_eval_suffix_typed peg_eval_suffix_cons_typed \
+  peg_eval_list_suffix_cons_typed lemma4_1a_typed peg_badrpt_typed peg_eval_total_typed \
   "$hol_dir/examples/formal-languages/context-free/pegScript.sml" \
   "$hol_dir/examples/formal-languages/context-free"
