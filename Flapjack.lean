@@ -4158,6 +4158,7 @@ import Flapjack.CakeParser.PegEbaseParen
 import Flapjack.CakeParser.PegPapply
 import Flapjack.CakeParser.PegLinfix
 import Flapjack.CakeParser.CmlPegProps
+import Flapjack.CakeParser.GramProps
 import Flapjack.CakeParser.PegEval
 import Flapjack.CakeParser.PegExecFoCml
 import Flapjack.CakeParser.PtreeConversion

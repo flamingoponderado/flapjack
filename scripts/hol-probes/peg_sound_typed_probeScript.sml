@@ -54,3 +54,7 @@ val _ = emitIn "peg_linfix_correct_lemma_typed" "pegSound" "peg_linfix_correct_l
 (* Typed captures for gramProps/cmlPEG generated facts used by peg_sound. *)
 val _ = emitIn "NT_rank_def_typed" "gramProps" "NT_rank_def";
 
+(* Typed captures for gramProps declarations used by the parser chain. *)
+val _ = emitIn "cmlG_FDOM_typed" "gramProps" "cmlG_FDOM";
+val _ = emitIn "fringe_lengths_def_typed" "gramProps" "fringe_lengths_def";
+val _ = emitIn "derives_singleTOK_typed" "gramProps" "derives_singleTOK";
