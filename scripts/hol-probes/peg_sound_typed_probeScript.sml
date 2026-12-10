@@ -46,3 +46,4 @@ val _ = emitIn "peg_eval_nFQV_wrongtok_typed" "pegSound" "peg_eval_nFQV_wrongtok
 val _ = emitIn "peg_eval_nTyOp_wrongtok_typed" "pegSound" "peg_eval_nTyOp_wrongtok";
 val _ = emitIn "peg_eval_seql_CONS_typed" "pegSound" "peg_eval_seql_CONS";
 val _ = emitIn "ptree_head_NT_mkNd_typed" "pegSound" "ptree_head_NT_mkNd";
+val _ = emitIn "rfringe_length_not_nullable_typed" "pegSound" "rfringe_length_not_nullable";

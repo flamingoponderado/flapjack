@@ -354,6 +354,17 @@ theorem fringe_length_not_nullable {α β loc : Type} (G : Grammar α β) (s : S
   rw [hhead, hempty] at hder
   exact hnot hder
 
+/-- Original `rfringe_length_not_nullable` (`pegSoundScript.sml:252`): a
+    non-nullable symbol has a non-empty real fringe in every valid
+    location-bearing tree. HOL derives it by `metis_tac` from
+    `fringe_length_not_nullable`, `LENGTH_real_fringe` and `valid_lptree_def`. -/
+@[hol "cakeml/compiler/parsing/proofs/pegSoundScript.sml" "rfringe_length_not_nullable"]
+theorem rfringe_length_not_nullable {α β : Type} (G : Grammar α β) (s : Symbol α β)
+    (hnot : ¬nullable G [s]) (pt : ParseTree α β Locs) (hhead : treeHead pt = s)
+    (hv : validLptree G pt) : 0 < (realFringe pt).length := by
+  rw [LENGTH_real_fringe]
+  exact fringe_length_not_nullable G s hnot pt hhead hv.2
+
 /-- Original `FLAT_EQ_APPEND` (`grammarScript.sml:203`): a flattened list is a
     concatenation exactly in the two ways HOL describes. -/
 @[hol "HOL/examples/formal-languages/context-free/grammarScript.sml" "FLAT_EQ_APPEND"]
