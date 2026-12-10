@@ -12915,7 +12915,8 @@ run_probe cml_peg_typed_probeScript.sml cml_peg_typed_probe.out \
   peg_UQConstructorName_def_typed peg_TypeDec_def_typed peg_V_def_typed \
   peg_longV_def_typed peg_EbaseParenFn_def_typed peg_EbaseParen_def_typed \
   peg_StructName_def_typed ptPapply0_def_typed ptPapply_def_typed \
-  cmlPEG_def_typed \
+  cmlPEG_def_typed peg0_pegf_typed peg0_seql_typed peg0_tokeq_typed \
+  peg0_tokSymP_typed peg0_choicel_typed \
   "$cake_dir/compiler/parsing/cmlPEGScript.sml" \
   "$cake_dir/compiler/parsing"
 

@@ -401,4 +401,115 @@ noncomputable def cmlPEG :
         seqlCml [tokeq .semicolonT, pnt .nTopLevelDecs] (bindNT .nNonETopLevelDecs),
         pegfCml (.empty []) (bindNT .nNonETopLevelDecs)])]
 
+/-- Internal helper: `Peg0` of a sequence needs both parts zero-width. -/
+theorem peg0_seq {α β γ ε : Type} (G : Peg α β γ ε) (e1 e2 : PegSym α β γ ε)
+    (f : γ → γ → γ) :
+    Peg0 G (.seq e1 e2 f) ↔ Peg0 G e1 ∧ Peg0 G e2 := by
+  constructor
+  · intro h
+    cases h with
+    | seq _ _ _ h1 h2 => exact ⟨h1, h2⟩
+  · rintro ⟨h1, h2⟩
+    exact .seq e1 e2 f h1 h2
+
+/-- Internal helper: `Peg0` of a choice. -/
+theorem peg0_choice {α β γ ε : Type} (G : Peg α β γ ε) (e1 e2 : PegSym α β γ ε)
+    (f : Sum γ γ → γ) :
+    Peg0 G (.choice e1 e2 f) ↔ Peg0 G e1 ∨ PegFail G e1 ∧ Peg0 G e2 := by
+  constructor
+  · intro h
+    cases h with
+    | choice1 _ _ _ h1 => exact Or.inl h1
+    | choice2 _ _ _ h1 h2 => exact Or.inr ⟨h1, h2⟩
+  · rintro (h1 | ⟨h1, h2⟩)
+    · exact .choice1 e1 e2 f h1
+    · exact .choice2 e1 e2 f h1 h2
+
+/-- Internal helper: `Peg0` of a negation. -/
+theorem peg0_not {α β γ ε : Type} (G : Peg α β γ ε) (e : PegSym α β γ ε) (c : γ) :
+    Peg0 G (.not e c) ↔ PegFail G e := by
+  constructor
+  · intro h
+    cases h with
+    | not _ _ h => exact h
+  · intro h
+    exact .not e c h
+
+/-- Internal helper: `empty` is zero-width. -/
+theorem peg0_empty {α β γ ε : Type} (G : Peg α β γ ε) (c : γ) : Peg0 G (.empty c) :=
+  .empty c
+
+/-- Internal helper: `empty` never fails. -/
+theorem pegFail_empty {α β γ ε : Type} (G : Peg α β γ ε) (c : γ) :
+    ¬ PegFail G (.empty c) := by
+  intro h
+  cases h
+
+/-- Original `peg0_pegf` (`cmlPEGScript.sml:643`). -/
+@[hol "cakeml/compiler/parsing/cmlPEGScript.sml" "peg0_pegf"]
+theorem peg0_pegf {α β δ ε : Type} (G : Peg α β (List δ) ε)
+    (s : PegSym α β (List δ) ε) (f : List δ → List δ) :
+    Peg0 G (pegfCml s f) ↔ Peg0 G s := by
+  simp only [pegfCml]
+  rw [peg0_seq]
+  exact ⟨fun h => h.1, fun h => ⟨h, peg0_empty G []⟩⟩
+
+/-- Original `peg0_seql` (`cmlPEGScript.sml:648`). -/
+@[hol "cakeml/compiler/parsing/cmlPEGScript.sml" "peg0_seql"]
+theorem peg0_seql {α β δ ε : Type} (G : Peg α β (List δ) ε) (f : List δ → List δ)
+    (h : PegSym α β (List δ) ε) (t : List (PegSym α β (List δ) ε)) :
+    (Peg0 G (seqlCml [] f) ↔ True) ∧
+      (Peg0 G (seqlCml (h :: t) f) ↔ Peg0 G h ∧ Peg0 G (seqlCml t id)) := by
+  constructor
+  · simp only [seqlCml, List.foldr_nil, peg0_pegf]
+    exact ⟨fun _ => trivial, fun _ => peg0_empty G []⟩
+  · simp only [seqlCml, List.foldr_cons, peg0_pegf, peg0_seq]
+
+/-- Original `peg0_tokeq` (`cmlPEGScript.sml:656`). -/
+@[hol "cakeml/compiler/parsing/cmlPEGScript.sml" "peg0_tokeq"]
+theorem peg0_tokeq {β ε : Type} (G : Peg Token β (List (ParseTree Token β Locs)) ε)
+    (t : Token) : Peg0 G (tokeq t) ↔ False := by
+  constructor
+  · intro h
+    simp only [tokeq] at h
+    cases h
+  · intro h
+    exact h.elim
+
+/-- Original `peg0_tokSymP` (`cmlPEGScript.sml:661`). -/
+@[hol "cakeml/compiler/parsing/cmlPEGScript.sml" "peg0_tokSymP"]
+theorem peg0_tokSymP {β ε : Type} (G : Peg Token β (List (ParseTree Token β Locs)) ε)
+    (P : Flapjack.Basis.Pure.MlString.MlString → Bool) : Peg0 G (tokSymP P) ↔ False := by
+  constructor
+  · intro h
+    simp only [tokSymP] at h
+    cases h
+  · intro h
+    exact h.elim
+
+/-- Original `peg0_choicel` (`cmlPEGScript.sml:666`). -/
+@[hol "cakeml/compiler/parsing/cmlPEGScript.sml" "peg0_choicel"]
+theorem peg0_choicel {α β δ ε : Type} (G : Peg α β (List δ) ε)
+    (h : PegSym α β (List δ) ε) (t : List (PegSym α β (List δ) ε)) :
+    (Peg0 G (choicelCml []) ↔ False) ∧
+      (Peg0 G (choicelCml (h :: t)) ↔
+        Peg0 G h ∨ PegFail G h ∧ Peg0 G (choicelCml t)) := by
+  constructor
+  · simp only [choicelCml, peg0_not]
+    exact ⟨fun h => absurd h (pegFail_empty G []), fun h => h.elim⟩
+  · simp only [choicelCml, peg0_choice]
+
+/-- Internal helper for `subexprs`/`Gexprs`: the sub-expressions of a
+    nonterminal reference are just itself.  HOL's `subexprs_pnt` is `[local]`. -/
+theorem subexprs_pnt {α β ε : Type} (n : Nonterminal) :
+    subexprs (pnt (α := α) (β := β) (ε := ε) n) =
+      {pnt (α := α) (β := β) (ε := ε) n} := by
+  simp only [pnt, subexprs]
+
+/-- Internal helper: HOL's `FRANGE` is the image of the map's lookup over its
+    domain.  HOL's `frange_image` is `[local]`; the Lean `holFrange` is defined
+    as exactly this image, so the equation holds definitionally. -/
+theorem frange_image {α β : Type} [Nonempty β] (f : HolFiniteMapExact α β) :
+    holFrange f = Set.image (holFapply f) f.domain := rfl
+
 end Flapjack.CakeParser
