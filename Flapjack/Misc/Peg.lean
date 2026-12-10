@@ -379,4 +379,44 @@ inductive WfPeg {α β γ ε : Type} (G : Peg α β γ ε) : PegSym α β γ ε 
   | rpt (e : PegSym α β γ ε) (f : List γ → γ) :
       WfPeg G e → (Peg0 G e → False) → WfPeg G (.rpt e f)
 
+/-- Original `pegf_def` (`pegScript.sml:522`): a sequence whose second element
+    is the trivial `empty` expression, so the callback sees only the first
+    value.  HOL's `ARB` for the discarded value is the reviewed `holArb`. -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "pegf_def"
+  (total_function_inhabitants := [γ])]
+noncomputable def pegf {α β γ ε : Type} [Nonempty γ] (sym : PegSym α β γ ε) (f : γ → γ) :
+    PegSym α β γ ε :=
+  .seq sym (.empty (holArb γ)) (fun l1 _ => f l1)
+
+/-- Original `ignoreL_def` (`pegScript.sml:525`): sequence keeping the right
+    value (HOL's infix `~>`). -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "ignoreL_def"]
+def ignoreL {α β γ ε : Type} (s1 s2 : PegSym α β γ ε) : PegSym α β γ ε :=
+  .seq s1 s2 (fun _ b => b)
+
+/-- Original `ignoreR_def` (`pegScript.sml:531`): sequence keeping the left
+    value (HOL's infix `<~`). -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "ignoreR_def"]
+def ignoreR {α β γ ε : Type} (s1 s2 : PegSym α β γ ε) : PegSym α β γ ε :=
+  .seq s1 s2 (fun a _ => a)
+
+/-- Original `choicel_def` (`pegScript.sml:537`): an ordered choice over a list,
+    with the empty list failing through `not (empty ARB)`; HOL's `ARB` values are
+    the reviewed `holArb`, and `sum_CASE s I I` is `Sum.casesOn s id id`. -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "choicel_def"
+  (total_function_inhabitants := [γ])]
+noncomputable def choicel {α β γ ε : Type} [Nonempty γ] :
+    List (PegSym α β γ ε) → PegSym α β γ ε
+  | [] => .not (.empty (holArb γ)) (holArb γ)
+  | h :: t => .choice h (choicel t) (fun s => Sum.casesOn s id id)
+
+/-- Original `checkAhead_def` (`pegScript.sml:542`): a zero-width look-ahead
+    check followed by the expression, written with HOL's `~>` as `ignoreL` and
+    its `ARB` values as the reviewed `holArb`. -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "checkAhead_def"
+  (total_function_inhabitants := [γ])]
+noncomputable def checkAhead {α β γ ε : Type} [Nonempty γ] (P : α → Bool)
+    (s : PegSym α β γ ε) : PegSym α β γ ε :=
+  ignoreL (.not (.not (.tok P (holArb (α × Locs → γ))) (holArb γ)) (holArb γ)) s
+
 end Flapjack.Misc.Peg
