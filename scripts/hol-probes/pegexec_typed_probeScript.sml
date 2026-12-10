@@ -26,3 +26,6 @@ val _ = emit "applykont_def_typed" pegexecTheory.applykont_def;
 val _ = emit "coreloop_result_typed" pegexecTheory.coreloop_result;
 val _ = emit "coreloop_Looped_typed" pegexecTheory.coreloop_Looped;
 val _ = emit "MAXerr_id_typed" pegexecTheory.MAXerr_id;
+val _ = emit "peg_exec_thm_typed" pegexecTheory.peg_exec_thm;
+val _ = emit "applykont_thm_typed" pegexecTheory.applykont_thm;
+val _ = emit "peg_nt_thm_typed" pegexecTheory.peg_nt_thm;

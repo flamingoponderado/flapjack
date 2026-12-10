@@ -217,4 +217,211 @@ theorem maxErr_id {ε : Type} (x : Locs × ε) : maxErr x x = x := by
   · rfl
   · rfl
 
+/-- Flapjack helper: the loop takes one step from an `EV` state. -/
+theorem coreloop_ev_step {α β γ ε : Type} (G : Peg α β γ ε) (e : PegSym α β γ ε)
+    (i : List (α × Locs)) (r : List (Option γ)) (eo : Option (Locs × ε))
+    (errs : List (Locs × ε)) (k fk : HolKont α β γ ε) :
+    coreloop G (.ev e i r eo errs k fk) =
+      coreloop G (coreStep G (.ev e i r eo errs k fk)) := by
+  rw [coreloop, holOWHILE_thm]
+  rfl
+
+/-- Flapjack helper: the loop takes one step from an `AP` state. -/
+theorem coreloop_ap_step {α β γ ε : Type} (G : Peg α β γ ε) (k : HolKont α β γ ε)
+    (i : List (α × Locs)) (r : List (Option γ)) (eo : Option (Locs × ε))
+    (errs : List (Locs × ε)) :
+    coreloop G (.ap k i r eo errs) = coreloop G (coreStep G (.ap k i r eo errs)) := by
+  rw [coreloop, holOWHILE_thm]
+  rfl
+
+/-- Original `peg_exec_thm` (`pegexecScript.sml:249`, HOL's `LIST_CONJ
+    better_peg_execs`): one equation per `peg_eval` constructor, relating
+    `peg_exec` to `applykont`. -/
+@[hol "HOL/examples/formal-languages/context-free/pegexecScript.sml" "peg_exec_thm" 253]
+theorem pegExec_thm {α β γ ε : Type} (G : Peg α β γ ε) (i : List (α × Locs))
+    (r : List (Option γ)) (eo : Option (Locs × ε)) (errs : List (Locs × ε))
+    (k fk : HolKont α β γ ε) :
+    (∀ v, pegExec G (.empty v) i r eo errs k fk =
+        applykont G k i (some v :: r) eo errs) ∧
+    (∀ P f, pegExec G (.tok P f) [] r eo errs k fk =
+        applykont G fk [] r (optmax maxErr eo (some (eof, G.tokEof)))
+          ((eof, G.tokEof) :: errs)) ∧
+    (∀ P f x xs, pegExec G (.tok P f) (x :: xs) r eo errs k fk =
+        if P x.1 = true then applykont G k xs (some (f x) :: r) eo errs
+        else applykont G fk (x :: xs) r
+          (optmax maxErr eo (some (sloc (x :: xs), G.tokFalse)))
+          ((sloc (x :: xs), G.tokFalse) :: errs)) ∧
+    (∀ f, pegExec G (.any f) [] r eo errs k fk =
+        applykont G fk [] r (optmax maxErr eo (some (eof, G.anyEof)))
+          ((eof, G.anyEof) :: errs)) ∧
+    (∀ f x xs, pegExec G (.any f) (x :: xs) r eo errs k fk =
+        applykont G k xs (some (f x) :: r) eo errs) ∧
+    (∀ e1 e2 sf, pegExec G (.seq e1 e2 sf) i r eo errs k fk =
+        pegExec G e1 i r eo errs
+          (.restoreEO eo (.ksym e2 (.appf2 sf k) (.cmpEO eo (.returnTo i r fk)))) fk) ∧
+    (∀ e1 e2 cf, pegExec G (.choice e1 e2 cf) i r eo errs k fk =
+        pegExec G e1 i r eo errs (.appf1 (fun x => cf (.inl x)) k)
+          (.returnTo i r
+            (.ksym e2 (.dropErr (.appf1 (fun x => cf (.inr x)) k)) (.cmpErrs fk)))) ∧
+    (∀ e v, pegExec G (.not e v) i r eo errs k fk =
+        pegExec G e i r eo errs
+          (.restoreEO eo (.returnTo i r (.addErr (sloc i) G.notFail fk)))
+          (.restoreEO eo (.returnTo i (some v :: r) (.dropErr k)))) ∧
+    (∀ e lf, pegExec G (.rpt e lf) i r eo errs k fk =
+        pegExec G e i (none :: r) eo errs
+          (.restoreEO eo (.listsym e lf k)) (.poplist lf k)) ∧
+    (∀ err, pegExec G (.error err) i r eo errs k fk =
+        applykont G fk i r (optmax maxErr eo (some (sloc i, err)))
+          ((sloc i, err) :: errs)) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro v
+    rw [pegExec, applykont, coreloop_ev_step]
+    rfl
+  · intro P f
+    rw [pegExec, applykont, coreloop_ev_step]
+    rfl
+  · intro P f x xs
+    rw [pegExec, coreloop_ev_step]
+    simp only [coreStep]
+    by_cases h : P x.1 = true
+    · simp [h, applykont]
+    · simp [h, applykont]
+  · intro f
+    rw [pegExec, applykont, coreloop_ev_step]
+    rfl
+  · intro f x xs
+    rw [pegExec, applykont, coreloop_ev_step]
+    rfl
+  · intro e1 e2 sf
+    rw [pegExec, coreloop_ev_step]
+    rfl
+  · intro e1 e2 cf
+    rw [pegExec, coreloop_ev_step]
+    rfl
+  · intro e v
+    rw [pegExec, coreloop_ev_step]
+    rfl
+  · intro e lf
+    rw [pegExec, coreloop_ev_step]
+    rfl
+  · intro err
+    rw [pegExec, applykont, coreloop_ev_step]
+    rfl
+
+/-- Original `applykont_thm` (`pegexecScript.sml:253`, HOL's `LIST_CONJ
+    better_apply`): one equation per continuation constructor. -/
+@[hol "HOL/examples/formal-languages/context-free/pegexecScript.sml" "applykont_thm"]
+theorem applykont_thm {α β γ ε : Type} (G : Peg α β γ ε) (i : List (α × Locs))
+    (r : List (Option γ)) (eo : Option (Locs × ε)) (errs : List (Locs × ε)) :
+    (∀ e k fk, applykont G (.ksym e k fk) i r eo errs =
+        pegExec G e i r eo errs k fk) ∧
+    (∀ f k v, applykont G (.appf1 f k) i (some v :: r) eo errs =
+        applykont G k i (some (f v) :: r) eo errs) ∧
+    (∀ f k v1 v2, applykont G (.appf2 f k) i (some v1 :: some v2 :: r) eo errs =
+        applykont G k i (some (f v2 v1) :: r) eo errs) ∧
+    (∀ i' r' k, applykont G (.returnTo i' r' k) i r eo errs =
+        applykont G k i' r' eo errs) ∧
+    (∀ l e k, applykont G (.addErr l e k) i r eo errs =
+        applykont G k i r (optmax maxErr eo (some (l, e))) ((l, e) :: errs)) ∧
+    (∀ k, applykont G (.dropErr k) i r eo ([] : List (Locs × ε)) = .looped) ∧
+    (∀ k e errs', applykont G (.dropErr k) i r eo (e :: errs') =
+        applykont G k i r eo errs') ∧
+    (∀ k l1 er1 l2 er2 errs',
+      applykont G (.cmpErrs k) i r eo ((l1, er1) :: (l2, er2) :: errs') =
+        applykont G k i r eo
+          ((if locsLe l2 l1 then (l1, er1) else (l2, er2)) :: errs')) ∧
+    (applykont G .done i ([] : List (Option γ)) eo errs = .looped) ∧
+    (∀ rs, applykont G .done i (none :: rs) eo errs = .looped) ∧
+    (∀ rv rs, applykont G .done i (some rv :: rs) eo errs =
+        .result (.success i rv eo)) ∧
+    (applykont G .failed i r eo ([] : List (Locs × ε)) = .looped) ∧
+    (∀ l e errs', applykont G .failed i r eo ((l, e) :: errs') =
+        .result (.failure l e)) ∧
+    (∀ f k, applykont G (.poplist f k) i r eo ([] : List (Locs × ε)) = .looped) ∧
+    (∀ f k le errs', applykont G (.poplist f k) i r eo (le :: errs') =
+        applykont G k i (holPoplistval f r) eo errs') ∧
+    (∀ e f k, applykont G (.listsym e f k) i r eo errs =
+        pegExec G e i r eo errs (.restoreEO eo (.listsym e f k)) (.poplist f k)) ∧
+    (∀ eo0 k, applykont G (.restoreEO eo0 k) i r eo errs =
+        applykont G k i r eo0 errs) ∧
+    (∀ eo0 k l err errs', applykont G (.cmpEO eo0 k) i r eo ((l, err) :: errs') =
+        applykont G k i r (optmax maxErr eo0 (some (l, err))) ((l, err) :: errs')) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro e k fk
+    rw [applykont, pegExec, coreloop_ap_step]
+    rfl
+  · intro f k v
+    rw [applykont, coreloop_ap_step]
+    rfl
+  · intro f k v1 v2
+    rw [applykont, coreloop_ap_step]
+    rfl
+  · intro i' r' k
+    rw [applykont, coreloop_ap_step]
+    rfl
+  · intro l e k
+    rw [applykont, coreloop_ap_step]
+    rfl
+  · intro k
+    rw [applykont, coreloop_ap_step]
+    simp only [coreStep]
+    rw [coreloop_Looped]
+  · intro k e errs'
+    rw [applykont, coreloop_ap_step]
+    rfl
+  · intro k l1 er1 l2 er2 errs'
+    rw [applykont, coreloop_ap_step]
+    rfl
+  · rw [applykont, coreloop_ap_step]
+    simp only [coreStep]
+    rw [coreloop_Looped]
+  · intro rs
+    rw [applykont, coreloop_ap_step]
+    simp only [coreStep]
+    rw [coreloop_Looped]
+  · intro rv rs
+    rw [applykont, coreloop_ap_step]
+    simp only [coreStep]
+    rw [coreloop_result]
+  · rw [applykont, coreloop_ap_step]
+    simp only [coreStep]
+    rw [coreloop_Looped]
+  · intro l e errs'
+    rw [applykont, coreloop_ap_step]
+    simp only [coreStep]
+    rw [coreloop_result]
+  · intro f k
+    rw [applykont, coreloop_ap_step]
+    simp only [coreStep]
+    rw [coreloop_Looped]
+  · intro f k le errs'
+    rw [applykont, coreloop_ap_step]
+    rfl
+  · intro e f k
+    rw [applykont, pegExec, coreloop_ap_step]
+    rfl
+  · intro eo0 k
+    rw [applykont, coreloop_ap_step]
+    rfl
+  · intro eo0 k l err errs'
+    rw [applykont, coreloop_ap_step]
+    rfl
+
+/-- Original `peg_nt_thm` (`pegexecScript.sml:249`): a nonterminal expands to
+    its rule when the rule is defined.  HOL's `n ∈ FDOM G.rules` guard with
+    `G.rules ' n` is the reviewed lookup match. -/
+@[hol "HOL/examples/formal-languages/context-free/pegexecScript.sml" "peg_nt_thm"]
+theorem pegNtThm {α β γ ε : Type} (G : Peg α β γ ε) (n : Sum β Nat) (nfn : γ → γ)
+    (i : List (α × Locs)) (r : List (Option γ)) (eo : Option (Locs × ε))
+    (errs : List (Locs × ε)) (k fk : HolKont α β γ ε) :
+    pegExec G (.nt n nfn) i r eo errs k fk =
+      match G.rules.lookup n with
+      | some rule => pegExec G rule i r eo errs (.appf1 nfn k) fk
+      | none => .looped := by
+  rw [pegExec, coreloop_ev_step]
+  simp only [coreStep]
+  cases h : G.rules.lookup n with
+  | some rule => rfl
+  | none => rw [coreloop_Looped]
+
 end Flapjack.CakeParser

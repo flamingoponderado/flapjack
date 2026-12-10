@@ -5139,6 +5139,7 @@ run_probe pegexec_typed_probeScript.sml pegexec_typed_probe.out \
   kont_typed evalcase_typed poplist_aux_def_typed poplistval_def_typed \
   coreloop_def_typed peg_exec_def_typed applykont_def_typed \
   coreloop_result_typed coreloop_Looped_typed MAXerr_id_typed \
+  peg_exec_thm_typed applykont_thm_typed peg_nt_thm_typed \
   "$repo_dir/HOL/examples/formal-languages/context-free/pegexecScript.sml" "$cake_dir/pancake"
 
 run_probe hol_while_typed_probeScript.sml hol_while_typed_probe.out \
