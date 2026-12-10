@@ -821,4 +821,28 @@ theorem nUQConstructorName_input_monotone
   rw [hi0]
   simp
 
+/-- Original `peg_eval_NT_NONE` (`pegCompleteScript.sml:1030`): a failing
+    `cmlPEG` nonterminal evaluation is a failing evaluation of its rule. HOL
+    derives it by `SIMP_CONV` from `peg_eval_cases`; the
+    `mkNT n ∈ FDOM cmlPEG.rules` conjunct and the applied rule
+    `cmlPEG.rules⟨mkNT n⟩` are the same existential-lookup rendering that the
+    tagged `peg_eval_NT` uses. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "peg_eval_NT_NONE"]
+theorem peg_eval_NT_NONE (i0 : List (Token × Locs)) (n : Nonterminal) (fl : Locs)
+    (fe : MlString) :
+    PegEval cmlPEG (i0, .nt (mkNT n) id) (.failure fl fe) ↔
+      ∃ rule, cmlPEG.rules.lookup (mkNT n) = some rule ∧
+        PegEval cmlPEG (i0, rule) (.failure fl fe) := by
+  rw [peg_eval_NT]
+  constructor
+  · rintro ⟨r0, hr, rule, hlook, hpe⟩
+    cases r0 with
+    | success i' r' eo => simp [resultmap] at hr
+    | failure fl' fe' =>
+      simp only [resultmap, PegResult.failure.injEq] at hr
+      obtain ⟨rfl, rfl⟩ := hr
+      exact ⟨rule, hlook, hpe⟩
+  · rintro ⟨rule, hlook, hpe⟩
+    exact ⟨.failure fl fe, rfl, rule, hlook, hpe⟩
+
 end Flapjack.CakeParser
