@@ -597,4 +597,208 @@ noncomputable def checkAhead {α β γ ε : Type} [Nonempty γ] (P : α → Bool
     (s : PegSym α β γ ε) : PegSym α β γ ε :=
   ignoreL (.not (.not (.tok P (holArb (α × Locs → γ))) (holArb γ)) (holArb γ)) s
 
+/-! The `choicel`/`rpt` evaluation laws (`pegScript.sml:603-632`).  HOL's
+    `case … of Success … => … | Failure … => …` is the Lean `match`, and the
+    two `ARB` values inside `choicel []` are the reviewed `holArb γ`. -/
+
+/-- Original `peg_eval_choicel_NIL[simp]` (`pegScript.sml:603`).  The `[Nonempty
+    γ]` instance is inherited from `choicel`, whose empty list is `not (empty
+    (ARB)) (ARB)`. -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "peg_eval_choicel_NIL"
+  (total_function_inhabitants := [γ])]
+theorem peg_eval_choicel_NIL {α β γ ε : Type} [Nonempty γ] (G : Peg α β γ ε)
+    (i0 : List (α × Locs)) (x : PegResult (List (α × Locs)) γ ε) :
+    PegEval G (i0, choicel ([] : List (PegSym α β γ ε))) x ↔
+      x = .failure (sloc i0) G.notFail := by
+  constructor
+  · intro h
+    cases h
+    · simp_all [peg_eval_empty, isFailure]
+    · rfl
+  · intro hx
+    subst hx
+    apply PegEval.notFailure
+    · exact PegEval.empty i0 (holArb γ)
+    · rfl
+
+/-- Original `peg_eval_choicel_CONS` (`pegScript.sml:609`).  The `[Nonempty γ]`
+    instance is inherited from `choicel`. -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "peg_eval_choicel_CONS"
+  (total_function_inhabitants := [γ])]
+theorem peg_eval_choicel_CONS {α β γ ε : Type} [Nonempty γ] (G : Peg α β γ ε)
+    (i0 : List (α × Locs)) (h : PegSym α β γ ε) (t : List (PegSym α β γ ε)) :
+    ∀ x : PegResult (List (α × Locs)) γ ε,
+      PegEval G (i0, choicel (h :: t)) x ↔
+        ∃ y, PegEval G (i0, h) y ∧
+          (match y with
+            | .success i r eo => x = .success i r eo
+            | .failure fl1 fe1 =>
+                ∃ z, PegEval G (i0, choicel t) z ∧
+                  (match z with
+                    | .success i r eo =>
+                        x = .success i r (optmax maxErr (some (fl1, fe1)) eo)
+                    | .failure fl2 fe2 =>
+                        x = .failure (maxErr (fl1, fe1) (fl2, fe2)).1
+                          (maxErr (fl1, fe1) (fl2, fe2)).2)) := by
+  intro x
+  constructor
+  · intro hx
+    cases hx with
+    | choiceFail e1 e2 s f fl1 fe1 fl2 fe2 h1 h2 =>
+      exact ⟨.failure fl1 fe1, h1, .failure fl2 fe2, h2, rfl⟩
+    | choiceSuccess1 e1 e2 s0 f s r eo h1 =>
+      exact ⟨.success s r eo, h1, rfl⟩
+    | choiceSuccess2 e1 e2 s0 s r eo f fl fe h1 h2 =>
+      exact ⟨.failure fl fe, h1, .success s r eo, h2, rfl⟩
+  · rintro ⟨y, hy, hxy⟩
+    cases y with
+    | success s r eo =>
+      subst hxy
+      apply PegEval.choiceSuccess1
+      exact hy
+    | failure fl1 fe1 =>
+      obtain ⟨z, hz, hxz⟩ := hxy
+      cases z with
+      | success s r eo =>
+        subst hxz
+        apply PegEval.choiceSuccess2
+        · exact hy
+        · exact hz
+      | failure fl2 fe2 =>
+        subst hxz
+        apply PegEval.choiceFail
+        · exact hy
+        · exact hz
+
+/-- Original `peg_eval_rpt[allow_rebind]` (`pegScript.sml:628`). -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "peg_eval_rpt"]
+theorem peg_eval_rpt {α β γ ε : Type} (G : Peg α β γ ε) (i0 : List (α × Locs))
+    (s : PegSym α β γ ε) (f : List γ → γ) (x : PegResult (List (α × Locs)) γ ε) :
+    PegEval G (i0, .rpt s f) x ↔
+      ∃ i l err, PegEvalList G (i0, s) (i, l, err) ∧
+        x = .success i (f l) (some err) := by
+  constructor
+  · intro h
+    cases h with
+    | rpt e f s s1 list err hpe => exact ⟨s1, list, err, hpe, rfl⟩
+  · rintro ⟨i, l, err, hpe, rfl⟩
+    apply PegEval.rpt
+    exact hpe
+
+/-! The `peg0`/`pegfail` inversion laws (`pegScript.sml:302,649-689`).  HOL's
+    boolean equalities `… = F`/`… = T` are Lean's negation and the bare
+    proposition, and `choicel`/`pegf` carry the reviewed `holArb γ`. -/
+
+/-- Original `pegfail_empty[simp]` (`pegScript.sml:649`): HOL's `= F`. -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "pegfail_empty"]
+theorem pegfail_empty {α β γ ε : Type} (G : Peg α β γ ε) (r : γ) :
+    ¬ PegFail G (.empty r) := by
+  intro h
+  cases h
+
+/-- Original `peg0_empty[simp]` (`pegScript.sml:653`): HOL's `= T`. -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "peg0_empty"]
+theorem peg0_empty {α β γ ε : Type} (G : Peg α β γ ε) (r : γ) : Peg0 G (.empty r) := by
+  apply Peg0.empty
+
+/-- Original `peg0_not[simp]` (`pegScript.sml:657`). -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "peg0_not"]
+theorem peg0_not {α β γ ε : Type} (G : Peg α β γ ε) (s : PegSym α β γ ε) (r : γ) :
+    Peg0 G (.not s r) ↔ PegFail G s := by
+  constructor
+  · intro h
+    cases h with
+    | not e c hf => exact hf
+  · intro hf
+    apply Peg0.not
+    exact hf
+
+/-- Original `peg0_choice[simp]` (`pegScript.sml:661`). -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "peg0_choice"]
+theorem peg0_choice {α β γ ε : Type} (G : Peg α β γ ε) (s1 s2 : PegSym α β γ ε)
+    (f : Sum γ γ → γ) :
+    Peg0 G (.choice s1 s2 f) ↔ Peg0 G s1 ∨ PegFail G s1 ∧ Peg0 G s2 := by
+  constructor
+  · intro h
+    cases h with
+    | choice1 e1 e2 f h1 => exact Or.inl h1
+    | choice2 e1 e2 f h1 h2 => exact Or.inr ⟨h1, h2⟩
+  · intro h
+    rcases h with h1 | ⟨h1, h2⟩
+    · apply Peg0.choice1
+      exact h1
+    · apply Peg0.choice2
+      · exact h1
+      · exact h2
+
+/-- Original `peg0_choicel[simp]` (`pegScript.sml:666`): both halves, with HOL's
+    `= F` as negation.  The `[Nonempty γ]` instance is inherited from
+    `choicel`. -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "peg0_choicel"
+  (total_function_inhabitants := [γ])]
+theorem peg0_choicel {α β γ ε : Type} [Nonempty γ] (G : Peg α β γ ε)
+    (h : PegSym α β γ ε) (t : List (PegSym α β γ ε)) :
+    ¬ Peg0 G (choicel ([] : List (PegSym α β γ ε))) ∧
+      (Peg0 G (choicel (h :: t)) ↔ Peg0 G h ∨ PegFail G h ∧ Peg0 G (choicel t)) := by
+  constructor
+  · intro hp
+    cases hp with
+    | not e c hf => cases hf
+  · constructor
+    · intro hp
+      cases hp with
+      | choice1 e1 e2 f h1 => exact Or.inl h1
+      | choice2 e1 e2 f h1 h2 => exact Or.inr ⟨h1, h2⟩
+    · intro hp
+      rcases hp with h1 | ⟨h1, h2⟩
+      · apply Peg0.choice1
+        exact h1
+      · apply Peg0.choice2
+        · exact h1
+        · exact h2
+
+/-- Original `peg0_seq[simp]` (`pegScript.sml:673`). -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "peg0_seq"]
+theorem peg0_seq {α β γ ε : Type} (G : Peg α β γ ε) (s1 s2 : PegSym α β γ ε)
+    (f : γ → γ → γ) : Peg0 G (.seq s1 s2 f) ↔ Peg0 G s1 ∧ Peg0 G s2 := by
+  constructor
+  · intro h
+    cases h with
+    | seq e1 e2 f h1 h2 => exact ⟨h1, h2⟩
+  · rintro ⟨h1, h2⟩
+    apply Peg0.seq
+    · exact h1
+    · exact h2
+
+/-- Original `peg0_tok[simp]` (`pegScript.sml:677`): HOL's `= F`. -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "peg0_tok"]
+theorem peg0_tok {α β γ ε : Type} (G : Peg α β γ ε) (P : α → Bool)
+    (f : α × Locs → γ) : ¬ Peg0 G (.tok P f) := by
+  intro h
+  cases h
+
+/-- Original `peg0_pegf[simp]` (`pegScript.sml:681`): `pegf s f` is the `seq`
+    whose second element is `empty (ARB)`, so it consumes nothing exactly when
+    `s` does.  The `[Nonempty γ]` instance is inherited from `pegf`. -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "peg0_pegf"
+  (total_function_inhabitants := [γ])]
+theorem peg0_pegf {α β γ ε : Type} [Nonempty γ] (G : Peg α β γ ε)
+    (s : PegSym α β γ ε) (f : γ → γ) : Peg0 G (pegf s f) ↔ Peg0 G s := by
+  constructor
+  · intro h
+    rw [pegf] at h
+    cases h with
+    | seq e1 e2 f h1 h2 => exact h1
+  · intro h
+    rw [pegf]
+    apply Peg0.seq
+    · exact h
+    · apply Peg0.empty
+
+/-- Original `peg0_error[simp]` (`pegScript.sml:302`). -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "peg0_error"]
+theorem peg0_error {α β γ ε : Type} (G : Peg α β γ ε) (e : ε) : ¬ Peg0 G (.error e) := by
+  intro h
+  cases h
+
 end Flapjack.Misc.Peg
