@@ -114,7 +114,7 @@ theorem inlineProgCorrectShMemCaseExact {width : Nat} [NeZero width] {σ : Type}
       exact Prod.ext (hresult.symm.trans hsfirst) rfl
     · simpa only [crepInlineCodeInlRelExact,hsc,htc] using hcode
     · have hp : crepInlineLocalsStrongRelExact s' (crepShMemOpExactHOL operator name addr t).2 := hpost.2
-      split <;> first | exact hp | trivial | contradiction
+      split <;> first | exact hp | trivial
   rw [evalCrepSemHOLProgExact_shMem_holShape] at hsource
   cases heval : evalCrepSemHOLExp s address with
   | none =>

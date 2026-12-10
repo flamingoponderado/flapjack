@@ -2875,7 +2875,8 @@ theorem inlineProgCorrectWhileCaseExact {width : Nat} [NeZero width] {σ : Type}
                               simp only [Prod.fst, Prod.snd, exitLoopCrepResult, Nat.add_sub_cancel]
                             · exact hstateLoop
                             · exact hcodeLoop
-                            · first | (simp only [crepInlineLocalsStrongRelExact]; exact hlocalsLoop) | trivial
+                            · simp only [crepInlineLocalsStrongRelExact]
+                              exact hlocalsLoop
                       | «break» n =>
                           rcases n with _ | n
                           · simp only [hbody] at hsource
@@ -2892,7 +2893,8 @@ theorem inlineProgCorrectWhileCaseExact {width : Nat} [NeZero width] {σ : Type}
                               simp only [Prod.fst, Prod.snd, exitLoopCrepResult, Nat.add_sub_cancel]
                             · exact hstateLoop
                             · exact hcodeLoop
-                            · first | (simp only [crepInlineLocalsStrongRelExact]; exact hlocalsLoop) | trivial
+                            · simp only [crepInlineLocalsStrongRelExact]
+                              exact hlocalsLoop
                           · simp only [hbody] at hsource
                             have h1 := congrArg Prod.fst hsource
                             simp only [Prod.fst, exitLoopCrepResult] at h1
@@ -2907,7 +2909,8 @@ theorem inlineProgCorrectWhileCaseExact {width : Nat} [NeZero width] {σ : Type}
                               simp only [Prod.fst, Prod.snd, exitLoopCrepResult, Nat.add_sub_cancel]
                             · exact hstateLoop
                             · exact hcodeLoop
-                            · first | (simp only [crepInlineLocalsStrongRelExact]; exact hlocalsLoop) | trivial
+                            · simp only [crepInlineLocalsStrongRelExact]
+                              exact hlocalsLoop
                       | error => exact False.elim (absurd rfl hbodyErr)
                       | timeOut =>
                         have h1 := congrArg Prod.fst hsource
@@ -2923,7 +2926,7 @@ theorem inlineProgCorrectWhileCaseExact {width : Nat} [NeZero width] {σ : Type}
                           simp only [Prod.fst, Prod.snd, exitLoopCrepResult, Nat.add_sub_cancel]
                         · exact hstateLoop
                         · exact hcodeLoop
-                        · first | (simp only [crepInlineLocalsStrongRelExact]; exact hlocalsLoop) | trivial
+                        · simp only [crepInlineLocalsStrongRelExact]
                       | «return» values =>
                         have h1 := congrArg Prod.fst hsource
                         simp only [Prod.fst, exitLoopCrepResult] at h1
@@ -2938,7 +2941,7 @@ theorem inlineProgCorrectWhileCaseExact {width : Nat} [NeZero width] {σ : Type}
                           simp only [Prod.fst, Prod.snd, exitLoopCrepResult, Nat.add_sub_cancel]
                         · exact hstateLoop
                         · exact hcodeLoop
-                        · first | (simp only [crepInlineLocalsStrongRelExact]; exact hlocalsLoop) | trivial
+                        · simp only [crepInlineLocalsStrongRelExact]
                       | exception value =>
                         have h1 := congrArg Prod.fst hsource
                         simp only [Prod.fst, exitLoopCrepResult] at h1
@@ -2953,7 +2956,7 @@ theorem inlineProgCorrectWhileCaseExact {width : Nat} [NeZero width] {σ : Type}
                           simp only [Prod.fst, Prod.snd, exitLoopCrepResult, Nat.add_sub_cancel]
                         · exact hstateLoop
                         · exact hcodeLoop
-                        · first | (simp only [crepInlineLocalsStrongRelExact]; exact hlocalsLoop) | trivial
+                        · simp only [crepInlineLocalsStrongRelExact]
                       | finalFfi event =>
                         have h1 := congrArg Prod.fst hsource
                         simp only [Prod.fst, exitLoopCrepResult] at h1
@@ -2968,7 +2971,7 @@ theorem inlineProgCorrectWhileCaseExact {width : Nat} [NeZero width] {σ : Type}
                           simp only [Prod.fst, Prod.snd, exitLoopCrepResult, Nat.add_sub_cancel]
                         · exact hstateLoop
                         · exact hcodeLoop
-                        · first | (simp only [crepInlineLocalsStrongRelExact]; exact hlocalsLoop) | trivial
+                        · simp only [crepInlineLocalsStrongRelExact]
           · rw [if_neg hw] at hsource
             obtain ⟨hr, hs'⟩ := Prod.ext_iff.mp hsource
             have hr' : r = none := hr.symm
@@ -2981,7 +2984,8 @@ theorem inlineProgCorrectWhileCaseExact {width : Nat} [NeZero width] {σ : Type}
               rw [if_neg hw]
             · exact hstate
             · exact hcode
-            · first | (simp only [crepInlineLocalsStrongRelExact]; exact hlocals) | trivial
+            · simp only [crepInlineLocalsStrongRelExact]
+              exact hlocals
 
 /-- Case of HOL `evaluate_locals_same_fdom` (`crep_inlineProofScript.sml:181`)
     for the atomic programs `Skip`, `Break`, `Continue`, and `Tick`: under the

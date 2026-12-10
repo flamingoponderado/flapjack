@@ -136,7 +136,7 @@ theorem callStrongGoal {width : Nat} [NeZero width] {σ : Type}
                 obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
                 refine ⟨_, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, ?_⟩
                 unfold strongLocalsPost
-                rcases x with _ | ⟨_ | _ | n | n | vs | ex | ev⟩ <;> first | trivial | exact hx.elim
+                rcases x with _ | ⟨_ | _ | n | n | vs | ex | ev⟩ <;> trivial
               rcases r0 with _ | ⟨_ | _ | n | n | vs | ex | ev⟩
               all_goals try simp only at hev ⊢
               · obtain ⟨rfl, rfl⟩ := Prod.mk.inj hev; exact absurd rfl hne

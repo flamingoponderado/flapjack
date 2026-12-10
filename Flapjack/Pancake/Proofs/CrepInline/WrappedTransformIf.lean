@@ -190,12 +190,6 @@ theorem memVarProgTransformEoc {width : Nat} [NeZero width] :
        · rcases ih x hx with h | h <;> simp_all)
     | (simp only [crepVarProgHOLExact, List.mem_append] at hx ⊢
        simp_all)
-    | (simp only [crepVarProgHOLExact, List.mem_append] at hx ⊢
-       rename_i ih
-       rcases hx with (hx | hx) | hx
-       · exact Or.inl (Or.inl (Or.inl hx))
-       · exact Or.inl (Or.inl (Or.inr hx))
-       · rcases ih x hx with h | h <;> simp_all)
 
 /-- Exact HOL `mem_var_prog_transform_branch` (`crep_inlineProofScript.sml:2258-2273`). -/
 @[hol "cakeml/pancake/proofs/crep_inlineProofScript.sml" "mem_var_prog_transform_branch"
@@ -209,8 +203,6 @@ theorem memVarProgTransformBranch {width : Nat} [NeZero width] :
     simp only [transformBranchHOLExact] at hx
   all_goals first
     | exact Or.inl hx
-    | (have := mem_var_prog_zip_assign rts _ x hx
-       simpa [crepVarProgHOLExact] using this)
     | (simp only [crepVarProgHOLExact, List.mem_append, List.not_mem_nil, or_false] at hx
        have := mem_var_prog_zip_assign rts _ x hx
        simpa [crepVarProgHOLExact] using this)
@@ -238,14 +230,6 @@ theorem memVarProgTransformBranch {width : Nat} [NeZero width] :
        rename_i ih
        rcases hx with hx | hx
        · exact Or.inl (Or.inl hx)
-       · rcases ih x hx with h | h <;> simp_all)
-    | (simp only [crepVarProgHOLExact, List.mem_append] at hx ⊢
-       simp_all)
-    | (simp only [crepVarProgHOLExact, List.mem_append] at hx ⊢
-       rename_i ih
-       rcases hx with (hx | hx) | hx
-       · exact Or.inl (Or.inl (Or.inl hx))
-       · exact Or.inl (Or.inl (Or.inr hx))
        · rcases ih x hx with h | h <;> simp_all)
 
 end CrepInlineWrappedTransformIf

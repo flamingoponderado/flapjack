@@ -152,7 +152,7 @@ theorem get_labels_comp {width : Nat} [NeZero width] :
   intro n p e
   set_option tactic.fun_induction.unfolding false in
     fun_induction comp n p e with
-    | _ => simp_all only [comp, StackSem.getLabelsExact] <;> grind
+    | _ => simp_all only [comp, StackSem.getLabelsExact]; grind
 
 /-- Exact HOL `loc_check_compile` (`stack_allocProofScript.sml:5182-5204`). -/
 @[hol "cakeml/compiler/backend/proofs/stack_allocProofScript.sml" "loc_check_compile"

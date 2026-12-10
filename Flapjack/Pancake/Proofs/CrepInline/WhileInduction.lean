@@ -44,8 +44,8 @@ theorem assembleWhile {width : Nat} [NeZero width] {σ : Type}
     ∀ (program : CrepProgHOL width) (state : CrepSemHOLState width σ),
       InlineGoal program state := by
   apply evalCrepSemHOLProgExact_inductWhile (motive := InlineGoal) hother
-  intro condition body state ihBody ihWhile
-  intro result post inlFs target inlBag hrun herror hsub hbag hstate hlocals hcode
+  intro condition body state ihBody ihWhile result post inlFs target inlBag hrun herror hsub hbag
+    hstate hlocals hcode
   obtain ⟨targetPost, targetRun, targetState, targetCode, targetLocals⟩ :=
     inlineProgCorrectWhileCaseExact condition body state inlFs inlBag target result post
     hrun herror hsub hbag hstate hlocals hcode
