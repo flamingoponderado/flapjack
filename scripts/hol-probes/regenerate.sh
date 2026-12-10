@@ -13792,6 +13792,8 @@ run_probe peg_sound_typed_probeScript.sml peg_sound_typed_probe.out \
   valid_ptree_mkNd_typed ptree_head_mkNd_typed ptree_list_loc_SING_typed \
   ptree_fringemkNd_typed valid_locs_mkNd_typed valid_lptree_mkNd_typed \
   real_fringe_mkNd_typed mkNd_11_typed \
+  Success_COND_Failure_typed peg_TF_typed peg_FT_typed \
+  peg_eval_rpt_never_NONE_typed peg_eval_seql_NIL_typed MAP_TK_11_typed \
   "$cake_dir/compiler/parsing/proofs/pegSoundScript.sml" \
   "$cake_dir/compiler/parsing/proofs"
 

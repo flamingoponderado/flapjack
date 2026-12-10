@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.CakeParser.PegCml
+public import Flapjack.Misc.PegLaws
 public import Flapjack.Misc.GrammarTheory
 
 @[expose] public section
@@ -16,6 +17,7 @@ form. -/
 namespace Flapjack.CakeParser
 
 open Flapjack.Misc.Location
+open Flapjack.Misc.Peg
 
 /-- The fringe helper `treesFringe` is `List.flatten` of the children's fringes. -/
 theorem treesFringe_eq_flatten {α β loc : Type}
@@ -108,5 +110,103 @@ theorem mkNd_inj {α β : Type} {n1 n2 : Sum β Nat}
   simp [mkNd]
   rintro rfl _
   rfl
+
+/-- Original `Success_COND_Failure[simp]` (`pegSoundScript.sml:21`): a success
+    result never equals either branch of a conditional failure. -/
+@[hol "cakeml/compiler/parsing/proofs/pegSoundScript.sml" "Success_COND_Failure"]
+theorem success_ne_cond_failure {α γ ε : Type} (i : List α) (r : γ) (opt : Option (Locs × ε))
+    (P : Bool) (fl1 : Locs) (fe1 : ε) (fl2 : Locs) (fe2 : ε) :
+    PegResult.success i r opt ≠ if P then .failure fl1 fe1 else .failure fl2 fe2 := by
+  cases P <;> simp
+
+/-- Original `peg_TF` (`pegSoundScript.sml:33`): a successful parse excludes
+    every failing parse of the same expression and input. -/
+@[hol "cakeml/compiler/parsing/proofs/pegSoundScript.sml" "peg_TF"]
+theorem peg_tf {α β γ ε : Type} (G : Peg α β γ ε) (i : List (α × Locs))
+    (e : PegSym α β γ ε) (fl : Locs) (fe : ε) :
+    (∃ i' r eopt, PegEval G (i, e) (.success i' r eopt)) →
+      ¬ PegEval G (i, e) (.failure fl fe) := by
+  rintro ⟨i', r, eopt, hs⟩ hf
+  have hiff := (peg_deterministic G).1 i e (.failure fl fe) hf (.success i' r eopt)
+  have heq := hiff.mp hs
+  simp at heq
+
+/-- Original `peg_FT` (`pegSoundScript.sml:40`): a failing parse excludes
+    every successful parse of the same expression and input. -/
+@[hol "cakeml/compiler/parsing/proofs/pegSoundScript.sml" "peg_FT"]
+theorem peg_ft {α β γ ε : Type} (G : Peg α β γ ε) (i : List (α × Locs))
+    (e : PegSym α β γ ε) (i' : List (α × Locs)) (r : γ) (eopt : Option (Locs × ε)) :
+    (∃ fl fe, PegEval G (i, e) (.failure fl fe)) →
+      ¬ PegEval G (i, e) (.success i' r eopt) := by
+  rintro ⟨fl, fe, hf⟩ hs
+  have hiff := (peg_deterministic G).1 i e (.failure fl fe) hf (.success i' r eopt)
+  have heq := hiff.mp hs
+  simp at heq
+
+/-- Original `peg_eval_rpt_never_NONE[simp]` (`pegSoundScript.sml:207`): a
+    repetition always succeeds, so it never has a failing result. -/
+@[hol "cakeml/compiler/parsing/proofs/pegSoundScript.sml" "peg_eval_rpt_never_NONE"]
+theorem pegEval_rpt_never_none {α β γ ε : Type} (G : Peg α β γ ε)
+    (i : List (α × Locs)) (sym : PegSym α β γ ε) (f : List γ → γ) (fl : Locs) (fe : ε) :
+    ¬ PegEval G (i, .rpt sym f) (.failure fl fe) := by
+  intro h
+  cases h
+
+/-- Original `peg_eval_seql_NIL[simp]` (`pegSoundScript.sml:66`): sequencing an
+    empty list of expressions matches nothing and succeeds with `f []`. -/
+@[hol "cakeml/compiler/parsing/proofs/pegSoundScript.sml" "peg_eval_seql_NIL"]
+theorem pegEval_seql_nil {α β δ ε : Type} (G : Peg α β (List δ) ε)
+    (i0 : List (α × Locs)) (f : List δ → List δ)
+    (x : PegResult (List (α × Locs)) (List δ) ε) :
+    PegEval G (i0, seqlCml ([] : List (PegSym α β (List δ) ε)) f) x ↔
+      x = .success i0 (f []) none := by
+  simp only [seqlCml, pegfCml, List.foldr_nil]
+  constructor
+  · rintro h
+    cases h with
+    | seqSuccess e1 e2 s0 s1 s2 c1 c2 g eo1 eo2 h1 h2 =>
+      rw [peg_eval_empty] at h1 h2
+      cases h1
+      cases h2
+      rfl
+    | seqFail1 e1 e2 s0 g fl fe h1 =>
+      rw [peg_eval_empty] at h1
+      simp at h1
+    | seqFail2 e1 e2 g s0 eo s1 c1 fl fe h1 h2 =>
+      rw [peg_eval_empty] at h1 h2
+      simp at h2
+  · rintro rfl
+    exact PegEval.seqSuccess (.empty []) (.empty []) i0 i0 i0 [] [] (fun l1 _ => f l1)
+      none none (PegEval.empty i0 []) (PegEval.empty i0 [])
+
+/-- Original `MAP_TK_11[simp]` (`pegSoundScript.sml:376`): pairing a terminal
+    list with `TOK` is injective at the `token`/`MMLnonT` instance. -/
+@[hol "cakeml/compiler/parsing/proofs/pegSoundScript.sml" "MAP_TK_11"]
+theorem map_tok_inj (x y : List Token) :
+    (x.map (Flapjack.Misc.Grammar.Symbol.tok (β := Nonterminal))) =
+        (y.map (Flapjack.Misc.Grammar.Symbol.tok (β := Nonterminal))) ↔ x = y := by
+  revert y
+  induction x with
+  | nil =>
+    intro y
+    cases y <;> simp
+  | cons a x ih =>
+    intro y
+    cases y with
+    | nil => simp
+    | cons b y =>
+      simp only [List.map_cons] at *
+      constructor
+      · intro h
+        simp only [List.cons.injEq] at h
+        obtain ⟨h1, h2⟩ := h
+        have hab : a = b := (Flapjack.Misc.Grammar.Symbol.tok.injEq a b).mp h1
+        subst hab
+        rw [ih] at h2
+        subst h2
+        rfl
+      · intro h
+        cases h
+        simp
 
 end Flapjack.CakeParser
