@@ -12,7 +12,7 @@ open Flapjack ClosSem
 @[hol "cakeml/compiler/backend/proofs/clos_to_bvlProofScript.sml" "chain_installed_chain_exps"
   (fmap_as_finite_support_result_observations := [Flapjack.HolFiniteMapExact.alistToFmap])]
 theorem chainInstalled_chainExps (start : Nat) (es : List ClosLang.Exp) :
-    chainInstalled start es (HolFiniteMapExact.alistToFmap (chainExps start es)) := by
+    chainInstalled start es (Flapjack.HolFiniteMapExact.alistToFmap (chainExps start es)) := by
   induction es generalizing start with
   | nil => simp [chainInstalled]
   | cons first rest ih =>

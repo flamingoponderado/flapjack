@@ -67,7 +67,7 @@ theorem compileCommon_semantics {C F : Type} (ffi : HolFfiState F) (c c' : Confi
           (ClosKnown.knownCo c.knownConf
             (stateCo (ClosNumber.ignoreTable ClosNumber.compileInc)
               (pureCo (ClosMti.condCompileInc c.doMti c.maxApp) ∘ co))))) :
-    semantics ffi c.maxApp (HolFiniteMapExact.alistToFmap code)
+    semantics ffi c.maxApp (Flapjack.HolFiniteMapExact.alistToFmap code)
       (pureCo ClosAnnotate.compileIncSource ∘
         stateCo (ClosCall.condCallCompileInc c.doCall)
           (ClosKnown.knownCo c.knownConf

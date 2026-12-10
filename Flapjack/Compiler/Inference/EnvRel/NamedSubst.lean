@@ -69,11 +69,12 @@ theorem convertTSubst :
     (∀ (t : SemanticT) (names : List MlString) (values : List InferT),
       names.length = values.length ∧ checkFreevars 0 names t = true →
       convertT (Infer.inferTypeSubst (names.zip values) t) =
-        typeSubst (HolFiniteMapExact.alistToFmap (names.zip (values.map convertT))) t) ∧
+        typeSubst (Flapjack.HolFiniteMapExact.alistToFmap (names.zip (values.map convertT))) t) ∧
     (∀ (ts : List SemanticT) (names : List MlString) (values : List InferT),
       names.length = values.length ∧ (∀ t ∈ ts, checkFreevars 0 names t = true) →
       (ts.map (Infer.inferTypeSubst (names.zip values))).map convertT =
-        ts.map (typeSubst (HolFiniteMapExact.alistToFmap (names.zip (values.map convertT))))) := by
+        ts.map (typeSubst (Flapjack.HolFiniteMapExact.alistToFmap
+          (names.zip (values.map convertT))))) := by
   constructor
   · intro t names values h
     exact convertTSubstType t names values h.1 h.2
