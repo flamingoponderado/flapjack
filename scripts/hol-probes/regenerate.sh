@@ -12912,6 +12912,9 @@ run_probe cml_peg_typed_probeScript.sml cml_peg_typed_probe.out \
   bindNT_def_typed mk_linfix_def_typed mk_rinfix_def_typed peg_linfix_def_typed \
   choicel_def_typed_cml pegf_def_typed_cml seql_def_typed try_def_typed \
   tokeq_def_typed tokSymP_def_typed pnt_def_typed \
+  peg_UQConstructorName_def_typed peg_TypeDec_def_typed peg_V_def_typed \
+  peg_longV_def_typed peg_EbaseParenFn_def_typed peg_EbaseParen_def_typed \
+  peg_StructName_def_typed ptPapply0_def_typed ptPapply_def_typed \
   "$cake_dir/compiler/parsing/cmlPEGScript.sml" \
   "$cake_dir/compiler/parsing"
 
