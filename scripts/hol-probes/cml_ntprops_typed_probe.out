@@ -2,3 +2,4 @@ firstSet_nTypeDec_typed=firstSet cmlG [(NN nTypeDec :(token, MMLnonT) symbol)] =
 firstSet_nTypeAbbrevDec_typed=firstSet cmlG [(NN nTypeAbbrevDec :(token, MMLnonT) symbol)] = {TypeT}
 firstSet_nStructure_typed=firstSet cmlG [(NN nStructure :(token, MMLnonT) symbol)] = {StructureT}
 firstSet_nLetDec_typed=firstSet cmlG [(NN nLetDec :(token, MMLnonT) symbol)] = {ValT; FunT}
+firstSet_nDecl_typed=firstSet cmlG [(NN nDecl :(token, MMLnonT) symbol)] = {ValT; FunT; DatatypeT; ExceptionT; TypeT; LocalT; StructureT}

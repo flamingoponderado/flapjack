@@ -126,4 +126,84 @@ theorem firstSet_nLetDec :
       rw [firstSet_TOK]
       exact h
 
+/-- The `cmlG` rule of `nDecl`. -/
+private theorem cmlG_lookup_Decl :
+    cmlG.rules.lookup (mkNT .nDecl) = some (fun r =>
+      r = [Symbol.tok .valT, Symbol.nt (mkNT .nPattern), Symbol.tok .equalsT,
+        Symbol.nt (mkNT .nE)] ∨
+      r = [Symbol.tok .funT, Symbol.nt (mkNT .nAndFDecls)] ∨
+      r = [Symbol.nt (mkNT .nTypeDec)] ∨
+      r = [Symbol.tok .exceptionT, Symbol.nt (mkNT .nDconstructor)] ∨
+      r = [Symbol.nt (mkNT .nTypeAbbrevDec)] ∨
+      r = [Symbol.tok .localT, Symbol.nt (mkNT .nDecls), Symbol.tok .inT,
+        Symbol.nt (mkNT .nDecls), Symbol.tok .endT] ∨
+      r = [Symbol.nt (mkNT .nStructure)]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- Original `firstSet_nDecl` (`cmlNTPropsScript.sml:94`).
+
+    Size disclosure (Q27): HOL closes this with a three-line
+    `simp[Once firstSet_NT, cmlG_FDOM, cmlG_applied, INSERT_UNION_EQ]`.  Lean has
+    no `cmlG_applied`/`cmlG_FDOM` bundle, so the production union is walked by
+    hand: the three single-nonterminal alternatives reduce through the already
+    ported `firstSet_nTypeDec`/`firstSet_nTypeAbbrevDec`/`firstSet_nStructure`,
+    the four token-headed ones through `firstSet_TOK`. -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nDecl"]
+theorem firstSet_nDecl :
+    firstSet cmlG [Symbol.nt (mkNT .nDecl)] =
+      {.valT, .funT, .datatypeT, .exceptionT, .typeT, .localT, .structureT} := by
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, cmlG_lookup_Decl⟩, cmlG_lookup_Decl]
+  have hnull : (if nullable cmlG [Symbol.nt (mkNT .nDecl)] then firstSet cmlG [] else ∅)
+      = (∅ : Set Token) := by
+    split
+    · rw [firstSet_NIL]
+    · rfl
+  rw [hnull, Set.union_empty]
+  ext tk
+  simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
+    Set.mem_insert_iff, Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨i, hi, ht⟩
+    rcases hi with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      tauto
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      tauto
+    · rw [firstSet_nTypeDec, Set.mem_singleton_iff] at ht
+      tauto
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      tauto
+    · rw [firstSet_nTypeAbbrevDec, Set.mem_singleton_iff] at ht
+      tauto
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      tauto
+    · rw [firstSet_nStructure, Set.mem_singleton_iff] at ht
+      tauto
+  · intro h
+    rcases h with h | h | h | h | h | h | h
+    · refine ⟨_, Or.inl rfl, ?_⟩
+      rw [firstSet_TOK, Set.mem_singleton_iff]
+      exact h
+    · refine ⟨_, Or.inr (Or.inl rfl), ?_⟩
+      rw [firstSet_TOK, Set.mem_singleton_iff]
+      exact h
+    · refine ⟨_, Or.inr (Or.inr (Or.inl rfl)), ?_⟩
+      rw [firstSet_nTypeDec, Set.mem_singleton_iff]
+      exact h
+    · refine ⟨_, Or.inr (Or.inr (Or.inr (Or.inl rfl))), ?_⟩
+      rw [firstSet_TOK, Set.mem_singleton_iff]
+      exact h
+    · refine ⟨_, Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))), ?_⟩
+      rw [firstSet_nTypeAbbrevDec, Set.mem_singleton_iff]
+      exact h
+    · refine ⟨_, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))), ?_⟩
+      rw [firstSet_TOK, Set.mem_singleton_iff]
+      exact h
+    · refine ⟨_, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl))))), ?_⟩
+      rw [firstSet_nStructure, Set.mem_singleton_iff]
+      exact h
+
 end Flapjack.CakeParser
