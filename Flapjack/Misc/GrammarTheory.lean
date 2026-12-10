@@ -166,6 +166,22 @@ theorem derive_paste_horizontally {α β : Type} (G : Grammar α β)
     (Relation.ReflTransGen.single (derive_common_suffix G sf21 h1))
     (Relation.ReflTransGen.single (derive_common_prefix G sf12 h2))
 
+/-- Original `FLAT_EQ_NIL` (`grammarScript.sml:230`): a flattened list is
+    empty exactly when every element is empty. -/
+@[hol "HOL/examples/formal-languages/context-free/grammarScript.sml" "FLAT_EQ_NIL"]
+theorem FLAT_EQ_NIL {α : Type} (l : List (List α)) :
+    l.flatten = [] ↔ ∀ e, e ∈ l → e = [] := by
+  induction l with
+  | nil => simp
+  | cons e rest ih =>
+    simp only [List.flatten_cons, List.append_eq_nil_iff, List.mem_cons]
+    constructor
+    · rintro ⟨he, hrest⟩ x (rfl | hx)
+      · exact he
+      · exact ih.mp hrest x hx
+    · intro h
+      exact ⟨h e (Or.inl rfl), ih.mpr (fun x hx => h x (Or.inr hx))⟩
+
 /-- Original `derive_1NT` (`grammarScript.sml:158`): a one-symbol word rewrites
     exactly to one of the symbol's productions. -/
 @[hol "HOL/examples/formal-languages/context-free/grammarScript.sml" "derive_1NT"]
@@ -220,6 +236,61 @@ theorem derives_paste_horizontally {α β : Type} (G : Grammar α β)
   exact Relation.ReflTransGen.trans
     (derives_common_suffix G sf11 sf12 sf21 h1)
     (derives_common_prefix G sf21 sf22 sf12 h2)
+/-- Original `derives_leading_nonNT_E` (`grammarScript.sml:399`): a rewrite
+    sequence that starts with a nonterminal outside the grammar keeps that
+    nonterminal at the front. -/
+@[hol "HOL/examples/formal-languages/context-free/grammarScript.sml" "derives_leading_nonNT_E"]
+theorem derives_leading_nonNT_E {α β : Type} (N : Sum β Nat) (G : Grammar α β)
+    (rest Y : List (Symbol α β))
+    (h : G.rules.lookup N = none ∧ Derives G (Symbol.nt N :: rest) Y) :
+    ∃ rest', Y = Symbol.nt N :: rest' ∧ Derives G rest rest' := by
+  obtain ⟨hnone, h⟩ := h
+  have key : ∀ (X Y : List (Symbol α β)), Derives G X Y →
+      ∀ (M : Sum β Nat) (r : List (Symbol α β)),
+        G.rules.lookup M = none → X = Symbol.nt M :: r →
+        ∃ r', Y = Symbol.nt M :: r' ∧ Derives G r r' := by
+    intro X Y hXY
+    induction hXY with
+    | refl =>
+      intro M r _ hX
+      exact ⟨r, hX, Relation.ReflTransGen.refl⟩
+    | tail hab hbc ih =>
+      intro M r hnone' hX
+      obtain ⟨r', hZ, hd⟩ := ih M r hnone' hX
+      obtain ⟨p, sym, rhs, s, hsf1, hsf2, hlook⟩ := hbc
+      rw [hZ] at hsf1
+      cases p with
+      | nil =>
+        simp only [List.nil_append, List.cons_append, List.cons.injEq, Symbol.nt.injEq] at hsf1
+        obtain ⟨hsym, _⟩ := hsf1
+        rw [← hsym, hnone'] at hlook
+        exact absurd hlook (by simp)
+      | cons x xs =>
+        simp only [List.cons_append, List.cons.injEq] at hsf1
+        obtain ⟨hNx, hrest⟩ := hsf1
+        refine ⟨xs ++ rhs ++ s, ?_, ?_⟩
+        · simp only [hsf2, ← hNx, List.cons_append]
+        · have hstep : Derive G r' (xs ++ rhs ++ s) := by
+            exact ⟨xs, sym, rhs, s, hrest, rfl, hlook⟩
+          exact Relation.ReflTransGen.tail hd hstep
+  exact key _ _ h N rest hnone rfl
+
+/-- Original `derives_leading_nonNT` (`grammarScript.sml:415`): the same for
+    the reflexive-transitive closure, both directions. -/
+@[hol "HOL/examples/formal-languages/context-free/grammarScript.sml" "derives_leading_nonNT"]
+theorem derives_leading_nonNT {α β : Type} (N : Sum β Nat) (G : Grammar α β)
+    (rest Y : List (Symbol α β)) (hnone : G.rules.lookup N = none) :
+    Derives G (Symbol.nt N :: rest) Y ↔
+      ∃ rest', Y = Symbol.nt N :: rest' ∧ Derives G rest rest' := by
+  constructor
+  · intro h
+    exact derives_leading_nonNT_E N G rest Y ⟨hnone, h⟩
+  · rintro ⟨rest', rfl, hd⟩
+    have hpaste := derives_paste_horizontally G
+      (sf11 := [Symbol.nt N]) (sf12 := [Symbol.nt N]) (sf21 := rest) (sf22 := rest')
+      ⟨Relation.ReflTransGen.refl, hd⟩
+    simpa using hpaste
+
 
 end Flapjack.Misc.Grammar
 

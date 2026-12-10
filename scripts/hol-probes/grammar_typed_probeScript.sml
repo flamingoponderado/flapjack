@@ -400,3 +400,6 @@ val _ = emit "derive_1NT_typed" grammarTheory.derive_1NT;
 val _ = capture "derives_common_prefix_typed" "derives_common_prefix";
 val _ = capture "derives_common_suffix_typed" "derives_common_suffix";
 val _ = capture "derives_paste_horizontally_typed" "derives_paste_horizontally";
+val _ = emit "FLAT_EQ_NIL_typed" grammarTheory.FLAT_EQ_NIL;
+val _ = emit "derives_leading_nonNT_E_typed" grammarTheory.derives_leading_nonNT_E;
+val _ = emit "derives_leading_nonNT_typed" grammarTheory.derives_leading_nonNT;

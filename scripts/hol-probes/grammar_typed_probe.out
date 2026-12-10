@@ -18,3 +18,6 @@ derive_1NT_typed=derive (G :(α, β) grammar) [(NT (s :β + num) :(α, β) symbo
 derives_common_prefix_typed=∀(sf1 :(α, β) symbol list) (sf2 :(α, β) symbol list) (p :(α, β) symbol list). derives (G :(α, β) grammar) sf1 sf2 ⇒ derives G (p ⧺ sf1) (p ⧺ sf2)
 derives_common_suffix_typed=∀(sf1 :(α, β) symbol list) (sf2 :(α, β) symbol list) (s :(α, β) symbol list). derives (G :(α, β) grammar) sf1 sf2 ⇒ derives G (sf1 ⧺ s) (sf2 ⧺ s)
 derives_paste_horizontally_typed=derives (G :(α, β) grammar) (sf11 :(α, β) symbol list) (sf12 :(α, β) symbol list) ∧ derives G (sf21 :(α, β) symbol list) (sf22 :(α, β) symbol list) ⇒ derives G (sf11 ⧺ sf21) (sf12 ⧺ sf22)
+FLAT_EQ_NIL_typed=FLAT (l :α list list) = ([] :α list) ⇔ ∀(e :α list). MEM e l ⇒ e = ([] :α list)
+derives_leading_nonNT_E_typed=(N :α + num) ∉ FDOM (G :(β, α) grammar).rules ∧ derives G ((NT N :(β, α) symbol)::(rest :(β, α) symbol list)) (Y :(β, α) symbol list) ⇒ ∃(rest' :(β, α) symbol list). Y = (NT N :(β, α) symbol)::rest' ∧ derives G rest rest'
+derives_leading_nonNT_typed=(N :α + num) ∉ FDOM (G :(β, α) grammar).rules ⇒ (derives G ((NT N :(β, α) symbol)::(rest :(β, α) symbol list)) (Y :(β, α) symbol list) ⇔ ∃(rest' :(β, α) symbol list). Y = (NT N :(β, α) symbol)::rest' ∧ derives G rest rest')

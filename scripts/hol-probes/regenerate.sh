@@ -12915,6 +12915,7 @@ run_probe grammar_typed_probeScript.sml grammar_typed_probe.out \
   derive_common_prefix_typed derive_common_suffix_typed derive_paste_horizontally_typed \
   derive_1NT_typed derives_common_prefix_typed derives_common_suffix_typed \
   derives_paste_horizontally_typed \
+  FLAT_EQ_NIL_typed derives_leading_nonNT_E_typed derives_leading_nonNT_typed \
   "$hol_dir/examples/formal-languages/context-free/grammarScript.sml" \
   "$hol_dir/examples/formal-languages/context-free"
 
