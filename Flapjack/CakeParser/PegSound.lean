@@ -241,4 +241,36 @@ theorem peg_eval_choicel_SING {α β δ ε : Type} (G : Peg α β (List δ) ε)
     · rintro ⟨fl1, fe1, h1, h2⟩
       exact ⟨.failure fl1 fe1, h1, h2⟩
 
+/-- The `tokSymP` guard decomposes into a `SymbolT` head satisfying `P`. -/
+theorem tokSymP_head {P : Flapjack.Basis.Pure.MlString.MlString → Bool} {t : Token} :
+    ((destSymbolT t).bind (fun s => if P s = true then some () else none) = some ()) ↔
+      ∃ s, t = Token.symbolT s ∧ P s = true := by
+  cases t <;> simp [destSymbolT]
+
+/-- Original `peg_eval_tokSymP[simp]` (`pegSoundScript.sml:120`): a `tokSymP`
+    match succeeds exactly on a `SymbolT s` head satisfying `P`.  HOL's
+    `tokSymP` is polymorphic in the grammar nonterminal and the parsetree
+    nonterminal separately; the reviewed `tokSymP` shares one `β`, so this is
+    stated at that shared instance, as `peg0_tokSymP` is. -/
+@[hol "cakeml/compiler/parsing/proofs/pegSoundScript.sml" "peg_eval_tokSymP"]
+theorem peg_eval_tokSymP {β ε : Type}
+    (G : Peg Token β (List (Flapjack.Misc.Grammar.ParseTree Token β Locs)) ε)
+    (i0 : List (Token × Locs)) (P : Flapjack.Basis.Pure.MlString.MlString → Bool)
+    (i : List (Token × Locs)) (r : List (Flapjack.Misc.Grammar.ParseTree Token β Locs))
+    (eo : Option (Locs × ε)) :
+    PegEval G (i0, tokSymP P) (.success i r eo) ↔
+      ∃ h s, h.1 = Token.symbolT s ∧ P s = true ∧ i0 = h :: i ∧
+        r = mktokLf h ∧ eo = none := by
+  constructor
+  · intro h
+    cases h with
+    | tokSuccess e t P' f hP =>
+      rw [decide_eq_true_eq] at hP
+      obtain ⟨s, h1, hP'⟩ := tokSymP_head.mp hP
+      exact ⟨e, s, h1, hP', rfl, rfl, rfl⟩
+  · rintro ⟨⟨t1, t2⟩, s, h1, hP, h2, h3, h4⟩
+    subst h1 h2 h3 h4
+    exact PegEval.tokSuccess (Token.symbolT s, t2) i _ _
+      (by simp [destSymbolT, hP])
+
 end Flapjack.CakeParser
