@@ -828,4 +828,587 @@ theorem peg_eval_list_suffix_cons {α β γ ε : Type} (G : Peg α β γ ε)
       rw [← ht, List.length_append]
       simp
 
+/-- Internal helper for `lemma4_1a0`: `resultmap` preserves failure. -/
+theorem isFailure_resultmap {α γ δ ε : Type} (f : γ → δ) (r : PegResult α γ ε) :
+    isFailure (resultmap f r) = isFailure r := by
+  cases r with
+  | success a c eo => rfl
+  | failure fl fe => rfl
+
+/-- Internal helper for `lemma4_1a0`: `resultmap` preserves success. -/
+theorem isSuccess_resultmap {α γ δ ε : Type} (f : γ → δ) (r : PegResult α γ ε) :
+    isSuccess (resultmap f r) = isSuccess r := by
+  cases r with
+  | success a c eo => rfl
+  | failure fl fe => rfl
+
+/-- Original `lemma4_1a0` (`pegScript.sml:340`): an expression that succeeds
+    without consuming input is `peg0`, a failing expression is `pegfail`, and
+    an expression that consumes input is `peggt0`; the same two facts hold for
+    the repetition-list relation.  HOL marks this theorem `[local]`, so it is
+    not exported and has no typed capture; the exported `lemma4_1a` below is
+    the tagged counterpart. -/
+theorem lemma4_1a0 {α β γ ε : Type} (G : Peg α β γ ε) :
+    (∀ (s0 : List (α × Locs)) (e : PegSym α β γ ε)
+        (r : PegResult (List (α × Locs)) γ ε), PegEval G (s0, e) r →
+        (∀ (c : γ) (eo : Option (Locs × ε)), r = .success s0 c eo → Peg0 G e) ∧
+        (isFailure r = true → PegFail G e) ∧
+        (∀ (s : List (α × Locs)) (c : γ) (eo : Option (Locs × ε)),
+          r = .success s c eo → s.length < s0.length → PegGt0 G e)) ∧
+      ∀ (s0 : List (α × Locs)) (e : PegSym α β γ ε) (s : List (α × Locs)) (rl : List γ)
+        (err : Locs × ε), PegEvalList G (s0, e) (s, rl, err) →
+        (s = s0 → PegFail G e) ∧ (s.length < s0.length → PegGt0 G e) := by
+  have c_empty : ∀ (s : List (α × Locs)) (c : γ),
+      (∀ (c' : γ) (eo : Option (Locs × ε)),
+        PegResult.success s c none = .success s c' eo → Peg0 G (.empty c)) ∧
+        (isFailure (PegResult.success s c none : PegResult (List (α × Locs)) γ ε) = true →
+          PegFail G (.empty c)) ∧
+        (∀ (s' : List (α × Locs)) (c' : γ) (eo : Option (Locs × ε)),
+          PegResult.success s c none = .success s' c' eo → s'.length < s.length →
+            PegGt0 G (.empty c)) := by
+    intro s c
+    refine ⟨?_, ?_, ?_⟩
+    · intro c' eo _
+      exact Peg0.empty c
+    · intro hf
+      simp [isFailure] at hf
+    · intro s' c' eo hs hlt
+      simp only [PegResult.success.injEq] at hs
+      obtain ⟨rfl, _, _⟩ := hs
+      omega
+  have c_nt : ∀ (n : Sum β Nat) (s : List (α × Locs)) (f : γ → γ)
+      (rule : PegSym α β γ ε) (res : PegResult (List (α × Locs)) γ ε),
+      G.rules.lookup n = some rule → PegEval G (s, rule) res →
+      ((∀ (c : γ) (eo : Option (Locs × ε)), res = .success s c eo → Peg0 G rule) ∧
+        (isFailure res = true → PegFail G rule) ∧
+        (∀ (s' : List (α × Locs)) (c : γ) (eo : Option (Locs × ε)),
+          res = .success s' c eo → s'.length < s.length → PegGt0 G rule)) →
+      (∀ (c : γ) (eo : Option (Locs × ε)),
+        resultmap f res = .success s c eo → Peg0 G (.nt n f)) ∧
+        (isFailure (resultmap f res) = true → PegFail G (.nt n f)) ∧
+        (∀ (s' : List (α × Locs)) (c : γ) (eo : Option (Locs × ε)),
+          resultmap f res = .success s' c eo → s'.length < s.length →
+            PegGt0 G (.nt n f)) := by
+    intro n s f rule res hlook hpe ih
+    refine ⟨?_, ?_, ?_⟩
+    · intro c eo h
+      rcases (resultmap_eq_success f res s c eo).1 h with ⟨x0, hres, _⟩
+      exact Peg0.nt n f rule hlook (ih.1 x0 eo hres)
+    · intro h
+      rw [isFailure_resultmap] at h
+      exact PegFail.nt n f rule hlook (ih.2.1 h)
+    · intro s' c eo h hlt
+      rcases (resultmap_eq_success f res s' c eo).1 h with ⟨x0, hres, _⟩
+      exact PegGt0.nt n f rule hlook (ih.2.2 s' x0 eo hres hlt)
+  have c_anySuccess : ∀ (h : α × Locs) (t : List (α × Locs)) (f : α × Locs → γ),
+      (∀ (c : γ) (eo : Option (Locs × ε)),
+        PegResult.success t (f h) none = .success (h :: t) c eo → Peg0 G (.any f)) ∧
+        (isFailure (PegResult.success t (f h) none : PegResult (List (α × Locs)) γ ε) = true →
+          PegFail G (.any f)) ∧
+        (∀ (s' : List (α × Locs)) (c : γ) (eo : Option (Locs × ε)),
+          PegResult.success t (f h) none = .success s' c eo →
+            s'.length < (h :: t).length → PegGt0 G (.any f)) := by
+    intro h t f
+    refine ⟨?_, ?_, ?_⟩
+    · intro c eo hs
+      simp only [PegResult.success.injEq] at hs
+      obtain ⟨ht, _, _⟩ := hs
+      have hlen : t.length = (h :: t).length := congrArg List.length ht
+      rw [List.length_cons] at hlen
+      omega
+    · intro hf
+      simp [isFailure] at hf
+    · intro s' c eo hs _
+      exact PegGt0.any f
+  have c_anyFailure : ∀ (f : α × Locs → γ),
+      (∀ (c : γ) (eo : Option (Locs × ε)),
+        PegResult.failure eof G.anyEof = .success ([] : List (α × Locs)) c eo →
+          Peg0 G (.any f)) ∧
+        (isFailure (PegResult.failure eof G.anyEof : PegResult (List (α × Locs)) γ ε) = true →
+          PegFail G (.any f)) ∧
+        (∀ (s' : List (α × Locs)) (c : γ) (eo : Option (Locs × ε)),
+          PegResult.failure eof G.anyEof = .success s' c eo →
+            s'.length < ([] : List (α × Locs)).length → PegGt0 G (.any f)) := by
+    intro f
+    refine ⟨?_, ?_, ?_⟩
+    · intro c eo hs
+      cases hs
+    · intro _
+      exact PegFail.any f
+    · intro s' c eo hs _
+      cases hs
+  have c_tokSuccess : ∀ (e : α × Locs) (t : List (α × Locs)) (P : α → Bool)
+      (f : α × Locs → γ), P e.1 = true →
+      (∀ (c : γ) (eo : Option (Locs × ε)),
+        PegResult.success t (f e) none = .success (e :: t) c eo → Peg0 G (.tok P f)) ∧
+        (isFailure (PegResult.success t (f e) none : PegResult (List (α × Locs)) γ ε) = true →
+          PegFail G (.tok P f)) ∧
+        (∀ (s' : List (α × Locs)) (c : γ) (eo : Option (Locs × ε)),
+          PegResult.success t (f e) none = .success s' c eo →
+            s'.length < (e :: t).length → PegGt0 G (.tok P f)) := by
+    intro e t P f _
+    refine ⟨?_, ?_, ?_⟩
+    · intro c eo hs
+      simp only [PegResult.success.injEq] at hs
+      obtain ⟨ht, _, _⟩ := hs
+      have hlen : t.length = (e :: t).length := congrArg List.length ht
+      rw [List.length_cons] at hlen
+      omega
+    · intro hf
+      simp [isFailure] at hf
+    · intro s' c eo hs _
+      exact PegGt0.tok P f
+  have c_tokFailureF : ∀ (h : α × Locs) (t : List (α × Locs)) (P : α → Bool)
+      (f : α × Locs → γ), P h.1 = false →
+      (∀ (c : γ) (eo : Option (Locs × ε)),
+        PegResult.failure h.2 G.tokFalse = .success (h :: t) c eo → Peg0 G (.tok P f)) ∧
+        (isFailure (PegResult.failure h.2 G.tokFalse : PegResult (List (α × Locs)) γ ε) = true →
+          PegFail G (.tok P f)) ∧
+        (∀ (s' : List (α × Locs)) (c : γ) (eo : Option (Locs × ε)),
+          PegResult.failure h.2 G.tokFalse = .success s' c eo →
+            s'.length < (h :: t).length → PegGt0 G (.tok P f)) := by
+    intro h t P f _
+    refine ⟨?_, ?_, ?_⟩
+    · intro c eo hs
+      cases hs
+    · intro _
+      exact PegFail.tok P f
+    · intro s' c eo hs _
+      cases hs
+  have c_tokFailureEof : ∀ (P : α → Bool) (f : α × Locs → γ),
+      (∀ (c : γ) (eo : Option (Locs × ε)),
+        PegResult.failure eof G.tokEof = .success ([] : List (α × Locs)) c eo →
+          Peg0 G (.tok P f)) ∧
+        (isFailure (PegResult.failure eof G.tokEof : PegResult (List (α × Locs)) γ ε) = true →
+          PegFail G (.tok P f)) ∧
+        (∀ (s' : List (α × Locs)) (c : γ) (eo : Option (Locs × ε)),
+          PegResult.failure eof G.tokEof = .success s' c eo →
+            s'.length < ([] : List (α × Locs)).length → PegGt0 G (.tok P f)) := by
+    intro P f
+    refine ⟨?_, ?_, ?_⟩
+    · intro c eo hs
+      cases hs
+    · intro _
+      exact PegFail.tok P f
+    · intro s' c eo hs _
+      cases hs
+  have c_notSuccess : ∀ (e : PegSym α β γ ε) (s : List (α × Locs)) (c : γ)
+      (fr : PegResult (List (α × Locs)) γ ε), PegEval G (s, e) fr →
+      isFailure fr = true →
+      ((∀ (c' : γ) (eo : Option (Locs × ε)), fr = .success s c' eo → Peg0 G e) ∧
+        (isFailure fr = true → PegFail G e) ∧
+        (∀ (s' : List (α × Locs)) (c' : γ) (eo : Option (Locs × ε)),
+          fr = .success s' c' eo → s'.length < s.length → PegGt0 G e)) →
+      (∀ (c' : γ) (eo : Option (Locs × ε)),
+        PegResult.success s c none = .success s c' eo → Peg0 G (.not e c)) ∧
+        (isFailure (PegResult.success s c none : PegResult (List (α × Locs)) γ ε) = true →
+          PegFail G (.not e c)) ∧
+        (∀ (s' : List (α × Locs)) (c' : γ) (eo : Option (Locs × ε)),
+          PegResult.success s c none = .success s' c' eo → s'.length < s.length →
+            PegGt0 G (.not e c)) := by
+    intro e s c fr _ hif ih
+    refine ⟨?_, ?_, ?_⟩
+    · intro c' eo _
+      exact Peg0.not e c (ih.2.1 hif)
+    · intro hf
+      simp [isFailure] at hf
+    · intro s' c' eo hs hlt
+      simp only [PegResult.success.injEq] at hs
+      obtain ⟨rfl, _, _⟩ := hs
+      omega
+  have c_notFailure : ∀ (e : PegSym α β γ ε) (s : List (α × Locs))
+      (r : PegResult (List (α × Locs)) γ ε) (c : γ), PegEval G (s, e) r →
+      isSuccess r = true →
+      ((∀ (c' : γ) (eo : Option (Locs × ε)), r = .success s c' eo → Peg0 G e) ∧
+        (isFailure r = true → PegFail G e) ∧
+        (∀ (s' : List (α × Locs)) (c' : γ) (eo : Option (Locs × ε)),
+          r = .success s' c' eo → s'.length < s.length → PegGt0 G e)) →
+      (∀ (c' : γ) (eo : Option (Locs × ε)),
+        PegResult.failure (sloc s) G.notFail = .success s c' eo → Peg0 G (.not e c)) ∧
+        (isFailure (PegResult.failure (sloc s) G.notFail : PegResult (List (α × Locs)) γ ε)
+            = true → PegFail G (.not e c)) ∧
+        (∀ (s' : List (α × Locs)) (c' : γ) (eo : Option (Locs × ε)),
+          PegResult.failure (sloc s) G.notFail = .success s' c' eo →
+            s'.length < s.length → PegGt0 G (.not e c)) := by
+    intro e s r c hpe his ih
+    refine ⟨?_, ?_, ?_⟩
+    · intro c' eo hs
+      cases hs
+    · intro _
+      have hr : ∃ (s' : List (α × Locs)) (c' : γ) (eo : Option (Locs × ε)),
+          r = .success s' c' eo := by
+        cases r with
+        | success a b e' => exact ⟨a, b, e', rfl⟩
+        | failure fl fe => simp [isSuccess] at his
+      obtain ⟨s', c', eo, hr⟩ := hr
+      rw [hr] at hpe
+      rcases peg_eval_suffix_cons G s e s' c' eo hpe with hEq | ⟨_, hlt⟩
+      · rw [← hEq] at hr
+        exact PegFail.not1 e c (ih.1 c' eo hr)
+      · exact PegFail.not2 e c (ih.2.2 s' c' eo hr hlt)
+    · intro s' c' eo hs _
+      cases hs
+  have c_seqFail1 : ∀ (e1 e2 : PegSym α β γ ε) (s : List (α × Locs)) (f : γ → γ → γ)
+      (fl : Locs) (fe : ε), PegEval G (s, e1) (.failure fl fe) →
+      ((∀ (c : γ) (eo : Option (Locs × ε)),
+          PegResult.failure fl fe = .success s c eo → Peg0 G e1) ∧
+        (isFailure (PegResult.failure fl fe : PegResult (List (α × Locs)) γ ε) = true →
+          PegFail G e1) ∧
+        (∀ (s' : List (α × Locs)) (c : γ) (eo : Option (Locs × ε)),
+          PegResult.failure fl fe = .success s' c eo → s'.length < s.length →
+            PegGt0 G e1)) →
+      (∀ (c : γ) (eo : Option (Locs × ε)),
+        PegResult.failure fl fe = .success s c eo → Peg0 G (.seq e1 e2 f)) ∧
+        (isFailure (PegResult.failure fl fe : PegResult (List (α × Locs)) γ ε) = true →
+          PegFail G (.seq e1 e2 f)) ∧
+        (∀ (s' : List (α × Locs)) (c : γ) (eo : Option (Locs × ε)),
+          PegResult.failure fl fe = .success s' c eo → s'.length < s.length →
+            PegGt0 G (.seq e1 e2 f)) := by
+    intro e1 e2 s f fl fe hpe ih
+    refine ⟨?_, ?_, ?_⟩
+    · intro c eo hs
+      cases hs
+    · intro hf
+      exact PegFail.seq1 e1 e2 f (ih.2.1 hf)
+    · intro s' c eo hs _
+      cases hs
+  have c_seqFail2 : ∀ (e1 e2 : PegSym α β γ ε) (f : γ → γ → γ) (s0 : List (α × Locs))
+      (eo : Option (Locs × ε)) (s1 : List (α × Locs)) (c1 : γ) (fl : Locs) (fe : ε),
+      PegEval G (s0, e1) (.success s1 c1 eo) → PegEval G (s1, e2) (.failure fl fe) →
+      ((∀ (c : γ) (eo' : Option (Locs × ε)),
+          PegResult.success s1 c1 eo = .success s0 c eo' → Peg0 G e1) ∧
+        (isFailure (PegResult.success s1 c1 eo) = true → PegFail G e1) ∧
+        (∀ (s' : List (α × Locs)) (c : γ) (eo' : Option (Locs × ε)),
+          PegResult.success s1 c1 eo = .success s' c eo' → s'.length < s0.length →
+            PegGt0 G e1)) →
+      ((∀ (c : γ) (eo' : Option (Locs × ε)),
+          PegResult.failure fl fe = .success s1 c eo' → Peg0 G e2) ∧
+        (isFailure (PegResult.failure fl fe : PegResult (List (α × Locs)) γ ε) = true →
+          PegFail G e2) ∧
+        (∀ (s' : List (α × Locs)) (c : γ) (eo' : Option (Locs × ε)),
+          PegResult.failure fl fe = .success s' c eo' → s'.length < s1.length →
+            PegGt0 G e2)) →
+      (∀ (c : γ) (eo' : Option (Locs × ε)),
+        PegResult.failure fl fe = .success s0 c eo' → Peg0 G (.seq e1 e2 f)) ∧
+        (isFailure (PegResult.failure fl fe : PegResult (List (α × Locs)) γ ε) = true →
+          PegFail G (.seq e1 e2 f)) ∧
+        (∀ (s' : List (α × Locs)) (c : γ) (eo' : Option (Locs × ε)),
+          PegResult.failure fl fe = .success s' c eo' → s'.length < s0.length →
+            PegGt0 G (.seq e1 e2 f)) := by
+    intro e1 e2 f s0 eo s1 c1 fl fe hpe1 hpe2 ih1 ih2
+    refine ⟨?_, ?_, ?_⟩
+    · intro c eo' hs
+      cases hs
+    · intro hf
+      have hfail2 : PegFail G e2 := ih2.2.1 hf
+      rcases peg_eval_suffix_cons G s0 e1 s1 c1 eo hpe1 with hEq | ⟨_, hlt⟩
+      · exact PegFail.seq2 e1 e2 f (ih1.1 c1 eo (by rw [← hEq])) hfail2
+      · exact PegFail.seq3 e1 e2 f (ih1.2.2 s1 c1 eo rfl hlt) hfail2
+    · intro s' c eo' hs _
+      cases hs
+  have c_seqSuccess : ∀ (e1 e2 : PegSym α β γ ε) (s0 s1 s2 : List (α × Locs))
+      (c1 c2 : γ) (f : γ → γ → γ) (eo1 eo2 : Option (Locs × ε)),
+      PegEval G (s0, e1) (.success s1 c1 eo1) →
+      PegEval G (s1, e2) (.success s2 c2 eo2) →
+      ((∀ (c : γ) (eo : Option (Locs × ε)),
+          PegResult.success s1 c1 eo1 = .success s0 c eo → Peg0 G e1) ∧
+        (isFailure (PegResult.success s1 c1 eo1) = true → PegFail G e1) ∧
+        (∀ (s' : List (α × Locs)) (c : γ) (eo : Option (Locs × ε)),
+          PegResult.success s1 c1 eo1 = .success s' c eo → s'.length < s0.length →
+            PegGt0 G e1)) →
+      ((∀ (c : γ) (eo : Option (Locs × ε)),
+          PegResult.success s2 c2 eo2 = .success s1 c eo → Peg0 G e2) ∧
+        (isFailure (PegResult.success s2 c2 eo2) = true → PegFail G e2) ∧
+        (∀ (s' : List (α × Locs)) (c : γ) (eo : Option (Locs × ε)),
+          PegResult.success s2 c2 eo2 = .success s' c eo → s'.length < s1.length →
+            PegGt0 G e2)) →
+      (∀ (c : γ) (eo : Option (Locs × ε)),
+        PegResult.success s2 (f c1 c2) eo2 = .success s0 c eo →
+          Peg0 G (.seq e1 e2 f)) ∧
+        (isFailure (PegResult.success s2 (f c1 c2) eo2) = true →
+          PegFail G (.seq e1 e2 f)) ∧
+        (∀ (s' : List (α × Locs)) (c : γ) (eo : Option (Locs × ε)),
+          PegResult.success s2 (f c1 c2) eo2 = .success s' c eo →
+            s'.length < s0.length → PegGt0 G (.seq e1 e2 f)) := by
+    intro e1 e2 s0 s1 s2 c1 c2 f eo1 eo2 hpe1 hpe2 ih1 ih2
+    have h1s := peg_eval_suffix_cons G s0 e1 s1 c1 eo1 hpe1
+    have h2s := peg_eval_suffix_cons G s1 e2 s2 c2 eo2 hpe2
+    refine ⟨?_, ?_, ?_⟩
+    · intro c eo hs
+      simp only [PegResult.success.injEq] at hs
+      obtain ⟨hs2, _, _⟩ := hs
+      have hlen2 : s2.length = s0.length := by rw [hs2]
+      have hs1 : s1 = s0 := by
+        rcases h1s with hEq | ⟨_, hlt1⟩
+        · exact hEq.symm
+        · rcases h2s with hEq2 | ⟨_, hlt2⟩
+          · have hlen12 : s1.length = s2.length := by rw [hEq2]
+            omega
+          · omega
+      have hp1 : Peg0 G e1 := ih1.1 c1 eo1 (by rw [← hs1])
+      have hs12 : s2 = s1 := hs2.trans hs1.symm
+      have hp2 : Peg0 G e2 := ih2.1 c2 eo2 (by rw [← hs12])
+      exact Peg0.seq e1 e2 f hp1 hp2
+    · intro hf
+      simp [isFailure] at hf
+    · intro s' c eo hs hlt
+      simp only [PegResult.success.injEq] at hs
+      obtain ⟨rfl, _, _⟩ := hs
+      rcases h1s with hEq1 | ⟨_, hlt1⟩
+      · have hlen1 : s1.length = s0.length := by rw [hEq1]
+        have hlt2 : s2.length < s1.length := by omega
+        exact PegGt0.seq3 e1 e2 f (ih1.1 c1 eo1 (by rw [← hEq1]))
+          (ih2.2.2 s2 c2 eo2 rfl hlt2)
+      · rcases h2s with hEq2 | ⟨_, hlt2⟩
+        · exact PegGt0.seq1 e1 e2 f (ih1.2.2 s1 c1 eo1 rfl hlt1)
+            (ih2.1 c2 eo2 (by rw [← hEq2]))
+        · exact PegGt0.seq2 e1 e2 f (ih1.2.2 s1 c1 eo1 rfl hlt1)
+            (ih2.2.2 s2 c2 eo2 rfl hlt2)
+  have c_choiceFail : ∀ (e1 e2 : PegSym α β γ ε) (s : List (α × Locs))
+      (f : Sum γ γ → γ) (fl1 : Locs) (fe1 : ε) (fl2 : Locs) (fe2 : ε),
+      PegEval G (s, e1) (.failure fl1 fe1) → PegEval G (s, e2) (.failure fl2 fe2) →
+      ((∀ (c : γ) (eo : Option (Locs × ε)),
+          PegResult.failure fl1 fe1 = .success s c eo → Peg0 G e1) ∧
+        (isFailure (PegResult.failure fl1 fe1 : PegResult (List (α × Locs)) γ ε) = true →
+          PegFail G e1) ∧
+        (∀ (s' : List (α × Locs)) (c : γ) (eo : Option (Locs × ε)),
+          PegResult.failure fl1 fe1 = .success s' c eo → s'.length < s.length →
+            PegGt0 G e1)) →
+      ((∀ (c : γ) (eo : Option (Locs × ε)),
+          PegResult.failure fl2 fe2 = .success s c eo → Peg0 G e2) ∧
+        (isFailure (PegResult.failure fl2 fe2 : PegResult (List (α × Locs)) γ ε) = true →
+          PegFail G e2) ∧
+        (∀ (s' : List (α × Locs)) (c : γ) (eo : Option (Locs × ε)),
+          PegResult.failure fl2 fe2 = .success s' c eo → s'.length < s.length →
+            PegGt0 G e2)) →
+      (∀ (c : γ) (eo : Option (Locs × ε)),
+        PegResult.failure (maxErr (fl1, fe1) (fl2, fe2)).1
+            (maxErr (fl1, fe1) (fl2, fe2)).2 = .success s c eo →
+          Peg0 G (.choice e1 e2 f)) ∧
+        (isFailure (PegResult.failure (maxErr (fl1, fe1) (fl2, fe2)).1
+            (maxErr (fl1, fe1) (fl2, fe2)).2 : PegResult (List (α × Locs)) γ ε) = true →
+          PegFail G (.choice e1 e2 f)) ∧
+        (∀ (s' : List (α × Locs)) (c : γ) (eo : Option (Locs × ε)),
+          PegResult.failure (maxErr (fl1, fe1) (fl2, fe2)).1
+              (maxErr (fl1, fe1) (fl2, fe2)).2 = .success s' c eo →
+            s'.length < s.length → PegGt0 G (.choice e1 e2 f)) := by
+    intro e1 e2 s f fl1 fe1 fl2 fe2 hpe1 hpe2 ih1 ih2
+    refine ⟨?_, ?_, ?_⟩
+    · intro c eo hs
+      cases hs
+    · intro _
+      exact PegFail.choice e1 e2 f (ih1.2.1 (by simp [isFailure]))
+        (ih2.2.1 (by simp [isFailure]))
+    · intro s' c eo hs _
+      cases hs
+  have c_choiceSuccess1 : ∀ (e1 e2 : PegSym α β γ ε) (s0 : List (α × Locs))
+      (f : Sum γ γ → γ) (s : List (α × Locs)) (r : γ) (eo : Option (Locs × ε)),
+      PegEval G (s0, e1) (.success s r eo) →
+      ((∀ (c : γ) (eo' : Option (Locs × ε)),
+          PegResult.success s r eo = .success s0 c eo' → Peg0 G e1) ∧
+        (isFailure (PegResult.success s r eo) = true → PegFail G e1) ∧
+        (∀ (s' : List (α × Locs)) (c : γ) (eo' : Option (Locs × ε)),
+          PegResult.success s r eo = .success s' c eo' → s'.length < s0.length →
+            PegGt0 G e1)) →
+      (∀ (c : γ) (eo' : Option (Locs × ε)),
+        PegResult.success s (f (.inl r)) eo = .success s0 c eo' →
+          Peg0 G (.choice e1 e2 f)) ∧
+        (isFailure (PegResult.success s (f (.inl r)) eo) = true →
+          PegFail G (.choice e1 e2 f)) ∧
+        (∀ (s' : List (α × Locs)) (c : γ) (eo' : Option (Locs × ε)),
+          PegResult.success s (f (.inl r)) eo = .success s' c eo' →
+            s'.length < s0.length → PegGt0 G (.choice e1 e2 f)) := by
+    intro e1 e2 s0 f s r eo hpe ih
+    refine ⟨?_, ?_, ?_⟩
+    · intro c eo' hs
+      simp only [PegResult.success.injEq] at hs
+      obtain ⟨hs', _, _⟩ := hs
+      exact Peg0.choice1 e1 e2 f (ih.1 r eo (by rw [hs']))
+    · intro hf
+      simp [isFailure] at hf
+    · intro s' c eo' hs hlt
+      simp only [PegResult.success.injEq] at hs
+      obtain ⟨rfl, _, _⟩ := hs
+      exact PegGt0.choice1 e1 e2 f (ih.2.2 s r eo rfl hlt)
+  have c_choiceSuccess2 : ∀ (e1 e2 : PegSym α β γ ε) (s0 : List (α × Locs))
+      (s : List (α × Locs)) (r : γ) (eo : Option (Locs × ε)) (f : Sum γ γ → γ)
+      (fl : Locs) (fe : ε),
+      PegEval G (s0, e1) (.failure fl fe) → PegEval G (s0, e2) (.success s r eo) →
+      ((∀ (c : γ) (eo' : Option (Locs × ε)),
+          PegResult.failure fl fe = .success s0 c eo' → Peg0 G e1) ∧
+        (isFailure (PegResult.failure fl fe : PegResult (List (α × Locs)) γ ε) = true →
+          PegFail G e1) ∧
+        (∀ (s' : List (α × Locs)) (c : γ) (eo' : Option (Locs × ε)),
+          PegResult.failure fl fe = .success s' c eo' → s'.length < s0.length →
+            PegGt0 G e1)) →
+      ((∀ (c : γ) (eo' : Option (Locs × ε)),
+          PegResult.success s r eo = .success s0 c eo' → Peg0 G e2) ∧
+        (isFailure (PegResult.success s r eo) = true → PegFail G e2) ∧
+        (∀ (s' : List (α × Locs)) (c : γ) (eo' : Option (Locs × ε)),
+          PegResult.success s r eo = .success s' c eo' → s'.length < s0.length →
+            PegGt0 G e2)) →
+      (∀ (c : γ) (eo' : Option (Locs × ε)),
+        PegResult.success s (f (.inr r)) (optmax maxErr (some (fl, fe)) eo)
+            = .success s0 c eo' → Peg0 G (.choice e1 e2 f)) ∧
+        (isFailure (PegResult.success s (f (.inr r)) (optmax maxErr (some (fl, fe)) eo)
+            : PegResult (List (α × Locs)) γ ε) = true → PegFail G (.choice e1 e2 f)) ∧
+        (∀ (s' : List (α × Locs)) (c : γ) (eo' : Option (Locs × ε)),
+          PegResult.success s (f (.inr r)) (optmax maxErr (some (fl, fe)) eo)
+              = .success s' c eo' → s'.length < s0.length →
+            PegGt0 G (.choice e1 e2 f)) := by
+    intro e1 e2 s0 s r eo f fl fe hpe1 hpe2 ih1 ih2
+    refine ⟨?_, ?_, ?_⟩
+    · intro c eo' hs
+      simp only [PegResult.success.injEq] at hs
+      obtain ⟨hs', _, _⟩ := hs
+      exact Peg0.choice2 e1 e2 f (ih1.2.1 (by simp [isFailure]))
+        (ih2.1 r eo (by rw [hs']))
+    · intro hf
+      simp [isFailure] at hf
+    · intro s' c eo' hs hlt
+      simp only [PegResult.success.injEq] at hs
+      obtain ⟨rfl, _, _⟩ := hs
+      exact PegGt0.choice2 e1 e2 f (ih1.2.1 (by simp [isFailure]))
+        (ih2.2.2 s r eo rfl hlt)
+  have c_error : ∀ (e : ε) (s : List (α × Locs)),
+      (∀ (c : γ) (eo : Option (Locs × ε)),
+        PegResult.failure (sloc s) e = .success s c eo → Peg0 G (.error e)) ∧
+        (isFailure (PegResult.failure (sloc s) e : PegResult (List (α × Locs)) γ ε) = true →
+          PegFail G (.error e)) ∧
+        (∀ (s' : List (α × Locs)) (c : γ) (eo : Option (Locs × ε)),
+          PegResult.failure (sloc s) e = .success s' c eo → s'.length < s.length →
+            PegGt0 G (.error e)) := by
+    intro e s
+    refine ⟨?_, ?_, ?_⟩
+    · intro c eo hs
+      cases hs
+    · intro _
+      exact PegFail.error e
+    · intro s' c eo hs _
+      cases hs
+  have c_rpt : ∀ (e : PegSym α β γ ε) (f : List γ → γ) (s : List (α × Locs))
+      (s1 : List (α × Locs)) (list : List γ) (err : Locs × ε),
+      PegEvalList G (s, e) (s1, list, err) →
+      (s1 = s → PegFail G e) ∧ (s1.length < s.length → PegGt0 G e) →
+      (∀ (c : γ) (eo : Option (Locs × ε)),
+        PegResult.success s1 (f list) (some err) = .success s c eo →
+          Peg0 G (.rpt e f)) ∧
+        (isFailure (PegResult.success s1 (f list) (some err)) = true →
+          PegFail G (.rpt e f)) ∧
+        (∀ (s' : List (α × Locs)) (c : γ) (eo : Option (Locs × ε)),
+          PegResult.success s1 (f list) (some err) = .success s' c eo →
+            s'.length < s.length → PegGt0 G (.rpt e f)) := by
+    intro e f s s1 list err hpel ih
+    refine ⟨?_, ?_, ?_⟩
+    · intro c eo hs
+      simp only [PegResult.success.injEq] at hs
+      obtain ⟨hs', _, _⟩ := hs
+      exact Peg0.rpt e f (ih.1 (by rw [← hs']))
+    · intro hf
+      simp [isFailure] at hf
+    · intro s' c eo hs hlt
+      simp only [PegResult.success.injEq] at hs
+      obtain ⟨rfl, _, _⟩ := hs
+      exact PegGt0.rpt e f (ih.2 hlt)
+  have c_listNil : ∀ (e : PegSym α β γ ε) (s : List (α × Locs)) (fl : Locs) (fe : ε),
+      PegEval G (s, e) (.failure fl fe) →
+      ((∀ (c : γ) (eo : Option (Locs × ε)),
+          PegResult.failure fl fe = .success s c eo → Peg0 G e) ∧
+        (isFailure (PegResult.failure fl fe : PegResult (List (α × Locs)) γ ε) = true →
+          PegFail G e) ∧
+        (∀ (s' : List (α × Locs)) (c : γ) (eo : Option (Locs × ε)),
+          PegResult.failure fl fe = .success s' c eo → s'.length < s.length →
+            PegGt0 G e)) →
+      (s = s → PegFail G e) ∧ (s.length < s.length → PegGt0 G e) := by
+    intro e s fl fe hpe ih
+    refine ⟨?_, ?_⟩
+    · intro _
+      exact ih.2.1 (by simp [isFailure])
+    · intro hlt
+      omega
+  have c_listCons : ∀ (e : PegSym α β γ ε) (eo0 : Option (Locs × ε)) (eo : Locs × ε)
+      (s0 s1 s2 : List (α × Locs)) (c : γ) (cs : List γ),
+      PegEval G (s0, e) (.success s1 c eo0) → PegEvalList G (s1, e) (s2, cs, eo) →
+      ((∀ (c' : γ) (eo' : Option (Locs × ε)),
+          PegResult.success s1 c eo0 = .success s0 c' eo' → Peg0 G e) ∧
+        (isFailure (PegResult.success s1 c eo0) = true → PegFail G e) ∧
+        (∀ (s' : List (α × Locs)) (c' : γ) (eo' : Option (Locs × ε)),
+          PegResult.success s1 c eo0 = .success s' c' eo' → s'.length < s0.length →
+            PegGt0 G e)) →
+      (s2 = s1 → PegFail G e) ∧ (s2.length < s1.length → PegGt0 G e) →
+      (s2 = s0 → PegFail G e) ∧ (s2.length < s0.length → PegGt0 G e) := by
+    intro e eo0 eo s0 s1 s2 c cs hpe hpel ih1 ih2
+    have h1s := peg_eval_suffix_cons G s0 e s1 c eo0 hpe
+    have h2s := peg_eval_list_suffix_cons G s1 e s2 cs eo hpel
+    refine ⟨?_, ?_⟩
+    · intro hs2
+      have hlen2 : s2.length = s0.length := by rw [hs2]
+      rcases h1s with hEq1 | ⟨_, hlt1⟩
+      · exact ih2.1 (by rw [hs2, hEq1])
+      · rcases h2s with hEq2 | ⟨_, hlt2⟩
+        · have hlen12 : s1.length = s2.length := by rw [hEq2]
+          omega
+        · omega
+    · intro hlt
+      rcases h1s with hEq1 | ⟨_, hlt1⟩
+      · have hlen1 : s1.length = s0.length := by rw [hEq1]
+        have hlt2 : s2.length < s1.length := by omega
+        exact ih2.2 hlt2
+      · exact ih1.2.2 s1 c eo0 rfl hlt1
+  constructor
+  · intro s0 e r h
+    exact PegEval.rec
+      (motive_1 := fun a r _ =>
+        (∀ (c : γ) (eo : Option (Locs × ε)), r = .success a.1 c eo → Peg0 G a.2) ∧
+          (isFailure r = true → PegFail G a.2) ∧
+          (∀ (s : List (α × Locs)) (c : γ) (eo : Option (Locs × ε)),
+            r = .success s c eo → s.length < a.1.length → PegGt0 G a.2))
+      (motive_2 := fun a res _ =>
+        (res.1 = a.1 → PegFail G a.2) ∧ (res.1.length < a.1.length → PegGt0 G a.2))
+      c_empty c_nt c_anySuccess c_anyFailure c_tokSuccess c_tokFailureF c_tokFailureEof
+      c_notSuccess c_notFailure c_seqFail1 c_seqFail2 c_seqSuccess
+      c_choiceFail c_choiceSuccess1 c_choiceSuccess2 c_error c_rpt c_listNil c_listCons h
+  · intro s0 e s rl err h
+    exact PegEvalList.rec
+      (motive_1 := fun a r _ =>
+        (∀ (c : γ) (eo : Option (Locs × ε)), r = .success a.1 c eo → Peg0 G a.2) ∧
+          (isFailure r = true → PegFail G a.2) ∧
+          (∀ (s : List (α × Locs)) (c : γ) (eo : Option (Locs × ε)),
+            r = .success s c eo → s.length < a.1.length → PegGt0 G a.2))
+      (motive_2 := fun a res _ =>
+        (res.1 = a.1 → PegFail G a.2) ∧ (res.1.length < a.1.length → PegGt0 G a.2))
+      c_empty c_nt c_anySuccess c_anyFailure c_tokSuccess c_tokFailureF c_tokFailureEof
+      c_notSuccess c_notFailure c_seqFail1 c_seqFail2 c_seqSuccess
+      c_choiceFail c_choiceSuccess1 c_choiceSuccess2 c_error c_rpt c_listNil c_listCons h
+
+/-- Original `lemma4_1a` (`pegScript.sml:377`): the `lemma4_1a0` facts with
+    each conclusion's premise pulled into conjunctive form. -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "lemma4_1a"]
+theorem lemma4_1a {α β γ ε : Type} (G : Peg α β γ ε) :
+    ((∀ (s0 : List (α × Locs)) (e : PegSym α β γ ε) (c : γ) (eo : Option (Locs × ε)),
+        PegEval G (s0, e) (.success s0 c eo) → Peg0 G e) ∧
+      (∀ (s0 : List (α × Locs)) (e : PegSym α β γ ε)
+        (r : PegResult (List (α × Locs)) γ ε),
+        PegEval G (s0, e) r → isFailure r = true → PegFail G e) ∧
+      ∀ (s0 : List (α × Locs)) (e : PegSym α β γ ε) (s : List (α × Locs)) (c : γ)
+        (eo : Option (Locs × ε)),
+        PegEval G (s0, e) (.success s c eo) → s.length < s0.length → PegGt0 G e) ∧
+      (∀ (s0 : List (α × Locs)) (e : PegSym α β γ ε) (rl : List γ) (err : Locs × ε),
+        PegEvalList G (s0, e) (s0, rl, err) → PegFail G e) ∧
+      ∀ (s0 : List (α × Locs)) (e : PegSym α β γ ε) (s : List (α × Locs)) (rl : List γ)
+        (err : Locs × ε),
+        PegEvalList G (s0, e) (s, rl, err) → s.length < s0.length → PegGt0 G e := by
+  obtain ⟨h1, h2⟩ := lemma4_1a0 G
+  refine ⟨⟨?_, ?_, ?_⟩, ?_, ?_⟩
+  · intro s0 e c eo h
+    exact (h1 s0 e (.success s0 c eo) h).1 c eo rfl
+  · intro s0 e r h his
+    exact (h1 s0 e r h).2.1 his
+  · intro s0 e s c eo h hlt
+    exact (h1 s0 e (.success s c eo) h).2.2 s c eo rfl hlt
+  · intro s0 e rl err h
+    exact (h2 s0 e s0 rl err h).1 rfl
+  · intro s0 e s rl err h hlt
+    exact (h2 s0 e s rl err h).2 hlt
+
 end Flapjack.Misc.Peg
