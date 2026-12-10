@@ -721,6 +721,31 @@ theorem peg_eval_rpt {α β γ ε : Type} (G : Peg α β γ ε) (i0 : List (α �
     apply PegEval.rpt
     exact hpe
 
+/-- Original `peg_eval_list` (`pegScript.sml:634`): the repetition-list relation
+    inverted into its two cases.  Untagged: HOL has both an inductive and a
+    theorem named `peg_eval_list`, so the manifest row for `(pegScript.sml,
+    peg_eval_list)` already belongs to the inductive ported above; the theorem
+    is kept here as a proof helper for the determinism and totality laws. -/
+theorem peg_eval_list_iff {α β γ ε : Type} (G : Peg α β γ ε) (i0 : List (α × Locs))
+    (e : PegSym α β γ ε) (i : List (α × Locs)) (r : List γ) (err : Locs × ε) :
+    PegEvalList G (i0, e) (i, r, err) ↔
+      (∃ fl fe, PegEval G (i0, e) (.failure fl fe) ∧ i = i0 ∧ r = [] ∧ err = (fl, fe)) ∨
+        (∃ i1 rh rt eo0, PegEval G (i0, e) (.success i1 rh eo0) ∧
+          PegEvalList G (i1, e) (i, rt, err) ∧ r = rh :: rt) := by
+  constructor
+  · intro h
+    cases h with
+    | listNil e s fl fe hpe => exact Or.inl ⟨fl, fe, hpe, rfl, rfl, rfl⟩
+    | listCons e eo0 eo s0 s1 s2 c cs hpe hpel =>
+      exact Or.inr ⟨s1, c, cs, eo0, hpe, hpel, rfl⟩
+  · intro h
+    rcases h with ⟨fl, fe, hpe, rfl, rfl, rfl⟩ | ⟨i1, rh, rt, eo0, hpe, hpel, rfl⟩
+    · apply PegEvalList.listNil
+      exact hpe
+    · apply PegEvalList.listCons
+      · exact hpe
+      · exact hpel
+
 /-! The `peg0`/`pegfail` inversion laws (`pegScript.sml:302,649-689`).  HOL's
     boolean equalities `… = F`/`… = T` are Lean's negation and the bare
     proposition, and `choicel`/`pegf` carry the reviewed `holArb γ`. -/
