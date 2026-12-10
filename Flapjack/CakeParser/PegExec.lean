@@ -3,6 +3,7 @@ module
 public import Flapjack.Misc.HolWhile
 public import Flapjack.Misc.Location
 public import Flapjack.Misc.Peg
+public import Flapjack.Misc.PegGrammar
 
 @[expose] public section
 
@@ -483,5 +484,33 @@ theorem optmaxMaxErr_assoc {ε : Type} (eo1 eo2 eo3 : Option (Locs × ε)) :
       cases eo3 with
       | none => rw [optmax_none_right, optmax_none_right]
       | some c => simp only [optmax, maxErr_assoc]
+
+/-- Flapjack infrastructure: a PEG result is inhabited as soon as its error
+    type is, because HOL types are always inhabited. -/
+instance instNonemptyPegResult {α γ ε : Type} [Nonempty ε] : Nonempty (PegResult α γ ε) :=
+  ⟨.failure eof (Classical.choice ‹Nonempty ε›)⟩
+
+/-- Original `destResult_def` (`pegexecScript.sml:389`): project the result out
+    of a finished machine state.  HOL's `TotalDefn` fills the other constructors
+    with `ARB`, rendered by `holArb` at the same `pegresult` type. -/
+@[hol "HOL/examples/formal-languages/context-free/pegexecScript.sml" "destResult_def"
+  (total_function_inhabitants := [ε])]
+noncomputable def destResult {α β γ ε : Type} [Nonempty ε] :
+    HolEvalCase α β γ ε → PegResult (List (α × Locs)) γ ε
+  | .result r => r
+  | _ => holArb (PegResult (List (α × Locs)) γ ε)
+
+/-- Original `pegparse_def` (`pegexecScript.sml:392`): the parser driver, which
+    runs the machine and keeps only a successful result. -/
+@[hol "HOL/examples/formal-languages/context-free/pegexecScript.sml" "pegparse_def"
+  (total_function_inhabitants := [γ, ε])]
+noncomputable def pegparse {α β γ ε : Type} [Nonempty γ] [Nonempty ε]
+    (G : Peg α β γ ε) (s : List (α × Locs)) :
+    Option (List (α × Locs) × γ × Option (Locs × ε)) :=
+  if wfG G then
+    match destResult (pegExec G G.start s [] none [] .done .failed) with
+    | .success s' v eo => some (s', v, eo)
+    | .failure _ _ => none
+  else none
 
 end Flapjack.CakeParser
