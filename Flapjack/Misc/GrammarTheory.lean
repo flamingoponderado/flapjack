@@ -381,6 +381,345 @@ theorem FLAT_EQ_SING {α : Type} (l : List (List α)) (x : α) :
     simp [hl, hp, hs]
 
 
+/-- Internal helper: the concatenated fringe of a list of trees. -/
+theorem treesFringe_append {α β loc : Type} (a b : List (ParseTree α β loc)) :
+    treesFringe (a ++ b) = treesFringe a ++ treesFringe b := by
+  induction a with
+  | nil => simp [treesFringe]
+  | cons t rest ih =>
+    simp only [List.cons_append, treesFringe]
+    rw [ih, List.append_assoc]
+
+/-- Internal helper for `fringe_element`: in a list of trees, an element of the
+    concatenated fringe comes from one of the trees, with the surrounding
+    pieces split between that tree's fringe and the other trees. -/
+theorem fringeElementList {α β : Type} (ts : List (ParseTree α β Unit))
+    (p : List (Symbol α β)) (x : Symbol α β) (s : List (Symbol α β)) :
+    treesFringe ts = p ++ [x] ++ s →
+      ∃ ts1 ip is ts2 xpt, ts = ts1 ++ [xpt] ++ ts2 ∧
+        p = treesFringe ts1 ++ ip ∧ s = is ++ treesFringe ts2 ∧
+        treeFringe xpt = ip ++ [x] ++ is := by
+  induction ts generalizing p x s with
+  | nil =>
+    intro h
+    rw [treesFringe.eq_1] at h
+    obtain ⟨hp, -⟩ := List.append_eq_nil_iff.1 h.symm
+    obtain ⟨-, hx⟩ := List.append_eq_nil_iff.1 hp
+    exact absurd hx (by simp)
+  | cons head tail ih =>
+    intro h
+    simp only [treesFringe] at h
+    rw [List.append_assoc] at h
+    rcases List.append_eq_append_iff.1 h with ⟨a, hp, ht⟩ | ⟨b, hh, hb⟩
+    · rw [← List.append_assoc] at ht
+      obtain ⟨ts1, ip, is, ts2, xpt, hsplit, hp', hs', hfringe⟩ := ih a x s ht
+      refine ⟨head :: ts1, ip, is, ts2, xpt, ?_, ?_, hs', hfringe⟩
+      · simp only [hsplit, List.cons_append]
+      · simp only [hp, hp', treesFringe, List.append_assoc]
+    · have hb' : b ++ treesFringe tail = x :: s := by
+        rw [← hb]
+        simp
+      rcases List.append_eq_cons_iff.1 hb' with ⟨hbnil, htail⟩ | ⟨b', hbcons, hstail⟩
+      · obtain rfl : b = [] := hbnil
+        rw [List.append_nil] at hh
+        have ht2 : treesFringe tail = [] ++ [x] ++ s := by
+          rw [htail]
+          simp
+        obtain ⟨ts1, ip, is, ts2, xpt, hsplit, hp', hs', hfringe⟩ := ih [] x s ht2
+        obtain ⟨hfs, hip⟩ := List.append_eq_nil_iff.1 hp'.symm
+        refine ⟨head :: ts1, [], is, ts2, xpt, ?_, ?_, hs', ?_⟩
+        · simp only [hsplit, List.cons_append]
+        · simp only [hh, hfs, treesFringe, List.append_nil]
+        · simpa [hip] using hfringe
+      · obtain rfl : b = x :: b' := hbcons
+        have hh' : treeFringe head = p ++ [x] ++ b' := by
+          rw [hh]
+          simp
+        refine ⟨[], p, b', tail, head, ?_, ?_, ?_, hh'⟩
+        · simp
+        · simp [treesFringe]
+        · exact hstail
+
+/-- Original `fringe_element` (`grammarScript.sml:243`): an element of a tree's
+    fringe is either the whole fringe of a leaf, or comes from a child whose
+    own fringe has it in the middle. -/
+@[hol "HOL/examples/formal-languages/context-free/grammarScript.sml" "fringe_element"]
+theorem fringe_element {α β : Type} (pt : ParseTree α β Unit) (p : List (Symbol α β))
+    (x : Symbol α β) (s : List (Symbol α β)) :
+    treeFringe pt = p ++ [x] ++ s →
+      (pt = .leaf (x, ()) ∧ p = [] ∧ s = []) ∨
+      ∃ nt ip is ts1 xpt ts2,
+        pt = .node (nt, ()) (ts1 ++ [xpt] ++ ts2) ∧
+        p = treesFringe ts1 ++ ip ∧ s = is ++ treesFringe ts2 ∧
+        treeFringe xpt = ip ++ [x] ++ is := by
+  refine ParseTree.rec
+    (motive_1 := fun t => treeFringe t = p ++ [x] ++ s →
+      (t = .leaf (x, ()) ∧ p = [] ∧ s = []) ∨
+      ∃ nt ip is ts1 xpt ts2,
+        t = .node (nt, ()) (ts1 ++ [xpt] ++ ts2) ∧
+        p = treesFringe ts1 ++ ip ∧ s = is ++ treesFringe ts2 ∧
+        treeFringe xpt = ip ++ [x] ++ is)
+    (motive_2 := fun _ => True)
+    ?_ ?_ trivial (fun _ _ _ _ => trivial) pt
+  · intro entry h
+    obtain ⟨sym, l⟩ := entry
+    simp only [treeFringe.eq_1] at h
+    rcases List.append_eq_singleton_iff.1 h.symm with ⟨hp, hs⟩ | ⟨hp, hs⟩
+    · simp at hp
+    · rcases List.append_eq_singleton_iff.1 hp with ⟨hp', hx⟩ | ⟨hp', hx⟩
+      · have hx' : sym = x := by
+          simpa using hx.symm
+        exact Or.inl ⟨by simp [hx'], hp', hs⟩
+      · simp at hx
+  · intro n children ih h
+    obtain ⟨nt, l⟩ := n
+    simp only [treeFringe.eq_2] at h
+    obtain ⟨ts1, ip, is, ts2, xpt, hsplit, hp, hs, hfringe⟩ :=
+      fringeElementList children p x s h
+    refine Or.inr ⟨nt, ip, is, ts1, xpt, ts2, ?_, hp, hs, hfringe⟩
+    simp [hsplit]
+
+
+/-- Internal helper: splice one tree into the middle of a list's fringe. -/
+theorem treesFringe_splice {α β loc : Type} (ts1 ts2 : List (ParseTree α β loc))
+    (t : ParseTree α β loc) :
+    treesFringe (ts1 ++ [t] ++ ts2) = treesFringe ts1 ++ treeFringe t ++ treesFringe ts2 := by
+  rw [treesFringe_append (ts1 ++ [t]) ts2, treesFringe_append ts1 [t], treesFringe.eq_2,
+    treesFringe.eq_1, List.append_nil]
+
+/-- Internal helper: reading the heads of a list of leaf children. -/
+theorem map_treeHead_leaf {α β : Type} (sf : List (Symbol α β)) :
+    (sf.map (fun s => (ParseTree.leaf (s, ()) : ParseTree α β Unit))).map treeHead = sf := by
+  induction sf with
+  | nil => simp
+  | cons s rest ih =>
+    simp only [List.map_cons, treeHead]
+    rw [ih]
+
+/-- Internal helper: the fringe of a list of leaf children is the symbol list. -/
+theorem treesFringe_map_leaf {α β : Type} (sf : List (Symbol α β)) :
+    treesFringe (sf.map (fun s => (ParseTree.leaf (s, ()) : ParseTree α β Unit))) = sf := by
+  induction sf with
+  | nil => simp [treesFringe]
+  | cons s rest ih =>
+    simp only [List.map_cons, treesFringe]
+    rw [treeFringe.eq_1, ih]
+    simp
+
+/-- Original `derive_fringe` (`grammarScript.sml:336`): a valid tree whose fringe
+    rewrites in one step can be rebuilt with the same head, still valid, and the
+    rewritten fringe. -/
+@[hol "HOL/examples/formal-languages/context-free/grammarScript.sml" "derive_fringe"]
+theorem derive_fringe {α β : Type} (pt : ParseTree α β Unit) (sf : List (Symbol α β))
+    (G : Grammar α β) :
+    Derive G (treeFringe pt) sf ∧ validPtree G pt →
+      ∃ pt' : ParseTree α β Unit,
+        treeHead pt' = treeHead pt ∧ validPtree G pt' ∧ treeFringe pt' = sf := by
+  refine (ParseTree.rec
+    (motive_1 := fun t => ∀ sf, Derive G (treeFringe t) sf ∧ validPtree G t →
+      ∃ pt' : ParseTree α β Unit,
+        treeHead pt' = treeHead t ∧ validPtree G pt' ∧ treeFringe pt' = sf)
+    (motive_2 := fun ts => ∀ t, t ∈ ts → ∀ sf, Derive G (treeFringe t) sf ∧ validPtree G t →
+      ∃ pt' : ParseTree α β Unit,
+        treeHead pt' = treeHead t ∧ validPtree G pt' ∧ treeFringe pt' = sf)
+    ?_ ?_ ?_ ?_ pt) sf
+  · intro entry sf h
+    obtain ⟨tok, l⟩ := entry
+    obtain ⟨hderive, -⟩ := h
+    obtain ⟨p, sym, rhs, s, hsf1, hsf2, hprod⟩ := hderive
+    rcases fringe_element (.leaf (tok, l)) p (.nt sym) s hsf1 with
+      ⟨hleaf, hp, hs⟩ | ⟨nt, ip, is, ts1, xpt, ts2, hnode, -, -, -⟩
+    · simp only [ParseTree.leaf.injEq, Prod.mk.injEq] at hleaf
+      obtain ⟨htok, -⟩ := hleaf
+      obtain ⟨prods, hlook, hprodmem⟩ := hprod
+      refine ⟨.node (sym, ()) (sf.map (fun t => .leaf (t, ()))), ?_, ?_, ?_⟩
+      · rw [htok]
+        simp [treeHead]
+      · simp only [validPtree]
+        constructor
+        · refine ⟨prods, hlook, ?_⟩
+          rw [hsf2, hp, hs]
+          simp only [List.nil_append, List.append_nil]
+          rw [map_treeHead_leaf]
+          exact hprodmem
+        · intro c hc
+          obtain ⟨t, -, rfl⟩ := List.mem_map.1 hc
+          simp [validPtree]
+      · rw [treeFringe.eq_2, treesFringe_map_leaf]
+    · simp at hnode
+  · intro n children ih sf h
+    obtain ⟨nt, l⟩ := n
+    obtain ⟨hderive, hvalid⟩ := h
+    obtain ⟨p, sym, rhs, s, hsf1, hsf2, hprod⟩ := hderive
+    simp only [validPtree] at hvalid
+    obtain ⟨⟨prods, hlook, hmem⟩, hvalidChildren⟩ := hvalid
+    rcases fringe_element (.node (nt, l) children) p (.nt sym) s hsf1 with
+      ⟨hleaf, -, -⟩ | ⟨nt', ip, is, ts1, xpt, ts2, hnode, hp, hs, hfx⟩
+    · simp at hleaf
+    · simp only [ParseTree.node.injEq, Prod.mk.injEq] at hnode
+      obtain ⟨⟨-, -⟩, hchildren⟩ := hnode
+      have hxmem : xpt ∈ children := by
+        rw [hchildren]
+        simp
+      have hstep : Derive G (treeFringe xpt) (ip ++ rhs ++ is) := by
+        rw [hfx]
+        exact ⟨ip, sym, rhs, is, by simp, by simp, hprod⟩
+      obtain ⟨pt', hhead, hvalid', hfringe'⟩ :=
+        ih xpt hxmem (ip ++ rhs ++ is) ⟨hstep, hvalidChildren xpt hxmem⟩
+      refine ⟨.node (nt, ()) (ts1 ++ [pt'] ++ ts2), ?_, ?_, ?_⟩
+      · simp [treeHead]
+      · simp only [validPtree]
+        constructor
+        · refine ⟨prods, hlook, ?_⟩
+          have hmap : (ts1 ++ [pt'] ++ ts2).map treeHead = children.map treeHead := by
+            rw [hchildren]
+            simp [hhead]
+          rw [hmap]
+          exact hmem
+        · intro c hc
+          rcases List.mem_append.1 hc with hc | hc
+          · rcases List.mem_append.1 hc with hc | hc
+            · exact hvalidChildren c (by
+                rw [hchildren]
+                simp only [List.mem_append, List.mem_singleton]
+                exact Or.inl (Or.inl hc))
+            · rw [List.mem_singleton] at hc
+              subst hc
+              exact hvalid'
+          · exact hvalidChildren c (by
+              rw [hchildren]
+              simp only [List.mem_append, List.mem_singleton]
+              exact Or.inr hc)
+      · rw [treeFringe.eq_2, treesFringe_splice, hfringe', hsf2, hp, hs]
+        simp only [List.append_assoc]
+  · intro t ht
+    simp at ht
+  · intro head tail ihhead ihtail t ht sf h
+    rcases List.mem_cons.1 ht with rfl | ht
+    · exact ihhead sf h
+    · exact ihtail t ht sf h
+
+/-- Original `ptrees_derive_extensible` (`grammarScript.sml:366`): a valid tree
+    can be extended along any rewrite sequence of its fringe. -/
+@[hol "HOL/examples/formal-languages/context-free/grammarScript.sml" "ptrees_derive_extensible"]
+theorem ptrees_derive_extensible {α β : Type} (pt : ParseTree α β Unit)
+    (sf : List (Symbol α β)) (G : Grammar α β) :
+    validPtree G pt ∧ Derives G (treeFringe pt) sf →
+      ∃ pt' : ParseTree α β Unit,
+        validPtree G pt' ∧ treeHead pt' = treeHead pt ∧ treeFringe pt' = sf := by
+  intro h
+  obtain ⟨hvalid, hderives⟩ := h
+  have key : ∀ (sf2 : List (Symbol α β)), Derives G (treeFringe pt) sf2 →
+      ∃ pt' : ParseTree α β Unit,
+        validPtree G pt' ∧ treeHead pt' = treeHead pt ∧ treeFringe pt' = sf2 := by
+    intro sf2 hd
+    induction hd with
+    | refl => exact ⟨pt, hvalid, rfl, rfl⟩
+    | tail hab hbc ih =>
+      obtain ⟨pfx, sym, rhs, sfx, hsplit, hsf, hprod⟩ := hbc
+      rw [hsf] at *
+      obtain ⟨pt', hv', hh', hf'⟩ := ih
+      have hstep : Derive G (treeFringe pt') (pfx ++ rhs ++ sfx) := by
+        rw [hf']
+        exact ⟨pfx, sym, rhs, sfx, hsplit, rfl, hprod⟩
+      obtain ⟨pt'', hh'', hv'', hf''⟩ := derive_fringe pt' (pfx ++ rhs ++ sfx) G ⟨hstep, hv'⟩
+      exact ⟨pt'', hv'', hh''.trans hh', hf''⟩
+  exact key sf hderives
+
+/-- Original `singleton_derives_ptree` (`grammarScript.sml:386`): a one-symbol
+    word that rewrites to `sf` is the fringe of a valid tree with that head. -/
+@[hol "HOL/examples/formal-languages/context-free/grammarScript.sml" "singleton_derives_ptree"]
+theorem singleton_derives_ptree {α β : Type} (G : Grammar α β) (h : Symbol α β)
+    (sf : List (Symbol α β)) :
+    Derives G [h] sf →
+      ∃ pt : ParseTree α β Unit, validPtree G pt ∧ treeHead pt = h ∧ treeFringe pt = sf := by
+  intro hd
+  have hv : validPtree G (.leaf (h, ())) ∧ treeFringe (.leaf (h, ())) = [h] := by
+    simp [validPtree, treeFringe]
+  have hd' : Derives G (treeFringe (.leaf (h, ()))) sf := by
+    rw [hv.2]
+    exact hd
+  obtain ⟨pt, hv', hh, hf⟩ := ptrees_derive_extensible (.leaf (h, ())) sf G ⟨hv.1, hd'⟩
+  refine ⟨pt, hv', ?_, hf⟩
+  rw [hh]
+  simp [treeHead]
+
+/-- Original `derives_language` (`grammarScript.sml:394`): the language is
+    exactly the set of token lists the start symbol derives. -/
+@[hol "HOL/examples/formal-languages/context-free/grammarScript.sml" "derives_language"]
+theorem derives_language {α β : Type} (G : Grammar α β) :
+    Language G = {ts | Derives G [Symbol.nt G.start] (ts.map Symbol.tok)} := by
+  ext ts
+  constructor
+  · intro hm
+    obtain ⟨pt, hcomp, hf⟩ := hm
+    obtain ⟨hv, hh, htok⟩ := hcomp
+    have h := valid_ptree_derive pt G hv
+    rwa [hh, hf] at h
+  · intro hd
+    obtain ⟨pt, hv, hh, hf⟩ := singleton_derives_ptree G (.nt G.start) (ts.map Symbol.tok) hd
+    refine ⟨pt, ⟨hv, hh, ?_⟩, hf⟩
+    rw [hf]
+    intro s hs
+    rw [List.mem_map] at hs
+    obtain ⟨t, -, rfl⟩ := hs
+    simp [isTok]
+
+/-- Original `derives_split_horizontally` (`grammarScript.sml:432`): a rewrite
+    sequence from a concatenation splits into independent sequences. -/
+@[hol "HOL/examples/formal-languages/context-free/grammarScript.sml" "derives_split_horizontally"]
+theorem derives_split_horizontally {α β : Type} (p s sf : List (Symbol α β))
+    (G : Grammar α β) :
+    Derives G (p ++ s) sf ↔
+      ∃ sf1 sf2, sf = sf1 ++ sf2 ∧ Derives G p sf1 ∧ Derives G s sf2 := by
+  constructor
+  · intro hd
+    have key : ∀ (sf0 sf : List (Symbol α β)), Derives G sf0 sf →
+        ∀ (p s : List (Symbol α β)), sf0 = p ++ s →
+        ∃ sf1 sf2, sf = sf1 ++ sf2 ∧ Derives G p sf1 ∧ Derives G s sf2 := by
+      intro sf0 sf h
+      induction h with
+      | refl =>
+        intro p s hps
+        exact ⟨p, s, hps, Relation.ReflTransGen.refl, Relation.ReflTransGen.refl⟩
+      | tail hab hbc ih =>
+        intro p s hps
+        obtain ⟨sf1, sf2, hmid, hp1, hs2⟩ := ih p s hps
+        obtain ⟨pfx, sym, rhs, sfx, hsplit, hsf, hprod⟩ := hbc
+        rw [hmid] at hsplit
+        rw [List.append_assoc] at hsplit
+        rcases List.append_eq_append_iff.1 hsplit with ⟨a, hpfx, hsf2⟩ | ⟨b, hsf1, hb⟩
+        · rw [← List.append_assoc] at hsf2
+          refine ⟨sf1, a ++ rhs ++ sfx, ?_, hp1, ?_⟩
+          · rw [hsf, hpfx]
+            simp only [List.append_assoc]
+          · refine Relation.ReflTransGen.tail hs2 ⟨a, sym, rhs, sfx, hsf2, rfl, hprod⟩
+        · have hb' : b ++ sf2 = Symbol.nt sym :: sfx := by
+            rw [← hb]
+            simp
+          rcases List.append_eq_cons_iff.1 hb' with ⟨hbnil, hsf2⟩ | ⟨b', hbcons, hsfx⟩
+          · obtain rfl : b = [] := hbnil
+            rw [List.append_nil] at hsf1
+            refine ⟨sf1, rhs ++ sfx, ?_, hp1, ?_⟩
+            · rw [hsf, hsf1]
+              simp only [List.append_assoc]
+            · refine Relation.ReflTransGen.tail hs2 ⟨[], sym, rhs, sfx, ?_, rfl, hprod⟩
+              rw [hsf2]
+              simp
+          · obtain rfl : b = Symbol.nt sym :: b' := hbcons
+            have hsf1' : sf1 = pfx ++ [Symbol.nt sym] ++ b' := by
+              rw [hsf1]
+              simp
+            refine ⟨pfx ++ rhs ++ b', sf2, ?_, ?_, hs2⟩
+            · rw [hsf, hsfx]
+              simp only [List.append_assoc]
+            · refine Relation.ReflTransGen.tail hp1 ⟨pfx, sym, rhs, b', ?_, rfl, hprod⟩
+              rw [hsf1']
+    exact key _ _ hd p s rfl
+  · rintro ⟨sf1, sf2, rfl, hp1, hs2⟩
+    exact derives_paste_horizontally G ⟨hp1, hs2⟩
+
+
 end Flapjack.Misc.Grammar
 
 /- Canonical finite-map codec witness for the reviewed `Grammar` carrier, in
