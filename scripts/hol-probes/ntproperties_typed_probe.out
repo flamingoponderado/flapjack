@@ -1,0 +1,3 @@
+firstSet_def_typed=∀(G :(α, β) grammar) (sf :(α, β) symbol list). firstSet G sf = {t | ∃(rest :(α, β) symbol list). derives G sf ((TOK t :(α, β) symbol)::rest)}
+firstSet_nonempty_fringe_typed=∀(pt :(α, β, γ) parsetree) (t :α) (rest :(α, β) symbol list). ptree_fringe pt = (TOK t :(α, β) symbol)::rest ∧ valid_ptree (G :(α, β) grammar) pt ⇒ t ∈ firstSet G [ptree_head pt]
+IN_firstSet_typed=(t :α) ∈ firstSet (G :(α, β) grammar) [(sym :(α, β) symbol)] ⇒ ∃(pt :(α, β, unit) parsetree) (rest :(α, β) symbol list). ptree_head pt = sym ∧ valid_ptree G pt ∧ ptree_fringe pt = (TOK t :(α, β) symbol)::rest

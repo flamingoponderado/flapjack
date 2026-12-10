@@ -134,6 +134,12 @@ def Derive {α β : Type} (G : Grammar α β) (sf1 sf2 : List (Symbol α β)) : 
 abbrev Derives {α β : Type} (G : Grammar α β) : List (Symbol α β) → List (Symbol α β) → Prop :=
   Relation.ReflTransGen (Derive G)
 
+/-- Original `firstSet_def` (`NTpropertiesScript.sml:259`): the terminals that
+    can begin a derivation of the given symbol sequence. -/
+@[hol "HOL/examples/formal-languages/context-free/NTpropertiesScript.sml" "firstSet_def"]
+def firstSet {α β : Type} (G : Grammar α β) (sf : List (Symbol α β)) : Set α :=
+  {t | ∃ rest : List (Symbol α β), Derives G sf (Symbol.tok t :: rest)}
+
 /-- Original `derive_common_prefix` (`grammarScript.sml:142`): a rewrite step is
     preserved by a common prefix. -/
 @[hol "HOL/examples/formal-languages/context-free/grammarScript.sml" "derive_common_prefix"]
@@ -625,6 +631,35 @@ theorem ptrees_derive_extensible {α β : Type} (pt : ParseTree α β Unit)
       obtain ⟨pt'', hh'', hv'', hf''⟩ := derive_fringe pt' (pfx ++ rhs ++ sfx) G ⟨hstep, hv'⟩
       exact ⟨pt'', hv'', hh''.trans hh', hf''⟩
   exact key sf hderives
+
+/-- Original `firstSet_nonempty_fringe` (`NTpropertiesScript.sml:267`): a valid
+    tree whose fringe starts with `TOK t` has `t` in the first set of its head. -/
+@[hol "HOL/examples/formal-languages/context-free/NTpropertiesScript.sml"
+  "firstSet_nonempty_fringe"]
+theorem firstSet_nonempty_fringe {α β loc : Type} (pt : ParseTree α β loc) (t : α)
+    (rest : List (Symbol α β)) (G : Grammar α β)
+    (h : treeFringe pt = Symbol.tok t :: rest ∧ validPtree G pt) :
+    t ∈ firstSet G [treeHead pt] := by
+  obtain ⟨hfr, hv⟩ := h
+  rw [firstSet, Set.mem_ofPred_eq]
+  exact ⟨rest, hfr ▸ valid_ptree_derive pt G hv⟩
+
+/-- Original `IN_firstSet` (`NTpropertiesScript.sml:274`): a terminal in the
+    first set of a one-symbol word begins the fringe of a valid tree whose head
+    is that symbol. -/
+@[hol "HOL/examples/formal-languages/context-free/NTpropertiesScript.sml" "IN_firstSet"]
+theorem IN_firstSet {α β : Type} (t : α) (G : Grammar α β) (sym : Symbol α β)
+    (h : t ∈ firstSet G [sym]) :
+    ∃ (pt : ParseTree α β Unit) (rest : List (Symbol α β)),
+      treeHead pt = sym ∧ validPtree G pt ∧ treeFringe pt = Symbol.tok t :: rest := by
+  rw [firstSet, Set.mem_ofPred_eq] at h
+  obtain ⟨rest, hd⟩ := h
+  have hvleaf : validPtree G (.leaf (sym, ())) := by simp [validPtree]
+  have hd' : Derives G (treeFringe (.leaf (sym, ()))) (Symbol.tok t :: rest) := by
+    simpa [treeFringe] using hd
+  obtain ⟨pt', hv, hhead, hfringe⟩ :=
+    ptrees_derive_extensible (.leaf (sym, ())) (Symbol.tok t :: rest) G ⟨hvleaf, hd'⟩
+  exact ⟨pt', rest, by simpa [treeHead] using hhead, hv, hfringe⟩
 
 /-- Original `singleton_derives_ptree` (`grammarScript.sml:386`): a one-symbol
     word that rewrites to `sf` is the fringe of a valid tree with that head. -/

@@ -13787,6 +13787,12 @@ run_probe location_typed_probeScript.sml location_typed_probe.out \
   "$hol_dir/examples/formal-languages/context-free/locationScript.sml" \
   "$hol_dir/examples/formal-languages/context-free"
 
+# Typed captures for NTpropertiesScript's first-set definition.
+run_probe ntproperties_typed_probeScript.sml ntproperties_typed_probe.out \
+  firstSet_def_typed firstSet_nonempty_fringe_typed IN_firstSet_typed \
+  "$hol_dir/examples/formal-languages/context-free/NTpropertiesScript.sml" \
+  "$hol_dir/examples/formal-languages/context-free"
+
 # Typed captures for the generic PEG carriers and result helpers (pegScript).
 run_probe peg_base_typed_probeScript.sml peg_base_typed_probe.out \
   pegsym_typed peg_typed pegresult_typed isSuccess_def_typed isFailure_def_typed \
