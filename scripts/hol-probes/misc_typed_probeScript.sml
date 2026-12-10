@@ -500,3 +500,4 @@ fun capture label name =
 
 val _ = capture "FRONT_COUNT_IMP_source_statement_typed" "FRONT_COUNT_IMP";
 val _ = emit "SUM_MAP_COUNT_LIST_typed" "SUM_MAP_COUNT_LIST";
+val _ = emit "SUBMAP_mono_FUPDATE_LIST_typed" "SUBMAP_mono_FUPDATE_LIST";
