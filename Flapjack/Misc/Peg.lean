@@ -301,6 +301,176 @@ inductive PegEvalList {α β γ ε : Type} (G : Peg α β γ ε) :
       PegEvalList G (s0, e) (s2, c :: cs, eo)
 end
 
+/-! The `peg_eval` characterisation theorems (`pegScript.sml:546-600`): each
+    constructor of the evaluation relation inverted into an explicit
+    existential form.  HOL's `Success`/`Failure` are `.success`/`.failure`, its
+    `FDOM`/`FAPPLY` pair is the reviewed `lookup = some rule` form, `UNCURRY
+    Failure` is the pair-destructured `.failure`, and HOL's `¬P`/`P` on a `bool`
+    predicate are `P … = false`/`P … = true`. -/
+
+/-- Original `peg_eval_seq_SOME` (`pegScript.sml:546`). -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "peg_eval_seq_SOME"]
+theorem peg_eval_seq_SOME {α β γ ε : Type} (G : Peg α β γ ε) (i0 : List (α × Locs))
+    (s1 s2 : PegSym α β γ ε) (f : γ → γ → γ) (i : List (α × Locs)) (r : γ)
+    (eo : Option (Locs × ε)) :
+    PegEval G (i0, .seq s1 s2 f) (.success i r eo) ↔
+      ∃ i1 r1 r2 eo1, PegEval G (i0, s1) (.success i1 r1 eo1) ∧
+        PegEval G (i1, s2) (.success i r2 eo) ∧ r = f r1 r2 := by
+  constructor
+  · intro h
+    cases h with
+    | seqSuccess e1 e2 s0 s1 s2 c1 c2 f eo1 eo2 h1 h2 =>
+      exact ⟨s1, c1, c2, eo1, h1, h2, rfl⟩
+  · rintro ⟨i1, r1, r2, eo1, h1, h2, rfl⟩
+    apply PegEval.seqSuccess
+    · exact h1
+    · exact h2
+
+/-- Original `peg_eval_seq_NONE` (`pegScript.sml:554`). -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "peg_eval_seq_NONE"]
+theorem peg_eval_seq_NONE {α β γ ε : Type} (G : Peg α β γ ε) (i0 : List (α × Locs))
+    (s1 s2 : PegSym α β γ ε) (f : γ → γ → γ) (fl : Locs) (fe : ε) :
+    PegEval G (i0, .seq s1 s2 f) (.failure fl fe) ↔
+      PegEval G (i0, s1) (.failure fl fe) ∨
+        ∃ i r eo, PegEval G (i0, s1) (.success i r eo) ∧
+          PegEval G (i, s2) (.failure fl fe) := by
+  constructor
+  · intro h
+    cases h with
+    | seqFail1 e1 e2 s f fl fe h1 => exact Or.inl h1
+    | seqFail2 e1 e2 f s0 eo s1 c1 fl fe h1 h2 => exact Or.inr ⟨s1, c1, eo, h1, h2⟩
+  · intro h
+    rcases h with h1 | ⟨i, r, eo, h1, h2⟩
+    · apply PegEval.seqFail1
+      exact h1
+    · apply PegEval.seqFail2
+      · exact h1
+      · exact h2
+
+/-- Original `peg_eval_tok_NONE` (`pegScript.sml:563`), HOL's `SIMP_CONV`
+    result: a token failure either rejects a present symbol or hits the end of
+    the input. -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "peg_eval_tok_NONE"]
+theorem peg_eval_tok_NONE {α β γ ε : Type} (G : Peg α β γ ε) (i : List (α × Locs))
+    (P : α → Bool) (f : α × Locs → γ) (fl : Locs) (fe : ε) :
+    PegEval G (i, .tok P f) (.failure fl fe) ↔
+      (∃ h t, i = h :: t ∧ fl = h.2 ∧ fe = G.tokFalse ∧ P h.1 = false) ∨
+        (i = [] ∧ fl = eof ∧ fe = G.tokEof) := by
+  constructor
+  · intro h
+    cases h with
+    | tokFailureF h' t P f hP => exact Or.inl ⟨h', t, rfl, rfl, rfl, hP⟩
+    | tokFailureEof P f => exact Or.inr ⟨rfl, rfl, rfl⟩
+  · intro h
+    rcases h with ⟨h', t, hi, hfl, hfe, hP⟩ | ⟨hi, hfl, hfe⟩
+    · subst hi
+      subst hfl
+      subst hfe
+      apply PegEval.tokFailureF
+      exact hP
+    · subst hi
+      subst hfl
+      subst hfe
+      apply PegEval.tokFailureEof
+
+/-- Original `peg_eval_tok_SOME` (`pegScript.sml:567`). -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "peg_eval_tok_SOME"]
+theorem peg_eval_tok_SOME {α β γ ε : Type} (G : Peg α β γ ε) (i0 : List (α × Locs))
+    (P : α → Bool) (f : α × Locs → γ) (i : List (α × Locs)) (r : γ)
+    (eo : Option (Locs × ε)) :
+    PegEval G (i0, .tok P f) (.success i r eo) ↔
+      ∃ h l, P h = true ∧ i0 = (h, l) :: i ∧ r = f (h, l) ∧ eo = none := by
+  constructor
+  · intro h
+    cases h with
+    | tokSuccess e t P f hP => exact ⟨e.1, e.2, hP, rfl, rfl, rfl⟩
+  · rintro ⟨h, l, hP, rfl, rfl, rfl⟩
+    apply PegEval.tokSuccess
+    exact hP
+
+/-- Original `peg_eval_empty[simp]` (`pegScript.sml:573`). -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "peg_eval_empty"]
+theorem peg_eval_empty {α β γ ε : Type} (G : Peg α β γ ε) (i : List (α × Locs)) (r : γ)
+    (x : PegResult (List (α × Locs)) γ ε) :
+    PegEval G (i, .empty r) x ↔ x = .success i r none := by
+  constructor
+  · intro h
+    cases h with
+    | empty s c => rfl
+  · intro h
+    cases h
+    apply PegEval.empty
+
+/-- Original `peg_eval_NT_SOME` (`pegScript.sml:578`): HOL's `N ∈ FDOM G.rules`
+    and `G.rules ' N` are the reviewed `lookup N = some rule` form used by the
+    `nt` constructor. -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "peg_eval_NT_SOME"]
+theorem peg_eval_NT_SOME {α β γ ε : Type} (G : Peg α β γ ε) (i0 : List (α × Locs))
+    (N : Sum β Nat) (f : γ → γ) (i : List (α × Locs)) (r : γ) (eo : Option (Locs × ε)) :
+    PegEval G (i0, .nt N f) (.success i r eo) ↔
+      ∃ r0 rule, r = f r0 ∧ G.rules.lookup N = some rule ∧
+        PegEval G (i0, rule) (.success i r0 eo) := by
+  constructor
+  · intro h
+    generalize hres : (PegResult.success i r eo : PegResult (List (α × Locs)) γ ε) = res at h
+    cases h with
+    | nt n s f rule res0 hlook hpe =>
+      cases res0 with
+      | success a c eo0 =>
+        simp only [resultmap, PegResult.success.injEq] at hres
+        obtain ⟨rfl, rfl, rfl⟩ := hres
+        exact ⟨c, rule, rfl, hlook, hpe⟩
+      | failure fl fe =>
+        simp only [resultmap] at hres
+        cases hres
+  · rintro ⟨r0, rule, rfl, hlook, hpe⟩
+    exact PegEval.nt N i0 f rule (.success i r0 eo) hlook hpe
+
+/-- Original `peg_eval_choice` (`pegScript.sml:585`): the three choice outcomes,
+    with HOL's `f ∘ INL` as `fun y => f (.inl y)`, `f $ INR r` as `f (.inr r)`,
+    and `UNCURRY Failure (MAXerr …)` as the pair-destructured `.failure`. -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "peg_eval_choice"]
+theorem peg_eval_choice {α β γ ε : Type} (G : Peg α β γ ε) (i0 : List (α × Locs))
+    (s1 s2 : PegSym α β γ ε) (f : Sum γ γ → γ) :
+    ∀ x : PegResult (List (α × Locs)) γ ε,
+      PegEval G (i0, .choice s1 s2 f) x ↔
+        (∃ sr, PegEval G (i0, s1) sr ∧ isSuccess sr = true ∧
+          x = resultmap (fun y => f (.inl y)) sr) ∨
+        (∃ i r eo fl fe, PegEval G (i0, s1) (.failure fl fe) ∧
+          PegEval G (i0, s2) (.success i r eo) ∧
+          x = .success i (f (.inr r)) (optmax maxErr (some (fl, fe)) eo)) ∨
+        ∃ fl1 fe1 fl2 fe2, PegEval G (i0, s1) (.failure fl1 fe1) ∧
+          PegEval G (i0, s2) (.failure fl2 fe2) ∧
+          x = .failure (maxErr (fl1, fe1) (fl2, fe2)).1 (maxErr (fl1, fe1) (fl2, fe2)).2 := by
+  intro x
+  constructor
+  · intro h
+    cases h with
+    | choiceFail e1 e2 s f fl1 fe1 fl2 fe2 h1 h2 =>
+      exact Or.inr (Or.inr ⟨fl1, fe1, fl2, fe2, h1, h2, rfl⟩)
+    | choiceSuccess1 e1 e2 s0 f s r eo h1 =>
+      exact Or.inl ⟨.success s r eo, h1, rfl, rfl⟩
+    | choiceSuccess2 e1 e2 s0 s r eo f fl fe h1 h2 =>
+      exact Or.inr (Or.inl ⟨s, r, eo, fl, fe, h1, h2, rfl⟩)
+  · intro h
+    rcases h with ⟨sr, h1, hsucc, hx⟩ | ⟨i, r, eo, fl, fe, h1, h2, hx⟩ |
+      ⟨fl1, fe1, fl2, fe2, h1, h2, hx⟩
+    · cases sr with
+      | success s r eo =>
+        subst hx
+        apply PegEval.choiceSuccess1
+        exact h1
+      | failure fl fe =>
+        simp [isSuccess] at hsucc
+    · subst hx
+      apply PegEval.choiceSuccess2
+      · exact h1
+      · exact h2
+    · subst hx
+      apply PegEval.choiceFail
+      · exact h1
+      · exact h2
+
 /-! `peg0`, `peggt0` and `pegfail` (`pegScript.sml:255-306`): the mutual
 zero-, positive- and failing-consumption predicates.  HOL states each rule's
 premise as a disjunction of cases; Lean's inductives require constructor
