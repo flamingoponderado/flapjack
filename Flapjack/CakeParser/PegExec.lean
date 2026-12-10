@@ -424,4 +424,64 @@ theorem pegNtThm {α β γ ε : Type} (G : Peg α β γ ε) (n : Sum β Nat) (nf
   | some rule => rfl
   | none => rw [coreloop_Looped]
 
+/-- Flapjack helper: `maxErr` picks the pair with the larger start position. -/
+theorem maxErr_eq_left {ε : Type} (a b : Locs × ε) (h : locsLe a.1 b.1) :
+    maxErr a b = b := by
+  unfold maxErr
+  rw [if_pos h]
+
+/-- Flapjack helper: `maxErr` keeps the left pair when its start is larger. -/
+theorem maxErr_eq_right {ε : Type} (a b : Locs × ε) (h : ¬ locsLe a.1 b.1) :
+    maxErr a b = a := by
+  unfold maxErr
+  rw [if_neg h]
+
+/-- Flapjack helper: `maxErr` is associative, because `locsLe` is a total
+    preorder (`locsLe_total`, `locsLe_trans`).  HOL derives the same fact inside
+    its `OME_ASSOC` proof. -/
+theorem maxErr_assoc {ε : Type} (a b c : Locs × ε) :
+    maxErr (maxErr a b) c = maxErr a (maxErr b c) := by
+  by_cases hab : locsLe a.1 b.1
+  · rw [maxErr_eq_left a b hab]
+    by_cases hbc : locsLe b.1 c.1
+    · have hac : locsLe a.1 c.1 := locsLe_trans a.1 b.1 c.1 ⟨hab, hbc⟩
+      rw [maxErr_eq_left b c hbc, maxErr_eq_left a c hac]
+    · rw [maxErr_eq_right b c hbc, maxErr_eq_left a b hab]
+  · rw [maxErr_eq_right a b hab]
+    have hba : locsLe b.1 a.1 := (locsLe_total a.1 b.1).resolve_left hab
+    by_cases hbc : locsLe b.1 c.1
+    · rw [maxErr_eq_left b c hbc]
+    · have hac : ¬ locsLe a.1 c.1 :=
+        fun h => hbc (locsLe_trans b.1 a.1 c.1 ⟨hba, h⟩)
+      rw [maxErr_eq_right b c hbc, maxErr_eq_right a c hac, maxErr_eq_right a b hab]
+
+/-- Flapjack helper: `optmax` with `none` on the left is the identity. -/
+theorem optmax_none_left {β : Type} (f : β → β → β) (x : Option β) :
+    optmax f none x = x := by
+  cases x with
+  | none => rfl
+  | some y => rfl
+
+/-- Flapjack helper: `optmax` with `none` on the right is the identity. -/
+theorem optmax_none_right {β : Type} (f : β → β → β) (x : Option β) :
+    optmax f x none = x := by
+  cases x with
+  | none => rfl
+  | some y => rfl
+
+/-- Flapjack helper: HOL's local `OME_ASSOC` (`pegexecScript.sml:265`), where
+    `OME` is the overloaded `optmax MAXerr`. -/
+theorem optmaxMaxErr_assoc {ε : Type} (eo1 eo2 eo3 : Option (Locs × ε)) :
+    optmax maxErr eo1 (optmax maxErr eo2 eo3) =
+      optmax maxErr (optmax maxErr eo1 eo2) eo3 := by
+  cases eo1 with
+  | none => rw [optmax_none_left, optmax_none_left]
+  | some a =>
+    cases eo2 with
+    | none => rw [optmax_none_left, optmax_none_right]
+    | some b =>
+      cases eo3 with
+      | none => rw [optmax_none_right, optmax_none_right]
+      | some c => simp only [optmax, maxErr_assoc]
+
 end Flapjack.CakeParser
