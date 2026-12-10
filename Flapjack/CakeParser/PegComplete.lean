@@ -845,4 +845,36 @@ theorem peg_eval_NT_NONE (i0 : List (Token × Locs)) (n : Nonterminal) (fl : Loc
   · rintro ⟨rule, hlook, hpe⟩
     exact ⟨.failure fl fe, rfl, rule, hlook, hpe⟩
 
+/-- Original `nUQTyOp_input_monotone` (`pegCompleteScript.sml:1078`): a
+    successful `nUQTyOp` parse survives appending to the rest of the input. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "nUQTyOp_input_monotone"]
+theorem nUQTyOp_input_monotone
+    (i0 : List (Token × Locs)) (i : List (Token × Locs))
+    (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
+    (eo : Option (Locs × MlString)) (sfx : List (Token × Locs))
+    (h : PegEval cmlPEG (i0, .nt (mkNT .nUQTyOp) id) (.success i r eo)) :
+    PegEval cmlPEG (i0 ++ sfx, .nt (mkNT .nUQTyOp) id) (.success (i ++ sfx) r eo) := by
+  rw [peg_eval_NT_SOME] at h ⊢
+  obtain ⟨r0, rule, hr, hlook, hpe⟩ := h
+  have hrule : cmlPEG.rules.lookup (mkNT .nUQTyOp) =
+      some (pegfCml (.tok isAlphaSym mktokLf) (bindNT .nUQTyOp)) := by
+    simp only [cmlPEG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+      FUPDATE_LIST_HOL_cons]
+    rfl
+  rw [hrule] at hlook
+  obtain rfl := Option.some.inj hlook
+  refine ⟨r0, _, hr, hrule, ?_⟩
+  rw [pegfCml, peg_eval_seq_SOME] at hpe ⊢
+  obtain ⟨i1, r1, r2, eo1, h1, h2, hr0⟩ := hpe
+  rw [peg_eval_tok_SOME] at h1
+  obtain ⟨tk, l, hP, hi0, hr1, heo1⟩ := h1
+  cases h2 with
+  | empty s c =>
+    refine ⟨i ++ sfx, r1, [], eo1, ?_, ?_, ?_⟩
+    · rw [hi0, hr1, heo1]
+      simp only [List.cons_append]
+      exact PegEval.tokSuccess (tk, l) (i ++ sfx) _ _ hP
+    · exact PegEval.empty (i ++ sfx) []
+    · simpa using hr0
+
 end Flapjack.CakeParser
