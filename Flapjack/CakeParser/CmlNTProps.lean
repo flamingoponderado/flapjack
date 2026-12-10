@@ -13,6 +13,7 @@ namespace Flapjack.CakeParser
 
 open Flapjack.Misc.Location
 open Flapjack.Misc.Grammar
+open Flapjack.Basis.Pure.MlString
 open Classical
 
 /-- A nonterminal with a single token-headed production has that token as its
@@ -205,5 +206,118 @@ theorem firstSet_nDecl :
     · refine ⟨_, Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl))))), ?_⟩
       rw [firstSet_nStructure, Set.mem_singleton_iff]
       exact h
+
+/-- The `cmlG` rule of `nUQTyOp`. -/
+private theorem cmlG_lookup_UQTyOp :
+    cmlG.rules.lookup (mkNT .nUQTyOp) = some (fun r =>
+      (∃ m, r = [Symbol.tok (.alphaT m)]) ∨
+      (∃ m, r = [Symbol.tok (.symbolT m)])) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nUQTyOp` has only token-headed productions, so it is never nullable. -/
+private theorem not_nullable_UQTyOp : ¬ nullable cmlG [Symbol.nt (mkNT .nUQTyOp)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_UQTyOp, Option.some.injEq] at hlook
+  have hmem' : (∃ m, r = [Symbol.tok (.alphaT m)]) ∨
+      (∃ m, r = [Symbol.tok (.symbolT m)]) := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  rcases hmem' with ⟨m, rfl⟩ | ⟨m, rfl⟩
+  · exact nullable_CONS_TOK cmlG (.alphaT m) [] hr
+  · exact nullable_CONS_TOK cmlG (.symbolT m) [] hr
+
+/-- Original `firstSet_nUQTyOp` (`cmlNTPropsScript.sml:16`).
+
+    Size disclosure (Q27): HOL closes this with
+    `simp[Once firstSet_NT, cmlG_applied, cmlG_FDOM]` and an extensionality
+    step.  Lean has no `cmlG_applied`/`cmlG_FDOM` bundle, so it additionally
+    proves non-nullability by hand (both productions are single tokens) before
+    walking the token-indexed union. -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nUQTyOp"]
+theorem firstSet_nUQTyOp (rest : List (Symbol Token Nonterminal)) :
+    firstSet cmlG (Symbol.nt (mkNT .nUQTyOp) :: rest) =
+      Set.range Token.alphaT ∪ Set.range Token.symbolT := by
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, cmlG_lookup_UQTyOp⟩, cmlG_lookup_UQTyOp]
+  rw [if_neg not_nullable_UQTyOp, Set.union_empty]
+  ext tk
+  simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
+    Set.mem_union, Set.mem_range]
+  constructor
+  · rintro ⟨i, hi, ht⟩
+    rcases hi with ⟨m, rfl⟩ | ⟨m, rfl⟩
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      exact Or.inl ⟨m, ht.symm⟩
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      exact Or.inr ⟨m, ht.symm⟩
+  · rintro (⟨s, hs⟩ | ⟨s, hs⟩)
+    · refine ⟨_, Or.inl ⟨s, rfl⟩, ?_⟩
+      rw [firstSet_TOK, Set.mem_singleton_iff]
+      exact hs.symm
+    · refine ⟨_, Or.inr ⟨s, rfl⟩, ?_⟩
+      rw [firstSet_TOK, Set.mem_singleton_iff]
+      exact hs.symm
+
+/-- The `cmlG` rule of `nTyOp`. -/
+private theorem cmlG_lookup_TyOp :
+    cmlG.rules.lookup (mkNT .nTyOp) = some (fun r =>
+      r = [Symbol.nt (mkNT .nUQTyOp)] ∨
+      (∃ p m, r = [Symbol.tok (.longidT p m)])) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nTyOp` is never nullable: its productions are `nUQTyOp` and a longid
+    token, neither of which derives the empty word. -/
+private theorem not_nullable_TyOp : ¬ nullable cmlG [Symbol.nt (mkNT .nTyOp)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_TyOp, Option.some.injEq] at hlook
+  have hmem' : r = [Symbol.nt (mkNT .nUQTyOp)] ∨
+      (∃ p m, r = [Symbol.tok (.longidT p m)]) := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  rcases hmem' with rfl | ⟨p, m, rfl⟩
+  · exact not_nullable_UQTyOp hr
+  · exact nullable_CONS_TOK cmlG (.longidT p m) [] hr
+
+/-- Original `firstSet_nTyOp` (`cmlNTPropsScript.sml:24`).
+
+    Size disclosure (Q27): as for `firstSet_nUQTyOp`, the Lean proof also
+    discharges non-nullability by hand because Lean has no `cmlG_applied`/
+    `cmlG_FDOM` bundle. -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nTyOp"]
+theorem firstSet_nTyOp (rest : List (Symbol Token Nonterminal)) :
+    firstSet cmlG (Symbol.nt (mkNT .nTyOp) :: rest) =
+      Set.range Token.alphaT ∪ Set.range Token.symbolT ∪
+        Set.range (fun p : Path × MlString => Token.longidT p.1 p.2) := by
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, cmlG_lookup_TyOp⟩, cmlG_lookup_TyOp]
+  rw [if_neg not_nullable_TyOp, Set.union_empty]
+  ext tk
+  simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
+    Set.mem_union, Set.mem_range]
+  constructor
+  · rintro ⟨i, hi, ht⟩
+    rcases hi with rfl | ⟨p, m, rfl⟩
+    · rw [firstSet_nUQTyOp] at ht
+      rcases ht with ⟨s, hs⟩ | ⟨s, hs⟩
+      · exact Or.inl (Or.inl ⟨s, hs⟩)
+      · exact Or.inl (Or.inr ⟨s, hs⟩)
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      exact Or.inr ⟨(p, m), ht.symm⟩
+  · rintro ((⟨s, hs⟩ | ⟨s, hs⟩) | ⟨q, hq⟩)
+    · refine ⟨_, Or.inl rfl, ?_⟩
+      rw [firstSet_nUQTyOp]
+      exact Or.inl ⟨s, hs⟩
+    · refine ⟨_, Or.inl rfl, ?_⟩
+      rw [firstSet_nUQTyOp]
+      exact Or.inr ⟨s, hs⟩
+    · refine ⟨_, Or.inr ⟨q.1, q.2, rfl⟩, ?_⟩
+      rw [firstSet_TOK, Set.mem_singleton_iff]
+      exact hq.symm
 
 end Flapjack.CakeParser

@@ -3,3 +3,5 @@ firstSet_nTypeAbbrevDec_typed=firstSet cmlG [(NN nTypeAbbrevDec :(token, MMLnonT
 firstSet_nStructure_typed=firstSet cmlG [(NN nStructure :(token, MMLnonT) symbol)] = {StructureT}
 firstSet_nLetDec_typed=firstSet cmlG [(NN nLetDec :(token, MMLnonT) symbol)] = {ValT; FunT}
 firstSet_nDecl_typed=firstSet cmlG [(NN nDecl :(token, MMLnonT) symbol)] = {ValT; FunT; DatatypeT; ExceptionT; TypeT; LocalT; StructureT}
+firstSet_nUQTyOp_typed=firstSet cmlG ((NN nUQTyOp :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = {AlphaT s | T} ∪ {SymbolT s | T}
+firstSet_nTyOp_typed=firstSet cmlG ((NN nTyOp :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = {AlphaT s | T} ∪ {SymbolT s | T} ∪ {LongidT s1 s2 | T}

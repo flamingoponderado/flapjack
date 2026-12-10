@@ -13826,7 +13826,7 @@ run_probe peg_sound_typed_probeScript.sml peg_sound_typed_probe.out \
 # Typed captures for NTpropertiesScript's first-set definition.
 run_probe cml_ntprops_typed_probeScript.sml cml_ntprops_typed_probe.out \
   firstSet_nTypeDec_typed firstSet_nTypeAbbrevDec_typed firstSet_nStructure_typed \
-  firstSet_nLetDec_typed firstSet_nDecl_typed \
+  firstSet_nLetDec_typed firstSet_nDecl_typed firstSet_nUQTyOp_typed firstSet_nTyOp_typed \
   "$cake_dir/compiler/parsing/proofs/cmlNTPropsScript.sml" \
   "$cake_dir/compiler/parsing/proofs"
 

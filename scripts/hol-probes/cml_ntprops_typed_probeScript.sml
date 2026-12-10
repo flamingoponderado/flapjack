@@ -20,3 +20,5 @@ val _ = emitIn "firstSet_nTypeAbbrevDec_typed" "cmlNTProps" "firstSet_nTypeAbbre
 val _ = emitIn "firstSet_nStructure_typed" "cmlNTProps" "firstSet_nStructure";
 val _ = emitIn "firstSet_nLetDec_typed" "cmlNTProps" "firstSet_nLetDec";
 val _ = emitIn "firstSet_nDecl_typed" "cmlNTProps" "firstSet_nDecl";
+val _ = emitIn "firstSet_nUQTyOp_typed" "cmlNTProps" "firstSet_nUQTyOp";
+val _ = emitIn "firstSet_nTyOp_typed" "cmlNTProps" "firstSet_nTyOp";
