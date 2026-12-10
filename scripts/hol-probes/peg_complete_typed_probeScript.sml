@@ -127,3 +127,4 @@ val _ = emit "nUQTyOp_input_monotone_typed" "nUQTyOp_input_monotone";
 val _ = emit "nTyOp_input_monotone_typed" "nTyOp_input_monotone";
 val _ = emit "nUQTyOp_input_monotone_prime_typed" "nUQTyOp_input_monotone'";
 val _ = emit "nTyOp_input_monotone_prime_typed" "nTyOp_input_monotone'";
+val _ = emit "nConstructorName_input_monotone_typed" "nConstructorName_input_monotone";

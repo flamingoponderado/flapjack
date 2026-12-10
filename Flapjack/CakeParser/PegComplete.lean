@@ -910,6 +910,77 @@ private theorem nUQTyOp_failure_append (h : Token) (l : Locs)
     · simp at hi
   · cases hempty
 
+/-- A failing bare-token rule on a non-empty input fails at its head token, so
+    appending to the rest of the input preserves the failure. -/
+private theorem ntTok_failure_append (n : Nonterminal) (P : Token → Bool)
+    (g : Token × Locs → List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
+    (hlook : cmlPEG.rules.lookup (mkNT n) = some (.tok P g))
+    (h : Token) (l : Locs) (t : List (Token × Locs)) (fl : Locs) (fe : MlString)
+    (sfx : List (Token × Locs))
+    (hf : PegEval cmlPEG ((h, l) :: t, .nt (mkNT n) id) (.failure fl fe)) :
+    PegEval cmlPEG ((h, l) :: (t ++ sfx), .nt (mkNT n) id) (.failure fl fe) := by
+  rw [peg_eval_NT_NONE] at hf
+  obtain ⟨rule, hlk, hpe⟩ := hf
+  rw [hlook] at hlk
+  obtain rfl := Option.some.inj hlk
+  rw [peg_eval_tok_NONE] at hpe
+  rcases hpe with ⟨h', t', hi, hfl, hfe, hP⟩ | ⟨hi, _, _⟩
+  · obtain ⟨hp, rfl⟩ := (List.cons.injEq ..).mp hi
+    obtain ⟨rfl, rfl⟩ := (Prod.mk.injEq ..).mp hp
+    subst hfl
+    subst hfe
+    rw [peg_eval_NT_NONE]
+    refine ⟨_, hlook, ?_⟩
+    exact PegEval.tokFailureF h' (t ++ sfx) P g hP
+  · simp at hi
+
+/-- A failing `pegf (tok …)` rule on a non-empty input fails at its head token,
+    so appending to the rest of the input preserves the failure. -/
+private theorem ntPegfCmlTok_failure_append (n : Nonterminal) (P : Token → Bool)
+    (g : Token × Locs → List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
+    (f : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs) →
+      List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
+    (hlook : cmlPEG.rules.lookup (mkNT n) = some (pegfCml (.tok P g) f))
+    (h : Token) (l : Locs) (t : List (Token × Locs)) (fl : Locs) (fe : MlString)
+    (sfx : List (Token × Locs))
+    (hf : PegEval cmlPEG ((h, l) :: t, .nt (mkNT n) id) (.failure fl fe)) :
+    PegEval cmlPEG ((h, l) :: (t ++ sfx), .nt (mkNT n) id) (.failure fl fe) := by
+  rw [peg_eval_NT_NONE] at hf
+  obtain ⟨rule, hlk, hpe⟩ := hf
+  rw [hlook] at hlk
+  obtain rfl := Option.some.inj hlk
+  rw [pegfCml, peg_eval_seq_NONE] at hpe
+  rcases hpe with htok | ⟨i, r, eo, _, hempty⟩
+  · rw [peg_eval_tok_NONE] at htok
+    rcases htok with ⟨h', t', hi, hfl, hfe, hP⟩ | ⟨hi, _, _⟩
+    · obtain ⟨hp, rfl⟩ := (List.cons.injEq ..).mp hi
+      obtain ⟨rfl, rfl⟩ := (Prod.mk.injEq ..).mp hp
+      subst hfl
+      subst hfe
+      rw [peg_eval_NT_NONE]
+      refine ⟨_, hlook, ?_⟩
+      rw [pegfCml]
+      exact PegEval.seqFail1 _ _ _ _ _ _ (PegEval.tokFailureF h' (t ++ sfx) P g hP)
+    · simp at hi
+  · cases hempty
+
+/-- A failing `pegf (pnt m) f` rule on a non-empty input fails at its head token
+    when `m`'s own rule is a bare token test, so appending to the rest of the
+    input preserves the failure. -/
+private theorem ntPegfCmlNtTok_failure_append (m : Nonterminal) (P : Token → Bool)
+    (g : Token × Locs → List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
+    (f : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs) →
+      List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
+    (hlookM : cmlPEG.rules.lookup (mkNT m) = some (.tok P g))
+    (h : Token) (l : Locs) (t : List (Token × Locs)) (fl : Locs) (fe : MlString)
+    (sfx : List (Token × Locs))
+    (hf : PegEval cmlPEG ((h, l) :: t, pegfCml (pnt m) f) (.failure fl fe)) :
+    PegEval cmlPEG ((h, l) :: (t ++ sfx), pegfCml (pnt m) f) (.failure fl fe) := by
+  rw [pegfCml, peg_eval_seq_NONE] at hf ⊢
+  rcases hf with hnt | ⟨i, r, eo, _, hempty⟩
+  · exact Or.inl (ntTok_failure_append m P g hlookM h l t fl fe sfx hnt)
+  · cases hempty
+
 /-- Original `nTyOp_input_monotone` (`pegCompleteScript.sml:1088`): a successful
     `nTyOp` parse survives appending to the rest of the input. HOL proves it with
     `choicel_cons`, the first alternative through the `nUQTyOp` determinism
@@ -985,5 +1056,68 @@ theorem nTyOp_input_monotone' (i0 : List (Token × Locs)) (i : List (Token × Lo
     ∀ sr', PegEval cmlPEG (i0 ++ sfx, .nt (mkNT .nTyOp) id) sr' ↔
       sr' = .success (i ++ sfx) r eo :=
   (peg_deterministic cmlPEG).1 _ _ _ (nTyOp_input_monotone i0 i r eo sfx h)
+
+/-- Original `nConstructorName_input_monotone` (`pegCompleteScript.sml:1017`): a
+    successful `nConstructorName` parse survives appending to the rest of the
+    input. HOL's `choicel_cons` proof keeps the failing `nUQConstructorName`
+    alternative with `peg_eval_NT`/`cmlpeg_rules_applied`; here that is the
+    private `ntTok_failure_append` (its rule is a bare token test). -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "nConstructorName_input_monotone"]
+theorem nConstructorName_input_monotone
+    (i0 : List (Token × Locs)) (i : List (Token × Locs))
+    (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
+    (eo : Option (Locs × MlString)) (sfx : List (Token × Locs))
+    (h : PegEval cmlPEG (i0, .nt (mkNT .nConstructorName) id) (.success i r eo)) :
+    PegEval cmlPEG (i0 ++ sfx, .nt (mkNT .nConstructorName) id)
+      (.success (i ++ sfx) r eo) := by
+  have hlookN : cmlPEG.rules.lookup (mkNT .nUQConstructorName) =
+      some (.tok (fun t => (destAlphaT t).bind (fun s =>
+          if s ≠ ofString "" ∧ isUpperChar (strsub s 0) then some () else none) = some ())
+        (fun t => bindNT .nUQConstructorName (mktokLf t))) := by
+    simp only [cmlPEG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+      FUPDATE_LIST_HOL_cons]
+    rfl
+  rw [peg_eval_NT_SOME] at h ⊢
+  obtain ⟨r0, rule, hr, hlook, hpe⟩ := h
+  have hrule : cmlPEG.rules.lookup (mkNT .nConstructorName) =
+      some (choicelCml [
+        pegfCml (pnt .nUQConstructorName) (bindNT .nConstructorName),
+        .tok (fun t => (destLongidT t).bind (fun p =>
+            if p.2 ≠ ofString "" ∧ isAlphaChar (strsub p.2 0) ∧
+              isUpperChar (strsub p.2 0) then some () else none) = some ())
+          (fun t => bindNT .nConstructorName (mktokLf t))]) := by
+    simp only [cmlPEG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+      FUPDATE_LIST_HOL_cons]
+    rfl
+  rw [hrule] at hlook
+  obtain rfl := Option.some.inj hlook
+  refine ⟨r0, _, hr, hrule, ?_⟩
+  simp only [choicelCml] at hpe ⊢
+  cases hpe with
+  | choiceSuccess1 _ _ _ _ _ _ _ hnt =>
+    apply PegEval.choiceSuccess1
+    rw [pegfCml, peg_eval_seq_SOME] at hnt ⊢
+    obtain ⟨i1, r1, r2, eo1, h1, h2, hr0⟩ := hnt
+    cases h2 with
+    | empty s c =>
+      refine ⟨i ++ sfx, r1, [], eo1, ?_, PegEval.empty (i ++ sfx) [], ?_⟩
+      · simpa [pnt] using nUQConstructorName_input_monotone i0 i r1 eo1 sfx h1
+      · simpa using hr0
+  | choiceSuccess2 _ _ _ _ _ _ _ fl fe hfail htail =>
+    cases htail with
+    | choiceSuccess1 _ _ _ _ _ _ _ htok =>
+      rw [peg_eval_tok_SOME] at htok
+      obtain ⟨tk, l, hP, hi0, rfl, rfl⟩ := htok
+      obtain rfl := hi0
+      apply PegEval.choiceSuccess2
+      · exact ntPegfCmlNtTok_failure_append .nUQConstructorName _ _ _ hlookN
+          tk l i fl fe sfx hfail
+      · apply PegEval.choiceSuccess1
+        exact PegEval.tokSuccess (tk, l) (i ++ sfx) _ _ hP
+    | choiceSuccess2 _ _ _ _ _ _ _ _ _ _ hnot =>
+      cases hnot with
+      | notSuccess e s c fr hpe' his =>
+        cases hpe'
+        simp [isFailure] at his
 
 end Flapjack.CakeParser
