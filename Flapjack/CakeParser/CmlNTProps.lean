@@ -14,6 +14,7 @@ namespace Flapjack.CakeParser
 open Flapjack.Misc.Location
 open Flapjack.Misc.Grammar
 open Flapjack.Basis.Pure.MlString
+open Flapjack.CakeParser.Grammar
 open Classical
 
 /-- A nonterminal with a single token-headed production has that token as its
@@ -584,5 +585,211 @@ theorem firstSet_nCompOps (rest : List (Symbol Token Nonterminal)) :
     · refine ⟨_, Or.inr rfl, ?_⟩
       rw [firstSet_TOK, Set.mem_singleton_iff]
       exact h
+
+/-- The `cmlG` rule of `nAddOps`. -/
+private theorem cmlG_lookup_AddOps :
+    cmlG.rules.lookup (mkNT .nAddOps) = some (fun r =>
+      (∃ s, validAddSym (MlString.explode s) = true ∧
+        r = [Symbol.tok (.symbolT s)])) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nAddOps` has only a token-headed production, so it is never nullable. -/
+private theorem not_nullable_AddOps : ¬ nullable cmlG [Symbol.nt (mkNT .nAddOps)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_AddOps, Option.some.injEq] at hlook
+  have hmem' : ∃ s, validAddSym (MlString.explode s) = true ∧
+      r = [Symbol.tok (.symbolT s)] := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  obtain ⟨s, -, rfl⟩ := hmem'
+  exact nullable_CONS_TOK cmlG (.symbolT s) [] hr
+
+/-- Original `firstSet_nAddOps` (`cmlNTPropsScript.sml:141`).
+
+    Size disclosure (Q27): HOL closes this with a `simp` through the
+    `firstSetML` machinery (`firstSetML_eqn`, `firstSetML_def`,
+    `INSERT_UNION_EQ`, `IMAGE_GSPEC1`).  Lean has neither `firstSetML` nor the
+    generated `cmlG_applied` bundle, so the single predicate-guarded production
+    is walked directly over the reviewed rule table. -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nAddOps"]
+theorem firstSet_nAddOps (rest : List (Symbol Token Nonterminal)) :
+    firstSet cmlG (Symbol.nt (mkNT .nAddOps) :: rest) =
+      {t : Token | ∃ s, t = .symbolT s ∧ validAddSym (MlString.explode s) = true} := by
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, cmlG_lookup_AddOps⟩, cmlG_lookup_AddOps]
+  rw [if_neg not_nullable_AddOps, Set.union_empty]
+  ext tk
+  simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left']
+  constructor
+  · rintro ⟨i, hi, ht⟩
+    rcases hi with ⟨s, hs, rfl⟩
+    rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+    exact ⟨s, ht, hs⟩
+  · rintro ⟨s, hs, hvalid⟩
+    refine ⟨_, ⟨s, hvalid, rfl⟩, ?_⟩
+    rw [firstSet_TOK, Set.mem_singleton_iff]
+    exact hs
+
+/-- The `cmlG` rule of `nListOps`. -/
+private theorem cmlG_lookup_ListOps :
+    cmlG.rules.lookup (mkNT .nListOps) = some (fun r =>
+      (∃ s, validListSym (MlString.explode s) = true ∧
+        r = [Symbol.tok (.symbolT s)])) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nListOps` has only a token-headed production, so it is never nullable. -/
+private theorem not_nullable_ListOps : ¬ nullable cmlG [Symbol.nt (mkNT .nListOps)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_ListOps, Option.some.injEq] at hlook
+  have hmem' : ∃ s, validListSym (MlString.explode s) = true ∧
+      r = [Symbol.tok (.symbolT s)] := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  obtain ⟨s, -, rfl⟩ := hmem'
+  exact nullable_CONS_TOK cmlG (.symbolT s) [] hr
+
+/-- Original `firstSet_nListOps` (`cmlNTPropsScript.sml:155`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nListOps"]
+theorem firstSet_nListOps (rest : List (Symbol Token Nonterminal)) :
+    firstSet cmlG (Symbol.nt (mkNT .nListOps) :: rest) =
+      {t : Token | ∃ s, t = .symbolT s ∧ validListSym (MlString.explode s) = true} := by
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, cmlG_lookup_ListOps⟩, cmlG_lookup_ListOps]
+  rw [if_neg not_nullable_ListOps, Set.union_empty]
+  ext tk
+  simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left']
+  constructor
+  · rintro ⟨i, hi, ht⟩
+    rcases hi with ⟨s, hs, rfl⟩
+    rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+    exact ⟨s, ht, hs⟩
+  · rintro ⟨s, hs, hvalid⟩
+    refine ⟨_, ⟨s, hvalid, rfl⟩, ?_⟩
+    rw [firstSet_TOK, Set.mem_singleton_iff]
+    exact hs
+
+/-- The `cmlG` rule of `nRelOps`. -/
+private theorem cmlG_lookup_RelOps :
+    cmlG.rules.lookup (mkNT .nRelOps) = some (fun r =>
+      (∃ s, validRelSym (MlString.explode s) = true ∧
+        r = [Symbol.tok (.symbolT s)]) ∨
+      r = [Symbol.tok .equalsT]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nRelOps` has only token-headed productions, so it is never nullable. -/
+private theorem not_nullable_RelOps : ¬ nullable cmlG [Symbol.nt (mkNT .nRelOps)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_RelOps, Option.some.injEq] at hlook
+  have hmem' : (∃ s, validRelSym (MlString.explode s) = true ∧
+      r = [Symbol.tok (.symbolT s)]) ∨ r = [Symbol.tok .equalsT] := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  rcases hmem' with ⟨s, -, rfl⟩ | rfl
+  · exact nullable_CONS_TOK cmlG (.symbolT s) [] hr
+  · exact nullable_CONS_TOK cmlG .equalsT [] hr
+
+/-- Original `firstSet_nRelOps` (`cmlNTPropsScript.sml:132`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nRelOps"]
+theorem firstSet_nRelOps (rest : List (Symbol Token Nonterminal)) :
+    firstSet cmlG (Symbol.nt (mkNT .nRelOps) :: rest) =
+      insert .equalsT {t : Token | ∃ s, t = .symbolT s ∧
+        validRelSym (MlString.explode s) = true} := by
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, cmlG_lookup_RelOps⟩, cmlG_lookup_RelOps]
+  rw [if_neg not_nullable_RelOps, Set.union_empty]
+  ext tk
+  simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
+    Set.mem_insert_iff]
+  constructor
+  · rintro ⟨i, hi, ht⟩
+    rcases hi with ⟨s, hs, rfl⟩ | rfl
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      exact Or.inr ⟨s, ht, hs⟩
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      exact Or.inl ht
+  · rintro (h | ⟨s, hs, hvalid⟩)
+    · refine ⟨_, Or.inr rfl, ?_⟩
+      rw [firstSet_TOK, Set.mem_singleton_iff]
+      exact h
+    · refine ⟨_, Or.inl ⟨s, hvalid, rfl⟩, ?_⟩
+      rw [firstSet_TOK, Set.mem_singleton_iff]
+      exact hs
+
+/-- The `cmlG` rule of `nMultOps`. -/
+private theorem cmlG_lookup_MultOps :
+    cmlG.rules.lookup (mkNT .nMultOps) = some (fun r =>
+      r = [Symbol.tok (.alphaT (ofString "div"))] ∨
+      r = [Symbol.tok (.alphaT (ofString "mod"))] ∨
+      r = [Symbol.tok .starT] ∨
+      (∃ s, validMultSym (MlString.explode s) = true ∧
+        r = [Symbol.tok (.symbolT s)])) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nMultOps` has only token-headed productions, so it is never nullable. -/
+private theorem not_nullable_MultOps : ¬ nullable cmlG [Symbol.nt (mkNT .nMultOps)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_MultOps, Option.some.injEq] at hlook
+  have hmem' : r = [Symbol.tok (.alphaT (ofString "div"))] ∨
+      r = [Symbol.tok (.alphaT (ofString "mod"))] ∨
+      r = [Symbol.tok .starT] ∨
+      (∃ s, validMultSym (MlString.explode s) = true ∧
+        r = [Symbol.tok (.symbolT s)]) := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  rcases hmem' with rfl | rfl | rfl | ⟨s, -, rfl⟩
+  · exact nullable_CONS_TOK cmlG (.alphaT (ofString "div")) [] hr
+  · exact nullable_CONS_TOK cmlG (.alphaT (ofString "mod")) [] hr
+  · exact nullable_CONS_TOK cmlG .starT [] hr
+  · exact nullable_CONS_TOK cmlG (.symbolT s) [] hr
+
+/-- Original `firstSet_nMultOps` (`cmlNTPropsScript.sml:124`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nMultOps"]
+theorem firstSet_nMultOps (rest : List (Symbol Token Nonterminal)) :
+    firstSet cmlG (Symbol.nt (mkNT .nMultOps) :: rest) =
+      {.alphaT (ofString "div"), .alphaT (ofString "mod"), .starT} ∪
+        {t : Token | ∃ s, t = .symbolT s ∧ validMultSym (MlString.explode s) = true} := by
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, cmlG_lookup_MultOps⟩, cmlG_lookup_MultOps]
+  rw [if_neg not_nullable_MultOps, Set.union_empty]
+  ext tk
+  simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
+    Set.mem_union, Set.mem_insert_iff, Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨i, hi, ht⟩
+    rcases hi with rfl | rfl | rfl | ⟨s, hs, rfl⟩
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      tauto
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      tauto
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      tauto
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      exact Or.inr ⟨s, ht, hs⟩
+  · intro h
+    rcases h with (h | h | h) | ⟨s, hs, hvalid⟩
+    · refine ⟨_, Or.inl rfl, ?_⟩
+      rw [firstSet_TOK, Set.mem_singleton_iff]
+      exact h
+    · refine ⟨_, Or.inr (Or.inl rfl), ?_⟩
+      rw [firstSet_TOK, Set.mem_singleton_iff]
+      exact h
+    · refine ⟨_, Or.inr (Or.inr (Or.inl rfl)), ?_⟩
+      rw [firstSet_TOK, Set.mem_singleton_iff]
+      exact h
+    · refine ⟨_, Or.inr (Or.inr (Or.inr ⟨s, hvalid, rfl⟩)), ?_⟩
+      rw [firstSet_TOK, Set.mem_singleton_iff]
+      exact hs
 
 end Flapjack.CakeParser

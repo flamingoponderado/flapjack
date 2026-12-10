@@ -9,3 +9,7 @@ firstSet_nLetDecs_typed=firstSet cmlG [(NN nLetDecs :(token, MMLnonT) symbol)] =
 firstSet_nSpecLine_typed=firstSet cmlG [(NN nSpecLine :(token, MMLnonT) symbol)] = {ValT; DatatypeT; TypeT; ExceptionT}
 firstSet_nSpecLineList_typed=firstSet cmlG [(NN nSpecLineList :(token, MMLnonT) symbol)] = {ValT; DatatypeT; TypeT; SemicolonT; ExceptionT}
 firstSet_nCompOps_typed=firstSet cmlG ((NN nCompOps :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = {AlphaT «o»; SymbolT «:=»}
+firstSet_nMultOps_typed=firstSet cmlG ((NN nMultOps :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = {AlphaT «div»; AlphaT «mod»; StarT} ∪ {SymbolT s | validMultSym (explode s)}
+firstSet_nRelOps_typed=firstSet cmlG ((NN nRelOps :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = EqualsT INSERT {SymbolT s | validRelSym (explode s)}
+firstSet_nAddOps_typed=firstSet cmlG ((NN nAddOps :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = {SymbolT s | validAddSym (explode s)}
+firstSet_nListOps_typed=firstSet cmlG ((NN nListOps :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = {SymbolT s | validListSym (explode s)}

@@ -26,3 +26,7 @@ val _ = emitIn "firstSet_nLetDecs_typed" "cmlNTProps" "firstSet_nLetDecs";
 val _ = emitIn "firstSet_nSpecLine_typed" "cmlNTProps" "firstSet_nSpecLine";
 val _ = emitIn "firstSet_nSpecLineList_typed" "cmlNTProps" "firstSet_nSpecLineList";
 val _ = emitIn "firstSet_nCompOps_typed" "cmlNTProps" "firstSet_nCompOps";
+val _ = emitIn "firstSet_nMultOps_typed" "cmlNTProps" "firstSet_nMultOps";
+val _ = emitIn "firstSet_nRelOps_typed" "cmlNTProps" "firstSet_nRelOps";
+val _ = emitIn "firstSet_nAddOps_typed" "cmlNTProps" "firstSet_nAddOps";
+val _ = emitIn "firstSet_nListOps_typed" "cmlNTProps" "firstSet_nListOps";
