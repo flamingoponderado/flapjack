@@ -209,4 +209,36 @@ theorem map_tok_inj (x y : List Token) :
         cases h
         simp
 
+/-- Original `peg_eval_choicel_SING` (`pegSoundScript.sml:100`): HOL states the
+    conjunction of the two `SIMP_CONV`-normalised `choicel [sym]` laws. -/
+@[hol "cakeml/compiler/parsing/proofs/pegSoundScript.sml" "peg_eval_choicel_SING"]
+theorem peg_eval_choicel_SING {α β δ ε : Type} (G : Peg α β (List δ) ε)
+    (i0 : List (α × Locs)) (sym : PegSym α β (List δ) ε) (i : List (α × Locs))
+    (r : List δ) (eo : Option (Locs × ε)) (fl : Locs) (fe : ε) :
+    (PegEval G (i0, choicel [sym]) (.success i r eo) ↔
+        PegEval G (i0, sym) (.success i r eo)) ∧
+      (PegEval G (i0, choicel [sym]) (.failure fl fe) ↔
+        ∃ fl1 fe1, PegEval G (i0, sym) (.failure fl1 fe1) ∧
+          (.failure fl fe : PegResult (List (α × Locs)) (List δ) ε) =
+            (fun p => .failure p.1 p.2) (maxErr (fl1, fe1) (sloc i0, G.notFail))) := by
+  constructor
+  · simp [peg_eval_choicel_CONS, peg_eval_choicel_NIL]
+    constructor
+    · rintro ⟨y, hy, h⟩
+      cases y with
+      | success i' r' eo' =>
+        obtain ⟨rfl, rfl, rfl⟩ := h
+        exact hy
+      | failure fl1 fe1 => simp at h
+    · intro h
+      exact ⟨.success i r eo, h, by simp⟩
+  · simp [peg_eval_choicel_CONS, peg_eval_choicel_NIL]
+    constructor
+    · rintro ⟨y, hy, h⟩
+      cases y with
+      | success i' r' eo' => simp at h
+      | failure fl1 fe1 => exact ⟨fl1, fe1, hy, h⟩
+    · rintro ⟨fl1, fe1, h1, h2⟩
+      exact ⟨.failure fl1 fe1, h1, h2⟩
+
 end Flapjack.CakeParser
