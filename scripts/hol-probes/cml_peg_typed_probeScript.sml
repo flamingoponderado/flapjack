@@ -49,3 +49,4 @@ val _ = emit "NTS_in_PEG_exprs_typed" cmlPEGTheory.NTS_in_PEG_exprs;
 val _ = emit "PEG_wellformed_typed" cmlPEGTheory.PEG_wellformed;
 val _ = emit "cml_wfpeg_thm_typed" cmlPEGTheory.cml_wfpeg_thm;
 val _ = emit "parse_TopLevelDecs_total_typed" cmlPEGTheory.parse_TopLevelDecs_total;
+val _ = emit "cmlG_def_typed" (DB.fetch "gram" "cmlG_def");
