@@ -106,3 +106,7 @@ val _ = emit "leftmost_def_typed" "leftmost_def";
 val _ = emit "leftmost_mkNd_DType_typed" "leftmost_mkNd_DType";
 val _ = emit "leftmost_mkNd_Tbase_typed" "leftmost_mkNd_Tbase";
 val _ = emit "leftmost_FOLDL_typed" "leftmost_FOLDL";
+val _ = emit "peg_eval_tok_CONS_NONE_typed" "peg_eval_tok_CONS_NONE";
+val _ = emit "peg_eval_tok_typed" "peg_eval_tok";
+val _ = emit "peg_eval_tok_NIL_typed" "peg_eval_tok_NIL";
+val _ = emit "ptree_head_eq_tok_typed" "ptree_head_eq_tok";

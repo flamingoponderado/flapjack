@@ -13748,6 +13748,8 @@ run_probe peg_complete_typed_probeScript.sml peg_complete_typed_probe.out \
   left_insert_mkNd_typed left_insert1_mkNd_typed left_insert2_mkNd_typed \
   leftmost_def_typed leftmost_mkNd_DType_typed leftmost_mkNd_Tbase_typed \
   leftmost_FOLDL_typed \
+  peg_eval_tok_CONS_NONE_typed peg_eval_tok_typed peg_eval_tok_NIL_typed \
+  ptree_head_eq_tok_typed \
   "$cake_dir/compiler/parsing/proofs/pegCompleteScript.sml" \
   "$cake_dir/compiler/parsing/proofs"
 

@@ -4,6 +4,7 @@ public import Flapjack.HolRef
 public import Mathlib.Data.Set.Basic
 public import Flapjack.Misc.Location.Merge
 public import Flapjack.Misc.ListEl
+public import Flapjack.Misc.Peg
 public import Flapjack.CakeParser.ParseTree
 
 @[expose] public section
@@ -17,6 +18,7 @@ prerequisites. -/
 namespace Flapjack.CakeParser
 
 open Flapjack.Misc.Location
+open Flapjack.Misc.Peg
 
 /-- HOL types are always inhabited; this instance lets the reviewed `holLast`
     stand for HOL's total `LAST` on spans. -/
@@ -401,5 +403,68 @@ theorem leftmost_foldl :
     simp only [List.foldl_cons]
     rw [ih (ParseTree.mkNode (.inl Nonterminal.nDType) [acc, a])]
     simp [leftmost_mkNode_DType]
+
+/-! The `tok` evaluation laws (`pegCompleteScript.sml:146-157`).  HOL writes the
+    rejecting test as `¬P tk` for a `bool`-valued `P`; Lean states it as
+    `P tk = false`, the same rendering as `peg_eval_tok_NONE` in
+    `Flapjack.Misc.Peg`. -/
+
+/-- Original `peg_eval_tok_CONS_NONE[simp]` (`pegCompleteScript.sml:146`). -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "peg_eval_tok_CONS_NONE"]
+theorem peg_eval_tok_CONS_NONE {α β γ ε : Type} (G : Peg α β γ ε)
+    (h : α × Locs) (t : List (α × Locs)) (P : α → Bool) (f : α × Locs → γ)
+    (fl : Locs) (fe : ε) :
+    PegEval G (h :: t, .tok P f) (.failure fl fe) ↔
+      ∃ (tk : α) (l : Locs), h = (tk, l) ∧ fl = l ∧ fe = G.tokFalse ∧ P tk = false := by
+  rw [peg_eval_tok_NONE]
+  constructor
+  · rintro (⟨h', t', heq, hfl, hfe, hp⟩ | ⟨hne, _⟩)
+    · obtain ⟨rfl, _⟩ := List.cons.inj heq
+      exact ⟨h.1, h.2, rfl, hfl, hfe, hp⟩
+    · exact absurd hne (by simp)
+  · rintro ⟨tk, l, heq, hfl, hfe, hp⟩
+    subst heq
+    subst hfl
+    subst hfe
+    exact Or.inl ⟨(tk, fl), t, rfl, rfl, rfl, hp⟩
+
+/-- Original `peg_eval_tok` (`pegCompleteScript.sml:153`), HOL's `SIMP_CONV`
+    result over `peg_eval_cases`. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "peg_eval_tok"]
+theorem peg_eval_tok {α β γ ε : Type} (G : Peg α β γ ε) (i0 : List (α × Locs))
+    (P : α → Bool) (f : α × Locs → γ) (r : PegResult (List (α × Locs)) γ ε) :
+    PegEval G (i0, .tok P f) r ↔
+      (∃ (p1 : α) (p2 : Locs) (t : List (α × Locs)),
+        i0 = (p1, p2) :: t ∧ r = .success t (f (p1, p2)) none ∧ P p1 = true) ∨
+      (∃ (p1 : α) (p2 : Locs) (t : List (α × Locs)),
+        i0 = (p1, p2) :: t ∧ r = .failure p2 G.tokFalse ∧ P p1 = false) ∨
+      (i0 = [] ∧ r = .failure eof G.tokEof) := by
+  constructor
+  · intro h
+    cases h with
+    | tokSuccess e t P' f' hp =>
+      exact Or.inl ⟨e.1, e.2, t, rfl, rfl, hp⟩
+    | tokFailureF h' t P' f' hp =>
+      exact Or.inr (Or.inl ⟨h'.1, h'.2, t, rfl, rfl, hp⟩)
+    | tokFailureEof P' f' =>
+      exact Or.inr (Or.inr ⟨rfl, rfl⟩)
+  · rintro (⟨p1, p2, t, rfl, rfl, hp⟩ | ⟨p1, p2, t, rfl, rfl, hp⟩ | ⟨rfl, rfl⟩)
+    · exact PegEval.tokSuccess (p1, p2) t P f hp
+    · exact PegEval.tokFailureF (p1, p2) t P f hp
+    · exact PegEval.tokFailureEof P f
+
+/-- Original `peg_eval_tok_NIL[simp]` (`pegCompleteScript.sml:157`). -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "peg_eval_tok_NIL"]
+theorem peg_eval_tok_NIL {α β γ ε : Type} (G : Peg α β γ ε) (P : α → Bool)
+    (f : α × Locs → γ) (r : PegResult (List (α × Locs)) γ ε) :
+    PegEval G ([], .tok P f) r ↔ r = .failure eof G.tokEof := by
+  rw [peg_eval_tok]
+  constructor
+  · rintro (⟨p1, p2, t, hnil, _⟩ | ⟨p1, p2, t, hnil, _⟩ | ⟨_, hr⟩)
+    · exact absurd hnil (by simp)
+    · exact absurd hnil (by simp)
+    · exact hr
+  · intro hr
+    exact Or.inr (Or.inr ⟨rfl, hr⟩)
 
 end Flapjack.CakeParser
