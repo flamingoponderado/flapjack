@@ -19,9 +19,9 @@ are avoided by `x64_config`'s `avoid_regs`. -/
 def x64Names : Flapjack.Spt Nat :=
   Flapjack.sptInsert 1 7 (Flapjack.sptInsert 2 6 (Flapjack.sptInsert 3 2
     (Flapjack.sptInsert 4 1 (Flapjack.sptInsert 5 8 (Flapjack.sptInsert 6 9
-    (Flapjack.sptInsert 11 14 (Flapjack.sptInsert 12 13 (Flapjack.sptInsert 13 12
+    (Flapjack.sptInsert 11 5 (Flapjack.sptInsert 12 14 (Flapjack.sptInsert 13 13
     (Flapjack.sptInsert 7 3 (Flapjack.sptInsert 8 15 (Flapjack.sptInsert 9 11
-    (Flapjack.sptInsert 14 4 (Flapjack.sptInsert 15 5 .ln)))))))))))))
+    (Flapjack.sptInsert 14 12 (Flapjack.sptInsert 15 4 .ln)))))))))))))
 
 /-- Identity-default lookup in `x64Names` (Flapjack infrastructure). -/
 def x64NameLookup (register : Nat) : Nat :=
@@ -31,8 +31,8 @@ def x64NameLookup (register : Nat) : Nat :=
 facts about the names). -/
 def x64NameMap (register : Nat) : Nat :=
   match register with
-  | 1 => 7 | 2 => 6 | 3 => 2 | 4 => 1 | 5 => 8 | 6 => 9 | 11 => 14 | 12 => 13
-  | 13 => 12 | 7 => 3 | 8 => 15 | 9 => 11 | 14 => 4 | 15 => 5
+  | 1 => 7 | 2 => 6 | 3 => 2 | 4 => 1 | 5 => 8 | 6 => 9 | 11 => 5 | 12 => 14
+  | 13 => 13 | 7 => 3 | 8 => 15 | 9 => 11 | 14 => 12 | 15 => 4
   | r => r
 
 theorem x64Names_lookup_eq (register : Nat) :

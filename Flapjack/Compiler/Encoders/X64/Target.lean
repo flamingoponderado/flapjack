@@ -192,7 +192,7 @@ def x64Config : AsmConfigExact 64 where
   encode := x64Enc
   regCount := 16
   fpRegCount := 8
-  avoidRegs := [4, 5]
+  avoidRegs := [4]
   linkReg := none
   twoRegArith := true
   bigEndian := false
