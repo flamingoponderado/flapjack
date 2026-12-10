@@ -486,5 +486,56 @@ theorem pegEval_nTyOp_wrongtok (tk : Token × Locs) (i : List (Token × Locs))
     rw [isLongidT_eq_true] at hP
     obtain ⟨s1, s2, hs⟩ := hP
     exact absurd (h.symm.trans hs) (fun he => by cases he)
+/-! ## The `try` law -/
+
+/-- The inner choice of `tryCml`: matching the empty expression always succeeds
+    with the empty value and no error. -/
+theorem pegEval_emptyChoice {α β δ ε : Type} (G : Peg α β (List δ) ε)
+    (i0 : List (α × Locs)) (x : PegResult (List (α × Locs)) (List δ) ε) :
+    PegEval G (i0, .choice (.empty ([] : List δ)) (.not (.empty ([] : List δ)) []) sumID) x ↔
+      x = .success i0 [] none := by
+  rw [peg_eval_choice]
+  constructor
+  · rintro (⟨sr, hsr, his, rfl⟩ | ⟨i, r, eo, fl, fe, h1, h2, rfl⟩ |
+      ⟨fl1, fe1, fl2, fe2, h1, h2, rfl⟩)
+    · rw [peg_eval_empty] at hsr
+      cases hsr
+      simp [resultmap, sumID]
+    · rw [peg_eval_empty] at h1
+      cases h1
+    · rw [peg_eval_empty] at h1
+      cases h1
+  · intro hx
+    subst hx
+    exact Or.inl ⟨.success i0 [] none, PegEval.empty i0 [], rfl, by simp [resultmap, sumID]⟩
+
+/-- Original `peg_eval_try` (`pegSoundScript.sml:72`): `try s` either returns
+    `s`'s failure with the empty parse and the failure's error, or `s`'s own
+    success. -/
+@[hol "cakeml/compiler/parsing/proofs/pegSoundScript.sml" "peg_eval_try"]
+theorem pegEval_try {α β δ ε : Type} (x : PegResult (List (α × Locs)) (List δ) ε)
+    (G : Peg α β (List δ) ε) (i0 : List (α × Locs)) (s : PegSym α β (List δ) ε) :
+    PegEval G (i0, tryCml s) x ↔
+      (∃ fl fe, PegEval G (i0, s) (.failure fl fe) ∧
+        x = .success i0 [] (optmax maxErr (some (fl, fe)) none)) ∨
+      ∃ i r eo, PegEval G (i0, s) (.success i r eo) ∧ x = .success i r eo := by
+  simp only [tryCml, choicelCml]
+  rw [peg_eval_choice]
+  constructor
+  · rintro (⟨sr, hsr, his, rfl⟩ | ⟨i, r, eo, fl, fe, h1, h2, rfl⟩ |
+      ⟨fl1, fe1, fl2, fe2, h1, h2, rfl⟩)
+    · cases sr with
+      | success i r eo => exact Or.inr ⟨i, r, eo, hsr, by simp [resultmap, sumID]⟩
+      | failure fl fe => simp [isSuccess] at his
+    · rw [pegEval_emptyChoice] at h2
+      cases h2
+      exact Or.inl ⟨fl, fe, h1, by simp [sumID]⟩
+    · rw [pegEval_emptyChoice] at h2
+      cases h2
+  · rintro (⟨fl, fe, h1, rfl⟩ | ⟨i, r, eo, h1, rfl⟩)
+    · refine Or.inr (Or.inl ⟨i0, [], none, fl, fe, h1, ?_, ?_⟩)
+      · exact (pegEval_emptyChoice G i0 (.success i0 [] none)).mpr rfl
+      · simp [sumID]
+    · exact Or.inl ⟨.success i r eo, h1, rfl, by simp [resultmap, sumID]⟩
 
 end Flapjack.CakeParser
