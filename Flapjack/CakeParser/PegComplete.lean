@@ -7,6 +7,8 @@ public import Flapjack.Misc.ListEl
 public import Flapjack.Misc.Peg
 public import Flapjack.CakeParser.ParseTree
 public import Flapjack.CakeParser.PegCml
+public import Flapjack.CakeParser.CmlGrammar
+public import Flapjack.Misc.GrammarTheory
 
 @[expose] public section
 
@@ -21,6 +23,7 @@ namespace Flapjack.CakeParser
 
 open Flapjack.Misc.Location
 open Flapjack.Misc.Peg
+open Flapjack.Basis.Pure.MlString
 
 /-- HOL types are always inhabited; this instance lets the reviewed `holLast`
     stand for HOL's total `LAST` on spans. -/
@@ -579,5 +582,206 @@ theorem pegEval_choicelCml_cons_fail {α β δ ε : Type} (G : Peg α β (List �
   · rintro ⟨fl1, fe1, fl2, fe2, h1, h2, hx⟩
     refine Or.inr (Or.inr ⟨fl1, fe1, fl2, fe2, h1, h2, ?_⟩)
     rw [hx]
+
+/-! ## The stop sets
+
+HOL's `token set` is a `token -> bool` predicate, so `UNIV`/`DIFF`/`DELETE` are
+`Set.univ`/`Set.diff`/`Set.diff` with a singleton, `{TyvarT s | T}` and the other
+`T`-comprehensions are the ranges of the token constructors, and `firstSet` is
+the reviewed `Flapjack.Misc.Grammar.firstSet` over the newly ported `cmlG`. -/
+
+/-- Original `nestoppers_def` (`pegCompleteScript.sml:739`): the tokens that
+    start none of the operator or base productions. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "nestoppers_def"]
+noncomputable def nestoppers : Set Token :=
+  Set.univ \ ({.andalsoT, .arrowT, .barT, .colonT, .handleT, .orelseT,
+      .alphaT (ofString "before")} ∪
+    Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nMultOps)] ∪
+    Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nRelOps)] ∪
+    Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nListOps)] ∪
+    Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nAddOps)] ∪
+    Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nCompOps)] ∪
+    Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nEbase)] ∪
+    Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nTyOp)])
+
+/-- Original `stoppers_def` (`pegCompleteScript.sml:751`): for each nonterminal,
+    the tokens that cannot follow it, as a set difference from `UNIV` (or from
+    `nestoppers`). HOL's catch-all clause `stoppers _ = UNIV` is kept last. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "stoppers_def"]
+noncomputable def stoppers : Nonterminal → Set Token
+  | .nAndFDecls => nestoppers \ {.andT}
+  | .nDconstructor =>
+    Set.univ \ ({.starT, .ofT, .arrowT, .lparT} ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nTyOp)] ∪
+      Set.range Token.tyvarT)
+  | .nDecl =>
+    nestoppers \ ({.barT, .starT, .andT, .ofT} ∪ Set.range Token.tyvarT)
+  | .nDecls =>
+    nestoppers \ ({.barT, .starT, .andT, .semicolonT, .funT, .valT, .datatypeT,
+      .ofT, .exceptionT, .typeT, .localT, .structureT} ∪ Set.range Token.tyvarT)
+  | .nDType =>
+    Set.univ \ Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nTyOp)]
+  | .nDtypeCons =>
+    Set.univ \ ({.arrowT, .barT, .starT, .ofT, .lparT} ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nTyOp)] ∪
+      Set.range Token.tyvarT)
+  | .nDtypeDecl =>
+    Set.univ \ ({.arrowT, .barT, .starT, .ofT, .lparT} ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nTyOp)] ∪
+      Set.range Token.tyvarT)
+  | .nDtypeDecls =>
+    Set.univ \ ({.andT, .arrowT, .barT, .starT, .ofT, .lparT} ∪
+      Set.range Token.tyvarT ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nTyOp)])
+  | .nE => nestoppers
+  | .nEadd =>
+    Set.univ \ (Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nMultOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nAddOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nEbase)])
+  | .nEapp =>
+    Set.univ \ Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nEbase)]
+  | .nEbefore =>
+    Set.univ \ ({.alphaT (ofString "before")} ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nCompOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nRelOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nListOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nMultOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nAddOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nEbase)])
+  | .nEcomp =>
+    Set.univ \ (Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nCompOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nRelOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nListOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nMultOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nAddOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nEbase)])
+  | .nEhandle => nestoppers
+  | .nElist1 => nestoppers \ {.commaT}
+  | .nElist2 => nestoppers \ {.commaT}
+  | .nElistop =>
+    Set.univ \ (Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nMultOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nAddOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nListOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nEbase)])
+  | .nElogicAND =>
+    Set.univ \ ({.andalsoT, .colonT, .arrowT, .alphaT (ofString "before")} ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nCompOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nRelOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nListOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nMultOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nAddOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nEbase)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nTyOp)])
+  | .nElogicOR =>
+    Set.univ \ ({.andalsoT, .colonT, .arrowT, .orelseT, .alphaT (ofString "before")} ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nCompOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nRelOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nListOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nMultOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nAddOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nEbase)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nTyOp)])
+  | .nEmult =>
+    Set.univ \ (Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nEbase)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nMultOps)])
+  | .nErel =>
+    Set.univ \ (Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nRelOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nListOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nMultOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nAddOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nEbase)])
+  | .nEseq => nestoppers \ {.semicolonT}
+  | .nEtyped =>
+    Set.univ \ ({.colonT, .arrowT, .alphaT (ofString "before")} ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nCompOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nListOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nRelOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nMultOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nAddOps)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nEbase)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nTyOp)])
+  | .nFDecl => nestoppers
+  | .nLetDec => nestoppers \ {.andT}
+  | .nLetDecs => nestoppers \ {.andT, .funT, .valT, .semicolonT}
+  | .nNonETopLevelDecs => ∅
+  | .nOptTypEqn =>
+    Set.univ \ ({.arrowT, .starT, .equalsT} ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nTyOp)])
+  | .nPcons =>
+    Set.univ \ ({.lparT, .underbarT, .lbrackT, .symbolT (ofString "::"), .opT} ∪
+      Set.range Token.intT ∪ Set.range Token.stringT ∪ Set.range Token.charT ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nV)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nConstructorName)])
+  | .nPas =>
+    Set.univ \ ({.lparT, .underbarT, .lbrackT, .symbolT (ofString "::"), .asT, .opT} ∪
+      Set.range Token.intT ∪ Set.range Token.stringT ∪ Set.range Token.charT ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nV)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nConstructorName)])
+  | .nPConApp =>
+    Set.univ \ ({.lparT, .underbarT, .lbrackT, .opT} ∪
+      Set.range Token.intT ∪ Set.range Token.stringT ∪ Set.range Token.charT ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nV)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nConstructorName)])
+  | .nPapp =>
+    Set.univ \ ({.lparT, .underbarT, .lbrackT, .opT} ∪
+      Set.range Token.intT ∪ Set.range Token.stringT ∪ Set.range Token.charT ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nV)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nConstructorName)])
+  | .nPattern =>
+    Set.univ \ ({.lparT, .underbarT, .lbrackT, .colonT, .arrowT, .starT, .asT, .opT} ∪
+      Set.range Token.alphaT ∪ Set.range Token.symbolT ∪
+      Set.range (fun p : Path × MlString => Token.longidT p.1 p.2) ∪
+      Set.range Token.intT ∪ Set.range Token.stringT ∪ Set.range Token.charT ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nV)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nConstructorName)])
+  | .nPatternList =>
+    Set.univ \ ({.commaT, .lparT, .underbarT, .lbrackT, .colonT, .arrowT, .starT,
+        .asT, .opT} ∪
+      Set.range Token.alphaT ∪ Set.range Token.symbolT ∪
+      Set.range (fun p : Path × MlString => Token.longidT p.1 p.2) ∪
+      Set.range Token.intT ∪ Set.range Token.stringT ∪ Set.range Token.charT ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nV)] ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nConstructorName)])
+  | .nPbaseList1 =>
+    Set.univ \ Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nPbase)]
+  | .nPE => nestoppers
+  | .nPEs => nestoppers
+  | .nPEsfx => nestoppers
+  | .nPType =>
+    Set.univ \ ({.starT} ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nTyOp)])
+  | .nSpecLine =>
+    Set.univ \ ({.arrowT, .andT, .barT, .starT, .ofT, .equalsT, .lparT} ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nTyOp)] ∪
+      Set.range Token.tyvarT)
+  | .nSpecLineList =>
+    Set.univ \ ({.valT, .datatypeT, .typeT, .exceptionT, .semicolonT,
+        .arrowT, .andT, .barT, .starT, .ofT, .equalsT, .lparT} ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nTyOp)] ∪
+      Set.range Token.tyvarT)
+  | .nTbaseList =>
+    Set.univ \ ({.lparT} ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nTyOp)] ∪
+      Set.range Token.tyvarT)
+  | .nTopLevelDecs => ∅
+  | .nType =>
+    Set.univ \ ({.arrowT, .starT} ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nTyOp)])
+  | .nTypeAbbrevDec =>
+    Set.univ \ ({.arrowT, .starT} ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nTyOp)])
+  | .nTypeDec =>
+    Set.univ \ ({.andT, .arrowT, .starT, .barT, .ofT, .lparT} ∪
+      Set.range Token.tyvarT ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nTyOp)])
+  | .nTypeList1 =>
+    Set.univ \ ({.commaT, .arrowT, .starT} ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nTyOp)])
+  | .nTypeList2 =>
+    Set.univ \ ({.commaT, .arrowT, .starT} ∪
+      Flapjack.Misc.Grammar.firstSet cmlG [.nt (mkNT .nTyOp)])
+  | .nTyVarList => ({.rparT} : Set Token)
+  | .nOptionalSignatureAscription => Set.univ \ {.sealT}
+  | _ => Set.univ
 
 end Flapjack.CakeParser

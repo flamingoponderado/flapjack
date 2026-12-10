@@ -119,3 +119,5 @@ val _ = emit "seql_cons_typed" "seql_cons";
 val _ = emit "seql_cons_SOME_typed" "seql_cons_SOME";
 val _ = emit "peg_seql_NONE_det_typed" "peg_seql_NONE_det";
 val _ = emit "peg_eval_tokSymP_NONE_typed" "peg_eval_tokSymP_NONE";
+val _ = emit "nestoppers_def_typed" "nestoppers_def";
+val _ = emit "stoppers_def_typed" "stoppers_def";
