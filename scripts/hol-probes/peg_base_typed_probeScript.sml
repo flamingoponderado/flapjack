@@ -81,3 +81,4 @@ val _ = emit "EXISTS_result_typed" pegTheory.EXISTS_result;
 val _ = emit "IS_PREFIX_MEM_typed" pegTheory.IS_PREFIX_MEM;
 val _ = emit "Gexprs_subexprs_typed" pegTheory.Gexprs_subexprs;
 val _ = emit "IN_Gexprs_E_typed" pegTheory.IN_Gexprs_E;
+val _ = emit "peg_deterministic_typed" pegTheory.peg_deterministic;
