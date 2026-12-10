@@ -33,3 +33,7 @@ root = "Flapjack.CompileMain"
 [[lean_exe]]
 name = "cake"
 root = "Flapjack.CakeMain"
+
+[[lean_exe]]
+name = "x64main"
+root = "Flapjack.X64Main"

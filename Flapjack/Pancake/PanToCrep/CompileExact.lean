@@ -258,7 +258,11 @@ def compileStoreExactHOLW {width : Nat} [NeZero width]
       let valueNames := (List.range valueCount).map
         (fun index => addressName + index + 1)
       if valueCount != values.length then .skip
-      else
+      else match values with
+      -- turbo: a one-word store keeps its address expression, so the backend
+      -- can fold `p + k` into the store's offset (crep expressions are pure).
+      | [value] => .store compiledAddress value
+      | _ =>
         let storeSequence := crepNestedSeqHOL
           (storesHOL (.var addressName) (valueNames.map CrepExpHOL.var) (0 : BitVec width))
         nestedDecsHOL (addressName :: valueNames) (compiledAddress :: values) storeSequence

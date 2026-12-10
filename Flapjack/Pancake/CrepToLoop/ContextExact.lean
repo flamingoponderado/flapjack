@@ -411,15 +411,17 @@ def compileHOLExact {width : Nat} [NeZero width]
               | none => [context.vmax + 2]
               | some names => names
             let exceptionName := context.vmax + 1
-            let handlerBody : HolLoopProg width :=
-              match maybeHandler with
-              | none => .raise exceptionName
-              | some (exception, handlerProgram) =>
-                  let compiledHandler := compileHOLExact context live handlerProgram
+            -- turbo: a call without a source handler gets no handler (the
+            -- exception propagates), instead of a handler that only re-raises.
+            match maybeHandler with
+            | none => (some (returnNames, live), none)
+            | some (exception, handlerProgram) =>
+                let compiledHandler := compileHOLExact context live handlerProgram
+                let handlerBody : HolLoopProg width :=
                   .ite .notEqual exceptionName (.imm exception)
                     (.raise exceptionName) (.seq .tick compiledHandler) live
-            (some (returnNames, live),
-              some (exceptionName, handlerBody, .skip, live))
+                (some (returnNames, live),
+                  some (exceptionName, handlerBody, .skip, live))
       loopNestedSeqHOL
         (code ++ argumentNames.zipWith HolLoopProg.assign compiledArguments ++
           [HolLoopProg.call returns (some label) argumentNames handler])
