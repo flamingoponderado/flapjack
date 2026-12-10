@@ -663,4 +663,74 @@ theorem pegEval_seqlCml_cons_some {α β δ ε : Type} (G : Peg α β (List δ) 
   · rintro ⟨i1, rh, rt, eo1, h0, h2, rfl⟩
     exact Or.inr (Or.inr ⟨rh, i1, i, rt, eo1, eo, h0, h2, rfl⟩)
 
+theorem pegEval_seqlCml_none_det_aux {α β δ ε : Type} (G : Peg α β (List δ) ε)
+    (i0 : List (α × Locs)) (f : List δ → List δ) (fl : Locs) (fe : ε)
+    (syms : List (PegSym α β (List δ) ε))
+    (h : PegEval G (i0, seqlCml syms f) (.failure fl fe)) :
+    ∀ (f' : List δ → List δ) (r : PegResult (List (α × Locs)) (List δ) ε),
+      PegEval G (i0, seqlCml syms f') r ↔ r = .failure fl fe := by
+  induction syms generalizing i0 f fl fe with
+  | nil =>
+    intro f' r
+    simp only [seqlCml, pegfCml, List.foldr_nil] at h
+    rw [peg_eval_seqempty] at h
+    obtain ⟨r0, h0, hc⟩ := h
+    rw [peg_eval_empty] at h0
+    cases h0
+    rcases hc with ⟨fl', fe', hx, -⟩ | ⟨i, rr, eo, hx, hx2⟩
+    · simp at hx
+    · simp at hx2
+  | cons hd tl ih =>
+    intro f' r
+    rw [pegEval_seqlCml_cons_all] at h
+    obtain ⟨r0, h0, hc⟩ := h
+    have det : ∀ r1, PegEval G (i0, hd) r1 ↔ r1 = r0 :=
+      (peg_deterministic G).1 i0 hd r0 h0
+    rcases hc with ⟨fl', fe', rfl, hx⟩ | ⟨i1, rh, eo1, r2, rfl, h2, hc2⟩
+    · cases hx
+      rw [pegEval_seqlCml_cons_all]
+      constructor
+      · rintro ⟨r1, h1, hcase⟩
+        have hEq : r1 = .failure fl fe := (det r1).mp h1
+        subst hEq
+        rcases hcase with ⟨fl2, fe2, hx2, hx3⟩ | ⟨i2, rh2, eo2, r2', hx2, -, -⟩
+        · cases hx2
+          exact hx3
+        · simp at hx2
+      · rintro rfl
+        exact ⟨.failure fl fe, h0, Or.inl ⟨fl, fe, rfl, rfl⟩⟩
+    · rcases hc2 with ⟨fl2, fe2, rfl, hx⟩ | ⟨i, rt, eopt2, rfl, hx⟩
+      · cases hx
+        have htail := ih i1 id fl fe h2
+        rw [pegEval_seqlCml_cons_all]
+        constructor
+        · rintro ⟨r1, h1, hcase⟩
+          have hEq : r1 = .success i1 rh eo1 := (det r1).mp h1
+          subst hEq
+          rcases hcase with ⟨fl3, fe3, hx3, -⟩ | ⟨i3, rh3, eo3, r2', hx3, h3, hc3⟩
+          · simp at hx3
+          · cases hx3
+            rcases hc3 with ⟨fl4, fe4, rfl, hx4⟩ | ⟨i4, rt4, eopt4, rfl, hx4⟩
+            · have h4 : (PegResult.failure fl4 fe4) = (PegResult.failure fl fe) :=
+                (htail id (.failure fl4 fe4)).mp h3
+              cases h4
+              exact hx4
+            · have h4 := (htail id (.success i4 rt4 eopt4)).mp h3
+              simp at h4
+        · rintro rfl
+          refine ⟨.success i1 rh eo1, h0, Or.inr ⟨i1, rh, eo1, .failure fl fe, rfl, ?_,
+            Or.inl ⟨fl, fe, rfl, rfl⟩⟩⟩
+          exact (htail id (.failure fl fe)).mpr rfl
+      · simp at hx
+
+/-- Original `peg_seql_NONE_det` (`pegCompleteScript.sml:689`): once a
+    `seql` fails, every callback produces exactly that failure. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "peg_seql_NONE_det"]
+theorem pegEval_seqlCml_none_det {α β δ ε : Type} (G : Peg α β (List δ) ε)
+    (i0 : List (α × Locs)) (syms : List (PegSym α β (List δ) ε)) (f : List δ → List δ)
+    (fl : Locs) (fe : ε) (h : PegEval G (i0, seqlCml syms f) (.failure fl fe)) :
+    ∀ (f' : List δ → List δ) (r : PegResult (List (α × Locs)) (List δ) ε),
+      PegEval G (i0, seqlCml syms f') r ↔ r = .failure fl fe :=
+  pegEval_seqlCml_none_det_aux G i0 f fl fe syms h
+
 end Flapjack.CakeParser
