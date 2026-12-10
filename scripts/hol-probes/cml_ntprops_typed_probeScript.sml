@@ -1,0 +1,20 @@
+(* Typed source declarations for cmlNTPropsScript (task 273): the first sets of
+   the cmlG nonterminals that the parser proofs build on. *)
+load "cmlNTPropsTheory";
+open HolKernel Parse boolLib bossLib;
+open cmlNTPropsTheory;
+val _ = Globals.linewidth := 1000000;
+val _ = Globals.show_types := true;
+
+fun show label th = (print (label ^ "=");
+  app (fn h => (print_term h; print " ==> ")) (hyp th);
+  print_term (concl th); print "\n");
+
+fun emitIn label thy name =
+  case DB.lookup {Thy=thy,Name=name} of
+    NONE => raise Fail (label ^ " is not exported by " ^ thy)
+  | SOME (th,_) => show label th;
+
+val _ = emitIn "firstSet_nTypeDec_typed" "cmlNTProps" "firstSet_nTypeDec";
+val _ = emitIn "firstSet_nTypeAbbrevDec_typed" "cmlNTProps" "firstSet_nTypeAbbrevDec";
+val _ = emitIn "firstSet_nStructure_typed" "cmlNTProps" "firstSet_nStructure";

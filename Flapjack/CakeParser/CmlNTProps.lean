@@ -1,0 +1,88 @@
+module
+
+public import Flapjack.Misc.NTProperties
+public import Flapjack.CakeParser.CmlGrammar
+
+@[expose] public section
+
+/-! Counterpart for `cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml`: the
+first sets of the `cmlG` nonterminals.  HOL discharges each one with the
+generated `cmlG_applied`/`cmlG_FDOM` bundles; Lean unfolds the reviewed `cmlG`
+rule table directly, which is the established route in this tree. -/
+namespace Flapjack.CakeParser
+
+open Flapjack.Misc.Location
+open Flapjack.Misc.Grammar
+open Classical
+
+/-- A nonterminal with a single token-headed production has that token as its
+    first set. -/
+private theorem firstSet_nt_single (N : Nonterminal) (t : Token)
+    (rest : List (Symbol Token Nonterminal))
+    (hlook : cmlG.rules.lookup (mkNT N) = some (fun r => r = Symbol.tok t :: rest)) :
+    firstSet cmlG [Symbol.nt (mkNT N)] = {t} := by
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, hlook⟩, hlook]
+  have hnull : (if nullable cmlG [Symbol.nt (mkNT N)] then firstSet cmlG [] else ∅)
+      = (∅ : Set Token) := by
+    split
+    · rw [firstSet_NIL]
+    · rfl
+  rw [hnull]
+  ext tk
+  simp only [Set.mem_union, Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq,
+    exists_eq_left', Set.mem_empty_iff_false, or_false]
+  constructor
+  · rintro ⟨i, hi, ht⟩
+    rw [hi, firstSet_TOK] at ht
+    exact ht
+  · intro h
+    refine ⟨_, rfl, ?_⟩
+    rw [firstSet_TOK]
+    exact h
+
+/-- The `cmlG` rule of a nonterminal, read off the reviewed table. -/
+private theorem cmlG_lookup_TypeDec :
+    cmlG.rules.lookup (mkNT .nTypeDec) =
+      some (fun r => r = [Symbol.tok .datatypeT, Symbol.nt (mkNT .nDtypeDecls)]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- Original `firstSet_nTypeDec` (`cmlNTPropsScript.sml:97`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nTypeDec"]
+theorem firstSet_nTypeDec : firstSet cmlG [Symbol.nt (mkNT .nTypeDec)] = {.datatypeT} :=
+  firstSet_nt_single _ _ _ cmlG_lookup_TypeDec
+
+/-- The `cmlG` rule of `nTypeAbbrevDec`. -/
+private theorem cmlG_lookup_TypeAbbrevDec :
+    cmlG.rules.lookup (mkNT .nTypeAbbrevDec) =
+      some (fun r => r = [Symbol.tok .typeT, Symbol.nt (mkNT .nTypeName),
+        Symbol.tok .equalsT, Symbol.nt (mkNT .nType)]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- Original `firstSet_nTypeAbbrevDec` (`cmlNTPropsScript.sml:104`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nTypeAbbrevDec"]
+theorem firstSet_nTypeAbbrevDec :
+    firstSet cmlG [Symbol.nt (mkNT .nTypeAbbrevDec)] = {.typeT} :=
+  firstSet_nt_single _ _ _ cmlG_lookup_TypeAbbrevDec
+
+/-- The `cmlG` rule of `nStructure`. -/
+private theorem cmlG_lookup_Structure :
+    cmlG.rules.lookup (mkNT .nStructure) =
+      some (fun r => r = [Symbol.tok .structureT, Symbol.nt (mkNT .nStructName),
+        Symbol.nt (mkNT .nOptionalSignatureAscription), Symbol.tok .equalsT,
+        Symbol.tok .structT, Symbol.nt (mkNT .nDecls), Symbol.tok .endT]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- Original `firstSet_nStructure` (`cmlNTPropsScript.sml:112`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nStructure"]
+theorem firstSet_nStructure :
+    firstSet cmlG [Symbol.nt (mkNT .nStructure)] = {.structureT} :=
+  firstSet_nt_single _ _ _ cmlG_lookup_Structure
+
+end Flapjack.CakeParser

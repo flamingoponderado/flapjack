@@ -1,0 +1,3 @@
+firstSet_nTypeDec_typed=firstSet cmlG [(NN nTypeDec :(token, MMLnonT) symbol)] = {DatatypeT}
+firstSet_nTypeAbbrevDec_typed=firstSet cmlG [(NN nTypeAbbrevDec :(token, MMLnonT) symbol)] = {TypeT}
+firstSet_nStructure_typed=firstSet cmlG [(NN nStructure :(token, MMLnonT) symbol)] = {StructureT}
