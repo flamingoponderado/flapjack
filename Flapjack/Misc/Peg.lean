@@ -207,6 +207,42 @@ theorem sloc_thm {α : Type} :
   · intro c l t
     rfl
 
+/-- Original `UNCURRY_Failure_EQ_Success[simp]` (`pegScript.sml:189`): the
+    pair-destructured failure never equals a success. -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "UNCURRY_Failure_EQ_Success"]
+theorem uncurry_failure_ne_success {α β γ : Type} (fle : Locs × γ) (s : α) (r : β)
+    (eo : Option (Locs × γ)) :
+    PegResult.failure fle.1 fle.2 ≠ PegResult.success s r eo := by
+  intro h
+  cases h
+
+/-- Original `FORALL_result` (`pegScript.sml:337`): quantifying over all parse
+    results is quantifying over both constructors. -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "FORALL_result"]
+theorem forall_result {α β γ : Type} (P : PegResult α β γ → Prop) :
+    (∀ r, P r) ↔ (∀ a c eo, P (.success a c eo)) ∧ (∀ fl fe, P (.failure fl fe)) := by
+  constructor
+  · intro h
+    exact ⟨fun a c eo => h _, fun fl fe => h _⟩
+  · rintro ⟨h1, h2⟩ r
+    cases r with
+    | success a c eo => exact h1 a c eo
+    | failure fl fe => exact h2 fl fe
+
+/-- Original `EXISTS_result` (`pegScript.sml:343`): an existential over parse
+    results splits into the two constructors. -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "EXISTS_result"]
+theorem exists_result {α β γ : Type} (P : PegResult α β γ → Prop) :
+    (∃ r, P r) ↔ (∃ a c eo, P (.success a c eo)) ∨ (∃ fl fe, P (.failure fl fe)) := by
+  constructor
+  · rintro ⟨r, hr⟩
+    cases r with
+    | success a c eo => exact Or.inl ⟨a, c, eo, hr⟩
+    | failure fl fe => exact Or.inr ⟨fl, fe, hr⟩
+  · rintro (⟨a, c, eo, h⟩ | ⟨fl, fe, h⟩)
+    · exact ⟨.success a c eo, h⟩
+    · exact ⟨.failure fl fe, h⟩
+
 /-! `peg_eval` and `peg_eval_list` (`pegScript.sml:99-160`): the PEG evaluation
 relation, mutually defined with its repetition-list relation.  HOL's
 `n ∈ FDOM G.rules ∧ peg_eval G (s, G.rules ' n) res` premise is the reviewed

@@ -126,4 +126,56 @@ theorem in_subexprs_trans {α β γ ε : Type} :
     · exact h1
     · exact Set.mem_insert_of_mem _ (ih ⟨h1, h2⟩)
 
+/-- Original `IS_PREFIX_MEM` (`pegScript.sml:194`): membership is preserved by
+    prefix extension.  HOL's `l1 ≼ l2` is the `isPREFIX` overload (l1 is a
+    prefix of l2), rendered as `l1 <+: l2`. -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "IS_PREFIX_MEM"]
+theorem isPrefix_mem {α : Type} (l1 l2 : List α) (e : α) :
+    l1 <+: l2 ∧ e ∈ l1 → e ∈ l2 := by
+  rintro ⟨h, he⟩
+  obtain ⟨t, ht⟩ := h
+  rw [← ht]
+  exact List.mem_append_left t he
+
+/-- Original `Gexprs_subexprs` (`pegScript.sml:432`): every sub-expression of a
+    reachable expression is reachable.  The `[Nonempty γ]` instance is inherited
+    from `Gexprs`. -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "Gexprs_subexprs"
+  (total_function_inhabitants := [γ])]
+theorem Gexprs_subexprs {α β γ ε : Type} [Nonempty γ] (e : PegSym α β γ ε)
+    (G : Peg α β γ ε) : e ∈ Gexprs G → subexprs e ⊆ Gexprs G := by
+  intro hmem a ha
+  obtain ⟨s, hs, hes⟩ := Set.mem_sUnion.1 hmem
+  obtain ⟨c, hc, hcs⟩ := (Set.mem_image subexprs (insert G.start (holFrange G.rules)) s).1 hs
+  rw [← hcs] at hes
+  rw [Gexprs]
+  exact Set.mem_sUnion.2
+    ⟨subexprs c, Set.mem_image_of_mem subexprs hc, in_subexprs_trans a e c ⟨ha, hes⟩⟩
+
+/-- Original `IN_Gexprs_E` (`pegScript.sml:439`): reachability of a compound
+    expression implies reachability of its parts.  The `[Nonempty γ]` instance
+    is inherited from `Gexprs`. -/
+@[hol "HOL/examples/formal-languages/context-free/pegScript.sml" "IN_Gexprs_E"
+  (total_function_inhabitants := [γ])]
+theorem IN_Gexprs_E {α β γ ε : Type} [Nonempty γ] (e : PegSym α β γ ε) (c : γ)
+    (G : Peg α β γ ε) (e1 e2 : PegSym α β γ ε) (f : γ → γ → γ) (f2 : Sum γ γ → γ)
+    (f3 : List γ → γ) :
+    (.not e c ∈ Gexprs G → e ∈ Gexprs G) ∧
+      (.seq e1 e2 f ∈ Gexprs G → e1 ∈ Gexprs G ∧ e2 ∈ Gexprs G) ∧
+      (.choice e1 e2 f2 ∈ Gexprs G → e1 ∈ Gexprs G ∧ e2 ∈ Gexprs G) ∧
+      (.rpt e f3 ∈ Gexprs G → e ∈ Gexprs G) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro h
+    exact Gexprs_subexprs (.not e c) G h (by simp [subexprs, subexprs_included])
+  · intro h
+    have hsub := Gexprs_subexprs (.seq e1 e2 f) G h
+    exact ⟨hsub (by simp [subexprs, subexprs_included]),
+      hsub (by simp [subexprs, subexprs_included])⟩
+  · intro h
+    have hsub := Gexprs_subexprs (.choice e1 e2 f2) G h
+    exact ⟨hsub (by simp [subexprs, subexprs_included]),
+      hsub (by simp [subexprs, subexprs_included])⟩
+  · intro h
+    exact Gexprs_subexprs (.rpt e f3) G h (by simp [subexprs, subexprs_included])
+
 end Flapjack.Misc.Peg
