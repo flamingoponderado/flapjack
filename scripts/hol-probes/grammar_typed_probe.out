@@ -5,3 +5,16 @@ valid_locs_def_typed=(valid_locs (Lf (_0 :(α, β) symbol # locs)) ⇔ T) ∧ (v
 valid_ptree_def_typed=(valid_ptree (G :(α, β) grammar) (Lf (_0 :(α, β) symbol # γ)) ⇔ T) ∧ (valid_ptree G (Nd ((nt :β + num),(l :δ)) (children :(α, β, δ) parsetree list)) ⇔ nt ∈ FDOM G.rules ∧ MAP (ptree_head :(α, β, δ) parsetree -> (α, β) symbol) children ∈ G.rules⟨nt⟩ ∧ ∀(pt :(α, β, δ) parsetree). MEM pt children ⇒ valid_ptree G pt)
 complete_ptree_def_typed=complete_ptree (G :(α, β) grammar) (pt :(α, β, γ) parsetree) ⇔ valid_ptree G pt ∧ ptree_head pt = (NT G.start :(α, β) symbol) ∧ ∀(t :(α, β) symbol). MEM t (ptree_fringe pt) ⇒ isTOK t
 valid_lptree_def_typed=valid_lptree (G :(α, β) grammar) (pt :(α, β, locs) parsetree) ⇔ valid_locs pt ∧ valid_ptree G pt
+MAP_TKI_11_typed=MAP ((TOK :α -> (α, β) symbol) ## (I :γ -> γ)) (l1 :(α # γ) list) = MAP ((TOK :α -> (α, β) symbol) ## (I :γ -> γ)) (l2 :(α # γ) list) ⇔ l1 = l2
+ptree_fringe_real_fringe_typed=∀(pt :(α, β, γ) parsetree). ptree_fringe pt = MAP (FST :(α, β) symbol # γ -> (α, β) symbol) (real_fringe pt)
+LENGTH_real_fringe_typed=∀(pt :(α, β, γ) parsetree). LENGTH (real_fringe pt) = LENGTH (ptree_fringe pt)
+valid_lptree_thm_typed=(valid_lptree (G :(α, β) grammar) (Lf (p :(α, β) symbol # locs)) ⇔ T) ∧ (valid_lptree G (Nd ((n :β + num),(l :locs)) (children :(α, β, locs) parsetree list)) ⇔ l = merge_list_locs (MAP (ptree_loc :(α, β, locs) parsetree -> locs) children) ∧ n ∈ FDOM G.rules ∧ MAP (ptree_head :(α, β, locs) parsetree -> (α, β) symbol) children ∈ G.rules⟨n⟩ ∧ ∀(pt :(α, β, locs) parsetree). MEM pt children ⇒ valid_lptree G pt)
+language_def_typed=language (G :(α, β) grammar) = {ts | ∃(pt :(α, β, unit) parsetree). complete_ptree G pt ∧ ptree_fringe pt = MAP (TOK :α -> (α, β) symbol) ts}
+derive_def_typed=derive (G :(α, β) grammar) (sf1 :(α, β) symbol list) (sf2 :(α, β) symbol list) ⇔ ∃(p :(α, β) symbol list) (sym :β + num) (rhs :(α, β) symbol list) (s :(α, β) symbol list). sf1 = p ⧺ [(NT sym :(α, β) symbol)] ⧺ s ∧ sf2 = p ⧺ rhs ⧺ s ∧ sym ∈ FDOM G.rules ∧ rhs ∈ G.rules⟨sym⟩
+derive_common_prefix_typed=derive (G :(α, β) grammar) (sf1 :(α, β) symbol list) (sf2 :(α, β) symbol list) ⇒ derive G ((p :(α, β) symbol list) ⧺ sf1) (p ⧺ sf2)
+derive_common_suffix_typed=derive (G :(α, β) grammar) (sf1 :(α, β) symbol list) (sf2 :(α, β) symbol list) ⇒ derive G (sf1 ⧺ (s :(α, β) symbol list)) (sf2 ⧺ s)
+derive_paste_horizontally_typed=derive (G :(α, β) grammar) (sf11 :(α, β) symbol list) (sf12 :(α, β) symbol list) ∧ derive G (sf21 :(α, β) symbol list) (sf22 :(α, β) symbol list) ⇒ derives G (sf11 ⧺ sf21) (sf12 ⧺ sf22)
+derive_1NT_typed=derive (G :(α, β) grammar) [(NT (s :β + num) :(α, β) symbol)] (l :(α, β) symbol list) ⇔ s ∈ FDOM G.rules ∧ l ∈ G.rules⟨s⟩
+derives_common_prefix_typed=∀(sf1 :(α, β) symbol list) (sf2 :(α, β) symbol list) (p :(α, β) symbol list). derives (G :(α, β) grammar) sf1 sf2 ⇒ derives G (p ⧺ sf1) (p ⧺ sf2)
+derives_common_suffix_typed=∀(sf1 :(α, β) symbol list) (sf2 :(α, β) symbol list) (s :(α, β) symbol list). derives (G :(α, β) grammar) sf1 sf2 ⇒ derives G (sf1 ⧺ s) (sf2 ⧺ s)
+derives_paste_horizontally_typed=derives (G :(α, β) grammar) (sf11 :(α, β) symbol list) (sf12 :(α, β) symbol list) ∧ derives G (sf21 :(α, β) symbol list) (sf22 :(α, β) symbol list) ⇒ derives G (sf11 ⧺ sf21) (sf12 ⧺ sf22)

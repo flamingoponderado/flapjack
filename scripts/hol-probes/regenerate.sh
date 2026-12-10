@@ -12910,6 +12910,11 @@ run_probe set_sep_typed_probeScript.sml set_sep_typed_probe.out \
 run_probe grammar_typed_probeScript.sml grammar_typed_probe.out \
   grammar_typed ptree_fringe_def_typed real_fringe_def_typed valid_locs_def_typed \
   valid_ptree_def_typed complete_ptree_def_typed valid_lptree_def_typed \
+  MAP_TKI_11_typed ptree_fringe_real_fringe_typed LENGTH_real_fringe_typed \
+  valid_lptree_thm_typed language_def_typed derive_def_typed \
+  derive_common_prefix_typed derive_common_suffix_typed derive_paste_horizontally_typed \
+  derive_1NT_typed derives_common_prefix_typed derives_common_suffix_typed \
+  derives_paste_horizontally_typed \
   "$hol_dir/examples/formal-languages/context-free/grammarScript.sml" \
   "$hol_dir/examples/formal-languages/context-free"
 

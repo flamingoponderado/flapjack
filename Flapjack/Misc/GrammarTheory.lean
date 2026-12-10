@@ -1,0 +1,244 @@
+module
+
+public import Flapjack.Misc.Grammar
+public import Mathlib.Data.Set.Lattice
+
+@[expose] public section
+
+/-! `grammarScript.sml`'s language theory: the fringe/location observations of
+parse trees, the `language` of a grammar, the single-step `derive` relation and
+its reflexive-transitive closure `derives`.  HOL's `derives` overload is the
+Lean abbreviation `Derives`, definitionally `Relation.ReflTransGen (Derive G)`;
+HOL's `sym ∈ FDOM G.rules ∧ rhs ∈ G.rules ' sym` is the reviewed
+`G.rules.lookup sym = some rhs` form and `MAP TOK ts` is `ts.map Symbol.tok`. -/
+namespace Flapjack.Misc.Grammar
+
+open Flapjack.Misc.Location
+
+
+/-- Original `MAP_TKI_11` (`grammarScript.sml:84`): pairing tokens with their
+    locations is injective on lists. -/
+@[hol "HOL/examples/formal-languages/context-free/grammarScript.sml" "MAP_TKI_11"]
+theorem MAP_TKI_11 {α β γ : Type} (l1 l2 : List (α × γ)) :
+    l1.map (fun p => ((Symbol.tok p.1 : Symbol α β), p.2)) =
+        l2.map (fun p => ((Symbol.tok p.1 : Symbol α β), p.2)) ↔ l1 = l2 := by
+  constructor
+  · intro h
+    induction l1 generalizing l2 with
+    | nil =>
+      cases l2 with
+      | nil => rfl
+      | cons y ys => simp at h
+    | cons x xs ih =>
+      cases l2 with
+      | nil => simp at h
+      | cons y ys =>
+        simp only [List.map_cons, List.cons.injEq] at h
+        obtain ⟨hhead, htail⟩ := h
+        simp only [Prod.mk.injEq, Symbol.tok.injEq] at hhead
+        obtain ⟨hx, hl⟩ := hhead
+        have hxy : x = y := Prod.ext hx hl
+        rw [hxy, ih ys htail]
+  · rintro rfl
+    rfl
+
+/-- Internal helper for `ptree_fringe_real_fringe`: the flattened fringe of a
+    list of trees is the mapped location-bearing fringe. -/
+theorem treesFringe_realFringe {α β loc : Type} :
+    ∀ ts : List (ParseTree α β loc),
+      (∀ t, t ∈ ts → treeFringe t = (realFringe t).map Prod.fst) →
+      treesFringe ts = (treesRealFringe ts).map Prod.fst := by
+  intro ts
+  induction ts with
+  | nil =>
+    intro _
+    simp [treesFringe, treesRealFringe]
+  | cons t rest ih =>
+    intro h
+    simp only [treesFringe, treesRealFringe, List.map_append]
+    rw [h t (by simp)]
+    rw [ih (fun u hu => h u (by simp [hu]))]
+
+/-- Original `ptree_fringe_real_fringe` (`grammarScript.sml:88`): the token
+    fringe is the location-bearing fringe with its locations dropped. -/
+@[hol "HOL/examples/formal-languages/context-free/grammarScript.sml" "ptree_fringe_real_fringe"]
+theorem ptree_fringe_real_fringe {α β loc : Type} (pt : ParseTree α β loc) :
+    treeFringe pt = (realFringe pt).map Prod.fst :=
+  ParseTree.rec
+    (motive_1 := fun tree => treeFringe tree = (realFringe tree).map Prod.fst)
+    (motive_2 := fun ts => ∀ t, t ∈ ts → treeFringe t = (realFringe t).map Prod.fst)
+    (fun p => by
+      obtain ⟨sym, l⟩ := p
+      simp only [treeFringe.eq_1, realFringe.eq_1, List.map_cons, List.map_nil])
+    (fun n children ih => by
+      simp only [treeFringe.eq_2, realFringe.eq_2]
+      exact treesFringe_realFringe children ih)
+    (fun _ => by simp)
+    (fun head tail ihhead ihtail => by
+      intro t ht
+      rcases List.mem_cons.1 ht with rfl | ht
+      · exact ihhead
+      · exact ihtail t ht)
+    pt
+
+/-- Original `LENGTH_real_fringe` (`grammarScript.sml:96`): the two fringes have
+    the same length. -/
+@[hol "HOL/examples/formal-languages/context-free/grammarScript.sml" "LENGTH_real_fringe"]
+theorem LENGTH_real_fringe {α β loc : Type} (pt : ParseTree α β loc) :
+    (realFringe pt).length = (treeFringe pt).length := by
+  rw [ptree_fringe_real_fringe]
+  simp
+
+/-- Original `valid_lptree_thm` (`grammarScript.sml:118`): a location-bearing
+    tree is valid when its node locations are the merge of its children's and
+    every node is a production of the grammar. -/
+@[hol "HOL/examples/formal-languages/context-free/grammarScript.sml" "valid_lptree_thm"
+  (fmap_as_finite_support := [rules])]
+theorem valid_lptree_thm {α β : Type} (G : Grammar α β) :
+    (∀ (p : Symbol α β × Locs), validLptree G (.leaf p) ↔ True) ∧
+      ∀ (n : Sum β Nat) (l : Locs) (children : List (ParseTree α β Locs)),
+        validLptree G (.node (n, l) children) ↔
+          l = treeListLoc children ∧
+            (∃ productions, G.rules.lookup n = some productions ∧
+              productions (children.map treeHead)) ∧
+            ∀ child, child ∈ children → validLptree G child := by
+  constructor
+  · intro p
+    simp [validLptree, validLocs, validPtree]
+  · intro n l children
+    simp only [validLptree, validLocs, validPtree]
+    constructor
+    · rintro ⟨⟨hl, hloc⟩, ⟨⟨prods, hlook, hmem⟩, hvalid⟩⟩
+      exact ⟨hl, ⟨⟨prods, hlook, hmem⟩, fun c hc => ⟨hloc c hc, hvalid c hc⟩⟩⟩
+    · rintro ⟨hl, ⟨⟨prods, hlook, hmem⟩, hvalid⟩⟩
+      exact ⟨⟨hl, fun c hc => (hvalid c hc).1⟩, ⟨⟨prods, hlook, hmem⟩,
+        fun c hc => (hvalid c hc).2⟩⟩
+
+/-- Original `language_def` (`grammarScript.sml:127`): the language of a grammar
+    is the set of token lists whose trees are complete. -/
+@[hol "HOL/examples/formal-languages/context-free/grammarScript.sml" "language_def"
+  (fmap_as_finite_support := [rules])]
+noncomputable def Language {α β : Type} (G : Grammar α β) : Set (List α) :=
+  {ts | ∃ pt : ParseTree α β Unit, completePtree G pt ∧ treeFringe pt = ts.map Symbol.tok}
+
+/-- Original `derive_def` (`grammarScript.sml:134`): one rewriting step replaces
+    a nonterminal by one of its productions. -/
+@[hol "HOL/examples/formal-languages/context-free/grammarScript.sml" "derive_def"]
+def Derive {α β : Type} (G : Grammar α β) (sf1 sf2 : List (Symbol α β)) : Prop :=
+  ∃ (p : List (Symbol α β)) (sym : Sum β Nat) (rhs : List (Symbol α β))
+    (s : List (Symbol α β)),
+    sf1 = p ++ [Symbol.nt sym] ++ s ∧ sf2 = p ++ rhs ++ s ∧
+      ∃ productions, G.rules.lookup sym = some productions ∧ productions rhs
+
+/-- HOL's `derives` overload: the reflexive-transitive closure of `derive`. -/
+abbrev Derives {α β : Type} (G : Grammar α β) : List (Symbol α β) → List (Symbol α β) → Prop :=
+  Relation.ReflTransGen (Derive G)
+
+/-- Original `derive_common_prefix` (`grammarScript.sml:142`): a rewrite step is
+    preserved by a common prefix. -/
+@[hol "HOL/examples/formal-languages/context-free/grammarScript.sml" "derive_common_prefix"]
+theorem derive_common_prefix {α β : Type} (G : Grammar α β) {sf1 sf2 : List (Symbol α β)}
+    (p : List (Symbol α β)) (h : Derive G sf1 sf2) : Derive G (p ++ sf1) (p ++ sf2) := by
+  obtain ⟨pre, sym, rhs, s, hsf1, hsf2, hlook⟩ := h
+  refine ⟨p ++ pre, sym, rhs, s, ?_, ?_, hlook⟩
+  · simp only [hsf1, List.append_assoc]
+  · simp only [hsf2, List.append_assoc]
+
+/-- Original `derive_common_suffix` (`grammarScript.sml:147`): a rewrite step is
+    preserved by a common suffix. -/
+@[hol "HOL/examples/formal-languages/context-free/grammarScript.sml" "derive_common_suffix"]
+theorem derive_common_suffix {α β : Type} (G : Grammar α β) {sf1 sf2 : List (Symbol α β)}
+    (s : List (Symbol α β)) (h : Derive G sf1 sf2) : Derive G (sf1 ++ s) (sf2 ++ s) := by
+  obtain ⟨pre, sym, rhs, tail, hsf1, hsf2, hlook⟩ := h
+  refine ⟨pre, sym, rhs, tail ++ s, ?_, ?_, hlook⟩
+  · simp only [hsf1, List.append_assoc]
+  · simp only [hsf2, List.append_assoc]
+
+/-- Original `derive_paste_horizontally` (`grammarScript.sml:152`): two rewrite
+    steps on adjacent words compose. -/
+@[hol "HOL/examples/formal-languages/context-free/grammarScript.sml" "derive_paste_horizontally"]
+theorem derive_paste_horizontally {α β : Type} (G : Grammar α β)
+    {sf11 sf12 sf21 sf22 : List (Symbol α β)}
+    (h : Derive G sf11 sf12 ∧ Derive G sf21 sf22) :
+    Derives G (sf11 ++ sf21) (sf12 ++ sf22) := by
+  obtain ⟨h1, h2⟩ := h
+  exact Relation.ReflTransGen.trans
+    (Relation.ReflTransGen.single (derive_common_suffix G sf21 h1))
+    (Relation.ReflTransGen.single (derive_common_prefix G sf12 h2))
+
+/-- Original `derive_1NT` (`grammarScript.sml:158`): a one-symbol word rewrites
+    exactly to one of the symbol's productions. -/
+@[hol "HOL/examples/formal-languages/context-free/grammarScript.sml" "derive_1NT"]
+theorem derive_1NT {α β : Type} (G : Grammar α β) (sym : Sum β Nat)
+    (l : List (Symbol α β)) :
+    Derive G [Symbol.nt sym] l ↔
+      ∃ productions, G.rules.lookup sym = some productions ∧ productions l := by
+  constructor
+  · rintro ⟨p, sym', rhs, s, hsf1, hsf2, hlook⟩
+    have hlen := congrArg List.length hsf1
+    simp only [List.length_append, List.length_cons, List.length_nil] at hlen
+    have hp : p = [] := List.eq_nil_of_length_eq_zero (by omega)
+    have hs : s = [] := List.eq_nil_of_length_eq_zero (by omega)
+    rw [hp, hs, List.nil_append, List.append_nil] at hsf1
+    simp only [List.cons.injEq, Symbol.nt.injEq] at hsf1
+    obtain ⟨hsym, _⟩ := hsf1
+    rw [← hsym] at hlook
+    rw [hp, hs, List.nil_append, List.append_nil] at hsf2
+    rw [← hsf2] at hlook
+    exact hlook
+  · rintro ⟨productions, hlook, hmem⟩
+    exact ⟨[], sym, l, [], by simp, by simp, productions, hlook, hmem⟩
+
+/-- Original `derives_common_prefix` (`grammarScript.sml:163`): every rewrite
+    sequence is preserved by a common prefix. -/
+@[hol "HOL/examples/formal-languages/context-free/grammarScript.sml" "derives_common_prefix"]
+theorem derives_common_prefix {α β : Type} (G : Grammar α β)
+    (sf1 sf2 p : List (Symbol α β)) (h : Derives G sf1 sf2) :
+    Derives G (p ++ sf1) (p ++ sf2) := by
+  induction h with
+  | refl => exact Relation.ReflTransGen.refl
+  | tail hab hbc ih => exact Relation.ReflTransGen.tail ih (derive_common_prefix G p hbc)
+
+/-- Original `derives_common_suffix` (`grammarScript.sml:171`): every rewrite
+    sequence is preserved by a common suffix. -/
+@[hol "HOL/examples/formal-languages/context-free/grammarScript.sml" "derives_common_suffix"]
+theorem derives_common_suffix {α β : Type} (G : Grammar α β)
+    (sf1 sf2 s : List (Symbol α β)) (h : Derives G sf1 sf2) :
+    Derives G (sf1 ++ s) (sf2 ++ s) := by
+  induction h with
+  | refl => exact Relation.ReflTransGen.refl
+  | tail hab hbc ih => exact Relation.ReflTransGen.tail ih (derive_common_suffix G s hbc)
+
+/-- Original `derives_paste_horizontally` (`grammarScript.sml:179`): two rewrite
+    sequences on adjacent words compose. -/
+@[hol "HOL/examples/formal-languages/context-free/grammarScript.sml" "derives_paste_horizontally"]
+theorem derives_paste_horizontally {α β : Type} (G : Grammar α β)
+    {sf11 sf12 sf21 sf22 : List (Symbol α β)}
+    (h : Derives G sf11 sf12 ∧ Derives G sf21 sf22) :
+    Derives G (sf11 ++ sf21) (sf12 ++ sf22) := by
+  obtain ⟨h1, h2⟩ := h
+  exact Relation.ReflTransGen.trans
+    (derives_common_suffix G sf11 sf12 sf21 h1)
+    (derives_common_prefix G sf21 sf22 sf12 h2)
+
+end Flapjack.Misc.Grammar
+
+/- Canonical finite-map codec witness for the reviewed `Grammar` carrier, in
+   this module, for the `fmap_as_finite_support` qualifier of `valid_lptree_thm`
+   and `Language`. -/
+namespace Flapjack.Misc.GrammarTheory
+
+open Flapjack.Misc.Grammar
+
+theorem holFmapAsFiniteSupportWitness {α β : Type} :
+    (∀ g : GrammarBroad α β, GrammarBroad.toBroad (GrammarBroad.ofBroad g) = g) ∧
+      (∀ g : Grammar α β, GrammarBroad.ofBroad (GrammarBroad.toBroad g) = g) := by
+  constructor
+  · intro g
+    cases g
+    rfl
+  · intro g
+    cases g
+    rfl
+
+end Flapjack.Misc.GrammarTheory
