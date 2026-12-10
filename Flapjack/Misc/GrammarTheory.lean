@@ -339,6 +339,21 @@ theorem valid_ptree_derive {α β loc : Type} (pt : ParseTree α β loc) (G : Gr
       derives_paste_horizontally G (sf11 := [treeHead head]) (sf12 := treeFringe head)
         (sf21 := tail.map treeHead) (sf22 := treesFringe tail) ⟨hhead, htail⟩
 
+/-- Original `fringe_length_not_nullable` (`gramPropsScript.sml:310`): a
+    non-nullable symbol has a non-empty fringe in every valid tree. HOL proves
+    it by contradicting the derivation of the empty fringe that a zero-length
+    fringe gives. -/
+@[hol "cakeml/semantics/proofs/gramPropsScript.sml" "fringe_length_not_nullable"]
+theorem fringe_length_not_nullable {α β loc : Type} (G : Grammar α β) (s : Symbol α β)
+    (hnot : ¬nullable G [s]) (pt : ParseTree α β loc) (hhead : treeHead pt = s)
+    (hv : validPtree G pt) : 0 < (treeFringe pt).length := by
+  by_contra hlen
+  have h0 : (treeFringe pt).length = 0 := by omega
+  have hempty : treeFringe pt = [] := List.eq_nil_of_length_eq_zero h0
+  have hder := valid_ptree_derive pt G hv
+  rw [hhead, hempty] at hder
+  exact hnot hder
+
 /-- Original `FLAT_EQ_APPEND` (`grammarScript.sml:203`): a flattened list is a
     concatenation exactly in the two ways HOL describes. -/
 @[hol "HOL/examples/formal-languages/context-free/grammarScript.sml" "FLAT_EQ_APPEND"]

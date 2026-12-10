@@ -617,6 +617,7 @@
     {"bytes": 626, "out": "gram_valid_sym_probe.out", "rows": 5, "sha256": "a613e15d9d33dac5c95f4fe027b8cfd9d94efc53e60bbd742b8c7dcae1fb32e5"},
     {"bytes": 1003, "out": "grammar_parsetree_typed_probe.out", "rows": 7, "sha256": "f5aab4d344e291988820a3790e5634fc9deffb254804a54b714b3e723773d0f5"},
     {"bytes": 7651, "out": "grammar_typed_probe.out", "rows": 32, "sha256": "5d9c0a52b6a4f9aa34503eaf1a8e98879a39f5c48b832fd74b90fae4896520ac"},
+    {"bytes": 213, "out": "gramprops_typed_probe.out", "rows": 1, "sha256": "b061cdb201e9eb69be8b28cac98c36bfe945864a99f22408f3d3e56434344e9f"},
     {"bytes": 1321, "out": "hol_alignment_words_typed_probe.out", "rows": 12, "sha256": "d390e78eb8e459b3d7e8a79eced75fd7dd3a6d8aa9b055edf8c43a79a77535a2"},
     {"bytes": 763, "out": "hol_alist_adelkey_typed_probe.out", "rows": 6, "sha256": "a28b3ba987c4d2b9eee74e50a4ef73da4475d728628386277f559380b823117f"},
     {"bytes": 1719, "out": "hol_alist_afupdkey_typed_probe.out", "rows": 11, "sha256": "4f48d23c66e5f91a12c52d835b8a7a890b56b0d560ce99f2bcb5d2894714ff74"},
