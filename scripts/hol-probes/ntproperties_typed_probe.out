@@ -10,3 +10,5 @@ firstSet_NIL_typed=firstSet (G :(α, β) grammar) ([] :(α, β) symbol list) = (
 derives_preserves_leading_toks_typed=∀(G :(α, β) grammar) (syms :α list) (rest :(α, β) symbol list) (x :(α, β) symbol list). derives G (MAP (TOK :α -> (α, β) symbol) syms ⧺ rest) x ⇔ ∃(rest' :(α, β) symbol list). derives G rest rest' ∧ x = MAP (TOK :α -> (α, β) symbol) syms ⧺ rest'
 firstSet_TOK_typed=firstSet (G :(α, β) grammar) ((TOK (t :α) :(α, β) symbol)::(rest :(α, β) symbol list)) = {t}
 firstSet_NT_typed=firstSet (G :(α, β) grammar) ((NT (N :β + num) :(α, β) symbol)::(rest :(α, β) symbol list)) = if N ∈ FDOM G.rules then BIGUNION (IMAGE (firstSet G) G.rules⟨N⟩) ∪ if nullableNT G N then firstSet G rest else (∅ :α -> bool) else (∅ :α -> bool)
+nullable_by_singletons_typed=nullable (G :(α, β) grammar) (sf :(α, β) symbol list) ⇔ ∀(a :(α, β) symbol). MEM a sf ⇒ nullable G [a]
+firstSet_CONS_I_typed=(tk :α) ∈ firstSet (G :(α, β) grammar) [(h :(α, β) symbol)] ⇒ tk ∈ firstSet G (h::(t :(α, β) symbol list))

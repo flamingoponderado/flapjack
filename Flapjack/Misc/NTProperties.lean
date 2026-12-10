@@ -62,16 +62,16 @@ theorem nullable_CONS_TOK {α β : Type} (G : Grammar α β) (t : α)
 /-- Original `nullable_CONS_NT` (`NTpropertiesScript.sml:75`): a nonterminal
     followed by a word is nullable exactly when the word is, the nonterminal
     has a production, and one such production is nullable. -/
-@[hol "HOL/examples/formal-languages/context-free/NTpropertiesScript.sml" "nullable_CONS_NT"]
-theorem nullable_CONS_NT {α β : Type} (G : Grammar α β) (n : β) (rest : List (Symbol α β)) :
-    nullable G (Symbol.nt (Sum.inl n) :: rest) ↔
-      nullable G rest ∧ (∃ prods, G.rules.lookup (Sum.inl n) = some prods) ∧
-        ∃ r, (∃ prods, G.rules.lookup (Sum.inl n) = some prods ∧ prods r) ∧
+private theorem nullable_cons_nt_gen {α β : Type} (G : Grammar α β) (n : Sum β Nat)
+    (rest : List (Symbol α β)) :
+    nullable G (Symbol.nt n :: rest) ↔
+      nullable G rest ∧ (∃ prods, G.rules.lookup n = some prods) ∧
+        ∃ r, (∃ prods, G.rules.lookup n = some prods ∧ prods r) ∧
           nullable G r := by
   constructor
   · intro h
     obtain ⟨sf1, sf2, hnil, hn1, hrest⟩ :=
-      (derives_split_horizontally [Symbol.nt (Sum.inl n)] rest [] G).1 (by
+      (derives_split_horizontally [Symbol.nt n] rest [] G).1 (by
         simpa only [nullable, List.cons_append, List.nil_append] using h)
     have hlen := congrArg List.length hnil
     simp only [List.length_append, List.length_nil] at hlen
@@ -98,8 +98,8 @@ theorem nullable_CONS_NT {α β : Type} (G : Grammar α β) (n : β) (rest : Lis
       rw [← hy]
       exact hder
   · rintro ⟨hrest, ⟨prods, hlook⟩, ⟨r, ⟨prods', hlook', hmem⟩, hr⟩⟩
-    have hstep : Derive G (Symbol.nt (Sum.inl n) :: rest) (r ++ rest) :=
-      ⟨[], Sum.inl n, r, rest, by simp, by simp, prods', hlook', hmem⟩
+    have hstep : Derive G (Symbol.nt n :: rest) (r ++ rest) :=
+      ⟨[], n, r, rest, by simp, by simp, prods', hlook', hmem⟩
     have hstep2 : Derives G (r ++ rest) [] := by
       have := derives_paste_horizontally G ⟨hr, hrest⟩
       simpa only [List.nil_append] using this
@@ -303,5 +303,72 @@ theorem firstSet_NT {α β : Type} (G : Grammar α β) (N : Sum β Nat)
         exact absurd ⟨prods, hlook⟩ hdom
     · intro ht
       exact absurd ht (by simp)
+
+/-- Original `nullable_CONS_NT` (`NTpropertiesScript.sml:75`): a nonterminal
+    followed by a word is nullable exactly when the word is, the nonterminal
+    has a production, and one such production is nullable. -/
+@[hol "HOL/examples/formal-languages/context-free/NTpropertiesScript.sml" "nullable_CONS_NT"]
+theorem nullable_CONS_NT {α β : Type} (G : Grammar α β) (n : β) (rest : List (Symbol α β)) :
+    nullable G (Symbol.nt (Sum.inl n) :: rest) ↔
+      nullable G rest ∧ (∃ prods, G.rules.lookup (Sum.inl n) = some prods) ∧
+        ∃ r, (∃ prods, G.rules.lookup (Sum.inl n) = some prods ∧ prods r) ∧
+          nullable G r :=
+  nullable_cons_nt_gen G (Sum.inl n) rest
+
+/-- Original `nullable_by_singletons` (`NTpropertiesScript.sml:161`): a word is
+    nullable exactly when each of its symbols is. -/
+@[hol "HOL/examples/formal-languages/context-free/NTpropertiesScript.sml"
+  "nullable_by_singletons"]
+theorem nullable_by_singletons {α β : Type} (G : Grammar α β) (sf : List (Symbol α β)) :
+    nullable G sf ↔ ∀ a, a ∈ sf → nullable G [a] := by
+  induction sf with
+  | nil =>
+    constructor
+    · intro _
+      simp
+    · intro _
+      exact nullable_NIL G
+  | cons hd tl ih =>
+    cases hd with
+    | tok t =>
+      constructor
+      · intro h
+        exact absurd h (nullable_CONS_TOK G t tl)
+      · intro h
+        exact absurd (h (Symbol.tok t) (by simp)) (nullable_CONS_TOK G t [])
+    | nt N =>
+      rw [nullable_cons_nt_gen, ih]
+      constructor
+      · rintro ⟨hrest, hdom, hr⟩ a ha
+        rcases List.mem_cons.mp ha with rfl | ha
+        · exact (nullable_cons_nt_gen G N []).2 ⟨nullable_NIL G, hdom, hr⟩
+        · exact hrest a ha
+      · intro h
+        have hself : nullable G (Symbol.nt N :: []) := h _ (by simp)
+        obtain ⟨-, hdom, hr⟩ := (nullable_cons_nt_gen G N []).1 hself
+        exact ⟨fun a ha => h a (by simp [ha]), hdom, hr⟩
+
+/-- Original `firstSet_CONS_I` (`NTpropertiesScript.sml:433`): the first set of
+    a one-symbol word is contained in that of the word it heads. -/
+@[hol "HOL/examples/formal-languages/context-free/NTpropertiesScript.sml" "firstSet_CONS_I"]
+theorem firstSet_CONS_I {α β : Type} (tk : α) (G : Grammar α β) (h : Symbol α β)
+    (tl : List (Symbol α β)) (htk : tk ∈ firstSet G [h]) :
+    tk ∈ firstSet G (h :: tl) := by
+  cases h with
+  | tok t =>
+    rw [firstSet_TOK] at htk ⊢
+    exact htk
+  | nt N =>
+    rw [firstSet_NT] at htk ⊢
+    by_cases hdom : ∃ prods, G.rules.lookup N = some prods
+    · rw [if_pos hdom, firstSet_NIL] at htk
+      rw [if_pos hdom]
+      by_cases hnull : nullable G [Symbol.nt N]
+      · rw [if_pos hnull, Set.union_empty] at htk
+        exact Set.mem_union_left _ htk
+      · rw [if_neg hnull, Set.union_empty] at htk
+        exact Set.mem_union_left _ htk
+    · rw [if_neg hdom] at htk
+      exact absurd htk (by simp)
 
 end Flapjack.Misc.Grammar
