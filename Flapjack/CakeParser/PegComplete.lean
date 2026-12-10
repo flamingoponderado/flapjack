@@ -6,6 +6,7 @@ public import Flapjack.Misc.Location.Merge
 public import Flapjack.Misc.ListEl
 public import Flapjack.Misc.Peg
 public import Flapjack.CakeParser.ParseTree
+public import Flapjack.CakeParser.PegCml
 
 @[expose] public section
 
@@ -514,5 +515,69 @@ theorem ptree_head_eq_tok {α β γ : Type} (tk : α)
         ∃ l : γ, pt = .leaf (.tok tk, l)) := by
   have headTok := ptree_head_eq_tok0 tk pt
   exact ⟨headTok, ⟨fun h => headTok.mp h.symm, fun h => (headTok.mpr h).symm⟩⟩
+/-! ## The `choicel` decomposition laws -/
+
+/-- Original `choicel_cons` (`pegCompleteScript.sml:118`): an ordered choice over
+    a non-empty list decomposes into the head's result and, when the head fails,
+    the tail's. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "choicel_cons"]
+theorem pegEval_choicelCml_cons {α β δ ε : Type} (G : Peg α β (List δ) ε)
+    (i0 : List (α × Locs)) (h : PegSym α β (List δ) ε)
+    (t : List (PegSym α β (List δ) ε)) (x : PegResult (List (α × Locs)) (List δ) ε) :
+    PegEval G (i0, choicelCml (h :: t)) x ↔
+      ∃ r, PegEval G (i0, h) r ∧
+        ((∃ i ptl eo, r = .success i ptl eo ∧ x = r) ∨
+         ∃ res2 fl1 fe1 i ptl eopt fl2 fe2,
+           r = .failure fl1 fe1 ∧
+           PegEval G (i0, choicelCml t) res2 ∧
+           (res2 = .success i ptl eopt ∧
+            x = .success i ptl (optmax maxErr (some (fl1, fe1)) eopt) ∨
+            res2 = .failure fl2 fe2 ∧
+            x = .failure (maxErr (fl1, fe1) (fl2, fe2)).1
+              (maxErr (fl1, fe1) (fl2, fe2)).2)) := by
+  rw [choicelCml, peg_eval_choice]
+  constructor
+  · rintro (⟨sr, hsr, his, rfl⟩ | ⟨i, r, eo, fl, fe, h1, h2, rfl⟩ |
+      ⟨fl1, fe1, fl2, fe2, h1, h2, rfl⟩)
+    · cases sr with
+      | success i r eo =>
+        exact ⟨.success i r eo, hsr, Or.inl ⟨i, r, eo, rfl, by simp [resultmap, sumID]⟩⟩
+      | failure fl fe => simp [isSuccess] at his
+    · exact ⟨.failure fl fe, h1, Or.inr ⟨.success i r eo, fl, fe, i, r, eo, eof, G.tokEof,
+        rfl, h2, Or.inl ⟨rfl, by simp [sumID]⟩⟩⟩
+    · exact ⟨.failure fl1 fe1, h1, Or.inr ⟨.failure fl2 fe2, fl1, fe1, [], [], none,
+        fl2, fe2, rfl, h2, Or.inr ⟨rfl, rfl⟩⟩⟩
+  · rintro ⟨r, hr, hcase⟩
+    rcases hcase with ⟨i, ptl, eo, rfl, rfl⟩ |
+      ⟨res2, fl1, fe1, i, ptl, eopt, fl2, fe2, rfl, h2, hres⟩
+    · exact Or.inl ⟨.success i ptl eo, hr, rfl, by simp [resultmap, sumID]⟩
+    · rcases hres with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact Or.inr (Or.inl ⟨i, ptl, eopt, fl1, fe1, hr, h2, by simp [sumID]⟩)
+      · exact Or.inr (Or.inr ⟨fl1, fe1, fl2, fe2, hr, h2, rfl⟩)
+
+/-- Original `choicel_cons_NONE` (`pegCompleteScript.sml:134`): a failing
+    ordered choice over a non-empty list fails exactly when the head and the
+    tail both fail, at the `MAXerr` position. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "choicel_cons_NONE"]
+theorem pegEval_choicelCml_cons_fail {α β δ ε : Type} (G : Peg α β (List δ) ε)
+    (i0 : List (α × Locs)) (h : PegSym α β (List δ) ε)
+    (t : List (PegSym α β (List δ) ε)) (fl : Locs) (fe : ε) :
+    PegEval G (i0, choicelCml (h :: t)) (.failure fl fe) ↔
+      ∃ fl1 fe1 fl2 fe2, PegEval G (i0, h) (.failure fl1 fe1) ∧
+        PegEval G (i0, choicelCml t) (.failure fl2 fe2) ∧
+        (.failure fl fe : PegResult (List (α × Locs)) (List δ) ε) =
+          (fun p => .failure p.1 p.2) (maxErr (fl1, fe1) (fl2, fe2)) := by
+  rw [choicelCml, peg_eval_choice]
+  constructor
+  · rintro (⟨sr, hsr, his, hx⟩ | ⟨i, r, eo, fl1, fe1, h1, h2, hx⟩ |
+      ⟨fl1, fe1, fl2, fe2, h1, h2, hx⟩)
+    · cases sr with
+      | success i r eo => simp [resultmap, sumID] at hx
+      | failure fl' fe' => simp [isSuccess] at his
+    · simp at hx
+    · exact ⟨fl1, fe1, fl2, fe2, h1, h2, hx⟩
+  · rintro ⟨fl1, fe1, fl2, fe2, h1, h2, hx⟩
+    refine Or.inr (Or.inr ⟨fl1, fe1, fl2, fe2, h1, h2, ?_⟩)
+    rw [hx]
 
 end Flapjack.CakeParser

@@ -113,3 +113,5 @@ val _ = emit "ptree_head_eq_tok_typed" "ptree_head_eq_tok";
 val _ = emit "peg_eval_NT_typed" "peg_eval_NT";
 val _ = emit "peg_eval_seqempty_typed" "peg_eval_seqempty";
 val _ = emit "sym2peg_def_typed" "sym2peg_def";
+val _ = emit "choicel_cons_typed" "choicel_cons";
+val _ = emit "choicel_cons_NONE_typed" "choicel_cons_NONE";

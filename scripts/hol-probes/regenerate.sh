@@ -13751,7 +13751,7 @@ run_probe peg_complete_typed_probeScript.sml peg_complete_typed_probe.out \
   leftmost_FOLDL_typed \
   peg_eval_tok_CONS_NONE_typed peg_eval_tok_typed peg_eval_tok_NIL_typed \
   ptree_head_eq_tok_typed peg_eval_NT_typed peg_eval_seqempty_typed \
-  sym2peg_def_typed \
+  sym2peg_def_typed choicel_cons_typed choicel_cons_NONE_typed \
   "$cake_dir/compiler/parsing/proofs/pegCompleteScript.sml" \
   "$cake_dir/compiler/parsing/proofs"
 
