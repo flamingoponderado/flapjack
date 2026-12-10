@@ -18,3 +18,4 @@ fun emitIn label thy name =
 val _ = emitIn "firstSet_def_typed" "NTproperties" "firstSet_def";
 val _ = emitIn "firstSet_nonempty_fringe_typed" "NTproperties" "firstSet_nonempty_fringe";
 val _ = emitIn "IN_firstSet_typed" "NTproperties" "IN_firstSet";
+val _ = emitIn "nullable_def_typed" "NTproperties" "nullable_def";

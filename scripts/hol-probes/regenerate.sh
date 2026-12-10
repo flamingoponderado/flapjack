@@ -13817,6 +13817,7 @@ run_probe peg_sound_typed_probeScript.sml peg_sound_typed_probe.out \
 # Typed captures for NTpropertiesScript's first-set definition.
 run_probe ntproperties_typed_probeScript.sml ntproperties_typed_probe.out \
   firstSet_def_typed firstSet_nonempty_fringe_typed IN_firstSet_typed \
+  nullable_def_typed \
   "$hol_dir/examples/formal-languages/context-free/NTpropertiesScript.sml" \
   "$hol_dir/examples/formal-languages/context-free"
 

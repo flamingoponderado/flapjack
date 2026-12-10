@@ -134,6 +134,16 @@ def Derive {α β : Type} (G : Grammar α β) (sf1 sf2 : List (Symbol α β)) : 
 abbrev Derives {α β : Type} (G : Grammar α β) : List (Symbol α β) → List (Symbol α β) → Prop :=
   Relation.ReflTransGen (Derive G)
 
+/-- Original `nullable_def` (`NTpropertiesScript.sml:29`): a sentential form is
+    nullable when it derives the empty string. -/
+@[hol "HOL/examples/formal-languages/context-free/NTpropertiesScript.sml" "nullable_def"]
+def nullable {α β : Type} (G : Grammar α β) (sf : List (Symbol α β)) : Prop :=
+  Derives G sf []
+
+/-- HOL's `nullableNT` overload: a nonterminal derives the empty string. -/
+abbrev nullableNT {α β : Type} (G : Grammar α β) (n : β) : Prop :=
+  nullable G [Symbol.nt (Sum.inl n)]
+
 /-- Original `firstSet_def` (`NTpropertiesScript.sml:259`): the terminals that
     can begin a derivation of the given symbol sequence. -/
 @[hol "HOL/examples/formal-languages/context-free/NTpropertiesScript.sml" "firstSet_def"]
