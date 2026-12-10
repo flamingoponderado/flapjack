@@ -467,4 +467,20 @@ theorem firstSet_singleton {α β : Type} (tk : α) (G : Grammar α β) (sf : Li
           · simp only [nullable_cons_nt_gen, nullable_NIL, true_and]
             exact ⟨⟨prods, hlook⟩, hr⟩
 
+/-- Original `nts_derive_def` (`NTpropertiesScript.sml:399`): the chain of
+    nonterminals whose productions lead, through nullable prefixes, to the
+    token. -/
+@[hol "HOL/examples/formal-languages/context-free/NTpropertiesScript.sml" "nts_derive_def"]
+def ntsDerive {α β : Type} (G : Grammar α β) : List β → α → Prop
+  | [], _ => False
+  | [N], tok =>
+    (∃ prods, G.rules.lookup (Sum.inl N) = some prods) ∧
+      ∃ p s, (∃ prods, G.rules.lookup (Sum.inl N) = some prods ∧
+        prods (p ++ [Symbol.tok tok] ++ s)) ∧ nullable G p
+  | N1 :: N2 :: NS, tok =>
+    (∃ prods, G.rules.lookup (Sum.inl N1) = some prods) ∧
+      ∃ p s, (∃ prods, G.rules.lookup (Sum.inl N1) = some prods ∧
+        prods (p ++ [Symbol.nt (Sum.inl N2)] ++ s)) ∧ nullable G p ∧
+        ntsDerive G (N2 :: NS) tok
+
 end Flapjack.Misc.Grammar

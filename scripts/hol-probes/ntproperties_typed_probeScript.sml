@@ -31,3 +31,4 @@ val _ = emitIn "firstSet_NT_typed" "NTproperties" "firstSet_NT";
 val _ = emitIn "nullable_by_singletons_typed" "NTproperties" "nullable_by_singletons";
 val _ = emitIn "firstSet_CONS_I_typed" "NTproperties" "firstSet_CONS_I";
 val _ = emitIn "firstSet_singleton_typed" "NTproperties" "firstSet_singleton";
+val _ = emitIn "nts_derive_def_typed" "NTproperties" "nts_derive_def";
