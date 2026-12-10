@@ -85,4 +85,45 @@ theorem firstSet_nStructure :
     firstSet cmlG [Symbol.nt (mkNT .nStructure)] = {.structureT} :=
   firstSet_nt_single _ _ _ cmlG_lookup_Structure
 
+/-- The `cmlG` rule of `nLetDec`. -/
+private theorem cmlG_lookup_LetDec :
+    cmlG.rules.lookup (mkNT .nLetDec) = some (fun r =>
+      r = [Symbol.tok .valT, Symbol.nt (mkNT .nPattern), Symbol.tok .equalsT,
+        Symbol.nt (mkNT .nE)] ∨
+      r = [Symbol.tok .funT, Symbol.nt (mkNT .nAndFDecls)]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- Original `firstSet_nLetDec` (`cmlNTPropsScript.sml:60`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nLetDec"]
+theorem firstSet_nLetDec :
+    firstSet cmlG [Symbol.nt (mkNT .nLetDec)] = {.valT, .funT} := by
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, cmlG_lookup_LetDec⟩, cmlG_lookup_LetDec]
+  have hnull : (if nullable cmlG [Symbol.nt (mkNT .nLetDec)] then firstSet cmlG [] else ∅)
+      = (∅ : Set Token) := by
+    split
+    · rw [firstSet_NIL]
+    · rfl
+  rw [hnull]
+  ext tk
+  simp only [Set.mem_union, Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq,
+    exists_eq_left', Set.mem_empty_iff_false, or_false, Set.mem_insert_iff,
+    Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨i, hi, ht⟩
+    rcases hi with rfl | rfl
+    · rw [firstSet_TOK] at ht
+      exact Or.inl ht
+    · rw [firstSet_TOK] at ht
+      exact Or.inr ht
+  · rintro (h | h)
+    · refine ⟨_, Or.inl rfl, ?_⟩
+      rw [firstSet_TOK]
+      exact h
+    · refine ⟨_, Or.inr rfl, ?_⟩
+      rw [firstSet_TOK]
+      exact h
+
 end Flapjack.CakeParser
