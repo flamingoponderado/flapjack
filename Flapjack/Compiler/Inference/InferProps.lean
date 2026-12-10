@@ -264,4 +264,12 @@ theorem eta2_thm {α β γ δ : Type} (f : γ → δ → α → β) (a : γ) (b 
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "count_list_one"]
 theorem count_list_one : Flapjack.countList 1 = [0] := rfl
 
+/-- Original `nub_eq_nil` (`inferPropsScript.sml:3227`): `nub` is empty exactly
+    on the empty list. HOL proves it again in this theory from `nub_def`; the
+    statement is identical to the already-tagged `listScript$nub_EQ0`, so it is
+    rendered by a tagged alias of that lemma. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "nub_eq_nil"]
+theorem nubEqNil {α : Type} [DecidableEq α] (ls : List α) : nub ls = [] ↔ ls = [] :=
+  Flapjack.nub_eq_nil ls
+
 end Flapjack.Compiler.Inference.InferProps

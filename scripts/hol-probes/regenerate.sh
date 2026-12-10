@@ -5075,7 +5075,7 @@ run_probe hol_bit_typed_probeScript.sml hol_bit_typed_probe.out \
   "$repo_dir/HOL/src/num/extra_theories/bitScript.sml" "$cake_dir/pancake"
 
 run_probe infer_props_local_typed_probeScript.sml infer_props_local_typed_probe.out \
-  eta2_thm_typed count_list_one_typed \
+  eta2_thm_typed count_list_one_typed nub_eq_nil_typed \
   "$cake_dir/compiler/inference/inferPropsScript.sml" "$cake_dir/compiler/inference"
 
 run_probe indexed_lists_typed_probeScript.sml indexed_lists_typed_probe.out \

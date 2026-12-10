@@ -16,3 +16,9 @@ val _ = print "\n";
 val _ = print "count_list_one_typed=";
 val _ = print_term (Parse.Term `COUNT_LIST 1 = [0]`);
 val _ = print "\n";
+
+(* `nub_eq_nil` is exported by inferPropsTheory (it is not `[local]`), so the
+   statement is fetched from the theory database rather than replayed. *)
+val _ = print "nub_eq_nil_typed=";
+val _ = print_term (concl (DB.fetch "inferProps" "nub_eq_nil"));
+val _ = print "\n";
