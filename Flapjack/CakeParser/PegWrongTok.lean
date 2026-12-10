@@ -733,4 +733,98 @@ theorem pegEval_seqlCml_none_det {α β δ ε : Type} (G : Peg α β (List δ) �
       PegEval G (i0, seqlCml syms f') r ↔ r = .failure fl fe :=
   pegEval_seqlCml_none_det_aux G i0 f fl fe syms h
 
+/-- The `tokSymP` predicate fails exactly on tokens that are not `SymbolT`s or
+    whose symbol text fails `P`. -/
+theorem tokSymP_pred_false (P : Flapjack.Basis.Pure.MlString.MlString → Bool)
+    (tk : Token) :
+    ((destSymbolT tk).bind (fun s => if P s then some () else none) = some ()) = false ↔
+      ∀ s, tk = .symbolT s → P s = false := by
+  cases hd : destSymbolT tk with
+  | none =>
+    constructor
+    · intro _ s hs
+      have hne : destSymbolT tk ≠ some s := by
+        rw [hd]
+        simp
+      exact absurd ((destSymbolT_eq tk s).mpr hs) hne
+    · intro _
+      simp
+  | some s =>
+    have htk : tk = .symbolT s := (destSymbolT_eq tk s).mp hd
+    constructor
+    · intro h s' hs'
+      have h2 : destSymbolT tk = some s' := (destSymbolT_eq tk s').mpr hs'
+      rw [hd] at h2
+      obtain rfl := Option.some.inj h2
+      simpa [hd] using h
+    · intro h
+      have hs := h s htk
+      simp [hs]
+
+/-- Original `peg_eval_tokSymP_NONE[simp]` (`pegCompleteScript.sml:175`): a
+    `tokSymP` failure on a non-empty input fixes the failure location to the head
+    location and the error to `tokFALSE`, and requires `P` to reject every
+    `SymbolT` reading of the head; on the empty input it is the end-of-file
+    failure. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "peg_eval_tokSymP_NONE"]
+theorem peg_eval_tokSymP_NONE {β ε : Type}
+    (G : Peg Token β (List (Flapjack.Misc.Grammar.ParseTree Token β Locs)) ε)
+    (i : List (Token × Locs)) (P : Flapjack.Basis.Pure.MlString.MlString → Bool)
+    (fl : Locs) (fe : ε) :
+    PegEval G (i, tokSymP P) (.failure fl fe) ↔
+      (∀ l tk t, i = (tk, l) :: t →
+        (∀ s, tk = .symbolT s → P s = false ∧ fl = l ∧ fe = G.tokFalse) ∧
+          ((∀ s, tk ≠ .symbolT s) → fl = l ∧ fe = G.tokFalse)) ∧
+      (i = [] → fl = eof ∧ fe = G.tokEof) := by
+  simp only [tokSymP, peg_eval_tok_NONE]
+  constructor
+  · rintro (⟨h, t, hi, hfl, hfe, hP⟩ | ⟨hi, hfl, hfe⟩)
+    · subst hi
+      subst hfl
+      subst hfe
+      refine ⟨?_, ?_⟩
+      · intro l tk t' heq
+        obtain ⟨hh, -⟩ := (List.cons.injEq _ _ _ _).mp heq
+        obtain ⟨hfst, hsnd⟩ := Prod.ext_iff.mp hh
+        have htk : h.1 = tk := hfst
+        have hloc : h.2 = l := hsnd
+        refine ⟨?_, ?_⟩
+        · intro s hs
+          refine ⟨?_, ?_, ?_⟩
+          · rw [htk, hs] at hP
+            exact (tokSymP_pred_false P (.symbolT s)).mp (by simpa using hP) s rfl
+          · exact hloc
+          · rfl
+        · intro _
+          exact ⟨hloc, rfl⟩
+      · intro heq
+        exact absurd heq (by simp)
+    · subst hi
+      subst hfl
+      subst hfe
+      refine ⟨?_, ?_⟩
+      · intro l tk t' heq
+        exact absurd heq (by simp)
+      · intro _
+        exact ⟨rfl, rfl⟩
+  · rintro ⟨h1, h2⟩
+    cases i with
+    | nil =>
+        exact Or.inr ⟨rfl, (h2 rfl).1, (h2 rfl).2⟩
+    | cons h t =>
+        cases hd : destSymbolT h.1 with
+        | none =>
+            have hns : ∀ s, h.1 ≠ .symbolT s := by
+              intro s hs
+              have hne : destSymbolT h.1 ≠ some s := by
+                rw [hd]
+                simp
+              exact absurd ((destSymbolT_eq h.1 s).mpr hs) hne
+            obtain ⟨hfl, hfe⟩ := (h1 h.2 h.1 t rfl).2 hns
+            exact Or.inl ⟨h, t, rfl, hfl, hfe, by simp [hd]⟩
+        | some s =>
+            obtain ⟨hP, hfl, hfe⟩ :=
+              (h1 h.2 h.1 t rfl).1 s ((destSymbolT_eq h.1 s).mp hd)
+            exact Or.inl ⟨h, t, rfl, hfl, hfe, by simp [hd, hP]⟩
+
 end Flapjack.CakeParser
