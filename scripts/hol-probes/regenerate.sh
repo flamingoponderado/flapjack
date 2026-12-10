@@ -5137,6 +5137,7 @@ run_probe hol_string_typed_probeScript.sml hol_string_typed_probe.out \
   "$repo_dir/HOL/src/string/stringScript.sml" "$cake_dir/pancake"
 run_probe hol_while_typed_probeScript.sml hol_while_typed_probe.out \
   oleast_def_typed oleast_intro_typed oleast_eq_some_typed oleast_eq_none_typed \
+  owhile_def_typed owhile_thm_typed owhile_eq_none_typed owhile_ind_typed \
   "$repo_dir/HOL/src/num/theories/WhileScript.sml" "$cake_dir/pancake"
 
 run_probe hol_richlist_typed_probeScript.sml hol_richlist_typed_probe.out \

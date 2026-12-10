@@ -547,4 +547,48 @@ theorem FDOM_cmlPEG :
     List.not_mem_nil, not_true, false_or]
   simp
 
+/-- Original `FDOM_cmlPEG_nts` (`cmlPEGScript.sml:821`): every rule key of the
+    grammar is in `FDOM cmlPEG`, one conjunct per key in the table's order. -/
+@[hol "cakeml/compiler/parsing/cmlPEGScript.sml" "FDOM_cmlPEG_nts"]
+theorem FDOM_cmlPEG_nts :
+    mkNT .nV ∈ cmlPEG.rules.dom ∧ mkNT .nTyvarN ∈ cmlPEG.rules.dom ∧
+      mkNT .nFQV ∈ cmlPEG.rules.dom ∧ mkNT .nEapp ∈ cmlPEG.rules.dom ∧
+      mkNT .nElist1 ∈ cmlPEG.rules.dom ∧ mkNT .nMultOps ∈ cmlPEG.rules.dom ∧
+      mkNT .nAddOps ∈ cmlPEG.rules.dom ∧ mkNT .nRelOps ∈ cmlPEG.rules.dom ∧
+      mkNT .nListOps ∈ cmlPEG.rules.dom ∧ mkNT .nCompOps ∈ cmlPEG.rules.dom ∧
+      mkNT .nOpID ∈ cmlPEG.rules.dom ∧ mkNT .nEliteral ∈ cmlPEG.rules.dom ∧
+      mkNT .nEbase ∈ cmlPEG.rules.dom ∧ mkNT .nEseq ∈ cmlPEG.rules.dom ∧
+      mkNT .nEmult ∈ cmlPEG.rules.dom ∧ mkNT .nEadd ∈ cmlPEG.rules.dom ∧
+      mkNT .nElistop ∈ cmlPEG.rules.dom ∧ mkNT .nErel ∈ cmlPEG.rules.dom ∧
+      mkNT .nEcomp ∈ cmlPEG.rules.dom ∧ mkNT .nEbefore ∈ cmlPEG.rules.dom ∧
+      mkNT .nEtyped ∈ cmlPEG.rules.dom ∧ mkNT .nElogicAND ∈ cmlPEG.rules.dom ∧
+      mkNT .nElogicOR ∈ cmlPEG.rules.dom ∧ mkNT .nEhandle ∈ cmlPEG.rules.dom ∧
+      mkNT .nE ∈ cmlPEG.rules.dom ∧ mkNT .nPEs ∈ cmlPEG.rules.dom ∧
+      mkNT .nPE ∈ cmlPEG.rules.dom ∧ mkNT .nPEsfx ∈ cmlPEG.rules.dom ∧
+      mkNT .nAndFDecls ∈ cmlPEG.rules.dom ∧ mkNT .nFDecl ∈ cmlPEG.rules.dom ∧
+      mkNT .nPbaseList1 ∈ cmlPEG.rules.dom ∧ mkNT .nType ∈ cmlPEG.rules.dom ∧
+      mkNT .nDType ∈ cmlPEG.rules.dom ∧ mkNT .nTbase ∈ cmlPEG.rules.dom ∧
+      mkNT .nPTbase ∈ cmlPEG.rules.dom ∧ mkNT .nTypeList2 ∈ cmlPEG.rules.dom ∧
+      mkNT .nTypeList1 ∈ cmlPEG.rules.dom ∧ mkNT .nTbaseList ∈ cmlPEG.rules.dom ∧
+      mkNT .nTyOp ∈ cmlPEG.rules.dom ∧ mkNT .nUQTyOp ∈ cmlPEG.rules.dom ∧
+      mkNT .nPType ∈ cmlPEG.rules.dom ∧ mkNT .nTypeName ∈ cmlPEG.rules.dom ∧
+      mkNT .nTyVarList ∈ cmlPEG.rules.dom ∧ mkNT .nTypeDec ∈ cmlPEG.rules.dom ∧
+      mkNT .nDtypeDecl ∈ cmlPEG.rules.dom ∧ mkNT .nDconstructor ∈ cmlPEG.rules.dom ∧
+      mkNT .nUQConstructorName ∈ cmlPEG.rules.dom ∧
+      mkNT .nConstructorName ∈ cmlPEG.rules.dom ∧
+      mkNT .nPbase ∈ cmlPEG.rules.dom ∧ mkNT .nPapp ∈ cmlPEG.rules.dom ∧
+      mkNT .nPcons ∈ cmlPEG.rules.dom ∧ mkNT .nPas ∈ cmlPEG.rules.dom ∧
+      mkNT .nPattern ∈ cmlPEG.rules.dom ∧ mkNT .nPatternList ∈ cmlPEG.rules.dom ∧
+      mkNT .nPtuple ∈ cmlPEG.rules.dom ∧ mkNT .nLetDec ∈ cmlPEG.rules.dom ∧
+      mkNT .nLetDecs ∈ cmlPEG.rules.dom ∧ mkNT .nDecl ∈ cmlPEG.rules.dom ∧
+      mkNT .nTypeAbbrevDec ∈ cmlPEG.rules.dom ∧ mkNT .nDecls ∈ cmlPEG.rules.dom ∧
+      mkNT .nOptTypEqn ∈ cmlPEG.rules.dom ∧ mkNT .nSpecLine ∈ cmlPEG.rules.dom ∧
+      mkNT .nSpecLineList ∈ cmlPEG.rules.dom ∧
+      mkNT .nSignatureValue ∈ cmlPEG.rules.dom ∧
+      mkNT .nOptionalSignatureAscription ∈ cmlPEG.rules.dom ∧
+      mkNT .nStructName ∈ cmlPEG.rules.dom ∧ mkNT .nStructure ∈ cmlPEG.rules.dom ∧
+      mkNT .nTopLevelDecs ∈ cmlPEG.rules.dom ∧
+      mkNT .nNonETopLevelDecs ∈ cmlPEG.rules.dom := by
+  simp [FDOM_cmlPEG]
+
 end Flapjack.CakeParser

@@ -2,3 +2,7 @@ oleast_def_typed=∀(P :num -> bool). $OLEAST P = if ∃(n :num). P n then SOME 
 oleast_intro_typed=((∀(n :num). ¬(P :num -> bool) n) ⇒ (Q :num option -> bool) (NONE :num option)) ∧ (∀(n :num). P n ∧ (∀(m :num). m < n ⇒ ¬P m) ⇒ Q (SOME n)) ⇒ Q ($OLEAST P)
 oleast_eq_some_typed=$OLEAST (P :num -> bool) = SOME (n :num) ⇔ P n ∧ ∀(m :num). m < n ⇒ ¬P m
 oleast_eq_none_typed=$OLEAST (P :num -> bool) = (NONE :num option) ⇔ ∀(n :num). ¬P n
+owhile_def_typed=∀(G :α -> bool) (f :α -> α) (s :α). OWHILE G f s = if ∃(n :num). ¬G (FUNPOW f n s) then SOME (FUNPOW f (LEAST(n :num). ¬G (FUNPOW f n s)) s) else (NONE :α option)
+owhile_thm_typed=OWHILE (G :α -> bool) (f :α -> α) (s :α) = if G s then OWHILE G f (f s) else SOME s
+owhile_eq_none_typed=OWHILE (G :α -> bool) (f :α -> α) (s :α) = (NONE :α option) ⇔ ∀(n :num). G (FUNPOW f n s)
+owhile_ind_typed=∀(P :α -> α -> bool) (G :α -> bool) (f :α -> α). (∀(s :α). ¬G s ⇒ P s s) ∧ (∀(s1 :α) (s2 :α). G s1 ∧ P (f s1) s2 ⇒ P s1 s2) ⇒ ∀(s1 :α) (s2 :α). OWHILE G f s1 = SOME s2 ⇒ P s1 s2

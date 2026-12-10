@@ -85,6 +85,7 @@ import Flapjack.Compiler.Backend.SourceEval.Proofs.OracleCallback
 import Flapjack.Compiler.Backend.SourceEval.Proofs.Concrete
 import Flapjack.Compiler.Backend.SourceEval.Proofs.OracleReset
 import Flapjack.Misc.OptionLeast
+import Flapjack.Misc.HolWhile
 import Flapjack.Compiler.Backend.SourceEval.Proofs.EvaluateDeclarations
 import Flapjack.Compiler.Backend.SourceEval.Proofs.EvaluateRecursive
 import Flapjack.Compiler.Backend.SourceEval.Proofs.EvaluateExpressions
