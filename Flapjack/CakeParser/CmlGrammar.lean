@@ -295,4 +295,16 @@ noncomputable def cmlG : Grammar Token Nonterminal where
         (∃ m, rhs = [.tok (.alphaT m)]) ∨
         (∃ m, rhs = [.tok (.symbolT m)]))]
 
+/-- Original `Ndl_def` (`gramScript.sml:254`): a nonterminal node at the unknown
+    location. -/
+@[hol "cakeml/semantics/gramScript.sml" "Ndl_def"]
+def Ndl {α β : Type} (n : Sum β Nat) (l : List (ParseTree α β Locs)) :
+    ParseTree α β Locs :=
+  .node (n, unknownLoc) l
+
+/-- Original `Lfl_def` (`gramScript.sml:258`): a symbol leaf at the unknown
+    location. -/
+@[hol "cakeml/semantics/gramScript.sml" "Lfl_def"]
+def Lfl {α β : Type} (t : Symbol α β) : ParseTree α β Locs :=
+  .leaf (t, unknownLoc)
 end Flapjack.CakeParser
