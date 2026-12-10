@@ -862,4 +862,48 @@ theorem peg0_error {α β γ ε : Type} (G : Peg α β γ ε) (e : ε) : ¬ Peg0
   intro h
   cases h
 
+/-- Original `peg_eval_NT` (`pegCompleteScript.sml:727`): a nonterminal call
+    reads its rule out of the grammar and maps the result.  HOL's
+    `N ∈ FDOM G.rules ∧ peg_eval G (i0, G.rules ' N) r0` is the reviewed
+    lookup form. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "peg_eval_NT"]
+theorem peg_eval_NT {α β γ ε : Type} (G : Peg α β γ ε) (i0 : List (α × Locs))
+    (N : Sum β Nat) (f : γ → γ) (r : PegResult (List (α × Locs)) γ ε) :
+    PegEval G (i0, .nt N f) r ↔
+      ∃ r0, r = resultmap f r0 ∧ ∃ rule, G.rules.lookup N = some rule ∧
+        PegEval G (i0, rule) r0 := by
+  constructor
+  · intro h
+    cases h with
+    | nt n s f' rule res hlook hpe => exact ⟨res, rfl, rule, hlook, hpe⟩
+  · rintro ⟨r0, rfl, rule, hlook, hpe⟩
+    exact PegEval.nt N i0 f rule r0 hlook hpe
+
+/-- Original `peg_eval_seqempty` (`pegCompleteScript.sml:718`): sequencing with
+    the empty expression keeps `e1`'s failure or applies `f` to `e1`'s value and
+    `[]`. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "peg_eval_seqempty"]
+theorem peg_eval_seqempty {α β δ ε : Type} (G : Peg α β (List δ) ε) (i0 : List (α × Locs))
+    (e1 : PegSym α β (List δ) ε) (f : List δ → List δ → List δ)
+    (r : PegResult (List (α × Locs)) (List δ) ε) :
+    PegEval G (i0, .seq e1 (.empty []) f) r ↔
+      ∃ r0, PegEval G (i0, e1) r0 ∧
+        ((∃ fl fe, r0 = .failure fl fe ∧ r = r0) ∨
+          ∃ i r00 eo, r0 = .success i r00 eo ∧ r = .success i (f r00 []) none) := by
+  constructor
+  · intro h
+    cases h with
+    | seqFail1 e1' e2' s0 g fl fe h1 =>
+      exact ⟨.failure fl fe, h1, Or.inl ⟨fl, fe, rfl, rfl⟩⟩
+    | seqFail2 e1' e2' g s0 eo s1 c1 fl fe h1 h2 =>
+      rw [peg_eval_empty] at h2
+      cases h2
+    | seqSuccess e1' e2' s0 s1 s2 c1 c2 g eo1 eo2 h1 h2 =>
+      rw [peg_eval_empty] at h2
+      cases h2
+      exact ⟨.success s1 c1 eo1, h1, Or.inr ⟨s1, c1, eo1, rfl, rfl⟩⟩
+  · rintro ⟨r0, h0, (⟨fl, fe, rfl, rfl⟩ | ⟨i, r00, eo, rfl, rfl⟩)⟩
+    · exact PegEval.seqFail1 _ _ i0 _ fl fe h0
+    · exact PegEval.seqSuccess _ _ i0 i i r00 [] f eo none h0 (PegEval.empty i [])
+
 end Flapjack.Misc.Peg

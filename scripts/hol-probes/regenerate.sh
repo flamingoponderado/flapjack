@@ -13750,7 +13750,8 @@ run_probe peg_complete_typed_probeScript.sml peg_complete_typed_probe.out \
   leftmost_def_typed leftmost_mkNd_DType_typed leftmost_mkNd_Tbase_typed \
   leftmost_FOLDL_typed \
   peg_eval_tok_CONS_NONE_typed peg_eval_tok_typed peg_eval_tok_NIL_typed \
-  ptree_head_eq_tok_typed \
+  ptree_head_eq_tok_typed peg_eval_NT_typed peg_eval_seqempty_typed \
+  sym2peg_def_typed \
   "$cake_dir/compiler/parsing/proofs/pegCompleteScript.sml" \
   "$cake_dir/compiler/parsing/proofs"
 
@@ -13796,6 +13797,7 @@ run_probe peg_sound_typed_probeScript.sml peg_sound_typed_probe.out \
   peg_eval_rpt_never_NONE_typed peg_eval_seql_NIL_typed MAP_TK_11_typed \
   peg_eval_choicel_SING_typed peg_eval_tokSymP_typed \
   pegsym_to_sym_def_typed length_no_greater_typed peg_eval_try_typed \
+  not_peg0_LENGTH_decreases_typed \
   "$cake_dir/compiler/parsing/proofs/pegSoundScript.sml" \
   "$cake_dir/compiler/parsing/proofs"
 

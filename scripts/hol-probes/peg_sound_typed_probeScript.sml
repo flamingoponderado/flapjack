@@ -34,3 +34,4 @@ val _ = emitIn "peg_eval_tokSymP_typed" "pegSound" "peg_eval_tokSymP";
 val _ = emitIn "pegsym_to_sym_def_typed" "pegSound" "pegsym_to_sym_def";
 val _ = emitIn "length_no_greater_typed" "pegSound" "length_no_greater";
 val _ = emitIn "peg_eval_try_typed" "pegSound" "peg_eval_try";
+val _ = emitIn "not_peg0_LENGTH_decreases_typed" "pegSound" "not_peg0_LENGTH_decreases";

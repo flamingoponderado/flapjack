@@ -299,4 +299,16 @@ theorem length_no_greater {α β γ ε : Type} (G : Peg α β γ ε)
   · exact Nat.le_refl _
   · exact Nat.le_of_lt hlt
 
+/-- Original `not_peg0_LENGTH_decreases` (`pegSoundScript.sml:109`): a
+    non-nullable expression cannot succeed without consuming input. -/
+@[hol "cakeml/compiler/parsing/proofs/pegSoundScript.sml" "not_peg0_LENGTH_decreases"]
+theorem not_peg0_LENGTH_decreases {α β γ ε : Type} (G : Peg α β γ ε)
+    (s : PegSym α β γ ε) (i0 : List (α × Locs)) (i : List (α × Locs)) (r : γ)
+    (eo : Option (Locs × ε)) (h0 : ¬ Peg0 G s)
+    (h : PegEval G (i0, s) (.success i r eo)) :
+    i.length < i0.length := by
+  rcases peg_eval_suffix_cons G i0 s i r eo h with rfl | ⟨_, hlt⟩
+  · exact absurd ((lemma4_1a G).1.1 i0 s r eo h) h0
+  · exact hlt
+
 end Flapjack.CakeParser

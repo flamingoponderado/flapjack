@@ -127,4 +127,14 @@ def tokSymP {β ε : Type} (P : Flapjack.Basis.Pure.MlString.MlString → Bool) 
 def pnt {α β ε : Type} (ntsym : Nonterminal) : PegSym α Nonterminal β ε :=
   .nt (Sum.inl ntsym) id
 
+/-- Original `sym2peg_def` (`pegCompleteScript.sml:300`): the PEG expression a
+    grammar symbol stands for. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "sym2peg_def"]
+def sym2peg {ε : Type} :
+    Flapjack.Misc.Grammar.Symbol Token Nonterminal →
+      PegSym Token Nonterminal
+        (List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs)) ε
+  | .tok tk => tokeq tk
+  | .nt N => .nt N id
+
 end Flapjack.CakeParser

@@ -110,3 +110,6 @@ val _ = emit "peg_eval_tok_CONS_NONE_typed" "peg_eval_tok_CONS_NONE";
 val _ = emit "peg_eval_tok_typed" "peg_eval_tok";
 val _ = emit "peg_eval_tok_NIL_typed" "peg_eval_tok_NIL";
 val _ = emit "ptree_head_eq_tok_typed" "ptree_head_eq_tok";
+val _ = emit "peg_eval_NT_typed" "peg_eval_NT";
+val _ = emit "peg_eval_seqempty_typed" "peg_eval_seqempty";
+val _ = emit "sym2peg_def_typed" "sym2peg_def";
