@@ -13764,6 +13764,7 @@ run_probe peg_complete_typed_probeScript.sml peg_complete_typed_probe.out \
   nConstructorName_input_monotone_typed \
   nConstructorName_NONE_input_monotone_typed nV_input_monotone_typed \
   nV_NONE_input_monotone_typed nOpID_input_monotone_typed \
+  rfirstSet_nonempty_fringe_typed \
   "$cake_dir/compiler/parsing/proofs/pegCompleteScript.sml" \
   "$cake_dir/compiler/parsing/proofs"
 

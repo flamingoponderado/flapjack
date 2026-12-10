@@ -132,3 +132,4 @@ val _ = emit "nConstructorName_NONE_input_monotone_typed" "nConstructorName_NONE
 val _ = emit "nV_input_monotone_typed" "nV_input_monotone";
 val _ = emit "nV_NONE_input_monotone_typed" "nV_NONE_input_monotone";
 val _ = emit "nOpID_input_monotone_typed" "nOpID_input_monotone";
+val _ = emit "rfirstSet_nonempty_fringe_typed" "rfirstSet_nonempty_fringe";

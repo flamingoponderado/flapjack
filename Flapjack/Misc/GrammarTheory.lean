@@ -680,6 +680,21 @@ theorem firstSet_nonempty_fringe {α β loc : Type} (pt : ParseTree α β loc) (
   rw [firstSet, Set.mem_ofPred_eq]
   exact ⟨rest, hfr ▸ valid_ptree_derive pt G hv⟩
 
+/-- Original `rfirstSet_nonempty_fringe` (`pegCompleteScript.sml:222`): a
+    valid location-bearing tree whose real fringe starts with `(t, l)` has `t`
+    in the first set of its head. HOL derives it by dropping the locations with
+    `ptree_fringe_real_fringe` and applying `firstSet_nonempty_fringe`. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "rfirstSet_nonempty_fringe"]
+theorem rfirstSet_nonempty_fringe {α β : Type} (pt : ParseTree α β Locs) (t : α)
+    (l : Locs) (rest : List (Symbol α β × Locs)) (G : Grammar α β)
+    (h : realFringe pt = (Symbol.tok t, l) :: rest ∧ validLptree G pt) :
+    t ∈ firstSet G [treeHead pt] := by
+  obtain ⟨hfr, hv⟩ := h
+  have hfr' : treeFringe pt = Symbol.tok t :: rest.map Prod.fst := by
+    rw [ptree_fringe_real_fringe, hfr]
+    rfl
+  exact firstSet_nonempty_fringe pt t (rest.map Prod.fst) G ⟨hfr', hv.2⟩
+
 /-- Original `IN_firstSet` (`NTpropertiesScript.sml:274`): a terminal in the
     first set of a one-symbol word begins the fringe of a valid tree whose head
     is that symbol. -/
