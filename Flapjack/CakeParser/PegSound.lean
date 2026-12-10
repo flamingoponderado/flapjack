@@ -288,4 +288,15 @@ noncomputable def pegsymToSym {ε : Type} :
   | .nt N _ => {.nt N}
   | _ => ∅
 
+/-- Original `length_no_greater` (`pegSoundScript.sml:369`): a successful parse
+    never lengthens its input. -/
+@[hol "cakeml/compiler/parsing/proofs/pegSoundScript.sml" "length_no_greater"]
+theorem length_no_greater {α β γ ε : Type} (G : Peg α β γ ε)
+    (i0 : List (α × Locs)) (sym : PegSym α β γ ε) (i : List (α × Locs)) (r : γ)
+    (eo : Option (Locs × ε)) (h : PegEval G (i0, sym) (.success i r eo)) :
+    i.length ≤ i0.length := by
+  rcases peg_eval_suffix_cons G i0 sym i r eo h with rfl | ⟨_, hlt⟩
+  · exact Nat.le_refl _
+  · exact Nat.le_of_lt hlt
+
 end Flapjack.CakeParser
