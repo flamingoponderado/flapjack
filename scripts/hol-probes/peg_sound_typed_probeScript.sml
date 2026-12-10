@@ -49,3 +49,4 @@ val _ = emitIn "ptree_head_NT_mkNd_typed" "pegSound" "ptree_head_NT_mkNd";
 val _ = emitIn "rfringe_length_not_nullable_typed" "pegSound" "rfringe_length_not_nullable";
 val _ = emitIn "peg_EbaseParen_sound_typed" "pegSound" "peg_EbaseParen_sound";
 val _ = emitIn "ptPapply_lemma_typed" "pegSound" "ptPapply_lemma";
+val _ = emitIn "peg_linfix_correct_lemma_typed" "pegSound" "peg_linfix_correct_lemma";
