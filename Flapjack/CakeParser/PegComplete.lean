@@ -12,8 +12,9 @@ public import Flapjack.CakeParser.ParseTree
 /-! Counterpart for the pinned original
 `cakeml/compiler/parsing/proofs/pegCompleteScript.sml`.
 
-Only the pair and list helpers that need no PEG machinery are ported here; the
-`peg`/`ptree` statements of that script wait on the remaining pegComplete
+Ported here: the pair/list helpers that need no PEG machinery, the
+`peg_eval_tok` family and the `ptree_head` token law. The remaining `seql`,
+`tokSymP`, `*_input_monotone` and `completeness` statements still wait on their
 prerequisites. -/
 namespace Flapjack.CakeParser
 
@@ -466,5 +467,52 @@ theorem peg_eval_tok_NIL {α β γ ε : Type} (G : Peg α β γ ε) (P : α → 
     · exact hr
   · intro hr
     exact Or.inr (Or.inr ⟨rfl, hr⟩)
+
+/-- HOL `ptree_head_eq_tok0` (`pegCompleteScript.sml:192`), local in the
+    original and therefore untagged: a parse tree's head is the token `tk`
+    exactly when the tree is the leaf carrying it. -/
+theorem ptree_head_eq_tok0 {α β γ : Type} (tk : α)
+    (pt : Flapjack.Misc.Grammar.ParseTree α β γ) :
+    Flapjack.Misc.Grammar.treeHead pt = .tok tk ↔
+      ∃ l : γ, pt = .leaf (.tok tk, l) := by
+  cases pt with
+  | leaf p =>
+    obtain ⟨s, l⟩ := p
+    cases s with
+    | tok t =>
+      constructor
+      · intro h
+        simp only [Flapjack.Misc.Grammar.treeHead] at h
+        cases h
+        exact ⟨l, rfl⟩
+      · rintro ⟨l', heq⟩
+        cases heq
+        rfl
+    | nt r =>
+      constructor
+      · intro h
+        simp only [Flapjack.Misc.Grammar.treeHead] at h
+        exact absurd h (by simp)
+      · rintro ⟨l', heq⟩
+        simp at heq
+  | node r xs =>
+    constructor
+    · intro h
+      simp only [Flapjack.Misc.Grammar.treeHead] at h
+      exact absurd h (by simp)
+    · rintro ⟨l', heq⟩
+      simp at heq
+
+/-- Original `ptree_head_eq_tok[simp]` (`pegCompleteScript.sml:197`): both
+    orientations of the leaf/token law. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "ptree_head_eq_tok" 197]
+theorem ptree_head_eq_tok {α β γ : Type} (tk : α)
+    (pt : Flapjack.Misc.Grammar.ParseTree α β γ) :
+    (Flapjack.Misc.Grammar.treeHead pt = .tok tk ↔
+        ∃ l : γ, pt = .leaf (.tok tk, l)) ∧
+      (.tok tk = Flapjack.Misc.Grammar.treeHead pt ↔
+        ∃ l : γ, pt = .leaf (.tok tk, l)) := by
+  have headTok := ptree_head_eq_tok0 tk pt
+  exact ⟨headTok, ⟨fun h => headTok.mp h.symm, fun h => (headTok.mpr h).symm⟩⟩
 
 end Flapjack.CakeParser
