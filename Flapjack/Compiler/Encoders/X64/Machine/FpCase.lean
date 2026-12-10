@@ -427,7 +427,7 @@ theorem fpCmpCase (op : HolFp) (cond : ZCond) (n d1 d2 : Nat)
     · intro x hx
       simp [x64Touched] at hx
   have hcode : allPcs (x64Target.config.encode (.inst (.fp op))).length s1.pc 0 ⊆
-      s1.memDomain :=
+      {x | s1.memDomain x} :=
     bytesInMemory_allPcs _ s1.pc s1.mem s1.memDomain 0 st.bytes
   have hdom : s2.memDomain = s1.memDomain := hs2dom
   have hok : ∀ s : X64State, s.failed = false → x64StateOk s = true := by
@@ -992,7 +992,7 @@ theorem case_fpMov (d1 d2 : Nat) (s1 s2 : AsmState 64) (ms : X64State)
         simp only [ite_eq_right hx1]
         exact st.fp x hx8lt
   have hcode : allPcs (x64Target.config.encode (.inst (.fp (.fpMov d1 d2)))).length
-      s1.pc 0 ⊆ s1.memDomain :=
+      s1.pc 0 ⊆ {x | s1.memDomain x} :=
     bytesInMemory_allPcs _ s1.pc s1.mem s1.memDomain 0 st.bytes
   have hsafe0 : StepSafe s1.memDomain ms := by
     refine ⟨.sse (.movsd (d1 % 8) (d2 % 8)), 4, hdec, ?_, ?_⟩
@@ -1069,7 +1069,7 @@ theorem fpWriteCase (op : HolFp) (insn : X64SSE) (d1 dst : Nat) (L : Nat) (W V :
         simp only [ite_eq_right hx1]
         exact st.fp x hx8
   have hcode : allPcs (x64Target.config.encode (.inst (.fp op))).length s1.pc 0 ⊆
-      s1.memDomain :=
+      {x | s1.memDomain x} :=
     bytesInMemory_allPcs _ s1.pc s1.mem s1.memDomain 0 st.bytes
   have hsafe0 : StepSafe s1.memDomain ms := by
     refine ⟨.sse insn, L, hdec, ?_, ?_⟩
@@ -1597,7 +1597,7 @@ theorem case_fpMovToReg (r1 r2 d : Nat) (s1 s2 : AsmState 64) (ms : X64State)
       rw [hs2fp x]
       exact st.fp x hx8
   have hcode : allPcs (x64Target.config.encode (.inst (.fp (.fpMovToReg r1 r2 d)))).length
-      s1.pc 0 ⊆ s1.memDomain :=
+      s1.pc 0 ⊆ {x | s1.memDomain x} :=
     bytesInMemory_allPcs _ s1.pc s1.mem s1.memDomain 0 st.bytes
   have hsafe0 : StepSafe s1.memDomain ms := by
     refine ⟨.sse (.movDQ false true (d % 8) (.zr r1)), 5, hdec, ?_, ?_⟩
@@ -1895,7 +1895,7 @@ theorem case_fpToInt (d1 d2 : Nat) (s1 s2 : AsmState 64) (ms : X64State)
               simp only [ite_eq_right hx1]
               exact st.fp x hx8
         have hcode : allPcs (x64Target.config.encode (.inst (.fp (.fpToInt d1 d2)))).length
-            s1.pc 0 ⊆ s1.memDomain :=
+            s1.pc 0 ⊆ {x | s1.memDomain x} :=
           bytesInMemory_allPcs _ s1.pc s1.mem s1.memDomain 0 st.bytes
         have hsafe0 : StepSafe s1.memDomain ms := by
           refine ⟨.sse (.cvtpd2dq false (d1 % 8) (d2 % 8)), 4, hdec0, ?_, ?_⟩
@@ -2218,7 +2218,7 @@ theorem fpMaskCase (op : HolFp) (d1 d2 : Nat) (lop : SSELogic) (shift : X64SSE)
         simp only [ite_eq_right hx1]
         exact st.fp x hx8
   have hcode : allPcs (x64Target.config.encode (.inst (.fp op))).length s1.pc 0 ⊆
-      s1.memDomain :=
+      {x | s1.memDomain x} :=
     bytesInMemory_allPcs _ s1.pc s1.mem s1.memDomain 0 st.bytes
   have hokS : ∀ s : X64State, s.failed = false → x64StateOk s = true := by
     intro s hs; simp [x64StateOk, hs]

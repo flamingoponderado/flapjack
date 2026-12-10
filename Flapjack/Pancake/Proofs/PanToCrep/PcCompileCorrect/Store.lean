@@ -120,12 +120,43 @@ theorem pcCompileCorrectAt_store {width : Nat} {σ : Type} [NeZero width]
     simp only [List.map_cons]
     simp only [flattenHOL, List.map_cons, List.map_nil, List.cons.injEq] at hdes
     rw [hdes.1, hes]
+  -- turbo: a one-word store compiles to a single crep `store`
+  by_cases hsingle : ∃ e, es = [e]
+  · obtain ⟨e, rfl⟩ := hsingle
+    obtain ⟨w, hw⟩ : ∃ w, flattenHOL value = [w] := by
+      have hl := congrArg List.length hes
+      simp only [List.length_map, List.length_cons, List.length_nil] at hl
+      match flattenHOL value, hl with
+      | [w], _ => exact ⟨w, rfl⟩
+    have he : evalCrepSemHOLExp t e = some w := by
+      simpa [hw] using hes
+    have hca' : evalCrepSemHOLExp t ca = some (.word addr) := by
+      simpa [flattenHOL] using hdes
+    rw [hw] at hms
+    by_cases hdom : source.memaddrs addr
+    · simp only [panMemStoresHOL, panMemStoreHOL, hdom, if_true, Option.some.injEq] at hms
+      subst hms
+      have hdomt : t.memaddrs addr := hstate.2.1 ▸ hdom
+      have hcomp : compileProgExactHOLW ctxt (.store dst src) = .store ca e := by
+        simp only [compileProgExactHOLW, compileStoreExactHOLW, hcd, hc]
+        rw [ite_eq_right (by rw [← hlen]; simp)]
+      refine ⟨none, { t with memory := fun current => if current = addr then w else t.memory current },
+        ?_, ⟨by rw [hstate.1], hstate.2⟩, hcode, hexcp, ⟨rfl, hlocals⟩⟩
+      rw [hcomp, evalCrepSemHOLProgExact_store]
+      simp only [crepExactEvalExp_eq_eval, hca', he]
+      split
+      · rfl
+      · contradiction
+    · simp [panMemStoresHOL, panMemStoreHOL, hdom] at hms
   let body : CrepProgHOL width :=
     crepNestedSeqHOL (storesHOL (.var ad) (temps.map CrepExpHOL.var) (0 : BitVec width))
   have hcomp : compileProgExactHOLW ctxt (.store dst src) =
       nestedDecsHOL (ad :: temps) (ca :: es) body := by
     simp only [compileProgExactHOLW, compileStoreExactHOLW, hcd, hc]
     rw [ite_eq_right (by rw [← hlen]; simp)]
+    split
+    · exact absurd ⟨_, rfl⟩ hsingle
+    · rfl
   have hnd := evalNestedDecsSeqResVarEqHOL (ca :: es) (ad :: temps) t
     (HolWordLab.word addr :: flattenHOL value) body
     ⟨hmap, by simp [temps, hlen], hdist, hallnodup⟩

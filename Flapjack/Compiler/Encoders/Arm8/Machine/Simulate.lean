@@ -179,7 +179,7 @@ def CaseGoal (i : HolAsm 64) (s1 s2 : AsmState 64) (ms : Arm8State) : Prop :=
 `n + 1` steps. -/
 theorem encoderCase (i : HolAsm 64) (s1 s2 : AsmState 64) (ms : Arm8State) (n : Nat)
     (hdom : s2.memDomain = s1.memDomain)
-    (hcode : allPcs (arm8Target.config.encode i).length s1.pc 0 ⊆ s1.memDomain)
+    (hcode : allPcs (arm8Target.config.encode i).length s1.pc 0 ⊆ {x | s1.memDomain x})
     (hsafe : ∀ k ≤ n, NextSafe s1.memDomain (arm8Next^[k] ms))
     (hp : ∀ k, 1 ≤ k → k ≤ n →
       arm8StateOk (arm8Next^[k] ms) = true ∧

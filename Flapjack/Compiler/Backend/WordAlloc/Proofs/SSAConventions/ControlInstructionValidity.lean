@@ -170,7 +170,7 @@ theorem ssaCcTrans_fullInstLoop {width : Nat} [NeZero width]
   simp only [everyVarHOL, Bool.and_eq_true] at bounds
   have valid : fullInstOkLessExact config body = true := by
     simpa only [fullInstOkLessExact, fullInstOkLessWith] using h.2.2.2
-  generalize setupEq : loopSetup (width := width) names exitNames ssa next = setupResult
+  generalize setupEq : loopSetupW (width := width) (progWrites body) names exitNames ssa next = setupResult
   rcases setupResult with ⟨setup, refreshed, nextRefreshed⟩
   have properties := loopSetup_propsLocal names exitNames ssa next setup refreshed nextRefreshed
     ⟨setupEq, h.2.2.1, h.2.1⟩

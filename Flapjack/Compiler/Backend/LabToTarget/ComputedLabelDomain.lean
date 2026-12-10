@@ -20,9 +20,9 @@ This is Flapjack proof infrastructure, not an independently named HOL theorem. -
 private theorem sectionLabels_fromAList_domain {width : Nat} [NeZero width]
     (pos : Nat) (sec : Section (LabLineHOL width)) (newPos : Nat) (secLabs : List (Nat × Nat))
     (heq : sectionLabels pos sec.lines [] = (newPos,secLabs)) :
-    (fun n => (sec.sectionId,n)) '' sptDomain (sptFromAList ((0,pos)::secLabs)) = secGetCodeLabels sec := by
+    (fun n => (sec.sectionId,n)) '' {n | sptDomain (sptFromAList ((0,pos)::secLabs)) n} = secGetCodeLabels sec := by
   have hkeys := sectionLabels_codeLabels pos sec.lines [] newPos secLabs heq
-  have hd : (sptDomain (sptFromAList ((0,pos)::secLabs)) : Set Nat) =
+  have hd : {n | sptDomain (sptFromAList ((0,pos)::secLabs)) n} =
       insert 0 {n | ∃ l ∈ sec.lines,n ∈ lineGetCodeLabels l} := by
     rw [sptDomainFromAList]
     ext n
@@ -53,7 +53,7 @@ theorem labsDomain_computeLabelsAlt {width : Nat} [NeZero width] (pos : Nat)
     (code : List (Section (Line (AsmOrCbw (HolAsm width) HolMemop (HolAddr width))
       (AsmWithLab HolCmp (HolRegImm width) MlString) (BitVec width)))) (labs : Spt (Spt Nat)) :
     (code.map (fun sec => sec.sectionId)).Nodup ∧
-    Disjoint (sptDomain labs) {n | n ∈ code.map (fun sec => sec.sectionId)} →
+    Disjoint {n | sptDomain labs n} {n | n ∈ code.map (fun sec => sec.sectionId)} →
       labsDomain (computeLabelsAlt pos code labs) = getCodeLabels code ∪ labsDomain labs := by
   induction code generalizing pos labs with
   | nil => simp [computeLabelsAlt,getCodeLabels]
@@ -63,19 +63,20 @@ theorem labsDomain_computeLabelsAlt {width : Nat} [NeZero width] (pos : Nat)
         (rest.map (fun sec => sec.sectionId)).Nodup := by simpa using hnd
     have hfresh : ¬sptDomain labs sec.sectionId := by
       intro hm
-      exact Set.disjoint_left.mp hd hm (by simp)
+      exact Set.disjoint_left.mp hd (show sec.sectionId ∈ {n | sptDomain labs n} from hm) (by simp)
     generalize hsec : sectionLabels pos sec.lines [] = entry
     rcases entry with ⟨newPos,secLabs⟩
     let inner := sptFromAList ((0,pos)::secLabs)
-    have hdisj : Disjoint (sptDomain (sptInsert sec.sectionId inner labs))
+    have hdisj : Disjoint {n | sptDomain (sptInsert sec.sectionId inner labs) n}
         {n | n ∈ rest.map (fun sec => sec.sectionId)} := by
       apply Set.disjoint_left.mpr
       intro n hn hm
       change n ∈ rest.map (fun sec => sec.sectionId) at hm
+      change sptDomain (sptInsert sec.sectionId inner labs) n at hn
       rw [sptDomainInsert] at hn
       rcases hn with rfl | hn
       · exact htail.1 hm
-      · exact Set.disjoint_left.mp hd hn (List.mem_cons_of_mem sec.sectionId hm)
+      · exact Set.disjoint_left.mp hd (show n ∈ {n | sptDomain labs n} from hn) (List.mem_cons_of_mem sec.sectionId hm)
     simp only [computeLabelsAlt,hsec]
     change labsDomain (computeLabelsAlt newPos rest (sptInsert sec.sectionId inner labs)) = _
     rw [ih newPos (sptInsert sec.sectionId inner labs) ⟨htail.2,hdisj⟩]

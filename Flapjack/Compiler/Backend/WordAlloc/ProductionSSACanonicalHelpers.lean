@@ -59,10 +59,10 @@ private theorem ssaFakeFoldCanonical {width : Nat} [NeZero width] (registers : L
   | nil => simp [WordAllocatorProgramSetsWf]
   | cons name rest ih => simp [fakeMove, WordAllocatorProgramSetsWf, ih]
 
-theorem ssaLoopSetupCanonical {width : Nat} [NeZero width]
+theorem ssaLoopSetupCanonical {width : Nat} [NeZero width] {writes : List Nat}
     (registers exits : Spt Unit) (names : Spt Nat) (next : Nat) :
-    WordAllocatorProgramSetsWf (loopSetup (width := width) registers exits names next).1 := by
-  simp [loopSetup, WordAllocatorProgramSetsWf, ssaRenameMoveCanonical, ssaFakeFoldCanonical]
+    WordAllocatorProgramSetsWf (loopSetupW (width := width) writes registers exits names next).1 := by
+  simp [loopSetupW, WordAllocatorProgramSetsWf, ssaRenameMoveCanonical, ssaFakeFoldCanonical]
 
 theorem ssaKeyMapCanonical {α : Type} (map : Nat → Nat) (keys : Spt α) :
     sptWf (applyNummapKey map keys) = true := by

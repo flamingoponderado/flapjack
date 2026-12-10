@@ -128,7 +128,7 @@ theorem case_loc (r : Nat) (off : BitVec 64) (s1 s2 : AsmState 64) (ms : X64Stat
         pc := ms.pc + BitVec.ofNat 64 7 } :=
     x64Next_loc ms s1.memDomain r off hok hbm st.failed
   have hcode : allPcs (x64Target.config.encode (.loc r off)).length s1.pc 0 ⊆
-      s1.memDomain :=
+      {x | s1.memDomain x} :=
     bytesInMemory_allPcs _ s1.pc s1.mem s1.memDomain 0 st.bytes
   have hq : targetStateRel x64Target s2 (x64Next^[0 + 1] ms) := by
     show targetStateRel x64Target s2 (x64Next ms)

@@ -28,13 +28,13 @@ namespace Flapjack.Compiler.Backend.X64Config
 open Flapjack Flapjack.Compiler.Encoders.Asm Flapjack.Compiler.Backend.BackendProof
 open Flapjack.Compiler.Encoders.X64
 
-/-- The inverse of `x64NameMap` (Flapjack infrastructure): the fourteen-cycle
-`1 → 7 → 3 → 2 → 6 → 9 → 11 → 14 → 4 → 1` and `5 → 8 → 15 → 5`,
-`12 → 13 → 12`, identity elsewhere. -/
+/-- The inverse of `x64NameMap` (Flapjack infrastructure; turbo register map
+with RBP allocatable): `1 → 7 → 3 → 2 → 6 → 9 → 11 → 5 → 8 → 15 → 4 → 1`,
+`12 → 14 → 12`, identity elsewhere. -/
 def x64NameInv (register : Nat) : Nat :=
   match register with
-  | 7 => 1 | 6 => 2 | 2 => 3 | 1 => 4 | 8 => 5 | 9 => 6 | 14 => 11 | 13 => 12
-  | 12 => 13 | 3 => 7 | 15 => 8 | 11 => 9 | 4 => 14 | 5 => 15
+  | 7 => 1 | 6 => 2 | 2 => 3 | 1 => 4 | 8 => 5 | 9 => 6 | 3 => 7 | 15 => 8
+  | 11 => 9 | 5 => 11 | 14 => 12 | 12 => 14 | 4 => 15
   | r => r
 
 /-- `x64NameInv` is a left inverse of `x64NameMap`: the names map is injective. -/

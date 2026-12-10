@@ -13,13 +13,14 @@ namespace Flapjack.Compiler.Backend.WordAlloc
 producers. No independent HOL declaration; this is the setup reasoning inside
 the original resumed program-invariant Loop proof. -/
 private theorem loopSetupAllocationFrame {width : Nat} [NeZero width]
-    (names exitNames : Spt Unit) (ssa : Spt Nat) (next : Nat)
+    (writes : List Nat) (names exitNames : Spt Unit) (ssa : Spt Nat) (next : Nat)
     (h : ssaMapOK next ssa ∧ isAllocVar next) :
-    let setup := loopSetup (width := width) names exitNames ssa next
+    let setup := loopSetupW (width := width) writes names exitNames ssa next
     next ≤ setup.2.2 ∧ isAllocVar setup.2.2 ∧ ssaMapOK setup.2.2 setup.2.1 := by
   let allNames := (sptToAList (sptUnion names exitNames)).map Prod.fst
   let freshNames := allNames.filter fun name => (sptLookup name ssa).isNone
-  let refreshNames := allNames.filter fun name => (sptLookup name ssa).isSome
+  let refreshNames := allNames.filter fun name =>
+    (sptLookup name ssa).isSome && !loopKeep writes allNames ssa name
   generalize freshRename : listNextVarRename freshNames ssa next = fresh
   rcases fresh with ⟨freshRegisters, freshTree, freshCounter⟩
   have freshFrame := listNextVarRenameProps freshNames ssa next freshRegisters
@@ -31,7 +32,7 @@ private theorem loopSetupAllocationFrame {width : Nat} [NeZero width]
   have refreshFrame := listNextVarRenameMoveProps refreshNames freshTree freshCounter
     refreshMove refreshTree refreshCounter refreshRename ⟨Or.inl freshClass, freshFrame.2.2.2⟩
   dsimp only [freshNames, refreshNames, allNames] at freshRename refreshRename
-  simp only [loopSetup, freshRename, refreshRename]
+  simp only [loopSetupW, freshRename, refreshRename]
   exact ⟨Nat.le_trans freshFrame.1 refreshFrame.1,
     refreshFrame.2.1 freshClass, refreshFrame.2.2.2⟩
 
@@ -48,7 +49,7 @@ theorem ssaCcTransPropsLoop {width : Nat} [NeZero width]
     (bodyIH :
       ∀ (setupProg : WordLangProgHOL (BitVec width)) (refreshed : Spt Nat)
         (counter : Nat) (ssaNames ssaExit : Spt Unit) (bodyMap : Spt Nat),
-        (setupProg, refreshed, counter) = loopSetup names exitNames ssa next ∧
+        (setupProg, refreshed, counter) = loopSetupW (progWrites body) names exitNames ssa next ∧
           ssaNames = Flapjack.WordAlloc.applyNummapKey (optionLookup refreshed) names ∧
           ssaExit = Flapjack.WordAlloc.applyNummapKey (optionLookup refreshed) exitNames ∧
           bodyMap = sptInter refreshed names →
@@ -62,8 +63,8 @@ theorem ssaCcTransPropsLoop {width : Nat} [NeZero width]
       (output, ssaOut, nextOut))
     (h : ssaMapOK next ssa ∧ isAllocVar next) :
     next ≤ nextOut ∧ isAllocVar nextOut ∧ ssaMapOK nextOut ssaOut := by
-  have setupFrame := loopSetupAllocationFrame (width := width) names exitNames ssa next h
-  generalize setupEq : loopSetup (width := width) names exitNames ssa next = setup at setupFrame bodyIH
+  have setupFrame := loopSetupAllocationFrame (width := width) (progWrites body) names exitNames ssa next h
+  generalize setupEq : loopSetupW (width := width) (progWrites body) names exitNames ssa next = setup at setupFrame bodyIH
   rcases setup with ⟨setupProg, refreshedTree, refreshedCounter⟩
   dsimp only at setupFrame bodyIH
   have bodyInput := ssaMapOKInter refreshedCounter refreshedTree names setupFrame.2.2

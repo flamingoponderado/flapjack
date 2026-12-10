@@ -124,7 +124,7 @@ theorem ssaCcTrans_preAllocLoop {width : Nat} [NeZero width]
     (ssa : Spt Nat) (next : Nat) (tables : List (Spt Nat × Spt Unit × Spt Unit))
     (h : isAllocVar next ∧ ssaMapOK next ssa) :
     preAllocConventionsHOL (ssaCcTrans (.loop names body exitNames) ssa next tables).1 = true := by
-  generalize setupEq : loopSetup (width := width) names exitNames ssa next = setupResult
+  generalize setupEq : loopSetupW (width := width) (progWrites body) names exitNames ssa next = setupResult
   rcases setupResult with ⟨setup, refreshed, nextRefreshed⟩
   have properties := loopSetup_propsLocal names exitNames ssa next setup refreshed nextRefreshed
     ⟨setupEq, h.2, h.1⟩

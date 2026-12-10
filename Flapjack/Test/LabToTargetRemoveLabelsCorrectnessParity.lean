@@ -18,7 +18,7 @@ example {width : Nat} [NeZero width]
     (∀ sec ∈ code,secEndsWithLabelNative sec) ∧
     (∀ sec ∈ code,secLabelsOk sec) ∧ (code.map Section.sectionId).Nodup ∧
     (∀ sec ∈ code,(extractLabels sec.lines).Nodup) ∧
-    Disjoint (sptDomain acc) {n | n ∈ code.map Section.sectionId} ∧
+    Disjoint {n | sptDomain acc n} {n | n ∈ code.map Section.sectionId} ∧
     restrictNonzero (getLabels code) ⊆ getCodeLabels code ∪ labsDomain acc ∧
     allEncOkPreHOL c code ∧ pos % 2 = 0 ∧
     (∀ sid lid,match labLookup sid lid acc with

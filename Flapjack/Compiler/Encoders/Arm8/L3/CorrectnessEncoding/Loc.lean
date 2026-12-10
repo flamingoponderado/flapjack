@@ -313,7 +313,7 @@ theorem arm8_encoder_correct_loc_small (register : Nat) (offset : BitVec 64)
         exact hreg k hk
     · intro k hk
       simp [arm8ConfigL3] at hk
-  have hcode : allPcs 4 s1.pc 0 ⊆ s1.memDomain := by
+  have hcode : allPcs 4 s1.pc 0 ⊆ {x | s1.memDomain x} := by
     have h0' := bytesInMemory_allPcs
       (arm8Enc (.loc register offset)) s1.pc s1.mem s1.memDomain 0 hb
     rw [hlen] at h0'

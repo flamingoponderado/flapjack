@@ -46,10 +46,10 @@ theorem ssaCcTransCorrectLoop {width : Nat} [NeZero width] {C F : Type}
       everyVarHOL (fun key => decide (key < next)) body = true) ∧
       (∀ key ∈ (sptToAList exits).map Prod.fst, key < next) := by
     simpa only [everyVarHOL,Bool.and_eq_true,List.all_eq_true,decide_eq_true_eq] using vars
-  rcases setup : loopSetup (width := width) names exits ssa next with ⟨setupProg,refreshed,nextRefreshed⟩
+  rcases setup : loopSetupW (width := width) (progWrites body) names exits ssa next with ⟨setupProg,refreshed,nextRefreshed⟩
   obtain ⟨after,setupRun,afterFrame,afterLocals,increase,afterAllocated,afterValid,
     domain,entryInjection,exitInjection,images⟩ :=
-    loopSetupCorrect source target ssa next names exits setupProg refreshed nextRefreshed
+    loopSetupWCorrect (progWrites body) source target ssa next names exits setupProg refreshed nextRefreshed
       ⟨frame,locals,valid,allocated,setup⟩
   have namesMapped : ∀ key, sptDomain names key → sptDomain refreshed key := by
     intro key member

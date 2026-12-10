@@ -117,7 +117,7 @@ theorem case_jump (target : BitVec 64) (s1 s2 : AsmState 64) (ms : X64State)
   have hnext : x64Next ms = { ms with pc := ms.pc + BitVec.ofNat 64 5 + (target - 5) } :=
     x64Next_jump ms s1.memDomain target hok hbm st.failed
   have hcode : allPcs (x64Target.config.encode (.jump target)).length s1.pc 0 ⊆
-      s1.memDomain :=
+      {x | s1.memDomain x} :=
     bytesInMemory_allPcs _ s1.pc s1.mem s1.memDomain 0 st.bytes
   have hq : targetStateRel x64Target s2 (x64Next^[0 + 1] ms) := by
     show targetStateRel x64Target s2 (x64Next ms)

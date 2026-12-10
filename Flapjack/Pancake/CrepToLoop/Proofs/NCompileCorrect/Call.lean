@@ -88,6 +88,22 @@ private theorem fupdateListHOL_zip_not_mem {β : Type} (f : FiniteMap Nat β)
   simpa [FLOOKUP] using this
 
 
+/-- turbo: the locals relation of a cut set implies it of the uncut set. -/
+private theorem locals_rel_of_inter {width : Nat} [NeZero width] (ctxt : CrepToLoopContextExact)
+    (l : NumSet) (sl : HolFiniteMapExact Nat (HolWordLab width)) (tl : Spt (WordLocW width))
+    (h : crepToLoopLocalsRelExact ctxt l sl (sptInter tl l)) :
+    crepToLoopLocalsRelExact ctxt l sl tl := by
+  refine ⟨h.1, h.2.1, fun k hk => ?_, fun vn val hval => ?_⟩
+  · have hk' : (sptLookup k l).isSome := hk
+    have h2 : (sptLookup k (sptInter tl l)).isSome := h.2.2.1 k hk
+    rw [sptLookup_sptInter, ite_eq_left hk'] at h2
+    exact h2
+  · obtain ⟨n, hn1, hn2, hn3⟩ := h.2.2.2 vn val hval
+    have hnl : (sptLookup n l).isSome := hn2
+    refine ⟨n, hn1, hn2, ?_⟩
+    rw [sptLookup_sptInter, ite_eq_left hnl] at hn3
+    exact hn3
+
 /-- HOL's Call/Return `locals_rel` step (`crep_to_loopProofScript.sml:3490-3570`):
     writing the returned values into the return variables' slots after the call's
     `cut_res`, then cutting by `l`, preserves `locals_rel ctxt l`. -/
@@ -438,7 +454,7 @@ theorem crepToLoop_ncompile_correct_call {width : Nat} [NeZero width] {σ : Type
       have hcomp : compileHOLExact ctxt l (.call (some (rts, hdl)) fname argexps) =
           loopNestedSeqHOL (p ++ temps.zipWith HolLoopProg.assign les ++
             [HolLoopProg.call (some (rn, l)) (some loc) temps
-              (some (ctxt.vmax + 1, hbody, .skip, l))]) := by
+              (hdl.map fun _ => (ctxt.vmax + 1, hbody, .skip, l))]) := by
         rw [compileHOLExact, hC]; simp only [hlab]; cases hdl <;> rfl
       rw [hcomp]
       have hrnnd : rn.Nodup := by
@@ -586,27 +602,51 @@ theorem crepToLoop_ncompile_correct_call {width : Nat} [NeZero width] {σ : Type
               simp only
               rw [LoopSemStateFiniteExact.cutState_of_subset l X hXsub]
               simp [LoopSemStateFiniteExact.decClock, X, LoopSemStateFiniteExact.setVars]
-            refine ⟨ck + (ck' + 1), none, { t1 with locals := sptInter X.locals l }, ?_, h2s, h2m,
-              h2g, h2c, rfl, ?_⟩
-            · rw [hpre (ck' + 1) _]
-              simp only [loopNestedSeqHOL, LoopSemStateFiniteExact.evaluate_seq]
-              rw [LoopSemStateFiniteExact.evaluate]
-              simp only [hgk (ck' + 1)]
-              rw [hfind]
-              simp only [hrnnd, not_true_eq_false, ite_false]
-              rw [hcutK (ck' + 1)]
-              simp only
-              rw [LoopSemStateFiniteExact.fix_clock_evaluate, hrecK (ck' + 1), hrun1]
-              have hlen2 : (retvs.map wlabWlocExact).length = rn.length := by
-                simp [hrn, hnlen, hlr]
-              simp only [hlen2, ne_eq, not_true_eq_false, ite_false]
-              simp only [LoopSemStateFiniteExact.evaluate]
-              have hXc := hXcut
-              simp only [X] at hXc
-              rw [hXc]
-            · have := locals_rel_after_return ctxt l v1.locals sA.locals rts rn retvs hA
-                (hrn ▸ hnm) (hrn ▸ hnl) hnd hrnnd hlr
-              simpa [X, LoopSemStateFiniteExact.setVars, localsResultRel] using this
+            cases hdl with
+            | none =>
+              let X0 : LoopSemStateFiniteExact width σ :=
+                LoopSemStateFiniteExact.setVars rn (retvs.map wlabWlocExact)
+                  { t1 with locals := sptInter sA.locals l }
+              refine ⟨ck + ck', none, X0, ?_, h2s, h2m, h2g, h2c, rfl, ?_⟩
+              · rw [hpre ck' _]
+                simp only [loopNestedSeqHOL, LoopSemStateFiniteExact.evaluate_seq]
+                rw [LoopSemStateFiniteExact.evaluate]
+                simp only [hgk ck']
+                rw [hfind]
+                simp only [hrnnd, not_true_eq_false, ite_false]
+                rw [hcutK ck']
+                simp only
+                rw [LoopSemStateFiniteExact.fix_clock_evaluate, hrecK ck', hrun]
+                have hlen2 : (retvs.map wlabWlocExact).length = rn.length := by
+                  simp [hrn, hnlen, hlr]
+                simp only [resultToLoop, hlen2, ne_eq, not_true_eq_false, ite_false, Option.map,
+                  LoopSemStateFiniteExact.evaluate]
+                rfl
+              · have := locals_rel_after_return ctxt l v1.locals sA.locals rts rn retvs hA
+                  (hrn ▸ hnm) (hrn ▸ hnl) hnd hrnnd hlr
+                exact locals_rel_of_inter ctxt l _ _ this
+            | some hq =>
+              refine ⟨ck + (ck' + 1), none, { t1 with locals := sptInter X.locals l }, ?_, h2s, h2m,
+                h2g, h2c, rfl, ?_⟩
+              · rw [hpre (ck' + 1) _]
+                simp only [loopNestedSeqHOL, LoopSemStateFiniteExact.evaluate_seq]
+                rw [LoopSemStateFiniteExact.evaluate]
+                simp only [hgk (ck' + 1)]
+                rw [hfind]
+                simp only [hrnnd, not_true_eq_false, ite_false]
+                rw [hcutK (ck' + 1)]
+                simp only
+                rw [LoopSemStateFiniteExact.fix_clock_evaluate, hrecK (ck' + 1), hrun1]
+                have hlen2 : (retvs.map wlabWlocExact).length = rn.length := by
+                  simp [hrn, hnlen, hlr]
+                simp only [hlen2, ne_eq, not_true_eq_false, ite_false, Option.map]
+                simp only [LoopSemStateFiniteExact.evaluate]
+                have hXc := hXcut
+                simp only [X] at hXc
+                rw [hXc]
+              · have := locals_rel_after_return ctxt l v1.locals sA.locals rts rn retvs hA
+                  (hrn ▸ hnm) (hrn ▸ hnl) hnd hrnnd hlr
+                simpa [X, LoopSemStateFiniteExact.setVars, localsResultRel] using this
           · simp only [hlr, ne_eq, not_false_eq_true, ite_true, Prod.mk.injEq] at he
             exact absurd he.1.symm hne
         · rename_i _ eid st' heq
@@ -616,9 +656,8 @@ theorem crepToLoop_ncompile_correct_call {width : Nat} [NeZero width] {σ : Type
           | none =>
             simp only [Prod.mk.injEq] at he
             obtain ⟨rfl, rfl⟩ := he
-            refine ⟨ck + ck', some (.exception (.word eid)), LoopSemStateFiniteExact.callEnv []
-              (LoopSemStateFiniteExact.setVar (ctxt.vmax + 1) (.word eid)
-                { t1 with locals := sptInter sA.locals l }), ?_, h2s, h2m, h2g, h2c, rfl, trivial⟩
+            refine ⟨ck + ck', some (.exception (.word eid)), { t1 with locals := .ln },
+              ?_, h2s, h2m, h2g, h2c, rfl, trivial⟩
             rw [hpre (ck') _]
             simp only [loopNestedSeqHOL, LoopSemStateFiniteExact.evaluate_seq]
             rw [LoopSemStateFiniteExact.evaluate]
@@ -628,8 +667,6 @@ theorem crepToLoop_ncompile_correct_call {width : Nat} [NeZero width] {σ : Type
             rw [hcutK (ck')]
             simp only
             rw [LoopSemStateFiniteExact.fix_clock_evaluate, hrecK (ck'), hrun]
-            simp only [resultToLoop, hbody, LoopSemStateFiniteExact.evaluate,
-              LoopSemStateFiniteExact.setVar, sptLookup_sptInsert, ite_true]
             rfl
           | some hq =>
             obtain ⟨eid', hp⟩ := hq
@@ -710,7 +747,7 @@ theorem crepToLoop_ncompile_correct_call {width : Nat} [NeZero width] {σ : Type
                 rw [hcutK (ck' + (ck'' + 3))]
                 simp only
                 rw [LoopSemStateFiniteExact.fix_clock_evaluate, hrecK (ck' + (ck'' + 3)), hrunK]
-                simp only
+                simp only [Option.map]
                 rw [hbodyJ (ck'' + 3) (by omega), h3k, hc1, hc2]
                 simp only [LoopSemStateFiniteExact.evaluate]
               | some r =>
@@ -736,7 +773,7 @@ theorem crepToLoop_ncompile_correct_call {width : Nat} [NeZero width] {σ : Type
                 rw [hcutK (ck' + (ck'' + 1))]
                 simp only
                 rw [LoopSemStateFiniteExact.fix_clock_evaluate, hrecK (ck' + (ck'' + 1)), hrunK]
-                simp only
+                simp only [Option.map]
                 rw [hbodyJ (ck'' + 1) (by omega), h3k, hx]
                 rfl
             · simp only [hee, ite_false, Prod.mk.injEq] at he
@@ -757,7 +794,7 @@ theorem crepToLoop_ncompile_correct_call {width : Nat} [NeZero width] {σ : Type
               simp only [resultToLoop, hbody, LoopSemStateFiniteExact.evaluate,
                 LoopSemStateFiniteExact.setVar, sptLookup_sptInsert, ite_true,
                 LoopSemStateFiniteExact.getVarImm, Compiler.Encoders.Asm.wordCmpHOL, hb,
-                Bool.not_false]
+                Bool.not_false, Option.map]
               rfl
         · rename_i _ r' st' hn hb hcn hr hx heq
           simp only [Prod.mk.injEq] at he

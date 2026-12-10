@@ -351,7 +351,7 @@ theorem arithOneCase (i : HolAsm 64) (r : Nat) (v : BitVec 64) (t : Arm8State)
   obtain ⟨htpc, htmem, htreg, htfailed, htval⟩ := hfields
   have st := arm8Start i s1 s2 ms h
   have hcode : allPcs (arm8Target.config.encode i).length s1.pc 0 ⊆
-      s1.memDomain := by
+      {x | s1.memDomain x} := by
     rw [arm8Target_config, arm8Config_encode, ← st.pc]
     exact bytesInMemory_allPcs _ _ _ _ 0 st.bytes
   have hq1 : arm8Target.stateOk t = true :=

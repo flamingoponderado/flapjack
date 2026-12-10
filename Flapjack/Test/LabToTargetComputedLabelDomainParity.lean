@@ -46,7 +46,7 @@ example : computeLabelsAlt (width := 80) (2^80)
 example {width : Nat} [NeZero width] (pos : Nat) (code : List (Section (LabLineHOL width)))
     (labs : Spt (Spt Nat)) :
     (code.map (fun s => s.sectionId)).Nodup ∧
-    Disjoint (sptDomain labs) {n | n ∈ code.map (fun s => s.sectionId)} →
+    Disjoint {n | sptDomain labs n} {n | n ∈ code.map (fun s => s.sectionId)} →
     labsDomain (computeLabelsAlt pos code labs) = getCodeLabels code ∪ labsDomain labs :=
   labsDomain_computeLabelsAlt pos code labs
 

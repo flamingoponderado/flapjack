@@ -184,11 +184,15 @@ private theorem compile_valid {width : Nat} [NeZero width] (ctxt : PanToCrepCont
         simp [compiled]
       split
       · simp [crepBinaryProgNative, crepBinaryListNative, crepExpsOfHOL]
-      · apply nested_valid
-        · simpa [crepBinaryListNative] using And.intro hav hv
-        · apply stores_valid
-          · simp [crepBinaryExpNative, crepEveryExpHOL]
-          · exact vars_valid _
+      · split
+        · rename_i v1 hv1
+          have hv' : crepBinaryListNative [v1] := by simpa [hv1] using hv
+          simp_all [crepBinaryProgNative, crepBinaryListNative, crepExpsOfHOL]
+        · apply nested_valid
+          · simpa [crepBinaryListNative] using And.intro hav hv
+          · apply stores_valid
+            · simp [crepBinaryExpNative, crepEveryExpHOL]
+            · exact vars_valid _
     · simp [crepBinaryProgNative, crepBinaryListNative, crepExpsOfHOL]
   case case10 =>
     intro context condition first second ih1 ih2 guard

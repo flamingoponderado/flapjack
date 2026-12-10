@@ -376,7 +376,7 @@ theorem asmCaseChain (i : HolAsm 64) (n : Nat) (T : Nat → arm8_state)
     CaseGoal i s1 s2 ms := by
   obtain ⟨hs, hr⟩ := h
   have hpc0 : ms.PC = s1.pc := hr.2.1
-  have hcodeDom : allPcs (arm8Enc i).length s1.pc 0 ⊆ s1.memDomain :=
+  have hcodeDom : allPcs (arm8Enc i).length s1.pc 0 ⊆ {x | s1.memDomain x} :=
     bytesInMemory_allPcs (arm8Enc i) s1.pc s1.mem s1.memDomain 0 hs.1
   have hstart : ∀ k, k = 0 → ChainAt s1.memDomain ms T k ms :=
     fun k hk => ⟨fun _ => rfl, fun h => absurd hk h⟩
@@ -460,7 +460,7 @@ theorem asmCaseTwoRegs (inst : HolInst 64)
       exact htregs k hk.1 hk.2
     · intro k hk
       simp [arm8ConfigL3] at hk
-  have hcode : allPcs (arm8Enc (.inst inst)).length s1.pc 0 ⊆ s1.memDomain :=
+  have hcode : allPcs (arm8Enc (.inst inst)).length s1.pc 0 ⊆ {x | s1.memDomain x} :=
     bytesInMemory_allPcs (arm8Enc (.inst inst)) s1.pc s1.mem s1.memDomain 0 hs.1
   refine ⟨1, ?_⟩
   intro env henv

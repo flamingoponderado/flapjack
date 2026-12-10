@@ -220,7 +220,7 @@ def CaseGoal (i : HolAsm 64) (s1 s2 : AsmState 64) (ms : X64State) : Prop :=
 run of `n + 1` steps. -/
 theorem encoderCase (i : HolAsm 64) (s1 s2 : AsmState 64) (ms : X64State) (n : Nat)
     (hdom : s2.memDomain = s1.memDomain)
-    (hcode : allPcs (x64Target.config.encode i).length s1.pc 0 ⊆ s1.memDomain)
+    (hcode : allPcs (x64Target.config.encode i).length s1.pc 0 ⊆ {x | s1.memDomain x})
     (hsafe : ∀ k ≤ n, NextSafe s1.memDomain (x64Next^[k] ms))
     (hp : ∀ k, 1 ≤ k → k ≤ n →
       x64StateOk (x64Next^[k] ms) = true ∧
@@ -314,7 +314,7 @@ what control flow and multi-instruction lowerings use: their successor's bytes
 need not be in the source domain. -/
 theorem encoderCaseStep (i : HolAsm 64) (s1 s2 : AsmState 64) (ms : X64State) (n : Nat)
     (hdom : s2.memDomain = s1.memDomain)
-    (hcode : allPcs (x64Target.config.encode i).length s1.pc 0 ⊆ s1.memDomain)
+    (hcode : allPcs (x64Target.config.encode i).length s1.pc 0 ⊆ {x | s1.memDomain x})
     (hsafe : ∀ k ≤ n, StepSafe s1.memDomain (x64Next^[k] ms))
     (hp : ∀ k, 1 ≤ k → k ≤ n →
       x64StateOk (x64Next^[k] ms) = true ∧

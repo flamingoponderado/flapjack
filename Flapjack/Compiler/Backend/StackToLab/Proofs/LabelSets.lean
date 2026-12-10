@@ -47,7 +47,7 @@ def complexGetCodeLabels {width : Nat} [NeZero width] : HolProg width → Set (N
 open Classical in
 /-- The right-hand side of `complex_flatten_labels` over an arbitrary line
 list (Flapjack infrastructure). -/
-def rhs {width : Nat} [NeZero width] (t : Bool) (p : HolProg width) (n : Nat) (cs bs : List Nat)
+noncomputable def rhs {width : Nat} [NeZero width] (t : Bool) (p : HolProg width) (n : Nat) (cs bs : List Nat)
     (out : List (LabSem.LabLineHOL width)) : Set (Nat × Nat) :=
   insert (n, 0) (insert (n, if t = true ∧ ∃ p1 p2, p = .seq p1 p2 then 1 else 0)
     ({x | x ∈ (cs ++ bs).map (fun l => (n, l))} ∪

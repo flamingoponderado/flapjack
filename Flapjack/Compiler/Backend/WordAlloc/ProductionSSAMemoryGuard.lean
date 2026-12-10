@@ -67,9 +67,9 @@ private theorem ssaFakeFoldMemoryGuard {width : Nat} [NeZero width] (registers :
 
 /-- Loop setup also stays in the actual memory domain for arbitrary missing
 and present sparse-map entries. No representation or guard fact is assumed. -/
-theorem ssaLoopSetupMemoryGuard {width : Nat} [NeZero width]
+theorem ssaLoopSetupMemoryGuard {width : Nat} [NeZero width] {writes : List Nat}
     (registers exits : Spt Unit) (names : Spt Nat) (next : Nat) :
-    nativeMemorySupported (loopSetup (width := width) registers exits names next).1 = true := by
-  simp [loopSetup, nativeMemorySupported, ssaRenameMoveMemoryGuard, ssaFakeFoldMemoryGuard]
+    nativeMemorySupported (loopSetupW (width := width) writes registers exits names next).1 = true := by
+  simp [loopSetupW, nativeMemorySupported, ssaRenameMoveMemoryGuard, ssaFakeFoldMemoryGuard]
 
 end Flapjack.WordAlloc

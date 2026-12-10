@@ -116,7 +116,7 @@ theorem targetStateRel_congr {s2 : AsmState 32} {s t : State} (h : Agree s2.memD
 `n + 1` steps. -/
 theorem encoderCase (i : HolAsm 32) (s1 s2 : AsmState 32) (ms : State) (n : Nat)
     (hdom : s2.memDomain = s1.memDomain)
-    (hcode : allPcs (mips32Enc i).length s1.pc 0 ⊆ s1.memDomain)
+    (hcode : allPcs (mips32Enc i).length s1.pc 0 ⊆ {x | s1.memDomain x})
     (hsafe : ∀ k ≤ n, NextSafe s1.memDomain (mips32Next^[k] ms))
     (hp : ∀ k, 1 ≤ k → k ≤ n →
       mips32Ok (mips32Next^[k] ms) = true ∧

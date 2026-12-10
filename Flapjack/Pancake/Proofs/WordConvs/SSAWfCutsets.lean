@@ -46,20 +46,21 @@ theorem ssaReconcile_wfCutsets {width : Nat} [NeZero width] {β : Type}
 producer equation as sole premise. -/
 @[hol "cakeml/compiler/backend/proofs/wordConvsProofScript.sml"
   "loop_setup_wf_cutsets" (words_as_type_indexed_bitvec)]
-theorem loopSetup_wfCutsets {width : Nat} [NeZero width]
+theorem loopSetup_wfCutsets {width : Nat} [NeZero width] {writes : List Nat}
     (names exitNames : Spt Unit) (ssa : Spt Nat) (na : Nat)
     (setupProg : WordLangProgHOL (BitVec width)) (ssaRefreshed : Spt Nat)
     (naRefreshed : Nat)
-    (setup : loopSetup names exitNames ssa na = (setupProg, ssaRefreshed, naRefreshed)) :
+    (setup : loopSetupW writes names exitNames ssa na = (setupProg, ssaRefreshed, naRefreshed)) :
     wfCutsets setupProg := by
-  unfold loopSetup at setup
+  unfold loopSetupW at setup
   generalize hr : listNextVarRename
     (((sptToAList (sptUnion names exitNames)).map Prod.fst).filter
       fun v => (sptLookup v ssa).isNone) ssa na = renamed at setup
   rcases renamed with ⟨fresh, extended, next⟩
   generalize hm : listNextVarRenameMove (width := width) extended next
     (((sptToAList (sptUnion names exitNames)).map Prod.fst).filter
-      fun v => (sptLookup v ssa).isSome) = moved at setup
+      fun v => (sptLookup v ssa).isSome &&
+        !loopKeep writes ((sptToAList (sptUnion names exitNames)).map Prod.fst) ssa v) = moved at setup
   rcases moved with ⟨moves, refreshed, nextOut⟩
   simp only [hr, hm] at setup
   have fake := fakeSeq_wfCutsets (width := width) fresh
@@ -151,7 +152,7 @@ theorem ssaCcTrans_wfCutsets {width : Nat} [NeZero width] :
     split <;> simp_all [wfCutsets, ssaReconcile_wfCutsets]
   case loop =>
     rename_i names body exits bodyIH tree counter context
-    generalize setupEq : loopSetup (width := width) names exits tree counter = setupOut at *
+    generalize setupEq : loopSetupW (width := width) (progWrites body) names exits tree counter = setupOut at *
     rcases setupOut with ⟨setupProg, setupTree, setupNext⟩
     have setupWf := loopSetup_wfCutsets (width := width) names exits tree counter
       setupProg setupTree setupNext setupEq

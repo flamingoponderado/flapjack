@@ -227,7 +227,7 @@ theorem aligned_add_four (pc : W) (k : Nat) (h : holAligned 2 pc = true) :
 /-- The facts every case reads off `asm_step` and the initial target relation. -/
 structure Start (i : HolAsm 32) (s1 s2 : AsmState 32) (ms : State) : Prop where
   code : CodeIn ms.mem s1.memDomain ms.pc (mips32Ast i)
-  pcs : allPcs (mips32Enc i).length s1.pc 0 ⊆ s1.memDomain
+  pcs : allPcs (mips32Enc i).length s1.pc 0 ⊆ {x | s1.memDomain x}
   pc : ms.pc = s1.pc
   nextPc : ms.nextPc = ms.pc + 4
   trapped : ms.trapped = false

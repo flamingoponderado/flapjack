@@ -173,7 +173,7 @@ theorem case_skip (s1 s2 : AsmState 64) (ms : Arm8State)
     subst hk0
     simpa using hnextSafe
   have hcode : allPcs (arm8Target.config.encode (.inst .skip)).length s1.pc 0 ⊆
-      s1.memDomain := by
+      {x | s1.memDomain x} := by
     rw [arm8Target_config, arm8Config_encode, arm8Enc_skip]
     intro x hx
     rw [allPcs_eq] at hx

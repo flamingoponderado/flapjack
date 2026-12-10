@@ -54,7 +54,7 @@ private structure LoopGuards {width : Nat} [NeZero width]
   valid : ∀ sec ∈ code, secLabelsOk sec
   ids : (code.map Section.sectionId).Nodup
   labels : ∀ sec ∈ code, (extractLabels sec.lines).Nodup
-  disjoint : Disjoint (sptDomain acc) {n | n ∈ code.map Section.sectionId}
+  disjoint : Disjoint {n | sptDomain acc n} {n | n ∈ code.map Section.sectionId}
   subset : restrictNonzero (getLabels code) ⊆ getCodeLabels code ∪ labsDomain acc
   pre : allEncOkPreHOL c code
   encd : allEncd0 c.encode code
@@ -235,7 +235,8 @@ private theorem successfulPass {width : Nat} [NeZero width]
     have hNot : sid ∉ output.map Section.sectionId := by
       rw [←hIdsOut]
       intro hm
-      exact Set.disjoint_left.mp h.disjoint hSome hm
+      exact Set.disjoint_left.mp h.disjoint (show sid ∈ {n | sptDomain acc n} from hSome)
+        (show sid ∈ {n | n ∈ code.map Section.sectionId} from hm)
     change labLookup sid lid labs = some value
     rw [←hComputed,labLookup_computeLabelsAlt_ignore pos output acc sid lid hNot]
     exact hv
@@ -256,7 +257,7 @@ private theorem loopChecked {width : Nat} [NeZero width]
     (he : removeLabelsLoop clock c pos acc ffis code = some (output,labs)) :
     LoopResult c pos acc ffis code output labs := by
   induction clock using Nat.strong_induction_on generalizing code with
-  | h clock ih =>
+  | ind clock ih =>
     generalize hfirst : encSecsAgain pos (computeLabelsAlt pos code acc) ffis c.encode code = entry
     rcases entry with ⟨first,flag⟩
     rw [removeLabelsLoop.eq_def] at he
@@ -314,7 +315,7 @@ theorem removeLabelsLoop_correct {width : Nat} [NeZero width]
     (∀ sec ∈ code,secEndsWithLabelNative sec) ∧
     (∀ sec ∈ code,secLabelsOk sec) ∧ (code.map Section.sectionId).Nodup ∧
     (∀ sec ∈ code,(extractLabels sec.lines).Nodup) ∧
-    Disjoint (sptDomain acc) {n | n ∈ code.map Section.sectionId} ∧
+    Disjoint {n | sptDomain acc n} {n | n ∈ code.map Section.sectionId} ∧
     restrictNonzero (getLabels code) ⊆ getCodeLabels code ∪ labsDomain acc ∧
     allEncOkPreHOL c code ∧ allEncd0 c.encode code ∧ encOk c ∧ pos % 2 = 0 ∧
     (∀ sid lid,match labLookup sid lid acc with

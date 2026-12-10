@@ -190,7 +190,7 @@ theorem constCaseOne (r : Nat) (v : BitVec 64) (i : Insn) (t : Arm8State)
     rw [← hupd]
     simp only [asmUpd, instUpd, updPc, updReg]
   have hcode : allPcs (arm8Target.config.encode (.inst (.const r v))).length s1.pc 0 ⊆
-      s1.memDomain := by
+      {x | s1.memDomain x} := by
     rw [arm8Target_config, arm8Config_encode, ← st.pc]
     exact bytesInMemory_allPcs _ _ _ _ 0 st.bytes
   have hq1 : arm8Target.stateOk t = true :=
@@ -383,7 +383,7 @@ theorem constCaseFour (r : Nat) (v : BitVec 64) (s1 s2 : AsmState 64) (ms : Arm8
     rw [← hupd]
     simp only [asmUpd, instUpd, updPc, updReg]
   have hcode : allPcs (arm8Target.config.encode (.inst (.const r v))).length s1.pc 0 ⊆
-      s1.memDomain := by
+      {x | s1.memDomain x} := by
     rw [arm8Target_config, arm8Config_encode, ← st.pc]
     exact bytesInMemory_allPcs _ _ _ _ 0 st.bytes
   have hf1 : t1.failed = ms.failed := rfl

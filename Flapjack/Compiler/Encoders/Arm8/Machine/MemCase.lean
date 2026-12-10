@@ -572,7 +572,7 @@ theorem case_memLoadOne (op : HolMemop) (r base : Nat) (off : BitVec 64) (s1 s2 
       simp only [arm8Target_config, arm8Config] at hi
       omega
   have hcode : allPcs (arm8Target.config.encode (.inst (.mem op r (.addr base off)))).length
-      s1.pc 0 ⊆ s1.memDomain := by
+      s1.pc 0 ⊆ {x | s1.memDomain x} := by
     rw [arm8Target_config, arm8Config_encode, ← st.pc]
     exact bytesInMemory_allPcs _ _ _ _ 0 st.bytes
   have hq : targetStateRel arm8Target s2 (arm8Next^[0 + 1] ms) := by
@@ -699,7 +699,7 @@ theorem case_memStoreOne (op : HolMemop) (r base : Nat) (off : BitVec 64) (s1 s2
       simp only [arm8Target_config, arm8Config] at hi
       omega
   have hcode : allPcs (arm8Target.config.encode (.inst (.mem op r (.addr base off)))).length
-      s1.pc 0 ⊆ s1.memDomain := by
+      s1.pc 0 ⊆ {x | s1.memDomain x} := by
     rw [arm8Target_config, arm8Config_encode, ← st.pc]
     exact bytesInMemory_allPcs _ _ _ _ 0 st.bytes
   have hq : targetStateRel arm8Target s2 (arm8Next^[0 + 1] ms) := by
@@ -1048,7 +1048,7 @@ theorem case_memLoadTwo (op : HolMemop) (r base : Nat) (off : BitVec 64) (s1 s2 
       simp only [arm8Target_config, arm8Config] at hi
       omega
   have hcode : allPcs (arm8Target.config.encode (.inst (.mem op r (.addr base off)))).length
-      s1.pc 0 ⊆ s1.memDomain := by
+      s1.pc 0 ⊆ {x | s1.memDomain x} := by
     rw [arm8Target_config, arm8Config_encode, ← st.pc]
     exact bytesInMemory_allPcs _ _ _ _ 0 st.bytes
   have hposT : t1.pc ∈
@@ -1264,7 +1264,7 @@ theorem case_memStoreTwo (op : HolMemop) (r base : Nat) (off : BitVec 64) (s1 s2
       simp only [arm8Target_config, arm8Config] at hi
       omega
   have hcode : allPcs (arm8Target.config.encode (.inst (.mem op r (.addr base off)))).length
-      s1.pc 0 ⊆ s1.memDomain := by
+      s1.pc 0 ⊆ {x | s1.memDomain x} := by
     rw [arm8Target_config, arm8Config_encode, ← st.pc]
     exact bytesInMemory_allPcs _ _ _ _ 0 st.bytes
   have hposT : t1.pc ∈

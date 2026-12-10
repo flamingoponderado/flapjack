@@ -316,7 +316,7 @@ theorem case_longMul (r1 r2 r3 r4 : Nat) (s1 s2 : AsmState 64) (ms : Arm8State)
       (encodeInsn_multiplyAddSub false r4 31 r3 r2)
       (decode_encode_multiplyAddSub false r4 31 r3 r2 hlt4 (by decide) hlt3 hlt2) (by rfl)
   have hcode : allPcs (arm8Target.config.encode (.inst (.arith (.longMul r1 r2 r3 r4)))).length
-      s1.pc 0 ⊆ s1.memDomain := by
+      s1.pc 0 ⊆ {x | s1.memDomain x} := by
     rw [arm8Target_config, arm8Config_encode, ← st.pc, hlen]
     exact bytesInMemory_allPcs _ _ _ _ 0 st.bytes
   have hal4 : holAligned 2 (4 : BitVec 64) = true := aligned_of_mod 4 (by decide)
@@ -458,7 +458,7 @@ theorem arithRunCase (i : HolAsm 64) (s1 s2 : AsmState 64) (ms : Arm8State) (n :
     (hq : targetStateRel arm8Target s2 (t (n + 1))) :
     CaseGoal i s1 s2 ms := by
   have st := arm8Start i s1 s2 ms h
-  have hcode : allPcs (arm8Target.config.encode i).length s1.pc 0 ⊆ s1.memDomain := by
+  have hcode : allPcs (arm8Target.config.encode i).length s1.pc 0 ⊆ {x | s1.memDomain x} := by
     rw [arm8Target_config, arm8Config_encode, ← st.pc, hlen]
     rw [show (n + 1) * 4 = (arm8Enc i).length from hlen.symm]
     exact bytesInMemory_allPcs _ _ _ _ 0 st.bytes

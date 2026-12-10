@@ -21,10 +21,10 @@ theorem labsDomain_ln {α : Type} : labsDomain (.ln : Spt (Spt α)) = ∅ := by
 theorem labsDomain_insert {α : Type} (key : Nat) (inner : Spt α)
     (labs : Spt (Spt α)) (fresh : ¬ sptDomain labs key) :
     labsDomain (sptInsert key inner labs) =
-      (fun n => (key, n)) '' (sptDomain inner) ∪ labsDomain labs := by
+      (fun n => (key, n)) '' {n | sptDomain inner n} ∪ labsDomain labs := by
   ext pair
   rcases pair with ⟨outer, index⟩
-  have imageMem : ((outer, index) ∈ (fun n => (key, n)) '' (sptDomain inner)) ↔
+  have imageMem : ((outer, index) ∈ (fun n => (key, n)) '' {n | sptDomain inner n}) ↔
       outer = key ∧ sptDomain inner index := by
     change (∃ n, sptDomain inner n ∧ (key, n) = (outer, index)) ↔ _
     constructor

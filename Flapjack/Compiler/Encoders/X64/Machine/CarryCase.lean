@@ -87,7 +87,7 @@ theorem x64RunCase (i : HolAsm 64) (s1 s2 : AsmState 64) (ms : X64State) (n : Na
     (hq : targetStateRel x64Target s2 (t (n + 1))) :
     CaseGoal i s1 s2 ms := by
   have st := x64Start i s1 s2 ms h
-  have hcode : allPcs (x64Target.config.encode i).length s1.pc 0 ⊆ s1.memDomain :=
+  have hcode : allPcs (x64Target.config.encode i).length s1.pc 0 ⊆ {x | s1.memDomain x} :=
     bytesInMemory_allPcs _ s1.pc s1.mem s1.memDomain 0 st.bytes
   have hit : ∀ k, k ≤ n + 1 → x64Next^[k] ms = t k := by
     intro k hk

@@ -35,20 +35,21 @@ theorem fakeSeq_distinctTarReg {width : Nat} [NeZero width] (names : List Nat) :
 with the producer equation as sole premise. -/
 @[hol "cakeml/compiler/backend/proofs/word_allocProofScript.sml"
   "loop_setup_every_inst_distinct_tar_reg" (words_as_type_indexed_bitvec)]
-theorem loopSetup_distinctTarReg {width : Nat} [NeZero width]
+theorem loopSetup_distinctTarReg {width : Nat} [NeZero width] {writes : List Nat}
     (names exitNames : Spt Unit) (ssa : Spt Nat) (na : Nat)
     (setupProg : WordLangProgHOL (BitVec width)) (ssaRefreshed : Spt Nat)
     (naRefreshed : Nat)
-    (setup : loopSetup names exitNames ssa na = (setupProg, ssaRefreshed, naRefreshed)) :
+    (setup : loopSetupW writes names exitNames ssa na = (setupProg, ssaRefreshed, naRefreshed)) :
     everyInst (fun i => distinctTarRegExact (HolInst.ofWordLangInst i)) setupProg = true := by
-  unfold loopSetup at setup
+  unfold loopSetupW at setup
   generalize hr : listNextVarRename
     (((sptToAList (sptUnion names exitNames)).map Prod.fst).filter
       fun v => (sptLookup v ssa).isNone) ssa na = renamed at setup
   rcases renamed with ⟨fresh, extended, next⟩
   generalize hm : listNextVarRenameMove (width := width) extended next
     (((sptToAList (sptUnion names exitNames)).map Prod.fst).filter
-      fun v => (sptLookup v ssa).isSome) = moved at setup
+      fun v => (sptLookup v ssa).isSome &&
+        !loopKeep writes ((sptToAList (sptUnion names exitNames)).map Prod.fst) ssa v) = moved at setup
   rcases moved with ⟨moves, refreshed, nextOut⟩
   simp only [hr, hm] at setup
   have fake := fakeSeq_distinctTarReg (width := width) fresh
@@ -260,7 +261,7 @@ theorem ssaCcTrans_distinctLoop {width : Nat} [NeZero width]
       (ssaCcTrans (.loop names body exitNames) ssa next tables).1 = true := by
   have bounds := h.2.1
   simp only [everyVarHOL, Bool.and_eq_true] at bounds
-  generalize setupEq : loopSetup (width := width) names exitNames ssa next = setupResult
+  generalize setupEq : loopSetupW (width := width) (progWrites body) names exitNames ssa next = setupResult
   rcases setupResult with ⟨setup, refreshed, nextRefreshed⟩
   have properties := loopSetup_propsLocal names exitNames ssa next setup refreshed nextRefreshed
     ⟨setupEq, h.2.2, h.1⟩

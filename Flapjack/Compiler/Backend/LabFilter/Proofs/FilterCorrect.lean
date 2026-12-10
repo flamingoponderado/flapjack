@@ -29,7 +29,7 @@ theorem filterCorrect {width : Nat} [NeZero width] {C : Type} {F : Type}
     exact main s1.clock s1 t1 res s2 rfl heval hrel hfailed
   intro clock
   induction clock using Nat.strong_induction_on with
-  | h clock ih =>
+  | ind clock ih =>
     intro s1 t1 res s2 hclock heval hrel hfailed
     have recur : ∀ (next : Flapjack.Compiler.Backend.LabSem.State width C F),
         next.clock < s1.clock →

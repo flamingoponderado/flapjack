@@ -74,7 +74,7 @@ theorem ssaCcTrans_flatExpConventions {width : Nat} [NeZero width]
       split <;> simp_all [flatExpConventions, ssaReconcile_flatExpConventions]
     case loop =>
       rename_i names body exits tree counter context bodyIH premise
-      generalize setupEq : loopSetup (width := width) names exits tree counter = setupOut at *
+      generalize setupEq : loopSetupW (width := width) (progWrites body) names exits tree counter = setupOut at *
       rcases setupOut with ⟨setupProg, setupTree, setupNext⟩
       have setupFlat := loopSetup_flatExpConventions (width := width) names exits tree counter
         setupProg setupTree setupNext setupEq

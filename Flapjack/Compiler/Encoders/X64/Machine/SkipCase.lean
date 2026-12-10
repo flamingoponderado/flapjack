@@ -140,7 +140,7 @@ theorem case_skip (s1 s2 : AsmState 64) (ms : X64State)
   have hnext : x64Next ms = { ms with pc := ms.pc + BitVec.ofNat 64 1 } :=
     x64Next_skip ms s1.memDomain hbm st.failed
   have hcode : allPcs (x64Target.config.encode (.inst .skip)).length s1.pc 0 ⊆
-      s1.memDomain := by
+      {x | s1.memDomain x} := by
     rw [x64Enc_skip]
     exact bytesInMemory_allPcs (encodeInsn (.nop 1)) s1.pc s1.mem s1.memDomain 0 st.bytes
   have hq : targetStateRel x64Target s2 (x64Next^[0 + 1] ms) := by

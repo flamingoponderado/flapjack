@@ -323,7 +323,7 @@ theorem case_jumpCmp_reg (operator : Cmp) (source right : Nat) (target : BitVec 
     simp only [asmUpd]
     split_ifs <;> rfl
   have hcode : allPcs (x64Target.config.encode
-      (.jumpCmp operator source (.reg right) target)).length s1.pc 0 ⊆ s1.memDomain :=
+      (.jumpCmp operator source (.reg right) target)).length s1.pc 0 ⊆ {x | s1.memDomain x} :=
     bytesInMemory_allPcs _ s1.pc s1.mem s1.memDomain 0 st.bytes
   have hokS : ∀ s : X64State, s.failed = false → x64StateOk s = true := by
     intro s hs; simp [x64StateOk, hs]
@@ -531,7 +531,7 @@ theorem jumpCmpImmAux (operator : Cmp) (source : Nat) (value target : BitVec 64)
     simp only [asmUpd]
     split_ifs <;> rfl
   have hcode : allPcs (x64Target.config.encode
-      (.jumpCmp operator source (.imm value) target)).length s1.pc 0 ⊆ s1.memDomain :=
+      (.jumpCmp operator source (.imm value) target)).length s1.pc 0 ⊆ {x | s1.memDomain x} :=
     bytesInMemory_allPcs _ s1.pc s1.mem s1.memDomain 0 st.bytes
   have hokS : ∀ s : X64State, s.failed = false → x64StateOk s = true := by
     intro s hs; simp [x64StateOk, hs]

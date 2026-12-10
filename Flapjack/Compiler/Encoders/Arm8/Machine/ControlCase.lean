@@ -236,7 +236,7 @@ theorem asserts2_of_run_step {d : BitVec 64 → Prop}
 run of `n + 1` steps, with `StepSafe` (not `NextSafe`) along the run. -/
 theorem encoderCaseStep (i : HolAsm 64) (s1 s2 : AsmState 64) (ms : Arm8State) (n : Nat)
     (hdom : s2.memDomain = s1.memDomain)
-    (hcode : allPcs (arm8Target.config.encode i).length s1.pc 0 ⊆ s1.memDomain)
+    (hcode : allPcs (arm8Target.config.encode i).length s1.pc 0 ⊆ {x | s1.memDomain x})
     (hsafe : ∀ k ≤ n, StepSafe s1.memDomain (arm8Next^[k] ms))
     (hp : ∀ k, 1 ≤ k → k ≤ n →
       arm8StateOk (arm8Next^[k] ms) = true ∧
@@ -404,7 +404,7 @@ theorem case_jump (a : BitVec 64) (s1 s2 : AsmState 64) (ms : Arm8State)
     · intro i hi
       simp only [arm8Target_config, arm8Config] at hi
       omega
-  have hcode : allPcs (arm8Target.config.encode (.jump a)).length s1.pc 0 ⊆ s1.memDomain := by
+  have hcode : allPcs (arm8Target.config.encode (.jump a)).length s1.pc 0 ⊆ {x | s1.memDomain x} := by
     rw [arm8Target_config, arm8Config_encode, ← st.pc]
     exact bytesInMemory_allPcs _ _ _ _ 0 st.bytes
   have hq : targetStateRel arm8Target s2 (arm8Next^[0 + 1] ms) := by
@@ -503,7 +503,7 @@ theorem case_call (a : BitVec 64) (s1 s2 : AsmState 64) (ms : Arm8State)
     · intro i hi
       simp only [arm8Target_config, arm8Config] at hi
       omega
-  have hcode : allPcs (arm8Target.config.encode (.call a)).length s1.pc 0 ⊆ s1.memDomain := by
+  have hcode : allPcs (arm8Target.config.encode (.call a)).length s1.pc 0 ⊆ {x | s1.memDomain x} := by
     rw [arm8Target_config, arm8Config_encode, ← st.pc]
     exact bytesInMemory_allPcs _ _ _ _ 0 st.bytes
   have hq : targetStateRel arm8Target s2 (arm8Next^[0 + 1] ms) := by
@@ -606,7 +606,7 @@ theorem case_jumpReg (r : Nat) (s1 s2 : AsmState 64) (ms : Arm8State)
       simp only [arm8Target_config, arm8Config] at hi
       omega
   have hcode : allPcs (arm8Target.config.encode (.jumpReg r)).length s1.pc 0 ⊆
-      s1.memDomain := by
+      {x | s1.memDomain x} := by
     rw [arm8Target_config, arm8Config_encode, ← st.pc]
     exact bytesInMemory_allPcs _ _ _ _ 0 st.bytes
   have hq : targetStateRel arm8Target s2 (arm8Next^[0 + 1] ms) := by
@@ -855,7 +855,7 @@ theorem case_loc (r : Nat) (l : BitVec 64) (s1 s2 : AsmState 64) (ms : Arm8State
         simp only [arm8Target_config, arm8Config] at hi
         omega
     have hcode : allPcs (arm8Target.config.encode (.loc r l)).length s1.pc 0 ⊆
-        s1.memDomain := by
+        {x | s1.memDomain x} := by
       rw [arm8Target_config, arm8Config_encode, ← st.pc]
       exact bytesInMemory_allPcs _ _ _ _ 0 st.bytes
     have hq : targetStateRel arm8Target s2 (arm8Next^[0 + 1] ms) := by
@@ -1068,7 +1068,7 @@ theorem case_loc (r : Nat) (l : BitVec 64) (s1 s2 : AsmState 64) (ms : Arm8State
       rw [← hupd]
       simp only [asmUpd, updPc, updReg]
     have hcode : allPcs (arm8Target.config.encode (.loc r l)).length s1.pc 0 ⊆
-        s1.memDomain := by
+        {x | s1.memDomain x} := by
       rw [arm8Target_config, arm8Config_encode, ← st.pc]
       exact bytesInMemory_allPcs _ _ _ _ 0 st.bytes
     have hx1 : ∀ j, j ≠ r → t1.regs j = ms.regs j := by

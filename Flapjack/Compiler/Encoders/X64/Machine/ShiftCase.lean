@@ -144,7 +144,7 @@ theorem case_shiftImm (sh : Shift) (r1 r2 : Nat) (i : BitVec 64) (s1 s2 : AsmSta
     rw [x64Enc_shiftImm sh r1 r2 i hok] at h'
     exact h'
   have hcode : allPcs (x64Target.config.encode
-      (.inst (.arith (.shift sh r1 r2 (.imm i))))).length s1.pc 0 ⊆ s1.memDomain :=
+      (.inst (.arith (.shift sh r1 r2 (.imm i))))).length s1.pc 0 ⊆ {x | s1.memDomain x} :=
     bytesInMemory_allPcs _ s1.pc s1.mem s1.memDomain 0 st.bytes
   have finish (hq : targetStateRel x64Target s2 (x64Next^[0 + 1] ms))
       (hsafe : StepSafe s1.memDomain ms) :
@@ -326,7 +326,7 @@ theorem case_shiftReg (sh : Shift) (r1 r2 r3 : Nat) (s1 s2 : AsmState 64) (ms : 
     rw [x64Enc_shiftReg sh r1 r2 r3 hok] at h'
     exact h'
   have hcode : allPcs (x64Target.config.encode
-      (.inst (.arith (.shift sh r1 r2 (.reg r3))))).length s1.pc 0 ⊆ s1.memDomain :=
+      (.inst (.arith (.shift sh r1 r2 (.reg r3))))).length s1.pc 0 ⊆ {x | s1.memDomain x} :=
     bytesInMemory_allPcs _ s1.pc s1.mem s1.memDomain 0 st.bytes
   have finish (hq : targetStateRel x64Target s2 (x64Next^[0 + 1] ms))
       (hsafe : StepSafe s1.memDomain ms) :

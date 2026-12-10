@@ -26,20 +26,21 @@ theorem fakeSeq_fullInstOkLess {width : Nat} [NeZero width]
 premise; no SSA map or register-bound assumptions are added. -/
 @[hol "cakeml/compiler/backend/proofs/word_allocProofScript.sml"
   "loop_setup_full_inst_ok_less" (words_as_type_indexed_bitvec)]
-theorem loopSetup_fullInstOkLess {width : Nat} [NeZero width]
+theorem loopSetup_fullInstOkLess {width : Nat} [NeZero width] {writes : List Nat}
     (config : AsmConfigExact width) (names exitNames : Spt Unit) (ssa : Spt Nat) (na : Nat)
     (setupProg : WordLangProgHOL (BitVec width)) (ssaRefreshed : Spt Nat)
     (naRefreshed : Nat)
-    (setup : loopSetup names exitNames ssa na = (setupProg, ssaRefreshed, naRefreshed)) :
+    (setup : loopSetupW writes names exitNames ssa na = (setupProg, ssaRefreshed, naRefreshed)) :
     fullInstOkLessExact config setupProg = true := by
-  unfold loopSetup at setup
+  unfold loopSetupW at setup
   generalize hr : listNextVarRename
     (((sptToAList (sptUnion names exitNames)).map Prod.fst).filter
       fun v => (sptLookup v ssa).isNone) ssa na = renamed at setup
   rcases renamed with ⟨fresh, extended, next⟩
   generalize hm : listNextVarRenameMove (width := width) extended next
     (((sptToAList (sptUnion names exitNames)).map Prod.fst).filter
-      fun v => (sptLookup v ssa).isSome) = moved at setup
+      fun v => (sptLookup v ssa).isSome &&
+        !loopKeep writes ((sptToAList (sptUnion names exitNames)).map Prod.fst) ssa v) = moved at setup
   rcases moved with ⟨moves, refreshed, nextOut⟩
   simp only [hr, hm] at setup
   have fake := fakeSeq_fullInstOkLess config fresh

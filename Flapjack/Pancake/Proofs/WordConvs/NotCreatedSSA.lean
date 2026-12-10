@@ -75,19 +75,20 @@ theorem notCreated_fakeSeq {width : Nat} [NeZero width] (P : WordLangProgHOL (Bi
 /-- HOL `loop_setup_not_created_subprogs` (`wordConvsProofScript.sml:1165-1174`). -/
 @[hol "cakeml/compiler/backend/proofs/wordConvsProofScript.sml" "loop_setup_not_created_subprogs"
   (words_as_type_indexed_bitvec)]
-theorem notCreated_loopSetup {width : Nat} [NeZero width] (P : WordLangProgHOL (BitVec width) → Bool)
+theorem notCreated_loopSetup {width : Nat} [NeZero width] {writes : List Nat} (P : WordLangProgHOL (BitVec width) → Bool)
     (names exitNames : Spt Unit) (ssa : Spt Nat) (na : Nat)
     (setupProg : WordLangProgHOL (BitVec width)) (ssaRefreshed : Spt Nat) (naRefreshed : Nat)
-    (setup : loopSetup names exitNames ssa na = (setupProg, ssaRefreshed, naRefreshed)) :
+    (setup : loopSetupW writes names exitNames ssa na = (setupProg, ssaRefreshed, naRefreshed)) :
     notCreatedSubprogsHOL P setupProg = true := by
-  unfold loopSetup at setup
+  unfold loopSetupW at setup
   generalize hr : listNextVarRename
     (((sptToAList (sptUnion names exitNames)).map Prod.fst).filter
       fun v => (sptLookup v ssa).isNone) ssa na = renamed at setup
   rcases renamed with ⟨fresh, extended, next⟩
   generalize hm : listNextVarRenameMove (width := width) extended next
     (((sptToAList (sptUnion names exitNames)).map Prod.fst).filter
-      fun v => (sptLookup v ssa).isSome) = moved at setup
+      fun v => (sptLookup v ssa).isSome &&
+        !loopKeep writes ((sptToAList (sptUnion names exitNames)).map Prod.fst) ssa v) = moved at setup
   rcases moved with ⟨moves, refreshed, nextOut⟩
   simp only [hr, hm] at setup
   have fake := notCreated_fakeSeq (width := width) P fresh

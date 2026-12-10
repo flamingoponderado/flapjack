@@ -88,19 +88,20 @@ theorem fakeSeqGood {width : Nat} [NeZero width] (n : Nat) :
     variables are explicit (`n` first); the premise and conclusion are kept. -/
 @[hol "cakeml/compiler/backend/proofs/wordConvsProofScript.sml" "loop_setup_good_handlers"
   (words_as_type_indexed_bitvec)]
-theorem loopSetupGood {width : Nat} [NeZero width] (n : Nat)
+theorem loopSetupGood {width : Nat} [NeZero width] {writes : List Nat} (n : Nat)
     (names exitNames : Spt Unit) (ssa : Spt Nat) (na : Nat)
     (setupProg : WordLangProgHOL (BitVec width)) (ssaRefreshed : Spt Nat) (naRefreshed : Nat)
-    (setup : loopSetup names exitNames ssa na = (setupProg, ssaRefreshed, naRefreshed)) :
+    (setup : loopSetupW writes names exitNames ssa na = (setupProg, ssaRefreshed, naRefreshed)) :
     goodHandlersHOL n setupProg = true := by
-  unfold loopSetup at setup
+  unfold loopSetupW at setup
   generalize hr : listNextVarRename
     (((sptToAList (sptUnion names exitNames)).map Prod.fst).filter
       fun v => (sptLookup v ssa).isNone) ssa na = renamed at setup
   rcases renamed with ⟨fresh, extended, next⟩
   generalize hm : listNextVarRenameMove (width := width) extended next
     (((sptToAList (sptUnion names exitNames)).map Prod.fst).filter
-      fun v => (sptLookup v ssa).isSome) = moved at setup
+      fun v => (sptLookup v ssa).isSome &&
+        !loopKeep writes ((sptToAList (sptUnion names exitNames)).map Prod.fst) ssa v) = moved at setup
   rcases moved with ⟨moves, refreshed, nextOut⟩
   simp only [hr, hm] at setup
   have fake := fakeSeqGood (width := width) n fresh
@@ -125,9 +126,9 @@ private theorem fixGood2 {width : Nat} [NeZero width] (n : Nat)
     goodHandlersHOL n (fixInconsistencies (width := width) prio l r next).2.1 = true :=
   (fixGood n prio l r next).2
 
-private theorem loopSetupGood' {width : Nat} [NeZero width] (n : Nat)
+private theorem loopSetupGood' {width : Nat} [NeZero width] {writes : List Nat} (n : Nat)
     (names exitNames : Spt Unit) (ssa : Spt Nat) (na : Nat) :
-    goodHandlersHOL n (loopSetup (width := width) names exitNames ssa na).1 = true :=
+    goodHandlersHOL n (loopSetupW (width := width) writes names exitNames ssa na).1 = true :=
   loopSetupGood n names exitNames ssa na _ _ _ rfl
 
 private def programGood {width : Nat} [NeZero width] (n : Nat)

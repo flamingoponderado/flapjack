@@ -198,7 +198,7 @@ theorem sptAListLookup_isSome_map_fullCompileSingle {width : Nat} [NeZero width]
         (sptAListLookup n code).isSome
   | [], _, _, _ => by simp [sptAListLookup]
   | _ :: _, [], hl, _ => by simp at hl
-  | (m, ar, p) :: code, o :: os, hl, n => by
+  | (m, ar, p) :: rest, o :: os, hl, n => by
     simp only [List.length_cons, Nat.add_right_cancel_iff] at hl
     simp only [List.zip_cons_cons, List.map_cons]
     have hname : (fullCompileSingle t k a c ((m, ar, p), o)).1 = m := rfl
@@ -206,7 +206,7 @@ theorem sptAListLookup_isSome_map_fullCompileSingle {width : Nat} [NeZero width]
     by_cases hnm : n = m
     · simp only [hnm, ite_true, Option.isSome_some]
     · simp only [hnm, ite_false]
-      exact sptAListLookup_isSome_map_fullCompileSingle t k a c code os hl n
+      exact sptAListLookup_isSome_map_fullCompileSingle t k a c rest os hl n
 
 open Classical in
 /-- HOL `word_to_word_compile_semantics` (`word_to_wordProofScript.sml:2267-2489`). HOL's free

@@ -387,7 +387,7 @@ theorem jumpCmpCase (cmp : Cmp) (r : Nat) (ri : HolRegImm 64) (a : BitVec 64)
       else updPc (s1.pc + BitVec.ofNat 64 8) s1) = s2 := by
     simpa only [asmUpd] using hs2
   have hcode : allPcs (arm8Target.config.encode (.jumpCmp cmp r ri a)).length s1.pc 0 ⊆
-      s1.memDomain := by
+      {x | s1.memDomain x} := by
     rw [arm8Target_config, arm8Config_encode, ← st.pc]
     exact bytesInMemory_allPcs _ _ _ _ 0 st.bytes
   have hpc_untaken : holAligned 2 (ms.pc + 8) = true := by

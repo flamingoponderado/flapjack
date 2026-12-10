@@ -114,15 +114,24 @@ def progWrites {width : Nat} [NeZero width] :
        | some (n, h, _, _) => n :: progWrites h)
   | _ => []
 
-/-- turbo: `loopSetup` that refreshes only the live variables the body may
-write (`writes`); a loop-invariant variable keeps its SSA name, so the back
-edge needs no reconciling move for it. -/
+/-- turbo: a live variable whose SSA name `loopSetupW` keeps: the body cannot
+write it and no other live variable has the same SSA name. -/
+def loopKeep (writes allVarsLs : List Nat) (ssa : Spt Nat) (v : Nat) : Bool :=
+  !writes.contains v && (sptLookup v ssa).isSome &&
+    allVarsLs.all fun w => w == v || sptLookup w ssa != sptLookup v ssa
+
+/-- turbo: `loopSetup` that keeps the SSA name of a live variable the body
+cannot write (`writes` over-approximates the body's writes) when no other live
+variable has the same SSA name, so the entry map stays injective on the live
+variables; the back edge then needs no reconciling move for it.  Every other
+live variable is refreshed as in `loopSetup`. -/
 def loopSetupW {width : Nat} [NeZero width] (writes : List Nat)
     (names exitNames : Spt Unit) (ssa : Spt Nat)
     (na : Nat) : WordLangProgHOL (BitVec width) × Spt Nat × Nat :=
   let allVarsLs := (sptToAList (sptUnion names exitNames)).map Prod.fst
   let extendLs := allVarsLs.filter fun v => (sptLookup v ssa).isNone
-  let refreshLs := allVarsLs.filter fun v => (sptLookup v ssa).isSome && writes.contains v
+  let refreshLs := allVarsLs.filter fun v =>
+    (sptLookup v ssa).isSome && !loopKeep writes allVarsLs ssa v
   let (freshPosLs, ssaExt, naExt) := listNextVarRename extendLs ssa na
   let fakeProg := (freshPosLs.map fun r => fakeMove r).foldr .seq .skip
   let (refreshMov, ssaRefreshed, naRefreshed) :=

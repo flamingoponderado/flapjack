@@ -204,9 +204,11 @@ private theorem compileAfvOK {width : Nat} [NeZero width] :
         dsimp only at h
         split at h
         · simp [crepAssignedFreeVarsHOL] at h
-        · have h' := afv_nestedDecs_sub _ _ _ x h
-          rw [afv_nestedSeq, afv_stores] at h'
-          simp at h'
+        · split at h
+          · simp [crepAssignedFreeVarsHOL] at h
+          · have h' := afv_nestedDecs_sub _ _ _ x h
+            rw [afv_nestedSeq, afv_stores] at h'
+            simp at h'
       · simp [crepAssignedFreeVarsHOL] at h
   | .store32 a v, ctxt, x, h => by
       simp only [compileProgExactHOLW, compileStore32ExactHOLW] at h

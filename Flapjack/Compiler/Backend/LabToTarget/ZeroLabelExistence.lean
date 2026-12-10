@@ -25,11 +25,8 @@ private theorem memImageZero (labels : Set (Nat × Nat)) (k : Nat) :
 @[hol "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml" "zero_labs_acc_of_eq_zero_labs_of"
   (words_as_type_indexed_bitvec)]
 theorem zeroLabsAccOf_eq_zeroLabsOf {width : Nat} [NeZero width]
-    (l : AsmWithLab HolCmp (HolRegImm width) MlString) (acc : NumSet) :
-    sptDomain (zeroLabsAccOf l acc) = Prod.fst '' restrictZero (labsOf l) ∪ sptDomain acc := by
-  ext k
-  change sptDomain (zeroLabsAccOf l acc) k ↔
-    k ∈ Prod.fst '' restrictZero (labsOf l) ∨ sptDomain acc k
+    (l : AsmWithLab HolCmp (HolRegImm width) MlString) (acc : NumSet) (k : Nat) :
+    sptDomain (zeroLabsAccOf l acc) k ↔ k ∈ Prod.fst '' restrictZero (labsOf l) ∨ sptDomain acc k := by
   rw [memImageZero]
   cases l with
   | jump target | jumpCmp _ _ _ target | locValue _ target =>
@@ -44,12 +41,11 @@ theorem zeroLabsAccOf_eq_zeroLabsOf {width : Nat} [NeZero width]
 @[hol "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml" "line_get_zero_labs_acc_eq_line_get_zero_labels"
   (words_as_type_indexed_bitvec)]
 theorem lineGetZeroLabsAcc_eq_lineGetZeroLabels {width : Nat} [NeZero width]
-    (l : Line (AsmOrCbw (HolAsm width) HolMemop (HolAddr width)) (AsmWithLab HolCmp (HolRegImm width) MlString) (BitVec width)) (acc : NumSet) :
-    sptDomain (lineGetZeroLabsAcc l acc) = Prod.fst '' restrictZero (lineGetLabels l) ∪ sptDomain acc := by
+    (l : Line (AsmOrCbw (HolAsm width) HolMemop (HolAddr width)) (AsmWithLab HolCmp (HolRegImm width) MlString) (BitVec width)) (acc : NumSet) (k : Nat) :
+    sptDomain (lineGetZeroLabsAcc l acc) k ↔ k ∈ Prod.fst '' restrictZero (lineGetLabels l) ∨ sptDomain acc k := by
   cases l with
-  | labAsm instruction _ _ _ => exact zeroLabsAccOf_eq_zeroLabsOf instruction acc
+  | labAsm instruction _ _ _ => exact zeroLabsAccOf_eq_zeroLabsOf instruction acc k
   | label _ _ _ | asm _ _ _ =>
-    ext k
     change sptDomain acc k ↔ k ∈ Prod.fst '' restrictZero ∅ ∨ sptDomain acc k
     rw [memImageZero]
     simp
@@ -57,18 +53,16 @@ theorem lineGetZeroLabsAcc_eq_lineGetZeroLabels {width : Nat} [NeZero width]
 @[hol "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml" "sec_get_zero_labs_acc_eq_sec_get_zero_labels"
   (words_as_type_indexed_bitvec)]
 theorem secGetZeroLabsAcc_eq_secGetZeroLabels {width : Nat} [NeZero width]
-    (sec : Section (Line (AsmOrCbw (HolAsm width) HolMemop (HolAddr width)) (AsmWithLab HolCmp (HolRegImm width) MlString) (BitVec width))) (acc : NumSet) :
-    sptDomain (secGetZeroLabsAcc sec acc) = Prod.fst '' restrictZero (secGetLabels sec) ∪ sptDomain acc := by
+    (sec : Section (Line (AsmOrCbw (HolAsm width) HolMemop (HolAddr width)) (AsmWithLab HolCmp (HolRegImm width) MlString) (BitVec width))) (acc : NumSet) (k : Nat) :
+    sptDomain (secGetZeroLabsAcc sec acc) k ↔ k ∈ Prod.fst '' restrictZero (secGetLabels sec) ∨ sptDomain acc k := by
   rcases sec with ⟨id,lines⟩
   induction lines with
-  | nil => ext k
-           change sptDomain acc k ↔ k ∈ Prod.fst '' restrictZero (secGetLabels ⟨id,[]⟩) ∨ sptDomain acc k
+  | nil => change sptDomain acc k ↔ k ∈ Prod.fst '' restrictZero (secGetLabels ⟨id,[]⟩) ∨ sptDomain acc k
            rw [memImageZero]
            simp [secGetLabels]
   | cons line lines ih =>
-    change sptDomain (lineGetZeroLabsAcc line (secGetZeroLabsAcc ⟨id,lines⟩ acc)) = _
+    change sptDomain (lineGetZeroLabsAcc line (secGetZeroLabsAcc ⟨id,lines⟩ acc)) k ↔ _
     rw [lineGetZeroLabsAcc_eq_lineGetZeroLabels, ih]
-    ext k
     change (k ∈ Prod.fst '' restrictZero (lineGetLabels line) ∨
       k ∈ Prod.fst '' restrictZero (secGetLabels ⟨id,lines⟩) ∨ sptDomain acc k) ↔
       k ∈ Prod.fst '' restrictZero (secGetLabels ⟨id,line::lines⟩) ∨ sptDomain acc k
@@ -78,17 +72,15 @@ theorem secGetZeroLabsAcc_eq_secGetZeroLabels {width : Nat} [NeZero width]
 @[hol "cakeml/compiler/backend/proofs/lab_to_targetProofScript.sml" "get_zero_labs_acc_eq_get_zero_labels"
   (words_as_type_indexed_bitvec)]
 theorem getZeroLabsAcc_eq_getZeroLabels {width : Nat} [NeZero width]
-    (code : List (Section (Line (AsmOrCbw (HolAsm width) HolMemop (HolAddr width)) (AsmWithLab HolCmp (HolRegImm width) MlString) (BitVec width)))) (acc : NumSet) :
-    sptDomain (code.foldr secGetZeroLabsAcc acc) = Prod.fst '' restrictZero (getLabels code) ∪ sptDomain acc := by
+    (code : List (Section (Line (AsmOrCbw (HolAsm width) HolMemop (HolAddr width)) (AsmWithLab HolCmp (HolRegImm width) MlString) (BitVec width)))) (acc : NumSet) (k : Nat) :
+    sptDomain (code.foldr secGetZeroLabsAcc acc) k ↔ k ∈ Prod.fst '' restrictZero (getLabels code) ∨ sptDomain acc k := by
   induction code with
-  | nil => ext k
-           change sptDomain acc k ↔ k ∈ Prod.fst '' restrictZero (getLabels ([] : List _)) ∨ sptDomain acc k
+  | nil => change sptDomain acc k ↔ k ∈ Prod.fst '' restrictZero (getLabels ([] : List _)) ∨ sptDomain acc k
            rw [memImageZero]
            simp [getLabels]
   | cons sec code ih =>
-    change sptDomain (secGetZeroLabsAcc sec (code.foldr secGetZeroLabsAcc acc)) = _
+    change sptDomain (secGetZeroLabsAcc sec (code.foldr secGetZeroLabsAcc acc)) k ↔ _
     rw [secGetZeroLabsAcc_eq_secGetZeroLabels, ih]
-    ext k
     change (k ∈ Prod.fst '' restrictZero (secGetLabels sec) ∨
       k ∈ Prod.fst '' restrictZero (getLabels code) ∨ sptDomain acc k) ↔
       k ∈ Prod.fst '' restrictZero (getLabels (sec::code)) ∨ sptDomain acc k

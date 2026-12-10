@@ -128,7 +128,7 @@ theorem case_jumpReg (r : Nat) (s1 s2 : AsmState 64) (ms : X64State)
   have hnext : x64Next ms = { ms with pc := readReg ms r } :=
     x64Next_jumpReg ms s1.memDomain r hr hbmConf st.failed
   have hcode : allPcs (x64Target.config.encode (.jumpReg r)).length s1.pc 0 ⊆
-      s1.memDomain :=
+      {x | s1.memDomain x} :=
     bytesInMemory_allPcs _ s1.pc s1.mem s1.memDomain 0 st.bytes
   have hq : targetStateRel x64Target s2 (x64Next^[0 + 1] ms) := by
     show targetStateRel x64Target s2 (x64Next ms)

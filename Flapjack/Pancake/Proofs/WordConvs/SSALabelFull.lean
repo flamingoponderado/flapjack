@@ -77,7 +77,7 @@ private theorem ssaLabels {width : Nat} [NeZero width]
       split <;> rfl
     case loop =>
       rename_i names body exits bodyIH tree counter context
-      generalize setupEq : loopSetup (width := width) names exits tree counter = setupOut at *
+      generalize setupEq : loopSetupW (width := width) (progWrites body) names exits tree counter = setupOut at *
       rcases setupOut with ⟨setupProg, setupTree, setupNext⟩
       have setupLabels := loopSetup_noLabels (width := width) names exits tree counter
         setupProg setupTree setupNext setupEq

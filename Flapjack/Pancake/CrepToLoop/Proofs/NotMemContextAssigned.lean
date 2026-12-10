@@ -202,7 +202,7 @@ private theorem not_mem_context_assigned_aux :
       simp only [holAssignedVarsNestedSeqSplit, loopNestedSeqHOL, holLoopAssignedVars,
         List.mem_append, List.mem_cons, List.not_mem_nil, or_false, not_or, List.append_nil]
       refine ⟨⟨not_mem_assigned_mem_gt_comp_exps ctxt _ l args c vs t o n
-        ⟨hA, hmax, hne, by omega⟩, fun hm => ?_⟩, ?_, by omega⟩
+        ⟨hA, hmax, hne, by omega⟩, fun hm => ?_⟩, ?_⟩
       · rw [assigned_vars_nested_seq_assign _ _ (by simp [genTemps])] at hm
         have := mem_genTemps hm
         omega

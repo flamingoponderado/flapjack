@@ -115,7 +115,7 @@ theorem case_longDiv (r1 r2 r3 r4 r5 : Nat) (s1 s2 : AsmState 64) (ms : X64State
     rw [x64Enc_longDiv r1 r2 r3 r4 r5 hok] at h'
     exact h'
   have hcode : allPcs (x64Target.config.encode
-      (.inst (.arith (.longDiv r1 r2 r3 r4 r5)))).length s1.pc 0 ⊆ s1.memDomain :=
+      (.inst (.arith (.longDiv r1 r2 r3 r4 r5)))).length s1.pc 0 ⊆ {x | s1.memDomain x} :=
     bytesInMemory_allPcs _ s1.pc s1.mem s1.memDomain 0 st.bytes
   have hdomN := bytesInMemoryHOL_domain _ _ _ _ hbm
   have hdec : decode (fun k => ms.mem (ms.pc + BitVec.ofNat 64 k)) =
