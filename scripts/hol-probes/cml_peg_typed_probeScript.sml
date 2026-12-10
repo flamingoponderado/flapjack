@@ -37,3 +37,4 @@ val _ = emit "peg_EbaseParen_def_typed" cmlPEGTheory.peg_EbaseParen_def;
 val _ = emit "peg_StructName_def_typed" cmlPEGTheory.peg_StructName_def;
 val _ = emit "ptPapply0_def_typed" cmlPEGTheory.ptPapply0_def;
 val _ = emit "ptPapply_def_typed" cmlPEGTheory.ptPapply_def;
+val _ = emit "cmlPEG_def_typed" cmlPEGTheory.cmlPEG_def;

@@ -119,4 +119,286 @@ def ptPapply {α : Type} :
   | [_] => []
   | c :: rest => ptPapply0 (bindNT0 .nPConApp [c]) rest
 
+/-- Original `cmlPEG_def` (`cmlPEGScript.sml:211`): the CakeML grammar.  HOL's
+    `FEMPTY |++ [...]` is `HolFiniteMapExact.updateListEq` on the empty map,
+    `«…»` literals are `ofString`, HOL's `o` composition is a lambda, `FOLDL`
+    is `List.foldl`, `MAP` is `List.map` and `IS_SOME` is `Option.isSome`. -/
+@[hol "cakeml/compiler/parsing/cmlPEGScript.sml" "cmlPEG_def"]
+noncomputable def cmlPEG :
+    Peg Token Nonterminal (List (ParseTree Token Nonterminal Locs)) MlString where
+  anyEof := ofString "Didn't expect an EOF"
+  tokFalse := ofString "Failed to see expected token"
+  tokEof := ofString "Failed to see expected token; saw EOF instead"
+  notFail := ofString "Not combinator failed"
+  start := pnt .nTopLevelDecs
+  rules := HolFiniteMapExact.empty.updateListEq [
+    (mkNT .nV, pegV),
+    (mkNT .nTyvarN, pegfCml (.tok isTyvarT mktokLf) (bindNT .nTyvarN)),
+    (mkNT .nFQV, choicelCml [pegfCml (pnt .nV) (bindNT .nFQV), pegLongV]),
+    (mkNT .nEapp,
+      seqlCml [pnt .nEbase, .rpt (pnt .nEbase) List.flatten]
+        (fun l => match l with
+          | [] => []
+          | h :: t => [List.foldl (fun a b => mkNd (mkNT .nEapp) [a, b])
+              (mkNd (mkNT .nEapp) [h]) t])),
+    (mkNT .nElist1,
+      seqlCml [pnt .nE, tryCml (seqlCml [tokeq .commaT, pnt .nElist1] id)]
+        (bindNT .nElist1)),
+    (mkNT .nMultOps,
+      pegfCml (choicelCml (tokSymP (fun s => validMultSym (MlString.explode s)) ::
+          List.map tokeq [.starT, .alphaT (ofString "mod"), .alphaT (ofString "div")]))
+        (bindNT .nMultOps)),
+    (mkNT .nAddOps, pegfCml (tokSymP (fun s => validAddSym (MlString.explode s)))
+      (bindNT .nAddOps)),
+    (mkNT .nRelOps,
+      pegfCml (choicelCml [tokeq .equalsT,
+          tokSymP (fun s => validRelSym (MlString.explode s))]) (bindNT .nRelOps)),
+    (mkNT .nListOps, pegfCml (tokSymP (fun s => validListSym (MlString.explode s)))
+      (bindNT .nListOps)),
+    (mkNT .nCompOps,
+      pegfCml (choicelCml [tokeq (.symbolT (ofString ":=")),
+          tokeq (.alphaT (ofString "o"))]) (bindNT .nCompOps)),
+    (mkNT .nOpID,
+      choicelCml [
+        .tok (fun t => (destLongidT t).bind (fun p =>
+            if p.2 ≠ ofString "" then some () else none) = some ())
+          (fun t => bindNT .nOpID (mktokLf t)),
+        .tok (fun t => (destSymbolT t).bind (fun s =>
+            if s ≠ ofString "" then some () else none) = some ())
+          (fun t => bindNT .nOpID (mktokLf t)),
+        .tok (fun t => (destAlphaT t).bind (fun s =>
+            if s ≠ ofString "" then some () else none) = some ())
+          (fun t => bindNT .nOpID (mktokLf t)),
+        pegfCml (tokeq .starT) (bindNT .nOpID),
+        pegfCml (tokeq .equalsT) (bindNT .nOpID)]),
+    (mkNT .nEliteral,
+      choicelCml [
+        .tok isInt (fun t => bindNT .nEliteral (mktokLf t)),
+        .tok isString (fun t => bindNT .nEliteral (mktokLf t)),
+        .tok isCharT (fun t => bindNT .nEliteral (mktokLf t)),
+        .tok isWordT (fun t => bindNT .nEliteral (mktokLf t)),
+        .tok (fun t => (destFFIT t).isSome) (fun t => bindNT .nEliteral (mktokLf t))]),
+    (mkNT .nEbase,
+      choicelCml [
+        pegfCml (pnt .nEliteral) (bindNT .nEbase),
+        seqlCml [tokeq .lparT, tokeq .rparT] (bindNT .nEbase),
+        pegEbaseParen,
+        seqlCml [tokeq .lbrackT, tryCml (pnt .nElist1), tokeq .rbrackT]
+          (bindNT .nEbase),
+        seqlCml [tokeq .letT, pnt .nLetDecs, tokeq .inT, pnt .nEseq, tokeq .endT]
+          (bindNT .nEbase),
+        pegfCml (pnt .nFQV) (bindNT .nEbase),
+        pegfCml (pnt .nConstructorName) (bindNT .nEbase),
+        seqlCml [tokeq .opT, pnt .nOpID] (bindNT .nEbase)]),
+    (mkNT .nEseq,
+      seqlCml [pnt .nE, tryCml (seqlCml [tokeq .semicolonT, pnt .nEseq] id)]
+        (bindNT .nEseq)),
+    (mkNT .nEmult, pegLinfix (mkNT .nEmult) (pnt .nEapp) (pnt .nMultOps)),
+    (mkNT .nEadd, pegLinfix (mkNT .nEadd) (pnt .nEmult) (pnt .nAddOps)),
+    (mkNT .nElistop,
+      seqlCml [pnt .nEadd, tryCml (seqlCml [pnt .nListOps, pnt .nElistop] id)]
+        (bindNT .nElistop)),
+    (mkNT .nErel, pegLinfix (mkNT .nErel) (pnt .nElistop) (pnt .nRelOps)),
+    (mkNT .nEcomp, pegLinfix (mkNT .nEcomp) (pnt .nErel) (pnt .nCompOps)),
+    (mkNT .nEbefore,
+      pegLinfix (mkNT .nEbefore) (pnt .nEcomp) (tokeq (.alphaT (ofString "before")))),
+    (mkNT .nEtyped,
+      seqlCml [pnt .nEbefore, tryCml (seqlCml [tokeq .colonT, pnt .nType] id)]
+        (bindNT .nEtyped)),
+    (mkNT .nElogicAND,
+      pegLinfix (mkNT .nElogicAND) (pnt .nEtyped) (tokeq .andalsoT)),
+    (mkNT .nElogicOR,
+      pegLinfix (mkNT .nElogicOR) (pnt .nElogicAND) (tokeq .orelseT)),
+    (mkNT .nEhandle,
+      seqlCml [pnt .nElogicOR, tryCml (seqlCml [tokeq .handleT, pnt .nPEs] id)]
+        (bindNT .nEhandle)),
+    (mkNT .nE,
+      choicelCml [
+        seqlCml [tokeq .raiseT, pnt .nE] (bindNT .nE),
+        pegfCml (pnt .nEhandle) (bindNT .nE),
+        seqlCml [tokeq .ifT, pnt .nE, tokeq .thenT, pnt .nE, tokeq .elseT, pnt .nE]
+          (bindNT .nE),
+        seqlCml [tokeq .fnT, pnt .nPattern, tokeq .darrowT, pnt .nE] (bindNT .nE),
+        seqlCml [tokeq .caseT, pnt .nE, tokeq .ofT, pnt .nPEs] (bindNT .nE)]),
+    (mkNT .nPEs, seqlCml [pnt .nPattern, tokeq .darrowT, pnt .nPE] (bindNT .nPEs)),
+    (mkNT .nPE,
+      choicelCml [
+        seqlCml [tokeq .ifT, pnt .nE, tokeq .thenT, pnt .nE, tokeq .elseT, pnt .nPE]
+          (bindNT .nPE),
+        seqlCml [tokeq .caseT, pnt .nE, tokeq .ofT, pnt .nPEs] (bindNT .nPE),
+        seqlCml [tokeq .fnT, pnt .nPattern, tokeq .darrowT, pnt .nE] (bindNT .nPE),
+        seqlCml [tokeq .raiseT, pnt .nPE] (bindNT .nPE),
+        seqlCml [pnt .nElogicOR, pnt .nPEsfx] (bindNT .nPE)]),
+    (mkNT .nPEsfx,
+      choicelCml [
+        seqlCml [tokeq .handleT, pnt .nPEs] (bindNT .nPEsfx),
+        seqlCml [tokeq .barT, pnt .nPEs] (bindNT .nPEsfx),
+        pegfCml (.empty []) (bindNT .nPEsfx)]),
+    (mkNT .nAndFDecls,
+      pegLinfix (mkNT .nAndFDecls) (pnt .nFDecl) (tokeq .andT)),
+    (mkNT .nFDecl,
+      seqlCml [pnt .nV, pnt .nPbaseList1, tokeq .equalsT, pnt .nE]
+        (bindNT .nFDecl)),
+    (mkNT .nPbaseList1,
+      seqlCml [pnt .nPbase, tryCml (pnt .nPbaseList1)] (bindNT .nPbaseList1)),
+    (mkNT .nType,
+      seqlCml [pnt .nPType, tryCml (seqlCml [tokeq .arrowT, pnt .nType] id)]
+        (bindNT .nType)),
+    (mkNT .nDType,
+      seqlCml [pnt .nTbase, .rpt (pnt .nTyOp) List.flatten]
+        (fun subs => match subs with
+          | [] => []
+          | h :: t => [List.foldl (fun a b => mkNd (mkNT .nDType) [a, b])
+              (mkNd (mkNT .nDType) [h]) t])),
+    (mkNT .nTbase,
+      choicelCml [
+        seqlCml [tokeq .lparT, pnt .nType, tokeq .rparT] (bindNT .nTbase),
+        seqlCml [tokeq .lparT, pnt .nTypeList2, tokeq .rparT, pnt .nTyOp]
+          (bindNT .nTbase),
+        .tok isTyvarT (fun t => bindNT .nTbase (mktokLf t)),
+        pegfCml (pnt .nTyOp) (bindNT .nTbase)]),
+    (mkNT .nPTbase,
+      choicelCml [
+        seqlCml [tokeq .lparT, pnt .nType, tokeq .rparT] (bindNT .nPTbase),
+        .tok isTyvarT (fun t => bindNT .nPTbase (mktokLf t)),
+        pegfCml (pnt .nTyOp) (bindNT .nPTbase)]),
+    (mkNT .nTypeList2,
+      seqlCml [pnt .nType, tokeq .commaT, pnt .nTypeList1] (bindNT .nTypeList2)),
+    (mkNT .nTypeList1,
+      seqlCml [pnt .nType, tryCml (seqlCml [tokeq .commaT, pnt .nTypeList1] id)]
+        (bindNT .nTypeList1)),
+    (mkNT .nTbaseList,
+      pegfCml (tryCml (seqlCml [pnt .nPTbase, pnt .nTbaseList] id))
+        (bindNT .nTbaseList)),
+    (mkNT .nTyOp,
+      pegfCml (choicelCml [pnt .nUQTyOp, .tok isLongidT mktokLf]) (bindNT .nTyOp)),
+    (mkNT .nUQTyOp, pegfCml (.tok isAlphaSym mktokLf) (bindNT .nUQTyOp)),
+    (mkNT .nPType,
+      seqlCml [pnt .nDType, tryCml (seqlCml [tokeq .starT, pnt .nPType] id)]
+        (bindNT .nPType)),
+    (mkNT .nTypeName,
+      choicelCml [
+        pegfCml (pnt .nUQTyOp) (bindNT .nTypeName),
+        seqlCml [tokeq .lparT, pnt .nTyVarList, tokeq .rparT, pnt .nUQTyOp]
+          (bindNT .nTypeName),
+        seqlCml [.tok isTyvarT mktokLf, pnt .nUQTyOp] (bindNT .nTypeName)]),
+    (mkNT .nTyVarList,
+      pegLinfix (mkNT .nTyVarList) (pnt .nTyvarN) (tokeq .commaT)),
+    (mkNT .nTypeDec, pegTypeDec),
+    (mkNT .nDtypeDecl,
+      seqlCml [pnt .nTypeName, tokeq .equalsT,
+          pegLinfix (mkNT .nDtypeCons) (pnt .nDconstructor) (tokeq .barT)]
+        (bindNT .nDtypeDecl)),
+    (mkNT .nDconstructor,
+      seqlCml [pnt .nUQConstructorName, pnt .nTbaseList] (bindNT .nDconstructor)),
+    (mkNT .nUQConstructorName, pegUQConstructorName),
+    (mkNT .nConstructorName,
+      choicelCml [
+        pegfCml (pnt .nUQConstructorName) (bindNT .nConstructorName),
+        .tok (fun t => (destLongidT t).bind (fun p =>
+            if p.2 ≠ ofString "" ∧ isAlphaChar (strsub p.2 0) ∧
+              isUpperChar (strsub p.2 0) then some () else none) = some ())
+          (fun t => bindNT .nConstructorName (mktokLf t))]),
+    (mkNT .nPbase,
+      pegfCml
+        (choicelCml [pnt .nV, pnt .nConstructorName, .tok isInt mktokLf,
+            .tok isString mktokLf, .tok isCharT mktokLf, pnt .nPtuple,
+            tokeq .underbarT,
+            seqlCml [tokeq .lbrackT, tryCml (pnt .nPatternList), tokeq .rbrackT] id,
+            seqlCml [tokeq .opT, pnt .nOpID] id])
+        (bindNT .nPbase)),
+    (mkNT .nPapp,
+      choicelCml [
+        seqlCml [pnt .nConstructorName, .rpt (pnt .nPbase) List.flatten]
+          (fun pts => if pts.length = 1 then bindNT .nPapp (bindNT .nPbase pts)
+            else match pts with
+              | [] => []
+              | [_] => []
+              | _ => ptPapply pts),
+        pegfCml (pnt .nPbase) (bindNT .nPapp)]),
+    (mkNT .nPcons,
+      seqlCml [pnt .nPapp,
+          tryCml (seqlCml [tokeq (.symbolT (ofString "::")), pnt .nPcons] id)]
+        (bindNT .nPcons)),
+    (mkNT .nPas,
+      seqlCml [tryCml (seqlCml [pnt .nV, tokeq .asT] id), pnt .nPcons]
+        (bindNT .nPas)),
+    (mkNT .nPattern,
+      seqlCml [pnt .nPas, tryCml (seqlCml [tokeq .colonT, pnt .nType] id)]
+        (bindNT .nPattern)),
+    (mkNT .nPatternList,
+      seqlCml [pnt .nPattern,
+          tryCml (seqlCml [tokeq .commaT, pnt .nPatternList] id)]
+        (bindNT .nPatternList)),
+    (mkNT .nPtuple,
+      choicelCml [
+        seqlCml [tokeq .lparT, tokeq .rparT] (bindNT .nPtuple),
+        seqlCml [tokeq .lparT, pnt .nPatternList, tokeq .rparT] (bindNT .nPtuple)]),
+    (mkNT .nLetDec,
+      choicelCml [
+        seqlCml [tokeq .valT, pnt .nPattern, tokeq .equalsT, pnt .nE]
+          (bindNT .nLetDec),
+        seqlCml [tokeq .funT, pnt .nAndFDecls] (bindNT .nLetDec)]),
+    (mkNT .nLetDecs,
+      choicelCml [
+        seqlCml [pnt .nLetDec, pnt .nLetDecs] (bindNT .nLetDecs),
+        seqlCml [tokeq .semicolonT, pnt .nLetDecs] (bindNT .nLetDecs),
+        pegfCml (.empty []) (bindNT .nLetDecs)]),
+    (mkNT .nDecl,
+      choicelCml [
+        seqlCml [tokeq .valT, pnt .nPattern, tokeq .equalsT, pnt .nE] (bindNT .nDecl),
+        seqlCml [tokeq .funT, pnt .nAndFDecls] (bindNT .nDecl),
+        seqlCml [tokeq .exceptionT, pnt .nDconstructor] (bindNT .nDecl),
+        seqlCml [tokeq .localT, pnt .nDecls, tokeq .inT, pnt .nDecls, tokeq .endT]
+          (bindNT .nDecl),
+        seqlCml [pnt .nTypeDec] (bindNT .nDecl),
+        seqlCml [pnt .nTypeAbbrevDec] (bindNT .nDecl),
+        seqlCml [pnt .nStructure] (bindNT .nDecl)]),
+    (mkNT .nTypeAbbrevDec,
+      seqlCml [tokeq .typeT, pnt .nTypeName, tokeq .equalsT, pnt .nType]
+        (bindNT .nTypeAbbrevDec)),
+    (mkNT .nDecls,
+      choicelCml [
+        seqlCml [pnt .nDecl, pnt .nDecls] (bindNT .nDecls),
+        seqlCml [tokeq .semicolonT, pnt .nDecls] (bindNT .nDecls),
+        pegfCml (.empty []) (bindNT .nDecls)]),
+    (mkNT .nOptTypEqn,
+      choicelCml [
+        seqlCml [tokeq .equalsT, pnt .nType] (bindNT .nOptTypEqn),
+        pegfCml (.empty []) (bindNT .nOptTypEqn)]),
+    (mkNT .nSpecLine,
+      choicelCml [
+        seqlCml [tokeq .valT, pnt .nV, tokeq .colonT, pnt .nType] (bindNT .nSpecLine),
+        seqlCml [tokeq .typeT, pnt .nTypeName, pnt .nOptTypEqn] (bindNT .nSpecLine),
+        seqlCml [tokeq .exceptionT, pnt .nDconstructor] (bindNT .nSpecLine),
+        pegfCml (pnt .nTypeDec) (bindNT .nSpecLine)]),
+    (mkNT .nSpecLineList,
+      choicelCml [
+        seqlCml [pnt .nSpecLine, pnt .nSpecLineList] (bindNT .nSpecLineList),
+        seqlCml [tokeq .semicolonT, pnt .nSpecLineList] (bindNT .nSpecLineList),
+        pegfCml (.empty []) (bindNT .nSpecLineList)]),
+    (mkNT .nSignatureValue,
+      seqlCml [tokeq .sigT, pnt .nSpecLineList, tokeq .endT]
+        (bindNT .nSignatureValue)),
+    (mkNT .nOptionalSignatureAscription,
+      pegfCml (tryCml (seqlCml [tokeq .sealT, pnt .nSignatureValue] id))
+        (bindNT .nOptionalSignatureAscription)),
+    (mkNT .nStructName, pegStructName),
+    (mkNT .nStructure,
+      seqlCml [tokeq .structureT, pnt .nStructName, pnt .nOptionalSignatureAscription,
+          tokeq .equalsT, tokeq .structT, pnt .nDecls, tokeq .endT]
+        (bindNT .nStructure)),
+    (mkNT .nTopLevelDecs,
+      choicelCml [
+        seqlCml [pnt .nE, tokeq .semicolonT, pnt .nTopLevelDecs]
+          (bindNT .nTopLevelDecs),
+        seqlCml [pnt .nDecl, pnt .nNonETopLevelDecs] (bindNT .nTopLevelDecs),
+        seqlCml [tokeq .semicolonT, pnt .nTopLevelDecs] (bindNT .nTopLevelDecs),
+        pegfCml (.empty []) (bindNT .nTopLevelDecs)]),
+    (mkNT .nNonETopLevelDecs,
+      choicelCml [
+        seqlCml [pnt .nDecl, pnt .nNonETopLevelDecs] (bindNT .nNonETopLevelDecs),
+        seqlCml [tokeq .semicolonT, pnt .nTopLevelDecs] (bindNT .nNonETopLevelDecs),
+        pegfCml (.empty []) (bindNT .nNonETopLevelDecs)])]
+
 end Flapjack.CakeParser
