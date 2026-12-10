@@ -49,3 +49,10 @@ val _ = emit "ignoreL_def_typed" pegTheory.ignoreL_def;
 val _ = emit "ignoreR_def_typed" pegTheory.ignoreR_def;
 val _ = emit "choicel_def_typed" pegTheory.choicel_def;
 val _ = emit "checkAhead_def_typed" pegTheory.checkAhead_def;
+
+val _ = emit "subexprs_def_typed" pegTheory.subexprs_def;
+val _ = emit "Gexprs_def_typed" pegTheory.Gexprs_def;
+val _ = emit "wfG_def_typed" pegTheory.wfG_def;
+val _ = emit "subexprs_included_typed" pegTheory.subexprs_included;
+val _ = emit "start_IN_Gexprs_typed" pegTheory.start_IN_Gexprs;
+val _ = emit "IN_subexprs_TRANS_typed" pegTheory.IN_subexprs_TRANS;

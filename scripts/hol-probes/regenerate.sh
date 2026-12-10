@@ -13753,5 +13753,7 @@ run_probe peg_base_typed_probeScript.sml peg_base_typed_probe.out \
   resultmap_def_typed MAXerr_def_typed optmax_def_typed sloc_def_typed \
   resultmap_EQ_Success_typed resultmap_EQ_Failure_typed resultmap_I_typed \
   sloc_thm_typed peg_eval_typed peg_eval_list_typed peg0_typed peggt0_typed pegfail_typed wfpeg_typed pegf_def_typed ignoreL_def_typed ignoreR_def_typed choicel_def_typed checkAhead_def_typed \
+  subexprs_def_typed Gexprs_def_typed wfG_def_typed \
+  subexprs_included_typed start_IN_Gexprs_typed IN_subexprs_TRANS_typed \
   "$hol_dir/examples/formal-languages/context-free/pegScript.sml" \
   "$hol_dir/examples/formal-languages/context-free"

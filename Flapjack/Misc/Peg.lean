@@ -30,6 +30,14 @@ inductive PegSym (α β γ ε : Type) where
   | not (e : PegSym α β γ ε) (c : γ) : PegSym α β γ ε
   | error (e : ε) : PegSym α β γ ε
 
+/-- `PegSym` is inhabited whenever its semantic-value carrier is: HOL types are
+    always inhabited, and the `empty` constructor carries exactly one value.
+    This is the instance that `holFrange` needs when the range of a grammar's
+    rules map is taken. -/
+noncomputable instance instNonemptyPegSym {α β γ ε : Type} [Nonempty γ] :
+    Nonempty (PegSym α β γ ε) :=
+  ⟨.empty (Classical.choice ‹Nonempty γ›)⟩
+
 /-- Original `peg` (`pegScript.sml:26-32`): the grammar record, with the rules
     map keyed by `'b inf` (i.e. `Sum β Nat`) and carrying the PEG expressions.
     HOL's record fields are kept in order. -/
