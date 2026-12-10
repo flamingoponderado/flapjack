@@ -13804,7 +13804,7 @@ run_probe peg_sound_typed_probeScript.sml peg_sound_typed_probe.out \
   peg_eval_LetDec_wrongtok_typed peg_eval_nUQConstructor_wrongtok_typed \
   peg_eval_nConstructor_wrongtok_typed peg_eval_nV_wrongtok_typed \
   peg_eval_nFQV_wrongtok_typed peg_eval_nTyOp_wrongtok_typed \
-  peg_eval_seql_CONS_typed \
+  peg_eval_seql_CONS_typed ptree_head_NT_mkNd_typed \
   "$cake_dir/compiler/parsing/proofs/pegSoundScript.sml" \
   "$cake_dir/compiler/parsing/proofs"
 

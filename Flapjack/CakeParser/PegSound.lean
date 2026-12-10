@@ -3,6 +3,7 @@ module
 public import Flapjack.CakeParser.PegCml
 public import Flapjack.Misc.PegLaws
 public import Flapjack.Misc.GrammarTheory
+public import Flapjack.CakeParser.CmlGrammar
 
 @[expose] public section
 
@@ -311,4 +312,41 @@ theorem not_peg0_LENGTH_decreases {α β γ ε : Type} (G : Peg α β γ ε)
   · exact absurd ((lemma4_1a G).1.1 i0 s r eo h) h0
   · exact hlt
 
+/-- Original `ptree_head_NT_mkNd` (`pegSoundScript.sml:275`): a valid tree whose
+    head is the nonterminal `n` is a `mkNd` node at `n`. HOL keeps the unused
+    `real_fringe pt = MAP (TK ## I) pf` premise, which this port retains; `TK ## I`
+    is `Prod.map Symbol.tok id` and `NN n` is `.nt (mkNT n)`. -/
+@[hol "cakeml/compiler/parsing/proofs/pegSoundScript.sml" "ptree_head_NT_mkNd"]
+theorem treeHead_nt_mkNode (pt : Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs)
+    (n : Nonterminal) (pf : List (Token × Locs))
+    (h : Flapjack.Misc.Grammar.treeHead pt = .nt (mkNT n) ∧
+      Flapjack.Misc.Grammar.validLptree cmlG pt ∧
+      Flapjack.Misc.Grammar.realFringe pt = pf.map (Prod.map .tok id)) :
+    ∃ subs, pt = mkNd (mkNT n) subs := by
+  obtain ⟨hhead, hlocs, hfringe⟩ := h
+  cases pt with
+  | leaf p =>
+    obtain ⟨sym, loc⟩ := p
+    cases sym with
+    | tok tk => simp [Flapjack.Misc.Grammar.treeHead] at hhead
+    | nt aux =>
+      have hlen : pf.length = 1 := by
+        have hl := congrArg List.length hfringe
+        simpa [Flapjack.Misc.Grammar.realFringe] using hl.symm
+      obtain ⟨q, hq⟩ : ∃ q, pf = [q] := by
+        cases pf with
+        | nil => simp at hlen
+        | cons a as =>
+          cases as with
+          | nil => exact ⟨a, rfl⟩
+          | cons b bs => simp at hlen
+      rw [hq] at hfringe
+      simp [Flapjack.Misc.Grammar.realFringe, Prod.map] at hfringe
+  | node p subs =>
+    obtain ⟨n', l⟩ := p
+    simp only [Flapjack.Misc.Grammar.validLptree, Flapjack.Misc.Grammar.validLocs] at hlocs
+    obtain ⟨hl, -⟩ := hlocs.1
+    have hn : n' = mkNT n := by
+      simpa [Flapjack.Misc.Grammar.treeHead] using hhead
+    exact ⟨subs, by simp [mkNd, hn, hl]⟩
 end Flapjack.CakeParser
