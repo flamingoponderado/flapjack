@@ -5,3 +5,7 @@ firstSet_nLetDec_typed=firstSet cmlG [(NN nLetDec :(token, MMLnonT) symbol)] = {
 firstSet_nDecl_typed=firstSet cmlG [(NN nDecl :(token, MMLnonT) symbol)] = {ValT; FunT; DatatypeT; ExceptionT; TypeT; LocalT; StructureT}
 firstSet_nUQTyOp_typed=firstSet cmlG ((NN nUQTyOp :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = {AlphaT s | T} ∪ {SymbolT s | T}
 firstSet_nTyOp_typed=firstSet cmlG ((NN nTyOp :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = {AlphaT s | T} ∪ {SymbolT s | T} ∪ {LongidT s1 s2 | T}
+firstSet_nLetDecs_typed=firstSet cmlG [(NN nLetDecs :(token, MMLnonT) symbol)] = {ValT; FunT; SemicolonT}
+firstSet_nSpecLine_typed=firstSet cmlG [(NN nSpecLine :(token, MMLnonT) symbol)] = {ValT; DatatypeT; TypeT; ExceptionT}
+firstSet_nSpecLineList_typed=firstSet cmlG [(NN nSpecLineList :(token, MMLnonT) symbol)] = {ValT; DatatypeT; TypeT; SemicolonT; ExceptionT}
+firstSet_nCompOps_typed=firstSet cmlG ((NN nCompOps :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = {AlphaT «o»; SymbolT «:=»}

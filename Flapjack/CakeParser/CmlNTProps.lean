@@ -320,4 +320,269 @@ theorem firstSet_nTyOp (rest : List (Symbol Token Nonterminal)) :
       rw [firstSet_TOK, Set.mem_singleton_iff]
       exact hq.symm
 
+/-- A non-nullable nonterminal contributes only its own first set. -/
+private theorem firstSet_nt_cons_of_not_nullable {N : Nonterminal}
+    (rest : List (Symbol Token Nonterminal))
+    (h : ¬ nullable cmlG [Symbol.nt (mkNT N)]) :
+    firstSet cmlG (Symbol.nt (mkNT N) :: rest) = firstSet cmlG [Symbol.nt (mkNT N)] := by
+  rw [mkNT]
+  rw [firstSet_NT (rest := rest)]
+  rw [firstSet_NT (rest := [])]
+  simp only [if_neg h, Set.union_empty]
+
+/-- `nTypeDec` starts with `datatype`, so it is never nullable. -/
+private theorem not_nullable_TypeDec : ¬ nullable cmlG [Symbol.nt (mkNT .nTypeDec)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_TypeDec, Option.some.injEq] at hlook
+  have hmem' : r = [Symbol.tok .datatypeT, Symbol.nt (mkNT .nDtypeDecls)] := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  subst hmem'
+  exact nullable_CONS_TOK cmlG .datatypeT [Symbol.nt (mkNT .nDtypeDecls)] hr
+
+/-- `nLetDec` starts with `val` or `fun`, so it is never nullable. -/
+private theorem not_nullable_LetDec : ¬ nullable cmlG [Symbol.nt (mkNT .nLetDec)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_LetDec, Option.some.injEq] at hlook
+  have hmem' : r = [Symbol.tok .valT, Symbol.nt (mkNT .nPattern), Symbol.tok .equalsT,
+      Symbol.nt (mkNT .nE)] ∨
+      r = [Symbol.tok .funT, Symbol.nt (mkNT .nAndFDecls)] := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  rcases hmem' with rfl | rfl
+  · exact nullable_CONS_TOK cmlG .valT
+      [Symbol.nt (mkNT .nPattern), Symbol.tok .equalsT, Symbol.nt (mkNT .nE)] hr
+  · exact nullable_CONS_TOK cmlG .funT [Symbol.nt (mkNT .nAndFDecls)] hr
+
+/-- The `cmlG` rule of `nLetDecs`. -/
+private theorem cmlG_lookup_LetDecs :
+    cmlG.rules.lookup (mkNT .nLetDecs) = some (fun r =>
+      r = [Symbol.nt (mkNT .nLetDec), Symbol.nt (mkNT .nLetDecs)] ∨
+      r = [Symbol.tok .semicolonT, Symbol.nt (mkNT .nLetDecs)] ∨
+      r = []) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- Original `firstSet_nLetDecs` (`cmlNTPropsScript.sml:68`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nLetDecs"]
+theorem firstSet_nLetDecs :
+    firstSet cmlG [Symbol.nt (mkNT .nLetDecs)] = {.valT, .funT, .semicolonT} := by
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, cmlG_lookup_LetDecs⟩, cmlG_lookup_LetDecs]
+  have hnull : (if nullable cmlG [Symbol.nt (mkNT .nLetDecs)] then firstSet cmlG [] else ∅)
+      = (∅ : Set Token) := by
+    split
+    · rw [firstSet_NIL]
+    · rfl
+  rw [hnull, Set.union_empty]
+  ext tk
+  simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
+    Set.mem_insert_iff, Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨i, hi, ht⟩
+    rcases hi with rfl | rfl | rfl
+    · rw [firstSet_nt_cons_of_not_nullable _ not_nullable_LetDec, firstSet_nLetDec] at ht
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht
+      tauto
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      tauto
+    · rw [firstSet_NIL] at ht
+      simp at ht
+  · intro h
+    rcases h with h | h | h
+    · refine ⟨_, Or.inl rfl, ?_⟩
+      rw [firstSet_nt_cons_of_not_nullable _ not_nullable_LetDec, firstSet_nLetDec]
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+      tauto
+    · refine ⟨_, Or.inl rfl, ?_⟩
+      rw [firstSet_nt_cons_of_not_nullable _ not_nullable_LetDec, firstSet_nLetDec]
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+      tauto
+    · refine ⟨_, Or.inr (Or.inl rfl), ?_⟩
+      rw [firstSet_TOK, Set.mem_singleton_iff]
+      exact h
+
+/-- The `cmlG` rule of `nSpecLine`. -/
+private theorem cmlG_lookup_SpecLine :
+    cmlG.rules.lookup (mkNT .nSpecLine) = some (fun r =>
+      r = [Symbol.tok .valT, Symbol.nt (mkNT .nV), Symbol.tok .colonT,
+        Symbol.nt (mkNT .nType)] ∨
+      r = [Symbol.tok .typeT, Symbol.nt (mkNT .nTypeName), Symbol.nt (mkNT .nOptTypEqn)] ∨
+      r = [Symbol.tok .exceptionT, Symbol.nt (mkNT .nDconstructor)] ∨
+      r = [Symbol.nt (mkNT .nTypeDec)]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nSpecLine` is never nullable: its first three productions start with a
+    token and its fourth is the non-nullable `nTypeDec`. -/
+private theorem not_nullable_SpecLine : ¬ nullable cmlG [Symbol.nt (mkNT .nSpecLine)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_SpecLine, Option.some.injEq] at hlook
+  have hmem' : r = [Symbol.tok .valT, Symbol.nt (mkNT .nV), Symbol.tok .colonT,
+      Symbol.nt (mkNT .nType)] ∨
+      r = [Symbol.tok .typeT, Symbol.nt (mkNT .nTypeName), Symbol.nt (mkNT .nOptTypEqn)] ∨
+      r = [Symbol.tok .exceptionT, Symbol.nt (mkNT .nDconstructor)] ∨
+      r = [Symbol.nt (mkNT .nTypeDec)] := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  rcases hmem' with rfl | rfl | rfl | rfl
+  · exact nullable_CONS_TOK cmlG .valT _ hr
+  · exact nullable_CONS_TOK cmlG .typeT _ hr
+  · exact nullable_CONS_TOK cmlG .exceptionT _ hr
+  · exact not_nullable_TypeDec hr
+
+/-- Original `firstSet_nSpecLine` (`cmlNTPropsScript.sml:162`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nSpecLine"]
+theorem firstSet_nSpecLine :
+    firstSet cmlG [Symbol.nt (mkNT .nSpecLine)] =
+      {.valT, .datatypeT, .typeT, .exceptionT} := by
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, cmlG_lookup_SpecLine⟩, cmlG_lookup_SpecLine]
+  have hnull : (if nullable cmlG [Symbol.nt (mkNT .nSpecLine)] then firstSet cmlG [] else ∅)
+      = (∅ : Set Token) := by
+    split
+    · rw [firstSet_NIL]
+    · rfl
+  rw [hnull, Set.union_empty]
+  ext tk
+  simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
+    Set.mem_insert_iff, Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨i, hi, ht⟩
+    rcases hi with rfl | rfl | rfl | rfl
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      tauto
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      tauto
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      tauto
+    · rw [firstSet_nTypeDec, Set.mem_singleton_iff] at ht
+      tauto
+  · intro h
+    rcases h with h | h | h | h
+    · refine ⟨_, Or.inl rfl, ?_⟩
+      rw [firstSet_TOK, Set.mem_singleton_iff]
+      exact h
+    · refine ⟨_, Or.inr (Or.inr (Or.inr rfl)), ?_⟩
+      rw [firstSet_nTypeDec, Set.mem_singleton_iff]
+      exact h
+    · refine ⟨_, Or.inr (Or.inl rfl), ?_⟩
+      rw [firstSet_TOK, Set.mem_singleton_iff]
+      exact h
+    · refine ⟨_, Or.inr (Or.inr (Or.inl rfl)), ?_⟩
+      rw [firstSet_TOK, Set.mem_singleton_iff]
+      exact h
+
+/-- The `cmlG` rule of `nSpecLineList`. -/
+private theorem cmlG_lookup_SpecLineList :
+    cmlG.rules.lookup (mkNT .nSpecLineList) = some (fun r =>
+      r = [Symbol.nt (mkNT .nSpecLine), Symbol.nt (mkNT .nSpecLineList)] ∨
+      r = [Symbol.tok .semicolonT, Symbol.nt (mkNT .nSpecLineList)] ∨
+      r = []) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- Original `firstSet_nSpecLineList` (`cmlNTPropsScript.sml:169`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nSpecLineList"]
+theorem firstSet_nSpecLineList :
+    firstSet cmlG [Symbol.nt (mkNT .nSpecLineList)] =
+      {.valT, .datatypeT, .typeT, .semicolonT, .exceptionT} := by
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, cmlG_lookup_SpecLineList⟩, cmlG_lookup_SpecLineList]
+  have hnull : (if nullable cmlG [Symbol.nt (mkNT .nSpecLineList)] then firstSet cmlG [] else ∅)
+      = (∅ : Set Token) := by
+    split
+    · rw [firstSet_NIL]
+    · rfl
+  rw [hnull, Set.union_empty]
+  ext tk
+  simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
+    Set.mem_insert_iff, Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨i, hi, ht⟩
+    rcases hi with rfl | rfl | rfl
+    · rw [firstSet_nt_cons_of_not_nullable _ not_nullable_SpecLine, firstSet_nSpecLine] at ht
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht
+      tauto
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      tauto
+    · rw [firstSet_NIL] at ht
+      simp at ht
+  · intro h
+    rcases h with h | h | h | h | h
+    · refine ⟨_, Or.inl rfl, ?_⟩
+      rw [firstSet_nt_cons_of_not_nullable _ not_nullable_SpecLine, firstSet_nSpecLine]
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+      tauto
+    · refine ⟨_, Or.inl rfl, ?_⟩
+      rw [firstSet_nt_cons_of_not_nullable _ not_nullable_SpecLine, firstSet_nSpecLine]
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+      tauto
+    · refine ⟨_, Or.inl rfl, ?_⟩
+      rw [firstSet_nt_cons_of_not_nullable _ not_nullable_SpecLine, firstSet_nSpecLine]
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+      tauto
+    · refine ⟨_, Or.inr (Or.inl rfl), ?_⟩
+      rw [firstSet_TOK, Set.mem_singleton_iff]
+      exact h
+    · refine ⟨_, Or.inl rfl, ?_⟩
+      rw [firstSet_nt_cons_of_not_nullable _ not_nullable_SpecLine, firstSet_nSpecLine]
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+      tauto
+
+/-- The `cmlG` rule of `nCompOps`. -/
+private theorem cmlG_lookup_CompOps :
+    cmlG.rules.lookup (mkNT .nCompOps) = some (fun r =>
+      r = [Symbol.tok (.alphaT (ofString "o"))] ∨
+      r = [Symbol.tok (.symbolT (ofString ":="))]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nCompOps` has only single-token productions, so it is never nullable. -/
+private theorem not_nullable_CompOps : ¬ nullable cmlG [Symbol.nt (mkNT .nCompOps)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_CompOps, Option.some.injEq] at hlook
+  have hmem' : r = [Symbol.tok (.alphaT (ofString "o"))] ∨
+      r = [Symbol.tok (.symbolT (ofString ":="))] := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  rcases hmem' with rfl | rfl
+  · exact nullable_CONS_TOK cmlG (.alphaT (ofString "o")) [] hr
+  · exact nullable_CONS_TOK cmlG (.symbolT (ofString ":=")) [] hr
+
+/-- Original `firstSet_nCompOps` (`cmlNTPropsScript.sml:148`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nCompOps"]
+theorem firstSet_nCompOps (rest : List (Symbol Token Nonterminal)) :
+    firstSet cmlG (Symbol.nt (mkNT .nCompOps) :: rest) =
+      {.alphaT (ofString "o"), .symbolT (ofString ":=")} := by
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, cmlG_lookup_CompOps⟩, cmlG_lookup_CompOps]
+  rw [if_neg not_nullable_CompOps, Set.union_empty]
+  ext tk
+  simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
+    Set.mem_insert_iff, Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨i, hi, ht⟩
+    rcases hi with rfl | rfl
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      tauto
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      tauto
+  · intro h
+    rcases h with h | h
+    · refine ⟨_, Or.inl rfl, ?_⟩
+      rw [firstSet_TOK, Set.mem_singleton_iff]
+      exact h
+    · refine ⟨_, Or.inr rfl, ?_⟩
+      rw [firstSet_TOK, Set.mem_singleton_iff]
+      exact h
+
 end Flapjack.CakeParser
