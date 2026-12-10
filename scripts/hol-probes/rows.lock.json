@@ -1137,7 +1137,7 @@
     {"bytes": 18405, "out": "namespace_props_typed_probe.out", "rows": 89, "sha256": "fe8973cda9eada4b0b7d76c82d78b1687a96f5c067490ea3b9bfdda7e8004dcd"},
     {"bytes": 251, "out": "native_alist_insert_reverse_probe.out", "rows": 3, "sha256": "71d67c1b2811105c6adae83900a2522c56acab0bf683eaf9726591b62a1686de"},
     {"bytes": 216, "out": "ns_types_typed_probe.out", "rows": 3, "sha256": "55d535c638330a6f16fbc68964e9d47baa711c02b147781c347d31d80d7f05c2"},
-    {"bytes": 1651, "out": "ntproperties_typed_probe.out", "rows": 9, "sha256": "6e1185df47f6ce18585c03660dd863ebe0f7871cd3a2cc7ad631d8c7ce558c43"},
+    {"bytes": 2360, "out": "ntproperties_typed_probe.out", "rows": 12, "sha256": "cf1c19a2f778a129f79a56792d8c33b6e1d6b6a4edeb79479cc0a798fd666249"},
     {"bytes": 15882, "out": "num_list_enc_dec_typed_probe.out", "rows": 87, "sha256": "01518aab0d5a6965dbb3e7b5e2b543c615f6f5f1f376f7fad1fffa5b6927cb2e"},
     {"bytes": 319, "out": "num_set_audit_probe.out", "rows": 16, "sha256": "ab1cf111a588d2a04174ae550b4a2a035ab537b3d86ab69d795e182755a8285b"},
     {"bytes": 152, "out": "num_set_spt_probe.out", "rows": 11, "sha256": "e6d7df80a2aed661f16a32c880c7ff784dfd0eb203a84ddba006d56e16c4d928"},

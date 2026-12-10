@@ -7,3 +7,6 @@ nullable_NIL_typed=nullable (G :(α, β) grammar) ([] :(α, β) symbol list) ⇔
 nullable_CONS_TOK_typed=nullable (G :(α, β) grammar) ((TOK (t :α) :(α, β) symbol)::(rest :(α, β) symbol list)) ⇔ F
 nullable_CONS_NT_typed=nullable (G :(α, β) grammar) ((NT (n :β + num) :(α, β) symbol)::(rest :(α, β) symbol list)) ⇔ nullable G rest ∧ n ∈ FDOM G.rules ∧ ∃(r :(α, β) symbol list). r ∈ G.rules⟨n⟩ ∧ nullable G r
 firstSet_NIL_typed=firstSet (G :(α, β) grammar) ([] :(α, β) symbol list) = (∅ :α -> bool)
+derives_preserves_leading_toks_typed=∀(G :(α, β) grammar) (syms :α list) (rest :(α, β) symbol list) (x :(α, β) symbol list). derives G (MAP (TOK :α -> (α, β) symbol) syms ⧺ rest) x ⇔ ∃(rest' :(α, β) symbol list). derives G rest rest' ∧ x = MAP (TOK :α -> (α, β) symbol) syms ⧺ rest'
+firstSet_TOK_typed=firstSet (G :(α, β) grammar) ((TOK (t :α) :(α, β) symbol)::(rest :(α, β) symbol list)) = {t}
+firstSet_NT_typed=firstSet (G :(α, β) grammar) ((NT (N :β + num) :(α, β) symbol)::(rest :(α, β) symbol list)) = if N ∈ FDOM G.rules then BIGUNION (IMAGE (firstSet G) G.rules⟨N⟩) ∪ if nullableNT G N then firstSet G rest else (∅ :α -> bool) else (∅ :α -> bool)

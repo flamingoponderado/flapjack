@@ -13828,6 +13828,7 @@ run_probe ntproperties_typed_probeScript.sml ntproperties_typed_probe.out \
   firstSet_def_typed firstSet_nonempty_fringe_typed IN_firstSet_typed \
   nullable_def_typed derives_TOK_typed nullable_NIL_typed \
   nullable_CONS_TOK_typed nullable_CONS_NT_typed firstSet_NIL_typed \
+  derives_preserves_leading_toks_typed firstSet_TOK_typed firstSet_NT_typed \
   "$hol_dir/examples/formal-languages/context-free/NTpropertiesScript.sml" \
   "$hol_dir/examples/formal-languages/context-free"
 

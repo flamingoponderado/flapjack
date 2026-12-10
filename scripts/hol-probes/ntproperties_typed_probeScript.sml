@@ -25,3 +25,6 @@ val _ = emitIn "nullable_NIL_typed" "NTproperties" "nullable_NIL";
 val _ = emitIn "nullable_CONS_TOK_typed" "NTproperties" "nullable_CONS_TOK";
 val _ = emitIn "nullable_CONS_NT_typed" "NTproperties" "nullable_CONS_NT";
 val _ = emitIn "firstSet_NIL_typed" "NTproperties" "firstSet_NIL";
+val _ = emitIn "derives_preserves_leading_toks_typed" "NTproperties" "derives_preserves_leading_toks";
+val _ = emitIn "firstSet_TOK_typed" "NTproperties" "firstSet_TOK";
+val _ = emitIn "firstSet_NT_typed" "NTproperties" "firstSet_NT";

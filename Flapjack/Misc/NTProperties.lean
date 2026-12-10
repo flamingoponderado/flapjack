@@ -6,6 +6,8 @@ public import Flapjack.Misc.GrammarTheory
 
 namespace Flapjack.Misc.Grammar
 
+open Classical
+
 /-- Original `derives_singleTOK` (`gramPropsScript.sml:322`): a single token
     derives only itself. -/
 @[hol "cakeml/semantics/proofs/gramPropsScript.sml" "derives_singleTOK"]
@@ -116,5 +118,190 @@ theorem firstSet_NIL {α β : Type} (G : Grammar α β) : firstSet G [] = ∅ :=
   · obtain ⟨pfx, sym, rhs, sfx, hsf, -, -⟩ := hstep
     have hlen := congrArg List.length hsf
     simp at hlen
+
+/-- The empty word derives only itself. -/
+private theorem derives_nil_eq {α β : Type} (G : Grammar α β) (sf : List (Symbol α β))
+    (h : Derives G [] sf) : sf = [] := by
+  induction h with
+  | refl => rfl
+  | tail hab hbc ih =>
+    rw [ih] at hbc
+    obtain ⟨p, sym, rhs, s, hsf1, -, -⟩ := hbc
+    have hlen := congrArg List.length hsf1
+    simp at hlen
+
+/-- Original `derives_preserves_leading_toks` (`NTpropertiesScript.sml:281`): a
+    prefix of tokens is untouched by every derivation. -/
+@[hol "HOL/examples/formal-languages/context-free/NTpropertiesScript.sml"
+  "derives_preserves_leading_toks"]
+theorem derives_preserves_leading_toks {α β : Type} (G : Grammar α β) :
+    ∀ (syms : List α) (rest x : List (Symbol α β)),
+      Derives G (syms.map Symbol.tok ++ rest) x ↔
+        ∃ rest', Derives G rest rest' ∧ x = syms.map Symbol.tok ++ rest' := by
+  intro syms
+  induction syms with
+  | nil =>
+    intro rest x
+    simp only [List.map_nil, List.nil_append]
+    exact ⟨fun h => ⟨x, h, rfl⟩, fun h => by
+      obtain ⟨rest', hd, rfl⟩ := h
+      exact hd⟩
+  | cons t ts ih =>
+    intro rest x
+    constructor
+    · intro h
+      obtain ⟨ps, ss, hx, hps, hs⟩ :=
+        derives_TOK G [] (ts.map Symbol.tok ++ rest) t x (by simpa using h)
+      have hps' : ps = [] := derives_nil_eq G ps hps
+      rw [hps', List.nil_append] at hx
+      obtain ⟨rest', hd, hss⟩ := (ih rest ss).1 hs
+      exact ⟨rest', hd, by
+        rw [hx, hss]
+        simp only [List.map_cons, List.nil_append, List.cons_append]⟩
+    · rintro ⟨rest', hd, rfl⟩
+      exact derives_common_prefix G rest rest' ((t :: ts).map Symbol.tok) hd
+
+/-- Original `firstSet_TOK` (`NTpropertiesScript.sml:312`): a word starting with
+    a token has that token as its only first set element. -/
+@[hol "HOL/examples/formal-languages/context-free/NTpropertiesScript.sml" "firstSet_TOK"]
+theorem firstSet_TOK {α β : Type} (G : Grammar α β) (t : α) (rest : List (Symbol α β)) :
+    firstSet G (Symbol.tok t :: rest) = {t} := by
+  ext t'
+  simp only [firstSet, Set.mem_ofPred_eq, Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨rest', hd⟩
+    obtain ⟨rest'', -, hx⟩ :=
+      (derives_preserves_leading_toks G [t] rest (.tok t' :: rest')).1 (by simpa using hd)
+    rw [List.map_cons, List.map_nil, List.cons_append, List.nil_append] at hx
+    have := congrArg List.head? hx
+    simp at this
+    exact this
+  · intro rfl
+    exact ⟨rest, Relation.ReflTransGen.refl⟩
+
+/-- Original `firstSet_NT` (`NTpropertiesScript.sml:321`): the first set of a
+    nonterminal-led word is the union of the first sets of its productions,
+    plus the rest of the word when the nonterminal is nullable. -/
+@[hol "HOL/examples/formal-languages/context-free/NTpropertiesScript.sml" "firstSet_NT"]
+theorem firstSet_NT {α β : Type} (G : Grammar α β) (N : Sum β Nat)
+    (rest : List (Symbol α β)) :
+    firstSet G (Symbol.nt N :: rest) =
+      if (∃ prods, G.rules.lookup N = some prods) then
+        (⋃ r ∈ {r : List (Symbol α β) | ∃ prods, G.rules.lookup N = some prods ∧ prods r},
+          firstSet G r) ∪ (if nullable G [Symbol.nt N] then firstSet G rest else ∅)
+      else ∅ := by
+  ext t
+  by_cases hdom : ∃ prods, G.rules.lookup N = some prods
+  · rw [if_pos hdom]
+    constructor
+    · intro ht
+      rw [firstSet, Set.mem_ofPred_eq] at ht
+      obtain ⟨rest', hd⟩ := ht
+      obtain ⟨Z1, Z2, hsplit, h1, h2⟩ :=
+        (derives_split_horizontally [Symbol.nt N] rest (.tok t :: rest') G).1 (by simpa using hd)
+      rcases Z1 with - | ⟨z, zs⟩
+      · rw [List.nil_append] at hsplit
+        refine Set.mem_union_right _ ?_
+        rw [if_pos ?_]
+        · exact ⟨rest', hsplit ▸ h2⟩
+        · rw [nullable]
+          exact h1
+      · have hz : z = Symbol.tok t := by
+          have hhead := congrArg List.head? hsplit
+          simp only [List.cons_append, List.head?_cons, Option.some.injEq] at hhead
+          exact hhead.symm
+        have h1' : Derives G [Symbol.nt N] (Symbol.tok t :: zs) := by
+          rw [← hz]
+          exact h1
+        obtain ⟨y, hstep, hder⟩ :=
+          (Relation.ReflTransGen.cases_head h1').resolve_left (by simp)
+        obtain ⟨pfx, sym, r, sfx, hsf, hy, hprod⟩ := hstep
+        have hlen := congrArg List.length hsf
+        simp only [List.length_append, List.length_cons, List.length_nil] at hlen
+        have hp : pfx.length = 0 := by omega
+        have hs : sfx.length = 0 := by omega
+        obtain rfl : pfx = [] := List.eq_nil_of_length_eq_zero hp
+        obtain rfl : sfx = [] := List.eq_nil_of_length_eq_zero hs
+        simp only [List.nil_append, List.append_nil, List.cons.injEq] at hsf
+        obtain ⟨hsym, -⟩ := hsf
+        injection hsym with hsym'
+        subst hsym'
+        rw [List.nil_append, List.append_nil] at hy
+        obtain ⟨prods, hlook, hmem⟩ := hprod
+        refine Set.mem_union_left _ (Set.mem_iUnion₂.2 ⟨r, ⟨prods, hlook, hmem⟩, ?_⟩)
+        subst hy
+        exact ⟨zs, hder⟩
+    · intro ht
+      rw [Set.mem_union] at ht
+      rcases ht with ht | ht
+      · rw [Set.mem_iUnion₂] at ht
+        obtain ⟨r, ⟨prods, hlook, hmem⟩, hr⟩ := ht
+        rw [firstSet, Set.mem_ofPred_eq] at hr
+        obtain ⟨rest0, hdr⟩ := hr
+        refine ⟨rest0 ++ rest, ?_⟩
+        have hstep : Derive G (Symbol.nt N :: rest) (r ++ rest) :=
+          ⟨[], N, r, rest, by simp, by simp, prods, hlook, hmem⟩
+        refine Relation.ReflTransGen.trans (Relation.ReflTransGen.single hstep) ?_
+        have := derives_paste_horizontally G (sf11 := r) (sf12 := Symbol.tok t :: rest0)
+          (sf21 := rest) (sf22 := rest) ⟨hdr, Relation.ReflTransGen.refl⟩
+        simpa only [List.cons_append] using this
+      · by_cases hnull : nullable G [Symbol.nt N]
+        · rw [if_pos hnull] at ht
+          rw [firstSet, Set.mem_ofPred_eq] at ht
+          obtain ⟨rest0, hdr⟩ := ht
+          refine ⟨rest0, ?_⟩
+          have hnil : Derives G [Symbol.nt N] [] := hnull
+          have hpaste := derives_paste_horizontally G (sf11 := [Symbol.nt N])
+            (sf12 := []) (sf21 := rest) (sf22 := Symbol.tok t :: rest0) ⟨hnil, hdr⟩
+          simpa only [List.singleton_append, List.nil_append] using hpaste
+        · rw [if_neg hnull] at ht
+          exact absurd ht (by simp)
+  · rw [if_neg hdom]
+    constructor
+    · intro ht
+      rw [firstSet, Set.mem_ofPred_eq] at ht
+      obtain ⟨rest', hd⟩ := ht
+      obtain ⟨Z1, Z2, hsplit, h1, h2⟩ :=
+        (derives_split_horizontally [Symbol.nt N] rest (.tok t :: rest') G).1 (by simpa using hd)
+      rcases Z1 with - | ⟨z, zs⟩
+      · obtain ⟨y, hstep, -⟩ :=
+          (Relation.ReflTransGen.cases_head h1).resolve_left (by simp)
+        obtain ⟨pfx, sym, r, sfx, hsf, -, hprod⟩ := hstep
+        have hlen := congrArg List.length hsf
+        simp only [List.length_append, List.length_cons, List.length_nil] at hlen
+        have hp : pfx.length = 0 := by omega
+        have hs : sfx.length = 0 := by omega
+        obtain rfl : pfx = [] := List.eq_nil_of_length_eq_zero hp
+        obtain rfl : sfx = [] := List.eq_nil_of_length_eq_zero hs
+        simp only [List.nil_append, List.append_nil, List.cons.injEq] at hsf
+        obtain ⟨hsym, -⟩ := hsf
+        injection hsym with hsym'
+        subst hsym'
+        obtain ⟨prods, hlook, -⟩ := hprod
+        exact absurd ⟨prods, hlook⟩ hdom
+      · have hz : z = Symbol.tok t := by
+          have hhead := congrArg List.head? hsplit
+          simp only [List.cons_append, List.head?_cons, Option.some.injEq] at hhead
+          exact hhead.symm
+        have h1' : Derives G [Symbol.nt N] (Symbol.tok t :: zs) := by
+          rw [← hz]
+          exact h1
+        obtain ⟨y, hstep, -⟩ :=
+          (Relation.ReflTransGen.cases_head h1').resolve_left (by simp)
+        obtain ⟨pfx, sym, r, sfx, hsf, -, hprod⟩ := hstep
+        have hlen := congrArg List.length hsf
+        simp only [List.length_append, List.length_cons, List.length_nil] at hlen
+        have hp : pfx.length = 0 := by omega
+        have hs : sfx.length = 0 := by omega
+        obtain rfl : pfx = [] := List.eq_nil_of_length_eq_zero hp
+        obtain rfl : sfx = [] := List.eq_nil_of_length_eq_zero hs
+        simp only [List.nil_append, List.append_nil, List.cons.injEq] at hsf
+        obtain ⟨hsym, -⟩ := hsf
+        injection hsym with hsym'
+        subst hsym'
+        obtain ⟨prods, hlook, -⟩ := hprod
+        exact absurd ⟨prods, hlook⟩ hdom
+    · intro ht
+      exact absurd ht (by simp)
 
 end Flapjack.Misc.Grammar
