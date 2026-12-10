@@ -12916,7 +12916,9 @@ run_probe cml_peg_typed_probeScript.sml cml_peg_typed_probe.out \
   peg_longV_def_typed peg_EbaseParenFn_def_typed peg_EbaseParen_def_typed \
   peg_StructName_def_typed ptPapply0_def_typed ptPapply_def_typed \
   cmlPEG_def_typed peg0_pegf_typed peg0_seql_typed peg0_tokeq_typed \
-  peg0_tokSymP_typed peg0_choicel_typed \
+  peg0_tokSymP_typed peg0_choicel_typed FDOM_cmlPEG_typed FDOM_cmlPEG_nts_typed \
+  NTS_in_PEG_exprs_typed PEG_wellformed_typed cml_wfpeg_thm_typed \
+  parse_TopLevelDecs_total_typed \
   "$cake_dir/compiler/parsing/cmlPEGScript.sml" \
   "$cake_dir/compiler/parsing"
 

@@ -3,6 +3,7 @@ module
 public import Flapjack.CakeParser.PegCml
 public import Flapjack.CakeParser.Grammar
 public import Flapjack.Basis.Pure.MlString.Ops
+public import Flapjack.FiniteMap.DomExact
 
 @[expose] public section
 
@@ -511,5 +512,39 @@ theorem subexprs_pnt {α β ε : Type} (n : Nonterminal) :
     as exactly this image, so the equation holds definitionally. -/
 theorem frange_image {α β : Type} [Nonempty β] (f : HolFiniteMapExact α β) :
     holFrange f = Set.image (holFapply f) f.domain := rfl
+
+set_option maxHeartbeats 1000000
+
+/-- Original `FDOM_cmlPEG` (`cmlPEGScript.sml:566`): the grammar's rule keys,
+    computed from the `FEMPTY |++ [...]` table.  HOL's `FDOM` is the reviewed
+    `HolFiniteMapExact.dom`; the literal lists the keys in the table's insertion
+    order (HOL's `SIMP_CONV` emits the reverse order; the set is the same). -/
+@[hol "cakeml/compiler/parsing/cmlPEGScript.sml" "FDOM_cmlPEG"]
+theorem FDOM_cmlPEG :
+    cmlPEG.rules.dom =
+      {mkNT .nV, mkNT .nTyvarN, mkNT .nFQV, mkNT .nEapp, mkNT .nElist1,
+        mkNT .nMultOps, mkNT .nAddOps, mkNT .nRelOps, mkNT .nListOps,
+        mkNT .nCompOps, mkNT .nOpID, mkNT .nEliteral, mkNT .nEbase, mkNT .nEseq,
+        mkNT .nEmult, mkNT .nEadd, mkNT .nElistop, mkNT .nErel, mkNT .nEcomp,
+        mkNT .nEbefore, mkNT .nEtyped, mkNT .nElogicAND, mkNT .nElogicOR,
+        mkNT .nEhandle, mkNT .nE, mkNT .nPEs, mkNT .nPE, mkNT .nPEsfx,
+        mkNT .nAndFDecls, mkNT .nFDecl, mkNT .nPbaseList1, mkNT .nType,
+        mkNT .nDType, mkNT .nTbase, mkNT .nPTbase, mkNT .nTypeList2,
+        mkNT .nTypeList1, mkNT .nTbaseList, mkNT .nTyOp, mkNT .nUQTyOp,
+        mkNT .nPType, mkNT .nTypeName, mkNT .nTyVarList, mkNT .nTypeDec,
+        mkNT .nDtypeDecl, mkNT .nDconstructor, mkNT .nUQConstructorName,
+        mkNT .nConstructorName, mkNT .nPbase, mkNT .nPapp, mkNT .nPcons,
+        mkNT .nPas, mkNT .nPattern, mkNT .nPatternList, mkNT .nPtuple,
+        mkNT .nLetDec, mkNT .nLetDecs, mkNT .nDecl, mkNT .nTypeAbbrevDec,
+        mkNT .nDecls, mkNT .nOptTypEqn, mkNT .nSpecLine, mkNT .nSpecLineList,
+        mkNT .nSignatureValue, mkNT .nOptionalSignatureAscription,
+        mkNT .nStructName, mkNT .nStructure, mkNT .nTopLevelDecs,
+        mkNT .nNonETopLevelDecs} := by
+  simp only [cmlPEG, dom_updateListEq]
+  ext key
+  simp only [HolFiniteMapExact.dom, HolFiniteMapExact.empty, List.map_cons, List.map_nil,
+    Set.mem_union, Set.mem_insert_iff, Set.mem_ofPred_eq, ne_eq, List.mem_cons,
+    List.not_mem_nil, not_true, false_or]
+  simp
 
 end Flapjack.CakeParser
