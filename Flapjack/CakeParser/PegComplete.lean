@@ -784,4 +784,41 @@ noncomputable def stoppers : Nonterminal → Set Token
   | .nOptionalSignatureAscription => Set.univ \ {.sealT}
   | _ => Set.univ
 
+/-! ## Input monotonicity
+
+The `*_input_monotone` laws say a successful (or failing) parse of a
+nonterminal is preserved when extra tokens are appended to the remaining input.
+They are stated over `cmlPEG` and read its rule table with the same
+`HolFiniteMapExact.lookup_updateListEq` recipe as the tagged `cmlPEG`. -/
+
+/-- Original `nUQConstructorName_input_monotone` (`pegCompleteScript.sml:1008`):
+    a successful `nUQConstructorName` parse survives appending to the rest of
+    the input. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml"
+  "nUQConstructorName_input_monotone"]
+theorem nUQConstructorName_input_monotone
+    (i0 : List (Token × Locs)) (i : List (Token × Locs))
+    (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
+    (eo : Option (Locs × MlString))
+    (sfx : List (Token × Locs))
+    (h : PegEval cmlPEG (i0, .nt (mkNT .nUQConstructorName) id) (.success i r eo)) :
+    PegEval cmlPEG (i0 ++ sfx, .nt (mkNT .nUQConstructorName) id)
+      (.success (i ++ sfx) r eo) := by
+  rw [peg_eval_NT_SOME] at h ⊢
+  obtain ⟨r0, rule, hr, hlook, hpe⟩ := h
+  have hrule : cmlPEG.rules.lookup (mkNT .nUQConstructorName) =
+      some (pegUQConstructorName (ε := MlString)) := by
+    simp only [cmlPEG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+      FUPDATE_LIST_HOL_cons]
+    rfl
+  rw [hrule] at hlook
+  obtain rfl := Option.some.inj hlook
+  refine ⟨r0, _, hr, hrule, ?_⟩
+  simp only [pegUQConstructorName] at hpe ⊢
+  rw [peg_eval_tok_SOME] at hpe ⊢
+  obtain ⟨tk, l, hP, hi0, hr0, heo⟩ := hpe
+  refine ⟨tk, l, hP, ?_, hr0, heo⟩
+  rw [hi0]
+  simp
+
 end Flapjack.CakeParser
