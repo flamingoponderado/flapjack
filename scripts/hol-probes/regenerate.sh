@@ -12916,6 +12916,10 @@ run_probe grammar_typed_probeScript.sml grammar_typed_probe.out \
   derive_1NT_typed derives_common_prefix_typed derives_common_suffix_typed \
   derives_paste_horizontally_typed \
   FLAT_EQ_NIL_typed derives_leading_nonNT_E_typed derives_leading_nonNT_typed \
+  valid_ptree_derive_typed FLAT_EQ_APPEND_typed FLAT_EQ_SING_typed \
+  fringe_element_typed derive_fringe_typed ptrees_derive_extensible_typed \
+  singleton_derives_ptree_typed derives_language_typed \
+  derives_split_horizontally_typed \
   "$hol_dir/examples/formal-languages/context-free/grammarScript.sml" \
   "$hol_dir/examples/formal-languages/context-free"
 

@@ -292,6 +292,95 @@ theorem derives_leading_nonNT {α β : Type} (N : Sum β Nat) (G : Grammar α β
     simpa using hpaste
 
 
+/-- Original `valid_ptree_derive` (`grammarScript.sml:193`): a valid tree
+    derives its fringe from its head. -/
+@[hol "HOL/examples/formal-languages/context-free/grammarScript.sml" "valid_ptree_derive"]
+theorem valid_ptree_derive {α β loc : Type} (pt : ParseTree α β loc) (G : Grammar α β) :
+    validPtree G pt → Derives G [treeHead pt] (treeFringe pt) := by
+  refine ParseTree.rec
+    (motive_1 := fun tree => validPtree G tree → Derives G [treeHead tree] (treeFringe tree))
+    (motive_2 := fun ts => (∀ t, t ∈ ts → validPtree G t) →
+      Derives G (ts.map treeHead) (treesFringe ts))
+    ?_ ?_ ?_ ?_ pt
+  · intro p _
+    obtain ⟨sym, l⟩ := p
+    simp only [treeHead, treeFringe.eq_1]
+    exact Relation.ReflTransGen.refl
+  · intro n children ih hv
+    rcases n with ⟨rule, l⟩
+    simp only [validPtree, treeHead, treeFringe] at hv ⊢
+    obtain ⟨⟨prods, hlook, hmem⟩, hvalid⟩ := hv
+    refine Relation.ReflTransGen.trans (Relation.ReflTransGen.single ?_) (ih hvalid)
+    exact ⟨[], rule, children.map treeHead, [], by simp, by simp, prods, hlook, hmem⟩
+  · intro _
+    simp only [List.map_nil, treesFringe]
+    exact Relation.ReflTransGen.refl
+  · intro head tail ihhead ihtail hall
+    have hhead : Derives G [treeHead head] (treeFringe head) := ihhead (hall head (by simp))
+    have htail : Derives G (tail.map treeHead) (treesFringe tail) :=
+      ihtail (fun t ht => hall t (by simp [ht]))
+    simpa [treesFringe] using
+      derives_paste_horizontally G (sf11 := [treeHead head]) (sf12 := treeFringe head)
+        (sf21 := tail.map treeHead) (sf22 := treesFringe tail) ⟨hhead, htail⟩
+
+/-- Original `FLAT_EQ_APPEND` (`grammarScript.sml:203`): a flattened list is a
+    concatenation exactly in the two ways HOL describes. -/
+@[hol "HOL/examples/formal-languages/context-free/grammarScript.sml" "FLAT_EQ_APPEND"]
+theorem FLAT_EQ_APPEND {α : Type} (l : List (List α)) (x y : List α) :
+    l.flatten = x ++ y ↔
+      (∃ p s, l = p ++ s ∧ x = p.flatten ∧ y = s.flatten) ∨
+      (∃ p s ip is, l = p ++ [ip ++ is] ++ s ∧ ip ≠ [] ∧ is ≠ [] ∧
+        x = p.flatten ++ ip ∧ y = is ++ s.flatten) := by
+  constructor
+  · intro h
+    induction l generalizing x y with
+    | nil =>
+      simp only [List.flatten_nil] at h
+      obtain ⟨hx, hy⟩ := List.append_eq_nil_iff.1 h.symm
+      exact Or.inl ⟨[], [], by simp [hx, hy]⟩
+    | cons e rest ih =>
+      simp only [List.flatten_cons] at h
+      rcases List.append_eq_append_iff.1 h with ⟨as, hx, hr⟩ | ⟨bs, he, hy⟩
+      · rcases ih as y hr with ⟨p, s, hl, has, hyf⟩ | ⟨p, s, ip, is, hl, hip, his, has, hyf⟩
+        · exact Or.inl ⟨e :: p, s, by simp [hl], by simp [hx, has], hyf⟩
+        · exact Or.inr ⟨e :: p, s, ip, is, by simp [hl], hip, his, by simp [hx, has], hyf⟩
+      · by_cases hx0 : x = []
+        · have hbs : bs = e := by
+            rw [hx0] at he
+            simpa using he.symm
+          exact Or.inl ⟨[], e :: rest, by simp, by simp [hx0], by simp [hy, hbs]⟩
+        · by_cases hb0 : bs = []
+          · have hxe : x = e := by
+              rw [hb0] at he
+              simpa using he.symm
+            exact Or.inl ⟨[e], rest, by simp, by simp [hxe], by simp [hy, hb0]⟩
+          · exact Or.inr ⟨[], rest, x, bs, by simp [he], hx0, hb0, by simp, by simp [hy]⟩
+  · rintro (⟨p, s, hl, hx, hy⟩ | ⟨p, s, ip, is, hl, _, _, hx, hy⟩)
+    · simp [hl, hx, hy]
+    · simp [hl, hx, hy]
+
+/-- Original `FLAT_EQ_SING` (`grammarScript.sml:235`): a flattened list is a
+    singleton exactly when one element is that singleton and the rest are
+    empty. -/
+@[hol "HOL/examples/formal-languages/context-free/grammarScript.sml" "FLAT_EQ_SING"]
+theorem FLAT_EQ_SING {α : Type} (l : List (List α)) (x : α) :
+    l.flatten = [x] ↔ ∃ p s, l = p ++ [[x]] ++ s ∧ p.flatten = [] ∧ s.flatten = [] := by
+  constructor
+  · intro h
+    induction l with
+    | nil =>
+      simp only [List.flatten_nil] at h
+      exact absurd h.symm (by simp)
+    | cons e rest ih =>
+      simp only [List.flatten_cons] at h
+      rcases List.append_eq_singleton_iff.1 h with ⟨he, hr⟩ | ⟨he, hr⟩
+      · obtain ⟨p, s, hl, hp, hs⟩ := ih hr
+        exact ⟨[] :: p, s, by simp [he, hl], by simp [hp], hs⟩
+      · exact ⟨[], rest, by simp [he], by simp, hr⟩
+  · rintro ⟨p, s, hl, hp, hs⟩
+    simp [hl, hp, hs]
+
+
 end Flapjack.Misc.Grammar
 
 /- Canonical finite-map codec witness for the reviewed `Grammar` carrier, in
