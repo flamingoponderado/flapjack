@@ -13797,7 +13797,11 @@ run_probe peg_sound_typed_probeScript.sml peg_sound_typed_probe.out \
   peg_eval_rpt_never_NONE_typed peg_eval_seql_NIL_typed MAP_TK_11_typed \
   peg_eval_choicel_SING_typed peg_eval_tokSymP_typed \
   pegsym_to_sym_def_typed length_no_greater_typed peg_eval_try_typed \
-  not_peg0_LENGTH_decreases_typed \
+  not_peg0_LENGTH_decreases_typed peg_eval_TypeDec_wrongtok_typed \
+  peg_eval_TypeAbbrevDec_wrongtok_typed peg_eval_Structure_wrongtok_typed \
+  peg_eval_LetDec_wrongtok_typed peg_eval_nUQConstructor_wrongtok_typed \
+  peg_eval_nConstructor_wrongtok_typed peg_eval_nV_wrongtok_typed \
+  peg_eval_nFQV_wrongtok_typed peg_eval_nTyOp_wrongtok_typed \
   "$cake_dir/compiler/parsing/proofs/pegSoundScript.sml" \
   "$cake_dir/compiler/parsing/proofs"
 
