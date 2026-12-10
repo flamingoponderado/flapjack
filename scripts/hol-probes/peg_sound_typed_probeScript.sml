@@ -1,0 +1,25 @@
+(* Typed source declarations for pegSoundScript (task 273): the `mkNd` tree
+   laws that pegSound's soundness proof builds on. *)
+load "pegSoundTheory";
+open HolKernel Parse boolLib bossLib;
+open pegSoundTheory;
+val _ = Globals.linewidth := 1000000;
+val _ = Globals.show_types := true;
+
+fun show label th = (print (label ^ "=");
+  app (fn h => (print_term h; print " ==> ")) (hyp th);
+  print_term (concl th); print "\n");
+
+fun emitIn label thy name =
+  case DB.lookup {Thy=thy,Name=name} of
+    NONE => raise Fail (label ^ " is not exported by " ^ thy)
+  | SOME (th,_) => show label th;
+
+val _ = emitIn "valid_ptree_mkNd_typed" "pegSound" "valid_ptree_mkNd";
+val _ = emitIn "ptree_head_mkNd_typed" "pegSound" "ptree_head_mkNd";
+val _ = emitIn "ptree_list_loc_SING_typed" "pegSound" "ptree_list_loc_SING";
+val _ = emitIn "ptree_fringemkNd_typed" "pegSound" "ptree_fringemkNd";
+val _ = emitIn "valid_locs_mkNd_typed" "pegSound" "valid_locs_mkNd";
+val _ = emitIn "valid_lptree_mkNd_typed" "pegSound" "valid_lptree_mkNd";
+val _ = emitIn "real_fringe_mkNd_typed" "pegSound" "real_fringe_mkNd";
+val _ = emitIn "mkNd_11_typed" "pegSound" "mkNd_11";

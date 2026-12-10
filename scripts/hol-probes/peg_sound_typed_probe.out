@@ -1,0 +1,8 @@
+valid_ptree_mkNd_typed=valid_ptree (G :(α, β) grammar) (mkNd (N :β + num) (subs :(α, β, locs) parsetree list)) ⇔ N ∈ FDOM G.rules ∧ MAP (ptree_head :(α, β, locs) parsetree -> (α, β) symbol) subs ∈ G.rules⟨N⟩ ∧ ∀(pt :(α, β, locs) parsetree). MEM pt subs ⇒ valid_ptree G pt
+ptree_head_mkNd_typed=ptree_head (mkNd (N :β + num) (subs :(α, β, locs) parsetree list)) = (NT N :(α, β) symbol)
+ptree_list_loc_SING_typed=ptree_list_loc [(pt :(α, β, locs) parsetree)] = ptree_loc pt
+ptree_fringemkNd_typed=ptree_fringe (mkNd (N :β + num) (subs :(α, β, locs) parsetree list)) = FLAT (MAP (ptree_fringe :(α, β, locs) parsetree -> (α, β) symbol list) subs)
+valid_locs_mkNd_typed=valid_locs (mkNd (N :β + num) (subs :(α, β, locs) parsetree list)) ⇔ ∀(pt :(α, β, locs) parsetree). MEM pt subs ⇒ valid_locs pt
+valid_lptree_mkNd_typed=valid_lptree (G :(α, β) grammar) (mkNd (n :β + num) (children :(α, β, locs) parsetree list)) ⇔ n ∈ FDOM G.rules ∧ MAP (ptree_head :(α, β, locs) parsetree -> (α, β) symbol) children ∈ G.rules⟨n⟩ ∧ ∀(pt :(α, β, locs) parsetree). MEM pt children ⇒ valid_lptree G pt
+real_fringe_mkNd_typed=real_fringe (mkNd (n :β + num) (subs :(α, β, locs) parsetree list)) = FLAT (MAP (real_fringe :(α, β, locs) parsetree -> ((α, β) symbol # locs) list) subs)
+mkNd_11_typed=mkNd (n1 :β + num) (sub1 :(α, β, locs) parsetree list) = mkNd (n2 :β + num) (sub2 :(α, β, locs) parsetree list) ⇔ n1 = n2 ∧ sub1 = sub2
