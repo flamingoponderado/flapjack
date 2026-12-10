@@ -50,3 +50,7 @@ val _ = emitIn "rfringe_length_not_nullable_typed" "pegSound" "rfringe_length_no
 val _ = emitIn "peg_EbaseParen_sound_typed" "pegSound" "peg_EbaseParen_sound";
 val _ = emitIn "ptPapply_lemma_typed" "pegSound" "ptPapply_lemma";
 val _ = emitIn "peg_linfix_correct_lemma_typed" "pegSound" "peg_linfix_correct_lemma";
+
+(* Typed captures for gramProps/cmlPEG generated facts used by peg_sound. *)
+val _ = emitIn "NT_rank_def_typed" "gramProps" "NT_rank_def";
+

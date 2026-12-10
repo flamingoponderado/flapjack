@@ -13818,6 +13818,7 @@ run_probe peg_sound_typed_probeScript.sml peg_sound_typed_probe.out \
   peg_eval_seql_CONS_typed ptree_head_NT_mkNd_typed \
   rfringe_length_not_nullable_typed peg_EbaseParen_sound_typed ptPapply_lemma_typed \
   peg_linfix_correct_lemma_typed \
+  NT_rank_def_typed \
   "$cake_dir/compiler/parsing/proofs/pegSoundScript.sml" \
   "$cake_dir/compiler/parsing/proofs"
 
