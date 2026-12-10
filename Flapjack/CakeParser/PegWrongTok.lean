@@ -11,7 +11,9 @@ accepts only inputs whose head token is in a fixed set, so a head token outside
 that set cannot start a successful parse of the nonterminal.  HOL proves them by
 `simp[Once peg_eval_cases, cmlpeg_rules_applied, …]`; here the `cmlPEG` rule
 table is read with per-nonterminal lookup lemmas and the `seqlCml`/`choicelCml`
-chains are walked with the reviewed `peg_eval_*` laws.  HOL's `tk : token # locs`
+chains are walked with the reviewed `peg_eval_*` laws.  The `seql` decomposition
+laws (`peg_eval_seql_CONS`, `seql_cons`, `seql_cons_SOME`) and the `try` law live
+here too, built from the raw `FOLDR` chain behind `seqlCml`.  HOL's `tk : token # locs`
 head token is kept as one pair variable. -/
 namespace Flapjack.CakeParser
 
@@ -537,5 +539,128 @@ theorem pegEval_try {α β δ ε : Type} (x : PegResult (List (α × Locs)) (Lis
       · exact (pegEval_emptyChoice G i0 (.success i0 [] none)).mpr rfl
       · simp [sumID]
     · exact Or.inl ⟨.success i r eo, h1, rfl, by simp [resultmap, sumID]⟩
+
+/-- The raw `FOLDR` chain behind `seqlCml`, before the final `pegfCml`. -/
+def rawSeql {α β δ ε : Type} (l : List (PegSym α β (List δ) ε)) : PegSym α β (List δ) ε :=
+  l.foldr (fun p acc => .seq p acc (· ++ ·)) (.empty [])
+
+theorem seqlCml_eq_rawSeql {α β δ ε : Type} (l : List (PegSym α β (List δ) ε))
+    (f : List δ → List δ) : seqlCml l f = pegfCml (rawSeql l) f := rfl
+
+theorem rawSeql_cons {α β δ ε : Type} (h : PegSym α β (List δ) ε)
+    (t : List (PegSym α β (List δ) ε)) :
+    rawSeql (h :: t) = .seq h (rawSeql t) (· ++ ·) := by
+  simp [rawSeql]
+
+theorem pegEval_pegfCml_cases {α β δ ε : Type} (G : Peg α β (List δ) ε)
+    (sym : PegSym α β (List δ) ε) (f : List δ → List δ) (i0 : List (α × Locs))
+    (x : PegResult (List (α × Locs)) (List δ) ε) :
+    PegEval G (i0, pegfCml sym f) x ↔
+      ∃ r0, PegEval G (i0, sym) r0 ∧
+        ((∃ fl fe, r0 = .failure fl fe ∧ x = r0) ∨
+         ∃ i r eo, r0 = .success i r eo ∧ x = .success i (f r) none) := by
+  simp only [pegfCml]
+  rw [peg_eval_seqempty]
+
+@[hol "cakeml/compiler/parsing/proofs/pegSoundScript.sml" "peg_eval_seql_CONS"]
+theorem pegEval_seqlCml_cons {α β δ ε : Type} (x : PegResult (List (α × Locs)) (List δ) ε)
+    (G : Peg α β (List δ) ε) (i0 : List (α × Locs)) (h : PegSym α β (List δ) ε)
+    (t : List (PegSym α β (List δ) ε)) (f : List δ → List δ) :
+    PegEval G (i0, seqlCml (h :: t) f) x ↔
+      (∃ fl fe, PegEval G (i0, h) (.failure fl fe) ∧ x = .failure fl fe) ∨
+      (∃ rh i1 fl fe eopt, PegEval G (i0, h) (.success i1 rh eopt) ∧
+        PegEval G (i1, seqlCml t id) (.failure fl fe) ∧ x = .failure fl fe) ∨
+      ∃ rh i1 i rt eopt1 eopt2, PegEval G (i0, h) (.success i1 rh eopt1) ∧
+        PegEval G (i1, seqlCml t id) (.success i rt eopt2) ∧
+        x = .success i (f (rh ++ rt)) eopt2 := by
+  rw [seqlCml_eq_rawSeql, rawSeql_cons]
+  rw [pegEval_pegfCml_cases]
+  constructor
+  · rintro ⟨r0, h0, hcase⟩
+    rcases hcase with ⟨fl, fe, rfl, rfl⟩ | ⟨i, r, eo, rfl, rfl⟩
+    · rw [peg_eval_seq_NONE] at h0
+      rcases h0 with h1 | ⟨i1, rh, eo1, h1, h2⟩
+      · exact Or.inl ⟨_, _, h1, rfl⟩
+      · have h3 : PegEval G (i1, seqlCml t id) (.failure fl fe) := by
+          rw [seqlCml_eq_rawSeql]
+          exact (pegEval_pegfCml_cases G (rawSeql t) id i1 (.failure fl fe)).mpr
+            ⟨.failure fl fe, h2, Or.inl ⟨fl, fe, rfl, rfl⟩⟩
+        exact Or.inr (Or.inl ⟨rh, i1, fl, fe, eo1, h1, h3, rfl⟩)
+    · rw [peg_eval_seq_SOME] at h0
+      obtain ⟨i1, r1, r2, eo1, h1, h2, rfl⟩ := h0
+      have h3 : PegEval G (i1, seqlCml t id) (.success i r2 none) := by
+        rw [seqlCml_eq_rawSeql]
+        exact (pegEval_pegfCml_cases G (rawSeql t) id i1 (.success i r2 none)).mpr
+          ⟨.success i r2 eo, h2, Or.inr ⟨i, r2, eo, rfl, by simp⟩⟩
+      exact Or.inr (Or.inr ⟨r1, i1, i, r2, eo1, none, h1, h3, by simp⟩)
+  · rintro (⟨fl, fe, h1, rfl⟩ | ⟨rh, i1, fl, fe, eopt, h1, h2, rfl⟩ |
+      ⟨rh, i1, i, rt, eopt1, eopt2, h1, h2, rfl⟩)
+    · refine ⟨.failure fl fe, ?_, Or.inl ⟨fl, fe, rfl, rfl⟩⟩
+      rw [peg_eval_seq_NONE]
+      exact Or.inl h1
+    · rw [seqlCml_eq_rawSeql] at h2
+      obtain ⟨r0, h0, hc⟩ := (pegEval_pegfCml_cases G (rawSeql t) id i1 (.failure fl fe)).mp h2
+      rcases hc with ⟨fl', fe', rfl, hx⟩ | ⟨i', r', eo', rfl, hx⟩
+      · cases hx
+        refine ⟨.failure fl fe, ?_, Or.inl ⟨fl, fe, rfl, rfl⟩⟩
+        rw [peg_eval_seq_NONE]
+        exact Or.inr ⟨i1, rh, eopt, h1, h0⟩
+      · simp at hx
+    · rw [seqlCml_eq_rawSeql] at h2
+      obtain ⟨r0, h0, hc⟩ := (pegEval_pegfCml_cases G (rawSeql t) id i1 (.success i rt eopt2)).mp h2
+      rcases hc with ⟨fl', fe', rfl, hx⟩ | ⟨i', r', eo', rfl, hx⟩
+      · simp at hx
+      · cases hx
+        refine ⟨.success i (rh ++ r') eo', ?_, Or.inr ⟨i, rh ++ r', eo', rfl, ?_⟩⟩
+        · rw [peg_eval_seq_SOME]
+          exact ⟨i1, rh, r', eopt1, h1, h0, rfl⟩
+        · simp
+
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "seql_cons"]
+theorem pegEval_seqlCml_cons_all {α β δ ε : Type} (x : PegResult (List (α × Locs)) (List δ) ε)
+    (G : Peg α β (List δ) ε) (i0 : List (α × Locs)) (h : PegSym α β (List δ) ε)
+    (t : List (PegSym α β (List δ) ε)) (f : List δ → List δ) :
+    PegEval G (i0, seqlCml (h :: t) f) x ↔
+      ∃ r, PegEval G (i0, h) r ∧
+        ((∃ fl fe, r = .failure fl fe ∧ x = r) ∨
+         ∃ i1 rh eo1 r2, r = .success i1 rh eo1 ∧
+           PegEval G (i1, seqlCml t id) r2 ∧
+           ((∃ fl fe, r2 = .failure fl fe ∧ x = r2) ∨
+            ∃ i rt eopt2, r2 = .success i rt eopt2 ∧
+              x = .success i (f (rh ++ rt)) eopt2)) := by
+  rw [pegEval_seqlCml_cons]
+  constructor
+  · rintro (⟨fl, fe, h1, rfl⟩ | ⟨rh, i1, fl, fe, eopt, h1, h2, rfl⟩ |
+      ⟨rh, i1, i, rt, eopt1, eopt2, h1, h2, rfl⟩)
+    · exact ⟨.failure fl fe, h1, Or.inl ⟨fl, fe, rfl, rfl⟩⟩
+    · exact ⟨.success i1 rh eopt, h1, Or.inr ⟨i1, rh, eopt, .failure fl fe, rfl, h2,
+        Or.inl ⟨fl, fe, rfl, rfl⟩⟩⟩
+    · exact ⟨.success i1 rh eopt1, h1, Or.inr ⟨i1, rh, eopt1, .success i rt eopt2, rfl, h2,
+        Or.inr ⟨i, rt, eopt2, rfl, rfl⟩⟩⟩
+  · rintro ⟨r, hr, (⟨fl, fe, rfl, rfl⟩ |
+      ⟨i1, rh, eo1, r2, rfl, h2, (⟨fl, fe, rfl, rfl⟩ | ⟨i, rt, eopt2, rfl, rfl⟩)⟩)⟩
+    · exact Or.inl ⟨fl, fe, hr, rfl⟩
+    · exact Or.inr (Or.inl ⟨rh, i1, fl, fe, eo1, hr, h2, rfl⟩)
+    · exact Or.inr (Or.inr ⟨rh, i1, i, rt, eo1, eopt2, hr, h2, rfl⟩)
+
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "seql_cons_SOME"]
+theorem pegEval_seqlCml_cons_some {α β δ ε : Type} (G : Peg α β (List δ) ε)
+    (i0 : List (α × Locs)) (h : PegSym α β (List δ) ε)
+    (t : List (PegSym α β (List δ) ε)) (f : List δ → List δ)
+    (i : List (α × Locs)) (r : List δ) (eo : Option (Locs × ε)) :
+    PegEval G (i0, seqlCml (h :: t) f) (.success i r eo) ↔
+      ∃ i1 rh rt eo1, PegEval G (i0, h) (.success i1 rh eo1) ∧
+        PegEval G (i1, seqlCml t id) (.success i rt eo) ∧ r = f (rh ++ rt) := by
+  rw [pegEval_seqlCml_cons]
+  constructor
+  · rintro (⟨fl, fe, -, hx⟩ | ⟨rh, i1, fl, fe, eopt, -, -, hx⟩ |
+      ⟨rh, i1, i', rt, eopt1, eopt2, h1, h2, hx⟩)
+    · simp at hx
+    · simp at hx
+    · simp only [PegResult.success.injEq] at hx
+      obtain ⟨rfl, rfl, rfl⟩ := hx
+      exact ⟨i1, rh, rt, eopt1, h1, h2, rfl⟩
+  · rintro ⟨i1, rh, rt, eo1, h0, h2, rfl⟩
+    exact Or.inr (Or.inr ⟨rh, i1, i, rt, eo1, eo, h0, h2, rfl⟩)
 
 end Flapjack.CakeParser

@@ -44,3 +44,4 @@ val _ = emitIn "peg_eval_nConstructor_wrongtok_typed" "pegSound" "peg_eval_nCons
 val _ = emitIn "peg_eval_nV_wrongtok_typed" "pegSound" "peg_eval_nV_wrongtok";
 val _ = emitIn "peg_eval_nFQV_wrongtok_typed" "pegSound" "peg_eval_nFQV_wrongtok";
 val _ = emitIn "peg_eval_nTyOp_wrongtok_typed" "pegSound" "peg_eval_nTyOp_wrongtok";
+val _ = emitIn "peg_eval_seql_CONS_typed" "pegSound" "peg_eval_seql_CONS";
