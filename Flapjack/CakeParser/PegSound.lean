@@ -273,4 +273,19 @@ theorem peg_eval_tokSymP {β ε : Type}
     exact PegEval.tokSuccess (Token.symbolT s, t2) i _ _
       (by simp [destSymbolT, hP])
 
+open Classical in
+/-- Original `pegsym_to_sym_def` (`pegSoundScript.sml:213`): the first-set
+    contribution of a single PEG expression.  HOL's `f = mktokLf` compares
+    functions extensionally, so the definition is `noncomputable` with the
+    classical decidability instance. -/
+@[hol "cakeml/compiler/parsing/proofs/pegSoundScript.sml" "pegsym_to_sym_def"]
+noncomputable def pegsymToSym {ε : Type} :
+    PegSym Token Nonterminal
+        (List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs)) ε →
+      Set (Flapjack.Misc.Grammar.Symbol Token Nonterminal)
+  | .tok P f =>
+      if f = mktokLf then Flapjack.Misc.Grammar.Symbol.tok '' {t | P t = true} else ∅
+  | .nt N _ => {.nt N}
+  | _ => ∅
+
 end Flapjack.CakeParser

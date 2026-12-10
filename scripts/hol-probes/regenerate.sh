@@ -13795,6 +13795,7 @@ run_probe peg_sound_typed_probeScript.sml peg_sound_typed_probe.out \
   Success_COND_Failure_typed peg_TF_typed peg_FT_typed \
   peg_eval_rpt_never_NONE_typed peg_eval_seql_NIL_typed MAP_TK_11_typed \
   peg_eval_choicel_SING_typed peg_eval_tokSymP_typed \
+  pegsym_to_sym_def_typed \
   "$cake_dir/compiler/parsing/proofs/pegSoundScript.sml" \
   "$cake_dir/compiler/parsing/proofs"
 

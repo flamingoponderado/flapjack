@@ -31,3 +31,4 @@ val _ = emitIn "peg_eval_seql_NIL_typed" "pegSound" "peg_eval_seql_NIL";
 val _ = emitIn "MAP_TK_11_typed" "pegSound" "MAP_TK_11";
 val _ = emitIn "peg_eval_choicel_SING_typed" "pegSound" "peg_eval_choicel_SING";
 val _ = emitIn "peg_eval_tokSymP_typed" "pegSound" "peg_eval_tokSymP";
+val _ = emitIn "pegsym_to_sym_def_typed" "pegSound" "pegsym_to_sym_def";
