@@ -371,4 +371,100 @@ theorem firstSet_CONS_I {α β : Type} (tk : α) (G : Grammar α β) (h : Symbol
     · rw [if_neg hdom] at htk
       exact absurd htk (by simp)
 
+/-- Original `firstSet_singleton` (`NTpropertiesScript.sml:519`): a token is in
+    a word's first set exactly when it starts the first set of some symbol
+    whose nullable prefix precedes it. -/
+@[hol "HOL/examples/formal-languages/context-free/NTpropertiesScript.sml" "firstSet_singleton"]
+theorem firstSet_singleton {α β : Type} (tk : α) (G : Grammar α β) (sf : List (Symbol α β)) :
+    tk ∈ firstSet G sf ↔
+      ∃ p e s, sf = p ++ [e] ++ s ∧ nullable G p ∧ tk ∈ firstSet G [e] := by
+  induction sf with
+  | nil =>
+    constructor
+    · intro h
+      rw [firstSet_NIL] at h
+      exact absurd h (by simp)
+    · rintro ⟨p, e, s, hs, -, -⟩
+      have hlen := congrArg List.length hs
+      simp at hlen
+  | cons hd tl ih =>
+    cases hd with
+    | tok t =>
+      rw [firstSet_TOK]
+      constructor
+      · intro htk
+        refine ⟨[], Symbol.tok t, tl, by simp, nullable_NIL G, ?_⟩
+        rw [firstSet_TOK]
+        exact htk
+      · rintro ⟨p, e, s, hs, hnull, htk'⟩
+        cases p with
+        | nil =>
+          rw [List.nil_append, List.singleton_append] at hs
+          have he : e = Symbol.tok t := by
+            injection hs with h1 _
+            exact h1.symm
+          rw [he, firstSet_TOK] at htk'
+          exact htk'
+        | cons p0 p' =>
+          rw [List.cons_append] at hs
+          injection hs with hp0 _
+          rw [← hp0] at hnull
+          exact absurd hnull (nullable_CONS_TOK G t p')
+    | nt N =>
+      rw [firstSet_NT]
+      constructor
+      · intro htk
+        by_cases hdom : ∃ prods, G.rules.lookup N = some prods
+        · rw [if_pos hdom] at htk
+          rw [Set.mem_union] at htk
+          rcases htk with htk | htk
+          · rw [Set.mem_iUnion₂] at htk
+            obtain ⟨r, ⟨prods, hlook, hmem⟩, hr⟩ := htk
+            refine ⟨[], Symbol.nt N, tl, by simp, nullable_NIL G, ?_⟩
+            rw [firstSet_NT, if_pos ⟨prods, hlook⟩]
+            exact Set.mem_union_left _ (Set.mem_iUnion₂.2 ⟨r, ⟨prods, hlook, hmem⟩, hr⟩)
+          · by_cases hnull : nullable G [Symbol.nt N]
+            · rw [if_pos hnull] at htk
+              obtain ⟨p, e, s, hs, hpn, hte⟩ := ih.1 htk
+              refine ⟨Symbol.nt N :: p, e, s, ?_, ?_, hte⟩
+              · simp only [List.cons_append]
+                rw [hs]
+              · rw [nullable_by_singletons]
+                intro a ha
+                rcases List.mem_cons.mp ha with rfl | ha
+                · exact hnull
+                · exact (nullable_by_singletons G p).1 hpn a ha
+            · rw [if_neg hnull] at htk
+              exact absurd htk (by simp)
+        · rw [if_neg hdom] at htk
+          exact absurd htk (by simp)
+      · rintro ⟨p, e, s, hs, hnull, htk'⟩
+        cases p with
+        | nil =>
+          rw [List.nil_append, List.singleton_append] at hs
+          injection hs with he _
+          rw [← he, firstSet_NT] at htk'
+          by_cases hdom : ∃ prods, G.rules.lookup N = some prods
+          · rw [if_pos hdom] at htk' ⊢
+            rw [firstSet_NIL] at htk'
+            by_cases hnull : nullable G [Symbol.nt N]
+            · rw [if_pos hnull, Set.union_empty] at htk'
+              exact Set.mem_union_left _ htk'
+            · rw [if_neg hnull, Set.union_empty] at htk'
+              exact Set.mem_union_left _ htk'
+          · rw [if_neg hdom] at htk'
+            exact absurd htk' (by simp)
+        | cons p0 p' =>
+          rw [List.cons_append] at hs
+          injection hs with hp0 hs'
+          rw [← hp0] at hnull
+          obtain ⟨hpn, ⟨prods, hlook⟩, hr⟩ := (nullable_cons_nt_gen G N p').1 hnull
+          have htl : tk ∈ firstSet G tl := ih.2 ⟨p', e, s, hs', hpn, htk'⟩
+          rw [if_pos ⟨prods, hlook⟩]
+          refine Set.mem_union_right _ ?_
+          rw [if_pos ?_]
+          · exact htl
+          · simp only [nullable_cons_nt_gen, nullable_NIL, true_and]
+            exact ⟨⟨prods, hlook⟩, hr⟩
+
 end Flapjack.Misc.Grammar
