@@ -10311,7 +10311,7 @@ run_probe bvi_let_helpers_probeScript.sml bvi_let_helpers_probe.out \
   "$cake_dir/compiler/backend"
 
 run_probe data_space_compile_probeScript.sml data_space_compile_probe.out \
-  pMakeSpace_def_typed space_def_typed compile_def_typed \
+  pMakeSpace_def_typed space_def_typed compile_def_typed space_pmatch_typed \
   "$cake_dir/compiler/backend/data_spaceScript.sml" \
   "$cake_dir/compiler/backend"
 

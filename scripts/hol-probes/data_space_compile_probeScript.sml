@@ -12,3 +12,4 @@ fun show label th = if null (hyp th) then
 val _ = show "pMakeSpace_def_typed" data_spaceTheory.pMakeSpace_def;
 val _ = show "space_def_typed" data_spaceTheory.space_def;
 val _ = show "compile_def_typed" data_spaceTheory.compile_def;
+val _ = show "space_pmatch_typed" data_spaceTheory.space_pmatch;
