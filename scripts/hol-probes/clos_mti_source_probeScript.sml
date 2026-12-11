@@ -9,3 +9,6 @@ val _ = (print "exp3_size_append_typed="; Lib.with_flag (Globals.show_types,true
 val _ = (print "collect_apps_more_typed="; Lib.with_flag (Globals.show_types,true) print_term ``!(max_app :num) (args :closLang$exp list) (e :closLang$exp) (args' :closLang$exp list) (e' :closLang$exp). ((args',e') = clos_mti$collect_apps max_app args e) ==> LENGTH args <= LENGTH args'``; print "\n");
 val _ = (print "collect_apps_size_typed="; Lib.with_flag (Globals.show_types,true) print_term (concl clos_mtiTheory.collect_apps_size); print "\n");
 val _ = (print "compile_nil_typed="; Lib.with_flag (Globals.show_types,true) print_term (concl clos_mtiTheory.compile_nil); print "\n");
+val _ = (print "collect_args_idem_typed="; Lib.with_flag (Globals.show_types,true) print_term (concl clos_mtiTheory.collect_args_idem); print "\n");
+val _ = (print "collect_apps_idem_typed="; Lib.with_flag (Globals.show_types,true) print_term (concl clos_mtiTheory.collect_apps_idem); print "\n");
+val _ = (print "intro_multi_idem_typed="; Lib.with_flag (Globals.show_types,true) print_term (concl clos_mtiTheory.intro_multi_idem); print "\n");

@@ -5,3 +5,6 @@ exp3_size_append_typed=!(es1 :exp list) (es2 :exp list). exp3_size (es1 ++ es2) 
 collect_apps_more_typed=!(max_app :num) (args :exp list) (e :exp) (args' :exp list) (e' :exp). (args',e') = collect_apps max_app args e ==> LENGTH args <= LENGTH args'
 collect_apps_size_typed=!(max_app :num) (args :exp list) (e :exp) (args' :exp list) (e' :exp). (args',e') = collect_apps max_app args e ==> list_size exp_size args' + exp_size e' <= list_size exp_size args + exp_size e
 compile_nil_typed=compile (do_mti :bool) (max_app :num) ([] :exp list) = ([] :exp list)
+collect_args_idem_typed=!(max_app :num) (num_args :num) (e :exp) (num_args' :num) (e' :exp). collect_args max_app num_args e = (num_args',e') ==> collect_args max_app num_args' (HD (intro_multi max_app [e'])) = (num_args',HD (intro_multi max_app [e']))
+collect_apps_idem_typed=!(max_app :num) (args :exp list) (e :exp) (args' :exp list) (e' :exp). collect_apps max_app args e = (args',e') ==> collect_apps max_app (intro_multi max_app args') (HD (intro_multi max_app [e'])) = (intro_multi max_app args',HD (intro_multi max_app [e']))
+intro_multi_idem_typed=!(max_app :num) (e :exp list). intro_multi max_app (intro_multi max_app e) = intro_multi max_app e

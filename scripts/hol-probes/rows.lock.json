@@ -276,7 +276,7 @@
     {"bytes": 29231, "out": "clos_mti_collect_args_probe.out", "rows": 57, "sha256": "f3b4c22d74504dfad36c8e085bbbcb0fbd50ff508f1ee9fd87d3a0fb8707724a"},
     {"bytes": 8644, "out": "clos_mti_correct_probe.out", "rows": 26, "sha256": "b13ce8253da9c5782616910f5580d11b7ac8aebdd7627723c586ed28c75683c1"},
     {"bytes": 6362, "out": "clos_mti_install_probe.out", "rows": 15, "sha256": "07503da263db4b279847e4bb853503a91096ebcaad60f36cad311f4df8a263e7"},
-    {"bytes": 1098, "out": "clos_mti_source_probe.out", "rows": 7, "sha256": "5c07367d27ded4837b453865c34ab462808a109d2c9d680b822d6f004eb39677"},
+    {"bytes": 1754, "out": "clos_mti_source_probe.out", "rows": 10, "sha256": "f2dca0272e753defd0541b3ad0a257f240708a5f13c0b4307a83d560a1261618"},
     {"bytes": 24016, "out": "clos_number_correctness_probe.out", "rows": 58, "sha256": "7ccfee522ae3889a62954b02daf59c216a07403f8829ab5b6aa82c86c7314b6d"},
     {"bytes": 20334, "out": "clos_op_definitions_probe.out", "rows": 30, "sha256": "77947226f9f9317a46ef3087cf6adbc3b54aae48c05c46c6a10e90260a34b469"},
     {"bytes": 2937, "out": "clos_op_frontend_probe.out", "rows": 6, "sha256": "a1b664929c9a70cef3f0b0064feb1fbb347b38ac32457796b48235c6d81dbe8c"},
