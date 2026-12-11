@@ -99,3 +99,6 @@ val _ = emit "remove_temp_stack_def_typed" "remove_temp_stack_def";
 val _ = emit "total_colour_def_typed" "total_colour_def";
 val _ = emit "total_colour_alt_typed" "total_colour_alt";
 val _ = emit "word_alloc_def_typed" "word_alloc_def";
+val _ = emit "get_writes_pmatch_typed" "get_writes_pmatch";
+val _ = emit "get_prefs_pmatch_typed" "get_prefs_pmatch";
+val _ = emit "get_forced_pmatch_typed" "get_forced_pmatch";
