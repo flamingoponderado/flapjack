@@ -1143,4 +1143,95 @@ theorem firstSet_nFQV :
       rw [firstSet_TOK, Set.mem_singleton_iff]
       exact hs
 
+/-- The `cmlG` rule of `nEbase`. -/
+private theorem cmlG_lookup_Ebase :
+    cmlG.rules.lookup (mkNT .nEbase) = some (fun r =>
+      r = [Symbol.tok .lparT, Symbol.nt (mkNT .nEseq), Symbol.tok .rparT] ∨
+      r = [Symbol.nt (mkNT .nEtuple)] ∨
+      r = [Symbol.tok .lparT, Symbol.tok .rparT] ∨
+      r = [Symbol.nt (mkNT .nFQV)] ∨
+      r = [Symbol.nt (mkNT .nConstructorName)] ∨
+      r = [Symbol.nt (mkNT .nEliteral)] ∨
+      r = [Symbol.tok .letT, Symbol.nt (mkNT .nLetDecs), Symbol.tok .inT,
+        Symbol.nt (mkNT .nEseq), Symbol.tok .endT] ∨
+      r = [Symbol.tok .lbrackT, Symbol.tok .rbrackT] ∨
+      r = [Symbol.tok .lbrackT, Symbol.nt (mkNT .nElist1), Symbol.tok .rbrackT] ∨
+      r = [Symbol.tok .opT, Symbol.nt (mkNT .nOpID)]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- Original `firstSet_nEbase` (`cmlNTPropsScript.sml:266`).
+
+    Size disclosure (Q27): HOL closes this with `simp` plus one extensionality
+    step; the Lean proof walks the nine productions of the reviewed rule table,
+    reading the four single-nonterminal ones off the ported
+    `firstSet_nEtuple`/`firstSet_nFQV`/`firstSet_nEliteral`/
+    `firstSet_nConstructorName`. -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nEbase"]
+theorem firstSet_nEbase :
+    firstSet cmlG [Symbol.nt (mkNT .nEbase)] =
+      {.letT, .lparT, .lbrackT, .opT} ∪ firstSet cmlG [Symbol.nt (mkNT .nFQV)] ∪
+        firstSet cmlG [Symbol.nt (mkNT .nEliteral)] ∪
+        firstSet cmlG [Symbol.nt (mkNT .nConstructorName)] := by
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, cmlG_lookup_Ebase⟩, cmlG_lookup_Ebase]
+  have hnull : (if nullable cmlG [Symbol.nt (mkNT .nEbase)] then firstSet cmlG [] else ∅)
+      = (∅ : Set Token) := by
+    split
+    · rw [firstSet_NIL]
+    · rfl
+  rw [hnull, Set.union_empty]
+  ext tk
+  simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
+    Set.mem_union, Set.mem_insert_iff, Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨i, hi, ht⟩
+    rcases hi with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      tauto
+    · rw [firstSet_nEtuple, Set.mem_singleton_iff] at ht
+      tauto
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      tauto
+    · tauto
+    · tauto
+    · tauto
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      tauto
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      tauto
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      tauto
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      tauto
+  · intro h
+    rcases h with h | h
+    · rcases h with h | h
+      · rcases h with h | h
+        · rcases h with h | h | h | h
+          · refine ⟨[Symbol.tok .letT, Symbol.nt (mkNT .nLetDecs), Symbol.tok .inT,
+              Symbol.nt (mkNT .nEseq), Symbol.tok .endT], ?_, ?_⟩
+            · simp
+            · rw [firstSet_TOK, Set.mem_singleton_iff]
+              exact h
+          · refine ⟨[Symbol.tok .lparT, Symbol.nt (mkNT .nEseq), Symbol.tok .rparT], ?_, ?_⟩
+            · simp
+            · rw [firstSet_TOK, Set.mem_singleton_iff]
+              exact h
+          · refine ⟨[Symbol.tok .lbrackT, Symbol.tok .rbrackT], ?_, ?_⟩
+            · simp
+            · rw [firstSet_TOK, Set.mem_singleton_iff]
+              exact h
+          · refine ⟨[Symbol.tok .opT, Symbol.nt (mkNT .nOpID)], ?_, ?_⟩
+            · simp
+            · rw [firstSet_TOK, Set.mem_singleton_iff]
+              exact h
+        · refine ⟨_, ?_, h⟩
+          simp
+      · refine ⟨_, ?_, h⟩
+        simp
+    · refine ⟨_, ?_, h⟩
+      simp
+
 end Flapjack.CakeParser

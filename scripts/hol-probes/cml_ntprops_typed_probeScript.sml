@@ -36,3 +36,4 @@ val _ = emitIn "firstSet_nUQConstructorName_typed" "cmlNTProps" "firstSet_nUQCon
 val _ = emitIn "firstSet_nV_typed" "cmlNTProps" "firstSet_nV";
 val _ = emitIn "firstSet_nConstructorName_typed" "cmlNTProps" "firstSet_nConstructorName";
 val _ = emitIn "firstSet_nFQV_typed" "cmlNTProps" "firstSet_nFQV";
+val _ = emitIn "firstSet_nEbase_typed" "cmlNTProps" "firstSet_nEbase";
