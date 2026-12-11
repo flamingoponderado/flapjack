@@ -49,3 +49,7 @@ val _ = emitIn "firstSet_nElogicAND_typed" "cmlNTProps" "firstSet_nElogicAND";
 val _ = emitIn "firstSet_nElogicOR_typed" "cmlNTProps" "firstSet_nElogicOR";
 val _ = emitIn "firstSet_nEhandle_typed" "cmlNTProps" "firstSet_nEhandle";
 val _ = emitIn "firstSet_nE_typed" "cmlNTProps" "firstSet_nE";
+val _ = emitIn "firstSet_nEseq_typed" "cmlNTProps" "firstSet_nEseq";
+val _ = emitIn "firstSet_nElist1_typed" "cmlNTProps" "firstSet_nElist1";
+val _ = emitIn "firstSet_nElist2_typed" "cmlNTProps" "firstSet_nElist2";
+val _ = emitIn "firstSet_nPtuple_typed" "cmlNTProps" "firstSet_nPtuple";
