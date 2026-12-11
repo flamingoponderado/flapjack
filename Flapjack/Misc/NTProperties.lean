@@ -483,4 +483,68 @@ def ntsDerive {α β : Type} (G : Grammar α β) : List β → α → Prop
         prods (p ++ [Symbol.nt (Sum.inl N2)] ++ s)) ∧ nullable G p ∧
         ntsDerive G (N2 :: NS) tok
 
+/-- A non-nullable nonterminal prefix contributes only its own first set:
+    nothing after it can reach the head of the derived word. -/
+theorem firstSet_nt_cons_of_not_nullable {α β : Type} (G : Grammar α β) {N : Sum β Nat}
+    (rest : List (Symbol α β)) (h : ¬ nullable G [Symbol.nt N]) :
+    firstSet G (Symbol.nt N :: rest) = firstSet G [Symbol.nt N] := by
+  rw [firstSet_NT (rest := rest)]
+  rw [firstSet_NT (rest := [])]
+  simp only [if_neg h, Set.union_empty]
+
+/-- Along a left-recursive chain whose productions all start with `N` itself or
+    with the non-nullable `M`, every derivation from `N` must eventually switch
+    to `M`, so the first set of `N` is contained in that of `M`.  This is the
+    least-fixed-point step that unfolding `firstSet_NT` alone cannot supply. -/
+theorem firstSet_nt_chain_subset {α β : Type} (G : Grammar α β) {N M : Sum β Nat}
+    (hM : ¬ nullable G [Symbol.nt M])
+    (hprods : ∀ r, (∃ prods, G.rules.lookup N = some prods ∧ prods r) →
+      (∃ a, r = Symbol.nt N :: a) ∨ (∃ b, r = Symbol.nt M :: b)) :
+    firstSet G [Symbol.nt N] ⊆ firstSet G [Symbol.nt M] := by
+  intro tk ht
+  obtain ⟨rest, hd⟩ := ht
+  have key : ∀ (w : List (Symbol α β)), Derives G [Symbol.nt N] w →
+      ∀ (tk : α) (rest : List (Symbol α β)), Derives G w (Symbol.tok tk :: rest) →
+        tk ∈ firstSet G [Symbol.nt M] ∨ ∃ tail, w = Symbol.nt N :: tail := by
+    intro w hw
+    induction hw with
+    | refl =>
+      intro tk rest _
+      exact Or.inr ⟨[], rfl⟩
+    | tail hab hbc ih =>
+      intro tk rest hder
+      have hb : Derives G _ (Symbol.tok tk :: rest) :=
+        Relation.ReflTransGen.head hbc hder
+      rcases ih tk rest hb with h | ⟨tail', htail'⟩
+      · exact Or.inl h
+      · obtain ⟨p, sym, rhs, s, hb_eq, hc_eq, prods, hlook, hmem⟩ := hbc
+        cases p with
+        | nil =>
+          rw [htail'] at hb_eq
+          simp only [List.nil_append, List.cons_append, List.cons.injEq,
+            Symbol.nt.injEq] at hb_eq
+          obtain ⟨hsym, hs⟩ := hb_eq
+          subst hsym
+          subst hs
+          rcases hprods rhs ⟨prods, hlook, hmem⟩ with ⟨a, rfl⟩ | ⟨b0, rfl⟩
+          · refine Or.inr ⟨a ++ tail', ?_⟩
+            rw [hc_eq]
+            simp only [List.nil_append, List.cons_append]
+          · refine Or.inl ?_
+            rw [← firstSet_nt_cons_of_not_nullable G (b0 ++ tail') hM]
+            rw [hc_eq] at hder
+            simp only [List.nil_append, List.cons_append] at hder
+            exact ⟨rest, hder⟩
+        | cons p0 ps =>
+          rw [htail'] at hb_eq
+          simp only [List.cons_append, List.cons.injEq] at hb_eq
+          obtain ⟨hp0, -⟩ := hb_eq
+          subst hp0
+          refine Or.inr ⟨ps ++ rhs ++ s, ?_⟩
+          rw [hc_eq]
+          simp only [List.cons_append]
+  rcases key _ hd tk rest (Relation.ReflTransGen.refl) with h | ⟨tail, htail⟩
+  · exact h
+  · simp at htail
+
 end Flapjack.Misc.Grammar

@@ -321,16 +321,6 @@ theorem firstSet_nTyOp (rest : List (Symbol Token Nonterminal)) :
       rw [firstSet_TOK, Set.mem_singleton_iff]
       exact hq.symm
 
-/-- A non-nullable nonterminal contributes only its own first set. -/
-private theorem firstSet_nt_cons_of_not_nullable {N : Nonterminal}
-    (rest : List (Symbol Token Nonterminal))
-    (h : ¬ nullable cmlG [Symbol.nt (mkNT N)]) :
-    firstSet cmlG (Symbol.nt (mkNT N) :: rest) = firstSet cmlG [Symbol.nt (mkNT N)] := by
-  rw [mkNT]
-  rw [firstSet_NT (rest := rest)]
-  rw [firstSet_NT (rest := [])]
-  simp only [if_neg h, Set.union_empty]
-
 /-- `nTypeDec` starts with `datatype`, so it is never nullable. -/
 private theorem not_nullable_TypeDec : ¬ nullable cmlG [Symbol.nt (mkNT .nTypeDec)] := by
   rw [mkNT, nullable_CONS_NT]
@@ -385,7 +375,7 @@ theorem firstSet_nLetDecs :
   constructor
   · rintro ⟨i, hi, ht⟩
     rcases hi with rfl | rfl | rfl
-    · rw [firstSet_nt_cons_of_not_nullable _ not_nullable_LetDec, firstSet_nLetDec] at ht
+    · rw [firstSet_nt_cons_of_not_nullable cmlG _ not_nullable_LetDec, firstSet_nLetDec] at ht
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht
       tauto
     · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
@@ -395,11 +385,11 @@ theorem firstSet_nLetDecs :
   · intro h
     rcases h with h | h | h
     · refine ⟨_, Or.inl rfl, ?_⟩
-      rw [firstSet_nt_cons_of_not_nullable _ not_nullable_LetDec, firstSet_nLetDec]
+      rw [firstSet_nt_cons_of_not_nullable cmlG _ not_nullable_LetDec, firstSet_nLetDec]
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
       tauto
     · refine ⟨_, Or.inl rfl, ?_⟩
-      rw [firstSet_nt_cons_of_not_nullable _ not_nullable_LetDec, firstSet_nLetDec]
+      rw [firstSet_nt_cons_of_not_nullable cmlG _ not_nullable_LetDec, firstSet_nLetDec]
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
       tauto
     · refine ⟨_, Or.inr (Or.inl rfl), ?_⟩
@@ -508,7 +498,7 @@ theorem firstSet_nSpecLineList :
   constructor
   · rintro ⟨i, hi, ht⟩
     rcases hi with rfl | rfl | rfl
-    · rw [firstSet_nt_cons_of_not_nullable _ not_nullable_SpecLine, firstSet_nSpecLine] at ht
+    · rw [firstSet_nt_cons_of_not_nullable cmlG _ not_nullable_SpecLine, firstSet_nSpecLine] at ht
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht
       tauto
     · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
@@ -518,22 +508,22 @@ theorem firstSet_nSpecLineList :
   · intro h
     rcases h with h | h | h | h | h
     · refine ⟨_, Or.inl rfl, ?_⟩
-      rw [firstSet_nt_cons_of_not_nullable _ not_nullable_SpecLine, firstSet_nSpecLine]
+      rw [firstSet_nt_cons_of_not_nullable cmlG _ not_nullable_SpecLine, firstSet_nSpecLine]
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
       tauto
     · refine ⟨_, Or.inl rfl, ?_⟩
-      rw [firstSet_nt_cons_of_not_nullable _ not_nullable_SpecLine, firstSet_nSpecLine]
+      rw [firstSet_nt_cons_of_not_nullable cmlG _ not_nullable_SpecLine, firstSet_nSpecLine]
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
       tauto
     · refine ⟨_, Or.inl rfl, ?_⟩
-      rw [firstSet_nt_cons_of_not_nullable _ not_nullable_SpecLine, firstSet_nSpecLine]
+      rw [firstSet_nt_cons_of_not_nullable cmlG _ not_nullable_SpecLine, firstSet_nSpecLine]
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
       tauto
     · refine ⟨_, Or.inr (Or.inl rfl), ?_⟩
       rw [firstSet_TOK, Set.mem_singleton_iff]
       exact h
     · refine ⟨_, Or.inl rfl, ?_⟩
-      rw [firstSet_nt_cons_of_not_nullable _ not_nullable_SpecLine, firstSet_nSpecLine]
+      rw [firstSet_nt_cons_of_not_nullable cmlG _ not_nullable_SpecLine, firstSet_nSpecLine]
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
       tauto
 
@@ -1233,5 +1223,793 @@ theorem firstSet_nEbase :
         simp
     · refine ⟨_, ?_, h⟩
       simp
+
+/-- `nEtuple` starts with `(`, so it is never nullable. -/
+private theorem not_nullable_Etuple : ¬ nullable cmlG [Symbol.nt (mkNT .nEtuple)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_Etuple, Option.some.injEq] at hlook
+  have hmem' : r = [Symbol.tok .lparT, Symbol.nt (mkNT .nElist2), Symbol.tok .rparT] := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  subst hmem'
+  exact nullable_CONS_TOK cmlG .lparT _ hr
+
+/-- `nEliteral` has only token-headed productions, so it is never nullable. -/
+private theorem not_nullable_Eliteral : ¬ nullable cmlG [Symbol.nt (mkNT .nEliteral)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_Eliteral, Option.some.injEq] at hlook
+  have hmem' : (∃ i, r = [Symbol.tok (.intT i)]) ∨
+      (∃ c, r = [Symbol.tok (.charT c)]) ∨
+      (∃ m, r = [Symbol.tok (.stringT m)]) ∨
+      (∃ n, r = [Symbol.tok (.wordT n)]) ∨
+      (∃ m, r = [Symbol.tok (.ffiT m)]) := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  rcases hmem' with ⟨i, rfl⟩ | ⟨c, rfl⟩ | ⟨m, rfl⟩ | ⟨n, rfl⟩ | ⟨m, rfl⟩
+  · exact nullable_CONS_TOK cmlG (.intT i) [] hr
+  · exact nullable_CONS_TOK cmlG (.charT c) [] hr
+  · exact nullable_CONS_TOK cmlG (.stringT m) [] hr
+  · exact nullable_CONS_TOK cmlG (.wordT n) [] hr
+  · exact nullable_CONS_TOK cmlG (.ffiT m) [] hr
+
+/-- A word headed by a non-nullable nonterminal is never nullable. -/
+private theorem not_nullable_cons_of {N : Nonterminal}
+    (h : ¬ nullable cmlG [Symbol.nt (mkNT N)])
+    (rest : List (Symbol Token Nonterminal)) :
+    ¬ nullable cmlG (Symbol.nt (mkNT N) :: rest) := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  refine h ?_
+  rw [mkNT, nullable_CONS_NT]
+  exact ⟨nullable_NIL cmlG, ⟨prods, hlook⟩, ⟨r, ⟨prods, hlook, hmem⟩, hr⟩⟩
+
+/-- `nEbase` is never nullable: every production is token-headed or a single
+    non-nullable nonterminal. -/
+private theorem not_nullable_Ebase : ¬ nullable cmlG [Symbol.nt (mkNT .nEbase)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_Ebase, Option.some.injEq] at hlook
+  have hmem' : r = [Symbol.tok .lparT, Symbol.nt (mkNT .nEseq), Symbol.tok .rparT] ∨
+      r = [Symbol.nt (mkNT .nEtuple)] ∨
+      r = [Symbol.tok .lparT, Symbol.tok .rparT] ∨
+      r = [Symbol.nt (mkNT .nFQV)] ∨
+      r = [Symbol.nt (mkNT .nConstructorName)] ∨
+      r = [Symbol.nt (mkNT .nEliteral)] ∨
+      r = [Symbol.tok .letT, Symbol.nt (mkNT .nLetDecs), Symbol.tok .inT,
+        Symbol.nt (mkNT .nEseq), Symbol.tok .endT] ∨
+      r = [Symbol.tok .lbrackT, Symbol.tok .rbrackT] ∨
+      r = [Symbol.tok .lbrackT, Symbol.nt (mkNT .nElist1), Symbol.tok .rbrackT] ∨
+      r = [Symbol.tok .opT, Symbol.nt (mkNT .nOpID)] := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  rcases hmem' with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact nullable_CONS_TOK cmlG .lparT _ hr
+  · exact not_nullable_Etuple hr
+  · exact nullable_CONS_TOK cmlG .lparT _ hr
+  · exact not_nullable_FQV hr
+  · exact not_nullable_ConstructorName hr
+  · exact not_nullable_Eliteral hr
+  · exact nullable_CONS_TOK cmlG .letT _ hr
+  · exact nullable_CONS_TOK cmlG .lbrackT _ hr
+  · exact nullable_CONS_TOK cmlG .lbrackT _ hr
+  · exact nullable_CONS_TOK cmlG .opT _ hr
+
+/-- The `cmlG` rule of `nEapp`. -/
+private theorem cmlG_lookup_Eapp :
+    cmlG.rules.lookup (mkNT .nEapp) = some (fun r =>
+      r = [Symbol.nt (mkNT .nEapp), Symbol.nt (mkNT .nEbase)] ∨
+      r = [Symbol.nt (mkNT .nEbase)]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nEapp` is never nullable: its two productions are headed by `nEapp` and
+    `nEbase`, whose tail `nEbase` is not nullable. -/
+private theorem not_nullable_Eapp : ¬ nullable cmlG [Symbol.nt (mkNT .nEapp)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_Eapp, Option.some.injEq] at hlook
+  have hmem' : r = [Symbol.nt (mkNT .nEapp), Symbol.nt (mkNT .nEbase)] ∨
+      r = [Symbol.nt (mkNT .nEbase)] := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  rcases hmem' with rfl | rfl
+  · rw [mkNT, nullable_CONS_NT] at hr
+    exact not_nullable_Ebase hr.1
+  · exact not_nullable_Ebase hr
+
+/-- Original `firstSet_nEapp` (`cmlNTPropsScript.sml:288`).
+
+    Size disclosure (Q27): HOL closes this through the `firstSetML` machinery
+    (`firstSetML_eqn` plus two `firstSetML_def` unfoldings).  Lean has no
+    `firstSetML`, so the inclusion that unfolding `firstSet_NT` cannot give is
+    supplied by the grammar-generic `firstSet_nt_chain_subset` (a derivation
+    induction showing every derivation from `nEapp` must switch to `nEbase`),
+    and the reverse inclusion by the `nEbase` production. -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nEapp"]
+theorem firstSet_nEapp :
+    firstSet cmlG [Symbol.nt (mkNT .nEapp)] = firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
+  apply Set.Subset.antisymm
+  · refine firstSet_nt_chain_subset cmlG not_nullable_Ebase ?_
+    intro r hr
+    obtain ⟨prods, hlook, hmem⟩ := hr
+    rw [cmlG_lookup_Eapp, Option.some.injEq] at hlook
+    have hmem' : r = [Symbol.nt (mkNT .nEapp), Symbol.nt (mkNT .nEbase)] ∨
+        r = [Symbol.nt (mkNT .nEbase)] := by
+      rw [← hlook] at hmem
+      simpa using hmem
+    rcases hmem' with rfl | rfl
+    · exact Or.inl ⟨[Symbol.nt (mkNT .nEbase)], rfl⟩
+    · exact Or.inr ⟨[], rfl⟩
+  · intro tk ht
+    rw [firstSet_NT]
+    rw [if_pos ⟨_, cmlG_lookup_Eapp⟩, cmlG_lookup_Eapp]
+    rw [if_neg not_nullable_Eapp, Set.union_empty]
+    refine Set.mem_iUnion₂.mpr ⟨[Symbol.nt (mkNT .nEbase)], ?_, ht⟩
+    simp only [Set.mem_ofPred_eq]
+    exact ⟨_, cmlG_lookup_Eapp, Or.inr rfl⟩
+
+/-- The `cmlG` rule of `nEmult`. -/
+private theorem cmlG_lookup_Emult :
+    cmlG.rules.lookup (mkNT .nEmult) = some (fun r =>
+      r = [Symbol.nt (mkNT .nEmult), Symbol.nt (mkNT .nMultOps),
+        Symbol.nt (mkNT .nEapp)] ∨
+      r = [Symbol.nt (mkNT .nEapp)]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nEmult` is never nullable. -/
+private theorem not_nullable_Emult : ¬ nullable cmlG [Symbol.nt (mkNT .nEmult)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_Emult, Option.some.injEq] at hlook
+  have hmem' : r = [Symbol.nt (mkNT .nEmult), Symbol.nt (mkNT .nMultOps),
+      Symbol.nt (mkNT .nEapp)] ∨ r = [Symbol.nt (mkNT .nEapp)] := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  rcases hmem' with rfl | rfl
+  · rw [mkNT, nullable_CONS_NT] at hr
+    exact not_nullable_cons_of not_nullable_MultOps [Symbol.nt (mkNT .nEapp)] hr.1
+  · exact not_nullable_Eapp hr
+
+/-- Original `firstSet_nEmult` (`cmlNTPropsScript.sml:305`).
+
+    Size disclosure (Q27): as for `firstSet_nEapp`, HOL uses the `firstSetML`
+    machinery; Lean supplies the inclusion through `firstSet_nt_chain_subset`
+    and composes the reverse one through the ported `firstSet_nEapp`. -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nEmult"]
+theorem firstSet_nEmult :
+    firstSet cmlG [Symbol.nt (mkNT .nEmult)] = firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
+  apply Set.Subset.antisymm
+  · have hsub : firstSet cmlG [Symbol.nt (mkNT .nEmult)] ⊆
+        firstSet cmlG [Symbol.nt (mkNT .nEapp)] := by
+      refine firstSet_nt_chain_subset (M := mkNT .nEapp) cmlG not_nullable_Eapp ?_
+      intro r hr
+      obtain ⟨prods, hlook, hmem⟩ := hr
+      rw [cmlG_lookup_Emult, Option.some.injEq] at hlook
+      have hmem' : r = [Symbol.nt (mkNT .nEmult), Symbol.nt (mkNT .nMultOps),
+          Symbol.nt (mkNT .nEapp)] ∨ r = [Symbol.nt (mkNT .nEapp)] := by
+        rw [← hlook] at hmem
+        simpa using hmem
+      rcases hmem' with rfl | rfl
+      · exact Or.inl ⟨[Symbol.nt (mkNT .nMultOps), Symbol.nt (mkNT .nEapp)], rfl⟩
+      · exact Or.inr ⟨[], rfl⟩
+    intro tk ht
+    rw [← firstSet_nEapp]
+    exact hsub ht
+  · intro tk ht
+    rw [← firstSet_nEapp] at ht
+    rw [firstSet_NT]
+    rw [if_pos ⟨_, cmlG_lookup_Emult⟩, cmlG_lookup_Emult]
+    rw [if_neg not_nullable_Emult, Set.union_empty]
+    refine Set.mem_iUnion₂.mpr ⟨[Symbol.nt (mkNT .nEapp)], ?_, ht⟩
+    simp only [Set.mem_ofPred_eq]
+    exact ⟨_, cmlG_lookup_Emult, Or.inr rfl⟩
+
+/-- The `cmlG` rule of `nEadd`. -/
+private theorem cmlG_lookup_Eadd :
+    cmlG.rules.lookup (mkNT .nEadd) = some (fun r =>
+      r = [Symbol.nt (mkNT .nEadd), Symbol.nt (mkNT .nAddOps),
+        Symbol.nt (mkNT .nEmult)] ∨
+      r = [Symbol.nt (mkNT .nEmult)]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nEadd` is never nullable. -/
+private theorem not_nullable_Eadd : ¬ nullable cmlG [Symbol.nt (mkNT .nEadd)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_Eadd, Option.some.injEq] at hlook
+  have hmem' : r = [Symbol.nt (mkNT .nEadd), Symbol.nt (mkNT .nAddOps),
+      Symbol.nt (mkNT .nEmult)] ∨ r = [Symbol.nt (mkNT .nEmult)] := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  rcases hmem' with rfl | rfl
+  · rw [mkNT, nullable_CONS_NT] at hr
+    exact not_nullable_cons_of not_nullable_AddOps [Symbol.nt (mkNT .nEmult)] hr.1
+  · exact not_nullable_Emult hr
+
+/-- Original `firstSet_nEadd` (`cmlNTPropsScript.sml:326`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nEadd"]
+theorem firstSet_nEadd :
+    firstSet cmlG [Symbol.nt (mkNT .nEadd)] = firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
+  apply Set.Subset.antisymm
+  · have hsub : firstSet cmlG [Symbol.nt (mkNT .nEadd)] ⊆
+        firstSet cmlG [Symbol.nt (mkNT .nEmult)] := by
+      refine firstSet_nt_chain_subset (M := mkNT .nEmult) cmlG not_nullable_Emult ?_
+      intro r hr
+      obtain ⟨prods, hlook, hmem⟩ := hr
+      rw [cmlG_lookup_Eadd, Option.some.injEq] at hlook
+      have hmem' : r = [Symbol.nt (mkNT .nEadd), Symbol.nt (mkNT .nAddOps),
+          Symbol.nt (mkNT .nEmult)] ∨ r = [Symbol.nt (mkNT .nEmult)] := by
+        rw [← hlook] at hmem
+        simpa using hmem
+      rcases hmem' with rfl | rfl
+      · exact Or.inl ⟨[Symbol.nt (mkNT .nAddOps), Symbol.nt (mkNT .nEmult)], rfl⟩
+      · exact Or.inr ⟨[], rfl⟩
+    intro tk ht
+    rw [← firstSet_nEmult]
+    exact hsub ht
+  · intro tk ht
+    rw [← firstSet_nEmult] at ht
+    rw [firstSet_NT]
+    rw [if_pos ⟨_, cmlG_lookup_Eadd⟩, cmlG_lookup_Eadd]
+    rw [if_neg not_nullable_Eadd, Set.union_empty]
+    refine Set.mem_iUnion₂.mpr ⟨[Symbol.nt (mkNT .nEmult)], ?_, ht⟩
+    simp only [Set.mem_ofPred_eq]
+    exact ⟨_, cmlG_lookup_Eadd, Or.inr rfl⟩
+
+/-- The `cmlG` rule of `nElistop`. -/
+private theorem cmlG_lookup_Elistop :
+    cmlG.rules.lookup (mkNT .nElistop) = some (fun r =>
+      r = [Symbol.nt (mkNT .nEadd), Symbol.nt (mkNT .nListOps),
+        Symbol.nt (mkNT .nElistop)] ∨
+      r = [Symbol.nt (mkNT .nEadd)]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nElistop` is never nullable. -/
+private theorem not_nullable_Elistop : ¬ nullable cmlG [Symbol.nt (mkNT .nElistop)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_Elistop, Option.some.injEq] at hlook
+  have hmem' : r = [Symbol.nt (mkNT .nEadd), Symbol.nt (mkNT .nListOps),
+      Symbol.nt (mkNT .nElistop)] ∨ r = [Symbol.nt (mkNT .nEadd)] := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  rcases hmem' with rfl | rfl
+  · rw [mkNT, nullable_CONS_NT] at hr
+    exact not_nullable_cons_of not_nullable_ListOps [Symbol.nt (mkNT .nElistop)] hr.1
+  · exact not_nullable_Eadd hr
+
+/-- Original `firstSet_nElistop` (`cmlNTPropsScript.sml:343`).  Both
+    productions start with `nEadd`, so the first set is that of `nEadd`; HOL
+    reaches the same through `firstSetML_eqn` and two `firstSetML_def`
+    unfoldings (size disclosure, Q27). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nElistop"]
+theorem firstSet_nElistop (rest : List (Symbol Token Nonterminal)) :
+    firstSet cmlG (Symbol.nt (mkNT .nElistop) :: rest) =
+      firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, cmlG_lookup_Elistop⟩, cmlG_lookup_Elistop]
+  rw [if_neg not_nullable_Elistop, Set.union_empty]
+  ext tk
+  simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left']
+  constructor
+  · rintro ⟨i, hi, ht⟩
+    rcases hi with rfl | rfl
+    · rw [firstSet_nt_cons_of_not_nullable cmlG
+        [Symbol.nt (mkNT .nListOps), Symbol.nt (mkNT .nElistop)] not_nullable_Eadd,
+        firstSet_nEadd] at ht
+      exact ht
+    · rw [firstSet_nEadd] at ht
+      exact ht
+  · intro ht
+    refine ⟨[Symbol.nt (mkNT .nEadd)], ?_, ?_⟩
+    · simp
+    · rw [firstSet_nEadd]
+      exact ht
+
+/-- The `cmlG` rule of `nErel`. -/
+private theorem cmlG_lookup_Erel :
+    cmlG.rules.lookup (mkNT .nErel) = some (fun r =>
+      r = [Symbol.nt (mkNT .nErel), Symbol.nt (mkNT .nRelOps),
+        Symbol.nt (mkNT .nElistop)] ∨
+      r = [Symbol.nt (mkNT .nElistop)]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nErel` is never nullable. -/
+private theorem not_nullable_Erel : ¬ nullable cmlG [Symbol.nt (mkNT .nErel)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_Erel, Option.some.injEq] at hlook
+  have hmem' : r = [Symbol.nt (mkNT .nErel), Symbol.nt (mkNT .nRelOps),
+      Symbol.nt (mkNT .nElistop)] ∨ r = [Symbol.nt (mkNT .nElistop)] := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  rcases hmem' with rfl | rfl
+  · rw [mkNT, nullable_CONS_NT] at hr
+    exact not_nullable_cons_of not_nullable_RelOps [Symbol.nt (mkNT .nElistop)] hr.1
+  · exact not_nullable_Elistop hr
+
+private theorem firstSet_nErel_single :
+    firstSet cmlG [Symbol.nt (mkNT .nErel)] = firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
+  apply Set.Subset.antisymm
+  · have hsub : firstSet cmlG [Symbol.nt (mkNT .nErel)] ⊆
+        firstSet cmlG [Symbol.nt (mkNT .nElistop)] := by
+      refine firstSet_nt_chain_subset (M := mkNT .nElistop) cmlG not_nullable_Elistop ?_
+      intro r hr
+      obtain ⟨prods, hlook, hmem⟩ := hr
+      rw [cmlG_lookup_Erel, Option.some.injEq] at hlook
+      have hmem' : r = [Symbol.nt (mkNT .nErel), Symbol.nt (mkNT .nRelOps),
+          Symbol.nt (mkNT .nElistop)] ∨ r = [Symbol.nt (mkNT .nElistop)] := by
+        rw [← hlook] at hmem
+        simpa using hmem
+      rcases hmem' with rfl | rfl
+      · exact Or.inl ⟨[Symbol.nt (mkNT .nRelOps), Symbol.nt (mkNT .nElistop)], rfl⟩
+      · exact Or.inr ⟨[], rfl⟩
+    intro tk ht
+    rw [← firstSet_nElistop (rest := [])]
+    exact hsub ht
+  · intro tk ht
+    rw [← firstSet_nElistop (rest := [])] at ht
+    rw [firstSet_NT]
+    rw [if_pos ⟨_, cmlG_lookup_Erel⟩, cmlG_lookup_Erel]
+    rw [if_neg not_nullable_Erel, Set.union_empty]
+    refine Set.mem_iUnion₂.mpr ⟨[Symbol.nt (mkNT .nElistop)], ?_, ht⟩
+    simp only [Set.mem_ofPred_eq]
+    exact ⟨_, cmlG_lookup_Erel, Or.inr rfl⟩
+
+/-- Original `firstSet_nErel` (`cmlNTPropsScript.sml:363`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nErel"]
+theorem firstSet_nErel (rest : List (Symbol Token Nonterminal)) :
+    firstSet cmlG (Symbol.nt (mkNT .nErel) :: rest) =
+      firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
+  rw [firstSet_nt_cons_of_not_nullable cmlG rest not_nullable_Erel]
+  exact firstSet_nErel_single
+
+/-- The `cmlG` rule of `nEcomp`. -/
+private theorem cmlG_lookup_Ecomp :
+    cmlG.rules.lookup (mkNT .nEcomp) = some (fun r =>
+      r = [Symbol.nt (mkNT .nEcomp), Symbol.nt (mkNT .nCompOps),
+        Symbol.nt (mkNT .nErel)] ∨
+      r = [Symbol.nt (mkNT .nErel)]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nEcomp` is never nullable. -/
+private theorem not_nullable_Ecomp : ¬ nullable cmlG [Symbol.nt (mkNT .nEcomp)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_Ecomp, Option.some.injEq] at hlook
+  have hmem' : r = [Symbol.nt (mkNT .nEcomp), Symbol.nt (mkNT .nCompOps),
+      Symbol.nt (mkNT .nErel)] ∨ r = [Symbol.nt (mkNT .nErel)] := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  rcases hmem' with rfl | rfl
+  · rw [mkNT, nullable_CONS_NT] at hr
+    exact not_nullable_cons_of not_nullable_CompOps [Symbol.nt (mkNT .nErel)] hr.1
+  · exact not_nullable_Erel hr
+
+private theorem firstSet_nEcomp_single :
+    firstSet cmlG [Symbol.nt (mkNT .nEcomp)] = firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
+  apply Set.Subset.antisymm
+  · have hsub : firstSet cmlG [Symbol.nt (mkNT .nEcomp)] ⊆
+        firstSet cmlG [Symbol.nt (mkNT .nErel)] := by
+      refine firstSet_nt_chain_subset (M := mkNT .nErel) cmlG not_nullable_Erel ?_
+      intro r hr
+      obtain ⟨prods, hlook, hmem⟩ := hr
+      rw [cmlG_lookup_Ecomp, Option.some.injEq] at hlook
+      have hmem' : r = [Symbol.nt (mkNT .nEcomp), Symbol.nt (mkNT .nCompOps),
+          Symbol.nt (mkNT .nErel)] ∨ r = [Symbol.nt (mkNT .nErel)] := by
+        rw [← hlook] at hmem
+        simpa using hmem
+      rcases hmem' with rfl | rfl
+      · exact Or.inl ⟨[Symbol.nt (mkNT .nCompOps), Symbol.nt (mkNT .nErel)], rfl⟩
+      · exact Or.inr ⟨[], rfl⟩
+    intro tk ht
+    rw [← firstSet_nErel (rest := [])]
+    exact hsub ht
+  · intro tk ht
+    rw [← firstSet_nErel (rest := [])] at ht
+    rw [firstSet_NT]
+    rw [if_pos ⟨_, cmlG_lookup_Ecomp⟩, cmlG_lookup_Ecomp]
+    rw [if_neg not_nullable_Ecomp, Set.union_empty]
+    refine Set.mem_iUnion₂.mpr ⟨[Symbol.nt (mkNT .nErel)], ?_, ht⟩
+    simp only [Set.mem_ofPred_eq]
+    exact ⟨_, cmlG_lookup_Ecomp, Or.inr rfl⟩
+
+/-- Original `firstSet_nEcomp` (`cmlNTPropsScript.sml:381`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nEcomp"]
+theorem firstSet_nEcomp (rest : List (Symbol Token Nonterminal)) :
+    firstSet cmlG (Symbol.nt (mkNT .nEcomp) :: rest) =
+      firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
+  rw [firstSet_nt_cons_of_not_nullable cmlG rest not_nullable_Ecomp]
+  exact firstSet_nEcomp_single
+
+/-- The `cmlG` rule of `nEbefore`. -/
+private theorem cmlG_lookup_Ebefore :
+    cmlG.rules.lookup (mkNT .nEbefore) = some (fun r =>
+      r = [Symbol.nt (mkNT .nEbefore), Symbol.tok (.alphaT (ofString "before")),
+        Symbol.nt (mkNT .nEcomp)] ∨
+      r = [Symbol.nt (mkNT .nEcomp)]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nEbefore` is never nullable. -/
+private theorem not_nullable_Ebefore : ¬ nullable cmlG [Symbol.nt (mkNT .nEbefore)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_Ebefore, Option.some.injEq] at hlook
+  have hmem' : r = [Symbol.nt (mkNT .nEbefore), Symbol.tok (.alphaT (ofString "before")),
+      Symbol.nt (mkNT .nEcomp)] ∨ r = [Symbol.nt (mkNT .nEcomp)] := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  rcases hmem' with rfl | rfl
+  · rw [mkNT, nullable_CONS_NT] at hr
+    exact nullable_CONS_TOK cmlG (.alphaT (ofString "before")) _ hr.1
+  · exact not_nullable_Ecomp hr
+
+private theorem firstSet_nEbefore_single :
+    firstSet cmlG [Symbol.nt (mkNT .nEbefore)] = firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
+  apply Set.Subset.antisymm
+  · have hsub : firstSet cmlG [Symbol.nt (mkNT .nEbefore)] ⊆
+        firstSet cmlG [Symbol.nt (mkNT .nEcomp)] := by
+      refine firstSet_nt_chain_subset (M := mkNT .nEcomp) cmlG not_nullable_Ecomp ?_
+      intro r hr
+      obtain ⟨prods, hlook, hmem⟩ := hr
+      rw [cmlG_lookup_Ebefore, Option.some.injEq] at hlook
+      have hmem' : r = [Symbol.nt (mkNT .nEbefore), Symbol.tok (.alphaT (ofString "before")),
+          Symbol.nt (mkNT .nEcomp)] ∨ r = [Symbol.nt (mkNT .nEcomp)] := by
+        rw [← hlook] at hmem
+        simpa using hmem
+      rcases hmem' with rfl | rfl
+      · exact Or.inl ⟨[Symbol.tok (.alphaT (ofString "before")), Symbol.nt (mkNT .nEcomp)],
+          rfl⟩
+      · exact Or.inr ⟨[], rfl⟩
+    intro tk ht
+    rw [← firstSet_nEcomp (rest := [])]
+    exact hsub ht
+  · intro tk ht
+    rw [← firstSet_nEcomp (rest := [])] at ht
+    rw [firstSet_NT]
+    rw [if_pos ⟨_, cmlG_lookup_Ebefore⟩, cmlG_lookup_Ebefore]
+    rw [if_neg not_nullable_Ebefore, Set.union_empty]
+    refine Set.mem_iUnion₂.mpr ⟨[Symbol.nt (mkNT .nEcomp)], ?_, ht⟩
+    simp only [Set.mem_ofPred_eq]
+    exact ⟨_, cmlG_lookup_Ebefore, Or.inr rfl⟩
+
+/-- Original `firstSet_nEbefore` (`cmlNTPropsScript.sml:398`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nEbefore"]
+theorem firstSet_nEbefore (rest : List (Symbol Token Nonterminal)) :
+    firstSet cmlG (Symbol.nt (mkNT .nEbefore) :: rest) =
+      firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
+  rw [firstSet_nt_cons_of_not_nullable cmlG rest not_nullable_Ebefore]
+  exact firstSet_nEbefore_single
+
+/-- The `cmlG` rule of `nEtyped`. -/
+private theorem cmlG_lookup_Etyped :
+    cmlG.rules.lookup (mkNT .nEtyped) = some (fun r =>
+      r = [Symbol.nt (mkNT .nEbefore)] ∨
+      r = [Symbol.nt (mkNT .nEbefore), Symbol.tok .colonT, Symbol.nt (mkNT .nType)]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nEtyped` is never nullable: both productions are headed by `nEbefore`. -/
+private theorem not_nullable_Etyped : ¬ nullable cmlG [Symbol.nt (mkNT .nEtyped)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_Etyped, Option.some.injEq] at hlook
+  have hmem' : r = [Symbol.nt (mkNT .nEbefore)] ∨
+      r = [Symbol.nt (mkNT .nEbefore), Symbol.tok .colonT, Symbol.nt (mkNT .nType)] := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  rcases hmem' with rfl | rfl
+  · exact not_nullable_Ebefore hr
+  · exact not_nullable_cons_of not_nullable_Ebefore
+      [Symbol.tok .colonT, Symbol.nt (mkNT .nType)] hr
+
+/-- Original `firstSet_nEtyped` (`cmlNTPropsScript.sml:416`).  Both productions
+    start with `nEbefore`, so the first set is that of `nEbefore`; HOL reaches
+    the same through `firstSetML_eqn` and two `firstSetML_def` unfoldings (size
+    disclosure, Q27). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nEtyped"]
+theorem firstSet_nEtyped (rest : List (Symbol Token Nonterminal)) :
+    firstSet cmlG (Symbol.nt (mkNT .nEtyped) :: rest) =
+      firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, cmlG_lookup_Etyped⟩, cmlG_lookup_Etyped]
+  rw [if_neg not_nullable_Etyped, Set.union_empty]
+  ext tk
+  simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left']
+  constructor
+  · rintro ⟨i, hi, ht⟩
+    rcases hi with rfl | rfl
+    · rw [firstSet_nEbefore (rest := [])] at ht
+      exact ht
+    · rw [firstSet_nt_cons_of_not_nullable cmlG
+        [Symbol.tok .colonT, Symbol.nt (mkNT .nType)] not_nullable_Ebefore,
+        firstSet_nEbefore (rest := [])] at ht
+      exact ht
+  · intro ht
+    refine ⟨[Symbol.nt (mkNT .nEbefore)], ?_, ?_⟩
+    · simp
+    · rw [firstSet_nEbefore (rest := [])]
+      exact ht
+
+/-- The `cmlG` rule of `nElogicAND`. -/
+private theorem cmlG_lookup_ElogicAND :
+    cmlG.rules.lookup (mkNT .nElogicAND) = some (fun r =>
+      r = [Symbol.nt (mkNT .nElogicAND), Symbol.tok .andalsoT,
+        Symbol.nt (mkNT .nEtyped)] ∨
+      r = [Symbol.nt (mkNT .nEtyped)]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nElogicAND` is never nullable. -/
+private theorem not_nullable_ElogicAND : ¬ nullable cmlG [Symbol.nt (mkNT .nElogicAND)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_ElogicAND, Option.some.injEq] at hlook
+  have hmem' : r = [Symbol.nt (mkNT .nElogicAND), Symbol.tok .andalsoT,
+      Symbol.nt (mkNT .nEtyped)] ∨ r = [Symbol.nt (mkNT .nEtyped)] := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  rcases hmem' with rfl | rfl
+  · rw [mkNT, nullable_CONS_NT] at hr
+    exact nullable_CONS_TOK cmlG .andalsoT _ hr.1
+  · exact not_nullable_Etyped hr
+
+private theorem firstSet_nElogicAND_single :
+    firstSet cmlG [Symbol.nt (mkNT .nElogicAND)] =
+      firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
+  apply Set.Subset.antisymm
+  · have hsub : firstSet cmlG [Symbol.nt (mkNT .nElogicAND)] ⊆
+        firstSet cmlG [Symbol.nt (mkNT .nEtyped)] := by
+      refine firstSet_nt_chain_subset (M := mkNT .nEtyped) cmlG not_nullable_Etyped ?_
+      intro r hr
+      obtain ⟨prods, hlook, hmem⟩ := hr
+      rw [cmlG_lookup_ElogicAND, Option.some.injEq] at hlook
+      have hmem' : r = [Symbol.nt (mkNT .nElogicAND), Symbol.tok .andalsoT,
+          Symbol.nt (mkNT .nEtyped)] ∨ r = [Symbol.nt (mkNT .nEtyped)] := by
+        rw [← hlook] at hmem
+        simpa using hmem
+      rcases hmem' with rfl | rfl
+      · exact Or.inl ⟨[Symbol.tok .andalsoT, Symbol.nt (mkNT .nEtyped)], rfl⟩
+      · exact Or.inr ⟨[], rfl⟩
+    intro tk ht
+    rw [← firstSet_nEtyped (rest := [])]
+    exact hsub ht
+  · intro tk ht
+    rw [← firstSet_nEtyped (rest := [])] at ht
+    rw [firstSet_NT]
+    rw [if_pos ⟨_, cmlG_lookup_ElogicAND⟩, cmlG_lookup_ElogicAND]
+    rw [if_neg not_nullable_ElogicAND, Set.union_empty]
+    refine Set.mem_iUnion₂.mpr ⟨[Symbol.nt (mkNT .nEtyped)], ?_, ht⟩
+    simp only [Set.mem_ofPred_eq]
+    exact ⟨_, cmlG_lookup_ElogicAND, Or.inr rfl⟩
+
+/-- Original `firstSet_nElogicAND` (`cmlNTPropsScript.sml:435`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nElogicAND"]
+theorem firstSet_nElogicAND (rest : List (Symbol Token Nonterminal)) :
+    firstSet cmlG (Symbol.nt (mkNT .nElogicAND) :: rest) =
+      firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
+  rw [firstSet_nt_cons_of_not_nullable cmlG rest not_nullable_ElogicAND]
+  exact firstSet_nElogicAND_single
+
+/-- The `cmlG` rule of `nElogicOR`. -/
+private theorem cmlG_lookup_ElogicOR :
+    cmlG.rules.lookup (mkNT .nElogicOR) = some (fun r =>
+      r = [Symbol.nt (mkNT .nElogicOR), Symbol.tok .orelseT,
+        Symbol.nt (mkNT .nElogicAND)] ∨
+      r = [Symbol.nt (mkNT .nElogicAND)]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nElogicOR` is never nullable. -/
+private theorem not_nullable_ElogicOR : ¬ nullable cmlG [Symbol.nt (mkNT .nElogicOR)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_ElogicOR, Option.some.injEq] at hlook
+  have hmem' : r = [Symbol.nt (mkNT .nElogicOR), Symbol.tok .orelseT,
+      Symbol.nt (mkNT .nElogicAND)] ∨ r = [Symbol.nt (mkNT .nElogicAND)] := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  rcases hmem' with rfl | rfl
+  · rw [mkNT, nullable_CONS_NT] at hr
+    exact nullable_CONS_TOK cmlG .orelseT _ hr.1
+  · exact not_nullable_ElogicAND hr
+
+private theorem firstSet_nElogicOR_single :
+    firstSet cmlG [Symbol.nt (mkNT .nElogicOR)] =
+      firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
+  apply Set.Subset.antisymm
+  · have hsub : firstSet cmlG [Symbol.nt (mkNT .nElogicOR)] ⊆
+        firstSet cmlG [Symbol.nt (mkNT .nElogicAND)] := by
+      refine firstSet_nt_chain_subset (M := mkNT .nElogicAND) cmlG not_nullable_ElogicAND ?_
+      intro r hr
+      obtain ⟨prods, hlook, hmem⟩ := hr
+      rw [cmlG_lookup_ElogicOR, Option.some.injEq] at hlook
+      have hmem' : r = [Symbol.nt (mkNT .nElogicOR), Symbol.tok .orelseT,
+          Symbol.nt (mkNT .nElogicAND)] ∨ r = [Symbol.nt (mkNT .nElogicAND)] := by
+        rw [← hlook] at hmem
+        simpa using hmem
+      rcases hmem' with rfl | rfl
+      · exact Or.inl ⟨[Symbol.tok .orelseT, Symbol.nt (mkNT .nElogicAND)], rfl⟩
+      · exact Or.inr ⟨[], rfl⟩
+    intro tk ht
+    rw [← firstSet_nElogicAND (rest := [])]
+    exact hsub ht
+  · intro tk ht
+    rw [← firstSet_nElogicAND (rest := [])] at ht
+    rw [firstSet_NT]
+    rw [if_pos ⟨_, cmlG_lookup_ElogicOR⟩, cmlG_lookup_ElogicOR]
+    rw [if_neg not_nullable_ElogicOR, Set.union_empty]
+    refine Set.mem_iUnion₂.mpr ⟨[Symbol.nt (mkNT .nElogicAND)], ?_, ht⟩
+    simp only [Set.mem_ofPred_eq]
+    exact ⟨_, cmlG_lookup_ElogicOR, Or.inr rfl⟩
+
+/-- Original `firstSet_nElogicOR` (`cmlNTPropsScript.sml:455`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nElogicOR"]
+theorem firstSet_nElogicOR (rest : List (Symbol Token Nonterminal)) :
+    firstSet cmlG (Symbol.nt (mkNT .nElogicOR) :: rest) =
+      firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
+  rw [firstSet_nt_cons_of_not_nullable cmlG rest not_nullable_ElogicOR]
+  exact firstSet_nElogicOR_single
+
+/-- The `cmlG` rule of `nEhandle`. -/
+private theorem cmlG_lookup_Ehandle :
+    cmlG.rules.lookup (mkNT .nEhandle) = some (fun r =>
+      r = [Symbol.nt (mkNT .nElogicOR)] ∨
+      r = [Symbol.nt (mkNT .nElogicOR), Symbol.tok .handleT, Symbol.nt (mkNT .nPEs)]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nEhandle` is never nullable: both productions are headed by `nElogicOR`. -/
+private theorem not_nullable_Ehandle : ¬ nullable cmlG [Symbol.nt (mkNT .nEhandle)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_Ehandle, Option.some.injEq] at hlook
+  have hmem' : r = [Symbol.nt (mkNT .nElogicOR)] ∨
+      r = [Symbol.nt (mkNT .nElogicOR), Symbol.tok .handleT, Symbol.nt (mkNT .nPEs)] := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  rcases hmem' with rfl | rfl
+  · exact not_nullable_ElogicOR hr
+  · exact not_nullable_cons_of not_nullable_ElogicOR
+      [Symbol.tok .handleT, Symbol.nt (mkNT .nPEs)] hr
+
+/-- Original `firstSet_nEhandle` (`cmlNTPropsScript.sml:475`).  Both productions
+    start with `nElogicOR`, so the first set is that of `nElogicOR` (size
+    disclosure, Q27: HOL uses `firstSetML_eqn` plus two `firstSetML_def`
+    unfoldings). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nEhandle"]
+theorem firstSet_nEhandle (rest : List (Symbol Token Nonterminal)) :
+    firstSet cmlG (Symbol.nt (mkNT .nEhandle) :: rest) =
+      firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, cmlG_lookup_Ehandle⟩, cmlG_lookup_Ehandle]
+  rw [if_neg not_nullable_Ehandle, Set.union_empty]
+  ext tk
+  simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left']
+  constructor
+  · rintro ⟨i, hi, ht⟩
+    rcases hi with rfl | rfl
+    · rw [firstSet_nElogicOR (rest := [])] at ht
+      exact ht
+    · rw [firstSet_nt_cons_of_not_nullable cmlG
+        [Symbol.tok .handleT, Symbol.nt (mkNT .nPEs)] not_nullable_ElogicOR,
+        firstSet_nElogicOR (rest := [])] at ht
+      exact ht
+  · intro ht
+    refine ⟨[Symbol.nt (mkNT .nElogicOR)], ?_, ?_⟩
+    · simp
+    · rw [firstSet_nElogicOR (rest := [])]
+      exact ht
+
+/-- The `cmlG` rule of `nE`. -/
+private theorem cmlG_lookup_E :
+    cmlG.rules.lookup (mkNT .nE) = some (fun r =>
+      r = [Symbol.tok .ifT, Symbol.nt (mkNT .nE), Symbol.tok .thenT,
+        Symbol.nt (mkNT .nE), Symbol.tok .elseT, Symbol.nt (mkNT .nE)] ∨
+      r = [Symbol.tok .caseT, Symbol.nt (mkNT .nE), Symbol.tok .ofT,
+        Symbol.nt (mkNT .nPEs)] ∨
+      r = [Symbol.tok .fnT, Symbol.nt (mkNT .nPattern), Symbol.tok .darrowT,
+        Symbol.nt (mkNT .nE)] ∨
+      r = [Symbol.tok .raiseT, Symbol.nt (mkNT .nE)] ∨
+      r = [Symbol.nt (mkNT .nEhandle)]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nE` is never nullable: four token-headed productions and the non-nullable
+    `nEhandle`. -/
+private theorem not_nullable_E : ¬ nullable cmlG [Symbol.nt (mkNT .nE)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_E, Option.some.injEq] at hlook
+  have hmem' : r = [Symbol.tok .ifT, Symbol.nt (mkNT .nE), Symbol.tok .thenT,
+      Symbol.nt (mkNT .nE), Symbol.tok .elseT, Symbol.nt (mkNT .nE)] ∨
+      r = [Symbol.tok .caseT, Symbol.nt (mkNT .nE), Symbol.tok .ofT,
+        Symbol.nt (mkNT .nPEs)] ∨
+      r = [Symbol.tok .fnT, Symbol.nt (mkNT .nPattern), Symbol.tok .darrowT,
+        Symbol.nt (mkNT .nE)] ∨
+      r = [Symbol.tok .raiseT, Symbol.nt (mkNT .nE)] ∨
+      r = [Symbol.nt (mkNT .nEhandle)] := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  rcases hmem' with rfl | rfl | rfl | rfl | rfl
+  · exact nullable_CONS_TOK cmlG .ifT _ hr
+  · exact nullable_CONS_TOK cmlG .caseT _ hr
+  · exact nullable_CONS_TOK cmlG .fnT _ hr
+  · exact nullable_CONS_TOK cmlG .raiseT _ hr
+  · exact not_nullable_Ehandle hr
+
+/-- Original `firstSet_nE` (`cmlNTPropsScript.sml:496`).
+
+    Size disclosure (Q27): HOL closes this through `firstSetML_eqn` and two
+    `firstSetML_def` unfoldings; the Lean proof walks the five productions
+    (the `nEhandle` one through the ported `firstSet_nEhandle`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nE"]
+theorem firstSet_nE (rest : List (Symbol Token Nonterminal)) :
+    firstSet cmlG (Symbol.nt (mkNT .nE) :: rest) =
+      firstSet cmlG [Symbol.nt (mkNT .nEbase)] ∪ {.ifT, .caseT, .fnT, .raiseT} := by
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, cmlG_lookup_E⟩, cmlG_lookup_E]
+  rw [if_neg not_nullable_E, Set.union_empty]
+  ext tk
+  simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
+    Set.mem_union, Set.mem_insert_iff, Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨i, hi, ht⟩
+    rcases hi with rfl | rfl | rfl | rfl | rfl
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      tauto
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      tauto
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      tauto
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      tauto
+    · rw [firstSet_nEhandle (rest := [])] at ht
+      exact Or.inl ht
+  · intro h
+    rcases h with h | h | h | h | h
+    · refine ⟨[Symbol.nt (mkNT .nEhandle)], ?_, ?_⟩
+      · simp
+      · rw [firstSet_nEhandle (rest := [])]
+        exact h
+    · refine ⟨[Symbol.tok .ifT, Symbol.nt (mkNT .nE), Symbol.tok .thenT,
+        Symbol.nt (mkNT .nE), Symbol.tok .elseT, Symbol.nt (mkNT .nE)], ?_, ?_⟩
+      · simp
+      · rw [firstSet_TOK, Set.mem_singleton_iff]
+        exact h
+    · refine ⟨[Symbol.tok .caseT, Symbol.nt (mkNT .nE), Symbol.tok .ofT,
+        Symbol.nt (mkNT .nPEs)], ?_, ?_⟩
+      · simp
+      · rw [firstSet_TOK, Set.mem_singleton_iff]
+        exact h
+    · refine ⟨[Symbol.tok .fnT, Symbol.nt (mkNT .nPattern), Symbol.tok .darrowT,
+        Symbol.nt (mkNT .nE)], ?_, ?_⟩
+      · simp
+      · rw [firstSet_TOK, Set.mem_singleton_iff]
+        exact h
+    · refine ⟨[Symbol.tok .raiseT, Symbol.nt (mkNT .nE)], ?_, ?_⟩
+      · simp
+      · rw [firstSet_TOK, Set.mem_singleton_iff]
+        exact h
 
 end Flapjack.CakeParser

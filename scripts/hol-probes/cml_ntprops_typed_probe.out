@@ -20,3 +20,15 @@ firstSet_nV_typed=firstSet cmlG ((NN nV :(token, MMLnonT) symbol)::(rest :(token
 firstSet_nConstructorName_typed=firstSet cmlG ((NN nConstructorName :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = {LongidT str s | (str,s) | s ≠ «» ∧ isAlpha (strsub s (0 :num)) ∧ isUpper (strsub s (0 :num))} ∪ {AlphaT s | s ≠ «» ∧ isUpper (strsub s (0 :num))}
 firstSet_nFQV_typed=firstSet cmlG [(NN nFQV :(token, MMLnonT) symbol)] = firstSet cmlG [(NN nV :(token, MMLnonT) symbol)] ∪ {LongidT m i | (m,i) | i ≠ «» ∧ (isAlpha (strsub i (0 :num)) ⇒ ¬isUpper (strsub i (0 :num)))}
 firstSet_nEbase_typed=firstSet cmlG [(NN nEbase :(token, MMLnonT) symbol)] = {LetT; LparT; LbrackT; OpT} ∪ firstSet cmlG [(NN nFQV :(token, MMLnonT) symbol)] ∪ firstSet cmlG [(NN nEliteral :(token, MMLnonT) symbol)] ∪ firstSet cmlG [(NN nConstructorName :(token, MMLnonT) symbol)]
+firstSet_nEapp_typed=firstSet cmlG [(NN nEapp :(token, MMLnonT) symbol)] = firstSet cmlG [(NN nEbase :(token, MMLnonT) symbol)]
+firstSet_nEmult_typed=firstSet cmlG [(NN nEmult :(token, MMLnonT) symbol)] = firstSet cmlG [(NN nEbase :(token, MMLnonT) symbol)]
+firstSet_nEadd_typed=firstSet cmlG [(NN nEadd :(token, MMLnonT) symbol)] = firstSet cmlG [(NN nEbase :(token, MMLnonT) symbol)]
+firstSet_nElistop_typed=firstSet cmlG ((NN nElistop :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = firstSet cmlG [(NN nEbase :(token, MMLnonT) symbol)]
+firstSet_nErel_typed=firstSet cmlG ((NN nErel :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = firstSet cmlG [(NN nEbase :(token, MMLnonT) symbol)]
+firstSet_nEcomp_typed=firstSet cmlG ((NN nEcomp :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = firstSet cmlG [(NN nEbase :(token, MMLnonT) symbol)]
+firstSet_nEbefore_typed=firstSet cmlG ((NN nEbefore :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = firstSet cmlG [(NN nEbase :(token, MMLnonT) symbol)]
+firstSet_nEtyped_typed=firstSet cmlG ((NN nEtyped :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = firstSet cmlG [(NN nEbase :(token, MMLnonT) symbol)]
+firstSet_nElogicAND_typed=firstSet cmlG ((NN nElogicAND :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = firstSet cmlG [(NN nEbase :(token, MMLnonT) symbol)]
+firstSet_nElogicOR_typed=firstSet cmlG ((NN nElogicOR :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = firstSet cmlG [(NN nEbase :(token, MMLnonT) symbol)]
+firstSet_nEhandle_typed=firstSet cmlG ((NN nEhandle :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = firstSet cmlG [(NN nEbase :(token, MMLnonT) symbol)]
+firstSet_nE_typed=firstSet cmlG ((NN nE :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = firstSet cmlG [(NN nEbase :(token, MMLnonT) symbol)] ∪ {IfT; CaseT; FnT; RaiseT}
