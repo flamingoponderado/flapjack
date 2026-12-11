@@ -34,3 +34,5 @@ val _ = emitIn "firstSet_nEtuple_typed" "cmlNTProps" "firstSet_nEtuple";
 val _ = emitIn "firstSet_nEliteral_typed" "cmlNTProps" "firstSet_nEliteral";
 val _ = emitIn "firstSet_nUQConstructorName_typed" "cmlNTProps" "firstSet_nUQConstructorName";
 val _ = emitIn "firstSet_nV_typed" "cmlNTProps" "firstSet_nV";
+val _ = emitIn "firstSet_nConstructorName_typed" "cmlNTProps" "firstSet_nConstructorName";
+val _ = emitIn "firstSet_nFQV_typed" "cmlNTProps" "firstSet_nFQV";

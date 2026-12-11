@@ -996,4 +996,151 @@ theorem firstSet_nV (rest : List (Symbol Token Nonterminal)) :
       rw [firstSet_TOK, Set.mem_singleton_iff]
       exact hs
 
+/-- HOL's boolean implication `a ⇒ b` on `Bool` results. -/
+private theorem boolImp_of_or (a b : Bool) :
+    (a = false ∨ b = false) → (a = true → b = false) := by
+  intro h ha
+  rcases h with h | h
+  · rw [h] at ha
+    simp at ha
+  · exact h
+
+/-- The converse of `boolImp_of_or`. -/
+private theorem or_of_boolImp (a b : Bool) :
+    (a = true → b = false) → (a = false ∨ b = false) := by
+  intro h
+  cases a
+  · exact Or.inl rfl
+  · exact Or.inr (h rfl)
+
+/-- The `cmlG` rule of `nConstructorName`. -/
+private theorem cmlG_lookup_ConstructorName :
+    cmlG.rules.lookup (mkNT .nConstructorName) = some (fun r =>
+      r = [Symbol.nt (mkNT .nUQConstructorName)] ∨
+      (∃ str s, s ≠ (ofString "") ∧
+        isAlphaChar (strsub s 0) = true ∧
+        isUpperChar (strsub s 0) = true ∧
+        r = [Symbol.tok (.longidT str s)])) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nConstructorName` is never nullable: `nUQConstructorName` is not and the
+    longid production is token-headed. -/
+private theorem not_nullable_ConstructorName :
+    ¬ nullable cmlG [Symbol.nt (mkNT .nConstructorName)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_ConstructorName, Option.some.injEq] at hlook
+  have hmem' : r = [Symbol.nt (mkNT .nUQConstructorName)] ∨
+      (∃ str s, s ≠ (ofString "") ∧
+        isAlphaChar (strsub s 0) = true ∧
+        isUpperChar (strsub s 0) = true ∧
+        r = [Symbol.tok (.longidT str s)]) := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  rcases hmem' with rfl | ⟨str, s, -, -, -, rfl⟩
+  · exact not_nullable_UQConstructorName hr
+  · exact nullable_CONS_TOK cmlG (.longidT str s) [] hr
+
+/-- Original `firstSet_nConstructorName` (`cmlNTPropsScript.sml:205`).
+
+    Size disclosure (Q27): HOL closes this with two `simp` passes plus one
+    extensionality step; the Lean proof walks the two productions (the
+    `nUQConstructorName` one through the ported first-set theorem) and proves
+    non-nullability by hand because there is no `cmlG_FDOM` bundle. -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nConstructorName"]
+theorem firstSet_nConstructorName (rest : List (Symbol Token Nonterminal)) :
+    firstSet cmlG (Symbol.nt (mkNT .nConstructorName) :: rest) =
+      {t : Token | ∃ str s, s ≠ ofString "" ∧ isAlphaChar (strsub s 0) = true ∧
+        isUpperChar (strsub s 0) = true ∧ t = .longidT str s} ∪
+        {t : Token | ∃ s, s ≠ ofString "" ∧ isUpperChar (strsub s 0) = true ∧
+          t = .alphaT s} := by
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, cmlG_lookup_ConstructorName⟩, cmlG_lookup_ConstructorName]
+  rw [if_neg not_nullable_ConstructorName, Set.union_empty]
+  ext tk
+  simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
+    Set.mem_union]
+  constructor
+  · rintro ⟨i, hi, ht⟩
+    rcases hi with rfl | ⟨str, s, hne, halpha, hup, rfl⟩
+    · rw [firstSet_nUQConstructorName, Set.mem_ofPred_eq] at ht
+      obtain ⟨s, hne, hup, hs⟩ := ht
+      exact Or.inr ⟨s, hne, hup, hs⟩
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      exact Or.inl ⟨str, s, hne, halpha, hup, ht⟩
+  · rintro (⟨str, s, hne, halpha, hup, hs⟩ | ⟨s, hne, hup, hs⟩)
+    · refine ⟨_, Or.inr ⟨str, s, hne, halpha, hup, rfl⟩, ?_⟩
+      rw [firstSet_TOK, Set.mem_singleton_iff]
+      exact hs
+    · refine ⟨_, Or.inl rfl, ?_⟩
+      rw [firstSet_nUQConstructorName, Set.mem_ofPred_eq]
+      exact ⟨s, hne, hup, hs⟩
+
+/-- The `cmlG` rule of `nFQV`. -/
+private theorem cmlG_lookup_FQV :
+    cmlG.rules.lookup (mkNT .nFQV) = some (fun r =>
+      r = [Symbol.nt (mkNT .nV)] ∨
+      (∃ str s, s ≠ (ofString "") ∧
+        (isAlphaChar (strsub s 0) = false ∨ isUpperChar (strsub s 0) = false) ∧
+        r = [Symbol.tok (.longidT str s)])) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nFQV` is never nullable: `nV` is not and the longid production is
+    token-headed. -/
+private theorem not_nullable_FQV : ¬ nullable cmlG [Symbol.nt (mkNT .nFQV)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_FQV, Option.some.injEq] at hlook
+  have hmem' : r = [Symbol.nt (mkNT .nV)] ∨
+      (∃ str s, s ≠ (ofString "") ∧
+        (isAlphaChar (strsub s 0) = false ∨ isUpperChar (strsub s 0) = false) ∧
+        r = [Symbol.tok (.longidT str s)]) := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  rcases hmem' with rfl | ⟨str, s, -, -, rfl⟩
+  · exact not_nullable_V hr
+  · exact nullable_CONS_TOK cmlG (.longidT str s) [] hr
+
+/-- Original `firstSet_nFQV` (`cmlNTPropsScript.sml:188`).
+
+    Size disclosure (Q27): HOL closes this with `simp` plus one extensionality
+    step; the Lean proof walks both productions (the `nV` one through the ported
+    `firstSet_nV`) and proves non-nullability by hand. HOL's boolean implication
+    `isAlpha (strsub i 0) ⇒ ¬isUpper (strsub i 0)` is kept as an implication in
+    the statement; the reviewed rule stores it as the equivalent disjunction,
+    bridged by `boolImp_of_or`/`or_of_boolImp`. -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nFQV"]
+theorem firstSet_nFQV :
+    firstSet cmlG [Symbol.nt (mkNT .nFQV)] =
+      firstSet cmlG [Symbol.nt (mkNT .nV)] ∪
+        {t : Token | ∃ str s, s ≠ ofString "" ∧
+          (isAlphaChar (strsub s 0) = true → isUpperChar (strsub s 0) = false) ∧
+          t = .longidT str s} := by
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, cmlG_lookup_FQV⟩, cmlG_lookup_FQV]
+  have hnull : (if nullable cmlG [Symbol.nt (mkNT .nFQV)] then firstSet cmlG [] else ∅)
+      = (∅ : Set Token) := by
+    split
+    · rw [firstSet_NIL]
+    · rfl
+  rw [hnull, Set.union_empty]
+  ext tk
+  simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
+    Set.mem_union]
+  constructor
+  · rintro ⟨i, hi, ht⟩
+    rcases hi with rfl | ⟨str, s, hne, hor, rfl⟩
+    · exact Or.inl ht
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      exact Or.inr ⟨str, s, hne, boolImp_of_or _ _ hor, ht⟩
+  · rintro (h | ⟨str, s, hne, himp, hs⟩)
+    · exact ⟨_, Or.inl rfl, h⟩
+    · refine ⟨_, Or.inr ⟨str, s, hne, or_of_boolImp _ _ himp, rfl⟩, ?_⟩
+      rw [firstSet_TOK, Set.mem_singleton_iff]
+      exact hs
+
 end Flapjack.CakeParser
