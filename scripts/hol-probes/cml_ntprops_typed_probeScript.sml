@@ -66,3 +66,4 @@ val _ = emitIn "firstSet_nPattern_typed" "cmlNTProps" "firstSet_nPattern";
 val _ = emitIn "firstSet_nPatternList_typed" "cmlNTProps" "firstSet_nPatternList";
 val _ = emitIn "firstSet_nPbaseList1_typed" "cmlNTProps" "firstSet_nPbaseList1";
 val _ = emitIn "firstSet_nPEsfx_typed" "cmlNTProps" "firstSet_nPEsfx";
+val _ = emitIn "firstSet_nDecls_typed" "cmlNTProps" "firstSet_nDecls";

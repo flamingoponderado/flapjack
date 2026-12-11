@@ -2974,4 +2974,111 @@ theorem firstSet_nPEsfx (rest : List (Symbol Token Nonterminal)) :
         exact ht
     · exact Or.inr ht
 
+/-- `nTypeAbbrevDec` is never nullable: its only production is token-headed. -/
+private theorem not_nullable_TypeAbbrevDec :
+    ¬ nullable cmlG [Symbol.nt (mkNT .nTypeAbbrevDec)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_TypeAbbrevDec, Option.some.injEq] at hlook
+  have hmem' : r = [Symbol.tok .typeT, Symbol.nt (mkNT .nTypeName), Symbol.tok .equalsT,
+      Symbol.nt (mkNT .nType)] := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  subst hmem'
+  exact nullable_CONS_TOK cmlG .typeT _ hr
+
+/-- `nStructure` is never nullable: its only production is token-headed. -/
+private theorem not_nullable_Structure : ¬ nullable cmlG [Symbol.nt (mkNT .nStructure)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_Structure, Option.some.injEq] at hlook
+  have hmem' : r = [Symbol.tok .structureT, Symbol.nt (mkNT .nStructName),
+      Symbol.nt (mkNT .nOptionalSignatureAscription), Symbol.tok .equalsT,
+      Symbol.tok .structT, Symbol.nt (mkNT .nDecls), Symbol.tok .endT] := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  subst hmem'
+  exact nullable_CONS_TOK cmlG .structureT _ hr
+
+/-- `nDecl` is never nullable: every production is token-headed or headed by a
+    non-nullable nonterminal. -/
+private theorem not_nullable_Decl : ¬ nullable cmlG [Symbol.nt (mkNT .nDecl)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_Decl, Option.some.injEq] at hlook
+  have hmem' : r = [Symbol.tok .valT, Symbol.nt (mkNT .nPattern), Symbol.tok .equalsT,
+      Symbol.nt (mkNT .nE)] ∨
+      r = [Symbol.tok .funT, Symbol.nt (mkNT .nAndFDecls)] ∨
+      r = [Symbol.nt (mkNT .nTypeDec)] ∨
+      r = [Symbol.tok .exceptionT, Symbol.nt (mkNT .nDconstructor)] ∨
+      r = [Symbol.nt (mkNT .nTypeAbbrevDec)] ∨
+      r = [Symbol.tok .localT, Symbol.nt (mkNT .nDecls), Symbol.tok .inT,
+        Symbol.nt (mkNT .nDecls), Symbol.tok .endT] ∨
+      r = [Symbol.nt (mkNT .nStructure)] := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  rcases hmem' with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact nullable_CONS_TOK cmlG .valT _ hr
+  · exact nullable_CONS_TOK cmlG .funT _ hr
+  · exact not_nullable_cons_of not_nullable_TypeDec [] hr
+  · exact nullable_CONS_TOK cmlG .exceptionT _ hr
+  · exact not_nullable_cons_of not_nullable_TypeAbbrevDec [] hr
+  · exact nullable_CONS_TOK cmlG .localT _ hr
+  · exact not_nullable_cons_of not_nullable_Structure [] hr
+
+/-- The `cmlG` rule of `nDecls`. -/
+private theorem cmlG_lookup_Decls :
+    cmlG.rules.lookup (mkNT .nDecls) = some (fun rhs =>
+      rhs = [Symbol.nt (mkNT .nDecl), Symbol.nt (mkNT .nDecls)] ∨
+      rhs = [Symbol.tok .semicolonT, Symbol.nt (mkNT .nDecls)] ∨
+      rhs = []) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nDecls` is nullable through its empty production. -/
+private theorem nullable_Decls : nullable cmlG [Symbol.nt (mkNT .nDecls)] := by
+  rw [mkNT, nullable_CONS_NT]
+  refine ⟨nullable_NIL cmlG, ⟨_, cmlG_lookup_Decls⟩,
+    ⟨[], ⟨_, cmlG_lookup_Decls, by simp⟩, nullable_NIL cmlG⟩⟩
+
+/-- Original `firstSet_nDecls` (`cmlNTPropsScript.sml:102`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nDecls"]
+theorem firstSet_nDecls :
+    firstSet cmlG [Symbol.nt (mkNT .nDecls)] =
+      ({.valT, .datatypeT, .funT, .semicolonT, .exceptionT, .typeT, .localT,
+        .structureT} : Set Token) := by
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, cmlG_lookup_Decls⟩, cmlG_lookup_Decls]
+  rw [if_pos nullable_Decls, firstSet_NIL, Set.union_empty]
+  ext tk
+  simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left']
+  constructor
+  · rintro ⟨i, hi, ht⟩
+    rcases hi with rfl | rfl | rfl
+    · rw [firstSet_nt_cons_of_not_nullable cmlG [Symbol.nt (mkNT .nDecls)]
+        not_nullable_Decl, firstSet_nDecl] at ht
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht ⊢
+      tauto
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht ⊢
+      tauto
+    · rw [firstSet_NIL] at ht
+      simp at ht
+  · intro ht
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht
+    by_cases hsemi : tk = .semicolonT
+    · subst hsemi
+      exact ⟨[Symbol.tok .semicolonT, Symbol.nt (mkNT .nDecls)], by simp, by
+        rw [firstSet_TOK]
+        simp⟩
+    · have hmem : tk ∈ firstSet cmlG [Symbol.nt (mkNT .nDecl)] := by
+        rw [firstSet_nDecl]
+        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht ⊢
+        tauto
+      exact ⟨[Symbol.nt (mkNT .nDecl), Symbol.nt (mkNT .nDecls)], by simp, by
+        rw [firstSet_nt_cons_of_not_nullable cmlG [Symbol.nt (mkNT .nDecls)]
+          not_nullable_Decl]
+        exact hmem⟩
+
 end Flapjack.CakeParser
