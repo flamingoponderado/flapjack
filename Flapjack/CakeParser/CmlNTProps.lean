@@ -2192,4 +2192,149 @@ theorem firstSet_nPtuple (rest : List (Symbol Token Nonterminal)) :
     · rw [firstSet_TOK, Set.mem_singleton_iff]
       exact ht
 
+/-- The `cmlG` rule of `nPbase`. -/
+private theorem cmlG_lookup_Pbase :
+    cmlG.rules.lookup (mkNT .nPbase) = some (fun rhs =>
+      rhs = [Symbol.nt (mkNT .nV)] ∨
+      rhs = [Symbol.nt (mkNT .nConstructorName)] ∨
+      (∃ i, rhs = [Symbol.tok (.intT i)]) ∨
+      (∃ s, rhs = [Symbol.tok (.stringT s)]) ∨
+      (∃ c, rhs = [Symbol.tok (.charT c)]) ∨
+      rhs = [Symbol.nt (mkNT .nPtuple)] ∨
+      rhs = [Symbol.tok .underbarT] ∨
+      rhs = [Symbol.tok .lbrackT, Symbol.tok .rbrackT] ∨
+      rhs = [Symbol.tok .lbrackT, Symbol.nt (mkNT .nPatternList), Symbol.tok .rbrackT] ∨
+      rhs = [Symbol.tok .opT, Symbol.nt (mkNT .nOpID)]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nPbase` is never nullable: every production is token-headed or headed by a
+    non-nullable nonterminal. -/
+private theorem not_nullable_Pbase : ¬ nullable cmlG [Symbol.nt (mkNT .nPbase)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_Pbase, Option.some.injEq] at hlook
+  have hmem' : r = [Symbol.nt (mkNT .nV)] ∨
+      r = [Symbol.nt (mkNT .nConstructorName)] ∨
+      (∃ i, r = [Symbol.tok (.intT i)]) ∨
+      (∃ s, r = [Symbol.tok (.stringT s)]) ∨
+      (∃ c, r = [Symbol.tok (.charT c)]) ∨
+      r = [Symbol.nt (mkNT .nPtuple)] ∨
+      r = [Symbol.tok .underbarT] ∨
+      r = [Symbol.tok .lbrackT, Symbol.tok .rbrackT] ∨
+      r = [Symbol.tok .lbrackT, Symbol.nt (mkNT .nPatternList), Symbol.tok .rbrackT] ∨
+      r = [Symbol.tok .opT, Symbol.nt (mkNT .nOpID)] := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  rcases hmem' with rfl | rfl | ⟨i, rfl⟩ | ⟨s, rfl⟩ | ⟨c, rfl⟩ | rfl | rfl | rfl | rfl | rfl
+  · exact not_nullable_cons_of not_nullable_V [] hr
+  · exact not_nullable_cons_of not_nullable_ConstructorName [] hr
+  · exact nullable_CONS_TOK cmlG (.intT i) _ hr
+  · exact nullable_CONS_TOK cmlG (.stringT s) _ hr
+  · exact nullable_CONS_TOK cmlG (.charT c) _ hr
+  · exact not_nullable_cons_of not_nullable_Ptuple [] hr
+  · exact nullable_CONS_TOK cmlG .underbarT _ hr
+  · exact nullable_CONS_TOK cmlG .lbrackT _ hr
+  · exact nullable_CONS_TOK cmlG .lbrackT _ hr
+  · exact nullable_CONS_TOK cmlG .opT _ hr
+
+/-- Original `firstSet_nPbase` (`cmlNTPropsScript.sml:588`).  The HOL proof
+    unfolds `firstSetML_eqn`/`Once firstSetML_def`; Lean instead uses
+    `firstSet_NT` over the ten `nPbase` productions, `firstSet_TOK` for the
+    token-headed ones and the ported `firstSet_nPtuple`.
+
+    Size disclosure (Q27): the HOL proof is four lines of `simp` over the
+    well-founded `firstSetML` recursion; Lean has no `firstSetML` layer, so the
+    ten productions are enumerated explicitly and the proof is about 80 lines
+    (roughly 20x), far above the 2x budget. -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nPbase"]
+theorem firstSet_nPbase (rest : List (Symbol Token Nonterminal)) :
+    firstSet cmlG (Symbol.nt (mkNT .nPbase) :: rest) =
+      ({.lparT, .underbarT, .lbrackT, .opT} : Set Token) ∪ {tk | ∃ i, tk = .intT i}
+        ∪ {tk | ∃ s, tk = .stringT s} ∪ {tk | ∃ c, tk = .charT c}
+        ∪ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]
+        ∪ firstSet cmlG [Symbol.nt (mkNT .nV)] := by
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, cmlG_lookup_Pbase⟩, cmlG_lookup_Pbase]
+  rw [if_neg not_nullable_Pbase, Set.union_empty]
+  ext tk
+  simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left']
+  constructor
+  · rintro ⟨i, hi, ht⟩
+    rcases hi with rfl | rfl | ⟨i', rfl⟩ | ⟨s', rfl⟩ | ⟨c', rfl⟩ | rfl | rfl | rfl | rfl | rfl
+    · simp only [Set.mem_union]
+      exact Or.inr ht
+    · simp only [Set.mem_union]
+      exact Or.inl (Or.inr ht)
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      simp only [Set.mem_union]
+      exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inr ⟨i', ht⟩))))
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      simp only [Set.mem_union]
+      exact Or.inl (Or.inl (Or.inl (Or.inr ⟨s', ht⟩)))
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      simp only [Set.mem_union]
+      exact Or.inl (Or.inl (Or.inr ⟨c', ht⟩))
+    · rw [firstSet_nPtuple, Set.mem_singleton_iff] at ht
+      simp only [Set.mem_union]
+      exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (by simp [ht])))))
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      simp only [Set.mem_union]
+      exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (by simp [ht])))))
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      simp only [Set.mem_union]
+      exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (by simp [ht])))))
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      simp only [Set.mem_union]
+      exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (by simp [ht])))))
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      simp only [Set.mem_union]
+      exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (by simp [ht])))))
+  · intro ht
+    simp only [Set.mem_union] at ht
+    rcases ht with ((((hA | hB) | hC) | hD) | hE) | hF
+    · simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hA
+      rcases hA with rfl | rfl | rfl | rfl
+      · refine ⟨[Symbol.nt (mkNT .nPtuple)], ?_, ?_⟩
+        · simp
+        · rw [firstSet_nPtuple]
+          simp
+      · refine ⟨[Symbol.tok .underbarT], ?_, ?_⟩
+        · simp
+        · rw [firstSet_TOK]
+          simp
+      · refine ⟨[Symbol.tok .lbrackT, Symbol.tok .rbrackT], ?_, ?_⟩
+        · simp
+        · rw [firstSet_TOK]
+          simp
+      · refine ⟨[Symbol.tok .opT, Symbol.nt (mkNT .nOpID)], ?_, ?_⟩
+        · simp
+        · rw [firstSet_TOK]
+          simp
+    · rw [Set.mem_ofPred_eq] at hB
+      obtain ⟨i', hi⟩ := hB
+      refine ⟨[Symbol.tok (.intT i')], ?_, ?_⟩
+      · simp
+      · rw [firstSet_TOK]
+        simpa using hi
+    · rw [Set.mem_ofPred_eq] at hC
+      obtain ⟨s', hi⟩ := hC
+      refine ⟨[Symbol.tok (.stringT s')], ?_, ?_⟩
+      · simp
+      · rw [firstSet_TOK]
+        simpa using hi
+    · rw [Set.mem_ofPred_eq] at hD
+      obtain ⟨c', hi⟩ := hD
+      refine ⟨[Symbol.tok (.charT c')], ?_, ?_⟩
+      · simp
+      · rw [firstSet_TOK]
+        simpa using hi
+    · refine ⟨[Symbol.nt (mkNT .nConstructorName)], ?_, ?_⟩
+      · simp
+      · exact hE
+    · refine ⟨[Symbol.nt (mkNT .nV)], ?_, ?_⟩
+      · simp
+      · exact hF
+
 end Flapjack.CakeParser

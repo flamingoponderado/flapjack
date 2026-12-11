@@ -53,3 +53,4 @@ val _ = emitIn "firstSet_nEseq_typed" "cmlNTProps" "firstSet_nEseq";
 val _ = emitIn "firstSet_nElist1_typed" "cmlNTProps" "firstSet_nElist1";
 val _ = emitIn "firstSet_nElist2_typed" "cmlNTProps" "firstSet_nElist2";
 val _ = emitIn "firstSet_nPtuple_typed" "cmlNTProps" "firstSet_nPtuple";
+val _ = emitIn "firstSet_nPbase_typed" "cmlNTProps" "firstSet_nPbase";
