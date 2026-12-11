@@ -5,3 +5,4 @@ compile_exp_eq=∀(x :exp). compile_exp x = compile_sing ([] :num list) (0 :num)
 compile_tail=compile_exp (Let [(Var (3 :num) :exp); (Var (1 :num) :exp)] (Var (1 :num) :exp) :exp) = (Let [(Var (3 :num) :exp)] (Var (2 :num) :exp) :exp)
 compile_vars=compile_exp (Let [(Var (3 :num) :exp); (Var (1 :num) :exp)] (Var (0 :num) :exp) :exp) = (Let [(Op (IntOp (Const (0 :int))) ([] :exp list) :exp); (Op (IntOp (Const (0 :int))) ([] :exp list) :exp)] (Var (5 :num) :exp) :exp)
 compile_empty=compile_exp (Let ([] :exp list) (Var (2 :num) :exp) :exp) = (Var (2 :num) :exp)
+exp2_size_APPEND_typed=∀(xs :exp list) (ys :exp list). exp2_size (xs ++ ys) = exp2_size xs + exp2_size ys

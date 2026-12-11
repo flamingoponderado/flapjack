@@ -788,7 +788,7 @@ run_probe bvl_to_bvi_compile_probeScript.sml bvl_to_bvi_compile_probe.out \
   "$cake_dir/compiler/backend/bvl_to_bviScript.sml" "$cake_dir/compiler/backend"
 
 run_probe bvi_let_compile_probeScript.sml bvi_let_compile_probe.out \
-  compile_sing_def compile_sing compile_exp_def compile_exp_eq compile_tail compile_vars compile_empty \
+  compile_sing_def compile_sing compile_exp_def compile_exp_eq compile_tail compile_vars compile_empty exp2_size_APPEND_typed \
   "$cake_dir/compiler/backend/bvi_letScript.sml" "$cake_dir/compiler/backend"
 
 run_probe bvi_let_proof_probeScript.sml bvi_let_proof_probe.out \
