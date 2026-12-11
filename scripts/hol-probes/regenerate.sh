@@ -8995,7 +8995,7 @@ run_probe word_props_code_grows_probeScript.sml word_props_code_grows_probe.out 
   "$cake_dir/compiler/backend/semantics/wordPropsScript.sml" "$cake_dir/compiler/backend/semantics"
 
 run_probe word_depth_call_graph_probeScript.sml word_depth_call_graph_probe.out \
-  max_depth_call_graph_lemma_typed max_depth_call_graph_typed max_depth_Call_NONE_typed \
+  max_depth_call_graph_lemma_typed max_depth_call_graph_typed max_depth_Call_NONE_typed max_depth_Call_SOME_typed \
   "$cake_dir/compiler/backend/proofs/word_depthProofScript.sml" "$cake_dir/compiler/backend/proofs"
 
 run_probe pan_target_root_leaves_probeScript.sml pan_target_root_leaves_probe.out \
