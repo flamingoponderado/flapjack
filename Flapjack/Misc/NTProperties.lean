@@ -349,6 +349,24 @@ theorem nullable_by_singletons {α β : Type} (G : Grammar α β) (sf : List (Sy
         obtain ⟨-, hdom, hr⟩ := (nullable_cons_nt_gen G N []).1 hself
         exact ⟨fun a ha => h a (by simp [ha]), hdom, hr⟩
 
+/-- Original `nullable_alltrees` (`NTpropertiesScript.sml:472`): a word is
+    nullable exactly when each of its symbols heads a valid tree with an empty
+    fringe.  HOL's `lfptree` is the Lean `ParseTree α β Unit`. -/
+@[hol "HOL/examples/formal-languages/context-free/NTpropertiesScript.sml" "nullable_alltrees"]
+theorem nullable_alltrees {α β : Type} (G : Grammar α β) (sf : List (Symbol α β)) :
+    nullable G sf ↔ ∀ sym ∈ sf, ∃ pt : ParseTree α β Unit,
+      validPtree G pt ∧ treeHead pt = sym ∧ treeFringe pt = [] := by
+  constructor
+  · intro hn sym hmem
+    exact singleton_derives_ptree G sym [] ((nullable_by_singletons G sf).1 hn sym hmem)
+  · intro h
+    rw [nullable_by_singletons]
+    intro sym hmem
+    obtain ⟨pt, hv, hh, hf⟩ := h sym hmem
+    have hder := valid_ptree_derive pt G hv
+    rw [hh, hf] at hder
+    exact hder
+
 /-- Original `firstSet_CONS_I` (`NTpropertiesScript.sml:433`): the first set of
     a one-symbol word is contained in that of the word it heads. -/
 @[hol "HOL/examples/formal-languages/context-free/NTpropertiesScript.sml" "firstSet_CONS_I"]

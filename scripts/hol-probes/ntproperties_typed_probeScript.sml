@@ -38,3 +38,4 @@ val _ = emitIn "firstSetML_nullable_prefix_typed" "NTproperties" "firstSetML_nul
 val _ = emitIn "firstSetML_CONS_I_typed" "NTproperties" "firstSetML_CONS_I";
 val _ = emitIn "distinct_nts_derive_firstSetML_typed" "NTproperties" "distinct_nts_derive_firstSetML";
 val _ = emitIn "nts_derive_APPEND_E_typed" "NTproperties" "nts_derive_APPEND_E";
+val _ = emitIn "nullable_alltrees_typed" "NTproperties" "nullable_alltrees";
