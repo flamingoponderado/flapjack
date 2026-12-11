@@ -780,17 +780,62 @@ theorem firstSetML_nt_nonnull_rest {α β : Type} (G : Grammar α β) {M : Sum �
   rw [if_neg hnull]
   rw [if_neg hnull]
 
-/-- When every production of the head nonterminal is token-headed, or is headed
-    by an unseen nonterminal whose own productions are token-headed, the
-    approximate first set of the head's word does not depend on the seen set. -/
+/-- A nonterminal head already in the seen set contributes nothing. -/
+theorem firstSetML_nt_seen {α β : Type} (G : Grammar α β) {N : Sum β Nat}
+    (hnull : ¬ nullable G [Symbol.nt N]) (seen : Set (Sum β Nat)) (h : N ∈ seen)
+    (rest : List (Symbol α β)) :
+    firstSetML G seen (Symbol.nt N :: rest) = ∅ := by
+  simp only [firstSetML]
+  by_cases hd : ∃ prods, G.rules.lookup N = some prods
+  · rw [dif_pos hd]
+    rw [if_pos h]
+    rw [if_neg hnull]
+    rw [Set.empty_union]
+  · rw [dif_neg hd]
+
+/-- The head's own contribution is empty on both sides of the `firstSetML` comparison. -/
+theorem firstSetML_nt_self_eq {α β : Type} (G : Grammar α β) {N : Sum β Nat}
+    (sn : Set (Sum β Nat)) (hnull : ¬ nullable G [Symbol.nt N])
+    (rest' : List (Symbol α β)) :
+    firstSetML G (insert N sn) (Symbol.nt N :: rest') =
+      firstSetML G (insert N (∅ : Set (Sum β Nat))) (Symbol.nt N :: rest') := by
+  rw [firstSetML_nt_seen G hnull (insert N sn) (by simp) rest']
+  rw [firstSetML_nt_seen G hnull (insert N (∅ : Set (Sum β Nat))) (by simp) rest']
+
+/-- An unseen nonterminal with token-headed productions contributes the same set
+    on both sides of the `firstSetML` comparison. -/
+theorem firstSetML_nt_token_eq {α β : Type} (G : Grammar α β) {N M : Sum β Nat}
+    (sn : Set (Sum β Nat)) {prodsM : List (Symbol α β) → Prop}
+    (hlookM : G.rules.lookup M = some prodsM) (hnullM : ¬ nullable G [Symbol.nt M])
+    (htokM : ∀ r', prodsM r' → ∃ t rest'', r' = Symbol.tok t :: rest'')
+    (hMN : M ≠ N) (hMsn : M ∉ sn) (rest' : List (Symbol α β)) :
+    firstSetML G (insert N sn) (Symbol.nt M :: rest') =
+      firstSetML G (insert N (∅ : Set (Sum β Nat))) (Symbol.nt M :: rest') := by
+  have hMins : M ∉ insert N sn := by
+    rw [Set.mem_insert_iff]
+    rintro (rfl | h)
+    · exact hMN rfl
+    · exact hMsn h
+  have hMins0 : M ∉ insert N (∅ : Set (Sum β Nat)) := by
+    rw [Set.mem_insert_iff]
+    rintro (rfl | h)
+    · exact hMN rfl
+    · exact h
+  rw [firstSetML_nt_nonnull_rest G hnullM (insert N sn) rest']
+  rw [firstSetML_nt_nonnull_rest G hnullM (insert N (∅ : Set (Sum β Nat))) rest']
+  rw [firstSetML_nt_token G hlookM hnullM htokM (insert N sn) [] hMins]
+  rw [firstSetML_nt_token G hlookM hnullM htokM (insert N (∅ : Set (Sum β Nat))) [] hMins0]
+
+/-- When each production of an unseen, non-nullable head contributes the same
+    set with and without the extra seen elements, the approximate first set of
+    the head's word does not depend on the seen set. -/
 theorem firstSetML_nt_flat {α β : Type} (G : Grammar α β) {N : Sum β Nat}
     {prods : List (Symbol α β) → Prop} (hlook : G.rules.lookup N = some prods)
     (hnull : ¬ nullable G [Symbol.nt N])
     (sn : Set (Sum β Nat)) (rest : List (Symbol α β)) (hN : N ∉ sn)
-    (hflat : ∀ r, prods r → (∃ t rest', r = Symbol.tok t :: rest') ∨
-      ∃ M prodsM rest', r = Symbol.nt M :: rest' ∧ M ≠ N ∧ M ∉ sn ∧
-        G.rules.lookup M = some prodsM ∧ ¬ nullable G [Symbol.nt M] ∧
-          ∀ r', prodsM r' → ∃ t rest'', r' = Symbol.tok t :: rest'') :
+    (hflat : ∀ r, prods r →
+      firstSetML G (insert N sn) r =
+        firstSetML G (insert N (∅ : Set (Sum β Nat))) r) :
     firstSetML G sn (Symbol.nt N :: rest) = firstSetML G ∅ [Symbol.nt N] := by
   have hL : firstSetML G sn (Symbol.nt N :: rest)
       = ⋃ r ∈ {r | (⟨prods, hlook⟩ : ∃ p, G.rules.lookup N = some p).choose r},
@@ -802,7 +847,7 @@ theorem firstSetML_nt_flat {α β : Type} (G : Grammar α β) {N : Sum β Nat}
     rw [Set.union_empty]
   have hR : firstSetML G ∅ [Symbol.nt N]
       = ⋃ r ∈ {r | (⟨prods, hlook⟩ : ∃ p, G.rules.lookup N = some p).choose r},
-          firstSetML G (insert N ∅) r := by
+          firstSetML G (insert N (∅ : Set (Sum β Nat))) r := by
     simp only [firstSetML]
     rw [dif_pos (⟨prods, hlook⟩ : ∃ p, G.rules.lookup N = some p)]
     rw [if_neg (by simp)]
@@ -813,22 +858,7 @@ theorem firstSetML_nt_flat {α β : Type} (G : Grammar α β) {N : Sum β Nat}
   intro r hr
   rw [Set.mem_ofPred_eq] at hr
   rw [firstSetML_choose_mem G hlook _ r] at hr
-  rcases hflat r hr with ⟨t, rest', rfl⟩ | ⟨M, prodsM, rest', rfl, hMN, hMsn, hlookM, hnullM, htokM⟩
-  · simp only [firstSetML]
-  · have hMins : M ∉ insert N sn := by
-      rw [Set.mem_insert_iff]
-      rintro (rfl | h)
-      · exact hMN rfl
-      · exact hMsn h
-    have hMins0 : M ∉ insert N (∅ : Set (Sum β Nat)) := by
-      rw [Set.mem_insert_iff]
-      rintro (rfl | h)
-      · exact hMN rfl
-      · exact h
-    rw [firstSetML_nt_nonnull_rest G hnullM (insert N sn) rest']
-    rw [firstSetML_nt_nonnull_rest G hnullM (insert N (∅ : Set (Sum β Nat))) rest']
-    rw [firstSetML_nt_token G hlookM hnullM htokM (insert N sn) [] hMins]
-    rw [firstSetML_nt_token G hlookM hnullM htokM (insert N (∅ : Set (Sum β Nat))) [] hMins0]
+  exact hflat r hr
 
 /-- Original `firstSetML_firstSet` (`NTpropertiesScript.sml:399`): the
     approximation never exceeds the real first set. -/

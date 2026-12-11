@@ -3363,17 +3363,17 @@ theorem firstSets_nV_nConstructorName (t : Token) :
 
 /-- Original `firstSetML_nV` (`cmlNTPropsScript.sml:224`): away from the seen
     set, the approximate first set of `nV`'s word is the first set itself,
-    because every `nV` production is a single token. -/
+    because every `nV` production is token-headed. -/
 @[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSetML_nV"]
 theorem firstSetML_nV (sn : Set (Sum Nonterminal Nat)) (rest : List (Symbol Token Nonterminal))
     (h : mkNT .nV ∉ sn) :
     firstSetML cmlG sn (Symbol.nt (mkNT .nV) :: rest) = firstSet cmlG [Symbol.nt (mkNT .nV)] := by
   rw [firstSetML_eqn]
-  exact firstSetML_nt_token cmlG cmlG_lookup_V not_nullable_V
+  exact firstSetML_nt_flat cmlG cmlG_lookup_V not_nullable_V sn rest h
     (fun r hr => by
       rcases hr with ⟨s, -, -, -, rfl⟩ | ⟨s, -, rfl⟩
-      · exact ⟨_, [], rfl⟩
-      · exact ⟨_, [], rfl⟩) sn rest h
+      · simp only [firstSetML]
+      · simp only [firstSetML])
 
 /-- Original `firstSetML_nEliteral` (`cmlNTPropsScript.sml:257`): every
     `nEliteral` production is a single literal token. -/
@@ -3383,18 +3383,18 @@ theorem firstSetML_nEliteral (sn : Set (Sum Nonterminal Nat))
     firstSetML cmlG sn (Symbol.nt (mkNT .nEliteral) :: rest) =
       firstSet cmlG [Symbol.nt (mkNT .nEliteral)] := by
   rw [firstSetML_eqn]
-  exact firstSetML_nt_token cmlG cmlG_lookup_Eliteral not_nullable_Eliteral
+  exact firstSetML_nt_flat cmlG cmlG_lookup_Eliteral not_nullable_Eliteral sn rest h
     (fun r hr => by
       rcases hr with ⟨i, rfl⟩ | ⟨c, rfl⟩ | ⟨m, rfl⟩ | ⟨n, rfl⟩ | ⟨m, rfl⟩
-      · exact ⟨_, [], rfl⟩
-      · exact ⟨_, [], rfl⟩
-      · exact ⟨_, [], rfl⟩
-      · exact ⟨_, [], rfl⟩
-      · exact ⟨_, [], rfl⟩) sn rest h
+      · simp only [firstSetML]
+      · simp only [firstSetML]
+      · simp only [firstSetML]
+      · simp only [firstSetML]
+      · simp only [firstSetML])
 
 /-- Original `firstSetML_nConstructorName` (`cmlNTPropsScript.sml:214`): the
     two `nConstructorName` productions are a single `nUQConstructorName`
-    nonterminal (itself token-only) and a single `longidT` token. -/
+    nonterminal (itself token-headed) and a single `longidT` token. -/
 @[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSetML_nConstructorName"]
 theorem firstSetML_nConstructorName (sn : Set (Sum Nonterminal Nat))
     (rest : List (Symbol Token Nonterminal))
@@ -3406,16 +3406,16 @@ theorem firstSetML_nConstructorName (sn : Set (Sum Nonterminal Nat))
     sn rest h.1
     (fun r hr => by
       rcases hr with rfl | ⟨str, s, -, -, -, rfl⟩
-      · refine Or.inr ⟨mkNT .nUQConstructorName, _, [], rfl, ?_, h.2,
-          cmlG_lookup_UQConstructorName, not_nullable_UQConstructorName, ?_⟩
-        · simp [mkNT]
-        · intro r' hr'
-          obtain ⟨s', -, -, rfl⟩ := hr'
-          exact ⟨_, [], rfl⟩
-      · exact Or.inl ⟨_, [], rfl⟩)
+      · exact firstSetML_nt_token_eq cmlG sn cmlG_lookup_UQConstructorName
+          not_nullable_UQConstructorName
+          (fun r' hr' => by
+            obtain ⟨s', -, -, rfl⟩ := hr'
+            exact ⟨_, [], rfl⟩)
+          (by simp [mkNT]) h.2 []
+      · simp only [firstSetML])
 
 /-- Original `firstSetML_nFQV` (`cmlNTPropsScript.sml:233`): the
-    `nFQV` productions are a single `nV` nonterminal (token-only) and a single
+    `nFQV` productions are a single `nV` nonterminal (token-headed) and a single
     `longidT` token. -/
 @[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSetML_nFQV"]
 theorem firstSetML_nFQV (sn : Set (Sum Nonterminal Nat))
@@ -3427,12 +3427,12 @@ theorem firstSetML_nFQV (sn : Set (Sum Nonterminal Nat))
   exact firstSetML_nt_flat cmlG cmlG_lookup_FQV not_nullable_FQV sn rest h.1
     (fun r hr => by
       rcases hr with rfl | ⟨str, s, -, -, rfl⟩
-      · refine Or.inr ⟨mkNT .nV, _, [], rfl, ?_, h.2, cmlG_lookup_V, not_nullable_V, ?_⟩
-        · simp [mkNT]
-        · intro r' hr'
-          rcases hr' with ⟨s', -, -, -, rfl⟩ | ⟨s', -, rfl⟩
-          · exact ⟨_, [], rfl⟩
-          · exact ⟨_, [], rfl⟩
-      · exact Or.inl ⟨_, [], rfl⟩)
+      · exact firstSetML_nt_token_eq cmlG sn cmlG_lookup_V not_nullable_V
+          (fun r' hr' => by
+            rcases hr' with ⟨s', -, -, -, rfl⟩ | ⟨s', -, rfl⟩
+            · exact ⟨_, [], rfl⟩
+            · exact ⟨_, [], rfl⟩)
+          (by simp [mkNT]) h.2 []
+      · simp only [firstSetML])
 
 end Flapjack.CakeParser
