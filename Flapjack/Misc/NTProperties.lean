@@ -737,13 +737,14 @@ theorem firstSetML_choose_mem {α β : Type} (G : Grammar α β) {N : Sum β Nat
   have heq : hh.choose = prods := Option.some.inj (hs.symm.trans hlook)
   rw [heq]
 
-/-- When every production of the head nonterminal is a single token, the
+/-- When every production of the head nonterminal is token-headed, the
     approximate first set of the head's word does not depend on the seen set
-    (the head itself being unseen), because a token production contributes its
-    token whatever has already been unfolded. -/
+    (the head itself being unseen), because a token-headed production
+    contributes its token whatever has already been unfolded. -/
 theorem firstSetML_nt_token {α β : Type} (G : Grammar α β) {N : Sum β Nat}
     {prods : List (Symbol α β) → Prop} (hlook : G.rules.lookup N = some prods)
-    (hnull : ¬ nullable G [Symbol.nt N]) (htok : ∀ r, prods r → ∃ t, r = [Symbol.tok t])
+    (hnull : ¬ nullable G [Symbol.nt N])
+    (htok : ∀ r, prods r → ∃ t rest', r = Symbol.tok t :: rest')
     (sn : Set (Sum β Nat)) (rest : List (Symbol α β)) (hN : N ∉ sn) :
     firstSetML G sn (Symbol.nt N :: rest) = firstSetML G ∅ [Symbol.nt N] := by
   have hL : firstSetML G sn (Symbol.nt N :: rest)
@@ -767,8 +768,67 @@ theorem firstSetML_nt_token {α β : Type} (G : Grammar α β) {N : Sum β Nat}
   intro r hr
   rw [Set.mem_ofPred_eq] at hr
   rw [firstSetML_choose_mem G hlook _ r] at hr
-  obtain ⟨t, rfl⟩ := htok r hr
+  obtain ⟨t, rest', rfl⟩ := htok r hr
   simp only [firstSetML]
+
+/-- A non-nullable nonterminal head ignores the rest of the word. -/
+theorem firstSetML_nt_nonnull_rest {α β : Type} (G : Grammar α β) {M : Sum β Nat}
+    (hnull : ¬ nullable G [Symbol.nt M]) (seen : Set (Sum β Nat))
+    (rest : List (Symbol α β)) :
+    firstSetML G seen (Symbol.nt M :: rest) = firstSetML G seen [Symbol.nt M] := by
+  simp only [firstSetML]
+  rw [if_neg hnull]
+  rw [if_neg hnull]
+
+/-- When every production of the head nonterminal is token-headed, or is headed
+    by an unseen nonterminal whose own productions are token-headed, the
+    approximate first set of the head's word does not depend on the seen set. -/
+theorem firstSetML_nt_flat {α β : Type} (G : Grammar α β) {N : Sum β Nat}
+    {prods : List (Symbol α β) → Prop} (hlook : G.rules.lookup N = some prods)
+    (hnull : ¬ nullable G [Symbol.nt N])
+    (sn : Set (Sum β Nat)) (rest : List (Symbol α β)) (hN : N ∉ sn)
+    (hflat : ∀ r, prods r → (∃ t rest', r = Symbol.tok t :: rest') ∨
+      ∃ M prodsM rest', r = Symbol.nt M :: rest' ∧ M ≠ N ∧ M ∉ sn ∧
+        G.rules.lookup M = some prodsM ∧ ¬ nullable G [Symbol.nt M] ∧
+          ∀ r', prodsM r' → ∃ t rest'', r' = Symbol.tok t :: rest'') :
+    firstSetML G sn (Symbol.nt N :: rest) = firstSetML G ∅ [Symbol.nt N] := by
+  have hL : firstSetML G sn (Symbol.nt N :: rest)
+      = ⋃ r ∈ {r | (⟨prods, hlook⟩ : ∃ p, G.rules.lookup N = some p).choose r},
+          firstSetML G (insert N sn) r := by
+    simp only [firstSetML]
+    rw [dif_pos (⟨prods, hlook⟩ : ∃ p, G.rules.lookup N = some p)]
+    rw [if_neg hN]
+    rw [if_neg hnull]
+    rw [Set.union_empty]
+  have hR : firstSetML G ∅ [Symbol.nt N]
+      = ⋃ r ∈ {r | (⟨prods, hlook⟩ : ∃ p, G.rules.lookup N = some p).choose r},
+          firstSetML G (insert N ∅) r := by
+    simp only [firstSetML]
+    rw [dif_pos (⟨prods, hlook⟩ : ∃ p, G.rules.lookup N = some p)]
+    rw [if_neg (by simp)]
+    rw [if_neg hnull]
+    rw [Set.union_empty]
+  rw [hL, hR]
+  apply Set.iUnion₂_congr
+  intro r hr
+  rw [Set.mem_ofPred_eq] at hr
+  rw [firstSetML_choose_mem G hlook _ r] at hr
+  rcases hflat r hr with ⟨t, rest', rfl⟩ | ⟨M, prodsM, rest', rfl, hMN, hMsn, hlookM, hnullM, htokM⟩
+  · simp only [firstSetML]
+  · have hMins : M ∉ insert N sn := by
+      rw [Set.mem_insert_iff]
+      rintro (rfl | h)
+      · exact hMN rfl
+      · exact hMsn h
+    have hMins0 : M ∉ insert N (∅ : Set (Sum β Nat)) := by
+      rw [Set.mem_insert_iff]
+      rintro (rfl | h)
+      · exact hMN rfl
+      · exact h
+    rw [firstSetML_nt_nonnull_rest G hnullM (insert N sn) rest']
+    rw [firstSetML_nt_nonnull_rest G hnullM (insert N (∅ : Set (Sum β Nat))) rest']
+    rw [firstSetML_nt_token G hlookM hnullM htokM (insert N sn) [] hMins]
+    rw [firstSetML_nt_token G hlookM hnullM htokM (insert N (∅ : Set (Sum β Nat))) [] hMins0]
 
 /-- Original `firstSetML_firstSet` (`NTpropertiesScript.sml:399`): the
     approximation never exceeds the real first set. -/
