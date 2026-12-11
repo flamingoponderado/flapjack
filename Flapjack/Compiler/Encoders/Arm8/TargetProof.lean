@@ -10,11 +10,14 @@ public import Flapjack.Compiler.Encoders.Arm8.Target
 (`length_arm8_encode`, `length_arm8_enc`, `arm8_encode_not_nil`, `arm8_encoding`) before
 the state-transition proof of `arm8_encoder_correct`.  This module also contains the
 first semantic helper lemmas, `Decode_EncodeBitMask` (word64 conjunct) and `mul_long`.
-None of these declarations is tagged as an exact HOL port: HOL's structural lemmas range
-over the full L3 `arm8$instruction` datatype, while `Insn` here is the subset that
-`arm8_ast` emits, `encodeBytes` replaces HOL's `arm8_encode` `BadCode` result with its
-four zero bytes, and the bitmask/product helpers use Flapjack's `Nat` and `BitVec`
-carriers instead of HOL's word/bitstring operations.
+Only `mul_long` is tagged: it is a fixed-width bit-vector identity, so `word64`,
+`word128`, `n2w`, `w2n`, `w2w` and `127 >< 64` are rendered exactly by
+`BitVec 64`, `BitVec 128`, `BitVec.ofNat`, `toNat`, `zeroExtend` and
+`extractLsb' 64 64`. The structural lemmas are not tagged because HOL's range
+over the full L3 `arm8$instruction` datatype while `Insn` here is the subset that
+`arm8_ast` emits, and `encodeBytes` replaces HOL's `arm8_encode` `BadCode` result
+with its four zero bytes; `Decode_EncodeBitMask` is not tagged because only its
+word64 conjunct is stated and the decoded word is given as `w.toNat`.
 
 The main `arm8_encoder_correct` theorem is not ported: it needs the ARMv8 L3 machine
 semantics (`arm8Script.sml` and `arm8_stepScript.sml`), which Flapjack does not yet
@@ -64,8 +67,10 @@ theorem decodeEncodeBitMask (w : W) (n s r : Nat)
   simp only [encodeBitMask] at h
   split at h <;> simp_all
 
-/-- `mul_long`: the high 64 bits of the 128-bit product, stated over `BitVec` rather
-than HOL's `word128`/`w2w`/`extract`. -/
+/-- Exact HOL `mul_long` (`arm8_targetProofScript.sml:255`): the high 64 bits of
+the 128-bit product, with `n2w`/`w2n`/`w2w`/`127 >< 64` rendered by
+`BitVec.ofNat`/`toNat`/`zeroExtend`/`extractLsb' 64 64`. -/
+@[hol "cakeml/compiler/encoders/arm8/proofs/arm8_targetProofScript.sml" "mul_long"]
 theorem mulLong (a b : BitVec 64) :
     BitVec.ofNat 64 ((a.toNat * b.toNat) / 2^64) =
       ((a.zeroExtend 128) * (b.zeroExtend 128)).extractLsb' 64 64 := by

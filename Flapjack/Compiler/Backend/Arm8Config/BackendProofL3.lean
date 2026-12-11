@@ -22,7 +22,13 @@ The register-name and range-test lemmas it shares with the closed-model proof
 live in `Arm8Config.Names` and `Arm8/BitVecLemmas.lean`.
 
 The machine-configuration half of `arm8_configProofScript.sml` over the L3
-carriers is in `Arm8Config.ProofsL3`.  Flapjack-specific instantiation, so untagged.
+carriers is in `Arm8Config.ProofsL3`.
+
+`arm8_backend_config_ok` is tagged here on `arm8BackendConfigOkRawL3`: that
+statement is exactly `backend_config_ok arm8_config arm8_backend_config`, with
+`arm8ConfigL3` the tagged `arm8_config_def` rendering and `arm8BackendConfig` the
+tagged `arm8_backend_config_def` rendering.  The GC-free
+`pancakeArm8BackendConfig` variants below stay untagged (no HOL original).
 
 This proof is a near-duplicate of `Arm8Config.BackendProof.arm8BackendConfigOkRaw`
 in the closed model: `arm8ConfigL3` and `arm8Config` have the same sixteen field
@@ -38,8 +44,11 @@ namespace Flapjack.Compiler.Backend.Arm8Config
 open Flapjack Flapjack.Compiler.Encoders.Asm Flapjack.Compiler.Backend.BackendProof
 open Flapjack.Compiler.Encoders.Arm8.L3
 
-/-- `backend_config_ok` at `arm8_config` and `arm8_backend_config`, over the L3
-configuration. -/
+/-- HOL `arm8_backend_config_ok` (`arm8_configProofScript.sml:26-59`):
+    `backend_config_ok arm8_config arm8_backend_config`, over the L3 configuration
+    (`arm8ConfigL3`) and the tagged `arm8_backend_config` rendering. -/
+@[hol "cakeml/compiler/backend/arm8/proofs/arm8_configProofScript.sml"
+  "arm8_backend_config_ok"]
 theorem arm8BackendConfigOkRawL3 :
     backendConfigOk arm8ConfigL3 arm8BackendConfig := by
   unfold backendConfigOk

@@ -12272,7 +12272,7 @@ run_probe pancake_pan_to_word_proof_typed_probeScript.sml \
   "$cake_dir/pancake/proofs"
 run_probe arm8_target_proof_typed_probeScript.sml \
   arm8_target_proof_typed_probe.out \
-  arm8_encoder_correct_typed arm8_target_ok_typed \
+  arm8_encoder_correct_typed arm8_target_ok_typed mul_long_typed \
   "$cake_dir/compiler/encoders/arm8/proofs/arm8_targetProofScript.sml" \
   "$cake_dir/compiler/encoders/arm8/proofs"
 run_probe pancake_pan_to_target_proof_typed_probeScript.sml pancake_pan_to_target_proof_typed_probe.out \
@@ -13549,7 +13549,7 @@ run_probe arm8_step_defs_typed_probeScript.sml arm8_step_defs_typed_probe.out \
   "$hol_dir/examples/l3-machine-code/arm8/step/arm8_stepScript.sml" "$cake_dir/compiler/backend"
 
 run_probe arm8_config_proof_typed_probeScript.sml arm8_config_proof_typed_probe.out \
-  is_arm8_machine_config_def_typed arm8_machine_config_ok_typed arm8_init_ok_typed \
+  is_arm8_machine_config_def_typed arm8_machine_config_ok_typed arm8_init_ok_typed arm8_backend_config_ok_typed \
   "$cake_dir/compiler/backend/arm8/proofs/arm8_configProofScript.sml" "$cake_dir/compiler/backend/arm8/proofs"
 
 run_probe word_elim_proof_typed_probeScript.sml word_elim_proof_typed_probe.out \

@@ -457,3 +457,4 @@ fun capture_val_quote label name =
 val _ = emit_exported "is_arm8_machine_config_def_typed" "is_arm8_machine_config_def";
 val _ = emit_exported "arm8_machine_config_ok_typed" "arm8_machine_config_ok";
 val _ = emit_exported "arm8_init_ok_typed" "arm8_init_ok";
+val _ = emit_exported "arm8_backend_config_ok_typed" "arm8_backend_config_ok";
