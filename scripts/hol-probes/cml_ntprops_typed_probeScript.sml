@@ -67,3 +67,5 @@ val _ = emitIn "firstSet_nPatternList_typed" "cmlNTProps" "firstSet_nPatternList
 val _ = emitIn "firstSet_nPbaseList1_typed" "cmlNTProps" "firstSet_nPbaseList1";
 val _ = emitIn "firstSet_nPEsfx_typed" "cmlNTProps" "firstSet_nPEsfx";
 val _ = emitIn "firstSet_nDecls_typed" "cmlNTProps" "firstSet_nDecls";
+val _ = emitIn "firstSet_nNonETopLevelDecs_typed" "cmlNTProps" "firstSet_nNonETopLevelDecs";
+val _ = emitIn "firstSet_nTopLevelDecs_typed" "cmlNTProps" "firstSet_nTopLevelDecs";

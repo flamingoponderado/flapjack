@@ -50,3 +50,5 @@ firstSet_nPatternList_typed=firstSet cmlG ((NN nPatternList :(token, MMLnonT) sy
 firstSet_nPbaseList1_typed=firstSet cmlG ((NN nPbaseList1 :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = firstSet cmlG [(NN nPbase :(token, MMLnonT) symbol)]
 firstSet_nPEsfx_typed=firstSet cmlG ((NN nPEsfx :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = BarT INSERT HandleT INSERT firstSet cmlG rest
 firstSet_nDecls_typed=firstSet cmlG [(NN nDecls :(token, MMLnonT) symbol)] = {ValT; DatatypeT; FunT; SemicolonT; ExceptionT; TypeT; LocalT; StructureT}
+firstSet_nNonETopLevelDecs_typed=firstSet cmlG [(NN nNonETopLevelDecs :(token, MMLnonT) symbol)] = {ValT; FunT; SemicolonT; DatatypeT; StructureT; ExceptionT; TypeT; LocalT}
+firstSet_nTopLevelDecs_typed=firstSet cmlG [(NN nTopLevelDecs :(token, MMLnonT) symbol)] = {ValT; FunT; SemicolonT; DatatypeT; StructureT; ExceptionT; TypeT; LocalT} ∪ firstSet cmlG [(NN nE :(token, MMLnonT) symbol)]

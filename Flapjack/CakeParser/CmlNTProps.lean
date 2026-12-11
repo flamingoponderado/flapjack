@@ -3081,4 +3081,128 @@ theorem firstSet_nDecls :
           not_nullable_Decl]
         exact hmem⟩
 
+/-- The `cmlG` rule of `nTopLevelDecs`. -/
+private theorem cmlG_lookup_TopLevelDecs :
+    cmlG.rules.lookup (mkNT .nTopLevelDecs) = some (fun rhs =>
+      rhs = [Symbol.nt (mkNT .nE), Symbol.tok .semicolonT,
+        Symbol.nt (mkNT .nTopLevelDecs)] ∨
+      rhs = [Symbol.nt (mkNT .nDecl), Symbol.nt (mkNT .nNonETopLevelDecs)] ∨
+      rhs = [Symbol.tok .semicolonT, Symbol.nt (mkNT .nTopLevelDecs)] ∨
+      rhs = []) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nTopLevelDecs` is nullable through its empty production. -/
+private theorem nullable_TopLevelDecs : nullable cmlG [Symbol.nt (mkNT .nTopLevelDecs)] := by
+  rw [mkNT, nullable_CONS_NT]
+  refine ⟨nullable_NIL cmlG, ⟨_, cmlG_lookup_TopLevelDecs⟩,
+    ⟨[], ⟨_, cmlG_lookup_TopLevelDecs, by simp⟩, nullable_NIL cmlG⟩⟩
+
+/-- The `cmlG` rule of `nNonETopLevelDecs`. -/
+private theorem cmlG_lookup_NonETopLevelDecs :
+    cmlG.rules.lookup (mkNT .nNonETopLevelDecs) = some (fun rhs =>
+      rhs = [Symbol.nt (mkNT .nDecl), Symbol.nt (mkNT .nNonETopLevelDecs)] ∨
+      rhs = [Symbol.tok .semicolonT, Symbol.nt (mkNT .nTopLevelDecs)] ∨
+      rhs = []) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nNonETopLevelDecs` is nullable through its empty production. -/
+private theorem nullable_NonETopLevelDecs :
+    nullable cmlG [Symbol.nt (mkNT .nNonETopLevelDecs)] := by
+  rw [mkNT, nullable_CONS_NT]
+  refine ⟨nullable_NIL cmlG, ⟨_, cmlG_lookup_NonETopLevelDecs⟩,
+    ⟨[], ⟨_, cmlG_lookup_NonETopLevelDecs, by simp⟩, nullable_NIL cmlG⟩⟩
+
+/-- Original `firstSet_nNonETopLevelDecs` (`cmlNTPropsScript.sml:517`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nNonETopLevelDecs"]
+theorem firstSet_nNonETopLevelDecs :
+    firstSet cmlG [Symbol.nt (mkNT .nNonETopLevelDecs)] =
+      ({.valT, .funT, .semicolonT, .datatypeT, .structureT, .exceptionT, .typeT,
+        .localT} : Set Token) := by
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, cmlG_lookup_NonETopLevelDecs⟩, cmlG_lookup_NonETopLevelDecs]
+  rw [if_pos nullable_NonETopLevelDecs, firstSet_NIL, Set.union_empty]
+  ext tk
+  simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left']
+  constructor
+  · rintro ⟨i, hi, ht⟩
+    rcases hi with rfl | rfl | rfl
+    · rw [firstSet_nt_cons_of_not_nullable cmlG
+        [Symbol.nt (mkNT .nNonETopLevelDecs)] not_nullable_Decl, firstSet_nDecl] at ht
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht ⊢
+      tauto
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht ⊢
+      tauto
+    · rw [firstSet_NIL] at ht
+      simp at ht
+  · intro ht
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht
+    by_cases hsemi : tk = .semicolonT
+    · subst hsemi
+      exact ⟨[Symbol.tok .semicolonT, Symbol.nt (mkNT .nTopLevelDecs)], by simp, by
+        rw [firstSet_TOK]
+        simp⟩
+    · have hmem : tk ∈ firstSet cmlG [Symbol.nt (mkNT .nDecl)] := by
+        rw [firstSet_nDecl]
+        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht ⊢
+        tauto
+      exact ⟨[Symbol.nt (mkNT .nDecl), Symbol.nt (mkNT .nNonETopLevelDecs)], by simp, by
+        rw [firstSet_nt_cons_of_not_nullable cmlG
+          [Symbol.nt (mkNT .nNonETopLevelDecs)] not_nullable_Decl]
+        exact hmem⟩
+
+/-- Original `firstSet_nTopLevelDecs` (`cmlNTPropsScript.sml:505`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nTopLevelDecs"]
+theorem firstSet_nTopLevelDecs :
+    firstSet cmlG [Symbol.nt (mkNT .nTopLevelDecs)] =
+      ({.valT, .funT, .semicolonT, .datatypeT, .structureT, .exceptionT, .typeT,
+        .localT} : Set Token) ∪ firstSet cmlG [Symbol.nt (mkNT .nE)] := by
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, cmlG_lookup_TopLevelDecs⟩, cmlG_lookup_TopLevelDecs]
+  rw [if_pos nullable_TopLevelDecs, firstSet_NIL, Set.union_empty]
+  ext tk
+  simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
+    Set.mem_union]
+  constructor
+  · rintro ⟨i, hi, ht⟩
+    rcases hi with rfl | rfl | rfl | rfl
+    · rw [firstSet_nt_cons_of_not_nullable cmlG
+        [Symbol.tok .semicolonT, Symbol.nt (mkNT .nTopLevelDecs)] not_nullable_E] at ht
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht ⊢
+      tauto
+    · rw [firstSet_nt_cons_of_not_nullable cmlG
+        [Symbol.nt (mkNT .nNonETopLevelDecs)] not_nullable_Decl, firstSet_nDecl] at ht
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht ⊢
+      tauto
+    · rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht ⊢
+      tauto
+    · rw [firstSet_NIL] at ht
+      simp at ht
+  · intro ht
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht
+    rcases ht with ht | ht
+    · by_cases hsemi : tk = .semicolonT
+      · subst hsemi
+        exact ⟨[Symbol.tok .semicolonT, Symbol.nt (mkNT .nTopLevelDecs)], by simp, by
+          rw [firstSet_TOK]
+          simp⟩
+      · have hmem : tk ∈ firstSet cmlG [Symbol.nt (mkNT .nDecl)] := by
+          rw [firstSet_nDecl]
+          simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ht ⊢
+          tauto
+        exact ⟨[Symbol.nt (mkNT .nDecl), Symbol.nt (mkNT .nNonETopLevelDecs)], by simp, by
+          rw [firstSet_nt_cons_of_not_nullable cmlG
+            [Symbol.nt (mkNT .nNonETopLevelDecs)] not_nullable_Decl]
+          exact hmem⟩
+    · exact ⟨[Symbol.nt (mkNT .nE), Symbol.tok .semicolonT,
+          Symbol.nt (mkNT .nTopLevelDecs)], by simp, by
+          rw [firstSet_nt_cons_of_not_nullable cmlG
+            [Symbol.tok .semicolonT, Symbol.nt (mkNT .nTopLevelDecs)] not_nullable_E]
+          exact ht⟩
+
 end Flapjack.CakeParser
