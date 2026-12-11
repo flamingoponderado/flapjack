@@ -1,0 +1,1 @@
+full_imp_inst_ok_less_typed=∀(c :α asm_config) (prog :α wordLang$prog). full_inst_ok_less c prog ⇒ every_inst (inst_ok_less c) prog
