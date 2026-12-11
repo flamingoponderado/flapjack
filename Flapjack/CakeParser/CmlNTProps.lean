@@ -3435,4 +3435,146 @@ theorem firstSetML_nFQV (sn : Set (Sum Nonterminal Nat))
           (by simp [mkNT]) h.2 []
       · simp only [firstSetML])
 
+/-- Original `firstSetML_nEbase` (`cmlNTPropsScript.sml:276`).
+
+    Size disclosure (Q27): HOL closes this with one `Cases_on` and three `simp`
+    passes.  The Lean proof separates the two unions over the ten `nEbase`
+    productions: every production but `[nt nEtuple]` contributes the same set on
+    both sides, and when `nEtuple` is already seen the left contribution is
+    empty while the right one is `{lparT}`, which the two token-headed `lparT`
+    productions already supply. -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSetML_nEbase"]
+theorem firstSetML_nEbase (sn : Set (Sum Nonterminal Nat))
+    (rest : List (Symbol Token Nonterminal))
+    (h : mkNT .nConstructorName ∉ sn ∧ mkNT .nUQConstructorName ∉ sn ∧
+      mkNT .nEbase ∉ sn ∧ mkNT .nFQV ∉ sn ∧ mkNT .nV ∉ sn ∧ mkNT .nEliteral ∉ sn) :
+    firstSetML cmlG sn (Symbol.nt (mkNT .nEbase) :: rest) =
+      firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
+  obtain ⟨hCN, hUQ, hEb, hFQV, hV, hElt⟩ := h
+  rw [firstSetML_eqn]
+  let prods : List (Symbol Token Nonterminal) → Prop := fun r =>
+    r = [Symbol.tok .lparT, Symbol.nt (mkNT .nEseq), Symbol.tok .rparT] ∨
+    r = [Symbol.nt (mkNT .nEtuple)] ∨
+    r = [Symbol.tok .lparT, Symbol.tok .rparT] ∨
+    r = [Symbol.nt (mkNT .nFQV)] ∨
+    r = [Symbol.nt (mkNT .nConstructorName)] ∨
+    r = [Symbol.nt (mkNT .nEliteral)] ∨
+    r = [Symbol.tok .letT, Symbol.nt (mkNT .nLetDecs), Symbol.tok .inT,
+      Symbol.nt (mkNT .nEseq), Symbol.tok .endT] ∨
+    r = [Symbol.tok .lbrackT, Symbol.tok .rbrackT] ∨
+    r = [Symbol.tok .lbrackT, Symbol.nt (mkNT .nElist1), Symbol.tok .rbrackT] ∨
+    r = [Symbol.tok .opT, Symbol.nt (mkNT .nOpID)]
+  have hlook : cmlG.rules.lookup (mkNT .nEbase) = some prods := cmlG_lookup_Ebase
+  have hL : firstSetML cmlG sn (Symbol.nt (mkNT .nEbase) :: rest) =
+      ⋃ r ∈ {r | (⟨prods, hlook⟩ :
+            ∃ p, cmlG.rules.lookup (mkNT .nEbase) = some p).choose r},
+        firstSetML cmlG (insert (mkNT .nEbase) sn) r := by
+    simp only [firstSetML]
+    rw [dif_pos (⟨prods, hlook⟩ : ∃ p, cmlG.rules.lookup (mkNT .nEbase) = some p)]
+    rw [if_neg hEb]
+    rw [if_neg not_nullable_Ebase]
+    rw [Set.union_empty]
+  have hR : firstSetML cmlG ∅ [Symbol.nt (mkNT .nEbase)] =
+      ⋃ r ∈ {r | (⟨prods, hlook⟩ :
+            ∃ p, cmlG.rules.lookup (mkNT .nEbase) = some p).choose r},
+        firstSetML cmlG (insert (mkNT .nEbase) (∅ : Set (Sum Nonterminal Nat))) r := by
+    simp only [firstSetML]
+    rw [dif_pos (⟨prods, hlook⟩ : ∃ p, cmlG.rules.lookup (mkNT .nEbase) = some p)]
+    rw [if_neg (by simp)]
+    rw [if_neg not_nullable_Ebase]
+    rw [Set.union_empty]
+  have hIns : ∀ (M : Nonterminal), M ≠ .nEbase → mkNT M ∉ sn →
+      mkNT M ∉ insert (mkNT .nEbase) sn := by
+    intro M hM hMs
+    rw [Set.mem_insert_iff]
+    rintro (h | h)
+    · exact hM (by simpa [mkNT] using h)
+    · exact hMs h
+  have hIns0 : ∀ (M : Nonterminal), M ≠ .nEbase →
+      mkNT M ∉ insert (mkNT .nEbase) (∅ : Set (Sum Nonterminal Nat)) := by
+    intro M hM
+    rw [Set.mem_insert_iff]
+    rintro (h | h)
+    · exact hM (by simpa [mkNT] using h)
+    · exact h
+  apply Set.Subset.antisymm
+  · have h := firstSetML_firstSet cmlG sn (Symbol.nt (mkNT .nEbase) :: rest)
+    rw [firstSet_nt_cons_of_not_nullable cmlG rest not_nullable_Ebase] at h
+    rw [firstSetML_eqn] at h
+    exact h
+  · intro x hx
+    rw [hR] at hx
+    rw [hL]
+    rw [Set.mem_iUnion₂] at hx
+    obtain ⟨r, hr, hx⟩ := hx
+    have hrS : r ∈ {r | (⟨prods, hlook⟩ :
+        ∃ p, cmlG.rules.lookup (mkNT .nEbase) = some p).choose r} := hr
+    rw [Set.mem_ofPred_eq] at hr
+    rw [firstSetML_choose_mem cmlG hlook _ r] at hr
+    rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · exact Set.mem_iUnion₂.mpr ⟨_, hrS, by
+        simp only [firstSetML] at hx ⊢
+        exact hx⟩
+    · by_cases hEt : mkNT .nEtuple ∈ sn
+      · have hEtR : firstSetML cmlG
+            (insert (mkNT .nEbase) (∅ : Set (Sum Nonterminal Nat)))
+            [Symbol.nt (mkNT .nEtuple)] = {.lparT} := by
+          rw [firstSetML_nt_token cmlG cmlG_lookup_Etuple not_nullable_Etuple
+            (fun r' hr' => ⟨_, _, hr'⟩)
+            (insert (mkNT .nEbase) (∅ : Set (Sum Nonterminal Nat))) [] (by simp [mkNT])]
+          rw [← firstSetML_eqn, firstSet_nEtuple]
+        rw [hEtR, Set.mem_singleton_iff] at hx
+        subst hx
+        exact Set.mem_iUnion₂.mpr
+          ⟨[Symbol.tok .lparT, Symbol.nt (mkNT .nEseq), Symbol.tok .rparT],
+            mem_prod_set cmlG hlook ⟨prods, hlook⟩ (Or.inl rfl), by
+            simp only [firstSetML]
+            exact Set.mem_singleton _⟩
+      · have heq := firstSetML_nt_token_eq (N := mkNT .nEbase) cmlG sn cmlG_lookup_Etuple
+          not_nullable_Etuple (fun r' hr' => ⟨_, _, hr'⟩) (by simp [mkNT]) hEt []
+        exact Set.mem_iUnion₂.mpr ⟨_, hrS, by
+          rw [heq]
+          exact hx⟩
+    · exact Set.mem_iUnion₂.mpr ⟨_, hrS, by
+        simp only [firstSetML] at hx ⊢
+        exact hx⟩
+    · rw [firstSetML_nFQV (insert (mkNT .nEbase) (∅ : Set (Sum Nonterminal Nat))) []
+          ⟨hIns0 .nFQV (by simp), hIns0 .nV (by simp)⟩] at hx
+      exact Set.mem_iUnion₂.mpr ⟨_, hrS, by
+        rw [firstSetML_nFQV (insert (mkNT .nEbase) sn) []
+          ⟨hIns .nFQV (by simp) hFQV, hIns .nV (by simp) hV⟩]
+        exact hx⟩
+    · rw [firstSetML_nConstructorName (insert (mkNT .nEbase) (∅ : Set (Sum Nonterminal Nat))) []
+          ⟨hIns0 .nConstructorName (by simp), hIns0 .nUQConstructorName (by simp)⟩] at hx
+      exact Set.mem_iUnion₂.mpr ⟨_, hrS, by
+        rw [firstSetML_nConstructorName (insert (mkNT .nEbase) sn) []
+          ⟨hIns .nConstructorName (by simp) hCN,
+            hIns .nUQConstructorName (by simp) hUQ⟩]
+        exact hx⟩
+    · have heq := firstSetML_nt_token_eq (N := mkNT .nEbase) cmlG sn cmlG_lookup_Eliteral
+          not_nullable_Eliteral
+          (fun r' hr' => by
+            rcases hr' with ⟨i, rfl⟩ | ⟨c, rfl⟩ | ⟨m, rfl⟩ | ⟨n, rfl⟩ | ⟨m, rfl⟩
+            · exact ⟨_, [], rfl⟩
+            · exact ⟨_, [], rfl⟩
+            · exact ⟨_, [], rfl⟩
+            · exact ⟨_, [], rfl⟩
+            · exact ⟨_, [], rfl⟩)
+          (by simp [mkNT]) hElt []
+      exact Set.mem_iUnion₂.mpr ⟨_, hrS, by
+        rw [heq]
+        exact hx⟩
+    · exact Set.mem_iUnion₂.mpr ⟨_, hrS, by
+        simp only [firstSetML] at hx ⊢
+        exact hx⟩
+    · exact Set.mem_iUnion₂.mpr ⟨_, hrS, by
+        simp only [firstSetML] at hx ⊢
+        exact hx⟩
+    · exact Set.mem_iUnion₂.mpr ⟨_, hrS, by
+        simp only [firstSetML] at hx ⊢
+        exact hx⟩
+    · exact Set.mem_iUnion₂.mpr ⟨_, hrS, by
+        simp only [firstSetML] at hx ⊢
+        exact hx⟩
+
 end Flapjack.CakeParser

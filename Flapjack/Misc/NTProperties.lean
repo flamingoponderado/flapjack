@@ -860,6 +860,46 @@ theorem firstSetML_nt_flat {α β : Type} (G : Grammar α β) {N : Sum β Nat}
   rw [firstSetML_choose_mem G hlook _ r] at hr
   exact hflat r hr
 
+/-- Two unions over the same index set coincide when each left part sits inside
+    the corresponding right part and each right part sits inside the whole left
+    union. -/
+theorem iUnion₂_eq_of {α ι : Type} {S : Set ι} {f g : ι → Set α}
+    (hfg : ∀ i ∈ S, f i ⊆ g i) (hgf : ∀ i ∈ S, g i ⊆ ⋃ j ∈ S, f j) :
+    (⋃ i ∈ S, f i) = ⋃ i ∈ S, g i := by
+  apply Set.Subset.antisymm
+  · apply Set.iUnion₂_subset
+    intro i hi x hx
+    exact Set.mem_iUnion₂.mpr ⟨i, hi, hfg i hi hx⟩
+  · intro x hx
+    rw [Set.mem_iUnion₂] at hx ⊢
+    obtain ⟨i, hi, hmem⟩ := hx
+    exact Set.mem_iUnion₂.mp (hgf i hi hmem)
+
+/-- A production that the grammar's rule table contains is in `firstSetML`'s
+    union index set. -/
+theorem mem_prod_set {α β : Type} (G : Grammar α β) {N : Sum β Nat}
+    {prods : List (Symbol α β) → Prop} (hlook : G.rules.lookup N = some prods)
+    (hh : ∃ p, G.rules.lookup N = some p) {r : List (Symbol α β)} (hr : prods r) :
+    r ∈ {r | hh.choose r} := by
+  rw [Set.mem_ofPred_eq]
+  exact (firstSetML_choose_mem G hlook hh r).mpr hr
+
+/-- `a` is not in `insert b s` when it differs from `b` and is not in `s`. -/
+theorem notMem_insert_of_ne {α : Type} {a b : α} {s : Set α} (h : a ≠ b) (hs : a ∉ s) :
+    a ∉ insert b s := by
+  rw [Set.mem_insert_iff]
+  rintro (rfl | h')
+  · exact h rfl
+  · exact hs h'
+
+/-- `a` is not in `insert b ∅` when it differs from `b`. -/
+theorem notMem_insert_empty {α : Type} {a b : α} (h : a ≠ b) :
+    a ∉ insert b (∅ : Set α) := by
+  rw [Set.mem_insert_iff]
+  rintro (rfl | h')
+  · exact h rfl
+  · exact h'
+
 /-- Original `firstSetML_firstSet` (`NTpropertiesScript.sml:399`): the
     approximation never exceeds the real first set. -/
 @[hol "HOL/examples/formal-languages/context-free/NTpropertiesScript.sml" "firstSetML_firstSet"]
