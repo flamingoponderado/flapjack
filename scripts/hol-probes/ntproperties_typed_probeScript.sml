@@ -34,3 +34,5 @@ val _ = emitIn "firstSet_singleton_typed" "NTproperties" "firstSet_singleton";
 val _ = emitIn "nts_derive_def_typed" "NTproperties" "nts_derive_def";
 val _ = emitIn "firstSetML_def_typed" "NTproperties" "firstSetML_def";
 val _ = emitIn "firstSetML_firstSet_typed" "NTproperties" "firstSetML_firstSet";
+val _ = emitIn "firstSetML_nullable_prefix_typed" "NTproperties" "firstSetML_nullable_prefix";
+val _ = emitIn "firstSetML_CONS_I_typed" "NTproperties" "firstSetML_CONS_I";

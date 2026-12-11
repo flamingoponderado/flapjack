@@ -748,4 +748,55 @@ theorem firstSetML_firstSet {α β : Type} (G : Grammar α β) :
     rw [dif_neg hdom] at ht
     simp at ht
 
+/-- Original `firstSetML_nullable_prefix` (`NTpropertiesScript.sml:420`): a
+    nullable prefix contributes only its own first set. -/
+@[hol "HOL/examples/formal-languages/context-free/NTpropertiesScript.sml"
+  "firstSetML_nullable_prefix"]
+theorem firstSetML_nullable_prefix {α β : Type} (x : α) (G : Grammar α β)
+    (sn : Set (Sum β Nat)) (sf : List (Symbol α β)) (p : List (Symbol α β))
+    (h : x ∈ firstSetML G sn sf ∧ nullable G p) :
+    x ∈ firstSetML G sn (p ++ sf) := by
+  induction p generalizing sf with
+  | nil => simpa using h.1
+  | cons hd tl ih =>
+    cases hd with
+    | tok t => exact absurd h.2 (nullable_CONS_TOK G t tl)
+    | nt n =>
+      obtain ⟨hrest, hdom, r, hrule, hrnull⟩ := (nullable_cons_nt_gen G n tl).mp h.2
+      have ihx : x ∈ firstSetML G sn (tl ++ sf) := ih sf ⟨h.1, hrest⟩
+      have hnullnt : nullable G [Symbol.nt n] :=
+        (nullable_cons_nt_gen G n []).mpr ⟨nullable_NIL G, hdom, r, hrule, hrnull⟩
+      simp only [List.cons_append]
+      simp only [firstSetML]
+      rw [dif_pos hdom]
+      rw [if_pos hnullnt, Set.mem_union]
+      exact Or.inr ihx
+
+/-- Original `firstSetML_CONS_I` (`NTpropertiesScript.sml:428`): a one-symbol
+    word's first set is inside the longer word's. -/
+@[hol "HOL/examples/formal-languages/context-free/NTpropertiesScript.sml"
+  "firstSetML_CONS_I"]
+theorem firstSetML_CONS_I {α β : Type} (tk : α) (G : Grammar α β) (sn : Set (Sum β Nat))
+    (h : Symbol α β) (t : List (Symbol α β))
+    (hx : tk ∈ firstSetML G sn [h]) : tk ∈ firstSetML G sn (h :: t) := by
+  cases h with
+  | tok a =>
+    simp only [firstSetML, Set.mem_singleton_iff] at hx ⊢
+    exact hx
+  | nt n =>
+    simp only [firstSetML] at hx ⊢
+    by_cases hdom : ∃ prods, G.rules.lookup n = some prods
+    · rw [dif_pos hdom] at hx ⊢
+      rw [Set.mem_union] at hx
+      rw [Set.mem_union]
+      rcases hx with hx | hx
+      · exact Or.inl hx
+      · by_cases hnull : nullable G [Symbol.nt n]
+        · rw [if_pos hnull] at hx
+          simp at hx
+        · rw [if_neg hnull] at hx
+          simp at hx
+    · rw [dif_neg hdom] at hx ⊢
+      simp at hx
+
 end Flapjack.Misc.Grammar
