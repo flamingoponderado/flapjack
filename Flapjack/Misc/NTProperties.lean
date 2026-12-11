@@ -675,4 +675,77 @@ decreasing_by
         simp) (by assumption))
     | exact Prod.Lex.right _ (by simp)
 
+/-- `firstSet G [nt N]` sits inside `firstSet G (nt N :: rest)`. -/
+private theorem firstSet_nt_subset_cons {α β : Type} (G : Grammar α β) {N : Sum β Nat}
+    (hdom : ∃ prods, G.rules.lookup N = some prods) (rest : List (Symbol α β)) :
+    firstSet G [Symbol.nt N] ⊆ firstSet G (Symbol.nt N :: rest) := by
+  intro tk ht
+  obtain ⟨prods, hlook⟩ := hdom
+  rw [firstSet_NT (rest := [])] at ht
+  rw [if_pos ⟨prods, hlook⟩] at ht
+  rw [firstSet_NT]
+  rw [if_pos ⟨prods, hlook⟩]
+  rw [Set.mem_union] at ht
+  rw [Set.mem_union]
+  rcases ht with ht | ht
+  · exact Or.inl ht
+  · by_cases hnull : nullable G [Symbol.nt N]
+    · rw [if_pos hnull, firstSet_NIL] at ht
+      simp at ht
+    · rw [if_neg hnull] at ht
+      simp at ht
+
+/-- When `N` is nullable, `firstSet G rest` sits inside `firstSet G (nt N :: rest)`. -/
+private theorem firstSet_rest_subset_cons {α β : Type} (G : Grammar α β) {N : Sum β Nat}
+    (hdom : ∃ prods, G.rules.lookup N = some prods)
+    (hnull : nullable G [Symbol.nt N]) (rest : List (Symbol α β)) :
+    firstSet G rest ⊆ firstSet G (Symbol.nt N :: rest) := by
+  intro tk ht
+  obtain ⟨prods, hlook⟩ := hdom
+  rw [firstSet_NT]
+  rw [if_pos ⟨prods, hlook⟩]
+  rw [if_pos hnull, Set.mem_union]
+  exact Or.inr ht
+
+/-- Original `firstSetML_firstSet` (`NTpropertiesScript.sml:399`): the
+    approximation never exceeds the real first set. -/
+@[hol "HOL/examples/formal-languages/context-free/NTpropertiesScript.sml" "firstSetML_firstSet"]
+theorem firstSetML_firstSet {α β : Type} (G : Grammar α β) :
+    ∀ (seen : Set (Sum β Nat)) (sf : List (Symbol α β)),
+      firstSetML G seen sf ⊆ firstSet G sf := by
+  refine firstSetML.induct G (fun seen sf => firstSetML G seen sf ⊆ firstSet G sf)
+    ?_ ?_ ?_ ?_
+  · intro seen tk ht
+    simp only [firstSetML] at ht
+    simp at ht
+  · intro seen t tail tk ht
+    rw [firstSet_TOK]
+    simp only [firstSetML, Set.mem_singleton_iff] at ht
+    exact ht
+  · intro seen n rest h ih ihRest tk ht
+    have hdom : ∃ prods, G.rules.lookup n = some prods := ⟨h.choose, h.choose_spec⟩
+    simp only [firstSetML] at ht
+    rw [dif_pos h] at ht
+    by_cases hseen : n ∈ seen
+    · rw [if_pos hseen, Set.empty_union] at ht
+      by_cases hnull : nullable G [Symbol.nt n]
+      · rw [if_pos hnull] at ht
+        exact firstSet_rest_subset_cons G hdom hnull rest (ihRest ht)
+      · rw [if_neg hnull] at ht
+        simp at ht
+    · rw [if_neg hseen, Set.mem_union] at ht
+      rcases ht with ht | ht
+      · obtain ⟨r, hr, htk⟩ := Set.mem_iUnion₂.mp ht
+        exact firstSet_nt_subset_cons G hdom rest
+          (firstSet_mem_prod_subset G ⟨h.choose, h.choose_spec, hr⟩ (ih hseen r hr htk))
+      · by_cases hnull : nullable G [Symbol.nt n]
+        · rw [if_pos hnull] at ht
+          exact firstSet_rest_subset_cons G hdom hnull rest (ihRest ht)
+        · rw [if_neg hnull] at ht
+          simp at ht
+  · intro seen n rest hdom tk ht
+    simp only [firstSetML] at ht
+    rw [dif_neg hdom] at ht
+    simp at ht
+
 end Flapjack.Misc.Grammar
