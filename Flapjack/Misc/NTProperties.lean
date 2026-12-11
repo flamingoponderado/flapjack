@@ -908,4 +908,180 @@ theorem ntsDerive_append_E {α β : Type} (G : Grammar α β) (n1 n2 : List (Sum
       obtain ⟨_, _, _, _, _, hderTail⟩ := h.1
       exact ih ⟨hderTail, h.2⟩
 
+/-- If the flattened fringe of a list of trees is empty, every tree's own
+    fringe is empty. -/
+private theorem treeFringe_eq_nil_of_treesFringe {α β loc : Type}
+    (ts : List (ParseTree α β loc)) (h : treesFringe ts = []) :
+    ∀ t ∈ ts, treeFringe t = [] := by
+  induction ts with
+  | nil => simp
+  | cons c cs ih =>
+    rw [treesFringe] at h
+    simp only [List.append_eq_nil_iff] at h
+    intro t ht
+    rcases List.mem_cons.mp ht with rfl | ht
+    · exact h.1
+    · exact ih h.2 t ht
+
+/-- Original `MEM_last_strip` (`NTpropertiesScript.sml:485`, local): a member of
+    a list splits the list at its last occurrence. -/
+private theorem mem_last_strip {β : Type} (e : β) :
+    ∀ l : List β, e ∈ l → ∃ p s, l = p ++ [e] ++ s ∧ e ∉ s := by
+  intro l
+  induction l with
+  | nil => simp
+  | cons a t ih =>
+    intro hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · subst hEq
+      by_cases het : e ∈ t
+      · obtain ⟨p, s, ht, hs⟩ := ih het
+        refine ⟨e :: p, s, ?_, hs⟩
+        rw [ht]
+        simp
+      · exact ⟨[], t, by simp, het⟩
+    · obtain ⟨p, s, ht, hs⟩ := ih hmem
+      refine ⟨a :: p, s, ?_, hs⟩
+      rw [ht]
+      simp
+
+/-- Original `heads_give_first` (`NTpropertiesScript.sml:452`, local): the first
+    tree with a non-empty fringe contributes the leading token, and every tree
+    before it has an empty fringe. -/
+private theorem heads_give_first {α β : Type} (subs : List (ParseTree α β Unit)) (tk : α)
+    (rest : List (Symbol α β)) (h : treesFringe subs = Symbol.tok tk :: rest) :
+    ∃ p sym s r0, p ++ [sym] ++ s = subs ∧ treeFringe sym = Symbol.tok tk :: r0 ∧
+      treesFringe p = [] := by
+  induction subs with
+  | nil => simp [treesFringe] at h
+  | cons c cs ih =>
+    rw [treesFringe] at h
+    cases hc : treeFringe c with
+    | nil =>
+      rw [hc] at h
+      simp only [List.nil_append] at h
+      obtain ⟨p, sym, s, r0, hsplit, hfr, hflat⟩ := ih h
+      refine ⟨c :: p, sym, s, r0, by simp [hsplit], hfr, ?_⟩
+      rw [treesFringe]
+      simp [hc, hflat]
+    | cons x xs =>
+      rw [hc] at h
+      simp only [List.cons_append] at h
+      obtain ⟨hx, -⟩ := List.cons.inj h
+      refine ⟨[], c, cs, xs, by simp, ?_, by simp [treesFringe]⟩
+      rw [hc, hx]
+
+/-- The induction step behind `firstSet_nts_derive`, generalised over the
+    nonterminal so that the child trees can be fed different heads. -/
+private theorem firstSet_nts_derive_aux {α β : Type} (G : Grammar α β) (tk : α)
+    (pt : ParseTree α β Unit) (rest : List (Symbol α β)) (N : Sum β Nat)
+    (hhead : treeHead pt = Symbol.nt N) (hvalid : validPtree G pt)
+    (hfringe : treeFringe pt = Symbol.tok tk :: rest) :
+    ∃ Ns : List (Sum β Nat), Ns.Nodup ∧ ntsDerive G Ns tk ∧ holHd Ns = N := by
+  revert rest N hhead hvalid hfringe
+  refine ParseTree.rec
+    (motive_1 := fun pt => ∀ (rest : List (Symbol α β)) (N : Sum β Nat),
+      treeHead pt = Symbol.nt N → validPtree G pt → treeFringe pt = Symbol.tok tk :: rest →
+        ∃ Ns : List (Sum β Nat), Ns.Nodup ∧ ntsDerive G Ns tk ∧ holHd Ns = N)
+    (motive_2 := fun ts => ∀ t ∈ ts,
+      ∀ (rest : List (Symbol α β)) (N : Sum β Nat),
+        treeHead t = Symbol.nt N → validPtree G t → treeFringe t = Symbol.tok tk :: rest →
+          ∃ Ns : List (Sum β Nat), Ns.Nodup ∧ ntsDerive G Ns tk ∧ holHd Ns = N)
+    ?_ ?_ ?_ ?_ pt
+  · intro ⟨sym, _⟩ rest N hhead _ hfringe
+    simp only [treeHead, treeFringe] at hhead hfringe
+    obtain ⟨hsym, -⟩ := List.cons.inj hfringe
+    rw [hsym] at hhead
+    exact absurd hhead (by simp)
+  · intro ⟨rule, _⟩ children ihAll rest N hhead hvalid hfringe
+    simp only [treeHead] at hhead
+    have hrule : rule = N := by simpa using hhead
+    simp only [validPtree] at hvalid
+    obtain ⟨⟨prods, hlook, hprod⟩, hvalidChildren⟩ := hvalid
+    have hfringe' : treesFringe children = Symbol.tok tk :: rest := by
+      simpa only [treeFringe] using hfringe
+    obtain ⟨p, sym, s, r0, hsplit, hfr, hflat⟩ := heads_give_first children tk rest hfringe'
+    have hnullable : nullable G (p.map treeHead) := by
+      rw [nullable_alltrees]
+      intro sym' hmem
+      obtain ⟨c, hc, hc2⟩ := List.mem_map.mp hmem
+      refine ⟨c, hvalidChildren c ?_, hc2, ?_⟩
+      · rw [← hsplit]
+        exact List.mem_append_left _ (List.mem_append_left _ hc)
+      · exact treeFringe_eq_nil_of_treesFringe p hflat c hc
+    have hlook' : G.rules.lookup N = some prods := by
+      rw [← hrule]
+      exact hlook
+    cases sym with
+    | leaf p2 =>
+      obtain ⟨s0, _⟩ := p2
+      simp only [treeFringe] at hfr
+      obtain ⟨hs0, -⟩ := List.cons.inj hfr
+      have hmap : children.map treeHead =
+          (p.map treeHead) ++ [Symbol.tok tk] ++ (s.map treeHead) := by
+        rw [← hsplit, List.map_append, List.map_append]
+        simp [treeHead, hs0]
+      have hprod' : prods ((p.map treeHead) ++ [Symbol.tok tk] ++ (s.map treeHead)) := by
+        rw [← hmap]
+        exact hprod
+      refine ⟨[N], by simp, ?_, by simp [holHd]⟩
+      simp only [ntsDerive]
+      exact ⟨⟨prods, hlook'⟩, p.map treeHead, s.map treeHead,
+        ⟨prods, hlook', hprod'⟩, hnullable⟩
+    | node rn cs2 =>
+      have hsymMem : (ParseTree.node rn cs2 : ParseTree α β Unit) ∈ children := by
+        rw [← hsplit]
+        exact List.mem_append_left s
+          (List.mem_append_right p (List.mem_singleton_self (ParseTree.node rn cs2)))
+      obtain ⟨Ns, hnodup, hder, hhd⟩ :=
+        ihAll (.node rn cs2) hsymMem r0 rn.1 rfl (hvalidChildren _ hsymMem) hfr
+      have hNsNe : Ns ≠ [] := by
+        intro hnil
+        rw [hnil] at hder
+        simp only [ntsDerive] at hder
+      obtain ⟨N2, NS, rfl⟩ : ∃ N2 NS, Ns = N2 :: NS := by
+        cases hNs : Ns with
+        | nil => exact absurd hNs hNsNe
+        | cons N2 NS => exact ⟨N2, NS, rfl⟩
+      simp only [holHd] at hhd
+      have hmap : children.map treeHead =
+          (p.map treeHead) ++ [Symbol.nt N2] ++ (s.map treeHead) := by
+        rw [← hsplit, List.map_append, List.map_append]
+        simp [treeHead, hhd]
+      have hprod' : prods ((p.map treeHead) ++ [Symbol.nt N2] ++ (s.map treeHead)) := by
+        rw [← hmap]
+        exact hprod
+      by_cases hmem : N ∈ N2 :: NS
+      · obtain ⟨Ns0, Ns1, hNsSplit, hnotin⟩ := mem_last_strip N (N2 :: NS) hmem
+        have hnodupSplit : (Ns0 ++ [N] ++ Ns1).Nodup := hNsSplit ▸ hnodup
+        obtain ⟨-, hnodupNs1, -⟩ := List.nodup_append.mp hnodupSplit
+        have hderNs' : ntsDerive G (Ns0 ++ N :: Ns1) tk := by
+          have h' : ntsDerive G (Ns0 ++ [N] ++ Ns1) tk := hNsSplit ▸ hder
+          simpa [List.append_assoc] using h'
+        have hder1 : ntsDerive G (N :: Ns1) tk :=
+          ntsDerive_append_E G Ns0 (N :: Ns1) tk ⟨hderNs', by simp⟩
+        exact ⟨N :: Ns1, List.nodup_cons.mpr ⟨hnotin, hnodupNs1⟩, hder1, by simp [holHd]⟩
+      · refine ⟨N :: N2 :: NS, List.nodup_cons.mpr ⟨hmem, hnodup⟩, ?_, by simp [holHd]⟩
+        simp only [ntsDerive]
+        exact ⟨⟨prods, hlook'⟩, p.map treeHead, s.map treeHead,
+          ⟨prods, hlook', hprod'⟩, hnullable, hder⟩
+  · intro t ht
+    simp at ht
+  · intro head tail ihHead ihTail t ht rest N hhead hvalid hfringe
+    rcases List.mem_cons.mp ht with rfl | ht
+    · exact ihHead rest N hhead hvalid hfringe
+    · exact ihTail t ht rest N hhead hvalid hfringe
+
+/-- Original `firstSet_nts_derive` (`NTpropertiesScript.sml:491`): a token in
+    the first set of a nonterminal begins a chain of distinct nonterminals that
+    derives it.  The chain keeps HOL's `(β + num) list` carrier and `HD` is the
+    reviewed `holHd`. -/
+@[hol "HOL/examples/formal-languages/context-free/NTpropertiesScript.sml"
+  "firstSet_nts_derive"]
+theorem firstSet_nts_derive {α β : Type} (tk : α) (G : Grammar α β) (N : Sum β Nat)
+    (h : tk ∈ firstSet G [Symbol.nt N]) :
+    ∃ Ns : List (Sum β Nat), Ns.Nodup ∧ ntsDerive G Ns tk ∧ holHd Ns = N := by
+  obtain ⟨pt, rest, hhead, hvalid, hfringe⟩ := IN_firstSet tk G (Symbol.nt N) h
+  exact firstSet_nts_derive_aux G tk pt rest N hhead hvalid hfringe
+
 end Flapjack.Misc.Grammar

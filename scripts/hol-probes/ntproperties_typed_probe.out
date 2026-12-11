@@ -21,3 +21,4 @@ firstSetML_CONS_I_typed=(tk :α) ∈ firstSetML (G :(α, β) grammar) (sn :β + 
 distinct_nts_derive_firstSetML_typed=∀(sn :α + num -> bool). nts_derive (G :(β, α) grammar) (ns :(α + num) list) (tok :β) ∧ ALL_DISTINCT ns ∧ set ns ∩ sn = (∅ :α + num -> bool) ⇒ tok ∈ firstSetML G sn [(NT (HD ns) :(β, α) symbol)]
 nts_derive_APPEND_E_typed=nts_derive (G :(α, β) grammar) ((n1 :(β + num) list) ⧺ (n2 :(β + num) list)) (t :α) ∧ n2 ≠ ([] :(β + num) list) ⇒ nts_derive G n2 t
 nullable_alltrees_typed=nullable (G :(α, β) grammar) (sf :(α, β) symbol list) ⇔ ∀(sym :(α, β) symbol). MEM sym sf ⇒ ∃(pt :(α, β, unit) parsetree). valid_ptree G pt ∧ ptree_head pt = sym ∧ ptree_fringe pt = ([] :(α, β) symbol list)
+firstSet_nts_derive_typed=(tk :α) ∈ firstSet (G :(α, β) grammar) [(NT (N :β + num) :(α, β) symbol)] ⇒ ∃(Ns :(β + num) list). ALL_DISTINCT Ns ∧ nts_derive G Ns tk ∧ HD Ns = N
