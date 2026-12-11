@@ -54,6 +54,21 @@ theorem sexstr_distinct (s symbol other : List HolChar) (n : Nat) (a d : Sexp.Se
       (sexstr s = .str other ↔ other = encodeControl s) := by
   simp [sexstr, eq_comm]
 
+/-- Original `SEXSTR_explode_11` (`fromSexpScript.sml:1690`): the encoded string
+    of a string's characters determines the string.  HOL writes the argument as
+    the composition `SEXSTR ∘ explode`; Lean applies `sexstr` to
+    `MlString.explode` directly. -/
+@[hol "cakeml/compiler/parsing/fromSexpScript.sml" "SEXSTR_explode_11"]
+theorem sexstr_explode_injective (s1 s2 : MlString) :
+    sexstr (MlString.explode s1) = sexstr (MlString.explode s2) → s1 = s2 := by
+  intro h
+  have hb := (sexstr_injective (MlString.explode s1) (MlString.explode s2)).mp h
+  cases s1 with
+  | implode d1 =>
+    cases s2 with
+    | implode d2 =>
+      simpa using hb
+
 /-- Printable bytes other than backslash need no control encoding. -/
 @[hol "cakeml/compiler/parsing/fromSexpScript.sml" "encode_control_remove"]
 theorem encode_control_remove (xs : List HolChar) :

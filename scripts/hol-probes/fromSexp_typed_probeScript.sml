@@ -414,3 +414,4 @@ val _ = emit_as "sexp_size_def_typed" (fetch_other ("simpleSexp", "sexp_size_def
 val _ = emit_as "sxMEM_def_typed" (fetch_other ("simpleSexp", "sxMEM_def"));
 val _ = emit_as "sxMEM_sizelt_typed" (fetch_other ("simpleSexp", "sxMEM_sizelt"));
 val _ = emit_exported "dstrip_sexp_size_typed" "dstrip_sexp_size";
+val _ = capture "SEXSTR_explode_11_typed" "SEXSTR_explode_11";
