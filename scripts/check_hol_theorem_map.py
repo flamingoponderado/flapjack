@@ -1272,7 +1272,7 @@ def tagged_declarations(
             value = ("cakeml/compiler/inference/inferScript.sml", "generalise_def",
                      (), (), (), (), False, (), False, False, (), (), None, (), (),
                      False, False, (), (), (), (), (), (), ("subst", "component_2"), (), (),
-                     (), (), (), (), (), (), (), (), False, ())
+                     (), (), (), (), (), (), (), (), False, (), False)
             for _, lean_name in command_sites:
                 tagged[(rel, lean_name)] = value
         for (line, hol_path, hol_name, _hol_line, list_fields,
@@ -1287,7 +1287,7 @@ def tagged_declarations(
              gc_lemma_existential_inhabitants, new_ref_existential_inhabitants,
              write_word64_existential_inhabitants, hol_unused_existential_inhabitants,
              hol_choice_inhabitants, fmap_cross_carrier, fmap_empty,
-             cake_display_word) in HOL_ATTRIBUTE_SITES(
+             cake_display_word, str_tree_as_strings) in HOL_ATTRIBUTE_SITES(
                  lines, include_fmap_existentials=True,
                  include_word_dimension_width=True,
                  include_fmap_function=True,
@@ -1313,6 +1313,7 @@ def tagged_declarations(
                  include_hol_choice_inhabitants=True,
                  include_fmap_cross_carrier=True,
                  include_cake_display_word=True,
+                 include_str_tree_as_strings=True,
              ):
             lean_name = FIND_LEAN_DECL(lines, line - 1)
             key = (rel, lean_name)
@@ -1330,7 +1331,7 @@ def tagged_declarations(
                      gc_lemma_existential_inhabitants, new_ref_existential_inhabitants,
                      write_word64_existential_inhabitants, hol_unused_existential_inhabitants,
                      hol_choice_inhabitants, fmap_cross_carrier, fmap_empty,
-                     cake_display_word)
+                     cake_display_word, str_tree_as_strings)
             if key in tagged and tagged[key] != value:
                 raise ValueError(f"conflicting @[hol] references for {rel}:{lean_name}")
             tagged[key] = value
@@ -1351,6 +1352,7 @@ def build_inventory(root: Path = ROOT) -> list[dict[str, Any]]:
         total_function_inhabitants, hol_existential_inhabitants, gc_lemma_existential_inhabitants,
         new_ref_existential_inhabitants, write_word64_existential_inhabitants, hol_unused_existential_inhabitants,
         hol_choice_inhabitants, fmap_cross_carrier, fmap_empty, cake_display_word,
+        str_tree_as_strings,
     ) in tagged.items():
         entry = {
             "hol_path": hol_path,
@@ -1366,6 +1368,8 @@ def build_inventory(root: Path = ROOT) -> list[dict[str, Any]]:
             entry["names_as_string"] = list(names_fields)
         if cake_display_word:
             entry["cake_display_word"] = list(cake_display_word)
+        if str_tree_as_strings:
+            entry["str_tree_as_strings"] = True
         if boundary_fields:
             entry["names_as_string_boundary"] = list(boundary_fields)
         if fmap_fields:
