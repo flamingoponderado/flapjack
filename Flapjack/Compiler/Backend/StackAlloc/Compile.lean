@@ -27,6 +27,72 @@ open Flapjack.Compiler.Backend.StackLang
 def nextLabHOL {width : Nat} [NeZero width] (p : HolProg width) (aux : Nat) : Nat :=
   nextLab p aux
 
+/-- HOL `next_lab_pmatch` (`stack_allocScript.sml:664`): the label scan in the
+    original `pmatch` form, clause for clause with the reviewed `next_lab`
+    definition. -/
+@[hol "cakeml/compiler/backend/stack_allocScript.sml" "next_lab_pmatch"
+  (words_as_type_indexed_bitvec)]
+theorem nextLabHOL_pmatch {width : Nat} [NeZero width] (p : HolProg width) (aux : Nat) :
+    nextLabHOL p aux = (match p with
+      | .seq first second => nextLabHOL first (nextLabHOL second aux)
+      | .ite _ _ _ thenBranch elseBranch =>
+          nextLabHOL thenBranch (nextLabHOL elseBranch aux)
+      | .loop body => nextLabHOL body aux
+      | .call none _ none => aux
+      | .call none _ (some (_, _, handlerLabel)) => max aux (handlerLabel + 2)
+      | .call (some (returnProgram, _, _, returnLabel)) _ none =>
+          nextLabHOL returnProgram (max aux (returnLabel + 2))
+      | .call (some (returnProgram, _, _, returnLabel)) _
+          (some (handlerProgram, _, handlerLabel)) =>
+          nextLabHOL returnProgram
+            (nextLabHOL handlerProgram (max (max returnLabel handlerLabel + 2) aux))
+      | _ => aux) := by
+  rw [nextLabHOL, nextLab.eq_def]
+  cases p with
+  | skip => rfl
+  | inst _ => rfl
+  | get _ _ => rfl
+  | set _ _ => rfl
+  | opCurrHeap _ _ _ => rfl
+  | call ret target h =>
+    cases ret with
+    | none =>
+      cases h with
+      | none => rfl
+      | some x => rfl
+    | some r =>
+      cases h with
+      | none => rfl
+      | some y => rfl
+  | seq _ _ => rfl
+  | ite _ _ _ _ _ => rfl
+  | loop _ => rfl
+  | jumpLower _ _ _ => rfl
+  | alloc _ => rfl
+  | storeConsts _ _ _ => rfl
+  | raise _ => rfl
+  | ret _ => rfl
+  | «break» _ => rfl
+  | «continue» _ => rfl
+  | ffi _ _ _ _ _ _ => rfl
+  | tick => rfl
+  | locValue _ _ _ => rfl
+  | install _ _ _ _ _ => rfl
+  | shMemOp _ _ _ => rfl
+  | codeBufferWrite _ _ => rfl
+  | dataBufferWrite _ _ => rfl
+  | rawCall _ => rfl
+  | stackAlloc _ => rfl
+  | stackFree _ => rfl
+  | stackStore _ _ => rfl
+  | stackStoreAny _ _ => rfl
+  | stackLoad _ _ => rfl
+  | stackLoadAny _ _ => rfl
+  | stackGetSize _ => rfl
+  | stackSetSize _ => rfl
+  | bitmapLoad _ _ => rfl
+  | halt _ => rfl
+
 /-- Exact HOL `comp_def` (`stack_allocScript.sml:678-703`): `Alloc` and
 `StoreConsts _ _ (SOME loc)` become returning calls to their stubs with fresh
 return labels `(n, m)`; the exception handler of a non-returning call is
