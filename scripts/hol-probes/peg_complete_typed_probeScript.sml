@@ -145,3 +145,4 @@ val _ = emit "ptree_loc_left_insert1_typed" "ptree_loc_left_insert1";
 val _ = emit "ptree_loc_left_insert2_typed" "ptree_loc_left_insert2";
 val _ = emit "ptree_loc_left_insert_typed" "ptree_loc_left_insert";
 val _ = emit "left_insert_mk_linfix_typed" "left_insert_mk_linfix";
+val _ = emit "ptPapply0_FOLDL_typed" "ptPapply0_FOLDL";

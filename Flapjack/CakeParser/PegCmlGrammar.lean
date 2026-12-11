@@ -120,6 +120,35 @@ def ptPapply {α : Type} :
   | [_] => []
   | c :: rest => ptPapply0 (bindNT0 .nPConApp [c]) rest
 
+theorem ptPapply0_cons_cons {α : Type} (c x y : ParseTree α Nonterminal Locs)
+    (rest : List (ParseTree α Nonterminal Locs)) :
+    ptPapply0 c (x :: y :: rest) =
+      ptPapply0 (bindNT0 .nPConApp [c, x]) (y :: rest) := by
+  simp [ptPapply0]
+
+/-- Original `ptPapply0_FOLDL` (`pegCompleteScript.sml:2049`): the `nPConApp`
+    chain built by `ptPapply0` over a list appended to a final argument is the
+    left fold of `bindNT0 nPConApp` followed by the `nPapp` node. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "ptPapply0_FOLDL"]
+theorem ptPapply0_foldl {α : Type} (l : List (ParseTree α Nonterminal Locs))
+    (a pt : ParseTree α Nonterminal Locs) :
+    ptPapply0 a (l ++ [pt]) =
+      [bindNT0 .nPapp
+        [l.foldl (fun pcpt bpt => bindNT0 .nPConApp [pcpt, bpt]) a, pt]] := by
+  induction l generalizing a with
+  | nil => simp [ptPapply0, bindNT]
+  | cons x xs ih =>
+    rw [List.cons_append]
+    cases xs with
+    | nil =>
+      rw [List.nil_append, ptPapply0_cons_cons]
+      simp only [List.foldl_cons, List.foldl_nil, ptPapply0, bindNT]
+    | cons y ys =>
+      rw [List.cons_append, ptPapply0_cons_cons]
+      rw [List.cons_append] at ih
+      rw [ih (bindNT0 .nPConApp [a, x])]
+      simp only [List.foldl_cons]
+
 /-- Original `cmlPEG_def` (`cmlPEGScript.sml:211`): the CakeML grammar.  HOL's
     `FEMPTY |++ [...]` is `HolFiniteMapExact.updateListEq` on the empty map,
     `«…»` literals are `ofString`, HOL's `o` composition is a lambda, `FOLDL`
