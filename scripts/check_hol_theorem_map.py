@@ -1068,6 +1068,7 @@ VALID_STATUSES = {
     "reviewed_list_as_array",
     "reviewed_names_as_string",
     "reviewed_list_as_array_names_as_string",
+    "reviewed_names_as_string_words_as_type_indexed_bitvec",
     "reviewed_fmap_as_finite_support",
     "reviewed_fmap_as_finite_support_function",
     "reviewed_fmap_as_finite_support_function_words_as_type_indexed_bitvec",
@@ -2397,6 +2398,11 @@ def validate_inventory(
         combined_words_status = (
             "reviewed_fmap_as_finite_support_words_as_type_indexed_bitvec"
         )
+        # The mlstring-as-String rendering may accompany the standard
+        # type-indexed word rendering; both review rules stay separate.
+        names_words_status = (
+            "reviewed_names_as_string_words_as_type_indexed_bitvec"
+        )
         combined_function_words_status = (
             "reviewed_fmap_as_finite_support_function_words_as_type_indexed_bitvec"
         )
@@ -2545,6 +2551,7 @@ def validate_inventory(
             combined_equality_words_status,
             "reviewed_fmap_as_finite_support_cross_carrier_words_as_type_indexed_bitvec",
             "reviewed_hol_choice_inhabitants_words_as_type_indexed_bitvec",
+            names_words_status,
         }:
             errors.append(
                 f"{key[0]}:{key[1]}: words_as_type_indexed_bitvec @[hol] tag needs a reviewed "
@@ -2765,10 +2772,22 @@ def validate_inventory(
         if names_present and status not in {
             "reviewed_names_as_string",
             "reviewed_list_as_array_names_as_string",
+            names_words_status,
         }:
             errors.append(
                 f"{key[0]}:{key[1]}: names_as_string @[hol] tag needs a reviewed "
                 "source classification"
+            )
+        if names_present and words_bitvec and status != names_words_status:
+            errors.append(
+                f"{key[0]}:{key[1]}: names_as_string combined with "
+                "words_as_type_indexed_bitvec requires the combined review status "
+                "reviewed_names_as_string_words_as_type_indexed_bitvec"
+            )
+        if status == names_words_status and not (names_present and words_bitvec):
+            errors.append(
+                f"{key[0]}:{key[1]}: reviewed_names_as_string_words_as_type_indexed_bitvec "
+                "needs both the names_as_string and words_as_type_indexed_bitvec qualifiers"
             )
         if not names_present and status == "reviewed_names_as_string":
             errors.append(
@@ -2882,6 +2901,7 @@ def validate_inventory(
         if status in {
             "reviewed_names_as_string",
             "reviewed_list_as_array_names_as_string",
+            names_words_status,
         }:
             reviewer_text = reviewer.lower() if isinstance(reviewer, str) else ""
             if "source" not in reviewer_text or any(

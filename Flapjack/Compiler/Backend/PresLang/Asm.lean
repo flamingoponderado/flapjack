@@ -309,8 +309,55 @@ def assembly {width : Nat} : AsmData width → DisplayExpr
   | .loc n w => item "Loc" [number n, wordToDisplay w]
 
 /-- HOL `asm_asm_to_display_def` (`presLangScript.sml:1088`): the encoded
-    assembly datum, including jumps, calls and location references.  Untagged
-    for the module's `String`-versus-`mlstring` reason. -/
-def asmAsmToDisplay {width : Nat} : AsmData width → DisplayExpr := assembly
+    assembly datum, including jumps, calls and location references, over the
+    exact `HolAsm` carrier. The labels are anonymous `mlstring` literals and the
+    word payloads use the reviewed `BitVec width` rendering, so the declaration
+    carries the empty `names_as_string` form together with
+    `words_as_type_indexed_bitvec`. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "asm_asm_to_display_def" 1088
+  (names_as_string := []) (names_as_string_boundary := []) (words_as_type_indexed_bitvec)]
+def asmAsmToDisplay {width : Nat} [NeZero width] : HolAsm width → DisplayExpr
+  | .inst i => instruction i.toWordLangInst
+  | .jump w => itemWithWord "Jump" w
+  | .jumpCmp c n r w =>
+      item "JumpCmp" [comparison c, number n, regImm r.toWordRegImm, wordToDisplay w]
+  | .call w => itemWithWord "Call" w
+  | .jumpReg n => item "JumpReg>" [number n]
+  | .loc n w => item "Loc" [number n, wordToDisplay w]
+
+/-- Byte-range witness for `asmAsmToDisplay`: every label, register, number and
+word payload is byte-rangeable. -/
+theorem holMlStringWitness_asmAsmToDisplay {width : Nat} [NeZero width]
+    (inst : HolAsm width) : DisplayExprRanged (asmAsmToDisplay inst) := by
+  cases inst with
+  | inst i =>
+      simp only [asmAsmToDisplay]
+      exact holMlStringWitness_asmInstToDisplay i.toWordLangInst
+  | jump w =>
+      simp only [asmAsmToDisplay]
+      exact holMlStringWitness_itemWithWord "Jump" w (by decide)
+  | jumpCmp c n r w =>
+      simp only [asmAsmToDisplay, item, DisplayExprRanged]
+      refine ⟨by decide, ?_⟩
+      intro child hc
+      rcases List.mem_cons.mp hc with rfl | hc
+      · exact holMlStringWitness_asmCmpToDisplay c
+      · rcases List.mem_cons.mp hc with rfl | hc
+        · exact number_ranged n
+        · rcases List.mem_cons.mp hc with rfl | hc
+          · exact holMlStringWitness_asmRegImmToDisplay r.toWordRegImm
+          · rw [List.mem_singleton] at hc
+            rw [hc]
+            exact holMlStringWitness_wordToDisplay w
+  | call w =>
+      simp only [asmAsmToDisplay]
+      exact holMlStringWitness_itemWithWord "Call" w (by decide)
+  | jumpReg n =>
+      simp only [asmAsmToDisplay, item, DisplayExprRanged]
+      exact Source.rangedItem₁ (by decide) (number_ranged n)
+  | loc n w =>
+      simp only [asmAsmToDisplay, item, DisplayExprRanged]
+      exact Source.rangedItem₂ (by decide) (number_ranged n)
+        (holMlStringWitness_wordToDisplay w)
 
 end Flapjack.Compiler.Backend.PresLang.Asm

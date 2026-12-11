@@ -931,6 +931,24 @@ verifying the `BitVec`/`NeZero`/`Type` obligations; it remains syntactic and
 does not prove HOL-to-Lean correspondence, so source review must compare the
 declaration itself.
 
+**Combine the mlstring and word renderings.** Use the empty-list
+`(names_as_string := [])` (with `(names_as_string_boundary := [])`) together
+with `(words_as_type_indexed_bitvec)` when a declaration's only carrier
+differences are HOL's anonymous `mlstring` literals rendered as Lean `String`
+and HOL's type-indexed `'a word` rendered as `BitVec width`. The declaration
+must carry `[NeZero width]`, name a word carrier as the words qualifier
+requires, and keep the same-module `holMlStringWitness_<declaration>` proving a
+`NameRanged` or `DisplayExprRanged` result; the reviewer note must say "no
+named binder" because no named binder carries the `mlstring` payload. The
+combined status is
+`reviewed_names_as_string_words_as_type_indexed_bitvec`; the checker rejects
+either qualifier alone under that status and rejects `reviewed_names_as_string`
+when the words qualifier is also present. It authorizes no other carrier,
+hypothesis, or conclusion difference, and source review must compare the
+complete HOL clause list. `check_hol_theorem_map.py`, the reference checker and
+the export audit each enforce one part of this shape; none proves
+cross-language correspondence.
+
 **Qualify a word-free HOL dimension used numerically.** Use
 `(word_dimension_as_width := width)` only when the HOL declaration takes a
 type dimension `(:'a)` but has no word-valued carrier, and uses that dimension

@@ -3045,5 +3045,77 @@ class FmapResultObservationCombinationTest(unittest.TestCase):
             MAP["validate_inventory"]([record], set(), tags, set())))
 
 
+class NamesAsStringWordsStatusTest(unittest.TestCase):
+    """The mlstring rendering may accompany the type-indexed word rendering."""
+
+    STATUS = "reviewed_names_as_string_words_as_type_indexed_bitvec"
+
+    def setUp(self):
+        self.path = "Flapjack/Compiler/Backend/PresLang/Asm.lean"
+        self.key = (self.path, "asmAsmToDisplay")
+        self.hol = (
+            "cakeml/compiler/backend/presLangScript.sml",
+            "asm_asm_to_display_def",
+        )
+        self.tag = {
+            self.key: (
+                *self.hol, (), ("",), ("",), (), False, (), False, True,
+            ),
+        }
+
+    def record(self, **overrides):
+        record = {
+            "hol_path": self.hol[0],
+            "hol_name": self.hol[1],
+            "lean_path": self.path,
+            "lean_name": self.key[1],
+            "statement_status": self.STATUS,
+            "reviewer": "source comparison: no named binder; asm words rendering",
+            "names_as_string": [],
+            "names_as_string_boundary": [],
+            "words_as_type_indexed_bitvec": True,
+        }
+        record.update(overrides)
+        return record
+
+    def errors(self, record, tagged=None):
+        return MAP["validate_inventory"](
+            [record], {self.key}, self.tag if tagged is None else tagged, set()
+        )
+
+    def test_accepts_combined_status(self):
+        self.assertEqual(self.errors(self.record()), [])
+
+    def test_rejects_names_status_with_words_qualifier(self):
+        errors = self.errors(
+            self.record(statement_status="reviewed_names_as_string")
+        )
+        self.assertTrue(
+            any("requires the combined review status" in error for error in errors),
+            errors,
+        )
+
+    def test_rejects_combined_status_without_words_qualifier(self):
+        tag = dict(self.tag)
+        tag[self.key] = (*tag[self.key][:9], False)
+        errors = self.errors(self.record(), tag)
+        self.assertTrue(any("needs both" in error for error in errors), errors)
+
+    def test_rejects_combined_status_without_names_qualifier(self):
+        tag = dict(self.tag)
+        tag[self.key] = (*tag[self.key][:3], (), *tag[self.key][4:])
+        bare = self.record()
+        del bare["names_as_string"]
+        del bare["names_as_string_boundary"]
+        errors = self.errors(bare, tag)
+        self.assertTrue(any("needs both" in error for error in errors), errors)
+
+    def test_empty_names_form_still_needs_no_named_binder_note(self):
+        errors = self.errors(
+            self.record(reviewer="source comparison of the declaration")
+        )
+        self.assertTrue(any("no named binder" in error for error in errors), errors)
+
+
 if __name__ == "__main__":
     unittest.main()
