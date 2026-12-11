@@ -3577,4 +3577,497 @@ theorem firstSetML_nEbase (sn : Set (Sum Nonterminal Nat))
         simp only [firstSetML] at hx ⊢
         exact hx⟩
 
+/-- `mkNT M ∉ s` lifts to `mkNT M ∉ insert (mkNT N) s` when `M ≠ N`. -/
+private theorem notMem_insert_nt {M N : Nonterminal} {s : Set (Sum Nonterminal Nat)}
+    (hMN : M ≠ N) (hMs : mkNT M ∉ s) : mkNT M ∉ insert (mkNT N) s := by
+  refine notMem_insert_of_ne ?_ hMs
+  intro hEq
+  exact hMN (by simpa [mkNT] using hEq)
+
+/-- A chain step of the `firstSetML` family: an unseen, non-nullable head `N`
+    whose rule table contains the production `[nt M]`, whose own first set is
+    `T`, and whose `M`-production already approximates `T` at the extended seen
+    set, has approximate first set `T`. -/
+private theorem firstSetML_nt_chain {N M : Nonterminal}
+    {prodsN : List (Symbol Token Nonterminal) → Prop}
+    (hlookN : cmlG.rules.lookup (mkNT N) = some prodsN)
+    (hnullN : ¬ nullable cmlG [Symbol.nt (mkNT N)])
+    (hprod : prodsN [Symbol.nt (mkNT M)]) {T : Set Token}
+    (hNfirst : firstSet cmlG [Symbol.nt (mkNT N)] = T)
+    (sn : Set (Sum Nonterminal Nat)) (rest : List (Symbol Token Nonterminal))
+    (hN : mkNT N ∉ sn)
+    (hML : firstSetML cmlG (insert (mkNT N) sn) [Symbol.nt (mkNT M)] = T) :
+    firstSetML cmlG sn (Symbol.nt (mkNT N) :: rest) = T := by
+  apply Set.Subset.antisymm
+  · have hle := firstSetML_firstSet cmlG sn (Symbol.nt (mkNT N) :: rest)
+    rw [firstSet_nt_cons_of_not_nullable cmlG rest hnullN, hNfirst] at hle
+    exact hle
+  · intro x hx
+    have hL : firstSetML cmlG sn (Symbol.nt (mkNT N) :: rest) =
+        ⋃ r ∈ {r | (⟨prodsN, hlookN⟩ :
+              ∃ p, cmlG.rules.lookup (mkNT N) = some p).choose r},
+          firstSetML cmlG (insert (mkNT N) sn) r := by
+      simp only [firstSetML]
+      rw [dif_pos (⟨prodsN, hlookN⟩ : ∃ p, cmlG.rules.lookup (mkNT N) = some p)]
+      rw [if_neg hN]
+      rw [if_neg hnullN]
+      rw [Set.union_empty]
+    rw [hL]
+    refine Set.mem_iUnion₂.mpr ⟨[Symbol.nt (mkNT M)], ?_, ?_⟩
+    · exact mem_prod_set cmlG hlookN ⟨prodsN, hlookN⟩ hprod
+    · rw [hML]
+      exact hx
+
+/-- Original `firstSetML_nEapp` (`cmlNTPropsScript.sml:296`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSetML_nEapp"]
+theorem firstSetML_nEapp (sn : Set (Sum Nonterminal Nat))
+    (rest : List (Symbol Token Nonterminal))
+    (h : mkNT .nConstructorName ∉ sn ∧ mkNT .nUQConstructorName ∉ sn ∧
+      mkNT .nEbase ∉ sn ∧ mkNT .nFQV ∉ sn ∧ mkNT .nV ∉ sn ∧ mkNT .nEapp ∉ sn ∧
+      mkNT .nEliteral ∉ sn) :
+    firstSetML cmlG sn (Symbol.nt (mkNT .nEapp) :: rest) =
+      firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
+  obtain ⟨hCN, hUQ, hEb, hFQV, hV, hEapp, hElt⟩ := h
+  exact firstSetML_nt_chain cmlG_lookup_Eapp not_nullable_Eapp (Or.inr rfl) firstSet_nEapp
+    sn rest hEapp
+    (firstSetML_nEbase (insert (mkNT .nEapp) sn) []
+      ⟨notMem_insert_nt (by simp) hCN, notMem_insert_nt (by simp) hUQ,
+        notMem_insert_nt (by simp) hEb, notMem_insert_nt (by simp) hFQV,
+        notMem_insert_nt (by simp) hV, notMem_insert_nt (by simp) hElt⟩)
+
+/-- Original `firstSetML_nEmult` (`cmlNTPropsScript.sml:315`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSetML_nEmult"]
+theorem firstSetML_nEmult (sn : Set (Sum Nonterminal Nat))
+    (rest : List (Symbol Token Nonterminal))
+    (h : mkNT .nConstructorName ∉ sn ∧ mkNT .nUQConstructorName ∉ sn ∧
+      mkNT .nEbase ∉ sn ∧ mkNT .nFQV ∉ sn ∧ mkNT .nV ∉ sn ∧ mkNT .nEapp ∉ sn ∧
+      mkNT .nEmult ∉ sn ∧ mkNT .nEliteral ∉ sn) :
+    firstSetML cmlG sn (Symbol.nt (mkNT .nEmult) :: rest) =
+      firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
+  obtain ⟨hCN, hUQ, hEb, hFQV, hV, hEapp, hEmult, hElt⟩ := h
+  exact firstSetML_nt_chain cmlG_lookup_Emult not_nullable_Emult (Or.inr rfl) firstSet_nEmult
+    sn rest hEmult
+    (firstSetML_nEapp (insert (mkNT .nEmult) sn) []
+      ⟨notMem_insert_nt (by simp) hCN, notMem_insert_nt (by simp) hUQ,
+        notMem_insert_nt (by simp) hEb, notMem_insert_nt (by simp) hFQV,
+        notMem_insert_nt (by simp) hV, notMem_insert_nt (by simp) hEapp,
+        notMem_insert_nt (by simp) hElt⟩)
+
+/-- Original `firstSetML_nEadd` (`cmlNTPropsScript.sml:333`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSetML_nEadd"]
+theorem firstSetML_nEadd (sn : Set (Sum Nonterminal Nat))
+    (rest : List (Symbol Token Nonterminal))
+    (h : mkNT .nConstructorName ∉ sn ∧ mkNT .nUQConstructorName ∉ sn ∧
+      mkNT .nEbase ∉ sn ∧ mkNT .nFQV ∉ sn ∧ mkNT .nV ∉ sn ∧ mkNT .nEapp ∉ sn ∧
+      mkNT .nEmult ∉ sn ∧ mkNT .nEadd ∉ sn ∧ mkNT .nEliteral ∉ sn) :
+    firstSetML cmlG sn (Symbol.nt (mkNT .nEadd) :: rest) =
+      firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
+  obtain ⟨hCN, hUQ, hEb, hFQV, hV, hEapp, hEmult, hEadd, hElt⟩ := h
+  exact firstSetML_nt_chain cmlG_lookup_Eadd not_nullable_Eadd (Or.inr rfl) firstSet_nEadd
+    sn rest hEadd
+    (firstSetML_nEmult (insert (mkNT .nEadd) sn) []
+      ⟨notMem_insert_nt (by simp) hCN, notMem_insert_nt (by simp) hUQ,
+        notMem_insert_nt (by simp) hEb, notMem_insert_nt (by simp) hFQV,
+        notMem_insert_nt (by simp) hV, notMem_insert_nt (by simp) hEapp,
+        notMem_insert_nt (by simp) hEmult, notMem_insert_nt (by simp) hElt⟩)
+
+/-- Original `firstSetML_nElistop` (`cmlNTPropsScript.sml:351`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSetML_nElistop"]
+theorem firstSetML_nElistop (sn : Set (Sum Nonterminal Nat))
+    (rest : List (Symbol Token Nonterminal))
+    (h : mkNT .nConstructorName ∉ sn ∧ mkNT .nUQConstructorName ∉ sn ∧
+      mkNT .nEbase ∉ sn ∧ mkNT .nFQV ∉ sn ∧ mkNT .nV ∉ sn ∧ mkNT .nEapp ∉ sn ∧
+      mkNT .nEmult ∉ sn ∧ mkNT .nEadd ∉ sn ∧ mkNT .nElistop ∉ sn ∧
+      mkNT .nEliteral ∉ sn) :
+    firstSetML cmlG sn (Symbol.nt (mkNT .nElistop) :: rest) =
+      firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
+  obtain ⟨hCN, hUQ, hEb, hFQV, hV, hEapp, hEmult, hEadd, hElistop, hElt⟩ := h
+  exact firstSetML_nt_chain cmlG_lookup_Elistop not_nullable_Elistop (Or.inr rfl)
+    (firstSet_nElistop []) sn rest hElistop
+    (firstSetML_nEadd (insert (mkNT .nElistop) sn) []
+      ⟨notMem_insert_nt (by simp) hCN, notMem_insert_nt (by simp) hUQ,
+        notMem_insert_nt (by simp) hEb, notMem_insert_nt (by simp) hFQV,
+        notMem_insert_nt (by simp) hV, notMem_insert_nt (by simp) hEapp,
+        notMem_insert_nt (by simp) hEmult, notMem_insert_nt (by simp) hEadd,
+        notMem_insert_nt (by simp) hElt⟩)
+
+/-- Original `firstSetML_nErel` (`cmlNTPropsScript.sml:370`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSetML_nErel"]
+theorem firstSetML_nErel (sn : Set (Sum Nonterminal Nat))
+    (rest : List (Symbol Token Nonterminal))
+    (h : mkNT .nConstructorName ∉ sn ∧ mkNT .nUQConstructorName ∉ sn ∧
+      mkNT .nEbase ∉ sn ∧ mkNT .nFQV ∉ sn ∧ mkNT .nV ∉ sn ∧ mkNT .nEapp ∉ sn ∧
+      mkNT .nEmult ∉ sn ∧ mkNT .nEadd ∉ sn ∧ mkNT .nErel ∉ sn ∧
+      mkNT .nElistop ∉ sn ∧ mkNT .nEliteral ∉ sn) :
+    firstSetML cmlG sn (Symbol.nt (mkNT .nErel) :: rest) =
+      firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
+  obtain ⟨hCN, hUQ, hEb, hFQV, hV, hEapp, hEmult, hEadd, hErel, hElistop, hElt⟩ := h
+  exact firstSetML_nt_chain cmlG_lookup_Erel not_nullable_Erel (Or.inr rfl)
+    (firstSet_nErel []) sn rest hErel
+    (firstSetML_nElistop (insert (mkNT .nErel) sn) []
+      ⟨notMem_insert_nt (by simp) hCN, notMem_insert_nt (by simp) hUQ,
+        notMem_insert_nt (by simp) hEb, notMem_insert_nt (by simp) hFQV,
+        notMem_insert_nt (by simp) hV, notMem_insert_nt (by simp) hEapp,
+        notMem_insert_nt (by simp) hEmult, notMem_insert_nt (by simp) hEadd,
+        notMem_insert_nt (by simp) hElistop, notMem_insert_nt (by simp) hElt⟩)
+
+/-- Original `firstSetML_nEcomp` (`cmlNTPropsScript.sml:388`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSetML_nEcomp"]
+theorem firstSetML_nEcomp (sn : Set (Sum Nonterminal Nat))
+    (rest : List (Symbol Token Nonterminal))
+    (h : mkNT .nConstructorName ∉ sn ∧ mkNT .nUQConstructorName ∉ sn ∧
+      mkNT .nEbase ∉ sn ∧ mkNT .nFQV ∉ sn ∧ mkNT .nV ∉ sn ∧ mkNT .nEapp ∉ sn ∧
+      mkNT .nEmult ∉ sn ∧ mkNT .nEadd ∉ sn ∧ mkNT .nErel ∉ sn ∧ mkNT .nEcomp ∉ sn ∧
+      mkNT .nElistop ∉ sn ∧ mkNT .nEliteral ∉ sn) :
+    firstSetML cmlG sn (Symbol.nt (mkNT .nEcomp) :: rest) =
+      firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
+  obtain ⟨hCN, hUQ, hEb, hFQV, hV, hEapp, hEmult, hEadd, hErel, hEcomp, hElistop, hElt⟩ := h
+  exact firstSetML_nt_chain cmlG_lookup_Ecomp not_nullable_Ecomp (Or.inr rfl)
+    (firstSet_nEcomp []) sn rest hEcomp
+    (firstSetML_nErel (insert (mkNT .nEcomp) sn) []
+      ⟨notMem_insert_nt (by simp) hCN, notMem_insert_nt (by simp) hUQ,
+        notMem_insert_nt (by simp) hEb, notMem_insert_nt (by simp) hFQV,
+        notMem_insert_nt (by simp) hV, notMem_insert_nt (by simp) hEapp,
+        notMem_insert_nt (by simp) hEmult, notMem_insert_nt (by simp) hEadd,
+        notMem_insert_nt (by simp) hErel, notMem_insert_nt (by simp) hElistop,
+        notMem_insert_nt (by simp) hElt⟩)
+
+/-- Original `firstSetML_nEbefore` (`cmlNTPropsScript.sml:406`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSetML_nEbefore"]
+theorem firstSetML_nEbefore (sn : Set (Sum Nonterminal Nat))
+    (rest : List (Symbol Token Nonterminal))
+    (h : mkNT .nConstructorName ∉ sn ∧ mkNT .nUQConstructorName ∉ sn ∧
+      mkNT .nEbase ∉ sn ∧ mkNT .nFQV ∉ sn ∧ mkNT .nV ∉ sn ∧ mkNT .nEapp ∉ sn ∧
+      mkNT .nEmult ∉ sn ∧ mkNT .nEadd ∉ sn ∧ mkNT .nErel ∉ sn ∧ mkNT .nEcomp ∉ sn ∧
+      mkNT .nEbefore ∉ sn ∧ mkNT .nElistop ∉ sn ∧ mkNT .nEliteral ∉ sn) :
+    firstSetML cmlG sn (Symbol.nt (mkNT .nEbefore) :: rest) =
+      firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
+  obtain ⟨hCN, hUQ, hEb, hFQV, hV, hEapp, hEmult, hEadd, hErel, hEcomp, hEbefore,
+    hElistop, hElt⟩ := h
+  exact firstSetML_nt_chain cmlG_lookup_Ebefore not_nullable_Ebefore (Or.inr rfl)
+    (firstSet_nEbefore []) sn rest hEbefore
+    (firstSetML_nEcomp (insert (mkNT .nEbefore) sn) []
+      ⟨notMem_insert_nt (by simp) hCN, notMem_insert_nt (by simp) hUQ,
+        notMem_insert_nt (by simp) hEb, notMem_insert_nt (by simp) hFQV,
+        notMem_insert_nt (by simp) hV, notMem_insert_nt (by simp) hEapp,
+        notMem_insert_nt (by simp) hEmult, notMem_insert_nt (by simp) hEadd,
+        notMem_insert_nt (by simp) hErel, notMem_insert_nt (by simp) hEcomp,
+        notMem_insert_nt (by simp) hElistop, notMem_insert_nt (by simp) hElt⟩)
+
+/-- Original `firstSetML_nEtyped` (`cmlNTPropsScript.sml:423`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSetML_nEtyped"]
+theorem firstSetML_nEtyped (sn : Set (Sum Nonterminal Nat))
+    (rest : List (Symbol Token Nonterminal))
+    (h : mkNT .nConstructorName ∉ sn ∧ mkNT .nUQConstructorName ∉ sn ∧
+      mkNT .nEbase ∉ sn ∧ mkNT .nFQV ∉ sn ∧ mkNT .nV ∉ sn ∧ mkNT .nEapp ∉ sn ∧
+      mkNT .nEmult ∉ sn ∧ mkNT .nEadd ∉ sn ∧ mkNT .nErel ∉ sn ∧ mkNT .nEcomp ∉ sn ∧
+      mkNT .nEbefore ∉ sn ∧ mkNT .nEtyped ∉ sn ∧ mkNT .nElistop ∉ sn ∧
+      mkNT .nEliteral ∉ sn) :
+    firstSetML cmlG sn (Symbol.nt (mkNT .nEtyped) :: rest) =
+      firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
+  obtain ⟨hCN, hUQ, hEb, hFQV, hV, hEapp, hEmult, hEadd, hErel, hEcomp, hEbefore,
+    hEtyped, hElistop, hElt⟩ := h
+  exact firstSetML_nt_chain cmlG_lookup_Etyped not_nullable_Etyped (Or.inl rfl)
+    (firstSet_nEtyped []) sn rest hEtyped
+    (firstSetML_nEbefore (insert (mkNT .nEtyped) sn) []
+      ⟨notMem_insert_nt (by simp) hCN, notMem_insert_nt (by simp) hUQ,
+        notMem_insert_nt (by simp) hEb, notMem_insert_nt (by simp) hFQV,
+        notMem_insert_nt (by simp) hV, notMem_insert_nt (by simp) hEapp,
+        notMem_insert_nt (by simp) hEmult, notMem_insert_nt (by simp) hEadd,
+        notMem_insert_nt (by simp) hErel, notMem_insert_nt (by simp) hEcomp,
+        notMem_insert_nt (by simp) hEbefore, notMem_insert_nt (by simp) hElistop,
+        notMem_insert_nt (by simp) hElt⟩)
+
+/-- Original `firstSetML_nElogicAND` (`cmlNTPropsScript.sml:442`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSetML_nElogicAND"]
+theorem firstSetML_nElogicAND (sn : Set (Sum Nonterminal Nat))
+    (rest : List (Symbol Token Nonterminal))
+    (h : mkNT .nConstructorName ∉ sn ∧ mkNT .nUQConstructorName ∉ sn ∧
+      mkNT .nEbase ∉ sn ∧ mkNT .nFQV ∉ sn ∧ mkNT .nV ∉ sn ∧ mkNT .nEapp ∉ sn ∧
+      mkNT .nEmult ∉ sn ∧ mkNT .nEadd ∉ sn ∧ mkNT .nErel ∉ sn ∧ mkNT .nEcomp ∉ sn ∧
+      mkNT .nEbefore ∉ sn ∧ mkNT .nEtyped ∉ sn ∧ mkNT .nElogicAND ∉ sn ∧
+      mkNT .nElistop ∉ sn ∧ mkNT .nEliteral ∉ sn) :
+    firstSetML cmlG sn (Symbol.nt (mkNT .nElogicAND) :: rest) =
+      firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
+  obtain ⟨hCN, hUQ, hEb, hFQV, hV, hEapp, hEmult, hEadd, hErel, hEcomp, hEbefore,
+    hEtyped, hElogicAND, hElistop, hElt⟩ := h
+  exact firstSetML_nt_chain cmlG_lookup_ElogicAND not_nullable_ElogicAND (Or.inr rfl)
+    (firstSet_nElogicAND []) sn rest hElogicAND
+    (firstSetML_nEtyped (insert (mkNT .nElogicAND) sn) []
+      ⟨notMem_insert_nt (by simp) hCN, notMem_insert_nt (by simp) hUQ,
+        notMem_insert_nt (by simp) hEb, notMem_insert_nt (by simp) hFQV,
+        notMem_insert_nt (by simp) hV, notMem_insert_nt (by simp) hEapp,
+        notMem_insert_nt (by simp) hEmult, notMem_insert_nt (by simp) hEadd,
+        notMem_insert_nt (by simp) hErel, notMem_insert_nt (by simp) hEcomp,
+        notMem_insert_nt (by simp) hEbefore, notMem_insert_nt (by simp) hEtyped,
+        notMem_insert_nt (by simp) hElistop, notMem_insert_nt (by simp) hElt⟩)
+
+/-- Original `firstSetML_nElogicOR` (`cmlNTPropsScript.sml:462`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSetML_nElogicOR"]
+theorem firstSetML_nElogicOR (sn : Set (Sum Nonterminal Nat))
+    (rest : List (Symbol Token Nonterminal))
+    (h : mkNT .nConstructorName ∉ sn ∧ mkNT .nUQConstructorName ∉ sn ∧
+      mkNT .nEbase ∉ sn ∧ mkNT .nFQV ∉ sn ∧ mkNT .nV ∉ sn ∧ mkNT .nEapp ∉ sn ∧
+      mkNT .nEmult ∉ sn ∧ mkNT .nEadd ∉ sn ∧ mkNT .nErel ∉ sn ∧ mkNT .nEcomp ∉ sn ∧
+      mkNT .nEbefore ∉ sn ∧ mkNT .nEtyped ∉ sn ∧ mkNT .nElogicAND ∉ sn ∧
+      mkNT .nElogicOR ∉ sn ∧ mkNT .nElistop ∉ sn ∧ mkNT .nEliteral ∉ sn) :
+    firstSetML cmlG sn (Symbol.nt (mkNT .nElogicOR) :: rest) =
+      firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
+  obtain ⟨hCN, hUQ, hEb, hFQV, hV, hEapp, hEmult, hEadd, hErel, hEcomp, hEbefore,
+    hEtyped, hElogicAND, hElogicOR, hElistop, hElt⟩ := h
+  exact firstSetML_nt_chain cmlG_lookup_ElogicOR not_nullable_ElogicOR (Or.inr rfl)
+    (firstSet_nElogicOR []) sn rest hElogicOR
+    (firstSetML_nElogicAND (insert (mkNT .nElogicOR) sn) []
+      ⟨notMem_insert_nt (by simp) hCN, notMem_insert_nt (by simp) hUQ,
+        notMem_insert_nt (by simp) hEb, notMem_insert_nt (by simp) hFQV,
+        notMem_insert_nt (by simp) hV, notMem_insert_nt (by simp) hEapp,
+        notMem_insert_nt (by simp) hEmult, notMem_insert_nt (by simp) hEadd,
+        notMem_insert_nt (by simp) hErel, notMem_insert_nt (by simp) hEcomp,
+        notMem_insert_nt (by simp) hEbefore, notMem_insert_nt (by simp) hEtyped,
+        notMem_insert_nt (by simp) hElogicAND, notMem_insert_nt (by simp) hElistop,
+        notMem_insert_nt (by simp) hElt⟩)
+
+/-- Original `firstSetML_nEhandle` (`cmlNTPropsScript.sml:482`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSetML_nEhandle"]
+theorem firstSetML_nEhandle (sn : Set (Sum Nonterminal Nat))
+    (rest : List (Symbol Token Nonterminal))
+    (h : mkNT .nConstructorName ∉ sn ∧ mkNT .nUQConstructorName ∉ sn ∧
+      mkNT .nEbase ∉ sn ∧ mkNT .nFQV ∉ sn ∧ mkNT .nV ∉ sn ∧ mkNT .nEapp ∉ sn ∧
+      mkNT .nEmult ∉ sn ∧ mkNT .nEadd ∉ sn ∧ mkNT .nErel ∉ sn ∧ mkNT .nEcomp ∉ sn ∧
+      mkNT .nEbefore ∉ sn ∧ mkNT .nEtyped ∉ sn ∧ mkNT .nElogicAND ∉ sn ∧
+      mkNT .nElogicOR ∉ sn ∧ mkNT .nEhandle ∉ sn ∧ mkNT .nElistop ∉ sn ∧
+      mkNT .nEliteral ∉ sn) :
+    firstSetML cmlG sn (Symbol.nt (mkNT .nEhandle) :: rest) =
+      firstSet cmlG [Symbol.nt (mkNT .nEbase)] := by
+  obtain ⟨hCN, hUQ, hEb, hFQV, hV, hEapp, hEmult, hEadd, hErel, hEcomp, hEbefore,
+    hEtyped, hElogicAND, hElogicOR, hEhandle, hElistop, hElt⟩ := h
+  exact firstSetML_nt_chain cmlG_lookup_Ehandle not_nullable_Ehandle (Or.inl rfl)
+    (firstSet_nEhandle []) sn rest hEhandle
+    (firstSetML_nElogicOR (insert (mkNT .nEhandle) sn) []
+      ⟨notMem_insert_nt (by simp) hCN, notMem_insert_nt (by simp) hUQ,
+        notMem_insert_nt (by simp) hEb, notMem_insert_nt (by simp) hFQV,
+        notMem_insert_nt (by simp) hV, notMem_insert_nt (by simp) hEapp,
+        notMem_insert_nt (by simp) hEmult, notMem_insert_nt (by simp) hEadd,
+        notMem_insert_nt (by simp) hErel, notMem_insert_nt (by simp) hEcomp,
+        notMem_insert_nt (by simp) hEbefore, notMem_insert_nt (by simp) hEtyped,
+        notMem_insert_nt (by simp) hElogicAND, notMem_insert_nt (by simp) hElogicOR,
+        notMem_insert_nt (by simp) hElistop, notMem_insert_nt (by simp) hElt⟩)
+
+/-- Original `firstSetML_nE` (`cmlNTPropsScript.sml:549`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSetML_nE"]
+theorem firstSetML_nE (sn : Set (Sum Nonterminal Nat)) (rest : List (Symbol Token Nonterminal))
+    (h : mkNT .nConstructorName ∉ sn ∧ mkNT .nUQConstructorName ∉ sn ∧
+      mkNT .nEbase ∉ sn ∧ mkNT .nFQV ∉ sn ∧ mkNT .nV ∉ sn ∧ mkNT .nEapp ∉ sn ∧
+      mkNT .nEmult ∉ sn ∧ mkNT .nEadd ∉ sn ∧ mkNT .nErel ∉ sn ∧ mkNT .nEcomp ∉ sn ∧
+      mkNT .nEbefore ∉ sn ∧ mkNT .nEtyped ∉ sn ∧ mkNT .nElogicAND ∉ sn ∧
+      mkNT .nElogicOR ∉ sn ∧ mkNT .nEhandle ∉ sn ∧ mkNT .nE ∉ sn ∧
+      mkNT .nElistop ∉ sn ∧ mkNT .nEliteral ∉ sn) :
+    firstSetML cmlG sn (Symbol.nt (mkNT .nE) :: rest) =
+      firstSet cmlG [Symbol.nt (mkNT .nE)] := by
+  obtain ⟨hCN, hUQ, hEb, hFQV, hV, hEapp, hEmult, hEadd, hErel, hEcomp, hEbefore,
+    hEtyped, hElogicAND, hElogicOR, hEhandle, hE, hElistop, hElt⟩ := h
+  apply Set.Subset.antisymm
+  · have hle := firstSetML_firstSet cmlG sn (Symbol.nt (mkNT .nE) :: rest)
+    rw [firstSet_nt_cons_of_not_nullable cmlG rest not_nullable_E] at hle
+    exact hle
+  · intro x hx
+    have hL : firstSetML cmlG sn (Symbol.nt (mkNT .nE) :: rest) =
+        ⋃ r ∈ {r | (⟨_, cmlG_lookup_E⟩ :
+              ∃ p, cmlG.rules.lookup (mkNT .nE) = some p).choose r},
+          firstSetML cmlG (insert (mkNT .nE) sn) r := by
+      simp only [firstSetML]
+      rw [dif_pos (⟨_, cmlG_lookup_E⟩ : ∃ p, cmlG.rules.lookup (mkNT .nE) = some p)]
+      rw [if_neg hE]
+      rw [if_neg not_nullable_E]
+      rw [Set.union_empty]
+    rw [hL]
+    rw [firstSet_nE []] at hx
+    rw [Set.mem_union] at hx
+    rcases hx with hx | hx
+    · refine Set.mem_iUnion₂.mpr ⟨[Symbol.nt (mkNT .nEhandle)], ?_, ?_⟩
+      · exact mem_prod_set cmlG cmlG_lookup_E ⟨_, cmlG_lookup_E⟩ (by simp)
+      · rw [firstSetML_nEhandle (insert (mkNT .nE) sn) []
+          ⟨notMem_insert_nt (by simp) hCN, notMem_insert_nt (by simp) hUQ,
+            notMem_insert_nt (by simp) hEb, notMem_insert_nt (by simp) hFQV,
+            notMem_insert_nt (by simp) hV, notMem_insert_nt (by simp) hEapp,
+            notMem_insert_nt (by simp) hEmult, notMem_insert_nt (by simp) hEadd,
+            notMem_insert_nt (by simp) hErel, notMem_insert_nt (by simp) hEcomp,
+            notMem_insert_nt (by simp) hEbefore, notMem_insert_nt (by simp) hEtyped,
+            notMem_insert_nt (by simp) hElogicAND, notMem_insert_nt (by simp) hElogicOR,
+            notMem_insert_nt (by simp) hEhandle, notMem_insert_nt (by simp) hElistop,
+            notMem_insert_nt (by simp) hElt⟩]
+        exact hx
+    · simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
+      rcases hx with rfl | rfl | rfl | rfl
+      · refine Set.mem_iUnion₂.mpr
+          ⟨[Symbol.tok .ifT, Symbol.nt (mkNT .nE), Symbol.tok .thenT, Symbol.nt (mkNT .nE),
+            Symbol.tok .elseT, Symbol.nt (mkNT .nE)], ?_, ?_⟩
+        · exact mem_prod_set cmlG cmlG_lookup_E ⟨_, cmlG_lookup_E⟩ (by simp)
+        · simp only [firstSetML]
+          exact Set.mem_singleton _
+      · refine Set.mem_iUnion₂.mpr
+          ⟨[Symbol.tok .caseT, Symbol.nt (mkNT .nE), Symbol.tok .ofT,
+            Symbol.nt (mkNT .nPEs)], ?_, ?_⟩
+        · exact mem_prod_set cmlG cmlG_lookup_E ⟨_, cmlG_lookup_E⟩ (by simp)
+        · simp only [firstSetML]
+          exact Set.mem_singleton _
+      · refine Set.mem_iUnion₂.mpr
+          ⟨[Symbol.tok .fnT, Symbol.nt (mkNT .nPattern), Symbol.tok .darrowT,
+            Symbol.nt (mkNT .nE)], ?_, ?_⟩
+        · exact mem_prod_set cmlG cmlG_lookup_E ⟨_, cmlG_lookup_E⟩ (by simp)
+        · simp only [firstSetML]
+          exact Set.mem_singleton _
+      · refine Set.mem_iUnion₂.mpr ⟨[Symbol.tok .raiseT, Symbol.nt (mkNT .nE)], ?_, ?_⟩
+        · exact mem_prod_set cmlG cmlG_lookup_E ⟨_, cmlG_lookup_E⟩ (by simp)
+        · simp only [firstSetML]
+          exact Set.mem_singleton _
+
+/-- Original `firstSetML_nPtuple` (`cmlNTPropsScript.sml:576`): both `nPtuple`
+    productions are `lparT`-headed. -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSetML_nPtuple"]
+theorem firstSetML_nPtuple (sn : Set (Sum Nonterminal Nat))
+    (rest : List (Symbol Token Nonterminal)) (h : mkNT .nPtuple ∉ sn) :
+    firstSetML cmlG sn (Symbol.nt (mkNT .nPtuple) :: rest) = {.lparT} := by
+  rw [firstSetML_nt_flat cmlG cmlG_lookup_Ptuple not_nullable_Ptuple sn rest h
+    (fun r hr => by
+      rcases hr with rfl | rfl
+      · simp only [firstSetML]
+      · simp only [firstSetML])]
+  rw [← firstSetML_eqn]
+  exact firstSet_nPtuple []
+
+/-- Original `firstSetML_nPbase` (`cmlNTPropsScript.sml:599`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSetML_nPbase"]
+theorem firstSetML_nPbase (sn : Set (Sum Nonterminal Nat))
+    (rest : List (Symbol Token Nonterminal))
+    (h : mkNT .nPbase ∉ sn ∧ mkNT .nV ∉ sn ∧ mkNT .nConstructorName ∉ sn ∧
+      mkNT .nUQConstructorName ∉ sn ∧ mkNT .nPtuple ∉ sn) :
+    firstSetML cmlG sn (Symbol.nt (mkNT .nPbase) :: rest) =
+      firstSet cmlG [Symbol.nt (mkNT .nPbase)] := by
+  obtain ⟨hPbase, hV, hCN, hUQ, hPtuple⟩ := h
+  apply Set.Subset.antisymm
+  · have hle := firstSetML_firstSet cmlG sn (Symbol.nt (mkNT .nPbase) :: rest)
+    rw [firstSet_nt_cons_of_not_nullable cmlG rest not_nullable_Pbase] at hle
+    exact hle
+  · intro x hx
+    have hL : firstSetML cmlG sn (Symbol.nt (mkNT .nPbase) :: rest) =
+        ⋃ r ∈ {r | (⟨_, cmlG_lookup_Pbase⟩ :
+              ∃ p, cmlG.rules.lookup (mkNT .nPbase) = some p).choose r},
+          firstSetML cmlG (insert (mkNT .nPbase) sn) r := by
+      simp only [firstSetML]
+      rw [dif_pos (⟨_, cmlG_lookup_Pbase⟩ : ∃ p, cmlG.rules.lookup (mkNT .nPbase) = some p)]
+      rw [if_neg hPbase]
+      rw [if_neg not_nullable_Pbase]
+      rw [Set.union_empty]
+    rw [hL]
+    rw [firstSet_NT (rest := [])] at hx
+    rw [if_pos ⟨_, cmlG_lookup_Pbase⟩, if_neg not_nullable_Pbase, Set.union_empty] at hx
+    obtain ⟨r, hr, hx⟩ := Set.mem_iUnion₂.mp hx
+    rw [Set.mem_ofPred_eq] at hr
+    obtain ⟨prods', hlook', hmem⟩ := hr
+    rw [Option.some.inj (hlook'.symm.trans cmlG_lookup_Pbase)] at hmem
+    have hmemS : r ∈ {r | (⟨_, cmlG_lookup_Pbase⟩ :
+        ∃ p, cmlG.rules.lookup (mkNT .nPbase) = some p).choose r} :=
+      mem_prod_set cmlG cmlG_lookup_Pbase ⟨_, cmlG_lookup_Pbase⟩ hmem
+    refine Set.mem_iUnion₂.mpr ⟨r, hmemS, ?_⟩
+    rcases hmem with rfl | rfl | ⟨i, rfl⟩ | ⟨m, rfl⟩ | ⟨c, rfl⟩ | rfl | rfl | rfl | rfl | rfl
+    · rw [firstSetML_nV (insert (mkNT .nPbase) sn) []
+        (notMem_insert_nt (by simp) hV)]
+      exact hx
+    · rw [firstSetML_nConstructorName (insert (mkNT .nPbase) sn) []
+        ⟨notMem_insert_nt (by simp) hCN, notMem_insert_nt (by simp) hUQ⟩]
+      exact hx
+    · rw [firstSet_TOK] at hx
+      simp only [firstSetML]
+      exact hx
+    · rw [firstSet_TOK] at hx
+      simp only [firstSetML]
+      exact hx
+    · rw [firstSet_TOK] at hx
+      simp only [firstSetML]
+      exact hx
+    · rw [firstSet_nPtuple []] at hx
+      rw [firstSetML_nPtuple (insert (mkNT .nPbase) sn) []
+        (notMem_insert_nt (by simp) hPtuple)]
+      exact hx
+    · rw [firstSet_TOK] at hx
+      simp only [firstSetML]
+      exact hx
+    · rw [firstSet_TOK] at hx
+      simp only [firstSetML]
+      exact hx
+    · rw [firstSet_TOK] at hx
+      simp only [firstSetML]
+      exact hx
+    · rw [firstSet_TOK] at hx
+      simp only [firstSetML]
+      exact hx
+
+/-- Original `firstSetML_nPConApp` (`cmlNTPropsScript.sml:617`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSetML_nPConApp"]
+theorem firstSetML_nPConApp (sn : Set (Sum Nonterminal Nat))
+    (rest : List (Symbol Token Nonterminal))
+    (h : mkNT .nConstructorName ∉ sn ∧ mkNT .nPConApp ∉ sn ∧
+      mkNT .nUQConstructorName ∉ sn) :
+    firstSetML cmlG sn (Symbol.nt (mkNT .nPConApp) :: rest) =
+      firstSet cmlG [Symbol.nt (mkNT .nConstructorName)] := by
+  obtain ⟨hCN, hPConApp, hUQ⟩ := h
+  exact firstSetML_nt_chain cmlG_lookup_PConApp not_nullable_PConApp (Or.inl rfl)
+    (firstSet_nPConApp []) sn rest hPConApp
+    (firstSetML_nConstructorName (insert (mkNT .nPConApp) sn) []
+      ⟨notMem_insert_nt (by simp) hCN, notMem_insert_nt (by simp) hUQ⟩)
+
+/-- Original `firstSetML_nPapp` (`cmlNTPropsScript.sml:635`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSetML_nPapp"]
+theorem firstSetML_nPapp (sn : Set (Sum Nonterminal Nat))
+    (rest : List (Symbol Token Nonterminal))
+    (h : mkNT .nPbase ∉ sn ∧ mkNT .nV ∉ sn ∧ mkNT .nConstructorName ∉ sn ∧
+      mkNT .nUQConstructorName ∉ sn ∧ mkNT .nPtuple ∉ sn ∧ mkNT .nPapp ∉ sn ∧
+      mkNT .nPConApp ∉ sn) :
+    firstSetML cmlG sn (Symbol.nt (mkNT .nPapp) :: rest) =
+      firstSet cmlG [Symbol.nt (mkNT .nPbase)] := by
+  obtain ⟨hPbase, hV, hCN, hUQ, hPtuple, hPapp, hPConApp⟩ := h
+  exact firstSetML_nt_chain cmlG_lookup_Papp not_nullable_Papp (Or.inr rfl)
+    (firstSet_nPapp []) sn rest hPapp
+    (firstSetML_nPbase (insert (mkNT .nPapp) sn) []
+      ⟨notMem_insert_nt (by simp) hPbase, notMem_insert_nt (by simp) hV,
+        notMem_insert_nt (by simp) hCN, notMem_insert_nt (by simp) hUQ,
+        notMem_insert_nt (by simp) hPtuple⟩)
+
+/-- Original `firstSetML_nPcons` (`cmlNTPropsScript.sml:652`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSetML_nPcons"]
+theorem firstSetML_nPcons (sn : Set (Sum Nonterminal Nat))
+    (rest : List (Symbol Token Nonterminal))
+    (h : mkNT .nPbase ∉ sn ∧ mkNT .nV ∉ sn ∧ mkNT .nConstructorName ∉ sn ∧
+      mkNT .nUQConstructorName ∉ sn ∧ mkNT .nPtuple ∉ sn ∧ mkNT .nPapp ∉ sn ∧
+      mkNT .nPcons ∉ sn ∧ mkNT .nPConApp ∉ sn) :
+    firstSetML cmlG sn (Symbol.nt (mkNT .nPcons) :: rest) =
+      firstSet cmlG [Symbol.nt (mkNT .nPbase)] := by
+  obtain ⟨hPbase, hV, hCN, hUQ, hPtuple, hPapp, hPcons, hPConApp⟩ := h
+  exact firstSetML_nt_chain cmlG_lookup_Pcons not_nullable_Pcons (Or.inr rfl)
+    (firstSet_nPcons []) sn rest hPcons
+    (firstSetML_nPapp (insert (mkNT .nPcons) sn) []
+      ⟨notMem_insert_nt (by simp) hPbase, notMem_insert_nt (by simp) hV,
+        notMem_insert_nt (by simp) hCN, notMem_insert_nt (by simp) hUQ,
+        notMem_insert_nt (by simp) hPtuple, notMem_insert_nt (by simp) hPapp,
+        notMem_insert_nt (by simp) hPConApp⟩)
+
+/-- Original `firstSetML_nPas` (`cmlNTPropsScript.sml:669`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSetML_nPas"]
+theorem firstSetML_nPas (sn : Set (Sum Nonterminal Nat))
+    (rest : List (Symbol Token Nonterminal))
+    (h : mkNT .nPbase ∉ sn ∧ mkNT .nV ∉ sn ∧ mkNT .nConstructorName ∉ sn ∧
+      mkNT .nUQConstructorName ∉ sn ∧ mkNT .nPtuple ∉ sn ∧ mkNT .nPapp ∉ sn ∧
+      mkNT .nPcons ∉ sn ∧ mkNT .nPConApp ∉ sn ∧ mkNT .nPas ∉ sn) :
+    firstSetML cmlG sn (Symbol.nt (mkNT .nPas) :: rest) =
+      firstSet cmlG [Symbol.nt (mkNT .nPbase)] := by
+  obtain ⟨hPbase, hV, hCN, hUQ, hPtuple, hPapp, hPcons, hPConApp, hPas⟩ := h
+  exact firstSetML_nt_chain cmlG_lookup_Pas not_nullable_Pas (Or.inr rfl)
+    (firstSet_nPas []) sn rest hPas
+    (firstSetML_nPcons (insert (mkNT .nPas) sn) []
+      ⟨notMem_insert_nt (by simp) hPbase, notMem_insert_nt (by simp) hV,
+        notMem_insert_nt (by simp) hCN, notMem_insert_nt (by simp) hUQ,
+        notMem_insert_nt (by simp) hPtuple, notMem_insert_nt (by simp) hPapp,
+        notMem_insert_nt (by simp) hPcons, notMem_insert_nt (by simp) hPConApp⟩)
+
 end Flapjack.CakeParser
