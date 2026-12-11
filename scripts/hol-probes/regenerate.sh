@@ -13819,7 +13819,7 @@ run_probe peg_sound_typed_probeScript.sml peg_sound_typed_probe.out \
   rfringe_length_not_nullable_typed peg_EbaseParen_sound_typed ptPapply_lemma_typed \
   peg_linfix_correct_lemma_typed \
   NT_rank_def_typed cmlG_FDOM_typed fringe_lengths_def_typed \
-  derives_singleTOK_typed \
+  derives_singleTOK_typed peg_sound_typed \
   "$cake_dir/compiler/parsing/proofs/pegSoundScript.sml" \
   "$cake_dir/compiler/parsing/proofs"
 

@@ -6136,7 +6136,8 @@ private theorem pegSound_nDType (i0 : List (Token × Locs))
     Q27 disclosure: the Lean proof is a strong induction on the encoded measure
     `i0.length * 100 + ntRank N` that dispatches on the nonterminal, one line per
     case, against HOL's `cmlpeg_rules_applied`/`cmlG_applied` bundles. -/
-theorem peg_sound (i0 : List (Token × Locs)) (N : Sum Nonterminal Nat)
+@[hol "cakeml/compiler/parsing/proofs/pegSoundScript.sml" "peg_sound"]
+theorem peg_sound (N : Sum Nonterminal Nat) (i0 : List (Token × Locs))
     (i : List (Token × Locs))
     (pts : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
     (eo : Option (Locs × Flapjack.Basis.Pure.MlString.MlString))

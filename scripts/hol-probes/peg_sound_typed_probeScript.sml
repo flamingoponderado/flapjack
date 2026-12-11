@@ -58,3 +58,6 @@ val _ = emitIn "NT_rank_def_typed" "gramProps" "NT_rank_def";
 val _ = emitIn "cmlG_FDOM_typed" "gramProps" "cmlG_FDOM";
 val _ = emitIn "fringe_lengths_def_typed" "gramProps" "fringe_lengths_def";
 val _ = emitIn "derives_singleTOK_typed" "gramProps" "derives_singleTOK";
+
+(* The soundness theorem itself, for its @[hol] tag. *)
+val _ = emitIn "peg_sound_typed" "pegSound" "peg_sound";
