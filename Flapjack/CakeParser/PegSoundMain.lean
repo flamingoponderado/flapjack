@@ -2468,5 +2468,243 @@ private theorem pegSound_nLetDecs (i0 : List (Token × Locs))
       simp at hu
     · simp
 
+private theorem cmlG_lookup_NonETopLevelDecs :
+    cmlG.rules.lookup (mkNT .nNonETopLevelDecs) =
+      some (fun rhs : List (Flapjack.Misc.Grammar.Symbol Token Nonterminal) =>
+        rhs = [.nt (mkNT .nDecl), .nt (mkNT .nNonETopLevelDecs)] ∨
+          rhs = [.tok .semicolonT, .nt (mkNT .nTopLevelDecs)] ∨ rhs = []) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+private theorem cmlG_lookup_TopLevelDecs :
+    cmlG.rules.lookup (mkNT .nTopLevelDecs) =
+      some (fun rhs : List (Flapjack.Misc.Grammar.Symbol Token Nonterminal) =>
+        rhs = [.nt (mkNT .nE), .tok .semicolonT, .nt (mkNT .nTopLevelDecs)] ∨
+          rhs = [.nt (mkNT .nDecl), .nt (mkNT .nNonETopLevelDecs)] ∨
+          rhs = [.tok .semicolonT, .nt (mkNT .nTopLevelDecs)] ∨ rhs = []) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- Original `peg_sound` case `nNonETopLevelDecs`. -/
+private theorem pegSound_nNonETopLevelDecs (i0 : List (Token × Locs))
+    (ih : PegSoundBelow (mkNT .nNonETopLevelDecs) i0) :
+    PegSoundAt (mkNT .nNonETopLevelDecs) i0 := by
+  have hlook : cmlPEG.rules.lookup (mkNT .nNonETopLevelDecs) = some (choicelCml [
+      seqlCml [pnt .nDecl, pnt .nNonETopLevelDecs] (bindNT .nNonETopLevelDecs),
+      seqlCml [tokeq .semicolonT, pnt .nTopLevelDecs] (bindNT .nNonETopLevelDecs),
+      pegfCml (.empty []) (bindNT .nNonETopLevelDecs)]) := by
+    simp only [cmlPEG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+      FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+    simp
+  intro i pts eo h
+  have hrule := pegSound_rule_split h hlook
+  obtain ⟨a, ha, eo0, h0⟩ := pegEval_choicelCml_success_result cmlPEG _ i0 i pts eo hrule
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
+  rcases ha with rfl | rfl | rfl
+  · obtain ⟨i1, r1, t1, eo1, h1, h2, hpts1⟩ :=
+      (pegEval_seqlCml_cons_some cmlPEG i0 _ _ _ i pts eo0).mp h0
+    obtain ⟨i2, r2, t2, eo2, h3, h4, hpts2⟩ :=
+      (pegEval_seqlCml_cons_some cmlPEG i1 _ _ id i t1 eo0).mp h2
+    obtain ⟨hi2, ht2⟩ := seqlCml_nil_id h4
+    obtain ⟨pt1, hr1, hhead1, hvalid1, hfringe1⟩ := subNtRank ih (by decide) h1
+    have hshort : i1.length < i0.length :=
+      not_peg0_LENGTH_decreases cmlPEG (.nt (mkNT .nDecl) id) i0 i1 r1 eo1 notPeg0_nDecl h1
+    subst hr1
+    subst hi2
+    subst ht2
+    simp only [id_eq] at hpts2
+    subst hpts2
+    subst hpts1
+    obtain ⟨pt2, hr2, hhead2, hvalid2, hfringe2⟩ := subNtShort ih hshort h3
+    subst hr2
+    simp only [List.append_nil, List.singleton_append]
+    refine mkNd_sound cmlG_lookup_NonETopLevelDecs ?_ ?_ ?_
+    · have hmap : [pt1, pt2].map Flapjack.Misc.Grammar.treeHead =
+          [.nt (mkNT .nDecl), .nt (mkNT .nNonETopLevelDecs)] := by
+        simp only [List.map_cons, List.map_nil, hhead1, hhead2]
+      rw [hmap]
+      exact Or.inl rfl
+    · intro u hu
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hu
+      rcases hu with rfl | rfl
+      · exact hvalid1
+      · exact hvalid2
+    · simp_all
+  · obtain ⟨i1, r1, t1, eo1, h1, h2, hpts1⟩ :=
+      (pegEval_seqlCml_cons_some cmlPEG i0 _ _ _ i pts eo0).mp h0
+    obtain ⟨i2, r2, t2, eo2, h3, h4, hpts2⟩ :=
+      (pegEval_seqlCml_cons_some cmlPEG i1 _ _ id i t1 eo0).mp h2
+    obtain ⟨hi2, ht2⟩ := seqlCml_nil_id h4
+    obtain ⟨l0, hi0, hr1⟩ := tokeqResult h1
+    have hshort : i1.length < i0.length := by
+      rw [hi0]
+      simp
+    subst hi0
+    subst hr1
+    subst hi2
+    subst ht2
+    simp only [id_eq] at hpts2
+    subst hpts2
+    subst hpts1
+    obtain ⟨pt2, hr2, hhead2, hvalid2, hfringe2⟩ := subNtShort ih hshort h3
+    subst hr2
+    simp only [List.append_nil, List.singleton_append]
+    refine mkNd_sound cmlG_lookup_NonETopLevelDecs ?_ ?_ ?_
+    · have hmap : [.leaf (.tok .semicolonT, l0), pt2].map Flapjack.Misc.Grammar.treeHead =
+          [.tok .semicolonT, .nt (mkNT .nTopLevelDecs)] := by
+        simp only [List.map_cons, List.map_nil, treeHead_leaf, hhead2]
+      rw [hmap]
+      exact Or.inr (Or.inl rfl)
+    · intro u hu
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hu
+      rcases hu with rfl | rfl
+      · simp [Flapjack.Misc.Grammar.validLptree, Flapjack.Misc.Grammar.validLocs,
+          Flapjack.Misc.Grammar.validPtree]
+      · exact hvalid2
+    · simp_all [Flapjack.Misc.Grammar.realFringe]
+  · obtain ⟨r0, _, h0', hpts⟩ :=
+      pegfCml_success cmlPEG _ (bindNT .nNonETopLevelDecs) i0 i pts eo0 h0
+    obtain ⟨hi, hr⟩ := emptyResult h0'
+    subst hi
+    subst hr
+    subst hpts
+    refine mkNd_sound cmlG_lookup_NonETopLevelDecs ?_ ?_ ?_
+    · exact Or.inr (Or.inr rfl)
+    · intro u hu
+      simp at hu
+    · simp
+
+/-- Original `peg_sound` case `nTopLevelDecs`. -/
+private theorem pegSound_nTopLevelDecs (i0 : List (Token × Locs))
+    (ih : PegSoundBelow (mkNT .nTopLevelDecs) i0) : PegSoundAt (mkNT .nTopLevelDecs) i0 := by
+  have hlook : cmlPEG.rules.lookup (mkNT .nTopLevelDecs) = some (choicelCml [
+      seqlCml [pnt .nE, tokeq .semicolonT, pnt .nTopLevelDecs] (bindNT .nTopLevelDecs),
+      seqlCml [pnt .nDecl, pnt .nNonETopLevelDecs] (bindNT .nTopLevelDecs),
+      seqlCml [tokeq .semicolonT, pnt .nTopLevelDecs] (bindNT .nTopLevelDecs),
+      pegfCml (.empty []) (bindNT .nTopLevelDecs)]) := by
+    simp only [cmlPEG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+      FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+    simp
+  intro i pts eo h
+  have hrule := pegSound_rule_split h hlook
+  obtain ⟨a, ha, eo0, h0⟩ := pegEval_choicelCml_success_result cmlPEG _ i0 i pts eo hrule
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
+  rcases ha with rfl | rfl | rfl | rfl
+  · obtain ⟨i1, r1, t1, eo1, h1, h2, hpts1⟩ :=
+      (pegEval_seqlCml_cons_some cmlPEG i0 _ _ _ i pts eo0).mp h0
+    obtain ⟨i2, r2, t2, eo2, h3, h4, hpts2⟩ :=
+      (pegEval_seqlCml_cons_some cmlPEG i1 _ _ id i t1 eo0).mp h2
+    obtain ⟨i3, r3, t3, eo3, h5, h6, hpts3⟩ :=
+      (pegEval_seqlCml_cons_some cmlPEG i2 _ _ id i t2 eo0).mp h4
+    obtain ⟨hi3, ht3⟩ := seqlCml_nil_id h6
+    obtain ⟨pt1, hr1, hhead1, hvalid1, hfringe1⟩ := subNtRank ih (by decide) h1
+    have hshort1 : i1.length < i0.length :=
+      not_peg0_LENGTH_decreases cmlPEG (.nt (mkNT .nE) id) i0 i1 r1 eo1 notPeg0_nE h1
+    have hshort2 : i2.length < i0.length :=
+      Nat.lt_of_le_of_lt (length_no_greater cmlPEG i1 (tokeq .semicolonT) i2 r2 eo2 h3) hshort1
+    subst hr1
+    subst hi3
+    subst ht3
+    simp only [id_eq] at hpts2 hpts3
+    subst hpts3
+    subst hpts2
+    subst hpts1
+    obtain ⟨l2, hi2, hr2⟩ := tokeqResult h3
+    subst hi2
+    subst hr2
+    obtain ⟨pt3, hr3, hhead3, hvalid3, hfringe3⟩ := subNtShort ih hshort2 h5
+    subst hr3
+    simp only [List.append_nil, List.singleton_append]
+    refine mkNd_sound cmlG_lookup_TopLevelDecs ?_ ?_ ?_
+    · have hmap : [pt1, .leaf (.tok .semicolonT, l2), pt3].map
+          Flapjack.Misc.Grammar.treeHead =
+          [.nt (mkNT .nE), .tok .semicolonT, .nt (mkNT .nTopLevelDecs)] := by
+        simp only [List.map_cons, List.map_nil, treeHead_leaf, hhead1, hhead3]
+      rw [hmap]
+      exact Or.inl rfl
+    · intro u hu
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hu
+      rcases hu with rfl | rfl | rfl
+      · exact hvalid1
+      · simp [Flapjack.Misc.Grammar.validLptree, Flapjack.Misc.Grammar.validLocs,
+          Flapjack.Misc.Grammar.validPtree]
+      · exact hvalid3
+    · simp_all [Flapjack.Misc.Grammar.realFringe]
+  · obtain ⟨i1, r1, t1, eo1, h1, h2, hpts1⟩ :=
+      (pegEval_seqlCml_cons_some cmlPEG i0 _ _ _ i pts eo0).mp h0
+    obtain ⟨i2, r2, t2, eo2, h3, h4, hpts2⟩ :=
+      (pegEval_seqlCml_cons_some cmlPEG i1 _ _ id i t1 eo0).mp h2
+    obtain ⟨hi2, ht2⟩ := seqlCml_nil_id h4
+    obtain ⟨pt1, hr1, hhead1, hvalid1, hfringe1⟩ := subNtRank ih (by decide) h1
+    have hshort : i1.length < i0.length :=
+      not_peg0_LENGTH_decreases cmlPEG (.nt (mkNT .nDecl) id) i0 i1 r1 eo1 notPeg0_nDecl h1
+    subst hr1
+    subst hi2
+    subst ht2
+    simp only [id_eq] at hpts2
+    subst hpts2
+    subst hpts1
+    obtain ⟨pt2, hr2, hhead2, hvalid2, hfringe2⟩ :=
+      subNtRankFrom ih (by decide) (Nat.le_of_lt hshort) h3
+    subst hr2
+    simp only [List.append_nil, List.singleton_append]
+    refine mkNd_sound cmlG_lookup_TopLevelDecs ?_ ?_ ?_
+    · have hmap : [pt1, pt2].map Flapjack.Misc.Grammar.treeHead =
+          [.nt (mkNT .nDecl), .nt (mkNT .nNonETopLevelDecs)] := by
+        simp only [List.map_cons, List.map_nil, hhead1, hhead2]
+      rw [hmap]
+      exact Or.inr (Or.inl rfl)
+    · intro u hu
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hu
+      rcases hu with rfl | rfl
+      · exact hvalid1
+      · exact hvalid2
+    · simp_all
+  · obtain ⟨i1, r1, t1, eo1, h1, h2, hpts1⟩ :=
+      (pegEval_seqlCml_cons_some cmlPEG i0 _ _ _ i pts eo0).mp h0
+    obtain ⟨i2, r2, t2, eo2, h3, h4, hpts2⟩ :=
+      (pegEval_seqlCml_cons_some cmlPEG i1 _ _ id i t1 eo0).mp h2
+    obtain ⟨hi2, ht2⟩ := seqlCml_nil_id h4
+    obtain ⟨l0, hi0, hr1⟩ := tokeqResult h1
+    have hshort : i1.length < i0.length := by
+      rw [hi0]
+      simp
+    subst hi0
+    subst hr1
+    subst hi2
+    subst ht2
+    simp only [id_eq] at hpts2
+    subst hpts2
+    subst hpts1
+    obtain ⟨pt2, hr2, hhead2, hvalid2, hfringe2⟩ := subNtShort ih hshort h3
+    subst hr2
+    simp only [List.append_nil, List.singleton_append]
+    refine mkNd_sound cmlG_lookup_TopLevelDecs ?_ ?_ ?_
+    · have hmap : [.leaf (.tok .semicolonT, l0), pt2].map Flapjack.Misc.Grammar.treeHead =
+          [.tok .semicolonT, .nt (mkNT .nTopLevelDecs)] := by
+        simp only [List.map_cons, List.map_nil, treeHead_leaf, hhead2]
+      rw [hmap]
+      exact Or.inr (Or.inr (Or.inl rfl))
+    · intro u hu
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hu
+      rcases hu with rfl | rfl
+      · simp [Flapjack.Misc.Grammar.validLptree, Flapjack.Misc.Grammar.validLocs,
+          Flapjack.Misc.Grammar.validPtree]
+      · exact hvalid2
+    · simp_all [Flapjack.Misc.Grammar.realFringe]
+  · obtain ⟨r0, _, h0', hpts⟩ :=
+      pegfCml_success cmlPEG _ (bindNT .nTopLevelDecs) i0 i pts eo0 h0
+    obtain ⟨hi, hr⟩ := emptyResult h0'
+    subst hi
+    subst hr
+    subst hpts
+    refine mkNd_sound cmlG_lookup_TopLevelDecs ?_ ?_ ?_
+    · exact Or.inr (Or.inr (Or.inr rfl))
+    · intro u hu
+      simp at hu
+    · simp
+
 end Flapjack.CakeParser
 
