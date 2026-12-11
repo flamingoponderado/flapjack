@@ -69,3 +69,7 @@ val _ = emitIn "firstSet_nPEsfx_typed" "cmlNTProps" "firstSet_nPEsfx";
 val _ = emitIn "firstSet_nDecls_typed" "cmlNTProps" "firstSet_nDecls";
 val _ = emitIn "firstSet_nNonETopLevelDecs_typed" "cmlNTProps" "firstSet_nNonETopLevelDecs";
 val _ = emitIn "firstSet_nTopLevelDecs_typed" "cmlNTProps" "firstSet_nTopLevelDecs";
+val _ = emitIn "NOTIN_firstSet_nV_typed" "cmlNTProps" "NOTIN_firstSet_nV";
+val _ = emitIn "NOTIN_firstSet_nFQV_typed" "cmlNTProps" "NOTIN_firstSet_nFQV";
+val _ = emitIn "NOTIN_firstSet_nConstructorName_typed" "cmlNTProps" "NOTIN_firstSet_nConstructorName";
+val _ = emitIn "firstSets_nV_nConstructorName_typed" "cmlNTProps" "firstSets_nV_nConstructorName";

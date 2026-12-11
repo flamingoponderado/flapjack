@@ -3205,4 +3205,156 @@ theorem firstSet_nTopLevelDecs :
             [Symbol.tok .semicolonT, Symbol.nt (mkNT .nTopLevelDecs)] not_nullable_E]
           exact ht⟩
 
+/-- Original `NOTIN_firstSet_nV` (`cmlNTPropsScript.sml:707`): none of these
+    tokens can start a `nV`, whose first set is the lowercase `alphaT` words
+    plus the valid prefix symbols. -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "NOTIN_firstSet_nV"]
+theorem NOTIN_firstSet_nV (s : MlString) (i : Int) (c : HolChar) (w : Nat) :
+    (.commaT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.lparT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.rparT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.underbarT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.barT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.opT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.fnT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.ifT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.equalsT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.darrowT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.valT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.exceptionT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.endT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.andT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.ffiT s ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.funT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.lbrackT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.localT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.rbrackT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.inT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.intT i ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.stringT s ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.charT c ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.thenT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.elseT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.caseT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.letT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.ofT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.raiseT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.datatypeT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.typeT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.semicolonT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.colonT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.structureT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.wordT w ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.symbolT (ofString "::") ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) ∧
+    (.handleT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) := by
+  rw [firstSet_nV]
+  simp [validPrefixSym]
+
+/-- Original `NOTIN_firstSet_nFQV` (`cmlNTPropsScript.sml:742`).  The final
+    conjunct is over `NN nV` in the HOL source; that is reproduced verbatim. -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "NOTIN_firstSet_nFQV"]
+theorem NOTIN_firstSet_nFQV (c : HolChar) (s : MlString) (i : Int) (w : Nat) :
+    (.andT ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.barT ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.caseT ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.charT c ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.colonT ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.commaT ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.darrowT ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.datatypeT ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.elseT ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.endT ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.equalsT ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.exceptionT ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.ffiT s ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.fnT ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.funT ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.ifT ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.inT ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.intT i ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.lbrackT ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.letT ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.localT ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.lparT ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.ofT ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.opT ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.raiseT ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.rbrackT ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.rparT ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.semicolonT ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.stringT s ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.structureT ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.thenT ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.typeT ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.underbarT ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.valT ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.wordT w ∉ firstSet cmlG [Symbol.nt (mkNT .nFQV)]) ∧
+    (.handleT ∉ firstSet cmlG [Symbol.nt (mkNT .nV)]) := by
+  rw [firstSet_nFQV, firstSet_nV]
+  simp [validPrefixSym]
+
+/-- Original `NOTIN_firstSet_nConstructorName` (`cmlNTPropsScript.sml:783`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "NOTIN_firstSet_nConstructorName"]
+theorem NOTIN_firstSet_nConstructorName (c : HolChar) (s : MlString) (i : Int) (w : Nat) :
+    (.andT ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.barT ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.colonT ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.caseT ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.charT c ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.commaT ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.darrowT ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.datatypeT ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.elseT ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.endT ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.equalsT ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.exceptionT ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.ffiT s ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.fnT ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.funT ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.ifT ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.inT ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.intT i ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.lbrackT ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.letT ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.localT ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.lparT ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.ofT ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.opT ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.raiseT ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.rbrackT ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.rparT ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.semicolonT ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.stringT s ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.structureT ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.symbolT (ofString "::") ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.symbolT (ofString "ref") ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.thenT ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.typeT ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.underbarT ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.valT ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) ∧
+    (.wordT w ∉ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)]) := by
+  rw [firstSet_nConstructorName]
+  simp
+
+/-- Original `firstSets_nV_nConstructorName` (`cmlNTPropsScript.sml:825`): the
+    `nV` and `nConstructorName` first sets are disjoint. -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSets_nV_nConstructorName"]
+theorem firstSets_nV_nConstructorName (t : Token) :
+    ¬(t ∈ firstSet cmlG [Symbol.nt (mkNT .nConstructorName)] ∧
+      t ∈ firstSet cmlG [Symbol.nt (mkNT .nV)]) := by
+  rw [firstSet_nConstructorName, firstSet_nV]
+  simp only [Set.mem_union, Set.mem_ofPred_eq]
+  rintro ⟨hleft, hright⟩
+  rcases hleft with ⟨str, s1, -, -, -, h1⟩ | ⟨s1, -, hupper, h1⟩
+  · rcases hright with ⟨s2, -, hlower, -, -, -, -, h2⟩ | ⟨s2, h2, -⟩
+    · subst h1
+      simp_all
+    · subst h1
+      simp_all
+  · rcases hright with ⟨s2, -, hlower, -, -, -, -, h2⟩ | ⟨s2, h2, -⟩
+    · subst h1
+      simp_all
+    · subst h1
+      simp_all
+
 end Flapjack.CakeParser
