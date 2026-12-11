@@ -2713,6 +2713,6 @@
     {"bytes": 38796, "out": "wordsem_state_const_group_probe.out", "rows": 114, "sha256": "e21db22e9227aa9353ff2a51ea2f3a4741746e11c7d2e8f69d5f170016a56981"},
     {"bytes": 4967, "out": "wordsem_state_laws_probe.out", "rows": 20, "sha256": "0b385cc73030b1cedace843a139a6d2150785c9ca34e8a364cab4dbf5a5e48c4"},
     {"bytes": 106, "out": "wrap_rt_probe.out", "rows": 5, "sha256": "34b4dc9b2384c56cae695cdda57731febdbd5d7d19b90a6c6004b6c39bdf87cd"},
-    {"bytes": 1087, "out": "x64_config_names_typed_probe.out", "rows": 1, "sha256": "adeb213f59d305db93109f8a3f96d721ddb3691325df1f043cf2f87c35dfc758"}
+    {"bytes": 2686, "out": "x64_config_names_typed_probe.out", "rows": 2, "sha256": "dce8d368ace3be162e31bd836f066e1a58758a770c8da4567cc146056112dad6"}
   ]
 }

@@ -13105,7 +13105,7 @@ run_probe pres_lang_datatype_typed_probeScript.sml pres_lang_datatype_typed_prob
   "$cake_dir/compiler/backend"
 
 run_probe x64_config_names_typed_probeScript.sml x64_config_names_typed_probe.out \
-  x64_names_def_typed \
+  x64_names_def_typed x64_backend_config_def_typed \
   "$cake_dir/compiler/backend/x64/x64_configScript.sml" \
   "$cake_dir/compiler/backend/x64"
 

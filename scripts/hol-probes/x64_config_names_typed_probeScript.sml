@@ -401,3 +401,6 @@ fun capture_val_quote label name =
 
 
 val _ = capture "x64_names_def_typed" "x64_names_def";
+
+(* x64_backend_config_def: the backend configuration record. *)
+val _ = emit_exported "x64_backend_config_def_typed" "x64_backend_config_def";

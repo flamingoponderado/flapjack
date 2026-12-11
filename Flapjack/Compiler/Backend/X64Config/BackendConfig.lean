@@ -52,6 +52,7 @@ def x64BackendConfigWith (sourceConf : SourceToFlat.Config) : Backend.Config whe
   exported := []
 
 /-- The x86-64 backend configuration. -/
+@[hol "cakeml/compiler/backend/x64/x64_configScript.sml" "x64_backend_config_def"]
 noncomputable def x64BackendConfig : Backend.Config :=
   x64BackendConfigWith Backend.primSrcConfig
 
