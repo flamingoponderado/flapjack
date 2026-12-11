@@ -64,3 +64,4 @@ val _ = emit "word_gen_gc_partial_move_ref_list_code_def_typed" "word_gen_gc_par
 val _ = emit "word_gen_gc_partial_move_roots_bitmaps_code_def_typed" "word_gen_gc_partial_move_roots_bitmaps_code_def";
 val _ = emit "stub_names_def_typed" "stub_names_def";
 val _ = emit "next_lab_pmatch_typed" "next_lab_pmatch";
+val _ = emit "comp_pmatch_typed" "comp_pmatch";

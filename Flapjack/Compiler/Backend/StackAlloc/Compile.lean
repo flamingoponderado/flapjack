@@ -123,6 +123,38 @@ def comp {width : Nat} [NeZero width] (n m : Nat) : HolProg width → HolProg wi
   | .storeConsts _ _ (some loc) => (.call (some (.skip, 0, n, m)) (.inl loc) none, m + 1)
   | p => (p, m)
 
+/-- HOL `comp_pmatch` (`stack_allocScript.sml:705`): the stack-allocation
+    rewrite in the original `pmatch` form, clause for clause with the reviewed
+    `comp_def` row. -/
+@[hol "cakeml/compiler/backend/stack_allocScript.sml" "comp_pmatch"
+  (words_as_type_indexed_bitvec)]
+theorem comp_pmatch {width : Nat} [NeZero width] (n m : Nat) (p : HolProg width) :
+    comp n m p = (match p with
+      | .seq p1 p2 =>
+          (let (q1, m) := comp n m p1
+           let (q2, m) := comp n m p2
+           (.seq q1 q2, m))
+      | .ite c r ri p1 p2 =>
+          (let (q1, m) := comp n m p1
+           let (q2, m) := comp n m p2
+           (.ite c r ri q1 q2, m))
+      | .loop p1 =>
+          (let (q1, m) := comp n m p1
+           (.loop q1, m))
+      | .call none dest _ => (.call none dest none, m)
+      | .call (some (p1, lr, l1, l2)) dest exc =>
+          (let (q1, m) := comp n m p1
+           match exc with
+           | none => (.call (some (q1, lr, l1, l2)) dest none, m)
+           | some (p2, k1, k2) =>
+               let (q2, m) := comp n m p2
+               (.call (some (q1, lr, l1, l2)) dest (some (q2, k1, k2)), m))
+      | .alloc _ => (.call (some (.skip, 0, n, m)) (.inl gcStubLocation) none, m + 1)
+      | .storeConsts _ _ (some loc) =>
+          (.call (some (.skip, 0, n, m)) (.inl loc) none, m + 1)
+      | p => (p, m)) := by
+  rw [comp.eq_def]
+
 /-- Exact HOL `prog_comp_def` (`stack_allocScript.sml:716-718`). -/
 @[hol "cakeml/compiler/backend/stack_allocScript.sml" "prog_comp_def"
   (words_as_type_indexed_bitvec)]
