@@ -140,9 +140,12 @@ abbrev Derives {α β : Type} (G : Grammar α β) : List (Symbol α β) → List
 def nullable {α β : Type} (G : Grammar α β) (sf : List (Symbol α β)) : Prop :=
   Derives G sf []
 
-/-- HOL's `nullableNT` overload: a nonterminal derives the empty string. -/
-abbrev nullableNT {α β : Type} (G : Grammar α β) (n : β) : Prop :=
-  nullable G [Symbol.nt (Sum.inl n)]
+/-- HOL's `nullableNT` overload: a nonterminal derives the empty string. HOL
+    overloads this both at a bare nonterminal and at the grammar's
+    `num + nonterminal` symbol encoding, so the Lean rendering takes the
+    grammar's own symbol key (a `Sum`); the bare nonterminal is `Sum.inl n`. -/
+abbrev nullableNT {α β : Type} (G : Grammar α β) (n : Sum β Nat) : Prop :=
+  nullable G [Symbol.nt n]
 
 /-- Original `firstSet_def` (`NTpropertiesScript.sml:259`): the terminals that
     can begin a derivation of the given symbol sequence. -/

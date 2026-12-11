@@ -133,3 +133,7 @@ val _ = emit "nV_input_monotone_typed" "nV_input_monotone";
 val _ = emit "nV_NONE_input_monotone_typed" "nV_NONE_input_monotone";
 val _ = emit "nOpID_input_monotone_typed" "nOpID_input_monotone";
 val _ = emit "rfirstSet_nonempty_fringe_typed" "rfirstSet_nonempty_fringe";
+val _ = emit "peg_eval_NIL_NT_typed" "peg_eval_NIL_NT";
+val _ = emit "not_nullable_input_CONS_typed" "not_nullable_input_CONS";
+val _ = emit "not_nullable_seql_input_CONS_typed" "not_nullable_seql_input_CONS";
+val _ = emit "not_peg0_peg_eval_NIL_NONE_typed" "not_peg0_peg_eval_NIL_NONE";
