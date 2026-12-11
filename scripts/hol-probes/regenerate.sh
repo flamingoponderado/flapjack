@@ -13110,7 +13110,7 @@ run_probe x64_config_names_typed_probeScript.sml x64_config_names_typed_probe.ou
   "$cake_dir/compiler/backend/x64"
 
 run_probe mips_config_names_typed_probeScript.sml mips_config_names_typed_probe.out \
-  mips_names_def_typed \
+  mips_names_def_typed mips_backend_config_def_typed \
   "$cake_dir/compiler/backend/mips/mips_configScript.sml" \
   "$cake_dir/compiler/backend/mips"
 

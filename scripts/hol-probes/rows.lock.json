@@ -1080,7 +1080,7 @@
     {"bytes": 3269, "out": "match_cake_bvi_probe.out", "rows": 1, "sha256": "823d3e15f98ec5df40bf20604eb3acd19d69ab582331a0f952b1f0fe8af1bc85"},
     {"bytes": 5178, "out": "match_cake_data_probe.out", "rows": 1, "sha256": "f2395539ef973d01e0509f675234faca6857a2c66244c6611d2fb1b1d3545429"},
     {"bytes": 12426, "out": "match_cake_word_probe.out", "rows": 1, "sha256": "36a019dc8d47eaea81711fb6019cc6bc6cb41879643ac3916fdeea28c63e2af1"},
-    {"bytes": 791, "out": "mips_config_names_typed_probe.out", "rows": 1, "sha256": "c8047a33f11273d3141c7673d99569aa7059570205b1630c4b367fc47673013b"},
+    {"bytes": 2393, "out": "mips_config_names_typed_probe.out", "rows": 2, "sha256": "62a482d8ce95a4229ed8fe17e57f6190e5bac92feeee66cae4c2a88ad2ae1168"},
     {"bytes": 637, "out": "misc_alookup_typed_probe.out", "rows": 3, "sha256": "44447f69cbf5eb690d86b74305553099c7444d5cc551d45cbc4d20cce446b451"},
     {"bytes": 142, "out": "misc_app_list_probe.out", "rows": 6, "sha256": "fb4a280f0acd4ecd2b73b61d927fe830afcd31f0b24c963da8ea273d640455a8"},
     {"bytes": 1238, "out": "misc_asm_write_bytearray_probe.out", "rows": 9, "sha256": "90a7aec5fe26057c61d836051a565836e2f6d4f53d12ada17cd93e45e0752684"},

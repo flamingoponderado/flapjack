@@ -401,3 +401,6 @@ fun capture_val_quote label name =
 
 
 val _ = capture "mips_names_def_typed" "mips_names_def";
+
+(* mips_backend_config_def: the backend configuration record. *)
+val _ = emit_exported "mips_backend_config_def_typed" "mips_backend_config_def";
