@@ -2111,7 +2111,7 @@
     {"bytes": 7213, "out": "stack_to_lab_proof_local_typed_probe.out", "rows": 30, "sha256": "c0f5eb62936f4bb5e599a59a20463368f46ea98c58abdf622b8e1c8e94b3ff7b"},
     {"bytes": 59099, "out": "stack_to_lab_proof_typed_probe.out", "rows": 153, "sha256": "8b605a81d15f43fb58b5cb3e14366812605406bd79b07f2052625a45faceb912"},
     {"bytes": 2845, "out": "stack_to_lab_state_rel_probe.out", "rows": 12, "sha256": "d9ff6dd1721e4c1a55be1e619e4a15a44f37b37eb25da18bdff3131e23aa7092"},
-    {"bytes": 13067, "out": "stack_to_lab_typed_probe.out", "rows": 10, "sha256": "48220c9a9c7f66108d4eca22cebd121c5d756b9537fa3555a3c96d66bd578079"},
+    {"bytes": 22387, "out": "stack_to_lab_typed_probe.out", "rows": 11, "sha256": "014eb22efb722d2ae1d05b621f47515f9b2f0e6ecac03624c11bc2911824b350"},
     {"bytes": 2313, "out": "stacklang_inst_builders_probe.out", "rows": 62, "sha256": "7d4f91ed410d30cf268c9e7eafc1c1a5af7a7ca5c796aec689131a61caea22cf"},
     {"bytes": 1675, "out": "stacklang_overloads_typed_probe.out", "rows": 16, "sha256": "6dc1cff9c34421993a14149540df4c52b41724a6698c56a4dc65d051735a7c43"},
     {"bytes": 5223, "out": "stackprops_allocation_constants_probe.out", "rows": 51, "sha256": "a5eddb50a5af9cf3264f64b6d1e37bf83172dbce2a12175db04d0089236b9b23"},

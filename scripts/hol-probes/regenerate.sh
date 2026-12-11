@@ -11914,7 +11914,7 @@ run_probe evaluate_typed_probeScript.sml evaluate_typed_probe.out \
 
 run_probe stack_to_lab_typed_probeScript.sml stack_to_lab_typed_probe.out \
   config_typed compile_def_typed compile_no_stubs_def_typed is_gen_gc_def_typed compile_jump_def_typed find_lab_def_typed flatten_def_typed is_Seq_def_typed \
-  negate_def_typed prog_to_section_def_typed \
+  negate_def_typed prog_to_section_def_typed flatten_pmatch_typed \
   "$cake_dir/compiler/backend/stack_to_labScript.sml" \
   "$cake_dir/compiler/backend"
 

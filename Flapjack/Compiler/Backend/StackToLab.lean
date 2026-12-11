@@ -133,6 +133,102 @@ def flatten {Inst Cmp RegImm Binop Memop Addr MlString AsmInst Word : Type}
 termination_by _tail program _section _next _conts _breaks => sizeOf program
 decreasing_by all_goals decreasing_trivial
 
+/-- HOL `flatten_pmatch` (`stack_to_labScript.sml:115`): the stack-to-lab
+    flattening pass in the original `pmatch` form, clause for clause with the
+    reviewed `flatten_def` row. -/
+@[hol "cakeml/compiler/backend/stack_to_labScript.sml" "flatten_pmatch"]
+theorem flatten_pmatch {Inst Cmp RegImm Binop Memop Addr MlString AsmInst Word : Type}
+    (ops : FlattenOps Inst Cmp RegImm AsmInst) (zero : Word)
+    (t : Bool) (p : Prog Inst Cmp RegImm Binop Memop Addr MlString)
+    (n m : Nat) (conts breaks : List Nat) :
+    flatten ops zero t p n m conts breaks = (match p with
+      | .tick => ([.asm (.asmi ops.skip) [] 0], false, m)
+      | .inst instruction => ([.asm (.asmi (ops.embedInst instruction)) [] 0], false, m)
+      | .halt _ => ([.labAsm .halt zero [] 0], true, m)
+      | .seq first second =>
+          (let (xs, nr1, m) := flatten ops zero false first n m conts breaks
+           let (ys, nr2, m) := flatten ops zero false second n m conts breaks
+           if t then (xs ++ [.label n 1 0] ++ ys, nr1 || nr2, m)
+           else (xs ++ ys, nr1 || nr2, m))
+      | .ite condition register right thenBranch elseBranch =>
+          (let (xs, nr1, m) := flatten ops zero false thenBranch n m conts breaks
+           let (ys, nr2, m) := flatten ops zero false elseBranch n m conts breaks
+           if stackIsSkip thenBranch && stackIsSkip elseBranch then
+             ([], false, m)
+           else if stackIsSkip thenBranch then
+             ([.labAsm (.jumpCmp condition register right (.lab n m)) zero [] 0] ++
+               ys ++ [.label n m 0], false, m + 1)
+           else if stackIsSkip elseBranch then
+             ([.labAsm (.jumpCmp (ops.negate condition) register right (.lab n m)) zero [] 0] ++
+               xs ++ [.label n m 0], false, m + 1)
+           else if nr1 then
+             ([.labAsm (.jumpCmp (ops.negate condition) register right (.lab n m)) zero [] 0] ++
+               xs ++ [.label n m 0] ++ ys, nr2, m + 1)
+           else if nr2 then
+             ([.labAsm (.jumpCmp condition register right (.lab n m)) zero [] 0] ++
+               ys ++ [.label n m 0] ++ xs, nr1, m + 1)
+           else
+             ([.labAsm (.jumpCmp condition register right (.lab n m)) zero [] 0] ++
+               ys ++ [.labAsm (.jump (.lab n (m + 1))) zero [] 0,
+                 .label n m 0] ++ xs ++ [.label n (m + 1) 0],
+               nr1 && nr2, m + 2))
+      | .loop body =>
+          (let continueLabel := m
+           let breakLabel := m + 1
+           let (xs, _, nextAfterBody) := flatten ops zero false body n (m + 2)
+             (continueLabel :: conts) (breakLabel :: breaks)
+           ([.label n continueLabel 0] ++ xs ++
+             [.labAsm (.jump (.lab n continueLabel)) zero [] 0,
+               .label n breakLabel 0], false, nextAfterBody))
+      | .raise register => ([.asm (.asmi (ops.jumpReg register)) [] 0], true, m)
+      | .ret register => ([.asm (.asmi (ops.jumpReg register)) [] 0], true, m)
+      | .break index =>
+          ([.labAsm (.jump (.lab n (findLab index breaks))) zero [] 0], true, m)
+      | .continue index =>
+          ([.labAsm (.jump (.lab n (findLab index conts))) zero [] 0], true, m)
+      | .rawCall target => ([.labAsm (.jump (.lab target 1)) zero [] 0], true, m)
+      | .call none target _ => ([compileJump ops zero target], true, m)
+      | .call (some (returnProgram, linkRegister, returnSection, returnLabel)) target handler =>
+          (let (xs, nr1, m) := flatten ops zero false returnProgram n m conts breaks
+           let prelude := [.labAsm (.locValue linkRegister (.lab returnSection returnLabel))
+             zero [] 0, compileJump ops zero target, .label returnSection returnLabel 0] ++ xs
+           match handler with
+           | none => (prelude, nr1, m)
+           | some (handlerProgram, handlerSection, handlerLabel) =>
+               let (ys, nr2, m) := flatten ops zero false handlerProgram n m conts breaks
+               (prelude ++ [.labAsm (.jump (.lab n m)) zero [] 0,
+                 .label handlerSection handlerLabel 0] ++ ys ++ [.label n m 0],
+                 nr1 && nr2, m + 1))
+      | .jumpLower left right target =>
+          ([.labAsm (.jumpCmp ops.lower left (ops.reg right) (.lab target 0)) zero [] 0],
+            false, m)
+      | .ffi function _ _ _ _ returnAddress =>
+          ([.labAsm (.locValue returnAddress (.lab n m)) zero [] 0,
+            .labAsm (.callFFI function) zero [] 0, .label n m 0], false, m + 1)
+      | .locValue register label entry =>
+          ([.labAsm (.locValue register (.lab label entry)) zero [] 0], false, m)
+      | .install _ _ _ _ returnAddress =>
+          ([.labAsm (.locValue returnAddress (.lab n m)) zero [] 0,
+            .labAsm .install zero [] 0, .label n m 0], false, m + 1)
+      | .shMemOp operator register address =>
+          ([.asm (.shareMem operator register address) [] 0], false, m)
+      | .codeBufferWrite left right => ([.asm (.cbw left right) [] 0], false, m)
+      | _ => ([], false, m)) := by
+  rw [flatten.eq_def]
+  cases p
+  case seq first second =>
+    cases t with
+    | false => rfl
+    | true => rfl
+  case call ret target handler =>
+    cases ret with
+    | none => rfl
+    | some r =>
+      cases handler with
+      | none => rfl
+      | some h => rfl
+  all_goals rfl
+
 
 /-- HOL `stack_to_lab$flatten`, with the HOL `misc$app_list` codomain.
 
