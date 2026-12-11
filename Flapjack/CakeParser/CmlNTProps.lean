@@ -2337,4 +2337,22 @@ theorem firstSet_nPbase (rest : List (Symbol Token Nonterminal)) :
       · simp
       · exact hF
 
+/-- Original `NOTIN_firstSet_nE` (`cmlNTPropsScript.sml:534`).  HOL's `NT
+    (mkNT nE)` and `NN nE` are the same term (`NN = λnt. NT (mkNT nt)`), so all
+    nine conjuncts are about the same first set. -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "NOTIN_firstSet_nE"]
+theorem NOTIN_firstSet_nE (rest : List (Symbol Token Nonterminal)) :
+    (.valT ∉ firstSet cmlG (Symbol.nt (mkNT .nE) :: rest)) ∧
+      (.structureT ∉ firstSet cmlG (Symbol.nt (mkNT .nE) :: rest)) ∧
+      (.funT ∉ firstSet cmlG (Symbol.nt (mkNT .nE) :: rest)) ∧
+      (.datatypeT ∉ firstSet cmlG (Symbol.nt (mkNT .nE) :: rest)) ∧
+      (.exceptionT ∉ firstSet cmlG (Symbol.nt (mkNT .nE) :: rest)) ∧
+      (.semicolonT ∉ firstSet cmlG (Symbol.nt (mkNT .nE) :: rest)) ∧
+      (.rparT ∉ firstSet cmlG (Symbol.nt (mkNT .nE) :: rest)) ∧
+      (.rbrackT ∉ firstSet cmlG (Symbol.nt (mkNT .nE) :: rest)) ∧
+      (.typeT ∉ firstSet cmlG (Symbol.nt (mkNT .nE) :: rest)) := by
+  rw [firstSet_nE, firstSet_nEbase, firstSet_nFQV, firstSet_nV,
+    firstSet_nEliteral, firstSet_nConstructorName]
+  simp
+
 end Flapjack.CakeParser
