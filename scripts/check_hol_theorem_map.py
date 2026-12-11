@@ -1069,6 +1069,7 @@ VALID_STATUSES = {
     "reviewed_names_as_string",
     "reviewed_list_as_array_names_as_string",
     "reviewed_names_as_string_words_as_type_indexed_bitvec",
+    "reviewed_str_tree_as_strings",
     "reviewed_fmap_as_finite_support",
     "reviewed_fmap_as_finite_support_function",
     "reviewed_fmap_as_finite_support_function_words_as_type_indexed_bitvec",
@@ -1753,6 +1754,7 @@ def validate_inventory(
         infer_subst_submap = tag[25] if tag is not None and len(tag) > 25 else ()
         fmap_empty = bool(tag[34]) if tag is not None and len(tag) > 34 else False
         cake_display_word = tag[35] if tag is not None and len(tag) > 35 else ()
+        str_tree_as_strings = bool(tag[36]) if tag is not None and len(tag) > 36 else False
         generalise_key = "fmap_as_finite_support_parameter_tuple_result"
         generalise_status = "reviewed_" + generalise_key
         generalise_ref = ("cakeml/compiler/inference/inferScript.sml", "generalise_def")
@@ -1944,6 +1946,7 @@ def validate_inventory(
         manifest_names_present = "names_as_string" in record
         manifest_boundary_present = "names_as_string_boundary" in record
         manifest_cake_display_word = tuple(record.get("cake_display_word", ()))
+        manifest_str_tree_as_strings = bool(record.get("str_tree_as_strings", False))
         manifest_fmap_fields = tuple(record.get("fmap_as_finite_support", ()))
         manifest_fmap_result = bool(record.get("fmap_as_finite_support_result", False))
         manifest_fmap_function = tuple(record.get("fmap_as_finite_support_function", ()))
@@ -1975,6 +1978,10 @@ def validate_inventory(
         if manifest_cake_display_word != cake_display_word:
             errors.append(
                 f"{key[0]}:{key[1]}: manifest cake_display_word binders do not match its @[hol] tag"
+            )
+        if manifest_str_tree_as_strings != str_tree_as_strings:
+            errors.append(
+                f"{key[0]}:{key[1]}: manifest str_tree_as_strings does not match its @[hol] tag"
             )
         if manifest_boundary_present != boundary_present:
             errors.append(
@@ -2820,6 +2827,42 @@ def validate_inventory(
             errors.append(
                 f"{key[0]}:{key[1]}: reviewed_cake_display_word needs a cake_display_word @[hol] tag"
             )
+        if str_tree_as_strings and status != "reviewed_str_tree_as_strings":
+            errors.append(
+                f"{key[0]}:{key[1]}: str_tree_as_strings requires "
+                "reviewed_str_tree_as_strings after source comparison"
+            )
+        if status == "reviewed_str_tree_as_strings" and not str_tree_as_strings:
+            errors.append(
+                f"{key[0]}:{key[1]}: reviewed_str_tree_as_strings needs a "
+                "str_tree_as_strings @[hol] tag"
+            )
+        if str_tree_as_strings:
+            reviewer_text = reviewer.lower() if isinstance(reviewer, str) else ""
+            if "source" not in reviewer_text or "str_tree_as_strings" not in reviewer_text:
+                errors.append(
+                    f"{key[0]}:{key[1]}: str_tree_as_strings requires a source-comparison "
+                    "note naming the qualifier"
+                )
+            if (list_fields or names_fields or boundary_fields or fmap_fields
+                    or fmap_result or fmap_function_positions or fmap_tuple
+                    or fmap_heterogeneous_function_positions or fmap_parameters
+                    or fmap_existentials or fmap_relation or fmap_equalities
+                    or fmap_equality or fmap_empty or words_bitvec
+                    or dimension_width is not None or dimension_widths or reals_cuts
+                    or nested_list_rel or predicate_domain or fmap_universals
+                    or generalise_map or generalise_length or infer_subst_submap
+                    or hol_existential_inhabitants or gc_lemma_existential_inhabitants
+                    or new_ref_existential_inhabitants
+                    or write_word64_existential_inhabitants
+                    or hol_unused_existential_inhabitants
+                    or hol_choice_inhabitants or fmap_cross_carrier
+                    or result_observations or total_function_inhabitants
+                    or cake_display_word):
+                errors.append(
+                    f"{key[0]}:{key[1]}: str_tree_as_strings is mutually exclusive "
+                    "with other representation qualifiers"
+                )
         if fmap_fields and status == "reviewed_exact":
             errors.append(
                 f"{key[0]}:{key[1]}: fmap_as_finite_support @[hol] tag cannot have reviewed_exact "

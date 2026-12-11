@@ -320,6 +320,8 @@ NAMES_AS_STRING_BOUNDARY_RE = re.compile(
 CAKE_DISPLAY_WORD_RE = re.compile(
     r'\(\s*cake_display_word\s*:=\s*\[([^]]*)\]\s*\)'
 )
+# The reviewed HOL `str_tree_to_strs`/`display_to_str_tree` mlstring rendering.
+STR_TREE_AS_STRINGS_RE = re.compile(r'\(\s*str_tree_as_strings\s*\)')
 FMAP_AS_FINITE_SUPPORT_RE = re.compile(
     r'\(\s*fmap_as_finite_support\s*:=\s*\[([^]]*)\]\s*\)'
 )
@@ -654,7 +656,8 @@ def hol_attribute_sites(lines: list[str], *, include_fmap_existentials: bool = F
                         include_hol_unused_existential_inhabitants: bool = False,
                         include_hol_choice_inhabitants: bool = False,
                         include_fmap_cross_carrier: bool = False,
-                        include_cake_display_word: bool = False):
+                        include_cake_display_word: bool = False,
+                        include_str_tree_as_strings: bool = False):
     """Yield HOL attributes, including attributes split across Lean lines."""
     comment_depth = 0
     start: int | None = None
@@ -895,6 +898,8 @@ def hol_attribute_sites(lines: list[str], *, include_fmap_existentials: bool = F
                     if len(matches) > 1:
                         binders += ("",)  # Repeated qualifiers fail closed.
                     site += (binders,)
+                if include_str_tree_as_strings:
+                    site += (bool(STR_TREE_AS_STRINGS_RE.search(attribute)),)
                 yield site
         start = None
         chunks = []
@@ -5005,6 +5010,71 @@ def cake_display_word_errors(
     return errors
 
 
+def has_str_tree_witness(lines: list[str], declaration: str) -> bool:
+    """Require a same-module str-tree range theorem for a string-rendering tag.
+
+    The theorem is named for the tagged declaration and must establish
+    `DisplayStrTreeRanged` (or `DisplayPrettyRanged`) on a string-tree result,
+    either directly or under a universal quantifier prefix.  It certifies that
+    every fragment handed to the rendered `str_tree_to_strs` is byte-rangeable;
+    it does not establish that the declaration's statement matches HOL.
+    """
+    source = strip_lean_comments("\n".join(lines))
+    pattern = re.compile(
+        rf"^\s*(?:@\[[\s\S]*?\]\s*)?(?:private\s+|protected\s+)?"
+        rf"(?:theorem|lemma)\s+holStrTreeWitness_{re.escape(declaration)}\b"
+        rf"(?P<type>[\s\S]*?):=",
+        re.M,
+    )
+    for match in pattern.finditer(source):
+        statement = match.group("type")
+        depth = 0
+        result_start: int | None = None
+        for index, char in enumerate(statement):
+            if char in "([{":
+                depth += 1
+            elif char in ")]}":
+                depth -= 1
+            elif char == ":" and depth == 0:
+                result_start = index + 1
+        if result_start is None:
+            continue
+        result = statement[result_start:].strip()
+        result = re.sub(r"^∀[^,]*,", "", result).strip()
+        if re.match(
+            r"^(?:[A-Za-z0-9_]+\.)*(?:DisplayStrTreeRanged|DisplayPrettyRanged)\b",
+            result,
+        ):
+            return True
+    return False
+
+
+def str_tree_as_strings_errors(
+    lines: list[str],
+    present: bool,
+    module: str,
+    declaration: str,
+) -> list[str]:
+    """Validate the reviewed `str_tree_to_strs` string rendering.
+
+    The qualifier records that HOL's `str_tree_to_strs`/`display_to_str_tree`
+    mlstring pipeline is rendered with Lean `String` and that every fragment
+    fed to it is byte-rangeable.  The module must contain the checked witness
+    `holStrTreeWitness_<declaration>` proving a `DisplayStrTreeRanged` (or
+    `DisplayPrettyRanged`) result.  This syntactic check does not establish
+    HOL correspondence; source review compares the typed capture.
+    """
+    if not present:
+        return []
+    if not has_str_tree_witness(lines, declaration):
+        return [
+            f"str_tree_as_strings in {module}:{declaration} has no same-module "
+            f"checked witness `holStrTreeWitness_{declaration}` proving a "
+            "DisplayStrTreeRanged or DisplayPrettyRanged result"
+        ]
+    return []
+
+
 def names_as_string_errors(
     lines: list[str],
     identifiers: tuple[str, ...],
@@ -7383,7 +7453,7 @@ def main(argv: list[str]) -> int:
              gc_lemma_existential_inhabitants, new_ref_existential_inhabitants,
              write_word64_existential_inhabitants, hol_unused_existential_inhabitants,
              hol_choice_inhabitants, fmap_cross_carrier, fmap_empty,
-             cake_display_word) in hol_attribute_sites(
+             cake_display_word, str_tree_as_strings) in hol_attribute_sites(
                 lines, include_fmap_existentials=True,
                 include_word_dimension_width=True,
                 include_fmap_function=True,
@@ -7409,6 +7479,7 @@ def main(argv: list[str]) -> int:
                 include_hol_choice_inhabitants=True,
                 include_fmap_cross_carrier=True,
                 include_cake_display_word=True,
+                include_str_tree_as_strings=True,
              ):
             where = f"{rel}:{number}"
             gc_ref = (hol_path, hol_name) == (
@@ -7952,6 +8023,13 @@ def main(argv: list[str]) -> int:
                     for error in cake_display_word_errors(
                         lines, cake_display_word, rel, lean_decl,
                         tagged_declaration_text(lines, number),
+                    )
+                )
+            if str_tree_as_strings:
+                errors.extend(
+                    f"{where}: {error}"
+                    for error in str_tree_as_strings_errors(
+                        lines, str_tree_as_strings, rel, lean_decl,
                     )
                 )
                 if (list_fields or fmap_fields or fmap_result

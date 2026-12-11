@@ -93,6 +93,7 @@ ALLOWED_QUALIFIERS = {
     "fmap_as_finite_support_cross_carrier",
     "set_as_list_canonical",
     "cake_display_word",
+    "str_tree_as_strings",
 }
 BOOLEAN_QUALIFIERS = {
     "fmap_as_finite_support_result", "fmap_as_finite_support_equalities",
@@ -101,6 +102,7 @@ BOOLEAN_QUALIFIERS = {
     "reals_as_rational_cuts",
     "fmap_as_finite_support_parameter_observations",
     "set_as_list_canonical",
+    "str_tree_as_strings",
 }
 
 

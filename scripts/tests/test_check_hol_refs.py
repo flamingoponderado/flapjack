@@ -5561,5 +5561,71 @@ class CakeDisplayWordTest(unittest.TestCase):
         self.assertTrue(any("must be distinct" in error for error in errors), errors)
 
 
+class StrTreeAsStringsQualifierTest(unittest.TestCase):
+    """The str-tree rendering tag needs a checked range witness."""
+
+    def test_witness_accepts_direct_and_quantified_results(self):
+        direct = [
+            "def sourceToStrs (ds : List Dec) : List String := []",
+            "theorem holStrTreeWitness_sourceToStrs (ds : List Dec) :",
+            "    DisplayStrTreeRanged (displayToStrTree (sourceToDisplayDec ds)) := by",
+            "  exact displayToStrTree_ranged (holMlStringWitness_sourceToDisplayDec ds)",
+        ]
+        self.assertTrue(CHECKER["has_str_tree_witness"](direct, "sourceToStrs"))
+        quantified = [
+            "def sourceToStrs (ds : List Dec) : List String := []",
+            "theorem holStrTreeWitness_sourceToStrs (ds : List Dec) :",
+            "    \u2200 d \u2208 ds, DisplayStrTreeRanged (displayToStrTree (sourceToDisplayDec d)) := by",
+            "  intro d hd",
+            "  exact displayToStrTree_ranged (holMlStringWitness_sourceToDisplayDec d)",
+        ]
+        self.assertTrue(CHECKER["has_str_tree_witness"](quantified, "sourceToStrs"))
+        pretty = [
+            "def labToStrs (names : Spt MlString) (ss : List (Section width)) : List String := []",
+            "theorem holStrTreeWitness_labToStrs (ss : List (Section width)) :",
+            "    DisplayPrettyRanged (displayV2Pretty (displayToStrTree (labFunToDisplay names ss))) := by",
+            "  exact displayV2Pretty_ranged (displayToStrTree_ranged h)",
+        ]
+        self.assertTrue(CHECKER["has_str_tree_witness"](pretty, "labToStrs"))
+
+    def test_missing_or_wrong_name_is_rejected(self):
+        lines = ["def sourceToStrs (ds : List Dec) : List String := []"]
+        errors = CHECKER["str_tree_as_strings_errors"](
+            lines, True, "Source.lean", "sourceToStrs"
+        )
+        self.assertTrue(any("no same-module checked witness" in error for error in errors))
+        wrong = [
+            "def sourceToStrs (ds : List Dec) : List String := []",
+            "theorem holStrTreeWitness_other (ds : List Dec) :",
+            "    DisplayStrTreeRanged (displayToStrTree ds) := by",
+            "  exact h",
+        ]
+        self.assertFalse(CHECKER["has_str_tree_witness"](wrong, "sourceToStrs"))
+
+    def test_unrelated_result_is_rejected(self):
+        unrelated = [
+            "def sourceToStrs (ds : List Dec) : List String := []",
+            "theorem holStrTreeWitness_sourceToStrs (ds : List Dec) :",
+            "    NameRanged \"x\" := by",
+            "  decide",
+        ]
+        self.assertFalse(CHECKER["has_str_tree_witness"](unrelated, "sourceToStrs"))
+
+    def test_absent_qualifier_needs_no_witness(self):
+        self.assertEqual(
+            CHECKER["str_tree_as_strings_errors"](
+                ["def x : Nat := 0"], False, "Source.lean", "x"
+            ),
+            [],
+        )
+
+    def test_attribute_site_reports_the_qualifier(self):
+        sites = list(SITES(
+            ["@[hol \"a.sml\" \"b\" (str_tree_as_strings)]", "def x : Nat := 0"],
+            include_str_tree_as_strings=True,
+        ))
+        self.assertEqual(sites[-1][-1], True)
+
+
 if __name__ == "__main__":
     unittest.main()

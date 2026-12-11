@@ -3117,5 +3117,85 @@ class NamesAsStringWordsStatusTest(unittest.TestCase):
         self.assertTrue(any("no named binder" in error for error in errors), errors)
 
 
+class StrTreeAsStringsStatusTest(unittest.TestCase):
+    """The str-tree string rendering has its own reviewed status."""
+
+    STATUS = "reviewed_str_tree_as_strings"
+
+    def setUp(self):
+        self.path = "Flapjack/Compiler/Backend/PresLang/Source.lean"
+        self.key = (self.path, "sourceToStrs")
+        self.hol = (
+            "cakeml/compiler/backend/presLangScript.sml",
+            "source_to_strs_def",
+        )
+        fields = [()] * 37
+        fields[0] = self.hol[0]
+        fields[1] = self.hol[1]
+        fields[12] = None
+        fields[36] = True
+        self.tag = {self.key: tuple(fields)}
+
+    def record(self, **overrides):
+        record = {
+            "hol_path": self.hol[0],
+            "hol_name": self.hol[1],
+            "lean_path": self.path,
+            "lean_name": self.key[1],
+            "statement_status": self.STATUS,
+            "reviewer": "source comparison of source_to_strs with str_tree_as_strings",
+            "str_tree_as_strings": True,
+        }
+        record.update(overrides)
+        return record
+
+    def errors(self, record, tagged=None):
+        return MAP["validate_inventory"](
+            [record], {self.key}, self.tag if tagged is None else tagged, set()
+        )
+
+    def test_accepts_status(self):
+        self.assertEqual(self.errors(self.record()), [])
+
+    def test_rejects_status_without_qualifier(self):
+        bare = self.record()
+        del bare["str_tree_as_strings"]
+        tag = dict(self.tag)
+        tuple_tag = list(tag[self.key])
+        tuple_tag[36] = False
+        tag[self.key] = tuple(tuple_tag)
+        errors = self.errors(bare, tag)
+        self.assertTrue(
+            any("needs a str_tree_as_strings @[hol] tag" in error for error in errors),
+            errors,
+        )
+
+    def test_rejects_qualifier_without_status(self):
+        errors = self.errors(
+            self.record(statement_status="pending_statement_review")
+        )
+        self.assertTrue(
+            any("requires reviewed_str_tree_as_strings" in error for error in errors),
+            errors,
+        )
+
+    def test_requires_source_note_naming_the_qualifier(self):
+        errors = self.errors(self.record(reviewer="reviewed only"))
+        self.assertTrue(
+            any("source-comparison note" in error for error in errors), errors
+        )
+
+    def test_rejects_combining_with_other_qualifiers(self):
+        tag = dict(self.tag)
+        tuple_tag = list(tag[self.key])
+        tuple_tag[3] = ("identifier",)
+        tag[self.key] = tuple(tuple_tag)
+        record = self.record(names_as_string=["identifier"])
+        errors = self.errors(record, tag)
+        self.assertTrue(
+            any("mutually exclusive" in error for error in errors), errors
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

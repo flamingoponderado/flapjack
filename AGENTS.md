@@ -949,6 +949,22 @@ complete HOL clause list. `check_hol_theorem_map.py`, the reference checker and
 the export audit each enforce one part of this shape; none proves
 cross-language correspondence.
 
+**Qualify the string-tree rendering.** Use `(str_tree_as_strings)` on a
+declaration whose own source composes HOL's `map_to_append`,
+`str_tree_to_strs` and `display_to_str_tree` over a per-stage display function
+(the `*_to_strs_def` family). The qualifier records that HOL's `mlstring`
+separator and string-tree payloads are rendered with Lean `String` through the
+reviewed `mapAppendDisplayStrings`/`displayStrTreeToStrings`/`displayToStrTree`
+layer, and that every fragment fed to the tree renderer is byte-rangeable. The
+module must contain a checked `holStrTreeWitness_<declaration>` whose conclusion
+is `DisplayStrTreeRanged` (or `DisplayPrettyRanged`), either directly or under
+a universal quantifier prefix. The qualifier is mutually exclusive with every
+other representation qualifier, requires manifest status
+`reviewed_str_tree_as_strings` with a source-review note naming the qualifier,
+and authorizes no other carrier, hypothesis, or conclusion difference. Source
+review must compare the complete HOL clause list; the witness and the checkers
+do not establish HOL correspondence.
+
 **Qualify a word-free HOL dimension used numerically.** Use
 `(word_dimension_as_width := width)` only when the HOL declaration takes a
 type dimension `(:'a)` but has no word-valued carrier, and uses that dimension
