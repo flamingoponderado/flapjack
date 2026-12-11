@@ -867,4 +867,28 @@ theorem distinct_nts_derive_firstSetML {α β : Type} [Nonempty β] (G : Grammar
       exact firstSetML_nullable_prefix tok G (insert (Sum.inl N) sn)
         (Symbol.nt (Sum.inl N2) :: s) p ⟨hstep, hpnull⟩
 
+/-- Original `nts_derive_APPEND_E` (`NTpropertiesScript.sml:406`): a derivation
+    chain that ends in a non-empty suffix already derives from that suffix.  The
+    chain is a `List β` of `Sum.inl` keys, as `ntsDerive` renders HOL's
+    `(β + num) list`. -/
+@[hol "HOL/examples/formal-languages/context-free/NTpropertiesScript.sml"
+  "nts_derive_APPEND_E"]
+theorem ntsDerive_append_E {α β : Type} (G : Grammar α β) (n1 n2 : List β) (t : α)
+    (h : ntsDerive G (n1 ++ n2) t ∧ n2 ≠ []) : ntsDerive G n2 t := by
+  induction n1 with
+  | nil => simpa using h.1
+  | cons N n1 ih =>
+    cases n1 with
+    | nil =>
+      cases n2 with
+      | nil => exact absurd rfl h.2
+      | cons N2 NS =>
+        simp only [List.cons_append, List.nil_append, ntsDerive] at h
+        obtain ⟨_, _, _, _, _, hderTail⟩ := h.1
+        exact hderTail
+    | cons N2 NS =>
+      simp only [List.cons_append, ntsDerive] at h
+      obtain ⟨_, _, _, _, _, hderTail⟩ := h.1
+      exact ih ⟨hderTail, h.2⟩
+
 end Flapjack.Misc.Grammar

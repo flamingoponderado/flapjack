@@ -19,3 +19,4 @@ firstSetML_firstSet_typed=∀(seen :α + num -> bool) (sf :(β, α) symbol list)
 firstSetML_nullable_prefix_typed=(x :α) ∈ firstSetML (G :(α, β) grammar) (sn :β + num -> bool) (sf :(α, β) symbol list) ∧ nullable G (p :(α, β) symbol list) ⇒ x ∈ firstSetML G sn (p ⧺ sf)
 firstSetML_CONS_I_typed=(tk :α) ∈ firstSetML (G :(α, β) grammar) (sn :β + num -> bool) [(h :(α, β) symbol)] ⇒ tk ∈ firstSetML G sn (h::(t :(α, β) symbol list))
 distinct_nts_derive_firstSetML_typed=∀(sn :α + num -> bool). nts_derive (G :(β, α) grammar) (ns :(α + num) list) (tok :β) ∧ ALL_DISTINCT ns ∧ set ns ∩ sn = (∅ :α + num -> bool) ⇒ tok ∈ firstSetML G sn [(NT (HD ns) :(β, α) symbol)]
+nts_derive_APPEND_E_typed=nts_derive (G :(α, β) grammar) ((n1 :(β + num) list) ⧺ (n2 :(β + num) list)) (t :α) ∧ n2 ≠ ([] :(β + num) list) ⇒ nts_derive G n2 t
