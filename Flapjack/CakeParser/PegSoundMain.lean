@@ -1281,5 +1281,226 @@ private theorem pegSound_nSpecLineList (i0 : List (Token × Locs))
       simp at ht
     · simp
 
+private theorem cmlG_lookup_Dconstructor :
+    cmlG.rules.lookup (mkNT .nDconstructor) =
+      some (fun rhs : List (Flapjack.Misc.Grammar.Symbol Token Nonterminal) =>
+        rhs = [.nt (mkNT .nUQConstructorName), .nt (mkNT .nTbaseList)]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+private theorem cmlG_lookup_TypeList2 :
+    cmlG.rules.lookup (mkNT .nTypeList2) =
+      some (fun rhs : List (Flapjack.Misc.Grammar.Symbol Token Nonterminal) =>
+        rhs = [.nt (mkNT .nType), .tok .commaT, .nt (mkNT .nTypeList1)]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+private theorem cmlG_lookup_PEs :
+    cmlG.rules.lookup (mkNT .nPEs) =
+      some (fun rhs : List (Flapjack.Misc.Grammar.Symbol Token Nonterminal) =>
+        rhs = [.nt (mkNT .nPattern), .tok .darrowT, .nt (mkNT .nPE)]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+private theorem cmlG_lookup_FDecl :
+    cmlG.rules.lookup (mkNT .nFDecl) =
+      some (fun rhs : List (Flapjack.Misc.Grammar.Symbol Token Nonterminal) =>
+        rhs = [.nt (mkNT .nV), .nt (mkNT .nPbaseList1), .tok .equalsT,
+          .nt (mkNT .nE)]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- Original `peg_sound` case `nDconstructor`. -/
+private theorem pegSound_nDconstructor (i0 : List (Token × Locs))
+    (ih : PegSoundBelow (mkNT .nDconstructor) i0) : PegSoundAt (mkNT .nDconstructor) i0 := by
+  have hlook : cmlPEG.rules.lookup (mkNT .nDconstructor) =
+      some (seqlCml [pnt .nUQConstructorName, pnt .nTbaseList]
+        (bindNT .nDconstructor)) := by
+    simp only [cmlPEG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+      FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+    simp
+  intro i pts eo h
+  have hrule := pegSound_rule_split h hlook
+  obtain ⟨i1, r1, t1, eo1, h1, h2, hpts1⟩ :=
+    (pegEval_seqlCml_cons_some cmlPEG i0 _ _ _ i pts eo).mp hrule
+  obtain ⟨i2, r2, t2, eo2, h3, h4, hpts2⟩ :=
+    (pegEval_seqlCml_cons_some cmlPEG i1 _ _ id i t1 eo).mp h2
+  obtain ⟨hi2, ht2⟩ := seqlCml_nil_id h4
+  obtain ⟨pt1, hr1, hhead1, hvalid1, hfringe1⟩ := subNtRank ih (by decide) h1
+  have hshort : i1.length < i0.length :=
+    not_peg0_LENGTH_decreases cmlPEG (.nt (mkNT .nUQConstructorName) id) i0 i1 r1 eo1
+      notPeg0_nUQConstructorName h1
+  subst hr1
+  subst hi2
+  subst ht2
+  simp only [id_eq] at hpts2
+  subst hpts2
+  subst hpts1
+  obtain ⟨pt2, hr2, hhead2, hvalid2, hfringe2⟩ := subNtShort ih hshort h3
+  subst hr2
+  simp only [List.append_nil, List.singleton_append]
+  refine mkNd_sound cmlG_lookup_Dconstructor ?_ ?_ ?_
+  · simp only [List.map_cons, List.map_nil, hhead1, hhead2]
+  · intro t ht
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at ht
+    rcases ht with rfl | rfl
+    · exact hvalid1
+    · exact hvalid2
+  · simp_all
+
+/-- Original `peg_sound` case `nTypeList2`. -/
+private theorem pegSound_nTypeList2 (i0 : List (Token × Locs))
+    (ih : PegSoundBelow (mkNT .nTypeList2) i0) : PegSoundAt (mkNT .nTypeList2) i0 := by
+  have hlook : cmlPEG.rules.lookup (mkNT .nTypeList2) =
+      some (seqlCml [pnt .nType, tokeq .commaT, pnt .nTypeList1]
+        (bindNT .nTypeList2)) := by
+    simp only [cmlPEG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+      FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+    simp
+  intro i pts eo h
+  have hrule := pegSound_rule_split h hlook
+  obtain ⟨i1, r1, t1, eo1, h1, h2, hpts1⟩ :=
+    (pegEval_seqlCml_cons_some cmlPEG i0 _ _ _ i pts eo).mp hrule
+  obtain ⟨i2, r2, t2, eo2, h3, h4, hpts2⟩ :=
+    (pegEval_seqlCml_cons_some cmlPEG i1 _ _ id i t1 eo).mp h2
+  obtain ⟨i3, r3, t3, eo3, h5, h6, hpts3⟩ :=
+    (pegEval_seqlCml_cons_some cmlPEG i2 _ _ id i t2 eo).mp h4
+  obtain ⟨hi3, ht3⟩ := seqlCml_nil_id h6
+  obtain ⟨pt1, hr1, hhead1, hvalid1, hfringe1⟩ := subNtRank ih (by decide) h1
+  have hshort1 : i1.length < i0.length :=
+    not_peg0_LENGTH_decreases cmlPEG (.nt (mkNT .nType) id) i0 i1 r1 eo1 notPeg0_nType h1
+  have hshort2 : i2.length < i0.length :=
+    Nat.lt_of_le_of_lt (length_no_greater cmlPEG i1 (tokeq .commaT) i2 r2 eo2 h3) hshort1
+  subst hr1
+  subst hi3
+  subst ht3
+  simp only [id_eq] at hpts2 hpts3
+  subst hpts3
+  subst hpts2
+  subst hpts1
+  obtain ⟨l2, hi2, hr2⟩ := tokeqResult h3
+  subst hi2
+  subst hr2
+  obtain ⟨pt3, hr3, hhead3, hvalid3, hfringe3⟩ := subNtShort ih hshort2 h5
+  subst hr3
+  simp only [List.append_nil, List.singleton_append]
+  refine mkNd_sound cmlG_lookup_TypeList2 ?_ ?_ ?_
+  · simp only [List.map_cons, List.map_nil, treeHead_leaf, hhead1, hhead3]
+  · intro t ht
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at ht
+    rcases ht with rfl | rfl | rfl
+    · exact hvalid1
+    · simp [Flapjack.Misc.Grammar.validLptree, Flapjack.Misc.Grammar.validLocs,
+        Flapjack.Misc.Grammar.validPtree]
+    · exact hvalid3
+  · simp_all [Flapjack.Misc.Grammar.realFringe]
+
+/-- Original `peg_sound` case `nPEs`. -/
+private theorem pegSound_nPEs (i0 : List (Token × Locs))
+    (ih : PegSoundBelow (mkNT .nPEs) i0) : PegSoundAt (mkNT .nPEs) i0 := by
+  have hlook : cmlPEG.rules.lookup (mkNT .nPEs) =
+      some (seqlCml [pnt .nPattern, tokeq .darrowT, pnt .nPE] (bindNT .nPEs)) := by
+    simp only [cmlPEG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+      FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+    simp
+  intro i pts eo h
+  have hrule := pegSound_rule_split h hlook
+  obtain ⟨i1, r1, t1, eo1, h1, h2, hpts1⟩ :=
+    (pegEval_seqlCml_cons_some cmlPEG i0 _ _ _ i pts eo).mp hrule
+  obtain ⟨i2, r2, t2, eo2, h3, h4, hpts2⟩ :=
+    (pegEval_seqlCml_cons_some cmlPEG i1 _ _ id i t1 eo).mp h2
+  obtain ⟨i3, r3, t3, eo3, h5, h6, hpts3⟩ :=
+    (pegEval_seqlCml_cons_some cmlPEG i2 _ _ id i t2 eo).mp h4
+  obtain ⟨hi3, ht3⟩ := seqlCml_nil_id h6
+  obtain ⟨pt1, hr1, hhead1, hvalid1, hfringe1⟩ := subNtRank ih (by decide) h1
+  have hshort1 : i1.length < i0.length :=
+    not_peg0_LENGTH_decreases cmlPEG (.nt (mkNT .nPattern) id) i0 i1 r1 eo1
+      notPeg0_nPattern h1
+  have hshort2 : i2.length < i0.length :=
+    Nat.lt_of_le_of_lt (length_no_greater cmlPEG i1 (tokeq .darrowT) i2 r2 eo2 h3) hshort1
+  subst hr1
+  subst hi3
+  subst ht3
+  simp only [id_eq] at hpts2 hpts3
+  subst hpts3
+  subst hpts2
+  subst hpts1
+  obtain ⟨l2, hi2, hr2⟩ := tokeqResult h3
+  subst hi2
+  subst hr2
+  obtain ⟨pt3, hr3, hhead3, hvalid3, hfringe3⟩ := subNtShort ih hshort2 h5
+  subst hr3
+  simp only [List.append_nil, List.singleton_append]
+  refine mkNd_sound cmlG_lookup_PEs ?_ ?_ ?_
+  · simp only [List.map_cons, List.map_nil, treeHead_leaf, hhead1, hhead3]
+  · intro t ht
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at ht
+    rcases ht with rfl | rfl | rfl
+    · exact hvalid1
+    · simp [Flapjack.Misc.Grammar.validLptree, Flapjack.Misc.Grammar.validLocs,
+        Flapjack.Misc.Grammar.validPtree]
+    · exact hvalid3
+  · simp_all [Flapjack.Misc.Grammar.realFringe]
+
+/-- Original `peg_sound` case `nFDecl`. -/
+private theorem pegSound_nFDecl (i0 : List (Token × Locs))
+    (ih : PegSoundBelow (mkNT .nFDecl) i0) : PegSoundAt (mkNT .nFDecl) i0 := by
+  have hlook : cmlPEG.rules.lookup (mkNT .nFDecl) =
+      some (seqlCml [pnt .nV, pnt .nPbaseList1, tokeq .equalsT, pnt .nE]
+        (bindNT .nFDecl)) := by
+    simp only [cmlPEG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+      FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+    simp
+  intro i pts eo h
+  have hrule := pegSound_rule_split h hlook
+  obtain ⟨i1, r1, t1, eo1, h1, h2, hpts1⟩ :=
+    (pegEval_seqlCml_cons_some cmlPEG i0 _ _ _ i pts eo).mp hrule
+  obtain ⟨i2, r2, t2, eo2, h3, h4, hpts2⟩ :=
+    (pegEval_seqlCml_cons_some cmlPEG i1 _ _ id i t1 eo).mp h2
+  obtain ⟨i3, r3, t3, eo3, h5, h6, hpts3⟩ :=
+    (pegEval_seqlCml_cons_some cmlPEG i2 _ _ id i t2 eo).mp h4
+  obtain ⟨i4, r4, t4, eo4, h7, h8, hpts4⟩ :=
+    (pegEval_seqlCml_cons_some cmlPEG i3 _ _ id i t3 eo).mp h6
+  obtain ⟨hi4, ht4⟩ := seqlCml_nil_id h8
+  obtain ⟨pt1, hr1, hhead1, hvalid1, hfringe1⟩ := subNtRank ih (by decide) h1
+  have hshort1 : i1.length < i0.length :=
+    not_peg0_LENGTH_decreases cmlPEG (.nt (mkNT .nV) id) i0 i1 r1 eo1 notPeg0_nV h1
+  have hshort2 : i2.length < i0.length :=
+    Nat.lt_of_le_of_lt
+      (length_no_greater cmlPEG i1 (.nt (mkNT .nPbaseList1) id) i2 r2 eo2 h3) hshort1
+  have hshort3 : i3.length < i0.length :=
+    Nat.lt_of_le_of_lt (length_no_greater cmlPEG i2 (tokeq .equalsT) i3 r3 eo3 h5) hshort2
+  subst hr1
+  subst hi4
+  subst ht4
+  simp only [id_eq] at hpts2 hpts3 hpts4
+  subst hpts4
+  subst hpts3
+  subst hpts2
+  subst hpts1
+  obtain ⟨pt2, hr2, hhead2, hvalid2, hfringe2⟩ := subNtShort ih hshort1 h3
+  subst hr2
+  obtain ⟨l3, hi2, hr3⟩ := tokeqResult h5
+  subst hi2
+  subst hr3
+  obtain ⟨pt4, hr4, hhead4, hvalid4, hfringe4⟩ := subNtShort ih hshort3 h7
+  subst hr4
+  simp only [List.append_nil, List.singleton_append]
+  refine mkNd_sound cmlG_lookup_FDecl ?_ ?_ ?_
+  · simp only [List.map_cons, List.map_nil, treeHead_leaf, hhead1, hhead2, hhead4]
+  · intro t ht
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at ht
+    rcases ht with rfl | rfl | rfl | rfl
+    · exact hvalid1
+    · exact hvalid2
+    · simp [Flapjack.Misc.Grammar.validLptree, Flapjack.Misc.Grammar.validLocs,
+        Flapjack.Misc.Grammar.validPtree]
+    · exact hvalid4
+  · simp_all [Flapjack.Misc.Grammar.realFringe]
+
 end Flapjack.CakeParser
 
