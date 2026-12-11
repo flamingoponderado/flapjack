@@ -51,3 +51,4 @@ val _ = emit "OptionalLetLet_def_typed" "OptionalLetLet_def";
 val _ = emit "OptionalLetLet_sing_eq_typed" "OptionalLetLet_sing_eq";
 val _ = emit "compile_sing_def_typed" "compile_sing_def";
 val _ = emit "compile_sing_typed" "compile_sing";
+val _ = emit "dest_Seq_pmatch_typed" "dest_Seq_pmatch";

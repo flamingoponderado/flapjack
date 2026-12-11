@@ -225,6 +225,15 @@ def destSeq : Exp → Option (Exp × Exp)
   | .let [x, y] (.var 1) => some (x, y)
   | _ => none
 
+/-- HOL `dest_Seq_pmatch` (`bvl_handleScript.sml:294`): the sequence
+    decomposition in the original `pmatch` form. -/
+@[hol "cakeml/compiler/backend/bvl_handleScript.sml" "dest_Seq_pmatch"]
+theorem destSeq_pmatch (exp : Exp) :
+    destSeq exp = (match exp with
+      | .let [e1, e2] (.var 1) => some (e1, e2)
+      | _ => none) := by
+  rfl
+
 /-- Lower the original sequence decomposition, including constant propagation. -/
 def compileSeqsFuel : Nat → Nat → Exp → Option Exp → Option Exp
   | 0, _, _, _ => none

@@ -310,7 +310,7 @@ run_probe flat_props_evaluate_match_probeScript.sml flat_props_evaluate_match_pr
   "$cake_dir/compiler/backend/semantics/flatPropsScript.sml" "$cake_dir/compiler/backend/semantics"
 
 run_probe clos_interp_review_probeScript.sml clos_interp_review_probe.out \
-  has_install_typed interp_el_typed interp_rev_typed interpreter_body_typed interpreter_typed compile_init_typed attach_interpreter_typed compile_prog_typed can_interpret_op_typed can_interpret_typed check_size_op_typed check_size_typed nontrivial_size_typed to_constant_op_typed to_constant_typed opt_interp_typed opt_interp1_typed insert_interp1_typed insert_interp_typed inc_compile_decs_typed \
+  has_install_typed interp_el_typed interp_rev_typed interpreter_body_typed interpreter_typed compile_init_typed attach_interpreter_typed compile_prog_typed can_interpret_op_typed can_interpret_typed check_size_op_typed check_size_typed nontrivial_size_typed to_constant_op_typed to_constant_typed opt_interp_typed opt_interp1_typed insert_interp1_typed insert_interp_typed inc_compile_decs_typed can_interpret_op_pmatch_typed check_size_op_pmatch_typed to_constant_op_pmatch_typed \
   "$cake_dir/compiler/backend/clos_interpScript.sml" "$cake_dir/compiler/backend"
 
 run_probe clos_interp_annotations_probeScript.sml clos_interp_annotations_probe.out \
@@ -11582,7 +11582,7 @@ run_probe stack_lang_typed_probeScript.sml stack_lang_typed_probe.out \
 run_probe bvl_handle_typed_probeScript.sml bvl_handle_typed_probe.out \
   compile_def_typed compile_sing_eq_typed compile_exp_def_typed compile_exp_eq_typed compile_seqs_def_typed compile_any_def_typed can_raise_def_typed dest_handle_Raise_def_typed \
   dest_handle_Let_def_typed dest_handle_If_def_typed handle_adj_vars_def_typed handle_size_def_typed handle_simp_def_typed SmartLet_def_typed LetLet_def_typed OptionalLetLet_sing_def_typed \
-  OptionalLetLet_def_typed OptionalLetLet_sing_eq_typed compile_sing_def_typed compile_sing_typed \
+  OptionalLetLet_def_typed OptionalLetLet_sing_eq_typed compile_sing_def_typed compile_sing_typed dest_Seq_pmatch_typed \
   "$cake_dir/compiler/backend/bvl_handleScript.sml" \
   "$cake_dir/compiler/backend"
 
@@ -13118,7 +13118,7 @@ run_probe word_depth_datatype_typed_probeScript.sml word_depth_datatype_typed_pr
   "$cake_dir/compiler/backend"
 
 run_probe word_remove_defs_typed_probeScript.sml word_remove_defs_typed_probe.out \
-  remove_must_terminate_def_typed \
+  remove_must_terminate_def_typed remove_must_terminate_pmatch_typed \
   "$cake_dir/compiler/backend/word_removeScript.sml" \
   "$cake_dir/compiler/backend"
 

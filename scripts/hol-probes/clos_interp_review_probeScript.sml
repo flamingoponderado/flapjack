@@ -25,3 +25,6 @@ val _ = show_thm "opt_interp1_typed=" clos_interpTheory.opt_interp1_def;
 val _ = show_thm "insert_interp1_typed=" clos_interpTheory.insert_interp1_def;
 val _ = show_thm "insert_interp_typed=" clos_interpTheory.insert_interp_def;
 val _ = show_thm "inc_compile_decs_typed=" flat_to_closTheory.inc_compile_decs_def;
+val _ = show_thm "can_interpret_op_pmatch_typed=" clos_interpTheory.can_interpret_op_pmatch;
+val _ = show_thm "check_size_op_pmatch_typed=" clos_interpTheory.check_size_op_pmatch;
+val _ = show_thm "to_constant_op_pmatch_typed=" clos_interpTheory.to_constant_op_pmatch;
