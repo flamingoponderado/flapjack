@@ -13068,7 +13068,7 @@ run_probe source_let_defs_typed_probeScript.sml source_let_defs_typed_probe.out 
   "$cake_dir/compiler/backend"
 
 run_probe stack_names_defs_typed_probeScript.sml stack_names_defs_typed_probe.out \
-  ri_find_name_def_typed inst_find_name_def_typed dest_find_name_def_typed \
+  ri_find_name_def_typed inst_find_name_def_typed dest_find_name_def_typed comp_pmatch_typed \
   "$cake_dir/compiler/backend/stack_namesScript.sml" \
   "$cake_dir/compiler/backend"
 

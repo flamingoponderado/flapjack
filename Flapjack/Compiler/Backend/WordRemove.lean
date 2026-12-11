@@ -60,41 +60,6 @@ theorem removeMustTerminate_pmatch {width : Nat} [NeZero width]
           .call ret dest args h)
       | .loop names body exitNames => .loop names (removeMustTerminate body) exitNames
       | prog => prog) := by
-  cases prog with
-  | skip => rfl
-  | move _ _ => rfl
-  | inst _ => rfl
-  | assign _ _ => rfl
-  | get _ _ => rfl
-  | set _ _ => rfl
-  | store _ _ => rfl
-  | mustTerminate _ => rfl
-  | call r t a h =>
-    cases r with
-    | none =>
-      cases h with
-      | none => rfl
-      | some x => rfl
-    | some x =>
-      cases h with
-      | none => rfl
-      | some y => rfl
-  | seq _ _ => rfl
-  | ite _ _ _ _ _ => rfl
-  | loop _ _ _ => rfl
-  | alloc _ _ => rfl
-  | storeConsts _ _ _ _ _ => rfl
-  | raise _ => rfl
-  | «return» _ _ => rfl
-  | «break» _ => rfl
-  | «continue» _ => rfl
-  | tick => rfl
-  | opCurrHeap _ _ _ => rfl
-  | locValue _ _ => rfl
-  | install _ _ _ _ _ => rfl
-  | codeBufferWrite _ _ => rfl
-  | dataBufferWrite _ _ => rfl
-  | ffi _ _ _ _ _ _ => rfl
-  | shareInst _ _ _ => rfl
+  exact removeMustTerminate.eq_def prog
 
 end Flapjack.Compiler.Backend.WordRemove

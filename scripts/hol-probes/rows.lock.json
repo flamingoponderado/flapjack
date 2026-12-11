@@ -1906,7 +1906,7 @@
     {"bytes": 224, "out": "stack_lang_stub_location_typed_probe.out", "rows": 3, "sha256": "a0321fdf6353eb61d72ca531dc5af640975c0edbb6fd5aef35c70a47d0b85c39"},
     {"bytes": 1955, "out": "stack_lang_typed_probe.out", "rows": 4, "sha256": "9f8c2e07458c3a043695c823a4f2eff8b372b3c62ad29fcf62b29fccd9d69c35"},
     {"bytes": 689, "out": "stack_names_carrier_probe.out", "rows": 7, "sha256": "29c71ccf78f21d1866f76e2c80d794a59bf2832fc882c26aed6ccca396d50a85"},
-    {"bytes": 3401, "out": "stack_names_defs_typed_probe.out", "rows": 3, "sha256": "be781f25130ce99995ed335dc9e398ea4354681cc3c0721f4b694c0e1c90b157"},
+    {"bytes": 7400, "out": "stack_names_defs_typed_probe.out", "rows": 4, "sha256": "2e944b435fdf08a19f4cf1d8a1f0e81b4489df6820f5891ef79f69f9fb8a7476"},
     {"bytes": 505, "out": "stack_names_instruction_probe.out", "rows": 17, "sha256": "db136f6624111cfb873997b324266d3ab28386649d0a9a0904dc1c29c2d41e34"},
     {"bytes": 388, "out": "stack_names_map_fst_compile_probe.out", "rows": 3, "sha256": "164911e95696468e1b0dd6a59f5b664dba9aa645c62885ddcaabb00d9cb62b2f"},
     {"bytes": 104, "out": "stack_names_operand_probe.out", "rows": 6, "sha256": "bfcc8e9f264a178766e4bce3662d03342bb4f3ff037d9d1fe27ace53a084d4c9"},

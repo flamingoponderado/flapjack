@@ -403,3 +403,4 @@ fun capture_val_quote label name =
 val _ = emit_exported "ri_find_name_def_typed" "ri_find_name_def";
 val _ = emit_exported "inst_find_name_def_typed" "inst_find_name_def";
 val _ = emit_exported "dest_find_name_def_typed" "dest_find_name_def";
+val _ = emit_exported "comp_pmatch_typed" "comp_pmatch";
