@@ -6130,5 +6130,158 @@ private theorem pegSound_nDType (i0 : List (Token × Locs))
       refine ⟨List.foldl (fun a b => mkNd (mkNT .nDType) [a, b])
         (mkNd (mkNT .nDType) [pt1]) (pt0 :: cs.flatten), rfl, hfold_head, hfold_valid, ?_⟩
       rw [hfold_fringe, hreal, hfringe1, hfringe_cs', hfl, List.append_assoc]
+/-- Original `peg_sound` (`pegSoundScript.sml:499`): every successful `cmlPEG`
+    parse of a nonterminal is a valid `cmlG` tree whose fringe is the input.
+
+    Q27 disclosure: the Lean proof is a strong induction on the encoded measure
+    `i0.length * 100 + ntRank N` that dispatches on the nonterminal, one line per
+    case, against HOL's `cmlpeg_rules_applied`/`cmlG_applied` bundles. -/
+theorem peg_sound (i0 : List (Token × Locs)) (N : Sum Nonterminal Nat)
+    (i : List (Token × Locs))
+    (pts : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
+    (eo : Option (Locs × Flapjack.Basis.Pure.MlString.MlString))
+    (h : PegEval cmlPEG (i0, .nt N id) (.success i pts eo)) :
+    ∃ pt : Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs,
+      pts = [pt] ∧ Flapjack.Misc.Grammar.treeHead pt = .nt N ∧
+      Flapjack.Misc.Grammar.validLptree cmlG pt ∧
+      i0.map (Prod.map .tok id) = Flapjack.Misc.Grammar.realFringe pt ++
+        i.map (Prod.map .tok id) := by
+  have key : ∀ (m : Nat), ∀ (i0 : List (Token × Locs)) (N : Sum Nonterminal Nat),
+      i0.length * 100 + ntRank N ≤ m → PegSoundAt N i0 := by
+    intro m
+    induction m using Nat.strong_induction_on with
+    | h m ih =>
+        intro i0 N hle i pts eo h
+        cases N with
+        | inl n =>
+            have hbelow : PegSoundBelow (mkNT n) i0 := by
+              intro N' i0' hlt
+              exact ih (i0'.length * 100 + ntRank N') (Nat.lt_of_lt_of_le hlt hle) i0' N' le_rfl
+            cases n with
+          | nAddOps => exact pegSound_nAddOps i0 hbelow i pts eo h
+          | nAndFDecls => exact pegSound_nAndFDecls i0 hbelow i pts eo h
+          | nCompOps => exact pegSound_nCompOps i0 hbelow i pts eo h
+          | nConstructorName => exact pegSound_nConstructorName i0 hbelow i pts eo h
+          | nDType => exact pegSound_nDType i0 hbelow i pts eo h
+          | nDconstructor => exact pegSound_nDconstructor i0 hbelow i pts eo h
+          | nDecl => exact pegSound_nDecl i0 hbelow i pts eo h
+          | nDecls => exact pegSound_nDecls i0 hbelow i pts eo h
+          | nDtypeCons =>
+              obtain ⟨r0, rule, -, hlook, -⟩ :=
+                (peg_eval_NT_SOME cmlPEG i0 (mkNT .nDtypeCons) id i pts eo).mp h
+              have hnone : cmlPEG.rules.lookup (mkNT .nDtypeCons) = none := by
+                simp only [cmlPEG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+                  FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+                simp
+              rw [hnone] at hlook
+              cases hlook
+          | nDtypeDecl => exact pegSound_nDtypeDecl i0 hbelow i pts eo h
+          | nDtypeDecls =>
+              obtain ⟨r0, rule, -, hlook, -⟩ :=
+                (peg_eval_NT_SOME cmlPEG i0 (mkNT .nDtypeDecls) id i pts eo).mp h
+              have hnone : cmlPEG.rules.lookup (mkNT .nDtypeDecls) = none := by
+                simp only [cmlPEG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+                  FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+                simp
+              rw [hnone] at hlook
+              cases hlook
+          | nE => exact pegSound_nE i0 hbelow i pts eo h
+          | nEadd => exact pegSound_nEadd i0 hbelow i pts eo h
+          | nEapp => exact pegSound_nEapp i0 hbelow i pts eo h
+          | nEbase => exact pegSound_nEbase i0 hbelow i pts eo h
+          | nEbefore => exact pegSound_nEbefore i0 hbelow i pts eo h
+          | nEcomp => exact pegSound_nEcomp i0 hbelow i pts eo h
+          | nEhandle => exact pegSound_nEhandle i0 hbelow i pts eo h
+          | nElist1 => exact pegSound_nElist1 i0 hbelow i pts eo h
+          | nElist2 =>
+              obtain ⟨r0, rule, -, hlook, -⟩ :=
+                (peg_eval_NT_SOME cmlPEG i0 (mkNT .nElist2) id i pts eo).mp h
+              have hnone : cmlPEG.rules.lookup (mkNT .nElist2) = none := by
+                simp only [cmlPEG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+                  FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+                simp
+              rw [hnone] at hlook
+              cases hlook
+          | nElistop => exact pegSound_nElistop i0 hbelow i pts eo h
+          | nEliteral => exact pegSound_nEliteral i0 hbelow i pts eo h
+          | nElogicAND => exact pegSound_nElogicAND i0 hbelow i pts eo h
+          | nElogicOR => exact pegSound_nElogicOR i0 hbelow i pts eo h
+          | nEmult => exact pegSound_nEmult i0 hbelow i pts eo h
+          | nErel => exact pegSound_nErel i0 hbelow i pts eo h
+          | nEseq => exact pegSound_nEseq i0 hbelow i pts eo h
+          | nEtuple =>
+              obtain ⟨r0, rule, -, hlook, -⟩ :=
+                (peg_eval_NT_SOME cmlPEG i0 (mkNT .nEtuple) id i pts eo).mp h
+              have hnone : cmlPEG.rules.lookup (mkNT .nEtuple) = none := by
+                simp only [cmlPEG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+                  FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+                simp
+              rw [hnone] at hlook
+              cases hlook
+          | nEtyped => exact pegSound_nEtyped i0 hbelow i pts eo h
+          | nFDecl => exact pegSound_nFDecl i0 hbelow i pts eo h
+          | nFQV => exact pegSound_nFQV i0 hbelow i pts eo h
+          | nLetDec => exact pegSound_nLetDec i0 hbelow i pts eo h
+          | nLetDecs => exact pegSound_nLetDecs i0 hbelow i pts eo h
+          | nListOps => exact pegSound_nListOps i0 hbelow i pts eo h
+          | nMultOps => exact pegSound_nMultOps i0 hbelow i pts eo h
+          | nNonETopLevelDecs => exact pegSound_nNonETopLevelDecs i0 hbelow i pts eo h
+          | nOpID => exact pegSound_nOpID i0 hbelow i pts eo h
+          | nOptTypEqn => exact pegSound_nOptTypEqn i0 hbelow i pts eo h
+          | nOptionalSignatureAscription =>
+              exact pegSound_nOptionalSignatureAscription i0 hbelow i pts eo h
+          | nPConApp =>
+              obtain ⟨r0, rule, -, hlook, -⟩ :=
+                (peg_eval_NT_SOME cmlPEG i0 (mkNT .nPConApp) id i pts eo).mp h
+              have hnone : cmlPEG.rules.lookup (mkNT .nPConApp) = none := by
+                simp only [cmlPEG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+                  FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+                simp
+              rw [hnone] at hlook
+              cases hlook
+          | nPE => exact pegSound_nPE i0 hbelow i pts eo h
+          | nPEs => exact pegSound_nPEs i0 hbelow i pts eo h
+          | nPEsfx => exact pegSound_nPEsfx i0 hbelow i pts eo h
+          | nPTbase => exact pegSound_nPTbase i0 hbelow i pts eo h
+          | nPType => exact pegSound_nPType i0 hbelow i pts eo h
+          | nPapp => exact pegSound_nPapp i0 hbelow i pts eo h
+          | nPas => exact pegSound_nPas i0 hbelow i pts eo h
+          | nPattern => exact pegSound_nPattern i0 hbelow i pts eo h
+          | nPatternList => exact pegSound_nPatternList i0 hbelow i pts eo h
+          | nPbase => exact pegSound_nPbase i0 hbelow i pts eo h
+          | nPbaseList1 => exact pegSound_nPbaseList1 i0 hbelow i pts eo h
+          | nPcons => exact pegSound_nPcons i0 hbelow i pts eo h
+          | nPtuple => exact pegSound_nPtuple i0 hbelow i pts eo h
+          | nRelOps => exact pegSound_nRelOps i0 hbelow i pts eo h
+          | nSignatureValue => exact pegSound_nSignatureValue i0 hbelow i pts eo h
+          | nSpecLine => exact pegSound_nSpecLine i0 hbelow i pts eo h
+          | nSpecLineList => exact pegSound_nSpecLineList i0 hbelow i pts eo h
+          | nStructName => exact pegSound_nStructName i0 hbelow i pts eo h
+          | nStructure => exact pegSound_nStructure i0 hbelow i pts eo h
+          | nTbase => exact pegSound_nTbase i0 hbelow i pts eo h
+          | nTbaseList => exact pegSound_nTbaseList i0 hbelow i pts eo h
+          | nTopLevelDecs => exact pegSound_nTopLevelDecs i0 hbelow i pts eo h
+          | nTyOp => exact pegSound_nTyOp i0 hbelow i pts eo h
+          | nTyVarList => exact pegSound_nTyVarList i0 hbelow i pts eo h
+          | nType => exact pegSound_nType i0 hbelow i pts eo h
+          | nTypeAbbrevDec => exact pegSound_nTypeAbbrevDec i0 hbelow i pts eo h
+          | nTypeDec => exact pegSound_nTypeDec i0 hbelow i pts eo h
+          | nTypeList1 => exact pegSound_nTypeList1 i0 hbelow i pts eo h
+          | nTypeList2 => exact pegSound_nTypeList2 i0 hbelow i pts eo h
+          | nTypeName => exact pegSound_nTypeName i0 hbelow i pts eo h
+          | nTyvarN => exact pegSound_nTyvarN i0 hbelow i pts eo h
+          | nUQConstructorName => exact pegSound_nUQConstructorName i0 hbelow i pts eo h
+          | nUQTyOp => exact pegSound_nUQTyOp i0 hbelow i pts eo h
+          | nV => exact pegSound_nV i0 hbelow i pts eo h
+        | inr k =>
+            obtain ⟨r0, rule, -, hlook, -⟩ :=
+              (peg_eval_NT_SOME cmlPEG i0 (.inr k) id i pts eo).mp h
+            have hnone : cmlPEG.rules.lookup (.inr k) = none := by
+              simp only [cmlPEG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+                FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+              simp
+            rw [hnone] at hlook
+            cases hlook
+  exact key (i0.length * 100 + ntRank N) i0 N le_rfl i pts eo h
 
 end Flapjack.CakeParser
