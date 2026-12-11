@@ -4697,6 +4697,7 @@ import Flapjack.Misc.AnubProps
 import Flapjack.Compiler.Backend.RegAlloc.Proofs.SpInverts
 import Flapjack.Compiler.Backend.LinearScan.Proofs
 import Flapjack.Misc.Sptree.ToAList
+import Flapjack.Misc.Sptree.ToAListMisc
 import Flapjack.Misc.Sptree.ToAListMem
 import Flapjack.Misc.Sptree.FromAList.Lookup
 import Flapjack.Misc.Sptree.FromAList.Append
