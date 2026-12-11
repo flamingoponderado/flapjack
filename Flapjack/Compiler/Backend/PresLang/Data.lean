@@ -252,8 +252,13 @@ def functionBytes (names : Spt MlString) (fs : List (Nat × Nat × DataLang.Prog
   (functions names fs).flatMap fun fragment => fragment.toList.map (fun c => BitVec.ofNat 8 c.toNat)
 
 /-- HOL `data_to_strs_def` (`presLangScript.sml:1540`): render the DataLang
-    functions with CakeML's two-newline separator.  Untagged for the module's
-    `String`-versus-`mlstring` reason. -/
+    functions with CakeML's two-newline separator. The separator and every
+    payload are rendered with Lean `String` through the reviewed
+    `mapAppendDisplayStrings`/`displayStrTreeToStrings`/`displayToStrTree`
+    layer, so the declaration carries the `str_tree_as_strings` qualifier;
+    `holStrTreeWitness_dataToStrs` proves every fragment byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "data_to_strs_def" 1540
+  (str_tree_as_strings)]
 def dataToStrs (names : Spt MlString) (fs : List (Nat × Nat × DataLang.Prog)) : List String :=
   functions names fs
 
@@ -555,4 +560,11 @@ theorem holMlStringWitness_dataFunToDisplay (names : Spt MlString)
         rw [hd]
         exact (program_ranged 1000000000).1 names body
 
+
+/-- Byte-range witness for `dataToStrs`: every rendered function tree. -/
+theorem holStrTreeWitness_dataToStrs (names : Spt MlString)
+    (fs : List (Nat × Nat × DataLang.Prog)) :
+    ∀ f ∈ fs, DisplayStrTreeRanged (displayToStrTree (dataFunToDisplay names f)) := by
+  intro f hf
+  exact displayToStrTree_ranged (holMlStringWitness_dataFunToDisplay names f)
 end Flapjack.Compiler.Backend.PresLang.Data

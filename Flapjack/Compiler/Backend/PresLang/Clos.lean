@@ -355,8 +355,13 @@ def sourcePrograms (decls : List ClosLang.Exp)
   programs names decls functions
 
 /-- HOL `clos_to_strs_def` (`presLangScript.sml:1495`): compute the source-name
-    table, then render declarations followed by functions.  Untagged for the
-    module's `String`-versus-`mlstring` reason. -/
+    table, then render declarations followed by functions. The separator and
+    every payload are rendered with Lean `String` through the reviewed
+    `mapAppendDisplayStrings`/`displayStrTreeToStrings`/`displayToStrTree`
+    layer, so the declaration carries the `str_tree_as_strings` qualifier;
+    `holStrTreeWitness_closToStrs` proves every fragment byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "clos_to_strs_def" 1495
+  (str_tree_as_strings)]
 def closToStrs (decls : List ClosLang.Exp)
     (functions : List (Nat × Nat × ClosLang.Exp)) : List String :=
   sourcePrograms decls functions
@@ -821,4 +826,20 @@ theorem holMlStringWitness_closDecToDisplay (names : Spt MlString) (dec : ClosLa
     rw [hc]
     exact holMlStringWitness_closToDisplay names 0 dec
 
+
+/-- Byte-range witness for `closToStrs`: every declaration and function tree
+rendered through the shared layer. -/
+theorem holStrTreeWitness_closToStrs (names : Spt MlString) (decls : List ClosLang.Exp)
+    (functions : List (Nat × Nat × ClosLang.Exp)) :
+    ∀ e ∈ decls.map (closDecToDisplay names) ++ functions.map (closFunToDisplay names),
+      DisplayStrTreeRanged (displayToStrTree e) := by
+  intro e he
+  rw [List.mem_append] at he
+  rcases he with he | he
+  · rw [List.mem_map] at he
+    obtain ⟨d, -, rfl⟩ := he
+    exact displayToStrTree_ranged (holMlStringWitness_closDecToDisplay names d)
+  · rw [List.mem_map] at he
+    obtain ⟨f, -, rfl⟩ := he
+    exact displayToStrTree_ranged (holMlStringWitness_closFunToDisplay names f)
 end Flapjack.Compiler.Backend.PresLang.Clos

@@ -166,8 +166,13 @@ def expressions (es : List FlatLang.Exp) : List String :=
   mapAppendDisplayStrings (fun e => displayStrTreeToStrings "\n\n" (displayToStrTree (expression e))) es
 
 /-- HOL `flat_to_strs_def` (`presLangScript.sml:1488`): render the flat
-    expressions with CakeML's two-newline separator.  Untagged for the module's
-    `String`-versus-`mlstring` reason. -/
+    expressions with CakeML's two-newline separator. The separator and every
+    payload are rendered with Lean `String` through the reviewed
+    `mapAppendDisplayStrings`/`displayStrTreeToStrings`/`displayToStrTree`
+    layer, so the declaration carries the `str_tree_as_strings` qualifier;
+    `holStrTreeWitness_flatToStrs` proves every fragment byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "flat_to_strs_def" 1488
+  (str_tree_as_strings)]
 def flatToStrs (es : List FlatLang.Exp) : List String := expressions es
 
 /-- Convert byte-valued display characters back to the original output bytes. -/
@@ -383,4 +388,10 @@ theorem holMlStringWitness_flatToDisplay (e : FlatLang.Exp) :
         exact ihE
     · exact ihRest d hd
 
+
+/-- Byte-range witness for `flatToStrs`: every rendered expression tree. -/
+theorem holStrTreeWitness_flatToStrs (es : List FlatLang.Exp) :
+    ∀ e ∈ es, DisplayStrTreeRanged (displayToStrTree (flatToDisplay e)) := by
+  intro e he
+  exact displayToStrTree_ranged (holMlStringWitness_flatToDisplay e)
 end Flapjack.Compiler.Backend.PresLang.Flat

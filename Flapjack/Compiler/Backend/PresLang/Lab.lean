@@ -320,9 +320,24 @@ def sectionBytes (names : Spt MlString) (ss : List (Section width)) : List HolCh
   (sections names ss).flatMap fun fragment => fragment.toList.map (fun c => BitVec.ofNat 8 c.toNat)
 
 /-- HOL `lab_to_strs_def` (`presLangScript.sml:1571`): render the labelled
-    sections with CakeML's two-newline separator.  Untagged for the module's
-    `String`-versus-`mlstring` reason. -/
-def labToStrs (names : Spt MlString) (ss : List (Section width)) : List String :=
-  sections names ss
+    sections with CakeML's two-newline separator, over the exact `sec` carrier.
+    The separator and every payload are rendered with Lean `String` through the
+    reviewed `mapAppendDisplayStrings`/`displayStrTreeToStrings`/
+    `displayToStrTree` layer, so the declaration carries the
+    `str_tree_as_strings` qualifier; `holStrTreeWitness_labToStrs` proves every
+    fragment byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "lab_to_strs_def" 1571
+  (str_tree_as_strings)]
+def labToStrs {width : Nat} [NeZero width] (names : Spt MlString)
+    (ss : List (LabSem.LabSectionHOL width)) : List String :=
+  mapAppendDisplayStrings
+    (fun sec => displayStrTreeToStrings "\n\n" (displayToStrTree (labFunToDisplay names sec))) ss
 
+
+/-- Byte-range witness for `labToStrs`: every rendered section tree. -/
+theorem holStrTreeWitness_labToStrs {width : Nat} [NeZero width] (names : Spt MlString)
+    (ss : List (LabSem.LabSectionHOL width)) :
+    ∀ sec ∈ ss, DisplayStrTreeRanged (displayToStrTree (labFunToDisplay names sec)) := by
+  intro sec hs
+  exact displayToStrTree_ranged (holMlStringWitness_labFunToDisplay names sec)
 end Flapjack.Compiler.Backend.PresLang.Lab

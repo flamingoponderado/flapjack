@@ -173,10 +173,20 @@ def programBytes (names : Spt MlString) (functions : List (Nat × Nat × Bvl.Exp
   (programs names functions).flatMap fun fragment => fragment.toList.map (fun c => BitVec.ofNat 8 c.toNat)
 
 /-- HOL `bvl_to_strs_def` (`presLangScript.sml:1506`): render the BVL functions
-    with CakeML's two-newline separator.  Untagged: the HOL result is the
-    `app_list`/`str_tree_to_strs` carrier, not a display tree, so it needs its
-    own rendering qualifier. -/
+    with CakeML's two-newline separator. The separator and every payload are
+    rendered with Lean `String` through the reviewed
+    `mapAppendDisplayStrings`/`displayStrTreeToStrings`/`displayToStrTree`
+    layer, so the declaration carries the `str_tree_as_strings` qualifier;
+    `holStrTreeWitness_bvlToStrs` proves every fragment byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "bvl_to_strs_def" 1506
+  (str_tree_as_strings)]
 def bvlToStrs (names : Spt MlString) (fs : List (Nat × Nat × Bvl.Exp)) : List String :=
   programs names fs
 
+
+/-- Byte-range witness for `bvlToStrs`: every rendered function tree. -/
+theorem holStrTreeWitness_bvlToStrs (names : Spt MlString) (fs : List (Nat × Nat × Bvl.Exp)) :
+    ∀ f ∈ fs, DisplayStrTreeRanged (displayToStrTree (bvlFunToDisplay names f)) := by
+  intro f hf
+  exact displayToStrTree_ranged (holMlStringWitness_bvlFunToDisplay names f)
 end Flapjack.Compiler.Backend.PresLang.Bvl

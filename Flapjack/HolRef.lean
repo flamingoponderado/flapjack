@@ -182,6 +182,15 @@ structure HolRef where
       declaration's hypotheses, result or word model, and it may combine only
       with `names_as_string`. -/
   cakeDisplayWord : Array String := #[]
+  /-- The reviewed HOL `str_tree_to_strs`/`display_to_str_tree` string rendering:
+      the `mlstring` separator and string-tree payloads are rendered with Lean
+      `String` through the reviewed display layer. The module must contain a
+      checked witness `holStrTreeWitness_<declaration>` proving a
+      `DisplayStrTreeRanged` (or `DisplayPrettyRanged`) result. This is a
+      representation statement only: it authorizes no other change to the
+      declaration's hypotheses, result or carriers, and it is mutually
+      exclusive with the other representation qualifiers. -/
+  strTreeAsStrings : Bool := false
   /-- Structure fields whose HOL `|->` finite-map carrier is represented by the
       reviewed canonical translation `HolFiniteMapExact`. Each named field must
       be a field of a same-module structure whose declared type uses
@@ -431,6 +440,7 @@ syntax "(" "fmap_as_finite_support_equality" ")" : holQualifier
 syntax "(" "fmap_as_finite_support_empty" ")" : holQualifier
 syntax "(" "words_as_type_indexed_bitvec" ")" : holQualifier
 syntax "(" "set_as_list_canonical" ")" : holQualifier
+syntax "(" "str_tree_as_strings" ")" : holQualifier
 syntax "(" "word_dimension_as_width" ":=" ident ")" : holQualifier
 syntax "(" "word_dimensions_as_widths" ":=" "[" ident,* "]" ")" : holQualifier
 syntax "(" "reals_as_rational_cuts" ")" : holQualifier
@@ -477,7 +487,8 @@ private def checkedHolRef (path name : String) (line? : Option Nat := none)
     (holChoiceInhabitants : Array String := #[])
     (fmapAsFiniteSupportCrossCarrier : Array String := #[])
     (fmapAsFiniteSupportEmpty : Bool := false)
-    (setAsListCanonical : Bool := false) : CoreM HolRef := do
+    (setAsListCanonical : Bool := false)
+    (strTreeAsStrings : Bool := false) : CoreM HolRef := do
   unless (path.startsWith "cakeml/" && path.endsWith ".sml" ||
       -- Pinned upstream HOL submodule; `scripts/check-hol-refs.py` verifies the
       -- gitlink, checkout commit and blob of every cited `HOL/...` file.
@@ -519,6 +530,26 @@ private def checkedHolRef (path name : String) (line? : Option Nat := none)
        !totalFunctionInhabitants.isEmpty || !holChoiceInhabitants.isEmpty ||
        !fmapAsFiniteSupportCrossCarrier.isEmpty || setAsListCanonical) then
     throwError "@[hol]: cake_display_word may combine only with names_as_string"
+  if strTreeAsStrings &&
+      (!listAsArray.isEmpty || !namesAsString.isEmpty ||
+       !namesAsStringBoundary.isEmpty || !cakeDisplayWord.isEmpty ||
+       !fmapAsFiniteSupport.isEmpty || fmapAsFiniteSupportResult ||
+       !fmapAsFiniteSupportFunction.isEmpty || !fmapAsFiniteSupportTuple.isEmpty ||
+       !fmapAsFiniteSupportHeterogeneousFunction.isEmpty ||
+       !fmapAsFiniteSupportParameters.isEmpty ||
+       !fmapAsFiniteSupportExistentials.isEmpty ||
+       !fmapAsFiniteSupportRelation.isEmpty || fmapAsFiniteSupportEqualities ||
+       fmapAsFiniteSupportEquality || fmapAsFiniteSupportEmpty ||
+       !fmapAsFiniteSupportResultObservations.isEmpty ||
+       fmapAsFiniteSupportParameterObservations ||
+       !fmapAsFiniteSupportParameterPredicateDomain.isEmpty ||
+       !fmapAsFiniteSupportUniversals.isEmpty || wordsAsTypeIndexedBitvec ||
+       wordDimensionAsWidth.isSome || !wordDimensionsAsWidths.isEmpty ||
+       realsAsRationalCuts || !nestedListRelAsMutual.isEmpty ||
+       !totalFunctionInhabitants.isEmpty || !holChoiceInhabitants.isEmpty ||
+       !fmapAsFiniteSupportCrossCarrier.isEmpty || setAsListCanonical) then
+    throwError ("@[hol]: str_tree_as_strings is mutually exclusive with other " ++
+      "representation qualifiers")
   if fmapAsFiniteSupport.toList.eraseDups.length != fmapAsFiniteSupport.size then
     throwError "@[hol]: fmap_as_finite_support fields must be distinct"
   if fmapAsFiniteSupportFunction.toList.eraseDups.length != fmapAsFiniteSupportFunction.size then
@@ -696,6 +727,7 @@ private def checkedHolRef (path name : String) (line? : Option Nat := none)
     fmapAsFiniteSupportCrossCarrier := fmapAsFiniteSupportCrossCarrier,
     fmapAsFiniteSupportEmpty := fmapAsFiniteSupportEmpty,
     setAsListCanonical := setAsListCanonical,
+    strTreeAsStrings := strTreeAsStrings,
     cakeDisplayWord := cakeDisplayWord,
     path, name, line?, listAsArray, namesAsString, namesAsStringBoundary,
     fmapAsFiniteSupport, fmapAsFiniteSupportResult, fmapAsFiniteSupportFunction,
@@ -779,6 +811,8 @@ private def parseHolQualifier (stx : Syntax) : CoreM (String × Array String × 
       pure ("words_as_type_indexed_bitvec", #[], true, #[])
   | `(holQualifier| (set_as_list_canonical)) =>
       pure ("set_as_list_canonical", #[], true, #[])
+  | `(holQualifier| (str_tree_as_strings)) =>
+      pure ("str_tree_as_strings", #[], true, #[])
   | `(holQualifier| (word_dimension_as_width := $width:ident)) =>
       pure ("word_dimension_as_width", #[width.getId.eraseMacroScopes.toString], false, #[])
   | `(holQualifier| (word_dimensions_as_widths := [$widths:ident,*])) =>
@@ -851,6 +885,7 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
     let mut fmapAsFiniteSupportEmpty : Bool := false
     let mut wordsAsTypeIndexedBitvec : Bool := false
     let mut setAsListCanonical : Bool := false
+    let mut strTreeAsStrings : Bool := false
     let mut wordDimensionAsWidth : Option String := none
     let mut wordDimensionsAsWidths : Array String := #[]
     let mut seenWordDimensionsAsWidths := false
@@ -929,6 +964,7 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
         fmapAsFiniteSupportEmpty := true
       else if kind == "words_as_type_indexed_bitvec" then wordsAsTypeIndexedBitvec := isResult
       else if kind == "set_as_list_canonical" then setAsListCanonical := isResult
+      else if kind == "str_tree_as_strings" then strTreeAsStrings := isResult
       else if kind == "word_dimension_as_width" then
         if wordDimensionAsWidth.isSome then
           throwError "@[hol]: word_dimension_as_width may appear only once"
@@ -1016,7 +1052,7 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
       fmapAsFiniteSupportResultObservations wordDimensionsAsWidths
       fmapAsFiniteSupportTuple nestedListRelAsMutual parameterObservations
       predicateDomain universalMaps totalFunctionInhabitants holChoiceInhabitants
-      crossCarrier fmapAsFiniteSupportEmpty setAsListCanonical
+      crossCarrier fmapAsFiniteSupportEmpty setAsListCanonical strTreeAsStrings
     let ref := { ref with fmapAsFiniteSupportParameterTupleResult := generaliseMapQualifier }
     let ref := { ref with fmapAsFiniteSupportParameterTupleObservations := generaliseLengthQualifier }
     let ref := { ref with fmapAsFiniteSupportConjunctUniversals := conjunctUniversals }
@@ -1717,6 +1753,7 @@ private def HolRef.qualifierSuffix (ref : HolRef) : String :=
     s!" (names_as_string_boundary := [{String.intercalate ", " ref.namesAsStringBoundary.toList}])"
   let cakeDisplayWord := if ref.cakeDisplayWord.isEmpty then "" else
     s!" (cake_display_word := [{String.intercalate ", " ref.cakeDisplayWord.toList}])"
+  let strTreeAsStrings := if ref.strTreeAsStrings then " (str_tree_as_strings)" else ""
   let fmapAsFiniteSupport := if ref.fmapAsFiniteSupport.isEmpty then "" else
     s!" (fmap_as_finite_support := [{String.intercalate ", " ref.fmapAsFiniteSupport.toList}])"
   let fmapAsFiniteSupportResult := if ref.fmapAsFiniteSupportResult then
@@ -1784,6 +1821,7 @@ private def HolRef.qualifierSuffix (ref : HolRef) : String :=
   let word64Inhabitants := if ref.writeWord64ExistentialInhabitants.isEmpty then "" else
     s!" (write_word64_existential_inhabitants := [{String.intercalate ", " ref.writeWord64ExistentialInhabitants.toList}])"
   observations ++ listAsArray ++ namesAsString ++ namesAsStringBoundary ++ cakeDisplayWord ++
+    strTreeAsStrings ++
     fmapAsFiniteSupport ++ fmapAsFiniteSupportResult ++ fmapAsFiniteSupportFunction ++
     fmapAsFiniteSupportTuple ++ fmapAsFiniteSupportHeterogeneousFunction ++
     generaliseMapQualifier ++ generaliseLengthQualifier ++ conjunctUniversals ++

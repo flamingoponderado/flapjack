@@ -582,8 +582,13 @@ def declarations (ds : List Dec) : List String :=
   mapAppendDisplayStrings (fun d => displayStrTreeToStrings "\n\n" (displayToStrTree (declaration d))) ds
 
 /-- HOL `source_to_strs_def` (`presLangScript.sml:1481`): render the source
-    declarations with CakeML's two-newline separator.  Untagged for the module's
-    `String`-versus-`mlstring` reason. -/
+    declarations with CakeML's two-newline separator. The separator and every
+    payload are rendered with Lean `String` through the reviewed
+    `mapAppendDisplayStrings`/`displayStrTreeToStrings`/`displayToStrTree`
+    layer, so the declaration carries the `str_tree_as_strings` qualifier;
+    `holStrTreeWitness_sourceToStrs` proves every fragment byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "source_to_strs_def" 1481
+  (str_tree_as_strings)]
 def sourceToStrs (ds : List Dec) : List String := declarations ds
 
 /-- Encode the source-stage fragments as CakeML bytes. The display conversion
@@ -1167,4 +1172,10 @@ theorem holMlStringWitness_sourceToDisplayDec (d : Dec) :
       exact rangedItem₁ (by decide) (text_ranged n)
   simpa only [sourceToDisplayDec] using h
 
+
+/-- Byte-range witness for `sourceToStrs`: every rendered declaration tree. -/
+theorem holStrTreeWitness_sourceToStrs (ds : List Dec) :
+    ∀ d ∈ ds, DisplayStrTreeRanged (displayToStrTree (sourceToDisplayDec d)) := by
+  intro d hd
+  exact displayToStrTree_ranged (holMlStringWitness_sourceToDisplayDec d)
 end Flapjack.Compiler.Backend.PresLang.Source

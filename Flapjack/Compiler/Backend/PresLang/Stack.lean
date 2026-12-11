@@ -531,10 +531,22 @@ def functionBytes [CakeDisplayWord α] (names : Spt MlString) (fs : List (Nat ×
   (functions names fs).flatMap fun fragment => fragment.toList.map (fun c => BitVec.ofNat 8 c.toNat)
 
 /-- HOL `stack_to_strs_def` (`presLangScript.sml:1564`): render the StackLang
-    functions with CakeML's two-newline separator.  Untagged for the module's
-    `String`-versus-`mlstring` reason. -/
+    functions with CakeML's two-newline separator. The separator and every
+    payload are rendered with Lean `String` through the reviewed
+    `mapAppendDisplayStrings`/`displayStrTreeToStrings`/`displayToStrTree`
+    layer, so the declaration carries the `str_tree_as_strings` qualifier;
+    `holStrTreeWitness_stackToStrs` proves every fragment byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "stack_to_strs_def" 1564
+  (str_tree_as_strings)]
 def stackToStrs [CakeDisplayWord α] (names : Spt MlString)
     (fs : List (Nat × StackLang.ProgM α)) : List String :=
   functions names fs
 
+
+/-- Byte-range witness for `stackToStrs`: every rendered function tree. -/
+theorem holStrTreeWitness_stackToStrs {α : Type} [CakeDisplayWord α] (names : Spt MlString)
+    (fs : List (Nat × StackLang.ProgM α)) :
+    ∀ f ∈ fs, DisplayStrTreeRanged (displayToStrTree (stackFunToDisplay names f)) := by
+  intro f hf
+  exact displayToStrTree_ranged (holMlStringWitness_stackFunToDisplay names f)
 end Flapjack.Compiler.Backend.PresLang.Stack

@@ -74,6 +74,67 @@ def displayToStrTree : DisplayExpr → DisplayStrTree
   | .list [] => .str "()"
   | .list children => .trees ((children.map displayToStrTree).map .grabLine)
 
+/-- Every `String` payload of a string tree is byte-rangeable.  This is the
+tree-level obligation behind the `str_tree_as_strings` qualifier: it records
+that every fragment handed to the rendered `str_tree_to_strs` is byte-rangeable.
+Untagged infrastructure, not a cross-language correspondence. -/
+def DisplayStrTreeRanged : DisplayStrTree → Prop
+  | .str value => Flapjack.Pancake.PanLang.NameRanged value
+  | .trees children => ∀ child ∈ children, DisplayStrTreeRanged child
+  | .grabLine tree => DisplayStrTreeRanged tree
+
+/-- `displayToStrTree` preserves byte-rangeability. -/
+theorem displayToStrTree_ranged {e : DisplayExpr} (h : DisplayExprRanged e) :
+    DisplayStrTreeRanged (displayToStrTree e) := by
+  have aux := DisplayExpr.rec
+    (motive_1 := fun e => DisplayExprRanged e → DisplayStrTreeRanged (displayToStrTree e))
+    (motive_2 := fun es => (∀ c ∈ es, DisplayExprRanged c) →
+      ∀ c ∈ es.map displayToStrTree, DisplayStrTreeRanged c)
+    ?_ ?_ ?_ ?_ ?_ ?_ e
+  exact aux h
+  · intro trace name children ih h
+    simp only [DisplayExprRanged] at h
+    simp only [displayToStrTree, DisplayStrTreeRanged]
+    intro c hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · simp only [DisplayStrTreeRanged]
+      exact h.1
+    · exact ih h.2 c hc
+  · intro value h
+    simp only [DisplayExprRanged] at h
+    simp only [displayToStrTree, DisplayStrTreeRanged]
+    exact h
+  · intro children ih h
+    cases children with
+    | nil =>
+        simp only [displayToStrTree, DisplayStrTreeRanged]
+        decide
+    | cons c cs =>
+        simp only [DisplayExprRanged] at h
+        simp only [displayToStrTree, DisplayStrTreeRanged]
+        exact ih h
+  · intro children ih h
+    cases children with
+    | nil =>
+        simp only [displayToStrTree, DisplayStrTreeRanged]
+        decide
+    | cons c cs =>
+        simp only [DisplayExprRanged] at h
+        simp only [displayToStrTree, DisplayStrTreeRanged]
+        intro x hx
+        rw [List.mem_map] at hx
+        obtain ⟨t, ht, rfl⟩ := hx
+        simp only [DisplayStrTreeRanged]
+        exact ih h t ht
+  · intro h c hc
+    simp at hc
+  · intro head tail ih_head ih_tail h
+    simp only [List.map_cons]
+    intro c hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact ih_head (h head (by simp))
+    · exact ih_tail (fun x hx => h x (by simp [hx])) c hc
+
 def displayNewlines : List DisplayPretty → DisplayPretty
   | [] => .string ""
   | [pretty] => pretty
