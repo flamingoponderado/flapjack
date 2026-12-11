@@ -2355,4 +2355,209 @@ theorem NOTIN_firstSet_nE (rest : List (Symbol Token Nonterminal)) :
     firstSet_nEliteral, firstSet_nConstructorName]
   simp
 
+/-- The `cmlG` rule of `nPTbase`. -/
+private theorem cmlG_lookup_PTbase :
+    cmlG.rules.lookup (mkNT .nPTbase) = some (fun rhs =>
+      (∃ m, rhs = [Symbol.tok (.tyvarT m)]) ∨
+      rhs = [Symbol.nt (mkNT .nTyOp)] ∨
+      rhs = [Symbol.tok .lparT, Symbol.nt (mkNT .nType), Symbol.tok .rparT]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nPTbase` is never nullable: every production is token-headed or headed by
+    the non-nullable `nTyOp`. -/
+private theorem not_nullable_PTbase : ¬ nullable cmlG [Symbol.nt (mkNT .nPTbase)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_PTbase, Option.some.injEq] at hlook
+  have hmem' : (∃ m, r = [Symbol.tok (.tyvarT m)]) ∨
+      r = [Symbol.nt (mkNT .nTyOp)] ∨
+      r = [Symbol.tok .lparT, Symbol.nt (mkNT .nType), Symbol.tok .rparT] := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  rcases hmem' with ⟨m, rfl⟩ | rfl | rfl
+  · exact nullable_CONS_TOK cmlG (.tyvarT m) _ hr
+  · exact not_nullable_cons_of not_nullable_TyOp [] hr
+  · exact nullable_CONS_TOK cmlG .lparT _ hr
+
+/-- Original `firstSet_nPTbase` (`cmlNTPropsScript.sml:32`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nPTbase"]
+theorem firstSet_nPTbase (rest : List (Symbol Token Nonterminal)) :
+    firstSet cmlG (Symbol.nt (mkNT .nPTbase) :: rest) =
+      firstSet cmlG [Symbol.nt (mkNT .nTyOp)] ∪ ({.lparT} : Set Token)
+        ∪ Set.range Token.tyvarT := by
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, cmlG_lookup_PTbase⟩, cmlG_lookup_PTbase]
+  rw [if_neg not_nullable_PTbase, Set.union_empty]
+  ext tk
+  simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
+    Set.mem_union, Set.mem_singleton_iff, Set.mem_range]
+  constructor
+  · rintro ⟨i, hi, ht⟩
+    rcases hi with ⟨m, rfl⟩ | rfl | rfl
+    all_goals simp_all [firstSet_TOK]
+  · intro ht
+    rcases ht with (ht | ht) | ht
+    · refine ⟨[Symbol.nt (mkNT .nTyOp)], ?_, ht⟩
+      simp
+    · subst ht
+      refine ⟨[Symbol.tok .lparT, Symbol.nt (mkNT .nType), Symbol.tok .rparT], ?_, ?_⟩
+      · simp
+      · rw [firstSet_TOK]
+        simp
+    · obtain ⟨m, hm⟩ := ht
+      refine ⟨[Symbol.tok (.tyvarT m)], ?_, ?_⟩
+      · simp
+      · rw [firstSet_TOK]
+        exact hm.symm
+
+/-- The `cmlG` rule of `nTbaseList`. -/
+private theorem cmlG_lookup_TbaseList :
+    cmlG.rules.lookup (mkNT .nTbaseList) = some (fun rhs =>
+      rhs = [] ∨ rhs = [Symbol.nt (mkNT .nPTbase), Symbol.nt (mkNT .nTbaseList)]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nTbaseList` is nullable through its empty production. -/
+private theorem nullable_TbaseList : nullable cmlG [Symbol.nt (mkNT .nTbaseList)] := by
+  rw [mkNT, nullable_CONS_NT]
+  refine ⟨nullable_NIL cmlG, ⟨_, cmlG_lookup_TbaseList⟩,
+    ⟨[], ⟨_, cmlG_lookup_TbaseList, by simp⟩, nullable_NIL cmlG⟩⟩
+
+/-- Original `firstSet_nTbaseList` (`cmlNTPropsScript.sml:40`). -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nTbaseList"]
+theorem firstSet_nTbaseList (rest : List (Symbol Token Nonterminal)) :
+    firstSet cmlG (Symbol.nt (mkNT .nTbaseList) :: rest) =
+      firstSet cmlG [Symbol.nt (mkNT .nPTbase)] ∪ firstSet cmlG rest := by
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, cmlG_lookup_TbaseList⟩, cmlG_lookup_TbaseList]
+  rw [if_pos nullable_TbaseList]
+  ext tk
+  simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
+    Set.mem_union]
+  constructor
+  · rintro (⟨i, hi, ht⟩ | ht)
+    · rcases hi with rfl | rfl
+      · rw [firstSet_NIL] at ht
+        simp at ht
+      · rw [firstSet_nt_cons_of_not_nullable cmlG [Symbol.nt (mkNT .nTbaseList)]
+          not_nullable_PTbase] at ht
+        exact Or.inl ht
+    · exact Or.inr ht
+  · intro ht
+    rcases ht with ht | ht
+    · refine Or.inl ⟨[Symbol.nt (mkNT .nPTbase), Symbol.nt (mkNT .nTbaseList)], ?_, ?_⟩
+      · simp
+      · rw [firstSet_nt_cons_of_not_nullable cmlG [Symbol.nt (mkNT .nTbaseList)]
+          not_nullable_PTbase]
+        exact ht
+    · exact Or.inr ht
+
+/-- The `cmlG` rule of `nTyvarN`. -/
+private theorem cmlG_lookup_TyvarN :
+    cmlG.rules.lookup (mkNT .nTyvarN) = some (fun rhs =>
+      ∃ m, rhs = [Symbol.tok (.tyvarT m)]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nTyvarN` is never nullable: its only production is token-headed. -/
+private theorem not_nullable_TyvarN : ¬ nullable cmlG [Symbol.nt (mkNT .nTyvarN)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_TyvarN, Option.some.injEq] at hlook
+  obtain ⟨m, hm⟩ : ∃ m, r = [Symbol.tok (.tyvarT m)] := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  subst hm
+  exact nullable_CONS_TOK cmlG (.tyvarT m) _ hr
+
+/-- The first set of `nTyvarN` is exactly the `TyvarT` tokens. -/
+private theorem firstSet_nTyvarN :
+    firstSet cmlG [Symbol.nt (mkNT .nTyvarN)] = Set.range Token.tyvarT := by
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, cmlG_lookup_TyvarN⟩, cmlG_lookup_TyvarN]
+  rw [if_neg not_nullable_TyvarN, Set.union_empty]
+  ext tk
+  simp only [Set.mem_iUnion₂, Set.mem_ofPred_eq, Option.some.injEq, exists_eq_left',
+    Set.mem_range]
+  constructor
+  · rintro ⟨i, ⟨m, rfl⟩, ht⟩
+    rw [firstSet_TOK, Set.mem_singleton_iff] at ht
+    exact ⟨m, ht.symm⟩
+  · rintro ⟨m, hm⟩
+    refine ⟨[Symbol.tok (.tyvarT m)], ⟨m, rfl⟩, ?_⟩
+    rw [firstSet_TOK]
+    exact hm.symm
+
+/-- The `cmlG` rule of `nTyVarList`. -/
+private theorem cmlG_lookup_TyVarList :
+    cmlG.rules.lookup (mkNT .nTyVarList) = some (fun rhs =>
+      rhs = [Symbol.nt (mkNT .nTyvarN)] ∨
+      rhs = [Symbol.nt (mkNT .nTyVarList), Symbol.tok .commaT,
+        Symbol.nt (mkNT .nTyvarN)]) := by
+  simp only [cmlG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+    FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
+  simp
+
+/-- `nTyVarList` is never nullable: both productions are headed by a
+    nonterminal (`nTyVarList` or `nTyvarN`). -/
+private theorem not_nullable_TyVarList : ¬ nullable cmlG [Symbol.nt (mkNT .nTyVarList)] := by
+  rw [mkNT, nullable_CONS_NT]
+  rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
+  rw [cmlG_lookup_TyVarList, Option.some.injEq] at hlook
+  have hmem' : r = [Symbol.nt (mkNT .nTyvarN)] ∨
+      r = [Symbol.nt (mkNT .nTyVarList), Symbol.tok .commaT,
+        Symbol.nt (mkNT .nTyvarN)] := by
+    rw [← hlook] at hmem
+    simpa using hmem
+  rcases hmem' with rfl | rfl
+  · exact not_nullable_cons_of not_nullable_TyvarN [] hr
+  · rw [mkNT, nullable_CONS_NT] at hr
+    exact nullable_CONS_TOK cmlG .commaT [Symbol.nt (mkNT .nTyvarN)] hr.1
+
+/-- Every `nTyVarList` production starts with `nTyVarList` or `nTyvarN`. -/
+private theorem tyVarList_chain_prods :
+    ∀ r, (∃ prods, cmlG.rules.lookup (mkNT .nTyVarList) = some prods ∧ prods r) →
+      (∃ a, r = Symbol.nt (mkNT .nTyVarList) :: a) ∨
+      (∃ b, r = Symbol.nt (mkNT .nTyvarN) :: b) := by
+  intro r hr
+  obtain ⟨prods, hlook, hmem⟩ := hr
+  rw [cmlG_lookup_TyVarList, Option.some.injEq] at hlook
+  rw [← hlook] at hmem
+  have hmem' : r = [Symbol.nt (mkNT .nTyvarN)] ∨
+      r = [Symbol.nt (mkNT .nTyVarList), Symbol.tok .commaT,
+        Symbol.nt (mkNT .nTyvarN)] := by
+    simpa using hmem
+  rcases hmem' with rfl | rfl
+  · exact Or.inr ⟨[], rfl⟩
+  · exact Or.inl ⟨[Symbol.tok .commaT, Symbol.nt (mkNT .nTyvarN)], rfl⟩
+
+/-- The `nTyvarN` first set is inside the `nTyVarList` first set, because the
+    single `nTyvarN` production is one of `nTyVarList`'s productions. -/
+private theorem tyvarN_subset_tyVarList :
+    firstSet cmlG [Symbol.nt (mkNT .nTyvarN)] ⊆
+      firstSet cmlG [Symbol.nt (mkNT .nTyVarList)] := by
+  intro tk ht
+  rw [firstSet_NT]
+  rw [if_pos ⟨_, cmlG_lookup_TyVarList⟩, cmlG_lookup_TyVarList]
+  rw [if_neg not_nullable_TyVarList, Set.union_empty]
+  refine Set.mem_iUnion₂.mpr ⟨[Symbol.nt (mkNT .nTyvarN)], ?_, ht⟩
+  simp only [Set.mem_ofPred_eq]
+  exact ⟨_, cmlG_lookup_TyVarList, Or.inl rfl⟩
+
+/-- Original `firstSet_nTyVarList` (`cmlNTPropsScript.sml:48`).  HOL derives it
+    from the well-founded `firstSetML` recursion; Lean uses the left-recursive
+    chain law `firstSet_nt_chain_subset` plus the `nTyvarN` production. -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSet_nTyVarList"]
+theorem firstSet_nTyVarList :
+    firstSet cmlG [Symbol.nt (mkNT .nTyVarList)] = Set.range Token.tyvarT := by
+  have hsub : firstSet cmlG [Symbol.nt (mkNT .nTyVarList)] ⊆
+      firstSet cmlG [Symbol.nt (mkNT .nTyvarN)] :=
+    firstSet_nt_chain_subset cmlG (N := mkNT .nTyVarList) (M := mkNT .nTyvarN)
+      not_nullable_TyvarN tyVarList_chain_prods
+  rw [Set.Subset.antisymm hsub tyvarN_subset_tyVarList, firstSet_nTyvarN]
+
 end Flapjack.CakeParser
