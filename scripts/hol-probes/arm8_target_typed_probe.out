@@ -16,3 +16,5 @@ arm8_config_def_typed=arm8_config = <|ISA := ARMv8; encode := arm8_enc; reg_coun
 arm8_target_def_typed=arm8_target = <|next := arm8_next; config := arm8_config; get_pc := arm8_state_PC; get_reg := (λ(s :arm8_state). s.REG ∘ (n2w :num -> word5)); get_byte := arm8_state_MEM; state_ok := arm8_ok; proj := arm8_proj|>
 log2_def_typed=∀(n :num). log2 n = if n < (2 :num) then (0 :num) else log2 (n DIV (2 :num)) + (1 :num)
 LOG2_log2_typed=∀(n :num). n ≠ (0 :num) ⇒ log2 n = LOG2 n
+hsb_compute_typed=HighestSetBit (w :word7) = if w = (0w :word7) then -(1 :int) else w2i (n2w (log2 (w2n w)) :word7)
+v2w_Ones_typed=(v2w (Ones (n :num)) :word6) = (n2w ((2 :num) ** n − (1 :num)) :word6)

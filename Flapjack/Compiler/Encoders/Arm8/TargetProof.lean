@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Compiler.Encoders.Arm8.Target
+public import Flapjack.Compiler.Encoders.Arm8.L3.Defs
 
 @[expose] public section
 
@@ -10,14 +11,16 @@ public import Flapjack.Compiler.Encoders.Arm8.Target
 (`length_arm8_encode`, `length_arm8_enc`, `arm8_encode_not_nil`, `arm8_encoding`) before
 the state-transition proof of `arm8_encoder_correct`.  This module also contains the
 first semantic helper lemmas, `Decode_EncodeBitMask` (word64 conjunct) and `mul_long`.
-Only `mul_long` is tagged: it is a fixed-width bit-vector identity, so `word64`,
-`word128`, `n2w`, `w2n`, `w2w` and `127 >< 64` are rendered exactly by
-`BitVec 64`, `BitVec 128`, `BitVec.ofNat`, `toNat`, `zeroExtend` and
-`extractLsb' 64 64`. The structural lemmas are not tagged because HOL's range
-over the full L3 `arm8$instruction` datatype while `Insn` here is the subset that
-`arm8_ast` emits, and `encodeBytes` replaces HOL's `arm8_encode` `BadCode` result
-with its four zero bytes; `Decode_EncodeBitMask` is not tagged because only its
-word64 conjunct is stated and the decoded word is given as `w.toNat`.
+Only `mul_long`, `hsb_compute` and `v2w_Ones` are tagged: each is a fixed-width
+bit-vector identity, so `word64`/`word128`/`word7`/`word6`, `n2w`, `w2n`, `w2w`,
+`v2w`, `w2i` and `127 >< 64` are rendered exactly by `BitVec 64`/`BitVec 128`/
+`BitVec 7`/`BitVec 6`, `BitVec.ofNat`, `toNat`, `zeroExtend`, `holV2w`,
+`BitVec.toInt` and `extractLsb' 64 64`. The structural lemmas are not tagged
+because HOL's range over the full L3 `arm8$instruction` datatype while `Insn` here
+is the subset that `arm8_ast` emits, and `encodeBytes` replaces HOL's
+`arm8_encode` `BadCode` result with its four zero bytes; `Decode_EncodeBitMask` is
+not tagged because only its word64 conjunct is stated and the decoded word is
+given as `w.toNat`.
 
 The main `arm8_encoder_correct` theorem is not ported: it needs the ARMv8 L3 machine
 semantics (`arm8Script.sml` and `arm8_stepScript.sml`), which Flapjack does not yet
@@ -26,6 +29,7 @@ contain.  Source-to-assembly parity is checked instead by
 namespace Flapjack.Compiler.Encoders.Arm8
 
 open Flapjack Compiler.Encoders.Asm Compiler.Encoders.AsmSem
+open Flapjack.Compiler.Encoders.Arm8.L3
 
 /-- `arm8_encode` produces exactly four bytes for every instruction, including the
 `BadCode` case (four zero bytes). -/
@@ -85,6 +89,42 @@ theorem mulLong (a b : BitVec 64) :
       a.toNat * b.toNat < 2^64 * 2^64 := Nat.mul_lt_mul'' a.isLt b.isLt
       _ = 2^128 := by rw [show 128 = 64 + 64 by rfl, Nat.pow_add]
   rw [Nat.mod_eq_of_lt hlt]
+
+/-- Exact HOL `hsb_compute` (`arm8_targetScript.sml:393-400`): the L3
+`HighestSetBit` at width 7 is `-1` at zero and otherwise the 7-bit
+`n2w (log2 (w2n w))` read as a signed integer, where `log2` is the target
+script's halving logarithm (`arm8Log2`). -/
+@[hol "cakeml/compiler/encoders/arm8/arm8_targetScript.sml" "hsb_compute"]
+theorem hsbCompute (w : BitVec 7) :
+    HighestSetBit (TN := 7) w =
+      if w = 0 then -1 else BitVec.toInt (BitVec.ofNat 7 (arm8Log2 w.toNat)) := by
+  unfold HighestSetBit holWordLog2
+  have hbe : (w == BitVec.ofNat 7 0) = decide (w = 0) := rfl
+  rw [hbe]
+  by_cases hw : w = 0
+  · simp [hw]
+  · simp only [hw, decide_false, Bool.false_eq_true, if_false]
+    congr 1
+    have hpos : w.toNat ≠ 0 := by
+      intro h0
+      exact hw (BitVec.eq_of_toNat_eq (by simpa using h0))
+    rw [arm8Log2_eq_holLOG2 _ (by omega), holLOG2_eq_log2 (Nat.pos_of_ne_zero hpos)]
+
+/-- Exact HOL `v2w_Ones` (`arm8_targetScript.sml:402-411`): the 6-bit word
+obtained from `Ones n` is `n2w (2^n - 1)` at every `n`; for `n > 6` both sides
+truncate modulo `2^6`, as HOL's `v2w` does. -/
+@[hol "cakeml/compiler/encoders/arm8/arm8_targetScript.sml" "v2w_Ones"]
+theorem v2wOnes (n : Nat) : holV2w 6 (Ones n) = BitVec.ofNat 6 (2 ^ n - 1) := by
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  unfold holV2w Flapjack.RiscV.L3.holV2w
+  rw [getLsbD_holFcpWord]
+  unfold Ones holPadLeft
+  simp only [List.length_replicate, List.append_nil, BitVec.getLsbD_ofNat]
+  by_cases h : i < n
+  · have hidx : n - 1 - i < n := by omega
+    simp [hi, h, hidx, Nat.testBit_two_pow_sub_one]
+  · simp [hi, h, Nat.testBit_two_pow_sub_one]
 
 /-- The `LENGTH l MOD 4 = 0` half of `arm8_encoding`, for the lowered byte list. -/
 theorem length_arm8Enc_mod (instruction : HolAsm 64) :

@@ -49,3 +49,5 @@ val _ = emit "arm8_config_def_typed" "arm8_config_def";
 val _ = emit "arm8_target_def_typed" "arm8_target_def";
 val _ = emit "log2_def_typed" "log2_def";
 val _ = emit "LOG2_log2_typed" "LOG2_log2";
+val _ = emit "hsb_compute_typed" "hsb_compute";
+val _ = emit "v2w_Ones_typed" "v2w_Ones";
