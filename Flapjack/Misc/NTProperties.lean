@@ -576,4 +576,103 @@ theorem firstSet_mem_prod_subset {α β : Type} (G : Grammar α β) {N : Sum β 
     rw [Set.mem_ofPred_eq]
     exact ⟨prods, hlook, hmem⟩, ht⟩)
 
+/-- A canonical finite list of the rule map's keys, taken from its support
+    certificate.  Used only to measure the well-founded recursion of
+    `firstSetML` (HOL's `FDOM G.rules`). -/
+noncomputable def ruleKeys {α β : Type} (G : Grammar α β) : List (Sum β Nat) :=
+  Classical.choose G.rules.finiteSupport
+
+/-- Every key with a rule is in `ruleKeys`. -/
+theorem ruleKeys_mem {α β : Type} (G : Grammar α β) {key : Sum β Nat}
+    (h : G.rules.lookup key ≠ none) : key ∈ ruleKeys G :=
+  Classical.choose_spec G.rules.finiteSupport key h
+
+/-- Boolean test for set non-membership, with its decidability instance fixed
+    once so that `simp`/`rw` can match it syntactically. -/
+noncomputable def notInSet {γ : Type} (s : Set γ) : γ → Bool := fun k => decide (k ∉ s)
+
+/-- The rule keys not yet unfolded: HOL's `CARD (FDOM G.rules DIFF seen)` as a
+    list length. -/
+noncomputable def unseenKeys {α β : Type} (G : Grammar α β) (seen : Set (Sum β Nat)) :
+    List (Sum β Nat) :=
+  (ruleKeys G).filter (notInSet seen)
+
+/-- Filtering out a member strictly shortens a list. -/
+private theorem length_filter_lt_of_mem {γ : Type} {l : List γ} {p : γ → Bool} {x : γ}
+    (hx : x ∈ l) (hp : p x = false) : (l.filter p).length < l.length := by
+  induction l with
+  | nil => simp at hx
+  | cons y ys ih =>
+    rw [List.filter_cons]
+    by_cases hy : p y = true
+    · rw [if_pos hy]
+      simp only [List.length_cons]
+      have hx' : x ∈ ys := by
+        rcases List.mem_cons.mp hx with rfl | h
+        · exact absurd hp (by simp [hy])
+        · exact h
+      have := ih hx'
+      omega
+    · rw [if_neg hy]
+      simp only [List.length_cons]
+      exact Nat.lt_succ_of_le (List.length_filter_le p ys)
+
+/-- Filtering by "not in `insert x s`" is filtering by "not in `s`" and then
+    dropping `x`. -/
+private theorem filter_notMem_insert_eq {γ : Type} (l : List γ) (s : Set γ) (x : γ) :
+    l.filter (notInSet (insert x s)) =
+      (l.filter (notInSet s)).filter (fun k => decide (k ≠ x)) := by
+  rw [List.filter_filter]
+  congr 1
+  funext k
+  simp only [notInSet]
+  by_cases h1 : k ∈ s
+  · have h3 : k ∈ insert x s := by
+      rw [Set.mem_insert_iff]
+      exact Or.inr h1
+    simp [h3, h1]
+  · by_cases h2 : k = x
+    · subst h2
+      simp [h1]
+    · have h3 : k ∉ insert x s := by
+        rw [Set.mem_insert_iff]
+        exact not_or.mpr ⟨h2, h1⟩
+      simp [h3, h1, h2]
+
+/-- Unfolding a not-yet-seen key strictly shrinks the unseen set. -/
+theorem unseenKeys_insert_length_lt {α β : Type} (G : Grammar α β)
+    (seen : Set (Sum β Nat)) {n : Sum β Nat}
+    (hlook : G.rules.lookup n ≠ none) (hnotin : n ∉ seen) :
+    (unseenKeys G (insert n seen)).length < (unseenKeys G seen).length := by
+  have hmem : n ∈ unseenKeys G seen := by
+    simp only [unseenKeys, List.mem_filter]
+    exact ⟨ruleKeys_mem G hlook, by simpa [notInSet] using hnotin⟩
+  simp only [unseenKeys]
+  rw [filter_notMem_insert_eq (ruleKeys G) seen n]
+  exact length_filter_lt_of_mem hmem (by simp)
+
+/-- Original `firstSetML_def` (`NTpropertiesScript.sml:356`): a computable
+    approximation of `firstSet` that records which nonterminals have already
+    been unfolded.  The recursion is well founded on the pair
+    `(|unseenKeys G seen|, |sf|)`. -/
+@[hol "HOL/examples/formal-languages/context-free/NTpropertiesScript.sml" "firstSetML_def"]
+noncomputable def firstSetML {α β : Type} (G : Grammar α β) (seen : Set (Sum β Nat)) :
+    List (Symbol α β) → Set α
+  | [] => ∅
+  | Symbol.tok t :: _ => {t}
+  | Symbol.nt n :: rest =>
+      if h : ∃ prods, G.rules.lookup n = some prods then
+        (if n ∈ seen then ∅
+         else ⋃ r ∈ {r | h.choose r}, firstSetML G (insert n seen) r) ∪
+        (if nullable G [Symbol.nt n] then firstSetML G seen rest else ∅)
+      else ∅
+termination_by sf => ((unseenKeys G seen).length, sf.length)
+decreasing_by
+  all_goals first
+    | exact Prod.Lex.left _ _ (unseenKeys_insert_length_lt G seen (by
+        obtain ⟨prods, hlook⟩ := h
+        rw [hlook]
+        simp) (by assumption))
+    | exact Prod.Lex.right _ (by simp)
+
 end Flapjack.Misc.Grammar
