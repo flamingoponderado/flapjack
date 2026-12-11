@@ -727,6 +727,49 @@ private theorem firstSet_rest_subset_cons {α β : Type} (G : Grammar α β) {N 
   rw [if_pos hnull, Set.mem_union]
   exact Or.inr ht
 
+/-- The index set of `firstSetML`'s union, read through `Classical.choose`, is
+    exactly the production predicate the grammar supplies. -/
+theorem firstSetML_choose_mem {α β : Type} (G : Grammar α β) {N : Sum β Nat}
+    {prods : List (Symbol α β) → Prop} (hlook : G.rules.lookup N = some prods)
+    (hh : ∃ p, G.rules.lookup N = some p) (r : List (Symbol α β)) :
+    hh.choose r ↔ prods r := by
+  have hs := hh.choose_spec
+  have heq : hh.choose = prods := Option.some.inj (hs.symm.trans hlook)
+  rw [heq]
+
+/-- When every production of the head nonterminal is a single token, the
+    approximate first set of the head's word does not depend on the seen set
+    (the head itself being unseen), because a token production contributes its
+    token whatever has already been unfolded. -/
+theorem firstSetML_nt_token {α β : Type} (G : Grammar α β) {N : Sum β Nat}
+    {prods : List (Symbol α β) → Prop} (hlook : G.rules.lookup N = some prods)
+    (hnull : ¬ nullable G [Symbol.nt N]) (htok : ∀ r, prods r → ∃ t, r = [Symbol.tok t])
+    (sn : Set (Sum β Nat)) (rest : List (Symbol α β)) (hN : N ∉ sn) :
+    firstSetML G sn (Symbol.nt N :: rest) = firstSetML G ∅ [Symbol.nt N] := by
+  have hL : firstSetML G sn (Symbol.nt N :: rest)
+      = ⋃ r ∈ {r | (⟨prods, hlook⟩ : ∃ p, G.rules.lookup N = some p).choose r},
+          firstSetML G (insert N sn) r := by
+    simp only [firstSetML]
+    rw [dif_pos (⟨prods, hlook⟩ : ∃ p, G.rules.lookup N = some p)]
+    rw [if_neg hN]
+    rw [if_neg hnull]
+    rw [Set.union_empty]
+  have hR : firstSetML G ∅ [Symbol.nt N]
+      = ⋃ r ∈ {r | (⟨prods, hlook⟩ : ∃ p, G.rules.lookup N = some p).choose r},
+          firstSetML G (insert N ∅) r := by
+    simp only [firstSetML]
+    rw [dif_pos (⟨prods, hlook⟩ : ∃ p, G.rules.lookup N = some p)]
+    rw [if_neg (by simp)]
+    rw [if_neg hnull]
+    rw [Set.union_empty]
+  rw [hL, hR]
+  apply Set.iUnion₂_congr
+  intro r hr
+  rw [Set.mem_ofPred_eq] at hr
+  rw [firstSetML_choose_mem G hlook _ r] at hr
+  obtain ⟨t, rfl⟩ := htok r hr
+  simp only [firstSetML]
+
 /-- Original `firstSetML_firstSet` (`NTpropertiesScript.sml:399`): the
     approximation never exceeds the real first set. -/
 @[hol "HOL/examples/formal-languages/context-free/NTpropertiesScript.sml" "firstSetML_firstSet"]

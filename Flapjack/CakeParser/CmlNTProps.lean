@@ -3357,4 +3357,39 @@ theorem firstSets_nV_nConstructorName (t : Token) :
     · subst h1
       simp_all
 
+/- The `firstSetML` counterparts of the `firstSet_*` first-set theorems: away
+   from the seen set, the approximate first set of the head nonterminal's word
+   is the first set itself. -/
+
+/-- Original `firstSetML_nV` (`cmlNTPropsScript.sml:224`): away from the seen
+    set, the approximate first set of `nV`'s word is the first set itself,
+    because every `nV` production is a single token. -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSetML_nV"]
+theorem firstSetML_nV (sn : Set (Sum Nonterminal Nat)) (rest : List (Symbol Token Nonterminal))
+    (h : mkNT .nV ∉ sn) :
+    firstSetML cmlG sn (Symbol.nt (mkNT .nV) :: rest) = firstSet cmlG [Symbol.nt (mkNT .nV)] := by
+  rw [firstSetML_eqn]
+  exact firstSetML_nt_token cmlG cmlG_lookup_V not_nullable_V
+    (fun r hr => by
+      rcases hr with ⟨s, -, -, -, rfl⟩ | ⟨s, -, rfl⟩
+      · exact ⟨_, rfl⟩
+      · exact ⟨_, rfl⟩) sn rest h
+
+/-- Original `firstSetML_nEliteral` (`cmlNTPropsScript.sml:257`): every
+    `nEliteral` production is a single literal token. -/
+@[hol "cakeml/compiler/parsing/proofs/cmlNTPropsScript.sml" "firstSetML_nEliteral"]
+theorem firstSetML_nEliteral (sn : Set (Sum Nonterminal Nat))
+    (rest : List (Symbol Token Nonterminal)) (h : mkNT .nEliteral ∉ sn) :
+    firstSetML cmlG sn (Symbol.nt (mkNT .nEliteral) :: rest) =
+      firstSet cmlG [Symbol.nt (mkNT .nEliteral)] := by
+  rw [firstSetML_eqn]
+  exact firstSetML_nt_token cmlG cmlG_lookup_Eliteral not_nullable_Eliteral
+    (fun r hr => by
+      rcases hr with ⟨i, rfl⟩ | ⟨c, rfl⟩ | ⟨m, rfl⟩ | ⟨n, rfl⟩ | ⟨m, rfl⟩
+      · exact ⟨_, rfl⟩
+      · exact ⟨_, rfl⟩
+      · exact ⟨_, rfl⟩
+      · exact ⟨_, rfl⟩
+      · exact ⟨_, rfl⟩) sn rest h
+
 end Flapjack.CakeParser
