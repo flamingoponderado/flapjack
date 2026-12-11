@@ -137,3 +137,11 @@ val _ = emit "peg_eval_NIL_NT_typed" "peg_eval_NIL_NT";
 val _ = emit "not_nullable_input_CONS_typed" "not_nullable_input_CONS";
 val _ = emit "not_nullable_seql_input_CONS_typed" "not_nullable_seql_input_CONS";
 val _ = emit "not_peg0_peg_eval_NIL_NONE_typed" "not_peg0_peg_eval_NIL_NONE";
+val _ = show_term "ptree_head_eq_tok0_typed"
+  (Parse.Term `!(tk :'a) (pt :('a, 'b, 'c) parsetree).
+     (ptree_head pt = (TOK (tk:'a) :('a,'b) symbol)) <=>
+     (?l :'c. pt = Lf ((TOK tk :('a,'b) symbol), l))`);
+val _ = emit "ptree_loc_left_insert1_typed" "ptree_loc_left_insert1";
+val _ = emit "ptree_loc_left_insert2_typed" "ptree_loc_left_insert2";
+val _ = emit "ptree_loc_left_insert_typed" "ptree_loc_left_insert";
+val _ = emit "left_insert_mk_linfix_typed" "left_insert_mk_linfix";

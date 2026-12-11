@@ -8,6 +8,7 @@ public import Flapjack.Misc.Peg
 public import Flapjack.Misc.PegLaws
 public import Flapjack.CakeParser.ParseTree
 public import Flapjack.CakeParser.PegCml
+public import Flapjack.CakeParser.PegActions
 public import Flapjack.CakeParser.CmlGrammar
 public import Flapjack.Misc.GrammarTheory
 
@@ -17,7 +18,9 @@ public import Flapjack.Misc.GrammarTheory
 `cakeml/compiler/parsing/proofs/pegCompleteScript.sml`.
 
 Ported here: the pair/list helpers that need no PEG machinery, the
-`peg_eval_tok` family and the `ptree_head` token law. The remaining `seql`,
+`peg_eval_tok` family, the `ptree_head` token law, the left-insertion location
+laws (`ptree_loc_left_insert1`, `ptree_loc_left_insert2`,
+`ptree_loc_left_insert`) and `left_insert_mk_linfix`. The remaining `seql`,
 `tokSymP`, `*_input_monotone` and `completeness` statements still wait on their
 prerequisites. -/
 namespace Flapjack.CakeParser
@@ -410,6 +413,372 @@ theorem leftmost_foldl :
     rw [ih (ParseTree.mkNode (.inl Nonterminal.nDType) [acc, a])]
     simp [leftmost_mkNode_DType]
 
+/-! ## Location laws for the left-insertion helpers
+
+The original `ptree_loc_left_insert1`, `ptree_loc_left_insert2`,
+`ptree_loc_left_insert` and `left_insert_mk_linfix` rebuild a left-recursive
+spine and track the merged source span. HOL proves them by recursion over the
+generic `(α, β, locs) parsetree`; here the carrier is the CakeML instantiation
+`ParseTree`, whose `valid_locs` invariant is `ParseTree.validLocs`. The private
+helpers below unfold `leftInsert1`/`leftInsert2`/`leftInsert` on the concrete
+child-list shapes that the recursion distinguishes. -/
+
+/-- The span of a one-element child list. -/
+theorem listLocation_single (x : ParseTree) :
+    ParseTree.listLocation [x] = x.location := by
+  cases x with
+  | leaf s l => rfl
+  | node r l c => rfl
+
+/-- A two-or-more-element child list starts at its head's span and continues at
+    the tail's span. -/
+theorem listLocation_cons_cons (a b : ParseTree) (rest : List ParseTree) :
+    ParseTree.listLocation (a :: b :: rest) =
+      mergeLocs a.location (ParseTree.listLocation (b :: rest)) := by
+  cases rest with
+  | nil =>
+    simp only [ParseTree.listLocation, ParseTree.location]
+    rw [mergeLocsLR]
+    rfl
+  | cons c cs =>
+    simp only [ParseTree.listLocation, ParseTree.location, List.getLast?_cons_cons]
+    rw [mergeLocsLR]
+    rfl
+
+/-- A non-empty child list starts at its head's span. -/
+theorem leftLoc_listLocation_cons (a : ParseTree) (rest : List ParseTree) :
+    leftLoc (ParseTree.listLocation (a :: rest)) = leftLoc a.location := by
+  cases rest with
+  | nil => rw [listLocation_single]
+  | cons b bs =>
+    simp only [ParseTree.listLocation]
+    rfl
+
+/-- A rebuilt node's span over a single child is that child's span. -/
+theorem location_mkNode_single (n : Rule) (a : ParseTree) :
+    (ParseTree.mkNode n [a]).location = a.location := by
+  rw [ParseTree.mkNode]
+  exact listLocation_single a
+
+/-- A rebuilt node's span over two or more children. -/
+theorem location_mkNode_cons_cons (n : Rule) (a b : ParseTree) (rest : List ParseTree) :
+    (ParseTree.mkNode n (a :: b :: rest)).location =
+      mergeLocs a.location (ParseTree.listLocation (b :: rest)) := by
+  rw [ParseTree.mkNode]
+  exact listLocation_cons_cons a b rest
+
+/-- Merging keeps only the first span's left end. -/
+theorem mergeLocs_fst (a b c : Locs) : mergeLocs (mergeLocs a b) c = mergeLocs a c := by
+  cases a with
+  | locs a1 a2 =>
+    cases b with
+    | locs b1 b2 =>
+      cases c with
+      | locs c1 c2 => rfl
+
+/-- Merging keeps only the last span's right end. -/
+theorem mergeLocs_snd (a b c : Locs) : mergeLocs a (mergeLocs b c) = mergeLocs a c := by
+  cases a with
+  | locs a1 a2 =>
+    cases b with
+    | locs b1 b2 =>
+      cases c with
+      | locs c1 c2 => rfl
+
+theorem leftInsert1_node_nil (subpt : ParseTree) (n : Rule) (loc : Locs) :
+    leftInsert1 subpt (.node n loc []) = .node n (mergeLocs subpt.location loc) [subpt] := by
+  simp [leftInsert1]
+
+theorem leftInsert1_node_single (subpt x : ParseTree) (n : Rule) (loc : Locs) :
+    leftInsert1 subpt (.node n loc [x]) =
+      ParseTree.mkNode n [ParseTree.mkNode n [subpt], x] := by
+  simp [leftInsert1]
+
+theorem leftInsert1_node_cons (subpt x y : ParseTree) (ys : List ParseTree)
+    (n : Rule) (loc : Locs) :
+    leftInsert1 subpt (.node n loc (x :: y :: ys)) =
+      ParseTree.mkNode n (leftInsert1 subpt x :: y :: ys) := by
+  simp [leftInsert1]
+
+/-- Left insertion never changes the left endpoint of the rebuilt spine. -/
+theorem leftLoc_leftInsert1_location (subpt : ParseTree) (pt : ParseTree) :
+    leftLoc (leftInsert1 subpt pt).location = leftLoc subpt.location := by
+  refine ParseTree.rec (motive_1 := fun pt =>
+      leftLoc (leftInsert1 subpt pt).location = leftLoc subpt.location)
+    (motive_2 := fun pts => ∀ x ∈ pts,
+      leftLoc (leftInsert1 subpt x).location = leftLoc subpt.location) ?_ ?_ ?_ ?_ pt
+  · intro s l
+    rfl
+  · intro n loc subs ih
+    cases subs with
+    | nil =>
+      rw [leftInsert1_node_nil]
+      rfl
+    | cons x xs =>
+      cases xs with
+      | nil =>
+        rw [leftInsert1_node_single, location_mkNode_cons_cons,
+          leftLoc_mergeLocs, location_mkNode_single]
+      | cons y ys =>
+        rw [leftInsert1_node_cons, location_mkNode_cons_cons,
+          leftLoc_mergeLocs]
+        exact ih x (by simp)
+  · intro x hx
+    cases hx
+  · intro head tail ihhead ihtail x hx
+    rcases List.mem_cons.mp hx with rfl | hx
+    · exact ihhead
+    · exact ihtail x hx
+
+/-- Original `ptree_loc_left_insert1` (`pegCompleteScript.sml:355`): inserting
+    a tree at the leftmost position of an `nEapp` spine merges the inserted
+    tree's span with the spine's span. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "ptree_loc_left_insert1"]
+theorem location_leftInsert1 (subpt : ParseTree) (pt : ParseTree)
+    (hv : ParseTree.validLocs pt) :
+    (leftInsert1 subpt pt).location = mergeLocs subpt.location pt.location := by
+  refine ParseTree.rec (motive_1 := fun pt => ParseTree.validLocs pt →
+      (leftInsert1 subpt pt).location = mergeLocs subpt.location pt.location)
+    (motive_2 := fun pts => ∀ x ∈ pts, ParseTree.validLocs x →
+      (leftInsert1 subpt x).location = mergeLocs subpt.location x.location) ?_ ?_ ?_ ?_ pt hv
+  · intro s l _
+    rfl
+  · intro n loc subs ih hv
+    rw [ParseTree.validLocs.eq_def] at hv
+    obtain ⟨hloc, hchildren⟩ := hv
+    cases subs with
+    | nil =>
+      rw [leftInsert1_node_nil]
+      subst hloc
+      rfl
+    | cons x xs =>
+      cases xs with
+      | nil =>
+        rw [leftInsert1_node_single]
+        subst hloc
+        rw [location_mkNode_cons_cons, location_mkNode_single, listLocation_single,
+          ParseTree.location]
+      | cons y ys =>
+        rw [leftInsert1_node_cons]
+        subst hloc
+        rw [location_mkNode_cons_cons]
+        rw [ih x (by simp) (hchildren x (by simp))]
+        rw [ParseTree.location, mergeLocs_fst, listLocation_cons_cons, mergeLocs_snd]
+  · intro x hx
+    cases hx
+  · intro head tail ihhead ihtail x hx
+    rcases List.mem_cons.mp hx with rfl | hx
+    · exact ihhead
+    · exact ihtail x hx
+
+theorem leftInsert2_node_nil (subpt : ParseTree) (n : Rule) (loc : Locs) :
+    leftInsert2 subpt (.node n loc []) = .node n (mergeLocs subpt.location loc) [subpt] := by
+  simp [leftInsert2]
+
+theorem leftInsert2_node_tyop (subpt tyop : ParseTree) (n k : Rule) (loc l : Locs) :
+    leftInsert2 subpt (.node n loc [.node k l [tyop]]) =
+      ParseTree.mkNode n [ParseTree.mkNode n [subpt], tyop] := by
+  simp [leftInsert2]
+
+theorem leftInsert2_node_single_leaf (subpt : ParseTree) (n : Rule) (loc : Locs)
+    (s : Rule ⊕ Token) (l : Locs) :
+    leftInsert2 subpt (.node n loc [.leaf s l]) =
+      ParseTree.mkNode n [leftInsert2 subpt (.leaf s l)] := by
+  simp [leftInsert2]
+
+theorem leftInsert2_node_single_node_nil (subpt : ParseTree) (n k : Rule)
+    (loc l : Locs) :
+    leftInsert2 subpt (.node n loc [.node k l []]) =
+      ParseTree.mkNode n [leftInsert2 subpt (.node k l [])] := by
+  simp [leftInsert2]
+
+theorem leftInsert2_node_single_node_cons (subpt : ParseTree) (n k : Rule)
+    (loc l : Locs) (a b : ParseTree) (rest : List ParseTree) :
+    leftInsert2 subpt (.node n loc [.node k l (a :: b :: rest)]) =
+      ParseTree.mkNode n [leftInsert2 subpt (.node k l (a :: b :: rest))] := by
+  simp [leftInsert2]
+
+theorem leftInsert2_node_cons_cons (subpt x y : ParseTree) (ys : List ParseTree)
+    (n : Rule) (loc : Locs) :
+    leftInsert2 subpt (.node n loc (x :: y :: ys)) =
+      ParseTree.mkNode n (leftInsert2 subpt x :: y :: ys) := by
+  simp [leftInsert2]
+
+/-- Original `ptree_loc_left_insert2` (`pegCompleteScript.sml:472`): inserting
+    a tree at the leftmost position of an `nDType` spine merges the inserted
+    tree's span with the spine's span. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "ptree_loc_left_insert2"]
+theorem location_leftInsert2 (bpt : ParseTree) (dpt : ParseTree)
+    (hv : ParseTree.validLocs dpt) :
+    (leftInsert2 bpt dpt).location = mergeLocs bpt.location dpt.location := by
+  refine ParseTree.rec (motive_1 := fun pt => ParseTree.validLocs pt →
+      (leftInsert2 bpt pt).location = mergeLocs bpt.location pt.location)
+    (motive_2 := fun pts => ∀ x ∈ pts, ParseTree.validLocs x →
+      (leftInsert2 bpt x).location = mergeLocs bpt.location x.location) ?_ ?_ ?_ ?_ dpt hv
+  · intro s l _
+    rfl
+  · intro n loc subs ih hv
+    rw [ParseTree.validLocs.eq_def] at hv
+    obtain ⟨hloc, hchildren⟩ := hv
+    cases subs with
+    | nil =>
+      rw [leftInsert2_node_nil]
+      subst hloc
+      simp only [ParseTree.location]
+    | cons x xs =>
+      cases xs with
+      | nil =>
+        cases x with
+        | leaf s l =>
+          rw [leftInsert2_node_single_leaf]
+          subst hloc
+          rw [location_mkNode_single,
+            ih (.leaf s l) (by simp) (hchildren (.leaf s l) (by simp)),
+            listLocation_single]
+          simp only [ParseTree.location]
+        | node k l subs2 =>
+          cases subs2 with
+          | nil =>
+            rw [leftInsert2_node_single_node_nil]
+            subst hloc
+            rw [location_mkNode_single,
+              ih (.node k l []) (by simp) (hchildren (.node k l []) (by simp)),
+              listLocation_single]
+            simp only [ParseTree.location]
+          | cons tyop rest =>
+            cases rest with
+            | nil =>
+              rw [leftInsert2_node_tyop]
+              subst hloc
+              rw [location_mkNode_cons_cons, location_mkNode_single,
+                listLocation_single]
+              have hinner := hchildren (.node k l [tyop]) (by simp)
+              rw [ParseTree.validLocs.eq_def] at hinner
+              obtain ⟨hl, -⟩ := hinner
+              simp only [ParseTree.location, hl, listLocation_single]
+            | cons t2 rest2 =>
+              rw [leftInsert2_node_single_node_cons]
+              subst hloc
+              rw [location_mkNode_single,
+                ih (.node k l (tyop :: t2 :: rest2)) (by simp)
+                  (hchildren (.node k l (tyop :: t2 :: rest2)) (by simp)),
+                listLocation_single]
+              simp only [ParseTree.location]
+      | cons y ys =>
+        rw [leftInsert2_node_cons_cons]
+        subst hloc
+        rw [location_mkNode_cons_cons,
+          ih x (by simp) (hchildren x (by simp)), mergeLocs_fst]
+        simp only [ParseTree.location]
+        rw [listLocation_cons_cons, mergeLocs_snd]
+  · intro x hx
+    cases hx
+  · intro head tail ihhead ihtail x hx
+    rcases List.mem_cons.mp hx with rfl | hx
+    · exact ihhead
+    · exact ihtail x hx
+
+theorem leftInsert_node_eq_three (n : Rule) (loc : Locs) (sep c p' s' c' : ParseTree) :
+    leftInsert (.node n loc [p', s', c']) n sep c =
+      ParseTree.mkNode n [leftInsert p' n sep c, s', c'] := by
+  rw [leftInsert.eq_def]
+  simp only [if_neg (show ¬ (n ≠ n) from fun h => h rfl)]
+
+/-- Original `ptree_loc_left_insert` (`pegCompleteScript.sml:601`): inserting a
+    tree at the leftmost position of a left-associative spine merges the
+    inserted tree's span (the last argument) with the spine's span. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "ptree_loc_left_insert"]
+theorem location_leftInsert (bpt : ParseTree) (n : Rule) (sep c : ParseTree)
+    (hv : ParseTree.validLocs bpt) :
+    (leftInsert bpt n sep c).location = mergeLocs c.location bpt.location := by
+  refine ParseTree.rec (motive_1 := fun pt => ParseTree.validLocs pt →
+      (leftInsert pt n sep c).location = mergeLocs c.location pt.location)
+    (motive_2 := fun pts => ∀ x ∈ pts, ParseTree.validLocs x →
+      (leftInsert x n sep c).location = mergeLocs c.location x.location) ?_ ?_ ?_ ?_ bpt hv
+  · intro s l _
+    rfl
+  · intro m loc subs ih hv
+    rw [ParseTree.validLocs.eq_def] at hv
+    obtain ⟨hloc, hchildren⟩ := hv
+    by_cases hmn : m = n
+    · subst hmn
+      cases subs with
+      | nil =>
+        rw [leftInsert.eq_def]
+        simp only [if_neg (show ¬ (m ≠ m) from fun h => h rfl)]
+        subst hloc
+        simp only [ParseTree.location]
+      | cons a as =>
+        cases as with
+        | nil =>
+          rw [leftInsert.eq_def]
+          simp only [if_neg (show ¬ (m ≠ m) from fun h => h rfl)]
+          subst hloc
+          simp only [ParseTree.location, ParseTree.mkNode, listLocation_cons_cons,
+            listLocation_single, mergeLocs_snd]
+        | cons b bs =>
+          cases bs with
+          | nil =>
+            rw [leftInsert.eq_def]
+            simp only [if_neg (show ¬ (m ≠ m) from fun h => h rfl)]
+            subst hloc
+            simp only [ParseTree.location]
+          | cons d ds =>
+            cases ds with
+            | nil =>
+              rw [leftInsert.eq_def]
+              simp only [if_neg (show ¬ (m ≠ m) from fun h => h rfl)]
+              subst hloc
+              rw [location_mkNode_cons_cons,
+                ih a (by simp) (hchildren a (by simp)), mergeLocs_fst]
+              simp only [ParseTree.location, listLocation_cons_cons, mergeLocs_snd]
+            | cons e es =>
+              rw [leftInsert.eq_def]
+              simp only [if_neg (show ¬ (m ≠ m) from fun h => h rfl)]
+              subst hloc
+              simp only [ParseTree.location]
+    · rw [leftInsert.eq_def]
+      simp only [if_pos hmn]
+      subst hloc
+      simp only [ParseTree.location]
+  · intro x hx
+    cases hx
+  · intro head tail ihhead ihtail x hx
+    rcases List.mem_cons.mp hx with rfl | hx
+    · exact ihhead
+    · exact ihtail x hx
+
+/-- Original `left_insert_mk_linfix` (`pegCompleteScript.sml:665`): left
+    insertion distributes over the left-associative `mk_linfix` spine.
+    `PegActions.mkLinfix` is the CakeML instance of HOL's generic `mk_linfix`. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "left_insert_mk_linfix"]
+theorem leftInsert_mkLinfix (c : ParseTree) (s : ParseTree) (arg : List ParseTree)
+    (acc : ParseTree) (N : Rule) :
+    leftInsert (PegActions.mkLinfix N acc arg) N s c =
+      PegActions.mkLinfix N (leftInsert acc N s c) arg := by
+  have key : ∀ (m : Nat), ∀ (arg : List ParseTree), arg.length = m →
+      ∀ acc : ParseTree,
+        leftInsert (PegActions.mkLinfix N acc arg) N s c =
+          PegActions.mkLinfix N (leftInsert acc N s c) arg := by
+    intro m
+    induction m using Nat.strong_induction_on with
+    | _ m ih =>
+      intro arg hlen acc
+      cases arg with
+      | nil => rfl
+      | cons op rest =>
+        cases rest with
+        | nil => rfl
+        | cons value rest' =>
+          have hlt : rest'.length < m := by
+            simp at hlen ⊢
+            omega
+          simp only [PegActions.mkLinfix]
+          rw [ih rest'.length hlt rest' rfl
+            (ParseTree.mkNode N [acc, op, value])]
+          rw [ParseTree.mkNode, leftInsert_node_eq_three]
+  exact key arg.length arg rfl acc
+
 /-! The `tok` evaluation laws (`pegCompleteScript.sml:146-157`).  HOL writes the
     rejecting test as `¬P tk` for a `bool`-valued `P`; Lean states it as
     `P tk = false`, the same rendering as `peg_eval_tok_NONE` in
@@ -473,9 +842,10 @@ theorem peg_eval_tok_NIL {α β γ ε : Type} (G : Peg α β γ ε) (P : α → 
   · intro hr
     exact Or.inr (Or.inr ⟨rfl, hr⟩)
 
-/-- HOL `ptree_head_eq_tok0` (`pegCompleteScript.sml:192`), local in the
-    original and therefore untagged: a parse tree's head is the token `tk`
-    exactly when the tree is the leaf carrying it. -/
+/-- Original `ptree_head_eq_tok0` (`pegCompleteScript.sml:192`), local in the
+    original: a parse tree's head is the token `tk` exactly when the tree is the
+    leaf carrying it. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "ptree_head_eq_tok0"]
 theorem ptree_head_eq_tok0 {α β γ : Type} (tk : α)
     (pt : Flapjack.Misc.Grammar.ParseTree α β γ) :
     Flapjack.Misc.Grammar.treeHead pt = .tok tk ↔

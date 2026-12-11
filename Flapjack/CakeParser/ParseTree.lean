@@ -44,5 +44,17 @@ def listLocation : List ParseTree → Locs
 def mkNode (rule : Rule) (children : List ParseTree) : ParseTree :=
   .node rule (listLocation children) children
 
+/-- HOL's `valid_locs` (`grammarScript.sml:135`) instantiated at the CakeML
+    parse-tree carrier: every node span is the span of its children. -/
+def validLocs : ParseTree → Prop
+  | .leaf _ _ => True
+  | .node _ loc children =>
+    loc = listLocation children ∧ ∀ child, child ∈ children → validLocs child
+termination_by tree => sizeOf tree
+decreasing_by
+  have h := List.sizeOf_lt_of_mem ‹_ ∈ _›
+  simp_wf
+  omega
+
 end ParseTree
 end Flapjack.CakeParser

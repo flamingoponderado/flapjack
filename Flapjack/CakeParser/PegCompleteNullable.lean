@@ -6,7 +6,8 @@ public import Flapjack.CakeParser.PegSoundMain
 @[expose] public section
 
 /-! The nullable-input results of the pinned original
-`cakeml/compiler/parsing/proofs/pegCompleteScript.sml:271-298`.
+`cakeml/compiler/parsing/proofs/pegCompleteScript.sml:271-298`, and
+`not_peg0_peg_eval_NIL_NONE` (`:305`).
 
 They live in their own module because `PegSoundMain` (through `PegEbaseParen`)
 already imports `PegComplete`, so they cannot be stated beside the helpers in
@@ -89,5 +90,23 @@ theorem notNullableSeqlInputCons (eo : Option (Locs × MlString))
     simpa using hx
   subst hiEq
   exact ⟨ht, l, t, hi0, by omega⟩
+
+/-- Original `not_peg0_peg_eval_NIL_NONE` (`pegCompleteScript.sml:305`): a
+non-nullable expression reachable in a well-formed grammar cannot succeed on
+empty input, so it must fail. HOL's free variables are bound in the typed
+capture's order `sym, G`; the `[Nonempty γ]` instance renders HOL's always
+inhabited result type, which the reviewed `Gexprs` applies through `holFrange`. -/
+@[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "not_peg0_peg_eval_NIL_NONE"
+  (total_function_inhabitants := [γ])]
+theorem notPeg0PegEvalNilNone {α β γ ε : Type} [Nonempty γ] (sym : PegSym α β γ ε)
+    (G : Peg α β γ ε) (h : ¬ Peg0 G sym ∧ sym ∈ Gexprs G ∧ wfG G) :
+    ∃ fl fe, PegEval G ([], sym) (.failure fl fe) := by
+  obtain ⟨h0, hmem, hwf⟩ := h
+  obtain ⟨r, hr⟩ := peg_eval_total G hwf [] sym hmem
+  cases r with
+  | success i c eo =>
+    have hlt := not_peg0_LENGTH_decreases G sym [] i c eo h0 hr
+    simp at hlt
+  | failure fl fe => exact ⟨fl, fe, hr⟩
 
 end Flapjack.CakeParser

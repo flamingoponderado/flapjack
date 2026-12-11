@@ -13775,6 +13775,9 @@ run_probe peg_complete_typed_probeScript.sml peg_complete_typed_probe.out \
   rfirstSet_nonempty_fringe_typed \
   peg_eval_NIL_NT_typed not_nullable_input_CONS_typed not_nullable_seql_input_CONS_typed \
   not_peg0_peg_eval_NIL_NONE_typed \
+  ptree_head_eq_tok0_typed ptree_loc_left_insert1_typed \
+  ptree_loc_left_insert2_typed ptree_loc_left_insert_typed \
+  left_insert_mk_linfix_typed \
   "$cake_dir/compiler/parsing/proofs/pegCompleteScript.sml" \
   "$cake_dir/compiler/parsing/proofs"
 
