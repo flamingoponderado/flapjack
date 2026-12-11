@@ -13837,6 +13837,7 @@ run_probe ntproperties_typed_probeScript.sml ntproperties_typed_probe.out \
   derives_preserves_leading_toks_typed firstSet_TOK_typed firstSet_NT_typed \
   nullable_by_singletons_typed firstSet_CONS_I_typed firstSet_singleton_typed \
   nts_derive_def_typed firstSetML_def_typed firstSetML_firstSet_typed firstSetML_nullable_prefix_typed firstSetML_CONS_I_typed \
+  distinct_nts_derive_firstSetML_typed \
   "$hol_dir/examples/formal-languages/context-free/NTpropertiesScript.sml" \
   "$hol_dir/examples/formal-languages/context-free"
 

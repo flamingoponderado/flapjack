@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Misc.GrammarTheory
+public import Flapjack.Misc.ListEl
 
 @[expose] public section
 
@@ -798,5 +799,72 @@ theorem firstSetML_CONS_I {α β : Type} (tk : α) (G : Grammar α β) (sn : Set
           simp at hx
     · rw [dif_neg hdom] at hx ⊢
       simp at hx
+
+/-- Original `distinct_nts_derive_firstSetML` (`NTpropertiesScript.sml:438`):
+    a chain of distinct nonterminals that derives the token puts the token in
+    the approximate first set of the chain's head, provided the already-seen
+    set is disjoint from the chain.  The chain is rendered as a `List β` of
+    `Sum.inl` keys (as `ntsDerive` is), `HD` as the reviewed `holHd` with its
+    `Nonempty β` instance, `ALL_DISTINCT` as `Nodup`, and HOL's
+    `set ns ∩ sn = ∅` as `∀ n ∈ ns, Sum.inl n ∉ sn`. -/
+@[hol "HOL/examples/formal-languages/context-free/NTpropertiesScript.sml"
+  "distinct_nts_derive_firstSetML" (total_function_inhabitants := [β])]
+theorem distinct_nts_derive_firstSetML {α β : Type} [Nonempty β] (G : Grammar α β)
+    (ns : List β) (tok : α) :
+    ∀ sn : Set (Sum β Nat),
+      ntsDerive G ns tok ∧ ns.Nodup ∧ (∀ n ∈ ns, Sum.inl n ∉ sn) →
+        tok ∈ firstSetML G sn [Symbol.nt (Sum.inl (holHd ns))] := by
+  induction ns with
+  | nil =>
+    intro sn h
+    obtain ⟨hder, _, _⟩ := h
+    simp only [ntsDerive] at hder
+  | cons N ns ih =>
+    intro sn h
+    obtain ⟨hder, hnodup, hdisj⟩ := h
+    have hN : Sum.inl N ∉ sn := hdisj N (by simp)
+    cases ns with
+    | nil =>
+      obtain ⟨hdom, p, s, ⟨prods, hlook, hmem⟩, hpnull⟩ := hder
+      have hmem' : hdom.choose (p ++ [Symbol.tok tok] ++ s) := by
+        have hs := hdom.choose_spec
+        exact (Option.some.inj (hs.symm.trans hlook)).symm ▸ hmem
+      simp only [holHd, firstSetML]
+      rw [dif_pos hdom, if_neg hN, Set.mem_union]
+      refine Or.inl ?_
+      rw [Set.mem_iUnion₂]
+      refine ⟨p ++ [Symbol.tok tok] ++ s, hmem', ?_⟩
+      have hbase : tok ∈ firstSetML G (insert (Sum.inl N) sn) (Symbol.tok tok :: s) := by
+        simp only [firstSetML, Set.mem_singleton_iff]
+      rw [List.append_assoc]
+      exact firstSetML_nullable_prefix tok G (insert (Sum.inl N) sn)
+        (Symbol.tok tok :: s) p ⟨hbase, hpnull⟩
+    | cons N2 NS =>
+      obtain ⟨hdom, p, s, ⟨prods, hlook, hmem⟩, hpnull, hderTail⟩ := hder
+      have hmem' : hdom.choose (p ++ [Symbol.nt (Sum.inl N2)] ++ s) := by
+        have hs := hdom.choose_spec
+        exact (Option.some.inj (hs.symm.trans hlook)).symm ▸ hmem
+      have hNnot : N ∉ N2 :: NS := (List.nodup_cons.mp hnodup).1
+      have hnodupTail : (N2 :: NS).Nodup := (List.nodup_cons.mp hnodup).2
+      have hdisjTail : ∀ n ∈ N2 :: NS, Sum.inl n ∉ insert (Sum.inl N) sn := by
+        intro n hn
+        rw [Set.mem_insert_iff]
+        rintro (h | h)
+        · exact hNnot (Sum.inl.inj h ▸ hn)
+        · exact hdisj n (List.mem_cons_of_mem N hn) h
+      simp only [holHd, firstSetML]
+      rw [dif_pos hdom, if_neg hN, Set.mem_union]
+      refine Or.inl ?_
+      rw [Set.mem_iUnion₂]
+      refine ⟨p ++ [Symbol.nt (Sum.inl N2)] ++ s, hmem', ?_⟩
+      have htail : tok ∈ firstSetML G (insert (Sum.inl N) sn)
+          [Symbol.nt (Sum.inl N2)] := by
+        simpa only [holHd] using ih (insert (Sum.inl N) sn) ⟨hderTail, hnodupTail, hdisjTail⟩
+      have hstep : tok ∈ firstSetML G (insert (Sum.inl N) sn)
+          (Symbol.nt (Sum.inl N2) :: s) :=
+        firstSetML_CONS_I tok G (insert (Sum.inl N) sn) (Symbol.nt (Sum.inl N2)) s htail
+      rw [List.append_assoc]
+      exact firstSetML_nullable_prefix tok G (insert (Sum.inl N) sn)
+        (Symbol.nt (Sum.inl N2) :: s) p ⟨hstep, hpnull⟩
 
 end Flapjack.Misc.Grammar
