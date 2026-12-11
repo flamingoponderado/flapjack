@@ -140,13 +140,17 @@ theorem maxDepthCallNONE {width : Nat} [NeZero width] {C F : Type}
     Flapjack infrastructure for `max_depth_Call_SOME`; no separate HOL original. -/
 theorem wordSemOptionMax_eq_optionMap2 (a b : Option Nat) :
     wordSemOptionMax a b = optionMap₂ max a b := by
-  rcases a with _ | a <;> rcases b with _ | b <;> rfl
+  rcases a with _ | a
+  all_goals rcases b with _ | b
+  all_goals rfl
 
 /-- HOL `OPTION_MAP2 $+` is `optionMap₂ (· + ·)` on `num option`.  Untagged
     Flapjack infrastructure for `max_depth_Call_SOME`; no separate HOL original. -/
 theorem wordSemOptionAdd_eq_optionMap2 (a b : Option Nat) :
     wordSemOptionAdd a b = optionMap₂ (· + ·) a b := by
-  rcases a with _ | a <;> rcases b with _ | b <;> rfl
+  rcases a with _ | a
+  all_goals rcases b with _ | b
+  all_goals rfl
 
 /-- The stack size of a cons.  Untagged Flapjack infrastructure for
     `max_depth_Call_SOME`; no separate HOL original. -/
@@ -310,7 +314,8 @@ theorem maxDepthCallSOME {width : Nat} [NeZero width] {C F : Type}
   rcases hl : sptLookup dest funs with _ | ⟨a, body⟩
   · simp only [fullCallGraph, hl, maxDepth]
     rw [optionMap2_none_right, optionMap2_none_right, optionMap2_none_right]
-    rcases s.stackMax with _ | m <;> simp [optionLe]
+    rcases s.stackMax with _ | m
+    all_goals simp [optionLe]
   simp only [fullCallGraph, hl, maxDepth]
   have hc := subspt_lookup_some hcode hl
   have hdef := evaluate_def_rebound (width := width) (C := C) (F := F)
