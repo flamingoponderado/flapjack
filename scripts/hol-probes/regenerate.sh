@@ -13541,7 +13541,7 @@ run_probe riscv_config_names_typed_probeScript.sml riscv_config_names_typed_prob
   "$cake_dir/compiler/backend/riscv/riscv_configScript.sml" "$cake_dir/compiler/backend/riscv"
 
 run_probe arm8_config_names_typed_probeScript.sml arm8_config_names_typed_probe.out \
-  arm8_names_def_typed \
+  arm8_names_def_typed arm8_backend_config_def_typed \
   "$cake_dir/compiler/backend/arm8/arm8_configScript.sml" "$cake_dir/compiler/backend/arm8"
 
 run_probe arm8_step_defs_typed_probeScript.sml arm8_step_defs_typed_probe.out \

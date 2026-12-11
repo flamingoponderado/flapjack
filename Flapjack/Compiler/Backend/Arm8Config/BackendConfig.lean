@@ -51,6 +51,7 @@ def arm8BackendConfigWith (sourceConf : SourceToFlat.Config) : Backend.Config wh
   exported := []
 
 /-- The ARMv8 backend configuration. -/
+@[hol "cakeml/compiler/backend/arm8/arm8_configScript.sml" "arm8_backend_config_def"]
 noncomputable def arm8BackendConfig : Backend.Config :=
   arm8BackendConfigWith Backend.primSrcConfig
 
