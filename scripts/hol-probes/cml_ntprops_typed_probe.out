@@ -41,3 +41,11 @@ NOTIN_firstSet_nE_typed=ValT ∉ firstSet cmlG ((NN nE :(token, MMLnonT) symbol)
 firstSet_nPTbase_typed=firstSet cmlG ((NN nPTbase :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = firstSet cmlG [(NN nTyOp :(token, MMLnonT) symbol)] ∪ {LparT} ∪ {TyvarT s | T}
 firstSet_nTbaseList_typed=firstSet cmlG ((NN nTbaseList :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = firstSet cmlG [(NN nPTbase :(token, MMLnonT) symbol)] ∪ firstSet cmlG rest
 firstSet_nTyVarList_typed=firstSet cmlG [(NN nTyVarList :(token, MMLnonT) symbol)] = {TyvarT s | T}
+firstSet_nPConApp_typed=firstSet cmlG ((NN nPConApp :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = firstSet cmlG [(NN nConstructorName :(token, MMLnonT) symbol)]
+firstSet_nPapp_typed=firstSet cmlG ((NN nPapp :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = firstSet cmlG [(NN nPbase :(token, MMLnonT) symbol)]
+firstSet_nPcons_typed=firstSet cmlG ((NN nPcons :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = firstSet cmlG [(NN nPbase :(token, MMLnonT) symbol)]
+firstSet_nPas_typed=firstSet cmlG ((NN nPas :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = firstSet cmlG [(NN nPbase :(token, MMLnonT) symbol)]
+firstSet_nPattern_typed=firstSet cmlG ((NN nPattern :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = firstSet cmlG [(NN nPbase :(token, MMLnonT) symbol)]
+firstSet_nPatternList_typed=firstSet cmlG ((NN nPatternList :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = firstSet cmlG [(NN nPattern :(token, MMLnonT) symbol)]
+firstSet_nPbaseList1_typed=firstSet cmlG ((NN nPbaseList1 :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = firstSet cmlG [(NN nPbase :(token, MMLnonT) symbol)]
+firstSet_nPEsfx_typed=firstSet cmlG ((NN nPEsfx :(token, MMLnonT) symbol)::(rest :(token, MMLnonT) symbol list)) = BarT INSERT HandleT INSERT firstSet cmlG rest

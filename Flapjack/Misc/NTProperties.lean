@@ -547,4 +547,33 @@ theorem firstSet_nt_chain_subset {α β : Type} (G : Grammar α β) {N M : Sum �
   · exact h
   · simp at htail
 
+/-- If every production of the non-nullable `N` has its first set inside that
+    of `M`, then so does the first set of `N` itself.  This generalises
+    `firstSet_nt_chain_subset` to productions headed by intermediate
+    nonterminals whose first sets are already known to sit inside `M`'s. -/
+theorem firstSet_nt_subset_of_prods {α β : Type} (G : Grammar α β) {N M : Sum β Nat}
+    (hne : ¬ nullable G [Symbol.nt N])
+    (hdom : ∃ prods, G.rules.lookup N = some prods)
+    (hsub : ∀ r, (∃ prods, G.rules.lookup N = some prods ∧ prods r) →
+      firstSet G r ⊆ firstSet G [Symbol.nt M]) :
+    firstSet G [Symbol.nt N] ⊆ firstSet G [Symbol.nt M] := by
+  intro tk ht
+  obtain ⟨prods, hlook⟩ := hdom
+  rw [firstSet_NT, if_pos ⟨prods, hlook⟩, if_neg hne, Set.union_empty] at ht
+  obtain ⟨r, hr, htk⟩ := Set.mem_iUnion₂.mp ht
+  rw [Set.mem_ofPred_eq] at hr
+  exact hsub r hr htk
+
+/-- A production's first set sits inside its own nonterminal's first set. -/
+theorem firstSet_mem_prod_subset {α β : Type} (G : Grammar α β) {N : Sum β Nat}
+    {r : List (Symbol α β)}
+    (h : ∃ prods, G.rules.lookup N = some prods ∧ prods r) :
+    firstSet G r ⊆ firstSet G [Symbol.nt N] := by
+  intro tk ht
+  obtain ⟨prods, hlook, hmem⟩ := h
+  rw [firstSet_NT, if_pos ⟨prods, hlook⟩, Set.mem_union]
+  exact Or.inl (Set.mem_iUnion₂.mpr ⟨r, by
+    rw [Set.mem_ofPred_eq]
+    exact ⟨prods, hlook, hmem⟩, ht⟩)
+
 end Flapjack.Misc.Grammar
