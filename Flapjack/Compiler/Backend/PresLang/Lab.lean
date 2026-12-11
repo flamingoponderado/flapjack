@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Compiler.Backend.PresLang.Asm
 public import Flapjack.Compiler.Backend.PresLang.Clos
+public import Flapjack.Compiler.Backend.PresLang.Data
 public import Flapjack.Compiler.Backend.LabLang
 public import Flapjack.Compiler.Backend.LabSem.State
 
@@ -93,13 +94,44 @@ def labLineToDisplay (names : Spt MlString) (l : Line width) : DisplayExpr :=
   line names l
 
 /-- HOL `ws_to_display_def` (`presLangScript.sml:1339`): each `(flag, word)`
-    pair as a two-element tuple.  Untagged for the module's `String`-versus-
-    `mlstring` reason. -/
+    pair as a two-element tuple.  The word payload is rendered through the
+    `CakeDisplayWord` instance and no named binder carries an `mlstring`, so the
+    qualifiers use the empty-list form plus `cake_display_word`;
+    `holMlStringWitness_wsToDisplay` proves the result byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "ws_to_display_def" 1339
+  (names_as_string := []) (names_as_string_boundary := []) (cake_display_word := [α])]
 def wsToDisplay [CakeDisplayWord α] : List (Bool × α) → List DisplayExpr
   | [] => []
   | (b, x) :: xs =>
-      .tuple [.string (if b then "True" else "False"), wordToDisplay x]
-        :: wsToDisplay xs
+      .tuple [Data.boolToDisplay b, wordToDisplay x] :: wsToDisplay xs
+
+/-- Byte-range witness for `wsToDisplay`: every pair's `True`/`False` literal
+    and word payload. -/
+theorem holMlStringWitness_wsToDisplay {α : Type u_1} [CakeDisplayWord α]
+    (ws : List (Bool × α)) : DisplayExprRanged (.list (wsToDisplay ws)) := by
+  induction ws with
+  | nil =>
+    simp only [wsToDisplay, DisplayExprRanged]
+    intro child hc
+    simp at hc
+  | cons hd tl ih =>
+    obtain ⟨b, x⟩ := hd
+    simp only [wsToDisplay, DisplayExprRanged]
+    intro d hd
+    rcases List.mem_cons.mp hd with rfl | hd
+    · simp only [DisplayExprRanged]
+      intro e he
+      rcases List.mem_cons.mp he with rfl | he
+      · exact Data.holMlStringWitness_boolToDisplay b
+      · rw [List.mem_singleton] at he
+        rw [he]
+        exact holMlStringWitness_wordToDisplay x
+    · simp only [DisplayExprRanged] at ih
+      exact ih d hd
+
+/-- The reviewed `CakeDisplayWord` instance used by `wsToDisplay`. -/
+theorem holCakeDisplayWordWitness_wsToDisplay {width : Nat} [NeZero width]
+    (v : BitVec width) : CakeDisplayWord.toNat v = BitVec.toNat v := rfl
 
 /-- HOL `lab_fun_to_display_def` (`presLangScript.sml:1289`): a section is the
 `List` of its resolved name followed by its rendered lines. -/

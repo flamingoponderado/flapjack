@@ -222,14 +222,22 @@ private def programs : Nat → Spt MlString → List DataLang.Prog → List Disp
 end
 
 /-- HOL `data_prog_to_display_def` (`presLangScript.sml:927`): the DataLang
-    program at the given display fuel.  Untagged for the module's
-    `String`-versus-`mlstring` reason. -/
+    program at the given display fuel.  Every payload comes from a printed
+    number, a live set, a resolved name or an ASCII literal, so the qualifier
+    uses empty lists and `holMlStringWitness_dataProgToDisplay` proves the tree
+    byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "data_prog_to_display_def" 927
+  (names_as_string := []) (names_as_string_boundary := [])]
 def dataProgToDisplay (fuel : Nat) (names : Spt MlString) (p : DataLang.Prog) : DisplayExpr :=
   program fuel names p
 
 /-- HOL `data_fun_to_display_def` (`presLangScript.sml:984`): a DataLang function
 is its `func` tag, its resolved name, its argument numbers and its body at the
-original one-billion-step display fuel. -/
+original one-billion-step display fuel.  Same empty-list qualifier form as
+`dataProgToDisplay`; `holMlStringWitness_dataFunToDisplay` proves it
+byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "data_fun_to_display_def" 984
+  (names_as_string := []) (names_as_string_boundary := [])]
 def dataFunToDisplay (names : Spt MlString) (f : Nat × Nat × DataLang.Prog) : DisplayExpr :=
   .tuple [.string "func", .string (Clos.attachName names (some f.1)),
     nums (List.range f.2.1), program 1000000000 names f.2.2]
@@ -324,5 +332,227 @@ theorem holMlStringWitness_separateLines (name : String) (xs : List DisplayExpr)
   · rw [h]
     simpa [DisplayExprRanged] using hname
   · exact hxs child h
+
+/-- Byte-range of a printed number. -/
+private theorem number_ranged (n : Nat) : DisplayExprRanged (number n) := by
+  simpa [numToDisplay] using holMlStringWitness_numToDisplay n
+
+/-- Byte-range of a tuple of printed numbers. -/
+private theorem nums_ranged (ns : List Nat) : DisplayExprRanged (nums ns) := by
+  simp only [nums, DisplayExprRanged]
+  intro d hd
+  obtain ⟨n, -, rfl⟩ := List.mem_map.mp hd
+  exact number_ranged n
+
+/-- Byte-range of an optional display value. -/
+private theorem optional_ranged {α : Type} (f : α → DisplayExpr)
+    (hf : ∀ x, DisplayExprRanged (f x)) (o : Option α) :
+    DisplayExprRanged (optional f o) := by
+  cases o with
+  | none =>
+    simp only [optional, DisplayExprRanged]
+    decide
+  | some x =>
+    simp only [optional, item, DisplayExprRanged]
+    exact ⟨by decide, by
+      intro d hd
+      rw [List.mem_singleton] at hd
+      rw [hd]
+      exact hf x⟩
+
+/-- Byte-range of a call's return tuple. -/
+private theorem returns_ranged (r : List Nat × NumSet) :
+    DisplayExprRanged (returns r) := by
+  obtain ⟨ns, live⟩ := r
+  simp only [returns, DisplayExprRanged]
+  intro d hd
+  rcases List.mem_cons.mp hd with rfl | hd
+  · exact nums_ranged ns
+  · rw [List.mem_singleton] at hd
+    rw [hd]
+    exact holMlStringWitness_numSetToDisplay live
+
+/-- Byte-range of a force's return tuple. -/
+private theorem forceReturn_ranged (r : Nat × NumSet) :
+    DisplayExprRanged (forceReturn r) := by
+  obtain ⟨n, live⟩ := r
+  simp only [forceReturn, DisplayExprRanged]
+  intro d hd
+  rcases List.mem_cons.mp hd with rfl | hd
+  · exact number_ranged n
+  · rw [List.mem_singleton] at hd
+    rw [hd]
+    exact holMlStringWitness_numSetToDisplay live
+
+/-- Byte-range of the fuel-driven program display: every payload is printed
+    from a number, a live set, a resolved name or an ASCII literal. -/
+private theorem program_ranged (fuel : Nat) :
+    (∀ (names : Spt MlString) (p : DataLang.Prog), DisplayExprRanged (program fuel names p)) ∧
+    (∀ (names : Spt MlString) (ps : List DataLang.Prog) (d : DisplayExpr),
+      d ∈ programs fuel names ps → DisplayExprRanged d) := by
+  induction fuel with
+  | zero =>
+    refine ⟨?_, ?_⟩
+    · intro names p
+      simp only [program, DisplayExprRanged]
+      decide
+    · intro names ps d hd
+      simp only [programs] at hd
+      simp at hd
+  | succ k ih =>
+    obtain ⟨ihP, ihPs⟩ := ih
+    refine ⟨?_, ?_⟩
+    · intro names p
+      cases p with
+      | skip =>
+        simp only [program, DisplayExprRanged]
+        decide
+      | move x y =>
+        simp only [program, DisplayExprRanged]
+        intro d hd
+        rcases List.mem_cons.mp hd with rfl | hd
+        · exact number_ranged x
+        · rcases List.mem_cons.mp hd with rfl | hd
+          · simp only [DisplayExprRanged]
+            decide
+          · rw [List.mem_singleton] at hd
+            rw [hd]
+            exact number_ranged y
+      | call r dest args handler =>
+        simp only [program, item, DisplayExprRanged]
+        refine ⟨by decide, ?_⟩
+        intro d hd
+        rcases List.mem_cons.mp hd with rfl | hd
+        · exact optional_ranged returns returns_ranged r
+        · rcases List.mem_cons.mp hd with rfl | hd
+          · simp only [DisplayExprRanged]
+            exact Clos.holMlStringWitness_attachName names dest
+          · rcases List.mem_cons.mp hd with rfl | hd
+            · exact nums_ranged args
+            · rw [List.mem_singleton] at hd
+              rw [hd]
+              cases handler with
+              | none =>
+                simp only [DisplayExprRanged]
+                decide
+              | some p =>
+                obtain ⟨v, body⟩ := p
+                simp only [DisplayExprRanged]
+                refine ⟨by decide, ?_⟩
+                intro d hd
+                rw [List.mem_singleton] at hd
+                rw [hd]
+                simp only [DisplayExprRanged]
+                intro d hd
+                rcases List.mem_cons.mp hd with rfl | hd
+                · exact number_ranged v
+                · rw [List.mem_singleton] at hd
+                  rw [hd]
+                  exact ihP names body
+      | force ret loc src =>
+        simp only [program, item, DisplayExprRanged]
+        refine ⟨by decide, ?_⟩
+        intro d hd
+        rcases List.mem_cons.mp hd with rfl | hd
+        · exact optional_ranged forceReturn forceReturn_ranged ret
+        · rcases List.mem_cons.mp hd with rfl | hd
+          · exact number_ranged loc
+          · rw [List.mem_singleton] at hd
+            rw [hd]
+            exact number_ranged src
+      | assign n op args live =>
+        simp only [program, DisplayExprRanged]
+        intro d hd
+        rcases List.mem_cons.mp hd with rfl | hd
+        · exact number_ranged n
+        · rcases List.mem_cons.mp hd with rfl | hd
+          · simp only [DisplayExprRanged]
+            decide
+          · rcases List.mem_cons.mp hd with rfl | hd
+            · exact Clos.holMlStringWitness_closOpToDisplay names op
+            · rcases List.mem_cons.mp hd with rfl | hd
+              · exact nums_ranged args
+              · rw [List.mem_singleton] at hd
+                rw [hd]
+                exact optional_ranged numSetToDisplay
+                  (fun l => holMlStringWitness_numSetToDisplay l) live
+      | seq a b =>
+        simp only [program, DisplayExprRanged]
+        intro d hd
+        rcases List.mem_cons.mp hd with rfl | hd
+        · simp only [DisplayExprRanged]
+          decide
+        · exact ihPs names (seqs a (seqs b [])) d hd
+      | ifThenElse n a b =>
+        simp only [program, item, DisplayExprRanged]
+        refine ⟨by decide, ?_⟩
+        intro d hd
+        rcases List.mem_cons.mp hd with rfl | hd
+        · exact number_ranged n
+        · rcases List.mem_cons.mp hd with rfl | hd
+          · exact ihP names a
+          · rw [List.mem_singleton] at hd
+            rw [hd]
+            exact ihP names b
+      | makeSpace n live =>
+        simp only [program, item, DisplayExprRanged]
+        refine ⟨by decide, ?_⟩
+        intro d hd
+        rcases List.mem_cons.mp hd with rfl | hd
+        · exact number_ranged n
+        · rw [List.mem_singleton] at hd
+          rw [hd]
+          exact holMlStringWitness_numSetToDisplay live
+      | raise n =>
+        simp only [program, item, DisplayExprRanged]
+        exact ⟨by decide, by
+          intro d hd
+          rw [List.mem_singleton] at hd
+          rw [hd]
+          exact number_ranged n⟩
+      | «return» ns =>
+        simp only [program, item, DisplayExprRanged]
+        exact ⟨by decide, by
+          intro d hd
+          rw [List.mem_singleton] at hd
+          rw [hd]
+          exact nums_ranged ns⟩
+      | tick =>
+        simp only [program, DisplayExprRanged]
+        decide
+    · intro names ps d hd
+      cases ps with
+      | nil =>
+        simp only [programs] at hd
+        simp at hd
+      | cons p rest =>
+        simp only [programs, List.mem_cons] at hd
+        rcases hd with rfl | hd
+        · exact ihP names p
+        · exact ihPs names rest d hd
+
+/-- Byte-range witness for `dataProgToDisplay`. -/
+theorem holMlStringWitness_dataProgToDisplay (fuel : Nat) (names : Spt MlString)
+    (p : DataLang.Prog) : DisplayExprRanged (dataProgToDisplay fuel names p) := by
+  simpa [dataProgToDisplay] using (program_ranged fuel).1 names p
+
+/-- Byte-range witness for `dataFunToDisplay`: the ASCII tag, the resolved
+    name, the argument numbers and the body display. -/
+theorem holMlStringWitness_dataFunToDisplay (names : Spt MlString)
+    (f : Nat × Nat × DataLang.Prog) : DisplayExprRanged (dataFunToDisplay names f) := by
+  obtain ⟨n, argc, body⟩ := f
+  simp only [dataFunToDisplay, DisplayExprRanged]
+  intro d hd
+  rcases List.mem_cons.mp hd with rfl | hd
+  · simp only [DisplayExprRanged]
+    decide
+  · rcases List.mem_cons.mp hd with rfl | hd
+    · simp only [DisplayExprRanged]
+      exact Clos.holMlStringWitness_attachName names (some n)
+    · rcases List.mem_cons.mp hd with rfl | hd
+      · exact nums_ranged (List.range argc)
+      · rw [List.mem_singleton] at hd
+        rw [hd]
+        exact (program_ranged 1000000000).1 names body
 
 end Flapjack.Compiler.Backend.PresLang.Data
