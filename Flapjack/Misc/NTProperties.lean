@@ -1084,4 +1084,36 @@ theorem firstSet_nts_derive {α β : Type} (tk : α) (G : Grammar α β) (N : Su
   obtain ⟨pt, rest, hhead, hvalid, hfringe⟩ := IN_firstSet tk G (Symbol.nt N) h
   exact firstSet_nts_derive_aux G tk pt rest N hhead hvalid hfringe
 
+/-- Original `firstSet_firstSetML` (`NTpropertiesScript.sml:543`): every token
+    in the first set is in the approximate first set. -/
+@[hol "HOL/examples/formal-languages/context-free/NTpropertiesScript.sml"
+  "firstSet_firstSetML"]
+theorem firstSet_firstSetML {α β : Type} (tk : α) (G : Grammar α β)
+    (sf : List (Symbol α β)) (h : tk ∈ firstSet G sf) : tk ∈ firstSetML G ∅ sf := by
+  rw [firstSet_singleton] at h
+  obtain ⟨p, e, s, hsf, hpnull, hfirst⟩ := h
+  rw [hsf, List.append_assoc]
+  have hstep : tk ∈ firstSetML G ∅ ([e] ++ s) := by
+    refine firstSetML_CONS_I tk G ∅ e s ?_
+    cases e with
+    | tok t =>
+      rw [firstSet_TOK G t []] at hfirst
+      rw [Set.mem_singleton_iff] at hfirst
+      rw [hfirst]
+      simp only [firstSetML, Set.mem_singleton_iff]
+    | nt N =>
+      obtain ⟨Ns, hnodup, hder, hhd⟩ := firstSet_nts_derive tk G N hfirst
+      have hmem := distinct_nts_derive_firstSetML G Ns tk ∅ ⟨hder, hnodup, by simp⟩
+      simpa [hhd] using hmem
+  exact firstSetML_nullable_prefix tk G ∅ ([e] ++ s) p ⟨hstep, hpnull⟩
+
+/-- Original `firstSetML_eqn` (`NTpropertiesScript.sml:555`): the approximation
+    started from the empty seen set is the first set itself. -/
+@[hol "HOL/examples/formal-languages/context-free/NTpropertiesScript.sml" "firstSetML_eqn"]
+theorem firstSetML_eqn {α β : Type} (G : Grammar α β) (sf : List (Symbol α β)) :
+    firstSet G sf = firstSetML G ∅ sf := by
+  ext tk
+  exact ⟨fun h => firstSet_firstSetML tk G sf h,
+    fun h => firstSetML_firstSet G ∅ sf h⟩
+
 end Flapjack.Misc.Grammar
