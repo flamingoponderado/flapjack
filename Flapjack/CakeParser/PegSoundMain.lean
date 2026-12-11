@@ -5486,4 +5486,68 @@ private theorem pegSound_nEbase (i0 : List (Token × Locs))
       · exact hvalid2
     · simp_all [Flapjack.Misc.Grammar.realFringe]
 
+/-- Repetition soundness: every element of a successful `rpt (pnt n)` parse is
+    a valid `n` subtree, the input only shrinks, and the fringes concatenate.
+    This is HOL's `peg_eval_list` induction (`pegSoundScript.sml:1355`), carried
+    here by strong induction on the input length because Lean's `PegEvalList`
+    is mutually inductive with `PegEval` and so admits no `induction` principle.
+    It is the shared prerequisite of the `rpt` cases `nPapp`, `nEapp` and
+    `nDType`. -/
+private theorem pegSound_rpt {n outer : Nonterminal} {i0 : List (Token × Locs)}
+    (ihb : PegSoundBelow (mkNT outer) i0)
+    (hnotpeg0 : ¬ Peg0 cmlPEG (.nt (mkNT n) id)) :
+    ∀ (s : List (Token × Locs)) (css : List (List PT)) (s' : List (Token × Locs))
+      (err : Locs × MlStr),
+      s.length * 100 + ntRank (mkNT n) < i0.length * 100 + ntRank (mkNT outer) →
+      PegEvalList cmlPEG (s, .nt (mkNT n) id) (s', css, err) →
+      (∀ c ∈ css, ∃ pt : PT, c = [pt] ∧
+        Flapjack.Misc.Grammar.treeHead pt = .nt (mkNT n) ∧
+        Flapjack.Misc.Grammar.validLptree cmlG pt) ∧
+      s'.length ≤ s.length ∧
+      s.map (Prod.map .tok id) =
+        (css.map (fun c => (c.map Flapjack.Misc.Grammar.realFringe).flatten)).flatten ++
+          s'.map (Prod.map .tok id) := by
+  have key : ∀ (m : Nat) (s : List (Token × Locs)), s.length = m →
+      ∀ (css : List (List PT)) (s' : List (Token × Locs)) (err : Locs × MlStr),
+      s.length * 100 + ntRank (mkNT n) < i0.length * 100 + ntRank (mkNT outer) →
+      PegEvalList cmlPEG (s, .nt (mkNT n) id) (s', css, err) →
+      (∀ c ∈ css, ∃ pt : PT, c = [pt] ∧
+        Flapjack.Misc.Grammar.treeHead pt = .nt (mkNT n) ∧
+        Flapjack.Misc.Grammar.validLptree cmlG pt) ∧
+      s'.length ≤ s.length ∧
+      s.map (Prod.map .tok id) =
+        (css.map (fun c => (c.map Flapjack.Misc.Grammar.realFringe).flatten)).flatten ++
+          s'.map (Prod.map .tok id) := by
+    intro m
+    induction m using Nat.strong_induction_on with
+    | h m ih =>
+      intro s hlen css s' err hbelow h
+      cases h with
+      | listNil e s0 fl fe hfail =>
+          exact ⟨by
+            intro c hc
+            simp at hc, by simp, by simp⟩
+      | listCons e eo0 eo s0 s1 s2 c cs hstep htail =>
+          obtain ⟨pt, hc, hhead, hvalid, hfringe⟩ :=
+            ihb (mkNT n) s hbelow s1 c eo0 hstep
+          have hlt : s1.length < s.length :=
+            not_peg0_LENGTH_decreases cmlPEG (.nt (mkNT n) id) s s1 c eo0 hnotpeg0 hstep
+          have hltm : s1.length < m := by omega
+          have hbelow' : s1.length * 100 + ntRank (mkNT n) <
+              i0.length * 100 + ntRank (mkNT outer) := by omega
+          obtain ⟨hcss, hle2, hfringe2⟩ :=
+            ih s1.length hltm s1 rfl cs s' err hbelow' htail
+          refine ⟨?_, ?_, ?_⟩
+          · intro c' hc'
+            simp only [List.mem_cons] at hc'
+            rcases hc' with rfl | hc'
+            · exact ⟨pt, hc, hhead, hvalid⟩
+            · exact hcss c' hc'
+          · omega
+          · rw [hc, hfringe, hfringe2]
+            simp only [List.map_cons, List.map_nil, List.flatten_cons, List.flatten_nil,
+              List.nil_append, List.append_assoc]
+  intro s css s' err hbelow h
+  exact key s.length s rfl css s' err hbelow h
+
 end Flapjack.CakeParser
