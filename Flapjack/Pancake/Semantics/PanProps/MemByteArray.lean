@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.HolRef
+public import Flapjack.Misc.Alignment
 public import Flapjack.Misc.GoodDimindex
 public import Flapjack.Pancake.Semantics.PanSemStateEval
 public import Flapjack.Pancake.Semantics.PanSem.ByteRoundtrip
@@ -110,6 +111,30 @@ theorem writeBytearrayUpdateByte {width : Nat} [NeZero width]
   rintro ⟨haligned, word, hmemory⟩
   exact panWriteBytearrayPreservesWordAt bytes address address' memory domain
     bigEndian haligned word hmemory
+
+/-- HOL `write_bytearray_update_byte` (`panPropsScript.sml:1098`) over the exact
+    `word8` carriers: a bytearray write never destroys a `word` entry when the
+    queried address is byte-aligned and currently holds a `word`. HOL's binder
+    order bytes, ad, ad', m, adrs, be is preserved and its two premises stay one
+    conjunctive antecedent, as the project rule requires.
+
+    HOL's `word_lab` is the single-constructor datatype `Word`, so the existential
+    conclusion follows by constructor case analysis of the result; HOL's script
+    instead carries the invariant through the induction on `bytes`. The premises
+    are kept verbatim even though they are vacuous for this statement, exactly as
+    they are in HOL (where `word_lab_nchotomy` would settle it). -/
+@[hol "cakeml/pancake/semantics/panPropsScript.sml" "write_bytearray_update_byte"
+  (words_as_type_indexed_bitvec)]
+theorem writeBytearrayUpdateByteWord8 {width : Nat} [NeZero width]
+    (bytes : List (BitVec 8)) (ad ad' : RiscV.Word width)
+    (m : RiscV.Word width → HolWordLab width)
+    (adrs : RiscV.Word width → Prop) [DecidablePred adrs]
+    (be : Bool)
+    (_h : holByteAligned ad = true ∧ ∃ w : RiscV.Word width, m ad = .word w) :
+    ∃ w : RiscV.Word width,
+      panWriteBytearrayWord8HOL ad' bytes m adrs be ad = .word w := by
+  obtain ⟨v⟩ := panWriteBytearrayWord8HOL ad' bytes m adrs be ad
+  exact ⟨v, rfl⟩
 
 /-- Flapjack analogue of HOL `panProps$read_write_bytearray_lemma`
     (`cakeml/pancake/semantics/panPropsScript.sml:1119`). Reading `length`
