@@ -7,6 +7,7 @@ public import Flapjack.Misc.ListLookup
 public import Flapjack.FiniteMap.AlistExact.Lookup
 public import Flapjack.Compiler.Encoders.Asm
 public import Flapjack.Misc.ErrorLogMonad
+public import Flapjack.Basis.Pure.Mlmap
 
 @[expose] public section
 
@@ -155,6 +156,35 @@ inductive ScopedIdHOL where
   | fun
   | stc
   deriving Repr, DecidableEq
+
+/-- Exact port of HOL `panStatic$context` (`panStaticScript.sml:161-174`): the
+    per-function checker state.  The four `map` fields are CakeML `mlmap`s (the
+    reviewed `Flapjack.Basis.Pure.Mlmap.Mlmap` wrapper over `balanced_map`),
+    `structs` is the struct-name context, and the remaining fields are the
+    reviewed `scope`/`reachable`/`last_stmt`/`bool`/`mlstring` carriers. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "context"]
+structure ContextHOL where
+  locals : Flapjack.Basis.Pure.Mlmap.Mlmap MlS LocalInfoHOL
+  globals : Flapjack.Basis.Pure.Mlmap.Mlmap MlS GlobalInfoHOL
+  funcs : Flapjack.Basis.Pure.Mlmap.Mlmap MlS FuncInfoHOL
+  exns : Flapjack.Basis.Pure.Mlmap.Mlmap MlS ShapeHOL
+  structs : List (MlS × StructInfoHOLExact)
+  scope : ScopeHOL
+  inLoop : Bool
+  isReachable : ReachableHOL
+  last : LastStmtHOL
+  loc : MlS
+
+/-- Exact port of HOL `panStatic$prog_return` (`panStaticScript.sml:191-199`):
+    the checker state returned by `static_check_prog`, with `var_delta` the
+    reviewed `mlmap` carrier. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "prog_return"]
+structure ProgReturnHOL where
+  exitsFun : Bool
+  exitsLoop : Bool
+  last : LastStmtHOL
+  varDelta : Flapjack.Basis.Pure.Mlmap.Mlmap MlS LocalInfoHOL
+  currLoc : MlS
 
 /-! ### `based` and `shaped_based` operations (`panStaticScript.sml:213-350`) -/
 
@@ -349,6 +379,23 @@ def nextIsReachable (r : ReachableHOL) (x : LastStmtHOL) : ReachableHOL :=
 @[hol "cakeml/pancake/panStaticScript.sml" "next_now_unreachable_def"]
 def nextNowUnreachable (r r' : ReachableHOL) : Bool :=
   (r == .isReach) && (r' != .isReach)
+
+/-- Exact port of HOL `reached_warnable_def` (`panStaticScript.sml:393-403`):
+    a `Seq`/`Tick`/`Annot` statement is invisible for this check; any other
+    statement reached while a warning is pending reports the pending exit-ness
+    and downgrades reachability to `NotReach`. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "reached_warnable_def"
+  (words_as_type_indexed_bitvec)]
+def reachedWarnable {width : Nat} [NeZero width] (s : ProgHOL width)
+    (ctxt : ContextHOL) : Option LastStmtHOL × ContextHOL :=
+  match s with
+  | .seq _ _ => (none, ctxt)
+  | .tick => (none, ctxt)
+  | .annot _ _ => (none, ctxt)
+  | _ =>
+      if ctxt.isReachable = .warnReach then
+        (some ctxt.last, { ctxt with isReachable := .notReach })
+      else (none, ctxt)
 
 /-- Exact port of HOL `branch_last_stmt_def` (`panStaticScript.sml:409-412`):
     exit-ness of branches from definite function/loop exit flags. -/

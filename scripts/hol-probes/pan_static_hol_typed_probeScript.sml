@@ -45,6 +45,8 @@ val _ = dt_label "scope_typed" "scope";
 val _ = dt_label "exp_return_typed" "exp_return";
 val _ = dt_label "exps_return_typed" "exps_return";
 val _ = dt_label "scoped_id_typed" "scoped_id";
+val _ = dt_label "context_typed" "context";
+val _ = dt_label "prog_return_typed" "prog_return";
 
 val _ = emit_exported "sh_bd_from_sh_def_typed" "sh_bd_from_sh_def";
 val _ = emit_exported "sh_bd_from_bd_def_typed" "sh_bd_from_bd_def";
@@ -58,6 +60,7 @@ val _ = emit_exported "sh_bd_to_str_def_typed" "sh_bd_to_str_def";
 val _ = emit_exported "last_to_str_def_typed" "last_to_str_def";
 val _ = emit_exported "next_is_reachable_def_typed" "next_is_reachable_def";
 val _ = emit_exported "next_now_unreachable_def_typed" "next_now_unreachable_def";
+val _ = emit_exported "reached_warnable_def_typed" "reached_warnable_def";
 val _ = emit_exported "branch_last_stmt_def_typed" "branch_last_stmt_def";
 val _ = emit_exported "seq_last_stmt_def_typed" "seq_last_stmt_def";
 val _ = emit_exported "get_scope_desc_def_typed" "get_scope_desc_def";

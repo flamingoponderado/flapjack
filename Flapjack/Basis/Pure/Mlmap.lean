@@ -131,4 +131,18 @@ def singleton {α β : Type} (cmp : α → α → Ordering) (k : α) (v : β) :
 def cmpOf {α β : Type} : Mlmap α β → (α → α → Ordering)
   | .mk cmp _ => cmp
 
+/-- Exact port of HOL `cmp_of_insert` (`mlmapScript.sml:177-181`): inserting keeps
+    the stored comparator. -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "cmp_of_insert"]
+theorem cmpOf_insert {α β : Type} (t : Mlmap α β) (k : α) (v : β) :
+    cmpOf (insert t k v) = cmpOf t := by
+  obtain ⟨cmp, tree⟩ := t
+  rfl
+
+/-- Exact port of HOL `cmp_of_empty` (`mlmapScript.sml:189-193`): the empty map
+    carries the comparator it was built with. -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "cmp_of_empty"]
+theorem cmpOf_empty {α β : Type} (cmp : α → α → Ordering) :
+    cmpOf (empty cmp : Mlmap α β) = cmp := rfl
+
 end Flapjack.Basis.Pure.Mlmap

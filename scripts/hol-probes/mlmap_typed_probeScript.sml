@@ -48,3 +48,5 @@ val _ = emit_exported "exists_def_typed" "exists_def";
 val _ = emit_exported "member_def_typed" "member_def";
 val _ = emit_exported "singleton_def_typed" "singleton_def";
 val _ = emit_exported "cmp_of_def_typed" "cmp_of_def";
+val _ = emit_exported "cmp_of_insert_typed" "cmp_of_insert";
+val _ = emit_exported "cmp_of_empty_typed" "cmp_of_empty";

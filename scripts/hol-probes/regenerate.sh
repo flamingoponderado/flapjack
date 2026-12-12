@@ -13914,11 +13914,12 @@ run_probe infer_props_success_typed_probeScript.sml infer_props_success_typed_pr
 run_probe pan_static_hol_typed_probeScript.sml pan_static_hol_typed_probe.out \
   staterr_typed based_typed shaped_based_typed reachable_typed last_stmt_typed \
   func_info_typed local_info_typed global_info_typed scope_typed exp_return_typed \
-  exps_return_typed scoped_id_typed \
+  exps_return_typed scoped_id_typed context_typed prog_return_typed \
   sh_bd_from_sh_def_typed sh_bd_from_bd_def_typed sh_bd_has_shape_def_typed \
   sh_bd_eq_shapes_def_typed index_sh_bd_def_typed field_sh_bd_def_typed \
   based_merge_def_typed sh_bd_branch_def_typed sh_bd_to_str_def_typed \
   last_to_str_def_typed next_is_reachable_def_typed next_now_unreachable_def_typed \
+  reached_warnable_def_typed \
   branch_last_stmt_def_typed seq_last_stmt_def_typed \
   get_scope_desc_def_typed get_scope_msg_def_typed primitive_idents_def_typed \
   add_primitive_hint_def_typed get_redec_msg_def_typed get_memop_msg_def_typed \
@@ -13955,4 +13956,5 @@ run_probe mlmap_typed_probeScript.sml mlmap_typed_probe.out \
   foldrWithKey_def_typed filter_def_typed filterWithKey_def_typed \
   map_def_typed mapWithKey_def_typed toAscList_def_typed all_def_typed \
   exists_def_typed member_def_typed singleton_def_typed cmp_of_def_typed \
+  cmp_of_insert_typed cmp_of_empty_typed \
   "$cake_dir/basis/pure/mlmapScript.sml" "$cake_dir/basis/pure"
