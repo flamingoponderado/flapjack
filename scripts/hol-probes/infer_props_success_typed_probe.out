@@ -1,0 +1,9 @@
+st_ex_return_success_typed=∀(v :α) (st :β) (v' :α) (st' :β). (st_ex_return v st :(α, γ) exc # β) = ((M_success v' :(α, γ) exc),st') ⇔ v = v' ∧ st = st'
+st_ex_bind_success_typed=∀(f :α -> (β, γ) exc # α) (g :β -> α -> (δ, γ) exc # α) (st :α) (st' :α) (v :δ). st_ex_bind f g st = ((M_success v :(δ, γ) exc),st') ⇔ ∃(v' :β) (st'' :α). f st = ((M_success v' :(β, γ) exc),st'') ∧ g v' st'' = ((M_success v :(δ, γ) exc),st')
+st_ex_ignore_bind_success_typed=∀(f :α -> (β, γ) exc # α) (g :α -> (δ, γ) exc # α) (st :α) (st' :α) (v :δ). st_ex_ignore_bind f g st = ((M_success v :(δ, γ) exc),st') ⇔ ∃(v' :β) (st'' :α). f st = ((M_success v' :(β, γ) exc),st'') ∧ g st'' = ((M_success v :(δ, γ) exc),st')
+failwith_success_typed=∀(l :loc_err_info) (m :α) (st :β) (v :γ) (st' :β). (failwith l m st :(γ, locs option # α) exc # β) = ((M_success v :(γ, locs option # α) exc),st') ⇔ F
+guard_success_typed=∀(P :bool) (l :loc_err_info) (m :α) (st :β) (v :unit) (st' :β). guard P l m st = ((M_success v :(unit, locs option # α) exc),st') ⇔ P ∧ v = () ∧ st = st'
+lookup_st_ex_success_typed=∀(loc :loc_err_info) (x :(mlstring, mlstring) id) (err :mlstring) (l :(mlstring, mlstring, α) namespace) (st :β) (v :α) (st' :β). lookup_st_ex loc err x l st = ((M_success v :(α, locs option # mlstring) exc),st') ⇔ nsLookup l x = SOME v ∧ st = st'
+apply_subst_success_typed=∀(t1 :infer_t) (st1 :infer_st) (t2 :infer_t) (st2 :infer_st). (apply_subst t1 st1 :(infer_t, α) exc # infer_st) = ((M_success t2 :(infer_t, α) exc),st2) ⇔ st2 = st1 ∧ t2 = t_walkstar st1.subst t1
+fresh_uvar_success_typed=∀(st :infer_st) (t :infer_t) (st' :infer_st). (fresh_uvar st :(infer_t, α) exc # infer_st) = ((M_success t :(infer_t, α) exc),st') ⇔ t = Infer_Tuvar st.next_uvar ∧ st' = st with next_uvar := st.next_uvar + (1 :num)
+get_next_uvar_success_typed=∀(st :infer_st) (v :num) (st' :infer_st). (get_next_uvar st :(num, α) exc # infer_st) = ((M_success v :(num, α) exc),st') ⇔ v = st.next_uvar ∧ st = st'

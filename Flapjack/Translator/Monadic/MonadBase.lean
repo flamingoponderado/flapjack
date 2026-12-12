@@ -258,4 +258,63 @@ theorem arrayAlloc_success {state value exception : Type}
   · rintro ⟨rfl, rfl⟩
     exact ⟨rfl, rfl⟩
 
+/-- Original `st_ex_return_success` (`inferPropsScript.sml:363`): `ret` succeeds
+    with exactly the given value and unchanged state. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "st_ex_return_success"]
+theorem retSuccess {state value exception : Type} (v : value) (s : state) (v' : value)
+    (s' : state) :
+    (ret (exception := exception) v s = ((.success v' : Exc value exception), s')) ↔
+      v = v' ∧ s = s' := by
+  simp [ret]
+
+/-- Original `st_ex_bind_success` (`inferPropsScript.sml:371`): a successful bind
+    decomposes into a successful first step and a successful continuation. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "st_ex_bind_success"]
+theorem bindSuccess {state value result exception : Type}
+    (f : M state value exception) (g : value → M state result exception)
+    (s : state) (v : result) (s' : state) :
+    (bind f g s = ((.success v : Exc result exception), s')) ↔
+      ∃ v' st'', f s = ((.success v' : Exc value exception), st'') ∧
+        g v' st'' = ((.success v : Exc result exception), s') := by
+  cases h : f s with
+  | mk outcome st =>
+    cases outcome with
+    | success v0 =>
+      rw [bind, h]
+      constructor
+      · intro hg
+        exact ⟨v0, st, rfl, hg⟩
+      · rintro ⟨v', st'', he, hg⟩
+        simp only [Prod.mk.injEq, Exc.success.injEq] at he
+        obtain ⟨rfl, rfl⟩ := he
+        exact hg
+    | failure e =>
+      rw [bind, h]
+      simp
+
+/-- Original `st_ex_ignore_bind_success` (`inferPropsScript.sml:383`): the
+    state-threading variant of `bindSuccess`. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "st_ex_ignore_bind_success"]
+theorem ignoreBindSuccess {state value result exception : Type}
+    (f : M state value exception) (g : M state result exception)
+    (s : state) (v : result) (s' : state) :
+    (ignoreBind f g s = ((.success v : Exc result exception), s')) ↔
+      ∃ v' st'', f s = ((.success v' : Exc value exception), st'') ∧
+        g st'' = ((.success v : Exc result exception), s') := by
+  cases h : f s with
+  | mk outcome st =>
+    cases outcome with
+    | success v0 =>
+      rw [ignoreBind, h]
+      constructor
+      · intro hg
+        exact ⟨v0, st, rfl, hg⟩
+      · rintro ⟨v', st'', he, hg⟩
+        simp only [Prod.mk.injEq, Exc.success.injEq] at he
+        obtain ⟨rfl, rfl⟩ := he
+        exact hg
+    | failure e =>
+      rw [ignoreBind, h]
+      simp
+
 end Flapjack.Translator.Monadic.MonadBase

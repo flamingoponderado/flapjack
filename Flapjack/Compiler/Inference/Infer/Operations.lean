@@ -139,4 +139,51 @@ def lookupStEx {state value : Type} (l : LocErrInfo) (kind : MlString)
     | none => (.failure (l.loc, MlString.concat [ofString "Undefined ", kind, ofString ": ", idToString id]), st)
     | some v => (.success v, st)
 
+/-- Original `failwith_success` (`inferPropsScript.sml:486`): `failwith` never
+    succeeds. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "failwith_success"]
+theorem failwithSuccess {state value error : Type} (l : LocErrInfo) (msg : error)
+    (s : state) (v : value) (s' : state) :
+    (failwith (value := value) l msg s = (.success v, s')) ↔ False := by
+  simp [failwith]
+
+/-- Original `guard_success` (`inferPropsScript.sml:569`): a passing guard
+    succeeds with unit and leaves the state unchanged. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "guard_success"]
+theorem guardSuccess {state error : Type} (p : Bool) (l : LocErrInfo) (msg : error)
+    (s : state) (v : Unit) (s' : state) :
+    (guard p l msg s = (.success v, s')) ↔ p ∧ v = () ∧ s = s' := by
+  cases p with
+  | true =>
+    simp [guard, ret]
+  | false =>
+    simp [guard, failwith]
+
+/-- Original `lookup_st_ex_success` (`inferPropsScript.sml:492`): a successful
+    namespace lookup returns the found binding and keeps the state. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "lookup_st_ex_success"]
+theorem lookupStExSuccess {state value : Type} (l : LocErrInfo) (kind : MlString)
+    (id : Ident MlString MlString) (env : Namespace MlString MlString value)
+    (s : state) (v : value) (s' : state) :
+    (lookupStEx l kind id env s = (.success v, s')) ↔
+      nsLookup env id = some v ∧ s = s' := by
+  simp [lookupStEx]
+  cases nsLookup env id with
+  | none => simp
+  | some w => simp
+
+/-- Original `apply_subst_success` (`inferPropsScript.sml:423`): applying the
+    current substitution succeeds with the normalised type, keeping the state. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "apply_subst_success"]
+theorem applySubstSuccess {error : Type} (t : InferT) (s : InferState) (t2 : InferT)
+    (s2 : InferState) :
+    (applySubst (error := error) t s = (.success t2, s2)) ↔
+      s2 = s ∧ t2 = tWalkstar s.subst t := by
+  simp [applySubst, Flapjack.Translator.Monadic.MonadBase.bind, read, ret]
+  constructor
+  · rintro ⟨h1, h2⟩
+    exact ⟨h2.symm, h1.symm⟩
+  · rintro ⟨h1, h2⟩
+    exact ⟨h2.symm, h1.symm⟩
+
 end Flapjack.Compiler.Inference.Infer.Operations

@@ -13882,3 +13882,11 @@ run_probe peg_base_typed_probeScript.sml peg_base_typed_probe.out \
   peg_eval_list_suffix_cons_typed lemma4_1a_typed peg_badrpt_typed peg_eval_total_typed \
   "$hol_dir/examples/formal-languages/context-free/pegScript.sml" \
   "$hol_dir/examples/formal-languages/context-free"
+
+# Typed replays of the `[local]` success laws of the inference state monad
+# (inferPropsScript.sml), captured through the source-text replay.
+run_probe infer_props_success_typed_probeScript.sml infer_props_success_typed_probe.out \
+  st_ex_return_success_typed st_ex_bind_success_typed st_ex_ignore_bind_success_typed \
+  failwith_success_typed guard_success_typed lookup_st_ex_success_typed \
+  apply_subst_success_typed fresh_uvar_success_typed get_next_uvar_success_typed \
+  "$cake_dir/compiler/inference/inferPropsScript.sml" "$cake_dir/compiler/inference"
