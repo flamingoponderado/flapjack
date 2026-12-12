@@ -1,0 +1,510 @@
+module
+
+public import Flapjack.Pancake.PanLang.Decl
+public import Flapjack.Basis.Pure.MlString.Ops
+public import Flapjack.Basis.Pure.MlInt
+public import Flapjack.Misc.ListLookup
+public import Flapjack.FiniteMap.AlistExact.Lookup
+public import Flapjack.Compiler.Encoders.Asm
+
+@[expose] public section
+
+/-!
+Faithful HOL-shaped carriers and helper definitions for CakeML's `panStatic`
+theory (`cakeml/pancake/panStaticScript.sml`).
+
+The production `Flapjack.Pancake.PanStatic` module keeps a `String`-backed
+identifier carrier and a cache-augmented `StructInfo`, so it cannot be tagged
+against HOL.  This module carries the exact HOL shapes instead: identifiers are
+the tagged `MlString` aliases (`MlS`), shapes are the tagged `ShapeHOL`, struct
+information is the tagged `StructInfoHOLExact`, and every identifier payload of
+the panStatic datatypes is an `MlS`.
+
+This batch covers the twelve map-free datatypes (lines 75-204 of the script)
+and the shape/basedness, exit-ness and message helpers that need no `context`
+(the `context`/`prog_return` records hold CakeML `mlmap`s, whose carrier is the
+separate `balanced_map`/`mlmap` port, so they are not part of this module).
+
+`strlit "..."` renders as `MlString.ofString`, HOL's `^` on `mlstring` as the
+tagged `MlString.strcat` (`strcat_def`), HOL's `concat` as the tagged
+`MlString.concat` (`concat_def`), `OPT_MMAP` as `List.mapM` (the reviewed
+rendering used throughout `PanItree`), `LLOOKUP` as the tagged `llookup`,
+`ALOOKUP` as the tagged `holALookup`, `ZIP`/`UNZIP` as `List.zip`/`List.unzip`,
+and `num_to_str` as the tagged `numToStr`.  -/
+
+namespace Flapjack.Pancake.PanStaticHOL
+
+/-- The faithful Cake `mlstring` carrier, local abbreviation. -/
+abbrev MlS := Flapjack.Basis.Pure.MlString.MlString
+
+open Flapjack.Basis.Pure.MlString (ofString strcat)
+open Flapjack.Basis.Pure.MlString.MlString (concat)
+open Flapjack.Pancake.PanLang
+open Flapjack.Misc
+
+/-! ### Datatypes (`panStaticScript.sml:75-204`) -/
+
+/-- Exact port of HOL `panStatic$staterr` (`panStaticScript.sml:75-80`):
+`ScopeErr mlstring | WarningErr mlstring | GenErr mlstring | ShapeErr mlstring`,
+with every message the exact `mlstring` carrier. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "staterr"]
+inductive StaterrHOL where
+  | scopeErr (message : MlS)
+  | warningErr (message : MlS)
+  | genErr (message : MlS)
+  | shapeErr (message : MlS)
+  deriving Repr, DecidableEq
+
+/-- Exact port of HOL `panStatic$based` (`panStaticScript.sml:94-99`): four
+nullary constructors, in HOL's priority order. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "based"]
+inductive BasedHOL where
+  | based
+  | notBased
+  | trusted
+  | notTrusted
+  deriving Repr, DecidableEq
+
+/-- Exact port of HOL `panStatic$shaped_based` (`panStaticScript.sml:102-107`):
+`WordB based | StructB (shaped_based list) | NamedB stcname ((fldname # shaped_based) list)`,
+with `stcname`/`fldname` the exact `mlstring` carrier. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "shaped_based"]
+inductive ShapedBasedHOL where
+  | wordB (basedness : BasedHOL)
+  | structB (fields : List ShapedBasedHOL)
+  | namedB (name : MlS) (fields : List (MlS × ShapedBasedHOL))
+  deriving Repr
+
+/-- Exact port of HOL `panStatic$reachable` (`panStaticScript.sml:114-118`):
+`IsReach | NotReach | WarnReach`. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "reachable"]
+inductive ReachableHOL where
+  | isReach
+  | notReach
+  | warnReach
+  deriving Repr, DecidableEq
+
+/-- Exact port of HOL `panStatic$last_stmt` (`panStaticScript.sml:121-127`):
+eight nullary constructors in HOL's order. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "last_stmt"]
+inductive LastStmtHOL where
+  | retLast
+  | raiseLast
+  | tailLast
+  | breakLast
+  | contLast
+  | condExitLast
+  | invisLast
+  | otherLast
+  deriving Repr, DecidableEq
+
+/-- Exact port of HOL `panStatic$func_info` (`panStaticScript.sml:130-135`):
+`ret_shape : shape`, `params : (varname # shape) list`. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "func_info"]
+structure FuncInfoHOL where
+  retShape : ShapeHOL
+  params : List (MlS × ShapeHOL)
+  deriving Repr
+
+/-- Exact port of HOL `panStatic$local_info` (`panStaticScript.sml:138-142`):
+`vsh_bd : shaped_based`. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "local_info"]
+structure LocalInfoHOL where
+  vshBd : ShapedBasedHOL
+  deriving Repr
+
+/-- Exact port of HOL `panStatic$global_info` (`panStaticScript.sml:145-149`):
+`vshape : shape`. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "global_info"]
+structure GlobalInfoHOL where
+  vshape : ShapeHOL
+  deriving Repr
+
+/-- Exact port of HOL `panStatic$scope` (`panStaticScript.sml:152-158`):
+`FunScope funname mlstring | DeclScope varname | StcScope stcname fldname |
+TopLevel`, over exact `mlstring` identifiers. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "scope"]
+inductive ScopeHOL where
+  | funScope (name : MlS) (description : MlS)
+  | declScope (name : MlS)
+  | stcScope (structName : MlS) (fieldName : MlS)
+  | topLevel
+  deriving Repr, DecidableEq
+
+/-- Exact port of HOL `panStatic$exp_return` (`panStaticScript.sml:161-174`):
+`sh_bd : shaped_based`. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "exp_return"]
+structure ExpReturnHOL where
+  shBd : ShapedBasedHOL
+  deriving Repr
+
+/-- Exact port of HOL `panStatic$exps_return` (`panStaticScript.sml:177-181`):
+`sh_bds : shaped_based list`. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "exps_return"]
+structure ExpsReturnHOL where
+  shBds : List ShapedBasedHOL
+  deriving Repr
+
+/-- Exact port of HOL `panStatic$scoped_id` (`panStaticScript.sml:202-204`):
+`Var | Fun | Stc`. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "scoped_id"]
+inductive ScopedIdHOL where
+  | var
+  | fun
+  | stc
+  deriving Repr, DecidableEq
+
+/-! ### `based` and `shaped_based` operations (`panStaticScript.sml:213-350`) -/
+
+/-- `dropWhile` keeps a suffix: if the result is a cons, its tail is strictly
+    shorter than the input.  This is the length fact HOL derives from
+    `LENGTH_dropWhile_LESS_EQ` for the termination proof of `sh_bd_from_sh`. -/
+theorem length_lt_of_dropWhile_eq_cons {α : Type} (p : α → Bool) :
+    ∀ (xs : List α) (x : α) (rest : List α), xs.dropWhile p = x :: rest →
+      rest.length < xs.length
+  | [], _, _, h => by cases h
+  | y :: ys, x, rest, h => by
+      cases hpy : p y with
+      | true =>
+          simp only [List.dropWhile_cons, hpy, if_true] at h
+          have ih := length_lt_of_dropWhile_eq_cons p ys x rest h
+          simp only [List.length_cons]
+          omega
+      | false =>
+          simp only [List.dropWhile_cons, hpy] at h
+          cases h
+          simp
+
+/-- A pair's second component is strictly smaller than the pair itself, for
+    Lean's derived `sizeOf` on `Prod`. -/
+theorem sizeOf_snd_lt_pair {α β : Type} [SizeOf α] [SizeOf β] (p : α × β) :
+    sizeOf p.2 < sizeOf p := by
+  obtain ⟨a, b⟩ := p
+  show sizeOf b < 1 + sizeOf a + sizeOf b
+  omega
+
+/-- A member of a list of pairs has its second component smaller than the list
+    size plus one; the bound the `namedB` recursion of `shBdFromBd` needs. -/
+theorem sizeOf_snd_lt_succ_sizeOf {α β : Type} [SizeOf α] [SizeOf β]
+    (l : List (α × β)) (p : α × β) (h : p ∈ l) : sizeOf p.2 < 1 + sizeOf l := by
+  have h1 := sizeOf_snd_lt_pair p
+  have h2 := List.sizeOf_lt_of_mem h
+  omega
+
+/-- Exact port of HOL `sh_bd_from_sh_def` (`panStaticScript.sml:213-233`): build
+    the shaped basedness of a shape from a struct context and one `based`.
+    `OPT_MMAP` is `List.mapM`; `UNZIP`/`ZIP` are `List.unzip`/`List.zip`.  The
+    recursion follows HOL's `measure LENGTH LEX measure shape_size`, rendered by
+    the pair `(sctxt.length, sizeOf shape)`. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "sh_bd_from_sh_def"]
+def shBdFromSh (sctxt : List (MlS × StructInfoHOLExact)) (b : BasedHOL)
+    (shape : ShapeHOL) : Option ShapedBasedHOL :=
+  match shape with
+  | .one => some (.wordB b)
+  | .comb shapes =>
+      match shapes.mapM (fun sh => shBdFromSh sctxt b sh) with
+      | some sbs => some (.structB sbs)
+      | none => none
+  | .named nm =>
+      match _hdw : sctxt.dropWhile (fun entry => !(entry.1 == nm)) with
+      | (nm', info) :: sctxt' =>
+          let (fieldNms, fieldShs) := info.fields.unzip
+          match fieldShs.mapM (fun sh => shBdFromSh sctxt' b sh) with
+          | some fieldSbs => some (.namedB nm' (fieldNms.zip fieldSbs))
+          | none => none
+      | _ => none
+termination_by (sctxt.length, sizeOf shape)
+decreasing_by
+  · simp_wf
+    refine Prod.Lex.right _ ?_
+    have h := List.sizeOf_lt_of_mem ‹sh ∈ shapes›
+    omega
+  · simp_wf
+    refine Prod.Lex.left _ _ ?_
+    exact length_lt_of_dropWhile_eq_cons _ _ _ _ _hdw
+
+/-- Exact port of HOL `sh_bd_from_bd_def` (`panStaticScript.sml:236-241`): build
+    a shaped basedness with the shape of a given shaped basedness and one
+    `based`. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "sh_bd_from_bd_def"]
+def shBdFromBd (b : BasedHOL) : ShapedBasedHOL → ShapedBasedHOL
+  | .wordB _ => .wordB b
+  | .structB sbs => .structB (sbs.map (fun sb => shBdFromBd b sb))
+  | .namedB nm flds => .namedB nm (flds.map (fun pair => (pair.1, shBdFromBd b pair.2)))
+termination_by sb => sizeOf sb
+decreasing_by
+  · simp_wf
+    have h := List.sizeOf_lt_of_mem ‹sb ∈ sbs›
+    omega
+  · simp_wf
+    have h := sizeOf_snd_lt_succ_sizeOf flds pair ‹pair ∈ flds›
+    omega
+
+mutual
+  /-- Exact port of HOL `sh_bd_has_shape_def` (`panStaticScript.sml:244-256`):
+      whether a shaped basedness has a given shape. -/
+  @[hol "cakeml/pancake/panStaticScript.sml" "sh_bd_has_shape_def"]
+  def shBdHasShape : ShapeHOL → ShapedBasedHOL → Bool
+    | .one, .wordB _ => true
+    | .comb shs, .structB sbs => shBdHasShapeList shs sbs
+    | .named nm, .namedB nm' _ => nm == nm'
+    | _, _ => false
+  def shBdHasShapeList : List ShapeHOL → List ShapedBasedHOL → Bool
+    | [], [] => true
+    | _ :: _, [] => false
+    | [], _ :: _ => false
+    | sh :: shs, sb :: sbs => shBdHasShape sh sb && shBdHasShapeList shs sbs
+end
+
+mutual
+  /-- Exact port of HOL `sh_bd_eq_shapes_def` (`panStaticScript.sml:259-271`):
+      whether two shaped basednesses have the same shape. -/
+  @[hol "cakeml/pancake/panStaticScript.sml" "sh_bd_eq_shapes_def"]
+  def shBdEqShapes : ShapedBasedHOL → ShapedBasedHOL → Bool
+    | .wordB _, .wordB _ => true
+    | .structB sbs, .structB sbs' => shBdEqShapesList sbs sbs'
+    | .namedB nm _, .namedB nm' _ => nm == nm'
+    | _, _ => false
+  def shBdEqShapesList : List ShapedBasedHOL → List ShapedBasedHOL → Bool
+    | [], [] => true
+    | _ :: _, [] => false
+    | [], _ :: _ => false
+    | sb :: sbs, sb' :: sbs' => shBdEqShapes sb sb' && shBdEqShapesList sbs sbs'
+end
+
+/-- Exact port of HOL `index_sh_bd_def` (`panStaticScript.sml:274-278`): look up
+    the shaped basedness at a struct index (`LLOOKUP`). -/
+@[hol "cakeml/pancake/panStaticScript.sml" "index_sh_bd_def"]
+def indexShBd (i : Nat) : ShapedBasedHOL → Option ShapedBasedHOL
+  | .wordB _ => none
+  | .structB sbs => llookup sbs i
+  | .namedB _ _ => none
+
+/-- Exact port of HOL `field_sh_bd_def` (`panStaticScript.sml:281-285`): look up
+    the shaped basedness at a struct field (`ALOOKUP`). -/
+@[hol "cakeml/pancake/panStaticScript.sml" "field_sh_bd_def"]
+noncomputable def fieldShBd (fld : MlS) : ShapedBasedHOL → Option ShapedBasedHOL
+  | .wordB _ => none
+  | .structB _ => none
+  | .namedB _ flds => holALookup flds fld
+
+/-- Exact port of HOL `based_merge_def` (`panStaticScript.sml:288-298`): merge
+    two basednesses according to HOL's priority order. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "based_merge_def"]
+def basedMerge (x y : BasedHOL) : BasedHOL :=
+  match x, y with
+  | .based, _ => .based
+  | _, .based => .based
+  | .notTrusted, _ => .notTrusted
+  | _, .notTrusted => .notTrusted
+  | .trusted, _ => .trusted
+  | _, .trusted => .trusted
+  | .notBased, .notBased => .notBased
+
+/-- Exact port of HOL `sh_bd_branch_def` (`panStaticScript.sml:301-303`):
+    comparison for combining basedness between `If`/`While` branches. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "sh_bd_branch_def"]
+noncomputable def shBdBranch (x y : ShapedBasedHOL) : ShapedBasedHOL :=
+  open Classical in
+  if x = y then x else shBdFromBd .notTrusted x
+
+/-- Exact port of HOL `sh_bd_to_str_def` (`panStaticScript.sml:342-350`): the
+    `mlstring` rendering of a shaped basedness. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "sh_bd_to_str_def"]
+def shBdToStr : ShapedBasedHOL → MlS
+  | .wordB _ => ofString "1"
+  | .structB [] => ofString "{}"
+  | .structB (head :: tail) =>
+      concat (ofString "{" :: shBdToStr head ::
+        (tail.map (fun sb => strcat (ofString ",") (shBdToStr sb))) ++
+        [ofString "}"])
+  | .namedB name _ => name
+
+/-! ### `last_stmt` and `reachable` helpers (`panStaticScript.sml:359-417`) -/
+
+/-- Exact port of HOL `last_to_str_def` (`panStaticScript.sml:359-369`): the
+    `mlstring` rendering of a statement exit-ness. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "last_to_str_def"]
+def lastToStr : LastStmtHOL → MlS
+  | .retLast => ofString "return"
+  | .raiseLast => ofString "raise"
+  | .tailLast => ofString "tail call"
+  | .breakLast => ofString "break"
+  | .contLast => ofString "continue"
+  | .condExitLast => ofString "exiting conditional"
+  | _ => ofString ""
+
+/-- Exact port of HOL `next_is_reachable_def` (`panStaticScript.sml:376-381`):
+    the next reachability state for a prog sequence. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "next_is_reachable_def"]
+def nextIsReachable (r : ReachableHOL) (x : LastStmtHOL) : ReachableHOL :=
+  match r with
+  | .isReach => if ¬(x = .invisLast ∨ x = .otherLast) then .warnReach else .isReach
+  | r => r
+
+/-- Exact port of HOL `next_now_unreachable_def` (`panStaticScript.sml:384-386`):
+    whether reachability has decreased. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "next_now_unreachable_def"]
+def nextNowUnreachable (r r' : ReachableHOL) : Bool :=
+  (r == .isReach) && (r' != .isReach)
+
+/-- Exact port of HOL `branch_last_stmt_def` (`panStaticScript.sml:409-412`):
+    exit-ness of branches from definite function/loop exit flags. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "branch_last_stmt_def"]
+def branchLastStmt (doubleRet doubleLoopExit : Bool) : LastStmtHOL :=
+  if doubleRet || doubleLoopExit then .condExitLast else .otherLast
+
+/-- Exact port of HOL `seq_last_stmt_def` (`panStaticScript.sml:415-417`):
+    exit-ness of `Seq`'d progs, ignoring invisible exit-ness. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "seq_last_stmt_def"]
+def seqLastStmt (x y : LastStmtHOL) : LastStmtHOL :=
+  if y == .invisLast then x else y
+
+/-! ### Error message helpers (`panStaticScript.sml:423-572`) -/
+
+/-- Exact port of HOL `get_scope_desc_def` (`panStaticScript.sml:423-436`): the
+    description of the current scope. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "get_scope_desc_def"]
+def getScopeDesc : ScopeHOL → MlS
+  | .funScope fname desc => concat [ofString "function ", fname, desc]
+  | .declScope vname => concat [ofString "initialisation of global variable ", vname]
+  | .stcScope sname fld =>
+      concat [ofString "declaration of field ", fld,
+        ofString " in named struct ", sname]
+  | .topLevel => ofString "top-level declaration"
+
+/-- Exact port of HOL `get_scope_msg_def` (`panStaticScript.sml:442-452`): the
+    message for an out-of-scope identifier. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "get_scope_msg_def"]
+def getScopeMsg (idType : ScopedIdHOL) (loc id : MlS) (scope : ScopeHOL) : MlS :=
+  let idDesc :=
+    match idType with
+    | .var => ofString "variable "
+    | .fun => ofString "function "
+    | .stc => ofString "struct name "
+  concat [loc, idDesc, id, ofString " is not in scope in ",
+    getScopeDesc scope, ofString "\n"]
+
+/-- Exact port of HOL `primitive_idents_def` (`panStaticScript.sml:457-459`):
+    the recognised primitive identifiers used for usage hints. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "primitive_idents_def"]
+def primitiveIdents : List MlS := [ofString "__add_with_carry__"]
+
+/-- Exact port of HOL `add_primitive_hint_def` (`panStaticScript.sml:464-472`):
+    add the built-in primitive hint when `fname` is a primitive. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "add_primitive_hint_def"]
+def addPrimitiveHint (fname msg : MlS) : MlS :=
+  if fname ∈ primitiveIdents then
+    concat [msg, ofString "  note: ", fname,
+      ofString " is a built-in primitive only available in ",
+      ofString "declaration or assignment RHS positions\n"]
+  else msg
+
+/-- Exact port of HOL `get_redec_msg_def` (`panStaticScript.sml:478-489`): the
+    message for a redefined identifier. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "get_redec_msg_def"]
+def getRedecMsg (idType : ScopedIdHOL) (loc id : MlS) (scope : ScopeHOL) : MlS :=
+  let idDesc :=
+    match idType with
+    | .var => ofString "variable "
+    | .fun => ofString "function "
+    | .stc => ofString "struct name "
+  concat [loc, idDesc, id, ofString " is redeclared in ",
+    getScopeDesc scope, ofString "\n"]
+
+/-- Exact port of HOL `get_memop_msg_def` (`panStaticScript.sml:497-511`): the
+    message for a memory-op address. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "get_memop_msg_def"]
+def getMemopMsg (isLocal isLoad isUntrust : Bool) (loc : MlS) (scope : ScopeHOL) : MlS :=
+  let memType := if isLocal then ofString "local " else ofString "shared "
+  let opType := if isLoad then ofString "load " else ofString "store "
+  let issue :=
+    match isLocal, isUntrust with
+    | false, false => ofString "is "
+    | false, true => ofString "may be "
+    | true, false => ofString "is not "
+    | true, true => ofString "may not be "
+  concat [loc, memType, opType, ofString "address ", issue,
+    ofString "calculated from base in ", getScopeDesc scope, ofString "\n"]
+
+/-- Exact port of HOL `get_oparg_msg_def` (`panStaticScript.sml:517-527`): the
+    message for an operation's argument count. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "get_oparg_msg_def"]
+def getOpargMsg (isExact : Bool) (nExpected nGiven : MlS) (loc op : MlS)
+    (scope : ScopeHOL) : MlS :=
+  let issue := if isExact then ofString " only accepts "
+    else ofString " requires at least "
+  concat [loc, ofString "operation ", op, issue, nExpected,
+    ofString " operands, ", nGiven, ofString " provided in ",
+    getScopeDesc scope, ofString "\n"]
+
+/-- Exact port of HOL `get_unreach_msg_def` (`panStaticScript.sml:530-536`): the
+    message for an unreachable statement. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "get_unreach_msg_def"]
+def getUnreachMsg (loc last : MlS) (scope : ScopeHOL) : MlS :=
+  concat [loc, ofString "unreachable statement(s) after ", last,
+    ofString " in ", getScopeDesc scope, ofString "\n"]
+
+/-- Exact port of HOL `get_rogue_msg_def` (`panStaticScript.sml:542-549`): the
+    message for a loop exit outside a loop. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "get_rogue_msg_def"]
+def getRogueMsg (isBreak : Bool) (loc : MlS) (scope : ScopeHOL) : MlS :=
+  let stmt := if isBreak then ofString "break " else ofString "continue "
+  concat [loc, stmt, ofString "statement outside loop in ",
+    getScopeDesc scope, ofString "\n"]
+
+/-- Exact port of HOL `get_non_word_msg_def` (`panStaticScript.sml:552-557`): the
+    message for a non-word shape. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "get_non_word_msg_def"]
+def getNonWordMsg (desc shStr loc : MlS) (scope : ScopeHOL) : MlS :=
+  concat [loc, desc, ofString " has shape ", shStr,
+    ofString " instead of a word in ", getScopeDesc scope, ofString "\n"]
+
+/-- Exact port of HOL `get_shape_mismatch_msg_def` (`panStaticScript.sml:560-566`):
+    the message for a declared shape mismatch. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "get_shape_mismatch_msg_def"]
+def getShapeMismatchMsg (desc shStrActual shStrExpect loc : MlS) (scope : ScopeHOL) : MlS :=
+  concat [loc, desc, ofString " has shape ", shStrActual,
+    ofString " instead of declared shape ", shStrExpect,
+    ofString " in ", getScopeDesc scope, ofString "\n"]
+
+/-- Exact port of HOL `get_implementation_err_msg_def`
+    (`panStaticScript.sml:568-572`): the message for an impossible checker state. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "get_implementation_err_msg_def"]
+def getImplementationErrMsg (desc loc : MlS) (scope : ScopeHOL) : MlS :=
+  concat [loc, desc, ofString " in ", getScopeDesc scope, ofString "\n",
+    ofString "this should never happen. please report to a compiler developer\n"]
+
+/-! ### Misc functions (`panStaticScript.sml:578-610`) -/
+
+/-- Exact port of HOL `first_repeat_def` (`panStaticScript.sml:578-585`): the
+    first element of a sorted list that is repeated. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "first_repeat_def"]
+def firstRepeat : List MlS → Option MlS
+  | x1 :: x2 :: rest => if x1 = x2 then some x1 else firstRepeat (x2 :: rest)
+  | _ => none
+termination_by xs => xs.length
+
+/-- Exact port of HOL `binop_to_str_def` (`panStaticScript.sml:588-596`): the
+    `mlstring` name of a binary operation. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "binop_to_str_def"]
+def binopToStr : BinOp → MlS
+  | .add => ofString "Add"
+  | .sub => ofString "Sub"
+  | .and => ofString "And"
+  | .or => ofString "Or"
+  | .xor => ofString "Xor"
+
+/-- Exact port of HOL `panop_to_str_def` (`panStaticScript.sml:599-603`): the
+    `mlstring` name of a Pancake operation. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "panop_to_str_def"]
+def panopToStr : PanOp → MlS
+  | .mul => ofString "Mul"
+
+/-- Exact port of HOL `primop_to_str_def` (`panStaticScript.sml:606-610`): the
+    `mlstring` name of a Pancake primitive. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "primop_to_str_def"]
+def primopToStr : PrimOp → MlS
+  | .addCarry => ofString "AddCarry"
+
+end Flapjack.Pancake.PanStaticHOL

@@ -4142,6 +4142,7 @@ import Flapjack.RiscV.CorrectnessBackendRegisterMap
 import Flapjack.FlatCorrectness
 import Flapjack.Tests
 import Flapjack.Pancake.PanStatic
+import Flapjack.Pancake.PanStaticHOL
 import Flapjack.Parser
 import Flapjack.CakeParser.LexerImpl
 import Flapjack.CakeParser.LexerHOL
