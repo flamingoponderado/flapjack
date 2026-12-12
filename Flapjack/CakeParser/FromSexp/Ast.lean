@@ -13,7 +13,11 @@ decoding use source-reviewed structural recursion. -/
 namespace Flapjack.CakeParser.FromSexp
 open Flapjack.CakeParser.Sexp Flapjack.Basis.Pure.MlString Flapjack.AstHOL
 
-private def ascii (s : String) : List HolChar := (ofString s).explode
+/-- Local shorthand for `asciiChars`. As an abbrev it is unfolded at elaboration,
+so the decoders in this file test the same constant as the ones in
+`FromSexp.lean`, which is what lets the alternative decoders' guards be
+compared syntactically. -/
+private abbrev ascii := asciiChars
 
 /-- Decode an expression and all expression-bearing lists with explicit fuel. -/
 def decodeExpFuel : Nat → Sexp → Option Exp
