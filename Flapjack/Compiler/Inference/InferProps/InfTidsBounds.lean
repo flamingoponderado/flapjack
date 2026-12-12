@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Compiler.Inference.InferProps
+public import Flapjack.Compiler.Inference.Unify.Walk
 
 @[expose] public section
 
@@ -16,6 +17,7 @@ Counterparts of `inf_set_tids_infer_deBruijn_subst_SUBSET` and
 
 namespace Flapjack.Compiler.Inference.InferProps
 open Flapjack.Basis.Pure.MlString Flapjack.TypeSystemHOL Flapjack.Compiler.Inference.Infer
+open Flapjack.Compiler.Inference.Unify
 
 /-- A looked-up value occurs among the right components of the association
 list. Flapjack infrastructure for the source-substitution bound. -/
@@ -140,5 +142,37 @@ theorem infSetTidsInferTypeSubstSubset (subst : List (MlString × InferT)) (t : 
       (fun id => setTids t id ∨ ∃ s ∈ subst.map Prod.snd, infSetTids s id)
       (inferTypeSubst subst t) :=
   typeSubstTidsType subst t
+
+/-- The canonical inference substitution survives the broad-map codec. -/
+theorem holFmapAsFiniteSupportParamWitness_tVwalkSetTids_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport = s.finiteSupport ∧
+    FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  holFmapAsFiniteSupportParamWitness_tVR_subst s key
+
+/-- Original `t_vwalk_set_tids` (`inferPropsScript.sml:3496`): walking a
+    variable stays inside the substitution's identifier set. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "t_vwalk_set_tids"
+  (fmap_as_finite_support_parameters := [s])]
+theorem tVwalkSetTids (s : HolFiniteMapExact Nat InferT) (hw : tWfs s) :
+    ∀ v (tids : Nat → Prop),
+      infSetTidsSubst tids s → infSetTidsSubset tids (tVwalk s v) := by
+  intro v
+  refine tVwalkInd s hw
+    (fun v => ∀ tids, infSetTidsSubst tids s → infSetTidsSubset tids (tVwalk s v)) ?_ v
+  intro v ih tids hsub
+  rw [tVwalkEq s hw v]
+  cases hl : s.lookup v with
+  | none =>
+    simp [infSetTidsSubset, infSetTids]
+  | some t =>
+    cases t with
+    | uvar u =>
+      exact ih (.uvar u) u ⟨hl, rfl⟩ tids hsub
+    | varDb n =>
+      simp [infSetTidsSubset, infSetTids]
+    | app ts tc =>
+      exact hsub (.app ts tc) ⟨v, hl⟩
 
 end Flapjack.Compiler.Inference.InferProps
