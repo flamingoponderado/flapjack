@@ -13927,6 +13927,8 @@ run_probe pan_static_hol_typed_probeScript.sml pan_static_hol_typed_probe.out \
   get_non_word_msg_def_typed get_shape_mismatch_msg_def_typed \
   get_implementation_err_msg_def_typed first_repeat_def_typed \
   binop_to_str_def_typed panop_to_str_def_typed primop_to_str_def_typed \
+  check_fun_name_def_typed check_global_var_def_typed check_local_var_def_typed \
+  check_redec_var_def_typed \
   check_export_params_def_typed check_shape_def_typed check_id_shapes_def_typed \
   "$cake_dir/pancake/panStaticScript.sml" "$cake_dir/pancake"
 

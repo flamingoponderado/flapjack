@@ -567,6 +567,45 @@ infers it.  HOL's `if shape ≠ One` keeps its propositional form; Lean supplies
 the decidability through `Classical` because the recursive `ShapeHOL` carrier
 has no derived `DecidableEq`. -/
 
+/-- Exact port of HOL `check_fun_name_def` (`panStaticScript.sml:616-622`): look
+    the function up in the context, reporting an out-of-scope error with the
+    primitive hint. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "check_fun_name_def"]
+def checkFunName {α : Type} (ctxt : ContextHOL) (fname : MlS) :
+    M FuncInfoHOL StaterrHOL α :=
+  match Flapjack.Basis.Pure.Mlmap.lookup ctxt.funcs fname with
+  | none => error (.scopeErr (addPrimitiveHint fname
+      (getScopeMsg .fun ctxt.loc fname ctxt.scope)))
+  | some f => ret f
+
+/-- Exact port of HOL `check_global_var_def` (`panStaticScript.sml:625-630`). -/
+@[hol "cakeml/pancake/panStaticScript.sml" "check_global_var_def"]
+def checkGlobalVar {α : Type} (ctxt : ContextHOL) (vname : MlS) :
+    M GlobalInfoHOL StaterrHOL α :=
+  match Flapjack.Basis.Pure.Mlmap.lookup ctxt.globals vname with
+  | none => error (.scopeErr (getScopeMsg .var ctxt.loc vname ctxt.scope))
+  | some v => ret v
+
+/-- Exact port of HOL `check_local_var_def` (`panStaticScript.sml:633-638`). -/
+@[hol "cakeml/pancake/panStaticScript.sml" "check_local_var_def"]
+def checkLocalVar {α : Type} (ctxt : ContextHOL) (vname : MlS) :
+    M LocalInfoHOL StaterrHOL α :=
+  match Flapjack.Basis.Pure.Mlmap.lookup ctxt.locals vname with
+  | none => error (.scopeErr (getScopeMsg .var ctxt.loc vname ctxt.scope))
+  | some v => ret v
+
+/-- Exact port of HOL `check_redec_var_def` (`panStaticScript.sml:641-646`): a
+    variable declared neither locally nor globally passes silently; otherwise a
+    redeclaration warning is logged.  HOL's capture has the *error* type free
+    and the warning type fixed at `staterr`. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "check_redec_var_def"]
+def checkRedecVar {α : Type} (ctxt : ContextHOL) (vname : MlS) :
+    M Unit α StaterrHOL :=
+  match Flapjack.Basis.Pure.Mlmap.lookup ctxt.locals vname,
+      Flapjack.Basis.Pure.Mlmap.lookup ctxt.globals vname with
+  | none, none => ret ()
+  | _, _ => log (.warningErr (getRedecMsg .var ctxt.loc vname ctxt.scope))
+
 /-- Exact port of HOL `check_export_params_def` (`panStaticScript.sml:649-657`):
     reject every non-word exported parameter. -/
 @[hol "cakeml/pancake/panStaticScript.sml" "check_export_params_def"]
