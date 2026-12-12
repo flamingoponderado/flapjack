@@ -11,7 +11,7 @@ fun emit label th = (print (label ^ "=");
   print_term (concl th); print "\n");
 
 fun emit_exported label name =
-  case DB.lookup {Thy="fromSexp",Name=name} of
+  case DB.lookup {Thy="inferProps",Name=name} of
     NONE => raise Fail ("missing export " ^ name)
   | SOME (th,_) => emit label th;
 
@@ -263,3 +263,4 @@ val _ = capture "get_next_uvar_success_typed" "get_next_uvar_success";
 val _ = capture "option_case_eq_typed" "option_case_eq";
 val _ = capture "check_s_more_typed" "check_s_more";
 val _ = capture "init_infer_state_wfs_typed" "init_infer_state_wfs";
+val _ = emit_exported "t_walkstar_no_vars_typed" "t_walkstar_no_vars";
