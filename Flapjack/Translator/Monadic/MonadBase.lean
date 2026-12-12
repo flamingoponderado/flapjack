@@ -115,4 +115,147 @@ theorem ignoreBindCong {α β γ δ : Type} (x : M α β γ) (s : α) (x' : M α
           exact h v s'' hx
       | failure _ => simp only [ignoreBind, hx]
 
+/-! ## Success and failure shapes of the monad primitives
+
+The original `ml_monadBaseScript.sml:369-560` rules relate the monadic
+operations to `M_success`/`M_failure` pairs. HOL's `exc` constructors are
+`Exc.success`/`Exc.failure`, `st_ex_return` is `ret` and `st_ex_bind` is
+`bind`. -/
+
+/-- Original `st_ex_return_success` (`ml_monadBaseScript.sml:369`): a return
+    succeeds with its argument and keeps the state. -/
+@[hol "cakeml/translator/monadic/monad_base/ml_monadBaseScript.sml" "st_ex_return_success"]
+theorem ret_success {state value exception : Type} (v : value) (st : state)
+    (r : Exc value exception) (st' : state) :
+    (ret v st = (r, st')) ↔ r = .success v ∧ st' = st := by
+  simp [ret]
+  constructor
+  · rintro ⟨rfl, rfl⟩
+    exact ⟨rfl, rfl⟩
+  · rintro ⟨rfl, rfl⟩
+    exact ⟨rfl, rfl⟩
+
+/-- Original `st_ex_bind_success` (`ml_monadBaseScript.sml:378`): a bind
+    succeeds exactly through a successful first step. -/
+@[hol "cakeml/translator/monadic/monad_base/ml_monadBaseScript.sml" "st_ex_bind_success"]
+theorem bind_success {state value result exception : Type}
+    (f : M state value exception) (g : value → M state result exception)
+    (st : state) (st' : state) (v : result) :
+    (bind f g st = (.success v, st')) ↔
+      ∃ v' st'', f st = (.success v', st'') ∧ g v' st'' = (.success v, st') := by
+  cases h : f st with
+  | mk r s'' =>
+    cases r with
+    | success v' =>
+      simp only [bind, h]
+      constructor
+      · intro hg
+        exact ⟨v', s'', rfl, hg⟩
+      · rintro ⟨a, b, ⟨rfl, rfl⟩, hg⟩
+        exact hg
+    | failure e =>
+      simp only [bind, h]
+      simp
+
+/-- Original `otherwise_success` (`ml_monadBaseScript.sml:393`): `x otherwise y`
+    succeeds when `x` succeeds or when `x` fails and `y` succeeds. -/
+@[hol "cakeml/translator/monadic/monad_base/ml_monadBaseScript.sml" "otherwise_success"]
+theorem otherwise_success {α β γ : Type} (x y : M α β γ) (s : α) (v : β) (s' : α) :
+    (otherwise x y s = (.success v, s')) ↔
+      x s = (.success v, s') ∨
+        ∃ e s'', x s = (.failure e, s'') ∧ y s'' = (.success v, s') := by
+  cases h : x s with
+  | mk r s'' =>
+    cases r with
+    | success w => simp [otherwise, h]
+    | failure e =>
+      simp only [otherwise, h]
+      constructor
+      · intro hg
+        exact Or.inr ⟨e, s'', rfl, hg⟩
+      · rintro (hx | ⟨a, b, ⟨rfl, rfl⟩, hg⟩)
+        · simp at hx
+        · exact hg
+
+/-- Original `otherwise_failure` (`ml_monadBaseScript.sml:407`): `x otherwise y`
+    fails only when both alternatives fail. -/
+@[hol "cakeml/translator/monadic/monad_base/ml_monadBaseScript.sml" "otherwise_failure"]
+theorem otherwise_failure {α β γ : Type} (x y : M α β γ) (s : α) (e : γ) (s' : α) :
+    (otherwise x y s = (.failure e, s')) ↔
+      ∃ e' s'', x s = (.failure e', s'') ∧ y s'' = (.failure e, s') := by
+  cases h : x s with
+  | mk r s'' =>
+    cases r with
+    | success w => simp [otherwise, h]
+    | failure e' =>
+      simp only [otherwise, h]
+      constructor
+      · intro hg
+        exact ⟨e', s'', rfl, hg⟩
+      · rintro ⟨a, b, ⟨rfl, rfl⟩, hg⟩
+        exact hg
+
+/-- Original `otherwise_eq` (`ml_monadBaseScript.sml:420`): the full result shape
+    of `x otherwise y`. -/
+@[hol "cakeml/translator/monadic/monad_base/ml_monadBaseScript.sml" "otherwise_eq"]
+theorem otherwise_eq {α β γ : Type} (x y : M α β γ) (s : α) (r : Exc β γ) (s' : α) :
+    (otherwise x y s = (r, s')) ↔
+      (∃ v, (x s = (.success v, s') ∧ r = .success v) ∨
+        ∃ e s'', x s = (.failure e, s'') ∧ y s'' = (.success v, s') ∧ r = .success v) ∨
+      ∃ e e' s'', x s = (.failure e', s'') ∧ y s'' = (.failure e, s') ∧ r = .failure e := by
+  cases r with
+  | success v =>
+    rw [otherwise_success]
+    constructor
+    · rintro (hx | ⟨e, s'', hx, hy⟩)
+      · exact Or.inl ⟨v, Or.inl ⟨hx, rfl⟩⟩
+      · exact Or.inl ⟨v, Or.inr ⟨e, s'', hx, hy, rfl⟩⟩
+    · rintro (⟨v', hx | hx⟩ | ⟨e, e', s'', hf, hg, hr⟩)
+      · obtain ⟨hxs, hvv⟩ := hx
+        cases hvv
+        exact Or.inl hxs
+      · obtain ⟨e2, s2, hxs, hys, hvv⟩ := hx
+        cases hvv
+        exact Or.inr ⟨e2, s2, hxs, hys⟩
+      · cases hr
+  | failure e =>
+    rw [otherwise_failure]
+    constructor
+    · rintro ⟨e', s'', hf, hg⟩
+      exact Or.inr ⟨e, e', s'', hf, hg, rfl⟩
+    · rintro (⟨v, hx | hx⟩ | ⟨e1, e', s'', hf, hg, hr⟩)
+      · obtain ⟨hxs, hv⟩ := hx
+        cases hv
+      · obtain ⟨e2, s2, hxs, hys, hv⟩ := hx
+        cases hv
+      · cases hr
+        exact ⟨e', s'', hf, hg⟩
+
+/-- Original `can_success` (`ml_monadBaseScript.sml:438`): `can` never fails. -/
+@[hol "cakeml/translator/monadic/monad_base/ml_monadBaseScript.sml" "can_success"]
+theorem can_success {α β γ δ : Type} (f : γ → M α δ β) (x : γ) (s : α) (e : β)
+    (s' : α) :
+    (can f x s = (.failure e, s')) ↔ False := by
+  rw [can]
+  cases h : f x s with
+  | mk r s'' =>
+    cases r with
+    | success v => simp [otherwise, ignoreBind, ret, h]
+    | failure err => simp [otherwise, ignoreBind, ret, h]
+
+/-- Original `Marray_alloc_success` (`ml_monadBaseScript.sml:546`): allocation
+    always succeeds and stores the replicated array. -/
+@[hol "cakeml/translator/monadic/monad_base/ml_monadBaseScript.sml" "Marray_alloc_success"]
+theorem arrayAlloc_success {state value exception : Type}
+    (setArr : List value → state → state) (n : Nat) (x : value) (s : state)
+    (r : Exc Unit exception) (s' : state) :
+    (arrayAlloc setArr n x s = (r, s')) ↔
+      r = .success () ∧ s' = setArr (List.replicate n x) s := by
+  simp [arrayAlloc]
+  constructor
+  · rintro ⟨rfl, rfl⟩
+    exact ⟨rfl, rfl⟩
+  · rintro ⟨rfl, rfl⟩
+    exact ⟨rfl, rfl⟩
+
 end Flapjack.Translator.Monadic.MonadBase

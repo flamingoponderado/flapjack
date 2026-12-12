@@ -1111,6 +1111,7 @@
     {"bytes": 344, "out": "mknode_probe.out", "rows": 3, "sha256": "28c4ad224cbd50e28ce00412f7d61105bae92a4a8d3dea9457d2646badbc3009"},
     {"bytes": 174, "out": "mksubtree_probe.out", "rows": 2, "sha256": "91f7cb50b5c4d177f3a2e810ad42c815fdf8d38bdf4f31a60c385c51c8ee523c"},
     {"bytes": 88, "out": "ml_monad_base_m_typed_probe.out", "rows": 2, "sha256": "06f9fe5509419c320a8624a20f5b6899cd7ac64f64b311457e3953f659058c13"},
+    {"bytes": 3745, "out": "ml_monad_base_success_typed_probe.out", "rows": 14, "sha256": "5d84433035e61047ed14352285f88e8d19cabea890d0d6cb224675a3d6663cb3"},
     {"bytes": 2734, "out": "ml_monad_base_typed_probe.out", "rows": 15, "sha256": "9a21c0a95d0dd65f250fb0f23dbd1166c4cb2b269d6a92e22d57b9236e18c78a"},
     {"bytes": 4959, "out": "ml_monad_refs_typed_probe.out", "rows": 24, "sha256": "a83e6668213b4ac4205ccd85c1bf6552d7e82f773f77378265d7cc14b9a49954"},
     {"bytes": 10427, "out": "mlint_typed_probe.out", "rows": 59, "sha256": "0f007c0070d34c9a69d1ec203fdcf0fc49906a96327bc4f177b9aea15c8a5164"},

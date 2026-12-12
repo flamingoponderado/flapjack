@@ -13750,6 +13750,16 @@ run_probe misc_fields_splitlines_typed_probeScript.sml misc_fields_splitlines_ty
   "$cake_dir/misc/miscScript.sml" \
   "$cake_dir/misc"
 
+# Typed source typing for ml_monadBase's local success lemmas.
+run_probe ml_monad_base_success_typed_probeScript.sml ml_monad_base_success_typed_probe.out \
+  st_ex_return_success_typed st_ex_bind_success_typed otherwise_success_typed \
+  otherwise_failure_typed otherwise_eq_typed can_success_typed \
+  Marray_length_success_typed Marray_sub_success_typed Marray_sub_failure_typed \
+  Marray_sub_eq_typed Marray_update_success_typed Marray_update_failure_typed \
+  Marray_update_eq_typed Marray_alloc_success_typed \
+  "$cake_dir/translator/monadic/monad_base/ml_monadBaseScript.sml" \
+  "$cake_dir/translator/monadic/monad_base"
+
 # Typed source typing for pegComplete's pair/list helpers.
 run_probe peg_complete_typed_probeScript.sml peg_complete_typed_probe.out \
   ALL_FST_NEQ_typed FST_NEQ_typed MAP_EQ_CONS_typed elim_disjineq_typed \
