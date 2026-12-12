@@ -77,6 +77,10 @@ val _ = (print "same_type_refl_typed=";
   print_term (Parse.Term `!t. same_type t t`); print "\n");
 val _ = (print "sing_list_typed=";
   print_term (Parse.Term `!l. LENGTH l = 1 <=> ?x. l = [x]`); print "\n");
+val _ = (print "EVERY_LIST_REL_typed=";
+  print_term (Parse.Term `!n ctMap tenvS t vs.
+    EVERY (\v. type_v n ctMap tenvS v t) vs =
+    LIST_REL (type_v n ctMap tenvS) vs (REPLICATE (LENGTH vs) t)`); print "\n");
 val _ = (print "type_v_Boolv_typed=";
   print_term (Parse.Term `ctMap_has_bools ctMap ==> type_v tvs ctMap tenvS (Boolv b) Tbool`);
   print "\n");
@@ -348,3 +352,5 @@ val _ = (print "store_alloc_type_sound_typed=";
 val _ = emit "opapp_type_sound_typed" "opapp_type_sound";
 
 val _ = emit "build_conv_type_sound_typed" "build_conv_type_sound";
+
+val _ = emit "EVERY_REPLICATE_typed" "EVERY_REPLICATE";

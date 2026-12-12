@@ -13303,7 +13303,8 @@ run_probe type_sound_typed_probeScript.sml type_sound_typed_probe.out \
   ctor_canonical_values_thm_typed store_assign_type_sound_typed has_lists_v_to_list_typed \
   weakS_refl_typed weakS_bind_typed weak_tenvE_def_typed weak_tenvE_refl_typed \
   prim_canonical_Boolv_thm_typed prim_canonical_Boolv_cases_typed \
-  same_type_refl_typed sing_list_typed type_v_Boolv_typed type_funs_fst_typed \
+  same_type_refl_typed sing_list_typed EVERY_LIST_REL_typed \
+  type_v_Boolv_typed type_funs_fst_typed \
   check_ctor_tenv_dups_typed type_sound_invariant_union_typed type_env_conv_thm_typed \
   type_recfun_env_help_typed type_recfun_env_typed \
   weak_tenvE_freevars_typed weak_tenvE_bind_typed weak_tenvE_opt_bind_typed \
@@ -13316,7 +13317,7 @@ run_probe type_sound_typed_probeScript.sml type_sound_typed_probe.out \
   type_p_weakening_typed type_e_weakening_typed type_v_weakening_typed \
   type_sv_weakening_typed type_s_weakening_typed type_all_env_weakening_typed \
   type_d_weakening_typed store_alloc_type_sound_typed opapp_type_sound_typed \
-  build_conv_type_sound_typed \
+  build_conv_type_sound_typed EVERY_REPLICATE_typed \
   "$cake_dir/semantics/proofs/typeSoundScript.sml" \
   "$cake_dir/semantics/proofs"
 

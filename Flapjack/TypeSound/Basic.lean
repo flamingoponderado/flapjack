@@ -463,13 +463,33 @@ theorem doEq_Boolv (b b' : Bool) :
       decide
     | false => simp [doEq, doEqList, boolValue]
 
-/-- HOL's `EVERY_REPLICATE` (`typeSoundScript.sml:1309`), left untagged: HOL states
-    a Bool equality between `EVERY` over `vs` and `EVERY` over the `ZIP` with
-    `REPLICATE (LENGTH vs) t'`. Lean's `TypeV` is an inductive `Prop` with no
-    `Decidable` instance, so the Bool-valued form cannot be rendered as
-    `decide`; the faithful statement is the propositional equivalence of the two
-    `List.Forall`s (see question Q26). -/
-theorem everyReplicate (tvs : Nat) (ctMap : CtorTypes) (tenv : StoreTypes)
+/-- Canonical-map witness for the `EVERY_REPLICATE` constructor map. -/
+theorem holFmapAsFiniteSupportParamWitness_everyReplicate_ctMap
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctMap) ctMap.finiteSupport = ctMap := by
+  cases ctMap
+  rfl
+
+/-- Canonical-map witness for the `EVERY_REPLICATE` store-type map. -/
+theorem holFmapAsFiniteSupportParamWitness_everyReplicate_tenv
+    (tenv : HolFiniteMapExact Nat StoreT) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup tenv) tenv.finiteSupport = tenv := by
+  cases tenv
+  rfl
+
+/-- Original `EVERY_REPLICATE` (`typeSoundScript.sml:1309`): the typed capture
+    `EVERY_REPLICATE_typed` states the Bool-valued `EVERY ... ⇔ EVERY ...`
+    equation over `ZIP (vs, REPLICATE (LENGTH vs) t')`. Lean's `TypeV` is a
+    `Prop`, so the faithful rendering of the Bool equation is the propositional
+    equivalence of the two `List.Forall`s (Q26, applied: HOL's `=` on `bool` is
+    the same as `⇔`, and `EVERY f l` is `List.Forall f l` on the Prop form);
+    `ZIP`/`REPLICATE` are `List.zip`/`List.replicate`. The two map parameters
+    are the canonical `HolFiniteMapExact` carriers, with their witnesses above. -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "EVERY_REPLICATE"
+  (fmap_as_finite_support_parameters := [ctMap, tenv])]
+theorem everyReplicate (tvs : Nat)
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+    (tenv : HolFiniteMapExact Nat StoreT)
     (t' : SemanticT) (vs : List Value) :
     List.Forall (fun x => TypeV tvs ctMap tenv x t') vs ↔
       List.Forall (fun p => TypeV tvs ctMap tenv p.1 p.2)
@@ -481,12 +501,33 @@ theorem everyReplicate (tvs : Nat) (ctMap : CtorTypes) (tenv : StoreTypes)
     rw [List.replicate_succ, List.zip_cons_cons]
     simp [ih]
 
-/-- HOL's `EVERY_LIST_REL` (`typeSoundScript.sml:1316`), left untagged for the same
-    reason as `everyReplicate`: HOL equates the Bool-valued `EVERY` with the
-    Bool-valued `LIST_REL`, and the undecidable `TypeV` forces the propositional
-    form (`List.Forall` versus `List.Forall₂`, matching the existing
-    `TypeVList ↔ List.Forall₂ (TypeV …)`). -/
-theorem everyListRel (n : Nat) (ctMap : CtorTypes) (tenvS : StoreTypes)
+/-- Canonical-map witness for the `EVERY_LIST_REL` constructor map. -/
+theorem holFmapAsFiniteSupportParamWitness_everyListRel_ctMap
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent)) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup ctMap) ctMap.finiteSupport = ctMap := by
+  cases ctMap
+  rfl
+
+/-- Canonical-map witness for the `EVERY_LIST_REL` store-type map. -/
+theorem holFmapAsFiniteSupportParamWitness_everyListRel_tenvS
+    (tenvS : HolFiniteMapExact Nat StoreT) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup tenvS) tenvS.finiteSupport = tenvS := by
+  cases tenvS
+  rfl
+
+/-- Original `EVERY_LIST_REL` (`typeSoundScript.sml:1316`, `[local]`): the
+    literal typed replay `EVERY_LIST_REL_typed` states the Bool-valued
+    `EVERY ... ⇔ LIST_REL ...` equation over `REPLICATE (LENGTH vs) t`. Lean
+    renders it as the propositional equivalence between the `List.Forall` of the
+    one-place `TypeV` and the `List.Forall₂` of the two-place one, because
+    `TypeV` is a `Prop` (Q26 applied; this matches the existing
+    `TypeVList ↔ List.Forall₂ (TypeV …)`). The two map parameters are the
+    canonical `HolFiniteMapExact` carriers, with their witnesses above. -/
+@[hol "cakeml/semantics/proofs/typeSoundScript.sml" "EVERY_LIST_REL" 1316
+  (fmap_as_finite_support_parameters := [ctMap, tenvS])]
+theorem everyListRel (n : Nat)
+    (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+    (tenvS : HolFiniteMapExact Nat StoreT)
     (t : SemanticT) (vs : List Value) :
     List.Forall (fun v => TypeV n ctMap tenvS v t) vs ↔
       List.Forall₂ (TypeV n ctMap tenvS) vs (List.replicate vs.length t) := by
