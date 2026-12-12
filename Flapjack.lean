@@ -4192,6 +4192,7 @@ import Flapjack.Test.DataToWordFloatingParity
 import Flapjack.Test.CakeWordStagesParity
 import Flapjack.Test.CakeWordOptimiseStagesParity
 import Flapjack.CakeParser.FromSexp
+import Flapjack.CakeParser.FromSexp.Alt
 import Flapjack.CakeParser.FromSexp.Operators
 import Flapjack.CakeParser.FromSexp.Ast
 import Flapjack.CakeParser.FromSexp.SexpLemmas

@@ -337,6 +337,7 @@ val _ = emit_exported "sexppat_patsexp_typed" "sexppat_patsexp";
 val _ = emit_exported "sexpprim_type_testsexp_typed" "sexpprim_type_testsexp";
 val _ = emit_exported "sexptest_testsexp_typed" "sexptest_testsexp";
 val _ = emit_exported "sexptype_def_typed" "sexptype_def";
+val _ = emit_exported "sexptype_alt_def_typed" "sexptype_alt_def";
 val _ = emit_exported "sexptype_def_def_typed" "sexptype_def_def";
 val _ = emit_exported "sexptype_def_type_defsexp_typed" "sexptype_def_type_defsexp";
 val _ = emit_exported "sexptype_typesexp_typed" "sexptype_typesexp";
