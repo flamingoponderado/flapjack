@@ -2,6 +2,8 @@ module
 
 public import Flapjack.Pancake.PanLang.Decl
 public import Flapjack.Basis.Pure.MlString.Ops
+public import Flapjack.Basis.Pure.MlString.Order
+public import Flapjack.Basis.Pure.MlList
 public import Flapjack.Basis.Pure.MlInt
 public import Flapjack.Misc.ListLookup
 public import Flapjack.FiniteMap.AlistExact.Lookup
@@ -752,5 +754,386 @@ noncomputable def checkIdShapes {κ α : Type} (sctxt : List (MlS × κ)) (loc :
         (fun scope' =>
           bind (checkShape sctxt loc scope' shape)
             (fun _ => checkIdShapes sctxt loc scope ids))
+
+/-! ### The main static checking functions -/
+
+/-- Exact port of HOL `static_check_names_def` (`panStaticScript.sml:1945-1973`):
+    collect every `Name` declaration into the struct context, rejecting a
+    redeclaration, a repeated field name (HOL's `first_repeat` over the sorted
+    field names), and ill-shaped field shapes.  HOL's `sort mlstring_lt` is the
+    tagged `Flapjack.Basis.Pure.MlList.sort` and `size_of_sh_with_ctxt` the
+    tagged `sizeOfShapeWithContextHOL`; the warning type is free. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "static_check_names_def"]
+noncomputable def staticCheckNames {α : Type} {width : Nat} [NeZero width]
+    (sctxt : List (MlS × StructInfoHOLExact)) :
+    List (DeclHOL width) → M (List (MlS × StructInfoHOLExact)) StaterrHOL α
+  | [] => ret sctxt
+  | .name name flds :: decls =>
+      bind
+        (match holALookup sctxt name with
+          | some _ => error (.scopeErr (getRedecMsg .stc (ofString "") name .topLevel))
+          | none => ret ())
+        (fun _ =>
+          bind
+            (match firstRepeat
+                (Flapjack.Basis.Pure.MlList.sort
+                  Flapjack.Basis.Pure.MlString.Order.mlstringLt (flds.map Prod.fst)) with
+              | some fld =>
+                  error (.scopeErr (concat [ofString "field ", fld,
+                    ofString " is redeclared in struct name ", name, ofString "\n"]))
+              | none => ret ())
+            (fun _ =>
+              bind
+                (checkIdShapes sctxt (ofString "") (.stcScope name (ofString "")) flds)
+                (fun _ =>
+                  let info : StructInfoHOLExact :=
+                    { fields := flds
+                      size := sizeOfShapeWithContextHOL sctxt (.comb (flds.map Prod.snd)) }
+                  staticCheckNames ((name, info) :: sctxt) decls)))
+  | _ :: decls => staticCheckNames sctxt decls
+
+/-! ### The expression checker -/
+
+/-- `sizeOf` never exceeds the size of the list it is taken from: the second
+    projection of `List.unzip` is `List.map Prod.snd`, which loses the first
+    components.  Used only to discharge `staticCheckExp`'s termination goal for
+    the `NStruct` clause, where HOL's `UNZIP eflds` extracts the field
+    expressions. -/
+theorem sizeOf_map_snd_le {α β : Type} [SizeOf α] [SizeOf β] (l : List (α × β)) :
+    sizeOf (l.map Prod.snd) ≤ sizeOf l := by
+  induction l with
+  | nil => simp
+  | cons p rest ih =>
+    obtain ⟨a, b⟩ := p
+    simp only [List.map_cons]
+    simp
+    omega
+
+/-- The same bound stated for `List.unzip`, whose second projection is the
+    mapped list above. -/
+theorem sizeOf_unzip_snd_le {α β : Type} [SizeOf α] [SizeOf β] (l : List (α × β)) :
+    sizeOf l.unzip.2 ≤ sizeOf l := by
+  induction l with
+  | nil => simp
+  | cons p rest ih =>
+    obtain ⟨a, b⟩ := p
+    have h := sizeOf_map_snd_le rest
+    simp only [List.unzip_cons]
+    simp
+    omega
+
+/-! The expression checker: HOL's `static_check_exp_def` and
+`static_check_exps_def`, mutually recursive on `exp_size`/`list_size exp_size`
+(rendered by `sizeOf`).  Every clause is HOL's: `Const`/`BaseAddr`/`TopAddr`
+are `WordB NotBased`, `BytesInWord` likewise, the two `Var` forms look the
+local/global up and convert the stored shape, `RStruct` collects the field
+shapes, `RField`/`NField` project a field, `NStruct` checks the declared fields
+through `checkStructFields`, the three loads warn on a `NotBased`/`NotTrusted`
+address and return a `Trusted` word, `Op`/`Panop` check the arity (exactly two
+for `Sub`/`Mul`, at least two otherwise) and the operand shapes, `Cmp` compares
+the two shapes, and `Shift` returns the second operand's info.  HOL's
+`UNZIP`/`ZIP` are `List.unzip`/`List.zip`, written as two `let`s on
+`unzip.1`/`unzip.2` so the termination measure sees the recursive argument. -/
+
+mutual
+  /-- Exact port of HOL `static_check_exp_def` (`panStaticScript.sml:806-1042`). -/
+  @[hol "cakeml/pancake/panStaticScript.sml" "static_check_exp_def"]
+  noncomputable def staticCheckExp {width : Nat} [NeZero width] (ctxt : ContextHOL) :
+      ExpHOL width → M ExpReturnHOL StaterrHOL StaterrHOL
+    | .const _ => ret { shBd := .wordB .notBased }
+    | .var .local vname =>
+        bind (checkLocalVar ctxt vname) (fun vinf => ret { shBd := vinf.vshBd })
+    | .var .global vname =>
+        bind (checkGlobalVar ctxt vname) (fun vinf =>
+          match shBdFromSh ctxt.structs .trusted vinf.vshape with
+          | some sb => ret { shBd := sb }
+          | none => error (.scopeErr (getImplementationErrMsg
+              (ofString "static analysis failed to convert in-scope shape")
+              ctxt.loc ctxt.scope)))
+    | .rstruct exps =>
+        bind (staticCheckExps ctxt exps) (fun esret => ret { shBd := .structB esret.shBds })
+    | .rfield index exp =>
+        bind (staticCheckExp ctxt exp) (fun eret =>
+          match indexShBd index eret.shBd with
+          | none => error (.shapeErr (concat [ctxt.loc, ofString "expression shape ",
+              shBdToStr eret.shBd, ofString " has no field at index ",
+              Flapjack.Basis.Pure.MlInt.numToStr index, ofString " in ",
+              getScopeDesc ctxt.scope, ofString "\n"]))
+          | some sb => ret { shBd := sb })
+    | .nstruct name eflds =>
+        bind
+          (match holALookup ctxt.structs name with
+            | some info => ret info
+            | none => error (.scopeErr (getScopeMsg .stc ctxt.loc name ctxt.scope)))
+          (fun sinfo =>
+            let fieldNames := eflds.unzip.1
+            let fieldExps := eflds.unzip.2
+            bind (staticCheckExps ctxt fieldExps) (fun esret =>
+              let fieldSbs := fieldNames.zip esret.shBds
+              bind (checkStructFields ctxt name sinfo.fields fieldSbs) (fun _ =>
+                ret { shBd := .namedB name fieldSbs })))
+    | .nfield field exp =>
+        bind (staticCheckExp ctxt exp) (fun eret =>
+          match fieldShBd field eret.shBd with
+          | none => error (.shapeErr (concat [ctxt.loc, ofString "expression shape ",
+              shBdToStr eret.shBd, ofString " has no field ", field,
+              ofString " in ", getScopeDesc ctxt.scope, ofString "\n"]))
+          | some sb => ret { shBd := sb })
+    | .load shape addr =>
+        bind (checkShape ctxt.structs ctxt.loc ctxt.scope shape) (fun _ =>
+          bind (staticCheckExp ctxt addr) (fun aret =>
+            bind
+              (match aret.shBd with
+                | .structB _ => error (.shapeErr (getNonWordMsg
+                    (ofString "load address") (shBdToStr aret.shBd) ctxt.loc ctxt.scope))
+                | .namedB _ _ => error (.shapeErr (getNonWordMsg
+                    (ofString "load address") (shBdToStr aret.shBd) ctxt.loc ctxt.scope))
+                | .wordB .notBased => log (.warningErr
+                    (getMemopMsg true true false ctxt.loc ctxt.scope))
+                | .wordB .notTrusted => log (.warningErr
+                    (getMemopMsg true true true ctxt.loc ctxt.scope))
+                | _ => ret ())
+              (fun _ =>
+                match shBdFromSh ctxt.structs .trusted shape with
+                | some sb => ret { shBd := sb }
+                | none => error (.scopeErr (getImplementationErrMsg
+                    (ofString "static analysis failed to convert in-scope shape")
+                    ctxt.loc ctxt.scope)))))
+    | .load32 addr =>
+        bind (staticCheckExp ctxt addr) (fun aret =>
+          bind
+            (match aret.shBd with
+              | .structB _ => error (.shapeErr (getNonWordMsg
+                  (ofString "load address") (shBdToStr aret.shBd) ctxt.loc ctxt.scope))
+              | .namedB _ _ => error (.shapeErr (getNonWordMsg
+                  (ofString "load address") (shBdToStr aret.shBd) ctxt.loc ctxt.scope))
+              | .wordB .notBased => log (.warningErr
+                  (getMemopMsg true true false ctxt.loc ctxt.scope))
+              | .wordB .notTrusted => log (.warningErr
+                  (getMemopMsg true true true ctxt.loc ctxt.scope))
+              | _ => ret ())
+            (fun _ => ret { shBd := .wordB .trusted }))
+    | .loadByte addr =>
+        bind (staticCheckExp ctxt addr) (fun aret =>
+          bind
+            (match aret.shBd with
+              | .structB _ => error (.shapeErr (getNonWordMsg
+                  (ofString "load address") (shBdToStr aret.shBd) ctxt.loc ctxt.scope))
+              | .namedB _ _ => error (.shapeErr (getNonWordMsg
+                  (ofString "load address") (shBdToStr aret.shBd) ctxt.loc ctxt.scope))
+              | .wordB .notBased => log (.warningErr
+                  (getMemopMsg true true false ctxt.loc ctxt.scope))
+              | .wordB .notTrusted => log (.warningErr
+                  (getMemopMsg true true true ctxt.loc ctxt.scope))
+              | _ => ret ())
+            (fun _ => ret { shBd := .wordB .trusted }))
+    | .op bop exps =>
+        let opStr := binopToStr bop
+        let nargs := exps.length
+        bind
+          (match bop with
+            | .sub =>
+                if nargs ≠ 2 then error (.genErr (getOpargMsg true (ofString "2")
+                  (Flapjack.Basis.Pure.MlInt.numToStr nargs) ctxt.loc opStr ctxt.scope))
+                else ret ()
+            | _ =>
+                if nargs < 2 then error (.genErr (getOpargMsg false (ofString "2")
+                  (Flapjack.Basis.Pure.MlInt.numToStr nargs) ctxt.loc opStr ctxt.scope))
+                else ret ())
+          (fun _ =>
+            bind (staticCheckExps ctxt exps) (fun esret =>
+              bind (checkOperands ctxt opStr esret.shBds) (fun b =>
+                ret { shBd := .wordB b })))
+    | .panop pop exps =>
+        let opStr := panopToStr pop
+        let nargs := exps.length
+        bind
+          (if nargs ≠ 2 then error (.genErr (getOpargMsg true (ofString "2")
+            (Flapjack.Basis.Pure.MlInt.numToStr nargs) ctxt.loc opStr ctxt.scope))
+          else ret ())
+          (fun _ =>
+            bind (staticCheckExps ctxt exps) (fun esret =>
+              bind (checkOperands ctxt opStr esret.shBds) (fun b =>
+                ret { shBd := .wordB b })))
+    | .cmp _ left right =>
+        bind (staticCheckExp ctxt left) (fun eret1 =>
+          bind (staticCheckExp ctxt right) (fun eret2 =>
+            bind
+              (if !(shBdEqShapes eret1.shBd eret2.shBd) then
+                error (.shapeErr (concat [ctxt.loc,
+                  ofString "comparison given operands of different shapes in ",
+                  getScopeDesc ctxt.scope, ofString "\n"]))
+              else ret ())
+              (fun _ => ret { shBd := .wordB .notBased })))
+    | .shift _ left right =>
+        bind (staticCheckExp ctxt left) (fun eret1 =>
+          bind (staticCheckExp ctxt right) (fun eret2 =>
+            bind
+              (if !(shBdHasShape .one eret1.shBd) then
+                error (.shapeErr (getNonWordMsg (ofString "shifted expression")
+                  (shBdToStr eret1.shBd) ctxt.loc ctxt.scope))
+              else if !(shBdHasShape .one eret2.shBd) then
+                error (.shapeErr (getNonWordMsg (ofString "shift expression")
+                  (shBdToStr eret2.shBd) ctxt.loc ctxt.scope))
+              else ret ())
+              (fun _ => ret eret2)))
+    | .baseAddr => ret { shBd := .wordB .based }
+    | .topAddr => ret { shBd := .wordB .based }
+    | .bytesInWord => ret { shBd := .wordB .notBased }
+  termination_by e => sizeOf e
+  decreasing_by
+    all_goals simp_wf
+    any_goals omega
+    any_goals
+      have h : sizeOf (List.map Prod.snd eflds) ≤ sizeOf eflds :=
+        sizeOf_map_snd_le eflds
+      omega
+
+  /-- HOL's `static_check_exps` half of the mutual `static_check_exp_def`
+      (`panStaticScript.sml:1032-1042`): check every expression in order and
+      collect the shaped basednesses.  HOL declares both functions under the
+      single name `static_check_exp_def`, so this half carries no `@[hol]`
+      reference and is documented in `staticCheckExp`'s manifest row. -/
+  noncomputable def staticCheckExps {width : Nat} [NeZero width] (ctxt : ContextHOL) :
+      List (ExpHOL width) → M ExpsReturnHOL StaterrHOL StaterrHOL
+    | [] => ret { shBds := [] }
+    | exp :: exps =>
+        bind (staticCheckExp ctxt exp) (fun eret =>
+          bind (staticCheckExps ctxt exps) (fun esret =>
+            ret { shBds := eret.shBd :: esret.shBds }))
+  termination_by es => sizeOf es
+end
+
+/-! ### The declaration checker -/
+
+/-- Exact port of HOL `static_check_decls_def` (`panStaticScript.sml:1820-1939`):
+    walk the declarations building the function, global and exception contexts.
+    `Name` declarations are skipped (already collected by `static_check_names`),
+    a `Decl` builds a top-level `ContextHOL` over empty `locals`/`funcs`,
+    rejects a redeclaration, checks the shape and the initialisation
+    expression, and inserts the global's shape; an `ExnDecl` rejects a
+    redeclaration and inserts the shape; a `Function` rejects a redeclaration,
+    then for `main` rejects arguments/export/non-word return, and for other
+    functions rejects repeated parameter names, and for exported ones the
+    arity over 4, the parameter shapes and a non-word return, while unexported
+    ones get their parameter and return shapes checked plus the 32-word size
+    bound.  HOL's `empty mlstring$compare` is the reviewed
+    `Mlmap.empty MlString.Order.compare`, `insert`/`member` are the reviewed
+    `Mlmap` wrappers, `sort mlstring_lt` the tagged `MlList.sort`, and
+    `size_of_sh_with_ctxt` the tagged `sizeOfShapeWithContextHOL`.  The warning
+    type is fixed at `staterr`. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "static_check_decls_def"]
+noncomputable def staticCheckDecls {width : Nat} [NeZero width]
+    (fctxt : Flapjack.Basis.Pure.Mlmap.Mlmap MlS FuncInfoHOL)
+    (gctxt : Flapjack.Basis.Pure.Mlmap.Mlmap MlS GlobalInfoHOL)
+    (sctxt : List (MlS × StructInfoHOLExact))
+    (ectxt : Flapjack.Basis.Pure.Mlmap.Mlmap MlS ShapeHOL) :
+    List (DeclHOL width) →
+      M (Flapjack.Basis.Pure.Mlmap.Mlmap MlS FuncInfoHOL ×
+         Flapjack.Basis.Pure.Mlmap.Mlmap MlS GlobalInfoHOL ×
+         Flapjack.Basis.Pure.Mlmap.Mlmap MlS ShapeHOL) StaterrHOL StaterrHOL
+  | [] => ret (fctxt, gctxt, ectxt)
+  | .name _ _ :: decls => staticCheckDecls fctxt gctxt sctxt ectxt decls
+  | .decl shape vname exp :: decls =>
+      let ctxt : ContextHOL :=
+        { locals := Flapjack.Basis.Pure.Mlmap.empty Flapjack.Basis.Pure.MlString.Order.compare
+          globals := gctxt
+          exns := ectxt
+          funcs := Flapjack.Basis.Pure.Mlmap.empty Flapjack.Basis.Pure.MlString.Order.compare
+          structs := sctxt
+          scope := .declScope vname
+          inLoop := false
+          isReachable := .isReach
+          last := .invisLast
+          loc := ofString "" }
+      bind (checkRedecVar { ctxt with scope := .topLevel } vname) (fun _ =>
+        bind (checkShape sctxt (ofString "") ctxt.scope shape) (fun _ =>
+          bind (staticCheckExp ctxt exp) (fun eret =>
+            bind
+              (if !(shBdHasShape shape eret.shBd) then
+                error (.shapeErr (getShapeMismatchMsg
+                  (concat [ofString "expression to initialise global variable ", vname])
+                  (shBdToStr eret.shBd) (shapeToStrHOL shape) (ofString "") ctxt.scope))
+              else ret ())
+              (fun _ =>
+                staticCheckDecls fctxt
+                  (Flapjack.Basis.Pure.Mlmap.insert gctxt vname { vshape := shape })
+                  sctxt ectxt decls))))
+  | .exnDecl eid sh :: decls =>
+      bind
+        (if Flapjack.Basis.Pure.Mlmap.member eid ectxt then
+          error (.scopeErr (concat [ofString "exception ", eid,
+            ofString " is redeclared\n"]))
+        else ret ())
+        (fun _ =>
+          staticCheckDecls fctxt gctxt sctxt
+            (Flapjack.Basis.Pure.Mlmap.insert ectxt eid sh) decls)
+  | .function fi :: decls =>
+      bind
+        (if Flapjack.Basis.Pure.Mlmap.member fi.name fctxt then
+          error (.scopeErr (getRedecMsg .fun (ofString "") fi.name .topLevel))
+        else ret ())
+        (fun _ =>
+          bind
+            (if fi.name = ofString "main" then
+              bind
+                (if fi.params.length > 0 then
+                  error (.genErr (ofString "main function has arguments\n"))
+                else ret ())
+                (fun _ =>
+                  bind
+                    (if fi.exported then
+                      error (.genErr (ofString "main function is exported\n"))
+                    else ret ())
+                    (fun _ =>
+                      open Classical in
+                      if ¬(fi.returnShape = .one) then
+                        error (.shapeErr (getNonWordMsg (ofString "main function return")
+                          (shapeToStrHOL fi.returnShape) (ofString "")
+                          (.funScope fi.name (ofString ""))))
+                      else ret ()))
+            else
+              bind
+                (match firstRepeat (Flapjack.Basis.Pure.MlList.sort
+                    Flapjack.Basis.Pure.MlString.Order.mlstringLt
+                    (fi.params.map Prod.fst)) with
+                  | some pname =>
+                      error (.scopeErr (concat [ofString "parameter ", pname,
+                        ofString " is redeclared in function ", fi.name, ofString "\n"]))
+                  | none => ret ())
+                (fun _ =>
+                  if fi.exported then
+                    bind
+                      (if fi.params.length > 4 then
+                        error (.genErr (concat [ofString "exported function ", fi.name,
+                          ofString " has more than 4 arguments\n"]))
+                      else ret ())
+                      (fun _ =>
+                        bind (checkExportParams (ofString "")
+                            (.funScope fi.name (ofString "")) fi.params) (fun _ =>
+                          open Classical in
+                          if ¬(fi.returnShape = .one) then
+                            error (.shapeErr (getNonWordMsg
+                              (ofString "exported function return")
+                              (shapeToStrHOL fi.returnShape) (ofString "")
+                              (.funScope fi.name (ofString ""))))
+                          else ret ()))
+                  else
+                    bind
+                      (checkIdShapes sctxt (ofString "")
+                        (.funScope fi.name (ofString "")) fi.params)
+                      (fun _ =>
+                        bind (checkShape sctxt (ofString "")
+                            (.funScope fi.name (ofString " return")) fi.returnShape)
+                          (fun _ =>
+                            if sizeOfShapeWithContextHOL sctxt fi.returnShape > 32 then
+                              error (.shapeErr (concat [ofString "function ", fi.name,
+                                ofString " returns a shape bigger than 32 words\n"]))
+                            else ret ()))))
+            (fun _ =>
+              staticCheckDecls
+                (Flapjack.Basis.Pure.Mlmap.insert fctxt fi.name
+                  { retShape := fi.returnShape, params := fi.params })
+                gctxt sctxt ectxt decls))
 
 end Flapjack.Pancake.PanStaticHOL

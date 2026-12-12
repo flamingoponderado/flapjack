@@ -13932,6 +13932,9 @@ run_probe pan_static_hol_typed_probeScript.sml pan_static_hol_typed_probe.out \
   check_operands_def_typed check_primitive_args_def_typed check_func_args_def_typed \
   check_struct_fields_def_typed \
   check_export_params_def_typed check_shape_def_typed check_id_shapes_def_typed \
+  static_check_exp_def_typed static_check_prog_def_typed \
+  static_check_progs_def_typed static_check_decls_def_typed \
+  static_check_names_def_typed static_check_def_typed \
   "$cake_dir/pancake/panStaticScript.sml" "$cake_dir/pancake"
 
 # Typed captures for the balanced_map trim/union family (task 273).
