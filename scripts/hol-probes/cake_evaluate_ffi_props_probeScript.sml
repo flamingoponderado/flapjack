@@ -49,3 +49,4 @@ val _ = (print "evaluate_type_stamp_mono="; print_thm evaluatePropsTheory.evalua
 val _ = (print "evaluate_exn_stamp_mono="; print_thm evaluatePropsTheory.evaluate_next_exn_stamp_mono; print "\n");
 val _ = (print "evaluate_refs_length_mono="; print_thm evaluatePropsTheory.evaluate_refs_length_mono; print "\n");
 val _ = (print "evaluate_set_next_stamps="; print_thm evaluatePropsTheory.evaluate_set_next_stamps; print "\n");
+val _ = (print "evaluate_ffi_intro="; print_thm evaluatePropsTheory.evaluate_ffi_intro; print "\n");

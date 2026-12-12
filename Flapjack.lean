@@ -3732,6 +3732,7 @@ import Flapjack.EvaluateProps.ClockIoFull
 import Flapjack.EvaluateProps.NoEval
 import Flapjack.EvaluateProps.ClockIoConsequences
 import Flapjack.EvaluateProps.StampSet
+import Flapjack.EvaluateProps.FfiIntro
 import Flapjack.Compiler.Inference.InferT.Display
 import Flapjack.Compiler.Inference.Infer.TypesOutput
 import Flapjack.Misc.Grammar
