@@ -1,0 +1,134 @@
+module
+
+public import Flapjack.Misc.BalancedMap.Fold
+public import Flapjack.Misc.BalancedMap.Union
+public import Flapjack.Misc.BalancedMap.Insert
+public import Flapjack.Misc.BalancedMap.Rotations
+
+@[expose] public section
+
+/-!
+Exact port of CakeML's `mlmap` theory (`cakeml/basis/pure/mlmapScript.sml`),
+the comparator-carrying wrapper around `balanced_map`.
+
+`Datatype: map = Map ('a -> 'a -> ordering) (('a, 'b) balanced_map)` is
+`Mlmap.mk` with the same comparator and tree fields, and the wrappers are the
+one-line calls into the already-ported balanced_map functions.
+
+`delete`, `fromList`, `isSubmapBy`, `isSubmap`, `compare`, `map_ok` and
+`to_fmap` are not part of this module: `delete` needs balanced_map's delete
+family (which waits on the total-`ARB` inhabitant decision), `fromList`/
+`isSubmapBy`/`compare` need balanced_map functions that are not ported yet, and
+`map_ok`/`to_fmap` need `invariant`/`TotOrd` and the finite-map carrier.  -/
+
+namespace Flapjack.Basis.Pure.Mlmap
+
+open Flapjack.Misc.BalancedMap
+
+/-- Exact port of HOL `mlmap$map` (`mlmapScript.sml:20-21`):
+`map = Map ('a -> 'a -> ordering) (('a, 'b) balanced_map)`. -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "map"]
+inductive Mlmap (α β : Type) where
+  | mk (cmp : α → α → Ordering) (tree : Map α β)
+
+/-- Exact port of HOL `lookup_def` (`mlmapScript.sml:24-25`). -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "lookup_def"]
+def lookup {α β : Type} : Mlmap α β → α → Option β
+  | .mk cmp t, k => Flapjack.Misc.BalancedMap.lookup cmp k t
+
+/-- Exact port of HOL `insert_def` (`mlmapScript.sml:27-28`). -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "insert_def"]
+def insert {α β : Type} : Mlmap α β → α → β → Mlmap α β
+  | .mk cmp t, k, v => .mk cmp (Flapjack.Misc.BalancedMap.insert cmp k v t)
+
+/-- Exact port of HOL `null_def` (`mlmapScript.sml:34-35`). -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "null_def"]
+def null {α β : Type} : Mlmap α β → Bool
+  | .mk _ t => Flapjack.Misc.BalancedMap.null t
+
+/-- Exact port of HOL `size_def` (`mlmapScript.sml:37-38`). -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "size_def"]
+def size {α β : Type} : Mlmap α β → Nat
+  | .mk _ t => Flapjack.Misc.BalancedMap.size t
+
+/-- Exact port of HOL `empty_def` (`mlmapScript.sml:40-41`). -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "empty_def"]
+def empty {α β : Type} (cmp : α → α → Ordering) : Mlmap α β :=
+  .mk cmp Flapjack.Misc.BalancedMap.empty
+
+/-- Exact port of HOL `union_def` (`mlmapScript.sml:43-44`): the first map's
+    comparator is kept and `t2`'s bindings win on equal keys. -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "union_def"]
+def union {α β : Type} : Mlmap α β → Mlmap α β → Mlmap α β
+  | .mk cmp t1, .mk _ t2 => .mk cmp (Flapjack.Misc.BalancedMap.union cmp t1 t2)
+
+/-- Exact port of HOL `unionWith_def` (`mlmapScript.sml:46-48`). -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "unionWith_def"]
+def unionWith {α β : Type} (f : β → β → β) : Mlmap α β → Mlmap α β → Mlmap α β
+  | .mk cmp t1, .mk _ t2 =>
+      .mk cmp (Flapjack.Misc.BalancedMap.unionWith cmp f t1 t2)
+
+/-- Exact port of HOL `unionWithKey_def` (`mlmapScript.sml:50-52`). -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "unionWithKey_def"]
+def unionWithKey {α β : Type} (f : α → β → β → β) :
+    Mlmap α β → Mlmap α β → Mlmap α β
+  | .mk cmp t1, .mk _ t2 =>
+      .mk cmp (Flapjack.Misc.BalancedMap.unionWithKey cmp f t1 t2)
+
+/-- Exact port of HOL `foldrWithKey_def` (`mlmapScript.sml:54-55`). -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "foldrWithKey_def"]
+def foldrWithKey {α β γ : Type} (f : α → β → γ → γ) (x : γ) : Mlmap α β → γ
+  | .mk _ t => Flapjack.Misc.BalancedMap.foldrWithKey f x t
+
+/-- Exact port of HOL `filter_def` (`mlmapScript.sml:57-58`). -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "filter_def"]
+def filter {α β : Type} (p : β → Bool) : Mlmap α β → Mlmap α β
+  | .mk cmp t => .mk cmp (Flapjack.Misc.BalancedMap.filter p t)
+
+/-- Exact port of HOL `filterWithKey_def` (`mlmapScript.sml:60-61`). -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "filterWithKey_def"]
+def filterWithKey {α β : Type} (p : α → β → Bool) : Mlmap α β → Mlmap α β
+  | .mk cmp t => .mk cmp (Flapjack.Misc.BalancedMap.filterWithKey p t)
+
+/-- Exact port of HOL `map_def` (`mlmapScript.sml:63-64`). -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "map_def"]
+def map {α β γ : Type} (f : β → γ) : Mlmap α β → Mlmap α γ
+  | .mk cmp t => .mk cmp (Flapjack.Misc.BalancedMap.map f t)
+
+/-- Exact port of HOL `mapWithKey_def` (`mlmapScript.sml:66-67`). -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "mapWithKey_def"]
+def mapWithKey {α β γ : Type} (f : α → β → γ) : Mlmap α β → Mlmap α γ
+  | .mk cmp t => .mk cmp (Flapjack.Misc.BalancedMap.mapWithKey f t)
+
+/-- Exact port of HOL `toAscList_def` (`mlmapScript.sml:69-70`). -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "toAscList_def"]
+def toAscList {α β : Type} : Mlmap α β → List (α × β)
+  | .mk _ t => Flapjack.Misc.BalancedMap.toAscList t
+
+/-- Exact port of HOL `all_def` (`mlmapScript.sml:84-85`). -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "all_def"]
+def all {α β : Type} (f : α → β → Bool) : Mlmap α β → Bool
+  | .mk _ t => Flapjack.Misc.BalancedMap.every f t
+
+/-- Exact port of HOL `exists_def` (`mlmapScript.sml:87-88`). -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "exists_def"]
+def «exists» {α β : Type} (f : α → β → Bool) : Mlmap α β → Bool
+  | .mk _ t => Flapjack.Misc.BalancedMap.«exists» f t
+
+/-- Exact port of HOL `member_def` (`mlmapScript.sml:90-91`). -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "member_def"]
+def member {α β : Type} (k : α) : Mlmap α β → Bool
+  | .mk cmp t => Flapjack.Misc.BalancedMap.member cmp k t
+
+/-- Exact port of HOL `singleton_def` (`mlmapScript.sml:93-94`). -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "singleton_def"]
+def singleton {α β : Type} (cmp : α → α → Ordering) (k : α) (v : β) :
+    Mlmap α β :=
+  .mk cmp (Flapjack.Misc.BalancedMap.singleton k v)
+
+/-- Exact port of HOL `cmp_of_def` (`mlmapScript.sml:124-125`). -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "cmp_of_def"]
+def cmpOf {α β : Type} : Mlmap α β → (α → α → Ordering)
+  | .mk cmp _ => cmp
+
+end Flapjack.Basis.Pure.Mlmap

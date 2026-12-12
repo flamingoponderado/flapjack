@@ -1,0 +1,20 @@
+map_typed=Map::(α -> α -> ordering) -> (α, β) balanced_map -> (α, β) map
+lookup_def_typed=∀(cmp :β -> β -> ordering) (t :(β, α) balanced_map) (k :β). (lookup (Map cmp t) k :α option) = (lookup cmp k t :α option)
+insert_def_typed=∀(cmp :α -> α -> ordering) (t :(α, β) balanced_map) (k :α) (v :β). (insert (Map cmp t) k v :(α, β) map) = Map cmp (insert cmp k v t :(α, β) balanced_map)
+null_def_typed=∀(cmp :α -> α -> ordering) (t :(α, β) balanced_map). null (Map cmp t) ⇔ null t
+size_def_typed=∀(cmp :α -> α -> ordering) (t :(α, β) balanced_map). size (Map cmp t) = size t
+empty_def_typed=∀(cmp :α -> α -> ordering). (empty cmp :(α, β) map) = Map cmp (empty :(α, β) balanced_map)
+union_def_typed=(union (Map (cmp :α -> α -> ordering) (t1 :(α, β) balanced_map)) (Map (v0 :α -> α -> ordering) (t2 :(α, β) balanced_map)) :(α, β) map) = Map cmp (union cmp t1 t2 :(α, β) balanced_map)
+unionWith_def_typed=(unionWith (f :β -> β -> β) (Map (cmp :α -> α -> ordering) (t1 :(α, β) balanced_map)) (Map (v0 :α -> α -> ordering) (t2 :(α, β) balanced_map)) :(α, β) map) = Map cmp (unionWith cmp f t1 t2 :(α, β) balanced_map)
+unionWithKey_def_typed=(unionWithKey (f :α -> β -> β -> β) (Map (cmp :α -> α -> ordering) (t1 :(α, β) balanced_map)) (Map (v0 :α -> α -> ordering) (t2 :(α, β) balanced_map)) :(α, β) map) = Map cmp (unionWithKey cmp f t1 t2 :(α, β) balanced_map)
+foldrWithKey_def_typed=∀(f :β -> γ -> α -> α) (x :α) (cmp :β -> β -> ordering) (t :(β, γ) balanced_map). foldrWithKey f x (Map cmp t) = foldrWithKey f x t
+filter_def_typed=∀(p :β -> bool) (cmp :α -> α -> ordering) (t :(α, β) balanced_map). filter p (Map cmp t) = Map cmp (filter p t)
+filterWithKey_def_typed=∀(p :α -> β -> bool) (cmp :α -> α -> ordering) (t :(α, β) balanced_map). filterWithKey p (Map cmp t) = Map cmp (filterWithKey p t)
+map_def_typed=∀(f :γ -> β) (cmp :α -> α -> ordering) (t :(α, γ) balanced_map). (map f (Map cmp t) :(α, β) map) = Map cmp (map f t :(α, β) balanced_map)
+mapWithKey_def_typed=∀(f :α -> γ -> β) (cmp :α -> α -> ordering) (t :(α, γ) balanced_map). (mapWithKey f (Map cmp t) :(α, β) map) = Map cmp (mapWithKey f t :(α, β) balanced_map)
+toAscList_def_typed=∀(cmp :α -> α -> ordering) (t :(α, β) balanced_map). (toAscList (Map cmp t) :(α # β) list) = (toAscList t :(α # β) list)
+all_def_typed=∀(f :α -> β -> bool) (cmp :α -> α -> ordering) (t :(α, β) balanced_map). all f (Map cmp t) ⇔ every f t
+exists_def_typed=∀(f :α -> β -> bool) (cmp :α -> α -> ordering) (t :(α, β) balanced_map). exists f (Map cmp t) ⇔ exists f t
+member_def_typed=∀(k :α) (cmp :α -> α -> ordering) (t :(α, β) balanced_map). (member k (Map cmp t) :bool) ⇔ (member cmp k t :bool)
+singleton_def_typed=∀(cmp :α -> α -> ordering) (k :α) (v :β). (singleton cmp k v :(α, β) map) = Map cmp (singleton k v :(α, β) balanced_map)
+cmp_of_def_typed=∀(cmp :α -> α -> ordering) (t :(α, β) balanced_map). cmp_of (Map cmp t) = cmp

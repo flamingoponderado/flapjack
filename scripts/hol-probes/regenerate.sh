@@ -13947,3 +13947,12 @@ run_probe error_log_monad_typed_probeScript.sml error_log_monad_typed_probe.out 
   bind_def_typed silently_def_typed choice_def_typed \
   "$hol_dir/src/monad/more_monads/errorLogMonadScript.sml" \
   "$hol_dir/src/monad/more_monads"
+
+# Typed captures for CakeML's mlmap wrapper over balanced_map (task 273).
+run_probe mlmap_typed_probeScript.sml mlmap_typed_probe.out \
+  map_typed lookup_def_typed insert_def_typed null_def_typed size_def_typed \
+  empty_def_typed union_def_typed unionWith_def_typed unionWithKey_def_typed \
+  foldrWithKey_def_typed filter_def_typed filterWithKey_def_typed \
+  map_def_typed mapWithKey_def_typed toAscList_def_typed all_def_typed \
+  exists_def_typed member_def_typed singleton_def_typed cmp_of_def_typed \
+  "$cake_dir/basis/pure/mlmapScript.sml" "$cake_dir/basis/pure"
