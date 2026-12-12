@@ -5,6 +5,7 @@ public import Flapjack.Basis.Pure.MlString.Ops
 public import Flapjack.Basis.Pure.MlInt
 public import Flapjack.Misc.ListLookup
 public import Flapjack.FiniteMap.AlistExact.Lookup
+public import Flapjack.FiniteMap.AlistExact.Delete
 public import Flapjack.Compiler.Encoders.Asm
 public import Flapjack.Misc.ErrorLogMonad
 public import Flapjack.Basis.Pure.Mlmap
@@ -620,6 +621,43 @@ def checkFuncArgs {α : Type} (ctxt : ContextHOL) (fname : MlS) :
   | [], _ :: _ =>
       error (.genErr (concat [ctxt.loc,
         ofString "extra arguments given to function ", fname,
+        ofString " in ", getScopeDesc ctxt.scope, ofString "\n"]))
+  | [], [] => ret ()
+
+/-- Exact port of HOL `check_struct_fields_def` (`panStaticScript.sml:717-756`):
+    walk the declared fields against the provided shaped basednesses, requiring
+    exactly one value per field, checking its shape, and deleting that field's
+    key from the provided list as it goes.  HOL's `FILTER` is `List.filter` and
+    its `ADELKEY` the tagged `adelKey`; both need `Classical` for the `mlstring`
+    equality, so the definition is `noncomputable`. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "check_struct_fields_def"]
+noncomputable def checkStructFields {α : Type} (ctxt : ContextHOL) (sname : MlS) :
+    List (MlS × ShapeHOL) → List (MlS × ShapedBasedHOL) → M Unit StaterrHOL α
+  | (fld, sh) :: fss, fsbs =>
+      bind
+        (open Classical in
+          match fsbs.filter (fun p => p.1 = fld) with
+          | [] =>
+              error (.shapeErr (concat [ctxt.loc, ofString "missing field ", fld,
+                ofString " in named struct ", sname,
+                ofString " constant in ", getScopeDesc ctxt.scope, ofString "\n"]))
+          | [(_, sb)] => ret sb
+          | _ =>
+              error (.shapeErr (concat [ctxt.loc,
+                ofString "multiple values for field ", fld,
+                ofString " in named struct ", sname,
+                ofString " constant in ", getScopeDesc ctxt.scope, ofString "\n"])))
+        (fun sb =>
+          open Classical in
+          if !(shBdHasShape sh sb) then
+            error (.shapeErr (getShapeMismatchMsg
+              (concat [ofString "value for field ", fld,
+                ofString " given to named struct ", sname])
+              (shBdToStr sb) (shapeToStrHOL sh) ctxt.loc ctxt.scope))
+          else checkStructFields ctxt sname fss (adelKey fld fsbs))
+  | [], fsb :: _ =>
+      error (.genErr (concat [ctxt.loc, ofString "unexpected field ", fsb.1,
+        ofString " given to named struct ", sname,
         ofString " in ", getScopeDesc ctxt.scope, ofString "\n"]))
   | [], [] => ret ()
 

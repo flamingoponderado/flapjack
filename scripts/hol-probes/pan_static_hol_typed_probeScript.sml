@@ -86,6 +86,7 @@ val _ = emit_exported "check_redec_var_def_typed" "check_redec_var_def";
 val _ = emit_exported "check_operands_def_typed" "check_operands_def";
 val _ = emit_exported "check_primitive_args_def_typed" "check_primitive_args_def";
 val _ = emit_exported "check_func_args_def_typed" "check_func_args_def";
+val _ = emit_exported "check_struct_fields_def_typed" "check_struct_fields_def";
 val _ = emit_exported "check_export_params_def_typed" "check_export_params_def";
 val _ = emit_exported "check_shape_def_typed" "check_shape_def";
 val _ = emit_exported "check_id_shapes_def_typed" "check_id_shapes_def";
