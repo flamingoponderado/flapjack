@@ -205,4 +205,127 @@ theorem tWalkstarCheck (s : HolFiniteMapExact Nat InferT) (t : InferT)
   intro hw hs ht
   exact tWalkstarCheckType s hw t tvs uvs hs ht
 
+/-- A walk that stops at a de Bruijn index came from a bound variable. -/
+private theorem tVwalkVarDbDom (s : HolFiniteMapExact Nat InferT) (hw : tWfs s)
+    (n k : Nat) (hv : tVwalk s n = .varDb k) : n ∈ s.domain := by
+  cases hl : s.lookup n with
+  | none =>
+    rw [tVwalkEq s hw n, hl] at hv
+    exact absurd hv (by simp)
+  | some t =>
+    change s.lookup n ≠ none
+    simp [hl]
+
+/-- A walk that stops at an application came from a bound variable. -/
+private theorem tVwalkAppDom (s : HolFiniteMapExact Nat InferT) (hw : tWfs s)
+    (n : Nat) (ts : List InferT) (tc : Nat) (hv : tVwalk s n = .app ts tc) :
+    n ∈ s.domain := by
+  cases hl : s.lookup n with
+  | none =>
+    rw [tVwalkEq s hw n, hl] at hv
+    exact absurd hv (by simp)
+  | some t =>
+    change s.lookup n ≠ none
+    simp [hl]
+
+/-- A walk that stops at a variable other than its start came from a bound
+    variable. -/
+private theorem tVwalkUvarDom (s : HolFiniteMapExact Nat InferT) (hw : tWfs s)
+    (n u : Nat) (hv : tVwalk s n = .uvar u) (hne : u ≠ n) : n ∈ s.domain := by
+  cases hl : s.lookup n with
+  | none =>
+    rw [tVwalkEq s hw n, hl] at hv
+    exact absurd (InferT.uvar.inj hv) (Ne.symm hne)
+  | some t =>
+    change s.lookup n ≠ none
+    simp [hl]
+
+/-- A checked map is checked elementwise. -/
+private theorem checkTListMapMem (n : Nat) (uvars : Nat → Prop) (ts : List InferT)
+    (f : InferT → InferT) :
+    checkTList n uvars (ts.map f) → ∀ a ∈ ts, checkT n uvars (f a) := by
+  induction ts with
+  | nil =>
+    intro _ a ha
+    cases ha
+  | cons t ts ih =>
+    intro h a ha
+    rw [List.map_cons, checkTList_cons] at h
+    simp only [List.mem_cons] at ha
+    rcases ha with rfl | ha
+    · exact h.1
+    · exact ih h.2 a ha
+
+/-- A list whose elements are all checked is itself checked. -/
+private theorem tWalkstarUncheckList (s : HolFiniteMapExact Nat InferT)
+    (maxTvs : Nat) (uvs : Nat → Prop) (ts : List InferT) :
+    (∀ a ∈ ts, checkT maxTvs (fun v => uvs v ∨ v ∈ s.domain) a) →
+      checkTList maxTvs (fun v => uvs v ∨ v ∈ s.domain) ts := by
+  induction ts with
+  | nil =>
+    intro _
+    exact (checkTList_nil maxTvs _).mpr trivial
+  | cons t ts ih =>
+    intro h
+    rw [checkTList_cons]
+    exact ⟨h t (by simp), ih (fun a ha => h a (by simp [ha]))⟩
+
+/-- The general form of HOL's local `t_walkstar_uncheck_lem`
+    (`inferPropsScript.sml:1253`): a normalised type that checks against `uvs`
+    came from a type that checks against `uvs` extended by the substitution's
+    domain. -/
+private theorem tWalkstarUncheckType (s : HolFiniteMapExact Nat InferT) (hw : tWfs s) :
+    ∀ t maxTvs uvs, checkT maxTvs uvs (tWalkstar s t) →
+      checkT maxTvs (fun v => uvs v ∨ v ∈ s.domain) t := by
+  apply tWalkstarInd s hw
+  intro t ih maxTvs uvs ht
+  cases t with
+  | varDb m =>
+    simp only [walkstarEqn s hw, tWalkEqn.2.2, checkT_varDb] at ht
+    simp only [checkT_varDb]
+    exact ht
+  | uvar n =>
+    simp only [walkstarEqn s hw, tWalkEqn.1] at ht
+    cases hv : tVwalk s n with
+    | varDb k =>
+      simp only [hv, checkT_varDb] at ht
+      rw [checkT_uvar]
+      exact Or.inr (tVwalkVarDbDom s hw n k hv)
+    | app ts tc =>
+      simp only [hv, checkT_app] at ht
+      rw [checkT_uvar]
+      exact Or.inr (tVwalkAppDom s hw n ts tc hv)
+    | uvar u =>
+      simp only [hv, checkT_uvar] at ht
+      rw [checkT_uvar]
+      by_cases hune : u = n
+      · exact Or.inl (hune ▸ ht)
+      · exact Or.inr (tVwalkUvarDom s hw n u hv hune)
+  | app ts tc =>
+    simp only [walkstarEqn s hw, tWalkEqn.2.1, checkT_app] at ht
+    simp only [checkT_app]
+    exact tWalkstarUncheckList s maxTvs uvs ts
+      (fun a ha => ih ts tc a ⟨tWalkEqn.2.1 s ts tc, ha⟩ maxTvs uvs
+        (checkTListMapMem maxTvs uvs ts (tWalkstar s) ht a ha))
+
+/-- The canonical inference substitution survives the broad-map codec. -/
+theorem holFmapAsFiniteSupportParamWitness_tWalkstarUncheck_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport = s.finiteSupport ∧
+    FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  holFmapAsFiniteSupportParamWitness_tVR_subst s key
+
+/-- Original `t_walkstar_uncheck` (`inferPropsScript.sml:1276`): a normalised
+    type that checks against `uvs` came from a type that checks against `uvs`
+    extended by the substitution's domain. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "t_walkstar_uncheck" 1276
+  (fmap_as_finite_support_parameters := [s])]
+theorem tWalkstarUncheck (s : HolFiniteMapExact Nat InferT) (t : InferT)
+    (maxTvs : Nat) (uvs : Nat → Prop) :
+    checkT maxTvs uvs (tWalkstar s t) → tWfs s →
+      checkT maxTvs (fun v => uvs v ∨ v ∈ s.domain) t := by
+  intro ht hw
+  exact tWalkstarUncheckType s hw t maxTvs uvs ht
+
 end Flapjack.Compiler.Inference.InferProps

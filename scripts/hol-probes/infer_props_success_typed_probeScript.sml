@@ -265,3 +265,4 @@ val _ = capture "check_s_more_typed" "check_s_more";
 val _ = capture "init_infer_state_wfs_typed" "init_infer_state_wfs";
 val _ = emit_exported "t_walkstar_no_vars_typed" "t_walkstar_no_vars";
 val _ = emit_exported "t_walkstar_check_typed" "t_walkstar_check";
+val _ = emit_exported "t_walkstar_uncheck_typed" "t_walkstar_uncheck";
