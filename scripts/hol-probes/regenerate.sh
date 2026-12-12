@@ -13899,4 +13899,5 @@ run_probe infer_props_success_typed_probeScript.sml infer_props_success_typed_pr
   check_ctor_types_success_typed check_ctors_success_typed \
   check_type_definition_success_typed check_infer_type_subst_typed \
   type_name_check_subst_thm_typed type_name_check_subst_comp_thm_typed \
+  generalise_subst_typed \
   "$cake_dir/compiler/inference/inferPropsScript.sml" "$cake_dir/compiler/inference"
