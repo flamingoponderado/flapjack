@@ -186,4 +186,19 @@ theorem applySubstSuccess {error : Type} (t : InferT) (s : InferState) (t2 : Inf
   · rintro ⟨h1, h2⟩
     exact ⟨h2.symm, h1.symm⟩
 
+/-- Original `option_case_eq` (`inferPropsScript.sml:714`): a monadic option
+    case succeeds exactly when the chosen branch does, with the same
+    discriminant. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "option_case_eq"]
+theorem optionCaseSuccessEq {α state value error : Type} (opt : Option α)
+    (f : M state value error) (g : α → M state value error)
+    (v : value) (s : state) (s' : state) :
+    ((match opt with | none => f | some x => g x) s =
+        ((.success v : Exc value error), s')) ↔
+      (opt = none ∧ f s = ((.success v : Exc value error), s')) ∨
+        ∃ x, opt = some x ∧ g x s = ((.success v : Exc value error), s') := by
+  cases opt with
+  | none => simp
+  | some x => simp
+
 end Flapjack.Compiler.Inference.Infer.Operations

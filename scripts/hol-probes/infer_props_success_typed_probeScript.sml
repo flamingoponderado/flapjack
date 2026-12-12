@@ -260,3 +260,4 @@ val _ = capture "lookup_st_ex_success_typed" "lookup_st_ex_success";
 val _ = capture "apply_subst_success_typed" "apply_subst_success";
 val _ = capture "fresh_uvar_success_typed" "fresh_uvar_success";
 val _ = capture "get_next_uvar_success_typed" "get_next_uvar_success";
+val _ = capture "option_case_eq_typed" "option_case_eq";
