@@ -12569,7 +12569,8 @@ run_probe fromSexp_typed_probeScript.sml fromSexp_typed_probe.out \
   typesexp_sexptype_typed \
   isAlpha_isUpper_isLower_typed isLower_isAlpha_typed sexplist_listsexp_imp_typed \
   sexp_size_def_typed sxMEM_def_typed sxMEM_sizelt_typed \
-  dstrip_sexp_size_typed SEXSTR_explode_11_typed \
+  dstrip_sexp_size_typed SEXSTR_explode_11_typed isHexDigit_alt_typed \
+  UNHEX_lt16_typed \
   "$cake_dir/compiler/parsing/fromSexpScript.sml" \
   "$cake_dir/compiler/parsing"
 run_probe word_cse_typed_probeScript.sml word_cse_typed_probe.out \

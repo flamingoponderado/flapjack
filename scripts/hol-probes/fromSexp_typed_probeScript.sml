@@ -415,3 +415,5 @@ val _ = emit_as "sxMEM_def_typed" (fetch_other ("simpleSexp", "sxMEM_def"));
 val _ = emit_as "sxMEM_sizelt_typed" (fetch_other ("simpleSexp", "sxMEM_sizelt"));
 val _ = emit_exported "dstrip_sexp_size_typed" "dstrip_sexp_size";
 val _ = capture "SEXSTR_explode_11_typed" "SEXSTR_explode_11";
+val _ = capture "isHexDigit_alt_typed" "isHexDigit_alt";
+val _ = capture "UNHEX_lt16_typed" "UNHEX_lt16";

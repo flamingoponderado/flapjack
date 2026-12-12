@@ -57,4 +57,56 @@ def holNumFromDecString : List HolChar → Nat := holS2n 10 holUnhex
 @[hol "HOL/src/string/ASCIInumbersScript.sml" "num_from_hex_string_def"]
 def holNumFromHexString : List HolChar → Nat := holS2n 16 holUnhex
 
+/-- Membership in a character list is membership of its character codes. -/
+theorem mem_map_toNat (c : HolChar) (l : List HolChar) :
+    c ∈ l ↔ c.toNat ∈ l.map BitVec.toNat := by
+  induction l with
+  | nil => simp
+  | cons x xs ih =>
+    simp only [List.mem_cons, List.map_cons, ih]
+    constructor
+    · rintro (rfl | h)
+      · exact Or.inl rfl
+      · exact Or.inr h
+    · rintro (h | h)
+      · left
+        exact BitVec.eq_of_toNat_eq h
+      · right
+        exact h
+
+/-- Original `isHexDigit_alt` (`fromSexpScript.sml:195`): a hexadecimal digit is
+    one of the characters of `"0123456789abcdefABCDEF"`.  HOL writes the
+    character set as `set "..."`; Lean uses membership in the exploded string
+    list, the rendering used elsewhere for string character sets. -/
+@[hol "cakeml/compiler/parsing/fromSexpScript.sml" "isHexDigit_alt"]
+theorem isHexDigit_alt (c : HolChar) :
+    holIsHexDigit c = true ↔
+      c ∈ MlString.explode (ofString "0123456789abcdefABCDEF") := by
+  have hlist : MlString.explode (ofString "0123456789abcdefABCDEF") =
+      [BitVec.ofNat 8 48, BitVec.ofNat 8 49, BitVec.ofNat 8 50, BitVec.ofNat 8 51,
+       BitVec.ofNat 8 52, BitVec.ofNat 8 53, BitVec.ofNat 8 54, BitVec.ofNat 8 55,
+       BitVec.ofNat 8 56, BitVec.ofNat 8 57,
+       BitVec.ofNat 8 97, BitVec.ofNat 8 98, BitVec.ofNat 8 99, BitVec.ofNat 8 100,
+       BitVec.ofNat 8 101, BitVec.ofNat 8 102,
+       BitVec.ofNat 8 65, BitVec.ofNat 8 66, BitVec.ofNat 8 67, BitVec.ofNat 8 68,
+       BitVec.ofNat 8 69, BitVec.ofNat 8 70] := by decide
+  rw [hlist, mem_map_toNat, holIsHexDigit]
+  simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false,
+    Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, BitVec.toNat_ofNat]
+  omega
+
+/-- Original `UNHEX_lt16` (`fromSexpScript.sml:201`): the value of a hexadecimal
+    digit is below 16. -/
+@[hol "cakeml/compiler/parsing/fromSexpScript.sml" "UNHEX_lt16"]
+theorem unhex_lt16 (c : HolChar) : holIsHexDigit c = true → holUnhex c < 16 := by
+  rw [holIsHexDigit, holUnhex]
+  simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]
+  rintro ((⟨h1, h2⟩ | ⟨h1, h2⟩) | ⟨h1, h2⟩)
+  · rw [if_pos (by omega)]
+    omega
+  · rw [if_neg (by omega), if_pos (by omega)]
+    omega
+  · rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)]
+    omega
+
 end Flapjack
