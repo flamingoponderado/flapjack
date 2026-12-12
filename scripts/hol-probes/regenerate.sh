@@ -13891,4 +13891,5 @@ run_probe infer_props_success_typed_probeScript.sml infer_props_success_typed_pr
   apply_subst_success_typed fresh_uvar_success_typed get_next_uvar_success_typed \
   option_case_eq_typed check_s_more_typed init_infer_state_wfs_typed \
   t_walkstar_no_vars_typed t_walkstar_check_typed t_walkstar_uncheck_typed \
+  check_t_infer_db_subst_typed check_t_infer_db_subst2_typed \
   "$cake_dir/compiler/inference/inferPropsScript.sml" "$cake_dir/compiler/inference"
