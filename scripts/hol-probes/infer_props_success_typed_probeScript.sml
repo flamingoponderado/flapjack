@@ -282,3 +282,4 @@ val _ = emit_exported "type_name_check_subst_success_typed" "type_name_check_sub
 val _ = emit_exported "check_ctor_types_success_typed" "check_ctor_types_success";
 val _ = emit_exported "check_ctors_success_typed" "check_ctors_success";
 val _ = emit_exported "check_type_definition_success_typed" "check_type_definition_success";
+val _ = capture "check_infer_type_subst_typed" "check_infer_type_subst";
