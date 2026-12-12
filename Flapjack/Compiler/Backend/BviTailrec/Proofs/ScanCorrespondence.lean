@@ -254,6 +254,20 @@ theorem scanExpr_context_length (ctx : List ValueType) (loc : Nat) (xs : List Ex
 theorem last1_none_iff {α : Type} (xs : List α) : xs.getLast? = none ↔ xs = [] :=
   List.getLast?_eq_none_iff
 
+/-- The source `LAST1` clause set, rendered by the standard optional last
+    element. -/
+@[hol "cakeml/compiler/backend/bvi_tailrecScript.sml" "LAST1_def"]
+theorem last1_eq {α : Type} :
+    (([].getLast? : Option α) = none) ∧
+      (∀ x : α, ([x].getLast? : Option α) = some x) ∧
+      (∀ (x : α) (v3 : List α) (v2 : α),
+        (x :: v2 :: v3).getLast? = (v2 :: v3).getLast?) := by
+  refine ⟨rfl, ?_, ?_⟩
+  · intro x
+    rfl
+  · intro x v3 v2
+    rfl
+
 /-- Every recognized accumulator operator round-trips to its source BVI
 operation. -/
 theorem toOp_fromOp (op : ClosLang.Op) (recognized : fromOp op ≠ .noop) : toOp (fromOp op) = op := by

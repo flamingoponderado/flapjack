@@ -191479,5 +191479,13 @@
   ],
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Independently compared the typed do_app_const capture in bvi_sem_state_probe.out: HOL binds op, args, s1, res, s2 in that order, has the single premise do_app op args s1 = Rval (res, s2) and concludes s2.clock = s1.clock. Lean keeps the binder order (the value binder precedes the result state, matching res before s2), the same premise over the reviewed dispatcher doApp, and the same conclusion. The declaration names the reviewed BVI state carrier, so the row records the refs field of that carrier. The proof is HOL's dispatch case analysis over the ten operators; HOL's script is 6 lines and the port is about 2x. The declaration closure reaches the rational-cut real renderings through the dispatcher's primitive application path, so the row records inherits_reals_as_rational_cuts; see SOUNDNESS item 8."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/bvi_tailrecScript.sml",
+  "hol_name": "LAST1_def",
+  "lean_path": "Flapjack/Compiler/Backend/BviTailrec/Proofs/ScanCorrespondence.lean",
+  "lean_name": "last1_eq",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Independently compared the typed LAST1_def_typed capture in bvi_tailrec_semantics_probe.out. HOL states three clauses: LAST1 [] = NONE, forall x. LAST1 [x] = SOME x, and forall x v3 v2. LAST1 (x::v2::v3) = LAST1 (v2::v3) (the equation compiler splits the singleton case out of HOL's LAST1 (x::xs) = LAST1 xs). Lean keeps the same three clauses in the same order, the same conjunct structure and the same binder types (alpha, then alpha, then alpha/alpha list/alpha), and renders HOL's LAST1 by the standard optional last element List.getLast? exactly as the already-reviewed LAST1_thm and EVERY_LAST1 rows do. The declaration is a definition, so its proof is the three reflexive equations and HOL has no script to compare. No finite-map carrier or word carrier appears, so the row is reviewed_exact."
  }
 ]

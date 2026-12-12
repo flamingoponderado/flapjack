@@ -13,6 +13,7 @@ evaluate_complete_ind_typed=∀(P :bvi$exp list -> (num # γ, 'ffi) state -> boo
 EVERY_LAST1_typed=∀(xs :α list) (y :α). EVERY (P :α -> bool) xs ∧ LAST1 xs = SOME y ⇒ P y
 scan_expr_LENGTH_typed=∀(ts :v_ty list) (loc :num) (xs :bvi$exp list) (ys :(v_ty list # v_ty # bool # assoc_op option) list). scan_expr ts loc xs = ys ⇒ EVERY (λ(y :v_ty list # v_ty # bool # assoc_op option). LENGTH (FST y) = LENGTH ts) ys
 LAST1_thm_typed=∀(xs :α list). LAST1 xs = (NONE :α option) ⇔ xs = ([] :α list)
+LAST1_def_typed=LAST1 ([] :α list) = (NONE :α option) ∧ (∀(x :α). LAST1 [x] = SOME x) ∧ ∀(x :α) (v3 :α list) (v2 :α). LAST1 (x::v2::v3) = LAST1 (v2::v3)
 try_update_LENGTH_typed=LENGTH (try_update (ty :v_ty) (idx :num option) (ts :v_ty list)) = LENGTH ts
 update_context_LENGTH_typed=LENGTH (update_context (ty :v_ty) (ts :v_ty list) (x :bvi$exp) (y :bvi$exp)) = LENGTH ts
 try_update_EL_typed=(n :num) < LENGTH (ts :v_ty list) ⇒ (try_update (ty :v_ty) (idx :num option) ts)❲n❳ = case idx of (NONE :num option) => ts❲n❳ | SOME m => if n < m then ts❲n❳ else if n > m then ts❲n❳ else if ts❲n❳ = Any ∨ ts❲n❳ = ty then ty else ts❲n❳
