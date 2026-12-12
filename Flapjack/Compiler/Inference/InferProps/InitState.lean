@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Compiler.Inference.Infer.HOLState
+public import Flapjack.Compiler.Inference.Infer.EnvironmentInvariant
 public import Flapjack.Compiler.Inference.Unify.Walkstar.Empty
 
 @[expose] public section
@@ -64,5 +65,18 @@ theorem tWfs_initInferState (s : InferState) :
     tWfs (initInferState s).subst := by
   rw [initInferState_subst]
   exact tWfsEmpty
+
+/-- Original `init_infer_state_wfs`: the initial substitution is well formed and
+    passes the type check with no unification variables. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "init_infer_state_wfs"
+  (fmap_as_finite_support := [subst])]
+theorem initInferState_wfs (s : InferState) :
+    tWfs (initInferState s).subst ∧
+      Flapjack.Compiler.Inference.Infer.checkS 0 (fun _ => False) (initInferState s).subst := by
+  constructor
+  · exact tWfs_initInferState s
+  · rw [initInferState_subst]
+    intro uv hlook
+    simp [Flapjack.HolFiniteMapExact.holEmpty] at hlook
 
 end Flapjack.Compiler.Inference.InferProps

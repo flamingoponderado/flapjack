@@ -261,3 +261,5 @@ val _ = capture "apply_subst_success_typed" "apply_subst_success";
 val _ = capture "fresh_uvar_success_typed" "fresh_uvar_success";
 val _ = capture "get_next_uvar_success_typed" "get_next_uvar_success";
 val _ = capture "option_case_eq_typed" "option_case_eq";
+val _ = capture "check_s_more_typed" "check_s_more";
+val _ = capture "init_infer_state_wfs_typed" "init_infer_state_wfs";
