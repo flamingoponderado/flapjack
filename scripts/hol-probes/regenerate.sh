@@ -13971,5 +13971,5 @@ run_probe mlmap_typed_probeScript.sml mlmap_typed_probe.out \
   foldrWithKey_def_typed filter_def_typed filterWithKey_def_typed \
   map_def_typed mapWithKey_def_typed toAscList_def_typed all_def_typed \
   exists_def_typed member_def_typed singleton_def_typed cmp_of_def_typed \
-  cmp_of_insert_typed cmp_of_empty_typed \
+  cmp_of_insert_typed cmp_of_delete_typed cmp_of_empty_typed \
   "$cake_dir/basis/pure/mlmapScript.sml" "$cake_dir/basis/pure"

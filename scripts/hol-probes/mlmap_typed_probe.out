@@ -20,4 +20,5 @@ member_def_typed=∀(k :α) (cmp :α -> α -> ordering) (t :(α, β) balanced_ma
 singleton_def_typed=∀(cmp :α -> α -> ordering) (k :α) (v :β). (singleton cmp k v :(α, β) map) = Map cmp (singleton k v :(α, β) balanced_map)
 cmp_of_def_typed=∀(cmp :α -> α -> ordering) (t :(α, β) balanced_map). cmp_of (Map cmp t) = cmp
 cmp_of_insert_typed=cmp_of (insert (t :(α, β) map) (k :α) (v :β) :(α, β) map) = cmp_of t
+cmp_of_delete_typed=cmp_of (delete (t :(α, β) map) (k :α) :(α, β) map) = cmp_of t
 cmp_of_empty_typed=cmp_of (empty (cmp :α -> α -> ordering) :(α, β) map) = cmp

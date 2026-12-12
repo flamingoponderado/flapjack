@@ -157,4 +157,15 @@ theorem cmpOf_insert {α β : Type} (t : Mlmap α β) (k : α) (v : β) :
 theorem cmpOf_empty {α β : Type} (cmp : α → α → Ordering) :
     cmpOf (empty cmp : Mlmap α β) = cmp := rfl
 
+/-- Exact port of HOL `cmp_of_delete` (`mlmapScript.sml:183-188`): `delete`
+    keeps the comparator.  HOL proves it by `Cases_on t`; Lean's is
+    definitional.  The `Nonempty` instances come only through `delete`'s
+    reviewed total-`ARB` rendering. -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "cmp_of_delete"
+  (total_function_inhabitants := [α, β])]
+theorem cmpOf_delete {α β : Type} [Nonempty α] [Nonempty β] (m : Mlmap α β) (k : α) :
+    cmpOf (delete m k) = cmpOf m := by
+  cases m with
+  | mk cmp t => rfl
+
 end Flapjack.Basis.Pure.Mlmap
