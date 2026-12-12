@@ -221,4 +221,76 @@ theorem typeNameCheckSubstSuccess {σ : Type} :
         rw [hr, List.map_cons]
   exact ⟨hType, hList⟩
 
+/-- `check_freevars_ast_list` as a per-element condition. -/
+theorem checkFreevarsAstListEvery (fvs : List MlString) (ts : List AstT) :
+    checkFreevarsAstList fvs ts = true ↔
+      ∀ t ∈ ts, checkFreevarsAst fvs t = true := by
+  induction ts with
+  | nil => simp [checkFreevarsAstList]
+  | cons t rest ih =>
+    simp [checkFreevarsAstList, ih, Bool.and_eq_true, List.mem_cons, forall_eq_or_imp]
+
+/-- `check_type_names_list` as a per-element condition. -/
+theorem checkTypeNamesListEvery (env : TenvAbbrev) (ts : List AstT) :
+    checkTypeNamesList env ts = true ↔ ∀ t ∈ ts, checkTypeNames env t = true := by
+  induction ts with
+  | nil => simp [checkTypeNamesList]
+  | cons t rest ih =>
+    simp [checkTypeNamesList, ih, Bool.and_eq_true, List.mem_cons, forall_eq_or_imp]
+
+/-- Original `type_name_check_subst_thm` (`inferPropsScript.sml:1537`): a
+    successful type-name check implies both source checks and returns the named
+    substitution of the source type. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "type_name_check_subst_thm"]
+theorem typeNameCheckSubstThm {σ : Type} :
+    (∀ (t : AstT) (l : LocErrInfo) (err : MlString → MlString) (env : TenvAbbrev)
+      (fvs : List MlString) (st : σ) (r : SemanticT) (st' : σ),
+      typeNameCheckSubst l err env fvs t st =
+          ((.success r : Exc SemanticT (Option Locs × MlString)), st') →
+        checkFreevarsAst fvs t = true ∧ checkTypeNames env t = true ∧
+          r = typeNameSubst env t) ∧
+    (∀ (ts : List AstT) (l : LocErrInfo) (err : MlString → MlString) (env : TenvAbbrev)
+      (fvs : List MlString) (st : σ) (rs : List SemanticT) (st' : σ),
+      typeNameCheckSubstList l err env fvs ts st =
+          ((.success rs : Exc (List SemanticT) (Option Locs × MlString)), st') →
+        (∀ t ∈ ts, checkFreevarsAst fvs t = true) ∧
+          (∀ t ∈ ts, checkTypeNames env t = true) ∧
+            rs = ts.map (typeNameSubst env)) := by
+  constructor
+  · intro t l err env fvs st r st' h
+    obtain ⟨-, hr, hfv, htn⟩ := (typeNameCheckSubstSuccess.1 t l err env fvs r st st').mp h
+    exact ⟨hfv, htn, hr⟩
+  · intro ts l err env fvs st rs st' h
+    obtain ⟨-, hr, hfv, htn⟩ := (typeNameCheckSubstSuccess.2 ts l err env fvs rs st st').mp h
+    exact ⟨(checkFreevarsAstListEvery fvs ts).1 hfv,
+      (checkTypeNamesListEvery env ts).1 htn, hr⟩
+
+set_option linter.unusedVariables false in
+/-- Original `type_name_check_subst_comp_thm` (`inferPropsScript.sml:1557`): when
+    both source checks pass the type-name checker succeeds with the named
+    substitution and leaves the state unchanged. The vacuous HOL binders `r`,
+    `rs` and `st'` are retained with their own type variables `β`, `γ` and `δ`. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "type_name_check_subst_comp_thm"]
+theorem typeNameCheckSubstCompThm {σ β γ δ : Type} :
+    (∀ (t : AstT) (l : LocErrInfo) (err : MlString → MlString) (env : TenvAbbrev)
+      (fvs : List MlString) (st : σ) (r : β),
+      checkFreevarsAst fvs t = true ∧ checkTypeNames env t = true →
+        typeNameCheckSubst l err env fvs t st =
+          ((.success (typeNameSubst env t) : Exc SemanticT (Option Locs × MlString)), st)) ∧
+    (∀ (ts : List AstT) (l : LocErrInfo) (err : MlString → MlString) (env : TenvAbbrev)
+      (fvs : List MlString) (st : σ) (rs : γ) (st' : δ),
+      (∀ t ∈ ts, checkFreevarsAst fvs t = true) ∧
+          (∀ t ∈ ts, checkTypeNames env t = true) →
+        typeNameCheckSubstList l err env fvs ts st =
+          ((.success (ts.map (typeNameSubst env)) :
+            Exc (List SemanticT) (Option Locs × MlString)), st)) := by
+  constructor
+  · intro t l err env fvs st r ⟨hfv, htn⟩
+    exact (typeNameCheckSubstSuccess.1 t l err env fvs (typeNameSubst env t) st st).mpr
+      ⟨rfl, rfl, hfv, htn⟩
+  · intro ts l err env fvs st rs st' ⟨hfv, htn⟩
+    exact (typeNameCheckSubstSuccess.2 ts l err env fvs (ts.map (typeNameSubst env)) st st).mpr
+      ⟨rfl, rfl, (checkFreevarsAstListEvery fvs ts).2 hfv,
+        (checkTypeNamesListEvery env ts).2 htn⟩
+
 end Flapjack.Compiler.Inference.InferProps

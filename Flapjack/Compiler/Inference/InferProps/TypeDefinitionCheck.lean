@@ -59,22 +59,6 @@ theorem checkCtorTypesSuccess {σ : Type} (l : LocErrInfo) (env : TenvAbbrev) (t
         (typeNameCheckSubstSuccess.2 argts l _ env tvs _ s s).mpr ⟨rfl, rfl, hhead.1, hhead.2⟩,
         (ih l env tvs s s').mpr ⟨hs, htail⟩⟩
 
-/-- `check_freevars_ast_list` as a per-element condition. -/
-private theorem checkFreevarsAstListEvery (tvs : List MlString) (ts : List AstT) :
-    checkFreevarsAstList tvs ts = true ↔ ∀ t ∈ ts, checkFreevarsAst tvs t = true := by
-  induction ts with
-  | nil => simp [checkFreevarsAstList]
-  | cons t rest ih =>
-    simp [checkFreevarsAstList, ih, Bool.and_eq_true, List.mem_cons, forall_eq_or_imp]
-
-/-- `check_type_names_list` as a per-element condition. -/
-private theorem checkTypeNamesListEvery (env : TenvAbbrev) (ts : List AstT) :
-    checkTypeNamesList env ts = true ↔ ∀ t ∈ ts, checkTypeNames env t = true := by
-  induction ts with
-  | nil => simp [checkTypeNamesList]
-  | cons t rest ih =>
-    simp [checkTypeNamesList, ih, Bool.and_eq_true, List.mem_cons, forall_eq_or_imp]
-
 /-- The type-name projection used by `check_type_definition`, in the
     `Prod.snd.fst` form used by the `check_ctors_success` premise. -/
 private theorem typeDefNamesMap (defs : TypeDef) :
