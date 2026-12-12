@@ -191495,5 +191495,41 @@
   "lean_name": "heapMap1",
   "statement_status": "reviewed_exact",
   "reviewer": "Independently compared the typed heap_map1_typed capture in data_to_word_gc_stack_probe.out: HOL states heap_map1 heap = (lambda a. heap_map 0 heap ' a), one equation over the free heap-element list with the free type variables alpha and beta. Lean keeps HOL's lambda shape (the definition returns the function, not an applied value), the same heap argument, the zero offset and the total finite-map application, rendering HOL's heap_map by the already-reviewed heapMap (tagged fmap_as_finite_support_result with its canonical lookup witness) and HOL's total map application by the reviewed holFapply. The declaration's own signature names no finite-map carrier, so the row is reviewed_exact. The body traverses the reviewed producer; the definition is a single equation with no HOL proof to compare."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/bvlSemScript.sml",
+  "hol_name": "do_part_def",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/BvlSem/Build.lean",
+  "lean_name": "doPart",
+  "statement_status": "reviewed_fmap_as_finite_support_parameter_product_result",
+  "fmap_as_finite_support_parameter_product_result": [
+   "refs",
+   "component_2"
+  ],
+  "reviewer": "Source comparison against the typed bvl_sem_values_probe capture do_part: HOL's `do_part m p refs` takes the `num |-> v ref` map `refs` and returns `v # (num |-> v ref)`, so the qualifier names the `refs` parameter and the product's second component. The four clauses (Int/W64/Con preserve the map, Str allocates at LEAST over the complement of FDOM and updates with `|+`) are unchanged; `refs` is the canonical HolFiniteMapExact carrier and the returned component is the same carrier. Representation only: fmap_as_finite_support_parameter_product_result with the same-module holFmapAsFiniteSupportParamWitness_doPart_refs codec and holFmapAsFiniteSupportResultWitness_doPart lookup witness."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/bvlSemScript.sml",
+  "hol_name": "do_build_def",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/BvlSem/Build.lean",
+  "lean_name": "doBuild",
+  "statement_status": "reviewed_fmap_as_finite_support_parameter_product_result",
+  "fmap_as_finite_support_parameter_product_result": [
+   "refs",
+   "component_2"
+  ],
+  "reviewer": "Source comparison against the typed bvl_sem_values_probe capture do_build: HOL's `do_build m i parts refs` takes the `num |-> v ref` map and returns `v # (num |-> v ref)`, so the qualifier names `refs` and the second product component. Both clauses are unchanged: the empty case returns `m (i - 1)` and the cons case threads `do_part`'s value function update `m<i |-> x>` and the returned references. Representation only: fmap_as_finite_support_parameter_product_result with holFmapAsFiniteSupportParamWitness_doBuild_refs and holFmapAsFiniteSupportResultWitness_doBuild."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/bvlSemScript.sml",
+  "hol_name": "do_build_const_def",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/BvlSem/Build.lean",
+  "lean_name": "doBuildConst",
+  "statement_status": "reviewed_fmap_as_finite_support_parameter_product_result",
+  "fmap_as_finite_support_parameter_product_result": [
+   "refs",
+   "component_2"
+  ],
+  "reviewer": "Source comparison against the typed bvl_sem_values_probe capture do_build_const: HOL's `do_build_const xs refs` applies `do_build` with the zero-valued function and index zero to the `num |-> v ref` map `refs`, returning `v # (num |-> v ref)`. The qualifier names the `refs` parameter and the second product component; the single clause is unchanged. Representation only: fmap_as_finite_support_parameter_product_result with holFmapAsFiniteSupportParamWitness_doBuildConst_refs and holFmapAsFiniteSupportResultWitness_doBuildConst."
  }
 ]

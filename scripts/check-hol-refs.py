@@ -357,6 +357,11 @@ FMAP_AS_FINITE_SUPPORT_RESULT_RE = re.compile(
 FMAP_AS_FINITE_SUPPORT_PARAMS_RE = re.compile(
     r'\(\s*fmap_as_finite_support_parameters\s*:=\s*\[([^]]*)\]\s*\)'
 )
+FMAP_AS_FINITE_SUPPORT_PARAMETER_PRODUCT_RESULT_RE = re.compile(
+    r'\(\s*fmap_as_finite_support_parameter_product_result\s*:=\s*'
+    r'\(\s*map_parameter\s*:=\s*([A-Za-z_][A-Za-z0-9_\']*)\s*\)\s*'
+    r'\(\s*result_component\s*:=\s*([A-Za-z_][A-Za-z0-9_\']*)\s*\)\s*\)'
+)
 FMAP_PARAMETER_PREDICATE_DOMAIN_RE = re.compile(
     r'\(\s*fmap_as_finite_support_parameter_predicate_domain\s*:=\s*\[([^]]*)\]\s*\)'
 )
@@ -657,7 +662,8 @@ def hol_attribute_sites(lines: list[str], *, include_fmap_existentials: bool = F
                         include_hol_choice_inhabitants: bool = False,
                         include_fmap_cross_carrier: bool = False,
                         include_cake_display_word: bool = False,
-                        include_str_tree_as_strings: bool = False):
+                        include_str_tree_as_strings: bool = False,
+                        include_fmap_parameter_product_result: bool = False):
     """Yield HOL attributes, including attributes split across Lean lines."""
     comment_depth = 0
     start: int | None = None
@@ -900,6 +906,16 @@ def hol_attribute_sites(lines: list[str], *, include_fmap_existentials: bool = F
                     site += (binders,)
                 if include_str_tree_as_strings:
                     site += (bool(STR_TREE_AS_STRINGS_RE.search(attribute)),)
+                if include_fmap_parameter_product_result:
+                    matches = list(FMAP_AS_FINITE_SUPPORT_PARAMETER_PRODUCT_RESULT_RE.finditer(attribute))
+                    occurrences = attribute.count("fmap_as_finite_support_parameter_product_result")
+                    if occurrences == 0:
+                        positions = ()
+                    elif occurrences != 1 or len(matches) != 1:
+                        positions = ("", "")  # malformed or repeated; fail closed
+                    else:
+                        positions = (matches[0].group(1), matches[0].group(2))
+                    site += (positions,)
                 yield site
         start = None
         chunks = []
@@ -2795,6 +2811,69 @@ def fmap_as_finite_support_parameters_errors(
                 f"`{witness}` must state the canonical lookup/finiteSupport "
                 f"toBroad/ofBroad roundtrip for `{parameter}`"
             )
+    return errors
+
+
+def fmap_parameter_product_result_errors(
+    lines: list[str], module: str, declaration_text: str, decl_name: str,
+    positions: tuple[str, ...],
+) -> list[str]:
+    """Validate a map input parameter and one map-valued product component.
+
+    The qualifier names one explicit `HolFiniteMapExact` input binder and one
+    one-based top-level component of the returned bare product. Both carriers
+    must use the canonical translation: the input needs the same codec witness
+    as `fmap_as_finite_support_parameters`, and the returned component needs the
+    standalone result lookup witness. This records the representation only; it
+    does not establish HOL correspondence.
+    """
+    if len(positions) != 2 or not positions[0] or not positions[1]:
+        return ["fmap_as_finite_support_parameter_product_result requires "
+                "(map_parameter := <binder>) (result_component := component_N)"]
+    parameter, component = positions
+    errors: list[str] = []
+    component_match = re.fullmatch(r"component_([1-9][0-9]*)", component)
+    if component_match is None:
+        errors.append("fmap_as_finite_support_parameter_product_result result_component "
+                      f"`{component}` must name a one-based top-level product component")
+        return errors
+    if "HolFiniteMapExact" not in declaration_text:
+        errors.append(
+            "fmap_as_finite_support_parameter_product_result requires the tagged "
+            "declaration's own signature to name the approved HolFiniteMapExact "
+            "carrier; a raw `\u03b1 \u2192 Option \u03b2` function map is ineligible")
+    binder = re.compile(
+        r"[({]\s*" + re.escape(parameter) + r"\s*:\s*HolFiniteMapExact\b")
+    if binder.search(declaration_text) is None:
+        errors.append(
+            "fmap_as_finite_support_parameter_product_result binder "
+            f"`{parameter}` must be an explicit input parameter typed HolFiniteMapExact")
+    header = declaration_text
+    for separator in (":=", "|"):
+        split = _split_top_level(header, (separator,))
+        if split is not None:
+            header = split[0]
+    colon = _last_top_level_colon(header)
+    result = header[colon + 1:].strip() if colon >= 0 else ""
+    components = [piece.strip() for piece in _split_top_level_all(result, "\u00d7")]
+    index = int(component_match.group(1))
+    if len(components) != index:
+        errors.append(
+            "fmap_as_finite_support_parameter_product_result requires the tagged "
+            f"declaration to return a bare product of exactly {index} component(s); "
+            f"the result type `{result}` does not match `{component}`")
+    elif not re.match(r"HolFiniteMapExact\b", components[index - 1]):
+        errors.append(
+            "fmap_as_finite_support_parameter_product_result result component "
+            f"`{component}` must be the approved HolFiniteMapExact carrier, got "
+            f"`{components[index - 1]}`")
+    errors.extend(
+        "fmap_as_finite_support_parameter_product_result " + message
+        for message in fmap_as_finite_support_parameters_errors(
+            lines, module, declaration_text, decl_name, (parameter,)))
+    ok, message = has_fmap_result_witness(lines, decl_name, module)
+    if not ok:
+        errors.append(f"fmap_as_finite_support_parameter_product_result {message}")
     return errors
 
 
@@ -7453,7 +7532,8 @@ def main(argv: list[str]) -> int:
              gc_lemma_existential_inhabitants, new_ref_existential_inhabitants,
              write_word64_existential_inhabitants, hol_unused_existential_inhabitants,
              hol_choice_inhabitants, fmap_cross_carrier, fmap_empty,
-             cake_display_word, str_tree_as_strings) in hol_attribute_sites(
+             cake_display_word, str_tree_as_strings,
+             fmap_parameter_product_result) in hol_attribute_sites(
                 lines, include_fmap_existentials=True,
                 include_word_dimension_width=True,
                 include_fmap_function=True,
@@ -7480,6 +7560,7 @@ def main(argv: list[str]) -> int:
                 include_fmap_cross_carrier=True,
                 include_cake_display_word=True,
                 include_str_tree_as_strings=True,
+                include_fmap_parameter_product_result=True,
              ):
             where = f"{rel}:{number}"
             gc_ref = (hol_path, hol_name) == (
@@ -7900,6 +7981,29 @@ def main(argv: list[str]) -> int:
                     for error in fmap_as_finite_support_parameters_errors(
                         lines, rel, tagged_declaration_text(lines, number),
                         lean_decl, fmap_parameters,
+                    )
+                )
+            if fmap_parameter_product_result:
+                if (list_fields or names_fields or boundary_fields or fmap_fields
+                        or fmap_result or fmap_relation or fmap_equalities
+                        or fmap_parameters or fmap_existentials
+                        or fmap_function_positions
+                        or fmap_heterogeneous_function_positions
+                        or fmap_tuple or fmap_empty or fmap_universals
+                        or fmap_equality or result_observations
+                        or dimension_width is not None or dimension_widths
+                        or reals_cuts or nested_list_rel or predicate_domain
+                        or generalise_map or generalise_length
+                        or infer_subst_submap or words_bitvec):
+                    errors.append(
+                        f"{where}: fmap_as_finite_support_parameter_product_result is "
+                        "mutually exclusive with other representation qualifiers"
+                    )
+                errors.extend(
+                    f"{where}: {error}"
+                    for error in fmap_parameter_product_result_errors(
+                        lines, module, tagged_declaration_text(lines, number),
+                        lean_decl, fmap_parameter_product_result,
                     )
                 )
             if fmap_existentials:

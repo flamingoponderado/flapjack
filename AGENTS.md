@@ -582,6 +582,22 @@ Record the named parameters in the reviewed manifest, with the matching
 `reviewed_fmap_as_finite_support_parameters` status (or its supported combined
 status).
 
+**Qualify a map parameter and a finite-map product component.** Use
+`(fmap_as_finite_support_parameter_product_result := (map_parameter := binder)
+(result_component := component_N))` when a declaration consumes one explicitly
+named HOL `|->` input and returns a bare product (not a named structure) whose
+`N`-th top-level component is a finite map. The binder must be an explicit
+`HolFiniteMapExact` parameter and the result type must split on top-level `×`
+into exactly `N` components with the `N`-th one at that carrier. The same-module
+`holFmapAsFiniteSupportParamWitness_<declaration>_<binder>` codec roundtrip and
+`holFmapAsFiniteSupportResultWitness_<declaration>` lookup-level witness are both
+mandatory, and the qualifier cannot combine with any other representation
+qualifier. Source review must compare the complete typed HOL declaration and
+both carriers; the syntactic and kernel checks do not establish HOL
+correspondence. Use manifest status
+`reviewed_fmap_as_finite_support_parameter_product_result` after that
+comparison.
+
 **Qualify a constant empty finite-map carrier.** Use
 `(fmap_as_finite_support_empty)` when a tagged declaration states its map as
 HOL's constant `FEMPTY` (a bare constant empty `|->` map), which Lean renders

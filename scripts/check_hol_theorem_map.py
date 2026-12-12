@@ -1087,6 +1087,7 @@ VALID_STATUSES = {
     "reviewed_fmap_as_finite_support_parameter_predicate_domain",
     "reviewed_fmap_as_finite_support_parameters",
     "reviewed_fmap_as_finite_support_parameters_words_as_type_indexed_bitvec",
+    "reviewed_fmap_as_finite_support_parameter_product_result",
     "reviewed_fmap_as_finite_support_existentials",
     "reviewed_fmap_as_finite_support_existentials_words_as_type_indexed_bitvec",
     "reviewed_fmap_as_finite_support_parameters_existentials",
@@ -1272,7 +1273,7 @@ def tagged_declarations(
             value = ("cakeml/compiler/inference/inferScript.sml", "generalise_def",
                      (), (), (), (), False, (), False, False, (), (), None, (), (),
                      False, False, (), (), (), (), (), (), ("subst", "component_2"), (), (),
-                     (), (), (), (), (), (), (), (), False, (), False)
+                     (), (), (), (), (), (), (), (), False, (), False, ())
             for _, lean_name in command_sites:
                 tagged[(rel, lean_name)] = value
         for (line, hol_path, hol_name, _hol_line, list_fields,
@@ -1287,7 +1288,8 @@ def tagged_declarations(
              gc_lemma_existential_inhabitants, new_ref_existential_inhabitants,
              write_word64_existential_inhabitants, hol_unused_existential_inhabitants,
              hol_choice_inhabitants, fmap_cross_carrier, fmap_empty,
-             cake_display_word, str_tree_as_strings) in HOL_ATTRIBUTE_SITES(
+             cake_display_word, str_tree_as_strings,
+             fmap_parameter_product_result) in HOL_ATTRIBUTE_SITES(
                  lines, include_fmap_existentials=True,
                  include_word_dimension_width=True,
                  include_fmap_function=True,
@@ -1314,6 +1316,7 @@ def tagged_declarations(
                  include_fmap_cross_carrier=True,
                  include_cake_display_word=True,
                  include_str_tree_as_strings=True,
+                 include_fmap_parameter_product_result=True,
              ):
             lean_name = FIND_LEAN_DECL(lines, line - 1)
             key = (rel, lean_name)
@@ -1331,7 +1334,8 @@ def tagged_declarations(
                      gc_lemma_existential_inhabitants, new_ref_existential_inhabitants,
                      write_word64_existential_inhabitants, hol_unused_existential_inhabitants,
                      hol_choice_inhabitants, fmap_cross_carrier, fmap_empty,
-                     cake_display_word, str_tree_as_strings)
+                     cake_display_word, str_tree_as_strings,
+                     fmap_parameter_product_result)
             if key in tagged and tagged[key] != value:
                 raise ValueError(f"conflicting @[hol] references for {rel}:{lean_name}")
             tagged[key] = value
@@ -1352,7 +1356,7 @@ def build_inventory(root: Path = ROOT) -> list[dict[str, Any]]:
         total_function_inhabitants, hol_existential_inhabitants, gc_lemma_existential_inhabitants,
         new_ref_existential_inhabitants, write_word64_existential_inhabitants, hol_unused_existential_inhabitants,
         hol_choice_inhabitants, fmap_cross_carrier, fmap_empty, cake_display_word,
-        str_tree_as_strings,
+        str_tree_as_strings, fmap_parameter_product_result,
     ) in tagged.items():
         entry = {
             "hol_path": hol_path,
@@ -1390,6 +1394,9 @@ def build_inventory(root: Path = ROOT) -> list[dict[str, Any]]:
             entry["fmap_as_finite_support_result_observations"] = list(result_observations)
         if fmap_parameters:
             entry["fmap_as_finite_support_parameters"] = list(fmap_parameters)
+        if fmap_parameter_product_result:
+            entry["fmap_as_finite_support_parameter_product_result"] = list(
+                fmap_parameter_product_result)
         if predicate_domain:
             entry["fmap_as_finite_support_parameter_predicate_domain"] = list(predicate_domain)
         if fmap_universals:
@@ -1759,6 +1766,7 @@ def validate_inventory(
         fmap_empty = bool(tag[34]) if tag is not None and len(tag) > 34 else False
         cake_display_word = tag[35] if tag is not None and len(tag) > 35 else ()
         str_tree_as_strings = bool(tag[36]) if tag is not None and len(tag) > 36 else False
+        fmap_parameter_product_result = tag[37] if tag is not None and len(tag) > 37 else ()
         generalise_key = "fmap_as_finite_support_parameter_tuple_result"
         generalise_status = "reviewed_" + generalise_key
         generalise_ref = ("cakeml/compiler/inference/inferScript.sml", "generalise_def")
@@ -2610,6 +2618,42 @@ def validate_inventory(
                 errors.append(
                     f"{key[0]}:{key[1]}: reviewed_fmap_as_finite_support_parameters requires a source-comparison note"
                 )
+        parameter_product_status = "reviewed_fmap_as_finite_support_parameter_product_result"
+        if fmap_parameter_product_result and (
+            list_fields or names_fields or boundary_fields or fmap_fields or
+            fmap_result or fmap_relation or fmap_equalities or fmap_parameters or
+            fmap_existentials or words_bitvec or fmap_function_positions or
+            fmap_heterogeneous_function_positions or fmap_tuple or nested_list_rel or
+            predicate_domain or fmap_universals or generalise_map or generalise_length or
+            infer_subst_submap or fmap_empty or cake_display_word or
+            str_tree_as_strings or dimension_width is not None or dimension_widths or
+            reals_cuts or result_observations or fmap_equality
+        ):
+            errors.append(
+                f"{key[0]}:{key[1]}: fmap_as_finite_support_parameter_product_result "
+                "is mutually exclusive with other representation qualifiers"
+            )
+        if fmap_parameter_product_result:
+            if len(fmap_parameter_product_result) != 2:
+                errors.append(
+                    f"{key[0]}:{key[1]}: fmap_as_finite_support_parameter_product_result "
+                    "requires (map_parameter := <binder>) (result_component := component_N)"
+                )
+            if status != parameter_product_status:
+                errors.append(
+                    f"{key[0]}:{key[1]}: fmap_as_finite_support_parameter_product_result "
+                    f"needs {parameter_product_status} status"
+                )
+            reviewer_text = reviewer.lower() if isinstance(reviewer, str) else ""
+            if "source" not in reviewer_text:
+                errors.append(
+                    f"{key[0]}:{key[1]}: {parameter_product_status} requires a "
+                    "source-comparison note"
+                )
+        elif status == parameter_product_status:
+            errors.append(
+                f"{key[0]}:{key[1]}: {parameter_product_status} needs the matching @[hol] qualifier"
+            )
         if status == combined_relation_existential_status and not (fmap_relation and fmap_existentials):
             errors.append(
                 f"{key[0]}:{key[1]}: reviewed_fmap_as_finite_support_relation_existentials "
