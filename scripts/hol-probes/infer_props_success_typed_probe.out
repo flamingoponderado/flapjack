@@ -20,3 +20,4 @@ check_env_letrec_lem_typed=∀(uvs :num) (funs :(α # β # γ) list) (uvs' :num)
 check_env_letrec_lem2_typed=∀(funs :(α # β # γ) list). nsAll (λ(x :(δ, α) id) ((tvs :num),(t :infer_t)). check_t tvs (count (LENGTH funs)) t) (alist_to_ns (MAP2 (λ((f :α),(x :β),(e :γ)) (uvar :infer_t). (f,(0 :num),uvar)) funs (MAP (λ(n :num). Infer_Tuvar n) (COUNT_LIST (LENGTH funs))) :(α # num # infer_t) list) :(δ, α, num # infer_t) namespace)
 t_vwalk_set_tids_typed=∀(s :num |-> infer_t). t_wfs s ⇒ ∀(v :num). inf_set_tids_subst (tids :num -> bool) s ⇒ inf_set_tids (t_vwalk s v) ⊆ tids
 t_walk_set_tids_typed=∀(s :num |-> infer_t) (t :infer_t) (t' :infer_t). t_wfs s ∧ inf_set_tids_subst (tids :num -> bool) s ∧ inf_set_tids_subset tids t ∧ t_walk s t = t' ⇒ inf_set_tids_subset tids t'
+t_walkstar_set_tids_typed=∀(s :num |-> infer_t) (t :infer_t) (t' :infer_t). t_wfs s ∧ inf_set_tids_subst (tids :num -> bool) s ∧ inf_set_tids_subset tids t ∧ t_walkstar s t = t' ⇒ inf_set_tids_subset tids t'

@@ -236,4 +236,76 @@ theorem tWalkSetTids (s : HolFiniteMapExact Nat InferT) (t t' : InferT)
     subst hwalk
     exact tVwalkSetTids s hw v tids hsub
 
+/-- The canonical inference substitution survives the broad-map codec. -/
+theorem holFmapAsFiniteSupportParamWitness_tWalkstarSetTids_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport = s.finiteSupport ∧
+    FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  holFmapAsFiniteSupportParamWitness_tVR_subst s key
+
+/-- Original `t_walkstar_set_tids` (`inferPropsScript.sml:3526`): a normalised
+    type stays inside the substitution's identifier set. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "t_walkstar_set_tids"
+  (fmap_as_finite_support_parameters := [s])]
+theorem tWalkstarSetTids (s : HolFiniteMapExact Nat InferT) (t t' : InferT)
+    (tids : Nat → Prop) :
+    tWfs s → infSetTidsSubst tids s → infSetTidsSubset tids t →
+      tWalkstar s t = t' → infSetTidsSubset tids t' := by
+  intro hw hsub hts hwalk
+  have key : ∀ t, ∀ tids t', infSetTidsSubst tids s → infSetTidsSubset tids t →
+      tWalkstar s t = t' → infSetTidsSubset tids t' := by
+    apply tWalkstarInd s hw
+    intro t ih tids t' hsub hts hwalk
+    cases t with
+    | varDb m =>
+      simp only [walkstarEqn s hw, tWalkEqn.2.2] at hwalk
+      rw [← hwalk]
+      simp [infSetTidsSubset, infSetTids]
+    | uvar v =>
+      simp only [walkstarEqn s hw, tWalkEqn.1] at hwalk
+      cases hv : tVwalk s v with
+      | varDb k =>
+        simp only [hv] at hwalk
+        rw [← hwalk]
+        simp [infSetTidsSubset, infSetTids]
+      | uvar u =>
+        simp only [hv] at hwalk
+        rw [← hwalk]
+        simp [infSetTidsSubset, infSetTids]
+      | app =>
+        rename_i ts idx
+        simp only [hv] at hwalk
+        rw [← hwalk]
+        have hwalk' : tWalk s (.uvar v) = .app ts idx := Eq.trans (tWalkEqn.1 s v) hv
+        have hsub' : infSetTidsSubset tids (.app ts idx) :=
+          tWalkSetTids s (.uvar v) (.app ts idx) tids hw hsub hts hwalk'
+        intro id hid
+        simp only [infSetTids] at hid
+        rcases hid with rfl | hid
+        · exact hsub' id (by simp [infSetTids])
+        · refine infSetTidsListSubset tids (ts.map (tWalkstar s)) ?_ id hid
+          intro a ha
+          obtain ⟨b, hb, rfl⟩ := List.mem_map.mp ha
+          exact ih ts idx b ⟨hwalk', hb⟩ tids (tWalkstar s b) hsub
+            (fun i hi => hsub' i (by
+              simp only [infSetTids]
+              exact Or.inr (infSetTidsListOfMem b ts i hb hi))) rfl
+    | app =>
+      rename_i ts idx
+      simp only [walkstarEqn s hw, tWalkEqn.2.1] at hwalk
+      rw [← hwalk]
+      intro id hid
+      simp only [infSetTids] at hid
+      rcases hid with rfl | hid
+      · exact hts id (by simp [infSetTids])
+      · refine infSetTidsListSubset tids (ts.map (tWalkstar s)) ?_ id hid
+        intro a ha
+        obtain ⟨b, hb, rfl⟩ := List.mem_map.mp ha
+        exact ih ts idx b ⟨tWalkEqn.2.1 s ts idx, hb⟩ tids (tWalkstar s b) hsub
+          (fun i hi => hts i (by
+            simp only [infSetTids]
+            exact Or.inr (infSetTidsListOfMem b ts i hb hi))) rfl
+  exact key t tids t' hsub hts hwalk
+
 end Flapjack.Compiler.Inference.InferProps
