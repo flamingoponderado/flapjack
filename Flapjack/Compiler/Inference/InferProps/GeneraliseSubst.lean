@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Compiler.Inference.Infer.Generalise
 public import Flapjack.Compiler.Inference.InferProps.Substitution
+public import Flapjack.Compiler.Inference.InferProps.Substitution.Empty
 
 @[expose] public section
 
@@ -14,6 +15,12 @@ open Flapjack.Compiler.Inference.Infer.Substitution
 open Flapjack.Compiler.Inference.Unify
 open Flapjack.HOL.Unification
 open Flapjack.HolFiniteMapExact
+
+/-- The domain of HOL's empty finite map is empty. -/
+private theorem emptyDomain {α β : Type} :
+    (HolFiniteMapExact.empty : HolFiniteMapExact α β).domain = ∅ := by
+  ext key
+  simp [HolFiniteMapExact.domain, HolFiniteMapExact.empty]
 
 /-- A HOL-equality update at an absent key keeps the map a submap of its result. -/
 private theorem submap_updateEq (s : HolFiniteMapExact Nat Nat) (k v : Nat)
@@ -313,5 +320,49 @@ theorem generaliseSubst :
     exact generaliseSubstType t m n s tvs s' t' h
   · intro ts m n s tvs s' ts' h
     exact generaliseSubstList ts m n s tvs s' ts' h
+
+/-- Generalizing from the empty substitution: the resulting map is defined
+ exactly on the input type variables, every image is a fresh variable above
+ `n`, the output types have no type variables left, and the output list is the
+ input list substituted by the resulting map. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "generalise_subst_empty"]
+theorem generaliseSubstEmpty :
+    ∀ (n : Nat) (ts : List InferT) (tvs : Nat) (s : HolFiniteMapExact Nat Nat)
+      (ts' : List InferT),
+      generaliseListMap 0 n HolFiniteMapExact.empty ts = (tvs, s, ts') →
+        s.domain = {v | ∃ t ∈ ts, tVars t v} ∧
+        (∀ uv, uv ∈ s.domain → ∃ tv, s.lookup uv = some tv ∧ tv < tvs + n) ∧
+        {v | ∃ t ∈ ts', tVars t v} = (∅ : Set Nat) ∧
+        ts' = ts.map (inferSubst s) := by
+  intro n ts tvs s ts' h
+  obtain ⟨_, h2, h3, h4, h5⟩ :=
+    generaliseSubst.2 ts 0 n HolFiniteMapExact.empty tvs s ts' h
+  have g1 : s.domain = {v | ∃ t ∈ ts, tVars t v} := by
+    rw [h2]
+    simp only [emptyDomain, Set.empty_union]
+    ext v
+    simp only [Set.mem_ofPred_eq]
+    constructor
+    · intro hv
+      exact hv.1
+    · intro hv
+      exact ⟨hv, Nat.zero_le v⟩
+  have g2 : ∀ uv, uv ∈ s.domain → ∃ tv, s.lookup uv = some tv ∧ tv < tvs + n := by
+    intro uv huv
+    have hmem : uv ∈ s.domain \ (HolFiniteMapExact.empty : HolFiniteMapExact Nat Nat).domain := by
+      simp [huv, emptyDomain]
+    obtain ⟨tv, hlk, _, hlt⟩ := h3 uv hmem
+    exact ⟨tv, hlk, hlt⟩
+  have g3 : {v | ∃ t ∈ ts', tVars t v} = (∅ : Set Nat) := by
+    ext v
+    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false]
+    exact iff_false_intro (fun hv => absurd (h4 v hv) (Nat.not_lt_zero v))
+  have g4 : ts' = ts.map (inferSubst s) := by
+    have h5' : ts.map (inferSubst s) = ts' := by
+      rw [h5]
+      simpa [HolFiniteMapExact.holEmpty] using
+        (Flapjack.Compiler.Inference.InferProps.Substitution.Empty.inferSubstFempty.2 ts')
+    exact h5'.symm
+  exact ⟨g1, g2, g3, g4⟩
 
 end Flapjack.Compiler.Inference.InferProps.Generalise

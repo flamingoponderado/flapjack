@@ -286,3 +286,4 @@ val _ = capture "check_infer_type_subst_typed" "check_infer_type_subst";
 val _ = emit_exported "type_name_check_subst_thm_typed" "type_name_check_subst_thm";
 val _ = emit_exported "type_name_check_subst_comp_thm_typed" "type_name_check_subst_comp_thm";
 val _ = emit_exported "generalise_subst_typed" "generalise_subst";
+val _ = emit_exported "generalise_subst_empty_typed" "generalise_subst_empty";
