@@ -12555,7 +12555,8 @@ run_probe fromSexp_typed_probeScript.sml fromSexp_typed_probe.out \
   patsexp_11_typed \
   patsexp_def_typed patsexp_sexppat_typed patsexp_sexppat0_typed prim_typesexp_11_typed \
   prim_typesexp_def_typed sexparith_arithsexp_typed sexparith_def_typed sexpdec_decsexp_typed \
-  sexpdec_def_typed sexpexp_def_typed sexpexp_expsexp_typed sexpid_def_typed \
+  sexpdec_def_typed sexpexp_def_typed sexpexp_alt_def_typed sexpexp_alt_intro_typed \
+  sexpexp_alt_intro1_typed sexpexp_expsexp_typed sexpid_def_typed \
   sexpid_odestSEXSTR_idsexp_typed sexplist_SOME_typed sexplist_def_typed \
   sexplist_listsexp_rwt_typed sexplit_def_typed sexplit_litsexp_typed sexplocn_def_typed \
   sexplocn_locnsexp_typed sexplocpt_def_typed sexplocpt_locnsexp_typed sexplog_def_typed \

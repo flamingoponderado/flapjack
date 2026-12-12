@@ -19,6 +19,11 @@ so the decoders in this file test the same constant as the ones in
 compared syntactically. -/
 private abbrev ascii := asciiChars
 
+/-- The expression decoders' guard constant is the shared `asciiChars`. Exposed
+so that the alternative decoders in `FromSexp/Alt.lean` can rewrite it in their
+own module, where the private `ascii` is not in scope. -/
+theorem exprAscii_eq_asciiChars (s : String) : ascii s = asciiChars s := rfl
+
 /-- Decode an expression and all expression-bearing lists with explicit fuel. -/
 def decodeExpFuel : Nat → Sexp → Option Exp
   | 0, _ => none
