@@ -1,0 +1,8 @@
+error_typed=return::α -> (α, ε) error; error::ε -> (α, ε) error
+M_typed=Type M = :(α, ε) error # χ list
+return_def_typed=∀(v :α). (return v :(α, ε) error # χ list) = ((emret v :(α, ε) error),([] :χ list))
+log_def_typed=∀(m :μ). (log m :(unit, ε) error # μ list) = ((emret () :(unit, ε) error),[m])
+error_def_typed=∀(e :ε). (error e :(α, ε) error # μ list) = ((error e :(α, ε) error),([] :μ list))
+bind_def_typed=∀(M :(α, ε) error # μ list) (f :α -> (β, ε) error # μ list). bind M f = case M of ((emret u :(α, ε) error),ms1) => ((I :(β, ε) error -> (β, ε) error) ## $++ ms1) (f u) | ((error e :(α, ε) error),ms1) => ((error e :(β, ε) error),ms1)
+silently_def_typed=∀(M :α # γ). (silently M :α # β list) = ((I :α -> α) ## (K ([] :β list) :γ -> β list)) M
+choice_def_typed=∀(M1 :(α, δ) error # γ list) (M2 :(α, β) error # γ list). choice M1 M2 = case M1 of ((emret v :(α, δ) error),ms1) => ((emret v :(α, β) error),ms1) | ((error e :(α, δ) error),ms1) => ((I :(α, β) error -> (α, β) error) ## $++ ms1) M2

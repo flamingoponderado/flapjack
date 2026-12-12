@@ -6,6 +6,7 @@ public import Flapjack.Basis.Pure.MlInt
 public import Flapjack.Misc.ListLookup
 public import Flapjack.FiniteMap.AlistExact.Lookup
 public import Flapjack.Compiler.Encoders.Asm
+public import Flapjack.Misc.ErrorLogMonad
 
 @[expose] public section
 
@@ -41,6 +42,7 @@ open Flapjack.Basis.Pure.MlString (ofString strcat)
 open Flapjack.Basis.Pure.MlString.MlString (concat)
 open Flapjack.Pancake.PanLang
 open Flapjack.Misc
+open Flapjack.Misc.ErrorLogMonad
 
 /-! ### Datatypes (`panStaticScript.sml:75-204`) -/
 
@@ -506,5 +508,69 @@ def panopToStr : PanOp → MlS
 @[hol "cakeml/pancake/panStaticScript.sml" "primop_to_str_def"]
 def primopToStr : PrimOp → MlS
   | .addCarry => ofString "AddCarry"
+
+/-! ### Monadic static-check helpers (`panStaticScript.sml:649-795`)
+
+These are the `check_*` helpers that need neither the `context` record (whose
+`locals`/`globals`/`funcs`/`exns` fields are CakeML `mlmap`s) nor a map
+argument.  Their HOL bodies are written in the `errorLog` monadic syntax; Lean
+writes the same `bind` chains out explicitly over `M Unit StaterrHOL α`, the
+`('a, staterr) error # α list` monad with the warning type free exactly as HOL
+infers it.  HOL's `if shape ≠ One` keeps its propositional form; Lean supplies
+the decidability through `Classical` because the recursive `ShapeHOL` carrier
+has no derived `DecidableEq`. -/
+
+/-- Exact port of HOL `check_export_params_def` (`panStaticScript.sml:649-657`):
+    reject every non-word exported parameter. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "check_export_params_def"]
+noncomputable def checkExportParams {α : Type} (loc : MlS) (scope : ScopeHOL) :
+    List (MlS × ShapeHOL) → M Unit StaterrHOL α
+  | [] => ret ()
+  | (vname, shape) :: ps =>
+      open Classical in
+      if shape ≠ .one then
+        error (.shapeErr (getNonWordMsg
+          (concat [ofString "exported function parameter ", vname])
+          (shapeToStrHOL shape) loc scope))
+      else checkExportParams loc scope ps
+
+mutual
+  /-- Exact port of HOL `check_shape_def` (`panStaticScript.sml:759-773`): every
+      named struct in a shape must be in scope. -/
+  @[hol "cakeml/pancake/panStaticScript.sml" "check_shape_def"]
+  noncomputable def checkShape {κ α : Type} (sctxt : List (MlS × κ)) (loc : MlS)
+      (scope : ScopeHOL) : ShapeHOL → M Unit StaterrHOL α
+    | .one => ret ()
+    | .comb shs => checkShapes sctxt loc scope shs
+    | .named nm =>
+        match holALookup sctxt nm with
+        | some _ => ret ()
+        | none => error (.scopeErr (getScopeMsg .stc loc nm scope))
+  noncomputable def checkShapes {κ α : Type} (sctxt : List (MlS × κ)) (loc : MlS)
+      (scope : ScopeHOL) : List ShapeHOL → M Unit StaterrHOL α
+    | [] => ret ()
+    | sh :: shs =>
+        bind (checkShape sctxt loc scope sh) (fun _ => checkShapes sctxt loc scope shs)
+end
+
+/-- Exact port of HOL `check_id_shapes_def` (`panStaticScript.sml:776-795`):
+    check each `(identifier, shape)` pair under the scope refined for a function
+    parameter or a struct field.  HOL's third `case` arm binds `s` but reports
+    the original `scope`, which Lean keeps. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "check_id_shapes_def"]
+noncomputable def checkIdShapes {κ α : Type} (sctxt : List (MlS × κ)) (loc : MlS)
+    (scope : ScopeHOL) : List (MlS × ShapeHOL) → M Unit StaterrHOL α
+  | [] => ret ()
+  | (id, shape) :: ids =>
+      bind
+        (match scope with
+          | .funScope fname _ =>
+              ret (.funScope fname (concat [ofString " parameter ", id]))
+          | .stcScope sname _ => ret (.stcScope sname id)
+          | _ => error (.genErr (getImplementationErrMsg
+              (ofString "parameter or field found in unexpected scope") loc scope)))
+        (fun scope' =>
+          bind (checkShape sctxt loc scope' shape)
+            (fun _ => checkIdShapes sctxt loc scope ids))
 
 end Flapjack.Pancake.PanStaticHOL

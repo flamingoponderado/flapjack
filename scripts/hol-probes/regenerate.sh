@@ -13926,6 +13926,7 @@ run_probe pan_static_hol_typed_probeScript.sml pan_static_hol_typed_probe.out \
   get_non_word_msg_def_typed get_shape_mismatch_msg_def_typed \
   get_implementation_err_msg_def_typed first_repeat_def_typed \
   binop_to_str_def_typed panop_to_str_def_typed primop_to_str_def_typed \
+  check_export_params_def_typed check_shape_def_typed check_id_shapes_def_typed \
   "$cake_dir/pancake/panStaticScript.sml" "$cake_dir/pancake"
 
 # Typed captures for the balanced_map trim/union family (task 273).
@@ -13938,3 +13939,11 @@ run_probe balanced_map_union_probeScript.sml balanced_map_union_probe.out \
   unionWithKey_def_typed unionWith_def_typed filterWithKey_def_typed filter_def_typed \
   "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
   "$hol_dir/examples/data-structures/balanced_bst"
+
+# Typed captures for HOL's error result datatype and the errorLog monad
+# (task 273).
+run_probe error_log_monad_typed_probeScript.sml error_log_monad_typed_probe.out \
+  error_typed M_typed return_def_typed log_def_typed error_def_typed \
+  bind_def_typed silently_def_typed choice_def_typed \
+  "$hol_dir/src/monad/more_monads/errorLogMonadScript.sml" \
+  "$hol_dir/src/monad/more_monads"

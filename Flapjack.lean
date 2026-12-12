@@ -3116,6 +3116,7 @@ import Flapjack.Misc.Sptree.Mapi
 import Flapjack.Misc.Sptree.MapiLookup
 import Flapjack.Misc.Sptree.MapiWf
 import Flapjack.Misc.ListLookup
+import Flapjack.Misc.ErrorLogMonad
 import Flapjack.Compiler.Backend.Parmove.Independence
 import Flapjack.Compiler.Backend.WordAlloc.GetPrefs
 import Flapjack.Compiler.Backend.WordAlloc.GetStackOnly
