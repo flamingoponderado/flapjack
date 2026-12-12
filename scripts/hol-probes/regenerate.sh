@@ -13896,4 +13896,5 @@ run_probe infer_props_success_typed_probeScript.sml infer_props_success_typed_pr
   t_vwalk_set_tids_typed t_walk_set_tids_typed t_walkstar_set_tids_typed \
   t_walkstar_db_subst_typed infer_de_bruijn_subst_infer_subst_walkstar_typed \
   check_t_subst_typed check_freevars_more_append_typed type_name_check_subst_success_typed \
+  check_ctor_types_success_typed \
   "$cake_dir/compiler/inference/inferPropsScript.sml" "$cake_dir/compiler/inference"
