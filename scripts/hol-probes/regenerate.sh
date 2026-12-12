@@ -13948,6 +13948,12 @@ run_probe balanced_map_union_probeScript.sml balanced_map_union_probe.out \
   "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
   "$hol_dir/examples/data-structures/balanced_bst"
 
+# Typed captures for balanced_map's delete family (task 273).
+run_probe balanced_map_delete_probeScript.sml balanced_map_delete_probe.out \
+  deleteFindMax_def_typed deleteFindMin_def_typed glue_def_typed delete_def_typed \
+  "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
+  "$hol_dir/examples/data-structures/balanced_bst"
+
 # Typed captures for HOL's error result datatype and the errorLog monad
 # (task 273).
 run_probe error_log_monad_typed_probeScript.sml error_log_monad_typed_probe.out \
@@ -13958,7 +13964,8 @@ run_probe error_log_monad_typed_probeScript.sml error_log_monad_typed_probe.out 
 
 # Typed captures for CakeML's mlmap wrapper over balanced_map (task 273).
 run_probe mlmap_typed_probeScript.sml mlmap_typed_probe.out \
-  map_typed lookup_def_typed insert_def_typed null_def_typed size_def_typed \
+  map_typed lookup_def_typed insert_def_typed delete_def_typed null_def_typed \
+  size_def_typed \
   empty_def_typed union_def_typed unionWith_def_typed unionWithKey_def_typed \
   foldrWithKey_def_typed filter_def_typed filterWithKey_def_typed \
   map_def_typed mapWithKey_def_typed toAscList_def_typed all_def_typed \

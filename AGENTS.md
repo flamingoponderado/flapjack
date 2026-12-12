@@ -1136,6 +1136,17 @@ no other instance, hypothesis, or statement change, and the elaborated
 exporter's checks are unchanged. The hard-wired `joinEnv`/`joinEnvLocals`
 restriction remains binding for those declarations.
 
+**Record the balanced-map delete family's transitive rendering.**
+`deleteFindMax` and `deleteFindMin` carry `total_function_inhabitants := [κ,
+ν]` directly: HOL's `ARB` pair on `Tip` is the reviewed `holArb (κ × ν)`.
+`glue`, balanced-map `delete` and mlmap's `delete` name no reviewed rendering in
+their own signatures; each records `inherited_from` — `glue` from
+`deleteFindMax`, balanced-map `delete` from `glue`, mlmap `delete` from the
+balanced-map `delete` — and the producer identifier occurs in the dependent
+definition's own body, which is the definition case of the rule above. The
+manifest notes name each producer and the inherited rendering; the source
+checker, theorem-map checker and elaborated exporter are unchanged.
+
 **Qualify unused HOL existential types.** The narrow
 `hol_existential_inhabitants := [T2._t2, W1._w1, W2._w2]` qualifier applies
 only to `stateRel_gcGen` for HOL `state_rel_gc_gen`. HOL's three independent

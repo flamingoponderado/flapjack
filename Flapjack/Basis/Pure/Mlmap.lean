@@ -4,6 +4,7 @@ public import Flapjack.Misc.BalancedMap.Fold
 public import Flapjack.Misc.BalancedMap.Union
 public import Flapjack.Misc.BalancedMap.Insert
 public import Flapjack.Misc.BalancedMap.Rotations
+public import Flapjack.Misc.BalancedMap.Delete
 
 @[expose] public section
 
@@ -15,11 +16,12 @@ the comparator-carrying wrapper around `balanced_map`.
 `Mlmap.mk` with the same comparator and tree fields, and the wrappers are the
 one-line calls into the already-ported balanced_map functions.
 
-`delete`, `fromList`, `isSubmapBy`, `isSubmap`, `compare`, `map_ok` and
-`to_fmap` are not part of this module: `delete` needs balanced_map's delete
-family (which waits on the total-`ARB` inhabitant decision), `fromList`/
-`isSubmapBy`/`compare` need balanced_map functions that are not ported yet, and
-`map_ok`/`to_fmap` need `invariant`/`TotOrd` and the finite-map carrier.  -/
+`delete` needs balanced_map's delete family, whose `ARB` pair is rendered by
+the reviewed transitive `total_function_inhabitants` rendering (`holArb` in
+`deleteFindMax`/`deleteFindMin`, inherited by `glue`, `delete` and this
+wrapper); `fromList`/`isSubmapBy`/`compare` need balanced_map functions that
+are not ported yet, and `map_ok`/`to_fmap` need `invariant`/`TotOrd` and the
+finite-map carrier.  -/
 
 namespace Flapjack.Basis.Pure.Mlmap
 
@@ -40,6 +42,16 @@ def lookup {α β : Type} : Mlmap α β → α → Option β
 @[hol "cakeml/basis/pure/mlmapScript.sml" "insert_def"]
 def insert {α β : Type} : Mlmap α β → α → β → Mlmap α β
   | .mk cmp t, k, v => .mk cmp (Flapjack.Misc.BalancedMap.insert cmp k v t)
+
+/-- Exact port of HOL `delete_def` (`mlmapScript.sml:32-33`): the comparator is
+    kept and the binding is removed from the balanced map.  The instances come
+    only through `BalancedMap.delete`, the reviewed transitive
+    `total_function_inhabitants` rendering. -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "delete_def"
+  (total_function_inhabitants := [α, β])]
+noncomputable def delete {α β : Type} [Nonempty α] [Nonempty β] :
+    Mlmap α β → α → Mlmap α β
+  | .mk cmp t, k => .mk cmp (Flapjack.Misc.BalancedMap.delete cmp k t)
 
 /-- Exact port of HOL `null_def` (`mlmapScript.sml:34-35`). -/
 @[hol "cakeml/basis/pure/mlmapScript.sml" "null_def"]

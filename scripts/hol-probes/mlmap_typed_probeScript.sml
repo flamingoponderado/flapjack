@@ -31,6 +31,7 @@ fun emit_exported label name =
 val _ = dt_label "map_typed" "map";
 val _ = emit_exported "lookup_def_typed" "lookup_def";
 val _ = emit_exported "insert_def_typed" "insert_def";
+val _ = emit_exported "delete_def_typed" "delete_def";
 val _ = emit_exported "null_def_typed" "null_def";
 val _ = emit_exported "size_def_typed" "size_def";
 val _ = emit_exported "empty_def_typed" "empty_def";

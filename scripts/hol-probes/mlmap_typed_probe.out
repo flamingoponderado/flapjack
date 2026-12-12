@@ -1,6 +1,7 @@
 map_typed=Map::(α -> α -> ordering) -> (α, β) balanced_map -> (α, β) map
 lookup_def_typed=∀(cmp :β -> β -> ordering) (t :(β, α) balanced_map) (k :β). (lookup (Map cmp t) k :α option) = (lookup cmp k t :α option)
 insert_def_typed=∀(cmp :α -> α -> ordering) (t :(α, β) balanced_map) (k :α) (v :β). (insert (Map cmp t) k v :(α, β) map) = Map cmp (insert cmp k v t :(α, β) balanced_map)
+delete_def_typed=∀(cmp :α -> α -> ordering) (t :(α, β) balanced_map) (k :α). (delete (Map cmp t) k :(α, β) map) = Map cmp (delete cmp k t :(α, β) balanced_map)
 null_def_typed=∀(cmp :α -> α -> ordering) (t :(α, β) balanced_map). null (Map cmp t) ⇔ null t
 size_def_typed=∀(cmp :α -> α -> ordering) (t :(α, β) balanced_map). size (Map cmp t) = size t
 empty_def_typed=∀(cmp :α -> α -> ordering). (empty cmp :(α, β) map) = Map cmp (empty :(α, β) balanced_map)
