@@ -6010,6 +6010,10 @@ run_probe ssa_locals_rel_get_vars_probeScript.sml ssa_locals_rel_get_vars_probe.
   get_vars_full get_vars_type_source get_vars_type_target get_vars_type_names get_vars_type_values get_vars_type_ssa get_vars_type_next \
   "$cake_dir/compiler/backend/proofs/word_allocProofScript.sml" "$cake_dir/compiler/backend/proofs"
 
+run_probe balanced_map_fold_probeScript.sml balanced_map_fold_probe.out \
+  foldrWithKey_def_typed toAscList_def_typed mapWithKey_def_typed map_def_typed \
+  every_def_typed exists_def_typed \
+  "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" "$hol_dir/examples/data-structures/balanced_bst"
 run_probe balanced_map_keyordered_probeScript.sml balanced_map_keyordered_probe.out \
   bmko_full_theorem \
   "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" "$hol_dir/examples/data-structures/balanced_bst"
