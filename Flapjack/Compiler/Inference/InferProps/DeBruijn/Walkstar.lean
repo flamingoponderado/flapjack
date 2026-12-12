@@ -1,5 +1,7 @@
 module
 
+public import Flapjack.Compiler.Inference.Infer.DeBruijn
+public import Flapjack.Compiler.Inference.InferProps.DeBruijn.ShiftCancel
 public import Flapjack.Compiler.Inference.InferProps.DeBruijn.Walk
 public import Flapjack.Compiler.Inference.Unify.Walkstar.Induction
 
@@ -57,5 +59,71 @@ theorem walkstarInc2 (n : Nat) (s : HolFiniteMapExact Nat InferT) (v : Nat) (h :
     tWalkstar (s.map2 (fun p => inferDeBruijnInc n p.2)) (.uvar v) =
       inferDeBruijnInc n (tWalkstar s (.uvar v)) := by
   simpa [inferDeBruijnInc] using walkstarInc n s (.uvar v) h
+/-- The substitution parameter survives the canonical finite-map codec. -/
+theorem holFmapAsFiniteSupportParamWitness_tWalkstarDeBruijnSubst_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport = s.finiteSupport ∧
+    FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  holFmapAsFiniteSupportParamWitness_tVR_subst s key
+
+/-- Original `t_walkstar_db_subst` (`inferPropsScript.sml:3336`): normalization
+    commutes with inference-type de Bruijn substitution.
+
+    Q27: this proof is about 6x HOL's 8 lines. HOL's `infer_t_ind` has to be
+    replayed through the nested-inductive recursor `InferT.rec`, whose second
+    motive carries the simultaneous induction over the argument list. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "t_walkstar_db_subst"
+  (fmap_as_finite_support_parameters := [s])]
+theorem tWalkstarDeBruijnSubst (inst : List InferT) (t : InferT)
+    (s : HolFiniteMapExact Nat InferT) (h : tWfs s) :
+    tWalkstar s (inferDeBruijnSubst inst t) =
+      inferDeBruijnSubst (inst.map (tWalkstar s))
+        (tWalkstar (s.map2 (fun p => inferDeBruijnInc inst.length p.2)) t) := by
+  have hinc : tWfs (s.map2 (fun p => inferDeBruijnInc inst.length p.2)) :=
+    incWfs inst.length s h
+  refine InferT.rec
+    (motive_1 := fun t =>
+      tWalkstar s (inferDeBruijnSubst inst t) =
+        inferDeBruijnSubst (inst.map (tWalkstar s))
+          (tWalkstar (s.map2 (fun p => inferDeBruijnInc inst.length p.2)) t))
+    (motive_2 := fun ts => ∀ a ∈ ts,
+      tWalkstar s (inferDeBruijnSubst inst a) =
+        inferDeBruijnSubst (inst.map (tWalkstar s))
+          (tWalkstar (s.map2 (fun p => inferDeBruijnInc inst.length p.2)) a))
+    ?_ ?_ ?_ ?_ ?_ t
+  · intro n
+    rw [(inferDeBruijnSubstAlt inst n [] 0).1]
+    rw [(tWalkstarEqn1 (s.map2 (fun p => inferDeBruijnInc inst.length p.2)) n [] 0
+      hinc).1]
+    rw [(inferDeBruijnSubstAlt (inst.map (tWalkstar s)) n [] 0).1]
+    by_cases hn : n < inst.length
+    · simp [List.length_map, hn, List.getElem_map]
+    · simp [List.length_map, hn, (tWalkstarEqn1 s (n - inst.length) [] 0 h).1]
+  · intro ts tc ih
+    rw [(inferDeBruijnSubstAlt inst 0 ts tc).2.1]
+    rw [(tWalkstarEqn1 s 0 (ts.map (inferDeBruijnSubst inst)) tc h).2]
+    rw [(tWalkstarEqn1 (s.map2 (fun p => inferDeBruijnInc inst.length p.2)) 0 ts tc
+      hinc).2]
+    rw [(inferDeBruijnSubstAlt (inst.map (tWalkstar s)) 0
+      (ts.map (tWalkstar (s.map2 (fun p => inferDeBruijnInc inst.length p.2)))) tc).2.1]
+    simp only [List.map_map]
+    congr 1
+    apply List.map_congr_left
+    intro a ha
+    exact ih a ha
+  · intro v
+    rw [(inferDeBruijnSubstAlt inst v [] 0).2.2]
+    rw [walkstarInc2 inst.length s v h]
+    have hid := dbSubstIncId (inst.map (tWalkstar s)) (tWalkstar s (.uvar v))
+    rw [List.length_map] at hid
+    exact hid.symm
+  · intro a ha
+    simp at ha
+  · intro head tail hh ht a ha
+    simp only [List.mem_cons] at ha
+    rcases ha with rfl | ha
+    · exact hh
+    · exact ht a ha
 
 end Flapjack.Compiler.Inference.InferProps

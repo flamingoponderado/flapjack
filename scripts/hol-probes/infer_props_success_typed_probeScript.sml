@@ -274,3 +274,4 @@ val _ = capture "check_env_letrec_lem2_typed" "check_env_letrec_lem2";
 val _ = emit_exported "t_vwalk_set_tids_typed" "t_vwalk_set_tids";
 val _ = emit_exported "t_walk_set_tids_typed" "t_walk_set_tids";
 val _ = emit_exported "t_walkstar_set_tids_typed" "t_walkstar_set_tids";
+val _ = emit_exported "t_walkstar_db_subst_typed" "t_walkstar_db_subst";

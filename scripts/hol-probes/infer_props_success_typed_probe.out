@@ -21,3 +21,4 @@ check_env_letrec_lem2_typed=∀(funs :(α # β # γ) list). nsAll (λ(x :(δ, α
 t_vwalk_set_tids_typed=∀(s :num |-> infer_t). t_wfs s ⇒ ∀(v :num). inf_set_tids_subst (tids :num -> bool) s ⇒ inf_set_tids (t_vwalk s v) ⊆ tids
 t_walk_set_tids_typed=∀(s :num |-> infer_t) (t :infer_t) (t' :infer_t). t_wfs s ∧ inf_set_tids_subst (tids :num -> bool) s ∧ inf_set_tids_subset tids t ∧ t_walk s t = t' ⇒ inf_set_tids_subset tids t'
 t_walkstar_set_tids_typed=∀(s :num |-> infer_t) (t :infer_t) (t' :infer_t). t_wfs s ∧ inf_set_tids_subst (tids :num -> bool) s ∧ inf_set_tids_subset tids t ∧ t_walkstar s t = t' ⇒ inf_set_tids_subset tids t'
+t_walkstar_db_subst_typed=∀(inst :infer_t list) (t :infer_t) (s :num |-> infer_t). t_wfs s ⇒ t_walkstar s (infer_deBruijn_subst inst t) = infer_deBruijn_subst (MAP (t_walkstar s) inst) (t_walkstar (infer_deBruijn_inc (LENGTH inst) o_f s) t)
