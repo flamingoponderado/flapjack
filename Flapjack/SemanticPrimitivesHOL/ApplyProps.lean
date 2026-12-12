@@ -346,4 +346,155 @@ theorem doApp_none_ffi {σ τ : Type} (refs : Store Value) (ffi : HolFfiState σ
   all_goals (try rfl)
   all_goals (try simp_all)
 
+/-- A successful HOL byte-store assignment writes exactly at its index. Untagged
+Flapjack infrastructure for `do_app_ffi_changed`. -/
+private theorem storeAssign_some_eq {α : Type} (n : Nat) (value : StoreValue α)
+    (store updated : Store α) (h : storeAssign n value store = some updated) :
+    updated = store.set n value := by
+  unfold storeAssign at h
+  cases hx : store[n]? with
+  | none => simp [hx] at h
+  | some old =>
+      simp only [hx, Bind.bind, Option.bind_some] at h
+      split at h
+      · simp only [Option.some.injEq] at h
+        exact h.symm
+      · simp at h
+
+/-- HOL `do_app_ffi_changed` (`semanticPrimitivesPropsScript.sml:273`): a
+successful application that changes the FFI state must be a non-empty external
+call on a byte-array literal, and the whole resulting state is described by the
+oracle's return. HOL's seven existential witnesses keep their order s, conf,
+lnum, ws, ffi_st, ws', b and its conjunction antecedent stays one hypothesis.
+
+Length note: about 6x the twelve-line HOL script. HOL closes all operator and
+argument shapes with `simp[do_app_def,thunk_op_def] >> Cases_on op >>
+Cases_on vs >> dsimp[AllCaseEqs(),...]`; the Lean proof spells out the
+non-FFI case through `doApp_ffi_unchanged`, then walks the FFI arm's argument
+shapes, store lookup and `callFFIHOL` result explicitly. No extra mathematics
+is added. -/
+@[hol "cakeml/semantics/proofs/semanticPrimitivesPropsScript.sml" "do_app_ffi_changed"]
+theorem doApp_ffi_changed {σ : Type} (st : Store Value) (ffi : HolFfiState σ) (op : Op)
+    (vs : List Value) (st' : Store Value) (ffi' : HolFfiState σ) (res : Result Value Value)
+    (h : doApp (st, ffi) op vs = some ((st', ffi'), res) ∧ ffi ≠ ffi') :
+    ∃ (s conf : Flapjack.Basis.Pure.MlString.MlString) (lnum : Nat) (ws : List (BitVec 8))
+      (ffi_st : σ) (ws' : List (BitVec 8)) (b : Bool),
+      op = .ffi s ∧
+      vs = [.litv (.strLit conf), .loc b lnum] ∧
+      storeLookup lnum st = some (.w8array ws) ∧
+      s ≠ Flapjack.Basis.Pure.MlString.MlString.implode [] ∧
+      ffi.oracle (.extCall s) ffi.ffiState conf.explode ws = .ret ffi_st ws' ∧
+      ws.length = ws'.length ∧
+      st' = st.set lnum (.w8array ws') ∧
+      ffi'.oracle = ffi.oracle ∧
+      ffi'.ffiState = ffi_st ∧
+      ffi'.ioEvents = ffi.ioEvents ++
+        [{ name := .extCall s, configuration := conf.explode, bytes := ws.zip ws' }] := by
+  obtain ⟨hdo, hne⟩ := h
+  by_cases hffi : ∃ s, op = .ffi s
+  · obtain ⟨s, rfl⟩ := hffi
+    simp only [doApp, doAppNumericCore] at hdo
+    simp only [doAppBasic, Option.getD_some] at hdo
+    cases vs with
+    | nil => simp at hdo
+    | cons first rest =>
+      cases rest with
+      | nil => simp at hdo
+      | cons second rest =>
+        cases rest with
+        | cons _ _ => simp at hdo
+        | nil =>
+          cases first with
+          | litv l =>
+            cases l with
+            | strLit conf =>
+              cases second with
+              | loc b lnum =>
+                try dsimp only at hdo
+                cases hstore : storeLookup lnum st with
+                | none =>
+                    rw [hstore] at hdo
+                    simp at hdo
+                | some stored =>
+                    cases stored with
+                    | refv _ =>
+                        rw [hstore] at hdo
+                        simp at hdo
+                    | varray _ =>
+                        rw [hstore] at hdo
+                        simp at hdo
+                    | thunk _ _ =>
+                        rw [hstore] at hdo
+                        simp at hdo
+                    | w8array ws =>
+                        rw [hstore] at hdo
+                        try dsimp only at hdo
+                        cases hcall : callFFIHOL ffi (.extCall s) conf.explode ws with
+                        | final event =>
+                            rw [hcall] at hdo
+                            simp only [Option.some.injEq, Prod.mk.injEq] at hdo
+                            obtain ⟨⟨_, hffiEq⟩, _⟩ := hdo
+                            exact absurd hffiEq hne
+                        | ret ffiNew wsNew =>
+                            rw [hcall] at hdo
+                            simp only [Bind.bind, Option.bind_eq_some_iff, Option.some.injEq,
+                              Prod.mk.injEq] at hdo
+                            obtain ⟨store', hstore', hpair⟩ := hdo
+                            obtain ⟨⟨hst, hffi'⟩, _⟩ := hpair
+                            subst hst
+                            subst hffi'
+                            have hset : store' = st.set lnum (.w8array wsNew) :=
+                              storeAssign_some_eq lnum (.w8array wsNew) st store' hstore'
+                            by_cases hempty : s = Flapjack.Basis.Pure.MlString.MlString.implode []
+                            · subst hempty
+                              simp [callFFIHOL] at hcall
+                              rcases hcall with ⟨hffiNew, _⟩
+                              exact absurd hffiNew hne
+                            · have hname : (.extCall s : HolFfiName) ≠
+                                  .extCall (Flapjack.Basis.Pure.MlString.MlString.implode []) := by
+                                intro hc
+                                injection hc with hs
+                                exact hempty hs
+                              unfold callFFIHOL at hcall
+                              rw [if_neg hname] at hcall
+                              cases hor : ffi.oracle (.extCall s) ffi.ffiState conf.explode ws with
+                              | final outcome =>
+                                  rw [hor] at hcall
+                                  dsimp only at hcall
+                                  simp at hcall
+                              | ret ffi_st ws' =>
+                                  rw [hor] at hcall
+                                  dsimp only at hcall
+                                  by_cases hl : ws'.length = ws.length
+                                  · rw [if_pos hl] at hcall
+                                    simp only [HolFfiResult.ret.injEq] at hcall
+                                    obtain ⟨hffiNew, hwsNew⟩ := hcall
+                                    refine ⟨s, conf, lnum, ws, ffi_st, ws', b, rfl, rfl, hstore,
+                                      hempty, hor, hl.symm, ?_, ?_, ?_, ?_⟩
+                                    · rw [hset, hwsNew]
+                                    · rw [← hffiNew]
+                                    · rw [← hffiNew]
+                                    · rw [← hffiNew]
+                                  · rw [if_neg hl] at hcall
+                                    simp at hcall
+              | conv _ _ => simp at hdo
+              | closure _ _ _ => simp at hdo
+              | recclosure _ _ _ => simp at hdo
+              | litv _ => simp at hdo
+              | vectorv _ => simp at hdo
+              | env _ _ => simp at hdo
+            | intLit _ => simp at hdo
+            | char _ => simp at hdo
+            | word8 _ => simp at hdo
+            | word64 _ => simp at hdo
+            | float64 _ => simp at hdo
+          | conv _ _ => simp at hdo
+          | closure _ _ _ => simp at hdo
+          | recclosure _ _ _ => simp at hdo
+          | loc _ _ => simp at hdo
+          | vectorv _ => simp at hdo
+          | env _ _ => simp at hdo
+  · exact absurd (doApp_ffi_unchanged st ffi op vs st' ffi' res
+      (fun s h => hffi ⟨s, h⟩) hdo) hne
+
 end Flapjack.SemanticPrimitivesHOL
