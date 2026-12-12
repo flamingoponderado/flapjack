@@ -567,6 +567,62 @@ infers it.  HOL's `if shape ≠ One` keeps its propositional form; Lean supplies
 the decidability through `Classical` because the recursive `ShapeHOL` carrier
 has no derived `DecidableEq`. -/
 
+/-- Exact port of HOL `check_operands_def` (`panStaticScript.sml:660-672`):
+    every operand must be a word, and the basednesses are merged left to right.
+    A non-word head reports the shape error and ignores the rest. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "check_operands_def"]
+def checkOperands {α : Type} (ctxt : ContextHOL) (opStr : MlS) :
+    List ShapedBasedHOL → M BasedHOL StaterrHOL α
+  | [] => ret .notBased
+  | .wordB b :: sbs =>
+      bind (checkOperands ctxt opStr sbs) (fun b' => ret (basedMerge b b'))
+  | sb :: _ =>
+      error (.shapeErr (getNonWordMsg
+        (concat [ofString "operation ", opStr, ofString " operand"])
+        (shBdToStr sb) ctxt.loc ctxt.scope))
+
+/-- Exact port of HOL `check_primitive_args_def` (`panStaticScript.sml:675-687`):
+    the `AddCarry` primitive takes exactly three word operands and returns a
+    two-word struct whose first word carries the merged basedness.  HOL's
+    `num_to_str nargs` is the tagged `numToStr`. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "check_primitive_args_def"]
+def checkPrimitiveArgs {α : Type} (ctxt : ContextHOL) :
+    PrimOp → List ShapedBasedHOL → M ShapedBasedHOL StaterrHOL α
+  | .addCarry, shBds =>
+      let opStr := primopToStr .addCarry
+      let nargs := shBds.length
+      bind
+        (if nargs ≠ 3 then
+          error (.genErr (getOpargMsg true (ofString "3") (Flapjack.Basis.Pure.MlInt.numToStr nargs)
+            ctxt.loc opStr ctxt.scope))
+        else ret ())
+        (fun _ =>
+          bind (checkOperands ctxt opStr shBds)
+            (fun b => ret (.structB [.wordB b, .wordB .notBased])))
+
+/-- Exact port of HOL `check_func_args_def` (`panStaticScript.sml:690-714`):
+    walk the declared parameters against the provided shaped basednesses,
+    reporting a shape mismatch, a missing argument or extra arguments. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "check_func_args_def"]
+def checkFuncArgs {α : Type} (ctxt : ContextHOL) (fname : MlS) :
+    List (MlS × ShapeHOL) → List ShapedBasedHOL → M Unit StaterrHOL α
+  | (p, s) :: ps, sb :: sbs =>
+      if !(shBdHasShape s sb) then
+        error (.shapeErr (getShapeMismatchMsg
+          (concat [ofString "value for argument ", p,
+            ofString " given to function ", fname])
+          (shBdToStr sb) (shapeToStrHOL s) ctxt.loc ctxt.scope))
+      else checkFuncArgs ctxt fname ps sbs
+  | (p, _) :: _, [] =>
+      error (.genErr (concat [ctxt.loc, ofString "argument ", p,
+        ofString " for call to function ", fname,
+        ofString " is missing in ", getScopeDesc ctxt.scope, ofString "\n"]))
+  | [], _ :: _ =>
+      error (.genErr (concat [ctxt.loc,
+        ofString "extra arguments given to function ", fname,
+        ofString " in ", getScopeDesc ctxt.scope, ofString "\n"]))
+  | [], [] => ret ()
+
 /-- Exact port of HOL `check_fun_name_def` (`panStaticScript.sml:616-622`): look
     the function up in the context, reporting an out-of-scope error with the
     primitive hint. -/
