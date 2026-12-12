@@ -508,4 +508,143 @@ theorem sexpexp_alt_intro1 :
   · funext s
     exact decodeFunctionsAlt_eq_decodeListPair s
 
+mutual
+/-- Exact HOL `sexpdec_alt_def` (`fromSexpScript.sml:1111-1140`, first conjunct):
+the alternative declaration decoder, which strips the constructor and dispatches
+on the symbol and the argument count. `Dlet`/`Dletrec` decode with the
+alternative pattern, expression and function decoders, `Dtabbrev` with the
+alternative type decoder, and `Dmod`/`Dlocal` with `decodeDecAltList`. -/
+@[hol "cakeml/compiler/parsing/fromSexpScript.sml" "sexpdec_alt_def"]
+def decodeDecAlt : Sexp → Option Dec
+  | .cons (.sym name) (.cons a (.sym terminator)) =>
+    if name == asciiChars "Denv" && terminator == asciiChars "nil" then
+      (destString a).map Dec.denv
+    else none
+  | .cons (.sym name) (.cons a (.cons b (.sym terminator))) =>
+    if terminator != asciiChars "nil" then none
+    else if name == asciiChars "Dletrec" then do
+      some (.dletrec (← decodeLoc a) (← decodeFunctionsAlt b))
+    else if name == asciiChars "Dtype" then do
+      some (.dtype (← decodeLoc a) (← decodeTypeDef b))
+    else if name == asciiChars "Dmod" then do
+      some (.dmod (← destString a) (← decodeDecAltList b))
+    else if name == asciiChars "Dlocal" then do
+      some (.dlocal (← decodeDecAltList a) (← decodeDecAltList b))
+    else none
+  | .cons (.sym name) (.cons a (.cons b (.cons c (.sym terminator)))) =>
+    if terminator != asciiChars "nil" then none
+    else if name == asciiChars "Dlet" then do
+      some (.dlet (← decodeLoc a) (← decodePatternAlt b) (← decodeExpAlt c))
+    else if name == asciiChars "Dexn" then do
+      some (.dexn (← decodeLoc a) (← destString b) (← decodeTypeList c))
+    else none
+  | .cons (.sym name) (.cons a (.cons b (.cons c (.cons d (.sym terminator))))) =>
+    if terminator != asciiChars "nil" then none
+    else if name == asciiChars "Dtabbrev" then do
+      some (.dtabbrev (← decodeLoc a) (← decodeList destString b) (← destString c)
+        (← decodeTypeAlt d))
+    else none
+  | _ => none
+termination_by sexp => sizeOf sexp
+
+/-- Exact HOL `sexpdec_alt_def` (second conjunct): the alternative declaration
+list decoder, structural on the S-expression. -/
+@[hol "cakeml/compiler/parsing/fromSexpScript.sml" "sexpdec_alt_def"]
+def decodeDecAltList : Sexp → Option (List Dec)
+  | .cons head tail => do some ((← decodeDecAlt head) :: (← decodeDecAltList tail))
+  | .sym name => if name == asciiChars "nil" then some [] else none
+  | _ => none
+termination_by sexp => sizeOf sexp
+end
+
+set_option linter.unusedSimpArgs false in
+/-- The source declaration-list decoder is HOL's generic `sexplist sexpdec`. -/
+theorem decodeDecList_eq_decodeList (s : Sexp) :
+    decodeDecList s = decodeList decodeDec s := by
+  induction s using Sexp.rec with
+  | sym name => simp [decodeDecList, decodeList, exprAscii_eq_asciiChars]
+  | num n => simp [decodeDecList, decodeList]
+  | str data => simp [decodeDecList, decodeList]
+  | cons head tail _ih ih_tail =>
+    simp only [decodeDecList, decodeList]
+    rw [ih_tail]
+
+/-- HOL's `sexpfuns` agrees with the source function-list decoder. -/
+theorem decodeFunctionsAlt_eq_decodeFunctions (s : Sexp) :
+    decodeFunctionsAlt s = decodeFunctions s := by
+  induction s using Sexp.rec with
+  | cons head tail _ih ih_tail =>
+    cases head with
+    | cons name d =>
+      cases d with
+      | cons arg body => simp [*, decodeFunctionsAlt, decodeFunctions]
+      | sym nm => simp [*, decodeFunctionsAlt, decodeFunctions]
+      | num n => simp [*, decodeFunctionsAlt, decodeFunctions]
+      | str dt => simp [*, decodeFunctionsAlt, decodeFunctions]
+    | sym nm => simp [*, decodeFunctionsAlt, decodeFunctions]
+    | num n => simp [*, decodeFunctionsAlt, decodeFunctions]
+    | str dt => simp [*, decodeFunctionsAlt, decodeFunctions]
+  | sym name => simp [decodeFunctionsAlt, decodeFunctions]
+  | num n => simp [decodeFunctionsAlt, decodeFunctions]
+  | str data => simp [decodeFunctionsAlt, decodeFunctions]
+
+attribute [local simp] decodeFunctionsAlt_eq_decodeFunctions
+
+/-- HOL `sexpdec_alt_intro`, first conjunct: the alternative declaration decoder
+agrees with the source decoder. -/
+theorem decodeDecAlt_eq_decodeDec (s : Sexp) : decodeDec s = decodeDecAlt s := by
+  induction s using decodeDecAlt.induct
+      (motive2 := fun x => decodeDecAltList x = decodeDecList x) with
+  | case1 name a terminator => simp [decodeDec, decodeDecAlt, *]
+  | case2 name a terminator => simp [decodeDec, decodeDecAlt, *]
+  | case3 name a b terminator => simp [decodeDec, decodeDecAlt, *]
+  | case4 name a b terminator => simp [decodeDec, decodeDecAlt, *]
+  | case5 name a b terminator => simp [decodeDec, decodeDecAlt, *]
+  | case6 name a b terminator => simp [decodeDec, decodeDecAlt, *]
+  | case7 name a b terminator => simp [decodeDec, decodeDecAlt, *]
+  | case8 name a b terminator => simp [decodeDec, decodeDecAlt, *]
+  | case9 name a b c terminator => simp [decodeDec, decodeDecAlt, *]
+  | case10 name a b c terminator => simp [decodeDec, decodeDecAlt, *]
+  | case11 name a b c terminator => simp [decodeDec, decodeDecAlt, *]
+  | case12 name a b c terminator => simp [decodeDec, decodeDecAlt, *]
+  | case13 name a b c d terminator => simp [decodeDec, decodeDecAlt, *]
+  | case14 name a b c d terminator => simp [decodeDec, decodeDecAlt, *]
+  | case15 name a b c d terminator => simp [decodeDec, decodeDecAlt, *]
+  | case16 x => simp [decodeDec, decodeDecAlt, *]
+  | case17 head tail => simp [decodeDecAltList, decodeDecList, *]
+  | case18 name => simp [decodeDecAltList, decodeDecList, *]
+  | case19 name => simp [decodeDecAltList, decodeDecList, *]
+  | case20 x => simp [decodeDecAltList, decodeDecList, *]
+
+/-- The two declaration-list decoders agree. -/
+theorem decodeDecAltList_eq_decodeDecList (s : Sexp) :
+    decodeDecAltList s = decodeDecList s := by
+  induction s using Sexp.rec with
+  | sym name => simp [decodeDecAltList, decodeDecList]
+  | num n => simp [decodeDecAltList, decodeDecList]
+  | str data => simp [decodeDecAltList, decodeDecList]
+  | cons head tail _ih ih_tail =>
+    simp only [decodeDecAltList, decodeDecList]
+    rw [decodeDecAlt_eq_decodeDec head, ih_tail]
+
+/-- HOL `sexpdec_alt_intro`: both alternative declaration decoders agree with the
+source decoders. -/
+@[hol "cakeml/compiler/parsing/fromSexpScript.sml" "sexpdec_alt_intro"]
+theorem sexpdec_alt_intro :
+    (∀ s, decodeDec s = decodeDecAlt s) ∧
+      ∀ s, decodeList decodeDec s = decodeDecAltList s := by
+  refine ⟨decodeDecAlt_eq_decodeDec, fun s => ?_⟩
+  rw [← decodeDecList_eq_decodeList, decodeDecAltList_eq_decodeDecList]
+
+/-- HOL `sexpdec_alt_intro1`: the function-level form of the agreement. -/
+@[hol "cakeml/compiler/parsing/fromSexpScript.sml" "sexpdec_alt_intro1"]
+theorem sexpdec_alt_intro1 :
+    decodeDec = decodeDecAlt ∧ decodeList decodeDec = decodeDecAltList := by
+  constructor
+  · funext s
+    exact decodeDecAlt_eq_decodeDec s
+  · funext s
+    exact (decodeDecList_eq_decodeList s).symm.trans
+      (decodeDecAltList_eq_decodeDecList s).symm
+
 end Flapjack.CakeParser.FromSexp
