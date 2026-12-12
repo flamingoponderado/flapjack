@@ -191458,5 +191458,14 @@
   "statement_status": "reviewed_exact",
   "reviewer": "Independently compared the complete typed evaluate_ffi_etc_intro capture in cake_evaluate_ffi_props_probe.out: one conjunctive premise chain (evaluate s0 env xs = (s1, res); forall outcome, res is not an FFI error; s1.ffi = s0.ffi; s1.next_type_stamp = s0.next_type_stamp; s1.next_exn_stamp = s0.next_exn_stamp; s0.eval_state = NONE; res is not a type error; s.refs = s0.refs) and the conclusion exists ck1 ck2, evaluate (s with clock := ck1) env xs = (s with <|refs := s1.refs; clock := ck2|>, res). Lean keeps HOL's single conjunction premise as one hypothesis (AGENTS.md), the same binder order (s0, env, xs, s1, res with s as the target state), and HOL's two independent state type variables as {sigma tau : Type} with s : State tau and s0 : State sigma, matching the capture's distinct alpha and beta. The proof is HOL's composition, not an induction: evaluate_ffi_intro at s.ffi, the two conjuncts of evaluate_set_next_stamps at the two stamp fields, eval_no_eval_simulation at s.eval_state, ck1 := s0.clock, ck2 := s1.clock, and the final record equality. Q27 disclosure: HOL's proof is about 20 lines; the port is about 1.6x, disclosed beside the declaration and in /tmp/flapjack-task-273-progress.md. Evaluation inherits reals_as_rational_cuts through the tagged declarations it calls; see SOUNDNESS item 8.",
   "inherits_reals_as_rational_cuts": true
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/proofs/clos_interpProofScript.sml",
+  "hol_name": "interp_assum_leq",
+  "lean_path": "Flapjack/Compiler/Backend/ClosInterp/Proofs/Simulation.lean",
+  "lean_name": "interpAssum_le",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Independently compared the typed interp_assum_leq_typed capture in clos_interp_annotations_probe.out: HOL's single conjunction premise interp_assum (:gamma) (:'ffi) c /\\ d <= c is kept as one Lean hypothesis (AGENTS.md B1), with the two type parameters C F and the two Nat bounds in HOL's order and the conclusion interp_assum at the smaller bound. The port reorders the previous curried Lean statement into that conjunction premise and updates its nine call sites with the pair form. HOL's proof is 5 lines; the port is about 1.2x. The declaration's signature mentions no finite-map carrier (InterpAssum is a Prop alias whose body reaches ClosSem.State), so no representation qualifier applies. The declaration closure reaches the rational-cut real renderings through InterpAssum's body (evaluate/state_rel), so the row records inherits_reals_as_rational_cuts; see SOUNDNESS item 8.",
+  "inherits_reals_as_rational_cuts": true
  }
 ]
