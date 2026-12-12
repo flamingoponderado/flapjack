@@ -592,7 +592,7 @@
     {"bytes": 120, "out": "fmap_linv_unique_typed_probe.out", "rows": 1, "sha256": "ffb1bed03434ba9953b60d020b571dd81838588b4fa7b42fd83fd151d8419ef5"},
     {"bytes": 1199, "out": "fpSem_typed_probe.out", "rows": 10, "sha256": "6133a0b40e9da7ce8e9159a941079c292bd60f4326bba126f5238bc4e7aafa18"},
     {"bytes": 124, "out": "fp_sem_fp_cmp_probe.out", "rows": 6, "sha256": "5542b7030041c2441ab4a7fef05d2ce6dcc257cfd2988d96348e5f419fc1b650"},
-    {"bytes": 44114, "out": "fromSexp_typed_probe.out", "rows": 166, "sha256": "eb36372d37f8cb3be7cba73a81abd915819ec2dd0bfcc19a94a5e87a00faefa9"},
+    {"bytes": 44327, "out": "fromSexp_typed_probe.out", "rows": 168, "sha256": "c82e7fc042cb7f73d55f25893b2666b8ea2da1a50c5b785f87644e3d86f9db29"},
     {"bytes": 1093, "out": "from_list_word_probe.out", "rows": 1, "sha256": "3bf478231bf0c3c0d1d2ba4b5b6113840dfb7b4cca15173acc957cc67ca132b1"},
     {"bytes": 103645, "out": "full_bvl_optimized_cake_word_probe.out", "rows": 1, "sha256": "0997602764b9dccec186f4e3529e4808ad3491f4cacff1dc2c562fee4ac8e2b6"},
     {"bytes": 84097, "out": "full_cake_word_probe.out", "rows": 1, "sha256": "575cb6c3036d057d671da1b846b8cc83527487ad272f4c8717154e57773b541e"},

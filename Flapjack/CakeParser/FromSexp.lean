@@ -17,15 +17,21 @@ namespace Flapjack.CakeParser.FromSexp
 open Flapjack.CakeParser.Sexp Flapjack.Basis.Pure.MlString
 open Flapjack.AstHOL Flapjack.NamespaceHOL
 
-private def ascii (s : String) : List HolChar := (ofString s).explode
+/-- The HOL character list of a source string. The alternative decoders in
+`FromSexp/Alt.lean` use this same definition, so their guards are syntactically
+identical to the source decoders' and the agreement theorems compare directly. -/
+def asciiChars (s : String) : List HolChar := (ofString s).explode
+
+/-- Local shorthand for `asciiChars`. As an abbrev it is unfolded at elaboration,
+so every declaration in this file mentions `asciiChars` itself. -/
+private abbrev ascii := asciiChars
 def isPrint (c : HolChar) : Bool := 32 ≤ c.toNat && c.toNat < 127
 
 /-- The bytes of the S-expression list terminator `nil`. -/
 def nilBytes : List HolChar := (ofString "nil").explode
 
 /-- `decodeList` tests the list terminator against these bytes. -/
-theorem ascii_nil_eq_nilBytes : ascii "nil" = nilBytes := by
-  simp [ascii, nilBytes]
+theorem ascii_nil_eq_nilBytes : ascii "nil" = nilBytes := rfl
 
 def upperHex (c : HolChar) : Option Nat :=
   let n := c.toNat

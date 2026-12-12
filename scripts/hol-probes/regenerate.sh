@@ -12563,7 +12563,7 @@ run_probe fromSexp_typed_probeScript.sml fromSexp_typed_probe.out \
   sexpopt_def_typed sexpopt_optsexp_typed sexppair_SOME_typed sexppair_def_typed \
   sexppat_def_typed sexppat_patsexp_typed sexpprim_type_testsexp_typed sexptest_testsexp_typed \
   sexptype_def_typed sexptype_def_def_typed sexptype_def_type_defsexp_typed \
-  sexptype_alt_def_typed sexptype_typesexp_typed testsexp_11_typed testsexp_def_typed type_defsexp_11_typed \
+  sexptype_alt_def_typed sexptype_alt_intro_typed sexptype_alt_intro1_typed sexptype_typesexp_typed testsexp_11_typed testsexp_def_typed type_defsexp_11_typed \
   type_defsexp_def_typed type_defsexp_sexptype_def_typed typesexp_11_typed typesexp_def_typed \
   strip_sxcons_thm_typed dstrip_sexp_thm_typed \
   typesexp_sexptype_typed \
