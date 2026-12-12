@@ -2,6 +2,9 @@ module
 
 public import Flapjack.Compiler.Inference.InferProps
 public import Flapjack.Compiler.Inference.Unify.Walk
+public import Flapjack.Compiler.Inference.Unify.Walk.Term
+public import Flapjack.Compiler.Inference.Unify.Walkstar
+public import Flapjack.Compiler.Inference.Unify.Walkstar.Induction
 
 @[expose] public section
 
@@ -174,5 +177,63 @@ theorem tVwalkSetTids (s : HolFiniteMapExact Nat InferT) (hw : tWfs s) :
       simp [infSetTidsSubset, infSetTids]
     | app ts tc =>
       exact hsub (.app ts tc) ⟨v, hl⟩
+
+/-- A member of a list contributes its identifiers to the list's union. -/
+private theorem infSetTidsListOfMem (t : InferT) (ts : List InferT) (id : Nat)
+    (hmem : t ∈ ts) (hid : infSetTids t id) : infSetTidsList ts id := by
+  induction ts with
+  | nil =>
+    simp at hmem
+  | cons s ss ih =>
+    simp only [List.mem_cons] at hmem
+    simp only [infSetTidsList]
+    rcases hmem with rfl | hmem
+    · exact Or.inl hid
+    · exact Or.inr (ih hmem)
+
+/-- Every identifier of a list whose members lie inside `tids` lies inside it. -/
+private theorem infSetTidsListSubset (tids : Nat → Prop) (ts : List InferT) :
+    (∀ a ∈ ts, infSetTidsSubset tids a) → ∀ id, infSetTidsList ts id → tids id := by
+  induction ts with
+  | nil =>
+    intro _ id hid
+    simp [infSetTidsList] at hid
+  | cons t ts ih =>
+    intro h id hid
+    simp only [infSetTidsList] at hid
+    rcases hid with hid | hid
+    · exact h t (by simp) id hid
+    · exact ih (fun a ha => h a (by simp [ha])) id hid
+
+/-- The canonical inference substitution survives the broad-map codec. -/
+theorem holFmapAsFiniteSupportParamWitness_tWalkSetTids_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport = s.finiteSupport ∧
+    FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  holFmapAsFiniteSupportParamWitness_tVR_subst s key
+
+/-- Original `t_walk_set_tids` (`inferPropsScript.sml:3512`): a walked type
+    stays inside the substitution's identifier set. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "t_walk_set_tids"
+  (fmap_as_finite_support_parameters := [s])]
+theorem tWalkSetTids (s : HolFiniteMapExact Nat InferT) (t t' : InferT)
+    (tids : Nat → Prop) :
+    tWfs s → infSetTidsSubst tids s → infSetTidsSubset tids t → tWalk s t = t' →
+      infSetTidsSubset tids t' := by
+  intro hw hsub hts hwalk
+  cases t with
+  | varDb n =>
+    rw [tWalkEqn.2.2] at hwalk
+    subst hwalk
+    exact hts
+  | app ts tc =>
+    rw [tWalkEqn.2.1] at hwalk
+    subst hwalk
+    exact hts
+  | uvar v =>
+    rw [tWalkEqn.1] at hwalk
+    subst hwalk
+    exact tVwalkSetTids s hw v tids hsub
 
 end Flapjack.Compiler.Inference.InferProps
