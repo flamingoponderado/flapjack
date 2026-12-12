@@ -412,6 +412,42 @@ def branchLastStmt (doubleRet doubleLoopExit : Bool) : LastStmtHOL :=
 def seqLastStmt (x y : LastStmtHOL) : LastStmtHOL :=
   if y == .invisLast then x else y
 
+/-! ### Local-variable delta combinators (`panStaticScript.sml:311-339`) -/
+
+/-- Exact port of HOL `branch_loc_inf_def` (`panStaticScript.sml:311-336`): merge
+the local-variable deltas of two branches.  A key present in only one branch
+is branched against the context's stored basedness (or demoted to `NotTrusted`
+when the variable is not in the context); a key in both is branched between
+the two.  HOL's `mapWithKey` is `Mlmap.mapWithKey`, `member`/`lookup` the
+reviewed `Mlmap` wrappers and `unionWith` the reviewed `Mlmap.unionWith`. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "branch_loc_inf_def"]
+noncomputable def branchLocInf (vctxt : Flapjack.Basis.Pure.Mlmap.Mlmap MlS LocalInfoHOL)
+    (x y : Flapjack.Basis.Pure.Mlmap.Mlmap MlS LocalInfoHOL) :
+    Flapjack.Basis.Pure.Mlmap.Mlmap MlS LocalInfoHOL :=
+  let x' := Flapjack.Basis.Pure.Mlmap.mapWithKey (fun k v =>
+    { v with vshBd :=
+        if !(Flapjack.Basis.Pure.Mlmap.member k y) then
+          match Flapjack.Basis.Pure.Mlmap.lookup vctxt k with
+          | some v' => shBdBranch v.vshBd v'.vshBd
+          | none => shBdFromBd .notTrusted v.vshBd
+        else v.vshBd }) x
+  let y' := Flapjack.Basis.Pure.Mlmap.mapWithKey (fun k v =>
+    { v with vshBd :=
+        if !(Flapjack.Basis.Pure.Mlmap.member k x) then
+          match Flapjack.Basis.Pure.Mlmap.lookup vctxt k with
+          | some v' => shBdBranch v.vshBd v'.vshBd
+          | none => shBdFromBd .notTrusted v.vshBd
+        else v.vshBd }) y
+  Flapjack.Basis.Pure.Mlmap.unionWith
+    (fun vx vy => { vx with vshBd := shBdBranch vx.vshBd vy.vshBd }) x' y'
+
+/-- Exact port of HOL `seq_loc_inf_def` (`panStaticScript.sml:337-339`):
+`seq_loc_inf x y = union y x`, so the second delta's bindings win. -/
+@[hol "cakeml/pancake/panStaticScript.sml" "seq_loc_inf_def"]
+def seqLocInf (x y : Flapjack.Basis.Pure.Mlmap.Mlmap MlS LocalInfoHOL) :
+    Flapjack.Basis.Pure.Mlmap.Mlmap MlS LocalInfoHOL :=
+  Flapjack.Basis.Pure.Mlmap.union y x
+
 /-! ### Error message helpers (`panStaticScript.sml:423-572`) -/
 
 /-- Exact port of HOL `get_scope_desc_def` (`panStaticScript.sml:423-436`): the

@@ -94,5 +94,7 @@ val _ = emit_exported "static_check_exp_def_typed" "static_check_exp_def";
 val _ = emit_exported "static_check_prog_def_typed" "static_check_prog_def";
 val _ = emit_exported "static_check_progs_def_typed" "static_check_progs_def";
 val _ = emit_exported "static_check_decls_def_typed" "static_check_decls_def";
+val _ = emit_exported "branch_loc_inf_def_typed" "branch_loc_inf_def";
+val _ = emit_exported "seq_loc_inf_def_typed" "seq_loc_inf_def";
 val _ = emit_exported "static_check_names_def_typed" "static_check_names_def";
 val _ = emit_exported "static_check_def_typed" "static_check_def";
