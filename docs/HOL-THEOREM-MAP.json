@@ -191487,5 +191487,13 @@
   "lean_name": "last1_eq",
   "statement_status": "reviewed_exact",
   "reviewer": "Independently compared the typed LAST1_def_typed capture in bvi_tailrec_semantics_probe.out. HOL states three clauses: LAST1 [] = NONE, forall x. LAST1 [x] = SOME x, and forall x v3 v2. LAST1 (x::v2::v3) = LAST1 (v2::v3) (the equation compiler splits the singleton case out of HOL's LAST1 (x::xs) = LAST1 xs). Lean keeps the same three clauses in the same order, the same conjunct structure and the same binder types (alpha, then alpha, then alpha/alpha list/alpha), and renders HOL's LAST1 by the standard optional last element List.getLast? exactly as the already-reviewed LAST1_thm and EVERY_LAST1 rows do. The declaration is a definition, so its proof is the three reflexive equations and HOL has no script to compare. No finite-map carrier or word carrier appears, so the row is reviewed_exact."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/gc/gc_sharedScript.sml",
+  "hol_name": "heap_map1_def",
+  "lean_path": "Flapjack/Compiler/Backend/GcShared/HeapMap.lean",
+  "lean_name": "heapMap1",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Independently compared the typed heap_map1_typed capture in data_to_word_gc_stack_probe.out: HOL states heap_map1 heap = (lambda a. heap_map 0 heap ' a), one equation over the free heap-element list with the free type variables alpha and beta. Lean keeps HOL's lambda shape (the definition returns the function, not an applied value), the same heap argument, the zero offset and the total finite-map application, rendering HOL's heap_map by the already-reviewed heapMap (tagged fmap_as_finite_support_result with its canonical lookup witness) and HOL's total map application by the reviewed holFapply. The declaration's own signature names no finite-map carrier, so the row is reviewed_exact. The body traverses the reviewed producer; the definition is a single equation with no HOL proof to compare."
  }
 ]

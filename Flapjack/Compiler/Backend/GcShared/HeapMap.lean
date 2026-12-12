@@ -35,11 +35,11 @@ theorem holFmapAsFiniteSupportResultWitness_heapMap {α β : Type} (offset : Nat
   | cons head tail ih =>
     cases head <;> simp [heapMap, heapMapLookup, HolFiniteMapExact.update, FUPDATE, ih]
 
-/-- The forwarding map applied as HOL's total finite-map operation. The source
-definition uses a finite map internally; it is not tagged until that internal
-representation can be recorded by the reference infrastructure. -/
-noncomputable def heapMap1 {α β : Type} (heap : List (HeapElement α β)) (address : Nat) : Nat :=
-  holFapply (heapMap 0 heap) address
+/-- The forwarding map applied as HOL's total finite-map operation, kept in
+HOL's lambda shape (`heap_map1 heap = (λa. heap_map 0 heap ' a)`). -/
+@[hol "cakeml/compiler/backend/gc/gc_sharedScript.sml" "heap_map1_def"]
+noncomputable def heapMap1 {α β : Type} (heap : List (HeapElement α β)) : Nat → Nat :=
+  fun address => holFapply (heapMap 0 heap) address
 
 /-- Starting addresses of the elements of a heap, from a given base. -/
 @[hol "cakeml/compiler/backend/gc/gc_sharedScript.sml" "heap_addresses_def"]
