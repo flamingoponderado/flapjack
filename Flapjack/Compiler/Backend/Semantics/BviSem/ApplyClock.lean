@@ -53,10 +53,19 @@ theorem fallback_clock {C F : Type} (op : ClosLang.Op) (args : List Value)
         have bound := BvlSem.doApp_clock op args (toBvl state) originalState _ original
         simpa [fromBvl, toBvl] using bound
 
-/-- Successful BVI primitive applications preserve the clock. This is
-untagged pending full dispatcher source qualification. -/
+namespace ApplyClockCarrier
+/-- Canonical BVI reference-map state representation roundtrip. -/
+theorem holFmapAsFiniteSupportWitness {C F : Type} :
+    (∀ s : BviStateBroad C F, (BviState.ofBroad s).toBroad = s) ∧
+      (∀ s : BviState C F, BviState.ofBroad s.toBroad = s) :=
+  Flapjack.Compiler.Backend.BviSem.holFmapAsFiniteSupportWitness
+end ApplyClockCarrier
+
+/-- Successful BVI primitive applications preserve the clock. -/
+@[hol "cakeml/compiler/backend/semantics/bviSemScript.sml" "do_app_const"
+  (fmap_as_finite_support := [refs])]
 theorem doApp_clock {C F : Type} (op : ClosLang.Op) (args : List Value)
-    (state next : BviState C F) (value : Value)
+    (state : BviState C F) (value : Value) (next : BviState C F)
     (run : doApp op args state = .val (value, next)) : next.clock = state.clock := by
   cases op with
   | install => exact doInstall_clock args state next value run

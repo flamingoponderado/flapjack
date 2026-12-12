@@ -105,7 +105,7 @@ theorem evaluate_op_clock {C F : Type} (env : List Value) (state : BviState C F)
     | err error => simpa [run] using bound
     | val pair =>
       obtain ⟨value, last⟩ := pair
-      have preserved := doApp_clock op values.reverse next last value run
+      have preserved := doApp_clock op values.reverse next value last run
       simpa [run, preserved] using bound
 
 /-- A return preserves the bound if evaluation of its argument list does. -/

@@ -92,7 +92,7 @@ theorem doApp_inc_clock {C F : Type} (op : ClosLang.Op) (args : List Value)
   cases run : doApp op args state with
   | val pair =>
     obtain ⟨value, next⟩ := pair
-    have sameClock := BviSem.doApp_clock op args state next value run
+    have sameClock := BviSem.doApp_clock op args state value next run
     have shifted := doApp_incClock op args state next value clock run
     rw [shifted]
     simp only [SemanticPrimitivesProps.mapResult, incClock]

@@ -101,7 +101,7 @@ theorem doApp_incClock {C F : Type} (op : ClosLang.Op) (args : List Value)
     (state next : BviState C F) (value : Value) (extra : Nat)
     (run : doApp op args state = .val (value, next)) :
     doApp op args (incClock extra state) = .val (value, incClock extra next) := by
-  have sameClock := BviSem.doApp_clock op args state next value run
+  have sameClock := BviSem.doApp_clock op args state value next run
   simpa [incClock, run, setClockResult, sameClock] using
     doApp_setClock op args state (state.clock + extra)
 

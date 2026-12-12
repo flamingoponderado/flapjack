@@ -39,6 +39,7 @@ val _ = emit "inc_clock_ADD_typed" "inc_clock_ADD";
 val _ = emit "dec_clock_inv_clock_typed" "dec_clock_inv_clock";
 val _ = emit "dec_clock_inv_clock1_typed" "dec_clock_inv_clock1";
 val _ = emit "evaluate_code_mono_typed" "evaluate_code_mono";
+val _ = emit "evaluate_code_typed" "evaluate_code";
 
 (* Group 3: evaluate-shape lemmas. *)
 val _ = emit "evaluate_LENGTH_typed" "evaluate_LENGTH";

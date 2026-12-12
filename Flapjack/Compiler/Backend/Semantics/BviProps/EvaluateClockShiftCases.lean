@@ -242,7 +242,7 @@ theorem evaluate_op_addClock {C F : Type} (op : ClosLang.Op) (args : List Bvi.Ex
       | err error => simp_all [setClockResult]
       | val pair =>
         obtain ⟨value, final⟩ := pair
-        have clock := doApp_clock op values.reverse argNext final value appRun
+        have clock := doApp_clock op values.reverse argNext value final appRun
         simp_all [setClockResult]
 
 /-- Flapjack proof helper for the return case of clock extension. -/

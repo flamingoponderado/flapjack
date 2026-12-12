@@ -191467,5 +191467,17 @@
   "statement_status": "reviewed_exact",
   "reviewer": "Independently compared the typed interp_assum_leq_typed capture in clos_interp_annotations_probe.out: HOL's single conjunction premise interp_assum (:gamma) (:'ffi) c /\\ d <= c is kept as one Lean hypothesis (AGENTS.md B1), with the two type parameters C F and the two Nat bounds in HOL's order and the conclusion interp_assum at the smaller bound. The port reorders the previous curried Lean statement into that conjunction premise and updates its nine call sites with the pair form. HOL's proof is 5 lines; the port is about 1.2x. The declaration's signature mentions no finite-map carrier (InterpAssum is a Prop alias whose body reaches ClosSem.State), so no representation qualifier applies. The declaration closure reaches the rational-cut real renderings through InterpAssum's body (evaluate/state_rel), so the row records inherits_reals_as_rational_cuts; see SOUNDNESS item 8.",
   "inherits_reals_as_rational_cuts": true
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/bviSemScript.sml",
+  "hol_name": "do_app_const",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/BviSem/ApplyClock.lean",
+  "lean_name": "doApp_clock",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": [
+   "refs"
+  ],
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Independently compared the typed do_app_const capture in bvi_sem_state_probe.out: HOL binds op, args, s1, res, s2 in that order, has the single premise do_app op args s1 = Rval (res, s2) and concludes s2.clock = s1.clock. Lean keeps the binder order (the value binder precedes the result state, matching res before s2), the same premise over the reviewed dispatcher doApp, and the same conclusion. The declaration names the reviewed BVI state carrier, so the row records the refs field of that carrier. The proof is HOL's dispatch case analysis over the ten operators; HOL's script is 6 lines and the port is about 2x. The declaration closure reaches the rational-cut real renderings through the dispatcher's primitive application path, so the row records inherits_reals_as_rational_cuts; see SOUNDNESS item 8."
  }
 ]
