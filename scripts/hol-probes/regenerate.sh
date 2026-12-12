@@ -13892,5 +13892,5 @@ run_probe infer_props_success_typed_probeScript.sml infer_props_success_typed_pr
   option_case_eq_typed check_s_more_typed init_infer_state_wfs_typed \
   t_walkstar_no_vars_typed t_walkstar_check_typed t_walkstar_uncheck_typed \
   check_t_infer_db_subst_typed check_t_infer_db_subst2_typed \
-  check_t_walkstar_typed \
+  check_t_walkstar_typed check_env_letrec_lem_typed check_env_letrec_lem2_typed \
   "$cake_dir/compiler/inference/inferPropsScript.sml" "$cake_dir/compiler/inference"
