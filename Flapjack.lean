@@ -2682,6 +2682,7 @@ import Flapjack.FiniteMap.RangeExact
 import Flapjack.FiniteMap.ComposeExact
 import Flapjack.Misc.BalancedMap.Core
 import Flapjack.Misc.BalancedMap.Fold
+import Flapjack.Misc.BalancedMap.Union
 import Flapjack.Misc.BalancedMap.Insert
 import Flapjack.Misc.BalancedMap.Invariants
 import Flapjack.Misc.BalancedMap.KeySetComparison

@@ -13927,3 +13927,14 @@ run_probe pan_static_hol_typed_probeScript.sml pan_static_hol_typed_probe.out \
   get_implementation_err_msg_def_typed first_repeat_def_typed \
   binop_to_str_def_typed panop_to_str_def_typed primop_to_str_def_typed \
   "$cake_dir/pancake/panStaticScript.sml" "$cake_dir/pancake"
+
+# Typed captures for the balanced_map trim/union family (task 273).
+run_probe balanced_map_union_probeScript.sml balanced_map_union_probe.out \
+  insertMax_def_typed insertMin_def_typed insertR_def_typed \
+  trim_help_greater_def_typed trim_help_lesser_def_typed trim_help_middle_def_typed \
+  trim_def_typed link_def_typed link2_def_typed \
+  filterLt_help_def_typed filterLt_def_typed filterGt_help_def_typed filterGt_def_typed \
+  hedgeUnion_def_typed union_def_typed hedgeUnionWithKey_def_typed \
+  unionWithKey_def_typed unionWith_def_typed filterWithKey_def_typed filter_def_typed \
+  "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
+  "$hol_dir/examples/data-structures/balanced_bst"
