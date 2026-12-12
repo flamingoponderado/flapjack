@@ -4,6 +4,8 @@ public import Flapjack.EvaluateProps.DoApp
 public import Flapjack.EvaluateProps.EvaluateFfiFull
 public import Flapjack.EvaluateHOL.Induction
 public import Flapjack.EvaluateHOL.ClockFull
+public import Flapjack.EvaluateProps.StampSet
+public import Flapjack.EvaluateProps.NoEval
 
 @[expose] public section
 
@@ -1437,3 +1439,48 @@ theorem evaluateFfiIntro {σ : Type} :
     ffiIntroMatchNil, ffiIntroMatchCons, ffiIntroDecsNil, ffiIntroDecsCons,
     ffiIntroDlet, ffiIntroDletrec, ffiIntroDtype, ffiIntroDtabbrev,
     ffiIntroDenv, ffiIntroDexn, ffiIntroDmod, ffiIntroDlocal⟩
+
+/-- Replacing the FFI, the stamps, the Eval state and the clock together
+preserves an evaluation that leaves those components unchanged. HOL composes
+`evaluate_ffi_intro`, `evaluate_set_next_stamps`, `eval_no_eval_simulation`
+and a final record equality; the port follows the same composition.
+Q27 disclosure: HOL's proof is about 20 lines; this proof is about 1.6x. -/
+@[hol "cakeml/semantics/proofs/evaluatePropsScript.sml" "evaluate_ffi_etc_intro"]
+theorem evaluateFfiEtcIntro {σ τ : Type} (s : State τ) :
+    ∀ (s0 : State σ) (env : SemEnv Value) (xs : List AstHOL.Exp) (s1 : State σ)
+      (res : Result (List Value) Value),
+      evaluate s0 env xs = (s1, res) ∧
+      (∀ outcome : HolFinalEvent, res ≠ .err (.abort (.ffiError outcome))) ∧
+      s1.ffi = s0.ffi ∧
+      s1.nextTypeStamp = s0.nextTypeStamp ∧
+      s1.nextExnStamp = s0.nextExnStamp ∧
+      s0.evalState = none ∧
+      res ≠ .err (.abort .typeError) ∧
+      s.refs = s0.refs →
+      ∃ ck1 ck2, evaluate { s with clock := ck1 } env xs
+        = ({ s with refs := s1.refs, clock := ck2 }, res) := by
+  rintro s0 env xs s1 res ⟨hrun, hffiErr, hffiEq, htsEq, hesEq, hstateEq, htypeErr, hrefsEq⟩
+  let sA : State τ := stateWithFfi s0 s.ffi
+  let sA' : State τ := stateWithFfi s1 s.ffi
+  let sB : State τ := { sA with nextTypeStamp := s.nextTypeStamp }
+  let sB' : State τ := { sA' with nextTypeStamp := s.nextTypeStamp }
+  let sC : State τ := { sB with nextExnStamp := s.nextExnStamp }
+  let sC' : State τ := { sB' with nextExnStamp := s.nextExnStamp }
+  have hA : evaluate sA env xs = (sA', res) :=
+    evaluateFfiIntro.1 s0 env xs s1 res hrun hffiEq hffiErr τ s.ffi
+  have htsRun : evaluate sB env xs = (sB', res) :=
+    ((evaluateSetNextStamps.1 sA env xs) sA' res hA).1 htsEq s.nextTypeStamp
+  have hesRun : evaluate sC env xs = (sC', res) :=
+    ((evaluateSetNextStamps.1 sB env xs) sB' res htsRun).2 hesEq s.nextExnStamp
+  have hstateC : sC.evalState = none := hstateEq
+  have hnoEval := (eval_no_eval_simulation (F := τ) s.evalState).1 sC env xs sC' res
+    ⟨hesRun, hstateC, htypeErr⟩
+  refine ⟨s0.clock, s1.clock, ?_⟩
+  have hInit : ({ s with clock := s0.clock } : State τ) = { sC with evalState := s.evalState } := by
+    simp only [sC, sB, sA, stateWithFfi]
+    simp [hrefsEq]
+  have hFin : ({ s with refs := s1.refs, clock := s1.clock } : State τ)
+      = { sC' with evalState := s.evalState } := by
+    simp only [sC', sB', sA', stateWithFfi]
+  rw [hInit, hFin]
+  exact hnoEval.2
