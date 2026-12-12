@@ -13890,5 +13890,5 @@ run_probe infer_props_success_typed_probeScript.sml infer_props_success_typed_pr
   failwith_success_typed guard_success_typed lookup_st_ex_success_typed \
   apply_subst_success_typed fresh_uvar_success_typed get_next_uvar_success_typed \
   option_case_eq_typed check_s_more_typed init_infer_state_wfs_typed \
-  t_walkstar_no_vars_typed \
+  t_walkstar_no_vars_typed t_walkstar_check_typed \
   "$cake_dir/compiler/inference/inferPropsScript.sml" "$cake_dir/compiler/inference"

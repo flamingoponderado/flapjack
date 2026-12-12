@@ -11,3 +11,4 @@ option_case_eq_typed=∀(opt :α option) (f :β -> (γ, δ) exc # ε) (g :α -> 
 check_s_more_typed=∀(s :α |-> infer_t) (tvs :num) (uvs :num). check_s tvs (count uvs) s ⇒ check_s tvs (count (uvs + (1 :num))) s
 init_infer_state_wfs_typed=t_wfs (init_infer_state (st :infer_st)).subst ∧ check_s (0 :num) (∅ :num -> bool) (init_infer_state st).subst
 t_walkstar_no_vars_typed=∀(tvs :num) (t :infer_t) (s :num |-> infer_t). t_wfs s ∧ check_t tvs (∅ :num -> bool) t ⇒ t_walkstar s t = t
+t_walkstar_check_typed=∀(s :num |-> infer_t) (t :infer_t) (tvs :num) (uvs :num -> bool). t_wfs s ∧ check_s tvs (uvs ∪ FDOM s) s ∧ check_t tvs (uvs ∪ FDOM s) t ⇒ check_t tvs uvs (t_walkstar s t)

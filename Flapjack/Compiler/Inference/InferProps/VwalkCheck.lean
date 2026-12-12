@@ -3,6 +3,8 @@ module
 public import Flapjack.Compiler.Inference.Infer.EnvironmentInvariant
 public import Flapjack.Compiler.Inference.Unify.Walk
 public import Flapjack.Compiler.Inference.Unify.Walkstar
+public import Flapjack.Compiler.Inference.Unify.Walkstar.Induction
+public import Flapjack.Compiler.Inference.Unify.Walk.ToVar
 
 @[expose] public section
 
@@ -112,5 +114,95 @@ theorem tWalkstarNoVars (tvs : Nat) (t : InferT) (s : HolFiniteMapExact Nat Infe
     tWfs s → checkT tvs (fun _ => False) t → tWalkstar s t = t := by
   intro hw h
   exact tWalkstarNoVarsUvars tvs (fun _ => False) t s hw rfl h
+
+/-- The canonical inference substitution survives the broad-map codec. -/
+theorem holFmapAsFiniteSupportParamWitness_tWalkstarCheck_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport = s.finiteSupport ∧
+    FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  holFmapAsFiniteSupportParamWitness_tVR_subst s key
+
+/-- Every element of a checked list is itself checked. -/
+private theorem checkTListMem (n : Nat) (uvars : Nat → Prop) (ts : List InferT) :
+    checkTList n uvars ts → ∀ a ∈ ts, checkT n uvars a := by
+  induction ts with
+  | nil =>
+    intro _ a ha
+    cases ha
+  | cons t ts ih =>
+    intro h a ha
+    rw [checkTList_cons] at h
+    simp only [List.mem_cons] at ha
+    rcases ha with rfl | ha
+    · exact h.1
+    · exact ih h.2 a ha
+
+/-- A list of normalised types is checked when each of its elements is. -/
+private theorem tWalkstarCheckList (s : HolFiniteMapExact Nat InferT)
+    (tvs : Nat) (uvs : Nat → Prop) (ts : List InferT) :
+    (∀ a ∈ ts, checkT tvs uvs (tWalkstar s a)) →
+      checkTList tvs uvs (ts.map (tWalkstar s)) := by
+  induction ts with
+  | nil =>
+    intro _
+    exact (checkTList_nil tvs uvs).mpr trivial
+  | cons t ts ih =>
+    intro h
+    rw [List.map_cons, checkTList_cons]
+    exact ⟨h t (by simp), ih (fun a ha => h a (by simp [ha]))⟩
+
+/-- The general form of HOL's local `t_walkstar_check'`
+    (`inferPropsScript.sml:1203`): normalising a checked type keeps it checked
+    against the smaller uvar set once the substitution's domain is dropped. -/
+private theorem tWalkstarCheckType (s : HolFiniteMapExact Nat InferT) (hw : tWfs s) :
+    ∀ t tvs uvs, checkS tvs (fun v => uvs v ∨ v ∈ s.domain) s →
+      checkT tvs (fun v => uvs v ∨ v ∈ s.domain) t →
+      checkT tvs uvs (tWalkstar s t) := by
+  apply tWalkstarInd s hw
+  intro t ih tvs uvs hs ht
+  cases t with
+  | varDb m =>
+    rw [checkT_varDb] at ht
+    simp only [walkstarEqn s hw, tWalkEqn.2.2, checkT_varDb]
+    exact ht
+  | uvar n =>
+    have hvn : uvs n ∨ n ∈ s.domain := (checkT_uvar tvs n _).mp ht
+    have hvc : checkT tvs (fun v => uvs v ∨ v ∈ s.domain) (tVwalk s n) :=
+      tVwalkCheck s hw n tvs (fun v => uvs v ∨ v ∈ s.domain) () ⟨hvn, hs⟩
+    cases hv : tVwalk s n with
+    | varDb k =>
+      simp only [walkstarEqn s hw, tWalkEqn.1, hv, checkT_varDb] at hvc ⊢
+      exact hvc
+    | uvar u =>
+      simp only [walkstarEqn s hw, tWalkEqn.1, hv, checkT_uvar] at hvc ⊢
+      rcases hvc with hu | hu
+      · exact hu
+      · exact absurd hu (tVwalkToVar s hw n u hv)
+    | app ts tc =>
+      simp only [walkstarEqn s hw, tWalkEqn.1, hv, checkT_app] at hvc ⊢
+      exact tWalkstarCheckList s tvs uvs ts
+        (fun a ha => ih ts tc a ⟨Eq.trans (tWalkEqn.1 s n) hv, ha⟩ tvs uvs hs
+          (checkTListMem tvs _ ts hvc a ha))
+  | app ts tc =>
+    rw [checkT_app] at ht
+    have hlist : checkTList tvs (fun v => uvs v ∨ v ∈ s.domain) ts := ht
+    simp only [walkstarEqn s hw, tWalkEqn.2.1, checkT_app]
+    exact tWalkstarCheckList s tvs uvs ts
+      (fun a ha => ih ts tc a ⟨tWalkEqn.2.1 s ts tc, ha⟩ tvs uvs hs
+        (checkTListMem tvs _ ts hlist a ha))
+
+/-- Original `t_walkstar_check` (`inferPropsScript.sml:1242`): normalising a
+    checked type keeps it checked against the smaller uvar set once the
+    substitution's domain is dropped. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "t_walkstar_check" 1242
+  (fmap_as_finite_support_parameters := [s])]
+theorem tWalkstarCheck (s : HolFiniteMapExact Nat InferT) (t : InferT)
+    (tvs : Nat) (uvs : Nat → Prop) :
+    tWfs s → checkS tvs (fun v => uvs v ∨ v ∈ s.domain) s →
+      checkT tvs (fun v => uvs v ∨ v ∈ s.domain) t →
+      checkT tvs uvs (tWalkstar s t) := by
+  intro hw hs ht
+  exact tWalkstarCheckType s hw t tvs uvs hs ht
 
 end Flapjack.Compiler.Inference.InferProps
