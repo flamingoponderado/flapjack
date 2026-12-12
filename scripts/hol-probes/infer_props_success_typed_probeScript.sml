@@ -268,3 +268,4 @@ val _ = emit_exported "t_walkstar_check_typed" "t_walkstar_check";
 val _ = emit_exported "t_walkstar_uncheck_typed" "t_walkstar_uncheck";
 val _ = capture "check_t_infer_db_subst_typed" "check_t_infer_db_subst";
 val _ = capture "check_t_infer_db_subst2_typed" "check_t_infer_db_subst2";
+val _ = emit_exported "check_t_walkstar_typed" "check_t_walkstar";

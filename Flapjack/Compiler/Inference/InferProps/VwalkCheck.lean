@@ -328,4 +328,73 @@ theorem tWalkstarUncheck (s : HolFiniteMapExact Nat InferT) (t : InferT)
   intro ht hw
   exact tWalkstarUncheckType s hw t maxTvs uvs ht
 
+/-- The canonical inference substitution survives the broad-map codec. -/
+theorem holFmapAsFiniteSupportParamWitness_checkTWalkstar_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport = s.finiteSupport ∧
+    FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  holFmapAsFiniteSupportParamWitness_tVR_subst s key
+
+mutual
+/-- Type case of the empty-set check for normalised types. -/
+private theorem checkTWalkstarType (t : InferT) (tvs : Nat)
+    (s : HolFiniteMapExact Nat InferT) :
+    tWfs s → checkT tvs (fun k => k ∈ s.domain) t →
+      (∀ uv, uv ∈ s.domain → checkT tvs (fun _ => False) (tWalkstar s (.uvar uv))) →
+      checkT tvs (fun _ => False) (tWalkstar s t) := by
+  cases t with
+  | varDb m =>
+    intro hw h _
+    simp only [walkstarEqn s hw, tWalkEqn.2.2, checkT_varDb] at h ⊢
+    exact h
+  | uvar v =>
+    intro _ h hv
+    rw [checkT_uvar] at h
+    exact hv v h
+  | app ts tc =>
+    intro hw h hv
+    simp only [walkstarEqn s hw, tWalkEqn.2.1, checkT_app] at h ⊢
+    exact checkTWalkstarList ts tvs s hw h hv
+termination_by sizeOf t
+
+/-- List case of the empty-set check for normalised types. -/
+private theorem checkTWalkstarList (ts : List InferT) (tvs : Nat)
+    (s : HolFiniteMapExact Nat InferT) :
+    tWfs s → checkTList tvs (fun k => k ∈ s.domain) ts →
+      (∀ uv, uv ∈ s.domain → checkT tvs (fun _ => False) (tWalkstar s (.uvar uv))) →
+      checkTList tvs (fun _ => False) (ts.map (tWalkstar s)) := by
+  cases ts with
+  | nil =>
+    intro _ _ _
+    exact (checkTList_nil tvs _).mpr trivial
+  | cons t ts =>
+    intro hw h hv
+    rw [checkTList_cons] at h
+    rw [List.map_cons, checkTList_cons]
+    exact ⟨checkTWalkstarType t tvs s hw h.1 hv,
+      checkTWalkstarList ts tvs s hw h.2 hv⟩
+termination_by sizeOf ts
+end
+
+/-- Original `check_t_walkstar` (`inferPropsScript.sml:1337`): normalising a
+    type checked against the substitution's domain yields one checked against
+    no unification variables, given the domain's own normalisations check. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "check_t_walkstar"
+  (fmap_as_finite_support_parameters := [s])]
+theorem checkTWalkstar :
+    (∀ (t : InferT) (tvs : Nat) (s : HolFiniteMapExact Nat InferT),
+      tWfs s → checkT tvs (fun k => k ∈ s.domain) t →
+        (∀ uv, uv ∈ s.domain →
+          checkT tvs (fun _ => False) (tWalkstar s (.uvar uv))) →
+        checkT tvs (fun _ => False) (tWalkstar s t)) ∧
+    (∀ (ts : List InferT) (tvs : Nat) (s : HolFiniteMapExact Nat InferT),
+      tWfs s → checkTList tvs (fun k => k ∈ s.domain) ts →
+        (∀ uv, uv ∈ s.domain →
+          checkT tvs (fun _ => False) (tWalkstar s (.uvar uv))) →
+        checkTList tvs (fun _ => False) (ts.map (tWalkstar s))) := by
+  constructor
+  · exact checkTWalkstarType
+  · exact checkTWalkstarList
+
 end Flapjack.Compiler.Inference.InferProps
