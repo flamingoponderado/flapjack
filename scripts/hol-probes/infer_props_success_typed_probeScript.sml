@@ -280,3 +280,5 @@ val _ = emit_exported "check_t_subst_typed" "check_t_subst";
 val _ = capture "check_freevars_more_append_typed" "check_freevars_more_append";
 val _ = emit_exported "type_name_check_subst_success_typed" "type_name_check_subst_success";
 val _ = emit_exported "check_ctor_types_success_typed" "check_ctor_types_success";
+val _ = emit_exported "check_ctors_success_typed" "check_ctors_success";
+val _ = emit_exported "check_type_definition_success_typed" "check_type_definition_success";
