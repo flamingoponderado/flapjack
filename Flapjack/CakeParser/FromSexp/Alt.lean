@@ -486,13 +486,13 @@ decoders, in HOL's conjunct order. -/
 @[hol "cakeml/compiler/parsing/fromSexpScript.sml" "sexpexp_alt_intro"]
 theorem sexpexp_alt_intro :
     (∀ s, decodeExp s = decodeExpAlt s) ∧
-      (∀ s, decodeExpAltList s = decodeList decodeExp s) ∧
+      (∀ s, decodeList decodeExp s = decodeExpAltList s) ∧
       (∀ s, decodeList (decodePair decodePattern decodeExp) s = decodeClausesAlt s) ∧
       (∀ s, decodeList (decodePair destString (decodePair destString decodeExp)) s
         = decodeFunctionsAlt s) ∧
       (∀ s, decodePair decodePattern decodeExp s = decodePatExpAlt s) ∧
       (∀ s, decodePair destString (decodePair destString decodeExp) s = decodeFunAlt s) :=
-  ⟨decodeExpAlt_eq_decodeExp, decodeExpAltList_eq_decodeList,
+  ⟨decodeExpAlt_eq_decodeExp, fun s => (decodeExpAltList_eq_decodeList s).symm,
     decodeClausesAlt_eq_decodeListPair, decodeFunctionsAlt_eq_decodeListPair,
     decodePatExpAlt_eq_decodePair, decodeFunAlt_eq_decodePair⟩
 
