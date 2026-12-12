@@ -134,4 +134,120 @@ theorem sexptype_alt_intro1 :
   · funext s
     exact (decodeTypeAltList_eq_decodeList s).symm
 
+mutual
+/-- Exact HOL `sexppat_alt_def` (`fromSexpScript.sml:597-623`, first conjunct):
+the alternative pattern decoder, which first tries a string (a variable pattern)
+and then strips the constructor and dispatches on the symbol and the argument
+count. The `Ptannot` clause calls the alternative *type* decoder, exactly as
+HOL's `sexptype_alt (EL 1 args)` does. -/
+@[hol "cakeml/compiler/parsing/fromSexpScript.sml" "sexppat_alt_def"]
+def decodePatternAlt : Sexp → Option Pat
+  | .str bytes => (destString (.str bytes)).map Pat.pvar
+  | .cons (.sym name) (.sym terminator) =>
+    if name == asciiChars "Pany" && terminator == asciiChars "nil" then some .pany else none
+  | .cons (.sym name) (.cons a (.sym terminator)) =>
+    if terminator != asciiChars "nil" then none
+    else if name == asciiChars "Plit" then (decodeLiteral a).map Pat.plit
+    else if name == asciiChars "Pref" then (decodePatternAlt a).map Pat.pref
+    else none
+  | .cons (.sym name) (.cons a (.cons b (.sym terminator))) =>
+    if terminator != asciiChars "nil" then none
+    else if name == asciiChars "Pcon" then do
+      some (.pcon (← decodeOption (decodeId destString) a) (← decodePatternAltList b))
+    else if name == asciiChars "Pas" then do
+      some (.pas (← decodePatternAlt a) (← destString b))
+    else if name == asciiChars "Ptannot" then do
+      some (.ptannot (← decodePatternAlt a) (← decodeTypeAlt b))
+    else none
+  | _ => none
+termination_by sexp => sizeOf sexp
+
+/-- Exact HOL `sexppat_alt_def` (second conjunct): the alternative pattern-list
+decoder, structural on the S-expression. -/
+@[hol "cakeml/compiler/parsing/fromSexpScript.sml" "sexppat_alt_def"]
+def decodePatternAltList : Sexp → Option (List Pat)
+  | .cons head tail => do some ((← decodePatternAlt head) :: (← decodePatternAltList tail))
+  | .sym name => if name == asciiChars "nil" then some [] else none
+  | _ => none
+termination_by sexp => sizeOf sexp
+end
+
+/-- The source pattern-list decoder is HOL's generic `sexplist sexppat`. -/
+theorem decodePatternList_eq_decodeList (s : Sexp) :
+    decodePatternList s = decodeList decodePattern s := by
+  induction s using Sexp.rec with
+  | sym name => simp [decodePatternList, decodeList]
+  | num n => simp [decodePatternList, decodeList]
+  | str data => simp [decodePatternList, decodeList]
+  | cons head tail _ih ih_tail =>
+    simp only [decodePatternList, decodeList]
+    rw [ih_tail]
+
+/-- HOL `sexppat_alt_intro`, first conjunct: the alternative pattern decoder
+agrees with the source decoder. -/
+theorem decodePatternAlt_eq_decodePattern (s : Sexp) :
+    decodePattern s = decodePatternAlt s := by
+  induction s using decodePatternAlt.induct
+      (motive2 := fun x => decodePatternAltList x = decodePatternList x) with
+  | case1 bytes => simp [decodePattern, decodePatternAlt]
+  | case2 name terminator h => simp [decodePattern, decodePatternAlt, h]
+  | case3 name terminator h => simp [decodePattern, decodePatternAlt, h]
+  | case4 name a terminator h => simp [decodePattern, decodePatternAlt, h]
+  | case5 name a terminator h1 h2 => simp [decodePattern, decodePatternAlt, h1, h2]
+  | case6 name a terminator h1 h2 h3 ih =>
+    simp [decodePattern, decodePatternAlt, h1, h2, h3, ih]
+  | case7 name a terminator h1 h2 h3 =>
+    simp [decodePattern, decodePatternAlt, h1, h2, h3]
+  | case8 name a b terminator h => simp [decodePattern, decodePatternAlt, h]
+  | case9 name a b terminator h1 h2 ih =>
+    simp [decodePattern, decodePatternAlt, h1, h2, ih]
+  | case10 name a b terminator h1 h2 h3 ih =>
+    simp [decodePattern, decodePatternAlt, h1, h2, h3, ih]
+  | case11 name a b terminator h1 h2 h3 h4 ih =>
+    simp [decodePattern, decodePatternAlt, h1, h2, h3, h4, ih, decodeTypeAlt_eq_decodeType]
+  | case12 name a b terminator h1 h2 h3 h4 =>
+    simp [decodePattern, decodePatternAlt, h1, h2, h3, h4]
+  | case13 x h1 h2 h3 h4 => simp [decodePattern, decodePatternAlt]
+  | case14 head tail ih1 ih2 =>
+    simp only [decodePatternAltList, decodePatternList]
+    rw [ih1, ih2]
+  | case15 name h => simp [decodePatternAltList, decodePatternList, h]
+  | case16 name h => simp [decodePatternAltList, decodePatternList, h]
+  | case17 x h1 h2 => simp [decodePatternAltList, decodePatternList]
+
+/-- The two pattern-list decoders agree. -/
+theorem decodePatternAltList_eq_decodePatternList (s : Sexp) :
+    decodePatternAltList s = decodePatternList s := by
+  induction s using Sexp.rec with
+  | sym name => simp [decodePatternAltList, decodePatternList]
+  | num n => simp [decodePatternAltList, decodePatternList]
+  | str data => simp [decodePatternAltList, decodePatternList]
+  | cons head tail _ih ih_tail =>
+    simp only [decodePatternAltList, decodePatternList]
+    rw [decodePatternAlt_eq_decodePattern head, ih_tail]
+
+/-- HOL `sexppat_alt_intro`, second conjunct: the alternative pattern-list
+decoder is HOL's `sexplist sexppat`. -/
+theorem decodePatternAltList_eq_decodeList (s : Sexp) :
+    decodePatternAltList s = decodeList decodePattern s := by
+  rw [decodePatternAltList_eq_decodePatternList, decodePatternList_eq_decodeList]
+
+/-- HOL `sexppat_alt_intro`: both alternative pattern decoders agree with the
+source decoders. -/
+@[hol "cakeml/compiler/parsing/fromSexpScript.sml" "sexppat_alt_intro"]
+theorem sexppat_alt_intro :
+    (∀ s, decodePattern s = decodePatternAlt s) ∧
+      ∀ s, decodePatternAltList s = decodeList decodePattern s :=
+  ⟨decodePatternAlt_eq_decodePattern, decodePatternAltList_eq_decodeList⟩
+
+/-- HOL `sexppat_alt_intro1`: the function-level form of the agreement. -/
+@[hol "cakeml/compiler/parsing/fromSexpScript.sml" "sexppat_alt_intro1"]
+theorem sexppat_alt_intro1 :
+    decodePattern = decodePatternAlt ∧ decodeList decodePattern = decodePatternAltList := by
+  constructor
+  · funext s
+    exact decodePatternAlt_eq_decodePattern s
+  · funext s
+    exact (decodePatternAltList_eq_decodeList s).symm
+
 end Flapjack.CakeParser.FromSexp
