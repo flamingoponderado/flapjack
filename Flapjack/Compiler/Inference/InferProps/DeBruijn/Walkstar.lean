@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Compiler.Inference.Infer.DeBruijn
+public import Flapjack.Compiler.Inference.Infer.EnvironmentInvariant
 public import Flapjack.Compiler.Inference.InferProps.DeBruijn.ShiftCancel
 public import Flapjack.Compiler.Inference.InferProps.DeBruijn.Walk
 public import Flapjack.Compiler.Inference.Unify.Walkstar.Induction
@@ -59,6 +60,47 @@ theorem walkstarInc2 (n : Nat) (s : HolFiniteMapExact Nat InferT) (v : Nat) (h :
     tWalkstar (s.map2 (fun p => inferDeBruijnInc n p.2)) (.uvar v) =
       inferDeBruijnInc n (tWalkstar s (.uvar v)) := by
   simpa [inferDeBruijnInc] using walkstarInc n s (.uvar v) h
+/-- The substitution parameter survives the canonical finite-map codec. -/
+theorem holFmapAsFiniteSupportParamWitness_checkTSubst_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport = s.finiteSupport ∧
+    FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s :=
+  holFmapAsFiniteSupportParamWitness_tVR_subst s key
+
+/-- Original `check_t_subst` (`inferPropsScript.sml:1167`): a type that passes
+    `check_t tvs {}` is already normal for the shifted substitution, so
+    normalization leaves it unchanged. HOL's unused `tvs'` set binder is
+    retained. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "check_t_subst"
+  (fmap_as_finite_support_parameters := [s])]
+theorem checkTSubst (tvs : Nat) (_tvs' : Nat → Prop) (t : InferT)
+    (s : HolFiniteMapExact Nat InferT) (h : tWfs s) :
+    checkT tvs (fun _ => False) t →
+      t = tWalkstar (s.map2 (fun p => inferDeBruijnInc tvs p.2)) t := by
+  have hinc : tWfs (s.map2 (fun p => inferDeBruijnInc tvs p.2)) := incWfs tvs s h
+  refine InferT.rec
+    (motive_1 := fun t => checkT tvs (fun _ => False) t →
+      t = tWalkstar (s.map2 (fun p => inferDeBruijnInc tvs p.2)) t)
+    (motive_2 := fun ts => checkTList tvs (fun _ => False) ts →
+      ts = ts.map (tWalkstar (s.map2 (fun p => inferDeBruijnInc tvs p.2))))
+    ?_ ?_ ?_ ?_ ?_ t
+  · intro n hc
+    rw [(tWalkstarEqn1 (s.map2 (fun p => inferDeBruijnInc tvs p.2)) n [] 0 hinc).1]
+  · intro ts tc ih hc
+    rw [checkT_app] at hc
+    rw [(tWalkstarEqn1 (s.map2 (fun p => inferDeBruijnInc tvs p.2)) 0 ts tc hinc).2]
+    congr 1
+    exact ih hc
+  · intro v hc
+    rw [checkT_uvar] at hc
+    exact hc.elim
+  · intro hc
+    rfl
+  · intro head tail hh ht hc
+    rw [checkTList_cons] at hc
+    rw [List.map_cons, ← hh hc.1, ← ht hc.2]
+
 /-- The substitution parameter survives the canonical finite-map codec. -/
 theorem holFmapAsFiniteSupportParamWitness_tWalkstarDeBruijnSubst_s
     (s : HolFiniteMapExact Nat InferT) (key : Nat) :

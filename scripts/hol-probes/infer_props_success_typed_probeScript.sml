@@ -276,3 +276,4 @@ val _ = emit_exported "t_walk_set_tids_typed" "t_walk_set_tids";
 val _ = emit_exported "t_walkstar_set_tids_typed" "t_walkstar_set_tids";
 val _ = emit_exported "t_walkstar_db_subst_typed" "t_walkstar_db_subst";
 val _ = emit_exported "infer_de_bruijn_subst_infer_subst_walkstar_typed" "infer_deBruijn_subst_infer_subst_walkstar";
+val _ = emit_exported "check_t_subst_typed" "check_t_subst";
