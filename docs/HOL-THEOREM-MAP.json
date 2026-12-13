@@ -191900,5 +191900,45 @@
   "lean_name": "tbaseList_ok",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with TbaseList_OK_typed: valid_ptree cmlG (pt : (token, MMLnonT, alpha) parsetree) /\\ ptree_head pt = NN nTbaseList /\\ MAP TK toks = ptree_fringe pt ==> exists (tys : ast_t list). ptree_TbaseList pt = SOME tys, generic in the location type alpha. Lean keeps HOL's three-part conjunction as the single hypothesis in HOL's order (validity, head, fringe). ptree_TbaseList is ptreeTbaseListHOL. The proof is HOL's grammarTheory.ptree_ind as the nested-inductive ParseTree.rec with a list motive: the empty production gives the empty list, and the two-child production splits the token list (map_eq_append_split), reads the base type with pTbase_ok and recurses on the tail. HOL's NN is NT (mkNT n), rendered .nt (.inl n); MAP TK is toks.map .tok; ptree_fringe is the reviewed treeFringe; valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG (pre-existing carrier caveat)."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "Dconstructor_OK",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "dconstructor_ok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with Dconstructor_OK_typed: valid_ptree cmlG (pt : (token, MMLnonT, alpha) parsetree) /\\ ptree_head pt = NN nDconstructor /\\ MAP TK toks = ptree_fringe pt ==> exists (dc : mlstring # ast_t list). ptree_Dconstructor pt = SOME dc, generic in the location type alpha. Lean keeps HOL's three-part conjunction as the single premise hypothesis in HOL's order (AGENTS.md B1). ptree_Dconstructor is ptreeDconstructorHOL. The single production [[nUQConstructorName, nTbaseList]] gives two children; UQConstructorName_OK reads the constructor name and TbaseList_OK the argument types, which the reader pairs. NN is NT (mkNT n), rendered .nt (.inl n); MAP TK is toks.map .tok; ptree_fringe is the reviewed treeFringe; valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG (pre-existing carrier caveat). Q27 proof length: about 58 Lean lines against HOL's 4-line script (roughly 15x), disclosed beside the declaration."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "DtypeCons_OK",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "dtypeCons_ok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with DtypeCons_OK_typed: valid_ptree cmlG (pt : (token, MMLnonT, locs) parsetree) /\\ ptree_head pt = NN nDtypeCons /\\ MAP TK toks = ptree_fringe pt ==> exists (dtc : (mlstring # ast_t list) list). ptree_linfix nDtypeCons BarT ptree_Dconstructor pt = SOME dtc. Lean keeps HOL's three-part conjunction as the single hypothesis in HOL's order (AGENTS.md B1). The typed capture instantiates HOL's polymorphic location type at locs; Lean states the theorem at Mlptree = ParseTree Token Nonterminal Locs, matching the capture, because the reviewed ptreeLinfixHOL/ptreeDtypeDeclHOL/ptreeTypeDecHOL carriers are Mlptree-valued. The proof is HOL's grammarTheory.ptree_ind as the nested-inductive ParseTree.rec with a list motive: the one-child production reads one constructor with Dconstructor_OK, and the three-child production splits the token list, recurses on the front tree and appends the last constructor after checking the bar token. NN is NT (mkNT n), rendered .nt (.inl n); MAP TK is toks.map .tok; ptree_fringe is the reviewed treeFringe; valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG (pre-existing carrier caveat). Q27 proof length: about 103 Lean lines against HOL's 7-line script (roughly 15x), disclosed beside the declaration."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "DtypeDecl_OK",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "dtypeDecl_ok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with DtypeDecl_OK_typed: valid_ptree cmlG (pt : (token, MMLnonT, locs) parsetree) /\\ ptree_head pt = NN nDtypeDecl /\\ MAP TK toks = ptree_fringe pt ==> exists (dtd : mlstring list # mlstring # (mlstring # ast_t list) list). ptree_DtypeDecl pt = SOME dtd. Lean keeps HOL's three-part conjunction as the single hypothesis in HOL's order (AGENTS.md B1). The typed capture instantiates HOL's polymorphic location type at locs; Lean states the theorem at Mlptree = ParseTree Token Nonterminal Locs, matching the capture, because the reviewed ptreeLinfixHOL/ptreeDtypeDeclHOL/ptreeTypeDecHOL carriers are Mlptree-valued. The single production [[nTypeName, =, nDtypeCons]] gives three children; TypeName_OK reads the type name (its variable list and name), DtypeCons_OK the constructor chain, and the reader pairs them. NN is NT (mkNT n), rendered .nt (.inl n); MAP TK is toks.map .tok; ptree_fringe is the reviewed treeFringe; valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG (pre-existing carrier caveat). Q27 proof length: about 67 Lean lines against HOL's 4-line script (roughly 17x), disclosed beside the declaration."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "DtypeDecls_OK",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "dtypeDecls_ok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with DtypeDecls_OK_typed: valid_ptree cmlG (pt : (token, MMLnonT, locs) parsetree) /\\ ptree_head pt = NN nDtypeDecls /\\ MAP TK toks = ptree_fringe pt ==> exists (td : (mlstring list # mlstring # (mlstring # ast_t list) list) list). ptree_linfix nDtypeDecls AndT ptree_DtypeDecl pt = SOME td. Lean keeps HOL's three-part conjunction as the single hypothesis in HOL's order (AGENTS.md B1). The typed capture instantiates HOL's polymorphic location type at locs; Lean states the theorem at Mlptree = ParseTree Token Nonterminal Locs, matching the capture, because the reviewed ptreeLinfixHOL/ptreeDtypeDeclHOL/ptreeTypeDecHOL carriers are Mlptree-valued. The proof is HOL's grammarTheory.ptree_ind as ParseTree.rec with a list motive: the one-child production reads one declaration with DtypeDecl_OK, and the three-child production splits the token list, recurses on the front tree and appends the last declaration after checking the and token. NN is NT (mkNT n), rendered .nt (.inl n); MAP TK is toks.map .tok; ptree_fringe is the reviewed treeFringe; valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG (pre-existing carrier caveat). Q27 proof length: about 103 Lean lines against HOL's 8-line script (roughly 13x), disclosed beside the declaration."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "TypeDec_OK",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "typeDec_ok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with TypeDec_OK_typed: valid_ptree cmlG (pt : (token, MMLnonT, locs) parsetree) /\\ ptree_head pt = NN nTypeDec /\\ MAP TK toks = ptree_fringe pt ==> exists (td : (mlstring list # mlstring # (mlstring # ast_t list) list) list). ptree_TypeDec pt = SOME td. Lean keeps HOL's three-part conjunction as the single hypothesis in HOL's order (AGENTS.md B1). The typed capture instantiates HOL's polymorphic location type at locs; Lean states the theorem at Mlptree = ParseTree Token Nonterminal Locs, matching the capture, because the reviewed ptreeLinfixHOL/ptreeDtypeDeclHOL/ptreeTypeDecHOL carriers are Mlptree-valued. The single production [[datatype, nDtypeDecls]] gives two children; the datatype token is checked and DtypeDecls_OK reads the declaration chain. NN is NT (mkNT n), rendered .nt (.inl n); MAP TK is toks.map .tok; ptree_fringe is the reviewed treeFringe; valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG (pre-existing carrier caveat). Q27 proof length: about 56 Lean lines against HOL's 4-line script (roughly 14x), disclosed beside the declaration."
  }
 ]
