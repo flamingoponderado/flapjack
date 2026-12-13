@@ -1,1 +1,2 @@
 fringe_length_not_nullable_typed=∀(G :(α, β) grammar) (s :(α, β) symbol). ¬nullable G [s] ⇒ ∀(pt :(α, β, γ) parsetree). ptree_head pt = s ⇒ valid_ptree G pt ⇒ (0 :num) < LENGTH (ptree_fringe pt)
+fringe_length_ptree_typed=∀(G :(α, β) grammar) (i :α list) (pt :(α, β, γ) parsetree). ptree_fringe pt = MAP (TOK :α -> (α, β) symbol) i ∧ valid_ptree G pt ⇒ LENGTH i ∈ fringe_lengths G [ptree_head pt]

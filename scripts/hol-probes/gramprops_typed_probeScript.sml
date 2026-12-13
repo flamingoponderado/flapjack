@@ -16,3 +16,4 @@ fun emitIn label thy name =
   | SOME (th,_) => show label th;
 
 val _ = emitIn "fringe_length_not_nullable_typed" "gramProps" "fringe_length_not_nullable";
+val _ = emitIn "fringe_length_ptree_typed" "gramProps" "fringe_length_ptree";

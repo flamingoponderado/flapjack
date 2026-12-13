@@ -49,4 +49,39 @@ theorem cmlG_FDOM :
 def fringeLengths {α β : Type} (G : Grammar α β) (sf : List (Symbol α β)) : Set Nat :=
   {n | ∃ i : List α, Derives G sf (i.map Symbol.tok) ∧ n = i.length}
 
+/-- Original `fringe_length_ptree` (`gramPropsScript.sml:293`): a valid tree
+    whose fringe is the token image of `i` has `i`'s length among the fringe
+    lengths of its head symbol.  HOL proves it by `ptree_ind`: the leaf answers
+    with the reflexive derivation of its own token, and the node transfers the
+    tree's fringe derivation from `valid_ptree_derive` to the same witness. -/
+@[hol "cakeml/semantics/proofs/gramPropsScript.sml" "fringe_length_ptree"]
+theorem fringe_length_ptree {α β loc : Type} (G : Grammar α β) (i : List α)
+    (pt : Flapjack.Misc.Grammar.ParseTree α β loc) (hfringe : treeFringe pt = i.map Symbol.tok)
+    (hv : validPtree G pt) : i.length ∈ fringeLengths G [treeHead pt] :=
+  Flapjack.Misc.Grammar.ParseTree.rec
+    (motive_1 := fun tree => treeFringe tree = i.map Symbol.tok → validPtree G tree →
+      i.length ∈ fringeLengths G [treeHead tree])
+    (motive_2 := fun ts => (∀ t : Flapjack.Misc.Grammar.ParseTree α β loc, t ∈ ts →
+      treeFringe t = i.map Symbol.tok →
+      validPtree G t → i.length ∈ fringeLengths G [treeHead t]) → True)
+    (fun p => by
+      intro hfr _
+      obtain ⟨sym, l⟩ := p
+      simp only [treeFringe.eq_1] at hfr
+      refine ⟨i, ?_, rfl⟩
+      rw [← hfr]
+      exact Relation.ReflTransGen.refl)
+    (fun n children ih => by
+      intro hfr hv'
+      rcases n with ⟨rule, l⟩
+      have hder := valid_ptree_derive (.node (rule, l) children) G hv'
+      simp only [treeHead, treeFringe] at hder ⊢
+      refine ⟨i, ?_, rfl⟩
+      simp only [treeFringe] at hfr
+      rw [hfr] at hder
+      exact hder)
+    (fun _ => trivial)
+    (fun head tail _ _ _ => trivial)
+    pt hfringe hv
+
 end Flapjack.CakeParser

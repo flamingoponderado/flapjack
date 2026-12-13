@@ -192145,5 +192145,13 @@
   "lean_name": "evaluate_mkTicksHOL",
   "statement_status": "reviewed_exact",
   "reviewer": "Compared evaluate_mk_ticks_typed: binders p, s, n; the timeout branch clears clock, locals, stack and locals_size exactly as Lean does; the else branch evaluates p on FUNPOW dec_clock n s, rendered as Nat.iterate decClock n s. Source: the HOL proof unfolds evaluate_mk_ticks_def and rewrites with funpow_dec_clock_clock; the Lean proof is that same rewrite. The subtraction-form evaluate_mkTicks in the same module keeps its separate statement for the BviToData call-correctness chain."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/gramPropsScript.sml",
+  "hol_name": "fringe_length_ptree",
+  "lean_path": "Flapjack/CakeParser/GramProps.lean",
+  "lean_name": "fringe_length_ptree",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared fringe_length_ptree_typed: binders G, i, pt in HOL order, independent type variables for the terminal, nonterminal and location; the two conjunct premises are the two Lean hypotheses (tree_fringe pt = MAP TOK i, valid_ptree G pt); the conclusion LENGTH i \u2208 fringe_lengths G [ptree_head pt] is the Lean i.length \u2208 fringeLengths G [treeHead pt]. Source: HOL's ptree_ind becomes ParseTree.rec; the leaf closes with the reflexive derivation of its own token and the node with valid_ptree_derive at the same witness i. The signature sweep's check A flags this row (capture conjunction 1 vs Lean 0) because the capture's single \u2227 premise is split into the two required hypotheses; that is the documented conjunction-split false positive."
  }
 ]

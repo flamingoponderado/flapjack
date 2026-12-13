@@ -462,7 +462,7 @@ run_probe cake_source_evaluate_length_probeScript.sml cake_source_evaluate_lengt
   "$cake_dir/semantics/proofs/evaluatePropsScript.sml" "$cake_dir/semantics/proofs"
 
 run_probe gramprops_typed_probeScript.sml gramprops_typed_probe.out \
-  fringe_length_not_nullable_typed \
+  fringe_length_not_nullable_typed fringe_length_ptree_typed \
   "$cake_dir/semantics/proofs/gramPropsScript.sml" "$cake_dir/semantics/proofs"
 
 run_probe cake_flat_sem_evaluate_probeScript.sml cake_flat_sem_evaluate_probe.out \
