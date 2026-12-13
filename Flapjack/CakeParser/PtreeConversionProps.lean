@@ -666,4 +666,110 @@ theorem uqTyop_ok {loc : Type} (pt : TokenTree Nonterminal loc) (toks : List Tok
         simp [ptreeUQTyopHOL, Misc.Grammar.destLf, Misc.Grammar.destTokSym,
           CakeParser.destSymbolT, CakeParser.destAlphaT]
 
+private theorem matchesAtom_nonterminal {n : Nonterminal} {sym : Symbol Token Nonterminal}
+    (h : CakeParser.CfgGrammar.matchesAtom (.nonterminal n) sym = true) : sym = .nt (.inl n) := by
+  cases sym with
+  | tok t =>
+      cases t
+      all_goals simp [CakeParser.CfgGrammar.matchesAtom] at h
+  | nt r =>
+      cases r with
+      | inl n' =>
+          simp only [CakeParser.CfgGrammar.matchesAtom, decide_eq_true_eq] at h
+          rw [h]
+      | inr k => simp [CakeParser.CfgGrammar.matchesAtom] at h
+
+private theorem matchesAtom_anyLongid {sym : Symbol Token Nonterminal}
+    (h : CakeParser.CfgGrammar.matchesAtom .anyLongid sym = true) :
+      ∃ p : Path, ∃ s : MlString, sym = .tok (.longidT p s) := by
+  cases sym with
+  | tok t =>
+      cases t
+      all_goals first
+        | exact ⟨_, _, rfl⟩
+        | simp [CakeParser.CfgGrammar.matchesAtom] at h
+  | nt r => simp [CakeParser.CfgGrammar.matchesAtom] at h
+
+/-- Exact port of HOL `TyOp_OK`: a valid `cmlG` tree with head `nTyOp` reads
+    back as an expressible type operator, through either the qualified
+    `LongidT` leaf or the `UQTyOp` child. -/
+@[hol "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml" "TyOp_OK"]
+theorem tyOp_ok {loc : Type} (pt : TokenTree Nonterminal loc) (toks : List Token)
+    (h : validPtree CakeParser.CfgGrammar.cmlGrammar pt ∧
+      treeHead pt = .nt (.inl .nTyOp) ∧ toks.map .tok = treeFringe pt) :
+    ∃ tyop : Ident MlString MlString,
+      ptreeTyopHOL pt = some tyop ∧ userExpressibleTyName tyop = true := by
+  obtain ⟨hval, hhead, hfr⟩ := h
+  cases pt with
+  | leaf entry =>
+      obtain ⟨s, l⟩ := entry
+      cases s with
+      | tok t => simp [treeHead] at hhead
+      | nt r =>
+          simp only [treeHead] at hhead
+          simp only [treeFringe] at hfr
+          cases toks with
+          | nil => simp at hfr
+          | cons t ts => simp at hfr
+  | node rl children =>
+      obtain ⟨r, l⟩ := rl
+      simp only [treeHead, Symbol.nt.injEq] at hhead
+      subst hhead
+      rw [validPtree.eq_2] at hval
+      obtain ⟨prods, hlook, hmem⟩ := hval.1
+      rw [CakeParser.CfgGrammar.lookup_nonterminal] at hlook
+      have hprods : prods = fun rhs =>
+          (CakeParser.CfgGrammar.productions .nTyOp).any
+            (fun pattern => CakeParser.CfgGrammar.matchesProduction pattern rhs) = true :=
+        (Option.some.inj hlook).symm
+      rw [hprods] at hmem
+      simp only [CakeParser.CfgGrammar.productions, List.any_cons, List.any_nil,
+        Bool.or_eq_true, Bool.false_eq_true, or_false] at hmem
+      have hlen : (children.map treeHead).length = 1 := by
+        rcases hmem with hm | hm
+        · have h := matchesProduction_length [CakeParser.CfgGrammar.Atom.nonterminal .nUQTyOp]
+            (children.map treeHead) hm
+          simp only [List.length_cons, List.length_nil] at h
+          omega
+        · have h := matchesProduction_length [CakeParser.CfgGrammar.Atom.anyLongid]
+            (children.map treeHead) hm
+          simp only [List.length_cons, List.length_nil] at h
+          omega
+      obtain ⟨child, rfl⟩ : ∃ child, children = [child] := by
+        rcases children with _ | ⟨a, rest⟩
+        · simp at hlen
+        · rcases rest with _ | ⟨b, rest'⟩
+          · exact ⟨a, rfl⟩
+          · simp at hlen
+      simp only [List.map_cons, List.map_nil] at hmem
+      rcases hmem with hm | hm
+      · simp only [CakeParser.CfgGrammar.matchesProduction] at hm
+        have hth : treeHead child = .nt (.inl .nUQTyOp) :=
+          matchesAtom_nonterminal (by simpa using hm)
+        have hvalc : validPtree CakeParser.CfgGrammar.cmlGrammar child := hval.2 child (by simp)
+        have hfrc : toks.map .tok = treeFringe child := by
+          rw [hfr]
+          simp [treeFringe, treesFringe]
+        obtain ⟨utyop, hu⟩ := uqTyop_ok child toks ⟨hvalc, hth, hfrc⟩
+        have hnone : Misc.Grammar.destLf child = none := by
+          cases child with
+          | node _ _ => rfl
+          | leaf entry =>
+              obtain ⟨s, l'⟩ := entry
+              simp only [treeFringe] at hfrc
+              cases s with
+              | tok t => simp [treeHead] at hth
+              | nt r =>
+                  cases toks with
+                  | nil => simp at hfrc
+                  | cons t ts => simp at hfrc
+        refine ⟨.short utyop, ?_, rfl⟩
+        simp [ptreeTyopHOL, hnone, hu]
+      · simp only [CakeParser.CfgGrammar.matchesProduction] at hm
+        obtain ⟨p, s, hs⟩ := matchesAtom_anyLongid (by simpa using hm)
+        obtain ⟨l', rfl⟩ := (treeHead_tok child (.longidT p s)).1.mp hs
+        refine ⟨longShort p s, ?_, rfl⟩
+        simp [ptreeTyopHOL, Misc.Grammar.destLf, Misc.Grammar.destTokSym,
+          CakeParser.destLongidT]
+
 end Flapjack.CakeParser.PtreeConversionProps

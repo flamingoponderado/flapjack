@@ -30,3 +30,4 @@ val _ = emitIn "type_to_AST_injection_typed" "cmlPtreeConversionProps" "type_to_
 val _ = emitIn "ptree_Type_surjection_typed" "cmlPtreeConversionProps" "ptree_Type_surjection";
 val _ = emitIn "tuplify_OK_typed" "cmlPtreeConversionProps" "tuplify_OK";
 val _ = emitIn "UQTyOp_OK_typed" "cmlPtreeConversionProps" "UQTyOp_OK";
+val _ = emitIn "TyOp_OK_typed" "cmlPtreeConversionProps" "TyOp_OK";
