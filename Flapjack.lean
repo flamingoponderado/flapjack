@@ -4171,6 +4171,7 @@ import Flapjack.CakeParser.PegEbaseParen
 import Flapjack.CakeParser.PegPapply
 import Flapjack.CakeParser.PegLinfix
 import Flapjack.CakeParser.CmlPegProps
+import Flapjack.CakeParser.PegWellformed
 import Flapjack.CakeParser.GramProps
 import Flapjack.CakeParser.PegSoundMain
 import Flapjack.Misc.NTProperties

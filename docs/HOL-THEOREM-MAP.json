@@ -192714,5 +192714,21 @@
   "lean_name": "memNumTreeSize",
   "statement_status": "reviewed_exact",
   "reviewer": "Compared MEM_num_tree_size_typed: forall xs x. MEM x xs implies num_tree_size x <= num_tree1_size xs. Lean memNumTreeSize keeps the same binders xs, x, the MEM premise as the statement's arrow and the same bound."
+ },
+ {
+  "hol_path": "cakeml/compiler/parsing/cmlPEGScript.sml",
+  "hol_name": "PEG_wellformed",
+  "lean_path": "Flapjack/CakeParser/PegWellformed.lean",
+  "lean_name": "PEG_wellformed",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with PEG_wellformed_typed (`wfG cmlPEG`): the Lean theorem states the same proposition over the reviewed `wfG`/`cmlPEG` carriers and adds no hypothesis, instance or carrier. HOL builds the proof by `simp` over the generated `cml_wfpeg_thm` table (69 `wfpeg cmlPEG (pnt n)` facts in `topo_nts` order), `wfpeg_cases` and `peg0_rwts`/`npeg0_rwts`; the Lean proof states the 69 facts explicitly as `wfPeg_nX` (untagged internal lemmas, exactly as HOL's `val`-generated facts carry no declaration to cite) and enumerates `Gexprs cmlPEG` against `FDOM_cmlPEG` with the same 69 keys. Q27 disclosure: PegWellformed.lean is 682 lines against the 235-line HOL script section (`cmlPEGScript.sml:560-795`), about 2.9x; the statements and carriers are unchanged. Signature sweep: no check fires."
+ },
+ {
+  "hol_path": "cakeml/compiler/parsing/proofs/pegCompleteScript.sml",
+  "hol_name": "cmlPEG_total",
+  "lean_path": "Flapjack/CakeParser/PegWellformed.lean",
+  "lean_name": "cmlPEG_total",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the replayed cmlPEG_total_typed (`\u2200s e. e \u2208 Gexprs cmlPEG \u21d2 \u2203r. peg_eval cmlPEG (s,e) r`, binders `s e`): HOL's `val cmlPEG_total = peg_eval_total |> Q.GEN `G` |> Q.ISPEC `cmlPEG` |> C MATCH_MP PEG_wellformed` is exactly this instantiation, so the Lean theorem is `peg_eval_total cmlPEG PEG_wellformed s e he` with the same binder order `s e`, the same `Gexprs`/`PegEval` renderings and no added premise. The statement is an SML-level `val`, so the probe replays it with `Parse.Term` rather than a theory-DB lookup. No other change. Signature sweep: no check fires."
  }
 ]
