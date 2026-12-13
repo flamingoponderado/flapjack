@@ -1469,4 +1469,178 @@ theorem fqv_ok {loc : Type} (pt : TokenTree Nonterminal loc) (toks : List Token)
         simp [ptreeFQVHOL.eq_def, ptreeVHOL.eq_def, Misc.Grammar.destLf,
           Misc.Grammar.destTokSym, CakeParser.destLongidT]
 
+private theorem matchesAtom_check_opidAlpha {sym : Symbol Token Nonterminal}
+    (h : CakeParser.CfgGrammar.matchesAtom (.check .opidAlphaNonempty) sym = true) :
+      ∃ s : MlString, sym = .tok (.alphaT s) := by
+  cases sym with
+  | tok t =>
+      cases t
+      all_goals first
+        | exact ⟨_, rfl⟩
+        | simp [CakeParser.CfgGrammar.matchesAtom, CakeParser.PegChecks.evalToken] at h
+  | nt r => simp [CakeParser.CfgGrammar.matchesAtom] at h
+
+private theorem matchesAtom_check_opidSymbol {sym : Symbol Token Nonterminal}
+    (h : CakeParser.CfgGrammar.matchesAtom (.check .opidSymbolNonempty) sym = true) :
+      ∃ s : MlString, sym = .tok (.symbolT s) := by
+  cases sym with
+  | tok t =>
+      cases t
+      all_goals first
+        | exact ⟨_, rfl⟩
+        | simp [CakeParser.CfgGrammar.matchesAtom, CakeParser.PegChecks.evalToken] at h
+  | nt r => simp [CakeParser.CfgGrammar.matchesAtom] at h
+
+private theorem matchesAtom_check_opidLongid {sym : Symbol Token Nonterminal}
+    (h : CakeParser.CfgGrammar.matchesAtom (.check .opidLongidNonempty) sym = true) :
+      ∃ path : Path, ∃ s : MlString, sym = .tok (.longidT path s) := by
+  cases sym with
+  | tok t =>
+      cases t
+      all_goals first
+        | exact ⟨_, _, rfl⟩
+        | simp [CakeParser.CfgGrammar.matchesAtom, CakeParser.PegChecks.evalToken] at h
+  | nt r => simp [CakeParser.CfgGrammar.matchesAtom] at h
+
+/-- `ifMHOL` with a `SOME` condition and two `SOME` branches returns `SOME`, and
+    the value is one of the two branches. -/
+private theorem ifMHOL_con_or_var {bM : Option Bool} (hb : ∃ b : Bool, bM = some b)
+    {α : Type} {c v : α} :
+    ∃ e : α, ifMHOL bM (some c) (some v) = some e ∧ (e = c ∨ e = v) := by
+  obtain ⟨b, rfl⟩ := hb
+  cases b
+  · exact ⟨v, by simp [ifMHOL], Or.inr rfl⟩
+  · exact ⟨c, by simp [ifMHOL], Or.inl rfl⟩
+
+/-- `isSymbolicConstructor` always returns a boolean: it is a constant `SOME`. -/
+private theorem isSymbolicConstructorHOL_some_bool (s : List HolChar) :
+    ∃ b : Bool, isSymbolicConstructorHOL s = some b := ⟨_, rfl⟩
+
+/-- `isConstructor` always returns a boolean: its symbolic-constructor test is a
+    constant `SOME`. -/
+private theorem isConstructorHOL_some_bool (s : List HolChar) :
+    ∃ b : Bool, isConstructorHOL s = some b := by
+  cases hc : isConstructorHOL s with
+  | none =>
+      simp only [isConstructorHOL, isSymbolicConstructorHOL, ifMHOL] at hc
+      by_cases h : s = [58#8, 58#8]
+      · simp [h] at hc
+      · simp [h] at hc
+  | some b => exact ⟨b, rfl⟩
+
+/-- Exact port of HOL `OpID_OK`: a valid `cmlG` tree with head `nOpID` reads
+    back as a constructor or variable expression. HOL's three-part premise is
+    kept as one hypothesis; the binder order follows the typed capture (head,
+    fringe, validity). -/
+@[hol "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml" "OpID_OK"]
+theorem opID_ok {loc : Type} (pt : TokenTree Nonterminal loc) (toks : List Token)
+    (h : treeHead pt = .nt (.inl .nOpID) ∧
+      toks.map .tok = treeFringe pt ∧
+      validPtree CakeParser.CfgGrammar.cmlGrammar pt) :
+    ∃ astv : AstHOL.Exp,
+      ptreeOpIDHOL pt = some astv ∧
+        ((∃ cnm : Option (Ident MlString MlString), astv = .con cnm []) ∨
+          ∃ v : Ident MlString MlString, astv = .var v) := by
+  obtain ⟨hhead, hfr, hval⟩ := h
+  cases pt with
+  | leaf entry =>
+      obtain ⟨s, l⟩ := entry
+      cases s with
+      | tok t => simp [treeHead] at hhead
+      | nt r =>
+          simp only [treeHead] at hhead
+          simp only [treeFringe] at hfr
+          cases toks with
+          | nil => simp at hfr
+          | cons t ts => simp at hfr
+  | node rl children =>
+      obtain ⟨r, l⟩ := rl
+      simp only [treeHead, Symbol.nt.injEq] at hhead
+      subst hhead
+      rw [validPtree.eq_2] at hval
+      obtain ⟨⟨prods, hlook, hmem⟩, hchildren⟩ := hval
+      rw [CakeParser.CfgGrammar.lookup_nonterminal] at hlook
+      have hprods : prods = fun rhs =>
+          (CakeParser.CfgGrammar.productions .nOpID).any
+            (fun pattern => CakeParser.CfgGrammar.matchesProduction pattern rhs) = true :=
+        (Option.some.inj hlook).symm
+      rw [hprods] at hmem
+      simp only [CakeParser.CfgGrammar.productions, List.any_cons, List.any_nil,
+        Bool.or_eq_true, Bool.false_eq_true, or_false] at hmem
+      have hlen : (children.map treeHead).length = 1 := by
+        rcases hmem with hm | hm | hm | hm | hm
+        · have h := matchesProduction_length [CakeParser.CfgGrammar.Atom.check .opidLongidNonempty]
+            (children.map treeHead) hm
+          simp only [List.length_cons, List.length_nil] at h
+          omega
+        · have h := matchesProduction_length [CakeParser.CfgGrammar.Atom.check .opidAlphaNonempty]
+            (children.map treeHead) hm
+          simp only [List.length_cons, List.length_nil] at h
+          omega
+        · have h := matchesProduction_length [CakeParser.CfgGrammar.Atom.check .opidSymbolNonempty]
+            (children.map treeHead) hm
+          simp only [List.length_cons, List.length_nil] at h
+          omega
+        · have h := matchesProduction_length [CakeParser.CfgGrammar.Atom.terminal .starT]
+            (children.map treeHead) hm
+          simp only [List.length_cons, List.length_nil] at h
+          omega
+        · have h := matchesProduction_length [CakeParser.CfgGrammar.Atom.terminal .equalsT]
+            (children.map treeHead) hm
+          simp only [List.length_cons, List.length_nil] at h
+          omega
+      obtain ⟨child, rfl⟩ : ∃ child, children = [child] := by
+        rcases children with _ | ⟨a, rest⟩
+        · simp at hlen
+        · rcases rest with _ | ⟨b, rest'⟩
+          · exact ⟨a, rfl⟩
+          · simp at hlen
+      simp only [List.map_cons, List.map_nil] at hmem
+      rcases hmem with hm | hm | hm | hm | hm
+      · simp only [CakeParser.CfgGrammar.matchesProduction] at hm
+        obtain ⟨path, s, hs⟩ := matchesAtom_check_opidLongid (by simpa using hm)
+        obtain ⟨l', rfl⟩ := (treeHead_tok child (.longidT path s)).1.mp hs
+        obtain ⟨b, hb⟩ := isConstructorHOL_some_bool s.explode
+        simp [ptreeOpIDHOL.eq_def,
+          CakeParser.destAlphaT, CakeParser.destSymbolT, CakeParser.destLongidT]
+        obtain ⟨e, he, hdisj⟩ := ifMHOL_con_or_var ⟨b, hb⟩
+        refine ⟨e, he, ?_⟩
+        rcases hdisj with rfl | rfl
+        · exact Or.inl ⟨_, rfl⟩
+        · exact Or.inr ⟨_, rfl⟩
+      · simp only [CakeParser.CfgGrammar.matchesProduction] at hm
+        obtain ⟨s, hs⟩ := matchesAtom_check_opidAlpha (by simpa using hm)
+        obtain ⟨l', rfl⟩ := (treeHead_tok child (.alphaT s)).1.mp hs
+        obtain ⟨b, hb⟩ := isConstructorHOL_some_bool s.explode
+        simp [ptreeOpIDHOL.eq_def,
+          CakeParser.destAlphaT, CakeParser.destSymbolT, CakeParser.destLongidT]
+        obtain ⟨e, he, hdisj⟩ := ifMHOL_con_or_var ⟨b, hb⟩
+        refine ⟨e, he, ?_⟩
+        rcases hdisj with rfl | rfl
+        · exact Or.inl ⟨_, rfl⟩
+        · exact Or.inr ⟨_, rfl⟩
+      · simp only [CakeParser.CfgGrammar.matchesProduction] at hm
+        obtain ⟨s, hs⟩ := matchesAtom_check_opidSymbol (by simpa using hm)
+        obtain ⟨l', rfl⟩ := (treeHead_tok child (.symbolT s)).1.mp hs
+        obtain ⟨b, hb⟩ := isSymbolicConstructorHOL_some_bool s.explode
+        simp [ptreeOpIDHOL.eq_def,
+          CakeParser.destAlphaT, CakeParser.destSymbolT, CakeParser.destLongidT]
+        obtain ⟨e, he, hdisj⟩ := ifMHOL_con_or_var ⟨b, hb⟩
+        refine ⟨e, he, ?_⟩
+        rcases hdisj with rfl | rfl
+        · exact Or.inl ⟨_, rfl⟩
+        · exact Or.inr ⟨_, rfl⟩
+      · simp only [CakeParser.CfgGrammar.matchesProduction] at hm
+        have hs : treeHead child = .tok .starT := matchesAtom_terminal (by simpa using hm)
+        obtain ⟨l', rfl⟩ := (treeHead_tok child .starT).1.mp hs
+        simp [ptreeOpIDHOL.eq_def,
+          CakeParser.destAlphaT, CakeParser.destSymbolT, CakeParser.destLongidT, ifMHOL,
+          isConstructorHOL, isSymbolicConstructorHOL, reduceIte]
+      · simp only [CakeParser.CfgGrammar.matchesProduction] at hm
+        have hs : treeHead child = .tok .equalsT := matchesAtom_terminal (by simpa using hm)
+        obtain ⟨l', rfl⟩ := (treeHead_tok child .equalsT).1.mp hs
+        simp [ptreeOpIDHOL.eq_def,
+          CakeParser.destAlphaT, CakeParser.destSymbolT, CakeParser.destLongidT, ifMHOL,
+          isConstructorHOL, isSymbolicConstructorHOL, reduceIte]
+
 end Flapjack.CakeParser.PtreeConversionProps

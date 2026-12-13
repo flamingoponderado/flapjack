@@ -191828,5 +191828,13 @@
   "lean_name": "fqv_ok",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with FQV_OK_typed: valid_ptree cmlG pt /\\ ptree_head pt = NN nFQV /\\ MAP TK toks = ptree_fringe pt ==> exists i : (mlstring, mlstring) id. ptree_FQV pt = SOME i, generic in the location type alpha. Lean keeps the three-part HOL conjunction as the single premise hypothesis (AGENTS.md B1). ptree_FQV is ptreeFQVHOL; HOL's NN is NT (mkNT n), rendered .nt (.inl n); MAP TK is toks.map .tok; ptree_fringe is the reviewed treeFringe; valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG (pre-existing carrier caveat). The two single-atom productions are matched by length: the nV child reuses v_ok (the leaf alternative is ruled out by the fringe), and the LongidT leaf is read through destLongidT and Long_Short."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "OpID_OK",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "opID_ok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with OpID_OK_typed: ptree_head pt = NN nOpID /\\ MAP TK toks = ptree_fringe pt /\\ valid_ptree cmlG pt ==> exists astv : exp. ptree_OpID pt = SOME astv /\\ ((exists cnm : (mlstring, mlstring) id option. astv = Con cnm []) \\/ exists v : (mlstring, mlstring) id. astv = Var v), generic in the location type alpha. Lean keeps HOL's three-part conjunction as the single hypothesis and keeps HOL's binder order (head, fringe, validity). ptree_OpID is ptreeOpIDHOL, HOL's exp is AstHOL.Exp, Con cnm [] is .con cnm [] and Var v is .var v. All five nOpID productions are single-atom, so the proof is the leaf/node split with a length-1 child: the opidLongidNonempty, opidAlphaNonempty and opidSymbolNonempty checks fix the leaf token (LongidT, AlphaT, SymbolT), and the starT/equalsT productions fix it directly; ifMHOL returns SOME on every such token (isConstructor always returns a boolean), and either branch satisfies the constructor-or-variable disjunction. HOL's NN is NT (mkNT n), rendered .nt (.inl n); MAP TK is toks.map .tok; ptree_fringe is the reviewed treeFringe; valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG (pre-existing carrier caveat)."
  }
 ]
