@@ -131,4 +131,8 @@ val _ = emit "word_to_strs_def_typed" "word_to_strs_def";
 val _ = emit "stack_to_strs_def_typed" "stack_to_strs_def";
 val _ = emit "lab_to_strs_def_typed" "lab_to_strs_def";
 
+val _ = emitIn "MEM_sExp_size_typed" "displayLang" "MEM_sExp_size";
+
+val _ = emitIn "sExp_size_def_typed" "displayLang" "sExp_size_def";
+
 val _ = OS.Process.exit OS.Process.success;

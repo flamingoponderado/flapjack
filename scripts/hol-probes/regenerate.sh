@@ -13684,6 +13684,7 @@ run_probe preslang_basics_typed_probeScript.sml preslang_basics_typed_probe.out 
   word_to_strs_def_typed \
   stack_to_strs_def_typed \
   lab_to_strs_def_typed \
+  MEM_sExp_size_typed sExp_size_def_typed \
   "$cake_dir/compiler/backend/presLangScript.sml" \
   "$cake_dir/compiler/backend"
 

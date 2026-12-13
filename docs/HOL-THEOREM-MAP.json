@@ -192044,5 +192044,13 @@
   "lean_name": "topLevelDecs_ok",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with TopLevelDecs_OK_typed: valid_ptree cmlG (pt : (token, MMLnonT, locs) parsetree) /\\ MAP TK toks = ptree_fringe pt ==> (ptree_head pt = NN nTopLevelDecs ==> exists (ts : dec list). ptree_TopLevelDecs pt = SOME ts) /\\ (ptree_head pt = NN nNonETopLevelDecs ==> exists (ts : dec list). ptree_NonETopLevelDecs pt = SOME ts). Lean keeps HOL's conjunction premise as the single hypothesis (AGENTS.md B1), reproduces the two conjuncts in HOL's order and keeps the binder order pt then toks. ptree_TopLevelDecs/ptree_NonETopLevelDecs are ptreeTopLevelDecsHOL/ptreeNonETopLevelDecsHOL. NN is NT (mkNT n), rendered .nt (.inl n); MAP TK is toks.map .tok; ptree_fringe is the reviewed treeFringe; valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG (pre-existing carrier caveat); the capture's locs is Misc.Location.Locs, so the Lean statement is at Mlptree. The proof is HOL's grammarTheory.ptree_ind as ParseTree.rec with a list motive over the joint statement TopStmt, one chain lemma per production of the two readers; the expression production wraps the expression in HOL's `it` variable declaration (.dlet l (.pvar (ofString \"it\")) e), and the declaration production uses Decl_OK's nDecl conjunct. Q27 proof length: about 380 Lean lines against HOL's 20-line script (roughly 19x), disclosed beside the declaration."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/displayLangScript.sml",
+  "hol_name": "MEM_sExp_size",
+  "lean_path": "Flapjack/Display.lean",
+  "lean_name": "memSExpSize",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with MEM_sExp_size_typed: \u2200(es : sExp list) (a : sExp). MEM a es \u21d2 sExp_size a < sExp1_size es. Lean keeps HOL's single MEM premise as the single hypothesis (AGENTS.md B1) and the binder order es then a. sExp is the reviewed DisplayExpr rendering (item/string/tuple/list, with Option DisplayTrace for the `tra option` field); sExp_size/sExp1_size are the untagged mutual displayExprSize/displayExprListSize pair, rendering HOL's generated datatype sizes clause for clause (one per constructor plus the payload sizes; mlstring_size as the payload's UTF-8 byte size; option_size tra_size over the rendered trace; sExp1_size [] = 0 and the cons clause), checked against sExp_size_def_typed. MEM is List membership. Q27 proof length: about 8 Lean lines against HOL's 2-line script (roughly 4x), disclosed beside the declaration."
  }
 ]

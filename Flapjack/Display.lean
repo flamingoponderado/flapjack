@@ -7,6 +7,7 @@ public import Flapjack.Pancake.LoopLang
 public import Flapjack.NumSet
 public import Flapjack.Compiler.Backend.PresLang.Hex
 public import Flapjack.Misc.AppList
+public import Flapjack.Misc.GeneratedSize
 
 @[expose] public section
 
@@ -37,6 +38,49 @@ inductive DisplayExpr where
   | tuple (children : List DisplayExpr)
   | list (children : List DisplayExpr)
   deriving Repr
+
+/-- HOL `trace_size` (the generated size of `backend_common$trace`): one per
+    constructor plus the payload sizes, with `num_size` the identity. -/
+def displayTraceSize : DisplayTrace → Nat
+  | .cons tra number => 1 + (displayTraceSize tra + number)
+  | .union left right => 1 + (displayTraceSize left + displayTraceSize right)
+  | .sourceLoc sr scc er ec => 1 + (sr + scc + er + ec)
+  | .none => 1
+
+/- HOL `sExp_size`/`sExp1_size` (the generated datatype sizes of
+    `displayLang$sExp`): one per constructor plus the payload sizes, where
+    `mlstring_size` is the byte length of the payload (the rendered `String`'s
+    UTF-8 byte size) and `option_size tra_size` sizes the trace payload.
+    `displayExprListSize` is the `sExp1_size` half of the same HOL definition. -/
+mutual
+/-- HOL `sExp_size`. -/
+def displayExprSize : DisplayExpr → Nat
+  | .item tra name children =>
+      1 + (optionSizeHOL displayTraceSize tra + (name.utf8ByteSize +
+        displayExprListSize children))
+  | .string value => 1 + value.utf8ByteSize
+  | .tuple children => 1 + displayExprListSize children
+  | .list children => 1 + displayExprListSize children
+def displayExprListSize : List DisplayExpr → Nat
+  | [] => 0
+  | child :: rest => 1 + (displayExprSize child + displayExprListSize rest)
+end
+
+/-- Exact port of HOL `MEM_sExp_size`: a member of an `sExp` list is strictly
+    smaller than the list. HOL's two-line induction collapses under `fs`/`rw`;
+    the Lean proof is about 4x that length because the constructor cases are
+    explicit here, which is the documented Q27 relaxation. -/
+@[hol "cakeml/compiler/backend/displayLangScript.sml" "MEM_sExp_size"]
+theorem memSExpSize (es : List DisplayExpr) (a : DisplayExpr) (h : a ∈ es) :
+    displayExprSize a < displayExprListSize es := by
+  induction es with
+  | nil => simp at h
+  | cons b bs ih =>
+      simp only [displayExprListSize]
+      rcases List.mem_cons.mp h with rfl | hmem
+      · omega
+      · have := ih hmem
+        omega
 
 /-- Every `String` payload in a display tree is byte-rangeable.  This is the
 tree-level counterpart of `NameRanged` (`Flapjack/Pancake/PanLang/Prog.lean:25`),
