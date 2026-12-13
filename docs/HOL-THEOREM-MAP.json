@@ -191539,5 +191539,40 @@
   "lean_name": "pegEvalChoicelNil",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with the typed pegSoundScript statement: HOL's `peg_eval G (i0, choicel []) x <=> x = Failure (sloc i0) G.notFAIL` is stated over the grammar `G`, the input `i0` and the result `x`; Lean renders `choicel` as the already-tagged `choicelCml` (cmlPEGScript.sml:81, empty choice is `not (empty []) []`), `peg_eval` as the tagged `PegEval` inductive, `Failure` as `PegResult.failure`, `sloc` as the tagged `sloc` and `G.notFAIL` as the `Peg.notFail` field. The four HOL type variables are explicit Lean binders. The proof follows HOL's two-step `simp[choicel_def, Once peg_eval_cases]`: the only failure rule for `.not` is `notFailure` (giving `sloc i0`/`notFail`), and the `notSuccess` branch is impossible because `empty` always succeeds. No qualifier is needed: every carrier is the same inductive/list type."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml",
+  "hol_name": "find_code_SUBMAP",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/EvaluateCodeSubmap.lean",
+  "lean_name": "findCode_submap",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": [
+   "code1"
+  ],
+  "reviewer": "Compared HOL find_code_SUBMAP (closPropsScript.sml:3323) with the Lean statement: same two premises (successful lookup of a code entry at the given location with matching arity, and code1 a submap of code2) and the same conclusion (the lookup succeeds with the same pair in code2). The code map is the reviewed HolFiniteMapExact carrier; the parameter witness for the source code map is the checked same-module roundtrip. Submap is the reviewed lookup characterization of HOL SUBMAP."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml",
+  "hol_name": "find_code_SUBMAP_rel",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/EvaluateCodeSubmap.lean",
+  "lean_name": "findCode_codeExtension",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": [
+   "refs",
+   "code"
+  ],
+  "reviewer": "Compared HOL find_code_SUBMAP_rel (closPropsScript.sml:3331) with the Lean statement: a successful find_code in the source state's code map together with SUBMAP_rel s1 s2 implies the same successful lookup in s2's code map. The Lean rendering uses the reviewed CodeExtension for SUBMAP_rel and the canonical finite-map state carrier with the checked state roundtrip witness."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml",
+  "hol_name": "SUBMAP_rel_EX",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/EvaluateCodeSubmap.lean",
+  "lean_name": "codeExtension_exists_code",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": [
+   "refs",
+   "code"
+  ],
+  "reviewer": "Compared HOL SUBMAP_rel_EX (closPropsScript.sml:3346) with the Lean statement: SUBMAP_rel z1 z2 yields some code map such that z2 is z1 with that code and z1.code is a submap of it. HOL obtains it by cases on z2; the Lean proof projects the state equality and the submap conjunct of the reviewed CodeExtension, so the same witness and the same two conjuncts are asserted. Canonical finite-map state carrier with the checked roundtrip witness."
  }
 ]
