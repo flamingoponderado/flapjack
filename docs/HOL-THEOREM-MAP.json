@@ -192265,5 +192265,93 @@
   "lean_name": "compileIncAllSource",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against bvl_to_bvi_source_probe.out bvl_to_bvi_compile_inc_all_typed: HOL bvl_to_bvi_compile_inc_all_def (bvl_to_bviScript.sml:586) threads the configuration through bvl_inline$compile_inc (inline_size_limit, split_main_at_seq, exp_cut, inlines), bvl_to_bvi$compile_inc (next_name1), bvi_tailrec$compile_prog (do_tailrec, next_name2), bvi_tmc$compile_prog (do_tmc, next_name3) and bvi_inline$compile_inc (bvi_inlines), returning (c, p). Lean keeps the two binders c and p in the capture's order, the same five let-steps and the same final pair; the configuration is the reviewed Config structure (Spt inline trees kept literal), and the five passes are the tagged compileInc, compileIncSource, compileProgSource (tailrec), compileProgSource (tmc) and compileIncSource (bvi_inline)."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "num_tree",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "NumTree",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared num_tree_typed: Tree :num -> num_tree list -> num_tree. Lean NumTree has the single constructor tree (value : Nat) (children : List NumTree); same arity, same recursive argument, only the constructor casing differs."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "num_tree_enc'_def",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "numTreeEnc'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared num_tree_enc_prime_def_typed: num_tree_enc' [] = List [] AND forall xs ts k. num_tree_enc' (Tree k xs::ts) = Append (Append (List [k; LENGTH xs]) (num_tree_enc' xs)) (num_tree_enc' ts). Lean numTreeEnc' has the same two clauses over List NumTree -> AppList Nat; HOL's conjunction of equations is Lean's pattern-match definition, and HOL's LENGTH xs is xs.length."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "dec_ok_fix_res",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "decOk_fixRes",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared dec_ok_fix_res_typed: dec_ok (d :num list -> \u03b1 # num list) implies forall ns. fix_res ns (d ns) = d ns. Lean decOk_fixRes takes dec : List Nat -> \u03b1 x List Nat with the decOk dec premise as one hypothesis binder and concludes fixRes ns (dec ns) = dec ns; same generic value type \u03b1, same list element type Nat, same conditional fixpoint. The signature sweep's C flag here is a false positive: HOL's free variable d is rendered as the explicit binder dec, whose name merely occurs as a substring of dec_ok in the capture text, and the explicit binder ns follows it in both statements; there is no auto-bound variable and no inner universal in the Lean statement."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "num_tree_dec'_def",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "numTreeDec'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared num_tree_dec_prime_def_typed: forall ns c. num_tree_dec' c ns = if c = 0 then ([],ns) else case ns of [] => ([],ns) | [t] => ([],ns) | t::v2::v3 => let (ts1,ns1) = num_tree_dec' v2 v3; (ts2,ns2) = num_tree_dec' (c-1) ns1 in (Tree t ts1::ts2,ns2). The capture is HOL's [allow_rebind] equation, which has already rewritten the two fix_res calls away using dec_ok_fix_res; the Lean definition follows the raw source (num_tree_enc_decScript.sml:38-51) and keeps them. Lean's four clauses 0/[]/[t]/t::l::ns match HOL's if/case, with ([], []) and ([], [t]) being HOL's ([],ns) at ns = [] and ns = [t]; termination is by ns.length, as HOL's WF_REL_TAC measure (LENGTH o SND)."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "dec_ok_num_tree_dec'",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "decOk_numTreeDec'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared dec_ok_num_tree_dec_prime_typed: forall l :num. dec_ok (num_tree_dec' l). Lean decOk_numTreeDec' takes (l : Nat) and states decOk (numTreeDec' l); same quantifier, same carrier and conclusion."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "num_tree_enc_def",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "numTreeEnc",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared num_tree_enc_def_typed: forall t :num_tree. num_tree_enc t = num_tree_enc' [t]. Lean numTreeEnc states the same equation over NumTree -> AppList Nat."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "num_tree_dec_def",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "numTreeDec",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared num_tree_dec_def_typed: forall ns :num list. num_tree_dec ns = case num_tree_dec' 1 ns of ([],ns) => (Tree 0 [],ns) | (t::ts,ns) => (t,ns). Lean numTreeDec has the same match on numTreeDec' 1 ns with the same two branches and the same default Tree 0 []."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "dec_ok_num_tree_dec",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "decOk_numTreeDec",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared dec_ok_num_tree_dec_typed: dec_ok num_tree_dec. Lean decOk_numTreeDec states decOk numTreeDec; same single premise-free conclusion."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "num_tree_enc_dec_ok",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "numTreeEncDecOk",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared num_tree_enc_dec_ok_typed: enc_dec_ok num_tree_enc num_tree_dec. Lean numTreeEncDecOk states encDecOk numTreeEnc numTreeDec; same pair of carriers, same reviewed enc_dec_ok rendering."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "imp_enc_dec_ok",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "encDecOk_compNumTree",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared imp_enc_dec_ok_typed: forall e d. (forall x. d (e x) = x) implies enc_dec_ok (num_tree_enc o e) ((d ## I) o num_tree_dec), with e : \u03b1 -> num_tree and d : num_tree -> \u03b1. Lean encDecOk_compNumTree binds the same type variable \u03b1, the same e and d, the same inverse premise as one hypothesis binder, and the same conclusion with num_tree_enc o e rendered as fun x => numTreeEnc (e x) and (d ## I) o num_tree_dec as fun i => Prod.map d id (numTreeDec i)."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "nth_def",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "numTreeNth",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared nth_def_typed: (forall n. nth n [] = Tree 0 []) AND forall n x xs. nth n (x::xs) = if n = 0 then x else nth (n-1) xs. Lean numTreeNth has the same three clauses (the second/third being HOL's if-then-else split on n = 0), defaulting to tree 0 [] on the empty forest."
  }
 ]
