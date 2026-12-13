@@ -13872,6 +13872,7 @@ run_probe cml_ptree_conversion_props_typed_probeScript.sml cml_ptree_conversion_
   UQTyOp_OK_typed TyOp_OK_typed TyvarN_OK_typed TyVarList_OK_typed \
   TypeName_OK_typed Type_OK0_typed V_OK_typed FQV_OK_typed \
   UQConstructorName_OK_typed ConstructorName_OK_typed Ops_OK0_typed OpID_OK_typed \
+  Eseq_encode_OK_typed Eliteral_OK_typed StructName_OK_typed \
   "$cake_dir/semantics/proofs/cmlPtreeConversionPropsScript.sml" \
   "$cake_dir/semantics/proofs"
 

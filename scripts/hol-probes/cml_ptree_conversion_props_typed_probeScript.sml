@@ -41,3 +41,6 @@ val _ = emitIn "UQConstructorName_OK_typed" "cmlPtreeConversionProps" "UQConstru
 val _ = emitIn "ConstructorName_OK_typed" "cmlPtreeConversionProps" "ConstructorName_OK";
 val _ = emitIn "Ops_OK0_typed" "cmlPtreeConversionProps" "Ops_OK0";
 val _ = emitIn "OpID_OK_typed" "cmlPtreeConversionProps" "OpID_OK";
+val _ = emitIn "Eseq_encode_OK_typed" "cmlPtreeConversionProps" "Eseq_encode_OK";
+val _ = emitIn "Eliteral_OK_typed" "cmlPtreeConversionProps" "Eliteral_OK";
+val _ = emitIn "StructName_OK_typed" "cmlPtreeConversionProps" "StructName_OK";

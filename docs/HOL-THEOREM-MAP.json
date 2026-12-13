@@ -191844,5 +191844,29 @@
   "lean_name": "ops_ok0",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with Ops_OK0_typed: (N : MMLnonT) in {nMultOps; nAddOps; nListOps; nRelOps; nCompOps} /\\ valid_ptree cmlG (pt : (token, MMLnonT, alpha) parsetree) /\\ MAP TK toks = ptree_fringe pt /\\ ptree_head pt = NN N ==> exists (opv : (beta, mlstring) id). (ptree_Op pt : (beta, mlstring) id option) = SOME opv, with beta the free module type of HOL's id and alpha the free location type. Lean keeps the four-part HOL conjunction as the single hypothesis and keeps HOL's binder order; HOL's finite set literal is rendered as the corresponding list membership (the five-way disjunction is identical), and HOL's id is the Lean Ident. ptree_Op is ptreeOpHOL, generic in the module type alpha and the location loc. All ten productions of the five nonterminals are single-atom, so the proof is the leaf/node split with a length-1 child. The div branch needs `split` on the residual `ofString \"div\" = ofString \"mod\"` check; the symbol branches use singleSymPHOL with the grammar's own spelling, and evalSymbol .validAdd is validAddSymAlt while ptree_Op uses validAddSym, bridged by the private validAddSymAlt_eq. HOL's NN is NT (mkNT n), rendered .nt (.inl n); MAP TK is toks.map .tok; ptree_fringe is the reviewed treeFringe; valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG (pre-existing carrier caveat)."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "Eseq_encode_OK",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "eseq_encode_ok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with Eseq_encode_OK_typed: forall l : exp list, l /= [] ==> exists e : exp. Eseq_encode l = SOME e. Eseq_encode is eseqEncode. The proof is the list induction HOL uses: the empty list is excluded by the premise, the singleton is its own encoding, and a longer list maps the recursive encoding of the tail into a Let. HOL's NN is NT (mkNT n), rendered .nt (.inl n); MAP TK is toks.map .tok; ptree_fringe is the reviewed treeFringe; valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG (pre-existing carrier caveat)."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "Eliteral_OK",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "eliteral_ok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with Eliteral_OK_typed: valid_ptree cmlG pt /\\ MAP TK toks = ptree_fringe pt /\\ ptree_head pt = NN nEliteral ==> exists t : exp. ptree_Eliteral pt = SOME t, generic in the location type alpha. Lean keeps HOL's three-part conjunction as the single hypothesis in HOL's order (validity, fringe, head). ptree_Eliteral is ptreeEliteralHOL, HOL's exp is AstHOL.Exp. All five productions are single-atom checks (isInt, isChar, isString, isWord, isFfi), so the proof is the leaf/node split with a length-1 child whose token the check fixes; the reader's destIntT/destCharT/destStringT/destWordT/destFFIT chain then returns the literal. HOL's NN is NT (mkNT n), rendered .nt (.inl n); MAP TK is toks.map .tok; ptree_fringe is the reviewed treeFringe; valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG (pre-existing carrier caveat)."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "StructName_OK",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "structName_ok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with StructName_OK_typed: valid_ptree cmlG pt /\\ ptree_head pt = NN nStructName /\\ MAP TK toks = ptree_fringe pt ==> exists sl : mlstring. ptree_StructName pt = SOME sl, generic in the location type alpha. Lean keeps HOL's three-part conjunction as the single hypothesis in HOL's order (validity, head, fringe). ptree_StructName is ptreeStructNameHOL; the single production [[check (alpha nonempty)]] gives one child whose AlphaT token destAlphaT reads back. HOL's NN is NT (mkNT n), rendered .nt (.inl n); MAP TK is toks.map .tok; ptree_fringe is the reviewed treeFringe; valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG (pre-existing carrier caveat)."
  }
 ]
