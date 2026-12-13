@@ -184338,6 +184338,22 @@
   "reviewer": "Compared the source with the port: HOL states !n ct tenv l ty. l = Conv (SOME (ExnStamp s)) ls /\\ ctMap_ok ct /\\ type_v n ct tenv l ty ==> ty = Tapp [] Texn_num, with s and ls free. Lean keeps the binder order n, ct, tenv, l, ty, then binds s and ls, keeps the equality, renders ct_map_ok as ctMapOk and Tapp [] Texn_num as .app [] TexnNum. The proof cases on the TypeV derivation (only the constructor rule matches a Conv value), uses ctMapOk's exception conjunct to get params = [] and id = TexnNum, and closes args = [] through the arity equation, mirroring the HOL fs/EVAL_TAC script."
  },
  {
+  "hol_path": "cakeml/compiler/repl/repl_typesScript.sml",
+  "hol_name": "type_d_tids_disjoint",
+  "lean_path": "Flapjack/Compiler/Repl/ReplTypes.lean",
+  "lean_name": "typeDTidsDisjoint",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared with type_d_tids_disjoint_typed (scripts/hol-probes/repl_types_typed_probe.out): (\u2200 (b : bool) (tenv : type_env) (d : dec) (tids : num -> bool) (tenv' : type_env). type_d b tenv d tids tenv' \u21d2 DISJOINT tids (set (Tlist_num::Tbool_num::prim_type_nums))) \u2227 (\u2200 (b : bool) (tenv : type_env) (ds : dec list) (tids : num -> bool) (tenv' : type_env). type_ds b tenv ds tids tenv' \u21d2 DISJOINT tids (set (Tlist_num::Tbool_num::prim_type_nums))). Lean keeps the binder order b, tenv, d, tids, tenv' in both conjuncts and the same conjunction of the two \u2200-statements; HOL's DISJOINT tids (set (...)) is the reviewed disjointTypeIds predicate over TypeIds (\u2200 id, tids id \u2192 (id \u2208 ...) \u2192 False), the same rendering the TypeD/TypeDs constructors use for their disjointness premises, and set (Tlist_num::Tbool_num::prim_type_nums) is the predicate fun id => id \u2208 TlistNum :: TboolNum :: primTypeNums. No premise or side condition is added. The HOL proof's ho_match_mp_tac type_d_ind is Lean's TypeD.rec with one motive per family and one minor premise per constructor (ten cases, as in type_d_weakening); each case is a one-line disjointness check. Q27: 69 Lean lines against HOL's 10 (~7x; proof 48 vs 2), disclosed here, beside the declaration and in the progress file. Sweep flag A here is a documented false positive: the capture's top-level \u2227 is the conclusion's two-conjunct conjunction, not a premise, so there is no dropped premise."
+ },
+ {
+  "hol_path": "cakeml/compiler/repl/repl_typesScript.sml",
+  "hol_name": "count_id_MORE",
+  "lean_path": "Flapjack/Compiler/Repl/ReplTypes.lean",
+  "lean_name": "countIdMore",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared with count_id_MORE_typed (scripts/hol-probes/repl_types_typed_probe.out): (tids : num -> bool) \u2286 count (id : num) \u2227 id \u2264 (id' : num) \u21d2 tids \u2286 count id'. Lean keeps the free-variable order tids, id, id' and splits HOL's conjunction premise into one hypothesis per conjunct (subset, bound); HOL's count n = {m | m < n} (count_def) is rendered as fun m => m < n and \u2286 as Set.Subset on Set Nat, so the conclusion is tids \u2286 {m | m < id'}. No premise or side condition is added. Q27: 10 Lean lines against HOL's 7 (~1.4x). Sweep flag A is the documented conjunction-split heuristic: HOL's single `A \u2227 B` premise is rendered as the two hypotheses subset and bound, as AGENTS.md mandates."
+ },
+ {
   "hol_path": "cakeml/semantics/proofs/typeSysPropsScript.sml",
   "hol_name": "type_def_to_ctMap_def",
   "lean_path": "Flapjack/TypeSysProps/CtMap.lean",

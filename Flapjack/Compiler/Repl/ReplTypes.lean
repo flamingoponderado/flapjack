@@ -271,4 +271,87 @@ theorem typeV_invert_exn (n : Nat) (ct : CtorTypes) (tenv : StoreTypes)
     have hlen : args.length = 0 := by simpa using arity.symm
     rw [List.eq_nil_of_length_eq_zero hlen]
 
+/-- Original `type_d_tids_disjoint`
+(`cakeml/compiler/repl/repl_typesScript.sml:276`): every `type_d`/`type_ds`
+derivation produces type ids disjoint from the primitive type ids
+`{Tlist_num, Tbool_num} ∪ prim_type_nums`. HOL proves it with
+`ho_match_mp_tac type_d_ind`; Lean recurses over `TypeD`/`TypeDs` with one
+motive per family (the `type_d_weakening` pattern). Each `TypeD` rule either
+produces no ids, carries the `fresh` premise (`datatype`), or unions the ids of
+its sub-derivations, whose induction hypotheses are disjoint from the fixed
+primitive set. HOL's `DISJOINT` is rendered with the reviewed
+`disjointTypeIds` predicate over `TypeIds` (the same rendering the
+`TypeD`/`TypeDs` constructors use for their disjointness premises), and
+`set (Tlist_num::Tbool_num::prim_type_nums)` as the predicate
+`fun id => id ∈ TlistNum :: TboolNum :: primTypeNums`. -/
+@[hol "cakeml/compiler/repl/repl_typesScript.sml" "type_d_tids_disjoint"]
+theorem typeDTidsDisjoint :
+    (∀ (b : Bool) (tenv : TypeEnv) (d : AstHOL.Dec) (tids : TypeIds) (tenv' : TypeEnv),
+        TypeD b tenv d tids tenv' →
+        disjointTypeIds tids (fun id => id ∈ TlistNum :: TboolNum :: primTypeNums)) ∧
+    (∀ (b : Bool) (tenv : TypeEnv) (ds : List AstHOL.Dec) (tids : TypeIds)
+        (tenv' : TypeEnv),
+        TypeDs b tenv ds tids tenv' →
+        disjointTypeIds tids (fun id => id ∈ TlistNum :: TboolNum :: primTypeNums)) := by
+  refine ⟨?_, ?_⟩
+  all_goals
+    intro b tenv d tids tenv' typed
+    let P := fun (env : TypeEnv) (d : AstHOL.Dec) (ids : TypeIds) (env' : TypeEnv)
+      (_ : TypeD b env d ids env') =>
+      disjointTypeIds ids (fun id => id ∈ TlistNum :: TboolNum :: primTypeNums)
+    let Ps := fun (env : TypeEnv) (ds : List AstHOL.Dec) (ids : TypeIds) (env' : TypeEnv)
+      (_ : TypeDs b env ds ids env') =>
+      disjointTypeIds ids (fun id => id ∈ TlistNum :: TboolNum :: primTypeNums)
+    first
+    | refine TypeD.rec (motive_1 := P) (motive_2 := Ps) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ typed
+    | refine TypeDs.rec (motive_1 := P) (motive_2 := Ps) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ typed
+    all_goals dsimp only [P, Ps] at *
+    case refine_1 =>
+      intro _ _ _ _ _ _ _ _ _ _ _ _ id h _
+      exact h
+    case refine_2 =>
+      intro _ _ _ _ _ _ _ _ _ _ id h _
+      exact h
+    case refine_3 =>
+      intro _ _ _ _ _ _ _ id h _
+      exact h
+    case refine_4 =>
+      intro _ _ _ _ _ _ fresh _ _ _
+      exact fresh
+    case refine_5 =>
+      intro _ _ _ _ _ _ _ _ id h _
+      exact h
+    case refine_6 =>
+      intro _ _ _ _ _ _ id h _
+      exact h
+    case refine_7 =>
+      intro _ _ _ _ _ _ ih
+      exact ih
+    case refine_8 =>
+      intro _ _ _ _ _ _ _ _ _ _ ihf ihs id h hc
+      rcases h with h | h
+      · exact ihf id h hc
+      · exact ihs id h hc
+    case refine_9 =>
+      intro _ id h _
+      exact h
+    case refine_10 =>
+      intro _ _ _ _ _ _ _ _ _ _ ihh iht id h hc
+      rcases h with h | h
+      · exact ihh id h hc
+      · exact iht id h hc
+
+/-- Original `count_id_MORE` (`cakeml/compiler/repl/repl_typesScript.sml:820`):
+a set contained in `count id` stays contained in `count id'` when `id ≤ id'`.
+HOL's `count n = {m | m < n}` (`count_def`) is rendered as the predicate
+`fun m => m < n` and `⊆` as `Set.Subset`, so the statement is
+`tids ⊆ {m | m < id} → id ≤ id' → tids ⊆ {m | m < id'}` with the HOL
+conjunction premise split into one hypothesis per conjunct. -/
+@[hol "cakeml/compiler/repl/repl_typesScript.sml" "count_id_MORE"]
+theorem countIdMore (tids : Set Nat) (id id' : Nat)
+    (subset : tids ⊆ (fun m => m < id)) (bound : id ≤ id') :
+    tids ⊆ (fun m => m < id') := by
+  intro m hm
+  exact Nat.lt_of_lt_of_le (subset hm) bound
+
 end Flapjack.Compiler.Repl.ReplTypes
