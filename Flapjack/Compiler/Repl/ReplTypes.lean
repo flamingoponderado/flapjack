@@ -5,6 +5,7 @@ public import Flapjack.PrimTypesHOL.Types
 public import Flapjack.Compiler.Inference.EnvRel
 public import Flapjack.Compiler.Inference.EnvRel.Relation
 public import Flapjack.TypeSoundInvariants.ValueTyping
+public import Flapjack.Pancake.Semantics.PanCommonProps.FiniteMapExact
 
 @[expose] public section
 
@@ -423,5 +424,123 @@ theorem refLookupOk_storeAssign
         rw [Flapjack.SemanticPrimitivesHOL.storeLookup,
           List.getElem?_set_ne (Ne.symm hloc)]
         simpa only [Flapjack.SemanticPrimitivesHOL.storeLookup] using hlookup
+
+/-- Canonical-map witness for the `type_s_store_assign_StrLit` constructor map. -/
+theorem holFmapAsFiniteSupportParamWitness_typeS_storeAssign_strLit_ctMap
+    (ctMap : HolFiniteMapExact Flapjack.SemanticPrimitivesHOL.Stamp
+        (List Flapjack.Basis.Pure.MlString.MlString × List SemanticT × TypeIdent)) :
+    Flapjack.holFiniteMapofBroad (Flapjack.holFiniteMaptoBroadlookup ctMap)
+      ctMap.finiteSupport = ctMap := by
+  cases ctMap
+  rfl
+
+/-- Canonical-map witness for the `type_s_store_assign_StrLit` store typing. -/
+theorem holFmapAsFiniteSupportParamWitness_typeS_storeAssign_strLit_tenvS
+    (tenvS : HolFiniteMapExact Nat StoreT) :
+    Flapjack.holFiniteMapofBroad (Flapjack.holFiniteMaptoBroadlookup tenvS)
+      tenvS.finiteSupport = tenvS := by
+  cases tenvS
+  rfl
+
+/-- Original `type_s_store_assign_StrLit`
+(`cakeml/compiler/repl/repl_typesScript.sml:357`): assigning a string-literal
+reference at a location recorded as a `Str` reference preserves the store
+typing. HOL's conjunction premise is split into one hypothesis per conjunct;
+`type_s` is the tagged `typeS`, `store_assign` the tagged `storeAssign`, and
+`ref_lookup_ok` the tagged `refLookupOk` (with `EVERY` as the pointwise
+membership form). -/
+@[hol "cakeml/compiler/repl/repl_typesScript.sml" "type_s_store_assign_StrLit"
+  (fmap_as_finite_support_parameters := [ctMap, tenvS])]
+theorem typeS_storeAssign_strLit
+    (ctMap : HolFiniteMapExact Flapjack.SemanticPrimitivesHOL.Stamp
+        (List Flapjack.Basis.Pure.MlString.MlString × List SemanticT × TypeIdent))
+    (st : Flapjack.SemanticPrimitivesHOL.Store Flapjack.SemanticPrimitivesHOL.Value)
+    (tenvS : HolFiniteMapExact Nat StoreT)
+    (rs : List (Ident Flapjack.Basis.Pure.MlString.MlString
+        Flapjack.Basis.Pure.MlString.MlString × SimpleType × Nat))
+    (n : Ident Flapjack.Basis.Pure.MlString.MlString
+        Flapjack.Basis.Pure.MlString.MlString)
+    (loc : Nat) (t : Flapjack.Basis.Pure.MlString.MlString)
+    (newSt : Flapjack.SemanticPrimitivesHOL.Store Flapjack.SemanticPrimitivesHOL.Value)
+    (ts : typeS ctMap st tenvS)
+    (every : ∀ e ∈ rs, refLookupOk st e)
+    (mem : (n, .str, loc) ∈ rs)
+    (assign : Flapjack.SemanticPrimitivesHOL.storeAssign loc
+        (.refv (.litv (.strLit t))) st = some newSt) :
+    typeS ctMap newSt tenvS := by
+  simp only [Flapjack.SemanticPrimitivesHOL.storeAssign] at assign
+  cases hget : st[loc]? with
+  | none => simp [hget] at assign
+  | some old =>
+    cases hsame : Flapjack.SemanticPrimitivesHOL.storeValueSameType old
+        (.refv (.litv (.strLit t))) with
+    | false => simp [hget, hsame] at assign
+    | true =>
+      have hset : st.set loc (.refv (.litv (.strLit t))) = newSt := by
+        simpa [hget, hsame] using assign
+      have hbound : loc < st.length := (List.getElem?_eq_some_iff.mp hget).1
+      obtain ⟨v₀, hv₀, -, hs₀, -⟩ := every (n, .str, loc) mem
+      obtain ⟨t₀, ht₀⟩ := hs₀ rfl
+      have hlk : Flapjack.SemanticPrimitivesHOL.storeLookup loc st = some old := by
+        rw [Flapjack.SemanticPrimitivesHOL.storeLookup]
+        exact hget
+      rw [hlk] at hv₀
+      have holdEq : old = .refv (.litv (.strLit t₀)) := by
+        rw [ht₀] at hv₀
+        simpa using hv₀
+      have hex : ∀ l,
+          (∃ v, Flapjack.SemanticPrimitivesHOL.storeLookup l newSt = some v) ↔
+            l < st.length := by
+        intro l
+        rw [← hset, Flapjack.SemanticPrimitivesHOL.storeLookup]
+        constructor
+        · rintro ⟨v, hv⟩
+          simpa [List.length_set] using (List.getElem?_eq_some_iff.mp hv).1
+        · intro h
+          exact ⟨_, List.getElem?_eq_some_iff.mpr
+            ⟨by simpa [List.length_set] using h, rfl⟩⟩
+      have hexSt : ∀ l,
+          (∃ v, Flapjack.SemanticPrimitivesHOL.storeLookup l st = some v) ↔
+            l < st.length := by
+        intro l
+        rw [Flapjack.SemanticPrimitivesHOL.storeLookup]
+        constructor
+        · rintro ⟨v, hv⟩
+          exact (List.getElem?_eq_some_iff.mp hv).1
+        · intro h
+          exact ⟨_, List.getElem?_eq_some_iff.mpr ⟨h, rfl⟩⟩
+      intro l
+      constructor
+      · constructor
+        · intro ⟨t', ht'⟩
+          exact (hex l).mpr ((hexSt l).mp ((ts l).1.mp ⟨t', ht'⟩))
+        · intro hv
+          exact (ts l).1.mpr ((hexSt l).mpr ((hex l).mp hv))
+      · intro t' v' hpair
+        obtain ⟨ht', hv'⟩ := hpair
+        by_cases hloc : l = loc
+        · rw [hloc] at ht' hv'
+          rw [← hset, Flapjack.SemanticPrimitivesHOL.storeLookup,
+            List.getElem?_set_self hbound] at hv'
+          have hvEq : v' = .refv (.litv (.strLit t)) := by
+            simpa using hv'.symm
+          rw [hvEq]
+          have hsvOld := (ts loc).2 t' old ⟨ht', hlk⟩
+          rw [holdEq] at hsvOld
+          cases t' with
+          | refT t'' =>
+            simp only [typeSv] at hsvOld ⊢
+            have hstr := typeV_invert_strlit 0 ctMap tenvS
+              (.litv (.strLit t₀)) t'' t₀ rfl hsvOld
+            subst hstr
+            exact .stringLit 0 ctMap tenvS t
+          | w8arrayT => simp only [typeSv] at hsvOld
+          | varrayT t'' => simp only [typeSv] at hsvOld
+        · have hsetNe : (st.set loc (.refv (.litv (.strLit t))))[l]? = st[l]? :=
+            List.getElem?_set_ne (Ne.symm hloc)
+          rw [← hset, Flapjack.SemanticPrimitivesHOL.storeLookup, hsetNe] at hv'
+          exact (ts l).2 t' v' ⟨ht', by
+            rw [Flapjack.SemanticPrimitivesHOL.storeLookup]
+            exact hv'⟩
 
 end Flapjack.Compiler.Repl.ReplTypes
