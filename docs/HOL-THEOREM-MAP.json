@@ -192144,7 +192144,8 @@
   "lean_path": "Flapjack/Compiler/Backend/Semantics/DataProps/Ticks.lean",
   "lean_name": "evaluate_mkTicksHOL",
   "statement_status": "reviewed_exact",
-  "reviewer": "Compared evaluate_mk_ticks_typed: binders p, s, n; the timeout branch clears clock, locals, stack and locals_size exactly as Lean does; the else branch evaluates p on FUNPOW dec_clock n s, rendered as Nat.iterate decClock n s. Source: the HOL proof unfolds evaluate_mk_ticks_def and rewrites with funpow_dec_clock_clock; the Lean proof is that same rewrite. The subtraction-form evaluate_mkTicks in the same module keeps its separate statement for the BviToData call-correctness chain."
+  "reviewer": "Compared evaluate_mk_ticks_typed: binders p, s, n; the timeout branch clears clock, locals, stack and locals_size exactly as Lean does; the else branch evaluates p on FUNPOW dec_clock n s, rendered as Nat.iterate decClock n s. Source: the HOL proof unfolds evaluate_mk_ticks_def and rewrites with funpow_dec_clock_clock; the Lean proof is that same rewrite. The subtraction-form evaluate_mkTicks in the same module keeps its separate statement for the BviToData call-correctness chain. Inherits reals_as_rational_cuts: its statement names DataSem.evaluate, whose definition reaches Flapjack.fpSemFpBopComp through doApp/applyNonFfi/doWordApp, and fpSemFpBopComp is tagged (reals_as_rational_cuts) under SOUNDNESS item 8; the marker records that inherited assumption only.",
+  "inherits_reals_as_rational_cuts": true
  },
  {
   "hol_path": "cakeml/semantics/proofs/gramPropsScript.sml",
@@ -192353,5 +192354,365 @@
   "lean_name": "numTreeNth",
   "statement_status": "reviewed_exact",
   "reviewer": "Compared nth_def_typed: (forall n. nth n [] = Tree 0 []) AND forall n x xs. nth n (x::xs) = if n = 0 then x else nth (n-1) xs. Lean numTreeNth has the same three clauses (the second/third being HOL's if-then-else split on n = 0), defaulting to tree 0 [] on the empty forest."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "num_tree_size_def",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "numTreeSize",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared num_tree_size_def_typed: the first conjunct is forall a0 a1. num_tree_size (Tree a0 a1) = 1 + (a0 + num_tree1_size a1). Lean numTreeSize reproduces that clause over NumTree, with payload a0 and forest size numTree1Size a1. HOL generates both size functions in one definition; the forest equation is the second Lean row for this HOL name."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "num_tree_size_def",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "numTree1Size",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared num_tree_size_def_typed: the second and third conjuncts are num_tree1_size [] = 0 and forall a0 a1. num_tree1_size (a0::a1) = 1 + (num_tree_size a0 + num_tree1_size a1). Lean numTree1Size reproduces both clauses; the two functions are one mutual block because HOL generates them together."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "num_tree1_size_eq",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "numTree1Size_eq",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared num_tree1_size_eq_typed: forall l. num_tree1_size l = list_size num_tree_size l. Lean numTree1Size_eq keeps the same quantifier and equation, rendering HOL's generated list_size as the reviewed listSizeHOL."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "num_tree_size_nth",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "numTreeSize_nth",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared num_tree_size_nth_typed: forall xs i. num_tree_size (nth i xs) <= list_size num_tree_size xs + 1. Lean numTreeSize_nth keeps the same binders and bound, with nth rendered as numTreeNth and list_size as listSizeHOL."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "num_tree_size_nth_nth",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "numTreeSize_nth_nth",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared num_tree_size_nth_nth_typed: forall xs i j. num_tree_size (nth i (list_dec' I (nth j xs))) <= list_size num_tree_size xs + 1. Lean numTreeSize_nth_nth keeps the same binders and bound, rendering list_dec' I as listDecTree id and nth as numTreeNth."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "num_enc'_def",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "numEnc'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared num_enc_prime_def_typed: forall n. num_enc' n = Tree n []. Lean numEnc' states the same equation."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "num_dec'_def",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "numDec'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared num_dec_prime_def_typed: forall n xs. num_dec' (Tree n xs) = n. Lean numDec' matches the single clause and discards the children."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "num_dec_enc'",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "numDec'_numEnc'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared num_dec_enc_typed: num_dec' (num_enc' n) = n. Lean numDec'_numEnc' states the same equation."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "int_enc'_def",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "intEnc'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared int_enc_prime_def_typed: forall n :int. int_enc' n = if n < 0 then Tree (Num (0 - n)) [Tree 0 []] else Tree (Num n) []. Lean intEnc' keeps the same conditional and both branches, rendering HOL's Num on the nonnegative value as Int.toNat."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "int_dec'_def",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "intDec'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared int_dec_prime_def_typed: int_dec' (Tree n []) = &n AND int_dec' (Tree n _) = -(&n). Lean intDec' has the same two ordered clauses (first match wins, so a childless node is nonnegative), with &n rendered as Int.ofNat n."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "int_dec_enc'",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "intDec'_intEnc'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared int_dec_enc_typed: int_dec' (int_enc' n) = n. Lean intDec'_intEnc' proves the same equation by the sign split; HOL closes it with intLib.COOPER_TAC."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "bool_enc'_def",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "boolEnc'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared bool_enc_prime_def_typed: bool_enc' F = Tree 0 [] AND bool_enc' T = Tree 1 []. Lean boolEnc' matches both clauses over Bool."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "bool_dec'_def",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "boolDec'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared bool_dec_prime_def_typed: forall n xs. bool_dec' (Tree n xs) iff n = 1. Lean boolDec' matches the clause and returns Bool; HOL prints its Bool-valued equality as the iff sign and Lean writes decide (n = 1)."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "bool_dec_enc'",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "boolDec'_boolEnc'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared bool_dec_enc_typed: bool_dec' (bool_enc' b) iff b. Lean boolDec'_boolEnc' states the same Bool equality (HOL prints the iff sign) and proves it by case analysis on b."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "chr_enc'_def",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "chrEnc'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared chr_enc_prime_def_typed: forall c. chr_enc' c = Tree (ORD c) []. Lean chrEnc' matches, rendering ORD c as c.toNat on HolChar = BitVec 8."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "chr_dec'_def",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "chrDec'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared chr_dec_prime_def_typed: forall n xs. chr_dec' (Tree n xs) = if n < 256 then CHR n else CHR 32. Lean chrDec' matches, rendering CHR n as BitVec.ofNat 8 n."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "chr_enc'_thm",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "chrDec'_chrEnc'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared chr_enc_prime_thm_typed: chr_dec' (chr_enc' c) = c. Lean chrDec'_chrEnc' proves the same equation using the reviewed ORD_BOUND and CHR_ORD renderings (holOrd_bound, holChr_ord)."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "list_enc'_def",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "listEncTree",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared list_enc_prime_def_typed: forall f xs. list_enc' f xs = Tree 0 (MAP f xs). Lean listEncTree matches, with MAP rendered as List.map."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "list_dec'_def",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "listDecTree",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared list_dec_prime_def_typed: forall f v0 xs. list_dec' f (Tree v0 xs) = MAP f xs. Lean listDecTree matches."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "list_enc'_mem",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "listDecTree_listEncTree_mem",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared list_enc_prime_mem_typed: (forall x. MEM x xs implies g (f x) = x) implies list_dec' g (list_enc' f xs) = xs. Lean listDecTree_listEncTree_mem keeps the MEM premise as one hypothesis binder, the capture's free-variable order xs, g, f, and the same conclusion."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "list_enc'_thm",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "listDecTree_listEncTree",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared list_enc_prime_thm_typed: (forall x. g (f x) = x) implies list_dec' g (list_enc' f xs) = xs. Lean listDecTree_listEncTree states the same implication, derived from the MEM form."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "list_enc'_cong",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "listEncTree_cong",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared list_enc_prime_cong_typed: forall l1 l2 f f'. l1 = l2 AND (forall x. MEM x l2 implies f x = f' x) implies list_enc' f l1 = list_enc' f' l2. Lean listEncTree_cong keeps the conjunction as one hypothesis binder and the binders l1, l2, f, f'."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "list_dec'_cong",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "listDecTree_cong",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared list_dec_prime_cong_typed: forall l1 l2 f f'. l1 = l2 AND (forall x. MEM x (list_dec' I l2) implies f x = f' x) implies list_dec' f l1 = list_dec' f' l2. Lean listDecTree_cong keeps the same binders and premise, rendering list_dec' I as listDecTree id."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "list_chr_dec'_def",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "listChrDec",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared list_chr_dec_prime_def_typed: list_chr_dec' [] = \"\" AND forall x xs. list_chr_dec' (x::xs) = STRING (chr_dec' x) (list_chr_dec' xs). Lean listChrDec matches both clauses; HOL's string is char list and STRING is the char-list cons."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "string_dec'_def",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "stringDec'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared string_dec_prime_def_typed: forall v0 xs. string_dec' (Tree v0 xs) = IMPLODE (list_chr_dec' xs). Lean stringDec' matches; HOL's string is char list, so IMPLODE : string -> string is the identity and is not restated."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "string_dec'_intro",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "listDecTree_chrDec",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared string_dec_prime_intro_typed: (list_dec' chr_dec' : num_tree -> string) = string_dec'. Lean listDecTree_chrDec states the same function equality, with the string carrier rendered as List HolChar."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "pair_enc'_def",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "pairEnc'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared pair_enc_prime_def_typed: forall f f' x y. pair_enc' f f' (x,y) = Tree 0 [f x; f' y]. Lean pairEnc' matches."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "pair_dec'_def",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "pairDec'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared pair_dec_prime_def_typed: forall f f' v0 xs. pair_dec' f f' (Tree v0 xs) = (f (nth 0 xs), f' (nth 1 xs)). Lean pairDec' matches, with nth rendered as numTreeNth."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "pair_enc'_fst_snd",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "pairDec'_pairEnc'_fst_snd",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared pair_enc_prime_fst_snd_typed: g (f (FST x)) = FST x AND g' (f' (SND x)) = SND x implies pair_dec' g g' (pair_enc' f f' x) = x. Lean pairDec'_pairEnc'_fst_snd keeps the conjunction as one hypothesis binder, renders FST/SND as .1/.2, and keeps the capture's free-variable order g, f, x, g', f'."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "pair_enc'_thm",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "pairDec'_pairEnc'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared pair_enc_prime_thm_typed: (forall x. g (f x) = x) AND (forall x. g' (f' x) = x) implies pair_dec' g g' (pair_enc' f f' x) = x. Lean pairDec'_pairEnc' keeps both universals as one conjunctive hypothesis binder. The signature sweep's C flag here is a false positive: the capture's explicit universals sit inside the two conjuncts of the premise (forall x. g (f x) = x and forall x. g' (f' x) = x), not at the top level, and the Lean statement keeps them inside the single conjunctive hypothesis binder; the free variables g, f, x, g', f' are all explicit binders in the capture's first-occurrence order."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "pair_enc'_cong",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "pairEnc'_cong",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared pair_enc_prime_cong_typed: forall l1 l2 f f' g g'. l1 = l2 AND (forall x. x = FST l1 implies f x = f' x) AND (forall x. x = SND l1 implies g x = g' x) implies pair_enc' f g l1 = pair_enc' f' g' l2. Lean pairEnc'_cong keeps the same binders, the two conjuncts as one hypothesis binder and FST/SND as .1/.2."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "pair_dec'_cong",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "pairDec'_cong",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared pair_dec_prime_cong_typed: forall l1 l2 f f' g g'. l1 = l2 AND (forall x. x = nth 0 (list_dec' I l1) implies f x = f' x) AND (forall x. x = nth 1 (list_dec' I l1) implies g x = g' x) implies pair_dec' f g l1 = pair_dec' f' g' l2. Lean pairDec'_cong keeps both lookup premises, rendering nth as numTreeNth and list_dec' I as listDecTree id."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "option_enc'_def",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "optionEnc'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared option_enc_prime_def_typed: (forall f. option_enc' f NONE = Tree 0 []) AND forall f x. option_enc' f (SOME x) = Tree 1 [f x]. Lean optionEnc' matches both clauses over Option."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "option_dec'_def",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "optionDec'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared option_dec_prime_def_typed: forall f n xs. option_dec' f (Tree n xs) = if n = 0 then NONE else SOME (f (nth 0 xs)). Lean optionDec' matches, with nth rendered as numTreeNth."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "option_enc'_thm",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "optionDec'_optionEnc'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared option_enc_prime_thm_typed: (forall x. g (f x) = x) implies option_dec' g (option_enc' f x) = x. Lean optionDec'_optionEnc' keeps the binders x, g, f and the universal premise as one hypothesis binder."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "option_enc'_some",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "optionDec'_optionEnc'_some",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared option_enc_prime_some_typed: (forall y. x = SOME y implies g (f y) = y) implies option_dec' g (option_enc' f x) = x. Lean optionDec'_optionEnc'_some keeps the premise's universal inside the hypothesis binder and the same binders x, g, f."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "option_enc'_cong",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "optionEnc'_cong",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared option_enc_prime_cong_typed: forall l1 l2 f f'. l1 = l2 AND (forall x. l2 = SOME x implies f x = f' x) implies option_enc' f l1 = option_enc' f' l2. Lean optionEnc'_cong keeps the same binders and conjunct."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "option_dec'_cong",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "optionDec'_cong",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared option_dec_prime_cong_typed: forall l1 l2 f f'. l1 = l2 AND (forall x. x = nth 0 (list_dec' I l1) implies f x = f' x) implies option_dec' f l1 = option_dec' f' l2. Lean optionDec'_cong keeps the same binders and premise, rendering nth as numTreeNth and list_dec' I as listDecTree id."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "word64_enc'_def",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "word64Enc'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared word64_enc_prime_def_typed: forall n :word64. word64_enc' n = Tree (w2n n) []. Lean word64Enc' matches, with word64 rendered as BitVec 64 and w2n as toNat."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "word64_dec'_def",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "word64Dec'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared word64_dec_prime_def_typed: forall n xs. word64_dec' (Tree n xs) = (n2w n : word64). Lean word64Dec' matches, rendering n2w as BitVec.ofNat 64."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "word64_dec_enc'",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "word64Dec'_word64Enc'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared word64_dec_enc_typed: word64_dec' (word64_enc' n) = n. Lean word64Dec'_word64Enc' proves the same equation via BitVec.ofNat_toNat."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "mlstring_enc'_def",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "mlstringEnc'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared mlstring_enc_prime_def_typed: forall s :string. mlstring_enc' (implode s) = list_enc' chr_enc' s. Lean mlstringEnc' matches on the MlString constructor implode, with HOL's string rendered as List HolChar."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "mlstring_dec'_def",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "mlstringDec'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared mlstring_dec_prime_def_typed: mlstring_dec' = implode o (list_dec' chr_dec' : num_tree -> string). Lean mlstringDec' is the same composition, spelled as an applied definition over NumTree -> MlString."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "mlstring_dec_enc'",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "mlstringDec'_mlstringEnc'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared mlstring_dec_enc_typed: mlstring_dec' (mlstring_enc' s) = s. Lean mlstringDec'_mlstringEnc' proves the same equation by the character round trip."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml",
+  "hol_name": "MEM_num_tree_size",
+  "lean_path": "Flapjack/Compiler/Backend/Serialiser/NumTreeEncDec.lean",
+  "lean_name": "memNumTreeSize",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared MEM_num_tree_size_typed: forall xs x. MEM x xs implies num_tree_size x <= num_tree1_size xs. Lean memNumTreeSize keeps the same binders xs, x, the MEM premise as the statement's arrow and the same bound."
  }
 ]

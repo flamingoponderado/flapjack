@@ -6764,11 +6764,24 @@ def hol_declaration_lines(
         datatype_end = re.compile(r"^End\b")
         in_datatype = False
         pending_datatype_name: tuple[str, int] | None = None
+        generated_size_defs: dict[str, list[int]] = {}
         # A declaration that exists only inside an SML comment is not a HOL
         # declaration; blank comments before scanning (line numbers preserved).
         raw_text = path.read_text(encoding="utf-8", errors="replace")
         source_text = strip_sml_comments(raw_text)
         stripped_lines = source_text.splitlines()
+
+        def record_datatype(name: str, number: int) -> None:
+            names.setdefault(name, []).append(number)
+            # HOL's ``Datatype:`` command also generates ``<ty>_size_def``
+            # from the block, with no separate source declaration.  Record it
+            # as a fallback at the type's own line so a port of the generated
+            # size functions can cite the datatype it came from; an explicit
+            # source declaration of the same name (for example simpleSexp's
+            # ``Theorem sexp_size_def[simp,allow_rebind]``) still wins.  This
+            # records provenance, not elaboration or statement equivalence.
+            generated_size_defs.setdefault(name + "_size_def", []).append(number)
+
         for number, line in enumerate(source_text.splitlines(keepends=True), start=1):
             if in_datatype:
                 if datatype_end.match(line):
@@ -6777,14 +6790,14 @@ def hol_declaration_lines(
                 else:
                     match = datatype_name.match(line)
                     if match:
-                        names.setdefault(match.group(1), []).append(number)
+                        record_datatype(match.group(1), number)
                         pending_datatype_name = None
                     elif (
                         pending_datatype_name is not None
                         and datatype_equals.match(line)
                     ):
                         name, name_line = pending_datatype_name
-                        names.setdefault(name, []).append(name_line)
+                        record_datatype(name, name_line)
                         pending_datatype_name = None
                     else:
                         bare = datatype_bare_name.match(line)
@@ -6796,12 +6809,17 @@ def hol_declaration_lines(
                 continue
             inline = datatype_inline.match(line)
             if inline:
-                names.setdefault(inline.group(1), []).append(number)
+                record_datatype(inline.group(1), number)
                 in_datatype = True
                 continue
             match = header.match(line) or sml_val.match(line)
             if match:
                 names.setdefault(match.group(1), []).append(number)
+        # Datatype-generated size definitions are indexed only when the file
+        # does not declare the same name explicitly.
+        for name, lines in generated_size_defs.items():
+            if name not in names:
+                names[name] = list(lines)
         # HOL IndDefLib.save_theorems generates these names from the block.
         # This records provenance, not elaboration or statement equivalence.
         for generated, number, _end in HOL_INDUCTIVE_BLOCKS(source_text):

@@ -52,3 +52,4 @@ mlstring_enc_prime_def_typed=∀(s :string). mlstring_enc' (implode s) = list_en
 mlstring_dec_prime_def_typed=mlstring_dec' = implode ∘ (list_dec' chr_dec' :num_tree -> string)
 mlstring_dec_enc_typed=mlstring_dec' (mlstring_enc' (s :mlstring)) = s
 MEM_num_tree_size_typed=∀(xs :num_tree list) (x :num_tree). MEM x xs ⇒ num_tree_size x ≤ num_tree1_size xs
+num_tree_size_def_typed=(∀(a0 :num) (a1 :num_tree list). num_tree_size (Tree a0 a1) = (1 :num) + (a0 + num_tree1_size a1)) ∧ num_tree1_size ([] :num_tree list) = (0 :num) ∧ ∀(a0 :num_tree) (a1 :num_tree list). num_tree1_size (a0::a1) = (1 :num) + (num_tree_size a0 + num_tree1_size a1)

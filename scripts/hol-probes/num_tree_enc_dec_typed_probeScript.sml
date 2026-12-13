@@ -79,3 +79,4 @@ val _ = show "mlstring_enc_prime_def_typed" num_tree_enc_decTheory.mlstring_enc'
 val _ = show "mlstring_dec_prime_def_typed" num_tree_enc_decTheory.mlstring_dec'_def;
 val _ = show "mlstring_dec_enc_typed" num_tree_enc_decTheory.mlstring_dec_enc';
 val _ = show "MEM_num_tree_size_typed" num_tree_enc_decTheory.MEM_num_tree_size;
+val _ = show "num_tree_size_def_typed" num_tree_enc_decTheory.num_tree_size_def;
