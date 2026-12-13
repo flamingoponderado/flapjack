@@ -192225,5 +192225,29 @@
   "lean_name": "nextSymHOL_less",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against lexer_fun_typed_probe.out next_sym_LESS_typed: HOL next_sym_LESS (lexer_funScript.sml:366) is forall input l s l' rest, next_sym input l = SOME (s,l',rest) implies STRLEN rest < STRLEN input. Lean keeps the five binders in the capture's order, the SOME premise as one hypothesis and STRLEN as length, with HOL string as List HolChar. The proof follows HOL's ho_match_mp_tac next_sym_ind as Lean's nextSymHOL.induct (one case per definition branch), closing each branch with the corresponding bound on the returned rest list (read_while_thm, read_string_thm, read_FFIcall_reduces_input, read_Ident_LESS, skip_comment_thm) or with the induction hypothesis for the two recursive calls. Q27 disclosure: the Lean proof is about ten times HOL's, because HOL discharges all nineteen branches at once with gvs [AllCaseEqs()] and imp_res_tac while Lean writes each branch out; noted beside the declaration and in the progress file."
+ },
+ {
+  "hol_path": "cakeml/semantics/lexer_funScript.sml",
+  "hol_name": "next_token_LESS",
+  "lean_path": "Flapjack/CakeParser/LexerHOL.lean",
+  "lean_name": "nextTokenHOL_less",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against lexer_fun_typed_probe.out next_token_LESS_typed: HOL next_token_LESS (lexer_funScript.sml:495) is forall s l l' rest input, next_token input l = SOME (s,l',rest) implies STRLEN rest < STRLEN input. Lean keeps the capture's binder order s, l, l', rest, input, the SOME premise as one hypothesis and STRLEN as length; the proof splits next_token's case on next_sym and hands the result to next_sym_LESS."
+ },
+ {
+  "hol_path": "cakeml/semantics/lexer_funScript.sml",
+  "hol_name": "lexer_fun_aux_def",
+  "lean_path": "Flapjack/CakeParser/LexerHOL.lean",
+  "lean_name": "lexerFunAux",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against lexer_fun_typed_probe.out lexer_fun_aux_typed: HOL lexer_fun_aux_def (lexer_funScript.sml:511) is lexer_fun_aux input loc = case next_token input loc of NONE => [] | SOME (token, Locs loc' loc'', rest_of_input) => (token, Locs loc' loc'') :: lexer_fun_aux rest_of_input (next_loc 1 loc''). Lean keeps both clauses and the Locs pattern, with next_token as nextTokenHOL and next_loc as nextLoc; termination is by input length using next_token_LESS, as HOL's WF_REL_TAC measure (LENGTH o FST). The capture prints the quantifiers as (loc, input) because HOL stores WF-recursive definition theorems with the variables in that order; the HOL source writes lexer_fun_aux input loc and the Lean definition keeps the source parameter order (input first), so the function's arguments are input then loc on both sides."
+ },
+ {
+  "hol_path": "cakeml/semantics/lexer_funScript.sml",
+  "hol_name": "lexer_fun_def",
+  "lean_path": "Flapjack/CakeParser/LexerHOL.lean",
+  "lean_name": "lexerFunHOL",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against lexer_fun_typed_probe.out lexer_fun_typed: HOL lexer_fun_def (lexer_funScript.sml:520) is forall input, lexer_fun input = lexer_fun_aux input init_loc. Lean keeps the single binder, lexer_fun_aux as lexerFunAux and init_loc as the tagged initLoc (POSN 0 0)."
  }
 ]

@@ -1029,6 +1029,47 @@ noncomputable def nextTokenHOL (input : List HolChar) (loc : Locn) :
   | none => none
   | some (sym, locs, rest) => some (tokenOfSymbol sym, locs, rest)
 
+/-- HOL `next_token_LESS` (`lexer_funScript.sml:495`): `next_token` leaves less
+    input than it was given, inherited from `next_sym` through
+    `next_sym_LESS`. -/
+@[hol "cakeml/semantics/lexer_funScript.sml" "next_token_LESS"]
+theorem nextTokenHOL_less (s : Token) (l : Locn) (l' : Locs) (rest : List HolChar)
+    (input : List HolChar) (h : nextTokenHOL input l = some (s, l', rest)) :
+    rest.length < input.length := by
+  unfold nextTokenHOL at h
+  cases hsym : nextSymHOL input l with
+  | none =>
+    rw [hsym] at h
+    cases h
+  | some p =>
+    obtain ⟨sym, locs, rest0⟩ := p
+    rw [hsym] at h
+    simp only [Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨_, _, hrest⟩ := h
+    subst hrest
+    exact nextSymHOL_less input l sym locs rest0 hsym
+
+/-- HOL `lexer_fun_aux_def` (`lexer_funScript.sml:511`): tokenise the input,
+    recording each token with its span and continuing past it.  Termination is
+    by input length, using `next_token_LESS`. -/
+@[hol "cakeml/semantics/lexer_funScript.sml" "lexer_fun_aux_def"]
+noncomputable def lexerFunAux : List HolChar → Locn → List (Token × Locs)
+  | input, loc =>
+      match _htok : nextTokenHOL input loc with
+      | none => []
+      | some (tok, locs, rest) =>
+          match locs with
+          | .locs l1 l2 => (tok, .locs l1 l2) :: lexerFunAux rest (nextLoc 1 l2)
+termination_by input _ => input.length
+decreasing_by
+  exact nextTokenHOL_less _ _ _ _ _ _htok
+
+/-- HOL `lexer_fun_def` (`lexer_funScript.sml:520`): the lexer starts at
+    `init_loc`. -/
+@[hol "cakeml/semantics/lexer_funScript.sml" "lexer_fun_def"]
+noncomputable def lexerFunHOL (input : List HolChar) : List (Token × Locs) :=
+  lexerFunAux input initLoc
+
 /-- HOL `toplevel_semi_dex_def` (`lexer_funScript.sml:540`): the index just past
     the first top-level semicolon, tracking the `let`/`struct`/`sig`/`(` nesting
     in `d` and the position in `i`. -/

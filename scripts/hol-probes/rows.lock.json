@@ -976,7 +976,7 @@
     {"bytes": 1084, "out": "labsem_shared_memory_probe.out", "rows": 39, "sha256": "0f5fcc12d0bdc13b88fcf5f92ffe62de72ed12ea38a89c01c7228b89f3ba337f"},
     {"bytes": 436, "out": "labsem_updates_probe.out", "rows": 17, "sha256": "108420ae230afe5e78fd47c5a8c02b5c4e545d949ac847be75aef2df8ab86039"},
     {"bytes": 2984, "out": "lexer_fun_source_probe.out", "rows": 6, "sha256": "43765929158c6913feaf8b0500114515233e2003ab4c79fc02da004bc793078b"},
-    {"bytes": 11337, "out": "lexer_fun_typed_probe.out", "rows": 27, "sha256": "ab67d48f06cbd1d756a95a8c41e40d52f978865151575f75d92de25ec8b3359c"},
+    {"bytes": 11880, "out": "lexer_fun_typed_probe.out", "rows": 30, "sha256": "1cd3010501dd23cd879886bf7fc6ebf3f5f732a559293ca9469f6f48fb7bf336"},
     {"bytes": 747, "out": "lexer_impl_tokens_probe.out", "rows": 1, "sha256": "8eadff1d5cc3d9ed2d35d7abfe0aea88cc7fb92d65456b88e33a9130d996fbc7"},
     {"bytes": 259, "out": "lexer_impl_typed_probe.out", "rows": 3, "sha256": "8c92a13da86e392cf7b1169d7b3cf9e04759e406184253dbbe21c47b2b50df1f"},
     {"bytes": 1312, "out": "linear_scan_generic_types_probe.out", "rows": 11, "sha256": "15f482c1fa9a9ffb0d84b1784bb4eaeb1b6a3c99c8c0c525c4b92550ee272f1d"},

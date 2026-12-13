@@ -25,3 +25,6 @@ toplevel_semi_dex_typed=(∀(i :num) (d :num). toplevel_semi_dex i d ([] :(token
 split_top_level_semi_typed=∀(toks :(token # α) list). split_top_level_semi toks = case toplevel_semi_dex (0 :num) (0 :num) toks of (NONE :num option) => ([] :(token # α) list list) | SOME i => TAKE i toks::split_top_level_semi (DROP i toks)
 read_Ident_LESS_typed=∀(xs :string) (l :locn) (acc :string list) (s :symbol) (loc :locn) (rest :string). read_Ident xs l acc = (s,loc,rest) ⇒ if xs = ("" :string) then rest = ("" :string) else STRLEN rest < STRLEN xs
 next_sym_LESS_typed=∀(input :string) (l :locn) (s :symbol) (l' :locs) (rest :string). next_sym input l = SOME (s,l',rest) ⇒ STRLEN rest < STRLEN input
+next_token_LESS_typed=∀(s :token) (l :locn) (l' :locs) (rest :string) (input :string). next_token input l = SOME (s,l',rest) ⇒ STRLEN rest < STRLEN input
+lexer_fun_aux_typed=∀(loc :locn) (input :string). lexer_fun_aux input loc = case next_token input loc of (NONE :(token # locs # string) option) => ([] :(token # locs) list) | SOME (token,Locs loc' loc'',rest_of_input) => (token,Locs loc' loc'')::lexer_fun_aux rest_of_input (next_loc (1 :num) loc'')
+lexer_fun_typed=∀(input :string). lexer_fun input = lexer_fun_aux input init_loc
