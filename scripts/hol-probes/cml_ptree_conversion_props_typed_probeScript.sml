@@ -25,3 +25,6 @@ val _ = emitIn "destTyvarPT_tyname_to_AST_typed" "cmlPtreeConversionProps" "dest
 val _ = emitIn "user_expressible_type_def_typed" "cmlPtreeConversionProps" "user_expressible_type_def";
 val _ = emitIn "type_to_AST_def_typed" "cmlPtreeConversionProps" "type_to_AST_def";
 val _ = emitIn "ptree_head_TOK_typed" "cmlPtreeConversionProps" "ptree_head_TOK";
+val _ = emitIn "types_inverted_typed" "cmlPtreeConversionProps" "types_inverted";
+val _ = emitIn "type_to_AST_injection_typed" "cmlPtreeConversionProps" "type_to_AST_injection";
+val _ = emitIn "ptree_Type_surjection_typed" "cmlPtreeConversionProps" "ptree_Type_surjection";

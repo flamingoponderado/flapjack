@@ -2,6 +2,7 @@ module
 
 public import Flapjack.CakeParser.PtreeConversion
 public import Flapjack.CakeParser.PtreeConversion.Exact
+public import Flapjack.CakeParser.PtreeConversion.Converters
 public import Flapjack.CakeParser.CfgGrammar
 public import Flapjack.HolArb
 
@@ -252,5 +253,290 @@ theorem treeHead_tok {α β loc : Type} (pt : Misc.Grammar.ParseTree α β loc) 
       | tok t => simp [treeHead, eq_comm]
       | nt r => simp [treeHead]
   | node rule children => simp [treeHead]
+
+private theorem ue_atapp (tys : List AstT) (id : Ident ModN TypeN) :
+    userExpressibleType (.atapp tys id) =
+      (userExpressibleTypes tys && userExpressibleTyName id) := by
+  rw [userExpressibleType.eq_def]
+
+private theorem ue_attup (tys : List AstT) :
+    userExpressibleType (.attup tys) =
+      (userExpressibleTypes tys && decide (2 ≤ tys.length)) := by
+  rw [userExpressibleType.eq_def]
+
+private theorem ue_atfun (dty rty : AstT) :
+    userExpressibleType (.atfun dty rty) =
+      (userExpressibleType dty && userExpressibleType rty) := by
+  rw [userExpressibleType.eq_def]
+
+private theorem ues_nil : userExpressibleTypes [] = true := by
+  rw [userExpressibleTypes.eq_def]
+
+private theorem ues_cons (ty : AstT) (tys : List AstT) :
+    userExpressibleTypes (ty :: tys) =
+      (userExpressibleType ty && userExpressibleTypes tys) := by
+  rw [userExpressibleTypes.eq_def]
+
+set_option linter.unusedSimpArgs false in
+/-- Exact port of HOL `types_inverted`: the conversions of expressible types
+    and type lists invert their parse-tree readers, and the produced trees
+    are valid `cmlG` trees with the expected heads. HOL's location type is
+    generic; its total `ARB` is the reviewed `holArb`, inherited through
+    `typeToAst`. -/
+@[hol "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml" "types_inverted"
+  (total_function_inhabitants := [loc])]
+theorem typesInverted {loc : Type} [Nonempty loc] :
+    (∀ ty, userExpressibleType ty = true →
+      ptreeTypeHOL .nType (typeToAst (loc := loc) ty) = some ty ∧
+        validPtree CakeParser.CfgGrammar.cmlGrammar (typeToAst (loc := loc) ty) ∧
+        treeHead (typeToAst (loc := loc) ty) = .nt (.inl .nType)) ∧
+    (∀ tys, userExpressibleTypes tys = true ∧ tys ≠ [] →
+      ptreeTypeList1HOL (typelToAst (loc := loc) tys) = some tys ∧
+        validPtree CakeParser.CfgGrammar.cmlGrammar (typelToAst (loc := loc) tys) ∧
+        treeHead (typelToAst (loc := loc) tys) = .nt (.inl .nTypeList1)) ∧
+    (∀ tys, userExpressibleTypes tys = true ∧ tys ≠ [] →
+      ptreePTypeHOL (typelToAstPType (loc := loc) tys) = some tys ∧
+        validPtree CakeParser.CfgGrammar.cmlGrammar (typelToAstPType (loc := loc) tys) ∧
+        treeHead (typelToAstPType (loc := loc) tys) = .nt (.inl .nPType)) := by
+  let m1 : AstT → Prop := fun ty => userExpressibleType ty = true →
+    ptreeTypeHOL .nType (typeToAst (loc := loc) ty) = some ty ∧
+      validPtree CakeParser.CfgGrammar.cmlGrammar (typeToAst (loc := loc) ty) ∧
+      treeHead (typeToAst (loc := loc) ty) = .nt (.inl .nType)
+  let m2 : List AstT → Prop := fun tys => userExpressibleTypes tys = true ∧ tys ≠ [] →
+    ptreePTypeHOL (typelToAstPType (loc := loc) tys) = some tys ∧
+      validPtree CakeParser.CfgGrammar.cmlGrammar (typelToAstPType (loc := loc) tys) ∧
+      treeHead (typelToAstPType (loc := loc) tys) = .nt (.inl .nPType)
+  let m3 : List AstT → Prop := fun tys => userExpressibleTypes tys = true ∧ tys ≠ [] →
+    ptreeTypeList1HOL (typelToAst (loc := loc) tys) = some tys ∧
+      validPtree CakeParser.CfgGrammar.cmlGrammar (typelToAst (loc := loc) tys) ∧
+      treeHead (typelToAst (loc := loc) tys) = .nt (.inl .nTypeList1)
+  have c_atvar : ∀ s, m1 (.atvar s) := by
+    intro s _
+    refine ⟨?_, ?_, ?_⟩
+    · rw [typeToAst.eq_def]
+      simp [ptreeTypeHOL, ptreePTypeHOL, ptreeUQTyopHOL, destTyvarPT, tuplify]
+    · rw [typeToAst.eq_def]
+      simp [validPtree.eq_1, validPtree.eq_2, treeHead.eq_1, treeHead.eq_2,
+        CakeParser.CfgGrammar.lookup_nonterminal, CakeParser.CfgGrammar.productions,
+        CakeParser.CfgGrammar.matchesProduction, CakeParser.CfgGrammar.matchesAtom,
+        CakeParser.PegChecks.evalToken]
+    · rw [typeToAst.eq_def]
+      simp [treeHead]
+  have c_atfun : ∀ dty rty, m1 dty → m1 rty → m1 (.atfun dty rty) := by
+    intro dty rty ihd ihr h
+    simp only [ue_atfun, Bool.and_eq_true] at h
+    obtain ⟨hd, hr⟩ := h
+    obtain ⟨hpd, hvd, hthd⟩ := ihd hd
+    obtain ⟨hpr, hvr, hthr⟩ := ihr hr
+    refine ⟨?_, ?_, ?_⟩
+    · rw [typeToAst.eq_def]
+      simp [ptreeTypeHOL, ptreePTypeHOL, tokcheckHOL, destLf, destTokSym, tuplify,
+        hpd, hpr]
+    · rw [typeToAst.eq_def]
+      simp [validPtree.eq_1, validPtree.eq_2, treeHead.eq_1, treeHead.eq_2,
+        CakeParser.CfgGrammar.lookup_nonterminal, CakeParser.CfgGrammar.productions,
+        CakeParser.CfgGrammar.matchesProduction, CakeParser.CfgGrammar.matchesAtom,
+        CakeParser.PegChecks.evalToken, hvd, hvr, hthd, hthr]
+    · rw [typeToAst.eq_def]
+      simp [treeHead]
+  have c_atapp0 : ∀ id, m1 (.atapp [] id) := by
+    intro id h
+    simp only [ue_atapp, ues_nil, Bool.and_eq_true] at h
+    obtain ⟨-, hid⟩ := h
+    have hty := tynameInverted (loc := loc) id hid
+    have hdt := destTyvarPT_tynameToAst (loc := loc) id hid
+    have hvt := (tynameValidPtree (α := loc) (β := loc) id hid).1
+    have hht := (tynameValidPtree (α := loc) (β := loc) id hid).2
+    refine ⟨?_, ?_, ?_⟩
+    · rw [typeToAst.eq_def]
+      simp [ptreeTypeHOL, ptreePTypeHOL, ptreeUQTyopHOL, tuplify, hdt, hty]
+    · rw [typeToAst.eq_def]
+      simp [validPtree.eq_1, validPtree.eq_2, treeHead.eq_1, treeHead.eq_2,
+        CakeParser.CfgGrammar.lookup_nonterminal, CakeParser.CfgGrammar.productions,
+        CakeParser.CfgGrammar.matchesProduction, CakeParser.CfgGrammar.matchesAtom,
+        CakeParser.PegChecks.evalToken, hvt, hht]
+    · rw [typeToAst.eq_def]
+      simp [treeHead]
+  have c_atapp1 : ∀ id ty, m1 ty → m1 (.atapp [ty] id) := by
+    intro id ty ih h
+    simp only [ue_atapp, ues_cons, ues_nil, Bool.and_eq_true] at h
+    obtain ⟨⟨hty, -⟩, hid⟩ := h
+    obtain ⟨hpty, hvty, hthty⟩ := ih hty
+    have htyop := tynameInverted (loc := loc) id hid
+    have hvt := (tynameValidPtree (α := loc) (β := loc) id hid).1
+    have hht := (tynameValidPtree (α := loc) (β := loc) id hid).2
+    refine ⟨?_, ?_, ?_⟩
+    · rw [typeToAst.eq_def]
+      simp [ptreeTypeHOL, ptreePTypeHOL, ptreeUQTyopHOL, tokcheckHOL, destLf, destTokSym,
+        tuplify, hpty, htyop]
+    · rw [typeToAst.eq_def]
+      simp [validPtree.eq_1, validPtree.eq_2, treeHead.eq_1, treeHead.eq_2,
+        CakeParser.CfgGrammar.lookup_nonterminal, CakeParser.CfgGrammar.productions,
+        CakeParser.CfgGrammar.matchesProduction, CakeParser.CfgGrammar.matchesAtom,
+        CakeParser.PegChecks.evalToken, hvty, hvt, hthty, hht]
+    · rw [typeToAst.eq_def]
+      simp [treeHead]
+  have c_atapp2 : ∀ id ty1 tyrest, tyrest ≠ [] → m1 ty1 → m3 tyrest →
+      m1 (.atapp (ty1 :: tyrest) id) := by
+    intro id ty1 tyrest hne ih1 ih3 h
+    simp only [ue_atapp, ues_cons, ues_nil, Bool.and_eq_true] at h
+    obtain ⟨⟨hty1, htys⟩, hid⟩ := h
+    obtain ⟨hp1, hv1, hth1⟩ := ih1 hty1
+    obtain ⟨hpl, hvl, hthl⟩ := ih3 ⟨htys, hne⟩
+    have htyop := tynameInverted (loc := loc) id hid
+    have hvt := (tynameValidPtree (α := loc) (β := loc) id hid).1
+    have hht := (tynameValidPtree (α := loc) (β := loc) id hid).2
+    refine ⟨?_, ?_, ?_⟩
+    · rw [typeToAst.eq_def]
+      simp [ptreeTypeHOL, ptreePTypeHOL, ptreeTypelist2HOL, ptreeTypeList1HOL,
+        ptreeUQTyopHOL, tokcheckHOL, destLf, destTokSym, tuplify, hp1, hpl, htyop]
+    · rw [typeToAst.eq_def]
+      simp [validPtree.eq_1, validPtree.eq_2, treeHead.eq_1, treeHead.eq_2,
+        CakeParser.CfgGrammar.lookup_nonterminal, CakeParser.CfgGrammar.productions,
+        CakeParser.CfgGrammar.matchesProduction, CakeParser.CfgGrammar.matchesAtom,
+        CakeParser.PegChecks.evalToken, hv1, hvl, hvt, hth1, hthl, hht]
+    · rw [typeToAst.eq_def]
+      simp [treeHead]
+  have c_attup : ∀ tys, m2 tys → m1 (.attup tys) := by
+    intro tys ih h
+    simp only [ue_attup, Bool.and_eq_true] at h
+    obtain ⟨htys, hlen⟩ := h
+    rw [decide_eq_true_eq] at hlen
+    rcases tys with _ | ⟨a, r⟩
+    · simp at hlen
+    · rcases r with _ | ⟨b, rest⟩
+      · simp at hlen
+      · obtain ⟨hpp, hvp, hthp⟩ := ih ⟨htys, by simp⟩
+        refine ⟨?_, ?_, ?_⟩
+        · rw [typeToAst.eq_def]
+          simp [ptreeTypeHOL, ptreePTypeHOL, ptreeUQTyopHOL, tuplify, hpp]
+        · rw [typeToAst.eq_def]
+          simp [validPtree.eq_1, validPtree.eq_2, treeHead.eq_1, treeHead.eq_2,
+            CakeParser.CfgGrammar.lookup_nonterminal, CakeParser.CfgGrammar.productions,
+            CakeParser.CfgGrammar.matchesProduction, CakeParser.CfgGrammar.matchesAtom,
+            CakeParser.PegChecks.evalToken, hvp, hthp]
+        · rw [typeToAst.eq_def]
+          simp [treeHead]
+  have c2_nil : m2 [] := by
+    intro h
+    exact absurd rfl h.2
+  have c2_single : ∀ ty, m1 ty → m2 [ty] := by
+    intro ty ih h
+    obtain ⟨h1, -⟩ := h
+    simp only [ues_cons, ues_nil, Bool.and_eq_true] at h1
+    obtain ⟨hty, -⟩ := h1
+    obtain ⟨hpt, hvt, htht⟩ := ih hty
+    refine ⟨?_, ?_, ?_⟩
+    · rw [typelToAstPType.eq_def]
+      simp [ptreePTypeHOL, ptreeTypeHOL, ptreeUQTyopHOL, tokcheckHOL, destLf, destTokSym,
+        hpt]
+    · rw [typelToAstPType.eq_def]
+      simp [validPtree.eq_1, validPtree.eq_2, treeHead.eq_1, treeHead.eq_2,
+        CakeParser.CfgGrammar.lookup_nonterminal, CakeParser.CfgGrammar.productions,
+        CakeParser.CfgGrammar.matchesProduction, CakeParser.CfgGrammar.matchesAtom,
+        CakeParser.PegChecks.evalToken, hvt, htht]
+    · rw [typelToAstPType.eq_def]
+      simp [treeHead]
+  have c2_cons : ∀ ty1 tyrest, tyrest ≠ [] → m1 ty1 → m2 tyrest →
+      m2 (ty1 :: tyrest) := by
+    intro ty1 tyrest hne ih1 ih2 h
+    obtain ⟨h1, -⟩ := h
+    simp only [ues_cons, ues_nil, Bool.and_eq_true] at h1
+    obtain ⟨hty1, htys⟩ := h1
+    obtain ⟨hp1, hv1, hth1⟩ := ih1 hty1
+    obtain ⟨hpp, hvp, hthp⟩ := ih2 ⟨htys, hne⟩
+    refine ⟨?_, ?_, ?_⟩
+    · rw [typelToAstPType.eq_def]
+      simp [ptreePTypeHOL, ptreeTypeHOL, ptreeUQTyopHOL, tokcheckHOL, destLf, destTokSym,
+        hp1, hpp]
+    · rw [typelToAstPType.eq_def]
+      simp [validPtree.eq_1, validPtree.eq_2, treeHead.eq_1, treeHead.eq_2,
+        CakeParser.CfgGrammar.lookup_nonterminal, CakeParser.CfgGrammar.productions,
+        CakeParser.CfgGrammar.matchesProduction, CakeParser.CfgGrammar.matchesAtom,
+        CakeParser.PegChecks.evalToken, hv1, hvp, hth1, hthp]
+    · rw [typelToAstPType.eq_def]
+      simp [treeHead]
+  have c3_nil : m3 [] := by
+    intro h
+    exact absurd rfl h.2
+  have c3_single : ∀ ty, m1 ty → m3 [ty] := by
+    intro ty ih h
+    obtain ⟨h1, -⟩ := h
+    simp only [ues_cons, ues_nil, Bool.and_eq_true] at h1
+    obtain ⟨hty, -⟩ := h1
+    obtain ⟨hpt, hvt, htht⟩ := ih hty
+    refine ⟨?_, ?_, ?_⟩
+    · rw [typelToAst.eq_def]
+      simp [ptreeTypeList1HOL, ptreeTypeHOL, ptreePTypeHOL, ptreeUQTyopHOL, tokcheckHOL,
+        destLf, destTokSym, hpt]
+    · rw [typelToAst.eq_def]
+      simp [validPtree.eq_1, validPtree.eq_2, treeHead.eq_1, treeHead.eq_2,
+        CakeParser.CfgGrammar.lookup_nonterminal, CakeParser.CfgGrammar.productions,
+        CakeParser.CfgGrammar.matchesProduction, CakeParser.CfgGrammar.matchesAtom,
+        CakeParser.PegChecks.evalToken, hvt, htht]
+    · rw [typelToAst.eq_def]
+      simp [treeHead]
+  have c3_cons : ∀ ty1 tyrest, tyrest ≠ [] → m1 ty1 → m3 tyrest →
+      m3 (ty1 :: tyrest) := by
+    intro ty1 tyrest hne ih1 ih3 h
+    obtain ⟨h1, -⟩ := h
+    simp only [ues_cons, ues_nil, Bool.and_eq_true] at h1
+    obtain ⟨hty1, htys⟩ := h1
+    obtain ⟨hp1, hv1, hth1⟩ := ih1 hty1
+    obtain ⟨hpl, hvl, hthl⟩ := ih3 ⟨htys, hne⟩
+    refine ⟨?_, ?_, ?_⟩
+    · rw [typelToAst.eq_def]
+      simp [ptreeTypeList1HOL, ptreeTypeHOL, ptreePTypeHOL, ptreeUQTyopHOL, tokcheckHOL,
+        destLf, destTokSym, hp1, hpl]
+    · rw [typelToAst.eq_def]
+      simp [validPtree.eq_1, validPtree.eq_2, treeHead.eq_1, treeHead.eq_2,
+        CakeParser.CfgGrammar.lookup_nonterminal, CakeParser.CfgGrammar.productions,
+        CakeParser.CfgGrammar.matchesProduction, CakeParser.CfgGrammar.matchesAtom,
+        CakeParser.PegChecks.evalToken, hv1, hvl, hth1, hthl]
+    · rw [typelToAst.eq_def]
+      simp [treeHead]
+  refine ⟨?_, ?_, ?_⟩
+  · intro ty h
+    exact typeToAst.induct m1 m2 m3 c_atvar c_atfun c_atapp0 c_atapp1 c_atapp2 c_attup
+      c2_nil c2_single c2_cons c3_nil c3_single c3_cons ty h
+  · intro tys h
+    exact typelToAst.induct m1 m2 m3 c_atvar c_atfun c_atapp0 c_atapp1 c_atapp2 c_attup
+      c2_nil c2_single c2_cons c3_nil c3_single c3_cons tys h
+  · intro tys h
+    exact typelToAstPType.induct m1 m2 m3 c_atvar c_atfun c_atapp0 c_atapp1 c_atapp2 c_attup
+      c2_nil c2_single c2_cons c3_nil c3_single c3_cons tys h
+
+/-- Exact port of HOL `type_to_AST_injection`: the conversion is injective on
+    the expressible types, whose trees are valid `cmlG` trees with head
+    `nTyOp`. HOL's `INJ f {t | P t} {a | Q a}` is rendered as the pointwise
+    domain premise with the range condition and the injectivity clause. -/
+@[hol "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml" "type_to_AST_injection"
+  (total_function_inhabitants := [loc])]
+theorem typeToAst_injection {loc : Type} [Nonempty loc] :
+    ∀ t, userExpressibleType t = true →
+      (validPtree CakeParser.CfgGrammar.cmlGrammar (typeToAst (loc := loc) t) ∧
+        treeHead (typeToAst (loc := loc) t) = .nt (.inl .nType)) ∧
+      ∀ t', userExpressibleType t' = true →
+        typeToAst (loc := loc) t = typeToAst (loc := loc) t' → t = t' := by
+  intro t h
+  obtain ⟨hpt, hval, hhead⟩ := (typesInverted (loc := loc)).1 t h
+  refine ⟨⟨hval, hhead⟩, ?_⟩
+  intro t' h' heq
+  obtain ⟨hpt', _, _⟩ := (typesInverted (loc := loc)).1 t' h'
+  rw [heq] at hpt
+  exact Option.some.inj (hpt.symm.trans hpt')
+
+/-- Port of HOL `ptree_Type_surjection`: every expressible type has a valid
+    `cmlG` tree with head `nTyOp` that reads back to it. Tag withheld: the
+    statement itself names no reviewed total-function rendering, so its
+    `Nonempty loc` instance is a proof-only rendering inherited through
+    `typeToAst`, and the `inherited_from` route requires the producer to
+    occur in the declaration's own signature. -/
+theorem ptreeType_surjection {loc : Type} [Nonempty loc] (t : AstT)
+    (h : userExpressibleType t = true) :
+    ∃ pt : TokenTree Nonterminal loc, validPtree CakeParser.CfgGrammar.cmlGrammar pt ∧
+      treeHead pt = .nt (.inl .nType) ∧ ptreeTypeHOL .nType pt = some t := by
+  obtain ⟨hpt, hval, hhead⟩ := (typesInverted (loc := loc)).1 t h
+  exact ⟨typeToAst (loc := loc) t, hval, hhead, hpt⟩
 
 end Flapjack.CakeParser.PtreeConversionProps

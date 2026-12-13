@@ -191724,5 +191724,29 @@
   "lean_name": "treeHead_tok",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with ptree_head_TOK: (ptree_head pt = TOK sym <=> ?l. pt = Lf (TOK sym,l)) and its commuted form, generic in the terminal, nonterminal and location types. Lean keeps both biconditionals over the reviewed generic treeHead and ParseTree; HOL's [simp] attribute is not reproduced because Lean's simp set is per-module, which changes no statement."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "types_inverted",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "typesInverted",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": [
+   "loc"
+  ],
+  "inherited_from": "typeToAst",
+  "reviewer": "Source comparison with types_inverted_typed: the three conjuncts for type_to_AST, typel_to_AST and typel_to_AST_PType, each asserting the ptree_Type/ptree_TypeList1/ptree_PType read-back, valid_ptree cmlG and the NN head, generic in the location type alpha; the list conjuncts keep HOL's single conjunction premise EVERY user_expressible_type tys /\\ tys <> []. Lean proves them by the mutual induction principle over the three conversions (with the direct EVERY recursion helper for the expressible-type predicate). HOL's total ARB locations and ARB parse trees are the reviewed holArb, inherited through the tagged producer typeToAst (recorded as inherited_from); the total_function_inhabitants qualifier names loc. HOL's NN nType is NT (mkNT nType), rendered .nt (.inl .nType); valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG, whose full equivalence is not yet established (pre-existing carrier caveat). The signature sweep flags A on this row (3, 0): the capture's three top-level conjunctions are the conclusion's three conjuncts, not premises, so this is the documented multi-part-conclusion false positive."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "type_to_AST_injection",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "typeToAst_injection",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": [
+   "loc"
+  ],
+  "inherited_from": "typeToAst",
+  "reviewer": "Source comparison with type_to_AST_injection_typed: INJ (type_to_AST) {t | user_expressible_type t} {ast | valid_ptree cmlG ast /\\ ptree_head ast = NN nType}, generic in the location type alpha. HOL's INJ is rendered as the pointwise domain premise user_expressible_type t, the range condition (valid tree with head .nt (.inl .nType)) and the injectivity clause over the same domain predicate; the proof is HOL's metis step through types_inverted and SOME_11 (Option.some.inj). The signature inherits the reviewed holArb rendering through the tagged producer typeToAst (recorded as inherited_from), so the total_function_inhabitants qualifier names loc. No other hypothesis or statement change."
  }
 ]
