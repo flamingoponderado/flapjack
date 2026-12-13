@@ -24,3 +24,4 @@ val _ = emitIn "tyname_validptree_typed" "cmlPtreeConversionProps" "tyname_valid
 val _ = emitIn "destTyvarPT_tyname_to_AST_typed" "cmlPtreeConversionProps" "destTyvarPT_tyname_to_AST";
 val _ = emitIn "user_expressible_type_def_typed" "cmlPtreeConversionProps" "user_expressible_type_def";
 val _ = emitIn "type_to_AST_def_typed" "cmlPtreeConversionProps" "type_to_AST_def";
+val _ = emitIn "ptree_head_TOK_typed" "cmlPtreeConversionProps" "ptree_head_TOK";

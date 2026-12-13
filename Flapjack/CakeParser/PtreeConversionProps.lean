@@ -239,4 +239,18 @@ decreasing_by
   all_goals omega
 end
 
+/-- Exact port of HOL `ptree_head_TOK`: a tree's head is a token exactly when
+    the tree is the leaf carrying it. -/
+@[hol "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml" "ptree_head_TOK"]
+theorem treeHead_tok {α β loc : Type} (pt : Misc.Grammar.ParseTree α β loc) (sym : α) :
+    (treeHead pt = .tok sym ↔ ∃ l, pt = .leaf (.tok sym, l)) ∧
+      (.tok sym = treeHead pt ↔ ∃ l, pt = .leaf (.tok sym, l)) := by
+  cases pt with
+  | leaf entry =>
+      obtain ⟨s, l⟩ := entry
+      cases s with
+      | tok t => simp [treeHead, eq_comm]
+      | nt r => simp [treeHead]
+  | node rule children => simp [treeHead]
+
 end Flapjack.CakeParser.PtreeConversionProps

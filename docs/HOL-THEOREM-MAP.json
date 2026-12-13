@@ -191716,5 +191716,13 @@
    "loc"
   ],
   "reviewer": "Source comparison with type_to_AST_def_typed: the mutual Definition's clauses for type_to_AST, typel_to_AST and typel_to_AST_PType, generic in the location type alpha, with HOL's local ND/LF overloads (Nd (mkNT n, ARB), Lf (TOK t, ARB)) and the two ARB parsetree values of the empty typel_to_AST lists. Lean keeps the same clause structure and list-pattern order in a mutual block; HOL's ARB locations are the reviewed holArb and its ARB trees are the reviewed holArb at the tree type, so the total_function_inhabitants qualifier names loc, the type binder whose single Nonempty instance supplies both."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "ptree_head_TOK",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "treeHead_tok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ptree_head_TOK: (ptree_head pt = TOK sym <=> ?l. pt = Lf (TOK sym,l)) and its commuted form, generic in the terminal, nonterminal and location types. Lean keeps both biconditionals over the reviewed generic treeHead and ParseTree; HOL's [simp] attribute is not reproduced because Lean's simp set is per-module, which changes no statement."
  }
 ]
