@@ -17,3 +17,4 @@ fun emitIn label thy name =
 
 val _ = emitIn "fringe_length_not_nullable_typed" "gramProps" "fringe_length_not_nullable";
 val _ = emitIn "fringe_length_ptree_typed" "gramProps" "fringe_length_ptree";
+val _ = emitIn "parsing_ind_typed" "gramProps" "parsing_ind";

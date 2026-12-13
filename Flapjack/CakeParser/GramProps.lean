@@ -84,4 +84,45 @@ theorem fringe_length_ptree {α β loc : Type} (G : Grammar α β) (i : List α)
     (fun head tail _ _ _ => trivial)
     pt hfringe hv
 
+/-- HOL's `NT_rank`-based head rank inside `parsing_ind`'s lexicographic
+    measure: a token ranks `0` and a nonterminal ranks by `NT_rank`. -/
+def parsingHeadRank (s : Symbol CakeParser.Token Nonterminal) : Nat :=
+  match s with
+  | .tok _ => 0
+  | .nt n => ntRank n
+
+/-- The lexicographic measure `(LENGTH (real_fringe pt), NT_rank (ptree_head pt))`
+    of HOL's `parsing_ind`, written as the `LEX_DEF` disjunction. -/
+def parsingRel (pt' pt : Flapjack.Misc.Grammar.ParseTree CakeParser.Token Nonterminal Locs) :
+    Prop :=
+  (realFringe pt').length < (realFringe pt).length ∨
+    (realFringe pt' = realFringe pt ∧
+      parsingHeadRank (treeHead pt') < parsingHeadRank (treeHead pt))
+
+/-- Original `parsing_ind` (`gramPropsScript.sml:340`): well-founded induction on
+    parse trees along the lexicographic `(LENGTH real_fringe, NT_rank ptree_head)`
+    measure.  HOL derives it from `WF_INDUCTION_THM` through `WF_LEX` and
+    `WF_inv_image`; the Lean proof builds the accessible sets of the
+    disjunction-shaped relation from the lexicographic order on the measure. -/
+@[hol "cakeml/semantics/proofs/gramPropsScript.sml" "parsing_ind"]
+theorem parsing_ind (P : Flapjack.Misc.Grammar.ParseTree CakeParser.Token Nonterminal Locs → Prop)
+    (h : ∀ pt, (∀ pt', parsingRel pt' pt → P pt') → P pt) : ∀ pt, P pt := by
+  have hlex : WellFounded (fun a b : Nat × Nat => Prod.Lex (· < ·) (· < ·) a b) :=
+    WellFounded.prod_lex Nat.lt_wfRel.wf Nat.lt_wfRel.wf
+  have hinv : WellFounded (InvImage (fun a b : Nat × Nat => Prod.Lex (· < ·) (· < ·) a b)
+      (fun pt : Flapjack.Misc.Grammar.ParseTree CakeParser.Token Nonterminal Locs =>
+        ((realFringe pt).length, parsingHeadRank (treeHead pt)))) :=
+    InvImage.wf _ hlex
+  have hsub : Subrelation parsingRel
+      (InvImage (fun a b : Nat × Nat => Prod.Lex (· < ·) (· < ·) a b)
+        (fun pt : Flapjack.Misc.Grammar.ParseTree CakeParser.Token Nonterminal Locs =>
+          ((realFringe pt).length, parsingHeadRank (treeHead pt)))) := by
+    intro pt' pt hr
+    rcases hr with hr | ⟨h1, h2⟩
+    · exact Prod.lex_def.2 (Or.inl hr)
+    · exact Prod.lex_def.2 (Or.inr ⟨congrArg List.length h1, h2⟩)
+  have hwf : WellFounded parsingRel := Subrelation.wf hsub hinv
+  intro pt
+  exact hwf.induction pt h
+
 end Flapjack.CakeParser
