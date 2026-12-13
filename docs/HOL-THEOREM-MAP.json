@@ -192129,5 +192129,21 @@
   "lean_name": "ast_pat1_size",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with ast_pat1_size_typed: pat1_size (xs : ast$pat list) = LENGTH xs + SUM (MAP pat_size xs). Lean keeps HOL's single argument xs and renders LENGTH as xs.length, MAP as List.map and SUM as List.sum. Q27 proof length: about 8 Lean lines against HOL's 2-line script (roughly 4x), disclosed beside the declaration."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/dataPropsScript.sml",
+  "hol_name": "funpow_dec_clock_clock",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/DataProps/Ticks.lean",
+  "lean_name": "funpow_decClock_clock",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared funpow_dec_clock_clock_typed: n and the single dataSem state s; HOL FUNPOW dec_clock n s equals Lean Nat.iterate decClock n s (the reviewed FUNPOW rendering) and the right side is s with clock := s.clock - n, exactly the Lean statement. Source: the HOL theorem is proved by induction on n with dec_clock_def; the Lean proof mirrors it."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/dataPropsScript.sml",
+  "hol_name": "evaluate_mk_ticks",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/DataProps/Ticks.lean",
+  "lean_name": "evaluate_mkTicksHOL",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared evaluate_mk_ticks_typed: binders p, s, n; the timeout branch clears clock, locals, stack and locals_size exactly as Lean does; the else branch evaluates p on FUNPOW dec_clock n s, rendered as Nat.iterate decClock n s. Source: the HOL proof unfolds evaluate_mk_ticks_def and rewrites with funpow_dec_clock_clock; the Lean proof is that same rewrite. The subtraction-form evaluate_mkTicks in the same module keeps its separate statement for the BviToData call-correctness chain."
  }
 ]
