@@ -192257,5 +192257,13 @@
   "lean_name": "zeroNotMemGenlistOffset",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against pan_common_props_typed_probe.out zero_not_mem_genlist_offset_typed: HOL zero_not_mem_genlist_offset (pan_commonPropsScript.sml:367) is forall t, LENGTH t <= 31 implies ~MEM 0w (MAP (n2w : num -> word5) (GENLIST (fun i. i + 1) (LENGTH t))). Lean keeps the polymorphic element type, the length bound as one hypothesis and the negation of membership; GENLIST becomes List.range with the same (i + 1) map, n2w : num -> word5 becomes BitVec.ofNat 5 and 0w is (0 : BitVec 5). The proof takes the witnessing index out of the mapped list, bounds it by the length hypothesis and shows BitVec.ofNat 5 (i + 1) is nonzero because i + 1 < 32."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/bvl_to_bviScript.sml",
+  "hol_name": "bvl_to_bvi_compile_inc_all_def",
+  "lean_path": "Flapjack/Compiler/Backend/BvlToBvi/SourcePipeline.lean",
+  "lean_name": "compileIncAllSource",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against bvl_to_bvi_source_probe.out bvl_to_bvi_compile_inc_all_typed: HOL bvl_to_bvi_compile_inc_all_def (bvl_to_bviScript.sml:586) threads the configuration through bvl_inline$compile_inc (inline_size_limit, split_main_at_seq, exp_cut, inlines), bvl_to_bvi$compile_inc (next_name1), bvi_tailrec$compile_prog (do_tailrec, next_name2), bvi_tmc$compile_prog (do_tmc, next_name3) and bvi_inline$compile_inc (bvi_inlines), returning (c, p). Lean keeps the two binders c and p in the capture's order, the same five let-steps and the same final pair; the configuration is the reviewed Config structure (Spt inline trees kept literal), and the five passes are the tagged compileInc, compileIncSource, compileProgSource (tailrec), compileProgSource (tmc) and compileIncSource (bvi_inline)."
  }
 ]
