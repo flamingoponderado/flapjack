@@ -192004,5 +192004,29 @@
   "lean_name": "pbaseList1_ok",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with PbaseList1_OK_typed: valid_ptree cmlG (pt : (token, MMLnonT, alpha) parsetree) /\\ MAP TK toks = ptree_fringe pt /\\ ptree_head pt = NN nPbaseList1 ==> exists (pl : pat list). ptree_PbaseList1 pt = SOME pl /\\ 0 < LENGTH pl, generic in the location type alpha, binder order pt then toks as in the capture. Lean keeps HOL's three-part conjunction as the single hypothesis in HOL's order (AGENTS.md B1); LENGTH is pl.length. ptree_PbaseList1 is ptreePbaseList1HOL. The proof is HOL's grammarTheory.ptree_ind as ParseTree.rec with a list motive: the one-child production reads one nPbase with Pattern_OK0's nPbase conjunct, and the two-child production reads the head nPbase and recurses on the nPbaseList1 tail, so the result is non-empty in both cases. NN is NT (mkNT n), rendered .nt (.inl n); MAP TK is toks.map .tok; ptree_fringe is the reviewed treeFringe; valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG (pre-existing carrier caveat). Q27 proof length: about 100 Lean lines against HOL's 18-line script (roughly 6x), disclosed beside the declaration."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "E_OK0",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "expr_ok0",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with E_OK0_typed: valid_ptree cmlG (pt : (token, MMLnonT, locs) parsetree) /\\ MAP TK toks = ptree_fringe pt ==> ((N : MMLnonT) in {nE; nEhandle; nElogicOR; nElogicAND; nEtuple; nEmult; nEadd; nElistop; nErel; nEcomp; nEbefore; nEtyped; nEapp; nEbase} /\\ ptree_head pt = NN N ==> exists (t : exp). ptree_Expr N pt = SOME t) /\\ ... eleven conjuncts in HOL's order, the last nine being the nEseq (with el <> []), nPEs, nElist2, nElist1, nLetDecs, nPE, nLetDec, nAndFDecls, nFDecl and nPEsfx readers. Lean keeps HOL's conjunction premise as the single hypothesis (AGENTS.md B1) and reproduces all eleven conjuncts in HOL's order; the free N is an explicit binder after pt and toks, as in the capture. ptree_Expr is ptreeExprHOL, ptree_Eseq is ptreeEseqHOL, ptree_PEs/ptree_PE/ptree_PEsfx are the HOL readers, ptree_Exprlist is ptreeExprlistHOL, ptree_LetDecs/ptree_LetDec are the HOL readers, ptree_AndFDecls/ptree_FDecl are the HOL readers. NN is NT (mkNT n), rendered .nt (.inl n); MAP TK is toks.map .tok; ptree_fringe is the reviewed treeFringe; valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG (pre-existing carrier caveat); the capture's locs is Misc.Location.Locs, so the Lean statement is at Mlptree. The proof is HOL's grammarTheory.ptree_ind as the nested-inductive ParseTree.rec with a list motive over the joint statement ExprStmt; every production of the twenty-four readers is decomposed by length and atom matching into its own chain lemma (one per nonterminal), and the node case dispatches the matching conjunct while the other ten are vacuous by head inequality. Q27 proof length: about 1100 Lean lines against HOL's 65-line script (roughly 17x), disclosed beside the declaration."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "E_OK",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "expr_ok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with E_OK_typed: valid_ptree cmlG (pt : (token, MMLnonT, locs) parsetree) /\\ MAP TK toks = ptree_fringe pt /\\ ptree_head pt = NN nE ==> exists (t : exp). ptree_Expr nE pt = SOME t. Lean keeps HOL's three-part conjunction as the single hypothesis in HOL's order (AGENTS.md B1) and the binder order pt then toks. HOL defines this theorem as `okify CONJUNCT1 `nE` E_OK0`, i.e. the first conjunct of E_OK0 instantiated at nE with the set membership discharged; Lean applies (expr_ok0 pt toks .nE) and discharges the membership. NN is NT (mkNT n), rendered .nt (.inl n); MAP TK is toks.map .tok; ptree_fringe is the reviewed treeFringe; valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG (pre-existing carrier caveat); the capture's locs is Misc.Location.Locs, so the Lean statement is at Mlptree. Q27 proof length: about 10 Lean lines against HOL's one-line derivation (roughly 10x), disclosed beside the declaration."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "AndFDecls_OK",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "andFDecls_ok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with AndFDecls_OK_typed: valid_ptree cmlG (pt : (token, MMLnonT, locs) parsetree) /\\ MAP TK toks = ptree_fringe pt /\\ ptree_head pt = NN nAndFDecls ==> exists (fds : (mlstring # mlstring # exp) list). ptree_AndFDecls pt = SOME fds. Lean keeps HOL's three-part conjunction as the single hypothesis in HOL's order (AGENTS.md B1) and the binder order pt then toks. HOL defines this theorem as `okify CONJUNCT1 `nAndFDecls` E_OK0`, i.e. the ninth conjunct of E_OK0 instantiated at nAndFDecls; Lean applies (expr_ok0 pt toks .nAndFDecls) and projects the ninth conjunct. NN is NT (mkNT n), rendered .nt (.inl n); MAP TK is toks.map .tok; ptree_fringe is the reviewed treeFringe; valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG (pre-existing carrier caveat); the capture's locs is Misc.Location.Locs, so the Lean statement is at Mlptree. Q27 proof length: about 10 Lean lines against HOL's one-line derivation (roughly 10x), disclosed beside the declaration."
  }
 ]
