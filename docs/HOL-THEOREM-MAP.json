@@ -192730,5 +192730,45 @@
   "lean_name": "cmlPEG_total",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with the replayed cmlPEG_total_typed (`\u2200s e. e \u2208 Gexprs cmlPEG \u21d2 \u2203r. peg_eval cmlPEG (s,e) r`, binders `s e`): HOL's `val cmlPEG_total = peg_eval_total |> Q.GEN `G` |> Q.ISPEC `cmlPEG` |> C MATCH_MP PEG_wellformed` is exactly this instantiation, so the Lean theorem is `peg_eval_total cmlPEG PEG_wellformed s e he` with the same binder order `s e`, the same `Gexprs`/`PegEval` renderings and no added premise. The statement is an SML-level `val`, so the probe replays it with `Parse.Term` rather than a theory-DB lookup. No other change. Signature sweep: no check fires."
+ },
+ {
+  "hol_path": "cakeml/compiler/parsing/cmlPEGScript.sml",
+  "hol_name": "parse_TopLevelDecs_total",
+  "lean_path": "Flapjack/CakeParser/PegWellformed.lean",
+  "lean_name": "parse_TopLevelDecs_total",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with parse_TopLevelDecs_total_typed (`\u2200i. \u2203r. peg_exec cmlPEG (pnt nTopLevelDecs) i [] NONE [] done failed = Result r`): the Lean theorem binds `i` and concludes the same existential with the reviewed `pegExec`/`pnt`/`none`/`.done`/`.failed`/`.result` renderings. HOL derives it as `MATCH_MP peg_exec_total PEG_wellformed |> REWRITE_RULE [peg_start] |> Q.GEN 'i'`; the Lean proof is exactly `pegExecTotal cmlPEG i PEG_wellformed`, whose `cmlPEG.start` is definitionally `pnt .nTopLevelDecs` (the `peg_start` rewrite). No added premise or carrier change. Signature sweep: no check fires."
+ },
+ {
+  "hol_path": "cakeml/compiler/parsing/cmlPEGScript.sml",
+  "hol_name": "coreloop_TopLevelDecs_total",
+  "lean_path": "Flapjack/CakeParser/PegWellformed.lean",
+  "lean_name": "coreloop_TopLevelDecs_total",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with coreloop_TopLevelDecs_total_typed (`\u2200i. \u2203r. coreloop cmlPEG (Ev (pnt nTopLevelDecs) i [] NONE [] done failed) = SOME (Result r)`): the Lean theorem binds `i` and concludes the same existential with `coreloop`, `.ev`, `none`, `.done`, `.failed` and `.result` as the reviewed renderings. HOL derives it as `MATCH_MP coreloop_total PEG_wellformed |> REWRITE_RULE [peg_start]`; the Lean proof is `coreloopTotal cmlPEG i PEG_wellformed` with the same `cmlPEG.start = pnt .nTopLevelDecs` identification. No added premise or carrier change. Signature sweep: no check fires."
+ },
+ {
+  "hol_path": "cakeml/compiler/parsing/proofs/pegCompleteScript.sml",
+  "hol_name": "peg_respects_firstSets",
+  "lean_path": "Flapjack/CakeParser/PegFirstSets.lean",
+  "lean_name": "peg_respects_firstSets",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with peg_respects_firstSets_typed (`\u2200N i0 t l. t \u2209 firstSet cmlG [NT N] \u2227 \u00acpeg0 cmlPEG (nt N I) \u2227 nt N I \u2208 Gexprs cmlPEG \u21d2 \u2203fl fe. peg_eval cmlPEG ((t,l)::i0, nt N I) (Failure fl fe)`): the same binders `N i0 t l` in the same order, the same three conjunct premises as separate hypotheses h1/h2/h3 (the project rule is one hypothesis per HOL conjunct), and the same `\u2203fl fe` conclusion, with `firstSet`/`Symbol.nt`/`Peg0`/`Gexprs`/`PegEval`/`.failure` as the reviewed renderings. Sweep A flag (HOL conjunction premise 2 vs 0 conjunction operators in the Lean hypotheses): justified by that same one-hypothesis-per-conjunct rule, as the round-1/2 review required. The proof follows HOL's contraposition route through `cmlPEG_total`, `peg_deterministic`, `peg_sound`, `not_peg0_LENGTH_decreases` and `rfirstSet_nonempty_fringe`; the `Gexprs` membership that HOL reads off its computed `PEG_exprs` set is supplied by a reachability lemma through `nEhandle`'s rule. Q27 disclosure: HOL's proof is 25 lines, the Lean proof about 40, well under 2x."
+ },
+ {
+  "hol_path": "cakeml/compiler/parsing/proofs/pegCompleteScript.sml",
+  "hol_name": "firstSet_respect_peg_eval_not_success",
+  "lean_path": "Flapjack/CakeParser/PegFirstSets.lean",
+  "lean_name": "firstSet_respect_peg_eval_not_success",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with firstSet_respect_peg_eval_not_success_typed (`\u2200e0 r i i0 l N t. t \u2209 firstSet cmlG [NT N] \u2227 \u00acpeg0 cmlPEG (nt N I) \u2227 nt N I \u2208 Gexprs cmlPEG \u21d2 \u00acpeg_eval cmlPEG ((t,l)::i0, nt N I) (Success i r e0)`): the Lean theorem binds `e0 r i i0 l N t` in the typed capture's quantified-variable order (HOL's `free_vars` order for the implicitly quantified statement), splits the three-conjunct premise into h1/h2/h3, and concludes the same negated success with the reviewed `firstSet`/`Peg0`/`Gexprs`/`PegEval`/`.success` renderings. Sweep A flag (2 conjunction operators in the HOL premise vs 0 in the Lean hypotheses): justified by the one-hypothesis-per-conjunct rule. HOL derives the statement from `peg_respects_firstSets` and `peg_det`; the Lean proof uses `peg_respects_firstSets` and the reviewed `peg_deterministic`. No other change."
+ },
+ {
+  "hol_path": "cakeml/compiler/parsing/proofs/pegCompleteScript.sml",
+  "hol_name": "eOR_wrongtok",
+  "lean_path": "Flapjack/CakeParser/PegFirstSets.lean",
+  "lean_name": "eOR_wrongtok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with eOR_wrongtok_typed (`\u2200eo r i i0 loc. \u00acpeg_eval cmlPEG ((RaiseT,loc)::i0, nt (mkNT nElogicOR) I) (Success i r eo) \u2227 \u00acpeg_eval ... (FnT,loc) ... \u2227 \u00acpeg_eval ... (CaseT,loc) ... \u2227 \u00acpeg_eval ... (IfT,loc) ...`): the Lean theorem binds `eo r i i0 loc` in the typed capture's order and states the same four conjuncts in the same order, with `RaiseT`/`FnT`/`CaseT`/`IfT` as `.raiseT`/`.fnT`/`.caseT`/`.ifT`, `mkNT` as `Sum.inl` and `nt ... I` as `.nt ... id`. HOL closes it with `simp[firstSet_respect_peg_eval_not_success]`; the Lean proof supplies the three premises per token from the ported `firstSet_nElogicOR`/`firstSet_nEbase`/`firstSet_nFQV`/`firstSet_nEliteral`/`firstSet_nV`/`firstSet_nConstructorName` chain, `notPeg0_nElogicOR` and a `Gexprs` reachability lemma. No other change. Signature sweep: no check fires."
  }
 ]

@@ -52,3 +52,4 @@ val _ = emit "parse_TopLevelDecs_total_typed" cmlPEGTheory.parse_TopLevelDecs_to
 val _ = emit "cmlG_def_typed" (DB.fetch "gram" "cmlG_def");
 val _ = emit "Ndl_def_typed" (DB.fetch "gram" "Ndl_def");
 val _ = emit "Lfl_def_typed" (DB.fetch "gram" "Lfl_def");
+val _ = emit "coreloop_TopLevelDecs_total_typed" cmlPEGTheory.coreloop_TopLevelDecs_total;

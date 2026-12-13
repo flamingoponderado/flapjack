@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.CakeParser.CmlPegProps
+public import Flapjack.CakeParser.PegExecCorrect
 public import Flapjack.Misc.PegLaws
 
 @[expose] public section
@@ -678,5 +679,23 @@ theorem cmlPEG_total (s : List (Token × Locs))
     (he : e ∈ Gexprs cmlPEG) :
     ∃ r, PegEval cmlPEG (s, e) r :=
   peg_eval_total cmlPEG PEG_wellformed s e he
+
+/-- Original `parse_TopLevelDecs_total` (`cmlPEGScript.sml:797`): the PEG
+    machine terminates on `nTopLevelDecs` at every input.  HOL derives it as
+    `MATCH_MP peg_exec_total PEG_wellformed |> REWRITE_RULE [peg_start]`, whose
+    `peg_start` rewrite is `cmlPEG.start = pnt nTopLevelDecs`. -/
+@[hol "cakeml/compiler/parsing/cmlPEGScript.sml" "parse_TopLevelDecs_total"]
+theorem parse_TopLevelDecs_total (i : List (Token × Locs)) :
+    ∃ r, pegExec cmlPEG (pnt .nTopLevelDecs) i [] none [] .done .failed = .result r :=
+  pegExecTotal cmlPEG i PEG_wellformed
+
+/-- Original `coreloop_TopLevelDecs_total` (`cmlPEGScript.sml:801`): the PEG
+    loop terminates on `nTopLevelDecs` at every input.  HOL derives it as
+    `MATCH_MP coreloop_total PEG_wellformed |> REWRITE_RULE [peg_start]`. -/
+@[hol "cakeml/compiler/parsing/cmlPEGScript.sml" "coreloop_TopLevelDecs_total"]
+theorem coreloop_TopLevelDecs_total (i : List (Token × Locs)) :
+    ∃ r, coreloop cmlPEG (.ev (pnt .nTopLevelDecs) i [] none [] .done .failed) =
+      some (.result r) :=
+  coreloopTotal cmlPEG i PEG_wellformed
 
 end Flapjack.CakeParser

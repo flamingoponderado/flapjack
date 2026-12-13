@@ -12960,6 +12960,7 @@ run_probe cml_peg_typed_probeScript.sml cml_peg_typed_probe.out \
   peg0_tokSymP_typed peg0_choicel_typed FDOM_cmlPEG_typed FDOM_cmlPEG_nts_typed \
   NTS_in_PEG_exprs_typed PEG_wellformed_typed cml_wfpeg_thm_typed \
   parse_TopLevelDecs_total_typed cmlG_def_typed Ndl_def_typed Lfl_def_typed \
+  coreloop_TopLevelDecs_total_typed \
   "$cake_dir/compiler/parsing/cmlPEGScript.sml" \
   "$cake_dir/compiler/parsing"
 
@@ -13811,7 +13812,8 @@ run_probe peg_complete_typed_probeScript.sml peg_complete_typed_probe.out \
   ptree_head_eq_tok0_typed ptree_loc_left_insert1_typed \
   ptree_loc_left_insert2_typed ptree_loc_left_insert_typed \
   left_insert_mk_linfix_typed ptPapply0_FOLDL_typed \
-  cmlPEG_total_typed \
+  cmlPEG_total_typed peg_respects_firstSets_typed \
+  firstSet_respect_peg_eval_not_success_typed eOR_wrongtok_typed \
   "$cake_dir/compiler/parsing/proofs/pegCompleteScript.sml" \
   "$cake_dir/compiler/parsing/proofs"
 
