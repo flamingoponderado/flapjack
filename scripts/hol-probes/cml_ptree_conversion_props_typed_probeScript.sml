@@ -29,3 +29,4 @@ val _ = emitIn "types_inverted_typed" "cmlPtreeConversionProps" "types_inverted"
 val _ = emitIn "type_to_AST_injection_typed" "cmlPtreeConversionProps" "type_to_AST_injection";
 val _ = emitIn "ptree_Type_surjection_typed" "cmlPtreeConversionProps" "ptree_Type_surjection";
 val _ = emitIn "tuplify_OK_typed" "cmlPtreeConversionProps" "tuplify_OK";
+val _ = emitIn "UQTyOp_OK_typed" "cmlPtreeConversionProps" "UQTyOp_OK";

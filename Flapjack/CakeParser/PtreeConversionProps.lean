@@ -281,7 +281,7 @@ set_option linter.unusedSimpArgs false in
 /-- Exact port of HOL `types_inverted`: the conversions of expressible types
     and type lists invert their parse-tree readers, and the produced trees
     are valid `cmlG` trees with the expected heads. HOL's location type is
-    generic; its total `ARB` is the reviewed `holArb`, inherited through
+    generic, with its total `ARB` the reviewed `holArb`, inherited through
     `typeToAst`. -/
 @[hol "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml" "types_inverted"
   (total_function_inhabitants := [loc])]
@@ -557,5 +557,113 @@ theorem tuplify_ok (tl : List AstT) (h : tl ≠ []) :
       intro hh
       rw [ue_attup, hh]
       simp
+
+private theorem matchesProduction_length :
+    ∀ (p : List CakeParser.CfgGrammar.Atom) (rhs : List (Symbol Token Nonterminal)),
+      CakeParser.CfgGrammar.matchesProduction p rhs = true → p.length = rhs.length := by
+  intro p
+  induction p with
+  | nil =>
+      intro rhs h
+      cases rhs with
+      | nil => rfl
+      | cons _ _ => simp [CakeParser.CfgGrammar.matchesProduction] at h
+  | cons a p' ih =>
+      intro rhs h
+      cases rhs with
+      | nil => simp [CakeParser.CfgGrammar.matchesProduction] at h
+      | cons b rhs' =>
+          simp only [CakeParser.CfgGrammar.matchesProduction, Bool.and_eq_true] at h
+          have := ih rhs' h.2
+          simp only [List.length_cons]
+          omega
+
+private theorem matchesAtom_anyAlpha {sym : Symbol Token Nonterminal} :
+    CakeParser.CfgGrammar.matchesAtom .anyAlpha sym = true →
+      ∃ s : MlString, sym = .tok (.alphaT s) := by
+  cases sym with
+  | tok t =>
+      cases t
+      all_goals simp [CakeParser.CfgGrammar.matchesAtom]
+  | nt r => simp [CakeParser.CfgGrammar.matchesAtom]
+
+private theorem matchesAtom_anySymbol {sym : Symbol Token Nonterminal} :
+    CakeParser.CfgGrammar.matchesAtom .anySymbol sym = true →
+      ∃ s : MlString, sym = .tok (.symbolT s) := by
+  cases sym with
+  | tok t =>
+      cases t
+      all_goals simp [CakeParser.CfgGrammar.matchesAtom]
+  | nt r => simp [CakeParser.CfgGrammar.matchesAtom]
+
+/-- Exact port of HOL `UQTyOp_OK`: a valid `cmlG` tree with head `nUQTyOp`
+    reads back as an unqualified type operator. HOL's three-part premise is
+    kept as one hypothesis. -/
+@[hol "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml" "UQTyOp_OK"]
+theorem uqTyop_ok {loc : Type} (pt : TokenTree Nonterminal loc) (toks : List Token)
+    (h : validPtree CakeParser.CfgGrammar.cmlGrammar pt ∧
+      treeHead pt = .nt (.inl .nUQTyOp) ∧ toks.map .tok = treeFringe pt) :
+    ∃ utyop : MlString, ptreeUQTyopHOL pt = some utyop := by
+  obtain ⟨hval, hhead, hfr⟩ := h
+  cases pt with
+  | leaf entry =>
+      obtain ⟨s, l⟩ := entry
+      cases s with
+      | tok t => simp [treeHead] at hhead
+      | nt r =>
+          simp only [treeHead] at hhead
+          simp only [treeFringe] at hfr
+          cases toks with
+          | nil => simp at hfr
+          | cons t ts => simp at hfr
+  | node rl children =>
+      obtain ⟨r, l⟩ := rl
+      simp only [treeHead, Symbol.nt.injEq] at hhead
+      subst hhead
+      rw [validPtree.eq_2] at hval
+      obtain ⟨prods, hlook, hmem⟩ := hval.1
+      rw [CakeParser.CfgGrammar.lookup_nonterminal] at hlook
+      have hprods : prods = fun rhs =>
+          (CakeParser.CfgGrammar.productions .nUQTyOp).any
+            (fun pattern => CakeParser.CfgGrammar.matchesProduction pattern rhs) = true :=
+        (Option.some.inj hlook).symm
+      rw [hprods] at hmem
+      simp only [CakeParser.CfgGrammar.productions, List.any_cons, List.any_nil,
+        Bool.or_eq_true, Bool.false_eq_true, or_false] at hmem
+      have hlen : (children.map treeHead).length = 1 := by
+        rcases hmem with hm | hm
+        · have h := matchesProduction_length [CakeParser.CfgGrammar.Atom.anyAlpha]
+            (children.map treeHead) hm
+          simp only [List.length_cons, List.length_nil] at h
+          omega
+        · have h := matchesProduction_length [CakeParser.CfgGrammar.Atom.anySymbol]
+            (children.map treeHead) hm
+          simp only [List.length_cons, List.length_nil] at h
+          omega
+      obtain ⟨child, rfl⟩ : ∃ child, children = [child] := by
+        rcases children with _ | ⟨a, rest⟩
+        · simp at hlen
+        · rcases rest with _ | ⟨b, rest'⟩
+          · exact ⟨a, rfl⟩
+          · simp at hlen
+      simp only [List.map_cons, List.map_nil] at hmem
+      have hchild : ∃ s : MlString,
+          treeHead child = .tok (.alphaT s) ∨ treeHead child = .tok (.symbolT s) := by
+        rcases hmem with hm | hm
+        · simp [CakeParser.CfgGrammar.matchesProduction] at hm
+          exact (matchesAtom_anyAlpha hm).imp fun s hs => Or.inl hs
+        · simp [CakeParser.CfgGrammar.matchesProduction] at hm
+          exact (matchesAtom_anySymbol hm).imp fun s hs => Or.inr hs
+      obtain ⟨s, hs | hs⟩ := hchild
+      · have hleaf : ∃ l', child = .leaf (.tok (.alphaT s), l') :=
+          (treeHead_tok child (.alphaT s)).1.mp hs
+        obtain ⟨l', rfl⟩ := hleaf
+        simp [ptreeUQTyopHOL, Misc.Grammar.destLf, Misc.Grammar.destTokSym,
+          CakeParser.destSymbolT, CakeParser.destAlphaT]
+      · have hleaf : ∃ l', child = .leaf (.tok (.symbolT s), l') :=
+          (treeHead_tok child (.symbolT s)).1.mp hs
+        obtain ⟨l', rfl⟩ := hleaf
+        simp [ptreeUQTyopHOL, Misc.Grammar.destLf, Misc.Grammar.destTokSym,
+          CakeParser.destSymbolT, CakeParser.destAlphaT]
 
 end Flapjack.CakeParser.PtreeConversionProps

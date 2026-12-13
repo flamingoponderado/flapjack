@@ -191756,5 +191756,13 @@
   "lean_name": "tuplify_ok",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with tuplify_OK_typed: (tl :ast_t list) <> [] ==> exists t. tuplify tl = SOME t /\\ (EVERY user_expressible_type tl ==> user_expressible_type t). Lean keeps the same premise, existential, tuplify equation and implication; HOL's EVERY user_expressible_type is the mutual helper userExpressibleTypes (the direct EVERY recursion), and the proof is HOL's case split on the list length (one element vs at least two, where tuplify yields Attup). No instances, ARB or added hypotheses."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "UQTyOp_OK",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "uqTyop_ok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with UQTyOp_OK_typed: valid_ptree cmlG pt /\\ ptree_head pt = NN nUQTyOp /\\ MAP TK toks = ptree_fringe pt ==> exists utyop. ptree_UQTyop pt = SOME utyop, generic in the location type alpha. Lean keeps the three-part HOL conjunction as the single premise hypothesis (AGENTS.md B1), so the signature sweep's A flag is the documented conjunction-split heuristic. HOL's NN nUQTyOp is NT (mkNT nUQTyOp), rendered .nt (.inl .nUQTyOp); MAP TK is toks.map .tok and ptree_fringe is the reviewed treeFringe; valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG (pre-existing carrier caveat). The proof follows HOL's start tactic: the fringe rules out a leaf, validPtree.eq_2 plus productions .nUQTyOp = [[anyAlpha], [anySymbol]] and the equal-length invariant of matchesProduction force a single child, and treeHead_TOK makes that child a leaf carrying an alpha or symbol token."
  }
 ]
