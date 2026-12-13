@@ -191574,5 +191574,31 @@
    "code"
   ],
   "reviewer": "Compared HOL SUBMAP_rel_EX (closPropsScript.sml:3346) with the Lean statement: SUBMAP_rel z1 z2 yields some code map such that z2 is z1 with that code and z1.code is a submap of it. HOL obtains it by cases on z2; the Lean proof projects the state equality and the submap conjunct of the reviewed CodeExtension, so the same witness and the same two conjuncts are asserted. Canonical finite-map state carrier with the checked roundtrip witness."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml",
+  "hol_name": "do_app_SUBMAP_Rerr",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/EvaluateCodeSubmap.lean",
+  "lean_name": "doApp_codeExtension_err",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": [
+   "refs",
+   "code"
+  ],
+  "reviewer": "Compared HOL do_app_SUBMAP_Rerr (closPropsScript.sml:3404) with the Lean statement: a primitive application failing with error r in the source state and a safe code extension s1 s2 imply the same error r in the target state. HOL obtains it from the local do_app_lemma (simple_val_rel_do_app instantiated at value equality and SUBMAP_rel); Lean uses the reviewed simpleValRelDoApp at the same two relations, with AdjustOracle.simpleValRelEq for HOL's local simple_val_rel_alt and the new codeExtension_simpleStateRel for HOL's local do_app_lemma_simp, then identifies the error through excRel. The two HOL conjunct premises are kept as two Lean hypotheses. The dependency closure reaches the reviewed floating-point primitives, so reals_as_rational_cuts is inherited and documented in SOUNDNESS item 8.",
+  "inherits_reals_as_rational_cuts": true
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml",
+  "hol_name": "do_app_SUBMAP_Rval",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/EvaluateCodeSubmap.lean",
+  "lean_name": "doApp_codeExtension_val",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": [
+   "refs",
+   "code"
+  ],
+  "reviewer": "Compared HOL do_app_SUBMAP_Rval (closPropsScript.sml:3414) with the Lean statement: a successful primitive application in the source state and a safe code extension yield a target run with the same value and a final state still related by the extension. Same instantiation of simpleValRelDoApp at value equality and SUBMAP_rel as the Rerr counterpart; the HOL conjunct premise is split into two hypotheses. The dependency closure reaches the reviewed floating-point primitives, so reals_as_rational_cuts is inherited and documented in SOUNDNESS item 8.",
+  "inherits_reals_as_rational_cuts": true
  }
 ]
