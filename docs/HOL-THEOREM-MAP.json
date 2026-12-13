@@ -191796,5 +191796,37 @@
   "lean_name": "typeName_ok",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with TypeName_OK_typed: valid_ptree cmlG pt /\\ ptree_head pt = NN nTypeName /\\ MAP TK toks = ptree_fringe pt ==> exists tn. ptree_TypeName pt = SOME tn, with pt at (token, MMLnonT, locs) parsetree. Lean keeps the three-part HOL conjunction as the single premise hypothesis (AGENTS.md B1) and matches HOL's monomorphic location type: ptree_TypeName_def is defined at HOL's mlptree (location locs), so the statement uses the reviewed Mlptree abbrev rather than generalising the location. ptree_TypeName is ptreeTypeNameHOL and HOL's mlstring list # mlstring result is List MlString x MlString. The three grammar productions [[nUQTyOp], [lparT, nTyVarList, rparT, nUQTyOp], [check isTyvar, nUQTyOp]] are matched by length (1, 4, 2); the one-child branch reuses uqTyop_ok, the four-child branch splits the token list (map_eq_append_split) and reuses tyVarList_ok and uqTyop_ok, and the two-child branch reads the TyvarT leaf through destTyvarPT and reuses uqTyop_ok. HOL's NN is NT (mkNT n), rendered .nt (.inl n); MAP TK is toks.map .tok; ptree_fringe is the reviewed treeFringe; valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG (pre-existing carrier caveat)."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "V_OK",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "v_ok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with V_OK_typed: valid_ptree cmlG pt /\\ ptree_head pt = NN nV /\\ MAP TK toks = ptree_fringe pt ==> exists i : mlstring. ptree_V pt = SOME i, generic in the location type alpha. Lean keeps the three-part HOL conjunction as the single premise hypothesis (AGENTS.md B1). ptree_V is ptreeVHOL; HOL's NN is NT (mkNT n), rendered .nt (.inl n); MAP TK is toks.map .tok; ptree_fringe is the reviewed treeFringe; valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG (pre-existing carrier caveat). The two single-atom productions [[check (alpha lowerInitialNotReserved)] and [[check (symbol validPrefix)]] give one child whose token is an AlphaT or a SymbolT leaf; the reader's destAlphaT <|> destSymbolT then returns that name."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "UQConstructorName_OK",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "uqConstructorName_ok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with UQConstructorName_OK_typed: valid_ptree cmlG pt /\\ ptree_head pt = NN nUQConstructorName /\\ MAP TK toks = ptree_fringe pt ==> exists i : mlstring. ptree_UQConstructorName pt = SOME i, generic in the location type alpha. Lean keeps the three-part HOL conjunction as the single premise hypothesis (AGENTS.md B1). ptree_UQConstructorName is ptreeUQConstructorNameHOL; HOL's NN is NT (mkNT n), rendered .nt (.inl n); MAP TK is toks.map .tok; ptree_fringe is the reviewed treeFringe; valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG (pre-existing carrier caveat). The single production [[check (alpha upperInitial)]] gives one child whose token is an AlphaT leaf, which destAlphaT reads back."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "ConstructorName_OK",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "constructorName_ok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ConstructorName_OK_typed: valid_ptree cmlG pt /\\ ptree_head pt = NN nConstructorName /\\ MAP TK toks = ptree_fringe pt ==> exists i : (mlstring, mlstring) id. ptree_ConstructorName pt = SOME i, generic in the location type alpha. Lean keeps the three-part HOL conjunction as the single premise hypothesis (AGENTS.md B1). ptree_ConstructorName is ptreeConstructorNameHOL; HOL's NN is NT (mkNT n), rendered .nt (.inl n); MAP TK is toks.map .tok; ptree_fringe is the reviewed treeFringe; valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG (pre-existing carrier caveat). The two single-atom productions are matched by length: the nUQConstructorName child reuses uqConstructorName_ok (the leaf alternative is ruled out by the fringe), and the LongidT leaf is read through destLongidT and Long_Short."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "FQV_OK",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "fqv_ok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with FQV_OK_typed: valid_ptree cmlG pt /\\ ptree_head pt = NN nFQV /\\ MAP TK toks = ptree_fringe pt ==> exists i : (mlstring, mlstring) id. ptree_FQV pt = SOME i, generic in the location type alpha. Lean keeps the three-part HOL conjunction as the single premise hypothesis (AGENTS.md B1). ptree_FQV is ptreeFQVHOL; HOL's NN is NT (mkNT n), rendered .nt (.inl n); MAP TK is toks.map .tok; ptree_fringe is the reviewed treeFringe; valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG (pre-existing carrier caveat). The two single-atom productions are matched by length: the nV child reuses v_ok (the leaf alternative is ruled out by the fringe), and the LongidT leaf is read through destLongidT and Long_Short."
  }
 ]
