@@ -2704,7 +2704,7 @@
     {"bytes": 200, "out": "wordconvs_label_safety_probe.out", "rows": 14, "sha256": "43ab97b4242d76cd4ec57df9d670ae3bfdee9cf8964dc5dae7503b8953f1909f"},
     {"bytes": 188, "out": "wordconvs_name_mono_probe.out", "rows": 6, "sha256": "13e29790deb918245cfe46ca9ae526da5b2765c00e622e83afd29a2bb0457808"},
     {"bytes": 284, "out": "wordconvs_program_mono_probe.out", "rows": 12, "sha256": "fa2d97500a9db803c98e6d8ee2bac4a5803763ddcff7b4070cc6cd215df18042"},
-    {"bytes": 82, "out": "wordlang_cutsets_max_probe.out", "rows": 8, "sha256": "8aa529889399d6327f4678c65507b8cbbeb288b63e6cbe4e6b2f8c6f1c8bd250"},
+    {"bytes": 2024, "out": "wordlang_cutsets_max_probe.out", "rows": 13, "sha256": "0982f420f61353f8dc1df2105815f26556631a028501ccbe74af824e48ff17b1"},
     {"bytes": 346, "out": "wordlang_max_var_inst_probe.out", "rows": 26, "sha256": "615931aa8293b73610f60c2ea5faf466c31f922efbe88f6fccdfaa1145981dd5"},
     {"bytes": 475, "out": "wordlang_max_var_probe.out", "rows": 37, "sha256": "5a1b0fcd6b4c96ff2e36ad807142f65ea2a0250ae0848eb9e42297a95883f96b"},
     {"bytes": 402, "out": "wordsem_alloc_const_probe.out", "rows": 3, "sha256": "bf1d9991a783c4b5c14b719db78df835174fe15469bcece33ef5717230aa52c0"},

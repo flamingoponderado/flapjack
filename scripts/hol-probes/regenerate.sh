@@ -4015,6 +4015,8 @@ run_probe wordlang_max_var_probeScript.sml wordlang_max_var_probe.out \
 
 run_probe wordlang_cutsets_max_probeScript.sml wordlang_cutsets_max_probe.out \
   cm_empty cm_left cm_right cm_both cm_zero cm_nonwf cm_raw cm_deep \
+  word_exp_size_def_typed store_name_size_def_typed binop_size_def_typed \
+  shift_size_def_typed mem_imp_exp_size_typed \
   "$cake_dir/compiler/backend/wordLangScript.sml" "$cake_dir/compiler/backend"
 
 run_probe wordlang_max_var_inst_probeScript.sml wordlang_max_var_inst_probe.out \

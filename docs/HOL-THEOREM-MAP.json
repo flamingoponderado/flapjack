@@ -116254,6 +116254,15 @@
   "words_as_type_indexed_bitvec": true
  },
  {
+  "hol_path": "cakeml/compiler/backend/wordLangScript.sml",
+  "hol_name": "MEM_IMP_exp_size",
+  "lean_path": "Flapjack/Pancake/WordLang/GeneratedSize.lean",
+  "lean_name": "wordMemImpExpSizeHOL",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Compared with MEM_IMP_exp_size_typed (scripts/hol-probes/wordlang_cutsets_max_probe.out): \u2200 (xs : \u03b1 exp list) (a : \u03b1 exp). MEM a xs \u21d2 exp_size (l : \u03b1 -> num) a < exp1_size l xs. Lean keeps the binder order xs, a with HOL's free size-function variable l as the explicit binder f before them, the same strict inequality and the same constant-type parameter, over the exact WordLangExpHOL (BitVec width) carrier (HOL's Const ('a word) folded into const : BitVec width) with the word dimension as the standard positive-width BitVec width and [NeZero width]. MEM is list membership; exp_size and exp1_size are the documented wordExpSizeHOL and wordExpListSizeHOL transcriptions of HOL's generated functions, with storeNameSizeHOL for store_name_size (0 on the seventeen nullary constructors, 1 + w2n a on Temp a) and the constant 0 for binop_size and shift_size, all pinned by the typed captures word_exp_size_def_typed, store_name_size_def_typed, binop_size_def_typed and shift_size_def_typed in the same probe; the generated size functions are untagged because HOL has no textual declaration for them. No quantifier, hypothesis, or side condition is added. Q27: 19 Lean lines against HOL's 7 (~2.7x)."
+ },
+ {
   "hol_path": "cakeml/compiler/encoders/riscv/proofs/riscv_targetProofScript.sml",
   "hol_name": "word_extract_6",
   "lean_path": "Flapjack/RiscV/CorrectnessEncoding.lean",
