@@ -192217,5 +192217,13 @@
   "lean_name": "readIdentHOL_less",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against lexer_fun_typed_probe.out read_Ident_LESS_typed: HOL read_Ident_LESS (lexer_funScript.sml:353) is forall xs l acc s loc rest, read_Ident xs l acc = (s,loc,rest) implies if xs = [] then rest = [] else STRLEN rest < STRLEN xs. Lean keeps the six binders in the capture's order, the tuple equality as one hypothesis, HOL string as List HolChar with [] for the empty string, and STRLEN as length. The proof follows HOL's ho_match_mp_tac read_Ident_ind as a strong induction on the input length (the definition recurses on a shorter suffix rather than a structural subterm), with HOL's read_while_thm supplying the bound in the read_while branches."
+ },
+ {
+  "hol_path": "cakeml/semantics/lexer_funScript.sml",
+  "hol_name": "next_sym_LESS",
+  "lean_path": "Flapjack/CakeParser/LexerHOL.lean",
+  "lean_name": "nextSymHOL_less",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against lexer_fun_typed_probe.out next_sym_LESS_typed: HOL next_sym_LESS (lexer_funScript.sml:366) is forall input l s l' rest, next_sym input l = SOME (s,l',rest) implies STRLEN rest < STRLEN input. Lean keeps the five binders in the capture's order, the SOME premise as one hypothesis and STRLEN as length, with HOL string as List HolChar. The proof follows HOL's ho_match_mp_tac next_sym_ind as Lean's nextSymHOL.induct (one case per definition branch), closing each branch with the corresponding bound on the returned rest list (read_while_thm, read_string_thm, read_FFIcall_reduces_input, read_Ident_LESS, skip_comment_thm) or with the induction hypothesis for the two recursive calls. Q27 disclosure: the Lean proof is about ten times HOL's, because HOL discharges all nineteen branches at once with gvs [AllCaseEqs()] and imp_res_tac while Lean writes each branch out; noted beside the declaration and in the progress file."
  }
 ]

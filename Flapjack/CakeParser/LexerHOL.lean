@@ -721,6 +721,282 @@ decreasing_by
            omega
          omega)
 
+/-- Flapjack helper: the rest list returned by `readWhile` is no longer than
+    the input it was given (HOL's `read_while_thm` at the returned pair). -/
+private theorem readWhile_snd_le (P : HolChar → Bool) (cs acc : List HolChar) :
+    (readWhile P cs acc).2.length ≤ cs.length :=
+  readWhile_thm P cs acc (readWhile P cs acc).2 (readWhile P cs acc).1 rfl
+
+/-- Flapjack helper: the rest list returned by `readStringHOL` is bounded by
+    the input plus the accumulator (HOL's `read_string_thm`). -/
+private theorem readStringHOL_snd_le (s t : List HolChar) (l : Locn) :
+    (readStringHOL s t l).2.2.length ≤ s.length + t.length :=
+  readStringHOL_thm s t l (readStringHOL s t l).2.1 (readStringHOL s t l).1
+    (readStringHOL s t l).2.2 rfl
+
+/-- Flapjack helper: the rest list returned by `readFfiCallHOL` is shorter than
+    the input plus one (HOL's `read_FFIcall_reduces_input`). -/
+private theorem readFfiCallHOL_snd_lt (s0 a : List HolChar) (l0 : Locn) :
+    (readFfiCallHOL s0 a l0).2.2.length < s0.length + 1 :=
+  readFfiCallHOL_reduces s0 a l0 (readFfiCallHOL s0 a l0).1
+    (readFfiCallHOL s0 a l0).2.1 (readFfiCallHOL s0 a l0).2.2 rfl
+
+/-- Flapjack helper: the rest list returned by `readIdentHOL` on non-empty
+    input is shorter than the input (HOL's `read_Ident_LESS`). -/
+private theorem readIdentHOL_snd_lt (xs : List HolChar) (l : Locn)
+    (acc : List (List HolChar)) (hne : xs ≠ []) :
+    (readIdentHOL xs l acc).2.2.length < xs.length := by
+  have hless := readIdentHOL_less xs l acc (readIdentHOL xs l acc).1
+    (readIdentHOL xs l acc).2.1 (readIdentHOL xs l acc).2.2 rfl
+  rw [if_neg hne] at hless
+  exact hless
+
+/-- Flapjack helper: the tail of a list is no longer than the list. -/
+private theorem holTail_length_le (str : List HolChar) : str.tail.length ≤ str.length := by
+  cases str with
+  | nil => simp
+  | cons c rest =>
+    show rest.length ≤ rest.length + 1
+    omega
+
+/-- HOL `next_sym_LESS` (`lexer_funScript.sml:366`): `next_sym` leaves less
+    input than it was given.  Proved by HOL's `next_sym_ind` (Lean's
+    `nextSymHOL.induct`), one case per definition branch; each case is closed
+    by the corresponding helper bound on the returned rest list or by the
+    induction hypothesis for the two recursive calls.  The port is longer than
+    HOL's proof (which discharges every branch with `gvs [AllCaseEqs()]` plus
+    `imp_res_tac`): Lean has no equivalent all-at-once case explosion, so each
+    of the nineteen branches is written out.  Disclosed per Q27. -/
+@[hol "cakeml/semantics/lexer_funScript.sml" "next_sym_LESS"]
+theorem nextSymHOL_less :
+    ∀ (input : List HolChar) (l : Locn) (s : Symbol) (l' : Locs) (rest : List HolChar),
+      nextSymHOL input l = some (s, l', rest) → rest.length < input.length := by
+  intro input l
+  induction input, l using nextSymHOL.induct with
+  | case1 loc =>
+    intro s l' rest h
+    simp only [nextSymHOL] at h
+    cases h
+  | case2 str loc ih =>
+    intro s l' rest h
+    simp only [nextSymHOL] at h
+    have := ih s l' rest h
+    simp only [List.length_cons]
+    omega
+  | case3 c str loc hnl hsp ih =>
+    intro s l' rest h
+    rw [nextSymHOL] at h
+    rw [if_neg hnl, if_pos hsp] at h
+    have := ih s l' rest h
+    simp only [List.length_cons]
+    omega
+  | case4 c str loc tl hnl hsp hdig h0w htail =>
+    intro s l' rest h
+    rw [nextSymHOL] at h
+    rw [if_neg hnl, if_neg hsp, if_pos hdig, if_pos h0w] at h
+    have htail' : str.tail = [] := htail
+    rw [htail'] at h
+    dsimp only at h
+    simp only [Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨_, _, hrest⟩ := h
+    subst hrest
+    simp only [List.length_nil, List.length_cons]
+    omega
+  | case5 c str loc tl hnl hsp hdig h0w x rest0 htail hdigx =>
+    intro s l' rest h
+    rw [nextSymHOL] at h
+    rw [if_neg hnl, if_neg hsp, if_pos hdig, if_pos h0w] at h
+    have htail' : str.tail = x :: rest0 := htail
+    rw [htail'] at h
+    dsimp only at h
+    rw [if_pos hdigx] at h
+    simp only [Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨_, _, hrest⟩ := h
+    subst hrest
+    have hle := readWhile_snd_le holIsDigit (x :: rest0) []
+    have htl : (x :: rest0).length ≤ str.length := by
+      rw [← htail']
+      exact holTail_length_le str
+    simp only [List.length_cons] at hle htl
+    simp only [List.length_cons]
+    omega
+  | case6 c str loc tl hnl hsp hdig h0w rest0 htail hnd =>
+    intro s l' rest h
+    rw [nextSymHOL] at h
+    rw [if_neg hnl, if_neg hsp, if_pos hdig, if_pos h0w] at h
+    have htail' : str.tail = 120 :: rest0 := htail
+    rw [htail'] at h
+    dsimp only at h
+    rw [if_neg hnd] at h
+    rw [if_pos rfl] at h
+    simp only [Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨_, _, hrest⟩ := h
+    subst hrest
+    have hle := readWhile_snd_le holIsHexDigit rest0 []
+    have htl : (120 :: rest0).length ≤ str.length := by
+      rw [← htail']
+      exact holTail_length_le str
+    simp only [List.length_cons] at hle htl
+    simp only [List.tail_cons, List.length_cons]
+    omega
+  | case7 c str loc tl hnl hsp hdig h0w x rest0 htail hnd hx =>
+    intro s l' rest h
+    rw [nextSymHOL] at h
+    rw [if_neg hnl, if_neg hsp, if_pos hdig, if_pos h0w] at h
+    have htail' : str.tail = x :: rest0 := htail
+    rw [htail'] at h
+    dsimp only at h
+    rw [if_neg hnd] at h
+    rw [if_neg hx] at h
+    simp only [Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨_, _, hrest⟩ := h
+    subst hrest
+    have htl : (x :: rest0).length ≤ str.length := by
+      rw [← htail']
+      exact holTail_length_le str
+    simp only [List.length_cons] at htl
+    simp only [List.length_cons]
+    omega
+  | case8 c str loc hnl hsp hdig h0w h0x =>
+    intro s l' rest h
+    rw [nextSymHOL] at h
+    rw [if_neg hnl, if_neg hsp, if_pos hdig, if_neg h0w, if_pos h0x] at h
+    simp only [Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨_, _, hrest⟩ := h
+    subst hrest
+    have hle := readWhile_snd_le holIsHexDigit str.tail []
+    have htl := holTail_length_le str
+    simp only [List.length_cons]
+    omega
+  | case9 c str loc hnl hsp hdig h0w h0x =>
+    intro s l' rest h
+    rw [nextSymHOL] at h
+    rw [if_neg hnl, if_neg hsp, if_pos hdig, if_neg h0w, if_neg h0x] at h
+    simp only [Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨_, _, hrest⟩ := h
+    subst hrest
+    have hle := readWhile_snd_le holIsDigit str []
+    simp only [List.length_cons]
+    omega
+  | case10 c str loc hnl hsp hnd htil =>
+    intro s l' rest h
+    rw [nextSymHOL] at h
+    rw [if_neg hnl, if_neg hsp, if_neg hnd, if_pos htil] at h
+    simp only [Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨_, _, hrest⟩ := h
+    subst hrest
+    have hle := readWhile_snd_le holIsDigit str []
+    simp only [List.length_cons]
+    omega
+  | case11 str loc h1 h2 h3 h4 =>
+    intro s l' rest h
+    rw [nextSymHOL] at h
+    rw [if_neg h1, if_neg h2, if_neg h3, if_neg h4] at h
+    rw [if_pos rfl] at h
+    simp only [Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨_, _, hrest⟩ := h
+    subst hrest
+    have hle := readWhile_snd_le isAlphaNumPrimeChar str [39]
+    simp only [List.length_cons]
+    omega
+  | case12 str loc h1 h2 h3 h4 h5 =>
+    intro s l' rest h
+    rw [nextSymHOL] at h
+    rw [if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5] at h
+    rw [if_pos rfl] at h
+    simp only [Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨_, _, hrest⟩ := h
+    subst hrest
+    have hle := readStringHOL_snd_le str [] (nextLoc 1 loc)
+    simp only [List.length_nil, Nat.add_zero] at hle
+    simp only [List.length_cons]
+    omega
+  | case13 c str loc h1 h2 h3 h4 h5 h6 h7 =>
+    intro s l' rest h
+    rw [nextSymHOL] at h
+    rw [if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6] at h
+    rw [if_pos h7] at h
+    simp only [Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨_, _, hrest⟩ := h
+    subst hrest
+    have htl := holTail_length_le str
+    simp only [List.length_cons]
+    omega
+  | case14 c str loc h1 h2 h3 h4 h5 h6 h7 h8 =>
+    intro s l' rest h
+    rw [nextSymHOL] at h
+    rw [if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6, if_neg h7] at h
+    rw [if_pos h8] at h
+    simp only [Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨_, _, hrest⟩ := h
+    subst hrest
+    have hle := readStringHOL_snd_le str.tail [] (nextLoc 2 loc)
+    have htl := holTail_length_le str
+    simp only [List.length_nil, Nat.add_zero] at hle
+    simp only [List.length_cons]
+    omega
+  | case15 c str loc h1 h2 h3 h4 h5 h6 h7 h8 h9 =>
+    intro s l' rest h
+    rw [nextSymHOL] at h
+    rw [if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6, if_neg h7,
+      if_neg h8] at h
+    rw [if_pos h9] at h
+    simp only [Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨_, _, hrest⟩ := h
+    subst hrest
+    have hle := readFfiCallHOL_snd_lt str.tail [] (nextLoc 2 loc)
+    have htl := holTail_length_le str
+    simp only [List.length_cons]
+    omega
+  | case16 c str loc tl h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 =>
+    intro s l' rest h
+    rw [nextSymHOL] at h
+    rw [if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6, if_neg h7,
+      if_neg h8, if_neg h9] at h
+    rw [if_pos h10] at h
+    rw [h11] at h
+    dsimp only at h
+    simp only [Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨_, _, hrest⟩ := h
+    subst hrest
+    simp only [List.length_nil, List.length_cons]
+    omega
+  | case17 c str loc tl h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 rest' loc' hsc ih =>
+    intro s l' rest h
+    rw [nextSymHOL] at h
+    rw [if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6, if_neg h7,
+      if_neg h8, if_neg h9] at h
+    rw [if_pos h10] at h
+    rw [hsc] at h
+    dsimp only at h
+    have hle := skipCommentHOL_thm str.tail 0 (nextLoc 2 loc) loc' rest' hsc
+    have htl := holTail_length_le str
+    have := ih s l' rest h
+    simp only [List.length_cons]
+    omega
+  | case18 str loc h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 =>
+    intro s l' rest h
+    rw [nextSymHOL] at h
+    rw [if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6, if_neg h7,
+      if_neg h8, if_neg h9, if_neg h10] at h
+    rw [if_pos rfl] at h
+    simp only [Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨_, _, hrest⟩ := h
+    subst hrest
+    simp only [List.length_cons]
+    omega
+  | case19 c str loc h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 =>
+    intro s l' rest h
+    rw [nextSymHOL] at h
+    rw [if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6, if_neg h7,
+      if_neg h8, if_neg h9, if_neg h10, if_neg h11] at h
+    simp only [Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨_, _, hrest⟩ := h
+    subst hrest
+    have hid := readIdentHOL_snd_lt (c :: str) loc [] (by simp)
+    simp only [List.length_cons]
+    omega
+
 /-- HOL `read_while_EMPTY` (`lexer_funScript.sml:342`, `CONJUNCT1 read_while_def`):
     no input consumes nothing and returns the reversed accumulator.  HOL writes
     the accumulator as `IMPLODE (REVERSE s)`; under the module's `string = char
