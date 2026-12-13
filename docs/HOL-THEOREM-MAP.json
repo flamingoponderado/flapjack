@@ -192052,5 +192052,13 @@
   "lean_name": "memSExpSize",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with MEM_sExp_size_typed: \u2200(es : sExp list) (a : sExp). MEM a es \u21d2 sExp_size a < sExp1_size es. Lean keeps HOL's single MEM premise as the single hypothesis (AGENTS.md B1) and the binder order es then a. sExp is the reviewed DisplayExpr rendering (item/string/tuple/list, with Option DisplayTrace for the `tra option` field); sExp_size/sExp1_size are the untagged mutual displayExprSize/displayExprListSize pair, rendering HOL's generated datatype sizes clause for clause (one per constructor plus the payload sizes; mlstring_size as the payload's UTF-8 byte size; option_size tra_size over the rendered trace; sExp1_size [] = 0 and the cons clause), checked against sExp_size_def_typed. MEM is List membership. Q27 proof length: about 8 Lean lines against HOL's 2-line script (roughly 4x), disclosed beside the declaration."
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/source_to_flatScript.sml",
+  "hol_name": "ast_pat1_size",
+  "lean_path": "Flapjack/AstHOL/GeneratedSize.lean",
+  "lean_name": "ast_pat1_size",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ast_pat1_size_typed: pat1_size (xs : ast$pat list) = LENGTH xs + SUM (MAP pat_size xs). Lean keeps HOL's single argument xs and renders LENGTH as xs.length, MAP as List.map and SUM as List.sum. Q27 proof length: about 8 Lean lines against HOL's 2-line script (roughly 4x), disclosed beside the declaration."
  }
 ]
