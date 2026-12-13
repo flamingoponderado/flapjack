@@ -192209,5 +192209,13 @@
   "lean_name": "splitTopLevelSemi",
   "statement_status": "reviewed_exact",
   "reviewer": "Compared split_top_level_semi_typed: polymorphic in the location type; the index search at (0,0) either answers [] or splits off TAKE i and recurses on DROP i, dropping the separator. Source: HOL's termination obligation is toplevel_semi_dex_non0, carried in Lean by the private toplevelSemiDex_pos helper (a [local] HOL theorem with no exported counterpart)."
+ },
+ {
+  "hol_path": "cakeml/semantics/lexer_funScript.sml",
+  "hol_name": "read_Ident_LESS",
+  "lean_path": "Flapjack/CakeParser/LexerHOL.lean",
+  "lean_name": "readIdentHOL_less",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against lexer_fun_typed_probe.out read_Ident_LESS_typed: HOL read_Ident_LESS (lexer_funScript.sml:353) is forall xs l acc s loc rest, read_Ident xs l acc = (s,loc,rest) implies if xs = [] then rest = [] else STRLEN rest < STRLEN xs. Lean keeps the six binders in the capture's order, the tuple equality as one hypothesis, HOL string as List HolChar with [] for the empty string, and STRLEN as length. The proof follows HOL's ho_match_mp_tac read_Ident_ind as a strong induction on the input length (the definition recurses on a shorter suffix rather than a structural subterm), with HOL's read_while_thm supplying the bound in the read_while branches."
  }
 ]

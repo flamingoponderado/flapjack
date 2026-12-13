@@ -50,3 +50,4 @@ val _ = emit_exported "processIdent_typed" "processIdent_def";
 val _ = emit_exported "next_token_typed" "next_token_def";
 val _ = emit_exported "toplevel_semi_dex_typed" "toplevel_semi_dex_def";
 val _ = emit_exported "split_top_level_semi_typed" "split_top_level_semi_def";
+val _ = emit_exported "read_Ident_LESS_typed" "read_Ident_LESS";

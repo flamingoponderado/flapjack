@@ -13723,6 +13723,7 @@ run_probe lexer_fun_typed_probeScript.sml lexer_fun_typed_probe.out \
   read_Ident_typed next_sym_typed \
   read_while_EMPTY_typed init_loc_typed processIdent_typed next_token_typed \
   toplevel_semi_dex_typed split_top_level_semi_typed \
+  read_Ident_LESS_typed \
   "$cake_dir/semantics/lexer_funScript.sml" \
   "$cake_dir/semantics"
 

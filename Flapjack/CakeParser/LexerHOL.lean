@@ -522,6 +522,133 @@ decreasing_by
          simp only [List.length_cons] at hle
          omega)
 
+/-- Flapjack helper for `read_Ident_LESS`: the strong induction on the input
+    length, since `read_Ident` recurses on a shorter suffix rather than a
+    structural subterm.  The alpha branch splits the definition's dependent
+    `match` on `read_while` in the hypothesis, which is why the case names are
+    positional. -/
+private theorem readIdentHOL_less_aux (n : Nat) :
+    ∀ (xs : List HolChar), xs.length = n →
+      ∀ (loc : Locn) (acc : List (List HolChar)) (s : Symbol) (l : Locn)
+        (rest : List HolChar),
+        readIdentHOL xs loc acc = (s, l, rest) →
+          if xs = [] then rest = [] else rest.length < xs.length := by
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    intro xs hlen loc acc s l rest h
+    cases xs with
+    | nil =>
+      rw [readIdentHOL.eq_def] at h
+      simp only [Prod.mk.injEq] at h
+      obtain ⟨_, _, hrest⟩ := h
+      subst hrest
+      rfl
+    | cons c str =>
+      simp only [List.length_cons] at hlen
+      rw [if_neg (by simp)]
+      rw [readIdentHOL.eq_def] at h
+      dsimp only at h
+      by_cases hsingle : isSingleCharSymbol c = true
+      · rw [if_pos hsingle] at h
+        by_cases hempty : acc.isEmpty = true
+        · rw [if_pos hempty] at h
+          simp only [Prod.mk.injEq] at h
+          obtain ⟨_, _, hrest⟩ := h
+          subst hrest
+          simp only [List.length_cons]
+          omega
+        · rw [if_neg hempty] at h
+          simp only [Prod.mk.injEq] at h
+          obtain ⟨_, _, hrest⟩ := h
+          subst hrest
+          simp only [List.length_cons]
+          omega
+      · by_cases hsym : isSymbolChar c = true
+        · rw [if_neg hsingle, if_pos hsym] at h
+          cases hrw : readWhile isSymbolChar str [c] with
+          | mk nw restw =>
+            have hle := readWhile_thm isSymbolChar str [c] restw nw hrw
+            rw [hrw] at h
+            simp only [List.length_cons]
+            unfold readIdentRetHOL at h
+            by_cases hempty : acc.isEmpty = true
+            · rw [if_pos hempty] at h
+              simp only [Prod.mk.injEq] at h
+              obtain ⟨_, _, hrest⟩ := h
+              subst hrest
+              omega
+            · rw [if_neg hempty] at h
+              simp only [Prod.mk.injEq] at h
+              obtain ⟨_, _, hrest⟩ := h
+              subst hrest
+              omega
+        · by_cases halpha : isAlphaChar c = true
+          · rw [if_neg hsingle, if_neg hsym, if_pos halpha] at h
+            simp only [List.length_cons]
+            have hle := readWhile_thm isAlphaNumPrimeChar str [c]
+              (readWhile isAlphaNumPrimeChar str [c]).2
+              (readWhile isAlphaNumPrimeChar str [c]).1 rfl
+            split at h
+            case h_1 =>
+              unfold readIdentRetHOL at h
+              by_cases hempty : acc.isEmpty = true
+              · rw [if_pos hempty] at h
+                simp only [Prod.mk.injEq] at h
+                obtain ⟨_, _, hrest⟩ := h
+                subst hrest
+                omega
+              · rw [if_neg hempty] at h
+                simp only [Prod.mk.injEq] at h
+                obtain ⟨_, _, hrest⟩ := h
+                subst hrest
+                omega
+            case h_2 =>
+              rename_i hx hw1 hw2 head tail hw3 hcons hw4
+              have hle0 := hle
+              rw [hcons] at hle
+              simp only [List.length_cons] at hle
+              by_cases hdot : head = 46
+              · rw [if_pos hdot] at h
+                have hih := ih tail.length (by omega) tail rfl
+                  (nextLoc (readWhile isAlphaNumPrimeChar str [c]).1.length loc)
+                  ((readWhile isAlphaNumPrimeChar str [c]).1 :: acc) s l rest h
+                by_cases htail : tail = []
+                · rw [if_pos htail] at hih
+                  subst hih
+                  simp only [List.length_nil]
+                  omega
+                · rw [if_neg htail] at hih
+                  omega
+              · rw [if_neg hdot] at h
+                unfold readIdentRetHOL at h
+                by_cases hempty : acc.isEmpty = true
+                · rw [if_pos hempty] at h
+                  simp only [Prod.mk.injEq] at h
+                  obtain ⟨_, _, hrest⟩ := h
+                  subst hrest
+                  omega
+                · rw [if_neg hempty] at h
+                  simp only [Prod.mk.injEq] at h
+                  obtain ⟨_, _, hrest⟩ := h
+                  subst hrest
+                  omega
+          · rw [if_neg hsingle, if_neg hsym, if_neg halpha] at h
+            simp only [Prod.mk.injEq] at h
+            obtain ⟨_, _, hrest⟩ := h
+            subst hrest
+            simp only [List.length_cons]
+            omega
+
+/-- HOL `read_Ident_LESS` (`lexer_funScript.sml:353`): `read_Ident` consumes
+    nothing on the empty input and otherwise leaves less input than it was
+    given. -/
+@[hol "cakeml/semantics/lexer_funScript.sml" "read_Ident_LESS"]
+theorem readIdentHOL_less (xs : List HolChar) (l : Locn) (acc : List (List HolChar))
+    (s : Symbol) (loc : Locn) (rest : List HolChar)
+    (h : readIdentHOL xs l acc = (s, loc, rest)) :
+    if xs = [] then rest = [] else rest.length < xs.length :=
+  readIdentHOL_less_aux xs.length xs rfl l acc s loc rest h
+
 /-- HOL `next_sym_def` (`lexer_funScript.sml:255`): read the next source symbol
     from the input, skipping whitespace and comments. -/
 @[hol "cakeml/semantics/lexer_funScript.sml" "next_sym_def"]
