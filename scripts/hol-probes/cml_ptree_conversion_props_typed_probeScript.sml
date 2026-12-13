@@ -22,3 +22,5 @@ val _ = emitIn "id_to_path_Long_Short_typed" "cmlPtreeConversionProps" "id_to_pa
 val _ = emitIn "tyname_inverted_typed" "cmlPtreeConversionProps" "tyname_inverted";
 val _ = emitIn "tyname_validptree_typed" "cmlPtreeConversionProps" "tyname_validptree";
 val _ = emitIn "destTyvarPT_tyname_to_AST_typed" "cmlPtreeConversionProps" "destTyvarPT_tyname_to_AST";
+val _ = emitIn "user_expressible_type_def_typed" "cmlPtreeConversionProps" "user_expressible_type_def";
+val _ = emitIn "type_to_AST_def_typed" "cmlPtreeConversionProps" "type_to_AST_def";

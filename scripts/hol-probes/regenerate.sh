@@ -13866,7 +13866,8 @@ run_probe cml_ntprops_typed_probeScript.sml cml_ntprops_typed_probe.out \
 run_probe cml_ptree_conversion_props_typed_probeScript.sml cml_ptree_conversion_props_typed_probe.out \
   user_expressible_tyname_def_typed id_to_path_def_typed tyname_to_AST_def_typed \
   id_to_path_Long_Short_typed tyname_inverted_typed tyname_validptree_typed \
-  destTyvarPT_tyname_to_AST_typed \
+  destTyvarPT_tyname_to_AST_typed user_expressible_type_def_typed \
+  type_to_AST_def_typed \
   "$cake_dir/semantics/proofs/cmlPtreeConversionPropsScript.sml" \
   "$cake_dir/semantics/proofs"
 

@@ -191697,5 +191697,24 @@
   ],
   "reviewer": "Source comparison with destTyvarPT_tyname_to_AST_typed: forall i. user_expressible_tyname i ==> destTyvarPT (tyname_to_AST i) = NONE, generic in the location type alpha. Lean states the same implication over the reviewed generic destTyvarPT and inherits the reviewed holArb rendering through the tagged producer tynameToAst (recorded as inherited_from); the total_function_inhabitants qualifier names loc, the type binder whose single Nonempty instance supplies it.",
   "inherited_from": "tynameToAst"
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "user_expressible_type_def",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "userExpressibleType",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with user_expressible_type_def_typed: the four clauses on Atvar/Atapp/Attup/Atfun, with EVERY user_expressible_type rendered by the mutual helper userExpressibleTypes (the direct recursion of HOL's EVERY, since Lean cannot justify sizeOf descent through List.all), user_expressible_tyname on the tycon, 2 <= LENGTH tys as decide (2 <= tys.length) and the conjunction order of HOL's Atapp/Attup/Atfun clauses. No type variables, ARB or added hypotheses."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "type_to_AST_def",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "typeToAst",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": [
+   "loc"
+  ],
+  "reviewer": "Source comparison with type_to_AST_def_typed: the mutual Definition's clauses for type_to_AST, typel_to_AST and typel_to_AST_PType, generic in the location type alpha, with HOL's local ND/LF overloads (Nd (mkNT n, ARB), Lf (TOK t, ARB)) and the two ARB parsetree values of the empty typel_to_AST lists. Lean keeps the same clause structure and list-pattern order in a mutual block; HOL's ARB locations are the reviewed holArb and its ARB trees are the reviewed holArb at the tree type, so the total_function_inhabitants qualifier names loc, the type binder whose single Nonempty instance supplies both."
  }
 ]

@@ -122,4 +122,121 @@ theorem destTyvarPT_tynameToAst {loc : Type} [Nonempty loc] (i : Ident MlString 
       obtain ⟨p, n, hp⟩ : ∃ p n, idToPath (.long s t) = (p, n) := ⟨_, _, rfl⟩
       simp [tynameToAst, hp, destTyvarPT]
 
+/-- HOL's `ARB` at a parsetree type: the value is unspecified, so any
+    inhabited tree will do, and `Nonempty` is proof-irrelevant. -/
+noncomputable def arbTree {loc : Type} [Nonempty loc] :
+    TokenTree Nonterminal loc :=
+  @holArb (TokenTree Nonterminal loc) ⟨.leaf (.tok .lparT, holArb loc)⟩
+
+mutual
+/-- Exact port of HOL `user_expressible_type_def`: the source types the
+    converter accepts. HOL's `EVERY user_expressible_type` clauses are the
+    `userExpressibleTypes` helper, the direct recursion of `EVERY`. -/
+@[hol "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml" "user_expressible_type_def"]
+def userExpressibleType : AstT → Bool
+  | .atvar _ => true
+  | .atapp tys tycon => userExpressibleTypes tys && userExpressibleTyName tycon
+  | .attup tys => userExpressibleTypes tys && decide (2 ≤ tys.length)
+  | .atfun dty rty => userExpressibleType dty && userExpressibleType rty
+
+/-- Flapjack mutual-recursion helper for HOL's `EVERY user_expressible_type`. -/
+def userExpressibleTypes : List AstT → Bool
+  | [] => true
+  | ty :: tys => userExpressibleType ty && userExpressibleTypes tys
+end
+
+mutual
+/-- Exact port of HOL `type_to_AST_def`: a source type as the `nType` parse
+    tree, with HOL's `ARB` locations rendered by `holArb` and HOL's `ARB`
+    parse-tree values (the empty `typel_to_AST` cases) by `holArb` at the tree
+    type. -/
+@[hol "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml" "type_to_AST_def"
+  (total_function_inhabitants := [loc])]
+noncomputable def typeToAst {loc : Type} [Nonempty loc] : AstT → TokenTree Nonterminal loc
+  | .atvar s =>
+      .node (.inl .nType, holArb loc)
+        [.node (.inl .nPType, holArb loc)
+          [.node (.inl .nDType, holArb loc)
+            [.node (.inl .nTbase, holArb loc)
+              [.leaf (.tok (.tyvarT s), holArb loc)]]]]
+  | .atfun dty rty =>
+      .node (.inl .nType, holArb loc)
+        [.node (.inl .nPType, holArb loc)
+          [.node (.inl .nDType, holArb loc)
+            [.node (.inl .nTbase, holArb loc)
+              [.leaf (.tok .lparT, holArb loc), typeToAst dty,
+               .leaf (.tok .rparT, holArb loc)]]],
+         .leaf (.tok .arrowT, holArb loc),
+         .node (.inl .nType, holArb loc)
+          [.node (.inl .nPType, holArb loc)
+            [.node (.inl .nDType, holArb loc)
+              [.node (.inl .nTbase, holArb loc)
+                [.leaf (.tok .lparT, holArb loc), typeToAst rty,
+                 .leaf (.tok .rparT, holArb loc)]]]]]
+  | .atapp tys id =>
+      match tys with
+      | [] =>
+          .node (.inl .nType, holArb loc)
+            [.node (.inl .nPType, holArb loc)
+              [.node (.inl .nDType, holArb loc)
+                [.node (.inl .nTbase, holArb loc) [tynameToAst id]]]]
+      | [ty] =>
+          .node (.inl .nType, holArb loc)
+            [.node (.inl .nPType, holArb loc)
+              [.node (.inl .nDType, holArb loc)
+                [.node (.inl .nDType, holArb loc)
+                  [.node (.inl .nTbase, holArb loc)
+                    [.leaf (.tok .lparT, holArb loc), typeToAst ty,
+                     .leaf (.tok .rparT, holArb loc)]],
+                 tynameToAst id]]]
+      | ty1 :: tyrest =>
+          .node (.inl .nType, holArb loc)
+            [.node (.inl .nPType, holArb loc)
+              [.node (.inl .nDType, holArb loc)
+                [.node (.inl .nTbase, holArb loc)
+                  [.leaf (.tok .lparT, holArb loc),
+                   .node (.inl .nTypeList2, holArb loc)
+                     [typeToAst ty1, .leaf (.tok .commaT, holArb loc),
+                      typelToAst tyrest],
+                   .leaf (.tok .rparT, holArb loc),
+                   tynameToAst id]]]]
+  | .attup tys => .node (.inl .nType, holArb loc) [typelToAstPType tys]
+termination_by t => sizeOf t
+
+/-- Flapjack mutual-recursion helper for HOL `typel_to_AST`, whose empty-list
+    clause is `ARB` at the parsetree type. -/
+noncomputable def typelToAst {loc : Type} [Nonempty loc] :
+    List AstT → TokenTree Nonterminal loc
+  | [] => arbTree
+  | [ty] => .node (.inl .nTypeList1, holArb loc) [typeToAst ty]
+  | ty1 :: tyrest =>
+      .node (.inl .nTypeList1, holArb loc)
+        [typeToAst ty1, .leaf (.tok .commaT, holArb loc), typelToAst tyrest]
+termination_by l => sizeOf l
+
+/-- Flapjack mutual-recursion helper for HOL `typel_to_AST_PType`, whose
+    empty-list clause is `ARB` at the parsetree type. -/
+noncomputable def typelToAstPType {loc : Type} [Nonempty loc] :
+    List AstT → TokenTree Nonterminal loc
+  | [] => arbTree
+  | [ty] =>
+      .node (.inl .nPType, holArb loc)
+        [.node (.inl .nDType, holArb loc)
+          [.node (.inl .nTbase, holArb loc)
+            [.leaf (.tok .lparT, holArb loc), typeToAst ty,
+             .leaf (.tok .rparT, holArb loc)]]]
+  | ty :: tys =>
+      .node (.inl .nPType, holArb loc)
+        [.node (.inl .nDType, holArb loc)
+          [.node (.inl .nTbase, holArb loc)
+            [.leaf (.tok .lparT, holArb loc), typeToAst ty,
+             .leaf (.tok .rparT, holArb loc)]],
+         .leaf (.tok .starT, holArb loc),
+         typelToAstPType tys]
+termination_by l => sizeOf l
+decreasing_by
+  all_goals simp_wf
+  all_goals omega
+end
+
 end Flapjack.CakeParser.PtreeConversionProps
