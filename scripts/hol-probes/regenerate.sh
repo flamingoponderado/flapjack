@@ -11459,6 +11459,7 @@ run_probe pan_common_props_typed_probeScript.sml pan_common_props_typed_probe.ou
   distinct_lists_simp_cons_typed el_pair_map_fst_el_typed el_reduc_tl_typed genlist_distinct_max_typed map_the_some_cancel_typed map_append_eq_drop_typed max_foldr_lt_typed mem_genlist_add_suc_val_typed \
   opt_mmap_eq_some_typed opt_mmap_el_typed opt_mmap_length_eq_typed opt_mmap_mem_defined_typed opt_mmap_mem_func_typed opt_mmap_opt_map_typed set_eq_membership_typed ctxt_max_def_typed \
   no_overlap_def_typed update_eq_zip_flookup_typed \
+  zero_not_mem_genlist_offset_typed \
   "$cake_dir/pancake/semantics/pan_commonPropsScript.sml" \
   "$cake_dir/pancake/semantics"
 

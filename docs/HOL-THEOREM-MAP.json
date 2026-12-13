@@ -192249,5 +192249,13 @@
   "lean_name": "lexerFunHOL",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against lexer_fun_typed_probe.out lexer_fun_typed: HOL lexer_fun_def (lexer_funScript.sml:520) is forall input, lexer_fun input = lexer_fun_aux input init_loc. Lean keeps the single binder, lexer_fun_aux as lexerFunAux and init_loc as the tagged initLoc (POSN 0 0)."
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "zero_not_mem_genlist_offset",
+  "lean_path": "Flapjack/Pancake/Semantics/PanCommonProps.lean",
+  "lean_name": "zeroNotMemGenlistOffset",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against pan_common_props_typed_probe.out zero_not_mem_genlist_offset_typed: HOL zero_not_mem_genlist_offset (pan_commonPropsScript.sml:367) is forall t, LENGTH t <= 31 implies ~MEM 0w (MAP (n2w : num -> word5) (GENLIST (fun i. i + 1) (LENGTH t))). Lean keeps the polymorphic element type, the length bound as one hypothesis and the negation of membership; GENLIST becomes List.range with the same (i + 1) map, n2w : num -> word5 becomes BitVec.ofNat 5 and 0w is (0 : BitVec 5). The proof takes the witnessing index out of the mapped list, bounds it by the length hypothesis and shows BitVec.ofNat 5 (i + 1) is nonzero because i + 1 < 32."
  }
 ]

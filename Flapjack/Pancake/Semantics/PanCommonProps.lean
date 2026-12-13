@@ -480,6 +480,27 @@ theorem memGenlistAddSucValHOL (n x k : Nat) :
   rw [List.mem_range] at hi
   omega
 
+/-- Exact port of HOL `zero_not_mem_genlist_offset`
+    (`cakeml/pancake/semantics/pan_commonPropsScript.sml:367`): the
+    `GENLIST (fun i. i + 1) (LENGTH t)` offset enumeration, mapped through
+    `n2w : num -> word5`, never contains `0w` while `LENGTH t <= 31`. -/
+@[hol "cakeml/pancake/semantics/pan_commonPropsScript.sml" "zero_not_mem_genlist_offset"]
+theorem zeroNotMemGenlistOffset {α : Type} (t : List α) (h : t.length ≤ 31) :
+    (0 : BitVec 5) ∉ (List.range t.length).map (fun i => BitVec.ofNat 5 (i + 1)) := by
+  intro hmem
+  obtain ⟨i, hi, hzero⟩ := List.mem_map.mp hmem
+  rw [List.mem_range] at hi
+  have hlt : i + 1 < 2 ^ 5 := by omega
+  have hne : BitVec.ofNat 5 (i + 1) ≠ 0 := by
+    intro hz
+    have hnat : (i + 1) % 2 ^ 5 = 0 := by
+      have hnat' := congrArg BitVec.toNat hz
+      simp only [BitVec.toNat_ofNat] at hnat'
+      simpa using hnat'
+    rw [Nat.mod_eq_of_lt hlt] at hnat
+    omega
+  exact hne hzero
+
 /-- Flapjack-specific support corresponding to HOL `update_eq_zip_flookup`.
     This uses raw lookup functions, which admit maps with infinite support;
     HOL uses finite maps. Any Boolean equality instances are extra assumptions.
