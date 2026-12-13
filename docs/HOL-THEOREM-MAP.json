@@ -192794,5 +192794,13 @@
   "lean_name": "peg_respects_firstSets'",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with peg_respects_firstSets_prime_typed (`\u2200*eo res sfx N rest l t. peg_eval cmlPEG ((t,l)::rest, nt N I) (Success sfx res eo) \u2227 nt N I \u2208 Gexprs cmlPEG \u2227 \u00acpeg0 cmlPEG (nt N I) \u21d2 t \u2208 firstSet cmlG [NT N]`): the Lean theorem binds `eo res sfx N rest l t` in the capture's free-variable order (HOL has no explicit \u2200, so the typed capture's first-occurrence order governs), splits the three-conjunct premise into h1/h2/h3, and concludes the same first-set membership with `firstSet`, `Symbol.nt` and `Gexprs` as the reviewed renderings. HOL takes the contrapositive of `peg_respects_firstSets` and applies `peg_det`; the Lean proof does the same with the ported `peg_respects_firstSets` and `peg_deterministic`. Sweep A flag (3 vs 0 conjunction operators): justified by the one-hypothesis-per-conjunct rule."
+ },
+ {
+  "hol_path": "cakeml/compiler/parsing/proofs/pegCompleteScript.sml",
+  "hol_name": "eapp_reassociated",
+  "lean_path": "Flapjack/CakeParser/PegCompleteReassoc.lean",
+  "lean_name": "eapp_reassociated",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with eapp_reassociated_typed: the Lean theorem binds `pt bpt pf bf` in the capture's explicit-\u2200 order, splits the six-conjunct premise into h1..h6 (the project rule of one hypothesis per HOL conjunct), and states the same eight-conjunct conclusion with `valid_lptree`/`ptree_head`/`real_fringe`/`mkNd`/`leftLoc`/`rightLoc`/`ptree_loc` as the reviewed renderings, `MAP (TK ## I)` as `List.map (Prod.map Symbol.tok id)`, and `NN nEapp`/`NN nEbase` as `.nt (mkNT \u2026)`. HOL's `left_insert1` is polymorphic in the parse-tree carrier: the tagged `left_insert1_def` row renders it at the CakeML `Flapjack.CakeParser.ParseTree` instance (PegComplete.lean), while this theorem's carrier is the generic `Flapjack.Misc.Grammar.ParseTree` where `mkNd`, `valid_lptree` and `real_fringe` live, so the same four clauses are transcribed as `leftInsert1Gen` in the same module (with the `ptree_loc_left_insert1` location law as `treeLoc_leftInsert1Gen`). No other carrier or statement change. HOL proves it by `ptree_ind` and splits the `nEapp` production; the Lean proof is the same tree induction (`ParseTree.rec` with a list motive), splitting the fringe with `MAP_EQ_APPEND` (`map_eq_append_split`) and rebuilding through the `leftInsert1Gen` node laws. Sweep A flag (5 vs 0 conjunction operators): justified by the one-hypothesis-per-conjunct rule."
  }
 ]

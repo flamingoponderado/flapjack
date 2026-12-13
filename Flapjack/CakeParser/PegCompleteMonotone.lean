@@ -110,7 +110,7 @@ private theorem pegEvalTyOpLparT (loc : Locs) (i0 : List (Token × Locs))
 
 /-- A list whose `map` is a concatenation splits into a preimage prefix and
     suffix, matching HOL's `MAP_EQ_APPEND` rewrites. -/
-private theorem map_eq_append_split {α β : Type} (f : α → β) :
+theorem map_eq_append_split {α β : Type} (f : α → β) :
     ∀ (l : List α) (a b : List β), l.map f = a ++ b →
       ∃ l1 l2, l = l1 ++ l2 ∧ l1.map f = a ∧ l2.map f = b := by
   intro l a
@@ -130,7 +130,7 @@ private theorem map_eq_append_split {α β : Type} (f : α → β) :
 
 /-- The grammar's `nEapp` production: an applied expression is an applied
     expression followed by a base expression, or a base expression. -/
-private theorem cmlG_lookup_Eapp :
+theorem cmlG_lookup_Eapp :
     cmlG.rules.lookup (mkNT .nEapp) =
       some (fun rhs : List (Flapjack.Misc.Grammar.Symbol Token Nonterminal) =>
         rhs = [.nt (mkNT .nEapp), .nt (mkNT .nEbase)] ∨

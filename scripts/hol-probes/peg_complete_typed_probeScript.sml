@@ -159,3 +159,4 @@ val _ = emit "firstSet_respect_peg_eval_not_success_typed" "firstSet_respect_peg
 val _ = emit "eOR_wrongtok_typed" "eOR_wrongtok";
 val _ = emit "peg_respects_firstSets_prime_typed" "peg_respects_firstSets'";
 val _ = emit "nTyOplist_input_monotone_typed" "nTyOplist_input_monotone";
+val _ = emit "eapp_reassociated_typed" "eapp_reassociated";
