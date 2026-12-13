@@ -32,3 +32,6 @@ val _ = emitIn "tuplify_OK_typed" "cmlPtreeConversionProps" "tuplify_OK";
 val _ = emitIn "UQTyOp_OK_typed" "cmlPtreeConversionProps" "UQTyOp_OK";
 val _ = emitIn "TyOp_OK_typed" "cmlPtreeConversionProps" "TyOp_OK";
 val _ = emitIn "TyvarN_OK_typed" "cmlPtreeConversionProps" "TyvarN_OK";
+val _ = emitIn "TyVarList_OK_typed" "cmlPtreeConversionProps" "TyVarList_OK";
+val _ = emitIn "TypeName_OK_typed" "cmlPtreeConversionProps" "TypeName_OK";
+val _ = emitIn "Type_OK0_typed" "cmlPtreeConversionProps" "Type_OK0";

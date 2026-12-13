@@ -191780,5 +191780,21 @@
   "lean_name": "tyvarN_ok",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with TyvarN_OK_typed: valid_ptree cmlG pt /\\ ptree_head pt = NN nTyvarN /\\ MAP TK toks = ptree_fringe pt ==> exists tyvn. ptree_TyvarN pt = SOME tyvn, generic in the location type alpha. Lean keeps the three-part HOL conjunction as the single premise hypothesis (AGENTS.md B1). productions .nTyvarN = [[check isTyvar]] and matchesProduction's equal-length invariant give a single child, whose token class check forces a TyvarT leaf (evalToken isTyvar), which destTyvarPT reads back. HOL's NN is NT (mkNT n), rendered .nt (.inl n); MAP TK is toks.map .tok; ptree_fringe is the reviewed treeFringe; valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG (pre-existing carrier caveat)."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "TyVarList_OK",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "tyVarList_ok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with TyVarList_OK_typed: valid_ptree cmlG pt /\\ ptree_head pt = NN nTyVarList /\\ MAP TK toks = ptree_fringe pt ==> exists tyvnms. ptree_linfix nTyVarList CommaT ptree_TyvarN pt = SOME tyvnms, with pt at (token, MMLnonT, locs) parsetree. Lean keeps the three-part HOL conjunction as the single premise hypothesis (AGENTS.md B1) and matches HOL's monomorphic location type: ptree_linfix_def is defined at HOL's mlptree (location locs), so the Lean statement uses the reviewed Mlptree abbrev rather than generalising the location. ptree_linfix is ptreeLinfixHOL; CommaT is .commaT; ptree_TyvarN is the generic ptreeTyvarNHOL. The proof is HOL's grammarTheory.ptree_ind rendered as the nested-inductive ParseTree.rec with a list motive; the recursive front tree's fringe comes from the same MAP_EQ_APPEND split of the token list (map_eq_append_split), and the single-child branch reuses tyvarN_ok. HOL's NN is NT (mkNT n), rendered .nt (.inl n); MAP TK is toks.map .tok; ptree_fringe is the reviewed treeFringe; valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG (pre-existing carrier caveat)."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "TypeName_OK",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "typeName_ok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with TypeName_OK_typed: valid_ptree cmlG pt /\\ ptree_head pt = NN nTypeName /\\ MAP TK toks = ptree_fringe pt ==> exists tn. ptree_TypeName pt = SOME tn, with pt at (token, MMLnonT, locs) parsetree. Lean keeps the three-part HOL conjunction as the single premise hypothesis (AGENTS.md B1) and matches HOL's monomorphic location type: ptree_TypeName_def is defined at HOL's mlptree (location locs), so the statement uses the reviewed Mlptree abbrev rather than generalising the location. ptree_TypeName is ptreeTypeNameHOL and HOL's mlstring list # mlstring result is List MlString x MlString. The three grammar productions [[nUQTyOp], [lparT, nTyVarList, rparT, nUQTyOp], [check isTyvar, nUQTyOp]] are matched by length (1, 4, 2); the one-child branch reuses uqTyop_ok, the four-child branch splits the token list (map_eq_append_split) and reuses tyVarList_ok and uqTyop_ok, and the two-child branch reads the TyvarT leaf through destTyvarPT and reuses uqTyop_ok. HOL's NN is NT (mkNT n), rendered .nt (.inl n); MAP TK is toks.map .tok; ptree_fringe is the reviewed treeFringe; valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG (pre-existing carrier caveat)."
  }
 ]
