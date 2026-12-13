@@ -191600,5 +191600,18 @@
   ],
   "reviewer": "Compared HOL do_app_SUBMAP_Rval (closPropsScript.sml:3414) with the Lean statement: a successful primitive application in the source state and a safe code extension yield a target run with the same value and a final state still related by the extension. Same instantiation of simpleValRelDoApp at value equality and SUBMAP_rel as the Rerr counterpart; the HOL conjunct premise is split into two hypotheses. The dependency closure reaches the reviewed floating-point primitives, so reals_as_rational_cuts is inherited and documented in SOUNDNESS item 8.",
   "inherits_reals_as_rational_cuts": true
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml",
+  "hol_name": "evaluate_GENLIST_Var",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/EvaluateShape.lean",
+  "lean_name": "evaluate_genlistVar",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": [
+   "refs",
+   "code"
+  ],
+  "reviewer": "Compared HOL evaluate_GENLIST_Var (closPropsScript.sml:1244) with the Lean statement: evaluating GENLIST (Var tra) n in an environment returns the first n environment entries when n <= LENGTH env and a type error otherwise. HOL's GENLIST is the reviewed genlist; HOL leaves tra free, so the Lean binder is placed after the explicit n env s quantifiers. The proof is the same induction with evaluate_append (HOL's evaluate_append) and a private take_succ_append for HOL's SNOC_EL_TAKE. Q27 disclosure: about 40 Lean lines against HOL's 14 (about 2.9x), mostly the explicit take/index case split that HOL discharges with simp. The dependency closure reaches the reviewed floating-point primitives through the evaluator, so reals_as_rational_cuts is inherited and documented in SOUNDNESS item 8.",
+  "inherits_reals_as_rational_cuts": true
  }
 ]

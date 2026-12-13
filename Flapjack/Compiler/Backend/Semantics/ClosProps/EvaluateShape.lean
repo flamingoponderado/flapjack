@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Compiler.Backend.Semantics.ClosProps.EvaluateAppend
 public import Flapjack.Compiler.Backend.Semantics.ClosSem.EvaluateLength
+public import Flapjack.Misc.List
 public import Flapjack.HolRef
 
 @[expose] public section
@@ -108,5 +109,54 @@ theorem evaluate_eq_nil {C F : Type} (es : List ClosLang.Exp) (env : List ClosSe
     exact ⟨same, rfl⟩
   · rintro ⟨rfl, rfl⟩
     simp [ClosSem.evaluate]
+
+/-- A list's first `n + 1` entries are its first `n` entries followed by the
+    `n`-th one. HOL's `SNOC_EL_TAKE` (`rich_listScript.sml`). -/
+private theorem take_succ_append {α : Type} (l : List α) {n : Nat}
+    (h : n < l.length) : l.take (n + 1) = l.take n ++ [l[n]] := by
+  induction n generalizing l with
+  | zero =>
+    cases l with
+    | nil => simp at h
+    | cons a rest => simp
+  | succ n ih =>
+    cases l with
+    | nil => simp at h
+    | cons a rest =>
+      have h' : n < rest.length := by simpa using h
+      simp only [List.take_succ_cons]
+      rw [ih rest h']
+      simp
+
+/-- Original `evaluate_GENLIST_Var`: evaluating `n` copies of the variable
+    expression `Var tra` returns the first `n` environment entries when the
+    environment is long enough and a type error otherwise. -/
+@[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "evaluate_GENLIST_Var"
+  (fmap_as_finite_support := [refs, code])]
+theorem evaluate_genlistVar {C F : Type} (n : Nat)
+    (env : List ClosSem.Value) (s : ClosSem.State C F) (tra : BackendCommon.Tra) :
+    ClosSem.evaluate (genlist (fun index => ClosLang.Exp.var tra index) n) env s =
+      if n ≤ env.length then (.val (env.take n), s)
+      else (.err (.abort .typeError), s) := by
+  induction n with
+  | zero => simp [genlist, ClosSem.evaluate]
+  | succ n ih =>
+    simp only [genlist]
+    rw [evaluate_append, ih]
+    by_cases hle : n ≤ env.length
+    · simp only [hle, ↓reduceIte]
+      cases found : env[n]? with
+      | none =>
+        have hge : env.length ≤ n := List.getElem?_eq_none_iff.1 found
+        have hle' : ¬ (n + 1 ≤ env.length) := by omega
+        simp [ClosSem.evaluate, found, hle']
+      | some value =>
+        obtain ⟨hlt, hvalue⟩ := List.getElem?_eq_some_iff.1 found
+        have hle' : n + 1 ≤ env.length := hlt
+        simp only [ClosSem.evaluate, found, hle', ↓reduceIte]
+        rw [← hvalue, take_succ_append env hlt]
+    · simp only [hle, ↓reduceIte]
+      have hle' : ¬ (n + 1 ≤ env.length) := by omega
+      simp [hle']
 
 end Flapjack.Compiler.Backend.ClosProps
