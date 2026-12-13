@@ -191748,5 +191748,13 @@
   ],
   "inherited_from": "typeToAst",
   "reviewer": "Source comparison with type_to_AST_injection_typed: INJ (type_to_AST) {t | user_expressible_type t} {ast | valid_ptree cmlG ast /\\ ptree_head ast = NN nType}, generic in the location type alpha. HOL's INJ is rendered as the pointwise domain premise user_expressible_type t, the range condition (valid tree with head .nt (.inl .nType)) and the injectivity clause over the same domain predicate; the proof is HOL's metis step through types_inverted and SOME_11 (Option.some.inj). The signature inherits the reviewed holArb rendering through the tagged producer typeToAst (recorded as inherited_from), so the total_function_inhabitants qualifier names loc. No other hypothesis or statement change."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "tuplify_OK",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "tuplify_ok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with tuplify_OK_typed: (tl :ast_t list) <> [] ==> exists t. tuplify tl = SOME t /\\ (EVERY user_expressible_type tl ==> user_expressible_type t). Lean keeps the same premise, existential, tuplify equation and implication; HOL's EVERY user_expressible_type is the mutual helper userExpressibleTypes (the direct EVERY recursion), and the proof is HOL's case split on the list length (one element vs at least two, where tuplify yields Attup). No instances, ARB or added hypotheses."
  }
 ]

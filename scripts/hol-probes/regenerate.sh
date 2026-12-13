@@ -13868,7 +13868,7 @@ run_probe cml_ptree_conversion_props_typed_probeScript.sml cml_ptree_conversion_
   id_to_path_Long_Short_typed tyname_inverted_typed tyname_validptree_typed \
   destTyvarPT_tyname_to_AST_typed user_expressible_type_def_typed \
   type_to_AST_def_typed ptree_head_TOK_typed types_inverted_typed \
-  type_to_AST_injection_typed ptree_Type_surjection_typed \
+  type_to_AST_injection_typed ptree_Type_surjection_typed tuplify_OK_typed \
   "$cake_dir/semantics/proofs/cmlPtreeConversionPropsScript.sml" \
   "$cake_dir/semantics/proofs"
 

@@ -539,4 +539,23 @@ theorem ptreeType_surjection {loc : Type} [Nonempty loc] (t : AstT)
   obtain ⟨hpt, hval, hhead⟩ := (typesInverted (loc := loc)).1 t h
   exact ⟨typeToAst (loc := loc) t, hval, hhead, hpt⟩
 
+/-- Exact port of HOL `tuplify_OK`: a non-empty type list has a tuple
+    representative, and an expressible list has an expressible one. HOL's
+    `EVERY user_expressible_type` is the `userExpressibleTypes` helper. -/
+@[hol "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml" "tuplify_OK"]
+theorem tuplify_ok (tl : List AstT) (h : tl ≠ []) :
+    ∃ t, tuplify tl = some t ∧
+      (userExpressibleTypes tl = true → userExpressibleType t = true) := by
+  rcases tl with _ | ⟨hd, tl0⟩
+  · simp at h
+  · rcases tl0 with _ | ⟨b, rest⟩
+    · refine ⟨hd, rfl, ?_⟩
+      intro hh
+      rw [ues_cons, ues_nil] at hh
+      simpa using hh
+    · refine ⟨.attup (hd :: b :: rest), rfl, ?_⟩
+      intro hh
+      rw [ue_attup, hh]
+      simp
+
 end Flapjack.CakeParser.PtreeConversionProps
