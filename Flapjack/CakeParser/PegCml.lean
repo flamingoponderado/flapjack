@@ -137,4 +137,25 @@ def sym2peg {ε : Type} :
   | .tok tk => tokeq tk
   | .nt N => .nt N id
 
+/-- Original `peg_eval_choicel_NIL` (`pegSoundScript.sml:27`): the empty ordered
+    choice always fails at the input location with the grammar's `notFAIL`
+    message. -/
+@[hol "cakeml/compiler/parsing/proofs/pegSoundScript.sml" "peg_eval_choicel_NIL"]
+theorem pegEvalChoicelNil {α β δ ε : Type} (G : Peg α β (List δ) ε)
+    (i0 : List (α × Locs)) (x : PegResult (List (α × Locs)) (List δ) ε) :
+    PegEval G (i0, choicelCml (α := α) (β := β) (δ := δ) (ε := ε) []) x ↔
+      x = .failure (sloc i0) G.notFail := by
+  rw [choicelCml]
+  constructor
+  · intro h
+    cases h with
+    | notFailure _ _ _ _ => rfl
+    | notSuccess _ s c fr hinner hfail =>
+      cases hinner with
+      | empty _ _ => simp [isFailure] at hfail
+  · intro hx
+    subst hx
+    exact PegEval.notFailure (.empty ([] : List δ)) i0 (.success i0 [] none) []
+      (PegEval.empty i0 []) rfl
+
 end Flapjack.CakeParser
