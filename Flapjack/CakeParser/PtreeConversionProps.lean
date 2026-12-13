@@ -2765,4 +2765,92 @@ theorem pTbase_ok {loc : Type} (pt : TokenTree Nonterminal loc) (toks : List Tok
         rw [ptreePTbaseHOL.eq_def]
         simp [tokcheckHOL, Misc.Grammar.destLf, Misc.Grammar.destTokSym, hty]
 
+/-- HOL's `TbaseList_OK` induction: a base-type list reads back, by structural
+    recursion on the tree. -/
+private theorem tbaseList_ok_aux {loc : Type} :
+    ∀ (pt : TokenTree Nonterminal loc) (toks : List Token),
+      validPtree CakeParser.CfgGrammar.cmlGrammar pt → toks.map .tok = treeFringe pt →
+      treeHead pt = .nt (.inl .nTbaseList) →
+      ∃ tys : List AstT, ptreeTbaseListHOL pt = some tys := by
+  intro pt
+  refine Misc.Grammar.ParseTree.rec
+    (motive_1 := fun pt => ∀ (toks : List Token),
+      validPtree CakeParser.CfgGrammar.cmlGrammar pt → toks.map .tok = treeFringe pt →
+      treeHead pt = .nt (.inl .nTbaseList) →
+      ∃ tys : List AstT, ptreeTbaseListHOL pt = some tys)
+    (motive_2 := fun ts => ∀ t, t ∈ ts → ∀ (toks : List Token),
+      validPtree CakeParser.CfgGrammar.cmlGrammar t → toks.map .tok = treeFringe t →
+      treeHead t = .nt (.inl .nTbaseList) →
+      ∃ tys : List AstT, ptreeTbaseListHOL t = some tys)
+    ?_ ?_ ?_ ?_ pt
+  · intro p toks hval hfr hhead
+    exact (leaf_nt_head_false hhead hfr).elim
+  · intro rl children ih toks hval hfr hhead
+    obtain ⟨r, l⟩ := rl
+    simp only [treeHead, Symbol.nt.injEq] at hhead
+    subst hhead
+    rw [validPtree.eq_2] at hval
+    obtain ⟨⟨prods, hlook, hm⟩, hchildren⟩ := hval
+    rw [CakeParser.CfgGrammar.lookup_nonterminal] at hlook
+    have hprods : prods = fun rhs =>
+        (CakeParser.CfgGrammar.productions .nTbaseList).any
+          (fun pattern => CakeParser.CfgGrammar.matchesProduction pattern rhs) = true :=
+      (Option.some.inj hlook).symm
+    rw [hprods] at hm
+    simp only [CakeParser.CfgGrammar.productions, List.any_cons, List.any_nil,
+      Bool.or_eq_true, Bool.false_eq_true, or_false] at hm
+    rcases hm with hm | hm
+    · have hlen : children.length = 0 := by
+        have h := matchesProduction_length [] (children.map treeHead) hm
+        simp only [List.length_nil, List.length_map] at h
+        omega
+      have hnil : children = [] := List.eq_nil_of_length_eq_zero hlen
+      subst hnil
+      refine ⟨[], ?_⟩
+      simp [ptreeTbaseListHOL.eq_def]
+    · have hlen : children.length = 2 := by
+        have h := matchesProduction_length
+          [CakeParser.CfgGrammar.Atom.nonterminal .nPTbase,
+           CakeParser.CfgGrammar.Atom.nonterminal .nTbaseList]
+          (children.map treeHead) hm
+        simp only [List.length_cons, List.length_nil, List.length_map] at h
+        omega
+      obtain ⟨ptb, rest, rfl⟩ := list_eq_two hlen
+      simp only [List.map_cons, List.map_nil] at hm
+      simp only [CakeParser.CfgGrammar.matchesProduction, Bool.and_eq_true] at hm
+      obtain ⟨hptb, hrest⟩ := hm
+      have hthptb : treeHead ptb = .nt (.inl .nPTbase) :=
+        matchesAtom_nonterminal (by simpa using hptb)
+      have hthrest : treeHead rest = .nt (.inl .nTbaseList) :=
+        matchesAtom_nonterminal (by simpa using hrest)
+      have hfr' : toks.map .tok = treeFringe ptb ++ treeFringe rest := by
+        rw [hfr]
+        simp [treeFringe, treesFringe]
+      obtain ⟨t1, t2, _, ht1, ht2⟩ :=
+        map_eq_append_split .tok toks (treeFringe ptb) (treeFringe rest) hfr'
+      obtain ⟨ptbTy, hptbTy⟩ :=
+        pTbase_ok ptb t1 ⟨hchildren ptb (by simp), hthptb, ht1⟩
+      obtain ⟨tys, htys⟩ :=
+        ih rest (by simp) t2 (hchildren rest (by simp)) ht2 hthrest
+      refine ⟨ptbTy :: tys, ?_⟩
+      rw [ptreeTbaseListHOL.eq_def]
+      simp [hptbTy, htys]
+  · intro t ht
+    simp at ht
+  · intro head tail ihhead ihtail t ht
+    rcases List.mem_cons.1 ht with rfl | ht
+    · exact ihhead
+    · exact ihtail t ht
+
+/-- Exact port of HOL `TbaseList_OK`: a valid `cmlG` tree with head
+    `nTbaseList` reads back as a base-type list. HOL's three-part premise keeps
+    HOL's order (validity, head, fringe). -/
+@[hol "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml" "TbaseList_OK"]
+theorem tbaseList_ok {loc : Type} (pt : TokenTree Nonterminal loc) (toks : List Token)
+    (h : validPtree CakeParser.CfgGrammar.cmlGrammar pt ∧
+      treeHead pt = .nt (.inl .nTbaseList) ∧ toks.map .tok = treeFringe pt) :
+    ∃ tys : List AstT, ptreeTbaseListHOL pt = some tys := by
+  obtain ⟨hval, hhead, hfr⟩ := h
+  exact tbaseList_ok_aux pt toks hval hfr hhead
+
 end Flapjack.CakeParser.PtreeConversionProps

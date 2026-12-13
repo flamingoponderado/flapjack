@@ -191892,5 +191892,13 @@
   "lean_name": "pTbase_ok",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with PTbase_OK_typed: valid_ptree cmlG pt /\\ ptree_head pt = NN nPTbase /\\ MAP TK toks = ptree_fringe pt ==> exists (ty : ast_t). ptree_PTbase pt = SOME ty, generic in the location type alpha. Lean keeps HOL's three-part conjunction as the single hypothesis in HOL's order (validity, head, fringe). ptree_PTbase is ptreePTbaseHOL. The three productions are matched by length: the isTyvar leaf is read by destTyvarPT, the nTyOp child needs destTyvarPT = none (supplied by the fringe) and reuses tyOp_ok, and the parenthesised type reuses type_ok. HOL's NN is NT (mkNT n), rendered .nt (.inl n); MAP TK is toks.map .tok; ptree_fringe is the reviewed treeFringe; valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG (pre-existing carrier caveat)."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "TbaseList_OK",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "tbaseList_ok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with TbaseList_OK_typed: valid_ptree cmlG (pt : (token, MMLnonT, alpha) parsetree) /\\ ptree_head pt = NN nTbaseList /\\ MAP TK toks = ptree_fringe pt ==> exists (tys : ast_t list). ptree_TbaseList pt = SOME tys, generic in the location type alpha. Lean keeps HOL's three-part conjunction as the single hypothesis in HOL's order (validity, head, fringe). ptree_TbaseList is ptreeTbaseListHOL. The proof is HOL's grammarTheory.ptree_ind as the nested-inductive ParseTree.rec with a list motive: the empty production gives the empty list, and the two-child production splits the token list (map_eq_append_split), reads the base type with pTbase_ok and recurses on the tail. HOL's NN is NT (mkNT n), rendered .nt (.inl n); MAP TK is toks.map .tok; ptree_fringe is the reviewed treeFringe; valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG (pre-existing carrier caveat)."
  }
 ]
