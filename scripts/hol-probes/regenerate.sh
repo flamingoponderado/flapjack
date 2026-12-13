@@ -13873,6 +13873,10 @@ run_probe cml_ptree_conversion_props_typed_probeScript.sml cml_ptree_conversion_
   TypeName_OK_typed Type_OK0_typed V_OK_typed FQV_OK_typed \
   UQConstructorName_OK_typed ConstructorName_OK_typed Ops_OK0_typed OpID_OK_typed \
   Eseq_encode_OK_typed Eliteral_OK_typed StructName_OK_typed \
+  Type_OK_typed PTbase_OK_typed TbaseList_OK_typed Dconstructor_OK_typed \
+  DtypeCons_OK_typed DtypeDecl_OK_typed DtypeDecls_OK_typed TypeDec_OK_typed \
+  TypeAbbrevDec_OK_typed OptTypEqn_OK_typed SpecLine_OK_typed SpecLineList_OK_typed \
+  SignatureValue_OK_typed Decl_OK_typed TopLevelDecs_OK_typed \
   "$cake_dir/semantics/proofs/cmlPtreeConversionPropsScript.sml" \
   "$cake_dir/semantics/proofs"
 
