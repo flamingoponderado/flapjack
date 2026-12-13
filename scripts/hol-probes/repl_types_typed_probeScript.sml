@@ -36,3 +36,4 @@ val _ = show "count_id_MORE_typed" repl_typesTheory.count_id_MORE;
 
 (* Task 273: store typing preserved by a string-literal reference assign. *)
 val _ = show "type_s_store_assign_StrLit_typed" repl_typesTheory.type_s_store_assign_StrLit;
+val _ = show "type_s_store_assign_exn_typed" repl_typesTheory.type_s_store_assign_exn;
