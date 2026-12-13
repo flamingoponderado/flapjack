@@ -192770,5 +192770,13 @@
   "lean_name": "eOR_wrongtok",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with eOR_wrongtok_typed (`\u2200eo r i i0 loc. \u00acpeg_eval cmlPEG ((RaiseT,loc)::i0, nt (mkNT nElogicOR) I) (Success i r eo) \u2227 \u00acpeg_eval ... (FnT,loc) ... \u2227 \u00acpeg_eval ... (CaseT,loc) ... \u2227 \u00acpeg_eval ... (IfT,loc) ...`): the Lean theorem binds `eo r i i0 loc` in the typed capture's order and states the same four conjuncts in the same order, with `RaiseT`/`FnT`/`CaseT`/`IfT` as `.raiseT`/`.fnT`/`.caseT`/`.ifT`, `mkNT` as `Sum.inl` and `nt ... I` as `.nt ... id`. HOL closes it with `simp[firstSet_respect_peg_eval_not_success]`; the Lean proof supplies the three premises per token from the ported `firstSet_nElogicOR`/`firstSet_nEbase`/`firstSet_nFQV`/`firstSet_nEliteral`/`firstSet_nV`/`firstSet_nConstructorName` chain, `notPeg0_nElogicOR` and a `Gexprs` reachability lemma. No other change. Signature sweep: no check fires."
+ },
+ {
+  "hol_path": "cakeml/compiler/parsing/cmlPEGScript.sml",
+  "hol_name": "NTS_in_PEG_exprs",
+  "lean_path": "Flapjack/CakeParser/PegFirstSets.lean",
+  "lean_name": "NTS_in_PEG_exprs",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the HOL theorem at cmlPEGScript.sml:841: HOL states it as `LIST_CONJ (map p nts)` over the 69 keys of the generated grammar table, in table order, where each conjunct is `prove (NT t I IN PEG_exprs cmlPEG) (simp[pnt_def])`. The Lean theorem states the same 69 membership facts as an explicit conjunction in the same order, with `NT t I` as `.nt (mkNT .nX) id`, `PEG_exprs` as `Gexprs`, and no binders or premises. HOL's per-conjunct proof is a one-tactic `simp[pnt_def]` inside a generated SML loop; the Lean proof reads each key's parent rule out of `cmlPEG.rules` (HOL's `cmlpeg_rules_applied`) via the `ntMem` step macro and lifts the reference through `subexprs`/`mem_Gexprs_of_subexprs_of_lookup`, so it is much longer than the HOL proof (Q27: about 140 Lean lines vs the generated one-`simp`-per-key HOL loop), disclosed here and beside the declaration. Signature sweep: no check fires."
  }
 ]
