@@ -4632,4 +4632,478 @@ theorem pbaseList1_ok {loc : Type} (pt : TokenTree Nonterminal loc) (toks : List
   obtain ⟨hval, hfr, hhead⟩ := h
   exact pbaseList1_ok_aux pt toks hval hfr hhead
 
+open Flapjack.AstHOL
+
+local notation "Exp" => AstHOL.Exp
+
+/-- The joint induction statement of HOL's `E_OK0`: every expression
+    nonterminal reads back as an expression, and the auxiliary nonterminals
+    (`nEseq`, `nPEs`, `nElist2`, `nElist1`, `nLetDecs`, `nPE`, `nLetDec`,
+    `nAndFDecls`, `nFDecl`, `nPEsfx`) read back as their payloads. -/
+private def ExprStmt (pt : Mlptree) : Prop :=
+  ∀ (N : Nonterminal) (toks : List Token),
+    validPtree CakeParser.CfgGrammar.cmlGrammar pt → toks.map .tok = treeFringe pt →
+    ((N ∈ [.nE, .nEhandle, .nElogicOR, .nElogicAND, .nEtuple, .nEmult, .nEadd,
+          .nElistop, .nErel, .nEcomp, .nEbefore, .nEtyped, .nEapp, .nEbase] ∧
+        treeHead pt = .nt (.inl N)) → ∃ t : Exp, ptreeExprHOL N pt = some t) ∧
+    (treeHead pt = .nt (.inl .nEseq) →
+        ∃ el : List Exp, ptreeEseqHOL pt = some el ∧ el ≠ []) ∧
+    (treeHead pt = .nt (.inl .nPEs) →
+        ∃ pes : List (Pat × Exp), ptreePEsHOL pt = some pes) ∧
+    (treeHead pt = .nt (.inl .nElist2) →
+        ∃ el : List Exp, ptreeExprlistHOL .nElist2 pt = some el) ∧
+    (treeHead pt = .nt (.inl .nElist1) →
+        ∃ el : List Exp, ptreeExprlistHOL .nElist1 pt = some el) ∧
+    (treeHead pt = .nt (.inl .nLetDecs) →
+        ∃ lds : List (Sum (Pat × Exp) (List (MlString × MlString × Exp))),
+          ptreeLetDecsHOL pt = some lds) ∧
+    (treeHead pt = .nt (.inl .nPE) →
+        ∃ pe : Exp × List (Pat × Exp), ptreePEHOL pt = some pe) ∧
+    (treeHead pt = .nt (.inl .nLetDec) →
+        ∃ ld : Sum (Pat × Exp) (List (MlString × MlString × Exp)),
+          ptreeLetDecHOL pt = some ld) ∧
+    (treeHead pt = .nt (.inl .nAndFDecls) →
+        ∃ fds : List (MlString × MlString × Exp), ptreeAndFDeclsHOL pt = some fds) ∧
+    (treeHead pt = .nt (.inl .nFDecl) →
+        ∃ fd : MlString × MlString × Exp, ptreeFDeclHOL pt = some fd) ∧
+    (treeHead pt = .nt (.inl .nPEsfx) →
+        ∃ hp : Bool, ∃ pes : List (Pat × Exp), ptreePEsfxHOL pt = some (hp, pes))
+
+private theorem exprStmt_expr {pt : Mlptree} (h : ExprStmt pt) (N : Nonterminal)
+    (toks : List Token) (hval : validPtree CakeParser.CfgGrammar.cmlGrammar pt)
+    (hfr : toks.map .tok = treeFringe pt)
+    (hmem : N ∈ [.nE, .nEhandle, .nElogicOR, .nElogicAND, .nEtuple, .nEmult, .nEadd,
+      .nElistop, .nErel, .nEcomp, .nEbefore, .nEtyped, .nEapp, .nEbase])
+    (hhead : treeHead pt = .nt (.inl N)) :
+    ∃ t : Exp, ptreeExprHOL N pt = some t :=
+  (h N toks hval hfr).1 ⟨hmem, hhead⟩
+
+private theorem exprStmt_eSeq {pt : Mlptree} (h : ExprStmt pt) (N : Nonterminal)
+    (toks : List Token) (hval : validPtree CakeParser.CfgGrammar.cmlGrammar pt)
+    (hfr : toks.map .tok = treeFringe pt) (hhead : treeHead pt = .nt (.inl .nEseq)) :
+    ∃ el : List Exp, ptreeEseqHOL pt = some el ∧ el ≠ [] :=
+  (h N toks hval hfr).2.1 hhead
+
+private theorem exprStmt_pEs {pt : Mlptree} (h : ExprStmt pt) (N : Nonterminal)
+    (toks : List Token) (hval : validPtree CakeParser.CfgGrammar.cmlGrammar pt)
+    (hfr : toks.map .tok = treeFringe pt) (hhead : treeHead pt = .nt (.inl .nPEs)) :
+    ∃ pes : List (Pat × Exp), ptreePEsHOL pt = some pes :=
+  (h N toks hval hfr).2.2.1 hhead
+
+private theorem exprStmt_eList2 {pt : Mlptree} (h : ExprStmt pt) (N : Nonterminal)
+    (toks : List Token) (hval : validPtree CakeParser.CfgGrammar.cmlGrammar pt)
+    (hfr : toks.map .tok = treeFringe pt) (hhead : treeHead pt = .nt (.inl .nElist2)) :
+    ∃ el : List Exp, ptreeExprlistHOL .nElist2 pt = some el :=
+  (h N toks hval hfr).2.2.2.1 hhead
+
+private theorem exprStmt_eList1 {pt : Mlptree} (h : ExprStmt pt) (N : Nonterminal)
+    (toks : List Token) (hval : validPtree CakeParser.CfgGrammar.cmlGrammar pt)
+    (hfr : toks.map .tok = treeFringe pt) (hhead : treeHead pt = .nt (.inl .nElist1)) :
+    ∃ el : List Exp, ptreeExprlistHOL .nElist1 pt = some el :=
+  (h N toks hval hfr).2.2.2.2.1 hhead
+
+private theorem exprStmt_letDecs {pt : Mlptree} (h : ExprStmt pt) (N : Nonterminal)
+    (toks : List Token) (hval : validPtree CakeParser.CfgGrammar.cmlGrammar pt)
+    (hfr : toks.map .tok = treeFringe pt) (hhead : treeHead pt = .nt (.inl .nLetDecs)) :
+    ∃ lds : List (Sum (Pat × Exp) (List (MlString × MlString × Exp))),
+      ptreeLetDecsHOL pt = some lds :=
+  (h N toks hval hfr).2.2.2.2.2.1 hhead
+
+private theorem exprStmt_pE {pt : Mlptree} (h : ExprStmt pt) (N : Nonterminal)
+    (toks : List Token) (hval : validPtree CakeParser.CfgGrammar.cmlGrammar pt)
+    (hfr : toks.map .tok = treeFringe pt) (hhead : treeHead pt = .nt (.inl .nPE)) :
+    ∃ pe : Exp × List (Pat × Exp), ptreePEHOL pt = some pe :=
+  (h N toks hval hfr).2.2.2.2.2.2.1 hhead
+
+private theorem exprStmt_letDec {pt : Mlptree} (h : ExprStmt pt) (N : Nonterminal)
+    (toks : List Token) (hval : validPtree CakeParser.CfgGrammar.cmlGrammar pt)
+    (hfr : toks.map .tok = treeFringe pt) (hhead : treeHead pt = .nt (.inl .nLetDec)) :
+    ∃ ld : Sum (Pat × Exp) (List (MlString × MlString × Exp)),
+      ptreeLetDecHOL pt = some ld :=
+  (h N toks hval hfr).2.2.2.2.2.2.2.1 hhead
+
+private theorem exprStmt_andFDecls {pt : Mlptree} (h : ExprStmt pt) (N : Nonterminal)
+    (toks : List Token) (hval : validPtree CakeParser.CfgGrammar.cmlGrammar pt)
+    (hfr : toks.map .tok = treeFringe pt) (hhead : treeHead pt = .nt (.inl .nAndFDecls)) :
+    ∃ fds : List (MlString × MlString × Exp), ptreeAndFDeclsHOL pt = some fds :=
+  (h N toks hval hfr).2.2.2.2.2.2.2.2.1 hhead
+
+private theorem exprStmt_fDecl {pt : Mlptree} (h : ExprStmt pt) (N : Nonterminal)
+    (toks : List Token) (hval : validPtree CakeParser.CfgGrammar.cmlGrammar pt)
+    (hfr : toks.map .tok = treeFringe pt) (hhead : treeHead pt = .nt (.inl .nFDecl)) :
+    ∃ fd : MlString × MlString × Exp, ptreeFDeclHOL pt = some fd :=
+  (h N toks hval hfr).2.2.2.2.2.2.2.2.2.1 hhead
+
+private theorem exprStmt_pEsfx {pt : Mlptree} (h : ExprStmt pt) (N : Nonterminal)
+    (toks : List Token) (hval : validPtree CakeParser.CfgGrammar.cmlGrammar pt)
+    (hfr : toks.map .tok = treeFringe pt) (hhead : treeHead pt = .nt (.inl .nPEsfx)) :
+    ∃ hp : Bool, ∃ pes : List (Pat × Exp), ptreePEsfxHOL pt = some (hp, pes) :=
+  (h N toks hval hfr).2.2.2.2.2.2.2.2.2.2 hhead
+
+/-- `nEhandle`: either a bare `nElogicOR` or `e handle pes`. -/
+private theorem expr_node_nEhandle (l : Misc.Location.Locs) (children : List Mlptree)
+    (toks : List Token) (ih : ∀ t, t ∈ children → ExprStmt t)
+    (hchildren : ∀ t ∈ children, validPtree CakeParser.CfgGrammar.cmlGrammar t)
+    (hm : (CakeParser.CfgGrammar.productions .nEhandle).any
+      (fun p => CakeParser.CfgGrammar.matchesProduction p (children.map treeHead)) = true)
+    (hfr : toks.map .tok = treeFringe (.node (.inl .nEhandle, l) children : Mlptree)) :
+    ∃ t : Exp, ptreeExprHOL .nEhandle (.node (.inl .nEhandle, l) children) = some t := by
+  simp only [CakeParser.CfgGrammar.productions, List.any_cons, List.any_nil,
+    Bool.or_eq_true, Bool.false_eq_true, or_false] at hm
+  rcases hm with hm | hm
+  · have hlen : children.length = 1 := by
+      have h := matchesProduction_length
+        [CakeParser.CfgGrammar.Atom.nonterminal .nElogicOR]
+        (children.map treeHead) hm
+      simp only [List.length_cons, List.length_nil, List.length_map] at h
+      omega
+    obtain ⟨c1, rfl⟩ := list_eq_one hlen
+    simp only [List.map_cons, List.map_nil] at hm
+    simp only [CakeParser.CfgGrammar.matchesProduction, Bool.and_true] at hm
+    have hth : treeHead c1 = .nt (.inl .nElogicOR) :=
+      matchesAtom_nonterminal (by simpa using hm)
+    have hfr' : toks.map .tok = treeFringe c1 := by
+      rw [hfr]
+      simp [treeFringe, treesFringe]
+    obtain ⟨e, he⟩ := exprStmt_expr (ih c1 (by simp)) .nElogicOR toks
+      (hchildren c1 (by simp)) hfr' (by simp) hth
+    refine ⟨bindLoc e l, ?_⟩
+    simp [ptreeExprHOL, he]
+  · have hlen : children.length = 3 := by
+      have h := matchesProduction_length
+        [CakeParser.CfgGrammar.Atom.nonterminal .nElogicOR,
+         CakeParser.CfgGrammar.Atom.terminal .handleT,
+         CakeParser.CfgGrammar.Atom.nonterminal .nPEs]
+        (children.map treeHead) hm
+      simp only [List.length_cons, List.length_nil, List.length_map] at h
+      omega
+    obtain ⟨e1, htok, pesPt, rfl⟩ := list_eq_three hlen
+    simp only [List.map_cons, List.map_nil] at hm
+    simp only [CakeParser.CfgGrammar.matchesProduction, Bool.and_eq_true,
+      Bool.and_true] at hm
+    obtain ⟨h1, ht, hpes⟩ := hm
+    have hth1 : treeHead e1 = .nt (.inl .nElogicOR) :=
+      matchesAtom_nonterminal (by simpa using h1)
+    have htht : treeHead htok = .tok .handleT :=
+      matchesAtom_terminal (by simpa using ht)
+    have hthpes : treeHead pesPt = .nt (.inl .nPEs) :=
+      matchesAtom_nonterminal (by simpa using hpes)
+    obtain ⟨lhtok, rfl⟩ := (treeHead_tok htok .handleT).1.mp htht
+    have hfr' : toks.map .tok = treeFringe e1 ++ ([.tok .handleT] ++ treeFringe pesPt) := by
+      rw [hfr]
+      simp [treeFringe, treesFringe]
+    obtain ⟨t1, t2, _, ht1, ht2⟩ := map_eq_append_split .tok toks (treeFringe e1)
+      ([.tok .handleT] ++ treeFringe pesPt) hfr'
+    obtain ⟨_, t4, _, _, ht4⟩ := map_eq_append_split .tok t2 [.tok .handleT]
+      (treeFringe pesPt) ht2
+    obtain ⟨e, he⟩ := exprStmt_expr (ih e1 (by simp)) .nElogicOR t1
+      (hchildren e1 (by simp)) ht1 (by simp) hth1
+    obtain ⟨pes, hpesEq⟩ := exprStmt_pEs (ih pesPt (by simp)) .nPEs t4
+      (hchildren pesPt (by simp)) ht4 hthpes
+    refine ⟨bindLoc (.handle e pes) l, ?_⟩
+    simp [ptreeExprHOL, tokcheckHOL, Misc.Grammar.destLf, Misc.Grammar.destTokSym,
+      he, hpesEq]
+
+/-- `nElogicOR`: either a bare `nElogicAND` or `a orelse b`. -/
+private theorem expr_node_nElogicOR (l : Misc.Location.Locs) (children : List Mlptree)
+    (toks : List Token) (ih : ∀ t, t ∈ children → ExprStmt t)
+    (hchildren : ∀ t ∈ children, validPtree CakeParser.CfgGrammar.cmlGrammar t)
+    (hm : (CakeParser.CfgGrammar.productions .nElogicOR).any
+      (fun p => CakeParser.CfgGrammar.matchesProduction p (children.map treeHead)) = true)
+    (hfr : toks.map .tok = treeFringe (.node (.inl .nElogicOR, l) children : Mlptree)) :
+    ∃ t : Exp, ptreeExprHOL .nElogicOR (.node (.inl .nElogicOR, l) children) = some t := by
+  simp only [CakeParser.CfgGrammar.productions, List.any_cons, List.any_nil,
+    Bool.or_eq_true, Bool.false_eq_true, or_false] at hm
+  rcases hm with hm | hm
+  · have hlen : children.length = 3 := by
+      have h := matchesProduction_length
+        [CakeParser.CfgGrammar.Atom.nonterminal .nElogicOR,
+         CakeParser.CfgGrammar.Atom.terminal .orelseT,
+         CakeParser.CfgGrammar.Atom.nonterminal .nElogicAND]
+        (children.map treeHead) hm
+      simp only [List.length_cons, List.length_nil, List.length_map] at h
+      omega
+    obtain ⟨e1, htok, e2, rfl⟩ := list_eq_three hlen
+    simp only [List.map_cons, List.map_nil] at hm
+    simp only [CakeParser.CfgGrammar.matchesProduction, Bool.and_eq_true,
+      Bool.and_true] at hm
+    obtain ⟨h1, ht, h2⟩ := hm
+    have hth1 : treeHead e1 = .nt (.inl .nElogicOR) :=
+      matchesAtom_nonterminal (by simpa using h1)
+    have htht : treeHead htok = .tok .orelseT :=
+      matchesAtom_terminal (by simpa using ht)
+    have hth2 : treeHead e2 = .nt (.inl .nElogicAND) :=
+      matchesAtom_nonterminal (by simpa using h2)
+    obtain ⟨lhtok, rfl⟩ := (treeHead_tok htok .orelseT).1.mp htht
+    have hfr' : toks.map .tok = treeFringe e1 ++ ([.tok .orelseT] ++ treeFringe e2) := by
+      rw [hfr]
+      simp [treeFringe, treesFringe]
+    obtain ⟨t1, t2, _, ht1, ht2⟩ := map_eq_append_split .tok toks (treeFringe e1)
+      ([.tok .orelseT] ++ treeFringe e2) hfr'
+    obtain ⟨_, t4, _, _, ht4⟩ := map_eq_append_split .tok t2 [.tok .orelseT]
+      (treeFringe e2) ht2
+    obtain ⟨a1, ha1⟩ := exprStmt_expr (ih e1 (by simp)) .nElogicOR t1
+      (hchildren e1 (by simp)) ht1 (by simp) hth1
+    obtain ⟨a2, ha2⟩ := exprStmt_expr (ih e2 (by simp)) .nElogicAND t4
+      (hchildren e2 (by simp)) ht4 (by simp) hth2
+    refine ⟨bindLoc (.log .orelse a1 a2) l, ?_⟩
+    simp [ptreeExprHOL, tokcheckHOL, Misc.Grammar.destLf, Misc.Grammar.destTokSym,
+      ha1, ha2]
+  · have hlen : children.length = 1 := by
+      have h := matchesProduction_length
+        [CakeParser.CfgGrammar.Atom.nonterminal .nElogicAND]
+        (children.map treeHead) hm
+      simp only [List.length_cons, List.length_nil, List.length_map] at h
+      omega
+    obtain ⟨c1, rfl⟩ := list_eq_one hlen
+    simp only [List.map_cons, List.map_nil] at hm
+    simp only [CakeParser.CfgGrammar.matchesProduction, Bool.and_true] at hm
+    have hth : treeHead c1 = .nt (.inl .nElogicAND) :=
+      matchesAtom_nonterminal (by simpa using hm)
+    have hfr' : toks.map .tok = treeFringe c1 := by
+      rw [hfr]
+      simp [treeFringe, treesFringe]
+    obtain ⟨e, he⟩ := exprStmt_expr (ih c1 (by simp)) .nElogicAND toks
+      (hchildren c1 (by simp)) hfr' (by simp) hth
+    refine ⟨bindLoc e l, ?_⟩
+    simp [ptreeExprHOL, he]
+
+/-- `nElogicAND`: either a bare `nEtyped` or `a andalso b`. -/
+private theorem expr_node_nElogicAND (l : Misc.Location.Locs) (children : List Mlptree)
+    (toks : List Token) (ih : ∀ t, t ∈ children → ExprStmt t)
+    (hchildren : ∀ t ∈ children, validPtree CakeParser.CfgGrammar.cmlGrammar t)
+    (hm : (CakeParser.CfgGrammar.productions .nElogicAND).any
+      (fun p => CakeParser.CfgGrammar.matchesProduction p (children.map treeHead)) = true)
+    (hfr : toks.map .tok = treeFringe (.node (.inl .nElogicAND, l) children : Mlptree)) :
+    ∃ t : Exp, ptreeExprHOL .nElogicAND (.node (.inl .nElogicAND, l) children) = some t := by
+  simp only [CakeParser.CfgGrammar.productions, List.any_cons, List.any_nil,
+    Bool.or_eq_true, Bool.false_eq_true, or_false] at hm
+  rcases hm with hm | hm
+  · have hlen : children.length = 3 := by
+      have h := matchesProduction_length
+        [CakeParser.CfgGrammar.Atom.nonterminal .nElogicAND,
+         CakeParser.CfgGrammar.Atom.terminal .andalsoT,
+         CakeParser.CfgGrammar.Atom.nonterminal .nEtyped]
+        (children.map treeHead) hm
+      simp only [List.length_cons, List.length_nil, List.length_map] at h
+      omega
+    obtain ⟨e1, htok, e2, rfl⟩ := list_eq_three hlen
+    simp only [List.map_cons, List.map_nil] at hm
+    simp only [CakeParser.CfgGrammar.matchesProduction, Bool.and_eq_true,
+      Bool.and_true] at hm
+    obtain ⟨h1, ht, h2⟩ := hm
+    have hth1 : treeHead e1 = .nt (.inl .nElogicAND) :=
+      matchesAtom_nonterminal (by simpa using h1)
+    have htht : treeHead htok = .tok .andalsoT :=
+      matchesAtom_terminal (by simpa using ht)
+    have hth2 : treeHead e2 = .nt (.inl .nEtyped) :=
+      matchesAtom_nonterminal (by simpa using h2)
+    obtain ⟨lhtok, rfl⟩ := (treeHead_tok htok .andalsoT).1.mp htht
+    have hfr' : toks.map .tok = treeFringe e1 ++ ([.tok .andalsoT] ++ treeFringe e2) := by
+      rw [hfr]
+      simp [treeFringe, treesFringe]
+    obtain ⟨t1, t2, _, ht1, ht2⟩ := map_eq_append_split .tok toks (treeFringe e1)
+      ([.tok .andalsoT] ++ treeFringe e2) hfr'
+    obtain ⟨_, t4, _, _, ht4⟩ := map_eq_append_split .tok t2 [.tok .andalsoT]
+      (treeFringe e2) ht2
+    obtain ⟨a1, ha1⟩ := exprStmt_expr (ih e1 (by simp)) .nElogicAND t1
+      (hchildren e1 (by simp)) ht1 (by simp) hth1
+    obtain ⟨a2, ha2⟩ := exprStmt_expr (ih e2 (by simp)) .nEtyped t4
+      (hchildren e2 (by simp)) ht4 (by simp) hth2
+    refine ⟨bindLoc (.log .andalso a1 a2) l, ?_⟩
+    simp [ptreeExprHOL, tokcheckHOL, Misc.Grammar.destLf, Misc.Grammar.destTokSym,
+      ha1, ha2]
+  · have hlen : children.length = 1 := by
+      have h := matchesProduction_length
+        [CakeParser.CfgGrammar.Atom.nonterminal .nEtyped]
+        (children.map treeHead) hm
+      simp only [List.length_cons, List.length_nil, List.length_map] at h
+      omega
+    obtain ⟨c1, rfl⟩ := list_eq_one hlen
+    simp only [List.map_cons, List.map_nil] at hm
+    simp only [CakeParser.CfgGrammar.matchesProduction, Bool.and_true] at hm
+    have hth : treeHead c1 = .nt (.inl .nEtyped) :=
+      matchesAtom_nonterminal (by simpa using hm)
+    have hfr' : toks.map .tok = treeFringe c1 := by
+      rw [hfr]
+      simp [treeFringe, treesFringe]
+    obtain ⟨e, he⟩ := exprStmt_expr (ih c1 (by simp)) .nEtyped toks
+      (hchildren c1 (by simp)) hfr' (by simp) hth
+    refine ⟨bindLoc e l, ?_⟩
+    simp [ptreeExprHOL, he]
+
+/-- `nEtyped`: either a bare `nEbefore` or `e : ty`. -/
+private theorem expr_node_nEtyped (l : Misc.Location.Locs) (children : List Mlptree)
+    (toks : List Token) (ih : ∀ t, t ∈ children → ExprStmt t)
+    (hchildren : ∀ t ∈ children, validPtree CakeParser.CfgGrammar.cmlGrammar t)
+    (hm : (CakeParser.CfgGrammar.productions .nEtyped).any
+      (fun p => CakeParser.CfgGrammar.matchesProduction p (children.map treeHead)) = true)
+    (hfr : toks.map .tok = treeFringe (.node (.inl .nEtyped, l) children : Mlptree)) :
+    ∃ t : Exp, ptreeExprHOL .nEtyped (.node (.inl .nEtyped, l) children) = some t := by
+  simp only [CakeParser.CfgGrammar.productions, List.any_cons, List.any_nil,
+    Bool.or_eq_true, Bool.false_eq_true, or_false] at hm
+  rcases hm with hm | hm
+  · have hlen : children.length = 1 := by
+      have h := matchesProduction_length
+        [CakeParser.CfgGrammar.Atom.nonterminal .nEbefore]
+        (children.map treeHead) hm
+      simp only [List.length_cons, List.length_nil, List.length_map] at h
+      omega
+    obtain ⟨c1, rfl⟩ := list_eq_one hlen
+    simp only [List.map_cons, List.map_nil] at hm
+    simp only [CakeParser.CfgGrammar.matchesProduction, Bool.and_true] at hm
+    have hth : treeHead c1 = .nt (.inl .nEbefore) :=
+      matchesAtom_nonterminal (by simpa using hm)
+    have hfr' : toks.map .tok = treeFringe c1 := by
+      rw [hfr]
+      simp [treeFringe, treesFringe]
+    obtain ⟨e, he⟩ := exprStmt_expr (ih c1 (by simp)) .nEbefore toks
+      (hchildren c1 (by simp)) hfr' (by simp) hth
+    refine ⟨bindLoc e l, ?_⟩
+    simp [ptreeExprHOL, he]
+  · have hlen : children.length = 3 := by
+      have h := matchesProduction_length
+        [CakeParser.CfgGrammar.Atom.nonterminal .nEbefore,
+         CakeParser.CfgGrammar.Atom.terminal .colonT,
+         CakeParser.CfgGrammar.Atom.nonterminal .nType]
+        (children.map treeHead) hm
+      simp only [List.length_cons, List.length_nil, List.length_map] at h
+      omega
+    obtain ⟨e1, htok, tyPt, rfl⟩ := list_eq_three hlen
+    simp only [List.map_cons, List.map_nil] at hm
+    simp only [CakeParser.CfgGrammar.matchesProduction, Bool.and_eq_true,
+      Bool.and_true] at hm
+    obtain ⟨h1, ht, hty⟩ := hm
+    have hth1 : treeHead e1 = .nt (.inl .nEbefore) :=
+      matchesAtom_nonterminal (by simpa using h1)
+    have htht : treeHead htok = .tok .colonT :=
+      matchesAtom_terminal (by simpa using ht)
+    have hthty : treeHead tyPt = .nt (.inl .nType) :=
+      matchesAtom_nonterminal (by simpa using hty)
+    obtain ⟨lhtok, rfl⟩ := (treeHead_tok htok .colonT).1.mp htht
+    have hfr' : toks.map .tok = treeFringe e1 ++ ([.tok .colonT] ++ treeFringe tyPt) := by
+      rw [hfr]
+      simp [treeFringe, treesFringe]
+    obtain ⟨t1, t2, _, ht1, ht2⟩ := map_eq_append_split .tok toks (treeFringe e1)
+      ([.tok .colonT] ++ treeFringe tyPt) hfr'
+    obtain ⟨_, t4, _, _, ht4⟩ := map_eq_append_split .tok t2 [.tok .colonT]
+      (treeFringe tyPt) ht2
+    obtain ⟨e, he⟩ := exprStmt_expr (ih e1 (by simp)) .nEbefore t1
+      (hchildren e1 (by simp)) ht1 (by simp) hth1
+    obtain ⟨ty, htyEq, _⟩ := type_ok tyPt t4 ⟨hchildren tyPt (by simp), ht4, hthty⟩
+    refine ⟨bindLoc (.tannot e ty) l, ?_⟩
+    simp [ptreeExprHOL, tokcheckHOL, Misc.Grammar.destLf, Misc.Grammar.destTokSym,
+      he, htyEq]
+
+/-- `nEbefore`: either a bare `nEcomp` or `a before b`. -/
+private theorem expr_node_nEbefore (l : Misc.Location.Locs) (children : List Mlptree)
+    (toks : List Token) (ih : ∀ t, t ∈ children → ExprStmt t)
+    (hchildren : ∀ t ∈ children, validPtree CakeParser.CfgGrammar.cmlGrammar t)
+    (hm : (CakeParser.CfgGrammar.productions .nEbefore).any
+      (fun p => CakeParser.CfgGrammar.matchesProduction p (children.map treeHead)) = true)
+    (hfr : toks.map .tok = treeFringe (.node (.inl .nEbefore, l) children : Mlptree)) :
+    ∃ t : Exp, ptreeExprHOL .nEbefore (.node (.inl .nEbefore, l) children) = some t := by
+  simp only [CakeParser.CfgGrammar.productions, List.any_cons, List.any_nil,
+    Bool.or_eq_true, Bool.false_eq_true, or_false] at hm
+  rcases hm with hm | hm
+  · have hlen : children.length = 3 := by
+      have h := matchesProduction_length
+        [CakeParser.CfgGrammar.Atom.nonterminal .nEbefore,
+         CakeParser.CfgGrammar.Atom.terminal (.alphaT (ofString "before")),
+         CakeParser.CfgGrammar.Atom.nonterminal .nEcomp]
+        (children.map treeHead) hm
+      simp only [List.length_cons, List.length_nil, List.length_map] at h
+      omega
+    obtain ⟨e1, htok, e2, rfl⟩ := list_eq_three hlen
+    simp only [List.map_cons, List.map_nil] at hm
+    simp only [CakeParser.CfgGrammar.matchesProduction, Bool.and_eq_true,
+      Bool.and_true] at hm
+    obtain ⟨h1, ht, h2⟩ := hm
+    have hth1 : treeHead e1 = .nt (.inl .nEbefore) :=
+      matchesAtom_nonterminal (by simpa using h1)
+    have htht : treeHead htok = .tok (.alphaT (ofString "before")) :=
+      matchesAtom_terminal (by simpa using ht)
+    have hth2 : treeHead e2 = .nt (.inl .nEcomp) :=
+      matchesAtom_nonterminal (by simpa using h2)
+    obtain ⟨lhtok, rfl⟩ := (treeHead_tok htok (.alphaT (ofString "before"))).1.mp htht
+    have hfr' : toks.map .tok =
+        treeFringe e1 ++ ([.tok (.alphaT (ofString "before"))] ++ treeFringe e2) := by
+      rw [hfr]
+      simp [treeFringe, treesFringe]
+    obtain ⟨t1, t2, _, ht1, ht2⟩ := map_eq_append_split .tok toks (treeFringe e1)
+      ([.tok (.alphaT (ofString "before"))] ++ treeFringe e2) hfr'
+    obtain ⟨_, t4, _, _, ht4⟩ := map_eq_append_split .tok t2
+      [.tok (.alphaT (ofString "before"))] (treeFringe e2) ht2
+    obtain ⟨a1, ha1⟩ := exprStmt_expr (ih e1 (by simp)) .nEbefore t1
+      (hchildren e1 (by simp)) ht1 (by simp) hth1
+    obtain ⟨a2, ha2⟩ := exprStmt_expr (ih e2 (by simp)) .nEcomp t4
+      (hchildren e2 (by simp)) ht4 (by simp) hth2
+    refine ⟨bindLoc (mkBinop (.short (ofString "before")) a1 a2) l, ?_⟩
+    simp [ptreeExprHOL, tokcheckHOL, Misc.Grammar.destLf, Misc.Grammar.destTokSym,
+      ha1, ha2]
+  · have hlen : children.length = 1 := by
+      have h := matchesProduction_length
+        [CakeParser.CfgGrammar.Atom.nonterminal .nEcomp]
+        (children.map treeHead) hm
+      simp only [List.length_cons, List.length_nil, List.length_map] at h
+      omega
+    obtain ⟨c1, rfl⟩ := list_eq_one hlen
+    simp only [List.map_cons, List.map_nil] at hm
+    simp only [CakeParser.CfgGrammar.matchesProduction, Bool.and_true] at hm
+    have hth : treeHead c1 = .nt (.inl .nEcomp) :=
+      matchesAtom_nonterminal (by simpa using hm)
+    have hfr' : toks.map .tok = treeFringe c1 := by
+      rw [hfr]
+      simp [treeFringe, treesFringe]
+    obtain ⟨e, he⟩ := exprStmt_expr (ih c1 (by simp)) .nEcomp toks
+      (hchildren c1 (by simp)) hfr' (by simp) hth
+    refine ⟨bindLoc e l, ?_⟩
+    simp [ptreeExprHOL, he]
+
+/-- `nEtuple`: `(e1, ..., en)` reads back as a constructor application with no
+    name. -/
+private theorem expr_node_nEtuple (l : Misc.Location.Locs) (children : List Mlptree)
+    (toks : List Token) (ih : ∀ t, t ∈ children → ExprStmt t)
+    (hchildren : ∀ t ∈ children, validPtree CakeParser.CfgGrammar.cmlGrammar t)
+    (hm : (CakeParser.CfgGrammar.productions .nEtuple).any
+      (fun p => CakeParser.CfgGrammar.matchesProduction p (children.map treeHead)) = true)
+    (hfr : toks.map .tok = treeFringe (.node (.inl .nEtuple, l) children : Mlptree)) :
+    ∃ t : Exp, ptreeExprHOL .nEtuple (.node (.inl .nEtuple, l) children) = some t := by
+  simp only [CakeParser.CfgGrammar.productions, List.any_cons, List.any_nil,
+    Bool.or_eq_true, Bool.false_eq_true, or_false] at hm
+  have hlen : children.length = 3 := by
+    have h := matchesProduction_length
+      [CakeParser.CfgGrammar.Atom.terminal .lparT,
+       CakeParser.CfgGrammar.Atom.nonterminal .nElist2,
+       CakeParser.CfgGrammar.Atom.terminal .rparT]
+      (children.map treeHead) hm
+    simp only [List.length_cons, List.length_nil, List.length_map] at h
+    omega
+  obtain ⟨lp, el2, rp, rfl⟩ := list_eq_three hlen
+  simp only [List.map_cons, List.map_nil] at hm
+  simp only [CakeParser.CfgGrammar.matchesProduction, Bool.and_eq_true,
+    Bool.and_true] at hm
+  obtain ⟨hlp, hel2, hrp⟩ := hm
+  have hthlp : treeHead lp = .tok .lparT :=
+    matchesAtom_terminal (by simpa using hlp)
+  have hthel2 : treeHead el2 = .nt (.inl .nElist2) :=
+    matchesAtom_nonterminal (by simpa using hel2)
+  have hthrp : treeHead rp = .tok .rparT :=
+    matchesAtom_terminal (by simpa using hrp)
+  obtain ⟨llp, rfl⟩ := (treeHead_tok lp .lparT).1.mp hthlp
+  obtain ⟨lrp, rfl⟩ := (treeHead_tok rp .rparT).1.mp hthrp
+  have hfr' : toks.map .tok =
+      [.tok .lparT] ++ (treeFringe el2 ++ [.tok .rparT]) := by
+    rw [hfr]
+    simp [treeFringe, treesFringe]
+  obtain ⟨_, r1, _, _, hr1⟩ := map_eq_append_split .tok toks [.tok .lparT]
+    (treeFringe el2 ++ [.tok .rparT]) hfr'
+  obtain ⟨t2, _, _, ht2, _⟩ :=
+    map_eq_append_split .tok r1 (treeFringe el2) [.tok .rparT] hr1
+  obtain ⟨es, hes⟩ := exprStmt_eList2 (ih el2 (by simp)) .nElist2 t2
+    (hchildren el2 (by simp)) ht2 hthel2
+  refine ⟨bindLoc (.con none es) l, ?_⟩
+  simp [ptreeExprHOL, tokchecklHOL, tokcheckHOL, Misc.Grammar.destLf,
+    Misc.Grammar.destTokSym, hes]
+
 end Flapjack.CakeParser.PtreeConversionProps
