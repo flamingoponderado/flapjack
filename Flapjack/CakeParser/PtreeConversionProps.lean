@@ -772,4 +772,66 @@ theorem tyOp_ok {loc : Type} (pt : TokenTree Nonterminal loc) (toks : List Token
         simp [ptreeTyopHOL, Misc.Grammar.destLf, Misc.Grammar.destTokSym,
           CakeParser.destLongidT]
 
+private theorem matchesAtom_check_isTyvar {sym : Symbol Token Nonterminal}
+    (h : CakeParser.CfgGrammar.matchesAtom (.check .isTyvar) sym = true) :
+      ∃ s : MlString, sym = .tok (.tyvarT s) := by
+  cases sym with
+  | tok t =>
+      cases t
+      all_goals first
+        | exact ⟨_, rfl⟩
+        | simp [CakeParser.CfgGrammar.matchesAtom, CakeParser.PegChecks.evalToken] at h
+  | nt r => simp [CakeParser.CfgGrammar.matchesAtom] at h
+
+/-- Exact port of HOL `TyvarN_OK`: a valid `cmlG` tree with head `nTyvarN`
+    reads back as a type variable. -/
+@[hol "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml" "TyvarN_OK"]
+theorem tyvarN_ok {loc : Type} (pt : TokenTree Nonterminal loc) (toks : List Token)
+    (h : validPtree CakeParser.CfgGrammar.cmlGrammar pt ∧
+      treeHead pt = .nt (.inl .nTyvarN) ∧ toks.map .tok = treeFringe pt) :
+    ∃ tyvn : MlString, ptreeTyvarNHOL pt = some tyvn := by
+  obtain ⟨hval, hhead, hfr⟩ := h
+  cases pt with
+  | leaf entry =>
+      obtain ⟨s, l⟩ := entry
+      cases s with
+      | tok t => simp [treeHead] at hhead
+      | nt r =>
+          simp only [treeHead] at hhead
+          simp only [treeFringe] at hfr
+          cases toks with
+          | nil => simp at hfr
+          | cons t ts => simp at hfr
+  | node rl children =>
+      obtain ⟨r, l⟩ := rl
+      simp only [treeHead, Symbol.nt.injEq] at hhead
+      subst hhead
+      rw [validPtree.eq_2] at hval
+      obtain ⟨prods, hlook, hmem⟩ := hval.1
+      rw [CakeParser.CfgGrammar.lookup_nonterminal] at hlook
+      have hprods : prods = fun rhs =>
+          (CakeParser.CfgGrammar.productions .nTyvarN).any
+            (fun pattern => CakeParser.CfgGrammar.matchesProduction pattern rhs) = true :=
+        (Option.some.inj hlook).symm
+      rw [hprods] at hmem
+      simp only [CakeParser.CfgGrammar.productions, List.any_cons, List.any_nil,
+        Bool.or_eq_true, Bool.false_eq_true, or_false] at hmem
+      have hlen : (children.map treeHead).length = 1 := by
+        have h := matchesProduction_length [CakeParser.CfgGrammar.Atom.check .isTyvar]
+          (children.map treeHead) hmem
+        simp only [List.length_cons, List.length_nil] at h
+        omega
+      obtain ⟨child, rfl⟩ : ∃ child, children = [child] := by
+        rcases children with _ | ⟨a, rest⟩
+        · simp at hlen
+        · rcases rest with _ | ⟨b, rest'⟩
+          · exact ⟨a, rfl⟩
+          · simp at hlen
+      simp only [List.map_cons, List.map_nil] at hmem
+      simp only [CakeParser.CfgGrammar.matchesProduction] at hmem
+      obtain ⟨s, hs⟩ := matchesAtom_check_isTyvar (by simpa using hmem)
+      obtain ⟨l', rfl⟩ := (treeHead_tok child (.tyvarT s)).1.mp hs
+      refine ⟨s, ?_⟩
+      simp [ptreeTyvarNHOL, Misc.Grammar.destTyvarPT]
+
 end Flapjack.CakeParser.PtreeConversionProps

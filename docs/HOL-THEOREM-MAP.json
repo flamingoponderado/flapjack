@@ -191772,5 +191772,13 @@
   "lean_name": "tyOp_ok",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with TyOp_OK_typed: valid_ptree cmlG pt /\\ ptree_head pt = NN nTyOp /\\ MAP TK toks = ptree_fringe pt ==> exists tyop. ptree_Tyop pt = SOME tyop /\\ user_expressible_tyname tyop, generic in the location type alpha. Lean keeps the three-part HOL conjunction as the single premise hypothesis (AGENTS.md B1). The proof follows HOL's start tactic: productions .nTyOp = [[nonterminal nUQTyOp], [anyLongid]] and matchesProduction's equal-length invariant give a single child; the anyLongid branch is a LongidT leaf read through longShort, and the nonterminal branch is a valid nUQTyOp subtree (validity from validPtree.eq_2, fringe inherited through treeFringe) discharged by UQTyOp_OK. HOL's NN is NT (mkNT n), rendered .nt (.inl n); MAP TK is toks.map .tok; ptree_fringe is the reviewed treeFringe; valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG (pre-existing carrier caveat)."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "TyvarN_OK",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "tyvarN_ok",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with TyvarN_OK_typed: valid_ptree cmlG pt /\\ ptree_head pt = NN nTyvarN /\\ MAP TK toks = ptree_fringe pt ==> exists tyvn. ptree_TyvarN pt = SOME tyvn, generic in the location type alpha. Lean keeps the three-part HOL conjunction as the single premise hypothesis (AGENTS.md B1). productions .nTyvarN = [[check isTyvar]] and matchesProduction's equal-length invariant give a single child, whose token class check forces a TyvarT leaf (evalToken isTyvar), which destTyvarPT reads back. HOL's NN is NT (mkNT n), rendered .nt (.inl n); MAP TK is toks.map .tok; ptree_fringe is the reviewed treeFringe; valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG (pre-existing carrier caveat)."
  }
 ]
