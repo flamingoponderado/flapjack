@@ -18,3 +18,7 @@ fun emit label name =
   | SOME (th,_) => show label th;
 
 val _ = emit "ref_lookup_ok_def_typed" "ref_lookup_ok_def";
+
+(* Task 273: the store-assign preservation theorems. *)
+val _ = emit "ref_lookup_ok_store_assign_typed" "ref_lookup_ok_store_assign";
+val _ = emit "ref_lookup_ok_store_assign_exn_typed" "ref_lookup_ok_store_assign_exn";

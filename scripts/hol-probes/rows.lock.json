@@ -1604,7 +1604,7 @@
     {"bytes": 51035, "out": "reg_alloc_typed_probe.out", "rows": 139, "sha256": "88fc5dac4331117e484262bb8ddf5da557e84a14c0c9788c70797d97e245ebfb"},
     {"bytes": 131, "out": "reg_alloc_var_partition_probe.out", "rows": 10, "sha256": "3849b94bf71b14b9de020a777d210f9e4bebfdd343aa2a9cf03afdcb7ea25e55"},
     {"bytes": 6114, "out": "reg_alloc_worklist_probe.out", "rows": 22, "sha256": "6ff3bc39c3c0754d3cb080d33a4ab53ed451a6573c4b41033eebacff281b13c0"},
-    {"bytes": 385, "out": "repl_types_ref_lookup_typed_probe.out", "rows": 1, "sha256": "e84e69170fca02b2ca1f8c5b18f8cfa2a49bd8f75a5d66bf0a0661d1a2967291"},
+    {"bytes": 1190, "out": "repl_types_ref_lookup_typed_probe.out", "rows": 3, "sha256": "238120429dafd61f93bbb5294cd5ce2f4dacb07814cb34721cb2e692abcc70a4"},
     {"bytes": 452, "out": "repl_types_type_v_invert_typed_probe.out", "rows": 2, "sha256": "b9d88a0309639606f91395f6833fb67b1d4b914f723e7265b1f789b16bc4d83d"},
     {"bytes": 2282, "out": "repl_types_typed_probe.out", "rows": 14, "sha256": "b13aa88e530f6d8fab723a84a5da9fd21bc058184b4666091fe31cad80924599"},
     {"bytes": 124, "out": "ret_hdl_probe.out", "rows": 5, "sha256": "01ead513f14fc6573dd9c190b816377cd5db837a1a08afbf1aa29c74f27eaf46"},

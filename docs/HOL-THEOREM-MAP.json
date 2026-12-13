@@ -184354,6 +184354,14 @@
   "reviewer": "Compared with count_id_MORE_typed (scripts/hol-probes/repl_types_typed_probe.out): (tids : num -> bool) \u2286 count (id : num) \u2227 id \u2264 (id' : num) \u21d2 tids \u2286 count id'. Lean keeps the free-variable order tids, id, id' and splits HOL's conjunction premise into one hypothesis per conjunct (subset, bound); HOL's count n = {m | m < n} (count_def) is rendered as fun m => m < n and \u2286 as Set.Subset on Set Nat, so the conclusion is tids \u2286 {m | m < id'}. No premise or side condition is added. Q27: 10 Lean lines against HOL's 7 (~1.4x). Sweep flag A is the documented conjunction-split heuristic: HOL's single `A \u2227 B` premise is rendered as the two hypotheses subset and bound, as AGENTS.md mandates."
  },
  {
+  "hol_path": "cakeml/compiler/repl/repl_typesScript.sml",
+  "hol_name": "ref_lookup_ok_store_assign",
+  "lean_path": "Flapjack/Compiler/Repl/ReplTypes.lean",
+  "lean_name": "refLookupOk_storeAssign",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared with ref_lookup_ok_store_assign_typed (scripts/hol-probes/repl_types_ref_lookup_typed_probe.out): EVERY (ref_lookup_ok (store : v store_v list)) (rs : ((mlstring, mlstring) id # simple_type # num) list) \u2227 MEM ((n : (mlstring, mlstring) id), Str, (loc : num)) rs \u2227 store_assign loc (Refv (Litv (StrLit (t : mlstring)))) store = SOME (new_store : v store_v list) \u21d2 EVERY (ref_lookup_ok new_store) rs. Lean keeps the free-variable order store, rs, n, loc, t, new_store and splits HOL's conjunction premise into one hypothesis per conjunct (every, mem, assign), as AGENTS.md mandates. `EVERY` is rendered as the pointwise membership form \u2200 e \u2208 rs, refLookupOk store e on the Prop-valued refLookupOk (the tagged definition), `store_assign`/`store_lookup` are the tagged storeAssign/storeLookup, `Refv`/`Litv`/`StrLit` are the reviewed Value/StoreValue constructors and SimpleType.str is HOL's Str. No premise or side condition is added. The HOL proof's IF_CASES_TAC split on the assigned location is the Lean by_cases hloc; the Bool and Exn branches are vacuous because the recorded Str entry forces the old value at that location to be a Litv while those types require a Boolv/Conv, which is exactly HOL's CCONTR_TAC/gs step. Q27: 61 Lean lines against HOL's 19 (~3.2x). Sweep flag A is the documented conjunction-split false positive."
+ },
+ {
   "hol_path": "cakeml/semantics/proofs/typeSysPropsScript.sml",
   "hol_name": "type_def_to_ctMap_def",
   "lean_path": "Flapjack/TypeSysProps/CtMap.lean",

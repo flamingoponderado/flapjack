@@ -354,4 +354,74 @@ theorem countIdMore (tids : Set Nat) (id id' : Nat)
   intro m hm
   exact Nat.lt_of_lt_of_le (subset hm) bound
 
+/-- Original `ref_lookup_ok_store_assign`
+(`cakeml/compiler/repl/repl_typesScript.sml:287`): assigning a string-literal
+reference at a recorded location preserves every `ref_lookup_ok` entry. The
+HOL conjunction premise is split into one hypothesis per conjunct; `EVERY` is
+the pointwise membership form on the Prop-valued `refLookupOk`. -/
+@[hol "cakeml/compiler/repl/repl_typesScript.sml" "ref_lookup_ok_store_assign"]
+theorem refLookupOk_storeAssign
+    (store : Flapjack.SemanticPrimitivesHOL.Store Flapjack.SemanticPrimitivesHOL.Value)
+    (rs : List (Ident Flapjack.Basis.Pure.MlString.MlString
+        Flapjack.Basis.Pure.MlString.MlString × SimpleType × Nat))
+    (n : Ident Flapjack.Basis.Pure.MlString.MlString
+        Flapjack.Basis.Pure.MlString.MlString)
+    (loc : Nat) (t : Flapjack.Basis.Pure.MlString.MlString)
+    (newStore : Flapjack.SemanticPrimitivesHOL.Store Flapjack.SemanticPrimitivesHOL.Value)
+    (every : ∀ e ∈ rs, refLookupOk store e)
+    (mem : (n, .str, loc) ∈ rs)
+    (assign : Flapjack.SemanticPrimitivesHOL.storeAssign loc
+        (.refv (.litv (.strLit t))) store = some newStore) :
+    ∀ e ∈ rs, refLookupOk newStore e := by
+  simp only [Flapjack.SemanticPrimitivesHOL.storeAssign] at assign
+  cases hget : store[loc]? with
+  | none => simp [hget] at assign
+  | some old =>
+    cases hsame : Flapjack.SemanticPrimitivesHOL.storeValueSameType old
+        (.refv (.litv (.strLit t))) with
+    | false => simp [hget, hsame] at assign
+    | true =>
+      have hset : store.set loc (.refv (.litv (.strLit t))) = newStore := by
+        simpa [hget, hsame] using assign
+      have hbound : loc < store.length := (List.getElem?_eq_some_iff.mp hget).1
+      intro e he
+      by_cases hloc : e.2.2 = loc
+      · obtain ⟨ve, hve, hbE, hsE, hxE⟩ := every e he
+        obtain ⟨vs, hvs, -, hsS, -⟩ := every (n, .str, loc) mem
+        rw [hloc] at hve
+        have hveq : vs = ve := by
+          rw [hvs] at hve
+          simpa using hve
+        obtain ⟨t', ht'⟩ := hsS rfl
+        rw [← hset]
+        unfold refLookupOk
+        cases hty : e.2.1
+        · exfalso
+          have hb := hbE hty
+          rcases hb with hb | hb
+          · rw [← hveq, ht'] at hb
+            simp [Flapjack.SemanticPrimitivesHOL.boolValue] at hb
+          · rw [← hveq, ht'] at hb
+            simp [Flapjack.SemanticPrimitivesHOL.boolValue] at hb
+        · refine ⟨.litv (.strLit t), ?_, ?_, ?_, ?_⟩
+          · rw [Flapjack.SemanticPrimitivesHOL.storeLookup, hloc,
+              List.getElem?_set_self hbound]
+          · intro h
+            simp at h
+          · intro _
+            exact ⟨t, rfl⟩
+          · intro h
+            simp at h
+        · exfalso
+          obtain ⟨s, ls, hx⟩ := hxE hty
+          rw [← hveq, ht'] at hx
+          simp at hx
+      · obtain ⟨v, hlookup, hb, hs, hx⟩ := every e he
+        rw [← hset]
+        unfold refLookupOk
+        refine ⟨v, ?_, hb, hs, hx⟩
+        rw [Flapjack.SemanticPrimitivesHOL.storeLookup,
+          List.getElem?_set_ne (Ne.symm hloc)]
+        simpa only [Flapjack.SemanticPrimitivesHOL.storeLookup] using hlookup
+
 end Flapjack.Compiler.Repl.ReplTypes

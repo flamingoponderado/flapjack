@@ -13741,7 +13741,8 @@ run_probe type_system_weak_tenv_typed_probeScript.sml type_system_weak_tenv_type
 
 # Typed source typing for repl_types' ref_lookup_ok_def.
 run_probe repl_types_ref_lookup_typed_probeScript.sml repl_types_ref_lookup_typed_probe.out \
-  ref_lookup_ok_def_typed \
+  ref_lookup_ok_def_typed ref_lookup_ok_store_assign_typed \
+  ref_lookup_ok_store_assign_exn_typed \
   "$cake_dir/compiler/repl/repl_typesScript.sml" \
   "$cake_dir/compiler/repl"
 
