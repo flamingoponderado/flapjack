@@ -3,6 +3,7 @@ module
 public import Flapjack.CakeParser.PtreeConversion
 public import Flapjack.CakeParser.PtreeConversion.Exact
 public import Flapjack.CakeParser.PtreeConversion.Converters
+public import Flapjack.CakeParser.PtreeConversion.Decls
 public import Flapjack.CakeParser.CfgGrammar
 public import Flapjack.HolArb
 
@@ -3267,5 +3268,497 @@ theorem typeDec_ok (pt : Mlptree) (toks : List Token)
         dtypeDecls_ok declsPt t2 ⟨hchildren declsPt (by simp), hthdecls, ht2⟩
       refine ⟨td, ?_⟩
       simp [ptreeTypeDecHOL, tokcheckHOL, Misc.Grammar.destLf, Misc.Grammar.destTokSym, htd]
+
+/-- Exact port of HOL `TypeAbbrevDec_OK`: a valid `cmlG` tree with head
+    `nTypeAbbrevDec` reads back as a datatype-abbreviation declaration. Proof
+    length (Q27): about 66 Lean lines against HOL's 6-line script (roughly
+    11x); the extra length is the explicit production-length and atom-match
+    decomposition. -/
+@[hol "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml" "TypeAbbrevDec_OK"]
+theorem typeAbbrevDec_ok (pt : Mlptree) (toks : List Token)
+    (h : validPtree CakeParser.CfgGrammar.cmlGrammar pt ∧
+      treeHead pt = .nt (.inl .nTypeAbbrevDec) ∧ toks.map .tok = treeFringe pt) :
+    ∃ td : Dec, ptreeTypeAbbrevDecHOL pt = some td := by
+  obtain ⟨hval, hhead, hfr⟩ := h
+  cases pt with
+  | leaf entry =>
+      obtain ⟨s, l⟩ := entry
+      cases s with
+      | tok t => simp [treeHead] at hhead
+      | nt r =>
+          simp only [treeHead] at hhead
+          simp only [treeFringe] at hfr
+          cases toks with
+          | nil => simp at hfr
+          | cons t ts => simp at hfr
+  | node rl children =>
+      obtain ⟨r, l⟩ := rl
+      simp only [treeHead, Symbol.nt.injEq] at hhead
+      subst hhead
+      rw [validPtree.eq_2] at hval
+      obtain ⟨⟨prods, hlook, hm⟩, hchildren⟩ := hval
+      rw [CakeParser.CfgGrammar.lookup_nonterminal] at hlook
+      have hprods : prods = fun rhs =>
+          (CakeParser.CfgGrammar.productions .nTypeAbbrevDec).any
+            (fun pattern => CakeParser.CfgGrammar.matchesProduction pattern rhs) = true :=
+        (Option.some.inj hlook).symm
+      rw [hprods] at hm
+      simp only [CakeParser.CfgGrammar.productions, List.any_cons, List.any_nil,
+        Bool.or_eq_true, Bool.false_eq_true, or_false] at hm
+      have hlen : children.length = 4 := by
+        have h := matchesProduction_length
+          [CakeParser.CfgGrammar.Atom.terminal .typeT,
+           CakeParser.CfgGrammar.Atom.nonterminal .nTypeName,
+           CakeParser.CfgGrammar.Atom.terminal .equalsT,
+           CakeParser.CfgGrammar.Atom.nonterminal .nType]
+          (children.map treeHead) hm
+        simp only [List.length_cons, List.length_nil, List.length_map] at h
+        omega
+      obtain ⟨typetok, tynm, eqtok, typPt, rfl⟩ := list_eq_four hlen
+      simp only [List.map_cons, List.map_nil] at hm
+      simp only [CakeParser.CfgGrammar.matchesProduction, Bool.and_eq_true] at hm
+      obtain ⟨htype, htynm, heq, htyp⟩ := hm
+      have hthtype : treeHead typetok = .tok .typeT :=
+        matchesAtom_terminal (by simpa using htype)
+      have hthtynm : treeHead tynm = .nt (.inl .nTypeName) :=
+        matchesAtom_nonterminal (by simpa using htynm)
+      have htheq : treeHead eqtok = .tok .equalsT :=
+        matchesAtom_terminal (by simpa using heq)
+      have hthtyp : treeHead typPt = .nt (.inl .nType) :=
+        matchesAtom_nonterminal (by simpa using htyp)
+      obtain ⟨ltype, rfl⟩ := (treeHead_tok typetok .typeT).1.mp hthtype
+      obtain ⟨leq, rfl⟩ := (treeHead_tok eqtok .equalsT).1.mp htheq
+      have hfr' : toks.map .tok =
+          [.tok .typeT] ++ (treeFringe tynm ++ ([.tok .equalsT] ++ treeFringe typPt)) := by
+        rw [hfr]
+        simp [treeFringe, treesFringe]
+      obtain ⟨_, r1, _, _, hr1⟩ := map_eq_append_split .tok toks [.tok .typeT]
+        (treeFringe tynm ++ ([.tok .equalsT] ++ treeFringe typPt)) hfr'
+      obtain ⟨t2, r2, _, ht2, hr2⟩ := map_eq_append_split .tok r1 (treeFringe tynm)
+        ([.tok .equalsT] ++ treeFringe typPt) hr1
+      obtain ⟨_, t4, _, _, ht4⟩ := map_eq_append_split .tok r2 [.tok .equalsT]
+        (treeFringe typPt) hr2
+      obtain ⟨tynmPair, htynmPair⟩ :=
+        typeName_ok tynm t2 ⟨hchildren tynm (by simp), hthtynm, ht2⟩
+      obtain ⟨typ, htypEq, _⟩ :=
+        type_ok typPt t4 ⟨hchildren typPt (by simp), ht4, hthtyp⟩
+      refine ⟨.dtabbrev l tynmPair.1 tynmPair.2 typ, ?_⟩
+      simp [ptreeTypeAbbrevDecHOL, tokcheckHOL, Misc.Grammar.destLf,
+        Misc.Grammar.destTokSym, htynmPair, htypEq]
+
+/-- Exact port of HOL `OptTypEqn_OK`: a valid `cmlG` tree with head
+    `nOptTypEqn` reads back as the optional type equality. Proof length (Q27):
+    about 62 Lean lines against HOL's 3-line script (roughly 20x); the extra
+    length is the explicit production-length and atom-match decomposition. -/
+@[hol "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml" "OptTypEqn_OK"]
+theorem optTypEqn_ok {loc : Type} (pt : TokenTree Nonterminal loc) (toks : List Token)
+    (h : validPtree CakeParser.CfgGrammar.cmlGrammar pt ∧
+      treeHead pt = .nt (.inl .nOptTypEqn) ∧ toks.map .tok = treeFringe pt) :
+    ∃ typopt : Option AstT, ptreeOptTypEqnHOL pt = some typopt := by
+  obtain ⟨hval, hhead, hfr⟩ := h
+  cases pt with
+  | leaf entry =>
+      obtain ⟨s, l⟩ := entry
+      cases s with
+      | tok t => simp [treeHead] at hhead
+      | nt r =>
+          simp only [treeHead] at hhead
+          simp only [treeFringe] at hfr
+          cases toks with
+          | nil => simp at hfr
+          | cons t ts => simp at hfr
+  | node rl children =>
+      obtain ⟨r, l⟩ := rl
+      simp only [treeHead, Symbol.nt.injEq] at hhead
+      subst hhead
+      rw [validPtree.eq_2] at hval
+      obtain ⟨⟨prods, hlook, hm⟩, hchildren⟩ := hval
+      rw [CakeParser.CfgGrammar.lookup_nonterminal] at hlook
+      have hprods : prods = fun rhs =>
+          (CakeParser.CfgGrammar.productions .nOptTypEqn).any
+            (fun pattern => CakeParser.CfgGrammar.matchesProduction pattern rhs) = true :=
+        (Option.some.inj hlook).symm
+      rw [hprods] at hm
+      simp only [CakeParser.CfgGrammar.productions, List.any_cons, List.any_nil,
+        Bool.or_eq_true, Bool.false_eq_true, or_false] at hm
+      rcases hm with hm | hm
+      · have hlen : children.length = 2 := by
+          have h := matchesProduction_length
+            [CakeParser.CfgGrammar.Atom.terminal .equalsT,
+             CakeParser.CfgGrammar.Atom.nonterminal .nType]
+            (children.map treeHead) hm
+          simp only [List.length_cons, List.length_nil, List.length_map] at h
+          omega
+        obtain ⟨eqtok, typPt, rfl⟩ := list_eq_two hlen
+        simp only [List.map_cons, List.map_nil] at hm
+        simp only [CakeParser.CfgGrammar.matchesProduction, Bool.and_eq_true,
+          Bool.and_true] at hm
+        obtain ⟨heq, htyp⟩ := hm
+        have htheq : treeHead eqtok = .tok .equalsT :=
+          matchesAtom_terminal (by simpa using heq)
+        have hthtyp : treeHead typPt = .nt (.inl .nType) :=
+          matchesAtom_nonterminal (by simpa using htyp)
+        obtain ⟨leq, rfl⟩ := (treeHead_tok eqtok .equalsT).1.mp htheq
+        have hfr' : toks.map .tok = [.tok .equalsT] ++ treeFringe typPt := by
+          rw [hfr]
+          simp [treeFringe, treesFringe]
+        obtain ⟨_, t2, _, _, ht2⟩ := map_eq_append_split .tok toks [.tok .equalsT]
+          (treeFringe typPt) hfr'
+        obtain ⟨typ, htypEq, _⟩ :=
+          type_ok typPt t2 ⟨hchildren typPt (by simp), ht2, hthtyp⟩
+        refine ⟨some typ, ?_⟩
+        simp [ptreeOptTypEqnHOL, tokcheckHOL, Misc.Grammar.destLf, Misc.Grammar.destTokSym,
+          htypEq]
+      · have hlen : children.length = 0 := by
+          have h := matchesProduction_length [] (children.map treeHead) hm
+          simp only [List.length_nil, List.length_map] at h
+          omega
+        have hnil : children = [] := List.eq_nil_of_length_eq_zero hlen
+        subst hnil
+        refine ⟨none, ?_⟩
+        simp [ptreeOptTypEqnHOL]
+
+/-- Exact port of HOL `SpecLine_OK`: a valid `cmlG` tree with head `nSpecLine`
+    reads back as a specification line. HOL's payload constructors are
+    commented out in the source, so the result is `Unit`. Proof length (Q27):
+    about 240 Lean lines against HOL's 6-line script (roughly 40x); the extra
+    length is the explicit four-production length/atom decomposition and the
+    token-list splits that HOL's `fs[MAP_EQ_APPEND, ...]` performs. -/
+@[hol "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml" "SpecLine_OK"]
+theorem specLine_ok (pt : Mlptree) (toks : List Token)
+    (h : validPtree CakeParser.CfgGrammar.cmlGrammar pt ∧
+      treeHead pt = .nt (.inl .nSpecLine) ∧ toks.map .tok = treeFringe pt) :
+    ∃ sl : Unit, ptreeSpecLineHOL pt = some sl := by
+  obtain ⟨hval, hhead, hfr⟩ := h
+  cases pt with
+  | leaf entry =>
+      obtain ⟨s, l⟩ := entry
+      cases s with
+      | tok t => simp [treeHead] at hhead
+      | nt r =>
+          simp only [treeHead] at hhead
+          simp only [treeFringe] at hfr
+          cases toks with
+          | nil => simp at hfr
+          | cons t ts => simp at hfr
+  | node rl children =>
+      obtain ⟨r, l⟩ := rl
+      simp only [treeHead, Symbol.nt.injEq] at hhead
+      subst hhead
+      rw [validPtree.eq_2] at hval
+      obtain ⟨⟨prods, hlook, hm⟩, hchildren⟩ := hval
+      rw [CakeParser.CfgGrammar.lookup_nonterminal] at hlook
+      have hprods : prods = fun rhs =>
+          (CakeParser.CfgGrammar.productions .nSpecLine).any
+            (fun pattern => CakeParser.CfgGrammar.matchesProduction pattern rhs) = true :=
+        (Option.some.inj hlook).symm
+      rw [hprods] at hm
+      simp only [CakeParser.CfgGrammar.productions, List.any_cons, List.any_nil,
+        Bool.or_eq_true, Bool.false_eq_true, or_false] at hm
+      rcases hm with hm | hm | hm | hm
+      · have hlen : children.length = 4 := by
+          have h := matchesProduction_length
+            [CakeParser.CfgGrammar.Atom.terminal .valT,
+             CakeParser.CfgGrammar.Atom.nonterminal .nV,
+             CakeParser.CfgGrammar.Atom.terminal .colonT,
+             CakeParser.CfgGrammar.Atom.nonterminal .nType]
+            (children.map treeHead) hm
+          simp only [List.length_cons, List.length_nil, List.length_map] at h
+          omega
+        obtain ⟨valtok, vnamePt, coltok, typePt, rfl⟩ := list_eq_four hlen
+        simp only [List.map_cons, List.map_nil] at hm
+        simp only [CakeParser.CfgGrammar.matchesProduction, Bool.and_eq_true,
+          Bool.and_true] at hm
+        obtain ⟨hvaltok, hvname, hcol, htype⟩ := hm
+        have hthval : treeHead valtok = .tok .valT :=
+          matchesAtom_terminal (by simpa using hvaltok)
+        have hthvname : treeHead vnamePt = .nt (.inl .nV) :=
+          matchesAtom_nonterminal (by simpa using hvname)
+        have hthcol : treeHead coltok = .tok .colonT :=
+          matchesAtom_terminal (by simpa using hcol)
+        have hthtype : treeHead typePt = .nt (.inl .nType) :=
+          matchesAtom_nonterminal (by simpa using htype)
+        obtain ⟨lval, rfl⟩ := (treeHead_tok valtok .valT).1.mp hthval
+        obtain ⟨lcol, rfl⟩ := (treeHead_tok coltok .colonT).1.mp hthcol
+        have hfr' : toks.map .tok =
+            [.tok .valT] ++ (treeFringe vnamePt ++ ([.tok .colonT] ++ treeFringe typePt)) := by
+          rw [hfr]
+          simp [treeFringe, treesFringe]
+        obtain ⟨_, r1, _, _, hr1⟩ := map_eq_append_split .tok toks [.tok .valT]
+          (treeFringe vnamePt ++ ([.tok .colonT] ++ treeFringe typePt)) hfr'
+        obtain ⟨t2, r2, _, ht2, hr2⟩ := map_eq_append_split .tok r1 (treeFringe vnamePt)
+          ([.tok .colonT] ++ treeFringe typePt) hr1
+        obtain ⟨_, t4, _, _, ht4⟩ := map_eq_append_split .tok r2 [.tok .colonT]
+          (treeFringe typePt) hr2
+        obtain ⟨_, hvnameEq⟩ :=
+          v_ok vnamePt t2 ⟨hchildren vnamePt (by simp), hthvname, ht2⟩
+        obtain ⟨_, htypeEq, _⟩ :=
+          type_ok typePt t4 ⟨hchildren typePt (by simp), ht4, hthtype⟩
+        refine ⟨(), ?_⟩
+        simp [ptreeSpecLineHOL, tokchecklHOL, tokcheckHOL, Misc.Grammar.destLf,
+          Misc.Grammar.destTokSym, hvnameEq, htypeEq]
+      · have hlen : children.length = 3 := by
+          have h := matchesProduction_length
+            [CakeParser.CfgGrammar.Atom.terminal .typeT,
+             CakeParser.CfgGrammar.Atom.nonterminal .nTypeName,
+             CakeParser.CfgGrammar.Atom.nonterminal .nOptTypEqn]
+            (children.map treeHead) hm
+          simp only [List.length_cons, List.length_nil, List.length_map] at h
+          omega
+        obtain ⟨typetok, tynmPt, opteqnPt, rfl⟩ := list_eq_three hlen
+        simp only [List.map_cons, List.map_nil] at hm
+        simp only [CakeParser.CfgGrammar.matchesProduction, Bool.and_eq_true,
+          Bool.and_true] at hm
+        obtain ⟨htypetok, htynm, hopteqn⟩ := hm
+        have hthtypetok : treeHead typetok = .tok .typeT :=
+          matchesAtom_terminal (by simpa using htypetok)
+        have hthtynm : treeHead tynmPt = .nt (.inl .nTypeName) :=
+          matchesAtom_nonterminal (by simpa using htynm)
+        have hthopteqn : treeHead opteqnPt = .nt (.inl .nOptTypEqn) :=
+          matchesAtom_nonterminal (by simpa using hopteqn)
+        obtain ⟨ltype, rfl⟩ := (treeHead_tok typetok .typeT).1.mp hthtypetok
+        have hfr' : toks.map .tok =
+            [.tok .typeT] ++ (treeFringe tynmPt ++ treeFringe opteqnPt) := by
+          rw [hfr]
+          simp [treeFringe, treesFringe]
+        obtain ⟨_, r1, _, _, hr1⟩ := map_eq_append_split .tok toks [.tok .typeT]
+          (treeFringe tynmPt ++ treeFringe opteqnPt) hfr'
+        obtain ⟨t2, t3, _, ht2, ht3⟩ :=
+          map_eq_append_split .tok r1 (treeFringe tynmPt) (treeFringe opteqnPt) hr1
+        obtain ⟨_, htynmEq⟩ :=
+          typeName_ok tynmPt t2 ⟨hchildren tynmPt (by simp), hthtynm, ht2⟩
+        obtain ⟨_, hopteqnEq⟩ :=
+          optTypEqn_ok opteqnPt t3 ⟨hchildren opteqnPt (by simp), hthopteqn, ht3⟩
+        refine ⟨(), ?_⟩
+        simp [ptreeSpecLineHOL, tokcheckHOL, Misc.Grammar.destLf,
+          Misc.Grammar.destTokSym, htynmEq, hopteqnEq]
+      · have hlen : children.length = 2 := by
+          have h := matchesProduction_length
+            [CakeParser.CfgGrammar.Atom.terminal .exceptionT,
+             CakeParser.CfgGrammar.Atom.nonterminal .nDconstructor]
+            (children.map treeHead) hm
+          simp only [List.length_cons, List.length_nil, List.length_map] at h
+          omega
+        obtain ⟨exntok, dconPt, rfl⟩ := list_eq_two hlen
+        simp only [List.map_cons, List.map_nil] at hm
+        simp only [CakeParser.CfgGrammar.matchesProduction, Bool.and_eq_true,
+          Bool.and_true] at hm
+        obtain ⟨hexn, hdcon⟩ := hm
+        have hthexn : treeHead exntok = .tok .exceptionT :=
+          matchesAtom_terminal (by simpa using hexn)
+        have hthdcon : treeHead dconPt = .nt (.inl .nDconstructor) :=
+          matchesAtom_nonterminal (by simpa using hdcon)
+        obtain ⟨lexn, rfl⟩ := (treeHead_tok exntok .exceptionT).1.mp hthexn
+        have hfr' : toks.map .tok = [.tok .exceptionT] ++ treeFringe dconPt := by
+          rw [hfr]
+          simp [treeFringe, treesFringe]
+        obtain ⟨_, t2, _, _, ht2⟩ := map_eq_append_split .tok toks [.tok .exceptionT]
+          (treeFringe dconPt) hfr'
+        obtain ⟨_, hdconEq⟩ :=
+          dconstructor_ok dconPt t2 ⟨hchildren dconPt (by simp), hthdcon, ht2⟩
+        refine ⟨(), ?_⟩
+        simp [ptreeSpecLineHOL, tokcheckHOL, Misc.Grammar.destLf,
+          Misc.Grammar.destTokSym, hdconEq]
+      · have hlen : children.length = 1 := by
+          have h := matchesProduction_length
+            [CakeParser.CfgGrammar.Atom.nonterminal .nTypeDec]
+            (children.map treeHead) hm
+          simp only [List.length_cons, List.length_nil, List.length_map] at h
+          omega
+        obtain ⟨tdPt, rfl⟩ := list_eq_one hlen
+        simp only [List.map_cons, List.map_nil] at hm
+        simp only [CakeParser.CfgGrammar.matchesProduction] at hm
+        have hthtd : treeHead tdPt = .nt (.inl .nTypeDec) :=
+          matchesAtom_nonterminal (by simpa using hm)
+        have hfr' : toks.map .tok = treeFringe tdPt := by
+          rw [hfr]
+          simp [treeFringe, treesFringe]
+        obtain ⟨_, htdEq⟩ := typeDec_ok tdPt toks ⟨hchildren tdPt (by simp), hthtd, hfr'⟩
+        refine ⟨(), ?_⟩
+        simp [ptreeSpecLineHOL, htdEq]
+
+/-- The `;`-separated specification-line list reader, by structural induction
+    on the tree, mirroring HOL's `ptree_ind` with a list motive. -/
+private theorem specLineList_ok_aux :
+    ∀ (pt : Mlptree) (toks : List Token),
+      validPtree CakeParser.CfgGrammar.cmlGrammar pt → toks.map .tok = treeFringe pt →
+      treeHead pt = .nt (.inl .nSpecLineList) →
+      ∃ sl : Unit, ptreeSpeclineListHOL pt = some sl := by
+  intro pt
+  refine Misc.Grammar.ParseTree.rec
+    (motive_1 := fun pt => ∀ (toks : List Token),
+      validPtree CakeParser.CfgGrammar.cmlGrammar pt → toks.map .tok = treeFringe pt →
+      treeHead pt = .nt (.inl .nSpecLineList) →
+      ∃ sl : Unit, ptreeSpeclineListHOL pt = some sl)
+    (motive_2 := fun ts => ∀ t, t ∈ ts → ∀ (toks : List Token),
+      validPtree CakeParser.CfgGrammar.cmlGrammar t → toks.map .tok = treeFringe t →
+      treeHead t = .nt (.inl .nSpecLineList) →
+      ∃ sl : Unit, ptreeSpeclineListHOL t = some sl)
+    ?_ ?_ ?_ ?_ pt
+  · intro p toks hval hfr hhead
+    exact (leaf_nt_head_false hhead hfr).elim
+  · intro rl children ih toks hval hfr hhead
+    obtain ⟨r, l⟩ := rl
+    simp only [treeHead, Symbol.nt.injEq] at hhead
+    subst hhead
+    rw [validPtree.eq_2] at hval
+    obtain ⟨⟨prods, hlook, hm⟩, hchildren⟩ := hval
+    rw [CakeParser.CfgGrammar.lookup_nonterminal] at hlook
+    have hprods : prods = fun rhs =>
+        (CakeParser.CfgGrammar.productions .nSpecLineList).any
+          (fun pattern => CakeParser.CfgGrammar.matchesProduction pattern rhs) = true :=
+      (Option.some.inj hlook).symm
+    rw [hprods] at hm
+    simp only [CakeParser.CfgGrammar.productions, List.any_cons, List.any_nil,
+      Bool.or_eq_true, Bool.false_eq_true, or_false] at hm
+    rcases hm with hm | hm | hm
+    · have hlen : children.length = 2 := by
+        have h := matchesProduction_length
+          [CakeParser.CfgGrammar.Atom.nonterminal .nSpecLine,
+           CakeParser.CfgGrammar.Atom.nonterminal .nSpecLineList]
+          (children.map treeHead) hm
+        simp only [List.length_cons, List.length_nil, List.length_map] at h
+        omega
+      obtain ⟨slPt, sllPt, rfl⟩ := list_eq_two hlen
+      simp only [List.map_cons, List.map_nil] at hm
+      simp only [CakeParser.CfgGrammar.matchesProduction, Bool.and_eq_true,
+        Bool.and_true] at hm
+      obtain ⟨hsl, hsll⟩ := hm
+      have hthsl : treeHead slPt = .nt (.inl .nSpecLine) :=
+        matchesAtom_nonterminal (by simpa using hsl)
+      have hthsll : treeHead sllPt = .nt (.inl .nSpecLineList) :=
+        matchesAtom_nonterminal (by simpa using hsll)
+      have hfr' : toks.map .tok = treeFringe slPt ++ treeFringe sllPt := by
+        rw [hfr]
+        simp [treeFringe, treesFringe]
+      obtain ⟨t1, t2, _, ht1, ht2⟩ :=
+        map_eq_append_split .tok toks (treeFringe slPt) (treeFringe sllPt) hfr'
+      obtain ⟨_, hslEq⟩ := specLine_ok slPt t1 ⟨hchildren slPt (by simp), hthsl, ht1⟩
+      obtain ⟨_, hsllEq⟩ := ih sllPt (by simp) t2 (hchildren sllPt (by simp)) ht2 hthsll
+      refine ⟨(), ?_⟩
+      simp [ptreeSpeclineListHOL, tokcheckHOL, Misc.Grammar.destLf, hslEq, hsllEq]
+    · have hlen : children.length = 2 := by
+        have h := matchesProduction_length
+          [CakeParser.CfgGrammar.Atom.terminal .semicolonT,
+           CakeParser.CfgGrammar.Atom.nonterminal .nSpecLineList]
+          (children.map treeHead) hm
+        simp only [List.length_cons, List.length_nil, List.length_map] at h
+        omega
+      obtain ⟨semiPt, sllPt, rfl⟩ := list_eq_two hlen
+      simp only [List.map_cons, List.map_nil] at hm
+      simp only [CakeParser.CfgGrammar.matchesProduction, Bool.and_eq_true,
+        Bool.and_true] at hm
+      obtain ⟨hsemi, hsll⟩ := hm
+      have hthsemi : treeHead semiPt = .tok .semicolonT :=
+        matchesAtom_terminal (by simpa using hsemi)
+      have hthsll : treeHead sllPt = .nt (.inl .nSpecLineList) :=
+        matchesAtom_nonterminal (by simpa using hsll)
+      obtain ⟨lsemi, rfl⟩ := (treeHead_tok semiPt .semicolonT).1.mp hthsemi
+      have hfr' : toks.map .tok = [.tok .semicolonT] ++ treeFringe sllPt := by
+        rw [hfr]
+        simp [treeFringe, treesFringe]
+      obtain ⟨_, t2, _, _, ht2⟩ :=
+        map_eq_append_split .tok toks [.tok .semicolonT] (treeFringe sllPt) hfr'
+      obtain ⟨_, hsllEq⟩ := ih sllPt (by simp) t2 (hchildren sllPt (by simp)) ht2 hthsll
+      refine ⟨(), ?_⟩
+      simp [ptreeSpeclineListHOL, tokcheckHOL, Misc.Grammar.destLf,
+        Misc.Grammar.destTokSym, hsllEq]
+    · have hlen : children.length = 0 := by
+        have h := matchesProduction_length [] (children.map treeHead) hm
+        simp only [List.length_nil, List.length_map] at h
+        omega
+      have hnil : children = [] := List.eq_nil_of_length_eq_zero hlen
+      subst hnil
+      refine ⟨(), ?_⟩
+      simp [ptreeSpeclineListHOL]
+  · intro t ht
+    simp at ht
+  · intro head tail ihhead ihtail t ht
+    rcases List.mem_cons.1 ht with rfl | ht
+    · exact ihhead
+    · exact ihtail t ht
+
+/-- Exact port of HOL `SpecLineList_OK`: a valid `cmlG` tree with head
+    `nSpecLineList` reads back as the specification-line list. Proof length
+    (Q27): about 130 Lean lines against HOL's 13-line script (roughly 10x);
+    the extra length is the explicit `ptree_ind`-with-list-motive recursion
+    and token splits. -/
+@[hol "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml" "SpecLineList_OK"]
+theorem specLineList_ok (pt : Mlptree) (toks : List Token)
+    (h : validPtree CakeParser.CfgGrammar.cmlGrammar pt ∧
+      treeHead pt = .nt (.inl .nSpecLineList) ∧ toks.map .tok = treeFringe pt) :
+    ∃ sl : Unit, ptreeSpeclineListHOL pt = some sl := by
+  obtain ⟨hval, hhead, hfr⟩ := h
+  exact specLineList_ok_aux pt toks hval hfr hhead
+
+/-- Exact port of HOL `SignatureValue_OK`: a valid `cmlG` tree with head
+    `nSignatureValue` reads back as the signature value. Proof length (Q27):
+    about 60 Lean lines against HOL's 5-line script (roughly 12x); the extra
+    length is the explicit production-length and atom-match decomposition. -/
+@[hol "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml" "SignatureValue_OK"]
+theorem signatureValue_ok (pt : Mlptree) (toks : List Token)
+    (h : validPtree CakeParser.CfgGrammar.cmlGrammar pt ∧
+      treeHead pt = .nt (.inl .nSignatureValue) ∧ toks.map .tok = treeFringe pt) :
+    ∃ sv : Unit, ptreeSignatureValueHOL pt = some sv := by
+  obtain ⟨hval, hhead, hfr⟩ := h
+  cases pt with
+  | leaf entry =>
+      obtain ⟨s, l⟩ := entry
+      cases s with
+      | tok t => simp [treeHead] at hhead
+      | nt r =>
+          simp only [treeHead] at hhead
+          simp only [treeFringe] at hfr
+          cases toks with
+          | nil => simp at hfr
+          | cons t ts => simp at hfr
+  | node rl children =>
+      obtain ⟨r, l⟩ := rl
+      simp only [treeHead, Symbol.nt.injEq] at hhead
+      subst hhead
+      rw [validPtree.eq_2] at hval
+      obtain ⟨⟨prods, hlook, hm⟩, hchildren⟩ := hval
+      rw [CakeParser.CfgGrammar.lookup_nonterminal] at hlook
+      have hprods : prods = fun rhs =>
+          (CakeParser.CfgGrammar.productions .nSignatureValue).any
+            (fun pattern => CakeParser.CfgGrammar.matchesProduction pattern rhs) = true :=
+        (Option.some.inj hlook).symm
+      rw [hprods] at hm
+      simp only [CakeParser.CfgGrammar.productions, List.any_cons, List.any_nil,
+        Bool.or_eq_true, Bool.false_eq_true, or_false] at hm
+      have hlen : children.length = 3 := by
+        have h := matchesProduction_length
+          [CakeParser.CfgGrammar.Atom.terminal .sigT,
+           CakeParser.CfgGrammar.Atom.nonterminal .nSpecLineList,
+           CakeParser.CfgGrammar.Atom.terminal .endT]
+          (children.map treeHead) hm
+        simp only [List.length_cons, List.length_nil, List.length_map] at h
+        omega
+      obtain ⟨sigtok, sllPt, endtok, rfl⟩ := list_eq_three hlen
+      simp only [List.map_cons, List.map_nil] at hm
+      simp only [CakeParser.CfgGrammar.matchesProduction, Bool.and_eq_true,
+        Bool.and_true] at hm
+      obtain ⟨hsig, hsll, hend⟩ := hm
+      have hthsig : treeHead sigtok = .tok .sigT :=
+        matchesAtom_terminal (by simpa using hsig)
+      have hthsll : treeHead sllPt = .nt (.inl .nSpecLineList) :=
+        matchesAtom_nonterminal (by simpa using hsll)
+      have hthend : treeHead endtok = .tok .endT :=
+        matchesAtom_terminal (by simpa using hend)
+      obtain ⟨lsig, rfl⟩ := (treeHead_tok sigtok .sigT).1.mp hthsig
+      obtain ⟨lend, rfl⟩ := (treeHead_tok endtok .endT).1.mp hthend
+      have hfr' : toks.map .tok =
+          [.tok .sigT] ++ (treeFringe sllPt ++ [.tok .endT]) := by
+        rw [hfr]
+        simp [treeFringe, treesFringe]
+      obtain ⟨_, r1, _, _, hr1⟩ := map_eq_append_split .tok toks [.tok .sigT]
+        (treeFringe sllPt ++ [.tok .endT]) hfr'
+      obtain ⟨t2, _, _, ht2, _⟩ :=
+        map_eq_append_split .tok r1 (treeFringe sllPt) [.tok .endT] hr1
+      obtain ⟨_, hsllEq⟩ :=
+        specLineList_ok sllPt t2 ⟨hchildren sllPt (by simp), hthsll, ht2⟩
+      refine ⟨(), ?_⟩
+      simp [ptreeSignatureValueHOL, tokchecklHOL, tokcheckHOL, Misc.Grammar.destLf,
+        Misc.Grammar.destTokSym, hsllEq]
 
 end Flapjack.CakeParser.PtreeConversionProps
