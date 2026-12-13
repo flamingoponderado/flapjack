@@ -191613,5 +191613,17 @@
   ],
   "reviewer": "Compared HOL evaluate_GENLIST_Var (closPropsScript.sml:1244) with the Lean statement: evaluating GENLIST (Var tra) n in an environment returns the first n environment entries when n <= LENGTH env and a type error otherwise. HOL's GENLIST is the reviewed genlist; HOL leaves tra free, so the Lean binder is placed after the explicit n env s quantifiers. The proof is the same induction with evaluate_append (HOL's evaluate_append) and a private take_succ_append for HOL's SNOC_EL_TAKE. Q27 disclosure: about 40 Lean lines against HOL's 14 (about 2.9x), mostly the explicit take/index case split that HOL discharges with simp. The dependency closure reaches the reviewed floating-point primitives through the evaluator, so reals_as_rational_cuts is inherited and documented in SOUNDNESS item 8.",
   "inherits_reals_as_rational_cuts": true
+ },
+ {
+  "hol_path": "cakeml/compiler/backend/semantics/closPropsScript.sml",
+  "hol_name": "do_install_SUBMAP",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosProps/EvaluateCodeSubmap.lean",
+  "lean_name": "doInstall_codeExtension",
+  "statement_status": "reviewed_fmap_as_finite_support",
+  "fmap_as_finite_support": [
+   "refs",
+   "code"
+  ],
+  "reviewer": "Compared HOL do_install_SUBMAP (closPropsScript.sml:3352) with the Lean statement: a non-type-error installation of xs in z1 and a safe code extension z1 z2 yield an installation in z2 with the same result and final states still related by the extension. HOL's two conjunct premises are split into separate Lean hypotheses. The proof reuses the reviewed ClosSem doInstall_nonType_parts characterization (the same case analysis HOL performs inline), derives the target-state guard from the extension's oracle-monotonic conjunct through oracle_monotonic_DISJOINT_init (submap alone does not give it), keeps the code maps in submap through SUBMAP_mono_FUPDATE_LIST, and shifts the oracle through oracle_monotonic_shift_seq. Q27 disclosure: about 70 Lean lines against HOL's 28 (about 2.5x), mostly explicit record algebra and the guard derivation."
  }
 ]

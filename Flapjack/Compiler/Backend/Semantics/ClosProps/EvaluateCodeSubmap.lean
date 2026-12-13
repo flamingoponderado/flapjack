@@ -3,6 +3,9 @@ module
 public import Flapjack.Compiler.Backend.Semantics.ClosProps.SubmapRel
 public import Flapjack.Compiler.Backend.Semantics.ClosSem.EvaluateExact
 public import Flapjack.Compiler.Backend.Semantics.ClosProps.AdjustOracle
+public import Flapjack.FiniteMap.DomExact
+public import Flapjack.FiniteMap.DrestrictExact
+public import Flapjack.FiniteMap.SubmapUpdate
 import Flapjack.Compiler.Backend.Semantics.ClosSem.CodeExtensionEvaluate
 @[expose] public section
 
@@ -91,6 +94,8 @@ end Flapjack.Compiler.Backend.ClosProps
 
 namespace Flapjack.Compiler.Backend.ClosProps
 open Flapjack Flapjack.Compiler.Backend.ClosSem Flapjack.SemanticPrimitivesProps
+open Flapjack.HolFiniteMapExact
+open BackendProps
 
 private theorem forallEqRefl {A : Type} (xs : List A) : List.Forall₂ Eq xs xs := by
   induction xs with
@@ -206,5 +211,107 @@ theorem doApp_codeExtension_val {C F : Type} (op : ClosLang.Op) (xs : List Value
   obtain ⟨y, target, same, related, result⟩ := sim
   subst y
   exact ⟨target, result, related⟩
+
+/-- A safe code extension leaves the compiler callback of the target unchanged. -/
+theorem codeExtension_compile {C F : Type} {s t : State C F} (h : CodeExtension s t) :
+    t.compile = s.compile := by
+  rw [h.1]
+
+/-- A safe code extension leaves the clock of the target unchanged. -/
+theorem codeExtension_clock {C F : Type} {s t : State C F} (h : CodeExtension s t) :
+    t.clock = s.clock := by
+  rw [h.1]
+
+/-- A safe code extension leaves the compiler oracle of the target unchanged. -/
+theorem codeExtension_compileOracle {C F : Type} {s t : State C F}
+    (h : CodeExtension s t) :
+    t.compileOracle = s.compileOracle := by
+  rw [h.1]
+
+/-- Original `do_install_SUBMAP`: a non-type-error installation on a state
+    carries over to the target state of a safe code extension with the same
+    result, and the final states remain related by the extension. -/
+@[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "do_install_SUBMAP"
+  (fmap_as_finite_support := [refs, code])]
+theorem doInstall_codeExtension {C F : Type} (values : List Value) (z1 z2 : State C F)
+    (result : Flapjack.SemanticPrimitivesHOL.Result (List ClosLang.Exp) Value)
+    (next : State C F)
+    (run : doInstall values z1 = (result, next)) (rel : CodeExtension z1 z2)
+    (notType : result ≠ .err (.abort .typeError)) :
+    ∃ target, doInstall values z2 = (result, target) ∧ CodeExtension next target := by
+  classical
+  obtain ⟨byteValue, wordValue, bytes, words, config, expressions, auxiliary, nextConfig,
+    valuesEq, bytesRun, wordsRun, oracleRun, compileRun, fresh, nodup, nextConfigEq,
+    nonempty, nextEq, resultEq⟩ :=
+    doInstall_nonType_parts values z1 next result run notType
+  have oracleEq : z2.compileOracle = z1.compileOracle := codeExtension_compileOracle rel
+  have compileEq : z2.compile = z1.compile := codeExtension_compile rel
+  have clockEq : z2.clock = z1.clock := codeExtension_clock rel
+  have disj := oracleMonotonic_disjointInit oracleCodeNames (· < ·) z2.code.domain
+    z1.compileOracle 0 ⟨rel.2.2, fun x => Nat.lt_irrefl x⟩
+  have fresh2 : ∀ index ∈ auxiliary.map Prod.fst, z2.code.lookup index = none := by
+    intro index hi
+    by_contra hne
+    have hdom : index ∈ z2.code.domain := hne
+    have hnames : index ∈ oracleCodeNames (z1.compileOracle 0) := by
+      rw [oracleRun]
+      exact hi
+    exact Set.disjoint_left.mp disj hdom hnames
+  have guard2 : (∀ index ∈ auxiliary.map Prod.fst, z2.code.lookup index = none) ∧
+      (auxiliary.map Prod.fst).Nodup := ⟨fresh2, nodup⟩
+  let target : State C F := { z2 with
+    code := z2.code.updateListEq auxiliary
+    compileOracle := holShiftSeq 1 z2.compileOracle
+    clock := z2.clock - 1 }
+  have targetDef : target = { z2 with
+      code := z2.code.updateListEq auxiliary
+      compileOracle := holShiftSeq 1 z2.compileOracle
+      clock := z2.clock - 1 } := rfl
+  have targetRun : doInstall values z2 = (result, target) := by
+    subst values
+    rw [resultEq, targetDef]
+    simp only [doInstall, oracleEq, compileEq, clockEq, oracleRun, bytesRun, wordsRun]
+    rw [if_pos guard2]
+    simp [compileRun, nextConfigEq, nonempty]
+    split
+    · rfl
+    · rfl
+  refine ⟨target, targetRun, ?_, ?_, ?_⟩
+  · rw [targetDef, nextEq, rel.1]
+  · have agree : (drestrict z1.code {key | key ∉ auxiliary.map Prod.fst}).submap
+        (drestrict z2.code {key | key ∉ auxiliary.map Prod.fst}) := by
+      intro key value hlook
+      have hraw : drestrictRaw z1.code.lookup {key | key ∉ auxiliary.map Prod.fst} key =
+          some value := hlook
+      unfold drestrictRaw at hraw
+      by_cases hcond : z1.code.lookup key ≠ none ∧ key ∈ {key | key ∉ auxiliary.map Prod.fst}
+      · rw [if_pos hcond] at hraw
+        have hsub : z2.code.lookup key = some value := rel.2.1 key value hraw
+        show drestrictRaw z2.code.lookup {key | key ∉ auxiliary.map Prod.fst} key = some value
+        unfold drestrictRaw
+        have hne : z2.code.lookup key ≠ none := by
+          rw [hsub]
+          simp
+        rw [if_pos ⟨hne, hcond.2⟩]
+        exact hsub
+      · rw [if_neg hcond] at hraw
+        exact absurd hraw (by simp)
+    have mono := submap_mono_fupdateList auxiliary z1.code z2.code agree
+    rw [targetDef, nextEq]
+    simpa using mono
+  · have subset : target.code.domain ⊆ oracleCodeNames (z1.compileOracle 0) ∪ z2.code.domain := by
+      intro key hk
+      rw [targetDef] at hk
+      have hd : key ∈ (z2.code.updateListEq auxiliary).dom := hk
+      rw [dom_updateListEq] at hd
+      rcases hd with h | h
+      · exact Or.inr h
+      · refine Or.inl ?_
+        rw [oracleRun]
+        exact h
+    have shifted := oracleMonotonic_shiftSeq oracleCodeNames (· < ·) z2.code.domain
+      z1.compileOracle target.code.domain 1 ⟨rel.2.2, by omega, subset⟩
+    rw [targetDef, nextEq]
+    simpa [oracleEq] using shifted
 
 end Flapjack.Compiler.Backend.ClosProps
