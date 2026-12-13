@@ -594,4 +594,96 @@ decreasing_by
            omega
          omega)
 
+/-- HOL `read_while_EMPTY` (`lexer_funScript.sml:342`, `CONJUNCT1 read_while_def`):
+    no input consumes nothing and returns the reversed accumulator.  HOL writes
+    the accumulator as `IMPLODE (REVERSE s)`; under the module's `string = char
+    list` rendering that is `s.reverse`. -/
+@[hol "cakeml/semantics/lexer_funScript.sml" "read_while_EMPTY"]
+theorem readWhile_nil (P : HolChar → Bool) (s : List HolChar) :
+    readWhile P [] s = (s.reverse, []) := rfl
+
+/-- HOL `init_loc_def` (`lexer_funScript.sml:386`): the lexer starts at
+    `POSN 0 0`. -/
+@[hol "cakeml/semantics/lexer_funScript.sml" "init_loc_def"]
+def initLoc : Locn := .posn 0 0
+
+/-- HOL `processIdent_def` (`lexer_funScript.sml:400`): a non-empty identifier
+    body is an alphanumeric token when its first character is a letter, and a
+    symbolic token otherwise; the empty body is a lexical error. -/
+@[hol "cakeml/semantics/lexer_funScript.sml" "processIdent_def"]
+def processIdent : List HolChar → Token
+  | [] => .lexErrorT
+  | c :: s => if isAlphaChar c then .alphaT (MlString.implode (c :: s))
+      else .symbolT (MlString.implode (c :: s))
+
+/-- HOL `next_token_def` (`lexer_funScript.sml:487`): read the next symbol and
+    turn it into the corresponding token, keeping its span and the unconsumed
+    input. -/
+@[hol "cakeml/semantics/lexer_funScript.sml" "next_token_def"]
+noncomputable def nextTokenHOL (input : List HolChar) (loc : Locn) :
+    Option (Token × Locs × List HolChar) :=
+  match nextSymHOL input loc with
+  | none => none
+  | some (sym, locs, rest) => some (tokenOfSymbol sym, locs, rest)
+
+/-- HOL `toplevel_semi_dex_def` (`lexer_funScript.sml:540`): the index just past
+    the first top-level semicolon, tracking the `let`/`struct`/`sig`/`(` nesting
+    in `d` and the position in `i`. -/
+@[hol "cakeml/semantics/lexer_funScript.sml" "toplevel_semi_dex_def"]
+def toplevelSemiDex {α : Type} : Nat → Nat → List (Token × α) → Option Nat
+  | _, _, [] => none
+  | i, d, (h, _) :: t =>
+      if h = .semicolonT ∧ d = 0 then some (i + 1)
+      else if h = .letT then toplevelSemiDex (i + 1) (d + 1) t
+      else if h = .structT then toplevelSemiDex (i + 1) (d + 1) t
+      else if h = .sigT then toplevelSemiDex (i + 1) (d + 1) t
+      else if h = .lparT then toplevelSemiDex (i + 1) (d + 1) t
+      else if h = .endT then toplevelSemiDex (i + 1) (d - 1) t
+      else if h = .rparT then toplevelSemiDex (i + 1) (d - 1) t
+      else toplevelSemiDex (i + 1) d t
+
+/-- Flapjack helper for the `split_top_level_semi` termination: a found index
+    is at least one, so dropping it shortens the list.  HOL's
+    `toplevel_semi_dex_non0` (`lexer_funScript.sml:553`) is the same fact, a
+    `[local]` theorem with no exported counterpart. -/
+private theorem toplevelSemiDex_pos {α : Type} (i d : Nat) (toks : List (Token × α)) (j : Nat)
+    (h : toplevelSemiDex i d toks = some j) : 0 < j := by
+  induction toks generalizing i d j with
+  | nil =>
+    simp only [toplevelSemiDex] at h
+    exact absurd h (by simp)
+  | cons x t ih =>
+    obtain ⟨h1, l1⟩ := x
+    simp only [toplevelSemiDex] at h
+    repeat' (split at h)
+    all_goals
+      first
+        | exact ih _ _ _ h
+        | (simp only [Option.some.injEq] at h
+           omega)
+
+/-- Flapjack helper: the index search stops on an empty token list. -/
+private theorem toplevelSemiDex_nil {α : Type} (i d : Nat) :
+    toplevelSemiDex i d ([] : List (Token × α)) = none := rfl
+
+/-- HOL `split_top_level_semi_def` (`lexer_funScript.sml:564`): split a token
+    list at each top-level semicolon, dropping the separator itself. -/
+@[hol "cakeml/semantics/lexer_funScript.sml" "split_top_level_semi_def"]
+noncomputable def splitTopLevelSemi {α : Type} : List (Token × α) → List (List (Token × α))
+  | toks =>
+      match _h : toplevelSemiDex 0 0 toks with
+      | none => []
+      | some i => toks.take i :: splitTopLevelSemi (toks.drop i)
+termination_by toks => toks.length
+decreasing_by
+  have hpos := toplevelSemiDex_pos 0 0 toks i _h
+  have hne : toks.length ≠ 0 := by
+    intro h0
+    have hnil : toks = [] := List.eq_nil_of_length_eq_zero h0
+    subst hnil
+    rw [toplevelSemiDex_nil] at _h
+    cases _h
+  rw [List.length_drop]
+  exact Nat.sub_lt (Nat.pos_of_ne_zero hne) hpos
+
 end Flapjack.CakeParser.LexerHOL

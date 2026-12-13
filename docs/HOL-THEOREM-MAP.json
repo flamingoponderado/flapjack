@@ -192161,5 +192161,53 @@
   "lean_name": "parsing_ind",
   "statement_status": "reviewed_exact",
   "reviewer": "Compared parsing_ind_typed: the predicate P over (token, MMLnonT, locs) parsetrees, the induction hypothesis over every y with the lexicographic relation LENGTH (real_fringe y) < LENGTH (real_fringe x) or real_fringe y = real_fringe x together with the head rank (TK -> 0, NT n -> NT_rank n) strictly decreasing, and the conclusion for every x; all reproduced literally. Source: HOL derives the principle from WF_INDUCTION_THM through WF_LEX and WF_inv_image; the Lean proof instantiates WellFounded.prod_lex on (LENGTH real_fringe, NT_rank treeHead) through InvImage.wf and transports it to the disjunction-shaped relation with Subrelation.wf (the fringe equality implies the length equality)."
+ },
+ {
+  "hol_path": "cakeml/semantics/lexer_funScript.sml",
+  "hol_name": "read_while_EMPTY",
+  "lean_path": "Flapjack/CakeParser/LexerHOL.lean",
+  "lean_name": "readWhile_nil",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared read_while_EMPTY_typed: binders P and s; HOL's IMPLODE (REVERSE s) is s.reverse and HOL's \"\" is [] under this module's string = char list rendering (the same rendering the read_while_def row records), so the Lean statement is readWhile P [] s = (s.reverse, []). Source: HOL's read_while_EMPTY is CONJUNCT1 of read_while_def; the Lean equation is the definition's nil clause."
+ },
+ {
+  "hol_path": "cakeml/semantics/lexer_funScript.sml",
+  "hol_name": "init_loc_def",
+  "lean_path": "Flapjack/CakeParser/LexerHOL.lean",
+  "lean_name": "initLoc",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared init_loc_typed: init_loc = POSN 0 0, reproduced as Locn.posn 0 0 in Flapjack/Misc/Location.lean's reviewed locn carrier."
+ },
+ {
+  "hol_path": "cakeml/semantics/lexer_funScript.sml",
+  "hol_name": "processIdent_def",
+  "lean_path": "Flapjack/CakeParser/LexerHOL.lean",
+  "lean_name": "processIdent",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared processIdent_typed: the empty body is LexErrorT; a non-empty body c::s is AlphaT (implode (c::s)) when isAlpha c and SymbolT (implode (c::s)) otherwise, with isAlpha rendered as isAlphaChar and implode as MlString.implode. The Lean definition's clauses are the capture's case split."
+ },
+ {
+  "hol_path": "cakeml/semantics/lexer_funScript.sml",
+  "hol_name": "next_token_def",
+  "lean_path": "Flapjack/CakeParser/LexerHOL.lean",
+  "lean_name": "nextTokenHOL",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared next_token_typed: binders input, loc; the case split on next_sym input loc with NONE passing through and SOME (sym, locs, rest) mapping sym through token_of_sym (the tagged tokenOfSymbol), keeping the span and the unconsumed input."
+ },
+ {
+  "hol_path": "cakeml/semantics/lexer_funScript.sml",
+  "hol_name": "toplevel_semi_dex_def",
+  "lean_path": "Flapjack/CakeParser/LexerHOL.lean",
+  "lean_name": "toplevelSemiDex",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared toplevel_semi_dex_typed: the location component stays a free type variable exactly as HOL's (token # \u03b1) list; the empty list answers NONE and each token advances the index by one, with let/struct/sig/lpar raising and end/rpar lowering the nesting depth, semicolon at depth zero answering SOME (i+1)."
+ },
+ {
+  "hol_path": "cakeml/semantics/lexer_funScript.sml",
+  "hol_name": "split_top_level_semi_def",
+  "lean_path": "Flapjack/CakeParser/LexerHOL.lean",
+  "lean_name": "splitTopLevelSemi",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Compared split_top_level_semi_typed: polymorphic in the location type; the index search at (0,0) either answers [] or splits off TAKE i and recurses on DROP i, dropping the separator. Source: HOL's termination obligation is toplevel_semi_dex_non0, carried in Lean by the private toplevelSemiDex_pos helper (a [local] HOL theorem with no exported counterpart)."
  }
 ]
