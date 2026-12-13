@@ -192778,5 +192778,21 @@
   "lean_name": "NTS_in_PEG_exprs",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with the HOL theorem at cmlPEGScript.sml:841: HOL states it as `LIST_CONJ (map p nts)` over the 69 keys of the generated grammar table, in table order, where each conjunct is `prove (NT t I IN PEG_exprs cmlPEG) (simp[pnt_def])`. The Lean theorem states the same 69 membership facts as an explicit conjunction in the same order, with `NT t I` as `.nt (mkNT .nX) id`, `PEG_exprs` as `Gexprs`, and no binders or premises. HOL's per-conjunct proof is a one-tactic `simp[pnt_def]` inside a generated SML loop; the Lean proof reads each key's parent rule out of `cmlPEG.rules` (HOL's `cmlpeg_rules_applied`) via the `ntMem` step macro and lifts the reference through `subexprs`/`mem_Gexprs_of_subexprs_of_lookup`, so it is much longer than the HOL proof (Q27: about 140 Lean lines vs the generated one-`simp`-per-key HOL loop), disclosed here and beside the declaration. Signature sweep: no check fires."
+ },
+ {
+  "hol_path": "cakeml/compiler/parsing/proofs/pegCompleteScript.sml",
+  "hol_name": "nTyOplist_input_monotone",
+  "lean_path": "Flapjack/CakeParser/PegCompleteMonotone.lean",
+  "lean_name": "nTyOplist_input_monotone",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with nTyOplist_input_monotone_typed (`\u2200pts res i0 i sfx. peg_eval_list cmlPEG (i0, nt (mkNT nTyOp) I) (i, pts, res) \u2227 (i = [] \u2227 sfx \u2260 [] \u21d2 FST (HD sfx) \u2208 stoppers nDType) \u21d2 \u2203res'. peg_eval_list cmlPEG (i0 ++ sfx, nt (mkNT nTyOp) I) (i ++ sfx, pts, res')`): the Lean theorem binds `pts res i0 i sfx` in the capture's explicit-\u2200 order with `pts : parsetree list list` as in the capture, splits the two-conjunct premise into h1 (the list evaluation) and h2 (the stop-set premise, the project rule of one hypothesis per HOL conjunct), and concludes the same `\u2203res'` list evaluation, with `FST` as `.1` and HOL's total `HD` rendered by the reviewed `holHd` (its `Nonempty (Token \u00d7 Locs)` comes from the module's `Nonempty Token` instance and the product instance, so no instance is added to the statement). HOL proves it by induction on the parse list; the Lean proof is the same induction (`PegEvalList.listNil`/`listCons`), using the ported `nTyOp_input_monotone'`, `notPeg0PegEvalNilNone`, `peg_respects_firstSets` and the factored `nTyOp_failure_append`. Sweep A flag (HOL conjunction premise 2 vs 0 conjunction operators in the Lean hypotheses): justified by the one-hypothesis-per-conjunct rule."
+ },
+ {
+  "hol_path": "cakeml/compiler/parsing/proofs/pegCompleteScript.sml",
+  "hol_name": "peg_respects_firstSets'",
+  "lean_path": "Flapjack/CakeParser/PegCompleteMonotone.lean",
+  "lean_name": "peg_respects_firstSets'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with peg_respects_firstSets_prime_typed (`\u2200*eo res sfx N rest l t. peg_eval cmlPEG ((t,l)::rest, nt N I) (Success sfx res eo) \u2227 nt N I \u2208 Gexprs cmlPEG \u2227 \u00acpeg0 cmlPEG (nt N I) \u21d2 t \u2208 firstSet cmlG [NT N]`): the Lean theorem binds `eo res sfx N rest l t` in the capture's free-variable order (HOL has no explicit \u2200, so the typed capture's first-occurrence order governs), splits the three-conjunct premise into h1/h2/h3, and concludes the same first-set membership with `firstSet`, `Symbol.nt` and `Gexprs` as the reviewed renderings. HOL takes the contrapositive of `peg_respects_firstSets` and applies `peg_det`; the Lean proof does the same with the ported `peg_respects_firstSets` and `peg_deterministic`. Sweep A flag (3 vs 0 conjunction operators): justified by the one-hypothesis-per-conjunct rule."
  }
 ]

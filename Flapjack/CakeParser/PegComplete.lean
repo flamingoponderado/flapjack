@@ -1682,6 +1682,40 @@ theorem nTyOp_input_monotone' (i0 : List (Token × Locs)) (i : List (Token × Lo
       sr' = .success (i ++ sfx) r eo :=
   (peg_deterministic cmlPEG).1 _ _ _ (nTyOp_input_monotone i0 i r eo sfx h)
 
+/-- A failing `nTyOp` parse on a non-empty input keeps failing when the rest of
+    the input is extended.  HOL needs this case inside `nTyOplist_input_monotone`
+    and expands the rule inline; it is factored out here because both
+    alternatives of `nTyOp`'s ordered choice are decided by the head token. -/
+theorem nTyOp_failure_append (h : Token) (l : Locs) (t : List (Token × Locs))
+    (sfx : List (Token × Locs)) (fl : Locs) (fe : MlString)
+    (hf : PegEval cmlPEG ((h, l) :: t, .nt (mkNT .nTyOp) id) (.failure fl fe)) :
+    PegEval cmlPEG ((h, l) :: (t ++ sfx), .nt (mkNT .nTyOp) id) (.failure fl fe) := by
+  rw [peg_eval_NT_NONE] at hf ⊢
+  obtain ⟨rule, hlk, hpe⟩ := hf
+  have hrule : cmlPEG.rules.lookup (mkNT .nTyOp) =
+      some (pegfCml (choicelCml [pnt .nUQTyOp, .tok isLongidT mktokLf])
+        (bindNT .nTyOp)) := by
+    simp only [cmlPEG, HolFiniteMapExact.updateListEq, HolFiniteMapExact.empty,
+      FUPDATE_LIST_HOL_cons]
+    rfl
+  rw [hrule] at hlk
+  obtain rfl := Option.some.inj hlk
+  refine ⟨_, hrule, ?_⟩
+  rw [pegfCml, peg_eval_seq_NONE] at hpe ⊢
+  rcases hpe with hch | ⟨i, r, eo, _, hempty⟩
+  · refine Or.inl ?_
+    cases hch with
+    | choiceFail e1 e2 s0 f fl1 fe1 fl2 fe2 h1 h2 =>
+      refine PegEval.choiceFail _ _ _ _ _ _ _ _ ?_ ?_
+      · exact nUQTyOp_failure_append h l t fl1 fe1 sfx (by simpa [pnt] using h1)
+      · exact choicelHeadTok_failure_append [.tok isLongidT mktokLf]
+          (fun s hs => by
+            simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
+            subst hs
+            exact HeadTok.tok isLongidT mktokLf)
+          h l t fl2 fe2 sfx h2
+  · cases hempty
+
 /-- Original `nConstructorName_NONE_input_monotone` (`pegCompleteScript.sml:1034`):
     a failing `nConstructorName` parse on a non-empty input keeps failing when
     the rest of the input is extended. HOL expands the failure through

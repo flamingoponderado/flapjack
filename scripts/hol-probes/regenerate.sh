@@ -13814,6 +13814,7 @@ run_probe peg_complete_typed_probeScript.sml peg_complete_typed_probe.out \
   left_insert_mk_linfix_typed ptPapply0_FOLDL_typed \
   cmlPEG_total_typed peg_respects_firstSets_typed \
   firstSet_respect_peg_eval_not_success_typed eOR_wrongtok_typed \
+  peg_respects_firstSets_prime_typed nTyOplist_input_monotone_typed \
   "$cake_dir/compiler/parsing/proofs/pegCompleteScript.sml" \
   "$cake_dir/compiler/parsing/proofs"
 
