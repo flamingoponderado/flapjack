@@ -1,0 +1,7 @@
+user_expressible_tyname_def_typed=∀(v0 :α). user_expressible_tyname v0 ⇔ T
+id_to_path_def_typed=(∀(n :α). id_to_path (Short n :(mlstring, α) id) = (End,n)) ∧ ∀(s :mlstring) (t :(mlstring, α) id). id_to_path (Long s t) = (let ((p :path),(n :α)) = id_to_path t in ((Mod s p :path),n))
+tyname_to_AST_def_typed=(tyname_to_AST (Short (n :mlstring) :(mlstring, mlstring) id) :(token, MMLnonT, α) parsetree) = Nd (mkNT nTyOp,(ARB :α)) [Nd (mkNT nUQTyOp,(ARB :α)) [Lf (TK (AlphaT n),(ARB :α))]] ∧ (tyname_to_AST (Long (v1 :mlstring) (v2 :(mlstring, mlstring) id)) :(token, MMLnonT, α) parsetree) = (let ((p :path),(n :mlstring)) = id_to_path (Long v1 v2) in Nd (mkNT nTyOp,(ARB :α)) [Lf (TK (LongidT p n),(ARB :α))])
+id_to_path_Long_Short_typed=∀(i :(mlstring, mlstring) id) (p :path) (n :mlstring). id_to_path i = (p,n) ⇒ Long_Short p n = i
+tyname_inverted_typed=∀(id :(mlstring, mlstring) id). user_expressible_tyname id ⇒ ptree_Tyop (tyname_to_AST id :(token, MMLnonT, α) parsetree) = SOME id
+tyname_validptree_typed=∀(id :(mlstring, mlstring) id). user_expressible_tyname id ⇒ valid_ptree cmlG (tyname_to_AST id :(token, MMLnonT, α) parsetree) ∧ ptree_head (tyname_to_AST id :(token, MMLnonT, β) parsetree) = (NN nTyOp :(token, MMLnonT) symbol)
+destTyvarPT_tyname_to_AST_typed=∀(i :(mlstring, mlstring) id). user_expressible_tyname i ⇒ destTyvarPT (tyname_to_AST i :(token, MMLnonT, α) parsetree) = (NONE :mlstring option)

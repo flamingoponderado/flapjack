@@ -191625,5 +191625,77 @@
    "code"
   ],
   "reviewer": "Compared HOL do_install_SUBMAP (closPropsScript.sml:3352) with the Lean statement: a non-type-error installation of xs in z1 and a safe code extension z1 z2 yield an installation in z2 with the same result and final states still related by the extension. HOL's two conjunct premises are split into separate Lean hypotheses. The proof reuses the reviewed ClosSem doInstall_nonType_parts characterization (the same case analysis HOL performs inline), derives the target-state guard from the extension's oracle-monotonic conjunct through oracle_monotonic_DISJOINT_init (submap alone does not give it), keeps the code maps in submap through SUBMAP_mono_FUPDATE_LIST, and shifts the oracle through oracle_monotonic_shift_seq. Q27 disclosure: about 70 Lean lines against HOL's 28 (about 2.5x), mostly explicit record algebra and the guard derivation."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "user_expressible_tyname_def",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "userExpressibleTyName",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with user_expressible_tyname_def_typed: forall (v0 :alpha). user_expressible_tyname v0 <=> T. HOL's function is polymorphic in the argument type and constant true; Lean keeps the type binder as an implicit {alpha : Type} and the constant body true, with no inhabitance instance."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "id_to_path_def",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "idToPath",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with id_to_path_def_typed: id_to_path (Short n) = (End,n) and id_to_path (Long s t) = (let (p,n) = id_to_path t in (Mod s p,n)), polymorphic in the name type alpha. Lean's two clauses use the same Path and Ident MlString carriers, with the recursive call structurally on t and the pair returned in HOL's order."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "tyname_to_AST_def",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "tynameToAst",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": [
+   "loc"
+  ],
+  "reviewer": "Source comparison with tyname_to_AST_def_typed: both clauses build Nd (mkNT nTyOp, ARB) / Nd (mkNT nUQTyOp, ARB) / Lf (TOK (AlphaT n), ARB) or Lf (TOK (LongidT p n), ARB) through HOL's local ND/LF overloads, generic in the location type alpha. Lean keeps the location type generic and renders HOL's total ARB by the reviewed holArb; the total_function_inhabitants qualifier names loc, the type binder whose single Nonempty instance supplies holArb's inhabitance. The Long clause is HOL's let over id_to_path other."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "id_to_path_Long_Short",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "idToPath_longShort",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with id_to_path_Long_Short_typed: forall i p n. id_to_path i = (p,n) ==> Long_Short p n = i, with the explicit universals i, p, n in that order. Lean keeps the same binder order (i explicit, p and n implicit in the same order) and the same implication premise; the proof is HOL's induction on i."
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "tyname_inverted",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "tynameInverted",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": [
+   "loc"
+  ],
+  "reviewer": "Source comparison with tyname_inverted_typed: forall id. user_expressible_tyname id ==> ptree_Tyop (tyname_to_AST id) = SOME id, generic in the location type alpha. Lean states the same implication with the identifier first and the location type as an implicit binder; HOL's total ARB locations are the reviewed holArb, which the signature inherits through the tagged producer tynameToAst (recorded as inherited_from), so the total_function_inhabitants qualifier names loc, the type binder whose single Nonempty instance supplies that inhabitance. No other instance, hypothesis or statement change.",
+  "inherited_from": "tynameToAst"
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "tyname_validptree",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "tynameValidPtree",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": [
+   "\u03b1",
+   "\u03b2"
+  ],
+  "reviewer": "Source comparison with tyname_validptree_typed: forall id. user_expressible_tyname id ==> valid_ptree cmlG (tyname_to_AST id) /\\ ptree_head (tyname_to_AST id) = NN nTyOp. HOL's two occurrences of tyname_to_AST are instantiated at independent location types alpha and beta, so Lean binds both separately; the signature inherits the reviewed holArb rendering through the tagged producer tynameToAst (recorded as inherited_from), and the total_function_inhabitants qualifier names alpha and beta, each needing one Nonempty instance for it. HOL's NN nTyOp is NT (mkNT nTyOp), rendered .nt (.inl .nTyOp); valid_ptree is the reviewed validPtree over the generated cmlGrammar carrier for cmlG, whose full equivalence to HOL's cmlG is not yet established (pre-existing carrier caveat, disclosed here).",
+  "inherited_from": "tynameToAst"
+ },
+ {
+  "hol_path": "cakeml/semantics/proofs/cmlPtreeConversionPropsScript.sml",
+  "hol_name": "destTyvarPT_tyname_to_AST",
+  "lean_path": "Flapjack/CakeParser/PtreeConversionProps.lean",
+  "lean_name": "destTyvarPT_tynameToAst",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": [
+   "loc"
+  ],
+  "reviewer": "Source comparison with destTyvarPT_tyname_to_AST_typed: forall i. user_expressible_tyname i ==> destTyvarPT (tyname_to_AST i) = NONE, generic in the location type alpha. Lean states the same implication over the reviewed generic destTyvarPT and inherits the reviewed holArb rendering through the tagged producer tynameToAst (recorded as inherited_from); the total_function_inhabitants qualifier names loc, the type binder whose single Nonempty instance supplies it.",
+  "inherited_from": "tynameToAst"
  }
 ]
