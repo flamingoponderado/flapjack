@@ -3116,12 +3116,15 @@ import Flapjack.Compiler.Backend.RegAlloc.Carriers
 import Flapjack.Compiler.Backend.WordAlloc.HeuInst
 import Flapjack.Misc.Sptree.Map
 import Flapjack.Misc.Sptree.InterEq
+import Flapjack.Misc.Sptree.SetAlgebra
 import Flapjack.Misc.Sptree.EmptyLaws
+import Flapjack.Misc.Sptree.FromList.Laws
 import Flapjack.Misc.Sptree.FilterV
 import Flapjack.Compiler.Backend.WordAlloc.Proofs.ClashTreeColouringOk.Assembly
 import Flapjack.Misc.Sptree.Mapi
 import Flapjack.Misc.Sptree.MapiLookup
 import Flapjack.Misc.Sptree.MapiWf
+import Flapjack.Misc.Sptree.MapiFromList
 import Flapjack.Misc.ListLookup
 import Flapjack.Misc.ErrorLogMonad
 import Flapjack.Compiler.Backend.Parmove.Independence
@@ -4725,6 +4728,10 @@ import Flapjack.Misc.Sptree.RangeDelete
 import Flapjack.Misc.Sptree.EqShape
 import Flapjack.Misc.Sptree.SubsptDelete
 import Flapjack.Misc.Sptree.NatSetFromList
+import Flapjack.Misc.Sptree.NumSetFromList
+import Flapjack.Misc.Sptree.SizeDomain
+import Flapjack.Misc.Sptree.SizeDifference
+import Flapjack.Misc.Sptree.DeleteLaws
 import Flapjack.Misc.Pair
 import Flapjack.Misc.PairCmp
 import Flapjack.Misc.Relation
@@ -4743,6 +4750,7 @@ import Flapjack.Misc.Sptree.ToAListMem
 import Flapjack.Misc.Sptree.FromAList.Lookup
 import Flapjack.Misc.Sptree.FromAList.Append
 import Flapjack.Misc.Sptree.FromAList.Perm
+import Flapjack.Misc.Sptree.FromAList.ToAList
 import Flapjack.Translator.Monadic.MonadBase.Arrays
 import Flapjack.Misc.AppList
 import Flapjack.Misc.BasicFacts
