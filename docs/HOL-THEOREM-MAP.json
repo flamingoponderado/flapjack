@@ -193659,5 +193659,321 @@
   ],
   "inherited_from": "collate",
   "reviewer": "Source comparison with collate_thm_typed (`collate f vec1 vec2 = mllist$collate f (toList vec1) (toList vec2)`): the Lean statement is the same equation with `MlList.collate` on the element lists. The `[Nonempty]` instance renders HOL's total `EL` (reviewed `holEl`) transitively through `inherited_from`: the producer `collate` is a tagged `total_function_inhabitants` declaration whose own source reaches `holEl`, and its identifier occurs in this declaration's own signature as the rule requires. The carrier is `HolVector`, the faithful one-constructor rendering of HOL's `Datatype: vector = Vector ('a list)` (untagged: the probe tree does not build `regexp_compilerTheory`), and the element list is `toList vec`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_data",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "PpData",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pp_data_typed (constructor `PP_Data` of type `bool -> mlstring app_list -> pp_data`): the Lean inductive has the same single constructor with the same two fields, the `Bool` parenthesise flag and the `AppList MlString` contents. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "default_type",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "DefaultType",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with default_type_typed (`Default_Type::default_type`): the Lean inductive has the same single nullary constructor. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_token_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "ppToken",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pp_token_def_typed (`pp_token s = PP_Data F (List [s])`): one constructor application with the false flag and a singleton `List` node. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_fun_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "ppFun",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pp_fun_def_typed (`pp_fun = pp_token \u00ab<fun>\u00bb`): the same constant, with `ofString \"<fun>\"` for HOL's string literal. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_unprintable_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "ppUnprintable",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pp_unprintable_def_typed (`pp_unprintable s = PP_Data F (List [\u00ab<val of unprintable type \u00bb; s; \u00ab>\u00bb])`): the same three-element `List` node in the same order. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_exn_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "ppExn",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pp_exn_def_typed (`\u2200(e :\u03b1). pp_exn e = pp_token \u00ab<exn>\u00bb`): the same constant with the unused binder `e` kept at its own type variable. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "app_intersperse_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "appIntersperse",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with app_intersperse_def_typed (the three-clause conjunction `app_intersperse c [] = Nil`, `app_intersperse c [x] = x` and `app_intersperse c (x::y::zs) = Append (Append x (List [c])) (app_intersperse c (y::zs))` over `\u03b1 app_list list`): the same three clauses over `List (AppList \u03b1)`, with HOL's list-literal sugar mapped to `Nil`, `List [x]` and `Append`. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_contents_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "ppContents",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pp_contents_def_typed (`\u2200v0 xs. pp_contents (PP_Data v0 xs) = xs`): the same single field projection. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_no_parens_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "ppNoParens",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pp_no_parens_def_typed (`pp_no_parens pp = PP_Data F (pp_contents pp)`): the same constant with the false flag. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "app_list_wrap_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "appListWrap",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with app_list_wrap_def_typed (`\u2200l xs r. app_list_wrap l xs r = Append (List [l]) (Append xs (List [r]))`): the same nested `Append` shape and binder order. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_paren_contents_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "ppParenContents",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pp_paren_contents_def_typed (the two clauses `pp_paren_contents (PP_Data F xs) = xs` and `pp_paren_contents (PP_Data T xs) = app_list_wrap \u00ab(\u00bb xs \u00ab)\u00bb`): the same two clauses, split on the flag. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_paren_tuple_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "ppParenTuple",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pp_paren_tuple_def_typed (`pp_paren_tuple pps = PP_Data F (app_list_wrap \u00ab(\u00bb (app_intersperse \u00ab, \u00bb (MAP pp_contents pps)) \u00ab)\u00bb)`): the same comma-separated wrapped tuple, with `List.map` for HOL's `MAP`. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_spaced_block_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "ppSpacedBlock",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pp_spaced_block_def_typed (`pp_spaced_block xs = PP_Data (LENGTH xs > 1) (app_intersperse \u00ab \u00bb (MAP pp_paren_contents xs))`): the same length test as the flag and the same space-separated contents. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_app_block_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "ppAppBlock",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pp_app_block_def_typed (`pp_app_block nm xs = pp_spaced_block (pp_token nm :: xs)`): the same cons of the name token onto the arguments. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_val_eq_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "ppValEq",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pp_val_eq_def_typed (`\u2200nm pp_f v ty. pp_val_eq nm pp_f v ty = PP_Data F (Append (List [\u00abval \u00bb; nm; \u00ab = \u00bb]) (Append (pp_contents (pp_f v)) (List [\u00ab: \u00bb; ty; \u00ab\\n\u00bb])))`): the same nested `Append` with the same four binder names and order. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_val_hidden_type_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "ppValHiddenType",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pp_val_hidden_type_def_typed (`\u2200nm ty. pp_val_hidden_type nm ty = PP_Data F (List [\u00abval \u00bb; nm; \u00ab <not printable> : \u00bb; ty; \u00ab\\n\u00bb])`): the same four-element `List` node. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_failure_message_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "ppFailureMessage",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pp_failure_message_def_typed (`\u2200s. pp_failure_message s = PP_Data F (List [\u00ab<failure: \u00bb; s; \u00ab>\\n\u00bb])`): the same three-element `List` node. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_list_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "ppList",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pp_list_def_typed (`\u2200f xs. pp_list f xs = PP_Data F (app_list_wrap \u00ab[\u00bb (app_intersperse \u00ab; \u00bb (MAP (\u03bbx. pp_contents (f x)) xs)) \u00ab]\u00bb)`): the same semicolon-separated wrapped list, with `List.map` for HOL's `MAP`. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_unit_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "ppUnit",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pp_unit_def_typed (`\u2200(u :\u03b1). pp_unit u = pp_token \u00ab()\u00bb`): the same constant with the unused binder kept. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "escape_str_app_list_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "escapeStrAppList",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with escape_str_app_list_def_typed (`\u2200(s :mlstring) (i :num). escape_str_app_list i s = case str_findi (\u03bbc. IS_SOME (char_escape_seq c)) i s of NONE => List [substring s i (strlen s - i)] | SOME j => Append (List [substring s i (j - i); case char_escape_seq (strsub s j) of NONE => \u00ab\u00bb | SOME s => s]) (escape_str_app_list (j + 1) s)`): the same two-branch case on `strFindi`, the same `substring` offsets, and the recursive call at `j + 1`. HOL's termination measure `strlen s - i` is the Lean `termination_by`, proved decreasing with `strFindi_range`. HOL's binder order `(s, i)` is kept. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "findi_map_escape",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "findiMapEscape",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with findi_map_escape_typed (the literal replay `\u2200P i s. P = IS_SOME \u2218 char_escape_seq \u21d2 FLAT (MAP char_escaped (DROP i (explode s))) = case str_findi P i s of NONE => DROP i (explode s) | SOME j => STRCAT (STRCAT (TAKE (j - i) (DROP i (explode s))) (case char_escape_seq (strsub s j) of NONE => \"\" | SOME s => explode s)) (FLAT (MAP char_escaped (DROP (j+1) (explode s))))` (HOL declares it [local])): the same binders in HOL's order, the `P` equation as one hypothesis, the same three-way split and the same `STRCAT`/`CONCAT` as `++`/`List.flatten`. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`. Proof-size note: the Lean proof is 33 lines against HOL's 11-line tactic script, because HOL's `fs`/`EVERY_CASE_TAC` discharge the list surgery in one step; the statement itself is unchanged."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "escape_str_app_list_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "escapeStrAppList_thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with escape_str_app_list_thm_typed (`\u2200(i :num) (s :mlstring). concat (append (escape_str_app_list i s)) = implode (CONCAT (MAP char_escaped (DROP i (explode s))))`): the same equation with `MlString.concat`/`appListAppend`/`implode` and the same binder order `(i, s)`. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`. Proof-size note: the Lean proof is 27 lines against HOL's 11-line tactic script (same `recInduct` shape through `findiMapEscape`); the statement itself is unchanged."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_string_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "ppString",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pp_string_def_typed (`\u2200s. pp_string s = PP_Data F (app_list_wrap \u00ab\"\u00bb (escape_str_app_list 0 s) \u00ab\"\u00bb)`): the same wrapped quoted-string tree. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_string_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "ppString_thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pp_string_thm_typed (`concat (append (pp_contents (pp_string s))) = escape_str s`): the same equation with `MlString.concat`/`appListAppend`. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_bool_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "ppBool",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pp_bool_def_typed (`\u2200b. pp_bool b = PP_Data F (List [if b then \u00abTrue\u00bb else \u00abFalse\u00bb])`): the same constant with the same two literals. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_app_list_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "ppAppList",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pp_app_list_def_typed (the three clauses `pp_app_list f (List xs) = pp_app_block \u00abList\u00bb [pp_list f xs]`, `pp_app_list f Nil = pp_token \u00abNil\u00bb` and `pp_app_list f (Append x y) = pp_app_block \u00abAppend\u00bb [pp_app_list f x; pp_app_list f y]`): the same three clauses over the three constructors. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_pp_data_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "ppPpData",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pp_pp_data_def_typed (`\u2200b d. pp_pp_data (PP_Data b d) = pp_app_block \u00abPP_Data\u00bb [pp_bool b; pp_app_list pp_string d]`): the same two-argument application. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_char_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "ppChar",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pp_char_def_typed (`\u2200c. pp_char c = PP_Data F (List [\u00ab#\\\"\u00bb; case char_escape_seq c of NONE => implode (STRING c \"\") | SOME s => s; \u00ab\\\"\u00bb])`): the same three-element `List` node, with `MlString.implode [c]` for `implode (STRING c \"\")`. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_char_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "ppChar_thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pp_char_thm_typed (`concat (append (pp_contents (pp_char c))) = escape_char c`): the same equation with `MlString.concat`/`appListAppend`. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_int_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "ppInt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pp_int_def_typed (`\u2200i. pp_int i = pp_token (toString i)`): the same constant with `MlInt.holToString` for `mlint$toString`. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_word8_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "ppWord8",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pp_word8_def_typed (`\u2200w. pp_word8 w = pp_app_block \u00abWord8.fromInt\u00bb [pp_int (w2i w)]`): the same application with `BitVec.toInt` for `w2i` and `BitVec 8` for HOL's `word8`. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_word64_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "ppWord64",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pp_word64_def_typed (`\u2200w. pp_word64 w = pp_app_block \u00abWord64.fromInt\u00bb [pp_int (w2i w)]`): the same application with `BitVec.toInt` for `w2i` and `BitVec 64` for HOL's `word64`. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_array_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "ppArray",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pp_array_def_typed (`\u2200f arr. pp_array f arr = pp_token \u00ab<array>\u00bb`): the same constant with both unused binders kept at their own type variables. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_ref_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "ppRef",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pp_ref_def_typed (`\u2200f r. pp_ref f r = pp_token \u00ab<ref>\u00bb`): the same constant with both unused binders kept. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_word8array_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "ppWord8Array",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pp_word8array_def_typed (`\u2200arr. pp_word8array arr = pp_token \u00ab<w8array>\u00bb`): the same constant with the unused binder kept. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_default_type_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "ppDefaultType",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pp_default_type_def_typed (`\u2200v. pp_default_type v = pp_token \u00ab<val of default type: this should be impossible>\u00bb`): the same constant with the unused binder at `default_type`. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "fromRat_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "fromRat",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with fromRat_def_typed (`\u2200n d. fromRat (n,d) = if d = 1 then List [toString n] else List [toString n; \u00ab/\u00bb; toString (&d)]`): the same two branches with `MlInt.holToString` and `Int.ofNat` for HOL's `&`. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "fromOption_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "fromOption",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with fromOption_def_typed (`\u2200f opt. fromOption f opt = case opt of NONE => List [\u00abNONE\u00bb] | SOME x => Append (List [\u00abSOME \u00bb]) (f x)`): the same two branches and the same `Append`. The carriers are `PpData` (HOL `pp_data`) and `AppList MlString` (HOL's `mlstring app_list`, from `Flapjack.Misc.AppList`); `mlstring` is `Flapjack.Basis.Pure.MlString.MlString` and HOL's `strlit` literals are `ofString`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlprettyprinterScript.sml",
+  "hol_name": "pp_vector_def",
+  "lean_path": "Flapjack/Basis/Pure/MlPrettyprinter.lean",
+  "lean_name": "ppVector",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": [
+   "\u03b1"
+  ],
+  "inherited_from": "toList",
+  "reviewer": "Source comparison with pp_vector_def_typed (`\u2200f v. pp_vector f v = pp_app_block \u00abVector.fromList\u00bb [pp_list f (toList v)]`): the same application over `mlvector$toList`. The `[Nonempty \u03b1]` instance renders HOL's total `EL` transitively through `inherited_from`: the producer `toList` is a tagged `total_function_inhabitants` declaration whose own source reaches `holEl`, and its identifier occurs in this declaration's signature. The carrier is `HolVector`, the reviewed one-constructor rendering of HOL's `vector`."
  }
 ]

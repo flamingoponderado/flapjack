@@ -1,0 +1,39 @@
+pp_data_typed=PP_Data::bool -> mlstring app_list -> pp_data
+default_type_typed=Default_Type::default_type
+pp_token_def_typed=∀(s :mlstring). pp_token s = PP_Data F (List [s])
+pp_fun_def_typed=pp_fun = pp_token «<fun>»
+pp_unprintable_def_typed=∀(s :mlstring). pp_unprintable s = PP_Data F (List [«<val of unprintable type »; s; «>»])
+pp_exn_def_typed=∀(e :α). pp_exn e = pp_token «<exn>»
+app_intersperse_def_typed=(∀(c :α). app_intersperse c ([] :α app_list list) = (Nil :α app_list)) ∧ (∀(x :α app_list) (c :α). app_intersperse c [x] = x) ∧ ∀(zs :α app_list list) (y :α app_list) (x :α app_list) (c :α). app_intersperse c (x::y::zs) = Append (Append x (List [c])) (app_intersperse c (y::zs))
+pp_contents_def_typed=∀(v0 :bool) (xs :mlstring app_list). pp_contents (PP_Data v0 xs) = xs
+pp_no_parens_def_typed=∀(pp :pp_data). pp_no_parens pp = PP_Data F (pp_contents pp)
+app_list_wrap_def_typed=∀(l :α) (xs :α app_list) (r :α). app_list_wrap l xs r = Append (List [l]) (Append xs (List [r]))
+pp_paren_contents_def_typed=pp_paren_contents (PP_Data F (xs :mlstring app_list)) = xs ∧ pp_paren_contents (PP_Data T xs) = app_list_wrap «(» xs «)»
+pp_paren_tuple_def_typed=∀(pps :pp_data list). pp_paren_tuple pps = PP_Data F (app_list_wrap «(» (app_intersperse «, » (MAP pp_contents pps)) «)»)
+pp_spaced_block_def_typed=∀(xs :pp_data list). pp_spaced_block xs = PP_Data (LENGTH xs > (1 :num)) (app_intersperse « » (MAP pp_paren_contents xs))
+pp_app_block_def_typed=∀(nm :mlstring) (xs :pp_data list). pp_app_block nm xs = pp_spaced_block (pp_token nm::xs)
+pp_val_eq_def_typed=∀(nm :mlstring) (pp_f :α -> pp_data) (v :α) (ty :mlstring). pp_val_eq nm pp_f v ty = PP_Data F (Append (List [«val »; nm; « = »]) (Append (pp_contents (pp_f v)) (List [«: »; ty; «\n»])))
+pp_val_hidden_type_def_typed=∀(nm :mlstring) (ty :mlstring). pp_val_hidden_type nm ty = PP_Data F (List [«val »; nm; « <not printable> : »; ty; «\n»])
+pp_failure_message_def_typed=∀(s :mlstring). pp_failure_message s = PP_Data F (List [«<failure: »; s; «>\n»])
+pp_list_def_typed=∀(f :α -> pp_data) (xs :α list). pp_list f xs = PP_Data F (app_list_wrap «[» (app_intersperse «; » (MAP (λ(x :α). pp_contents (f x)) xs)) «]»)
+pp_unit_def_typed=∀(u :α). pp_unit u = pp_token «()»
+escape_str_app_list_def_typed=∀(s :mlstring) (i :num). escape_str_app_list i s = case str_findi (λ(c :char). IS_SOME (char_escape_seq c)) i s of (NONE :num option) => List [substring s i (strlen s − i)] | SOME j => Append (List [substring s i (j − i); case char_escape_seq (strsub s j) of (NONE :mlstring option) => «» | SOME s => s]) (escape_str_app_list (j + (1 :num)) s)
+escape_str_app_list_thm_typed=∀(i :num) (s :mlstring). concat (append (escape_str_app_list i s)) = implode (CONCAT (MAP char_escaped (DROP i (explode s))))
+pp_string_def_typed=∀(s :mlstring). pp_string s = PP_Data F (app_list_wrap «\"» (escape_str_app_list (0 :num) s) «\"»)
+pp_string_thm_typed=concat (append (pp_contents (pp_string (s :mlstring)))) = escape_str s
+pp_bool_def_typed=∀(b :bool). pp_bool b = PP_Data F (List [if b then «True» else «False»])
+pp_app_list_def_typed=(∀(f :α -> pp_data) (xs :α list). pp_app_list f (List xs) = pp_app_block «List» [pp_list f xs]) ∧ (∀(f :α -> pp_data). pp_app_list f (Nil :α app_list) = pp_token «Nil») ∧ ∀(f :α -> pp_data) (x :α app_list) (y :α app_list). pp_app_list f (Append x y) = pp_app_block «Append» [pp_app_list f x; pp_app_list f y]
+pp_pp_data_def_typed=∀(b :bool) (d :mlstring app_list). pp_pp_data (PP_Data b d) = pp_app_block «PP_Data» [pp_bool b; pp_app_list pp_string d]
+pp_char_def_typed=∀(c :char). pp_char c = PP_Data F (List [«#\"»; case char_escape_seq c of (NONE :mlstring option) => implode (STRING c ("" :string)) | SOME s => s; «\"»])
+pp_char_thm_typed=concat (append (pp_contents (pp_char (c :char)))) = escape_char c
+pp_int_def_typed=∀(i :int). pp_int i = pp_token (toString i :mlstring)
+pp_word8_def_typed=∀(w :word8). pp_word8 w = pp_app_block «Word8.fromInt» [pp_int (w2i w)]
+pp_word64_def_typed=∀(w :word64). pp_word64 w = pp_app_block «Word64.fromInt» [pp_int (w2i w)]
+pp_array_def_typed=∀(f :α) (arr :β). pp_array f arr = pp_token «<array>»
+pp_ref_def_typed=∀(f :α) (r :β). pp_ref f r = pp_token «<ref>»
+pp_word8array_def_typed=∀(arr :α). pp_word8array arr = pp_token «<w8array>»
+pp_vector_def_typed=∀(f :α -> pp_data) (v :α vector). pp_vector f v = pp_app_block «Vector.fromList» [pp_list f (toList v :α list)]
+pp_default_type_def_typed=∀(v :default_type). pp_default_type v = pp_token «<val of default type: this should be impossible>»
+fromRat_def_typed=∀(n :int) (d :num). fromRat (n,d) = if d = (1 :num) then List [(toString n :mlstring)] else List [(toString n :mlstring); «/»; (toString ((&d) :int) :mlstring)]
+fromOption_def_typed=∀(f :α -> mlstring app_list) (opt :α option). fromOption f opt = case opt of (NONE :α option) => List [«NONE»] | SOME x => Append (List [«SOME »]) (f x)
+findi_map_escape_typed=∀(P :char -> bool) (i :num) (s :mlstring). P = (IS_SOME :mlstring option -> bool) ∘ char_escape_seq ⇒ CONCAT (MAP char_escaped (DROP i (explode s))) = case str_findi P i s of (NONE :num option) => DROP i (explode s) | SOME j => STRCAT (STRCAT (TAKE (j − i) (DROP i (explode s))) (case char_escape_seq (strsub s j) of (NONE :mlstring option) => ("" :string) | SOME s => explode s)) (CONCAT (MAP char_escaped (DROP (j + (1 :num)) (explode s))))

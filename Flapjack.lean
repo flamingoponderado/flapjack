@@ -3855,6 +3855,7 @@ import Flapjack.Basis.Pure.MlList.MergeTail
 import Flapjack.Basis.Pure.MlVector
 import Flapjack.Basis.Pure.MlSet
 import Flapjack.Basis.Pure.MlOption
+import Flapjack.Basis.Pure.MlPrettyprinter
 import Flapjack.Pancake.PanLang
 import Flapjack.Pancake.PanLang.Shape
 import Flapjack.Pancake.PanLang.Exp

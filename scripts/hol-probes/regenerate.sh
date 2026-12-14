@@ -11167,6 +11167,19 @@ run_probe mllist_local_typed_probeScript.sml mllist_local_typed_probe.out \
   map_rev_lemma_typed filter_rev_lemma_typed flat_rev_lemma_typed \
   "$cake_dir/basis/pure/mllistScript.sml" "$cake_dir/basis/pure"
 
+run_probe mlprettyprinter_typed_probeScript.sml mlprettyprinter_typed_probe.out \
+  pp_data_typed default_type_typed pp_token_def_typed pp_fun_def_typed \
+  pp_unprintable_def_typed pp_exn_def_typed app_intersperse_def_typed pp_contents_def_typed \
+  pp_no_parens_def_typed app_list_wrap_def_typed pp_paren_contents_def_typed pp_paren_tuple_def_typed \
+  pp_spaced_block_def_typed pp_app_block_def_typed pp_val_eq_def_typed pp_val_hidden_type_def_typed \
+  pp_failure_message_def_typed pp_list_def_typed pp_unit_def_typed escape_str_app_list_def_typed \
+  escape_str_app_list_thm_typed pp_string_def_typed pp_string_thm_typed pp_bool_def_typed \
+  pp_app_list_def_typed pp_pp_data_def_typed pp_char_def_typed pp_char_thm_typed \
+  pp_int_def_typed pp_word8_def_typed pp_word64_def_typed pp_array_def_typed \
+  pp_ref_def_typed pp_word8array_def_typed pp_vector_def_typed pp_default_type_def_typed \
+  fromRat_def_typed fromOption_def_typed findi_map_escape_typed \
+  "$cake_dir/basis/pure/mlprettyprinterScript.sml" "$cake_dir/basis/pure"
+
 run_probe mlvector_typed_probeScript.sml mlvector_typed_probe.out \
   sub_def_typed length_def_typed tabulate_def_typed toList_aux_def_typed \
   toList_def_typed toList_thm_typed length_toList_typed toList_11_typed \
