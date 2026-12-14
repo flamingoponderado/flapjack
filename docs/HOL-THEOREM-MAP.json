@@ -195211,5 +195211,29 @@
   "lean_name": "sptSizeDiffLt",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against sptree_size_diff_less_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL size_diff_less (sptreeScript.sml:2000-2015) is `!x y z t. domain z SUBSET domain y /\\ t IN domain y /\\ ~(t IN domain z) /\\ t IN domain x ==> size (difference x y) < size (difference x z)` with independent payload types \u03b1, \u03b2, \u03b3 for x, y, z. Lean sptSizeDiffLt {\u03b1 \u03b2 \u03b3} (x : Spt \u03b1) (y : Spt \u03b2) (z : Spt \u03b3) (t : Nat) keeps those three type variables, HOL's binder order and its four-conjunct premise as ONE hypothesis, with SUBSET as Set.Subset, `IN domain` as sptMem and difference through the tagged sptDifference. HOL reduces it to IMP_size_LESS_size; the port compares the two difference domains directly through the tagged domain_difference rendering and closes with Set.ncard_lt_ncard. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "lookup_delete",
+  "lean_path": "Flapjack/Misc/Sptree/DeleteLaws.lean",
+  "lean_name": "sptLookupDelete",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_lookup_delete_typed (scripts/hol-probes/sptree_laws_typed_probe.out, printed from the real sptreeTheory): HOL lookup_delete (sptreeScript.sml:717-728) is `!t k1 k2. lookup k1 (delete k2 t) = if k1 = k2 then NONE else lookup k1 t`. Lean sptLookupDelete {\u03b1} (t : Spt \u03b1) (k1 k2 : Nat) keeps HOL's explicit binder order and states the same equation over the tagged sptLookup/sptDelete. The Flapjack infrastructure theorem sptLookup_sptDelete already proves the same equation with the delete key bound before the lookup key (it is the module's HOL-library port), so the tagged theorem is its one-line restatement in HOL's order and no proof is duplicated. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "domain_delete",
+  "lean_path": "Flapjack/Misc/Sptree/DeleteLaws.lean",
+  "lean_name": "sptDomain_sptDelete",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_domain_delete_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL domain_delete (sptreeScript.sml:730-735, [simp]) is `domain (delete k t) = domain t DELETE k` with free k and t (k printed first). Lean sptDomain_sptDelete {\u03b1} (k : Nat) (t : Spt \u03b1) keeps that order, renders HOL's set-valued domain through the predicate-valued sptDomain and DELETE pointwise as `fun x => sptDomain t x \u2227 x /= k` (the same rendering the INSERT_DELETE_EQ_DELETE row uses for DELETE). HOL rewrites with lookup_delete and EXTENSION; the port splits on `x = k` and uses the tagged lookup_delete. HOL marks it [simp]; the port leaves the Lean simp set unchanged, an attribute-only difference. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "size_delete",
+  "lean_path": "Flapjack/Misc/Sptree/DeleteLaws.lean",
+  "lean_name": "sptSize_sptDelete",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_size_delete_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL size_delete (sptreeScript.sml:1940-1948) is `!n t. size (delete n t) = if lookup n t = NONE then size t else size t - 1`. Lean sptSize_sptDelete {\u03b1} (n : Nat) (t : Spt \u03b1) keeps HOL's binder order and states the same if-then-else equation with size through sptSize, delete through sptDelete and NONE as none. HOL derives it from size_domain and lookup_delete; the port rewrites size_domain, domain_delete and then splits on whether n is present, using Set.ncard_insert_of_notMem to show the domain grows back by exactly one. The proof is longer than HOL's (about 25 lines against 8) because the cardinality step is explicit, but well inside the 4x disclosure threshold. No hypothesis is added."
  }
 ]

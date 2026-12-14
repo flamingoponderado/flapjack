@@ -53,3 +53,6 @@ val _ = emit "sptree_size_list_to_num_set_typed" "size_list_to_num_set";
 val _ = emit "sptree_difference_sub_typed" "difference_sub";
 val _ = emit "sptree_IMP_size_LESS_size_typed" "IMP_size_LESS_size";
 val _ = emit "sptree_size_diff_less_typed" "size_diff_less";
+val _ = emit "sptree_lookup_delete_typed" "lookup_delete";
+val _ = emit "sptree_domain_delete_typed" "domain_delete";
+val _ = emit "sptree_size_delete_typed" "size_delete";
