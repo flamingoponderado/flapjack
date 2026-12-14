@@ -1164,6 +1164,51 @@ termination_by input.length
 decreasing_by
   exact lexUntilToplevelSemicolon_less _ _ _ _ _ _htok
 
+/-- The depth update of `lex_aux_alt_def`: HOL's `MEM token [OtherS "let";
+    OtherS "struct"; OtherS "sig"; OtherS "("]` opens a level and
+    `MEM token [OtherS ")"; OtherS "end"]` closes one, anything else leaves the
+    depth alone.  A named helper for the same reason as `lexDepthAfter`. -/
+def lexSymbolDepthAfter (sym : Symbol) (depth : Nat) : Nat :=
+  if sym ∈ [.otherS (ofString "let").explode, .otherS (ofString "struct").explode,
+            .otherS (ofString "sig").explode, .otherS (ofString "(").explode] then
+    depth + 1
+  else if sym ∈ [.otherS (ofString ")").explode, .otherS (ofString "end").explode] then
+    depth - 1
+  else depth
+
+/-- HOL `lex_aux_alt_def` (`lexer_implScript.sml:386`): the same grouping as
+    `lex_aux`, but over raw symbols instead of tokens, matching `OtherS` spellings
+    with `MEM` as HOL does.  Termination is by input length, using
+    `next_sym_LESS` as in HOL's `WF_REL_TAC (measure (LENGTH o FST o SND o SND))`. -/
+@[hol "cakeml/compiler/parsing/lexer_implScript.sml" "lex_aux_alt_def"]
+noncomputable def lexAuxAlt (acc : List (Symbol × Locs)) (depth : Nat)
+    (input : List HolChar) (loc : Locn) :
+    Option (List (Symbol × Locs) × Locn × List HolChar) :=
+  match _htok : nextSymHOL input loc with
+  | none => none
+  | some (tok, .locs l1 l2, rest) =>
+      let acc := (tok, .locs l1 l2) :: acc
+      let newloc := nextLoc 1 l2
+      if tok == .otherS (ofString ";").explode && depth == 0 then
+        some (acc.reverse, newloc, rest)
+      else lexAuxAlt acc (lexSymbolDepthAfter tok depth) rest newloc
+termination_by input.length
+decreasing_by
+  exact nextSymHOL_less _ _ _ _ _ _htok
+
+/-- HOL `lex_until_top_semicolon_alt_def` (`lexer_implScript.sml:407`): start
+    `lex_aux_alt` with an empty accumulator at depth zero. -/
+@[hol "cakeml/compiler/parsing/lexer_implScript.sml" "lex_until_top_semicolon_alt_def"]
+noncomputable def lexUntilTopSemicolonAlt (input : List HolChar) :
+    Locn → Option (List (Symbol × Locs) × Locn × List HolChar) :=
+  lexAuxAlt [] 0 input
+
+/-- HOL `token_of_sym_loc_def` (`lexer_implScript.sml:456`): lift `token_of_sym`
+    over a symbol/span pair. -/
+@[hol "cakeml/compiler/parsing/lexer_implScript.sml" "token_of_sym_loc_def"]
+def tokenOfSymLoc : Symbol × Locs → Token × Locs
+  | (t, l) => (tokenOfSymbol t, l)
+
 /-- HOL `toplevel_semi_dex_def` (`lexer_funScript.sml:540`): the index just past
     the first top-level semicolon, tracking the `let`/`struct`/`sig`/`(` nesting
     in `d` and the position in `i`. -/

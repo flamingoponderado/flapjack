@@ -194415,5 +194415,29 @@
   "hol_name": "lex_impl_all_def",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with lex_impl_all_def_typed (scripts/hol-probes/lexer_impl_typed_probe.out): HOL `\\u2200(l :locn) (input :string). lex_impl_all input l = case lex_until_toplevel_semicolon input l of (NONE :((token # locs) list # locn # string) option) => ([] :(token # locs) list list) | SOME (t,loc,input') => t::lex_impl_all input' loc`. Lean lexImplAll takes the same two arguments in the same order and matches on `lexUntilToplevelSemicolon input loc`, returning `[]` on `none` and `ts :: lexImplAll rest loc'` on `some (ts, loc', rest)` - the same `case` with HOL's `NONE`/`SOME` rendered as `none`/`some`. Termination is the same measure: HOL's `WF_REL_TAC (measure (LENGTH o FST))` is Lean's `termination_by input.length`, discharged by lexUntilToplevelSemicolon_less, the reviewed counterpart of `lex_until_toplevel_semicolon_LESS`. No hypothesis is added and no carrier differs."
+ },
+ {
+  "lean_path": "Flapjack/CakeParser/LexerHOL.lean",
+  "lean_name": "lexAuxAlt",
+  "hol_path": "cakeml/compiler/parsing/lexer_implScript.sml",
+  "hol_name": "lex_aux_alt_def",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with lex_aux_alt_def_typed (scripts/hol-probes/lexer_impl_typed_probe.out). HOL: `lex_aux_alt acc d input l = case next_sym input l of NONE => NONE | SOME (token, Locs loc' loc'', rest) => let new_acc = (token, Locs loc' loc'') :: acc; newloc = next_loc 1 loc'' in if token = OtherS \";\" /\\ d = 0 then SOME (REVERSE new_acc, newloc, rest) else if MEM token [OtherS \"let\"; OtherS \"struct\"; OtherS \"sig\"; OtherS \"(\"] then lex_aux_alt new_acc (d + 1) rest newloc else if MEM token [OtherS \")\"; OtherS \"end\"] then lex_aux_alt new_acc (d - 1) rest newloc else lex_aux_alt new_acc d rest newloc`. Lean lexAuxAlt takes the same four arguments in the same order over `symbol # locs`, matches on nextSymHOL input loc, rebuilds the span, returns `(acc.reverse, newloc, rest)` at a depth-zero `OtherS \";\"`, and otherwise recurses with `lexSymbolDepthAfter tok depth` \u2014 the named helper holding HOL's two `MEM` tests over the same four openers and two closers, with the same `d + 1` / `d - 1` / `d` results including truncated natural subtraction. Symbol equality is `==` (derived structural BEq) where HOL writes `=`, and `OtherS \"...\"` spellings are `(ofString \"...\").explode`, the same char list. Termination is HOL's `WF_REL_TAC (measure (LENGTH o FST o SND o SND))` as `termination_by input.length`, discharged by nextSymHOL_less (= `next_sym_LESS`). No hypothesis is added and no carrier differs."
+ },
+ {
+  "lean_path": "Flapjack/CakeParser/LexerHOL.lean",
+  "lean_name": "lexUntilTopSemicolonAlt",
+  "hol_path": "cakeml/compiler/parsing/lexer_implScript.sml",
+  "hol_name": "lex_until_top_semicolon_alt_def",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with lex_until_top_semicolon_alt_def_typed (scripts/hol-probes/lexer_impl_typed_probe.out): HOL `\\u2200(input :string). lex_until_top_semicolon_alt input = lex_aux_alt ([] :(symbol # locs) list) (0 :num) input`. Lean lexUntilTopSemicolonAlt is the same point-free equation over the same curried type `List HolChar -> Locn -> Option (...)`: the body is literally `lexAuxAlt [] 0 input`, with the empty accumulator and depth zero in HOL's argument order. No hypothesis is added and no carrier differs."
+ },
+ {
+  "lean_path": "Flapjack/CakeParser/LexerHOL.lean",
+  "lean_name": "tokenOfSymLoc",
+  "hol_path": "cakeml/compiler/parsing/lexer_implScript.sml",
+  "hol_name": "token_of_sym_loc_def",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with token_of_sym_loc_def_typed (scripts/hol-probes/lexer_impl_typed_probe.out): HOL `\\u2200(t :symbol) (l :\\u03b1). token_of_sym_loc (t,l) = (token_of_sym t,l)`. Lean tokenOfSymLoc is the same pattern equation `tokenOfSymLoc (t, l) = (tokenOfSymbol t, l)` with token_of_sym rendered as the reviewed tokenOfSymbol. The one carrier difference is that HOL's location payload is the type variable \\u03b1 whereas Lean fixes it to `Locs`, the same specialization already accepted for lexAuxTokens/lexAux and the one every consumer in lexer_impl instantiates. No hypothesis is added."
  }
 ]
