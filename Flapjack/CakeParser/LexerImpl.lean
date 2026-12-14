@@ -82,6 +82,90 @@ decreasing_by
   simp only [lexUntilToplevelSemicolonTokens] at _htok
   exact (lexAuxTokens_length [] 0 input chunk rest _htok).1 rfl
 
+/-- `lexerFunAux` at an exhausted input. -/
+private theorem lexerFunAux_nil (input : List HolChar) (loc : Locn)
+    (h : nextTokenHOL input loc = none) : lexerFunAux input loc = [] := by
+  rw [lexerFunAux]
+  split
+  · rfl
+  · rename_i tok locs rest hsome
+    rw [h] at hsome
+    cases hsome
+
+/-- `lexerFunAux` at a produced token. -/
+private theorem lexerFunAux_cons (input : List HolChar) (loc : Locn) (tok : Token)
+    (locs : Locs) (rest : List HolChar)
+    (h : nextTokenHOL input loc = some (tok, locs, rest)) :
+    lexerFunAux input loc = (tok, locs) :: lexerFunAux rest (nextLoc 1 locs.2) := by
+  rw [lexerFunAux]
+  split
+  · rename_i hnone
+    rw [h] at hnone
+    cases hnone
+  · rename_i tok' locs' rest' hsome
+    rw [h] at hsome
+    simp only [Option.some.injEq, Prod.mk.injEq] at hsome
+    obtain ⟨rfl, rfl, rfl⟩ := hsome
+    cases locs
+    rfl
+
+/-- The token-level grouping's inline depth update is `lexDepthAfter`, stated
+    as a rewrite so both sides of a comparison carry the same depth term.
+    `simp only` respects the equation side conditions, where `rw` would apply
+    the catch-all clause and drop the update. -/
+private theorem lexAuxTokens_unfold (acc : List (Token × Locs)) (d : Nat) (tok : Token)
+    (locs : Locs) (rest : List (Token × Locs)) :
+    lexAuxTokens acc d ((tok, locs) :: rest) =
+      (let acc := (tok, locs) :: acc
+       if tok == .semicolonT && d == 0 then some (acc.reverse, rest)
+       else lexAuxTokens acc (lexDepthAfter tok d) rest) := by
+  simp only [lexAuxTokens, lexDepthAfter]
+  rfl
+
+/-- Original `lex_aux_tokens_thm_1[local]` (`lexer_implScript.sml:555`): the
+    token-level grouping of the functional lexer's output agrees with the
+    character-level grouping, and the remaining characters re-lex to the
+    remaining tokens. -/
+private theorem lexAuxTokens_thm_1 :
+    ∀ (input : List HolChar) (l : Locn) (acc : List (Token × Locs)) (d : Nat)
+      (res1 : Option (List (Token × Locs) × List (Token × Locs)))
+      (res2 : Option (List (Token × Locs) × Locn × List HolChar)),
+      lexAuxTokens acc d (lexerFunAux input l) = res1 →
+      lexAux acc d input l = res2 →
+      (match res2 with
+       | none => res1 = none
+       | some (ts, l', rest) => res1 = some (ts, lexerFunAux rest l')) := by
+  intro input l
+  induction input, l using lexerFunAux.induct with
+  | case1 input loc htok =>
+      intro acc d res1 res2 h1 h2
+      have hlt : lexAuxTokens acc d (lexerFunAux input loc) = none := by
+        rw [lexerFunAux_nil input loc htok]
+        rfl
+      have hla : lexAux acc d input loc = none := by
+        rw [lexAux.eq_def, htok]
+      rw [hlt] at h1
+      rw [hla] at h2
+      rw [← h2, ← h1]
+  | case2 input loc tok rest l1 l2 htok =>
+      rename_i ih
+      intro acc d res1 res2 h1 h2
+      rw [lexerFunAux_cons input loc tok (.locs l1 l2) rest htok] at h1
+      rw [lexAuxTokens_unfold] at h1
+      have hla : lexAux acc d input loc =
+          (let acc := (tok, .locs l1 l2) :: acc
+           if (tok == .semicolonT && d == 0) = true
+           then some (acc.reverse, nextLoc 1 l2, rest)
+           else lexAux acc (lexDepthAfter tok d) rest (nextLoc 1 l2)) := by
+        rw [lexAux.eq_def, htok]
+      rw [hla] at h2
+      by_cases hsemi : (tok == .semicolonT && d == 0) = true
+      · rw [if_pos hsemi] at h1 h2
+        rw [← h2]
+        exact h1.symm
+      · rw [if_neg hsemi] at h1 h2
+        exact ih ((tok, .locs l1 l2) :: acc) (lexDepthAfter tok d) res1 res2 h1 h2
+
 /-- Original `unhex_alt_def`: hexadecimal-digit decode with a zero fallback. -/
 @[hol "cakeml/compiler/parsing/lexer_implScript.sml" "unhex_alt_def"]
 def unhexAlt (c : HolChar) : Nat :=
