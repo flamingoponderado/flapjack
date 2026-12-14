@@ -783,6 +783,106 @@ theorem read_symbol_thm (t s acc : List HolChar)
     rw [ih (c :: acc) hcs]
     simp only [List.reverse_cons, List.singleton_append, List.append_assoc]
 
+/-- Original `lex_aux_make_str_safe`: a string made safe by `make_str_safe` is
+    lexed as one `SYMBOL` and leaves `s` untouched. HOL's
+    `STRCAT (case make_str_safe m of strlit x => x) s` is
+    `(explode (makeStrSafe m)) ++ s`.
+
+    The proof follows HOL's three `make_str_safe` branches. The empty string
+    becomes `""` (two quote characters), read back by `readStringAux` directly;
+    an all-safe string is read by `read_symbol_thm` after `str_every_thm`
+    converts the `str_every` hypothesis into `∀ c ∈ explode m, isSafeChar c`;
+    and any other string becomes `escapeStr m`, whose `explode` is
+    `[34] ++ ((explode m).map charEscaped).flatten ++ [34]`, read back by
+    `read_string_aux_thm`. Q27: HOL does this in about twenty script lines while
+    Lean spells out the `readStringAux` unfolding, the `BitVec.ofNat` literal
+    normalisation and the append reassociation, about 3x the script. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "lex_aux_make_str_safe"]
+theorem lex_aux_make_str_safe (m : MlString) (s : List HolChar) (ts : List Token) (depth : Nat)
+    (hs : s ≠ [] → holIsSpace (Flapjack.holHd s) = true ∨ Flapjack.holHd s = 41)
+    (hts : depth = 0 → ts = []) :
+    lexAux depth ((explode (makeStrSafe m)) ++ s) ts =
+      if depth = 0 then .inr (.SYMBOL m :: ts, s) else lexAux depth s (.SYMBOL m :: ts) := by
+  rw [makeStrSafe.eq_def]
+  by_cases hempty : m = .implode []
+  · rw [if_pos hempty]
+    subst hempty
+    simp only [MlString.explode_implode]
+    rw [lexAux.eq_def]
+    simp only [List.cons_append, List.nil_append]
+    simp
+    rw [if_neg (by decide)]
+    simp only [readString]
+    rw [readStringAux.eq_def]
+    simp only []
+    rw [if_pos (by decide)]
+    simp
+    by_cases hd0 : depth = 0
+    · rw [if_pos hd0, if_pos hd0, hts hd0]
+    · rw [if_neg hd0, if_neg hd0]
+  · rw [if_neg hempty]
+    by_cases hsafe : strEvery isSafeChar m.strlen m = true
+    · rw [if_pos hsafe]
+      cases m with
+      | implode data =>
+        have hall : ∀ x ∈ data, isSafeChar x = true := by
+          intro x hx
+          have hf := str_every_thm isSafeChar data.length (.implode data) hsafe
+            (Nat.le_refl data.length)
+          obtain ⟨k, hk, hkx⟩ := List.mem_iff_getElem.mp hx
+          rw [← hkx, ← Flapjack.holEl_eq_getElem k data hk]
+          exact hf k hk
+        cases data with
+        | nil => exact absurd rfl hempty
+        | cons c cs =>
+          have hc_safe : isSafeChar c = true := hall c (by simp)
+          have hcs_safe : ∀ d ∈ cs, isSafeChar d = true := fun d hd => hall d (by simp [hd])
+          simp only [isSafeChar, Bool.and_eq_true, Bool.not_eq_true'] at hc_safe
+          obtain ⟨hnm, hsp⟩ := hc_safe
+          have h40 : c ≠ 40 := by
+            intro h
+            subst h
+            simp at hnm
+          have h41 : c ≠ 41 := by
+            intro h
+            subst h
+            simp at hnm
+          have h34 : c ≠ 34 := by
+            intro h
+            subst h
+            simp at hnm
+          simp only [MlString.explode_implode]
+          rw [List.cons_append, lexAux.eq_def]
+          simp only []
+          have hspn : ¬(holIsSpace c = true) := by
+            rw [hsp]
+            exact Bool.false_ne_true
+          rw [if_neg hspn]
+          rw [if_neg h40, if_neg h41, if_neg h34]
+          rw [read_symbol_thm cs s [c] hcs_safe hs]
+          simp only []
+          simp only [List.reverse_cons, List.reverse_nil, List.nil_append,
+            List.singleton_append]
+          by_cases hd0 : depth = 0
+          · rw [if_pos hd0, if_pos hd0, hts hd0]
+          · rw [if_neg hd0, if_neg hd0]
+    · rw [if_neg hsafe]
+      have hq : (ofString "\"").explode = [34] := by decide
+      simp only [escapeStr, MlString.explode_implode, hq]
+      rw [List.cons_append, List.nil_append]
+      rw [lexAux.eq_def]
+      simp only []
+      simp
+      rw [if_neg (by decide)]
+      simp only [readString]
+      rw [← List.singleton_append, ← BitVec.ofNat_eq_ofNat, ← List.append_assoc]
+      rw [read_string_aux_thm (explode m) s []]
+      simp only []
+      simp
+      by_cases hd0 : depth = 0
+      · rw [if_pos hd0, if_pos hd0, hts hd0]
+      · rw [if_neg hd0, if_neg hd0]
+
 noncomputable section
 
 mutual

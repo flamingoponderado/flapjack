@@ -70,3 +70,4 @@ val _ = emit "lex_aux_spaces_typed" "lex_aux_spaces";
 val _ = emit "str_every_thm_typed" "str_every_thm";
 val _ = emit "read_symbol_thm_typed" "read_symbol_thm";
 val _ = emit "read_string_aux_thm_typed" "read_string_aux_thm";
+val _ = emit "lex_aux_make_str_safe_typed" "lex_aux_make_str_safe";

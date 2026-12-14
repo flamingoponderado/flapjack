@@ -194303,5 +194303,13 @@
   "lean_name": "read_string_aux_thm",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with read_string_aux_thm_typed (`\u2200xs s acc. read_string_aux (STRCAT (STRCAT (CONCAT (MAP char_escaped xs)) \"\\\"\") s) acc = INR (implode (STRCAT (REVERSE acc) xs), s)`): the Lean statement binds the same three universals in the same order, with `CONCAT (MAP char_escaped xs)` as `(xs.map charEscaped).flatten`, `STRCAT` as `++`, the closing quote as `34` and `REVERSE acc ++ xs` as `acc.reverse ++ xs`. Q27 disclosure: HOL's eight-line `Induct`/`simp`/`gvs [char_escaped_def, char_escape_seq_def]`/`gvs [read_string_aux_def]` script becomes about 70 Lean lines because `cases h : charEscapeSeq c` does not reveal which `some` it is, so the head character is split into its five escape cases explicitly, and each branch must normalise `BitVec.ofNat` against `OfNat.ofNat` literals (`BitVec.ofNat_eq_ofNat` on the induction hypothesis) and reassociate `[34] ++ s` against `34 :: s`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "lex_aux_make_str_safe",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "lex_aux_make_str_safe",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with lex_aux_make_str_safe_typed (`\u2200(m :mlstring) (s :string) (ts :token list) (depth :num). (s \u2260 \"\" \u21d2 isSpace (HD s) \u2228 HD s = #\")\") \u2227 (depth = 0 \u21d2 ts = []) \u21d2 lex_aux depth (STRCAT (case make_str_safe m of implode x => x) s) ts = if depth = 0 then INR (SYMBOL m::ts,s) else lex_aux depth s (SYMBOL m::ts)`): the Lean statement binds the same four universals in the same order; HOL's conjunction premise is split into the two Lean hypotheses `hs : s \u2260 [] \u2192 holIsSpace (holHd s) = true \u2228 holHd s = 41` and `hts : depth = 0 \u2192 ts = []`, as AGENTS.md requires (documented conjunction-split heuristic; the sweep's flag on this row is that heuristic). HOL's `STRCAT (case make_str_safe m of strlit x => x) s` is `(explode (makeStrSafe m)) ++ s` (the `case` is `explode`), `HD` is the total `holHd` (its `Nonempty` instance is discharged by `BitVec`'s `Inhabited`) and `#\")\"` is `41`. Proof about 3x HOL's twenty-line script: the three `make_str_safe` branches are discharged explicitly, with `str_every_thm` \u2192 `\u2200 c \u2208 explode m, isSafeChar c` for the safe branch, `read_symbol_thm` for the symbol and `read_string_aux_thm` for the escaped branch."
  }
 ]
