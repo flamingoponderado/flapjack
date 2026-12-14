@@ -137,4 +137,17 @@ theorem sptMap_const_sptMap {α β γ : Type} (t : Spt α) (a : β) (f : α → 
   | bn l r ihl ihr => simp only [sptMap, ihl, ihr]
   | bs l v r ihl ihr => simp only [sptMap, ihl, ihr]
 
+/-- Exact HOL `lookup_map_K` (`sptreeScript.sml:2077-2083`): a constant map
+    answers with the constant at exactly the keys in the original domain.
+    HOL inducts on the tree; the port reuses `lookup_map` and the domain's
+    lookup characterisation. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "lookup_map_K"]
+theorem sptLookup_sptMap_const {α β : Type} (t : Spt α) (n : Nat) (x : β) :
+    sptLookup n (sptMap (fun _ => x) t) =
+      if sptMem n t then some x else none := by
+  rw [sptLookup_sptMap]
+  cases hs : sptLookup n t with
+  | none => simp [sptMem, sptDomain, hs]
+  | some v => simp [sptMem, sptDomain, hs]
+
 end Flapjack

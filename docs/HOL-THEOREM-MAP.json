@@ -194979,5 +194979,45 @@
   "lean_name": "sptMap_const_sptMap",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against sptree_map_map_K_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL map_map_K (sptreeScript.sml:2072-2075, [simp]) is `!t. map (K a) (map f t) = map (K a) t` with free a : \u03b2 and f : \u03b1 -> \u03b3. Lean sptMap_const_sptMap {\u03b1 \u03b2 \u03b3} (t : Spt \u03b1) (a : \u03b2) (f : \u03b1 -> \u03b3) keeps HOL's explicit t first, binds the free a and f after it, renders K a as `fun _ => a`, and is registered [simp] as in HOL. HOL's proof is one structural induction; the Lean proof is the same induction. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "domain_sing",
+  "lean_path": "Flapjack/Misc/Sptree/EmptyLaws.lean",
+  "lean_name": "sptDomain_sptInsert_ln",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_domain_sing_typed (scripts/hol-probes/sptree_laws_typed_probe.out, printed from the real sptreeTheory): HOL domain_sing (sptreeScript.sml:672-673) is the SIMP_RULE of domain_insert at t = LN, whose captured statement is `domain (insert k v LN) = {k}`. Lean sptDomain_sptInsert_ln {\u03b1} (k : Nat) (v : \u03b1) states `sptDomain (sptInsert k v (.ln : Spt \u03b1)) = ({k} : Set Nat)`, with insert read through the tagged sptInsert (insert_def) and HOL's set-valued domain read through the predicate-valued sptDomain at the same singleton set. HOL's derivation is a one-line rewrite; the port proves the same membership statement from sptMem_sptInsert and sptMem_ln, inside the 2x budget. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "isEmpty_union",
+  "lean_path": "Flapjack/Misc/Sptree/Wf.lean",
+  "lean_name": "sptIsEmpty_sptUnion",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_isEmpty_union_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL isEmpty_union (sptreeScript.sml:241-245, [simp]) is `isEmpty (union m1 m2) <=> isEmpty m1 /\\ isEmpty m2`. Lean sptIsEmpty_sptUnion {\u03b1} (a b : Spt \u03b1) states the same fact in HOL's Bool-valued form, `sptIsEmpty (sptUnion a b) = (sptIsEmpty a && sptIsEmpty b)`, with isEmpty read through sptIsEmpty (HOL isEmpty t = (t = LN)) and the conjunction rendered as && (the same rendering used for sptWf_ln); it is registered [simp] as in HOL. The theorem already existed untagged in Wf.lean as wf_union's rewrite, so it was tagged in place rather than duplicated. HOL proves it by cases on both trees; the Lean proof is the same case split. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "lookup_map_K",
+  "lean_path": "Flapjack/Misc/Sptree/Map.lean",
+  "lean_name": "sptLookup_sptMap_const",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_lookup_map_K_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL lookup_map_K (sptreeScript.sml:2077-2083) is `!t n. lookup n (map (K x) t) = if n IN domain t then SOME x else NONE` with free x : \u03b2. Lean sptLookup_sptMap_const {\u03b1 \u03b2} (t : Spt \u03b1) (n : Nat) (x : \u03b2) keeps HOL's explicit binder order t then n, binds the free x after them, renders K x as `fun _ => x`, `n IN domain t` as sptMem n t (the reviewed predicate rendering of domain membership) and SOME/NONE as some/none. The if-condition needs Decidable (sptMem n t); the untagged Sptree infrastructure supplies instDecidableSptMem, which inspects only whether the lookup returns a value and needs no payload equality, so no added hypothesis appears. HOL inducts on the tree; the port rewrites with the tagged lookup_map and splits on the lookup result. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "lookup_mk_BN",
+  "lean_path": "Flapjack/Misc/Sptree.lean",
+  "lean_name": "sptLookup_sptMkBN_key",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_lookup_mk_BN_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL lookup_mk_BN (sptreeScript.sml:1859-1864) is `lookup i (mk_BN t1 t2) = if i = 0 then NONE else lookup ((i - 1) DIV 2) (if EVEN i then t1 else t2)`. Lean sptLookup_sptMkBN_key {\u03b1} (i : Nat) (t1 t2 : Spt \u03b1) keeps HOL's free-variable order i, t1, t2 and states the same equation with mk_BN read through the tagged sptMkBN (mk_BN_def), lookup through the tagged sptLookup (lookup_def), EVEN i as i % 2 = 0 and DIV 2 as / 2. HOL proves it by cases on both children; the Lean proof is the same case split. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "lookup_fromList_outside",
+  "lean_path": "Flapjack/Misc/Sptree/FromList/Domain.lean",
+  "lean_name": "sptLookupFromList_outside",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_lookup_fromList_outside_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL lookup_fromList_outside (sptreeScript.sml:1950-1954) is `!k. LENGTH args <= k ==> (lookup k (fromList args) = NONE)` with args free. Lean sptLookupFromList_outside {\u03b1} (k : Nat) (args : List \u03b1) (h : args.length <= k) keeps HOL's explicit k first and the free args after it, with LENGTH as List.length, fromList through the reviewed sptFromList rendering and NONE as none. HOL's SIMP_TAC on lookup_fromList plus DECIDE_TAC becomes the in-bounds split of the tagged lookup_fromList rendering, so the proof is three lines against HOL's two. The premise is HOL's own guard, not an added side condition."
  }
 ]

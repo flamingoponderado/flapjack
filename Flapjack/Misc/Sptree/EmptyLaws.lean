@@ -159,4 +159,16 @@ theorem sptSize_eq_zero {α : Type} (x : Spt α) :
         rw [h] at h0
         exact h0
 
+/-- Exact HOL `domain_sing` (`sptreeScript.sml:672-673`): inserting one
+    value into the empty tree gives the singleton domain `{k}`. HOL derives it
+    from `domain_insert` at `LN`; the port uses the membership clause of
+    `sptMem_sptInsert` with `sptMem_ln`. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "domain_sing"]
+theorem sptDomain_sptInsert_ln {α : Type} (k : Nat) (v : α) :
+    sptDomain (sptInsert k v (.ln : Spt α)) = ({k} : Set Nat) := by
+  ext key
+  change sptMem key (sptInsert k v (.ln : Spt α)) ↔ key ∈ ({k} : Set Nat)
+  rw [sptMem_sptInsert]
+  simp
+
 end Flapjack

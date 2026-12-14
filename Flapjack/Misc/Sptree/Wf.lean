@@ -103,8 +103,11 @@ theorem sptWfDelete {α : Type} : ∀ (tree : Spt α) (key : Nat),
       rw [sptDelete]
       repeat' split <;> simp_all [sptWf, wfMkBS]
 
-/-- `isEmpty` of a union (HOL's `isEmpty_union` rewrite, used by `wf_union`;
-Flapjack infrastructure). -/
+/-- Exact HOL `isEmpty_union` (`sptreeScript.sml:241-245`, `[simp]`): a union
+is empty exactly when both operands are, stated as HOL's Bool-valued
+`isEmpty` equality with `&&` for the conjunction (the same rendering as
+`sptWf_ln`). -/
+@[simp, hol "hol4/src/finite_maps/sptreeScript.sml" "isEmpty_union"]
 theorem sptIsEmpty_sptUnion {α : Type} (a b : Spt α) :
     sptIsEmpty (sptUnion a b) = (sptIsEmpty a && sptIsEmpty b) := by
   cases a <;> cases b <;> simp [sptUnion, sptIsEmpty]

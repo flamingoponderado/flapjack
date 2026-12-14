@@ -159,6 +159,13 @@ theorem sptMem_iff_lookup {α : Type} (key : Nat) (tree : Spt α) :
     sptMem key tree ↔ ∃ v, sptLookup key tree = some v :=
   sptDomain_iff_lookup tree key
 
+/-- `sptMem` inspects only whether the lookup returns a value, so membership
+    is decidable without any equality on the payload type. -/
+instance instDecidableSptMem {α : Type} {n : Nat} {t : Spt α} :
+    Decidable (sptMem n t) := by
+  unfold sptMem sptDomain
+  infer_instance
+
 /-- No key is a member of the empty tree. -/
 @[simp] theorem sptMem_ln {α : Type} (key : Nat) :
     ¬ sptMem key (.ln : Spt α) := by
@@ -1082,6 +1089,17 @@ private theorem sptLookup_mkBS {α : Type} (left : Spt α) (v : α) (right : Spt
     sptLookup key (sptMkBS left v right) = sptLookup key (.bs left v right) := by
   cases left <;> cases right <;> by_cases h0 : key = 0 <;>
     by_cases he : key % 2 = 0 <;> simp [sptMkBS, sptLookup, h0, he]
+
+/-- Exact HOL `lookup_mk_BN` (`sptreeScript.sml:1859-1864`): lookup through
+    the collapsing constructor reduces to the parity-directed child lookup.
+    HOL proves it by cases on both children. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "lookup_mk_BN" 1859]
+theorem sptLookup_sptMkBN_key {α : Type} (i : Nat) (t1 t2 : Spt α) :
+    sptLookup i (sptMkBN t1 t2) =
+      if i = 0 then none
+      else sptLookup ((i - 1) / 2) (if i % 2 = 0 then t1 else t2) := by
+  cases t1 <;> cases t2 <;> by_cases h0 : i = 0 <;> by_cases he : i % 2 = 0 <;>
+    simp [sptMkBN, sptLookup, h0, he]
 
 /-- Exact heterogeneous HOL intersection lookup, preserving the left payload
 only when both trees contain the key. No well-formedness premise is needed. -/

@@ -102,6 +102,17 @@ theorem sptLookupFromList {α : Type} (key : Nat) (values : List α) :
   rw [sptLookupFromList_getElem?]
   split <;> simp_all
 
+/-- Exact HOL `lookup_fromList_outside` (`sptreeScript.sml:1950-1954`): keys
+    at or beyond the input length are absent. HOL's `SIMP_TAC` on
+    `lookup_fromList` plus `DECIDE_TAC` becomes the in-bounds split of the
+    already-tagged `lookup_fromList` rendering. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "lookup_fromList_outside"]
+theorem sptLookupFromList_outside {α : Type} (k : Nat) (args : List α)
+    (h : args.length ≤ k) : sptLookup k (sptFromList args) = none := by
+  rw [sptLookupFromList]
+  have hk : ¬ k < args.length := by omega
+  simp [hk]
+
 /-- Original `LIST_REL_lookup_fromList`: every index below the input length
 looks up its own input value in the sequential sparse tree. -/
 @[hol "cakeml/misc/miscScript.sml" "LIST_REL_lookup_fromList"]
