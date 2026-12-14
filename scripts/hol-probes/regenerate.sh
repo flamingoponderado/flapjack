@@ -11705,6 +11705,7 @@ run_probe lexer_impl_typed_probeScript.sml lexer_impl_typed_probe.out \
   num_from_hex_string_alt_def_typed \
   lex_until_toplevel_semicolon_tokens_def_typed \
   lex_impl_all_tokens_def_typed \
+  lex_aux_def_typed lex_until_toplevel_semicolon_def_typed \
   "$cake_dir/compiler/parsing/lexer_implScript.sml" \
   "$cake_dir/compiler/parsing"
 

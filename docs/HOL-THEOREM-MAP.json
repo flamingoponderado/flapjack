@@ -194383,5 +194383,21 @@
   "hol_name": "lex_impl_all_tokens_def",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with lex_impl_all_tokens_def_typed (scripts/hol-probes/lexer_impl_typed_probe.out): HOL `\\u2200(input :(token # \\u03b1) list). lex_impl_all_tokens input = case lex_until_toplevel_semicolon_tokens input of NONE => ([] :(token # \\u03b1) list list) | SOME (t,input') => t::lex_impl_all_tokens input'`. Lean lexImplAllTokens matches on `lexUntilToplevelSemicolonTokens input`, returning `[]` on `none` and `chunk :: lexImplAllTokens rest` on `some (chunk, rest)`, i.e. the same `case` with HOL's `NONE`/`SOME` rendered as `none`/`some`. The termination measure is the same as HOL's `WF_REL_TAC (measure LENGTH)`: `termination_by input.length`, discharged by the private helper `lexAuxTokens_length`, the counterpart of HOL's `[local]` `lex_aux_tokens_LESS`. The same `Locs`-for-\\u03b1 carrier note applies as for lexAuxTokens. No hypothesis is added."
+ },
+ {
+  "lean_path": "Flapjack/CakeParser/LexerHOL.lean",
+  "lean_name": "lexAux",
+  "hol_path": "cakeml/compiler/parsing/lexer_implScript.sml",
+  "hol_name": "lex_aux_def",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with lex_aux_def_typed (scripts/hol-probes/lexer_impl_typed_probe.out). HOL: `lex_aux acc d input loc = case next_token input loc of NONE => NONE | SOME (token, Locs loc' loc'', rest) => let new_acc = (token, Locs loc' loc'') :: acc; newloc = next_loc 1 loc'' in if token = SemicolonT /\\ d = 0 then SOME (REVERSE new_acc, newloc, rest) else <LetT/StructT/SigT/LparT -> +1; EndT/RparT -> -1; else d>`. Lean lexAux takes the same four arguments in the same order and matches on nextTokenHOL input loc; the `some` branch rebuilds `(tok, .locs l1 l2)` from the span, uses `nextLoc 1 l2` for newloc, returns `(acc.reverse, newloc, rest)` at a depth-zero semicolon, and otherwise recurses on the constructor match `.letT | .structT | .sigT | .lparT => depth + 1`, `.endT | .rparT => depth - 1`, `_ => depth` \u2014 the same seven-way if-chain collapsed into three constructor groups with identical results, including HOL's truncated natural subtraction for `d - 1`. Termination is the same measure: HOL's `WF_REL_TAC (measure (LENGTH o FST o SND o SND))` is Lean's `termination_by input.length`, discharged by nextTokenHOL_less, the reviewed counterpart of `next_token_LESS`. No hypothesis is added and no carrier differs (token # locs stays Token x Locs)."
+ },
+ {
+  "lean_path": "Flapjack/CakeParser/LexerHOL.lean",
+  "lean_name": "lexUntilToplevelSemicolon",
+  "hol_path": "cakeml/compiler/parsing/lexer_implScript.sml",
+  "hol_name": "lex_until_toplevel_semicolon_def",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with lex_until_toplevel_semicolon_def_typed (scripts/hol-probes/lexer_impl_typed_probe.out): HOL `\\u2200(input :string). lex_until_toplevel_semicolon input = lex_aux ([] :(token # locs) list) (0 :num) input`. Lean lexUntilToplevelSemicolon is the same point-free equation over the same curried type `List HolChar -> Locn -> Option (...)`: the body is literally `lexAux [] 0 input`, with the empty accumulator and depth zero in HOL's argument order. No hypothesis is added and no carrier differs."
  }
 ]

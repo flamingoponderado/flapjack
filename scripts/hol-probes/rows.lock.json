@@ -978,7 +978,7 @@
     {"bytes": 2984, "out": "lexer_fun_source_probe.out", "rows": 6, "sha256": "43765929158c6913feaf8b0500114515233e2003ab4c79fc02da004bc793078b"},
     {"bytes": 11880, "out": "lexer_fun_typed_probe.out", "rows": 30, "sha256": "1cd3010501dd23cd879886bf7fc6ebf3f5f732a559293ca9469f6f48fb7bf336"},
     {"bytes": 747, "out": "lexer_impl_tokens_probe.out", "rows": 1, "sha256": "8eadff1d5cc3d9ed2d35d7abfe0aea88cc7fb92d65456b88e33a9130d996fbc7"},
-    {"bytes": 711, "out": "lexer_impl_typed_probe.out", "rows": 5, "sha256": "5bb793fd8e562141826986ed629a9c9bcfdb769d54b4d0b425f7e87c6bae58a4"},
+    {"bytes": 1781, "out": "lexer_impl_typed_probe.out", "rows": 7, "sha256": "0fbf3125e4d4289ba59cbfe071ca90fb7b1b3f1a0f4a97801cf647f6bc224bb8"},
     {"bytes": 1312, "out": "linear_scan_generic_types_probe.out", "rows": 11, "sha256": "15f482c1fa9a9ffb0d84b1784bb4eaeb1b6a3c99c8c0c525c4b92550ee272f1d"},
     {"bytes": 7322, "out": "linear_scan_monad_probe.out", "rows": 34, "sha256": "3a112a38123c86a48e7ac2e51e76ef815dac456a0a71a90d05fc0e98741a9dba"},
     {"bytes": 88561, "out": "linear_scan_proof_typed_probe.out", "rows": 203, "sha256": "db83b9d4d00789a19344bef838c469f291a209e964ce174492da36737109ea80"},

@@ -1070,6 +1070,38 @@ decreasing_by
 noncomputable def lexerFunHOL (input : List HolChar) : List (Token × Locs) :=
   lexerFunAux input initLoc
 
+/-- HOL `lex_aux_def` (`lexer_implScript.sml:326`): collect tokens up to the
+    first semicolon at nesting depth zero, tracking `let`/`struct`/`sig`/`(` as
+    openers and `end`/`)` as closers.  Termination is by input length, using
+    `next_token_LESS` as in HOL's `WF_REL_TAC (measure (LENGTH o FST o SND o SND))`. -/
+@[hol "cakeml/compiler/parsing/lexer_implScript.sml" "lex_aux_def"]
+noncomputable def lexAux (acc : List (Token × Locs)) (depth : Nat)
+    (input : List HolChar) (loc : Locn) :
+    Option (List (Token × Locs) × Locn × List HolChar) :=
+  match _htok : nextTokenHOL input loc with
+  | none => none
+  | some (tok, .locs l1 l2, rest) =>
+      let acc := (tok, .locs l1 l2) :: acc
+      let newloc := nextLoc 1 l2
+      if tok == .semicolonT && depth == 0 then
+        some (acc.reverse, newloc, rest)
+      else
+        let depth := match tok with
+          | .letT | .structT | .sigT | .lparT => depth + 1
+          | .endT | .rparT => depth - 1
+          | _ => depth
+        lexAux acc depth rest newloc
+termination_by input.length
+decreasing_by
+  exact nextTokenHOL_less _ _ _ _ _ _htok
+
+/-- HOL `lex_until_toplevel_semicolon_def` (`lexer_implScript.sml:349`): start
+    `lex_aux` with an empty accumulator at depth zero. -/
+@[hol "cakeml/compiler/parsing/lexer_implScript.sml" "lex_until_toplevel_semicolon_def"]
+noncomputable def lexUntilToplevelSemicolon (input : List HolChar) :
+    Locn → Option (List (Token × Locs) × Locn × List HolChar) :=
+  lexAux [] 0 input
+
 /-- HOL `toplevel_semi_dex_def` (`lexer_funScript.sml:540`): the index just past
     the first top-level semicolon, tracking the `let`/`struct`/`sig`/`(` nesting
     in `d` and the position in `i`. -/
