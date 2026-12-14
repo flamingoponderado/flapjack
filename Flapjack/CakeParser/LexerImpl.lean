@@ -166,6 +166,48 @@ private theorem lexAuxTokens_thm_1 :
       · rw [if_neg hsemi] at h1 h2
         exact ih ((tok, .locs l1 l2) :: acc) (lexDepthAfter tok d) res1 res2 h1 h2
 
+/-- Original `lex_aux_tokens_thm[local]` (`lexer_implScript.sml:578`): the
+    curried form of `lex_aux_tokens_thm_1` HOL derives with
+    `SIMP_RULE std_ss []`. -/
+private theorem lexAuxTokens_thm (input : List HolChar) (l : Locn)
+    (acc : List (Token × Locs)) (d : Nat)
+    (res2 : Option (List (Token × Locs) × Locn × List HolChar)) :
+    lexAux acc d input l = res2 →
+    (match res2 with
+     | none => lexAuxTokens acc d (lexerFunAux input l) = none
+     | some (ts, l', rest) =>
+         lexAuxTokens acc d (lexerFunAux input l) = some (ts, lexerFunAux rest l')) := by
+  intro h2
+  exact lexAuxTokens_thm_1 input l acc d _ res2 rfl h2
+
+/-- Original `lex_impl_all_tokens_thm[local]` (`lexer_implScript.sml:580`):
+    grouping the functional lexer's token stream chunk by chunk agrees with
+    grouping the character stream. -/
+private theorem lexImplAll_tokens_thm (input : List HolChar) (l : Locn) :
+    lexImplAll input l = lexImplAllTokens (lexerFunAux input l) := by
+  induction input, l using lexImplAll.induct with
+  | case1 input loc htok =>
+      have htok' : lexAux [] 0 input loc = none := htok
+      have ht : lexAuxTokens [] 0 (lexerFunAux input loc) = none :=
+        lexAuxTokens_thm input loc [] 0 none htok'
+      rw [lexImplAll]
+      rw [htok]
+      simp only []
+      rw [lexImplAllTokens]
+      rw [lexUntilToplevelSemicolonTokens, ht]
+  | case2 input loc ts loc' rest =>
+      rename_i htok ih
+      have htok' : lexAux [] 0 input loc = some (ts, loc', rest) := htok
+      have ht : lexAuxTokens [] 0 (lexerFunAux input loc) = some (ts, lexerFunAux rest loc') :=
+        lexAuxTokens_thm input loc [] 0 (some (ts, loc', rest)) htok'
+      rw [lexImplAll]
+      rw [htok]
+      simp only []
+      rw [lexImplAllTokens]
+      rw [lexUntilToplevelSemicolonTokens, ht]
+      simp only []
+      rw [ih]
+
 /-- Original `unhex_alt_def`: hexadecimal-digit decode with a zero fallback. -/
 @[hol "cakeml/compiler/parsing/lexer_implScript.sml" "unhex_alt_def"]
 def unhexAlt (c : HolChar) : Nat :=
