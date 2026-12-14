@@ -2646,6 +2646,8 @@ run_probe crep_lang_mem_size_typed_probeScript.sml crep_lang_mem_size_typed_prob
   MEM_IMP_exp_size_typed "$cake_dir/pancake/crepLangScript.sml" "$cake_dir/pancake"
 run_probe loop_lang_mem_size_typed_probeScript.sml loop_lang_mem_size_typed_probe.out \
   MEM_IMP_exp_size_typed "$cake_dir/pancake/loopLangScript.sml" "$cake_dir/pancake"
+run_probe news_query_typed_probeScript.sml news_query_typed_probe.out \
+  query_news_def_typed "$cake_dir/pancake/newsScript.sml" "$cake_dir/pancake"
 run_probe dup_exn_eids_probeScript.sml dup_exn_eids_probe.out \
   dup_eids_lookup mixed_eids_lookup_a mixed_eids_lookup_e dup_compile done \
   "$cake_dir/pancake/pan_to_crepScript.sml"

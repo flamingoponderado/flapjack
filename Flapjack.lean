@@ -4652,6 +4652,7 @@ import Flapjack.Pancake.LoopToWord.Proofs.NoFP
 import Flapjack.Test.LoopToWordProductionRouteParity
 import Flapjack.Pancake.LoopLang.AssignedVars
 import Flapjack.Pancake.LoopLang.ExpSize
+import Flapjack.Pancake.News
 import Flapjack.Pancake.Semantics.LoopProps.AssignedVars
 import Flapjack.Test.LoopExactAssignedVarsParity
 import Flapjack.Test.LoopLangGeneratedSizeParity
