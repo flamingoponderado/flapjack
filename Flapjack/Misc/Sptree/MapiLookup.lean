@@ -61,4 +61,14 @@ theorem sptLookupMapi {α β : Type} (f : Nat → α → β) (tree : Spt α) (ke
   rw [sptMapi, sptLookupMapi0]
   simp [sptAcc_eq, lrNext]
 
+/-- Exact HOL `domain_mapi` (`sptreeScript.sml:1773-1776`, `[simp]`): the
+    indexed map preserves the domain. HOL derives it from `domain_lookup`,
+    `EXTENSION` and `lookup_mapi`; the port does the same at the predicate
+    level. -/
+@[simp, hol "hol4/src/finite_maps/sptreeScript.sml" "domain_mapi"]
+theorem sptDomain_sptMapi {α β : Type} (f : Nat → α → β) (tree : Spt α) :
+    sptDomain (sptMapi f tree) = sptDomain tree := by
+  funext key
+  simp only [sptDomain, sptLookupMapi, Option.isSome_map]
+
 end Flapjack

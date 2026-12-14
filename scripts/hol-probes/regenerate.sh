@@ -14155,5 +14155,7 @@ run_probe sptree_laws_typed_probeScript.sml sptree_laws_typed_probe.out \
   sptree_size_zero_empty_typed sptree_size_map_typed sptree_size_mapi_typed \
   sptree_map_map_o_typed sptree_map_map_K_typed sptree_domain_sing_typed \
   sptree_isEmpty_union_typed sptree_lookup_map_K_typed sptree_lookup_mk_BN_typed \
-  sptree_lookup_fromList_outside_typed \
+  sptree_lookup_fromList_outside_typed sptree_lookup_insert1_typed \
+  sptree_lookup_insert_typed sptree_domain_mapi_typed sptree_size_fromList_typed \
+  sptree_wf_fromList_typed \
   "$hol_dir/src/finite_maps/sptreeScript.sml" "$cake_dir/compiler/backend"

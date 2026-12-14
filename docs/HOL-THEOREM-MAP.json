@@ -195019,5 +195019,45 @@
   "lean_name": "sptLookupFromList_outside",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against sptree_lookup_fromList_outside_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL lookup_fromList_outside (sptreeScript.sml:1950-1954) is `!k. LENGTH args <= k ==> (lookup k (fromList args) = NONE)` with args free. Lean sptLookupFromList_outside {\u03b1} (k : Nat) (args : List \u03b1) (h : args.length <= k) keeps HOL's explicit k first and the free args after it, with LENGTH as List.length, fromList through the reviewed sptFromList rendering and NONE as none. HOL's SIMP_TAC on lookup_fromList plus DECIDE_TAC becomes the in-bounds split of the tagged lookup_fromList rendering, so the proof is three lines against HOL's two. The premise is HOL's own guard, not an added side condition."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "lookup_insert1",
+  "lean_path": "Flapjack/Misc/Sptree.lean",
+  "lean_name": "sptLookup_sptInsert_same",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_lookup_insert1_typed (scripts/hol-probes/sptree_laws_typed_probe.out, printed from the real sptreeTheory): HOL lookup_insert1 (sptreeScript.sml:161-165, [simp]) is `!k a t. lookup k (insert k a t) = SOME a`. Lean sptLookup_sptInsert_same {\u03b1} states the same equation with HOL's binder order k, a, t, lookup through the tagged sptLookup and insert through the tagged sptInsert. It already existed untagged in Sptree.lean (the strong-induction proof of the same-key case) and is now tagged. HOL also marks it [simp]; the port deliberately does not, because registering it turns the explicit sptLookup_sptInsert arguments in fourteen existing proof files into unused-simp-argument warnings. That is an attribute difference only - the statement is unchanged. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "lookup_insert",
+  "lean_path": "Flapjack/Pancake/Semantics/LoopProps/EvalExact.lean",
+  "lean_name": "sptLookup_sptInsert",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_lookup_insert_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL lookup_insert (sptreeScript.sml:194-197) is `!k2 v t k1. lookup k1 (insert k2 v t) = if k1 = k2 then SOME v else lookup k1 t`. Lean sptLookup_sptInsert {\u03b1} (k2 : Nat) (v : \u03b1) (t : Spt \u03b1) (k1 : Nat) keeps HOL's explicit quantifier order and states the same equation over the tagged sptLookup/sptInsert. The Pancake loop proofs already carried this fact untagged in the binder order (k2, k, v, t); that proof is kept as the private infrastructure theorem sptLookup_sptInsert_aux and the tagged theorem is its one-line restatement in HOL's order, so no proof is duplicated and the seven existing `rw [sptLookup_sptInsert]` uses keep resolving. HOL's custom `insert_ind` induction is replaced by the module's strong induction on the key, well inside the 2x budget. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "domain_mapi",
+  "lean_path": "Flapjack/Misc/Sptree/MapiLookup.lean",
+  "lean_name": "sptDomain_sptMapi",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_domain_mapi_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL domain_mapi (sptreeScript.sml:1773-1776, [simp]) is `domain (mapi f x) = domain x`. Lean sptDomain_sptMapi {\u03b1 \u03b2} (f : Nat -> \u03b1 -> \u03b2) (tree : Spt \u03b1) states the same domain preservation with HOL's free-variable order f, x, mapi read through the reviewed sptMapi rendering and HOL's set-valued domain read through the predicate-valued sptDomain; registered [simp] as in HOL. HOL derives it from domain_lookup, EXTENSION and lookup_mapi; the port does the same through the tagged lookup_mapi rendering and Option.isSome_map. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "size_fromList",
+  "lean_path": "Flapjack/Misc/Sptree/FromList/Laws.lean",
+  "lean_name": "sptSizeFromList",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_size_fromList_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL size_fromList (sptreeScript.sml:2794-2798, [simp]) is `size (fromList ls) = LENGTH ls`. Lean sptSizeFromList {\u03b1} (values : List \u03b1) states the same equation with fromList read through the reviewed sptFromList rendering, size through sptSize and LENGTH through List.length; registered [simp] as in HOL. HOL derives it in one line from size_domain and domain_fromList; size_domain (CARD of the domain) is still unported, so the port inducts on the list using the tagged size_insert plus domain_fromList (the appended key is outside the current domain), about six lines, inside the 2x budget. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "wf_fromList",
+  "lean_path": "Flapjack/Misc/Sptree/FromList/Laws.lean",
+  "lean_name": "sptWfFromList",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_wf_fromList_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL wf_fromList (sptreeScript.sml:2125-2136, [simp]) is the Bool theorem `wf (fromList ls)`. Lean sptWfFromList {\u03b1} (values : List \u03b1) states `sptWf (sptFromList values) = true`, the same Bool fact over the reviewed sptFromList rendering (HOL's Bool-valued wf rendered as its `= true` proposition, as in wf_LN); registered [simp] as in HOL. HOL runs FOLDL_CONG_invariant with wf_insert; the port proves the same fold invariant over the starting index and tree by list induction, using the tagged wf_insert. No hypothesis is added."
  }
 ]

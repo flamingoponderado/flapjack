@@ -40,7 +40,9 @@ theorem sptDomain_def {α : Type} :
     simpa [sptMem, eq_comm, or_assoc] using
       sptMem_bs left value right key
 
-private theorem fromListFoldIndex {α : Type} (values : List α) (start : Nat) (tree : Spt α) :
+/-- Flapjack infrastructure: the sequential construction's index after a fold
+    is the starting index plus the number of inserted values. -/
+theorem fromListFoldIndex {α : Type} (values : List α) (start : Nat) (tree : Spt α) :
     (values.foldl (fun (acc : Nat × Spt α) value => (acc.1 + 1, sptInsert acc.1 value acc.2))
       (start, tree)).1 = start + values.length := by
   induction values generalizing start tree with

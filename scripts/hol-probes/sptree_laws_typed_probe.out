@@ -14,3 +14,8 @@ sptree_isEmpty_union_typed=isEmpty (union (m1 :α num_map) (m2 :α num_map)) ⇔
 sptree_lookup_map_K_typed=∀(t :α num_map) (n :num). lookup n (map (K (x :β) :α -> β) t) = if n ∈ domain t then SOME x else (NONE :β option)
 sptree_lookup_mk_BN_typed=lookup (i :num) (mk_BN (t1 :α num_map) (t2 :α num_map)) = if i = (0 :num) then (NONE :α option) else lookup ((i − (1 :num)) DIV (2 :num)) (if EVEN i then t1 else t2)
 sptree_lookup_fromList_outside_typed=∀(k :num). LENGTH (args :α list) ≤ k ⇒ lookup k (fromList args) = (NONE :α option)
+sptree_lookup_insert1_typed=∀(k :num) (a :α) (t :α num_map). lookup k (insert k a t) = SOME a
+sptree_lookup_insert_typed=∀(k2 :num) (v :α) (t :α num_map) (k1 :num). lookup k1 (insert k2 v t) = if k1 = k2 then SOME v else lookup k1 t
+sptree_domain_mapi_typed=domain (mapi (f :num -> β -> α) (x :β num_map)) = domain x
+sptree_size_fromList_typed=size (fromList (ls :α list)) = LENGTH ls
+sptree_wf_fromList_typed=wf (fromList (ls :α list))

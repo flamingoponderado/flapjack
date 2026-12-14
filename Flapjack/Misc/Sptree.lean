@@ -258,8 +258,11 @@ It reuses the `sptMem` rendering of `domain`/`IN`. -/
 def sptSubspt {α : Type} (sp1 sp2 : Spt α) : Prop :=
   ∀ k, sptMem k sp1 → sptMem k sp2 ∧ sptLookup k sp2 = sptLookup k sp1
 
-/-- Same-key lookup after insertion, proved by strong induction on the HOL
-binary-tree key recursion. -/
+/-- Exact HOL `lookup_insert1` (`sptreeScript.sml:161-165`, `[simp]` in HOL):
+    looking up the inserted key returns the inserted value. The port leaves the
+    Lean simp set unchanged, because registering it makes the explicit
+    `sptLookup_sptInsert` arguments in existing proofs redundant. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "lookup_insert1"]
 theorem sptLookup_sptInsert_same {α : Type} :
     ∀ (key : Nat) (value : α) (tree : Spt α),
       sptLookup key (sptInsert key value tree) = some value := by
