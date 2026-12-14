@@ -19,12 +19,11 @@ registered for it.
 
 HOL's total `EL` (and therefore `sub`) returns an unspecified value out of
 range, so every declaration here takes a `Nonempty` instance on the element
-type. Only `sub` and `EL_toList` carry `total_function_inhabitants`: the
-qualifier requires the tagged declaration's own source to name a reviewed
-total-function rendering, and the remaining declarations reach `holEl` only
-through `sub`/`toListAux`, which the reference checker does not accept. They
-stay untagged pending a reviewed widening of that list (recorded as Q44 in
-`/tmp/flapjack-codewhale-questions.md`); their statements and proofs are
+type. `sub` and `EL_toList` name `holEl` directly; every other declaration
+records the reviewed transitive rendering instead: `toListAux` inherits from
+`sub`, `toList` from `toListAux`, and the remaining ones from `toList` or
+`sub`, exactly as the `dref`/`mlmap delete` family does. Those rows carry
+`"inherited_from"` in the manifest, and their statements and proofs are
 otherwise HOL's.
 -/
 
@@ -63,9 +62,10 @@ def tabulate {α : Type} (n : Nat) (f : Nat → α) : HolVector α :=
 
 /-- Original `toList_aux_def` (`mlvectorScript.sml:30`): collect the elements
     from index `n` upwards. HOL's termination measure `length vec - n` is the
-    Lean `termination_by` below.
-
-    Untagged: its body calls `sub`, not a reviewed rendering directly. -/
+    Lean `termination_by` below. The instance renders HOL's total `EL` through
+    the tagged `sub` (`inherited_from`). -/
+@[hol "cakeml/basis/pure/mlvectorScript.sml" "toList_aux_def"
+  (total_function_inhabitants := [α])]
 noncomputable def toListAux {α : Type} [Nonempty α] : HolVector α → Nat → List α
   | vec, n => if length vec ≤ n then [] else sub vec n :: toListAux vec (n + 1)
 termination_by vec n => length vec - n
@@ -74,15 +74,17 @@ decreasing_by
   omega
 
 /-- Original `toList_def` (`mlvectorScript.sml:36`): the elements in order.
-
-    Untagged: its body calls `toListAux`, not a reviewed rendering directly. -/
+    The instance inherits from `toListAux` (`inherited_from`). -/
+@[hol "cakeml/basis/pure/mlvectorScript.sml" "toList_def"
+  (total_function_inhabitants := [α])]
 noncomputable def toList {α : Type} [Nonempty α] (vec : HolVector α) : List α :=
   toListAux vec 0
 
 /-- Original `toList_aux_thm` (`mlvectorScript.sml:38`, `[local]`): the helper
-    is `DROP n` on the wrapped list.
-
-    Untagged: its statement names no reviewed rendering. -/
+    is `DROP n` on the wrapped list. The instance inherits from `toListAux`
+    (`inherited_from`). -/
+@[hol "cakeml/basis/pure/mlvectorScript.sml" "toList_aux_thm"
+  (total_function_inhabitants := [α])]
 theorem toListAux_thm {α : Type} [Nonempty α] (vec : HolVector α) (n : Nat) :
     toListAux vec n = match vec with
       | .Vector vs => vs.drop n := by
@@ -111,9 +113,9 @@ theorem toListAux_thm {α : Type} [Nonempty α] (vec : HolVector α) (n : Nat) :
     exact key (vs.length - n) n rfl
 
 /-- Original `toList_thm` (`mlvectorScript.sml:49`): unwrapping recovers the
-    original list.
-
-    Untagged: its statement names no reviewed rendering. -/
+    original list. The instance inherits from `toList` (`inherited_from`). -/
+@[hol "cakeml/basis/pure/mlvectorScript.sml" "toList_thm"
+  (total_function_inhabitants := [α])]
 theorem toList_thm {α : Type} [Nonempty α] (ls : List α) :
     toList (HolVector.Vector ls) = ls := by
   simp only [toList]
@@ -121,9 +123,10 @@ theorem toList_thm {α : Type} [Nonempty α] (ls : List α) :
   simp
 
 /-- Original `length_toList` (`mlvectorScript.sml:60`): the element list has
-    the vector's length.
-
-    Untagged: its statement names no reviewed rendering. -/
+    the vector's length. The instance inherits from `toList`
+    (`inherited_from`). -/
+@[hol "cakeml/basis/pure/mlvectorScript.sml" "length_toList"
+  (total_function_inhabitants := [α])]
 theorem length_toList {α : Type} [Nonempty α] (vec : HolVector α) :
     (toList vec).length = length vec := by
   cases vec with
@@ -131,9 +134,9 @@ theorem length_toList {α : Type} [Nonempty α] (vec : HolVector α) :
     simp only [toList, toListAux_thm, length, List.drop_zero]
 
 /-- Original `toList_11` (`mlvectorScript.sml:65`): the element list determines
-    the vector.
-
-    Untagged: its statement names no reviewed rendering. -/
+    the vector. The instance inherits from `toList` (`inherited_from`). -/
+@[hol "cakeml/basis/pure/mlvectorScript.sml" "toList_11"
+  (total_function_inhabitants := [α])]
 theorem toList_inj {α : Type} [Nonempty α] (l l' : HolVector α) :
     toList l = toList l' ↔ l = l' := by
   cases l with
@@ -156,9 +159,10 @@ theorem elToList {α : Type} [Nonempty α] (l : HolVector α) (n : Nat) :
     simp only [toList, toListAux_thm, List.drop_zero, sub]
 
 /-- Original `toList_fromList` (`mlvectorScript.sml:77`): `toList` and
-    `fromList` are mutually inverse.
-
-    Untagged: its statement names no reviewed rendering. -/
+    `fromList` are mutually inverse. Both instances inherit from `toList`
+    (`inherited_from`). -/
+@[hol "cakeml/basis/pure/mlvectorScript.sml" "toList_fromList"
+  (total_function_inhabitants := [α, β])]
 theorem toList_fromList {α β : Type} [Nonempty α] [Nonempty β] (l : List α)
     (v : HolVector β) : toList (fromList l) = l ∧ fromList (toList v) = v := by
   constructor
@@ -171,9 +175,10 @@ theorem toList_fromList {α β : Type} [Nonempty α] [Nonempty β] (l : List α)
       simp
 
 /-- Original `update_def` (`mlvectorScript.sml:82`): replace one element. HOL's
-    `LUPDATE` is `List.set`.
-
-    Untagged: its body calls `toList`, not a reviewed rendering directly. -/
+    `LUPDATE` is `List.set`. The instance inherits from `toList`
+    (`inherited_from`). -/
+@[hol "cakeml/basis/pure/mlvectorScript.sml" "update_def"
+  (total_function_inhabitants := [α])]
 noncomputable def update {α : Type} [Nonempty α] (vec : HolVector α) (i : Nat) (x : α) :
     HolVector α :=
   .Vector ((toList vec).set i x)
@@ -192,9 +197,10 @@ private theorem set_eq_self_of_length_le {α : Type} (vs : List α) (i : Nat) (x
       rw [ih k (by omega)]
 
 /-- Original `update_thm` (`mlvectorScript.sml:88`): indexing the updated vector
-    gives the new element in range and the old one otherwise.
-
-    Untagged: its statement names no reviewed rendering. -/
+    gives the new element in range and the old one otherwise. The instance
+    inherits from `sub` (`inherited_from`). -/
+@[hol "cakeml/basis/pure/mlvectorScript.sml" "update_thm"
+  (total_function_inhabitants := [α])]
 theorem update_thm {α : Type} [Nonempty α] (vec : HolVector α) (i : Nat) (x : α) :
     sub (update vec i x) i = if i < length vec then x else sub vec i := by
   cases vec with
@@ -212,24 +218,26 @@ theorem update_thm {α : Type} [Nonempty α] (vec : HolVector α) (i : Nat) (x :
       rw [set_eq_self_of_length_le vs i x (by omega)]
 
 /-- Original `concat_def` (`mlvectorScript.sml:97`): concatenate the elements of
-    a list of vectors. HOL's `FLAT` is `List.flatten`.
-
-    Untagged: its body calls `toList`, not a reviewed rendering directly. -/
+    a list of vectors. HOL's `FLAT` is `List.flatten`. The instance inherits
+    from `toList` (`inherited_from`). -/
+@[hol "cakeml/basis/pure/mlvectorScript.sml" "concat_def"
+  (total_function_inhabitants := [α])]
 noncomputable def concat {α : Type} [Nonempty α] (l : List (HolVector α)) : HolVector α :=
   .Vector ((l.map toList).flatten)
 
 /-- Original `map_def` (`mlvectorScript.sml:101`): map a function over the
-    elements.
-
-    Untagged: its body calls `toList`, not a reviewed rendering directly. -/
+    elements. The instance inherits from `toList` (`inherited_from`). -/
+@[hol "cakeml/basis/pure/mlvectorScript.sml" "map_def"
+  (total_function_inhabitants := [β])]
 noncomputable def map {α β : Type} [Nonempty β] (vec : HolVector β) (f : β → α) :
     HolVector α :=
   .Vector ((toList vec).map f)
 
 /-- Original `mapi_def` (`mlvectorScript.sml:105`): map an indexed function over
-    the elements. HOL's `MAPi` is the reviewed `holMapi`.
-
-    Untagged: its body calls `toList`, not a reviewed rendering directly. -/
+    the elements. HOL's `MAPi` is the reviewed `holMapi`. The instance inherits
+    from `toList` (`inherited_from`). -/
+@[hol "cakeml/basis/pure/mlvectorScript.sml" "mapi_def"
+  (total_function_inhabitants := [β])]
 noncomputable def mapi {α β : Type} [Nonempty β] (vec : HolVector β)
     (f : Nat → β → α) : HolVector α :=
   .Vector (Flapjack.Basis.Pure.MlList.holMapi f (toList vec))

@@ -193032,5 +193032,162 @@
   "lean_name": "compare",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with compare_def_typed (`\u2200(f :\u03b1 -> \u03b2 -> ordering) (x :\u03b1 option) (y :\u03b2 option). compare f x y = ...` with `NONE` ordered first): the Lean definition keeps the two independent option types, the same nested case order and `Ordering.eq/lt/gt` for `EQUAL/LESS/GREATER`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlvectorScript.sml",
+  "hol_name": "toList_aux_def",
+  "lean_path": "Flapjack/Basis/Pure/MlVector.lean",
+  "lean_name": "toListAux",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": [
+   "\u03b1"
+  ],
+  "inherited_from": "sub",
+  "reviewer": "Source comparison with toList_aux_def_typed: the recursive clause `if length vec <= n then [] else sub vec n :: toList_aux vec (n+1)` is transcribed literally, with HOL's termination measure `length vec - n` as the Lean `termination_by`. The `[Nonempty]` instance renders HOL's total `EL` (reviewed `holEl`) transitively through `inherited_from`: the producer `sub` is a tagged `total_function_inhabitants` declaration whose own source uses `holEl`, and its identifier occurs in this declaration's own signature/body as the rule requires. the carrier is `HolVector`, the faithful one-constructor rendering of HOL's `Datatype: vector = Vector ('a list)` (untagged: the probe tree does not build `regexp_compilerTheory`)."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlvectorScript.sml",
+  "hol_name": "toList_def",
+  "lean_path": "Flapjack/Basis/Pure/MlVector.lean",
+  "lean_name": "toList",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": [
+   "\u03b1"
+  ],
+  "inherited_from": "toListAux",
+  "reviewer": "Source comparison with toList_def_typed: `toList vec = toList_aux vec 0` is applied to the ported helper at index 0. The `[Nonempty]` instance renders HOL's total `EL` (reviewed `holEl`) transitively through `inherited_from`: the producer `toListAux` is a tagged `total_function_inhabitants` declaration whose own source uses `sub` (and so `holEl`), and its identifier occurs in this declaration's own signature/body as the rule requires. the carrier is `HolVector`, the faithful one-constructor rendering of HOL's `Datatype: vector = Vector ('a list)` (untagged: the probe tree does not build `regexp_compilerTheory`)."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlvectorScript.sml",
+  "hol_name": "toList_aux_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlVector.lean",
+  "lean_name": "toListAux_thm",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": [
+   "\u03b1"
+  ],
+  "inherited_from": "toListAux",
+  "reviewer": "Source comparison with the literal replay toList_aux_thm_typed (`toList_aux vec n = case vec of Vector vs => DROP n vs`; the HOL theorem is `[local]`, hence the replay): the Lean statement has the same shape and binder order. The `[Nonempty]` instance renders HOL's total `EL` (reviewed `holEl`) transitively through `inherited_from`: the producer `toListAux` is a tagged `total_function_inhabitants` declaration whose own source uses `sub` (and so `holEl`), and its identifier occurs in this declaration's own signature/body as the rule requires. the carrier is `HolVector`, the faithful one-constructor rendering of HOL's `Datatype: vector = Vector ('a list)` (untagged: the probe tree does not build `regexp_compilerTheory`)."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlvectorScript.sml",
+  "hol_name": "toList_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlVector.lean",
+  "lean_name": "toList_thm",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": [
+   "\u03b1"
+  ],
+  "inherited_from": "toList",
+  "reviewer": "Source comparison with toList_thm_typed (`toList (Vector ls) = ls`): the Lean statement is the same equation. The `[Nonempty]` instance renders HOL's total `EL` (reviewed `holEl`) transitively through `inherited_from`: the producer `toList` is a tagged `total_function_inhabitants` declaration whose own source uses `toListAux` (and so `holEl`), and its identifier occurs in this declaration's own signature/body as the rule requires. the carrier is `HolVector`, the faithful one-constructor rendering of HOL's `Datatype: vector = Vector ('a list)` (untagged: the probe tree does not build `regexp_compilerTheory`)."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlvectorScript.sml",
+  "hol_name": "length_toList",
+  "lean_path": "Flapjack/Basis/Pure/MlVector.lean",
+  "lean_name": "length_toList",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": [
+   "\u03b1"
+  ],
+  "inherited_from": "toList",
+  "reviewer": "Source comparison with length_toList_typed (`LENGTH (toList vec) = length vec`, free `vec`): Lean keeps the free variable as the single binder and states the same equation. The `[Nonempty]` instance renders HOL's total `EL` (reviewed `holEl`) transitively through `inherited_from`: the producer `toList` is a tagged `total_function_inhabitants` declaration whose own source uses `toListAux` (and so `holEl`), and its identifier occurs in this declaration's own signature/body as the rule requires. the carrier is `HolVector`, the faithful one-constructor rendering of HOL's `Datatype: vector = Vector ('a list)` (untagged: the probe tree does not build `regexp_compilerTheory`)."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlvectorScript.sml",
+  "hol_name": "toList_11",
+  "lean_path": "Flapjack/Basis/Pure/MlVector.lean",
+  "lean_name": "toList_inj",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": [
+   "\u03b1"
+  ],
+  "inherited_from": "toList",
+  "reviewer": "Source comparison with toList_11_typed (`toList l = toList l' \u21d4 l = l'`, free `l`, `l'`): Lean binds the free variables in their order of first occurrence and keeps the iff. The `[Nonempty]` instance renders HOL's total `EL` (reviewed `holEl`) transitively through `inherited_from`: the producer `toList` is a tagged `total_function_inhabitants` declaration whose own source uses `toListAux` (and so `holEl`), and its identifier occurs in this declaration's own signature/body as the rule requires. the carrier is `HolVector`, the faithful one-constructor rendering of HOL's `Datatype: vector = Vector ('a list)` (untagged: the probe tree does not build `regexp_compilerTheory`)."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlvectorScript.sml",
+  "hol_name": "toList_fromList",
+  "lean_path": "Flapjack/Basis/Pure/MlVector.lean",
+  "lean_name": "toList_fromList",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": [
+   "\u03b1",
+   "\u03b2"
+  ],
+  "inherited_from": "toList",
+  "reviewer": "Source comparison with toList_fromList_typed (`toList (fromList l) = l \u2227 fromList (toList v) = v`, free `l :\u03b1 list` then `v :\u03b2 vector`): Lean binds them in that order and keeps the conjunction; both element types are listed because `toList` is applied at each. The `[Nonempty]` instance renders HOL's total `EL` (reviewed `holEl`) transitively through `inherited_from`: the producer `toList` is a tagged `total_function_inhabitants` declaration whose own source uses `toListAux` (and so `holEl`), and its identifier occurs in this declaration's own signature/body as the rule requires. the carrier is `HolVector`, the faithful one-constructor rendering of HOL's `Datatype: vector = Vector ('a list)` (untagged: the probe tree does not build `regexp_compilerTheory`)."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlvectorScript.sml",
+  "hol_name": "update_def",
+  "lean_path": "Flapjack/Basis/Pure/MlVector.lean",
+  "lean_name": "update",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": [
+   "\u03b1"
+  ],
+  "inherited_from": "toList",
+  "reviewer": "Source comparison with update_def_typed (`update vec i x = Vector (toList vec)\u2772i \u21a6 x\u2773`): HOL's `LUPDATE` is Lean `List.set` on the ported `toList`. The `[Nonempty]` instance renders HOL's total `EL` (reviewed `holEl`) transitively through `inherited_from`: the producer `toList` is a tagged `total_function_inhabitants` declaration whose own source uses `toListAux` (and so `holEl`), and its identifier occurs in this declaration's own signature/body as the rule requires. the carrier is `HolVector`, the faithful one-constructor rendering of HOL's `Datatype: vector = Vector ('a list)` (untagged: the probe tree does not build `regexp_compilerTheory`)."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlvectorScript.sml",
+  "hol_name": "update_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlVector.lean",
+  "lean_name": "update_thm",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": [
+   "\u03b1"
+  ],
+  "inherited_from": "sub",
+  "reviewer": "Source comparison with update_thm_typed (`\u2200(vec) (i) (x). sub (update vec i x) i = if i < length vec then x else sub vec i`): the Lean statement keeps the same clause, binder order and `if` condition, and proves the out-of-range case with the local lemma that `List.set` past the end is the identity. The `[Nonempty]` instance renders HOL's total `EL` (reviewed `holEl`) transitively through `inherited_from`: the producer `sub` is a tagged `total_function_inhabitants` declaration whose own source uses `holEl`, and its identifier occurs in this declaration's own signature/body as the rule requires. the carrier is `HolVector`, the faithful one-constructor rendering of HOL's `Datatype: vector = Vector ('a list)` (untagged: the probe tree does not build `regexp_compilerTheory`)."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlvectorScript.sml",
+  "hol_name": "concat_def",
+  "lean_path": "Flapjack/Basis/Pure/MlVector.lean",
+  "lean_name": "concat",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": [
+   "\u03b1"
+  ],
+  "inherited_from": "toList",
+  "reviewer": "Source comparison with concat_def_typed (`concat l = Vector (FLAT (MAP toList l))`): HOL's `FLAT`/`MAP` are `List.flatten`/`List.map` over the ported `toList`. The `[Nonempty]` instance renders HOL's total `EL` (reviewed `holEl`) transitively through `inherited_from`: the producer `toList` is a tagged `total_function_inhabitants` declaration whose own source uses `toListAux` (and so `holEl`), and its identifier occurs in this declaration's own signature/body as the rule requires. the carrier is `HolVector`, the faithful one-constructor rendering of HOL's `Datatype: vector = Vector ('a list)` (untagged: the probe tree does not build `regexp_compilerTheory`)."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlvectorScript.sml",
+  "hol_name": "map_def",
+  "lean_path": "Flapjack/Basis/Pure/MlVector.lean",
+  "lean_name": "map",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": [
+   "\u03b2"
+  ],
+  "inherited_from": "toList",
+  "reviewer": "Source comparison with map_def_typed (`\u2200(vec :\u03b2 vector) (f :\u03b2 -> \u03b1). map vec f = Vector (MAP f (toList vec))`): the Lean clause keeps the binder order and maps over the ported `toList`; only `\u03b2`, the element type, needs the instance. The `[Nonempty]` instance renders HOL's total `EL` (reviewed `holEl`) transitively through `inherited_from`: the producer `toList` is a tagged `total_function_inhabitants` declaration whose own source uses `toListAux` (and so `holEl`), and its identifier occurs in this declaration's own signature/body as the rule requires. the carrier is `HolVector`, the faithful one-constructor rendering of HOL's `Datatype: vector = Vector ('a list)` (untagged: the probe tree does not build `regexp_compilerTheory`)."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlvectorScript.sml",
+  "hol_name": "mapi_def",
+  "lean_path": "Flapjack/Basis/Pure/MlVector.lean",
+  "lean_name": "mapi",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": [
+   "\u03b2"
+  ],
+  "inherited_from": "toList",
+  "reviewer": "Source comparison with mapi_def_typed (`\u2200(vec :\u03b2 vector) (f :num -> \u03b2 -> \u03b1). mapi vec f = Vector (MAPi f (toList vec))`): HOL's `MAPi` is the reviewed `holMapi` over the ported `toList`; only `\u03b2` needs the instance. The `[Nonempty]` instance renders HOL's total `EL` (reviewed `holEl`) transitively through `inherited_from`: the producer `toList` is a tagged `total_function_inhabitants` declaration whose own source uses `toListAux` (and so `holEl`), and its identifier occurs in this declaration's own signature/body as the rule requires. the carrier is `HolVector`, the faithful one-constructor rendering of HOL's `Datatype: vector = Vector ('a list)` (untagged: the probe tree does not build `regexp_compilerTheory`)."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsetScript.sml",
+  "hol_name": "delete_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSet.lean",
+  "lean_name": "delete",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": [
+   "\u03b1"
+  ],
+  "inherited_from": "delete",
+  "reviewer": "Source comparison with delete_def_typed (`delete x (Set cmp s) = Set cmp (delete cmp x s)`): the Lean clause keeps the comparator and the binder order x, set and calls the reviewed `BalancedMap.delete`. That definition's own body names no reviewed rendering and carries the qualifier through `inherited_from: glue`; this row inherits the same rendering through `inherited_from`: the producer `delete` is a tagged total_function_inhabitants declaration and its identifier occurs in this clause's own body, as the rule requires. The carrier is `MlSet`, HOL's `Datatype: mlset = Set ('a -> 'a -> ordering) (('a,unit) balanced_map)`, with the reviewed `Flapjack.Misc.BalancedMap.Map` carrier."
  }
 ]

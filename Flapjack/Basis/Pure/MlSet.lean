@@ -19,10 +19,9 @@ comparator paired with a `balanced_map` of unit values; the Lean carrier
 `Flapjack.Misc.BalancedMap.Map` carrier. HOL's `ordering` constructors
 `Less`/`Equal`/`Greater` are Lean `Ordering.lt`/`eq`/`gt`.
 
-`delete_def` is untagged: Lean's `BalancedMap.delete` needs a `Nonempty`
-instance on the key type (HOL's `deleteFindMax` uses `THE`/`ARB`), and the
-`total_function_inhabitants` qualifier requires the declaration's own source to
-name a reviewed rendering, which this clause does not (see Q44).
+`delete_def` inherits the `Nonempty` instance from balanced-map's tagged
+`delete` through the reviewed `inherited_from` route (the same shape as
+`mlmap`'s `delete`).
 `isSubset_def` and `compare_def` are not ported yet: they need
 `balanced_map$isSubmapOf` and `balanced_map$compare`, which have no Lean
 counterpart.
@@ -58,10 +57,11 @@ def insert {α : Type} (x : α) (set : MlSet α) : MlSet α :=
   | .Set cmp s => .Set cmp (Flapjack.Misc.BalancedMap.insert cmp x () s)
 
 /-- Original `delete_def` (`mlsetScript.sml:33`): remove an element.
-
-    Untagged: Lean's `BalancedMap.delete` needs `[Nonempty α]`, and the
-    `total_function_inhabitants` qualifier rejects a clause whose own source
-    names no reviewed rendering. -/
+    Lean's `BalancedMap.delete` needs `[Nonempty α]`; the instance inherits from
+    that tagged `delete` through `inherited_from`, as `mlmap`'s own `delete`
+    does. -/
+@[hol "cakeml/basis/pure/mlsetScript.sml" "delete_def"
+  (total_function_inhabitants := [α])]
 noncomputable def delete {α : Type} [Nonempty α] (x : α) (set : MlSet α) : MlSet α :=
   match set with
   | .Set cmp s => .Set cmp (Flapjack.Misc.BalancedMap.delete cmp x s)
