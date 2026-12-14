@@ -20,3 +20,7 @@ val _ = emit "mlmap_isSubmap_def_typed" "isSubmap_def";
 val _ = emit "mlmap_compare_def_typed" "compare_def";
 val _ = emit "mlmap_map_ok_def_typed" "map_ok_def";
 val _ = emit "mlmap_to_fmap_def_typed" "to_fmap_def";
+val _ = emit "mlmap_MAP_KEYS_sing_set_typed" "MAP_KEYS_sing_set";
+val _ = emit "mlmap_MAP_KEYS_sing_set_UPDATE_typed" "MAP_KEYS_sing_set_UPDATE";
+val _ = emit "mlmap_MAP_KEYS_sing_set_DOMSUB_typed" "MAP_KEYS_sing_set_DOMSUB";
+val _ = emit "mlmap_MAP_KEYS_sing_set_FUNION_typed" "MAP_KEYS_sing_set_FUNION";

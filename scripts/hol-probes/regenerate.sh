@@ -6469,6 +6469,8 @@ run_probe balanced_map_fromlist_typed_probeScript.sml balanced_map_fromlist_type
 run_probe mlmap_compare_submap_typed_probeScript.sml mlmap_compare_submap_typed_probe.out \
   "mlmap_fromList_def_typed" "mlmap_isSubmapBy_def_typed" "mlmap_isSubmap_def_typed" \
   "mlmap_compare_def_typed" "mlmap_map_ok_def_typed" "mlmap_to_fmap_def_typed" \
+  "mlmap_MAP_KEYS_sing_set_typed" "mlmap_MAP_KEYS_sing_set_UPDATE_typed" \
+  "mlmap_MAP_KEYS_sing_set_DOMSUB_typed" "mlmap_MAP_KEYS_sing_set_FUNION_typed" \
   "$cake_dir/basis/pure/mlmapScript.sml" "$cake_dir/basis/pure"
 
 run_probe target_oracle_equality_probeScript.sml target_oracle_equality_probe.out \

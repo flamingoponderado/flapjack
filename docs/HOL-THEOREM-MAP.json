@@ -194634,5 +194634,44 @@
   "statement_status": "reviewed_fmap_as_finite_support_result",
   "fmap_as_finite_support_result": true,
   "reviewer": "Source comparison against mlmap_to_fmap_def_typed (scripts/hol-probes/mlmap_compare_submap_typed_probe.out, printed from the real mlmapTheory): HOL to_fmap_def (mlmapScript.sml:129-134) is the conjunction `!(cmp). to_fmap (Map cmp Tip) = FEMPTY` and `!(v) s r l k cmp. to_fmap (Map cmp (Bin s k v l r)) = (to_fmap (Map cmp l) \u2294 to_fmap (Map cmp r))\u27e8k \u21a6 v\u27e9` over `'a |-> 'b`. Lean toFmap {\u03b1 \u03b2} [DecidableEq \u03b1] : Mlmap \u03b1 \u03b2 -> HolFiniteMapExact \u03b1 \u03b2 is `match .mk cmp tree => toFmapAux cmp tree`, with the same two equations: HolFiniteMapExact.empty at Tip and the reviewed union of the two recursive views followed by the HOL-equality updateEq at the root binding. DecidableEq renders HOL's total `=`; the finite-support carrier is the reviewed canonical rendering of `'a |-> 'b`, and holFmapAsFiniteSupportResultWitness_toFmap proves the canonical lookup equals an independent raw left-biased lookup (root binding first, then the left subtree before the right). No hypothesis or side condition is added."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "MAP_KEYS_sing_set",
+  "lean_path": "Flapjack/Basis/Pure/MlmapFmap.lean",
+  "lean_name": "mapKeysSingletonInj",
+  "statement_status": "reviewed_fmap_as_finite_support_relation",
+  "fmap_as_finite_support_relation": [
+   "f1",
+   "f2"
+  ],
+  "reviewer": "source comparison against mlmap_MAP_KEYS_sing_set_typed (scripts/hol-probes/mlmap_compare_submap_typed_probe.out, printed from the real mlmapTheory): HOL MAP_KEYS_sing_set (mlmapScript.sml:246) is `MAP_KEYS (\\x. {x}) f1 = MAP_KEYS (\\x. {x}) f2 <=> f1 = f2` with f1, f2 : \u03b1 |-> \u03b2. Lean mapKeysSingletonInj {\u03b1 \u03b2} (f1 f2 : HolFiniteMapExact \u03b1 \u03b2) states the same iff, with both map binders at the reviewed canonical finite-support carrier and keys renamed to Set \u03b1; the singleton rename is the reviewed mapKeys rendering of HOL MAP_KEYS_def, the proof uses only injectivity of x |-> {x} and the map lookup extensionality fmapLookupEq (HOL fmap_FLOOKUP_EQ, a [local] helper). No hypothesis or side condition is added."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "MAP_KEYS_sing_set_UPDATE",
+  "lean_path": "Flapjack/Basis/Pure/MlmapFmap.lean",
+  "lean_name": "mapKeysSingletonUpdate",
+  "statement_status": "reviewed_fmap_as_finite_support_equality",
+  "fmap_as_finite_support_equality": true,
+  "reviewer": "source comparison against mlmap_MAP_KEYS_sing_set_UPDATE_typed: HOL MAP_KEYS_sing_set_UPDATE (mlmapScript.sml:270) is `(MAP_KEYS (\\x. {x}) f){(k)} |+ (v) = MAP_KEYS (\\x. {x}) (f |+ (k,v))`, i.e. `(MAP_KEYS sing f)\u27e8{k} \u21a6 v\u27e9 = MAP_KEYS sing f\u27e8k \u21a6 v\u27e9`. Lean mapKeysSingletonUpdate {\u03b1 \u03b2} [DecidableEq \u03b1] (f) (k) (v) states exactly one map equality between the canonical finite-support carrier values `(mapKeys sing f).updateEq ({k}, v)` and `mapKeys sing (f.updateEq (k, v))`; DecidableEq \u03b1 renders HOL's total `=` for the FUPDATE key and sing is the reviewed MAP_KEYS rendering. The qualifier fmap_as_finite_support_equality records the single-equality shape, and holFmapAsFiniteSupportEqualityWitness_mapKeysSingletonUpdate applies both sides at one universally bound query key. No hypothesis or side condition is added."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "MAP_KEYS_sing_set_DOMSUB",
+  "lean_path": "Flapjack/Basis/Pure/MlmapFmap.lean",
+  "lean_name": "mapKeysSingletonErase",
+  "statement_status": "reviewed_fmap_as_finite_support_equality",
+  "fmap_as_finite_support_equality": true,
+  "reviewer": "source comparison against mlmap_MAP_KEYS_sing_set_DOMSUB_typed: HOL MAP_KEYS_sing_set_DOMSUB (mlmapScript.sml:293) is `MAP_KEYS (\\x. {x}) f \\ {(k)} = MAP_KEYS (\\x. {x}) (f \\ k)`. Lean mapKeysSingletonErase {\u03b1 \u03b2} [DecidableEq \u03b1] (f) (k) states exactly one map equality `(mapKeys sing f).eraseEq ({k}) = mapKeys sing (f.eraseEq k)` over the canonical finite-support carrier; DecidableEq \u03b1 renders HOL's total `=` for the domain-subtraction key, and the general injective-rename lemma mapKeysEraseEq_of_injective supplies the proof. The qualifier fmap_as_finite_support_equality records the single-equality shape, and holFmapAsFiniteSupportEqualityWitness_mapKeysSingletonErase applies both sides at one universally bound query key. No hypothesis or side condition is added."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "MAP_KEYS_sing_set_FUNION",
+  "lean_path": "Flapjack/Basis/Pure/MlmapFmap.lean",
+  "lean_name": "mapKeysSingletonUnion",
+  "statement_status": "reviewed_fmap_as_finite_support_equality",
+  "fmap_as_finite_support_equality": true,
+  "reviewer": "source comparison against mlmap_MAP_KEYS_sing_set_FUNION_typed: HOL MAP_KEYS_sing_set_FUNION (mlmapScript.sml:314) is `MAP_KEYS (\\x. {x}) f1 \u228c MAP_KEYS (\\x. {x}) f2 = MAP_KEYS (\\x. {x}) (f1 \u228c f2)`. Lean mapKeysSingletonUnion {\u03b1 \u03b2} (f1 f2) states exactly one map equality between the canonical finite-support carrier values, with the same left-biased union on both sides (the reviewed HolFiniteMapExact.union rendering of FUNION_DEF); the general injective-rename lemma mapKeysUnion_of_injective supplies the proof. The qualifier fmap_as_finite_support_equality records the single-equality shape, and holFmapAsFiniteSupportEqualityWitness_mapKeysSingletonUnion applies both sides at one universally bound query key. No hypothesis or side condition is added."
  }
 ]

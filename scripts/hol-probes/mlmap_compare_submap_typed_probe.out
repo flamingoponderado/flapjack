@@ -4,3 +4,7 @@ mlmap_isSubmap_def_typed=∀(m1 :(α, β) map) (m2 :(α, β) map). isSubmap m1 m
 mlmap_compare_def_typed=(compare (vcmp :β -> β -> ordering) (Map (cmp :α -> α -> ordering) (m1 :(α, β) balanced_map)) (Map (v0 :α -> α -> ordering) (m2 :(α, β) balanced_map)) :ordering) = (compare cmp vcmp m1 m2 :ordering)
 mlmap_map_ok_def_typed=∀(cmp :α -> α -> ordering) (t :(α, β) balanced_map). map_ok (Map cmp t) ⇔ invariant cmp t ∧ TotOrd cmp
 mlmap_to_fmap_def_typed=(∀(cmp :α -> α -> ordering). (to_fmap (Map cmp (Tip :(α, β) balanced_map)) :α |-> β) = (FEMPTY :α |-> β)) ∧ ∀(v :β) (s :num) (r :(α, β) balanced_map) (l :(α, β) balanced_map) (k :α) (cmp :α -> α -> ordering). (to_fmap (Map cmp (Bin s k v l r)) :α |-> β) = ((to_fmap (Map cmp l) :α |-> β) ⊌ (to_fmap (Map cmp r) :α |-> β))⟨k ↦ v⟩
+mlmap_MAP_KEYS_sing_set_typed=MAP_KEYS (λ(x :α). {x}) (f1 :α |-> β) = MAP_KEYS (λ(x :α). {x}) (f2 :α |-> β) ⇔ f1 = f2
+mlmap_MAP_KEYS_sing_set_UPDATE_typed=(MAP_KEYS (λ(x :α). {x}) (f :α |-> β))⟨{(k :α)} ↦ (v :β)⟩ = MAP_KEYS (λ(x :α). {x}) f⟨k ↦ v⟩
+mlmap_MAP_KEYS_sing_set_DOMSUB_typed=MAP_KEYS (λ(x :α). {x}) (f :α |-> β) \\ {(k :α)} = MAP_KEYS (λ(x :α). {x}) (f \\ k)
+mlmap_MAP_KEYS_sing_set_FUNION_typed=MAP_KEYS (λ(x :α). {x}) (f1 :α |-> β) ⊌ MAP_KEYS (λ(x :α). {x}) (f2 :α |-> β) = MAP_KEYS (λ(x :α). {x}) (f1 ⊌ f2)

@@ -2,7 +2,9 @@ module
 
 public import Flapjack.Basis.Pure.Mlmap
 public import Flapjack.FiniteMap.Exact
+public import Flapjack.FiniteMap.MapKeys
 public import Flapjack.FiniteMap.UnionExact
+public import Mathlib.Data.Set.Basic
 
 @[expose] public section
 
@@ -71,5 +73,126 @@ theorem holFmapAsFiniteSupportResultWitness_toFmap {α β : Type} [DecidableEq �
           Flapjack.FUPDATE_HOL, Flapjack.HolFiniteMapExact.union]
         rw [ihl, ihr]
         rfl
+
+open Flapjack.HolFiniteMapExact
+
+/-- HOL-equality extensionality for the canonical carrier: two maps are equal
+    iff their lookups agree (HOL `fmap_FLOOKUP_EQ`, a `[local]` helper of
+    `mlmapScript.sml`). -/
+theorem fmapLookupEq {α β : Type} (f1 f2 : HolFiniteMapExact α β) :
+    f1 = f2 ↔ f1.lookup = f2.lookup := by
+  constructor
+  · rintro rfl
+    rfl
+  · intro h
+    apply ext_lookup
+    intro k
+    rw [h]
+
+/-- The singleton-set rename `x ↦ {x}` is injective. -/
+theorem singletonSet_injective {α : Type} :
+    Function.Injective (fun x : α => ({x} : Set α)) := by
+  intro a b h
+  have hfun : (fun x : α => x = a) = (fun x : α => x = b) := h
+  have := congrFun hfun a
+  simpa using this
+
+/-- `MAP_KEYS` commutes with domain subtraction under an injective rename
+    (Flapjack infrastructure for `MAP_KEYS_sing_set_DOMSUB`). -/
+theorem mapKeysEraseEq_of_injective {α β γ : Type} [DecidableEq α] [DecidableEq γ]
+    {f : α → γ} (hf : Function.Injective f) (m : HolFiniteMapExact α β) (s : α) :
+    (mapKeys f m).eraseEq (f s) = mapKeys f (m.eraseEq s) := by
+  apply ext_lookup
+  intro j
+  by_cases hj : ∃ x, j = f x
+  · obtain ⟨x, rfl⟩ := hj
+    rw [lookup_mapKeys_of_injective hf (m.eraseEq s) x]
+    simp only [eraseEq, FDOMSUB_HOL]
+    rw [lookup_mapKeys_of_injective hf]
+    by_cases hxs : x = s
+    · subst hxs
+      simp
+    · rw [if_neg (fun h => hxs (hf h)), if_neg hxs]
+  · have hj' : ∀ x, j ≠ f x := fun x h => hj ⟨x, h⟩
+    rw [lookup_mapKeys_of_not_range _ hj']
+    simp only [eraseEq, FDOMSUB_HOL]
+    rw [if_neg (hj' s), lookup_mapKeys_of_not_range _ hj']
+
+/-- `MAP_KEYS` commutes with left-biased union under an injective rename
+    (Flapjack infrastructure for `MAP_KEYS_sing_set_FUNION`). -/
+theorem mapKeysUnion_of_injective {α β γ : Type} {f : α → γ} (hf : Function.Injective f)
+    (m1 m2 : HolFiniteMapExact α β) :
+    mapKeys f (m1.union m2) = (mapKeys f m1).union (mapKeys f m2) := by
+  apply ext_lookup
+  intro j
+  by_cases hj : ∃ x, j = f x
+  · obtain ⟨x, rfl⟩ := hj
+    simp only [Flapjack.HolFiniteMapExact.union, lookup_mapKeys_of_injective hf]
+  · have hj' : ∀ x, j ≠ f x := fun x h => hj ⟨x, h⟩
+    rw [lookup_mapKeys_of_not_range _ hj']
+    simp only [Flapjack.HolFiniteMapExact.union, lookup_mapKeys_of_not_range _ hj']
+
+/-- HOL `MAP_KEYS_sing_set` (`mlmapScript.sml:246`): renaming by the
+    singleton-set map is injective on the canonical carrier. -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "MAP_KEYS_sing_set"
+  (fmap_as_finite_support_relation := [f1, f2])]
+theorem mapKeysSingletonInj {α β : Type} (f1 : HolFiniteMapExact α β)
+    (f2 : HolFiniteMapExact α β) :
+    mapKeys (fun x => ({x} : Set α)) f1 = mapKeys (fun x => ({x} : Set α)) f2 ↔
+      f1 = f2 := by
+  constructor
+  · intro h
+    apply ext_lookup
+    intro x
+    rw [← lookup_mapKeys_of_injective singletonSet_injective f1 x,
+      ← lookup_mapKeys_of_injective singletonSet_injective f2 x, h]
+  · intro h
+    rw [h]
+
+/-- HOL `MAP_KEYS_sing_set_UPDATE` (`mlmapScript.sml:270`). -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "MAP_KEYS_sing_set_UPDATE"
+  (fmap_as_finite_support_equality)]
+theorem mapKeysSingletonUpdate {α β : Type} [DecidableEq α] (f : HolFiniteMapExact α β)
+    (k : α) (v : β) :
+    (mapKeys (fun x => ({x} : Set α)) f).updateEq ({k}, v) =
+      mapKeys (fun x => ({x} : Set α)) (f.updateEq (k, v)) :=
+  (mapKeys_updateEq singletonSet_injective f k v).symm
+
+theorem holFmapAsFiniteSupportEqualityWitness_mapKeysSingletonUpdate {α β : Type}
+    [DecidableEq α] (f : HolFiniteMapExact α β) (k : α) (v : β) (query : Set α) :
+    ((mapKeys (fun x => ({x} : Set α)) f).updateEq ({k}, v)).lookup query =
+      (mapKeys (fun x => ({x} : Set α)) (f.updateEq (k, v))).lookup query := by
+  rw [mapKeysSingletonUpdate]
+
+/-- HOL `MAP_KEYS_sing_set_DOMSUB` (`mlmapScript.sml:293`). -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "MAP_KEYS_sing_set_DOMSUB"
+  (fmap_as_finite_support_equality)]
+theorem mapKeysSingletonErase {α β : Type} [DecidableEq α] (f : HolFiniteMapExact α β)
+    (k : α) :
+    (mapKeys (fun x => ({x} : Set α)) f).eraseEq ({k}) =
+      mapKeys (fun x => ({x} : Set α)) (f.eraseEq k) :=
+  mapKeysEraseEq_of_injective singletonSet_injective f k
+
+theorem holFmapAsFiniteSupportEqualityWitness_mapKeysSingletonErase {α β : Type}
+    [DecidableEq α] (f : HolFiniteMapExact α β) (k : α) (query : Set α) :
+    ((mapKeys (fun x => ({x} : Set α)) f).eraseEq ({k})).lookup query =
+      (mapKeys (fun x => ({x} : Set α)) (f.eraseEq k)).lookup query := by
+  rw [mapKeysSingletonErase]
+
+/-- HOL `MAP_KEYS_sing_set_FUNION` (`mlmapScript.sml:314`). -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "MAP_KEYS_sing_set_FUNION"
+  (fmap_as_finite_support_equality)]
+theorem mapKeysSingletonUnion {α β : Type} (f1 f2 : HolFiniteMapExact α β) :
+    (mapKeys (fun x => ({x} : Set α)) f1).union
+        (mapKeys (fun x => ({x} : Set α)) f2) =
+      mapKeys (fun x => ({x} : Set α)) (f1.union f2) :=
+  (mapKeysUnion_of_injective singletonSet_injective f1 f2).symm
+
+theorem holFmapAsFiniteSupportEqualityWitness_mapKeysSingletonUnion {α β : Type}
+    (f1 f2 : HolFiniteMapExact α β) (query : Set α) :
+    ((mapKeys (fun x => ({x} : Set α)) f1).union
+        (mapKeys (fun x => ({x} : Set α)) f2)).lookup query =
+      (mapKeys (fun x => ({x} : Set α)) (f1.union f2)).lookup query := by
+  rw [mapKeysSingletonUnion]
 
 end Flapjack.Basis.Pure.MlmapFmap
