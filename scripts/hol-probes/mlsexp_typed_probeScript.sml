@@ -73,3 +73,4 @@ val _ = emit "read_string_aux_thm_typed" "read_string_aux_thm";
 val _ = emit "lex_aux_make_str_safe_typed" "lex_aux_make_str_safe";
 val _ = emit "parse_aux_to_tokens_thm_typed" "parse_aux_to_tokens_thm";
 val _ = emit "lex_aux_sexp_to_list_typed" "lex_aux_sexp_to_list";
+val _ = emit "lex_aux_sexp2tree_typed" "lex_aux_sexp2tree";
