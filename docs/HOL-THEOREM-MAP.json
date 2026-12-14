@@ -192818,5 +192818,43 @@
   "lean_name": "lassoc_reassociated",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with lassoc_reassociated_typed: the Lean theorem binds `G P SEP C ppt spt cpt pf sf cf` in the capture's explicit-\u2200 order; HOL's single rule premise `G.rules\u27e8P\u27e9 = {[NT P; SEP; C]; [C]}` is the hypothesis h1 as the reviewed `G.rules.lookup P = some (fun rhs => rhs = [.nt P, SEP, C] \u2228 rhs = [.nt C])` form, and the nine-conjunct premise is split into h2..h10 (one hypothesis per HOL conjunct). The conclusion has the same ten conjuncts in the capture's order (`\u2203cpt' spt' ppt'`, valid and head facts, the fringe equation `real_fringe cpt' ++ real_fringe spt' ++ real_fringe ppt' = MAP (TOK ## I) (pf ++ sf ++ cf)`, leftLoc/rightLoc and the `mkNd`/`left_insert` equation), with `valid_lptree`/`ptree_head`/`real_fringe`/`mkNd`/`leftLoc`/`rightLoc`/`ptree_loc` as the reviewed renderings and `MAP (TOK ## I)` as `List.map (Prod.map Symbol.tok id)`. HOL's `left_insert` is polymorphic; as with `left_insert1`/`left_insert2` the tagged row renders it at the CakeML `ParseTree` instance, while this theorem's carrier is the generic `Flapjack.Misc.Grammar.ParseTree`, so the same clauses are transcribed as `leftInsertGen` in the same module, with `ptree_loc_left_insert` as `treeLoc_leftInsertGen`; HOL's `if n <> p` is the classical `if n \u2260 p` (the module enables `Classical.propDecidable`), which adds no hypothesis. No other carrier or statement change. HOL proves it by `ptree_ind` and splits the production; the Lean proof is the same induction with the `MAP_EQ_APPEND` fringe split. Sweep A flag (8 vs 0 conjunction operators): justified by the one-hypothesis-per-conjunct rule."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlvectorScript.sml",
+  "hol_name": "sub_def",
+  "lean_path": "Flapjack/Basis/Pure/MlVector.lean",
+  "lean_name": "sub",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": [
+   "\u03b1"
+  ],
+  "reviewer": "Source comparison with sub_def_typed (`\u2200(l :\u03b1 list) (n :num). sub (Vector l) n = l\u2772n\u2773`): the Lean definition pattern-matches the wrapper and applies the reviewed `holEl`, the rendering of HOL's total `EL`; `total_function_inhabitants` names `\u03b1`, the element type whose single `Nonempty` instance supplies `holEl`'s inhabitance. the carrier is `HolVector`, the faithful one-constructor rendering of HOL's `Datatype: vector = Vector ('a list)`; the datatype is untagged because the probe tree does not build `regexp_compilerTheory`, so no typed capture is registered for `vector` itself."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlvectorScript.sml",
+  "hol_name": "length_def",
+  "lean_path": "Flapjack/Basis/Pure/MlVector.lean",
+  "lean_name": "length",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with length_def_typed (`\u2200(l :\u03b1 list). length (Vector l) = LENGTH l`): the Lean clause is `l.length` on the wrapped list, with no added premise. the carrier is `HolVector`, the faithful one-constructor rendering of HOL's `Datatype: vector = Vector ('a list)`; the datatype is untagged because the probe tree does not build `regexp_compilerTheory`, so no typed capture is registered for `vector` itself."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlvectorScript.sml",
+  "hol_name": "tabulate_def",
+  "lean_path": "Flapjack/Basis/Pure/MlVector.lean",
+  "lean_name": "tabulate",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with tabulate_def_typed (`\u2200(n :num) (f :num -> \u03b1). tabulate n f = Vector (GENLIST f n)`): HOL's `GENLIST` is the reviewed `genlist`, and the binder order `n`, `f` is kept. the carrier is `HolVector`, the faithful one-constructor rendering of HOL's `Datatype: vector = Vector ('a list)`; the datatype is untagged because the probe tree does not build `regexp_compilerTheory`, so no typed capture is registered for `vector` itself."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlvectorScript.sml",
+  "hol_name": "EL_toList",
+  "lean_path": "Flapjack/Basis/Pure/MlVector.lean",
+  "lean_name": "elToList",
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": [
+   "\u03b1"
+  ],
+  "reviewer": "Source comparison with EL_toList_typed (`(toList l)\u2772n\u2773 = sub l n`, free `l` then `n`): Lean binds `l` before `n` in HOL's order of first occurrence and renders HOL's total `EL` by the reviewed `holEl`; `total_function_inhabitants` names `\u03b1`. the carrier is `HolVector`, the faithful one-constructor rendering of HOL's `Datatype: vector = Vector ('a list)`; the datatype is untagged because the probe tree does not build `regexp_compilerTheory`, so no typed capture is registered for `vector` itself."
  }
 ]

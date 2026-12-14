@@ -1,0 +1,17 @@
+sub_def_typed=∀(l :α list) (n :num). sub (Vector l) n = l❲n❳
+length_def_typed=∀(l :α list). (length (Vector l) :num) = LENGTH l
+tabulate_def_typed=∀(n :num) (f :num -> α). (tabulate n f :α vector) = Vector (GENLIST f n)
+toList_aux_def_typed=∀(vec :α vector) (n :num). toList_aux vec n = if (length vec :num) ≤ n then ([] :α list) else sub vec n::toList_aux vec (n + (1 :num))
+toList_def_typed=∀(vec :α vector). (toList vec :α list) = toList_aux vec (0 :num)
+toList_thm_typed=∀(ls :α list). (toList (Vector ls) :α list) = ls
+length_toList_typed=LENGTH (toList (vec :α vector) :α list) = (length vec :num)
+toList_11_typed=(toList (l :α vector) :α list) = (toList (l' :α vector) :α list) ⇔ l = l'
+EL_toList_typed=(toList (l :α vector) :α list)❲(n :num)❳ = sub l n
+toList_fromList_typed=(toList (fromList (l :α list) :α vector) :α list) = l ∧ (fromList (toList (v :β vector) :β list) :β vector) = v
+update_def_typed=∀(vec :α vector) (i :num) (x :α). update vec i x = Vector (toList vec :α list)❲i ↦ x❳
+update_thm_typed=∀(vec :α vector) (i :num) (x :α). sub (update vec i x) i = if i < (length vec :num) then x else sub vec i
+concat_def_typed=∀(l :α vector list). concat l = Vector (FLAT (MAP (toList :α vector -> α list) l))
+map_def_typed=∀(vec :β vector) (f :β -> α). (map vec f :α vector) = Vector (MAP f (toList vec :β list))
+mapi_def_typed=∀(vec :β vector) (f :num -> β -> α). (mapi vec f :α vector) = Vector (MAPi f (toList vec :β list))
+fromList_def_typed=∀(l :α list). (fromList l :α vector) = Vector l
+toList_aux_thm_typed=∀(vec :α vector) (n :num). toList_aux vec n = case vec of Vector vs => DROP n vs
