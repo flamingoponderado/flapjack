@@ -31,3 +31,6 @@ val _ = emit "lex_impl_all_tokens_def_typed" "lex_impl_all_tokens_def";
 val _ = emit "lex_aux_def_typed" "lex_aux_def";
 val _ = emit "lex_until_toplevel_semicolon_def_typed"
   "lex_until_toplevel_semicolon_def";
+val _ = emit "lex_until_toplevel_semicolon_LESS_typed"
+  "lex_until_toplevel_semicolon_LESS";
+val _ = emit "lex_impl_all_def_typed" "lex_impl_all_def";
