@@ -1018,7 +1018,7 @@
     {"bytes": 316, "out": "loop_props_cut_sets_probe.out", "rows": 11, "sha256": "6528af5aa2a183901b7f2e76ea73a3dc09b26198eb43f11dbed708bcccc8a9c2"},
     {"bytes": 178, "out": "loop_props_every_prog_probe.out", "rows": 13, "sha256": "528d25f3ee4728ea4687bb6b57924038874a8ae5235479b43cb354b48383afdd"},
     {"bytes": 158, "out": "loop_props_get_vars_probe.out", "rows": 6, "sha256": "686ecace49033a340822fb9c56023c201464c548a89399bcbb9c8c5fe6c8c992"},
-    {"bytes": 22066, "out": "loop_props_local_typed_probe.out", "rows": 45, "sha256": "7e91d57f8b5bbccdb8eb90b8228a94e7375e99fd12fdf2601b15b4884d3404c2"},
+    {"bytes": 22209, "out": "loop_props_local_typed_probe.out", "rows": 46, "sha256": "beb0a5183a5b927accdb64c3b3b2dbdd54be4c68e775c0b0c27f5ca5e9e84f27"},
     {"bytes": 177, "out": "loop_props_survives_probe.out", "rows": 13, "sha256": "45a73251ed37871a7e62a8c05efad8ec7626ebf3594c455eda63e19302927d1d"},
     {"bytes": 64, "out": "loop_sem_call_env_probe.out", "rows": 3, "sha256": "7cda931496d296c5760168d0b8eba99c83f95b0a0b0090b54c0f783ca847ed9e"},
     {"bytes": 269, "out": "loop_sem_clock_probe.out", "rows": 2, "sha256": "278d9a7ab65c7f7e37d200763f7da8bf95b20d035a1eb7635c0ae81fc5b98882"},

@@ -389,3 +389,4 @@ val _ = vars_exported "get_var_imm_add_clk_eq_vars" "get_var_imm_add_clk_eq";
 val _ = vars_exported "evaluate_Loop_body_same_vars" "evaluate_Loop_body_same";
 val _ = emit_exported "evaluate_no_Break_Continue_typed" "evaluate_no_Break_Continue";
 val _ = vars_exported "evaluate_no_Break_Continue_vars" "evaluate_no_Break_Continue";
+val _ = emit_exported "cut_sets_union_accumulate_typed" "cut_sets_union_accumulate";

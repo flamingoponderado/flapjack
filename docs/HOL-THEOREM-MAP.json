@@ -194568,5 +194568,14 @@
   "lean_name": "compare",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against compare_def_typed (scripts/hol-probes/mlset_subset_compare_typed_probe.out): HOL compare_def (mlsetScript.sml:44-46) is `compare (Set cmp s) (Set v0 t) = balanced_map$compare cmp (\u03bb(x:unit) (y:unit). Equal) s t`. Lean compare {\u03b1} (set1 set2 : MlSet \u03b1) : Ordering is `match set1, set2 with | .Set cmp s, .Set _ t => Flapjack.Misc.BalancedMap.compare cmp (fun _ _ => Ordering.eq) s t`: the same left comparator, the same constant Equal value comparator (Ordering.eq) and the same tagged balanced-map compare. No hypothesis or side condition is added."
+ },
+ {
+  "hol_path": "cakeml/pancake/semantics/loopPropsScript.sml",
+  "hol_name": "cut_sets_union_accumulate",
+  "lean_path": "Flapjack/Pancake/Semantics/LoopProps/CompSyntaxOkLemmas.lean",
+  "lean_name": "cut_sets_union_accumulate",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "reviewer": "Source comparison against cut_sets_union_accumulate_typed (scripts/hol-probes/loop_props_local_typed_probe.out, printed from the real loopPropsTheory): HOL cut_sets_union_accumulate (loopPropsScript.sml:777-805) is `!p l. comp_syntax_ok l p ==> ?(l' : sptree$num_set). cut_sets l p = union l l'`. Lean cut_sets_union_accumulate : forall (p : HolLoopProg width) (l : NumSet), compSyntaxOkHOL l p = true -> exists l' : NumSet, cutSetsHOL l p = sptUnion l l' keeps HOL's binder order (p then l), the same syntax hypothesis (HOL's bool comp_syntax_ok rendered as compSyntaxOkHOL l p = true), the same existential witness type (the unit-valued sptree num_set = NumSet) and the same equation. The word dimension is the standard positive-width BitVec width with [NeZero width] inside HolLoopProg, and sptree union/insert are the reviewed sptUnion/sptInsert. No hypothesis or side condition is added. Q27: 30 Lean lines (attribute included) against HOL's 29 (~1.0x).",
+  "words_as_type_indexed_bitvec": true
  }
 ]
