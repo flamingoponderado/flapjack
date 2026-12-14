@@ -195187,5 +195187,29 @@
   "lean_name": "sptSize_sptListToNumSet",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against sptree_size_list_to_num_set_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL size_list_to_num_set (sptreeScript.sml:2144-2150) is `size (list_to_num_set ls) = LENGTH (nub ls)`. Lean sptSize_sptListToNumSet (ls : List Nat) states the same equation with size read through sptSize, list_to_num_set through the tagged sptListToNumSet, LENGTH through List.length and HOL's list-theory nub through the already-tagged `nub` rendering (HOL/src/list/src/listScript.sml nub_def). HOL inducts with nub_def, size_insert and domain_list_to_num_set; the port is the same induction over the tagged size_insert and domain_list_to_num_set. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "difference_sub",
+  "lean_path": "Flapjack/Misc/Sptree/SizeDifference.lean",
+  "lean_name": "sptDifferenceSub",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_difference_sub_typed (scripts/hol-probes/sptree_laws_typed_probe.out, printed from the real sptreeTheory): HOL difference_sub (sptreeScript.sml:1918-1923) is `isEmpty (difference (a :\u03b1 num_map) (b :\u03b2 num_map)) ==> domain a SUBSET domain b` - the capture shows independent payload types and emptiness stated as isEmpty (HOL's isEmpty t = (t = LN)), not the raw LN equation. Lean sptDifferenceSub {\u03b1 \u03b2} (a : Spt \u03b1) (b : Spt \u03b2) (empty : sptIsEmpty (sptDifference a b) = true) keeps both the independent types and the isEmpty premise (Bool equality, as in wf_LN), and states the same subset conclusion through Set.Subset and the predicate-valued sptDomain. The port turns isEmpty into `= LN` with the private helper eq_ln_of_isEmpty, then uses the tagged domain_difference rendering. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "IMP_size_LESS_size",
+  "lean_path": "Flapjack/Misc/Sptree/SizeDifference.lean",
+  "lean_name": "sptSizeLtOfSubspt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_IMP_size_LESS_size_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL IMP_size_LESS_size (sptreeScript.sml:1981-1998) is `!x y. subspt x y /\\ domain x <> domain y ==> size x < size y`. Lean sptSizeLtOfSubspt {\u03b1} (x y : Spt \u03b1) keeps HOL's single conjunction premise as one hypothesis (sptSubspt x y /\\ sptDomain x /= sptDomain y), with subspt through the reviewed sptSubspt predicate. HOL rewrites with size_domain and argues over domain_difference; the port uses the tagged size_domain law and Set.ncard_lt_ncard on the proper subset (with sptDomain_finite). No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "size_diff_less",
+  "lean_path": "Flapjack/Misc/Sptree/SizeDifference.lean",
+  "lean_name": "sptSizeDiffLt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_size_diff_less_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL size_diff_less (sptreeScript.sml:2000-2015) is `!x y z t. domain z SUBSET domain y /\\ t IN domain y /\\ ~(t IN domain z) /\\ t IN domain x ==> size (difference x y) < size (difference x z)` with independent payload types \u03b1, \u03b2, \u03b3 for x, y, z. Lean sptSizeDiffLt {\u03b1 \u03b2 \u03b3} (x : Spt \u03b1) (y : Spt \u03b2) (z : Spt \u03b3) (t : Nat) keeps those three type variables, HOL's binder order and its four-conjunct premise as ONE hypothesis, with SUBSET as Set.Subset, `IN domain` as sptMem and difference through the tagged sptDifference. HOL reduces it to IMP_size_LESS_size; the port compares the two difference domains directly through the tagged domain_difference rendering and closes with Set.ncard_lt_ncard. No hypothesis is added."
  }
 ]

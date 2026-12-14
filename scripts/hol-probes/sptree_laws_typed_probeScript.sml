@@ -50,3 +50,6 @@ val _ = emit "sptree_domain_eq_typed" "domain_eq";
 val _ = emit "sptree_union_disjoint_sym_typed" "union_disjoint_sym";
 val _ = emit "sptree_size_domain_typed" "size_domain";
 val _ = emit "sptree_size_list_to_num_set_typed" "size_list_to_num_set";
+val _ = emit "sptree_difference_sub_typed" "difference_sub";
+val _ = emit "sptree_IMP_size_LESS_size_typed" "IMP_size_LESS_size";
+val _ = emit "sptree_size_diff_less_typed" "size_diff_less";
