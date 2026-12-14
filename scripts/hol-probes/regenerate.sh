@@ -14162,5 +14162,6 @@ run_probe sptree_laws_typed_probeScript.sml sptree_laws_typed_probe.out \
   sptree_lookup_fromAList_toAList_typed sptree_mapi_fromList_typed \
   sptree_list_to_num_set_def_typed sptree_domain_list_to_num_set_typed \
   sptree_wf_list_to_num_set_typed sptree_inter_eq_iff_typed sptree_inter_assoc_typed \
-  sptree_domain_eq_typed sptree_union_disjoint_sym_typed \
+  sptree_domain_eq_typed sptree_union_disjoint_sym_typed sptree_size_domain_typed \
+  sptree_size_list_to_num_set_typed \
   "$hol_dir/src/finite_maps/sptreeScript.sml" "$cake_dir/compiler/backend"

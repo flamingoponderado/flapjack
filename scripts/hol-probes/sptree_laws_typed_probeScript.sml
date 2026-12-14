@@ -48,3 +48,5 @@ val _ = emit "sptree_inter_eq_iff_typed" "inter_eq";
 val _ = emit "sptree_inter_assoc_typed" "inter_assoc";
 val _ = emit "sptree_domain_eq_typed" "domain_eq";
 val _ = emit "sptree_union_disjoint_sym_typed" "union_disjoint_sym";
+val _ = emit "sptree_size_domain_typed" "size_domain";
+val _ = emit "sptree_size_list_to_num_set_typed" "size_list_to_num_set";

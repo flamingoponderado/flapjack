@@ -195171,5 +195171,21 @@
   "lean_name": "sptUnionDisjointSym",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against sptree_union_disjoint_sym_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL union_disjoint_sym (sptreeScript.sml:1899-1916) is `!t1 t2. wf t1 /\\ wf t2 /\\ DISJOINT (domain t1) (domain t2) ==> union t1 t2 = union t2 t1`. Lean sptUnionDisjointSym {\u03b1} (t1 t2 : Spt \u03b1) keeps HOL's single conjunction premise as one hypothesis (sptWf t1 = true /\\ sptWf t2 = true /\\ holDisjoint (sptDomain t1) (sptDomain t2)), with wf as `= true` and DISJOINT through the reviewed holDisjoint rendering of DISJOINT_DEF. HOL inducts on the left tree; the port compares lookups: at a key of the first tree the second tree is empty by disjointness, otherwise both sides reduce to the second tree's lookup. No extra hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "size_domain",
+  "lean_path": "Flapjack/Misc/Sptree/SizeDomain.lean",
+  "lean_name": "sptSize_domain",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_size_domain_typed (scripts/hol-probes/sptree_laws_typed_probe.out, printed from the real sptreeTheory): HOL size_domain (sptreeScript.sml:688-709) is `!t. size t = CARD (domain t)`. Lean sptSize_domain {\u03b1} (t : Spt \u03b1) states the same equation with size read through sptSize and HOL's CARD of the set-valued domain rendered as Set.ncard of the predicate-valued sptDomain (the reviewed domain rendering). PROOF BUDGET DISCLOSURE: HOL's proof is five lines (Induct_on with CARD_UNION_EQN and CARD_INJ_IMAGE); the Lean proof is about forty-five lines because it must build the cardinality side explicitly - sptDomain_finite from Sptree/DomainFinite, injectivity of the two affine key maps, and disjointness of the even and odd key images - so it is roughly nine times the HOL proof, over the 2x budget, and is disclosed beside the declaration and in the progress file. The statement itself is unchanged and no hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "size_list_to_num_set",
+  "lean_path": "Flapjack/Misc/Sptree/NumSetFromList.lean",
+  "lean_name": "sptSize_sptListToNumSet",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_size_list_to_num_set_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL size_list_to_num_set (sptreeScript.sml:2144-2150) is `size (list_to_num_set ls) = LENGTH (nub ls)`. Lean sptSize_sptListToNumSet (ls : List Nat) states the same equation with size read through sptSize, list_to_num_set through the tagged sptListToNumSet, LENGTH through List.length and HOL's list-theory nub through the already-tagged `nub` rendering (HOL/src/list/src/listScript.sml nub_def). HOL inducts with nub_def, size_insert and domain_list_to_num_set; the port is the same induction over the tagged size_insert and domain_list_to_num_set. No hypothesis is added."
  }
 ]

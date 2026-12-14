@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Misc.Sptree.Wf
 public import Flapjack.Misc.Sptree.SizeInsert
+public import Flapjack.Misc.List
 
 @[expose] public section
 
@@ -40,5 +41,27 @@ theorem sptWf_sptListToNumSet (xs : List Nat) :
   | cons n ns ih =>
     simp only [sptListToNumSet]
     exact sptWfInsert n () (sptListToNumSet ns) ih
+
+/-- Exact HOL `size_list_to_num_set` (`sptreeScript.sml:2144-2150`): the size
+of the key set is the number of distinct keys. HOL inducts on the list with
+`nub_def`, `size_insert` and `domain_list_to_num_set`; the port does the same
+through the tagged renderings and the reviewed `nub`. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "size_list_to_num_set"]
+theorem sptSize_sptListToNumSet (ls : List Nat) :
+    sptSize (sptListToNumSet ls) = (nub ls).length := by
+  induction ls with
+  | nil => rfl
+  | cons n ns ih =>
+      rw [sptListToNumSet, sptSize_sptInsert]
+      by_cases hmem : n ∈ ns
+      · have inside : sptDomain (sptListToNumSet ns) n :=
+          (sptMem_sptListToNumSet ns n).mpr hmem
+        rw [if_pos inside, ih]
+        simp [nub, hmem]
+      · have outside : ¬ sptDomain (sptListToNumSet ns) n := by
+          intro present
+          exact hmem ((sptMem_sptListToNumSet ns n).mp present)
+        rw [if_neg outside, ih]
+        simp [nub, hmem]
 
 end Flapjack
