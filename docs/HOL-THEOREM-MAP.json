@@ -194891,5 +194891,53 @@
   "hol_name": "list_size_MEM",
   "lean_name": "list_size_MEM",
   "reviewer": "Source comparison against panPtreeConversion_list_size_MEM_typed (scripts/hol-probes/pan_ptree_butlast_typed_probe.out): HOL list_size_MEM (panPtreeConversionScript.sml:519-525) is `!xs x. MEM x xs ==> f x <= list_size f xs` with the free f : \u03b1 -> num quantified outside the explicit xs/x. Lean list_size_MEM {\u03b1} (xs) (x) (f : \u03b1 -> Nat) keeps the explicit quantifier order (xs then x), puts the free f after them, and states the same implication with MEM as List membership and listSizeHOL for list_size. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "wf_LN",
+  "lean_path": "Flapjack/Misc/Sptree.lean",
+  "lean_name": "sptWf_ln",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_wf_LN_typed (scripts/hol-probes/sptree_laws_typed_probe.out, printed from the real sptreeTheory): HOL wf_LN (sptreeScript.sml:139-141) is the Bool theorem `wf LN`. Lean sptWf_ln {\u03b1} states `sptWf (.ln : Spt \u03b1) = true`, the same Bool fact over the literal Spt carrier (HOL's Bool-valued `wf` rendered as its `= true` proposition). No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "inter_LN",
+  "lean_path": "Flapjack/Misc/Sptree/EmptyLaws.lean",
+  "lean_name": "sptInter_ln",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_inter_LN_typed: HOL inter_LN (sptreeScript.sml:243-249) is `!t. isEmpty (inter t (LN : \u03b2 num_map)) /\\ isEmpty (inter (LN : \u03b3 num_map) t)` with independent value types for the two empty operands. Lean sptInter_ln {\u03b1 \u03b2 \u03b3} (t : Spt \u03b1) states both Bool facts as `sptIsEmpty (...) = true`, keeping HOL's independent \u03b2/\u03b3 instantiations of LN and the sptInter value-type behaviour. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "union_LN",
+  "lean_path": "Flapjack/Misc/Sptree/EmptyLaws.lean",
+  "lean_name": "sptUnion_ln",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_union_LN_typed: HOL union_LN (sptreeScript.sml:229-235) is `!t. (union t LN = t) /\\ (union LN t = t)`. Lean sptUnion_ln {\u03b1} (t) states the same two equations with LN rendered as `(.ln : Spt \u03b1)` and the conjunction split as HOL states it. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "subspt_refl",
+  "lean_path": "Flapjack/Misc/Sptree/EmptyLaws.lean",
+  "lean_name": "sptSubspt_refl",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_subspt_refl_typed: HOL subspt_refl (sptreeScript.sml:257-261) is `subspt sp sp`. Lean sptSubspt_refl {\u03b1} (sp) states the same reflexive `sptSubspt`, the reviewed rendering of HOL's subspt_def (domain containment plus lookup equality). No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "subspt_LN",
+  "lean_path": "Flapjack/Misc/Sptree/EmptyLaws.lean",
+  "lean_name": "sptSubspt_ln",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_subspt_LN_typed: HOL subspt_LN (sptreeScript.sml:263-270) is `(subspt LN sp <=> T) /\\ (subspt sp LN <=> (domain sp = {}))`. Lean sptSubspt_ln {\u03b1} (sp) states the first conjunct as the bare Prop `sptSubspt (.ln : Spt \u03b1) sp` (equivalent to HOL's `<=> T`) and the second as `sptSubspt sp (.ln : Spt \u03b1) \u2194 sptDomain sp = (\u2205 : Set Nat)`, with HOL's set-valued `domain` read through the predicate-valued sptDomain. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "map_LN",
+  "lean_path": "Flapjack/Misc/Sptree/EmptyLaws.lean",
+  "lean_name": "sptMap_ln",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_map_LN_typed (scripts/hol-probes/sptree_laws_typed_probe.out, printed from the real sptreeTheory): HOL map_LN (sptreeScript.sml:272-276) is `!t. isEmpty (map f t) <=> isEmpty t` with f : \u03b1 -> \u03b2 free. Lean sptMap_ln {\u03b1 \u03b2} (t : Spt \u03b1) (f : \u03b1 -> \u03b2) keeps HOL's explicit quantifier t first and binds the free f after it, and states the same equivalence with isEmpty read through sptIsEmpty. No hypothesis is added."
  }
 ]

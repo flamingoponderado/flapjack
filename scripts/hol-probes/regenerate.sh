@@ -14147,3 +14147,10 @@ run_probe pan_ptree_butlast_typed_probeScript.sml pan_ptree_butlast_typed_probe.
   panPtreeConversion_list_size_butlast_typed panPtreeConversion_list_size_MEM_typed \
   "$cake_dir/pancake/parser/panPtreeConversionScript.sml" \
   "$cake_dir/pancake/parser"
+
+# Typed captures for the empty-tree laws of sptreeScript.sml.
+run_probe sptree_laws_typed_probeScript.sml sptree_laws_typed_probe.out \
+  sptree_wf_LN_typed sptree_inter_LN_typed sptree_union_LN_typed \
+  sptree_subspt_refl_typed sptree_subspt_LN_typed sptree_map_LN_typed \
+  sptree_size_zero_empty_typed \
+  "$hol_dir/src/finite_maps/sptreeScript.sml" "$cake_dir/compiler/backend"

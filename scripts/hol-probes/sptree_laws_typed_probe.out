@@ -1,0 +1,7 @@
+sptree_wf_LN_typed=wf (LN :α num_map)
+sptree_inter_LN_typed=∀(t :α num_map). isEmpty (inter t (LN :β num_map)) ∧ isEmpty (inter (LN :γ num_map) t)
+sptree_union_LN_typed=∀(t :α num_map). union t (LN :α num_map) = t ∧ union (LN :α num_map) t = t
+sptree_subspt_refl_typed=subspt (sp :α num_map) sp
+sptree_subspt_LN_typed=(subspt (LN :α num_map) (sp :α num_map) ⇔ T) ∧ (subspt sp (LN :α num_map) ⇔ domain sp = (∅ :num -> bool))
+sptree_map_LN_typed=∀(t :α num_map). isEmpty (map (f :α -> β) t) ⇔ isEmpty t
+sptree_size_zero_empty_typed=∀(x :α num_map). size x = (0 :num) ⇔ domain x = (∅ :num -> bool)

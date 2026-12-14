@@ -108,8 +108,10 @@ def sptInsert {α : Type} (key : Nat) (value : α) : Spt α → Spt α
 /-- `sptIsEmpty` on the empty tree is `true`. -/
 @[simp] theorem sptIsEmpty_ln {α : Type} : sptIsEmpty (.ln : Spt α) = true := by simp [sptIsEmpty]
 
-/-- `sptWf` on the empty tree is `true`. -/
-@[simp] theorem sptWf_ln {α : Type} : sptWf (.ln : Spt α) = true := by simp [sptWf]
+/-- `sptWf` on the empty tree is `true`; exact HOL `wf_LN`
+    (`sptreeScript.sml:139-141`), stated as a Bool equality. -/
+@[simp, hol "hol4/src/finite_maps/sptreeScript.sml" "wf_LN"]
+theorem sptWf_ln {α : Type} : sptWf (.ln : Spt α) = true := by simp [sptWf]
 
 /-- Inserting key `0` into the empty tree gives `LS value`. -/
 @[simp] theorem sptInsert_ln_zero {α : Type} (value : α) :
