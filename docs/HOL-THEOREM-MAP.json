@@ -194625,5 +194625,14 @@
   "lean_name": "mapOk",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against mlmap_map_ok_def_typed (scripts/hol-probes/mlmap_compare_submap_typed_probe.out): HOL map_ok_def (mlmapScript.sml:121-122) is `!cmp t. map_ok (Map cmp t) <=> balanced_map$invariant cmp t /\\ TotOrd cmp`. Lean mapOk {\u03b1 \u03b2} : Mlmap \u03b1 \u03b2 -> Prop is `match .mk cmp t => Flapjack.Misc.BalancedMap.invariant cmp t \u2227 Flapjack.FiniteMap.Toto.totOrd cmp`, i.e. the same two conjuncts over the reviewed balanced-map invariant and the reviewed TotOrd rendering. No hypothesis or side condition is added."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "to_fmap_def",
+  "lean_path": "Flapjack/Basis/Pure/MlmapFmap.lean",
+  "lean_name": "toFmap",
+  "statement_status": "reviewed_fmap_as_finite_support_result",
+  "fmap_as_finite_support_result": true,
+  "reviewer": "Source comparison against mlmap_to_fmap_def_typed (scripts/hol-probes/mlmap_compare_submap_typed_probe.out, printed from the real mlmapTheory): HOL to_fmap_def (mlmapScript.sml:129-134) is the conjunction `!(cmp). to_fmap (Map cmp Tip) = FEMPTY` and `!(v) s r l k cmp. to_fmap (Map cmp (Bin s k v l r)) = (to_fmap (Map cmp l) \u2294 to_fmap (Map cmp r))\u27e8k \u21a6 v\u27e9` over `'a |-> 'b`. Lean toFmap {\u03b1 \u03b2} [DecidableEq \u03b1] : Mlmap \u03b1 \u03b2 -> HolFiniteMapExact \u03b1 \u03b2 is `match .mk cmp tree => toFmapAux cmp tree`, with the same two equations: HolFiniteMapExact.empty at Tip and the reviewed union of the two recursive views followed by the HOL-equality updateEq at the root binding. DecidableEq renders HOL's total `=`; the finite-support carrier is the reviewed canonical rendering of `'a |-> 'b`, and holFmapAsFiniteSupportResultWitness_toFmap proves the canonical lookup equals an independent raw left-biased lookup (root binding first, then the left subtree before the right). No hypothesis or side condition is added."
  }
 ]

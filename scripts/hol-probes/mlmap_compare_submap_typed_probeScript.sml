@@ -19,3 +19,4 @@ val _ = emit "mlmap_isSubmapBy_def_typed" "isSubmapBy_def";
 val _ = emit "mlmap_isSubmap_def_typed" "isSubmap_def";
 val _ = emit "mlmap_compare_def_typed" "compare_def";
 val _ = emit "mlmap_map_ok_def_typed" "map_ok_def";
+val _ = emit "mlmap_to_fmap_def_typed" "to_fmap_def";

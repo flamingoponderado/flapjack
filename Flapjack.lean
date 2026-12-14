@@ -4675,6 +4675,7 @@ import Flapjack.Basis.Pure.MlString.Length
 import Flapjack.Basis.Pure.MlString.Size
 import Flapjack.Basis.Pure.MlString.Ops
 import Flapjack.Basis.Pure.Mlmap
+import Flapjack.Basis.Pure.MlmapFmap
 import Flapjack.Basis.Pure.MlString.Escape
 import Flapjack.Basis.Pure.MlString.Fields
 import Flapjack.Basis.Pure.MlString.FieldsString
