@@ -195059,5 +195059,45 @@
   "lean_name": "sptWfFromList",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against sptree_wf_fromList_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL wf_fromList (sptreeScript.sml:2125-2136, [simp]) is the Bool theorem `wf (fromList ls)`. Lean sptWfFromList {\u03b1} (values : List \u03b1) states `sptWf (sptFromList values) = true`, the same Bool fact over the reviewed sptFromList rendering (HOL's Bool-valued wf rendered as its `= true` proposition, as in wf_LN); registered [simp] as in HOL. HOL runs FOLDL_CONG_invariant with wf_insert; the port proves the same fold invariant over the starting index and tree by list induction, using the tagged wf_insert. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "subspt_domain",
+  "lean_path": "Flapjack/Misc/Sptree/Subspt/DomainSubset.lean",
+  "lean_name": "sptSubsptDomainEq",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_subspt_domain_typed (scripts/hol-probes/sptree_laws_typed_probe.out, printed from the real sptreeTheory): HOL subspt_domain (sptreeScript.sml:1730-1735) is `!t1 (t2:unit spt). subspt t1 t2 <=> domain t1 SUBSET domain t2`. Lean sptSubsptDomainEq (t1 t2 : NumSet) states the same equivalence with subspt read through the reviewed sptSubspt predicate, domain through the predicate-valued sptDomain and HOL's SUBSET through Set.Subset (the same rendering the sibling subspt_domain_SUBSET row uses). The unit payloads make the lookup-equality half automatic. HOL's fs/simp proof becomes a case split on the lookup results. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "num_set_domain_eq",
+  "lean_path": "Flapjack/Misc/Sptree/Subspt/DomainSubset.lean",
+  "lean_name": "sptNumSetDomainEq",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_num_set_domain_eq_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL num_set_domain_eq (sptreeScript.sml:1878-1887) is `!t1 t2:unit spt. wf t1 /\\ wf t2 ==> ((domain t1 = domain t2) <=> (t1 = t2))`. Lean sptNumSetDomainEq (t1 t2 : NumSet) (valid : sptWf t1 = true /\\ sptWf t2 = true) keeps HOL's two quantifiers and its well-formedness premise (HOL's Bool-valued wf rendered as `= true`, as in wf_LN), and states the same equivalence over sptDomain. HOL uses spt_eq_thm; the port uses the tagged sptEqThm and closes each key with the unit payload being a subsingleton. No extra hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "insert_shadow",
+  "lean_path": "Flapjack/Misc/Sptree.lean",
+  "lean_name": "sptInsertShadow",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_insert_shadow_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL insert_shadow (sptreeScript.sml:1641-1645) is `!t a b c. insert a b (insert a c t) = insert a b t`. Lean sptInsertShadow {\u03b1} (t : Spt \u03b1) (a : Nat) (b c : \u03b1) keeps HOL's explicit binder order t, a, b, c and states the same equation over the tagged sptInsert. The module already carried the same fact untagged in a different binder order for the Pancake loop proofs; the tagged theorem is its one-line restatement in HOL's order, so no proof is duplicated. HOL derives it from insert_insert; the port keeps the direct strong induction. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "insert_swap",
+  "lean_path": "Flapjack/Misc/Sptree.lean",
+  "lean_name": "sptInsertSwap",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_insert_swap_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL insert_swap (sptreeScript.sml:2214-2217) is `!t a b c d. a <> c ==> (insert a b (insert c d t) = insert c d (insert a b t))`. Lean sptInsertSwap {\u03b1} (t : Spt \u03b1) (a : Nat) (b : \u03b1) (c : Nat) (d : \u03b1) (distinct : a \u2260 c) keeps HOL's explicit binder order t, a, b, c, d and states the same implication over the tagged sptInsert, with HOL's `<>` as `\u2260`. The module already carried the same fact untagged in a different binder order; the tagged theorem is its one-line restatement in HOL's order. HOL uses complete induction on both keys; the port keeps that proof. No hypothesis beyond HOL's own `a <> c` is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "insert_insert",
+  "lean_path": "Flapjack/Misc/Sptree.lean",
+  "lean_name": "sptInsertInsert",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_insert_insert_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL insert_insert (sptreeScript.sml:1612-1615) is `!x1 x2 v1 v2 t. insert x1 v1 (insert x2 v2 t) = if x1 = x2 then insert x1 v1 t else insert x2 v2 (insert x1 v1 t)`. Lean sptInsertInsert {\u03b1} (x1 x2 : Nat) (v1 v2 : \u03b1) (t : Spt \u03b1) keeps HOL's explicit binder order and states the same if-then-else equation over the tagged sptInsert. HOL uses it to derive insert_shadow; the port derives it from the shadow and swap facts, a three-line case split. No hypothesis is added."
  }
 ]

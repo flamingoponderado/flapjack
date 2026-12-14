@@ -19,3 +19,8 @@ sptree_lookup_insert_typed=∀(k2 :num) (v :α) (t :α num_map) (k1 :num). looku
 sptree_domain_mapi_typed=domain (mapi (f :num -> β -> α) (x :β num_map)) = domain x
 sptree_size_fromList_typed=size (fromList (ls :α list)) = LENGTH ls
 sptree_wf_fromList_typed=wf (fromList (ls :α list))
+sptree_subspt_domain_typed=∀(t1 :num_set) (t2 :num_set). subspt t1 t2 ⇔ domain t1 ⊆ domain t2
+sptree_num_set_domain_eq_typed=∀(t1 :num_set) (t2 :num_set). wf t1 ∧ wf t2 ⇒ (domain t1 = domain t2 ⇔ t1 = t2)
+sptree_insert_shadow_typed=∀(t :α num_map) (a :num) (b :α) (c :α). insert a b (insert a c t) = insert a b t
+sptree_insert_swap_typed=∀(t :α num_map) (a :num) (b :α) (c :num) (d :α). a ≠ c ⇒ insert a b (insert c d t) = insert c d (insert a b t)
+sptree_insert_insert_typed=∀(x1 :num) (x2 :num) (v1 :α) (v2 :α) (t :α num_map). insert x1 v1 (insert x2 v2 t) = if x1 = x2 then insert x1 v1 t else insert x2 v2 (insert x1 v1 t)

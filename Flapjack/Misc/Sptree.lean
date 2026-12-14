@@ -1398,6 +1398,38 @@ theorem sptInsert_swap {α : Type} :
               conv => rhs; rw [sptInsert.eq_4, if_neg ha0, if_neg ha2, sptInsert.eq_4, if_neg hc0, if_pos hc2]
               rw [sptInsert.eq_4, if_neg hc0, if_pos hc2, sptInsert.eq_4, if_neg ha0, if_neg ha2]
 
+/-- Exact HOL `insert_shadow` (`sptreeScript.sml:1641-1645`): re-inserting a
+    key shadows the older value, in HOL's explicit binder order `t, a, b, c`.
+    HOL derives it from `insert_insert`; the port reuses the module's own
+    strong-induction proof of the same fact. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "insert_shadow"]
+theorem sptInsertShadow {α : Type} (t : Spt α) (a : Nat) (b c : α) :
+    sptInsert a b (sptInsert a c t) = sptInsert a b t :=
+  sptInsert_insert_shadow a b c t
+
+/-- Exact HOL `insert_swap` (`sptreeScript.sml:2214-2217`): inserting two
+    distinct keys commutes, in HOL's explicit binder order `t, a, b, c, d`.
+    HOL uses complete induction on both keys; the port reuses the module's own
+    complete-induction proof of the same fact. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "insert_swap"]
+theorem sptInsertSwap {α : Type} (t : Spt α) (a : Nat) (b : α) (c : Nat) (d : α)
+    (distinct : a ≠ c) :
+    sptInsert a b (sptInsert c d t) = sptInsert c d (sptInsert a b t) :=
+  sptInsert_swap a c b d t distinct
+
+/-- Exact HOL `insert_insert` (`sptreeScript.sml:1612-1615`): the nested
+    insertion either shadows (equal keys) or swaps (distinct keys). -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "insert_insert"]
+theorem sptInsertInsert {α : Type} (x1 x2 : Nat) (v1 v2 : α) (t : Spt α) :
+    sptInsert x1 v1 (sptInsert x2 v2 t) =
+      if x1 = x2 then sptInsert x1 v1 t
+      else sptInsert x2 v2 (sptInsert x1 v1 t) := by
+  by_cases same : x1 = x2
+  · subst same
+    simp [sptInsert_insert_shadow]
+  · rw [if_neg same]
+    exact sptInsert_swap x1 x2 v1 v2 t same
+
 /-! ## Sparse trees from association lists -/
 
 /-- Insert each head association over the tree built from the tail. -/
