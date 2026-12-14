@@ -43,6 +43,7 @@ val _ = emit "parse_aux_def_typed" "parse_aux_def";
 val _ = emit "parse_def_typed" "parse_def";
 val _ = emit "fromString_def_typed" "fromString_def";
 val _ = emit "parse_space_typed" "parse_space";
+val _ = emit "parse_IMP_LENGTH_LESS_typed" "parse_IMP_LENGTH_LESS";
 val _ = emit "lex_aux_length_typed" "lex_aux_length";
 val _ = emit "lex_IMP_LENGTH_LESS_typed" "lex_IMP_LENGTH_LESS";
 val _ = dt "str_tree_typed" "str_tree" [0];

@@ -194255,5 +194255,13 @@
   "lean_name": "toTokens",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with to_tokens_def_typed (`Atom a -> [SYMBOL a]` and `Expr xs -> [OPEN] ++ FLAT (MAP to_tokens xs) ++ [CLOSE]`): the Lean definition keeps the same concatenation, with `FLAT (MAP f xs)` rendered as `(xs.map f).flatten`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "parse_IMP_LENGTH_LESS",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "parse_IMP_LENGTH_LESS",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with parse_IMP_LENGTH_LESS_typed (`\u2200input x rest. parse input = INR (x, rest) \u21d2 STRLEN rest < STRLEN input`): the Lean statement binds the same three universals in the same order and keeps the conclusion, with `INR` as `Sum.inr` and `STRLEN` as `List.length`. The proof is 13 lines against HOL's four-line `rw [parse_def,AllCaseEqs(),PULL_EXISTS]`/`imp_res_tac lex_IMP_LENGTH_LESS`/`gvs [parse_aux_def]` script: it splits the two `parse` matches explicitly and uses the already tagged `lex_IMP_LENGTH_LESS` for the strict suffix bound, ruling out the `INL` branch from the `parse` hypothesis."
  }
 ]

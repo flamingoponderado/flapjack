@@ -411,6 +411,27 @@ def fromString (input : MlString) : Option Sexp :=
 theorem parse_space (xs : List HolChar) : parse ((10 : HolChar) :: xs) = parse xs := by
   simp [parse, lex, lexAux, holIsSpace]
 
+/-- Original `parse_IMP_LENGTH_LESS`: a successful parse leaves a strictly
+    shorter suffix. A successful lex leaves either a shorter suffix (then the
+    result follows) or no tokens (then `parse` returns `INL`, contradicting the
+    hypothesis). -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "parse_IMP_LENGTH_LESS"]
+theorem parse_IMP_LENGTH_LESS (input : List HolChar) (x : Sexp) (rest : List HolChar)
+    (h : parse input = .inr (x, rest)) : rest.length < input.length := by
+  simp only [parse] at h
+  split at h
+  · cases h
+  · rename_i _ revToks rest' heq
+    split at h
+    · cases h
+    · rename_i v vs hpaux
+      rcases lex_IMP_LENGTH_LESS input revToks rest' heq with hlt | hnil
+      · obtain ⟨-, rfl⟩ := h
+        exact hlt
+      · subst hnil
+        simp only [parseAux] at hpaux
+        cases hpaux
+
 /-!
 ## Pretty printing
 

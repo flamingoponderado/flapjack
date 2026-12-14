@@ -11171,7 +11171,7 @@ run_probe mlsexp_typed_probeScript.sml mlsexp_typed_probe.out \
   sexp_typed token_typed read_string_aux_def_typed read_string_def_typed \
   read_string_aux_length_typed read_string_length_typed read_symbol_def_typed read_symbol_length_typed \
   lex_aux_def_typed lex_def_typed parse_aux_def_typed parse_def_typed \
-  fromString_def_typed parse_space_typed lex_aux_length_typed \
+  fromString_def_typed parse_space_typed parse_IMP_LENGTH_LESS_typed lex_aux_length_typed \
   lex_IMP_LENGTH_LESS_typed \
   str_tree_typed pretty_typed newlines_def_typed v2pretty_def_typed \
   get_size_def_typed get_next_size_def_typed annotate_def_typed remove_all_def_typed \
