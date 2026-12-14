@@ -24,3 +24,8 @@ sptree_num_set_domain_eq_typed=∀(t1 :num_set) (t2 :num_set). wf t1 ∧ wf t2 �
 sptree_insert_shadow_typed=∀(t :α num_map) (a :num) (b :α) (c :α). insert a b (insert a c t) = insert a b t
 sptree_insert_swap_typed=∀(t :α num_map) (a :num) (b :α) (c :num) (d :α). a ≠ c ⇒ insert a b (insert c d t) = insert c d (insert a b t)
 sptree_insert_insert_typed=∀(x1 :num) (x2 :num) (v1 :α) (v2 :α) (t :α num_map). insert x1 v1 (insert x2 v2 t) = if x1 = x2 then insert x1 v1 t else insert x2 v2 (insert x1 v1 t)
+sptree_lookup_fromAList_toAList_typed=∀(t :α num_map) (x :num). lookup x (fromAList (toAList t)) = lookup x t
+sptree_mapi_fromList_typed=mapi (f :num -> β -> α) (fromList (ls :β list)) = fromList (MAPi f ls)
+sptree_list_to_num_set_def_typed=isEmpty (list_to_num_set ([] :num list)) ∧ ∀(n :num) (ns :num list). list_to_num_set (n::ns) = insert n () (list_to_num_set ns)
+sptree_domain_list_to_num_set_typed=∀(xs :num list). (x :num) ∈ domain (list_to_num_set xs) ⇔ MEM x xs
+sptree_wf_list_to_num_set_typed=∀(ls :num list). wf (list_to_num_set ls)

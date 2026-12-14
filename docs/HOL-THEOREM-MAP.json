@@ -195099,5 +195099,45 @@
   "lean_name": "sptInsertInsert",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against sptree_insert_insert_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL insert_insert (sptreeScript.sml:1612-1615) is `!x1 x2 v1 v2 t. insert x1 v1 (insert x2 v2 t) = if x1 = x2 then insert x1 v1 t else insert x2 v2 (insert x1 v1 t)`. Lean sptInsertInsert {\u03b1} (x1 x2 : Nat) (v1 v2 : \u03b1) (t : Spt \u03b1) keeps HOL's explicit binder order and states the same if-then-else equation over the tagged sptInsert. HOL uses it to derive insert_shadow; the port derives it from the shadow and swap facts, a three-line case split. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "lookup_fromAList_toAList",
+  "lean_path": "Flapjack/Misc/Sptree/FromAList/ToAList.lean",
+  "lean_name": "sptLookupFromAListToAList",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_lookup_fromAList_toAList_typed (scripts/hol-probes/sptree_laws_typed_probe.out, printed from the real sptreeTheory): HOL lookup_fromAList_toAList (sptreeScript.sml:1501-1505) is `!t x. lookup x (fromAList (toAList t)) = lookup x t`. Lean sptLookupFromAListToAList {\u03b1} (t : Spt \u03b1) (x : Nat) keeps HOL's binder order and states the same equation with fromAList/toAList read through the tagged sptFromAList/sptToAList renderings. HOL rewrites with lookup_fromAList and ALOOKUP_toAList; the port uses the same two tagged renderings, a one-line proof. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "mapi_fromList",
+  "lean_path": "Flapjack/Misc/Sptree/MapiFromList.lean",
+  "lean_name": "sptMapiFromList",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_mapi_fromList_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL mapi_fromList (sptreeScript.sml:2152-2153) is `mapi f (fromList ls) = fromList (MAPi f ls)` with free f and ls. Lean sptMapiFromList {\u03b1 \u03b2} (f : Nat -> \u03b1 -> \u03b2) (ls : List \u03b1) keeps that order and states the same equation with mapi/fromList read through the reviewed sptMapi/sptFromList renderings and HOL's MAPi as List.mapIdx. HOL's proof is spt_eq_thm with wf_mapi, wf_fromList and the lookup equations; the port does the same through the tagged sptEqThm, sptWfMapi, sptWfFromList, lookup_mapi and lookup_fromList renderings, with List.getElem_mapIdx closing the list side - six lines against HOL's three. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "list_to_num_set_def",
+  "lean_path": "Flapjack/Misc/Sptree/NumSetFromList.lean",
+  "lean_name": "sptListToNumSet",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_list_to_num_set_def_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL list_to_num_set_def (sptreeScript.sml:2026-2029) is the two-clause definition `list_to_num_set [] = LN` and `list_to_num_set (n::ns) = insert n () (list_to_num_set ns)` (the probe prints the base clause as isEmpty (list_to_num_set []), HOL's rendering of `= LN`). Lean sptListToNumSet : List Nat -> NumSet keeps the same two clauses with LN as `.ln`, insert as the tagged sptInsert and the unit payload `()`. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "domain_list_to_num_set",
+  "lean_path": "Flapjack/Misc/Sptree/NumSetFromList.lean",
+  "lean_name": "sptMem_sptListToNumSet",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_domain_list_to_num_set_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL domain_list_to_num_set (sptreeScript.sml:2036-2040) is `!xs. x IN domain (list_to_num_set xs) <=> MEM x xs` with the free x quantified outside the explicit xs. Lean sptMem_sptListToNumSet (xs : List Nat) (x : Nat) keeps the explicit xs first and the free x after it, states the same equivalence with `IN domain` read through sptMem/sptDomain and MEM as List membership. HOL inducts on the list; the port is the same induction over the tagged membership-after-insert clause. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "wf_list_to_num_set",
+  "lean_path": "Flapjack/Misc/Sptree/NumSetFromList.lean",
+  "lean_name": "sptWf_sptListToNumSet",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_wf_list_to_num_set_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL wf_list_to_num_set (sptreeScript.sml:2138-2142, [simp]) is the Bool theorem `!ls. wf (list_to_num_set ls)`. Lean sptWf_sptListToNumSet (xs : List Nat) states `sptWf (sptListToNumSet xs) = true`, the same Bool fact over the tagged list_to_num_set definition (HOL's Bool-valued wf rendered as `= true`, as in wf_LN). HOL inducts with wf_insert; the port is the same induction over the tagged wf_insert. HOL marks it [simp]; the port deliberately leaves the Lean simp set unchanged, so that is the only difference and it is an attribute, not the statement. No hypothesis is added."
  }
 ]
