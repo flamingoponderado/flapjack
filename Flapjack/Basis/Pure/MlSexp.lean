@@ -312,10 +312,69 @@ theorem lexAux_length (depth : Nat) (input : List HolChar) (acc : List Token)
     simp only [List.length_cons]
     omega
 
+/-- Strict version of `lexAux_length` for a nonempty input: a successful
+    `lexAux` consumes at least the first character, so the returned suffix is no
+    longer than the tail. HOL derives this from `lex_aux_length` plus the two
+    `read_*_length` facts inside `lex_IMP_LENGTH_LESS`; it is stated separately
+    here so that theorem needs only the two facts, not the full twelve-case
+    induction. -/
+private theorem lexAux_cons_length (depth : Nat) (c : HolChar) (cs : List HolChar)
+    (acc : List Token) (e : List Token) (out : List HolChar)
+    (h : lexAux depth (c :: cs) acc = .inr (e, out)) : out.length ≤ cs.length := by
+  rw [lexAux.eq_def] at h
+  simp only [] at h
+  split at h
+  · exact lexAux_length depth cs acc e out h
+  · split at h
+    · exact lexAux_length (depth + 1) cs (.OPEN :: acc) e out h
+    · split at h
+      · split at h
+        · cases h
+        · split at h
+          · obtain ⟨-, rfl⟩ := h
+            simp
+          · exact lexAux_length (depth - 1) cs (.CLOSE :: acc) e out h
+      · split at h
+        · split at h
+          · cases h
+          · rename_i _ _ _ _ s' rest' heq
+            split at h
+            · obtain ⟨-, rfl⟩ := h
+              exact readString_length s' out cs heq
+            · have := lexAux_length depth rest' (.SYMBOL s' :: acc) e out h
+              have := readString_length s' rest' cs heq
+              omega
+        · split at h
+          · obtain ⟨-, rfl⟩ := h
+            exact readSymbol_length (readSymbol cs [c]).fst (readSymbol cs [c]).snd cs [c] rfl
+          · have := lexAux_length depth (readSymbol cs [c]).snd
+              (.SYMBOL (readSymbol cs [c]).fst :: acc) e out h
+            have := readSymbol_length (readSymbol cs [c]).fst (readSymbol cs [c]).snd cs [c] rfl
+            omega
+
 /-- Original `lex_def`: lex (at most) one s-expression from the input. -/
 @[hol "cakeml/basis/pure/mlsexpScript.sml" "lex_def"]
 def lex (input : List HolChar) : Result MlString (List Token) :=
   lexAux 0 input []
+
+/-- Original `lex_IMP_LENGTH_LESS`: a successful lex either leaves a strictly
+    shorter suffix or no tokens at all (the latter only for the empty input). -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "lex_IMP_LENGTH_LESS"]
+theorem lex_IMP_LENGTH_LESS (input : List HolChar) (x : List Token) (rest : List HolChar)
+    (h : lex input = .inr (x, rest)) : rest.length < input.length ∨ x = [] := by
+  cases input with
+  | nil =>
+    right
+    simp only [lex, lexAux.eq_def] at h
+    simp only [if_true, Sum.inr.injEq, Prod.mk.injEq] at h
+    obtain ⟨hx, -⟩ := h
+    exact hx.symm
+  | cons c cs =>
+    left
+    simp only [lex] at h
+    have := lexAux_cons_length 0 c cs [] x rest h
+    simp only [List.length_cons]
+    omega
 
 /-- Original `parse_aux_def`: build the s-expression from the reversed token
     list, keeping one list of items per open parenthesis. -/

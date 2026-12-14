@@ -194095,5 +194095,13 @@
   "lean_name": "lexAux_length",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with lex_aux_length_typed (`\u2200depth input acc e rest. lex_aux depth input acc = INR (e, rest) \u21d2 STRLEN rest \u2264 STRLEN input`): the Lean statement binds the same five universals in the same order (HOL's free `e` and `rest` are the explicit `e` and `out`), keeps the `INR` premise as the hypothesis `h` and the same conclusion; `STRLEN` is `List.length`. The translations are the reviewed ones from `lex_aux_def`: `string = char list` as `List HolChar`, `INR` as `Sum.inr`, and the local `result` abbreviation as `Result`. Q27 disclosure: HOL proves this in a five-line `ho_match_mp_tac lex_aux_ind`/`gvs [lex_aux_def, AllCaseEqs()]`/two `imp_res_tac` script; Lean has no `gvs`, so the twelve `lexAux.induct` cases are discharged explicitly and the two `readString` branches split the dependent match, making the proof about 18x HOL's script (disclosed beside the declaration)."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "lex_IMP_LENGTH_LESS",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "lex_IMP_LENGTH_LESS",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with lex_IMP_LENGTH_LESS_typed (`\u2200input x rest. lex input = INR (x, rest) \u21d2 STRLEN rest < STRLEN input \u2228 x = []`): the Lean statement binds the same three universals in the same order and keeps the same disjunctive conclusion, with `STRLEN` as `List.length` and `INR` as `Sum.inr`. The proof is 11 lines against HOL's eight, and the case analysis HOL performs inline (`Cases_on input`, `fs [lex_aux_def, AllCaseEqs()]`) lives in the private `lexAux_cons_length` helper, which derives the strict suffix bound for a nonempty input from `lexAux_length` and the two `read_*_length` facts; it is untagged because HOL has no counterpart declaration."
  }
 ]

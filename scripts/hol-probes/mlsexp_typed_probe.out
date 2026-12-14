@@ -13,3 +13,4 @@ parse_def_typed=∀(input :string). parse input = case lex input of (INL (msg,re
 fromString_def_typed=∀(input :mlstring). (fromString input :sexp option) = case parse (explode input) of (INL v :mlstring # string + sexp # string) => (NONE :sexp option) | (INR (se,v3) :mlstring # string + sexp # string) => SOME se
 parse_space_typed=parse (STRING #"\n" (xs :string)) = parse xs
 lex_aux_length_typed=∀(depth :num) (input :string) (acc :token list) (e :token list) (rest :string). lex_aux depth input acc = (INR (e,rest) :mlstring # string + token list # string) ⇒ STRLEN rest ≤ STRLEN input
+lex_IMP_LENGTH_LESS_typed=∀(input :string) (x :token list) (rest :string). lex input = (INR (x,rest) :mlstring # string + token list # string) ⇒ STRLEN rest < STRLEN input ∨ x = ([] :token list)
