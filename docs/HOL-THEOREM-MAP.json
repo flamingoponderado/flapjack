@@ -194367,5 +194367,21 @@
   "hol_name": "fromString_sexp_to_pretty_string",
   "lean_name": "fromString_sexp_to_pretty_string",
   "reviewer": "Source comparison with fromString_sexp_to_pretty_string_typed (`(fromString (sexp_to_pretty_string (x :sexp)) :sexp option) = SOME x`): same binder `x`, same conclusion. `fromString`/`sexp_to_pretty_string` are `fromString`/`sexpToPrettyString`, `SOME` is `some`. Proof applies `parse_sexp_to_pretty_string` at `s = []`, as in HOL."
+ },
+ {
+  "lean_path": "Flapjack/CakeParser/LexerImpl.lean",
+  "lean_name": "lexUntilToplevelSemicolonTokens",
+  "hol_path": "cakeml/compiler/parsing/lexer_implScript.sml",
+  "hol_name": "lex_until_toplevel_semicolon_tokens_def",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with lex_until_toplevel_semicolon_tokens_def_typed (scripts/hol-probes/lexer_impl_typed_probe.out): HOL `\\u2200(input :(token # \\u03b1) list). lex_until_toplevel_semicolon_tokens input = lex_aux_tokens ([] :(token # \\u03b1) list) (0 :num) input`. Lean lexUntilToplevelSemicolonTokens is the same point-free equation `lexAuxTokens [] 0 input`; the accumulator starts empty and the depth starts at 0, in HOL's argument order. The one carrier difference is that HOL's location payload is the type variable \\u03b1 whereas Lean fixes it to `Locs`, exactly as the already-reviewed `lexAuxTokens` row does and as every consumer in lexer_impl instantiates it. No hypothesis is added."
+ },
+ {
+  "lean_path": "Flapjack/CakeParser/LexerImpl.lean",
+  "lean_name": "lexImplAllTokens",
+  "hol_path": "cakeml/compiler/parsing/lexer_implScript.sml",
+  "hol_name": "lex_impl_all_tokens_def",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with lex_impl_all_tokens_def_typed (scripts/hol-probes/lexer_impl_typed_probe.out): HOL `\\u2200(input :(token # \\u03b1) list). lex_impl_all_tokens input = case lex_until_toplevel_semicolon_tokens input of NONE => ([] :(token # \\u03b1) list list) | SOME (t,input') => t::lex_impl_all_tokens input'`. Lean lexImplAllTokens matches on `lexUntilToplevelSemicolonTokens input`, returning `[]` on `none` and `chunk :: lexImplAllTokens rest` on `some (chunk, rest)`, i.e. the same `case` with HOL's `NONE`/`SOME` rendered as `none`/`some`. The termination measure is the same as HOL's `WF_REL_TAC (measure LENGTH)`: `termination_by input.length`, discharged by the private helper `lexAuxTokens_length`, the counterpart of HOL's `[local]` `lex_aux_tokens_LESS`. The same `Locs`-for-\\u03b1 carrier note applies as for lexAuxTokens. No hypothesis is added."
  }
 ]

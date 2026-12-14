@@ -25,3 +25,6 @@ fun emit label name =
 val _ = emit "unhex_alt_def_typed" "unhex_alt_def";
 val _ = emit "num_from_dec_string_alt_def_typed" "num_from_dec_string_alt_def";
 val _ = emit "num_from_hex_string_alt_def_typed" "num_from_hex_string_alt_def";
+val _ = emit "lex_until_toplevel_semicolon_tokens_def_typed"
+  "lex_until_toplevel_semicolon_tokens_def";
+val _ = emit "lex_impl_all_tokens_def_typed" "lex_impl_all_tokens_def";

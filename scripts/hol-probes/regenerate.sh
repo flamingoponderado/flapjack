@@ -11703,6 +11703,8 @@ run_probe json_lang_typed_probeScript.sml json_lang_typed_probe.out \
 run_probe lexer_impl_typed_probeScript.sml lexer_impl_typed_probe.out \
   unhex_alt_def_typed num_from_dec_string_alt_def_typed \
   num_from_hex_string_alt_def_typed \
+  lex_until_toplevel_semicolon_tokens_def_typed \
+  lex_impl_all_tokens_def_typed \
   "$cake_dir/compiler/parsing/lexer_implScript.sml" \
   "$cake_dir/compiler/parsing"
 

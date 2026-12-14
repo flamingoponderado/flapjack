@@ -1,3 +1,5 @@
 unhex_alt_def_typed=∀(x :char). unhex_alt x = if isHexDigit x then UNHEX x else (0 :num)
 num_from_dec_string_alt_def_typed=num_from_dec_string_alt = s2n (10 :num) unhex_alt
 num_from_hex_string_alt_def_typed=num_from_hex_string_alt = s2n (16 :num) unhex_alt
+lex_until_toplevel_semicolon_tokens_def_typed=∀(input :(token # α) list). lex_until_toplevel_semicolon_tokens input = lex_aux_tokens ([] :(token # α) list) (0 :num) input
+lex_impl_all_tokens_def_typed=∀(input :(token # α) list). lex_impl_all_tokens input = case lex_until_toplevel_semicolon_tokens input of (NONE :((token # α) list # (token # α) list) option) => ([] :(token # α) list list) | SOME (t,input') => t::lex_impl_all_tokens input'
