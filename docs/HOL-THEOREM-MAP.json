@@ -194512,5 +194512,61 @@
   "lean_name": "queryNews",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against the typed capture query_news_def_typed (scripts/hol-probes/news_query_typed_probe.out, printed from the real newsTheory): HOL query_news_def (cakeml/pancake/newsScript.sml:77-80) is `query_news s = MEM s feature_lines_tm` over `mlstring`, where the build-time ML value feature_lines_tm is the cleaned enabled-feature list lifted from NEWS.md. Lean queryNews (s : MlString) : Bool := decide (s in newsFeatureLinesTm) matches the single equation: the same mlstring carrier, the same bool-valued MEM membership rendered by decide, and the identical 21-element literal list [varshifts, exndecls, add_with_carry, structs, inline, 16bitshmem, shapedecls, shapechecks, globals, top, staticchecks, annots, emptyblocks, st, biw, 32bitshmem, main_return, explore, mep, swcomp, andor] transcribed as Flapjack.Basis.Pure.MlString.ofString literals in newsFeatureLinesTm. feature_lines_tm is an ML value with no textual HOL declaration, so newsFeatureLinesTm stays untagged and its literal is pinned by the same probe. No quantifier, hypothesis or side condition is added. Q27: 4 Lean lines against HOL's 4."
+ },
+ {
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "splitLookup_def",
+  "lean_path": "Flapjack/Misc/BalancedMap/CompareSubmap.lean",
+  "lean_name": "splitLookup",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against splitLookup_def_typed (scripts/hol-probes/balanced_map_compare_submap_typed_probe.out, printed from the real balanced_mapTheory): HOL splitLookup_def (balanced_mapScript.sml:766-788) is `splitLookup cmp k Tip = (Tip,NONE,Tip)` and `splitLookup cmp k (Bin v0 kx x l r) = case cmp k kx of Less => let (lt,z,gt) = splitLookup cmp k l; gt' = link kx x gt r in (lt,z,gt') | Equal => (l,SOME x,r) | Greater => let (lt,z,gt) = splitLookup cmp k r; lt' = link kx x l lt in (lt',z,gt)`. Lean splitLookup {\u03b9 \u03ba \u03bd} (cmp : \u03b9 -> \u03ba -> Ordering) (key : \u03b9) : Map \u03ba \u03bd -> Map \u03ba \u03bd \u00d7 Option \u03bd \u00d7 Map \u03ba \u03bd reproduces all three clauses, the heterogeneous comparator type (HOL cmp : \u03b3 -> \u03b1 -> ordering against a (\u03b1,\u03b2) map), the same let-bound `link` calls and the same `(lt,z,gt)` component order; Ordering.lt/eq/gt render Less/Equal/Greater. No hypothesis or side condition is added."
+ },
+ {
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "compare_def",
+  "lean_path": "Flapjack/Misc/BalancedMap/CompareSubmap.lean",
+  "lean_name": "compare",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against compare_def_typed (scripts/hol-probes/balanced_map_compare_submap_typed_probe.out): HOL compare_def (balanced_mapScript.sml:761-763) is `compare cmp1 cmp2 t1 t2 = list_cmp (pair_cmp cmp1 cmp2) (toAscList t1) (toAscList t2)` with cmp1 : \u03b1 -> \u03b2 -> ordering, cmp2 : \u03b3 -> \u03b4 -> ordering, t1 : (\u03b1,\u03b3), t2 : (\u03b2,\u03b4). Lean compare {\u03b91 \u03b92 \u03ba1 \u03ba2} (cmp1) (cmp2) (t1 : Map \u03b91 \u03ba1) (t2 : Map \u03b92 \u03ba2) : Ordering is `Flapjack.Basis.Pure.MlList.listCompare (pairCmp cmp1 cmp2) (toAscList t1) (toAscList t2)`: same argument order, the reviewed pairCmp rendering of pair_cmp, the reviewed listCompare rendering of list_cmp (ternaryComparisonsTheory.list_compare, re-exported as mllist$list_compare_def) and the tagged toAscList. No hypothesis or side condition is added."
+ },
+ {
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "submap'_def",
+  "lean_path": "Flapjack/Misc/BalancedMap/CompareSubmap.lean",
+  "lean_name": "submap'",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against submap'_def_typed (scripts/hol-probes/balanced_map_compare_submap_typed_probe.out): HOL submap'_def (balanced_mapScript.sml:791-798) has three clauses: `submap' cmp v0 Tip v1 \u21d4 T`, `submap' cmp v2 (Bin v10 v11 v12 v13 v14) Tip \u21d4 F` and `submap' cmp f (Bin v4 kx x l r) (Bin v20 v21 v22 v23 v24) \u21d4 case splitLookup cmp kx (Bin v20 v21 v22 v23 v24) of (lt,NONE,gt) => F | (lt,SOME y,gt) => f x y \u2227 submap' cmp f l lt \u2227 submap' cmp f r gt`, with cmp : \u03b1 -> \u03b2 -> ordering and f : \u03b3 -> \u03b4 -> bool. Lean submap' {\u03b91 \u03b92 \u03ba1 \u03ba2} (cmp : \u03b91 -> \u03b92 -> Ordering) (f : \u03ba1 -> \u03ba2 -> Bool) : Map \u03b91 \u03ba1 -> Map \u03b92 \u03ba2 -> Bool keeps the same clause order (Tip first, then Bin/Tip, then Bin/Bin), the same splitLookup dispatch, and renders HOL's bool T/F/\u2227 as true/false/&&. The NONE branch binds the unused lt/gt components as `_`; the clause structure and result are unchanged. No hypothesis or side condition is added."
+ },
+ {
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "isSubmapOfBy_def",
+  "lean_path": "Flapjack/Misc/BalancedMap/CompareSubmap.lean",
+  "lean_name": "isSubmapOfBy",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against isSubmapOfBy_def_typed (scripts/hol-probes/balanced_map_compare_submap_typed_probe.out): HOL isSubmapOfBy_def (balanced_mapScript.sml:800-802) is `isSubmapOfBy cmp f t1 t2 \u21d4 size t1 \u2264 size t2 \u2227 submap' cmp f t1 t2` with cmp : \u03b1 -> \u03b2 -> ordering, f : \u03b3 -> \u03b4 -> bool, t1 : (\u03b1,\u03b3), t2 : (\u03b2,\u03b4). Lean isSubmapOfBy {\u03b91 \u03b92 \u03ba1 \u03ba2} (cmp) (f) (t1 : Map \u03b91 \u03ba1) (t2 : Map \u03b92 \u03ba2) : Bool is `decide (size t1 \u2264 size t2) && submap' cmp f t1 t2`: the same size bound on the cached sizes, the same conjunction (HOL's bool \u2227 is &&) and the same submap' call. No hypothesis or side condition is added."
+ },
+ {
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "isSubmapOf_def",
+  "lean_path": "Flapjack/Misc/BalancedMap/CompareSubmap.lean",
+  "lean_name": "isSubmapOf",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against isSubmapOf_def_typed (scripts/hol-probes/balanced_map_compare_submap_typed_probe.out): HOL isSubmapOf_def (balanced_mapScript.sml:804-805) is `isSubmapOf cmp t1 t2 \u21d4 isSubmapOfBy cmp ($= : \u03b3 -> \u03b3 -> bool) t1 t2` with cmp : \u03b1 -> \u03b2 -> ordering, t1 : (\u03b1,\u03b3), t2 : (\u03b2,\u03b3) (independent key types, shared value type). Lean isSubmapOf {\u03b91 \u03b92 \u03ba} [DecidableEq \u03ba] (cmp : \u03b91 -> \u03b92 -> Ordering) (t1 : Map \u03b91 \u03ba) (t2 : Map \u03b92 \u03ba) : Bool is `isSubmapOfBy cmp (fun x y => decide (x = y)) t1 t2`. HOL's total boolean equality `$=` on the value type is rendered by `decide (x = y)` with the usual [DecidableEq] binder standing for HOL's total equality (the ALL_DISTINCT convention documented in AGENTS.md, precedents findIndex_allDistinct_reverse and allDistinctFlat); HOL's types are inhabited, so the instance is a rendering of the total equality, not an added hypothesis. The independent key types and the shared value type are preserved."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsetScript.sml",
+  "hol_name": "isSubset_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSet.lean",
+  "lean_name": "isSubset",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against isSubset_def_typed (scripts/hol-probes/mlset_subset_compare_typed_probe.out, printed from the real mlsetTheory): HOL isSubset_def (mlsetScript.sml:40-42) is `isSubset (Set cmp s) (Set v0 t) = balanced_map$isSubmapOf cmp s t` over mlset = Set ('a -> 'a -> ordering) ('a,unit) balanced_map. Lean isSubset {\u03b1} (set1 set2 : MlSet \u03b1) : Bool is `match set1, set2 with | .Set cmp s, .Set _ t => Flapjack.Misc.BalancedMap.isSubmapOf cmp s t`, i.e. the left comparator is kept and the right is discarded exactly as in HOL, over the reviewed isSubmapOf. The unit value type gives the [DecidableEq] instance the tagged isSubmapOf needs; no binder is added to isSubset itself."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsetScript.sml",
+  "hol_name": "compare_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSet.lean",
+  "lean_name": "compare",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against compare_def_typed (scripts/hol-probes/mlset_subset_compare_typed_probe.out): HOL compare_def (mlsetScript.sml:44-46) is `compare (Set cmp s) (Set v0 t) = balanced_map$compare cmp (\u03bb(x:unit) (y:unit). Equal) s t`. Lean compare {\u03b1} (set1 set2 : MlSet \u03b1) : Ordering is `match set1, set2 with | .Set cmp s, .Set _ t => Flapjack.Misc.BalancedMap.compare cmp (fun _ _ => Ordering.eq) s t`: the same left comparator, the same constant Equal value comparator (Ordering.eq) and the same tagged balanced-map compare. No hypothesis or side condition is added."
  }
 ]

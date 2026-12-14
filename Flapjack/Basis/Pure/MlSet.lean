@@ -6,6 +6,7 @@ public import Flapjack.Misc.BalancedMap.Insert
 public import Flapjack.Misc.BalancedMap.Delete
 public import Flapjack.Misc.BalancedMap.Union
 public import Flapjack.Misc.BalancedMap.Fold
+public import Flapjack.Misc.BalancedMap.CompareSubmap
 
 @[expose] public section
 
@@ -21,10 +22,9 @@ comparator paired with a `balanced_map` of unit values; the Lean carrier
 
 `delete_def` inherits the `Nonempty` instance from balanced-map's tagged
 `delete` through the reviewed `inherited_from` route (the same shape as
-`mlmap`'s `delete`).
-`isSubset_def` and `compare_def` are not ported yet: they need
-`balanced_map$isSubmapOf` and `balanced_map$compare`, which have no Lean
-counterpart.
+`mlmap`'s `delete`).  `isSubset_def` and `compare_def` are stated over the
+reviewed `balanced_map$isSubmapOf` and `balanced_map$compare` in
+`Flapjack/Misc/BalancedMap/CompareSubmap.lean`.
 -/
 
 namespace Flapjack.Basis.Pure.MlSet
@@ -72,6 +72,22 @@ noncomputable def delete {α : Type} [Nonempty α] (x : α) (set : MlSet α) : M
 def union {α : Type} (left right : MlSet α) : MlSet α :=
   match left, right with
   | .Set cmp s, .Set _ t => .Set cmp (Flapjack.Misc.BalancedMap.union cmp s t)
+
+/-- Original `isSubset_def` (`mlsetScript.sml:41`): `set1` is a subset of
+    `set2`, through `balanced_map$isSubmapOf`. -/
+@[hol "cakeml/basis/pure/mlsetScript.sml" "isSubset_def"]
+def isSubset {α : Type} (set1 set2 : MlSet α) : Bool :=
+  match set1, set2 with
+  | .Set cmp s, .Set _ t => Flapjack.Misc.BalancedMap.isSubmapOf cmp s t
+
+/-- Original `compare_def` (`mlsetScript.sml:45`): compare the two sets'
+    ascending lists, with the constant `Equal` value comparator, through
+    `balanced_map$compare`. -/
+@[hol "cakeml/basis/pure/mlsetScript.sml" "compare_def"]
+def compare {α : Type} (set1 set2 : MlSet α) : Ordering :=
+  match set1, set2 with
+  | .Set cmp s, .Set _ t =>
+    Flapjack.Misc.BalancedMap.compare cmp (fun _ _ => Ordering.eq) s t
 
 /-- Original `all_def` (`mlsetScript.sml:45`): every element satisfies `f`. -/
 @[hol "cakeml/basis/pure/mlsetScript.sml" "all_def"]

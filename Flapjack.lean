@@ -2688,6 +2688,7 @@ import Flapjack.Misc.BalancedMap.Fold
 import Flapjack.Misc.BalancedMap.Union
 import Flapjack.Misc.BalancedMap.Insert
 import Flapjack.Misc.BalancedMap.Invariants
+import Flapjack.Misc.BalancedMap.CompareSubmap
 import Flapjack.Misc.BalancedMap.KeySetComparison
 import Flapjack.Misc.BalancedMap.KeySets
 import Flapjack.Misc.BalancedMap.Rotations

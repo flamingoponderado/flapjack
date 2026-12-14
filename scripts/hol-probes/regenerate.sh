@@ -6454,6 +6454,14 @@ run_probe balanced_map_key_ordered_types_probeScript.sml balanced_map_key_ordere
   bmkt_ordered bmkt_invariant \
   "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" "$hol_dir/examples/data-structures/balanced_bst"
 
+run_probe balanced_map_compare_submap_typed_probeScript.sml balanced_map_compare_submap_typed_probe.out \
+  "splitLookup_def_typed" "compare_def_typed" "submapPrime_def_typed" "isSubmapOfBy_def_typed" "isSubmapOf_def_typed" \
+  "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" "$hol_dir/examples/data-structures/balanced_bst"
+
+run_probe mlset_subset_compare_typed_probeScript.sml mlset_subset_compare_typed_probe.out \
+  isSubset_def_typed compare_def_typed \
+  "$cake_dir/basis/pure/mlsetScript.sml" "$cake_dir/basis/pure"
+
 run_probe target_oracle_equality_probeScript.sml target_oracle_equality_probe.out \
   count_eq_full_statement oracles_eq_full_statement \
   "$cake_dir/compiler/backend/semantics/targetPropsScript.sml" "$cake_dir/compiler/backend/semantics"
