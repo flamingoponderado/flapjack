@@ -11182,6 +11182,11 @@ run_probe mlset_typed_probeScript.sml mlset_typed_probe.out \
   fold_def_typed \
   "$cake_dir/basis/pure/mlsetScript.sml" "$cake_dir/basis/pure"
 
+run_probe mloption_typed_probeScript.sml mloption_typed_probe.out \
+  getOpt_def_typed filter_def_typed mapPartial_def_typed compose_def_typed \
+  composePartial_def_typed compare_def_typed \
+  "$cake_dir/basis/pure/mloptionScript.sml" "$cake_dir/basis/pure"
+
 run_probe gc_shared_typed_probeScript.sml gc_shared_typed_probe.out \
   heap_restrict_def_typed heap_drop_def_typed heap_take_def_typed heap_split_heap_length_typed heap_segment_IMP_typed gc_state_typed empty_state_def_typed heap_segment_def_typed \
   heap_lookup_PREFIX_typed heap_lookup_EXTEND_typed isSomeDataOrForward_lemma_typed isSomeForwardPointer_def_typed isSomeDataOrForward_def_typed FILTER_LEMMA_typed heaps_similar_REFL_typed heap_map_EMPTY_typed \

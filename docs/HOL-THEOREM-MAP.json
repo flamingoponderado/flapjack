@@ -192984,5 +192984,53 @@
   "lean_name": "fold",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with fold_def_typed (`\u2200(f :\u03b2 -> \u03b1 -> \u03b1) (e :\u03b1) (cmp) (s). fold f e (Set cmp s) = foldrWithKey (\u03bbk _ t. f k t) e s`): the Lean clause keeps the same accumulator type and fold order over the reviewed `BalancedMap.foldrWithKey`. the carrier is `MlSet`, HOL's `Datatype: mlset = Set ('a -> 'a -> ordering) (('a,unit) balanced_map)`, with the reviewed `Flapjack.Misc.BalancedMap.Map` carrier and `Ordering` for HOL's `ordering`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mloptionScript.sml",
+  "hol_name": "getOpt_def",
+  "lean_path": "Flapjack/Basis/Pure/MlOption.lean",
+  "lean_name": "getOpt",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with getOpt_def_typed (the two-clause definition `getOpt (SOME v) a = v` and `getOpt NONE a = a`): the Lean clauses keep both cases in HOL's order and introduce no premise."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mloptionScript.sml",
+  "hol_name": "filter_def",
+  "lean_path": "Flapjack/Basis/Pure/MlOption.lean",
+  "lean_name": "filter",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with filter_def_typed (`filter f a = if f a then SOME a else NONE`): the Lean clause keeps the same test and both branches."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mloptionScript.sml",
+  "hol_name": "mapPartial_def",
+  "lean_path": "Flapjack/Basis/Pure/MlOption.lean",
+  "lean_name": "mapPartial",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with mapPartial_def_typed (`mapPartial f opt = OPTION_BIND opt f`): HOL's `OPTION_BIND` is `Option.bind` with the same argument order."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mloptionScript.sml",
+  "hol_name": "compose_def",
+  "lean_path": "Flapjack/Basis/Pure/MlOption.lean",
+  "lean_name": "compose",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with compose_def_typed (`compose f g a = case g a of NONE => NONE | SOME v => SOME (f v)`): the Lean clause keeps HOL's clause order (`none` first) and the same binder order f, g, a."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mloptionScript.sml",
+  "hol_name": "composePartial_def",
+  "lean_path": "Flapjack/Basis/Pure/MlOption.lean",
+  "lean_name": "composePartial",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with composePartial_def_typed (`composePartial f g a = case g a of NONE => NONE | SOME v => f v`): the Lean clause keeps HOL's clause order and the same binder order."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mloptionScript.sml",
+  "hol_name": "compare_def",
+  "lean_path": "Flapjack/Basis/Pure/MlOption.lean",
+  "lean_name": "compare",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with compare_def_typed (`\u2200(f :\u03b1 -> \u03b2 -> ordering) (x :\u03b1 option) (y :\u03b2 option). compare f x y = ...` with `NONE` ordered first): the Lean definition keeps the two independent option types, the same nested case order and `Ordering.eq/lt/gt` for `EQUAL/LESS/GREATER`."
  }
 ]
