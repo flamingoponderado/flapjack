@@ -1,0 +1,246 @@
+module
+
+public import Flapjack.Basis.Pure.MlString
+
+@[expose] public section
+
+/-!
+# `mlsexp`: mlstring s-expressions
+
+Counterpart of `cakeml/basis/pure/mlsexpScript.sml`: the `sexp` and `token`
+datatypes, the lexer (`read_string_aux`, `read_symbol`, `lex_aux`) and the
+parser (`parse_aux`, `parse`, `fromString`).
+
+HOL's `string` is `char list`, so the input of every lexer function is
+`List HolChar`, and HOL's local `result` abbreviation `(α # string) +
+(β # string)` is `Result α β`. `INL`/`INR` are `Sum.inl`/`Sum.inr`, HOL's
+`STRING c rest` is `c :: rest` and `isSpace` is the reviewed `holIsSpace`.
+-/
+
+namespace Flapjack.Basis.Pure.MlSexp
+
+open Flapjack.Basis.Pure.MlString
+open Flapjack.Basis.Pure.MlString.MlString
+
+/-- HOL `sexp = Atom mlstring | Expr (sexp list)`. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "sexp"]
+inductive Sexp where
+  /-- HOL `Atom mlstring`. -/
+  | Atom (value : MlString) : Sexp
+  /-- HOL `Expr (sexp list)`. -/
+  | Expr (items : List Sexp) : Sexp
+
+/-- HOL `token = OPEN | CLOSE | SYMBOL mlstring`. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "token"]
+inductive Token where
+  /-- HOL `OPEN`. -/
+  | OPEN : Token
+  /-- HOL `CLOSE`. -/
+  | CLOSE : Token
+  /-- HOL `SYMBOL mlstring`. -/
+  | SYMBOL (value : MlString) : Token
+
+/-- HOL's local abbreviation `(α # string) + (β # string)` (`result`), with
+    HOL's `string = char list`. It is a type abbreviation, not a declaration,
+    so it carries no HOL tag. -/
+abbrev Result (α β : Type) := Sum (α × List HolChar) (β × List HolChar)
+
+/-- Original `read_string_aux_def`: read a string literal, collecting its
+    characters into `acc` and translating escape sequences. The two clauses are
+    HOL's `[]` and `c::rest` equations, with HOL's nested `case rest of`
+    kept as a `match` on the remaining characters. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "read_string_aux_def"]
+def readStringAux : List HolChar → List HolChar → Result MlString MlString
+  | [], _acc => .inl (ofString "read_string_aux: unterminated string literal", [])
+  | c :: rest, acc =>
+    if c = (34 : HolChar) then .inr (.implode acc.reverse, rest)
+    else if c = (92 : HolChar) then
+      match rest with
+      | [] => readStringAux [] acc
+      | e :: rest =>
+        if e = (92 : HolChar) then readStringAux rest ((92 : HolChar) :: acc)
+        else if e = (34 : HolChar) then readStringAux rest ((34 : HolChar) :: acc)
+        else if e = (48 : HolChar) then readStringAux rest ((0 : HolChar) :: acc)
+        else if e = (110 : HolChar) then readStringAux rest ((10 : HolChar) :: acc)
+        else if e = (114 : HolChar) then readStringAux rest ((13 : HolChar) :: acc)
+        else if e = (116 : HolChar) then readStringAux rest ((9 : HolChar) :: acc)
+        else .inl (ofString "read_string_aux: unrecognised escape", rest)
+    else readStringAux rest (c :: acc)
+
+/-- Original `read_string_def`: read a string literal from the input. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "read_string_def"]
+def readString (input : List HolChar) : Result MlString MlString :=
+  readStringAux input []
+
+/-- Original `read_string_aux_length`: a successful read leaves a suffix no
+    longer than the input. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "read_string_aux_length"]
+theorem readStringAux_length (s : MlString) (rest : List HolChar)
+    (input acc : List HolChar) (h : readStringAux input acc = .inr (s, rest)) :
+    rest.length ≤ input.length := by
+  fun_induction readStringAux input acc with
+  | case1 => simp at h
+  | case2 =>
+    simp only [Sum.inr.injEq, Prod.mk.injEq] at h
+    obtain ⟨-, rfl⟩ := h
+    simp only [List.length_cons]
+    omega
+  | case3 =>
+    rename_i hc ih
+    have := ih h
+    simp only [List.length_cons]
+    omega
+  | case4 =>
+    rename_i hc ih
+    have := ih h
+    simp only [List.length_cons]
+    omega
+  | case5 =>
+    rename_i hc ih
+    have := ih h
+    simp only [List.length_cons]
+    omega
+  | case6 =>
+    rename_i hc ih
+    have := ih h
+    simp only [List.length_cons]
+    omega
+  | case7 =>
+    rename_i hc ih
+    have := ih h
+    simp only [List.length_cons]
+    omega
+  | case8 =>
+    rename_i hc ih
+    have := ih h
+    simp only [List.length_cons]
+    omega
+  | case9 =>
+    rename_i hc ih
+    have := ih h
+    simp only [List.length_cons]
+    omega
+  | case10 => simp at h
+  | case11 =>
+    rename_i hc ih
+    have := ih h
+    simp only [List.length_cons]
+    omega
+
+/-- Original `read_string_length`: a successful read leaves a suffix no longer
+    than the input. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "read_string_length"]
+theorem readString_length (s : MlString) (rest input : List HolChar)
+    (h : readString input = .inr (s, rest)) : rest.length ≤ input.length :=
+  readStringAux_length s rest input [] h
+
+/-- Original `read_symbol_def`: read until a closing parenthesis or a space.
+    HOL's `#")" \/ isSpace c` is the Boolean `||` of the two tests. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "read_symbol_def"]
+def readSymbol : List HolChar → List HolChar → MlString × List HolChar
+  | [], acc => (.implode acc.reverse, [])
+  | c :: cs, acc =>
+    if c = (41 : HolChar) || holIsSpace c then (.implode acc.reverse, c :: cs)
+    else readSymbol cs (c :: acc)
+
+/-- Original `read_symbol_length`: a symbol read leaves a suffix no longer than
+    the input. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "read_symbol_length"]
+theorem readSymbol_length (s : MlString) (rest input acc : List HolChar)
+    (h : readSymbol input acc = (s, rest)) : rest.length ≤ input.length := by
+  induction input generalizing acc with
+  | nil =>
+    simp only [readSymbol, Prod.mk.injEq] at h
+    obtain ⟨-, rfl⟩ := h
+    simp
+  | cons c cs ih =>
+    simp only [readSymbol] at h
+    split at h
+    · simp only [Prod.mk.injEq] at h
+      obtain ⟨-, rfl⟩ := h
+      simp only [List.length_cons]
+      omega
+    · have := ih (c :: acc) h
+      simp only [List.length_cons]
+      omega
+
+/-- Original `lex_aux_def`: lex one s-expression, tracking parenthesis depth.
+    HOL's termination measure `LENGTH input` is the Lean `termination_by`
+    below; the two `read_*` branches recurse on the suffix those functions
+    return, which their length theorems bound. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "lex_aux_def"]
+def lexAux (depth : Nat) (input : List HolChar) (acc : List Token) :
+    Result MlString (List Token) :=
+  match input with
+  | [] =>
+    if depth = 0 then .inr (acc, [])
+    else .inl (ofString "lex_aux: missing closing parenthesis", [])
+  | c :: cs =>
+    if holIsSpace c then lexAux depth cs acc
+    else if c = (40 : HolChar) then lexAux (depth + 1) cs (.OPEN :: acc)
+    else if c = (41 : HolChar) then
+      if depth = 0 then .inl (ofString "lex_aux: too many closing parenthesis", cs)
+      else if depth = 1 then .inr (.CLOSE :: acc, cs)
+      else lexAux (depth - 1) cs (.CLOSE :: acc)
+    else if c = (34 : HolChar) then
+      match _hstr : readString cs with
+      | .inl (msg, rest) => .inl (msg, rest)
+      | .inr (s, rest) =>
+        if depth = 0 then .inr ([.SYMBOL s], rest)
+        else lexAux depth rest (.SYMBOL s :: acc)
+    else
+      match _hsym : readSymbol cs [c] with
+      | (s, rest) =>
+        if depth = 0 then .inr ([.SYMBOL s], rest)
+        else lexAux depth rest (.SYMBOL s :: acc)
+termination_by input.length
+decreasing_by
+  all_goals
+    simp_wf
+  all_goals
+    try omega
+  all_goals
+    try
+      have h := readString_length _ _ _ _hstr
+      omega
+  all_goals
+    try
+      have h := readSymbol_length _ _ _ _ _hsym
+      omega
+
+/-- Original `lex_def`: lex (at most) one s-expression from the input. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "lex_def"]
+def lex (input : List HolChar) : Result MlString (List Token) :=
+  lexAux 0 input []
+
+/-- Original `parse_aux_def`: build the s-expression from the reversed token
+    list, keeping one list of items per open parenthesis. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "parse_aux_def"]
+def parseAux : List Token → List Sexp → List (List Sexp) → List Sexp
+  | [], xs, _s => xs
+  | .CLOSE :: rest, xs, s => parseAux rest [] (xs :: s)
+  | .OPEN :: rest, xs, s =>
+    match s with
+    | [] => parseAux rest xs s
+    | y :: ys => parseAux rest (Sexp.Expr xs :: y) ys
+  | .SYMBOL sy :: rest, xs, s => parseAux rest (Sexp.Atom sy :: xs) s
+
+/-- Original `parse_def`: parse (at most) one s-expression, failing exactly
+    when lexing fails or the input holds no token. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "parse_def"]
+def parse (input : List HolChar) : Result MlString Sexp :=
+  match lex input with
+  | .inl (msg, rest) => .inl (msg, rest)
+  | .inr (revToks, rest) =>
+    match parseAux revToks [] [] with
+    | [] => .inl (ofString "parse: empty input", rest)
+    | v :: _ => .inr (v, rest)
+
+/-- Original `fromString_def`: the Basis-library entry point. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "fromString_def"]
+def fromString (input : MlString) : Option Sexp :=
+  match parse (explode input) with
+  | .inl _ => none
+  | .inr (se, _) => some se
+
+end Flapjack.Basis.Pure.MlSexp

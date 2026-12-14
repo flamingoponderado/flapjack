@@ -193975,5 +193975,109 @@
   ],
   "inherited_from": "toList",
   "reviewer": "Source comparison with pp_vector_def_typed (`\u2200f v. pp_vector f v = pp_app_block \u00abVector.fromList\u00bb [pp_list f (toList v)]`): the same application over `mlvector$toList`. The `[Nonempty \u03b1]` instance renders HOL's total `EL` transitively through `inherited_from`: the producer `toList` is a tagged `total_function_inhabitants` declaration whose own source reaches `holEl`, and its identifier occurs in this declaration's signature. The carrier is `HolVector`, the reviewed one-constructor rendering of HOL's `vector`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "sexp",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "Sexp",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with sexp_typed (`Atom::mlstring -> sexp; Expr::sexp list -> sexp`): the Lean inductive has the same two constructors with the same payload types. HOL's `string` is `char list`, so the input is `List HolChar`; HOL's `STRING c rest` is `c :: rest`, `isSpace` is the reviewed `holIsSpace`, and the local `result` abbreviation `(\u03b1 # string) + (\u03b2 # string)` is `Result \u03b1 \u03b2` with `INL`/`INR` as `Sum.inl`/`Sum.inr`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "token",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "Token",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with token_typed (`OPEN::token; CLOSE::token; SYMBOL::mlstring -> token`): the Lean inductive has the same three constructors; `OPEN`/`CLOSE` keep HOL's names because `open` is a Lean keyword. HOL's `string` is `char list`, so the input is `List HolChar`; HOL's `STRING c rest` is `c :: rest`, `isSpace` is the reviewed `holIsSpace`, and the local `result` abbreviation `(\u03b1 # string) + (\u03b2 # string)` is `Result \u03b1 \u03b2` with `INL`/`INR` as `Sum.inl`/`Sum.inr`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "read_string_aux_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "readStringAux",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with read_string_aux_def_typed (the two-clause conjunction `read_string_aux [] acc = INL (\u00ab...unterminated string literal\u00bb, [])` and `read_string_aux (c::rest) acc = if c = #\"\\\"\" then INR (implode (REVERSE acc), rest) else if c = #\"\\\\\" then case rest of [] => read_string_aux rest acc | e::rest => (the seven escape tests) else read_string_aux rest (c::acc)`): the Lean definition keeps both clauses, the same character codes (34 quote, 92 backslash, 0, 10, 13, 9 for `\\0`/`\\n`/`\\r`/`\\t`) and the same nested `match` on the remaining characters. HOL's `string` is `char list`, so the input is `List HolChar`; HOL's `STRING c rest` is `c :: rest`, `isSpace` is the reviewed `holIsSpace`, and the local `result` abbreviation `(\u03b1 # string) + (\u03b2 # string)` is `Result \u03b1 \u03b2` with `INL`/`INR` as `Sum.inl`/`Sum.inr`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "read_string_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "readString",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with read_string_def_typed (`read_string input = read_string_aux input \"\"`): the same equation with the empty accumulator. HOL's `string` is `char list`, so the input is `List HolChar`; HOL's `STRING c rest` is `c :: rest`, `isSpace` is the reviewed `holIsSpace`, and the local `result` abbreviation `(\u03b1 # string) + (\u03b2 # string)` is `Result \u03b1 \u03b2` with `INL`/`INR` as `Sum.inl`/`Sum.inr`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "read_string_aux_length",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "readStringAux_length",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with read_string_aux_length_typed (`\u2200input acc. read_string_aux input acc = INR (s, rest) \u21d2 STRLEN rest \u2264 STRLEN input`, with `s` and `rest` free): the Lean statement puts the two free variables first and keeps the same explicit binders and the same conclusion as `rest.length \u2264 input.length`. HOL's `string` is `char list`, so the input is `List HolChar`; HOL's `STRING c rest` is `c :: rest`, `isSpace` is the reviewed `holIsSpace`, and the local `result` abbreviation `(\u03b1 # string) + (\u03b2 # string)` is `Result \u03b1 \u03b2` with `INL`/`INR` as `Sum.inl`/`Sum.inr`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "read_string_length",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "readString_length",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with read_string_length_typed (`read_string input = INR (s, rest) \u21d2 STRLEN rest \u2264 STRLEN input`, free `s`, `rest`): the Lean statement keeps the free variables first and derives the result from `readStringAux_length`. HOL's `string` is `char list`, so the input is `List HolChar`; HOL's `STRING c rest` is `c :: rest`, `isSpace` is the reviewed `holIsSpace`, and the local `result` abbreviation `(\u03b1 # string) + (\u03b2 # string)` is `Result \u03b1 \u03b2` with `INL`/`INR` as `Sum.inl`/`Sum.inr`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "read_symbol_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "readSymbol",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with read_symbol_def_typed (the two clauses `read_symbol [] acc = (implode (REVERSE acc), [])` and `read_symbol (c::cs) acc = if c = #\")\" \\/ isSpace c then (implode (REVERSE acc), c::cs) else read_symbol cs (c::acc)`): the Lean definition keeps both clauses and renders HOL's disjunction as the Boolean `||` of `c = 41` and `holIsSpace c`. HOL's `string` is `char list`, so the input is `List HolChar`; HOL's `STRING c rest` is `c :: rest`, `isSpace` is the reviewed `holIsSpace`, and the local `result` abbreviation `(\u03b1 # string) + (\u03b2 # string)` is `Result \u03b1 \u03b2` with `INL`/`INR` as `Sum.inl`/`Sum.inr`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "read_symbol_length",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "readSymbol_length",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with read_symbol_length_typed (`\u2200input acc. read_symbol input acc = (s, rest) \u21d2 STRLEN rest \u2264 STRLEN input`, free `s`, `rest`): the Lean statement keeps the free variables first and the same conclusion. HOL's `string` is `char list`, so the input is `List HolChar`; HOL's `STRING c rest` is `c :: rest`, `isSpace` is the reviewed `holIsSpace`, and the local `result` abbreviation `(\u03b1 # string) + (\u03b2 # string)` is `Result \u03b1 \u03b2` with `INL`/`INR` as `Sum.inl`/`Sum.inr`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "lex_aux_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "lexAux",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with lex_aux_def_typed (the two-clause conjunction `lex_aux depth [] acc = if depth = 0 then INR (acc, []) else INL (\u00ablex_aux: missing closing parenthesis\u00bb, [])` and the `c::cs` clause with the space/`(`/`)`/`\"`/symbol branches): the Lean definition keeps every branch and the same error strings. HOL's `WF_REL_TAC` on `LENGTH input` is the Lean `termination_by input.length`; the two `read_*` branches recurse on the suffix those functions return, which `readString_length`/`readSymbol_length` bound. HOL's `string` is `char list`, so the input is `List HolChar`; HOL's `STRING c rest` is `c :: rest`, `isSpace` is the reviewed `holIsSpace`, and the local `result` abbreviation `(\u03b1 # string) + (\u03b2 # string)` is `Result \u03b1 \u03b2` with `INL`/`INR` as `Sum.inl`/`Sum.inr`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "lex_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "lex",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with lex_def_typed (`lex input = lex_aux 0 input []`): the same equation. HOL's `string` is `char list`, so the input is `List HolChar`; HOL's `STRING c rest` is `c :: rest`, `isSpace` is the reviewed `holIsSpace`, and the local `result` abbreviation `(\u03b1 # string) + (\u03b2 # string)` is `Result \u03b1 \u03b2` with `INL`/`INR` as `Sum.inl`/`Sum.inr`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "parse_aux_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "parseAux",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with parse_aux_def_typed (the four clauses `parse_aux [] xs s = xs`, `parse_aux (CLOSE::rest) xs s = parse_aux rest [] (xs::s)`, `parse_aux (OPEN::rest) xs s = case s of [] => parse_aux rest xs s | y::ys => parse_aux rest (Expr xs::y) ys` and `parse_aux (SYMBOL sy::rest) xs s = parse_aux rest (Atom sy::xs) s`): the Lean definition keeps the four clauses in HOL's order and the same nesting. HOL's `string` is `char list`, so the input is `List HolChar`; HOL's `STRING c rest` is `c :: rest`, `isSpace` is the reviewed `holIsSpace`, and the local `result` abbreviation `(\u03b1 # string) + (\u03b2 # string)` is `Result \u03b1 \u03b2` with `INL`/`INR` as `Sum.inl`/`Sum.inr`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "parse_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "parse",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with parse_def_typed (`parse input = case lex input of INL (msg,rest) => INL (msg,rest) | INR (rev_toks,rest) => case parse_aux rev_toks [] [] of [] => INL (\u00abparse: empty input\u00bb, rest) | v::_ => INR (v,rest)`): the same two nested cases and the same error string. HOL's `string` is `char list`, so the input is `List HolChar`; HOL's `STRING c rest` is `c :: rest`, `isSpace` is the reviewed `holIsSpace`, and the local `result` abbreviation `(\u03b1 # string) + (\u03b2 # string)` is `Result \u03b1 \u03b2` with `INL`/`INR` as `Sum.inl`/`Sum.inr`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "fromString_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "fromString",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with fromString_def_typed (`fromString input = case parse (explode input) of INL _ => NONE | INR (se, _) => SOME se`): the same equation with `Option.none`/`Option.some`. HOL's `string` is `char list`, so the input is `List HolChar`; HOL's `STRING c rest` is `c :: rest`, `isSpace` is the reviewed `holIsSpace`, and the local `result` abbreviation `(\u03b1 # string) + (\u03b2 # string)` is `Result \u03b1 \u03b2` with `INL`/`INR` as `Sum.inl`/`Sum.inr`."
  }
 ]
