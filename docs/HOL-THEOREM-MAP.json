@@ -194463,5 +194463,13 @@
   "hol_name": "lex_until_top_semicolon_alt_thm",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with lex_until_top_semicolon_alt_thm_typed (scripts/hol-probes/lexer_impl_typed_probe.out). HOL: `case lex_until_top_semicolon_alt input l of NONE => lex_until_toplevel_semicolon input l = NONE | SOME (ts,rest) => lex_until_toplevel_semicolon input l = SOME (MAP token_of_sym_loc ts, rest)`. Lean lexUntilTopSemicolonAlt_thm states exactly that, with `ts.map tokenOfSymLoc` for HOL's `MAP token_of_sym_loc ts`. The proof is HOL's `SIMP_TAC std_ss [lex_until_top_semicolon_alt_def, lex_until_toplevel_semicolon_def, lex_aux_alt_thm]` rendered as unfolding the two entry points and applying the tagged `lexAuxAltThm`; the two `cases` branches are needed only because Lean elaborates a fresh match auxiliary per statement. No hypothesis is added and no carrier differs."
+ },
+ {
+  "lean_path": "Flapjack/CakeParser/LexerImpl.lean",
+  "lean_name": "nextSymAlt",
+  "hol_path": "cakeml/compiler/parsing/lexer_implScript.sml",
+  "hol_name": "next_sym_alt_def",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with next_sym_alt_def_typed (scripts/hol-probes/lexer_impl_typed_probe.out). HOL's two equations are `\\u2200v0. next_sym_alt \"\" v0 = NONE` and the `STRING c str` clause, which mirrors `next_sym` clause for clause and differs only in the number readers: `num_from_dec_string_alt` / `num_from_hex_string_alt` instead of `num_from_dec_string` / `num_from_hex_string`. Lean nextSymAlt is the same two-clause recursion, transcribed from the already-reviewed `nextSymHOL` (the `next_sym_def` port) with exactly those two substitutions: `holNumFromDecString` -> `numFromDecStringAlt`, `holNumFromHexString` -> `numFromHexStringAlt`, and otherwise identical helpers (`readWhile`, `readStringHOL`, `readFfiCallHOL`, `skipCommentHOL`, `readIdentHOL`, `mkCharS`, `isAlphaNumPrimeChar`) and the same `Locs`/`nextLoc` arithmetic including HOL's truncated `STRLEN n - 1`. HOL's `WF_REL_TAC (measure (LENGTH o FST))` is `termination_by str _ => str.length` discharged by `read_while_thm`, `read_string_thm` and `skip_comment_thm`, the same facts `nextSymHOL` uses. No hypothesis is added and no carrier differs."
  }
 ]

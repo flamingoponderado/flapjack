@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.CakeParser.Lexer
+public import Flapjack.CakeParser.LexerHOL
 public import Flapjack.Misc.ASCIInumbers
 
 @[expose] public section
@@ -9,6 +10,8 @@ public import Flapjack.Misc.ASCIInumbers
 namespace Flapjack.CakeParser.LexerImpl
 open Flapjack.Misc.Location
 open Flapjack.Basis.Pure.MlString
+open Flapjack.CakeParser.Lexer
+open Flapjack.CakeParser.LexerHOL
 
 /-- Collect tokens through the first semicolon at nesting depth zero. -/
 @[hol "cakeml/compiler/parsing/lexer_implScript.sml" "lex_aux_tokens_def"]
@@ -91,5 +94,79 @@ def numFromDecStringAlt : List HolChar → Nat := holS2n 10 unhexAlt
 /-- Original `num_from_hex_string_alt_def`: hexadecimal decode via `unhex_alt`. -/
 @[hol "cakeml/compiler/parsing/lexer_implScript.sml" "num_from_hex_string_alt_def"]
 def numFromHexStringAlt : List HolChar → Nat := holS2n 16 unhexAlt
+
+/-- Original `next_sym_alt_def` (`lexer_implScript.sml:177`): the same
+    character scanner as `next_sym` (Lean `nextSymHOL`) but reading numbers
+    through the `unhex_alt`-based `num_from_dec_string_alt` /
+    `num_from_hex_string_alt` decoders. -/
+@[hol "cakeml/compiler/parsing/lexer_implScript.sml" "next_sym_alt_def"]
+noncomputable def nextSymAlt : List HolChar → Locn →
+    Option (Symbol × Locs × List HolChar)
+  | [], _ => none
+  | c :: str, loc =>
+      let tail := str.tail
+      if c = 10 then nextSymAlt str (nextLine loc)
+      else if holIsSpace c then nextSymAlt str (nextLoc 1 loc)
+      else if holIsDigit c then
+        if str ≠ [] ∧ c = 48 ∧ holHd str = 119 then
+          match tail with
+          | [] => some (.errorS, .locs loc loc, [])
+          | first :: rest =>
+              if holIsDigit first then
+                let r := readWhile holIsDigit tail []
+                some (.wordS (numFromDecStringAlt r.1),
+                  .locs loc (nextLoc (r.1.length + 1) loc), r.2)
+              else if first = 120 then
+                let r := readWhile holIsHexDigit tail.tail []
+                some (.wordS (numFromHexStringAlt r.1),
+                  .locs loc (nextLoc (r.1.length + 2) loc), r.2)
+              else some (.errorS, .locs loc loc, tail)
+        else
+          if str ≠ [] ∧ c = 48 ∧ holHd str = 120 then
+            let r := readWhile holIsHexDigit tail []
+            some (.numberS (Int.ofNat (numFromHexStringAlt r.1)),
+              .locs loc (nextLoc r.1.length loc), r.2)
+          else
+            let r := readWhile holIsDigit str []
+            some (.numberS (Int.ofNat (numFromDecStringAlt (c :: r.1))),
+              .locs loc (nextLoc r.1.length loc), r.2)
+      else if c = 126 ∧ str ≠ [] ∧ holIsDigit (holHd str) then
+        let r := readWhile holIsDigit str []
+        some (.numberS (-(Int.ofNat (numFromDecStringAlt r.1))),
+          .locs loc (nextLoc (r.1.length + 1) loc), r.2)
+      else if c = 39 then
+        let r := readWhile isAlphaNumPrimeChar str [c]
+        some (.otherS r.1, .locs loc (nextLoc (r.1.length - 1) loc), r.2)
+      else if c = 34 then
+        let r := readStringHOL str [] (nextLoc 1 loc)
+        some (r.1, .locs loc r.2.1, r.2.2)
+      else if ([42, 41] : List HolChar).isPrefixOf (c :: str) then
+        some (.errorS, .locs loc (nextLoc 2 loc), tail)
+      else if ([35, 34] : List HolChar).isPrefixOf (c :: str) then
+        let r := readStringHOL tail [] (nextLoc 2 loc)
+        some (mkCharS r.1, .locs loc r.2.1, r.2.2)
+      else if ([35, 40] : List HolChar).isPrefixOf (c :: str) then
+        let r := readFfiCallHOL tail [] (nextLoc 2 loc)
+        some (r.1, .locs loc r.2.1, r.2.2)
+      else if ([40, 42] : List HolChar).isPrefixOf (c :: str) then
+        match _hsc : skipCommentHOL tail 0 (nextLoc 2 loc) with
+        | none => some (.errorS, .locs loc (nextLoc 2 loc), [])
+        | some (rest', loc') => nextSymAlt rest' loc'
+      else if c = 95 then some (.otherS [95], .locs loc loc, str)
+      else
+        let r := readIdentHOL (c :: str) loc []
+        some (r.1, .locs loc r.2.1, r.2.2)
+termination_by str _ => str.length
+decreasing_by
+  all_goals simp_wf
+  all_goals
+    first
+      | omega
+      | (have hle := skipCommentHOL_thm tail 0 (nextLoc 2 loc) loc' rest' _hsc
+         have htail : tail.length ≤ str.length := by
+           have htail_eq : tail = str.tail := rfl
+           rw [htail_eq, List.length_tail]
+           omega
+         omega)
 
 end Flapjack.CakeParser.LexerImpl
