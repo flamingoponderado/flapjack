@@ -1209,6 +1209,49 @@ noncomputable def lexUntilTopSemicolonAlt (input : List HolChar) :
 def tokenOfSymLoc : Symbol × Locs → Token × Locs
   | (t, l) => (tokenOfSymbol t, l)
 
+/-- HOL `lex_aux_alt_LESS` (`[local]`, `lexer_implScript.sml:411`): the
+    symbol-level grouping leaves a strictly shorter tail when the accumulator is
+    empty, and never a longer one.  The counterpart of `lexAux_length`, over
+    `lexAuxAlt.induct` (HOL's `lex_aux_alt_ind`). -/
+private theorem lexAuxAlt_length (acc : List (Symbol × Locs)) (depth : Nat)
+    (input : List HolChar) (loc : Locn) (ts : List (Symbol × Locs)) (l' : Locn)
+    (rest : List HolChar)
+    (h : lexAuxAlt acc depth input loc = some (ts, l', rest)) :
+    (acc = [] → rest.length < input.length) ∧ rest.length ≤ input.length := by
+  induction acc, depth, input, loc using lexAuxAlt.induct with
+  | case1 acc depth input loc htok =>
+      rw [lexAuxAlt.eq_def, htok] at h
+      simp only [] at h
+      cases h
+  | case2 acc depth input loc tok l1 l2 rest0 htok hsemi =>
+      have hless := nextSymHOL_less input loc tok (.locs l1 l2) rest0 htok
+      rw [lexAuxAlt.eq_def, htok] at h
+      simp only [] at h
+      rw [if_pos hsemi] at h
+      simp only [Option.some.injEq, Prod.mk.injEq] at h
+      obtain ⟨_, _, hrest⟩ := h
+      subst hrest
+      exact ⟨fun _ => hless, Nat.le_of_lt hless⟩
+  | case3 acc depth input loc tok l1 l2 rest0 htok =>
+      rename_i hnsemi ih
+      have hless := nextSymHOL_less input loc tok (.locs l1 l2) rest0 htok
+      rw [lexAuxAlt.eq_def, htok] at h
+      simp only [] at h
+      rw [if_neg hnsemi] at h
+      have hweak := (ih h).2
+      exact ⟨fun _ => Nat.lt_of_le_of_lt hweak hless,
+        Nat.le_trans hweak (Nat.le_of_lt hless)⟩
+
+/-- HOL `lex_until_top_semicolon_alt_LESS` (`lexer_implScript.sml:432`): the
+    symbol-level grouping pass always consumes at least one character. -/
+@[hol "cakeml/compiler/parsing/lexer_implScript.sml" "lex_until_top_semicolon_alt_LESS"]
+theorem lexUntilTopSemicolonAlt_less (input : List HolChar) (loc : Locn)
+    (ts : List (Symbol × Locs)) (l' : Locn) (rest : List HolChar)
+    (h : lexUntilTopSemicolonAlt input loc = some (ts, l', rest)) :
+    rest.length < input.length := by
+  unfold lexUntilTopSemicolonAlt at h
+  exact (lexAuxAlt_length [] 0 input loc ts l' rest h).1 rfl
+
 /-- HOL `toplevel_semi_dex_def` (`lexer_funScript.sml:540`): the index just past
     the first top-level semicolon, tracking the `let`/`struct`/`sig`/`(` nesting
     in `d` and the position in `i`. -/

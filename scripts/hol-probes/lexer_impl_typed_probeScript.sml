@@ -38,3 +38,5 @@ val _ = emit "lex_aux_alt_def_typed" "lex_aux_alt_def";
 val _ = emit "lex_until_top_semicolon_alt_def_typed"
   "lex_until_top_semicolon_alt_def";
 val _ = emit "token_of_sym_loc_def_typed" "token_of_sym_loc_def";
+val _ = emit "lex_until_top_semicolon_alt_LESS_typed"
+  "lex_until_top_semicolon_alt_LESS";

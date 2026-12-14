@@ -194439,5 +194439,13 @@
   "hol_name": "token_of_sym_loc_def",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with token_of_sym_loc_def_typed (scripts/hol-probes/lexer_impl_typed_probe.out): HOL `\\u2200(t :symbol) (l :\\u03b1). token_of_sym_loc (t,l) = (token_of_sym t,l)`. Lean tokenOfSymLoc is the same pattern equation `tokenOfSymLoc (t, l) = (tokenOfSymbol t, l)` with token_of_sym rendered as the reviewed tokenOfSymbol. The one carrier difference is that HOL's location payload is the type variable \\u03b1 whereas Lean fixes it to `Locs`, the same specialization already accepted for lexAuxTokens/lexAux and the one every consumer in lexer_impl instantiates. No hypothesis is added."
+ },
+ {
+  "lean_path": "Flapjack/CakeParser/LexerHOL.lean",
+  "lean_name": "lexUntilTopSemicolonAlt_less",
+  "hol_path": "cakeml/compiler/parsing/lexer_implScript.sml",
+  "hol_name": "lex_until_top_semicolon_alt_LESS",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with lex_until_top_semicolon_alt_LESS_typed (scripts/hol-probes/lexer_impl_typed_probe.out): HOL `lex_until_top_semicolon_alt input l = SOME (ts, l', rest) ==> STRLEN rest < STRLEN input`. Lean lexUntilTopSemicolonAlt_less has the same premise over the same curried call and concludes `rest.length < input.length`; HOL's `STRLEN` on a `string` is `LENGTH` on the `char list`, i.e. Lean's `List.length`. The proof is the counterpart of HOL's `SIMP_TAC [lex_until_top_semicolon_alt_def] THEN IMP_RES_TAC lex_aux_alt_LESS`, using the private `lexAuxAlt_length` in place of the `[local]` `lex_aux_alt_LESS`, proved over `lexAuxAlt.induct` (HOL's `lex_aux_alt_ind`). No hypothesis is added and no carrier differs."
  }
 ]
