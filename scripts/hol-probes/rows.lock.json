@@ -1137,7 +1137,7 @@
     {"bytes": 5463, "out": "mlstring_order_typed_probe.out", "rows": 51, "sha256": "691ee21e1a8c79acd8ff9f9e73e8ca9e11c8b5e3e53036f206aaef27fa426c80"},
     {"bytes": 1368, "out": "mlstring_split_probe.out", "rows": 5, "sha256": "53b42aab5f587e6a5a112b9ce93f78590c98aaf5cbd5a802fe261346793f0ff6"},
     {"bytes": 1549, "out": "mlstring_tokens_typed_probe.out", "rows": 7, "sha256": "d28f9fda3331195ab9d670be3bc4f5c0796dd0b8fd94b179f58bb3aa95175023"},
-    {"bytes": 1699, "out": "mlvector_typed_probe.out", "rows": 17, "sha256": "03403813c53028412e50edfc4127caa51bf4d8ba93c898aa41ef38f980b6d18e"},
+    {"bytes": 8945, "out": "mlvector_typed_probe.out", "rows": 54, "sha256": "3de0ca479306709fc91774f2ca1d66738274bd5432f52b20cd9b9e03f81c5baa"},
     {"bytes": 870, "out": "mmio_index_probe.out", "rows": 42, "sha256": "86e15df3e87fc692913a79de8a99c582bff836461236bd46f7ed25027800b47c"},
     {"bytes": 129, "out": "monad_array_length_probe.out", "rows": 6, "sha256": "407821e56eb5ebca18e92fd0bb9320bba0843b5f8e2c059f57547ecf63c1f823"},
     {"bytes": 176, "out": "monad_arrays_probe.out", "rows": 11, "sha256": "5c67190b46f6c254947a53fef2353fb6ffddf035c698564335b55d19c0959691"},

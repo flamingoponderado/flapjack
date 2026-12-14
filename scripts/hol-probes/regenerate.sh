@@ -11173,6 +11173,18 @@ run_probe mlvector_typed_probeScript.sml mlvector_typed_probe.out \
   EL_toList_typed toList_fromList_typed update_def_typed update_thm_typed \
   concat_def_typed map_def_typed mapi_def_typed fromList_def_typed \
   toList_aux_thm_typed \
+  foldli_aux_def_typed foldli_def_typed foldli_thm_typed \
+  foldl_aux_def_typed foldl_def_typed foldl_thm_typed \
+  foldri_aux_def_typed foldri_def_typed foldri_thm_typed \
+  foldr_aux_def_typed foldr_def_typed foldr_thm_typed \
+  findi_aux_def_typed findi_def_typed find_aux_def_typed find_def_typed \
+  find_thm_typed exists_aux_def_typed exists_def_typed exists_thm_typed \
+  all_aux_def_typed all_def_typed all_thm_typed collate_aux_def_typed \
+  collate_def_typed collate_thm_typed \
+  less_than_length_thm_typed foldli_aux_thm_typed foldl_aux_thm_typed \
+  foldri_aux_thm_typed foldr_aux_thm_typed find_aux_thm_typed \
+  exists_aux_thm_typed all_aux_thm_typed collate_aux_less_thm_typed \
+  collate_aux_equal_thm_typed collate_aux_greater_thm_typed \
   "$cake_dir/basis/pure/mlvectorScript.sml" "$cake_dir/basis/pure"
 
 run_probe mlset_typed_probeScript.sml mlset_typed_probe.out \

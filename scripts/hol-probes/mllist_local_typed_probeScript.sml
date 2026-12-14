@@ -9,6 +9,8 @@ open preamble mllistTheory;
 val _ = Globals.linewidth := 1000000;
 val _ = Globals.show_types := true;
 
+fun show_term label name tm = (print (label ^ "="); print_term tm; print "\n");
+
 val _ = print "MAPI_thm_gen_typed=";
 val _ = print_term (Parse.Term `∀f l x. MAPi (\a. f (a + x)) l = mapi f x l`);
 val _ = print "\n";
@@ -19,12 +21,9 @@ val _ = print_term (Parse.Term `∀f l l1 l2.
     (REVERSE l1++(FILTER f l), REVERSE l2++(FILTER ($~ o f) l))`);
 val _ = print "\n";
 
-val _ = print "foldli_aux_thm_typed=";
-val _ = print_term (Parse.Term `∀l f e n. foldli_aux f e n l =
+val _ = show_term "foldli_aux_thm_typed" "foldli_aux_thm"
+  (Parse.Term `∀l f e n. foldli_aux f e n l =
     FOLDRi (\n'. f (LENGTH l + n - (SUC n'))) e (REVERSE l)`);
-val _ = print "\n";
-
-fun show_term label name tm = (print (label ^ "="); print_term tm; print "\n");
 
 (* Literal source replays of mllistScript.sml:591, :621 and :655; those three
    theorems are [local], so the theory DB does not export them.  The second

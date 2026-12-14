@@ -9,26 +9,26 @@ open preamble mlstringTheory;
 val _ = Globals.linewidth := 1000000;
 val _ = Globals.show_types := true;
 
-val _ = print "collate_aux_less_thm_typed=";
-val _ = print_term (Parse.Term `!f s1 s2 n len.
+fun show_term label name tm = (print (label ^ "="); print_term tm; print "\n");
+
+(* The three collate_aux statements are also replayed by the mlvector probe
+   under the same labels; registering the HOL name here lets the signature
+   sweep pair each replay with its own source file. *)
+val _ = show_term "collate_aux_less_thm_typed" "collate_aux_less_thm"
+  (Parse.Term `!f s1 s2 n len.
     n + len = strlen s1 /\ strlen s1 < strlen s2 ==>
     collate_aux f s1 s2 Less n len =
     mllist$collate f (DROP n (explode s1)) (DROP n (explode s2))`);
-val _ = print "\n";
-
-val _ = print "collate_aux_equal_thm_typed=";
-val _ = print_term (Parse.Term `!f s1 s2 n len.
+val _ = show_term "collate_aux_equal_thm_typed" "collate_aux_equal_thm"
+  (Parse.Term `!f s1 s2 n len.
     n + len = strlen s2 /\ strlen s1 = strlen s2 ==>
     collate_aux f s1 s2 Equal n len =
     mllist$collate f (DROP n (explode s1)) (DROP n (explode s2))`);
-val _ = print "\n";
-
-val _ = print "collate_aux_greater_thm_typed=";
-val _ = print_term (Parse.Term `!f s1 s2 n len.
+val _ = show_term "collate_aux_greater_thm_typed" "collate_aux_greater_thm"
+  (Parse.Term `!f s1 s2 n len.
     n + len = strlen s2 /\ strlen s2 < strlen s1 ==>
     collate_aux f s1 s2 Greater n len =
     mllist$collate f (DROP n (explode s1)) (DROP n (explode s2))`);
-val _ = print "\n";
 
 val _ = print "compare_aux_equal_typed=";
 val _ = print_term (Parse.Term `!s1 s2 ord_in start len.
