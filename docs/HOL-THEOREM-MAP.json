@@ -194103,5 +194103,157 @@
   "lean_name": "lex_IMP_LENGTH_LESS",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with lex_IMP_LENGTH_LESS_typed (`\u2200input x rest. lex input = INR (x, rest) \u21d2 STRLEN rest < STRLEN input \u2228 x = []`): the Lean statement binds the same three universals in the same order and keeps the same disjunctive conclusion, with `STRLEN` as `List.length` and `INR` as `Sum.inr`. The proof is 11 lines against HOL's eight, and the case analysis HOL performs inline (`Cases_on input`, `fs [lex_aux_def, AllCaseEqs()]`) lives in the private `lexAux_cons_length` helper, which derives the strict suffix bound for a nonempty input from `lexAux_length` and the two `read_*_length` facts; it is untagged because HOL has no counterpart declaration."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "str_tree",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "StrTree",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with str_tree_typed (`Str::mlstring -> str_tree; Trees::str_tree list -> str_tree; GrabLine::str_tree -> str_tree`): the Lean inductive has the same three constructors and payloads. The constructor names keep HOL's spelling."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "pretty",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "Pretty",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with pretty_typed (`Parenthesis::pretty -> pretty; String::mlstring -> pretty; Append::pretty -> bool -> pretty -> pretty; Size::num -> pretty -> pretty`): same four constructors and payload types. The constructors are lowercase because `Pretty.String` would shadow Lean's `String` type under dot notation; the tag carries the HOL name."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "newlines_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "newlines",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with newlines_def_typed (three clauses: `[] -> String \u00ab\u00bb`, `[x] -> x`, `x::v2::v3 -> Append x T (newlines (v2::v3))`): the Lean match keeps the singleton clause before the cons clause, which is equivalent to HOL's `x::v2::v3` pattern for lists of length at least two."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "v2pretty_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "v2pretty",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with v2pretty_def_typed (the mutual `v2pretty`/`vs2pretty` conjunction, with `GrabLine w -> Size 100000 (v2pretty w)` and `Trees l -> Parenthesis (newlines (vs2pretty l))`): the Lean `mutual` block keeps both functions and every clause; `vs2pretty` is the untagged mutual helper, as in the `user_expressible_type_def` precedent."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "get_size_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "getSize",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with get_size_def_typed (four clauses, the last `get_size (String v2) = 0`): the Lean match lists the three constructors and a `_` fallback for `string`, which is the only remaining constructor."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "get_next_size_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "getNextSize",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with get_next_size_def_typed (four clauses, the last `get_next_size (String v2) = 0`): same clauses, with the `_` fallback covering `string` only."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "annotate_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "annotate",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with annotate_def_typed (four clauses; `strlen s` and the two `let` chains for `Parenthesis` and `Append`): the Lean definition keeps the same clauses and the same `let` shadowing; `strlen` is the reviewed `MlString.strlen`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "remove_all_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "removeAll",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with remove_all_def_typed (four clauses; the `Append` clause forces `F`): same clauses and the same `false` break flag."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "smart_remove_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "smartRemove",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with smart_remove_def_typed (four clauses with the two thresholds 70 and 50 and the `get_size`/`get_next_size` lets): same clauses. HOL's `Append` clause binds the break flag `b` without using it; the Lean pattern names it `_b` for the same reason."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "flatten_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "flatten",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with flatten_def_typed (four clauses; `concat [indent; \u00ab   \u00bb]` and the two literals `\u00ab(\u00bb`/`\u00ab)\u00bb`): the Lean definition keeps the clauses, with HOL's `concat` list rendered as `concat [indent, ofString \"   \"]`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "str_tree_to_strs_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "strTreeToStrs",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with str_tree_to_strs_def_typed (`str_tree_to_strs end v = flatten \u00ab\\n\u00bb (smart_remove 0 0 (annotate (v2pretty v))) [end]`): same equation. HOL's binder is named `end`, a Lean keyword, so the Lean parameter is `suffix`; binder names are not part of the statement."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "is_safe_char_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "isSafeChar",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with is_safe_char_def_typed (`\u2200c. is_safe_char c \u21d4 \u00acMEM c \"()\\\"\\000\" \u2227 \u00acisSpace c`): the Lean definition is the Boolean `!contains && !holIsSpace`, i.e. the same conjunction of the two negations. HOL's Boolean `MEM` on the four-character string `( ) \" \\0` is the reviewed `List.contains` on `[40, 41, 34, 0]`; `isSpace` is `holIsSpace`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "str_every_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "strEvery",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with str_every_def_typed (`\u2200s p n. str_every p n s \u21d4 if n = 0 then T else p (strsub s (n-1)) \u2227 str_every p (n-1) s`): the Lean definition keeps the argument order `p n s`, the same base case and the same Boolean conjunction, with `strsub` the reviewed noncomputable operation (hence `noncomputable def`)."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "make_str_safe_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "makeStrSafe",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with make_str_safe_def_typed (`if s = \u00ab\u00bb then \u00ab\\\"\\\"\u00bb else if str_every is_safe_char (strlen s) s then s else escape_str s`): same nested condition, with the empty string as `.implode []`, `\u00ab\\\"\\\"\u00bb` as `.implode [34, 34]` and `escape_str` as the reviewed `escapeStr` (hence `noncomputable`)."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "sexp2tree_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "sexp2tree",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with sexp2tree_def_typed (the mutual `sexp2tree`/`sexp2trees` conjunction): same clauses; `sexp2trees` is the untagged mutual helper."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "sexp_to_app_list_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "sexpToAppList",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with sexp_to_app_list_def_typed (the mutual `sexp_to_app_list`/`sexps_to_app_list` conjunction, with `List [...]`, the two `Append` nodes and `NULL vs`): the Lean definition uses the reviewed `AppList` constructors `.list`/`.append` and renders `NULL vs` as `vs = []`; `sexpsToAppList` is the untagged mutual helper."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "sexp_to_string_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "sexpToString",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with sexp_to_string_def_typed (`sexp_to_string s = concat (append (sexp_to_app_list s))`): same equation, with `append` the reviewed `misc$append` rendered as `appListAppend` and `concat` the reviewed `MlString.concat`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "sexp_to_pretty_string_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "sexpToPrettyString",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with sexp_to_pretty_string_def_typed (`concat (str_tree_to_strs \u00ab\\n\u00bb (sexp2tree s))`): same equation with the reviewed `strTreeToStrs`, `sexp2tree` and `concat`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "to_tokens_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "toTokens",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with to_tokens_def_typed (`Atom a -> [SYMBOL a]` and `Expr xs -> [OPEN] ++ FLAT (MAP to_tokens xs) ++ [CLOSE]`): the Lean definition keeps the same concatenation, with `FLAT (MAP f xs)` rendered as `(xs.map f).flatten`."
  }
 ]

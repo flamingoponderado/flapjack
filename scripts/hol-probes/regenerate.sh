@@ -11173,6 +11173,12 @@ run_probe mlsexp_typed_probeScript.sml mlsexp_typed_probe.out \
   lex_aux_def_typed lex_def_typed parse_aux_def_typed parse_def_typed \
   fromString_def_typed parse_space_typed lex_aux_length_typed \
   lex_IMP_LENGTH_LESS_typed \
+  str_tree_typed pretty_typed newlines_def_typed v2pretty_def_typed \
+  get_size_def_typed get_next_size_def_typed annotate_def_typed remove_all_def_typed \
+  smart_remove_def_typed flatten_def_typed str_tree_to_strs_def_typed \
+  is_safe_char_def_typed str_every_def_typed make_str_safe_def_typed \
+  sexp2tree_def_typed sexp_to_app_list_def_typed sexp_to_string_def_typed \
+  sexp_to_pretty_string_def_typed to_tokens_def_typed \
   "$cake_dir/basis/pure/mlsexpScript.sml" "$cake_dir/basis/pure"
 
 run_probe mlprettyprinter_typed_probeScript.sml mlprettyprinter_typed_probe.out \

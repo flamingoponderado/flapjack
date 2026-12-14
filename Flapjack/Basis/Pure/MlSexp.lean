@@ -1,6 +1,8 @@
 module
 
 public import Flapjack.Basis.Pure.MlString
+public import Flapjack.Basis.Pure.MlString.Escape
+public import Flapjack.Misc.AppList
 
 @[expose] public section
 
@@ -197,8 +199,6 @@ termination_by input.length
 decreasing_by
   all_goals
     simp_wf
-  all_goals
-    try omega
   all_goals
     try
       have h := readString_length _ _ _ _hstr
@@ -410,5 +410,207 @@ def fromString (input : MlString) : Option Sexp :=
 @[hol "cakeml/basis/pure/mlsexpScript.sml" "parse_space"]
 theorem parse_space (xs : List HolChar) : parse ((10 : HolChar) :: xs) = parse xs := by
   simp [parse, lex, lexAux, holIsSpace]
+
+/-!
+## Pretty printing
+
+The `str_tree`/`pretty` datatypes and the pipeline `newlines`, `v2pretty`,
+`get_size`, `get_next_size`, `annotate`, `remove_all`, `smart_remove`,
+`flatten`, `str_tree_to_strs`, `is_safe_char`, `str_every`, `make_str_safe`,
+`sexp2tree`, `sexp_to_app_list`, `sexp_to_string`, `sexp_to_pretty_string`,
+plus the tokenizer `to_tokens`. `app_list` is the reviewed `AppList` carrier;
+`strlen`, `strsub` and `escape_str` are the reviewed `MlString` operations, and
+HOL's `MEM` on the character list is `List.contains`.
+-/
+
+/-- HOL `str_tree = Str mlstring | Trees (str_tree list) | GrabLine str_tree`. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "str_tree"]
+inductive StrTree where
+  /-- HOL `Str mlstring`. -/
+  | Str (value : MlString) : StrTree
+  /-- HOL `Trees (str_tree list)`. -/
+  | Trees (items : List StrTree) : StrTree
+  /-- HOL `GrabLine str_tree`. -/
+  | GrabLine (item : StrTree) : StrTree
+
+/-- HOL `pretty = Parenthesis pretty | String mlstring | Append pretty bool
+    pretty | Size num pretty`. The constructors are lowercase because
+    `Pretty.String` would shadow Lean's `String` type under the dot notation;
+    the tags carry the HOL names. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "pretty"]
+inductive Pretty where
+  /-- HOL `Parenthesis pretty`. -/
+  | parenthesis (item : Pretty) : Pretty
+  /-- HOL `String mlstring`. -/
+  | string (value : MlString) : Pretty
+  /-- HOL `Append pretty bool pretty`. -/
+  | append (left : Pretty) (brk : Bool) (right : Pretty) : Pretty
+  /-- HOL `Size num pretty`. -/
+  | size (size : Nat) (item : Pretty) : Pretty
+
+/-- Original `newlines_def`: join the items with newline breaks, keeping a
+    single item unchanged. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "newlines_def"]
+def newlines : List Pretty → Pretty
+  | [] => .string (.implode [])
+  | [x] => x
+  | x :: xs => .append x true (newlines xs)
+
+mutual
+/-- Original `v2pretty_def`: a `str_tree` as an annotated pretty document.
+    HOL's `Size 100000` for `GrabLine` and the mutual `vs2pretty` list helper
+    are kept verbatim. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "v2pretty_def"]
+def v2pretty : StrTree → Pretty
+  | .Str s => .string s
+  | .GrabLine w => .size 100000 (v2pretty w)
+  | .Trees l => .parenthesis (newlines (vs2pretty l))
+
+/-- Flapjack mutual-recursion helper for HOL's `vs2pretty`. -/
+def vs2pretty : List StrTree → List Pretty
+  | [] => []
+  | v :: vs => v2pretty v :: vs2pretty vs
+end
+
+/-- Original `get_size_def`: the printed width of a document. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "get_size_def"]
+def getSize : Pretty → Nat
+  | .size n _ => n
+  | .append x _ y => getSize x + getSize y + 1
+  | .parenthesis x => getSize x + 2
+  | _ => 0
+
+/-- Original `get_next_size_def`: the width of the first component. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "get_next_size_def"]
+def getNextSize : Pretty → Nat
+  | .size n _ => n
+  | .append x _ _ => getNextSize x
+  | .parenthesis x => getNextSize x + 2
+  | _ => 0
+
+/-- Original `annotate_def`: attach sizes to strings and parenthesised
+    documents. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "annotate_def"]
+def annotate : Pretty → Pretty
+  | .string s => .size (strlen s) (.string s)
+  | .parenthesis b =>
+    let b := annotate b
+    .size (getSize b + 2) (.parenthesis b)
+  | .append b1 n b2 =>
+    let b1 := annotate b1
+    let b2 := annotate b2
+    .append b1 n b2
+  | .size n b => .size n (annotate b)
+
+/-- Original `remove_all_def`: strip every annotation and forced break. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "remove_all_def"]
+def removeAll : Pretty → Pretty
+  | .parenthesis v => .parenthesis (removeAll v)
+  | .string v1 => .string v1
+  | .append v2 _ v3 => .append (removeAll v2) false (removeAll v3)
+  | .size _ v5 => removeAll v5
+
+/-- Original `smart_remove_def`: drop annotations that still fit and decide
+    the line breaks. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "smart_remove_def"]
+def smartRemove (i k : Nat) : Pretty → Pretty
+  | .size n b => if k + n < 70 then removeAll b else smartRemove i k b
+  | .parenthesis v => .parenthesis (smartRemove (i + 1) (k + 1) v)
+  | .string v1 => .string v1
+  | .append v2 _b v3 =>
+    let n2 := getSize v2
+    let n3 := getNextSize v3
+    if k + n2 + n3 < 50 then
+      .append (smartRemove i k v2) false (smartRemove i (k + n2) v3)
+    else
+      .append (smartRemove i k v2) true (smartRemove i i v3)
+
+/-- Original `flatten_def`: flatten a document into lines, indenting inside
+    parentheses; HOL's `concat [indent; «   »]` is `concat [indent, "   "]`. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "flatten_def"]
+def flatten (indent : MlString) : Pretty → List MlString → List MlString
+  | .size _ p, s => flatten indent p s
+  | .parenthesis p, s =>
+    ofString "(" :: flatten (concat [indent, ofString "   "]) p (ofString ")" :: s)
+  | .string t, s => t :: s
+  | .append p1 b p2, s =>
+    flatten indent p1 ((if b then indent else ofString " ") :: flatten indent p2 s)
+
+/-- Original `str_tree_to_strs_def`: the printed lines of a tree, starting
+    with a newline indent and ending with `end`. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "str_tree_to_strs_def"]
+def strTreeToStrs (suffix : MlString) (v : StrTree) : List MlString :=
+  flatten (ofString "\n") (smartRemove 0 0 (annotate (v2pretty v))) [suffix]
+
+/-- Original `is_safe_char_def`: a character needing no escape. HOL's Boolean
+    `MEM c "()\"\000"` is `List.contains` on the four-character list. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "is_safe_char_def"]
+def isSafeChar (c : HolChar) : Bool :=
+  !([40, 41, 34, 0].contains c) && !holIsSpace c
+
+/-- Original `str_every_def`: HOL's `str_every` counts down from `n`. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "str_every_def"]
+noncomputable def strEvery (p : HolChar → Bool) (n : Nat) (s : MlString) : Bool :=
+  if n = 0 then true else p (strsub s (n - 1)) && strEvery p (n - 1) s
+
+/-- Original `make_str_safe_def`: quote an empty string, otherwise keep it
+    when every character is safe and escape it otherwise. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "make_str_safe_def"]
+noncomputable def makeStrSafe (s : MlString) : MlString :=
+  if s = .implode [] then .implode [34, 34]
+  else if strEvery isSafeChar (strlen s) s then s else escapeStr s
+
+noncomputable section
+
+mutual
+/-- Original `sexp2tree_def`: an `Atom` becomes a safe string leaf, an `Expr`
+    a parenthesised tree. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "sexp2tree_def"]
+def sexp2tree : Sexp → StrTree
+  | .Atom s => .Str (makeStrSafe s)
+  | .Expr l => .Trees (sexp2trees l)
+
+/-- Flapjack mutual-recursion helper for HOL's `sexp2trees`. -/
+def sexp2trees : List Sexp → List StrTree
+  | [] => []
+  | v :: vs => sexp2tree v :: sexp2trees vs
+end
+
+mutual
+/-- Original `sexp_to_app_list_def`: an s-expression as an `app_list`, with
+    the reviewed `AppList` constructors. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "sexp_to_app_list_def"]
+def sexpToAppList : Sexp → AppList MlString
+  | .Atom s => .list [makeStrSafe s]
+  | .Expr l =>
+    .append (.list [ofString "("]) (.append (sexpsToAppList l) (.list [ofString ")"]))
+
+/-- Flapjack mutual-recursion helper for HOL's `sexps_to_app_list`; HOL's
+    `NULL vs` is `vs = []`. -/
+def sexpsToAppList : List Sexp → AppList MlString
+  | [] => .list []
+  | v :: vs =>
+    if vs = [] then sexpToAppList v
+    else .append (sexpToAppList v) (.append (.list [ofString " "]) (sexpsToAppList vs))
+end
+
+/-- Original `sexp_to_string_def`: the compact printed form. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "sexp_to_string_def"]
+def sexpToString (s : Sexp) : MlString :=
+  concat (appListAppend (sexpToAppList s))
+
+/-- Original `sexp_to_pretty_string_def`: the pretty-printed form. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "sexp_to_pretty_string_def"]
+def sexpToPrettyString (s : Sexp) : MlString :=
+  concat (strTreeToStrs (ofString "\n") (sexp2tree s))
+
+end
+
+/-- Original `to_tokens_def`: the token list of an s-expression; HOL's
+    `FLAT (MAP to_tokens xs)` is `(xs.map toTokens).flatten`. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "to_tokens_def"]
+def toTokens : Sexp → List Token
+  | .Atom a => [.SYMBOL a]
+  | .Expr xs => [.OPEN] ++ (xs.map toTokens).flatten ++ [.CLOSE]
 
 end Flapjack.Basis.Pure.MlSexp
