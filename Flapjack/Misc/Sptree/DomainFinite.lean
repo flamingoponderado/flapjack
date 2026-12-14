@@ -26,7 +26,9 @@ private theorem oddKey {k : Nat} (ho : k % 2 ≠ 0) :
     2 * ((k - 1) / 2) + 1 = k := by
   omega
 
-/-- A sparse tree has finitely many keys. -/
+/-- Exact HOL `FINITE_domain` (`hol4/src/finite_maps/sptreeScript.sml:484-486`):
+    a sparse tree has finitely many keys. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "FINITE_domain"]
 theorem sptDomain_finite {α : Type} (tree : Spt α) :
     Set.Finite {k | sptDomain tree k} := by
   induction tree with

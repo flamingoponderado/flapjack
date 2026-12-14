@@ -14166,4 +14166,6 @@ run_probe sptree_laws_typed_probeScript.sml sptree_laws_typed_probe.out \
   sptree_size_list_to_num_set_typed sptree_difference_sub_typed \
   sptree_IMP_size_LESS_size_typed sptree_size_diff_less_typed \
   sptree_lookup_delete_typed sptree_domain_delete_typed sptree_size_delete_typed \
+  sptree_FINITE_domain_typed sptree_domain_mk_wf_typed sptree_mk_wf_eq_typed \
+  sptree_wf_mk_id_typed sptree_union_mk_wf_typed \
   "$hol_dir/src/finite_maps/sptreeScript.sml" "$cake_dir/compiler/backend"

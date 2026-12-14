@@ -4731,6 +4731,7 @@ import Flapjack.Misc.Sptree.NatSetFromList
 import Flapjack.Misc.Sptree.NumSetFromList
 import Flapjack.Misc.Sptree.SizeDomain
 import Flapjack.Misc.Sptree.SizeDifference
+import Flapjack.Misc.Sptree.MkWfLaws
 import Flapjack.Misc.Sptree.DeleteLaws
 import Flapjack.Misc.Pair
 import Flapjack.Misc.PairCmp

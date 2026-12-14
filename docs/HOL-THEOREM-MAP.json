@@ -195235,5 +195235,45 @@
   "lean_name": "sptSize_sptDelete",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against sptree_size_delete_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL size_delete (sptreeScript.sml:1940-1948) is `!n t. size (delete n t) = if lookup n t = NONE then size t else size t - 1`. Lean sptSize_sptDelete {\u03b1} (n : Nat) (t : Spt \u03b1) keeps HOL's binder order and states the same if-then-else equation with size through sptSize, delete through sptDelete and NONE as none. HOL derives it from size_domain and lookup_delete; the port rewrites size_domain, domain_delete and then splits on whether n is present, using Set.ncard_insert_of_notMem to show the domain grows back by exactly one. The proof is longer than HOL's (about 25 lines against 8) because the cardinality step is explicit, but well inside the 4x disclosure threshold. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "FINITE_domain",
+  "lean_path": "Flapjack/Misc/Sptree/DomainFinite.lean",
+  "lean_name": "sptDomain_finite",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_FINITE_domain_typed (scripts/hol-probes/sptree_laws_typed_probe.out, printed from the real sptreeTheory): HOL FINITE_domain (sptreeScript.sml:484-486, [simp]) is `FINITE (domain t)`. Lean sptDomain_finite {\u03b1} (tree : Spt \u03b1) states `Set.Finite {k | sptDomain tree k}`, the same finiteness fact with HOL's set-valued domain read through the predicate-valued sptDomain. The theorem already existed untagged in Sptree/DomainFinite.lean as Flapjack infrastructure for the CARD_IMAGE_ID_BIJ port, so it was tagged in place. HOL marks it [simp]; the port leaves the Lean simp set unchanged (attribute-only difference). No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "domain_mk_wf",
+  "lean_path": "Flapjack/Misc/Sptree/MkWfLaws.lean",
+  "lean_name": "sptDomain_mkWf",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_domain_mk_wf_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL domain_mk_wf (sptreeScript.sml:1313-1315, [simp]) is `!t. domain (mk_wf t) = domain t`. Lean sptDomain_mkWf {\u03b1} (t : Spt \u03b1) keeps the binder and states the same domain equation with mk_wf through the tagged sptMkWf rendering and domain through the predicate-valued sptDomain. HOL proves it with EXTENSION and domain_lookup; the port does the same through the tagged lookup_mk_wf rendering. HOL marks it [simp]; the port leaves the Lean simp set unchanged. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "mk_wf_eq",
+  "lean_path": "Flapjack/Misc/Sptree/MkWfLaws.lean",
+  "lean_name": "sptMkWf_eq",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_mk_wf_eq_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL mk_wf_eq (sptreeScript.sml:1317-1321, [simp]) is `!t1 t2. (mk_wf t1 = mk_wf t2) <=> !x. lookup x t1 = lookup x t2`. Lean sptMkWf_eq {\u03b1} (t1 t2 : Spt \u03b1) keeps HOL's binder order and the inner `!x` quantifier, and states the same iff over the tagged sptMkWf/sptLookup. HOL closes it with spt_eq_thm, wf_mk_wf and lookup_mk_wf; the port uses the same tagged renderings. HOL marks it [simp]; the port leaves the Lean simp set unchanged. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "wf_mk_id",
+  "lean_path": "Flapjack/Misc/Sptree/MkWfLaws.lean",
+  "lean_name": "sptMkWf_eq_self",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_wf_mk_id_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL wf_mk_id (sptreeScript.sml:1301-1304, [simp]) is `!t. wf t ==> (mk_wf t = t)`. Lean sptMkWf_eq_self {\u03b1} (t : Spt \u03b1) (valid : sptWf t = true) keeps HOL's single premise as one hypothesis (HOL's Bool-valued wf rendered as `= true`, as in wf_LN) and states the same identity over the tagged sptMkWf. HOL inducts with wf_def and the [local] mk_BN_thm/mk_BS_thm; the port does the same structural induction with private helpers saying that a well-formed branch node does not collapse through the smart constructors. HOL marks it [simp]; the port leaves the Lean simp set unchanged. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "union_mk_wf",
+  "lean_path": "Flapjack/Misc/Sptree/MkWfLaws.lean",
+  "lean_name": "sptUnion_mkWf",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_union_mk_wf_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL union_mk_wf (sptreeScript.sml:1331-1338, [simp]) is `!t1 t2. union (mk_wf t1) (mk_wf t2) = mk_wf (union t1 t2)`. Lean sptUnion_mkWf {\u03b1} (t1 t2 : Spt \u03b1) keeps HOL's binder order and states the same equation over the tagged sptUnion/sptMkWf. HOL shows both sides well formed via wf_union/wf_mk_wf/wf_mk_id and then applies mk_wf_eq with lookup_union; the port applies the tagged spt_eq_thm with the tagged wf_mk_wf facts and rewrites the tagged lookup_union and lookup_mk_wf, which closes both sides directly. HOL marks it [simp]; the port leaves the Lean simp set unchanged. No hypothesis is added."
  }
 ]
