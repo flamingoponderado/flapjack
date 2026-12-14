@@ -936,4 +936,52 @@ def toTokens : Sexp → List Token
   | .Atom a => [.SYMBOL a]
   | .Expr xs => [.OPEN] ++ (xs.map toTokens).flatten ++ [.CLOSE]
 
+/-- HOL's local `parse_aux_to_tokens_lemma` (auxiliary for
+    `parse_aux_to_tokens_thm`): parsing the reversed token list of one
+    s-expression pushes it onto the accumulator. Untagged private helper,
+    mirroring the `t_walkstar_no_vars` local-form convention. The proof is the
+    mutual `Sexp.rec` recursion: the `Expr` case needs the list version (the
+    `motive_2` auxiliary), whose `cons` step uses the `Atom`/`Expr` hypothesis
+    on the head child. -/
+private theorem parseAuxToTokensLemma (x : Sexp) :
+    ∀ (acc : List Sexp) (s : List (List Sexp)) (rest : List Token),
+      parseAux ((toTokens x).reverse ++ rest) acc s = parseAux rest (x :: acc) s := by
+  refine Sexp.rec
+    (motive_1 := fun x => ∀ (acc : List Sexp) (s : List (List Sexp)) (rest : List Token),
+      parseAux ((toTokens x).reverse ++ rest) acc s = parseAux rest (x :: acc) s)
+    (motive_2 := fun children => ∀ (rest : List Token) (acc : List Sexp) (s : List (List Sexp)),
+      parseAux (((children.map toTokens).flatten).reverse ++ rest) acc s =
+        parseAux rest (children ++ acc) s)
+    ?_ ?_ ?_ ?_ x
+  · intro a acc s rest
+    simp [toTokens, parseAux]
+  · intro children hQ acc s rest
+    simp only [toTokens, List.reverse_append, List.reverse_singleton]
+    rw [List.append_assoc, List.append_assoc]
+    rw [List.singleton_append]
+    simp only [parseAux]
+    have hinst := hQ ([.OPEN] ++ rest) [] (acc :: s)
+    rw [hinst]
+    rw [List.append_nil]
+    simp only [List.singleton_append, parseAux]
+  · intro rest acc s
+    simp
+  · intro head tail hP hQ rest acc s
+    have hhc := hP (tail ++ acc) s rest
+    simp only [List.map_cons, List.flatten_cons, List.reverse_append]
+    rw [List.append_assoc]
+    rw [hQ ((toTokens head).reverse ++ rest)]
+    rw [hhc]
+    rw [List.cons_append]
+
+/-- Original `parse_aux_to_tokens_thm`: parsing the token list of one
+    s-expression returns exactly that s-expression. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "parse_aux_to_tokens_thm"]
+theorem parse_aux_to_tokens_thm (x : Sexp) :
+    parseAux (toTokens x).reverse [] [] = [x] := by
+  have h := parseAuxToTokensLemma x [] [] []
+  rw [List.append_nil] at h
+  rw [h]
+  simp [parseAux]
+
 end Flapjack.Basis.Pure.MlSexp

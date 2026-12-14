@@ -194311,5 +194311,13 @@
   "lean_name": "lex_aux_make_str_safe",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with lex_aux_make_str_safe_typed (`\u2200(m :mlstring) (s :string) (ts :token list) (depth :num). (s \u2260 \"\" \u21d2 isSpace (HD s) \u2228 HD s = #\")\") \u2227 (depth = 0 \u21d2 ts = []) \u21d2 lex_aux depth (STRCAT (case make_str_safe m of implode x => x) s) ts = if depth = 0 then INR (SYMBOL m::ts,s) else lex_aux depth s (SYMBOL m::ts)`): the Lean statement binds the same four universals in the same order; HOL's conjunction premise is split into the two Lean hypotheses `hs : s \u2260 [] \u2192 holIsSpace (holHd s) = true \u2228 holHd s = 41` and `hts : depth = 0 \u2192 ts = []`, as AGENTS.md requires (documented conjunction-split heuristic; the sweep's flag on this row is that heuristic). HOL's `STRCAT (case make_str_safe m of strlit x => x) s` is `(explode (makeStrSafe m)) ++ s` (the `case` is `explode`), `HD` is the total `holHd` (its `Nonempty` instance is discharged by `BitVec`'s `Inhabited`) and `#\")\"` is `41`. Proof about 3x HOL's twenty-line script: the three `make_str_safe` branches are discharged explicitly, with `str_every_thm` \u2192 `\u2200 c \u2208 explode m, isSafeChar c` for the safe branch, `read_symbol_thm` for the symbol and `read_string_aux_thm` for the escaped branch."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "parse_aux_to_tokens_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "parse_aux_to_tokens_thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with parse_aux_to_tokens_thm_typed (`parse_aux (REVERSE (to_tokens (x :sexp))) ([] :sexp list) ([] :sexp list list) = [x]`): the Lean statement binds the same universal `x : Sexp` (HOL's free `x`), with `REVERSE` as `List.reverse`, `to_tokens` as `toTokens`, `[]` as `[]` and `[x]` as `[x]`. Proof uses the untagged private helper `parseAuxToTokensLemma`, the port of HOL's `[local]` `parse_aux_to_tokens_lemma` (mirroring the `t_walkstar_no_vars` local-form convention): the lemma's statement and proof are ported as a private Lean theorem, so no separate manifest row is recorded for it. HOL's proof is a CONV_TAC/rewrite_tac/fs script; Lean appends `[]` and reduces `parseAux [] (x :: []) []`."
  }
 ]

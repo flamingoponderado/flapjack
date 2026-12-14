@@ -11181,6 +11181,7 @@ run_probe mlsexp_typed_probeScript.sml mlsexp_typed_probe.out \
   sexp_to_pretty_string_def_typed to_tokens_def_typed \
   flatten_acc_typed lex_aux_spaces_typed str_every_thm_typed read_symbol_thm_typed \
   read_string_aux_thm_typed lex_aux_make_str_safe_typed \
+  parse_aux_to_tokens_thm_typed \
   "$cake_dir/basis/pure/mlsexpScript.sml" "$cake_dir/basis/pure"
 
 run_probe mlprettyprinter_typed_probeScript.sml mlprettyprinter_typed_probe.out \
