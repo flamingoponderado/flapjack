@@ -169,4 +169,234 @@ decreasing_by
            omega
          omega)
 
+/-- A digit is always a hexadecimal digit. -/
+private theorem holIsDigit_imp_hexDigit (c : HolChar) (h : holIsDigit c = true) :
+    holIsHexDigit c = true := by
+  simp only [holIsDigit] at h
+  simp only [holIsHexDigit, h, Bool.true_or]
+
+/-- Original `EVERY_isDigit_imp[local]` (`lexer_implScript.sml:247`): on a
+    digit list `UNHEX` and `unhex_alt` agree, because a digit is a hex digit. -/
+private theorem everyIsDigitImp (x : List HolChar) (h : ∀ c ∈ x, holIsDigit c = true) :
+    x.map holUnhex = x.map unhexAlt := by
+  refine List.map_congr_left ?_
+  intro c hc
+  have hd : holIsDigit c = true := h c hc
+  have hhex : holIsHexDigit c = true := holIsDigit_imp_hexDigit c hd
+  simp only [unhexAlt, hhex, ite_true]
+
+/-- Original `toNum_rw[local]` (`lexer_implScript.sml:254`).  HOL's `toNum` is
+    an overload for `num_from_dec_string`, so this is the decimal decoder
+    equality on a digit list. -/
+private theorem toNumRw (x : List HolChar) (h : ∀ c ∈ x, holIsDigit c = true) :
+    holNumFromDecString x = numFromDecStringAlt x := by
+  simp only [holNumFromDecString, numFromDecStringAlt, holS2n]
+  rw [List.map_reverse, List.map_reverse, everyIsDigitImp x h]
+
+/-- Original `EVERY_isHexDigit_imp[local]` (`lexer_implScript.sml:264`). -/
+private theorem everyIsHexDigitImp (x : List HolChar) (h : ∀ c ∈ x, holIsHexDigit c = true) :
+    x.map holUnhex = x.map unhexAlt := by
+  refine List.map_congr_left ?_
+  intro c hc
+  have hd : holIsHexDigit c = true := h c hc
+  simp only [unhexAlt, hd, ite_true]
+
+/-- Original `num_from_hex_string_rw[local]` (`lexer_implScript.sml:271`). -/
+private theorem numFromHexStringRw (x : List HolChar) (h : ∀ c ∈ x, holIsHexDigit c = true) :
+    holNumFromHexString x = numFromHexStringAlt x := by
+  simp only [holNumFromHexString, numFromHexStringAlt, holS2n]
+  rw [List.map_reverse, List.map_reverse, everyIsHexDigitImp x h]
+
+/-- Original `read_while_P_lem[local]` (`lexer_implScript.sml:288`): every
+    character `read_while` emits satisfies the predicate, given that the
+    accumulator does.  HOL carries the invariant on the accumulated `string`
+    (`EVERY P rest`) and reads it off `IMPLODE (REVERSE acc)`; here the
+    accumulator is the reversed list itself, so the invariant is membership
+    in `s` and the emitted list is `s.reverse`. -/
+private theorem readWhileP_lem (ls s : List HolChar) (P : HolChar → Bool)
+    (x y : List HolChar) (hr : ∀ c ∈ s, P c = true)
+    (h : readWhile P ls s = (x, y)) : ∀ c ∈ x, P c = true := by
+  induction ls generalizing s x y with
+  | nil =>
+    simp only [readWhile, Prod.mk.injEq] at h
+    obtain ⟨rfl, -⟩ := h
+    intro c hc
+    exact hr c (List.mem_reverse.mp hc)
+  | cons c cs ih =>
+    cases hP : P c with
+    | true =>
+      simp only [readWhile, hP] at h
+      refine ih (c :: s) x y ?_ h
+      intro d hd
+      rcases List.mem_cons.mp hd with rfl | hd
+      · exact hP
+      · exact hr d hd
+    | false =>
+      simp only [readWhile, hP] at h
+      obtain ⟨rfl, -⟩ := h
+      intro d hd
+      exact hr d (List.mem_reverse.mp hd)
+
+/-- Original `read_while_P[local]` (`lexer_implScript.sml:300`): the empty
+    accumulator case of `read_while_P_lem`. -/
+private theorem readWhileP (ls : List HolChar) (P : HolChar → Bool)
+    (x y : List HolChar) (h : readWhile P ls [] = (x, y)) : ∀ c ∈ x, P c = true :=
+  readWhileP_lem ls [] P x y (by
+    intro c hc
+    simp at hc) h
+
+/-- Original `next_sym_eq` (`lexer_implScript.sml:307`): the two scanners
+    agree.  The definitions differ only in the number decoders
+    (`UNHEX`-based `num_from_dec_string` / `num_from_hex_string` versus the
+    `unhex_alt`-based `_alt` forms), so every branch is either syntactically
+    identical or closed by `toNumRw` / `numFromHexStringRw` under the
+    `readWhileP` invariant. -/
+@[hol "cakeml/compiler/parsing/lexer_implScript.sml" "next_sym_eq"]
+theorem nextSym_eq (x : List HolChar) (l : Locn) : nextSymHOL x l = nextSymAlt x l := by
+  induction x, l using nextSymHOL.induct with
+  | case1 loc =>
+      conv_lhs => rw [nextSymHOL]
+      conv_rhs => rw [nextSymAlt]
+  | case2 str loc ih =>
+      conv_lhs => rw [nextSymHOL, if_pos rfl]
+      conv_rhs => rw [nextSymAlt, if_pos rfl]
+      exact ih
+  | case3 c str loc hnl hsp ih =>
+      conv_lhs => rw [nextSymHOL, if_neg hnl, if_pos hsp]
+      conv_rhs => rw [nextSymAlt, if_neg hnl, if_pos hsp]
+      exact ih
+  | case4 c str loc tl hnl hsp hdig h0w htail =>
+      have htail' : str.tail = [] := htail
+      conv_lhs => rw [nextSymHOL, if_neg hnl, if_neg hsp, if_pos hdig, if_pos h0w, htail']
+      conv_rhs => rw [nextSymAlt, if_neg hnl, if_neg hsp, if_pos hdig, if_pos h0w, htail']
+  | case5 c str loc tl hnl hsp hdig h0w x rest0 htail hdigx =>
+      have htail' : str.tail = x :: rest0 := htail
+      conv_lhs =>
+        rw [nextSymHOL, if_neg hnl, if_neg hsp, if_pos hdig, if_pos h0w, htail']
+        dsimp only
+        rw [if_pos hdigx]
+      conv_rhs =>
+        rw [nextSymAlt, if_neg hnl, if_neg hsp, if_pos hdig, if_pos h0w, htail']
+        dsimp only
+        rw [if_pos hdigx]
+      set rr := readWhile holIsDigit (x :: rest0) [] with hr
+      have hP : ∀ d ∈ rr.1, holIsDigit d = true :=
+        readWhileP (x :: rest0) holIsDigit rr.1 rr.2 hr.symm
+      rw [toNumRw rr.1 hP]
+  | case6 c str loc tl hnl hsp hdig h0w rest0 htail hnd =>
+      have htail' : str.tail = 120 :: rest0 := htail
+      conv_lhs =>
+        rw [nextSymHOL, if_neg hnl, if_neg hsp, if_pos hdig, if_pos h0w, htail']
+        dsimp only
+        rw [if_neg hnd, if_pos rfl]
+      conv_rhs =>
+        rw [nextSymAlt, if_neg hnl, if_neg hsp, if_pos hdig, if_pos h0w, htail']
+        dsimp only
+        rw [if_neg hnd, if_pos rfl]
+      set rr := readWhile holIsHexDigit (120 :: rest0).tail [] with hr
+      have hP : ∀ d ∈ rr.1, holIsHexDigit d = true :=
+        readWhileP (120 :: rest0).tail holIsHexDigit rr.1 rr.2 hr.symm
+      rw [numFromHexStringRw rr.1 hP]
+  | case7 c str loc tl hnl hsp hdig h0w x rest0 htail hnd hx =>
+      have htail' : str.tail = x :: rest0 := htail
+      conv_lhs =>
+        rw [nextSymHOL, if_neg hnl, if_neg hsp, if_pos hdig, if_pos h0w, htail']
+        dsimp only
+        rw [if_neg hnd, if_neg hx]
+      conv_rhs =>
+        rw [nextSymAlt, if_neg hnl, if_neg hsp, if_pos hdig, if_pos h0w, htail']
+        dsimp only
+        rw [if_neg hnd, if_neg hx]
+  | case8 c str loc hnl hsp hdig h0w h0x =>
+      conv_lhs => rw [nextSymHOL, if_neg hnl, if_neg hsp, if_pos hdig, if_neg h0w, if_pos h0x]
+      conv_rhs => rw [nextSymAlt, if_neg hnl, if_neg hsp, if_pos hdig, if_neg h0w, if_pos h0x]
+      dsimp only
+      set rr := readWhile holIsHexDigit str.tail [] with hr
+      have hP : ∀ d ∈ rr.1, holIsHexDigit d = true :=
+        readWhileP str.tail holIsHexDigit rr.1 rr.2 hr.symm
+      rw [numFromHexStringRw rr.1 hP]
+  | case9 c str loc hnl hsp hdig h0w h0x =>
+      conv_lhs => rw [nextSymHOL, if_neg hnl, if_neg hsp, if_pos hdig, if_neg h0w, if_neg h0x]
+      conv_rhs => rw [nextSymAlt, if_neg hnl, if_neg hsp, if_pos hdig, if_neg h0w, if_neg h0x]
+      dsimp only
+      set rr := readWhile holIsDigit str [] with hr
+      have hrP : ∀ d ∈ rr.1, holIsDigit d = true :=
+        readWhileP str holIsDigit rr.1 rr.2 hr.symm
+      have hP : ∀ d ∈ c :: rr.1, holIsDigit d = true := by
+        intro d hd
+        rcases List.mem_cons.mp hd with rfl | hd
+        · exact hdig
+        · exact hrP d hd
+      rw [toNumRw (c :: rr.1) hP]
+  | case10 c str loc hnl hsp hnd htil =>
+      conv_lhs => rw [nextSymHOL, if_neg hnl, if_neg hsp, if_neg hnd, if_pos htil]
+      conv_rhs => rw [nextSymAlt, if_neg hnl, if_neg hsp, if_neg hnd, if_pos htil]
+      dsimp only
+      set rr := readWhile holIsDigit str [] with hr
+      have hP : ∀ d ∈ rr.1, holIsDigit d = true :=
+        readWhileP str holIsDigit rr.1 rr.2 hr.symm
+      rw [toNumRw rr.1 hP]
+  | case11 str loc h1 h2 h3 h4 =>
+      conv_lhs => rw [nextSymHOL, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_pos rfl]
+      conv_rhs => rw [nextSymAlt, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_pos rfl]
+  | case12 str loc h1 h2 h3 h4 h5 =>
+      conv_lhs =>
+        rw [nextSymHOL, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_pos rfl]
+      conv_rhs =>
+        rw [nextSymAlt, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_pos rfl]
+  | case13 c str loc h1 h2 h3 h4 h5 h6 h7 =>
+      conv_lhs =>
+        rw [nextSymHOL, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
+          if_pos h7]
+      conv_rhs =>
+        rw [nextSymAlt, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
+          if_pos h7]
+  | case14 c str loc h1 h2 h3 h4 h5 h6 h7 h8 =>
+      conv_lhs =>
+        rw [nextSymHOL, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
+          if_neg h7, if_pos h8]
+      conv_rhs =>
+        rw [nextSymAlt, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
+          if_neg h7, if_pos h8]
+  | case15 c str loc h1 h2 h3 h4 h5 h6 h7 h8 h9 =>
+      conv_lhs =>
+        rw [nextSymHOL, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
+          if_neg h7, if_neg h8, if_pos h9]
+      conv_rhs =>
+        rw [nextSymAlt, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
+          if_neg h7, if_neg h8, if_pos h9]
+  | case16 c str loc tl h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 =>
+      conv_lhs =>
+        rw [nextSymHOL, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
+          if_neg h7, if_neg h8, if_neg h9, if_pos h10, h11]
+        dsimp only
+      conv_rhs =>
+        rw [nextSymAlt, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
+          if_neg h7, if_neg h8, if_neg h9, if_pos h10, h11]
+        dsimp only
+  | case17 c str loc tl h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 rest' loc' hsc ih =>
+      conv_lhs =>
+        rw [nextSymHOL, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
+          if_neg h7, if_neg h8, if_neg h9, if_pos h10, hsc]
+        dsimp only
+      conv_rhs =>
+        rw [nextSymAlt, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
+          if_neg h7, if_neg h8, if_neg h9, if_pos h10, hsc]
+        dsimp only
+      exact ih
+  | case18 str loc h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 =>
+      conv_lhs =>
+        rw [nextSymHOL, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
+          if_neg h7, if_neg h8, if_neg h9, if_neg h10, if_pos rfl]
+      conv_rhs =>
+        rw [nextSymAlt, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
+          if_neg h7, if_neg h8, if_neg h9, if_neg h10, if_pos rfl]
+  | case19 c str loc h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 =>
+      conv_lhs =>
+        rw [nextSymHOL, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
+          if_neg h7, if_neg h8, if_neg h9, if_neg h10, if_neg h11]
+      conv_rhs =>
+        rw [nextSymAlt, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
+          if_neg h7, if_neg h8, if_neg h9, if_neg h10, if_neg h11]
+
 end Flapjack.CakeParser.LexerImpl

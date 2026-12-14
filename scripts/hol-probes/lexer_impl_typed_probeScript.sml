@@ -57,3 +57,5 @@ val _ = emit "lex_until_top_semicolon_alt_thm_typed"
   "lex_until_top_semicolon_alt_thm";
 
 val _ = emit "next_sym_alt_def_typed" "next_sym_alt_def";
+
+val _ = emit "next_sym_eq_typed" "next_sym_eq";
