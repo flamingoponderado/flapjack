@@ -44,3 +44,7 @@ val _ = emit "sptree_mapi_fromList_typed" "mapi_fromList";
 val _ = emit "sptree_list_to_num_set_def_typed" "list_to_num_set_def";
 val _ = emit "sptree_domain_list_to_num_set_typed" "domain_list_to_num_set";
 val _ = emit "sptree_wf_list_to_num_set_typed" "wf_list_to_num_set";
+val _ = emit "sptree_inter_eq_iff_typed" "inter_eq";
+val _ = emit "sptree_inter_assoc_typed" "inter_assoc";
+val _ = emit "sptree_domain_eq_typed" "domain_eq";
+val _ = emit "sptree_union_disjoint_sym_typed" "union_disjoint_sym";

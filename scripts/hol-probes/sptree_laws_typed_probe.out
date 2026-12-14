@@ -29,3 +29,7 @@ sptree_mapi_fromList_typed=mapi (f :num -> β -> α) (fromList (ls :β list)) = 
 sptree_list_to_num_set_def_typed=isEmpty (list_to_num_set ([] :num list)) ∧ ∀(n :num) (ns :num list). list_to_num_set (n::ns) = insert n () (list_to_num_set ns)
 sptree_domain_list_to_num_set_typed=∀(xs :num list). (x :num) ∈ domain (list_to_num_set xs) ⇔ MEM x xs
 sptree_wf_list_to_num_set_typed=∀(ls :num list). wf (list_to_num_set ls)
+sptree_inter_eq_iff_typed=∀(t1 :α num_map) (t2 :β num_map) (t3 :α num_map) (t4 :γ num_map). inter t1 t2 = inter t3 t4 ⇔ ∀(x :num). lookup x (inter t1 t2) = lookup x (inter t3 t4)
+sptree_inter_assoc_typed=∀(t1 :α num_map) (t2 :β num_map) (t3 :γ num_map). inter t1 (inter t2 t3) = inter (inter t1 t2) t3
+sptree_domain_eq_typed=∀(t1 :α num_map) (t2 :β num_map). domain t1 = domain t2 ⇔ ∀(k :num). lookup k t1 = (NONE :α option) ⇔ lookup k t2 = (NONE :β option)
+sptree_union_disjoint_sym_typed=∀(t1 :α num_map) (t2 :α num_map). wf t1 ∧ wf t2 ∧ DISJOINT (domain t1) (domain t2) ⇒ union t1 t2 = union t2 t1

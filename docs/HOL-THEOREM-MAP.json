@@ -195139,5 +195139,37 @@
   "lean_name": "sptWf_sptListToNumSet",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against sptree_wf_list_to_num_set_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL wf_list_to_num_set (sptreeScript.sml:2138-2142, [simp]) is the Bool theorem `!ls. wf (list_to_num_set ls)`. Lean sptWf_sptListToNumSet (xs : List Nat) states `sptWf (sptListToNumSet xs) = true`, the same Bool fact over the tagged list_to_num_set definition (HOL's Bool-valued wf rendered as `= true`, as in wf_LN). HOL inducts with wf_insert; the port is the same induction over the tagged wf_insert. HOL marks it [simp]; the port deliberately leaves the Lean simp set unchanged, so that is the only difference and it is an attribute, not the statement. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "inter_eq",
+  "lean_path": "Flapjack/Misc/Sptree/SetAlgebra.lean",
+  "lean_name": "sptInterEqIff",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_inter_eq_iff_typed (scripts/hol-probes/sptree_laws_typed_probe.out, printed from the real sptreeTheory): HOL inter_eq (sptreeScript.sml:1323-1329, [simp]) is `!t1 t2 t3 t4. (inter t1 t2 = inter t3 t4) <=> !x. lookup x (inter t1 t2) = lookup x (inter t3 t4)`; the capture types t1,t3 : \u03b1, t2 : \u03b2 and t4 : \u03b3, since inter discards the right payload type. Lean sptInterEqIff {\u03b1 \u03b2 \u03b3} keeps that exact binder list and independent type variables, and states the same iff over the tagged sptInter/sptLookup. HOL closes it with spt_eq_thm and wf_inter; the port uses the tagged sptEqThm and sptWfInter, a one-line proof. HOL marks it [simp]; the port leaves the Lean simp set unchanged, the only (attribute) difference. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "inter_assoc",
+  "lean_path": "Flapjack/Misc/Sptree/SetAlgebra.lean",
+  "lean_name": "sptInterAssoc",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_inter_assoc_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL inter_assoc (sptreeScript.sml:1386-1393) is `!t1 t2 t3. inter t1 (inter t2 t3) = inter (inter t1 t2) t3` with t1 : \u03b1, t2 : \u03b2, t3 : \u03b3. Lean sptInterAssoc {\u03b1 \u03b2 \u03b3} keeps that binder list and type variables and states the same equation over the tagged sptInter. HOL splits on the three lookups after rewriting with lookup_inter; the port does the same through the tagged lookup_inter rendering and the tagged spt_eq_thm for well-formedness. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "domain_eq",
+  "lean_path": "Flapjack/Misc/Sptree/SetAlgebra.lean",
+  "lean_name": "sptDomainEq",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_domain_eq_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL domain_eq (sptreeScript.sml:1793-1804) is `!t1 t2. (domain t1 = domain t2) <=> !k. (lookup k t1 = NONE) <=> (lookup k t2 = NONE)` with independent payload types \u03b1 and \u03b2. Lean sptDomainEq {\u03b1 \u03b2} keeps both type variables and the binder order, states the same iff with HOL's set-valued domain read through the predicate-valued sptDomain and NONE as none. HOL rewrites with domain_lookup and EXTENSION; the port compares the domains pointwise through the lookup characterisation (per-key case split). No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "union_disjoint_sym",
+  "lean_path": "Flapjack/Misc/Sptree/SetAlgebra.lean",
+  "lean_name": "sptUnionDisjointSym",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_union_disjoint_sym_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL union_disjoint_sym (sptreeScript.sml:1899-1916) is `!t1 t2. wf t1 /\\ wf t2 /\\ DISJOINT (domain t1) (domain t2) ==> union t1 t2 = union t2 t1`. Lean sptUnionDisjointSym {\u03b1} (t1 t2 : Spt \u03b1) keeps HOL's single conjunction premise as one hypothesis (sptWf t1 = true /\\ sptWf t2 = true /\\ holDisjoint (sptDomain t1) (sptDomain t2)), with wf as `= true` and DISJOINT through the reviewed holDisjoint rendering of DISJOINT_DEF. HOL inducts on the left tree; the port compares lookups: at a key of the first tree the second tree is empty by disjointness, otherwise both sides reduce to the second tree's lookup. No extra hypothesis is added."
  }
 ]

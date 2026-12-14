@@ -1779,7 +1779,7 @@
     {"bytes": 4195, "out": "sptree_delete_definition_probe.out", "rows": 8, "sha256": "535f4159125c4e54a94b04aae49c061e4b2fd939d44038b3a10d1194f509e682"},
     {"bytes": 568, "out": "sptree_difference_probe.out", "rows": 16, "sha256": "142a1129f00d9f0967b4f5bf2c0eb92ccb1bd027820f6cca3a942417846a927c"},
     {"bytes": 95, "out": "sptree_inter_mixed_probe.out", "rows": 4, "sha256": "9934887bf1e1502a411496fcd137c1ec0fc918fb5b563537aa3d12e2d59496f2"},
-    {"bytes": 3344, "out": "sptree_laws_typed_probe.out", "rows": 31, "sha256": "ba0ba3e0598cdab905fb12888319cc21a82c10c0fa39e21abf297d4a039e5326"},
+    {"bytes": 3982, "out": "sptree_laws_typed_probe.out", "rows": 35, "sha256": "7faba91c8d418a929d3f7f4d5e0dbc10c1e91ae75b37e4167fc9569eea10095b"},
     {"bytes": 201, "out": "sptree_set_ops_probe.out", "rows": 10, "sha256": "b9997b14d8aa5eff0556183a9843de3a65ef2c968c5d8be262358beebf800841"},
     {"bytes": 554, "out": "sptree_subspt_union_probe.out", "rows": 10, "sha256": "9ae94a24392be58fac59bc7e14c1c11f96ed858741736f2137647041b708bce9"},
     {"bytes": 809, "out": "sptree_to_alist_probe.out", "rows": 4, "sha256": "567c10eaf56c07243856c191b60a982c5c554900a977305b11f33afbaf699349"},
