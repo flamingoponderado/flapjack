@@ -1,0 +1,44 @@
+module
+
+public import Flapjack.Basis.Pure.MlmapFmap
+public import Flapjack.Misc.BalancedMap.Semantics
+
+@[expose] public section
+
+/-!
+`mlmap$to_fmap_thm`: the balanced-map finite map and the mlmap finite map are
+related by the `x ↦ {x}` rename.
+
+This lives beside `MlmapFmap` rather than in it because the observation
+qualifier requires each producer to resolve to an *imported* tagged
+declaration, and `MlmapFmap` declares one of the two producers itself.
+-/
+
+namespace Flapjack.Basis.Pure.MlmapFmapThm
+
+open Flapjack.Basis.Pure.Mlmap Flapjack.Misc.BalancedMap Flapjack.HolFiniteMapExact
+
+/-- Exact port of HOL `to_fmap_thm` (`mlmapScript.sml:211-241`): under a total
+    order, the balanced-map finite map (keyed by comparator-equivalence sets)
+    is the mlmap finite map renamed by `x ↦ {x}`.  Both sides are observations
+    of the reviewed canonical map producers `BalancedMap.toFmap` and
+    `MlmapFmap.toFmap`; `DecidableEq α` renders HOL's total `=` used by the
+    finite-map update inside those producers. -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "to_fmap_thm"
+  (fmap_as_finite_support_result_observations :=
+    [Flapjack.Misc.BalancedMap.toFmap, Flapjack.Basis.Pure.MlmapFmap.toFmap])]
+theorem toFmapThm {α β : Type} [DecidableEq α] (tree : Map α β)
+    (cmp : α → α → Ordering) (h : Flapjack.FiniteMap.Toto.totOrd cmp) :
+    Flapjack.Misc.BalancedMap.toFmap cmp tree =
+      mapKeys (fun x => ({x} : Set α)) (Flapjack.Basis.Pure.MlmapFmap.toFmap (.mk cmp tree)) := by
+  classical
+  induction tree with
+  | tip => exact Flapjack.Basis.Pure.MlmapFmap.mapKeysSingleton_empty.symm
+  | bin n k v l r ihl ihr =>
+    simp only [Flapjack.Misc.BalancedMap.toFmap, Flapjack.Basis.Pure.MlmapFmap.toFmap,
+      Flapjack.Basis.Pure.MlmapFmap.toFmapAux] at ihl ihr ⊢
+    rw [← Flapjack.Basis.Pure.MlmapFmap.mapKeysSingletonUpdate,
+      ← Flapjack.Basis.Pure.MlmapFmap.mapKeysSingletonUnion, ← ihl, ← ihr,
+      Flapjack.Basis.Pure.MlmapFmap.totOrd_keySet cmp k h]
+
+end Flapjack.Basis.Pure.MlmapFmapThm

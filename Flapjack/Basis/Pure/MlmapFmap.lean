@@ -235,4 +235,17 @@ theorem totOrd_keySet {α : Type} (cmp : α → α → Ordering) (k : α)
   rw [h.1 k query]
   exact eq_comm
 
+/-- `MAP_KEYS` of the constant empty map is the empty map. -/
+theorem mapKeysSingleton_empty {α β : Type} :
+    mapKeys (fun x => ({x} : Set α)) (HolFiniteMapExact.empty : HolFiniteMapExact α β) =
+      HolFiniteMapExact.empty := by
+  apply ext_lookup
+  intro j
+  by_cases hj : ∃ x, j = (fun y => ({y} : Set α)) x
+  · obtain ⟨x, rfl⟩ := hj
+    rw [lookup_mapKeys_of_injective singletonSet_injective]
+    rfl
+  · rw [lookup_mapKeys_of_not_range _ (fun x h => hj ⟨x, h⟩)]
+    rfl
+
 end Flapjack.Basis.Pure.MlmapFmap
