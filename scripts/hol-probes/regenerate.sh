@@ -1917,6 +1917,12 @@ run_probe crep_lang_size_probeScript.sml crep_lang_size_probe.out \
   exp_size_def prog_size_def prog_size_seq prog_size_call prog_size_dec prog_size_ext prog_size_raise \
   "$cake_dir/pancake/crepLangScript.sml" \
   "$cake_dir/pancake"
+run_probe loop_lang_size_probeScript.sml loop_lang_size_probe.out \
+  exp_size_def MEM_IMP_exp_size exp_size_const exp_size_var exp_size_lookup \
+  exp_size_load exp_size_op exp_size_shift exp_size_base exp_size_top \
+  exp1_size_two \
+  "$cake_dir/pancake/loopLangScript.sml" \
+  "$cake_dir/pancake"
 run_probe pan_lang_decl_predicates_probeScript.sml pan_lang_decl_predicates_probe.out \
   is_decl_decl is_decl_exception is_exn_decl_exception is_exn_decl_decl \
   is_name_name is_name_decl size_of_eids_empty size_of_eids_mixed \
@@ -2638,6 +2644,8 @@ run_probe ast_seqs_funs_typed_probeScript.sml ast_seqs_funs_typed_probe.out \
   Seqs_def_typed Funs_def_typed "$cake_dir/semantics/astScript.sml" "$cake_dir/semantics"
 run_probe crep_lang_mem_size_typed_probeScript.sml crep_lang_mem_size_typed_probe.out \
   MEM_IMP_exp_size_typed "$cake_dir/pancake/crepLangScript.sml" "$cake_dir/pancake"
+run_probe loop_lang_mem_size_typed_probeScript.sml loop_lang_mem_size_typed_probe.out \
+  MEM_IMP_exp_size_typed "$cake_dir/pancake/loopLangScript.sml" "$cake_dir/pancake"
 run_probe dup_exn_eids_probeScript.sml dup_exn_eids_probe.out \
   dup_eids_lookup mixed_eids_lookup_a mixed_eids_lookup_e dup_compile done \
   "$cake_dir/pancake/pan_to_crepScript.sml"

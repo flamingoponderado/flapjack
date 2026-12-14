@@ -4651,8 +4651,10 @@ import Flapjack.Pancake.LoopToWord.CompFuncExact
 import Flapjack.Pancake.LoopToWord.Proofs.NoFP
 import Flapjack.Test.LoopToWordProductionRouteParity
 import Flapjack.Pancake.LoopLang.AssignedVars
+import Flapjack.Pancake.LoopLang.ExpSize
 import Flapjack.Pancake.Semantics.LoopProps.AssignedVars
 import Flapjack.Test.LoopExactAssignedVarsParity
+import Flapjack.Test.LoopLangGeneratedSizeParity
 import Flapjack.Test.LoopPropsCutSetsParity
 import Flapjack.Test.LoopPropsCompSyntaxOkParity
 import Flapjack.Test.CrepToLoopSurvivesMapiAssignParity

@@ -1,0 +1,1 @@
+MEM_IMP_exp_size_typed=∀(xs :α exp list) (a :α exp). MEM a xs ⇒ (exp_size (l :α -> num) a :num) < (exp1_size l xs :num)
