@@ -101,4 +101,40 @@ theorem sptMap_sptUnion {α β : Type} (f : α → β) :
   | bn l r ihl ihr => intro t2; cases t2 <;> simp only [sptUnion, sptMap, ihl, ihr]
   | bs l v r ihl ihr => intro t2; cases t2 <;> simp only [sptUnion, sptMap, ihl, ihr]
 
+/-- Exact HOL `size_map` (`sptreeScript.sml:2319-2323`): mapping preserves
+    the stored-value count. HOL proves it from `size_domain`; the port uses the
+    same structural induction directly, since `map` preserves every
+    constructor's shape. -/
+@[simp, hol "hol4/src/finite_maps/sptreeScript.sml" "size_map"]
+theorem sptSize_sptMap {α β : Type} (f : α → β) (t : Spt α) :
+    sptSize (sptMap f t) = sptSize t := by
+  induction t with
+  | ln => rfl
+  | ls v => rfl
+  | bn l r ihl ihr => simp only [sptMap, sptSize_bn, ihl, ihr]
+  | bs l v r ihl ihr => simp only [sptMap, sptSize_bs, ihl, ihr]
+
+/-- Exact HOL `map_map_o` (`sptreeScript.sml:1580-1584`): two successive maps
+    compose, with HOL's explicit binder order `t`, `f`, `g`. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "map_map_o"]
+theorem sptMap_sptMap {α β γ : Type} (t : Spt α) (f : β → γ) (g : α → β) :
+    sptMap f (sptMap g t) = sptMap (f ∘ g) t := by
+  induction t with
+  | ln => rfl
+  | ls v => rfl
+  | bn l r ihl ihr => simp only [sptMap, ihl, ihr]
+  | bs l v r ihl ihr => simp only [sptMap, ihl, ihr, Function.comp_apply]
+
+/-- Exact HOL `map_map_K` (`sptreeScript.sml:2072-2075`): a constant map after
+    any map collapses to the constant map itself. HOL's free `a` and `f` are
+    bound after the explicit `t`. -/
+@[simp, hol "hol4/src/finite_maps/sptreeScript.sml" "map_map_K"]
+theorem sptMap_const_sptMap {α β γ : Type} (t : Spt α) (a : β) (f : α → γ) :
+    sptMap (fun _ => a) (sptMap f t) = sptMap (fun _ => a) t := by
+  induction t with
+  | ln => rfl
+  | ls v => rfl
+  | bn l r ihl ihr => simp only [sptMap, ihl, ihr]
+  | bs l v r ihl ihr => simp only [sptMap, ihl, ihr]
+
 end Flapjack

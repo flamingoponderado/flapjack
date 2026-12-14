@@ -194939,5 +194939,45 @@
   "lean_name": "sptMap_ln",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against sptree_map_LN_typed (scripts/hol-probes/sptree_laws_typed_probe.out, printed from the real sptreeTheory): HOL map_LN (sptreeScript.sml:272-276) is `!t. isEmpty (map f t) <=> isEmpty t` with f : \u03b1 -> \u03b2 free. Lean sptMap_ln {\u03b1 \u03b2} (t : Spt \u03b1) (f : \u03b1 -> \u03b2) keeps HOL's explicit quantifier t first and binds the free f after it, and states the same equivalence with isEmpty read through sptIsEmpty. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "size_zero_empty",
+  "lean_path": "Flapjack/Misc/Sptree/EmptyLaws.lean",
+  "lean_name": "sptSize_eq_zero",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_size_zero_empty_typed (scripts/hol-probes/sptree_laws_typed_probe.out, printed from the real sptreeTheory): HOL size_zero_empty (sptreeScript.sml:2307-2311) is `!x. size x = 0 <=> domain x = EMPTY`. Lean sptSize_eq_zero {\u03b1} (x : Spt \u03b1) states the same equivalence with size read through the structural sptSize (HOL size_def) and HOL's set-valued domain EMPTY read through the predicate-valued sptDomain at (\u2205 : Set Nat), which is how this port renders `domain x = EMPTY` throughout. HOL's one-line proof is `Induct \\ fs [size_def]`; the Lean proof follows the same structural induction (plus a size-zero-lookup helper mirroring the existing size_def reasoning) and is within the 2x budget. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "size_map",
+  "lean_path": "Flapjack/Misc/Sptree/Map.lean",
+  "lean_name": "sptSize_sptMap",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_size_map_typed (scripts/hol-probes/sptree_laws_typed_probe.out, printed from the real sptreeTheory): HOL size_map (sptreeScript.sml:2319-2323, [simp]) is `size (map f t) = size t` with free f and t. Lean sptSize_sptMap {\u03b1 \u03b2} (f : \u03b1 -> \u03b2) (t : Spt \u03b1) states the same equation with size read through sptSize (HOL size_def) and map through the reviewed sptMap rendering of map_def, registered [simp] as in HOL. HOL proves it from size_domain; the port instead runs the same structural induction directly (map preserves each constructor's shape), which is one extra line, inside the 2x budget. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "size_mapi",
+  "lean_path": "Flapjack/Misc/Sptree/Mapi.lean",
+  "lean_name": "sptSize_mapi",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_size_mapi_typed (scripts/hol-probes/sptree_laws_typed_probe.out, printed from the real sptreeTheory): HOL size_mapi (sptreeScript.sml:2325-2329, [simp]) is `size (mapi f t) = size t` with f : num -> \u03b2 -> \u03b1 free. Lean sptSize_mapi {\u03b1 \u03b2} (f : Nat -> \u03b1 -> \u03b2) (t : Spt \u03b1) states the same equation over the reviewed sptMapi rendering of mapi_def/mapi0_def, registered [simp] as in HOL. HOL derives it from size_domain; the port proves the index-generalised traversal lemma sptSize_sptMapi0 by structural induction with the mk_BN/mk_BS collapse size facts, still well inside the 2x budget. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "map_map_o",
+  "lean_path": "Flapjack/Misc/Sptree/Map.lean",
+  "lean_name": "sptMap_sptMap",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_map_map_o_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL map_map_o (sptreeScript.sml:1580-1584) is `!t f g. map f (map g t) = map (f o g) t`. Lean sptMap_sptMap {\u03b1 \u03b2 \u03b3} (t : Spt \u03b1) (f : \u03b2 -> \u03b3) (g : \u03b1 -> \u03b2) keeps HOL's explicit binder order and states the same equation with Function.comp for HOL's `o`. HOL's proof is one structural induction; the Lean proof is the same induction. No hypothesis is added."
+ },
+ {
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "map_map_K",
+  "lean_path": "Flapjack/Misc/Sptree/Map.lean",
+  "lean_name": "sptMap_const_sptMap",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_map_map_K_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL map_map_K (sptreeScript.sml:2072-2075, [simp]) is `!t. map (K a) (map f t) = map (K a) t` with free a : \u03b2 and f : \u03b1 -> \u03b3. Lean sptMap_const_sptMap {\u03b1 \u03b2 \u03b3} (t : Spt \u03b1) (a : \u03b2) (f : \u03b1 -> \u03b3) keeps HOL's explicit t first, binds the free a and f after it, renders K a as `fun _ => a`, and is registered [simp] as in HOL. HOL's proof is one structural induction; the Lean proof is the same induction. No hypothesis is added."
  }
 ]

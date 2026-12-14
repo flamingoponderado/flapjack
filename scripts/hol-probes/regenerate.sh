@@ -14152,5 +14152,6 @@ run_probe pan_ptree_butlast_typed_probeScript.sml pan_ptree_butlast_typed_probe.
 run_probe sptree_laws_typed_probeScript.sml sptree_laws_typed_probe.out \
   sptree_wf_LN_typed sptree_inter_LN_typed sptree_union_LN_typed \
   sptree_subspt_refl_typed sptree_subspt_LN_typed sptree_map_LN_typed \
-  sptree_size_zero_empty_typed \
+  sptree_size_zero_empty_typed sptree_size_map_typed sptree_size_mapi_typed \
+  sptree_map_map_o_typed sptree_map_map_K_typed \
   "$hol_dir/src/finite_maps/sptreeScript.sml" "$cake_dir/compiler/backend"

@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Misc.Sptree
 public import Flapjack.Misc.Sptree.Map
+public import Flapjack.Misc.Sptree.FromList.Domain
 public import Mathlib.Data.Set.Basic
 
 @[expose] public section
@@ -75,5 +76,87 @@ theorem sptMap_ln {α β : Type} (t : Spt α) (f : α → β) :
   | ls v => simp [sptMap]
   | bn l r => simp [sptMap]
   | bs l v r => simp [sptMap]
+
+/-- Flapjack infrastructure: a size-zero tree answers every lookup with
+`none`. Mirrors HOL's `size_zero_empty` induction (`Induct \\ fs [size_def]`),
+which is only available here through the structural `sptSize` recursion. -/
+private theorem sptLookup_none_of_size_zero {α : Type} :
+    ∀ t : Spt α, sptSize t = 0 → ∀ n, sptLookup n t = none
+  | .ln, _, _ => rfl
+  | .ls _, h, _ => by simp at h
+  | .bn l r, h, n => by
+      simp only [sptSize_bn] at h
+      have hl : sptSize l = 0 := by omega
+      have hr : sptSize r = 0 := by omega
+      simp only [sptLookup, sptLookup_none_of_size_zero l hl,
+        sptLookup_none_of_size_zero r hr]
+      simp
+  | .bs l v r, h, n => by
+      simp only [sptSize_bs] at h
+      omega
+
+/-- Flapjack infrastructure: an empty domain of a `BN` node forces the left
+subtree's domain to be empty, via the even-key membership clause of
+`sptMem_bn`. -/
+private theorem sptDomain_eq_empty_of_bn_left {α : Type} {l r : Spt α}
+    (h : sptDomain (.bn l r) = (∅ : Set Nat)) :
+    sptDomain l = (∅ : Set Nat) := by
+  funext m
+  apply propext
+  constructor
+  · intro hm
+    have hmem : sptDomain (.bn l r) (2 * m + 2) :=
+      (sptMem_bn l r (2 * m + 2)).mpr (Or.inl ⟨m, hm, rfl⟩)
+    rw [h] at hmem
+    exact hmem
+  · intro hf
+    exact hf.elim
+
+/-- Flapjack infrastructure: an empty domain of a `BN` node forces the right
+subtree's domain to be empty, via the odd-key membership clause of
+`sptMem_bn`. -/
+private theorem sptDomain_eq_empty_of_bn_right {α : Type} {l r : Spt α}
+    (h : sptDomain (.bn l r) = (∅ : Set Nat)) :
+    sptDomain r = (∅ : Set Nat) := by
+  funext m
+  apply propext
+  constructor
+  · intro hm
+    have hmem : sptDomain (.bn l r) (2 * m + 1) :=
+      (sptMem_bn l r (2 * m + 1)).mpr (Or.inr ⟨m, hm, rfl⟩)
+    rw [h] at hmem
+    exact hmem
+  · intro hf
+    exact hf.elim
+
+/-- Exact HOL `size_zero_empty` (`sptreeScript.sml:278-282`): a tree has
+    size zero exactly when its domain is empty. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "size_zero_empty"]
+theorem sptSize_eq_zero {α : Type} (x : Spt α) :
+    (sptSize x = 0) ↔ (sptDomain x = (∅ : Set Nat)) := by
+  constructor
+  · intro h
+    exact (sptDomain_eq_false x).mpr (sptLookup_none_of_size_zero x h)
+  · intro h
+    induction x with
+    | ln => simp
+    | ls v =>
+        exfalso
+        have h0 : sptDomain (.ls v) 0 := (sptMem_ls 0 v).mpr rfl
+        rw [h] at h0
+        exact h0
+    | bn l r ihl ihr =>
+        have hl : sptDomain l = (∅ : Set Nat) :=
+          sptDomain_eq_empty_of_bn_left h
+        have hr : sptDomain r = (∅ : Set Nat) :=
+          sptDomain_eq_empty_of_bn_right h
+        simp only [sptSize_bn]
+        rw [ihl hl, ihr hr]
+    | bs l v r ihl ihr =>
+        exfalso
+        have h0 : sptDomain (.bs l v r) 0 :=
+          (sptMem_bs l v r 0).mpr (Or.inl rfl)
+        rw [h] at h0
+        exact h0
 
 end Flapjack

@@ -20,3 +20,7 @@ val _ = emit "sptree_subspt_refl_typed" "subspt_refl";
 val _ = emit "sptree_subspt_LN_typed" "subspt_LN";
 val _ = emit "sptree_map_LN_typed" "map_LN";
 val _ = emit "sptree_size_zero_empty_typed" "size_zero_empty";
+val _ = emit "sptree_size_map_typed" "size_map";
+val _ = emit "sptree_size_mapi_typed" "size_mapi";
+val _ = emit "sptree_map_map_o_typed" "map_map_o";
+val _ = emit "sptree_map_map_K_typed" "map_map_K";
