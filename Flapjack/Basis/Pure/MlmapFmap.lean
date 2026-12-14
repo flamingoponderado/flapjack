@@ -4,6 +4,9 @@ public import Flapjack.Basis.Pure.Mlmap
 public import Flapjack.FiniteMap.Exact
 public import Flapjack.FiniteMap.MapKeys
 public import Flapjack.FiniteMap.UnionExact
+public import Flapjack.Misc.BalancedMap.InsertCorrect
+public import Flapjack.Misc.BalancedMap.KeySets
+public import Flapjack.Misc.BalancedMap.LookupSemantics
 public import Mathlib.Data.Set.Basic
 
 @[expose] public section
@@ -194,5 +197,42 @@ theorem holFmapAsFiniteSupportEqualityWitness_mapKeysSingletonUnion {α β : Typ
         (mapKeys (fun x => ({x} : Set α)) f2)).lookup query =
       (mapKeys (fun x => ({x} : Set α)) (f1.union f2)).lookup query := by
   rw [mapKeysSingletonUnion]
+
+/-- Exact port of HOL `lookup_insert` (`mlmapScript.sml:141-147`): under
+    `map_ok`, inserting `(k1,v)` makes `k1` map to `v` and leaves every other
+    key's lookup unchanged.  `DecidableEq α` renders HOL's total `=` in the
+    key test. -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "lookup_insert"]
+theorem lookup_insert {α β : Type} [DecidableEq α] (m : Mlmap α β) (k1 : α) (v : β)
+    (k2 : α) (h : mapOk m) :
+    Mlmap.lookup (Mlmap.insert m k1 v) k2 =
+      if k1 = k2 then some v else Mlmap.lookup m k2 := by
+  obtain ⟨cmp, tree⟩ := m
+  obtain ⟨hinv, htot⟩ := h
+  have hgood : Flapjack.FiniteMap.Comparison.goodCmp cmp :=
+    Flapjack.FiniteMap.Comparison.totOrderImpGoodCmp cmp htot
+  have hins := insertThm cmp k1 v tree ⟨hgood, hinv⟩
+  have hnew := lookupThm cmp k2 (Flapjack.Misc.BalancedMap.insert cmp k1 v tree)
+    ⟨hgood, hins.1⟩
+  have hold := lookupThm cmp k2 tree ⟨hgood, hinv⟩
+  simp only [Flapjack.Basis.Pure.Mlmap.lookup, Flapjack.Basis.Pure.Mlmap.insert, hnew,
+    hins.2, hold, Flapjack.HolFiniteMapExact.updateEq, Flapjack.FUPDATE_HOL]
+  have hkey : keySet cmp k2 = keySet cmp k1 ↔ k1 = k2 := by
+    rw [keySetEq cmp k2 k1 hgood]
+    exact ⟨fun he => ((htot.1 k2 k1).mp he).symm, fun he => (htot.1 k2 k1).mpr he.symm⟩
+  by_cases h12 : k1 = k2
+  · rw [if_pos h12, if_pos (hkey.mpr h12)]
+  · rw [if_neg h12, if_neg (fun he => h12 (hkey.mp he))]
+
+/-- Exact port of HOL `TotOrd_key_set` (`mlmapScript.sml:205-208`): under a
+    total order, the comparator-equivalence class of a key is its singleton. -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "TotOrd_key_set"]
+theorem totOrd_keySet {α : Type} (cmp : α → α → Ordering) (k : α)
+    (h : Flapjack.FiniteMap.Toto.totOrd cmp) :
+    keySet cmp k = ({k} : Set α) := by
+  ext query
+  show cmp k query = .eq ↔ query = k
+  rw [h.1 k query]
+  exact eq_comm
 
 end Flapjack.Basis.Pure.MlmapFmap

@@ -6471,6 +6471,7 @@ run_probe mlmap_compare_submap_typed_probeScript.sml mlmap_compare_submap_typed_
   "mlmap_compare_def_typed" "mlmap_map_ok_def_typed" "mlmap_to_fmap_def_typed" \
   "mlmap_MAP_KEYS_sing_set_typed" "mlmap_MAP_KEYS_sing_set_UPDATE_typed" \
   "mlmap_MAP_KEYS_sing_set_DOMSUB_typed" "mlmap_MAP_KEYS_sing_set_FUNION_typed" \
+  "mlmap_lookup_insert_typed" "mlmap_TotOrd_key_set_typed" \
   "$cake_dir/basis/pure/mlmapScript.sml" "$cake_dir/basis/pure"
 
 run_probe target_oracle_equality_probeScript.sml target_oracle_equality_probe.out \

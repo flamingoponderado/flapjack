@@ -24,3 +24,5 @@ val _ = emit "mlmap_MAP_KEYS_sing_set_typed" "MAP_KEYS_sing_set";
 val _ = emit "mlmap_MAP_KEYS_sing_set_UPDATE_typed" "MAP_KEYS_sing_set_UPDATE";
 val _ = emit "mlmap_MAP_KEYS_sing_set_DOMSUB_typed" "MAP_KEYS_sing_set_DOMSUB";
 val _ = emit "mlmap_MAP_KEYS_sing_set_FUNION_typed" "MAP_KEYS_sing_set_FUNION";
+val _ = emit "mlmap_lookup_insert_typed" "lookup_insert";
+val _ = emit "mlmap_TotOrd_key_set_typed" "TotOrd_key_set";

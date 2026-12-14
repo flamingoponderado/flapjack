@@ -194673,5 +194673,21 @@
   "statement_status": "reviewed_fmap_as_finite_support_equality",
   "fmap_as_finite_support_equality": true,
   "reviewer": "source comparison against mlmap_MAP_KEYS_sing_set_FUNION_typed: HOL MAP_KEYS_sing_set_FUNION (mlmapScript.sml:314) is `MAP_KEYS (\\x. {x}) f1 \u228c MAP_KEYS (\\x. {x}) f2 = MAP_KEYS (\\x. {x}) (f1 \u228c f2)`. Lean mapKeysSingletonUnion {\u03b1 \u03b2} (f1 f2) states exactly one map equality between the canonical finite-support carrier values, with the same left-biased union on both sides (the reviewed HolFiniteMapExact.union rendering of FUNION_DEF); the general injective-rename lemma mapKeysUnion_of_injective supplies the proof. The qualifier fmap_as_finite_support_equality records the single-equality shape, and holFmapAsFiniteSupportEqualityWitness_mapKeysSingletonUnion applies both sides at one universally bound query key. No hypothesis or side condition is added."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "lookup_insert",
+  "lean_path": "Flapjack/Basis/Pure/MlmapFmap.lean",
+  "lean_name": "lookup_insert",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against mlmap_lookup_insert_typed (scripts/hol-probes/mlmap_compare_submap_typed_probe.out, printed from the real mlmapTheory): HOL lookup_insert (mlmapScript.sml:141-147) is `map_ok t ==> lookup (insert t k1 v) k2 = if k1 = k2 then SOME v else lookup t k2` with t : (\u03b1,\u03b2) map and k1, k2 : \u03b1. Lean lookup_insert {\u03b1 \u03b2} [DecidableEq \u03b1] (m : Mlmap \u03b1 \u03b2) (k1) (v) (k2) (h : mapOk m) keeps the same binders in HOL order, the same single premise (mapOk is the reviewed map_ok rendering, invariant cmp tree \u2227 totOrd cmp), and the same conclusion with the same if-then-else; DecidableEq \u03b1 renders HOL's total `=` in the key test, as in find_index_ALL_DISTINCT_REVERSE. The proof goes through the reviewed insertThm/lookupThm/keySetEq/totOrderImpGoodCmp only. No other hypothesis is added."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "TotOrd_key_set",
+  "lean_path": "Flapjack/Basis/Pure/MlmapFmap.lean",
+  "lean_name": "totOrd_keySet",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against mlmap_TotOrd_key_set_typed: HOL TotOrd_key_set (mlmapScript.sml:205-208) is `TotOrd cmp ==> key_set cmp k = {k}` with cmp : \u03b1 -> \u03b1 -> ordering and k : \u03b1. Lean totOrd_keySet {\u03b1} (cmp) (k) (h : Flapjack.FiniteMap.Toto.totOrd cmp) : keySet cmp k = ({k} : Set \u03b1) keeps the same premise (totOrd is the reviewed TotOrd rendering of comparisonScript.sml) and the same conclusion over the reviewed keySet (key_set_def) with HOL's set type rendered as Lean Set \u03b1, as in key_set_eq/key_set_equiv. No other hypothesis is added."
  }
 ]
