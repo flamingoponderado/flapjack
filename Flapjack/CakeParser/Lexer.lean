@@ -27,7 +27,9 @@ inductive Symbol where
   | errorS
   deriving DecidableEq, Repr
 
-private def ascii (s : String) : List HolChar := (ofString s).explode
+/-- Spelling of a `words` entry as a character list (HOL's string literals).
+Public so the `lexer_impl` counterparts can state the spelling form directly. -/
+def ascii (s : String) : List HolChar := (ofString s).explode
 private def isAlpha (c : HolChar) : Bool :=
   (65 ≤ c.toNat && c.toNat ≤ 90) || (97 ≤ c.toNat && c.toNat ≤ 122)
 private def isDigit (c : HolChar) : Bool := 48 ≤ c.toNat && c.toNat ≤ 57

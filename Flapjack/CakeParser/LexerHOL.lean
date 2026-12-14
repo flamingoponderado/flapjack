@@ -1175,6 +1175,45 @@ def lexSymbolDepthAfter (sym : Symbol) (depth : Nat) : Nat :=
   else if sym ∈ [.otherS (ofString ")").explode, .otherS (ofString "end").explode] then
     depth - 1
   else depth
+/-- The two depth updates agree: HOL's symbol-level `MEM` tests in
+    `lex_aux_alt_def` pick out exactly those symbols whose tokens are the
+    `let`/`struct`/`sig`/`(`/`end`/`)` tokens of `lex_aux_def`.  Needed because
+    `next_sym` can return any `OtherS s`, so it must hold for every symbol. -/
+private theorem lexSymbolDepthAfter_eq (sym : Symbol) (depth : Nat) :
+    lexSymbolDepthAfter sym depth = lexDepthAfter (tokenOfSymbol sym) depth := by
+  cases sym with
+  | otherS s =>
+      have h1 : getToken s = Token.letT ↔ s = (ofString "let").explode := by
+        simpa only [tokenOfSymbol, Symbol.otherS.injEq, ascii] using
+          (tokenOfSymbol_eq_lemma (.otherS s)).1
+      have h2 : getToken s = Token.endT ↔ s = (ofString "end").explode := by
+        simpa only [tokenOfSymbol, Symbol.otherS.injEq, ascii] using
+          (tokenOfSymbol_eq_lemma (.otherS s)).2.1
+      have h3 : getToken s = Token.sigT ↔ s = (ofString "sig").explode := by
+        simpa only [tokenOfSymbol, Symbol.otherS.injEq, ascii] using
+          (tokenOfSymbol_eq_lemma (.otherS s)).2.2.1
+      have h4 : getToken s = Token.structT ↔ s = (ofString "struct").explode := by
+        simpa only [tokenOfSymbol, Symbol.otherS.injEq, ascii] using
+          (tokenOfSymbol_eq_lemma (.otherS s)).2.2.2.1
+      have h6 : getToken s = Token.rparT ↔ s = (ofString ")").explode := by
+        simpa only [tokenOfSymbol, Symbol.otherS.injEq, ascii] using
+          (tokenOfSymbol_eq_lemma (.otherS s)).2.2.2.2.2.1
+      have h7 : getToken s = Token.lparT ↔ s = (ofString "(").explode := by
+        simpa only [tokenOfSymbol, Symbol.otherS.injEq, ascii] using
+          (tokenOfSymbol_eq_lemma (.otherS s)).2.2.2.2.2.2
+      simp only [lexSymbolDepthAfter, lexDepthAfter, tokenOfSymbol, List.mem_cons,
+        List.mem_nil_iff, or_false, Symbol.otherS.injEq]
+      simp only [← h1, ← h4, ← h3, ← h7, ← h2, ← h6]
+      cases hg : getToken s
+      all_goals simp_all
+  | stringS x => simp [lexSymbolDepthAfter, lexDepthAfter, tokenOfSymbol]
+  | charS x => simp [lexSymbolDepthAfter, lexDepthAfter, tokenOfSymbol]
+  | numberS x => simp [lexSymbolDepthAfter, lexDepthAfter, tokenOfSymbol]
+  | wordS x => simp [lexSymbolDepthAfter, lexDepthAfter, tokenOfSymbol]
+  | longS x y => simp [lexSymbolDepthAfter, lexDepthAfter, tokenOfSymbol]
+  | ffiS x => simp [lexSymbolDepthAfter, lexDepthAfter, tokenOfSymbol]
+  | errorS => simp [lexSymbolDepthAfter, lexDepthAfter, tokenOfSymbol]
+
 
 /-- HOL `lex_aux_alt_def` (`lexer_implScript.sml:386`): the same grouping as
     `lex_aux`, but over raw symbols instead of tokens, matching `OtherS` spellings
