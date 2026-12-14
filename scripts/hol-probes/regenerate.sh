@@ -11164,6 +11164,7 @@ run_probe mllist_typed_probeScript.sml mllist_typed_probe.out \
 
 run_probe mllist_local_typed_probeScript.sml mllist_local_typed_probe.out \
   MAPI_thm_gen_typed partition_aux_thm_typed foldli_aux_thm_typed \
+  map_rev_lemma_typed filter_rev_lemma_typed flat_rev_lemma_typed \
   "$cake_dir/basis/pure/mllistScript.sml" "$cake_dir/basis/pure"
 
 run_probe mlvector_typed_probeScript.sml mlvector_typed_probe.out \

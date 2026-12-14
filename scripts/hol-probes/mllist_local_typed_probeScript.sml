@@ -23,3 +23,15 @@ val _ = print "foldli_aux_thm_typed=";
 val _ = print_term (Parse.Term `∀l f e n. foldli_aux f e n l =
     FOLDRi (\n'. f (LENGTH l + n - (SUC n'))) e (REVERSE l)`);
 val _ = print "\n";
+
+fun show_term label name tm = (print (label ^ "="); print_term tm; print "\n");
+
+(* Literal source replays of mllistScript.sml:591, :621 and :655; those three
+   theorems are [local], so the theory DB does not export them.  The second
+   argument records the HOL name for the signature sweep. *)
+val _ = show_term "map_rev_lemma_typed" "map_rev'_lemma"
+  (Parse.Term `!f xs acc. map_rev' f xs acc = map_rev' f xs [] ++ acc`);
+val _ = show_term "filter_rev_lemma_typed" "filter_rev'_lemma"
+  (Parse.Term `!P xs acc. filter_rev' P xs acc = filter_rev' P xs [] ++ acc`);
+val _ = show_term "flat_rev_lemma_typed" "flat_rev'_lemma"
+  (Parse.Term `!l acc. flat_rev' l acc = flat_rev' l [] ++ acc`);

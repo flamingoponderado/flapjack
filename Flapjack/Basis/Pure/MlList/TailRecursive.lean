@@ -103,4 +103,28 @@ theorem flatRev_eq_reverse_flatten {α : Type} (xs : List (List α)) :
     flatRev xs = xs.flatten.reverse := by
   simp [flatRev, flatRev'_eq]
 
+/-- Original `map_rev'_lemma` (`mllistScript.sml:591`, `[local]`): the
+    tail-recursive map appends its accumulator. -/
+@[hol "cakeml/basis/pure/mllistScript.sml" "map_rev'_lemma"]
+theorem mapRev'_lemma {α β : Type} (f : α → β) (xs : List α) (acc : List β) :
+    mapRev' f xs acc = mapRev' f xs [] ++ acc := by
+  rw [mapRev'_eq, mapRev'_eq]
+  simp
+
+/-- Original `filter_rev'_lemma` (`mllistScript.sml:621`, `[local]`): the
+    tail-recursive filter appends its accumulator. -/
+@[hol "cakeml/basis/pure/mllistScript.sml" "filter_rev'_lemma"]
+theorem filterRev'_lemma {α : Type} (p : α → Bool) (xs : List α) (acc : List α) :
+    filterRev' p xs acc = filterRev' p xs [] ++ acc := by
+  rw [filterRev'_eq, filterRev'_eq]
+  simp
+
+/-- Original `flat_rev'_lemma` (`mllistScript.sml:655`, `[local]`): the
+    tail-recursive flatten appends its accumulator. -/
+@[hol "cakeml/basis/pure/mllistScript.sml" "flat_rev'_lemma"]
+theorem flatRev'_lemma {α : Type} (xs : List (List α)) (acc : List α) :
+    flatRev' xs acc = flatRev' xs [] ++ acc := by
+  rw [flatRev'_eq, flatRev'_eq]
+  simp
+
 end Flapjack.Basis.Pure.MlList

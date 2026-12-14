@@ -193189,5 +193189,29 @@
   ],
   "inherited_from": "delete",
   "reviewer": "Source comparison with delete_def_typed (`delete x (Set cmp s) = Set cmp (delete cmp x s)`): the Lean clause keeps the comparator and the binder order x, set and calls the reviewed `BalancedMap.delete`. That definition's own body names no reviewed rendering and carries the qualifier through `inherited_from: glue`; this row inherits the same rendering through `inherited_from`: the producer `delete` is a tagged total_function_inhabitants declaration and its identifier occurs in this clause's own body, as the rule requires. The carrier is `MlSet`, HOL's `Datatype: mlset = Set ('a -> 'a -> ordering) (('a,unit) balanced_map)`, with the reviewed `Flapjack.Misc.BalancedMap.Map` carrier."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mllistScript.sml",
+  "hol_name": "map_rev'_lemma",
+  "lean_path": "Flapjack/Basis/Pure/MlList/TailRecursive.lean",
+  "lean_name": "mapRev'_lemma",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay map_rev_lemma_typed (HOL declares this theorem [local], so the probe replays the source term with the three binders closed, `\u2200f xs acc. map_rev' f xs acc = map_rev' f xs [] \u29fa acc`): the HOL source binds only `acc` explicitly (`\u2200acc. map_rev' f xs acc = (map_rev' f xs []) \u29fa acc`) with `f` and `xs` free, and the Lean statement puts those free variables first and the explicit `acc` last. Same shape, no added premise, HOL's `\u29fa` is `++`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mllistScript.sml",
+  "hol_name": "filter_rev'_lemma",
+  "lean_path": "Flapjack/Basis/Pure/MlList/TailRecursive.lean",
+  "lean_name": "filterRev'_lemma",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay filter_rev_lemma_typed (`\u2200P xs acc. filter_rev' P xs acc = filter_rev' P xs [] \u29fa acc`; the HOL source is `\u2200acc. ...` with `P` and `xs` free and it is a `[local]` theorem): the Lean statement keeps the same accumulator law and puts the free `P`, `xs` before the explicit `acc`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mllistScript.sml",
+  "hol_name": "flat_rev'_lemma",
+  "lean_path": "Flapjack/Basis/Pure/MlList/TailRecursive.lean",
+  "lean_name": "flatRev'_lemma",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay flat_rev_lemma_typed (`\u2200l acc. flat_rev' l acc = flat_rev' l [] \u29fa acc`; the HOL source is `\u2200acc. ...` with `l` free and it is a `[local]` theorem): the Lean statement keeps the same accumulator law and puts the free `l` before the explicit `acc`."
  }
 ]
