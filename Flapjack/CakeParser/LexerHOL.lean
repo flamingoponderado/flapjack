@@ -1248,6 +1248,132 @@ noncomputable def lexUntilTopSemicolonAlt (input : List HolChar) :
 def tokenOfSymLoc : Symbol × Locs → Token × Locs
   | (t, l) => (tokenOfSymbol t, l)
 
+/-- HOL `lex_aux_alt_thm`'s general form (`lexer_implScript.sml:460`), before
+    HOL's `Q.SPECL [`[]`,`0`]` specialisation: the symbol-level grouping maps
+    onto the token-level grouping through `token_of_sym_loc`.  Untagged, a
+    proof stepping stone for the exported specialised statement. -/
+private theorem lexAuxAltThmGeneral (acc : List (Symbol × Locs)) (depth : Nat)
+    (input : List HolChar) (loc : Locn) :
+    (match lexAuxAlt acc depth input loc with
+     | none => lexAux (acc.map tokenOfSymLoc) depth input loc = none
+     | some (ts, rest) =>
+         lexAux (acc.map tokenOfSymLoc) depth input loc = some (ts.map tokenOfSymLoc, rest)) := by
+  induction acc, depth, input, loc using lexAuxAlt.induct with
+  | case1 acc depth input loc htok =>
+      have hnt : nextTokenHOL input loc = none := by
+        rw [nextTokenHOL, htok]
+      have h1 : lexAuxAlt acc depth input loc = none := by
+        rw [lexAuxAlt.eq_def, htok]
+      have h2 : lexAux (acc.map tokenOfSymLoc) depth input loc = none := by
+        rw [lexAux.eq_def, hnt]
+      simp only [h1, h2]
+  | case2 acc depth input loc tok l1 l2 rest0 htok hsemi =>
+      have hnt : nextTokenHOL input loc = some (tokenOfSymbol tok, .locs l1 l2, rest0) := by
+        rw [nextTokenHOL, htok]
+      have hs1 : (tok == .otherS (ofString ";").explode) = true := by
+        have h := hsemi
+        simp only [Bool.and_eq_true] at h
+        exact h.1
+      have hs2 : (depth == 0) = true := by
+        have h := hsemi
+        simp only [Bool.and_eq_true] at h
+        exact h.2
+      have hq : tokenOfSymbol tok = Token.semicolonT := by
+        refine (tokenOfSymbol_eq_lemma tok).2.2.2.2.1.mpr ?_
+        rw [beq_iff_eq] at hs1
+        exact hs1
+      have htokT : (tokenOfSymbol tok == Token.semicolonT && depth == 0) = true := by
+        rw [hq, hs2]
+        rfl
+      have h1 : lexAuxAlt acc depth input loc =
+          some (((tok, .locs l1 l2) :: acc).reverse, nextLoc 1 l2, rest0) := by
+        rw [lexAuxAlt.eq_def, htok]
+        simp only []
+        rw [if_pos hsemi]
+      have h2 : lexAux (acc.map tokenOfSymLoc) depth input loc =
+          some (((tokenOfSymbol tok, .locs l1 l2) :: acc.map tokenOfSymLoc).reverse,
+            nextLoc 1 l2, rest0) := by
+        rw [lexAux.eq_def, hnt]
+        simp only []
+        rw [if_pos htokT]
+      simp only [h1, h2, List.map_reverse,
+        List.reverse_cons, List.map_append, List.map_cons, List.map_nil, tokenOfSymLoc]
+  | case3 acc depth input loc tok l1 l2 rest0 htok =>
+      rename_i hnsemi ih
+      have hnt : nextTokenHOL input loc = some (tokenOfSymbol tok, .locs l1 l2, rest0) := by
+        rw [nextTokenHOL, htok]
+      have htokT : ¬(tokenOfSymbol tok == Token.semicolonT && depth == 0) = true := by
+        intro hc
+        have hd0 : (depth == 0) = true := by
+          have h := hc
+          simp only [Bool.and_eq_true] at h
+          exact h.2
+        have hsem : (tokenOfSymbol tok == Token.semicolonT) = true := by
+          have h := hc
+          simp only [Bool.and_eq_true] at h
+          exact h.1
+        have hsym : tok = .otherS (ofString ";").explode := by
+          have h := (tokenOfSymbol_eq_lemma tok).2.2.2.2.1.mp (beq_iff_eq.1 hsem)
+          simpa only [ascii] using h
+        have hbeq : (tok == .otherS (ofString ";").explode) = true := beq_iff_eq.2 hsym
+        rw [hbeq, hd0] at hnsemi
+        exact absurd rfl hnsemi
+      have hd : lexDepthAfter (tokenOfSymbol tok) depth = lexSymbolDepthAfter tok depth :=
+        (lexSymbolDepthAfter_eq tok depth).symm
+      have h1 : lexAuxAlt acc depth input loc =
+          lexAuxAlt ((tok, .locs l1 l2) :: acc) (lexSymbolDepthAfter tok depth) rest0
+            (nextLoc 1 l2) := by
+        rw [lexAuxAlt.eq_def, htok]
+        simp only []
+        rw [if_neg hnsemi]
+      have h2 : lexAux (acc.map tokenOfSymLoc) depth input loc =
+          lexAux ((tokenOfSymbol tok, .locs l1 l2) :: acc.map tokenOfSymLoc)
+            (lexSymbolDepthAfter tok depth) rest0 (nextLoc 1 l2) := by
+        rw [lexAux.eq_def, hnt]
+        simp only []
+        rw [if_neg htokT]
+        rw [hd]
+      simp only [h1, h2]
+      exact ih
+
+/-- HOL `lex_aux_alt_thm` (`lexer_implScript.sml:460`): the symbol-level
+    grouping maps onto the token-level grouping through `token_of_sym_loc`, at
+    the empty accumulator and depth zero HOL specialises it to with
+    `Q.SPECL [`[]`,`0`]`. -/
+@[hol "cakeml/compiler/parsing/lexer_implScript.sml" "lex_aux_alt_thm"]
+theorem lexAuxAltThm (input : List HolChar) (loc : Locn) :
+    (match lexAuxAlt [] 0 input loc with
+     | none => lexAux [] 0 input loc = none
+     | some (ts, rest) => lexAux [] 0 input loc = some (ts.map tokenOfSymLoc, rest)) := by
+  cases h : lexAuxAlt [] 0 input loc with
+  | none =>
+    have hg := lexAuxAltThmGeneral [] 0 input loc
+    simp only [h, List.map_nil] at hg ⊢
+    exact hg
+  | some p =>
+    obtain ⟨ts, rest⟩ := p
+    have hg := lexAuxAltThmGeneral [] 0 input loc
+    simp only [h, List.map_nil] at hg ⊢
+    exact hg
+
+/-- HOL `lex_until_top_semicolon_alt_thm` (`lexer_implScript.sml:476`): the
+    two entry points agree through `token_of_sym_loc`. -/
+@[hol "cakeml/compiler/parsing/lexer_implScript.sml" "lex_until_top_semicolon_alt_thm"]
+theorem lexUntilTopSemicolonAlt_thm (input : List HolChar) (loc : Locn) :
+    (match lexUntilTopSemicolonAlt input loc with
+     | none => lexUntilToplevelSemicolon input loc = none
+     | some (ts, rest) =>
+         lexUntilToplevelSemicolon input loc = some (ts.map tokenOfSymLoc, rest)) := by
+  have h := lexAuxAltThm input loc
+  cases hs : lexAuxAlt [] 0 input loc with
+  | none =>
+    simp only [lexUntilTopSemicolonAlt, lexUntilToplevelSemicolon, hs] at h ⊢
+    exact h
+  | some p =>
+    obtain ⟨ts, rest⟩ := p
+    simp only [lexUntilTopSemicolonAlt, lexUntilToplevelSemicolon, hs] at h ⊢
+    exact h
+
 /-- HOL `lex_aux_alt_LESS` (`[local]`, `lexer_implScript.sml:411`): the
     symbol-level grouping leaves a strictly shorter tail when the accumulator is
     empty, and never a longer one.  The counterpart of `lexAux_length`, over

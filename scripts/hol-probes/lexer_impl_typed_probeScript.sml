@@ -40,3 +40,18 @@ val _ = emit "lex_until_top_semicolon_alt_def_typed"
 val _ = emit "token_of_sym_loc_def_typed" "token_of_sym_loc_def";
 val _ = emit "lex_until_top_semicolon_alt_LESS_typed"
   "lex_until_top_semicolon_alt_LESS";
+
+fun show_term label tm = (print (label ^ "="); print_term tm; print "\n");
+
+(* `lex_aux_alt_thm` is a plain ML `val` (Q.prove, not a Theorem), so it is not
+   in lexer_implTheory's database; replay the statement HOL binds after its
+   `Q.SPECL [`[]`,`0`] |> SIMP_RULE std_ss [MAP]` specialisation. *)
+val _ = show_term "lex_aux_alt_thm_typed"
+  (Parse.Term `!input l.
+      case lex_aux_alt [] 0 input l of
+      | NONE => (lex_aux [] 0 input l = NONE)
+      | SOME (ts, rest) =>
+          (lex_aux [] 0 input l = SOME (MAP token_of_sym_loc ts, rest))`);
+
+val _ = emit "lex_until_top_semicolon_alt_thm_typed"
+  "lex_until_top_semicolon_alt_thm";

@@ -194447,5 +194447,21 @@
   "hol_name": "lex_until_top_semicolon_alt_LESS",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with lex_until_top_semicolon_alt_LESS_typed (scripts/hol-probes/lexer_impl_typed_probe.out): HOL `lex_until_top_semicolon_alt input l = SOME (ts, l', rest) ==> STRLEN rest < STRLEN input`. Lean lexUntilTopSemicolonAlt_less has the same premise over the same curried call and concludes `rest.length < input.length`; HOL's `STRLEN` on a `string` is `LENGTH` on the `char list`, i.e. Lean's `List.length`. The proof is the counterpart of HOL's `SIMP_TAC [lex_until_top_semicolon_alt_def] THEN IMP_RES_TAC lex_aux_alt_LESS`, using the private `lexAuxAlt_length` in place of the `[local]` `lex_aux_alt_LESS`, proved over `lexAuxAlt.induct` (HOL's `lex_aux_alt_ind`). No hypothesis is added and no carrier differs."
+ },
+ {
+  "lean_path": "Flapjack/CakeParser/LexerHOL.lean",
+  "lean_name": "lexAuxAltThm",
+  "hol_path": "cakeml/compiler/parsing/lexer_implScript.sml",
+  "hol_name": "lex_aux_alt_thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with lex_aux_alt_thm_typed (scripts/hol-probes/lexer_impl_typed_probe.out). HOL binds `lex_aux_alt_thm` with a plain ML `val ... = Q.prove (...)`, so it is not in lexer_implTheory's database; the capture replays the statement HOL actually binds, i.e. after the `Q.SPECL [`[]`,`0`] |> SIMP_RULE std_ss [MAP]` specialisation at lexer_implScript.sml:470: `\\u2200(input :string) (l :locn). case lex_aux_alt [] 0 input l of NONE => lex_aux [] 0 input l = NONE | SOME (ts,rest) => lex_aux [] 0 input l = SOME (MAP token_of_sym_loc ts, rest)`. Lean lexAuxAltThm states exactly that: the same curried `lexAuxAlt [] 0 input loc` scrutinee, the same two `lexAux [] 0 input loc` branches, and `ts.map tokenOfSymLoc` for HOL's `MAP token_of_sym_loc ts`. The general form over `acc`/`depth` that HOL proves before the specialisation is the private untagged `lexAuxAltThmGeneral`; the exported theorem is derived from it by `cases` on the scrutinee, matching HOL's SPECL/SIMP_RULE derivation. No hypothesis is added and no carrier differs. Q27: the port is ~10x HOL's eight-line tactic script (88 Lean lines for the general form), disclosed here and beside the declaration; the extra length is the case-by-case re-derivation of HOL's `every_case_tac`/`FULL_SIMP_TAC` steps over Lean's dependent `_htok` match."
+ },
+ {
+  "lean_path": "Flapjack/CakeParser/LexerHOL.lean",
+  "lean_name": "lexUntilTopSemicolonAlt_thm",
+  "hol_path": "cakeml/compiler/parsing/lexer_implScript.sml",
+  "hol_name": "lex_until_top_semicolon_alt_thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with lex_until_top_semicolon_alt_thm_typed (scripts/hol-probes/lexer_impl_typed_probe.out). HOL: `case lex_until_top_semicolon_alt input l of NONE => lex_until_toplevel_semicolon input l = NONE | SOME (ts,rest) => lex_until_toplevel_semicolon input l = SOME (MAP token_of_sym_loc ts, rest)`. Lean lexUntilTopSemicolonAlt_thm states exactly that, with `ts.map tokenOfSymLoc` for HOL's `MAP token_of_sym_loc ts`. The proof is HOL's `SIMP_TAC std_ss [lex_until_top_semicolon_alt_def, lex_until_toplevel_semicolon_def, lex_aux_alt_thm]` rendered as unfolding the two entry points and applying the tagged `lexAuxAltThm`; the two `cases` branches are needed only because Lean elaborates a fresh match auxiliary per statement. No hypothesis is added and no carrier differs."
  }
 ]
