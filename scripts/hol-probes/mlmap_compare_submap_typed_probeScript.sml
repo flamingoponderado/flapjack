@@ -29,3 +29,6 @@ val _ = emit "mlmap_TotOrd_key_set_typed" "TotOrd_key_set";
 val _ = emit "mlmap_to_fmap_thm_typed" "to_fmap_thm";
 val _ = emit "mlmap_empty_thm_typed" "empty_thm";
 val _ = emit "mlmap_insert_thm_typed" "insert_thm";
+val _ = emit "mlmap_lookup_thm_typed" "lookup_thm";
+val _ = emit "mlmap_unionWith_lemma_typed" "unionWith_lemma";
+val _ = emit "mlmap_filter_lemma_typed" "filter_lemma";

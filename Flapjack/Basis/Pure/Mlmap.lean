@@ -209,4 +209,17 @@ theorem cmpOf_delete {α β : Type} [Nonempty α] [Nonempty β] (m : Mlmap α β
   cases m with
   | mk cmp t => rfl
 
+/-- Exact port of HOL `unionWith_lemma` (`mlmapScript.sml:450-454`):
+    `unionWith` is `unionWithKey` with the key ignored.  Both wrappers call
+    the balanced-map definitions, whose HOL equation is definitional. -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "unionWith_lemma"]
+theorem unionWith_lemma {α β : Type} (f : β → β → β) (t1 : Mlmap α β) (t2 : Mlmap α β) :
+    unionWith f t1 t2 = unionWithKey (fun _ => f) t1 t2 := rfl
+
+/-- Exact port of HOL `filter_lemma` (`mlmapScript.sml:563-568`): `filter` is
+    `filterWithKey` with the key ignored. -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "filter_lemma"]
+theorem filter_lemma {α β : Type} (f : β → Bool) (t : Mlmap α β) :
+    filter f t = filterWithKey (fun _ => f) t := rfl
+
 end Flapjack.Basis.Pure.Mlmap

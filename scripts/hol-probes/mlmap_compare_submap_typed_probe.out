@@ -13,3 +13,6 @@ mlmap_TotOrd_key_set_typed=TotOrd (cmp :α -> α -> ordering) ⇒ key_set cmp (k
 mlmap_to_fmap_thm_typed=∀(t :(α, β) balanced_map) (cmp :α -> α -> ordering). TotOrd cmp ⇒ (to_fmap cmp t :(α -> bool) |-> β) = MAP_KEYS (λ(x :α). {x}) (to_fmap (Map cmp t) :α |-> β)
 mlmap_empty_thm_typed=(map_ok (empty (cmp :α -> α -> ordering) :(α, β) map) ⇔ TotOrd cmp) ∧ (to_fmap (empty cmp :(α, γ) map) :α |-> γ) = (FEMPTY :α |-> γ)
 mlmap_insert_thm_typed=map_ok (t :(α, β) map) ⇒ map_ok (insert t (k :α) (v :β) :(α, β) map) ∧ (to_fmap (insert t k v :(α, β) map) :α |-> β) = (to_fmap t :α |-> β)⟨k ↦ v⟩
+mlmap_lookup_thm_typed=map_ok (t :(α, β) map) ⇒ (lookup t (k :α) :β option) = FLOOKUP (to_fmap t :α |-> β) k
+mlmap_unionWith_lemma_typed=(unionWith (f :β -> β -> β) (t1 :(α, β) map) (t2 :(α, β) map) :(α, β) map) = (unionWithKey (λ(k :α). f) t1 t2 :(α, β) map)
+mlmap_filter_lemma_typed=filter (f :β -> bool) (t :(α, β) map) = filterWithKey (λ(k :α). f) t
