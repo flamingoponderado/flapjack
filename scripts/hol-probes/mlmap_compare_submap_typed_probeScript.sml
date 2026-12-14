@@ -1,0 +1,21 @@
+(* Typed captures for mlmap fromList_def, isSubmapBy_def, isSubmap_def,
+   compare_def and map_ok_def (cakeml/basis/pure/mlmapScript.sml). *)
+load "mlmapTheory";
+open HolKernel Parse boolLib bossLib mlmapTheory;
+val _ = Globals.linewidth := 1000000;
+val _ = Globals.show_types := true;
+
+fun show label th = (print (label ^ "=");
+  app (fn h => (print_term h; print " ==> ")) (hyp th);
+  print_term (concl th); print "\n");
+
+fun emit label name =
+  case DB.lookup {Thy = "mlmap", Name = name} of
+    SOME (th, _) => show label th
+  | NONE => print (label ^ "=<not found in mlmap>\n");
+
+val _ = emit "mlmap_fromList_def_typed" "fromList_def";
+val _ = emit "mlmap_isSubmapBy_def_typed" "isSubmapBy_def";
+val _ = emit "mlmap_isSubmap_def_typed" "isSubmap_def";
+val _ = emit "mlmap_compare_def_typed" "compare_def";
+val _ = emit "mlmap_map_ok_def_typed" "map_ok_def";

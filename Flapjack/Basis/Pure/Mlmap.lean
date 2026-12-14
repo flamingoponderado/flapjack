@@ -5,6 +5,10 @@ public import Flapjack.Misc.BalancedMap.Union
 public import Flapjack.Misc.BalancedMap.Insert
 public import Flapjack.Misc.BalancedMap.Rotations
 public import Flapjack.Misc.BalancedMap.Delete
+public import Flapjack.Misc.BalancedMap.CompareSubmap
+public import Flapjack.Misc.BalancedMap.FromList
+public import Flapjack.Misc.BalancedMap.Invariants
+public import Flapjack.FiniteMap.Toto
 
 @[expose] public section
 
@@ -19,9 +23,10 @@ one-line calls into the already-ported balanced_map functions.
 `delete` needs balanced_map's delete family, whose `ARB` pair is rendered by
 the reviewed transitive `total_function_inhabitants` rendering (`holArb` in
 `deleteFindMax`/`deleteFindMin`, inherited by `glue`, `delete` and this
-wrapper); `fromList`/`isSubmapBy`/`compare` need balanced_map functions that
-are not ported yet, and `map_ok`/`to_fmap` need `invariant`/`TotOrd` and the
-finite-map carrier.  -/
+wrapper).  `fromList`/`isSubmapBy`/`isSubmap`/`compare` are stated over the
+reviewed `BalancedMap.fromList`/`isSubmapOfBy`/`compare`, and `mapOk` over the
+reviewed `invariant` and `totOrd`.  `to_fmap` still needs its own finite-map
+result port.  -/
 
 namespace Flapjack.Basis.Pure.Mlmap
 
@@ -117,6 +122,26 @@ def mapWithKey {α β γ : Type} (f : α → β → γ) : Mlmap α β → Mlmap 
 def toAscList {α β : Type} : Mlmap α β → List (α × β)
   | .mk _ t => Flapjack.Misc.BalancedMap.toAscList t
 
+/-- Exact port of HOL `fromList_def` (`mlmapScript.sml:86-87`): build a map
+    from an association list with the given comparator. -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "fromList_def"]
+def fromList {α β : Type} (cmp : α → α → Ordering) (entries : List (α × β)) :
+    Mlmap α β :=
+  .mk cmp (Flapjack.Misc.BalancedMap.fromList cmp entries)
+
+/-- Exact port of HOL `isSubmapBy_def` (`mlmapScript.sml:90-91`): every binding
+    of the first map is found in the second, with the value relation `f`. -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "isSubmapBy_def"]
+def isSubmapBy {α β : Type} (f : β → β → Bool) : Mlmap α β → Mlmap α β → Bool
+  | .mk cmp t1, .mk _ t2 => Flapjack.Misc.BalancedMap.isSubmapOfBy cmp f t1 t2
+
+/-- Exact port of HOL `isSubmap_def` (`mlmapScript.sml:94-95`):
+    `isSubmap m1 m2 = isSubmapBy (=) m1 m2`, with HOL's total boolean equality
+    rendered by `decide (x = y)` and the usual `[DecidableEq]` binder. -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "isSubmap_def"]
+def isSubmap {α β : Type} [DecidableEq β] (m1 m2 : Mlmap α β) : Bool :=
+  isSubmapBy (fun x y => decide (x = y)) m1 m2
+
 /-- Exact port of HOL `all_def` (`mlmapScript.sml:84-85`). -/
 @[hol "cakeml/basis/pure/mlmapScript.sml" "all_def"]
 def all {α β : Type} (f : α → β → Bool) : Mlmap α β → Bool
@@ -137,6 +162,22 @@ def member {α β : Type} (k : α) : Mlmap α β → Bool
 def singleton {α β : Type} (cmp : α → α → Ordering) (k : α) (v : β) :
     Mlmap α β :=
   .mk cmp (Flapjack.Misc.BalancedMap.singleton k v)
+
+/-- Exact port of HOL `compare_def` (`mlmapScript.sml:114-118`): compare the
+    two maps' ascending association lists, keeping the left map's key
+    comparator and using `valueCmp` for the values. -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "compare_def"]
+def compare {α β : Type} (valueCmp : β → β → Ordering) :
+    Mlmap α β → Mlmap α β → Ordering
+  | .mk cmp m1, .mk _ m2 => Flapjack.Misc.BalancedMap.compare cmp valueCmp m1 m2
+
+/-- Exact port of HOL `map_ok_def` (`mlmapScript.sml:121-122`): the tree obeys
+    the balanced-map invariant for the stored comparator, and that comparator
+    is a total order. -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "map_ok_def"]
+def mapOk {α β : Type} : Mlmap α β → Prop
+  | .mk cmp t =>
+      Flapjack.Misc.BalancedMap.invariant cmp t ∧ Flapjack.FiniteMap.Toto.totOrd cmp
 
 /-- Exact port of HOL `cmp_of_def` (`mlmapScript.sml:124-125`). -/
 @[hol "cakeml/basis/pure/mlmapScript.sml" "cmp_of_def"]

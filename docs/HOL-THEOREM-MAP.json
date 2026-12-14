@@ -194577,5 +194577,53 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "reviewer": "Source comparison against cut_sets_union_accumulate_typed (scripts/hol-probes/loop_props_local_typed_probe.out, printed from the real loopPropsTheory): HOL cut_sets_union_accumulate (loopPropsScript.sml:777-805) is `!p l. comp_syntax_ok l p ==> ?(l' : sptree$num_set). cut_sets l p = union l l'`. Lean cut_sets_union_accumulate : forall (p : HolLoopProg width) (l : NumSet), compSyntaxOkHOL l p = true -> exists l' : NumSet, cutSetsHOL l p = sptUnion l l' keeps HOL's binder order (p then l), the same syntax hypothesis (HOL's bool comp_syntax_ok rendered as compSyntaxOkHOL l p = true), the same existential witness type (the unit-valued sptree num_set = NumSet) and the same equation. The word dimension is the standard positive-width BitVec width with [NeZero width] inside HolLoopProg, and sptree union/insert are the reviewed sptUnion/sptInsert. No hypothesis or side condition is added. Q27: 30 Lean lines (attribute included) against HOL's 29 (~1.0x).",
   "words_as_type_indexed_bitvec": true
+ },
+ {
+  "hol_path": "HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml",
+  "hol_name": "fromList_def",
+  "lean_path": "Flapjack/Misc/BalancedMap/FromList.lean",
+  "lean_name": "fromList",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against bm_fromList_def_typed (scripts/hol-probes/balanced_map_fromlist_typed_probe.out, printed from the real balanced_mapTheory): HOL fromList_def (balanced_mapScript.sml:809-811) is `fromList cmp l = FOLDR (\u03bb(k,v) t. insert cmp k v t) empty l` with cmp : \u03b1 -> \u03b1 -> ordering and l : (\u03b1 # \u03b2) list. Lean fromList {\u03ba \u03bd} (cmp : \u03ba -> \u03ba -> Ordering) (entries : List (\u03ba \u00d7 \u03bd)) : Map \u03ba \u03bd is `entries.foldr (fun entry tree => insert cmp entry.1 entry.2 tree) empty`: HOL's FOLDR is Lean's List.foldr, the accumulator starts at the reviewed empty (= Tip), and the insert is the tagged balanced-map insert. Same binder order and no added hypothesis."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "fromList_def",
+  "lean_path": "Flapjack/Basis/Pure/Mlmap.lean",
+  "lean_name": "fromList",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against mlmap_fromList_def_typed (scripts/hol-probes/mlmap_compare_submap_typed_probe.out, printed from the real mlmapTheory): HOL fromList_def (mlmapScript.sml:86-87) is `fromList cmp l = Map cmp (fromList cmp l)` with cmp : \u03b1 -> \u03b1 -> ordering and l : (\u03b1 # \u03b2) list. Lean fromList {\u03b1 \u03b2} (cmp) (entries : List (\u03b1 \u00d7 \u03b2)) : Mlmap \u03b1 \u03b2 is `.mk cmp (Flapjack.Misc.BalancedMap.fromList cmp entries)`, i.e. the same comparator is kept and the reviewed balanced-map fromList is wrapped; same binder order, no added hypothesis."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "isSubmapBy_def",
+  "lean_path": "Flapjack/Basis/Pure/Mlmap.lean",
+  "lean_name": "isSubmapBy",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against mlmap_isSubmapBy_def_typed (scripts/hol-probes/mlmap_compare_submap_typed_probe.out): HOL isSubmapBy_def (mlmapScript.sml:90-91) is `isSubmapBy f (Map cmp t1) (Map v0 t2) = balanced_map$isSubmapOfBy cmp f t1 t2` with f : \u03b1 -> \u03b2 -> bool. Lean isSubmapBy {\u03b1 \u03b2} (f : \u03b2 -> \u03b2 -> Bool) : Mlmap \u03b1 \u03b2 -> Mlmap \u03b1 \u03b2 -> Bool is `match .mk cmp t1, .mk _ t2 => Flapjack.Misc.BalancedMap.isSubmapOfBy cmp f t1 t2`: the left comparator is kept, the right is discarded exactly as in HOL, and the value relation passes through unchanged to the reviewed isSubmapOfBy. No added hypothesis."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "isSubmap_def",
+  "lean_path": "Flapjack/Basis/Pure/Mlmap.lean",
+  "lean_name": "isSubmap",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against mlmap_isSubmap_def_typed (scripts/hol-probes/mlmap_compare_submap_typed_probe.out): HOL isSubmap_def (mlmapScript.sml:94-95) is `!m1 m2. isSubmap m1 m2 = isSubmapBy ($= : \u03b2 -> \u03b2 -> bool) m1 m2`. Lean isSubmap {\u03b1 \u03b2} [DecidableEq \u03b2] (m1 m2 : Mlmap \u03b1 \u03b2) : Bool is `isSubmapBy (fun x y => decide (x = y)) m1 m2`, keeping HOL's binder order m1 then m2 and passing HOL's total boolean equality $= rendered by `decide (x = y)` with the usual [DecidableEq] binder standing for HOL's total equality (the ALL_DISTINCT convention documented in AGENTS.md). HOL's types are inhabited, so the instance renders the total equality rather than adding a hypothesis."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "compare_def",
+  "lean_path": "Flapjack/Basis/Pure/Mlmap.lean",
+  "lean_name": "compare",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against mlmap_compare_def_typed (scripts/hol-probes/mlmap_compare_submap_typed_probe.out): HOL compare_def (mlmapScript.sml:114-118) is `compare vcmp (Map cmp m1) (Map v0 m2) = balanced_map$compare cmp vcmp m1 m2` with cmp, vcmp : \u03b1/\u03b2 -> \u03b1/\u03b2 -> ordering. Lean compare {\u03b1 \u03b2} (valueCmp : \u03b2 -> \u03b2 -> Ordering) : Mlmap \u03b1 \u03b2 -> Mlmap \u03b1 \u03b2 -> Ordering is `match .mk cmp m1, .mk _ m2 => Flapjack.Misc.BalancedMap.compare cmp valueCmp m1 m2`: the left map's key comparator and the explicit value comparator are passed in HOL's argument order to the reviewed balanced-map compare, and the right comparator is discarded. No added hypothesis."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "map_ok_def",
+  "lean_path": "Flapjack/Basis/Pure/Mlmap.lean",
+  "lean_name": "mapOk",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against mlmap_map_ok_def_typed (scripts/hol-probes/mlmap_compare_submap_typed_probe.out): HOL map_ok_def (mlmapScript.sml:121-122) is `!cmp t. map_ok (Map cmp t) <=> balanced_map$invariant cmp t /\\ TotOrd cmp`. Lean mapOk {\u03b1 \u03b2} : Mlmap \u03b1 \u03b2 -> Prop is `match .mk cmp t => Flapjack.Misc.BalancedMap.invariant cmp t \u2227 Flapjack.FiniteMap.Toto.totOrd cmp`, i.e. the same two conjuncts over the reviewed balanced-map invariant and the reviewed TotOrd rendering. No hypothesis or side condition is added."
  }
 ]
