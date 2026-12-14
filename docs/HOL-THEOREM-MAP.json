@@ -194263,5 +194263,21 @@
   "lean_name": "parse_IMP_LENGTH_LESS",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with parse_IMP_LENGTH_LESS_typed (`\u2200input x rest. parse input = INR (x, rest) \u21d2 STRLEN rest < STRLEN input`): the Lean statement binds the same three universals in the same order and keeps the conclusion, with `INR` as `Sum.inr` and `STRLEN` as `List.length`. The proof is 13 lines against HOL's four-line `rw [parse_def,AllCaseEqs(),PULL_EXISTS]`/`imp_res_tac lex_IMP_LENGTH_LESS`/`gvs [parse_aux_def]` script: it splits the two `parse` matches explicitly and uses the already tagged `lex_IMP_LENGTH_LESS` for the strict suffix bound, ruling out the `INL` branch from the `parse` hypothesis."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "flatten_acc",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "flatten_acc",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with flatten_acc_typed (`\u2200x indent s. flatten indent x s = flatten indent x [] ++ s`): the Lean statement binds the same three variables in the same order and keeps the equation. HOL's five-line `Induct`/`once_rewrite_tac [flatten_def]`/`simp_tac`/`fs` script becomes an induction on `pretty` generalising `indent` and `s`, rewriting each hypothesis at its instantiated indent and closing the list arithmetic with `simp` (about 2.8x, disclosed beside the declaration)."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "lex_aux_spaces",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "lexAux_spaces",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with lex_aux_spaces_typed (`\u2200t rest ts depth. EVERY isSpace t \u21d2 lex_aux depth (STRCAT t rest) ts = lex_aux depth rest ts`): the Lean statement binds the same four universals in the same order, with `STRCAT t rest` as `t ++ rest` and HOL's `EVERY isSpace t` rendered as the reviewed `\u2200 c \u2208 t, holIsSpace c = true`. HOL proves it in three lines (`Induct`/`rw`/`simp [Once lex_aux_def]`); the Lean proof unfolds `lexAux.eq_def` once per cons (about 4x, disclosed beside the declaration)."
  }
 ]

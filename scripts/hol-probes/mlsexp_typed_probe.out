@@ -34,3 +34,5 @@ sexp_to_app_list_def_typed=(∀(s :mlstring). sexp_to_app_list (Atom s) = List [
 sexp_to_string_def_typed=∀(s :sexp). sexp_to_string s = concat (append (sexp_to_app_list s))
 sexp_to_pretty_string_def_typed=∀(s :sexp). sexp_to_pretty_string s = concat (str_tree_to_strs «\n» (sexp2tree s))
 to_tokens_def_typed=(∀(a :mlstring). to_tokens (Atom a) = [SYMBOL a]) ∧ ∀(xs :sexp list). to_tokens (Expr xs) = [OPEN] ++ FLAT (MAP (λ(x :sexp). to_tokens x) xs) ++ [CLOSE]
+flatten_acc_typed=∀(x :pretty) (indent :mlstring) (s :mlstring list). flatten indent x s = flatten indent x ([] :mlstring list) ++ s
+lex_aux_spaces_typed=∀(t :string) (rest :string) (ts :token list) (depth :num). EVERY isSpace t ⇒ lex_aux depth (STRCAT t rest) ts = lex_aux depth rest ts

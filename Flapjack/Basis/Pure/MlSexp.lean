@@ -352,6 +352,28 @@ private theorem lexAux_cons_length (depth : Nat) (c : HolChar) (cs : List HolCha
             have := readSymbol_length (readSymbol cs [c]).fst (readSymbol cs [c]).snd cs [c] rfl
             omega
 
+/-- Original `lex_aux_spaces`: leading whitespace does not change the lex.
+
+    HOL's three-line `Induct`/`rw`/`simp [Once lex_aux_def]` script becomes an
+    induction on the character list with the `lexAux` equation unfolded once
+    per cons (about 4x, disclosed in the manifest row). -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "lex_aux_spaces"]
+theorem lexAux_spaces (t rest : List HolChar) (ts : List Token) (depth : Nat)
+    (h : ∀ c ∈ t, holIsSpace c = true) :
+    lexAux depth (t ++ rest) ts = lexAux depth rest ts := by
+  induction t with
+  | nil => simp
+  | cons c cs ih =>
+    have hc := h c (by simp)
+    have hcs : ∀ d ∈ cs, holIsSpace d = true := by
+      intro d hd
+      exact h d (by simp [hd])
+    simp only [List.cons_append]
+    rw [lexAux.eq_def]
+    simp only []
+    rw [if_pos hc]
+    exact ih hcs
+
 /-- Original `lex_def`: lex (at most) one s-expression from the input. -/
 @[hol "cakeml/basis/pure/mlsexpScript.sml" "lex_def"]
 def lex (input : List HolChar) : Result MlString (List Token) :=
@@ -556,6 +578,33 @@ def flatten (indent : MlString) : Pretty → List MlString → List MlString
   | .string t, s => t :: s
   | .append p1 b p2, s =>
     flatten indent p1 ((if b then indent else ofString " ") :: flatten indent p2 s)
+
+/-- Original `flatten_acc`: flattening appends to the accumulator.
+
+    HOL proves this with `Induct`, one `flatten_def` rewrite and a `simp_tac`
+    over the induction hypotheses; the Lean proof rewrites each hypothesis at
+    its instantiated `indent` and closes the list arithmetic with `simp` (about
+    2.8x HOL's five-line script). -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "flatten_acc"]
+theorem flatten_acc (x : Pretty) (indent : MlString) (s : List MlString) :
+    flatten indent x s = flatten indent x [] ++ s := by
+  induction x generalizing s indent with
+  | size n p ih =>
+    simp only [flatten]
+    exact ih indent s
+  | parenthesis p ih =>
+    simp only [flatten]
+    rw [ih (concat [indent, ofString "   "]) (ofString ")" :: s)]
+    rw [ih (concat [indent, ofString "   "]) [ofString ")"]]
+    simp
+  | string t =>
+    simp only [flatten, List.singleton_append]
+  | append p1 b p2 ih1 ih2 =>
+    simp only [flatten]
+    rw [ih2 indent s]
+    rw [ih1 indent ((if b then indent else ofString " ") :: (flatten indent p2 [] ++ s))]
+    rw [ih1 indent ((if b then indent else ofString " ") :: flatten indent p2 [])]
+    simp
 
 /-- Original `str_tree_to_strs_def`: the printed lines of a tree, starting
     with a newline indent and ending with `end`. -/

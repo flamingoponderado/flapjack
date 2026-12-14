@@ -65,3 +65,5 @@ val _ = emit "sexp_to_app_list_def_typed" "sexp_to_app_list_def";
 val _ = emit "sexp_to_string_def_typed" "sexp_to_string_def";
 val _ = emit "sexp_to_pretty_string_def_typed" "sexp_to_pretty_string_def";
 val _ = emit "to_tokens_def_typed" "to_tokens_def";
+val _ = emit "flatten_acc_typed" "flatten_acc";
+val _ = emit "lex_aux_spaces_typed" "lex_aux_spaces";
