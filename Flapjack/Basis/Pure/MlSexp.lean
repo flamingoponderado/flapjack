@@ -984,4 +984,199 @@ theorem parse_aux_to_tokens_thm (x : Sexp) :
   rw [h]
   simp [parseAux]
 
+/-- Concatenating a singleton string list is that string. -/
+private theorem concat_singleton (x : MlString) : concat [x] = x := by
+  simp [concat]
+
+/-- `explode ∘ concat` splits over a cons: the head string's characters
+    followed by the concatenation of the tail. -/
+private theorem explode_concat_cons (x : MlString) (rest : List MlString) :
+    explode (concat (x :: rest)) = explode x ++ explode (concat rest) := by
+  simp only [concat, List.map_cons, List.flatten_cons, MlString.explode_implode]
+  rfl
+
+/-- `explode ∘ concat` splits over a list append. -/
+private theorem explode_concat_append (xs rest : List MlString) :
+    explode (concat (xs ++ rest)) = explode (concat xs) ++ explode (concat rest) := by
+  induction xs with
+  | nil => simp [concat]
+  | cons x xs ih =>
+    simp only [List.cons_append, explode_concat_cons, ih, List.append_assoc]
+
+/-- `explode ∘ concat` separates an `Append` tree's own characters from the
+    characters of the list appended after it. -/
+private theorem explode_concat_appendAux (A : AppList MlString) (rest : List MlString) :
+    explode (concat (appendAux A rest)) =
+      explode (concat (appendAux A [])) ++ explode (concat rest) := by
+  induction A generalizing rest with
+  | list xs =>
+    simp only [appendAux, List.append_nil]
+    rw [explode_concat_append]
+  | append L R ihL ihR =>
+    simp only [appendAux]
+    rw [ihL (appendAux R rest), ihR rest, ihL (appendAux R [])]
+    simp only [List.append_assoc]
+  | nil =>
+    simp [appendAux, concat]
+
+/-- The reversed token list of an `Expr` is the close token, the reversed
+    children and the open token. -/
+private theorem toTokens_expr_reverse (items : List Sexp) :
+    (toTokens (.Expr items)).reverse =
+      [.CLOSE] ++ (items.map toTokens).flatten.reverse ++ [.OPEN] := by
+  simp [toTokens, List.reverse_append]
+
+/-- Original `lex_aux_sexp_to_list`: lexing the compact printed form of an
+    s-expression yields its reversed token list. HOL's `Induct` is the mutual
+    `sexp_sexp_list_ind`; Lean's `induction` rejects the nested inductive
+    `Sexp`, so this is the mutual `Sexp.rec` recursion (`motive_1` is the `x`
+    conjunct, `motive_2` the `xs` conjunct), with `hQ` then proved by
+    `List.rec` from `hP`. `hP` does not depend on `hQ`: the recursor's
+    `exprCase` takes `motive_2 items` as a local hypothesis and `consCase` takes
+    `motive_1 head`. The `Atom` case reuses `lex_aux_make_str_safe`; the `Expr`
+    case peels `(` (OPEN, depth + 1), applies the `xs` conjunct to the children,
+    then peels `)` (CLOSE). Q27: HOL's ~40-line script becomes about 130 Lean
+    lines, mostly the `explode ∘ concat` splitting lemmas and the append
+    reassociations (about 3x). -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "lex_aux_sexp_to_list"]
+theorem lex_aux_sexp_to_list :
+    (∀ (x : Sexp) (s : List HolChar) (ts : List Token) (depth : Nat),
+      (s ≠ [] → holIsSpace (Flapjack.holHd s) = true ∨ Flapjack.holHd s = 41) →
+      (depth = 0 → ts = []) →
+      lexAux depth ((explode (concat (appListAppend (sexpToAppList x)))) ++ s) ts =
+        if depth = 0 then .inr ((toTokens x).reverse ++ ts, s)
+        else lexAux depth s ((toTokens x).reverse ++ ts)) ∧
+    (∀ (xs : List Sexp) (s : List HolChar) (ts : List Token) (depth : Nat),
+      (s ≠ [] → holIsSpace (Flapjack.holHd s) = true ∨ Flapjack.holHd s = 41) →
+      depth ≠ 0 →
+      lexAux depth ((explode (concat (appListAppend (sexpsToAppList xs)))) ++ s) ts =
+        lexAux depth s (((xs.map toTokens).flatten).reverse ++ ts)) := by
+  let P : Sexp → Prop := fun x =>
+    ∀ (s : List HolChar) (ts : List Token) (depth : Nat),
+      (s ≠ [] → holIsSpace (Flapjack.holHd s) = true ∨ Flapjack.holHd s = 41) →
+      (depth = 0 → ts = []) →
+      lexAux depth ((explode (concat (appListAppend (sexpToAppList x)))) ++ s) ts =
+        if depth = 0 then .inr ((toTokens x).reverse ++ ts, s)
+        else lexAux depth s ((toTokens x).reverse ++ ts)
+  let Q : List Sexp → Prop := fun xs =>
+    ∀ (s : List HolChar) (ts : List Token) (depth : Nat),
+      (s ≠ [] → holIsSpace (Flapjack.holHd s) = true ∨ Flapjack.holHd s = 41) →
+      depth ≠ 0 →
+      lexAux depth ((explode (concat (appListAppend (sexpsToAppList xs)))) ++ s) ts =
+        lexAux depth s (((xs.map toTokens).flatten).reverse ++ ts)
+  have hAtom : ∀ (m : MlString), P (.Atom m) := by
+    intro m s ts depth hs hts
+    simp only [sexpToAppList, appListAppend, appendAux, List.append_nil, concat_singleton,
+      toTokens]
+    rw [lex_aux_make_str_safe m s ts depth hs hts]
+    simp only [List.reverse_singleton, List.singleton_append]
+  have hNil : Q [] := by
+    intro s ts depth hs hd
+    simp only [sexpsToAppList, appListAppend, appendAux, concat,
+      List.map_nil, List.flatten_nil]
+    simp
+  have hCons : ∀ (head : Sexp) (tail : List Sexp), P head → Q tail → Q (head :: tail) := by
+    intro head tail hP hQ s ts depth hs hd
+    by_cases htail : tail = []
+    · subst htail
+      simp only [sexpsToAppList, if_true]
+      have hts0 : depth = 0 → ts = [] := by
+        intro h0
+        exact absurd h0 hd
+      have h := hP s ts depth hs hts0
+      rw [h]
+      rw [if_neg hd]
+      simp only [List.map_cons, List.map_nil, List.flatten_cons, List.flatten_nil,
+        List.append_nil]
+    · simp only [sexpsToAppList, if_neg htail, appListAppend, appendAux]
+      rw [explode_concat_appendAux]
+      simp only [List.singleton_append]
+      rw [explode_concat_cons]
+      have hspace : (ofString " ").explode = [32] := by decide
+      rw [hspace]
+      rw [List.append_assoc]
+      rw [List.singleton_append]
+      have hs' : (32 :: (concat (appendAux (sexpsToAppList tail) [])).explode ++ s) ≠ [] →
+          holIsSpace
+            (Flapjack.holHd
+              (32 :: (concat (appendAux (sexpsToAppList tail) [])).explode ++ s)) = true ∨
+          Flapjack.holHd
+            (32 :: (concat (appendAux (sexpsToAppList tail) [])).explode ++ s) = 41 := by
+        intro _
+        left
+        rw [List.cons_append]
+        simp only [Flapjack.holHd]
+        decide
+      have hts0 : depth = 0 → ts = [] := by
+        intro h0
+        exact absurd h0 hd
+      have h := hP (32 :: (concat (appendAux (sexpsToAppList tail) [])).explode ++ s) ts depth
+        hs' hts0
+      simp only [appListAppend] at h
+      rw [h]
+      rw [if_neg hd]
+      rw [List.cons_append]
+      rw [lexAux.eq_def]
+      simp only []
+      rw [if_pos (by decide)]
+      have hq := hQ s ((toTokens head).reverse ++ ts) depth hs hd
+      simp only [appListAppend] at hq
+      rw [hq]
+      rw [List.map_cons, List.flatten_cons, List.reverse_append]
+      rw [List.append_assoc]
+  have hExpr : ∀ (items : List Sexp), Q items → P (.Expr items) := by
+    intro items hQ s ts depth hs hts
+    simp only [sexpToAppList, appListAppend, appendAux]
+    rw [List.singleton_append]
+    rw [explode_concat_cons]
+    rw [explode_concat_appendAux]
+    simp only [List.append_nil, concat_singleton]
+    have h40 : (ofString "(").explode = [40] := by decide
+    have h41 : (ofString ")").explode = [41] := by decide
+    rw [h40, h41]
+    rw [List.singleton_append]
+    rw [List.cons_append]
+    rw [lexAux.eq_def]
+    simp only []
+    rw [if_neg (by decide)]
+    rw [if_pos (by decide)]
+    rw [List.append_assoc]
+    have hs41 : ([41] ++ s) ≠ [] →
+        holIsSpace (Flapjack.holHd ([41] ++ s)) = true ∨ Flapjack.holHd ([41] ++ s) = 41 := by
+      intro _
+      right
+      rw [List.singleton_append]
+      simp only [Flapjack.holHd]
+    have hq := hQ ([41] ++ s) (.OPEN :: ts) (depth + 1) hs41 (by omega)
+    simp only [appListAppend] at hq
+    rw [hq]
+    rw [List.singleton_append]
+    rw [lexAux.eq_def]
+    simp only []
+    rw [if_neg (by decide)]
+    rw [if_neg (by decide)]
+    rw [if_pos (by decide)]
+    by_cases hd0 : depth = 0
+    · rw [if_neg (by omega : ¬ depth + 1 = 0)]
+      rw [if_pos (by omega : depth + 1 = 1)]
+      rw [if_pos hd0]
+      rw [toTokens_expr_reverse]
+      simp only [List.singleton_append, List.append_assoc]
+      rfl
+    · rw [if_neg (by omega : ¬ depth + 1 = 0)]
+      rw [if_neg (by omega : ¬ depth + 1 = 1)]
+      rw [if_neg hd0]
+      rw [show depth + 1 - 1 = depth from by omega]
+      rw [toTokens_expr_reverse]
+      simp only [List.singleton_append, List.append_assoc]
+      rfl
+  have hP : ∀ x, P x := fun x =>
+    Sexp.rec (motive_1 := P) (motive_2 := Q) hAtom hExpr hNil hCons x
+  have hQ : ∀ xs, Q xs := by
+    intro xs
+    induction xs with
+    | nil => exact hNil
+    | cons head tail ih => exact hCons head tail (hP head) ih
+  exact ⟨hP, hQ⟩
+
 end Flapjack.Basis.Pure.MlSexp
