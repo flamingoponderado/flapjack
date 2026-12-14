@@ -194479,5 +194479,13 @@
   "hol_name": "next_sym_eq",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with next_sym_eq_typed (scripts/hol-probes/lexer_impl_typed_probe.out): HOL `\\u2200(x :string) (l :locn). next_sym x l = next_sym_alt x l`. Lean nextSym_eq states exactly that over `List HolChar` and `Locn`. The two scanners are clause-for-clause identical (nextSymHOL is the reviewed `next_sym_def` port, nextSymAlt the `next_sym_alt_def` port) and differ only in the number readers, so every branch is either syntactically equal or closed by `toNumRw` / `numFromHexStringRw` -- the ports of HOL's `toNum_rw` and `num_from_hex_string_rw` -- under the `readWhileP` invariant (HOL's `read_while_P`). The proof walks `nextSymHOL.induct` (HOL's `next_sym_ind`) and, because Lean's `if` conditions carry per-definition `Decidable` instances, unfolds each side in its own `conv_lhs` / `conv_rhs` block instead of rewriting both at once; that is a tactic-level difference only. No hypothesis is added and no carrier differs. Q27: the port is ~8x HOL's fifteen-line tactic script (about 130 Lean lines), disclosed here and beside the declaration; the extra length is the 19-case split of HOL's `TRY(...)` chain and the separate per-side unfolding."
+ },
+ {
+  "lean_path": "Flapjack/CakeParser/LexerImpl.lean",
+  "lean_name": "lexer_correct",
+  "hol_path": "cakeml/compiler/parsing/lexer_implScript.sml",
+  "hol_name": "lexer_correct",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with lexer_correct_typed (scripts/hol-probes/lexer_impl_typed_probe.out): HOL `\\u2200(input :string). split_top_level_semi (lexer_fun_aux input (l :locn)) = lex_impl_all input l`, i.e. `l` is a free variable that HOL generalises, so the Lean statement binds `(input : List HolChar) (l : Locn)` and states `splitTopLevelSemi (lexerFunAux input l) = lexImplAll input l` \\u2014 the same two calls in the same order. The proof is HOL's `SIMP_TAC std_ss [lex_impl_all_tokens_thm, split_top_level_semi_thm]` rendered as one `rw` with the same two facts: the private `splitTopLevelSemi_thm` (HOL's `[local]` `split_top_level_semi_thm`) and `lexImplAll_tokens_thm` (HOL's `[local]` `lex_impl_all_tokens_thm`). No hypothesis is added and no carrier differs."
  }
 ]

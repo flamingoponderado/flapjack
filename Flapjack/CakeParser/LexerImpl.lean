@@ -208,6 +208,117 @@ private theorem lexImplAll_tokens_thm (input : List HolChar) (l : Locn) :
       simp only []
       rw [ih]
 
+/-- The Boolean semicolon/depth test of `lex_aux_tokens` as the proposition
+    `toplevel_semi_dex` writes it. -/
+private theorem semicolonDepth_iff (h : Token) (d : Nat) :
+    (h == .semicolonT && d == 0) = true ↔ (h = .semicolonT ∧ d = 0) := by
+  rw [Bool.and_eq_true, beq_iff_eq, beq_iff_eq]
+
+/-- `toplevel_semi_dex` with the depth update factored as `lexDepthAfter`, so it
+    can be compared clause by clause with `lex_aux_tokens`. -/
+private theorem toplevelSemiDex_cons {α : Type} (i d : Nat) (h : Token) (loc : α)
+    (t : List (Token × α)) :
+    toplevelSemiDex i d ((h, loc) :: t) =
+      (if h = .semicolonT ∧ d = 0 then some (i + 1)
+       else toplevelSemiDex (i + 1) (lexDepthAfter h d) t) := by
+  rw [toplevelSemiDex]
+  by_cases hs : h = .semicolonT ∧ d = 0
+  · rw [if_pos hs, if_pos hs]
+  · rw [if_neg hs, if_neg hs]
+    cases h
+    all_goals simp [lexDepthAfter]
+
+/-- Original `lex_aux_tokens_thm_1[local]`'s second declaration
+    (`lexer_implScript.sml:593`): the token grouping finds the same top-level
+    semicolon index as `toplevel_semi_dex`, and the consumed prefix is exactly
+    the reversed accumulator plus the input. -/
+private theorem lexAuxTokens_dex_thm_1 (input : List (Token × Locs)) (d : Nat)
+    (acc : List (Token × Locs)) :
+    (match lexAuxTokens acc d input with
+     | none => toplevelSemiDex acc.length d input = none
+     | some (toks, rest) =>
+         toplevelSemiDex acc.length d input = some toks.length ∧
+         acc.reverse ++ input = toks ++ rest) := by
+  induction input generalizing d acc with
+  | nil =>
+      simp only [lexAuxTokens, toplevelSemiDex]
+  | cons x xs ih =>
+      obtain ⟨h, loc⟩ := x
+      rw [lexAuxTokens_unfold acc d h loc xs]
+      rw [toplevelSemiDex_cons acc.length d h loc xs]
+      by_cases hsemi : (h == .semicolonT && d == 0) = true
+      · rw [if_pos hsemi]
+        rw [if_pos ((semicolonDepth_iff h d).mp hsemi)]
+        simp only [List.length_reverse, List.length_cons,
+          List.length_append, List.length_nil, List.nil_append, List.reverse_cons,
+          List.cons_append, List.append_assoc]
+        simp
+      · rw [if_neg hsemi]
+        rw [if_neg (fun hc => hsemi ((semicolonDepth_iff h d).mpr hc))]
+        simpa only [List.length_cons, List.reverse_cons, List.cons_append,
+          List.nil_append, List.append_assoc] using ih (lexDepthAfter h d) ((h, loc) :: acc)
+
+/-- Original `lex_aux_tokens_thm[local]`'s second declaration
+    (`lexer_implScript.sml:614`): HOL's `Q.SPECL [`input`,`0`,`[]`] |> SIMP_RULE
+    std_ss [LENGTH]` specialisation of `lexAuxTokens_dex_thm_1`. -/
+private theorem lexAuxTokens_dex_thm (input : List (Token × Locs)) :
+    (match lexAuxTokens [] 0 input with
+     | none => toplevelSemiDex 0 0 input = none
+     | some (toks, rest) =>
+         toplevelSemiDex 0 0 input = some toks.length ∧ input = toks ++ rest) := by
+  simpa only [List.length_nil, List.reverse_nil, List.nil_append] using
+    lexAuxTokens_dex_thm_1 input 0 []
+
+/-- Original `split_top_level_semi_thm[local]` (`lexer_implScript.sml:617`):
+    splitting at each top-level semicolon gives the same chunks as the
+    token-level grouping. -/
+private theorem splitTopLevelSemi_thm (input : List (Token × Locs)) :
+    splitTopLevelSemi input = lexImplAllTokens input := by
+  induction input using splitTopLevelSemi.induct with
+  | case1 toks =>
+      rename_i hidx
+      have hdex := lexAuxTokens_dex_thm toks
+      have htok : lexAuxTokens [] 0 toks = none := by
+        cases h : lexAuxTokens [] 0 toks with
+        | none => rfl
+        | some p =>
+            obtain ⟨a, b⟩ := p
+            rw [h] at hdex
+            obtain ⟨h1, -⟩ := hdex
+            rw [hidx] at h1
+            exact absurd h1 (by simp)
+      rw [splitTopLevelSemi, hidx]
+      rw [lexImplAllTokens, lexUntilToplevelSemicolonTokens, htok]
+  | case2 toks i idx =>
+      rename_i hidx ih
+      have hdex := lexAuxTokens_dex_thm toks
+      cases h : lexAuxTokens [] 0 toks with
+      | none =>
+          rw [h] at hdex
+          rw [hdex] at hidx
+          exact absurd hidx (by simp)
+      | some p =>
+          obtain ⟨a, b⟩ := p
+          rw [h] at hdex
+          obtain ⟨h1, h2⟩ := hdex
+          have hi : idx = a.length := by
+            rw [h1] at hidx
+            exact (Option.some.inj hidx).symm
+          rw [splitTopLevelSemi, hidx]
+          rw [lexImplAllTokens, lexUntilToplevelSemicolonTokens, h]
+          simp only []
+          have hi2 : i = a ++ b := h2
+          rw [hi2] at ih
+          simp only [hi, h2, List.take_left, List.drop_left] at ih ⊢
+          rw [ih]
+
+/-- Original `lexer_correct` (`lexer_implScript.sml:631`): the executable
+    lexer's top-level splitting equals the original token-level grouping. -/
+@[hol "cakeml/compiler/parsing/lexer_implScript.sml" "lexer_correct"]
+theorem lexer_correct (input : List HolChar) (l : Locn) :
+    splitTopLevelSemi (lexerFunAux input l) = lexImplAll input l := by
+  rw [splitTopLevelSemi_thm, lexImplAll_tokens_thm input l]
+
 /-- Original `unhex_alt_def`: hexadecimal-digit decode with a zero fallback. -/
 @[hol "cakeml/compiler/parsing/lexer_implScript.sml" "unhex_alt_def"]
 def unhexAlt (c : HolChar) : Nat :=

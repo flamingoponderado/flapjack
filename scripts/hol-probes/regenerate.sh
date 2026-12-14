@@ -11710,7 +11710,7 @@ run_probe lexer_impl_typed_probeScript.sml lexer_impl_typed_probe.out \
   lex_aux_alt_def_typed lex_until_top_semicolon_alt_def_typed \
   token_of_sym_loc_def_typed lex_until_top_semicolon_alt_LESS_typed \
   lex_aux_alt_thm_typed lex_until_top_semicolon_alt_thm_typed \
-  next_sym_alt_def_typed next_sym_eq_typed \
+  next_sym_alt_def_typed next_sym_eq_typed lexer_correct_typed \
   "$cake_dir/compiler/parsing/lexer_implScript.sml" \
   "$cake_dir/compiler/parsing"
 
