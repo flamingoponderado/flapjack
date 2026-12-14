@@ -11,3 +11,5 @@ mlmap_MAP_KEYS_sing_set_FUNION_typed=MAP_KEYS (λ(x :α). {x}) (f1 :α |-> β) �
 mlmap_lookup_insert_typed=map_ok (t :(α, β) map) ⇒ (lookup (insert t (k1 :α) (v :β) :(α, β) map) (k2 :α) :β option) = if k1 = k2 then SOME v else (lookup t k2 :β option)
 mlmap_TotOrd_key_set_typed=TotOrd (cmp :α -> α -> ordering) ⇒ key_set cmp (k :α) = {k}
 mlmap_to_fmap_thm_typed=∀(t :(α, β) balanced_map) (cmp :α -> α -> ordering). TotOrd cmp ⇒ (to_fmap cmp t :(α -> bool) |-> β) = MAP_KEYS (λ(x :α). {x}) (to_fmap (Map cmp t) :α |-> β)
+mlmap_empty_thm_typed=(map_ok (empty (cmp :α -> α -> ordering) :(α, β) map) ⇔ TotOrd cmp) ∧ (to_fmap (empty cmp :(α, γ) map) :α |-> γ) = (FEMPTY :α |-> γ)
+mlmap_insert_thm_typed=map_ok (t :(α, β) map) ⇒ map_ok (insert t (k :α) (v :β) :(α, β) map) ∧ (to_fmap (insert t k v :(α, β) map) :α |-> β) = (to_fmap t :α |-> β)⟨k ↦ v⟩

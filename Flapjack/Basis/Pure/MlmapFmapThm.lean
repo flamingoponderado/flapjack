@@ -41,4 +41,30 @@ theorem toFmapThm {α β : Type} [DecidableEq α] (tree : Map α β)
       ← Flapjack.Basis.Pure.MlmapFmap.mapKeysSingletonUnion, ← ihl, ← ihr,
       Flapjack.Basis.Pure.MlmapFmap.totOrd_keySet cmp k h]
 
+/-- Exact port of HOL `insert_thm` (`mlmapScript.sml:328-343`): inserting keeps
+    the map well formed and updates its finite map at the raw key. -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "insert_thm"
+  (fmap_as_finite_support_result_observations :=
+    [Flapjack.Basis.Pure.MlmapFmap.toFmap])]
+theorem insert_thm {α β : Type} [DecidableEq α] (m : Mlmap α β) (k : α) (v : β)
+    (h : mapOk m) :
+    mapOk (Mlmap.insert m k v) ∧
+      Flapjack.Basis.Pure.MlmapFmap.toFmap (Mlmap.insert m k v) =
+        (Flapjack.Basis.Pure.MlmapFmap.toFmap m).updateEq (k, v) := by
+  classical
+  obtain ⟨cmp, tree⟩ := m
+  obtain ⟨hinv, htot⟩ := h
+  have hgood : Flapjack.FiniteMap.Comparison.goodCmp cmp :=
+    Flapjack.FiniteMap.Comparison.totOrderImpGoodCmp cmp htot
+  have hins := insertThm cmp k v tree ⟨hgood, hinv⟩
+  have hkey : keySet cmp k = ({k} : Set α) :=
+    Flapjack.Basis.Pure.MlmapFmap.totOrd_keySet cmp k htot
+  constructor
+  · exact ⟨hins.1, htot⟩
+  · rw [← Flapjack.Basis.Pure.MlmapFmap.mapKeysSingletonInj]
+    simp only [Flapjack.Basis.Pure.Mlmap.insert]
+    rw [← toFmapThm (tree := Flapjack.Misc.BalancedMap.insert cmp k v tree) cmp htot,
+      hins.2, toFmapThm (tree := tree) cmp htot,
+      ← Flapjack.Basis.Pure.MlmapFmap.mapKeysSingletonUpdate, hkey]
+
 end Flapjack.Basis.Pure.MlmapFmapThm

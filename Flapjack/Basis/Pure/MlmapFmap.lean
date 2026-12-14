@@ -248,4 +248,22 @@ theorem mapKeysSingleton_empty {α β : Type} :
   · rw [lookup_mapKeys_of_not_range _ (fun x h => hj ⟨x, h⟩)]
     rfl
 
+/-- Exact port of HOL `empty_thm` (`mlmapScript.sml:243-248`): the empty mlmap
+    is well formed exactly under a total order, and its finite map is
+    `FEMPTY`. -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "empty_thm"
+  (fmap_as_finite_support_empty)]
+theorem empty_thm {α β γ : Type} [DecidableEq α] (cmp : α → α → Ordering) :
+    (mapOk (Flapjack.Basis.Pure.Mlmap.empty (α := α) (β := β) cmp) ↔
+        Flapjack.FiniteMap.Toto.totOrd cmp) ∧
+      toFmap (Flapjack.Basis.Pure.Mlmap.empty (α := α) (β := γ) cmp) =
+        (HolFiniteMapExact.empty : HolFiniteMapExact α γ) := by
+  constructor
+  · simp [mapOk, Flapjack.Basis.Pure.Mlmap.empty, Flapjack.Misc.BalancedMap.empty,
+      Flapjack.Misc.BalancedMap.invariant]
+  · rfl
+
+theorem holFmapAsFiniteSupportEmptyWitness_empty_thm {α β : Type} (query : α) :
+    (HolFiniteMapExact.empty : HolFiniteMapExact α β).lookup query = none := rfl
+
 end Flapjack.Basis.Pure.MlmapFmap

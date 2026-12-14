@@ -194701,5 +194701,25 @@
    "Flapjack.Basis.Pure.MlmapFmap.toFmap"
   ],
   "reviewer": "Source comparison against mlmap_to_fmap_thm_typed (scripts/hol-probes/mlmap_compare_submap_typed_probe.out, printed from the real mlmapTheory): HOL to_fmap_thm (mlmapScript.sml:211-241) is `!(t : (\u03b1,\u03b2) balanced_map) (cmp : \u03b1 -> \u03b1 -> ordering). TotOrd cmp ==> (to_fmap cmp t : (\u03b1 -> bool) |-> \u03b2) = MAP_KEYS (\u03bbx. {x}) (to_fmap (Map cmp t) : \u03b1 |-> \u03b2)`. Lean toFmapThm {\u03b1 \u03b2} [DecidableEq \u03b1] (tree : Map \u03b1 \u03b2) (cmp) (h : totOrd cmp) keeps the HOL binder order, the same TotOrd premise and the same two sides: the balanced-map view keyed by comparator-equivalence sets on the left and the mlmap view renamed by x |-> {x} on the right, both as observations of the reviewed canonical producers BalancedMap.toFmap and MlmapFmap.toFmap. DecidableEq \u03b1 renders HOL's total `=` used by the finite-map update inside to_fmap. The proof is an induction on the tree using totOrd_keySet for key_set cmp k = {k} and the reviewed mapKeys laws; no hypothesis beyond HOL's TotOrd is added."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "empty_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlmapFmap.lean",
+  "lean_name": "empty_thm",
+  "statement_status": "reviewed_fmap_as_finite_support_empty",
+  "fmap_as_finite_support_empty": true,
+  "reviewer": "Source comparison against mlmap_empty_thm_typed (scripts/hol-probes/mlmap_compare_submap_typed_probe.out, printed from the real mlmapTheory): HOL empty_thm (mlmapScript.sml:243-248) is `(map_ok (empty cmp) = TotOrd cmp) /\\ (to_fmap (empty cmp) : \u03b1 |-> \u03b3) = (FEMPTY : \u03b1 |-> \u03b3)` with two independent value types (\u03b2 for the map_ok side, \u03b3 for the finite map). Lean empty_thm {\u03b1 \u03b2 \u03b3} [DecidableEq \u03b1] (cmp) keeps both independent value types, renders HOL's Bool equation `map_ok ... = TotOrd cmp` as the Prop iff `mapOk ... \u2194 totOrd cmp` (the same Bool-to-Prop rendering as map_ok_def), and renders HOL's constant FEMPTY with the reviewed canonical `HolFiniteMapExact.empty`; the qualifier fmap_as_finite_support_empty records that constant carrier, and holFmapAsFiniteSupportEmptyWitness_empty_thm states the unconditional lookup-level correspondence of the canonical empty carrier to the raw constant-none map. DecidableEq \u03b1 renders HOL's total `=` used by to_fmap's update. No hypothesis is added."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlmapScript.sml",
+  "hol_name": "insert_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlmapFmapThm.lean",
+  "lean_name": "insert_thm",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": [
+   "Flapjack.Basis.Pure.MlmapFmap.toFmap"
+  ],
+  "reviewer": "Source comparison against mlmap_insert_thm_typed: HOL insert_thm (mlmapScript.sml:328-343) is `map_ok t ==> map_ok (insert t k v) /\\ (to_fmap (insert t k v) : \u03b1 |-> \u03b2) = (to_fmap t : \u03b1 |-> \u03b2)\u27e8k \u21a6 v\u27e9`. Lean insert_thm {\u03b1 \u03b2} [DecidableEq \u03b1] (m) (k) (v) (h : mapOk m) keeps HOL's single map_ok premise, both conjuncts and the same binder order; the finite map on both sides is the observation of the reviewed canonical producer MlmapFmap.toFmap, and DecidableEq \u03b1 renders HOL's total `=` used by the finite-map update. The proof uses the reviewed balanced-map insertThm, toFmapThm, totOrd_keySet and the mapKeysSingleton laws. No hypothesis beyond HOL's map_ok is added."
  }
 ]

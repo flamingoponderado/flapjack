@@ -27,3 +27,5 @@ val _ = emit "mlmap_MAP_KEYS_sing_set_FUNION_typed" "MAP_KEYS_sing_set_FUNION";
 val _ = emit "mlmap_lookup_insert_typed" "lookup_insert";
 val _ = emit "mlmap_TotOrd_key_set_typed" "TotOrd_key_set";
 val _ = emit "mlmap_to_fmap_thm_typed" "to_fmap_thm";
+val _ = emit "mlmap_empty_thm_typed" "empty_thm";
+val _ = emit "mlmap_insert_thm_typed" "insert_thm";
