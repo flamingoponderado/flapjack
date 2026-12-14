@@ -42,3 +42,4 @@ val _ = emit "lex_def_typed" "lex_def";
 val _ = emit "parse_aux_def_typed" "parse_aux_def";
 val _ = emit "parse_def_typed" "parse_def";
 val _ = emit "fromString_def_typed" "fromString_def";
+val _ = emit "parse_space_typed" "parse_space";

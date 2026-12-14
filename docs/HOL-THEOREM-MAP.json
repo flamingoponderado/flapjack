@@ -194079,5 +194079,13 @@
   "lean_name": "fromString",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with fromString_def_typed (`fromString input = case parse (explode input) of INL _ => NONE | INR (se, _) => SOME se`): the same equation with `Option.none`/`Option.some`. HOL's `string` is `char list`, so the input is `List HolChar`; HOL's `STRING c rest` is `c :: rest`, `isSpace` is the reviewed `holIsSpace`, and the local `result` abbreviation `(\u03b1 # string) + (\u03b2 # string)` is `Result \u03b1 \u03b2` with `INL`/`INR` as `Sum.inl`/`Sum.inr`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "parse_space",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "parse_space",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with parse_space_typed (`parse (STRING #\"\\n\" (xs :string)) = parse xs`, with `xs` free): the Lean statement binds the free `xs` and keeps the same equation, with `#\"\\n\"` as the literal `10` and `STRING` as cons. The proof reduces the newline branch through `holIsSpace` (10 is a control whitespace) and HOL's `EVAL` step."
  }
 ]

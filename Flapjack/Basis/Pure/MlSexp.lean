@@ -243,4 +243,9 @@ def fromString (input : MlString) : Option Sexp :=
   | .inl _ => none
   | .inr (se, _) => some se
 
+/-- Original `parse_space`: a leading newline does not change the parse. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "parse_space"]
+theorem parse_space (xs : List HolChar) : parse ((10 : HolChar) :: xs) = parse xs := by
+  simp [parse, lex, lexAux, holIsSpace]
+
 end Flapjack.Basis.Pure.MlSexp
