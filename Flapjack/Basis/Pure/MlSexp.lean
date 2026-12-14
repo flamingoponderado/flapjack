@@ -630,6 +630,71 @@ noncomputable def makeStrSafe (s : MlString) : MlString :=
   if s = .implode [] then .implode [34, 34]
   else if strEvery isSafeChar (strlen s) s then s else escapeStr s
 
+/-- Original `str_every_thm`: every character below the checked length is
+    accepted. HOL's `EL` is the total `holEl`, whose `Nonempty` instance is
+    discharged by `BitVec`'s `Inhabited`. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "str_every_thm"]
+theorem str_every_thm (P : HolChar → Bool) (i : Nat) (m : MlString)
+    (h : strEvery P i m = true) (hi : i ≤ strlen m) :
+    ∀ k, k < i → P (Flapjack.holEl k (explode m)) = true := by
+  induction i generalizing m with
+  | zero =>
+    intro k hk
+    omega
+  | succ i ih =>
+    rw [strEvery.eq_def] at h
+    rw [if_neg (Nat.succ_ne_zero i)] at h
+    rw [Nat.succ_sub_one] at h
+    simp only [Bool.and_eq_true] at h
+    obtain ⟨hp, hrec⟩ := h
+    intro k hk
+    rcases Nat.lt_succ_iff_lt_or_eq.mp hk with hlt | rfl
+    · exact ih m hrec (by omega) k hlt
+    · simpa only [strsub] using hp
+
+/-- Original `read_symbol_thm`: a safe character prefix followed by a
+    terminating character reads back as the reversed accumulator plus the
+    prefix. HOL's `EVERY is_safe_char t` is the reviewed `∀ c ∈ t` form, `HD` is
+    the total `holHd` and `#")"` is `41`.
+
+    HOL's `gvs [read_symbol_def, AllCaseEqs(), is_safe_char_def]` does the whole
+    case analysis in one step; Lean unpacks `isSafeChar` (whose `MEM` is
+    `List.contains` on the concrete four-character list) by hand, so the proof
+    is about 4x HOL's eight-line script, disclosed in the manifest row. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "read_symbol_thm"]
+theorem read_symbol_thm (t s acc : List HolChar)
+    (ht : ∀ c ∈ t, isSafeChar c = true)
+    (hs : s ≠ [] → holIsSpace (Flapjack.holHd s) = true ∨ Flapjack.holHd s = 41) :
+    readSymbol (t ++ s) acc = (.implode (acc.reverse ++ t), s) := by
+  induction t generalizing acc with
+  | nil =>
+    cases s with
+    | nil => simp only [List.append_nil, readSymbol]
+    | cons c cs =>
+      have hd : Flapjack.holHd (c :: cs) = c := by simp only [Flapjack.holHd]
+      have hc : (decide (c = 41) || holIsSpace c) = true := by
+        rcases hs (by simp) with hsp | h41
+        · rw [hd] at hsp
+          simp [hsp]
+        · rw [hd] at h41
+          simp [h41]
+      simp only [List.nil_append, List.append_nil, readSymbol, hc, if_true]
+  | cons c cs ih =>
+    have hcs : ∀ d ∈ cs, isSafeChar d = true := fun d hd => ht d (by simp [hd])
+    have hc : isSafeChar c = true := ht c (by simp)
+    have hnot : (decide (c = 41) || holIsSpace c) = false := by
+      simp only [isSafeChar, Bool.and_eq_true, Bool.not_eq_true'] at hc
+      obtain ⟨hnm, hsp⟩ := hc
+      have hne : c ≠ 41 := by
+        intro h
+        subst h
+        simp at hnm
+      rw [decide_eq_false_iff_not.mpr hne, hsp]
+      rfl
+    simp only [List.cons_append, readSymbol, hnot, Bool.false_eq_true, if_false]
+    rw [ih (c :: acc) hcs]
+    simp only [List.reverse_cons, List.singleton_append, List.append_assoc]
+
 noncomputable section
 
 mutual

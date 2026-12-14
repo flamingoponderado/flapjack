@@ -194279,5 +194279,21 @@
   "lean_name": "lexAux_spaces",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with lex_aux_spaces_typed (`\u2200t rest ts depth. EVERY isSpace t \u21d2 lex_aux depth (STRCAT t rest) ts = lex_aux depth rest ts`): the Lean statement binds the same four universals in the same order, with `STRCAT t rest` as `t ++ rest` and HOL's `EVERY isSpace t` rendered as the reviewed `\u2200 c \u2208 t, holIsSpace c = true`. HOL proves it in three lines (`Induct`/`rw`/`simp [Once lex_aux_def]`); the Lean proof unfolds `lexAux.eq_def` once per cons (about 4x, disclosed beside the declaration)."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "str_every_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "str_every_thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with str_every_thm_typed (`\u2200P i m. str_every P i m \u2227 i \u2264 strlen m \u21d2 \u2200k. k < i \u21d2 P (explode m)\u2752k\u2753`): the Lean statement binds the same three universals, and HOL's conjunction premise is split into the two Lean hypotheses `h : strEvery P i m = true` and `hi : i \u2264 strlen m`, as AGENTS.md requires (documented conjunction-split heuristic; the sweep's flag on this row is that heuristic). HOL's `EL k (explode m)` is the reviewed total `holEl` (its `Nonempty` instance is discharged by `BitVec`'s `Inhabited`), and `P x` in the conclusion is `P x = true`. Proof 13 lines against HOL's seven (about 1.9x)."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "read_symbol_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "read_symbol_thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with read_symbol_thm_typed (`\u2200t s acc. EVERY is_safe_char t \u2227 (s \u2260 \"\" \u21d2 isSpace (HD s) \u2228 HD s = #\")\") \u21d2 read_symbol (STRCAT t s) acc = (implode (STRCAT (REVERSE acc) t), s)`): the Lean statement binds the same three universals; HOL's conjunction premise is split into `ht : \u2200 c \u2208 t, isSafeChar c = true` (the reviewed `EVERY` rendering) and `hs`, with `STRCAT` as `++`, `REVERSE` as `List.reverse`, `HD` as the total `holHd` and `#\")\"` as `41`. Q27 disclosure: HOL's `gvs [read_symbol_def, AllCaseEqs(), is_safe_char_def]` finishes the case analysis in one step, while Lean must unpack `isSafeChar` by hand (`MEM` is `List.contains` on the concrete four-character list, and the `if` condition is `decide (c = 41) || holIsSpace c`), making the proof about 4x HOL's eight-line script."
  }
 ]

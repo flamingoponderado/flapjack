@@ -11179,7 +11179,7 @@ run_probe mlsexp_typed_probeScript.sml mlsexp_typed_probe.out \
   is_safe_char_def_typed str_every_def_typed make_str_safe_def_typed \
   sexp2tree_def_typed sexp_to_app_list_def_typed sexp_to_string_def_typed \
   sexp_to_pretty_string_def_typed to_tokens_def_typed \
-  flatten_acc_typed lex_aux_spaces_typed \
+  flatten_acc_typed lex_aux_spaces_typed str_every_thm_typed read_symbol_thm_typed \
   "$cake_dir/basis/pure/mlsexpScript.sml" "$cake_dir/basis/pure"
 
 run_probe mlprettyprinter_typed_probeScript.sml mlprettyprinter_typed_probe.out \

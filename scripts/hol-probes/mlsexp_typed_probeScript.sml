@@ -67,3 +67,5 @@ val _ = emit "sexp_to_pretty_string_def_typed" "sexp_to_pretty_string_def";
 val _ = emit "to_tokens_def_typed" "to_tokens_def";
 val _ = emit "flatten_acc_typed" "flatten_acc";
 val _ = emit "lex_aux_spaces_typed" "lex_aux_spaces";
+val _ = emit "str_every_thm_typed" "str_every_thm";
+val _ = emit "read_symbol_thm_typed" "read_symbol_thm";
