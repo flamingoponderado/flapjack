@@ -38,3 +38,4 @@ flatten_acc_typed=∀(x :pretty) (indent :mlstring) (s :mlstring list). flatten 
 lex_aux_spaces_typed=∀(t :string) (rest :string) (ts :token list) (depth :num). EVERY isSpace t ⇒ lex_aux depth (STRCAT t rest) ts = lex_aux depth rest ts
 str_every_thm_typed=∀(P :char -> bool) (i :num) (m :mlstring). str_every P i m ∧ i ≤ strlen m ⇒ ∀(k :num). k < i ⇒ P (explode m)❲k❳
 read_symbol_thm_typed=∀(t :string) (s :string) (acc :string). EVERY is_safe_char t ∧ (s ≠ ("" :string) ⇒ isSpace (HD s) ∨ HD s = #")") ⇒ read_symbol (STRCAT t s) acc = (implode (STRCAT (REVERSE acc) t),s)
+read_string_aux_thm_typed=∀(xs :string) (s :string) (acc :string). read_string_aux (STRCAT (STRCAT (CONCAT (MAP char_escaped xs)) "\"") s) acc = (INR (implode (STRCAT (REVERSE acc) xs),s) :mlstring # string + mlstring # string)

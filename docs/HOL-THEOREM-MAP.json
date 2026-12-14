@@ -194295,5 +194295,13 @@
   "lean_name": "read_symbol_thm",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with read_symbol_thm_typed (`\u2200t s acc. EVERY is_safe_char t \u2227 (s \u2260 \"\" \u21d2 isSpace (HD s) \u2228 HD s = #\")\") \u21d2 read_symbol (STRCAT t s) acc = (implode (STRCAT (REVERSE acc) t), s)`): the Lean statement binds the same three universals; HOL's conjunction premise is split into `ht : \u2200 c \u2208 t, isSafeChar c = true` (the reviewed `EVERY` rendering) and `hs`, with `STRCAT` as `++`, `REVERSE` as `List.reverse`, `HD` as the total `holHd` and `#\")\"` as `41`. Q27 disclosure: HOL's `gvs [read_symbol_def, AllCaseEqs(), is_safe_char_def]` finishes the case analysis in one step, while Lean must unpack `isSafeChar` by hand (`MEM` is `List.contains` on the concrete four-character list, and the `if` condition is `decide (c = 41) || holIsSpace c`), making the proof about 4x HOL's eight-line script."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "read_string_aux_thm",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "read_string_aux_thm",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with read_string_aux_thm_typed (`\u2200xs s acc. read_string_aux (STRCAT (STRCAT (CONCAT (MAP char_escaped xs)) \"\\\"\") s) acc = INR (implode (STRCAT (REVERSE acc) xs), s)`): the Lean statement binds the same three universals in the same order, with `CONCAT (MAP char_escaped xs)` as `(xs.map charEscaped).flatten`, `STRCAT` as `++`, the closing quote as `34` and `REVERSE acc ++ xs` as `acc.reverse ++ xs`. Q27 disclosure: HOL's eight-line `Induct`/`simp`/`gvs [char_escaped_def, char_escape_seq_def]`/`gvs [read_string_aux_def]` script becomes about 70 Lean lines because `cases h : charEscapeSeq c` does not reveal which `some` it is, so the head character is split into its five escape cases explicitly, and each branch must normalise `BitVec.ofNat` against `OfNat.ofNat` literals (`BitVec.ofNat_eq_ofNat` on the induction hypothesis) and reassociate `[34] ++ s` against `34 :: s`."
  }
 ]

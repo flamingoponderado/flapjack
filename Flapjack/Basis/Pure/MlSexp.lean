@@ -166,6 +166,94 @@ theorem readSymbol_length (s : MlString) (rest input acc : List HolChar)
       simp only [List.length_cons]
       omega
 
+/-- Strict equation for the non-escape character case of `readStringAux`. -/
+private theorem readStringAux_plain (c : HolChar) (rest acc : List HolChar)
+    (h34 : c ≠ 34) (h92 : c ≠ 92) :
+    readStringAux (c :: rest) acc = readStringAux rest (c :: acc) := by
+  rw [readStringAux.eq_def]
+  simp only []
+  rw [if_neg h34, if_neg h92]
+
+/-- Original `read_string_aux_thm`: reading a string literal whose escaped
+    characters are `xs` yields exactly `xs`.
+
+    HOL's `STRCAT`/`CONCAT (MAP char_escaped xs)` is `((xs.map charEscaped).flatten
+    ++ [34] ++ s)`. The proof splits the head character into its five
+    `char_escape_seq` cases (tab, newline, backslash, quote, other) because
+    `cases h : charEscapeSeq c` does not reveal which `some` it is; each escape
+    branch reduces `charEscaped` to `[92, x]` and unfolds `readStringAux` through
+    the backslash and escape tests, and the `none` branch uses
+    `readStringAux_plain`. Q27 disclosure: HOL finishes in eight lines
+    (`Induct`/`simp`/`gvs`/`rw`/`gvs`), while Lean needs about 70 because of the
+    explicit `charEscapeSeq` case split and the `BitVec.ofNat` vs `OfNat.ofNat`
+    literal normalisation (`BitVec.ofNat_eq_ofNat` on the induction hypothesis)
+    and the `[34] ++ s`/`34 :: s` reassociation. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "read_string_aux_thm"]
+theorem read_string_aux_thm (xs : List HolChar) (s acc : List HolChar) :
+    readStringAux ((xs.map charEscaped).flatten ++ [34] ++ s) acc =
+      .inr (.implode (acc.reverse ++ xs), s) := by
+  induction xs generalizing acc with
+  | nil =>
+    rw [List.map_nil, List.flatten_nil, List.nil_append]
+    rw [readStringAux.eq_def]
+    simp only [List.append_nil]
+    simp
+  | cons c cs ih =>
+    rw [List.map_cons, List.flatten_cons]
+    by_cases h9 : c = 9
+    · subst h9
+      simp only [charEscaped, charEscapeSeq, if_true]
+      simp only [BitVec.ofNat_eq_ofNat] at ih
+      simp
+      simp only [readStringAux]
+      simp
+      rw [← List.singleton_append]
+      rw [← List.append_assoc]
+      rw [ih]
+      simp only [List.reverse_cons, List.singleton_append, List.append_assoc]
+    · by_cases h10 : c = 10
+      · subst h10
+        simp only [charEscaped, charEscapeSeq, if_true]
+        simp only [BitVec.ofNat_eq_ofNat] at ih
+        simp
+        simp only [readStringAux]
+        simp
+        rw [← List.singleton_append]
+        rw [← List.append_assoc]
+        rw [ih]
+        simp only [List.reverse_cons, List.singleton_append, List.append_assoc]
+      · by_cases h92 : c = 92
+        · subst h92
+          simp only [charEscaped, charEscapeSeq, if_true]
+          simp only [BitVec.ofNat_eq_ofNat] at ih
+          simp
+          simp only [readStringAux]
+          simp
+          rw [← List.singleton_append]
+          rw [← List.append_assoc]
+          rw [ih]
+          simp only [List.reverse_cons, List.singleton_append, List.append_assoc]
+        · by_cases h34 : c = 34
+          · subst h34
+            simp only [charEscaped, charEscapeSeq, if_true]
+            simp only [BitVec.ofNat_eq_ofNat] at ih
+            simp
+            simp only [readStringAux]
+            simp
+            rw [← List.singleton_append]
+            rw [← List.append_assoc]
+            rw [ih]
+            simp only [List.reverse_cons, List.singleton_append, List.append_assoc]
+          · have hnone : charEscapeSeq c = none := by
+              simp only [charEscapeSeq]
+              rw [if_neg h9, if_neg h10, if_neg h92, if_neg h34]
+            simp only [charEscaped, hnone, List.singleton_append]
+            simp only [BitVec.ofNat_eq_ofNat] at ih ⊢
+            rw [List.cons_append, List.cons_append]
+            rw [readStringAux_plain c _ acc h34 h92]
+            rw [ih]
+            simp only [List.reverse_cons, List.singleton_append, List.append_assoc]
+
 /-- Original `lex_aux_def`: lex one s-expression, tracking parenthesis depth.
     HOL's termination measure `LENGTH input` is the Lean `termination_by`
     below; the two `read_*` branches recurse on the suffix those functions
