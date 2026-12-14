@@ -1265,9 +1265,16 @@ private theorem not_nullable_cons_of {N : Nonterminal}
   rw [mkNT, nullable_CONS_NT]
   exact ⟨nullable_NIL cmlG, ⟨prods, hlook⟩, ⟨r, ⟨prods, hlook, hmem⟩, hr⟩⟩
 
-/-- `nEbase` is never nullable: every production is token-headed or a single
-    non-nullable nonterminal. -/
-private theorem not_nullable_Ebase : ¬ nullable cmlG [Symbol.nt (mkNT .nEbase)] := by
+/-- Original `nullable_Ebase` (`gramPropsScript.sml`): `nEbase` is never
+    nullable: every production is token-headed or a single non-nullable
+    nonterminal.
+
+    Not tagged: HOL builds this name at build time inside the `appthis`
+    `save_thm` loop (`gramPropsScript.sml:268`), so the name is absent from
+    the script text; the pinned copy in this repository therefore does not
+    textually declare it.  Same class of gap as `nextNOracle_length`. -/
+theorem not_nullable_Ebase : ¬ nullableNT cmlG (mkNT .nEbase) := by
+  simp only [nullableNT]
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_Ebase, Option.some.injEq] at hlook
@@ -1305,9 +1312,15 @@ private theorem cmlG_lookup_Eapp :
     FUPDATE_LIST_HOL_cons, FUPDATE_LIST_HOL_nil, FUPDATE_HOL, mkNT]
   simp
 
-/-- `nEapp` is never nullable: its two productions are headed by `nEapp` and
-    `nEbase`, whose tail `nEbase` is not nullable. -/
-private theorem not_nullable_Eapp : ¬ nullable cmlG [Symbol.nt (mkNT .nEapp)] := by
+/-- Original `nullable_Eapp` (`gramPropsScript.sml`): `nEapp` is never
+    nullable: its two productions are headed by `nEapp` and `nEbase`, whose
+    tail `nEbase` is not nullable.
+
+    Not tagged, for the same reason as `not_nullable_Ebase`: HOL generates the
+    name inside the `appthis` `save_thm` loop, so no textual declaration exists
+    in the pinned script. -/
+theorem not_nullable_Eapp : ¬ nullableNT cmlG (mkNT .nEapp) := by
+  simp only [nullableNT]
   rw [mkNT, nullable_CONS_NT]
   rintro ⟨-, -, r, ⟨prods, hlook, hmem⟩, hr⟩
   rw [cmlG_lookup_Eapp, Option.some.injEq] at hlook
