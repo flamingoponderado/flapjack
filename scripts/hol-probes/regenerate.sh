@@ -14139,3 +14139,11 @@ run_probe monadic_enc_typed_probeScript.sml monadic_enc_typed_probe.out \
   monadic_enc_hash_inst_def_typed monadic_enc_hash_asm_def_typed \
   "$cake_dir/compiler/encoders/monadic_enc/monadic_encScript.sml" \
   "$cake_dir/compiler/encoders/monadic_enc"
+
+# Typed captures for the butlast fragment of panPtreeConversionScript.sml.
+run_probe pan_ptree_butlast_typed_probeScript.sml pan_ptree_butlast_typed_probe.out \
+  panPtreeConversion_butlast_def_typed panPtreeConversion_butlast_length_typed \
+  panPtreeConversion_butlast_tl_typed panPtreeConversion_butlast_append_typed \
+  panPtreeConversion_list_size_butlast_typed panPtreeConversion_list_size_MEM_typed \
+  "$cake_dir/pancake/parser/panPtreeConversionScript.sml" \
+  "$cake_dir/pancake/parser"

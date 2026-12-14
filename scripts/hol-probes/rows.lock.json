@@ -1297,6 +1297,7 @@
     {"bytes": 34757, "out": "pan_props_typed_probe.out", "rows": 90, "sha256": "d0f52ebef2b01cc139a19dc78eee83ba2b6481f1785862e93a363bc265722b89"},
     {"bytes": 71, "out": "pan_props_v2word_probe.out", "rows": 1, "sha256": "8303893a4926815b81a4988d3e99abb516c526a9969028f9261b47165214d59c"},
     {"bytes": 3996, "out": "pan_props_with_shape_probe.out", "rows": 22, "sha256": "5ab0747399b723649a001c290de7573f63662684cc998c88ea4275a2ced0a909"},
+    {"bytes": 761, "out": "pan_ptree_butlast_typed_probe.out", "rows": 6, "sha256": "a1fa1b316abb283bf8a6f4570dae6f3cdf91e9644c91010ad54a1d7f8f596542"},
     {"bytes": 78, "out": "pan_res_var_probe.out", "rows": 3, "sha256": "9d8251e713060fa7661fb5bc62cc0202fe9f9f46d9d11056bc25611394f33033"},
     {"bytes": 345, "out": "pan_sem_assign_e2e_probe.out", "rows": 10, "sha256": "3a605557b23839c525c92dc0ef82f67a284140ecd941459d7ac41070f91672e3"},
     {"bytes": 281, "out": "pan_sem_assign_memory_probe.out", "rows": 7, "sha256": "aef250ff2969125568d28d091e7b4826cefbb61647963efc3b03b8f7f5d07dcb"},

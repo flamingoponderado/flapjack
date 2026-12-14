@@ -194843,5 +194843,53 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison against monadic_enc_hash_asm_def_typed: HOL hash_asm_def (monadic_encScript.sml:139-153) gives the six asm clauses: Inst i hashes [hash_inst m i] from 50, Jump w and Call w hash [w2n w MOD m] from 51/53, JumpCmp c r ri w hashes [hash_cmp c; r; hash_reg_imm m ri; w2n w MOD m] from 52, JumpReg r hashes [r] 54 and Loc r w hashes [r; w2n w MOD m] 55, over `'a asm`. Lean hashAsm {width} [NeZero width] (m : Nat) : HolAsm width -> Nat keeps all six clauses with the same seeds and payload orders, w2n rendered by BitVec.toNat and MOD by Nat.mod (agreeing at modulus zero); the [NeZero width] binder discharges HOL's dimindex (:a) >= 1 and the carrier is the reviewed exact HolAsm."
+ },
+ {
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "lean_path": "Flapjack/Misc/List/Butlast.lean",
+  "statement_status": "reviewed_exact",
+  "hol_name": "butlast_def",
+  "lean_name": "holButlast",
+  "reviewer": "Source comparison against panPtreeConversion_butlast_def_typed (scripts/hol-probes/pan_ptree_butlast_typed_probe.out, printed from the real panPtreeConversionTheory): HOL butlast_def (panPtreeConversionScript.sml:487-490) is `butlast [] = [] /\\ !x xs. butlast (x::xs) = if xs = [] then [] else x::butlast xs`. Lean holButlast {\u03b1} keeps the same two clauses with the same if-then-else over Lean lists. No hypothesis or carrier difference."
+ },
+ {
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "lean_path": "Flapjack/Misc/List/Butlast.lean",
+  "statement_status": "reviewed_exact",
+  "hol_name": "butlast_length",
+  "lean_name": "butlast_length",
+  "reviewer": "Source comparison against panPtreeConversion_butlast_length_typed (scripts/hol-probes/pan_ptree_butlast_typed_probe.out): HOL butlast_length (panPtreeConversionScript.sml:492-497) is `!xs. LENGTH (butlast xs) = LENGTH xs - 1`. Lean butlast_length {\u03b1} (xs) states the same equation with List.length in place of LENGTH and Nat subtraction for HOL's num subtraction. No hypothesis is added."
+ },
+ {
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "lean_path": "Flapjack/Misc/List/Butlast.lean",
+  "statement_status": "reviewed_exact",
+  "hol_name": "butlast_tl",
+  "lean_name": "butlast_tl",
+  "reviewer": "Source comparison against panPtreeConversion_butlast_tl_typed (scripts/hol-probes/pan_ptree_butlast_typed_probe.out): HOL butlast_tl (panPtreeConversionScript.sml:499-504) is `!xs. butlast (TL xs) = TL (butlast xs)` (a simp lemma). Lean butlast_tl {\u03b1} (xs) states the same equation with Lean's List.tail for TL and is registered [simp] as in HOL. No hypothesis is added."
+ },
+ {
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "lean_path": "Flapjack/Misc/List/Butlast.lean",
+  "statement_status": "reviewed_exact",
+  "hol_name": "butlast_append",
+  "lean_name": "butlast_append",
+  "reviewer": "Source comparison against panPtreeConversion_butlast_append_typed (scripts/hol-probes/pan_ptree_butlast_typed_probe.out): HOL butlast_append (panPtreeConversionScript.sml:506-510) is `!xs ys. butlast (xs ++ ys) = if ys = [] then butlast xs else xs ++ butlast ys` (a simp lemma). Lean butlast_append {\u03b1} (xs ys) states the same equation with List.append for ++ and the same if-then-else, registered [simp]. No hypothesis is added."
+ },
+ {
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "lean_path": "Flapjack/Misc/List/Butlast.lean",
+  "statement_status": "reviewed_exact",
+  "hol_name": "list_size_butlast",
+  "lean_name": "list_size_butlast",
+  "reviewer": "Source comparison against panPtreeConversion_list_size_butlast_typed (scripts/hol-probes/pan_ptree_butlast_typed_probe.out): HOL list_size_butlast (panPtreeConversionScript.sml:512-517) is `!xs f. list_size f (butlast xs) <= list_size f xs` with f : \u03b1 -> num. Lean list_size_butlast {\u03b1} (xs) (f : \u03b1 -> Nat) keeps HOL's binder order (xs then f) and states the same inequality over the reviewed listSizeHOL rendering of HOL's list_size. No hypothesis is added."
+ },
+ {
+  "hol_path": "cakeml/pancake/parser/panPtreeConversionScript.sml",
+  "lean_path": "Flapjack/Misc/List/Butlast.lean",
+  "statement_status": "reviewed_exact",
+  "hol_name": "list_size_MEM",
+  "lean_name": "list_size_MEM",
+  "reviewer": "Source comparison against panPtreeConversion_list_size_MEM_typed (scripts/hol-probes/pan_ptree_butlast_typed_probe.out): HOL list_size_MEM (panPtreeConversionScript.sml:519-525) is `!xs x. MEM x xs ==> f x <= list_size f xs` with the free f : \u03b1 -> num quantified outside the explicit xs/x. Lean list_size_MEM {\u03b1} (xs) (x) (f : \u03b1 -> Nat) keeps the explicit quantifier order (xs then x), puts the free f after them, and states the same implication with MEM as List membership and listSizeHOL for list_size. No hypothesis is added."
  }
 ]

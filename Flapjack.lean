@@ -4702,6 +4702,7 @@ import Flapjack.Misc.ListEl
 import Flapjack.Misc.ListLex
 import Flapjack.Misc.ListRelation
 import Flapjack.Misc.List.SizePair
+import Flapjack.Misc.List.Butlast
 import Flapjack.Misc.List.Flatten
 import Flapjack.Misc.Permutes
 import Flapjack.Misc.SetSum
