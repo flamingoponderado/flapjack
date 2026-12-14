@@ -11174,6 +11174,14 @@ run_probe mlvector_typed_probeScript.sml mlvector_typed_probe.out \
   toList_aux_thm_typed \
   "$cake_dir/basis/pure/mlvectorScript.sml" "$cake_dir/basis/pure"
 
+run_probe mlset_typed_probeScript.sml mlset_typed_probe.out \
+  mlset_typed empty_def_typed singleton_def_typed member_def_typed \
+  insert_def_typed delete_def_typed union_def_typed all_def_typed \
+  exists_def_typed translate_def_typed map_def_typed filter_def_typed \
+  fromList_def_typed null_def_typed size_def_typed toList_def_typed \
+  fold_def_typed \
+  "$cake_dir/basis/pure/mlsetScript.sml" "$cake_dir/basis/pure"
+
 run_probe gc_shared_typed_probeScript.sml gc_shared_typed_probe.out \
   heap_restrict_def_typed heap_drop_def_typed heap_take_def_typed heap_split_heap_length_typed heap_segment_IMP_typed gc_state_typed empty_state_def_typed heap_segment_def_typed \
   heap_lookup_PREFIX_typed heap_lookup_EXTEND_typed isSomeDataOrForward_lemma_typed isSomeForwardPointer_def_typed isSomeDataOrForward_def_typed FILTER_LEMMA_typed heaps_similar_REFL_typed heap_map_EMPTY_typed \

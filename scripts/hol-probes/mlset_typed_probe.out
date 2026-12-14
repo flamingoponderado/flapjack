@@ -1,0 +1,17 @@
+mlset_typed=Set::(α -> α -> ordering) -> (α, unit) balanced_map -> α mlset
+empty_def_typed=∀(cmp :α -> α -> ordering). (empty cmp :α mlset) = Set cmp (empty :(α, unit) balanced_map)
+singleton_def_typed=∀(cmp :α -> α -> ordering) (x :α). (singleton cmp x :α mlset) = Set cmp (singleton x () :(α, unit) balanced_map)
+member_def_typed=∀(x :α) (cmp :α -> α -> ordering) (s :(α, unit) balanced_map). (member x (Set cmp s) :bool) ⇔ (member cmp x s :bool)
+insert_def_typed=∀(x :α) (cmp :α -> α -> ordering) (s :(α, unit) balanced_map). (insert x (Set cmp s) :α mlset) = Set cmp (insert cmp x () s :(α, unit) balanced_map)
+delete_def_typed=∀(x :α) (cmp :α -> α -> ordering) (s :(α, unit) balanced_map). (delete x (Set cmp s) :α mlset) = Set cmp (delete cmp x s :(α, unit) balanced_map)
+union_def_typed=(union (Set (cmp :α -> α -> ordering) (s :(α, unit) balanced_map)) (Set (v0 :α -> α -> ordering) (t :(α, unit) balanced_map)) :α mlset) = Set cmp (union cmp s t :(α, unit) balanced_map)
+all_def_typed=∀(f :α -> bool) (cmp :α -> α -> ordering) (s :(α, unit) balanced_map). all f (Set cmp s) ⇔ every (λ(k :α) (_0 :unit). f k) s
+exists_def_typed=∀(f :α -> bool) (cmp :α -> α -> ordering) (s :(α, unit) balanced_map). exists f (Set cmp s) ⇔ exists (λ(k :α) (_0 :unit). f k) s
+translate_def_typed=∀(f :β -> α) (cmp :α -> α -> ordering) (v0 :β -> β -> ordering) (s :(β, unit) balanced_map). translate f cmp (Set v0 s) = Set cmp (foldrWithKey (λ(k :β) (_0 :unit) (t :(α, unit) balanced_map). (insert cmp (f k) () t :(α, unit) balanced_map)) (empty :(α, unit) balanced_map) s)
+map_def_typed=∀(f :α -> α) (cmp :α -> α -> ordering) (s :(α, unit) balanced_map). (map f (Set cmp s) :α mlset) = translate f cmp (Set cmp s)
+filter_def_typed=∀(f :α -> bool) (cmp :α -> α -> ordering) (s :(α, unit) balanced_map). filter f (Set cmp s) = Set cmp (filterWithKey (λ(k :α) (() :unit). f k) s)
+fromList_def_typed=∀(cmp :α -> α -> ordering) (xs :α list). (fromList cmp xs :α mlset) = Set cmp (FOLDL (λ(t :(α, unit) balanced_map) (k :α). (insert cmp k () t :(α, unit) balanced_map)) (empty :(α, unit) balanced_map) xs)
+null_def_typed=∀(cmp :α -> α -> ordering) (s :(α, unit) balanced_map). null (Set cmp s) ⇔ null s
+size_def_typed=∀(cmp :α -> α -> ordering) (s :(α, unit) balanced_map). size (Set cmp s) = size s
+toList_def_typed=∀(cmp :α -> α -> ordering) (s :(α, unit) balanced_map). (toList (Set cmp s) :α list) = foldrWithKey (λ(k :α) (_0 :unit) (xs :α list). k::xs) ([] :α list) s
+fold_def_typed=∀(f :β -> α -> α) (e :α) (cmp :β -> β -> ordering) (s :(β, unit) balanced_map). fold f e (Set cmp s) = foldrWithKey (λ(k :β) (_0 :unit) (t :α). f k t) e s

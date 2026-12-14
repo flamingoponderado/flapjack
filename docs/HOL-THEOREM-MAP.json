@@ -192856,5 +192856,133 @@
    "\u03b1"
   ],
   "reviewer": "Source comparison with EL_toList_typed (`(toList l)\u2772n\u2773 = sub l n`, free `l` then `n`): Lean binds `l` before `n` in HOL's order of first occurrence and renders HOL's total `EL` by the reviewed `holEl`; `total_function_inhabitants` names `\u03b1`. the carrier is `HolVector`, the faithful one-constructor rendering of HOL's `Datatype: vector = Vector ('a list)`; the datatype is untagged because the probe tree does not build `regexp_compilerTheory`, so no typed capture is registered for `vector` itself."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsetScript.sml",
+  "hol_name": "mlset",
+  "lean_path": "Flapjack/Basis/Pure/MlSet.lean",
+  "lean_name": "MlSet",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with mlset_typed (constructor `Set` of type (\u03b1 -> \u03b1 -> ordering) -> (\u03b1, unit) balanced_map -> \u03b1 mlset): the Lean inductive has the same single constructor with the same two fields. the carrier is `MlSet`, HOL's `Datatype: mlset = Set ('a -> 'a -> ordering) (('a,unit) balanced_map)`, with the reviewed `Flapjack.Misc.BalancedMap.Map` carrier and `Ordering` for HOL's `ordering`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsetScript.sml",
+  "hol_name": "empty_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSet.lean",
+  "lean_name": "empty",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with empty_def_typed (`empty cmp = Set cmp (empty :(\u03b1, unit) balanced_map)`): the Lean clause keeps the comparator and applies the reviewed `BalancedMap.empty`. the carrier is `MlSet`, HOL's `Datatype: mlset = Set ('a -> 'a -> ordering) (('a,unit) balanced_map)`, with the reviewed `Flapjack.Misc.BalancedMap.Map` carrier and `Ordering` for HOL's `ordering`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsetScript.sml",
+  "hol_name": "singleton_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSet.lean",
+  "lean_name": "singleton",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with singleton_def_typed (`singleton cmp x = Set cmp (singleton x () :(\u03b1, unit) balanced_map)`): the Lean clause inserts the unit value through the reviewed `BalancedMap.singleton` and keeps the binder order cmp, x. the carrier is `MlSet`, HOL's `Datatype: mlset = Set ('a -> 'a -> ordering) (('a,unit) balanced_map)`, with the reviewed `Flapjack.Misc.BalancedMap.Map` carrier and `Ordering` for HOL's `ordering`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsetScript.sml",
+  "hol_name": "member_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSet.lean",
+  "lean_name": "member",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with member_def_typed (`\u2200(x) (cmp) (s). member x (Set cmp s) = member cmp x s`): the Lean clause destructures the set and calls the reviewed `BalancedMap.member` with the stored comparator; no added premise. the carrier is `MlSet`, HOL's `Datatype: mlset = Set ('a -> 'a -> ordering) (('a,unit) balanced_map)`, with the reviewed `Flapjack.Misc.BalancedMap.Map` carrier and `Ordering` for HOL's `ordering`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsetScript.sml",
+  "hol_name": "insert_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSet.lean",
+  "lean_name": "insert",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with insert_def_typed (`insert x (Set cmp s) = Set cmp (insert cmp x () s)`): the Lean clause keeps the comparator, inserts the unit value and keeps the binder order x, set. the carrier is `MlSet`, HOL's `Datatype: mlset = Set ('a -> 'a -> ordering) (('a,unit) balanced_map)`, with the reviewed `Flapjack.Misc.BalancedMap.Map` carrier and `Ordering` for HOL's `ordering`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsetScript.sml",
+  "hol_name": "union_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSet.lean",
+  "lean_name": "union",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with union_def_typed (`union (Set cmp s) (Set v0 t) = Set cmp (union cmp s t)`): the Lean clause keeps the left comparator and drops the right one exactly as HOL does, over the reviewed `BalancedMap.union`. the carrier is `MlSet`, HOL's `Datatype: mlset = Set ('a -> 'a -> ordering) (('a,unit) balanced_map)`, with the reviewed `Flapjack.Misc.BalancedMap.Map` carrier and `Ordering` for HOL's `ordering`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsetScript.sml",
+  "hol_name": "all_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSet.lean",
+  "lean_name": "all",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with all_def_typed (`all f (Set cmp s) \u21d4 every (\u03bbk _. f k) s`): the Lean clause feeds the reviewed `BalancedMap.every` the same key projection; HOL's Bool equality is Lean Bool equality. the carrier is `MlSet`, HOL's `Datatype: mlset = Set ('a -> 'a -> ordering) (('a,unit) balanced_map)`, with the reviewed `Flapjack.Misc.BalancedMap.Map` carrier and `Ordering` for HOL's `ordering`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsetScript.sml",
+  "hol_name": "exists_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSet.lean",
+  "lean_name": "\u00abexists\u00bb",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with exists_def_typed (`exists f (Set cmp s) \u21d4 exists (\u03bbk _. f k) s`): the Lean clause feeds the reviewed `BalancedMap.\u00abexists\u00bb` the same key projection; the escaped name matches Lean's `exists` keyword. the carrier is `MlSet`, HOL's `Datatype: mlset = Set ('a -> 'a -> ordering) (('a,unit) balanced_map)`, with the reviewed `Flapjack.Misc.BalancedMap.Map` carrier and `Ordering` for HOL's `ordering`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsetScript.sml",
+  "hol_name": "translate_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSet.lean",
+  "lean_name": "translate",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with translate_def_typed (`\u2200(f :\u03b2 -> \u03b1) (cmp :\u03b1 -> \u03b1 -> ordering) (v0 :\u03b2 -> \u03b2 -> ordering) (s). translate f cmp (Set v0 s) = Set cmp (foldrWithKey (\u03bbk _ t. insert cmp (f k) () t) empty s)`): the Lean clause keeps the same polymorphic shape (set over \u03b2, result over \u03b1), drops the old comparator and folds the mapped keys through `BalancedMap.foldrWithKey`/`insert`. the carrier is `MlSet`, HOL's `Datatype: mlset = Set ('a -> 'a -> ordering) (('a,unit) balanced_map)`, with the reviewed `Flapjack.Misc.BalancedMap.Map` carrier and `Ordering` for HOL's `ordering`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsetScript.sml",
+  "hol_name": "map_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSet.lean",
+  "lean_name": "map",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with map_def_typed (`map f (Set cmp s) = translate f cmp (Set cmp s)`): the Lean clause rebuilds the set with its own comparator and delegates to the ported `translate`. the carrier is `MlSet`, HOL's `Datatype: mlset = Set ('a -> 'a -> ordering) (('a,unit) balanced_map)`, with the reviewed `Flapjack.Misc.BalancedMap.Map` carrier and `Ordering` for HOL's `ordering`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsetScript.sml",
+  "hol_name": "filter_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSet.lean",
+  "lean_name": "filter",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with filter_def_typed (`filter f (Set cmp s) = Set cmp (filterWithKey (\u03bbk (). f k) s)`): the Lean clause keeps the comparator and applies the reviewed `BalancedMap.filterWithKey` to the key. the carrier is `MlSet`, HOL's `Datatype: mlset = Set ('a -> 'a -> ordering) (('a,unit) balanced_map)`, with the reviewed `Flapjack.Misc.BalancedMap.Map` carrier and `Ordering` for HOL's `ordering`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsetScript.sml",
+  "hol_name": "fromList_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSet.lean",
+  "lean_name": "fromList",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with fromList_def_typed (`fromList cmp xs = Set cmp (FOLDL (\u03bbt k. insert cmp k () t) empty xs)`): HOL's `FOLDL` is `List.foldl` with the same accumulator and step, over the reviewed `BalancedMap.insert`/`empty`. the carrier is `MlSet`, HOL's `Datatype: mlset = Set ('a -> 'a -> ordering) (('a,unit) balanced_map)`, with the reviewed `Flapjack.Misc.BalancedMap.Map` carrier and `Ordering` for HOL's `ordering`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsetScript.sml",
+  "hol_name": "null_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSet.lean",
+  "lean_name": "null",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with null_def_typed (`null (Set cmp s) \u21d4 null s`): the Lean clause drops the comparator and calls the reviewed `BalancedMap.null`. the carrier is `MlSet`, HOL's `Datatype: mlset = Set ('a -> 'a -> ordering) (('a,unit) balanced_map)`, with the reviewed `Flapjack.Misc.BalancedMap.Map` carrier and `Ordering` for HOL's `ordering`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsetScript.sml",
+  "hol_name": "size_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSet.lean",
+  "lean_name": "size",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with size_def_typed (`size (Set cmp s) = size s`): the Lean clause drops the comparator and calls the reviewed `BalancedMap.size`. the carrier is `MlSet`, HOL's `Datatype: mlset = Set ('a -> 'a -> ordering) (('a,unit) balanced_map)`, with the reviewed `Flapjack.Misc.BalancedMap.Map` carrier and `Ordering` for HOL's `ordering`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsetScript.sml",
+  "hol_name": "toList_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSet.lean",
+  "lean_name": "toList",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with toList_def_typed (`toList (Set cmp s) = foldrWithKey (\u03bbk _ xs. k::xs) [] s`): the Lean clause collects the keys in ascending order through the reviewed `BalancedMap.foldrWithKey`. the carrier is `MlSet`, HOL's `Datatype: mlset = Set ('a -> 'a -> ordering) (('a,unit) balanced_map)`, with the reviewed `Flapjack.Misc.BalancedMap.Map` carrier and `Ordering` for HOL's `ordering`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsetScript.sml",
+  "hol_name": "fold_def",
+  "lean_path": "Flapjack/Basis/Pure/MlSet.lean",
+  "lean_name": "fold",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with fold_def_typed (`\u2200(f :\u03b2 -> \u03b1 -> \u03b1) (e :\u03b1) (cmp) (s). fold f e (Set cmp s) = foldrWithKey (\u03bbk _ t. f k t) e s`): the Lean clause keeps the same accumulator type and fold order over the reviewed `BalancedMap.foldrWithKey`. the carrier is `MlSet`, HOL's `Datatype: mlset = Set ('a -> 'a -> ordering) (('a,unit) balanced_map)`, with the reviewed `Flapjack.Misc.BalancedMap.Map` carrier and `Ordering` for HOL's `ordering`."
  }
 ]
