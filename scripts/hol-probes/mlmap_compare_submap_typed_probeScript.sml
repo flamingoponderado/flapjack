@@ -32,3 +32,4 @@ val _ = emit "mlmap_insert_thm_typed" "insert_thm";
 val _ = emit "mlmap_lookup_thm_typed" "lookup_thm";
 val _ = emit "mlmap_unionWith_lemma_typed" "unionWith_lemma";
 val _ = emit "mlmap_filter_lemma_typed" "filter_lemma";
+val _ = emit "mlmap_size_thm_typed" "size_thm";

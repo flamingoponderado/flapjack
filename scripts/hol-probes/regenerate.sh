@@ -6474,6 +6474,7 @@ run_probe mlmap_compare_submap_typed_probeScript.sml mlmap_compare_submap_typed_
   "mlmap_lookup_insert_typed" "mlmap_TotOrd_key_set_typed" \
   "mlmap_to_fmap_thm_typed" "mlmap_empty_thm_typed" "mlmap_insert_thm_typed" \
   "mlmap_lookup_thm_typed" "mlmap_unionWith_lemma_typed" "mlmap_filter_lemma_typed" \
+  "mlmap_size_thm_typed" \
   "$cake_dir/basis/pure/mlmapScript.sml" "$cake_dir/basis/pure"
 
 run_probe target_oracle_equality_probeScript.sml target_oracle_equality_probe.out \

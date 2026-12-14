@@ -16,3 +16,4 @@ mlmap_insert_thm_typed=map_ok (t :(α, β) map) ⇒ map_ok (insert t (k :α) (v 
 mlmap_lookup_thm_typed=map_ok (t :(α, β) map) ⇒ (lookup t (k :α) :β option) = FLOOKUP (to_fmap t :α |-> β) k
 mlmap_unionWith_lemma_typed=(unionWith (f :β -> β -> β) (t1 :(α, β) map) (t2 :(α, β) map) :(α, β) map) = (unionWithKey (λ(k :α). f) t1 t2 :(α, β) map)
 mlmap_filter_lemma_typed=filter (f :β -> bool) (t :(α, β) map) = filterWithKey (λ(k :α). f) t
+mlmap_size_thm_typed=map_ok (t :(α, β) map) ⇒ size t = FCARD (to_fmap t :α |-> β)

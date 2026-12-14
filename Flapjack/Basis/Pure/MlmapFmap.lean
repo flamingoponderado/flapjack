@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Basis.Pure.Mlmap
+public import Flapjack.FiniteMap.CardinalityExact
 public import Flapjack.FiniteMap.Exact
 public import Flapjack.FiniteMap.MapKeys
 public import Flapjack.FiniteMap.UnionExact
@@ -8,6 +9,7 @@ public import Flapjack.Misc.BalancedMap.InsertCorrect
 public import Flapjack.Misc.BalancedMap.KeySets
 public import Flapjack.Misc.BalancedMap.LookupSemantics
 public import Mathlib.Data.Set.Basic
+public import Mathlib.Data.Set.Card
 
 @[expose] public section
 
@@ -265,5 +267,25 @@ theorem empty_thm {α β γ : Type} [DecidableEq α] (cmp : α → α → Orderi
 
 theorem holFmapAsFiniteSupportEmptyWitness_empty_thm {α β : Type} (query : α) :
     (HolFiniteMapExact.empty : HolFiniteMapExact α β).lookup query = none := rfl
+
+/-- `MAP_KEYS` preserves the cardinality of the defined domain under an
+    injective rename (Flapjack carrier infrastructure for HOL `FCARD`). -/
+theorem card_mapKeys_of_injective {α β γ : Type} {f : α → γ} (hf : Function.Injective f)
+    (m : HolFiniteMapExact α β) : (mapKeys f m).card = m.card := by
+  classical
+  have hdom : (mapKeys f m).domain = f '' m.domain := by
+    ext k
+    simp only [domain, Set.mem_image]
+    constructor
+    · intro hk
+      obtain ⟨x, hx, rfl⟩ := ((mapKeys_spec f m).1 k).mp hk
+      exact ⟨x, hx, rfl⟩
+    · rintro ⟨x, hx, rfl⟩
+      exact ((mapKeys_spec f m).1 (f x)).mpr ⟨x, hx, rfl⟩
+  have h1 : (mapKeys f m).card = (mapKeys f m).domain.ncard := by
+    rw [card, ← Set.ncard_eq_toFinset_card _ (mapKeys f m).domain_finite]
+  have h2 : m.card = m.domain.ncard := by
+    rw [card, ← Set.ncard_eq_toFinset_card _ m.domain_finite]
+  rw [h1, h2, hdom, Set.ncard_image_of_injective _ hf]
 
 end Flapjack.Basis.Pure.MlmapFmap

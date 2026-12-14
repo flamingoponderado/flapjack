@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Basis.Pure.MlmapFmap
+public import Flapjack.Misc.BalancedMap.CardinalityCorrect
 public import Flapjack.Misc.BalancedMap.Semantics
 
 @[expose] public section
@@ -87,5 +88,24 @@ theorem lookup_thm {α β : Type} [DecidableEq α] (m : Mlmap α β) (k : α) (h
   rw [hlook, hkey, hfmap]
   exact Flapjack.HolFiniteMapExact.lookup_mapKeys_of_injective
     Flapjack.Basis.Pure.MlmapFmap.singletonSet_injective _ k
+
+/-- Exact port of HOL `size_thm` (`mlmapScript.sml:250-264`): under `map_ok`,
+    the tree size is the cardinality of the finite map's domain. -/
+@[hol "cakeml/basis/pure/mlmapScript.sml" "size_thm"
+  (fmap_as_finite_support_result_observations :=
+    [Flapjack.Basis.Pure.MlmapFmap.toFmap])]
+theorem size_thm {α β : Type} [DecidableEq α] (m : Mlmap α β) (h : mapOk m) :
+    Mlmap.size m = (Flapjack.Basis.Pure.MlmapFmap.toFmap m).card := by
+  classical
+  obtain ⟨cmp, tree⟩ := m
+  obtain ⟨hinv, htot⟩ := h
+  have hgood : Flapjack.FiniteMap.Comparison.goodCmp cmp :=
+    Flapjack.FiniteMap.Comparison.totOrderImpGoodCmp cmp htot
+  have hsize := sizeThm cmp tree ⟨hgood, hinv⟩
+  have hfmap := toFmapThm (tree := tree) cmp htot
+  simp only [Flapjack.Basis.Pure.Mlmap.size]
+  rw [hsize, hfmap]
+  exact Flapjack.Basis.Pure.MlmapFmap.card_mapKeys_of_injective
+    Flapjack.Basis.Pure.MlmapFmap.singletonSet_injective _
 
 end Flapjack.Basis.Pure.MlmapFmapThm
