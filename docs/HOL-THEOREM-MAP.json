@@ -194487,5 +194487,13 @@
   "hol_name": "lexer_correct",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with lexer_correct_typed (scripts/hol-probes/lexer_impl_typed_probe.out): HOL `\\u2200(input :string). split_top_level_semi (lexer_fun_aux input (l :locn)) = lex_impl_all input l`, i.e. `l` is a free variable that HOL generalises, so the Lean statement binds `(input : List HolChar) (l : Locn)` and states `splitTopLevelSemi (lexerFunAux input l) = lexImplAll input l` \\u2014 the same two calls in the same order. The proof is HOL's `SIMP_TAC std_ss [lex_impl_all_tokens_thm, split_top_level_semi_thm]` rendered as one `rw` with the same two facts: the private `splitTopLevelSemi_thm` (HOL's `[local]` `split_top_level_semi_thm`) and `lexImplAll_tokens_thm` (HOL's `[local]` `lex_impl_all_tokens_thm`). No hypothesis is added and no carrier differs."
+ },
+ {
+  "lean_path": "Flapjack/Compiler/Backend/WordAlloc/EvenColour.lean",
+  "lean_name": "checkColouringOkAlt",
+  "hol_path": "cakeml/compiler/backend/word_allocScript.sml",
+  "hol_name": "check_colouring_ok_alt_def",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with check_colouring_ok_alt_def_typed (scripts/hol-probes/word_alloc_check_colouring_typed_probe.out). HOL: `(\\u2200(col :num -> \\u03b1). check_colouring_ok_alt col ([] :\\u03b2 sptree$num_map list) \\u21d4 T) \\u2227 \\u2200(col :num -> \\u03b1) (x :\\u03b2 sptree$num_map) (xs :\\u03b2 sptree$num_map list). check_colouring_ok_alt col (x::xs) \\u21d4 (let (names :\\u03b1 list) = MAP (col \\u2218 (FST :num # \\u03b2 -> num)) (toAList x) in ALL_DISTINCT names \\u2227 check_colouring_ok_alt col xs)`. Lean checkColouringOkAlt keeps both of HOL's free type variables (`{\\u03b1 \\u03b2 : Type}`), the same `Nat \\u2192 \\u03b1` colouring function over the same `num` keys, the same `Spt \\u03b2` list of interference components, `[] \\u21a6 true` and `x :: xs \\u21a6 decide ((sptToAList x).map (col \\u2218 Prod.fst)).Nodup && checkColouringOkAlt col xs`, where `toAList` is the reviewed `sptToAList`. The one rendering difference is HOL's Bool-valued `ALL_DISTINCT`, which Lean writes as `decide (\\u2026).Nodup` (the `check_dup_ctors_def` convention); that carries a `[DecidableEq \\u03b1]` binder standing for the total equality every HOL type has, the same rendering already recorded as `reviewed_exact` for `find_index_ALL_DISTINCT_REVERSE`. No hypothesis is added and no carrier is fixed. The definition is an orphan: nothing in cakeml/ uses it."
  }
 ]
