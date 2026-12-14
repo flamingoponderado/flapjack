@@ -1564,4 +1564,79 @@ theorem lex_aux_sexp2tree :
     | cons head tail ih => exact hCons head tail (hP head) ih
   exact ⟨hP, hQ⟩
 
+/-- Original `parse_sexp_to_string`: parsing the compact printed form of an
+    s-expression returns that s-expression. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "parse_sexp_to_string"]
+theorem parse_sexp_to_string (s : List HolChar) (x : Sexp)
+    (hs : s ≠ [] → holIsSpace (Flapjack.holHd s) = true) :
+    parse (explode (sexpToString x) ++ s) = .inr (x, s) := by
+  have hlex : lex (explode (sexpToString x) ++ s) = .inr ((toTokens x).reverse, s) := by
+    simp only [lex, sexpToString]
+    have h := (lex_aux_sexp_to_list).1 x s [] 0 (fun h => Or.inl (hs h)) (fun _ => rfl)
+    simpa using h
+  simp only [parse, hlex]
+  rw [parse_aux_to_tokens_thm]
+
+/-- Original `parse_sexp_to_pretty_string`: parsing the pretty-printed form
+    returns that s-expression and the trailing newline. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "parse_sexp_to_pretty_string"]
+theorem parse_sexp_to_pretty_string (s : List HolChar) (x : Sexp) :
+    parse (explode (sexpToPrettyString x) ++ s) =
+      .inr (x, explode (ofString "\n") ++ s) := by
+  have hnl : explode (ofString "\n") = [10] := by decide
+  have hhd : Flapjack.holHd (explode (ofString "\n") ++ s) = 10 := by
+    rw [hnl]
+    simp only [List.singleton_append, Flapjack.holHd]
+  have hs' : (explode (ofString "\n") ++ s) ≠ [] →
+      holIsSpace (Flapjack.holHd (explode (ofString "\n") ++ s)) = true ∨
+      Flapjack.holHd (explode (ofString "\n") ++ s) = 41 := by
+    intro _
+    left
+    rw [hhd]
+    decide
+  have hindent : ofString "\n" ≠ ofString "" := by
+    intro h
+    have := congrArg explode h
+    rw [hnl] at this
+    have hnil : explode (ofString "") = ([] : List HolChar) := by decide
+    rw [hnil] at this
+    simp at this
+  have hsp : ∀ c ∈ explode (ofString "\n"), holIsSpace c = true := by
+    intro c hc
+    rw [hnl] at hc
+    simp at hc
+    subst hc
+    decide
+  have hlex : lex (explode (sexpToPrettyString x) ++ s) =
+      .inr ((toTokens x).reverse, explode (ofString "\n") ++ s) := by
+    simp only [lex, sexpToPrettyString, strTreeToStrs]
+    rw [flatten_acc]
+    rw [explode_concat_append]
+    rw [concat_singleton]
+    have h := ((lex_aux_sexp2tree).1 x (explode (ofString "\n") ++ s) [] 0 0 0 (ofString "\n")
+      hs' (fun _ => rfl) hindent hsp).1
+    simpa using h
+  simp only [parse, hlex]
+  rw [parse_aux_to_tokens_thm]
+
+/-- Original `fromString_sexp_to_string`: `fromString` of the compact printed
+    form returns that s-expression. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "fromString_sexp_to_string"]
+theorem fromString_sexp_to_string (x : Sexp) :
+    fromString (sexpToString x) = some x := by
+  simp only [fromString]
+  have h := parse_sexp_to_string [] x (by simp)
+  rw [List.append_nil] at h
+  rw [h]
+
+/-- Original `fromString_sexp_to_pretty_string`: `fromString` of the
+    pretty-printed form returns that s-expression. -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "fromString_sexp_to_pretty_string"]
+theorem fromString_sexp_to_pretty_string (x : Sexp) :
+    fromString (sexpToPrettyString x) = some x := by
+  simp only [fromString]
+  have h := parse_sexp_to_pretty_string [] x
+  rw [List.append_nil] at h
+  rw [h]
+
 end Flapjack.Basis.Pure.MlSexp

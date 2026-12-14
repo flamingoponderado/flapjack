@@ -194335,5 +194335,37 @@
   "lean_name": "lex_aux_sexp2tree",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with lex_aux_sexp2tree_typed (a conjunction of two \u2200-statements, the first over `x : sexp` with binders `s ts depth m n indent` and premises `(s \u2260 \"\" \u21d2 isSpace (HD s) \u2228 HD s = #\")\") \u2227 (depth = 0 \u21d2 ts = []) \u2227 indent \u2260 \u00ab\u00bb \u2227 EVERY isSpace (explode indent)`, the second over `xs : sexp list` with binders `s ts depth indent m n` and premises `(s \u2260 \"\" \u21d2 \u2026) \u2227 depth \u2260 0 \u2227 indent \u2260 \u00ab\u00bb \u2227 EVERY isSpace (explode indent)`): the Lean statement keeps the same two \u2200-groups, binder order and every premise. HOL's conjunction premises are split per AGENTS.md: the first conjunct's four premises become `hs`, `hts`, `hindent`, `hsp`; the second's become `hs`, `hd`, `hindent`, `hsp`. `STRCAT` is `++`, `explode`/`concat` are the reviewed `explode`/`concat`, `HD` is the total `holHd` (its `Nonempty` instance is discharged by `BitVec`'s `Inhabited`), `#\")\"` is `41`, `REVERSE (to_tokens x)` is `(toTokens x).reverse`, `REVERSE (FLAT (MAP to_tokens xs))` is `((xs.map toTokens).flatten).reverse`, `INR (a,b)` is `.inr (a, b)`. The two `smart_remove`/`remove_all` conjuncts are kept separate, as in HOL. Proof about 4x HOL's ~110-line `Induct`/`simp`/`gvs` script (disclosed in the manifest row): the mutual `sexp_sexp_list_ind` becomes the mutual `Sexp.rec` recursion (Lean rejects `induction` on the nested inductive `Sexp`), the shared tail is factored through `lexAux_spaces` (dropping the inter-item whitespace) and the `explode \u2218 concat`/`flatten` splitting lemmas `explode_flatten_parenthesis` and `smartRemove_trees`/`removeAll_trees`."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "statement_status": "reviewed_exact",
+  "hol_name": "parse_sexp_to_string",
+  "lean_name": "parse_sexp_to_string",
+  "reviewer": "Source comparison with parse_sexp_to_string_typed (`\u2200(s :string) (x :sexp). (s \u2260 \"\" \u21d2 isSpace (HD s)) \u21d2 parse (STRCAT (explode (sexp_to_string x)) s) = INR (x,s)`): same binder order `s`, `x`, same single premise `hs`, same conclusion. `STRCAT` is `++`, `sexp_to_string` is `sexpToString`, `HD` is the total `holHd`, `INR (x,s)` is `.inr (x, s)`. Proof uses `lex_aux_sexp_to_list |> cj 1` and `parse_aux_to_tokens_thm`, as in HOL."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "statement_status": "reviewed_exact",
+  "hol_name": "parse_sexp_to_pretty_string",
+  "lean_name": "parse_sexp_to_pretty_string",
+  "reviewer": "Source comparison with parse_sexp_to_pretty_string_typed (`\u2200(s :string) (x :sexp). parse (STRCAT (explode (sexp_to_pretty_string x)) s) = INR (x,STRCAT \"\\n\" s)`): same binder order `s`, `x`, no premise, same conclusion. `STRCAT \"\\n\" s` is `explode (ofString \"\\n\") ++ s` (HOL's `\"\\n\"` is the char list `[10]`); `INR (x, _)` is `.inr (x, _)`. Proof unfolds `sexp_to_pretty_string`/`str_tree_to_strs`, uses `flatten_acc` and `lex_aux_sexp2tree |> cj 1 |> cj 1` with `indent = ofString \"\\n\"`, as in HOL."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "statement_status": "reviewed_exact",
+  "hol_name": "fromString_sexp_to_string",
+  "lean_name": "fromString_sexp_to_string",
+  "reviewer": "Source comparison with fromString_sexp_to_string_typed (`(fromString (sexp_to_string (x :sexp)) :sexp option) = SOME x`): same binder `x`, same conclusion. `fromString`/`sexp_to_string` are `fromString`/`sexpToString`, `SOME` is `some`. Proof applies `parse_sexp_to_string` at `s = []`, as in HOL."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "statement_status": "reviewed_exact",
+  "hol_name": "fromString_sexp_to_pretty_string",
+  "lean_name": "fromString_sexp_to_pretty_string",
+  "reviewer": "Source comparison with fromString_sexp_to_pretty_string_typed (`(fromString (sexp_to_pretty_string (x :sexp)) :sexp option) = SOME x`): same binder `x`, same conclusion. `fromString`/`sexp_to_pretty_string` are `fromString`/`sexpToPrettyString`, `SOME` is `some`. Proof applies `parse_sexp_to_pretty_string` at `s = []`, as in HOL."
  }
 ]

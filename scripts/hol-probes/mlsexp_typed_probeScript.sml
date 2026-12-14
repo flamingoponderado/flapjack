@@ -74,3 +74,7 @@ val _ = emit "lex_aux_make_str_safe_typed" "lex_aux_make_str_safe";
 val _ = emit "parse_aux_to_tokens_thm_typed" "parse_aux_to_tokens_thm";
 val _ = emit "lex_aux_sexp_to_list_typed" "lex_aux_sexp_to_list";
 val _ = emit "lex_aux_sexp2tree_typed" "lex_aux_sexp2tree";
+val _ = emit "parse_sexp_to_string_typed" "parse_sexp_to_string";
+val _ = emit "parse_sexp_to_pretty_string_typed" "parse_sexp_to_pretty_string";
+val _ = emit "fromString_sexp_to_string_typed" "fromString_sexp_to_string";
+val _ = emit "fromString_sexp_to_pretty_string_typed" "fromString_sexp_to_pretty_string";
