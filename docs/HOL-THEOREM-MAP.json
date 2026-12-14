@@ -194087,5 +194087,13 @@
   "lean_name": "parse_space",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with parse_space_typed (`parse (STRING #\"\\n\" (xs :string)) = parse xs`, with `xs` free): the Lean statement binds the free `xs` and keeps the same equation, with `#\"\\n\"` as the literal `10` and `STRING` as cons. The proof reduces the newline branch through `holIsSpace` (10 is a control whitespace) and HOL's `EVAL` step."
+ },
+ {
+  "hol_path": "cakeml/basis/pure/mlsexpScript.sml",
+  "hol_name": "lex_aux_length",
+  "lean_path": "Flapjack/Basis/Pure/MlSexp.lean",
+  "lean_name": "lexAux_length",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with lex_aux_length_typed (`\u2200depth input acc e rest. lex_aux depth input acc = INR (e, rest) \u21d2 STRLEN rest \u2264 STRLEN input`): the Lean statement binds the same five universals in the same order (HOL's free `e` and `rest` are the explicit `e` and `out`), keeps the `INR` premise as the hypothesis `h` and the same conclusion; `STRLEN` is `List.length`. The translations are the reviewed ones from `lex_aux_def`: `string = char list` as `List HolChar`, `INR` as `Sum.inr`, and the local `result` abbreviation as `Result`. Q27 disclosure: HOL proves this in a five-line `ho_match_mp_tac lex_aux_ind`/`gvs [lex_aux_def, AllCaseEqs()]`/two `imp_res_tac` script; Lean has no `gvs`, so the twelve `lexAux.induct` cases are discharged explicitly and the two `readString` branches split the dependent match, making the proof about 18x HOL's script (disclosed beside the declaration)."
  }
 ]

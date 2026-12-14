@@ -208,6 +208,110 @@ decreasing_by
       have h := readSymbol_length _ _ _ _ _hsym
       omega
 
+/-- Original `lex_aux_length`: a successful lex leaves a suffix no longer than
+    the input.
+
+    HOL proves this in a five-line script (`ho_match_mp_tac lex_aux_ind`,
+    `gvs [lex_aux_def, AllCaseEqs()]` and two `imp_res_tac` passes). Lean has no
+    `gvs`, so the twelve cases of `lexAux.induct` are discharged explicitly and
+    the two `readString` cases must split the dependent match on the scrutinee;
+    the proof is about 18x HOL's script, disclosed beside the declaration and in
+    the manifest row (Q27). -/
+@[hol "cakeml/basis/pure/mlsexpScript.sml" "lex_aux_length"]
+theorem lexAux_length (depth : Nat) (input : List HolChar) (acc : List Token)
+    (e : List Token) (out : List HolChar)
+    (h : lexAux depth input acc = .inr (e, out)) : out.length ≤ input.length := by
+  induction depth, input, acc using lexAux.induct with
+  | case1 acc =>
+    rw [lexAux.eq_def] at h
+    simp only [if_true] at h
+    obtain ⟨-, rfl⟩ := h
+    simp
+  | case2 depth acc hd =>
+    rw [lexAux.eq_def] at h
+    simp only [if_neg hd] at h
+    cases h
+  | case3 depth acc c rest hsp ih =>
+    rw [lexAux.eq_def] at h
+    simp only [if_pos hsp] at h
+    have := ih h
+    simp only [List.length_cons]
+    omega
+  | case4 depth acc rest hsp ih =>
+    rw [lexAux.eq_def] at h
+    simp only [if_neg hsp, if_true] at h
+    have := ih h
+    simp only [List.length_cons]
+    omega
+  | case5 acc rest hsp h40 =>
+    rw [lexAux.eq_def] at h
+    simp only [if_neg hsp, if_neg h40, if_true] at h
+    cases h
+  | case6 acc rest h10 hsp h40 =>
+    rw [lexAux.eq_def] at h
+    simp only [if_neg hsp, if_neg h40, if_true, if_neg h10, if_true] at h
+    obtain ⟨-, rfl⟩ := h
+    simp only [List.length_cons]
+    omega
+  | case7 depth acc rest hd hd1 hsp h40 ih =>
+    rw [lexAux.eq_def] at h
+    simp only [if_neg hsp, if_neg h40, if_true, if_neg hd, if_neg hd1] at h
+    have := ih h
+    simp only [List.length_cons]
+    omega
+  | case8 depth acc rest msg rest1 hstr hsp h40 h34 =>
+    rw [lexAux.eq_def] at h
+    simp only [if_neg hsp, if_neg h40, if_neg h34, if_true] at h
+    split at h
+    · cases h
+    · rename_i s' rest1' heq
+      rw [heq] at hstr
+      cases hstr
+  | case9 acc rest s rest1 hstr hsp h40 h34 =>
+    rw [lexAux.eq_def] at h
+    simp only [if_neg hsp, if_neg h40, if_neg h34, if_true] at h
+    split at h
+    · cases h
+    · rename_i s' rest1' heq
+      have hout : out = rest1' := by
+        have := h
+        simp only [Sum.inr.injEq, Prod.mk.injEq] at this
+        exact this.2.symm
+      rw [hout]
+      have := readString_length s' rest1' rest heq
+      simp only [List.length_cons]
+      omega
+  | case10 depth acc rest s rest1 hstr hd hsp h40 h34 ih =>
+    rw [lexAux.eq_def] at h
+    simp only [if_neg hsp, if_neg h40, if_neg h34, if_true] at h
+    split at h
+    · cases h
+    · rename_i s' rest1' heq
+      rw [hstr] at heq
+      simp only [Sum.inr.injEq, Prod.mk.injEq] at heq
+      obtain ⟨rfl, rfl⟩ := heq
+      simp only [if_neg hd] at h
+      have := ih h
+      have := readString_length s rest1 rest hstr
+      simp only [List.length_cons]
+      omega
+  | case11 acc c rest hsp h40 h41 h34 s rest1 hsym =>
+    rw [lexAux.eq_def] at h
+    simp only [if_neg hsp, if_neg h40, if_neg h41, if_neg h34, if_true] at h
+    rw [hsym] at h
+    obtain ⟨-, rfl⟩ := h
+    have := readSymbol_length s rest1 rest [c] hsym
+    simp only [List.length_cons]
+    omega
+  | case12 depth acc c rest hsp h40 h41 h34 s rest1 hsym hd ih =>
+    rw [lexAux.eq_def] at h
+    simp only [if_neg hsp, if_neg h40, if_neg h41, if_neg h34, if_neg hd] at h
+    rw [hsym] at h
+    have := ih h
+    have := readSymbol_length s rest1 rest [c] hsym
+    simp only [List.length_cons]
+    omega
+
 /-- Original `lex_def`: lex (at most) one s-expression from the input. -/
 @[hol "cakeml/basis/pure/mlsexpScript.sml" "lex_def"]
 def lex (input : List HolChar) : Result MlString (List Token) :=

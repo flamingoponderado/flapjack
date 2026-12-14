@@ -11171,7 +11171,7 @@ run_probe mlsexp_typed_probeScript.sml mlsexp_typed_probe.out \
   sexp_typed token_typed read_string_aux_def_typed read_string_def_typed \
   read_string_aux_length_typed read_string_length_typed read_symbol_def_typed read_symbol_length_typed \
   lex_aux_def_typed lex_def_typed parse_aux_def_typed parse_def_typed \
-  fromString_def_typed parse_space_typed \
+  fromString_def_typed parse_space_typed lex_aux_length_typed \
   "$cake_dir/basis/pure/mlsexpScript.sml" "$cake_dir/basis/pure"
 
 run_probe mlprettyprinter_typed_probeScript.sml mlprettyprinter_typed_probe.out \
