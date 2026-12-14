@@ -284,7 +284,7 @@ def main():
         arrows = len(split_top(typ, '→')) - 1
         prop_binders = [(n, t) for n, t, _ in binders if looks_prop(t)]
 
-        segments = split_top(cap, '⇒')
+        segments = split_top(re.sub(r'#"(?:[^"\\]|\\.)*"', 'C', cap), '⇒')
         hol_prem = '⇒'.join(segments[:-1]) if len(segments) > 1 else ''
         hol_conj = len(top_level_positions(hol_prem, '∧'))
         lean_parts = [t for _, t in prop_binders]
