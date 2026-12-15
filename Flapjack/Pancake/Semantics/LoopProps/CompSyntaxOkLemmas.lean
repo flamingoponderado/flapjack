@@ -138,7 +138,8 @@ theorem comp_syn_impl_cut_sets_subspt :
 
 /-- Unioning the empty set on the right is the identity, for any tree. -/
 private theorem sptUnion_ln_right (t : NumSet) : sptUnion t .ln = t := by
-  cases t <;> simp [sptUnion]
+  cases t
+  all_goals simp [sptUnion]
 
 /-- Inserting one key is a union with the singleton set on the right. -/
 private theorem sptInsert_union_right (key : Nat) (live : NumSet) :

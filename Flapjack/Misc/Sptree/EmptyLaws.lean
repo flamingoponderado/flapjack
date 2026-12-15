@@ -23,7 +23,8 @@ theorem sptInter_ln {α β γ : Type} (t : Spt α) :
     (sptIsEmpty (sptInter t (.ln : Spt β)) = true) ∧
       (sptIsEmpty (sptInter (.ln : Spt γ) t) = true) := by
   constructor
-  · cases t <;> simp [sptInter, sptIsEmpty]
+  · cases t
+    all_goals simp [sptInter, sptIsEmpty]
   · simp [sptInter, sptIsEmpty]
 
 /-- Exact HOL `union_LN` (`sptreeScript.sml:229-235`): the empty tree is the
@@ -32,7 +33,8 @@ theorem sptInter_ln {α β γ : Type} (t : Spt α) :
 theorem sptUnion_ln {α : Type} (t : Spt α) :
     sptUnion t (.ln : Spt α) = t ∧ sptUnion (.ln : Spt α) t = t := by
   constructor
-  · cases t <;> simp [sptUnion]
+  · cases t
+    all_goals simp [sptUnion]
   · simp [sptUnion]
 
 /-- Exact HOL `subspt_refl` (`sptreeScript.sml:257-261`). -/

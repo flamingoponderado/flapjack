@@ -167,7 +167,8 @@ theorem stampSetLit {σ : Type} (s : State σ) (env : SemEnv Value) (lit : Lit) 
 theorem stampSetVar {σ : Type} (s : State σ) (env : SemEnv Value) (name : Ident ModN VarN) :
     StampExpsAt s env [.var name] := by
   intro s1 res hrun
-  cases found : nsLookup env.v name <;> simp only [evaluate, found, typeError] at hrun ⊢
+  cases found : nsLookup env.v name
+  all_goals simp only [evaluate, found, typeError] at hrun ⊢
   · obtain ⟨rfl, rfl⟩ := hrun
     exact ⟨fun _ k => rfl, fun _ k => rfl⟩
   · obtain ⟨rfl, rfl⟩ := hrun

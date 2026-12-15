@@ -16,24 +16,32 @@ namespace Flapjack
     collapse, so the smart constructor rebuilds the original node. -/
 private theorem mkBN_eq_bn_of_wf {α : Type} {l r : Spt α}
     (valid : sptWf (.bn l r) = true) : sptMkBN l r = .bn l r := by
-  cases l <;> cases r <;> simp_all [sptMkBN, sptWf, sptIsEmpty]
+  cases l
+  all_goals cases r
+  all_goals simp_all [sptMkBN, sptWf, sptIsEmpty]
 
 /-- Flapjack infrastructure: under well-formedness a value-bearing branch node
     does not collapse either. -/
 private theorem mkBS_eq_bs_of_wf {α : Type} {l : Spt α} {v : α} {r : Spt α}
     (valid : sptWf (.bs l v r) = true) : sptMkBS l v r = .bs l v r := by
-  cases l <;> cases r <;> simp_all [sptMkBS, sptWf, sptIsEmpty]
+  cases l
+  all_goals cases r
+  all_goals simp_all [sptMkBS, sptWf, sptIsEmpty]
 
 /-- Flapjack infrastructure: well-formedness of a branch node gives both
     children's well-formedness. -/
 private theorem wf_bn_parts {α : Type} {l r : Spt α}
     (valid : sptWf (.bn l r) = true) : sptWf l = true ∧ sptWf r = true := by
-  cases l <;> cases r <;> simp_all [sptWf, sptIsEmpty]
+  cases l
+  all_goals cases r
+  all_goals simp_all [sptWf, sptIsEmpty]
 
 /-- Flapjack infrastructure: the same for a value-bearing branch node. -/
 private theorem wf_bs_parts {α : Type} {l : Spt α} {v : α} {r : Spt α}
     (valid : sptWf (.bs l v r) = true) : sptWf l = true ∧ sptWf r = true := by
-  cases l <;> cases r <;> simp_all [sptWf, sptIsEmpty]
+  cases l
+  all_goals cases r
+  all_goals simp_all [sptWf, sptIsEmpty]
 
 /-- Exact HOL `domain_mk_wf` (`sptreeScript.sml:1313-1315`, `[simp]`):
     canonicalising a tree leaves its domain unchanged. -/

@@ -160,10 +160,13 @@ theorem storeValueRel_comp {A B C : Type} (R1 : A → B → Prop) (R2 : C → A 
     storeValueRel (relComp R1 R2) = relComp (storeValueRel R1) (storeValueRel R2) := by
   funext x y
   simp only [relComp]
-  cases x <;> cases y <;> simp [storeValueRel]
+  cases x
+  all_goals cases y
+  all_goals simp [storeValueRel]
   all_goals first
     | (intro z
-       cases z <;> simp [storeValueRel])
+       cases z
+       all_goals simp [storeValueRel])
     | skip
   case refv.refv a b =>
     constructor

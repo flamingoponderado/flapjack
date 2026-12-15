@@ -131,7 +131,9 @@ theorem card_heapAddresses {α β : Type} (xs : List (HeapElement α β)) (n : N
   | nil => exact Set.ncard_empty ℕ
   | cons head tail ih =>
     let rest : Set Nat := heapAddresses (n + elLength head) tail
-    have positive : 0 < elLength head := by cases head <;> simp [elLength]
+    have positive : 0 < elLength head := by
+      cases head
+      all_goals simp [elLength]
     have notMem : n ∉ rest := by
       intro member
       have base := heapAddresses_base_le tail (n + elLength head) n member

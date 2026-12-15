@@ -69,7 +69,9 @@ def mergeTup : ValApprox × ValApprox → ValApprox
   | (.int x, .int y) => if x == y then .int x else .other
   | (_, _) => .other
 termination_by p => sizeOf p.1 + sizeOf p.2
-decreasing_by all_goals simp_wf <;> omega
+decreasing_by
+  all_goals simp_wf
+  all_goals omega
 
 /-- Pairwise merge of `ZIP`-style pairs, the rendering of
 `MAP merge_tup (ZIP (xs, ys))`; it truncates at the shorter list. -/
@@ -77,7 +79,9 @@ def mergeTupZip : List ValApprox → List ValApprox → List ValApprox
   | x :: xs, y :: ys => mergeTup (x, y) :: mergeTupZip xs ys
   | _, _ => []
 termination_by xs ys => sizeOf xs + sizeOf ys
-decreasing_by all_goals simp_wf <;> omega
+decreasing_by
+  all_goals simp_wf
+  all_goals omega
 end
 
 /-- Original `merge_alt`: merging a pair is the same as merging the two
@@ -109,14 +113,18 @@ theorem mergeAlt (x y : ValApprox) : mergeHOL x y = mergeTup (x, y) := by
   · intro x y h
     simp only [mergeHOL, mergeTup, if_neg h]
   · intro x x_1 h1 h2 h3 h4 h5 h6
-    cases x <;> cases x_1 <;> simp [mergeHOL, mergeTup]
+    cases x
+    all_goals cases x_1
+    all_goals simp [mergeHOL, mergeTup]
     exfalso
     exact h3 _ _ _ _ rfl rfl
   · intro x xs y ys ih1 ih2
     simp only [mergeListHOL, mergeTupZip]
     rw [ih1, ih2]
   · intro x x_1 h
-    cases x <;> cases x_1 <;> simp [mergeListHOL, mergeTupZip]
+    cases x
+    all_goals cases x_1
+    all_goals simp [mergeListHOL, mergeTupZip]
     exfalso
     exact h _ _ _ _ rfl rfl
 

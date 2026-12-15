@@ -25,7 +25,9 @@ instance : Nonempty Token := ⟨.newlineT⟩
 
 /-- Every grammar key's `Gexprs` membership, read off the ported
     `NTS_in_PEG_exprs` conjunction table. -/
-macro "ntsMem" : tactic => `(tactic| (have hnts := NTS_in_PEG_exprs; tauto))
+macro "ntsMem" : tactic => `(tactic| (
+  have hnts := NTS_in_PEG_exprs
+  tauto))
 
 /-- Original `nTyOplist_input_monotone` (`pegCompleteScript.sml:1105`): a
     repetition of `nTyOp` parses whose tail stops at `stoppers nDType` still

@@ -55,7 +55,8 @@ private theorem checkFreevarsMoreAppendType (t : SemanticT) (bound : Nat)
     · simpa [checkFreevars] using List.mem_append.mpr (Or.inl member)
   | varDb n =>
     have bound' : n < bound := by simpa [checkFreevars] using checked
-    constructor <;> simpa [checkFreevars] using bound'
+    constructor
+    all_goals simpa [checkFreevars] using bound'
   | app ts id =>
     have all : checkFreevarsList bound fvs1 ts = true := by
       simpa [checkFreevars] using checked

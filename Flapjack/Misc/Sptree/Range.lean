@@ -97,8 +97,12 @@ theorem sptEq {α : Type} (t1 t2 : Spt α) :
     t1 = t2 ↔ sptEqShape t1 t2 = true ∧
       (∀ k v, sptLookup k t1 = some v → sptLookup k t2 = some v) := by
   induction t1 generalizing t2 with
-  | ln => cases t2 <;> simp [sptEqShape, sptLookup]
-  | ls v => cases t2 <;> simp [sptEqShape, sptLookup, eq_comm]
+  | ln =>
+    cases t2
+    all_goals simp [sptEqShape, sptLookup]
+  | ls v =>
+    cases t2
+    all_goals simp [sptEqShape, sptLookup, eq_comm]
   | bn l r ihl ihr =>
       cases t2 with
       | ln => simp [sptEqShape, sptLookup]

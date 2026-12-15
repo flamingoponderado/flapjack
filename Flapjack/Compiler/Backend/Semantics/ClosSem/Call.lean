@@ -179,7 +179,8 @@ count. Flapjack-only helper for `destClosure_fullSplit`. -/
 private theorem checkLoc_none_req (maxApp : Nat) (location : Option Nat)
     (parameters arguments supplied : Nat) :
     checkLoc maxApp none location parameters arguments supplied = decide (arguments ≤ maxApp) := by
-  cases location <;> rfl
+  cases location
+  all_goals rfl
 
 /-- Original `dest_closure_full_split'` (`closPropsScript.sml:1428`): a full
 application splits the argument list into the consumed arguments (returned as the

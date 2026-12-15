@@ -154,7 +154,9 @@ theorem codeExtension_simpleStateRel {C F : Type} :
       induction s.globals with
       | nil => exact .nil
       | cons a rest ih =>
-        exact .cons (by cases a <;> simp [optionRel]) ih
+        exact .cons (by
+          cases a
+          all_goals simp [optionRel]) ih
   · intro ffi s t rel
     refine ⟨?_, rel.2.1, rel.2.2⟩
     rw [rel.1]
@@ -175,7 +177,9 @@ theorem codeExtension_simpleStateRel {C F : Type} :
       induction values with
       | nil => rfl
       | @cons x y xs ys head tail ih =>
-        cases x <;> cases y <;> simp_all [optionRel]
+        cases x
+        all_goals cases y
+        all_goals simp_all [optionRel]
     subst ys
     refine ⟨?_, rel.2.1, rel.2.2⟩
     rw [rel.1]
@@ -193,7 +197,10 @@ theorem doApp_codeExtension_err {C F : Type} (op : ClosLang.Op) (xs : List Value
     ⟨rel, forallEqRefl xs⟩
   rw [run] at sim
   obtain ⟨err', result, related⟩ := sim
-  have same : err = err' := by cases err <;> cases err' <;> simp_all [excRel]
+  have same : err = err' := by
+    cases err
+    all_goals cases err'
+    all_goals simp_all [excRel]
   simpa [← same] using result
 
 /-- Original `do_app_SUBMAP_Rval`: a successful primitive result is unchanged

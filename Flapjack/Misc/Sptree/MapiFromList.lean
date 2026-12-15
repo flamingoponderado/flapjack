@@ -23,6 +23,7 @@ theorem sptMapiFromList {α β : Type} (f : Nat → α → β) (ls : List α) :
   rw [sptEqThm _ _ ⟨sptWfMapi f (sptFromList ls), sptWfFromList (ls.mapIdx f)⟩]
   intro key
   rw [sptLookupMapi, sptLookupFromList, sptLookupFromList]
-  split <;> simp_all [List.getElem_mapIdx]
+  split
+  all_goals simp_all [List.getElem_mapIdx]
 
 end Flapjack

@@ -235,10 +235,10 @@ theorem ffiIntroDexn {σ : Type} (s : State σ) (env : SemEnv Value)
 theorem ffiIntroDtype {σ : Type} (s : State σ) (env : SemEnv Value)
     (loc : Flapjack.Misc.Location.Locs) (types : TypeDef) : FfiDecsAt s env [.dtype loc types] := by
   intro s' r hrun _ _ τ nffi
-  cases check : types.all checkDupCtors <;>
-    simp [evaluateDecs, check, typeError] at hrun <;>
-    obtain ⟨rfl, rfl⟩ := hrun <;>
-    simp [evaluateDecs, check, typeError, stateWithFfi]
+  cases check : types.all checkDupCtors
+  all_goals simp [evaluateDecs, check, typeError] at hrun
+  all_goals obtain ⟨rfl, rfl⟩ := hrun
+  all_goals simp [evaluateDecs, check, typeError, stateWithFfi]
 
 /-- The recursive-declaration induction case. -/
 theorem ffiIntroDletrec {σ : Type} (s : State σ) (env : SemEnv Value)
@@ -246,10 +246,10 @@ theorem ffiIntroDletrec {σ : Type} (s : State σ) (env : SemEnv Value)
     FfiDecsAt s env [.dletrec loc funs] := by
   intro s' r hrun _ _ τ nffi
   cases check : (decide (funs.map fun (name, _, _) => name).Nodup &&
-      funs.all (fun (_, _, expr) => everyExp (oneConCheck env.c) expr)) <;>
-    simp [evaluateDecs, check, typeError] at hrun <;>
-    obtain ⟨rfl, rfl⟩ := hrun <;>
-    simp [evaluateDecs, check, typeError, stateWithFfi]
+      funs.all (fun (_, _, expr) => everyExp (oneConCheck env.c) expr))
+  all_goals simp [evaluateDecs, check, typeError] at hrun
+  all_goals obtain ⟨rfl, rfl⟩ := hrun
+  all_goals simp [evaluateDecs, check, typeError, stateWithFfi]
 
 /-- The environment-declaration induction case. -/
 theorem ffiIntroDenv {σ : Type} (s : State σ) (env : SemEnv Value) (name : VarN) :

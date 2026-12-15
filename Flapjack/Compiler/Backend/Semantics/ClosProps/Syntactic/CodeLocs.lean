@@ -42,7 +42,10 @@ decreasing_by
   all_goals try simp only [List.map_attach_eq_pmap, List.pmap_eq_map]
   all_goals simp_wf
   all_goals try omega
-  all_goals try (cases y <;> simp_wf <;> omega)
+  all_goals try
+    cases y
+    all_goals simp_wf
+    all_goals omega
   all_goals have bound := sizeOf_map_snd_le functions
   all_goals omega
 
@@ -72,7 +75,10 @@ decreasing_by
   all_goals try simp only [List.map_attach_eq_pmap, List.pmap_eq_map]
   all_goals simp_wf
   all_goals try omega
-  all_goals try (cases y <;> simp_wf <;> omega)
+  all_goals try
+    cases y
+    all_goals simp_wf
+    all_goals omega
   all_goals have bound := sizeOf_map_snd_le functions
   all_goals omega
 

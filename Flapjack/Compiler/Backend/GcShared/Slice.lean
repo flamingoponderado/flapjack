@@ -39,7 +39,9 @@ theorem heapSplit_appendIf {α β : Type} (h1 : List (HeapElement α β)) (n : N
       · subst hzero
         have hpos : 0 < heapLength (head :: tail) := by
           rw [hexp]
-          have : 0 < elLength head := by cases head <;> simp [elLength]
+          have : 0 < elLength head := by
+            cases head
+            all_goals simp [elLength]
           omega
         simp only [heapSplit]
         rw [if_pos hpos]

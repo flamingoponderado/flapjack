@@ -1101,8 +1101,11 @@ theorem sptLookup_sptMkBN_key {α : Type} (i : Nat) (t1 t2 : Spt α) :
     sptLookup i (sptMkBN t1 t2) =
       if i = 0 then none
       else sptLookup ((i - 1) / 2) (if i % 2 = 0 then t1 else t2) := by
-  cases t1 <;> cases t2 <;> by_cases h0 : i = 0 <;> by_cases he : i % 2 = 0 <;>
-    simp [sptMkBN, sptLookup, h0, he]
+  cases t1
+  all_goals cases t2
+  all_goals by_cases h0 : i = 0
+  all_goals by_cases he : i % 2 = 0
+  all_goals simp [sptMkBN, sptLookup, h0, he]
 
 /-- Exact heterogeneous HOL intersection lookup, preserving the left payload
 only when both trees contain the key. No well-formedness premise is needed. -/
@@ -1671,10 +1674,13 @@ union is symmetric over `num_set` (`unit spt`), because every payload is `()`. -
 @[hol "hol4/src/finite_maps/sptreeScript.sml" "union_num_set_sym"]
 theorem sptUnion_unit_sym (t1 t2 : Spt Unit) : sptUnion t1 t2 = sptUnion t2 t1 := by
   induction t1 generalizing t2 with
-  | ln => cases t2 <;> simp [sptUnion]
+  | ln =>
+    cases t2
+    all_goals simp [sptUnion]
   | ls v =>
       cases v
-      cases t2 <;> simp [sptUnion]
+      cases t2
+      all_goals simp [sptUnion]
   | bn l r ihl ihr =>
       cases t2 with
       | ln => simp [sptUnion]

@@ -1215,7 +1215,8 @@ theorem length_addrMap {α : Type} (f : Nat → Nat) (xs : List (HeapAddress α)
   induction xs with
   | nil => rfl
   | cons head tail ih =>
-      cases head <;> simp [addrMap, ih]
+      cases head
+      all_goals simp [addrMap, ih]
 
 /-- HOL `ptr_Real_lemma` ([local]): an in-generation pointer is translated to the shifted
 address and the real value. -/

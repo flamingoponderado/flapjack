@@ -27,7 +27,8 @@ def composeFun (f : β → γ) (map : HolFiniteMapExact α β) : HolFiniteMapExa
     intro key hlookup
     apply hkeys key
     unfold composeFunRaw at hlookup
-    cases h : map.lookup key <;> simp [h] at hlookup ⊢
+    cases h : map.lookup key
+    all_goals simp [h] at hlookup ⊢
 
 /-- The canonical `o_f` agrees with the independent raw composition. -/
 theorem holFmapAsFiniteSupportResultWitness_composeFun {α β γ : Type} (f : β → γ)

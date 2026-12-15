@@ -118,7 +118,8 @@ theorem mkNd_inj {α β : Type} {n1 n2 : Sum β Nat}
 theorem success_ne_cond_failure {α γ ε : Type} (i : List α) (r : γ) (opt : Option (Locs × ε))
     (P : Bool) (fl1 : Locs) (fe1 : ε) (fl2 : Locs) (fe2 : ε) :
     PegResult.success i r opt ≠ if P then .failure fl1 fe1 else .failure fl2 fe2 := by
-  cases P <;> simp
+  cases P
+  all_goals simp
 
 /-- Original `peg_TF` (`pegSoundScript.sml:33`): a successful parse excludes
     every failing parse of the same expression and input. -/
@@ -190,7 +191,8 @@ theorem map_tok_inj (x y : List Token) :
   induction x with
   | nil =>
     intro y
-    cases y <;> simp
+    cases y
+    all_goals simp
   | cons a x ih =>
     intro y
     cases y with
@@ -246,7 +248,8 @@ theorem peg_eval_choicel_SING {α β δ ε : Type} (G : Peg α β (List δ) ε)
 theorem tokSymP_head {P : Flapjack.Basis.Pure.MlString.MlString → Bool} {t : Token} :
     ((destSymbolT t).bind (fun s => if P s = true then some () else none) = some ()) ↔
       ∃ s, t = Token.symbolT s ∧ P s = true := by
-  cases t <;> simp [destSymbolT]
+  cases t
+  all_goals simp [destSymbolT]
 
 /-- Original `peg_eval_tokSymP[simp]` (`pegSoundScript.sml:120`): a `tokSymP`
     match succeeds exactly on a `SymbolT s` head satisfying `P`.  HOL's

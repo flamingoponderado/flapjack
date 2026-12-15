@@ -32,13 +32,17 @@ def sptMapi {α β : Type} (f : Nat → α → β) (tree : Spt α) : Spt β :=
 `LN`, so it preserves the summed stored-value count. -/
 private theorem sptSize_mkBN {α : Type} (l r : Spt α) :
     sptSize (sptMkBN l r) = sptSize l + sptSize r := by
-  cases l <;> cases r <;> simp [sptMkBN]
+  cases l
+  all_goals cases r
+  all_goals simp [sptMkBN]
 
 /-- Flapjack infrastructure: `mk_BS` collapses only when both children are
 `LN`, so it preserves the summed count plus the root value. -/
 private theorem sptSize_mkBS {α : Type} (l : Spt α) (v : α) (r : Spt α) :
     sptSize (sptMkBS l v r) = sptSize l + sptSize r + 1 := by
-  cases l <;> cases r <;> simp [sptMkBS]
+  cases l
+  all_goals cases r
+  all_goals simp [sptMkBS]
 
 /-- Flapjack infrastructure: the indexed traversal preserves the stored-value
 count at every starting index. -/

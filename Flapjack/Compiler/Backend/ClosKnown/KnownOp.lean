@@ -66,16 +66,22 @@ theorem knownOp_pmatch (op : ClosLang.Op) (args : List ValApprox)
     | global n =>
       cases args with
       | nil =>
-        cases h : sptLookup n globals <;> simp [knownOpHOL, h]
+        cases h : sptLookup n globals
+        all_goals simp [knownOpHOL, h]
       | cons a as => simp [knownOpHOL]
     | setGlobal n =>
       cases args with
       | nil => simp [knownOpHOL]
       | cons a as =>
-        cases h : sptLookup n globals <;> simp [knownOpHOL, h]
+        cases h : sptLookup n globals
+        all_goals simp [knownOpHOL, h]
     | _ => simp [knownOpHOL]
-  | blockOp b => cases b <;> simp [knownOpHOL]
-  | intOp i => cases i <;> simp [knownOpHOL]
+  | blockOp b =>
+    cases b
+    all_goals simp [knownOpHOL]
+  | intOp i =>
+    cases i
+    all_goals simp [knownOpHOL]
   | memOp m =>
     cases m with
     | el =>

@@ -761,7 +761,9 @@ theorem typeV_weakening :
     exact .float64Lit tvs' ctors' store' w
   case refine_7 =>
     intro tvs ctors store vs ps sp args types id free arity values lookup ih tvs' ctI stI hd hwc hws
-    have hle : tvs ≤ tvs' := by rcases hd with h | h <;> omega
+    have hle : tvs ≤ tvs' := by
+      rcases hd with h | h
+      all_goals omega
     have free' : args.all (checkFreevars tvs' []) = true := by
       rw [List.all_eq_true] at free ⊢
       intro ty ht
@@ -774,7 +776,9 @@ theorem typeV_weakening :
     exact .tuple tvs' ctors' store' vs types (ih tvs' ctors' store' hdisj hweakCT hweakS)
   case refine_9 =>
     intro tvs ct st env tenv le nm bd t1 t2 ok lok z cons vals free bt ih tvs' ctI stI hd hwc hws
-    have hle : tvs ≤ tvs' := by rcases hd with h | h <;> omega
+    have hle : tvs ≤ tvs' := by
+      rcases hd with h | h
+      all_goals omega
     have cons' := typeTenvCtor_weakening ct tenv.c env.c ctI hwc cons
     have vals' := ih ctI stI hwc hws
     have free' : checkFreevars tvs' [] t1 = true := checkFreevarsAdd tvs [] t1 free tvs' hle
@@ -788,7 +792,9 @@ theorem typeV_weakening :
     exact .closure tvs' ctI stI env tenv le nm bd t1 t2 ok lok z cons' vals' free' bt'
   case refine_10 =>
     intro tvs ct st ev funs nm ty tv le bs ok lok z cons vals tp lk nd m ih tvs' ctI stI hd hwc hws
-    have hle : tvs ≤ tvs' := by rcases hd with h | h <;> omega
+    have hle : tvs ≤ tvs' := by
+      rcases hd with h | h
+      all_goals omega
     have cons' := typeTenvCtor_weakening ct tv.c ev.c ctI hwc cons
     have vals' := ih ctI stI hwc hws
     have envWeak : weakTenvE (bindVarList 0 bs (bindTvar tvs' le))

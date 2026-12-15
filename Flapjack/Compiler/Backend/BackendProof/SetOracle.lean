@@ -29,7 +29,8 @@ theorem setOracle_simp {width : Nat} [NeZero width] {state projection : Type}
         (mcInitOk asmConf c : MachineConfig width state projection → Prop) ∧
       (setOracle c oracle).stackConf = c.stackConf := by
   refine ⟨?_, ?_, ?_⟩
-  · constructor <;> exact id
+  · constructor
+    all_goals exact id
   · rfl
   · rfl
 

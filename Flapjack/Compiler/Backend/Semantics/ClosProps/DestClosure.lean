@@ -930,7 +930,9 @@ theorem destClosure_full_length (maxApp : Nat) (l : Option Nat) (v : Value) (vs 
     (cloToPartialArgs v).length < cloToNumParams v ∧
       vs.length + (cloToPartialArgs v).length = cloToNumParams v + rest.length ∧
       args.length = cloToNumParams v + (cloToEnv v).length := by
-  cases v <;> simp only [destClosure] at run <;> try contradiction
+  cases v
+  all_goals simp only [destClosure] at run
+  all_goals try contradiction
   case closure location supplied captured arity expression =>
     split at run
     · rename_i valid

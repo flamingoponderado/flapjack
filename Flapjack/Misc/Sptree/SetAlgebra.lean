@@ -30,8 +30,10 @@ theorem sptInterAssoc {α β γ : Type} (t1 : Spt α) (t2 : Spt β) (t3 : Spt γ
   rw [sptEqThm _ _
     ⟨sptWfInter t1 (sptInter t2 t3), sptWfInter (sptInter t1 t2) t3⟩]
   intro x
-  cases h1 : sptLookup x t1 <;> cases h2 : sptLookup x t2 <;>
-    cases h3 : sptLookup x t3 <;> simp_all [sptLookup_sptInterCases]
+  cases h1 : sptLookup x t1
+  all_goals cases h2 : sptLookup x t2
+  all_goals cases h3 : sptLookup x t3
+  all_goals simp_all [sptLookup_sptInterCases]
 
 /-- Exact HOL `domain_eq` (`sptreeScript.sml:1793-1804`): two domains are equal
     exactly when the same keys are absent from both trees. HOL rewrites with
@@ -44,8 +46,9 @@ theorem sptDomainEq {α β : Type} (t1 : Spt α) (t2 : Spt β) :
   have perkey : ∀ k, (sptDomain t1 k = sptDomain t2 k) ↔
       ((sptLookup k t1 = none) ↔ (sptLookup k t2 = none)) := by
     intro k
-    cases h1 : sptLookup k t1 <;> cases h2 : sptLookup k t2 <;>
-      simp [sptDomain, h1, h2]
+    cases h1 : sptLookup k t1
+    all_goals cases h2 : sptLookup k t2
+    all_goals simp [sptDomain, h1, h2]
   rw [funext_iff]
   exact ⟨fun h k => (perkey k).mp (h k), fun h k => (perkey k).mpr (h k)⟩
 
@@ -65,7 +68,8 @@ theorem sptUnionDisjointSym {α : Type} (t1 t2 : Spt α)
   rw [sptLookup_sptUnion, sptLookup_sptUnion]
   cases h1 : sptLookup k t1 with
   | none =>
-      cases h2 : sptLookup k t2 <;> simp
+      cases h2 : sptLookup k t2
+      all_goals simp
   | some v =>
       have inside : sptDomain t1 k := by simp [sptDomain, h1]
       have outside : ¬ sptDomain t2 k := by

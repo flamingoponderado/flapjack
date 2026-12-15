@@ -104,12 +104,16 @@ theorem sptSize_sptDelete {α : Type} (n : Nat) (t : Spt α) :
     collapse, so the smart constructor rebuilds the original node. -/
 private theorem mkBN_eq_bn_of_wf {α : Type} {l r : Spt α}
     (valid : sptWf (.bn l r) = true) : sptMkBN l r = .bn l r := by
-  cases l <;> cases r <;> simp_all [sptMkBN, sptWf, sptIsEmpty]
+  cases l
+  all_goals cases r
+  all_goals simp_all [sptMkBN, sptWf, sptIsEmpty]
 
 /-- Flapjack infrastructure: under well-formedness a value-bearing branch node
     does not collapse either. -/
 private theorem mkBS_eq_bs_of_wf {α : Type} {l : Spt α} {v : α} {r : Spt α}
     (valid : sptWf (.bs l v r) = true) : sptMkBS l v r = .bs l v r := by
-  cases l <;> cases r <;> simp_all [sptMkBS, sptWf, sptIsEmpty]
+  cases l
+  all_goals cases r
+  all_goals simp_all [sptMkBS, sptWf, sptIsEmpty]
 
 end Flapjack

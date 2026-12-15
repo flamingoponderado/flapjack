@@ -232,7 +232,9 @@ theorem not_heapAddresses_of_lt {α β : Type} (xs : List (HeapElement α β)) (
     simp only [heapAddresses]
     rintro (rfl | hmem)
     · omega
-    · have pos : 0 < elLength head := by cases head <;> simp [elLength]
+    · have pos : 0 < elLength head := by
+        cases head
+        all_goals simp [elLength]
       exact ih (n + elLength head) (by omega) hmem
 
 end Flapjack.Compiler.Backend.GenGc

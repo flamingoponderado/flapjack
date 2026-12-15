@@ -220,7 +220,8 @@ theorem panGetByteWord8HOL_toNat {width : Nat} (addr : RiscV.Word width)
     (value : RiscV.Word width) (be : Bool) :
     (panGetByteWord8HOL addr value be).toNat = (panGetByteHOL addr value be).toNat := by
   simp only [panGetByteWord8HOL, panGetByteHOL, BitVec.toNat_ofNat]
-  split <;> simp
+  split
+  all_goals simp
 
 /-- HOL `read_write_bytearray_lemma` (`panPropsScript.sml:1119`) over the exact
     `word8` carriers: reading `n` bytes through `mem_load_byte` and writing them
@@ -245,7 +246,8 @@ theorem readWriteBytearrayLemmaWord8 {width : Nat} [NeZero width]
     panWriteBytearrayWord8HOL addr bytes m addrs be = m := by
   obtain ⟨hgood, hread⟩ := h
   have hwidth : 8 ≤ width := by
-    rcases (by simpa only [goodDimindex] using hgood) with h | h <;> omega
+    rcases (by simpa only [goodDimindex] using hgood) with h | h
+    all_goals omega
   induction n generalizing addr bytes with
   | zero =>
       simp only [readBytearrayGenericHOL] at hread

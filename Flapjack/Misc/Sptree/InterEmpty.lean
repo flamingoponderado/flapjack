@@ -26,13 +26,16 @@ theorem interUnionEmpty {α β : Type} (a : Spt α) (b : Spt α) (c : Spt β) :
         ¬(sptLookup k X ≠ none ∧ sptLookup k Y ≠ none) := by
     intro k X Y
     rw [sptLookup_sptInterCases]
-    cases sptLookup k X <;> cases sptLookup k Y <;> simp
+    cases sptLookup k X
+    all_goals cases sptLookup k Y
+    all_goals simp
   have hUnion : ∀ (k : Nat),
       sptLookup k (sptUnion a b) ≠ none ↔
         (sptLookup k a ≠ none ∨ sptLookup k b ≠ none) := by
     intro k
     rw [sptLookup_sptUnion]
-    cases sptLookup k a <;> simp
+    cases sptLookup k a
+    all_goals simp
   rw [sptWfDomainEmpty _ (sptWfInter (sptUnion a b) c),
     sptWfDomainEmpty _ (sptWfInter a c),
     sptWfDomainEmpty _ (sptWfInter b c)]
@@ -65,7 +68,9 @@ theorem interInsertEmpty {β : Type} (n : Nat) (t1 : Spt Unit) (t2 : Spt β) :
         ¬(sptLookup k (sptInsert n () t1) ≠ none ∧ sptLookup k t2 ≠ none) := by
     intro k
     rw [sptLookup_sptInterCases]
-    cases sptLookup k (sptInsert n () t1) <;> cases sptLookup k t2 <;> simp
+    cases sptLookup k (sptInsert n () t1)
+    all_goals cases sptLookup k t2
+    all_goals simp
   have hn : sptLookup n t2 = none := by
     have hk := (hInterN n).mp (hall n)
     rw [sptLookup_sptInsert_same] at hk
@@ -84,7 +89,8 @@ theorem interInsertEmpty {β : Type} (n : Nat) (t1 : Spt Unit) (t2 : Spt β) :
       by_cases hkn : k = n
       · rw [hkn]
         rw [hn]
-        cases sptLookup n t1 <;> simp
+        cases sptLookup n t1
+        all_goals simp
       · rw [sptLookup_sptInsert_ne n k () t1 hkn] at hk
         cases ha : sptLookup k t1 with
         | none => simp

@@ -102,7 +102,8 @@ def wordSemIsWordLoc {width : Nat} [NeZero width] : WordLocW width → Bool
 theorem wordSemIsWordLoc_exists {width : Nat} [NeZero width]
     (value : WordLocW width) :
     wordSemIsWordLoc value = true ↔ ∃ w, value = .word w := by
-  cases value <;> simp [wordSemIsWordLoc]
+  cases value
+  all_goals simp [wordSemIsWordLoc]
 
 /-- Exact HOL `word_cmp_def` (`wordSemScript.sml:56-68`).  On two `Word`s,
     each of HOL's eight clauses is the same comparison as the corresponding

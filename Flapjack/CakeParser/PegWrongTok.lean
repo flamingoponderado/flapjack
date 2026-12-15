@@ -117,35 +117,44 @@ theorem pegEval_tok_head {α β γ ε : Type} (G : Peg α β γ ε)
 
 theorem destAlphaT_eq (t : Token) (s : Flapjack.Basis.Pure.MlString.MlString) :
     destAlphaT t = some s ↔ t = .alphaT s := by
-  cases t <;> simp [destAlphaT]
+  cases t
+  all_goals simp [destAlphaT]
 
 theorem destAlphaT_none (t : Token) : destAlphaT t = none ↔ ∀ s, t ≠ .alphaT s := by
-  cases t <;> simp [destAlphaT]
+  cases t
+  all_goals simp [destAlphaT]
 
 theorem destSymbolT_eq (t : Token) (s : Flapjack.Basis.Pure.MlString.MlString) :
     destSymbolT t = some s ↔ t = .symbolT s := by
-  cases t <;> simp [destSymbolT]
+  cases t
+  all_goals simp [destSymbolT]
 
 theorem destSymbolT_none (t : Token) : destSymbolT t = none ↔ ∀ s, t ≠ .symbolT s := by
-  cases t <;> simp [destSymbolT]
+  cases t
+  all_goals simp [destSymbolT]
 
 theorem destLongidT_eq (t : Token) (p : Path × Flapjack.Basis.Pure.MlString.MlString) :
     destLongidT t = some p ↔ t = .longidT p.1 p.2 := by
-  cases t <;> simp [destLongidT, Prod.ext_iff]
+  cases t
+  all_goals simp [destLongidT, Prod.ext_iff]
 
 theorem destLongidT_none (t : Token) :
     destLongidT t = none ↔ ∀ s1 s2, t ≠ .longidT s1 s2 := by
-  cases t <;> simp [destLongidT]
+  cases t
+  all_goals simp [destLongidT]
 
 theorem isAlphaT_eq_true (t : Token) : isAlphaT t = true ↔ ∃ s, t = .alphaT s := by
-  cases t <;> simp [isAlphaT]
+  cases t
+  all_goals simp [isAlphaT]
 
 theorem isLongidT_eq_true (t : Token) : isLongidT t = true ↔ ∃ s1 s2, t = .longidT s1 s2 := by
-  cases t <;> simp [isLongidT]
+  cases t
+  all_goals simp [isLongidT]
 
 theorem isAlphaSym_eq_true (t : Token) :
     isAlphaSym t = true ↔ (∃ s, t = .alphaT s) ∨ ∃ s, t = .symbolT s := by
-  cases t <;> simp [isAlphaSym]
+  cases t
+  all_goals simp [isAlphaSym]
 
 theorem destAlphaT_bind_some (t : Token)
     (g : Flapjack.Basis.Pure.MlString.MlString → Option Unit) :
