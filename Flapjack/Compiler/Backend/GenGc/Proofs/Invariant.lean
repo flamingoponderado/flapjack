@@ -57,7 +57,7 @@ def gcInv {α β : Type} (conf : Config β) (state : GcState α β)
 /-- A well-formed input heap initializes the major collector invariant. This
 Flapjack result concerns the source-shaped invariant above. -/
 @[hol "cakeml/compiler/backend/gc/gen_gcScript.sml" "gc_inv_init"]
-theorem gcInv_init {α β : Type} (conf : Config β) (heap : List (HeapElement α β))
+theorem gcInv_init {α β : Type} (heap : List (HeapElement α β)) (conf : Config β)
     (roots : List (HeapAddress α)) (good : heapOk heap conf.limit) :
     gcInv conf { emptyGcState with heap := heap, n := conf.limit, ok := decide (heapLength heap = conf.limit) } heap roots := by
   have noForward := good.2.1
@@ -1688,7 +1688,7 @@ theorem genGc_invariant {α β : Type} (conf : Config β) (roots : List (HeapAdd
   classical
   let initial : GcState α β :=
     { emptyGcState with heap := heap, n := conf.limit, ok := decide (heapLength heap = conf.limit) }
-  have initialInv : gcInv conf initial heap roots := gcInv_init conf heap roots heapGood
+  have initialInv : gcInv conf initial heap roots := gcInv_init heap conf roots heapGood
   have valid : ∀ ptr u, .pointer ptr u ∈ roots →
       isSomeDataOrForward (heapLookup ptr initial.heap) ∧ reachableAddresses roots heap ptr := by
     intro ptr u member

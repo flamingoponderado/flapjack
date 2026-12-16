@@ -40,7 +40,7 @@ theorem buildConv_type_sound
     ∃ v, buildConv envC (some cn) vs.reverse = some v ∧
       TypeV tvs ctMap tenvS v (.app ts' tn) := by
   obtain ⟨stamp, henvLookup, hctorLookup⟩ :=
-    (typeEnvConv_thm ctMap envC tenvC hall cn tvs' ts tn tn).1 hlookup
+    (typeEnvConv_thm ctMap envC tenvC cn tvs' ts tn tn hall).1 hlookup
   obtain ⟨v, hbuild⟩ := doConCheck_buildConv envC (some cn) vs.reverse l hcheck
   have hvshape : v = .conv (some stamp) vs.reverse := by
     have hbuild' : buildConv envC (some cn) vs.reverse =

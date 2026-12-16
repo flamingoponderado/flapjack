@@ -42,8 +42,8 @@ def numTreeEnc' : List NumTree → AppList Nat
 
 /-- HOL `dec_ok_fix_res`: a bounded decoder is unchanged by `fix_res`. -/
 @[hol "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml" "dec_ok_fix_res"]
-theorem decOk_fixRes {α : Type} (dec : List Nat → α × List Nat) (hd : decOk dec)
-    (ns : List Nat) : fixRes ns (dec ns) = dec ns := by
+theorem decOk_fixRes {α : Type} (ns : List Nat) (dec : List Nat → α × List Nat)
+    (hd : decOk dec) : fixRes ns (dec ns) = dec ns := by
   have h : (dec ns).2.length ≤ ns.length := hd ns
   rw [fixRes]
   split
@@ -153,9 +153,9 @@ theorem numTreeEncDecOk : encDecOk numTreeEnc numTreeDec := by
         List.nil_append]
       rw [← Nat.succ_eq_add_one]
       rw [numTreeDec'.eq_4]
-      rw [decOk_fixRes (numTreeDec' ch.length) (decOk_numTreeDec' ch.length)]
+      rw [decOk_fixRes _ (numTreeDec' ch.length) (decOk_numTreeDec' ch.length)]
       rw [ihch (appendAux (numTreeEnc' tl) xs)]
-      rw [decOk_fixRes (numTreeDec' tl.length) (decOk_numTreeDec' tl.length)]
+      rw [decOk_fixRes _ (numTreeDec' tl.length) (decOk_numTreeDec' tl.length)]
       rw [ihtl xs]
   intro x xs
   rw [numTreeDec, numTreeEnc, appListAppend, ← appendAux_thm]
@@ -399,7 +399,7 @@ theorem pairDec'_pairEnc'_fst_snd {α β : Type} (g : NumTree → α) (f : α �
 /-- HOL `pair_enc'_thm`: the unconditional pair round trip. -/
 @[hol "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml" "pair_enc'_thm"]
 theorem pairDec'_pairEnc' {α β : Type} (g : NumTree → α) (f : α → NumTree)
-    (x : α × β) (g' : NumTree → β) (f' : β → NumTree)
+    (g' : NumTree → β) (f' : β → NumTree) (x : α × β)
     (h : (∀ y, g (f y) = y) ∧ ∀ y, g' (f' y) = y) :
     pairDec' g g' (pairEnc' f f' x) = x := by
   obtain ⟨ha, hb⟩ := h

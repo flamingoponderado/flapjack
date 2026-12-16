@@ -287,7 +287,7 @@ theorem holCompFfiSimps {σ : Type} {width : Nat} [NeZero width] [Nonempty σ]
 @[hol "cakeml/pancake/semantics/pan_itreePropsScript.sml" "comp_ffi_FUNPOW_Tau"
   (hol_choice_inhabitants := [σ])]
 theorem holCompFfi_funpow {σ : Type} {width : Nat} [NeZero width] [Nonempty σ]
-    (fs : HolFst σ) (t : HolPtree width) (n : Nat) :
+    (fs : HolFst σ) (n : Nat) (t : HolPtree width) :
     holCompFfi fs ((tau^[n]) t) = holCompFfi fs t := by
   induction n with
   | zero => rfl

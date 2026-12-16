@@ -139,8 +139,8 @@ decreasing_by all_goals decreasing_trivial
 @[hol "cakeml/compiler/backend/stack_to_labScript.sml" "flatten_pmatch"]
 theorem flatten_pmatch {Inst Cmp RegImm Binop Memop Addr MlString AsmInst Word : Type}
     (ops : FlattenOps Inst Cmp RegImm AsmInst) (zero : Word)
-    (t : Bool) (p : Prog Inst Cmp RegImm Binop Memop Addr MlString)
-    (n m : Nat) (conts breaks : List Nat) :
+    (p : Prog Inst Cmp RegImm Binop Memop Addr MlString)
+    (n m : Nat) (conts breaks : List Nat) (t : Bool) :
     flatten ops zero t p n m conts breaks = (match p with
       | .tick => ([.asm (.asmi ops.skip) [] 0], false, m)
       | .inst instruction => ([.asm (.asmi (ops.embedInst instruction)) [] 0], false, m)
