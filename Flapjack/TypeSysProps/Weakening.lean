@@ -48,10 +48,10 @@ def weakCT {α β : Type} (ctMapImpl : HolFiniteMapExact α β)
   (fmap_as_finite_support_parameters := [ctMap, ctMapImpl])]
 theorem weakCtMap_lookup {α β γ : Type} (ctMap : HolFiniteMapExact α (β × γ))
     (ctMapImpl : HolFiniteMapExact α (β × γ))
-    (tvs : β) (ts : γ) (stamp : α) (hweak : weakCT ctMapImpl ctMap)
-    (hlookup : ctMap.lookup stamp = some (tvs, ts)) :
+    (tvs : β) (ts : γ) (stamp : α)
+    (h : weakCT ctMapImpl ctMap ∧ ctMap.lookup stamp = some (tvs, ts)) :
     ctMapImpl.lookup stamp = some (tvs, ts) :=
-  hweak stamp (tvs, ts) hlookup
+  h.1 stamp (tvs, ts) h.2
 
 /-- Original `weakCT_refl` (`weakeningScript.sml:348`): every map weakens
     itself. -/
@@ -66,8 +66,8 @@ theorem weakCT_refl {α β : Type} (ctMap : HolFiniteMapExact α β) : weakCT ct
   (fmap_as_finite_support_parameters := [C1, C2, C3])]
 theorem weakCT_trans {α β : Type} {C1 : HolFiniteMapExact α β} {C2 : HolFiniteMapExact α β}
     {C3 : HolFiniteMapExact α β}
-    (h12 : weakCT C1 C2) (h23 : weakCT C2 C3) : weakCT C1 C3 :=
-  submap_trans h23 h12
+    (h : weakCT C1 C2 ∧ weakCT C2 C3) : weakCT C1 C3 :=
+  submap_trans h.2 h.1
 
 /-- Original `disjoint_env_weakCT` (`weakeningScript.sml:362`): unioning a
     disjoint map on the left keeps the right map's entries, so the right map is
@@ -105,8 +105,9 @@ def weak (tenvImpl tenvSpec : TypeEnv) : Prop :=
     sub-relations with `nsSub_nsAppend2`. -/
 @[hol "cakeml/semantics/proofs/weakeningScript.sml" "weak_tenv_extend_dec_tenv"]
 theorem weakTenv_extendDecTenv (tenv1 tenv2 tenv3 : TypeEnv)
-    (hok : tenvValOk tenv1.v) (hweak : weakTenv tenv2 tenv3) :
+    (h : tenvValOk tenv1.v ∧ weakTenv tenv2 tenv3) :
     weakTenv (extendDecTenv tenv1 tenv2) (extendDecTenv tenv1 tenv3) := by
+  obtain ⟨hok, hweak⟩ := h
   have hrefl := weakTenv_refl tenv1 hok
   refine ⟨?_, ?_⟩
   · exact nsSub_nsAppend2 tschemeInst2 tenv1.v tenv3.v tenv2.v ⟨hrefl.1, hweak.1⟩
@@ -119,10 +120,11 @@ theorem weakTenv_extendDecTenv (tenv1 tenv2 tenv3 : TypeEnv)
     shared, so its equality is immediate. -/
 @[hol "cakeml/semantics/proofs/weakeningScript.sml" "weak_extend_dec_tenv"]
 theorem weak_extendDecTenv (tenv1 tenv2 tenv3 : TypeEnv)
-    (hok : tenvOk tenv1) (hweak : weak tenv2 tenv3) :
+    (h : tenvOk tenv1 ∧ weak tenv2 tenv3) :
     weak (extendDecTenv tenv1 tenv2) (extendDecTenv tenv1 tenv3) := by
+  obtain ⟨hok, hweak⟩ := h
   obtain ⟨htEq, hweakTenv⟩ := hweak
-  refine ⟨?_, weakTenv_extendDecTenv tenv1 tenv2 tenv3 hok.1 hweakTenv⟩
+  refine ⟨?_, weakTenv_extendDecTenv tenv1 tenv2 tenv3 ⟨hok.1, hweakTenv⟩⟩
   simp [extendDecTenv, htEq]
 
 /-- Canonical-map codec witness for the `weakCT_def` implementation map. -/
@@ -230,12 +232,11 @@ theorem typeTenvCtor_weakening {α β γ δ ε ζ : Type} [DecidableEq ε] [Deci
     (ctMap : HolFiniteMapExact α (β × List γ × δ))
     (tenvC : Namespace ε ζ (β × List γ × δ)) (envC : Namespace ε ζ (Nat × α))
     (ctMapImpl : HolFiniteMapExact α (β × List γ × δ))
-    (hweak : weakCT ctMapImpl ctMap)
-    (hall : nsAll2 (typeCtor ctMap) envC tenvC) :
+    (h : weakCT ctMapImpl ctMap ∧ nsAll2 (typeCtor ctMap) envC tenvC) :
     nsAll2 (typeCtor ctMapImpl) envC tenvC := by
-  refine nsAll2_mono (typeCtor ctMap) (typeCtor ctMapImpl) ?_ envC tenvC hall
-  intro id v w h
-  exact ⟨weakCtMap_lookup ctMap ctMapImpl w.1 (w.2.1, w.2.2) v.2 hweak h.1, h.2⟩
+  refine nsAll2_mono (typeCtor ctMap) (typeCtor ctMapImpl) ?_ envC tenvC h.2
+  intro id v w hw
+  exact ⟨weakCtMap_lookup ctMap ctMapImpl w.1 (w.2.1, w.2.2) v.2 ⟨h.1, hw.1⟩, hw.2⟩
 
 /-- Original `type_tenv_val_weakening_lemma` (`weakeningScript.sml:396`): a value
     environment whose entries type under any weaker constructor and store map
@@ -254,16 +255,17 @@ theorem typeTenvVal_weakening_lemma {α β : Type} [DecidableEq α] [DecidableEq
     (ctMapImpl : HolFiniteMapExact Flapjack.SemanticPrimitivesHOL.Stamp
       (List MlString × List SemanticT × TypeIdent))
     (tenvSImpl : HolFiniteMapExact Nat StoreT)
-    (hweakCT : weakCT ctMapImpl ctMap) (hweakS : weakS tenvSImpl tenvS)
-    (hall : nsAll2 (fun _ (v : Flapjack.SemanticPrimitivesHOL.Value) (entry : Nat × SemanticT) =>
+    (h : weakCT ctMapImpl ctMap ∧ weakS tenvSImpl tenvS ∧
+      nsAll2 (fun _ (v : Flapjack.SemanticPrimitivesHOL.Value) (entry : Nat × SemanticT) =>
         ∀ (tvs' : Nat) (ctors : CtorTypes) (store : StoreTypes),
-          (entry.1 = 0 ∨ entry.1 = tvs') → weakCT ctors ctMap → weakS store tenvS →
+          (entry.1 = 0 ∨ entry.1 = tvs') ∧ weakCT ctors ctMap ∧ weakS store tenvS →
             TypeV tvs' ctors store v entry.2) envV tenvV) :
     nsAll2 (fun _ (v : Flapjack.SemanticPrimitivesHOL.Value) (entry : Nat × SemanticT) =>
       TypeV entry.1 ctMapImpl tenvSImpl v entry.2) envV tenvV := by
+  obtain ⟨hweakCT, hweakS, hall⟩ := h
   refine nsAll2_mono _ _ ?_ envV tenvV hall
-  intro id v w h
-  exact h w.1 ctMapImpl tenvSImpl (Or.inr rfl) hweakCT hweakS
+  intro id v w hw
+  exact hw w.1 ctMapImpl tenvSImpl ⟨Or.inr rfl, hweakCT, hweakS⟩
 
 /-- Canonical-map codec witness for `type_tenv_ctor_weakening`'s spec map. -/
 theorem holFmapAsFiniteSupportParamWitness_typeTenvCtor_weakening_ctMap {α β γ δ : Type}
@@ -360,7 +362,7 @@ private theorem typeP_weakening_P (tvs : Nat) (tenv : TypeEnv)
   case refine_8 =>
     intro name ps types params id args bindings free arity typed lookup ih tenvImpl tvs' hle hweak
     have hfree' := allCheckFreevarsMono args tvs tvs' free hle
-    have hlookup' := eLookupC_weak name tenv tenvImpl params types id hweak.2 lookup
+    have hlookup' := eLookupC_weak name tenv tenvImpl params types id ⟨hweak.2, lookup⟩
     exact .constructor tvs' tenvImpl name ps types params id args bindings
       hfree' arity (ih tenvImpl tvs' hle hweak) hlookup'
   case refine_9 =>
@@ -416,15 +418,17 @@ theorem typeP_weakening :
     (∀ (tvs : Nat) (tenv : TypeEnv) (p : AstHOL.Pat) (t : SemanticT)
         (bindings : List (MlString × SemanticT)),
         TypeP tvs tenv p t bindings →
-        ∀ (tenvImpl : TypeEnv) (tvs' : Nat), tvs' ≥ tvs → weak tenvImpl tenv →
+        ∀ (tenvImpl : TypeEnv) (tvs' : Nat), (tvs' ≥ tvs ∧ weak tenvImpl tenv) →
           TypeP tvs' tenvImpl p t bindings) ∧
     (∀ (tvs : Nat) (tenv : TypeEnv) (ps : List AstHOL.Pat) (ts : List SemanticT)
         (bindings : List (MlString × SemanticT)),
         TypePs tvs tenv ps ts bindings →
-        ∀ (tenvImpl : TypeEnv) (tvs' : Nat), tvs' ≥ tvs → weak tenvImpl tenv →
+        ∀ (tenvImpl : TypeEnv) (tvs' : Nat), (tvs' ≥ tvs ∧ weak tenvImpl tenv) →
           TypePs tvs' tenvImpl ps ts bindings) :=
-  ⟨fun tvs tenv p t bindings h => typeP_weakening_P tvs tenv p t bindings h,
-    fun tvs tenv ps ts bindings h => typeP_weakening_Ps tvs tenv ps ts bindings h⟩
+  ⟨fun tvs tenv p t bindings h tenvImpl tvs' hprem =>
+      typeP_weakening_P tvs tenv p t bindings h tenvImpl tvs' hprem.1 hprem.2,
+    fun tvs tenv ps ts bindings h tenvImpl tvs' hprem =>
+      typeP_weakening_Ps tvs tenv ps ts bindings h tenvImpl tvs' hprem.1 hprem.2⟩
 
 /-- Original `type_e_weakening_lem` (`weakeningScript.sml:222`, local): expression,
 expression-list and function typing are monotone in the constructor environment
@@ -496,7 +500,7 @@ private theorem typeE_weakening_lem :
       exact .float64Lit tenv' tenvE' w
     case refine_7 =>
       intro localEnv e t free h ih tenv' tenvE' hweak hweakE
-      exact .raise tenv' tenvE' e t (weakTenvE_freevars localEnv tenvE' [] t hweakE free)
+      exact .raise tenv' tenvE' e t (weakTenvE_freevars localEnv tenvE' [] t ⟨hweakE, free⟩)
         (ih tenv' tenvE' hweak hweakE)
     case refine_8 =>
       intro localEnv e clauses t h nonempty hb ih ihb tenv' tenvE' hweak hweakE
@@ -510,7 +514,7 @@ private theorem typeE_weakening_lem :
         exact checkFreevarsAdd (numTvs localEnv) [] ty (free ty ht) (numTvs tenvE') hweakE.1
       exact .constructor tenv' tenvE' name es params id args types free' arity
         (ih tenv' tenvE' hweak hweakE)
-        (eLookupC_weak name tenv tenv' params types id hweak.2 lookup)
+        (eLookupC_weak name tenv tenv' params types id ⟨hweak.2, lookup⟩)
     case refine_10 =>
       intro localEnv es types h ih tenv' tenvE' hweak hweakE
       exact .tuple tenv' tenvE' es types (ih tenv' tenvE' hweak hweakE)
@@ -553,7 +557,7 @@ private theorem typeE_weakening_lem :
                 (hweakE.2 n 0 tvs1 t1).mpr h1
               rw [h0] at h2
               exact absurd h2 (by simp)
-        obtain ⟨tvs', t', hfind, hinst⟩ := eLookupV_weak name tenv tenv' tvs t hweak.2 hspec
+        obtain ⟨tvs', t', hfind, hinst⟩ := eLookupV_weak name tenv tenv' tvs t ⟨hweak.2, hspec⟩
         obtain ⟨subst, hlen, hclosed, hall, hsub⟩ := hinst
         have hfind' : lookupVar name tenvE' tenv' = some (tvs', t') := by
           simp [lookupVar, hlv', hfind]
@@ -579,13 +583,13 @@ private theorem typeE_weakening_lem :
     case refine_12 =>
       intro localEnv name body t₁ t₂ free h ih tenv' tenvE' hweak hweakE
       exact .fn tenv' tenvE' name body t₁ t₂
-        (weakTenvE_freevars localEnv tenvE' [] t₁ hweakE free)
+        (weakTenvE_freevars localEnv tenvE' [] t₁ ⟨hweakE, free⟩)
         (ih tenv' (.bindName name 0 t₁ tenvE') hweak
           (weakTenvE_bind localEnv tenvE' name 0 t₁ hweakE))
     case refine_13 =>
       intro localEnv op es ts t h operator free ih tenv' tenvE' hweak hweakE
       exact .app tenv' tenvE' op es ts t (ih tenv' tenvE' hweak hweakE) operator
-        (weakTenvE_freevars localEnv tenvE' [] t hweakE free)
+        (weakTenvE_freevars localEnv tenvE' [] t ⟨hweakE, free⟩)
     case refine_14 =>
       intro localEnv op e₁ e₂ h1 h2 ih1 ih2 tenv' tenvE' hweak hweakE
       exact .log tenv' tenvE' op e₁ e₂ (ih1 tenv' tenvE' hweak hweakE)
@@ -633,7 +637,7 @@ private theorem typeE_weakening_lem :
     case refine_24 =>
       intro localEnv name arg body funs bs t₁ t₂ free h ht unique ih iht tenv' tenvE' hweak hweakE
       exact .cons tenv' tenvE' name arg body funs bs t₁ t₂
-        (weakTenvE_freevars localEnv tenvE' [] (.app [t₁, t₂] 4) hweakE free)
+        (weakTenvE_freevars localEnv tenvE' [] (.app [t₁, t₂] 4) ⟨hweakE, free⟩)
         (ih tenv' (.bindName arg 0 t₁ tenvE') hweak
           (weakTenvE_bind localEnv tenvE' arg 0 t₁ hweakE))
         (iht tenv' tenvE' hweak hweakE) unique
@@ -643,7 +647,7 @@ private theorem typeE_weakening_lem :
     case refine_26 =>
       intro localEnv input output p body rest bs nd pattern h ht ih iht tenv' tenvE' hweak hweakE
       have pattern' := typeP_weakening.1 (numTvs localEnv) tenv p input bs pattern
-        tenv' (numTvs tenvE') hweakE.1 hweak
+        tenv' (numTvs tenvE') ⟨hweakE.1, hweak⟩
       exact .cons tenv' tenvE' input output p body rest bs nd pattern'
         (ih tenv' (bindVarList 0 bs tenvE') hweak
           (weakTenvE_bind_var_list bs localEnv tenvE' 0 hweakE))
@@ -655,22 +659,22 @@ judgements, stated with all environments quantified up front. -/
 theorem typeE_weakening :
     (∀ (tenv : TypeEnv) (tenvE : TenvValExp) (e : AstHOL.Exp) (t : SemanticT)
         (tenv' : TypeEnv) (tenvE' : TenvValExp),
-        TypeE tenv tenvE e t → weak tenv' tenv → weakTenvE tenvE' tenvE →
+        TypeE tenv tenvE e t ∧ weak tenv' tenv ∧ weakTenvE tenvE' tenvE →
           TypeE tenv' tenvE' e t) ∧
     (∀ (tenv : TypeEnv) (tenvE : TenvValExp) (es : List AstHOL.Exp) (ts : List SemanticT)
         (tenv' : TypeEnv) (tenvE' : TenvValExp),
-        TypeEs tenv tenvE es ts → weak tenv' tenv → weakTenvE tenvE' tenvE →
+        TypeEs tenv tenvE es ts ∧ weak tenv' tenv ∧ weakTenvE tenvE' tenvE →
           TypeEs tenv' tenvE' es ts) ∧
     (∀ (tenv : TypeEnv) (tenvE : TenvValExp)
         (funs : List (MlString × MlString × AstHOL.Exp)) (bindings : List (MlString × SemanticT))
         (tenv' : TypeEnv) (tenvE' : TenvValExp),
-        TypeFuns tenv tenvE funs bindings → weak tenv' tenv → weakTenvE tenvE' tenvE →
+        TypeFuns tenv tenvE funs bindings ∧ weak tenv' tenv ∧ weakTenvE tenvE' tenvE →
           TypeFuns tenv' tenvE' funs bindings) :=
-  ⟨fun tenv tenvE e t tenv' tenvE' h hweak hweakE =>
+  ⟨fun tenv tenvE e t tenv' tenvE' ⟨h, hweak, hweakE⟩ =>
       typeE_weakening_lem.1 tenv tenvE e t h tenv' tenvE' hweak hweakE,
-    fun tenv tenvE es ts tenv' tenvE' h hweak hweakE =>
+    fun tenv tenvE es ts tenv' tenvE' ⟨h, hweak, hweakE⟩ =>
       typeE_weakening_lem.2.1 tenv tenvE es ts h tenv' tenvE' hweak hweakE,
-    fun tenv tenvE funs bindings tenv' tenvE' h hweak hweakE =>
+    fun tenv tenvE funs bindings tenv' tenvE' ⟨h, hweak, hweakE⟩ =>
       typeE_weakening_lem.2.2 tenv tenvE funs bindings h tenv' tenvE' hweak hweakE⟩
 
 /-- Local-environment weakening for a type-variable bind at a larger variable
@@ -704,14 +708,9 @@ private theorem weakTenvE_bindTvar_le (localEnv : TenvValExp) (tvs tvs' : Nat)
       rw [tveLookup_no_tvs (inc + tvs) l localEnv n t ⟨hok, hclosed⟩,
         tveLookup_no_tvs (inc + tvs') l localEnv n t ⟨hok, hclosed⟩]
 
-/-- Original `type_v_weakening` (`weakeningScript.sml:431`): value typing is
-monotone in the constructor and store maps, provided the variable count is kept
-or generalised from zero. HOL's inner binders `ctMap'` and `tenvS'` shadow the
-outer specification maps, so Lean names the implementation maps `ctorsImpl` and
-`storeImpl`, which is alpha-equivalent. -/
-@[hol "cakeml/semantics/proofs/weakeningScript.sml" "type_v_weakening"
-  (fmap_as_finite_support_parameters := [ctors, store, ctorsImpl, storeImpl])]
-theorem typeV_weakening :
+/-- Proof body for the tagged `type_v_weakening` theorem (Flapjack proof
+    infrastructure, not a separate HOL declaration). -/
+private theorem typeV_weakening_lem :
     ∀ (tvs : Nat)
       (ctors : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
       (store : HolFiniteMapExact Nat StoreT) (v : Value) (t : SemanticT),
@@ -770,7 +769,7 @@ theorem typeV_weakening :
       exact checkFreevarsAdd tvs [] ty (free ty ht) tvs' hle
     exact .constructor tvs' ctI stI vs ps sp args types id free' arity
       (ih tvs' ctI stI hd hwc hws)
-      (weakCtMap_lookup ctors ctI ps (types, id) sp hwc lookup)
+      (weakCtMap_lookup ctors ctI ps (types, id) sp ⟨hwc, lookup⟩)
   case refine_8 =>
     intro tvs ctors store vs types values ih tvs' ctors' store' hdisj hweakCT hweakS
     exact .tuple tvs' ctors' store' vs types (ih tvs' ctors' store' hdisj hweakCT hweakS)
@@ -779,7 +778,7 @@ theorem typeV_weakening :
     have hle : tvs ≤ tvs' := by
       rcases hd with h | h
       all_goals omega
-    have cons' := typeTenvCtor_weakening ct tenv.c env.c ctI hwc cons
+    have cons' := typeTenvCtor_weakening ct tenv.c env.c ctI ⟨hwc, cons⟩
     have vals' := ih ctI stI hwc hws
     have free' : checkFreevars tvs' [] t1 = true := checkFreevarsAdd tvs [] t1 free tvs' hle
     have envWeak : weakTenvE (.bindName nm 0 t1 (bindTvar tvs' le))
@@ -787,22 +786,22 @@ theorem typeV_weakening :
       weakTenvE_bind (bindTvar tvs le) (bindTvar tvs' le) nm 0 t1
         (weakTenvE_bindTvar_le le tvs tvs' lok z hle)
     have bt' := typeE_weakening.1 tenv (.bindName nm 0 t1 (bindTvar tvs le))
-      bd t2 tenv (.bindName nm 0 t1 (bindTvar tvs' le)) bt
-      ⟨rfl, weakTenv_refl tenv ok.1⟩ envWeak
+      bd t2 tenv (.bindName nm 0 t1 (bindTvar tvs' le))
+      ⟨bt, ⟨rfl, weakTenv_refl tenv ok.1⟩, envWeak⟩
     exact .closure tvs' ctI stI env tenv le nm bd t1 t2 ok lok z cons' vals' free' bt'
   case refine_10 =>
     intro tvs ct st ev funs nm ty tv le bs ok lok z cons vals tp lk nd m ih tvs' ctI stI hd hwc hws
     have hle : tvs ≤ tvs' := by
       rcases hd with h | h
       all_goals omega
-    have cons' := typeTenvCtor_weakening ct tv.c ev.c ctI hwc cons
+    have cons' := typeTenvCtor_weakening ct tv.c ev.c ctI ⟨hwc, cons⟩
     have vals' := ih ctI stI hwc hws
     have envWeak : weakTenvE (bindVarList 0 bs (bindTvar tvs' le))
         (bindVarList 0 bs (bindTvar tvs le)) :=
       weakTenvE_bind_var_list bs _ _ 0 (weakTenvE_bindTvar_le le tvs tvs' lok z hle)
     have typed' := typeE_weakening.2.2 tv (bindVarList 0 bs (bindTvar tvs le))
-      funs bs tv (bindVarList 0 bs (bindTvar tvs' le)) tp
-      ⟨rfl, weakTenv_refl tv ok.1⟩ envWeak
+      funs bs tv (bindVarList 0 bs (bindTvar tvs' le))
+      ⟨tp, ⟨rfl, weakTenv_refl tv ok.1⟩, envWeak⟩
     exact .recclosure tvs' ctI stI ev funs nm ty tv le bs ok lok z cons' vals' typed' lk nd m
   case refine_11 =>
     intro tvs ctors store n t free lookup tvs' ctors' store' hdisj hweakCT hweakS
@@ -831,6 +830,27 @@ theorem typeV_weakening :
       fwdM bwdL
       (fun id entry h => ihb id entry h entry.1 ctI stI (Or.inr rfl) hc hs)
       bwdM
+
+/-- Original `type_v_weakening` (`weakeningScript.sml:431`): value typing is
+monotone in the constructor and store maps, provided the variable count is kept
+or generalised from zero. HOL's inner binders `ctMap'` and `tenvS'` shadow the
+outer specification maps, so Lean names the implementation maps `ctorsImpl` and
+`storeImpl`, which is alpha-equivalent. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "type_v_weakening"
+  (fmap_as_finite_support_parameters := [ctors, store, ctorsImpl, storeImpl])]
+theorem typeV_weakening :
+    ∀ (tvs : Nat)
+      (ctors : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+      (store : HolFiniteMapExact Nat StoreT) (v : Value) (t : SemanticT),
+      TypeV tvs ctors store v t →
+      ∀ (tvs' : Nat)
+        (ctorsImpl : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+        (storeImpl : HolFiniteMapExact Nat StoreT),
+        (tvs = 0 ∨ tvs = tvs') ∧ weakCT ctorsImpl ctors ∧ weakS storeImpl store →
+          TypeV tvs' ctorsImpl storeImpl v t := by
+  intro tvs ctors store v t typed tvs' ctorsImpl storeImpl h
+  exact typeV_weakening_lem tvs ctors store v t typed tvs' ctorsImpl storeImpl
+    h.1 h.2.1 h.2.2
 
 /-- Canonical-map codec witness for `type_v_weakening`'s specification ctor map. -/
 theorem holFmapAsFiniteSupportParamWitness_typeV_weakening_ctors
@@ -873,31 +893,31 @@ theorem typeSv_weakening
     (tenvS : HolFiniteMapExact Nat StoreT) (st : StoreT) (sv : StoreValue Value)
     (ctMapImpl : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
     (tenvSImpl : HolFiniteMapExact Nat StoreT)
-    (hweakCT : weakCT ctMapImpl ctMap) (hweakS : weakS tenvSImpl tenvS)
-    (h : typeSv ctMap tenvS sv st) :
+    (h : typeSv ctMap tenvS sv st ∧ weakCT ctMapImpl ctMap ∧ weakS tenvSImpl tenvS) :
     typeSv ctMapImpl tenvSImpl sv st := by
+  obtain ⟨htyped, hweakCT, hweakS⟩ := h
   cases sv with
   | refv value =>
     cases st with
     | refT t =>
-      exact typeV_weakening 0 ctMap tenvS value t h 0 ctMapImpl tenvSImpl (Or.inl rfl)
-        hweakCT hweakS
-    | w8arrayT => exact h
-    | varrayT t => exact h
+      exact typeV_weakening 0 ctMap tenvS value t htyped 0 ctMapImpl tenvSImpl
+        ⟨Or.inl rfl, hweakCT, hweakS⟩
+    | w8arrayT => exact htyped
+    | varrayT t => exact htyped
   | w8array _ =>
     cases st with
-    | refT t => exact h
+    | refT t => exact htyped
     | w8arrayT => exact trivial
-    | varrayT t => exact h
+    | varrayT t => exact htyped
   | varray values =>
     cases st with
-    | refT t => exact h
-    | w8arrayT => exact h
+    | refT t => exact htyped
+    | w8arrayT => exact htyped
     | varrayT t =>
       intro value hv
-      exact typeV_weakening 0 ctMap tenvS value t (h value hv) 0 ctMapImpl tenvSImpl
-        (Or.inl rfl) hweakCT hweakS
-  | thunk _ _ => exact h
+      exact typeV_weakening 0 ctMap tenvS value t (htyped value hv)
+        0 ctMapImpl tenvSImpl ⟨Or.inl rfl, hweakCT, hweakS⟩
+  | thunk _ _ => exact htyped
 
 /-- Original `type_s_weakening` (`weakeningScript.sml:566`): the store typing is
 monotone in the constructor map alone, because the store-type map is unchanged and
@@ -909,14 +929,16 @@ theorem typeS_weakening
     (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
     (tenvS : Store Value) (st : HolFiniteMapExact Nat StoreT)
     (ctMapImpl : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
-    (hweakCT : weakCT ctMapImpl ctMap) (h : typeS ctMap tenvS st) :
+    (h : typeS ctMap tenvS st ∧ weakCT ctMapImpl ctMap) :
     typeS ctMapImpl tenvS st := by
-  unfold typeS at h ⊢
+  obtain ⟨htyped, hweakCT⟩ := h
+  unfold typeS at htyped ⊢
   intro loc
-  obtain ⟨hdom, hsv⟩ := h loc
+  obtain ⟨hdom, hsv⟩ := htyped loc
   refine ⟨hdom, ?_⟩
   intro t v hv
-  exact typeSv_weakening ctMap st t v ctMapImpl st hweakCT (weakS_refl st) (hsv t v hv)
+  exact typeSv_weakening ctMap st t v ctMapImpl st
+    ⟨hsv t v hv, hweakCT, weakS_refl st⟩
 
 /-- Original `type_all_env_weakening` (`weakeningScript.sml:525`): the whole-
 environment typing relation is monotone in the constructor and store-type maps. -/
@@ -927,14 +949,15 @@ theorem typeAllEnv_weakening
     (tenvS : HolFiniteMapExact Nat StoreT) (tenv : TypeEnv) (env : SemEnv Value)
     (ctMapImpl : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
     (tenvSImpl : HolFiniteMapExact Nat StoreT)
-    (hweakCT : weakCT ctMapImpl ctMap) (hweakS : weakS tenvSImpl tenvS)
-    (hall : typeAllEnv ctMap tenvS env tenv) :
+    (h : weakCT ctMapImpl ctMap ∧ weakS tenvSImpl tenvS ∧
+      typeAllEnv ctMap tenvS env tenv) :
     typeAllEnv ctMapImpl tenvSImpl env tenv := by
-  refine ⟨typeTenvCtor_weakening ctMap tenv.c env.c ctMapImpl hweakCT hall.1, ?_⟩
+  obtain ⟨hweakCT, hweakS, hall⟩ := h
+  refine ⟨typeTenvCtor_weakening ctMap tenv.c env.c ctMapImpl ⟨hweakCT, hall.1⟩, ?_⟩
   refine nsAll2_mono _ _ ?_ env.v tenv.v hall.2
-  intro id v w h
-  exact typeV_weakening w.1 ctMap tenvS v w.2 h w.1 ctMapImpl tenvSImpl (Or.inr rfl)
-    hweakCT hweakS
+  intro id v w htv
+  exact typeV_weakening w.1 ctMap tenvS v w.2 htv w.1 ctMapImpl tenvSImpl
+    ⟨Or.inr rfl, hweakCT, hweakS⟩
 
 /-- Canonical-map codec witness for `typeSv_weakening`'s specification ctor map. -/
 theorem holFmapAsFiniteSupportParamWitness_typeSv_weakening_ctMap
@@ -1024,15 +1047,9 @@ theorem holFmapAsFiniteSupportParamWitness_typeAllEnv_weakening_tenvSImpl
   cases tenvSImpl
   rfl
 
-/-- Original `type_d_weakening` (`weakeningScript.sml:672`): declaration typing is
-monotone in the constructor environment when the extra checks are switched off.
-HOL's `ho_match_mp_tac type_d_ind` covers the mutual `type_d`/`type_ds` block;
-Lean recurses over `TypeD`/`TypeDs` with one motive per family. The `check = F`
-hypothesis makes the principal and restricted premises vacuous, and the nested
-declaration environments are transported with `extendDecTenvOk`,
-`weak_extendDecTenv` and `typeDTenvOkHelper`. -/
-@[hol "cakeml/semantics/proofs/weakeningScript.sml" "type_d_weakening"]
-theorem typeD_weakening :
+/-- Proof body for the tagged `type_d_weakening` theorem (Flapjack proof
+    infrastructure, not a separate HOL declaration). -/
+private theorem typeD_weakening_lem :
     (∀ (check : Bool) (tenv : TypeEnv) (d : AstHOL.Dec) (ids : TypeIds) (tenv' : TypeEnv),
         TypeD check tenv d ids tenv' →
         ∀ (tenv'' : TypeEnv), check = false → tenvOk tenv'' → weak tenv'' tenv →
@@ -1060,9 +1077,10 @@ theorem typeD_weakening :
     case refine_1 =>
       intro tvs env p e t bs loc value distinct pattern expression principal tenv'' hcheck hok hweak
       refine .value check tvs tenv'' p e t bs loc value distinct ?_ ?_ ?_
-      · exact typeP_weakening.1 tvs env p t bs pattern tenv'' tvs (Nat.le_refl tvs) hweak
+      · exact typeP_weakening.1 tvs env p t bs pattern tenv'' tvs
+          ⟨Nat.le_refl tvs, hweak⟩
       · exact typeE_weakening.1 env (bindTvar tvs .empty) e t tenv'' (bindTvar tvs .empty)
-          expression hweak (weakTenvE_refl (bindTvar tvs .empty))
+          ⟨expression, hweak, weakTenvE_refl (bindTvar tvs .empty)⟩
       · intro h
         rw [hcheck] at h
         exact absurd h (by simp)
@@ -1072,15 +1090,16 @@ theorem typeD_weakening :
       · intro h
         rw [hcheck] at h
         exact absurd h (by simp)
-      · exact typeP_weakening.1 0 env p t bindings pattern tenv'' 0 (Nat.le_refl 0) hweak
-      · exact typeE_weakening.1 env .empty e t tenv'' .empty expression hweak
-          (weakTenvE_refl .empty)
+      · exact typeP_weakening.1 0 env p t bindings pattern tenv'' 0
+          ⟨Nat.le_refl 0, hweak⟩
+      · exact typeE_weakening.1 env .empty e t tenv'' .empty
+          ⟨expression, hweak, weakTenvE_refl .empty⟩
     case refine_3 =>
       intro env funs bindings tvs loc typed principal tenv'' hcheck hok hweak
       refine .recursive check tenv'' funs bindings tvs loc ?_ ?_
       · exact typeE_weakening.2.2 env (bindVarList 0 bindings (bindTvar tvs .empty)) funs
-          bindings tenv'' (bindVarList 0 bindings (bindTvar tvs .empty)) typed hweak
-          (weakTenvE_refl (bindVarList 0 bindings (bindTvar tvs .empty)))
+          bindings tenv'' (bindVarList 0 bindings (bindTvar tvs .empty))
+          ⟨typed, hweak, weakTenvE_refl (bindVarList 0 bindings (bindTvar tvs .empty))⟩
       · intro h
         rw [hcheck] at h
         exact absurd h (by simp)
@@ -1103,7 +1122,7 @@ theorem typeD_weakening :
       intro env pd qd env₁ env₂ ids₁ ids₂ first second dj ihf ihs tenv'' hcheck hok hweak
       have first' := ihf tenv'' hcheck hok hweak
       have hokEnv₁ := typeDTenvOkHelper.2 check tenv'' pd ids₁ env₁ first' hok
-      have hweakEnv := weak_extendDecTenv env₁ tenv'' env hokEnv₁ hweak
+      have hweakEnv := weak_extendDecTenv env₁ tenv'' env ⟨hokEnv₁, hweak⟩
       have hokEnv := extendDecTenvOk env₁ tenv'' ⟨hokEnv₁, hok⟩
       exact .local_ check tenv'' pd qd env₁ env₂ ids₁ ids₂ first'
         (ihs (extendDecTenv env₁ tenv'') hcheck hokEnv hweakEnv) dj
@@ -1114,10 +1133,34 @@ theorem typeD_weakening :
       intro env d ds env₁ env₂ ids₁ ids₂ head tail disjoint ihh iht tenv'' hcheck hok hweak
       have head' := ihh tenv'' hcheck hok hweak
       have hokEnv₁ := typeDTenvOkHelper.1 check tenv'' d ids₁ env₁ head' hok
-      have hweakEnv := weak_extendDecTenv env₁ tenv'' env hokEnv₁ hweak
+      have hweakEnv := weak_extendDecTenv env₁ tenv'' env ⟨hokEnv₁, hweak⟩
       have hokEnv := extendDecTenvOk env₁ tenv'' ⟨hokEnv₁, hok⟩
       exact .cons check tenv'' d ds env₁ env₂ ids₁ ids₂ head'
         (iht (extendDecTenv env₁ tenv'') hcheck hokEnv hweakEnv) disjoint
+
+/-- Original `type_d_weakening` (`weakeningScript.sml:672`): declaration typing is
+monotone in the constructor environment when the extra checks are switched off.
+HOL's `ho_match_mp_tac type_d_ind` covers the mutual `type_d`/`type_ds` block;
+Lean recurses over `TypeD`/`TypeDs` with one motive per family. The `check = F`
+hypothesis makes the principal and restricted premises vacuous, and the nested
+declaration environments are transported with `extendDecTenvOk`,
+`weak_extendDecTenv` and `typeDTenvOkHelper`. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "type_d_weakening"]
+theorem typeD_weakening :
+    (∀ (check : Bool) (tenv : TypeEnv) (d : AstHOL.Dec) (ids : TypeIds) (tenv' : TypeEnv),
+        TypeD check tenv d ids tenv' →
+        ∀ (tenv'' : TypeEnv), (check = false ∧ tenvOk tenv'' ∧ weak tenv'' tenv) →
+          TypeD check tenv'' d ids tenv') ∧
+    (∀ (check : Bool) (tenv : TypeEnv) (ds : List AstHOL.Dec) (ids : TypeIds)
+        (tenv' : TypeEnv),
+        TypeDs check tenv ds ids tenv' →
+        ∀ (tenv'' : TypeEnv), (check = false ∧ tenvOk tenv'' ∧ weak tenv'' tenv) →
+          TypeDs check tenv'' ds ids tenv') := by
+  constructor
+  · intro check tenv d ids tenv' typed tenv'' h
+    exact typeD_weakening_lem.1 check tenv d ids tenv' typed tenv'' h.1 h.2.1 h.2.2
+  · intro check tenv ds ids tenv' typed tenv'' h
+    exact typeD_weakening_lem.2 check tenv ds ids tenv' typed tenv'' h.1 h.2.1 h.2.2
 
 /-- Original `weak_tenvE_bind_tvar2` (`weakeningScript.sml:113`, local): in a
 closed, well-formed local environment, binding type variables on the

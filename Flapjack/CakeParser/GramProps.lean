@@ -56,9 +56,11 @@ def fringeLengths {α β : Type} (G : Grammar α β) (sf : List (Symbol α β)) 
     tree's fringe derivation from `valid_ptree_derive` to the same witness. -/
 @[hol "cakeml/semantics/proofs/gramPropsScript.sml" "fringe_length_ptree"]
 theorem fringe_length_ptree {α β loc : Type} (G : Grammar α β) (i : List α)
-    (pt : Flapjack.Misc.Grammar.ParseTree α β loc) (hfringe : treeFringe pt = i.map Symbol.tok)
-    (hv : validPtree G pt) : i.length ∈ fringeLengths G [treeHead pt] :=
-  Flapjack.Misc.Grammar.ParseTree.rec
+    (pt : Flapjack.Misc.Grammar.ParseTree α β loc)
+    (h : treeFringe pt = i.map Symbol.tok ∧ validPtree G pt) :
+    i.length ∈ fringeLengths G [treeHead pt] := by
+  obtain ⟨hfringe, hv⟩ := h
+  exact Flapjack.Misc.Grammar.ParseTree.rec
     (motive_1 := fun tree => treeFringe tree = i.map Symbol.tok → validPtree G tree →
       i.length ∈ fringeLengths G [treeHead tree])
     (motive_2 := fun ts => (∀ t : Flapjack.Misc.Grammar.ParseTree α β loc, t ∈ ts →

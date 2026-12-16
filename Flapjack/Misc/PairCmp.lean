@@ -33,8 +33,9 @@ def pairCmp {α β γ δ : Type} (c1 : α → β → Ordering) (c2 : γ → δ �
     multiple is disclosed beside the declaration and in the manifest note. -/
 @[hol "cakeml/misc/miscScript.sml" "TotOrd_pair_cmp"]
 theorem totOrd_pairCmp {α β : Type} (c1 : α → α → Ordering) (c2 : β → β → Ordering)
-    (h1 : Flapjack.FiniteMap.Toto.totOrd c1) (h2 : Flapjack.FiniteMap.Toto.totOrd c2) :
+    (h : Flapjack.FiniteMap.Toto.totOrd c1 ∧ Flapjack.FiniteMap.Toto.totOrd c2) :
     Flapjack.FiniteMap.Toto.totOrd (pairCmp c1 c2) := by
+  obtain ⟨h1, h2⟩ := h
   obtain ⟨h1eq, h1gt, h1tr⟩ := h1
   obtain ⟨h2eq, h2gt, h2tr⟩ := h2
   refine ⟨?_, ?_, ?_⟩

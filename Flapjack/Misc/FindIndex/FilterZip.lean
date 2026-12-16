@@ -18,19 +18,21 @@ namespace Flapjack.Misc
 theorem findIndexInFilterZipEq {α β : Type} [DecidableEq α] [Nonempty α] [Nonempty β] :
     ∀ (P : α → Bool) (l1 : List α) (l2 : List (α × β)) (x : α) (n1 n2 : Nat)
       (v1 : List β) (j1 j2 : Nat),
-      l1.length = v1.length →
-      (l1.zip v1).filter (fun p => P p.1) = l2 →
-      findIndex x l1 n1 = some (n1 + j1) →
-      findIndex x (l2.map Prod.fst) n2 = some (n2 + j2) →
-      P x = true →
+      (l1.length = v1.length ∧
+        (l1.zip v1).filter (fun p => P p.1) = l2 ∧
+        findIndex x l1 n1 = some (n1 + j1) ∧
+        findIndex x (l2.map Prod.fst) n2 = some (n2 + j2) ∧
+        P x = true) →
       j1 < l1.length ∧ j2 < l2.length ∧ holEl j1 (l1.zip v1) = holEl j2 l2 := by
   intro P l1
   induction l1 with
   | nil =>
-    intro l2 x n1 n2 v1 j1 j2 _ _ hfi _ _
+    intro l2 x n1 n2 v1 j1 j2 h
+    obtain ⟨hlen, hfil, hfi, hfj, hpx⟩ := h
     simp [findIndex] at hfi
   | cons h t ih =>
-    intro l2 x n1 n2 v1 j1 j2 hlen hfil hfi hfj hpx
+    intro l2 x n1 n2 v1 j1 j2 h
+    obtain ⟨hlen, hfil, hfi, hfj, hpx⟩ := h
     cases v1 with
     | nil => simp at hlen
     | cons v vs =>
@@ -75,7 +77,7 @@ theorem findIndexInFilterZipEq {α β : Type} [DecidableEq α] [Nonempty α] [No
             | succ k2 =>
               rw [show n2 + (k2 + 1) = (n2 + 1) + k2 by omega] at hfj
               have ihk := ih ((t.zip vs).filter (fun p => P p.1)) x (n1 + 1) (n2 + 1) vs k k2
-                htlen rfl hfi hfj hpx
+                ⟨htlen, rfl, hfi, hfj, hpx⟩
               obtain ⟨hb1, hb2, heq⟩ := ihk
               refine ⟨?_, ?_, ?_⟩
               · simpa using Nat.succ_lt_succ hb1
@@ -85,7 +87,8 @@ theorem findIndexInFilterZipEq {α β : Type} [DecidableEq α] [Nonempty α] [No
                 simpa [holEl] using heq
           · have hfil2 : l2 = (t.zip vs).filter (fun p => P p.1) := by
               rw [← hfil, hzip, List.filter_cons, if_neg (by simpa using hph)]
-            have ihk := ih l2 x (n1 + 1) n2 vs k j2 htlen hfil2.symm hfi hfj hpx
+            have ihk := ih l2 x (n1 + 1) n2 vs k j2
+              ⟨htlen, hfil2.symm, hfi, hfj, hpx⟩
             obtain ⟨hb1, hb2, heq⟩ := ihk
             refine ⟨?_, ?_, ?_⟩
             · simpa using Nat.succ_lt_succ hb1

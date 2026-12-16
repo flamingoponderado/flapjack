@@ -62,8 +62,9 @@ theorem holFmapAsFiniteSupportParamWitness_findCode_submap_code1 {κ β : Type}
 theorem findCode_submap {κ α β : Type} (location : κ) (args : List α)
     (code1 : HolFiniteMapExact κ (Nat × β)) {p : List α × β}
     (code2 : HolFiniteMapExact κ (Nat × β))
-    (found : findCode location args code1 = some p) (sub : code1.submap code2) :
+    (h : findCode location args code1 = some p ∧ code1.submap code2) :
     findCode location args code2 = some p := by
+  obtain ⟨found, sub⟩ := h
   cases entry : code1.lookup location with
   | none => simp [findCode, entry] at found
   | some pair =>
@@ -77,9 +78,10 @@ theorem findCode_submap {κ α β : Type} (location : κ) (args : List α)
   (fmap_as_finite_support := [refs, code])]
 theorem findCode_codeExtension {C F : Type} (location : Nat) (args : List ClosLang.Exp)
     (z1 z2 : State C F) {p : List ClosLang.Exp × ClosLang.Exp}
-    (found : findCode location args z1.code = some p) (rel : CodeExtension z1 z2) :
-    findCode location args z2.code = some p :=
-  findCode_submap location args z1.code z2.code found rel.2.1
+    (h : findCode location args z1.code = some p ∧ CodeExtension z1 z2) :
+    findCode location args z2.code = some p := by
+  obtain ⟨found, rel⟩ := h
+  exact findCode_submap location args z1.code z2.code ⟨found, rel.2.1⟩
 
 /-- Original `SUBMAP_rel_EX`: a safe code extension exposes a code map that the
     source state is a submap of, with everything else unchanged. -/
@@ -190,8 +192,9 @@ theorem codeExtension_simpleStateRel {C F : Type} :
   (fmap_as_finite_support := [refs, code])]
 theorem doApp_codeExtension_err {C F : Type} (op : ClosLang.Op) (xs : List Value)
     (s1 s2 : State C F) (err : Flapjack.SemanticPrimitivesHOL.ErrorResult Value)
-    (run : doApp op xs s1 = .err err) (rel : CodeExtension s1 s2) :
+    (h : doApp op xs s1 = .err err ∧ CodeExtension s1 s2) :
     doApp op xs s2 = .err err := by
+  obtain ⟨run, rel⟩ := h
   have sim := PrimitiveTotal.simpleValRelDoApp Eq (CodeExtension (C := C) (F := F))
     s1 s2 xs xs op ⟨AdjustOracle.simpleValRelEq, codeExtension_simpleStateRel⟩
     ⟨rel, forallEqRefl xs⟩
@@ -209,8 +212,9 @@ theorem doApp_codeExtension_err {C F : Type} (op : ClosLang.Op) (xs : List Value
   (fmap_as_finite_support := [refs, code])]
 theorem doApp_codeExtension_val {C F : Type} (op : ClosLang.Op) (xs : List Value)
     (s1 s2 : State C F) (value : Value) (next : State C F)
-    (run : doApp op xs s1 = .val (value, next)) (rel : CodeExtension s1 s2) :
+    (h : doApp op xs s1 = .val (value, next) ∧ CodeExtension s1 s2) :
     ∃ target, doApp op xs s2 = .val (value, target) ∧ CodeExtension next target := by
+  obtain ⟨run, rel⟩ := h
   have sim := PrimitiveTotal.simpleValRelDoApp Eq (CodeExtension (C := C) (F := F))
     s1 s2 xs xs op ⟨AdjustOracle.simpleValRelEq, codeExtension_simpleStateRel⟩
     ⟨rel, forallEqRefl xs⟩
@@ -243,9 +247,10 @@ theorem codeExtension_compileOracle {C F : Type} {s t : State C F}
 theorem doInstall_codeExtension {C F : Type} (values : List Value) (z1 z2 : State C F)
     (result : Flapjack.SemanticPrimitivesHOL.Result (List ClosLang.Exp) Value)
     (next : State C F)
-    (run : doInstall values z1 = (result, next)) (rel : CodeExtension z1 z2)
-    (notType : result ≠ .err (.abort .typeError)) :
+    (h : doInstall values z1 = (result, next) ∧
+      result ≠ .err (.abort .typeError) ∧ CodeExtension z1 z2) :
     ∃ target, doInstall values z2 = (result, target) ∧ CodeExtension next target := by
+  obtain ⟨run, notType, rel⟩ := h
   classical
   obtain ⟨byteValue, wordValue, bytes, words, config, expressions, auxiliary, nextConfig,
     valuesEq, bytesRun, wordsRun, oracleRun, compileRun, fresh, nodup, nextConfigEq,

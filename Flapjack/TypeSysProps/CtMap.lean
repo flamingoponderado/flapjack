@@ -88,8 +88,12 @@ carries the type identifier of the definition that produced it. -/
 theorem typeDefToCtMap_mem (tenvT : TenvAbbrev) (next : Nat) (tds : TypeDef)
     (ids : List TypeIdent) (k : Stamp)
     (x : List TvarN × List SemanticT × TypeIdent) :
-    (typeDefToCtMap tenvT next tds ids).lookup k = some x → tds.length = ids.length →
+    (h : (typeDefToCtMap tenvT next tds ids).lookup k = some x ∧
+      tds.length = ids.length) →
       x.2.2 ∈ ids := by
+  intro h
+  obtain ⟨lookup, length⟩ := h
+  revert length
   revert k x
   refine typeDefToCtMap.induct (motive := fun next tds ids =>
     ∀ (k : Stamp) (x : List TvarN × List SemanticT × TypeIdent),

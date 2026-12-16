@@ -25,18 +25,20 @@ open Flapjack Flapjack.TypeSystemHOL Flapjack.Basis.Pure.MlString Flapjack.HolFi
 /-- Original `opapp_type_sound` (`typeSoundScript.sml:439`): applying a typed
 closure or recursive closure to a typed argument yields a typed expression
 under the extended local environment. The source's three-conjunct premise is
-kept as three hypotheses and its six-conjunct conclusion as one conjunction. -/
+kept as one hypothesis and its six-conjunct conclusion as one conjunction. -/
 @[hol "cakeml/semantics/proofs/typeSoundScript.sml" "opapp_type_sound"
   (fmap_as_finite_support_parameters := [ctMap, tenvS])]
 theorem opapp_type_sound
     (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
     (tenvS : HolFiniteMapExact Nat StoreT) (vs : List Value) (ts : List SemanticT)
-    (t : SemanticT) (hok : ctMapOk ctMap) (hop : typeOp .opapp ts t)
-    (hvs : List.Forall₂ (TypeV 0 ctMap tenvS) vs ts) :
+    (t : SemanticT)
+    (h : ctMapOk ctMap ∧ typeOp .opapp ts t ∧
+      List.Forall₂ (TypeV 0 ctMap tenvS) vs ts) :
     ∃ (env : SemEnv Value) (e : AstHOL.Exp) (tenv : TypeEnv) (tenvE : TenvValExp),
       tenvOk tenv ∧ tenvValExpOk tenvE ∧ numTvs tenvE = 0 ∧
       typeAllEnv ctMap tenvS env { tenv with v := addTenvE tenvE tenv.v } ∧
       TypeE tenv tenvE e t ∧ doOpApp vs = some (env, e) := by
+  obtain ⟨hok, hop, hvs⟩ := h
   rcases ts with _ | ⟨t₁, ts⟩
   · simp [typeOp] at hop
   · rcases ts with _ | ⟨t₂, ts⟩
@@ -132,8 +134,8 @@ theorem opapp_type_sound
                         exact nsAll2_nsBindList
                           (fun _ v entry => TypeV entry.1 ctMap tenvS v entry.2) _ _ env.v
                           (addTenvE localEnv tenv.v)
-                          ⟨typeRecfunEnv funs ctMap tenvS 0 tenv localEnv env bindings tenvOk
-                            hall localOk closed typed distinct,
+                          ⟨typeRecfunEnv funs ctMap tenvS 0 tenv localEnv env bindings
+                            ⟨tenvOk, hall, localOk, closed, typed, distinct⟩,
                             (typeVEnv_iff ctMap tenvS env.v (addTenvE localEnv tenv.v)).mp values⟩
                       · exact bodyType
                       · simp [doOpApp, distinct, hfind]

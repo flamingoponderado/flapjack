@@ -37,13 +37,14 @@ def InterpAssum (C F : Type) (bound : Nat) : Prop :=
 /-- A clock-bounded simulation is available at every smaller bound. -/
 @[hol "cakeml/compiler/backend/proofs/clos_interpProofScript.sml" "interp_assum_leq"]
 theorem interpAssum_le {C F : Type} {larger smaller : Nat}
-    (h₁ : InterpAssum C F larger) (h₂ : smaller ≤ larger) : InterpAssum C F smaller := by
+    (bounds : InterpAssum C F larger ∧ smaller ≤ larger) : InterpAssum C F smaller := by
+  obtain ⟨assumption, bound⟩ := bounds
   constructor
   · intro expressions source env target result sourceFinal sourceRun related
-    exact h₁.1 expressions source env target result sourceFinal
-      ⟨Nat.le_trans sourceRun.1 h₂, sourceRun.2.1, sourceRun.2.2⟩ related
+    exact assumption.1 expressions source env target result sourceFinal
+      ⟨Nat.le_trans sourceRun.1 bound, sourceRun.2.1, sourceRun.2.2⟩ related
   · intro args source location function target result sourceFinal sourceRun related
-    exact h₁.2 args source location function target result sourceFinal
-      ⟨Nat.le_trans sourceRun.1 h₂, sourceRun.2.1, sourceRun.2.2⟩ related
+    exact assumption.2 args source location function target result sourceFinal
+      ⟨Nat.le_trans sourceRun.1 bound, sourceRun.2.1, sourceRun.2.2⟩ related
 
 end Flapjack.Compiler.Backend.ClosInterp

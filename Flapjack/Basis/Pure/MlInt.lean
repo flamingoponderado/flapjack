@@ -969,9 +969,10 @@ theorem toString_len_1 (i : Nat) :
     cases with `fs[IS_SOME_EXISTS, EQ_IMP_THM, DNF_ss]`; the explicit case split
     makes this about 3.4x its 34 lines, noted here and in the manifest. -/
 @[hol "cakeml/basis/pure/mlintScript.sml" "fromChars_IS_SOME_IFF"]
-theorem fromChars_IS_SOME_IFF (n : Nat) (s : MlString) (hn : n ≤ strlen s)
-    (hpos : 1 ≤ n) :
+theorem fromChars_IS_SOME_IFF (n : Nat) (s : MlString)
+    (h : n ≤ strlen s ∧ 1 ≤ n) :
     (fromChars n s).isSome = true ↔ ((s.explode.take n).all holIsDigit = true) := by
+  obtain ⟨hn, hpos⟩ := h
   revert hn hpos
   induction n, s using fromChars.induct with
   | case1 x =>
@@ -1111,9 +1112,10 @@ theorem fromChars_IS_SOME_IFF (n : Nat) (s : MlString) (hn : n ≤ strlen s)
     it is about 8x the 5-line HOL script, noted here and in the manifest. -/
 @[hol "cakeml/basis/pure/mlintScript.sml" "fromString_EQ_NONE"]
 theorem fromString_EQ_NONE (c : HolChar) (x : List HolChar)
-    (hdigit : holIsDigit c = false) (hplus : c ≠ BitVec.ofNat 8 43)
-    (htilde : c ≠ BitVec.ofNat 8 126) (hminus : c ≠ BitVec.ofNat 8 45) :
+    (h : holIsDigit c = false ∧ c ≠ BitVec.ofNat 8 43 ∧
+      c ≠ BitVec.ofNat 8 126 ∧ c ≠ BitVec.ofNat 8 45) :
     fromString (MlString.implode (c :: x)) = none := by
+  obtain ⟨hdigit, hplus, htilde, hminus⟩ := h
   have hstrlen : strlen (MlString.implode (c :: x)) = x.length + 1 := by
     rw [strlen_eq_explode_length, MlString.explode_implode]
     simp
@@ -1134,7 +1136,7 @@ theorem fromString_EQ_NONE (c : HolChar) (x : List HolChar)
     rw [List.all_cons, hdigit]
     simp
   have hiff := fromChars_IS_SOME_IFF (strlen (MlString.implode (c :: x)))
-    (MlString.implode (c :: x)) (by simp [hstrlen]) hpos
+    (MlString.implode (c :: x)) ⟨by simp [hstrlen], hpos⟩
   have hn : (fromChars (strlen (MlString.implode (c :: x)))
       (MlString.implode (c :: x))).isSome = false := by
     cases hc : (fromChars (strlen (MlString.implode (c :: x)))
@@ -1348,18 +1350,19 @@ private theorem fromChars_implode_digits (s : List HolChar) (hne : s ≠ [])
     lemmas (about 3x the 20-line script, noted beside the declaration). -/
 @[hol "cakeml/basis/pure/mlintScript.sml" "fromString_thm"]
 theorem fromString_thm (str : List HolChar)
-    (hne : str ≠ [])
-    (hdigit : (holHd str ≠ BitVec.ofNat 8 126 ∧ holHd str ≠ BitVec.ofNat 8 45 ∧
-        holHd str ≠ BitVec.ofNat 8 43) → str.all holIsDigit = true)
-    (hsign : (holHd str = BitVec.ofNat 8 126 ∨ holHd str = BitVec.ofNat 8 45 ∨
+    (h : str ≠ [] ∧
+      ((holHd str ≠ BitVec.ofNat 8 126 ∧ holHd str ≠ BitVec.ofNat 8 45 ∧
+        holHd str ≠ BitVec.ofNat 8 43) → str.all holIsDigit = true) ∧
+      ((holHd str = BitVec.ofNat 8 126 ∨ holHd str = BitVec.ofNat 8 45 ∨
         holHd str = BitVec.ofNat 8 43) →
-        (str.drop 1).all holIsDigit = true ∧ 2 ≤ str.length) :
+        (str.drop 1).all holIsDigit = true ∧ 2 ≤ str.length)) :
     fromString (MlString.implode str) =
       some (if holHd str = BitVec.ofNat 8 126 ∨ holHd str = BitVec.ofNat 8 45 then
           -(Int.ofNat (holNumFromDecString (str.drop 1)))
         else if holHd str = BitVec.ofNat 8 43 then
           Int.ofNat (holNumFromDecString (str.drop 1))
         else Int.ofNat (holNumFromDecString str)) := by
+  obtain ⟨hne, hdigit, hsign⟩ := h
   obtain ⟨c, cs, rfl⟩ := List.exists_cons_of_ne_nil hne
   have hhd : holHd (c :: cs) = c := rfl
   have hstrlen := strlen_implode_cons c cs
@@ -1425,19 +1428,19 @@ theorem fromString_thm (str : List HolChar)
     the same statement and proves it from `fromString_thm`. -/
 @[hol "cakeml/basis/pure/mlintScript.sml" "fromString_eq_unsafe"]
 theorem fromString_eq_unsafe (str : List HolChar)
-    (hne : str ≠ [])
-    (hdigit : (holHd str ≠ BitVec.ofNat 8 126 ∧ holHd str ≠ BitVec.ofNat 8 45 ∧
-        holHd str ≠ BitVec.ofNat 8 43) → str.all holIsDigit = true)
-    (hsign : (holHd str = BitVec.ofNat 8 126 ∨ holHd str = BitVec.ofNat 8 45 ∨
+    (h : str ≠ [] ∧
+      ((holHd str ≠ BitVec.ofNat 8 126 ∧ holHd str ≠ BitVec.ofNat 8 45 ∧
+        holHd str ≠ BitVec.ofNat 8 43) → str.all holIsDigit = true) ∧
+      ((holHd str = BitVec.ofNat 8 126 ∨ holHd str = BitVec.ofNat 8 45 ∨
         holHd str = BitVec.ofNat 8 43) →
-        (str.drop 1).all holIsDigit = true ∧ 2 ≤ str.length) :
+        (str.drop 1).all holIsDigit = true ∧ 2 ≤ str.length)) :
     fromString (MlString.implode str) =
       some (if holHd str = BitVec.ofNat 8 126 ∨ holHd str = BitVec.ofNat 8 45 then
           -(Int.ofNat (holNumFromDecString (str.drop 1)))
         else if holHd str = BitVec.ofNat 8 43 then
           Int.ofNat (holNumFromDecString (str.drop 1))
         else Int.ofNat (holNumFromDecString str)) :=
-  fromString_thm str hne hdigit hsign
+  fromString_thm str h
 
 /-- The head of a decimal rendering is a digit. -/
 private theorem holIsDigit_holHd_decString (n : Nat) :
@@ -1495,7 +1498,7 @@ theorem fromString_int_to_string (negChar : HolChar) (i : Int)
       rw [List.length_cons]
       omega
     have hval := fromString_thm (negChar :: holNumToDecString i.natAbs)
-      (by simp) hdigit hsign
+      ⟨by simp, hdigit, hsign⟩
     change fromString (MlString.implode (negChar :: holNumToDecString i.natAbs)) =
       some i
     have hcond : holHd (negChar :: holNumToDecString i.natAbs) =
@@ -1531,7 +1534,7 @@ theorem fromString_int_to_string (negChar : HolChar) (i : Int)
         · exact absurd hh hsigns.2.1
         · exact absurd hh hsigns.2.2
     have hval := fromString_thm (holNumToDecString i.natAbs)
-      (holNumToDecString_ne_nil i.natAbs) hdigit hsign
+      ⟨holNumToDecString_ne_nil i.natAbs, hdigit, hsign⟩
     have hcond : ¬(holHd (holNumToDecString i.natAbs) = BitVec.ofNat 8 126 ∨
         holHd (holNumToDecString i.natAbs) = BitVec.ofNat 8 45) := by
       intro hc

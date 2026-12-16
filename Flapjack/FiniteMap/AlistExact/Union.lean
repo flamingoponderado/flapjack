@@ -178,15 +178,15 @@ theorem holFmapAsFiniteSupportParamWitness_distinctFupdateListUnion_f {α β : T
 /-- Original `DISTINCT_FUPDATE_LIST_UNION` (`cakeml/misc/miscScript.sml:3228`):
 updating a map with a list whose keys are distinct and disjoint from the map's
 domain equals the union with the association-list map. HOL states the two
-premises as one conjunction; the Lean declaration keeps one hypothesis for each
-conjunct. -/
+premises as one conjunction, kept as one Lean hypothesis. -/
 @[hol "cakeml/misc/miscScript.sml" "DISTINCT_FUPDATE_LIST_UNION"
   (fmap_as_finite_support_parameters := [f])]
 theorem distinctFupdateListUnion [DecidableEq α] (ls : List (α × β))
     (f : HolFiniteMapExact α β)
-    (nodup : (ls.map Prod.fst).Nodup)
-    (disjoint : ∀ key, f.lookup key ≠ none → key ∈ ls.map Prod.fst → False) :
+    (h : (ls.map Prod.fst).Nodup ∧
+      ∀ key, f.lookup key ≠ none → key ∈ ls.map Prod.fst → False) :
     f.updateListEq ls = union f (alistToFmap ls) := by
+  obtain ⟨nodup, disjoint⟩ := h
   rw [fupdateListAlistToFmap, alistToFmapReverseNodup ls nodup]
   exact union_comm (alistToFmap ls) f (by
     intro key hlookup hdefined

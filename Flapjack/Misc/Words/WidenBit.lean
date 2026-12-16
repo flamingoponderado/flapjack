@@ -35,8 +35,9 @@ namespace Flapjack
     below `2 ^ i`, so bit `i` is clear. -/
 @[hol "cakeml/misc/miscScript.sml" "NOT_w2w_bit" (words_as_type_indexed_bitvec)]
 theorem holNot_w2w_bit (width : Nat) [NeZero width] (w : BitVec 8) (i : Nat)
-    (h1 : 8 ≤ i) (h2 : i < width) :
+    (h : 8 ≤ i ∧ i < width) :
     (BitVec.setWidth width w : BitVec width).getLsbD i = false := by
+  obtain ⟨h1, h2⟩ := h
   rw [BitVec.getLsbD_setWidth]
   have hi : decide (i < width) = true := by simp [h2]
   rw [hi]

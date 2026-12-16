@@ -143,8 +143,9 @@ relaxation; the untagged helpers above are shared with the remaining laws. -/
 @[hol "cakeml/semantics/proofs/semanticPrimitivesPropsScript.sml" "do_app_ffi_unchanged"]
 theorem doApp_ffi_unchanged {σ : Type} (st : Store Value) (ffi : HolFfiState σ) (op : Op)
     (vs : List Value) (st' : Store Value) (ffi' : HolFfiState σ) (res : Result Value Value)
-    (hne : ∀ s : Flapjack.Basis.Pure.MlString.MlString, op ≠ .ffi s)
-    (h : doApp (st, ffi) op vs = some ((st', ffi'), res)) : ffi = ffi' := by
+    (h : (∀ s : Flapjack.Basis.Pure.MlString.MlString, op ≠ .ffi s) ∧
+      doApp (st, ffi) op vs = some ((st', ffi'), res)) : ffi = ffi' := by
+  obtain ⟨hne, h⟩ := h
   cases op
   all_goals (try (exact absurd rfl (hne ‹Flapjack.Basis.Pure.MlString.MlString›)))
   all_goals (try (simp only [doApp] at h))
@@ -495,6 +496,6 @@ theorem doApp_ffi_changed {σ : Type} (st : Store Value) (ffi : HolFfiState σ) 
           | vectorv _ => simp at hdo
           | env _ _ => simp at hdo
   · exact absurd (doApp_ffi_unchanged st ffi op vs st' ffi' res
-      (fun s h => hffi ⟨s, h⟩) hdo) hne
+      ⟨fun s h => hffi ⟨s, h⟩, hdo⟩) hne
 
 end Flapjack.SemanticPrimitivesHOL

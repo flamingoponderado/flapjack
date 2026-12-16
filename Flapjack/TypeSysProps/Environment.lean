@@ -374,8 +374,9 @@ theorem typeDsSing (extra : Bool) (tenv : TypeEnv) (d : Dec) (ids : TypeIds) (r 
 @[hol "cakeml/semantics/proofs/weakeningScript.sml" "eLookupC_weak"]
 theorem eLookupC_weak (cn : Ident MlString MlString) (tenv tenv' : TypeEnv)
     (tvs : List MlString) (ts : List SemanticT) (tn : TypeIdent)
-    (hweak : weakTenv tenv' tenv) (hlookup : nsLookup tenv.c cn = some (tvs, ts, tn)) :
+    (h : weakTenv tenv' tenv ∧ nsLookup tenv.c cn = some (tvs, ts, tn)) :
     nsLookup tenv'.c cn = some (tvs, ts, tn) := by
+  obtain ⟨hweak, hlookup⟩ := h
   obtain ⟨entry, hentry, heq⟩ := hweak.2.1 cn (tvs, ts, tn) hlookup
   rw [heq]
   exact hentry
@@ -386,8 +387,9 @@ theorem eLookupC_weak (cn : Ident MlString MlString) (tenv tenv' : TypeEnv)
 @[hol "cakeml/semantics/proofs/weakeningScript.sml" "eLookupV_weak"]
 theorem eLookupV_weak (n : Ident MlString MlString) (tenv tenv' : TypeEnv)
     (tvs : Nat) (t : SemanticT)
-    (hweak : weakTenv tenv' tenv) (hlookup : nsLookup tenv.v n = some (tvs, t)) :
+    (h : weakTenv tenv' tenv ∧ nsLookup tenv.v n = some (tvs, t)) :
     ∃ tvs' t', nsLookup tenv'.v n = some (tvs', t') ∧ tschemeInst (tvs, t) (tvs', t') := by
+  obtain ⟨hweak, hlookup⟩ := h
   obtain ⟨entry, hentry, hrel⟩ := hweak.1.1 n (tvs, t) hlookup
   obtain ⟨tvs', t'⟩ := entry
   exact ⟨tvs', t', hentry, hrel⟩

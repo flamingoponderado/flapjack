@@ -283,8 +283,9 @@ theorem fieldsHOL_next (ls l1 : List HolChar) (l2 : List (List HolChar))
 string and the last field. -/
 @[hol "cakeml/misc/miscScript.sml" "FIELDS_full"]
 theorem fieldsHOL_full (P : HolChar → Bool) (ls l1 : List HolChar)
-    (l2 : List (List HolChar)) (hfields : fieldsHOL P ls = l1 :: l2)
-    (hlong : ls.length ≤ l1.length) : l1 = ls ∧ l2 = [] := by
+    (l2 : List (List HolChar))
+    (h : fieldsHOL P ls = l1 :: l2 ∧ ls.length ≤ l1.length) : l1 = ls ∧ l2 = [] := by
+  obtain ⟨hfields, hlong⟩ := h
   induction ls using fieldsHOL.induct P with
   | case1 =>
     simp [fieldsHOL] at hfields
@@ -531,7 +532,8 @@ theorem splitlinesHOL_next (ls ln : List HolChar) (lns : List (List HolChar))
         rw [hfr, hfl]
       have hshort : ln.length < (hd :: tl).length := by
         by_cases hc : (hd :: tl).length ≤ ln.length
-        · have hfull := fieldsHOL_full newlineP (hd :: tl) ln (x :: xs) hfr' hc
+        · have hfull := fieldsHOL_full newlineP (hd :: tl) ln (x :: xs)
+            ⟨hfr', hc⟩
           exact absurd hfull.2 (by simp)
         · omega
       have hnext := fieldsHOL_next (hd :: tl) ln (x :: xs) newlineP hfr' hshort
@@ -594,7 +596,7 @@ theorem flat_map_tokens_fields (P' : HolChar → Bool) (ls : List HolChar)
           have ih' := ih t.length hlen' t rfl
           rw [hrest] at ih'
           rw [ih', ← ht', tokensHOL_append P ln c t hpc']
-        · have hfull := fieldsHOL_full P' (hd :: tl) ln rest hfr (by omega)
+        · have hfull := fieldsHOL_full P' (hd :: tl) ln rest ⟨hfr, by omega⟩
           rw [hfull.1, hfull.2]
           simp
   exact key ls.length ls rfl

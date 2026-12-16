@@ -449,10 +449,10 @@ theorem weakTenvE_refl (tenvE : TenvValExp) : weakTenvE tenvE tenvE := by
     `num_tvs` shrinks. HOL closes this with `check_freevars_add`. -/
 @[hol "cakeml/semantics/proofs/weakeningScript.sml" "weak_tenvE_freevars"]
 theorem weakTenvE_freevars (tenv tenv' : TenvValExp) (tvs : List MlString)
-    (t : SemanticT) (hweak : weakTenvE tenv' tenv)
-    (hfree : checkFreevars (numTvs tenv) tvs t = true) :
-    checkFreevars (numTvs tenv') tvs t = true :=
-  checkFreevarsAdd (numTvs tenv) tvs t hfree (numTvs tenv') hweak.1
+    (t : SemanticT) (h : weakTenvE tenv' tenv ∧ checkFreevars (numTvs tenv) tvs t = true) :
+    checkFreevars (numTvs tenv') tvs t = true := by
+  obtain ⟨hweak, hfree⟩ := h
+  exact checkFreevarsAdd (numTvs tenv) tvs t hfree (numTvs tenv') hweak.1
 
 /-- Original `weak_tenvE_bind` (`weakeningScript.sml:82`): binding the same
     variable in both environments preserves the weakening. HOL's

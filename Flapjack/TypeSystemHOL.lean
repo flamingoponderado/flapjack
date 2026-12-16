@@ -23,10 +23,11 @@ inductive SemanticT where
     universal. -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "t_ind"]
 theorem t_ind (P : SemanticT → Prop)
-    (hvar : ∀ m, P (.var m)) (hdb : ∀ n, P (.varDb n))
-    (happ : ∀ l n, (∀ a ∈ l, P a) → P (.app l n)) :
-    ∀ t, P t :=
-  SemanticT.rec (motive_1 := P) (motive_2 := fun l => ∀ a ∈ l, P a)
+    (h : (∀ m, P (.var m)) ∧ (∀ n, P (.varDb n)) ∧
+      (∀ l n, (∀ a ∈ l, P a) → P (.app l n))) :
+    ∀ t, P t := by
+  obtain ⟨hvar, hdb, happ⟩ := h
+  exact SemanticT.rec (motive_1 := P) (motive_2 := fun l => ∀ a ∈ l, P a)
     hvar hdb (fun l n ih => happ l n ih)
     (fun a ha => by simp at ha)
     (fun head tail hh ht a ha => by
@@ -39,10 +40,11 @@ theorem t_ind (P : SemanticT → Prop)
     vacuous binder `v2` is the induction target and is kept. -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "typeSystem_t_ind"]
 theorem typeSystem_t_ind (P : SemanticT → Prop)
-    (hvar : ∀ tv, P (.var tv)) (hdb : ∀ n, P (.varDb n))
-    (happ : ∀ ts' tn, (∀ a ∈ ts', P a) → P (.app ts' tn)) :
-    ∀ v2, P v2 :=
-  SemanticT.rec (motive_1 := P) (motive_2 := fun l => ∀ a ∈ l, P a)
+    (h : (∀ tv, P (.var tv)) ∧ (∀ n, P (.varDb n)) ∧
+      (∀ ts' tn, (∀ a ∈ ts', P a) → P (.app ts' tn))) :
+    ∀ v2, P v2 := by
+  obtain ⟨hvar, hdb, happ⟩ := h
+  exact SemanticT.rec (motive_1 := P) (motive_2 := fun l => ∀ a ∈ l, P a)
     hvar hdb (fun l n ih => happ l n ih)
     (fun a ha => by simp at ha)
     (fun head tail hh ht a ha => by

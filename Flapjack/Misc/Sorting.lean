@@ -119,11 +119,12 @@ theorem holSortedTl {α : Type} (R : α → α → Prop) (x : α) (xs : List α)
 
 /-- Exact HOL `SORTED_ALL_DISTINCT` (`sortingScript.sml:1853-1860`): an
 irreflexive and transitive relation's sorted list has distinct elements. HOL's
-conjunction premise is split into two Lean hypotheses. -/
+conjunction premise is kept as one Lean hypothesis. -/
 @[hol "HOL/src/sort/sortingScript.sml" "SORTED_ALL_DISTINCT"]
 theorem holSorted_all_distinct {α : Type} (ls : List α) (R : α → α → Prop)
-    (hIrr : holIrreflexive R) (hTr : holTransitive R) (hS : holSorted R ls) :
+    (h : holIrreflexive R ∧ holTransitive R) (hS : holSorted R ls) :
     ls.Nodup := by
+  obtain ⟨hIrr, hTr⟩ := h
   induction ls with
   | nil => exact List.nodup_nil
   | cons x xs ih =>

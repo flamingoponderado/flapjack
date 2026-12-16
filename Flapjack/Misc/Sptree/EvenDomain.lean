@@ -35,11 +35,11 @@ namespace Flapjack
     the hypothesis) and the old domain (even by the other hypothesis). -/
 @[hol "cakeml/misc/miscScript.sml" "EVEN_fromList2_lemma"]
 theorem evenFromList2Lemma {α : Type} (l : List α) (n : Nat) (t : Spt α)
-    (hn : holEven n)
-    (ht : ∀ x, sptDomain t x → holEven x) :
+    (h : holEven n ∧ ∀ x, sptDomain t x → holEven x) :
     ∀ x, sptDomain
       (l.foldl (fun (p : Nat × Spt α) a => (p.1 + 2, sptInsert p.1 a p.2)) (n, t)).2 x →
       holEven x := by
+  obtain ⟨hn, ht⟩ := h
   induction l generalizing n t with
   | nil =>
     intro x hx

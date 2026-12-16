@@ -155,10 +155,10 @@ private def eappReassocMotive (pt : PT) : Prop :=
     the generic grammar-tree carrier (see the module note). -/
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "eapp_reassociated"]
 theorem eapp_reassociated (pt bpt : PT) (pf bf : List (Token × Locs))
-    (h1 : validLptree cmlG pt) (h2 : treeHead pt = .nt (mkNT .nEapp))
-    (h3 : realFringe pt = pf.map (Prod.map Symbol.tok id))
-    (h4 : validLptree cmlG bpt) (h5 : treeHead bpt = .nt (mkNT .nEbase))
-    (h6 : realFringe bpt = bf.map (Prod.map Symbol.tok id)) :
+    (h : validLptree cmlG pt ∧ treeHead pt = .nt (mkNT .nEapp) ∧
+      realFringe pt = pf.map (Prod.map Symbol.tok id) ∧
+      validLptree cmlG bpt ∧ treeHead bpt = .nt (mkNT .nEbase) ∧
+      realFringe bpt = bf.map (Prod.map Symbol.tok id)) :
     ∃ pt' bpt', validLptree cmlG pt' ∧ validLptree cmlG bpt' ∧
       leftLoc (treeLoc bpt') = leftLoc (treeLoc pt) ∧
       rightLoc (treeLoc pt') = rightLoc (treeLoc bpt) ∧
@@ -166,6 +166,7 @@ theorem eapp_reassociated (pt bpt : PT) (pf bf : List (Token × Locs))
       realFringe bpt' ++ realFringe pt' =
         (pf ++ bf).map (Prod.map Symbol.tok id) ∧
       mkNd (mkNT .nEapp) [pt, bpt] = leftInsert1Gen bpt' pt' := by
+  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
   revert h1 h2 h3 h4 h5 h6 bpt pf bf
   show eappReassocMotive pt
   refine Flapjack.Misc.Grammar.ParseTree.rec (motive_1 := eappReassocMotive)
@@ -474,10 +475,10 @@ private def dtypeReassocMotive (pt : PT) : Prop :=
     note). -/
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "dtype_reassociated"]
 theorem dtype_reassociated (pt bpt : PT) (pf bf : List (Token × Locs))
-    (h1 : validLptree cmlG pt) (h2 : treeHead pt = .nt (mkNT .nDType))
-    (h3 : realFringe pt = pf.map (Prod.map Symbol.tok id))
-    (h4 : validLptree cmlG bpt) (h5 : treeHead bpt = .nt (mkNT .nTyOp))
-    (h6 : realFringe bpt = bf.map (Prod.map Symbol.tok id)) :
+    (h : validLptree cmlG pt ∧ treeHead pt = .nt (mkNT .nDType) ∧
+      realFringe pt = pf.map (Prod.map Symbol.tok id) ∧
+      validLptree cmlG bpt ∧ treeHead bpt = .nt (mkNT .nTyOp) ∧
+      realFringe bpt = bf.map (Prod.map Symbol.tok id)) :
     ∃ pt' bpt', validLptree cmlG pt' ∧ validLptree cmlG bpt' ∧
       validLptree cmlG (leftmostGen pt') ∧
       treeHead (leftmostGen pt') = .nt (mkNT .nTyOp) ∧
@@ -486,6 +487,7 @@ theorem dtype_reassociated (pt bpt : PT) (pf bf : List (Token × Locs))
       leftLoc (treeLoc bpt') = leftLoc (treeLoc pt) ∧
       rightLoc (treeLoc pt') = rightLoc (treeLoc bpt) ∧
       mkNd (mkNT .nDType) [pt, bpt] = leftInsert2Gen bpt' pt' := by
+  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
   revert h1 h2 h3 h4 h5 h6 bpt pf bf
   show dtypeReassocMotive pt
   refine Flapjack.Misc.Grammar.ParseTree.rec (motive_1 := dtypeReassocMotive)
@@ -745,12 +747,12 @@ theorem lassoc_reassociated {α β : Type} (G : Grammar α β) (P : Sum β Nat)
     (pf sf cf : List (α × Locs))
     (h1 : G.rules.lookup P = some (fun rhs : List (Symbol α β) =>
         rhs = [.nt P, SEP, C] ∨ rhs = [C]))
-    (h2 : validLptree G ppt) (h3 : treeHead ppt = .nt P)
-    (h4 : realFringe ppt = pf.map (Prod.map Symbol.tok id))
-    (h5 : validLptree G spt) (h6 : treeHead spt = SEP)
-    (h7 : realFringe spt = sf.map (Prod.map Symbol.tok id))
-    (h8 : validLptree G cpt) (h9 : treeHead cpt = C)
-    (h10 : realFringe cpt = cf.map (Prod.map Symbol.tok id)) :
+    (hrest : validLptree G ppt ∧ treeHead ppt = .nt P ∧
+      realFringe ppt = pf.map (Prod.map Symbol.tok id) ∧
+      validLptree G spt ∧ treeHead spt = SEP ∧
+      realFringe spt = sf.map (Prod.map Symbol.tok id) ∧
+      validLptree G cpt ∧ treeHead cpt = C ∧
+      realFringe cpt = cf.map (Prod.map Symbol.tok id)) :
     ∃ cpt' spt' ppt', validLptree G ppt' ∧ treeHead ppt' = .nt P ∧
       validLptree G spt' ∧ treeHead spt' = SEP ∧
       validLptree G cpt' ∧ treeHead cpt' = C ∧
@@ -759,6 +761,7 @@ theorem lassoc_reassociated {α β : Type} (G : Grammar α β) (P : Sum β Nat)
       leftLoc (treeLoc cpt') = leftLoc (treeLoc ppt) ∧
       rightLoc (treeLoc ppt') = rightLoc (treeLoc cpt) ∧
       mkNd P [ppt, spt, cpt] = leftInsertGen cpt' P spt' ppt' := by
+  obtain ⟨h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ := hrest
   revert h10 h9 h8 h7 h6 h5 h4 h3 h2 cf sf pf cpt spt
   show lassocReassocMotive G P SEP C ppt
   refine Flapjack.Misc.Grammar.ParseTree.rec

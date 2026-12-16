@@ -546,16 +546,17 @@ theorem holNondivLtreeBindAlt {σ : Type} {width : Nat} [NeZero width] [Nonempty
     (fs : HolFst σ) (t : HolPtree width) (fs' : HolFst σ)
     (k : PanItreePayload width → HolPtree width) (n : Nat)
     (r : PanItreePayload width) :
-    holBind (holLtree (γ := PanItreePayload width) fs t)
-        (fun a => holLtree (γ := PanItreePayload width) fs' (k a)) = (tau^[n]) (ret r) →
-      fs' = (fs.1, (holCompFfi fs t).2) →
+    (h : holBind (holLtree (γ := PanItreePayload width) fs t)
+        (fun a => holLtree (γ := PanItreePayload width) fs' (k a)) = (tau^[n]) (ret r) ∧
+      fs' = (fs.1, (holCompFfi fs t).2)) →
         ∃ (n' : Nat) (r' : PanItreePayload width),
           holLtree (γ := PanItreePayload width) fs t = (tau^[n']) (ret r') ∧
           ∃ (n'' : Nat),
             holLtree (γ := PanItreePayload width) (fs.1, (holCompFfi fs t).2) (k r') =
               (tau^[n'']) (ret r) ∧ n' + n'' = n := by
-  intro h hfs
+  intro h
+  obtain ⟨hbind, hfs⟩ := h
   subst hfs
-  exact holNondivLtreeBind fs t k n r h
+  exact holNondivLtreeBind fs t k n r hbind
 
 end Flapjack

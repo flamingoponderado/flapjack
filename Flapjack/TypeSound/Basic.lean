@@ -189,8 +189,8 @@ theorem holFmapAsFiniteSupportParamWitness_typeRecfunEnv_help_tenvS
     recursive closure built from that function list is typed at its binding type.
     HOL's vacuous `fn` binder is polymorphic (`fn :α` in the typed replay
     `type_recfun_env_help_typed`), so Lean binds `{α : Type}` and keeps it as `_fn`.
-    HOL states the eight premises as one right-nested conjunction; Lean keeps one
-    hypothesis per conjunct, and the lookup premise's inner `fn` binder becomes the
+    HOL states the eight premises as one right-nested conjunction, kept as one
+    Lean hypothesis; the lookup premise's inner `fn` binder becomes the
     bound `name` of the hypothesis. HOL inducts on `funs` and inverts the head
     `type_e_cases`; Lean inducts on the list with the lookup property inside the
     induction motive (so the tail gets the property restricted by the head's
@@ -207,19 +207,18 @@ theorem typeRecfunEnv_help {α : Type} (_fn : α)
     (tenv : TypeEnv) (bindings : List (MlString × SemanticT))
     (tenvE : TenvValExp) (env : SemEnv Value) (tenvS : HolFiniteMapExact Nat StoreT)
     (tvs : Nat) (bindings' : List (MlString × SemanticT))
-    (hdistinct : (funs'.map Prod.fst).Nodup)
-    (hok : tenvOk tenv)
-    (hall : typeAllEnv ctMap tenvS env { tenv with v := addTenvE tenvE tenv.v })
-    (hvalOk : tenvValExpOk tenvE)
-    (hnum : numTvs tenvE = 0)
-    (hlookup : ∀ (name : MlString) (t : SemanticT), bindings.lookup name = some t →
-      bindings'.lookup name = some t)
-    (hfuns' : TypeFuns tenv (bindVarList 0 bindings' (bindTvar tvs tenvE)) funs' bindings')
-    (hfuns : TypeFuns tenv (bindVarList 0 bindings' (bindTvar tvs tenvE)) funs bindings) :
+    (h : (funs'.map Prod.fst).Nodup ∧ tenvOk tenv ∧
+      typeAllEnv ctMap tenvS env { tenv with v := addTenvE tenvE tenv.v } ∧
+      tenvValExpOk tenvE ∧ numTvs tenvE = 0 ∧
+      (∀ (name : MlString) (t : SemanticT), bindings.lookup name = some t →
+        bindings'.lookup name = some t) ∧
+      TypeFuns tenv (bindVarList 0 bindings' (bindTvar tvs tenvE)) funs' bindings' ∧
+      TypeFuns tenv (bindVarList 0 bindings' (bindTvar tvs tenvE)) funs bindings) :
     List.Forall₂ (fun (p : MlString × Value) (q : MlString × Nat × SemanticT) =>
         p.1 = q.1 ∧ TypeV q.2.1 ctMap tenvS p.2 q.2.2)
       (funs.map fun (fn, _n, _e) => (fn, .recclosure env funs' fn))
       (bindings.map fun (x, t) => (x, tvs, t)) := by
+  obtain ⟨hdistinct, hok, hall, hvalOk, hnum, hlookup, hfuns', hfuns⟩ := h
   have main : ∀ (funs : List (MlString × MlString × AstHOL.Exp))
       (bindings : List (MlString × SemanticT)),
       TypeFuns tenv (bindVarList 0 bindings' (bindTvar tvs tenvE)) funs bindings →
@@ -298,18 +297,18 @@ theorem typeRecfunEnv
     (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
     (tenvS : HolFiniteMapExact Nat StoreT) (tvs : Nat) (tenv : TypeEnv)
     (tenvE : TenvValExp) (env : SemEnv Value) (bindings : List (MlString × SemanticT))
-    (hok : tenvOk tenv)
-    (hall : typeAllEnv ctMap tenvS env { tenv with v := addTenvE tenvE tenv.v })
-    (hvalOk : tenvValExpOk tenvE)
-    (hnum : numTvs tenvE = 0)
-    (hfuns : TypeFuns tenv (bindVarList 0 bindings (bindTvar tvs tenvE)) funs bindings)
-    (hdistinct : (funs.map Prod.fst).Nodup) :
+    (h : tenvOk tenv ∧
+      typeAllEnv ctMap tenvS env { tenv with v := addTenvE tenvE tenv.v } ∧
+      tenvValExpOk tenvE ∧ numTvs tenvE = 0 ∧
+      TypeFuns tenv (bindVarList 0 bindings (bindTvar tvs tenvE)) funs bindings ∧
+      (funs.map Prod.fst).Nodup) :
     List.Forall₂ (fun (p : MlString × Value) (q : MlString × Nat × SemanticT) =>
         p.1 = q.1 ∧ TypeV q.2.1 ctMap tenvS p.2 q.2.2)
       (funs.map fun (fn, _n, _e) => (fn, .recclosure env funs fn))
-      (bindings.map fun (x, t) => (x, tvs, t)) :=
-  typeRecfunEnv_help (ofString "") funs funs ctMap tenv bindings tenvE env tenvS tvs bindings
-    hdistinct hok hall hvalOk hnum (fun _ _ h => h) hfuns hfuns
+      (bindings.map fun (x, t) => (x, tvs, t)) := by
+  obtain ⟨hok, hall, hvalOk, hnum, hfuns, hdistinct⟩ := h
+  exact typeRecfunEnv_help (ofString "") funs funs ctMap tenv bindings tenvE env tenvS tvs
+    bindings ⟨hdistinct, hok, hall, hvalOk, hnum, fun _ _ h => h, hfuns, hfuns⟩
 
 /-- Canonical-map witness for the `type_v_Boolv` constructor-map parameter. -/
 theorem holFmapAsFiniteSupportParamWitness_typeV_boolValue_ctMap
@@ -363,8 +362,8 @@ theorem holFmapAsFiniteSupportParamWitness_storeAssign_type_sound_tenvS
 
 /-- Original `store_assign_type_sound` (`typeSoundScript.sml:545`): assigning a
     store value of the type recorded for that location keeps the store well typed.
-    HOL states the three premises as one conjunction; Lean keeps one hypothesis per
-    conjunct, and the explicit quantifier order ctMap tenvS store sv st l is
+    HOL states the three premises as one conjunction, kept as one Lean hypothesis;
+    the explicit quantifier order ctMap tenvS store sv st l is
     preserved. `store_assign` is the tagged `storeAssign` (the `do`-block over
     `store[n]?`), `type_s`/`type_sv` the tagged `typeS`/`typeSv`, and HOL's
     `store_v_same_type_def` case split is discharged by cases over the `StoreT`
@@ -376,10 +375,10 @@ theorem storeAssign_type_sound
     (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
     (tenvS : HolFiniteMapExact Nat StoreT) (store : Store Value)
     (sv : StoreValue Value) (st : StoreT) (l : Nat)
-    (hts : typeS ctMap store tenvS)
-    (hlookup : tenvS.lookup l = some st)
-    (htsv : typeSv ctMap tenvS sv st) :
+    (h : typeS ctMap store tenvS ∧ tenvS.lookup l = some st ∧
+      typeSv ctMap tenvS sv st) :
     ∃ store', storeAssign l sv store = some store' ∧ typeS ctMap store' tenvS := by
+  obtain ⟨hts, hlookup, htsv⟩ := h
   obtain ⟨old, hold⟩ := (hts l).1.mp ⟨st, hlookup⟩
   simp only [storeLookup] at hold
   have holdTyped : typeSv ctMap tenvS old st := (hts l).2 st old ⟨hlookup, hold⟩
@@ -540,14 +539,14 @@ theorem everyListRel (n : Nat)
 
 /-- Original `same_ctor_and_same_tid` (`typeSoundScript.sml:1112`): two stamps with
     the same constructor and the same type are equal. HOL states the two premises
-    as one conjunction; Lean keeps one hypothesis per conjunct. `same_ctor` is
-    `stamp1 = stamp2` in HOL, so the `same_type` conjunct is vacuous: it is kept
-    as `_h2` and documented rather than dropped. -/
+    as one conjunction, kept as one Lean hypothesis. `same_ctor` is
+    `stamp1 = stamp2` in HOL, so the `same_type` conjunct is vacuous: it stays
+    in the hypothesis conjunction and is documented rather than dropped. -/
 @[hol "cakeml/semantics/proofs/typeSoundScript.sml" "same_ctor_and_same_tid"]
 theorem sameCtor_and_sameTid (stamp1 stamp2 : Stamp)
-    (h1 : sameCtor stamp1 stamp2 = true) (_h2 : sameType stamp1 stamp2 = true) :
+    (h : sameCtor stamp1 stamp2 = true ∧ sameType stamp1 stamp2 = true) :
     stamp1 = stamp2 := by
-  exact of_decide_eq_true h1
+  exact of_decide_eq_true h.1
 
 /-- Flapjack proof infrastructure for `type_v_list_to_v`: a value that decodes to
     the list `xs` is exactly the re-encoding of `xs`. Not a separate HOL
@@ -613,16 +612,16 @@ theorem holFmapAsFiniteSupportParamWitness_typeV_listToValue_tenvS
 
 /-- Original `type_v_list_to_v` (`typeSoundScript.sml:634`): a value typed at `t`
     that decodes to the list `xs` makes the re-encoded list typed at `t`. HOL
-    states the two premises as one conjunction; Lean keeps one hypothesis per
-    conjunct. -/
+    states the two premises as one conjunction, kept as one Lean hypothesis. -/
 @[hol "cakeml/semantics/proofs/typeSoundScript.sml" "type_v_list_to_v"
   (fmap_as_finite_support_parameters := [ctMap, tenvS])]
 theorem typeV_listToValue (x : Value) (xs : List Value) (t : SemanticT)
     (n : Nat)
     (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
     (tenvS : HolFiniteMapExact Nat StoreT)
-    (h1 : TypeV n ctMap tenvS x t) (h2 : valueToList x = some xs) :
+    (h : TypeV n ctMap tenvS x t ∧ valueToList x = some xs) :
     TypeV n ctMap tenvS (listToValue xs) t := by
+  obtain ⟨h1, h2⟩ := h
   rw [← eq_listToValue_of_valueToList x xs h2]
   exact h1
 
@@ -669,24 +668,25 @@ theorem holFmapAsFiniteSupportParamWitness_typeV_listToValue_append_tenvS
 /-- Original `type_v_list_to_v_APPEND` (`typeSoundScript.sml:641`): appending two
     lists whose encodings are both typed at the same element type yields an
     encoding typed at that element type. HOL states the three premises as one
-    conjunction; Lean keeps one hypothesis per conjunct. -/
+    conjunction, kept as one Lean hypothesis. -/
 @[hol "cakeml/semantics/proofs/typeSoundScript.sml" "type_v_list_to_v_APPEND"
   (fmap_as_finite_support_parameters := [ctMap, tenvS])]
 theorem typeV_listToValue_append
     (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
     (tenvS : HolFiniteMapExact Nat StoreT) :
     ∀ (xs ys : List Value) (t : SemanticT),
-      ctMapHasLists ctMap →
-      TypeV 0 ctMap tenvS (listToValue xs) (Tlist t) →
-      TypeV 0 ctMap tenvS (listToValue ys) (Tlist t) →
+      (ctMapHasLists ctMap ∧
+        TypeV 0 ctMap tenvS (listToValue xs) (Tlist t) ∧
+        TypeV 0 ctMap tenvS (listToValue ys) (Tlist t)) →
       TypeV 0 ctMap tenvS (listToValue (xs ++ ys)) (Tlist t) := by
   intro xs
   induction xs with
   | nil =>
-    intro ys t hcl hx hy
-    simpa [listToValue] using hy
+    intro ys t hprem
+    simpa [listToValue] using hprem.2.2
   | cons x xs ih =>
-    intro ys t hcl hx hy
+    intro ys t hprem
+    obtain ⟨hcl, hx, hy⟩ := hprem
     obtain ⟨hcl1, hcl2, hcl3⟩ := hcl
     simp only [listToValue, List.cons_append] at hx ⊢
     cases hx with
@@ -705,7 +705,7 @@ theorem typeV_listToValue_append
       rename_i hxt htail
       cases htail
       rename_i hxs' _hnil
-      have hxs'' := ih ys t ⟨hcl1, hcl2, hcl3⟩ hxs' hy
+      have hxs'' := ih ys t ⟨⟨hcl1, hcl2, hcl3⟩, hxs', hy⟩
       have hvals : TypeVList 0 ctMap tenvS [x, listToValue (xs ++ ys)]
           (List.map (typeSubst (typeSubstMap ([ofString "'a"].zip [t])))
             [.var (ofString "'a"), Tlist (.var (ofString "'a"))]) := by
@@ -1052,8 +1052,8 @@ theorem holFmapAsFiniteSupportParamWitness_hasListsValueToList_tenvS
 /-- Original `has_lists_v_to_list` (`typeSoundScript.sml:138`, `[local]`): a value
     typed at a list type decodes to a value list whose members are typed at the
     element type, and the char and string decoders succeed when the element type
-    is `Tchar` or `Tstring`. HOL states the three premises as one conjunction;
-    Lean keeps one hypothesis per conjunct. The source is `[local]`, so the
+    is `Tchar` or `Tstring`. HOL states the three premises as one conjunction,
+    kept as one Lean hypothesis. The source is `[local]`, so the
     evidence is the literal typed replay `has_lists_v_to_list_typed` in
     `scripts/hol-probes/type_sound_typed_probe.out`, which records `v :v` free
     after the explicit `ctMap tvs tenvS t3` quantifiers. -/
@@ -1062,12 +1062,12 @@ theorem holFmapAsFiniteSupportParamWitness_hasListsValueToList_tenvS
 theorem hasListsValueToList
     (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
     (tvs : Nat) (tenvS : HolFiniteMapExact Nat StoreT) (t3 : SemanticT) (v : Value)
-    (hok : ctMapOk ctMap) (hlists : ctMapHasLists ctMap)
-    (hv : TypeV tvs ctMap tenvS v (Tlist t3)) :
+    (h : ctMapOk ctMap ∧ ctMapHasLists ctMap ∧ TypeV tvs ctMap tenvS v (Tlist t3)) :
     ∃ vs, valueToList v = some vs ∧
       List.Forall (fun x => TypeV tvs ctMap tenvS x t3) vs ∧
       (t3 = Tchar → ∃ vs, valueToCharList v = some vs) ∧
       (t3 = Tstring → ∃ str, valuesToString vs = some str) := by
+  obtain ⟨hok, hlists, hv⟩ := h
   induction v using valueToList.induct with
   | case1 =>
     exact ⟨[], by simp [valueToList], by simp,
@@ -1235,7 +1235,7 @@ theorem ctorCanonicalValues
         values typed lookup distinct member =>
       exact (notRecclosureType typed lookup (by simp [Tbool, TboolNum])).elim
   · intro hv hok hlists
-    exact hasListsValueToList ctMap tvs tenvS t v hok hlists hv
+    exact hasListsValueToList ctMap tvs tenvS t v ⟨hok, hlists, hv⟩
   · intro hv hok hlookup
     have hok4 := hok.2.2.2
     cases hv with
@@ -1283,18 +1283,19 @@ theorem holFmapAsFiniteSupportParamWitness_primCanonicalBoolValue_tenvS
 /-- Original `prim_canonical_Boolv_thm` (`typeSoundScript.sml:678`): a value typed at
     `Tbool` is a boolean value. It is the first conjunct of
     `ctor_canonical_values_thm`, which is how HOL proves it. HOL states the three
-    premises as one conjunction; Lean keeps one hypothesis per conjunct, and the
-    source's free variables appear in the order `tvs ctMap tenvS v`. -/
+    premises as one conjunction, kept as one Lean hypothesis, and the source's
+    free variables appear in the order `tvs ctMap tenvS v`. -/
 @[hol "cakeml/semantics/proofs/typeSoundScript.sml" "prim_canonical_Boolv_thm"
   (fmap_as_finite_support_parameters := [ctMap, tenvS])]
 theorem primCanonicalBoolValue
     (tvs : Nat)
     (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
     (tenvS : HolFiniteMapExact Nat StoreT) (v : Value)
-    (hv : TypeV tvs ctMap tenvS v Tbool) (hok : ctMapOk ctMap) (hbools : ctMapHasBools ctMap) :
-    ∃ b, v = boolValue b :=
-  (ctorCanonicalValues tvs ctMap tenvS v Tint [] TintNum (.typeStamp (ofString "") 0) [] []).1
-    hv hok hbools
+    (h : TypeV tvs ctMap tenvS v Tbool ∧ ctMapOk ctMap ∧ ctMapHasBools ctMap) :
+    ∃ b, v = boolValue b := by
+  obtain ⟨hv, hok, hbools⟩ := h
+  exact (ctorCanonicalValues tvs ctMap tenvS v Tint [] TintNum
+    (.typeStamp (ofString "") 0) [] []).1 hv hok hbools
 
 /-- Canonical-map witness for the `prim_canonical_Boolv_cases` constructor map. -/
 theorem holFmapAsFiniteSupportParamWitness_primCanonicalBoolValue_cases_ctMap
@@ -1313,8 +1314,8 @@ theorem holFmapAsFiniteSupportParamWitness_primCanonicalBoolValue_cases_tenvS
 /-- Original `prim_canonical_Boolv_cases` (`typeSoundScript.sml:681`, `[local]`): a
     value typed at `Tapp [] Tbool_num` is one of the two boolean values. HOL rewrites
     `Tbool` back to `Tapp [] Tbool_num`, applies `prim_canonical_Boolv_thm` and cases
-    the boolean; Lean states it at the tagged `Tbool` abbrev and keeps one hypothesis
-    per conjunct premise. The source is `[local]`, so the evidence is the literal
+    the boolean; Lean states it at the tagged `Tbool` abbrev and keeps HOL's
+    conjunction premise as one hypothesis. The source is `[local]`, so the evidence is the literal
     typed replay `prim_canonical_Boolv_cases_typed` in
     `scripts/hol-probes/type_sound_typed_probe.out`, which records `Tapp [] Tbool_num`
     and `Boolv T ∨ Boolv F` with the free variables `tvs ctMap tenvS v`. -/
@@ -1324,9 +1325,9 @@ theorem primCanonicalBoolValue_cases
     (tvs : Nat)
     (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
     (tenvS : HolFiniteMapExact Nat StoreT) (v : Value)
-    (hv : TypeV tvs ctMap tenvS v Tbool) (hok : ctMapOk ctMap) (hbools : ctMapHasBools ctMap) :
+    (h : TypeV tvs ctMap tenvS v Tbool ∧ ctMapOk ctMap ∧ ctMapHasBools ctMap) :
     v = boolValue true ∨ v = boolValue false := by
-  obtain ⟨b, hb⟩ := primCanonicalBoolValue tvs ctMap tenvS v hv hok hbools
+  obtain ⟨b, hb⟩ := primCanonicalBoolValue tvs ctMap tenvS v h
   cases b with
   | false => exact Or.inr hb
   | true => exact Or.inl hb
@@ -1347,8 +1348,8 @@ theorem holFmapAsFiniteSupportParamWitness_typeAllEnv_extend_store
 
 /-- Original `type_all_env_extend` (`typeSoundScript.sml:2059`): extending both
     the semantic and the declarative environment preserves the constructor and
-    value namespace agreement. HOL states the two premises as one conjunction;
-    Lean keeps one hypothesis per conjunct. `nsAll2NsAppendStd` is the copy of
+    value namespace agreement. HOL states the two premises as one conjunction,
+    kept as one Lean hypothesis. `nsAll2NsAppendStd` is the copy of
     `nsAll2_nsAppend` carrying the standard `DecidableEq` instances that
     `typeAllEnv` was elaborated with. -/
 @[hol "cakeml/semantics/proofs/typeSoundScript.sml" "type_all_env_extend"
@@ -1357,8 +1358,9 @@ theorem typeAllEnv_extend
     (ctors : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
     (store : HolFiniteMapExact Nat StoreT)
     (env1 : SemEnv Value) (tenv1 : TypeEnv) (env2 : SemEnv Value) (tenv2 : TypeEnv)
-    (h1 : typeAllEnv ctors store env1 tenv1) (h2 : typeAllEnv ctors store env2 tenv2) :
+    (h : typeAllEnv ctors store env1 tenv1 ∧ typeAllEnv ctors store env2 tenv2) :
     typeAllEnv ctors store (extendDecEnv env1 env2) (extendDecTenv tenv1 tenv2) := by
+  obtain ⟨h1, h2⟩ := h
   obtain ⟨hc1, hv1⟩ := h1
   obtain ⟨hc2, hv2⟩ := h2
   refine ⟨?_, ?_⟩
@@ -1603,15 +1605,16 @@ theorem holFmapAsFiniteSupportParamWitness_storeTypeExtension_trans_s3 {α β : 
   rfl
 
 /-- Original `store_type_extension_trans` (`typeSoundScript.sml:528`): store-type
-    extension is transitive. HOL states the two premises as one conjunction; Lean
-    keeps one hypothesis per conjunct, and uses the associativity of `union` in
+    extension is transitive. HOL states the two premises as one conjunction, kept
+    as one Lean hypothesis, and uses the associativity of `union` in
     place of HOL's `FUNION_ASSOC`. -/
 @[hol "cakeml/semantics/proofs/typeSoundScript.sml" "store_type_extension_trans"
   (fmap_as_finite_support_parameters := [s1, s2, s3])]
 theorem storeTypeExtension_trans {α β : Type} (s1 : HolFiniteMapExact α β)
     (s2 : HolFiniteMapExact α β) (s3 : HolFiniteMapExact α β)
-    (h12 : storeTypeExtension s1 s2) (h23 : storeTypeExtension s2 s3) :
+    (h : storeTypeExtension s1 s2 ∧ storeTypeExtension s2 s3) :
     storeTypeExtension s1 s3 := by
+  obtain ⟨h12, h23⟩ := h
   obtain ⟨s2', hEq12, hdisj12⟩ := h12
   obtain ⟨s3', hEq23, hdisj23⟩ := h23
   refine ⟨union s3' s2', ?_, ?_⟩

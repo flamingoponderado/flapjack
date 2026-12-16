@@ -484,14 +484,15 @@ theorem alookup_sptToSortedAList {α : Type} (i : Nat) (spt : Spt α) :
     exact holALookup_of_distinct_member _ i val ⟨sptAllDistinctMapFstToSortedAList spt, hmem⟩
 /-- Exact HOL `PERM_ALL_DISTINCT` (`HOL/src/sort/sortingScript.sml:1004`):
 two lists with distinct elements and the same members are permutations. The
-three-conjunct HOL premise is split into three Lean hypotheses. It lives here
+three-conjunct HOL premise is kept as one Lean hypothesis. It lives here
 rather than in `Flapjack/Misc/Sorting.lean` because its `List.count` proof
 needs `Mathlib.Data.List.Nodup`, whose simp lemmas would slow the existing
 `instSelect_labPres` proof downstream. -/
 @[hol "HOL/src/sort/sortingScript.sml" "PERM_ALL_DISTINCT"]
 theorem holPerm_of_nodup {α : Type} (l1 l2 : List α)
-    (h1 : l1.Nodup) (h2 : l2.Nodup) (hx : ∀ x, x ∈ l1 ↔ x ∈ l2) :
+    (h : l1.Nodup ∧ l2.Nodup ∧ ∀ x, x ∈ l1 ↔ x ∈ l2) :
     holPerm l1 l2 := by
+  obtain ⟨h1, h2, hx⟩ := h
   classical
   rw [holPerm_iff, List.perm_iff_count]
   intro a
@@ -507,7 +508,7 @@ permutations, by `PERM_ALL_DISTINCT`. -/
 @[hol "hol4/src/finite_maps/sptreeScript.sml" "PERM_toAList_toSortedAList"]
 theorem holPerm_toAList_toSortedAList {α : Type} (t : Spt α) :
     holPerm (sptToAList t) (sptToSortedAList t) := by
-  refine holPerm_of_nodup _ _ ?_ ?_ ?_
+  refine holPerm_of_nodup _ _ ⟨?_, ?_, ?_⟩
   · exact List.Nodup.of_map Prod.fst (sptAllDistinctMapFstToAList t)
   · exact List.Nodup.of_map Prod.fst (sptAllDistinctMapFstToSortedAList t)
   · intro x
