@@ -906,10 +906,11 @@ theorem wordStateRel_assign_SOME {width : Nat} [NeZero width] {C : Type} {F : Ty
     (reg : Nat) (exp : WordLangExpHOL (BitVec width))
     (s1 t1 : WordSemStateFiniteExact width C F) :
     wordStateRel reachable s t →
-      WordSemStateFiniteExact.assign reg exp s = some s1 →
-        WordSemStateFiniteExact.assign reg exp t = some t1 →
+      (hassign : WordSemStateFiniteExact.assign reg exp s = some s1 ∧
+        WordSemStateFiniteExact.assign reg exp t = some t1) →
           wordStateRel reachable s1 t1 := by
-  intro hrel hs ht
+  intro hrel hassign
+  obtain ⟨hs, ht⟩ := hassign
   have hword := wordStateRel_wordExp s exp t reachable hrel
   simp only [WordSemStateFiniteExact.assign] at hs ht
   rw [hword] at ht

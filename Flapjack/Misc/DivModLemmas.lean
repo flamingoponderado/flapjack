@@ -101,10 +101,10 @@ theorem divEqDivImp {n n' d : Nat} (h : 0 < d ∧ n ≠ n' ∧ n / d * d = n' / 
 
 /-- Original `MOD_MULT_MOD` (`arithmeticScript.sml`, re-exported through
 `miscScript.sml`): reducing modulo `n * m` and then modulo `n` is reducing
-modulo `n` directly.  HOL's two positivity premises are vacuous here, so they
-are kept as binders and marked unused. -/
+modulo `n` directly.  HOL's two positivity conjuncts are vacuous here, so the
+conjunct premise is kept as one unused binder `_h`. -/
 @[hol "HOL/src/num/theories/arithmeticScript.sml" "MOD_MULT_MOD"]
-theorem modMultMod (m n : Nat) (_hn : 0 < n) (_hm : 0 < m) (x : Nat) :
+theorem modMultMod (m n : Nat) (_h : 0 < n ∧ 0 < m) (x : Nat) :
     x % (n * m) % n = x % n :=
   Nat.mod_mul_right_mod x n m
 
@@ -112,8 +112,9 @@ theorem modMultMod (m n : Nat) (_hn : 0 < n) (_hm : 0 < m) (x : Nat) :
 `miscScript.sml`): dividing by `n` then reducing modulo `k` equals reducing
 modulo `n * k` then dividing by `n`. -/
 @[hol "HOL/src/num/theories/arithmeticScript.sml" "DIV_MOD_MOD_DIV"]
-theorem divModModDiv (m n k : Nat) (hn : 0 < n) (hk : 0 < k) :
+theorem divModModDiv (m n k : Nat) (h : 0 < n ∧ 0 < k) :
     m / n % k = m % (n * k) / n := by
+  obtain ⟨hn, hk⟩ := h
   have hr : m % n < n := Nat.mod_lt _ hn
   have hs : m / n % k < k := Nat.mod_lt _ hk
   have hX : m % n + n * (m / n % k) < n * k := by nlinarith

@@ -723,8 +723,9 @@ noncomputable def makeStrSafe (s : MlString) : MlString :=
     discharged by `BitVec`'s `Inhabited`. -/
 @[hol "cakeml/basis/pure/mlsexpScript.sml" "str_every_thm"]
 theorem str_every_thm (P : HolChar → Bool) (i : Nat) (m : MlString)
-    (h : strEvery P i m = true) (hi : i ≤ strlen m) :
+    (h : strEvery P i m = true ∧ i ≤ strlen m) :
     ∀ k, k < i → P (Flapjack.holEl k (explode m)) = true := by
+  obtain ⟨h, hi⟩ := h
   induction i generalizing m with
   | zero =>
     intro k hk
@@ -751,9 +752,10 @@ theorem str_every_thm (P : HolChar → Bool) (i : Nat) (m : MlString)
     is about 4x HOL's eight-line script, disclosed in the manifest row. -/
 @[hol "cakeml/basis/pure/mlsexpScript.sml" "read_symbol_thm"]
 theorem read_symbol_thm (t s acc : List HolChar)
-    (ht : ∀ c ∈ t, isSafeChar c = true)
-    (hs : s ≠ [] → holIsSpace (Flapjack.holHd s) = true ∨ Flapjack.holHd s = 41) :
+    (h : (∀ c ∈ t, isSafeChar c = true) ∧
+      (s ≠ [] → holIsSpace (Flapjack.holHd s) = true ∨ Flapjack.holHd s = 41)) :
     readSymbol (t ++ s) acc = (.implode (acc.reverse ++ t), s) := by
+  obtain ⟨ht, hs⟩ := h
   induction t generalizing acc with
   | nil =>
     cases s with
@@ -799,10 +801,11 @@ theorem read_symbol_thm (t s acc : List HolChar)
     normalisation and the append reassociation, about 3x the script. -/
 @[hol "cakeml/basis/pure/mlsexpScript.sml" "lex_aux_make_str_safe"]
 theorem lex_aux_make_str_safe (m : MlString) (s : List HolChar) (ts : List Token) (depth : Nat)
-    (hs : s ≠ [] → holIsSpace (Flapjack.holHd s) = true ∨ Flapjack.holHd s = 41)
-    (hts : depth = 0 → ts = []) :
+    (h : (s ≠ [] → holIsSpace (Flapjack.holHd s) = true ∨ Flapjack.holHd s = 41) ∧
+      (depth = 0 → ts = [])) :
     lexAux depth ((explode (makeStrSafe m)) ++ s) ts =
       if depth = 0 then .inr (.SYMBOL m :: ts, s) else lexAux depth s (.SYMBOL m :: ts) := by
+  obtain ⟨hs, hts⟩ := h
   rw [makeStrSafe.eq_def]
   by_cases hempty : m = .implode []
   · rw [if_pos hempty]
@@ -827,8 +830,8 @@ theorem lex_aux_make_str_safe (m : MlString) (s : List HolChar) (ts : List Token
       | implode data =>
         have hall : ∀ x ∈ data, isSafeChar x = true := by
           intro x hx
-          have hf := str_every_thm isSafeChar data.length (.implode data) hsafe
-            (Nat.le_refl data.length)
+          have hf := str_every_thm isSafeChar data.length (.implode data)
+            ⟨hsafe, Nat.le_refl data.length⟩
           obtain ⟨k, hk, hkx⟩ := List.mem_iff_getElem.mp hx
           rw [← hkx, ← Flapjack.holEl_eq_getElem k data hk]
           exact hf k hk
@@ -859,7 +862,7 @@ theorem lex_aux_make_str_safe (m : MlString) (s : List HolChar) (ts : List Token
             exact Bool.false_ne_true
           rw [if_neg hspn]
           rw [if_neg h40, if_neg h41, if_neg h34]
-          rw [read_symbol_thm cs s [c] hcs_safe hs]
+          rw [read_symbol_thm cs s [c] ⟨hcs_safe, hs⟩]
           simp only []
           simp only [List.reverse_cons, List.reverse_nil, List.nil_append,
             List.singleton_append]
@@ -1082,49 +1085,52 @@ private theorem explode_flatten_parenthesis (indent : MlString) (p : Pretty) :
 @[hol "cakeml/basis/pure/mlsexpScript.sml" "lex_aux_sexp_to_list"]
 theorem lex_aux_sexp_to_list :
     (∀ (x : Sexp) (s : List HolChar) (ts : List Token) (depth : Nat),
-      (s ≠ [] → holIsSpace (Flapjack.holHd s) = true ∨ Flapjack.holHd s = 41) →
-      (depth = 0 → ts = []) →
+      ((s ≠ [] → holIsSpace (Flapjack.holHd s) = true ∨ Flapjack.holHd s = 41) ∧
+        (depth = 0 → ts = [])) →
       lexAux depth ((explode (concat (appListAppend (sexpToAppList x)))) ++ s) ts =
         if depth = 0 then .inr ((toTokens x).reverse ++ ts, s)
         else lexAux depth s ((toTokens x).reverse ++ ts)) ∧
     (∀ (xs : List Sexp) (s : List HolChar) (ts : List Token) (depth : Nat),
-      (s ≠ [] → holIsSpace (Flapjack.holHd s) = true ∨ Flapjack.holHd s = 41) →
-      depth ≠ 0 →
+      ((s ≠ [] → holIsSpace (Flapjack.holHd s) = true ∨ Flapjack.holHd s = 41) ∧
+        depth ≠ 0) →
       lexAux depth ((explode (concat (appListAppend (sexpsToAppList xs)))) ++ s) ts =
         lexAux depth s (((xs.map toTokens).flatten).reverse ++ ts)) := by
   let P : Sexp → Prop := fun x =>
     ∀ (s : List HolChar) (ts : List Token) (depth : Nat),
-      (s ≠ [] → holIsSpace (Flapjack.holHd s) = true ∨ Flapjack.holHd s = 41) →
-      (depth = 0 → ts = []) →
+      ((s ≠ [] → holIsSpace (Flapjack.holHd s) = true ∨ Flapjack.holHd s = 41) ∧
+        (depth = 0 → ts = [])) →
       lexAux depth ((explode (concat (appListAppend (sexpToAppList x)))) ++ s) ts =
         if depth = 0 then .inr ((toTokens x).reverse ++ ts, s)
         else lexAux depth s ((toTokens x).reverse ++ ts)
   let Q : List Sexp → Prop := fun xs =>
     ∀ (s : List HolChar) (ts : List Token) (depth : Nat),
-      (s ≠ [] → holIsSpace (Flapjack.holHd s) = true ∨ Flapjack.holHd s = 41) →
-      depth ≠ 0 →
+      ((s ≠ [] → holIsSpace (Flapjack.holHd s) = true ∨ Flapjack.holHd s = 41) ∧
+        depth ≠ 0) →
       lexAux depth ((explode (concat (appListAppend (sexpsToAppList xs)))) ++ s) ts =
         lexAux depth s (((xs.map toTokens).flatten).reverse ++ ts)
   have hAtom : ∀ (m : MlString), P (.Atom m) := by
-    intro m s ts depth hs hts
+    intro m s ts depth h
+    obtain ⟨hs, hts⟩ := h
     simp only [sexpToAppList, appListAppend, appendAux, List.append_nil, concat_singleton,
       toTokens]
-    rw [lex_aux_make_str_safe m s ts depth hs hts]
+    rw [lex_aux_make_str_safe m s ts depth ⟨hs, hts⟩]
     simp only [List.reverse_singleton, List.singleton_append]
   have hNil : Q [] := by
-    intro s ts depth hs hd
+    intro s ts depth h
+    obtain ⟨hs, hd⟩ := h
     simp only [sexpsToAppList, appListAppend, appendAux, concat,
       List.map_nil, List.flatten_nil]
     simp
   have hCons : ∀ (head : Sexp) (tail : List Sexp), P head → Q tail → Q (head :: tail) := by
-    intro head tail hP hQ s ts depth hs hd
+    intro head tail hP hQ s ts depth h
+    obtain ⟨hs, hd⟩ := h
     by_cases htail : tail = []
     · subst htail
       simp only [sexpsToAppList, if_true]
       have hts0 : depth = 0 → ts = [] := by
         intro h0
         exact absurd h0 hd
-      have h := hP s ts depth hs hts0
+      have h := hP s ts depth ⟨hs, hts0⟩
       rw [h]
       rw [if_neg hd]
       simp only [List.map_cons, List.map_nil, List.flatten_cons, List.flatten_nil,
@@ -1152,7 +1158,7 @@ theorem lex_aux_sexp_to_list :
         intro h0
         exact absurd h0 hd
       have h := hP (32 :: (concat (appendAux (sexpsToAppList tail) [])).explode ++ s) ts depth
-        hs' hts0
+        ⟨hs', hts0⟩
       simp only [appListAppend] at h
       rw [h]
       rw [if_neg hd]
@@ -1160,13 +1166,14 @@ theorem lex_aux_sexp_to_list :
       rw [lexAux.eq_def]
       simp only []
       rw [if_pos (by decide)]
-      have hq := hQ s ((toTokens head).reverse ++ ts) depth hs hd
+      have hq := hQ s ((toTokens head).reverse ++ ts) depth ⟨hs, hd⟩
       simp only [appListAppend] at hq
       rw [hq]
       rw [List.map_cons, List.flatten_cons, List.reverse_append]
       rw [List.append_assoc]
   have hExpr : ∀ (items : List Sexp), Q items → P (.Expr items) := by
-    intro items hQ s ts depth hs hts
+    intro items hQ s ts depth h
+    obtain ⟨hs, hts⟩ := h
     simp only [sexpToAppList, appListAppend, appendAux]
     rw [List.singleton_append]
     rw [explode_concat_cons]
@@ -1188,7 +1195,7 @@ theorem lex_aux_sexp_to_list :
       right
       rw [List.singleton_append]
       simp only [Flapjack.holHd]
-    have hq := hQ ([41] ++ s) (.OPEN :: ts) (depth + 1) hs41 (by omega)
+    have hq := hQ ([41] ++ s) (.OPEN :: ts) (depth + 1) ⟨hs41, by omega⟩
     simp only [appListAppend] at hq
     rw [hq]
     rw [List.singleton_append]
@@ -1231,10 +1238,9 @@ theorem lex_aux_sexp_to_list :
 @[hol "cakeml/basis/pure/mlsexpScript.sml" "lex_aux_sexp2tree"]
 theorem lex_aux_sexp2tree :
     (∀ (x : Sexp) (s : List HolChar) (ts : List Token) (depth m n : Nat) (indent : MlString),
-      (s ≠ [] → holIsSpace (Flapjack.holHd s) = true ∨ Flapjack.holHd s = 41) →
-      (depth = 0 → ts = []) →
-      indent ≠ ofString "" →
-      (∀ c ∈ explode indent, holIsSpace c = true) →
+      ((s ≠ [] → holIsSpace (Flapjack.holHd s) = true ∨ Flapjack.holHd s = 41) ∧
+        (depth = 0 → ts = []) ∧ indent ≠ ofString "" ∧
+        (∀ c ∈ explode indent, holIsSpace c = true)) →
       lexAux depth ((explode (concat (flatten indent (smartRemove m n (annotate (v2pretty (
         sexp2tree x)))) []))) ++ s) ts =
         (if depth = 0 then .inr ((toTokens x).reverse ++
@@ -1245,10 +1251,9 @@ theorem lex_aux_sexp2tree :
           ts, s) else lexAux depth s ((toTokens x).reverse ++ ts))) ∧
     (∀ (xs : List Sexp) (s : List HolChar) (ts : List Token) (depth : Nat) (indent : MlString) (
       m n : Nat),
-      (s ≠ [] → holIsSpace (Flapjack.holHd s) = true ∨ Flapjack.holHd s = 41) →
-      depth ≠ 0 →
-      indent ≠ ofString "" →
-      (∀ c ∈ explode indent, holIsSpace c = true) →
+      ((s ≠ [] → holIsSpace (Flapjack.holHd s) = true ∨ Flapjack.holHd s = 41) ∧
+        depth ≠ 0 ∧ indent ≠ ofString "" ∧
+        (∀ c ∈ explode indent, holIsSpace c = true)) →
       lexAux depth ((explode (concat (flatten indent (smartRemove m n (annotate (newlines (
         vs2pretty (sexp2trees xs))))) []))) ++ s) ts =
         lexAux depth s (((xs.map toTokens).flatten).reverse ++ ts) ∧
@@ -1257,10 +1262,9 @@ theorem lex_aux_sexp2tree :
         lexAux depth s (((xs.map toTokens).flatten).reverse ++ ts)) := by
   let P : Sexp → Prop := fun x =>
     ∀ (s : List HolChar) (ts : List Token) (depth m n : Nat) (indent : MlString),
-      (s ≠ [] → holIsSpace (Flapjack.holHd s) = true ∨ Flapjack.holHd s = 41) →
-      (depth = 0 → ts = []) →
-      indent ≠ ofString "" →
-      (∀ c ∈ explode indent, holIsSpace c = true) →
+      ((s ≠ [] → holIsSpace (Flapjack.holHd s) = true ∨ Flapjack.holHd s = 41) ∧
+        (depth = 0 → ts = []) ∧ indent ≠ ofString "" ∧
+        (∀ c ∈ explode indent, holIsSpace c = true)) →
       lexAux depth ((explode (concat (flatten indent (smartRemove m n (annotate (v2pretty (
         sexp2tree x)))) []))) ++ s) ts =
         (if depth = 0 then .inr ((toTokens x).reverse ++
@@ -1271,10 +1275,9 @@ theorem lex_aux_sexp2tree :
           ts, s) else lexAux depth s ((toTokens x).reverse ++ ts))
   let Q : List Sexp → Prop := fun xs =>
     ∀ (s : List HolChar) (ts : List Token) (depth : Nat) (indent : MlString) (m n : Nat),
-      (s ≠ [] → holIsSpace (Flapjack.holHd s) = true ∨ Flapjack.holHd s = 41) →
-      depth ≠ 0 →
-      indent ≠ ofString "" →
-      (∀ c ∈ explode indent, holIsSpace c = true) →
+      ((s ≠ [] → holIsSpace (Flapjack.holHd s) = true ∨ Flapjack.holHd s = 41) ∧
+        depth ≠ 0 ∧ indent ≠ ofString "" ∧
+        (∀ c ∈ explode indent, holIsSpace c = true)) →
       lexAux depth ((explode (concat (flatten indent (smartRemove m n (annotate (newlines (
         vs2pretty (sexp2trees xs))))) []))) ++ s) ts =
         lexAux depth s (((xs.map toTokens).flatten).reverse ++ ts) ∧
@@ -1282,8 +1285,9 @@ theorem lex_aux_sexp2tree :
         sexp2trees xs))))) []))) ++ s) ts =
         lexAux depth s (((xs.map toTokens).flatten).reverse ++ ts)
   have hAtom : ∀ (m : MlString), P (.Atom m) := by
-    intro m s ts depth i n indent hs hts hindent hsp
-    have h := lex_aux_make_str_safe m s ts depth hs hts
+    intro m s ts depth i n indent h
+    obtain ⟨hs, hts, hindent, hsp⟩ := h
+    have h := lex_aux_make_str_safe m s ts depth ⟨hs, hts⟩
     constructor
     · simp only [sexp2tree, v2pretty, smartRemove_annotate_string, flatten,
         concat_singleton, toTokens, List.reverse_singleton, List.singleton_append]
@@ -1292,7 +1296,8 @@ theorem lex_aux_sexp2tree :
         concat_singleton, toTokens, List.reverse_singleton, List.singleton_append]
       exact h
   have hNil : Q [] := by
-    intro s ts depth indent i n hs hd hindent hsp
+    intro s ts depth indent i n h
+    obtain ⟨hs, hd, hindent, hsp⟩ := h
     constructor
     · simp only [sexp2trees, vs2pretty, newlines, smartRemove_annotate_string, flatten,
         concat_singleton, MlString.explode_implode, List.map_nil, List.flatten_nil,
@@ -1301,18 +1306,19 @@ theorem lex_aux_sexp2tree :
         concat_singleton, MlString.explode_implode, List.map_nil, List.flatten_nil,
         List.reverse_nil, List.nil_append]
   have hCons : ∀ (head : Sexp) (tail : List Sexp), P head → Q tail → Q (head :: tail) := by
-    intro head tail hP hQtail s ts depth indent i n hs hd hindent hsp
+    intro head tail hP hQtail s ts depth indent i n h
+    obtain ⟨hs, hd, hindent, hsp⟩ := h
     cases tail with
     | nil =>
       constructor
       · simp only [sexp2trees, vs2pretty, newlines, List.map_cons, List.map_nil,
           List.flatten_cons, List.flatten_nil, List.append_nil]
-        have hp := (hP s ts depth i n indent hs (fun h => absurd h hd) hindent hsp).1
+        have hp := (hP s ts depth i n indent ⟨hs, (fun h => absurd h hd), hindent, hsp⟩).1
         simp only [if_neg hd] at hp
         exact hp
       · simp only [sexp2trees, vs2pretty, newlines, List.map_cons, List.map_nil,
           List.flatten_cons, List.flatten_nil, List.append_nil]
-        have hp := (hP s ts depth i n indent hs (fun h => absurd h hd) hindent hsp).2
+        have hp := (hP s ts depth i n indent ⟨hs, (fun h => absurd h hd), hindent, hsp⟩).2
         simp only [if_neg hd] at hp
         exact hp
     | cons head2 tail2 =>
@@ -1372,13 +1378,14 @@ theorem lex_aux_sexp2tree :
           (hP (I ++
             (explode (concat (flatten indent (smartRemove m' n' (annotate (newlines (vs2pretty (
               sexp2trees (head2 :: tail2)))))) [])) ++
-                s)) ts depth i n indent hs' (fun h => absurd h hd) hindent hsp).1
+                s)) ts depth i n indent ⟨hs', (fun h => absurd h hd), hindent, hsp⟩).1
         simp only [if_neg hd] at hp
         rw [hp]
         rw [lexAux_spaces I (explode (concat (flatten indent (smartRemove m' n' (annotate (
           newlines (vs2pretty (sexp2trees (head2 :: tail2)))))) [])) ++
             s) ((toTokens head).reverse ++ ts) depth hIall]
-        have hq := (hQtail s ((toTokens head).reverse ++ ts) depth indent m' n' hs hd hindent hsp).1
+        have hq := (hQtail s ((toTokens head).reverse ++ ts) depth indent m' n'
+          ⟨hs, hd, hindent, hsp⟩).1
         rw [hq]
         simp only [List.map_cons, List.flatten_cons, List.reverse_append, List.append_assoc]
       constructor
@@ -1436,18 +1443,20 @@ theorem lex_aux_sexp2tree :
             (hP ((explode (ofString " ")) ++
               (explode (concat (flatten indent (removeAll (annotate (newlines (vs2pretty (
                 sexp2trees (head2 :: tail2)))))) [])) ++
-                  s)) ts depth i n indent hs' (fun h => absurd h hd) hindent hsp).2
+                  s)) ts depth i n indent ⟨hs', (fun h => absurd h hd), hindent, hsp⟩).2
           simp only [if_neg hd] at hp
           rw [hp]
           rw [lexAux_spaces (explode (ofString " ")) (explode (concat (flatten indent (removeAll (
             annotate (newlines (vs2pretty (sexp2trees (head2 :: tail2)))))) [])) ++
               s) ((toTokens head).reverse ++ ts) depth hIsp]
-          have hq := (hQtail s ((toTokens head).reverse ++ ts) depth indent i n hs hd hindent hsp).2
+          have hq := (hQtail s ((toTokens head).reverse ++ ts) depth indent i n
+            ⟨hs, hd, hindent, hsp⟩).2
           rw [hq]
           simp only [List.map_cons, List.flatten_cons, List.reverse_append, List.append_assoc]
         exact hstepR
   have hExpr : ∀ (items : List Sexp), Q items → P (.Expr items) := by
-    intro items hQ s ts depth i n indent hs hts hindent hsp
+    intro items hQ s ts depth i n indent h
+    obtain ⟨hs, hts, hindent, hsp⟩ := h
     have hexp_new : explode (concat [indent, ofString "   "]) = explode indent ++ [32, 32, 32] := by
       rw [explode_concat_cons]
       rw [concat_singleton]
@@ -1503,7 +1512,7 @@ theorem lex_aux_sexp2tree :
         rw [if_neg (by decide)]
         rw [if_pos (by decide)]
         have hq := hQ ([41] ++ s) (.OPEN :: ts) (depth + 1)
-          (concat [indent, ofString "   "]) i n hs41 (by omega) hnew hnewSpace
+          (concat [indent, ofString "   "]) i n ⟨hs41, by omega, hnew, hnewSpace⟩
         rw [hq.2]
         rw [hclose]
         by_cases hd0 : depth = 0
@@ -1523,7 +1532,8 @@ theorem lex_aux_sexp2tree :
         rw [if_neg (by decide)]
         rw [if_pos (by decide)]
         have hq := hQ ([41] ++ s) (.OPEN :: ts) (depth + 1)
-          (concat [indent, ofString "   "]) (i + 1) (n + 1) hs41 (by omega) hnew hnewSpace
+          (concat [indent, ofString "   "]) (i + 1) (n + 1)
+          ⟨hs41, by omega, hnew, hnewSpace⟩
         rw [hq.1]
         rw [hclose]
         by_cases hd0 : depth = 0
@@ -1543,7 +1553,7 @@ theorem lex_aux_sexp2tree :
       rw [if_neg (by decide)]
       rw [if_pos (by decide)]
       have hq := hQ ([41] ++ s) (.OPEN :: ts) (depth + 1)
-        (concat [indent, ofString "   "]) i n hs41 (by omega) hnew hnewSpace
+        (concat [indent, ofString "   "]) i n ⟨hs41, by omega, hnew, hnewSpace⟩
       rw [hq.2]
       rw [hclose]
       by_cases hd0 : depth = 0
@@ -1572,7 +1582,8 @@ theorem parse_sexp_to_string (s : List HolChar) (x : Sexp)
     parse (explode (sexpToString x) ++ s) = .inr (x, s) := by
   have hlex : lex (explode (sexpToString x) ++ s) = .inr ((toTokens x).reverse, s) := by
     simp only [lex, sexpToString]
-    have h := (lex_aux_sexp_to_list).1 x s [] 0 (fun h => Or.inl (hs h)) (fun _ => rfl)
+    have h := (lex_aux_sexp_to_list).1 x s [] 0
+      ⟨fun h => Or.inl (hs h), fun _ => rfl⟩
     simpa using h
   simp only [parse, hlex]
   rw [parse_aux_to_tokens_thm]
@@ -1614,7 +1625,7 @@ theorem parse_sexp_to_pretty_string (s : List HolChar) (x : Sexp) :
     rw [explode_concat_append]
     rw [concat_singleton]
     have h := ((lex_aux_sexp2tree).1 x (explode (ofString "\n") ++ s) [] 0 0 0 (ofString "\n")
-      hs' (fun _ => rfl) hindent hsp).1
+      ⟨hs', (fun _ => rfl), hindent, hsp⟩).1
     simpa using h
   simp only [parse, hlex]
   rw [parse_aux_to_tokens_thm]

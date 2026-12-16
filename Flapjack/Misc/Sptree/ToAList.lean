@@ -929,10 +929,11 @@ theorem sptsToAListAux_sorted {α : Type} (i : Nat) (xs : List (Nat × Spt α))
     (accCent : List (Nat × α)) (accRight accLeft : List (Nat × Spt α)) (repeatFlag : Bool)
     (j : Nat) (ys : List (Nat × Spt α)) (acc2 : List (Nat × α)) (repeat2 : Bool)
     (h : sptsToAListAux i xs accCent accRight accLeft repeatFlag = (j, ys, acc2, repeat2))
-    (hxs : ∀ p ∈ xs, 0 < p.1) (hR : ∀ p ∈ accRight, 0 < p.1)
-    (hL : ∀ p ∈ accLeft, 0 < p.1)
-    (hS : holSorted (· < ·) ((i :: accCent.map Prod.fst).reverse)) :
+    (hprops : (∀ p ∈ xs, 0 < p.1) ∧ (∀ p ∈ accRight, 0 < p.1) ∧
+      (∀ p ∈ accLeft, 0 < p.1) ∧
+      holSorted (· < ·) ((i :: accCent.map Prod.fst).reverse)) :
     (∀ p ∈ ys, 0 < p.1) ∧ holSorted (· < ·) ((j :: acc2.map Prod.fst).reverse) := by
+  obtain ⟨hxs, hR, hL, hS⟩ := hprops
   induction xs generalizing i accCent accRight accLeft repeatFlag j ys acc2 repeat2 with
   | nil =>
     simp only [sptsToAListAux, Prod.mk.injEq] at h
@@ -1047,15 +1048,17 @@ terminal branch. -/
 @[hol "hol4/src/finite_maps/sptreeScript.sml" "SORTED_spts_to_alist"]
 theorem sorted_sptsToAList {α : Type} (i : Nat) (xs : List (Nat × Spt α))
     (accCent : List (Nat × α))
-    (hS : holSorted (· < ·) ((i :: accCent.map Prod.fst).reverse))
-    (hxs : ∀ p ∈ xs, 0 < p.1) :
+    (h : holSorted (· < ·) ((i :: accCent.map Prod.fst).reverse) ∧
+      ∀ p ∈ xs, 0 < p.1) :
     holSorted (· < ·) ((sptsToAList i xs accCent).map Prod.fst) := by
+  obtain ⟨hS, hxs⟩ := h
   fun_induction sptsToAList i xs accCent with
   | case1 i xs accCent i' xs' accCent' hrep ih =>
     have hR : ∀ p ∈ ([] : List (Nat × Spt α)), 0 < p.1 := by simp
     have hL : ∀ p ∈ ([] : List (Nat × Spt α)), 0 < p.1 := by simp
     obtain ⟨hxs', hS'⟩ :=
-      sptsToAListAux_sorted i xs accCent [] [] false i' xs' accCent' true hrep hxs hR hL hS
+      sptsToAListAux_sorted i xs accCent [] [] false i' xs' accCent' true hrep
+        ⟨hxs, hR, hL, hS⟩
     rw [hrep]
     simp only [if_true]
     exact ih hS' hxs'
@@ -1063,7 +1066,8 @@ theorem sorted_sptsToAList {α : Type} (i : Nat) (xs : List (Nat × Spt α))
     have hR : ∀ p ∈ ([] : List (Nat × Spt α)), 0 < p.1 := by simp
     have hL : ∀ p ∈ ([] : List (Nat × Spt α)), 0 < p.1 := by simp
     obtain ⟨hxs', hS'⟩ :=
-      sptsToAListAux_sorted i xs accCent [] [] false i' xs' accCent' repeatFlag' hrep hxs hR hL hS
+      sptsToAListAux_sorted i xs accCent [] [] false i' xs' accCent' repeatFlag' hrep
+        ⟨hxs, hR, hL, hS⟩
     rw [hrep]
     simp only [hne, Bool.false_eq_true, if_false]
     rw [List.map_reverse]
@@ -1085,7 +1089,7 @@ enumeration has ascending keys. -/
 theorem sorted_sptToSortedAList {α : Type} (spt : Spt α) :
     holSorted (· < ·) ((sptToSortedAList spt).map Prod.fst) := by
   unfold sptToSortedAList
-  refine sorted_sptsToAList 0 [(1, spt)] [] ?_ ?_
+  refine sorted_sptsToAList 0 [(1, spt)] [] ⟨?_, ?_⟩
   · simp [holSorted]
   · intro p hp
     rw [List.mem_singleton] at hp
@@ -1097,7 +1101,7 @@ the key-sorted enumeration has distinct keys. -/
 @[hol "hol4/src/finite_maps/sptreeScript.sml" "ALL_DISTINCT_MAP_FST_toSortedAList"]
 theorem sptAllDistinctMapFstToSortedAList {α : Type} (t : Spt α) :
     ((sptToSortedAList t).map Prod.fst).Nodup := by
-  exact holSorted_all_distinct _ (· < ·) holIrreflexive_lt holTransitive_lt
-    (sorted_sptToSortedAList t)
+  exact holSorted_all_distinct _ (· < ·)
+    ⟨holIrreflexive_lt, holTransitive_lt⟩ (sorted_sptToSortedAList t)
 
 end Flapjack

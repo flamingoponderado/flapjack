@@ -78,20 +78,20 @@ private theorem byteIndexLtWidth {width : Nat} [NeZero width] (x : BitVec width)
 /-- Original `byte_index_LESS_IMP` (`cakeml/misc/miscScript.sml`, a `[local]`
     theorem): for 32- or 64-bit words, if `a`'s byte index is strictly below
     `a'`'s and `i < 8`, then `a`'s byte index plus `i` stays below `a'`'s, and
-    `a'`'s stays inside `a`'s window widened by a full word. The three conjunct
-    premises are separate hypotheses in HOL's variable order `a`, `be`, `a'`,
+    `a'`'s stays inside `a`'s window widened by a full word. HOL's conjunct
+    premise is kept as one hypothesis in HOL's variable order `a`, `be`, `a'`,
     `i`; the conclusion keeps HOL's four-way conjunction. -/
 @[hol "cakeml/misc/miscScript.sml" "byte_index_LESS_IMP"
   (words_as_type_indexed_bitvec)]
 theorem byteIndexLessImp (width : Nat) [NeZero width] (a : BitVec width) (be : Bool)
     (a' : BitVec width) (i : Nat)
-    (hdim : width = 32 ∨ width = 64)
-    (hlt : byteIndex a be < byteIndex a' be)
-    (hi : i < 8) :
+    (h : (width = 32 ∨ width = 64) ∧
+      byteIndex a be < byteIndex a' be ∧ i < 8) :
     byteIndex a be + i < byteIndex a' be ∧
       byteIndex a be ≤ i + byteIndex a' be ∧
       byteIndex a be + 8 ≤ i + byteIndex a' be ∧
       i + byteIndex a' be < byteIndex a be + width := by
+  obtain ⟨hdim, hlt, hi⟩ := h
   have hw8 : width % 8 = 0 := by
     obtain hd | hd := hdim
     · omega

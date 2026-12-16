@@ -219,9 +219,11 @@ theorem holFmapAsFiniteSupportParamWitness_tWalkSetTids_s
   (fmap_as_finite_support_parameters := [s])]
 theorem tWalkSetTids (s : HolFiniteMapExact Nat InferT) (t t' : InferT)
     (tids : Nat → Prop) :
-    tWfs s → infSetTidsSubst tids s → infSetTidsSubset tids t → tWalk s t = t' →
+    (h : tWfs s ∧ infSetTidsSubst tids s ∧ infSetTidsSubset tids t ∧
+      tWalk s t = t') →
       infSetTidsSubset tids t' := by
-  intro hw hsub hts hwalk
+  intro h
+  obtain ⟨hw, hsub, hts, hwalk⟩ := h
   cases t with
   | varDb n =>
     rw [tWalkEqn.2.2] at hwalk
@@ -250,9 +252,11 @@ theorem holFmapAsFiniteSupportParamWitness_tWalkstarSetTids_s
   (fmap_as_finite_support_parameters := [s])]
 theorem tWalkstarSetTids (s : HolFiniteMapExact Nat InferT) (t t' : InferT)
     (tids : Nat → Prop) :
-    tWfs s → infSetTidsSubst tids s → infSetTidsSubset tids t →
-      tWalkstar s t = t' → infSetTidsSubset tids t' := by
-  intro hw hsub hts hwalk
+    (h : tWfs s ∧ infSetTidsSubst tids s ∧ infSetTidsSubset tids t ∧
+      tWalkstar s t = t') →
+      infSetTidsSubset tids t' := by
+  intro h
+  obtain ⟨hw, hsub, hts, hwalk⟩ := h
   have key : ∀ t, ∀ tids t', infSetTidsSubst tids s → infSetTidsSubset tids t →
       tWalkstar s t = t' → infSetTidsSubset tids t' := by
     apply tWalkstarInd s hw
@@ -279,7 +283,7 @@ theorem tWalkstarSetTids (s : HolFiniteMapExact Nat InferT) (t t' : InferT)
         rw [← hwalk]
         have hwalk' : tWalk s (.uvar v) = .app ts idx := Eq.trans (tWalkEqn.1 s v) hv
         have hsub' : infSetTidsSubset tids (.app ts idx) :=
-          tWalkSetTids s (.uvar v) (.app ts idx) tids hw hsub hts hwalk'
+          tWalkSetTids s (.uvar v) (.app ts idx) tids ⟨hw, hsub, hts, hwalk'⟩
         intro id hid
         simp only [infSetTids] at hid
         rcases hid with rfl | hid

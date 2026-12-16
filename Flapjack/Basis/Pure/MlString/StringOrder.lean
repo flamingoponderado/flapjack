@@ -981,11 +981,12 @@ is the incoming ordering when the remaining suffixes agree, and otherwise the
 order of those suffixes. -/
 @[hol "cakeml/basis/pure/mlstringScript.sml" "compare_aux_spec"]
 theorem compareAux_spec (s1 s2 : MlString) (ord : Ordering) (start len : Nat)
-    (h1 : len + start ≤ strlen s1) (h2 : len + start ≤ strlen s2) :
+    (h : len + start ≤ strlen s1 ∧ len + start ≤ strlen s2) :
     compareAux s1 s2 ord start len =
       (if ((explode s1).drop start).take len = ((explode s2).drop start).take len then ord
        else if stringLt (((explode s1).drop start).take len)
              (((explode s2).drop start).take len) = true then .lt else .gt) := by
+  obtain ⟨h1, h2⟩ := h
   rw [compareAux_take s1 s2 ord start len (by omega) (by omega)]
   by_cases heq : ((explode s1).drop start).take len = ((explode s2).drop start).take len
   · rw [if_pos heq, if_pos heq]
@@ -1005,10 +1006,11 @@ theorem compareAux_spec (s1 s2 : MlString) (ord : Ordering) (start len : Nat)
 starting from `Equal` means the remaining suffixes agree. -/
 @[hol "cakeml/basis/pure/mlstringScript.sml" "compare_aux_refl"]
 theorem compareAux_refl (s1 s2 : MlString) (start len : Nat)
-    (h1 : start + len ≤ strlen s1) (h2 : start + len ≤ strlen s2) :
+    (h : start + len ≤ strlen s1 ∧ start + len ≤ strlen s2) :
     (compareAux s1 s2 .eq start len = .eq) ↔
       ((explode s1).drop start).take len = ((explode s2).drop start).take len := by
-  rw [compareAux_spec s1 s2 .eq start len (by omega) (by omega)]
+  obtain ⟨h1, h2⟩ := h
+  rw [compareAux_spec s1 s2 .eq start len ⟨by omega, by omega⟩]
   by_cases heq : ((explode s1).drop start).take len = ((explode s2).drop start).take len
   · rw [if_pos heq]
     simp [heq]

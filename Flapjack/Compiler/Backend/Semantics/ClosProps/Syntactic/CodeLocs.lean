@@ -383,9 +383,10 @@ Proof-length note: the Lean proof is about 8x the 24-line HOL proof because
 HOL's `recInduct` plus `metis_tac[]` collapses the fourteen case splits and the
 set-union normalisation that Lean must state explicitly. -/
 @[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "get_code_labels_code_locs"]
-theorem getCodeLabels_codeLocs (xs : List Exp) (hNoLabels : ∀ e ∈ xs, noLabels e)
-    (hFnSome : everyFnSome xs) :
-    ⋃₀ {s | s ∈ xs.map getCodeLabels} = {n | n ∈ codeLocs xs} ∪ appCallDests none xs :=
-  list_motive xs ((noLabelsList_iff xs).mpr hNoLabels) hFnSome
+theorem getCodeLabels_codeLocs (xs : List Exp)
+    (h : (∀ e ∈ xs, noLabels e) ∧ everyFnSome xs) :
+    ⋃₀ {s | s ∈ xs.map getCodeLabels} = {n | n ∈ codeLocs xs} ∪ appCallDests none xs := by
+  obtain ⟨hNoLabels, hFnSome⟩ := h
+  exact list_motive xs ((noLabelsList_iff xs).mpr hNoLabels) hFnSome
 
 end Flapjack.Compiler.Backend.ClosProps

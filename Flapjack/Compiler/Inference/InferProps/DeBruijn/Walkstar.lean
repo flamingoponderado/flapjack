@@ -75,10 +75,13 @@ theorem holFmapAsFiniteSupportParamWitness_checkTSubst_s
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "check_t_subst"
   (fmap_as_finite_support_parameters := [s])]
 theorem checkTSubst (tvs : Nat) (_tvs' : Nat → Prop) (t : InferT)
-    (s : HolFiniteMapExact Nat InferT) (h : tWfs s) :
-    checkT tvs (fun _ => False) t →
+    (s : HolFiniteMapExact Nat InferT) :
+    (h : tWfs s ∧ checkT tvs (fun _ => False) t) →
       t = tWalkstar (s.map2 (fun p => inferDeBruijnInc tvs p.2)) t := by
-  have hinc : tWfs (s.map2 (fun p => inferDeBruijnInc tvs p.2)) := incWfs tvs s h
+  intro h
+  obtain ⟨hws, hc⟩ := h
+  have hinc : tWfs (s.map2 (fun p => inferDeBruijnInc tvs p.2)) := incWfs tvs s hws
+  revert hc
   refine InferT.rec
     (motive_1 := fun t => checkT tvs (fun _ => False) t →
       t = tWalkstar (s.map2 (fun p => inferDeBruijnInc tvs p.2)) t)

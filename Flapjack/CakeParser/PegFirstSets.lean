@@ -80,9 +80,11 @@ private theorem mem_Gexprs_nElogicOR : (.nt (mkNT .nElogicOR) id) ∈ Gexprs cml
     `not_peg0_LENGTH_decreases` where HOL does. -/
 @[hol "cakeml/compiler/parsing/proofs/pegCompleteScript.sml" "peg_respects_firstSets"]
 theorem peg_respects_firstSets (N : Sum Nonterminal Nat) (i0 : List (Token × Locs))
-    (t : Token) (l : Locs) (h1 : t ∉ firstSet cmlG [Symbol.nt N])
-    (h2 : ¬ Peg0 cmlPEG (.nt N id)) (h3 : (.nt N id) ∈ Gexprs cmlPEG) :
+    (t : Token) (l : Locs)
+    (h : t ∉ firstSet cmlG [Symbol.nt N] ∧ ¬ Peg0 cmlPEG (.nt N id) ∧
+      (.nt N id) ∈ Gexprs cmlPEG) :
     ∃ fl fe, PegEval cmlPEG ((t, l) :: i0, .nt N id) (.failure fl fe) := by
+  obtain ⟨h1, h2, h3⟩ := h
   obtain ⟨r, hr⟩ := cmlPEG_total ((t, l) :: i0) (.nt N id) h3
   cases r with
   | failure fl fe => exact ⟨fl, fe, hr⟩
@@ -123,12 +125,11 @@ theorem firstSet_respect_peg_eval_not_success (e0 : Option (Locs × MlString))
     (r : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
     (i : List (Token × Locs)) (i0 : List (Token × Locs)) (l : Locs)
     (N : Sum Nonterminal Nat) (t : Token)
-    (h1 : t ∉ firstSet cmlG [Symbol.nt N])
-    (h2 : ¬ Peg0 cmlPEG (.nt N id))
-    (h3 : (.nt N id) ∈ Gexprs cmlPEG) :
+    (h : t ∉ firstSet cmlG [Symbol.nt N] ∧ ¬ Peg0 cmlPEG (.nt N id) ∧
+      (.nt N id) ∈ Gexprs cmlPEG) :
     ¬ PegEval cmlPEG ((t, l) :: i0, .nt N id) (.success i r e0) := by
   intro hs
-  obtain ⟨fl, fe, hf⟩ := peg_respects_firstSets N i0 t l h1 h2 h3
+  obtain ⟨fl, fe, hf⟩ := peg_respects_firstSets N i0 t l h
   have hdet := (peg_deterministic cmlPEG).1 ((t, l) :: i0) (.nt N id)
     (.failure fl fe) hf
   have hEq := (hdet (.success i r e0)).mp hs
@@ -161,13 +162,13 @@ theorem eOR_wrongtok (eo : Option (Locs × MlString))
     all_goals simp
   refine ⟨?_, ?_, ?_, ?_⟩
   · exact firstSet_respect_peg_eval_not_success eo r i i0 loc (mkNT .nElogicOR) .raiseT
-      (h1 _ (by simp)) notPeg0_nElogicOR mem_Gexprs_nElogicOR
+      ⟨h1 _ (by simp), notPeg0_nElogicOR, mem_Gexprs_nElogicOR⟩
   · exact firstSet_respect_peg_eval_not_success eo r i i0 loc (mkNT .nElogicOR) .fnT
-      (h1 _ (by simp)) notPeg0_nElogicOR mem_Gexprs_nElogicOR
+      ⟨h1 _ (by simp), notPeg0_nElogicOR, mem_Gexprs_nElogicOR⟩
   · exact firstSet_respect_peg_eval_not_success eo r i i0 loc (mkNT .nElogicOR) .caseT
-      (h1 _ (by simp)) notPeg0_nElogicOR mem_Gexprs_nElogicOR
+      ⟨h1 _ (by simp), notPeg0_nElogicOR, mem_Gexprs_nElogicOR⟩
   · exact firstSet_respect_peg_eval_not_success eo r i i0 loc (mkNT .nElogicOR) .ifT
-      (h1 _ (by simp)) notPeg0_nElogicOR mem_Gexprs_nElogicOR
+      ⟨h1 _ (by simp), notPeg0_nElogicOR, mem_Gexprs_nElogicOR⟩
 
 set_option maxHeartbeats 4000000
 

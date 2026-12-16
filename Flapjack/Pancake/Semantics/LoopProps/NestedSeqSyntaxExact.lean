@@ -65,11 +65,11 @@ theorem holAlookup_snd_eq_of_mem_name {α β : Type} [DecidableEq α] :
   (total_function_inhabitants := [α, γ])]
 theorem alookupElPairEqEl {α β γ : Type} [DecidableEq α] [Nonempty α] [Nonempty γ]
     (prog : List (α × (List β × γ))) (start : α) (cp : γ) (n : Nat)
-    (hshape : holEl n prog = (start, [], (holEl n prog).2.2))
-    (hdistinct : (prog.map Prod.fst).Nodup)
-    (hbound : n < prog.length)
-    (halookup : holAlookup prog start = some ([], cp)) :
+    (h : holEl n prog = (start, [], (holEl n prog).2.2) ∧
+      (prog.map Prod.fst).Nodup ∧ n < prog.length ∧
+      holAlookup prog start = some ([], cp)) :
     holEl n prog = (start, [], cp) := by
+  obtain ⟨hshape, hdistinct, hbound, halookup⟩ := h
   rw [holEl_eq_getElem n prog hbound] at hshape ⊢
   have hmem : prog[n]'hbound ∈ prog := List.getElem_mem hbound
   have hname : (prog[n]'hbound).1 = start := congrArg Prod.fst hshape

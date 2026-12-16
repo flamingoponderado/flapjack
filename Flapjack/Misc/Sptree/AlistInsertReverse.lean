@@ -71,8 +71,8 @@ theorem alistInsertReverse {α : Type} (keys : List Nat) (values : List α) (tre
 
 /-- Original `alist_insert_ALL_DISTINCT` (`miscScript.sml:4097-4119`): inserting a
     distinct key list and an equally long value list agrees with inserting the two
-    projections of any permutation of the zipped pair list.  The three original
-    conjunction premises are kept as separate hypotheses, and the induction is
+    projections of any permutation of the zipped pair list.  HOL's three-conjunct
+    premise is kept as one hypothesis, and the induction is
     HOL's `alist_insert_ind` rendered as structural recursion on `xs` with the
     value list and the permutation list generalised.  Length note: about 2.6x the
     22-line HOL proof; the extra lines are the explicit `append_of_mem` /
@@ -81,10 +81,11 @@ theorem alistInsertReverse {α : Type} (keys : List Nat) (values : List α) (tre
     `PERM_CONS_EQ_APPEND` and `metis_tac` collapse. -/
 @[hol "cakeml/misc/miscScript.sml" "alist_insert_ALL_DISTINCT"]
 theorem alistInsertAllDistinct {α : Type} (xs : List Nat) (ys : List α) (t : Spt α)
-    (ls : List (Nat × α)) (distinct : xs.Nodup) (lengths : xs.length = ys.length)
-    (perm : ls.Perm (xs.zip ys)) :
+    (ls : List (Nat × α))
+    (h : xs.Nodup ∧ xs.length = ys.length ∧ ls.Perm (xs.zip ys)) :
     LoopSemStateFiniteExact.sptAlistInsert xs ys t =
     LoopSemStateFiniteExact.sptAlistInsert (ls.map Prod.fst) (ls.map Prod.snd) t := by
+  obtain ⟨distinct, lengths, perm⟩ := h
   induction xs generalizing ys ls with
   | nil =>
       cases ys with

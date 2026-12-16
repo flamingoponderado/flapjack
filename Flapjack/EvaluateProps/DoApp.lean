@@ -244,7 +244,7 @@ theorem doApp_some_ffi_same_oracle_state {σ : Type} (refs : Store Value)
   · have hop' : ∀ name, op ≠ .ffi name := by
       intro name heq
       exact hop ⟨name, heq⟩
-    have hffi : ffi = ffi' := doApp_ffi_unchanged refs ffi op args refs' ffi' res hop' h
+    have hffi : ffi = ffi' := doApp_ffi_unchanged refs ffi op args refs' ffi' res ⟨hop', h⟩
     rw [← hffi] at h ⊢
     have hrep := doApp_replaceFfi refs ffi { ffi with ioEvents := l } op args refs' res hop' h
     simpa using hrep

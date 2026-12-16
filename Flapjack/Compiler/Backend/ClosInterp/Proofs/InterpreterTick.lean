@@ -178,7 +178,7 @@ theorem interpreter_correct_tick {C F : Type} (trace : BackendCommon.Tra) (child
       simpa [ClosSem.evaluate, zero] using run
     have childValid : canInterpret child = true := by simpa [canInterpret] using valid
     have childAssumption : InterpAssum C F (ClosSem.decClock 1 source).clock :=
-      interpAssum_le assumption (by simp [ClosSem.decClock])
+      interpAssum_le ⟨assumption, by simp [ClosSem.decClock]⟩
     have childRel : StateRel (ClosSem.decClock 1 source) (ClosSem.decClock 1 target) := by
       simpa only [ClosSem.decClock, clockEq] using stateRel_withClock related (source.clock - 1)
     obtain ⟨extra, targetFinal, targetRun, finalRel⟩ :=

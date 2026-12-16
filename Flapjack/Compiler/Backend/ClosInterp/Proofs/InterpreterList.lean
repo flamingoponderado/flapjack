@@ -248,7 +248,7 @@ theorem interpreter_correct_list_cons_success {C F : Type}
     simpa [headRun] using bound
   obtain ⟨tailExtra, targetFinal, targetTail, finalRel⟩ :=
     tailIH env sourceMid targetMid sourceFinal values tailRun validParts.2
-      (interpAssum_le assumption sourceBound) midRel
+      (interpAssum_le ⟨assumption, sourceBound⟩) midRel
   let offset := 3 + tailExtra
   let enlarged := { target with clock := 3 + ((headExtra + target.clock) + offset) }
   let enlargedMid := { targetMid with clock := targetMid.clock + offset }
@@ -375,7 +375,7 @@ theorem interpreter_correct_list_cons_tail_error {C F : Type}
     simpa [headRun] using bound
   obtain ⟨tailExtra, targetFinal, targetTail, finalRel⟩ :=
     tailIH env sourceMid targetMid sourceFinal error tailRun validParts.2
-      (interpAssum_le assumption sourceBound) midRel notTypeError
+      (interpAssum_le ⟨assumption, sourceBound⟩) midRel notTypeError
   let offset := 3 + tailExtra
   let enlarged := { target with clock := 3 + ((headExtra + target.clock) + offset) }
   let enlargedMid := { targetMid with clock := targetMid.clock + offset }

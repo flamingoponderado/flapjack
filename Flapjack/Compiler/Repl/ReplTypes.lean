@@ -252,7 +252,8 @@ redundant `l = Litv (StrLit t)` binder is retained. -/
 theorem typeV_invert_strlit (n : Nat) (ct : CtorTypes) (tenv : StoreTypes)
     (l : Flapjack.SemanticPrimitivesHOL.Value) (ty : SemanticT)
     (s : Flapjack.Basis.Pure.MlString.MlString)
-    (heq : l = .litv (.strLit s)) (typed : TypeV n ct tenv l ty) : ty = Tstring := by
+    (h : l = .litv (.strLit s) ∧ TypeV n ct tenv l ty) : ty = Tstring := by
+  obtain ⟨heq, typed⟩ := h
   subst l
   cases typed
   rfl
@@ -264,8 +265,9 @@ parameters and the exception type identifier. -/
 theorem typeV_invert_exn (n : Nat) (ct : CtorTypes) (tenv : StoreTypes)
     (l : Flapjack.SemanticPrimitivesHOL.Value) (ty : SemanticT) (s : Nat)
     (ls : List Flapjack.SemanticPrimitivesHOL.Value)
-    (heq : l = .conv (some (.exnStamp s)) ls) (ok : ctMapOk ct)
-    (typed : TypeV n ct tenv l ty) : ty = .app [] TexnNum := by
+    (h : l = .conv (some (.exnStamp s)) ls ∧ ctMapOk ct ∧
+      TypeV n ct tenv l ty) : ty = .app [] TexnNum := by
+  obtain ⟨heq, ok, typed⟩ := h
   subst l
   cases typed with
   | constructor tvs ctors store vs params stamp args types id free arity values lookup =>
@@ -347,20 +349,21 @@ theorem typeDTidsDisjoint :
 a set contained in `count id` stays contained in `count id'` when `id ≤ id'`.
 HOL's `count n = {m | m < n}` (`count_def`) is rendered as the predicate
 `fun m => m < n` and `⊆` as `Set.Subset`, so the statement is
-`tids ⊆ {m | m < id} → id ≤ id' → tids ⊆ {m | m < id'}` with the HOL
-conjunction premise split into one hypothesis per conjunct. -/
+`tids ⊆ {m | m < id} ∧ id ≤ id' → tids ⊆ {m | m < id'}` with HOL's
+conjunction premise kept as one hypothesis. -/
 @[hol "cakeml/compiler/repl/repl_typesScript.sml" "count_id_MORE"]
 theorem countIdMore (tids : Set Nat) (id id' : Nat)
-    (subset : tids ⊆ (fun m => m < id)) (bound : id ≤ id') :
+    (h : tids ⊆ (fun m => m < id) ∧ id ≤ id') :
     tids ⊆ (fun m => m < id') := by
+  obtain ⟨subset, bound⟩ := h
   intro m hm
   exact Nat.lt_of_lt_of_le (subset hm) bound
 
 /-- Original `ref_lookup_ok_store_assign`
 (`cakeml/compiler/repl/repl_typesScript.sml:287`): assigning a string-literal
-reference at a recorded location preserves every `ref_lookup_ok` entry. The
-HOL conjunction premise is split into one hypothesis per conjunct; `EVERY` is
-the pointwise membership form on the Prop-valued `refLookupOk`. -/
+reference at a recorded location preserves every `ref_lookup_ok` entry. HOL's
+conjunction premise is kept as one hypothesis; `EVERY` is the pointwise
+membership form on the Prop-valued `refLookupOk`. -/
 @[hol "cakeml/compiler/repl/repl_typesScript.sml" "ref_lookup_ok_store_assign"]
 theorem refLookupOk_storeAssign
     (store : Flapjack.SemanticPrimitivesHOL.Store Flapjack.SemanticPrimitivesHOL.Value)
@@ -370,11 +373,11 @@ theorem refLookupOk_storeAssign
         Flapjack.Basis.Pure.MlString.MlString)
     (loc : Nat) (t : Flapjack.Basis.Pure.MlString.MlString)
     (newStore : Flapjack.SemanticPrimitivesHOL.Store Flapjack.SemanticPrimitivesHOL.Value)
-    (every : ∀ e ∈ rs, refLookupOk store e)
-    (mem : (n, .str, loc) ∈ rs)
-    (assign : Flapjack.SemanticPrimitivesHOL.storeAssign loc
+    (h : (∀ e ∈ rs, refLookupOk store e) ∧ (n, .str, loc) ∈ rs ∧
+      Flapjack.SemanticPrimitivesHOL.storeAssign loc
         (.refv (.litv (.strLit t))) store = some newStore) :
     ∀ e ∈ rs, refLookupOk newStore e := by
+  obtain ⟨every, mem, assign⟩ := h
   simp only [Flapjack.SemanticPrimitivesHOL.storeAssign] at assign
   cases hget : store[loc]? with
   | none => simp [hget] at assign
@@ -446,10 +449,9 @@ theorem holFmapAsFiniteSupportParamWitness_typeS_storeAssign_strLit_tenvS
 /-- Original `type_s_store_assign_StrLit`
 (`cakeml/compiler/repl/repl_typesScript.sml:357`): assigning a string-literal
 reference at a location recorded as a `Str` reference preserves the store
-typing. HOL's conjunction premise is split into one hypothesis per conjunct;
-`type_s` is the tagged `typeS`, `store_assign` the tagged `storeAssign`, and
-`ref_lookup_ok` the tagged `refLookupOk` (with `EVERY` as the pointwise
-membership form). -/
+typing. HOL's conjunction premise is kept as one hypothesis; `type_s` is the
+tagged `typeS`, `store_assign` the tagged `storeAssign`, and `ref_lookup_ok`
+the tagged `refLookupOk` (with `EVERY` as the pointwise membership form). -/
 @[hol "cakeml/compiler/repl/repl_typesScript.sml" "type_s_store_assign_StrLit"
   (fmap_as_finite_support_parameters := [ctMap, tenvS])]
 theorem typeS_storeAssign_strLit
@@ -463,12 +465,12 @@ theorem typeS_storeAssign_strLit
         Flapjack.Basis.Pure.MlString.MlString)
     (loc : Nat) (t : Flapjack.Basis.Pure.MlString.MlString)
     (newSt : Flapjack.SemanticPrimitivesHOL.Store Flapjack.SemanticPrimitivesHOL.Value)
-    (ts : typeS ctMap st tenvS)
-    (every : ∀ e ∈ rs, refLookupOk st e)
-    (mem : (n, .str, loc) ∈ rs)
-    (assign : Flapjack.SemanticPrimitivesHOL.storeAssign loc
+    (h : typeS ctMap st tenvS ∧ (∀ e ∈ rs, refLookupOk st e) ∧
+      (n, .str, loc) ∈ rs ∧
+      Flapjack.SemanticPrimitivesHOL.storeAssign loc
         (.refv (.litv (.strLit t))) st = some newSt) :
     typeS ctMap newSt tenvS := by
+  obtain ⟨ts, every, mem, assign⟩ := h
   simp only [Flapjack.SemanticPrimitivesHOL.storeAssign] at assign
   cases hget : st[loc]? with
   | none => simp [hget] at assign
@@ -532,7 +534,7 @@ theorem typeS_storeAssign_strLit
           | refT t'' =>
             simp only [typeSv] at hsvOld ⊢
             have hstr := typeV_invert_strlit 0 ctMap tenvS
-              (.litv (.strLit t₀)) t'' t₀ rfl hsvOld
+              (.litv (.strLit t₀)) t'' t₀ ⟨rfl, hsvOld⟩
             subst hstr
             exact .stringLit 0 ctMap tenvS t
           | w8arrayT => simp only [typeSv] at hsvOld
@@ -633,13 +635,11 @@ theorem refLookupOk_storeAssign_exn
     (tenvS : HolFiniteMapExact Nat StoreT)
     (e : Flapjack.SemanticPrimitivesHOL.Value)
     (newStore : Flapjack.SemanticPrimitivesHOL.Store Flapjack.SemanticPrimitivesHOL.Value)
-    (every : ∀ x ∈ rs, refLookupOk store x)
-    (mem : (n, .exn, loc) ∈ rs)
-    (typed : TypeV 0 ctMap tenvS e (.app [] TexnNum))
-    (ok : ctMapOk ctMap)
-    (assign : Flapjack.SemanticPrimitivesHOL.storeAssign loc (.refv e) store
-        = some newStore) :
+    (h : (∀ x ∈ rs, refLookupOk store x) ∧ (n, .exn, loc) ∈ rs ∧
+      TypeV 0 ctMap tenvS e (.app [] TexnNum) ∧ ctMapOk ctMap ∧
+      Flapjack.SemanticPrimitivesHOL.storeAssign loc (.refv e) store = some newStore) :
     ∀ x ∈ rs, refLookupOk newStore x := by
+  obtain ⟨every, mem, typed, ok, assign⟩ := h
   simp only [Flapjack.SemanticPrimitivesHOL.storeAssign] at assign
   cases hget : store[loc]? with
   | none => simp [hget] at assign
@@ -726,14 +726,12 @@ theorem typeS_storeAssign_exn
         Flapjack.Basis.Pure.MlString.MlString)
     (loc : Nat) (e : Flapjack.SemanticPrimitivesHOL.Value)
     (newSt : Flapjack.SemanticPrimitivesHOL.Store Flapjack.SemanticPrimitivesHOL.Value)
-    (ts : typeS ctMap st tenvS)
-    (every : ∀ x ∈ rs, refLookupOk st x)
-    (mem : (n, .exn, loc) ∈ rs)
-    (ok : ctMapOk ctMap)
-    (typed : TypeV 0 ctMap tenvS e (.app [] TexnNum))
-    (assign : Flapjack.SemanticPrimitivesHOL.storeAssign loc (.refv e) st
-        = some newSt) :
+    (h : typeS ctMap st tenvS ∧ (∀ x ∈ rs, refLookupOk st x) ∧
+      (n, .exn, loc) ∈ rs ∧ ctMapOk ctMap ∧
+      TypeV 0 ctMap tenvS e (.app [] TexnNum) ∧
+      Flapjack.SemanticPrimitivesHOL.storeAssign loc (.refv e) st = some newSt) :
     typeS ctMap newSt tenvS := by
+  obtain ⟨ts, every, mem, ok, typed, assign⟩ := h
   simp only [Flapjack.SemanticPrimitivesHOL.storeAssign] at assign
   cases hget : st[loc]? with
   | none => simp [hget] at assign
@@ -796,7 +794,7 @@ theorem typeS_storeAssign_exn
           | refT t'' =>
             simp only [typeSv] at hsvOld ⊢
             have hinv := typeV_invert_exn 0 ctMap tenvS
-              (.conv (some (.exnStamp s₀)) ls₀) t'' s₀ ls₀ rfl ok hsvOld
+              (.conv (some (.exnStamp s₀)) ls₀) t'' s₀ ls₀ ⟨rfl, ok, hsvOld⟩
             subst hinv
             exact typed
           | w8arrayT => simp only [typeSv] at hsvOld

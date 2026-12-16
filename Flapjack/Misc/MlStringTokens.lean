@@ -128,12 +128,13 @@ private theorem holFront_append_last {α : Type} [Nonempty α] (ls : List α)
 /-- Original `TOKENS_FRONT`: dropping the last character of a non-empty
     character list does not change its tokens when that character is a
     separator. HOL's `NULL ls` is `ls = []`, so `~NULL ls` becomes `ls ≠ []`,
-    and `P (LAST ls)` becomes `P (holLast ls) = true`; each conjunct premise is
-    its own hypothesis, in HOL's order `ls` then `P`. -/
+    and `P (LAST ls)` becomes `P (holLast ls) = true`; HOL's conjunct premise is
+    kept as one hypothesis, in HOL's order `ls` then `P`. -/
 @[hol "HOL/src/string/stringScript.sml" "TOKENS_FRONT"]
 theorem tokensHOL_front (ls : List HolChar) (P : HolChar → Bool)
-    (hne : ls ≠ []) (hp : P (holLast ls) = true) :
+    (h : ls ≠ [] ∧ P (holLast ls) = true) :
     tokensHOL P (holFront ls) = tokensHOL P ls := by
+  obtain ⟨hne, hp⟩ := h
   have h1 : tokensHOL P (holFront ls ++ [holLast ls]) = tokensHOL P (holFront ls) :=
     tokensHOL_append_last P (holLast ls) hp (holFront ls)
   rw [holFront_append_last ls hne] at h1

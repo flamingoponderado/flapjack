@@ -38,9 +38,10 @@ noncomputable def fmapLinv {α β : Type} [Nonempty β] (f1 : HolFiniteMapExact 
   (total_function_inhabitants := [α, β])]
 theorem fmapLinv_FAPPLY {α β : Type} [Nonempty α] [Nonempty β]
     (f : HolFiniteMapExact α β) (g : HolFiniteMapExact β α)
-    (h : fmapLinv f g) (x : α) (hx : x ∈ f.domain) :
-    holFapply g (holFapply f x) = x :=
-  holFapply_of_lookup (h.2 x hx)
+    (x : α) (h : fmapLinv f g ∧ x ∈ f.domain) :
+    holFapply g (holFapply f x) = x := by
+  obtain ⟨hlinv, hx⟩ := h
+  exact holFapply_of_lookup (hlinv.2 x hx)
 
 /-- Canonical codec for `fmapLinv_unique`'s source map parameter. -/
 theorem holFmapAsFiniteSupportParamWitness_fmapLinv_unique_f {α β : Type}

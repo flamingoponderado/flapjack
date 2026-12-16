@@ -111,8 +111,9 @@ private theorem tWalkstarNoVarsUvars (tvs : Nat) (uvs : Nat → Prop) (t : Infer
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "t_walkstar_no_vars" 1372
   (fmap_as_finite_support_parameters := [s])]
 theorem tWalkstarNoVars (tvs : Nat) (t : InferT) (s : HolFiniteMapExact Nat InferT) :
-    tWfs s → checkT tvs (fun _ => False) t → tWalkstar s t = t := by
-  intro hw h
+    (h : tWfs s ∧ checkT tvs (fun _ => False) t) → tWalkstar s t = t := by
+  intro h
+  obtain ⟨hw, h⟩ := h
   exact tWalkstarNoVarsUvars tvs (fun _ => False) t s hw rfl h
 
 /-- The canonical inference substitution survives the broad-map codec. -/
@@ -199,10 +200,11 @@ private theorem tWalkstarCheckType (s : HolFiniteMapExact Nat InferT) (hw : tWfs
   (fmap_as_finite_support_parameters := [s])]
 theorem tWalkstarCheck (s : HolFiniteMapExact Nat InferT) (t : InferT)
     (tvs : Nat) (uvs : Nat → Prop) :
-    tWfs s → checkS tvs (fun v => uvs v ∨ v ∈ s.domain) s →
-      checkT tvs (fun v => uvs v ∨ v ∈ s.domain) t →
+    (h : tWfs s ∧ checkS tvs (fun v => uvs v ∨ v ∈ s.domain) s ∧
+      checkT tvs (fun v => uvs v ∨ v ∈ s.domain) t) →
       checkT tvs uvs (tWalkstar s t) := by
-  intro hw hs ht
+  intro h
+  obtain ⟨hw, hs, ht⟩ := h
   exact tWalkstarCheckType s hw t tvs uvs hs ht
 
 /-- A walk that stops at a de Bruijn index came from a bound variable. -/
@@ -323,9 +325,10 @@ theorem holFmapAsFiniteSupportParamWitness_tWalkstarUncheck_s
   (fmap_as_finite_support_parameters := [s])]
 theorem tWalkstarUncheck (s : HolFiniteMapExact Nat InferT) (t : InferT)
     (maxTvs : Nat) (uvs : Nat → Prop) :
-    checkT maxTvs uvs (tWalkstar s t) → tWfs s →
+    (h : checkT maxTvs uvs (tWalkstar s t) ∧ tWfs s) →
       checkT maxTvs (fun v => uvs v ∨ v ∈ s.domain) t := by
-  intro ht hw
+  intro h
+  obtain ⟨ht, hw⟩ := h
   exact tWalkstarUncheckType s hw t maxTvs uvs ht
 
 /-- The canonical inference substitution survives the broad-map codec. -/
@@ -384,17 +387,19 @@ end
   (fmap_as_finite_support_parameters := [s])]
 theorem checkTWalkstar :
     (∀ (t : InferT) (tvs : Nat) (s : HolFiniteMapExact Nat InferT),
-      tWfs s → checkT tvs (fun k => k ∈ s.domain) t →
+      tWfs s ∧ checkT tvs (fun k => k ∈ s.domain) t ∧
         (∀ uv, uv ∈ s.domain →
           checkT tvs (fun _ => False) (tWalkstar s (.uvar uv))) →
         checkT tvs (fun _ => False) (tWalkstar s t)) ∧
     (∀ (ts : List InferT) (tvs : Nat) (s : HolFiniteMapExact Nat InferT),
-      tWfs s → checkTList tvs (fun k => k ∈ s.domain) ts →
+      tWfs s ∧ checkTList tvs (fun k => k ∈ s.domain) ts ∧
         (∀ uv, uv ∈ s.domain →
           checkT tvs (fun _ => False) (tWalkstar s (.uvar uv))) →
         checkTList tvs (fun _ => False) (ts.map (tWalkstar s))) := by
   constructor
-  · exact checkTWalkstarType
-  · exact checkTWalkstarList
+  · intro t tvs s h
+    exact checkTWalkstarType t tvs s h.1 h.2.1 h.2.2
+  · intro ts tvs s h
+    exact checkTWalkstarList ts tvs s h.1 h.2.1 h.2.2
 
 end Flapjack.Compiler.Inference.InferProps

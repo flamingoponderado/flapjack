@@ -18,8 +18,8 @@ open Flapjack Flapjack.TypeSystemHOL Flapjack.Basis.Pure.MlString Flapjack.HolFi
 
 /-- Original `build_conv_type_sound` (`typeSoundScript.sml:1080`): building a
 constructor value from type-checked arguments yields a value typed at the
-instantiated constructor type. HOL's seven-conjunct premise is kept as seven
-hypotheses and its Bool-valued `EVERY` as a bounded universal. -/
+instantiated constructor type. HOL's seven-conjunct premise is kept as one
+hypothesis and its Bool-valued `EVERY` as a bounded universal. -/
 @[hol "cakeml/semantics/proofs/typeSoundScript.sml" "build_conv_type_sound"
   (fmap_as_finite_support_parameters := [ctMap, tenvS])]
 theorem buildConv_type_sound
@@ -29,16 +29,16 @@ theorem buildConv_type_sound
     (tenvS : HolFiniteMapExact Nat StoreT) (ts' : List SemanticT) (tn : TypeIdent)
     (tenvC : Namespace ModN ConN (List MlString × List SemanticT × TypeIdent))
     (tvs' : List MlString) (tenvE : TenvValExp) (l : Nat)
-    (hall : nsAll2 (typeCtor ctMap) envC tenvC)
-    (hcheck : doConCheck envC (some cn) l = true)
-    (hnum : numTvs tenvE = 0)
-    (hfree : ∀ t ∈ ts', checkFreevars (numTvs (bindTvar tvs tenvE)) [] t = true)
-    (hlen : tvs'.length = ts'.length)
-    (hvs : List.Forall₂ (TypeV tvs ctMap tenvS) vs
-      (ts.map (typeSubst (typeSubstMap (tvs'.zip ts')))).reverse)
-    (hlookup : nsLookup tenvC cn = some (tvs', ts, tn)) :
+    (h : nsAll2 (typeCtor ctMap) envC tenvC ∧ doConCheck envC (some cn) l = true ∧
+      numTvs tenvE = 0 ∧
+      (∀ t ∈ ts', checkFreevars (numTvs (bindTvar tvs tenvE)) [] t = true) ∧
+      tvs'.length = ts'.length ∧
+      List.Forall₂ (TypeV tvs ctMap tenvS) vs
+        (ts.map (typeSubst (typeSubstMap (tvs'.zip ts')))).reverse ∧
+      nsLookup tenvC cn = some (tvs', ts, tn)) :
     ∃ v, buildConv envC (some cn) vs.reverse = some v ∧
       TypeV tvs ctMap tenvS v (.app ts' tn) := by
+  obtain ⟨hall, hcheck, hnum, hfree, hlen, hvs, hlookup⟩ := h
   obtain ⟨stamp, henvLookup, hctorLookup⟩ :=
     (typeEnvConv_thm ctMap envC tenvC cn tvs' ts tn tn hall).1 hlookup
   obtain ⟨v, hbuild⟩ := doConCheck_buildConv envC (some cn) vs.reverse l hcheck

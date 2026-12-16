@@ -54,55 +54,60 @@ theorem holFmapAsFiniteSupportParamWitness_inferDeBruijnSubstInferSubstWalkstar_
   (fmap_as_finite_support_parameters := [b])]
 theorem inferDeBruijnSubstInferSubstWalkstar
     {α : Type} (b : HolFiniteMapExact Nat Nat) (subst : List InferT) (_n : α) (m : Nat → Prop)
-    (s : HolFiniteMapExact Nat InferT) (h : tWfs s) :
-    (∀ k v, b.lookup k = some v → v < subst.length) →
+    (s : HolFiniteMapExact Nat InferT)
+    (h : (∀ k v, b.lookup k = some v → v < subst.length) ∧ tWfs s) :
     (∀ t : InferT,
-      (∀ x, tVars t x → Flapjack.holEl ((b.lookup x).getD 0) subst = tWalkstar s (.uvar x)) →
-      checkT 0 m t →
-      (∀ x, tVars t x → x ∈ b.domain) →
+      ((∀ x, tVars t x →
+          Flapjack.holEl ((b.lookup x).getD 0) subst = tWalkstar s (.uvar x)) ∧
+        checkT 0 m t ∧
+        (∀ x, tVars t x → x ∈ b.domain)) →
       inferDeBruijnSubst subst (inferSubst b t) = tWalkstar s t) ∧
     (∀ ts : List InferT,
-      (∀ a ∈ ts, ∀ x, tVars a x →
-        Flapjack.holEl ((b.lookup x).getD 0) subst = tWalkstar s (.uvar x)) →
-      (∀ a ∈ ts, checkT 0 m a) →
-      (∀ a ∈ ts, ∀ x, tVars a x → x ∈ b.domain) →
+      ((∀ a ∈ ts, ∀ x, tVars a x →
+          Flapjack.holEl ((b.lookup x).getD 0) subst = tWalkstar s (.uvar x)) ∧
+        (∀ a ∈ ts, checkT 0 m a) ∧
+        (∀ a ∈ ts, ∀ x, tVars a x → x ∈ b.domain)) →
       ts.map (fun a => inferDeBruijnSubst subst (inferSubst b a)) = ts.map (tWalkstar s)) := by
-  intro hrange
+  obtain ⟨hrange, hwfs⟩ := h
   have typeAll : ∀ t : InferT,
-      (∀ x, tVars t x → Flapjack.holEl ((b.lookup x).getD 0) subst = tWalkstar s (.uvar x)) →
-      checkT 0 m t →
-      (∀ x, tVars t x → x ∈ b.domain) →
+      ((∀ x, tVars t x →
+          Flapjack.holEl ((b.lookup x).getD 0) subst = tWalkstar s (.uvar x)) ∧
+        checkT 0 m t ∧
+        (∀ x, tVars t x → x ∈ b.domain)) →
       inferDeBruijnSubst subst (inferSubst b t) = tWalkstar s t := by
     intro t
     refine InferT.rec
       (motive_1 := fun t =>
-        (∀ x, tVars t x →
-          Flapjack.holEl ((b.lookup x).getD 0) subst = tWalkstar s (.uvar x)) →
-        checkT 0 m t →
-        (∀ x, tVars t x → x ∈ b.domain) →
+        ((∀ x, tVars t x →
+            Flapjack.holEl ((b.lookup x).getD 0) subst = tWalkstar s (.uvar x)) ∧
+          checkT 0 m t ∧
+          (∀ x, tVars t x → x ∈ b.domain)) →
         inferDeBruijnSubst subst (inferSubst b t) = tWalkstar s t)
       (motive_2 := fun ts => ∀ a ∈ ts,
-        (∀ x, tVars a x →
-          Flapjack.holEl ((b.lookup x).getD 0) subst = tWalkstar s (.uvar x)) →
-        checkT 0 m a →
-        (∀ x, tVars a x → x ∈ b.domain) →
+        ((∀ x, tVars a x →
+            Flapjack.holEl ((b.lookup x).getD 0) subst = tWalkstar s (.uvar x)) ∧
+          checkT 0 m a ∧
+          (∀ x, tVars a x → x ∈ b.domain)) →
         inferDeBruijnSubst subst (inferSubst b a) = tWalkstar s a)
       ?_ ?_ ?_ ?_ ?_ t
-    · intro k hvar hcheck hdom
+    · intro k hprem
+      obtain ⟨hvar, hcheck, hdom⟩ := hprem
       simp only [checkT_varDb] at hcheck
       omega
-    · intro ts tc ih hvar hcheck hdom
+    · intro ts tc ih hprem
+      obtain ⟨hvar, hcheck, hdom⟩ := hprem
       simp only [inferSubst]
       rw [(inferDeBruijnSubstAlt subst 0 (ts.map (inferSubst b)) tc).2.1]
-      rw [(tWalkstarEqn1 s 0 ts tc h).2]
+      rw [(tWalkstarEqn1 s 0 ts tc hwfs).2]
       simp only [List.map_map]
       congr 1
       apply List.map_congr_left
       intro a ha
-      exact ih a ha (fun x hx => hvar x (memTVarsApp tc ha hx))
-        (checkTListMem 0 m a ts (by simpa using hcheck) ha)
-        (fun x hx => hdom x (memTVarsApp tc ha hx))
-    · intro v hvar hcheck hdom
+      exact ih a ha ⟨fun x hx => hvar x (memTVarsApp tc ha hx),
+        checkTListMem 0 m a ts (by simpa using hcheck) ha,
+        fun x hx => hdom x (memTVarsApp tc ha hx)⟩
+    · intro v hprem
+      obtain ⟨hvar, hcheck, hdom⟩ := hprem
       have hvars : tVars (.uvar v) v := by
         rw [tVarsEqn.2.2]
         exact Set.mem_singleton v
@@ -132,16 +137,17 @@ theorem inferDeBruijnSubstInferSubstWalkstar
   · intro ts
     induction ts with
     | nil =>
-      intro _ _ _
+      intro _
       simp
     | cons a as ih =>
-      intro hvar hcheck hdom
+      intro hprem
+      obtain ⟨hvar, hcheck, hdom⟩ := hprem
       rw [List.map_cons, List.map_cons]
       congr 1
-      · exact typeAll a (fun x hx => hvar a (by simp) x hx) (hcheck a (by simp))
-          (fun x hx => hdom a (by simp) x hx)
-      · exact ih (fun b' hb => hvar b' (by simp [hb]))
-          (fun b' hb => hcheck b' (by simp [hb]))
-          (fun b' hb => hdom b' (by simp [hb]))
+      · exact typeAll a ⟨fun x hx => hvar a (by simp) x hx, hcheck a (by simp),
+          fun x hx => hdom a (by simp) x hx⟩
+      · exact ih ⟨fun b' hb => hvar b' (by simp [hb]),
+          fun b' hb => hcheck b' (by simp [hb]),
+          fun b' hb => hdom b' (by simp [hb])⟩
 
 end Flapjack.Compiler.Inference.InferProps

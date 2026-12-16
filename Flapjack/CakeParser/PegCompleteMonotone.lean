@@ -61,8 +61,8 @@ theorem nTyOplist_input_monotone
           have hstop : (holHd ((t, l) :: tl)).1 ∈ stoppers .nDType := h2 ⟨rfl, by simp⟩
           have hns : t ∉ firstSet cmlG [Symbol.nt (mkNT .nTyOp)] := by
             simpa [holHd, stoppers] using hstop
-          obtain ⟨fl', fe', hf⟩ := peg_respects_firstSets (Sum.inl .nTyOp) tl t l hns
-            notPeg0_nTyOp (by ntsMem)
+          obtain ⟨fl', fe', hf⟩ := peg_respects_firstSets (Sum.inl .nTyOp) tl t l
+            ⟨hns, notPeg0_nTyOp, by ntsMem⟩
           exact ⟨(fl', fe'), PegEvalList.listNil _ _ fl' fe' hf⟩
       | cons hd tl =>
         obtain ⟨h, l⟩ := hd
@@ -86,11 +86,12 @@ theorem peg_respects_firstSets' (eo : Option (Locs × MlString))
     (res : List (Flapjack.Misc.Grammar.ParseTree Token Nonterminal Locs))
     (sfx : List (Token × Locs)) (N : Sum Nonterminal Nat) (rest : List (Token × Locs))
     (l : Locs) (t : Token)
-    (h1 : PegEval cmlPEG ((t, l) :: rest, .nt N id) (.success sfx res eo))
-    (h2 : (.nt N id) ∈ Gexprs cmlPEG) (h3 : ¬ Peg0 cmlPEG (.nt N id)) :
+    (h : PegEval cmlPEG ((t, l) :: rest, .nt N id) (.success sfx res eo) ∧
+      (.nt N id) ∈ Gexprs cmlPEG ∧ ¬ Peg0 cmlPEG (.nt N id)) :
     t ∈ firstSet cmlG [Symbol.nt N] := by
+  obtain ⟨h1, h2, h3⟩ := h
   by_contra hnot
-  obtain ⟨fl, fe, hf⟩ := peg_respects_firstSets N rest t l hnot h3 h2
+  obtain ⟨fl, fe, hf⟩ := peg_respects_firstSets N rest t l ⟨hnot, h3, h2⟩
   have hdet := (peg_deterministic cmlPEG).1 ((t, l) :: rest) (.nt N id)
     (.success sfx res eo) h1
   exact absurd ((hdet (.failure fl fe)).mp hf) (by simp)
@@ -106,8 +107,8 @@ private theorem pegEvalTyOpLparT (loc : Locs) (i0 : List (Token × Locs))
     ¬ PegEval cmlPEG ((.lparT, loc) :: i0, .nt (mkNT .nTyOp) id) (.success i r eo) := by
   intro h
   have hmem : (.lparT : Token) ∈ firstSet cmlG [Symbol.nt (mkNT .nTyOp)] :=
-    peg_respects_firstSets' eo r i (Sum.inl .nTyOp) i0 loc .lparT h (by ntsMem)
-      notPeg0_nTyOp
+    peg_respects_firstSets' eo r i (Sum.inl .nTyOp) i0 loc .lparT
+      ⟨h, by ntsMem, notPeg0_nTyOp⟩
   simp [firstSet_nTyOp] at hmem
 
 /-- A list whose `map` is a concatenation splits into a preimage prefix and

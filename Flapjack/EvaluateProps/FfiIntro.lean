@@ -1414,31 +1414,50 @@ disclosed per Q27. -/
 theorem evaluateFfiIntro {σ : Type} :
     (∀ (s : State σ) (env : SemEnv Value) (es : List AstHOL.Exp)
       (s' : State σ) (r : Result (List Value) Value),
-      evaluate s env es = (s', r) → s'.ffi = s.ffi →
-      (∀ outcome : HolFinalEvent, r ≠ .err (.abort (.ffiError outcome))) →
+      (evaluate s env es = (s', r) ∧ s'.ffi = s.ffi ∧
+        (∀ outcome : HolFinalEvent,
+          r ≠ .err (.abort (.ffiError outcome)))) →
       ∀ (τ : Type) (nffi : HolFfiState τ),
         evaluate (stateWithFfi s nffi) env es = (stateWithFfi s' nffi, r)) ∧
     (∀ (s : State σ) (env : SemEnv Value) (value : Value)
       (clauses : List (Pat × AstHOL.Exp)) (err : Value)
       (s' : State σ) (r : Result (List Value) Value),
-      evaluateMatch s env value clauses err = (s', r) → s'.ffi = s.ffi →
-      (∀ outcome : HolFinalEvent, r ≠ .err (.abort (.ffiError outcome))) →
+      (evaluateMatch s env value clauses err = (s', r) ∧ s'.ffi = s.ffi ∧
+        (∀ outcome : HolFinalEvent,
+          r ≠ .err (.abort (.ffiError outcome)))) →
       ∀ (τ : Type) (nffi : HolFfiState τ),
         evaluateMatch (stateWithFfi s nffi) env value clauses err
           = (stateWithFfi s' nffi, r)) ∧
     (∀ (s : State σ) (env : SemEnv Value) (ds : List Dec)
       (s' : State σ) (r : Result (SemEnv Value) Value),
-      evaluateDecs s env ds = (s', r) → s'.ffi = s.ffi →
-      (∀ outcome : HolFinalEvent, r ≠ .err (.abort (.ffiError outcome))) →
+      (evaluateDecs s env ds = (s', r) ∧ s'.ffi = s.ffi ∧
+        (∀ outcome : HolFinalEvent,
+          r ≠ .err (.abort (.ffiError outcome)))) →
       ∀ (τ : Type) (nffi : HolFfiState τ),
         evaluateDecs (stateWithFfi s nffi) env ds = (stateWithFfi s' nffi, r)) := by
-  apply fullEvaluateInd (FfiExpsAt (σ := σ)) (FfiMatchAt (σ := σ)) (FfiDecsAt (σ := σ))
-  exact ⟨ffiIntroExpsNil, ffiIntroExpsCons, ffiIntroLit, ffiIntroRaise, ffiIntroHandle,
-    ffiIntroCon, ffiIntroVar, ffiIntroFn, ffiIntroApp, ffiIntroLog, ffiIntroIf,
-    ffiIntroMat, ffiIntroLet, ffiIntroLetrec, ffiIntroTannot, ffiIntroLannot,
-    ffiIntroMatchNil, ffiIntroMatchCons, ffiIntroDecsNil, ffiIntroDecsCons,
-    ffiIntroDlet, ffiIntroDletrec, ffiIntroDtype, ffiIntroDtabbrev,
-    ffiIntroDenv, ffiIntroDexn, ffiIntroDmod, ffiIntroDlocal⟩
+  have hcur :
+      (∀ (s : State σ) (env : SemEnv Value) (es : List AstHOL.Exp), FfiExpsAt s env es) ∧
+      (∀ (s : State σ) (env : SemEnv Value) (v : Value)
+        (rows : List (Pat × AstHOL.Exp)) (err : Value), FfiMatchAt s env v rows err) ∧
+      (∀ (s : State σ) (env : SemEnv Value) (ds : List Dec), FfiDecsAt s env ds) := by
+    apply fullEvaluateInd (FfiExpsAt (σ := σ)) (FfiMatchAt (σ := σ))
+      (FfiDecsAt (σ := σ))
+    exact ⟨ffiIntroExpsNil, ffiIntroExpsCons, ffiIntroLit, ffiIntroRaise, ffiIntroHandle,
+      ffiIntroCon, ffiIntroVar, ffiIntroFn, ffiIntroApp, ffiIntroLog, ffiIntroIf,
+      ffiIntroMat, ffiIntroLet, ffiIntroLetrec, ffiIntroTannot, ffiIntroLannot,
+      ffiIntroMatchNil, ffiIntroMatchCons, ffiIntroDecsNil, ffiIntroDecsCons,
+      ffiIntroDlet, ffiIntroDletrec, ffiIntroDtype, ffiIntroDtabbrev,
+      ffiIntroDenv, ffiIntroDexn, ffiIntroDmod, ffiIntroDlocal⟩
+  refine ⟨?_, ?_, ?_⟩
+  · intro s env es s' r h τ nffi
+    obtain ⟨hrun, hffi, herr⟩ := h
+    exact hcur.1 s env es s' r hrun hffi herr τ nffi
+  · intro s env value clauses err s' r h τ nffi
+    obtain ⟨hrun, hffi, herr⟩ := h
+    exact hcur.2.1 s env value clauses err s' r hrun hffi herr τ nffi
+  · intro s env ds s' r h τ nffi
+    obtain ⟨hrun, hffi, herr⟩ := h
+    exact hcur.2.2 s env ds s' r hrun hffi herr τ nffi
 
 /-- Replacing the FFI, the stamps, the Eval state and the clock together
 preserves an evaluation that leaves those components unchanged. HOL composes
@@ -1467,7 +1486,7 @@ theorem evaluateFfiEtcIntro {σ τ : Type} (s : State τ) :
   let sC : State τ := { sB with nextExnStamp := s.nextExnStamp }
   let sC' : State τ := { sB' with nextExnStamp := s.nextExnStamp }
   have hA : evaluate sA env xs = (sA', res) :=
-    evaluateFfiIntro.1 s0 env xs s1 res hrun hffiEq hffiErr τ s.ffi
+    evaluateFfiIntro.1 s0 env xs s1 res ⟨hrun, hffiEq, hffiErr⟩ τ s.ffi
   have htsRun : evaluate sB env xs = (sB', res) :=
     ((evaluateSetNextStamps.1 sA env xs) sA' res hA).1 htsEq s.nextTypeStamp
   have hesRun : evaluate sC env xs = (sC', res) :=

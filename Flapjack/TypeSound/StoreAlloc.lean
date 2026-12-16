@@ -26,12 +26,12 @@ theorem storeAlloc_type_sound
     (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
     (tenvS : HolFiniteMapExact Nat StoreT) (store : Store Value)
     (sv : StoreValue Value) (st : StoreT)
-    (_hok : ctMapOk ctMap) (htypes : typeS ctMap store tenvS)
-    (hsv : typeSv ctMap tenvS sv st) :
+    (h : ctMapOk ctMap ∧ typeS ctMap store tenvS ∧ typeSv ctMap tenvS sv st) :
     ∃ (store' : Store Value), ∃ (tenvSImpl : HolFiniteMapExact Nat StoreT), ∃ (n : Nat),
       storeTypeExtension tenvS tenvSImpl ∧
       storeAlloc sv store = (store', n) ∧ typeS ctMap store' tenvSImpl ∧
       tenvSImpl.lookup n = some st := by
+  obtain ⟨_hok, htypes, hsv⟩ := h
   have hnone : tenvS.lookup store.length = none := by
     cases h : tenvS.lookup store.length with
     | none => rfl
@@ -90,7 +90,7 @@ theorem storeAlloc_type_sound
       · intro t v hv
         rw [htype, hstore] at hv
         exact typeSv_weakening ctMap tenvS t v ctMap (tenvS.update (store.length, st))
-          (weakCT_refl ctMap) hweakS ((htypes loc).2 t v hv)
+          ⟨(htypes loc).2 t v hv, weakCT_refl ctMap, hweakS⟩
     · by_cases heq : loc = store.length
       · subst heq
         have hstore : storeLookup store.length (store ++ [sv]) = some sv := by
@@ -112,7 +112,7 @@ theorem storeAlloc_type_sound
           subst h1
           subst h2
           exact typeSv_weakening ctMap tenvS st sv ctMap (tenvS.update (store.length, st))
-            (weakCT_refl ctMap) hweakS hsv
+            ⟨hsv, weakCT_refl ctMap, hweakS⟩
       · have hlt' : store.length < loc := by omega
         have hnil : ([sv] : List (StoreValue Value))[loc - store.length]? = none := by
           rw [List.getElem?_eq_none]
