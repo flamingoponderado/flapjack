@@ -46,3 +46,8 @@ sptree_domain_mk_wf_typed=∀(t :α num_map). domain (mk_wf t) = domain t
 sptree_mk_wf_eq_typed=∀(t1 :α num_map) (t2 :α num_map). mk_wf t1 = mk_wf t2 ⇔ ∀(x :num). lookup x t1 = lookup x t2
 sptree_wf_mk_id_typed=∀(t :α num_map). wf t ⇒ mk_wf t = t
 sptree_union_mk_wf_typed=∀(t1 :α num_map) (t2 :α num_map). union (mk_wf t1) (mk_wf t2) = mk_wf (union t1 t2)
+sptree_inter_mk_wf_typed=∀(t1 :α num_map) (t2 :β num_map). inter (mk_wf t1) (mk_wf t2) = mk_wf (inter t1 t2)
+sptree_insert_mk_wf_typed=∀(x :num) (v :α) (t :α num_map). insert x v (mk_wf t) = mk_wf (insert x v t)
+sptree_delete_mk_wf_typed=∀(x :num) (t :α num_map). delete x (mk_wf t) = mk_wf (delete x t)
+sptree_lookup_list_to_num_set_typed=∀(xs :num list). lookup (x :num) (list_to_num_set xs) = if MEM x xs then SOME () else (NONE :unit option)
+sptree_list_to_num_set_append_typed=∀(l1 :num list) (l2 :num list). list_to_num_set (l1 ⧺ l2) = union (list_to_num_set l1) (list_to_num_set l2)

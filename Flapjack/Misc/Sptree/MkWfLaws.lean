@@ -3,6 +3,7 @@ module
 public import Flapjack.Misc.Sptree.MkWf
 public import Flapjack.Misc.Sptree.Wf
 public import Flapjack.Misc.Sptree.FromList.Domain
+public import Flapjack.Misc.SptreeLookup
 
 @[expose] public section
 
@@ -85,5 +86,36 @@ theorem sptUnion_mkWf {α : Type} (t1 t2 : Spt α) :
   intro x
   rw [sptLookup_sptUnion, sptLookup_mkWf, sptLookup_mkWf, sptLookup_mkWf,
     sptLookup_sptUnion]
+
+/-- Exact HOL `inter_mk_wf` (`sptreeScript.sml:1341-1349`, `[simp]`):
+    intersection commutes with canonicalisation. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "inter_mk_wf"]
+theorem sptInter_mkWf {α β : Type} (t1 : Spt α) (t2 : Spt β) :
+    sptInter (sptMkWf t1) (sptMkWf t2) = sptMkWf (sptInter t1 t2) := by
+  rw [sptEqThm _ _ ⟨sptWfInter _ _, sptWf_mkWf _⟩]
+  intro key
+  simp only [sptLookup_sptInterCases, sptLookup_mkWf]
+
+/-- Exact HOL `insert_mk_wf` (`sptreeScript.sml:1351-1359`, `[simp]`):
+    insertion commutes with canonicalisation. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "insert_mk_wf"]
+theorem sptInsert_mkWf {α : Type} (x : Nat) (v : α) (t : Spt α) :
+    sptInsert x v (sptMkWf t) = sptMkWf (sptInsert x v t) := by
+  rw [sptEqThm _ _ ⟨sptWfInsert x v _ (sptWf_mkWf t), sptWf_mkWf _⟩]
+  intro key
+  by_cases hkx : key = x
+  · subst hkx
+    rw [sptLookup_sptInsert_same, sptLookup_mkWf, sptLookup_sptInsert_same]
+  · simp only [sptLookup_sptInsert_ne x key v (sptMkWf t) hkx,
+      sptLookup_sptInsert_ne x key v t hkx, sptLookup_mkWf]
+
+/-- Exact HOL `delete_mk_wf` (`sptreeScript.sml:1361-1369`, `[simp]`):
+    deletion commutes with canonicalisation. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "delete_mk_wf"]
+theorem sptDelete_mkWf {α : Type} (x : Nat) (t : Spt α) :
+    sptDelete x (sptMkWf t) = sptMkWf (sptDelete x t) := by
+  rw [sptEqThm _ _ ⟨sptWfDelete _ x (sptWf_mkWf t), sptWf_mkWf _⟩]
+  intro key
+  simp only [sptLookup_sptDelete, sptLookup_mkWf]
 
 end Flapjack

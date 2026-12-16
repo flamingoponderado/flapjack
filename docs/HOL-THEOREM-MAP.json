@@ -167949,5 +167949,45 @@
   "lean_name": "sptUnion_mkWf",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against sptree_union_mk_wf_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL union_mk_wf (sptreeScript.sml:1331-1338, [simp]) is `!t1 t2. union (mk_wf t1) (mk_wf t2) = mk_wf (union t1 t2)`. Lean sptUnion_mkWf {α} (t1 t2 : Spt α) keeps HOL's binder order and states the same equation over the tagged sptUnion/sptMkWf. HOL shows both sides well formed via wf_union/wf_mk_wf/wf_mk_id and then applies mk_wf_eq with lookup_union; the port applies the tagged spt_eq_thm with the tagged wf_mk_wf facts and rewrites the tagged lookup_union and lookup_mk_wf, which closes both sides directly. HOL marks it [simp]; the port leaves the Lean simp set unchanged. No hypothesis is added."
+},
+{
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "inter_mk_wf",
+  "lean_path": "Flapjack/Misc/Sptree/MkWfLaws.lean",
+  "lean_name": "sptInter_mkWf",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_inter_mk_wf_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL inter_mk_wf (sptreeScript.sml:1341-1349, [simp]) is `!t1 t2. inter (mk_wf t1) (mk_wf t2) = mk_wf (inter t1 t2)` with independent value types α and β. Lean sptInter_mkWf {α β : Type} (t1 : Spt α) (t2 : Spt β) keeps HOL's binder order t1 t2 and the independent type variables, with inter rendered by the tagged heterogeneous sptInter and mk_wf by the tagged sptMkWf. HOL shows both sides well formed via wf_inter/wf_mk_wf and applies mk_wf_eq with lookup_inter; the port uses the tagged spt_eq_thm, wf_inter, wf_mk_wf and lookup_mk_wf and reduces lookup_inter via sptLookup_sptInterCases, closing both sides directly. HOL marks it [simp]; the port leaves the Lean simp set unchanged. No hypothesis is added."
+},
+{
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "insert_mk_wf",
+  "lean_path": "Flapjack/Misc/Sptree/MkWfLaws.lean",
+  "lean_name": "sptInsert_mkWf",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_insert_mk_wf_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL insert_mk_wf (sptreeScript.sml:1351-1359, [simp]) is `!x v t. insert x v (mk_wf t) = mk_wf (insert x v t)`. Lean sptInsert_mkWf {α : Type} (x : Nat) (v : α) (t : Spt α) keeps HOL's binder order x v t and states the same equation over the tagged sptInsert and sptMkWf. HOL uses wf_insert/wf_mk_wf/mk_wf_id and mk_wf_eq with lookup_insert; the port applies the same tagged spt_eq_thm, sptWfInsert, sptWf_mkWf and lookup_insert facts (sptLookup_sptInsert_same/ne with lookup_mkWf), splitting on key = x. HOL marks it [simp]; the port leaves the Lean simp set unchanged. No hypothesis is added."
+},
+{
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "delete_mk_wf",
+  "lean_path": "Flapjack/Misc/Sptree/MkWfLaws.lean",
+  "lean_name": "sptDelete_mkWf",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_delete_mk_wf_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL delete_mk_wf (sptreeScript.sml:1361-1369, [simp]) is `!x t. delete x (mk_wf t) = mk_wf (delete x t)`. Lean sptDelete_mkWf {α : Type} (x : Nat) (t : Spt α) keeps HOL's binder order x t and states the same equation over the tagged sptDelete and sptMkWf. HOL uses wf_delete/wf_mk_wf/mk_wf_id and mk_wf_eq with lookup_delete; the port uses the tagged sptEqThm, sptWfDelete and sptWf_mkWf, and rewrites lookup_mkWf with the existing untagged sptLookup_sptDelete infrastructure. HOL marks it [simp]; the port leaves the Lean simp set unchanged. No hypothesis is added."
+},
+{
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "lookup_list_to_num_set",
+  "lean_path": "Flapjack/Misc/Sptree/NumSetFromList.lean",
+  "lean_name": "sptLookup_sptListToNumSet",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_lookup_list_to_num_set_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL lookup_list_to_num_set (sptreeScript.sml:2055-2060) is `!xs. lookup x (list_to_num_set xs) = if MEM x xs then SOME () else NONE`, with explicit xs first and the free x after it. Lean sptLookup_sptListToNumSet (xs : List Nat) (x : Nat) keeps that order, renders lookup as sptLookup, list_to_num_set as the tagged sptListToNumSet, MEM as List.mem and the option values as some ()/none. HOL inducts on xs and rewrites lookup_insert; the port uses the same induction with sptLookup_sptInsert_same and sptLookup_sptInsert_ne. No hypothesis is added."
+},
+{
+  "hol_path": "hol4/src/finite_maps/sptreeScript.sml",
+  "hol_name": "list_to_num_set_append",
+  "lean_path": "Flapjack/Misc/Sptree/NumSetFromList.lean",
+  "lean_name": "sptListToNumSet_append",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison against sptree_list_to_num_set_append_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL list_to_num_set_append (sptreeScript.sml:2062-2068) is `!l1 l2. list_to_num_set (l1 ⧺ l2) = union (list_to_num_set l1) (list_to_num_set l2)`. Lean sptListToNumSet_append (l1 l2 : List Nat) keeps the binder order, renders HOL append as `++`, list_to_num_set as the tagged sptListToNumSet and union as sptUnion. HOL inducts with insert_union; the port proves set equality through the tagged spt_eq_thm and lookup union, using the tagged sptLookup_sptListToNumSet and sptWfUnion/sptWf_sptListToNumSet facts. No hypothesis is added."
 }
 ]
