@@ -348,7 +348,7 @@ theorem valid_ptree_derive {α β loc : Type} (pt : ParseTree α β loc) (G : Gr
     fringe gives. -/
 @[hol "cakeml/semantics/proofs/gramPropsScript.sml" "fringe_length_not_nullable"]
 theorem fringe_length_not_nullable {α β loc : Type} (G : Grammar α β) (s : Symbol α β)
-    (hnot : ¬nullable G [s]) (pt : ParseTree α β loc) (hhead : treeHead pt = s)
+    (pt : ParseTree α β loc) (hnot : ¬nullable G [s]) (hhead : treeHead pt = s)
     (hv : validPtree G pt) : 0 < (treeFringe pt).length := by
   by_contra hlen
   have h0 : (treeFringe pt).length = 0 := by omega
@@ -363,10 +363,10 @@ theorem fringe_length_not_nullable {α β loc : Type} (G : Grammar α β) (s : S
     `fringe_length_not_nullable`, `LENGTH_real_fringe` and `valid_lptree_def`. -/
 @[hol "cakeml/compiler/parsing/proofs/pegSoundScript.sml" "rfringe_length_not_nullable"]
 theorem rfringe_length_not_nullable {α β : Type} (G : Grammar α β) (s : Symbol α β)
-    (hnot : ¬nullable G [s]) (pt : ParseTree α β Locs) (hhead : treeHead pt = s)
+    (pt : ParseTree α β Locs) (hnot : ¬nullable G [s]) (hhead : treeHead pt = s)
     (hv : validLptree G pt) : 0 < (realFringe pt).length := by
   rw [LENGTH_real_fringe]
-  exact fringe_length_not_nullable G s hnot pt hhead hv.2
+  exact fringe_length_not_nullable G s pt hnot hhead hv.2
 
 /-- Original `FLAT_EQ_APPEND` (`grammarScript.sml:203`): a flattened list is a
     concatenation exactly in the two ways HOL describes. -/

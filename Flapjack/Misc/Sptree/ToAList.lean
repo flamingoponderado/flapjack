@@ -1097,7 +1097,7 @@ the key-sorted enumeration has distinct keys. -/
 @[hol "hol4/src/finite_maps/sptreeScript.sml" "ALL_DISTINCT_MAP_FST_toSortedAList"]
 theorem sptAllDistinctMapFstToSortedAList {α : Type} (t : Spt α) :
     ((sptToSortedAList t).map Prod.fst).Nodup := by
-  exact holSorted_all_distinct (· < ·) _ holIrreflexive_lt holTransitive_lt
+  exact holSorted_all_distinct _ (· < ·) holIrreflexive_lt holTransitive_lt
     (sorted_sptToSortedAList t)
 
 end Flapjack

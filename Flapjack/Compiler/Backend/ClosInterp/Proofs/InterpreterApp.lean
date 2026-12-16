@@ -149,7 +149,7 @@ theorem interpreter_correct_app_values {C F : Type}
     simpa [argumentRun] using bound
   obtain ⟨functionExtra, targetReady, targetFunction, readyRel⟩ :=
     functionIH env sourceMid targetMid sourceReady (.val [fn]) functionRun
-      (interpAssum_le ⟨assumption, midBound⟩) midRel (by simp)
+      (interpAssum_le assumption midBound) midRel (by simp)
   have readyBound : sourceReady.clock ≤ source.clock := by
     have bound := ClosSem.evaluate_clock_le [function] env sourceMid
     simp only [functionRun] at bound
@@ -235,7 +235,7 @@ theorem interpreter_correct_app_function_error {C F : Type}
     simpa [argumentRun] using bound
   obtain ⟨functionExtra, targetFinal, targetFunction, finalRel⟩ :=
     functionIH env sourceMid targetMid sourceFinal (.err error) functionRun
-      (interpAssum_le ⟨assumption, midBound⟩) midRel notTypeError
+      (interpAssum_le assumption midBound) midRel notTypeError
   let offset := 3 + functionExtra
   let enlarged := { target with clock := 3 + ((argumentExtra + target.clock) + offset) }
   let enlargedMid := { targetMid with clock := targetMid.clock + offset }

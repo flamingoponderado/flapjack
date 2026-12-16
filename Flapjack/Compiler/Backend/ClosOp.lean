@@ -275,9 +275,9 @@ theorem consMeasure_cons_form (x : Exp) :
 
 /-- Original `cons_measure_lemma` (`clos_opScript.sml:270`): the three clauses
 HOL uses in the `eq_pure_list` termination proof, with its five free variables
-`x`, `t`, `xs`, `y`, `i` bound in first-occurrence order. -/
+`x`, `t`, `xs`, `i`, `y` bound in first-occurrence order. -/
 @[hol "cakeml/compiler/backend/clos_opScript.sml" "cons_measure_lemma"]
-theorem cons_measure_lemma (x : Exp) (t : Nat) (xs : List Exp) (y : Exp) (i : Nat) :
+theorem cons_measure_lemma (x : Exp) (t : Nat) (xs : List Exp) (i : Nat) (y : Exp) :
     (cons x = some (t, xs) → consMeasure x = (xs.map consMeasure).sum + xs.length + 1) ∧
     (cons x = none → consMeasure x = 0) ∧
     consMeasure (.op .none (.blockOp (.elemAt i)) [y]) = 0 := by

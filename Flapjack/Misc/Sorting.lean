@@ -121,7 +121,7 @@ theorem holSortedTl {α : Type} (R : α → α → Prop) (x : α) (xs : List α)
 irreflexive and transitive relation's sorted list has distinct elements. HOL's
 conjunction premise is split into two Lean hypotheses. -/
 @[hol "HOL/src/sort/sortingScript.sml" "SORTED_ALL_DISTINCT"]
-theorem holSorted_all_distinct {α : Type} (R : α → α → Prop) (ls : List α)
+theorem holSorted_all_distinct {α : Type} (ls : List α) (R : α → α → Prop)
     (hIrr : holIrreflexive R) (hTr : holTransitive R) (hS : holSorted R ls) :
     ls.Nodup := by
   induction ls with

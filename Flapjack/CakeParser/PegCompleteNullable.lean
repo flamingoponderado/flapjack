@@ -38,7 +38,7 @@ theorem pegEvalNilNt (eo : Option (Locs × MlString))
   obtain ⟨hfrNil, hiNil⟩ := hsplit
   refine ⟨?_, hiNil⟩
   by_contra hnot
-  have hpos := rfringe_length_not_nullable cmlG (.nt N) hnot pt hhead hv
+  have hpos := rfringe_length_not_nullable cmlG (.nt N) pt hnot hhead hv
   rw [hfrNil] at hpos
   simp at hpos
 
@@ -59,7 +59,7 @@ theorem notNullableInputCons (eo : Option (Locs × MlString))
     obtain ⟨ht, l⟩ := hd
     obtain ⟨pt, rfl, hhead, hv, hfr⟩ := peg_sound N ((ht, l) :: tl) i pts eo h
     refine ⟨ht, l, tl, rfl, ?_⟩
-    have hpos := rfringe_length_not_nullable cmlG (.nt N) hnot pt hhead hv
+    have hpos := rfringe_length_not_nullable cmlG (.nt N) pt hnot hhead hv
     have hlen := congrArg List.length hfr
     simp only [List.length_map, List.length_cons, List.length_append] at hlen
     omega

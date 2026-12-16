@@ -108,8 +108,8 @@ theorem typeEnvConv_thm {α β γ δ ε ζ η : Type} [DecidableEq ε] [Decidabl
     (ctMap : HolFiniteMapExact α (β × List γ × δ))
     (envC : NamespaceHOL.Namespace ε ζ (Nat × α))
     (tenvC : NamespaceHOL.Namespace ε ζ (β × List γ × δ))
-    (hall : NamespaceHOL.nsAll2 (typeCtor ctMap) envC tenvC)
-    (cn : NamespaceHOL.Ident ε ζ) (tvs : β) (ts : List γ) (_tn : η) (ti : δ) :
+    (cn : NamespaceHOL.Ident ε ζ) (tvs : β) (ts : List γ) (_tn : η) (ti : δ)
+    (hall : NamespaceHOL.nsAll2 (typeCtor ctMap) envC tenvC) :
     (NamespaceHOL.nsLookup tenvC cn = some (tvs, ts, ti) →
       ∃ stamp, NamespaceHOL.nsLookup envC cn = some (ts.length, stamp) ∧
         ctMap.lookup stamp = some (tvs, ts, ti)) ∧
@@ -617,10 +617,10 @@ theorem holFmapAsFiniteSupportParamWitness_typeV_listToValue_tenvS
     conjunct. -/
 @[hol "cakeml/semantics/proofs/typeSoundScript.sml" "type_v_list_to_v"
   (fmap_as_finite_support_parameters := [ctMap, tenvS])]
-theorem typeV_listToValue (n : Nat)
+theorem typeV_listToValue (x : Value) (xs : List Value) (t : SemanticT)
+    (n : Nat)
     (ctMap : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
     (tenvS : HolFiniteMapExact Nat StoreT)
-    (x : Value) (xs : List Value) (t : SemanticT)
     (h1 : TypeV n ctMap tenvS x t) (h2 : valueToList x = some xs) :
     TypeV n ctMap tenvS (listToValue xs) t := by
   rw [← eq_listToValue_of_valueToList x xs h2]
