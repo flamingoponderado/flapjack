@@ -3295,10 +3295,12 @@ def holWeakBisimStep {α β γ δ : Type}
     (R : Set (HolItree β γ δ × HolItree β γ δ))
     (q : HolItree β γ δ × HolItree β γ δ) : Prop :=
   (∃ x, HolStripTau q.1 (ret x) ∧ HolStripTau q.2 (ret x)) ∨
-  (∃ (e : γ) (k k' : β → HolItree β γ δ) (n n' : Nat) (r : α),
+  (∃ (e : γ) (k k' : β → HolItree β γ δ),
     HolStripTau q.1 (vis e k) ∧ HolStripTau q.2 (vis e k') ∧
-      ∀ l, (k l, k' l) ∈ R ∨
-        ((tau^[n]) (p.1 r) = k l ∧ (tau^[n']) (p.2 r) = k' l)) ∨
+      ((∀ l, (k l, k' l) ∈ R) ∨
+        ∃ (n n' : Nat) (r : α),
+          ∀ l, (k l, k' l) ∈ R ∨
+            ((tau^[n]) (p.1 r) = k l ∧ (tau^[n']) (p.2 r) = k' l))) ∨
   (∃ (n n' : Nat) (r : α),
     q.1 = (tau^[n + 1]) (p.1 r) ∧ q.2 = (tau^[n' + 1]) (p.2 r)) ∨
   ∃ (n n' : Nat) (t t' : HolItree β γ δ),
@@ -3314,11 +3316,14 @@ def holWeakBisimFunctional {α β γ δ : Type}
     intro q hq
     rcases hq with h | h | h | h
     · exact Or.inl h
-    · rcases h with ⟨e, k, k', n, n', r, h1, h2, hrec⟩
-      refine Or.inr (Or.inl ⟨e, k, k', n, n', r, h1, h2, fun l => ?_⟩)
-      rcases hrec l with hr | hpair
-      · exact Or.inl (hRS hr)
-      · exact Or.inr hpair
+    · rcases h with ⟨e, k, k', h1, h2, hcase⟩
+      refine Or.inr (Or.inl ⟨e, k, k', h1, h2, ?_⟩)
+      rcases hcase with hall | ⟨n, n', r, hrec⟩
+      · exact Or.inl (fun l => hRS (hall l))
+      · refine Or.inr ⟨n, n', r, fun l => ?_⟩
+        rcases hrec l with hr | hpair
+        · exact Or.inl (hRS hr)
+        · exact Or.inr hpair
     · exact Or.inr (Or.inr (Or.inl h))
     · rcases h with ⟨n, n', t, t', hq1, hq2, hR⟩
       exact Or.inr (Or.inr (Or.inr ⟨n, n', t, t', hq1, hq2, hRS hR⟩))
@@ -3335,10 +3340,12 @@ private theorem holWeakBisimUpfromAbs_cases {α β γ δ : Type}
     (p : (α → HolItree β γ δ) × (α → HolItree β γ δ))
     {t t' : HolItree β γ δ} (h : HolWeakBisimUpfromAbs p t t') :
     (∃ x, HolStripTau t (ret x) ∧ HolStripTau t' (ret x)) ∨
-    (∃ (e : γ) (k k' : β → HolItree β γ δ) (n n' : Nat) (r : α),
+    (∃ (e : γ) (k k' : β → HolItree β γ δ),
       HolStripTau t (vis e k) ∧ HolStripTau t' (vis e k') ∧
-        ∀ l, HolWeakBisimUpfromAbs p (k l) (k' l) ∨
-          ((tau^[n]) (p.1 r) = k l ∧ (tau^[n']) (p.2 r) = k' l)) ∨
+        ((∀ l, HolWeakBisimUpfromAbs p (k l) (k' l)) ∨
+          ∃ (n n' : Nat) (r : α),
+            ∀ l, HolWeakBisimUpfromAbs p (k l) (k' l) ∨
+              ((tau^[n]) (p.1 r) = k l ∧ (tau^[n']) (p.2 r) = k' l))) ∨
     (∃ (n n' : Nat) (r : α),
       t = (tau^[n + 1]) (p.1 r) ∧ t' = (tau^[n' + 1]) (p.2 r)) ∨
     ∃ (n n' : Nat) (t0 t0' : HolItree β γ δ),
@@ -3348,10 +3355,10 @@ private theorem holWeakBisimUpfromAbs_cases {α β γ δ : Type}
     have hg : (t, t') ∈ (holWeakBisimFunctional p).gfp := h
     rw [← OrderHom.map_gfp] at hg
     exact hg
-  rcases hh with ⟨x, h1, h2⟩ | ⟨e, k, k', n, n', r, h1, h2, hrec⟩ |
+  rcases hh with ⟨x, h1, h2⟩ | ⟨e, k, k', h1, h2, hcase⟩ |
     ⟨n, n', r, h1, h2⟩ | ⟨n, n', t0, t0', h1, h2, hrec⟩
   · exact Or.inl ⟨x, h1, h2⟩
-  · exact Or.inr (Or.inl ⟨e, k, k', n, n', r, h1, h2, hrec⟩)
+  · exact Or.inr (Or.inl ⟨e, k, k', h1, h2, hcase⟩)
   · exact Or.inr (Or.inr (Or.inl ⟨n, n', r, h1, h2⟩))
   · exact Or.inr (Or.inr (Or.inr ⟨n, n', t0, t0', h1, h2, hrec⟩))
 
@@ -3365,11 +3372,13 @@ theorem holWeakBisimUpfromAbs_coind {α β γ δ : Type}
         a0 = (abs, abs') ∧ HolStripTau a1 (ret x) ∧
           HolStripTau a2 (ret x)) ∨
       (∃ (abs abs' : α → HolItree β γ δ) (e : γ)
-        (k k' : β → HolItree β γ δ) (n n' : Nat) (r : α),
+        (k k' : β → HolItree β γ δ),
         a0 = (abs, abs') ∧ HolStripTau a1 (vis e k) ∧
           HolStripTau a2 (vis e k') ∧
-          ∀ l, R (abs, abs') (k l) (k' l) ∨
-            ((tau^[n]) (abs r) = k l ∧ (tau^[n']) (abs' r) = k' l)) ∨
+          ((∀ l, R (abs, abs') (k l) (k' l)) ∨
+            ∃ (n n' : Nat) (r : α),
+              ∀ l, R (abs, abs') (k l) (k' l) ∨
+                ((tau^[n]) (abs r) = k l ∧ (tau^[n']) (abs' r) = k' l))) ∨
       (∃ (abs abs' : α → HolItree β γ δ) (n n' : Nat) (r : α),
         a0 = (abs, abs') ∧ a1 = (tau^[n + 1]) (abs r) ∧
           a2 = (tau^[n' + 1]) (abs' r)) ∨
@@ -3388,18 +3397,24 @@ theorem holWeakBisimUpfromAbs_coind {α β γ δ : Type}
     rcases hR a0 x y hq with h1 | h2 | h3 | h4
     · rcases h1 with ⟨abs, abs', r, _, hx, hy⟩
       exact Or.inl ⟨r, hx, hy⟩
-    · rcases h2 with ⟨abs, abs', e, k, k', n, n', r, ha0, hx, hy, hrec⟩
+    · rcases h2 with ⟨abs, abs', e, k, k', ha0, hx, hy, hcase⟩
       have hp1 : a0.1 = abs := by rw [ha0]
       have hp2 : a0.2 = abs' := by rw [ha0]
-      refine Or.inr (Or.inl ⟨e, k, k', n, n', r, hx, hy, fun l => ?_⟩)
-      rcases hrec l with hr | ⟨hl, hr'⟩
-      · have hr' : R a0 (k l) (k' l) := by rw [ha0]; exact hr
-        exact Or.inl hr'
-      · refine Or.inr ⟨?_, ?_⟩
-        · rw [hp1]
-          exact hl
-        · rw [hp2]
-          exact hr'
+      refine Or.inr (Or.inl ⟨e, k, k', hx, hy, ?_⟩)
+      rcases hcase with hall | ⟨n, n', r, hrec⟩
+      · refine Or.inl ?_
+        intro l
+        have hr : R a0 (k l) (k' l) := by rw [ha0]; exact hall l
+        exact hr
+      · refine Or.inr ⟨n, n', r, fun l => ?_⟩
+        rcases hrec l with hr | ⟨hl, hr'⟩
+        · have hr' : R a0 (k l) (k' l) := by rw [ha0]; exact hr
+          exact Or.inl hr'
+        · refine Or.inr ⟨?_, ?_⟩
+          · rw [hp1]
+            exact hl
+          · rw [hp2]
+            exact hr'
     · rcases h3 with ⟨abs, abs', n, n', r, ha0, hx, hy⟩
       have hp1 : a0.1 = abs := by rw [ha0]
       have hp2 : a0.2 = abs' := by rw [ha0]
@@ -3454,10 +3469,10 @@ theorem holWeakBisim_tauL {α β γ δ : Type}
   rw [← OrderHom.map_gfp]
   change holWeakBisimStep (abs, abs')
     (holWeakBisimFunctional (abs, abs')).gfp (tau t'', t''')
-  rcases hc with ⟨x, h1, h2⟩ | ⟨e, k, k', n, n', r, h1, h2, hrec⟩ |
+  rcases hc with ⟨x, h1, h2⟩ | ⟨e, k, k', h1, h2, hcase⟩ |
     ⟨n, n', r, h1, h2⟩ | ⟨n, n', t0, t0', h1, h2, hrec⟩
   · exact Or.inl ⟨x, HolStripTau.tau h1, h2⟩
-  · exact Or.inr (Or.inl ⟨e, k, k', n, n', r, HolStripTau.tau h1, h2, hrec⟩)
+  · exact Or.inr (Or.inl ⟨e, k, k', HolStripTau.tau h1, h2, hcase⟩)
   · refine Or.inr (Or.inr (Or.inl ⟨n + 1, n', r, ?_, h2⟩))
     rw [h1]
     exact (Function.iterate_succ_apply' tau (n + 1) ((abs, abs').1 r)).symm
@@ -3477,15 +3492,60 @@ theorem holWeakBisim_tauR {α β γ δ : Type}
   rw [← OrderHom.map_gfp]
   change holWeakBisimStep (abs, abs')
     (holWeakBisimFunctional (abs, abs')).gfp (t'', tau t''')
-  rcases hc with ⟨x, h1, h2⟩ | ⟨e, k, k', n, n', r, h1, h2, hrec⟩ |
+  rcases hc with ⟨x, h1, h2⟩ | ⟨e, k, k', h1, h2, hcase⟩ |
     ⟨n, n', r, h1, h2⟩ | ⟨n, n', t0, t0', h1, h2, hrec⟩
   · exact Or.inl ⟨x, h1, HolStripTau.tau h2⟩
-  · exact Or.inr (Or.inl ⟨e, k, k', n, n', r, h1, HolStripTau.tau h2, hrec⟩)
+  · exact Or.inr (Or.inl ⟨e, k, k', h1, HolStripTau.tau h2, hcase⟩)
   · refine Or.inr (Or.inr (Or.inl ⟨n, n' + 1, r, h1, ?_⟩))
     rw [h2]
     exact (Function.iterate_succ_apply' tau (n' + 1) ((abs, abs').2 r)).symm
   · refine Or.inr (Or.inr (Or.inr ⟨n, n' + 1, t0, t0', h1, ?_, hrec⟩))
     rw [h2]
     exact (Function.iterate_succ_apply' tau (n' + 1) t0').symm
+
+private theorem holWeakBisim_of_wbisim {α β γ δ : Type}
+    (abs abs' : α → HolItree β γ δ) {t t' : HolItree β γ δ}
+    (h : HolWbisim t t') :
+    HolWeakBisimUpfromAbs (abs, abs') t t' := by
+  refine holWeakBisimUpfromAbs_coind
+    (R := fun a0 x y => a0 = (abs, abs') ∧ HolWbisim x y)
+    ?_ (abs, abs') t t' ⟨rfl, h⟩
+  intro a0 a1 a2 hr
+  rcases hr with ⟨ha0, hw⟩
+  rcases (holWbisim_strip_tau_cases a1 a2).mp hw with
+    ⟨h1, h2⟩ | ⟨r, hs1, hs2⟩ | ⟨e, k, k', hs1, hs2, hcont⟩
+  · subst a1
+    subst a2
+    refine Or.inr (Or.inr (Or.inr ⟨abs, abs', 0, 0,
+      holSpin (α := β) (ε := γ) (ρ := δ),
+      holSpin (α := β) (ε := γ) (ρ := δ), ha0, ?_, ?_,
+      ⟨rfl, holWbisim_refl _⟩⟩))
+    · simpa only [Nat.zero_add, Function.iterate_one] using
+        (holSpin_eq (α := β) (ε := γ) (ρ := δ))
+    · simpa only [Nat.zero_add, Function.iterate_one] using
+        (holSpin_eq (α := β) (ε := γ) (ρ := δ))
+  · exact Or.inl ⟨abs, abs', r, ha0, hs1, hs2⟩
+  · exact Or.inr (Or.inl ⟨abs, abs', e, k, k', ha0, hs1, hs2,
+      Or.inl (fun l => ⟨rfl, hcont l⟩)⟩)
+
+/-- Original `itree_wbisim_weak_upfrom_abs`: weak bisimilarity implies weak
+    bisimulation up to the same abstraction. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml"
+  "itree_wbisim_weak_upfrom_abs" 1989]
+theorem holWbisim_weak_upfrom_abs {α β γ δ : Type}
+    (t' t'' : HolItree α β γ) (abs : δ → HolItree α β γ)
+    (h : HolWbisim t' t'') :
+    HolWeakBisimUpfromAbs (abs, abs) t' t'' :=
+  holWeakBisim_of_wbisim abs abs h
+
+/-- Original `itree_wbisim_weak_bisim_upfrom_abs`: weak bisimilarity implies
+    weak bisimulation up to any abstraction pair. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml"
+  "itree_wbisim_weak_bisim_upfrom_abs" 2095]
+theorem holWbisim_weak_bisim_upfrom_abs {α β γ δ : Type}
+    (t t' : HolItree α β γ) (abs abs' : δ → HolItree α β γ)
+    (h : HolWbisim t t') :
+    HolWeakBisimUpfromAbs (abs, abs') t t' :=
+  holWeakBisim_of_wbisim abs abs' h
 
 end Flapjack
