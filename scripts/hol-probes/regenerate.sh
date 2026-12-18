@@ -2494,6 +2494,7 @@ run_probe itree_tau_typed_probeScript.sml itree_tau_typed_probe.out \
   itree_loop_def_typed wbisim_functional_mono_typed \
   wbisim_functional_cancel_typed wbisim_functional_gfp_typed \
   itree_wbisim_strong_coind_typed itree_wbisim_coind_upto_typed \
+  itree_wbisim_coind_upto_prime_typed \
   itree_wbisim_vis_typed itree_wbisim_vis_vis_typed itree_wbisim_tau_typed \
   itree_wbisim_tau_eqn_typed itree_wbisim_strip_tau_sym_typed \
   itree_wbisim_strip_tau_Ret_typed itree_wbisim_strip_tau_Vis_typed \

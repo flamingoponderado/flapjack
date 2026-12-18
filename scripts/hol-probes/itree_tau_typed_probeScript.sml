@@ -124,6 +124,7 @@ val _ = emit "wbisim_functional_cancel_typed" itreeTauTheory.wbisim_functional_c
 val _ = emit "wbisim_functional_gfp_typed" itreeTauTheory.wbisim_functional_gfp;
 val _ = emit "itree_wbisim_strong_coind_typed" itreeTauTheory.itree_wbisim_strong_coind;
 val _ = emit "itree_wbisim_coind_upto_typed" itreeTauTheory.itree_wbisim_coind_upto;
+val _ = emit "itree_wbisim_coind_upto_prime_typed" itreeTauTheory.itree_wbisim_coind_upto';
 val _ = emit "itree_wbisim_vis_typed" itreeTauTheory.itree_wbisim_vis;
 val _ = emit "itree_wbisim_vis_vis_typed" itreeTauTheory.itree_wbisim_vis_vis;
 val _ = emit "itree_wbisim_tau_typed" itreeTauTheory.itree_wbisim_tau;
