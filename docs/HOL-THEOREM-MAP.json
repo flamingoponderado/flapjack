@@ -168092,5 +168092,15 @@
   "lean_name": "sptListToNumSet_append",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison against sptree_list_to_num_set_append_typed (scripts/hol-probes/sptree_laws_typed_probe.out): HOL list_to_num_set_append (sptreeScript.sml:2062-2068) is `!l1 l2. list_to_num_set (l1 ⧺ l2) = union (list_to_num_set l1) (list_to_num_set l2)`. Lean sptListToNumSet_append (l1 l2 : List Nat) keeps the binder order, renders HOL append as `++`, list_to_num_set as the tagged sptListToNumSet and union as sptUnion. HOL inducts with insert_union; the port proves set equality through the tagged spt_eq_thm and lookup union, using the tagged sptLookup_sptListToNumSet and sptWfUnion/sptWf_sptListToNumSet facts. No hypothesis is added."
+},
+{
+  "hol_path": "cakeml/pancake/proofs/pan_itreeEquivProofScript.sml",
+  "hol_name": "mrec_Vis_no_trace_lemma",
+  "hol_line": 1481,
+  "lean_path": "Flapjack/Pancake/Semantics/PanItree/EquivVis.lean",
+  "lean_name": "holMrecVisNoTraceLemma",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture mrec_Vis_no_trace_lemma_typed: mrec_sem (p :α prog) (bst (s :(α, β) state)) = FUNPOW Tau n (Vis a g) ∧ (∀k. s.ffi.io_events = (SND (evaluate (p, s with clock := k + s.clock))).ffi.io_events) ∧ FST fs = s.ffi.oracle ∧ SND fs = s.ffi.ffi_state ∧ s.clock = 0 ∧ FST fs (FST a) (SND fs) (FST (SND a)) (SND (SND a)) = X ⇒ (∃f l. X = Oracle_return f l ∧ LENGTH (SND (SND a)) ≠ LENGTH l) ∨ ∃f. X = Oracle_final f. Lean holMrecVisNoTraceLemma keeps the binder order p, s, n, a, g, fs, X and states the six-part HOL premise as ONE hypothesis. mrec_sem is hProgMrec at HolFfiOutcome ⊕ List (BitVec 8), bst is bstHOL, FUNPOW Tau n is tau^[n], Vis is vis, evaluate is PanSemStateFiniteExact.evaluateHOLFiniteState, and HolFst/HolOracleResult render fst/oracle_result with Oracle_return/Oracle_final as .ret/.final and LENGTH as List.length. Proof: the io_events premise yields ConstFfi p s via evalFfiEqOfIoEvents; a private strong-induction auxiliary over all 21 ProgHOL constructors then tracks the visible event and oracle result. Nonrecursive arms contradict ret = tau^[n] vis; dec/seq/ite/while/call/decCall use holBindFunpowVis and the per-arm ConstFfi propagation helpers (including the call/decCall callee and handler/continuation states); shMemLoad/shMemStore/extCall show a same-length Oracle_return would append an io_event and alter the FFI state, contradicting ConstFfi. The Lean proof is longer than 2x HOL's 220 lines because every constructor branch, bind split and FFI-state reduction is explicit; no premise or case was changed. Words and FFI carriers use positive-width BitVec and the universe-0 HolFfiState σ translation, hence the word qualifier. The sweep's A flag is a parser artifact: its signature scan stops at the record-update := inside the HOL s with clock := k + s.clock premise, although the premise is still the single six-conjunct hypothesis. Its E flag is the documented α/β word/FFI translation false positive."
 }
 ]

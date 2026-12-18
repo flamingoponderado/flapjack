@@ -1072,4 +1072,1561 @@ private theorem constFfi_seq_first {width : Nat} {σ : Type} [NeZero width]
               have hEq : s.ffi = t1.ffi := hT1s.symm
               simpa [state, ConstFfi, hFirst] using hEq
 
+private theorem bstHOL_extHOL {width : Nat} {σ : Type} [NeZero width]
+    (state : PanBStateFiniteExact width) (clock : Nat) (ffi : HolFfiState σ) :
+    bstHOL (extHOL state clock ffi) = state := rfl
+
+private theorem evalHOLFinite_eq_bst {width : Nat} {σ : Type} [NeZero width]
+    (s : PanSemStateFiniteExact width σ) (e : ExpHOL width) :
+    @PanSemStateFiniteExact.evalHOLFinite width σ ‹NeZero width› s
+        (fun a => Classical.propDecidable (s.memaddrs a)) e =
+      @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
+        (fun a => Classical.propDecidable ((bstHOL s).memaddrs a)) e :=
+  evalExact_bstate_classical s e
+
+private theorem panWordToBytes_eq_holByte {width : Nat} [NeZero width]
+    (value : RiscV.Word width) :
+    panWordToBytesHOL value false = HolByte.wordToBytes value false := by
+  rw [Flapjack.Compiler.Backend.StackToLab.Proofs.FlattenCorrect.panWordToBytes_eq_shared,
+    Flapjack.Compiler.Backend.LabToTarget.sharedMemoryWordBytes_eq]
+
+private theorem ffiNeAppendSelf {σ : Type} (ffi : HolFfiState σ) (f : σ)
+    (event : HolIoEvent) :
+    ffi ≠ { ffi with ffiState := f, ioEvents := ffi.ioEvents ++ [event] } := by
+  intro h
+  have hlen := congrArg (fun st : HolFfiState σ => st.ioEvents.length) h
+  simp at hlen
+
+private theorem oracleResultNoTrace {σ : Type} (X Y : HolOracleResult σ)
+    (bytes : List (BitVec 8)) (hX : Y = X)
+    (hContra : ∀ (f : σ) (l : List (BitVec 8)),
+      Y = .ret f l → bytes.length = l.length → False) :
+    (∃ f l, X = .ret f l ∧ bytes.length ≠ l.length) ∨ (∃ f, X = .final f) := by
+  cases Y with
+  | ret f l =>
+      by_cases hlen : bytes.length = l.length
+      · exact (hContra f l rfl hlen).elim
+      · exact Or.inl ⟨f, l, by simp [hX], hlen⟩
+  | final f =>
+      exact Or.inr ⟨f, by simp [hX]⟩
+
+private theorem shMemLoadSameLenRetContra {width : Nat} {σ : Type} [NeZero width]
+    (s : PanSemStateFiniteExact width σ)
+    (operation : OpSize) (kind : VarKind) (name : MlS) (address : ExpHOL width)
+    (wordAddress : RiscV.Word width) (kvarWord : RiscV.Word width)
+    (f : σ) (l : List (BitVec 8)) (eventBytes : List (BitVec 8))
+    (hClock : s.clock = 0)
+    (hConst : ConstFfi (.shMemLoad operation kind name address) s)
+    (hAddr : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
+        (fun a => Classical.propDecidable ((bstHOL s).memaddrs a)) address =
+      some (.val (.word wordAddress)))
+    (hKvar : lookupKvarBState kind name (bstHOL s) =
+      some (.val (.word kvarWord)))
+    (hDomainCase : (nbOpHOL operation = 0 ∧ s.shMemaddrs wordAddress) ∨
+      (nbOpHOL operation ≠ 0 ∧ s.shMemaddrs (panByteAlignHOL wordAddress)))
+    (hBytes : eventBytes = HolByte.wordToBytes wordAddress false)
+    (hRet : s.ffi.oracle (.sharedMem HolShmemOp.mappedRead) s.ffi.ffiState
+        [BitVec.ofNat 8 (nbOpHOL operation)] eventBytes = .ret f l)
+    (hLen : eventBytes.length = l.length) : False := by
+  classical
+  have hEval0 := hConst 0
+  have hstate0 : ({ s with clock := 0 + s.clock } :
+      PanSemStateFiniteExact width σ) = s := by
+    cases s
+    simp
+  rw [hstate0] at hEval0
+  rw [evaluateHOLFiniteState_shMemLoad_source s operation kind name address] at hEval0
+  rw [evalHOLFinite_eq_bst s address] at hEval0
+  rw [hAddr] at hEval0
+  rw [lookupKvarBst kind name s] at hEval0
+  rw [hKvar] at hEval0
+  dsimp only at hEval0
+  have hne : HolFfiName.sharedMem HolShmemOp.mappedRead ≠
+      HolFfiName.extCall (MlString.implode []) := by
+    intro h
+    cases h
+  have hEvalMatched :
+      s.ffi =
+        (match callFFIHOL s.ffi (.sharedMem HolShmemOp.mappedRead)
+            [BitVec.ofNat 8 (nbOpHOL operation)]
+            (panWordToBytesHOL wordAddress false) with
+          | .final event => (some (PanSemResultExact.finalFfi event),
+              s.emptyLocalsHOLFinite)
+          | .ret newFfi newBytes =>
+              ((none : Option (PanSemResultExact width)),
+                setKvarFfiHOLFinite kind name
+                  (.val (.word (panWordOfBytesHOL false 0 newBytes))) s
+                  newFfi)).2.ffi := by
+    rcases hDomainCase with ⟨hb, hdom⟩ | ⟨hb, hdom⟩
+    · simp only [shMemLoadHOLFiniteExact, if_pos hb] at hEval0
+      rw [if_pos hdom] at hEval0
+      exact hEval0
+    · simp only [shMemLoadHOLFiniteExact, if_neg hb] at hEval0
+      rw [if_pos hdom] at hEval0
+      exact hEval0
+  rw [panWordToBytes_eq_holByte] at hEvalMatched
+  have hRet' : s.ffi.oracle (.sharedMem HolShmemOp.mappedRead) s.ffi.ffiState
+      [BitVec.ofNat 8 (nbOpHOL operation)]
+      (HolByte.wordToBytes wordAddress false) = .ret f l := by
+    rw [← hBytes]
+    exact hRet
+  rw [callFFIHOL_ret _ _ _ _ _ _ hne hRet'] at hEvalMatched
+  have hlen' : l.length =
+      (HolByte.wordToBytes wordAddress false).length :=
+    hLen.symm.trans (congrArg List.length hBytes)
+  rw [if_pos hlen'] at hEvalMatched
+  dsimp only at hEvalMatched
+  exact ffiNeAppendSelf s.ffi f
+    { name := HolFfiName.sharedMem HolShmemOp.mappedRead
+      configuration := [BitVec.ofNat 8 (nbOpHOL operation)]
+      bytes := (HolByte.wordToBytes wordAddress false).zip l } hEvalMatched
+
+private theorem shMemStoreSameLenRetContra {width : Nat} {σ : Type} [NeZero width]
+    (s : PanSemStateFiniteExact width σ)
+    (operation : OpSize) (address value : ExpHOL width)
+    (wordAddress wordValue : RiscV.Word width)
+    (f : σ) (l : List (BitVec 8)) (eventBytes : List (BitVec 8))
+    (hClock : s.clock = 0)
+    (hConst : ConstFfi (.shMemStore operation address value) s)
+    (hAddr : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
+        (fun a => Classical.propDecidable ((bstHOL s).memaddrs a)) address =
+      some (.val (.word wordAddress)))
+    (hValue : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
+        (fun a => Classical.propDecidable ((bstHOL s).memaddrs a)) value =
+      some (.val (.word wordValue)))
+    (hDomainCase : (nbOpHOL operation = 0 ∧ s.shMemaddrs wordAddress) ∨
+      (nbOpHOL operation ≠ 0 ∧ s.shMemaddrs (panByteAlignHOL wordAddress)))
+    (hEventBytesEq :
+      (if nbOpHOL operation = 0 then
+        HolByte.wordToBytes wordValue false ++ HolByte.wordToBytes wordAddress false
+      else
+        (HolByte.wordToBytes wordValue false).take (nbOpHOL operation) ++
+          HolByte.wordToBytes wordAddress false) = eventBytes)
+    (hRet : s.ffi.oracle (.sharedMem HolShmemOp.mappedWrite) s.ffi.ffiState
+        [BitVec.ofNat 8 (nbOpHOL operation)] eventBytes = .ret f l)
+    (hLen : eventBytes.length = l.length) : False := by
+  classical
+  have hEval0 := hConst 0
+  have hstate0 : ({ s with clock := 0 + s.clock } :
+      PanSemStateFiniteExact width σ) = s := by
+    cases s
+    simp
+  rw [hstate0] at hEval0
+  rw [evaluateHOLFiniteState_shMemStore_total s operation address value] at hEval0
+  dsimp only at hEval0
+  rw [evalExact_bstate_classical s address,
+    evalExact_bstate_classical s value] at hEval0
+  rw [hAddr, hValue] at hEval0
+  dsimp only at hEval0
+  change s.ffi = (shMemStoreHOLExact s.toExact wordValue wordAddress
+    (nbOpHOL operation)).2.ffi at hEval0
+  simp only [shMemStoreHOLExact] at hEval0
+  simp only [panWordToBytes_eq_holByte] at hEval0
+  have hne : HolFfiName.sharedMem HolShmemOp.mappedWrite ≠
+      HolFfiName.extCall (MlString.implode []) := by
+    intro h
+    cases h
+  have hEvalMatched :
+      s.ffi =
+        (match callFFIHOL s.ffi (.sharedMem HolShmemOp.mappedWrite)
+            [BitVec.ofNat 8 (nbOpHOL operation)]
+            (if nbOpHOL operation = 0 then
+              HolByte.wordToBytes wordValue false ++
+                HolByte.wordToBytes wordAddress false
+            else
+              (HolByte.wordToBytes wordValue false).take (nbOpHOL operation) ++
+                HolByte.wordToBytes wordAddress false) with
+          | .final event => (some (PanSemResultExact.finalFfi event), s.toExact)
+          | .ret newFfi newBytes =>
+              ((none : Option (PanSemResultExact width)),
+                { s.toExact with ffi := newFfi })).2.ffi := by
+    rcases hDomainCase with ⟨hb, hdom⟩ | ⟨hb, hdom⟩
+    · rw [if_pos hb] at hEval0 ⊢
+      rw [if_pos hdom] at hEval0
+      exact hEval0
+    · rw [if_neg hb] at hEval0 ⊢
+      rw [if_pos hdom] at hEval0
+      exact hEval0
+  rw [hEventBytesEq] at hEvalMatched
+  have hRet' : s.ffi.oracle (.sharedMem HolShmemOp.mappedWrite) s.ffi.ffiState
+      [BitVec.ofNat 8 (nbOpHOL operation)] eventBytes = .ret f l := hRet
+  rw [callFFIHOL_ret _ _ _ _ _ _ hne hRet'] at hEvalMatched
+  have hlen' : l.length = eventBytes.length := hLen.symm
+  rw [if_pos hlen'] at hEvalMatched
+  dsimp only at hEvalMatched
+  exact ffiNeAppendSelf s.ffi f
+    { name := HolFfiName.sharedMem HolShmemOp.mappedWrite
+      configuration := [BitVec.ofNat 8 (nbOpHOL operation)]
+      bytes := eventBytes.zip l } hEvalMatched
+
+private theorem extCallSameLenRetContra {width : Nat} {σ : Type} [NeZero width]
+    (s : PanSemStateFiniteExact width σ)
+    (functionName : MlS) (configuration configurationLength array arrayLength
+      : ExpHOL width)
+    (configurationAddress arrayAddress : RiscV.Word width)
+    (configurationSize arraySize : RiscV.Word width)
+    (configurationBytes arrayBytes : List (BitVec 8))
+    (f : σ) (l : List (BitVec 8))
+    (hClock : s.clock = 0)
+    (hConst : ConstFfi (.extCall functionName configuration configurationLength
+      array arrayLength) s)
+    (hExpl : functionName.explode ≠ [])
+    (hE1 : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
+        (fun a => Classical.propDecidable ((bstHOL s).memaddrs a)) configuration =
+      some (.val (.word configurationAddress)))
+    (hE2 : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
+        (fun a => Classical.propDecidable ((bstHOL s).memaddrs a)) configurationLength =
+      some (.val (.word configurationSize)))
+    (hE3 : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
+        (fun a => Classical.propDecidable ((bstHOL s).memaddrs a)) array =
+      some (.val (.word arrayAddress)))
+    (hE4 : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
+        (fun a => Classical.propDecidable ((bstHOL s).memaddrs a)) arrayLength =
+      some (.val (.word arraySize)))
+    (hRead1 : readBytearrayWordHOL (byteWidth := 8) configurationAddress
+        configurationSize.toNat
+        (@panMemLoadByteWord8HOL width ‹NeZero width› s.memory s.memaddrs
+          (fun a => Classical.propDecidable (s.memaddrs a)) s.be) =
+      some configurationBytes)
+    (hRead2 : readBytearrayWordHOL (byteWidth := 8) arrayAddress arraySize.toNat
+        (@panMemLoadByteWord8HOL width ‹NeZero width› s.memory s.memaddrs
+          (fun a => Classical.propDecidable (s.memaddrs a)) s.be) =
+      some arrayBytes)
+    (hRet : s.ffi.oracle (.extCall functionName) s.ffi.ffiState
+        configurationBytes arrayBytes = .ret f l)
+    (hLen : arrayBytes.length = l.length) : False := by
+  classical
+  have hEval0 := hConst 0
+  have hstate0 : ({ s with clock := 0 + s.clock } :
+      PanSemStateFiniteExact width σ) = s := by
+    cases s
+    simp
+  rw [hstate0] at hEval0
+  rw [evaluateHOLFiniteState_extCall_source s functionName configuration
+    configurationLength array arrayLength] at hEval0
+  dsimp only at hEval0
+  rw [evalHOLFinite_eq_bst s configuration,
+    evalHOLFinite_eq_bst s configurationLength,
+    evalHOLFinite_eq_bst s array,
+    evalHOLFinite_eq_bst s arrayLength] at hEval0
+  rw [hE1, hE2, hE3, hE4] at hEval0
+  dsimp only at hEval0
+  rw [hRead1, hRead2] at hEval0
+  dsimp only at hEval0
+  have hne : HolFfiName.extCall functionName ≠
+      HolFfiName.extCall (MlString.implode []) := by
+    intro h
+    injection h with hname
+    apply hExpl
+    rw [hname]
+    rfl
+  have hcallVal := callFFIHOL_ret s.ffi (.extCall functionName)
+    configurationBytes arrayBytes f l hne hRet
+  rw [if_pos hLen.symm] at hcallVal
+  cases hcall : callFFIHOL s.ffi (.extCall functionName)
+      configurationBytes arrayBytes with
+  | final event =>
+      rw [hcall] at hcallVal
+      cases hcallVal
+  | ret newFfi newBytes =>
+      rw [hcall] at hcallVal
+      injection hcallVal with hnext _
+      rw [hcall] at hEval0
+      dsimp only at hEval0
+      rw [hnext] at hEval0
+      exact ffiNeAppendSelf s.ffi f
+        { name := HolFfiName.extCall functionName
+          configuration := configurationBytes
+          bytes := arrayBytes.zip l } hEval0
+
+private theorem tauIterVisEq {width : Nat} [NeZero width] {n : Nat}
+    {e e' : HolEv} {g g' : PanItreePayload width → HolPtree width}
+    (h : (tau^[n]) (vis e g : HolPtree width) = vis e' g') :
+    n = 0 ∧ e = e' := by
+  have hn : n = 0 := visTreeTauEq h.symm
+  subst hn
+  rw [Function.iterate_zero_apply] at h
+  exact ⟨rfl, (holVisInjEq.mp h).1⟩
+
+private theorem mrecVisNoTraceAux {width : Nat} {σ : Type} [NeZero width]
+    (n : Nat) (p : ProgHOL width) (s : PanSemStateFiniteExact width σ)
+    (a : HolEv) (g : PanItreePayload width → HolPtree width)
+    (X : HolOracleResult σ)
+    (hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p (bstHOL s) =
+      (tau^[n]) (vis a g))
+    (hConst : ConstFfi p s)
+    (hClock : s.clock = 0)
+    (hX : s.ffi.oracle a.1 s.ffi.ffiState a.2.1 a.2.2 = X) :
+    (∃ f l, X = .ret f l ∧ a.2.2.length ≠ l.length) ∨ (∃ f, X = .final f) := by
+  classical
+  induction n using Nat.strongRecOn generalizing p s a g X with
+  | ind n ih =>
+    cases p with
+    | skip =>
+        rw [(holMrecProgTriv (β := HolFfiOutcome ⊕ List (BitVec 8))
+          (γ := HolFfiOutcome ⊕ List (BitVec 8))
+          (δ := HolFfiOutcome ⊕ List (BitVec 8))
+          (ε := HolFfiOutcome ⊕ List (BitVec 8))
+          (ζ := HolFfiOutcome ⊕ List (BitVec 8))
+          (bstHOL s) (MlString.implode []) (MlString.implode [])).1] at hM
+        exact (retNeTauIterVis hM).elim
+    | annot tag text =>
+        rw [(holMrecProgTriv (β := HolFfiOutcome ⊕ List (BitVec 8))
+          (γ := HolFfiOutcome ⊕ List (BitVec 8))
+          (δ := HolFfiOutcome ⊕ List (BitVec 8))
+          (ε := HolFfiOutcome ⊕ List (BitVec 8))
+          (ζ := HolFfiOutcome ⊕ List (BitVec 8))
+          (bstHOL s) tag text).2.2.2.1] at hM
+        exact (retNeTauIterVis hM).elim
+    | «break» =>
+        rw [(holMrecProgTriv (β := HolFfiOutcome ⊕ List (BitVec 8))
+          (γ := HolFfiOutcome ⊕ List (BitVec 8))
+          (δ := HolFfiOutcome ⊕ List (BitVec 8))
+          (ε := HolFfiOutcome ⊕ List (BitVec 8))
+          (ζ := HolFfiOutcome ⊕ List (BitVec 8))
+          (bstHOL s) (MlString.implode []) (MlString.implode [])).2.1] at hM
+        exact (retNeTauIterVis hM).elim
+    | «continue» =>
+        rw [(holMrecProgTriv (β := HolFfiOutcome ⊕ List (BitVec 8))
+          (γ := HolFfiOutcome ⊕ List (BitVec 8))
+          (δ := HolFfiOutcome ⊕ List (BitVec 8))
+          (ε := HolFfiOutcome ⊕ List (BitVec 8))
+          (ζ := HolFfiOutcome ⊕ List (BitVec 8))
+          (bstHOL s) (MlString.implode []) (MlString.implode [])).2.2.2.2] at hM
+        exact (retNeTauIterVis hM).elim
+    | tick =>
+        rw [(holMrecProgTriv (β := HolFfiOutcome ⊕ List (BitVec 8))
+          (γ := HolFfiOutcome ⊕ List (BitVec 8))
+          (δ := HolFfiOutcome ⊕ List (BitVec 8))
+          (ε := HolFfiOutcome ⊕ List (BitVec 8))
+          (ζ := HolFfiOutcome ⊕ List (BitVec 8))
+          (bstHOL s) (MlString.implode []) (MlString.implode [])).2.2.1] at hM
+        exact (retNeTauIterVis hM).elim
+    | «return» expression =>
+        rw [holMrecReturn (β := HolFfiOutcome ⊕ List (BitVec 8))
+          expression (bstHOL s)] at hM
+        repeat (split at hM)
+        all_goals exact (retNeTauIterVis hM).elim
+    | raise exceptionId expression =>
+        rw [holMrecRaise (β := HolFfiOutcome ⊕ List (BitVec 8))
+          exceptionId expression (bstHOL s)] at hM
+        repeat (split at hM)
+        all_goals exact (retNeTauIterVis hM).elim
+    | assign kind name value =>
+        rw [holMrecAssign (β := HolFfiOutcome ⊕ List (BitVec 8))
+          kind name value (bstHOL s)] at hM
+        repeat (split at hM)
+        all_goals exact (retNeTauIterVis hM).elim
+    | primitive name operation arguments =>
+        rw [holMrecPrimitive (β := HolFfiOutcome ⊕ List (BitVec 8))
+          name operation arguments (bstHOL s)] at hM
+        repeat (split at hM)
+        all_goals exact (retNeTauIterVis hM).elim
+    | store destination source =>
+        rw [holMrecStore (β := HolFfiOutcome ⊕ List (BitVec 8))
+          destination source (bstHOL s)] at hM
+        repeat (split at hM)
+        all_goals exact (retNeTauIterVis hM).elim
+    | store32 destination source =>
+        rw [holMrecStore32 (β := HolFfiOutcome ⊕ List (BitVec 8))
+          destination source (bstHOL s)] at hM
+        repeat (split at hM)
+        all_goals exact (retNeTauIterVis hM).elim
+    | storeByte destination source =>
+        rw [holMrecStoreByte (β := HolFfiOutcome ⊕ List (BitVec 8))
+          destination source (bstHOL s)] at hM
+        repeat (split at hM)
+        all_goals exact (retNeTauIterVis hM).elim
+    | dec name shape initializer body =>
+        rw [@holMrecDec width ‹NeZero width› name shape initializer body (bstHOL s)
+          (fun a => Classical.propDecidable ((bstHOL s).memaddrs a))] at hM
+        cases hInit : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
+            (fun a => Classical.propDecidable ((bstHOL s).memaddrs a)) initializer with
+        | none =>
+            simp only [hInit] at hM
+            exact (retNeTauIterVis hM).elim
+        | some value =>
+            simp only [hInit] at hM
+            cases hs : shapeEqHOL (shapeOfHOLExact value) shape with
+            | false =>
+                simp only [hs, Bool.false_eq_true, ite_false] at hM
+                exact (retNeTauIterVis hM).elim
+            | true =>
+                simp only [hs, ite_true] at hM
+                cases n with
+                | zero =>
+                    rw [Function.iterate_zero_apply] at hM
+                    exact absurd hM (holTauNeVis _ a g)
+                | succ m =>
+                    rw [Function.iterate_succ_apply'] at hM
+                    have hbind := tau_inj_eq hM
+                    let K : PanItreePayload width → HolPtree width := fun x =>
+                      ret (.inr (match x with
+                        | .inl _ => (some .error, bstHOL s)
+                        | .inr (result, state') =>
+                            (result, { state' with
+                              locals := PanSemStateFiniteExact.resVarHOLFinite
+                                state'.locals (name, (bstHOL s).locals.lookup name) })))
+                    have hbind' : holBind
+                        (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                          body (setVarBState name value (bstHOL s))) K =
+                        (tau^[m]) (vis a g) := by
+                      exact hbind
+                    rcases holBindFunpowVis
+                        (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                          body (setVarBState name value (bstHOL s)))
+                        K m a g hbind' with
+                      ⟨gBody, hBodyVis, _⟩ | ⟨x, m', hBodyRet, hKvis, _⟩
+                    · have hMbody : hProgMrec
+                          (β := HolFfiOutcome ⊕ List (BitVec 8))
+                          body (bstHOL (setVarHOLFinite name value s)) =
+                          (tau^[m]) (vis a gBody) := by
+                        rw [bstHOL_setVar]
+                        exact hBodyVis
+                      have hConstBody := constFfi_dec_body name shape initializer
+                        body s value hInit hs hConst
+                      have hClockBody : (setVarHOLFinite name value s).clock = 0 := by
+                        simp only [setVarHOLFinite, hClock]
+                      have hXBody : (setVarHOLFinite name value s).ffi.oracle a.1
+                          (setVarHOLFinite name value s).ffi.ffiState a.2.1 a.2.2 =
+                          X := by
+                        simpa [setVarHOLFinite] using hX
+                      exact ih m (by omega) body (setVarHOLFinite name value s)
+                        a gBody X hMbody hConstBody hClockBody hXBody
+                    · simp only [K] at hKvis
+                      exact (retNeTauIterVis hKvis).elim
+    | seq first second =>
+        rw [holMrecSeq first second (bstHOL s)] at hM
+        let K : PanItreePayload width → HolPtree width := fun x =>
+          match x with
+          | .inl _ => ret (.inr (some .error, bstHOL s))
+          | .inr (result, state') =>
+              match result with
+              | none =>
+                  tau (holBind (hProgMrec
+                      (β := HolFfiOutcome ⊕ List (BitVec 8)) second state')
+                    (fun a' => ret (.inr (match a' with
+                      | .inl _ => (some .error, bstHOL s)
+                      | .inr answer => answer))))
+              | some result => ret (.inr (some result, state'))
+        change tau (holBind (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+            first (bstHOL s)) K) = (tau^[n]) (vis a g) at hM
+        cases n with
+        | zero =>
+            rw [Function.iterate_zero_apply] at hM
+            exact absurd hM (holTauNeVis _ a g)
+        | succ m =>
+            rw [Function.iterate_succ_apply'] at hM
+            have hbind := tau_inj_eq hM
+            rcases holBindFunpowVis
+                (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                  first (bstHOL s)) K m a g hbind with
+              ⟨gFirst, hFirstVis, _⟩ | ⟨x, m', hFirstRet, hKvis, _⟩
+            · have hConstFirst := constFfi_seq_first first second s hConst
+              exact ih m (by omega) first s a gFirst X hFirstVis
+                hConstFirst hClock hX
+            · obtain ⟨y, hy⟩ := holMrecFunpowRetINR first (bstHOL s) m' x hFirstRet
+              rw [hy] at hKvis
+              rcases y with ⟨resFirst, state'⟩
+              cases resFirst with
+              | some res =>
+                  dsimp only [K] at hKvis
+                  exact (retNeTauIterVis hKvis).elim
+              | none =>
+                  dsimp only [K] at hKvis
+                  cases hsub : m - m' with
+                  | zero =>
+                      rw [hsub, Function.iterate_zero_apply] at hKvis
+                      exact absurd hKvis (holTauNeVis _ a g)
+                  | succ j =>
+                      rw [hsub, Function.iterate_succ_apply'] at hKvis
+                      have hbind2 := tau_inj_eq hKvis
+                      let K2 : PanItreePayload width → HolPtree width := fun a' =>
+                        ret (.inr (match a' with
+                          | .inl _ => (some .error, bstHOL s)
+                          | .inr answer => answer))
+                      have hbind2' : holBind
+                          (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                            second state') K2 =
+                          (tau^[j]) (vis a g) := by
+                        exact hbind2
+                      rcases holBindFunpowVis
+                          (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                            second state') K2 j a g hbind2' with
+                        ⟨gSecond, hSecondVis, _⟩ | ⟨z, j', hSecondRet, hK2vis, _⟩
+                      · let s2 : PanSemStateFiniteExact width σ := extHOL state' 0 s.ffi
+                        have hMSecond : hProgMrec
+                            (β := HolFfiOutcome ⊕ List (BitVec 8))
+                            second (bstHOL s2) = (tau^[j]) (vis a gSecond) := by
+                          simpa [s2, bstHOL_extHOL] using hSecondVis
+                        have hFirstRet' : hProgMrec
+                            (β := HolFfiOutcome ⊕ List (BitVec 8))
+                            first (bstHOL s) =
+                            (tau^[m']) (ret (.inr (none, state'))) := by
+                          simpa [hy] using hFirstRet
+                        have hConstSecond := constFfi_seq_second_of_ret
+                          first second s m' state' hClock hConst hFirstRet'
+                        have hClockSecond : s2.clock = 0 := rfl
+                        have hXSecond : s2.ffi.oracle a.1 s2.ffi.ffiState
+                            a.2.1 a.2.2 = X := by
+                          simpa [s2, extHOL] using hX
+                        exact ih j (by omega) second s2 a gSecond X
+                          hMSecond hConstSecond hClockSecond hXSecond
+                      · simp only [K2] at hK2vis
+                        exact (retNeTauIterVis hK2vis).elim
+    | ite guard thenBranch elseBranch =>
+        rw [@holMrecIf width ‹NeZero width› guard thenBranch elseBranch (bstHOL s)
+          (fun a => Classical.propDecidable ((bstHOL s).memaddrs a))] at hM
+        cases hg : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
+            (fun a => Classical.propDecidable ((bstHOL s).memaddrs a)) guard with
+        | none =>
+            simp only [hg] at hM
+            exact (retNeTauIterVis hM).elim
+        | some v =>
+            simp only [hg] at hM
+            cases v with
+            | val wv =>
+                cases wv with
+                | word w =>
+                    dsimp only at hM
+                    let branch : ProgHOL width :=
+                      if w ≠ 0 then thenBranch else elseBranch
+                    let K : PanItreePayload width → HolPtree width := fun x =>
+                      ret (.inr (match x with
+                        | .inl _ => (some .error, bstHOL s)
+                        | .inr answer => answer))
+                    have hM' : tau (holBind (hProgMrec
+                        (β := HolFfiOutcome ⊕ List (BitVec 8)) branch (bstHOL s)) K) =
+                        (tau^[n]) (vis a g) := by
+                      exact hM
+                    cases n with
+                    | zero =>
+                        rw [Function.iterate_zero_apply] at hM'
+                        exact absurd hM' (holTauNeVis _ a g)
+                    | succ m =>
+                        rw [Function.iterate_succ_apply'] at hM'
+                        have hbind := tau_inj_eq hM'
+                        rcases holBindFunpowVis
+                            (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                              branch (bstHOL s)) K m a g hbind with
+                          ⟨gBranch, hBranchVis, _⟩ |
+                          ⟨x, m', hBranchRet, hKvis, _⟩
+                        · have hConstBranch := constFfi_ite_branch guard
+                            thenBranch elseBranch s w hg hConst
+                          exact ih m (by omega) branch s a gBranch X
+                            hBranchVis hConstBranch hClock hX
+                        · simp only [K] at hKvis
+                          exact (retNeTauIterVis hKvis).elim
+            | rStruct _ =>
+                exact (retNeTauIterVis hM).elim
+            | nStruct _ _ =>
+                exact (retNeTauIterVis hM).elim
+    | «while» guard body =>
+        rw [@holMrecWhile width ‹NeZero width› guard body (bstHOL s)
+          (fun a => Classical.propDecidable ((bstHOL s).memaddrs a))] at hM
+        cases hg : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
+            (fun a => Classical.propDecidable ((bstHOL s).memaddrs a)) guard with
+        | none =>
+            simp only [hg] at hM
+            exact (retNeTauIterVis hM).elim
+        | some v =>
+            simp only [hg] at hM
+            cases v with
+            | val wv =>
+                cases wv with
+                | word w =>
+                    dsimp only at hM
+                    by_cases hw : w = 0
+                    · simp only [hw, if_true] at hM
+                      exact (retNeTauIterVis hM).elim
+                    · simp only [hw, if_false] at hM
+                      let K : PanItreePayload width → HolPtree width := fun x =>
+                        match x with
+                        | .inl _ => ret (.inr (some .error, bstHOL s))
+                        | .inr (result, state') =>
+                            match result with
+                            | none => tau (hProgMrec
+                                (β := HolFfiOutcome ⊕ List (BitVec 8))
+                                (.while guard body) state')
+                            | some .break => ret (.inr (none, state'))
+                            | some .continue => tau (hProgMrec
+                                (β := HolFfiOutcome ⊕ List (BitVec 8))
+                                (.while guard body) state')
+                            | _ => ret (.inr (result, state'))
+                      have hM' : tau (holBind (hProgMrec
+                          (β := HolFfiOutcome ⊕ List (BitVec 8))
+                          body (bstHOL s)) K) =
+                          (tau^[n]) (vis a g) := by
+                        exact hM
+                      cases n with
+                      | zero =>
+                          rw [Function.iterate_zero_apply] at hM'
+                          exact absurd hM' (holTauNeVis _ a g)
+                      | succ m =>
+                          rw [Function.iterate_succ_apply'] at hM'
+                          have hbind := tau_inj_eq hM'
+                          rcases holBindFunpowVis
+                              (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                                body (bstHOL s)) K m a g hbind with
+                            ⟨gBody, hBodyVis, _⟩ |
+                            ⟨x, m', hBodyRet, hKvis, _⟩
+                          · have hConstBody := constFfi_while_body guard body
+                              s w hg hw hConst
+                            exact ih m (by omega) body s a gBody X
+                              hBodyVis hConstBody hClock hX
+                          · obtain ⟨y, hy⟩ :=
+                              holMrecFunpowRetINR body (bstHOL s) m' x hBodyRet
+                            rw [hy] at hKvis
+                            rcases y with ⟨resBody, state'⟩
+                            cases resBody with
+                            | none =>
+                                dsimp only [K] at hKvis
+                                cases hsub : m - m' with
+                                | zero =>
+                                    rw [hsub, Function.iterate_zero_apply] at hKvis
+                                    exact absurd hKvis (holTauNeVis _ a g)
+                                | succ j =>
+                                    rw [hsub, Function.iterate_succ_apply'] at hKvis
+                                    have hbindWhile := tau_inj_eq hKvis
+                                    let s2 : PanSemStateFiniteExact width σ :=
+                                      extHOL state' 0 s.ffi
+                                    have hWhileVis : hProgMrec
+                                        (β := HolFfiOutcome ⊕ List (BitVec 8))
+                                        (.while guard body) (bstHOL s2) =
+                                        (tau^[j]) (vis a g) := by
+                                      simpa [s2, bstHOL_extHOL] using hbindWhile
+                                    have hBodyRet' : hProgMrec
+                                        (β := HolFfiOutcome ⊕ List (BitVec 8))
+                                        body (bstHOL s) =
+                                        (tau^[m']) (ret (.inr (none, state'))) := by
+                                      simpa [hy] using hBodyRet
+                                    have hConstWhile := constFfi_while_recurse
+                                      guard body s w state' m' none (Or.inl rfl)
+                                      hClock hg hw hConst hBodyRet'
+                                    have hClock2 : s2.clock = 0 := rfl
+                                    have hX2 : s2.ffi.oracle a.1 s2.ffi.ffiState
+                                        a.2.1 a.2.2 = X := by
+                                      simpa [s2, extHOL] using hX
+                                    exact ih j (by omega) (.while guard body) s2
+                                      a g X hWhileVis hConstWhile hClock2 hX2
+                            | some r =>
+                                cases r with
+                                | «continue» =>
+                                    dsimp only [K] at hKvis
+                                    cases hsub : m - m' with
+                                    | zero =>
+                                        rw [hsub, Function.iterate_zero_apply] at hKvis
+                                        exact absurd hKvis (holTauNeVis _ a g)
+                                    | succ j =>
+                                        rw [hsub, Function.iterate_succ_apply'] at hKvis
+                                        have hbindWhile := tau_inj_eq hKvis
+                                        let s2 : PanSemStateFiniteExact width σ :=
+                                          extHOL state' 0 s.ffi
+                                        have hWhileVis : hProgMrec
+                                            (β := HolFfiOutcome ⊕ List (BitVec 8))
+                                            (.while guard body) (bstHOL s2) =
+                                            (tau^[j]) (vis a g) := by
+                                          simpa [s2, bstHOL_extHOL] using hbindWhile
+                                        have hBodyRet' : hProgMrec
+                                            (β := HolFfiOutcome ⊕ List (BitVec 8))
+                                            body (bstHOL s) =
+                                            (tau^[m'])
+                                              (ret (.inr (some .continue, state'))) := by
+                                          simpa [hy] using hBodyRet
+                                        have hConstWhile := constFfi_while_recurse
+                                          guard body s w state' m'
+                                          (some .continue) (Or.inr rfl)
+                                          hClock hg hw hConst hBodyRet'
+                                        have hClock2 : s2.clock = 0 := rfl
+                                        have hX2 : s2.ffi.oracle a.1 s2.ffi.ffiState
+                                            a.2.1 a.2.2 = X := by
+                                          simpa [s2, extHOL] using hX
+                                        exact ih j (by omega) (.while guard body)
+                                          s2 a g X hWhileVis hConstWhile hClock2 hX2
+                                | «break» =>
+                                    dsimp only [K] at hKvis
+                                    exact (retNeTauIterVis hKvis).elim
+                                | error =>
+                                    dsimp only [K] at hKvis
+                                    exact (retNeTauIterVis hKvis).elim
+                                | timeOut =>
+                                    dsimp only [K] at hKvis
+                                    exact (retNeTauIterVis hKvis).elim
+                                | returned value =>
+                                    dsimp only [K] at hKvis
+                                    exact (retNeTauIterVis hKvis).elim
+                                | exception exceptionId exceptionValue =>
+                                    dsimp only [K] at hKvis
+                                    exact (retNeTauIterVis hKvis).elim
+                                | finalFfi event =>
+                                    dsimp only [K] at hKvis
+                                    exact (retNeTauIterVis hKvis).elim
+            | rStruct _ =>
+                exact (retNeTauIterVis hM).elim
+            | nStruct _ _ =>
+                exact (retNeTauIterVis hM).elim
+    | call callType functionName arguments =>
+        rw [holMrecCall callType functionName arguments (bstHOL s)] at hM
+        cases hm : arguments.mapM (evalBStateHOLFinite (bstHOL s)) with
+        | none =>
+            simp only [hm] at hM
+            exact (retNeTauIterVis hM).elim
+        | some args =>
+            simp only [hm] at hM
+            cases hl : PanSemStateFiniteExact.lookupCodeCanonicalHOL
+                (bstHOL s).code functionName args with
+            | none =>
+                simp only [hl] at hM
+                exact (retNeTauIterVis hM).elim
+            | some entry =>
+                obtain ⟨calleeProgram, newLocals, returnShape⟩ := entry
+                simp only [hl] at hM
+                cases n with
+                | zero =>
+                    rw [Function.iterate_zero_apply] at hM
+                    exact absurd hM (holTauNeVis _ a g)
+                | succ m =>
+                    rw [Function.iterate_succ_apply'] at hM
+                    have hbind := tau_inj_eq hM
+                    let K : PanItreePayload width → HolPtree width := fun x =>
+                      holMrec hProgStep
+                        (hHandleCallRet callType returnShape (bstHOL s) x)
+                    have hmClass : arguments.mapM (fun e =>
+                        @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
+                          (fun a => Classical.propDecidable ((bstHOL s).memaddrs a))
+                          e) = some args := by
+                      simpa only [holMapMEvalClassical] using hm
+                    have hArgs : s.evalListHOLFinite
+                        (h := fun a => Classical.propDecidable (s.memaddrs a))
+                        arguments = some args := by
+                      rw [PanSemStateFiniteExact.evalListHOLFinite_eq_toExact,
+                        evalList_bstate_classical]
+                      exact hmClass
+                    have hLook : PanSemStateFiniteExact.lookupCodeHOLFinite
+                        s.code.lookup functionName args =
+                        some (calleeProgram, newLocals, returnShape) := by
+                      simpa only [lookupCodeCanonicalHOL, bstHOL] using hl
+                    rcases holBindFunpowVis
+                        (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                          calleeProgram { bstHOL s with locals := newLocals })
+                        K m a g hbind with
+                      ⟨gCallee, hCalleeVis, _⟩ |
+                      ⟨x, m', hCalleeRet, hKvis, _⟩
+                    · have hConstCallee := constFfi_call_callee callType functionName
+                        arguments s args calleeProgram newLocals returnShape
+                        hClock hArgs hLook hConst
+                      let sCallee : PanSemStateFiniteExact width σ :=
+                        extHOL { bstHOL s with locals := newLocals } 0 s.ffi
+                      have hMcallee : hProgMrec
+                          (β := HolFfiOutcome ⊕ List (BitVec 8))
+                          calleeProgram (bstHOL sCallee) =
+                          (tau^[m]) (vis a gCallee) := by
+                        simpa only [sCallee, bstHOL_extHOL] using hCalleeVis
+                      have hClockCallee : sCallee.clock = 0 := rfl
+                      have hXCallee : sCallee.ffi.oracle a.1 sCallee.ffi.ffiState
+                          a.2.1 a.2.2 = X := by
+                        simpa only [sCallee, extHOL] using hX
+                      exact ih m (by omega) calleeProgram sCallee a gCallee X
+                        hMcallee hConstCallee hClockCallee hXCallee
+                    · obtain ⟨y, hy⟩ := holMrecFunpowRetINR calleeProgram
+                        { bstHOL s with locals := newLocals } m' x hCalleeRet
+                      rw [hy] at hKvis hCalleeRet
+                      rcases y with ⟨result, state'⟩
+                      dsimp only [K] at hKvis
+                      rw [holMrecHandleCallRetLemma callType returnShape (bstHOL s)
+                        (.inr (result, state'))] at hKvis
+                      cases result with
+                      | none =>
+                          exact (retNeTauIterVis hKvis).elim
+                      | some res =>
+                          cases res with
+                          | returned returnValue =>
+                              dsimp only at hKvis
+                              cases hs : shapeEqHOL (shapeOfHOLExact returnValue) returnShape with
+                              | false =>
+                                  simp only [hs] at hKvis
+                                  exact (retNeTauIterVis hKvis).elim
+                              | true =>
+                                  simp only [hs] at hKvis
+                                  cases callType with
+                                  | none =>
+                                      exact (retNeTauIterVis hKvis).elim
+                                  | some inner =>
+                                      rcases inner with ⟨kindOpt, handlerOpt⟩
+                                      cases kindOpt with
+                                      | none =>
+                                          exact (retNeTauIterVis hKvis).elim
+                                      | some binding =>
+                                          rcases binding with ⟨kind, name⟩
+                                          cases hv : isValidValueBState (bstHOL s)
+                                              kind name returnValue with
+                                          | true =>
+                                              simp only [hv, ite_true] at hKvis
+                                              exact (retNeTauIterVis hKvis).elim
+                                          | false =>
+                                              simp only [hv, Bool.false_eq_true,
+                                                ite_false] at hKvis
+                                              exact (retNeTauIterVis hKvis).elim
+                          | exception eid exn =>
+                              dsimp only at hKvis
+                              cases callType with
+                              | none =>
+                                  exact (retNeTauIterVis hKvis).elim
+                              | some inner =>
+                                  rcases inner with ⟨returnsOpt, handlerOpt⟩
+                                  cases handlerOpt with
+                                  | none =>
+                                      exact (retNeTauIterVis hKvis).elim
+                                  | some handlerInfo =>
+                                      rcases handlerInfo with
+                                        ⟨handlerId, handlerVar, handlerProgram⟩
+                                      dsimp only at hKvis
+                                      by_cases he : eid = handlerId
+                                      · rw [if_pos he] at hKvis
+                                        cases hsl : (bstHOL s).eshapes.lookup eid with
+                                        | none =>
+                                            simp only [hsl] at hKvis
+                                            exact (retNeTauIterVis hKvis).elim
+                                        | some sh =>
+                                            rw [hsl] at hKvis
+                                            by_cases hcond :
+                                              (shapeEqHOL (shapeOfHOLExact exn) sh = true ∧
+                                                isValidValueBState (bstHOL s) .local
+                                                  handlerVar exn = true)
+                                            · have hc1 := hcond.1
+                                              have hc2 := hcond.2
+                                              simp only [hc1, hc2, and_self,
+                                                ite_true] at hKvis
+                                              cases hrem : m - m' with
+                                              | zero =>
+                                                  rw [hrem, Function.iterate_zero_apply] at hKvis
+                                                  exact absurd hKvis
+                                                    (holTauNeVis _ a g)
+                                              | succ j =>
+                                                  rw [hrem, Function.iterate_succ_apply']
+                                                    at hKvis
+                                                  have hbindH := tau_inj_eq hKvis
+                                                  let K' : PanItreePayload width → HolPtree width :=
+                                                    fun x =>
+                                                      holMrec hProgStep
+                                                        (ret (.inr (match x with
+                                                          | .inl _ => (some .error, state')
+                                                          | .inr answer' => answer')))
+                                                  rcases holBindFunpowVis
+                                                      (hProgMrec
+                                                        (β := HolFfiOutcome ⊕ List (BitVec 8))
+                                                        handlerProgram
+                                                        (setVarBState handlerVar exn
+                                                          { state' with
+                                                            locals := (bstHOL s).locals }))
+                                                      K' j a g hbindH with
+                                                    ⟨gHandler, hHandlerVis, _⟩ |
+                                                    ⟨z, j', hHandlerRet, hK'vis, _⟩
+                                                  · let sHandler : PanSemStateFiniteExact width σ :=
+                                                      extHOL
+                                                        (setVarBState handlerVar exn
+                                                          { state' with locals := s.locals })
+                                                        0 s.ffi
+                                                    have hShapeLook :
+                                                        s.eshapes.lookup eid = some sh := by
+                                                      simpa only [bstHOL] using hsl
+                                                    have hShapeEq : shapeOfHOLExact exn = sh :=
+                                                      (shapeEqHOL_eq_true _ _).mp hc1
+                                                    have hValid : isValidValueHOLExact
+                                                        s.toExact .local handlerVar exn = true := by
+                                                      rw [← isValidValueHOLFinite_eq]
+                                                      rw [isValidValueBst]
+                                                      exact hc2
+                                                    have hConstHandler :=
+                                                      constFfi_call_handler_of_exception
+                                                        (callType := some (returnsOpt,
+                                                          some (handlerId, handlerVar,
+                                                            handlerProgram)))
+                                                        (fname := functionName)
+                                                        (argexps := arguments) (s := s)
+                                                        (args := args)
+                                                        (calleeProgram := calleeProgram)
+                                                        (newLocals := newLocals)
+                                                        (returnShape := returnShape)
+                                                        (state' := state') (m := m')
+                                                        (eid := eid) (exn := exn)
+                                                        (returnsOpt := returnsOpt)
+                                                        (handlerId := handlerId)
+                                                        (handlerVar := handlerVar)
+                                                        (handlerProgram := handlerProgram)
+                                                        (sh := sh)
+                                                        hClock hArgs hLook rfl hCalleeRet
+                                                        he hShapeLook hShapeEq hValid hConst
+                                                    have hbstHandler : bstHOL sHandler =
+                                                        setVarBState handlerVar exn
+                                                          { state' with locals := s.locals } := rfl
+                                                    have hMHandler : hProgMrec
+                                                        (β := HolFfiOutcome ⊕ List (BitVec 8))
+                                                        handlerProgram (bstHOL sHandler) =
+                                                        (tau^[j]) (vis a gHandler) := by
+                                                      rw [hbstHandler]
+                                                      exact hHandlerVis
+                                                    have hClockHandler : sHandler.clock = 0 := rfl
+                                                    have hXHandler : sHandler.ffi.oracle a.1
+                                                        sHandler.ffi.ffiState a.2.1 a.2.2 =
+                                                        X := by
+                                                      simpa only [sHandler, extHOL] using hX
+                                                    exact ih j (by omega) handlerProgram
+                                                      sHandler a gHandler X hMHandler
+                                                      hConstHandler hClockHandler hXHandler
+                                                  · simp only [K', holMrec_simps_ret] at hK'vis
+                                                    exact (retNeTauIterVis hK'vis).elim
+                                            · have hneg :
+                                                  ¬ (shapeEqHOL (shapeOfHOLExact exn) sh = true ∧
+                                                    isValidValueBState (bstHOL s) .local
+                                                      handlerVar exn = true) := hcond
+                                              simp only [hneg, ite_false] at hKvis
+                                              exact (retNeTauIterVis hKvis).elim
+                                      · rw [if_neg he] at hKvis
+                                        exact (retNeTauIterVis hKvis).elim
+                          | error =>
+                              dsimp only at hKvis
+                              exact (retNeTauIterVis hKvis).elim
+                          | timeOut =>
+                              dsimp only at hKvis
+                              exact (retNeTauIterVis hKvis).elim
+                          | «break» =>
+                              dsimp only at hKvis
+                              exact (retNeTauIterVis hKvis).elim
+                          | «continue» =>
+                              dsimp only at hKvis
+                              exact (retNeTauIterVis hKvis).elim
+                          | finalFfi event =>
+                              dsimp only at hKvis
+                              exact (retNeTauIterVis hKvis).elim
+    | decCall resultVariable shape functionName arguments continuation =>
+        rw [holMrecDecCall resultVariable shape functionName arguments continuation
+          (bstHOL s)] at hM
+        cases hm : arguments.mapM (evalBStateHOLFinite (bstHOL s)) with
+        | none =>
+            simp only [hm] at hM
+            exact (retNeTauIterVis hM).elim
+        | some args =>
+            simp only [hm] at hM
+            cases hl : PanSemStateFiniteExact.lookupCodeCanonicalHOL
+                (bstHOL s).code functionName args with
+            | none =>
+                simp only [hl] at hM
+                exact (retNeTauIterVis hM).elim
+            | some entry =>
+                obtain ⟨calleeProgram, newLocals, resultShape⟩ := entry
+                simp only [hl] at hM
+                cases n with
+                | zero =>
+                    rw [Function.iterate_zero_apply] at hM
+                    exact absurd hM (holTauNeVis _ a g)
+                | succ m =>
+                    rw [Function.iterate_succ_apply'] at hM
+                    have hbind := tau_inj_eq hM
+                    let K : PanItreePayload width → HolPtree width := fun x =>
+                      holMrec hProgStep
+                        (hHandleDecCallRet resultVariable shape continuation
+                          resultShape (bstHOL s) x)
+                    have hmClass : arguments.mapM (fun e =>
+                        @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
+                          (fun a => Classical.propDecidable ((bstHOL s).memaddrs a))
+                          e) = some args := by
+                      simpa only [holMapMEvalClassical] using hm
+                    have hArgs : s.evalListHOLFinite
+                        (h := fun a => Classical.propDecidable (s.memaddrs a))
+                        arguments = some args := by
+                      rw [PanSemStateFiniteExact.evalListHOLFinite_eq_toExact,
+                        evalList_bstate_classical]
+                      exact hmClass
+                    have hLook : PanSemStateFiniteExact.lookupCodeHOLFinite
+                        s.code.lookup functionName args =
+                        some (calleeProgram, newLocals, resultShape) := by
+                      simpa only [lookupCodeCanonicalHOL, bstHOL] using hl
+                    rcases holBindFunpowVis
+                        (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                          calleeProgram { bstHOL s with locals := newLocals })
+                        K m a g hbind with
+                      ⟨gCallee, hCalleeVis, _⟩ |
+                      ⟨x, m', hCalleeRet, hKvis, _⟩
+                    · have hConstCallee := constFfi_decCall_callee
+                        (resultVariable := resultVariable) (shape := shape)
+                        (fname := functionName) (argexps := arguments)
+                        (continuation := continuation) (s := s) (args := args)
+                        (calleeProgram := calleeProgram) (newLocals := newLocals)
+                        (returnShape := resultShape) hClock hArgs hLook hConst
+                      let sCallee : PanSemStateFiniteExact width σ :=
+                        extHOL { bstHOL s with locals := newLocals } 0 s.ffi
+                      have hMcallee : hProgMrec
+                          (β := HolFfiOutcome ⊕ List (BitVec 8))
+                          calleeProgram (bstHOL sCallee) =
+                          (tau^[m]) (vis a gCallee) := by
+                        simpa only [sCallee, bstHOL_extHOL] using hCalleeVis
+                      have hClockCallee : sCallee.clock = 0 := rfl
+                      have hXCallee : sCallee.ffi.oracle a.1 sCallee.ffi.ffiState
+                          a.2.1 a.2.2 = X := by
+                        simpa only [sCallee, extHOL] using hX
+                      exact ih m (by omega) calleeProgram sCallee a gCallee X
+                        hMcallee hConstCallee hClockCallee hXCallee
+                    · obtain ⟨y, hy⟩ := holMrecFunpowRetINR calleeProgram
+                        { bstHOL s with locals := newLocals } m' x hCalleeRet
+                      rw [hy] at hKvis hCalleeRet
+                      rcases y with ⟨result, state'⟩
+                      dsimp only [K] at hKvis
+                      rw [holMrecHandleDecCallRetLemma resultVariable shape
+                        continuation resultShape (bstHOL s)
+                        (.inr (result, state'))] at hKvis
+                      cases result with
+                      | none =>
+                          exact (retNeTauIterVis hKvis).elim
+                      | some res =>
+                          cases res with
+                          | returned returnValue =>
+                              dsimp only at hKvis
+                              by_cases hc :
+                                (shapeEqHOL (shapeOfHOLExact returnValue) shape = true ∧
+                                  shapeEqHOL (shapeOfHOLExact returnValue) resultShape =
+                                    true)
+                              · rw [if_pos hc] at hKvis
+                                cases hrem : m - m' with
+                                | zero =>
+                                    rw [hrem, Function.iterate_zero_apply] at hKvis
+                                    exact absurd hKvis (holTauNeVis _ a g)
+                                | succ j =>
+                                    rw [hrem, Function.iterate_succ_apply']
+                                      at hKvis
+                                    have hbindH := tau_inj_eq hKvis
+                                    let K' : PanItreePayload width → HolPtree width :=
+                                      fun x =>
+                                        holMrec hProgStep
+                                          (ret (.inr (match x with
+                                            | .inl _ => (some .error, state')
+                                            | .inr (result, state'') =>
+                                                (result, { state'' with
+                                                  locals :=
+                                                    PanSemStateFiniteExact.resVarHOLFinite
+                                                      state''.locals
+                                                      (resultVariable,
+                                                        (bstHOL s).locals.lookup
+                                                          resultVariable) }))))
+                                    rcases holBindFunpowVis
+                                        (hProgMrec
+                                          (β := HolFfiOutcome ⊕ List (BitVec 8))
+                                          continuation
+                                          (setVarBState resultVariable returnValue
+                                            { state' with locals := (bstHOL s).locals }))
+                                        K' j a g hbindH with
+                                      ⟨gCont, hContVis, _⟩ |
+                                      ⟨z, j', hContRet, hK'vis, _⟩
+                                    · let sCont : PanSemStateFiniteExact width σ :=
+                                        extHOL
+                                          (setVarBState resultVariable returnValue
+                                            { state' with locals := s.locals })
+                                          0 s.ffi
+                                      have hConstCont :=
+                                        constFfi_decCall_continuation_of_returned
+                                          (resultVariable := resultVariable)
+                                          (shape := shape) (fname := functionName)
+                                          (argexps := arguments)
+                                          (continuation := continuation) (s := s)
+                                          (args := args)
+                                          (calleeProgram := calleeProgram)
+                                          (newLocals := newLocals)
+                                          (returnShape := resultShape)
+                                          (state' := state') (m := m')
+                                          (value := returnValue)
+                                          hClock hArgs hLook hCalleeRet hc.1 hc.2 hConst
+                                      have hbstCont : bstHOL sCont =
+                                          setVarBState resultVariable returnValue
+                                            { state' with locals := s.locals } := rfl
+                                      have hMCont : hProgMrec
+                                          (β := HolFfiOutcome ⊕ List (BitVec 8))
+                                          continuation (bstHOL sCont) =
+                                          (tau^[j]) (vis a gCont) := by
+                                        rw [hbstCont]
+                                        exact hContVis
+                                      have hClockCont : sCont.clock = 0 := rfl
+                                      have hXCont : sCont.ffi.oracle a.1
+                                          sCont.ffi.ffiState a.2.1 a.2.2 = X := by
+                                        simpa only [sCont, extHOL] using hX
+                                      exact ih j (by omega) continuation sCont a gCont X
+                                        hMCont hConstCont hClockCont hXCont
+                                    · simp only [K', holMrec_simps_ret] at hK'vis
+                                      exact (retNeTauIterVis hK'vis).elim
+                              · rw [if_neg hc] at hKvis
+                                exact (retNeTauIterVis hKvis).elim
+                          | error =>
+                              dsimp only at hKvis
+                              exact (retNeTauIterVis hKvis).elim
+                          | timeOut =>
+                              dsimp only at hKvis
+                              exact (retNeTauIterVis hKvis).elim
+                          | «break» =>
+                              dsimp only at hKvis
+                              exact (retNeTauIterVis hKvis).elim
+                          | «continue» =>
+                              dsimp only at hKvis
+                              exact (retNeTauIterVis hKvis).elim
+                          | exception exceptionId exceptionValue =>
+                              dsimp only at hKvis
+                              exact (retNeTauIterVis hKvis).elim
+                          | finalFfi event =>
+                              dsimp only at hKvis
+                              exact (retNeTauIterVis hKvis).elim
+    | shMemLoad operation kind name address =>
+        rw [holMrecShMemLoad operation kind name address (bstHOL s)] at hM
+        cases ha : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
+            (fun a => Classical.propDecidable ((bstHOL s).memaddrs a)) address with
+        | none =>
+            simp only [ha] at hM
+            exact (retNeTauIterVis hM).elim
+        | some addressValue =>
+            simp only [ha] at hM
+            cases addressValue with
+            | val wordValue =>
+                cases wordValue with
+                | word wordAddress =>
+                    cases hk : lookupKvarBState kind name (bstHOL s) with
+                    | none =>
+                        simp only [hk] at hM
+                        exact (retNeTauIterVis hM).elim
+                    | some kvarValue =>
+                        simp only [hk] at hM
+                        cases kvarValue with
+                        | val wordValue =>
+                            cases wordValue with
+                            | word kvarWord =>
+                                dsimp only at hM
+                                by_cases hb : nbOpHOL operation = 0
+                                · rw [if_pos hb] at hM
+                                  by_cases hdom : (bstHOL s).shMemaddrs wordAddress
+                                  · rw [if_pos hdom] at hM
+                                    have hev : (HolFfiName.sharedMem HolShmemOp.mappedRead,
+                                        [(0 : BitVec 8)],
+                                        HolByte.wordToBytes wordAddress false) = a :=
+                                      visTreeEventEq hM
+                                    have hXEvent : s.ffi.oracle
+                                        (HolFfiName.sharedMem HolShmemOp.mappedRead)
+                                        s.ffi.ffiState [(0 : BitVec 8)]
+                                        (HolByte.wordToBytes wordAddress false) = X := by
+                                      have h := hX
+                                      rw [← hev] at h
+                                      simpa using h
+                                    have hres := oracleResultNoTrace X
+                                      (s.ffi.oracle
+                                        (HolFfiName.sharedMem HolShmemOp.mappedRead)
+                                        s.ffi.ffiState [(0 : BitVec 8)]
+                                        (HolByte.wordToBytes wordAddress false))
+                                      (HolByte.wordToBytes wordAddress false)
+                                      hXEvent (by
+                                        intro f l hY hlen
+                                        have hzero : BitVec.ofNat 8 0 = (0 : BitVec 8) := by
+                                          decide
+                                        have hconf : [BitVec.ofNat 8 (nbOpHOL operation)] =
+                                            [(0 : BitVec 8)] := by
+                                          rw [hb]
+                                          exact congrArg (fun x => [x]) hzero
+                                        rw [hconf.symm] at hY
+                                        exact shMemLoadSameLenRetContra s operation kind name
+                                          address wordAddress kvarWord f l
+                                          (HolByte.wordToBytes wordAddress false) hClock hConst
+                                          ha hk
+                                          (Or.inl ⟨hb,
+                                            show s.shMemaddrs wordAddress from hdom⟩)
+                                          rfl hY hlen)
+                                    simpa only [← hev] using hres
+                                  · rw [if_neg hdom] at hM
+                                    exact (retNeTauIterVis hM).elim
+                                · rw [if_neg hb] at hM
+                                  by_cases hdom :
+                                      (bstHOL s).shMemaddrs (panByteAlignHOL wordAddress)
+                                  · rw [if_pos hdom] at hM
+                                    have hev : (HolFfiName.sharedMem HolShmemOp.mappedRead,
+                                        [BitVec.ofNat 8 (nbOpHOL operation)],
+                                        HolByte.wordToBytes wordAddress false) = a :=
+                                      visTreeEventEq hM
+                                    have hXEvent : s.ffi.oracle
+                                        (HolFfiName.sharedMem HolShmemOp.mappedRead)
+                                        s.ffi.ffiState
+                                        [BitVec.ofNat 8 (nbOpHOL operation)]
+                                        (HolByte.wordToBytes wordAddress false) = X := by
+                                      have h := hX
+                                      rw [← hev] at h
+                                      simpa using h
+                                    have hres := oracleResultNoTrace X
+                                      (s.ffi.oracle
+                                        (HolFfiName.sharedMem HolShmemOp.mappedRead)
+                                        s.ffi.ffiState
+                                        [BitVec.ofNat 8 (nbOpHOL operation)]
+                                        (HolByte.wordToBytes wordAddress false))
+                                      (HolByte.wordToBytes wordAddress false)
+                                      hXEvent (by
+                                        intro f l hY hlen
+                                        exact shMemLoadSameLenRetContra s operation kind name
+                                          address wordAddress kvarWord f l
+                                          (HolByte.wordToBytes wordAddress false) hClock hConst
+                                          ha hk
+                                          (Or.inr ⟨hb,
+                                            show s.shMemaddrs (panByteAlignHOL wordAddress)
+                                              from hdom⟩)
+                                          rfl hY hlen)
+                                    simpa only [← hev] using hres
+                                  · rw [if_neg hdom] at hM
+                                    exact (retNeTauIterVis hM).elim
+                        | rStruct _ =>
+                            dsimp only at hM
+                            exact (retNeTauIterVis hM).elim
+                        | nStruct _ _ =>
+                            dsimp only at hM
+                            exact (retNeTauIterVis hM).elim
+            | rStruct _ =>
+                dsimp only at hM
+                exact (retNeTauIterVis hM).elim
+            | nStruct _ _ =>
+                dsimp only at hM
+                exact (retNeTauIterVis hM).elim
+    | shMemStore operation address value =>
+        rw [holMrecShMemStore operation address value (bstHOL s)] at hM
+        cases ha : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
+            (fun a => Classical.propDecidable ((bstHOL s).memaddrs a)) address with
+        | none =>
+            simp only [ha] at hM
+            exact (retNeTauIterVis hM).elim
+        | some addressValue =>
+            simp only [ha] at hM
+            cases addressValue with
+            | val wordValue =>
+                cases wordValue with
+                | word wordAddress =>
+                    cases hv : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
+                        (fun a => Classical.propDecidable ((bstHOL s).memaddrs a)) value with
+                    | none =>
+                        simp only [hv] at hM
+                        exact (retNeTauIterVis hM).elim
+                    | some valueValue =>
+                        simp only [hv] at hM
+                        cases valueValue with
+                        | val wordValue =>
+                            cases wordValue with
+                            | word wordValue =>
+                                dsimp only at hM
+                                by_cases hb : nbOpHOL operation = 0
+                                · rw [if_pos hb] at hM
+                                  by_cases hdom : (bstHOL s).shMemaddrs wordAddress
+                                  · rw [if_pos hdom] at hM
+                                    let eventBytes :=
+                                      HolByte.wordToBytes wordValue false ++
+                                        HolByte.wordToBytes wordAddress false
+                                    have hev : (HolFfiName.sharedMem HolShmemOp.mappedWrite,
+                                        [(0 : BitVec 8)], eventBytes) = a :=
+                                      visTreeEventEq (width := width) (by
+                                        simpa only [eventBytes] using hM)
+                                    have hXEvent : s.ffi.oracle
+                                        (HolFfiName.sharedMem HolShmemOp.mappedWrite)
+                                        s.ffi.ffiState [(0 : BitVec 8)] eventBytes = X := by
+                                      have h := hX
+                                      rw [← hev] at h
+                                      simpa using h
+                                    have hres := oracleResultNoTrace X
+                                      (s.ffi.oracle
+                                        (HolFfiName.sharedMem HolShmemOp.mappedWrite)
+                                        s.ffi.ffiState [(0 : BitVec 8)] eventBytes)
+                                      eventBytes hXEvent (by
+                                        intro f l hY hlen
+                                        have hzero : BitVec.ofNat 8 0 = (0 : BitVec 8) := by
+                                          decide
+                                        have hconf : [BitVec.ofNat 8 (nbOpHOL operation)] =
+                                            [(0 : BitVec 8)] := by
+                                          rw [hb]
+                                          exact congrArg (fun x => [x]) hzero
+                                        rw [hconf.symm] at hY
+                                        exact shMemStoreSameLenRetContra s operation address
+                                          value wordAddress wordValue f l eventBytes hClock
+                                          hConst ha hv
+                                          (Or.inl ⟨hb,
+                                            show s.shMemaddrs wordAddress from hdom⟩)
+                                          (by rw [if_pos hb]) hY hlen)
+                                    simpa only [← hev] using hres
+                                  · rw [if_neg hdom] at hM
+                                    exact (retNeTauIterVis hM).elim
+                                · rw [if_neg hb] at hM
+                                  by_cases hdom :
+                                      (bstHOL s).shMemaddrs (panByteAlignHOL wordAddress)
+                                  · rw [if_pos hdom] at hM
+                                    let eventBytes :=
+                                      (HolByte.wordToBytes wordValue false).take
+                                          (nbOpHOL operation) ++
+                                        HolByte.wordToBytes wordAddress false
+                                    have hev : (HolFfiName.sharedMem HolShmemOp.mappedWrite,
+                                        [BitVec.ofNat 8 (nbOpHOL operation)],
+                                        eventBytes) = a :=
+                                      visTreeEventEq (width := width) (by
+                                        simpa only [eventBytes] using hM)
+                                    have hXEvent : s.ffi.oracle
+                                        (HolFfiName.sharedMem HolShmemOp.mappedWrite)
+                                        s.ffi.ffiState
+                                        [BitVec.ofNat 8 (nbOpHOL operation)]
+                                        eventBytes = X := by
+                                      have h := hX
+                                      rw [← hev] at h
+                                      simpa using h
+                                    have hres := oracleResultNoTrace X
+                                      (s.ffi.oracle
+                                        (HolFfiName.sharedMem HolShmemOp.mappedWrite)
+                                        s.ffi.ffiState
+                                        [BitVec.ofNat 8 (nbOpHOL operation)]
+                                        eventBytes)
+                                      eventBytes hXEvent (by
+                                        intro f l hY hlen
+                                        exact shMemStoreSameLenRetContra s operation address
+                                          value wordAddress wordValue f l eventBytes hClock
+                                          hConst ha hv
+                                          (Or.inr ⟨hb,
+                                            show s.shMemaddrs (panByteAlignHOL wordAddress)
+                                              from hdom⟩)
+                                          (by rw [if_neg hb]) hY hlen)
+                                    simpa only [← hev] using hres
+                                  · rw [if_neg hdom] at hM
+                                    exact (retNeTauIterVis hM).elim
+                        | rStruct _ =>
+                            dsimp only at hM
+                            exact (retNeTauIterVis hM).elim
+                        | nStruct _ _ =>
+                            dsimp only at hM
+                            exact (retNeTauIterVis hM).elim
+            | rStruct _ =>
+                dsimp only at hM
+                exact (retNeTauIterVis hM).elim
+            | nStruct _ _ =>
+                dsimp only at hM
+                exact (retNeTauIterVis hM).elim
+    | extCall functionName configuration configurationLength array arrayLength =>
+        rw [holMrecExtCall functionName configuration configurationLength array
+          arrayLength (bstHOL s)] at hM
+        cases h1 : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
+            (fun a => Classical.propDecidable ((bstHOL s).memaddrs a)) configuration with
+        | none =>
+            simp only [h1] at hM
+            exact (retNeTauIterVis hM).elim
+        | some v1 =>
+            simp only [h1] at hM
+            cases v1 with
+            | val w1 =>
+                cases w1 with
+                | word configurationAddress =>
+                    cases h2 : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
+                        (fun a => Classical.propDecidable ((bstHOL s).memaddrs a))
+                        configurationLength with
+                    | none =>
+                        simp only [h2] at hM
+                        exact (retNeTauIterVis hM).elim
+                    | some v2 =>
+                        simp only [h2] at hM
+                        cases v2 with
+                        | val w2 =>
+                            cases w2 with
+                            | word configurationSize =>
+                                cases h3 : @evalBStateHOLFinite width ‹NeZero width›
+                                    (bstHOL s)
+                                    (fun a => Classical.propDecidable ((bstHOL s).memaddrs a))
+                                    array with
+                                | none =>
+                                    simp only [h3] at hM
+                                    exact (retNeTauIterVis hM).elim
+                                | some v3 =>
+                                    simp only [h3] at hM
+                                    cases v3 with
+                                    | val w3 =>
+                                        cases w3 with
+                                        | word arrayAddress =>
+                                            cases h4 : @evalBStateHOLFinite width ‹NeZero width›
+                                                (bstHOL s)
+                                                (fun a =>
+                                                  Classical.propDecidable ((bstHOL s).memaddrs a))
+                                                arrayLength with
+                                            | none =>
+                                                simp only [h4] at hM
+                                                exact (retNeTauIterVis hM).elim
+                                            | some v4 =>
+                                                simp only [h4] at hM
+                                                cases v4 with
+                                                | val w4 =>
+                                                    cases w4 with
+                                                    | word arraySize =>
+                                                        dsimp only at hM
+                                                        cases hr1 : readBytearrayWordHOL
+                                                            (byteWidth := 8)
+                                                            configurationAddress
+                                                            configurationSize.toNat
+                                                            (@panMemLoadByteWord8HOL width
+                                                              ‹NeZero width›
+                                                              (bstHOL s).memory
+                                                              (bstHOL s).memaddrs
+                                                              (fun a => Classical.propDecidable
+                                                                ((bstHOL s).memaddrs a))
+                                                              (bstHOL s).be) with
+                                                        | none =>
+                                                            simp only [hr1] at hM
+                                                            exact (retNeTauIterVis hM).elim
+                                                        | some configurationBytes =>
+                                                            simp only [hr1] at hM
+                                                            cases hr2 : readBytearrayWordHOL
+                                                                (byteWidth := 8) arrayAddress
+                                                                arraySize.toNat
+                                                                (@panMemLoadByteWord8HOL width
+                                                                  ‹NeZero width›
+                                                                  (bstHOL s).memory
+                                                                  (bstHOL s).memaddrs
+                                                                  (fun a =>
+                                                                    Classical.propDecidable
+                                                                      ((bstHOL s).memaddrs a))
+                                                                  (bstHOL s).be) with
+                                                            | none =>
+                                                                simp only [hr2] at hM
+                                                                exact (retNeTauIterVis hM).elim
+                                                            | some arrayBytes =>
+                                                                simp only [hr2] at hM
+                                                                by_cases hExpl :
+                                                                    functionName.explode ≠ []
+                                                                · rw [if_pos hExpl] at hM
+                                                                  have hev :
+                                                                      (HolFfiName.extCall
+                                                                          functionName,
+                                                                        configurationBytes,
+                                                                        arrayBytes) = a :=
+                                                                    visTreeEventEq (width := width)
+                                                                      (by
+                                                                        simpa only [HolEv]
+                                                                          using hM)
+                                                                  have hXEvent : s.ffi.oracle
+                                                                      (.extCall functionName)
+                                                                      s.ffi.ffiState
+                                                                      configurationBytes
+                                                                      arrayBytes = X := by
+                                                                    have h := hX
+                                                                    rw [← hev] at h
+                                                                    simpa using h
+                                                                  have hRead1Full :
+                                                                      readBytearrayWordHOL
+                                                                        (byteWidth := 8)
+                                                                      configurationAddress
+                                                                      configurationSize.toNat
+                                                                      (@panMemLoadByteWord8HOL width
+                                                                        ‹NeZero width› s.memory
+                                                                        s.memaddrs
+                                                                        (fun a =>
+                                                                          Classical.propDecidable
+                                                                            (s.memaddrs a))
+                                                                        s.be) =
+                                                                      some configurationBytes := by
+                                                                    dsimp only [bstHOL] at hr1
+                                                                    exact hr1
+                                                                  have hRead2Full :
+                                                                      readBytearrayWordHOL
+                                                                        (byteWidth := 8)
+                                                                      arrayAddress arraySize.toNat
+                                                                      (@panMemLoadByteWord8HOL width
+                                                                        ‹NeZero width› s.memory
+                                                                        s.memaddrs
+                                                                        (fun a =>
+                                                                          Classical.propDecidable
+                                                                            (s.memaddrs a))
+                                                                        s.be) =
+                                                                      some arrayBytes := by
+                                                                    dsimp only [bstHOL] at hr2
+                                                                    exact hr2
+                                                                  have hres := oracleResultNoTrace X
+                                                                    (s.ffi.oracle
+                                                                      (.extCall functionName)
+                                                                      s.ffi.ffiState
+                                                                      configurationBytes arrayBytes)
+                                                                    arrayBytes hXEvent (by
+                                                                      intro f l hY hlen
+                                                                      exact
+                                                                        extCallSameLenRetContra
+                                                                          s functionName
+                                                                          configuration
+                                                                          configurationLength
+                                                                          array arrayLength
+                                                                          configurationAddress
+                                                                          arrayAddress
+                                                                          configurationSize
+                                                                          arraySize
+                                                                          configurationBytes
+                                                                          arrayBytes f l hClock
+                                                                          hConst hExpl h1 h2 h3 h4
+                                                                          hRead1Full hRead2Full hY
+                                                                          hlen)
+                                                                  simpa only [← hev] using hres
+                                                                · rw [if_neg hExpl] at hM
+                                                                  exact (retNeTauIterVis hM).elim
+                                                | rStruct _ =>
+                                                    dsimp only at hM
+                                                    exact (retNeTauIterVis hM).elim
+                                                | nStruct _ _ =>
+                                                    dsimp only at hM
+                                                    exact (retNeTauIterVis hM).elim
+                                    | rStruct _ =>
+                                        dsimp only at hM
+                                        exact (retNeTauIterVis hM).elim
+                                    | nStruct _ _ =>
+                                        dsimp only at hM
+                                        exact (retNeTauIterVis hM).elim
+                        | rStruct _ =>
+                            dsimp only at hM
+                            exact (retNeTauIterVis hM).elim
+                        | nStruct _ _ =>
+                            dsimp only at hM
+                            exact (retNeTauIterVis hM).elim
+            | rStruct _ =>
+                dsimp only at hM
+                exact (retNeTauIterVis hM).elim
+            | nStruct _ _ =>
+                dsimp only at hM
+                exact (retNeTauIterVis hM).elim
+
+/-- HOL `mrec_Vis_no_trace_lemma`
+    (`cakeml/pancake/proofs/pan_itreeEquivProofScript.sml:1481`): if the
+    `mrec` tree reaches a `Vis` after finitely many `Tau` steps while every
+    evaluation keeps the FFI event log constant, then the oracle result at the
+    visible event either is final or returns a length-changing byte list. -/
+@[hol "cakeml/pancake/proofs/pan_itreeEquivProofScript.sml"
+  "mrec_Vis_no_trace_lemma" 1481 (words_as_type_indexed_bitvec)]
+theorem holMrecVisNoTraceLemma {width : Nat} {σ : Type} [NeZero width]
+    (p : ProgHOL width) (s : PanSemStateFiniteExact width σ)
+    (n : Nat) (a : HolEv) (g : PanItreePayload width → HolPtree width)
+    (fs : HolFst σ) (X : HolOracleResult σ)
+    (h : @hProgMrec width ‹NeZero width› (HolFfiOutcome ⊕ List (BitVec 8))
+          p (bstHOL s) =
+        (tau^[n]) (vis a g) ∧
+      (∀ k : Nat, s.ffi.ioEvents =
+        (PanSemStateFiniteExact.evaluateHOLFiniteState
+          { s with clock := k + s.clock } p).2.ffi.ioEvents) ∧
+      fs.1 = s.ffi.oracle ∧
+      fs.2 = s.ffi.ffiState ∧
+      s.clock = 0 ∧
+      fs.1 a.1 fs.2 a.2.1 a.2.2 = X) :
+    (∃ (f : σ) (l : List (BitVec 8)),
+      X = .ret f l ∧ a.2.2.length ≠ l.length) ∨
+      ∃ (f : HolFfiOutcome), X = .final f := by
+  rcases h with ⟨hM, hEvents, hOracle, hStateEq, hClock, hX⟩
+  have hConst : ConstFfi p s := by
+    intro k
+    let state0 : PanSemStateFiniteExact width σ :=
+      { s with clock := k + s.clock }
+    cases hEval : PanSemStateFiniteExact.evaluateHOLFiniteState state0 p with
+    | mk res t =>
+        have hIo0 := hEvents k
+        change s.ffi.ioEvents =
+          (PanSemStateFiniteExact.evaluateHOLFiniteState state0 p).2.ffi.ioEvents
+          at hIo0
+        rw [hEval] at hIo0
+        have hIo : state0.ffi.ioEvents = t.ffi.ioEvents := by
+          simpa [state0] using hIo0
+        have hffi := evalFfiEqOfIoEvents p state0 res t hEval hIo
+        simpa [state0] using hffi.symm
+  have hX' : s.ffi.oracle a.1 s.ffi.ffiState a.2.1 a.2.2 = X := by
+    rw [← hOracle, ← hStateEq]
+    exact hX
+  exact mrecVisNoTraceAux n p s a g X hM hConst hClock hX'
+
 end Flapjack
