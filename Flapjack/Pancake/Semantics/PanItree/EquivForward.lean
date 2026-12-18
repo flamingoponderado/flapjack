@@ -719,7 +719,7 @@ def EvalForwardSpec {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
       lappendHOL (fromList s.ffi.ioEvents)
         (holTracePrefix (evalFst s) (evalTree p (bstHOL s)))
 
-private theorem evalForward_skip {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
+theorem evalForward_skip {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
     (s : PanSemStateFiniteExact width σ) :
     EvalForwardSpec (width := width) (σ := σ) (.skip : ProgHOL width) s := by
   unfold EvalForwardSpec
@@ -732,7 +732,7 @@ private theorem evalForward_skip {width : Nat} {σ : Type} [NeZero width] [Nonem
   refine evalForward_from_tree_ret _ s none s ?_ rfl
   simp [evalTree, hProgMrec, hProg, holMrec_simps_ret]
 
-private theorem evalForward_annot {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
+theorem evalForward_annot {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
     (tag text : MlS) (s : PanSemStateFiniteExact width σ) :
     EvalForwardSpec (width := width) (σ := σ) (.annot tag text : ProgHOL width) s := by
   unfold EvalForwardSpec
@@ -745,7 +745,7 @@ private theorem evalForward_annot {width : Nat} {σ : Type} [NeZero width] [None
   refine evalForward_from_tree_ret _ s none s ?_ rfl
   simp [evalTree, hProgMrec, hProg, holMrec_simps_ret]
 
-private theorem evalForward_break {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
+theorem evalForward_break {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
     (s : PanSemStateFiniteExact width σ) :
     EvalForwardSpec (width := width) (σ := σ) (.break : ProgHOL width) s := by
   unfold EvalForwardSpec
@@ -758,7 +758,7 @@ private theorem evalForward_break {width : Nat} {σ : Type} [NeZero width] [None
   refine evalForward_from_tree_ret _ s (some .break) s ?_ rfl
   simp [evalTree, hProgMrec, hProg, holMrec_simps_ret]
 
-private theorem evalForward_continue {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
+theorem evalForward_continue {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
     (s : PanSemStateFiniteExact width σ) :
     EvalForwardSpec (width := width) (σ := σ) (.continue : ProgHOL width) s := by
   unfold EvalForwardSpec
@@ -771,7 +771,7 @@ private theorem evalForward_continue {width : Nat} {σ : Type} [NeZero width] [N
   refine evalForward_from_tree_ret _ s (some .continue) s ?_ rfl
   simp [evalTree, hProgMrec, hProg, holMrec_simps_ret]
 
-private theorem evalForward_tick {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
+theorem evalForward_tick {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
     (s : PanSemStateFiniteExact width σ) :
     EvalForwardSpec (width := width) (σ := σ) (.tick : ProgHOL width) s := by
   unfold EvalForwardSpec
@@ -789,7 +789,7 @@ private theorem evalForward_tick {width : Nat} {σ : Type} [NeZero width] [Nonem
     refine evalForward_from_tree_ret _ s none (s.decClockHOLFinite) ?_ rfl
     simp [evalTree, hProgMrec, hProg, holMrec_simps_ret, bstHOL_decClock]
 
-private theorem evalForward_assign {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
+theorem evalForward_assign {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
     (kind : VarKind) (name : MlS) (expression : ExpHOL width)
     (s : PanSemStateFiniteExact width σ) :
     EvalForwardSpec (width := width) (σ := σ) (.assign kind name expression : ProgHOL width) s := by
@@ -845,7 +845,7 @@ private theorem evalForward_assign {width : Nat} {σ : Type} [NeZero width] [Non
               (fun a => Classical.propDecidable ((bstHOL s).memaddrs a))]
           simp only [hval, hvalid, Bool.false_eq_true, ite_false]
 
-private theorem evalForward_primitive {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
+theorem evalForward_primitive {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
     (name : MlS) (operation : PrimOp) (arguments : List (ExpHOL width))
     (s : PanSemStateFiniteExact width σ) :
     EvalForwardSpec (width := width) (σ := σ)
@@ -914,7 +914,7 @@ private theorem evalForward_primitive {width : Nat} {σ : Type} [NeZero width] [
                   (fun a => Classical.propDecidable ((bstHOL s).memaddrs a))]
               simp only [hv, hprim, hvalid, Bool.false_eq_true, ite_false]
 
-private theorem evalForward_return {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
+theorem evalForward_return {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
     (expression : ExpHOL width) (s : PanSemStateFiniteExact width σ) :
     EvalForwardSpec (width := width) (σ := σ) (.return expression : ProgHOL width) s := by
   classical
@@ -967,7 +967,7 @@ private theorem evalForward_return {width : Nat} {σ : Type} [NeZero width] [Non
             (shapeOfHOLExact value) ≤ 32 := hsize
         simp only [hval, hsizeB, ite_false]
 
-private theorem evalForward_raise {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
+theorem evalForward_raise {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
     (exceptionId : MlS) (expression : ExpHOL width)
     (s : PanSemStateFiniteExact width σ) :
     EvalForwardSpec (width := width) (σ := σ)
@@ -1047,7 +1047,7 @@ private theorem evalForward_raise {width : Nat} {σ : Type} [NeZero width] [None
             simp only [bstHOL_eshapes, hl, hv]
             rw [if_neg hpB]
 
-private theorem evalForward_store {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
+theorem evalForward_store {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
     (destination source : ExpHOL width) (s : PanSemStateFiniteExact width σ) :
     EvalForwardSpec (width := width) (σ := σ)
       (.store destination source : ProgHOL width) s := by
@@ -1149,7 +1149,7 @@ private theorem evalForward_store {width : Nat} {σ : Type} [NeZero width] [None
               (fun a => Classical.propDecidable ((bstHOL s).memaddrs a))]
           simp only [hd]
 
-private theorem evalForward_store32 {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
+theorem evalForward_store32 {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
     (destination source : ExpHOL width) (s : PanSemStateFiniteExact width σ) :
     EvalForwardSpec (width := width) (σ := σ)
       (.store32 destination source : ProgHOL width) s := by
@@ -1283,7 +1283,7 @@ private theorem evalForward_store32 {width : Nat} {σ : Type} [NeZero width] [No
               (fun a => Classical.propDecidable ((bstHOL s).memaddrs a))]
           simp only [hd]
 
-private theorem evalForward_storeByte {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
+theorem evalForward_storeByte {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
     (destination source : ExpHOL width) (s : PanSemStateFiniteExact width σ) :
     EvalForwardSpec (width := width) (σ := σ)
       (.storeByte destination source : ProgHOL width) s := by
@@ -1417,7 +1417,7 @@ private theorem evalForward_storeByte {width : Nat} {σ : Type} [NeZero width] [
               (fun a => Classical.propDecidable ((bstHOL s).memaddrs a))]
           simp only [hd]
 
-private theorem evalForward_dec {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
+theorem evalForward_dec {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
     (name : MlS) (shape : ShapeHOL) (initializer : ExpHOL width) (body : ProgHOL width)
     (s : PanSemStateFiniteExact width σ)
     (ih : ∀ value : ValueHOL width,
@@ -1537,7 +1537,7 @@ private theorem evalForward_dec {width : Nat} {σ : Type} [NeZero width] [Nonemp
           rw [hTreeEq]
           exact TreeForward_tau (TreeForward_bind hTB hOra hKTF)
 
-private theorem evalForward_ite {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
+theorem evalForward_ite {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
     (guard : ExpHOL width) (thenBranch elseBranch : ProgHOL width)
     (s : PanSemStateFiniteExact width σ)
     (ih : ∀ (v1 : ValueHOL width) (v6 : HolWordLab width) (w : BitVec width),
@@ -1668,7 +1668,7 @@ private theorem evalForward_ite {width : Nat} {σ : Type} [NeZero width] [Nonemp
             simp only [hg]
           exact TreeForward_of_ret hTree rfl
 
-private theorem evalForward_seq {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
+theorem evalForward_seq {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
     (first second : ProgHOL width) (s : PanSemStateFiniteExact width σ)
     (ihFirst : EvalForwardSpec (width := width) (σ := σ) first s)
     (ihSecond : ∀ (res : Option (PanSemResultExact width))
@@ -1745,7 +1745,7 @@ private theorem evalForward_seq {width : Nat} {σ : Type} [NeZero width] [Nonemp
           rw [hres, ht, hTreeEq]
           exact TreeForward_tau hBind1
 
-private theorem evalForward_while {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
+theorem evalForward_while {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
     (guard : ExpHOL width) (body : ProgHOL width) (s : PanSemStateFiniteExact width σ)
     (ihContinue : ∀ (v2 : ValueHOL width) (v11 : HolWordLab width) (w : BitVec width)
         (resBody : Option (PanSemResultExact width))
@@ -2041,7 +2041,7 @@ private theorem evalForward_while {width : Nat} {σ : Type} [NeZero width] [None
             simp only [hg]
           exact TreeForward_of_ret hTree rfl
 
-private theorem evalForward_shMemStore {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
+theorem evalForward_shMemStore {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
     (operation : OpSize) (address value : ExpHOL width) (s : PanSemStateFiniteExact width σ) :
     EvalForwardSpec (width := width) (σ := σ)
       (.shMemStore operation address value : ProgHOL width) s := by
@@ -2575,7 +2575,7 @@ private theorem evalForward_shMemStore {width : Nat} {σ : Type} [NeZero width] 
           simp only [hd]
           exact TreeForward_of_ret rfl rfl
 
-private theorem evalForward_shMemLoad {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
+theorem evalForward_shMemLoad {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
     (operation : OpSize) (kind : VarKind) (name : MlS)
     (address : ExpHOL width) (s : PanSemStateFiniteExact width σ) :
     EvalForwardSpec (width := width) (σ := σ)
@@ -2988,7 +2988,7 @@ private theorem evalForward_shMemLoad {width : Nat} {σ : Type} [NeZero width] [
           simp only [hd]
           exact TreeForward_of_ret rfl rfl
 
-private theorem evalForward_extCall {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
+theorem evalForward_extCall {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
     (functionName : MlS) (configuration configurationLength array arrayLength : ExpHOL width)
     (s : PanSemStateFiniteExact width σ) :
     EvalForwardSpec (width := width) (σ := σ)

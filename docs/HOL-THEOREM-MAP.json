@@ -168102,5 +168102,35 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with the typed capture mrec_Vis_no_trace_lemma_typed: mrec_sem (p :α prog) (bst (s :(α, β) state)) = FUNPOW Tau n (Vis a g) ∧ (∀k. s.ffi.io_events = (SND (evaluate (p, s with clock := k + s.clock))).ffi.io_events) ∧ FST fs = s.ffi.oracle ∧ SND fs = s.ffi.ffi_state ∧ s.clock = 0 ∧ FST fs (FST a) (SND fs) (FST (SND a)) (SND (SND a)) = X ⇒ (∃f l. X = Oracle_return f l ∧ LENGTH (SND (SND a)) ≠ LENGTH l) ∨ ∃f. X = Oracle_final f. Lean holMrecVisNoTraceLemma keeps the binder order p, s, n, a, g, fs, X and states the six-part HOL premise as ONE hypothesis. mrec_sem is hProgMrec at HolFfiOutcome ⊕ List (BitVec 8), bst is bstHOL, FUNPOW Tau n is tau^[n], Vis is vis, evaluate is PanSemStateFiniteExact.evaluateHOLFiniteState, and HolFst/HolOracleResult render fst/oracle_result with Oracle_return/Oracle_final as .ret/.final and LENGTH as List.length. Proof: the io_events premise yields ConstFfi p s via evalFfiEqOfIoEvents; a private strong-induction auxiliary over all 21 ProgHOL constructors then tracks the visible event and oracle result. Nonrecursive arms contradict ret = tau^[n] vis; dec/seq/ite/while/call/decCall use holBindFunpowVis and the per-arm ConstFfi propagation helpers (including the call/decCall callee and handler/continuation states); shMemLoad/shMemStore/extCall show a same-length Oracle_return would append an io_event and alter the FFI state, contradicting ConstFfi. The Lean proof is longer than 2x HOL's 220 lines because every constructor branch, bind split and FFI-state reduction is explicit; no premise or case was changed. Words and FFI carriers use positive-width BitVec and the universe-0 HolFfiState σ translation, hence the word qualifier. The sweep's A flag is a parser artifact: its signature scan stops at the record-update := inside the HOL s with clock := k + s.clock premise, although the premise is still the single six-conjunct hypothesis. Its E flag is the documented α/β word/FFI translation false positive."
+},
+{
+  "lean_path": "Flapjack/Pancake/Semantics/PanItree/EquivNondivEval.lean",
+  "lean_name": "holEvaluateImpNondiv",
+  "hol_path": "cakeml/pancake/proofs/pan_itreeEquivProofScript.sml",
+  "hol_name": "evaluate_imp_nondiv",
+  "hol_line": 286,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_imp_nondiv_typed: evaluate ((p :α prog),(s :(α, β) state)) = ((res :α result option),(t :(α, β) state)) ∧ res ≠ SOME (TimeOut :α result) ⇒ ∃(n :num). ltree (s.ffi.oracle,s.ffi.ffi_state) (mrec_sem p (bst s) :α ptree) = FUNPOW Tau n (Ret (INR (res,bst t))). Lean holEvaluateImpNondiv keeps the binder order p, s, res, t and the single conjunction premise; the existential n stays in the conclusion. evaluate is PanSemStateFiniteExact.evaluateHOLFiniteState, mrec_sem is hProgMrec at HolFfiOutcome ⊕ List (BitVec 8), bst is bstHOL, ltree is holLtree, FUNPOW Tau n is tau^[n], Ret/INR is ret/.inr, and TimeOut is PanSemResultExact.timeOut. Proof: the assembled forward specification evalForwardSpec_all (proved from the tagged evaluateIndHOL and the per-constructor arms) supplies the Tau-iterate decomposition directly; no hypothesis or carrier difference beyond the reviewed word translation. Words use positive-width BitVec, hence the word qualifier."
+},
+{
+  "lean_path": "Flapjack/Pancake/Semantics/PanItree/EquivNondivEval.lean",
+  "lean_name": "holNondivEvaluate",
+  "hol_path": "cakeml/pancake/proofs/pan_itreeEquivProofScript.sml",
+  "hol_name": "nondiv_evaluate",
+  "hol_line": 27,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture nondiv_evaluate_typed: ltree (s.ffi.oracle,s.ffi.ffi_state) (mrec_sem p (bst s) :α ptree) = FUNPOW Tau n (Ret (INR (r :α result option # α bstate))) ∧ evaluate (p, s with clock := k) = (res, t) ∧ res ≠ SOME TimeOut ⇒ res = FST r ∧ bst t = SND r ∧ t.ffi.ffi_state = SND (comp_ffi (s.ffi.oracle,s.ffi.ffi_state) (mrec_sem p (bst s))). Lean holNondivEvaluate keeps the first-occurrence binder order s, p, n, r, k, res, t with r at the bstate-result pair Option PanSemResultExact × PanBStateFiniteExact, and states the three-part HOL premise as one conjunction hypothesis. mrec_sem is hProgMrec at HolFfiOutcome ⊕ List (BitVec 8), bst is bstHOL, ltree is holLtree, FUNPOW Tau n is tau^[n], Ret/INR is ret/.inr, comp_ffi is holCompFfi, and FST/SND are the pair projections. The [Nonempty σ] instance needed by holCompFfi is not an added hypothesis: the statement discharges it locally from the existing state witness s.ffi.ffiState. The sweep's A flag is a parser artifact: its signature scan stops at the record-update := inside the HOL s with clock := k premise, although the premise is still the single three-conjunct hypothesis; its E flag is the documented α-width/β-FFI translation false positive. Proof: apply evalForwardSpec_all at the clock-k state; the tree Tau iteration matches the hypothesis by tauIterRetEq, giving r = (res, bst t), and the comp_ffi equality supplies the final host FFI state."
+},
+{
+  "lean_path": "Flapjack/Pancake/Semantics/PanItree/EquivNondivEval.lean",
+  "lean_name": "holNondivEvaluate'",
+  "hol_path": "cakeml/pancake/proofs/pan_itreeEquivProofScript.sml",
+  "hol_name": "nondiv_evaluate'",
+  "hol_line": 271,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture nondiv_evaluate_alt_typed: ltree (fs :β fst) (mrec_sem p (bst s)) = FUNPOW Tau n (Ret (INR r)) ∧ evaluate (p, s with clock := k) = (res, t) ∧ res ≠ SOME TimeOut ∧ FST fs = s.ffi.oracle ∧ SND fs = s.ffi.ffi_state ⇒ res = FST r ∧ bst t = SND r ∧ t.ffi.ffi_state = SND (comp_ffi fs (mrec_sem p (bst s))). Lean holNondivEvaluate' keeps the first-occurrence binder order fs, p, s, n, r, k, res, t, keeps r as the bstate-result pair, and states the five-part HOL premise as one conjunction hypothesis. The local [Nonempty σ] instance for holCompFfi is discharged from fs.2, the existing FFI-state witness, rather than added as a hypothesis. Proof: rewrite fs to (s.ffi.oracle, s.ffi.ffiState) using the two projection premises and apply holNondivEvaluate; no premise or carrier was dropped. Words use positive-width BitVec. The sweep's A flag is the same record-update := parser artifact on the evaluate (p, s with clock := k) premise; its E flag is the documented α-width/β-FFI translation false positive."
 }
 ]
