@@ -1712,4 +1712,217 @@ theorem holSpin_funpow {α ε ρ : Type} (n : Nat) :
       _ = tau ((tau^[n]) holSpin) := congrArg tau ih
       _ = (tau^[n + 1]) holSpin := (Function.iterate_succ_apply' tau n holSpin).symm
 
+/-- Original `itree_CASE_elim`: eliminating the case result through a predicate. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_CASE_elim" 366]
+theorem itreeCase_elim {α ε ρ β : Type} (f : β → Prop) (t : HolItree α ε ρ)
+    (fRet : ρ → β) (fTau : HolItree α ε ρ → β)
+    (fVis : ε → (α → HolItree α ε ρ) → β) :
+    f (itreeCase t fRet fTau fVis) ↔
+      (∃ r, t = ret r ∧ f (fRet r)) ∨
+      (∃ u, t = tau u ∧ f (fTau u)) ∨
+      ∃ a g, t = vis a g ∧ f (fVis a g) := by
+  rcases itree_cases t with ⟨r, rfl⟩ | ⟨u, rfl⟩ | ⟨a, g, rfl⟩
+  · rw [itreeCase_ret]
+    constructor
+    · intro h
+      exact Or.inl ⟨r, rfl, h⟩
+    · rintro (⟨r', hr, h⟩ | ⟨u', hu, _⟩ | ⟨a', g', ha, _⟩)
+      · obtain rfl := (ret_inj r r').mp hr
+        exact h
+      · exact absurd hu (itree_distinct.1 r u')
+      · exact absurd ha (itree_distinct.2.1 r a' g')
+  · rw [itreeCase_tau]
+    constructor
+    · intro h
+      exact Or.inr (Or.inl ⟨u, rfl, h⟩)
+    · rintro (⟨r', hr, _⟩ | ⟨u', hu, h⟩ | ⟨a', g', ha, _⟩)
+      · exact absurd hr.symm (itree_distinct.1 r' u)
+      · obtain rfl := (tau_inj u u').mp hu
+        exact h
+      · exact absurd ha (itree_distinct.2.2 u a' g')
+  · rw [itreeCase_vis]
+    constructor
+    · intro h
+      exact Or.inr (Or.inr ⟨a, g, rfl, h⟩)
+    · rintro (⟨r', hr, _⟩ | ⟨u', hu, _⟩ | ⟨a', g', ha, h⟩)
+      · exact absurd hr.symm (itree_distinct.2.1 r' a g)
+      · exact absurd hu.symm (itree_distinct.2.2 u' a g)
+      · obtain ⟨rfl, rfl⟩ := (vis_inj a g a' g').mp ha
+        exact h
+
+/-- Original `itree_CASE_cong`: the case congruence. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_CASE_cong" 512]
+theorem itreeCase_cong {α ε ρ β : Type} (M M' : HolItree α ε ρ)
+    (fRet : ρ → β) (fTau : HolItree α ε ρ → β)
+    (fVis : ε → (α → HolItree α ε ρ) → β)
+    (fRet' : ρ → β) (fTau' : HolItree α ε ρ → β)
+    (fVis' : ε → (α → HolItree α ε ρ) → β)
+    (h : M = M' ∧ (∀ x, M' = ret x → fRet x = fRet' x) ∧
+      (∀ t, M' = tau t → fTau t = fTau' t) ∧
+      (∀ a g, M' = vis a g → fVis a g = fVis' a g)) :
+    itreeCase M fRet fTau fVis = itreeCase M' fRet' fTau' fVis' := by
+  rcases h with ⟨hMM, hRet, hTau, hVis⟩
+  subst M
+  rcases itree_cases M' with ⟨r, rfl⟩ | ⟨u, rfl⟩ | ⟨a, g, rfl⟩
+  · rw [itreeCase_ret, itreeCase_ret]
+    exact hRet r rfl
+  · rw [itreeCase_tau, itreeCase_tau]
+    exact hTau u rfl
+  · rw [itreeCase_vis, itreeCase_vis]
+    exact hVis a g rfl
+
+/-- Original `itree_loop_def`: loop is iteration on the sum answer. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_loop_def" 688]
+def holLoop {α β γ δ ε : Type} (body : δ ⊕ ε → HolItree α β (δ ⊕ γ))
+    (seed : ε) : HolItree α β γ :=
+  holIter (fun x : δ ⊕ ε =>
+    holBind (body x) (fun cb : δ ⊕ γ =>
+      match cb with
+      | .inl c => ret (.inl (Sum.inl c))
+      | .inr b => ret (.inr b))) (.inr seed)
+
+/-- Original `wbisim_functional_mono`: the functional is monotone. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "wbisim_functional_mono" 756]
+theorem holWbisimFunctional_mono {α ε ρ : Type} :
+    Monotone (holWbisimFunctional (α := α) (ε := ε) (ρ := ρ)) :=
+  holWbisimFunctional.monotone'
+
+/-- Original `wbisim_functional_cancel`: monotonicity at subsets. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "wbisim_functional_cancel" 763]
+theorem holWbisimFunctional_cancel {α ε ρ : Type}
+    {X Y : Set (HolItree α ε ρ × HolItree α ε ρ)} (h : X ⊆ Y) :
+    holWbisimFunctional X ⊆ holWbisimFunctional Y :=
+  holWbisimFunctional.monotone' h
+
+/-- `Tau`/`Tau` lifting of weak bisimilarity (the tau rule of the coinductive
+    relation, not a separate HOL declaration). -/
+theorem holWbisim_tau_tau {α ε ρ : Type} {t t' : HolItree α ε ρ}
+    (h : HolWbisim t t') : HolWbisim (tau t) (tau t') := by
+  rw [HolWbisim, HolWbisimSet, ← OrderHom.map_gfp]
+  exact Or.inr (Or.inr ⟨t, t', rfl, h⟩)
+
+/-- Original `itree_wbisim_tau_eq`: `Tau t` is weakly bisimilar to `t`. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_wbisim_tau_eq" 807]
+theorem holWbisim_tau_eq {α ε ρ : Type} (t : HolItree α ε ρ) :
+    HolWbisim (tau t) t := by
+  refine holWbisim_coind (R := fun x y => x = tau y ∨ x = y) ?_ (tau t) t (Or.inl rfl)
+  intro x y hxy
+  rcases hxy with hxy | hxy
+  · subst x
+    rcases itree_cases y with ⟨v, rfl⟩ | ⟨u, rfl⟩ | ⟨a, g, rfl⟩
+    · exact Or.inl ⟨v, HolStripTau.tau (HolStripTau.ret v), HolStripTau.ret v⟩
+    · exact Or.inr (Or.inr ⟨tau u, u, rfl, rfl, Or.inl rfl⟩)
+    · exact Or.inr (Or.inl ⟨a, g, g, HolStripTau.tau (HolStripTau.vis a g),
+        HolStripTau.vis a g, fun r => Or.inr rfl⟩)
+  · subst x
+    rcases itree_cases y with ⟨v, rfl⟩ | ⟨u, rfl⟩ | ⟨a, g, rfl⟩
+    · exact Or.inl ⟨v, HolStripTau.ret v, HolStripTau.ret v⟩
+    · exact Or.inr (Or.inr ⟨u, u, rfl, rfl, Or.inr rfl⟩)
+    · exact Or.inr (Or.inl ⟨a, g, g, HolStripTau.vis a g, HolStripTau.vis a g,
+        fun r => Or.inr rfl⟩)
+
+/-- Original `itree_wbisim_strong_coind`: strong coinduction with recursive
+    queries allowed to fall back to weak bisimilarity. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_wbisim_strong_coind" 815]
+theorem holWbisim_strong_coind {α ε ρ : Type}
+    (R : HolItree α ε ρ → HolItree α ε ρ → Prop)
+    (hR : ∀ t t', R t t' →
+      (∃ t2 t3, t = tau t2 ∧ t' = tau t3 ∧ (R t2 t3 ∨ HolWbisim t2 t3)) ∨
+      (∃ (e : ε) (k k' : α → HolItree α ε ρ),
+        HolStripTau t (vis e k) ∧ HolStripTau t' (vis e k') ∧
+          ∀ r, R (k r) (k' r) ∨ HolWbisim (k r) (k' r)) ∨
+      ∃ r, HolStripTau t (ret r) ∧ HolStripTau t' (ret r)) :
+    ∀ t t', R t t' → HolWbisim t t' := by
+  intro t t' htt'
+  refine holWbisim_coind (R := fun x y => R x y ∨ HolWbisim x y) ?_ t t' (Or.inl htt')
+  intro x y hxy
+  rcases hxy with hxy | hxy
+  · rcases hR x y hxy with ⟨t2, t3, h1, h2, h3⟩ |
+      ⟨e, k, k', h1, h2, h3⟩ | ⟨r, h1, h2⟩
+    · exact Or.inr (Or.inr ⟨t2, t3, h1, h2, h3⟩)
+    · exact Or.inr (Or.inl ⟨e, k, k', h1, h2, h3⟩)
+    · exact Or.inl ⟨r, h1, h2⟩
+  · rcases holWbisim_cases hxy with ⟨r, h1, h2⟩ | ⟨e, k, k', h1, h2, h3⟩ |
+      ⟨t2, t3, h1, h2, h3⟩
+    · exact Or.inl ⟨r, h1, h2⟩
+    · exact Or.inr (Or.inl ⟨e, k, k', h1, h2, fun r => Or.inr (h3 r)⟩)
+    · exact Or.inr (Or.inr ⟨t2, t3, h1, h2, Or.inr h3⟩)
+
+/-- Original `itree_wbisim_vis`: `Vis` respects weak bisimilarity of its
+    continuations. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_wbisim_vis" 888]
+theorem holWbisim_vis {α ε ρ : Type} (e : ε) (k1 k2 : α → HolItree α ε ρ)
+    (h : ∀ r, HolWbisim (k1 r) (k2 r)) :
+    HolWbisim (vis e k1) (vis e k2) := by
+  refine holWbisim_strong_coind
+    (R := fun x y => ∃ (e : ε) (k1 k2 : α → HolItree α ε ρ),
+      x = vis e k1 ∧ y = vis e k2 ∧ ∀ r, HolWbisim (k1 r) (k2 r))
+    ?_ (vis e k1) (vis e k2) ⟨e, k1, k2, rfl, rfl, h⟩
+  intro x y hxy
+  rcases hxy with ⟨e', k1', k2', rfl, rfl, hk⟩
+  exact Or.inr (Or.inl ⟨e', k1', k2', HolStripTau.vis e' k1',
+    HolStripTau.vis e' k2', fun r => Or.inr (hk r)⟩)
+
+/-- Original `itree_wbisim_vis_vis`: visible events match exactly. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_wbisim_vis_vis" 894]
+theorem holWbisim_vis_vis {α ε ρ : Type} (a : ε) (g : α → HolItree α ε ρ)
+    (a' : ε) (g' : α → HolItree α ε ρ) :
+    HolWbisim (vis a g) (vis a' g') ↔
+      a = a' ∧ ∀ r, HolWbisim (g r) (g' r) := by
+  constructor
+  · intro h
+    rcases holWbisim_cases h with ⟨r, h1, _⟩ | ⟨e, k, k', h1, h2, h3⟩ |
+      ⟨t2, t3, h1, _⟩
+    · exact absurd h1 (holStripTau_vis_ret r a g)
+    · obtain ⟨hae, hgk⟩ := (holStripTau_simps3 a g e k).mp h1
+      obtain ⟨ha'e, hg'k'⟩ := (holStripTau_simps3 a' g' e k').mp h2
+      refine ⟨hae.trans ha'e.symm, ?_⟩
+      rw [hgk, hg'k']
+      exact h3
+    · exact absurd h1 (itree_distinct.2.2 t2 a g).symm
+  · rintro ⟨rfl, h⟩
+    exact holWbisim_vis a g g' h
+
+/-- Original `itree_wbisim_tau`: stripping a leading `Tau` preserves weak
+    bisimilarity. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_wbisim_tau" 905]
+theorem holWbisim_tau {α ε ρ : Type} (t t' : HolItree α ε ρ)
+    (h : HolWbisim (tau t) t') : HolWbisim t t' := by
+  refine holWbisim_strong_coind (R := fun x y => HolWbisim (tau x) y) ?_ t t' h
+  intro x y hxy
+  rcases holWbisim_cases hxy with ⟨r, h1, h2⟩ | ⟨e, k, k', h1, h2, h3⟩ |
+    ⟨t2, t3, h1, h2, h3⟩
+  · exact Or.inr (Or.inr ⟨r, holStripTau_tau_inv h1 rfl, h2⟩)
+  · exact Or.inr (Or.inl ⟨e, k, k', holStripTau_tau_inv h1 rfl, h2,
+      fun r => Or.inr (h3 r)⟩)
+  · have hx : x = t2 := (tau_inj x t2).mp h1
+    subst hx
+    rcases holWbisim_cases h3 with ⟨r, hr1, hr2⟩ | ⟨e, k, k', hk1, hk2, hk3⟩ |
+      ⟨u, v, hu, hv, huv⟩
+    · refine Or.inr (Or.inr ⟨r, hr1, ?_⟩)
+      rw [h2]
+      exact HolStripTau.tau hr2
+    · refine Or.inr (Or.inl ⟨e, k, k', hk1, ?_, ?_⟩)
+      · rw [h2]
+        exact HolStripTau.tau hk2
+      · intro r
+        exact Or.inr (hk3 r)
+    · exact Or.inl ⟨u, tau v, hu, by rw [h2, hv],
+        Or.inl (holWbisim_tau_tau huv)⟩
+
+/-- Original `itree_bind_ret_inv`: a bind returning `Ret` must start from a
+    `Ret`, and the continuation returns the same value. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_bind_ret_inv" 986]
+theorem holBind_ret_inv {α ε ρ δ : Type} (t : HolItree α ε δ)
+    (k : δ → HolItree α ε ρ) (r : ρ)
+    (h : holBind t k = ret r) :
+    ∃ r', t = ret r' ∧ k r' = ret r := by
+  rcases itree_cases t with ⟨r', rfl⟩ | ⟨u, rfl⟩ | ⟨e, g, rfl⟩
+  · rw [holBind_ret] at h
+    exact ⟨r', rfl, h⟩
+  · rw [holBind_tau] at h
+    exact absurd h ((itree_distinct.1 r _).symm)
+  · rw [holBind_vis] at h
+    exact absurd h ((itree_distinct.2.1 r e _).symm)
+
 end Flapjack

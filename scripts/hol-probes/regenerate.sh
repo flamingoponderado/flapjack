@@ -2490,6 +2490,31 @@ run_probe itree_tau_typed_probeScript.sml itree_tau_typed_probe.out \
   itree_iter_resp_wbisim_typed spin_typed strip_tau_spin_typed \
   untau_def_typed untau_IMP_wbisim_typed wbisim_IMP_untau_typed \
   itree_coind_upto_taus_typed cyclic_weak_bisim_upfrom_abs_typed \
+  itree_CASE_elim_typed itree_CASE_cong_typed datatype_itree_typed \
+  itree_loop_def_typed wbisim_functional_mono_typed \
+  wbisim_functional_cancel_typed wbisim_functional_gfp_typed \
+  itree_wbisim_strong_coind_typed itree_wbisim_coind_upto_typed \
+  itree_wbisim_vis_typed itree_wbisim_vis_vis_typed itree_wbisim_tau_typed \
+  itree_wbisim_tau_eqn_typed itree_wbisim_strip_tau_sym_typed \
+  itree_wbisim_strip_tau_Ret_typed itree_wbisim_strip_tau_Vis_typed \
+  itree_bind_ret_inv_typed itree_bind_strip_tau_wbisim_typed \
+  itree_bind_vis_strip_tau_typed itree_bind_resp_t_wbisim_typed \
+  itree_bind_resp_k_wbisim_typed itree_iter_seed_wbisim_typed \
+  itree_iter_body_seed_wbisim_typed after_taus_FUNPOW_TauL_typed \
+  after_taus_FUNPOW_TauR_typed upto_taus_func_def_typed \
+  upto_taus_compatible_typed FUNPOW_Tau_neq_typed FUNPOW_Tau_neq2_typed \
+  FUNPOW_Tau_wbisim_typed FUNPOW_Tau_wbisim_intro_typed \
+  strip_tau_vis_wbisim_typed itree_wbisim_Ret_FUNPOW_typed \
+  FUNPOW_Tau_imp_wbisim_typed itree_wbisim_Vis_FUNPOW_typed \
+  wbisim_FUNPOW_Tau_typed strip_tau_FUNPOW_cancel_typed \
+  FUNPOW_Tau_Vis_eq_typed FUNPOW_Tau_Ret_eq_typed wbisim_spin_eq_typed \
+  strip_tau_FUNPOW_strip_tau_typed FUNPOW_Ret_spin_F_typed \
+  FUNPOW_Vis_spin_F_typed FUNPOW_Tau_SUC_cyclic_spin_typed \
+  FUNPOW_Tau_abs_cyclic_spin_typed itree_wbisim_strip_tau_cases_typed \
+  after_taus_itree_strong_bisim_spin_spin_typed \
+  after_taus_itree_strong_bisim_strip_tau_typed \
+  after_taus_itree_wbisim_spin_spin_typed \
+  after_taus_itree_wbisim_itree_wbisim_typed \
   "$hol_dir/src/coalgebras/itreeTauScript.sml" "$cake_dir/pancake/semantics"
 run_probe pan_ext_probeScript.sml pan_ext_probe.out \
   ext_ffi ext_locals \
