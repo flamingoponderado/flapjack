@@ -2516,6 +2516,20 @@ run_probe itree_tau_typed_probeScript.sml itree_tau_typed_probe.out \
   after_taus_itree_wbisim_spin_spin_typed \
   after_taus_itree_wbisim_itree_wbisim_typed after_taus_rules_typed \
   wbisim_functional_def_typed itree_el_thm_typed itree_wbisim_rules_typed \
+  strong_bisim_upfrom_abs_rules_typed strong_bisim_upfrom_abs_coind_typed \
+  strong_bisim_upfrom_abs_FUNPOW_Tau_typed \
+  strong_bisim_upfrom_abs_FUNPOW_Tau_SUC_abs_typed \
+  strong_bisim_upfrom_abs_strong_typed cyclic_strong_bisim_upfrom_abs_typed \
+  strong_bisim_upfrom_abs_strong_bind_typed \
+  cyclic_strong_bisim_upfrom_abs_strong_upfrom_typed \
+  itree_strong_bisim_upfrom_abs_typed weak_bisim_upfrom_abs_rules_typed \
+  weak_bisim_upfrom_abs_coind_typed weak_bisim_upfrom_abs_spin_typed \
+  weak_bisim_upfrom_abs_tauL_typed weak_bisim_upfrom_abs_tauR_typed \
+  weak_bisim_upfrom_cyclic_abs_FUNPOW_Tau_typed \
+  weak_bisim_upfrom_abs_wbisim_bind_typed \
+  itree_wbisim_weak_upfrom_abs_typed weak_bisim_upfrom_weak_abs_typed \
+  cyclic_weak_bisim_upfrom_abs_weak_upfrom_typed \
+  itree_wbisim_weak_bisim_upfrom_abs_typed \
   "$hol_dir/src/coalgebras/itreeTauScript.sml" "$cake_dir/pancake/semantics"
 run_probe pan_ext_probeScript.sml pan_ext_probe.out \
   ext_ffi ext_locals \

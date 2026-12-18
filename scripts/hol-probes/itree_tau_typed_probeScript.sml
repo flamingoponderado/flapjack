@@ -176,3 +176,43 @@ val _ = emit "after_taus_rules_typed" itreeTauTheory.after_taus_rules;
 val _ = emit "wbisim_functional_def_typed" itreeTauTheory.wbisim_functional_def;
 val _ = emit "itree_el_thm_typed" itreeTauTheory.itree_el_thm;
 val _ = emit "itree_wbisim_rules_typed" itreeTauTheory.itree_wbisim_rules;
+val _ = emit "strong_bisim_upfrom_abs_rules_typed"
+  itreeTauTheory.strong_bisim_upfrom_abs_rules;
+val _ = emit "strong_bisim_upfrom_abs_coind_typed"
+  itreeTauTheory.strong_bisim_upfrom_abs_coind;
+val _ = emit "strong_bisim_upfrom_abs_FUNPOW_Tau_typed"
+  itreeTauTheory.strong_bisim_upfrom_abs_FUNPOW_Tau;
+val _ = emit "strong_bisim_upfrom_abs_FUNPOW_Tau_SUC_abs_typed"
+  itreeTauTheory.strong_bisim_upfrom_abs_FUNPOW_Tau_SUC_abs;
+val _ = emit "strong_bisim_upfrom_abs_strong_typed"
+  itreeTauTheory.strong_bisim_upfrom_abs_strong;
+val _ = emit "cyclic_strong_bisim_upfrom_abs_typed"
+  itreeTauTheory.cyclic_strong_bisim_upfrom_abs;
+val _ = emit "strong_bisim_upfrom_abs_strong_bind_typed"
+  itreeTauTheory.strong_bisim_upfrom_abs_strong_bind;
+val _ = emit "cyclic_strong_bisim_upfrom_abs_strong_upfrom_typed"
+  itreeTauTheory.cyclic_strong_bisim_upfrom_abs_strong_upfrom;
+val _ = emit "itree_strong_bisim_upfrom_abs_typed"
+  itreeTauTheory.itree_strong_bisim_upfrom_abs;
+val _ = emit "weak_bisim_upfrom_abs_rules_typed"
+  itreeTauTheory.weak_bisim_upfrom_abs_rules;
+val _ = emit "weak_bisim_upfrom_abs_coind_typed"
+  itreeTauTheory.weak_bisim_upfrom_abs_coind;
+val _ = emit "weak_bisim_upfrom_abs_spin_typed"
+  itreeTauTheory.weak_bisim_upfrom_abs_spin;
+val _ = emit "weak_bisim_upfrom_abs_tauL_typed"
+  itreeTauTheory.weak_bisim_upfrom_abs_tauL;
+val _ = emit "weak_bisim_upfrom_abs_tauR_typed"
+  itreeTauTheory.weak_bisim_upfrom_abs_tauR;
+val _ = emit "weak_bisim_upfrom_cyclic_abs_FUNPOW_Tau_typed"
+  itreeTauTheory.weak_bisim_upfrom_cyclic_abs_FUNPOW_Tau;
+val _ = emit "weak_bisim_upfrom_abs_wbisim_bind_typed"
+  itreeTauTheory.weak_bisim_upfrom_abs_wbisim_bind;
+val _ = emit "itree_wbisim_weak_upfrom_abs_typed"
+  itreeTauTheory.itree_wbisim_weak_upfrom_abs;
+val _ = emit "weak_bisim_upfrom_weak_abs_typed"
+  itreeTauTheory.weak_bisim_upfrom_weak_abs;
+val _ = emit "cyclic_weak_bisim_upfrom_abs_weak_upfrom_typed"
+  itreeTauTheory.cyclic_weak_bisim_upfrom_abs_weak_upfrom;
+val _ = emit "itree_wbisim_weak_bisim_upfrom_abs_typed"
+  itreeTauTheory.itree_wbisim_weak_bisim_upfrom_abs;
