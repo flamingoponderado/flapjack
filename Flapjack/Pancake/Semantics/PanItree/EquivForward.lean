@@ -512,6 +512,15 @@ theorem shapeEqHOL_comm' (left right : ShapeHOL) :
       | true => exact absurd ((shapeEqHOL_eq_true right left).mp hv) (Ne.symm h)
     rw [h1, h2]
 
+theorem TreeForward_of_ffi_eq {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
+    {s s' : PanSemStateFiniteExact width σ} {T : HolPtree width}
+    {res : Option (PanSemResultExact width)} {t : PanSemStateFiniteExact width σ}
+    (hffi : s.ffi = s'.ffi) (h : TreeForward s T res t) : TreeForward s' T res t := by
+  rcases h with ⟨⟨n, hn⟩, hc, ht⟩
+  have hfst : evalFst s = evalFst s' := by simp [evalFst, hffi]
+  refine ⟨⟨n, by simpa [hfst] using hn⟩, by simpa [hfst] using hc, ?_⟩
+  simpa [hfst, ← hffi] using ht
+
 theorem TreeForward_of_ret {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
     {s : PanSemStateFiniteExact width σ} {T : HolPtree width}
     {res : Option (PanSemResultExact width)} {t : PanSemStateFiniteExact width σ}

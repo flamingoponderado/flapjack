@@ -7,12 +7,14 @@ public import Flapjack.Pancake.Semantics.PanProps.EvaluateAddClockEq
 public import Flapjack.Pancake.Semantics.PanProps.EvaluateMinClock
 public import Flapjack.Pancake.Semantics.PanItree.EquivForward
 public import Flapjack.Pancake.Semantics.PanItree.EquivMrec
+public import Flapjack.Pancake.Semantics.PanProps.EvaluateClockSubCall
 
 @[expose] public section
 
 namespace Flapjack
 
 open Flapjack.Pancake.PanLang (MlS ShapeHOL ExpHOL ProgHOL)
+open Flapjack.Basis.Pure.MlString
 open PanSemStateFiniteExact
 
 /-- Exact finite-evaluator version of HOL `io_events_eq_imp_ffi_eq`: equal
@@ -460,6 +462,569 @@ private theorem constFfi_while_recurse {width : Nat} {σ : Type} [NeZero width]
       simp only at hffiK
       exact hffiK
   simpa [stateR, extHOL] using hffiK'
+
+private theorem evalList_shift_eq {width : Nat} {σ : Type} [NeZero width]
+    (s : PanSemStateFiniteExact width σ) (k : Nat) (arguments : List (ExpHOL width))
+    (args : List (ValueHOL width))
+    (hArgs : s.evalListHOLFinite
+      (h := fun a => Classical.propDecidable (s.memaddrs a)) arguments = some args) :
+    ({ s with clock := k } : PanSemStateFiniteExact width σ).evalListHOLFinite
+      (h := fun a => Classical.propDecidable (s.memaddrs a)) arguments = some args := by
+  have hUpd := Flapjack.EvaluateClockSubCall.evalList_upd_clock s k arguments
+  simpa using hUpd.trans hArgs
+
+private theorem ffi_emptyLocalsHOLFinite {width : Nat} {σ : Type} [NeZero width]
+    (s : PanSemStateFiniteExact width σ) :
+    (emptyLocalsHOLFinite s).ffi = s.ffi := rfl
+
+private theorem ffi_setVarHOLFinite {width : Nat} {σ : Type} [NeZero width]
+    (name : MlS) (value : ValueHOL width) (s : PanSemStateFiniteExact width σ) :
+    (setVarHOLFinite name value s).ffi = s.ffi := rfl
+
+private theorem ffi_setGlobalHOLFinite {width : Nat} {σ : Type} [NeZero width]
+    (name : MlS) (value : ValueHOL width) (s : PanSemStateFiniteExact width σ) :
+    (setGlobalHOLFinite name value s).ffi = s.ffi := rfl
+
+private theorem ffi_setKvarHOLFinite {width : Nat} {σ : Type} [NeZero width]
+    (kind : VarKind) (name : MlS) (value : ValueHOL width)
+    (s : PanSemStateFiniteExact width σ) :
+    (setKvarHOLFinite kind name value s).ffi = s.ffi := by
+  cases kind
+  · rfl
+  · rfl
+
+private theorem constFfi_call_callee {width : Nat} {σ : Type} [NeZero width]
+    (callType : Option (Option (VarKind × MlS) × Option (MlS × MlS × ProgHOL width)))
+    (fname : MlS) (argexps : List (ExpHOL width))
+    (s : PanSemStateFiniteExact width σ) (args : List (ValueHOL width))
+    (calleeProgram : ProgHOL width)
+    (newLocals : HolFiniteMapExact MlS (ValueHOL width)) (returnShape : ShapeHOL)
+    (hClock : s.clock = 0)
+    (hArgs : s.evalListHOLFinite
+      (h := fun a => Classical.propDecidable (s.memaddrs a)) argexps = some args)
+    (hLook : PanSemStateFiniteExact.lookupCodeHOLFinite s.code.lookup fname args =
+      some (calleeProgram, newLocals, returnShape))
+    (hffi : ConstFfi (.call callType fname argexps) s) :
+    ConstFfi calleeProgram
+      (extHOL { bstHOL s with locals := newLocals } 0 s.ffi) := by
+  classical
+  intro j
+  let stateR : PanSemStateFiniteExact width σ :=
+    extHOL { bstHOL s with locals := newLocals } 0 s.ffi
+  let stateCall : PanSemStateFiniteExact width σ := { s with clock := j + 1 }
+  have hIdx : j + 1 + s.clock = j + 1 := by omega
+  have hParent := hffi (j + 1)
+  have hParent' : s.ffi = (PanSemStateFiniteExact.evaluateHOLFiniteState
+      stateCall (.call callType fname argexps)).2.ffi := by
+    simpa [stateCall, hIdx] using hParent
+  have hArgsCall : stateCall.evalListHOLFinite
+      (h := fun a => Classical.propDecidable (stateCall.memaddrs a)) argexps =
+      some args := by
+    have h := evalList_shift_eq s (j + 1) argexps args hArgs
+    simpa [stateCall] using h
+  have hLookCall : PanSemStateFiniteExact.lookupCodeHOLFinite stateCall.code.lookup
+      fname args = some (calleeProgram, newLocals, returnShape) := by
+    simpa [stateCall] using hLook
+  have hClockCall : stateCall.clock ≠ 0 := by
+    simp only [stateCall]
+    omega
+  rw [evaluateHOLFiniteState_call] at hParent'
+  rw [hArgsCall] at hParent'
+  dsimp only at hParent'
+  rw [hLookCall] at hParent'
+  dsimp only at hParent'
+  rw [if_neg hClockCall] at hParent'
+  have hEntryEq : callEntryStateHOLFinite stateCall newLocals =
+      { stateR with clock := j } := rfl
+  rw [hEntryEq] at hParent'
+  cases hCal : PanSemStateFiniteExact.evaluateHOLFiniteState
+      { stateR with clock := j } calleeProgram with
+  | mk resBody tBody =>
+      rw [hCal] at hParent'
+      have hEntryFfi : ({ stateR with clock := j } :
+          PanSemStateFiniteExact width σ).ffi = s.ffi := rfl
+      have hCalleeGoal : tBody.ffi = s.ffi := by
+        cases resBody with
+        | none =>
+            simpa using hParent'.symm
+        | some r =>
+            cases r with
+            | «break» =>
+                simpa using hParent'.symm
+            | «continue» =>
+                simpa using hParent'.symm
+            | error =>
+                simpa [ffi_emptyLocalsHOLFinite] using hParent'.symm
+            | timeOut =>
+                simpa [ffi_emptyLocalsHOLFinite] using hParent'.symm
+            | finalFfi event =>
+                simpa [ffi_emptyLocalsHOLFinite] using hParent'.symm
+            | returned value =>
+                dsimp only at hParent'
+                by_cases hshape : shapeEqHOL (shapeOfHOLExact value) returnShape = true
+                · rw [if_pos hshape] at hParent'
+                  cases callType with
+                  | none =>
+                      simpa [emptyLocalsHOLFinite] using hParent'.symm
+                  | some inner =>
+                      rcases inner with ⟨kindOpt, handlerOpt⟩
+                      cases kindOpt with
+                      | none =>
+                          simpa using hParent'.symm
+                      | some binding =>
+                          rcases binding with ⟨kind, name⟩
+                          dsimp only at hParent'
+                          by_cases hvalid :
+                              isValidValueHOLExact stateCall.toExact kind name value = true
+                          · rw [if_pos hvalid] at hParent'
+                            have h := hParent'.symm
+                            rw [ffi_setKvarHOLFinite] at h
+                            simpa using h
+                          · rw [if_neg hvalid] at hParent'
+                            simpa using hParent'.symm
+                · rw [if_neg hshape] at hParent'
+                  simpa using hParent'.symm
+            | exception eid exn =>
+                dsimp only at hParent'
+                cases callType with
+                | none =>
+                    simpa [emptyLocalsHOLFinite] using hParent'.symm
+                | some inner =>
+                    rcases inner with ⟨returnsOpt, handlerOpt⟩
+                    cases handlerOpt with
+                    | none =>
+                        simpa [emptyLocalsHOLFinite] using hParent'.symm
+                    | some handlerInfo =>
+                        rcases handlerInfo with ⟨handlerId, handlerVar, handlerProgram⟩
+                        dsimp only at hParent'
+                        by_cases he : eid = handlerId
+                        · rw [if_pos he] at hParent'
+                          cases hsl : s.eshapes.lookup eid with
+                          | none =>
+                              have hsl' : stateCall.eshapes.lookup eid = none := hsl
+                              rw [hsl'] at hParent'
+                              dsimp only at hParent'
+                              simpa [ffi_emptyLocalsHOLFinite] using hParent'.symm
+                          | some sh =>
+                              have hsl' : stateCall.eshapes.lookup eid = some sh := hsl
+                              rw [hsl'] at hParent'
+                              dsimp only at hParent'
+                              by_cases hcond :
+                                  (shapeEqHOL (shapeOfHOLExact exn) sh = true ∧
+                                    isValidValueHOLExact stateCall.toExact .local
+                                      handlerVar exn = true)
+                              · have hcondB :
+                                    (shapeEqHOL (shapeOfHOLExact exn) sh &&
+                                      isValidValueHOLExact stateCall.toExact .local
+                                        handlerVar exn) = true := by
+                                  simp [hcond.1, hcond.2]
+                                rw [if_pos hcondB] at hParent'
+                                cases hH : PanSemStateFiniteExact.evaluateHOLFiniteState
+                                    (setVarHOLFinite handlerVar exn
+                                      { tBody with locals := stateCall.locals })
+                                    handlerProgram with
+                                | mk resH tH =>
+                                    rw [hH] at hParent'
+                                    have hMonoH := evaluateHOLFiniteState_ioEvents_mono
+                                      handlerProgram
+                                      (setVarHOLFinite handlerVar exn
+                                        { tBody with locals := stateCall.locals })
+                                      resH tH hH
+                                    have hPref : tBody.ffi.ioEvents <+: s.ffi.ioEvents := by
+                                      rw [hParent']
+                                      simpa [ffi_setVarHOLFinite] using hMonoH
+                                    have hEqCal := evalFfiEqOfPrefix calleeProgram
+                                      { stateR with clock := j }
+                                      (some (.exception eid exn)) tBody s.ffi
+                                      hCal (by rw [hEntryFfi]) hPref
+                                    exact hEqCal.trans hEntryFfi
+                              · have hcondB :
+                                    (shapeEqHOL (shapeOfHOLExact exn) sh &&
+                                      isValidValueHOLExact stateCall.toExact .local
+                                        handlerVar exn) ≠ true := by
+                                  intro h
+                                  apply hcond
+                                  simpa [Bool.and_eq_true] using h
+                                rw [if_neg hcondB] at hParent'
+                                simpa using hParent'.symm
+                        · rw [if_neg he] at hParent'
+                          simpa [emptyLocalsHOLFinite] using hParent'.symm
+      have hGoal : (PanSemStateFiniteExact.evaluateHOLFiniteState
+          { stateR with clock := j } calleeProgram).2.ffi = s.ffi := by
+        rw [hCal]
+        exact hCalleeGoal
+      simpa [stateR, extHOL] using hGoal.symm
+
+private theorem constFfi_decCall_callee {width : Nat} {σ : Type} [NeZero width]
+    (resultVariable : MlS) (shape : ShapeHOL)
+    (fname : MlS) (argexps : List (ExpHOL width)) (continuation : ProgHOL width)
+    (s : PanSemStateFiniteExact width σ) (args : List (ValueHOL width))
+    (calleeProgram : ProgHOL width)
+    (newLocals : HolFiniteMapExact MlS (ValueHOL width)) (returnShape : ShapeHOL)
+    (hClock : s.clock = 0)
+    (hArgs : s.evalListHOLFinite
+      (h := fun a => Classical.propDecidable (s.memaddrs a)) argexps = some args)
+    (hLook : PanSemStateFiniteExact.lookupCodeHOLFinite s.code.lookup fname args =
+      some (calleeProgram, newLocals, returnShape))
+    (hffi : ConstFfi (.decCall resultVariable shape fname argexps continuation) s) :
+    ConstFfi calleeProgram
+      (extHOL { bstHOL s with locals := newLocals } 0 s.ffi) := by
+  classical
+  intro j
+  let stateR : PanSemStateFiniteExact width σ :=
+    extHOL { bstHOL s with locals := newLocals } 0 s.ffi
+  let stateCall : PanSemStateFiniteExact width σ := { s with clock := j + 1 }
+  have hIdx : j + 1 + s.clock = j + 1 := by omega
+  have hParent := hffi (j + 1)
+  have hParent' : s.ffi = (PanSemStateFiniteExact.evaluateHOLFiniteState
+      stateCall (.decCall resultVariable shape fname argexps continuation)).2.ffi := by
+    simpa [stateCall, hIdx] using hParent
+  have hArgsCall : stateCall.evalListHOLFinite
+      (h := fun a => Classical.propDecidable (stateCall.memaddrs a)) argexps =
+      some args := by
+    have h := evalList_shift_eq s (j + 1) argexps args hArgs
+    simpa [stateCall] using h
+  have hLookCall : PanSemStateFiniteExact.lookupCodeHOLFinite stateCall.code.lookup
+      fname args = some (calleeProgram, newLocals, returnShape) := by
+    simpa [stateCall] using hLook
+  have hClockCall : stateCall.clock ≠ 0 := by
+    simp only [stateCall]
+    omega
+  rw [PanSemStateFiniteExact.evaluateHOLFiniteState_decCall_fixClockRewrite] at hParent'
+  rw [hArgsCall] at hParent'
+  dsimp only at hParent'
+  rw [hLookCall] at hParent'
+  dsimp only at hParent'
+  rw [if_neg hClockCall] at hParent'
+  have hEntryEq : callEntryStateHOLFinite stateCall newLocals =
+      { stateR with clock := j } := rfl
+  rw [hEntryEq] at hParent'
+  cases hCal : PanSemStateFiniteExact.evaluateHOLFiniteState
+      { stateR with clock := j } calleeProgram with
+  | mk resBody tBody =>
+      rw [hCal] at hParent'
+      have hEntryFfi : ({ stateR with clock := j } :
+          PanSemStateFiniteExact width σ).ffi = s.ffi := rfl
+      have hCalleeGoal : tBody.ffi = s.ffi := by
+        cases resBody with
+        | none =>
+            simpa using hParent'.symm
+        | some r =>
+            cases r with
+            | «break» =>
+                simpa using hParent'.symm
+            | «continue» =>
+                simpa using hParent'.symm
+            | error =>
+                simpa [ffi_emptyLocalsHOLFinite] using hParent'.symm
+            | timeOut =>
+                simpa [ffi_emptyLocalsHOLFinite] using hParent'.symm
+            | finalFfi event =>
+                simpa [ffi_emptyLocalsHOLFinite] using hParent'.symm
+            | exception eid exn =>
+                simpa [ffi_emptyLocalsHOLFinite] using hParent'.symm
+            | returned value =>
+                dsimp only at hParent'
+                by_cases hshape :
+                    (shapeEqHOL (shapeOfHOLExact value) shape = true ∧
+                      shapeEqHOL (shapeOfHOLExact value) returnShape = true)
+                · have hshapeB :
+                      (shapeEqHOL (shapeOfHOLExact value) shape &&
+                        shapeEqHOL (shapeOfHOLExact value) returnShape) = true := by
+                    simp [hshape.1, hshape.2]
+                  rw [if_pos hshapeB] at hParent'
+                  cases hH : PanSemStateFiniteExact.evaluateHOLFiniteState
+                      (setVarHOLFinite resultVariable value
+                        { tBody with locals := stateCall.locals })
+                      continuation with
+                  | mk resH tH =>
+                      rw [hH] at hParent'
+                      have hMonoH := evaluateHOLFiniteState_ioEvents_mono
+                        continuation
+                        (setVarHOLFinite resultVariable value
+                          { tBody with locals := stateCall.locals })
+                        resH tH hH
+                      have hPref : tBody.ffi.ioEvents <+: s.ffi.ioEvents := by
+                        rw [hParent']
+                        simpa [ffi_setVarHOLFinite] using hMonoH
+                      have hEqCal := evalFfiEqOfPrefix calleeProgram
+                        { stateR with clock := j } (some (.returned value))
+                        tBody s.ffi hCal (by rw [hEntryFfi]) hPref
+                      exact hEqCal.trans hEntryFfi
+                · have hshapeB :
+                      (shapeEqHOL (shapeOfHOLExact value) shape &&
+                        shapeEqHOL (shapeOfHOLExact value) returnShape) ≠ true := by
+                    intro h
+                    apply hshape
+                    have h' := h
+                    rw [Bool.and_eq_true] at h'
+                    exact ⟨h'.1, h'.2⟩
+                  rw [if_neg hshapeB] at hParent'
+                  simpa using hParent'.symm
+      have hGoal : (PanSemStateFiniteExact.evaluateHOLFiniteState
+          { stateR with clock := j } calleeProgram).2.ffi = s.ffi := by
+        rw [hCal]
+        exact hCalleeGoal
+      simpa [stateR, extHOL] using hGoal.symm
+
+private theorem constFfi_call_handler_of_exception
+    {width : Nat} {σ : Type} [NeZero width]
+    (callType : Option (Option (VarKind × MlS) × Option (MlS × MlS × ProgHOL width)))
+    (fname : MlS) (argexps : List (ExpHOL width))
+    (s : PanSemStateFiniteExact width σ) (args : List (ValueHOL width))
+    (calleeProgram : ProgHOL width)
+    (newLocals : HolFiniteMapExact MlS (ValueHOL width)) (returnShape : ShapeHOL)
+    (state' : PanBStateFiniteExact width) (m : Nat)
+    (eid : MlS) (exn : ValueHOL width)
+    (returnsOpt : Option (VarKind × MlS))
+    (handlerId handlerVar : MlS) (handlerProgram : ProgHOL width) (sh : ShapeHOL)
+    (hClock : s.clock = 0)
+    (hArgs : s.evalListHOLFinite
+      (h := fun a => Classical.propDecidable (s.memaddrs a)) argexps = some args)
+    (hLook : PanSemStateFiniteExact.lookupCodeHOLFinite s.code.lookup fname args =
+      some (calleeProgram, newLocals, returnShape))
+    (hCallType : callType = some (returnsOpt, some (handlerId, handlerVar, handlerProgram)))
+    (hCalRet : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) calleeProgram
+        { bstHOL s with locals := newLocals } =
+      (tau^[m]) (ret (.inr (some (.exception eid exn), state'))))
+    (hEqId : eid = handlerId)
+    (hShapeLook : s.eshapes.lookup eid = some sh)
+    (hShapeEq : shapeOfHOLExact exn = sh)
+    (hValid : isValidValueHOLExact s.toExact .local handlerVar exn = true)
+    (hffi : ConstFfi (.call callType fname argexps) s) :
+    ConstFfi handlerProgram
+      (extHOL (setVarBState handlerVar exn { state' with locals := s.locals })
+        0 s.ffi) := by
+  classical
+  let bstateCallee : PanBStateFiniteExact width :=
+    { bstHOL s with locals := newLocals }
+  obtain ⟨k, k', hAll, _, hne, _⟩ :=
+    holMrecFunpowRetEvaluate calleeProgram bstateCallee m
+      (some (.exception eid exn)) state' hCalRet
+  let resC : Option (PanSemResultExact width) := some (.exception eid exn)
+  have hAtRaw := hAll s.ffi
+  have hExtK : extHOL bstateCallee k s.ffi =
+      ({ s with clock := k, ffi := s.ffi, locals := newLocals } :
+        PanSemStateFiniteExact width σ) := rfl
+  rw [hExtK] at hAtRaw
+  have hAt : PanSemStateFiniteExact.evaluateHOLFiniteState
+      { s with clock := k, ffi := s.ffi, locals := newLocals } calleeProgram =
+      (resC, extHOL state' k' s.ffi) := hAtRaw
+  obtain ⟨c, hc⟩ := evalMinClock calleeProgram
+    { s with clock := k, ffi := s.ffi, locals := newLocals } resC
+    (extHOL state' k' s.ffi) ⟨hAt, by simp [resC]⟩
+  let stateMid : PanSemStateFiniteExact width σ := extHOL state' 0 s.ffi
+  have hc' : PanSemStateFiniteExact.evaluateHOLFiniteState
+      { s with clock := c, ffi := s.ffi, locals := newLocals } calleeProgram =
+      (resC, stateMid) := by
+    simpa [stateMid, extHOL] using hc
+  intro j
+  let stateH : PanSemStateFiniteExact width σ :=
+    extHOL (setVarBState handlerVar exn { state' with locals := s.locals }) 0 s.ffi
+  have hShiftPair := evalAddClockEq calleeProgram
+    { s with clock := c, ffi := s.ffi, locals := newLocals } resC stateMid j
+    ⟨hc', by simp [resC]⟩
+  have hShift : PanSemStateFiniteExact.evaluateHOLFiniteState
+      { s with clock := c + j, ffi := s.ffi, locals := newLocals } calleeProgram =
+      (resC, { stateMid with clock := j }) := by
+    simpa [stateMid, extHOL] using hShiftPair
+  let stateCall : PanSemStateFiniteExact width σ := { s with clock := c + j + 1 }
+  have hArgsCall : stateCall.evalListHOLFinite
+      (h := fun a => Classical.propDecidable (stateCall.memaddrs a)) argexps =
+      some args := by
+    have h := evalList_shift_eq s (c + j + 1) argexps args hArgs
+    simpa [stateCall] using h
+  have hLookCall : PanSemStateFiniteExact.lookupCodeHOLFinite stateCall.code.lookup
+      fname args = some (calleeProgram, newLocals, returnShape) := by
+    simpa [stateCall] using hLook
+  have hClockCall : stateCall.clock ≠ 0 := by
+    simp only [stateCall]
+    omega
+  have hParent := hffi (c + j + 1)
+  have hIdx : c + j + 1 + s.clock = c + j + 1 := by omega
+  have hParent' : s.ffi = (PanSemStateFiniteExact.evaluateHOLFiniteState
+      stateCall (.call callType fname argexps)).2.ffi := by
+    simpa [stateCall, hIdx] using hParent
+  rw [evaluateHOLFiniteState_call] at hParent'
+  rw [hArgsCall] at hParent'
+  dsimp only at hParent'
+  rw [hLookCall] at hParent'
+  dsimp only at hParent'
+  rw [if_neg hClockCall] at hParent'
+  have hEntryEq : callEntryStateHOLFinite stateCall newLocals =
+      { s with clock := c + j, ffi := s.ffi, locals := newLocals } := rfl
+  rw [hEntryEq] at hParent'
+  rw [hShift] at hParent'
+  have hresC : resC = some (.exception eid exn) := rfl
+  rw [hresC] at hParent'
+  dsimp only at hParent'
+  rw [hCallType] at hParent'
+  dsimp only at hParent'
+  rw [hEqId] at hParent'
+  rw [if_pos rfl] at hParent'
+  have hShapeLook' : s.eshapes.lookup handlerId = some sh := by
+    rw [← hEqId]
+    exact hShapeLook
+  have hslCall : stateCall.eshapes.lookup handlerId = some sh := by
+    simpa [stateCall] using hShapeLook'
+  rw [hslCall] at hParent'
+  dsimp only at hParent'
+  have hs : shapeEqHOL (shapeOfHOLExact exn) sh = true := by
+    rw [hShapeEq]
+    exact (shapeEqHOL_eq_true sh sh).mpr rfl
+  have hValidCall : isValidValueHOLExact stateCall.toExact .local handlerVar exn = true := by
+    have hu := Flapjack.EvaluateClockSubCall.isValid_upd_clock s (c + j + 1)
+      .local handlerVar exn
+    exact hu.symm.trans hValid
+  have hcondB :
+      (shapeEqHOL (shapeOfHOLExact exn) sh &&
+        isValidValueHOLExact stateCall.toExact .local handlerVar exn) = true := by
+    rw [hs]
+    simp [hValidCall]
+  rw [if_pos hcondB] at hParent'
+  let stateHandlerCall : PanSemStateFiniteExact width σ :=
+    setVarHOLFinite handlerVar exn
+      { stateMid with clock := j, locals := stateCall.locals }
+  have hStateEq : stateHandlerCall = { stateH with clock := j } := by
+    cases state' with
+    | mk locals globals structs code eshapes memory memaddrs shMemaddrs be baseAddr topAddr =>
+        rfl
+  have hParent'' : s.ffi = (PanSemStateFiniteExact.evaluateHOLFiniteState
+      (stateHandlerCall) handlerProgram).2.ffi := hParent'
+  rw [hStateEq] at hParent''
+  simpa [stateH, extHOL] using hParent''
+
+private theorem constFfi_decCall_continuation_of_returned
+    {width : Nat} {σ : Type} [NeZero width]
+    (resultVariable : MlS) (shape : ShapeHOL)
+    (fname : MlS) (argexps : List (ExpHOL width)) (continuation : ProgHOL width)
+    (s : PanSemStateFiniteExact width σ) (args : List (ValueHOL width))
+    (calleeProgram : ProgHOL width)
+    (newLocals : HolFiniteMapExact MlS (ValueHOL width)) (returnShape : ShapeHOL)
+    (state' : PanBStateFiniteExact width) (m : Nat)
+    (value : ValueHOL width)
+    (hClock : s.clock = 0)
+    (hArgs : s.evalListHOLFinite
+      (h := fun a => Classical.propDecidable (s.memaddrs a)) argexps = some args)
+    (hLook : PanSemStateFiniteExact.lookupCodeHOLFinite s.code.lookup fname args =
+      some (calleeProgram, newLocals, returnShape))
+    (hCalRet : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) calleeProgram
+        { bstHOL s with locals := newLocals } =
+      (tau^[m]) (ret (.inr (some (.returned value), state'))))
+    (hShape1 : shapeEqHOL (shapeOfHOLExact value) shape = true)
+    (hShape2 : shapeEqHOL (shapeOfHOLExact value) returnShape = true)
+    (hffi : ConstFfi
+      (.decCall resultVariable shape fname argexps continuation) s) :
+    ConstFfi continuation
+      (extHOL (setVarBState resultVariable value { state' with locals := s.locals })
+        0 s.ffi) := by
+  classical
+  let bstateCallee : PanBStateFiniteExact width :=
+    { bstHOL s with locals := newLocals }
+  obtain ⟨k, k', hAll, _, hne, _⟩ :=
+    holMrecFunpowRetEvaluate calleeProgram bstateCallee m
+      (some (.returned value)) state' hCalRet
+  let resC : Option (PanSemResultExact width) := some (.returned value)
+  have hAtRaw := hAll s.ffi
+  have hExtK : extHOL bstateCallee k s.ffi =
+      ({ s with clock := k, ffi := s.ffi, locals := newLocals } :
+        PanSemStateFiniteExact width σ) := rfl
+  rw [hExtK] at hAtRaw
+  have hAt : PanSemStateFiniteExact.evaluateHOLFiniteState
+      { s with clock := k, ffi := s.ffi, locals := newLocals } calleeProgram =
+      (resC, extHOL state' k' s.ffi) := hAtRaw
+  obtain ⟨c, hc⟩ := evalMinClock calleeProgram
+    { s with clock := k, ffi := s.ffi, locals := newLocals } resC
+    (extHOL state' k' s.ffi) ⟨hAt, by simp [resC]⟩
+  let stateMid : PanSemStateFiniteExact width σ := extHOL state' 0 s.ffi
+  have hc' : PanSemStateFiniteExact.evaluateHOLFiniteState
+      { s with clock := c, ffi := s.ffi, locals := newLocals } calleeProgram =
+      (resC, stateMid) := by
+    simpa [stateMid, extHOL] using hc
+  intro j
+  let stateCont : PanSemStateFiniteExact width σ :=
+    extHOL (setVarBState resultVariable value { state' with locals := s.locals })
+      0 s.ffi
+  have hShiftPair := evalAddClockEq calleeProgram
+    { s with clock := c, ffi := s.ffi, locals := newLocals } resC stateMid j
+    ⟨hc', by simp [resC]⟩
+  have hShift : PanSemStateFiniteExact.evaluateHOLFiniteState
+      { s with clock := c + j, ffi := s.ffi, locals := newLocals } calleeProgram =
+      (resC, { stateMid with clock := j }) := by
+    simpa [stateMid, extHOL] using hShiftPair
+  let stateCall : PanSemStateFiniteExact width σ := { s with clock := c + j + 1 }
+  have hArgsCall : stateCall.evalListHOLFinite
+      (h := fun a => Classical.propDecidable (stateCall.memaddrs a)) argexps =
+      some args := by
+    have h := evalList_shift_eq s (c + j + 1) argexps args hArgs
+    simpa [stateCall] using h
+  have hLookCall : PanSemStateFiniteExact.lookupCodeHOLFinite stateCall.code.lookup
+      fname args = some (calleeProgram, newLocals, returnShape) := by
+    simpa [stateCall] using hLook
+  have hClockCall : stateCall.clock ≠ 0 := by
+    simp only [stateCall]
+    omega
+  have hParent := hffi (c + j + 1)
+  have hIdx : c + j + 1 + s.clock = c + j + 1 := by omega
+  have hParent' : s.ffi = (PanSemStateFiniteExact.evaluateHOLFiniteState
+      stateCall (.decCall resultVariable shape fname argexps continuation)).2.ffi := by
+    simpa [stateCall, hIdx] using hParent
+  rw [PanSemStateFiniteExact.evaluateHOLFiniteState_decCall_fixClockRewrite] at hParent'
+  rw [hArgsCall] at hParent'
+  dsimp only at hParent'
+  rw [hLookCall] at hParent'
+  dsimp only at hParent'
+  rw [if_neg hClockCall] at hParent'
+  have hEntryEq : callEntryStateHOLFinite stateCall newLocals =
+      { s with clock := c + j, ffi := s.ffi, locals := newLocals } := rfl
+  rw [hEntryEq] at hParent'
+  rw [hShift] at hParent'
+  have hresC : resC = some (.returned value) := rfl
+  rw [hresC] at hParent'
+  dsimp only at hParent'
+  have hshapeB :
+      (shapeEqHOL (shapeOfHOLExact value) shape &&
+        shapeEqHOL (shapeOfHOLExact value) returnShape) = true := by
+    simp [hShape1, hShape2]
+  rw [if_pos hshapeB] at hParent'
+  let stateContinuationCall : PanSemStateFiniteExact width σ :=
+    setVarHOLFinite resultVariable value
+      { stateMid with clock := j, locals := stateCall.locals }
+  have hStateEq : stateContinuationCall = { stateCont with clock := j } := by
+    cases state' with
+    | mk locals globals structs code eshapes memory memaddrs shMemaddrs be baseAddr topAddr =>
+        rfl
+  cases hH : PanSemStateFiniteExact.evaluateHOLFiniteState
+      stateContinuationCall continuation with
+  | mk resH tH =>
+      rw [hH] at hParent'
+      have hParentFfi : s.ffi = tH.ffi := by
+        simpa using hParent'
+      rw [hStateEq] at hH
+      have hGoal : s.ffi = (PanSemStateFiniteExact.evaluateHOLFiniteState
+          { stateCont with clock := j } continuation).2.ffi := by
+        rw [hH]
+        simpa using hParentFfi
+      simpa [stateCont, extHOL] using hGoal
+
+private theorem visTreeTauEq {width : Nat} [NeZero width]
+    {e : HolEv} {h : PanItreePayload width → HolPtree width}
+    {a : HolEv} {g : PanItreePayload width → HolPtree width} {n : Nat}
+    (hm : (vis e h : HolPtree width) = (tau^[n]) (vis a g)) : n = 0 := by
+  cases n with
+  | zero => rfl
+  | succ m =>
+      rw [Function.iterate_succ_apply'] at hm
+      exact absurd hm.symm (holTauNeVis (tau^[m] (vis a g)) e h)
+
+private theorem visTreeEventEq {width : Nat} [NeZero width]
+    {e : HolEv} {h : PanItreePayload width → HolPtree width}
+    {a : HolEv} {g : PanItreePayload width → HolPtree width} {n : Nat}
+    (hm : (vis e h : HolPtree width) = (tau^[n]) (vis a g)) : e = a := by
+  have hn := visTreeTauEq hm
+  subst hn
+  rw [Function.iterate_zero_apply] at hm
+  exact (holVisInjEq.mp hm).1
 
 private theorem constFfi_seq_first {width : Nat} {σ : Type} [NeZero width]
     (first second : ProgHOL width) (s : PanSemStateFiniteExact width σ)
