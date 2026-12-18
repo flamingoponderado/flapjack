@@ -27,13 +27,14 @@ val visrepc = Term.prim_mk_const {Thy = "itreeTau", Name = "Vis_rep"};
 val retc = Term.prim_mk_const {Thy = "itreeTau", Name = "Ret"};
 val tauc = Term.prim_mk_const {Thy = "itreeTau", Name = "Tau"};
 val visc = Term.prim_mk_const {Thy = "itreeTau", Name = "Vis"};
+val unfoldpathc = Term.prim_mk_const {Thy = "itreeTau", Name = "itree_unfold_path"};
 val pathokc = Term.prim_mk_const {Thy = "itreeTau", Name = "path_ok"};
 val repokc = Term.prim_mk_const {Thy = "itreeTau", Name = "itree_rep_ok"};
 val _ = List.app Parse.overload_on
   [("itree_rep", repc), ("itree_abs", absc), ("Ret_rep", retrepc),
    ("Tau_rep", taurepc), ("Vis_rep", visrepc), ("Ret", retc),
    ("Tau", tauc), ("Vis", visc), ("path_ok", pathokc),
-   ("itree_rep_ok", repokc)];
+   ("itree_rep_ok", repokc), ("itree_unfold_path", unfoldpathc)];
 
 (* replay a source definition that is not exported from the theory DB *)
 fun replay label text =
@@ -63,6 +64,9 @@ val _ = replay "Vis_rep_def_typed"
   "!(e :'e) (g :'a -> 'a option list -> ('e,'r) itree_el). \
    \ Vis_rep e g = \(path :'a option list). \
    \   case path of [] => Event e | NONE::rest => Silence | SOME a::rest => g a rest";
+
+val _ = replay "itree_unfold_path_def_typed"
+  "!(f :'seed -> ('a,'e,'r,'seed) itree_next) (seed :'seed) (rest :'a option list) (n :'a). (itree_unfold_path f seed ([] :'a option list) = case f seed of Ret' r => Return r | Tau' s => Silence | Vis' e g => Event e) /\\ (itree_unfold_path f seed (NONE::rest) = case f seed of Ret' r => Silence | Tau' s => itree_unfold_path f s rest | Vis' e g => Silence) /\\ (itree_unfold_path f seed (SOME n::rest) = case f seed of Ret' r => Silence | Tau' s => Silence | Vis' e g => itree_unfold_path f (g n) rest)";
 
 val _ = replay "Ret_def_typed" "!(x :'r). Ret x = itree_abs (Ret_rep x)";
 val _ = replay "Tau_def_typed"

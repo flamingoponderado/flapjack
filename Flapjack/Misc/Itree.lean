@@ -481,6 +481,7 @@ inductive HolItreeNext (α ε ρ seed : Type) where
 
 /-- HOL `itree_unfold_path_def` (`itreeTauScript.sml:385-399`): the rep of the
     corecursion at a path. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_unfold_path_def" 385]
 def holUnfoldPath {α ε ρ seed : Type} (f : seed → HolItreeNext α ε ρ seed) :
     seed → List (Option α) → HolItreeEl ε ρ
   | seed, [] =>

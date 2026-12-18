@@ -2475,7 +2475,8 @@ run_probe pan_itree_equiv_typed_probeScript.sml pan_itree_equiv_typed_probe.out 
   "$cake_dir/pancake/proofs/pan_itreeEquivProofScript.sml"
 run_probe itree_tau_typed_probeScript.sml itree_tau_typed_probe.out \
   path_ok_def_typed itree_rep_ok_def_typed Ret_rep_def_typed \
-  Tau_rep_def_typed Vis_rep_def_typed Ret_def_typed Tau_def_typed \
+  Tau_rep_def_typed Vis_rep_def_typed itree_unfold_path_def_typed \
+  Ret_def_typed Tau_def_typed \
   Vis_def_typed Ret_11_typed Tau_11_typed Vis_11_typed itree_11_typed \
   itree_distinct_typed itree_cases_typed itree_CASE_typed \
   itree_CASE_eq_typed itree_unfold_typed itree_bisimulation_typed \
