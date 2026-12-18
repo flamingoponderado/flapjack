@@ -18,11 +18,11 @@ namespace Flapjack
 open Flapjack.Pancake.PanLang (MlS ShapeHOL ExpHOL ProgHOL)
 open Flapjack.Basis.Pure.MlString
 
-private theorem tau_inj_eq {α ε ρ : Type} {a b : HolItree α ε ρ}
+theorem tau_inj_eq {α ε ρ : Type} {a b : HolItree α ε ρ}
     (h : (tau a : HolItree α ε ρ) = tau b) : a = b :=
   (itree_11.2.1 a b).mp h
 
-private theorem retTreeInr {width : Nat} [NeZero width]
+theorem retTreeInr {width : Nat} [NeZero width]
     {n : Nat} {r : PanItreePayload width}
     (p : Option (PanSemResultExact width) × PanBStateFiniteExact width)
     (h : (ret (.inr p) : HolPtree width) = (tau^[n]) (ret r)) :
@@ -35,7 +35,7 @@ private theorem retTreeInr {width : Nat} [NeZero width]
       rw [Function.iterate_succ_apply'] at h
       exact absurd h (holRetNeTau _ _)
 
-private theorem ltreeRetTreeInr {width : Nat} [NeZero width] {σ : Type}
+theorem ltreeRetTreeInr {width : Nat} [NeZero width] {σ : Type}
     {fs : HolFst σ} {n : Nat} {r : PanItreePayload width}
     (p : Option (PanSemResultExact width) × PanBStateFiniteExact width)
     (h : holLtree (γ := PanItreePayload width) fs
@@ -44,7 +44,7 @@ private theorem ltreeRetTreeInr {width : Nat} [NeZero width] {σ : Type}
   rw [holLtreeRet] at h
   exact retTreeInr p h
 
-private theorem tauIterRetEq {α ε ρ : Type} {x y : ρ} {a b : Nat}
+theorem tauIterRetEq {α ε ρ : Type} {x y : ρ} {a b : Nat}
     (h : (tau^[a]) (ret x : HolItree α ε ρ) = (tau^[b]) (ret y)) : x = y := by
   induction a generalizing b with
   | zero =>
@@ -65,7 +65,7 @@ private theorem tauIterRetEq {α ε ρ : Type} {x y : ρ} {a b : Nat}
           rw [Function.iterate_succ_apply', Function.iterate_succ_apply'] at h
           exact ih ((itree_11.2.1 _ _).mp h)
 
-private theorem tauTauRetInr {width : Nat} [NeZero width]
+theorem tauTauRetInr {width : Nat} [NeZero width]
     {n : Nat} {r : PanItreePayload width}
     (p : Option (PanSemResultExact width) × PanBStateFiniteExact width)
     (h : (tau (tau (ret (.inr p) : HolPtree width)) : HolPtree width) =
@@ -93,7 +93,7 @@ private theorem tauTauRetInr {width : Nat} [NeZero width]
               rw [Function.iterate_succ_apply'] at h2
               exact absurd h2 (holRetNeTau _ _)
 
-private theorem ltreeBindSplit {width : Nat} [NeZero width] {σ : Type} [Nonempty σ]
+theorem ltreeBindSplit {width : Nat} [NeZero width] {σ : Type} [Nonempty σ]
     {fs : HolFst σ} {T : HolPtree width}
     {K : PanItreePayload width → HolPtree width} {n : Nat}
     {r : PanItreePayload width}

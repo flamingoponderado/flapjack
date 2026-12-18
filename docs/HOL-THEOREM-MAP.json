@@ -159997,6 +159997,16 @@
   "reviewer": "flapjack-luna-b source comparison (2026-12-08), pan_itreeEquivProofScript.sml:1171-1210: same free-variable order n, prog, s (typed capture not_less_opt_lemma_typed), same hypothesis `!k. ~less_opt n (SOME (LENGTH (SND (evaluate (prog, s with clock := k))).ffi.io_events))` and same conclusion `?k'. !k. k' <= k ==> len k = len k'`, with `evaluate` rendered by the reviewed PanSemStateFiniteExact.evaluateHOLFiniteState and LENGTH by List.length. Proof is the HOL argument: less_opt_def/NOT_LESS give the bound f k <= n; evaluate_add_clock_io_events_mono gives prefix monotonicity via List.IsPrefix.length_le; the eventual-stability claim is the HOL contrapositive (a strictly increasing chain of n+1 steps would exceed the bound). Lean proof ~55 lines against 43 HOL lines. Canonical HolFiniteMapExact translation names precisely PanSemStateFiniteExact.locals/globals/code/eshapes, with same-module PanItreeEquivSupport.holFmapAsFiniteSupportWitness re-exporting the non-vacuous state roundtrip. HOL words use positive BitVec width with NeZero."
 },
 {
+  "lean_path": "Flapjack/Pancake/Semantics/PanItree/EquivNondiv.lean",
+  "lean_name": "holNondivNotTimeout",
+  "hol_path": "cakeml/pancake/proofs/pan_itreeEquivProofScript.sml",
+  "hol_name": "nondiv_not_timeout",
+  "hol_line": 381,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture nondiv_not_timeout_typed: ltree (fs :β fst) (mrec_sem (p :α prog) (s :α bstate) :α ptree) = FUNPOW Tau n (Ret (INR ((res :α result option),(t :α bstate)))) ⇒ res ≠ SOME (TimeOut :α result). Lean keeps the binder order fs, p, s, n, res, t, renders ltree as holLtree, the mrec tree as hProgMrec (β := ffi_outcome + word8 list) p s, FUNPOW Tau n · as (tau^[n]) ·, Ret/INR as ret/.inr, and TimeOut as PanSemResultExact.timeOut. Word8 lists are List (BitVec 8) and the bstate/result carriers are the reviewed width-indexed PanBStateFiniteExact and PanSemResultExact, hence the word qualifier. Proof: strong induction on n generalizing fs, p, s, res, t; simple constructors reduce to a Ret whose payload is not a delay result, tau-root constructors split the bound tree with holLtree_bind/holNondivLtreeBindAlt and recurse, call/decCall and the FFI Vis constructors split the handler/oracle continuations. The proof is about 4.6x HOL's 131 lines because Lean spells out the constructor and continuation case splits that HOL discharges with fs/gvs automation. The signature sweep's E check flags α and β because HOL's α is the type-indexed word dimension rendered as Nat width and β is the FFI state type σ; this is the documented word-translation false positive."
+},
+{
   "lean_path": "Flapjack/Compiler/Backend/StackProps/SemanticsPrefix.lean",
   "lean_name": "semanticsTerminateImpPrefix",
   "hol_path": "cakeml/compiler/backend/semantics/stackPropsScript.sml",
