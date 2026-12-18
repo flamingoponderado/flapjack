@@ -3923,6 +3923,7 @@ import Flapjack.Pancake.Semantics.PanItree.NondivInr
 import Flapjack.Pancake.Semantics.PanItree.EquivNondiv
 import Flapjack.Pancake.Semantics.PanItree.EquivVis
 import Flapjack.Pancake.Semantics.PanItree.EquivNondivImp
+import Flapjack.Pancake.Semantics.PanItree.EquivTimeoutAddClock
 import Flapjack.Pancake.Semantics.PanSem.TotalSteps
 import Flapjack.Pancake.Semantics.PanSem.ValueHOL
 import Flapjack.Pancake.Semantics.PanSem.StateExact
