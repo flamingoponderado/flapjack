@@ -3191,4 +3191,102 @@ theorem holStrongBisim_refl {α β γ δ : Type}
   · exact Or.inr (Or.inl ⟨abs, abs', e, k, k, ha0, rfl, rfl,
       fun l => Or.inl ⟨rfl, rfl⟩⟩)
 
+private theorem holStrongBisim_eq_of_cyclic {α β γ δ : Type}
+    (abs abs' : α → HolItree β γ δ)
+    (hcyc : ∀ r, HolStrongBisimUpfromAbs (abs, abs') (abs r) (abs' r))
+    {t t' : HolItree β γ δ}
+    (h : HolStrongBisimUpfromAbs (abs, abs') t t') : t = t' := by
+  refine (holStrongBisimulation t t').mpr
+    ⟨fun x y => HolStrongBisimUpfromAbs (abs, abs') x y, h, ?_, ?_, ?_⟩
+  · intro x y hxy
+    rcases holStrongBisimUpfromAbs_cases (abs, abs') hxy with
+      ⟨x0, h1, h2⟩ | ⟨e, k, k', h1, h2, _⟩ |
+      ⟨t0, t0', r, h1, h2, _, _⟩ | ⟨t0, t0', h1, h2, _⟩
+    · obtain rfl := (ret_inj x x0).mp h1
+      exact h2
+    · exact absurd h1 (itree_distinct.2.1 x e k)
+    · exact absurd h1 (itree_distinct.1 x t0)
+    · exact absurd h1 (itree_distinct.1 x t0)
+  · intro u y hxy
+    rcases holStrongBisimUpfromAbs_cases (abs, abs') hxy with
+      ⟨x0, h1, h2⟩ | ⟨e, k, k', h1, h2, _⟩ |
+      ⟨t0, t0', r, h1, h2, ht0, ht0'⟩ | ⟨t0, t0', h1, h2, hrec⟩
+    · exact absurd h1 (itree_distinct.1 x0 u).symm
+    · exact absurd h1 (itree_distinct.2.2 u e k)
+    · have hu0 : u = t0 := (tau_inj u t0).mp h1
+      refine ⟨t0', h2, ?_⟩
+      have hu_p : u = abs r := by rw [hu0, ht0]
+      left
+      rw [hu_p, ht0']
+      exact hcyc r
+    · have hu0 : u = t0 := (tau_inj u t0).mp h1
+      refine ⟨t0', h2, Or.inl ?_⟩
+      rw [hu0]
+      exact hrec
+  · intro a f y hxy
+    rcases holStrongBisimUpfromAbs_cases (abs, abs') hxy with
+      ⟨x0, h1, h2⟩ | ⟨e, k, k', h1, h2, hrec⟩ |
+      ⟨t0, t0', r, h1, h2, _, _⟩ | ⟨t0, t0', h1, h2, _⟩
+    · exact absurd h1 (itree_distinct.2.1 x0 a f).symm
+    · obtain ⟨hae, hfk⟩ := (vis_inj a f e k).mp h1
+      refine ⟨k', ?_, fun s => ?_⟩
+      · rw [hae]
+        exact h2
+      · rcases hrec s with hr | ⟨r, hs1, hs2⟩
+        · have hr' : HolStrongBisimUpfromAbs (abs, abs') (f s) (k' s) := by
+            rw [hfk]
+            exact hr
+          exact Or.inl hr'
+        · have hfs : f s = abs r := by
+            rw [hfk]
+            exact hs1
+          have hk's : k' s = abs' r := hs2
+          left
+          rw [hfs, hk's]
+          exact hcyc r
+    · exact absurd h1 (itree_distinct.2.2 t0 a f).symm
+    · exact absurd h1 (itree_distinct.2.2 t0 a f).symm
+
+/-- Original `strong_bisim_upfrom_abs_strong`: for equal abstractions, the
+    strong bisimulation up to the abstraction is equality. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml"
+  "strong_bisim_upfrom_abs_strong" 1769]
+theorem holStrongBisim_strong {α β γ δ : Type}
+    (abs : α → HolItree β γ δ) (t t' : HolItree β γ δ) :
+    HolStrongBisimUpfromAbs (abs, abs) t t' ↔ t = t' := by
+  constructor
+  · intro h
+    exact holStrongBisim_eq_of_cyclic abs abs
+      (fun r => holStrongBisim_refl abs abs (abs r)) h
+  · intro h
+    rw [h]
+    exact holStrongBisim_refl abs abs t'
+
+/-- Original `cyclic_strong_bisim_upfrom_abs`: cyclic strong bisimulation up
+    to an abstraction pair is equality of the two abstractions. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml"
+  "cyclic_strong_bisim_upfrom_abs" 1790]
+theorem holStrongBisim_cyclic {α β γ δ : Type}
+    (abs abs' : α → HolItree β γ δ) :
+    (∀ r, HolStrongBisimUpfromAbs (abs, abs') (abs r) (abs' r)) ↔
+      abs = abs' := by
+  constructor
+  · intro hcyc
+    funext r
+    exact holStrongBisim_eq_of_cyclic abs abs' hcyc (hcyc r)
+  · intro h r
+    rw [h]
+    exact holStrongBisim_refl abs' abs' (abs' r)
+
+/-- Original `cyclic_strong_bisim_upfrom_abs_strong_upfrom`: cyclic strong
+    bisimulation plus a strong-bisimilarity witness gives equality. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml"
+  "cyclic_strong_bisim_upfrom_abs_strong_upfrom" 1845]
+theorem holStrongBisim_cyclic_strong {α β γ δ : Type}
+    (abs abs' : α → HolItree β γ δ) (t t' : HolItree β γ δ)
+    (h : (∀ r, HolStrongBisimUpfromAbs (abs, abs') (abs r) (abs' r)) ∧
+      HolStrongBisimUpfromAbs (abs, abs') t t') : t = t' := by
+  rcases h with ⟨hcyc, hst⟩
+  exact holStrongBisim_eq_of_cyclic abs abs' hcyc hst
+
 end Flapjack
