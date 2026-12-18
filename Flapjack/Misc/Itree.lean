@@ -1236,6 +1236,15 @@ theorem holIter_thm {α ε δ γ : Type} (body : δ → HolItree α ε (δ ⊕ �
     · subst heq
       exact ⟨f, rfl, fun s => Or.inr rfl⟩
 
+/-- The iteration equation with the named continuation `holIterK`. -/
+private theorem holIter_eq_bind {α ε δ γ : Type}
+    (body : δ → HolItree α ε (δ ⊕ γ)) (seed : δ) :
+    holIter body seed = holBind (body seed) (holIterK body) := by
+  have hk : (fun x => match x with
+        | .inl a => tau (holIter body a)
+        | .inr b => ret b) = holIterK body := rfl
+  rw [holIter_thm, hk]
+
 /-! ## `strip_tau` -/
 
 /-- HOL `strip_tau` (`itreeTauScript.sml:699-703`): the first non-silent
@@ -2874,5 +2883,18 @@ theorem holAfterTaus_wbisim_wbisim {α ε ρ : Type}
         (holWbisim_tau_left (holWbisim_sym _ _ ih))
   · intro h
     exact HolAfterTaus.rel h
+
+/-- Original `itree_iter_seed_wbisim`: equal answers at the two seeds give
+    weakly bisimilar iterations of the same body. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_iter_seed_wbisim" 1188]
+theorem holIter_seed_wbisim {α β γ δ ε ζ : Type}
+    (body : HolItree α β γ → HolItree δ ε (HolItree α β γ ⊕ ζ))
+    (seed seed' : HolItree α β γ)
+    (h : HolWbisim seed seed' ∧ HolWbisim (body seed) (body seed')) :
+    HolWbisim (holIter body seed) (holIter body seed') := by
+  rw [holIter_eq_bind body seed, holIter_eq_bind body seed']
+  exact holBind_resp_wbisim (body seed) (body seed')
+    (holIterK body) (holIterK body)
+    ⟨h.2, fun r => holWbisim_refl _⟩
 
 end Flapjack
