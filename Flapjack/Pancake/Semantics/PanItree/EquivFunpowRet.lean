@@ -1277,11 +1277,28 @@ private theorem mrecFunpowRetP_while {width : Nat} {σ β : Type} [NeZero width]
       w ≠ 0 → s.clock ≠ 0 →
       MrecFunpowRetP (width := width) (σ := σ) (HolFfiOutcome ⊕ List (BitVec 8))
         (body, PanSemStateFiniteExact.decClockHOLFinite s))
-    (ihLoop : ∀ (resBody : Option (PanSemResultExact width))
+    (ihWhileContinue : ∀ (v2 : ValueHOL width) (v11 : HolWordLab width)
+        (w : BitVec width)
+        (resBody : Option (PanSemResultExact width))
+        (tBody : PanSemStateFiniteExact width σ)
+        (v1 : PanSemResultExact width),
+      @evalHOLExact width σ ‹NeZero width› s.toExact
+          (fun address => Classical.propDecidable (s.memaddrs address)) guard = some v2 ∧
+        v2 = .val v11 ∧ v11 = .word w ∧ w ≠ 0 ∧ s.clock ≠ 0 ∧
+        (resBody, tBody) =
+          PanSemStateFiniteExact.evaluateHOLFiniteState s.decClockHOLFinite body ∧
+        resBody = some v1 ∧ v1 = .continue →
+      MrecFunpowRetP (width := width) (σ := σ) β (.while guard body, tBody))
+    (ihWhileNone : ∀ (v2 : ValueHOL width) (v11 : HolWordLab width)
+        (w : BitVec width)
+        (resBody : Option (PanSemResultExact width))
         (tBody : PanSemStateFiniteExact width σ),
-      evaluateHOLFiniteState (PanSemStateFiniteExact.decClockHOLFinite s) body =
-          (resBody, tBody) →
-      (resBody = none ∨ resBody = some .continue) →
+      @evalHOLExact width σ ‹NeZero width› s.toExact
+          (fun address => Classical.propDecidable (s.memaddrs address)) guard = some v2 ∧
+        v2 = .val v11 ∧ v11 = .word w ∧ w ≠ 0 ∧ s.clock ≠ 0 ∧
+        (resBody, tBody) =
+          PanSemStateFiniteExact.evaluateHOLFiniteState s.decClockHOLFinite body ∧
+        resBody = none →
       MrecFunpowRetP (width := width) (σ := σ) β (.while guard body, tBody)) :
     MrecFunpowRetP (width := width) (σ := σ) β (.while guard body, s) := by
   classical
@@ -1365,7 +1382,7 @@ private theorem mrecFunpowRetP_while {width : Nat} {σ β : Type} [NeZero width]
                     exact hdec
                   cases resBody with
                   | none =>
-                      simp only [] at hEval
+                      try simp only [] at hEval
                       have hmono1 : ffi.ioEvents <+: tBody.ffi.ioEvents :=
                         evaluateHOLFiniteState_ioEvents_mono body (extHOL s' (k - 1) ffi)
                           none tBody hbodyOut
@@ -1378,8 +1395,10 @@ private theorem mrecFunpowRetP_while {width : Nat} {σ β : Type} [NeZero width]
                       obtain ⟨n1, hn1⟩ := ihBody value hguardEx hne hclockN none tBody
                         s' (k - 1) ffi hbodyEval hsBodyExt hioBody
                         (fun fe h => by cases h) (fun h => by cases h)
-                      obtain ⟨n2, hn2⟩ := ihLoop none tBody hbodyEval (Or.inl rfl) res t
-                        (bstHOL tBody) tBody.clock tBody.ffi hEval rfl
+                      obtain ⟨n2, hn2⟩ := ihWhileNone (.val (.word value))
+                        (.word value) value none tBody
+                        ⟨hguardEx, rfl, rfl, hne, hclockN, hbodyEval.symm, rfl⟩
+                        res t (bstHOL tBody) tBody.clock tBody.ffi hEval rfl
                         (by rw [hIo, hioBody]) hFfi hTimeout
                       refine ⟨(n1 + 1) + (n2 + 1), ?_⟩
                       rw [holMrecWhileGen guard body s']
@@ -1395,7 +1414,7 @@ private theorem mrecFunpowRetP_while {width : Nat} {σ β : Type} [NeZero width]
                   | some resBody' =>
                       cases resBody' with
                       | «continue» =>
-                          simp only [] at hEval
+                          try simp only [] at hEval
                           have hmono1 : ffi.ioEvents <+: tBody.ffi.ioEvents :=
                             evaluateHOLFiniteState_ioEvents_mono body (extHOL s' (k - 1) ffi)
                               (some .continue) tBody hbodyOut
@@ -1409,8 +1428,11 @@ private theorem mrecFunpowRetP_while {width : Nat} {σ β : Type} [NeZero width]
                           obtain ⟨n1, hn1⟩ := ihBody value hguardEx hne hclockN (some .continue)
                             tBody s' (k - 1) ffi hbodyEval hsBodyExt hioBody
                             (fun fe h => by cases h) (fun h => by cases h)
-                          obtain ⟨n2, hn2⟩ := ihLoop (some .continue) tBody hbodyEval
-                            (Or.inr rfl) res t (bstHOL tBody) tBody.clock tBody.ffi hEval rfl
+                          obtain ⟨n2, hn2⟩ := ihWhileContinue
+                            (.val (.word value)) (.word value) value
+                            (some .continue) tBody .continue
+                            ⟨hguardEx, rfl, rfl, hne, hclockN, hbodyEval.symm, rfl, rfl⟩
+                            res t (bstHOL tBody) tBody.clock tBody.ffi hEval rfl
                             (by rw [hIo, hioBody]) hFfi hTimeout
                           refine ⟨(n1 + 1) + (n2 + 1), ?_⟩
                           rw [holMrecWhileGen guard body s']
@@ -1424,7 +1446,7 @@ private theorem mrecFunpowRetP_while {width : Nat} {σ β : Type} [NeZero width]
                           rw [holTauIterateSucc]
                           rw [holTauIterateAdd]
                       | «break» =>
-                          simp only [] at hEval
+                          try simp only [] at hEval
                           have hres := (Prod.mk.inj hEval).1
                           have ht := (Prod.mk.inj hEval).2
                           subst hres
@@ -1444,7 +1466,7 @@ private theorem mrecFunpowRetP_while {width : Nat} {σ β : Type} [NeZero width]
                           dsimp only
                           rw [holTauIterateSucc]
                       | error =>
-                          simp only [] at hEval
+                          try simp only [] at hEval
                           have hres := (Prod.mk.inj hEval).1
                           have ht := (Prod.mk.inj hEval).2
                           subst hres
@@ -1463,11 +1485,11 @@ private theorem mrecFunpowRetP_while {width : Nat} {σ β : Type} [NeZero width]
                           dsimp only
                           rw [holTauIterateSucc]
                       | timeOut =>
-                          simp only [] at hEval
+                          try simp only [] at hEval
                           have hres := (Prod.mk.inj hEval).1
                           exact absurd hres.symm hTimeout
                       | returned retv =>
-                          simp only [] at hEval
+                          try simp only [] at hEval
                           have hres := (Prod.mk.inj hEval).1
                           have ht := (Prod.mk.inj hEval).2
                           subst hres
@@ -1486,7 +1508,7 @@ private theorem mrecFunpowRetP_while {width : Nat} {σ β : Type} [NeZero width]
                           dsimp only
                           rw [holTauIterateSucc]
                       | exception eid exn =>
-                          simp only [] at hEval
+                          try simp only [] at hEval
                           have hres := (Prod.mk.inj hEval).1
                           have ht := (Prod.mk.inj hEval).2
                           subst hres
@@ -1505,7 +1527,7 @@ private theorem mrecFunpowRetP_while {width : Nat} {σ β : Type} [NeZero width]
                           dsimp only
                           rw [holTauIterateSucc]
                       | finalFfi fe =>
-                          simp only [] at hEval
+                          try simp only [] at hEval
                           have hres := (Prod.mk.inj hEval).1
                           exact absurd hres.symm (hFfi fe)
       | rStruct fields =>
@@ -2676,5 +2698,1172 @@ private theorem bstHOL_setLocals {width : Nat} {σ : Type} [NeZero width]
 private theorem bstHOL_emptyLocals {width : Nat} {σ : Type} [NeZero width]
     (state : PanSemStateFiniteExact width σ) :
     bstHOL (emptyLocalsHOLFinite state) = emptyLocalsBState (bstHOL state) := rfl
+
+private theorem bstHOL_setVar {width : Nat} {σ : Type} [NeZero width]
+    (state : PanSemStateFiniteExact width σ) (name : MlS) (value : ValueHOL width) :
+    bstHOL (setVarHOLFinite name value state) =
+      setVarBState name value (bstHOL state) := rfl
+
+private theorem bstHOL_setGlobal {width : Nat} {σ : Type} [NeZero width]
+    (state : PanSemStateFiniteExact width σ) (name : MlS) (value : ValueHOL width) :
+    bstHOL (setGlobalHOLFinite name value state) =
+      setGlobalBState name value (bstHOL state) := rfl
+
+private theorem bstHOL_setKvar {width : Nat} {σ : Type} [NeZero width]
+    (state : PanSemStateFiniteExact width σ) (kind : VarKind) (name : MlS)
+    (value : ValueHOL width) :
+    bstHOL (setKvarHOLFinite kind name value state) =
+      setKvarBState kind name value (bstHOL state) := by
+  cases kind <;> rfl
+
+/-- The `DecCall` arm of `evaluate_mrec_FUNPOW_Ret_io_events`
+    (`pan_itreeEquivProofScript.sml:1698`).  The callee and continuation both
+    run at the handler's answer type (`HolFfiOutcome ⊕ List (BitVec 8)`), so the
+    two induction hypotheses of `evaluateIndHOL`'s `DecCall` conjunct are at
+    that answer type; the outer program itself is at the caller's answer type. -/
+private theorem mrecFunpowRetP_decCall {width : Nat} {σ : Type} [NeZero width]
+    (rt : MlS) (shape : ShapeHOL) (functionName : MlS)
+    (arguments : List (ExpHOL width)) (continuation : ProgHOL width)
+    (s : PanSemStateFiniteExact width σ)
+    (ihReturned : ∀ (args : List (ValueHOL width))
+        (v2 : ProgHOL width × HolFiniteMapExact MlS (ValueHOL width) × ShapeHOL)
+        (prog : ProgHOL width) (v7 : HolFiniteMapExact MlS (ValueHOL width) × ShapeHOL)
+        (newlocals : HolFiniteMapExact MlS (ValueHOL width)) (return_sh : ShapeHOL)
+        (eval_prog : Option (PanSemResultExact width) × PanSemStateFiniteExact width σ)
+        (v : Option (PanSemResultExact width)) (st : PanSemStateFiniteExact width σ)
+        (v3 : PanSemResultExact width) (retv : ValueHOL width),
+      s.evalListHOLFinite
+          (h := fun address => Classical.propDecidable (s.memaddrs address))
+          arguments = some args ∧
+        PanSemStateFiniteExact.lookupCodeHOLFinite s.code.lookup functionName args = some v2 ∧
+        v2 = (prog, v7) ∧ v7 = (newlocals, return_sh) ∧ s.clock ≠ 0 ∧
+        eval_prog = evaluateHOLFiniteState
+          { s.decClockHOLFinite with locals := newlocals } prog ∧
+        eval_prog = (v, st) ∧ v = some v3 ∧ v3 = .returned retv ∧
+        shapeOfHOLExact retv = shape ∧ shapeOfHOLExact retv = return_sh →
+      MrecFunpowRetP (width := width) (σ := σ)
+        (HolFfiOutcome ⊕ List (BitVec 8))
+        (continuation, setVarHOLFinite rt retv { st with locals := s.locals }))
+    (ihOther : ∀ (args : List (ValueHOL width))
+        (v2 : ProgHOL width × HolFiniteMapExact MlS (ValueHOL width) × ShapeHOL)
+        (prog : ProgHOL width) (v7 : HolFiniteMapExact MlS (ValueHOL width) × ShapeHOL)
+        (newlocals : HolFiniteMapExact MlS (ValueHOL width)) (return_sh : ShapeHOL),
+      s.evalListHOLFinite
+          (h := fun address => Classical.propDecidable (s.memaddrs address))
+          arguments = some args ∧
+        PanSemStateFiniteExact.lookupCodeHOLFinite s.code.lookup functionName args =
+          some v2 ∧
+        v2 = (prog, v7) ∧ v7 = (newlocals, return_sh) ∧ s.clock ≠ 0 →
+      MrecFunpowRetP (width := width) (σ := σ) (HolFfiOutcome ⊕ List (BitVec 8))
+        (prog, { s.decClockHOLFinite with locals := newlocals })) :
+    MrecFunpowRetP (width := width) (σ := σ) (HolFfiOutcome ⊕ List (BitVec 8))
+      (.decCall rt shape functionName arguments continuation, s) := by
+  classical
+  unfold MrecFunpowRetP
+  intro res t s' k ffi hEval hExt hIo hFfi hTimeout
+  have hsExt : s = extHOL s' k ffi := hExt
+  have hmonoWhole : ffi.ioEvents <+: t.ffi.ioEvents := by
+    have h := evaluateHOLFiniteState_ioEvents_mono
+      (.decCall rt shape functionName arguments continuation) s res t hEval
+    rwa [hsExt] at h
+  rw [hsExt] at hEval
+  rw [PanSemStateFiniteExact.evaluateHOLFiniteState_decCall_fixClockRewrite] at hEval
+  dsimp only at hEval
+  rw [evalListExtBState s' k ffi arguments] at hEval
+  cases hargs : List.mapM (fun e => @evalBStateHOLFinite width ‹NeZero width› s'
+      (fun a => Classical.propDecidable (s'.memaddrs a)) e) arguments with
+  | none =>
+      simp only [hargs] at hEval
+      have hres := (Prod.mk.inj hEval).1
+      have ht := (Prod.mk.inj hEval).2
+      refine ⟨0, ?_⟩
+      rw [Function.iterate_zero_apply]
+      rw [holMrecDecCallGen rt shape functionName arguments continuation s']
+      simp only [hargs]
+      rw [← hres, ← ht]
+      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+  | some args =>
+      simp only [hargs] at hEval
+      rw [show (extHOL s' k ffi).code = s'.code from rfl] at hEval
+      have hargsS : s.evalListHOLFinite
+          (h := fun address => Classical.propDecidable (s.memaddrs address))
+          arguments = some args := by
+        rw [hsExt, evalListExtBState s' k ffi arguments]
+        exact hargs
+      cases hlook : PanSemStateFiniteExact.lookupCodeHOLFinite s'.code.lookup
+          functionName args with
+      | none =>
+          simp only [hlook] at hEval
+          have hres := (Prod.mk.inj hEval).1
+          have ht := (Prod.mk.inj hEval).2
+          refine ⟨0, ?_⟩
+          rw [Function.iterate_zero_apply]
+          rw [holMrecDecCallGen rt shape functionName arguments continuation s']
+          simp only [hargs, lookupCodeCanonicalHOL, hlook]
+          rw [← hres, ← ht]
+          rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+      | some entry =>
+          obtain ⟨calleeProgram, newLocals, returnShape⟩ := entry
+          simp only [hlook] at hEval
+          have hcodeS : PanSemStateFiniteExact.lookupCodeHOLFinite s.code.lookup
+              functionName args =
+              some (calleeProgram, newLocals, returnShape) := by
+            rw [hsExt, show (extHOL s' k ffi).code = s'.code from rfl]
+            exact hlook
+          by_cases hk : k = 0
+          · rw [show (extHOL s' k ffi).clock = k from rfl, if_pos hk] at hEval
+            have hresT : res = some .timeOut := (Prod.mk.inj hEval).1.symm
+            exact absurd hresT hTimeout
+          · rw [show (extHOL s' k ffi).clock = k from rfl, if_neg hk] at hEval
+            obtain ⟨resBody, tBody, hbodyOut⟩ :
+                ∃ (resBody : Option (PanSemResultExact width))
+                  (tBody : PanSemStateFiniteExact width σ),
+                  evaluateHOLFiniteState
+                    ((extHOL s' k ffi).callEntryStateHOLFinite newLocals)
+                    calleeProgram = (resBody, tBody) := ⟨_, _, Prod.mk.eta.symm⟩
+            rw [hbodyOut] at hEval
+            dsimp only at hEval
+            have hclockS : s.clock ≠ 0 := by
+              rw [show s.clock = k by rw [hsExt]; rfl]
+              exact hk
+            have hrunCallee : ∀ (resBody : Option (PanSemResultExact width))
+                (tBody : PanSemStateFiniteExact width σ),
+                evaluateHOLFiniteState
+                    ((extHOL s' k ffi).callEntryStateHOLFinite newLocals)
+                    calleeProgram = (resBody, tBody) →
+                tBody.ffi.ioEvents = ffi.ioEvents →
+                (∀ fe : HolFinalEvent, resBody ≠ some (.finalFfi fe)) →
+                resBody ≠ some .timeOut →
+                ∃ n, hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                  calleeProgram { s' with locals := newLocals } =
+                  (tau^[n]) (ret (.inr (resBody, bstHOL tBody))) := by
+              intro resBody tBody hbody hio hffi hto
+              have hbodyS : evaluateHOLFiniteState
+                  { s.decClockHOLFinite with locals := newLocals } calleeProgram =
+                    (resBody, tBody) := by
+                rw [hsExt]
+                exact hbody
+              have hP := ihOther args (calleeProgram, newLocals, returnShape)
+                calleeProgram (newLocals, returnShape) newLocals returnShape
+                ⟨hargsS, hcodeS, rfl, rfl, hclockS⟩
+              exact hP resBody tBody { s' with locals := newLocals } (k - 1) ffi
+                hbodyS (decCallEntry_eq_extHOL s s' k ffi newLocals hsExt)
+                hio hffi hto
+            cases resBody with
+            | none =>
+                try simp only [] at hEval
+                have hres : res = some .error := (Prod.mk.inj hEval).1.symm
+                have ht : t = tBody := (Prod.mk.inj hEval).2.symm
+                have hioBody : tBody.ffi.ioEvents = ffi.ioEvents := by
+                  simpa [ht] using hIo
+                obtain ⟨n1, hn1⟩ := hrunCallee none tBody hbodyOut hioBody
+                  (fun fe h => by cases h) (fun h => by cases h)
+                refine ⟨n1 + 1, ?_⟩
+                rw [holMrecDecCallGen rt shape functionName arguments continuation s']
+                simp only [hargs, lookupCodeCanonicalHOL, hlook]
+                rw [hn1, holBind_funpow, holBind_ret]
+                try dsimp only
+                rw [holMrecHandleDecCallRetLemma rt shape continuation returnShape s'
+                  (.inr (none, bstHOL tBody))]
+                simp only []
+                rw [holTauIterateSucc, ← hres, ← ht]
+            | some r =>
+                cases r with
+                | «break» =>
+                    try simp only [] at hEval
+                    have hres : res = some .error := (Prod.mk.inj hEval).1.symm
+                    have ht : t = tBody := (Prod.mk.inj hEval).2.symm
+                    have hioBody : tBody.ffi.ioEvents = ffi.ioEvents := by
+                      simpa [ht] using hIo
+                    obtain ⟨n1, hn1⟩ := hrunCallee (some .break) tBody hbodyOut hioBody
+                      (fun fe h => by cases h) (fun h => by cases h)
+                    refine ⟨n1 + 1, ?_⟩
+                    rw [holMrecDecCallGen rt shape functionName arguments continuation s']
+                    simp only [hargs, lookupCodeCanonicalHOL, hlook]
+                    rw [hn1, holBind_funpow, holBind_ret]
+                    try dsimp only
+                    rw [holMrecHandleDecCallRetLemma rt shape continuation returnShape s'
+                      (.inr (some .break, bstHOL tBody))]
+                    try dsimp only
+                    rw [holTauIterateSucc, ← hres, ← ht]
+                | «continue» =>
+                    try simp only [] at hEval
+                    have hres : res = some .error := (Prod.mk.inj hEval).1.symm
+                    have ht : t = tBody := (Prod.mk.inj hEval).2.symm
+                    have hioBody : tBody.ffi.ioEvents = ffi.ioEvents := by
+                      simpa [ht] using hIo
+                    obtain ⟨n1, hn1⟩ := hrunCallee (some .continue) tBody hbodyOut hioBody
+                      (fun fe h => by cases h) (fun h => by cases h)
+                    refine ⟨n1 + 1, ?_⟩
+                    rw [holMrecDecCallGen rt shape functionName arguments continuation s']
+                    simp only [hargs, lookupCodeCanonicalHOL, hlook]
+                    rw [hn1, holBind_funpow, holBind_ret]
+                    try dsimp only
+                    rw [holMrecHandleDecCallRetLemma rt shape continuation returnShape s'
+                      (.inr (some .continue, bstHOL tBody))]
+                    try dsimp only
+                    rw [holTauIterateSucc, ← hres, ← ht]
+                | error =>
+                    try simp only [] at hEval
+                    have hres : res = some .error := (Prod.mk.inj hEval).1.symm
+                    have ht : t = emptyLocalsHOLFinite tBody :=
+                      (Prod.mk.inj hEval).2.symm
+                    have hioBody : tBody.ffi.ioEvents = ffi.ioEvents := by
+                      have hEq : t = emptyLocalsHOLFinite tBody := ht
+                      rw [hEq] at hIo
+                      exact hIo
+                    obtain ⟨n1, hn1⟩ := hrunCallee (some .error) tBody hbodyOut hioBody
+                      (fun fe h => by cases h) (fun h => by cases h)
+                    refine ⟨n1 + 1, ?_⟩
+                    rw [holMrecDecCallGen rt shape functionName arguments continuation s']
+                    simp only [hargs, lookupCodeCanonicalHOL, hlook]
+                    rw [hn1, holBind_funpow, holBind_ret]
+                    try dsimp only
+                    rw [holMrecHandleDecCallRetLemma rt shape continuation returnShape s'
+                      (.inr (some .error, bstHOL tBody))]
+                    try dsimp only
+                    rw [holTauIterateSucc, ← hres, ht]
+                    rw [bstHOL_emptyLocals]
+                | timeOut =>
+                    try simp only [] at hEval
+                    have hres : res = some .timeOut := (Prod.mk.inj hEval).1.symm
+                    exact absurd hres hTimeout
+                | finalFfi fe =>
+                    try simp only [] at hEval
+                    have hres : res = some (.finalFfi fe) := (Prod.mk.inj hEval).1.symm
+                    exact absurd hres (hFfi fe)
+                | exception eid exn =>
+                    try simp only [] at hEval
+                    have hres : res = some (.exception eid exn) :=
+                      (Prod.mk.inj hEval).1.symm
+                    have ht : t = emptyLocalsHOLFinite tBody :=
+                      (Prod.mk.inj hEval).2.symm
+                    have hioBody : tBody.ffi.ioEvents = ffi.ioEvents := by
+                      have hEq : t = emptyLocalsHOLFinite tBody := ht
+                      rw [hEq] at hIo
+                      exact hIo
+                    obtain ⟨n1, hn1⟩ := hrunCallee
+                      (some (.exception eid exn)) tBody hbodyOut hioBody
+                      (fun fe h => by cases h) (fun h => by cases h)
+                    refine ⟨n1 + 1, ?_⟩
+                    rw [holMrecDecCallGen rt shape functionName arguments continuation s']
+                    simp only [hargs, lookupCodeCanonicalHOL, hlook]
+                    rw [hn1, holBind_funpow, holBind_ret]
+                    try dsimp only
+                    rw [holMrecHandleDecCallRetLemma rt shape continuation returnShape s'
+                      (.inr (some (.exception eid exn), bstHOL tBody))]
+                    try dsimp only
+                    rw [holTauIterateSucc, ← hres, ht]
+                    rw [bstHOL_emptyLocals]
+                | returned retv =>
+                    try simp only [] at hEval
+                    by_cases hshape : shapeEqHOL (shapeOfHOLExact retv) shape = true ∧
+                        shapeEqHOL (shapeOfHOLExact retv) returnShape = true
+                    · have hshape1 : shapeEqHOL (shapeOfHOLExact retv) shape = true :=
+                        hshape.1
+                      have hshape2 : shapeEqHOL (shapeOfHOLExact retv) returnShape = true :=
+                        hshape.2
+                      simp only [hshape1, hshape2, Bool.true_and, ite_true] at hEval
+                      obtain ⟨resCont, tCont, hcontOut⟩ :
+                          ∃ (resCont : Option (PanSemResultExact width))
+                            (tCont : PanSemStateFiniteExact width σ),
+                            evaluateHOLFiniteState
+                              (setVarHOLFinite rt retv
+                                { tBody with locals := (extHOL s' k ffi).locals })
+                              continuation = (resCont, tCont) := ⟨_, _, Prod.mk.eta.symm⟩
+                      rw [hcontOut] at hEval
+                      try simp only [] at hEval
+                      have hres : res = resCont := (Prod.mk.inj hEval).1.symm
+                      let hmap : HolFiniteMapExact MlS (ValueHOL width) :=
+                        HolFiniteMapExact.resVarEq tCont.locals
+                          (rt, (extHOL s' k ffi).locals.lookup rt)
+                      have ht : t = { tCont with locals := hmap } :=
+                        (Prod.mk.inj hEval).2.symm
+                      have hlocals : (extHOL s' k ffi).locals = s.locals := by
+                        rw [hsExt]
+                      rw [hlocals] at hcontOut
+                      have hmonoBody : ffi.ioEvents <+: tBody.ffi.ioEvents := by
+                        have h := evaluateHOLFiniteState_ioEvents_mono calleeProgram
+                          ((extHOL s' k ffi).callEntryStateHOLFinite newLocals)
+                          (some (.returned retv)) tBody hbodyOut
+                        simpa [callEntryStateHOLFinite,
+                          show (extHOL s' k ffi).ffi = ffi from rfl] using h
+                      have hmonoCont : tBody.ffi.ioEvents <+: tCont.ffi.ioEvents := by
+                        have h := evaluateHOLFiniteState_ioEvents_mono continuation
+                          (setVarHOLFinite rt retv { tBody with locals := s.locals })
+                          resCont tCont hcontOut
+                        simpa [show (setVarHOLFinite rt retv
+                          { tBody with locals := s.locals }).ffi = tBody.ffi from rfl] using h
+                      have htIo : t.ffi.ioEvents = tCont.ffi.ioEvents := by
+                        simp [ht]
+                      have hioContFfi : tCont.ffi.ioEvents = ffi.ioEvents := by
+                        rw [← htIo]
+                        exact hIo
+                      have hioBody : tBody.ffi.ioEvents = ffi.ioEvents := by
+                        have hbound : tBody.ffi.ioEvents <+: ffi.ioEvents := by
+                          have hc := hmonoCont
+                          rw [hioContFfi] at hc
+                          exact hc
+                        exact (hmonoBody.eq_of_length
+                          (Nat.le_antisymm hmonoBody.length_le hbound.length_le)).symm
+                      have hioContBody : tCont.ffi.ioEvents = tBody.ffi.ioEvents := by
+                        rw [hioContFfi, ← hioBody]
+                      have hbodyEval : evaluateHOLFiniteState
+                          { s.decClockHOLFinite with locals := newLocals } calleeProgram =
+                          (some (.returned retv), tBody) := by
+                        rw [hsExt]
+                        exact hbodyOut
+                      obtain ⟨n1, hn1⟩ := hrunCallee (some (.returned retv)) tBody hbodyOut hioBody
+                        (fun fe h => by cases h) (fun h => by cases h)
+                      have hshapeVal : shapeOfHOLExact retv = shape :=
+                        (shapeEqHOL_eq_true _ _).mp hshape1
+                      have hshapeRet : shapeOfHOLExact retv = returnShape :=
+                        (shapeEqHOL_eq_true _ _).mp hshape2
+                      have hsContExt : setVarHOLFinite rt retv
+                          { tBody with locals := s.locals } =
+                          extHOL (setVarBState rt retv
+                            { bstHOL tBody with locals := s'.locals })
+                            tBody.clock tBody.ffi := by
+                        rw [hsExt]
+                        rfl
+                      have hcontEval : evaluateHOLFiniteState
+                          (setVarHOLFinite rt retv { tBody with locals := s.locals })
+                          continuation = (resCont, tCont) := hcontOut
+                      have hP := ihReturned args (calleeProgram, newLocals, returnShape)
+                        calleeProgram (newLocals, returnShape) newLocals returnShape
+                        (some (.returned retv), tBody) (some (.returned retv)) tBody
+                        (.returned retv) retv
+                        ⟨hargsS, hcodeS, rfl, rfl, hclockS, hbodyEval.symm, rfl, rfl, rfl,
+                          hshapeVal, hshapeRet⟩
+                      obtain ⟨n2, hn2⟩ :=
+                        hP resCont tCont
+                          (setVarBState rt retv { bstHOL tBody with locals := s'.locals })
+                          tBody.clock tBody.ffi hcontEval hsContExt hioContBody
+                          (fun fe hfe => hFfi fe (by rw [hres]; exact hfe))
+                          (fun hto => hTimeout (by rw [hres]; exact hto))
+                      refine ⟨(n1 + 1) + (n2 + 1), ?_⟩
+                      rw [holMrecDecCallGen rt shape functionName arguments continuation s']
+                      simp only [hargs, lookupCodeCanonicalHOL, hlook]
+                      rw [hn1, holBind_funpow, holBind_ret]
+                      try dsimp only
+                      rw [holMrecHandleDecCallRetLemma rt shape continuation returnShape s'
+                        (.inr (some (.returned retv), bstHOL tBody))]
+                      simp only [hshape1, hshape2, and_true, ite_true]
+                      rw [holTauIterateSucc]
+                      rw [hn2, holBind_funpow, holBind_ret]
+                      try dsimp only
+                      rw [holMrec_simps_ret]
+                      try dsimp only
+                      rw [holTauIterateSucc]
+                      rw [holTauIterateAdd]
+                      rw [← hres, ht]
+                      simp only [bstHOL_setLocals]
+                      rfl
+                    · have hshapeFalse : ¬ (shapeEqHOL (shapeOfHOLExact retv) shape = true ∧
+                        shapeEqHOL (shapeOfHOLExact retv) returnShape = true) := hshape
+                      have hnotAnd : ¬ (shapeEqHOL (shapeOfHOLExact retv) shape = true ∧
+                          shapeEqHOL (shapeOfHOLExact retv) returnShape = true) :=
+                        hshapeFalse
+                      have hboolFalse : ¬ ((shapeEqHOL (shapeOfHOLExact retv) shape &&
+                          shapeEqHOL (shapeOfHOLExact retv) returnShape) = true) := by
+                        intro h
+                        exact hnotAnd (Bool.and_eq_true .. |>.mp h)
+                      have hcondFalse : ¬ (shapeEqHOL (shapeOfHOLExact retv) shape ∧
+                          shapeEqHOL (shapeOfHOLExact retv) returnShape) := by
+                        intro h
+                        exact hnotAnd ⟨h.1, h.2⟩
+                      simp only [hboolFalse] at hEval
+                      try simp only [] at hEval
+                      have hres : res = some .error := (Prod.mk.inj hEval).1.symm
+                      have ht : t = tBody := (Prod.mk.inj hEval).2.symm
+                      have hioBody : tBody.ffi.ioEvents = ffi.ioEvents := by
+                        simpa [ht] using hIo
+                      obtain ⟨n1, hn1⟩ := hrunCallee (some (.returned retv)) tBody hbodyOut hioBody
+                        (fun fe h => by cases h) (fun h => by cases h)
+                      refine ⟨n1 + 1, ?_⟩
+                      rw [holMrecDecCallGen rt shape functionName arguments continuation s']
+                      simp only [hargs, lookupCodeCanonicalHOL, hlook]
+                      rw [hn1, holBind_funpow, holBind_ret]
+                      try dsimp only
+                      rw [holMrecHandleDecCallRetLemma rt shape continuation returnShape s'
+                        (.inr (some (.returned retv), bstHOL tBody))]
+                      simp only [hcondFalse, ite_false, holMrec_simps_ret]
+                      rw [holTauIterateSucc, ← hres, ← ht]
+
+/-- The `Call` arm of `evaluate_mrec_FUNPOW_Ret_io_events`
+    (`pan_itreeEquivProofScript.sml:1698`).  The callee and the exception handler
+    both run at the handler's answer type (`HolFfiOutcome ⊕ List (BitVec 8)`),
+    so the two induction hypotheses of `evaluateIndHOL`'s `Call` conjunct are
+    at that answer type. -/
+private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
+    (callType : Option (Option (VarKind × MlS) × Option (MlS × MlS × ProgHOL width)))
+    (functionName : MlS) (arguments : List (ExpHOL width))
+    (s : PanSemStateFiniteExact width σ)
+    (ihException : ∀ (args : List (ValueHOL width))
+        (v7 : ProgHOL width × HolFiniteMapExact MlS (ValueHOL width) × ShapeHOL)
+        (prog : ProgHOL width) (v12 : HolFiniteMapExact MlS (ValueHOL width) × ShapeHOL)
+        (newlocals : HolFiniteMapExact MlS (ValueHOL width)) (return_sh : ShapeHOL)
+        (eval_prog : Option (PanSemResultExact width) × PanSemStateFiniteExact width σ)
+        (v4 : Option (PanSemResultExact width)) (st : PanSemStateFiniteExact width σ)
+        (v8 : PanSemResultExact width) (eid : MlS) (exn : ValueHOL width)
+        (v : Option (VarKind × MlS) × Option (MlS × MlS × ProgHOL width))
+        (v1 : Option (VarKind × MlS)) (v2 : Option (MlS × MlS × ProgHOL width))
+        (v3 : MlS × MlS × ProgHOL width) (eid' : MlS) (v5 : MlS × ProgHOL width)
+        (evar : MlS) (p : ProgHOL width) (sh : ShapeHOL),
+      s.evalListHOLFinite
+          (h := fun address => Classical.propDecidable (s.memaddrs address))
+          arguments = some args ∧
+        PanSemStateFiniteExact.lookupCodeHOLFinite s.code.lookup functionName args = some v7 ∧
+        v7 = (prog, v12) ∧ v12 = (newlocals, return_sh) ∧ s.clock ≠ 0 ∧
+        eval_prog = evaluateHOLFiniteState
+          { s.decClockHOLFinite with locals := newlocals } prog ∧
+        eval_prog = (v4, st) ∧ v4 = some v8 ∧ v8 = .exception eid exn ∧
+        callType = some v ∧ v = (v1, v2) ∧ v2 = some v3 ∧ v3 = (eid', v5) ∧
+        v5 = (evar, p) ∧ eid = eid' ∧ s.eshapes.lookup eid = some sh ∧
+        shapeOfHOLExact exn = sh ∧
+        isValidValueHOLExact s.toExact .local evar exn = true →
+      MrecFunpowRetP (width := width) (σ := σ)
+        (HolFfiOutcome ⊕ List (BitVec 8))
+        (p, PanSemStateFiniteExact.setVarHOLFinite evar exn { st with locals := s.locals }))
+    (ihBody : ∀ (args : List (ValueHOL width))
+        (v7 : ProgHOL width × HolFiniteMapExact MlS (ValueHOL width) × ShapeHOL)
+        (prog : ProgHOL width) (v12 : HolFiniteMapExact MlS (ValueHOL width) × ShapeHOL)
+        (newlocals : HolFiniteMapExact MlS (ValueHOL width)) (return_sh : ShapeHOL),
+      s.evalListHOLFinite
+          (h := fun address => Classical.propDecidable (s.memaddrs address))
+          arguments = some args ∧
+        PanSemStateFiniteExact.lookupCodeHOLFinite s.code.lookup functionName args = some v7 ∧
+        v7 = (prog, v12) ∧ v12 = (newlocals, return_sh) ∧ s.clock ≠ 0 →
+      MrecFunpowRetP (width := width) (σ := σ) (HolFfiOutcome ⊕ List (BitVec 8))
+        (prog, { s.decClockHOLFinite with locals := newlocals })) :
+    MrecFunpowRetP (width := width) (σ := σ) (HolFfiOutcome ⊕ List (BitVec 8))
+      (.call callType functionName arguments, s) := by
+  classical
+  unfold MrecFunpowRetP
+  intro res t s' k ffi hEval hExt hIo hFfi hTimeout
+  have hsExt : s = extHOL s' k ffi := hExt
+  have hmonoWhole : ffi.ioEvents <+: t.ffi.ioEvents := by
+    have h := evaluateHOLFiniteState_ioEvents_mono
+      (.call callType functionName arguments) s res t hEval
+    rwa [hsExt] at h
+  rw [hsExt] at hEval
+  rw [evaluateHOLFiniteState_call] at hEval
+  rw [evalListExtBState s' k ffi arguments] at hEval
+  cases hargs : List.mapM (fun e => @evalBStateHOLFinite width ‹NeZero width› s'
+      (fun a => Classical.propDecidable (s'.memaddrs a)) e) arguments with
+  | none =>
+      have hres := (by
+        rw [hargs] at hEval
+        exact (Prod.mk.inj hEval).1)
+      have ht := (by
+        rw [hargs] at hEval
+        exact (Prod.mk.inj hEval).2)
+      refine ⟨0, ?_⟩
+      rw [Function.iterate_zero_apply]
+      rw [holMrecCallGen callType functionName arguments s']
+      simp only [hargs]
+      rw [← hres, ← ht]
+      rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+  | some args =>
+      simp only [hargs] at hEval
+      rw [show (extHOL s' k ffi).code = s'.code from rfl] at hEval
+      have hargsS : s.evalListHOLFinite
+          (h := fun address => Classical.propDecidable (s.memaddrs address))
+          arguments = some args := by
+        rw [hsExt, evalListExtBState s' k ffi arguments]
+        exact hargs
+      cases hlook : PanSemStateFiniteExact.lookupCodeHOLFinite s'.code.lookup
+          functionName args with
+      | none =>
+          have hres := (by
+            rw [hlook] at hEval
+            exact (Prod.mk.inj hEval).1)
+          have ht := (by
+            rw [hlook] at hEval
+            exact (Prod.mk.inj hEval).2)
+          refine ⟨0, ?_⟩
+          rw [Function.iterate_zero_apply]
+          rw [holMrecCallGen callType functionName arguments s']
+          simp only [hargs, lookupCodeCanonicalHOL, hlook]
+          rw [← hres, ← ht]
+          rw [(holBstExtId s' k ffi s'.locals s'.memory k ffi).1]
+      | some entry =>
+          obtain ⟨calleeProgram, newLocals, returnShape⟩ := entry
+          simp only [hlook] at hEval
+          have hcodeS : lookupCodeHOLFinite s.code.lookup functionName args =
+              some (calleeProgram, newLocals, returnShape) := by
+            rw [hsExt, show (extHOL s' k ffi).code = s'.code from rfl]
+            exact hlook
+          by_cases hk : k = 0
+          · rw [show (extHOL s' k ffi).clock = k from rfl] at hEval
+            rw [if_pos hk] at hEval
+            have hresT : res = some .timeOut := (Prod.mk.inj hEval).1.symm
+            exact absurd hresT hTimeout
+          · rw [show (extHOL s' k ffi).clock = k from rfl, if_neg hk] at hEval
+            obtain ⟨resBody, postState, hbodyOut⟩ :
+                ∃ (resBody : Option (PanSemResultExact width))
+                  (postState : PanSemStateFiniteExact width σ),
+                  evaluateHOLFiniteState
+                    ((extHOL s' k ffi).callEntryStateHOLFinite newLocals)
+                    calleeProgram = (resBody, postState) := ⟨_, _, Prod.mk.eta.symm⟩
+            rw [hbodyOut] at hEval
+            try dsimp only at hEval
+            have hclockS : s.clock ≠ 0 := by
+              rw [show s.clock = k from by rw [hsExt]; rfl]
+              exact hk
+            have hrunBody : ∀ (resBody : Option (PanSemResultExact width))
+                (postState : PanSemStateFiniteExact width σ),
+                evaluateHOLFiniteState
+                    ((extHOL s' k ffi).callEntryStateHOLFinite newLocals)
+                    calleeProgram = (resBody, postState) →
+                postState.ffi.ioEvents = ffi.ioEvents →
+                (∀ fe : HolFinalEvent, resBody ≠ some (.finalFfi fe)) →
+                resBody ≠ some .timeOut →
+                ∃ n, hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+                  calleeProgram { s' with locals := newLocals } =
+                  (tau^[n]) (ret (.inr (resBody, bstHOL postState))) := by
+              intro resBody postState hbody hio hffi hto
+              have hbodyS : evaluateHOLFiniteState
+                  { s.decClockHOLFinite with locals := newLocals } calleeProgram =
+                    (resBody, postState) := by
+                rw [hsExt]
+                exact hbody
+              have hP := ihBody args (calleeProgram, newLocals, returnShape)
+                calleeProgram (newLocals, returnShape) newLocals returnShape
+                ⟨hargsS, hcodeS, rfl, rfl, hclockS⟩
+              exact hP resBody postState { s' with locals := newLocals } (k - 1) ffi
+                hbodyS (decCallEntry_eq_extHOL s s' k ffi newLocals hsExt)
+                hio hffi hto
+            cases resBody with
+            | none =>
+                try simp only [] at hEval
+                have hres : res = some .error := (Prod.mk.inj hEval).1.symm
+                have ht : t = postState := (Prod.mk.inj hEval).2.symm
+                have hioBody : postState.ffi.ioEvents = ffi.ioEvents := by
+                  simpa [ht] using hIo
+                obtain ⟨n1, hn1⟩ := hrunBody none postState hbodyOut hioBody
+                  (fun fe h => by cases h) (fun h => by cases h)
+                refine ⟨n1 + 1, ?_⟩
+                rw [holMrecCallGen callType functionName arguments s']
+                simp only [hargs, lookupCodeCanonicalHOL, hlook]
+                rw [hn1, holBind_funpow, holBind_ret]
+                try dsimp only
+                rw [holMrecHandleCallRetLemma callType returnShape s'
+                  (.inr (none, bstHOL postState))]
+                try dsimp only
+                rw [holTauIterateSucc, ← hres, ← ht]
+            | some r =>
+                cases r with
+                | «break» =>
+                    try simp only [] at hEval
+                    have hres : res = some .error := (Prod.mk.inj hEval).1.symm
+                    have ht : t = postState := (Prod.mk.inj hEval).2.symm
+                    have hioBody : postState.ffi.ioEvents = ffi.ioEvents := by
+                      simpa [ht] using hIo
+                    obtain ⟨n1, hn1⟩ := hrunBody (some .break) postState hbodyOut hioBody
+                      (fun fe h => by cases h) (fun h => by cases h)
+                    refine ⟨n1 + 1, ?_⟩
+                    rw [holMrecCallGen callType functionName arguments s']
+                    simp only [hargs, lookupCodeCanonicalHOL, hlook]
+                    rw [hn1, holBind_funpow, holBind_ret]
+                    try dsimp only
+                    rw [holMrecHandleCallRetLemma callType returnShape s'
+                      (.inr (some .break, bstHOL postState))]
+                    try dsimp only
+                    rw [holTauIterateSucc, ← hres, ← ht]
+                | «continue» =>
+                    try simp only [] at hEval
+                    have hres : res = some .error := (Prod.mk.inj hEval).1.symm
+                    have ht : t = postState := (Prod.mk.inj hEval).2.symm
+                    have hioBody : postState.ffi.ioEvents = ffi.ioEvents := by
+                      simpa [ht] using hIo
+                    obtain ⟨n1, hn1⟩ := hrunBody (some .continue) postState hbodyOut hioBody
+                      (fun fe h => by cases h) (fun h => by cases h)
+                    refine ⟨n1 + 1, ?_⟩
+                    rw [holMrecCallGen callType functionName arguments s']
+                    simp only [hargs, lookupCodeCanonicalHOL, hlook]
+                    rw [hn1, holBind_funpow, holBind_ret]
+                    try dsimp only
+                    rw [holMrecHandleCallRetLemma callType returnShape s'
+                      (.inr (some .continue, bstHOL postState))]
+                    try dsimp only
+                    rw [holTauIterateSucc, ← hres, ← ht]
+                | error =>
+                    try simp only [] at hEval
+                    have hres : res = some .error := (Prod.mk.inj hEval).1.symm
+                    have ht : t = emptyLocalsHOLFinite postState :=
+                      (Prod.mk.inj hEval).2.symm
+                    have hioBody : postState.ffi.ioEvents = ffi.ioEvents := by
+                      have hEq : t = emptyLocalsHOLFinite postState := ht
+                      rw [hEq] at hIo
+                      exact hIo
+                    obtain ⟨n1, hn1⟩ := hrunBody (some .error) postState hbodyOut hioBody
+                      (fun fe h => by cases h) (fun h => by cases h)
+                    refine ⟨n1 + 1, ?_⟩
+                    rw [holMrecCallGen callType functionName arguments s']
+                    simp only [hargs, lookupCodeCanonicalHOL, hlook]
+                    rw [hn1, holBind_funpow, holBind_ret]
+                    try dsimp only
+                    rw [holMrecHandleCallRetLemma callType returnShape s'
+                      (.inr (some .error, bstHOL postState))]
+                    try dsimp only
+                    rw [holTauIterateSucc]
+                    rw [hres, ht, bstHOL_emptyLocals]
+                | timeOut =>
+                    try simp only [] at hEval
+                    have hres : res = some .timeOut := (Prod.mk.inj hEval).1.symm
+                    exact absurd hres hTimeout
+                | finalFfi fe =>
+                    try simp only [] at hEval
+                    have hres : res = some (.finalFfi fe) := (Prod.mk.inj hEval).1.symm
+                    exact absurd hres (hFfi fe)
+                | returned retv =>
+                    cases hs : shapeEqHOL (shapeOfHOLExact retv) returnShape with
+                    | false =>
+                        simp only [hs, Bool.false_eq_true, ite_false] at hEval
+                        have hres : res = some .error := (Prod.mk.inj hEval).1.symm
+                        have ht : t = postState := (Prod.mk.inj hEval).2.symm
+                        have hioBody : postState.ffi.ioEvents = ffi.ioEvents := by
+                          simpa [ht] using hIo
+                        obtain ⟨n1, hn1⟩ := hrunBody (some (.returned retv)) postState
+                          hbodyOut hioBody (fun fe h => by cases h) (fun h => by cases h)
+                        refine ⟨n1 + 1, ?_⟩
+                        rw [holMrecCallGen callType functionName arguments s']
+                        simp only [hargs, lookupCodeCanonicalHOL, hlook]
+                        rw [hn1, holBind_funpow, holBind_ret]
+                        try dsimp only
+                        rw [holMrecHandleCallRetLemma callType returnShape s'
+                          (.inr (some (.returned retv), bstHOL postState))]
+                        simp only [hs, ite_true]
+                        try dsimp only
+                        rw [holTauIterateSucc, hres, ht]
+                    | true =>
+                        simp only [hs, ite_true] at hEval
+                        have hlocals : (extHOL s' k ffi).locals = s.locals := by
+                          rw [hsExt]
+                        cases callType with
+                        | none =>
+                            try dsimp only at hEval
+                            have hres : res = some (.returned retv) :=
+                              (Prod.mk.inj hEval).1.symm
+                            have ht : t = emptyLocalsHOLFinite postState :=
+                              (Prod.mk.inj hEval).2.symm
+                            have hioBody : postState.ffi.ioEvents = ffi.ioEvents := by
+                              have hEq : t = emptyLocalsHOLFinite postState := ht
+                              rw [hEq] at hIo
+                              exact hIo
+                            obtain ⟨n1, hn1⟩ := hrunBody (some (.returned retv)) postState
+                              hbodyOut hioBody (fun fe h => by cases h) (fun h => by cases h)
+                            refine ⟨n1 + 1, ?_⟩
+                            rw [holMrecCallGen (none : Option (Option (VarKind × MlS) ×
+                              Option (MlS × MlS × ProgHOL width))) functionName arguments s']
+                            simp only [hargs, lookupCodeCanonicalHOL, hlook]
+                            rw [hn1, holBind_funpow, holBind_ret]
+                            try dsimp only
+                            rw [holMrecHandleCallRetLemma (none : Option (Option (VarKind × MlS) ×
+                              Option (MlS × MlS × ProgHOL width))) returnShape s'
+                              (.inr (some (.returned retv), bstHOL postState))]
+                            simp only [hs, Bool.true_eq_false, ite_false]
+                            try dsimp only
+                            rw [holTauIterateSucc, hres, ht, bstHOL_emptyLocals]
+                        | some inner =>
+                            rcases inner with ⟨kindOpt, handlerOpt⟩
+                            cases kindOpt with
+                            | none =>
+                                try dsimp only at hEval
+                                have hres : res = none := (Prod.mk.inj hEval).1.symm
+                                have ht : t = { postState with
+                                    locals := (extHOL s' k ffi).locals } :=
+                                  (Prod.mk.inj hEval).2.symm
+                                have hioBody : postState.ffi.ioEvents = ffi.ioEvents := by
+                                  have hEq : t = { postState with
+                                      locals := (extHOL s' k ffi).locals } := ht
+                                  rw [hEq] at hIo
+                                  exact hIo
+                                obtain ⟨n1, hn1⟩ := hrunBody (some (.returned retv)) postState
+                                  hbodyOut hioBody (fun fe h => by cases h) (fun h => by cases h)
+                                refine ⟨n1 + 1, ?_⟩
+                                rw [holMrecCallGen (some (none, handlerOpt))
+                                  functionName arguments s']
+                                simp only [hargs, lookupCodeCanonicalHOL, hlook]
+                                rw [hn1, holBind_funpow, holBind_ret]
+                                try dsimp only
+                                rw [holMrecHandleCallRetLemma (some (none, handlerOpt))
+                                  returnShape s'
+                                  (.inr (some (.returned retv), bstHOL postState))]
+                                simp only [hs, Bool.true_eq_false, ite_false]
+                                try dsimp only
+                                rw [holTauIterateSucc, hres, ht]
+                                rw [bstHOL_setLocals, hlocals]
+                                have hloc : s.locals = s'.locals := by
+                                  rw [hsExt]
+                                  rfl
+                                rw [hloc]
+                                rfl
+                            | some binding =>
+                                rcases binding with ⟨kind, name⟩
+                                try dsimp only at hEval
+                                rw [← PanSemStateFiniteExact.isValidValueHOLFinite_eq,
+                                  isValidValueExt s' k ffi kind name retv] at hEval
+                                cases hvalid : isValidValueBState s' kind name retv with
+                                | true =>
+                                    simp only [hvalid, ite_true] at hEval
+                                    have hres : res = none := (Prod.mk.inj hEval).1.symm
+                                    have ht : t = setKvarHOLFinite kind name retv
+                                        { postState with locals := (extHOL s' k ffi).locals } :=
+                                      (Prod.mk.inj hEval).2.symm
+                                    have hioBody : postState.ffi.ioEvents = ffi.ioEvents := by
+                                      have hEq : t = setKvarHOLFinite kind name retv
+                                          { postState with
+                                            locals := (extHOL s' k ffi).locals } := ht
+                                      rw [hEq] at hIo
+                                      have hffi : (setKvarHOLFinite kind name retv
+                                          { postState with
+                                            locals := (extHOL s' k ffi).locals }).ffi =
+                                          postState.ffi := by
+                                        cases kind <;> rfl
+                                      rw [hffi] at hIo
+                                      exact hIo
+                                    obtain ⟨n1, hn1⟩ := hrunBody (some (.returned retv)) postState
+                                      hbodyOut hioBody (fun fe h => by cases h)
+                                      (fun h => by cases h)
+                                    refine ⟨n1 + 1, ?_⟩
+                                    rw [holMrecCallGen (some (some (kind, name), handlerOpt))
+                                      functionName arguments s']
+                                    simp only [hargs, lookupCodeCanonicalHOL, hlook]
+                                    rw [hn1, holBind_funpow, holBind_ret]
+                                    try dsimp only
+                                    rw [holMrecHandleCallRetLemma
+                                      (some (some (kind, name), handlerOpt)) returnShape s'
+                                      (.inr (some (.returned retv), bstHOL postState))]
+                                    simp only [hs, Bool.true_eq_false, ite_false, hvalid,
+                                      ite_true]
+                                    try dsimp only
+                                    rw [holTauIterateSucc, hres, ht, bstHOL_setKvar,
+                                      bstHOL_setLocals, hlocals]
+                                    have hloc : s.locals = s'.locals := by
+                                      rw [hsExt]
+                                      rfl
+                                    rw [hloc]
+                                    rfl
+                                | false =>
+                                    simp only [hvalid, Bool.false_eq_true, ite_false] at hEval
+                                    have hres : res = some .error :=
+                                      (Prod.mk.inj hEval).1.symm
+                                    have ht : t = postState := (Prod.mk.inj hEval).2.symm
+                                    have hioBody : postState.ffi.ioEvents = ffi.ioEvents := by
+                                      simpa [ht] using hIo
+                                    obtain ⟨n1, hn1⟩ := hrunBody (some (.returned retv))
+                                      postState hbodyOut hioBody
+                                      (fun fe h => by cases h) (fun h => by cases h)
+                                    refine ⟨n1 + 1, ?_⟩
+                                    rw [holMrecCallGen (some (some (kind, name), handlerOpt))
+                                      functionName arguments s']
+                                    simp only [hargs, lookupCodeCanonicalHOL, hlook]
+                                    rw [hn1, holBind_funpow, holBind_ret]
+                                    try dsimp only
+                                    rw [holMrecHandleCallRetLemma
+                                      (some (some (kind, name), handlerOpt)) returnShape s'
+                                      (.inr (some (.returned retv), bstHOL postState))]
+                                    simp only [hs, Bool.true_eq_false, hvalid,
+                                      Bool.false_eq_true, ite_false]
+                                    try dsimp only
+                                    rw [holTauIterateSucc, hres, ht]
+                | exception eid exn =>
+                    try simp only [] at hEval
+                    cases callType with
+                    | none =>
+                        try dsimp only at hEval
+                        try simp only [] at hEval
+                        have hres : res = some (.exception eid exn) :=
+                          (Prod.mk.inj hEval).1.symm
+                        have ht : t = emptyLocalsHOLFinite postState :=
+                          (Prod.mk.inj hEval).2.symm
+                        have hioBody : postState.ffi.ioEvents = ffi.ioEvents := by
+                          have hEq : t = emptyLocalsHOLFinite postState := ht
+                          rw [hEq] at hIo
+                          exact hIo
+                        obtain ⟨n1, hn1⟩ := hrunBody (some (.exception eid exn)) postState
+                          hbodyOut hioBody (fun fe h => by cases h) (fun h => by cases h)
+                        refine ⟨n1 + 1, ?_⟩
+                        rw [holMrecCallGen (none : Option (Option (VarKind × MlS) ×
+                          Option (MlS × MlS × ProgHOL width))) functionName arguments s']
+                        simp only [hargs, lookupCodeCanonicalHOL, hlook]
+                        rw [hn1, holBind_funpow, holBind_ret]
+                        try dsimp only
+                        rw [holMrecHandleCallRetLemma (none : Option (Option (VarKind × MlS) ×
+                          Option (MlS × MlS × ProgHOL width))) returnShape s'
+                          (.inr (some (.exception eid exn), bstHOL postState))]
+                        try dsimp only
+                        rw [holTauIterateSucc, hres, ht, bstHOL_emptyLocals]
+                    | some inner =>
+                        rcases inner with ⟨kindOpt, handlerOpt⟩
+                        cases handlerOpt with
+                        | none =>
+                            try dsimp only at hEval
+                            try simp only [] at hEval
+                            have hres : res = some (.exception eid exn) :=
+                              (Prod.mk.inj hEval).1.symm
+                            have ht : t = emptyLocalsHOLFinite postState :=
+                              (Prod.mk.inj hEval).2.symm
+                            have hioBody : postState.ffi.ioEvents = ffi.ioEvents := by
+                              have hEq : t = emptyLocalsHOLFinite postState := ht
+                              rw [hEq] at hIo
+                              exact hIo
+                            obtain ⟨n1, hn1⟩ := hrunBody (some (.exception eid exn))
+                              postState hbodyOut hioBody
+                              (fun fe h => by cases h) (fun h => by cases h)
+                            refine ⟨n1 + 1, ?_⟩
+                            rw [holMrecCallGen (some (kindOpt, none))
+                              functionName arguments s']
+                            simp only [hargs, lookupCodeCanonicalHOL, hlook]
+                            rw [hn1, holBind_funpow, holBind_ret]
+                            try dsimp only
+                            rw [holMrecHandleCallRetLemma (some (kindOpt, none))
+                              returnShape s'
+                              (.inr (some (.exception eid exn), bstHOL postState))]
+                            try dsimp only
+                            rw [holTauIterateSucc, hres, ht, bstHOL_emptyLocals]
+                        | some handlerInfo =>
+                            rcases handlerInfo with
+                              ⟨handlerId, handlerVar, handlerProgram⟩
+                            try dsimp only at hEval
+                            have hlocals : (extHOL s' k ffi).locals = s.locals := by
+                              rw [hsExt]
+                            by_cases he : eid = handlerId
+                            · rw [if_pos he] at hEval
+                              rw [show (extHOL s' k ffi).eshapes = s'.eshapes from rfl] at hEval
+                              cases hsl : s'.eshapes.lookup eid with
+                              | none =>
+                                  rw [hsl] at hEval
+                                  try simp only [] at hEval
+                                  have hres : res = some .error :=
+                                    (Prod.mk.inj hEval).1.symm
+                                  have ht : t = postState := (Prod.mk.inj hEval).2.symm
+                                  have hioBody : postState.ffi.ioEvents = ffi.ioEvents := by
+                                    simpa [ht] using hIo
+                                  obtain ⟨n1, hn1⟩ := hrunBody
+                                    (some (.exception eid exn)) postState hbodyOut hioBody
+                                    (fun fe h => by cases h) (fun h => by cases h)
+                                  refine ⟨n1 + 1, ?_⟩
+                                  rw [holMrecCallGen
+                                    (some (kindOpt, some (handlerId, handlerVar,
+                                      handlerProgram))) functionName arguments s']
+                                  simp only [hargs, lookupCodeCanonicalHOL, hlook]
+                                  rw [hn1, holBind_funpow, holBind_ret]
+                                  try dsimp only
+                                  rw [holMrecHandleCallRetLemma
+                                    (some (kindOpt, some (handlerId, handlerVar,
+                                      handlerProgram))) returnShape s'
+                                    (.inr (some (.exception eid exn), bstHOL postState))]
+                                  try dsimp only
+                                  rw [if_pos he]
+                                  try dsimp only
+                                  rw [hsl]
+                                  try dsimp only
+                                  rw [holTauIterateSucc, hres, ht]
+                              | some sh =>
+                                  rw [hsl] at hEval
+                                  rw [← PanSemStateFiniteExact.isValidValueHOLFinite_eq,
+                                    isValidValueExt s' k ffi .local handlerVar exn] at hEval
+                                  by_cases hcond :
+                                      shapeEqHOL (shapeOfHOLExact exn) sh = true ∧
+                                        isValidValueBState s' .local handlerVar exn = true
+                                  · have hshapeVal : shapeOfHOLExact exn = sh :=
+                                      (shapeEqHOL_eq_true _ _).mp hcond.1
+                                    have hshapeHandler : shapeOfHOLExact exn =
+                                        shapeOfHOLExact exn := rfl
+                                    have hvalidS : isValidValueHOLExact
+                                        s.toExact .local handlerVar exn = true := by
+                                      rw [← PanSemStateFiniteExact.isValidValueHOLFinite_eq]
+                                      rw [show s = extHOL s' k ffi from hsExt]
+                                      rw [isValidValueExt s' k ffi .local handlerVar exn]
+                                      exact hcond.2
+                                    simp only [hcond.1, hcond.2, Bool.true_and,
+                                      ite_true] at hEval
+                                    rw [hlocals] at hEval
+                                    obtain ⟨resH, tH, hhOut⟩ :
+                                        ∃ (resH : Option (PanSemResultExact width))
+                                          (tH : PanSemStateFiniteExact width σ),
+                                          evaluateHOLFiniteState
+                                            (setVarHOLFinite handlerVar exn
+                                              { postState with locals := s.locals })
+                                            handlerProgram = (resH, tH) :=
+                                      ⟨_, _, Prod.mk.eta.symm⟩
+                                    rw [hhOut] at hEval
+                                    try simp only [] at hEval
+                                    have hres : res = resH :=
+                                      (Prod.mk.inj hEval).1.symm
+                                    have ht : t = tH :=
+                                      (Prod.mk.inj hEval).2.symm
+                                    have hmonoBody : ffi.ioEvents <+: postState.ffi.ioEvents := by
+                                      have h := evaluateHOLFiniteState_ioEvents_mono
+                                        calleeProgram
+                                        ((extHOL s' k ffi).callEntryStateHOLFinite newLocals)
+                                        (some (.exception eid exn)) postState hbodyOut
+                                      simpa [callEntryStateHOLFinite,
+                                        show (extHOL s' k ffi).ffi = ffi from rfl] using h
+                                    have hmonoHandler :
+                                        postState.ffi.ioEvents <+: tH.ffi.ioEvents := by
+                                      have h := evaluateHOLFiniteState_ioEvents_mono
+                                        handlerProgram
+                                        (setVarHOLFinite handlerVar exn
+                                          { postState with locals := s.locals })
+                                        resH tH hhOut
+                                      simpa [show (setVarHOLFinite handlerVar exn
+                                        { postState with locals := s.locals }).ffi =
+                                          postState.ffi from rfl] using h
+                                    have htIo : t.ffi.ioEvents = tH.ffi.ioEvents := by
+                                      simp [ht]
+                                    have hioH : tH.ffi.ioEvents = ffi.ioEvents := by
+                                      rw [← htIo]
+                                      exact hIo
+                                    have hioBody : postState.ffi.ioEvents = ffi.ioEvents := by
+                                      have hbound : postState.ffi.ioEvents <+: ffi.ioEvents := by
+                                        have hc := hmonoHandler
+                                        rw [hioH] at hc
+                                        exact hc
+                                      exact (hmonoBody.eq_of_length
+                                        (Nat.le_antisymm hmonoBody.length_le
+                                          hbound.length_le)).symm
+                                    have hioHPost : tH.ffi.ioEvents =
+                                        postState.ffi.ioEvents := by
+                                      rw [hioH, ← hioBody]
+                                    have hbodyEval : evaluateHOLFiniteState
+                                        { s.decClockHOLFinite with locals := newLocals }
+                                        calleeProgram =
+                                        (some (.exception eid exn), postState) := by
+                                      rw [hsExt]
+                                      exact hbodyOut
+                                    have hshS : s.eshapes.lookup eid = some sh := by
+                                      rw [show s.eshapes = s'.eshapes from by
+                                        rw [hsExt]
+                                        rfl]
+                                      exact hsl
+                                    have hP := ihException args
+                                      (calleeProgram, newLocals, returnShape)
+                                      calleeProgram (newLocals, returnShape)
+                                      newLocals returnShape
+                                      (some (.exception eid exn), postState)
+                                      (some (.exception eid exn)) postState
+                                      (.exception eid exn) eid exn
+                                      (kindOpt,
+                                        some (handlerId, handlerVar, handlerProgram))
+                                      kindOpt
+                                      (some (handlerId, handlerVar, handlerProgram))
+                                      (handlerId, (handlerVar, handlerProgram))
+                                      handlerId (handlerVar, handlerProgram)
+                                      handlerVar handlerProgram sh
+                                      ⟨hargsS, hcodeS, rfl, rfl, hclockS,
+                                        hbodyEval.symm, rfl, rfl, rfl, rfl, rfl, rfl,
+                                        rfl, rfl, he, hshS, hshapeVal, hvalidS⟩
+                                    obtain ⟨n1, hn1⟩ := hrunBody
+                                      (some (.exception eid exn)) postState hbodyOut hioBody
+                                      (fun fe h => by cases h) (fun h => by cases h)
+                                    have hhandlerExt : setVarHOLFinite handlerVar exn
+                                        { postState with locals := s.locals } =
+                                        extHOL (setVarBState handlerVar exn
+                                          { bstHOL postState with
+                                            locals := s'.locals })
+                                          postState.clock postState.ffi := by
+                                      rw [hsExt]
+                                      rfl
+                                    obtain ⟨nH, hnH⟩ :=
+                                      hP resH tH
+                                        (setVarBState handlerVar exn
+                                          { bstHOL postState with locals := s'.locals })
+                                        postState.clock postState.ffi hhOut hhandlerExt
+                                        hioHPost
+                                        (fun fe hfe => hFfi fe (by rw [hres]; exact hfe))
+                                        (fun hto => hTimeout (by rw [hres]; exact hto))
+                                    refine ⟨(n1 + 1) + (nH + 1), ?_⟩
+                                    rw [holMrecCallGen
+                                      (some (kindOpt, some (handlerId, handlerVar,
+                                        handlerProgram))) functionName arguments s']
+                                    simp only [hargs, lookupCodeCanonicalHOL, hlook]
+                                    rw [hn1, holBind_funpow, holBind_ret]
+                                    try dsimp only
+                                    rw [holMrecHandleCallRetLemma
+                                      (some (kindOpt, some (handlerId, handlerVar,
+                                        handlerProgram))) returnShape s'
+                                      (.inr (some (.exception eid exn), bstHOL postState))]
+                                    try dsimp only
+                                    rw [if_pos he]
+                                    try dsimp only
+                                    rw [hsl]
+                                    simp only [hcond.1, hcond.2, and_true, ite_true]
+                                    try dsimp only
+                                    rw [holTauIterateSucc]
+                                    rw [hnH, holBind_funpow, holBind_ret]
+                                    try dsimp only
+                                    rw [holMrec_simps_ret]
+                                    try dsimp only
+                                    rw [holTauIterateSucc]
+                                    rw [holTauIterateAdd]
+                                    rw [hres, ht]
+                                  · have hnotBoth : ¬ (shapeEqHOL (shapeOfHOLExact exn) sh =
+                                        true ∧ isValidValueBState s' .local handlerVar
+                                          exn = true) := hcond
+                                    have hboolFalse : ¬ ((shapeEqHOL (shapeOfHOLExact exn) sh &&
+                                        isValidValueBState s' .local handlerVar exn) = true) := by
+                                      intro h
+                                      exact hnotBoth (Bool.and_eq_true .. |>.mp h)
+                                    have hpropFalse : ¬ (shapeEqHOL (shapeOfHOLExact exn) sh ∧
+                                        isValidValueBState s' .local handlerVar exn) := by
+                                      intro h
+                                      exact hnotBoth ⟨h.1, h.2⟩
+                                    simp only [hboolFalse] at hEval
+                                    try simp only [] at hEval
+                                    have hres : res = some .error :=
+                                      (Prod.mk.inj hEval).1.symm
+                                    have ht : t = postState := (Prod.mk.inj hEval).2.symm
+                                    have hioBody : postState.ffi.ioEvents = ffi.ioEvents := by
+                                      simpa [ht] using hIo
+                                    obtain ⟨n1, hn1⟩ := hrunBody
+                                      (some (.exception eid exn)) postState hbodyOut hioBody
+                                      (fun fe h => by cases h) (fun h => by cases h)
+                                    refine ⟨n1 + 1, ?_⟩
+                                    rw [holMrecCallGen
+                                      (some (kindOpt, some (handlerId, handlerVar,
+                                        handlerProgram))) functionName arguments s']
+                                    simp only [hargs, lookupCodeCanonicalHOL, hlook]
+                                    rw [hn1, holBind_funpow, holBind_ret]
+                                    try dsimp only
+                                    rw [holMrecHandleCallRetLemma
+                                      (some (kindOpt, some (handlerId, handlerVar,
+                                        handlerProgram))) returnShape s'
+                                      (.inr (some (.exception eid exn), bstHOL postState))]
+                                    try dsimp only
+                                    rw [if_pos he]
+                                    try dsimp only
+                                    rw [hsl]
+                                    simp only [hpropFalse, ite_false]
+                                    try dsimp only
+                                    rw [holTauIterateSucc, hres, ht]
+                            · rw [if_neg he] at hEval
+                              try simp only [] at hEval
+                              have hres : res = some (.exception eid exn) :=
+                                (Prod.mk.inj hEval).1.symm
+                              have ht : t = emptyLocalsHOLFinite postState :=
+                                (Prod.mk.inj hEval).2.symm
+                              have hioBody : postState.ffi.ioEvents = ffi.ioEvents := by
+                                have hEq : t = emptyLocalsHOLFinite postState := ht
+                                rw [hEq] at hIo
+                                exact hIo
+                              obtain ⟨n1, hn1⟩ := hrunBody
+                                (some (.exception eid exn)) postState hbodyOut hioBody
+                                (fun fe h => by cases h) (fun h => by cases h)
+                              refine ⟨n1 + 1, ?_⟩
+                              rw [holMrecCallGen
+                                (some (kindOpt, some (handlerId, handlerVar,
+                                  handlerProgram))) functionName arguments s']
+                              simp only [hargs, lookupCodeCanonicalHOL, hlook]
+                              rw [hn1, holBind_funpow, holBind_ret]
+                              try dsimp only
+                              rw [holMrecHandleCallRetLemma
+                                (some (kindOpt, some (handlerId, handlerVar,
+                                  handlerProgram))) returnShape s'
+                                (.inr (some (.exception eid exn), bstHOL postState))]
+                              try dsimp only
+                              rw [if_neg he]
+                              try dsimp only
+                              rw [holTauIterateSucc, hres, ht, bstHOL_emptyLocals]
+
+private theorem mrecFunpowRetP_eval {width : Nat} {σ : Type} [NeZero width]
+    (p : ProgHOL width) (s : PanSemStateFiniteExact width σ) :
+    MrecFunpowRetP (width := width) (σ := σ)
+      (HolFfiOutcome ⊕ List (BitVec 8)) (p, s) := by
+  refine evaluateIndHOL (P := fun ps : ProgHOL width × PanSemStateFiniteExact width σ =>
+    MrecFunpowRetP (width := width) (σ := σ)
+      (HolFfiOutcome ⊕ List (BitVec 8)) ps) ?_ p s
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
+    ?_, ?_⟩
+  · intro s
+    exact mrecFunpowRetP_skip s
+  · intro v sh e prog s ih
+    exact mrecFunpowRetP_dec v sh e prog s ih
+  · intro vk v src s
+    exact mrecFunpowRetP_assign vk v src s
+  · intro v pop es s
+    exact mrecFunpowRetP_primitive v pop es s
+  · intro dst src s
+    exact mrecFunpowRetP_store dst src s
+  · intro dst src s
+    exact mrecFunpowRetP_store32 dst src s
+  · intro dst src s
+    exact mrecFunpowRetP_storeByte dst src s
+  · intro op vk v ad s
+    exact mrecFunpowRetP_shMemLoad op vk v ad s
+  · intro op ad e s
+    exact mrecFunpowRetP_shMemStore op ad e s
+  · intro c1 c2 s h
+    refine mrecFunpowRetP_seq c1 c2 s h.2 ?_
+    intro res1 s1 h1
+    exact h.1 res1 s1 ⟨h1.1.symm, h1.2⟩
+  · intro e c1 c2 s ih
+    exact mrecFunpowRetP_ite e c1 c2 s ih
+  · intro s
+    exact mrecFunpowRetP_break s
+  · intro s
+    exact mrecFunpowRetP_continue s
+  · intro e c s h
+    refine mrecFunpowRetP_while e c s ?_ h.1 h.2.1
+    intro w hg hne hclk
+    exact h.2.2 (.val (.word w)) (.word w) w ⟨hg, rfl, rfl, hne, hclk⟩
+  · intro e s
+    exact mrecFunpowRetP_return e s
+  · intro eid e s
+    exact mrecFunpowRetP_raise eid e s
+  · intro s
+    exact mrecFunpowRetP_tick s
+  · intro v0 v1 s
+    exact mrecFunpowRetP_annot v0 v1 s
+  · intro caltyp fname argexps s h
+    exact mrecFunpowRetP_call caltyp fname argexps s h.1 h.2
+  · intro rt shape fname argexps prog1 s h
+    exact mrecFunpowRetP_decCall rt shape fname argexps prog1 s h.1 h.2
+  · intro ffi_index ptr1 len1 ptr2 len2 s
+    exact mrecFunpowRetP_extCall ffi_index ptr1 len1 ptr2 len2 s
+
+/-- HOL `evaluate_mrec_FUNPOW_Ret_io_events`
+    (`pan_itreeEquivProofScript.sml:1698`): a terminating evaluation written as
+    `evaluate (p, s0) = (res, t)` with unchanged FFI event list and without a
+    `FinalFFI`/`TimeOut` answer gives a finite `Tau` run of the interaction-tree
+    semantics. -/
+@[hol "cakeml/pancake/proofs/pan_itreeEquivProofScript.sml"
+  "evaluate_mrec_FUNPOW_Ret_io_events" 1698 (words_as_type_indexed_bitvec)]
+theorem holEvaluateMrecFunpowRetIoEvents {width : Nat} {σ : Type} [NeZero width]
+    (p : ProgHOL width) (s0 : PanSemStateFiniteExact width σ)
+    (res : Option (PanSemResultExact width)) (t : PanSemStateFiniteExact width σ)
+    (s : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ)
+    (h : PanSemStateFiniteExact.evaluateHOLFiniteState s0 p = (res, t) ∧
+      s0 = extHOL s k ffi ∧
+      t.ffi.ioEvents = ffi.ioEvents ∧
+      (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧
+      res ≠ some .timeOut) :
+    ∃ n, hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s =
+      (tau^[n]) (ret (.inr (res, bstHOL t))) := by
+  rcases h with ⟨hEval, hExt, hIo, hFfi, hTimeout⟩
+  have hP := mrecFunpowRetP_eval p s0
+  unfold MrecFunpowRetP at hP
+  exact hP res t s k ffi hEval hExt hIo hFfi hTimeout
+
+/-- HOL `evaluate_mrec_FUNPOW_Ret` (`pan_itreeEquivProofScript.sml:1857`): the
+    special case of `evaluate_mrec_FUNPOW_Ret_io_events` where the evaluation
+    leaves the FFI state unchanged. -/
+@[hol "cakeml/pancake/proofs/pan_itreeEquivProofScript.sml"
+  "evaluate_mrec_FUNPOW_Ret" 1857 (words_as_type_indexed_bitvec)]
+theorem holEvaluateMrecFunpowRet {width : Nat} {σ : Type} [NeZero width]
+    (p : ProgHOL width) (s : PanSemStateFiniteExact width σ)
+    (res : Option (PanSemResultExact width)) (t : PanSemStateFiniteExact width σ)
+    (h : PanSemStateFiniteExact.evaluateHOLFiniteState s p = (res, t) ∧
+      t.ffi = s.ffi ∧
+      (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) ∧
+      res ≠ some .timeOut) :
+    ∃ n, hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p (bstHOL s) =
+      (tau^[n]) (ret (.inr (res, bstHOL t))) := by
+  rcases h with ⟨hEval, hFfiEq, hFfi, hTimeout⟩
+  refine holEvaluateMrecFunpowRetIoEvents p s res t (bstHOL s) s.clock s.ffi ?_
+  exact ⟨hEval, rfl, by rw [hFfiEq], hFfi, hTimeout⟩
 
 end Flapjack
