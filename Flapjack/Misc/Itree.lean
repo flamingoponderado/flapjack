@@ -1419,8 +1419,14 @@ theorem holStripTau_inj {α ε ρ : Type} (t t' t'' : HolItree α ε ρ)
 
 /-! ## Weak bisimulation: `itree_wbisim` -/
 
-/-- HOL `wbisim_functional_def` (`itreeTauScript.sml:748-757`): the functional
-    whose greatest fixed point is weak bisimilarity. -/
+/-- `rel_to_reln`: HOL's relation-to-set-of-pairs encoding, used by the
+    `wbisim_functional_gfp` statement. -/
+def holRelToReln {α β : Type} (R : α → β → Prop) : Set (α × β) :=
+  {p | R p.1 p.2}
+
+/-- Original `wbisim_functional_def`: the functional whose greatest fixed point
+    is weak bisimilarity. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "wbisim_functional_def" 748]
 def holWbisimFunctional {α ε ρ : Type} :
     Set (HolItree α ε ρ × HolItree α ε ρ) →o Set (HolItree α ε ρ × HolItree α ε ρ) where
   toFun R :=
@@ -1441,7 +1447,9 @@ def holWbisimFunctional {α ε ρ : Type} :
 def HolWbisimSet {α ε ρ : Type} : Set (HolItree α ε ρ × HolItree α ε ρ) :=
   (holWbisimFunctional (α := α) (ε := ε) (ρ := ρ)).gfp
 
-/-- Weak bisimilarity. -/
+/-- Original `itree_wbisim`: weak bisimilarity, the greatest fixed point of
+    `wbisim_functional`. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_wbisim" 740]
 def HolWbisim {α ε ρ : Type} (t t' : HolItree α ε ρ) : Prop :=
   (t, t') ∈ HolWbisimSet
 
@@ -1557,6 +1565,31 @@ theorem holStrongBisimulation {α ε ρ : Type} (t1 t2 : HolItree α ε ρ) :
 /-- HOL `spin` (`itreeTauScript.sml:1285-1286`): the ever-silent itree. -/
 def holSpin {α ε ρ : Type} : HolItree α ε ρ :=
   holUnfold (fun _ => HolItreeNext.tau ()) ()
+
+/-- Original `wbisim_functional_gfp`: the greatest fixed point is weak
+    bisimilarity. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "wbisim_functional_gfp" 770]
+theorem holWbisimFunctional_gfp {α ε ρ : Type} :
+    (holWbisimFunctional (α := α) (ε := ε) (ρ := ρ)).gfp =
+      holRelToReln (fun t t' => HolWbisim t t') := by
+  ext ⟨t, t'⟩
+  rfl
+
+/-- Original `itree_el_thm`: the nine path equations of the three constructors. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_el_thm" 454]
+theorem itreeElThm {α β γ δ ε ζ η θ ι κ : Type} (r : β)
+    (t : HolItree ζ δ ε) (e : η) (g : ζ → HolItree ζ η θ)
+    (ns : List (Option ζ)) (a : ζ) :
+    ((ret r : HolItree γ α β).rep [] = .ret r) ∧
+    ((tau t : HolItree ζ δ ε).rep [] = .silence) ∧
+    ((vis e g : HolItree ζ η θ).rep [] = .event e) ∧
+    ((ret r : HolItree ζ ι β).rep (none :: ns) = .silence) ∧
+    ((tau t : HolItree ζ δ ε).rep (none :: ns) = t.rep ns) ∧
+    ((vis e g : HolItree ζ η θ).rep (none :: ns) = .silence) ∧
+    ((ret r : HolItree ζ κ β).rep (some a :: ns) = .silence) ∧
+    ((tau t : HolItree ζ δ ε).rep (some a :: ns) = .silence) ∧
+    ((vis e g : HolItree ζ η θ).rep (some a :: ns) = (g a).rep ns) := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Original `spin`: `spin = Tau spin`. -/
 @[hol "HOL/src/coalgebras/itreeTauScript.sml" "spin" 1289]

@@ -2515,6 +2515,7 @@ run_probe itree_tau_typed_probeScript.sml itree_tau_typed_probe.out \
   after_taus_itree_strong_bisim_strip_tau_typed \
   after_taus_itree_wbisim_spin_spin_typed \
   after_taus_itree_wbisim_itree_wbisim_typed after_taus_rules_typed \
+  wbisim_functional_def_typed itree_el_thm_typed itree_wbisim_rules_typed \
   "$hol_dir/src/coalgebras/itreeTauScript.sml" "$cake_dir/pancake/semantics"
 run_probe pan_ext_probeScript.sml pan_ext_probe.out \
   ext_ffi ext_locals \
