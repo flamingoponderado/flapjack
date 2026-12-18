@@ -2163,4 +2163,260 @@ theorem holBind_resp_k_wbisim {α ε ρ δ : Type} (t : HolItree α ε ρ)
     intro r
     exact Or.inl ⟨g r, rfl, rfl⟩
 
+private theorem holTauIterate_inj {α ε ρ : Type} (n : Nat)
+    {t t' : HolItree α ε ρ} (h : (tau^[n]) t = (tau^[n]) t') : t = t' := by
+  induction n generalizing t t' with
+  | zero =>
+    simpa only [Function.iterate_zero_apply] using h
+  | succ n ih =>
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply'] at h
+    exact ih ((tau_inj _ _).mp h)
+
+/-- Original `FUNPOW_Tau_neq`: a Tau iterate of a visible event is never a
+    return, and conversely. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "FUNPOW_Tau_neq" 1397]
+theorem holFunpow_tau_neq {α ε ρ : Type} (x : ρ) (n : Nat) (a : ε)
+    (g : α → HolItree α ε ρ) :
+    (ret x : HolItree α ε ρ) ≠ (tau^[n]) (vis a g) ∧
+      vis a g ≠ (tau^[n]) (ret x) := by
+  induction n with
+  | zero =>
+    simp only [Function.iterate_zero_apply]
+    exact ⟨itree_distinct.2.1 x a g, (itree_distinct.2.1 x a g).symm⟩
+  | succ n ih =>
+    constructor
+    · rw [Function.iterate_succ_apply']
+      exact itree_distinct.1 x _
+    · rw [Function.iterate_succ_apply']
+      exact (itree_distinct.2.2 _ a g).symm
+
+/-- Original `FUNPOW_Tau_neq2`: iterates of a return and a visible event never
+    coincide. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "FUNPOW_Tau_neq2" 1405]
+theorem holFunpow_tau_neq2 {α ε ρ : Type} (n' : Nat) (x : ρ) (n : Nat)
+    (a : ε) (g : α → HolItree α ε ρ) :
+    (tau^[n']) (ret x : HolItree α ε ρ) ≠ (tau^[n]) (vis a g) := by
+  intro heq
+  by_cases hlt : n' < n
+  · exfalso
+    obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le hlt.le
+    have hdpos : d ≠ 0 := by
+      intro h0
+      exact hlt.ne (by omega)
+    cases d with
+    | zero => exact hdpos rfl
+    | succ d' =>
+      rw [hd, Function.iterate_add_apply] at heq
+      rw [Function.iterate_succ_apply'] at heq
+      have hret : (ret x : HolItree α ε ρ) =
+          tau ((tau^[d']) (vis a g)) := holTauIterate_inj n' heq
+      exact absurd hret (itree_distinct.1 x _)
+  · by_cases heqnm : n' = n
+    · subst n'
+      have hret : (ret x : HolItree α ε ρ) = vis a g :=
+        holTauIterate_inj n heq
+      exact absurd hret (itree_distinct.2.1 x a g)
+    · exfalso
+      have hle : n ≤ n' := Nat.le_of_not_lt hlt
+      have hlt2 : n < n' := Nat.lt_of_le_of_ne hle (Ne.symm heqnm)
+      obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le hlt2.le
+      have hdpos : d ≠ 0 := by
+        intro h0
+        exact hlt2.ne (by omega)
+      cases d with
+      | zero => exact hdpos rfl
+      | succ d' =>
+        rw [hd] at heq
+        rw [Function.iterate_add_apply] at heq
+        rw [Function.iterate_succ_apply'] at heq
+        have hvis : vis a g = tau ((tau^[d']) (ret x)) :=
+          (holTauIterate_inj n heq).symm
+        exact absurd hvis (itree_distinct.2.2 _ a g).symm
+
+/-- Original `FUNPOW_Tau_wbisim`: a Tau iterate is weakly bisimilar to its
+    seed. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "FUNPOW_Tau_wbisim" 1428]
+theorem holWbisim_funpow {α ε ρ : Type} (n : Nat) (x : HolItree α ε ρ) :
+    HolWbisim ((tau^[n]) x) x := by
+  induction n with
+  | zero => exact holWbisim_refl x
+  | succ n ih =>
+    rw [Function.iterate_succ_apply']
+    exact holWbisim_tau_left ih
+
+/-- Original `FUNPOW_Tau_wbisim_intro`: Tau iteration respects weak
+    bisimilarity on both sides with independent counts. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "FUNPOW_Tau_wbisim_intro" 1435]
+theorem holWbisim_funpow_intro {α ε ρ : Type} (x y : HolItree α ε ρ)
+    (n n' : Nat) (h : HolWbisim x y) :
+    HolWbisim ((tau^[n]) x) ((tau^[n']) y) := by
+  have h1 : HolWbisim ((tau^[n]) x) x := holWbisim_funpow n x
+  have h2 : HolWbisim ((tau^[n']) y) y := holWbisim_funpow n' y
+  exact holWbisim_trans _ _ _ ⟨holWbisim_trans _ _ _ ⟨h1, h⟩,
+    holWbisim_sym _ _ h2⟩
+
+/-- Original `strip_tau_vis_wbisim`: matching stripped visible events with
+    bisimilar continuations are weakly bisimilar. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "strip_tau_vis_wbisim" 1442]
+theorem holStripTauVisWbisim {α ε ρ : Type} (e : ε)
+    (k k' : α → HolItree α ε ρ) (t t' : HolItree α ε ρ)
+    (h : HolStripTau t (vis e k) ∧ HolStripTau t' (vis e k') ∧
+      ∀ r, HolWbisim (k r) (k' r)) : HolWbisim t t' := by
+  rcases h with ⟨h1, h2, hk⟩
+  obtain ⟨n, hn⟩ := holStripTau_funpow t (vis e k) h1
+  obtain ⟨n', hn'⟩ := holStripTau_funpow t' (vis e k') h2
+  rw [hn, hn']
+  exact holWbisim_funpow_intro (vis e k) (vis e k') n n'
+    (holWbisim_vis e k k' hk)
+
+/-- Original `itree_wbisim_Ret_FUNPOW`: a tree weakly bisimilar to a return is
+    a Tau iterate of that return. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_wbisim_Ret_FUNPOW" 1454]
+theorem holWbisim_ret_funpow {α ε ρ : Type} (t : HolItree α ε ρ) (x : ρ)
+    (h : HolWbisim t (ret x)) : ∃ n, t = (tau^[n]) (ret x) := by
+  rcases holWbisim_cases h with ⟨r, h1, h2⟩ | ⟨e, k, k', h1, h2, _⟩ |
+    ⟨t2, t3, h1, h2, _⟩
+  · have hxr : x = r := (holStripTau_simps2 x r).mp h2
+    subst x
+    exact holStripTau_funpow t (ret r) h1
+  · exact absurd h2 (holStripTau_ret_vis x e k')
+  · exact absurd h2 (itree_distinct.1 x t3)
+
+/-- Original `FUNPOW_Tau_imp_wbisim`: a Tau iterate of `t'` is weakly
+    bisimilar to `t'`. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "FUNPOW_Tau_imp_wbisim" 1461]
+theorem holFunpowImpWbisim {α ε ρ : Type} (t : HolItree α ε ρ) (n : Nat)
+    (t' : HolItree α ε ρ) (h : t = (tau^[n]) t') : HolWbisim t t' := by
+  subst t
+  exact holWbisim_funpow n t'
+
+/-- Original `itree_wbisim_Vis_FUNPOW`: a tree weakly bisimilar to a visible
+    event is a Tau iterate of a visible event with bisimilar continuations. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_wbisim_Vis_FUNPOW" 1470]
+theorem holWbisim_vis_funpow {α ε ρ : Type} (t : HolItree α ε ρ) (a : ε)
+    (g : α → HolItree α ε ρ) (h : HolWbisim t (vis a g)) :
+    ∃ (n : Nat) (k : α → HolItree α ε ρ),
+      t = (tau^[n]) (vis a k) ∧ ∀ r, HolWbisim (k r) (g r) := by
+  rcases holWbisim_cases h with ⟨r, h1, h2⟩ | ⟨e, k, k', h1, h2, h3⟩ |
+    ⟨t2, t3, h1, h2, _⟩
+  · exact absurd h2 (holStripTau_vis_ret r a g)
+  · obtain ⟨hae, hgk⟩ := (holStripTau_simps3 a g e k').mp h2
+    obtain ⟨n, hn⟩ := holStripTau_funpow t (vis e k) h1
+    refine ⟨n, k, ?_, ?_⟩
+    · rw [hae]
+      exact hn
+    · intro r
+      have hkg : g = k' := hgk
+      rw [hkg]
+      exact h3 r
+  · exact absurd h2 (itree_distinct.2.2 t3 a g).symm
+
+/-- Original `wbisim_FUNPOW_Tau`: a Tau iterate can be added or removed on
+    either side of weak bisimilarity. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "wbisim_FUNPOW_Tau" 1479]
+theorem holWbisim_funpow_tau {α ε ρ : Type} (t : HolItree α ε ρ) (n : Nat)
+    (ht : HolItree α ε ρ) :
+    (HolWbisim t ((tau^[n]) ht) ↔ HolWbisim t ht) ∧
+    (HolWbisim ((tau^[n]) ht) t ↔ HolWbisim ht t) := by
+  constructor
+  · constructor
+    · intro h
+      exact holWbisim_trans t ((tau^[n]) ht) ht ⟨h, holWbisim_funpow n ht⟩
+    · intro h
+      exact holWbisim_trans t ht ((tau^[n]) ht)
+        ⟨h, holWbisim_sym ((tau^[n]) ht) ht (holWbisim_funpow n ht)⟩
+  · constructor
+    · intro h
+      exact holWbisim_trans ht ((tau^[n]) ht) t
+        ⟨holWbisim_sym ((tau^[n]) ht) ht (holWbisim_funpow n ht), h⟩
+    · intro h
+      exact holWbisim_trans ((tau^[n]) ht) ht t ⟨holWbisim_funpow n ht, h⟩
+
+/-- Original `strip_tau_FUNPOW_cancel`: iterating Tau on a tree that is not
+    itself a Tau yields a stripped tree. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "strip_tau_FUNPOW_cancel" 1501]
+theorem holStripTau_funpow_cancel {α ε ρ : Type} (t : HolItree α ε ρ) (n : Nat)
+    (h : ∀ u, t ≠ tau u) : HolStripTau ((tau^[n]) t) t := by
+  induction n with
+  | zero =>
+    rcases itree_cases t with ⟨v, rfl⟩ | ⟨u, rfl⟩ | ⟨e, k, rfl⟩
+    · exact HolStripTau.ret v
+    · exact absurd rfl (h u)
+    · exact HolStripTau.vis e k
+  | succ n ih =>
+    rw [Function.iterate_succ_apply']
+    exact HolStripTau.tau ih
+
+private theorem holIterate_succ_of_pos {α : Type} (f : α → α) (x : α)
+    {d : Nat} (hd : 0 < d) : (f^[d]) x = f ((f^[d - 1]) x) := by
+  cases d with
+  | zero => omega
+  | succ d' =>
+    simpa only [Nat.succ_sub_one] using (Function.iterate_succ_apply' f d' x)
+
+/-- Original `FUNPOW_Tau_Vis_eq`: equal Tau iterates of visible events have
+    equal counts, events and continuations. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "FUNPOW_Tau_Vis_eq" 1510]
+theorem holFunpow_tau_vis_eq {α ε ρ : Type} (n : Nat) (a : ε)
+    (g : α → HolItree α ε ρ) (m : Nat) (e : ε)
+    (k : α → HolItree α ε ρ)
+    (heq : (tau^[n]) (vis a g : HolItree α ε ρ) = (tau^[m]) (vis e k)) :
+    n = m ∧ a = e ∧ g = k := by
+  by_cases hlt : n < m
+  · exfalso
+    obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le hlt.le
+    have hdpos : 0 < d := by omega
+    rw [hd, Function.iterate_add_apply] at heq
+    have hlev : (vis a g : HolItree α ε ρ) =
+        tau ((tau^[d - 1]) (vis e k)) := by
+      have hvis := holTauIterate_inj n heq
+      rwa [holIterate_succ_of_pos tau (vis e k) hdpos] at hvis
+    exact absurd hlev (itree_distinct.2.2 _ a g).symm
+  · by_cases heqnm : n = m
+    · subst m
+      have hvis : (vis a g : HolItree α ε ρ) = vis e k :=
+        holTauIterate_inj n heq
+      obtain ⟨hae, hgk⟩ := (vis_inj a g e k).mp hvis
+      exact ⟨rfl, hae, hgk⟩
+    · exfalso
+      have hle : m ≤ n := Nat.le_of_not_lt hlt
+      have hlt2 : m < n := Nat.lt_of_le_of_ne hle (Ne.symm heqnm)
+      obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le hlt2.le
+      have hdpos : 0 < d := by omega
+      rw [hd] at heq
+      rw [Function.iterate_add_apply] at heq
+      have hinner := holTauIterate_inj m heq
+      rw [holIterate_succ_of_pos tau (vis a g) hdpos] at hinner
+      exact absurd hinner (itree_distinct.2.2 _ e k)
+
+/-- Original `FUNPOW_Tau_Ret_eq`: equal Tau iterates of returns have equal
+    counts and values. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "FUNPOW_Tau_Ret_eq" 1523]
+theorem holFunpow_tau_ret_eq {α ε ρ : Type} (n : Nat) (x : ρ) (m : Nat) (y : ρ)
+    (heq : (tau^[n]) (ret x : HolItree α ε ρ) = (tau^[m]) (ret y)) :
+    n = m ∧ x = y := by
+  by_cases hlt : n < m
+  · exfalso
+    obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le hlt.le
+    have hdpos : 0 < d := by omega
+    rw [hd, Function.iterate_add_apply] at heq
+    have hret : (ret x : HolItree α ε ρ) = tau ((tau^[d - 1]) (ret y)) := by
+      have hinner := holTauIterate_inj n heq
+      rwa [holIterate_succ_of_pos tau (ret y) hdpos] at hinner
+    exact absurd hret (itree_distinct.1 x _)
+  · by_cases heqnm : n = m
+    · subst m
+      have hret : (ret x : HolItree α ε ρ) = ret y := holTauIterate_inj n heq
+      exact ⟨rfl, (ret_inj x y).mp hret⟩
+    · exfalso
+      have hle : m ≤ n := Nat.le_of_not_lt hlt
+      have hlt2 : m < n := Nat.lt_of_le_of_ne hle (Ne.symm heqnm)
+      obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le hlt2.le
+      have hdpos : 0 < d := by omega
+      rw [hd] at heq
+      rw [Function.iterate_add_apply] at heq
+      have hinner := holTauIterate_inj m heq
+      rw [holIterate_succ_of_pos tau (ret x) hdpos] at hinner
+      exact absurd hinner (itree_distinct.1 y _).symm
+
 end Flapjack
