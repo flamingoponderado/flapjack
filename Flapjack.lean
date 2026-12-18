@@ -3919,6 +3919,7 @@ import Flapjack.Pancake.Semantics.PanItree.EquivFunpowRet
 import Flapjack.Pancake.Semantics.PanItree.CompFfi
 import Flapjack.Pancake.Semantics.PanItree.NondivInr
 import Flapjack.Pancake.Semantics.PanItree.EquivNondiv
+import Flapjack.Pancake.Semantics.PanItree.EquivVis
 import Flapjack.Pancake.Semantics.PanSem.TotalSteps
 import Flapjack.Pancake.Semantics.PanSem.ValueHOL
 import Flapjack.Pancake.Semantics.PanSem.StateExact
