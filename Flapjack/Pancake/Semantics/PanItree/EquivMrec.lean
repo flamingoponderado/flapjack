@@ -4297,4 +4297,732 @@ private theorem holFunpowRetCallRetStep {width : Nat} {σ : Type} [NeZero width]
   rw [← hres, ← ht]
   exact ⟨k1 + 1, k1', hE, by omega, hne, hffi⟩
 
+/-- The `Call` arm of `mrec_FUNPOW_Ret_evaluate`: the callee's `Tau`
+    iteration determines its answer, and the call handler either returns a bare
+    `Ret` or recurses into the exception handler at a smaller `Tau` count. -/
+private theorem holFunpowRetCallStep {width : Nat} {σ : Type} [NeZero width]
+    (m : Nat)
+    (ih : ∀ n' : Nat, n' < m + 1 →
+      ∀ (p : ProgHOL width) (s : PanBStateFiniteExact width)
+        (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width),
+        hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s =
+          (tau^[n']) (ret (.inr (res, t))) →
+        MrecRetEvaluateResult σ p s res t)
+    (info : Option (Option (VarKind × MlS) × Option (MlS × MlS × ProgHOL width)))
+    (functionName : MlS) (arguments : List (ExpHOL width))
+    (s : PanBStateFiniteExact width) (res : Option (PanSemResultExact width))
+    (t : PanBStateFiniteExact width)
+    (h : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+        (ProgHOL.call info functionName arguments) s =
+      tau ((tau^[m]) (ret (.inr (res, t))))) :
+    MrecRetEvaluateResult σ (ProgHOL.call info functionName arguments) s res t := by
+  classical
+  rw [holMrecCall info functionName arguments] at h
+  cases hV : arguments.mapM (evalBStateHOLFinite s) with
+  | none =>
+      simp only [hV] at h
+      exact absurd h (holRetNeTauIter _ _ _)
+  | some args =>
+      simp only [hV] at h
+      cases hL : lookupCodeCanonicalHOL s.code functionName args with
+      | none =>
+          simp only [hL] at h
+          exact absurd h (holRetNeTauIter _ _ _)
+      | some entry =>
+          obtain ⟨calleeProgram, newLocals, resultShape⟩ := entry
+          simp only [hL] at h
+          have h2 := holTauInj h
+          obtain ⟨r, n1, m2, hA, hk, hsum⟩ :=
+            holBindFunpowRet _ _ m ((.inr (res, t)) : PanItreePayload width) h2
+          obtain ⟨y, hy⟩ := holMrecFunpowRetINR calleeProgram
+            { s with locals := newLocals } n1 r hA
+          rw [hy] at hA hk
+          obtain ⟨k1, k1', hEq1, hle1, hne1, hffi1⟩ :=
+            ih n1 (by omega) calleeProgram { s with locals := newLocals } y.1 y.2 hA
+          obtain ⟨res1, state1⟩ := y
+          rw [holMrecHandleCallRetLemma info resultShape s (.inr (res1, state1))] at hk
+          have hBodyEval : ∀ ffi : HolFfiState σ,
+              evaluateHOLFiniteState
+                (callEntryStateHOLFinite (extHOL s (k1 + 1) ffi) newLocals)
+                calleeProgram = (res1, extHOL state1 k1' ffi) := by
+            intro ffi
+            rw [holCallEntryExt, show k1 + 1 - 1 = k1 by omega]
+            exact hEq1 ffi
+          have hCallFacts : ∀ ffi : HolFfiState σ,
+              evalListHOLFinite (extHOL s (k1 + 1) ffi)
+                  (h := fun a => Classical.propDecidable
+                    ((extHOL s (k1 + 1) ffi).memaddrs a)) arguments = some args ∧
+                lookupCodeHOLFinite (extHOL s (k1 + 1) ffi).code.lookup
+                  functionName args = some (calleeProgram, newLocals, resultShape) ∧
+                (extHOL s (k1 + 1) ffi).clock ≠ 0 := by
+            intro ffi
+            exact callEvalFacts (s := s) (k1 := k1) (ffi := ffi)
+              (arguments := arguments) (args := args) (functionName := functionName)
+              (calleeProgram := calleeProgram) (newLocals := newLocals)
+              (resultShape := resultShape) hV hL
+          cases res1 with
+          | none =>
+              dsimp only at hk
+              refine holFunpowRetCallRetStep m2 k1 k1'
+                (ProgHOL.call info functionName arguments) s res t
+                (some .error) state1 (by simp) (by simp) hle1 hk ?_
+              intro hffi
+              obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
+              rw [evaluateHOLFiniteState_call]
+              simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
+          | some r1 =>
+              cases r1 with
+              | error =>
+                  dsimp only at hk
+                  refine holFunpowRetCallRetStep m2 k1 k1'
+                    (ProgHOL.call info functionName arguments) s res t
+                    (some .error) (emptyLocalsBState state1) (by simp) (by simp) hle1 hk ?_
+                  intro hffi
+                  obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
+                  rw [evaluateHOLFiniteState_call]
+                  simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
+                  rw [emptyLocalsExt]
+              | timeOut =>
+                  exact absurd rfl hne1
+              | finalFfi fe =>
+                  exact absurd rfl (hffi1 fe)
+              | «break» =>
+                  dsimp only at hk
+                  refine holFunpowRetCallRetStep m2 k1 k1'
+                    (ProgHOL.call info functionName arguments) s res t
+                    (some .error) state1 (by simp) (by simp) hle1 hk ?_
+                  intro hffi
+                  obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
+                  rw [evaluateHOLFiniteState_call]
+                  simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
+              | «continue» =>
+                  dsimp only at hk
+                  refine holFunpowRetCallRetStep m2 k1 k1'
+                    (ProgHOL.call info functionName arguments) s res t
+                    (some .error) state1 (by simp) (by simp) hle1 hk ?_
+                  intro hffi
+                  obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
+                  rw [evaluateHOLFiniteState_call]
+                  simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
+              | returned retv =>
+                  dsimp only at hk
+                  cases hse : shapeEqHOL (shapeOfHOLExact retv) resultShape with
+                  | false =>
+                      simp only [hse, if_true] at hk
+                      refine holFunpowRetCallRetStep m2 k1 k1'
+                        (ProgHOL.call info functionName arguments) s res t
+                        (some .error) state1 (by simp) (by simp) hle1 hk ?_
+                      intro hffi
+                      obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
+                      rw [evaluateHOLFiniteState_call]
+                      simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
+                      rw [if_neg (by simp [hse])]
+                  | true =>
+                      simp only [hse, Bool.true_eq_false, if_false] at hk
+                      cases info with
+                      | none =>
+                          dsimp only at hk
+                          refine holFunpowRetCallRetStep m2 k1 k1'
+                            (ProgHOL.call (none) functionName arguments) s res t
+                            (some (.returned retv)) (emptyLocalsBState state1)
+                            (by simp) (by simp) hle1 hk ?_
+                          intro hffi
+                          obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
+                          rw [evaluateHOLFiniteState_call]
+                          simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
+                          rw [if_pos hse]
+                          rw [emptyLocalsExt]
+                      | some inf =>
+                          obtain ⟨rets, handler⟩ := inf
+                          cases rets with
+                          | none =>
+                              dsimp only at hk
+                              refine holFunpowRetCallRetStep m2 k1 k1'
+                                (ProgHOL.call (some (none, handler)) functionName arguments)
+                                s res t (none) ({ state1 with locals := s.locals })
+                                (by simp) (by simp) hle1 hk ?_
+                              intro hffi
+                              obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
+                              rw [evaluateHOLFiniteState_call]
+                              simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
+                              rw [if_pos hse]
+                              rfl
+                          | some kn =>
+                              obtain ⟨kind, name⟩ := kn
+                              dsimp only at hk
+                              cases hval : isValidValueBState s kind name retv with
+                              | true =>
+                                  simp only [hval, ite_true] at hk
+                                  refine holFunpowRetCallRetStep m2 k1 k1'
+                                    (ProgHOL.call
+                                      (some (some (kind, name), handler)) functionName arguments)
+                                    s res t (none)
+                                    (setKvarBState kind name retv { state1 with locals := s.locals })
+                                    (by simp) (by simp) hle1 hk ?_
+                                  intro hffi
+                                  obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
+                                  rw [evaluateHOLFiniteState_call]
+                                  simp only [hArgsEval, hLookEval, if_neg hClockNe,
+                                    hBodyEval hffi]
+                                  rw [if_pos hse]
+                                  have hvalExact : isValidValueHOLExact
+                                      (extHOL s (k1 + 1) hffi).toExact kind name retv = true := by
+                                    rw [isValidValueToExactExt]
+                                    exact hval
+                                  rw [if_pos hvalExact]
+                                  rw [holExtWithLocals, setKvarExt]
+                                  rfl
+                              | false =>
+                                  simp only [hval, Bool.false_eq_true, ite_false] at hk
+                                  refine holFunpowRetCallRetStep m2 k1 k1'
+                                    (ProgHOL.call
+                                      (some (some (kind, name), handler)) functionName arguments)
+                                    s res t (some .error) state1
+                                    (by simp) (by simp) hle1 hk ?_
+                                  intro hffi
+                                  obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
+                                  rw [evaluateHOLFiniteState_call]
+                                  simp only [hArgsEval, hLookEval, if_neg hClockNe,
+                                    hBodyEval hffi]
+                                  rw [if_pos hse]
+                                  have hvalExact : isValidValueHOLExact
+                                      (extHOL s (k1 + 1) hffi).toExact kind name retv = false := by
+                                    rw [isValidValueToExactExt]
+                                    exact hval
+                                  rw [if_neg (by simp [hvalExact])]
+              | exception eid exn =>
+                  dsimp only at hk
+                  cases info with
+                  | none =>
+                      dsimp only at hk
+                      refine holFunpowRetCallRetStep m2 k1 k1'
+                        (ProgHOL.call none functionName arguments) s res t
+                        (some (.exception eid exn)) (emptyLocalsBState state1)
+                        (by simp) (by simp) hle1 hk ?_
+                      intro hffi
+                      obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
+                      rw [evaluateHOLFiniteState_call]
+                      simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
+                      rw [emptyLocalsExt]
+                  | some inf =>
+                      obtain ⟨rets, handler⟩ := inf
+                      cases handler with
+                      | none =>
+                          dsimp only at hk
+                          refine holFunpowRetCallRetStep m2 k1 k1'
+                            (ProgHOL.call (some (rets, none)) functionName arguments)
+                            s res t (some (.exception eid exn))
+                            (emptyLocalsBState state1) (by simp) (by simp) hle1 hk ?_
+                          intro hffi
+                          obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
+                          rw [evaluateHOLFiniteState_call]
+                          simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
+                          rw [emptyLocalsExt]
+                      | some hkn =>
+                          obtain ⟨handlerId, handlerVar, handlerProgram⟩ := hkn
+                          by_cases heq : eid = handlerId
+                          · simp only [if_pos heq] at hk
+                            cases hsl : s.eshapes.lookup eid with
+                            | none =>
+                                simp only [hsl] at hk
+                                refine holFunpowRetCallRetStep m2 k1 k1'
+                                  (ProgHOL.call
+                                    (some (rets, some (handlerId, handlerVar, handlerProgram)))
+                                    functionName arguments)
+                                  s res t (some .error) state1
+                                  (by simp) (by simp) hle1 hk ?_
+                                intro hffi
+                                obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
+                                rw [evaluateHOLFiniteState_call]
+                                simp only [hArgsEval, hLookEval, if_neg hClockNe,
+                                  hBodyEval hffi]
+                                have heq' : eid = handlerId := heq
+                                simp only [eshapesExt, if_pos heq', hsl]
+                            | some declaredShape =>
+                                simp only [hsl] at hk
+                                by_cases hcond :
+                                    (shapeEqHOL (shapeOfHOLExact exn) declaredShape = true ∧
+                                      isValidValueBState s .local handlerVar exn = true)
+                                · simp only [hcond] at hk
+                                  have hse' : shapeEqHOL (shapeOfHOLExact exn)
+                                      declaredShape = true := hcond.1
+                                  have hvalid : isValidValueBState s .local handlerVar
+                                      exn = true := hcond.2
+                                  let handlerState := setVarBState handlerVar exn
+                                    { state1 with locals := s.locals }
+                                  cases m2 with
+                                  | zero =>
+                                      rw [Function.iterate_zero_apply] at hk
+                                      exact absurd hk (holTauNeRet _ _)
+                                  | succ j =>
+                                      rw [Function.iterate_succ_apply'] at hk
+                                      have h3 := holTauInj hk
+                                      obtain ⟨r2, n2, m3, hB, hk2, hsum2⟩ :=
+                                        holBindFunpowRet _ _ j
+                                          ((.inr (res, t)) : PanItreePayload width) h3
+                                      obtain ⟨y2, hy2⟩ := holMrecFunpowRetINR
+                                        handlerProgram handlerState n2 r2 hB
+                                      rw [hy2] at hB hk2
+                                      obtain ⟨k2, k2', hEq2, hle2, hne2, hffi2⟩ :=
+                                        ih n2 (by omega) handlerProgram handlerState
+                                          y2.1 y2.2 hB
+                                      obtain ⟨resH, stateH⟩ := y2
+                                      dsimp only at hk2
+                                      rw [holMrec_simps_ret] at hk2
+                                      have hrt := holRetEqTauIter _ m3 _ hk2
+                                      simp only [Sum.inr.injEq] at hrt
+                                      obtain ⟨hres, ht⟩ := Prod.mk.inj hrt.symm
+                                      subst hres
+                                      subst ht
+                                      by_cases hcase : k1' ≤ k2
+                                      · obtain ⟨c, rfl⟩ : ∃ c, k2 = k1' + c :=
+                                          ⟨k2 - k1', by omega⟩
+                                        refine ⟨k1 + c + 1, k2', ?_, ?_, hne2, hffi2⟩
+                                        · intro ffi
+                                          obtain ⟨hArgsEval, hLookEval, hClockNe⟩ :=
+                                            callEvalFacts (s := s) (k1 := k1 + c)
+                                              (ffi := ffi) (arguments := arguments)
+                                              (args := args) (functionName := functionName)
+                                              (calleeProgram := calleeProgram)
+                                              (newLocals := newLocals)
+                                              (resultShape := resultShape) hV hL
+                                          have hBodyShift := holEvalAddClock calleeProgram
+                                            { s with locals := newLocals }
+                                            (some (.exception eid exn)) state1
+                                            k1 k1' c hne1 hEq1 ffi
+                                          rw [heq] at hBodyShift
+                                          have hvalidExact : isValidValueHOLExact
+                                              (extHOL s (k1 + c + 1) ffi).toExact
+                                              .local handlerVar exn = true := by
+                                            rw [isValidValueToExactExt]
+                                            exact hvalid
+                                          have hlook : (extHOL s (k1 + c + 1) ffi).eshapes.lookup
+                                              handlerId = some declaredShape := by
+                                            have h1 : (extHOL s (k1 + c + 1) ffi).eshapes =
+                                                s.eshapes := rfl
+                                            rw [h1, ← heq]
+                                            exact hsl
+                                          rw [evaluateHOLFiniteState_call_matched_exception_handler
+                                            (extHOL s (k1 + c + 1) ffi) rets handlerId handlerVar
+                                            functionName handlerProgram calleeProgram arguments args
+                                            newLocals resultShape exn
+                                            (extHOL state1 (k1' + c) ffi) declaredShape
+                                            hArgsEval hLookEval hClockNe hBodyShift hlook hse'
+                                            hvalidExact]
+                                          rw [holExtWithLocals, setVarExt]
+                                          rw [show (extHOL s (k1 + c + 1) ffi).locals =
+                                            s.locals from rfl]
+                                          exact hEq2 ffi
+                                        · omega
+                                      · have hk2le : k2 ≤ k1' := by omega
+                                        refine ⟨k1 + 1, k2' + (k1' - k2), ?_, ?_, hne2, hffi2⟩
+                                        · intro ffi
+                                          obtain ⟨hArgsEval, hLookEval, hClockNe⟩ :=
+                                            callEvalFacts (s := s) (k1 := k1) (ffi := ffi)
+                                              (arguments := arguments) (args := args)
+                                              (functionName := functionName)
+                                              (calleeProgram := calleeProgram)
+                                              (newLocals := newLocals)
+                                              (resultShape := resultShape) hV hL
+                                          have hBody : evaluateHOLFiniteState
+                                              (callEntryStateHOLFinite (extHOL s (k1 + 1) ffi)
+                                                newLocals) calleeProgram =
+                                              (some (.exception handlerId exn),
+                                                extHOL state1 k1' ffi) := by
+                                            rw [holCallEntryExt,
+                                              show k1 + 1 - 1 = k1 by omega]
+                                            have h := hEq1 ffi
+                                            rw [heq] at h
+                                            exact h
+                                          have hvalidExact : isValidValueHOLExact
+                                              (extHOL s (k1 + 1) ffi).toExact
+                                              .local handlerVar exn = true := by
+                                            rw [isValidValueToExactExt]
+                                            exact hvalid
+                                          have hlook : (extHOL s (k1 + 1) ffi).eshapes.lookup
+                                              handlerId = some declaredShape := by
+                                            have h1 : (extHOL s (k1 + 1) ffi).eshapes =
+                                                s.eshapes := rfl
+                                            rw [h1, ← heq]
+                                            exact hsl
+                                          rw [evaluateHOLFiniteState_call_matched_exception_handler
+                                            (extHOL s (k1 + 1) ffi) rets handlerId handlerVar
+                                            functionName handlerProgram calleeProgram arguments args
+                                            newLocals resultShape exn (extHOL state1 k1' ffi)
+                                            declaredShape hArgsEval hLookEval hClockNe hBody hlook
+                                            hse' hvalidExact]
+                                          have hHandlerShift := holEvalAddClock
+                                            handlerProgram handlerState res t
+                                            k2 k2' (k1' - k2) hne2 hEq2 ffi
+                                          rw [show k2 + (k1' - k2) = k1' by omega]
+                                            at hHandlerShift
+                                          rw [holExtWithLocals, setVarExt]
+                                          rw [show (extHOL s (k1 + 1) ffi).locals =
+                                            s.locals from rfl]
+                                          exact hHandlerShift
+                                        · omega
+                                · rw [if_neg hcond] at hk
+                                  refine holFunpowRetCallRetStep m2 k1 k1'
+                                    (ProgHOL.call
+                                      (some (rets, some (handlerId, handlerVar, handlerProgram)))
+                                      functionName arguments)
+                                    s res t (some .error) state1
+                                    (by simp) (by simp) hle1 hk ?_
+                                  intro hffi
+                                  obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
+                                  have hvalidEq : isValidValueHOLExact
+                                      (extHOL s (k1 + 1) hffi).toExact
+                                      .local handlerVar exn =
+                                      isValidValueBState s .local handlerVar exn :=
+                                    isValidValueToExactExt s (k1 + 1) hffi .local handlerVar exn
+                                  have hinvalid :
+                                      (shapeEqHOL (shapeOfHOLExact exn) declaredShape &&
+                                        isValidValueHOLExact (extHOL s (k1 + 1) hffi).toExact
+                                          .local handlerVar exn) = false := by
+                                    cases hshape : shapeEqHOL (shapeOfHOLExact exn)
+                                        declaredShape with
+                                    | false => rfl
+                                    | true =>
+                                        cases hval : isValidValueHOLExact
+                                            (extHOL s (k1 + 1) hffi).toExact
+                                            .local handlerVar exn with
+                                        | false => rfl
+                                        | true =>
+                                            exfalso
+                                            apply hcond
+                                            refine ⟨hshape, ?_⟩
+                                            rw [hvalidEq] at hval
+                                            exact hval
+                                  exact evaluateHOLFiniteState_call_exception_invalid
+                                    (extHOL s (k1 + 1) hffi) rets handlerId handlerVar
+                                    handlerProgram declaredShape functionName arguments args
+                                    calleeProgram newLocals resultShape eid exn
+                                    (extHOL state1 k1' hffi) hArgsEval hLookEval hClockNe
+                                    (hBodyEval hffi) heq hsl hinvalid
+                          · dsimp only at hk
+                            rw [if_neg heq] at hk
+                            refine holFunpowRetCallRetStep m2 k1 k1'
+                              (ProgHOL.call
+                                (some (rets, some (handlerId, handlerVar, handlerProgram)))
+                                functionName arguments)
+                              s res t (some (.exception eid exn))
+                              (emptyLocalsBState state1) (by simp) (by simp) hle1 hk ?_
+                            intro hffi
+                            obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
+                            rw [evaluateHOLFiniteState_call_exception_mismatch
+                              (extHOL s (k1 + 1) hffi) rets handlerId handlerVar
+                              handlerProgram functionName arguments args calleeProgram
+                              newLocals resultShape eid exn (extHOL state1 k1' hffi)
+                              hArgsEval hLookEval hClockNe (hBodyEval hffi) heq]
+                            rw [emptyLocalsExt]
+
+/-- The `DecCall` arm of `mrec_FUNPOW_Ret_evaluate`: the callee's `Tau`
+    iteration determines its answer; a matching `Return` runs the declared
+    continuation and restores the result variable afterwards, and every other
+    answer either errors or propagates with emptied locals. -/
+private theorem holFunpowRetDecCallStep {width : Nat} {σ : Type} [NeZero width]
+    (m : Nat)
+    (ih : ∀ n' : Nat, n' < m + 1 →
+      ∀ (p : ProgHOL width) (s : PanBStateFiniteExact width)
+        (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width),
+        hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s =
+          (tau^[n']) (ret (.inr (res, t))) →
+        MrecRetEvaluateResult σ p s res t)
+    (resultVariable : MlS) (shape : ShapeHOL) (functionName : MlS)
+    (arguments : List (ExpHOL width)) (continuation : ProgHOL width)
+    (s : PanBStateFiniteExact width) (res : Option (PanSemResultExact width))
+    (t : PanBStateFiniteExact width)
+    (h : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
+        (ProgHOL.decCall resultVariable shape functionName arguments continuation) s =
+      tau ((tau^[m]) (ret (.inr (res, t))))) :
+    MrecRetEvaluateResult σ
+      (ProgHOL.decCall resultVariable shape functionName arguments continuation) s res t := by
+  classical
+  rw [holMrecDecCall resultVariable shape functionName arguments continuation] at h
+  cases hV : arguments.mapM (evalBStateHOLFinite s) with
+  | none =>
+      simp only [hV] at h
+      exact absurd h (holRetNeTauIter _ _ _)
+  | some args =>
+      simp only [hV] at h
+      cases hL : lookupCodeCanonicalHOL s.code functionName args with
+      | none =>
+          simp only [hL] at h
+          exact absurd h (holRetNeTauIter _ _ _)
+      | some entry =>
+          obtain ⟨calleeProgram, newLocals, resultShape⟩ := entry
+          simp only [hL] at h
+          have h2 := holTauInj h
+          obtain ⟨r, n1, m2, hA, hk, hsum⟩ :=
+            holBindFunpowRet _ _ m ((.inr (res, t)) : PanItreePayload width) h2
+          obtain ⟨y, hy⟩ := holMrecFunpowRetINR calleeProgram
+            { s with locals := newLocals } n1 r hA
+          rw [hy] at hA hk
+          obtain ⟨k1, k1', hEq1, hle1, hne1, hffi1⟩ :=
+            ih n1 (by omega) calleeProgram { s with locals := newLocals } y.1 y.2 hA
+          obtain ⟨res1, state1⟩ := y
+          rw [holMrecHandleDecCallRetLemma resultVariable shape continuation resultShape s
+            (.inr (res1, state1))] at hk
+          have hBodyEval : ∀ ffi : HolFfiState σ,
+              evaluateHOLFiniteState
+                (callEntryStateHOLFinite (extHOL s (k1 + 1) ffi) newLocals)
+                calleeProgram = (res1, extHOL state1 k1' ffi) := by
+            intro ffi
+            rw [holCallEntryExt, show k1 + 1 - 1 = k1 by omega]
+            exact hEq1 ffi
+          have hCallFacts : ∀ ffi : HolFfiState σ,
+              evalListHOLFinite (extHOL s (k1 + 1) ffi)
+                  (h := fun a => Classical.propDecidable
+                    ((extHOL s (k1 + 1) ffi).memaddrs a)) arguments = some args ∧
+                lookupCodeHOLFinite (extHOL s (k1 + 1) ffi).code.lookup
+                  functionName args = some (calleeProgram, newLocals, resultShape) ∧
+                (extHOL s (k1 + 1) ffi).clock ≠ 0 := by
+            intro ffi
+            exact callEvalFacts (s := s) (k1 := k1) (ffi := ffi)
+              (arguments := arguments) (args := args) (functionName := functionName)
+              (calleeProgram := calleeProgram) (newLocals := newLocals)
+              (resultShape := resultShape) hV hL
+          cases res1 with
+          | none =>
+              dsimp only at hk
+              refine holFunpowRetCallRetStep m2 k1 k1'
+                (ProgHOL.decCall resultVariable shape functionName arguments continuation)
+                s res t (some .error) state1 (by simp) (by simp) hle1 hk ?_
+              intro hffi
+              obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
+              rw [evaluateHOLFiniteState_decCall_fixClockRewrite]
+              simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
+          | some r1 =>
+              cases r1 with
+              | error =>
+                  dsimp only at hk
+                  refine holFunpowRetCallRetStep m2 k1 k1'
+                    (ProgHOL.decCall resultVariable shape functionName arguments continuation)
+                    s res t (some .error) (emptyLocalsBState state1)
+                    (by simp) (by simp) hle1 hk ?_
+                  intro hffi
+                  obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
+                  rw [evaluateHOLFiniteState_decCall_fixClockRewrite]
+                  simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
+                  rw [emptyLocalsExt]
+              | timeOut =>
+                  exact absurd rfl hne1
+              | finalFfi fe =>
+                  exact absurd rfl (hffi1 fe)
+              | «break» =>
+                  dsimp only at hk
+                  refine holFunpowRetCallRetStep m2 k1 k1'
+                    (ProgHOL.decCall resultVariable shape functionName arguments continuation)
+                    s res t (some .error) state1 (by simp) (by simp) hle1 hk ?_
+                  intro hffi
+                  obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
+                  rw [evaluateHOLFiniteState_decCall_fixClockRewrite]
+                  simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
+              | «continue» =>
+                  dsimp only at hk
+                  refine holFunpowRetCallRetStep m2 k1 k1'
+                    (ProgHOL.decCall resultVariable shape functionName arguments continuation)
+                    s res t (some .error) state1 (by simp) (by simp) hle1 hk ?_
+                  intro hffi
+                  obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
+                  rw [evaluateHOLFiniteState_decCall_fixClockRewrite]
+                  simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
+              | exception eid exn =>
+                  dsimp only at hk
+                  refine holFunpowRetCallRetStep m2 k1 k1'
+                    (ProgHOL.decCall resultVariable shape functionName arguments continuation)
+                    s res t (some (.exception eid exn)) (emptyLocalsBState state1)
+                    (by simp) (by simp) hle1 hk ?_
+                  intro hffi
+                  obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
+                  rw [evaluateHOLFiniteState_decCall_fixClockRewrite]
+                  simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
+                  rw [emptyLocalsExt]
+              | returned retv =>
+                  dsimp only at hk
+                  cases hse1 : shapeEqHOL (shapeOfHOLExact retv) shape with
+                  | false =>
+                      simp only [hse1, Bool.false_eq_true, false_and, if_false] at hk
+                      refine holFunpowRetCallRetStep m2 k1 k1'
+                        (ProgHOL.decCall resultVariable shape functionName arguments
+                          continuation) s res t (some .error) state1
+                        (by simp) (by simp) hle1 hk ?_
+                      intro hffi
+                      obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
+                      rw [evaluateHOLFiniteState_decCall_fixClockRewrite]
+                      simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
+                      rw [if_neg (by simp [hse1])]
+                  | true =>
+                      cases hse2 : shapeEqHOL (shapeOfHOLExact retv) resultShape with
+                      | false =>
+                          simp only [hse1, hse2, Bool.false_eq_true] at hk
+                          refine holFunpowRetCallRetStep m2 k1 k1'
+                            (ProgHOL.decCall resultVariable shape functionName arguments
+                              continuation) s res t (some .error) state1
+                            (by simp) (by simp) hle1 hk ?_
+                          intro hffi
+                          obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
+                          rw [evaluateHOLFiniteState_decCall_fixClockRewrite]
+                          simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
+                          rw [if_neg (by simp [hse2])]
+                      | true =>
+                          simp only [hse1, hse2, and_self, if_true] at hk
+                          let handlerState := setVarBState resultVariable retv
+                            { state1 with locals := s.locals }
+                          cases m2 with
+                          | zero =>
+                              rw [Function.iterate_zero_apply] at hk
+                              exact absurd hk (holTauNeRet _ _)
+                          | succ j =>
+                              rw [Function.iterate_succ_apply'] at hk
+                              have h3 := holTauInj hk
+                              obtain ⟨r2, n2, m3, hB, hk2, hsum2⟩ :=
+                                holBindFunpowRet _ _ j
+                                  ((.inr (res, t)) : PanItreePayload width) h3
+                              obtain ⟨y2, hy2⟩ := holMrecFunpowRetINR
+                                continuation handlerState n2 r2 hB
+                              rw [hy2] at hB hk2
+                              obtain ⟨k2, k2', hEq2, hle2, hne2, hffi2⟩ :=
+                                ih n2 (by omega) continuation handlerState y2.1 y2.2 hB
+                              obtain ⟨resH, stateH⟩ := y2
+                              dsimp only at hk2
+                              rw [holMrec_simps_ret] at hk2
+                              have hrt := holRetEqTauIter _ m3 _ hk2
+                              simp only [Sum.inr.injEq] at hrt
+                              obtain ⟨hres, ht⟩ := Prod.mk.inj hrt.symm
+                              rw [hres, ht]
+                              by_cases hcase : k1' ≤ k2
+                              · obtain ⟨c, rfl⟩ : ∃ c, k2 = k1' + c :=
+                                  ⟨k2 - k1', by omega⟩
+                                refine ⟨k1 + c + 1, k2', ?_, ?_, hne2, hffi2⟩
+                                · intro ffi
+                                  obtain ⟨hArgsEval, hLookEval, hClockNe⟩ :=
+                                    callEvalFacts (s := s) (k1 := k1 + c) (ffi := ffi)
+                                      (arguments := arguments) (args := args)
+                                      (functionName := functionName)
+                                      (calleeProgram := calleeProgram)
+                                      (newLocals := newLocals)
+                                      (resultShape := resultShape) hV hL
+                                  have hBodyShift := holEvalAddClock calleeProgram
+                                    { s with locals := newLocals } (some (.returned retv))
+                                    state1 k1 k1' c hne1 hEq1 ffi
+                                  rw [evaluateHOLFiniteState_decCall_fixClockRewrite]
+                                  simp only [hArgsEval, hLookEval, if_neg hClockNe]
+                                  rw [holCallEntryExt,
+                                    show k1 + c + 1 - 1 = k1 + c by omega]
+                                  rw [hBodyShift]
+                                  simp only [hse1, hse2, Bool.and_self, if_true]
+                                  rw [holExtWithLocals, setVarExt]
+                                  rw [show (extHOL s (k1 + c + 1) ffi).locals =
+                                    s.locals from rfl]
+                                  rw [hEq2 ffi]
+                                  rw [holExtWithLocals, holResVarExt]
+                                · omega
+                              · have hk2le : k2 ≤ k1' := by omega
+                                refine ⟨k1 + 1, k2' + (k1' - k2), ?_, ?_, hne2, hffi2⟩
+                                · intro ffi
+                                  obtain ⟨hArgsEval, hLookEval, hClockNe⟩ :=
+                                    callEvalFacts (s := s) (k1 := k1) (ffi := ffi)
+                                      (arguments := arguments) (args := args)
+                                      (functionName := functionName)
+                                      (calleeProgram := calleeProgram)
+                                      (newLocals := newLocals)
+                                      (resultShape := resultShape) hV hL
+                                  have hHandlerShift := holEvalAddClock continuation
+                                    handlerState resH stateH k2 k2' (k1' - k2)
+                                    hne2 hEq2 ffi
+                                  rw [show k2 + (k1' - k2) = k1' by omega]
+                                    at hHandlerShift
+                                  rw [evaluateHOLFiniteState_decCall_fixClockRewrite]
+                                  simp only [hArgsEval, hLookEval, if_neg hClockNe]
+                                  rw [holCallEntryExt, show k1 + 1 - 1 = k1 by omega]
+                                  rw [hEq1 ffi]
+                                  simp only [hse1, hse2, Bool.and_self, if_true]
+                                  rw [holExtWithLocals, setVarExt]
+                                  rw [show (extHOL s (k1 + 1) ffi).locals =
+                                    s.locals from rfl]
+                                  rw [hHandlerShift]
+                                  rw [holExtWithLocals, holResVarExt]
+                                · omega
+
+/-- HOL `mrec_FUNPOW_Ret_evaluate` (`pan_itreeEquivProofScript.sml:1251`): a
+    `Tau` iteration of the interpreter's tree to an internal `INR` answer fixes
+    the functional evaluator's answer and clock for every FFI state.  The HOL
+    proof is 230 lines; Lean splits the work into the private per-arm step
+    lemmas above (about 3x HOL by total lines) because Lean lacks HOL's
+    `fs`/`gvs` case-split automation.  No arm or premise is omitted. -/
+@[hol "cakeml/pancake/proofs/pan_itreeEquivProofScript.sml"
+  "mrec_FUNPOW_Ret_evaluate" 1251 (words_as_type_indexed_bitvec)]
+theorem holMrecFunpowRetEvaluate {width : Nat} {σ : Type} [NeZero width]
+    (p : ProgHOL width) (s : PanBStateFiniteExact width) (n : Nat)
+    (res : Option (PanSemResultExact width)) (t : PanBStateFiniteExact width)
+    (h : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s =
+      (tau^[n]) (ret (.inr (res, t)))) :
+    ∃ k k' : Nat,
+      (∀ ffi : HolFfiState σ,
+        PanSemStateFiniteExact.evaluateHOLFiniteState (extHOL s k ffi) p =
+          (res, extHOL t k' ffi)) ∧
+      k' ≤ k ∧ res ≠ some .timeOut ∧
+      (∀ fe : HolFinalEvent, res ≠ some (.finalFfi fe)) := by
+  classical
+  induction n using Nat.strongRecOn generalizing p s res t with
+  | ind n ih =>
+      cases n with
+      | zero =>
+          rw [Function.iterate_zero_apply] at h
+          obtain ⟨k, k', hEq, hne, hffi, hle⟩ := mrecRetEvaluateAux p s res t h
+          exact ⟨k, k', hEq, hle, hne, hffi⟩
+      | succ m =>
+          cases p with
+          | skip =>
+              exact holFunpowRetSkipStep (Nat.succ m) s res t h
+          | dec name shape initializer body =>
+              rw [Function.iterate_succ_apply'] at h
+              exact holFunpowRetDecStep m ih name shape initializer body s res t h
+          | assign kind name value =>
+              exact holFunpowRetAssignStep (Nat.succ m) kind name value s res t h
+          | primitive name operation arguments =>
+              exact holFunpowRetPrimitiveStep (Nat.succ m) name operation arguments s res t h
+          | store destination source =>
+              exact holFunpowRetStoreStep (Nat.succ m) destination source s res t h
+          | store32 destination source =>
+              exact holFunpowRetStore32Step (Nat.succ m) destination source s res t h
+          | storeByte destination source =>
+              exact holFunpowRetStoreByteStep (Nat.succ m) destination source s res t h
+          | seq first second =>
+              rw [Function.iterate_succ_apply'] at h
+              exact holFunpowRetSeqStep m ih first second s res t h
+          | ite guard thenBranch elseBranch =>
+              rw [Function.iterate_succ_apply'] at h
+              exact holFunpowRetIteStep m ih guard thenBranch elseBranch s res t h
+          | «while» guard body =>
+              rw [Function.iterate_succ_apply'] at h
+              exact holFunpowRetWhileStep m ih guard body s res t h
+          | «break» =>
+              exact holFunpowRetBreakStep (Nat.succ m) s res t h
+          | «continue» =>
+              exact holFunpowRetContinueStep (Nat.succ m) s res t h
+          | call info functionName arguments =>
+              rw [Function.iterate_succ_apply'] at h
+              exact holFunpowRetCallStep m ih info functionName arguments s res t h
+          | decCall resultVariable shape functionName arguments continuation =>
+              rw [Function.iterate_succ_apply'] at h
+              exact holFunpowRetDecCallStep m ih resultVariable shape functionName
+                arguments continuation s res t h
+          | extCall functionName configuration configurationLength array arrayLength =>
+              exact holFunpowRetExtCallStep (Nat.succ m) functionName configuration
+                configurationLength array arrayLength s res t h
+          | raise exceptionId expression =>
+              exact holFunpowRetRaiseStep (Nat.succ m) exceptionId expression s res t h
+          | «return» expression =>
+              exact holFunpowRetReturnStep (Nat.succ m) expression s res t h
+          | shMemLoad operation kind name address =>
+              exact holFunpowRetShMemLoadStep (Nat.succ m) operation kind name address s res t h
+          | shMemStore operation address value =>
+              exact holFunpowRetShMemStoreStep (Nat.succ m) operation address value s res t h
+          | tick =>
+              exact holFunpowRetTickStep (Nat.succ m) s res t h
+          | annot tag text =>
+              exact holFunpowRetAnnotStep (Nat.succ m) tag text s res t h
+
 end Flapjack
