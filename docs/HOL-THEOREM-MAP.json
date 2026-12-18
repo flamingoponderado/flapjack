@@ -168132,5 +168132,25 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with the typed capture nondiv_evaluate_alt_typed: ltree (fs :β fst) (mrec_sem p (bst s)) = FUNPOW Tau n (Ret (INR r)) ∧ evaluate (p, s with clock := k) = (res, t) ∧ res ≠ SOME TimeOut ∧ FST fs = s.ffi.oracle ∧ SND fs = s.ffi.ffi_state ⇒ res = FST r ∧ bst t = SND r ∧ t.ffi.ffi_state = SND (comp_ffi fs (mrec_sem p (bst s))). Lean holNondivEvaluate' keeps the first-occurrence binder order fs, p, s, n, r, k, res, t, keeps r as the bstate-result pair, and states the five-part HOL premise as one conjunction hypothesis. The local [Nonempty σ] instance for holCompFfi is discharged from fs.2, the existing FFI-state witness, rather than added as a hypothesis. Proof: rewrite fs to (s.ffi.oracle, s.ffi.ffiState) using the two projection premises and apply holNondivEvaluate; no premise or carrier was dropped. Words use positive-width BitVec. The sweep's A flag is the same record-update := parser artifact on the evaluate (p, s with clock := k) premise; its E flag is the documented α-width/β-FFI translation false positive."
+},
+{
+  "lean_path": "Flapjack/Pancake/Semantics/PanItree/EquivNondivEval.lean",
+  "lean_name": "holDivImpTimeout",
+  "hol_path": "cakeml/pancake/proofs/pan_itreeEquivProofScript.sml",
+  "hol_name": "div_imp_timeout",
+  "hol_line": 788,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture div_imp_timeout_typed: div (fs :α fst) (mrec_sem (p :β prog) (bst (s :(β, α) state))) ∧ FST fs = s.ffi.oracle ∧ SND fs = s.ffi.ffi_state ⇒ ∀(k :num). ∃(t :(β, α) state). evaluate (p, s with clock := k) = (SOME (TimeOut :β result), t). Lean holDivImpTimeout keeps fs, p, s in first-occurrence order, keeps k universally quantified in the conclusion with t existential, and states the three-part premise as one hypothesis. div is holDiv, mrec_sem is hProgMrec at HolFfiOutcome ⊕ List (BitVec 8), bst is bstHOL, evaluate is PanSemStateFiniteExact.evaluateHOLFiniteState, and TimeOut is PanSemResultExact.timeOut. Proof: by contradiction, evaluate the clock-k state; non-timeout evaluation yields a finite Tau-Ret tree by holEvaluateImpNondiv (same tree and oracle tuple as s), contradicting div's no-Ret definition. The A/E sweep flags are the documented record-:= parser artifact and α/β word/FFI translation false positive."
+},
+{
+  "lean_path": "Flapjack/Pancake/Semantics/PanItree/EquivNondivEval.lean",
+  "lean_name": "holEvaluateNondivTraceEq",
+  "hol_path": "cakeml/pancake/proofs/pan_itreeEquivProofScript.sml",
+  "hol_name": "evaluate_nondiv_trace_eq",
+  "hol_line": 803,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_nondiv_trace_eq_typed: evaluate (p, s) = (r, t) ∧ r ≠ SOME TimeOut ⇒ (fromList t.ffi.io_events :io_event llist) = (fromList s.ffi.io_events :io_event llist) ++ₗ trace_prefix (s.ffi.oracle, s.ffi.ffi_state) (mrec_sem p (bst s)). Lean holEvaluateNondivTraceEq keeps binder order p, s, r, t and the two-part premise as one hypothesis. evaluate is evaluateHOLFiniteState, mrec_sem is hProgMrec at HolFfiOutcome ⊕ List (BitVec 8), bst is bstHOL, fromList is HolLList.fromList, ++ₗ (LAPPEND) is HolLList.lappendHOL, and trace_prefix is holTracePrefix. The A/E sweep flags are the documented record-:= parser artifact and α/β word/FFI translation false positive. Proof: evalForwardSpec_all's third component is exactly this trace equation; simpa with evalFst/evalTree unfolds the abbreviations, adding no hypothesis."
 }
 ]

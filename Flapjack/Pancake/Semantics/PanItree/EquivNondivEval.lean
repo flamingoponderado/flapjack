@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Pancake.Semantics.PanItree.EquivForwardComplete
+public import Flapjack.Pancake.Semantics.PanItree.EquivFunpowRet
 public import Flapjack.Pancake.Semantics.PanItree.NondivInr
 
 @[expose] public section
@@ -113,5 +114,58 @@ theorem holNondivEvaluate' {width : Nat} {σ : Type} [NeZero width]
     rw [hfs1, hfs2]
   rw [hfs] at hLtree ⊢
   exact holNondivEvaluate s p n r k res t ⟨hLtree, hEval, hnt⟩
+
+/-- HOL `div_imp_timeout` (`pan_itreeEquivProofScript.sml:788`): a diverging
+    interaction-tree run makes every clocked evaluation time out. -/
+@[hol "cakeml/pancake/proofs/pan_itreeEquivProofScript.sml" "div_imp_timeout" 788
+  (words_as_type_indexed_bitvec)]
+theorem holDivImpTimeout {width : Nat} {σ : Type} [NeZero width]
+    (fs : HolFst σ) (p : ProgHOL width) (s : PanSemStateFiniteExact width σ)
+    (h : holDiv fs (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p (bstHOL s)) ∧
+      fs.1 = s.ffi.oracle ∧ fs.2 = s.ffi.ffiState) :
+    ∀ k, ∃ t : PanSemStateFiniteExact width σ,
+      PanSemStateFiniteExact.evaluateHOLFiniteState { s with clock := k } p =
+        (some .timeOut, t) := by
+  rcases h with ⟨hdiv, hfs1, hfs2⟩
+  have hfs : fs = (s.ffi.oracle, s.ffi.ffiState) := Prod.ext hfs1 hfs2
+  rw [hfs] at hdiv
+  intro k
+  by_contra hno
+  push Not at hno
+  let st0 : PanSemStateFiniteExact width σ := { s with clock := k }
+  cases hEval : PanSemStateFiniteExact.evaluateHOLFiniteState st0 p with
+  | mk q u =>
+      have hnt : q ≠ some .timeOut := by
+        intro hq
+        apply hno u
+        rw [← hq]
+        simpa [st0] using hEval
+      obtain ⟨n, hn⟩ := holEvaluateImpNondiv p st0 q u ⟨by simpa [st0] using hEval, hnt⟩
+      have hn' : holLtree (γ := PanItreePayload width)
+          (s.ffi.oracle, s.ffi.ffiState)
+          (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p (bstHOL s)) =
+          (tau^[n]) (ret (.inr (q, bstHOL u))) := by
+        simpa [st0, bstHOL] using hn
+      exact hdiv n (.inr (q, bstHOL u)) hn'
+
+/-- HOL `evaluate_nondiv_trace_eq` (`pan_itreeEquivProofScript.sml:803`): a
+    non-timeout evaluation's final FFI event list is the initial list appended
+    with the interaction tree's trace prefix. -/
+@[hol "cakeml/pancake/proofs/pan_itreeEquivProofScript.sml"
+  "evaluate_nondiv_trace_eq" 803 (words_as_type_indexed_bitvec)]
+theorem holEvaluateNondivTraceEq {width : Nat} {σ : Type} [NeZero width]
+    (p : ProgHOL width) (s : PanSemStateFiniteExact width σ)
+    (r : Option (PanSemResultExact width)) (t : PanSemStateFiniteExact width σ)
+    (h : PanSemStateFiniteExact.evaluateHOLFiniteState s p = (r, t) ∧
+      r ≠ some .timeOut) :
+    HolLList.fromList t.ffi.ioEvents =
+      HolLList.lappendHOL (HolLList.fromList s.ffi.ioEvents)
+        (holTracePrefix (s.ffi.oracle, s.ffi.ffiState)
+          (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p (bstHOL s))) := by
+  rcases h with ⟨hEval, hnt⟩
+  have : Nonempty σ := ⟨s.ffi.ffiState⟩
+  obtain ⟨-, -, hTrace⟩ :=
+    evalForwardSpec_all (width := width) (σ := σ) p s r t hEval hnt
+  simpa only [evalFst, evalTree] using hTrace
 
 end Flapjack
