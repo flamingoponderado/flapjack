@@ -4457,7 +4457,8 @@ private theorem holFunpowRetCallStep {width : Nat} {σ : Type} [NeZero width]
                                     (ProgHOL.call
                                       (some (some (kind, name), handler)) functionName arguments)
                                     s res t (none)
-                                    (setKvarBState kind name retv { state1 with locals := s.locals })
+                                    (setKvarBState kind name retv
+                                      { state1 with locals := s.locals })
                                     (by simp) (by simp) hle1 hk ?_
                                   intro hffi
                                   obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
