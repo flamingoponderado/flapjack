@@ -3548,4 +3548,114 @@ theorem holWbisim_weak_bisim_upfrom_abs {α β γ δ : Type}
     HolWeakBisimUpfromAbs (abs, abs') t t' :=
   holWeakBisim_of_wbisim abs abs' h
 
+/-- Original `weak_bisim_upfrom_cyclic_abs_FUNPOW_Tau`: both sides may be
+    Tau-iterated independently while preserving weak bisimulation up to the
+    abstraction pair. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml"
+  "weak_bisim_upfrom_cyclic_abs_FUNPOW_Tau" 1914]
+theorem holWeakBisim_funpow_tau {α β γ δ : Type}
+    (abs abs' : α → HolItree β γ δ) (t'' t''' : HolItree β γ δ)
+    (n n' : Nat)
+    (h : HolWeakBisimUpfromAbs (abs, abs') t'' t''') :
+    HolWeakBisimUpfromAbs (abs, abs')
+      ((tau^[n]) t'') ((tau^[n']) t''') := by
+  have hc := holWeakBisimUpfromAbs_cases (abs, abs') h
+  change ((tau^[n]) t'', (tau^[n']) t''') ∈
+    (holWeakBisimFunctional (abs, abs')).gfp
+  rw [← OrderHom.map_gfp]
+  change holWeakBisimStep (abs, abs')
+    (holWeakBisimFunctional (abs, abs')).gfp
+    ((tau^[n]) t'', (tau^[n']) t''')
+  rcases hc with ⟨x, h1, h2⟩ | ⟨e, k, k', h1, h2, hcase⟩ |
+    ⟨n0, n0', r, h1, h2⟩ | ⟨n0, n0', t0, t0', h1, h2, hrec⟩
+  · exact Or.inl ⟨x, holStripTau_funpow_strip_tau t'' (ret x) n h1,
+      holStripTau_funpow_strip_tau t''' (ret x) n' h2⟩
+  · exact Or.inr (Or.inl ⟨e, k, k',
+      holStripTau_funpow_strip_tau t'' (vis e k) n h1,
+      holStripTau_funpow_strip_tau t''' (vis e k') n' h2, hcase⟩)
+  · refine Or.inr (Or.inr (Or.inl ⟨n + n0, n' + n0', r, ?_, ?_⟩))
+    · rw [h1, ← Function.iterate_add_apply]
+      rw [show n + (n0 + 1) = (n + n0) + 1 by omega]
+    · rw [h2, ← Function.iterate_add_apply]
+      rw [show n' + (n0' + 1) = (n' + n0') + 1 by omega]
+  · refine Or.inr (Or.inr (Or.inr
+      ⟨n + n0, n' + n0', t0, t0', ?_, ?_, hrec⟩))
+    · rw [h1, ← Function.iterate_add_apply]
+      rw [show n + (n0 + 1) = (n + n0) + 1 by omega]
+    · rw [h2, ← Function.iterate_add_apply]
+      rw [show n' + (n0' + 1) = (n' + n0') + 1 by omega]
+
+private theorem holWeakBisim_cyclic_to_wbisim {α β γ δ : Type}
+    (abs abs' : α → HolItree β γ δ)
+    (hcyc : ∀ r, HolWeakBisimUpfromAbs (abs, abs') (abs r) (abs' r))
+    {t t' : HolItree β γ δ}
+    (h : HolWeakBisimUpfromAbs (abs, abs') t t') : HolWbisim t t' := by
+  refine holWbisim_coind_upto
+    (R := fun x y => HolWeakBisimUpfromAbs (abs, abs') x y) ?_ t t' h
+  intro x y hxy
+  rcases holWeakBisimUpfromAbs_cases (abs, abs') hxy with
+    ⟨r, h1, h2⟩ | ⟨e, k, k', h1, h2, hcase⟩ |
+    ⟨n, n', r, h1, h2⟩ | ⟨n, n', t0, t0', h1, h2, hrec⟩
+  · exact Or.inr (Or.inr (Or.inl ⟨r, h1, h2⟩))
+  · refine Or.inr (Or.inl ⟨e, k, k', h1, h2, fun l => ?_⟩)
+    rcases hcase with hall | ⟨n, n', r, hrec⟩
+    · exact Or.inl (hall l)
+    · rcases hrec l with hw | ⟨hkl, hkl'⟩
+      · exact Or.inl hw
+      · have hlift := holWeakBisim_funpow_tau abs abs' (abs r) (abs' r)
+          n n' (hcyc r)
+        rw [hkl, hkl'] at hlift
+        exact Or.inl hlift
+  · refine Or.inl ⟨(tau^[n]) (abs r), (tau^[n']) (abs' r), ?_, ?_, ?_⟩
+    · rw [h1, Function.iterate_succ_apply']
+    · rw [h2, Function.iterate_succ_apply']
+    · exact Or.inl (holWeakBisim_funpow_tau abs abs'
+        (abs r) (abs' r) n n' (hcyc r))
+  · refine Or.inl ⟨(tau^[n]) t0, (tau^[n']) t0', ?_, ?_, ?_⟩
+    · rw [h1, Function.iterate_succ_apply']
+    · rw [h2, Function.iterate_succ_apply']
+    · exact Or.inl (holWeakBisim_funpow_tau abs abs'
+        t0 t0' n n' hrec)
+
+/-- Original `cyclic_weak_bisim_upfrom_abs_weak_upfrom`: cyclic weak
+    bisimulation up to an abstraction pair plus one step gives weak
+    bisimilarity. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml"
+  "cyclic_weak_bisim_upfrom_abs_weak_upfrom" 2074]
+theorem holWeakBisim_cyclic_weak {α β γ δ : Type}
+    (abs abs' : α → HolItree β γ δ) (t t' : HolItree β γ δ)
+    (h : (∀ r, HolWeakBisimUpfromAbs (abs, abs') (abs r) (abs' r)) ∧
+      HolWeakBisimUpfromAbs (abs, abs') t t') : HolWbisim t t' := by
+  rcases h with ⟨hcyc, hw⟩
+  exact holWeakBisim_cyclic_to_wbisim abs abs' hcyc hw
+
+/-- Original `weak_bisim_upfrom_weak_abs`: for equal abstractions the weak
+    bisimulation up to the abstraction is weak bisimilarity. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml"
+  "weak_bisim_upfrom_weak_abs" 2015]
+theorem holWeakBisim_weak_abs {α β γ δ : Type}
+    (abs : α → HolItree β γ δ) (t t' : HolItree β γ δ) :
+    HolWeakBisimUpfromAbs (abs, abs) t t' ↔ HolWbisim t t' := by
+  constructor
+  · intro h
+    exact holWeakBisim_cyclic_to_wbisim abs abs
+      (fun r => holWbisim_weak_bisim_upfrom_abs (abs r) (abs r)
+        abs abs (holWbisim_refl (abs r))) h
+  · intro h
+    exact holWbisim_weak_upfrom_abs t t' abs h
+
+/-- Original `cyclic_weak_bisim_upfrom_abs`: cyclic weak bisimulation up to an
+    abstraction pair is pointwise weak bisimilarity. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml"
+  "cyclic_weak_bisim_upfrom_abs" 2045]
+theorem holWeakBisim_cyclic {α β γ δ : Type}
+    (abs : α → HolItree β γ δ) (abs' : α → HolItree β γ δ) :
+    (∀ r, HolWeakBisimUpfromAbs (abs, abs') (abs r) (abs' r)) ↔
+      ∀ r, HolWbisim (abs r) (abs' r) := by
+  constructor
+  · intro hcyc r
+    exact holWeakBisim_cyclic_to_wbisim abs abs' hcyc (hcyc r)
+  · intro hw r
+    exact holWbisim_weak_bisim_upfrom_abs (abs r) (abs' r) abs abs' (hw r)
+
 end Flapjack
