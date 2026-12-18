@@ -1433,6 +1433,11 @@ theorem holStripTau_inj {α ε ρ : Type} (t t' t'' : HolItree α ε ρ)
 def holRelToReln {α β : Type} (R : α → β → Prop) : Set (α × β) :=
   {p | R p.1 p.2}
 
+/-- `reln_to_rel`: HOL's inverse encoding from a set of pairs to a binary
+    relation. -/
+def holRelnToRel {α β : Type} (S : Set (α × β)) : α → β → Prop :=
+  fun x y => (x, y) ∈ S
+
 /-- Original `wbisim_functional_def`: the functional whose greatest fixed point
     is weak bisimilarity. -/
 @[hol "HOL/src/coalgebras/itreeTauScript.sml" "wbisim_functional_def" 748]
@@ -2896,5 +2901,104 @@ theorem holIter_seed_wbisim {α β γ δ ε ζ : Type}
   exact holBind_resp_wbisim (body seed) (body seed')
     (holIterK body) (holIterK body)
     ⟨h.2, fun r => holWbisim_refl _⟩
+
+/-- `set_compatible`: HOL companionTheory's set-compatibility predicate,
+    used by `upto_taus_compatible`. -/
+def holSetCompatible {σ : Type} (b f : Set σ → Set σ) : Prop :=
+  Monotone f ∧ ∀ X, f (b X) ⊆ b (f X)
+
+/-- Original `upto_taus_func_def`: the Tau-closure of a relation-set. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "upto_taus_func_def" 1237]
+def holUpto_taus_func {α β γ δ ε ζ : Type}
+    (R : Set (HolItree α β γ × HolItree δ ε ζ)) :
+    Set (HolItree α β γ × HolItree δ ε ζ) :=
+  R ∪ holRelToReln (HolAfterTaus (holRelnToRel R))
+
+private theorem holAfterTaus_mono {α ε ρ δ ζ η : Type}
+    {R S : HolItree α ε ρ → HolItree δ ζ η → Prop}
+    (hRS : ∀ x y, R x y → S x y) {x : HolItree α ε ρ}
+    {y : HolItree δ ζ η} (h : HolAfterTaus R x y) : HolAfterTaus S x y := by
+  induction h with
+  | rel hxy => exact HolAfterTaus.rel (hRS _ _ hxy)
+  | tauL h ih => exact HolAfterTaus.tauL ih
+  | tauR h ih => exact HolAfterTaus.tauR ih
+
+private theorem holUpto_taus_func_tauL {α β γ : Type}
+    (X : Set (HolItree α β γ × HolItree α β γ)) {x y : HolItree α β γ}
+    (h : (x, y) ∈ holUpto_taus_func X) :
+    (tau x, y) ∈ holUpto_taus_func X := by
+  rcases h with hR | hA
+  · exact Or.inr (HolAfterTaus.tauL (HolAfterTaus.rel hR))
+  · exact Or.inr (HolAfterTaus.tauL hA)
+
+private theorem holUpto_taus_func_tauR {α β γ : Type}
+    (X : Set (HolItree α β γ × HolItree α β γ)) {x y : HolItree α β γ}
+    (h : (x, y) ∈ holUpto_taus_func X) :
+    (x, tau y) ∈ holUpto_taus_func X := by
+  rcases h with hR | hA
+  · exact Or.inr (HolAfterTaus.tauR (HolAfterTaus.rel hR))
+  · exact Or.inr (HolAfterTaus.tauR hA)
+
+private theorem holWbisimFunctional_tau_closed {α β γ : Type}
+    (X : Set (HolItree α β γ × HolItree α β γ)) {t t' : HolItree α β γ}
+    (h : (t, t') ∈ holWbisimFunctional (holUpto_taus_func X)) :
+    (tau t, t') ∈ holWbisimFunctional (holUpto_taus_func X) ∧
+      (t, tau t') ∈ holWbisimFunctional (holUpto_taus_func X) := by
+  rcases h with ⟨r, h1, h2⟩ | ⟨e, k, k', h1, h2, hk⟩ |
+    ⟨u, v, hpair, huv⟩
+  · exact ⟨Or.inl ⟨r, HolStripTau.tau h1, h2⟩,
+      Or.inl ⟨r, h1, HolStripTau.tau h2⟩⟩
+  · exact ⟨Or.inr (Or.inl ⟨e, k, k', HolStripTau.tau h1, h2, hk⟩),
+      Or.inr (Or.inl ⟨e, k, k', h1, HolStripTau.tau h2, hk⟩)⟩
+  · rw [Prod.mk.injEq] at hpair
+    rcases hpair with ⟨rfl, rfl⟩
+    refine ⟨Or.inr (Or.inr ⟨tau u, v, rfl,
+      holUpto_taus_func_tauL X huv⟩),
+      Or.inr (Or.inr ⟨u, tau v, rfl, holUpto_taus_func_tauR X huv⟩)⟩
+
+private theorem holAfterTaus_subset_wbisimFunctional {α β γ : Type}
+    (X : Set (HolItree α β γ × HolItree α β γ)) {x y : HolItree α β γ}
+    (h : HolAfterTaus
+      (holRelnToRel (holWbisimFunctional (α := α) (ε := β) (ρ := γ) X))
+      x y) :
+    (x, y) ∈ holWbisimFunctional
+      (holUpto_taus_func (α := α) (β := β) (γ := γ)
+        (δ := α) (ε := β) (ζ := γ) X) := by
+  induction h with
+  | rel hxy =>
+    exact holWbisimFunctional_cancel
+      (X := X)
+      (Y := holUpto_taus_func (α := α) (β := β) (γ := γ)
+        (δ := α) (ε := β) (ζ := γ) X)
+      (fun p hp => Or.inl hp) hxy
+  | tauL h ih => exact (holWbisimFunctional_tau_closed X ih).1
+  | tauR h ih => exact (holWbisimFunctional_tau_closed X ih).2
+
+/-- Original `upto_taus_compatible`: the Tau-up-to functional is compatible
+    with the weak-bisimulation functional. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "upto_taus_compatible" 1241]
+theorem holUpto_taus_compatible {α β γ : Type} :
+    holSetCompatible
+      (holWbisimFunctional (α := α) (ε := β) (ρ := γ))
+      (holUpto_taus_func (α := α) (β := β) (γ := γ)
+        (δ := α) (ε := β) (ζ := γ)) := by
+  constructor
+  · intro X Y hXY p hp
+    rcases p with ⟨x, y⟩
+    rcases hp with hpR | hpA
+    · exact Or.inl (hXY hpR)
+    · right
+      have hpa : HolAfterTaus (holRelnToRel X) x y := hpA
+      have hrel : ∀ u v, holRelnToRel X u v → holRelnToRel Y u v :=
+        fun u v huv => hXY huv
+      exact holAfterTaus_mono hrel hpa
+  · intro X p hp
+    rcases p with ⟨x, y⟩
+    rcases hp with hpR | hpA
+    · exact holWbisimFunctional_cancel (fun q hq => Or.inl hq) hpR
+    · have hpa : HolAfterTaus
+          (holRelnToRel (holWbisimFunctional (α := α) (ε := β) (ρ := γ) X))
+          x y := hpA
+      exact holAfterTaus_subset_wbisimFunctional X hpa
 
 end Flapjack
