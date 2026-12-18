@@ -2714,7 +2714,8 @@ private theorem bstHOL_setKvar {width : Nat} {σ : Type} [NeZero width]
     (value : ValueHOL width) :
     bstHOL (setKvarHOLFinite kind name value state) =
       setKvarBState kind name value (bstHOL state) := by
-  cases kind <;> rfl
+  cases kind
+  all_goals rfl
 
 /-- The `DecCall` arm of `evaluate_mrec_FUNPOW_Ret_io_events`
     (`pan_itreeEquivProofScript.sml:1698`).  The callee and continuation both
@@ -3421,7 +3422,8 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                                           { postState with
                                             locals := (extHOL s' k ffi).locals }).ffi =
                                           postState.ffi := by
-                                        cases kind <;> rfl
+                                        cases kind
+                                        all_goals rfl
                                       rw [hffi] at hIo
                                       exact hIo
                                     obtain ⟨n1, hn1⟩ := hrunBody (some (.returned retv)) postState
