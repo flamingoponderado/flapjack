@@ -172,3 +172,4 @@ val _ = emit "after_taus_itree_wbisim_spin_spin_typed"
   itreeTauTheory.after_taus_itree_wbisim_spin_spin;
 val _ = emit "after_taus_itree_wbisim_itree_wbisim_typed"
   itreeTauTheory.after_taus_itree_wbisim_itree_wbisim;
+val _ = emit "after_taus_rules_typed" itreeTauTheory.after_taus_rules;

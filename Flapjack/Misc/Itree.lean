@@ -2661,4 +2661,185 @@ theorem holBind_resp_wbisim {α ε ρ δ : Type}
     holBind_resp_k_wbisim b k1 k2 hk
   exact holWbisim_trans _ _ _ ⟨h1, h2⟩
 
+/-- Original `itree_wbisim_coind_upto`: coinduction with weak bisimilarity
+    already allowed in every recursive position. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_wbisim_coind_upto" 850]
+theorem holWbisim_coind_upto {α ε ρ : Type}
+    (R : HolItree α ε ρ → HolItree α ε ρ → Prop)
+    (hR : ∀ t t', R t t' →
+      (∃ t2 t3, t = tau t2 ∧ t' = tau t3 ∧ (R t2 t3 ∨ HolWbisim t2 t3)) ∨
+      (∃ (e : ε) (k k' : α → HolItree α ε ρ),
+        HolStripTau t (vis e k) ∧ HolStripTau t' (vis e k') ∧
+          ∀ r, R (k r) (k' r) ∨ HolWbisim (k r) (k' r)) ∨
+      (∃ r, HolStripTau t (ret r) ∧ HolStripTau t' (ret r)) ∨
+      HolWbisim t t') :
+    ∀ t t', R t t' → HolWbisim t t' := by
+  intro t t' h
+  refine holWbisim_strong_coind (R := R) ?_ t t' h
+  intro x y hxy
+  rcases hR x y hxy with h | h | h | hw
+  · exact Or.inl h
+  · exact Or.inr (Or.inl h)
+  · exact Or.inr (Or.inr h)
+  · exact holWbisim_strongCases R hw
+
+/-- Original `after_taus`: the existential Tau closure of a relation. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "after_taus" 1214]
+inductive HolAfterTaus {α ε ρ δ ζ η : Type}
+    (R : HolItree α ε ρ → HolItree δ ζ η → Prop) :
+    HolItree α ε ρ → HolItree δ ζ η → Prop where
+  | rel {x y} : R x y → HolAfterTaus R x y
+  | tauL {x y} : HolAfterTaus R x y → HolAfterTaus R (tau x) y
+  | tauR {x y} : HolAfterTaus R x y → HolAfterTaus R x (tau y)
+
+/-- Original `after_taus_FUNPOW_TauL`: Tau iteration on the left preserves the
+    existential Tau closure. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "after_taus_FUNPOW_TauL" 1223]
+theorem holAfterTaus_funpow_tauL {α ε ρ δ ζ η : Type}
+    (R : HolItree α ε ρ → HolItree δ ζ η → Prop)
+    (x : HolItree α ε ρ) (y : HolItree δ ζ η) (n : Nat)
+    (h : HolAfterTaus R x y) : HolAfterTaus R ((tau^[n]) x) y := by
+  induction n with
+  | zero =>
+    simpa only [Function.iterate_zero_apply] using h
+  | succ n ih =>
+    rw [Function.iterate_succ_apply']
+    exact HolAfterTaus.tauL ih
+
+/-- Original `after_taus_FUNPOW_TauR`: Tau iteration on the right preserves the
+    existential Tau closure. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "after_taus_FUNPOW_TauR" 1230]
+theorem holAfterTaus_funpow_tauR {α ε ρ δ ζ η : Type}
+    (R : HolItree α ε ρ → HolItree δ ζ η → Prop)
+    (x : HolItree α ε ρ) (y : HolItree δ ζ η) (n : Nat)
+    (h : HolAfterTaus R x y) : HolAfterTaus R x ((tau^[n]) y) := by
+  induction n with
+  | zero =>
+    simpa only [Function.iterate_zero_apply] using h
+  | succ n ih =>
+    rw [Function.iterate_succ_apply']
+    exact HolAfterTaus.tauR ih
+
+/-- Original `after_taus_itree_strong_bisim_spin_spin`: equality after Taus
+    with a spin right side forces a spin left side. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml"
+  "after_taus_itree_strong_bisim_spin_spin" 1684]
+theorem holAfterTaus_strong_bisim_spin_spin {α ε ρ : Type} :
+    ∀ t t' : HolItree α ε ρ,
+      HolAfterTaus (fun x y : HolItree α ε ρ => x = y) t t' →
+        t' = holSpin (α := α) (ε := ε) (ρ := ρ) →
+          t = holSpin (α := α) (ε := ε) (ρ := ρ) := by
+  intro t t' h
+  induction h with
+  | rel hxy =>
+    intro ht'
+    exact hxy.trans ht'
+  | tauL h ih =>
+    intro hy
+    have hx : _ = holSpin (α := α) (ε := ε) (ρ := ρ) := ih hy
+    rw [hx]
+    exact holSpin_eq.symm
+  | tauR h ih =>
+    intro hty
+    have hy : _ = holSpin (α := α) (ε := ε) (ρ := ρ) :=
+      (tau_inj _ _).mp (hty.trans holSpin_eq)
+    exact ih hy
+
+/-- Original `after_taus_itree_strong_bisim_strip_tau`: equality after Taus is
+    common stripping or two spins. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml"
+  "after_taus_itree_strong_bisim_strip_tau" 1695]
+theorem holAfterTaus_strong_bisim_strip_tau {α ε ρ : Type}
+    (t t' : HolItree α ε ρ) :
+    HolAfterTaus (fun x y : HolItree α ε ρ => x = y) t t' ↔
+      (∃ t'', HolStripTau t t'' ∧ HolStripTau t' t'') ∨
+        (t = holSpin (α := α) (ε := ε) (ρ := ρ) ∧
+          t' = holSpin (α := α) (ε := ε) (ρ := ρ)) := by
+  constructor
+  · intro h
+    induction h with
+    | rel hxy =>
+      rename_i x y
+      rw [hxy]
+      by_cases hstrip : ∃ u : HolItree α ε ρ, HolStripTau y u
+      · obtain ⟨u, hu⟩ := hstrip
+        exact Or.inl ⟨u, hu, hu⟩
+      · have hs : y = holSpin (α := α) (ε := ε) (ρ := ρ) :=
+          holStripTau_spin y (fun u hu => hstrip ⟨u, hu⟩)
+        exact Or.inr ⟨hs, hs⟩
+    | tauL h ih =>
+      rename_i x y
+      rcases ih with ⟨t'', h1, h2⟩ | ⟨hx, hy⟩
+      · exact Or.inl ⟨t'', HolStripTau.tau h1, h2⟩
+      · rw [hx]
+        exact Or.inr ⟨holSpin_eq.symm, hy⟩
+    | tauR h ih =>
+      rename_i x y
+      rcases ih with ⟨t'', h1, h2⟩ | ⟨hx, hy⟩
+      · exact Or.inl ⟨t'', h1, HolStripTau.tau h2⟩
+      · rw [hy]
+        exact Or.inr ⟨hx, holSpin_eq.symm⟩
+  · rintro (⟨t'', h1, h2⟩ | ⟨h1, h2⟩)
+    · obtain ⟨n, hn⟩ := holStripTau_funpow t t'' h1
+      obtain ⟨m, hm⟩ := holStripTau_funpow t' t'' h2
+      rw [hn, hm]
+      have hbase : HolAfterTaus (fun x y : HolItree α ε ρ => x = y)
+          t'' t'' := HolAfterTaus.rel rfl
+      have hL := holAfterTaus_funpow_tauL
+        (fun x y : HolItree α ε ρ => x = y) t'' t'' n hbase
+      exact holAfterTaus_funpow_tauR
+        (fun x y : HolItree α ε ρ => x = y) ((tau^[n]) t'') t'' m hL
+    · rw [h1, h2]
+      exact HolAfterTaus.rel rfl
+
+/-- Original `after_taus_itree_wbisim_spin_spin`: weak bisimulation after Taus
+    with a spin right side forces a spin left side. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml"
+  "after_taus_itree_wbisim_spin_spin" 1715]
+theorem holAfterTaus_wbisim_spin_spin {α ε ρ : Type} :
+    ∀ t t' : HolItree α ε ρ,
+      HolAfterTaus HolWbisim t t' →
+        t' = holSpin (α := α) (ε := ε) (ρ := ρ) →
+          t = holSpin (α := α) (ε := ε) (ρ := ρ) := by
+  intro t t' h
+  induction h with
+  | rel hxy =>
+    rename_i x y
+    intro ht'
+    have hx : HolWbisim x (holSpin (α := α) (ε := ε) (ρ := ρ)) := by
+      rw [← ht']
+      exact hxy
+    exact (holWbisim_spin_eq x).mp hx
+  | tauL h ih =>
+    rename_i x y
+    intro hy
+    have hx : x = holSpin (α := α) (ε := ε) (ρ := ρ) := ih hy
+    rw [hx]
+    exact holSpin_eq.symm
+  | tauR h ih =>
+    rename_i x y
+    intro hty
+    have hy : y = holSpin (α := α) (ε := ε) (ρ := ρ) :=
+      (tau_inj y (holSpin (α := α) (ε := ε) (ρ := ρ))).mp
+        (hty.trans holSpin_eq)
+    exact ih hy
+
+/-- Original `after_taus_itree_wbisim_itree_wbisim`: the Tau closure of weak
+    bisimilarity is weak bisimilarity itself. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml"
+  "after_taus_itree_wbisim_itree_wbisim" 1727]
+theorem holAfterTaus_wbisim_wbisim {α ε ρ : Type}
+    (t t' : HolItree α ε ρ) :
+    HolAfterTaus HolWbisim t t' ↔ HolWbisim t t' := by
+  constructor
+  · intro h
+    induction h with
+    | rel hxy => exact hxy
+    | tauL h ih => exact holWbisim_tau_left ih
+    | tauR h ih =>
+      exact holWbisim_sym _ _
+        (holWbisim_tau_left (holWbisim_sym _ _ ih))
+  · intro h
+    exact HolAfterTaus.rel h
+
 end Flapjack
