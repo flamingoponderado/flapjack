@@ -170,6 +170,27 @@ structure HolRef where
   /-- Subset of `namesAsString` identifiers classified by source review as
       byte-observable; these require a same-module checked witness. -/
   namesAsStringBoundary : Array String := #[]
+  /-- Type binders whose HOL `'a word` carrier is represented in the display
+      path by the reviewed `CakeDisplayWord` class, the executable production
+      rendering whose reviewed instance is `BitVec width` with
+      `CakeDisplayWord.toNat = BitVec.toNat`. Each listed name must be a type
+      binder with exactly one `[CakeDisplayWord _]` instance in the signature,
+      and the module must contain the checked witness
+      `holCakeDisplayWordWitness_<declaration>` proving that the class
+      projection agrees with `BitVec.toNat` at the canonical instance. This is
+      a representation statement only: it authorizes no other change to the
+      declaration's hypotheses, result or word model, and it may combine only
+      with `names_as_string`. -/
+  cakeDisplayWord : Array String := #[]
+  /-- The reviewed HOL `str_tree_to_strs`/`display_to_str_tree` string rendering:
+      the `mlstring` separator and string-tree payloads are rendered with Lean
+      `String` through the reviewed display layer. The module must contain a
+      checked witness `holStrTreeWitness_<declaration>` proving a
+      `DisplayStrTreeRanged` (or `DisplayPrettyRanged`) result. This is a
+      representation statement only: it authorizes no other change to the
+      declaration's hypotheses, result or carriers, and it is mutually
+      exclusive with the other representation qualifiers. -/
+  strTreeAsStrings : Bool := false
   /-- Structure fields whose HOL `|->` finite-map carrier is represented by the
       reviewed canonical translation `HolFiniteMapExact`. Each named field must
       be a field of a same-module structure whose declared type uses
@@ -222,6 +243,15 @@ structure HolRef where
       for consumed map inputs whose declaration result is not a map; it is
       distinct from the map-valued result qualifier. -/
   fmapAsFiniteSupportParameters : Array String := #[]
+  /-- One explicit `HolFiniteMapExact` input binder plus one `HolFiniteMapExact`
+      component of a bare product result. The array holds
+      `[map_parameter, result_component]`. The input needs the same parameter
+      codec witness as `fmap_as_finite_support_parameters`, and the returned
+      component needs a same-module `holFmapAsFiniteSupportResultWitness_<decl>`
+      lookup-level witness. This records only the canonical map representation
+      of both carriers; it authorizes no changed quantifiers, hypotheses,
+      conclusions, `BEq` side conditions, or word-model differences. -/
+  fmapAsFiniteSupportParameterProductResult : Array String := #[]
   /-- The reviewed closure simulation's direct `code1` map parameter and the
       first map domain of its higher-order `rel` parameter. This narrow
       qualifier requires the dedicated source and elaborated audits. -/
@@ -286,6 +316,19 @@ structure HolRef where
       statement only; it does not authorize changed hypotheses, conclusions,
       side conditions, or word-model differences. -/
   fmapAsFiniteSupportEquality : Bool := false
+  /-- The constant empty finite-map carrier: HOL's `FEMPTY` (a bare constant
+      empty `|->` map) is rendered by the reviewed constant
+      `HolFiniteMapExact.empty` in the tagged declaration's own signature. The
+      qualifier covers only that constant occurrence: no `HolFiniteMapExact`
+      binder may appear in the signature (those need
+      `fmap_as_finite_support_parameters`), and it cannot combine with any
+      other representation qualifier. A same-module checked witness
+      `holFmapAsFiniteSupportEmptyWitness_<decl>` must state the unconditional
+      lookup-level correspondence of the canonical empty carrier to the raw
+      constant-`none` map. This is a representation statement only; it
+      authorizes no changed quantifiers, hypotheses, conclusions, side
+      conditions, or word-model differences. -/
+  fmapAsFiniteSupportEmpty : Bool := false
   /-- The candidate standard translation of HOL's type-indexed `'a word` (with
       dimension `dimindex (:α)`) to Lean's positive-width `BitVec width` and of
       HOL's `'ffi ffi_state` to a universe-0 Lean host type. A declaration
@@ -308,6 +351,17 @@ structure HolRef where
       explicit Nat binders with separate NeZero instances. This records only
       numeric dimindex/dimword translation, not word or real approximation. -/
   wordDimensionsAsWidths : Array String := #[]
+  /-- Canonical finite-set enumeration rendering: the HOL declaration uses
+      `SET_TO_LIST` (whose order is unspecified, since HOL builds it by
+      repeated `CHOICE`), and the Lean counterpart uses the reviewed canonical
+      `setToList` (`Flapjack/Misc/SetToList.lean`, the `Finset.toList` order).
+      The qualifier records that order-independence is claimed only up to the
+      observed domain: every observed use consumes the enumeration through
+      order-insensitive sparse-tree insertion, and the sets involved are
+      finite (HOL's `SET_TO_LIST` diverges on infinite sets, where the Lean
+      rendering returns the empty list). It authorizes no other statement,
+      hypothesis, carrier or evaluator difference. -/
+  setAsListCanonical : Bool := false
   /-- Reviewed binary64 real-rendering translation: HOL `real` values inside
       the HOL standard-library IEEE rounding specification (`binary_ieee`,
       `machine_ieee`) are represented by Lean `Rat` when the real is rational
@@ -343,14 +397,31 @@ structure HolRef where
   writeWord64ExistentialInhabitants : Array String := #[]
   /-- Independent inhabited witness types at the reviewed unused-existential sites. -/
   holUnusedExistentialInhabitants : Array String := #[]
+  /-- Type binders whose single `Nonempty`/`Inhabited` instance exists only to
+      render HOL's choice operator `@` as `Classical.epsilon`. HOL types are
+      always inhabited, so the rendering needs the instance explicitly where
+      HOL's statement has no such hypothesis. Every listed name must be a type
+      binder with exactly one such instance, every instance in the signature
+      must be listed, and the declaration's own source must use
+      `Classical.epsilon`. The qualifier records only that rendering; it
+      authorises no other instance, hypothesis, or statement change, and source
+      review must confirm the instance is used only through that rendering. -/
+  holChoiceInhabitants : Array String := #[]
+  /-- A HOL definition that copies named `|->` fields between two reviewed
+      carriers (`from`, `to`) that both declare them, e.g. the state-valued
+      `ext_def`/`bst_def` conversions and `bvl_to_bvi_def`.  The array holds
+      `[from, to, field, ...]`.  It records only that translation: no change to
+      quantifiers, hypotheses, conclusions, `BEq` conditions or word models. -/
+  fmapAsFiniteSupportCrossCarrier : Array String := #[]
   deriving Inhabited, Repr, BEq
 
 open Lean Meta
 
 declare_syntax_cat holQualifier
 syntax "(" "list_as_array" ":=" "[" ident,+ "]" ")" : holQualifier
-syntax "(" "names_as_string" ":=" "[" ident,+ "]" ")" : holQualifier
-syntax "(" "names_as_string_boundary" ":=" "[" ident,+ "]" ")" : holQualifier
+syntax "(" "names_as_string" ":=" "[" ident,* "]" ")" : holQualifier
+syntax "(" "names_as_string_boundary" ":=" "[" ident,* "]" ")" : holQualifier
+syntax "(" "cake_display_word" ":=" "[" ident,+ "]" ")" : holQualifier
 syntax "(" "fmap_as_finite_support" ":=" "[" ident,+ "]" ")" : holQualifier
 syntax "(" "fmap_as_finite_support_function" ":=" "[" ident,+ "]" ")" : holQualifier
 syntax "(" "fmap_as_finite_support_tuple" ":=" "[" ident,+ "]" ")" : holQualifier
@@ -365,6 +436,9 @@ syntax "(" "fmap_as_finite_support_parameter_tuple_observations" ":="
 syntax "(" "fmap_as_finite_support_conjunct_universals" ":=" "[" ident,+ "]" ")" : holQualifier
 syntax "(" "fmap_as_finite_support_result" ")" : holQualifier
 syntax "(" "fmap_as_finite_support_parameters" ":=" "[" ident,+ "]" ")" : holQualifier
+syntax "(" "fmap_as_finite_support_parameter_product_result" ":="
+  "(" "map_parameter" ":=" ident ")"
+  "(" "result_component" ":=" ident ")" ")" : holQualifier
 syntax "(" "fmap_as_finite_support_parameter_predicate_domain" ":=" "[" ident,+ "]" ")" : holQualifier
 syntax "(" "fmap_as_finite_support_universals" ":=" "[" ident,+ "]" ")" : holQualifier
 syntax "(" "fmap_as_finite_support_result_observations" ":=" "[" ident,+ "]" ")" : holQualifier
@@ -375,7 +449,10 @@ syntax "(" "fmap_as_finite_support_existentials" ":=" "[" ident,+ "]" ")" : holQ
 syntax "(" "fmap_as_finite_support_relation" ":=" "[" ident,* "]" ")" : holQualifier
 syntax "(" "fmap_as_finite_support_equalities" ")" : holQualifier
 syntax "(" "fmap_as_finite_support_equality" ")" : holQualifier
+syntax "(" "fmap_as_finite_support_empty" ")" : holQualifier
 syntax "(" "words_as_type_indexed_bitvec" ")" : holQualifier
+syntax "(" "set_as_list_canonical" ")" : holQualifier
+syntax "(" "str_tree_as_strings" ")" : holQualifier
 syntax "(" "word_dimension_as_width" ":=" ident ")" : holQualifier
 syntax "(" "word_dimensions_as_widths" ":=" "[" ident,* "]" ")" : holQualifier
 syntax "(" "reals_as_rational_cuts" ")" : holQualifier
@@ -386,10 +463,20 @@ syntax "(" "gc_lemma_existential_inhabitants" ":=" "[" ident,+ "]" ")" : holQual
 syntax "(" "new_ref_existential_inhabitants" ":=" "[" ident,+ "]" ")" : holQualifier
 syntax "(" "write_word64_existential_inhabitants" ":=" "[" ident,+ "]" ")" : holQualifier
 syntax "(" "hol_unused_existential_inhabitants" ":=" "[" ident,+ "]" ")" : holQualifier
+syntax "(" "hol_choice_inhabitants" ":=" "[" ident,+ "]" ")" : holQualifier
+syntax "(" "fmap_as_finite_support_cross_carrier" ":="
+  "(" ident ":=" ident ")" "(" ident ":=" ident ")"
+  "(" ident ":=" "[" ident,* "]" ")" ")" : holQualifier
 syntax (name := hol) "hol " str str (num)? holQualifier* : attr
 
+/-- Drop Lean's identifier-escape guillemets from a printed name, so that an
+ambiguous leaf name written as `«BvlSem.State»` is stored as `BvlSem.State`. -/
+private def stripGuillemets (s : String) : String :=
+  String.ofList (s.toList.filter (fun c => c != '«' && c != '»'))
+
 private def checkedHolRef (path name : String) (line? : Option Nat := none)
-    (listAsArray namesAsString namesAsStringBoundary fmapAsFiniteSupport : Array String := #[])
+    (listAsArray namesAsString namesAsStringBoundary cakeDisplayWord
+      fmapAsFiniteSupport : Array String := #[])
     (fmapAsFiniteSupportResult : Bool := false)
     (fmapAsFiniteSupportFunction : Array String := #[])
     (fmapAsFiniteSupportHeterogeneousFunction : Array String := #[])
@@ -408,7 +495,13 @@ private def checkedHolRef (path name : String) (line? : Option Nat := none)
     (fmapAsFiniteSupportParameterObservations : Bool := false)
     (fmapAsFiniteSupportParameterPredicateDomain : Array String := #[])
     (fmapAsFiniteSupportUniversals : Array String := #[])
-    (totalFunctionInhabitants : Array String := #[]) : CoreM HolRef := do
+    (totalFunctionInhabitants : Array String := #[])
+    (holChoiceInhabitants : Array String := #[])
+    (fmapAsFiniteSupportCrossCarrier : Array String := #[])
+    (fmapAsFiniteSupportEmpty : Bool := false)
+    (setAsListCanonical : Bool := false)
+    (strTreeAsStrings : Bool := false)
+    (fmapAsFiniteSupportParameterProductResult : Array String := #[]) : CoreM HolRef := do
   unless (path.startsWith "cakeml/" && path.endsWith ".sml" ||
       -- Pinned upstream HOL submodule; `scripts/check-hol-refs.py` verifies the
       -- gitlink, checkout commit and blob of every cited `HOL/...` file.
@@ -430,6 +523,46 @@ private def checkedHolRef (path name : String) (line? : Option Nat := none)
     throwError "@[hol]: names_as_string_boundary identifiers must be distinct"
   unless namesAsStringBoundary.all namesAsString.contains do
     throwError "@[hol]: names_as_string_boundary identifiers must also appear in names_as_string"
+  if cakeDisplayWord.toList.eraseDups.length != cakeDisplayWord.size then
+    throwError "@[hol]: cake_display_word binders must be distinct"
+  if !cakeDisplayWord.isEmpty &&
+      (!listAsArray.isEmpty ||
+       !fmapAsFiniteSupport.isEmpty || fmapAsFiniteSupportResult ||
+       !fmapAsFiniteSupportFunction.isEmpty || !fmapAsFiniteSupportTuple.isEmpty ||
+       !fmapAsFiniteSupportHeterogeneousFunction.isEmpty ||
+       !fmapAsFiniteSupportParameters.isEmpty ||
+       !fmapAsFiniteSupportExistentials.isEmpty ||
+       !fmapAsFiniteSupportRelation.isEmpty || fmapAsFiniteSupportEqualities ||
+       fmapAsFiniteSupportEquality || fmapAsFiniteSupportEmpty ||
+       !fmapAsFiniteSupportResultObservations.isEmpty ||
+       fmapAsFiniteSupportParameterObservations ||
+       !fmapAsFiniteSupportParameterPredicateDomain.isEmpty ||
+       !fmapAsFiniteSupportUniversals.isEmpty || wordsAsTypeIndexedBitvec ||
+       wordDimensionAsWidth.isSome || !wordDimensionsAsWidths.isEmpty ||
+       realsAsRationalCuts || !nestedListRelAsMutual.isEmpty ||
+       !totalFunctionInhabitants.isEmpty || !holChoiceInhabitants.isEmpty ||
+       !fmapAsFiniteSupportCrossCarrier.isEmpty || setAsListCanonical) then
+    throwError "@[hol]: cake_display_word may combine only with names_as_string"
+  if strTreeAsStrings &&
+      (!listAsArray.isEmpty || !namesAsString.isEmpty ||
+       !namesAsStringBoundary.isEmpty || !cakeDisplayWord.isEmpty ||
+       !fmapAsFiniteSupport.isEmpty || fmapAsFiniteSupportResult ||
+       !fmapAsFiniteSupportFunction.isEmpty || !fmapAsFiniteSupportTuple.isEmpty ||
+       !fmapAsFiniteSupportHeterogeneousFunction.isEmpty ||
+       !fmapAsFiniteSupportParameters.isEmpty ||
+       !fmapAsFiniteSupportExistentials.isEmpty ||
+       !fmapAsFiniteSupportRelation.isEmpty || fmapAsFiniteSupportEqualities ||
+       fmapAsFiniteSupportEquality || fmapAsFiniteSupportEmpty ||
+       !fmapAsFiniteSupportResultObservations.isEmpty ||
+       fmapAsFiniteSupportParameterObservations ||
+       !fmapAsFiniteSupportParameterPredicateDomain.isEmpty ||
+       !fmapAsFiniteSupportUniversals.isEmpty || wordsAsTypeIndexedBitvec ||
+       wordDimensionAsWidth.isSome || !wordDimensionsAsWidths.isEmpty ||
+       realsAsRationalCuts || !nestedListRelAsMutual.isEmpty ||
+       !totalFunctionInhabitants.isEmpty || !holChoiceInhabitants.isEmpty ||
+       !fmapAsFiniteSupportCrossCarrier.isEmpty || setAsListCanonical) then
+    throwError ("@[hol]: str_tree_as_strings is mutually exclusive with other " ++
+      "representation qualifiers")
   if fmapAsFiniteSupport.toList.eraseDups.length != fmapAsFiniteSupport.size then
     throwError "@[hol]: fmap_as_finite_support fields must be distinct"
   if fmapAsFiniteSupportFunction.toList.eraseDups.length != fmapAsFiniteSupportFunction.size then
@@ -439,6 +572,30 @@ private def checkedHolRef (path name : String) (line? : Option Nat := none)
     throwError "@[hol]: fmap_as_finite_support_heterogeneous_function positions must be distinct"
   if fmapAsFiniteSupportParameters.toList.eraseDups.length != fmapAsFiniteSupportParameters.size then
     throwError "@[hol]: fmap_as_finite_support_parameters binders must be distinct"
+  if !fmapAsFiniteSupportParameterProductResult.isEmpty then
+    let parts := (fmapAsFiniteSupportParameterProductResult.getD 1 "").splitOn "_"
+    unless fmapAsFiniteSupportParameterProductResult.size == 2 && parts.length == 2 &&
+        parts.head! == "component" && !(parts.getLast!).isEmpty &&
+        (parts.getLast!).all Char.isDigit &&
+        !(fmapAsFiniteSupportParameterProductResult[0]!).isEmpty do
+      throwError "@[hol]: fmap_as_finite_support_parameter_product_result requires \
+        (map_parameter := <binder>) (result_component := component_N)"
+    if !listAsArray.isEmpty || !namesAsString.isEmpty || !namesAsStringBoundary.isEmpty ||
+        !cakeDisplayWord.isEmpty || !fmapAsFiniteSupport.isEmpty || fmapAsFiniteSupportResult ||
+        !fmapAsFiniteSupportFunction.isEmpty || !fmapAsFiniteSupportTuple.isEmpty ||
+        !fmapAsFiniteSupportHeterogeneousFunction.isEmpty ||
+        !fmapAsFiniteSupportParameters.isEmpty || !fmapAsFiniteSupportExistentials.isEmpty ||
+        !fmapAsFiniteSupportRelation.isEmpty || fmapAsFiniteSupportEqualities ||
+        fmapAsFiniteSupportEquality || fmapAsFiniteSupportEmpty ||
+        !fmapAsFiniteSupportResultObservations.isEmpty ||
+        fmapAsFiniteSupportParameterObservations ||
+        !fmapAsFiniteSupportParameterPredicateDomain.isEmpty ||
+        !fmapAsFiniteSupportUniversals.isEmpty || wordsAsTypeIndexedBitvec ||
+        wordDimensionAsWidth.isSome || !wordDimensionsAsWidths.isEmpty ||
+        realsAsRationalCuts || !nestedListRelAsMutual.isEmpty || setAsListCanonical ||
+        strTreeAsStrings then
+      throwError "@[hol]: fmap_as_finite_support_parameter_product_result is mutually \
+        exclusive with other representation qualifiers"
   if fmapAsFiniteSupportExistentials.toList.eraseDups.length != fmapAsFiniteSupportExistentials.size then
     throwError "@[hol]: fmap_as_finite_support_existentials binders must be distinct"
   if fmapAsFiniteSupportRelation.toList.eraseDups.length != fmapAsFiniteSupportRelation.size then
@@ -568,8 +725,31 @@ private def checkedHolRef (path name : String) (line? : Option Nat := none)
         !fmapAsFiniteSupportResultObservations.isEmpty || wordsAsTypeIndexedBitvec ||
         wordDimensionAsWidth.isSome || !wordDimensionsAsWidths.isEmpty || realsAsRationalCuts then
       throwError "@[hol]: nested_list_rel_as_mutual cannot combine with other qualifiers"
+  if fmapAsFiniteSupportEmpty &&
+      (!listAsArray.isEmpty || !namesAsString.isEmpty || !namesAsStringBoundary.isEmpty ||
+       !fmapAsFiniteSupport.isEmpty || fmapAsFiniteSupportResult ||
+       !fmapAsFiniteSupportFunction.isEmpty || !fmapAsFiniteSupportTuple.isEmpty ||
+       !fmapAsFiniteSupportHeterogeneousFunction.isEmpty ||
+       !fmapAsFiniteSupportParameters.isEmpty ||
+       !fmapAsFiniteSupportExistentials.isEmpty || !fmapAsFiniteSupportRelation.isEmpty ||
+       fmapAsFiniteSupportEqualities || fmapAsFiniteSupportEquality ||
+       !fmapAsFiniteSupportResultObservations.isEmpty ||
+       fmapAsFiniteSupportParameterObservations ||
+       !fmapAsFiniteSupportParameterPredicateDomain.isEmpty ||
+       !fmapAsFiniteSupportUniversals.isEmpty || !nestedListRelAsMutual.isEmpty ||
+       wordsAsTypeIndexedBitvec || wordDimensionAsWidth.isSome ||
+       !wordDimensionsAsWidths.isEmpty || realsAsRationalCuts ||
+       !holChoiceInhabitants.isEmpty) then
+    throwError "@[hol]: fmap_as_finite_support_empty is mutually exclusive with \
+      other representation qualifiers"
   if totalFunctionInhabitants.toList.eraseDups.length != totalFunctionInhabitants.size then
     throwError "@[hol]: total_function_inhabitants binders must be distinct"
+  if holChoiceInhabitants.toList.eraseDups.length != holChoiceInhabitants.size then
+    throwError "@[hol]: hol_choice_inhabitants binders must be distinct"
+  if !fmapAsFiniteSupportCrossCarrier.isEmpty &&
+      (fmapAsFiniteSupportCrossCarrier.size < 3 ||
+       fmapAsFiniteSupportCrossCarrier[0]! == fmapAsFiniteSupportCrossCarrier[1]!) then
+    throwError "@[hol]: cross-carrier qualifier requires two distinct carriers and a field"
   pure {
     nestedListRelAsMutual := nestedListRelAsMutual,
     fmapAsFiniteSupportTuple := fmapAsFiniteSupportTuple,
@@ -580,9 +760,16 @@ private def checkedHolRef (path name : String) (line? : Option Nat := none)
       fmapAsFiniteSupportParameterPredicateDomain,
     fmapAsFiniteSupportUniversals := fmapAsFiniteSupportUniversals,
     totalFunctionInhabitants := totalFunctionInhabitants,
+    holChoiceInhabitants := holChoiceInhabitants,
+    fmapAsFiniteSupportCrossCarrier := fmapAsFiniteSupportCrossCarrier,
+    fmapAsFiniteSupportEmpty := fmapAsFiniteSupportEmpty,
+    setAsListCanonical := setAsListCanonical,
+    strTreeAsStrings := strTreeAsStrings,
+    cakeDisplayWord := cakeDisplayWord,
     path, name, line?, listAsArray, namesAsString, namesAsStringBoundary,
     fmapAsFiniteSupport, fmapAsFiniteSupportResult, fmapAsFiniteSupportFunction,
     fmapAsFiniteSupportHeterogeneousFunction, fmapAsFiniteSupportParameters,
+    fmapAsFiniteSupportParameterProductResult,
     fmapAsFiniteSupportExistentials, fmapAsFiniteSupportRelation,
     fmapAsFiniteSupportEqualities, fmapAsFiniteSupportEquality,
     wordsAsTypeIndexedBitvec, wordDimensionAsWidth, wordDimensionsAsWidths,
@@ -596,6 +783,9 @@ private def parseHolQualifier (stx : Syntax) : CoreM (String × Array String × 
       pure ("names_as_string", names.getElems.map (fun name => name.getId.eraseMacroScopes.toString), false, #[])
   | `(holQualifier| (names_as_string_boundary := [$names:ident,*])) =>
       pure ("names_as_string_boundary", names.getElems.map (fun name => name.getId.eraseMacroScopes.toString), false, #[])
+  | `(holQualifier| (cake_display_word := [$binders:ident,*])) =>
+      pure ("cake_display_word", binders.getElems.map
+        (fun binder => binder.getId.eraseMacroScopes.toString), false, #[])
   | `(holQualifier| (fmap_as_finite_support := [$fields:ident,*])) =>
       pure ("fmap_as_finite_support", fields.getElems.map (fun field => field.getId.eraseMacroScopes.toString), false, #[])
   | `(holQualifier| (fmap_as_finite_support_function := [$positions:ident,*])) =>
@@ -622,6 +812,11 @@ private def parseHolQualifier (stx : Syntax) : CoreM (String × Array String × 
   | `(holQualifier| (fmap_as_finite_support_parameters := [$parameters:ident,*])) =>
       pure ("fmap_as_finite_support_parameters", parameters.getElems.map
         (fun parameter => parameter.getId.eraseMacroScopes.toString), false, #[])
+  | `(holQualifier| (fmap_as_finite_support_parameter_product_result :=
+        (map_parameter := $parameter:ident) (result_component := $component:ident))) =>
+      pure ("fmap_as_finite_support_parameter_product_result",
+        #[parameter.getId.eraseMacroScopes.toString,
+          component.getId.eraseMacroScopes.toString], false, #[])
   | `(holQualifier| (fmap_as_finite_support_parameter_predicate_domain := [$parameters:ident,*])) =>
       pure ("fmap_as_finite_support_parameter_predicate_domain", parameters.getElems.map
         (fun parameter => parameter.getId.eraseMacroScopes.toString), false, #[])
@@ -653,8 +848,14 @@ private def parseHolQualifier (stx : Syntax) : CoreM (String × Array String × 
       pure ("fmap_as_finite_support_equalities", #[], true, #[])
   | `(holQualifier| (fmap_as_finite_support_equality)) =>
       pure ("fmap_as_finite_support_equality", #[], true, #[])
+  | `(holQualifier| (fmap_as_finite_support_empty)) =>
+      pure ("fmap_as_finite_support_empty", #[], true, #[])
   | `(holQualifier| (words_as_type_indexed_bitvec)) =>
       pure ("words_as_type_indexed_bitvec", #[], true, #[])
+  | `(holQualifier| (set_as_list_canonical)) =>
+      pure ("set_as_list_canonical", #[], true, #[])
+  | `(holQualifier| (str_tree_as_strings)) =>
+      pure ("str_tree_as_strings", #[], true, #[])
   | `(holQualifier| (word_dimension_as_width := $width:ident)) =>
       pure ("word_dimension_as_width", #[width.getId.eraseMacroScopes.toString], false, #[])
   | `(holQualifier| (word_dimensions_as_widths := [$widths:ident,*])) =>
@@ -682,6 +883,20 @@ private def parseHolQualifier (stx : Syntax) : CoreM (String × Array String × 
   | `(holQualifier| (hol_unused_existential_inhabitants := [$binders:ident,*])) =>
       pure ("hol_unused_existential_inhabitants", binders.getElems.map
         (fun binder => binder.getId.eraseMacroScopes.toString), false, #[])
+  | `(holQualifier| (hol_choice_inhabitants := [$binders:ident,*])) =>
+      pure ("hol_choice_inhabitants", binders.getElems.map
+        (fun binder => binder.getId.eraseMacroScopes.toString), false, #[])
+  | `(holQualifier| (fmap_as_finite_support_cross_carrier :=
+        ($k1:ident := $v1:ident) ($k2:ident := $v2:ident)
+        ($k3:ident := [$fs:ident,*]))) =>
+      if k1.getId.eraseMacroScopes.toString != "src" ||
+          k2.getId.eraseMacroScopes.toString != "dst" ||
+          k3.getId.eraseMacroScopes.toString != "fields" then
+        throwError "@[hol]: cross-carrier qualifier requires src/dst/fields keys"
+      pure ("fmap_as_finite_support_cross_carrier",
+        #[stripGuillemets v1.getId.eraseMacroScopes.toString,
+          stripGuillemets v2.getId.eraseMacroScopes.toString] ++
+          fs.getElems.map (fun field => field.getId.eraseMacroScopes.toString), false, #[])
   | _ => throwError "@[hol]: malformed qualifier"
 
 private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
@@ -689,6 +904,7 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
     let mut listAsArray : Array String := #[]
     let mut namesAsString : Array String := #[]
     let mut namesAsStringBoundary : Array String := #[]
+    let mut cakeDisplayWord : Array String := #[]
     let mut fmapAsFiniteSupport : Array String := #[]
     let mut fmapAsFiniteSupportFunction : Array String := #[]
     let mut fmapAsFiniteSupportTuple : Array String := #[]
@@ -701,6 +917,8 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
     let mut seenConjunctUniversals := false
     let mut fmapAsFiniteSupportResult : Bool := false
     let mut fmapAsFiniteSupportParameters : Array String := #[]
+    let mut parameterProductResult : Array String := #[]
+    let mut seenParameterProductResult := false
     let mut predicateDomain : Array String := #[]
     let mut seenPredicateDomain := false
     let mut universalMaps : Array String := #[]
@@ -709,7 +927,10 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
     let mut fmapAsFiniteSupportRelation : Array (String × String) := #[]
     let mut fmapAsFiniteSupportEqualities : Bool := false
     let mut fmapAsFiniteSupportEquality : Bool := false
+    let mut fmapAsFiniteSupportEmpty : Bool := false
     let mut wordsAsTypeIndexedBitvec : Bool := false
+    let mut setAsListCanonical : Bool := false
+    let mut strTreeAsStrings : Bool := false
     let mut wordDimensionAsWidth : Option String := none
     let mut wordDimensionsAsWidths : Array String := #[]
     let mut seenWordDimensionsAsWidths := false
@@ -723,11 +944,14 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
     let mut newRefExistentialInhabitants : Array String := #[]
     let mut writeWord64ExistentialInhabitants : Array String := #[]
     let mut holUnusedExistentialInhabitants : Array String := #[]
+    let mut holChoiceInhabitants : Array String := #[]
+    let mut crossCarrier : Array String := #[]
     for qualifier in qualifiers do
       let (kind, fields, isResult, pairs) ← parseHolQualifier qualifier
       if kind == "list_as_array" then listAsArray := listAsArray ++ fields
       else if kind == "names_as_string" then namesAsString := namesAsString ++ fields
       else if kind == "names_as_string_boundary" then namesAsStringBoundary := namesAsStringBoundary ++ fields
+      else if kind == "cake_display_word" then cakeDisplayWord := cakeDisplayWord ++ fields
       else if kind == "fmap_as_finite_support_result" then fmapAsFiniteSupportResult := isResult
       else if kind == "fmap_as_finite_support_function" then fmapAsFiniteSupportFunction := fmapAsFiniteSupportFunction ++ fields
       else if kind == "fmap_as_finite_support_tuple" then fmapAsFiniteSupportTuple := fmapAsFiniteSupportTuple ++ fields
@@ -751,6 +975,11 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
         if parameterObservations then
           throwError "@[hol]: parameter observations cannot combine with map parameters"
         fmapAsFiniteSupportParameters := fmapAsFiniteSupportParameters ++ fields
+      else if kind == "fmap_as_finite_support_parameter_product_result" then
+        if seenParameterProductResult then
+          throwError "@[hol]: parameter product-result qualifier may appear only once"
+        seenParameterProductResult := true
+        parameterProductResult := fields
       else if kind == "fmap_as_finite_support_parameter_predicate_domain" then
         if seenPredicateDomain then
           throwError "@[hol]: predicate-domain qualifier may appear only once"
@@ -779,7 +1008,13 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
         if fmapAsFiniteSupportEquality then
           throwError "@[hol]: fmap_as_finite_support_equality may appear only once"
         fmapAsFiniteSupportEquality := true
+      else if kind == "fmap_as_finite_support_empty" then
+        if fmapAsFiniteSupportEmpty then
+          throwError "@[hol]: fmap_as_finite_support_empty may appear only once"
+        fmapAsFiniteSupportEmpty := true
       else if kind == "words_as_type_indexed_bitvec" then wordsAsTypeIndexedBitvec := isResult
+      else if kind == "set_as_list_canonical" then setAsListCanonical := isResult
+      else if kind == "str_tree_as_strings" then strTreeAsStrings := isResult
       else if kind == "word_dimension_as_width" then
         if wordDimensionAsWidth.isSome then
           throwError "@[hol]: word_dimension_as_width may appear only once"
@@ -819,6 +1054,14 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
         if !holUnusedExistentialInhabitants.isEmpty then
           throwError "@[hol]: hol_unused_existential_inhabitants may appear only once"
         holUnusedExistentialInhabitants := fields
+      else if kind == "hol_choice_inhabitants" then
+        if !holChoiceInhabitants.isEmpty then
+          throwError "@[hol]: hol_choice_inhabitants may appear only once"
+        holChoiceInhabitants := fields
+      else if kind == "fmap_as_finite_support_cross_carrier" then
+        if !crossCarrier.isEmpty then
+          throwError "@[hol]: fmap_as_finite_support_cross_carrier may appear only once"
+        crossCarrier := fields
       else fmapAsFiniteSupport := fmapAsFiniteSupport ++ fields
     if seenGeneraliseMapQualifier then
       unless qualifiers.size == 1 && generaliseMapQualifier == #["subst", "component_2"] &&
@@ -836,15 +1079,31 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
       unless qualifiers.size == 1 && path == "cakeml/compiler/inference/inferPropsScript.sml" &&
           (submap || walkstar) && line?.isNone do
         throwError "@[hol]: conjunct-universal qualifier requires its reviewed HOL reference and ordered occurrences"
+    if setAsListCanonical &&
+        (!listAsArray.isEmpty || !namesAsString.isEmpty || !namesAsStringBoundary.isEmpty ||
+         fmapAsFiniteSupportResult ||
+         !fmapAsFiniteSupportHeterogeneousFunction.isEmpty ||
+         !fmapAsFiniteSupportExistentials.isEmpty ||
+         fmapAsFiniteSupportEqualities ||
+         fmapAsFiniteSupportEquality || !fmapAsFiniteSupportResultObservations.isEmpty ||
+         parameterObservations || wordDimensionAsWidth.isSome ||
+         !wordDimensionsAsWidths.isEmpty || realsAsRationalCuts ||
+         !nestedListRelAsMutual.isEmpty || fmapAsFiniteSupportEmpty) then
+      throwError ("@[hol]: set_as_list_canonical cannot combine with other representation " ++
+        "qualifiers except words_as_type_indexed_bitvec and the finite-map qualifiers " ++
+        "fmap_as_finite_support, fmap_as_finite_support_parameters, " ++
+        "fmap_as_finite_support_relation and fmap_as_finite_support_function")
     let ref ← checkedHolRef path name line? listAsArray namesAsString namesAsStringBoundary
-      fmapAsFiniteSupport fmapAsFiniteSupportResult fmapAsFiniteSupportFunction
+      cakeDisplayWord fmapAsFiniteSupport fmapAsFiniteSupportResult fmapAsFiniteSupportFunction
       fmapAsFiniteSupportHeterogeneousFunction fmapAsFiniteSupportParameters
       fmapAsFiniteSupportExistentials fmapAsFiniteSupportRelation
       fmapAsFiniteSupportEqualities fmapAsFiniteSupportEquality
       wordsAsTypeIndexedBitvec wordDimensionAsWidth realsAsRationalCuts
       fmapAsFiniteSupportResultObservations wordDimensionsAsWidths
       fmapAsFiniteSupportTuple nestedListRelAsMutual parameterObservations
-      predicateDomain universalMaps totalFunctionInhabitants
+      predicateDomain universalMaps totalFunctionInhabitants holChoiceInhabitants
+      crossCarrier fmapAsFiniteSupportEmpty setAsListCanonical strTreeAsStrings
+      parameterProductResult
     let ref := { ref with fmapAsFiniteSupportParameterTupleResult := generaliseMapQualifier }
     let ref := { ref with fmapAsFiniteSupportParameterTupleObservations := generaliseLengthQualifier }
     let ref := { ref with fmapAsFiniteSupportConjunctUniversals := conjunctUniversals }
@@ -886,7 +1145,28 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
       unless (consAlt || makePtr || byteArray) && line?.isNone && qualifiers.size == 3 &&
           holUnusedExistentialInhabitants == #["β._unused"] && ref.wordsAsTypeIndexedBitvec do
         throwError "@[hol]: unused witness qualifier requires a reviewed reference and its exact qualifiers"
-    pure { ref with holExistentialInhabitants, gcLemmaExistentialInhabitants, newRefExistentialInhabitants, writeWord64ExistentialInhabitants, holUnusedExistentialInhabitants }
+    if !holChoiceInhabitants.isEmpty then
+      let choiceSites :=
+        (path == "cakeml/pancake/semantics/pan_itreeSemScript.sml" ||
+          path == "cakeml/pancake/semantics/pan_itreePropsScript.sml") &&
+        line?.isNone && (qualifiers.size == 1 ||
+          (qualifiers.size == 2 && ref.wordsAsTypeIndexedBitvec)) &&
+        holChoiceInhabitants == #["σ"]
+      unless choiceSites do
+        throwError "@[hol]: choice-inhabitant qualifier requires its reviewed reference"
+    if !crossCarrier.isEmpty then
+      let crossPaths := path == "cakeml/pancake/semantics/pan_itreeSemScript.sml" ||
+        path == "cakeml/compiler/backend/semantics/bviSemScript.sml"
+      unless crossPaths && line?.isNone && crossCarrier.size >= 3 do
+        throwError "@[hol]: cross-carrier qualifier requires a reviewed reference"
+    let ref := { ref with fmapAsFiniteSupportCrossCarrier := crossCarrier }
+    let ref := { ref with holExistentialInhabitants := holExistentialInhabitants }
+    let ref := { ref with gcLemmaExistentialInhabitants := gcLemmaExistentialInhabitants }
+    let ref := { ref with newRefExistentialInhabitants := newRefExistentialInhabitants }
+    let ref := { ref with writeWord64ExistentialInhabitants := writeWord64ExistentialInhabitants }
+    let ref := { ref with holUnusedExistentialInhabitants := holUnusedExistentialInhabitants }
+    let ref := { ref with holChoiceInhabitants := holChoiceInhabitants }
+    pure ref
   match stx with
   | `(attr| hol $path:str $name:str $line:num $qualifiers:holQualifier*) =>
       parse path.getString name.getString (some line.getNat) qualifiers
@@ -1522,6 +1802,9 @@ private def HolRef.qualifierSuffix (ref : HolRef) : String :=
     s!" (names_as_string := [{String.intercalate ", " ref.namesAsString.toList}])"
   let namesAsStringBoundary := if ref.namesAsStringBoundary.isEmpty then "" else
     s!" (names_as_string_boundary := [{String.intercalate ", " ref.namesAsStringBoundary.toList}])"
+  let cakeDisplayWord := if ref.cakeDisplayWord.isEmpty then "" else
+    s!" (cake_display_word := [{String.intercalate ", " ref.cakeDisplayWord.toList}])"
+  let strTreeAsStrings := if ref.strTreeAsStrings then " (str_tree_as_strings)" else ""
   let fmapAsFiniteSupport := if ref.fmapAsFiniteSupport.isEmpty then "" else
     s!" (fmap_as_finite_support := [{String.intercalate ", " ref.fmapAsFiniteSupport.toList}])"
   let fmapAsFiniteSupportResult := if ref.fmapAsFiniteSupportResult then
@@ -1540,6 +1823,12 @@ private def HolRef.qualifierSuffix (ref : HolRef) : String :=
     s!" (fmap_as_finite_support_conjunct_universals := [{String.intercalate ", " ref.fmapAsFiniteSupportConjunctUniversals.toList}])"
   let fmapAsFiniteSupportParameters := if ref.fmapAsFiniteSupportParameters.isEmpty || ref.fmapAsFiniteSupportParameterObservations then "" else
     s!" (fmap_as_finite_support_parameters := [{String.intercalate ", " ref.fmapAsFiniteSupportParameters.toList}])"
+  let fmapAsFiniteSupportParameterProductResult :=
+    if ref.fmapAsFiniteSupportParameterProductResult.isEmpty then "" else
+      let parameter := ref.fmapAsFiniteSupportParameterProductResult[0]!
+      let component := ref.fmapAsFiniteSupportParameterProductResult[1]!
+      s!" (fmap_as_finite_support_parameter_product_result := " ++
+        s!"(map_parameter := {parameter}) (result_component := {component}))"
   let predicateDomain := if ref.fmapAsFiniteSupportParameterPredicateDomain.isEmpty then "" else
     s!" (fmap_as_finite_support_parameter_predicate_domain := [{String.intercalate ", " ref.fmapAsFiniteSupportParameterPredicateDomain.toList}])"
   let universalMaps := if ref.fmapAsFiniteSupportUniversals.isEmpty then "" else
@@ -1552,6 +1841,8 @@ private def HolRef.qualifierSuffix (ref : HolRef) : String :=
     " (fmap_as_finite_support_equalities)" else ""
   let fmapAsFiniteSupportEquality := if ref.fmapAsFiniteSupportEquality then
     " (fmap_as_finite_support_equality)" else ""
+  let fmapAsFiniteSupportEmpty := if ref.fmapAsFiniteSupportEmpty then
+    " (fmap_as_finite_support_empty)" else ""
   let wordsAsTypeIndexedBitvec := if ref.wordsAsTypeIndexedBitvec then
     " (words_as_type_indexed_bitvec)" else ""
   let wordDimensionAsWidth := ref.wordDimensionAsWidth.map
@@ -1575,19 +1866,31 @@ private def HolRef.qualifierSuffix (ref : HolRef) : String :=
     s!" (gc_lemma_existential_inhabitants := [{String.intercalate ", " ref.gcLemmaExistentialInhabitants.toList}])"
   let unusedInhabitants := if ref.holUnusedExistentialInhabitants.isEmpty then "" else
     s!" (hol_unused_existential_inhabitants := [{String.intercalate ", " ref.holUnusedExistentialInhabitants.toList}])"
+  let choiceInhabitants := if ref.holChoiceInhabitants.isEmpty then "" else
+    s!" (hol_choice_inhabitants := [{String.intercalate ", " ref.holChoiceInhabitants.toList}])"
+  let crossCarrier := if ref.fmapAsFiniteSupportCrossCarrier.isEmpty then "" else
+    s!" (fmap_as_finite_support_cross_carrier := (src := " ++
+      s!"{ref.fmapAsFiniteSupportCrossCarrier[0]!}) (dst := " ++
+      s!"{ref.fmapAsFiniteSupportCrossCarrier[1]!}) (fields := " ++
+      s!"[{String.intercalate ", " (ref.fmapAsFiniteSupportCrossCarrier.toList.drop 2)}]))"
   let newRefInhabitants := if ref.newRefExistentialInhabitants.isEmpty then "" else
     s!" (new_ref_existential_inhabitants := [{String.intercalate ", " ref.newRefExistentialInhabitants.toList}])"
   let word64Inhabitants := if ref.writeWord64ExistentialInhabitants.isEmpty then "" else
     s!" (write_word64_existential_inhabitants := [{String.intercalate ", " ref.writeWord64ExistentialInhabitants.toList}])"
-  observations ++ listAsArray ++ namesAsString ++ namesAsStringBoundary ++
+  observations ++ listAsArray ++ namesAsString ++ namesAsStringBoundary ++ cakeDisplayWord ++
+    strTreeAsStrings ++
     fmapAsFiniteSupport ++ fmapAsFiniteSupportResult ++ fmapAsFiniteSupportFunction ++
     fmapAsFiniteSupportTuple ++ fmapAsFiniteSupportHeterogeneousFunction ++
     generaliseMapQualifier ++ generaliseLengthQualifier ++ conjunctUniversals ++
-    fmapAsFiniteSupportParameters ++ predicateDomain ++ universalMaps ++
+    fmapAsFiniteSupportParameters ++ fmapAsFiniteSupportParameterProductResult ++
+    predicateDomain ++ universalMaps ++
     fmapAsFiniteSupportExistentials ++ fmapAsFiniteSupportRelation ++
     fmapAsFiniteSupportEqualities ++ fmapAsFiniteSupportEquality ++
+    fmapAsFiniteSupportEmpty ++
     wordsAsTypeIndexedBitvec ++ wordDimensionAsWidth ++ wordDimensionsAsWidths ++
-    realsAsRationalCuts ++ totalFunctionInhabitants ++ nested ++ existentialInhabitants ++ gcLemmaInhabitants ++ newRefInhabitants ++ word64Inhabitants ++ unusedInhabitants
+    realsAsRationalCuts ++ totalFunctionInhabitants ++ nested ++ existentialInhabitants ++
+    gcLemmaInhabitants ++ newRefInhabitants ++ word64Inhabitants ++ unusedInhabitants ++
+    choiceInhabitants ++ crossCarrier
 
 /-! Parser regressions for the original syntax, each qualifier alone, and both
 qualifiers together. These elaborate temporary syntax values only; they do not
@@ -1631,6 +1934,7 @@ run_cmd do
     catch _ => pure true
   unless badByteArrayRejected do throwError "@[hol] accepted altered byte-array witness"
 
+set_option maxRecDepth 4000 in
 run_cmd do
   let gcSyntax ← `(attr| hol "cakeml/compiler/backend/proofs/data_to_word_gcProofScript.sml" "state_rel_gc_gen"
     (fmap_as_finite_support_relation := [st, WordSemStateFiniteExact.fpRegs, WordSemStateFiniteExact.store])
@@ -2123,6 +2427,18 @@ run_cmd do
       HolRef.qualifierSuffix fmapParametersRef ==
         " (fmap_as_finite_support_parameters := [fm, fm2])" do
     throwError "@[hol] fmap_as_finite_support_parameters syntax regression"
+  let parameterProductSyntax ← `(attr| hol
+    "cakeml/compiler/backend/semantics/bvlSemScript.sml" "do_part_def"
+    (fmap_as_finite_support_parameter_product_result :=
+      (map_parameter := refs) (result_component := component_2)))
+  let parameterProductRef ← Lean.Elab.Command.liftCoreM
+    (parseHolRefAttribute parameterProductSyntax)
+  unless parameterProductRef.fmapAsFiniteSupportParameterProductResult ==
+      #["refs", "component_2"] &&
+      HolRef.qualifierSuffix parameterProductRef ==
+        (" (fmap_as_finite_support_parameter_product_result := " ++
+          "(map_parameter := refs) (result_component := component_2))") do
+    throwError "@[hol] fmap_as_finite_support_parameter_product_result syntax regression"
   let unusedLet := Expr.letE `ignored (.const ``Nat []) (.lit (.natVal 0))
     (.const ``True []) false
   let ignoredProblems ← Lean.Elab.Command.liftCoreM

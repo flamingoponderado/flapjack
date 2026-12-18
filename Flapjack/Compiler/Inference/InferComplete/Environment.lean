@@ -29,7 +29,7 @@ local instance : Nonempty MlString := ⟨ofString ""⟩
 theorem envRelBinding (fvs : List MlString) (t : SemanticT) (fvs' : List MlString) (name : MlString) :
     checkFreevars 0 fvs' t = true ∧ (∀ n ∈ fvs', n ∈ fvs) →
     let tenv : TypeEnv :=
-      ⟨nsSing name (fvs.length, typeSubst (HolFiniteMapExact.alistToFmap
+      ⟨nsSing name (fvs.length, typeSubst (Flapjack.HolFiniteMapExact.alistToFmap
          (fvs.zip ((List.range fvs.length).map SemanticT.varDb))) t), nsEmpty, nsEmpty⟩
     let ienv : Env :=
       ⟨nsSing name (fvs'.dedup.length, inferTypeSubst

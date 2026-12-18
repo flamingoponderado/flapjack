@@ -765,15 +765,14 @@ exact carriers, so the fields cross without any representation change. -/
 /-- HOL `ext_def` (`pan_itreeSemScript.sml:625-631`): the `panSem` state with
     the same fields as the `bstate` plus the given clock and FFI state.
 
-    Tag withheld: the declaration copies fields between two carriers
-    (`PanBStateFiniteExact` and `PanSemStateFiniteExact`) that both declare the
-    four translated `|->` fields, so the `fmap_as_finite_support` qualifier has
-    no unique owner and `check-hol-refs.py` rejects it.  The statement itself is
-    HOL-exact (same fields, same clock/FFI arguments): HOL's `ext` copies
-    `locals`, `globals`, `structs`, `code`, `eshapes`, `memory`, `memaddrs`,
-    `shMemaddrs`, `be` from the `bstate` and installs the new clock and FFI
-    state, which is exactly the record assembled below.  It stays untagged
-    until a qualifier can name a single owner for those fields. -/
+    The declaration copies the four translated `|->` fields between two
+    carriers (`PanBStateFiniteExact` and `PanSemStateFiniteExact`) that both
+    declare them, so it is recorded with the cross-carrier qualifier. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "ext_def"
+  (fmap_as_finite_support_cross_carrier :=
+    (src := PanBStateFiniteExact) (dst := PanSemStateFiniteExact)
+    (fields := [locals, globals, code, eshapes]))
+  (words_as_type_indexed_bitvec)]
 def extHOL {width : Nat} {σ : Type} [NeZero width]
     (state : PanBStateFiniteExact width) (clock : Nat) (ffi : HolFfiState σ) :
     PanSemStateFiniteExact width σ :=
@@ -792,11 +791,13 @@ def extHOL {width : Nat} {σ : Type} [NeZero width]
     topAddr := state.topAddr }
 
 /-- HOL `bst_def` (`pan_itreeSemScript.sml:692-698`): the `bstate` of a `panSem`
-    state, dropping the clock and the FFI state.
-
-    Tag withheld for the same two-carrier reason as `extHOL`: the four
-    translated `|->` fields are declared by both carriers, so
-    `fmap_as_finite_support` has no unique owner. -/
+    state, dropping the clock and the FFI state.  Recorded with the same
+    cross-carrier qualifier as `extHOL`, with the two carriers swapped. -/
+@[hol "cakeml/pancake/semantics/pan_itreeSemScript.sml" "bst_def"
+  (fmap_as_finite_support_cross_carrier :=
+    (src := PanSemStateFiniteExact) (dst := PanBStateFiniteExact)
+    (fields := [locals, globals, code, eshapes]))
+  (words_as_type_indexed_bitvec)]
 def bstHOL {width : Nat} {σ : Type} [NeZero width]
     (state : PanSemStateFiniteExact width σ) : PanBStateFiniteExact width :=
   { locals := state.locals
@@ -810,6 +811,22 @@ def bstHOL {width : Nat} {σ : Type} [NeZero width]
     be := state.be
     baseAddr := state.baseAddr
     topAddr := state.topAddr }
+
+/-- The `ext`/`bst` field copy is exact: dropping the clock and FFI state from
+    the extended `bstate` returns the original `bstate`. -/
+theorem holFmapAsFiniteSupportCrossCarrierWitness_extHOL {width : Nat} {σ : Type}
+    [NeZero width] (t : PanBStateFiniteExact width) (k : Nat) (ffi : HolFfiState σ) :
+    (bstHOL (extHOL t k ffi) : PanBStateFiniteExact width) = t ∧
+      (extHOL t k ffi : PanSemStateFiniteExact width σ).clock = k := by
+  exact ⟨rfl, rfl⟩
+
+/-- The `bst`/`ext` field copy is exact: re-extending the dropped state with its
+    own clock and FFI state returns the original `panSem` state. -/
+theorem holFmapAsFiniteSupportCrossCarrierWitness_bstHOL {width : Nat} {σ : Type}
+    [NeZero width] (s : PanSemStateFiniteExact width σ) :
+    (extHOL (bstHOL s) s.clock s.ffi : PanSemStateFiniteExact width σ) = s ∧
+      (bstHOL s : PanBStateFiniteExact width).locals = s.locals := by
+  exact ⟨rfl, rfl⟩
 
 /-- HOL `ext_access` (`pan_itreeSemScript.sml:643-662`): `ext` keeps every
     `bstate` field and installs the given FFI state and clock. -/

@@ -55,4 +55,14 @@ structure Section (Line : Type) where
   lines : List Line
   deriving Repr, BEq, DecidableEq
 
+/-- Original `Section_num_def`: the section number of a section. -/
+@[simp, hol "cakeml/compiler/backend/labLangScript.sml" "Section_num_def"]
+def sectionNum {Line : Type} : Section Line → Nat
+  | ⟨k, _⟩ => k
+
+/-- Original `Section_lines_def`: the assembly lines of a section. -/
+@[simp, hol "cakeml/compiler/backend/labLangScript.sml" "Section_lines_def"]
+def sectionLines {Line : Type} : Section Line → List Line
+  | ⟨_, lines⟩ => lines
+
 end Flapjack.Compiler.Backend.LabLang

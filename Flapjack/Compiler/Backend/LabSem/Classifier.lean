@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Compiler.Backend.LabSem.State
 public import Flapjack.Compiler.Backend.LabSem
+public import Flapjack.SemanticPrimitivesHOL
 
 @[expose] public section
 
@@ -19,6 +20,14 @@ def isLabelHOL {width : Nat} [NeZero width]
       (AsmWithLab HolCmp (HolRegImm width) MlString) (BitVec width)) : Bool :=
   match line with
   | .label _ _ _ => true
+  | _ => false
+
+/-- Original `is_Loc_def` (`cakeml/compiler/backend/semantics/labSemScript.sml:232-234`):
+    the source value classifier, true exactly for `Loc` (whose payloads are a
+    `bool` and a `num`). -/
+@[hol "cakeml/compiler/backend/semantics/labSemScript.sml" "is_Loc_def"]
+def isLoc : Flapjack.SemanticPrimitivesHOL.Value → Bool
+  | .loc _ _ => true
   | _ => false
 
 /-- Flapjack-specific compatibility fact, with no HOL original: restricting

@@ -37,6 +37,44 @@ def buildCtorTenv {α β γ δ ε : Type} (env : TenvAbbrev) :
         (name, (tvs, ts.map (typeNameSubst env), id))).reverse))
   | _, _ => alistToNs []
 
+/-- Original `build_ctor_tenv_FOLDR` (`inferPropsScript.sml:3982`): when the type
+    definitions and identifiers have the same length, constructor-environment
+    construction is the right fold of the per-definition namespaces. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "build_ctor_tenv_FOLDR"]
+theorem buildCtorTenv_FOLDR {α β γ δ ε : Type} (env : TenvAbbrev)
+    (tds : List (γ × ε × List (β × List AstT))) (ids : List δ)
+    (hlen : tds.length = ids.length) :
+    buildCtorTenv (α := α) (β := β) (γ := γ) (δ := δ) (ε := ε) env tds ids =
+      List.foldr (fun x y => nsAppend y x) (alistToNs [])
+        ((tds.zipWith (fun (p : γ × ε × List (β × List AstT)) (id : δ) =>
+          (p.2.2.map fun (cn, ts) => (cn, (p.1, ts.map (typeNameSubst env), id))).reverse) ids).map
+          alistToNs) := by
+  induction tds generalizing ids with
+  | nil =>
+    cases ids with
+    | nil => simp [buildCtorTenv]
+    | cons _ _ => simp at hlen
+  | cons hd tl ih =>
+    cases ids with
+    | nil => simp at hlen
+    | cons id ids =>
+      rw [buildCtorTenv, ih ids (by simpa using hlen)]
+      simp [List.zipWith]
+
+/-- Original `build_ctor_tenv_FOLDL` (`inferPropsScript.sml:3995`): the same
+    construction as the left fold over the reversed per-definition namespaces. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "build_ctor_tenv_FOLDL"]
+theorem buildCtorTenv_FOLDL {α β γ δ ε : Type} (env : TenvAbbrev)
+    (tds : List (γ × ε × List (β × List AstT))) (ids : List δ)
+    (hlen : tds.length = ids.length) :
+    buildCtorTenv (α := α) (β := β) (γ := γ) (δ := δ) (ε := ε) env tds ids =
+      List.foldl nsAppend (alistToNs [])
+        (((tds.zipWith (fun (p : γ × ε × List (β × List AstT)) (id : δ) =>
+          (p.2.2.map fun (cn, ts) => (cn, (p.1, ts.map (typeNameSubst env), id))).reverse) ids).map
+          alistToNs).reverse) := by
+  rw [buildCtorTenv_FOLDR env tds ids hlen, List.foldl_eq_foldr_reverse]
+  simp
+
 @[hol "cakeml/semantics/typeSystemScript.sml" "tenv_add_tvs_def"]
 def tenvAddTvs (tvs : Nat) (bindings : List (MlString × SemanticT)) : List (MlString × (Nat × SemanticT)) :=
   bindings.map (fun (name, t) => (name, (tvs, t)))
@@ -54,6 +92,21 @@ def tschemeInst (spec impl : Nat × SemanticT) : Prop :=
     checkFreevars impl.1 [] impl.2 = true ∧
     subst.all (checkFreevars spec.1 []) = true ∧
     deBruijnSubst 0 subst impl.2 = spec.2
+
+/-- Original `tscheme_inst2_def`: HOL's `'a`-polymorphic instance test ignores
+    its first argument and defers to `tscheme_inst`. -/
+@[hol "cakeml/semantics/typeSystemScript.sml" "tscheme_inst2_def"]
+def tschemeInst2 {α : Type} (_ : α) (spec impl : Nat × SemanticT) : Prop :=
+  tschemeInst spec impl
+
+/-- Original `weak_tenv_def`: the implementation environment weakens the
+    specification's value environment by scheme instantiation and its
+    constructor environment by entry equality. -/
+@[hol "cakeml/semantics/typeSystemScript.sml" "weak_tenv_def"]
+def weakTenv (tenvImpl tenvSpec : TypeEnv) : Prop :=
+  nsSub tschemeInst2 tenvSpec.v tenvImpl.v ∧
+    nsSub (fun (_ : Ident MlString MlString)
+      (x y : List MlString × List SemanticT × TypeIdent) => x = y) tenvSpec.c tenvImpl.c
 
 @[hol "cakeml/semantics/typeSystemScript.sml" "tenvLift_def"]
 def tenvLift (name : MlString) (env : TypeEnv) : TypeEnv :=

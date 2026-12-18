@@ -75,9 +75,11 @@ ALLOWED_QUALIFIERS = {
     "fmap_as_finite_support_parameter_predicate_domain",
     "fmap_as_finite_support_universals",
     "fmap_as_finite_support_parameters",
+    "fmap_as_finite_support_parameter_product_result",
     "fmap_as_finite_support_existentials",
     "fmap_as_finite_support_relation", "fmap_as_finite_support_equalities",
     "fmap_as_finite_support_equality",
+    "fmap_as_finite_support_empty",
     "words_as_type_indexed_bitvec",
     "word_dimension_as_width", "word_dimensions_as_widths",
     "reals_as_rational_cuts",
@@ -88,12 +90,20 @@ ALLOWED_QUALIFIERS = {
     "new_ref_existential_inhabitants",
     "write_word64_existential_inhabitants",
     "hol_unused_existential_inhabitants",
+    "hol_choice_inhabitants",
+    "fmap_as_finite_support_cross_carrier",
+    "set_as_list_canonical",
+    "cake_display_word",
+    "str_tree_as_strings",
 }
 BOOLEAN_QUALIFIERS = {
     "fmap_as_finite_support_result", "fmap_as_finite_support_equalities",
-    "fmap_as_finite_support_equality", "words_as_type_indexed_bitvec",
+    "fmap_as_finite_support_equality", "fmap_as_finite_support_empty",
+    "words_as_type_indexed_bitvec",
     "reals_as_rational_cuts",
     "fmap_as_finite_support_parameter_observations",
+    "set_as_list_canonical",
+    "str_tree_as_strings",
 }
 
 
@@ -232,6 +242,7 @@ def manifest_qualifiers(record: dict[str, Any]) -> dict[str, Any]:
         "fmap_as_finite_support_conjunct_universals",
         "fmap_as_finite_support_result_observations",
         "fmap_as_finite_support_parameters",
+        "fmap_as_finite_support_parameter_product_result",
         "fmap_as_finite_support_parameter_predicate_domain",
         "fmap_as_finite_support_universals",
         "fmap_as_finite_support_existentials",
@@ -243,6 +254,9 @@ def manifest_qualifiers(record: dict[str, Any]) -> dict[str, Any]:
         "new_ref_existential_inhabitants",
         "write_word64_existential_inhabitants",
         "hol_unused_existential_inhabitants",
+        "hol_choice_inhabitants",
+        "fmap_as_finite_support_cross_carrier",
+        "cake_display_word",
     ):
         if record.get(key, ()):
             qualifiers[key] = list(record[key])
@@ -431,6 +445,18 @@ def check_records(
                 f"{record['lean_path']}:{record['lean_name']}: total-function inhabitant "
                 "qualifier differs from elaborated @[hol] exporter"
             )
+        if (exported_qualifiers.get("fmap_as_finite_support_cross_carrier", []) !=
+                qualifiers.get("fmap_as_finite_support_cross_carrier", [])):
+            raise ValueError(
+                f"{record['lean_path']}:{record['lean_name']}: cross-carrier qualifier "
+                "differs from elaborated @[hol] exporter"
+            )
+        if (exported_qualifiers.get("hol_choice_inhabitants", []) !=
+                qualifiers.get("hol_choice_inhabitants", [])):
+            raise ValueError(
+                f"{record['lean_path']}:{record['lean_name']}: choice-inhabitant "
+                "qualifier differs from elaborated @[hol] exporter"
+            )
         if (exported_qualifiers.get("hol_existential_inhabitants", []) !=
                 qualifiers.get("hol_existential_inhabitants", [])):
             raise ValueError(
@@ -459,6 +485,18 @@ def check_records(
                 qualifiers.get("hol_unused_existential_inhabitants", [])):
             raise ValueError(
                 f"{record['lean_path']}:{record['lean_name']}: unused existential inhabitant "
+                "qualifier differs from elaborated @[hol] exporter"
+            )
+        if (exported_qualifiers.get("cake_display_word", []) !=
+                qualifiers.get("cake_display_word", [])):
+            raise ValueError(
+                f"{record['lean_path']}:{record['lean_name']}: cake_display_word "
+                "qualifier differs from elaborated @[hol] exporter"
+            )
+        if (bool(exported_qualifiers.get("set_as_list_canonical", False)) !=
+                bool(qualifiers.get("set_as_list_canonical", False))):
+            raise ValueError(
+                f"{record['lean_path']}:{record['lean_name']}: set_as_list_canonical "
                 "qualifier differs from elaborated @[hol] exporter"
             )
         if (exported_qualifiers.get("reals_as_rational_cuts", False)

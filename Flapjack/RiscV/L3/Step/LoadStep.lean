@@ -288,9 +288,6 @@ theorem dfnLB (rd rs1 : BitVec 5) (offs : BitVec 12) (s : riscv_state)
     simp [holWordExtract, BitVec.extractLsb'_toNat]
   rw [extract]
   rw [bytes]
-  try { by_cases zero : rs1 = 0
-        · simp only [if_pos zero]
-        · simp only [if_neg zero] }
 
 @[hol "HOL/examples/l3-machine-code/riscv/step/riscv_stepScript.sml" "LWU"]
 theorem dfnLWU (rd rs1 : BitVec 5) (offs : BitVec 12) (s : riscv_state)
@@ -344,8 +341,5 @@ theorem dfnLBU (rd rs1 : BitVec 5) (offs : BitVec 12) (s : riscv_state)
     simp [holWordExtract, BitVec.extractLsb'_toNat]
   rw [extract]
   rw [bytes]
-  try { by_cases zero : rs1 = 0
-        · simp only [if_pos zero]
-        · simp only [if_neg zero] }
 
 end Flapjack.RiscV.L3.Step

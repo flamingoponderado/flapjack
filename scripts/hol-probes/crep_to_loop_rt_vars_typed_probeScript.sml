@@ -19,3 +19,4 @@ fun emit label name =
   | NONE => print (label ^ "=<not found in crep_to_loop>\n");
 
 val _ = emit "rt_vars_def_typed" "rt_vars_def";
+val _ = emit "rt_var_def_typed" "rt_var_def";

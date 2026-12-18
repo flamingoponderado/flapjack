@@ -1,0 +1,6 @@
+getOpt_def_typed=(∀(v :α) (a :α). getOpt (SOME v) a = v) ∧ ∀(a :α). getOpt (NONE :α option) a = a
+filter_def_typed=∀(f :α -> bool) (a :α). (filter f a :α option) = if f a then SOME a else (NONE :α option)
+mapPartial_def_typed=∀(f :β -> α option) (opt :β option). (mapPartial f opt :α option) = OPTION_BIND opt f
+compose_def_typed=∀(f :β -> α) (g :γ -> β option) (a :γ). compose f g a = case g a of (NONE :β option) => (NONE :α option) | SOME v => SOME (f v)
+composePartial_def_typed=∀(f :β -> α option) (g :γ -> β option) (a :γ). composePartial f g a = case g a of (NONE :β option) => (NONE :α option) | SOME v => f v
+compare_def_typed=∀(f :α -> β -> ordering) (x :α option) (y :β option). compare f x y = case x of (NONE :α option) => (case y of (NONE :β option) => Equal | SOME v1 => Less) | SOME vx => case y of (NONE :β option) => Greater | SOME vy => f vx vy

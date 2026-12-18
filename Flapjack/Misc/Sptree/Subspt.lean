@@ -64,4 +64,76 @@ theorem sptSubsptFoldlUnion {α : Type} (trees : List (Spt α)) (initial : Spt �
         (rest.foldl sptUnion (sptUnion initial first))
         ⟨sptSubsptUnion initial first, ih (sptUnion initial first)⟩
 
+/-- Original `subspt_same_insert_subspt` (`pan_commonPropsScript.sml`): inserting
+    the same key into both unit-valued trees preserves the submap relation. -/
+@[hol "cakeml/pancake/semantics/pan_commonPropsScript.sml" "subspt_same_insert_subspt"]
+theorem sptSubspt_insert_same (p q : NumSet) (n : Nat) (h : sptSubspt p q) :
+    sptSubspt (sptInsert n () p) (sptInsert n () q) := by
+  rw [sptSubsptLookup] at h ⊢
+  intro key value lookup
+  by_cases hn : key = n
+  · subst hn
+    rw [sptLookup_sptInsert_same] at lookup
+    obtain rfl := Option.some.inj lookup
+    exact sptLookup_sptInsert_same key () q
+  · rw [sptLookup_sptInsert_ne n key () p hn] at lookup
+    rw [sptLookup_sptInsert_ne n key () q hn]
+    exact h key value lookup
+
+/-- Original `subspt_insert` (`pan_commonPropsScript.sml`): a tree is a submap of
+    itself with one more key inserted. -/
+@[hol "cakeml/pancake/semantics/pan_commonPropsScript.sml" "subspt_insert"]
+theorem sptSubspt_insert_self (p : NumSet) (n : Nat) :
+    sptSubspt p (sptInsert n () p) := by
+  rw [sptSubsptLookup]
+  intro key value lookup
+  by_cases hn : key = n
+  · subst hn
+    rw [sptLookup_sptInsert_same]
+  · rw [sptLookup_sptInsert_ne n key () p hn]
+    exact lookup
+
+/-- Original `subspt_right_insert_subspt` (`pan_commonPropsScript.sml`):
+    inserting into the larger tree keeps the submap relation. -/
+@[hol "cakeml/pancake/semantics/pan_commonPropsScript.sml" "subspt_right_insert_subspt"]
+theorem sptSubspt_insert_right (p q : NumSet) (n : Nat) (h : sptSubspt p q) :
+    sptSubspt p (sptInsert n () q) := by
+  rw [sptSubsptLookup] at h ⊢
+  intro key value lookup
+  by_cases hn : key = n
+  · subst hn
+    rw [sptLookup_sptInsert_same]
+  · rw [sptLookup_sptInsert_ne n key () q hn]
+    exact h key value lookup
+
+/-- Original `subspt_same_insert_cancel` (`pan_commonPropsScript.sml`): the
+    interleaved `n, m, n` insertions on the smaller tree still map into
+    `m, n` insertions on the larger one. -/
+@[hol "cakeml/pancake/semantics/pan_commonPropsScript.sml" "subspt_same_insert_cancel"]
+theorem sptSubspt_insert_cancel (p q : NumSet) (n m : Nat) (h : sptSubspt p q) :
+    sptSubspt (sptInsert n () (sptInsert m () (sptInsert n () p)))
+      (sptInsert m () (sptInsert n () q)) := by
+  rw [sptSubsptLookup] at h ⊢
+  intro key value lookup
+  by_cases hn : key = n
+  · subst hn
+    rw [sptLookup_sptInsert_same] at lookup
+    obtain rfl := Option.some.inj lookup
+    by_cases hm : key = m
+    · subst hm
+      rw [sptLookup_sptInsert_same]
+    · rw [sptLookup_sptInsert_ne m key () (sptInsert key () q) hm]
+      rw [sptLookup_sptInsert_same]
+  · rw [sptLookup_sptInsert_ne n key () (sptInsert m () (sptInsert n () p)) hn] at lookup
+    by_cases hm : key = m
+    · subst hm
+      rw [sptLookup_sptInsert_same] at lookup
+      obtain rfl := Option.some.inj lookup
+      rw [sptLookup_sptInsert_same]
+    · rw [sptLookup_sptInsert_ne m key () (sptInsert n () p) hm,
+        sptLookup_sptInsert_ne n key () p hn] at lookup
+      rw [sptLookup_sptInsert_ne m key () (sptInsert n () q) hm,
+        sptLookup_sptInsert_ne n key () q hn]
+      exact h key value lookup
+
 end Flapjack

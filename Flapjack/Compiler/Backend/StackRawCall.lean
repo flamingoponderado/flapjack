@@ -17,6 +17,16 @@ def seqStackAlloc {width : Nat} [NeZero width] : HolProg width → Option Nat
   | .seq (.stackAlloc k) _ => some k
   | _ => none
 
+/-- Original `seq_stack_alloc_pmatch`: the first-order pattern-match form of
+    the entry-allocation recognizer (HOL's `PMATCH` renders as a Lean `match`). -/
+@[hol "cakeml/compiler/backend/stack_rawcallScript.sml" "seq_stack_alloc_pmatch"
+  (words_as_type_indexed_bitvec)]
+theorem seqStackAlloc_pmatch {width : Nat} [NeZero width] (p : HolProg width) :
+    seqStackAlloc p = (match p with
+      | .seq (.stackAlloc k) _ => some k
+      | _ => none) := by
+  rfl
+
 /-- Original left-to-right information collection; later duplicate keys win. -/
 @[hol "cakeml/compiler/backend/stack_rawcallScript.sml" "collect_info_def"
   (words_as_type_indexed_bitvec)]
@@ -36,6 +46,27 @@ def destCase {width : Nat} [NeZero width] (first second : HolProg width) :
   match first, second with
   | .stackFree k, .call none (.inl dest) none => some (k, dest)
   | _, _ => none
+
+/-- Original `dest_case_pmatch`: the first-order pattern-match form of the
+    stack-release/direct-call recognizer (HOL's `PMATCH` renders as `match`). -/
+@[hol "cakeml/compiler/backend/stack_rawcallScript.sml" "dest_case_pmatch"
+  (words_as_type_indexed_bitvec)]
+theorem destCase_pmatch {width : Nat} [NeZero width] (p1 p2 : HolProg width) :
+    destCase p1 p2 = (match p1 with
+      | .stackFree k => (match p2 with
+        | .call none (.inl dest) none => some (k, dest)
+        | _ => none)
+      | _ => none) := by
+  cases p1 with
+  | stackFree k =>
+    cases p2 with
+    | call handler target tail =>
+      cases handler
+      all_goals cases target
+      all_goals cases tail
+      all_goals rfl
+    | _ => rfl
+  | _ => rfl
 
 /-- Original raw-call substitution, retaining the supplied default tree. -/
 @[hol "cakeml/compiler/backend/stack_rawcallScript.sml" "comp_seq_def"
@@ -66,6 +97,33 @@ def comp {width : Nat} [NeZero width] (info : Spt Nat) : HolProg width → HolPr
       .call (some (comp info body, lr, l1, l2)) dest (some (comp info handler, k1, k2))
   | other => other
 
+/-- Original `comp_pmatch`: the first-order pattern-match form of the recursive
+    compiler (HOL's `PMATCH` renders as a Lean `match`). -/
+@[hol "cakeml/compiler/backend/stack_rawcallScript.sml" "comp_pmatch"
+  (words_as_type_indexed_bitvec)]
+theorem comp_pmatch {width : Nat} [NeZero width] (i : Spt Nat) (p : HolProg width) :
+    comp i p = (match p with
+      | .seq p1 p2 => compSeq p1 p2 i (.seq (comp i p1) (comp i p2))
+      | .ite c r ri p1 p2 => .ite c r ri (comp i p1) (comp i p2)
+      | .loop body => .loop (comp i body)
+      | .call (some (body, lr, l1, l2)) dest none =>
+          .call (some (comp i body, lr, l1, l2)) dest none
+      | .call (some (body, lr, l1, l2)) dest (some (handler, k1, k2)) =>
+          .call (some (comp i body, lr, l1, l2)) dest (some (comp i handler, k1, k2))
+      | other => other) := by
+  cases p with
+  | call handler dest tail =>
+    cases handler with
+    | none => rfl
+    | some triple =>
+      obtain ⟨body, lr, l1, l2⟩ := triple
+      cases tail with
+      | none => rfl
+      | some pair =>
+        obtain ⟨handler, k1, k2⟩ := pair
+        rfl
+  | _ => rfl
+
 /-- Original top-level compiler preserves the first Seq node without applying
 compSeq there, so a function entry allocation remains at the entry. -/
 @[hol "cakeml/compiler/backend/stack_rawcallScript.sml" "comp_top_def"
@@ -73,6 +131,18 @@ compSeq there, so a function entry allocation remains at the entry. -/
 def compTop {width : Nat} [NeZero width] (info : Spt Nat) : HolProg width → HolProg width
   | .seq first second => .seq (comp info first) (comp info second)
   | other => comp info other
+
+/-- Original `comp_top_pmatch`: the first-order pattern-match form of the
+    top-level compiler (HOL's `PMATCH` renders as a Lean `match`). -/
+@[hol "cakeml/compiler/backend/stack_rawcallScript.sml" "comp_top_pmatch"
+  (words_as_type_indexed_bitvec)]
+theorem compTop_pmatch {width : Nat} [NeZero width] (i : Spt Nat) (p : HolProg width) :
+    compTop i p = (match p with
+      | .seq p1 p2 => .seq (comp i p1) (comp i p2)
+      | _ => comp i p) := by
+  cases p with
+  | seq p1 p2 => rfl
+  | _ => rfl
 
 /-- Original whole-program wrapper collects frame sizes from the complete input
 before compiling any body. Keys, list order and duplicate entries are retained.

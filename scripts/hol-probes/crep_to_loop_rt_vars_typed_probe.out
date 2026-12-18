@@ -1,1 +1,2 @@
 rt_vars_def_typed=∀(fm :α |-> num) (vs :α list) (mx :num). rt_vars fm vs mx = case OPT_MMAP (FLOOKUP fm) vs of (NONE :num list option) => [mx + (1 :num)] | SOME m => m
+rt_var_def_typed=(∀(fm :α |-> num) (n :num) (mx :num). rt_var fm (NONE :α option) n mx = n) ∧ ∀(fm :α |-> num) (v :α) (n :num) (mx :num). rt_var fm (SOME v) n mx = case FLOOKUP fm v of (NONE :num option) => mx + (1 :num) | SOME m => m

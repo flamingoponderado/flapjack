@@ -10,4 +10,6 @@ evaluate_structs_invariant_typed=evaluate ((p :α prog),(s :(α, β) state)) = (
 list_rel_length_shape_of_flatten_better_typed=∀(vshs :shape list) (args :α v list). LIST_REL (λ(vsh :shape) (arg :α v). vsh = shape_of arg) vshs args ∧ EVERY is_wf_shape_v_nil args ⇒ size_of_shape (Comb vshs) = LENGTH (FLAT (MAP (flatten :α v -> α word_lab list) args))
 is_wf_shape_nil_typed=is_wf_shape ([] :(mlstring # struct_info) list)
 fdoms_eq_flookup_some_none_typed=∀(fm :α |-> β) (fm' :α |-> γ) (n :α) (v :β) (v' :δ). FDOM fm = FDOM fm' ∧ FLOOKUP fm n = SOME v ⇒ ∃(v :γ). FLOOKUP fm' n = SOME v
+read_write_bytearray_lemma_typed=∀(n :num) (addr :α word) (bytes :word8 list). good_dimindex (:α) ∧ read_bytearray addr n (mem_load_byte (m :α word -> α word_lab) (addrs :α word -> bool) (be :bool)) = SOME bytes ⇒ write_bytearray addr bytes m addrs be = m
+write_bytearray_update_byte_typed=∀(bytes :word8 list) (ad :α word) (ad' :α word) (m :α word -> α word_lab) (adrs :α word -> bool) (be :bool). byte_aligned ad ∧ (∃(w :α word). m ad = (Word w :α word_lab)) ⇒ ∃(w :α word). write_bytearray ad' bytes m adrs be ad = (Word w :α word_lab)
 is_wf_shape_v_nil_typed=(is_wf_shape_v ([] :(mlstring # struct_info) list) :α v -> bool)

@@ -1,0 +1,3 @@
+store_consts_stub_location_def_typed=store_consts_stub_location = gc_stub_location − (1 :num)
+gc_stub_location_eq_typed=gc_stub_location = (4 :num)
+store_consts_stub_location_eq_typed=store_consts_stub_location = (3 :num)

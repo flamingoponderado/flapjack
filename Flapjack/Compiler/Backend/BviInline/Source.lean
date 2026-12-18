@@ -94,4 +94,43 @@ whole-program traversal agrees by `compileProgFuel_eq_source`. -/
 def compileProgSource (program : List (Nat × Nat × Exp)) :
     Spt (Nat × Exp) × List (Nat × Nat × Exp) := compileIncSource .ln program
 
+/-- The boundary cases of call inlining: a cache hit is replaced by a let of
+the visited arguments around the ticked wrapper body, a call with a handler
+is left intact, and a `LetCall` is not a call at all. -/
+@[hol "cakeml/compiler/backend/bvi_inlineScript.sml" "inline_boundary_examples"]
+theorem inline_boundary_examples :
+    inlineExpSource
+      (Flapjack.sptInsert 10 (3,
+        .letCall 4 0 11 [.var 0, .var 1, .var 2]
+          (.op (.blockOp (.cons 7)) [.var 3, .var 2, .var 1, .var 0])) .ln)
+      (.call 2 (some 10) [.var 4, .var 5, .var 6] none) =
+        .let [.var 4, .var 5, .var 6]
+          (mkTick 3
+            (.letCall 4 0 11 [.var 0, .var 1, .var 2]
+              (.op (.blockOp (.cons 7)) [.var 3, .var 2, .var 1, .var 0]))) ∧
+    inlineExpSource
+      (Flapjack.sptInsert 10 (3,
+        .letCall 4 0 11 [.var 0, .var 1, .var 2]
+          (.op (.blockOp (.cons 7)) [.var 3, .var 2, .var 1, .var 0])) .ln)
+      (.call 2 (some 10) [.var 4, .var 5, .var 6] (some (.var 0))) =
+        .call 2 (some 10) [.var 4, .var 5, .var 6] (some (.var 0)) ∧
+    inlineExpSource
+      (Flapjack.sptInsert 10 (3,
+        .letCall 4 0 11 [.var 0, .var 1, .var 2]
+          (.op (.blockOp (.cons 7)) [.var 3, .var 2, .var 1, .var 0])) .ln)
+      (.letCall 1 2 10 [.var 4, .var 5, .var 6] (.return [.var 0])) =
+        .letCall 1 2 10 [.var 4, .var 5, .var 6] (.return [.var 0]) := by
+  simp [inlineExpSource, inlineExpsSource, Flapjack.sptLookup, Flapjack.sptInsert]
+
+/-- Tick removal zeroes the tick counts of the call and the nested `LetCall`
+inside its handler, leaving the surrounding structure unchanged. -/
+@[hol "cakeml/compiler/backend/bvi_inlineScript.sml" "final_tick_cleanup_example"]
+theorem final_tick_cleanup_example :
+    removeTicksSource
+      (.tick (.call 2 (some 10) [.tick (.var 0)]
+        (some (.letCall 1 3 11 [.tick (.var 1)] (.return [.var 0]))))) =
+      .call 0 (some 10) [.var 0]
+        (some (.letCall 1 0 11 [.var 1] (.return [.var 0]))) := by
+  simp [removeTicksSource, removeTicksListSource]
+
 end Flapjack.Compiler.Backend.BviInline

@@ -78,6 +78,7 @@ val MEM_toListA_statement =
 val _ = (print "MEM_toListA_typed="; print_term MEM_toListA_statement; print "\n");
 val _ = emit "MEM_toList_typed" "MEM_toList";
 val _ = emit "domain_lookup_typed" "domain_lookup";
+val _ = emit "lookup_NONE_domain_typed" "lookup_NONE_domain";
 val _ = emit "spt_typed" "spt";
 val _ = emit "lookup_def_typed" "lookup_def";
 val _ = emit "insert_def_typed" "insert_def";
@@ -147,5 +148,104 @@ val _ = emit "toList_def_typed" "toList_def";
 val _ = emit "toListA_def_typed" "toListA_def";
 val _ = emit "size_insert_typed" "size_insert";
 val _ = emit "fromAList_toAList_typed" "fromAList_toAList";
+val _ = emit "domain_empty_typed" "domain_empty";
+val _ = emit "spt_left_def_typed" "spt_left_def";
+val _ = emit "spt_right_def_typed" "spt_right_def";
+val _ = emit "spt_center_def_typed" "spt_center_def";
+val _ = emit "lookup_0_spt_center_typed" "lookup_0_spt_center";
+val _ = emit "lookup_spt_right_typed" "lookup_spt_right";
+val _ = emit "lookup_spt_left_typed" "lookup_spt_left";
+val _ = emit "spts_to_alist_add_pause_def_typed" "spts_to_alist_add_pause_def";
+val _ = emit "spts_to_alist_aux_def_typed" "spts_to_alist_aux_def";
+val _ = emit "spts_to_alist_aux_size_typed" "spts_to_alist_aux_size";
+val _ = emit "spts_to_alist_def_typed" "spts_to_alist_def";
+val _ = emit "toSortedAList_def_typed" "toSortedAList_def";
+val _ = emit "gather_inclist_offsets_def_typed" "gather_inclist_offsets_def";
+val _ = emit "gather_inclist_offsets_append_typed" "gather_inclist_offsets_append";
+val _ = emit "MAP_SND_gather_inclist_offsets_typed" "MAP_SND_gather_inclist_offsets";
+
+(* `SUM_add_pause` is a `[local]` theorem, so it is not exported by the theory
+   database; replay its source statement instead. *)
+open rich_listTheory;
+val _ = print "SUM_add_pause_typed=";
+val _ = print_term (Parse.Term `!j (q :(num # 'a spt) list).
+  SUM (MAP FST (spts_to_alist_add_pause j q)) = j + SUM (MAP FST q)`);
+val _ = print "\n";
+
+(* `inclist_stable` is a `[local]` Overload, so it is not exported either;
+   reinstall it from its source definition before replaying `gather_add_pause`. *)
+val _ = overload_on ("inclist_stable",
+  ``\xs :(num # 'a spt) list.
+      FILTER ((~) o isEmpty o SND) (gather_inclist_offsets xs)``);
+val _ = print "gather_add_pause_typed=";
+val _ = print_term (Parse.Term `!j (xs :(num # 'a spt) list).
+  inclist_stable (REVERSE (spts_to_alist_add_pause j xs)) =
+  inclist_stable (REVERSE xs)`);
+val _ = print "\n";
+
+val _ = emit "spts_to_alist_aux_properties_typed" "spts_to_alist_aux_properties";
+
+(* `gather_inclist_offsets_MAP_I` is `[local]`: replay its source statement. *)
+(* `gather_inclist_offsets_MAP_I` is `[local]`: replay its source statement. *)
+val _ = print "gather_inclist_offsets_MAP_I_typed=";
+val _ = print_term (Parse.Term `!f (xs :(num # 'a) list).
+  gather_inclist_offsets (MAP (I ## f) xs) = MAP (I ## f) (gather_inclist_offsets xs)`);
+val _ = print "\n";
+
+(* `spts_to_alist_aux_MEM`, `MEM_spts_to_alist`, `spts_to_alist_aux_SORTED`
+   and `SORTED_spts_to_alist` are `[local]`: replay their source statements. *)
+val _ = print "spts_to_alist_aux_MEM_typed=";
+val _ = print_term (Parse.Term `! (i :num) (xs :(num # 'a spt) list) (acc_cent :(num # 'a) list)
+  (repeat :bool).
+  ! (j :num) (ys :(num # 'a spt) list) (acc2 :(num # 'a) list) (repeat2 :bool).
+    spts_to_alist_aux i xs acc_cent [] [] repeat = (j, ys, acc2, repeat2) ==>
+  ! (k :num) (v :'a).
+    (MEM (k, v) acc2 \/ (?j1 j2 spt. MEM (j1, spt) (inclist_stable ys) /\
+        k = j + j1 + (j2 * SUM (MAP FST ys)) /\ lookup j2 spt = SOME v)) <=>
+    (MEM (k, v) acc_cent \/ (?j1 j2 spt. MEM (j1, spt) (inclist_stable xs) /\
+        k = i + j1 + (j2 * SUM (MAP FST xs)) /\ lookup j2 spt = SOME v))`);
+val _ = print "\n";
+
+val _ = print "MEM_spts_to_alist_typed=";
+val _ = print_term (Parse.Term `! (i :num) (xs :(num # 'a spt) list) (acc_cent :(num # 'a) list).
+  ! (k :num) (v :'a). (MEM (k, v) (spts_to_alist i xs acc_cent) <=>
+    MEM (k, v) acc_cent \/
+    (?j1 j2 spt. MEM (j1, spt) (inclist_stable xs) /\
+        k = i + j1 + (j2 * SUM (MAP FST xs)) /\ lookup j2 spt = SOME v))`);
+val _ = print "\n";
+
+val _ = print "spts_to_alist_aux_SORTED_typed=";
+val _ = print_term (Parse.Term `! (i :num) (xs :(num # 'a spt) list) (acc_cent :(num # 'a) list)
+  (acc_right :(num # 'a spt) list) (acc_left :(num # 'a spt) list) (repeat :bool).
+  ! (j :num) (ys :(num # 'a spt) list) (acc2 :(num # 'a) list) (repeat2 :bool).
+    spts_to_alist_aux i xs acc_cent acc_right acc_left repeat = (j, ys, acc2, repeat2) ==>
+    EVERY ((\i. 0 < i) o FST) xs /\
+    EVERY ((\i. 0 < i) o FST) acc_right /\
+    EVERY ((\i. 0 < i) o FST) acc_left /\
+    SORTED (<) (REVERSE (i :: MAP FST acc_cent)) ==>
+    EVERY ((\i. 0 < i) o FST) ys /\
+    SORTED (<) (REVERSE (j :: MAP FST acc2))`);
+val _ = print "\n";
+
+val _ = print "SORTED_spts_to_alist_typed=";
+val _ = print_term (Parse.Term `! (i :num) (xs :(num # 'a spt) list) (acc_cent :(num # 'a) list).
+  SORTED (<) (REVERSE (i :: MAP FST acc_cent)) /\
+  EVERY ((\i. 0 < i) o FST) xs
+  ==>
+  SORTED (<) (MAP FST (spts_to_alist i xs acc_cent))`);
+val _ = print "\n";
+
+(* `bit_cases` is `[local]`: replay its source statement. *)
+val _ = print "bit_cases_typed=";
+val _ = print_term (Parse.Term `! (n :num). n = 0 \/ (?m. n = 2 * m + 1) \/ (?m. n = 2 * m + 2)`);
+val _ = print "\n";
+
+val _ = emit "MEM_toSortedAList_typed" "MEM_toSortedAList";
+val _ = emit "ALOOKUP_toAList_typed" "ALOOKUP_toAList";
+val _ = emit "SORTED_toSortedAList_typed" "SORTED_toSortedAList";
+val _ = emit "ALOOKUP_toSortedAList_typed" "ALOOKUP_toSortedAList";
+val _ = emit "PERM_toAList_toSortedAList_typed" "PERM_toAList_toSortedAList";
+val _ = emit "set_MAP_FST_toAList_domain_typed" "set_MAP_FST_toAList_domain";
+val _ = emit "toSortedAList_fromList_typed" "toSortedAList_fromList";
 
 val _ = OS.Process.exit OS.Process.success;

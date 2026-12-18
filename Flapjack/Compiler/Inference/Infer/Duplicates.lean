@@ -66,4 +66,31 @@ theorem checkDupsEqFindDup {α state value error : Type}
       simp [checkDupsExec, findDup, h, Operations.failwith, ignoreBind]
     · simpa [checkDupsExec, findDup, h] using ih
 
+/-- Executable duplicate checking succeeds exactly on duplicate-free lists and
+leaves the state unchanged. Flapjack-only helper for the tagged `checkDups_success`:
+the source theorem uses HOL's unrestricted equality, which Lean can only state
+under a `DecidableEq` instance. -/
+theorem checkDupsExec_success {α state error : Type} [inst : DecidableEq α]
+    (l : LocErrInfo) (f : α → error) (ls : List α) (s : state) (r : Unit) (s' : state) :
+    checkDupsExec l f ls s = (.success r, s') ↔ s' = s ∧ ls.Nodup := by
+  induction ls generalizing s r s' with
+  | nil => simp [checkDupsExec, ret, eq_comm]
+  | cons x xs ih =>
+    by_cases h : x ∈ xs
+    · simp [checkDupsExec, h, failwith, List.nodup_cons]
+    · simp [checkDupsExec, h, ih, List.nodup_cons]
+
+/-- Original `check_dups_success` (`inferPropsScript.sml:579`): duplicate checking
+succeeds exactly on duplicate-free lists, with the state unchanged. HOL's
+`M_success` value is `unit`, so the `r` binder is `Unit`. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "check_dups_success"]
+theorem checkDups_success {α state error : Type} (l : LocErrInfo) (f : α → error)
+    (ls : List α) (s : state) (r : Unit) (s' : state) :
+    checkDups (state := state) l f ls s = (.success r, s') ↔ s' = s ∧ ls.Nodup := by
+  classical
+  have hdef : checkDups (state := state) l f ls =
+      @checkDupsExec α state error (Classical.typeDecidableEq α) l f ls := rfl
+  rw [hdef]
+  exact checkDupsExec_success l f ls s r s'
+
 end Flapjack.Compiler.Inference.Infer.Duplicates

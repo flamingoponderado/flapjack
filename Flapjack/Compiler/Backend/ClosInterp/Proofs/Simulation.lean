@@ -35,8 +35,10 @@ def InterpAssum (C F : Type) (bound : Nat) : Prop :=
       StateRel sourceFinal targetFinal)
 
 /-- A clock-bounded simulation is available at every smaller bound. -/
+@[hol "cakeml/compiler/backend/proofs/clos_interpProofScript.sml" "interp_assum_leq"]
 theorem interpAssum_le {C F : Type} {larger smaller : Nat}
-    (assumption : InterpAssum C F larger) (bound : smaller ≤ larger) : InterpAssum C F smaller := by
+    (bounds : InterpAssum C F larger ∧ smaller ≤ larger) : InterpAssum C F smaller := by
+  obtain ⟨assumption, bound⟩ := bounds
   constructor
   · intro expressions source env target result sourceFinal sourceRun related
     exact assumption.1 expressions source env target result sourceFinal

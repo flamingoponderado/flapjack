@@ -13,3 +13,5 @@ analyse_code_def_typed=analyse_code ([] :exp list) = ((LN :sptree$num_set),(LN :
 keep_def_typed=∀(reachable :α sptree$num_map) (e :exp). keep reachable e ⇔ if isEmpty (inter (find_loc e) reachable) then ¬is_pure e else T
 remove_unreachable_def_typed=∀(reachable :α sptree$num_map) (l :exp list). remove_unreachable reachable l = FILTER (keep reachable) l
 has_Eval_dec_def_typed=∀(e :exp). has_Eval_dec e ⇔ has_Eval e
+exp_size_map_snd_typed=∀(p_es :(pat # exp) list). exp6_size (MAP (SND :pat # exp -> exp) p_es) ≤ exp3_size p_es
+exp_size_map_snd_snd_typed=∀(vv_es :(mlstring # mlstring # exp) list). exp6_size (MAP (λ(x :mlstring # mlstring # exp). SND (SND x)) vv_es) ≤ exp1_size vv_es

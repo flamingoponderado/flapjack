@@ -351,6 +351,14 @@ fun capture label name =
   let val tm = Parse.Term [QUOTE (strip_antiquote (statement_of name))]
   in (print (label ^ "="); print_term tm; print "\n") end;
 
+(* `Theorem name[local] = REWRITE_CONV [...] ``term``` : run the same
+   conversion and capture its derived conclusion, so the fixture records the
+   statement HOL actually proves rather than the pre-rewrite term. *)
+fun capture_conv label name conv tm =
+  (print (label ^ "=");
+   print_term (concl (conv (Parse.Term [QUOTE tm])));
+   print "\n");
+
 (* `val name = Q.prove(`stmt`, ...)` : capture the quoted statement itself. *)
 fun qprove_term_of name =
   let
@@ -445,3 +453,35 @@ val _ = emit_exported "mc_init_ok_with_bvl_conf_updated_typed" "mc_init_ok_with_
 val _ = emit_exported "mc_init_ok_with_word_to_word_conf_updated_typed" "mc_init_ok_with_word_to_word_conf_updated";
 val _ = emit_exported "mc_init_ok_with_clos_conf_updated_typed" "mc_init_ok_with_clos_conf_updated";
 val _ = emit_exported "no_mti_IMP_obeys_max_app_typed" "no_mti_IMP_obeys_max_app";
+val _ = emit_exported "set_oracle_simp_typed" "set_oracle_simp";
+val _ = emit_exported "the_EvalDecs_def_typed" "the_EvalDecs_def";
+val _ = emit_exported "mc_init_ok_call_empty_ffi_typed" "mc_init_ok_call_empty_ffi";
+val _ = emit_exported "backend_config_ok_call_empty_ffi_typed" "backend_config_ok_call_empty_ffi";
+val _ = emit_exported "known_compile_static_conf_typed" "known_compile_static_conf";
+val _ = emit_exported "sec_labels_ok_FST_code_labels_Section_num_typed" "sec_labels_ok_FST_code_labels_Section_num";
+val _ = emit_exported "stack_labels_ok_FST_code_labels_Section_num_typed" "stack_labels_ok_FST_code_labels_Section_num";
+val _ = emit_exported "known_option_upd_val_spt_eq_typed" "known_option_upd_val_spt_eq";
+val _ = capture "FST_SND_EQ_source_statement_typed" "FST_SND_EQ";
+val _ = capture "PERMUTE_IMP_LINV_source_statement_typed" "PERMUTE_IMP_LINV";
+val _ = emit_exported "known_compile_inc_retreive_spt_typed" "known_compile_inc_retreive_spt";
+val _ = capture "keep_progs_T_source_statement_typed" "keep_progs_T";
+val _ = capture_conv "SND_flat_to_clos_inc_compile_derived_typed" "SND_flat_to_clos_inc_compile"
+  (REWRITE_CONV [flat_to_closTheory.inc_compile_decs_def])
+  "SND (flat_to_clos$inc_compile_decs (p :flatLang$exp list))";
+val _ = emit_exported "PERM_toAList_fromAList_typed" "PERM_toAList_fromAList";
+val _ = emit_exported "semantics_prog_sing_typed" "semantics_prog_sing";
+val _ = emit_exported "to_bvi_perf_calls_typed" "to_bvi_perf_calls";
+val _ = emit_exported "to_data_perf_calls_typed" "to_data_perf_calls";
+val _ = emit_exported "compile_lab_domain_labels_typed" "compile_lab_domain_labels";
+val _ = emit_exported "pad_code_no_share_mem_inst_typed" "pad_code_no_share_mem_inst";
+val _ = emit_exported "enc_sec_list_no_share_mem_inst_typed" "enc_sec_list_no_share_mem_inst";
+val _ = emit_exported "upd_lab_len_no_share_mem_inst_typed" "upd_lab_len_no_share_mem_inst";
+val _ = emit_exported "enc_secs_again_no_share_mem_inst_typed" "enc_secs_again_no_share_mem_inst";
+val _ = emit_exported "source_compile_pattern_cfg_typed" "source_compile_pattern_cfg";
+val _ = emit_exported "inline_compile_inc_names_typed" "inline_compile_inc_names";
+val _ = emit_exported "bvi_inline_state_co_MAP_FST_typed" "bvi_inline_state_co_MAP_FST";
+val _ = emit_exported "oracle_monotonic_subset_inject_typed" "oracle_monotonic_subset_inject";
+val _ = emit_exported "oracle_monotonic_bvi_inline_typed" "oracle_monotonic_bvi_inline";
+val _ = emit_exported "oracle_monotonic_bvi_inline_inter_typed" "oracle_monotonic_bvi_inline_inter";
+val _ = emit_exported "oracle_monotonic_handle_init_component_typed" "oracle_monotonic_handle_init_component";
+val _ = emit_exported "compile_no_stubs_wrap_pure_co_typed" "compile_no_stubs_wrap_pure_co";

@@ -1,7 +1,11 @@
-import Flapjack.Compiler.Backend.ClosLang.Syntax
-import Mathlib.Data.Set.Basic
-import Mathlib.Data.Set.Lattice
-import Lean.Elab.Tactic.Omega
+module
+
+public import Flapjack.Compiler.Backend.ClosLang.Syntax
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Data.Set.Lattice
+public import Lean.Elab.Tactic.Omega
+
+@[expose] public section
 
 /-! Source closure application and call destinations. -/
 namespace Flapjack.Compiler.Backend.ClosProps
@@ -127,5 +131,27 @@ theorem appCallDests_map {α : Type} (ls : List α) (opt : Option Bool) (f : α 
     rw [List.map_cons, appCallDests_cons, ih]
     ext n
     simp [List.mem_cons, Set.mem_sUnion, Set.mem_union]
+
+/-- The unrestricted destination collection is the union of the call-only and
+application-only collections. -/
+@[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "any_dests_call_dests_app_dests"]
+theorem anyDests_callDests_appDests (xs : List Exp) :
+    appCallDests none xs = appCallDests (some true) xs ∪ appCallDests (some false) xs := by
+  refine appCallDests.induct none (fun xs => appCallDests none xs =
+    appCallDests (some true) xs ∪ appCallDests (some false) xs)
+    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ xs
+  all_goals simp_all [appCallDests, Set.union_assoc, Set.union_left_comm, Set.union_comm]
+  · intro a loc fn args ih1 ih2
+    unfold appCallDests
+    rw [ih1, ih2]
+    simp only [Option.some.injEq, reduceIte, Bool.false_eq_true]
+    rw [if_neg (by simp)]
+    simp only [Set.empty_union, Set.union_assoc, Set.union_left_comm, Set.union_comm]
+  · intro functions body ih1 ih2
+    have hmap : (functions.attach.map (fun x => x.val.2)) = functions.map Prod.snd := by
+      rw [List.map_attach_eq_pmap]
+      simp [List.pmap_eq_map]
+    rw [hmap] at ih1
+    rw [ih1]
 
 end Flapjack.Compiler.Backend.ClosProps

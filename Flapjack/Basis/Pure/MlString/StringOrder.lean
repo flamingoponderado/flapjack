@@ -361,6 +361,48 @@ theorem stringLt_trans (s1 s2 s3 : List HolChar)
   simp only [stringLt_eq_cmpList] at h ⊢
   exact cmpList_trans _ _ _ h.1 h.2
 
+/-- Original `string_lt_remove_take` (a `[local]` theorem): if the truncated
+prefixes are ordered, so are the lists. -/
+@[hol "cakeml/basis/pure/mlstringScript.sml" "string_lt_remove_take"]
+theorem stringLt_remove_take (s1 s2 : List HolChar) (x : Nat)
+    (h : stringLt (s1.take x) (s2.take x) = true) : stringLt s1 s2 = true := by
+  simp only [stringLt_eq_cmpList] at h ⊢
+  have hne : cmpList (s1.take x) (s2.take x) ≠ .eq := by
+    intro hc
+    rw [hc] at h
+    simp at h
+  rw [cmpList_take x s1 s2 hne]
+  exact h
+
+/-- Original `string_lt_take_mono` (a `[local]` theorem): truncating preserves
+the order up to equality. -/
+@[hol "cakeml/basis/pure/mlstringScript.sml" "string_lt_take_mono"]
+theorem stringLt_take_mono (s1 s2 : List HolChar) (x : Nat)
+    (h : stringLt s1 s2 = true) :
+    stringLt (s1.take x) (s2.take x) = true ∨ s1.take x = s2.take x := by
+  simp only [stringLt_eq_cmpList] at h ⊢
+  by_cases hcase : cmpList (s1.take x) (s2.take x) = .eq
+  · exact Or.inr ((cmpList_eq_iff _ _).mp hcase)
+  · have hlt : cmpList (s1.take x) (s2.take x) = .lt := by
+      rw [← cmpList_take x s1 s2 hcase]
+      exact h
+    exact Or.inl hlt
+
+/-- Original `string_prefix_le` (a `[local]` theorem): a prefix is less than or
+equal to the whole. -/
+@[hol "cakeml/basis/pure/mlstringScript.sml" "string_prefix_le"]
+theorem stringLe_of_isPrefix (s1 s2 : List HolChar) (h : s1 <+: s2) :
+    stringLe s1 s2 = true := by
+  obtain ⟨t, ht⟩ := h
+  rw [← ht]
+  cases t with
+  | nil => simp [stringLe]
+  | cons c t =>
+    have hlt : stringLt s1 (s1 ++ (c :: t)) = true := by
+      rw [stringLt_eq_cmpList]
+      exact cmpList_self_append s1 (c :: t) (by simp)
+    simp [stringLe, hlt]
+
 /-! ## `compare_aux` and `compare` -/
 
 /-- One unfolding step of `compare_aux` at a positive length. -/
@@ -732,19 +774,22 @@ theorem strlit_le_strlit (s1 s2 : List HolChar) :
   simp only [explode_implode, Bool.or_eq_true, decide_eq_true_eq, MlString.implode.injEq]
 
 /-- Original `transitive_mlstring_lt` (HOL `[local]`). -/
-private theorem transitive_mlstringLt : holTransitive (fun x y => mlstringLt x y = true) := by
+@[hol "cakeml/basis/pure/mlstringScript.sml" "transitive_mlstring_lt"]
+theorem transitive_mlstringLt : holTransitive (fun x y => mlstringLt x y = true) := by
   intro x y z h
   change mlstringLt x y = true ∧ mlstringLt y z = true at h
   exact mlstringLt_trans x y z h
 
 /-- Original `irreflexive_mlstring_lt` (HOL `[local]`). -/
-private theorem irreflexive_mlstringLt : holIrreflexive (fun x y => mlstringLt x y = true) := by
+@[hol "cakeml/basis/pure/mlstringScript.sml" "irreflexive_mlstring_lt"]
+theorem irreflexive_mlstringLt : holIrreflexive (fun x y => mlstringLt x y = true) := by
   intro x h
   change mlstringLt x x = true at h
   exact mlstringLt_nonrefl x h
 
 /-- Original `trichotomous_mlstring_lt` (HOL `[local]`). -/
-private theorem trichotomous_mlstringLt :
+@[hol "cakeml/basis/pure/mlstringScript.sml" "trichotomous_mlstring_lt"]
+theorem trichotomous_mlstringLt :
     holTrichotomous (fun x y => mlstringLt x y = true) := by
   intro a b
   change mlstringLt a b = true ∨ mlstringLt b a = true ∨ a = b
@@ -930,5 +975,51 @@ theorem trichotomous_fastLt : holTrichotomous (fun x y => fastLt x y = true) := 
 theorem strongLinearOrder_fastLt :
     holStrongLinearOrder (fun x y => fastLt x y = true) :=
   ⟨⟨irreflexive_fastLt, transitive_fastLt⟩, trichotomous_fastLt⟩
+
+/-- Original `compare_aux_spec` (a `[local]` theorem): the auxiliary comparison
+is the incoming ordering when the remaining suffixes agree, and otherwise the
+order of those suffixes. -/
+@[hol "cakeml/basis/pure/mlstringScript.sml" "compare_aux_spec"]
+theorem compareAux_spec (s1 s2 : MlString) (ord : Ordering) (start len : Nat)
+    (h : len + start ≤ strlen s1 ∧ len + start ≤ strlen s2) :
+    compareAux s1 s2 ord start len =
+      (if ((explode s1).drop start).take len = ((explode s2).drop start).take len then ord
+       else if stringLt (((explode s1).drop start).take len)
+             (((explode s2).drop start).take len) = true then .lt else .gt) := by
+  obtain ⟨h1, h2⟩ := h
+  rw [compareAux_take s1 s2 ord start len (by omega) (by omega)]
+  by_cases heq : ((explode s1).drop start).take len = ((explode s2).drop start).take len
+  · rw [if_pos heq, if_pos heq]
+  · rw [if_neg heq, if_neg heq]
+    by_cases hlt : stringLt (((explode s1).drop start).take len)
+        (((explode s2).drop start).take len) = true
+    · rw [if_pos hlt]
+      exact (stringLt_eq_cmpList _ _).mp hlt
+    · rw [if_neg hlt]
+      cases hc : cmpList (((explode s1).drop start).take len)
+          (((explode s2).drop start).take len) with
+      | lt => exact absurd ((stringLt_eq_cmpList _ _).mpr hc) hlt
+      | eq => exact absurd ((cmpList_eq_iff _ _).mp hc) heq
+      | gt => rfl
+
+/-- Original `compare_aux_refl` (a `[local]` theorem): an `Equal` comparison
+starting from `Equal` means the remaining suffixes agree. -/
+@[hol "cakeml/basis/pure/mlstringScript.sml" "compare_aux_refl"]
+theorem compareAux_refl (s1 s2 : MlString) (start len : Nat)
+    (h : start + len ≤ strlen s1 ∧ start + len ≤ strlen s2) :
+    (compareAux s1 s2 .eq start len = .eq) ↔
+      ((explode s1).drop start).take len = ((explode s2).drop start).take len := by
+  obtain ⟨h1, h2⟩ := h
+  rw [compareAux_spec s1 s2 .eq start len ⟨by omega, by omega⟩]
+  by_cases heq : ((explode s1).drop start).take len = ((explode s2).drop start).take len
+  · rw [if_pos heq]
+    simp [heq]
+  · rw [if_neg heq]
+    by_cases hlt : stringLt (((explode s1).drop start).take len)
+        (((explode s2).drop start).take len) = true
+    · rw [if_pos hlt]
+      simp [heq]
+    · rw [if_neg hlt]
+      simp [heq]
 
 end Flapjack.Basis.Pure.MlString.Order

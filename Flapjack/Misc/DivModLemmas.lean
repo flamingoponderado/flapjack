@@ -85,4 +85,52 @@ theorem modMinus {p k n : Nat} (h : 0 < p ∧ 0 < k) :
               rw [Nat.add_sub_assoc (Nat.le_of_lt hrlt)]
     rw [hL, Nat.add_comm, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
 
+/-- Full original `DIV_EQ_DIV_IMP`: equal quotients of a positive divisor force
+    different remainders. -/
+@[hol "cakeml/misc/miscScript.sml" "DIV_EQ_DIV_IMP"]
+theorem divEqDivImp {n n' d : Nat} (h : 0 < d ∧ n ≠ n' ∧ n / d * d = n' / d * d) :
+    n % d ≠ n' % d := by
+  obtain ⟨hd, hne, heq⟩ := h
+  intro hmod
+  have h1 := Nat.mod_add_div n d
+  have h2 := Nat.mod_add_div n' d
+  have hdmul : d * (n / d) = d * (n' / d) := by
+    rw [Nat.mul_comm d (n / d), Nat.mul_comm d (n' / d)]
+    exact heq
+  omega
+
+/-- Original `MOD_MULT_MOD` (`arithmeticScript.sml`, re-exported through
+`miscScript.sml`): reducing modulo `n * m` and then modulo `n` is reducing
+modulo `n` directly.  HOL's two positivity conjuncts are vacuous here, so the
+conjunct premise is kept as one unused binder `_h`. -/
+@[hol "HOL/src/num/theories/arithmeticScript.sml" "MOD_MULT_MOD"]
+theorem modMultMod (m n : Nat) (_h : 0 < n ∧ 0 < m) (x : Nat) :
+    x % (n * m) % n = x % n :=
+  Nat.mod_mul_right_mod x n m
+
+/-- Original `DIV_MOD_MOD_DIV` (`arithmeticScript.sml`, re-exported through
+`miscScript.sml`): dividing by `n` then reducing modulo `k` equals reducing
+modulo `n * k` then dividing by `n`. -/
+@[hol "HOL/src/num/theories/arithmeticScript.sml" "DIV_MOD_MOD_DIV"]
+theorem divModModDiv (m n k : Nat) (h : 0 < n ∧ 0 < k) :
+    m / n % k = m % (n * k) / n := by
+  obtain ⟨hn, hk⟩ := h
+  have hr : m % n < n := Nat.mod_lt _ hn
+  have hs : m / n % k < k := Nat.mod_lt _ hk
+  have hX : m % n + n * (m / n % k) < n * k := by nlinarith
+  have hm : m = (m % n + n * (m / n % k)) + n * k * (m / n / k) := by
+    have h1 := Nat.div_add_mod m n
+    have h2 := Nat.div_add_mod (m / n) k
+    nlinarith
+  have hmod : ((m % n + n * (m / n % k)) + n * k * (m / n / k)) % (n * k)
+      = m % n + n * (m / n % k) := by
+    rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hX]
+  have hdiv : ((m % n + n * (m / n % k)) + n * k * (m / n / k)) / n
+      = m / n % k + k * (m / n / k) := by
+    have h3 : (m % n + n * (m / n % k)) + n * k * (m / n / k)
+        = m % n + n * (m / n % k + k * (m / n / k)) := by ring
+    rw [h3, Nat.add_mul_div_left _ _ hn, Nat.div_eq_of_lt hr, Nat.zero_add]
+  rw [hm, hmod, hdiv, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hs]
+  rw [Nat.add_mul_div_left _ _ hn, Nat.div_eq_of_lt hr, Nat.zero_add]
+
 end Flapjack.Misc.DivModLemmas

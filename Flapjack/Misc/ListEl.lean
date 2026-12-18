@@ -111,4 +111,37 @@ theorem holEl_set {α : Type} [Nonempty α] (l : List α) (i j : Nat) (v : α) (
   · rw [holEl_of_length_le j _ (by simp; omega), holEl_of_length_le j l (by omega)]
     rw [if_neg (by omega)]
 
+/-- Original `MEM_ZIP`: a pair is a member of the zip exactly when it is the
+pair of same-index elements. HOL states this over the total `EL`; here `holEl`
+renders `EL` and the two element types carry `Nonempty` for its arbitrary
+out-of-range value. -/
+@[hol "HOL/src/list/src/listScript.sml" "MEM_ZIP"
+  (total_function_inhabitants := [α, β])]
+theorem memZipHOL {α β : Type} [Nonempty α] [Nonempty β] (l1 : List α) (l2 : List β)
+    (p : α × β) (hlen : l1.length = l2.length) :
+    (p ∈ l1.zip l2) ↔ ∃ n, n < l1.length ∧ p = (holEl n l1, holEl n l2) := by
+  induction l1 generalizing l2 with
+  | nil =>
+    cases l2 with
+    | nil => simp
+    | cons _ _ => simp at hlen
+  | cons a l1 ih =>
+    cases l2 with
+    | nil => simp at hlen
+    | cons b l2 =>
+      simp only [List.zip_cons_cons, List.length_cons, List.mem_cons] at hlen ⊢
+      rw [ih l2 (by simpa using hlen)]
+      constructor
+      · rintro (rfl | ⟨n, hn, hp⟩)
+        · exact ⟨0, by omega, by simp [holEl, holHd]⟩
+        · exact ⟨n + 1, by omega, by simp [holEl_cons_succ, hp]⟩
+      · rintro ⟨n, hn, hp⟩
+        cases n with
+        | zero =>
+          left
+          simpa [holEl, holHd] using hp
+        | succ m =>
+          right
+          exact ⟨m, by omega, by simpa [holEl_cons_succ] using hp⟩
+
 end Flapjack

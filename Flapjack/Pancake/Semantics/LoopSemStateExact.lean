@@ -757,6 +757,33 @@ theorem lookupLoopFunction_eq_of_rel {width : Nat} [NeZero width] {F : Type}
             (fun entry hentry => hcode entry (List.mem_cons_of_mem _ hentry))
             ⟨entry, hrest, hentryLabel⟩
 
+/-- Original `fix_clock_IMP_LESS_EQ`: the fixed state's clock never exceeds the
+old state's clock, for independently typed incoming and returned states. -/
+@[hol "cakeml/pancake/semantics/loopSemScript.sml" "fix_clock_IMP_LESS_EQ"
+  (words_as_type_indexed_bitvec)]
+theorem fixClock_imp_le {width : Nat} [NeZero width] {F : Type}
+    {width' : Nat} [NeZero width'] {F' : Type} {β : Type}
+    (x : β × LoopSemStateFiniteExact width' F')
+    (s : LoopSemStateFiniteExact width F)
+    (res : β) (s1 : LoopSemStateFiniteExact width' F') (h : fixClock s x = (res, s1)) :
+    s1.clock ≤ s.clock := by
+  obtain ⟨res', s1'⟩ := x
+  simp only [fixClock, Prod.mk.injEq] at h
+  obtain ⟨rfl, rfl⟩ := h
+  split
+  · simp
+  · simp
+    omega
+
+/-- Original `set_vars_clock`: assigning local variables leaves the clock
+untouched. -/
+@[hol "cakeml/pancake/semantics/loopSemScript.sml" "set_vars_clock"
+  (words_as_type_indexed_bitvec)]
+theorem setVars_clock {width : Nat} [NeZero width] {F : Type}
+    (names : List Nat) (values : List (WordLocW width))
+    (state : LoopSemStateFiniteExact width F) :
+    (setVars names values state).clock = state.clock := rfl
+
 end LoopSemStateFiniteExact
 
 end Flapjack

@@ -17,6 +17,11 @@ fun emit label name =
     NONE => raise Fail (label ^ " is not exported by evaluateProps")
   | SOME (th,_) => show label th;
 
+fun emit_from label thy name =
+  case DB.lookup {Thy=thy,Name=name} of
+    NONE => raise Fail (label ^ " is not exported by " ^ thy)
+  | SOME (th,_) => show label th;
+
 fun dt_label label name =
   let
     fun try n =
@@ -32,6 +37,8 @@ fun dt_label label name =
   end;
 
 val _ = emit "evaluate_nil_typed" "evaluate_nil";
+val _ = emit_from "Apps_def_typed" "ast" "Apps_def";
+val _ = emit "Apps_append_typed" "Apps_append";
 val _ = emit "evaluate_next_type_stamp_mono_typed" "evaluate_next_type_stamp_mono";
 val _ = emit "evaluate_next_exn_stamp_mono_typed" "evaluate_next_exn_stamp_mono";
 val _ = emit "evaluate_refs_length_mono_typed" "evaluate_refs_length_mono";
@@ -51,6 +58,10 @@ val _ = emit "io_events_mono_antisym_typed" "io_events_mono_antisym";
 val _ = emit "call_FFI_rel_io_events_mono_typed" "call_FFI_rel_io_events_mono";
 val _ = emit "do_app_call_FFI_rel_typed" "do_app_call_FFI_rel";
 val _ = emit "do_app_io_events_mono_typed" "do_app_io_events_mono";
+val _ = emit "pmatch_not_type_error_EQ_typed" "pmatch_not_type_error_EQ";
+val _ = emit "do_app_ffi_mono_typed" "do_app_ffi_mono";
+val _ = emit "do_app_ffi_unchanged_eval_typed" "do_app_ffi_unchanged";
+val _ = emit "do_app_SOME_ffi_same_oracle_state_typed" "do_app_SOME_ffi_same_oracle_state";
 val _ = emit "evaluate_call_FFI_rel_typed" "evaluate_call_FFI_rel";
 val _ = emit "evaluate_io_events_mono_typed" "evaluate_io_events_mono";
 val _ = emit "evaluate_call_FFI_rel_imp_typed" "evaluate_call_FFI_rel_imp";
@@ -104,3 +115,59 @@ val _ = emit "evaluate_cons_typed" "evaluate_cons";
 val _ = emit "evaluate_append_typed" "evaluate_append";
 val _ = emit "call_FFI_return_unchanged_typed" "call_FFI_return_unchanged";
 val _ = emit "evaluate_set_init_clock_typed" "evaluate_set_init_clock";
+val _ = emit "evaluate_Apps_Rerr_typed" "evaluate_Apps_Rerr";
+val _ = emit "evaluate_Apps_f_err_typed" "evaluate_Apps_f_err";
+val _ = emit "evaluate_Apps_Funs_typed" "evaluate_Apps_Funs";
+val _ = emit "evaluate_Apps_Funs_timeout_typed" "evaluate_Apps_Funs_timeout";
+val _ = emit "evaluate_Apps_typed" "evaluate_Apps";
+
+(* `[local]` theorems are not exported by the theory DB; parse their statements
+   from the pinned source text. *)
+val source_cake = case OS.Process.getEnv "CAKEML" of
+    SOME p => p
+  | NONE => raise Fail "CAKEML is required";
+
+val source_text =
+  let val stream = TextIO.openIn
+        (OS.Path.concat (source_cake, "semantics/proofs/evaluatePropsScript.sml"))
+      val text = TextIO.inputAll stream
+  in TextIO.closeIn stream; text end;
+
+val source_lines = String.fields (fn c => c = #"\n") source_text;
+
+fun strip_leading s =
+  Substring.string (Substring.dropl (fn c => c = #" " orelse c = #"\t")
+    (Substring.full s));
+
+fun statement_of name =
+  let
+    fun isHead kw l =
+      let val l' = strip_leading l
+      in String.isPrefix kw l' andalso
+         let val rest = strip_leading (String.extract (l', String.size kw, NONE))
+         in String.isPrefix name rest andalso
+            (String.size rest = String.size name orelse
+             let val c = String.sub (rest, String.size name)
+             in not (Char.isAlphaNum c) andalso c <> #"_" end)
+         end
+      end
+    fun scan [] = raise Fail ("missing declaration " ^ name)
+      | scan (l :: rest) =
+          if isHead "Theorem" l then ("Proof", rest)
+          else if isHead "Definition" l then ("End", rest)
+          else scan rest
+    val (stop, body) = scan source_lines
+    fun take [] = []
+      | take (l :: rest) =
+          if String.isPrefix stop (strip_leading l) then [] else l :: take rest
+    val stmt = String.concatWith "\n" (take body)
+  in
+    if String.size stmt = 0 then raise Fail ("empty statement " ^ name)
+    else Parse.Term [QUOTE stmt]
+  end;
+
+fun capture label name =
+  (print (label ^ "="); print_term (statement_of name); print "\n");
+
+val _ = capture "add_lemma_source_statement_typed" "add_lemma";
+val _ = capture "with_clock_ffi_source_statement_typed" "with_clock_ffi";

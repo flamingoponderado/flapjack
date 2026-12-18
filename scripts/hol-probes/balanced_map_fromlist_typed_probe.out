@@ -1,0 +1,1 @@
+bm_fromList_def_typed=∀(cmp :α -> α -> ordering) (l :(α # β) list). fromList cmp l = FOLDR (λ((k :α),(v :β)) (t :(α, β) balanced_map). insert cmp k v t) (empty :(α, β) balanced_map) l

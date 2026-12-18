@@ -91,4 +91,20 @@ theorem evaluateMatch_listResult {σ : Type} (st next : State σ) (env : SemEnv 
       | nil => exact ⟨.val first, rfl⟩
       | cons second tail => simp at length
 
+/-- Original `add_lemma` (`evaluatePropsScript.sml:600`, `[local]`): two clock
+values differ by some amount in one direction or the other. HOL closes it by
+`intLib.ARITH_TAC`; the Lean proof splits on `Nat.le_total`. -/
+@[hol "cakeml/semantics/proofs/evaluatePropsScript.sml" "add_lemma" 600]
+theorem add_lemma (k k' : Nat) : ∃ extra, k = k' + extra ∨ k' = k + extra := by
+  rcases Nat.le_total k k' with h | h
+  · exact ⟨k' - k, Or.inr (by omega)⟩
+  · exact ⟨k - k', Or.inl (by omega)⟩
+
+/-- Original `with_clock_ffi` (`evaluatePropsScript.sml:606`, `[local]`):
+replacing the clock leaves the FFI state untouched. HOL closes it by
+`EVAL_TAC`. -/
+@[hol "cakeml/semantics/proofs/evaluatePropsScript.sml" "with_clock_ffi" 606]
+theorem withClock_ffi {σ : Type} (s : State σ) (k : Nat) :
+    ({ s with clock := k } : State σ).ffi = s.ffi := rfl
+
 end Flapjack.EvaluateProps

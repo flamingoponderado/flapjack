@@ -232,3 +232,4 @@ val _ = emit_exported "arm8_encoder_correct_typed" "arm8_encoder_correct";
 val _ = emit_exported "lsl_typed" "lsl";
 val _ = emit_exported "lsr_typed" "lsr";
 val _ = capture "arm8_target_ok_typed" "arm8_target_ok";
+val _ = emit_exported "mul_long_typed" "mul_long";

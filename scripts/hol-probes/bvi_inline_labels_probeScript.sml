@@ -570,3 +570,7 @@ val _ = show "wrapper_ok_inline_exp_typed" bvi_inlineProofTheory.wrapper_ok_inli
 
 (* Capture the exported incremental-wrapper example with inferred types. *)
 val _ = show "incremental_wrapper_example_typed" bvi_inlineProofTheory.incremental_wrapper_example;
+
+(* Capture the remaining evaluation examples with inferred types. *)
+val _ = show "inline_boundary_examples_typed" bvi_inlineTheory.inline_boundary_examples;
+val _ = show "final_tick_cleanup_example_typed" bvi_inlineTheory.final_tick_cleanup_example;

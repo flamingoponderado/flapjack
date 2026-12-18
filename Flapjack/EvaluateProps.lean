@@ -45,6 +45,29 @@ theorem callFFIHOL_return_unchanged {σ : Type} (ffi : HolFfiState σ) (s : HolF
     · intro hs
       exact absurd hs.1 h
 
+/-- Flapjack-specific strictness lemma (no standalone HOL declaration): a
+    successful **non-identity** FFI call always changes the observable event
+    log.  This is the fact that makes the FFI arms of
+    `evaluate_mrec_FUNPOW_Ret_io_events` vacuous: their hypothesis
+    `t.ffi.ioEvents = ffi.ioEvents` is refuted as soon as the evaluator
+    actually performs the call.  Derived from
+    `callFFIHOL_ret_ffi_eq_of_ioEvents_eq` together with
+    `callFFIHOL_return_unchanged`: an unchanged log would make the returned
+    state the input state, and a `.ret` of the input state is only possible on
+    the identity external-call name. -/
+theorem callFFIHOL_ret_ioEvents_ne {σ : Type}
+    (state next : HolFfiState σ) (name : HolFfiName)
+    (configuration bytes nextBytes : List (BitVec 8))
+    (hcall : callFFIHOL state name configuration bytes = .ret next nextBytes)
+    (hname : name ≠ .extCall (Flapjack.Basis.Pure.MlString.MlString.implode [])) :
+    next.ioEvents ≠ state.ioEvents := by
+  intro hevents
+  have hnext := callFFIHOL_ret_ffi_eq_of_ioEvents_eq state next name configuration
+    bytes nextBytes hcall hevents
+  rw [hnext] at hcall
+  exact hname ((callFFIHOL_return_unchanged state name configuration bytes nextBytes).mp
+    hcall).1
+
 /-- HOL's single successful FFI-call relation. All four witnesses are retained:
 the name, configuration, input bytes, and returned bytes. This is the step
 relation, rather than its reflexive-transitive closure. -/

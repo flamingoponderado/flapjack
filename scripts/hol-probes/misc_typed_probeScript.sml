@@ -1,6 +1,9 @@
 (* Typed source declarations for misc (task 148). *)
 load "preamble";
 load "miscTheory";
+load "comparisonTheory";
+load "numposrepTheory";
+load "bitTheory";
 open HolKernel Parse boolLib bossLib;
 open preamble miscTheory;
 val _ = Globals.linewidth := 1000000;
@@ -12,9 +15,16 @@ fun show label th = (print (label ^ "=");
   app (fn h => (print_term h; print " ==> ")) (hyp th);
   print_term (concl th); print "\n");
 
+fun show_term label tm = (print (label ^ "="); print_term tm; print "\n");
+
 fun emit label name =
   case fetch1 name of
     NONE => raise Fail (label ^ " is not exported by misc")
+  | SOME (th,_) => show label th;
+
+fun emitIn label thy name =
+  case DB.lookup {Thy=thy,Name=name} of
+    NONE => raise Fail (label ^ " is not exported by " ^ thy)
   | SOME (th,_) => show label th;
 
 fun dt_label label name =
@@ -54,6 +64,7 @@ val _ = emit "bytes_in_memory_def_typed" "bytes_in_memory_def";
 val _ = emit "bytes_in_memory_APPEND_typed" "bytes_in_memory_APPEND";
 val _ = emit "bytes_in_memory_change_mem_typed" "bytes_in_memory_change_mem";
 val _ = emit "bytes_in_memory_in_domain_typed" "bytes_in_memory_in_domain";
+val _ = emit "bytes_in_memory_EL_typed" "bytes_in_memory_EL";
 val _ = emit "find_index_def_typed" "find_index_def";
 val _ = emit "find_index_APPEND_typed" "find_index_APPEND";
 val _ = emit "find_index_LESS_LENGTH_typed" "find_index_LESS_LENGTH";
@@ -201,6 +212,21 @@ val _ = emit "find_index_APPEND2_typed" "find_index_APPEND2";
 val _ = emit "SmartAppend_thm_typed" "SmartAppend_thm";
 val _ = emit "SmartAppend_Nil_typed" "SmartAppend_Nil";
 val _ = emit "tlookup_id_typed" "tlookup_id";
+val _ = emit "tlookup_bij_suff_typed" "tlookup_bij_suff";
+val _ = emit "tlookup_bij_iff_typed" "tlookup_bij_iff";
+val _ = emit "INJ_has_fmap_linv_typed" "INJ_has_fmap_linv";
+val _ = emit "has_fmap_linv_inj_typed" "has_fmap_linv_inj";
+val _ = emit "fmap_linv_def_typed" "fmap_linv_def";
+val _ = emit "fmap_linv_FAPPLY_typed" "fmap_linv_FAPPLY";
+val _ = emit "FUN_FMAP_FAPPLY_FEMPTY_FAPPLY_typed" "FUN_FMAP_FAPPLY_FEMPTY_FAPPLY";
+val _ = emit "TotOrd_sum_typed" "TotOrd_sum";
+val _ = emit "TotOrd_num_cmp_typed" "TotOrd_num_cmp";
+val _ = emit "num_cmp_thm_typed" "num_cmp_thm";
+val _ = emitIn "num_cmp_def_typed" "comparison" "num_cmp_def";
+val _ = emitIn "num_from_bin_list_def_typed" "numposrep" "num_from_bin_list_def";
+val _ = emitIn "l2n_lt_typed" "numposrep" "l2n_lt";
+val _ = emitIn "NOT_BIT_GT_TWOEXP_typed" "bit" "NOT_BIT_GT_TWOEXP";
+val _ = emit "BIT_num_from_bin_list_leading_typed" "BIT_num_from_bin_list_leading";
 val _ = emit "every_shim_typed" "every_shim";
 val _ = emit "every_shim2_typed" "every_shim2";
 val _ = emit "MEM_ZIP2_typed" "MEM_ZIP2";
@@ -209,6 +235,12 @@ val _ = emit "insert_atI_app_typed" "insert_atI_app";
 val _ = emit "LESS_EQ_LENGTH_typed" "LESS_EQ_LENGTH";
 val _ = emit "LESS_LENGTH_typed" "LESS_LENGTH";
 val _ = emit "LIST_REL_MEM_typed" "LIST_REL_MEM";
+val _ = emit "LIST_REL_MAP_FILTER_NEQ_typed" "LIST_REL_MAP_FILTER_NEQ";
+val _ = emit "alist_insert_ALL_DISTINCT_typed" "alist_insert_ALL_DISTINCT";
+val _ = emit "n2l_DIV_MOD_typed" "n2l_DIV_MOD";
+val _ = emit "Lnext_def_typed" "Lnext_def";
+val _ = emit "Lnext_pos_def_typed" "Lnext_pos_def";
+val _ = emit "word_ror_eq_any_word64_ror_typed" "word_ror_eq_any_word64_ror";
 val _ = emit "LUPDATE_commutes_typed" "LUPDATE_commutes";
 val _ = emit "revtakerev_typed" "revtakerev";
 val _ = emit "any_el_ALT_typed" "any_el_ALT";
@@ -350,6 +382,7 @@ val _ = emit "v2w_32_F_typed" "v2w_32_F";
 val _ = emit "v2w_32_T_typed" "v2w_32_T";
 val _ = emit "FUPDATE_LIST_alist_to_fmap_typed" "FUPDATE_LIST_alist_to_fmap";
 val _ = emit "ALL_DISTINCT_alist_to_fmap_REVERSE_typed" "ALL_DISTINCT_alist_to_fmap_REVERSE";
+val _ = emit "DISTINCT_FUPDATE_LIST_UNION_typed" "DISTINCT_FUPDATE_LIST_UNION";
 val _ = emit "fevery_to_drestrict_typed" "fevery_to_drestrict";
 val _ = emit "FST_UNZIP_MAPi_typed" "FST_UNZIP_MAPi";
 val _ = emit "SND_UNZIP_MAPi_typed" "SND_UNZIP_MAPi";
@@ -369,3 +402,102 @@ val _ = emit "INJ_FAPPLY_FUPDATE_typed" "INJ_FAPPLY_FUPDATE";
 val _ = emit "BIJ_FLOOKUP_MAP_KEYS_typed" "BIJ_FLOOKUP_MAP_KEYS";
 val _ = emit "TOKENS_START_typed" "TOKENS_START";
 val _ = emit "TOKENS_END_typed" "TOKENS_END";
+val _ = emit "IN_all_words_typed" "IN_all_words";
+val _ = emit "read_bytearray_IMP_mem_SOME_typed" "read_bytearray_IMP_mem_SOME";
+val _ = emit "read_bytearray_no_wrap_typed" "read_bytearray_no_wrap";
+val _ = emit "inter_union_empty_typed" "inter_union_empty";
+val _ = emit "inter_insert_empty_typed" "inter_insert_empty";
+val _ = show_term "DIV_EQ_DIV_IMP_typed"
+  (Parse.Term `!n n' d. 0 < d /\ n <> n' /\ (n DIV d * d = n' DIV d * d) ==>
+     n MOD d <> n' MOD d`);
+val _ = show_term "EVERY_NOT_IMP_typed"
+  (Parse.Term `!ls a. EVERY ($~ o (\x. x = a)) ls ==> (LIST_ELEM_COUNT a ls = 0)`);
+val _ = show_term "LIST_ELEM_COUNT_CONS_typed"
+  (Parse.Term `!h t a. LIST_ELEM_COUNT a (h::t) =
+     LIST_ELEM_COUNT a [h] + LIST_ELEM_COUNT a t`);
+(* The label contains a single quote, so it is not listed in regenerate.sh's
+   label contract; the sweep still resolves it by the <hol_name>_typed label. *)
+(* The label contains a single quote, so it is not listed in regenerate.sh's
+   label contract; the sweep still resolves it by the <hol_name>_typed label. *)
+val _ = show_term "FRONT_APPEND'_typed"
+  (Parse.Term `!l h a b t. l = h ++ [a; b] ++ t ==>
+     FRONT l = h ++ FRONT([a; b] ++ t)`);
+val _ = emitIn "MOD_MULT_MOD_typed" "arithmetic" "MOD_MULT_MOD";
+val _ = emitIn "DIV_MOD_MOD_DIV_typed" "arithmetic" "DIV_MOD_MOD_DIV";
+val _ = emit "PERM_ZIP_typed" "PERM_ZIP";
+val _ = emit "spt_eq_typed" "spt_eq";
+
+(* `NOT_w2w_bit` is `[local]`, so its statement is replayed from source text. *)
+val _ = show_term "NOT_w2w_bit_typed"
+  (Parse.Term `!(w:word8) (i:num). 8 <= i /\ i < dimindex (:'b) ==>
+     ~((w2w:word8->'b word) w ' i)`);
+
+(* `byte_index_LESS_IMP` is `[local]`, so its statement is replayed from source. *)
+val _ = show_term "byte_index_LESS_IMP_typed"
+  (Parse.Term `!(a:'a word) be (a':'a word) (i:num).
+     (dimindex (:'a) = 32 \/ dimindex (:'a) = 64) /\
+     byte_index a be < byte_index a' be /\ i < 8 ==>
+     byte_index a be + i < byte_index a' be /\
+     byte_index a be <= i + byte_index a' be /\
+     byte_index a be + 8 <= i + byte_index a' be /\
+     i + byte_index a' be < byte_index a be + dimindex (:α)`);
+
+(* `EVEN_fromList2_lemma` is `[local]`, so its statement is replayed from source. *)
+val _ = show_term "EVEN_fromList2_lemma_typed"
+  (Parse.Term `!l n t. EVEN n /\ (!x. x IN domain t ==> EVEN x) ==>
+     !x. x IN domain (SND (FOLDL (λ(i,t) a. (i + 2, insert i a t)) (n,t) l)) ==> EVEN x`);
+val _ = emit "byte_align_IN_IMP_IN_range_typed" "byte_align_IN_IMP_IN_range";
+val _ = emit "find_index_in_FILTER_ZIP_EQ_typed" "find_index_in_FILTER_ZIP_EQ";
+val _ = emit "BAG_ALL_DISTINCT_FOLDR_BAG_UNION_typed" "BAG_ALL_DISTINCT_FOLDR_BAG_UNION";
+val _ = emit "ALL_DISTINCT_PERM_ALOOKUP_ZIP_typed" "ALL_DISTINCT_PERM_ALOOKUP_ZIP";
+
+(* `[local]` theorems are not exported by the theory DB; parse their statements
+   from the pinned source text. *)
+val source_cake = case OS.Process.getEnv "CAKEML" of
+    SOME p => p
+  | NONE => raise Fail "CAKEML is required";
+
+val source_text =
+  let val stream = TextIO.openIn (OS.Path.concat (source_cake, "misc/miscScript.sml"))
+      val text = TextIO.inputAll stream
+  in TextIO.closeIn stream; text end;
+
+val source_lines = String.fields (fn c => c = #"\n") source_text;
+
+fun strip_leading s =
+  Substring.string (Substring.dropl (fn c => c = #" " orelse c = #"\t")
+    (Substring.full s));
+
+fun statement_of name =
+  let
+    fun isHead kw l =
+      let val l' = strip_leading l
+      in String.isPrefix kw l' andalso
+         let val rest = strip_leading (String.extract (l', String.size kw, NONE))
+         in String.isPrefix name rest andalso
+            (String.size rest = String.size name orelse
+             let val c = String.sub (rest, String.size name)
+             in not (Char.isAlphaNum c) andalso c <> #"_" end)
+         end
+      end
+    fun scan [] = raise Fail ("missing declaration " ^ name)
+      | scan (l :: rest) =
+          if isHead "Theorem" l then ("Proof", rest)
+          else if isHead "Definition" l then ("End", rest)
+          else scan rest
+    val (stop, body) = scan source_lines
+    fun take [] = []
+      | take (l :: rest) =
+          if String.isPrefix stop (strip_leading l) then [] else l :: take rest
+    val stmt = String.concatWith "\n" (take body)
+  in
+    if String.size stmt = 0 then raise Fail ("empty statement " ^ name)
+    else Parse.Term [QUOTE stmt]
+  end;
+
+fun capture label name =
+  (print (label ^ "="); print_term (statement_of name); print "\n");
+
+val _ = capture "FRONT_COUNT_IMP_source_statement_typed" "FRONT_COUNT_IMP";
+val _ = emit "SUM_MAP_COUNT_LIST_typed" "SUM_MAP_COUNT_LIST";
+val _ = emit "SUBMAP_mono_FUPDATE_LIST_typed" "SUBMAP_mono_FUPDATE_LIST";

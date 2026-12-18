@@ -1,6 +1,8 @@
 module
 
 public import Flapjack.Compiler.Backend.GenGcPartial
+public import Flapjack.Compiler.Backend.GcShared.ForwardPtr
+public import Flapjack.Compiler.Backend.GcShared.Slice
 
 @[expose] public section
 
@@ -195,5 +197,56 @@ theorem gcMoveRefList_heapLength' {α β γ : Type} (conf : Config γ)
         ih (state := middle) (refs1 := tail1) (state1 := final) tailRun
       simp only [heapLength, List.map_cons, List.sum_cons, elLength]
       rw [tailEq]
+
+/-- HOL `gc_forward_ptr_APPEND_APPEND` (`[local]`): an update confined to
+    the middle segment of a three-way split rewrites only that segment and
+    preserves its word length. -/
+theorem gcForwardPtr_appendAppend {α β : Type} (x0 x1 x2 : List (HeapElement α β))
+    (n a1 : Nat) (a : α) (heap1 : List (HeapElement α β))
+    (run : gcForwardPtr n (x0 ++ x1 ++ x2) a1 a true = (heap1, true))
+    (lower : heapLength x0 ≤ n) (upper : n < heapLength (x0 ++ x1)) :
+    ∃ y, heap1 = x0 ++ y ++ x2 ∧ heapLength y = heapLength x1 := by
+  have outer := gcForwardPtr_append (x0 ++ x1) n a1 a x2 heap1 run
+  rw [if_pos upper] at outer
+  obtain ⟨y0, runY0, heapEq⟩ := outer
+  have inner := gcForwardPtr_append x0 n a1 a x1 y0 runY0
+  have hnot : ¬ n < heapLength x0 := by omega
+  rw [if_neg hnot] at inner
+  obtain ⟨y1, runY1, eqY1⟩ := inner
+  refine ⟨y1, ?_, ?_⟩
+  · rw [heapEq, eqY1, List.append_assoc]
+  · exact (gcForwardPtr_heapLength (n - heapLength x0) x1 a1 a true y1 true runY1).symm
+
+/-- HOL `heap_segment_gc_forward_ptr` (`[local]`): an update that stays inside
+    the `(k, l)` segment leaves the segment's outer parts unchanged. -/
+theorem heapSegment_gcForwardPtr {α β : Type} (heap heap1 : List (HeapElement α β))
+    (k l n a1 : Nat) (a : α) (x0 x1 x2 : List (HeapElement α β))
+    (segment : heapSegment (k, l) heap = some (x0, x1, x2))
+    (run : gcForwardPtr n heap a1 a true = (heap1, true))
+    (lower : k ≤ n) (upper : n < l) :
+    ∃ y, heapSegment (k, l) heap1 = some (x0, y, x2) := by
+  obtain ⟨heapEq, firstLen, midLen, _⟩ := heapSegment_imp heap k l x0 x1 x2 segment
+  rw [← heapEq] at run
+  have lower' : heapLength x0 ≤ n := by omega
+  have upper' : n < heapLength (x0 ++ x1) := by omega
+  obtain ⟨y, heap1Eq, yLen⟩ :=
+    gcForwardPtr_appendAppend x0 x1 x2 n a1 a heap1 run lower' upper'
+  have hlk : ¬ l < heapLength x0 := by omega
+  have hsub : l - heapLength x0 = heapLength y := by
+    rw [heapLength_append] at midLen
+    omega
+  have hseg : heapSegment (k, l) (x0 ++ y ++ x2) = some (x0, y, x2) := by
+    rw [List.append_assoc]
+    simp only [heapSegment]
+    rw [← firstLen]
+    rw [heapSplit_appendAt x0 (y ++ x2)]
+    dsimp only
+    rw [if_neg hlk]
+    rw [hsub]
+    rw [heapSplit_appendAt y x2]
+    rfl
+  refine ⟨y, ?_⟩
+  rw [heap1Eq]
+  exact hseg
 
 end Flapjack.Compiler.Backend.GenGcPartial

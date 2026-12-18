@@ -130,6 +130,21 @@ theorem semanticsDeclsHasMainPrime {width : Nat} {σ : Type} [NeZero width]
       rw [hcode] at hentry
       exact ⟨body, shape, hentry⟩
 
+/-- HOL `panPropsScript.sml:1611-1626`: the unprimed duplicate of
+    `semantics_decls_has_main'`. The source states the same premise and
+    existential conclusion twice with identical proofs; Lean restates the
+    prime statement and derives it from `semanticsDeclsHasMainPrime`. -/
+@[hol "cakeml/pancake/semantics/panPropsScript.sml" "semantics_decls_has_main"
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem semanticsDeclsHasMain {width : Nat} {σ : Type} [NeZero width]
+    (state : PanSemStateFiniteExact width σ) (start : MlS) (code : List (DeclHOL width))
+    (h : semanticsDecls state start code ≠ .fail) :
+    ∃ body returnShape,
+      (state.code.updateList (functionsHOL code)).lookup start =
+        some ([], body, returnShape) :=
+  semanticsDeclsHasMainPrime state start code h
+
 end PanPropsHasMain
 
 end Flapjack

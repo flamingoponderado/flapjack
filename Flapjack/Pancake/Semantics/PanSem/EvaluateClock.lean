@@ -1728,6 +1728,84 @@ theorem evaluateHOLFiniteState_call {width : Nat} {σ : Type} [NeZero width]
                                   heq]
                                 simp only [hlookup, if_neg hclock, hbody, if_neg heq]
 
+/-- Source-reviewed HOL `evaluate_def` `Call` conjunct (`panSemScript.sml:657`)
+    from the source `Definition evaluate_def` at line 556. That definition
+    explicitly applies `fix_clock` to the callee-body evaluation pair; the
+    theorem restatement at line 780 rewrites that call away using
+    `fix_clock_evaluate`, so this case is tagged to line 556 and keeps the
+    `fixClockHOLFinite` let in its right-hand side. The 21-clause assembly
+    remains open; this is the call-conjunct restatement.
+
+    Tagged qualifiers: `fmap_as_finite_support := [locals, globals, code, eshapes]`
+    records that HOL's `sptree$num_map` state fields are the reviewed canonical
+    `HolFiniteMapExact` translation (owner `PanSemStateFiniteExact`, declared in
+    `StateExactFiniteMap.lean`); `words_as_type_indexed_bitvec` records that HOL's
+    type-indexed `'a word` expressions are the positive-width `HolWordLab`/`ExpHOL`
+    carriers. `shapeEqHOL = true` is proved equivalent to structural HOL shape
+    equality by `shapeEqHOL_eq_true`. Thus the two tag qualifiers record only the
+    finite-map and word-carrier translations; no additional premise, name
+    representation, or output behavior difference is hidden by them.
+    -/
+@[hol "cakeml/pancake/semantics/panSemScript.sml" "evaluate_def" 556
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem evaluateHOLFiniteState_call_total {width : Nat} {σ : Type} [NeZero width]
+    (state : PanSemStateFiniteExact width σ)
+    (info : Option (Option (VarKind × MlS) × Option (MlS × MlS × ProgHOL width)))
+    (function : MlS) (arguments : List (ExpHOL width)) :
+    evaluateHOLFiniteState state (.call info function arguments : ProgHOL width) =
+      (match evalListHOLFinite state
+          (h := fun address => Classical.propDecidable (state.memaddrs address)) arguments with
+       | none => (some .error, state)
+       | some values =>
+           match lookupCodeHOLFinite state.code.lookup function values with
+           | none => (some .error, state)
+           | some (body, callee, returnShape) =>
+               if state.clock = 0 then
+                 (some .timeOut, emptyLocalsHOLFinite state)
+               else
+                 let entry := callEntryStateHOLFinite state callee
+                 match fixClockHOLFinite entry (evaluateHOLFiniteState entry body) with
+                 | (none, fixed) => (some .error, fixed)
+                 | (some .break, fixed) => (some .error, fixed)
+                 | (some .continue, fixed) => (some .error, fixed)
+                 | (some (.returned value), fixed) =>
+                     if shapeEqHOL (shapeOfHOLExact value) returnShape then
+                       (match info with
+                        | none => (some (.returned value), emptyLocalsHOLFinite fixed)
+                        | some (none, _) => (none, { fixed with locals := state.locals })
+                        | some (some (kind, name), _) =>
+                            if isValidValueHOLExact state.toExact kind name value then
+                              (none, setKvarHOLFinite kind name value
+                                { fixed with locals := state.locals })
+                            else (some .error, fixed))
+                     else (some .error, fixed)
+                 | (some (.exception exceptionId value), fixed) =>
+                     (match info with
+                      | none =>
+                          (some (.exception exceptionId value),
+                            emptyLocalsHOLFinite fixed)
+                      | some (_, none) =>
+                          (some (.exception exceptionId value),
+                            emptyLocalsHOLFinite fixed)
+                      | some (_, some (handlerId, handlerVar, handlerProgram)) =>
+                          if exceptionId = handlerId then
+                            (match state.eshapes.lookup exceptionId with
+                             | some shape =>
+                                 if shapeEqHOL (shapeOfHOLExact value) shape &&
+                                     isValidValueHOLExact state.toExact .local handlerVar value
+                                 then
+                                   evaluateHOLFiniteState
+                                     (setVarHOLFinite handlerVar value
+                                       { fixed with locals := state.locals }) handlerProgram
+                                 else (some .error, fixed)
+                             | none => (some .error, fixed))
+                          else (some (.exception exceptionId value),
+                            emptyLocalsHOLFinite fixed))
+                 | (some other, fixed) => (some other, emptyLocalsHOLFinite fixed)) := by
+  rw [evaluateHOLFiniteState_call]
+  simp only [fixClockHOLFinite_evaluateState]
+
 /-
 Re-export of the canonical finite-map translation witness
  for the owning

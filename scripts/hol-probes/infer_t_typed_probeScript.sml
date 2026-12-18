@@ -36,5 +36,6 @@ val _ = emit "get_tyname_def_typed" "get_tyname_def";
 val _ = emit "type_ident_to_string_def_typed" "type_ident_to_string_def";
 val _ = emit "ty_var_name_def_typed" "ty_var_name_def";
 val _ = emit "add_parens_def_typed" "add_parens_def";
+val _ = emit "commas_def_typed" "commas_def";
 val _ = emit "inf_type_to_string_rec_def_typed" "inf_type_to_string_rec_def";
 val _ = emit "inf_type_to_string_def_typed" "inf_type_to_string_def";

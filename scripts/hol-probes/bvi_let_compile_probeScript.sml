@@ -14,3 +14,4 @@ val _ = show "compile_vars=" (EVAL ``compile_exp
   (bvi$Let [bvi$Var 3; bvi$Var 1] (bvi$Var 0))``);
 val _ = show "compile_empty=" (EVAL ``compile_exp
   (bvi$Let [] (bvi$Var 2))``);
+val _ = show "exp2_size_APPEND_typed=" exp2_size_APPEND;

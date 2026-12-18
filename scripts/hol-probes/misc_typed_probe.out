@@ -21,6 +21,7 @@ bytes_in_memory_def_typed=(∀(a :α word) (m :α word -> word8) (dm :α word ->
 bytes_in_memory_APPEND_typed=∀(l1 :word8 list) (l2 :word8 list) (pc :α word) (mem :α word -> word8) (mem_domain :α word -> bool). bytes_in_memory pc (l1 ++ l2) mem mem_domain ⇔ bytes_in_memory pc l1 mem mem_domain ∧ bytes_in_memory (pc + (n2w (LENGTH l1) :α word)) l2 mem mem_domain
 bytes_in_memory_change_mem_typed=∀(a :α word) (bs :word8 list) (m1 :α word -> word8) (m2 :α word -> word8) (md :α word -> bool). bytes_in_memory a bs m1 md ∧ (∀(n :num). n < LENGTH bs ⇒ m1 (a + (n2w n :α word)) = m2 (a + (n2w n :α word))) ⇒ bytes_in_memory a bs m2 md
 bytes_in_memory_in_domain_typed=∀(a :α word) (bs :word8 list) (m :α word -> word8) (md :α word -> bool) (k :num). bytes_in_memory a bs m md ∧ k < LENGTH bs ⇒ a + (n2w k :α word) ∈ md
+bytes_in_memory_EL_typed=∀(a :α word) (bs :word8 list) (m :α word -> word8) (md :α word -> bool) (k :num). bytes_in_memory a bs m md ∧ k < LENGTH bs ⇒ m (a + (n2w k :α word)) = bs❲k❳
 find_index_def_typed=(∀(v0 :α) (v1 :num). find_index v0 ([] :α list) v1 = (NONE :num option)) ∧ ∀(y :α) (x :α) (xs :α list) (n :num). find_index y (x::xs) n = if x = y then SOME n else find_index y xs (n + (1 :num))
 find_index_APPEND_typed=∀(l1 :α list) (l2 :α list) (x' :α) (n :num). find_index x' (l1 ++ l2) n = case find_index x' l1 n of (NONE :num option) => find_index x' l2 (n + LENGTH l1) | SOME x => SOME x
 find_index_LESS_LENGTH_typed=∀(ls :α list) (n :α) (m :num) (i :num). find_index n ls m = SOME i ⇒ m ≤ i ∧ i < m + LENGTH ls
@@ -166,6 +167,21 @@ find_index_APPEND2_typed=∀(l1 :α list) (n :α) (l2 :α list) (m :num) (i :num
 SmartAppend_thm_typed=∀(l1 :α app_list) (l2 :α app_list). SmartAppend l1 l2 = if l1 = (Nil :α app_list) then l2 else if l2 = (Nil :α app_list) then l1 else Append l1 l2
 SmartAppend_Nil_typed=SmartAppend (l :α app_list) (Nil :α app_list) = l ∧ SmartAppend (Nil :α app_list) l = l
 tlookup_id_typed=(x :num) ∉ (domain (names :num sptree$num_map) :num -> bool) ⇒ tlookup names x = x
+tlookup_bij_suff_typed=set (toList (names :num sptree$num_map) :num list) = (domain names :num -> bool) ⇒ tlookup names PERMUTES 𝕌(:num)
+tlookup_bij_iff_typed=tlookup (names :num sptree$num_map) PERMUTES 𝕌(:num) ⇔ set (toList names :num list) = (domain names :num -> bool)
+INJ_has_fmap_linv_typed=INJ (FAPPLY (f :α |-> β)) (FDOM f) (FRANGE f) ⇒ ∃(g :β |-> α). fmap_linv f g
+has_fmap_linv_inj_typed=(∃(g :α |-> β). fmap_linv (f :β |-> α) g) ⇔ INJ (FAPPLY f) (FDOM f) (FRANGE f)
+fmap_linv_def_typed=∀(f1 :α |-> β) (f2 :β |-> α). fmap_linv f1 f2 ⇔ FDOM f2 = FRANGE f1 ∧ ∀(x :α). x ∈ FDOM f1 ⇒ FLOOKUP f2 f1⟨x⟩ = SOME x
+fmap_linv_FAPPLY_typed=fmap_linv (f :α |-> β) (g :β |-> α) ∧ (x :α) ∈ FDOM f ⇒ g⟨f⟨x⟩⟩ = x
+FUN_FMAP_FAPPLY_FEMPTY_FAPPLY_typed=FINITE (s :α -> bool) ⇒ (FUN_FMAP (FAPPLY (FEMPTY :α |-> β)) s)⟨(x :α)⟩ = (FEMPTY :α |-> β)⟨x⟩
+TotOrd_sum_typed=TotOrd (c1 :α -> α -> ordering) ∧ TotOrd (c2 :β -> β -> ordering) ⇒ TotOrd (sum_cmp c1 c2)
+TotOrd_num_cmp_typed=TotOrd num_cmp
+num_cmp_thm_typed=num_cmp (n1 :num) (n2 :num) = if n1 < n2 then Less else if n2 < n1 then Greater else Equal
+num_cmp_def_typed=∀(n1 :num) (n2 :num). num_cmp n1 n2 = if n1 = n2 then Equal else if n1 < n2 then Less else Greater
+num_from_bin_list_def_typed=num_from_bin_list = l2n (2 :num) ∘ (REVERSE :num list -> num list)
+l2n_lt_typed=∀(l :num list) (b :num). (0 :num) < b ⇒ l2n b l < b ** LENGTH l
+NOT_BIT_GT_TWOEXP_typed=∀(i :num) (n :num). n < (2 :num) ** i ⇒ ¬BIT i n
+BIT_num_from_bin_list_leading_typed=∀(l :num list) (x :num). EVERY ($> (2 :num)) l ∧ LENGTH l ≤ x ⇒ ¬BIT x (num_from_bin_list l)
 every_shim_typed=∀(l :(α # β) list) (P :β -> bool). EVERY (λ((x :α),(y :β)). P y) l ⇔ EVERY P (MAP (SND :α # β -> β) l)
 every_shim2_typed=∀(l :(α # β) list) (P :α -> bool) (Q :β -> bool). EVERY (λ((x :α),(y :β)). P x ∧ Q y) l ⇔ EVERY (λ(x :α # β). P (FST x)) l ∧ EVERY (λ(x :α # β). Q (SND x)) l
 MEM_ZIP2_typed=∀(l1 :α list) (l2 :β list) (x :α # β). MEM x (ZIP (l1,l2)) ⇒ ∃(n :num). n < LENGTH l1 ∧ n < LENGTH l2 ∧ x = (l1❲n❳,l2❲n❳)
@@ -174,6 +190,12 @@ insert_atI_app_typed=∀(n :num) (l :α list) (c1 :α list) (c2 :α list). n + L
 LESS_EQ_LENGTH_typed=∀(xs :α list) (k :num). k ≤ LENGTH xs ⇒ ∃(ys1 :α list) (ys2 :α list). xs = ys1 ++ ys2 ∧ LENGTH ys1 = k
 LESS_LENGTH_typed=∀(xs :α list) (k :num). k < LENGTH xs ⇒ ∃(ys1 :α list) (y :α) (ys2 :α list). xs = ys1 ++ y::ys2 ∧ LENGTH ys1 = k
 LIST_REL_MEM_typed=∀(xs :α list) (ys :β list) (P :α -> β -> bool). LIST_REL P xs ys ⇔ LIST_REL (λ(x :α) (y :β). MEM x xs ∧ MEM y ys ⇒ P x y) xs ys
+LIST_REL_MAP_FILTER_NEQ_typed=∀(P :α -> β -> bool) (f1 :γ # δ -> α) (f2 :ε # ζ -> β) (z1 :δ) (z2 :ζ) (l1 :(γ # δ) list) (l2 :(ε # ζ) list). LIST_REL P (MAP f1 l1) (MAP f2 l2) ∧ (∀(y1 :γ # δ) (y2 :ε # ζ). MEM (y1,y2) (ZIP (l1,l2)) ⇒ (SND y1 ≠ z1 ⇔ SND y2 ≠ z2) ∧ P (f1 y1) (f2 y2)) ⇒ LIST_REL P (MAP f1 (FILTER (λ((x :γ),(y :δ)). y ≠ z1) l1)) (MAP f2 (FILTER (λ((x :ε),(y :ζ)). y ≠ z2) l2))
+alist_insert_ALL_DISTINCT_typed=∀(xs :num list) (ys :α list) (t :α sptree$num_map) (ls :(num # α) list). ALL_DISTINCT xs ∧ LENGTH xs = LENGTH ys ∧ PERM (ZIP (xs,ys)) ls ⇒ alist_insert xs ys t = alist_insert (MAP (FST :num # α -> num) ls) (MAP (SND :num # α -> α) ls) t
+n2l_DIV_MOD_typed=∀(b :num) (n :num) (k :num). (1 :num) < b ∧ (0 :num) < k ∧ b ** k ≤ n ⇒ n2l b (n MOD b ** k) ++ REPLICATE (k − LENGTH (n2l b (n MOD b ** k))) (0 :num) ++ n2l b (n DIV b ** k) = n2l b n
+Lnext_def_typed=∀(ll :α llist) (P :α llist -> bool). Lnext P ll = if eventually P ll then if P ll then (0 :num) else SUC (Lnext P (THE (LTL ll))) else (ARB :num)
+Lnext_pos_def_typed=∀(ll :num llist). Lnext_pos ll = Lnext (λ(ll :num llist). ∃(k :num). LHD ll = SOME k ∧ k ≠ (0 :num)) ll
+word_ror_eq_any_word64_ror_typed=∀(a :word64) (n :num). a ⇄ n = any_word64_ror a n
 LUPDATE_commutes_typed=∀(m :num) (n :num) (e1 :α) (e2 :α) (l :α list). m ≠ n ⇒ l❲m ↦ e1; n ↦ e2❳ = l❲n ↦ e2; m ↦ e1❳
 revtakerev_typed=∀(n :num) (l :α list). n ≤ LENGTH l ⇒ REVERSE (TAKE n (REVERSE l)) = DROP (LENGTH l − n) l
 any_el_ALT_typed=∀(l :α list) (n :num) (d :α). any_el n l d = if n < LENGTH l then l❲n❳ else d
@@ -314,6 +336,7 @@ v2w_32_F_typed=(v2w [F] :word32) = (0w :word32)
 v2w_32_T_typed=(v2w [T] :word32) = (1w :word32)
 FUPDATE_LIST_alist_to_fmap_typed=∀(ls :(α # β) list) (fm :α |-> β). fm |++ ls = alist_to_fmap (REVERSE ls) ⊌ fm
 ALL_DISTINCT_alist_to_fmap_REVERSE_typed=ALL_DISTINCT (MAP (FST :α # β -> α) (ls :(α # β) list)) ⇒ alist_to_fmap (REVERSE ls) = alist_to_fmap ls
+DISTINCT_FUPDATE_LIST_UNION_typed=ALL_DISTINCT (MAP (FST :α # β -> α) (ls :(α # β) list)) ∧ DISJOINT (FDOM (f :α |-> β)) (set (MAP (FST :α # β -> α) ls)) ⇒ f |++ ls = f ⊌ alist_to_fmap ls
 fevery_to_drestrict_typed=∀(P :α # β -> bool) (m :α |-> β) (s :α -> bool). FEVERY P m ⇒ FEVERY P (DRESTRICT m s)
 FST_UNZIP_MAPi_typed=∀(l :α list) (f :num -> α -> β # γ). FST (UNZIP (MAPi f l)) = MAPi (($o (FST :β # γ -> β) :(α -> β # γ) -> α -> β) ∘ f) l
 SND_UNZIP_MAPi_typed=∀(l :α list) (f :num -> α -> β # γ). SND (UNZIP (MAPi f l)) = MAPi (($o (SND :β # γ -> γ) :(α -> β # γ) -> α -> γ) ∘ f) l
@@ -333,3 +356,26 @@ INJ_FAPPLY_FUPDATE_typed=INJ (FAPPLY (f :α |-> β)) (FDOM f) (FRANGE f) ∧ (s 
 BIJ_FLOOKUP_MAP_KEYS_typed=BIJ (bij :α -> β) 𝕌(:α) 𝕌(:β) ⇒ FLOOKUP (MAP_KEYS (LINV bij 𝕌(:α)) (f :β |-> γ)) (n :α) = FLOOKUP f (bij n)
 TOKENS_START_typed=∀(l :string) (a :char). TOKENS (λ(x :char). x = a) (STRING a l) = TOKENS (λ(x :char). x = a) l
 TOKENS_END_typed=∀(l :string) (a :char). TOKENS (λ(x :char). x = a) (STRCAT l (STRING a ("" :string))) = TOKENS (λ(x :char). x = a) l
+IN_all_words_typed=(x :α word) ∈ all_words (base :α word) (n :num) ⇔ ∃(i :num). i < n ∧ x = base + (n2w i :α word)
+read_bytearray_IMP_mem_SOME_typed=∀(p :α word) (n :num) (m :α word -> β option) (ba :β list). read_bytearray p n m = SOME ba ⇒ ∀(k :α word). k ∈ all_words p n ⇒ IS_SOME (m k)
+read_bytearray_no_wrap_typed=∀(ptr :α word) (len :num). IS_SOME (read_bytearray ptr len (m :α word -> β option)) ∧ (∀(x :α word). IS_SOME (m x) ⇒ w2n x < dimword (:α) − (1 :num)) ∧ w2n ptr < dimword (:α) ⇒ w2n ptr + len < dimword (:α)
+inter_union_empty_typed=∀(a :α sptree$num_map) (b :α sptree$num_map) (c :β sptree$num_map). isEmpty (inter (union a b) c) ⇔ isEmpty (inter a c) ∧ isEmpty (inter b c)
+inter_insert_empty_typed=∀(n :num) (t1 :sptree$num_set) (t2 :α sptree$num_map). isEmpty (inter (insert n () t1) t2) ⇒ n ∉ (domain t2 :num -> bool) ∧ isEmpty (inter t1 t2)
+DIV_EQ_DIV_IMP_typed=∀(n :num) (n' :num) (d :num). (0 :num) < d ∧ n ≠ n' ∧ n DIV d * d = n' DIV d * d ⇒ n MOD d ≠ n' MOD d
+EVERY_NOT_IMP_typed=∀(ls :α list) (a :α). EVERY ($¬ ∘ (λ(x :α). x = a)) ls ⇒ LIST_ELEM_COUNT a ls = (0 :num)
+LIST_ELEM_COUNT_CONS_typed=∀(h :α) (t :α list) (a :α). LIST_ELEM_COUNT a (h::t) = LIST_ELEM_COUNT a [h] + LIST_ELEM_COUNT a t
+FRONT_APPEND'_typed=∀(l :α list) (h :α list) (a :α) (b :α) (t :α list). l = h ++ [a; b] ++ t ⇒ FRONT l = h ++ FRONT ([a; b] ++ t)
+MOD_MULT_MOD_typed=∀(m :num) (n :num). (0 :num) < n ∧ (0 :num) < m ⇒ ∀(x :num). x MOD (n * m) MOD n = x MOD n
+DIV_MOD_MOD_DIV_typed=∀(m :num) (n :num) (k :num). (0 :num) < n ∧ (0 :num) < k ⇒ m DIV n MOD k = m MOD (n * k) DIV n
+PERM_ZIP_typed=∀(l1 :(α # β) list) (l2 :(α # β) list). PERM l1 l2 ⇒ ∀(a :α list) (b :β list) (c :α list) (d :β list). l1 = ZIP (a,b) ∧ l2 = ZIP (c,d) ∧ LENGTH a = LENGTH b ∧ LENGTH c = LENGTH d ⇒ PERM a c ∧ PERM b d
+spt_eq_typed=∀(t1 :α sptree$num_map) (t2 :α sptree$num_map). t1 = t2 ⇔ eq_shape t1 t2 ∧ ∀(k :num) (v :α). lookup k t1 = SOME v ⇒ lookup k t2 = SOME v
+NOT_w2w_bit_typed=∀(w :word8) (i :num). (8 :num) ≤ i ∧ i < dimindex (:β) ⇒ ¬(((w2w w :β word) ' i) :bool)
+byte_index_LESS_IMP_typed=∀(a :α word) (be :bool) (a' :α word) (i :num). (dimindex (:α) = (32 :num) ∨ dimindex (:α) = (64 :num)) ∧ byte_index a be < byte_index a' be ∧ i < (8 :num) ⇒ byte_index a be + i < byte_index a' be ∧ byte_index a be ≤ i + byte_index a' be ∧ byte_index a be + (8 :num) ≤ i + byte_index a' be ∧ i + byte_index a' be < byte_index a be + dimindex (:α)
+EVEN_fromList2_lemma_typed=∀(l :α list) (n :num) (t :α sptree$num_map). EVEN n ∧ (∀(x :num). x ∈ (domain t :num -> bool) ⇒ EVEN x) ⇒ ∀(x :num). x ∈ (domain (SND (FOLDL (λ((i :num),(t :α sptree$num_map)) (a :α). (i + (2 :num),insert i a t)) (n,t) l)) :num -> bool) ⇒ EVEN x
+byte_align_IN_IMP_IN_range_typed=byte_align (a :α word) ∈ (dm :α word -> bool) ∧ dm = {w | (low :α word) ≤₊ w ∧ w <₊ (hi :α word)} ∧ byte_aligned low ∧ byte_aligned hi ⇒ a ∈ dm
+find_index_in_FILTER_ZIP_EQ_typed=∀(P :α -> bool) (l1 :α list) (l2 :(α # β) list) (x :α) (n1 :num) (n2 :num) (v1 :β list) (j1 :num) (j2 :num). LENGTH l1 = LENGTH v1 ∧ FILTER (P ∘ (FST :α # β -> α)) (ZIP (l1,v1)) = l2 ∧ find_index x l1 n1 = SOME (n1 + j1) ∧ find_index x (MAP (FST :α # β -> α) l2) n2 = SOME (n2 + j2) ∧ P x ⇒ j1 < LENGTH l1 ∧ j2 < LENGTH l2 ∧ (ZIP (l1,v1))❲j1❳ = l2❲j2❳
+BAG_ALL_DISTINCT_FOLDR_BAG_UNION_typed=∀(ls :(α -> num) list) (b0 :α -> num). BAG_ALL_DISTINCT (FOLDR ($⊎ :(α -> num) -> (α -> num) -> α -> num) b0 ls) ⇔ BAG_ALL_DISTINCT b0 ∧ ∀(n :num). n < LENGTH ls ⇒ BAG_DISJOINT ls❲n❳ b0 ∧ BAG_ALL_DISTINCT ls❲n❳ ∧ ∀(m :num). m < n ⇒ BAG_DISJOINT ls❲n❳ ls❲m❳
+ALL_DISTINCT_PERM_ALOOKUP_ZIP_typed=∀(l1 :(α # β) list) (l2 :α list) (l3 :(α # β) list). ALL_DISTINCT (MAP (FST :α # β -> α) l1) ∧ PERM (MAP (FST :α # β -> α) l1) l2 ⇒ set l1 = set (ZIP (l2,MAP ((THE :β option -> β) ∘ ALOOKUP (l1 ++ l3)) l2))
+FRONT_COUNT_IMP_source_statement_typed=∀(l1 :α list) (l2 :α list) (a :α). l1 ≠ ([] :α list) ∧ FRONT l1 = l2 ⇒ LIST_ELEM_COUNT a l2 = LIST_ELEM_COUNT a l1 ∨ LIST_ELEM_COUNT a l2 + (1 :num) = LIST_ELEM_COUNT a l1
+SUM_MAP_COUNT_LIST_typed=∀(n :num) (k :num). (SUM (MAP ($+ k) (COUNT_LIST n)) :num) = n * ((2 :num) * k + n − (1 :num)) DIV (2 :num)
+SUBMAP_mono_FUPDATE_LIST_typed=∀(ls :(α # β) list) (f :α |-> β) (g :α |-> β). DRESTRICT f (COMPL (set (MAP (FST :α # β -> α) ls))) ⊑ DRESTRICT g (COMPL (set (MAP (FST :α # β -> α) ls))) ⇒ f |++ ls ⊑ g |++ ls

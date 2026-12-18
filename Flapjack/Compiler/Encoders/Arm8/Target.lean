@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Compiler.Encoders.Arm8.Encode
+public import Flapjack.Misc.Bit
 public import Flapjack.HolRef
 
 @[expose] public section
@@ -200,5 +201,38 @@ def arm8Ast : HolAsm 64 → List Insn
 in the list. -/
 def arm8Enc (instruction : HolAsm 64) : List (BitVec 8) :=
   (arm8Ast instruction).flatMap encodeBytes
+
+/-- Exact HOL `arm8_target$log2_def` (`arm8_targetScript.sml:373-377`):
+`log2 n = if n < 2 then 0 else log2 (n DIV 2) + 1`. -/
+@[hol "cakeml/compiler/encoders/arm8/arm8_targetScript.sml" "log2_def"]
+def arm8Log2 (n : Nat) : Nat := if n < 2 then 0 else arm8Log2 (n / 2) + 1
+termination_by n
+decreasing_by omega
+
+/-- Original `LOG2_log2` (`arm8_targetScript.sml:379-391`): on a nonzero
+argument the recursive halving logarithm equals HOL's `LOG2`. -/
+@[hol "cakeml/compiler/encoders/arm8/arm8_targetScript.sml" "LOG2_log2"]
+theorem arm8Log2_eq_holLOG2 (n : Nat) (h : n ≠ 0) : arm8Log2 n = holLOG2 n := by
+  have key : ∀ k, arm8Log2 n = k → 2 ^ k ≤ n ∧ n < 2 ^ (k + 1) := by
+    induction n using Nat.strongRecOn with
+    | ind n ih =>
+      intro k hk
+      rw [arm8Log2] at hk
+      split at hk
+      · subst hk
+        omega
+      · rename_i hge
+        have hn2 : n / 2 ≠ 0 := by omega
+        have hlt : n / 2 < n := by omega
+        obtain ⟨hlo, hhi⟩ := ih (n / 2) hlt hn2 (arm8Log2 (n / 2)) rfl
+        subst hk
+        have h2 : 2 ^ (arm8Log2 (n / 2) + 1) = 2 * 2 ^ arm8Log2 (n / 2) := by
+          rw [Nat.pow_succ, Nat.mul_comm]
+        have h4 : 2 ^ (arm8Log2 (n / 2) + 1 + 1) = 4 * 2 ^ arm8Log2 (n / 2) := by
+          rw [Nat.pow_succ, Nat.pow_succ, Nat.mul_comm]
+          omega
+        omega
+  obtain ⟨hlo, hhi⟩ := key (arm8Log2 n) rfl
+  rw [((Nat.log2_eq_iff h).mpr ⟨hlo, hhi⟩).symm, holLOG2_eq_log2 (Nat.pos_of_ne_zero h)]
 
 end Flapjack.Compiler.Encoders.Arm8

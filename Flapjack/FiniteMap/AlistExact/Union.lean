@@ -168,4 +168,119 @@ theorem alistToFmapReverseNodup [DecidableEq α] (entries : List (α × β))
       simp
     rw [funionFupdate2, if_neg hnotmem, union_empty_right]
 
+/-- Canonical-map witness for the `DISTINCT_FUPDATE_LIST_UNION` map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_distinctFupdateListUnion_f {α β : Type}
+    (f : HolFiniteMapExact α β) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup f) f.finiteSupport = f := by
+  cases f
+  rfl
+
+/-- Original `DISTINCT_FUPDATE_LIST_UNION` (`cakeml/misc/miscScript.sml:3228`):
+updating a map with a list whose keys are distinct and disjoint from the map's
+domain equals the union with the association-list map. HOL states the two
+premises as one conjunction, kept as one Lean hypothesis. -/
+@[hol "cakeml/misc/miscScript.sml" "DISTINCT_FUPDATE_LIST_UNION"
+  (fmap_as_finite_support_parameters := [f])]
+theorem distinctFupdateListUnion [DecidableEq α] (ls : List (α × β))
+    (f : HolFiniteMapExact α β)
+    (h : (ls.map Prod.fst).Nodup ∧
+      ∀ key, f.lookup key ≠ none → key ∈ ls.map Prod.fst → False) :
+    f.updateListEq ls = union f (alistToFmap ls) := by
+  obtain ⟨nodup, disjoint⟩ := h
+  rw [fupdateListAlistToFmap, alistToFmapReverseNodup ls nodup]
+  exact union_comm (alistToFmap ls) f (by
+    intro key hlookup hdefined
+    cases found : (alistToFmap ls).lookup key with
+    | none => exact hlookup found
+    | some value =>
+      exact disjoint key hdefined
+        (List.mem_map.mpr ⟨(key, value), lookup_alistToFmap_mem ls key value found, rfl⟩))
+
+/-- Flapjack infrastructure: lookup failure after `FUPDATE_LIST` on a raw lookup
+function. Supports the reviewed `flookup_update_list_none` port; not a HOL
+declaration. -/
+theorem fupdateListHOL_lookup_none {α β : Type} [DecidableEq α] (f : FiniteMap α β)
+    (entries : List (α × β)) (key : α) :
+    FUPDATE_LIST_HOL f entries key = none ↔
+      f key = none ∧ holALookup entries key = none := by
+  induction entries generalizing f with
+  | nil => simp [FUPDATE_LIST_HOL, holALookup]
+  | cons entry rest ih =>
+    obtain ⟨k, v⟩ := entry
+    rw [FUPDATE_LIST_HOL_cons, ih (FUPDATE_HOL f (k, v))]
+    by_cases same : key = k
+    · subst k
+      have hupd : FUPDATE_HOL f (key, v) key = some v := by simp [FUPDATE_HOL]
+      have hcons : holALookup ((key, v) :: rest) key = some v := by simp [holALookup]
+      simp [hupd, hcons]
+    · have hupd : FUPDATE_HOL f (k, v) key = f key := by simp [FUPDATE_HOL, same]
+      have hcons : holALookup ((k, v) :: rest) key = holALookup rest key := by
+        simp [holALookup, same]
+      simp [hupd, hcons]
+
+/-- Flapjack infrastructure: successful lookup after `FUPDATE_LIST` on a raw
+lookup function. Supports the reviewed `flookup_update_list_some` port; not a
+HOL declaration. -/
+theorem fupdateListHOL_lookup_some {α β : Type} [DecidableEq α] (f : FiniteMap α β)
+    (entries : List (α × β)) (key : α) (value : β) :
+    FUPDATE_LIST_HOL f entries key = some value ↔
+      holALookup entries.reverse key = some value ∨
+        (holALookup entries key = none ∧ f key = some value) := by
+  induction entries generalizing f with
+  | nil => simp [FUPDATE_LIST_HOL, holALookup]
+  | cons entry rest ih =>
+    obtain ⟨k, v⟩ := entry
+    rw [FUPDATE_LIST_HOL_cons, ih (FUPDATE_HOL f (k, v))]
+    by_cases same : key = k
+    · subst k
+      have hupd : FUPDATE_HOL f (key, v) key = some v := by simp [FUPDATE_HOL]
+      have hcons : holALookup ((key, v) :: rest) key = some v := by simp [holALookup]
+      rw [hupd, hcons, holALookup_reverse_cons_some key v rest value]
+      simp [holALookup_reverse_none rest key]
+    · have hupd : FUPDATE_HOL f (k, v) key = f key := by simp [FUPDATE_HOL, same]
+      have hcons : holALookup ((k, v) :: rest) key = holALookup rest key := by
+        simp [holALookup, same]
+      have hrev : holALookup (rest.reverse ++ [(k, v)]) key = holALookup rest.reverse key :=
+        holALookup_append_none_right rest.reverse [(k, v)] key (by simp [holALookup, same])
+      simp [List.reverse_cons, hrev, hupd, hcons]
+
+/-- Canonical-map witness for the `flookup_update_list_none` map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_lookup_updateListEq_none_m {α β : Type}
+    (m : HolFiniteMapExact α β) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup m) m.finiteSupport = m := by
+  cases m
+  rfl
+
+/-- Original `flookup_update_list_none` (`cakeml/misc/miscScript.sml:2166`):
+looking up `x` in `m |++ l` fails exactly when `m` has no binding for `x` and
+`l` lists no entry for `x`. -/
+@[hol "cakeml/misc/miscScript.sml" "flookup_update_list_none"
+  (fmap_as_finite_support_parameters := [m])]
+theorem lookup_updateListEq_none {α β : Type} [DecidableEq α]
+    (key : α) (m : HolFiniteMapExact α β) (entries : List (α × β)) :
+    (updateListEq m entries).lookup key = none ↔
+      m.lookup key = none ∧ holALookup entries key = none := by
+  rw [lookup_updateListEq]
+  exact fupdateListHOL_lookup_none m.lookup entries key
+
+/-- Canonical-map witness for the `flookup_update_list_some` map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_lookup_updateListEq_some_m {α β : Type}
+    (m : HolFiniteMapExact α β) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup m) m.finiteSupport = m := by
+  cases m
+  rfl
+
+/-- Original `flookup_update_list_some` (`cakeml/misc/miscScript.sml:2180`):
+looking up `x` in `m |++ l` succeeds with `y` exactly when the last entry for
+`x` in `l` maps to `y`, or `l` has no entry for `x` and `m` maps `x` to `y`. -/
+@[hol "cakeml/misc/miscScript.sml" "flookup_update_list_some"
+  (fmap_as_finite_support_parameters := [m])]
+theorem lookup_updateListEq_some {α β : Type} [DecidableEq α]
+    (key : α) (m : HolFiniteMapExact α β) (entries : List (α × β)) (value : β) :
+    (updateListEq m entries).lookup key = some value ↔
+      holALookup entries.reverse key = some value ∨
+        (holALookup entries key = none ∧ m.lookup key = some value) := by
+  rw [lookup_updateListEq]
+  exact fupdateListHOL_lookup_some m.lookup entries key value
+
 end Flapjack.HolFiniteMapExact

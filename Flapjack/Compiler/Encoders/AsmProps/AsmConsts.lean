@@ -4,6 +4,7 @@ public import Flapjack.Compiler.Encoders.AsmSem.Step
 public import Flapjack.Compiler.Encoders.AsmProps.ArithmeticPreservation
 public import Flapjack.Compiler.Encoders.AsmProps.FpPreservation
 public import Flapjack.Compiler.Encoders.AsmProps.Memory
+public import Mathlib.Logic.Relation
 
 @[expose] public section
 
@@ -85,5 +86,40 @@ theorem asm_mem_ignore_new_pc {width : Nat} [NeZero width] (i : HolAsm width)
     (v w : BitVec width) (s : AsmState width) :
     (asmUpd i w s).mem = (asmUpd i v s).mem := by
   cases i <;> simp only [asmUpd] <;> (try split) <;> rfl
+
+/-- A single step preserves the four constant fields (`asm_consts`). -/
+theorem asmStep_consts {width : Nat} [NeZero width] (c : AsmConfigExact width)
+    (s1 s2 : AsmState width) (i : HolAsm width) (h : asmStep c s1 i s2) :
+    s2.memDomain = s1.memDomain ∧ s2.lr = s1.lr ∧ s2.align = s1.align ∧ s2.be = s1.be := by
+  obtain ⟨_, _, _, _, hupd, _, _⟩ := h
+  rw [← hupd]
+  obtain ⟨hb, hl, ha, hd⟩ := asm_consts i _ s1
+  exact ⟨hd, hl, ha, hb⟩
+
+/-- Flapjack infrastructure: the four constant fields are fixed along a run. -/
+theorem rtcAsmStep_consts {width : Nat} [NeZero width] (c : AsmConfigExact width) :
+    ∀ (s1 s2 : AsmState width),
+      Relation.ReflTransGen (fun a b => ∃ i, asmStep c a i b) s1 s2 →
+      s2.memDomain = s1.memDomain ∧ s2.lr = s1.lr ∧ s2.align = s1.align ∧ s2.be = s1.be := by
+  intro s1 s2 h
+  induction h with
+  | refl => exact ⟨rfl, rfl, rfl, rfl⟩
+  | tail hab hbc ih =>
+    rename_i mid s2
+    obtain ⟨i, step⟩ := hbc
+    obtain ⟨hd, hl, ha, hb⟩ := ih
+    obtain ⟨sd, sl, sa, sb⟩ := asmStep_consts c mid s2 i step
+    exact ⟨sd.trans hd, sl.trans hl, sa.trans ha, sb.trans hb⟩
+
+/-- Original `RTC_asm_step_consts` (`asmPropsScript.sml:410-422`): a run leaves
+be, lr, align and the memory domain unchanged. HOL leaves `c`, `s1` and `s2`
+free; Lean binds s1 and s2 first, then the free c, matching their source order. -/
+@[hol "cakeml/compiler/encoders/asm/asmPropsScript.sml" "RTC_asm_step_consts"
+  (words_as_type_indexed_bitvec)]
+theorem rtcAsmStepConsts {width : Nat} [NeZero width] (s1 s2 : AsmState width)
+    (c : AsmConfigExact width)
+    (h : Relation.ReflTransGen (fun a b => ∃ i, asmStep c a i b) s1 s2) :
+    s2.memDomain = s1.memDomain ∧ s2.lr = s1.lr ∧ s2.align = s1.align ∧ s2.be = s1.be :=
+  rtcAsmStep_consts c s1 s2 h
 
 end Flapjack.Compiler.Encoders.AsmProps

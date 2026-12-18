@@ -1,0 +1,1 @@
+v2word_def_typed=v2word (ValWord (v :α word)) = (Word v :α word_lab)

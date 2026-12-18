@@ -179,6 +179,25 @@ mutual
   cases p <;> simp only [crepProg4SizeHOL, crepProgSizeHOL_parameter_independent f g]
 end
 
+/-- Original `MEM_IMP_exp_size` (`crepLangScript.sml:74`): a member of an
+    expression list is smaller than the list's generated size. HOL's unused
+    size-function argument `l : 'a -> num` is `BitVec width -> Nat`, with the
+    word dimension as the standard positive-width translation. -/
+@[hol "cakeml/pancake/crepLangScript.sml" "MEM_IMP_exp_size"
+  (words_as_type_indexed_bitvec)]
+theorem crepExpSizeHOL_mem {width : Nat} [NeZero width]
+    (xs : List (CrepExpHOL width)) (a : CrepExpHOL width) (l : BitVec width → Nat)
+    (mem : a ∈ xs) : crepExpSizeHOL l a < crepExp1SizeHOL l xs := by
+  induction xs with
+  | nil => exact absurd mem (by simp)
+  | cons head tail ih =>
+    simp only [List.mem_cons] at mem
+    simp only [crepExp1SizeHOL]
+    rcases mem with rfl | hmem
+    · omega
+    · have := ih hmem
+      omega
+
 end CrepLangGeneratedSize
 
 end Flapjack

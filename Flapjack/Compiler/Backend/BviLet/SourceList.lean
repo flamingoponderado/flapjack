@@ -272,6 +272,25 @@ theorem compile_sing :
   · intro env d xs
     exact (compile_eq_compileList env d xs).symm
 
+/-- Compilation preserves the number of expressions. -/
+@[hol "cakeml/compiler/backend/bvi_letScript.sml" "compile_length"]
+theorem compile_length (n : List Nat) (d : Nat) (xs : List Exp) :
+    (compile n d xs).length = xs.length := by
+  fun_induction compile n d xs
+  all_goals simp_all [compile]
+  all_goals omega
+
+/-- The head of a singleton compilation is the singleton compilation itself,
+with HOL's `HD` rendered by the reviewed `holHd` on the inhabited `Exp` type. -/
+@[hol "cakeml/compiler/backend/bvi_letScript.sml" "compile_HD_SING"]
+theorem compile_HD_SING (n : List Nat) (d : Nat) (x : Exp) :
+    [Flapjack.holHd (compile n d [x])] = compile n d [x] := by
+  have h := compile_length n d [x]
+  cases hc : compile n d [x] with
+  | nil => simp [hc] at h
+  | cons y ys =>
+    simp_all [Flapjack.holHd]
+
 /-- HOL's compile_exp_eq: the single-expression compiler is the singleton rewrite. -/
 @[hol "cakeml/compiler/backend/bvi_letScript.sml" "compile_exp_eq"]
 theorem compileExp_eq (exp : Exp) : compileExp exp = compileSing [] 0 exp := by

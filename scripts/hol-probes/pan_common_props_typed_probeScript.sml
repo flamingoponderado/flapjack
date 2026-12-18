@@ -65,3 +65,4 @@ val _ = emit "set_eq_membership_typed" "set_eq_membership";
 val _ = emit "ctxt_max_def_typed" "ctxt_max_def";
 val _ = emit "no_overlap_def_typed" "no_overlap_def";
 val _ = emit "update_eq_zip_flookup_typed" "update_eq_zip_flookup";
+val _ = emit "zero_not_mem_genlist_offset_typed" "zero_not_mem_genlist_offset";

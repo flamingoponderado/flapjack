@@ -11081,6 +11081,15 @@ These read source from `$HOL4`; regenerate with `CAKEML=<cakeml tree>
 HOL4=<HOL tree> HOL_PROBE_ONLY=<probe>_probeScript.sml
 scripts/hol-probes/regenerate.sh`.
 
+`finite_map_union_comm_typed_probe.out` captures the typed HOL statement of
+`FUNION_COMM` for the reviewed `union_comm` row. Unlike the other finite-map
+probes it needs no CakeML theory (the statement only mentions `FUNION`, `FDOM`
+and `DISJOINT`), so it loads the pinned HOL `finite_mapTheory` directly and runs
+in `$hol_dir/src/finite_maps`; regenerate with `HOL4=<HOL tree>
+HOL_PROBE_ONLY=finite_map_union_comm_typed_probeScript.sml
+scripts/hol-probes/regenerate.sh` (the `CAKEML` tree only has to exist for the
+driver's source check).
+
 `hol_stdlib_tail_typed_probe.out` and `bag_abbrev_typed_probe.out` (17+1 rows)
 capture the remaining reviewed HOL stdlib rows: pair (`LEX_DEF`, `RPROD_DEF`),
 While (`OLEAST_def`, `OLEAST_INTRO`), option (`OPTREL_def`, `THE_DEF`),
@@ -11195,3 +11204,26 @@ cd /path/to/cakeml-probe-build/compiler && \
 ```
 
 Selector: `HOL_PROBE_ONLY=compiler_cli_typed_probeScript.sml`.
+
+# Flat expression alternative size
+
+`cake_flat_sem_alt_size_probeScript.sml` captures the typed equations of
+`exp_alt_size` (all six auxiliary components in one conjunction) and
+`dec_alt_size`, the single-clause `the_Litv_Float64`, and the two theorems
+`exp6_alt_size` and `pmatch_rows_Match_exp_alt_size` of
+`cakeml/compiler/backend/semantics/flatSemScript.sml`. Regenerate with
+`HOL_PROBE_ONLY=cake_flat_sem_alt_size_probeScript.sml
+scripts/hol-probes/regenerate.sh`. The Lean counterparts are in
+`Flapjack/Compiler/Backend/Semantics/FlatSem/AltSize.lean` and
+`FlatSem/Primitives.lean`, and the replay rows are in
+`Flapjack/Test/CakeFlatSemAltSizeParity.lean`. This is source-review evidence,
+not a cross-language equivalence proof.
+
+`semantic_primitives_props_probe.out` captures `semanticPrimitivesPropsTheory`'s
+`do_app_not_timeout`, `do_app_type_error`, `do_app_NONE_ffi`,
+`do_app_ffi_unchanged`, `do_app_SOME_ffi_same` and `do_app_ffi_changed` with
+inferred types, including the independent FFI state types of the two
+cross-FFI-state theorems, and checks that none has hypotheses. Regenerate with
+`HOL_PROBE_ONLY=semantic_primitives_props_probeScript.sml scripts/hol-probes/regenerate.sh`
+using the pinned CakeML and HOL revisions. This is source-review evidence,
+not a cross-language equivalence proof.

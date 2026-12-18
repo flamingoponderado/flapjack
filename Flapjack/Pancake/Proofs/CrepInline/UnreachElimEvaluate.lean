@@ -107,7 +107,6 @@ theorem unreachElimNotNoneEvaluate {width : Nat} [NeZero width] {σ : Type} :
     repeat' split at hev
     all_goals first
       | exact ⟨_, (Prod.mk.inj hev).1.symm⟩
-      | (simp only [Prod.mk.injEq] at hev; exact ⟨_, hev.1.symm⟩)
       | skip
     all_goals first
       | (simp_all; done)
@@ -177,7 +176,13 @@ theorem unreachElimCorrect {width : Nat} [NeZero width] {σ : Type} :
         intro hres
         rw [if_neg (by simp [hres])] at hev
         exact hne ((Prod.mk.inj hev).1 ▸ hres)
-      have ha' := ih a s (lexSmaller (Nat.le_refl _) (by first | omega | (simp; omega) | simp)) res t a' ea ⟨h1, hresErr, ha⟩
+      have ha' := ih a s
+        (lexSmaller (Nat.le_refl _) (by
+          first
+          | omega
+          | simp
+            omega))
+        res t a' ea ⟨h1, hresErr, ha⟩
       by_cases hsome : ea.isSome
       · simp only [hsome, if_true, Prod.mk.injEq] at hu
         obtain ⟨rfl, _⟩ := hu
@@ -195,7 +200,13 @@ theorem unreachElimCorrect {width : Nat} [NeZero width] {σ : Type} :
         · rw [if_pos hres] at hev ⊢
           have ht := evalCrepSemHOLProgExact_clock_le s a
           rw [h1] at ht
-          exact ih b t (lexSmaller ht (by first | omega | (simp; omega) | simp)) r s' b' eb ⟨hev, hne, hb⟩
+          exact ih b t
+            (lexSmaller ht (by
+              first
+              | omega
+              | simp
+                omega))
+            r s' b' eb ⟨hev, hne, hb⟩
         · rw [if_neg hres] at hev ⊢
           exact hev
   | dec name value body =>
@@ -213,7 +224,12 @@ theorem unreachElimCorrect {width : Nat} [NeZero width] {σ : Type} :
         have hres : res = r := (Prod.mk.inj hev).1
         subst hres
         have := ih body { s with locals := s.locals.updateEq (name, v) }
-          (lexSmaller (Nat.le_refl _) (by first | omega | (simp; omega) | simp)) res st body' eb ⟨h1, hne, hbody⟩
+          (lexSmaller (Nat.le_refl _) (by
+            first
+            | omega
+            | simp
+              omega))
+          res st body' eb ⟨h1, hne, hbody⟩
         rw [this]
         exact hev
       · exact absurd (Prod.mk.inj hev).1.symm hne
@@ -229,10 +245,22 @@ theorem unreachElimCorrect {width : Nat} [NeZero width] {σ : Type} :
         try dsimp only
         by_cases hwz : w ≠ 0
         · rw [if_pos hwz] at hev ⊢
-          exact ih thenBranch s (lexSmaller (Nat.le_refl _) (by first | omega | (simp; omega) | simp)) r s' then' et
+          exact ih thenBranch s
+            (lexSmaller (Nat.le_refl _) (by
+              first
+              | omega
+              | simp
+                omega))
+            r s' then' et
             ⟨hev, hne, hthen⟩
         · rw [if_neg hwz] at hev ⊢
-          exact ih elseBranch s (lexSmaller (Nat.le_refl _) (by first | omega | (simp; omega) | simp)) r s' else' ee
+          exact ih elseBranch s
+            (lexSmaller (Nat.le_refl _) (by
+              first
+              | omega
+              | simp
+                omega))
+            r s' else' ee
             ⟨hev, hne, helse⟩
       · exact absurd (Prod.mk.inj hev).1.symm hne
   | «while» condition body =>

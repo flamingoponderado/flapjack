@@ -3,3 +3,5 @@ asm_with_lab_typed=Jump::lab -> α asm_with_lab; JumpCmp::cmp -> num -> α reg_i
 asm_or_cbw_typed=Asmi::α asm -> α asm_or_cbw; Cbw::num -> num -> α asm_or_cbw; ShareMem::memop -> num -> α addr -> α asm_or_cbw
 line_typed=Label::num -> num -> num -> α line; Asm::α asm_or_cbw -> word8 list -> num -> α line; LabAsm::α asm_with_lab -> α word -> word8 list -> num -> α line
 sec_typed=Section::num -> α line list -> α sec
+section_num_typed=∀(k :num) (v0 :α line list). Section_num (Section k v0) = k
+section_lines_typed=∀(v0 :num) (lines :α line list). Section_lines (Section v0 lines) = lines

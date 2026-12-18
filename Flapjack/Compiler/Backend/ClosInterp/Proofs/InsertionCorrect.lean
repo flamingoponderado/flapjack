@@ -64,7 +64,8 @@ theorem evaluate_map_simulation {C F : Type} (transform : ClosLang.Exp → ClosL
             have bound := ClosSem.evaluate_clock_le [head] [] source
             simpa [headRun] using bound
           obtain ⟨tailExtra, targetFinal, targetTail, finalRel⟩ :=
-            ih sourceMid targetMid last tailResult tailRun (interpAssum_le assumption sourceBound) midRel tailNotTypeError
+            ih sourceMid targetMid last tailResult tailRun
+              (interpAssum_le ⟨assumption, sourceBound⟩) midRel tailNotTypeError
           have shiftedHead := ClosSem.evaluate_addClock.1 [transform head] []
             { target with clock := headExtra + target.clock } targetMid (.val [value]) tailExtra targetHead (by simp)
           let enlarged := { target with clock := (headExtra + target.clock) + tailExtra }

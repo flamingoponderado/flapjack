@@ -1,0 +1,1 @@
+less_opt_def_typed=(∀(n :num). less_opt n (NONE :num option) ⇔ T) ∧ ∀(n :num) (m :num). less_opt n (SOME m) ⇔ n < m

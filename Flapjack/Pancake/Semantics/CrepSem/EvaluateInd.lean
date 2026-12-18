@@ -257,6 +257,24 @@ theorem evalCrepSemHOLProgExact_clock_le {width : Nat} [NeZero width] {σ : Type
       (fun a => Classical.propDecidable (state.shMemaddrs a))]
   exact evalCrepSemHOLProg_clock_le state _ _ program
 
+/-- HOL `evaluate_clock` (`crepSemScript.sml:458-459`): whenever the exact
+crepSem evaluator returns a state alongside a result, the returned clock never
+exceeds the incoming clock.  The typed capture
+`evaluate_clock_typed` (`scripts/hol-probes/crep_sem_defs_typed_probe.out`) binds
+`prog`, `s`, `r` and `s'` in that order; the Lean binders keep the same order and
+roles. -/
+@[hol "cakeml/pancake/semantics/crepSemScript.sml" "evaluate_clock"
+  (fmap_as_finite_support := [locals, globals, code])
+  (words_as_type_indexed_bitvec)]
+theorem evalCrepSemHOLProgExact_clock {width : Nat} [NeZero width] {σ : Type}
+    (prog : CrepProgHOL width) (s : CrepSemHOLState width σ)
+    (r : Option (CrepResultHOLExact width)) (s' : CrepSemHOLState width σ)
+    (h : evalCrepSemHOLProgExact s prog = (r, s')) :
+    s'.clock ≤ s.clock := by
+  have clockLe := evalCrepSemHOLProgExact_clock_le s prog
+  rw [h] at clockLe
+  simpa using clockLe
+
 namespace CrepEvaluateIndFiniteSupport
 
 /-- Local same-module witness for the canonical finite-support `CrepSemHOLState`

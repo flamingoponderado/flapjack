@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Pancake.Semantics.LoopProps.CompSyntaxOk
+public import Flapjack.Misc.Sptree.UnionAlgebra
 public import Flapjack.Pancake.Semantics.LoopProps.NestedSeqSyntaxExact
 public import Flapjack.Pancake.CrepToLoop.Proofs.CompExpLeTmpDomain
 
@@ -134,5 +135,81 @@ theorem comp_syn_impl_cut_sets_subspt :
   refine ⟨hk2, ?_⟩
   unfold sptMem sptDomain at hk hk2
   cases h1 : sptLookup k (cutSetsHOL l p) <;> cases h2 : sptLookup k l <;> simp_all
+
+/-- Unioning the empty set on the right is the identity, for any tree. -/
+private theorem sptUnion_ln_right (t : NumSet) : sptUnion t .ln = t := by
+  cases t
+  all_goals simp [sptUnion]
+
+/-- Inserting one key is a union with the singleton set on the right. -/
+private theorem sptInsert_union_right (key : Nat) (live : NumSet) :
+    sptInsert key () live = sptUnion live (sptInsert key () .ln) := by
+  rw [sptInsert_union key () live]
+  exact sptUnion_numSet_sym _ _
+
+/-- Inserting a key list accumulates into a union with some extension set:
+    `FOLDL insert live names = union live l'`. -/
+private theorem sptListInsert_union_accumulate (names : List Nat) (live : NumSet) :
+    ∃ l' : NumSet, sptListInsert names live = sptUnion live l' := by
+  induction names generalizing live with
+  | nil => exact ⟨.ln, by simp [sptListInsert, sptUnion_ln_right]⟩
+  | cons key keys ih =>
+      obtain ⟨l', hl'⟩ := ih (sptInsert key () live)
+      refine ⟨sptUnion (sptInsert key () .ln) l', ?_⟩
+      rw [sptListInsert, hl', sptInsert_union key () live,
+        sptUnion_numSet_sym (sptInsert key () .ln) live,
+        ← sptUnion_assoc live (sptInsert key () .ln) l']
+
+/-- A single-key insert accumulates into a union with some extension set. -/
+private theorem sptInsert_union_accumulate (key : Nat) (live : NumSet) :
+    ∃ l' : NumSet, sptInsert key () live = sptUnion live l' :=
+  ⟨sptInsert key () .ln, sptInsert_union_right key live⟩
+
+/-- The long-arithmetic cut set (two inserts) accumulates into a union. -/
+private theorem arith_union_accumulate (live : NumSet) (left right : Nat) :
+    ∃ l' : NumSet, sptInsert left () (sptInsert right () live) = sptUnion live l' := by
+  refine ⟨sptUnion (sptInsert left () .ln) (sptInsert right () .ln), ?_⟩
+  rw [sptInsert_union right () live,
+    sptInsert_union left () (sptUnion (sptInsert right () .ln) live),
+    sptUnion_numSet_sym (sptInsert right () .ln) live,
+    sptUnion_assoc (sptInsert left () .ln) live (sptInsert right () .ln),
+    sptUnion_numSet_sym (sptInsert left () .ln) live,
+    ← sptUnion_assoc live (sptInsert left () .ln) (sptInsert right () .ln)]
+
+/-- Original `cut_sets_union_accumulate` (`loopPropsScript.sml:777-805`):
+    under `comp_syntax_ok`, the cut set is the input live set unioned with some
+    extension set.  The `If` clause's existential `FOLDL insert` extension is
+    what needs the syntax hypothesis; the arithmetic clauses need union
+    commutativity and associativity over unit-valued trees. -/
+@[hol "cakeml/pancake/semantics/loopPropsScript.sml" "cut_sets_union_accumulate"
+  (words_as_type_indexed_bitvec)]
+theorem cut_sets_union_accumulate :
+    ∀ (p : HolLoopProg width) (l : NumSet), compSyntaxOkHOL l p = true →
+      ∃ l' : NumSet, cutSetsHOL l p = sptUnion l l' := by
+  intro p l ok
+  fun_induction cutSetsHOL l p with
+  | case1 => exact ⟨.ln, (sptUnion_ln_right _).symm⟩
+  | case2 => exact sptInsert_union_accumulate _ _
+  | case3 => exact sptInsert_union_accumulate _ _
+  | case4 => exact sptInsert_union_accumulate _ _
+  | case5 => exact sptInsert_union_accumulate _ _
+  | case6 =>
+      rename_i live first second ihForFirst ihForSecond
+      simp only [compSyntaxOkHOL, Bool.and_eq_true] at ok
+      obtain ⟨okFirst, okSecond⟩ := ok
+      obtain ⟨l1, h1⟩ := ihForFirst okFirst
+      obtain ⟨l2, h2⟩ := ihForSecond okSecond
+      exact ⟨sptUnion l1 l2, by rw [h2, h1, sptUnion_assoc]⟩
+  | case7 =>
+      rename_i live operator condition right thenBranch elseBranch live'
+      simp only [compSyntaxOkHOL, Bool.and_eq_true, holPropBool_eq_true] at ok
+      obtain ⟨⟨_, _⟩, hprop⟩ := ok
+      obtain ⟨names, hnames⟩ := hprop
+      obtain ⟨l', hl'⟩ := sptListInsert_union_accumulate names live
+      exact ⟨l', by rw [hnames, hl']⟩
+  | case8 => exact arith_union_accumulate _ _ _
+  | case9 => exact arith_union_accumulate _ _ _
+  | case10 => exact sptInsert_union_accumulate _ _
+  | case11 => exact ⟨.ln, (sptUnion_ln_right _).symm⟩
 
 end Flapjack

@@ -140,6 +140,24 @@ theorem holFmapAsFiniteSupportParamWitness_checkSMore2_s {α : Type}
   cases s
   exact ⟨rfl, rfl, rfl⟩
 
+/-- Original `check_s_more`: a substitution checked against the first `uvs`
+    unification variables is checked against the first `uvs + 1`. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "check_s_more"
+  (fmap_as_finite_support_parameters := [s])]
+theorem checkSMore {α : Type} (s : HolFiniteMapExact α InferT) (tvs : Nat) (uvs : Nat) :
+    checkS tvs (fun k => k < uvs) s → checkS tvs (fun k => k < (uvs + 1)) s := by
+  intro h uv hlook
+  exact checkTMore3.1 ((s.lookup uv).getD (.varDb 0)) uvs tvs (h uv hlook) 1
+
+/-- The canonical substitution map survives the broad-map codec. -/
+theorem holFmapAsFiniteSupportParamWitness_checkSMore_s {α : Type}
+    (s : HolFiniteMapExact α InferT) (key : α) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport = s.finiteSupport ∧
+    FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s := by
+  cases s
+  exact ⟨rfl, rfl, rfl⟩
+
 /-- Original `check_s_more3`: enlarging the uvar set keeps the substitution
     check. HOL's `⊆` is pointwise implication. -/
 @[hol "cakeml/compiler/inference/inferPropsScript.sml" "check_s_more3"

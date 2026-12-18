@@ -55,3 +55,5 @@ LENGTH_scan_expr_typed=∀(ts :v_ty list) (loc :num) (xs :exp list). LENGTH (sca
 scan_expr_SING_typed=[HD (scan_expr (ts :v_ty list) (loc :num) [(x :exp)])] = scan_expr ts loc [x]
 scan_expr_HD_SING_typed=HD (scan_expr (ts :v_ty list) (loc :num) [(x :exp)]) = (y :v_ty list # v_ty # bool # assoc_op option) ⇔ scan_expr ts loc [x] = [y]
 check_exp_SOME_simp_typed=check_exp (loc :num) (arity :num) (expr :exp) = SOME (op :assoc_op) ⇔ ∃(ts :v_ty list) (ty :v_ty) (r :bool). has_rec1 loc expr ∧ scan_expr (REPLICATE arity Any) loc [expr] = [(ts,ty,r,SOME op)] ∧ ty = op_type op
+has_rec_test1_typed=has_rec1 (0 :num) (Let ([] :exp list) (Call (0 :num) (SOME (0 :num)) ([] :exp list) (NONE :exp option) :exp) :exp) ⇔ F
+has_rec_test2_typed=has_rec1 (0 :num) (Op (IntOp Add) [(Call (0 :num) (SOME (0 :num)) ([] :exp list) (NONE :exp option) :exp); (Var (0 :num) :exp)] :exp) ⇔ T

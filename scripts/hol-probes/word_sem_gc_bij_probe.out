@@ -1,0 +1,1 @@
+gc_bij_ok_def_typed=∀(seq' :num -> num -> num). gc_bij_ok seq' ⇔ ∀(n :num). seq' n PERMUTES 𝕌(:num)

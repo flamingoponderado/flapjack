@@ -15,6 +15,8 @@ fun emit label name =
     NONE => print (label ^ "=<not found in typeSysProps>\n")
   | SOME (th,_) => show label th;
 
+fun show_term label tm = (print (label ^ "="); print_term tm; print "\n");
+
 val _ = show "tenv_val_ok_nsEmpty_typed" typeSysPropsTheory.tenv_val_ok_nsEmpty;
 val _ = show "tenv_ctor_ok_nsEmpty_typed" typeSysPropsTheory.tenv_ctor_ok_nsEmpty;
 val _ = show "tenv_abbrev_ok_nsEmpty_typed" typeSysPropsTheory.tenv_abbrev_ok_nsEmpty;
@@ -118,6 +120,7 @@ val _ = emit "type_e_subst_typed" "type_e_subst";
 val _ = emit "type_funs_find_recfun_typed" "type_funs_find_recfun";
 val _ = emit "type_funs_lookup_typed" "type_funs_lookup";
 val _ = emit "type_funs_tenv_exp_ok_typed" "type_funs_tenv_exp_ok";
+val _ = emit "tenv_val_exp_ok_bvl_tvs_typed" "tenv_val_exp_ok_bvl_tvs";
 val _ = emit "type_funs_Tfn_typed" "type_funs_Tfn";
 val _ = emit "type_funs_distinct_typed" "type_funs_distinct";
 val _ = emit "type_recfun_lookup_typed" "type_recfun_lookup";
@@ -131,4 +134,49 @@ val _ = emit "ctMap_ok_type_defs_typed" "ctMap_ok_type_defs";
 val _ = emit "union_decls_assoc_typed" "union_decls_assoc";
 val _ = emit "union_decls_sym_typed" "union_decls_sym";
 val _ = emit "union_decls_mods_typed" "union_decls_mods";
+val _ = show_term "deBuijn_inc_lem1_typed"
+  (Parse.Term `!sk i2 (t :t) i1. deBruijn_inc sk i1 (deBruijn_inc 0 (sk + i2) t) =
+     deBruijn_inc 0 (i1 + (sk + i2)) t`);
+val _ = show_term "check_freevars_lem_typed"
+  (Parse.Term `!(l :num) (tvs' :mlstring list) (t :t).
+     check_freevars l tvs' t ==>
+     !(targs :t list) (n1 :num) (tvs :num).
+       (l = n1 + LENGTH targs) /\
+       EVERY (check_freevars tvs tvs') targs ==>
+       check_freevars (n1 + tvs) tvs'
+         (deBruijn_subst n1 (MAP (deBruijn_inc 0 n1) targs) t)`);
+val _ = show_term "type_subst_deBruijn_inc_single_typed"
+  (Parse.Term `!(s :mlstring |-> t) (t :t) (ts :t list) (tvs :mlstring list)
+      (inc :num) (sk :num).
+     (LENGTH tvs = LENGTH ts) /\
+     (s = alist_to_fmap (ZIP (tvs,ts))) /\
+     check_freevars 0 tvs t ==>
+     (deBruijn_inc sk inc (type_subst s t) =
+      type_subst (alist_to_fmap (ZIP (tvs, MAP (\t. deBruijn_inc sk inc t) ts))) t)`);
+val _ = show_term "type_subst_deBruijn_subst_single_typed"
+  (Parse.Term `!(s :mlstring |-> t) (t :t) (tvs :mlstring list) (tvs' :'a)
+      (ts :t list) (ts' :t list) (inc :num).
+     (LENGTH tvs = LENGTH ts) /\
+     check_freevars 0 tvs t /\
+     (s = alist_to_fmap (ZIP (tvs,ts))) ==>
+     (deBruijn_subst inc ts' (type_subst (alist_to_fmap (ZIP (tvs,ts))) t) =
+      type_subst (alist_to_fmap (ZIP (tvs,MAP (\t. deBruijn_subst inc ts' t) ts))) t)`);
+val _ = show_term "o_f_FRANGE2_typed"
+  (Parse.Term `!(y :'a) (f :'b -> 'a) (g :'c |-> 'b).
+     (?x. y = f x /\ x IN FRANGE g) ==> y IN FRANGE (f o_f g)`);
+val _ = show_term "all_distinct_map_fst_lemma_typed"
+  (Parse.Term `!(l :('a # 'b) list) (v :'b).
+     ALL_DISTINCT (MAP (\(x,y). x) l) ==>
+     ALL_DISTINCT (MAP (\(x,y). (x, v)) l)`);
+val _ = show_term "type_e_subst_lem5_typed"
+  (Parse.Term `(!t n inc n' targs.
+     deBruijn_inc n inc
+       (deBruijn_subst (n + n') (MAP (deBruijn_inc 0 (n + n')) targs) t) =
+     deBruijn_subst (n + inc + n') (MAP (deBruijn_inc 0 (n + inc + n')) targs)
+       (deBruijn_inc n inc t)) ∧
+   (!ts n inc n' targs.
+     MAP (deBruijn_inc n inc)
+       (MAP (deBruijn_subst (n + n') (MAP (deBruijn_inc 0 (n + n')) targs)) ts) =
+     MAP (deBruijn_subst (n + inc + n') (MAP (deBruijn_inc 0 (n + inc + n')) targs))
+       (MAP (deBruijn_inc n inc) ts))`);
 val _ = emit "union_decls_empty_typed" "union_decls_empty";

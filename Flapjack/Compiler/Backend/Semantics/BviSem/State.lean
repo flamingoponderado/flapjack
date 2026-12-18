@@ -85,6 +85,26 @@ def initialState {C F : Type} (ffi : HolFfiState F) (code : Spt (Nat × Bvi.Exp)
 def fixClock {C F D G R : Type} (s : BviState C F) (result : R × BviState D G) : R × BviState D G :=
   (result.1, { result.2 with clock := min s.clock result.2.clock })
 
+/-- Original `LESS_EQ_dec_clock[local]` (`bviSemScript.sml:36`): a clock
+    bounded by a decremented clock is bounded by the original one.  Untagged,
+    a proof stepping stone like HOL's `[local]` declaration. -/
+private theorem lessEq_decClock {C F : Type} (r : BviState C F) (x : Nat) (s : BviState C F) :
+    r.clock ≤ (decClock x s).clock → r.clock ≤ s.clock := by
+  intro h
+  simp only [decClock] at h ⊢
+  omega
+
+/-- Original `fix_clock_IMP[local]` (`bviSemScript.sml:239`): `fix_clock` never
+    raises the returned clock.  Untagged, a proof stepping stone. -/
+private theorem fixClock_imp {C F D G R : Type} (s : BviState C F) (x : R × BviState D G)
+    (res : R) (s1 : BviState D G) (h : fixClock s x = (res, s1)) :
+    s1.clock ≤ s.clock := by
+  obtain ⟨r0, st0⟩ := x
+  simp only [fixClock, Prod.mk.injEq] at h
+  obtain ⟨-, h2⟩ := h
+  subst h2
+  exact Nat.min_le_left s.clock st0.clock
+
 /-- Copy the shared reference, clock and FFI fields from BVL to BVI. This
 follows HOL bvl_to_bvi_def but is untagged until a qualifier covers the
 state-valued conversion between both finite-map carriers. -/

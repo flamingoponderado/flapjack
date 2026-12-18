@@ -4,6 +4,7 @@ public import Flapjack.Compiler.Inference.Unify
 public import Flapjack.Compiler.Inference.Unify.Encoding
 public import Flapjack.HOL.Unification.Rmfmap
 public import Flapjack.Misc.Sptree.Map
+public import Flapjack.Misc.Sptree.Wf
 public import Flapjack.FiniteMap.MapKeys
 
 @[expose] public section
@@ -55,5 +56,20 @@ theorem wfCvwalkR {α : Type} (s : Spt InferT) : ∀ x : α,
   change WellFounded (vR ((sp2fm s).map2 (fun p => encodeInferT p.2)))
   rw [← heq]
   exact h.1
+
+/-- Original `map_decode_encode` (`unifyScript.sml:468`): decoding after
+    encoding a well-formed substitution returns the original substitution. -/
+@[hol "cakeml/compiler/inference/unifyScript.sml" "map_decode_encode"]
+theorem sptMap_decodeEncode (s : Spt InferT) (h : cwfs s) :
+    sptMap decodeInferT (sptMap encodeInferT s) = s := by
+  have hwf : sptWf (sptMap decodeInferT (sptMap encodeInferT s)) = true := by
+    rw [sptWfMap, sptWfMap]
+    exact h.2
+  refine (sptEqThm (α := InferT) _ _ ⟨hwf, h.2⟩).2 ?_
+  intro n
+  rw [sptLookup_sptMap, sptLookup_sptMap]
+  cases hk : sptLookup n s with
+  | none => rfl
+  | some v => simp [decodeLeftInverse.1]
 
 end Flapjack.Compiler.Inference.Unify

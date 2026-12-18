@@ -39,9 +39,25 @@ def destThunk (values : List Value) (refs : HolFiniteMapExact Nat (Ref Value)) :
     | some _ => .notThunk
   | _ => .notThunk
 
+/-- Lookup-level form of the pointer inspection, independent of the
+finite-support representation. -/
+def destThunkRaw (values : List Value) (lookup : Nat → Option (Ref Value)) : DestThunkResult :=
+  match values with
+  | [.refPtr isRef index] => match lookup index with
+    | none => .badRef
+    | some (.thunk mode value) => if isRef then .badRef else .isThunk mode value
+    | some _ => .notThunk
+  | _ => .notThunk
+
+/-- The canonical and lookup-level pointer inspections agree definitionally. -/
+theorem destThunk_eq_raw (values : List Value) (refs : HolFiniteMapExact Nat (Ref Value)) :
+    destThunk values refs = destThunkRaw values refs.lookup := rfl
+
 /-- Update a thunk only if its previous mode is unevaluated. The key and
-payload types are independent as in HOL. This remains untagged until a
-qualifier for optional finite-map results is available. -/
+payload types are independent as in HOL, and the finite-map carrier is the
+canonical `HolFiniteMapExact` translation of HOL's `|->`. -/
+@[hol "cakeml/compiler/backend/semantics/closSemScript.sml" "store_thunk_def"
+  (fmap_as_finite_support_result)]
 noncomputable def storeThunkGeneral {κ α : Type} (index : κ) (value : Ref α) (refs : HolFiniteMapExact κ (Ref α)) :
     Option (HolFiniteMapExact κ (Ref α)) := by
   classical
@@ -68,6 +84,15 @@ theorem storeThunk_lookup {κ α : Type} (index : κ) (value : Ref α) (refs : H
   funext key
   simp [FUPDATE_HOL]
 
+/-- The canonical finite-map result witness for `store_thunk_def`: projecting
+the canonical map result agrees with the independent raw lookup operation for
+every key and payload type. -/
+theorem holFmapAsFiniteSupportResultWitness_storeThunkGeneral {κ α : Type} (index : κ)
+    (value : Ref α) (refs : HolFiniteMapExact κ (Ref α)) :
+    (storeThunkGeneral index value refs).map (fun result => result.lookup) =
+      storeThunkRaw index value refs.lookup :=
+  storeThunk_lookup index value refs
+
 /-- The closure evaluator's computable natural-address specialization. -/
 def storeThunk (index : Nat) (value : Ref Value) (refs : HolFiniteMapExact Nat (Ref Value)) :
     Option (HolFiniteMapExact Nat (Ref Value)) :=
@@ -86,7 +111,9 @@ theorem storeThunk_eq_general (index : Nat) (value : Ref Value) (refs : HolFinit
   exact Subsingleton.elim _ _
 
 /-- An evaluated thunk cannot be updated to a thunk or invalid reference.
-This remains untagged while its optional finite-map result is reviewed. -/
+The finite-map result is the canonical `HolFiniteMapExact` translation. -/
+@[hol "cakeml/compiler/backend/semantics/closSemScript.sml" "update_thunk_def"
+  (fmap_as_finite_support_result)]
 def updateThunk (targets : List Value) (refs : HolFiniteMapExact Nat (Ref Value))
     (values : List Value) : Option (HolFiniteMapExact Nat (Ref Value)) :=
   match targets, values with
@@ -94,6 +121,35 @@ def updateThunk (targets : List Value) (refs : HolFiniteMapExact Nat (Ref Value)
     | .notThunk => storeThunk index (.thunk .evaluated value) refs
     | _ => none
   | _, _ => none
+
+/-- Lookup-level form of the guarded thunk update, independent of the
+finite-support representation. -/
+noncomputable def updateThunkRaw (targets : List Value) (lookup : Nat → Option (Ref Value))
+    (values : List Value) : Option (Nat → Option (Ref Value)) :=
+  match targets, values with
+  | [.refPtr false index], [value] => match destThunkRaw [value] lookup with
+    | .notThunk => storeThunkRaw index (.thunk .evaluated value) lookup
+    | _ => none
+  | _, _ => none
+
+/-- The canonical finite-map result witness for `update_thunk_def`: projecting
+the canonical map result agrees with the independent raw lookup operation. -/
+theorem holFmapAsFiniteSupportResultWitness_updateThunk (targets : List Value)
+    (refs : HolFiniteMapExact Nat (Ref Value)) (values : List Value) :
+    (updateThunk targets refs values).map (fun result => result.lookup) =
+      updateThunkRaw targets refs.lookup values := by
+  unfold updateThunk updateThunkRaw
+  split
+  · rename_i index value
+    generalize hd : destThunkRaw [value] refs.lookup = d
+    cases d with
+    | badRef => simp [destThunk_eq_raw, hd]
+    | notThunk =>
+        simp only [destThunk_eq_raw, hd]
+        rw [storeThunk_eq_general]
+        exact storeThunk_lookup _ _ _
+    | isThunk mode v => simp [destThunk_eq_raw, hd]
+  · rfl
 
 /-- The reference-map lookup and finite-support representation roundtrips. -/
 theorem holFmapAsFiniteSupportParamWitness_badThunkUpdate_refs (refs : HolFiniteMapExact Nat (Ref Value)) :

@@ -456,3 +456,6 @@ fun capture_val_quote label name =
 
 (* arm8_names_def: arm8_names_def occurrence at source line 10 *)
 val _ = capture_at "arm8_names_def_typed" "arm8_names_def" 9;
+
+(* arm8_backend_config_def: the backend configuration record at source line 44. *)
+val _ = emit_exported "arm8_backend_config_def_typed" "arm8_backend_config_def";

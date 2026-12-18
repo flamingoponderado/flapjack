@@ -9,6 +9,14 @@ public import Flapjack.SemanticPrimitivesProps.MatchMap
 namespace Flapjack.SemanticPrimitivesProps
 open Flapjack.AstHOL Flapjack.NamespaceHOL Flapjack.SemanticPrimitivesHOL
 
+/-- Close the case goals of the `pmatch`/`pmatchList` mutual induction: unfold
+both matchers and the binding functions, then discharge what remains. -/
+local macro "closePmatchExtend" : tactic =>
+  `(tactic| all_goals
+    intros
+    simp_all [pmatch, pmatchList, patBindings, patsBindings]
+    try grind)
+
 mutual
 /-- Pattern matching only adds bindings in front of the incoming environment. -/
 private theorem pmatch_append_bindings (envC : Namespace ModN ConN (Nat × Stamp))
@@ -190,5 +198,66 @@ theorem pmatch_acc :
       simp [mapMatch]
     | typeError =>
       simp [mapMatch]
+
+/-- Successful matching prepends exactly the pattern's bindings to the incoming
+environment. -/
+private theorem pmatchExtend_core (cenv : Namespace ModN ConN (Nat × Stamp))
+    (s : Store Value) :
+    (∀ (p : Pat) (v : Value) (env env' : List (VarN × Value)),
+      pmatch cenv s p v env = .match env' →
+        ∃ env'', env' = env'' ++ env ∧ env''.map Prod.fst = patBindings p) ∧
+    (∀ (ps : List Pat) (vs : List Value) (env env' : List (VarN × Value)),
+      pmatchList cenv s ps vs env = .match env' →
+        ∃ env'', env' = env'' ++ env ∧ env''.map Prod.fst = patsBindings ps) := by
+  apply pmatch.mutual_induct cenv s
+    (motive1 := fun pattern value env => ∀ env',
+      pmatch cenv s pattern value env = .match env' →
+        ∃ added, env' = added ++ env ∧ added.map Prod.fst = patBindings pattern)
+    (motive2 := fun patterns values env => ∀ env',
+      pmatchList cenv s patterns values env = .match env' →
+        ∃ added, env' = added ++ env ∧ added.map Prod.fst = patsBindings patterns)
+  case case2 =>
+    intro value env name env' found
+    simp only [pmatch] at found
+    cases found
+    exact ⟨[(name, value)], by simp [patBindings]⟩
+  case case15 =>
+    intro value env pattern name ih env' found
+    simp only [pmatch] at found
+    obtain ⟨pre, heq, hnames⟩ := ih env' found
+    refine ⟨pre ++ [(name, value)], ?_, ?_⟩
+    · rw [heq]
+      simp [List.append_assoc]
+    · simp [patBindings, hnames]
+  case case22 =>
+    intro env pattern patterns value values env' headMatch ihHead ihTail env'' found
+    simp only [pmatchList, headMatch] at found
+    obtain ⟨head, hhead, hheadNames⟩ := ihHead env' headMatch
+    obtain ⟨suffix, hsuffix, hnames⟩ := ihTail env'' found
+    refine ⟨suffix ++ head, ?_, ?_⟩
+    · rw [hsuffix, hhead]
+      simp [List.append_assoc]
+    · simp [patsBindings, hnames, hheadNames]
+  closePmatchExtend
+
+/-- Original `pmatch_extend`: a successful match only adds its bindings in front
+of the incoming environment, in `pat_bindings` order. HOL's final `env''` binder
+is unused and independent, so its type stays a fresh `α` (and `β` for the list
+case), as in the typed capture. -/
+@[hol "cakeml/semantics/proofs/semanticPrimitivesPropsScript.sml" "pmatch_extend"]
+theorem pmatch_extend {α β : Type} :
+    (∀ (cenv : Namespace ModN ConN (Nat × Stamp)) (s : Store Value) (p : Pat) (v : Value)
+        (env env' : List (VarN × Value)) (_env'' : α),
+      pmatch cenv s p v env = .match env' →
+        ∃ env'', env' = env'' ++ env ∧ env''.map Prod.fst = patBindings p) ∧
+    (∀ (cenv : Namespace ModN ConN (Nat × Stamp)) (s : Store Value) (ps : List Pat)
+        (vs : List Value) (env env' : List (VarN × Value)) (_env'' : β),
+      pmatchList cenv s ps vs env = .match env' →
+        ∃ env'', env' = env'' ++ env ∧ env''.map Prod.fst = patsBindings ps) := by
+  constructor
+  · intro cenv s p v env env' _env'' found
+    exact (pmatchExtend_core cenv s).1 p v env env' found
+  · intro cenv s ps vs env env' _env'' found
+    exact (pmatchExtend_core cenv s).2 ps vs env env' found
 
 end Flapjack.SemanticPrimitivesProps

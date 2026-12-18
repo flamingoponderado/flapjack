@@ -1,6 +1,8 @@
 module
 
 public import Flapjack.CakeParser.Tokens
+public import Std.Tactic.BVDecide.Bitblast.BoolExpr.Basic
+public import Std.Tactic.BVDecide.Bitblast.BVExpr.Basic
 
 @[expose] public section
 
@@ -44,5 +46,46 @@ def validListSym (s : List HolChar) : Bool :=
 @[hol "cakeml/semantics/gramScript.sml" "validPrefixSym_def"]
 def validPrefixSym (s : List HolChar) : Bool :=
   s == [126] || match s with | c :: _ => c == 33 || c == 63 | [] => false
+
+/-- Original `disjneq`: a disequality is equivalent to the implication from the
+    equality. -/
+@[hol "cakeml/semantics/gramScript.sml" "disjneq"]
+theorem disjneq {α : Type} (x y : α) (P : Prop) : x ≠ y ∨ P ↔ (x = y → P) := by
+  constructor
+  · rintro (hne | hP) heq
+    · exact absurd heq hne
+    · exact hP
+  · intro h
+    by_cases hxy : x = y
+    · exact Or.inr (h hxy)
+    · exact Or.inl hxy
+
+/-- Original `validSym_incompatibility`: the five operator classes are pairwise
+    incompatible on the same character list. -/
+@[hol "cakeml/semantics/gramScript.sml" "validSym_incompatibility"]
+theorem validSym_incompatibility (s : List HolChar) :
+    ¬(validAddSym s ∧ validRelSym s) ∧
+    ¬(validAddSym s ∧ validListSym s) ∧
+    ¬(validAddSym s ∧ validPrefixSym s) ∧
+    ¬(validAddSym s ∧ validMultSym s) ∧
+    ¬(validRelSym s ∧ validListSym s) ∧
+    ¬(validRelSym s ∧ validPrefixSym s) ∧
+    ¬(validRelSym s ∧ validMultSym s) ∧
+    ¬(validListSym s ∧ validPrefixSym s) ∧
+    ¬(validListSym s ∧ validMultSym s) ∧
+    ¬(validPrefixSym s ∧ validMultSym s) := by
+  cases s with
+  | nil => simp [validAddSym, validRelSym, validListSym, validPrefixSym, validMultSym]
+  | cons c rest =>
+    cases rest with
+    | nil =>
+      simp [validAddSym, validRelSym, validListSym, validPrefixSym, validMultSym]
+      bv_decide
+    | cons d ds =>
+      by_cases hds : ds = []
+      · simp [hds, validAddSym, validRelSym, validListSym, validPrefixSym, validMultSym]
+        bv_decide
+      · simp [hds, validAddSym, validRelSym, validListSym, validPrefixSym, validMultSym]
+        bv_decide
 
 end Flapjack.CakeParser.Grammar

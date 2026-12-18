@@ -83,4 +83,22 @@ theorem semanticsProg_total {σ : Type} (st : State σ) (env : SemEnv Value)
             ((evaluateProgWithClock st env k prog).1, (evaluateProgWithClock st env k prog).2) := (Prod.eta _).symm
         _ = _ := congrArg (fun x => ((evaluateProgWithClock st env k prog).1, x)) h
 
+/-- Original `with_clock_ffi` (source-local): setting the clock never changes
+    the FFI state. -/
+@[hol "cakeml/semantics/proofs/semanticsPropsScript.sml" "with_clock_ffi"]
+theorem withClock_ffi {σ : Type} (s : State σ) (x : Nat) :
+    ({ s with clock := x } : State σ).ffi = s.ffi := rfl
+
+/-- Original `clock_lemmas` (source-local): the clock field of a clock update,
+    nesting two clock updates, and the identity update. -/
+@[hol "cakeml/semantics/proofs/semanticsPropsScript.sml" "clock_lemmas"]
+theorem clockLemmas {σ : Type} (x : State σ) (c d : Nat) :
+    (({ x with clock := c } : State σ).clock = c) ∧
+    (({ ({ x with clock := c } : State σ) with clock := d } : State σ) =
+      ({ x with clock := d } : State σ)) ∧
+    ({ x with clock := x.clock } : State σ) = x := by
+  refine ⟨rfl, ?_, ?_⟩
+  · rfl
+  · rfl
+
 end Flapjack.SemanticsProps

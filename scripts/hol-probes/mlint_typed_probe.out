@@ -1,0 +1,59 @@
+add_lt_divisible_iff_typed=∀(y :num) (n :num) (x :num). y MOD n = (0 :num) ⇒ (x + y < n ⇔ x < n ∧ y = (0 :num))
+ORD_HEX_BOUND1_typed=∀(i :num). i < (10 :num) ⇒ (48 :num) ≤ ORD (HEX i)
+ORD_HEX_BOUND2_typed=∀(i :num). i < (10 :num) ⇒ ORD (HEX i) ≤ (57 :num)
+toChar_def_typed=∀(digit :num). toChar digit = if digit < (10 :num) then CHR (ORD #"0" + digit) else CHR (ORD #"A" + digit − (10 :num))
+exp_for_dec_enc_def_typed=exp_for_dec_enc = (8 :num)
+padLen_DEC_def_typed=padLen_DEC = exp_for_dec_enc
+maxSmall_DEC_def1_typed=maxSmall_DEC = (10 :num) ** exp_for_dec_enc
+num_to_chars_def_typed=(∀(k :num) (i :num) (acc :string). num_to_chars i (0 :num) k acc = num_to_chars (i DIV (100000000 :num)) exp_for_dec_enc (i MOD (100000000 :num) + k) acc) ∧ ∀(k :num) (j :num) (i :num) (acc :string). num_to_chars i (SUC j) k acc = if k < (10 :num) ∧ i = (0 :num) then STRING (toChar k) acc else num_to_chars i j (k DIV (10 :num)) (STRING (toChar (k MOD (10 :num))) acc)
+int_to_string_def_typed=∀(neg_char :char) (i :int). int_to_string neg_char i = if (0 :int) ≤ i then implode (num_to_chars (Num i) (0 :num) (0 :num) ("" :string)) else implode (STRING neg_char (num_to_chars (Num (ABS i)) (0 :num) (0 :num) ("" :string)))
+toString_def1_typed=∀(i :int). (toString i :mlstring) = int_to_string #"~" i
+num_to_str_def_typed=∀(n :num). (toString n :mlstring) = (toString ((&n) :int) :mlstring)
+fromChar_unsafe_def_typed=∀(char :char). fromChar_unsafe char = ORD char − ORD #"0"
+fromChar_def_typed=∀(char :char). fromChar char = case char of #"0" => SOME (0 :num) | #"1" => SOME (1 :num) | #"2" => SOME (2 :num) | #"3" => SOME (3 :num) | #"4" => SOME (4 :num) | #"5" => SOME (5 :num) | #"6" => SOME (6 :num) | #"7" => SOME (7 :num) | #"8" => SOME (8 :num) | #"9" => SOME (9 :num) | v => (NONE :num option)
+fromChars_range_unsafe_def_typed=(∀(l :num) (str :mlstring). fromChars_range_unsafe l (0 :num) str = (0 :num)) ∧ ∀(l :num) (n :num) (str :mlstring). fromChars_range_unsafe l (SUC n) str = fromChars_range_unsafe l n str * (10 :num) + fromChar_unsafe (strsub str (l + n))
+fromChars_range_def_typed=(∀(l :num) (str :mlstring). fromChars_range l (0 :num) str = SOME (0 :num)) ∧ ∀(l :num) (n :num) (str :mlstring). fromChars_range l (SUC n) str = (let (rest :num option) = OPTION_MAP ($* (10 :num)) (fromChars_range l n str) and (head :num option) = fromChar (strsub str (l + n)) in OPTION_MAP2 $+ rest head)
+fromChars_unsafe_def_typed=(∀(str :mlstring). fromChars_unsafe (0 :num) str = (0 :num)) ∧ ∀(v2 :num) (str :mlstring). fromChars_unsafe (SUC v2) str = if SUC v2 ≤ padLen_DEC then fromChars_range_unsafe (0 :num) (SUC v2) str else (let (n' :num) = SUC v2 − padLen_DEC; (front :num) = fromChars_unsafe n' str * maxSmall_DEC; (back :num) = fromChars_range_unsafe n' padLen_DEC str in front + back)
+fromChars_def_typed=(∀(str :mlstring). fromChars (0 :num) str = (NONE :num option)) ∧ ∀(v2 :num) (str :mlstring). fromChars (SUC v2) str = if SUC v2 ≤ padLen_DEC then fromChars_range (0 :num) (SUC v2) str else (let (n' :num) = SUC v2 − padLen_DEC; (front :num option) = OPTION_MAP ($* maxSmall_DEC) (fromChars n' str); (back :num option) = fromChars_range n' padLen_DEC str in OPTION_MAP2 $+ front back)
+fromString_unsafe_def_typed=∀(str :mlstring). fromString_unsafe str = if strlen str = (0 :num) then (0 :int) else if strsub str (0 :num) = #"~" then -((&fromChars_unsafe (strlen str − (1 :num)) (substring str (1 :num) (strlen str − (1 :num)))) :int) else ((&fromChars_unsafe (strlen str) str) :int)
+fromString_def_typed=∀(str :mlstring). (fromString str :int option) = if strlen str = (0 :num) then (NONE :int option) else if strsub str (0 :num) = #"~" ∨ strsub str (0 :num) = #"-" then OPTION_MAP (numeric_negate ∘ $&) (fromChars (strlen str − (1 :num)) (substring str (1 :num) (strlen str − (1 :num)))) else if strsub str (0 :num) = #"+" then OPTION_MAP $& (fromChars (strlen str − (1 :num)) (substring str (1 :num) (strlen str − (1 :num)))) else OPTION_MAP $& (fromChars (strlen str) str)
+fromNatString_def_typed=∀(str :mlstring). fromNatString str = case (fromString str :int option) of (NONE :int option) => (NONE :num option) | SOME i => if (0 :int) ≤ i then SOME (Num i) else (NONE :num option)
+int_cmp_def_typed=∀(i :int) (j :int). int_cmp i j = if i < j then Less else if j < i then Greater else Equal
+num_gcd_def_typed=∀(b :num) (a :num). num_gcd a b = if a = (0 :num) then b else num_gcd (b MOD a) a
+int_gcd_def_typed=∀(m :int) (n :int). int_gcd m n = ((&num_gcd (Num (ABS m)) (Num (ABS n))) :int)
+toChar_HEX_typed=(d :num) < (16 :num) ⇒ toChar d = HEX d
+num_gcd_eq_gcd_typed=num_gcd = gcd
+fromChar_eq_unsafe_typed=∀(char :char). isDigit char ⇒ fromChar char = SOME (fromChar_unsafe char)
+fromChars_range_unsafe_0_substring_thm_typed=∀(m :num) (r :num) (s :mlstring). r ≤ m ⇒ fromChars_range_unsafe (0 :num) r s = fromChars_range_unsafe (0 :num) r (substring s (0 :num) m)
+num_to_chars_thm_typed=∀(i :num) (j :num) (k :num) (acc :string). num_to_chars i j k acc = STRCAT (toString (k + i * (10 :num) ** j) :string) acc
+int_to_string_thm_typed=int_to_string (neg_char :char) (i :int) = implode (STRCAT (if i < (0 :int) then STRING neg_char ("" :string) else ("" :string)) (toString (Num (ABS i)) :string))
+toString_thm_typed=(toString (i :int) :mlstring) = implode (STRCAT (if i < (0 :int) then "~" else ("" :string)) (toString (Num (ABS i)) :string))
+num_to_str_thm_typed=(toString (n :num) :mlstring) = implode (toString n :string)
+fromChars_eq_unsafe_typed=∀(n :num) (s :mlstring). EVERY isDigit (explode s) ∧ n ≤ strlen s ∧ n ≥ (1 :num) ⇒ fromChars n s = SOME (fromChars_unsafe n s)
+fromChar_unsafe_thm_typed=∀(h :char). isDigit h ⇒ fromChar_unsafe h = toNum (STRING h ("" :string))
+num_to_str_not_nil_typed=(toString (i :num) :mlstring) = implode (s :string) ⇒ s ≠ ("" :string)
+num_to_str_every_typed=(toString (i :num) :mlstring) = implode (s :string) ⇒ EVERY (λ(x :char). (48 :num) ≤ ORD x ∧ ORD x ≤ (57 :num)) s
+num_to_str_imp_cons_typed=(toString (i :num) :mlstring) = implode (s :string) ⇒ ∃(x :char) (xs :string). s = STRING x xs ∧ (48 :num) ≤ ORD x ∧ ORD x ≤ (57 :num) ∧ EVERY (λ(x :char). (48 :num) ≤ ORD x ∧ ORD x ≤ (57 :num)) xs
+num_to_str_11_typed=(toString (n0 :num) :mlstring) = (toString (n1 :num) :mlstring) ⇔ n0 = n1
+num_to_str_APPEND_11_typed=STRCAT (s1 :string) (STRING (x1 :char) (xs1 :string)) = STRCAT (s2 :string) (STRING (x2 :char) (xs2 :string)) ∧ (toString (n1 :num) :mlstring) = implode s1 ∧ (toString (n2 :num) :mlstring) = implode s2 ∧ ¬((48 :num) ≤ ORD x1 ∧ ORD x1 ≤ (57 :num)) ∧ ¬((48 :num) ≤ ORD x2 ∧ ORD x2 ≤ (57 :num)) ⇒ n1 = n2 ∧ STRING x1 xs1 = STRING x2 xs2
+fromChars_range_unsafe_thm_typed=∀(str :string). EVERY isDigit str ⇒ fromChars_range_unsafe (0 :num) (STRLEN str) (implode str) = toNum str
+fromChars_range_unsafe_split_typed=∀(m :num) (n :num) (s :mlstring). m ≠ (0 :num) ∧ m < n ⇒ fromChars_range_unsafe (0 :num) n s = (10 :num) ** m * fromChars_range_unsafe (0 :num) (n − m) s + fromChars_range_unsafe (n − m) m s
+fromChars_range_unsafe_eq_typed=∀(n :num) (s :mlstring). n ≤ strlen s ⇒ fromChars_unsafe n s = fromChars_range_unsafe (0 :num) n s
+fromString_unsafe_thm_typed=∀(str :string). (HD str ≠ #"~" ⇒ EVERY isDigit str) ∧ (HD str = #"~" ⇒ EVERY isDigit (DROP (1 :num) str)) ⇒ fromString_unsafe (implode str) = if HD str = #"~" then -((&toNum (DROP (1 :num) str)) :int) else ((&toNum str) :int)
+fromChar_IS_SOME_IFF_typed=IS_SOME (fromChar (c :char)) ⇔ isDigit c
+fromChars_range_IS_SOME_IFF_typed=∀(s :mlstring) (x :num) (y :num). x + y ≤ strlen s ⇒ (IS_SOME (fromChars_range x y s) ⇔ EVERY isDigit (TAKE y (DROP x (explode s))))
+fromChars_IS_SOME_IFF_typed=∀(n :num) (s :mlstring). n ≤ strlen s ∧ n ≥ (1 :num) ⇒ (IS_SOME (fromChars n s) ⇔ EVERY isDigit (TAKE n (explode s)))
+fromString_EQ_NONE_typed=¬isDigit (c :char) ∧ c ≠ #"+" ∧ c ≠ #"~" ∧ c ≠ #"-" ⇒ (fromString (implode (STRING c (x :string))) :int option) = (NONE :int option)
+toString_len_typed=∀(i :num). STRLEN (toString i :string) + (1 :num) ≥ (2 :num)
+fromString_hd_typed=∀(i :num) (c :char). HD (toString i :string) = c ⇒ isDigit c
+toString_len_1_typed=∀(i :num). HD (toString i :string) ≠ #"~" ∧ HD (toString i :string) ≠ #"-" ∧ HD (toString i :string) ≠ #"+"
+fromChars_range_eq_unsafe_typed=∀(str :string) (l :num) (r :num). EVERY isDigit str ∧ l + r ≤ STRLEN str ⇒ fromChars_range l r (implode str) = SOME (fromChars_range_unsafe l r (implode str))
+padLen_DEC_eq_typed=padLen_DEC = (8 :num)
+maxSmall_DEC_def_typed=maxSmall_DEC = (100000000 :num)
+toString_def_typed=∀(i :int). (toString i :mlstring) = if (0 :int) ≤ i then implode (num_to_chars (Num i) (0 :num) (0 :num) ("" :string)) else implode (STRING #"~" (num_to_chars (Num (ABS i)) (0 :num) (0 :num) ("" :string)))
+fromString_toString_Num_typed=(0 :int) ≤ (n :int) ⇒ (fromString (implode (toString (Num n) :string)) :int option) = SOME n
+fromString_toString_typed=∀(i :int). (fromString (toString i :mlstring) :int option) = SOME i
+fromNatString_toString_typed=∀(n :num). fromNatString (toString n :mlstring) = SOME n
+fromString_thm_typed=∀(str :string). str ≠ ("" :string) ∧ (HD str ≠ #"~" ∧ HD str ≠ #"-" ∧ HD str ≠ #"+" ⇒ EVERY isDigit str) ∧ (HD str = #"~" ∨ HD str = #"-" ∨ HD str = #"+" ⇒ EVERY isDigit (DROP (1 :num) str) ∧ STRLEN str ≥ (2 :num)) ⇒ (fromString (implode str) :int option) = SOME (if HD str = #"~" ∨ HD str = #"-" then (-((&toNum (DROP (1 :num) str)) :int)) else if HD str = #"+" then ((&toNum (DROP (1 :num) str)) :int) else ((&toNum str) :int))
+fromString_eq_unsafe_typed=∀(str :string). str ≠ ("" :string) ∧ (HD str ≠ #"~" ∧ HD str ≠ #"-" ∧ HD str ≠ #"+" ⇒ EVERY isDigit str) ∧ (HD str = #"~" ∨ HD str = #"-" ∨ HD str = #"+" ⇒ EVERY isDigit (DROP (1 :num) str) ∧ STRLEN str ≥ (2 :num)) ⇒ (fromString (implode str) :int option) = SOME (if HD str = #"~" ∨ HD str = #"-" then (-((&toNum (DROP (1 :num) str)) :int)) else if HD str = #"+" then ((&toNum (DROP (1 :num) str)) :int) else ((&toNum str) :int))
+fromString_int_to_string_typed=(neg_char :char) = #"~" ∨ neg_char = #"-" ⇒ (fromString (int_to_string neg_char (i :int)) :int option) = SOME i

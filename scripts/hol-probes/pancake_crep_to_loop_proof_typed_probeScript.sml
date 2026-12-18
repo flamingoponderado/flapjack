@@ -2,7 +2,7 @@
    The theory is built in a private copy of the pinned CakeML tree
    (commit 857f0d98d); see scripts/hol-probes/README.md for the build
    recipe and the CAKEML load path.
-   93 names: 71 exported (fetched from the theory DB), 18 local
+   94 names: 72 exported (fetched from the theory DB), 18 local
    statements parsed literally from the pinned source text (typed source
    evidence, not a replay), 3 derived local theorems captured through
    their base statement, 1 datatypes.
@@ -228,6 +228,7 @@ fun capture_dt label (thy,ctor) =
     print "\n"
   end;
 
+val _ = emit_exported "alookup_el_pair_eq_el_typed" "alookup_el_pair_eq_el";
 val _ = emit_exported "all_distinct_ctxt_lookup_all_distinct_typed" "all_distinct_ctxt_lookup_all_distinct";
 val _ = emit_exported "assigned_vars_MAPi_Assign_typed" "assigned_vars_MAPi_Assign";
 val _ = emit_exported "assigned_vars_nested_seq_assign_typed" "assigned_vars_nested_seq_assign";

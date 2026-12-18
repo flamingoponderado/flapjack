@@ -408,6 +408,14 @@ theorem translate_eq_implode_map (f : HolChar → HolChar) (s : MlString) :
   have h := translateAux_eq_map_drop f s (strlen s) 0 (by omega)
   simpa using h
 
+/-- Original `translate_aux_thm` (a `[local]` theorem): the bounded map walk
+is `MAP f (DROP n (explode s))`. -/
+@[hol "cakeml/basis/pure/mlstringScript.sml" "translate_aux_thm"]
+theorem translateAux_eq_map_drop_of_length {α : Type} (f : HolChar → α) (s : MlString)
+    (n len : Nat) (h : n + len = strlen s) :
+    translateAux f s n len = ((explode s).drop n).map f :=
+  translateAux_eq_map_drop f s len n h
+
 /-- Original `exists_mlstring`: quantification over strings is quantification
 over their character lists. -/
 @[hol "cakeml/basis/pure/mlstringScript.sml" "exists_mlstring"]

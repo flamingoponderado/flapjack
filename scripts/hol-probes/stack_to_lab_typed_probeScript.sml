@@ -41,3 +41,4 @@ val _ = emit "flatten_def_typed" "flatten_def";
 val _ = emit "is_Seq_def_typed" "is_Seq_def";
 val _ = emit "negate_def_typed" "negate_def";
 val _ = emit "prog_to_section_def_typed" "prog_to_section_def";
+val _ = emit "flatten_pmatch_typed" "flatten_pmatch";

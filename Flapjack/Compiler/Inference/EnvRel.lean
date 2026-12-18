@@ -1,6 +1,10 @@
 module
 
 public import Flapjack.Compiler.Inference.InferProps
+public import Flapjack.Compiler.Inference.Unify.Walkstar
+public import Flapjack.FiniteMap.BroadCodec
+public import Flapjack.NamespaceProps.Lift
+public import Flapjack.NamespaceProps.MapLookup
 public import Flapjack.TypeSystemHOL.Declarations
 
 @[expose] public section
@@ -387,5 +391,53 @@ theorem deBruijnSubstConvert (n : Nat) (subst : List InferT) :
 theorem lookupVarEEmpty (id : Ident Flapjack.Basis.Pure.MlString.MlString
     Flapjack.Basis.Pure.MlString.MlString) : lookupVarE id .empty = none := by
   cases id <;> rfl
+
+/-- HOL `ienv_to_tenv_def`: convert an inference environment to a declarative
+type environment. Each value scheme's inference type is mapped through
+`convert_t`, keeping its type-variable count; the constructor and abbreviation
+namespaces are carried over unchanged. -/
+@[hol "cakeml/compiler/inference/proofs/envRelScript.sml" "ienv_to_tenv_def"]
+noncomputable def ienvToTenv (ienv : Flapjack.Compiler.Inference.Infer.Env) :
+    TypeEnv where
+  v := nsMap (fun p : Nat × InferT => (p.1, convertT p.2)) ienv.infV
+  c := ienv.infC
+  t := ienv.infT
+
+/-- Original `ienv_to_tenv_extend`: conversion commutes with extending the
+environment, in HOL's argument order (the new environment first). -/
+@[hol "cakeml/compiler/inference/proofs/envRelScript.sml" "ienv_to_tenv_extend"]
+theorem ienvToTenvExtend (ienv1 ienv2 : Flapjack.Compiler.Inference.Infer.Env) :
+    ienvToTenv (Flapjack.Compiler.Inference.Infer.extendDecIenv ienv2 ienv1) =
+      extendDecTenv (ienvToTenv ienv2) (ienvToTenv ienv1) := by
+  simp only [ienvToTenv, Flapjack.Compiler.Inference.Infer.extendDecIenv, extendDecTenv,
+    nsMap_nsAppend]
+
+/-- Original `ienv_to_tenv_lift`: conversion commutes with lifting under a
+module name. -/
+@[hol "cakeml/compiler/inference/proofs/envRelScript.sml" "ienv_to_tenv_lift"]
+theorem ienvToTenvLift (mn : Flapjack.Basis.Pure.MlString.MlString)
+    (ienv : Flapjack.Compiler.Inference.Infer.Env) :
+    ienvToTenv (Flapjack.Compiler.Inference.Infer.liftIenv mn ienv) =
+      tenvLift mn (ienvToTenv ienv) := by
+  simp only [ienvToTenv, Flapjack.Compiler.Inference.Infer.liftIenv, tenvLift,
+    nsLift_nsMap]
+
+/-- Canonical map codec roundtrip for `convert_env`'s substitution. -/
+theorem holFmapAsFiniteSupportParamWitness_convertEnv_s
+    (s : HolFiniteMapExact Nat InferT) (key : Nat) :
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).lookup key = s.lookup key ∧
+    (FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s)).finiteSupport = s.finiteSupport ∧
+    FiniteMapBroad.ofBroad (FiniteMapBroad.toBroad s) = s := by
+  cases s
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- Original `convert_env_def`: convert an association list of inference schemes
+to declarative ones, normalizing each type with the substitution first. HOL's
+identifier type is polymorphic; the Lean definition keeps it as `α`. -/
+@[hol "cakeml/compiler/inference/proofs/envRelScript.sml" "convert_env_def"
+  (fmap_as_finite_support_parameters := [s])]
+noncomputable def convertEnv {α : Type} (s : HolFiniteMapExact Nat InferT)
+    (env : List (α × InferT)) : List (α × SemanticT) :=
+  env.map fun p => (p.1, convertT (Flapjack.Compiler.Inference.Unify.tWalkstar s p.2))
 
 end Flapjack.Compiler.Inference.EnvRel

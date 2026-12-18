@@ -3,3 +3,5 @@ validAddSym_def_typed=∀(s :string). validAddSym s ⇔ s ≠ ("" :string) ∧ H
 validRelSym_def_typed=∀(s :string). validRelSym s ⇔ "<" ≼ s ∨ ">" ≼ s ∨ (2 :num) ≤ STRLEN s ∧ ("=" ≼ s ∨ "~" ≼ s)
 validListSym_def_typed=∀(s :string). validListSym s ⇔ "@" ≼ s ∨ ":" ≼ s ∧ (2 :num) ≤ STRLEN s ∧ s ≠ ":="
 validPrefixSym_def_typed=∀(s :string). validPrefixSym s ⇔ s = "~" ∨ "!" ≼ s ∨ "?" ≼ s
+disjneq_typed=(x :α) ≠ (y :α) ∨ (P :bool) ⇔ x = y ⇒ P
+validSym_incompatibility_typed=¬(validAddSym (s :string) ∧ validRelSym s) ∧ ¬(validAddSym s ∧ validListSym s) ∧ ¬(validAddSym s ∧ validPrefixSym s) ∧ ¬(validAddSym s ∧ validMultSym s) ∧ ¬(validRelSym s ∧ validListSym s) ∧ ¬(validRelSym s ∧ validPrefixSym s) ∧ ¬(validRelSym s ∧ validMultSym s) ∧ ¬(validListSym s ∧ validPrefixSym s) ∧ ¬(validListSym s ∧ validMultSym s) ∧ ¬(validPrefixSym s ∧ validMultSym s)

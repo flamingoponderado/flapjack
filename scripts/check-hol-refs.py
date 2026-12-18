@@ -317,6 +317,11 @@ NAMES_AS_STRING_RE = re.compile(r'\(\s*names_as_string\s*:=\s*\[([^]]*)\]\s*\)')
 NAMES_AS_STRING_BOUNDARY_RE = re.compile(
     r'\(\s*names_as_string_boundary\s*:=\s*\[([^]]*)\]\s*\)'
 )
+CAKE_DISPLAY_WORD_RE = re.compile(
+    r'\(\s*cake_display_word\s*:=\s*\[([^]]*)\]\s*\)'
+)
+# The reviewed HOL `str_tree_to_strs`/`display_to_str_tree` mlstring rendering.
+STR_TREE_AS_STRINGS_RE = re.compile(r'\(\s*str_tree_as_strings\s*\)')
 FMAP_AS_FINITE_SUPPORT_RE = re.compile(
     r'\(\s*fmap_as_finite_support\s*:=\s*\[([^]]*)\]\s*\)'
 )
@@ -352,6 +357,11 @@ FMAP_AS_FINITE_SUPPORT_RESULT_RE = re.compile(
 FMAP_AS_FINITE_SUPPORT_PARAMS_RE = re.compile(
     r'\(\s*fmap_as_finite_support_parameters\s*:=\s*\[([^]]*)\]\s*\)'
 )
+FMAP_AS_FINITE_SUPPORT_PARAMETER_PRODUCT_RESULT_RE = re.compile(
+    r'\(\s*fmap_as_finite_support_parameter_product_result\s*:=\s*'
+    r'\(\s*map_parameter\s*:=\s*([A-Za-z_][A-Za-z0-9_\']*)\s*\)\s*'
+    r'\(\s*result_component\s*:=\s*([A-Za-z_][A-Za-z0-9_\']*)\s*\)\s*\)'
+)
 FMAP_PARAMETER_PREDICATE_DOMAIN_RE = re.compile(
     r'\(\s*fmap_as_finite_support_parameter_predicate_domain\s*:=\s*\[([^]]*)\]\s*\)'
 )
@@ -369,6 +379,9 @@ FMAP_AS_FINITE_SUPPORT_EQUALITIES_RE = re.compile(
 )
 FMAP_AS_FINITE_SUPPORT_EQUALITY_RE = re.compile(
     r'\(\s*fmap_as_finite_support_equality\s*\)'
+)
+FMAP_AS_FINITE_SUPPORT_EMPTY_RE = re.compile(
+    r'\(\s*fmap_as_finite_support_empty\s*\)'
 )
 WORDS_AS_TYPE_INDEXED_BITVEC_RE = re.compile(
     r'\(\s*words_as_type_indexed_bitvec\s*\)'
@@ -400,12 +413,25 @@ HOL_UNUSED_EXISTENTIAL_INHABITANTS_RE = re.compile(
 WRITE_WORD64_EXISTENTIAL_INHABITANTS_RE = re.compile(
     r'\(\s*write_word64_existential_inhabitants\s*:=\s*\[([^]]*)\]\s*\)'
 )
+HOL_CHOICE_INHABITANTS_RE = re.compile(
+    r'\(\s*hol_choice_inhabitants\s*:=\s*\[([^]]*)\]\s*\)'
+)
+FMAP_AS_FINITE_SUPPORT_CROSS_CARRIER_RE = re.compile(
+    r'\(\s*fmap_as_finite_support_cross_carrier\s*:=\s*'
+    r'\(\s*src\s*:=\s*(?:\u00ab)?([A-Za-z_][A-Za-z0-9_.\']*)(?:\u00bb)?\s*\)\s*'
+    r'\(\s*dst\s*:=\s*(?:\u00ab)?([A-Za-z_][A-Za-z0-9_.\']*)(?:\u00bb)?\s*\)\s*'
+    r'\(\s*fields\s*:=\s*\[([^]]*)\]\s*\)\s*\)'
+)
 # The reviewed renderings of HOL's total functions on bad input.  HOL returns
 # an unspecified value for `EL`/`HD`/`THE`/`LAST`/`ALOOKUP`/`LINV`/`ARB`; Lean
 # takes it from a `Nonempty`/`Inhabited` instance on the element type.
 TOTAL_FUNCTION_RENDERING_NAMES = (
     "holEl", "holHd", "holLast", "holThe", "holLinv", "holArb",
     "holHdNil", "holFapply", "holFapplyOutside",
+    # `holFrange` (`FRANGE_DEF`) and `fevery` (`FEVERY_DEF`) are reviewed
+    # renderings whose own bodies apply `holFapply`; a declaration that only
+    # mentions them inherits the same inhabitant instance through them.
+    "holFrange", "fevery",
 )
 TOTAL_FUNCTION_INSTANCE_RE = re.compile(r"\[\s*(?:Nonempty|Inhabited)\s+([^\]]+)\]")
 # A binder group of type variables, for example `{α β : Type}` or `(α : Type u)`.
@@ -617,6 +643,7 @@ def hol_attribute_sites(lines: list[str], *, include_fmap_existentials: bool = F
                         include_fmap_heterogeneous_function: bool = False,
                         include_reals_as_rational_cuts: bool = False,
                         include_fmap_as_finite_support_equality: bool = False,
+                        include_fmap_as_finite_support_empty: bool = False,
                         include_result_observations: bool = False,
                         include_word_dimensions_widths: bool = False,
                         include_fmap_tuple: bool = False,
@@ -631,7 +658,12 @@ def hol_attribute_sites(lines: list[str], *, include_fmap_existentials: bool = F
                         include_gc_lemma_existential_inhabitants: bool = False,
                         include_new_ref_existential_inhabitants: bool = False,
                         include_write_word64_existential_inhabitants: bool = False,
-                        include_hol_unused_existential_inhabitants: bool = False):
+                        include_hol_unused_existential_inhabitants: bool = False,
+                        include_hol_choice_inhabitants: bool = False,
+                        include_fmap_cross_carrier: bool = False,
+                        include_cake_display_word: bool = False,
+                        include_str_tree_as_strings: bool = False,
+                        include_fmap_parameter_product_result: bool = False):
     """Yield HOL attributes, including attributes split across Lean lines."""
     comment_depth = 0
     start: int | None = None
@@ -839,6 +871,51 @@ def hol_attribute_sites(lines: list[str], *, include_fmap_existentials: bool = F
                     else:
                         names = tuple(field.strip() for field in matches[0].group(1).split(","))
                     site += (names,)
+                if include_hol_choice_inhabitants:
+                    matches = list(HOL_CHOICE_INHABITANTS_RE.finditer(attribute))
+                    occurrences = attribute.count("hol_choice_inhabitants")
+                    if occurrences == 0:
+                        names = ()
+                    elif occurrences != 1 or len(matches) != 1:
+                        names = ("",)
+                    else:
+                        names = tuple(field.strip() for field in matches[0].group(1).split(","))
+                    site += (names,)
+                if include_fmap_cross_carrier:
+                    matches = list(FMAP_AS_FINITE_SUPPORT_CROSS_CARRIER_RE.finditer(attribute))
+                    occurrences = attribute.count("fmap_as_finite_support_cross_carrier")
+                    if occurrences == 0:
+                        entry = ()
+                    elif occurrences != 1 or len(matches) != 1:
+                        entry = ("", "", ())
+                    else:
+                        entry = (matches[0].group(1).strip(), matches[0].group(2).strip()) + tuple(
+                            field.strip() for field in matches[0].group(3).split(",")
+                            if field.strip())
+                    site += (entry,)
+                if include_fmap_as_finite_support_empty:
+                    site += (bool(FMAP_AS_FINITE_SUPPORT_EMPTY_RE.search(attribute)),)
+                if include_cake_display_word:
+                    matches = list(CAKE_DISPLAY_WORD_RE.finditer(attribute))
+                    binders = tuple(
+                        field.strip() for match in matches
+                        for field in match.group(1).split(",")
+                    )
+                    if len(matches) > 1:
+                        binders += ("",)  # Repeated qualifiers fail closed.
+                    site += (binders,)
+                if include_str_tree_as_strings:
+                    site += (bool(STR_TREE_AS_STRINGS_RE.search(attribute)),)
+                if include_fmap_parameter_product_result:
+                    matches = list(FMAP_AS_FINITE_SUPPORT_PARAMETER_PRODUCT_RESULT_RE.finditer(attribute))
+                    occurrences = attribute.count("fmap_as_finite_support_parameter_product_result")
+                    if occurrences == 0:
+                        positions = ()
+                    elif occurrences != 1 or len(matches) != 1:
+                        positions = ("", "")  # malformed or repeated; fail closed
+                    else:
+                        positions = (matches[0].group(1), matches[0].group(2))
+                    site += (positions,)
                 yield site
         start = None
         chunks = []
@@ -1904,6 +1981,104 @@ def _fmap_relation_witness_in(text: str, carrier: str) -> bool:
     return False
 
 
+# Reviewed state-valued cross-carrier conversions.  Each site names the exact
+# Lean module and declaration; widen this only with source review of the new
+# carriers and their copied finite-map fields.
+CROSS_CARRIER_SITES = {
+    ("cakeml/pancake/semantics/pan_itreeSemScript.sml", "ext_def"):
+        ("Flapjack/Pancake/Semantics/PanItree/Handlers.lean", "extHOL"),
+    ("cakeml/pancake/semantics/pan_itreeSemScript.sml", "bst_def"):
+        ("Flapjack/Pancake/Semantics/PanItree/Handlers.lean", "bstHOL"),
+    ("cakeml/compiler/backend/semantics/bviSemScript.sml", "bvl_to_bvi_def"):
+        ("Flapjack/Compiler/Backend/Semantics/BviProps/StateConversion.lean",
+         "bvlToBvi"),
+    ("cakeml/compiler/backend/semantics/bviSemScript.sml", "bvi_to_bvl_def"):
+        ("Flapjack/Compiler/Backend/Semantics/BviSem/Apply.lean", "toBvl"),
+}
+
+
+@lru_cache(maxsize=None)
+def _cross_carrier_witness_in(text: str, lean_name: str, from_carrier: str,
+                              to_carrier: str) -> bool:
+    """Same-module kernel-checked witness for a cross-carrier field copy."""
+    source = strip_lean_comments(text)
+    pattern = re.compile(
+        rf"^\s*(?:@\[[\s\S]*?\]\s*)?(?:private\s+|protected\s+)?"
+        rf"(?:theorem|lemma)\s+"
+        rf"holFmapAsFiniteSupportCrossCarrierWitness_{re.escape(lean_name)}"
+        rf"(?![A-Za-z0-9_'.])(?P<statement>[\s\S]*?):=",
+        re.M,
+    )
+    for match in pattern.finditer(source):
+        statement = match.group("statement")
+        if (relation_carrier_occurs(statement, from_carrier) and
+                relation_carrier_occurs(statement, to_carrier) and
+                ("=" in statement or "\u2194" in statement)):
+            return True
+    return False
+
+
+def fmap_cross_carrier_errors(lines: list[str], module: str, declaration_text: str,
+                              lean_name: str, from_carrier: str, to_carrier: str,
+                              fields: tuple[str, ...]) -> list[str]:
+    """Validate `(fmap_as_finite_support_cross_carrier := ...)`.
+
+    Records that a HOL definition copies the named `|->` fields between two
+    reviewed carriers that both declare them.  The checker verifies the two
+    carriers resolve to one structure each, that every named field is declared
+    by both with the canonical `HolFiniteMapExact` translation, that the tagged
+    declaration names both carriers, and that a same-module witness exists.
+    This is syntactic; it does not establish HOL correspondence.
+    """
+    errors: list[str] = []
+    if not from_carrier or not to_carrier:
+        return ["cross-carrier qualifier requires a `from` and a `to` carrier"]
+    if from_carrier == to_carrier:
+        return ["cross-carrier qualifier requires two distinct carriers"]
+    if not fields or "" in fields:
+        return ["cross-carrier qualifier requires at least one field"]
+    duplicates = sorted({name for name in fields if fields.count(name) > 1})
+    if duplicates:
+        return [f"cross-carrier fields list {', '.join(duplicates)} more than once"]
+    local_types = structure_field_types(lines)
+    imported = imported_structure_field_types(module, str(ROOT))
+    for carrier in (from_carrier, to_carrier):
+        leaf = carrier.rsplit(".", 1)[-1]
+        owners: list[dict[str, str]] = []
+        if "." not in carrier:
+            if leaf in local_types:
+                owners.append(local_types[leaf])
+            for _source, _names, types in imported.get(leaf, []):
+                owners.append(types)
+        else:
+            for source, _names, types in imported.get(leaf, []):
+                qualified = _qualified_word_owner_names(source, leaf, str(ROOT))
+                if any(name == carrier or name.endswith("." + carrier) for name in qualified):
+                    owners.append(types)
+        if len(owners) != 1:
+            errors.append(
+                f"cross-carrier carrier `{carrier}` does not resolve to exactly one "
+                f"structure in this module or its imports ({len(owners)} found)")
+            continue
+        table = owners[0]
+        for field in fields:
+            if field not in table:
+                errors.append(f"cross-carrier carrier `{carrier}` has no field `{field}`")
+            elif "HolFiniteMapExact" not in table[field]:
+                errors.append(
+                    f"cross-carrier field `{carrier}.{field}` is not the canonical "
+                    "HolFiniteMapExact translation")
+        if not relation_carrier_occurs(declaration_text, carrier):
+            errors.append(
+                f"cross-carrier qualifier requires the tagged declaration to name `{carrier}`")
+    if not _cross_carrier_witness_in("\n".join(lines), lean_name, from_carrier, to_carrier):
+        errors.append(
+            f"cross-carrier qualifier requires a same-module theorem "
+            f"holFmapAsFiniteSupportCrossCarrierWitness_{lean_name} naming both carriers "
+            "and stating their field correspondence")
+    return errors
+
+
 def parameter_has_hol_finite_map_binder(declaration_text: str, name: str) -> bool:
     """Whether `name` is a binder of `declaration_text` with a HolFiniteMapExact type.
 
@@ -2639,6 +2814,69 @@ def fmap_as_finite_support_parameters_errors(
     return errors
 
 
+def fmap_parameter_product_result_errors(
+    lines: list[str], module: str, declaration_text: str, decl_name: str,
+    positions: tuple[str, ...],
+) -> list[str]:
+    """Validate a map input parameter and one map-valued product component.
+
+    The qualifier names one explicit `HolFiniteMapExact` input binder and one
+    one-based top-level component of the returned bare product. Both carriers
+    must use the canonical translation: the input needs the same codec witness
+    as `fmap_as_finite_support_parameters`, and the returned component needs the
+    standalone result lookup witness. This records the representation only; it
+    does not establish HOL correspondence.
+    """
+    if len(positions) != 2 or not positions[0] or not positions[1]:
+        return ["fmap_as_finite_support_parameter_product_result requires "
+                "(map_parameter := <binder>) (result_component := component_N)"]
+    parameter, component = positions
+    errors: list[str] = []
+    component_match = re.fullmatch(r"component_([1-9][0-9]*)", component)
+    if component_match is None:
+        errors.append("fmap_as_finite_support_parameter_product_result result_component "
+                      f"`{component}` must name a one-based top-level product component")
+        return errors
+    if "HolFiniteMapExact" not in declaration_text:
+        errors.append(
+            "fmap_as_finite_support_parameter_product_result requires the tagged "
+            "declaration's own signature to name the approved HolFiniteMapExact "
+            "carrier; a raw `\u03b1 \u2192 Option \u03b2` function map is ineligible")
+    binder = re.compile(
+        r"[({]\s*" + re.escape(parameter) + r"\s*:\s*HolFiniteMapExact\b")
+    if binder.search(declaration_text) is None:
+        errors.append(
+            "fmap_as_finite_support_parameter_product_result binder "
+            f"`{parameter}` must be an explicit input parameter typed HolFiniteMapExact")
+    header = declaration_text
+    for separator in (":=", "|"):
+        split = _split_top_level(header, (separator,))
+        if split is not None:
+            header = split[0]
+    colon = _last_top_level_colon(header)
+    result = header[colon + 1:].strip() if colon >= 0 else ""
+    components = [piece.strip() for piece in _split_top_level_all(result, "\u00d7")]
+    index = int(component_match.group(1))
+    if len(components) != index:
+        errors.append(
+            "fmap_as_finite_support_parameter_product_result requires the tagged "
+            f"declaration to return a bare product of exactly {index} component(s); "
+            f"the result type `{result}` does not match `{component}`")
+    elif not re.match(r"HolFiniteMapExact\b", components[index - 1]):
+        errors.append(
+            "fmap_as_finite_support_parameter_product_result result component "
+            f"`{component}` must be the approved HolFiniteMapExact carrier, got "
+            f"`{components[index - 1]}`")
+    errors.extend(
+        "fmap_as_finite_support_parameter_product_result " + message
+        for message in fmap_as_finite_support_parameters_errors(
+            lines, module, declaration_text, decl_name, (parameter,)))
+    ok, message = has_fmap_result_witness(lines, decl_name, module)
+    if not ok:
+        errors.append(f"fmap_as_finite_support_parameter_product_result {message}")
+    return errors
+
+
 def fmap_parameter_observations_site_allowed(
     hol_path: str, hol_name: str, lean_path: str, lean_name: str,
 ) -> bool:
@@ -3182,17 +3420,26 @@ def reviewed_gc_function_alias(module: str, root: str) -> str | None:
 
 
 # The only HOL predicates over the reviewed `gc_fun_type` alias that may inherit
-# its argument_4/result_3 slots: wordProps `gc_fun_ok_def` and word_simpProof
-# `gc_fun_const_ok_def` (word_simpProofScript.sml:135-139), both unary
+# its argument_4/result_3 slots: wordProps `gc_fun_ok_def`, word_simpProof
+# `gc_fun_const_ok_def` (word_simpProofScript.sml:135-139) and word_elimProof
+# `gc_no_new_locs_def` (word_elimProofScript.sml:366-373), all unary
 # predicates `f : 'a gc_fun_type -> bool`. Each was source-reviewed separately;
 # any further predicate needs its own review and an entry here.
 GC_FUNCTION_PREDICATE_REFERENCES = frozenset({
     ("cakeml/compiler/backend/semantics/wordPropsScript.sml", "gc_fun_ok_def"),
     ("cakeml/compiler/backend/proofs/word_simpProofScript.sml", "gc_fun_const_ok_def"),
+    ("cakeml/compiler/backend/proofs/word_elimProofScript.sml", "gc_no_new_locs_def"),
 })
 
 
-def gc_function_predicate_signature(source: str, decl_name: str) -> bool:
+# Binder names of the approved gc predicates (HOL's own names).
+GC_FUNCTION_PREDICATE_BINDERS = {
+    "gc_no_new_locs_def": "gc",
+}
+
+
+def gc_function_predicate_signature(source: str, decl_name: str,
+                                    binder: str = "f") -> bool:
     """Require the single alias argument and self-contained positive width."""
     if not re.search(rf"\bdef\s+{re.escape(decl_name)}\b", strip_lean_comments(source)):
         return False
@@ -3203,7 +3450,7 @@ def gc_function_predicate_signature(source: str, decl_name: str) -> bool:
     groups, result = parsed
     return ([(kind, " ".join(inner.split())) for kind, inner in groups] ==
             [("{", "width : Nat"), ("[", "NeZero width"),
-             ("(", "f : WordSemGcFun width")] and result == "Prop")
+             ("(", binder + " : WordSemGcFun width")] and result == "Prop")
 
 
 def fmap_as_finite_support_function_errors(
@@ -3215,9 +3462,10 @@ def fmap_as_finite_support_function_errors(
     """Validate the exact nested finite-map slots of a function type alias.
 
     Normally this qualifier requires a type abbreviation with one top-level
-    arrow, a tuple argument, and an Option-wrapped tuple result. The sole
-    approved predicate extensions are original wordProps gc_fun_ok_def and
-    word_simpProof gc_fun_const_ok_def (GC_FUNCTION_PREDICATE_REFERENCES), each
+    arrow, a tuple argument, and an Option-wrapped tuple result. The approved
+    predicate extensions are original wordProps gc_fun_ok_def, word_simpProof
+    gc_fun_const_ok_def and word_elimProof gc_no_new_locs_def
+    (GC_FUNCTION_PREDICATE_REFERENCES), each
     with its one WordSemGcFun argument: they inherit exactly the existing reviewed
     alias slots and positive word width. This does not review predicate clauses
     or authorize an arbitrary higher-order predicate or alias. The
@@ -3226,7 +3474,9 @@ def fmap_as_finite_support_function_errors(
     types, and account for every such occurrence in the abbreviation.
     """
     if (hol_reference in GC_FUNCTION_PREDICATE_REFERENCES and module and root
-            and gc_function_predicate_signature(declaration_source, decl_name)):
+            and gc_function_predicate_signature(
+                declaration_source, decl_name,
+                GC_FUNCTION_PREDICATE_BINDERS.get(hol_reference[1], "f"))):
         if not words_bitvec:
             return ["gc predicate must inherit words_as_type_indexed_bitvec together with map slots"]
         if positions != ("argument_4", "result_3"):
@@ -4525,6 +4775,129 @@ def fmap_as_finite_support_equality_errors(
     return errors
 
 
+def fmap_as_finite_support_empty_witness_name(decl_name: str) -> str:
+    return f"holFmapAsFiniteSupportEmptyWitness_{decl_name}"
+
+
+def fmap_as_finite_support_empty_errors(
+    lines: list[str], module: str,
+    declaration_text: str, decl_name: str,
+) -> list[str]:
+    """Validate a declaration that uses the constant empty finite map.
+
+    HOL declarations such as the `pan_commonProps` zip/lookup lemmas state their
+    maps as the constant `FEMPTY`. Lean renders that constant with the reviewed
+    canonical `HolFiniteMapExact.empty`, which no binder-based qualifier covers
+    because there is no input parameter to witness. This qualifier records only
+    that constant carrier:
+
+    - the tagged declaration's own signature must mention
+      `HolFiniteMapExact.empty`;
+    - no `HolFiniteMapExact` *binder* may appear in the signature (a named input
+      map needs `fmap_as_finite_support_parameters`, a map-valued result needs
+      `fmap_as_finite_support_result`), so the qualifier cannot silently cover
+      an unrelated map;
+    - a same-module checked witness
+      `holFmapAsFiniteSupportEmptyWitness_<decl>` must state the unconditional
+      lookup-level correspondence of the canonical empty carrier to the raw
+      constant-`none` map, and must not mention the tagged declaration.
+
+    The checks are syntactic: they do not prove that the Lean witness
+    corresponds to HOL `FEMPTY`, so source review must compare the declaration
+    and the witness. Passing this gate is not a proof of the correspondence.
+    """
+    errors: list[str] = []
+    if "HolFiniteMapExact.empty" not in declaration_text:
+        errors.append(
+            "fmap_as_finite_support_empty requires the tagged declaration's own "
+            "signature to use the reviewed constant `HolFiniteMapExact.empty`"
+        )
+    binder = re.compile(
+        r"[({]\s*[A-Za-z_][A-Za-z0-9_']*\s*:\s*(?:Flapjack\.)?HolFiniteMapExact\b"
+    )
+    if binder.search(declaration_text) is not None:
+        errors.append(
+            "fmap_as_finite_support_empty must not cover a named "
+            "HolFiniteMapExact binder; use the parameter or result qualifier"
+        )
+    witness = fmap_as_finite_support_empty_witness_name(decl_name)
+    source = strip_lean_comments("\n".join(lines))
+    statements = _statements_of_declaration(source, witness)
+    if not statements:
+        errors.append(
+            "fmap_as_finite_support_empty requires same-module canonical "
+            f"witness `{witness}`"
+        )
+        return errors
+    if _witness_has_ambient_context(source, witness):
+        errors.append(
+            f"witness `{witness}` requires self-contained binders; active "
+            "ambient variable/include/omit commands can introduce inherited "
+            "proof premises"
+        )
+    for statement in statements:
+        if identifier_token_occurs(statement, decl_name):
+            errors.append(
+                f"witness `{witness}` mentions the tagged declaration "
+                f"`{decl_name}`; an ignored-proof witness is rejected"
+            )
+            continue
+        colon = _last_top_level_colon(statement)
+        conclusion = statement[colon + 1:] if colon >= 0 else statement
+        segments: list[str] = []
+        rest = conclusion
+        while True:
+            split = _split_top_level(rest, ("\u2192", "->"))
+            if split is None:
+                segments.append(rest)
+                break
+            segments.append(split[0])
+            rest = split[1]
+        premises, final = segments[:-1], segments[-1]
+        binder_zone = statement[:colon] if colon >= 0 else ""
+        if premises:
+            errors.append(
+                f"witness `{witness}` must be unconditional; it introduces an "
+                "arrow premise"
+            )
+            continue
+        if any(_is_proof_premise_type(type_text)
+               for type_text in _binder_types(binder_zone)):
+            errors.append(
+                f"witness `{witness}` must be unconditional; a binder is a proof "
+                "premise, not typed data"
+            )
+            continue
+        sides = _split_top_level(_strip_outer_parens(final), ("=",))
+        if sides is None:
+            errors.append(
+                f"witness `{witness}` must state a lookup equality of the "
+                "canonical empty carrier"
+            )
+            continue
+        left, right = sides
+        if _strip_outer_parens(left) == _strip_outer_parens(right):
+            errors.append(
+                f"witness `{witness}` is a self-equality; it must relate the "
+                "canonical empty carrier to the raw constant-`none` map"
+            )
+            continue
+        empty_side = None
+        raw_side = None
+        for side in (left, right):
+            if "HolFiniteMapExact.empty" in side and ".lookup" in side:
+                empty_side = side
+            elif "none" in side:
+                raw_side = side
+        if empty_side is None or raw_side is None:
+            errors.append(
+                f"witness `{witness}` must apply `.lookup` to "
+                "`HolFiniteMapExact.empty` on one side and relate it to the raw "
+                "constant-`none` map on the other"
+            )
+    return errors
+
+
 def has_list_array_witness(lines: list[str], field: str) -> bool:
     """Require a same-module, kernel-checked representation theorem for a field.
 
@@ -4588,10 +4961,12 @@ def has_mlstring_witness(lines: list[str], declaration: str) -> bool:
     """Require a same-module byte-range theorem for a byte-observable tag.
 
     The theorem is named for the tagged declaration and its result must
-    establish `NameRanged`. Input range premises are allowed. This syntax check
-    does not establish that the result is the right output or that a premise is
-    discharged on the executed path; Lean checks the proof and source review
-    records those obligations.
+    establish `NameRanged` on a `String` result, or `DisplayExprRanged` on a
+    display-tree result (the reviewed tree-level counterpart used when a HOL
+    `sExp` payload is rendered with Lean `String`).  Input range premises are
+    allowed.  This syntax check does not establish that the result is the right
+    output or that a premise is discharged on the executed path; Lean checks
+    the proof and source review records those obligations.
     """
     source = strip_lean_comments("\n".join(lines))
     pattern = re.compile(
@@ -4615,9 +4990,168 @@ def has_mlstring_witness(lines: list[str], declaration: str) -> bool:
             continue
         result_type = statement[result_start:]
         result = result_type.strip()
-        if re.match(r"^(?:[A-Za-z0-9_]+\.)*NameRanged\b", result):
+        if re.match(r"^(?:[A-Za-z0-9_]+\.)*(?:NameRanged|DisplayExprRanged)\b", result):
             return True
     return False
+
+
+def has_cake_display_word_witness(lines: list[str], declaration: str) -> bool:
+    """Require a same-module instance-agreement theorem for a display tag.
+
+    The theorem is named for the tagged declaration and must state an
+    unconditional equality between `CakeDisplayWord.toNat` and `BitVec.toNat`
+    applied to the same term, with the canonical `[NeZero width]` discharge of
+    the positive-width instance.  It certifies the production instantiation
+    used by the declaration; it does not establish that the declaration's
+    statement matches HOL.
+    """
+    source = strip_lean_comments("\n".join(lines))
+    pattern = re.compile(
+        rf"^\s*(?:@\[[\s\S]*?\]\s*)?(?:private\s+|protected\s+)?"
+        rf"(?:theorem|lemma)\s+holCakeDisplayWordWitness_{re.escape(declaration)}\b"
+        rf"(?P<type>[\s\S]*?):=",
+        re.M,
+    )
+    for match in pattern.finditer(source):
+        statement = match.group("type")
+        if not re.search(r"\[\s*NeZero\s+[A-Za-z_][A-Za-z0-9_']*\s*\]", statement):
+            continue
+        depth = 0
+        split_at: int | None = None
+        for index, char in enumerate(statement):
+            if char in "([{":
+                depth += 1
+            elif char in ")]}":
+                depth -= 1
+            elif char == "=" and depth == 0:
+                if statement[index:index + 2] == "==":
+                    continue
+                split_at = index
+                break
+        if split_at is None:
+            continue
+        left = statement[:split_at].strip()
+        right = statement[split_at + 1:].strip()
+
+        def projection(text: str, carrier: str) -> str | None:
+            found = re.search(rf"\b{carrier}\.toNat\s+(.+)$", text, re.S)
+            return found.group(1).strip() if found else None
+
+        lhs = projection(left, "CakeDisplayWord")
+        rhs = projection(right, "BitVec")
+        if lhs is None or rhs is None:
+            lhs = projection(right, "CakeDisplayWord")
+            rhs = projection(left, "BitVec")
+        if lhs is None or rhs is None or lhs != rhs:
+            continue
+        return True
+    return False
+
+
+def cake_display_word_errors(
+    lines: list[str],
+    binders: tuple[str, ...],
+    module: str,
+    declaration: str,
+    declaration_source: str,
+) -> list[str]:
+    """Validate the reviewed `CakeDisplayWord` rendering of HOL words.
+
+    Each listed name must be a type binder carrying exactly one
+    `[CakeDisplayWord _]` instance in the tagged declaration's signature, and
+    the module must contain the checked instance-agreement witness
+    `holCakeDisplayWordWitness_<declaration>`.  This syntactic check does not
+    establish HOL correspondence; source review compares the typed capture.
+    """
+    errors: list[str] = []
+    binders = tuple(binder for binder in binders if binder)
+    if not binders:
+        errors.append(
+            f"empty cake_display_word qualifier in {module}:{declaration} has no type binder"
+        )
+    if len(set(binders)) != len(binders):
+        errors.append("cake_display_word binders must be distinct")
+    for binder in binders:
+        pattern = re.compile(
+            r"[\[({]\s*CakeDisplayWord\s+" + re.escape(binder) + r"\s*[\])}]"
+        )
+        if not pattern.search(declaration_source):
+            errors.append(
+                f"cake_display_word binder `{binder}` in {module}:{declaration} is not "
+                "bound with a `[CakeDisplayWord ...]` instance"
+            )
+    if not has_cake_display_word_witness(lines, declaration):
+        errors.append(
+            f"cake_display_word in {module}:{declaration} has no same-module checked "
+            f"witness `holCakeDisplayWordWitness_{declaration}` proving that "
+            "CakeDisplayWord.toNat agrees with BitVec.toNat at the canonical instance"
+        )
+    return errors
+
+
+def has_str_tree_witness(lines: list[str], declaration: str) -> bool:
+    """Require a same-module str-tree range theorem for a string-rendering tag.
+
+    The theorem is named for the tagged declaration and must establish
+    `DisplayStrTreeRanged` (or `DisplayPrettyRanged`) on a string-tree result,
+    either directly or under a universal quantifier prefix.  It certifies that
+    every fragment handed to the rendered `str_tree_to_strs` is byte-rangeable;
+    it does not establish that the declaration's statement matches HOL.
+    """
+    source = strip_lean_comments("\n".join(lines))
+    pattern = re.compile(
+        rf"^\s*(?:@\[[\s\S]*?\]\s*)?(?:private\s+|protected\s+)?"
+        rf"(?:theorem|lemma)\s+holStrTreeWitness_{re.escape(declaration)}\b"
+        rf"(?P<type>[\s\S]*?):=",
+        re.M,
+    )
+    for match in pattern.finditer(source):
+        statement = match.group("type")
+        depth = 0
+        result_start: int | None = None
+        for index, char in enumerate(statement):
+            if char in "([{":
+                depth += 1
+            elif char in ")]}":
+                depth -= 1
+            elif char == ":" and depth == 0:
+                result_start = index + 1
+        if result_start is None:
+            continue
+        result = statement[result_start:].strip()
+        result = re.sub(r"^∀[^,]*,", "", result).strip()
+        if re.match(
+            r"^(?:[A-Za-z0-9_]+\.)*(?:DisplayStrTreeRanged|DisplayPrettyRanged)\b",
+            result,
+        ):
+            return True
+    return False
+
+
+def str_tree_as_strings_errors(
+    lines: list[str],
+    present: bool,
+    module: str,
+    declaration: str,
+) -> list[str]:
+    """Validate the reviewed `str_tree_to_strs` string rendering.
+
+    The qualifier records that HOL's `str_tree_to_strs`/`display_to_str_tree`
+    mlstring pipeline is rendered with Lean `String` and that every fragment
+    fed to it is byte-rangeable.  The module must contain the checked witness
+    `holStrTreeWitness_<declaration>` proving a `DisplayStrTreeRanged` (or
+    `DisplayPrettyRanged`) result.  This syntactic check does not establish
+    HOL correspondence; source review compares the typed capture.
+    """
+    if not present:
+        return []
+    if not has_str_tree_witness(lines, declaration):
+        return [
+            f"str_tree_as_strings in {module}:{declaration} has no same-module "
+            f"checked witness `holStrTreeWitness_{declaration}` proving a "
+            "DisplayStrTreeRanged or DisplayPrettyRanged result"
+        ]
+    return []
 
 
 def names_as_string_errors(
@@ -4627,12 +5161,33 @@ def names_as_string_errors(
     module: str,
     declaration: str,
 ) -> list[str]:
-    """Validate reviewed HOL `mlstring` identifiers and byte boundaries."""
+    """Validate reviewed HOL `mlstring` identifiers and byte boundaries.
+
+    The qualifier may be written with an empty list
+    (`(names_as_string := [])`), which records that the declaration's only
+    carrier difference is an `mlstring` payload rendered as Lean `String` and
+    that no named identifier binder carries it.  In that form the byte-range
+    guarantee is still required: the same-module checked witness
+    `holMlStringWitness_<declaration>` must exist.  The source parser encodes
+    an empty list as the single empty-string field.
+    """
     errors: list[str] = []
+    identifiers = tuple(identifier for identifier in identifiers if identifier)
+    boundary_identifiers = tuple(
+        identifier for identifier in boundary_identifiers if identifier
+    )
     if len(set(identifiers)) != len(identifiers):
         errors.append("names_as_string identifiers must be distinct")
     if len(set(boundary_identifiers)) != len(boundary_identifiers):
         errors.append("names_as_string_boundary identifiers must be distinct")
+    if not identifiers and not boundary_identifiers:
+        if not has_mlstring_witness(lines, declaration):
+            errors.append(
+                f"empty names_as_string qualifier in {module}:{declaration} has no "
+                f"same-module checked witness `holMlStringWitness_{declaration}` "
+                "with a NameRanged or DisplayExprRanged result"
+            )
+        return errors
     for identifier in boundary_identifiers:
         if identifier not in identifiers:
             errors.append(
@@ -4643,7 +5198,7 @@ def names_as_string_errors(
             errors.append(
                 f"names_as_string_boundary identifier `{identifier}` in {module}:{declaration} "
                 f"has no same-module checked witness `holMlStringWitness_{declaration}` "
-                "with a NameRanged result"
+                "with a NameRanged or DisplayExprRanged result"
             )
     return errors
 
@@ -5179,6 +5734,72 @@ def total_function_inhabitants_errors(signature: str, declaration_source: str,
     return errors
 
 
+# The reviewed renderings of HOL's choice operator `@`. HOL types are always
+# inhabited; `Classical.epsilon` needs the instance explicitly, and a theorem
+# may inherit it through the reviewed producer `holCompFfi`.
+HOL_CHOICE_RENDERING_NAMES = ("Classical.epsilon", "holCompFfi")
+
+
+def hol_choice_inhabitants_errors(signature: str, declaration_source: str,
+                                  listed: tuple[str, ...]) -> list[str]:
+    """`(hol_choice_inhabitants := [...])` records that each listed type
+    binder's single `Nonempty`/`Inhabited` instance exists only to render HOL's
+    choice operator `@` as `Classical.epsilon`.  HOL types are always
+    inhabited, so the rendering needs the instance explicitly where HOL's
+    statement has no such hypothesis.  The qualifier records only that
+    rendering; it authorises no other instance, hypothesis, or statement
+    change, and source review must confirm the instance is used only through
+    that rendering."""
+    signature_code = strip_lean_comments(signature)
+    assignment = top_level_assignment_offset(signature_code)
+    if assignment is not None:
+        signature_code = signature_code[:assignment]
+    if not listed or "" in listed:
+        return ["hol_choice_inhabitants requires distinct type binders"]
+    duplicates = sorted({name for name in listed if listed.count(name) > 1})
+    if duplicates:
+        return [
+            "hol_choice_inhabitants lists "
+            f"{', '.join(duplicates)} more than once; distinct type binders are required"
+        ]
+    errors: list[str] = []
+    instances = [name.strip() for name in TOTAL_FUNCTION_INSTANCE_RE.findall(signature_code)]
+    type_binders: set[str] = set()
+    for match in TOTAL_FUNCTION_TYPE_BINDER_RE.finditer(signature_code):
+        type_binders.update(match.group(1).split())
+    for name in listed:
+        count = instances.count(name)
+        if count == 0:
+            errors.append(
+                f"hol_choice_inhabitants names {name}, which has no "
+                "Nonempty/Inhabited instance binder in the signature")
+        elif count > 1:
+            errors.append(
+                f"hol_choice_inhabitants names {name}, which has {count} "
+                "Nonempty/Inhabited instance binders; exactly one is required")
+        if name not in type_binders:
+            errors.append(
+                f"hol_choice_inhabitants names {name}, which is not a type binder "
+                "of the declaration")
+    for name in instances:
+        if name not in listed:
+            errors.append(
+                f"the signature binds a Nonempty/Inhabited instance for {name}, which "
+                "hol_choice_inhabitants does not list")
+    source_code = strip_lean_comments(declaration_source)
+    if re.search(r"\b(?:theorem|lemma)\b", signature_code):
+        assignment = top_level_assignment_offset(signature_code)
+        rendering_code = signature_code[:assignment] if assignment is not None else signature_code
+    else:
+        rendering_code = source_code
+    if not any(identifier_token_occurs(rendering_code, name)
+               for name in HOL_CHOICE_RENDERING_NAMES):
+        errors.append(
+            "hol_choice_inhabitants requires the declaration's own source to use a "
+            "reviewed choice rendering (" + ", ".join(HOL_CHOICE_RENDERING_NAMES) + ")")
+    return errors
+
+
 def join_env_locals_transitive_rendering(hol_path: str, hol_name: str, lean_path: str,
                                          lean_name: str, listed: tuple[str, ...]) -> str | None:
     """Only these reviewed GC declarations may inherit joinEnv's HOL THE instance.
@@ -5566,7 +6187,8 @@ def words_as_type_indexed_bitvec_errors(
                  if tuple(site[1:3]) in GC_FUNCTION_PREDICATE_REFERENCES
                  and site[11] and site[-1] == ("argument_4", "result_3")
                  and gc_function_predicate_signature(
-                     tagged_declaration_source(lines, site[0]), declaration)]
+                     tagged_declaration_source(lines, site[0]), declaration,
+                     GC_FUNCTION_PREDICATE_BINDERS.get(site[2], "f"))]
         carrier_ok = bool(len(sites) == 1 and reviewed_gc_function_alias(module, root))
     pending_predicate_errors: list[str] = []
     # A theorem stated over a reviewed internally-word predicate (HOL
@@ -6142,11 +6764,24 @@ def hol_declaration_lines(
         datatype_end = re.compile(r"^End\b")
         in_datatype = False
         pending_datatype_name: tuple[str, int] | None = None
+        generated_size_defs: dict[str, list[int]] = {}
         # A declaration that exists only inside an SML comment is not a HOL
         # declaration; blank comments before scanning (line numbers preserved).
         raw_text = path.read_text(encoding="utf-8", errors="replace")
         source_text = strip_sml_comments(raw_text)
         stripped_lines = source_text.splitlines()
+
+        def record_datatype(name: str, number: int) -> None:
+            names.setdefault(name, []).append(number)
+            # HOL's ``Datatype:`` command also generates ``<ty>_size_def``
+            # from the block, with no separate source declaration.  Record it
+            # as a fallback at the type's own line so a port of the generated
+            # size functions can cite the datatype it came from; an explicit
+            # source declaration of the same name (for example simpleSexp's
+            # ``Theorem sexp_size_def[simp,allow_rebind]``) still wins.  This
+            # records provenance, not elaboration or statement equivalence.
+            generated_size_defs.setdefault(name + "_size_def", []).append(number)
+
         for number, line in enumerate(source_text.splitlines(keepends=True), start=1):
             if in_datatype:
                 if datatype_end.match(line):
@@ -6155,14 +6790,14 @@ def hol_declaration_lines(
                 else:
                     match = datatype_name.match(line)
                     if match:
-                        names.setdefault(match.group(1), []).append(number)
+                        record_datatype(match.group(1), number)
                         pending_datatype_name = None
                     elif (
                         pending_datatype_name is not None
                         and datatype_equals.match(line)
                     ):
                         name, name_line = pending_datatype_name
-                        names.setdefault(name, []).append(name_line)
+                        record_datatype(name, name_line)
                         pending_datatype_name = None
                     else:
                         bare = datatype_bare_name.match(line)
@@ -6174,12 +6809,17 @@ def hol_declaration_lines(
                 continue
             inline = datatype_inline.match(line)
             if inline:
-                names.setdefault(inline.group(1), []).append(number)
+                record_datatype(inline.group(1), number)
                 in_datatype = True
                 continue
             match = header.match(line) or sml_val.match(line)
             if match:
                 names.setdefault(match.group(1), []).append(number)
+        # Datatype-generated size definitions are indexed only when the file
+        # does not declare the same name explicitly.
+        for name, lines in generated_size_defs.items():
+            if name not in names:
+                names[name] = list(lines)
         # HOL IndDefLib.save_theorems generates these names from the block.
         # This records provenance, not elaboration or statement equivalence.
         for generated, number, _end in HOL_INDUCTIVE_BLOCKS(source_text):
@@ -6768,7 +7408,7 @@ def type_subst_walkstar_observer_errors(
         (" theorem holFmapAsFiniteSupportParamWitness_tWfsEqn_subst",
          "55445d872487eaa261a2ba56b07d52ccaab36983bff622779197beb7f5daf7a7"),
         (None, "433b404d7a4e2f5b76d589cf1b0850905932fa437b96228246addb6bf427a739"),
-        (None, "170799cff273e408f8c72e16f69147dfc197f111832970c007248ea7dcfa5ab6"),
+        (None, "ece0847bf9000611f3736e7cc14c40fe5ddb14c99762852eb1742b71b22f6036"),
     )
     if len(dependency_sources) != len(fingerprints):
         return ["type-substitution walkstar requires all reviewed source dependencies"]
@@ -6836,6 +7476,21 @@ def main(argv: list[str]) -> int:
 
     observation_manifest = ROOT / "docs/HOL-THEOREM-MAP.json"
     observation_records = json.loads(observation_manifest.read_text()) if observation_manifest.is_file() else []
+    # Reviewed transitive-rendering rows: `inherited_from` names the tagged
+    # producer whose `total_function_inhabitants` instance a dependent
+    # declaration reuses (for example the ml_monadBase `dref` laws).  It
+    # generalises the earlier hard-wired joinEnv list; the producer must itself
+    # be a tagged total_function_inhabitants declaration.
+    manifest_inherited_from = {
+        (row.get("lean_path"), row.get("lean_name"), row.get("hol_path"), row.get("hol_name")):
+            row.get("inherited_from")
+        for row in observation_records
+        if isinstance(row, dict) and row.get("inherited_from")
+    }
+    inherited_producers = {
+        row.get("lean_name") for row in observation_records
+        if isinstance(row, dict) and row.get("total_function_inhabitants")
+    }
     # The prospective audit must not freeze shared sources while the theorem
     # is untagged. Once a tag is introduced, audit all its dependencies.
     unifier_ref = ("HOL/examples/algorithms/unification/triangular/first-order/unifDefScript.sml",
@@ -6893,13 +7548,17 @@ def main(argv: list[str]) -> int:
              predicate_domain, fmap_universals, generalise_map, generalise_length,
              infer_subst_submap, total_function_inhabitants, hol_existential_inhabitants,
              gc_lemma_existential_inhabitants, new_ref_existential_inhabitants,
-             write_word64_existential_inhabitants, hol_unused_existential_inhabitants) in hol_attribute_sites(
+             write_word64_existential_inhabitants, hol_unused_existential_inhabitants,
+             hol_choice_inhabitants, fmap_cross_carrier, fmap_empty,
+             cake_display_word, str_tree_as_strings,
+             fmap_parameter_product_result) in hol_attribute_sites(
                 lines, include_fmap_existentials=True,
                 include_word_dimension_width=True,
                 include_fmap_function=True,
                 include_fmap_heterogeneous_function=True,
                 include_reals_as_rational_cuts=True,
                 include_fmap_as_finite_support_equality=True,
+                include_fmap_as_finite_support_empty=True,
                 include_result_observations=True,
                 include_word_dimensions_widths=True,
                 include_fmap_tuple=True,
@@ -6915,6 +7574,11 @@ def main(argv: list[str]) -> int:
                 include_new_ref_existential_inhabitants=True,
                 include_write_word64_existential_inhabitants=True,
                 include_hol_unused_existential_inhabitants=True,
+                include_hol_choice_inhabitants=True,
+                include_fmap_cross_carrier=True,
+                include_cake_display_word=True,
+                include_str_tree_as_strings=True,
+                include_fmap_parameter_product_result=True,
              ):
             where = f"{rel}:{number}"
             gc_ref = (hol_path, hol_name) == (
@@ -7012,6 +7676,51 @@ def main(argv: list[str]) -> int:
                     errors.extend(f"{where}: {error}" for error in make_ptr_existential_header_errors("\n".join(lines)))
                 if byte_array_ref:
                     errors.extend(f"{where}: {error}" for error in byte_array_existential_header_errors("\n".join(lines)))
+            choice_modules = {
+                "Flapjack/Pancake/Semantics/PanItree/CompFfi.lean",
+                "Flapjack/Pancake/Semantics/PanItree/Ltree.lean",
+                "Flapjack/Pancake/Semantics/PanItree/Trace.lean",
+                "Flapjack/Pancake/Semantics/PanItree/Equiv.lean",
+            }
+            choice_signature = tagged_declaration_text(lines, number)
+            choice_ref = rel in choice_modules and any(
+                identifier_token_occurs(choice_signature, name)
+                for name in HOL_CHOICE_RENDERING_NAMES)
+            if choice_ref or hol_choice_inhabitants:
+                if not (choice_ref and hol_choice_inhabitants == ("σ",) and
+                        hol_line is None and not (
+                            list_fields or names_fields or boundary_fields or fmap_fields or fmap_result or
+                            fmap_relation or fmap_equalities or fmap_parameters or fmap_existentials or dimension_width or
+                            fmap_function_positions or fmap_heterogeneous_function_positions or reals_cuts or
+                            fmap_equality or result_observations or dimension_widths or fmap_tuple or nested_list_rel or
+                            predicate_domain or fmap_universals or generalise_map or generalise_length or
+                            infer_subst_submap or total_function_inhabitants or hol_existential_inhabitants or
+                            gc_lemma_existential_inhabitants or new_ref_existential_inhabitants or
+                            write_word64_existential_inhabitants or hol_unused_existential_inhabitants)):
+                    errors.append(f"{where}: invalid choice-inhabitant target or qualifiers")
+            cross_sites = CROSS_CARRIER_SITES
+            cross_ref = (hol_path, hol_name) in cross_sites
+            if cross_ref or fmap_cross_carrier:
+                target = cross_sites.get((hol_path, hol_name))
+                if not (cross_ref and len(fmap_cross_carrier) >= 3 and
+                        (rel, find_lean_decl(lines, number - 1)) == target and
+                        hol_line is None and not (
+                            list_fields or names_fields or boundary_fields or fmap_fields or
+                            fmap_result or fmap_relation or fmap_equalities or fmap_parameters or
+                            fmap_existentials or dimension_width or fmap_function_positions or
+                            fmap_heterogeneous_function_positions or reals_cuts or fmap_equality or
+                            result_observations or dimension_widths or fmap_tuple or nested_list_rel or
+                            predicate_domain or fmap_universals or generalise_map or
+                            generalise_length or infer_subst_submap or total_function_inhabitants or
+                            hol_existential_inhabitants or gc_lemma_existential_inhabitants or
+                            new_ref_existential_inhabitants or write_word64_existential_inhabitants or
+                            hol_unused_existential_inhabitants or hol_choice_inhabitants)):
+                    errors.append(f"{where}: invalid cross-carrier target or qualifiers")
+                if cross_ref and len(fmap_cross_carrier) >= 3:
+                    errors.extend(f"{where}: {error}" for error in fmap_cross_carrier_errors(
+                        lines, module, tagged_declaration_source(lines, number),
+                        find_lean_decl(lines, number - 1), fmap_cross_carrier[0],
+                        fmap_cross_carrier[1], tuple(fmap_cross_carrier[2:])))
             walkstar_ref = (hol_path, hol_name) == (
                 "cakeml/compiler/inference/inferPropsScript.sml", "subst_infer_subst_swap")
             submap_ref = (hol_path, hol_name) == (
@@ -7206,7 +7915,8 @@ def main(argv: list[str]) -> int:
             inhabitant_signature = tagged_declaration_text(lines, number)
             inhabitant_qualified = bool(total_function_inhabitants or hol_existential_inhabitants or
                 gc_lemma_existential_inhabitants or new_ref_existential_inhabitants or
-                write_word64_existential_inhabitants or hol_unused_existential_inhabitants)
+                write_word64_existential_inhabitants or hol_unused_existential_inhabitants or
+                hol_choice_inhabitants)
             legacy_key = (rel, find_lean_decl(lines, number - 1), hol_path, hol_name)
             legacy_accepted = False
             if not inhabitant_qualified and legacy_key in baseline:
@@ -7220,6 +7930,14 @@ def main(argv: list[str]) -> int:
                 transitive = join_env_locals_transitive_rendering(
                     hol_path, hol_name, rel, find_lean_decl(lines, number - 1),
                     total_function_inhabitants)
+                inherited = manifest_inherited_from.get(legacy_key)
+                if inherited is not None:
+                    if inherited not in inherited_producers:
+                        errors.append(
+                            f"{where}: inherited_from names {inherited}, which is not a tagged "
+                            "total_function_inhabitants declaration")
+                    elif transitive is None:
+                        transitive = inherited
                 total_errors = total_function_inhabitants_errors(
                     inhabitant_signature, tagged_declaration_source(lines, number),
                     total_function_inhabitants, transitive)
@@ -7229,6 +7947,10 @@ def main(argv: list[str]) -> int:
                     used_proof_only.add(legacy_key)
                     total_errors = []
                 errors.extend(f"{where}: {error}" for error in total_errors)
+            if hol_choice_inhabitants:
+                errors.extend(f"{where}: {error}" for error in hol_choice_inhabitants_errors(
+                    inhabitant_signature, tagged_declaration_source(lines, number),
+                    hol_choice_inhabitants))
             errors.extend(
                 f"{where}: {error}"
                 for error in reals_as_rational_cuts_errors(
@@ -7277,6 +7999,29 @@ def main(argv: list[str]) -> int:
                     for error in fmap_as_finite_support_parameters_errors(
                         lines, rel, tagged_declaration_text(lines, number),
                         lean_decl, fmap_parameters,
+                    )
+                )
+            if fmap_parameter_product_result:
+                if (list_fields or names_fields or boundary_fields or fmap_fields
+                        or fmap_result or fmap_relation or fmap_equalities
+                        or fmap_parameters or fmap_existentials
+                        or fmap_function_positions
+                        or fmap_heterogeneous_function_positions
+                        or fmap_tuple or fmap_empty or fmap_universals
+                        or fmap_equality or result_observations
+                        or dimension_width is not None or dimension_widths
+                        or reals_cuts or nested_list_rel or predicate_domain
+                        or generalise_map or generalise_length
+                        or infer_subst_submap or words_bitvec):
+                    errors.append(
+                        f"{where}: fmap_as_finite_support_parameter_product_result is "
+                        "mutually exclusive with other representation qualifiers"
+                    )
+                errors.extend(
+                    f"{where}: {error}"
+                    for error in fmap_parameter_product_result_errors(
+                        lines, module, tagged_declaration_text(lines, number),
+                        lean_decl, fmap_parameter_product_result,
                     )
                 )
             if fmap_existentials:
@@ -7361,6 +8106,32 @@ def main(argv: list[str]) -> int:
                         lines, rel, tagged_declaration_text(lines, number), lean_decl
                     )
                 )
+            if fmap_empty:
+                if (list_fields or names_fields or boundary_fields or fmap_fields
+                        or fmap_result or fmap_function_positions or fmap_tuple
+                        or fmap_heterogeneous_function_positions or fmap_parameters
+                        or fmap_existentials or fmap_relation or fmap_equalities
+                        or fmap_equality or result_observations or words_bitvec
+                        or dimension_width is not None or dimension_widths
+                        or reals_cuts or nested_list_rel or predicate_domain
+                        or fmap_universals or generalise_map or generalise_length
+                        or infer_subst_submap
+                        or hol_existential_inhabitants
+                        or gc_lemma_existential_inhabitants
+                        or new_ref_existential_inhabitants
+                        or write_word64_existential_inhabitants
+                        or hol_unused_existential_inhabitants
+                        or hol_choice_inhabitants or fmap_cross_carrier):
+                    errors.append(
+                        f"{where}: fmap_as_finite_support_empty is mutually "
+                        "exclusive with other representation qualifiers"
+                    )
+                errors.extend(
+                    f"{where}: {error}"
+                    for error in fmap_as_finite_support_empty_errors(
+                        lines, rel, tagged_declaration_text(lines, number), lean_decl
+                    )
+                )
             if names_fields or boundary_fields:
                 errors.extend(
                     f"{where}: {error}"
@@ -7368,6 +8139,39 @@ def main(argv: list[str]) -> int:
                         lines, names_fields, boundary_fields, rel, lean_decl
                     )
                 )
+            if cake_display_word:
+                errors.extend(
+                    f"{where}: {error}"
+                    for error in cake_display_word_errors(
+                        lines, cake_display_word, rel, lean_decl,
+                        tagged_declaration_text(lines, number),
+                    )
+                )
+            if str_tree_as_strings:
+                errors.extend(
+                    f"{where}: {error}"
+                    for error in str_tree_as_strings_errors(
+                        lines, str_tree_as_strings, rel, lean_decl,
+                    )
+                )
+                if (list_fields or fmap_fields or fmap_result
+                        or fmap_function_positions or fmap_tuple
+                        or fmap_heterogeneous_function_positions or fmap_parameters
+                        or fmap_existentials or fmap_relation or fmap_equalities
+                        or fmap_equality or fmap_empty or words_bitvec
+                        or dimension_width is not None or dimension_widths or reals_cuts
+                        or nested_list_rel or predicate_domain or fmap_universals
+                        or generalise_map or generalise_length or infer_subst_submap
+                        or hol_existential_inhabitants
+                        or gc_lemma_existential_inhabitants
+                        or new_ref_existential_inhabitants
+                        or write_word64_existential_inhabitants
+                        or hol_unused_existential_inhabitants
+                        or hol_choice_inhabitants or fmap_cross_carrier
+                        or result_observations or total_function_inhabitants):
+                    errors.append(
+                        f"{where}: cake_display_word may combine only with names_as_string"
+                    )
             if words_bitvec:
                 # The narrow tuple gate above checks the entire original
                 # ClockValueInv signature and the ValueContext/ValueHeap alias

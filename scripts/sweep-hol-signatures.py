@@ -179,17 +179,26 @@ def probe_registry():
 def emit_map(script):
     """label -> HOL name from a probe script, for every capture style the
     probes use: `emit`/`emit_exported` (label, name), `show`/`show_thm`
-    (label, `Theory.Name`), `dt_label` (label, name) and `type_label`
-    (label, theory, name)."""
+    (label, `Theory.Name`), `dt_label` (label, name), `type_label`
+    (label, theory, name) and `capture` (label, source-theorem name, used for
+    `[local]` theorems the theory DB does not export) and `capture_conv`
+    (label, source-theorem name, used for `Theorem name = REWRITE_CONV ...`
+    derived statements, whose conclusion is captured from the conversion)."""
     res = {}
     text = open('scripts/hol-probes/' + script, encoding='utf-8', errors='replace').read()
     for m in re.finditer(r'emit(?:_exported)?\s+"([^"]+)"\s+"([^"]+)"', text):
         res[m.group(1)] = m.group(2)
+    for m in re.finditer(r'emit(?:_exported)?\s+"([^"]+)"\s+[A-Za-z0-9_]+\.[A-Za-z0-9_\']+', text):
+        res[m.group(1)] = re.search(r'\.([A-Za-z0-9_\']+)$', m.group(0)).group(1)
     for m in re.finditer(r"show(?:_thm)?\s+\"([^\"]+)\"\s+[A-Za-z0-9_]+\.[A-Za-z0-9_']+", text):
         label = m.group(1).rstrip('=')
         name = re.search(r'\.([A-Za-z0-9_\']+)$', m.group(0)).group(1)
         res[label] = name
     for m in re.finditer(r'dt_label\s+"([^"]+)"\s+"([^"]+)"', text):
+        res[m.group(1)] = m.group(2)
+    for m in re.finditer(r'capture\s+"([^"]+)"\s+"([^"]+)"', text):
+        res[m.group(1)] = m.group(2)
+    for m in re.finditer(r'capture_conv\s+"([^"]+)"\s+"([^"]+)"', text):
         res[m.group(1)] = m.group(2)
     for m in re.finditer(r'type_label\s+"([^"]+)"\s+"[^"]+"\s+"([^"]+)"', text):
         res[m.group(1)] = m.group(2)
@@ -275,7 +284,7 @@ def main():
         arrows = len(split_top(typ, '→')) - 1
         prop_binders = [(n, t) for n, t, _ in binders if looks_prop(t)]
 
-        segments = split_top(cap, '⇒')
+        segments = split_top(re.sub(r'#"(?:[^"\\]|\\.)*"', 'C', cap), '⇒')
         hol_prem = '⇒'.join(segments[:-1]) if len(segments) > 1 else ''
         hol_conj = len(top_level_positions(hol_prem, '∧'))
         lean_parts = [t for _, t in prop_binders]

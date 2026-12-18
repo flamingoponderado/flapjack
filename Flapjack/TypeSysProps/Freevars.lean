@@ -42,6 +42,53 @@ private theorem checkFreevarsListAdd (tvs : Nat) (names : List MlString) (ts : L
 termination_by sizeOf ts
 end
 
+mutual
+/-- Original `check_freevars_subst`: substituting well-formed type arguments
+preserves the free-variable bound. -/
+@[hol "cakeml/semantics/proofs/typeSysPropsScript.sml" "check_freevars_subst"]
+theorem checkFreevarsSubst (tvs : Nat) (names : List MlString) (t : SemanticT) :
+    checkFreevars tvs names t = true →
+      ∀ (tvs' : Nat) (targs : List SemanticT) (tvs1 : Nat),
+        tvs = targs.length + tvs' ∧
+          targs.all (checkFreevars (tvs1 + tvs') names) = true →
+        checkFreevars (tvs1 + tvs') names (deBruijnSubst 0 targs t) = true := by
+  intro checked tvs' targs tvs1 ⟨lengths, all⟩
+  cases t with
+  | var tv => simpa [checkFreevars, deBruijnSubst] using checked
+  | varDb n =>
+    simp only [checkFreevars, decide_eq_true_eq] at checked
+    by_cases small : n < targs.length
+    · have inside : 0 ≤ n ∧ n < targs.length + 0 := by omega
+      simp only [deBruijnSubst, dif_pos inside]
+      exact List.all_eq_true.mp all _ (List.getElem_mem small)
+    · have outside : ¬ (0 ≤ n ∧ n < targs.length + 0) := by omega
+      simp only [deBruijnSubst, dif_neg outside, if_pos (Nat.zero_le n)]
+      simp only [checkFreevars, decide_eq_true_eq]
+      omega
+  | app ts id =>
+    simp only [checkFreevars] at checked
+    simp only [deBruijnSubst, checkFreevars]
+    exact checkFreevarsSubstListHOL tvs names ts checked tvs' targs tvs1 ⟨lengths, all⟩
+termination_by sizeOf t
+
+/-- List traversal for the free-variable substitution induction, with no
+separate source declaration. -/
+private theorem checkFreevarsSubstListHOL (tvs : Nat) (names : List MlString)
+    (ts : List SemanticT) (checked : checkFreevarsList tvs names ts = true) :
+    ∀ (tvs' : Nat) (targs : List SemanticT) (tvs1 : Nat),
+      tvs = targs.length + tvs' ∧
+        targs.all (checkFreevars (tvs1 + tvs') names) = true →
+      checkFreevarsList (tvs1 + tvs') names (deBruijnSubstList 0 targs ts) = true := by
+  intro tvs' targs tvs1 ⟨lengths, all⟩
+  cases ts with
+  | nil => simp [checkFreevarsList, deBruijnSubstList]
+  | cons t rest =>
+    simp only [checkFreevarsList, deBruijnSubstList, Bool.and_eq_true] at checked ⊢
+    exact ⟨checkFreevarsSubst tvs names t checked.1 tvs' targs tvs1 ⟨lengths, all⟩,
+      checkFreevarsSubstListHOL tvs names rest checked.2 tvs' targs tvs1 ⟨lengths, all⟩⟩
+termination_by sizeOf ts
+end
+
 /-- The specialized type-substitution map agrees with the reviewed generic
 HOL association-list map. This Flapjack representation lemma is shared by
 the substitution and type-name proofs. -/
@@ -190,6 +237,64 @@ private theorem checkFreevarsListDeBruijnInc (tvs : Nat) (names : List MlString)
     simp only [deBruijnIncList, checkFreevarsList, Bool.and_eq_true]
     exact ⟨checkFreevarsDeBruijnInc tvs names t checked.1 amount skip,
       checkFreevarsListDeBruijnInc tvs names rest checked.2 amount skip⟩
+termination_by sizeOf ts
+end
+
+mutual
+/-- Original `check_freevars_lem`: a type argument list whose elements satisfy
+    the bound `tvs` may be substituted at depth `n1` into a type checked at
+    `n1 + LENGTH targs`, giving the bound `n1 + tvs`.  This is the source-local
+    HOL lemma. -/
+@[hol "cakeml/semantics/proofs/typeSysPropsScript.sml" "check_freevars_lem"]
+theorem checkFreevarsLem (l : Nat) (names : List MlString) (t : SemanticT) :
+    checkFreevars l names t = true →
+      ∀ (targs : List SemanticT) (n1 : Nat) (tvs : Nat),
+        l = n1 + targs.length ∧
+          targs.all (checkFreevars tvs names) = true →
+        checkFreevars (n1 + tvs) names
+          (deBruijnSubst n1 (targs.map (deBruijnInc 0 n1)) t) = true := by
+  intro checked targs n1 tvs ⟨lengths, all⟩
+  cases t with
+  | var tv => simpa [checkFreevars, deBruijnSubst] using checked
+  | varDb n =>
+    simp only [checkFreevars, decide_eq_true_eq] at checked
+    by_cases inside : n1 ≤ n
+    · have within : n - n1 < targs.length := by omega
+      have branch : n1 ≤ n ∧ n < (targs.map (deBruijnInc 0 n1)).length + n1 := by
+        rw [List.length_map]
+        omega
+      have targChecked : checkFreevars tvs names targs[n - n1] = true :=
+        (List.all_eq_true.mp all) _ (List.getElem_mem within)
+      simp only [deBruijnSubst, dif_pos branch, List.getElem_map]
+      exact checkFreevarsDeBruijnInc tvs names targs[n - n1] targChecked n1 0
+    · have outside : ¬ (n1 ≤ n ∧ n < (targs.map (deBruijnInc 0 n1)).length + n1) := by
+        rw [List.length_map]
+        omega
+      simp only [deBruijnSubst, dif_neg outside, if_neg inside, checkFreevars,
+        decide_eq_true_eq]
+      omega
+  | app ts id =>
+    simp only [checkFreevars] at checked
+    simp only [deBruijnSubst, checkFreevars]
+    exact checkFreevarsLemList l names ts checked targs n1 tvs ⟨lengths, all⟩
+termination_by sizeOf t
+
+/-- List recursion for the source-local substitution lemma, not a separate HOL
+    declaration. -/
+private theorem checkFreevarsLemList (l : Nat) (names : List MlString)
+    (ts : List SemanticT) (checked : checkFreevarsList l names ts = true) :
+    ∀ (targs : List SemanticT) (n1 : Nat) (tvs : Nat),
+      l = n1 + targs.length ∧
+        targs.all (checkFreevars tvs names) = true →
+      checkFreevarsList (n1 + tvs) names
+        (deBruijnSubstList n1 (targs.map (deBruijnInc 0 n1)) ts) = true := by
+  intro targs n1 tvs ⟨lengths, all⟩
+  cases ts with
+  | nil => simp [checkFreevarsList, deBruijnSubstList]
+  | cons t rest =>
+    simp only [checkFreevarsList, deBruijnSubstList, Bool.and_eq_true] at checked ⊢
+    exact ⟨checkFreevarsLem l names t checked.1 targs n1 tvs ⟨lengths, all⟩,
+      checkFreevarsLemList l names rest checked.2 targs n1 tvs ⟨lengths, all⟩⟩
 termination_by sizeOf ts
 end
 
@@ -524,5 +629,54 @@ theorem deBruijnSubst_id :
         intro i bound
         rw [List.getElem_map, List.getElem_range]) t (by simpa [len] using checked.1)
       simp only [List.map_cons, head, ih checked.2]
+
+/-- Original `type_e_subst_lem3`: de Bruijn substitution at a matching offset
+keeps a free-variable check valid when the replacement types satisfy it. -/
+@[hol "cakeml/semantics/proofs/typeSysPropsScript.sml" "type_e_subst_lem3"]
+theorem typeESubstLem3 (tvs : Nat) (tvs2 : List MlString) (t : SemanticT) :
+    checkFreevars tvs tvs2 t = true →
+      ∀ (tvs' : Nat) (targs : List SemanticT) (n : Nat),
+        tvs = n + targs.length ∧ targs.all (checkFreevars tvs' tvs2) = true →
+          checkFreevars (n + tvs') tvs2
+            (deBruijnSubst n (targs.map (deBruijnInc 0 n)) t) = true := by
+  refine checkFreevars.induct
+    (motive1 := fun t => checkFreevars tvs tvs2 t = true →
+      ∀ (tvs' : Nat) (targs : List SemanticT) (n : Nat),
+        (tvs = n + targs.length ∧ targs.all (checkFreevars tvs' tvs2) = true) →
+          checkFreevars (n + tvs') tvs2
+            (deBruijnSubst n (targs.map (deBruijnInc 0 n)) t) = true)
+    (motive2 := fun ts => checkFreevarsList tvs tvs2 ts = true →
+      ∀ (tvs' : Nat) (targs : List SemanticT) (n : Nat),
+        (tvs = n + targs.length ∧ targs.all (checkFreevars tvs' tvs2) = true) →
+          checkFreevarsList (n + tvs') tvs2
+            (deBruijnSubstList n (targs.map (deBruijnInc 0 n)) ts) = true)
+    ?_ ?_ ?_ ?_ ?_ t
+  · intro tv hck tvs' targs n _hcond
+    simpa [checkFreevars, deBruijnSubst] using hck
+  · intro k hck tvs' targs n hcond
+    obtain ⟨hlen, hall⟩ := hcond
+    simp only [checkFreevars, decide_eq_true_eq] at hck
+    simp only [deBruijnSubst, List.length_map]
+    by_cases hnk : n ≤ k
+    · have hklt : k < targs.length + n := by omega
+      rw [dif_pos (show n ≤ k ∧ k < targs.length + n from ⟨hnk, hklt⟩)]
+      simp only [List.getElem_map]
+      have hidx : k - n < targs.length := by omega
+      exact checkFreevarsDeBruijnInc tvs' tvs2 (targs[k - n])
+        ((List.all_eq_true.mp hall) _ (List.getElem_mem hidx)) n 0
+    · have hk : k < n := by omega
+      rw [dif_neg (by omega : ¬ (n ≤ k ∧ k < targs.length + n))]
+      rw [if_neg hnk]
+      simp only [checkFreevars, decide_eq_true_eq]
+      omega
+  · intro ts id ih hck tvs' targs n hcond
+    simp only [deBruijnSubst]
+    simp only [checkFreevars] at hck ⊢
+    exact ih hck tvs' targs n hcond
+  · intro _hck tvs' targs n _hcond
+    simp only [deBruijnSubstList, checkFreevarsList]
+  · intro u us ih1 ih2 hck tvs' targs n hcond
+    simp only [checkFreevarsList, deBruijnSubstList, Bool.and_eq_true] at hck ⊢
+    exact ⟨ih1 hck.1 tvs' targs n hcond, ih2 hck.2 tvs' targs n hcond⟩
 
 end Flapjack.TypeSysProps

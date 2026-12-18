@@ -340,14 +340,50 @@ HOL declaration. Classify each identifier in the reviewer note as
 `equality/map-key-only` or `byte-observable`; the latter must also appear in
 `(names_as_string_boundary := [...])`. For each byte-observable declaration,
 provide a same-module `holMlStringWitness_<LeanDeclaration>` whose conclusion
-is `NameRanged` on that declaration's output. Input premises such as
+is `NameRanged` on that declaration's output, or `DisplayExprRanged` when the
+output is a display tree (`Flapjack/Display.lean`): the tree predicate requires
+every payload string in the tree to satisfy `NameRanged`, which is the
+byte-range obligation for the whole result. Input premises such as
 `NameRanged name` are allowed; source review must verify that the executed path
-supplies them. The reference checker verifies the witness name/result shape and
+supplies them. A declaration whose HOL statement has an `mlstring` payload but
+no named identifier binder (for example a numeral printed by `toString`, or a
+literal display name) is written with the empty list
+`(names_as_string := [])` (and `(names_as_string_boundary := [])` when the
+boundary list is written): that records the `mlstring`-to-`String` payload
+rendering without inventing an identifier. The empty form still requires the
+same-module checked witness `holMlStringWitness_<LeanDeclaration>` with a
+`NameRanged` or `DisplayExprRanged` result, the reviewer note must contain the
+words `no named binder` and explain why every payload is byte-rangeable, and
+the theorem map must record the empty lists rather than omit the fields. The
+reference checker verifies the witness name/result shape and
 manifest classification, while Lake checks the proof. Neither check establishes
 HOL correspondence or premise discharge; record those in source review. The
 theorem map records both qualifier lists, and `check_hol_ref_export.py` compares
 them with the elaborated attribute. Do not add this
 qualifier to production declarations until checker tests and source review pass.
+
+**Qualify the CakeDisplayWord rendering of HOL words.** Use
+`(cake_display_word := [α, ...])` when a display declaration renders HOL's
+`'a word` carrier through the reviewed `CakeDisplayWord` class
+(`Flapjack/Display.lean`), the executable production rendering whose reviewed
+instance is `BitVec width` with `CakeDisplayWord.toNat = BitVec.toNat`. Each
+listed name must be a type binder carrying exactly one `[CakeDisplayWord _]`
+instance in the tagged declaration's signature, and the module must contain a
+same-module checked witness `holCakeDisplayWordWitness_<declaration>` stating an
+unconditional equality between `CakeDisplayWord.toNat` and `BitVec.toNat`
+applied to the same term, with the canonical `[NeZero width]` discharge of the
+positive-width instance. The qualifier may combine only with
+`names_as_string` (the display output is a `String`-backed tree): then the
+manifest keeps status `reviewed_names_as_string`; alone it uses
+`reviewed_cake_display_word`. The manifest records the ordered binder list, the
+reviewer note names the source and every binder, and
+`check_hol_ref_export.py` compares the field with the elaborated attribute in
+both directions. The checker and the witness establish syntax and kernel
+validity only; source review must compare the complete typed HOL declaration,
+including which `w2n` occurrences are rendered by the class, and the qualifier
+authorizes no other change to hypotheses, results or word models. Do not add
+this qualifier to production declarations until checker tests and source review
+pass.
 
 **Qualify canonical finite-map carriers.** Use
 `(fmap_as_finite_support := [field, ...])` when a HOL `|->` finite-map field is
@@ -407,7 +443,14 @@ abbreviation. Keep the same-module `holFmapAsFiniteSupportWitness` and record
 the two positions and the source comparison in the manifest; use status
 `reviewed_fmap_as_finite_support_function` (or its combined
 `_words_as_type_indexed_bitvec` status). This qualifier is mutually exclusive
-with the other finite-map qualifiers. Its syntactic checker and Lean witness
+with the other finite-map qualifiers, except that a declaration may add
+`(set_as_list_canonical)` when its own source also enumerates `SET_TO_LIST`.
+A `Prop`-valued predicate whose only argument is the reviewed `WordSemGcFun`
+alias inherits the alias's slots with `[argument_4, result_3]` together with
+`(words_as_type_indexed_bitvec)`; the approved references are
+`wordPropsScript.sml gc_fun_ok_def`, `word_simpProofScript.sml
+gc_fun_const_ok_def` and `word_elimProofScript.sml gc_no_new_locs_def`. Its
+syntactic checker and Lean witness
 do not prove HOL-to-Lean equivalence; review the entire function domain,
 codomain, and surrounding word/set carriers against HOL before tagging.
 
@@ -538,6 +581,61 @@ do not prove HOL-to-Lean correspondence or permit other statement differences.
 Record the named parameters in the reviewed manifest, with the matching
 `reviewed_fmap_as_finite_support_parameters` status (or its supported combined
 status).
+
+**Qualify a map parameter and a finite-map product component.** Use
+`(fmap_as_finite_support_parameter_product_result := (map_parameter := binder)
+(result_component := component_N))` when a declaration consumes one explicitly
+named HOL `|->` input and returns a bare product (not a named structure) whose
+`N`-th top-level component is a finite map. The binder must be an explicit
+`HolFiniteMapExact` parameter and the result type must split on top-level `×`
+into exactly `N` components with the `N`-th one at that carrier. The same-module
+`holFmapAsFiniteSupportParamWitness_<declaration>_<binder>` codec roundtrip and
+`holFmapAsFiniteSupportResultWitness_<declaration>` lookup-level witness are both
+mandatory, and the qualifier cannot combine with any other representation
+qualifier. Source review must compare the complete typed HOL declaration and
+both carriers; the syntactic and kernel checks do not establish HOL
+correspondence. Use manifest status
+`reviewed_fmap_as_finite_support_parameter_product_result` after that
+comparison.
+
+**Qualify a constant empty finite-map carrier.** Use
+`(fmap_as_finite_support_empty)` when a tagged declaration states its map as
+HOL's constant `FEMPTY` (a bare constant empty `|->` map), which Lean renders
+with the reviewed constant `HolFiniteMapExact.empty`. The qualifier covers only
+that constant occurrence: the tagged declaration's own signature must mention
+`HolFiniteMapExact.empty`, and no `HolFiniteMapExact` binder may appear (a named
+input map needs `fmap_as_finite_support_parameters`, and a map-valued result
+needs `fmap_as_finite_support_result`). It cannot combine with any other
+representation qualifier except `total_function_inhabitants`, whose instances
+may still render HOL's total functions inside the same statement. The module
+must contain a checked `holFmapAsFiniteSupportEmptyWitness_<declaration>` whose
+statement is an unconditional equality applying `.lookup` to
+`HolFiniteMapExact.empty` on one side and relating it to the raw constant-`none`
+map on the other, without mentioning the tagged declaration. The reference
+checker verifies carrier and witness shape and Lake checks the proof; neither
+establishes HOL correspondence. The qualifier is a representation statement
+only: it authorizes no changed quantifiers, hypotheses, conclusions, side
+conditions, or word-model differences, and the manifest uses status
+`reviewed_fmap_as_finite_support_empty` after source comparison.
+
+**Qualify map parameters and existential map results together.** Use both
+`(fmap_as_finite_support_parameters := [binder, ...])` and
+`(fmap_as_finite_support_existentials := [binder, ...])` when a declaration
+consumes a canonical finite-map parameter and asserts a canonical finite map
+through an existential binder (for example HOL `INJ_has_fmap_linv`, which takes
+`f : α |-> β` and concludes `∃ g : β |-> α. fmap_linv f g`). Both lists are
+nonempty and their binders are distinct; the parameter witnesses
+(`holFmapAsFiniteSupportParamWitness_<declaration>_<binder>`) and existential
+witnesses (`holFmapAsFiniteSupportExistentialWitness_<declaration>_<binder>`)
+remain required, and the qualifiers cannot combine with any other finite-map
+qualifier. Use manifest status
+`reviewed_fmap_as_finite_support_parameters_existentials` with both
+`fmap_as_finite_support_parameters` and `fmap_as_finite_support_existentials`
+fields and a source-comparison note naming every parameter and every
+existential binder. The combination with `words_as_type_indexed_bitvec` is not
+supported yet; add its checker rules before tagging such a declaration. The
+syntactic checks and Lean witnesses do not establish HOL correspondence, so
+review the complete HOL statement and both map binders independently.
 
 **Qualify the closure simulation's predicate map domain.** The narrow
 `(fmap_as_finite_support_parameter_predicate_domain := [code1, rel])`
@@ -695,6 +793,33 @@ and unrecognized declaration names rather than inferring their shape. For a
 theorem, it ignores owner evidence after the first let/have expression. A
 state-valued conversion cannot use this qualifier.
 
+**Qualify a state-valued field copy between two carriers.** Use
+`(fmap_as_finite_support_cross_carrier := (src := C1) (dst := C2)
+(fields := [f, ...]))` for a HOL definition that copies the named `|->` fields
+between two reviewed carriers that both declare them, such as the state-valued
+`ext_def`/`bst_def` conversions, where `fmap_as_finite_support` has no unique
+owner and `fmap_as_finite_support_relation` is restricted to `Prop`-valued
+relations. The two carriers must be distinct, resolve to one structure each in
+the module or its imports, and both declare every listed field with the
+canonical `HolFiniteMapExact` translation; the tagged declaration must name both
+carriers as whole identifiers. The module must contain a checked witness
+`holFmapAsFiniteSupportCrossCarrierWitness_<declaration>` naming both carriers
+and stating their field correspondence (for example, that dropping the copied
+fields from the converted value returns the original). A carrier whose leaf name
+is declared by more than one structure — HOL's `bvl_to_bvi_def` converts
+`bvlSem$state` into `state`, both named `state` — is written with Lean's
+identifier escape, `(src := «BvlSem.State»)`, and must then appear as that
+qualified name in the tagged declaration. The qualifier is restricted to
+`ext_def`, `bst_def`, `bvl_to_bvi_def` and `bvi_to_bvl_def`; widen it only after
+adding checker and source-review rules for the new carriers. It records only
+that translation and authorises no change to quantifiers, hypotheses,
+conclusions, `BEq` conditions or word models; it may combine only with
+`words_as_type_indexed_bitvec`, giving manifest status
+`reviewed_fmap_as_finite_support_cross_carrier` or its
+`_words_as_type_indexed_bitvec` form, and can never be `reviewed_exact`.
+`check_hol_ref_export.py` compares the manifest field with the elaborated
+attribute in both directions.
+
 **Qualify existential finite maps.** Use
 `(fmap_as_finite_support_existentials := [binder, ...])` for explicit HOL
 existential finite-map binders represented by `HolFiniteMapExact`. Each binder
@@ -822,6 +947,40 @@ verifying the `BitVec`/`NeZero`/`Type` obligations; it remains syntactic and
 does not prove HOL-to-Lean correspondence, so source review must compare the
 declaration itself.
 
+**Combine the mlstring and word renderings.** Use the empty-list
+`(names_as_string := [])` (with `(names_as_string_boundary := [])`) together
+with `(words_as_type_indexed_bitvec)` when a declaration's only carrier
+differences are HOL's anonymous `mlstring` literals rendered as Lean `String`
+and HOL's type-indexed `'a word` rendered as `BitVec width`. The declaration
+must carry `[NeZero width]`, name a word carrier as the words qualifier
+requires, and keep the same-module `holMlStringWitness_<declaration>` proving a
+`NameRanged` or `DisplayExprRanged` result; the reviewer note must say "no
+named binder" because no named binder carries the `mlstring` payload. The
+combined status is
+`reviewed_names_as_string_words_as_type_indexed_bitvec`; the checker rejects
+either qualifier alone under that status and rejects `reviewed_names_as_string`
+when the words qualifier is also present. It authorizes no other carrier,
+hypothesis, or conclusion difference, and source review must compare the
+complete HOL clause list. `check_hol_theorem_map.py`, the reference checker and
+the export audit each enforce one part of this shape; none proves
+cross-language correspondence.
+
+**Qualify the string-tree rendering.** Use `(str_tree_as_strings)` on a
+declaration whose own source composes HOL's `map_to_append`,
+`str_tree_to_strs` and `display_to_str_tree` over a per-stage display function
+(the `*_to_strs_def` family). The qualifier records that HOL's `mlstring`
+separator and string-tree payloads are rendered with Lean `String` through the
+reviewed `mapAppendDisplayStrings`/`displayStrTreeToStrings`/`displayToStrTree`
+layer, and that every fragment fed to the tree renderer is byte-rangeable. The
+module must contain a checked `holStrTreeWitness_<declaration>` whose conclusion
+is `DisplayStrTreeRanged` (or `DisplayPrettyRanged`), either directly or under
+a universal quantifier prefix. The qualifier is mutually exclusive with every
+other representation qualifier, requires manifest status
+`reviewed_str_tree_as_strings` with a source-review note naming the qualifier,
+and authorizes no other carrier, hypothesis, or conclusion difference. Source
+review must compare the complete HOL clause list; the witness and the checkers
+do not establish HOL correspondence.
+
 **Qualify a word-free HOL dimension used numerically.** Use
 `(word_dimension_as_width := width)` only when the HOL declaration takes a
 type dimension `(:'a)` but has no word-valued carrier, and uses that dimension
@@ -894,12 +1053,48 @@ applies; otherwise the status the other qualifiers require is kept and the
 manifest records `"reals_as_rational_cuts": true`. The manifest note must
 name the qualifier and SOUNDNESS item 8, and it can never be `reviewed_exact`.
 
+**Qualify canonical finite-set enumerations.** Use
+`(set_as_list_canonical)` on a tagged declaration whose own source (signature
+or body, comments excluded) names HOL's `SET_TO_LIST` (`HOL/src/list/src/
+listScript.sml:2757`). HOL builds that list by repeatedly taking `CHOICE` of the
+non-empty remainder, so the order of the result is unspecified; the Lean
+counterpart uses the reviewed canonical `setToList`
+(`Flapjack/Misc/SetToList.lean`), the `Finset.toList` order of
+`s.Finite.toFinset`, and the empty list for an infinite set (HOL's definition
+diverges there). The qualifier records that order-independence is claimed only
+up to the observed domain: every observed use consumes the enumeration through
+order-insensitive sparse-tree insertion, and the sets involved are finite, so
+no downstream statement depends on the enumeration order. It authorizes no
+other statement, hypothesis, carrier, evaluator or word-model difference. It
+may combine with `words_as_type_indexed_bitvec` (the usual word carrier in
+those declarations), and with `fmap_as_finite_support`,
+`fmap_as_finite_support_parameters`, `fmap_as_finite_support_relation` or
+`fmap_as_finite_support_function` when the declaration's own signature names
+the `HolFiniteMapExact` carrier, field, relation or function alias the
+enumeration reads (for example a `word_elimProof` location collector over a
+`|->` store, over a state carrier with finite-map fields, or a gc predicate
+over the reviewed `WordSemGcFun` alias); those combinations keep the
+finite-map qualifier's witness and field checks. It may not combine with any
+array, string-name, nested-relation or real-rendering qualifier. Source review
+must compare the complete typed HOL declaration and confirm both the
+finiteness of the enumerated set and that the consuming operation is
+order-insensitive. The status is
+`reviewed_set_as_list_canonical` when no other qualifier applies; otherwise the
+status the other qualifiers require is kept and the manifest records
+`"set_as_list_canonical": true`. `check_hol_ref_export.py` compares that field
+in both directions with the elaborated `@[hol]` attribute; the attribute and
+export checks validate the shape only and do not establish HOL correspondence.
+
 **Qualify total-function inhabitant instances.** HOL's total functions `EL`,
 `HD`, `THE`, `LAST`, `ALOOKUP`, `LINV` and `ARB` return an unspecified value on
 bad input, so their HOL statements need no inhabitancy premise. The Lean
 renderings (`holEl`, `holHd`, `holLast`, `holThe`, `holLinv`, `holArb`,
 `holHdNil`, `holFapply`, `holFapplyOutside`) instead take a `[Nonempty _]` or
-`[Inhabited _]` instance on the element type. Record that rendering with
+`[Inhabited _]` instance on the element type. `holFrange` (`FRANGE_DEF`) and
+`fevery` (`FEVERY_DEF`) are reviewed renderings whose own bodies apply
+`holFapply`, so a declaration that names only one of them inherits the same
+instance and may list its type binder (as `IN_FRANGE_FLOOKUP` and
+`fevery_funion` do). Record that rendering with
 `(total_function_inhabitants := [α, β, ...])`, naming the declaration's type
 binders whose single instance exists only for it:
 
@@ -937,6 +1132,36 @@ in their signatures; their exception is restricted to those declarations and
 the exporter checks their complete independently written types and producer
 metadata. Proof-body mentions do not justify this qualifier. These checks do
 not replace comparison with typed HOL.
+
+**Record a reviewed transitive total-function rendering.** When a declaration's
+own source names only a *tagged producer* that itself carries
+`total_function_inhabitants`, and no reviewed rendering appears directly in its
+signature, record the producer in the manifest field
+`"inherited_from": "<producer Lean name>"` on the dependent row instead of
+extending the hard-wired `joinEnv` list. The named producer must resolve to
+another row in the same manifest that carries a non-empty
+`total_function_inhabitants` list, and its identifier must occur in the
+dependent declaration's own signature (a proof-body mention does not count).
+The reviewer note must name `inherited_from` and the inherited rendering.
+`check-hol-refs.py` feeds the named producer into the same
+`total_function_inhabitants` validation used for the hard-wired sites, and
+`check_hol_theorem_map.py` rejects an unknown producer and an `inherited_from`
+field on a declaration without the qualifier. The field records only that the
+instance renders HOL's unspecified value through that producer; it authorises
+no other instance, hypothesis, or statement change, and the elaborated
+exporter's checks are unchanged. The hard-wired `joinEnv`/`joinEnvLocals`
+restriction remains binding for those declarations.
+
+**Record the balanced-map delete family's transitive rendering.**
+`deleteFindMax` and `deleteFindMin` carry `total_function_inhabitants := [κ,
+ν]` directly: HOL's `ARB` pair on `Tip` is the reviewed `holArb (κ × ν)`.
+`glue`, balanced-map `delete` and mlmap's `delete` name no reviewed rendering in
+their own signatures; each records `inherited_from` — `glue` from
+`deleteFindMax`, balanced-map `delete` from `glue`, mlmap `delete` from the
+balanced-map `delete` — and the producer identifier occurs in the dependent
+definition's own body, which is the definition case of the rule above. The
+manifest notes name each producer and the inherited rendering; the source
+checker, theorem-map checker and elaborated exporter are unchanged.
 
 **Qualify unused HOL existential types.** The narrow
 `hol_existential_inhabitants := [T2._t2, W1._w1, W2._w2]` qualifier applies
@@ -997,6 +1222,28 @@ qualifier. The source checker pins each complete theorem telescope, the elaborat
 audit checks that β occurs only in its instance and unused witness,
 and the manifest records the exact qualifier. These checks do not prove HOL
 correspondence: independently compare each complete typed source statement.
+
+**Qualify the rendering of HOL's choice operator.** HOL's `@` is total because
+every HOL type is inhabited, whereas Lean's `Classical.epsilon` carries an
+implicit `[Nonempty α]`. Use `(hol_choice_inhabitants := [α, ...])` when a
+declaration's only added hypothesis is such an instance, feeding
+`Classical.epsilon` as the rendering of `@`. Every listed name must be a type
+binder with exactly one `Nonempty`/`Inhabited` instance, every such instance in
+the signature must be listed, and the declaration's own source must use
+`Classical.epsilon` or name a reviewed producer that does: the theorem
+`holCompFfiSimps` inherits the instance through the tagged `holCompFfi`. The
+qualifier is restricted to declarations in the PanItree modules
+(`CompFfi.lean`, `Ltree.lean`, `Trace.lean`, `Equiv.lean`) whose own signature
+names a reviewed choice rendering (`Classical.epsilon` or `holCompFfi`); it may
+combine only with `words_as_type_indexed_bitvec`, and then the manifest status is
+`reviewed_hol_choice_inhabitants_words_as_type_indexed_bitvec`; the checker
+rejects every other module, name, or companion.
+Widen it only after adding checker and source-review rules for the new carrier.
+It records only that rendering and authorises no other instance, hypothesis,
+conclusion, or statement change; source review must confirm the instance is used
+only through that rendering. Use manifest status `reviewed_hol_choice_inhabitants`;
+it can never be `reviewed_exact`. `check_hol_ref_export.py` compares the
+manifest field with the elaborated attribute in both directions.
 
 **Port the executable path, too.** As HOL definitions are ported, make the
 compiler that `flapjack-compile` actually runs call the reviewed `@[hol]`

@@ -1,0 +1,1 @@
+read_bytearray_IMP_bytes_in_memory_typed=∀(p :α word) (n :num) (m :α word -> word8 option) (ba :word8 list) (m' :α word -> word8) (md :α word -> bool). n = LENGTH ba ∧ (∀(k :α word). k ∈ all_words p n ⇒ k ∈ md ∧ m k = SOME (m' k)) ∧ read_bytearray p n m = SOME ba ⇒ bytes_in_memory p ba m' md

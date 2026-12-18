@@ -72,4 +72,30 @@ noncomputable def toData (c : Config) (p : List AstHOL.Dec) :
   let (c, p, names) := toBvi c p
   (c, BviToData.compileProg p, names)
 
+/-- HOL `to_bvi_perf_calls` (`backendProofScript.sml:1531-1539`): the BVI stage
+    never changes the stack configuration's performance-call flag, because it
+    only rewrites `clos_conf.start` and the `bvl_conf` bookkeeping fields. -/
+@[hol "cakeml/compiler/backend/proofs/backendProofScript.sml" "to_bvi_perf_calls"]
+theorem toBvi_perfCalls (c c' : Config)
+    (prog : List AstHOL.Dec) (p : List (Nat × Nat × Bvi.Exp)) (n : Spt MlString)
+    (h : toBvi c prog = (c', p, n)) :
+    c.stackConf.perfCalls = c'.stackConf.perfCalls := by
+  have hc : c' = (toBvi c prog).1 := by
+    rw [h]
+  rw [hc]
+  simp [toBvi, toBvl, toClos, toFlat]
+
+/-- HOL `to_data_perf_calls` (`backendProofScript.sml:1541-1550`): the data
+    stage inherits the BVI stage's stack configuration unchanged. -/
+@[hol "cakeml/compiler/backend/proofs/backendProofScript.sml" "to_data_perf_calls"]
+theorem toData_perfCalls (c c' : Config)
+    (prog : List AstHOL.Dec) (p : List (Nat × Nat × DataLang.Prog)) (n : Spt MlString)
+    (h : toData c prog = (c', p, n)) :
+    c.stackConf.perfCalls = c'.stackConf.perfCalls := by
+  have hc : c' = (toData c prog).1 := by
+    rw [h]
+  rw [hc]
+  rw [show (toData c prog).1 = (toBvi c prog).1 from by simp [toData]]
+  simp [toBvi, toBvl, toClos, toFlat]
+
 end Flapjack.Compiler.Backend.Backend

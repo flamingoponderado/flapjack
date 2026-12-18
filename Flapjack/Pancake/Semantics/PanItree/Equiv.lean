@@ -3,6 +3,8 @@ module
 public import Flapjack.Pancake.Semantics.PanItree.Trace
 public import Flapjack.Pancake.Semantics.PanItree.Handlers
 public import Flapjack.Pancake.Semantics.PanProps.EvalInvariant
+public import Flapjack.Pancake.Semantics.PanProps.EvaluateAddClockIoEventsMono
+public import Flapjack.Misc.LprefixLub
 public import Flapjack.Basis.Pure.MlString
 
 @[expose] public section
@@ -62,6 +64,73 @@ theorem holLfiniteLappendEqNil {α : Type} {ll : HolLList α} (hfin : LFinite ll
     rw [h]
     exact lappendHOL_nil_2nd ll
 
+namespace PanItreeEquivSupport
+
+/-- Canonical finite-support roundtrip for the four state map fields, used by the
+    `fmap_as_finite_support` qualifier of the `evaluate`-based declaration below. -/
+theorem holFmapAsFiniteSupportWitness {width : Nat} {σ : Type} [NeZero width] :
+    (∀ (state : PanSemStateExact width σ) (h : state.FiniteSupport),
+        (PanSemStateFiniteExact.ofExact state h).toExact = state) ∧
+    (∀ state : PanSemStateFiniteExact width σ,
+        PanSemStateFiniteExact.ofExact state.toExact state.toExact_finiteSupport = state) :=
+  PanSemStateFiniteExact.holFmapAsFiniteSupportWitness
+
+end PanItreeEquivSupport
+
+/-- HOL `not_less_opt_lemma` (`pan_itreeEquivProofScript.sml:1171-1210`, marked
+    there as a candidate move to `panProps`): if the length of the observed trace
+    of every clocked run is bounded by `n`, then it is eventually constant.  The
+    proof is the HOL one: the length function is monotone (clock-increase prefix
+    monotonicity), and a monotone sequence bounded by `n` cannot strictly
+    increase `n + 1` times. -/
+@[hol "cakeml/pancake/proofs/pan_itreeEquivProofScript.sml" "not_less_opt_lemma" 1171
+  (fmap_as_finite_support := [locals, globals, code, eshapes])
+  (words_as_type_indexed_bitvec)]
+theorem notLessOptLemma {width : Nat} {σ : Type} [NeZero width]
+    (n : Nat) (prog : ProgHOL width) (s : PanSemStateFiniteExact width σ)
+    (h : ∀ k, ¬ lessOpt n
+        (some ((PanSemStateFiniteExact.evaluateHOLFiniteState { s with clock := k }
+          prog).2.ffi.ioEvents.length))) :
+    ∃ k', ∀ k, k' ≤ k →
+      (PanSemStateFiniteExact.evaluateHOLFiniteState { s with clock := k }
+        prog).2.ffi.ioEvents.length =
+        (PanSemStateFiniteExact.evaluateHOLFiniteState { s with clock := k' }
+          prog).2.ffi.ioEvents.length := by
+  let f : Nat → Nat := fun x =>
+    (PanSemStateFiniteExact.evaluateHOLFiniteState { s with clock := x }
+      prog).2.ffi.ioEvents.length
+  have hbound : ∀ k, f k ≤ n := by
+    intro k
+    have hk := h k
+    simp only [f, lessOpt] at hk ⊢
+    omega
+  have hmono : ∀ k k', k ≤ k' → f k ≤ f k' := by
+    intro k k' hkk
+    obtain ⟨extra, rfl⟩ := Nat.exists_eq_add_of_le hkk
+    have hpre := panPropsEvaluateAddClockIoEventsMono prog { s with clock := k } extra
+    have hlen := List.IsPrefix.length_le hpre
+    simpa [f] using hlen
+  have hstab : ∃ k, ∀ k' ≥ k, f k' ≤ f k := by
+    by_contra hno
+    push Not at hno
+    choose g hg using hno
+    let seq : Nat → Nat := fun i => (g^[i]) 0
+    have hseq : ∀ i, f 0 + i ≤ f (seq i) := by
+      intro i
+      induction i with
+      | zero => simp [seq]
+      | succ i ih =>
+        have hsucc : seq (i + 1) = g (seq i) := by
+          simp [seq, Function.iterate_succ_apply']
+        rw [hsucc]
+        have hstep := (hg (seq i)).2
+        omega
+    have hbig := hseq (n + 1)
+    have hle := hbound (seq (n + 1))
+    omega
+  obtain ⟨k₀, hk₀⟩ := hstab
+  exact ⟨k₀, fun k hk => le_antisymm (hk₀ k hk) (hmono k₀ k hk)⟩
+
 /-- HOL `pan_itreePropsScript.sml:512` `trace_prefix0_eq_trace_prefix`: the trace of
     the itree evaluator on a program and its starting bstate equals the trace of the
     `mrec h_prog (h_prog (p,s))` tree. (HOL's `evaluate_to_itree` restates this for
@@ -108,5 +177,77 @@ theorem holTracePrefix0EqTracePrefix {σ : Type} {width : Nat} [NeZero width]
   rw [hF]
   exact holTraceEqLemma fs (some .error, s)
     (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) p s)
+
+/-- HOL `evaluate_behaviour_def` (`pan_itreeEquivProofScript.sml:3084-3108`):
+    the functional evaluator's observable behaviour.  `Fail` when some clock
+    reaches a result that is not an observable terminal (`TimeOut`, `FinalFFI`
+    or `Return`); otherwise the terminating run's outcome together with its
+    event trace, or the least upper bound of the clock-indexed event prefixes.
+    HOL writes `some res. …` as the Hilbert choice over `res`; the image of
+    `UNIV` under the trace function is the predicate `∃k, ll = fromList …`. -/
+@[hol "cakeml/pancake/proofs/pan_itreeEquivProofScript.sml" "evaluate_behaviour_def" 3084
+  (words_as_type_indexed_bitvec)]
+noncomputable def evaluateBehaviour {width : Nat} {σ : Type} [NeZero width]
+    (program : ProgHOL width) (state : PanPropsEvalStateFiniteExact width σ) : HolBehaviour := by
+  classical
+  exact if hfail : ∃ k,
+      (match (PanPropsEvalStateFiniteExact.evaluateHOLFinitePair
+          { state with clock := k } program).1 with
+        | some .timeOut => False
+        | some (.finalFfi _) => False
+        | some (.returned _) => False
+        | _ => True) then
+    .fail
+  else
+    match (if hterm : ∃ res : HolBehaviour, ∃ k t r outcome,
+        PanPropsEvalStateFiniteExact.evaluateHOLFinitePair { state with clock := k } program =
+          (r, t) ∧
+        (match r with
+          | some (.finalFfi e) => outcome = .ffiOutcome e
+          | some (.returned _) => outcome = .success
+          | _ => False) ∧
+        res = .terminate outcome t.ffi.ioEvents then
+        some (Classical.choose hterm) else none) with
+    | some res => res
+    | none =>
+        .diverge (HolLList.buildLprefixLub (fun ll => ∃ k,
+          ll = HolLList.fromList
+            (PanPropsEvalStateFiniteExact.evaluateHOLFinitePair
+              { state with clock := k } program).2.ffi.ioEvents))
+
+/-- HOL `itree_behaviour_def` (`pan_itreeEquivProofScript.sml:3110-3135`):
+    the interaction-tree semantics' observable behaviour.  The `some r.`
+    choice asks whether the `ltree` observation of the `mrec` tree is a finite
+    `Tau` run to `Ret (INR (r, s'))`; a `FinalFFI`/`Return` answer then
+    terminates with the recorded prefix and trace, anything else fails, and a
+    non-terminating observation diverges with the prefix prepended to the
+    trace.  HOL's phantom answer type `'a ptree` is fixed here to the `mrec`
+    tree's own answer type, which `ltree` never inspects. -/
+@[hol "cakeml/pancake/proofs/pan_itreeEquivProofScript.sml" "itree_behaviour_def" 3110
+  (words_as_type_indexed_bitvec)]
+noncomputable def itreeBehaviour {σ : Type} {width : Nat} [NeZero width]
+    (pre : List HolIoEvent) (fs : HolFst σ)
+    (program : ProgHOL width) (state : PanBStateFiniteExact width) : HolBehaviour := by
+  classical
+  let trace := holTracePrefix0 fs (hProgItreeEvaluate program state)
+  let tree : HolItree
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width))
+      (HolFfiName × List (BitVec 8) × List (BitVec 8))
+      ((HolFfiOutcome ⊕ List (BitVec 8)) ⊕
+        (Option (PanSemResultExact width) × PanBStateFiniteExact width)) :=
+    holLtree fs (hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8)) program state)
+  exact match (if hsome : ∃ r : Option (PanSemResultExact width), ∃ n s',
+      tree = (tau^[n]) (ret (.inr (r, s'))) then some (Classical.choose hsome) else none) with
+  | some (some (.finalFfi e)) =>
+      match trace.toList with
+      | none => .fail
+      | some io => .terminate (.ffiOutcome e) (pre ++ io)
+  | some (some (.returned _)) =>
+      match trace.toList with
+      | none => .fail
+      | some io => .terminate .success (pre ++ io)
+  | some _ => .fail
+  | none => .diverge (HolLList.lappendHOL (HolLList.fromList pre) trace)
 
 end Flapjack

@@ -17,3 +17,4 @@ naive_pattern_matches_def_typed=(∀(v :exp) (t :tra) (dflt_x :exp). naive_patte
 compile_dec_def_typed=∀(cfg :config) (exp :exp). compile_dec cfg exp = SND (SND (compile_exp cfg exp))
 op_sets_globals_EX_typed=op_sets_globals (op :op) ⇔ ∃(n :num). op = GlobalVarInit n
 MAPi_eq_MAP_typed=MAPi (λ(n :num) (x :β). (f :β -> α) x) (xs :β list) = MAP f xs
+pat1_size_typed=pat1_size (xs :flatLang$pat list) = LENGTH xs + (SUM (MAP pat_size xs) :num)

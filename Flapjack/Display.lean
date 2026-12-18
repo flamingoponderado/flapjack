@@ -1,9 +1,13 @@
 module
 
 public import Flapjack.Pancake.PanLang
+public import Flapjack.Pancake.PanLang.Prog
 public import Flapjack.Pancake.CrepLang
 public import Flapjack.Pancake.LoopLang
 public import Flapjack.NumSet
+public import Flapjack.Compiler.Backend.PresLang.Hex
+public import Flapjack.Misc.AppList
+public import Flapjack.Misc.GeneratedSize
 
 @[expose] public section
 
@@ -18,6 +22,9 @@ ported Pancake helpers below all use `NONE`.
 
 namespace Flapjack
 
+open Flapjack.Basis.Pure.MlString
+open Flapjack.Compiler.Backend.PresLang.Hex
+
 inductive DisplayTrace where
   | cons (trace : DisplayTrace) (number : Nat)
   | union (left right : DisplayTrace)
@@ -31,6 +38,62 @@ inductive DisplayExpr where
   | tuple (children : List DisplayExpr)
   | list (children : List DisplayExpr)
   deriving Repr
+
+/-- HOL `trace_size` (the generated size of `backend_common$trace`): one per
+    constructor plus the payload sizes, with `num_size` the identity. -/
+def displayTraceSize : DisplayTrace → Nat
+  | .cons tra number => 1 + (displayTraceSize tra + number)
+  | .union left right => 1 + (displayTraceSize left + displayTraceSize right)
+  | .sourceLoc sr scc er ec => 1 + (sr + scc + er + ec)
+  | .none => 1
+
+/- HOL `sExp_size`/`sExp1_size` (the generated datatype sizes of
+    `displayLang$sExp`): one per constructor plus the payload sizes, where
+    `mlstring_size` is the byte length of the payload (the rendered `String`'s
+    UTF-8 byte size) and `option_size tra_size` sizes the trace payload.
+    `displayExprListSize` is the `sExp1_size` half of the same HOL definition. -/
+mutual
+/-- HOL `sExp_size`. -/
+def displayExprSize : DisplayExpr → Nat
+  | .item tra name children =>
+      1 + (optionSizeHOL displayTraceSize tra + (name.utf8ByteSize +
+        displayExprListSize children))
+  | .string value => 1 + value.utf8ByteSize
+  | .tuple children => 1 + displayExprListSize children
+  | .list children => 1 + displayExprListSize children
+def displayExprListSize : List DisplayExpr → Nat
+  | [] => 0
+  | child :: rest => 1 + (displayExprSize child + displayExprListSize rest)
+end
+
+/-- Exact port of HOL `MEM_sExp_size`: a member of an `sExp` list is strictly
+    smaller than the list. HOL's two-line induction collapses under `fs`/`rw`;
+    the Lean proof is about 4x that length because the constructor cases are
+    explicit here, which is the documented Q27 relaxation. -/
+@[hol "cakeml/compiler/backend/displayLangScript.sml" "MEM_sExp_size"]
+theorem memSExpSize (es : List DisplayExpr) (a : DisplayExpr) (h : a ∈ es) :
+    displayExprSize a < displayExprListSize es := by
+  induction es with
+  | nil => simp at h
+  | cons b bs ih =>
+      simp only [displayExprListSize]
+      rcases List.mem_cons.mp h with rfl | hmem
+      · omega
+      · have := ih hmem
+        omega
+
+/-- Every `String` payload in a display tree is byte-rangeable.  This is the
+tree-level counterpart of `NameRanged` (`Flapjack/Pancake/PanLang/Prog.lean:25`),
+used when a HOL `sExp` -- whose `String`/`Item` payloads are `mlstring` -- is
+rendered with Lean `String`.  Untagged infrastructure: it records the
+byte-rangeability obligation for a display result, not a cross-language
+correspondence. -/
+def DisplayExprRanged : DisplayExpr → Prop
+  | .item _ name children =>
+      Flapjack.Pancake.PanLang.NameRanged name ∧ ∀ child ∈ children, DisplayExprRanged child
+  | .string value => Flapjack.Pancake.PanLang.NameRanged value
+  | .tuple children => ∀ child ∈ children, DisplayExprRanged child
+  | .list children => ∀ child ∈ children, DisplayExprRanged child
 
 /-! The small string-tree and pretty intermediate languages used by Cake's
     `display_to_str_tree`/`str_tree_to_strs` boundary. -/
@@ -54,6 +117,67 @@ def displayToStrTree : DisplayExpr → DisplayStrTree
   | .tuple children => .trees (children.map displayToStrTree)
   | .list [] => .str "()"
   | .list children => .trees ((children.map displayToStrTree).map .grabLine)
+
+/-- Every `String` payload of a string tree is byte-rangeable.  This is the
+tree-level obligation behind the `str_tree_as_strings` qualifier: it records
+that every fragment handed to the rendered `str_tree_to_strs` is byte-rangeable.
+Untagged infrastructure, not a cross-language correspondence. -/
+def DisplayStrTreeRanged : DisplayStrTree → Prop
+  | .str value => Flapjack.Pancake.PanLang.NameRanged value
+  | .trees children => ∀ child ∈ children, DisplayStrTreeRanged child
+  | .grabLine tree => DisplayStrTreeRanged tree
+
+/-- `displayToStrTree` preserves byte-rangeability. -/
+theorem displayToStrTree_ranged {e : DisplayExpr} (h : DisplayExprRanged e) :
+    DisplayStrTreeRanged (displayToStrTree e) := by
+  have aux := DisplayExpr.rec
+    (motive_1 := fun e => DisplayExprRanged e → DisplayStrTreeRanged (displayToStrTree e))
+    (motive_2 := fun es => (∀ c ∈ es, DisplayExprRanged c) →
+      ∀ c ∈ es.map displayToStrTree, DisplayStrTreeRanged c)
+    ?_ ?_ ?_ ?_ ?_ ?_ e
+  exact aux h
+  · intro trace name children ih h
+    simp only [DisplayExprRanged] at h
+    simp only [displayToStrTree, DisplayStrTreeRanged]
+    intro c hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · simp only [DisplayStrTreeRanged]
+      exact h.1
+    · exact ih h.2 c hc
+  · intro value h
+    simp only [DisplayExprRanged] at h
+    simp only [displayToStrTree, DisplayStrTreeRanged]
+    exact h
+  · intro children ih h
+    cases children with
+    | nil =>
+        simp only [displayToStrTree, DisplayStrTreeRanged]
+        decide
+    | cons c cs =>
+        simp only [DisplayExprRanged] at h
+        simp only [displayToStrTree, DisplayStrTreeRanged]
+        exact ih h
+  · intro children ih h
+    cases children with
+    | nil =>
+        simp only [displayToStrTree, DisplayStrTreeRanged]
+        decide
+    | cons c cs =>
+        simp only [DisplayExprRanged] at h
+        simp only [displayToStrTree, DisplayStrTreeRanged]
+        intro x hx
+        rw [List.mem_map] at hx
+        obtain ⟨t, ht, rfl⟩ := hx
+        simp only [DisplayStrTreeRanged]
+        exact ih h t ht
+  · intro h c hc
+    simp at hc
+  · intro head tail ih_head ih_tail h
+    simp only [List.map_cons]
+    intro c hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact ih_head (h head (by simp))
+    · exact ih_tail (fun x hx => h x (by simp [hx])) c hc
 
 def displayNewlines : List DisplayPretty → DisplayPretty
   | [] => .string ""
@@ -143,6 +267,14 @@ def mapAppendDisplayStrings (render : α → List String) : List α → List Str
   | [] => []
   | value :: values => render value ++ mapAppendDisplayStrings render values
 
+/-- HOL `map_to_append_def` (`presLangScript.sml:1476`): build the `app_list`
+    concatenation tree over the rendered elements, `Nil` for the empty list and
+    `Append (List (f x)) (map_to_append f xs)` for a cons. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "map_to_append_def" 1476]
+def mapToAppend {α β : Type} (render : α → List β) : List α → AppList β
+  | [] => .nil
+  | value :: values => .append (.list (render value)) (mapToAppend render values)
+
 def emptyDisplayItem (name : String) : DisplayExpr :=
   .string name
 
@@ -174,20 +306,67 @@ instance : CakeDisplayWord Nat where
 instance (width : Nat) : CakeDisplayWord (BitVec width) where
   toNat := BitVec.toNat
 
-def cakeHexUpper : Char → Char
-  | 'a' => 'A'
-  | 'b' => 'B'
-  | 'c' => 'C'
-  | 'd' => 'D'
-  | 'e' => 'E'
-  | 'f' => 'F'
-  | digit => digit
+/-- The hexadecimal `mlstring` rendering decoded to `String` is byte-rangeable:
+    every payload byte is a `BitVec 8` and `Char.ofNat` preserves its code. -/
+theorem nameRanged_toStringOfBytes_numToHexMlstring (n : Nat) :
+    Flapjack.Pancake.PanLang.NameRanged (toStringOfBytes (numToHexMlstring n)) := by
+  unfold Flapjack.Pancake.PanLang.NameRanged toStringOfBytes numToHexMlstring
+  simp only [String.toList_ofList, MlString.explode_implode, List.mem_map]
+  rintro c ⟨b, -, rfl⟩
+  rw [ofNat_toNat_char]
+  have := b.isLt
+  omega
 
-def natToCakeHex (value : Nat) : String :=
-  "0x" ++ String.ofList ((Nat.toDigits 16 value).map cakeHexUpper)
-
+/-- Original `word_to_display_def` (`presLangScript.sml:77`): the word's
+    natural number rendered as the `0x`-prefixed hexadecimal `mlstring`,
+    decoded to the display tree's `String` payload.  HOL `w2n` is the reviewed
+    `CakeDisplayWord` projection of HOL `'a word`, and the `mlstring` payload has
+    no named binder (`names_as_string` empty form) and
+    `holMlStringWitness_wordToDisplay` proves the tree byte-rangeable. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "word_to_display_def" 77
+  (names_as_string := []) (cake_display_word := [α])]
 def wordToDisplay [CakeDisplayWord α] (value : α) : DisplayExpr :=
-  emptyDisplayItem (natToCakeHex (CakeDisplayWord.toNat value))
+  emptyDisplayItem
+    (toStringOfBytes (numToHexMlstring (CakeDisplayWord.toNat value)))
+
+/-- Byte-range witness for `wordToDisplay`: the hexadecimal `mlstring` payload
+    decodes to byte-rangeable ASCII digits. -/
+theorem holMlStringWitness_wordToDisplay {α : Type u_1} [CakeDisplayWord α]
+    (value : α) : DisplayExprRanged (wordToDisplay value) := by
+  simp only [wordToDisplay, emptyDisplayItem, DisplayExprRanged]
+  exact nameRanged_toStringOfBytes_numToHexMlstring _
+
+/-- The reviewed `CakeDisplayWord` instance used by `wordToDisplay` is the
+    canonical `BitVec` projection at a positive width. -/
+theorem holCakeDisplayWordWitness_wordToDisplay {width : Nat} [NeZero width]
+    (v : BitVec width) : CakeDisplayWord.toNat v = BitVec.toNat v := rfl
+
+/-- Original `item_with_word_def` (`presLangScript.sml:81`): a named item whose
+    only child is the CakeML hexadecimal rendering of the word.  The `name`
+    binder is byte-observable and `α` carries the reviewed `CakeDisplayWord`
+    rendering. -/
+@[hol "cakeml/compiler/backend/presLangScript.sml" "item_with_word_def" 81
+  (names_as_string := [name]) (names_as_string_boundary := [name])
+  (cake_display_word := [α])]
+def itemWithWord [CakeDisplayWord α] (name : String) (value : α) : DisplayExpr :=
+  .item none name [wordToDisplay value]
+
+/-- Byte-range witness for `itemWithWord`: the item name is byte-rangeable by
+    hypothesis and the only child is the byte-rangeable word rendering. -/
+theorem holMlStringWitness_itemWithWord {α : Type u_1} [CakeDisplayWord α]
+    (name : String) (value : α) (hname : Flapjack.Pancake.PanLang.NameRanged name) :
+    DisplayExprRanged (itemWithWord name value) := by
+  simp only [itemWithWord, DisplayExprRanged]
+  refine ⟨hname, ?_⟩
+  intro child hc
+  rw [List.mem_singleton] at hc
+  rw [hc]
+  exact holMlStringWitness_wordToDisplay value
+
+/-- The reviewed `CakeDisplayWord` instance used by `itemWithWord` is the
+    canonical `BitVec` projection at a positive width. -/
+theorem holCakeDisplayWordWitness_itemWithWord {width : Nat} [NeZero width]
+    (v : BitVec width) : CakeDisplayWord.toNat v = BitVec.toNat v := rfl
 
 
 /-! The typed output-boundary counterpart of Cake's `any_pan_prog_pp_def`

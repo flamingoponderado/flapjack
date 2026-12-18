@@ -17,3 +17,6 @@ val _ = show_thm "word_slice_def_typed=" wordsTheory.word_slice_def;
 val _ = show_thm "w2s_def_typed=" wordsTheory.w2s_def;
 val _ = show_thm "word_to_hex_string_def_typed=" wordsTheory.word_to_hex_string_def;
 val _ = show_thm "word_replicate_def_typed=" wordsTheory.word_replicate_def;
+val _ = show_thm "align_ls_typed=" alignmentTheory.align_ls;
+val _ = show_thm "aligned_between_typed=" alignmentTheory.aligned_between;
+val _ = show_thm "WORD_LOWER_EQ_TRANS_typed=" wordsTheory.WORD_LOWER_EQ_TRANS;

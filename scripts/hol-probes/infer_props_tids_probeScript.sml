@@ -64,3 +64,4 @@ val _ = show "check_s_def_typed" inferTheory.check_s_def;
 val _ = show "check_s_more2_typed" inferPropsTheory.check_s_more2;
 val _ = show "check_s_more3_typed" inferPropsTheory.check_s_more3;
 val _ = show "check_s_more5_typed" inferPropsTheory.check_s_more5;
+val _ = show "t_vwalk_check_typed" (DISCH_ALL inferPropsTheory.t_vwalk_check);

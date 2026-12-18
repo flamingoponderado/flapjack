@@ -37,4 +37,29 @@ def removeMustTerminate {width : Nat} [NeZero width] :
   | .loop names body exitNames => .loop names (removeMustTerminate body) exitNames
   | prog => prog
 
+/-- HOL `remove_must_terminate_pmatch` (`word_removeScript.sml:33`): the
+    removal pass written in the original `pmatch` form, including both nested
+    `Call` handler matches. -/
+@[hol "cakeml/compiler/backend/word_removeScript.sml" "remove_must_terminate_pmatch"
+  (words_as_type_indexed_bitvec)]
+theorem removeMustTerminate_pmatch {width : Nat} [NeZero width]
+    (prog : WordLangProgHOL (BitVec width)) :
+    removeMustTerminate prog = (match prog with
+      | .seq p0 p1 => .seq (removeMustTerminate p0) (removeMustTerminate p1)
+      | .ite cmp r1 ri e2 e3 =>
+          .ite cmp r1 ri (removeMustTerminate e2) (removeMustTerminate e3)
+      | .mustTerminate p => removeMustTerminate p
+      | .call ret dest args h =>
+          (let ret := match ret with
+            | none => none
+            | some (v, cutset, retHandler, l1, l2) =>
+                some (v, cutset, removeMustTerminate retHandler, l1, l2)
+          let h := match h with
+            | none => none
+            | some (v, prog, l1, l2) => some (v, removeMustTerminate prog, l1, l2)
+          .call ret dest args h)
+      | .loop names body exitNames => .loop names (removeMustTerminate body) exitNames
+      | prog => prog) := by
+  exact removeMustTerminate.eq_def prog
+
 end Flapjack.Compiler.Backend.WordRemove

@@ -1,0 +1,54 @@
+sub_def_typed=∀(l :α list) (n :num). sub (Vector l) n = l❲n❳
+length_def_typed=∀(l :α list). (length (Vector l) :num) = LENGTH l
+tabulate_def_typed=∀(n :num) (f :num -> α). (tabulate n f :α vector) = Vector (GENLIST f n)
+toList_aux_def_typed=∀(vec :α vector) (n :num). toList_aux vec n = if (length vec :num) ≤ n then ([] :α list) else sub vec n::toList_aux vec (n + (1 :num))
+toList_def_typed=∀(vec :α vector). (toList vec :α list) = toList_aux vec (0 :num)
+toList_thm_typed=∀(ls :α list). (toList (Vector ls) :α list) = ls
+length_toList_typed=LENGTH (toList (vec :α vector) :α list) = (length vec :num)
+toList_11_typed=(toList (l :α vector) :α list) = (toList (l' :α vector) :α list) ⇔ l = l'
+EL_toList_typed=(toList (l :α vector) :α list)❲(n :num)❳ = sub l n
+toList_fromList_typed=(toList (fromList (l :α list) :α vector) :α list) = l ∧ (fromList (toList (v :β vector) :β list) :β vector) = v
+update_def_typed=∀(vec :α vector) (i :num) (x :α). update vec i x = Vector (toList vec :α list)❲i ↦ x❳
+update_thm_typed=∀(vec :α vector) (i :num) (x :α). sub (update vec i x) i = if i < (length vec :num) then x else sub vec i
+concat_def_typed=∀(l :α vector list). concat l = Vector (FLAT (MAP (toList :α vector -> α list) l))
+map_def_typed=∀(vec :β vector) (f :β -> α). (map vec f :α vector) = Vector (MAP f (toList vec :β list))
+mapi_def_typed=∀(vec :β vector) (f :num -> β -> α). (mapi vec f :α vector) = Vector (MAPi f (toList vec :β list))
+fromList_def_typed=∀(l :α list). (fromList l :α vector) = Vector l
+toList_aux_thm_typed=∀(vec :α vector) (n :num). toList_aux vec n = case vec of Vector vs => DROP n vs
+foldli_aux_def_typed=(∀(f :num -> β -> α -> α) (e :α) (vec :β vector) (n :num). (foldli_aux f e vec n (0 :num) :α) = e) ∧ ∀(f :num -> β -> α -> α) (e :α) (vec :β vector) (n :num) (len :num). (foldli_aux f e vec n (SUC len) :α) = (foldli_aux f (f n (sub vec n) e) vec (n + (1 :num)) len :α)
+foldli_def_typed=∀(f :num -> β -> α -> α) (e :α) (vec :β vector). foldli f e vec = (foldli_aux f e vec (0 :num) (length vec :num) :α)
+foldli_thm_typed=∀(f :num -> α -> β -> β) (e :β) (vec :α vector). foldli f e vec = foldli f e (toList vec :α list)
+foldl_aux_def_typed=(∀(f :α -> β -> α) (e :α) (vec :β vector) (n :num). foldl_aux f e vec n (0 :num) = e) ∧ ∀(f :α -> β -> α) (e :α) (vec :β vector) (n :num) (len :num). foldl_aux f e vec n (SUC len) = foldl_aux f (f e (sub vec n)) vec (n + (1 :num)) len
+foldl_def_typed=∀(f :α -> β -> α) (e :α) (vec :β vector). foldl f e vec = foldl_aux f e vec (0 :num) (length vec :num)
+foldl_thm_typed=∀(f :α -> β -> α) (e :α) (vec :β vector). foldl f e vec = FOLDL f e (toList vec :β list)
+foldri_aux_def_typed=(∀(f :num -> β -> α -> α) (e :α) (vec :β vector). foldri_aux f e vec (0 :num) = e) ∧ ∀(f :num -> β -> α -> α) (e :α) (vec :β vector) (len :num). foldri_aux f e vec (SUC len) = foldri_aux f (f len (sub vec len) e) vec len
+foldri_def_typed=∀(f :num -> β -> α -> α) (e :α) (vec :β vector). foldri f e vec = foldri_aux f e vec (length vec :num)
+foldri_thm_typed=∀(f :num -> α -> β -> β) (e :β) (vec :α vector). foldri f e vec = FOLDRi f e (toList vec :α list)
+foldr_aux_def_typed=(∀(f :β -> α -> α) (e :α) (vec :β vector). foldr_aux f e vec (0 :num) = e) ∧ ∀(f :β -> α -> α) (e :α) (vec :β vector) (len :num). foldr_aux f e vec (SUC len) = foldr_aux f (f (sub vec len) e) vec len
+foldr_def_typed=∀(f :β -> α -> α) (e :α) (vec :β vector). foldr f e vec = foldr_aux f e vec (length vec :num)
+foldr_thm_typed=∀(f :α -> β -> β) (e :β) (vec :α vector). foldr f e vec = FOLDR f e (toList vec :α list)
+findi_aux_def_typed=(∀(f :num -> α -> bool) (vec :α vector) (n :num). findi_aux f vec n (0 :num) = (NONE :(num # α) option)) ∧ ∀(f :num -> α -> bool) (vec :α vector) (n :num) (len :num). findi_aux f vec n (SUC len) = if f n (sub vec n) then SOME (n,sub vec n) else findi_aux f vec (n + (1 :num)) len
+findi_def_typed=∀(f :num -> α -> bool) (vec :α vector). (findi f vec :(num # α) option) = findi_aux f vec (0 :num) (length vec :num)
+find_aux_def_typed=(∀(f :α -> bool) (vec :α vector) (n :num). find_aux f vec n (0 :num) = (NONE :α option)) ∧ ∀(f :α -> bool) (vec :α vector) (n :num) (len :num). find_aux f vec n (SUC len) = if f (sub vec n) then SOME (sub vec n) else find_aux f vec (n + (1 :num)) len
+find_def_typed=∀(f :α -> bool) (vec :α vector). find f vec = find_aux f vec (0 :num) (length vec :num)
+find_thm_typed=∀(f :α -> bool) (vec :α vector). find f vec = FIND f (toList vec :α list)
+exists_aux_def_typed=(∀(f :α -> bool) (vec :α vector) (n :num). exists_aux f vec n (0 :num) ⇔ F) ∧ ∀(f :α -> bool) (vec :α vector) (n :num) (len :num). exists_aux f vec n (SUC len) ⇔ if f (sub vec n) then T else exists_aux f vec (n + (1 :num)) len
+exists_def_typed=∀(f :α -> bool) (vec :α vector). exists f vec ⇔ exists_aux f vec (0 :num) (length vec :num)
+exists_thm_typed=∀(f :α -> bool) (vec :α vector). exists f vec ⇔ EXISTS f (toList vec :α list)
+all_aux_def_typed=(∀(f :α -> bool) (vec :α vector) (n :num). all_aux f vec n (0 :num) ⇔ T) ∧ ∀(f :α -> bool) (vec :α vector) (n :num) (len :num). all_aux f vec n (SUC len) ⇔ if f (sub vec n) then all_aux f vec (n + (1 :num)) len else F
+all_def_typed=∀(f :α -> bool) (vec :α vector). all f vec ⇔ all_aux f vec (0 :num) (length vec :num)
+all_thm_typed=∀(f :α -> bool) (vec :α vector). all f vec ⇔ EVERY f (toList vec :α list)
+collate_aux_def_typed=(∀(f :α -> β -> ordering) (vec1 :α vector) (vec2 :β vector) (n :num) (ord :ordering). collate_aux f vec1 vec2 n ord (0 :num) = ord) ∧ ∀(f :α -> β -> ordering) (vec1 :α vector) (vec2 :β vector) (n :num) (ord :ordering) (len :num). collate_aux f vec1 vec2 n ord (SUC len) = if f (sub vec1 n) (sub vec2 n) = Equal then collate_aux f vec1 vec2 (n + (1 :num)) ord len else f (sub vec1 n) (sub vec2 n)
+collate_def_typed=∀(f :α -> β -> ordering) (vec1 :α vector) (vec2 :β vector). collate f vec1 vec2 = if (length vec1 :num) < (length vec2 :num) then collate_aux f vec1 vec2 (0 :num) Less (length vec1 :num) else if (length vec2 :num) < (length vec1 :num) then collate_aux f vec1 vec2 (0 :num) Greater (length vec2 :num) else collate_aux f vec1 vec2 (0 :num) Equal (length vec2 :num)
+collate_thm_typed=∀(f :α -> β -> ordering) (vec1 :α vector) (vec2 :β vector). collate f vec1 vec2 = collate f (toList vec1 :α list) (toList vec2 :β list)
+less_than_length_thm_typed=∀(xs :α list) (n :num). n < LENGTH xs ⇒ ∃(ys :α list) (z :α) (zs :α list). xs = ys ++ z::zs ∧ LENGTH ys = n
+foldli_aux_thm_typed=∀(f :num -> α -> β -> β) (e :β) (vec :α vector) (n :num) (len :num). n + len = (length vec :num) ⇒ (foldli_aux f e vec n len :β) = (foldli_aux f e n (DROP n (toList vec :α list)) :β)
+foldl_aux_thm_typed=∀(f :α -> β -> α) (e :α) (vec :β vector) (x :num) (len :num). x + len = (length vec :num) ⇒ foldl_aux f e vec x len = FOLDL f e (DROP x (toList vec :β list))
+foldri_aux_thm_typed=∀(f :num -> α -> β -> β) (e :β) (vec :α vector) (len :num). len ≤ (length vec :num) ⇒ foldri_aux f e vec len = FOLDRi f e (TAKE len (toList vec :α list))
+foldr_aux_thm_typed=∀(f :α -> β -> β) (e :β) (vec :α vector) (len :num). len ≤ (length vec :num) ⇒ foldr_aux f e vec len = FOLDR f e (TAKE len (toList vec :α list))
+find_aux_thm_typed=∀(f :α -> bool) (vec :α vector) (n :num) (len :num). n + len = (length vec :num) ⇒ find_aux f vec n len = FIND f (DROP n (toList vec :α list))
+exists_aux_thm_typed=∀(f :α -> bool) (vec :α vector) (n :num) (len :num). n + len = (length vec :num) ⇒ (exists_aux f vec n len ⇔ EXISTS f (DROP n (toList vec :α list)))
+all_aux_thm_typed=∀(f :α -> bool) (vec :α vector) (n :num) (len :num). n + len = (length vec :num) ⇒ (all_aux f vec n len ⇔ EVERY f (DROP n (toList vec :α list)))
+collate_aux_less_thm_typed=∀(f :α -> β -> ordering) (vec1 :α vector) (vec2 :β vector) (n :num) (len :num). n + len = (length vec1 :num) ∧ (length vec1 :num) < (length vec2 :num) ⇒ collate_aux f vec1 vec2 n Less len = collate f (DROP n (toList vec1 :α list)) (DROP n (toList vec2 :β list))
+collate_aux_equal_thm_typed=∀(f :α -> β -> ordering) (vec1 :α vector) (vec2 :β vector) (n :num) (len :num). n + len = (length vec2 :num) ∧ (length vec1 :num) = (length vec2 :num) ⇒ collate_aux f vec1 vec2 n Equal len = collate f (DROP n (toList vec1 :α list)) (DROP n (toList vec2 :β list))
+collate_aux_greater_thm_typed=∀(f :α -> β -> ordering) (vec1 :α vector) (vec2 :β vector) (n :num) (len :num). n + len = (length vec2 :num) ∧ (length vec2 :num) < (length vec1 :num) ⇒ collate_aux f vec1 vec2 n Greater len = collate f (DROP n (toList vec1 :α list)) (DROP n (toList vec2 :β list))

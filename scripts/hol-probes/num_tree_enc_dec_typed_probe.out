@@ -1,0 +1,55 @@
+num_tree_typed=Tree::num -> num_tree list -> num_tree
+num_tree_enc_prime_def_typed=num_tree_enc' ([] :num_tree list) = List ([] :num list) ∧ ∀(xs :num_tree list) (ts :num_tree list) (k :num). num_tree_enc' (Tree k xs::ts) = Append (Append (List [k; LENGTH xs]) (num_tree_enc' xs)) (num_tree_enc' ts)
+dec_ok_fix_res_typed=dec_ok (d :num list -> α # num list) ⇒ ∀(ns :num list). fix_res ns (d ns) = d ns
+num_tree_dec_prime_def_typed=∀(ns :num list) (c :num). num_tree_dec' c ns = if c = (0 :num) then (([] :num_tree list),ns) else case ns of ([] :num list) => (([] :num_tree list),ns) | [t] => (([] :num_tree list),ns) | t::v2::v3 => (let ((ts1 :num_tree list),(ns1 :num list)) = num_tree_dec' v2 v3; ((ts2 :num_tree list),(ns2 :num list)) = num_tree_dec' (c − (1 :num)) ns1 in (Tree t ts1::ts2,ns2))
+dec_ok_num_tree_dec_prime_typed=∀(l :num). dec_ok (num_tree_dec' l)
+num_tree_enc_def_typed=∀(t :num_tree). num_tree_enc t = num_tree_enc' [t]
+num_tree_dec_def_typed=∀(ns :num list). num_tree_dec ns = case num_tree_dec' (1 :num) ns of (([] :num_tree list),ns) => (Tree (0 :num) ([] :num_tree list),ns) | (t::ts,ns) => (t,ns)
+dec_ok_num_tree_dec_typed=dec_ok num_tree_dec
+num_tree_enc_dec_ok_typed=enc_dec_ok num_tree_enc num_tree_dec
+imp_enc_dec_ok_typed=∀(e :α -> num_tree) (d :num_tree -> α). (∀(x :α). d (e x) = x) ⇒ enc_dec_ok (num_tree_enc ∘ e) ((d ## (I :num list -> num list)) ∘ num_tree_dec)
+nth_def_typed=(∀(n :num). (nth n ([] :num_tree list) :num_tree) = Tree (0 :num) ([] :num_tree list)) ∧ ∀(n :num) (x :num_tree) (xs :num_tree list). (nth n (x::xs) :num_tree) = if n = (0 :num) then x else (nth (n − (1 :num)) xs :num_tree)
+num_enc_prime_def_typed=∀(n :num). num_enc' n = Tree n ([] :num_tree list)
+num_dec_prime_def_typed=∀(n :num) (xs :num_tree list). num_dec' (Tree n xs) = n
+num_dec_enc_typed=num_dec' (num_enc' (n :num)) = n
+int_enc_prime_def_typed=∀(n :int). int_enc' n = if n < (0 :int) then Tree (Num ((0 :int) − n)) [Tree (0 :num) ([] :num_tree list)] else Tree (Num n) ([] :num_tree list)
+int_dec_prime_def_typed=int_dec' (Tree (n :num) ([] :num_tree list)) = ((&n) :int) ∧ int_dec' (Tree n ((v2 :num_tree)::(v3 :num_tree list))) = -((&n) :int)
+int_dec_enc_typed=int_dec' (int_enc' (n :int)) = n
+bool_enc_prime_def_typed=bool_enc' F = Tree (0 :num) ([] :num_tree list) ∧ bool_enc' T = Tree (1 :num) ([] :num_tree list)
+bool_dec_prime_def_typed=∀(n :num) (xs :num_tree list). bool_dec' (Tree n xs) ⇔ n = (1 :num)
+bool_dec_enc_typed=bool_dec' (bool_enc' (b :bool)) ⇔ b
+chr_enc_prime_def_typed=∀(c :char). chr_enc' c = Tree (ORD c) ([] :num_tree list)
+chr_dec_prime_def_typed=∀(n :num) (xs :num_tree list). chr_dec' (Tree n xs) = if n < (256 :num) then CHR n else #" "
+chr_enc_prime_thm_typed=chr_dec' (chr_enc' (c :char)) = c
+list_enc_prime_def_typed=∀(f :α -> num_tree) (xs :α list). list_enc' f xs = Tree (0 :num) (MAP f xs)
+list_dec_prime_def_typed=∀(f :num_tree -> α) (v0 :num) (xs :num_tree list). (list_dec' f (Tree v0 xs) :α list) = MAP f xs
+list_enc_prime_mem_typed=(∀(x :α). MEM x (xs :α list) ⇒ (g :num_tree -> α) ((f :α -> num_tree) x) = x) ⇒ (list_dec' g (list_enc' f xs) :α list) = xs
+list_enc_prime_thm_typed=(∀(x :α). (g :num_tree -> α) ((f :α -> num_tree) x) = x) ⇒ (list_dec' g (list_enc' f (xs :α list)) :α list) = xs
+list_enc_prime_cong_typed=∀(l1 :α list) (l2 :α list) (f :α -> num_tree) (f' :α -> num_tree). l1 = l2 ∧ (∀(x :α). MEM x l2 ⇒ f x = f' x) ⇒ list_enc' f l1 = list_enc' f' l2
+list_dec_prime_cong_typed=∀(l1 :num_tree) (l2 :num_tree) (f :num_tree -> α) (f' :num_tree -> α). l1 = l2 ∧ (∀(x :num_tree). MEM x (list_dec' (I :num_tree -> num_tree) l2 :num_tree list) ⇒ f x = f' x) ⇒ (list_dec' f l1 :α list) = (list_dec' f' l2 :α list)
+list_chr_dec_prime_def_typed=list_chr_dec' ([] :num_tree list) = ("" :string) ∧ ∀(x :num_tree) (xs :num_tree list). list_chr_dec' (x::xs) = STRING (chr_dec' x) (list_chr_dec' xs)
+string_dec_prime_def_typed=∀(v0 :num) (xs :num_tree list). string_dec' (Tree v0 xs) = IMPLODE (list_chr_dec' xs)
+string_dec_prime_intro_typed=(list_dec' chr_dec' :num_tree -> string) = string_dec'
+pair_enc_prime_def_typed=∀(f :α -> num_tree) (f' :β -> num_tree) (x :α) (y :β). pair_enc' f f' (x,y) = Tree (0 :num) [f x; f' y]
+pair_dec_prime_def_typed=∀(f :num_tree -> α) (f' :num_tree -> β) (v0 :num) (xs :num_tree list). pair_dec' f f' (Tree v0 xs) = (f (nth (0 :num) xs :num_tree),f' (nth (1 :num) xs :num_tree))
+pair_enc_prime_fst_snd_typed=(g :num_tree -> α) ((f :α -> num_tree) (FST (x :α # β))) = FST x ∧ (g' :num_tree -> β) ((f' :β -> num_tree) (SND x)) = SND x ⇒ pair_dec' g g' (pair_enc' f f' x) = x
+pair_enc_prime_thm_typed=(∀(x :α). (g :num_tree -> α) ((f :α -> num_tree) x) = x) ∧ (∀(x :β). (g' :num_tree -> β) ((f' :β -> num_tree) x) = x) ⇒ pair_dec' g g' (pair_enc' f f' (x :α # β)) = x
+pair_enc_prime_cong_typed=∀(l1 :α # β) (l2 :α # β) (f :α -> num_tree) (f' :α -> num_tree) (g :β -> num_tree) (g' :β -> num_tree). l1 = l2 ∧ (∀(x :α). x = FST l1 ⇒ f x = f' x) ∧ (∀(x :β). x = SND l1 ⇒ g x = g' x) ⇒ pair_enc' f g l1 = pair_enc' f' g' l2
+pair_dec_prime_cong_typed=∀(l1 :num_tree) (l2 :num_tree) (f :num_tree -> α) (f' :num_tree -> α) (g :num_tree -> β) (g' :num_tree -> β). l1 = l2 ∧ (∀(x :num_tree). x = (nth (0 :num) (list_dec' (I :num_tree -> num_tree) l1 :num_tree list) :num_tree) ⇒ f x = f' x) ∧ (∀(x :num_tree). x = (nth (1 :num) (list_dec' (I :num_tree -> num_tree) l1 :num_tree list) :num_tree) ⇒ g x = g' x) ⇒ pair_dec' f g l1 = pair_dec' f' g' l2
+option_enc_prime_def_typed=(∀(f :α -> num_tree). option_enc' f (NONE :α option) = Tree (0 :num) ([] :num_tree list)) ∧ ∀(f :α -> num_tree) (x :α). option_enc' f (SOME x) = Tree (1 :num) [f x]
+option_dec_prime_def_typed=∀(f :num_tree -> α) (n :num) (xs :num_tree list). option_dec' f (Tree n xs) = if n = (0 :num) then (NONE :α option) else SOME (f (nth (0 :num) xs :num_tree))
+option_enc_prime_thm_typed=(∀(x :α). (g :num_tree -> α) ((f :α -> num_tree) x) = x) ⇒ option_dec' g (option_enc' f (x :α option)) = x
+option_enc_prime_some_typed=(∀(y :α). (x :α option) = SOME y ⇒ (g :num_tree -> α) ((f :α -> num_tree) y) = y) ⇒ option_dec' g (option_enc' f x) = x
+option_enc_prime_cong_typed=∀(l1 :α option) (l2 :α option) (f :α -> num_tree) (f' :α -> num_tree). l1 = l2 ∧ (∀(x :α). l2 = SOME x ⇒ f x = f' x) ⇒ option_enc' f l1 = option_enc' f' l2
+option_dec_prime_cong_typed=∀(l1 :num_tree) (l2 :num_tree) (f :num_tree -> α) (f' :num_tree -> α). l1 = l2 ∧ (∀(x :num_tree). x = (nth (0 :num) (list_dec' (I :num_tree -> num_tree) l1 :num_tree list) :num_tree) ⇒ f x = f' x) ⇒ option_dec' f l1 = option_dec' f' l2
+num_tree1_size_eq_typed=∀(l :num_tree list). num_tree1_size l = list_size num_tree_size l
+num_tree_size_nth_typed=∀(xs :num_tree list) (i :num). num_tree_size (nth i xs :num_tree) ≤ list_size num_tree_size xs + (1 :num)
+num_tree_size_nth_nth_typed=∀(xs :num_tree list) (i :num) (j :num). num_tree_size (nth i (list_dec' (I :num_tree -> num_tree) (nth j xs :num_tree) :num_tree list) :num_tree) ≤ list_size num_tree_size xs + (1 :num)
+word64_enc_prime_def_typed=∀(n :word64). word64_enc' n = Tree (w2n n) ([] :num_tree list)
+word64_dec_prime_def_typed=∀(n :num) (xs :num_tree list). word64_dec' (Tree n xs) = (n2w n :word64)
+word64_dec_enc_typed=word64_dec' (word64_enc' (n :word64)) = n
+mlstring_enc_prime_def_typed=∀(s :string). mlstring_enc' (implode s) = list_enc' chr_enc' s
+mlstring_dec_prime_def_typed=mlstring_dec' = implode ∘ (list_dec' chr_dec' :num_tree -> string)
+mlstring_dec_enc_typed=mlstring_dec' (mlstring_enc' (s :mlstring)) = s
+MEM_num_tree_size_typed=∀(xs :num_tree list) (x :num_tree). MEM x xs ⇒ num_tree_size x ≤ num_tree1_size xs
+num_tree_size_def_typed=(∀(a0 :num) (a1 :num_tree list). num_tree_size (Tree a0 a1) = (1 :num) + (a0 + num_tree1_size a1)) ∧ num_tree1_size ([] :num_tree list) = (0 :num) ∧ ∀(a0 :num_tree) (a1 :num_tree list). num_tree1_size (a0::a1) = (1 :num) + (num_tree_size a0 + num_tree1_size a1)

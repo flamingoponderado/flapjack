@@ -349,3 +349,4 @@ val _ = emit_exported "naive_pattern_matches_def_typed" "naive_pattern_matches_d
 val _ = emit_exported "compile_dec_def_typed" "compile_dec_def";
 val _ = emit_exported "op_sets_globals_EX_typed" "op_sets_globals_EX";
 val _ = emit_exported "MAPi_eq_MAP_typed" "MAPi_eq_MAP";
+val _ = emit_exported "pat1_size_typed" "pat1_size";

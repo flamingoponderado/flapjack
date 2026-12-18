@@ -1,11 +1,15 @@
 module
 
 public import Flapjack.AstHOL.LitOp
+public import Flapjack.AstHOL.Syntax
 public import Flapjack.Basis.Pure.MlString.Size
+public import Flapjack.Misc.GeneratedSize
 
 @[expose] public section
 
 namespace Flapjack.AstHOL
+
+open Flapjack.NamespaceHOL
 
 /-- HOL's automatically generated `lit_size` for `ast$lit`. There is no
 separate source declaration to tag; its complete typed equations and concrete
@@ -54,5 +58,62 @@ def opSizeHOL : Op → Nat
   | .thunkOp op => 1 + thunkOpSizeHOL op
   | .ffi name => 1 + mlstringSizeHOL name
   | _ => 0
+
+/-- HOL's automatically generated `namespace$id_size`: one per constructor plus
+    the payload sizes, recursing through `Long`'s identifier tail. Like the
+    other datatype-generated sizes here it has no source declaration to tag;
+    the typed equations are captured as `id_size_def_typed`. -/
+def idSizeHOL {ν ξ : Type} (f : ν → Nat) (g : ξ → Nat) : Ident ν ξ → Nat
+  | .short a => 1 + g a
+  | .long a0 a1 => 1 + (f a0 + idSizeHOL f g a1)
+
+mutual
+/-- HOL's automatically generated `ast$ast_t_size`; `astT1Size` is the
+    `ast_t1_size` half of the same generated definition. Like the other
+    datatype-generated sizes here there is no separate source declaration to
+    tag: the typed equations are captured as `ast_t_size_def_typed` in the
+    ast_syntax probe. -/
+def astTSize : AstT → Nat
+  | .atvar a => 1 + mlstringSizeHOL a
+  | .atfun a0 a1 => 1 + (astTSize a0 + astTSize a1)
+  | .attup a => 1 + astT1Size a
+  | .atapp a0 a1 => 1 + (astT1Size a0 + idSizeHOL mlstringSizeHOL mlstringSizeHOL a1)
+/-- HOL `ast_t1_size`. -/
+def astT1Size : List AstT → Nat
+  | [] => 0
+  | a :: rest => 1 + (astTSize a + astT1Size rest)
+end
+
+mutual
+/-- HOL's automatically generated `ast$pat_size`; `pat1Size` is the
+    `pat1_size` half of the same generated definition. Untagged for the same
+    reason as `astTSize`; captured as `pat_size_def_typed`. -/
+def patSize : Pat → Nat
+  | .pany => 0
+  | .pvar a => 1 + mlstringSizeHOL a
+  | .plit a => 1 + litSizeHOL a
+  | .pcon a0 a1 =>
+      1 + (optionSizeHOL (idSizeHOL mlstringSizeHOL mlstringSizeHOL) a0 + pat1Size a1)
+  | .pref a => 1 + patSize a
+  | .pas a0 a1 => 1 + (patSize a0 + mlstringSizeHOL a1)
+  | .ptannot a0 a1 => 1 + (patSize a0 + astTSize a1)
+/-- HOL `pat1_size`. -/
+def pat1Size : List Pat → Nat
+  | [] => 0
+  | a :: rest => 1 + (patSize a + pat1Size rest)
+end
+
+/-- Exact port of HOL `ast_pat1_size`: the size of a pattern list is its length
+    plus the sum of the element sizes. HOL proves it by a two-line induction;
+    the Lean proof is about 4x that length because the constructor cases are
+    explicit, which is the documented Q27 relaxation. -/
+@[hol "cakeml/compiler/backend/source_to_flatScript.sml" "ast_pat1_size"]
+theorem ast_pat1_size (xs : List Pat) :
+    pat1Size xs = xs.length + (xs.map patSize).sum := by
+  induction xs with
+  | nil => simp [pat1Size]
+  | cons x rest ih =>
+      simp only [pat1Size, List.length_cons, List.map_cons, List.sum_cons]
+      omega
 
 end Flapjack.AstHOL

@@ -430,3 +430,6 @@ fun capture_val_quote label name =
 val _ = emit_exported "seq_assoc_def_typed" "seq_assoc_def";
 val _ = emit_exported "seq_call_ret_def_typed" "seq_call_ret_def";
 val _ = emit_exported "ret_to_tail_def_typed" "ret_to_tail_def";
+val _ = emit_exported "seq_assoc_pmatch_typed" "seq_assoc_pmatch";
+val _ = emit_exported "ret_to_tail_pmatch_typed" "ret_to_tail_pmatch";
+val _ = emit_exported "compile_prog_pmatch_typed" "compile_prog_pmatch";

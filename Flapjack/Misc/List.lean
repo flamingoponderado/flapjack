@@ -204,4 +204,99 @@ theorem foldrCons5tup {α β γ δ ε ζ : Type} (f : α → β → γ → δ �
     simp only [List.foldr_cons, List.map_cons, List.cons_append]
     rw [ih]
 
+/-- Exact HOL `nub_def` (`HOL/src/list/src/listScript.sml:4517-4520`): drop
+repeated elements, keeping the first occurrence. -/
+@[hol "HOL/src/list/src/listScript.sml" "nub_def"]
+def nub {α : Type} [DecidableEq α] : List α → List α
+  | [] => []
+  | x :: l => if x ∈ l then nub l else x :: nub l
+
+/-- HOL `nub_NIL` (`listScript.sml:4522`): the empty list has no duplicates. -/
+@[hol "HOL/src/list/src/listScript.sml" "nub_NIL"]
+theorem nub_nil {α : Type} [DecidableEq α] : nub ([] : List α) = [] := rfl
+
+/-- HOL `nub_EQ0` (`listScript.sml:4524-4528`): `nub` is empty exactly on the
+empty list. -/
+@[hol "HOL/src/list/src/listScript.sml" "nub_EQ0"]
+theorem nub_eq_nil {α : Type} [DecidableEq α] (l : List α) : nub l = [] ↔ l = [] := by
+  induction l with
+  | nil => simp [nub]
+  | cons x xs ih =>
+    by_cases hmem : x ∈ xs
+    · have hne : xs ≠ [] := by
+        intro hnil
+        rw [hnil] at hmem
+        simp at hmem
+      simp [nub, hmem, ih, hne]
+    · simp [nub, hmem]
+
+/-- HOL `FRONT` (`listScript.sml:2056`): every element but the last.  HOL's
+    equations `FRONT [] = []` and
+    `FRONT (h::t) = if t = [] then [] else h :: FRONT t` are rendered by
+    matching the empty, singleton and longer-list cases. -/
+@[hol "HOL/src/list/src/listScript.sml" "FRONT_DEF"]
+def holFront {α : Type} : List α → List α
+  | [] => []
+  | [_] => []
+  | h :: t => h :: holFront t
+
+/-- The `FRONT` of a cons pair recurses on the tail. -/
+private theorem holFront_cons_cons {α : Type} (x y : α) (t : List α) :
+    holFront (x :: y :: t) = x :: holFront (y :: t) := rfl
+
+/-- Original `FRONT_APPEND`: appending a nonempty suffix keeps the prefix. -/
+@[hol "HOL/src/list/src/rich_listScript.sml" "FRONT_APPEND"]
+theorem holFront_append {α : Type} (l1 l2 : List α) (e : α) :
+    holFront (l1 ++ e :: l2) = l1 ++ holFront (e :: l2) := by
+  induction l1 with
+  | nil => rfl
+  | cons x t ih =>
+    cases t with
+    | nil => rfl
+    | cons y t' =>
+      show x :: holFront (y :: (t' ++ e :: l2)) =
+        x :: ((y :: t') ++ holFront (e :: l2))
+      rw [← ih]
+      rfl
+
+/-- Original `FRONT_APPEND'`: HOL's `[local]` form with the list fixed by an
+    equation. -/
+@[hol "cakeml/misc/miscScript.sml" "FRONT_APPEND'"]
+theorem frontAppend' {α : Type} (l h : List α) (a b : α) (t : List α)
+    (hl : l = h ++ [a, b] ++ t) : holFront l = h ++ holFront ([a, b] ++ t) := by
+  rw [hl, List.append_assoc]
+  exact holFront_append h (b :: t) a
+
+/-- Original `PERM_ZIP`: permuting a list of pairs permutes each component list.
+    HOL proves this by induction on the permutation derivation; Lean derives it
+    from `List.Perm.map` plus the projections of `zip`, which is far shorter. -/
+@[hol "cakeml/misc/miscScript.sml" "PERM_ZIP"]
+theorem permZip {α β : Type} (l1 l2 : List (α × β)) (h : List.Perm l1 l2)
+    (a : List α) (b : List β) (c : List α) (d : List β)
+    (hprem : l1 = List.zip a b ∧ l2 = List.zip c d ∧
+      a.length = b.length ∧ c.length = d.length) :
+    List.Perm a c ∧ List.Perm b d := by
+  obtain ⟨h1, h2, h3, h4⟩ := hprem
+  have hfst : List.Perm (List.map Prod.fst l1) (List.map Prod.fst l2) := h.map Prod.fst
+  have hsnd : List.Perm (List.map Prod.snd l1) (List.map Prod.snd l2) := h.map Prod.snd
+  rw [h1, h2, List.map_fst_zip (by omega), List.map_fst_zip (by omega)] at hfst
+  rw [h1, h2, List.map_snd_zip (by omega), List.map_snd_zip (by omega)] at hsnd
+  exact ⟨hfst, hsnd⟩
+
+/-- Original `take_prefix` (a `[local]` theorem of `mlstringScript.sml`): a
+truncation is a prefix of the original list. -/
+@[hol "cakeml/basis/pure/mlstringScript.sml" "take_prefix"]
+theorem take_prefix {α : Type} (l : Nat) (s : List α) : (s.take l).IsPrefix s :=
+  List.take_prefix l s
+
+/-- Original `TAIL_MONO` (re-proved as a `[local]` theorem inside
+    `HOL/src/string/stringScript.sml`): dropping the head shortens a nonempty
+    list. -/
+@[hol "HOL/src/string/stringScript.sml" "TAIL_MONO"]
+theorem holTail_mono {α : Type} (l : List α) (h : l ≠ []) :
+    l.tail.length < l.length := by
+  cases l with
+  | nil => simp at h
+  | cons hd tl => simp
+
 end Flapjack

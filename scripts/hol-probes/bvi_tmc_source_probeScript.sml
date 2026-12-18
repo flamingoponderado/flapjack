@@ -114,3 +114,5 @@ val _ = print "\n";
 val _ = show "bvi_to_cb_aux_size_typed" bvi_tmcTheory.bvi_to_cb_aux_size;
 val _ = show "bvi_to_cb_size_typed" bvi_tmcTheory.bvi_to_cb_size;
 val _ = show "cb_to_bvi_worker_aux_eq_typed" bvi_tmcTheory.cb_to_bvi_worker_aux_eq;
+val _ = show "dest_Cons_def_typed" bvi_tmcTheory.dest_Cons_def;
+val _ = show "finalise_cons_def_typed" bvi_tmcTheory.finalise_cons_def;

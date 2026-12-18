@@ -394,3 +394,7 @@ val _ = emit_as "comp_thm_typed"
   (fetch_other ("pattern_comp","comp_thm")
     |> REWRITE_RULE [GSYM (fetch_other ("quantHeuristics","IS_SOME_EQ_NOT_NONE"))]
     |> SIMP_RULE bool_ss [IS_SOME_EXISTS, PULL_EXISTS]);
+
+(* The compiler length laws with inferred types. *)
+val _ = emit "LENGTH_compile_exps_IMP_typed" flat_patternTheory.LENGTH_compile_exps_IMP;
+val _ = emit "LENGTH_SND_compile_exps_typed" flat_patternTheory.LENGTH_SND_compile_exps;

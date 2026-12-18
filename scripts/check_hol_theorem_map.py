@@ -1068,6 +1068,8 @@ VALID_STATUSES = {
     "reviewed_list_as_array",
     "reviewed_names_as_string",
     "reviewed_list_as_array_names_as_string",
+    "reviewed_names_as_string_words_as_type_indexed_bitvec",
+    "reviewed_str_tree_as_strings",
     "reviewed_fmap_as_finite_support",
     "reviewed_fmap_as_finite_support_function",
     "reviewed_fmap_as_finite_support_function_words_as_type_indexed_bitvec",
@@ -1085,8 +1087,10 @@ VALID_STATUSES = {
     "reviewed_fmap_as_finite_support_parameter_predicate_domain",
     "reviewed_fmap_as_finite_support_parameters",
     "reviewed_fmap_as_finite_support_parameters_words_as_type_indexed_bitvec",
+    "reviewed_fmap_as_finite_support_parameter_product_result",
     "reviewed_fmap_as_finite_support_existentials",
     "reviewed_fmap_as_finite_support_existentials_words_as_type_indexed_bitvec",
+    "reviewed_fmap_as_finite_support_parameters_existentials",
     "reviewed_fmap_as_finite_support_relation_existentials_words_as_type_indexed_bitvec",
     "reviewed_fmap_as_finite_support_relation_existentials",
     "reviewed_fmap_as_finite_support_relation_existentials_universals",
@@ -1095,12 +1099,19 @@ VALID_STATUSES = {
     "reviewed_fmap_as_finite_support_relation_words_as_type_indexed_bitvec",
     "reviewed_fmap_as_finite_support_equalities",
     "reviewed_fmap_as_finite_support_equality",
+    "reviewed_fmap_as_finite_support_empty",
     "reviewed_fmap_as_finite_support_equality_words_as_type_indexed_bitvec",
     "reviewed_words_as_type_indexed_bitvec",
     "reviewed_word_dimension_as_width",
     "reviewed_word_dimensions_as_widths",
     "reviewed_reals_as_rational_cuts",
     "reviewed_total_function_inhabitants",
+    "reviewed_hol_choice_inhabitants",
+    "reviewed_set_as_list_canonical",
+    "reviewed_cake_display_word",
+    "reviewed_hol_choice_inhabitants_words_as_type_indexed_bitvec",
+    "reviewed_fmap_as_finite_support_cross_carrier",
+    "reviewed_fmap_as_finite_support_cross_carrier_words_as_type_indexed_bitvec",
     "reviewed_fmap_as_finite_support_words_as_type_indexed_bitvec",
     "reviewed_fmap_as_finite_support_relation_words_as_type_indexed_bitvec",
     "pending_statement_review",
@@ -1262,7 +1273,7 @@ def tagged_declarations(
             value = ("cakeml/compiler/inference/inferScript.sml", "generalise_def",
                      (), (), (), (), False, (), False, False, (), (), None, (), (),
                      False, False, (), (), (), (), (), (), ("subst", "component_2"), (), (),
-                     (), (), (), (), (), ())
+                     (), (), (), (), (), (), (), (), False, (), False, ())
             for _, lean_name in command_sites:
                 tagged[(rel, lean_name)] = value
         for (line, hol_path, hol_name, _hol_line, list_fields,
@@ -1275,13 +1286,17 @@ def tagged_declarations(
              predicate_domain, fmap_universals, generalise_map, generalise_length,
              infer_subst_submap, total_function_inhabitants, hol_existential_inhabitants,
              gc_lemma_existential_inhabitants, new_ref_existential_inhabitants,
-             write_word64_existential_inhabitants, hol_unused_existential_inhabitants) in HOL_ATTRIBUTE_SITES(
+             write_word64_existential_inhabitants, hol_unused_existential_inhabitants,
+             hol_choice_inhabitants, fmap_cross_carrier, fmap_empty,
+             cake_display_word, str_tree_as_strings,
+             fmap_parameter_product_result) in HOL_ATTRIBUTE_SITES(
                  lines, include_fmap_existentials=True,
                  include_word_dimension_width=True,
                  include_fmap_function=True,
                  include_fmap_heterogeneous_function=True,
                  include_reals_as_rational_cuts=True,
                  include_fmap_as_finite_support_equality=True,
+                 include_fmap_as_finite_support_empty=True,
                  include_result_observations=True,
                  include_word_dimensions_widths=True,
                  include_fmap_tuple=True,
@@ -1297,6 +1312,11 @@ def tagged_declarations(
                  include_new_ref_existential_inhabitants=True,
                  include_write_word64_existential_inhabitants=True,
                  include_hol_unused_existential_inhabitants=True,
+                 include_hol_choice_inhabitants=True,
+                 include_fmap_cross_carrier=True,
+                 include_cake_display_word=True,
+                 include_str_tree_as_strings=True,
+                 include_fmap_parameter_product_result=True,
              ):
             lean_name = FIND_LEAN_DECL(lines, line - 1)
             key = (rel, lean_name)
@@ -1312,7 +1332,10 @@ def tagged_declarations(
                      predicate_domain, fmap_universals, generalise_map, generalise_length,
                      infer_subst_submap, total_function_inhabitants, hol_existential_inhabitants,
                      gc_lemma_existential_inhabitants, new_ref_existential_inhabitants,
-                     write_word64_existential_inhabitants, hol_unused_existential_inhabitants)
+                     write_word64_existential_inhabitants, hol_unused_existential_inhabitants,
+                     hol_choice_inhabitants, fmap_cross_carrier, fmap_empty,
+                     cake_display_word, str_tree_as_strings,
+                     fmap_parameter_product_result)
             if key in tagged and tagged[key] != value:
                 raise ValueError(f"conflicting @[hol] references for {rel}:{lean_name}")
             tagged[key] = value
@@ -1332,6 +1355,8 @@ def build_inventory(root: Path = ROOT) -> list[dict[str, Any]]:
         predicate_domain, fmap_universals, generalise_map, generalise_length, infer_subst_submap,
         total_function_inhabitants, hol_existential_inhabitants, gc_lemma_existential_inhabitants,
         new_ref_existential_inhabitants, write_word64_existential_inhabitants, hol_unused_existential_inhabitants,
+        hol_choice_inhabitants, fmap_cross_carrier, fmap_empty, cake_display_word,
+        str_tree_as_strings, fmap_parameter_product_result,
     ) in tagged.items():
         entry = {
             "hol_path": hol_path,
@@ -1345,6 +1370,10 @@ def build_inventory(root: Path = ROOT) -> list[dict[str, Any]]:
             entry["list_as_array"] = list(list_fields)
         if names_fields:
             entry["names_as_string"] = list(names_fields)
+        if cake_display_word:
+            entry["cake_display_word"] = list(cake_display_word)
+        if str_tree_as_strings:
+            entry["str_tree_as_strings"] = True
         if boundary_fields:
             entry["names_as_string_boundary"] = list(boundary_fields)
         if fmap_fields:
@@ -1365,6 +1394,9 @@ def build_inventory(root: Path = ROOT) -> list[dict[str, Any]]:
             entry["fmap_as_finite_support_result_observations"] = list(result_observations)
         if fmap_parameters:
             entry["fmap_as_finite_support_parameters"] = list(fmap_parameters)
+        if fmap_parameter_product_result:
+            entry["fmap_as_finite_support_parameter_product_result"] = list(
+                fmap_parameter_product_result)
         if predicate_domain:
             entry["fmap_as_finite_support_parameter_predicate_domain"] = list(predicate_domain)
         if fmap_universals:
@@ -1394,6 +1426,8 @@ def build_inventory(root: Path = ROOT) -> list[dict[str, Any]]:
             entry["reals_as_rational_cuts"] = True
         if fmap_equality:
             entry["fmap_as_finite_support_equality"] = True
+        if fmap_empty:
+            entry["fmap_as_finite_support_empty"] = True
         if total_function_inhabitants:
             entry["total_function_inhabitants"] = list(total_function_inhabitants)
         if hol_existential_inhabitants:
@@ -1406,6 +1440,10 @@ def build_inventory(root: Path = ROOT) -> list[dict[str, Any]]:
             entry["write_word64_existential_inhabitants"] = list(write_word64_existential_inhabitants)
         if hol_unused_existential_inhabitants:
             entry["hol_unused_existential_inhabitants"] = list(hol_unused_existential_inhabitants)
+        if hol_choice_inhabitants:
+            entry["hol_choice_inhabitants"] = list(hol_choice_inhabitants)
+        if fmap_cross_carrier:
+            entry["fmap_as_finite_support_cross_carrier"] = list(fmap_cross_carrier)
         inventory[(lean_path, lean_name)] = entry
 
     for lean_path, lean_name in proof_theorem_declarations(root):
@@ -1660,6 +1698,12 @@ def validate_inventory(
     data_declarations_: set[tuple[str, str]] | None = None,
 ) -> list[str]:
     errors: list[str] = []
+    # Tagged producers whose `total_function_inhabitants` instance a dependent
+    # declaration may reuse through the manifest field `inherited_from`.
+    inherited_producers = {
+        record.get("lean_name") for record in records
+        if isinstance(record, dict) and record.get("total_function_inhabitants")
+    }
     by_key: dict[tuple[str, str], dict[str, Any]] = {}
     for index, record in enumerate(records, start=1):
         missing_fields = FIELDS - record.keys()
@@ -1687,8 +1731,15 @@ def validate_inventory(
         if tag is not None and len(tag) < 8:
             tag = tag + ((),) * (8 - len(tag))
         list_fields = tag[2] if tag is not None else ()
-        names_fields = tag[3] if tag is not None else ()
-        boundary_fields = tag[4] if tag is not None else ()
+        names_raw = tag[3] if tag is not None else ()
+        boundary_raw = tag[4] if tag is not None else ()
+        # The source parser encodes an empty qualifier list as the single
+        # empty-string field, so presence survives: `()` is absent and `("",)`
+        # is `(names_as_string := [])`.
+        names_present = bool(names_raw)
+        boundary_present = bool(boundary_raw)
+        names_fields = tuple(field for field in names_raw if field)
+        boundary_fields = tuple(field for field in boundary_raw if field)
         fmap_fields = tag[5] if tag is not None else ()
         fmap_result = bool(tag[6]) if tag is not None else False
         fmap_relation = tag[7] if tag is not None else ()
@@ -1712,6 +1763,10 @@ def validate_inventory(
         generalise_map = tag[23] if tag is not None and len(tag) > 23 else ()
         generalise_length = tag[24] if tag is not None and len(tag) > 24 else ()
         infer_subst_submap = tag[25] if tag is not None and len(tag) > 25 else ()
+        fmap_empty = bool(tag[34]) if tag is not None and len(tag) > 34 else False
+        cake_display_word = tag[35] if tag is not None and len(tag) > 35 else ()
+        str_tree_as_strings = bool(tag[36]) if tag is not None and len(tag) > 36 else False
+        fmap_parameter_product_result = tag[37] if tag is not None and len(tag) > 37 else ()
         generalise_key = "fmap_as_finite_support_parameter_tuple_result"
         generalise_status = "reviewed_" + generalise_key
         generalise_ref = ("cakeml/compiler/inference/inferScript.sml", "generalise_def")
@@ -1810,6 +1865,8 @@ def validate_inventory(
         new_ref_existential_inhabitants = tag[29] if tag is not None and len(tag) > 29 else ()
         write_word64_existential_inhabitants = tag[30] if tag is not None and len(tag) > 30 else ()
         hol_unused_existential_inhabitants = tag[31] if tag is not None and len(tag) > 31 else ()
+        hol_choice_inhabitants = tag[32] if tag is not None and len(tag) > 32 else ()
+        fmap_cross_carrier = tag[33] if tag is not None and len(tag) > 33 else ()
         predicate_status = "reviewed_fmap_as_finite_support_parameter_predicate_domain"
         if tuple(record.get("fmap_as_finite_support_parameter_predicate_domain", ())) != predicate_domain:
             errors.append(f"{key[0]}:{key[1]}: predicate-domain binders do not match @[hol] tag")
@@ -1898,6 +1955,10 @@ def validate_inventory(
         manifest_list_fields = tuple(record.get("list_as_array", ()))
         manifest_names_fields = tuple(record.get("names_as_string", ()))
         manifest_boundary_fields = tuple(record.get("names_as_string_boundary", ()))
+        manifest_names_present = "names_as_string" in record
+        manifest_boundary_present = "names_as_string_boundary" in record
+        manifest_cake_display_word = tuple(record.get("cake_display_word", ()))
+        manifest_str_tree_as_strings = bool(record.get("str_tree_as_strings", False))
         manifest_fmap_fields = tuple(record.get("fmap_as_finite_support", ()))
         manifest_fmap_result = bool(record.get("fmap_as_finite_support_result", False))
         manifest_fmap_function = tuple(record.get("fmap_as_finite_support_function", ()))
@@ -1917,11 +1978,29 @@ def validate_inventory(
             errors.append(
                 f"{key[0]}:{key[1]}: manifest list_as_array fields do not match its @[hol] tag"
             )
-        if manifest_names_fields != names_fields:
+        if manifest_names_present != names_present:
+            errors.append(
+                f"{key[0]}:{key[1]}: manifest names_as_string qualifier presence does not "
+                "match its @[hol] tag"
+            )
+        elif manifest_names_present and manifest_names_fields != names_fields:
             errors.append(
                 f"{key[0]}:{key[1]}: manifest names_as_string fields do not match its @[hol] tag"
             )
-        if manifest_boundary_fields != boundary_fields:
+        if manifest_cake_display_word != cake_display_word:
+            errors.append(
+                f"{key[0]}:{key[1]}: manifest cake_display_word binders do not match its @[hol] tag"
+            )
+        if manifest_str_tree_as_strings != str_tree_as_strings:
+            errors.append(
+                f"{key[0]}:{key[1]}: manifest str_tree_as_strings does not match its @[hol] tag"
+            )
+        if manifest_boundary_present != boundary_present:
+            errors.append(
+                f"{key[0]}:{key[1]}: manifest names_as_string_boundary qualifier presence does "
+                "not match its @[hol] tag"
+            )
+        elif manifest_boundary_present and manifest_boundary_fields != boundary_fields:
             errors.append(
                 f"{key[0]}:{key[1]}: manifest names_as_string_boundary fields do not match its @[hol] tag"
             )
@@ -2006,6 +2085,43 @@ def validate_inventory(
             if "source" not in equality_reviewer_text or "fmap_as_finite_support_equality" not in equality_reviewer_text:
                 errors.append(
                     f"{key[0]}:{key[1]}: reviewed_fmap_as_finite_support_equality requires a "
+                    "source-comparison note naming the qualifier"
+                )
+        manifest_fmap_empty = bool(record.get("fmap_as_finite_support_empty", False))
+        if manifest_fmap_empty != fmap_empty:
+            errors.append(
+                f"{key[0]}:{key[1]}: manifest fmap_as_finite_support_empty does not match its @[hol] tag"
+            )
+        if fmap_empty and (
+            fmap_fields or fmap_result or fmap_relation or fmap_equalities
+            or fmap_parameters or fmap_existentials or fmap_function_positions
+            or fmap_heterogeneous_function_positions or fmap_equality
+        ):
+            errors.append(
+                f"{key[0]}:{key[1]}: fmap_as_finite_support_empty (constant empty "
+                "carrier) is mutually exclusive with other finite-map qualifiers"
+            )
+        if fmap_empty and status == "reviewed_exact":
+            errors.append(
+                f"{key[0]}:{key[1]}: fmap_as_finite_support_empty @[hol] tag cannot have "
+                "reviewed_exact status; use reviewed_fmap_as_finite_support_empty after source comparison"
+            )
+        if fmap_empty and status != "reviewed_fmap_as_finite_support_empty":
+            errors.append(
+                f"{key[0]}:{key[1]}: fmap_as_finite_support_empty @[hol] tag needs a reviewed "
+                "source classification (reviewed_fmap_as_finite_support_empty)"
+            )
+        if not fmap_empty and status == "reviewed_fmap_as_finite_support_empty":
+            errors.append(
+                f"{key[0]}:{key[1]}: reviewed_fmap_as_finite_support_empty needs a "
+                "fmap_as_finite_support_empty @[hol] tag"
+            )
+        if fmap_empty:
+            empty_reviewer_text = reviewer.lower() if isinstance(reviewer, str) else ""
+            if ("source" not in empty_reviewer_text
+                    or "fmap_as_finite_support_empty" not in empty_reviewer_text):
+                errors.append(
+                    f"{key[0]}:{key[1]}: reviewed_fmap_as_finite_support_empty requires a "
                     "source-comparison note naming the qualifier"
                 )
         manifest_words_bitvec = bool(record.get("words_as_type_indexed_bitvec", False))
@@ -2109,7 +2225,7 @@ def validate_inventory(
                 or fmap_relation or fmap_equalities or words_bitvec or fmap_parameters
                 or fmap_existentials or dimension_width or dimension_widths or fmap_function_positions
                 or fmap_heterogeneous_function_positions or reals_cuts or fmap_equality
-                or result_observations or fmap_tuple or nested_list_rel or predicate_domain
+                or fmap_empty or result_observations or fmap_tuple or nested_list_rel or predicate_domain
                 or fmap_universals or generalise_map or generalise_length or infer_subst_submap
             )
             if not other_representation and status != "reviewed_total_function_inhabitants":
@@ -2128,9 +2244,89 @@ def validate_inventory(
                     f"{key[0]}:{key[1]}: total_function_inhabitants requires a "
                     "source-comparison note naming the qualifier and the HOL total function(s) rendered"
                 )
+            inherited_from = record.get("inherited_from")
+            if inherited_from is not None:
+                if not isinstance(inherited_from, str) or not inherited_from.strip():
+                    errors.append(
+                        f"{key[0]}:{key[1]}: inherited_from must name one tagged producer"
+                    )
+                elif inherited_from not in inherited_producers:
+                    errors.append(
+                        f"{key[0]}:{key[1]}: inherited_from names {inherited_from}, which is not "
+                        "a tagged total_function_inhabitants declaration"
+                    )
+                elif "inherited_from" not in reviewer_text:
+                    errors.append(
+                        f"{key[0]}:{key[1]}: inherited_from requires a source-comparison note "
+                        "naming the inherited rendering"
+                    )
+        elif record.get("inherited_from") is not None:
+            errors.append(
+                f"{key[0]}:{key[1]}: inherited_from is only for a "
+                "total_function_inhabitants declaration"
+            )
         elif status == "reviewed_total_function_inhabitants":
             errors.append(
                 f"{key[0]}:{key[1]}: reviewed_total_function_inhabitants needs a matching @[hol] qualifier"
+            )
+        if tuple(record.get("hol_choice_inhabitants", ())) != hol_choice_inhabitants:
+            errors.append(
+                f"{key[0]}:{key[1]}: manifest hol_choice_inhabitants does not match its @[hol] tag"
+            )
+        if hol_choice_inhabitants:
+            choice_modules = {
+                "Flapjack/Pancake/Semantics/PanItree/CompFfi.lean",
+                "Flapjack/Pancake/Semantics/PanItree/Ltree.lean",
+                "Flapjack/Pancake/Semantics/PanItree/Trace.lean",
+                "Flapjack/Pancake/Semantics/PanItree/Equiv.lean",
+            }
+            other_representation = bool(
+                list_fields or names_fields or boundary_fields or fmap_fields or fmap_result
+                or fmap_relation or fmap_equalities or fmap_parameters
+                or fmap_existentials or dimension_width or dimension_widths or fmap_function_positions
+                or fmap_heterogeneous_function_positions or reals_cuts or fmap_equality
+                or result_observations or fmap_tuple or nested_list_rel or predicate_domain
+                or fmap_universals or generalise_map or generalise_length or infer_subst_submap
+                or total_function_inhabitants
+            )
+            expected_choice_status = (
+                "reviewed_hol_choice_inhabitants_words_as_type_indexed_bitvec"
+                if words_bitvec else "reviewed_hol_choice_inhabitants")
+            if (key[0] not in choice_modules or hol_choice_inhabitants != ("σ",) or
+                    other_representation or
+                    status != expected_choice_status):
+                errors.append(f"{key[0]}:{key[1]}: invalid choice-inhabitant site or status")
+            reviewer_text = reviewer.lower() if isinstance(reviewer, str) else ""
+            if "source" not in reviewer_text or "hol_choice_inhabitants" not in reviewer_text:
+                errors.append(
+                    f"{key[0]}:{key[1]}: hol_choice_inhabitants requires a source-comparison note "
+                    "naming the qualifier and the HOL choice operator rendered"
+                )
+        elif status == "reviewed_hol_choice_inhabitants":
+            errors.append(
+                f"{key[0]}:{key[1]}: reviewed_hol_choice_inhabitants needs a matching @[hol] qualifier"
+            )
+        if tuple(record.get("fmap_as_finite_support_cross_carrier", ())) != fmap_cross_carrier:
+            errors.append(
+                f"{key[0]}:{key[1]}: manifest cross-carrier qualifier does not match its @[hol] tag"
+            )
+        if fmap_cross_carrier:
+            cross_sites = REFS["CROSS_CARRIER_SITES"]
+            target = cross_sites.get((hol_path, hol_name))
+            if (target is None or (key[0], key[1]) != target or len(fmap_cross_carrier) < 3 or
+                    status not in ("reviewed_fmap_as_finite_support_cross_carrier",
+                                   "reviewed_fmap_as_finite_support_cross_carrier_words_as_type_indexed_bitvec")):
+                errors.append(f"{key[0]}:{key[1]}: invalid cross-carrier site or status")
+            reviewer_text = reviewer.lower() if isinstance(reviewer, str) else ""
+            if "source" not in reviewer_text or "cross_carrier" not in reviewer_text:
+                errors.append(
+                    f"{key[0]}:{key[1]}: cross-carrier qualifier requires a source-comparison note "
+                    "naming the qualifier and the two carriers"
+                )
+        elif status in ("reviewed_fmap_as_finite_support_cross_carrier",
+                        "reviewed_fmap_as_finite_support_cross_carrier_words_as_type_indexed_bitvec"):
+            errors.append(
+                f"{key[0]}:{key[1]}: cross-carrier status needs a matching @[hol] qualifier"
             )
         if tuple(record.get("hol_existential_inhabitants", ())) != hol_existential_inhabitants:
             errors.append(f"{key[0]}:{key[1]}: existential inhabitants differ from @[hol] tag")
@@ -2221,6 +2417,11 @@ def validate_inventory(
         combined_words_status = (
             "reviewed_fmap_as_finite_support_words_as_type_indexed_bitvec"
         )
+        # The mlstring-as-String rendering may accompany the standard
+        # type-indexed word rendering; both review rules stay separate.
+        names_words_status = (
+            "reviewed_names_as_string_words_as_type_indexed_bitvec"
+        )
         combined_function_words_status = (
             "reviewed_fmap_as_finite_support_function_words_as_type_indexed_bitvec"
         )
@@ -2245,6 +2446,12 @@ def validate_inventory(
         )
         combined_relation_existential_words_status = (
             "reviewed_fmap_as_finite_support_relation_existentials_words_as_type_indexed_bitvec"
+        )
+        # A declaration may consume one canonical map parameter and return one
+        # canonical map through an existential; both witness and review rules
+        # remain separate, so the combined status is its own classification.
+        combined_parameters_existential_status = (
+            "reviewed_fmap_as_finite_support_parameters_existentials"
         )
         if words_bitvec and fmap_fields and status != combined_words_status:
             errors.append(
@@ -2361,6 +2568,9 @@ def validate_inventory(
             combined_existential_words_status,
             combined_relation_existential_words_status,
             combined_equality_words_status,
+            "reviewed_fmap_as_finite_support_cross_carrier_words_as_type_indexed_bitvec",
+            "reviewed_hol_choice_inhabitants_words_as_type_indexed_bitvec",
+            names_words_status,
         }:
             errors.append(
                 f"{key[0]}:{key[1]}: words_as_type_indexed_bitvec @[hol] tag needs a reviewed "
@@ -2389,6 +2599,7 @@ def validate_inventory(
             "reviewed_fmap_as_finite_support_parameters",
             combined_parameter_words_status,
             combined_observation_status,
+            combined_parameters_existential_status,
         }:
             errors.append(
                 f"{key[0]}:{key[1]}: fmap_as_finite_support_parameters needs reviewed_fmap_as_finite_support_parameters status"
@@ -2396,6 +2607,7 @@ def validate_inventory(
         if not fmap_parameters and status in {
             "reviewed_fmap_as_finite_support_parameters",
             combined_parameter_words_status,
+            combined_parameters_existential_status,
         }:
             errors.append(
                 f"{key[0]}:{key[1]}: reviewed_fmap_as_finite_support_parameters needs the matching @[hol] qualifier"
@@ -2406,6 +2618,42 @@ def validate_inventory(
                 errors.append(
                     f"{key[0]}:{key[1]}: reviewed_fmap_as_finite_support_parameters requires a source-comparison note"
                 )
+        parameter_product_status = "reviewed_fmap_as_finite_support_parameter_product_result"
+        if fmap_parameter_product_result and (
+            list_fields or names_fields or boundary_fields or fmap_fields or
+            fmap_result or fmap_relation or fmap_equalities or fmap_parameters or
+            fmap_existentials or words_bitvec or fmap_function_positions or
+            fmap_heterogeneous_function_positions or fmap_tuple or nested_list_rel or
+            predicate_domain or fmap_universals or generalise_map or generalise_length or
+            infer_subst_submap or fmap_empty or cake_display_word or
+            str_tree_as_strings or dimension_width is not None or dimension_widths or
+            reals_cuts or result_observations or fmap_equality
+        ):
+            errors.append(
+                f"{key[0]}:{key[1]}: fmap_as_finite_support_parameter_product_result "
+                "is mutually exclusive with other representation qualifiers"
+            )
+        if fmap_parameter_product_result:
+            if len(fmap_parameter_product_result) != 2:
+                errors.append(
+                    f"{key[0]}:{key[1]}: fmap_as_finite_support_parameter_product_result "
+                    "requires (map_parameter := <binder>) (result_component := component_N)"
+                )
+            if status != parameter_product_status:
+                errors.append(
+                    f"{key[0]}:{key[1]}: fmap_as_finite_support_parameter_product_result "
+                    f"needs {parameter_product_status} status"
+                )
+            reviewer_text = reviewer.lower() if isinstance(reviewer, str) else ""
+            if "source" not in reviewer_text:
+                errors.append(
+                    f"{key[0]}:{key[1]}: {parameter_product_status} requires a "
+                    "source-comparison note"
+                )
+        elif status == parameter_product_status:
+            errors.append(
+                f"{key[0]}:{key[1]}: {parameter_product_status} needs the matching @[hol] qualifier"
+            )
         if status == combined_relation_existential_status and not (fmap_relation and fmap_existentials):
             errors.append(
                 f"{key[0]}:{key[1]}: reviewed_fmap_as_finite_support_relation_existentials "
@@ -2423,6 +2671,7 @@ def validate_inventory(
             universal_status,
             combined_relation_existential_words_status,
             nested_relation_existential_status,
+            combined_parameters_existential_status,
         }:
             errors.append(
                 f"{key[0]}:{key[1]}: fmap_as_finite_support_existentials @[hol] tag needs a reviewed "
@@ -2436,6 +2685,7 @@ def validate_inventory(
             universal_status,
             combined_relation_existential_words_status,
             nested_relation_existential_status,
+            combined_parameters_existential_status,
         }:
             errors.append(
                 f"{key[0]}:{key[1]}: reviewed_fmap_as_finite_support_existentials needs a "
@@ -2569,23 +2819,98 @@ def validate_inventory(
             errors.append(
                 f"{key[0]}:{key[1]}: reviewed_list_as_array needs a qualified @[hol] tag"
             )
-        if names_fields and status == "reviewed_exact":
+        if names_present and status == "reviewed_exact":
             errors.append(
                 f"{key[0]}:{key[1]}: names_as_string @[hol] tag cannot have reviewed_exact status; "
                 "use reviewed_names_as_string after source comparison"
             )
-        if names_fields and status not in {
+        if names_present and status not in {
             "reviewed_names_as_string",
             "reviewed_list_as_array_names_as_string",
+            names_words_status,
         }:
             errors.append(
                 f"{key[0]}:{key[1]}: names_as_string @[hol] tag needs a reviewed "
                 "source classification"
             )
-        if not names_fields and status == "reviewed_names_as_string":
+        if names_present and words_bitvec and status != names_words_status:
+            errors.append(
+                f"{key[0]}:{key[1]}: names_as_string combined with "
+                "words_as_type_indexed_bitvec requires the combined review status "
+                "reviewed_names_as_string_words_as_type_indexed_bitvec"
+            )
+        if status == names_words_status and not (names_present and words_bitvec):
+            errors.append(
+                f"{key[0]}:{key[1]}: reviewed_names_as_string_words_as_type_indexed_bitvec "
+                "needs both the names_as_string and words_as_type_indexed_bitvec qualifiers"
+            )
+        if not names_present and status == "reviewed_names_as_string":
             errors.append(
                 f"{key[0]}:{key[1]}: reviewed_names_as_string needs a names_as_string @[hol] tag"
             )
+        if cake_display_word:
+            if status == "reviewed_exact":
+                errors.append(
+                    f"{key[0]}:{key[1]}: cake_display_word @[hol] tag cannot have reviewed_exact "
+                    "status; use reviewed_cake_display_word (or reviewed_names_as_string when "
+                    "names_as_string is also tagged)"
+                )
+            expected_cake_status = (
+                "reviewed_names_as_string" if names_present else "reviewed_cake_display_word"
+            )
+            if status != expected_cake_status:
+                errors.append(
+                    f"{key[0]}:{key[1]}: cake_display_word needs {expected_cake_status} "
+                    "after source comparison"
+                )
+            reviewer_text = reviewer.lower() if isinstance(reviewer, str) else ""
+            if "source" not in reviewer_text or any(
+                binder.lower() not in reviewer_text for binder in cake_display_word
+            ):
+                errors.append(
+                    f"{key[0]}:{key[1]}: cake_display_word review must name the source and "
+                    "every CakeDisplayWord type binder"
+                )
+        elif status == "reviewed_cake_display_word":
+            errors.append(
+                f"{key[0]}:{key[1]}: reviewed_cake_display_word needs a cake_display_word @[hol] tag"
+            )
+        if str_tree_as_strings and status != "reviewed_str_tree_as_strings":
+            errors.append(
+                f"{key[0]}:{key[1]}: str_tree_as_strings requires "
+                "reviewed_str_tree_as_strings after source comparison"
+            )
+        if status == "reviewed_str_tree_as_strings" and not str_tree_as_strings:
+            errors.append(
+                f"{key[0]}:{key[1]}: reviewed_str_tree_as_strings needs a "
+                "str_tree_as_strings @[hol] tag"
+            )
+        if str_tree_as_strings:
+            reviewer_text = reviewer.lower() if isinstance(reviewer, str) else ""
+            if "source" not in reviewer_text or "str_tree_as_strings" not in reviewer_text:
+                errors.append(
+                    f"{key[0]}:{key[1]}: str_tree_as_strings requires a source-comparison "
+                    "note naming the qualifier"
+                )
+            if (list_fields or names_fields or boundary_fields or fmap_fields
+                    or fmap_result or fmap_function_positions or fmap_tuple
+                    or fmap_heterogeneous_function_positions or fmap_parameters
+                    or fmap_existentials or fmap_relation or fmap_equalities
+                    or fmap_equality or fmap_empty or words_bitvec
+                    or dimension_width is not None or dimension_widths or reals_cuts
+                    or nested_list_rel or predicate_domain or fmap_universals
+                    or generalise_map or generalise_length or infer_subst_submap
+                    or hol_existential_inhabitants or gc_lemma_existential_inhabitants
+                    or new_ref_existential_inhabitants
+                    or write_word64_existential_inhabitants
+                    or hol_unused_existential_inhabitants
+                    or hol_choice_inhabitants or fmap_cross_carrier
+                    or result_observations or total_function_inhabitants
+                    or cake_display_word):
+                errors.append(
+                    f"{key[0]}:{key[1]}: str_tree_as_strings is mutually exclusive "
+                    "with other representation qualifiers"
+                )
         if fmap_fields and status == "reviewed_exact":
             errors.append(
                 f"{key[0]}:{key[1]}: fmap_as_finite_support @[hol] tag cannot have reviewed_exact "
@@ -2667,10 +2992,11 @@ def validate_inventory(
         if status in {
             "reviewed_names_as_string",
             "reviewed_list_as_array_names_as_string",
+            names_words_status,
         }:
             reviewer_text = reviewer.lower() if isinstance(reviewer, str) else ""
             if "source" not in reviewer_text or any(
-                field not in reviewer_text for field in names_fields
+                field.lower() not in reviewer_text for field in names_fields
             ):
                 errors.append(
                     f"{key[0]}:{key[1]}: {status} needs a source-review note that "
@@ -2681,10 +3007,17 @@ def validate_inventory(
                     "byte-observable" if identifier in boundary_fields
                     else "equality/map-key-only"
                 )
-                if f"{identifier}: {classification}" not in reviewer_text:
+                if f"{identifier.lower()}: {classification}" not in reviewer_text:
                     errors.append(
                         f"{key[0]}:{key[1]}: source-review note must classify "
                         f"{identifier} as {classification}"
+                    )
+            if names_present and not names_fields:
+                if "no named binder" not in reviewer_text:
+                    errors.append(
+                        f"{key[0]}:{key[1]}: an empty names_as_string qualifier needs a "
+                        "source-review note stating that no named binder carries the payload "
+                        "(`no named binder`)"
                     )
         if (hol_path is None) != (hol_name is None):
             errors.append(f"{key[0]}:{key[1]}: HOL path and name must both be set or null")

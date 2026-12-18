@@ -431,3 +431,4 @@ val _ = emit_exported "crep_op_def_typed" "crep_op_def";
 val _ = emit_exported "crep_primop_def_typed" "crep_primop_def";
 val _ = capture "clock_eq_simp_typed" "clock_eq_simp";
 val _ = capture "sh_mem_op_clock_typed" "sh_mem_op_clock";
+val _ = emit_exported "evaluate_clock_typed" "evaluate_clock";

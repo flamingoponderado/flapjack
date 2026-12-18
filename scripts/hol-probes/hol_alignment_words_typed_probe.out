@@ -7,3 +7,6 @@ word_slice_def_typed=∀(h :num) (l :num). ((h '' l) :α word -> α word) = (λ(
 w2s_def_typed=∀(b :num) (f :num -> char) (w :α word). w2s b f w = n2s b f (w2n w)
 word_to_hex_string_def_typed=(word_to_hex_string :α word -> string) = (w2s (16 :num) HEX :α word -> string)
 word_replicate_def_typed=∀(n :num) (w :α word). (word_replicate n w :β word) = (FCP(i :num). i < n * dimindex (:α) ∧ w ' (i MOD dimindex (:α)))
+align_ls_typed=align (p :num) (n :α word) ≤₊ n
+aligned_between_typed=¬aligned (p :num) (n :α word) ∧ aligned p (m :α word) ∧ align p n <₊ m ⇒ n <₊ m
+WORD_LOWER_EQ_TRANS_typed=∀(a :α word) (b :α word) (c :α word). a ≤₊ b ∧ b ≤₊ c ⇒ a ≤₊ c

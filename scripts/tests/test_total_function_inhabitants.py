@@ -184,6 +184,22 @@ class TotalFunctionInhabitantsCheckerTest(unittest.TestCase):
         self.assertTrue(self.errors(names=listed(
             "(total_function_inhabitants := [α]) (total_function_inhabitants := [β])")))
 
+    def test_range_and_fevery_renderings_are_reviewed(self):
+        range_signature = (
+            "theorem t {α β : Type} [Nonempty β] (f : HolFiniteMapExact α β) (v : β) : "
+            "v ∈ holFrange f ↔ ∃ k, f.lookup k = some v :="
+        )
+        self.assertEqual(self.errors(signature=range_signature, source=range_signature,
+                                     names=("β",)), [])
+        fevery_signature = (
+            "theorem u {α β : Type} [Nonempty β] (P : α × β → Prop) "
+            "(m : HolFiniteMapExact α β) : fevery P m → fevery P m :="
+        )
+        self.assertEqual(self.errors(signature=fevery_signature, source=fevery_signature,
+                                     names=("β",)), [])
+        plain = "theorem w {α β : Type} [Nonempty β] : True :="
+        self.assertTrue(self.errors(signature=plain, source=plain, names=("β",)))
+
     def test_transitive_rendering_is_restricted_to_the_reviewed_sites(self):
         route = REFS["join_env_locals_transitive_rendering"]
         path = "cakeml/compiler/backend/proofs/data_to_word_gcProofScript.sml"
@@ -253,9 +269,53 @@ class TotalFunctionInhabitantsManifestTest(unittest.TestCase):
             False, (), (), (), (), (), (), (), (), (), inhabitants,
         )}
 
-    def validate(self, record, inhabitants=("α", "β")):
+    def validate(self, record, inhabitants=("α", "β"), tagged=None, records=None):
         return MAP["validate_inventory"](
-            [record], set(), self.tagged(inhabitants), set())
+            records or [record], set(), tagged or self.tagged(inhabitants), set())
+
+    def producer_record(self):
+        return {
+            "hol_path": "cakeml/translator/monadic/monad_base/ml_monadBaseScript.sml",
+            "hol_name": "dref_def",
+            "lean_path": "Flapjack/Translator/Monadic/MonadBase/Refs.lean",
+            "lean_name": "dref",
+            "statement_status": "reviewed_total_function_inhabitants",
+            "total_function_inhabitants": ["α"],
+            "reviewer": "source comparison of the total_function_inhabitants rendering holEl",
+        }
+
+    def tagged_with_producer(self):
+        base = self.tagged()
+        base[("Flapjack/Translator/Monadic/MonadBase/Refs.lean", "dref")] = (
+            "cakeml/translator/monadic/monad_base/ml_monadBaseScript.sml", "dref_def",
+            (), (), (), (), False, (), False, False, (), (), None, (), (), False,
+            False, (), (), (), (), (), (), (), (), (), ("α",))
+        return base
+
+    def test_accepts_a_reviewed_inherited_from(self):
+        record = self.record(reviewer=(
+            "source comparison of the HOL dref statements; inherited_from dref, "
+            "whose total_function_inhabitants rendering is reused"))
+        record["inherited_from"] = "dref"
+        producer = self.producer_record()
+        self.assertEqual(
+            self.validate(record, tagged=self.tagged_with_producer(),
+                          records=[producer, record]), [])
+
+    def test_rejects_an_unknown_inherited_from(self):
+        record = self.record(reviewer=(
+            "source comparison; inherited_from missingProducer, whose "
+            "total_function_inhabitants rendering is reused"))
+        record["inherited_from"] = "missingProducer"
+        producer = self.producer_record()
+        self.assertTrue(
+            self.validate(record, tagged=self.tagged_with_producer(),
+                          records=[producer, record]))
+
+    def test_rejects_inherited_from_without_the_qualifier(self):
+        record = self.record(inhabitants=())
+        record["inherited_from"] = "dref"
+        self.assertTrue(self.validate(record, inhabitants=()))
 
     def test_accepts_the_qualifier_alone(self):
         self.assertEqual(self.validate(self.record()), [])

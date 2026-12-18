@@ -1,0 +1,2 @@
+fix_clock_IMP_LESS_EQ_typed=∀(x :β # (γ, δ) state). fix_clock (s :(α, 'ffi) state) x = ((res :β),(s1 :(γ, δ) state)) ⇒ s1.clock ≤ s.clock
+set_vars_clock_typed=∀(ns :num list) (vs :α word_loc list) (s :(α, β) state). (set_vars ns vs s).clock = s.clock

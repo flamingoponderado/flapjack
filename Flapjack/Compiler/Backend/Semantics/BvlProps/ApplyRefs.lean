@@ -35,7 +35,6 @@ theorem applyNumeric_refs_mono {C F : Type} (op : ClosLang.Op) (args : List Valu
     (state next : State C F) (value : Value) (run : applyNumeric op args state = some (value, next))
     (key : Nat) (present : state.refs.lookup key ≠ none) : next.refs.lookup key ≠ none := by
   unfoldSplit applyNumeric
-  all_goals aesop
 
 /-- Block operations preserve the reference domain, including constant
 construction. This is untagged Flapjack infrastructure for `do_app_refs_SUBSET`. -/

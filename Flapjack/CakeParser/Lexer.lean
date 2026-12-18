@@ -27,7 +27,9 @@ inductive Symbol where
   | errorS
   deriving DecidableEq, Repr
 
-private def ascii (s : String) : List HolChar := (ofString s).explode
+/-- Spelling of a `words` entry as a character list (HOL's string literals).
+Public so the `lexer_impl` counterparts can state the spelling form directly. -/
+def ascii (s : String) : List HolChar := (ofString s).explode
 private def isAlpha (c : HolChar) : Bool :=
   (65 ≤ c.toNat && c.toNat ≤ 90) || (97 ≤ c.toNat && c.toNat ≤ 122)
 private def isDigit (c : HolChar) : Bool := 48 ≤ c.toNat && c.toNat ≤ 57
@@ -92,6 +94,165 @@ def tokenOfSymbol : Symbol → Token
   | .longS xs s => .longidT (toPath (xs.map .implode)) (.implode s)
   | .ffiS s => .ffiT (.implode s)
   | .otherS s => getToken s
+
+/-- Generic bridge from the `words` table to `getToken`: if the table has
+    exactly one entry carrying token `t` (spelling `w`) and exactly one entry
+    spelled `ascii w`, then `getToken s = t` iff `s` is that spelling.  The
+    fallback branch of `getToken` can never produce `t`. -/
+private theorem getToken_eq_iff (s : List HolChar) (w : String) (t : Token)
+    (hTok : words.filter (fun p : String × Token => p.2 == t) = [(w, t)])
+    (hSpell : words.filter (fun p : String × Token => ascii p.1 == ascii w) = [(w, t)])
+    (hfb : ∀ s' : List HolChar,
+      (match s' with
+        | [] => Token.lexErrorT
+        | c :: _ =>
+            if c == 39 then Token.tyvarT (.implode s')
+            else if isAlpha c then Token.alphaT (.implode s')
+            else Token.symbolT (.implode s')) ≠ t) :
+    getToken s = t ↔ s = ascii w := by
+  have hmem : (w, t) ∈ words := by
+    have h1 : (w, t) ∈ words.filter (fun p : String × Token => p.2 == t) := by
+      rw [hTok]
+      exact List.mem_singleton.2 rfl
+    exact (List.mem_filter.1 h1).1
+  have huniqTok : ∀ p ∈ words, p.2 = t → p = (w, t) := by
+    intro p hp h2
+    have hf : (fun q : String × Token => q.2 == t) p = true := beq_iff_eq.2 h2
+    have h1 : p ∈ words.filter (fun q : String × Token => q.2 == t) :=
+      List.mem_filter.2 ⟨hp, hf⟩
+    rw [hTok] at h1
+    exact List.mem_singleton.1 h1
+  have huniqSpell : ∀ p ∈ words, ascii p.1 = ascii w → p = (w, t) := by
+    intro p hp h3
+    have hf : (fun q : String × Token => ascii q.1 == ascii w) p = true := beq_iff_eq.2 h3
+    have h1 : p ∈ words.filter (fun q : String × Token => ascii q.1 == ascii w) :=
+      List.mem_filter.2 ⟨hp, hf⟩
+    rw [hSpell] at h1
+    exact List.mem_singleton.1 h1
+  unfold getToken
+  split
+  · rename_i w' tok' hp
+    have hmemP : (w', tok') ∈ words := List.mem_of_find?_eq_some hp
+    have hP := List.find?_some hp
+    simp only at hP
+    have hPs : ascii w' = s := beq_iff_eq.1 hP
+    constructor
+    · intro heq
+      have hpw : (w', tok') = (w, t) := huniqTok (w', tok') hmemP heq
+      simp only [Prod.mk.injEq] at hpw
+      rw [← hpw.1, ← hPs]
+    · intro hs
+      have hsp : (w', tok') = (w, t) := huniqSpell (w', tok') hmemP (by rw [hPs, hs])
+      simp only [Prod.mk.injEq] at hsp
+      rw [← hsp.2]
+  · rename_i hnone
+    constructor
+    · intro h
+      exact absurd h (hfb s)
+    · intro hs
+      have hfalse := (List.find?_eq_none.1 hnone) (w, t) hmem
+      simp only [] at hfalse
+      rw [beq_iff_eq.2 hs.symm] at hfalse
+      exact absurd hfalse (by simp)
+
+/-- Original `token_of_sym_EQ_LEMMA` (`lexer_implScript.sml:441`): the seven
+    token spellings that `token_of_sym` maps to the grouping tokens are exactly
+    the `OtherS` spellings the alt lexer tests for. -/
+theorem tokenOfSymbol_eq_lemma (q : Symbol) :
+    (tokenOfSymbol q = .letT ↔ q = .otherS (ascii "let")) ∧
+    (tokenOfSymbol q = .endT ↔ q = .otherS (ascii "end")) ∧
+    (tokenOfSymbol q = .sigT ↔ q = .otherS (ascii "sig")) ∧
+    (tokenOfSymbol q = .structT ↔ q = .otherS (ascii "struct")) ∧
+    (tokenOfSymbol q = .semicolonT ↔ q = .otherS (ascii ";")) ∧
+    (tokenOfSymbol q = .rparT ↔ q = .otherS (ascii ")")) ∧
+    (tokenOfSymbol q = .lparT ↔ q = .otherS (ascii "(")) := by
+  cases q with
+  | otherS s =>
+      simp only [tokenOfSymbol, Symbol.otherS.injEq]
+      exact ⟨getToken_eq_iff s "let" .letT (by decide) (by decide) (by
+                intro s'
+                cases s' with
+                | nil => simp
+                | cons c cs =>
+                    simp only []
+                    split
+                    · simp
+                    · split
+                      · simp
+                      · simp),
+        getToken_eq_iff s "end" .endT (by decide) (by decide) (by
+                intro s'
+                cases s' with
+                | nil => simp
+                | cons c cs =>
+                    simp only []
+                    split
+                    · simp
+                    · split
+                      · simp
+                      · simp),
+        getToken_eq_iff s "sig" .sigT (by decide) (by decide) (by
+                intro s'
+                cases s' with
+                | nil => simp
+                | cons c cs =>
+                    simp only []
+                    split
+                    · simp
+                    · split
+                      · simp
+                      · simp),
+        getToken_eq_iff s "struct" .structT (by decide) (by decide) (by
+                intro s'
+                cases s' with
+                | nil => simp
+                | cons c cs =>
+                    simp only []
+                    split
+                    · simp
+                    · split
+                      · simp
+                      · simp),
+        getToken_eq_iff s ";" .semicolonT (by decide) (by decide) (by
+                intro s'
+                cases s' with
+                | nil => simp
+                | cons c cs =>
+                    simp only []
+                    split
+                    · simp
+                    · split
+                      · simp
+                      · simp),
+        getToken_eq_iff s ")" .rparT (by decide) (by decide) (by
+                intro s'
+                cases s' with
+                | nil => simp
+                | cons c cs =>
+                    simp only []
+                    split
+                    · simp
+                    · split
+                      · simp
+                      · simp),
+        getToken_eq_iff s "(" .lparT (by decide) (by decide) (by
+                intro s'
+                cases s' with
+                | nil => simp
+                | cons c cs =>
+                    simp only []
+                    split
+                    · simp
+                    · split
+                      · simp
+                      · simp)⟩
+  | stringS x => simp [tokenOfSymbol]
+  | charS x => simp [tokenOfSymbol]
+  | numberS x => simp [tokenOfSymbol]
+  | wordS x => simp [tokenOfSymbol]
+  | longS x y => simp [tokenOfSymbol]
+  | ffiS x => simp [tokenOfSymbol]
+  | errorS => simp [tokenOfSymbol]
 
 private def readWhile (p : HolChar → Bool) : List HolChar → List HolChar × List HolChar
   | [] => ([], [])

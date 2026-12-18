@@ -151,7 +151,8 @@ theorem interpreter_correct_if_value {C F : Type} (condition yes no : ClosLang.E
     have bound := ClosSem.evaluate_clock_le [condition] env source
     simpa [conditionRun] using bound
   obtain ⟨branchExtra, targetFinal, targetBranch, finalRel⟩ :=
-    branchIH env sourceMid targetMid sourceFinal result branchRun (interpAssum_le assumption sourceBound) midRel notTypeError
+    branchIH env sourceMid targetMid sourceFinal result branchRun
+      (interpAssum_le ⟨assumption, sourceBound⟩) midRel notTypeError
   let offset := 3 + branchExtra
   let enlarged := { target with clock := 3 + ((conditionExtra + target.clock) + offset) }
   let enlargedMid := { targetMid with clock := targetMid.clock + offset }

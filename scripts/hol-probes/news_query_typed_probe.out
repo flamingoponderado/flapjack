@@ -1,0 +1,1 @@
+query_news_def_typed=∀(s :mlstring). query_news s ⇔ MEM s [«varshifts»; «exndecls»; «add_with_carry»; «structs»; «inline»; «16bitshmem»; «shapedecls»; «shapechecks»; «globals»; «top»; «staticchecks»; «annots»; «emptyblocks»; «st»; «biw»; «32bitshmem»; «main_return»; «explore»; «mep»; «swcomp»; «andor»]

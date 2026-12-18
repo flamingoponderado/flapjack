@@ -2,6 +2,8 @@ module
 
 public import Flapjack.Compiler.Backend.Semantics.ClosSem.Install
 public import Flapjack.Compiler.Backend.Semantics.ClosSem.EvaluateClock
+public import Flapjack.Compiler.Backend.Semantics.ClosProps.DecodeRelations
+public import Flapjack.Compiler.Backend.Semantics.ClosProps.SimpleRelations
 public import Flapjack.SemanticPrimitivesProps.ResultRelation
 public import Mathlib.Data.List.Forall2
 
@@ -117,4 +119,233 @@ theorem evaluate_install_eq {C F : Type} (trace : BackendCommon.Tra) (args : Lis
       split <;> simp_all
       rfl
 
+/-- The post-install state: installed code, shifted oracle, one less clock. -/
+private def installNext {C F : Type} (state : State C F)
+    (auxiliary : List (Nat × Nat × ClosLang.Exp)) : State C F :=
+  let shifted := { state with code := state.code.updateListEq auxiliary }
+  let newOracle := Flapjack.holShiftSeq 1 state.compileOracle
+  { shifted with compileOracle := newOracle, clock := state.clock - 1 }
+
+/-- Empty install code leaves the canonical code map unchanged. -/
+private theorem updateListEq_nil {α β : Type} [DecidableEq α] (map : HolFiniteMapExact α β) :
+    map.updateListEq [] = map := by
+  cases map
+  rfl
+
+/-- A two-element install whose first argument does not decode to bytes fails
+    with a type error and leaves the state unchanged. -/
+private theorem doInstall_bytes_none {C F : Type} (a b : Value) (state : State C F)
+    (hbytes : valueToBytes a = none) :
+    doInstall [a, b] state = (.err (.abort .typeError), state) := by
+  classical
+  unfold doInstall
+  simp [hbytes]
+
+/-- A two-element install whose second argument does not decode to words fails
+    with a type error and leaves the state unchanged. -/
+private theorem doInstall_words_none {C F : Type} (a b : Value) (state : State C F)
+    (bytes : List (BitVec 8))
+    (hbytes : valueToBytes a = some bytes) (hwords : valueToWords b = none) :
+    doInstall [a, b] state = (.err (.abort .typeError), state) := by
+  classical
+  unfold doInstall
+  simp [hbytes, hwords]
+
+section InstallClassical
+
+open Classical
+
+/-- A two-element install with both decoders succeeding and an empty auxiliary
+    code list, spelled out. -/
+private theorem doInstall_two {C F : Type} (a b : Value) (state : State C F)
+    (bytes : List (BitVec 8)) (words : List (BitVec 64))
+    (hbytes : valueToBytes a = some bytes) (hwords : valueToWords b = some words)
+    (auxNil : (state.compileOracle 0).2.2 = []) :
+    doInstall [a, b] state =
+      let config := (state.compileOracle 0).1
+      let expressions := (state.compileOracle 0).2.1
+      let newOracle := Flapjack.holShiftSeq 1 state.compileOracle
+      match state.compile config (expressions, []) with
+      | some (compiledBytes, compiledWords, nextConfig) =>
+        if bytes = compiledBytes ∧ words = compiledWords ∧
+            (newOracle 0).1 = nextConfig ∧ expressions ≠ [] then
+          if state.clock = 0 then (.err (.abort .timeoutError), installNext state [])
+          else (.val expressions, installNext state [])
+        else (.err (.abort .typeError), state)
+      | none => (.err (.abort .typeError), state) := by
+  classical
+  unfold doInstall
+  simp [hbytes, hwords, auxNil, installNext, updateListEq_nil]
+  rfl
+
+end InstallClassical
+
+/-- Original `simple_val_rel_do_install` (`closPropsScript.sml`): installation
+    either fails identically on both sides or preserves both relations. -/
+@[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "simple_val_rel_do_install"
+  (fmap_as_finite_support := [refs, code])]
+theorem simpleValRel_doInstall {C F : Type} (comp : Program → Program)
+    (vr : Value → Value → Prop) (sr : State C F → State C F → Prop)
+    (cr : List ClosLang.Exp → List ClosLang.Exp → Prop)
+    (s t : State C F) (xs ys : List Value)
+    (h : simpleValRel vr ∧ simpleCompileStateRel vr sr comp cr)
+    (related : sr s t ∧ List.Forall₂ vr xs ys) :
+    (match doInstall xs s with
+     | (.err err1, s1) =>
+        ∃ err2 t1, doInstall ys t = (.err err2, t1) ∧
+          Flapjack.SemanticPrimitivesProps.excRel vr err1 err2 ∧ sr s1 t1
+     | (.val exps1, s1) =>
+        ∃ exps2 t1, sr s1 t1 ∧ exps1 ≠ [] ∧ cr exps1 exps2 ∧
+          doInstall ys t = (.val exps2, t1)) := by
+  classical
+  obtain ⟨simple, compileRel⟩ := h
+  obtain ⟨srt, rel⟩ := related
+  let InstallRel : (Result (List ClosLang.Exp) Value × State C F) →
+      (Result (List ClosLang.Exp) Value × State C F) → Prop :=
+    fun r1 r2 =>
+      match r1.1, r2.1 with
+      | .err e, .err f =>
+        Flapjack.SemanticPrimitivesProps.excRel vr e f ∧ sr r1.2 r2.2
+      | .val xs, .val ys => xs ≠ [] ∧ cr xs ys ∧ sr r1.2 r2.2
+      | _, _ => False
+  have relIff : ∀ (r1 r2 : Result (List ClosLang.Exp) Value) (s t : State C F),
+      InstallRel (r1, s) (r2, t) ↔
+        match r1, r2 with
+        | .err e, .err f => Flapjack.SemanticPrimitivesProps.excRel vr e f ∧ sr s t
+        | .val xs, .val ys => xs ≠ [] ∧ cr xs ys ∧ sr s t
+        | _, _ => False := by
+    intro r1 r2 s t
+    simp only [InstallRel]
+  refine doInstallLemmaOf (ValueRel := vr) (StateRel := sr) (CodeRel := cr)
+    (InstallRel := InstallRel) relIff s t xs ys ?_
+  refine install_related (ValueRel := vr) (StateRel := sr) (InstallRel := InstallRel)
+    ?_ ?_ s t xs ys srt rel
+  · intro s t a b x y srt va vb
+    have bytesEq : valueToBytes a = valueToBytes x :=
+      simpleValRel_valueToBytes vr a x ⟨simple, va⟩
+    have wordsEq : valueToWords b = valueToWords y :=
+      simpleValRel_valueToWords b y vr ⟨simple, vb⟩
+    obtain ⟨clockEq, compileEq, oracleEq, crClause, auxClause, shiftClause⟩ :=
+      compileRel.2 s t srt
+    have auxNilS : (s.compileOracle 0).2.2 = [] := auxClause 0
+    obtain ⟨compNil, expsLen, crExps⟩ :=
+      crClause 0 _ _ (s.compileOracle 0).2.1 (s.compileOracle 0).2.2 rfl rfl
+    have tOracle : t.compileOracle 0 = ((s.compileOracle 0).1, comp ((s.compileOracle 0).2)) := by
+      have h := congrFun oracleEq 0
+      simpa [Function.comp_def, Flapjack.Compiler.Backend.BackendProps.pureCo] using h
+    have auxNilT : (t.compileOracle 0).2.2 = [] := by
+      rw [tOracle]
+      exact compNil
+    have hcomp : comp ((s.compileOracle 0).2) = ((comp ((s.compileOracle 0).2)).1, []) := by
+      rw [← compNil]
+    have hpair : (s.compileOracle 0).2 = ((s.compileOracle 0).2.1, []) := by
+      rw [← auxNilS]
+    have compileAgree :
+        s.compile (s.compileOracle 0).1 ((s.compileOracle 0).2.1, [])
+          = t.compile (s.compileOracle 0).1 ((comp ((s.compileOracle 0).2)).1, []) := by
+      have h := congrFun (congrFun compileEq (s.compileOracle 0).1) (s.compileOracle 0).2
+      simp only [Flapjack.Compiler.Backend.BackendProps.pureCc] at h
+      have h' : s.compile (s.compileOracle 0).1 ((s.compileOracle 0).2.1, [])
+          = t.compile (s.compileOracle 0).1 (comp ((s.compileOracle 0).2)) := by
+        rw [← hpair]
+        exact h
+      rw [hcomp] at h'
+      exact h'
+    have shiftAgree : (Flapjack.holShiftSeq 1 s.compileOracle 0).1
+        = (Flapjack.holShiftSeq 1 t.compileOracle 0).1 := by
+      have h := congrFun oracleEq 1
+      simp only [Function.comp_def] at h
+      simp only [Flapjack.holShiftSeq, Nat.zero_add]
+      rw [h]
+      simp [Flapjack.Compiler.Backend.BackendProps.pureCo]
+    cases hb : valueToBytes a with
+    | none =>
+      have hx : valueToBytes x = none := by
+        rw [← bytesEq]
+        exact hb
+      rw [doInstall_bytes_none a b s hb, doInstall_bytes_none x y t hx]
+      exact ⟨rfl, srt⟩
+    | some bytes =>
+      have hx : valueToBytes x = some bytes := by
+        rw [← bytesEq]
+        exact hb
+      cases hw : valueToWords b with
+      | none =>
+        have hy : valueToWords y = none := by
+          rw [← wordsEq]
+          exact hw
+        rw [doInstall_words_none a b s bytes hb hw, doInstall_words_none x y t bytes hx hy]
+        exact ⟨rfl, srt⟩
+      | some words =>
+        have hy : valueToWords y = some words := by
+          rw [← wordsEq]
+          exact hw
+        rw [doInstall_two a b s bytes words hb hw auxNilS,
+          doInstall_two x y t bytes words hx hy auxNilT]
+        simp only [InstallRel]
+        rw [tOracle, compileAgree]
+        cases hrun : t.compile (s.compileOracle 0).1 ((comp ((s.compileOracle 0).2)).1, []) with
+        | none =>
+          dsimp only
+          exact ⟨rfl, srt⟩
+        | some compiled =>
+          obtain ⟨compiledBytes, compiledWords, nextConfig⟩ := compiled
+          dsimp only
+          have condIff : (bytes = compiledBytes ∧ words = compiledWords ∧
+              (Flapjack.holShiftSeq 1 s.compileOracle 0).1 = nextConfig ∧
+              (s.compileOracle 0).2.1 ≠ []) ↔
+            (bytes = compiledBytes ∧ words = compiledWords ∧
+              (Flapjack.holShiftSeq 1 t.compileOracle 0).1 = nextConfig ∧
+              (comp ((s.compileOracle 0).2)).1 ≠ []) := by
+            have lenIff : (s.compileOracle 0).2.1 = [] ↔
+                ((comp ((s.compileOracle 0).2)).1 = []) := by
+              rw [← List.length_eq_zero_iff, ← List.length_eq_zero_iff, expsLen]
+            constructor
+            · intro h
+              exact ⟨h.1, h.2.1, shiftAgree ▸ h.2.2.1,
+                fun hc => h.2.2.2 (lenIff.mpr hc)⟩
+            · intro h
+              exact ⟨h.1, h.2.1, shiftAgree.symm ▸ h.2.2.1,
+                fun hc => h.2.2.2 (lenIff.mp hc)⟩
+          have stateEqS : installNext s [] = compileRelShiftState s (s.clock - 1) := by
+            simp only [installNext, compileRelShiftState, updateListEq_nil]
+          have stateEqT : installNext t [] = compileRelShiftState t (t.clock - 1) := by
+            simp only [installNext, compileRelShiftState, updateListEq_nil]
+          by_cases cond : bytes = compiledBytes ∧ words = compiledWords ∧
+              (Flapjack.holShiftSeq 1 t.compileOracle 0).1 = nextConfig ∧
+              (comp ((s.compileOracle 0).2)).1 ≠ []
+          · have condS := condIff.mpr cond
+            rw [if_pos condS, if_pos cond]
+            have clockIff : (s.clock = 0) ↔ (t.clock = 0) := by rw [clockEq]
+            by_cases zero : s.clock = 0
+            · have zeroT : t.clock = 0 := clockIff.mp zero
+              rw [if_pos zero, if_pos zeroT]
+              refine ⟨rfl, ?_⟩
+              rw [stateEqS, stateEqT, clockEq]
+              exact shiftClause (s.clock - 1)
+            · have zeroT : ¬ t.clock = 0 := fun h0 => zero (clockIff.mpr h0)
+              rw [if_neg zero, if_neg zeroT]
+              refine ⟨condS.2.2.2, crExps, ?_⟩
+              rw [stateEqS, stateEqT, clockEq]
+              exact shiftClause (s.clock - 1)
+          · have condS : ¬ (bytes = compiledBytes ∧ words = compiledWords ∧
+                (Flapjack.holShiftSeq 1 s.compileOracle 0).1 = nextConfig ∧
+                (s.compileOracle 0).2.1 ≠ []) := fun hc => cond (condIff.mp hc)
+            rw [if_neg condS, if_neg cond]
+            exact ⟨rfl, srt⟩
+  · intro s t srt
+    exact ⟨rfl, srt⟩
+
 end Flapjack.Compiler.Backend.ClosProps
+
+namespace Flapjack.Compiler.Backend.ClosProps.InstallStepPort
+
+open ClosSem
+
+/-- Closure states use the canonical finite-map codec. -/
+theorem holFmapAsFiniteSupportWitness {C F : Type} :
+    (∀ s : StateBroad C F, (State.ofBroad s).toBroad = s) ∧
+      (∀ s : State C F, State.ofBroad s.toBroad = s) :=
+  ClosSem.holFmapAsFiniteSupportWitness
+
+end Flapjack.Compiler.Backend.ClosProps.InstallStepPort

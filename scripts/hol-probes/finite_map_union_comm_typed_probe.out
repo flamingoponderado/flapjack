@@ -1,0 +1,1 @@
+FUNION_COMM_typed=∀(f :α |-> β) (g :α |-> β). DISJOINT (FDOM f) (FDOM g) ⇒ f ⊌ g = g ⊌ f

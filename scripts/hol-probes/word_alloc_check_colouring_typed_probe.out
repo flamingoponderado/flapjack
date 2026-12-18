@@ -1,0 +1,1 @@
+check_colouring_ok_alt_def_typed=(∀(col :num -> α). check_colouring_ok_alt col ([] :β sptree$num_map list) ⇔ T) ∧ ∀(col :num -> α) (x :β sptree$num_map) (xs :β sptree$num_map list). check_colouring_ok_alt col (x::xs) ⇔ (let (names :α list) = MAP (col ∘ (FST :num # β -> num)) (toAList x) in ALL_DISTINCT names ∧ check_colouring_ok_alt col xs)

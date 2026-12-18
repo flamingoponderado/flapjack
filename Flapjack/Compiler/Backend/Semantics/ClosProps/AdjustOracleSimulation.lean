@@ -315,4 +315,38 @@ theorem semanticsCurryI {S C F : Type} (ffi : HolFfiState F) (maxApp : Nat)
         rcases value with ⟨bytes, words, next⟩
         simp [BackendProps.stateCc, result]
 
+/-- The supplied code map retains its canonical lookup and finite support. -/
+theorem holFmapAsFiniteSupportParamWitness_semanticsCurryIGen_code
+    (code : HolFiniteMapExact Nat (Nat × ClosLang.Exp)) :
+    mapofBroad (maptoBroadlookup code) code.finiteSupport = code := by
+  cases code
+  rfl
+
+/-- The generalised identity-state compiler callback preserves closure
+observations. -/
+@[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "semantics_CURRY_I_gen"
+  (fmap_as_finite_support_parameters := [code])]
+theorem semanticsCurryIGen {S C F : Type} (co : CompileOracle (S × C))
+    (ccX : (S × C) → Program → Option (List (BitVec 8) × List (BitVec 64) × (S × C)))
+    (cc : Compiler C) (ffi : HolFfiState F) (maxApp : Nat)
+    (code : HolFiniteMapExact Nat (Nat × ClosLang.Exp)) (es : List ClosLang.Exp)
+    (h : ∀ n x y, co n = (x, y) → ccX x y =
+      BackendProps.stateCc (fun s p => (s, p)) cc x y)
+    (nonFail : semantics ffi maxApp code co ccX es ≠ .fail) :
+    semantics ffi maxApp code (BackendProps.stateCo (fun s p => (s, p)) co) cc es =
+      semantics ffi maxApp code co ccX es := by
+  apply semanticsAdjOrac ffi maxApp code co ccX es
+    (BackendProps.stateCo (fun s p => (s, p)) co) cc Prod.snd
+  refine ⟨nonFail, ?_, ?_⟩
+  · funext n
+    simp [BackendProps.stateCo]
+  · intro n x y entry
+    rw [h n x y entry]
+    simp only [BackendProps.stateCc]
+    cases cc (Prod.snd x) y with
+    | none => rfl
+    | some value =>
+      rcases value with ⟨bytes, words, next⟩
+      rfl
+
 end Flapjack.Compiler.Backend.ClosProps.AdjustOracle

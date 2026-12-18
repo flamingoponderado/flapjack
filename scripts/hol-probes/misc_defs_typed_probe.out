@@ -12,3 +12,21 @@ mem_eq_imp_asm_write_bytearray_eq_typed=∀(a :α word) (bs :word8 list). (m1 :�
 empty_sub_typed=isEmpty (difference (a :α sptree$num_map) (b :α sptree$num_map)) ∧ subspt b a ⇒ (domain a :num -> bool) = (domain b :num -> bool)
 ALL_DISTINCT_FLAT_typed=∀(l :α list list). ALL_DISTINCT (FLAT l) ⇔ (∀(l0 :α list). MEM l0 l ⇒ ALL_DISTINCT l0) ∧ ∀(i :num) (j :num). i < j ∧ j < LENGTH l ⇒ ∀(e :α). MEM e l❲i❳ ⇒ ¬MEM e l❲j❳
 asm_write_bytearray_unchanged_all_words_typed=∀(a :α word) (bs :word8 list) (m :α word -> word8) (z :word8) (x :α word). x ∉ all_words a (LENGTH bs) ∧ z = m x ⇒ asm_write_bytearray a bs m x = z
+num_to_hex_string_def_typed=num_to_hex_string = n2s (16 :num) HEX
+num_to_hex_string_length_1_typed=∀(x :num). x < (16 :num) ⇒ STRLEN (num_to_hex_string x) = (1 :num)
+num_to_hex_string_length_2_typed=∀(x :num). (16 :num) ≤ x ∧ x < (256 :num) ⇒ STRLEN (num_to_hex_string x) = (2 :num)
+fmap_update_def_typed=∀(f :α |-> β) (k :α) (v :β). fmap_update f k v = f⟨k ↦ v⟩
+shift_left_def_typed=∀(n :num) (a :α word). shift_left a n = if n = (0 :num) then a else if a = (0w :α word) ∨ n > dimindex (:α) then (0w :α word) else if n > (32 :num) then shift_left (a ≪ (32 :num)) (n − (32 :num)) else if n > (16 :num) then shift_left (a ≪ (16 :num)) (n − (16 :num)) else if n > (8 :num) then shift_left (a ≪ (8 :num)) (n − (8 :num)) else shift_left (a ≪ (1 :num)) (n − (1 :num))
+shift_right_def_typed=∀(n :num) (a :α word). shift_right a n = if n = (0 :num) then a else if a = (0w :α word) ∨ n > dimindex (:α) then (0w :α word) else if n > (32 :num) then shift_right (a ⋙ (32 :num)) (n − (32 :num)) else if n > (16 :num) then shift_right (a ⋙ (16 :num)) (n − (16 :num)) else if n > (8 :num) then shift_right (a ⋙ (8 :num)) (n − (8 :num)) else shift_right (a ⋙ (1 :num)) (n − (1 :num))
+arith_shift_right_def_typed=∀(n :num) (a :α word). arith_shift_right a n = if n = (0 :num) then a else if a = (0w :α word) ∨ n > dimindex (:α) ∧ ¬word_msb a then (0w :α word) else if a = -(1w :α word) ∨ n > dimindex (:α) ∧ word_msb a then -(1w :α word) else if n > (32 :num) then arith_shift_right (a ≫ (32 :num)) (n − (32 :num)) else if n > (16 :num) then arith_shift_right (a ≫ (16 :num)) (n − (16 :num)) else if n > (8 :num) then arith_shift_right (a ≫ (8 :num)) (n − (8 :num)) else arith_shift_right (a ≫ (1 :num)) (n − (1 :num))
+any_word64_ror_def_typed=∀(w :word64) (n :num). any_word64_ror w n = if (64 :num) ≤ n then any_word64_ror w (n − (64 :num)) else if (32 :num) ≤ n then any_word64_ror (w ⇄ (32 :num)) (n − (32 :num)) else if (16 :num) ≤ n then any_word64_ror (w ⇄ (16 :num)) (n − (16 :num)) else if (8 :num) ≤ n then any_word64_ror (w ⇄ (8 :num)) (n − (8 :num)) else if (4 :num) ≤ n then any_word64_ror (w ⇄ (4 :num)) (n − (4 :num)) else if (2 :num) ≤ n then any_word64_ror (w ⇄ (2 :num)) (n − (2 :num)) else if (1 :num) ≤ n then w ⇄ (1 :num) else w
+shift_left_rwt_typed=∀(a :α word) (n :num). a ≪ n = shift_left a n
+shift_right_rwt_typed=∀(a :α word) (n :num). a ⋙ n = shift_right a n
+arith_shift_right_rwt_typed=∀(a :α word) (n :num). a ≫ n = arith_shift_right a n
+bytes_in_memory_change_domain_typed=∀(a :α word) (bs :word8 list) (m :α word -> word8) (md1 :α word -> bool) (md2 :α word -> bool). bytes_in_memory a bs m md1 ∧ (∀(n :num). n < LENGTH bs ∧ a + (n2w n :α word) ∈ md1 ⇒ a + (n2w n :α word) ∈ md2) ⇒ bytes_in_memory a bs m md2
+word_lt_0w_typed=(2 :num) * (n :num) < dimword (:α) ⇒ ((0w :α word) < (n2w n :α word) ⇔ (0 :num) < n)
+word_sub_lt_typed=(0w :α word) < (n :α word) ∧ (0w :α word) < (m :α word) ∧ n ≤ m ⇒ m − n < m
+num_from_hex_string_length_2_typed=num_from_hex_string (STRING (d1 :char) (STRING (d2 :char) ("" :string))) < (256 :num)
+num_from_hex_string_leading_0_typed=∀(ls :string). ls ≠ ("" :string) ⇒ num_from_hex_string (STRING #"0" ls) = num_from_hex_string ls
+num_from_hex_string_length_2_less_16_typed=∀(h1 :char) (h2 :char). isHexDigit h1 ⇒ num_from_hex_string (STRING h1 (STRING h2 ("" :string))) < (16 :num) ⇒ h1 = #"0"
+num_from_hex_string_num_to_hex_string_typed=num_from_hex_string (num_to_hex_string (n :num)) = n

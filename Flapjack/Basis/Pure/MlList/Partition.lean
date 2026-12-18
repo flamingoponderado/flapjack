@@ -52,4 +52,13 @@ theorem partitionNeg {α : Type} (f : α → Bool) (l : List α) :
     (partition f l).2 = l.filter (fun x => !f x) := by
   simp [partition, partitionAux_eq]
 
+/-- Original `partition_aux_thm` (a `[local]` theorem): the auxiliary
+partition is the two reversed accumulator prefixes followed by the two
+filters. -/
+@[hol "cakeml/basis/pure/mllistScript.sml" "partition_aux_thm"]
+theorem partitionAux_thm {α : Type} (f : α → Bool) (l l1 l2 : List α) :
+    partitionAux f l l1 l2 =
+      (l1.reverse ++ l.filter f, l2.reverse ++ l.filter (fun x => !f x)) :=
+  partitionAux_eq f l l1 l2
+
 end Flapjack.Basis.Pure.MlList

@@ -210,6 +210,43 @@ class GeneraliseLengthQualifierInventoryTest(unittest.TestCase):
             {key: base[:2] + (("other",),) + base[3:] + (values,)}, set()))
 
 
+class ParametersExistentialsQualifierInventoryTest(unittest.TestCase):
+    def test_both_fields_and_the_combined_status_are_required(self):
+        record = {
+            "hol_path": "cakeml/misc/miscScript.sml",
+            "hol_name": "INJ_has_fmap_linv",
+            "lean_path": "Flapjack/Misc/FmapLinv.lean",
+            "lean_name": "injHasFmapLinv",
+            "statement_status":
+                "reviewed_fmap_as_finite_support_parameters_existentials",
+            "reviewer": "source comparison of the f parameter and the g existential",
+            "fmap_as_finite_support_parameters": ["f"],
+            "fmap_as_finite_support_existentials": ["g"],
+        }
+        key = (record["lean_path"], record["lean_name"])
+        base = (record["hol_path"], record["hol_name"], (), (), (), (), False, (),
+                False, False, (), (), None, (), (), False, False, (), (), (), (),
+                (), ())
+        tagged = {key: base[:10] + (("f",), ("g",)) + base[12:]}
+        self.assertEqual(MAP["validate_inventory"]([record], set(), tagged, set()), [])
+        for changed in (
+            {k: v for k, v in record.items()
+             if k != "fmap_as_finite_support_existentials"},
+            {k: v for k, v in record.items()
+             if k != "fmap_as_finite_support_parameters"},
+            {**record, "statement_status": "reviewed_fmap_as_finite_support_parameters"},
+            {**record, "statement_status": "reviewed_fmap_as_finite_support_existentials"},
+            {**record, "statement_status": "reviewed_exact"},
+            {**record, "reviewer": "source comparison"},
+        ):
+            with self.subTest(record=changed):
+                self.assertTrue(MAP["validate_inventory"]([changed], set(), tagged, set()))
+        self.assertTrue(MAP["validate_inventory"]([record], set(),
+            {key: base[:10] + (("f",),) + base[11:]}, set()))
+        self.assertTrue(MAP["validate_inventory"]([record], set(),
+            {key: base[:11] + (("g",),) + base[12:]}, set()))
+
+
 class InferSubstSubmapQualifierInventoryTest(unittest.TestCase):
     def test_exact_site_and_four_occurrences_are_required(self):
         field = "fmap_as_finite_support_conjunct_universals"
@@ -1496,6 +1533,106 @@ class ValidateInventoryTest(unittest.TestCase):
         self.assertEqual(
             MAP["validate_inventory"](
                 [reviewed_boundary], {(self.path, "exampleTheorem")}, tagged
+            ),
+            [],
+        )
+
+    def test_empty_names_as_string_qualifier_keeps_presence(self):
+        tagged = {
+            (self.path, "exampleTheorem"): (
+                "cakeml/pancake/proofs/exampleProofScript.sml",
+                "example_theorem",
+                (),
+                ("",),
+                ("",),
+            )
+        }
+        record = self.record(
+            statement_status="reviewed_names_as_string",
+            reviewer="Codex (HOL source review: no named binder; payload from toString)",
+            names_as_string=[],
+            names_as_string_boundary=[],
+        )
+        self.assertEqual(
+            MAP["validate_inventory"](
+                [record], {(self.path, "exampleTheorem")}, tagged
+            ),
+            [],
+        )
+        omitted = self.record(
+            statement_status="reviewed_names_as_string",
+            reviewer="Codex (HOL source review: no named binder; payload from toString)",
+        )
+        errors = MAP["validate_inventory"](
+            [omitted], {(self.path, "exampleTheorem")}, tagged
+        )
+        self.assertTrue(
+            any("names_as_string qualifier presence does not match" in error
+                for error in errors)
+        )
+
+    def test_empty_names_as_string_qualifier_needs_no_named_binder_note(self):
+        tagged = {
+            (self.path, "exampleTheorem"): (
+                "cakeml/pancake/proofs/exampleProofScript.sml",
+                "example_theorem",
+                (),
+                ("",),
+                ("",),
+            )
+        }
+        record = self.record(
+            statement_status="reviewed_names_as_string",
+            reviewer="Codex (HOL source review of the declaration)",
+            names_as_string=[],
+            names_as_string_boundary=[],
+        )
+        errors = MAP["validate_inventory"](
+            [record], {(self.path, "exampleTheorem")}, tagged
+        )
+        self.assertTrue(any("no named binder" in error for error in errors))
+
+    def test_empty_names_as_string_qualifier_rejects_reviewed_exact(self):
+        tagged = {
+            (self.path, "exampleTheorem"): (
+                "cakeml/pancake/proofs/exampleProofScript.sml",
+                "example_theorem",
+                (),
+                ("",),
+                ("",),
+            )
+        }
+        record = self.record(
+            statement_status="reviewed_exact",
+            reviewer="source comparison",
+            names_as_string=[],
+            names_as_string_boundary=[],
+        )
+        errors = MAP["validate_inventory"](
+            [record], {(self.path, "exampleTheorem")}, tagged
+        )
+        self.assertTrue(any("cannot have reviewed_exact status" in error for error in errors))
+
+    def test_names_as_string_note_accepts_camel_case_identifiers(self):
+        tagged = {
+            (self.path, "exampleTheorem"): (
+                "cakeml/pancake/proofs/exampleProofScript.sml",
+                "example_theorem",
+                (),
+                ("pre", "nameHint"),
+                ("pre", "nameHint"),
+            )
+        }
+        record = self.record(
+            statement_status="reviewed_names_as_string",
+            reviewer=("Codex (HOL source review: Classification: pre: byte-observable; "
+                      "nameHint: byte-observable.)"),
+            names_as_string=["pre", "nameHint"],
+            names_as_string_boundary=["pre", "nameHint"],
+        )
+        self.assertEqual(
+            MAP["validate_inventory"](
+                [record], {(self.path, "exampleTheorem")}, tagged
             ),
             [],
         )
@@ -2906,6 +3043,158 @@ class FmapResultObservationCombinationTest(unittest.TestCase):
         record["names_as_string"] = ["identifier"]
         self.assertTrue(any("cannot combine" in error for error in
             MAP["validate_inventory"]([record], set(), tags, set())))
+
+
+class NamesAsStringWordsStatusTest(unittest.TestCase):
+    """The mlstring rendering may accompany the type-indexed word rendering."""
+
+    STATUS = "reviewed_names_as_string_words_as_type_indexed_bitvec"
+
+    def setUp(self):
+        self.path = "Flapjack/Compiler/Backend/PresLang/Asm.lean"
+        self.key = (self.path, "asmAsmToDisplay")
+        self.hol = (
+            "cakeml/compiler/backend/presLangScript.sml",
+            "asm_asm_to_display_def",
+        )
+        self.tag = {
+            self.key: (
+                *self.hol, (), ("",), ("",), (), False, (), False, True,
+            ),
+        }
+
+    def record(self, **overrides):
+        record = {
+            "hol_path": self.hol[0],
+            "hol_name": self.hol[1],
+            "lean_path": self.path,
+            "lean_name": self.key[1],
+            "statement_status": self.STATUS,
+            "reviewer": "source comparison: no named binder; asm words rendering",
+            "names_as_string": [],
+            "names_as_string_boundary": [],
+            "words_as_type_indexed_bitvec": True,
+        }
+        record.update(overrides)
+        return record
+
+    def errors(self, record, tagged=None):
+        return MAP["validate_inventory"](
+            [record], {self.key}, self.tag if tagged is None else tagged, set()
+        )
+
+    def test_accepts_combined_status(self):
+        self.assertEqual(self.errors(self.record()), [])
+
+    def test_rejects_names_status_with_words_qualifier(self):
+        errors = self.errors(
+            self.record(statement_status="reviewed_names_as_string")
+        )
+        self.assertTrue(
+            any("requires the combined review status" in error for error in errors),
+            errors,
+        )
+
+    def test_rejects_combined_status_without_words_qualifier(self):
+        tag = dict(self.tag)
+        tag[self.key] = (*tag[self.key][:9], False)
+        errors = self.errors(self.record(), tag)
+        self.assertTrue(any("needs both" in error for error in errors), errors)
+
+    def test_rejects_combined_status_without_names_qualifier(self):
+        tag = dict(self.tag)
+        tag[self.key] = (*tag[self.key][:3], (), *tag[self.key][4:])
+        bare = self.record()
+        del bare["names_as_string"]
+        del bare["names_as_string_boundary"]
+        errors = self.errors(bare, tag)
+        self.assertTrue(any("needs both" in error for error in errors), errors)
+
+    def test_empty_names_form_still_needs_no_named_binder_note(self):
+        errors = self.errors(
+            self.record(reviewer="source comparison of the declaration")
+        )
+        self.assertTrue(any("no named binder" in error for error in errors), errors)
+
+
+class StrTreeAsStringsStatusTest(unittest.TestCase):
+    """The str-tree string rendering has its own reviewed status."""
+
+    STATUS = "reviewed_str_tree_as_strings"
+
+    def setUp(self):
+        self.path = "Flapjack/Compiler/Backend/PresLang/Source.lean"
+        self.key = (self.path, "sourceToStrs")
+        self.hol = (
+            "cakeml/compiler/backend/presLangScript.sml",
+            "source_to_strs_def",
+        )
+        fields = [()] * 37
+        fields[0] = self.hol[0]
+        fields[1] = self.hol[1]
+        fields[12] = None
+        fields[36] = True
+        self.tag = {self.key: tuple(fields)}
+
+    def record(self, **overrides):
+        record = {
+            "hol_path": self.hol[0],
+            "hol_name": self.hol[1],
+            "lean_path": self.path,
+            "lean_name": self.key[1],
+            "statement_status": self.STATUS,
+            "reviewer": "source comparison of source_to_strs with str_tree_as_strings",
+            "str_tree_as_strings": True,
+        }
+        record.update(overrides)
+        return record
+
+    def errors(self, record, tagged=None):
+        return MAP["validate_inventory"](
+            [record], {self.key}, self.tag if tagged is None else tagged, set()
+        )
+
+    def test_accepts_status(self):
+        self.assertEqual(self.errors(self.record()), [])
+
+    def test_rejects_status_without_qualifier(self):
+        bare = self.record()
+        del bare["str_tree_as_strings"]
+        tag = dict(self.tag)
+        tuple_tag = list(tag[self.key])
+        tuple_tag[36] = False
+        tag[self.key] = tuple(tuple_tag)
+        errors = self.errors(bare, tag)
+        self.assertTrue(
+            any("needs a str_tree_as_strings @[hol] tag" in error for error in errors),
+            errors,
+        )
+
+    def test_rejects_qualifier_without_status(self):
+        errors = self.errors(
+            self.record(statement_status="pending_statement_review")
+        )
+        self.assertTrue(
+            any("requires reviewed_str_tree_as_strings" in error for error in errors),
+            errors,
+        )
+
+    def test_requires_source_note_naming_the_qualifier(self):
+        errors = self.errors(self.record(reviewer="reviewed only"))
+        self.assertTrue(
+            any("source-comparison note" in error for error in errors), errors
+        )
+
+    def test_rejects_combining_with_other_qualifiers(self):
+        tag = dict(self.tag)
+        tuple_tag = list(tag[self.key])
+        tuple_tag[3] = ("identifier",)
+        tag[self.key] = tuple(tuple_tag)
+        record = self.record(names_as_string=["identifier"])
+        errors = self.errors(record, tag)
+        self.assertTrue(
+            any("mutually exclusive" in error for error in errors), errors
+        )
 
 
 if __name__ == "__main__":

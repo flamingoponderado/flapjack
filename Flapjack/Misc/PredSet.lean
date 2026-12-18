@@ -109,4 +109,15 @@ theorem inj_id_iff_subset {α : Type} (s t : α → Prop) :
     intro x y _ heq
     simpa using heq
 
+/-- HOL's `EVEN` predicate viewed as a set of naturals (`EVEN n` is
+`n MOD 2 = 0` in `arithmeticTheory`); HOL's `IN` on a predicate is
+application, so membership is `holEven x`. -/
+def holEven : Nat → Prop := fun n => n % 2 = 0
+
+/-- Original `IN_EVEN`: membership in the HOL `EVEN` set is the evenness
+predicate. HOL's `IN` on a predicate is application, so the Lean statement is
+the unfolding of `holEven` with `EVEN n` rendered as `n % 2 = 0`. -/
+@[hol "cakeml/misc/miscScript.sml" "IN_EVEN"]
+theorem holEven_mem (x : Nat) : holEven x ↔ x % 2 = 0 := Iff.rfl
+
 end Flapjack

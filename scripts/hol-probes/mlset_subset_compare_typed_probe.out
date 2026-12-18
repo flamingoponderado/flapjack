@@ -1,0 +1,2 @@
+isSubset_def_typed=isSubset (Set (cmp :α -> α -> ordering) (s :(α, unit) balanced_map)) (Set (v0 :α -> α -> ordering) (t :(α, unit) balanced_map)) ⇔ isSubmapOf cmp s t
+compare_def_typed=(compare (Set (cmp :α -> α -> ordering) (s :(α, unit) balanced_map)) (Set (v0 :α -> α -> ordering) (t :(α, unit) balanced_map)) :ordering) = (compare cmp (λ(x :unit) (y :unit). Equal) s t :ordering)

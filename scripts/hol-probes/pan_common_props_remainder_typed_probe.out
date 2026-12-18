@@ -1,0 +1,2 @@
+map_flookup_fupdate_zip_not_mem_typed=∀(xs :α list) (ys :α list) (f :α |-> β) (n :γ). distinct_lists xs ys ∧ LENGTH xs = LENGTH (zs :β list) ⇒ MAP (FLOOKUP (f |++ ZIP (xs,zs))) ys = MAP (FLOOKUP f) ys
+lookup_some_el_typed=∀(xs :(num # α) list) (n :num) (x :α). lookup n (fromAList xs) = SOME x ⇒ ∃(m :num). m < LENGTH xs ∧ xs❲m❳ = (n,x)

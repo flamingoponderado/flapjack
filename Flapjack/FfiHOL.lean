@@ -4,6 +4,7 @@ public import Flapjack.Ffi
 public import Flapjack.Basis.Pure.MlString
 public import Flapjack.HolRef
 public import Flapjack.Misc.LList
+public import Flapjack.Misc.Option
 
 @[expose] public section
 
@@ -322,5 +323,77 @@ inductive HolBehaviour where
   | diverge (events : HolLList HolIoEvent)
   | terminate (outcome : HolOutcome) (events : List HolIoEvent)
   | fail
+
+/-- Original `trace_oracle_def` (`cakeml/semantics/ffi/ffiScript.sml:107-115`):
+replay a recorded `io_event` trace, returning the tail as the next FFI state.
+`LHD`/`LTL` are `HolLList.lhd`/`HolLList.ltl`, `THE` is the reviewed `holThe`
+with the trace type's own inhabitedness supplied locally, and a head that does
+not match the call ends the run with `FFI_failed`. -/
+@[hol "cakeml/semantics/ffi/ffiScript.sml" "trace_oracle_def"]
+noncomputable def traceOracle (name : HolFfiName) (trace : HolLList HolIoEvent)
+    (configuration input : List (BitVec 8)) :
+    HolOracleResult (HolLList HolIoEvent) :=
+  letI : Nonempty (HolLList HolIoEvent) := ⟨HolLList.lnil⟩
+  match trace.lhd with
+  | none => .final .failed
+  | some event =>
+    if event.name = name ∧ event.bytes.map Prod.fst = input ∧
+        event.configuration = configuration then
+      .ret (holThe trace.ltl) (event.bytes.map Prod.snd)
+    else .final .failed
+
+/-- Flapjack-only helper: replacing the event log of the FFI state commutes with
+a returning `callFFIHOL`, shifting the returned log by the replaced prefix. -/
+theorem callFFIHOL_log_ret {σ : Type} (st : HolFfiState σ) (name : HolFfiName)
+    (conf bytes : List (BitVec 8)) (l : List HolIoEvent)
+    (next : HolFfiState σ) (retBytes : List (BitVec 8))
+    (h : callFFIHOL st name conf bytes = .ret next retBytes) :
+    callFFIHOL { st with ioEvents := l } name conf bytes =
+      .ret { next with ioEvents := l ++ next.ioEvents.drop st.ioEvents.length } retBytes := by
+  unfold callFFIHOL at h ⊢
+  by_cases hid : name = .extCall (Flapjack.Basis.Pure.MlString.MlString.implode [])
+  · rw [if_pos hid] at h ⊢
+    cases h
+    simp
+  · rw [if_neg hid] at h ⊢
+    cases hor : st.oracle name st.ffiState conf bytes with
+    | final outcome =>
+        simp [hor] at h
+    | ret nextState nextBytes =>
+        simp only [hor] at h ⊢
+        by_cases hlen : nextBytes.length = bytes.length
+        · rw [if_pos hlen] at h ⊢
+          simp only [HolFfiResult.ret.injEq] at h
+          obtain ⟨hstate, hbytes⟩ := h
+          subst hstate
+          subst hbytes
+          simp
+        · rw [if_neg hlen] at h ⊢
+          simp at h
+
+/-- Flapjack-only helper: a final `callFFIHOL` result does not depend on the
+event log of the FFI state. -/
+theorem callFFIHOL_log_final {σ : Type} (st : HolFfiState σ) (name : HolFfiName)
+    (conf bytes : List (BitVec 8)) (l : List HolIoEvent) (ev : HolFinalEvent)
+    (h : callFFIHOL st name conf bytes = .final ev) :
+    callFFIHOL { st with ioEvents := l } name conf bytes = .final ev := by
+  unfold callFFIHOL at h ⊢
+  by_cases hid : name = .extCall (Flapjack.Basis.Pure.MlString.MlString.implode [])
+  · rw [if_pos hid] at h ⊢
+    cases h
+  · rw [if_neg hid] at h ⊢
+    cases hor : st.oracle name st.ffiState conf bytes with
+    | final outcome =>
+        simp only [hor] at h ⊢
+        cases h
+        rfl
+    | ret nextState nextBytes =>
+        simp only [hor] at h ⊢
+        by_cases hlen : nextBytes.length = bytes.length
+        · rw [if_pos hlen] at h ⊢
+          simp at h
+        · rw [if_neg hlen] at h ⊢
+          cases h
+          rfl
 
 end Flapjack

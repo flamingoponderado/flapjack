@@ -61,6 +61,15 @@ def tyVarName (n : Nat) : MlString :=
 def addParens (threshold : Nat) (part : MlString × Nat) : MlString :=
   if threshold < part.2 then MlString.concat [ofString "(", part.1, ofString ")"] else part.1
 
+/-- Original `commas_def`: intersperse a separator between list elements, with
+the singleton and empty cases untouched. Polymorphic in the element type, as
+in the typed capture. -/
+@[hol "cakeml/compiler/inference/infer_tScript.sml" "commas_def"]
+def commas {α : Type} (separator : α) : List α → List α
+  | [] => []
+  | [x] => [x]
+  | x :: rest => x :: separator :: commas separator rest
+
 /-- Flapjack joining helper for HOL's `commas` list construction. -/
 def joinParts (separator : MlString) (parts : List MlString) : MlString :=
   MlString.concat (parts.intersperse separator)

@@ -138,4 +138,19 @@ theorem semanticsProg_deterministic {σ : Type} (st : State σ) (env : SemEnv Va
     | terminate outcome events => exact False.elim (terminateNotFail st env prog outcome events h₂ h₁)
     | fail => rfl
 
+/-- HOL `semantics_prog_sing` (`backendProofScript.sml:4451-4457`): the source
+    program's behaviour set is a singleton. HOL writes it as
+    `?x. semantics_prog s env prog = {x}`; with behaviour sets rendered as
+    predicates (the reviewed `semantics_prog_def` row) the singleton set is the
+    function `fun b => b = x`. -/
+@[hol "cakeml/compiler/backend/proofs/backendProofScript.sml" "semantics_prog_sing"]
+theorem semanticsProg_sing {σ : Type} (st : State σ) (env : SemEnv Value)
+    (prog : List Dec) :
+    ∃ x : HolBehaviour, semanticsProg st env prog = (fun b => b = x) := by
+  obtain ⟨x, hx⟩ := semanticsProg_total st env prog
+  refine ⟨x, funext fun b => propext ⟨fun hb => ?_, fun hb => ?_⟩⟩
+  · exact semanticsProg_deterministic st env prog b x ⟨hb, hx⟩
+  · rw [hb]
+    exact hx
+
 end Flapjack.SemanticsProps

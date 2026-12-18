@@ -254,4 +254,22 @@ theorem evaluatePure {C F : Type} (expressions : List ClosLang.Exp) (env : List 
     | raise value => exact False.elim correct
     | abort abort => exact ⟨[], Or.inr (by cases correct; rfl)⟩
 
+/-- Original `pure_correct` (`closPropsScript.sml:972`): the singleton
+    specialisation of `EVERY_pure_correct` — a pure expression either returns
+    exactly one value with the state unchanged, or aborts with a type error. -/
+@[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "pure_correct"
+  (fmap_as_finite_support := [refs, code])]
+theorem pureCorrect {C F : Type} (expression : ClosLang.Exp) (env : List Value)
+    (source : State C F) (hpure : ClosLang.pure expression = true) :
+    match evaluate [expression] env source with
+    | (.val values, next) => next = source ∧ values.length = 1
+    | (.err (.raise _), _) => False
+    | (.err (.abort error), _) => error = .typeError := by
+  have h := everyPureCorrect [expression] env source (by
+    intro candidate member
+    rw [List.mem_singleton] at member
+    rw [member]
+    exact hpure)
+  simpa using h
+
 end Flapjack.Compiler.Backend.ClosProps

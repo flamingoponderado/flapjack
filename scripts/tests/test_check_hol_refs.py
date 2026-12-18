@@ -916,6 +916,17 @@ End
               False, (), ("inl_bag",))],
         )
 
+    def test_combined_parameters_and_existentials_qualifiers(self):
+        self.assertEqual(
+            list(SITES([
+                '@[hol "cakeml/misc/miscScript.sml" "INJ_has_fmap_linv"',
+                '  (fmap_as_finite_support_parameters := [f])',
+                '  (fmap_as_finite_support_existentials := [g])]',
+            ], include_fmap_existentials=True)),
+            [(1, "cakeml/misc/miscScript.sml", "INJ_has_fmap_linv", None,
+              (), (), (), (), False, (), False, False, ("f",), ("g",))],
+        )
+
     def test_fmap_existential_requires_explicit_exact_carrier_and_witness(self):
         lines = [
             "theorem holFmapAsFiniteSupportExistentialWitness_eval_bag",
@@ -2483,6 +2494,56 @@ End
             "    name = name := by rfl",
         ]
         self.assertFalse(CHECKER["has_mlstring_witness"](lines, "freshNameHOL"))
+
+    def test_boundary_witness_may_conclude_display_tree_ranged(self):
+        lines = [
+            "def itemWithNum (num : Nat) (name : String) : DisplayExpr := name",
+            "theorem holMlStringWitness_itemWithNum (num : Nat) (name : String)",
+            "    (hname : NameRanged name) :",
+            "    DisplayExprRanged (itemWithNum num name) := by",
+            "  exact displayExprRanged_itemWithNum num name hname",
+        ]
+        self.assertTrue(CHECKER["has_mlstring_witness"](lines, "itemWithNum"))
+        self.assertEqual(
+            CHECKER["names_as_string_errors"](
+                lines, ("name",), ("name",), "PresLang/Data.lean", "itemWithNum"
+            ),
+            [],
+        )
+
+    def test_empty_qualifier_accepts_witness_and_ignores_empty_fields(self):
+        lines = [
+            "def numToDisplay (n : Nat) : DisplayExpr := .string (toString n)",
+            "theorem holMlStringWitness_numToDisplay (n : Nat) :",
+            "    DisplayExprRanged (numToDisplay n) := by",
+            "  exact displayExprRanged_numToDisplay n",
+        ]
+        # The source parser encodes `(names_as_string := [])` as `("",)`.
+        self.assertEqual(
+            CHECKER["names_as_string_errors"](
+                lines, ("",), ("",), "PresLang/Data.lean", "numToDisplay"
+            ),
+            [],
+        )
+
+    def test_empty_qualifier_requires_same_module_witness(self):
+        lines = ["def numToDisplay (n : Nat) : DisplayExpr := .string (toString n)"]
+        errors = CHECKER["names_as_string_errors"](
+            lines, ("",), ("",), "PresLang/Data.lean", "numToDisplay"
+        )
+        self.assertTrue(any("empty names_as_string qualifier" in error for error in errors))
+
+    def test_empty_qualifier_rejects_boundary_identifier(self):
+        lines = [
+            "def numToDisplay (n : Nat) : DisplayExpr := .string (toString n)",
+            "theorem holMlStringWitness_numToDisplay (n : Nat) :",
+            "    DisplayExprRanged (numToDisplay n) := by",
+            "  exact displayExprRanged_numToDisplay n",
+        ]
+        errors = CHECKER["names_as_string_errors"](
+            lines, ("",), ("name",), "PresLang/Data.lean", "numToDisplay"
+        )
+        self.assertTrue(any("not listed by names_as_string" in error for error in errors))
 
     def test_duplicate_name_requires_correct_line(self):
         path = Path(__file__).resolve().parents[2] / \
@@ -5230,6 +5291,340 @@ class PropDefLeadingBinderTest(unittest.TestCase):
             " t1.fpRegs.finiteSupport",
         )
         self.assertEqual(code, 0, output)
+
+
+class HolChoiceInhabitantsRenderingTest(unittest.TestCase):
+    def test_accepts_inherited_comp_ffi_rendering(self):
+        check = CHECKER["hol_choice_inhabitants_errors"]
+        signature = (
+            "theorem holLtree_bind {σ : Type} {width : Nat} [NeZero width] [Nonempty σ]\n"
+            "    (fs : HolFst σ) (t : HolPtree width)\n"
+            "    (k : PanItreePayload width → HolPtree width) :\n"
+            "    holLtree fs (holBind t k) = holBind (holLtree fs t)\n"
+            "      (fun a => holLtree (fs.1, (holCompFfi fs t).2) (k a)) := by\n"
+            "  rfl\n"
+        )
+        self.assertEqual(check(signature, signature, ("σ",)), [])
+
+    def test_rejects_instance_without_choice_rendering(self):
+        check = CHECKER["hol_choice_inhabitants_errors"]
+        signature = (
+            "theorem plain {α : Type} [Nonempty α] (x : α) : x = x := by\n"
+            "  rfl\n"
+        )
+        self.assertEqual(
+            check(signature, signature, ("α",)),
+            ["hol_choice_inhabitants requires the declaration's own source to use a "
+             "reviewed choice rendering (Classical.epsilon, holCompFfi)"],
+        )
+
+    def test_rejects_unlisted_instance(self):
+        check = CHECKER["hol_choice_inhabitants_errors"]
+        signature = (
+            "theorem both {σ : Type} [Nonempty σ] {α : Type} [Nonempty α]\n"
+            "    (x : HolFst σ) (y : α) : Classical.epsilon (p := fun _ => True) = x := by\n"
+            "  rfl\n"
+        )
+        self.assertIn(
+            "the signature binds a Nonempty/Inhabited instance for α, which "
+            "hol_choice_inhabitants does not list",
+            check(signature, signature, ("σ",)),
+        )
+
+
+class FmapCrossCarrierEscapeTest(unittest.TestCase):
+    def test_site_parser_strips_guillemets(self):
+        lines = ['@[hol "cakeml/x.sml" "x" '
+                 '(fmap_as_finite_support_cross_carrier := '
+                 '(src := \u00abBvlSem.State\u00bb) (dst := BviState) '
+                 '(fields := [refs]))]',
+                 'def x : Prop := True']
+        site = list(SITES(lines, include_fmap_cross_carrier=True))[0]
+        self.assertEqual(site[-1], ("BvlSem.State", "BviState", "refs"))
+
+    def test_site_parser_keeps_bare_names(self):
+        lines = ['@[hol "cakeml/x.sml" "x" '
+                 '(fmap_as_finite_support_cross_carrier := '
+                 '(src := State) (dst := BviState) (fields := [refs, code]))]',
+                 'def x : Prop := True']
+        site = list(SITES(lines, include_fmap_cross_carrier=True))[0]
+        self.assertEqual(site[-1], ("State", "BviState", "refs", "code"))
+
+
+class FmapEmptyQualifierTest(unittest.TestCase):
+    """Constant empty finite-map carrier qualifier shape checks."""
+
+    SITES_FLAG = dict(include_fmap_as_finite_support_empty=True)
+
+    def test_qualifier_site_flag(self):
+        sites = list(SITES(
+            ['@[hol "cakeml/pancake/semantics/pan_commonPropsScript.sml" "fm_empty_zip_flookup_el"',
+             '  (fmap_as_finite_support_empty)]'],
+            **self.SITES_FLAG,
+        ))
+        self.assertEqual(len(sites), 1)
+        self.assertEqual(sites[0][-1], True)
+
+    def test_accepts_constant_carrier_with_witness(self):
+        declaration = (
+            "theorem fmEmptyZipFlookupElExactHOL {\u03b1 \u03b2 : Type} (xs : List \u03b1) :\n"
+            "    ((HolFiniteMapExact.empty : HolFiniteMapExact \u03b1 \u03b2).updateListEq xs).lookup 0 =\n"
+            "      none"
+        )
+        lines = [
+            declaration + " := by rfl",
+            "",
+            "theorem holFmapAsFiniteSupportEmptyWitness_fmEmptyZipFlookupElExactHOL",
+            "    {\u03b1 \u03b2 : Type} :",
+            "    (HolFiniteMapExact.empty : HolFiniteMapExact \u03b1 \u03b2).lookup =",
+            "      (fun _ => (none : Option \u03b2)) := by",
+            "  funext key",
+            "  rfl",
+        ]
+        errors = CHECKER["fmap_as_finite_support_empty_errors"](
+            lines, "Example.lean", declaration, "fmEmptyZipFlookupElExactHOL")
+        self.assertEqual(errors, [])
+
+    def test_rejects_missing_witness(self):
+        declaration = (
+            "theorem t :\n"
+            "    (HolFiniteMapExact.empty : HolFiniteMapExact Nat Nat).lookup 0 = none"
+        )
+        lines = [declaration + " := by rfl"]
+        errors = CHECKER["fmap_as_finite_support_empty_errors"](
+            lines, "Example.lean", declaration, "t")
+        self.assertTrue(
+            any("requires same-module canonical" in e for e in errors), errors)
+
+    def test_rejects_named_map_binder(self):
+        declaration = (
+            "theorem t (f : HolFiniteMapExact Nat Nat) :\n"
+            "    HolFiniteMapExact.empty = f"
+        )
+        lines = [
+            declaration + " := by rfl",
+            "theorem holFmapAsFiniteSupportEmptyWitness_t :",
+            "    (HolFiniteMapExact.empty : HolFiniteMapExact Nat Nat).lookup =",
+            "      (fun _ => (none : Option Nat)) := by",
+            "  funext key",
+            "  rfl",
+        ]
+        errors = CHECKER["fmap_as_finite_support_empty_errors"](
+            lines, "Example.lean", declaration, "t")
+        self.assertTrue(
+            any("must not cover a named" in e for e in errors), errors)
+
+    def test_rejects_missing_empty_constant(self):
+        declaration = "theorem t :\n    (a : HolFiniteMapExact Nat Nat).lookup 0 = none"
+        lines = [
+            declaration + " := by rfl",
+            "theorem holFmapAsFiniteSupportEmptyWitness_t :",
+            "    (HolFiniteMapExact.empty : HolFiniteMapExact Nat Nat).lookup =",
+            "      (fun _ => (none : Option Nat)) := by",
+            "  funext key",
+            "  rfl",
+        ]
+        errors = CHECKER["fmap_as_finite_support_empty_errors"](
+            lines, "Example.lean", declaration, "t")
+        self.assertTrue(
+            any("own signature to use the reviewed constant" in e for e in errors), errors)
+
+    def test_rejects_self_equality_witness(self):
+        declaration = (
+            "theorem t :\n"
+            "    (HolFiniteMapExact.empty : HolFiniteMapExact Nat Nat).lookup 0 = none"
+        )
+        lines = [
+            declaration + " := by rfl",
+            "theorem holFmapAsFiniteSupportEmptyWitness_t :",
+            "    (HolFiniteMapExact.empty : HolFiniteMapExact Nat Nat).lookup =",
+            "      (HolFiniteMapExact.empty : HolFiniteMapExact Nat Nat).lookup := by",
+            "  rfl",
+        ]
+        errors = CHECKER["fmap_as_finite_support_empty_errors"](
+            lines, "Example.lean", declaration, "t")
+        self.assertTrue(any("self-equality" in e for e in errors), errors)
+
+    def test_rejects_witness_without_lookup_on_empty(self):
+        declaration = (
+            "theorem t :\n"
+            "    (HolFiniteMapExact.empty : HolFiniteMapExact Nat Nat).lookup 0 = none"
+        )
+        lines = [
+            declaration + " := by rfl",
+            "theorem holFmapAsFiniteSupportEmptyWitness_t :",
+            "    (HolFiniteMapExact.empty : HolFiniteMapExact Nat Nat) =",
+            "      (fun _ => (none : Option Nat)) := by",
+            "  rfl",
+        ]
+        errors = CHECKER["fmap_as_finite_support_empty_errors"](
+            lines, "Example.lean", declaration, "t")
+        self.assertTrue(any("apply `.lookup`" in e for e in errors), errors)
+
+
+class CrossCarrierSiteTest(unittest.TestCase):
+    def test_reviewed_conversion_sites_are_the_expected_declarations(self):
+        sites = CHECKER["CROSS_CARRIER_SITES"]
+        self.assertEqual(
+            sites[("cakeml/compiler/backend/semantics/bviSemScript.sml", "bvi_to_bvl_def")],
+            ("Flapjack/Compiler/Backend/Semantics/BviSem/Apply.lean", "toBvl"),
+        )
+        self.assertEqual(len(sites), 4)
+
+
+class CakeDisplayWordTest(unittest.TestCase):
+    def test_qualifier_parser_keeps_empty_and_duplicate_binders(self):
+        def fields(qualifiers):
+            lines = [f'@[hol "cakeml/x.sml" "x" {qualifiers}]', 'def x : Prop := True']
+            return list(SITES(lines, include_cake_display_word=True))[0][-1]
+        self.assertEqual(fields("(cake_display_word := [\u03b1])"), ("\u03b1",))
+        self.assertEqual(fields("(cake_display_word := [])"), ("",))
+        self.assertEqual(
+            fields("(cake_display_word := [\u03b1]) (cake_display_word := [\u03b1])"),
+            ("\u03b1", "\u03b1", ""),
+        )
+
+    def test_accepts_binder_and_instance_witness(self):
+        lines = [
+            "def wordToDisplay [CakeDisplayWord \u03b1] (value : \u03b1) : DisplayExpr :=",
+            "  emptyDisplayItem (natToCakeHex (CakeDisplayWord.toNat value))",
+            "theorem holCakeDisplayWordWitness_wordToDisplay {width : Nat} [NeZero width]",
+            "    (v : BitVec width) :",
+            "    CakeDisplayWord.toNat v = BitVec.toNat v := by",
+            "  rfl",
+        ]
+        self.assertTrue(
+            CHECKER["has_cake_display_word_witness"](lines, "wordToDisplay")
+        )
+        self.assertEqual(
+            CHECKER["cake_display_word_errors"](
+                lines, ("\u03b1",), "Display.lean", "wordToDisplay",
+                "def wordToDisplay [CakeDisplayWord \u03b1] (value : \u03b1) : DisplayExpr",
+            ),
+            [],
+        )
+
+    def test_missing_binder_instance_is_rejected(self):
+        lines = [
+            "def wordToDisplay (value : \u03b1) : DisplayExpr := emptyDisplayItem \"x\"",
+            "theorem holCakeDisplayWordWitness_wordToDisplay {width : Nat} [NeZero width]",
+            "    (v : BitVec width) :",
+            "    CakeDisplayWord.toNat v = BitVec.toNat v := by",
+            "  rfl",
+        ]
+        errors = CHECKER["cake_display_word_errors"](
+            lines, ("\u03b1",), "Display.lean", "wordToDisplay",
+            "def wordToDisplay (value : \u03b1) : DisplayExpr",
+        )
+        self.assertTrue(any("is not bound" in error for error in errors), errors)
+
+    def test_missing_witness_is_rejected(self):
+        lines = ["def wordToDisplay [CakeDisplayWord \u03b1] (value : \u03b1) := value"]
+        errors = CHECKER["cake_display_word_errors"](
+            lines, ("\u03b1",), "Display.lean", "wordToDisplay",
+            "def wordToDisplay [CakeDisplayWord \u03b1] (value : \u03b1)",
+        )
+        self.assertTrue(any("no same-module checked" in error for error in errors), errors)
+
+    def test_witness_must_compare_the_same_term(self):
+        lines = [
+            "theorem holCakeDisplayWordWitness_wordToDisplay {width : Nat} [NeZero width]",
+            "    (v : BitVec width) :",
+            "    CakeDisplayWord.toNat v = BitVec.toNat 0 := by",
+            "  rfl",
+        ]
+        self.assertFalse(
+            CHECKER["has_cake_display_word_witness"](lines, "wordToDisplay")
+        )
+
+    def test_witness_requires_positive_width_instance(self):
+        lines = [
+            "theorem holCakeDisplayWordWitness_wordToDisplay {width : Nat}",
+            "    (v : BitVec width) :",
+            "    CakeDisplayWord.toNat v = BitVec.toNat v := by",
+            "  rfl",
+        ]
+        self.assertFalse(
+            CHECKER["has_cake_display_word_witness"](lines, "wordToDisplay")
+        )
+
+    def test_empty_binder_list_is_rejected(self):
+        errors = CHECKER["cake_display_word_errors"](
+            ["def x : Nat := 0"], ("",), "Display.lean", "x", "def x : Nat",
+        )
+        self.assertTrue(any("has no type binder" in error for error in errors), errors)
+
+    def test_duplicate_binders_are_rejected(self):
+        errors = CHECKER["cake_display_word_errors"](
+            ["def x : Nat := 0"], ("\u03b1", "\u03b1"), "Display.lean", "x", "def x : Nat",
+        )
+        self.assertTrue(any("must be distinct" in error for error in errors), errors)
+
+
+class StrTreeAsStringsQualifierTest(unittest.TestCase):
+    """The str-tree rendering tag needs a checked range witness."""
+
+    def test_witness_accepts_direct_and_quantified_results(self):
+        direct = [
+            "def sourceToStrs (ds : List Dec) : List String := []",
+            "theorem holStrTreeWitness_sourceToStrs (ds : List Dec) :",
+            "    DisplayStrTreeRanged (displayToStrTree (sourceToDisplayDec ds)) := by",
+            "  exact displayToStrTree_ranged (holMlStringWitness_sourceToDisplayDec ds)",
+        ]
+        self.assertTrue(CHECKER["has_str_tree_witness"](direct, "sourceToStrs"))
+        quantified = [
+            "def sourceToStrs (ds : List Dec) : List String := []",
+            "theorem holStrTreeWitness_sourceToStrs (ds : List Dec) :",
+            "    \u2200 d \u2208 ds, DisplayStrTreeRanged (displayToStrTree (sourceToDisplayDec d)) := by",
+            "  intro d hd",
+            "  exact displayToStrTree_ranged (holMlStringWitness_sourceToDisplayDec d)",
+        ]
+        self.assertTrue(CHECKER["has_str_tree_witness"](quantified, "sourceToStrs"))
+        pretty = [
+            "def labToStrs (names : Spt MlString) (ss : List (Section width)) : List String := []",
+            "theorem holStrTreeWitness_labToStrs (ss : List (Section width)) :",
+            "    DisplayPrettyRanged (displayV2Pretty (displayToStrTree (labFunToDisplay names ss))) := by",
+            "  exact displayV2Pretty_ranged (displayToStrTree_ranged h)",
+        ]
+        self.assertTrue(CHECKER["has_str_tree_witness"](pretty, "labToStrs"))
+
+    def test_missing_or_wrong_name_is_rejected(self):
+        lines = ["def sourceToStrs (ds : List Dec) : List String := []"]
+        errors = CHECKER["str_tree_as_strings_errors"](
+            lines, True, "Source.lean", "sourceToStrs"
+        )
+        self.assertTrue(any("no same-module checked witness" in error for error in errors))
+        wrong = [
+            "def sourceToStrs (ds : List Dec) : List String := []",
+            "theorem holStrTreeWitness_other (ds : List Dec) :",
+            "    DisplayStrTreeRanged (displayToStrTree ds) := by",
+            "  exact h",
+        ]
+        self.assertFalse(CHECKER["has_str_tree_witness"](wrong, "sourceToStrs"))
+
+    def test_unrelated_result_is_rejected(self):
+        unrelated = [
+            "def sourceToStrs (ds : List Dec) : List String := []",
+            "theorem holStrTreeWitness_sourceToStrs (ds : List Dec) :",
+            "    NameRanged \"x\" := by",
+            "  decide",
+        ]
+        self.assertFalse(CHECKER["has_str_tree_witness"](unrelated, "sourceToStrs"))
+
+    def test_absent_qualifier_needs_no_witness(self):
+        self.assertEqual(
+            CHECKER["str_tree_as_strings_errors"](
+                ["def x : Nat := 0"], False, "Source.lean", "x"
+            ),
+            [],
+        )
+
+    def test_attribute_site_reports_the_qualifier(self):
+        sites = list(SITES(
+            ["@[hol \"a.sml\" \"b\" (str_tree_as_strings)]", "def x : Nat := 0"],
+            include_str_tree_as_strings=True,
+        ))
+        self.assertEqual(sites[-1][-1], True)
 
 
 if __name__ == "__main__":

@@ -115,4 +115,25 @@ theorem encodePairCases (t : InferT) (t1 t2 : Term Atom)
     simp only [encodeInferT, Term.pair.injEq] at h
     exact ⟨h.1.symm, tc, ts, h.2.symm⟩
 
+@[hol "cakeml/compiler/inference/unifyScript.sml" "encode_t_vs_ts"]
+theorem encodeInferT_neq_encodeInferTs (x : InferT) (l : List InferT) :
+    encodeInferT x ≠ encodeInferTs l := by
+  cases x with
+  | varDb n =>
+    cases l with
+    | nil => simp [encodeInferT, encodeInferTs]
+    | cons hd tl => simp [encodeInferT, encodeInferTs]
+  | uvar n =>
+    cases l with
+    | nil => simp [encodeInferT, encodeInferTs]
+    | cons hd tl => simp [encodeInferT, encodeInferTs]
+  | app ts tc =>
+    cases l with
+    | nil => simp [encodeInferT, encodeInferTs]
+    | cons hd tl =>
+      cases hd with
+      | varDb m => simp [encodeInferT, encodeInferTs]
+      | uvar m => simp [encodeInferT, encodeInferTs]
+      | app ts' tc' => simp [encodeInferT, encodeInferTs]
+
 end Flapjack.Compiler.Inference.Unify

@@ -131,4 +131,25 @@ def getVars {width : Nat} [NeZero width] {C F : Type}
           | none => none
           | some xs => some (x :: xs)
 
+/-- HOL state operation, preserving all fields except the register removal. -/
+@[hol "cakeml/compiler/backend/semantics/stackSemScript.sml" "unset_var_def"
+  (fmap_as_finite_support := [regs, fpRegs, store]) (words_as_type_indexed_bitvec)]
+def unsetVar {width : Nat} [NeZero width] {C F : Type}
+    (v : Nat) (s : StackSemStateFiniteExact width C F) : StackSemStateFiniteExact width C F :=
+  { s with regs := s.regs.eraseEq v }
+
+/-- HOL `read_stack_def`: the stack field of the state. -/
+@[hol "cakeml/compiler/backend/semantics/stackSemScript.sml" "read_stack_def"
+  (fmap_as_finite_support := [regs, fpRegs, store]) (words_as_type_indexed_bitvec)]
+def readStack {width : Nat} [NeZero width] {C F : Type}
+    (s : StackSemStateFiniteExact width C F) : List (WordLocW width) :=
+  s.stack
+
+/-- HOL `read_stack_space_def`: the stack_space field of the state. -/
+@[hol "cakeml/compiler/backend/semantics/stackSemScript.sml" "read_stack_space_def"
+  (fmap_as_finite_support := [regs, fpRegs, store]) (words_as_type_indexed_bitvec)]
+def readStackSpace {width : Nat} [NeZero width] {C F : Type}
+    (s : StackSemStateFiniteExact width C F) : Nat :=
+  s.stackSpace
+
 end Flapjack.StackSemStateOps

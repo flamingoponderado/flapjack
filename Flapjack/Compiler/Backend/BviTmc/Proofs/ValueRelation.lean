@@ -385,6 +385,22 @@ theorem envRel_el (opt : Bool) (f : HolFiniteMapExact Nat Nat) (source target : 
   have entry := (List.forall₂_iff_get.mp entries).2 index bound frontBound
   simpa [List.getElem_append_left, frontBound] using entry
 
+theorem holFmapAsFiniteSupportParamWitness_envRelEl_f (f : HolFiniteMapExact Nat Nat) :
+    mapofBroad (maptoBroadlookup f) f.finiteSupport = f := by
+  cases f
+  rfl
+
+/-- Original `env_rel_el` (`bvi_tmcProofScript.sml:5457`): HOL's later restatement of
+    `env_rel_el_v_rel` with the identical typed statement (see
+    `env_rel_el_typed` in `bvi_tmc_proof_source_probe.out`, byte-identical to
+    `env_rel_el_v_rel_typed`). -/
+@[hol "cakeml/compiler/backend/proofs/bvi_tmcProofScript.sml" "env_rel_el"
+  (fmap_as_finite_support_parameters := [f])]
+theorem envRelEl (opt : Bool) (f : HolFiniteMapExact Nat Nat) (source target : List Value)
+    (index : Nat) (h : envRel opt f source target ∧ index < source.length) :
+    valueRel f (holEl index source) (holEl index target) :=
+  envRel_el opt f source target index h
+
 /-- Reversing both lists preserves and reflects their pointwise relation. -/
 @[hol "cakeml/compiler/backend/proofs/bvi_tmcProofScript.sml" "list_rel_reverse"]
 theorem listRel_reverse {α β : Type} (r : α → β → Prop) (xs : List α) (ys : List β) :

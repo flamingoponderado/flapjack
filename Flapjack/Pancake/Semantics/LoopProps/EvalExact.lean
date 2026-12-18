@@ -6,9 +6,10 @@ public import Flapjack.Pancake.Semantics.LoopProps.EvaluateClockExact
 
 namespace Flapjack
 
-/-- HOL `sptree$lookup_insert`: `lookup k (insert k2 v t) = if k = k2 then SOME v
-    else lookup k t`.  Local proof support (HOL library `sptree`, no tag). -/
-theorem sptLookup_sptInsert {α : Type} :
+/-- Flapjack infrastructure: `lookup_insert` in the binder order `k2, k, v, t`
+that the Pancake loop proofs already use; the tagged theorem below states the
+same fact in HOL's own quantifier order. -/
+private theorem sptLookup_sptInsert_aux {α : Type} :
     ∀ (k2 k : Nat) (v : α) (t : Spt α),
       sptLookup k (sptInsert k2 v t) = if k = k2 then some v else sptLookup k t := by
   intro k2
@@ -59,6 +60,16 @@ theorem sptLookup_sptInsert {α : Type} :
               · subst hkk; simp
               · have : (k - 1) / 2 ≠ (k2 - 1) / 2 := by omega
                 simp [this, hkk]
+
+/-- Exact HOL `lookup_insert` (`sptreeScript.sml:194-197`): lookup after an
+insertion is the inserted value at the inserted key and unchanged elsewhere,
+in HOL's explicit quantifier order `k2, v, t, k1`. HOL uses its custom
+`insert_ind`; the port reuses the strong-induction proof of the same fact in
+this module's own binder order. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "lookup_insert"]
+theorem sptLookup_sptInsert {α : Type} (k2 : Nat) (v : α) (t : Spt α) (k1 : Nat) :
+    sptLookup k1 (sptInsert k2 v t) = if k1 = k2 then some v else sptLookup k1 t :=
+  sptLookup_sptInsert_aux k2 k1 v t
 
 namespace LoopPropsEvalFiniteSupport
 

@@ -7,8 +7,11 @@ public import Batteries.Data.List.Basic
 
 /-! Source value typing. The complete HOL `type_v` judgment is represented
 using two finite-support maps and mutually inductive list and namespace premise
-relations. The latter are proved equivalent below, but the supported HOL tag
-qualifiers do not yet cover this combination; the judgment remains untagged. -/
+relations. The latter are proved equivalent below. The store-value, store,
+namespace-environment and type-soundness-invariant definitions are tagged with
+`fmap_as_finite_support_relation` over their two `HolFiniteMapExact` binders;
+the inductive `TypeV` itself remains untagged because the relation qualifier
+requires a definition or theorem, not an inductive block. -/
 namespace Flapjack.TypeSoundInvariants
 open Flapjack Flapjack.AstHOL Flapjack.NamespaceHOL Flapjack.TypeSystemHOL
   Flapjack.SemanticPrimitivesHOL Flapjack.Basis.Pure.MlString
@@ -156,31 +159,48 @@ theorem typeVEnv_iff (ctors : CtorTypes) (store : StoreTypes)
     · intro id entry found
       simpa [b, found] using (Classical.choose_spec (backward id entry found)).2
 
-/-- The source's store-value typing clauses. This remains untagged while the
-    recursive value-typing relation and its representation are reviewed. -/
-def typeSv (ctors : CtorTypes) (store : StoreTypes) : StoreValue Value → StoreT → Prop
-  | .refv value, .refT t => TypeV 0 ctors store value t
-  | .w8array _, .w8arrayT => True
-  | .varray values, .varrayT t => ∀ value ∈ values, TypeV 0 ctors store value t
-  | _, _ => False
+/-- The source's store-value typing clauses. HOL states the three productive
+    clauses plus seven impossible ones; the Lean equations keep the productive
+    three and send every other pair to `False`. The two map binders are the
+    `CtorTypes` and `StoreTypes` abbreviations spelled out so that the
+    `fmap_as_finite_support_relation` checker sees the carrier literally. -/
+@[hol "cakeml/semantics/proofs/typeSoundInvariantsScript.sml" "type_sv_def"
+  (fmap_as_finite_support_relation := [ctors, store])]
+def typeSv (ctors : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+    (store : HolFiniteMapExact Nat StoreT) : (StoreValue Value) → StoreT → Prop :=
+  fun sv st =>
+    match sv, st with
+    | .refv value, .refT t => TypeV 0 ctors store value t
+    | .w8array _, .w8arrayT => True
+    | .varray values, .varrayT t => ∀ value ∈ values, TypeV 0 ctors store value t
+    | _, _ => False
 
 /-- A store and its type map have the same domain and agree at every entry. -/
-def typeS (ctors : CtorTypes) (values : Store Value) (types : StoreTypes) : Prop :=
+@[hol "cakeml/semantics/proofs/typeSoundInvariantsScript.sml" "type_s_def"
+  (fmap_as_finite_support_relation := [ctors, types])]
+def typeS (ctors : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+    (values : Store Value) (types : HolFiniteMapExact Nat StoreT) : Prop :=
   ∀ loc,
     ((∃ t, types.lookup loc = some t) ↔ ∃ v, storeLookup loc values = some v) ∧
     ∀ t v, types.lookup loc = some t ∧ storeLookup loc values = some v → typeSv ctors types v t
 
 /-- Constructor and value namespaces agree with the declarative environment. -/
-noncomputable def typeAllEnv (ctors : CtorTypes) (store : StoreTypes)
+@[hol "cakeml/semantics/proofs/typeSoundInvariantsScript.sml" "type_all_env_def"
+  (fmap_as_finite_support_relation := [ctors, store])]
+noncomputable def typeAllEnv
+    (ctors : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+    (store : HolFiniteMapExact Nat StoreT)
     (env : SemEnv Value) (tenv : TypeEnv) : Prop :=
   nsAll2 (typeCtor ctors) env.c tenv.c ∧
     nsAll2 (fun _ v entry => TypeV entry.1 ctors store v entry.2) env.v tenv.v
 
 /-- Complete source type-soundness invariant, using the source-shaped value
-    relation above. This is untagged until that relation's finite-map and
-    recursive premise representations have been reviewed. -/
+    relation above. -/
+@[hol "cakeml/semantics/proofs/typeSoundInvariantsScript.sml" "type_sound_invariant_def"
+  (fmap_as_finite_support_relation := [ctors, store])]
 noncomputable def typeSoundInvariant {σ : Type} (st : State σ) (env : SemEnv Value)
-    (ctors : CtorTypes) (store : StoreTypes) (typeIds : TypeIds) (tenv : TypeEnv) : Prop :=
+    (ctors : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
+    (store : HolFiniteMapExact Nat StoreT) (typeIds : TypeIds) (tenv : TypeEnv) : Prop :=
   tenvOk tenv ∧ goodCtMap ctors ∧ consistentCtMap st typeIds ctors ∧
     typeAllEnv ctors store env tenv ∧ typeS ctors st.refs store
 

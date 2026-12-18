@@ -27,6 +27,7 @@ import Flapjack.Test.DataToWordMultiwordCompareParity
 import Flapjack.Test.CakeProgramSemanticsParity
 import Flapjack.Test.BackendConfigDecidableEq
 import Flapjack.Test.BackendFailureDiagnostic
+import Flapjack.Test.DisplayHexParity
 import Flapjack.Test.WordStackGuard
 import Flapjack.Test.NativeArtifactSymbols
 import Flapjack.Test.RiscVBackendConfigExecutable
@@ -381,6 +382,7 @@ import Flapjack.Test.CakeFlatSemConversionsParity
 import Flapjack.Test.CakeFlatSemPrimitiveParity
 import Flapjack.Test.CakeFlatSemTestParity
 import Flapjack.Test.CakeFlatSemPatternParity
+import Flapjack.Test.CakeFlatSemAltSizeParity
 import Flapjack.Test.CakeFlatSemEvalParity
 import Flapjack.Test.CakeFlatSemThunkParity
 import Flapjack.Test.CakeStoreUpdateParity

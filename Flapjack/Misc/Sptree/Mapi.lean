@@ -28,4 +28,38 @@ def sptMapi0 {α β : Type} (f : Nat → α → β) (index : Nat) : Spt α → S
 def sptMapi {α β : Type} (f : Nat → α → β) (tree : Spt α) : Spt β :=
   sptMapi0 f 0 tree
 
+/-- Flapjack infrastructure: `mk_BN` collapses only when both children are
+`LN`, so it preserves the summed stored-value count. -/
+private theorem sptSize_mkBN {α : Type} (l r : Spt α) :
+    sptSize (sptMkBN l r) = sptSize l + sptSize r := by
+  cases l
+  all_goals cases r
+  all_goals simp [sptMkBN]
+
+/-- Flapjack infrastructure: `mk_BS` collapses only when both children are
+`LN`, so it preserves the summed count plus the root value. -/
+private theorem sptSize_mkBS {α : Type} (l : Spt α) (v : α) (r : Spt α) :
+    sptSize (sptMkBS l v r) = sptSize l + sptSize r + 1 := by
+  cases l
+  all_goals cases r
+  all_goals simp [sptMkBS]
+
+/-- Flapjack infrastructure: the indexed traversal preserves the stored-value
+count at every starting index. -/
+private theorem sptSize_sptMapi0 {α β : Type} (f : Nat → α → β) :
+    ∀ (index : Nat) (t : Spt α), sptSize (sptMapi0 f index t) = sptSize t := by
+  intro index t
+  induction t generalizing index with
+  | ln => rfl
+  | ls v => rfl
+  | bn l r ihl ihr => simp only [sptMapi0, sptSize_mkBN, sptSize_bn, ihl, ihr]
+  | bs l v r ihl ihr => simp only [sptMapi0, sptSize_mkBS, sptSize_bs, ihl, ihr]
+
+/-- Exact HOL `size_mapi` (`sptreeScript.sml:2325-2329`): the indexed map
+    preserves the stored-value count. HOL derives it from `size_domain`. -/
+@[simp, hol "hol4/src/finite_maps/sptreeScript.sml" "size_mapi"]
+theorem sptSize_mapi {α β : Type} (f : Nat → α → β) (t : Spt α) :
+    sptSize (sptMapi f t) = sptSize t := by
+  simp only [sptMapi, sptSize_sptMapi0]
+
 end Flapjack

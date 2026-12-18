@@ -1,0 +1,16 @@
+collate_aux_less_thm_typed=∀(f :char -> char -> ordering) (s1 :mlstring) (s2 :mlstring) (n :num) (len :num). n + len = strlen s1 ∧ strlen s1 < strlen s2 ⇒ collate_aux f s1 s2 Less n len = collate f (DROP n (explode s1)) (DROP n (explode s2))
+collate_aux_equal_thm_typed=∀(f :char -> char -> ordering) (s1 :mlstring) (s2 :mlstring) (n :num) (len :num). n + len = strlen s2 ∧ strlen s1 = strlen s2 ⇒ collate_aux f s1 s2 Equal n len = collate f (DROP n (explode s1)) (DROP n (explode s2))
+collate_aux_greater_thm_typed=∀(f :char -> char -> ordering) (s1 :mlstring) (s2 :mlstring) (n :num) (len :num). n + len = strlen s2 ∧ strlen s2 < strlen s1 ⇒ collate_aux f s1 s2 Greater n len = collate f (DROP n (explode s1)) (DROP n (explode s2))
+compare_aux_equal_typed=∀(s1 :mlstring) (s2 :mlstring) (ord_in :ordering) (start :num) (len :num). compare_aux s1 s2 ord_in start len = Equal ⇒ ord_in = Equal
+translate_aux_thm_typed=∀(f :char -> α) (s :mlstring) (n :num) (len :num). n + len = strlen s ⇒ translate_aux f s n len = MAP f (DROP n (explode s))
+transitive_mlstring_lt_typed=transitive mlstring_lt
+irreflexive_mlstring_lt_typed=(irreflexive mlstring_lt :bool)
+trichotomous_mlstring_lt_typed=trichotomous mlstring_lt
+take_prefix_typed=∀(l :num) (s :α list). TAKE l s ≼ s
+string_lt_remove_take_typed=∀(s1 :string) (s2 :string) (x :num). string_lt (TAKE x s1) (TAKE x s2) ⇒ string_lt s1 s2
+string_lt_take_mono_typed=∀(s1 :string) (s2 :string) (x :num). string_lt s1 s2 ⇒ string_lt (TAKE x s1) (TAKE x s2) ∨ TAKE x s1 = TAKE x s2
+string_prefix_le_typed=∀(s1 :string) (s2 :string). s1 ≼ s2 ⇒ string_le s1 s2
+compare_aux_spec_typed=∀(s1 :mlstring) (s2 :mlstring) (ord_in :ordering) (start :num) (len :num). len + start ≤ strlen s1 ∧ len + start ≤ strlen s2 ⇒ compare_aux s1 s2 ord_in start len = if TAKE len (DROP start (explode s1)) = TAKE len (DROP start (explode s2)) then ord_in else if string_lt (TAKE len (DROP start (explode s1))) (TAKE len (DROP start (explode s2))) then Less else Greater
+compare_aux_refl_typed=∀(s1 :mlstring) (s2 :mlstring) (start :num) (len :num). start + len ≤ strlen s1 ∧ start + len ≤ strlen s2 ⇒ (compare_aux s1 s2 Equal start len = Equal ⇔ TAKE len (DROP start (explode s1)) = TAKE len (DROP start (explode s2)))
+compare_aux_sym_typed=∀(s1 :mlstring) (s2 :mlstring) (ord_in :ordering) (start :num) (len :num) (ord_out :ordering). compare_aux s1 s2 ord_in start len = ord_out ⇔ compare_aux s2 s1 (flip_ord ord_in) start len = flip_ord ord_out
+isprefix_thm_aux_typed=∀(ys :string) (xs :string) (zs :string). STRLEN ys ≤ STRLEN zs ⇒ (isStringThere_aux (implode (STRCAT xs ys)) (implode (STRCAT xs zs)) (STRLEN xs) (STRLEN xs) (STRLEN ys) ⇔ ys ≼ zs)

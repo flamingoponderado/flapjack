@@ -14,7 +14,9 @@ namespace Flapjack.HolFiniteMapExact
   (fmap_as_finite_support_result_observations :=
     [Flapjack.HolFiniteMapExact.alistToFmap, Flapjack.HolFiniteMapExact.union])]
 theorem alistToFmap_append {K V : Type} (left right : List (K × V)) :
-    alistToFmap (left ++ right) = union (alistToFmap left) (alistToFmap right) := by
+    Flapjack.HolFiniteMapExact.alistToFmap (left ++ right) =
+      union (Flapjack.HolFiniteMapExact.alistToFmap left)
+        (Flapjack.HolFiniteMapExact.alistToFmap right) := by
   classical
   induction left with
   | nil =>

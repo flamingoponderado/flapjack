@@ -58,6 +58,17 @@ noncomputable def holByteAlign {width : Nat} [NeZero width] (w : BitVec width) :
 noncomputable def holByteAligned {width : Nat} [NeZero width] (w : BitVec width) : Bool :=
   holAligned (holLOG2 (width / 8)) w
 
+/-- Original `WORD_LOWER_EQ_TRANS` (`wordsScript.sml:4757`): the word order
+    `<=+` is transitive. HOL proves it by `PROVE_TAC [WORD_LS,LESS_EQ_TRANS]`;
+    Lean reduces it to the `toNat` order and `omega`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_LOWER_EQ_TRANS"
+  (words_as_type_indexed_bitvec)]
+theorem holWordLowerEqTrans {width : Nat} [NeZero width] (a b c : BitVec width)
+    (h : a ≤ b ∧ b ≤ c) : a ≤ c := by
+  obtain ⟨hab, hbc⟩ := h
+  rw [BitVec.le_def] at hab hbc ⊢
+  omega
+
 /-- `align p` clears the low `p` bits (Flapjack infrastructure). -/
 theorem holAlign_eq_shift {width : Nat} [NeZero width] (p : Nat) (w : BitVec width) :
     holAlign p w = (w >>> p) <<< p := by
@@ -93,6 +104,137 @@ theorem holAligned_iff {width : Nat} [NeZero width] (p : Nat) (w : BitVec width)
     apply BitVec.eq_of_toNat_eq
     rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (Nat.lt_of_le_of_lt hle w.isLt)]
     exact Nat.div_mul_cancel (Nat.dvd_of_mod_eq_zero h)
+
+/-- HOL `aligned_align` (`alignmentScript.sml:47-51`), at every alignment `p`:
+    aligning produces an aligned word, including for the unconstrained `LOG2 0`
+    value at widths below 8.  `holAlign_eq_div` writes `align p w` as the low `p`
+    bits cleared, so its value is divisible by `2 ^ p` unless `p` exceeds the
+    width, in which case the alignment is zero.  Untagged infrastructure. -/
+theorem holAligned_align {width : Nat} [NeZero width] (p : Nat) (w : BitVec width) :
+    holAligned p (holAlign p w) = true := by
+  rw [holAligned_iff, holAlign_eq_div, BitVec.toNat_ofNat]
+  by_cases hp : p ≤ width
+  · have hdvd : 2 ^ p ∣ w.toNat / 2 ^ p * 2 ^ p := Nat.dvd_mul_left _ _
+    have hdvd2 : 2 ^ p ∣ 2 ^ width := Nat.pow_dvd_pow 2 hp
+    exact Nat.mod_eq_zero_of_dvd ((Nat.dvd_mod_iff hdvd2).mpr hdvd)
+  · have hw : w.toNat / 2 ^ p = 0 := by
+      rw [Nat.div_eq_of_lt]
+      have hlt := w.isLt
+      have hpow : 2 ^ width ≤ 2 ^ p :=
+        Nat.pow_le_pow_right (by decide) (Nat.le_of_lt (Nat.lt_of_not_le hp))
+      omega
+    simp [hw]
+
+/-- HOL `byte_aligned (byte_align w)` (`alignmentScript.sml:23-29` combined with
+    `aligned_align`): byte-aligning yields a byte-aligned address at every width,
+    with the single `LOG2 (width DIV 8)` value used on both sides.  Untagged
+    infrastructure. -/
+theorem holByteAligned_byteAlign {width : Nat} [NeZero width] (w : BitVec width) :
+    holByteAligned (holByteAlign w) = true := by
+  unfold holByteAligned holByteAlign
+  exact holAligned_align _ w
+
+/-- Original `align_ls` (`alignmentScript.sml:357`): aligning never grows the
+    word. `holAlign_eq_div` writes `align p n` as the low `p` bits cleared, so
+    its value is at most `n.toNat`. -/
+@[hol "HOL/src/n-bit/alignmentScript.sml" "align_ls"
+  (words_as_type_indexed_bitvec)]
+theorem holAlignLs {width : Nat} [NeZero width] (p : Nat) (n : BitVec width) :
+    holAlign p n ≤ n := by
+  rw [holAlign_eq_div, BitVec.le_def, BitVec.toNat_ofNat]
+  have h1 : n.toNat / 2 ^ p * 2 ^ p % 2 ^ width ≤ n.toNat / 2 ^ p * 2 ^ p :=
+    Nat.mod_le _ _
+  have h2 : n.toNat / 2 ^ p * 2 ^ p ≤ n.toNat := Nat.div_mul_le_self _ _
+  omega
+
+/-- Original `aligned_between` (`alignmentScript.sml:387`): a word strictly
+    below a byte-aligned word that lies strictly above its alignment is itself
+    below it. HOL's conjunction premise is kept as one hypothesis, destructured
+    in the proof into `_h1`, `h2`, `h3`; `_h1` (`~aligned p n`) is retained for
+    faithfulness even though the conclusion follows without it (if `n` were
+    aligned then `align p n = n`).
+
+    `holAligned_iff` gives `m.toNat % 2 ^ p = 0`, so `m.toNat` is
+    `(m.toNat / 2 ^ p) * 2 ^ p`; `holAlign_eq_div` plus `Nat.mod_eq_of_lt` turns
+    the third premise into `n.toNat / 2 ^ p * 2 ^ p < m.toNat`. Since `n.toNat` is
+    at most `n.toNat / 2 ^ p * 2 ^ p + 2 ^ p`, the conclusion follows. -/
+@[hol "HOL/src/n-bit/alignmentScript.sml" "aligned_between"
+  (words_as_type_indexed_bitvec)]
+theorem holAlignedBetween {width : Nat} [NeZero width] (p : Nat) (n m : BitVec width)
+    (h : holAligned p n = false ∧ holAligned p m = true ∧ holAlign p n < m) :
+    n < m := by
+  obtain ⟨_h1, h2, h3⟩ := h
+  rw [BitVec.lt_def] at h3 ⊢
+  rw [holAlign_eq_div, BitVec.toNat_ofNat] at h3
+  have hm : m.toNat % 2 ^ p = 0 := (holAligned_iff p m).mp h2
+  have hpos : 0 < 2 ^ p := Nat.two_pow_pos p
+  have hle : n.toNat / 2 ^ p * 2 ^ p ≤ n.toNat := Nat.div_mul_le_self _ _
+  have hltw : n.toNat / 2 ^ p * 2 ^ p < 2 ^ width := Nat.lt_of_le_of_lt hle n.isLt
+  rw [Nat.mod_eq_of_lt hltw] at h3
+  have hmul : m.toNat = m.toNat / 2 ^ p * 2 ^ p := by
+    have hd := Nat.div_add_mod m.toNat (2 ^ p)
+    rw [Nat.mul_comm (2 ^ p)] at hd
+    omega
+  have hn : n.toNat < n.toNat / 2 ^ p * 2 ^ p + 2 ^ p := by
+    have hmod := Nat.mod_lt n.toNat hpos
+    have hd := Nat.div_add_mod n.toNat (2 ^ p)
+    rw [Nat.mul_comm (2 ^ p)] at hd
+    omega
+  have hmge : n.toNat / 2 ^ p * 2 ^ p + 2 ^ p ≤ m.toNat := by
+    rw [hmul] at h3 ⊢
+    have hq : n.toNat / 2 ^ p < m.toNat / 2 ^ p := Nat.lt_of_mul_lt_mul_right h3
+    have hs : n.toNat / 2 ^ p + 1 ≤ m.toNat / 2 ^ p := hq
+    have hcalc : (n.toNat / 2 ^ p + 1) * 2 ^ p =
+        n.toNat / 2 ^ p * 2 ^ p + 2 ^ p := by
+      rw [Nat.add_mul, Nat.one_mul]
+    rw [← hcalc]
+    exact Nat.mul_le_mul_right _ hs
+  omega
+
+/-- Original `byte_align_extract` (`cakeml/misc/miscScript.sml`): at width 32,
+    `byte_align` keeps bits 31..2 and zeroes the low two bits.  HOL's `31 >< 2`
+    is `extractLsb' 2 30` (LSB-first) and `@@` is `++` (first operand high). -/
+@[hol "cakeml/misc/miscScript.sml" "byte_align_extract"]
+theorem byteAlign_extract (x : BitVec 32) :
+    holByteAlign (width := 32) x = (x.extractLsb' 2 30) ++ (0#2) := by
+  rw [holByteAlign, holAlign_eq_shift]
+  rw [holLOG2_eq_log2 (by decide), show Nat.log2 4 = 2 by decide]
+  ext i hi
+  simp only [BitVec.getElem_shiftLeft, BitVec.getElem_ushiftRight]
+  grind
+
+/-- Original `byte_align_IN_IMP_IN_range` (`cakeml/misc/miscScript.sml:3612`):
+    a byte-aligned word lying inside the range `dm = {w | low ≤+ w ∧ w <+ hi}`
+    contains its own byte alignment. HOL's conjunction premise is kept as one
+    hypothesis, destructured in the proof into `h1`, `h2`, `_h3`, `h4`;
+    `byte_aligned low` (`_h3`) is retained for faithfulness even though HOL's
+    proof never uses it (the lower bound follows from `align_ls` alone). -/
+@[hol "cakeml/misc/miscScript.sml" "byte_align_IN_IMP_IN_range"
+  (words_as_type_indexed_bitvec)]
+theorem byteAlignInImpInRange {width : Nat} [NeZero width]
+    (a : BitVec width) (dm : BitVec width → Prop) (low hi : BitVec width)
+    (h : dm (holByteAlign a) ∧ dm = (fun w => low ≤ w ∧ w < hi) ∧
+      holByteAligned low = true ∧ holByteAligned hi = true) :
+    dm a := by
+  obtain ⟨h1, h2, _h3, h4⟩ := h
+  simp only [h2] at h1 ⊢
+  obtain ⟨hlo, hhi⟩ := h1
+  refine ⟨?_, ?_⟩
+  · exact holWordLowerEqTrans low (holByteAlign a) a
+      ⟨hlo, holAlignLs (holLOG2 (width / 8)) a⟩
+  · by_cases hba : holByteAligned a = true
+    · have hb : holByteAlign a = a := by
+        unfold holByteAligned holAligned at hba
+        unfold holByteAlign
+        simpa using hba
+      rw [hb] at hhi
+      exact hhi
+    · have hbb : holByteAligned a = false := by
+        cases hv : holByteAligned a
+        · rfl
+        · exact absurd hv hba
+      unfold holByteAligned at hbb
+      exact holAlignedBetween (holLOG2 (width / 8)) a hi ⟨hbb, h4, hhi⟩
 
 /-- Full original `aligned_add_sub` (`alignmentScript.sml:182-196`): adding or
 subtracting an aligned word preserves alignment, for every `p`. -/

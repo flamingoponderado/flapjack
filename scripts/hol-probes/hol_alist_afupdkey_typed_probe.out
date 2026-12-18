@@ -1,0 +1,11 @@
+AFUPDKEY_def_typed=(∀(k :α) (f :β -> β). AFUPDKEY k f ([] :(α # β) list) = ([] :(α # β) list)) ∧ ∀(v :β) (rest :(α # β) list) (k' :α) (k :α) (f :β -> β). AFUPDKEY k f ((k',v)::rest) = if k = k' then (k,f v)::rest else (k',v)::AFUPDKEY k f rest
+AFUPDKEY_ALOOKUP_typed=ALOOKUP (AFUPDKEY (k2 :β) (f :α -> α) (al :(β # α) list)) (k1 :β) = case ALOOKUP al k1 of (NONE :α option) => (NONE :α option) | SOME v => if k1 = k2 then SOME (f v) else SOME v
+MAP_FST_AFUPDKEY_typed=MAP (FST :α # β -> α) (AFUPDKEY (f :α) (k :β -> β) (alist :(α # β) list)) = MAP (FST :α # β -> α) alist
+AFUPDKEY_unchanged_typed=∀(k :α) (f :β -> β) (alist :(α # β) list). (∀(v :β). ALOOKUP alist k = SOME v ⇒ f v = v) ⇒ AFUPDKEY k f alist = alist
+AFUPDKEY_o_typed=AFUPDKEY (k :α) (f1 :β -> β) (AFUPDKEY k (f2 :β -> β) (al :(α # β) list)) = AFUPDKEY k (f1 ∘ f2) al
+AFUPDKEY_eq_typed=∀(k :α) (f1 :β -> β) (l :(α # β) list) (f2 :β -> β). (∀(v :β). ALOOKUP l k = SOME v ⇒ f1 v = f2 v) ⇒ AFUPDKEY k f1 l = AFUPDKEY k f2 l
+AFUPDKEY_I_typed=AFUPDKEY (n :α) (I :β -> β) = (I :(α # β) list -> (α # β) list)
+LENGTH_AFUPDKEY_typed=∀(ls :(α # β) list). LENGTH (AFUPDKEY (k :α) (f :β -> β) ls) = LENGTH ls
+AFUPDKEY_comm_typed=∀(k1 :α) (k2 :α) (f1 :β -> β) (f2 :β -> β) (l :(α # β) list). k1 ≠ k2 ⇒ AFUPDKEY k2 f2 (AFUPDKEY k1 f1 l) = AFUPDKEY k1 f1 (AFUPDKEY k2 f2 l)
+FST_EL_AFUPDKEY_typed=∀(n :num). n < LENGTH (ls :(α # β) list) ⇒ FST (AFUPDKEY (k :α) (f :β -> β) ls)❲n❳ = FST ls❲n❳
+EL_AFUPDKEY_unchanged_typed=∀(n :num). n < LENGTH (ls :(α # β) list) ∧ FST ls❲n❳ ≠ (k :α) ⇒ (AFUPDKEY k (f :β -> β) ls)❲n❳ = ls❲n❳

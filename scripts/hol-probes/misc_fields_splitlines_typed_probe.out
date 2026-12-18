@@ -1,0 +1,6 @@
+FIELDS_next_typed=∀(ls :string) (l1 :string) (l2 :string list). FIELDS (P :char -> bool) ls = l1::l2 ⇒ STRLEN l1 < STRLEN ls ⇒ FIELDS P (DROP (SUC (STRLEN l1)) ls) = l2 ∧ ∃(c :char). STRCAT l1 (STRING c ("" :string)) ≼ ls ∧ P c
+FIELDS_full_typed=∀(P :char -> bool) (ls :string) (l1 :string) (l2 :string list). FIELDS P ls = l1::l2 ∧ STRLEN ls ≤ STRLEN l1 ⇒ l1 = ls ∧ l2 = ([] :string list)
+splitlines_eq_nil_typed=splitlines (ls :string) = ([] :string list) ⇔ ls = ("" :string)
+splitlines_CONS_FST_SPLITP_typed=splitlines (ls :string) = (ln :string)::(lns :string list) ⇒ FST (SPLITP ($= #"\n") ls) = ln
+splitlines_next_typed=splitlines (ls :string) = (ln :string)::(lns :string list) ⇒ splitlines (DROP (SUC (STRLEN ln)) ls) = lns ∧ ln ≼ ls ∧ (STRLEN ln < STRLEN ls ⇒ STRCAT ln "\n" ≼ ls)
+FLAT_MAP_TOKENS_FIELDS_typed=∀(P' :char -> bool) (ls :string) (P :char -> bool). (∀(x :char). P' x ⇒ P x) ⇒ FLAT (MAP (TOKENS P) (FIELDS P' ls)) = TOKENS P ls

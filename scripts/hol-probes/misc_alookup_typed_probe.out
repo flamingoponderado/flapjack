@@ -1,0 +1,3 @@
+ALOOKUP_MAP_FST_INJ_SOME_typed=∀(ls :(α # β) list) (x :α) (y :β). ALOOKUP ls x = SOME y ∧ (∀(x' :α). IS_SOME (ALOOKUP ls x') ∧ (f :α -> γ) x' = f x ⇒ x = x') ⇒ ALOOKUP (MAP (f ## (g :β -> δ)) ls) (f x) = SOME (g y)
+flookup_update_list_none_typed=∀(x :α) (m :α |-> β) (l :(α # β) list). FLOOKUP (m |++ l) x = (NONE :β option) ⇔ FLOOKUP m x = (NONE :β option) ∧ ALOOKUP l x = (NONE :β option)
+flookup_update_list_some_typed=∀(x :α) (m :α |-> β) (l :(α # β) list) (y :β). FLOOKUP (m |++ l) x = SOME y ⇔ ALOOKUP (REVERSE l) x = SOME y ∨ ALOOKUP l x = (NONE :β option) ∧ FLOOKUP m x = SOME y

@@ -126,4 +126,26 @@ theorem freshIdsCorresponds (n : Nat) (s : Infer.State) :
       simp
   simp [freshIds, Infer.freshIds, ofExecutable, ids]
 
+/-- Original `fresh_uvar_success` (`inferPropsScript.sml:395`): allocating a
+    fresh variable succeeds with the next index and bumps the counter. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "fresh_uvar_success"]
+theorem freshUvarSuccess {ε : Type} (s : InferState) (t : InferT) (s' : InferState) :
+    (freshUvar (ε := ε) s = (.success t, s')) ↔
+      t = .uvar s.nextUvar ∧ s' = { s with nextUvar := s.nextUvar + 1 } := by
+  simp [freshUvar]
+  constructor
+  · rintro ⟨h1, h2⟩
+    exact ⟨h1.symm, h2.symm⟩
+  · rintro ⟨h1, h2⟩
+    exact ⟨h1.symm, h2.symm⟩
+
+/-- Original `get_next_uvar_success` (`inferPropsScript.sml:555`): peeking at
+    the next variable succeeds with that index and keeps the state. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "get_next_uvar_success"]
+theorem getNextUvarSuccess {ε : Type} (s : InferState) (v : Nat) (s' : InferState) :
+    (getNextUvar (ε := ε) s = (.success v, s')) ↔ v = s.nextUvar ∧ s = s' := by
+  simp [getNextUvar]
+  intro _
+  exact ⟨fun h => h.symm, fun h => h.symm⟩
+
 end Flapjack.Compiler.Inference.Infer.HOLState

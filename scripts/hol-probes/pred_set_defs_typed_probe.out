@@ -13,3 +13,5 @@ SUM_SET_SUBSET_LE_typed=∀(s :num -> bool) (t :num -> bool). FINITE t ∧ s ⊆
 SUM_SET_IN_LE_typed=∀(x :num) (s :num -> bool). FINITE s ∧ x ∈ s ⇒ x ≤ SUM_SET s
 SUM_SET_DELETE_typed=∀(s :num -> bool). FINITE s ⇒ ∀(e :num). SUM_SET (s DELETE e) = if e ∈ s then SUM_SET s − e else SUM_SET s
 SUM_SET_UNION_typed=∀(s :num -> bool) (t :num -> bool). FINITE s ∧ FINITE t ⇒ SUM_SET (s ∪ t) = SUM_SET s + SUM_SET t − SUM_SET (s ∩ t)
+DISJOINT_DEF_typed=∀(s :α -> bool) (t :α -> bool). DISJOINT s t ⇔ s ∩ t = (∅ :α -> bool)
+IN_DISJOINT_typed=∀(s :α -> bool) (t :α -> bool). DISJOINT s t ⇔ ¬∃(x :α). x ∈ s ∧ x ∈ t

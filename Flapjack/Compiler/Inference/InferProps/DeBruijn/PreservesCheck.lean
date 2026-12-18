@@ -91,4 +91,102 @@ theorem inferDeBruijnSubstUncheck (s : List InferT) (t : InferT)
     checkT (maxTvs + s.length) uvs t :=
   uncheckSubstType s maxTvs uvs t h
 
+/-- Every element of the offset range substitution is a fresh variable. -/
+private theorem checkTRangeUvar (uvs tvs : Nat) (x : InferT)
+    (hx : x ∈ (List.range tvs).map (fun n => InferT.uvar (uvs + n))) :
+    checkT 0 (fun k => k < uvs + tvs) x := by
+  obtain ⟨n, hn, rfl⟩ := List.mem_map.mp hx
+  rw [checkT_uvar]
+  have : n < tvs := List.mem_range.mp hn
+  omega
+
+/-- Every element of the plain range substitution is a fresh variable. -/
+private theorem checkTRangeUvarZero (tvs1 tvs2 : Nat) (x : InferT)
+    (hx : x ∈ (List.range tvs2).map InferT.uvar) :
+    checkT tvs1 (fun k => k < tvs2) x := by
+  obtain ⟨n, hn, rfl⟩ := List.mem_map.mp hx
+  rw [checkT_uvar]
+  exact List.mem_range.mp hn
+
+/-- A pointwise-equivalent mapped list is checked exactly when the source is. -/
+private theorem checkTListMapIff (ts : List InferT) (f : InferT → InferT)
+    (n m : Nat) (uvs : Nat → Prop)
+    (h : ∀ a, checkT n uvs (f a) ↔ checkT m uvs a) :
+    checkTList n uvs (ts.map f) ↔ checkTList m uvs ts := by
+  induction ts with
+  | nil => simp
+  | cons t ts ih =>
+    simp only [List.map_cons, checkTList_cons]
+    exact ⟨fun hc => ⟨(h t).mp hc.1, ih.mp hc.2⟩,
+      fun hc => ⟨(h t).mpr hc.1, ih.mpr hc.2⟩⟩
+
+/-- Type case of the offset range substitution check. -/
+private theorem checkTInferDbSubstType (t : InferT) (uvs tvs : Nat) :
+    checkT 0 (fun k => k < uvs + tvs)
+        (inferDeBruijnSubst ((List.range tvs).map (fun n => InferT.uvar (uvs + n))) t) ↔
+      checkT tvs (fun k => k < uvs + tvs) t := by
+  constructor
+  · intro h
+    have := inferDeBruijnSubstUncheck
+      ((List.range tvs).map (fun n => InferT.uvar (uvs + n))) t 0
+      (fun k => k < uvs + tvs) h
+    simpa using this
+  · intro h
+    refine checkTInferDeBruijnSubst
+      ((List.range tvs).map (fun n => InferT.uvar (uvs + n))) t 0
+      (fun k => k < uvs + tvs) ⟨?_, checkTRangeUvar uvs tvs⟩
+    simpa using h
+
+/-- Original `check_t_infer_db_subst` (`inferPropsScript.sml:1689`): checking
+    the offset range substitution is checking the source against `tvs`. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "check_t_infer_db_subst"]
+theorem checkTInferDbSubst :
+    (∀ (t : InferT) (uvs tvs : Nat),
+      checkT 0 (fun k => k < uvs + tvs)
+          (inferDeBruijnSubst ((List.range tvs).map (fun n => InferT.uvar (uvs + n))) t) ↔
+        checkT tvs (fun k => k < uvs + tvs) t) ∧
+    (∀ (ts : List InferT) (uvs tvs : Nat),
+      checkTList 0 (fun k => k < uvs + tvs)
+          (ts.map (inferDeBruijnSubst
+            ((List.range tvs).map (fun n => InferT.uvar (uvs + n))))) ↔
+        checkTList tvs (fun k => k < uvs + tvs) ts) := by
+  constructor
+  · exact checkTInferDbSubstType
+  · intro ts uvs tvs
+    exact checkTListMapIff ts _ 0 tvs (fun k => k < uvs + tvs)
+      (fun a => checkTInferDbSubstType a uvs tvs)
+
+/-- Type case of the plain range substitution check. -/
+private theorem checkTInferDbSubst2Type (t : InferT) (tvs1 tvs2 : Nat) :
+    checkT tvs1 (fun k => k < tvs2)
+        (inferDeBruijnSubst ((List.range tvs2).map InferT.uvar) t) ↔
+      checkT (tvs1 + tvs2) (fun k => k < tvs2) t := by
+  constructor
+  · intro h
+    have := inferDeBruijnSubstUncheck ((List.range tvs2).map InferT.uvar) t tvs1
+      (fun k => k < tvs2) h
+    simpa using this
+  · intro h
+    refine checkTInferDeBruijnSubst ((List.range tvs2).map InferT.uvar) t tvs1
+      (fun k => k < tvs2) ⟨?_, checkTRangeUvarZero tvs1 tvs2⟩
+    simpa using h
+
+/-- Original `check_t_infer_db_subst2` (`inferPropsScript.sml:1705`): checking
+    the plain range substitution raises the de Bruijn bound by `tvs2`. -/
+@[hol "cakeml/compiler/inference/inferPropsScript.sml" "check_t_infer_db_subst2"]
+theorem checkTInferDbSubst2 :
+    (∀ (t : InferT) (tvs1 tvs2 : Nat),
+      checkT tvs1 (fun k => k < tvs2)
+          (inferDeBruijnSubst ((List.range tvs2).map InferT.uvar) t) ↔
+        checkT (tvs1 + tvs2) (fun k => k < tvs2) t) ∧
+    (∀ (ts : List InferT) (tvs1 tvs2 : Nat),
+      checkTList tvs1 (fun k => k < tvs2)
+          (ts.map (inferDeBruijnSubst ((List.range tvs2).map InferT.uvar))) ↔
+        checkTList (tvs1 + tvs2) (fun k => k < tvs2) ts) := by
+  constructor
+  · exact checkTInferDbSubst2Type
+  · intro ts tvs1 tvs2
+    exact checkTListMapIff ts _ tvs1 (tvs1 + tvs2) (fun k => k < tvs2)
+      (fun a => checkTInferDbSubst2Type a tvs1 tvs2)
+
 end Flapjack.Compiler.Inference.InferProps

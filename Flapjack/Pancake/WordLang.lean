@@ -520,4 +520,13 @@ def raiseStubLocation : Nat := wordNumStubs - 2
 @[hol "cakeml/compiler/backend/wordLangScript.sml" "store_consts_stub_location_def"]
 def storeConstsStubLocation : Nat := wordNumStubs - 1
 
+/-- Original `raise_stub_location_eq` (`wordLangScript.sml:77`): the source
+computes the numeral by `EVAL`; the Lean definition reduces to it directly. -/
+@[hol "cakeml/compiler/backend/wordLangScript.sml" "raise_stub_location_eq"]
+theorem raiseStubLocation_eq : raiseStubLocation = 5 := rfl
+
+/-- Original `store_consts_stub_location_eq` (`wordLangScript.sml:78`). -/
+@[hol "cakeml/compiler/backend/wordLangScript.sml" "store_consts_stub_location_eq"]
+theorem storeConstsStubLocation_eq : storeConstsStubLocation = 6 := rfl
+
 end Flapjack

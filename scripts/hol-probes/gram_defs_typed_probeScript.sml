@@ -432,3 +432,5 @@ val _ = emit_exported "validAddSym_def_typed" "validAddSym_def";
 val _ = emit_exported "validRelSym_def_typed" "validRelSym_def";
 val _ = emit_exported "validListSym_def_typed" "validListSym_def";
 val _ = emit_exported "validPrefixSym_def_typed" "validPrefixSym_def";
+val _ = emit_exported "disjneq_typed" "disjneq";
+val _ = emit_exported "validSym_incompatibility_typed" "validSym_incompatibility";

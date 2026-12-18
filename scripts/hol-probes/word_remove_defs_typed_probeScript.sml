@@ -401,3 +401,4 @@ fun capture_val_quote label name =
 
 
 val _ = emit_exported "remove_must_terminate_def_typed" "remove_must_terminate_def";
+val _ = emit_exported "remove_must_terminate_pmatch_typed" "remove_must_terminate_pmatch";

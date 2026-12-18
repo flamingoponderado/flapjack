@@ -4,6 +4,7 @@ public import Flapjack.TypeSoundInvariants
 public import Flapjack.TypeSystemHOL.Declarations
 public import Flapjack.NamespaceProps
 public import Flapjack.NamespaceProps.All
+public import Flapjack.NamespaceProps.InstanceIrrelevance
 public import Flapjack.TypeSysProps.Freevars
 
 @[expose] public section
@@ -46,6 +47,64 @@ theorem tenvValExpOkBvlFuns {α : Type} (funs : List (MlString × MlString × Fl
       simp only [bindVarList, tenvValExpOk, numTvsBindVarList, Nat.zero_add]
       refine ⟨?_, ih _ tail⟩
       simpa [numTvsBindVarList] using free
+
+/-- Well-typed function bindings preserve the local value-environment invariant
+when they are added at the given de Bruijn level. -/
+@[hol "cakeml/semantics/proofs/typeSysPropsScript.sml" "tenv_val_exp_ok_bvl_tvs"]
+theorem tenvValExpOkBvlTvs (funs : List (MlString × MlString × Flapjack.AstHOL.Exp))
+    (env : TypeEnv) (output : List (MlString × SemanticT)) (tvs : Nat)
+    (bindings : List (MlString × SemanticT)) (localEnv : TenvValExp) :
+    TypeFuns env (bindVarList 0 bindings (bindTvar tvs localEnv)) funs output ∧
+      tenvValExpOk localEnv →
+      tenvValExpOk (bindVarList tvs output localEnv) := by
+  intro ⟨typed, ok⟩
+  induction funs generalizing output with
+  | nil =>
+    cases typed
+    simpa [bindVarList] using ok
+  | cons first rest ih =>
+    cases typed with
+    | cons envE name arg body funs binds t1 t2 free typed tail unique =>
+      have hnum : numTvs (bindVarList 0 bindings (bindTvar tvs localEnv)) =
+          tvs + numTvs localEnv := by
+        rw [numTvsBindVarList]
+        cases tvs with
+        | zero => simp [bindTvar]
+        | succ n => simp [bindTvar, numTvs]
+      simp only [bindVarList, tenvValExpOk]
+      refine ⟨?_, ih binds tail⟩
+      rw [numTvsBindVarList]
+      rw [hnum] at free
+      exact free
+
+/-- Function typing over a closed local environment yields a well-formed value
+environment. -/
+@[hol "cakeml/semantics/proofs/typeSysPropsScript.sml" "type_funs_tenv_exp_ok"]
+theorem typeFunsTenvExpOk (funs : List (MlString × MlString × Flapjack.AstHOL.Exp))
+    (output : List (MlString × SemanticT)) (env : TypeEnv) (localEnv : TenvValExp)
+    (tvs : Nat) (bindings : List (MlString × SemanticT)) :
+    numTvs localEnv = 0 ∧
+      TypeFuns env (bindVarList 0 bindings (bindTvar tvs localEnv)) funs output →
+      tenvValExpOk (bindVarList tvs output TenvValExp.empty) := by
+  intro ⟨hzero, typed⟩
+  induction funs generalizing output with
+  | nil =>
+    cases typed
+    simp [bindVarList, tenvValExpOk]
+  | cons first rest ih =>
+    cases typed with
+    | cons envE name arg body funs binds t1 t2 free typed tail unique =>
+      have hnum : numTvs (bindVarList 0 bindings (bindTvar tvs localEnv)) = tvs := by
+        rw [numTvsBindVarList]
+        cases tvs with
+        | zero => simp [bindTvar, hzero]
+        | succ n => simp [bindTvar, numTvs, hzero]
+      simp only [bindVarList, tenvValExpOk]
+      refine ⟨?_, ih binds tail⟩
+      rw [numTvsBindVarList]
+      simp only [numTvs, Nat.add_zero]
+      rw [hnum] at free
+      exact free
 
 /-- Adding well-formed monomorphic bindings preserves the local environment
 invariant. -/
@@ -308,5 +367,73 @@ theorem typeDsSing (extra : Bool) (tenv : TypeEnv) (d : Dec) (ids : TypeIds) (r 
       typed nilTail (disjointEmpty ids)
     rw [unionEmpty, extendEmpty] at built
     exact built
+
+/-- Original `eLookupC_weak` (`weakeningScript.sml:138`): a constructor lookup
+    in the implementation environment is found unchanged in the weaker one, because
+    `weak_tenv`'s constructor relation is `nsSub` with equality. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "eLookupC_weak"]
+theorem eLookupC_weak (cn : Ident MlString MlString) (tenv tenv' : TypeEnv)
+    (tvs : List MlString) (ts : List SemanticT) (tn : TypeIdent)
+    (h : weakTenv tenv' tenv ∧ nsLookup tenv.c cn = some (tvs, ts, tn)) :
+    nsLookup tenv'.c cn = some (tvs, ts, tn) := by
+  obtain ⟨hweak, hlookup⟩ := h
+  obtain ⟨entry, hentry, heq⟩ := hweak.2.1 cn (tvs, ts, tn) hlookup
+  rw [heq]
+  exact hentry
+
+/-- Original `eLookupV_weak` (`weakeningScript.sml:148`): a variable lookup in the
+    implementation environment is found in the weaker one at a related type scheme,
+    because `weak_tenv`'s value relation is `nsSub` with `tscheme_inst`. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "eLookupV_weak"]
+theorem eLookupV_weak (n : Ident MlString MlString) (tenv tenv' : TypeEnv)
+    (tvs : Nat) (t : SemanticT)
+    (h : weakTenv tenv' tenv ∧ nsLookup tenv.v n = some (tvs, t)) :
+    ∃ tvs' t', nsLookup tenv'.v n = some (tvs', t') ∧ tschemeInst (tvs, t) (tvs', t') := by
+  obtain ⟨hweak, hlookup⟩ := h
+  obtain ⟨entry, hentry, hrel⟩ := hweak.1.1 n (tvs, t) hlookup
+  obtain ⟨tvs', t'⟩ := entry
+  exact ⟨tvs', t', hentry, hrel⟩
+
+/-- Substituting the identity context leaves any in-range type unchanged, so
+    the de Bruijn variables below the bound all pass the free-variable check. -/
+private theorem rangeVarDb_all (n : Nat) :
+    ((List.range n).map SemanticT.varDb).all (checkFreevars n []) = true := by
+  rw [List.all_eq_true]
+  intro t ht
+  obtain ⟨i, hi, rfl⟩ := List.mem_map.mp ht
+  have hlt : i < n := List.mem_range.mp hi
+  simp [checkFreevars, hlt]
+
+/-- Original `weak_tenv_refl` (`weakeningScript.sml:39`): a well-formed value
+    environment weakens itself. HOL's `nsSub_refl` takes the reflexive value
+    relation `check_freevars` and the vacuous constructor relation `T`; Lean
+    unfolds `weakTenv`'s `nsSub` directly. `tenvValOk` was elaborated under
+    `TypeSoundInvariants`'s classical instance while `weakTenv`'s `nsSub` uses
+    the global `instDecidableEqMlString`, so the lookup hypothesis is moved
+    across with `nsLookup_decEq_irrel`; HOL has a single equality and needs no
+    such step. -/
+@[hol "cakeml/semantics/proofs/weakeningScript.sml" "weak_tenv_refl"]
+theorem weakTenv_refl (tenv : TypeEnv) (hok : tenvValOk tenv.v) : weakTenv tenv tenv := by
+  simp only [weakTenv, tenvValOk, nsSub, nsAll] at hok ⊢
+  constructor
+  · constructor
+    · intro id v1 found
+      have irrel := nsLookup_decEq_irrel instDecidableEqMlString
+        (Classical.typeDecidableEq MlString) instDecidableEqMlString
+        (Classical.typeDecidableEq MlString) tenv.v id
+      have foundSpec := found
+      rw [irrel] at foundSpec
+      have hfree : checkFreevars v1.1 [] v1.2 = true := hok id v1 foundSpec
+      refine ⟨v1, found, ?_⟩
+      refine ⟨(List.range v1.1).map SemanticT.varDb, by simp, hfree, ?_, ?_⟩
+      · exact rangeVarDb_all v1.1
+      · exact deBruijnSubst_id.1 v1.2 v1.1 hfree
+    · intro path absent
+      exact absent
+  · constructor
+    · intro id v1 found
+      exact ⟨v1, found, rfl⟩
+    · intro path absent
+      exact absent
 
 end Flapjack.TypeSysProps

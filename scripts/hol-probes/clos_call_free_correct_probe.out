@@ -14,3 +14,4 @@ HD_FST_free_typed=[HD (FST (free [(x1 :closLang$exp)]))] = FST (free [x1])
 free_CONS_typed=FST (free ((x :closLang$exp)::(xs :closLang$exp list))) = HD (FST (free [x]))::FST (free xs)
 EL_MEM_LEMMA_typed=!(xs :'a list) (i :num) (x :'a). i < LENGTH xs /\ x = fEL xs i ==> MEM x xs
 compile_nil_typed=compile (x :bool) ([] :closLang$exp list) = ((a :closLang$exp list),(g :sptree$num_set),(b :(num # num # closLang$exp) list)) ==> a = ([] :closLang$exp list) /\ isEmpty g /\ b = ([] :(num # num # closLang$exp) list)
+closed_eq_typed=(closed (x :closLang$exp) :bool) <=> isEmpty (db_to_set (SND (free_sing x)))

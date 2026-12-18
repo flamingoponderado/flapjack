@@ -175,7 +175,7 @@ theorem interpreter_correct_handle {C F : Type} (trace : BackendCommon.Tra)
         simpa [bodyRun] using bound
       obtain ⟨handlerExtra, targetFinal, targetHandler, finalRel⟩ :=
         handlerIH (value :: env) sourceMid targetMid sourceFinal result run parts.2
-          (interpAssum_le assumption sourceBound) midRel notTypeError
+          (interpAssum_le ⟨assumption, sourceBound⟩) midRel notTypeError
       let offset := 3 + handlerExtra
       let enlarged := { target with clock := 3 + ((bodyExtra + target.clock) + offset) }
       let enlargedMid := { targetMid with clock := targetMid.clock + offset }

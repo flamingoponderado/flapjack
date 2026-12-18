@@ -2,6 +2,9 @@ module
 
 public import Flapjack.HolRef
 public import Flapjack.Compiler.Backend.LabToTarget.Compile
+public import Flapjack.Compiler.Backend.LabLang.HOL
+public import Flapjack.Compiler.Backend.LabProps.LabelSets
+public import Flapjack.Compiler.Backend.LabToTarget.OuterLabelDomain
 public import Flapjack.Compiler.Backend.LabToTarget.FindFfiNamesEvery
 public import Flapjack.Compiler.Backend.LabToTarget.MmioShmem
 
@@ -14,6 +17,7 @@ namespace Flapjack.Compiler.Backend.BackendProof
 
 open Flapjack Flapjack.Compiler.Encoders.Asm Flapjack.Compiler.Backend.LabLang
 open Flapjack.Compiler.Backend.LabToTarget Flapjack.Basis.Pure.MlString
+open Flapjack.Misc Flapjack.Compiler.Backend.LabProps.LabelSets
 
 /-- Inversion of a successful `compile_lab` (Flapjack infrastructure): the
 selected FFI list, the label-removed sections and the updated configuration. -/
@@ -104,5 +108,19 @@ theorem compileLabIMPMmioPcsMinIndex {width : Nat} [NeZero width]
       exact hall
     · rw [hnone hc]
       exact findFfiNamesEvery secList _ rfl
+
+/-- HOL `compile_lab_domain_labels` (`backendProofScript.sml:1421-1430`): a
+    successful lab compilation records exactly the code labels of the input
+    sections on top of the configuration's existing label map. -/
+@[hol "cakeml/compiler/backend/proofs/backendProofScript.sml" "compile_lab_domain_labels"
+  (words_as_type_indexed_bitvec)]
+theorem compileLab_domainLabels {width : Nat} [NeZero width] (asmConf : AsmConfigExact width)
+    (c : LabToTarget.Config) (prog : List (SecHOL width)) (b : List (BitVec 8))
+    (c' : LabToTarget.Config) (h : compileLab asmConf c prog = some (b, c')) :
+    sptDomain c'.labels = Prod.fst '' getCodeLabels prog ∪ sptDomain c.labels := by
+  obtain ⟨ffis, -, secs', l1, -, hrem, -, hc'⟩ := compileLab_some prog h
+  rw [hc']
+  simp only [removeLabels_domain c.initClock asmConf c.pos c.labels ffis prog secs' l1 hrem]
+  rfl
 
 end Flapjack.Compiler.Backend.BackendProof

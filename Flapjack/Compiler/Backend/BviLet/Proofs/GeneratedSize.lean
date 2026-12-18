@@ -12,4 +12,12 @@ theorem expSize_append (xs ys : List Bvi.Exp) :
   | nil => simp [Bvi.expListSizeHOL]
   | cons x xs ih => simp [Bvi.expListSizeHOL, ih, Nat.add_assoc]
 
+/-- Original `exp2_size_APPEND` (`bvi_letScript.sml:62`): the definition script
+    states the same append law as `exp_size_APPEND`
+    (`bvi_letProofScript.sml:146`), over the generated list size. -/
+@[hol "cakeml/compiler/backend/bvi_letScript.sml" "exp2_size_APPEND"]
+theorem exp2Size_append (xs ys : List Bvi.Exp) :
+    Bvi.expListSizeHOL (xs ++ ys) = Bvi.expListSizeHOL xs + Bvi.expListSizeHOL ys :=
+  expSize_append xs ys
+
 end Flapjack.Compiler.Backend.BviLet.Proofs

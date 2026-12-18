@@ -9,6 +9,8 @@ val _ = show_thm "apply_typed=" closSemTheory.do_app_def;
 val _ = show_thm "make_const_typed=" closSemTheory.make_const_def;
 val _ = show_thm "get_global_typed=" closSemTheory.get_global_def;
 val _ = show_thm "unit_typed=" closSemTheory.Unit_def;
+val _ = show_thm "opw_lookup_typed=" closSemTheory.opw_lookup_def;
+val _ = show_thm "exp_alt_size_typed=" closSemTheory.exp_alt_size_def;
 val _ = show_eval "taglen=" ``case closSem$do_app (BlockOp (TagLenEq 2 1)) [Block 2 [Number 9]] (ARB : (unit,unit) closSem$state) of Rval (v,_) => SOME v | _ => NONE``;
 val _ = show_eval "length=" ``case closSem$do_app (BlockOp (LenEq 1)) [Block 4 [Number 9]] (ARB : (unit,unit) closSem$state) of Rval (v,_) => SOME v | _ => NONE``;
 val _ = show_eval "bool_test=" ``case closSem$do_app (BlockOp (BoolTest Equal)) [Block 0 []; Block 1 []] (ARB : (unit,unit) closSem$state) of Rval (v,_) => SOME v | _ => NONE``;

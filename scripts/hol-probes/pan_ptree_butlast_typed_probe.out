@@ -1,0 +1,6 @@
+panPtreeConversion_butlast_def_typed=butlast ([] :α list) = ([] :α list) ∧ ∀(x :α) (xs :α list). butlast (x::xs) = if xs = ([] :α list) then ([] :α list) else x::butlast xs
+panPtreeConversion_butlast_length_typed=∀(xs :α list). LENGTH (butlast xs) = LENGTH xs − (1 :num)
+panPtreeConversion_butlast_tl_typed=∀(xs :α list). butlast (TL xs) = TL (butlast xs)
+panPtreeConversion_butlast_append_typed=∀(xs :α list) (ys :α list). butlast (xs ++ ys) = if ys = ([] :α list) then butlast xs else xs ++ butlast ys
+panPtreeConversion_list_size_butlast_typed=∀(xs :α list) (f :α -> num). list_size f (butlast xs) ≤ list_size f xs
+panPtreeConversion_list_size_MEM_typed=∀(xs :α list) (x :α). MEM x xs ⇒ (f :α -> num) x ≤ list_size f xs

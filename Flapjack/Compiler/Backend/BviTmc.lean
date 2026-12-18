@@ -37,6 +37,20 @@ def pureOp {α : Type} (op : ClosLang.Op) (args : List α) : Bool :=
   | .blockOp (.cons _), _ => true
   | _, _ => false
 
+/-- Exact HOL `bvi_tmc$dest_Cons_def` (`bvi_tmcScript.sml:100-103`): the tag of a
+`BlockOp (Cons tag)` and nothing for every other operation. HOL expands the
+wildcard clause into one equation per `op` constructor; the Lean match is the
+same function. -/
+@[hol "cakeml/compiler/backend/bvi_tmcScript.sml" "dest_Cons_def"]
+def destCons : ClosLang.Op → Option Nat
+  | .blockOp (.cons tag) => some tag
+  | _ => none
+
+/-- Exact HOL `bvi_tmc$finalise_cons_def` (`bvi_tmcScript.sml:608-610`):
+`finalise_cons i_top_ptr = Op (MemOp FinaliseCons) [Var i_top_ptr]`. -/
+@[hol "cakeml/compiler/backend/bvi_tmcScript.sml" "finalise_cons_def"]
+def finaliseConsExp (iTopPtr : Nat) : Exp := .op (.memOp .finaliseCons) [.var iTopPtr]
+
 /-- Bounded form of the source's purity test. -/
 def pureFuel : Nat → Nat → Exp → Option Bool
   | 0, _, _ => none

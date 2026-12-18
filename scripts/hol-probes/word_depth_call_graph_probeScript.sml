@@ -7,3 +7,5 @@ val _ = if null (hyp (max_depth_call_graph)) then () else raise Fail "hypotheses
 val _ = (print "max_depth_call_graph_typed="; Lib.with_flag (Globals.show_types,true) print_term (concl (max_depth_call_graph)); print "\n");
 val _ = if null (hyp (max_depth_Call_NONE)) then () else raise Fail "hypotheses: max_depth_Call_NONE";
 val _ = (print "max_depth_Call_NONE_typed="; Lib.with_flag (Globals.show_types,true) print_term (concl (max_depth_Call_NONE)); print "\n");
+val _ = if null (hyp (max_depth_Call_SOME)) then () else raise Fail "hypotheses: max_depth_Call_SOME";
+val _ = (print "max_depth_Call_SOME_typed="; Lib.with_flag (Globals.show_types,true) print_term (concl (max_depth_Call_SOME)); print "\n");

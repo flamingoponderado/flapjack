@@ -2,12 +2,15 @@ module
 
 public import Flapjack.HolRef
 public import Flapjack.Misc.ListEl
+public import Flapjack.Misc.RichList
+public import Flapjack.Misc.Relation
 public import Flapjack.FiniteMap.AlistExact.Lookup
 public import Mathlib.Data.Set.Basic
 public import Mathlib.Data.Set.Lattice
 public import Mathlib.Data.List.Basic
 public import Mathlib.Data.List.Forall2
 public import Mathlib.Data.List.Induction
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
 
 @[expose] public section
 
@@ -1132,6 +1135,40 @@ theorem sum_range {n : Nat} : (List.range n).sum = n * (n - 1) / 2 := by
   have h := sum_range_double n
   omega
 
+/-- Flapjack infrastructure: HOL `COUNT_LIST` builds the same list as
+`List.range`. -/
+private theorem countList_eq_range : ∀ n : Nat, countList n = List.range n
+  | 0 => rfl
+  | n + 1 => by
+    rw [countList, List.range_succ_eq_map, countList_eq_range n]
+
+/-- Original `SUM_MAP_COUNT_LIST` (`miscScript.sml:2074`): the sum of
+`0..n-1` shifted by `k` is `n * (2k + n - 1) / 2`. HOL's `COUNT_LIST` is
+`countList` (the same list as `List.range`), `SUM` is `List.sum` and `$+ k` is
+`fun x => x + k`. -/
+@[hol "cakeml/misc/miscScript.sml" "SUM_MAP_COUNT_LIST"]
+theorem sum_map_countList (n k : Nat) :
+    ((countList n).map (fun x => x + k)).sum = n * (2 * k + n - 1) / 2 := by
+  rw [countList_eq_range]
+  have h1 : ((List.range n).map (fun x => x + k)).sum = (List.range n).sum + n * k := by
+    rw [List.sum_map_add]
+    simp [List.sum_replicate, List.length_range]
+  rw [h1]
+  rcases n with _ | m
+  · simp
+  · have hd := sum_range_double (m + 1)
+    have hd' : 2 * (List.range (m + 1)).sum = (m + 1) * m := by
+      rw [hd]
+      have h : m + 1 - 1 = m := by omega
+      rw [h]
+    have hsub : 2 * k + (m + 1) - 1 = 2 * k + m := by omega
+    rw [hsub]
+    have h2 : 2 * ((List.range (m + 1)).sum + (m + 1) * k) = (m + 1) * (2 * k + m) := by
+      rw [Nat.mul_add, hd', Nat.mul_add (m + 1) (2 * k) m]
+      simp only [Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm, Nat.add_comm]
+    rw [← h2]
+    rw [Nat.mul_div_cancel_left _ (by omega)]
+
 /-- Original `insert_atI_app`: writing a longer overwrite is writing the second
 part after the first. -/
 @[hol "cakeml/misc/miscScript.sml" "insert_atI_app"]
@@ -1483,5 +1520,79 @@ theorem foldrFunpow {α β : Type} (f : α → α) (x : α) (ls : List β) :
   | nil => rfl
   | cons a as ih =>
       rw [List.foldr_cons, ih, List.length_cons, Function.iterate_succ_apply']
+
+/-- Original `FUNPOW_mono`: a monotone relation transformer preserves the
+pointwise ordering of its iterates.  HOL writes the iterate as
+`FUNPOW f n R`; Lean renders it as `(f^[n]) R`. -/
+@[hol "cakeml/misc/miscScript.sml" "FUNPOW_mono"]
+theorem funpowMono {α β : Type} (n : Nat) (R1 R2 : α → β → Prop)
+    (f : (α → β → Prop) → α → β → Prop)
+    (h : (∀ x y, R1 x y → R2 x y) ∧
+      (∀ R1 R2, (∀ x y, R1 x y → R2 x y) → ∀ x y, f R1 x y → f R2 x y)) :
+    ∀ (x : α) (y : β), (f^[n]) R1 x y → (f^[n]) R2 x y := by
+  obtain ⟨base, mono⟩ := h
+  intro x y
+  induction n generalizing x y with
+  | zero =>
+      intro hxy
+      exact base x y hxy
+  | succ n ih =>
+      intro hxy
+      rw [Function.iterate_succ_apply'] at hxy ⊢
+      exact mono _ _ ih x y hxy
+
+/-- Original `FUNPOW_refl_trans_chain`: iterating a step that is related to
+its own successor at every earlier iterate reaches a related endpoint. -/
+@[hol "cakeml/misc/miscScript.sml" "FUNPOW_refl_trans_chain"]
+theorem funpowReflTransChain {α : Type} (n : Nat) (x : α) (P : α → α → Prop) (f : α → α)
+    (h : holTransitive P ∧ holReflexive P) :
+    (∀ j, j < n → P ((f^[j]) x) (f ((f^[j]) x))) → P x ((f^[n]) x) := by
+  obtain ⟨trans, refl⟩ := h
+  induction n generalizing x with
+  | zero =>
+      intro _
+      simpa using refl x
+  | succ n ih =>
+      intro hstep
+      have hprev : P x ((f^[n]) x) := ih x (fun j hj => hstep j (Nat.lt_succ_of_lt hj))
+      have hlast : P ((f^[n]) x) (f ((f^[n]) x)) := hstep n (Nat.lt_succ_self n)
+      rw [Function.iterate_succ_apply']
+      exact trans _ _ _ ⟨hprev, hlast⟩
+
+/-- HOL `DIV_EQ_DIV_IMP`, a local helper: two numbers with the same quotient
+part and a positive divisor cannot share a remainder unless they are equal. -/
+theorem divEqDivImp (d n n' : Nat)
+    (h : 0 < d ∧ n ≠ n' ∧ n / d * d = n' / d * d) : n % d ≠ n' % d := by
+  obtain ⟨hd, hne, heq⟩ := h
+  intro hmod
+  apply hne
+  have heq' : d * (n / d) = d * (n' / d) := by
+    rw [Nat.mul_comm d (n / d), Nat.mul_comm d (n' / d)]
+    exact heq
+  have h1 := Nat.div_add_mod n d
+  have h2 := Nat.div_add_mod n' d
+  rw [hmod] at h1
+  rw [heq'] at h1
+  exact h1.symm.trans h2
+
+/-- HOL `num_lemma`, a local helper: parity facts about `2 * n + 1` and
+`2 * n + 2`. NOT a faithful port: HOL's overload resolution gives the middle
+two conjuncts type `real` (verified with `show_types`), so they are not Nat
+facts. The declaration is left untagged until a plain-real rendering decision
+exists. The HOL `num` conjuncts are what `shape_eq_copy_shape` consumes. -/
+theorem numLemma :
+    (∀ n : Nat, 0 ≠ 2 * n + 2 ∧ 0 ≠ 2 * n + 1) ∧
+    (∀ n m : Nat, (2 * n + 2 = 2 * m + 2 ↔ m = n)) ∧
+    (∀ n m : Nat, (2 * n + 1 = 2 * m + 1 ↔ m = n)) ∧
+    (∀ n m : Nat, 2 * n + 2 ≠ 2 * m + 1) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro n
+    omega
+  · intro n m
+    omega
+  · intro n m
+    omega
+  · intro n m
+    omega
 
 end Flapjack

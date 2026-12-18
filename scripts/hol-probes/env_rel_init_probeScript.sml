@@ -436,6 +436,38 @@ val probe_ienv_to_tenv_def = Define `
        t := ienv.inf_t |>`;
 val _ = show "ienv_to_tenv_replay_typed" probe_ienv_to_tenv_def;
 
+val ienv_to_tenv_init_config_replay = Q.prove(
+  `probe_ienv_to_tenv init_config = prim_tenv`,
+  EVAL_TAC);
+val _ = show "ienv_to_tenv_init_config_replay_typed" ienv_to_tenv_init_config_replay;
+
+val ienv_ok_init_config_replay = Q.prove(
+  `ienv_ok {} init_config`,
+  EVAL_TAC >>
+  CONJ_TAC >- (Induct >> simp [namespaceTheory.nsLookup_def]) >>
+  CONJ_TAC >- (Induct >> simp [namespaceTheory.nsLookup_def] >> rw [] >> EVAL_TAC) >>
+  Induct >> simp [namespaceTheory.nsLookup_def] >> rw [] >> EVAL_TAC);
+val _ = show "ienv_ok_init_config_replay_typed" ienv_ok_init_config_replay;
+
+val probe_convert_env_def = Define `
+  probe_convert_env s env =
+    MAP (\(x,t). (x, probe_convert_t (t_walkstar s t))) env`;
+val _ = show "convert_env_replay_typed" probe_convert_env_def;
+
+val ienv_to_tenv_extend_replay = Q.prove(
+  `!ienv1 ienv2. probe_ienv_to_tenv (extend_dec_ienv ienv2 ienv1) =
+     extend_dec_tenv (probe_ienv_to_tenv ienv2) (probe_ienv_to_tenv ienv1)`,
+  rw [probe_ienv_to_tenv_def, extend_dec_ienv_def, extend_dec_tenv_def,
+      namespacePropsTheory.nsMap_nsAppend]);
+val _ = show "ienv_to_tenv_extend_replay_typed" ienv_to_tenv_extend_replay;
+
+val ienv_to_tenv_lift_replay = Q.prove(
+  `!mn ienv. probe_ienv_to_tenv (lift_ienv mn ienv) =
+     tenvLift mn (probe_ienv_to_tenv ienv)`,
+  rw [probe_ienv_to_tenv_def, lift_ienv_def, tenvLift_def,
+      namespacePropsTheory.nsLift_nsMap]);
+val _ = show "ienv_to_tenv_lift_replay_typed" ienv_to_tenv_lift_replay;
+
 val _ = show "infer_deBruijn_inc_typed" inferTheory.infer_deBruijn_inc_def;
 
 val convert_inc_replay = Q.prove(
@@ -785,6 +817,22 @@ val _ = print "env_rel_empty_statement_typed=";
 val _ = print_term (Parse.Term `probe_env_rel
   <| v := nsEmpty; c := nsEmpty; t := nsEmpty |>
   <| inf_v := nsEmpty; inf_c := nsEmpty; inf_t := nsEmpty |>`);
+val _ = print "\n";
+
+val _ = print "env_rel_init_config_typed=";
+val _ = print_term (Parse.Term `probe_env_rel prim_tenv init_config`);
+val _ = print "\n";
+
+val _ = print "inf_set_tids_ienv_init_config_typed=";
+val _ = print_term (Parse.Term `inf_set_tids_ienv (count start_type_id) init_config`);
+val _ = print "\n";
+
+val _ = print "ienv_to_tenv_init_config_typed=";
+val _ = print_term (Parse.Term `probe_ienv_to_tenv init_config = prim_tenv`);
+val _ = print "\n";
+
+val _ = print "ienv_ok_init_config_typed=";
+val _ = print_term (Parse.Term `ienv_ok {} init_config`);
 val _ = print "\n";
 
 val lookup_var_empty_replay = Q.prove(

@@ -88,13 +88,6 @@ theorem callDomainFromHandler {width : Nat} [NeZero width] {σ : Type}
       subst s'
       apply callReturnUpdateDomain
       assumption
-  all_goals try
-    solve |
-      obtain ⟨hr,ht⟩ := Prod.ext_iff.mp heval
-      simp only at hr ht
-      subst r
-      clear ihHandler
-      split at hresult <;> (first | contradiction | (subst_vars; contradiction))
   case h_3.isTrue =>
     rename_i xargs values hargs xcode prog newlocals hcode hc xrun eid st hbody
       xinfo rts eid' handler hn heid

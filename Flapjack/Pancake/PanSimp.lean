@@ -349,4 +349,101 @@ theorem progSize_seqAssoc_le (pre program : Prog α) :
   fun_induction progSize program generalizing pre <;>
     grind only [seqAssoc, progSize, progSize_smartSeq_le]
 
+/-! ## The original `pmatch` equations
+
+Counterparts of `seq_assoc_pmatch`, `ret_to_tail_pmatch` and
+`compile_prog_pmatch`: each restates the definition's clause list as one `match`
+with the same clause order and right-hand sides as the HOL `PMATCH`. -/
+
+/-- Original `seq_assoc_pmatch`: the `seq_assoc` clauses as one match. -/
+@[hol "cakeml/pancake/pan_simpScript.sml" "seq_assoc_pmatch"]
+theorem seqAssocHOL_pmatch {width : Nat} [NeZero width] (pre program : ProgHOL width) :
+    seqAssocHOL pre program =
+      match program with
+      | .skip => pre
+      | .dec name shape value body =>
+          smartSeqHOL pre (.dec name shape value (seqAssocHOL .skip body))
+      | .seq first second => seqAssocHOL (seqAssocHOL pre first) second
+      | .ite condition thenBranch elseBranch =>
+          smartSeqHOL pre (.ite condition (seqAssocHOL .skip thenBranch)
+            (seqAssocHOL .skip elseBranch))
+      | .while condition body => smartSeqHOL pre (.while condition (seqAssocHOL .skip body))
+      | .call info function arguments =>
+          let info := match info with
+            | none => none
+            | some (returns, none) => some (returns, none)
+            | some (returns, some (exception, handlerVar, handler)) =>
+                some (returns, some (exception, handlerVar, seqAssocHOL .skip handler))
+          smartSeqHOL pre (.call info function arguments)
+      | .decCall name shape function arguments body =>
+          smartSeqHOL pre (.decCall name shape function arguments (seqAssocHOL .skip body))
+      | .annot _ _ => pre
+      | program => smartSeqHOL pre program := by
+  cases program
+  all_goals simp only [seqAssocHOL]
+  all_goals try rfl
+  case call info name args =>
+    cases info with
+    | none => simp [seqAssocHOL]
+    | some info' =>
+        obtain ⟨returns, handler⟩ := info'
+        cases handler with
+        | none => simp [seqAssocHOL]
+        | some handler' =>
+            obtain ⟨exception, handlerVar, handlerProg⟩ := handler'
+            simp [seqAssocHOL]
+
+/-- Original `ret_to_tail_pmatch`: the `ret_to_tail` clauses as one match. -/
+@[hol "cakeml/pancake/pan_simpScript.sml" "ret_to_tail_pmatch"]
+theorem retToTailHOL_pmatch {width : Nat} [NeZero width] (program : ProgHOL width) :
+    retToTailHOL program =
+      match program with
+      | .skip => .skip
+      | .dec name shape value body => .dec name shape value (retToTailHOL body)
+      | .seq first second => seqCallRetHOL (.seq (retToTailHOL first) (retToTailHOL second))
+      | .ite condition thenBranch elseBranch =>
+          .ite condition (retToTailHOL thenBranch) (retToTailHOL elseBranch)
+      | .while condition body => .while condition (retToTailHOL body)
+      | .call info function arguments =>
+          let info := match info with
+            | none => none
+            | some (returns, none) => some (returns, none)
+            | some (returns, some (exception, handlerVar, handler)) =>
+                some (returns, some (exception, handlerVar, retToTailHOL handler))
+          .call info function arguments
+      | .decCall name shape function arguments body =>
+          .decCall name shape function arguments (retToTailHOL body)
+      | program => program := by
+  cases program
+  all_goals simp only [retToTailHOL]
+  all_goals try rfl
+  case call info name args =>
+    cases info with
+    | none => simp [retToTailHOL]
+    | some info' =>
+        obtain ⟨returns, handler⟩ := info'
+        cases handler with
+        | none => simp [retToTailHOL]
+        | some handler' =>
+            obtain ⟨exception, handlerVar, handlerProg⟩ := handler'
+            simp [retToTailHOL]
+
+/-- Original `compile_prog_pmatch`: compiling a program maps every declaration,
+compiling the body of each `Function` and leaving all others alone. -/
+@[hol "cakeml/pancake/pan_simpScript.sml" "compile_prog_pmatch"]
+theorem panSimpDeclsHOL_pmatch {width : Nat} [NeZero width]
+    (declarations : List (DeclHOL width)) :
+    panSimpDeclsHOL declarations =
+      declarations.map fun declaration =>
+        match declaration with
+        | .function function =>
+            .function { function with body := panSimpCompileHOL function.body }
+        | _ => declaration := by
+  induction declarations with
+  | nil => simp [panSimpDeclsHOL]
+  | cons declaration rest ih =>
+      cases declaration with
+      | function function => simp [panSimpDeclsHOL, ih]
+      | _ => simp [panSimpDeclsHOL, ih]
+
 end Flapjack

@@ -2,6 +2,7 @@ module
 
 public import Flapjack.HolRef
 public import Batteries.Data.List.Basic
+public import Flapjack.Misc.List
 
 @[expose] public section
 
@@ -145,6 +146,20 @@ theorem splitP_snd_nil_iff {α : Type} (P : α → Bool) (ls r : List α) :
         rw [Prod.mk.injEq]
         exact ⟨by rw [hr, hsplit_t], by rw [hsplit_t]⟩
 
+/-- Original `SPLITP_MONO` (re-proved as a `[local]` theorem inside
+    `HOL/src/string/stringScript.sml`): the remainder of a split is no longer
+    than the list. -/
+@[hol "HOL/src/string/stringScript.sml" "SPLITP_MONO"]
+theorem splitP_snd_length_le {α : Type} (P : α → Bool) (l : List α) :
+    (splitP P l).2.length ≤ l.length := by
+  induction l with
+  | nil => simp [splitP]
+  | cons h t ih =>
+    by_cases hp : P h
+    · simp [splitP, hp]
+    · simp [splitP, hp]
+      omega
+
 /-- Original `SPLITP_CONS_IMP`: a split whose second component is nonempty has
 an element satisfying the predicate. -/
 @[hol "cakeml/misc/miscScript.sml" "SPLITP_CONS_IMP"]
@@ -194,5 +209,71 @@ theorem splitPSndDrop {α : Type} (P : α → Bool) (n : Nat) (l : List α)
         | false => rfl
       rw [List.drop_succ_cons, splitP, hfalse]
       exact ih tl htl
+
+/-- HOL `LIST_ELEM_COUNT` (`rich_listScript.sml:158`): the number of entries
+    equal to `e`.  HOL's total equality is rendered through `DecidableEq`. -/
+@[hol "HOL/src/list/src/rich_listScript.sml" "LIST_ELEM_COUNT_DEF"]
+def listElemCount {α : Type} [DecidableEq α] (e : α) (l : List α) : Nat :=
+  (l.filter (fun x => decide (x = e))).length
+
+/-- Original `LIST_ELEM_COUNT_CONS`: the count splits over a cons.  HOL
+    declares it `[local]`. -/
+@[hol "cakeml/misc/miscScript.sml" "LIST_ELEM_COUNT_CONS"]
+theorem listElemCount_cons {α : Type} [DecidableEq α] (h : α) (t : List α) (a : α) :
+    listElemCount a (h :: t) = listElemCount a [h] + listElemCount a t := by
+  simp only [listElemCount, List.filter_cons]
+  by_cases hh : h = a
+  · simp [hh]
+    omega
+  · simp [hh]
+
+/-- Original `EVERY_NOT_IMP`: a list with no entry equal to `a` counts zero.
+    HOL declares it `[local]`. -/
+@[hol "cakeml/misc/miscScript.sml" "EVERY_NOT_IMP"]
+theorem every_not_imp {α : Type} [DecidableEq α] (ls : List α) (a : α)
+    (h : ∀ x ∈ ls, x ≠ a) : listElemCount a ls = 0 := by
+  induction ls with
+  | nil => simp [listElemCount]
+  | cons x t ih =>
+    have hx : x ≠ a := h x (by simp)
+    have ht : ∀ y ∈ t, y ≠ a := fun y hy => h y (by simp [hy])
+    rw [listElemCount_cons, ih ht, Nat.add_zero]
+    simp only [listElemCount, List.filter_cons]
+    simp [hx]
+
+/-- HOL `COUNT_LIST` (`rich_listScript.sml:162`): `[0; 1; ...; n - 1]`. -/
+@[hol "HOL/src/list/src/rich_listScript.sml" "COUNT_LIST_def"]
+def countList : Nat → List Nat
+  | 0 => []
+  | n + 1 => 0 :: (countList n).map (· + 1)
+
+/-- Original `FRONT_COUNT_IMP` (`miscScript.sml:2459`, `[local]`): dropping
+the last element changes an element count by at most one. HOL's `FRONT` is the
+tagged `holFront` and `LIST_ELEM_COUNT` the tagged `listElemCount`. -/
+@[hol "cakeml/misc/miscScript.sml" "FRONT_COUNT_IMP" 2459]
+theorem front_count_imp {α : Type} [DecidableEq α] (l1 l2 : List α) (a : α) :
+    l1 ≠ [] ∧ holFront l1 = l2 →
+      listElemCount a l2 = listElemCount a l1 ∨
+        listElemCount a l2 + 1 = listElemCount a l1 := by
+  induction l1 generalizing l2 with
+  | nil =>
+    rintro ⟨hne, -⟩
+    exact absurd rfl hne
+  | cons x xs ih =>
+    rintro ⟨-, hfront⟩
+    cases xs with
+    | nil =>
+      simp only [holFront] at hfront
+      subst hfront
+      by_cases h : x = a
+      · simp [listElemCount, h]
+      · simp [listElemCount, h]
+    | cons y ys =>
+      simp only [holFront] at hfront
+      subst hfront
+      have ih' := ih (holFront (y :: ys)) ⟨by simp, rfl⟩
+      rw [listElemCount_cons x (holFront (y :: ys)) a,
+        listElemCount_cons x (y :: ys) a]
+      omega
 
 end Flapjack

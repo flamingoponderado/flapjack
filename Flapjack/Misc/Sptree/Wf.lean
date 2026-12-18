@@ -103,8 +103,11 @@ theorem sptWfDelete {α : Type} : ∀ (tree : Spt α) (key : Nat),
       rw [sptDelete]
       repeat' split <;> simp_all [sptWf, wfMkBS]
 
-/-- `isEmpty` of a union (HOL's `isEmpty_union` rewrite, used by `wf_union`;
-Flapjack infrastructure). -/
+/-- Exact HOL `isEmpty_union` (`sptreeScript.sml:241-245`, `[simp]`): a union
+is empty exactly when both operands are, stated as HOL's Bool-valued
+`isEmpty` equality with `&&` for the conjunction (the same rendering as
+`sptWf_ln`). -/
+@[simp, hol "hol4/src/finite_maps/sptreeScript.sml" "isEmpty_union"]
 theorem sptIsEmpty_sptUnion {α : Type} (a b : Spt α) :
     sptIsEmpty (sptUnion a b) = (sptIsEmpty a && sptIsEmpty b) := by
   cases a <;> cases b <;> simp [sptUnion, sptIsEmpty]
@@ -191,6 +194,21 @@ theorem sptWf_empty_of_lookup (t : Spt α) (hw : sptWf t = true)
   · cases t <;> simp_all [sptIsEmpty]
 
 end KeyDecomposition
+
+/-- Exact HOL `domain_empty` (`hol4/src/finite_maps/sptreeScript.sml:950`): a
+well-formed tree is the empty tree exactly when its domain is empty. HOL's
+`domain t = EMPTY` is rendered as the characteristic predicate
+`sptDomain t = fun _ => False`. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "domain_empty"]
+theorem sptWfDomainEmpty {α : Type} (t : Spt α) (h : sptWf t = true) :
+    (t = .ln ↔ sptDomain t = fun _ => False) := by
+  constructor
+  · intro heq
+    subst heq
+    funext k
+    simp [sptDomain, sptLookup]
+  · intro hd
+    exact sptWf_empty_of_lookup t h ((sptDomain_eq_false t).mp hd)
 
 /-- Exact HOL `spt_eq_thm` (`HOL/src/finite_maps/sptreeScript.sml:1212-1288`):
 well-formed trees are equal exactly when all their lookups agree. -/

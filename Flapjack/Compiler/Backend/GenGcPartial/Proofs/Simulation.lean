@@ -1716,6 +1716,16 @@ theorem fOldPtrs_finite {α β γ : Type} (heap : List (HeapElement α β)) (con
   obtain ⟨children, len, data, found⟩ := member.1
   exact heapLookup_less heap ptr (.dataElement children len data) found
 
+/-- Original `f_old_ptrs_finite_open`: HOL derives it by rewriting
+    `f_old_ptrs_def` into `f_old_ptrs_finite`, so the Lean form states
+    finiteness of the unfolded set. -/
+@[hol "cakeml/compiler/backend/gc/gen_gc_partialScript.sml" "f_old_ptrs_finite_open"]
+theorem fOldPtrs_finite_open {α β γ : Type} (heap : List (HeapElement α β))
+    (conf : Config γ) :
+    ({ptr | isSomeDataElement (heapLookup ptr heap) ∧
+      (ptr < conf.genStart ∨ conf.refsStart ≤ ptr)} : Set Nat).Finite := by
+  simpa [fOldPtrs] using fOldPtrs_finite heap conf
+
 open Classical in
 /-- Raw lookup used by Flapjack's finite forwarding-map construction. -/
 noncomputable def newForwardLookup {α β γ : Type} (f : Nat → Option Nat)

@@ -14,6 +14,7 @@
 # Local agent workspace state
 .cursor/
 .opencode/
+.claude/
 
 # Differential-fuzz scratch space (parity-difffuzz.py workdir / findings)
 .difffuzz-work/
@@ -25,3 +26,6 @@ __pycache__/
 
 # Regenerable port-progress dashboard (see scripts/build-dashboard.py)
 dashboard.html
+
+# Local scratch space for probe builds (never committed)
+.tmpwork/

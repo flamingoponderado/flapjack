@@ -4,6 +4,7 @@ public import Flapjack.Compiler.Backend.Semantics.FlatSem
 public import Flapjack.Compiler.Backend.BackendCommon.BoolTags
 public import Flapjack.Compiler.Backend.BackendCommon.ConstructorTags
 public import Flapjack.SemanticPrimitivesHOL.Primitives
+public import Flapjack.HolArb
 
 @[expose] public section
 
@@ -45,6 +46,13 @@ def checkType : PrimType → Value → Bool
 def destLitv : Value → Option Lit
   | .litv lit => some lit
   | _ => none
+
+/-- Extract a floating-point bit pattern; other values have HOL's unspecified
+    result. -/
+@[hol "cakeml/compiler/backend/semantics/flatSemScript.sml" "the_Litv_Float64_def"]
+noncomputable def theLitvFloat64 : Value → BitVec 64
+  | .litv (.float64 w) => w
+  | _ => Flapjack.holArb (BitVec 64)
 
 /-- Convert literals and Booleans to flat values; other values become an empty vector. -/
 @[hol "cakeml/compiler/backend/semantics/flatSemScript.sml" "v_to_flat_def"]

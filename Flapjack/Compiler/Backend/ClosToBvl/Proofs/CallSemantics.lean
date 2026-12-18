@@ -22,7 +22,7 @@ theorem semanticsCondCallCompileInc {C F : Type} (ffi : HolFfiState F) (maxApp :
     (h : ClosSem.semantics ffi maxApp HolFiniteMapExact.holEmpty co
         (closStateCc (ClosCall.condCallCompileInc doCall) cc) es ≠ .fail ∧
       ClosCall.compile doCall es = (es', g, aux) ∧
-      code = HolFiniteMapExact.alistToFmap aux ∧
+      code = Flapjack.HolFiniteMapExact.alistToFmap aux ∧
       (doCall = true → ClosCall.syntaxOk es ∧
         isStateOracle ClosCall.compileInc co ∧
         g = (co 0).1.1 ∧

@@ -136,5 +136,7 @@ val _ = emit "fdoms_eq_opt_mmap_flookup_some_typed" "fdoms_eq_opt_mmap_flookup_s
 val _ = emit "opt_mmap_some_then_subset_fdom_typed" "opt_mmap_some_then_subset_fdom";
 val _ = emit "res_var_submap_res_var_typed" "res_var_submap_res_var";
 val _ = emit "submap_flookup_alist_to_fmap_typed" "submap_flookup_alist_to_fmap";
+val _ = emit "evaluate_replicate_const_typed" "evaluate_replicate_const";
+val _ = emit "evaluate_is_total_typed" "evaluate_is_total";
 
 val _ = emit_ci "compile_inl_prog_def_typed" "compile_inl_prog_def";

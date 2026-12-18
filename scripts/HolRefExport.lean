@@ -482,6 +482,7 @@ elab "#emit_hol_ref_export" : command => do
           ("list_as_array", toJson ref.listAsArray),
           ("names_as_string", toJson ref.namesAsString),
           ("names_as_string_boundary", toJson ref.namesAsStringBoundary),
+          ("cake_display_word", toJson ref.cakeDisplayWord),
           ("fmap_as_finite_support", toJson ref.fmapAsFiniteSupport),
           ("fmap_as_finite_support_result", toJson ref.fmapAsFiniteSupportResult),
           ("fmap_as_finite_support_function", toJson ref.fmapAsFiniteSupportFunction),
@@ -492,8 +493,18 @@ elab "#emit_hol_ref_export" : command => do
             toJson (ref.fmapAsFiniteSupportRelation.map (fun entry => if entry.1.isEmpty then entry.2 else s!"{entry.1}.{entry.2}"))),
           ("fmap_as_finite_support_equalities", toJson ref.fmapAsFiniteSupportEqualities),
           ("words_as_type_indexed_bitvec", toJson ref.wordsAsTypeIndexedBitvec)]
+        if ref.setAsListCanonical then
+          qualifiers := qualifiers ++ [("set_as_list_canonical", toJson true)]
+        if ref.strTreeAsStrings then
+          qualifiers := qualifiers ++ [("str_tree_as_strings", toJson true)]
         if ref.fmapAsFiniteSupportEquality then
           qualifiers := qualifiers ++ [("fmap_as_finite_support_equality", toJson true)]
+        if ref.fmapAsFiniteSupportEmpty then
+          qualifiers := qualifiers ++ [("fmap_as_finite_support_empty", toJson true)]
+        if !ref.fmapAsFiniteSupportParameterProductResult.isEmpty then
+          qualifiers := qualifiers ++ [
+            ("fmap_as_finite_support_parameter_product_result",
+              toJson ref.fmapAsFiniteSupportParameterProductResult)]
         if ref.fmapAsFiniteSupportParameterObservations then
           qualifiers := qualifiers ++ [("fmap_as_finite_support_parameter_observations", toJson true)]
         if !ref.fmapAsFiniteSupportParameterPredicateDomain.isEmpty then
@@ -547,6 +558,13 @@ elab "#emit_hol_ref_export" : command => do
         if !ref.holUnusedExistentialInhabitants.isEmpty then
           qualifiers := qualifiers ++
             [("hol_unused_existential_inhabitants", toJson ref.holUnusedExistentialInhabitants)]
+        if !ref.holChoiceInhabitants.isEmpty then
+          qualifiers := qualifiers ++
+            [("hol_choice_inhabitants", toJson ref.holChoiceInhabitants)]
+        if !ref.fmapAsFiniteSupportCrossCarrier.isEmpty then
+          qualifiers := qualifiers ++
+            [("fmap_as_finite_support_cross_carrier",
+              toJson ref.fmapAsFiniteSupportCrossCarrier)]
         let mut fields : List (String × Json) := [
           ("lean_name", toJson name.toString),
           ("hol_path", toJson ref.path),

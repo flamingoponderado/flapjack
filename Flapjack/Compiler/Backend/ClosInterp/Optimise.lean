@@ -16,6 +16,32 @@ def canInterpretOp (op : Op) (len : Nat) : Bool :=
   | .intOp (.const _) | .globOp (.global _) | .blockOp (.constant _) => len == 0
   | _ => false
 
+/-- HOL `can_interpret_op_pmatch` (`clos_interpScript.sml:248`): the operator
+    test written in the original `pmatch` form. -/
+@[hol "cakeml/compiler/backend/clos_interpScript.sml" "can_interpret_op_pmatch"]
+theorem canInterpretOp_pmatch (op : Op) (len : Nat) :
+    canInterpretOp op len = (match op with
+      | .blockOp (.cons tag) => (len == 0 || tag < 3)
+      | .intOp (.const _) => (len == 0)
+      | .globOp (.global _) => (len == 0)
+      | .blockOp (.constant _) => (len == 0)
+      | _ => false) := by
+  cases op with
+  | blockOp b =>
+    cases b with
+    | cons tag => rfl
+    | constant c => rfl
+    | _ => rfl
+  | intOp i =>
+    cases i with
+    | const n => rfl
+    | _ => rfl
+  | globOp g =>
+    cases g with
+    | global n => rfl
+    | _ => rfl
+  | _ => rfl
+
 mutual
 /-- Test whether an expression is in the interpreter's supported subset. -/
 @[hol "cakeml/compiler/backend/clos_interpScript.sml" "can_interpret_def"]
@@ -43,6 +69,30 @@ def checkSizeOp (k : Nat) (op : Op) (len : Nat) : Nat :=
   | .blockOp (.cons _) => if len = 0 then k else k - 1
   | .intOp (.const _) | .globOp (.global _) => k
   | _ => k - 1
+
+/-- HOL `check_size_op_pmatch` (`clos_interpScript.sml:261`): the size-budget
+    operator case in the original `pmatch` form. -/
+@[hol "cakeml/compiler/backend/clos_interpScript.sml" "check_size_op_pmatch"]
+theorem checkSizeOp_pmatch (k : Nat) (op : Op) (len : Nat) :
+    checkSizeOp k op len = (match op with
+      | .blockOp (.cons _) => if len = 0 then k else k - 1
+      | .intOp (.const _) => k
+      | .globOp (.global _) => k
+      | _ => k - 1) := by
+  cases op with
+  | blockOp b =>
+    cases b with
+    | cons tag => rfl
+    | _ => rfl
+  | intOp i =>
+    cases i with
+    | const n => rfl
+    | _ => rfl
+  | globOp g =>
+    cases g with
+    | global n => rfl
+    | _ => rfl
+  | _ => rfl
 
 mutual
 /-- Consume the source's size budget in evaluation order. -/
@@ -92,6 +142,34 @@ def toConstantOp (op : Op) (len : Nat) (cs : Const) : Const :=
   | .blockOp (.cons tag) =>
       if len = 0 then .constCons 1 [.constCons tag []] else .constCons (tag + 5) [cs]
   | _ => .constInt 0
+
+/-- HOL `to_constant_op_pmatch` (`clos_interpScript.sml:273`): the operator
+    constant encoding in the original `pmatch` form. -/
+@[hol "cakeml/compiler/backend/clos_interpScript.sml" "to_constant_op_pmatch"]
+theorem toConstantOp_pmatch (op : Op) (len : Nat) (cs : Const) :
+    toConstantOp op len cs = (match op with
+      | .intOp (.const i) => .constCons 1 [.constInt i]
+      | .blockOp (.constant c) => .constCons 1 [c]
+      | .globOp (.global n) => .constCons 2 [.constInt (Int.ofNat n)]
+      | .blockOp (.cons tag) =>
+          if len = 0 then .constCons 1 [.constCons tag []]
+          else .constCons (tag + 5) [cs]
+      | _ => .constInt 0) := by
+  cases op with
+  | intOp i =>
+    cases i with
+    | const n => rfl
+    | _ => rfl
+  | blockOp b =>
+    cases b with
+    | constant c => rfl
+    | cons tag => rfl
+    | _ => rfl
+  | globOp g =>
+    cases g with
+    | global n => rfl
+    | _ => rfl
+  | _ => rfl
 
 mutual
 /-- Encode a closure expression as the interpreter's constant representation. -/

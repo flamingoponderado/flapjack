@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Compiler.Backend.Semantics.ClosSem.Call
 public import Flapjack.Misc.ListEl
+public import Flapjack.Misc.List
 public import Flapjack.HolArb
 
 @[expose] public section
@@ -17,8 +18,10 @@ constructors are unspecified (`ARB`). As with the ported `cloAddPartialArgs`,
 those clauses share the opaque `holArb` value at the result carrier. HOL marks
 most of them `[simp]`; the Lean definitions omit that attribute because the
 `holArb` fallback clauses would make the generated equation lemmas unsuitable
-as rewrite rules, and no existing proof depends on it. `clo_to_env` is not
-ported here: its `GENLIST` prefix has no decided Lean rendering.
+as rewrite rules, and no existing proof depends on it.
+`clo_to_env`'s `GENLIST` prefix is the reviewed `genlist` rendering of HOL
+`GENLIST` (`Flapjack/Misc/List.lean`), instantiated at the constant function
+`Recclosure loc [] env fns`.
 -/
 
 namespace Flapjack.Compiler.Backend.ClosProps
@@ -35,6 +38,16 @@ noncomputable def cloToLoc : Value → Option Nat
   | .closure loc _ _ _ _ => loc
   | .recclosure loc _ _ _ index => loc.map (fun l => 2 * index + l)
   | _ => holArb (Option Nat)
+
+/-- Original `clo_to_env_def`: a closure's captured environment; for a recursive
+    closure the group's entries (with empty partial arguments) precede it. -/
+@[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "clo_to_env_def"]
+noncomputable def cloToEnv : Value → List Value
+  | .closure _ _ env _ _ => env
+  | .recclosure loc _ env functions _ =>
+      genlist (fun index => .recclosure loc [] env functions index)
+        functions.length ++ env
+  | _ => holArb (List Value)
 
 /-- Original `clo_to_partial_args_def`: the arguments supplied so far. -/
 @[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "clo_to_partial_args_def"]

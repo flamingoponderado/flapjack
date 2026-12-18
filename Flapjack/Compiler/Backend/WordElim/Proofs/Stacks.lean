@@ -2,6 +2,8 @@ module
 
 public import Flapjack.Compiler.Backend.WordElim.Proofs.Locations
 public import Flapjack.Compiler.Backend.Semantics.WordSem.Env
+public import Flapjack.Compiler.Backend.Semantics.WordSem.EnvListSupport
+public import Flapjack.Misc.Sptree.ToAList
 
 @[expose] public section
 
@@ -323,5 +325,72 @@ theorem pushEnv_def2 {width : Nat} [NeZero width] {C : Type} {F : Type}
   | some entry =>
       obtain ⟨w, h, l1, l2⟩ := entry
       rfl
+
+/-- Exact HOL `stack_list_rearrange_lemma`
+    (`word_elimProofScript.sml:494-508`): the frame pushed by `push_env` adds
+    only locations that are already inside the source locals.  HOL's free
+    variables are `s`, `dr`, `locs`, `opt`, `lsz` and then `n` in that order;
+    `dr` is a set of numbers, so it is a predicate here as in the tagged
+    `get_stack_hd_thm`.  HOL's `toAList (inter s.locals n)` is
+    `sptToAList (sptInter s.locals n)` and its `list_rearrange (s.permute 0)`
+    of the sorted `toAList (inter s.locals locs)` is the tagged
+    `env_to_list_def` rendering `(wordSemEnvToList (sptInter s.locals locs)
+    s.permute).1`, exactly as `push_env` builds the frame.  The proof follows
+    HOL: `get_stack` of the frame splits into the two cut sets and the tail,
+    and each cut set's locations come from `s.locals` through
+    `get_num_wordloc_alist_thm`, `MEM_toAList` and `domain_get_locals_lookup`
+    (the rearranged list is the same list up to membership by
+    `wordSemEnvToList_mem_iff`). -/
+@[hol "cakeml/compiler/backend/proofs/word_elimProofScript.sml" "stack_list_rearrange_lemma"
+  (words_as_type_indexed_bitvec)]
+theorem stackListRearrangeLemma {width : Nat} [NeZero width] {C : Type} {F : Type}
+    (s : WordSemStateFiniteExact width C F) (dr : Nat → Prop)
+    (locs : Spt (WordLocW width)) (opt : Option (Nat × Nat × Nat)) (lsz : Option Nat)
+    (n : Spt (WordLocW width)) :
+    (sptDomainSet (getLocals s.locals) ⊆ dr ∧ sptDomainSet (getStack s.stack) ⊆ dr) →
+      sptDomainSet (getStack (WordSemStackFrame.stackFrame lsz
+          (sptToAList (sptInter s.locals n))
+          (wordSemEnvToList (sptInter s.locals locs) s.permute).1 opt :: s.stack)) ⊆ dr := by
+  intro ⟨hlocals, hstack⟩ location hmem
+  rw [getStack_cons] at hmem
+  have hfromAList : ∀ (tree : Spt (WordLocW width)),
+      sptMem location (getNumWordlocAlist (sptToAList (sptInter s.locals tree))) →
+        sptMem location (getLocals s.locals) := by
+    intro tree hmemTree
+    obtain ⟨offset, hoffset⟩ :=
+      (getNumWordlocAlist_thm location () (sptToAList (sptInter s.locals tree))).mpr hmemTree
+    obtain ⟨entry, hentry, hval⟩ := List.mem_map.mp hoffset
+    obtain ⟨key, value⟩ := entry
+    have hval' : value = .loc location offset := by simpa using hval
+    have hlookupInter : sptLookup key (sptInter s.locals tree) = some value :=
+      (sptMemToAList (sptInter s.locals tree) key value).mp hentry
+    rw [hval'] at hlookupInter
+    have hlookup : sptLookup key s.locals = some (.loc location offset) := by
+      rw [sptLookup_sptInterCases] at hlookupInter
+      cases hleft : sptLookup key s.locals with
+      | none => simp [hleft] at hlookupInter
+      | some leftValue =>
+          cases hright : sptLookup key tree with
+          | none => simp [hright] at hlookupInter
+          | some rightValue =>
+              simp only [hleft, hright] at hlookupInter
+              simpa using hlookupInter
+    exact (domainGetLocalsLookup location s.locals).mpr ⟨key, offset, hlookup⟩
+  rcases (sptMem_sptUnion _ _ _).mp hmem with hnon | hrest
+  · rcases (sptMem_sptUnion _ _ _).mp hnon with hngc | hgc
+    · exact hlocals (hfromAList n hngc)
+    · obtain ⟨offset, hoffset⟩ := (getNumWordlocAlist_thm location () _).mpr hgc
+      obtain ⟨entry, hentry, hval⟩ := List.mem_map.mp hoffset
+      obtain ⟨key, value⟩ := entry
+      have hval' : value = .loc location offset := by simpa using hval
+      have hmemAList : (key, value) ∈ sptToAList (sptInter s.locals locs) :=
+        (wordSemEnvToList_mem_iff (sptInter s.locals locs) s.permute (key, value)).mp hentry
+      have hentries : sptMem location
+          (getNumWordlocAlist (sptToAList (sptInter s.locals locs))) := by
+        refine (getNumWordlocAlist_thm location () _).mp ⟨offset, ?_⟩
+        refine List.mem_map.mpr ⟨(key, value), hmemAList, ?_⟩
+        simpa using hval'
+      exact hlocals (hfromAList locs hentries)
+  · exact hstack hrest
 
 end Flapjack.Compiler.Backend.WordElim

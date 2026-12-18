@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.HolRef
+public import Flapjack.Misc.ListEl
 
 @[expose] public section
 
@@ -107,8 +108,10 @@ def sptInsert {α : Type} (key : Nat) (value : α) : Spt α → Spt α
 /-- `sptIsEmpty` on the empty tree is `true`. -/
 @[simp] theorem sptIsEmpty_ln {α : Type} : sptIsEmpty (.ln : Spt α) = true := by simp [sptIsEmpty]
 
-/-- `sptWf` on the empty tree is `true`. -/
-@[simp] theorem sptWf_ln {α : Type} : sptWf (.ln : Spt α) = true := by simp [sptWf]
+/-- `sptWf` on the empty tree is `true`; exact HOL `wf_LN`
+    (`sptreeScript.sml:139-141`), stated as a Bool equality. -/
+@[simp, hol "hol4/src/finite_maps/sptreeScript.sml" "wf_LN"]
+theorem sptWf_ln {α : Type} : sptWf (.ln : Spt α) = true := by simp [sptWf]
 
 /-- Inserting key `0` into the empty tree gives `LS value`. -/
 @[simp] theorem sptInsert_ln_zero {α : Type} (value : α) :
@@ -155,6 +158,13 @@ theorem sptDomain_iff_lookup {α : Type} (tree : Spt α) (key : Nat) :
 theorem sptMem_iff_lookup {α : Type} (key : Nat) (tree : Spt α) :
     sptMem key tree ↔ ∃ v, sptLookup key tree = some v :=
   sptDomain_iff_lookup tree key
+
+/-- `sptMem` inspects only whether the lookup returns a value, so membership
+    is decidable without any equality on the payload type. -/
+instance instDecidableSptMem {α : Type} {n : Nat} {t : Spt α} :
+    Decidable (sptMem n t) := by
+  unfold sptMem sptDomain
+  infer_instance
 
 /-- No key is a member of the empty tree. -/
 @[simp] theorem sptMem_ln {α : Type} (key : Nat) :
@@ -248,8 +258,11 @@ It reuses the `sptMem` rendering of `domain`/`IN`. -/
 def sptSubspt {α : Type} (sp1 sp2 : Spt α) : Prop :=
   ∀ k, sptMem k sp1 → sptMem k sp2 ∧ sptLookup k sp2 = sptLookup k sp1
 
-/-- Same-key lookup after insertion, proved by strong induction on the HOL
-binary-tree key recursion. -/
+/-- Exact HOL `lookup_insert1` (`sptreeScript.sml:161-165`, `[simp]` in HOL):
+    looking up the inserted key returns the inserted value. The port leaves the
+    Lean simp set unchanged, because registering it makes the explicit
+    `sptLookup_sptInsert` arguments in existing proofs redundant. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "lookup_insert1"]
 theorem sptLookup_sptInsert_same {α : Type} :
     ∀ (key : Nat) (value : α) (tree : Spt α),
       sptLookup key (sptInsert key value tree) = some value := by
@@ -1080,6 +1093,20 @@ private theorem sptLookup_mkBS {α : Type} (left : Spt α) (v : α) (right : Spt
   cases left <;> cases right <;> by_cases h0 : key = 0 <;>
     by_cases he : key % 2 = 0 <;> simp [sptMkBS, sptLookup, h0, he]
 
+/-- Exact HOL `lookup_mk_BN` (`sptreeScript.sml:1859-1864`): lookup through
+    the collapsing constructor reduces to the parity-directed child lookup.
+    HOL proves it by cases on both children. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "lookup_mk_BN" 1859]
+theorem sptLookup_sptMkBN_key {α : Type} (i : Nat) (t1 t2 : Spt α) :
+    sptLookup i (sptMkBN t1 t2) =
+      if i = 0 then none
+      else sptLookup ((i - 1) / 2) (if i % 2 = 0 then t1 else t2) := by
+  cases t1
+  all_goals cases t2
+  all_goals by_cases h0 : i = 0
+  all_goals by_cases he : i % 2 = 0
+  all_goals simp [sptMkBN, sptLookup, h0, he]
+
 /-- Exact heterogeneous HOL intersection lookup, preserving the left payload
 only when both trees contain the key. No well-formedness premise is needed. -/
 @[hol "hol4/src/finite_maps/sptreeScript.sml" "lookup_inter"]
@@ -1374,6 +1401,38 @@ theorem sptInsert_swap {α : Type} :
               conv => rhs; rw [sptInsert.eq_4, if_neg ha0, if_neg ha2, sptInsert.eq_4, if_neg hc0, if_pos hc2]
               rw [sptInsert.eq_4, if_neg hc0, if_pos hc2, sptInsert.eq_4, if_neg ha0, if_neg ha2]
 
+/-- Exact HOL `insert_shadow` (`sptreeScript.sml:1641-1645`): re-inserting a
+    key shadows the older value, in HOL's explicit binder order `t, a, b, c`.
+    HOL derives it from `insert_insert`; the port reuses the module's own
+    strong-induction proof of the same fact. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "insert_shadow"]
+theorem sptInsertShadow {α : Type} (t : Spt α) (a : Nat) (b c : α) :
+    sptInsert a b (sptInsert a c t) = sptInsert a b t :=
+  sptInsert_insert_shadow a b c t
+
+/-- Exact HOL `insert_swap` (`sptreeScript.sml:2214-2217`): inserting two
+    distinct keys commutes, in HOL's explicit binder order `t, a, b, c, d`.
+    HOL uses complete induction on both keys; the port reuses the module's own
+    complete-induction proof of the same fact. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "insert_swap"]
+theorem sptInsertSwap {α : Type} (t : Spt α) (a : Nat) (b : α) (c : Nat) (d : α)
+    (distinct : a ≠ c) :
+    sptInsert a b (sptInsert c d t) = sptInsert c d (sptInsert a b t) :=
+  sptInsert_swap a c b d t distinct
+
+/-- Exact HOL `insert_insert` (`sptreeScript.sml:1612-1615`): the nested
+    insertion either shadows (equal keys) or swaps (distinct keys). -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "insert_insert"]
+theorem sptInsertInsert {α : Type} (x1 x2 : Nat) (v1 v2 : α) (t : Spt α) :
+    sptInsert x1 v1 (sptInsert x2 v2 t) =
+      if x1 = x2 then sptInsert x1 v1 t
+      else sptInsert x2 v2 (sptInsert x1 v1 t) := by
+  by_cases same : x1 = x2
+  · subst same
+    simp [sptInsert_insert_shadow]
+  · rw [if_neg same]
+    exact sptInsert_swap x1 x2 v1 v2 t same
+
 /-! ## Sparse trees from association lists -/
 
 /-- Insert each head association over the tree built from the tail. -/
@@ -1468,6 +1527,22 @@ theorem sptAListLookup_mem {α : Type} (key : Nat) (entries : List (Nat × α))
       · have htail : sptAListLookup key entries = some value := by
           simpa [sptAListLookup, hkey] using hlookup
         exact List.mem_cons_of_mem _ (ih htail)
+
+/-- Original `lookup_some_el` (`pan_commonPropsScript.sml`): a successful
+    sparse-tree lookup through `fromAList` is an indexed element of the
+    association list.  HOL's total `EL` is the reviewed `holEl`. -/
+@[hol "cakeml/pancake/semantics/pan_commonPropsScript.sml" "lookup_some_el"
+  (total_function_inhabitants := [α])]
+theorem sptLookup_sptFromAList_some_el {α : Type} [Nonempty α]
+    (xs : List (Nat × α)) (n : Nat) (x : α)
+    (h : sptLookup n (sptFromAList xs) = some x) :
+    ∃ m, m < xs.length ∧ holEl m xs = (n, x) := by
+  rw [sptLookup_sptFromAList] at h
+  have hmem : (n, x) ∈ xs := sptAListLookup_mem n xs x h
+  obtain ⟨m, hm, hget⟩ := List.mem_iff_getElem.mp hmem
+  exact ⟨m, hm, by
+    rw [holEl_eq_getElem m xs hm]
+    exact hget⟩
 
 /-- External HOL-library lookup/fromAList/toAList observation on the exact
 unrestricted Spt carrier. sptFoldi_mem_address and sptFoldi_lookup_mem establish
@@ -1578,5 +1653,132 @@ theorem lookupZero {α : Type} (n : Nat) (t : Spt α) (x : α)
   have hnone := sptLookup_none_of_size_zero t hz n
   rw [h] at hnone
   simp at hnone
+
+/-- Flapjack infrastructure: the characteristic domain predicate is empty exactly
+when every lookup fails. This bridges `sptDomain t = EMPTY` and the
+lookup-level emptiness used by the tree lemmas. -/
+theorem sptDomain_eq_false {α : Type} (t : Spt α) :
+    (sptDomain t = fun _ => False) ↔ ∀ k, sptLookup k t = none := by
+  simp [sptDomain, funext_iff, Option.isSome_iff_exists]
+  constructor
+  · intro h k
+    cases hk : sptLookup k t with
+    | none => rfl
+    | some v => exact absurd hk (h k v)
+  · intro h x v hv
+    rw [h x] at hv
+    exact absurd hv (by simp)
+
+/-- Exact HOL `union_num_set_sym` (`hol4/src/finite_maps/sptreeScript.sml:1893`):
+union is symmetric over `num_set` (`unit spt`), because every payload is `()`. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "union_num_set_sym"]
+theorem sptUnion_unit_sym (t1 t2 : Spt Unit) : sptUnion t1 t2 = sptUnion t2 t1 := by
+  induction t1 generalizing t2 with
+  | ln =>
+    cases t2
+    all_goals simp [sptUnion]
+  | ls v =>
+      cases v
+      cases t2
+      all_goals simp [sptUnion]
+  | bn l r ihl ihr =>
+      cases t2 with
+      | ln => simp [sptUnion]
+      | ls _ => simp [sptUnion]
+      | bn l2 r2 => simp [sptUnion, ihl l2, ihr r2]
+      | bs l2 _ r2 => simp [sptUnion, ihl l2, ihr r2]
+  | bs l v r ihl ihr =>
+      cases v
+      cases t2 with
+      | ln => simp [sptUnion]
+      | ls _ => simp [sptUnion]
+      | bn l2 r2 => simp [sptUnion, ihl l2, ihr r2]
+      | bs l2 _ r2 => simp [sptUnion, ihl l2, ihr r2]
+
+/-- `sptInsert` into `LN` at an even nonzero key lands in the left branch. -/
+private theorem sptInsert_ln_even {α : Type} {x : Nat} (y : α)
+    (h0 : x ≠ 0) (he : x % 2 = 0) :
+    sptInsert x y Spt.ln = (sptInsert ((x - 1) / 2) y Spt.ln).bn Spt.ln := by
+  conv =>
+    lhs
+    rw [sptInsert.eq_1, if_neg h0, if_pos he]
+
+/-- `sptInsert` into `LN` at an odd nonzero key lands in the right branch. -/
+private theorem sptInsert_ln_odd {α : Type} {x : Nat} (y : α)
+    (h0 : x ≠ 0) (he : x % 2 ≠ 0) :
+    sptInsert x y Spt.ln = Spt.ln.bn (sptInsert ((x - 1) / 2) y Spt.ln) := by
+  conv =>
+    lhs
+    rw [sptInsert.eq_1, if_neg h0, if_neg he]
+
+/-- Inserting into the empty tree commutes with union (HOL `union_insert_LN`,
+`hol4/src/finite_maps/sptreeScript.sml:1523`). -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "union_insert_LN"]
+theorem sptUnion_sptInsert_ln {α : Type} (x : Nat) :
+    ∀ (y : α) (t2 : Spt α), sptUnion (sptInsert x y Spt.ln) t2 = sptInsert x y t2 := by
+  induction x using Nat.strongRecOn with
+  | ind x ih =>
+    intro y t2
+    by_cases h0 : x = 0
+    · subst h0
+      cases t2 with
+      | ln => simp [sptUnion]
+      | ls v => simp [sptInsert, sptUnion]
+      | bn l r => simp [sptInsert, sptUnion]
+      | bs l v r => simp [sptInsert, sptUnion]
+    · have hk : (x - 1) / 2 < x := by
+        have hpos : 0 < x := Nat.pos_of_ne_zero h0
+        have hdiv : (x - 1) / 2 ≤ x - 1 := Nat.div_le_self _ _
+        have hlt : x - 1 < x := Nat.sub_lt hpos (by decide)
+        omega
+      by_cases he : x % 2 = 0
+      · cases t2 with
+        | ln =>
+          rw [sptInsert_ln_even y h0 he]
+          simp [sptUnion]
+        | ls v =>
+          rw [sptInsert_ln_even y h0 he]
+          conv =>
+            rhs
+            rw [sptInsert.eq_2, if_neg h0, if_pos he]
+          simp [sptUnion]
+        | bn l r =>
+          rw [sptInsert_ln_even y h0 he]
+          conv =>
+            rhs
+            rw [sptInsert.eq_3, if_neg h0, if_pos he]
+          simp only [sptUnion]
+          rw [ih _ hk y l]
+        | bs l v r =>
+          rw [sptInsert_ln_even y h0 he]
+          conv =>
+            rhs
+            rw [sptInsert.eq_4, if_neg h0, if_pos he]
+          simp only [sptUnion]
+          rw [ih _ hk y l]
+      · cases t2 with
+        | ln =>
+          rw [sptInsert_ln_odd y h0 he]
+          simp [sptUnion]
+        | ls v =>
+          rw [sptInsert_ln_odd y h0 he]
+          conv =>
+            rhs
+            rw [sptInsert.eq_2, if_neg h0, if_neg he]
+          simp [sptUnion]
+        | bn l r =>
+          rw [sptInsert_ln_odd y h0 he]
+          conv =>
+            rhs
+            rw [sptInsert.eq_3, if_neg h0, if_neg he]
+          simp only [sptUnion]
+          rw [ih _ hk y r]
+        | bs l v r =>
+          rw [sptInsert_ln_odd y h0 he]
+          conv =>
+            rhs
+            rw [sptInsert.eq_4, if_neg h0, if_neg he]
+          simp only [sptUnion]
+          rw [ih _ hk y r]
 
 end Flapjack

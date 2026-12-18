@@ -44,4 +44,26 @@ theorem evaluate_addClock {C F : Type} (s1 s : State C F)
   intro extra
   exact ClosSem.evaluate_addClock.1 es env s s1 r extra h.1 h.2
 
+/-- Original `evaluate_add_clock_initial_state` (`closPropsScript.sml`): a
+    non-timeout evaluation from the initial state extends to any larger clock. -/
+@[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "evaluate_add_clock_initial_state"
+  (fmap_as_finite_support := [refs, code])]
+theorem evaluate_addClock_initialState {C F : Type} (es : List ClosLang.Exp)
+    (env : List ClosSem.Value)
+    (ffi : HolFfiState F) (ma : Nat) (code : HolFiniteMapExact Nat (Nat × ClosLang.Exp))
+    (co : CompileOracle C) (cc : Compiler C) (k : Nat)
+    (r : Result (List ClosSem.Value) ClosSem.Value) (s' : State C F)
+    (h : evaluate es env (initialState ffi ma code co cc k) = (r, s') ∧
+      r ≠ .err (.abort .timeoutError)) :
+    ∀ extra, evaluate es env (initialState ffi ma code co cc (k + extra)) =
+      (r, { s' with clock := s'.clock + extra }) := by
+  intro extra
+  have shifted := evaluate_addClock s' (initialState ffi ma code co cc k) r es env h extra
+  have clockEq : (initialState ffi ma code co cc k).clock = k := rfl
+  rw [clockEq] at shifted
+  have stateEq : { initialState ffi ma code co cc k with clock := k + extra }
+      = initialState ffi ma code co cc (k + extra) := rfl
+  rw [stateEq] at shifted
+  exact shifted
+
 end Flapjack.Compiler.Backend.ClosProps.ClockShiftPort

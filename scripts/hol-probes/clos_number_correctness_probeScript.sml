@@ -369,3 +369,4 @@ val dest_closure_v_rel_none_replay = Q.prove(
   rev_full_simp_tac(srw_ss())[]);
 val _ = show "dest_closure_v_rel_none_replay_typed=" dest_closure_v_rel_none_replay;
 val _ = show "semantics_number_typed=" clos_numberProofTheory.semantics_number;
+val _ = show "renumber_code_locs_length_typed=" clos_numberTheory.renumber_code_locs_length;

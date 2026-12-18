@@ -310,7 +310,7 @@ run_probe flat_props_evaluate_match_probeScript.sml flat_props_evaluate_match_pr
   "$cake_dir/compiler/backend/semantics/flatPropsScript.sml" "$cake_dir/compiler/backend/semantics"
 
 run_probe clos_interp_review_probeScript.sml clos_interp_review_probe.out \
-  has_install_typed interp_el_typed interp_rev_typed interpreter_body_typed interpreter_typed compile_init_typed attach_interpreter_typed compile_prog_typed can_interpret_op_typed can_interpret_typed check_size_op_typed check_size_typed nontrivial_size_typed to_constant_op_typed to_constant_typed opt_interp_typed opt_interp1_typed insert_interp1_typed insert_interp_typed inc_compile_decs_typed \
+  has_install_typed interp_el_typed interp_rev_typed interpreter_body_typed interpreter_typed compile_init_typed attach_interpreter_typed compile_prog_typed can_interpret_op_typed can_interpret_typed check_size_op_typed check_size_typed nontrivial_size_typed to_constant_op_typed to_constant_typed opt_interp_typed opt_interp1_typed insert_interp1_typed insert_interp_typed inc_compile_decs_typed can_interpret_op_pmatch_typed check_size_op_pmatch_typed to_constant_op_pmatch_typed \
   "$cake_dir/compiler/backend/clos_interpScript.sml" "$cake_dir/compiler/backend"
 
 run_probe clos_interp_annotations_probeScript.sml clos_interp_annotations_probe.out \
@@ -322,7 +322,8 @@ run_probe clos_interp_semantics_probeScript.sml clos_interp_semantics_probe.out 
   "$cake_dir/compiler/backend/proofs/clos_interpProofScript.sml" "$cake_dir/compiler/backend/proofs"
 
 run_probe finite_map_empty_probeScript.sml finite_map_empty_probe.out \
-  fempty_typed flookup_empty_typed funion_spec_typed \
+  fempty_typed flookup_empty_typed funion_spec_typed map_keys_bij_linv_typed \
+  domsub_map_keys_typed drestrict_map_keys_image_typed \
   "$hol_dir/src/finite_maps/finite_mapScript.sml" "$hol_dir/src/finite_maps"
 
 run_probe flat_to_clos_relation_probeScript.sml flat_to_clos_relation_probe.out \
@@ -363,7 +364,7 @@ run_probe clos_fvs_correctness_probeScript.sml clos_fvs_correctness_probe.out \
   "$cake_dir/compiler/backend/proofs/clos_fvsProofScript.sml" "$cake_dir/compiler/backend/proofs"
 
 run_probe clos_ticks_source_probeScript.sml clos_ticks_source_probe.out \
-  remove_ticks_typed remove_ticks_app_call_dests_typed remove_ticks_code_labels_typed remove_sing_typed remove_sing_eq_typed compile_inc_typed remove_obeys_max_app_typed remove_no_labels_typed code_rel_typed function_rel_typed value_rel_typed ref_rel_typed state_rel_typed code_rel_length_typed state_rel_max_app_typed state_rel_clock_typed mk_ticks_typed remove_mk_ticks_typed evaluate_mk_ticks_typed evaluate_remove_ticks_typed remove_var_ticks_typed remove_raise_ticks_typed remove_handle_ticks_typed remove_let_ticks_typed remove_if_ticks_typed remove_fn_ticks_typed remove_letrec_ticks_typed remove_call_ticks_typed remove_tick_typed remove_app_ticks_typed dest_closure_shape_typed remove_op_ticks_typed simple_val_rel_typed simple_state_rel_typed do_app_lemma_typed bytes_statement_typed words_statement_typed do_install_lemma_typed remove_ticks_correct_typed semantics_remove_ticks_typed rel_update_thunk_statement_typed rel_update_thunk_replay_typed state_rel_dec_clock_typed \
+  remove_ticks_typed remove_ticks_app_call_dests_typed remove_ticks_code_labels_typed remove_sing_typed remove_sing_eq_typed compile_inc_typed remove_obeys_max_app_typed remove_no_labels_typed code_rel_typed FMAP_REL_def_typed function_rel_typed value_rel_typed ref_rel_typed state_rel_typed code_rel_length_typed state_rel_max_app_typed state_rel_clock_typed mk_ticks_typed remove_mk_ticks_typed evaluate_mk_ticks_typed evaluate_remove_ticks_typed remove_var_ticks_typed remove_raise_ticks_typed remove_handle_ticks_typed remove_let_ticks_typed remove_if_ticks_typed remove_fn_ticks_typed remove_letrec_ticks_typed remove_call_ticks_typed remove_tick_typed remove_app_ticks_typed dest_closure_shape_typed remove_op_ticks_typed simple_val_rel_typed simple_state_rel_typed do_app_lemma_typed bytes_statement_typed words_statement_typed do_install_lemma_typed remove_ticks_correct_typed semantics_remove_ticks_typed rel_update_thunk_statement_typed rel_update_thunk_replay_typed state_rel_dec_clock_typed \
   "$cake_dir/compiler/backend/proofs/clos_ticksProofScript.sml" "$cake_dir/compiler/backend/proofs"
 
 run_probe clos_letop_source_probeScript.sml clos_letop_source_probe.out \
@@ -390,7 +391,7 @@ run_probe clos_annotate_original_lemmas_probeScript.sml clos_annotate_original_l
   alt_free_LENGTH_LEMMA_typed alt_free_LENGTH_typed alt_free_SING_typed LENGTH_FST_alt_free_typed HD_FST_alt_free_typed alt_free_CONS_typed shift_LENGTH_LEMMA_typed shift_SING_typed shift_CONS_typed HD_shift_typed "$cake_dir/compiler/backend/clos_annotateScript.sml" "$cake_dir/compiler/backend"
 
 run_probe clos_mti_source_probeScript.sml clos_mti_source_probe.out \
-  collect_args_size_typed collect_args_more_typed collect_args_zero_typed exp3_size_append_typed collect_apps_more_typed collect_apps_size_typed "$cake_dir/compiler/backend/clos_mtiScript.sml" "$cake_dir/compiler/backend"
+  collect_args_size_typed collect_args_more_typed collect_args_zero_typed exp3_size_append_typed collect_apps_more_typed collect_apps_size_typed compile_nil_typed collect_args_idem_typed collect_apps_idem_typed intro_multi_idem_typed "$cake_dir/compiler/backend/clos_mtiScript.sml" "$cake_dir/compiler/backend"
 
 run_probe bvl_inline_source_probeScript.sml bvl_inline_source_probe.out \
   is_small_eq_typed must_inline_eq_typed tick_inline_all_eq_typed LENGTH_tick_inline_typed HD_tick_inline_typed LENGTH_remove_ticks_typed remove_ticks_SING_typed let_op_sing_eq_typed "$cake_dir/compiler/backend/bvl_inlineScript.sml" "$cake_dir/compiler/backend"
@@ -405,7 +406,7 @@ run_probe flat_to_clos_compile_probeScript.sml flat_to_clos_compile_probe.out \
   HD_compile_typed "$cake_dir/compiler/backend/flat_to_closScript.sml" "$cake_dir/compiler/backend"
 
 run_probe clos_number_correctness_probeScript.sml clos_number_correctness_probe.out \
-  renumber_def_typed renumber_any_dests_typed renumber_imp_even_typed renumber_labels_typed renumber_no_labels_typed renumber_obeys_max_app_typed lookup_vars_none_related_typed lookup_vars_some_related_typed compile_inc_def_typed make_even_def_typed even_make_even_typed ignore_table_def_typed ignore_table_imp_typed simple_state_rel_typed do_app_lemma_typed simple_val_rel_typed list_to_v_v_rel_typed v_rel_boolv_typed v_rel_unit_typed v_rel_simp_typed v_rel_rules_typed ref_rel_def_typed fmap_rel_def_typed state_rel_typed renumber_correct_typed renumber_code_locs_inc_typed renumber_code_locs_imp_inc_typed renumber_list_imp_length_typed renumber_list_length_typed renumber_list_distinct_typed renumber_distinct_typed renumber_even_typed renumber_vars_none_typed renumber_elist_globals_typed renumber_esgc_free_typed every_fn_vs_none_every_typed renumber_code_locs_every_Fn_SOME_typed renumber_distinct_lemma_replay_typed singleton_snd_replay_typed renumber_list_els_replay_typed dest_closure_partial_replay_typed dest_closure_full_replay_typed v_rel_boolv_mono_replay_typed v_to_list_replay_typed do_app_replay_typed rel_update_thunk_replay_typed state_rel_max_app_replay_typed state_rel_clock_replay_typed state_rel_with_clock_replay_typed state_rel_globals_replay_typed state_rel_refs_replay_typed state_rel_code_replay_typed v_to_bytes_replay_typed v_to_words_replay_typed do_install_replay_typed dest_closure_v_rel_none_replay_typed semantics_number_typed \
+  renumber_def_typed renumber_any_dests_typed renumber_imp_even_typed renumber_labels_typed renumber_no_labels_typed renumber_obeys_max_app_typed lookup_vars_none_related_typed lookup_vars_some_related_typed compile_inc_def_typed make_even_def_typed even_make_even_typed ignore_table_def_typed ignore_table_imp_typed simple_state_rel_typed do_app_lemma_typed simple_val_rel_typed list_to_v_v_rel_typed v_rel_boolv_typed v_rel_unit_typed v_rel_simp_typed v_rel_rules_typed ref_rel_def_typed fmap_rel_def_typed state_rel_typed renumber_correct_typed renumber_code_locs_inc_typed renumber_code_locs_imp_inc_typed renumber_list_imp_length_typed renumber_list_length_typed renumber_list_distinct_typed renumber_distinct_typed renumber_even_typed renumber_vars_none_typed renumber_elist_globals_typed renumber_esgc_free_typed every_fn_vs_none_every_typed renumber_code_locs_every_Fn_SOME_typed renumber_distinct_lemma_replay_typed singleton_snd_replay_typed renumber_list_els_replay_typed dest_closure_partial_replay_typed dest_closure_full_replay_typed v_rel_boolv_mono_replay_typed v_to_list_replay_typed do_app_replay_typed rel_update_thunk_replay_typed state_rel_max_app_replay_typed state_rel_clock_replay_typed state_rel_with_clock_replay_typed state_rel_globals_replay_typed state_rel_refs_replay_typed state_rel_code_replay_typed v_to_bytes_replay_typed v_to_words_replay_typed do_install_replay_typed dest_closure_v_rel_none_replay_typed semantics_number_typed renumber_code_locs_length_typed \
   "$cake_dir/compiler/backend/proofs/clos_numberProofScript.sml" "$cake_dir/compiler/backend/proofs"
 
 run_probe clos_to_bvl_state_relation_probeScript.sml clos_to_bvl_state_relation_probe.out \
@@ -460,6 +461,10 @@ run_probe cake_source_evaluate_length_probeScript.sml cake_source_evaluate_lengt
   evaluate_length_typed evaluate_sing_typed \
   "$cake_dir/semantics/proofs/evaluatePropsScript.sml" "$cake_dir/semantics/proofs"
 
+run_probe gramprops_typed_probeScript.sml gramprops_typed_probe.out \
+  fringe_length_not_nullable_typed fringe_length_ptree_typed parsing_ind_typed \
+  "$cake_dir/semantics/proofs/gramPropsScript.sml" "$cake_dir/semantics/proofs"
+
 run_probe cake_flat_sem_evaluate_probeScript.sml cake_flat_sem_evaluate_probe.out \
   evaluate_type evaluate_dec_type evaluate_decs_type evaluate_rebound_typed semantics_type semantics_typed semantics_empty semantics_nonunit eval_lit eval_missing eval_lookup_shadow eval_let_shadow eval_if_bad eval_list_raise eval_handle_no_match eval_letrec_duplicate eval_app_bad eval_match_duplicate eval_call eval_timeout eval_raise_handle eval_reference_order eval_match_failure eval_force eval_decs_unit eval_decs_nonunit \
   "$cake_dir/compiler/backend/semantics/flatSemScript.sml" "$cake_dir/compiler/backend/semantics"
@@ -489,7 +494,7 @@ run_probe clos_sem_thunk_probeScript.sml clos_sem_thunk_probe.out \
   "$cake_dir/compiler/backend/semantics/closSemScript.sml" "$cake_dir/compiler/backend/semantics"
 
 run_probe clos_sem_basic_probeScript.sml clos_sem_basic_probe.out \
-  apply_typed make_const_typed get_global_typed unit_typed taglen length bool_test bool_test_equal bool_test_invalid bool_not_false bool_not_invalid extend extend_invalid constant constant_bytes global_present global_empty global_out_of_bounds build_fallback_typed \
+  apply_typed make_const_typed get_global_typed unit_typed opw_lookup_typed exp_alt_size_typed taglen length bool_test bool_test_equal bool_test_invalid bool_not_false bool_not_invalid extend extend_invalid constant constant_bytes global_present global_empty global_out_of_bounds build_fallback_typed \
   "$cake_dir/compiler/backend/semantics/closSemScript.sml" "$cake_dir/compiler/backend/semantics"
 
 run_probe clos_sem_memory_probeScript.sml clos_sem_memory_probe.out \
@@ -604,6 +609,10 @@ run_probe source_to_flat_make_varls_probeScript.sml source_to_flat_make_varls_pr
 
 run_probe cake_flat_sem_pattern_probeScript.sml cake_flat_sem_pattern_probe.out \
   stamp_rules_typed stamp_cases_typed pmatch_typed rows_typed wildcard literal_same literal_mismatch literal_wrong_type tuple_length different_constructor wrong_constructor_type list_error_precedence \
+  "$cake_dir/compiler/backend/semantics/flatSemScript.sml" "$cake_dir/compiler/backend/semantics"
+
+run_probe cake_flat_sem_alt_size_probeScript.sml cake_flat_sem_alt_size_probe.out \
+  exp_alt_size_typed dec_alt_size_typed the_Litv_Float64_typed exp6_alt_size_typed pmatch_rows_Match_exp_alt_size_typed \
   "$cake_dir/compiler/backend/semantics/flatSemScript.sml" "$cake_dir/compiler/backend/semantics"
 
 run_probe source_to_flat_test_probeScript.sml source_to_flat_test_probe.out \
@@ -750,7 +759,7 @@ run_probe clos_call_env_rel_probeScript.sml clos_call_env_rel_probe.out \
   fv_type fv1_type fv_def fv1_def ref_rel_type ref_rel_def env_rel_type env_rel_def env_rel_mono env_rel_cong env_rel_drop env_rel_drop_args fv_cases fv_negative env_cases ref_cases "$cake_dir/compiler/backend/semantics/closPropsScript.sml" "$cake_dir/compiler/backend/proofs"
 
 run_probe clos_call_free_correct_probeScript.sml clos_call_free_correct_probe.out \
-  free_def_typed closed_def_typed free_thm closed_fn closed_fn_fv closed_cases group_cases free_sing_def_typed free_sing_eq_typed free_LENGTH_typed free_SING_typed LENGTH_FST_free_typed HD_FST_free_typed free_CONS_typed EL_MEM_LEMMA_typed compile_nil_typed "$cake_dir/compiler/backend/proofs/clos_callProofScript.sml" "$cake_dir/compiler/backend/proofs"
+  free_def_typed closed_def_typed free_thm closed_fn closed_fn_fv closed_cases group_cases free_sing_def_typed free_sing_eq_typed free_LENGTH_typed free_SING_typed LENGTH_FST_free_typed HD_FST_free_typed free_CONS_typed EL_MEM_LEMMA_typed compile_nil_typed closed_eq_typed "$cake_dir/compiler/backend/proofs/clos_callProofScript.sml" "$cake_dir/compiler/backend/proofs"
 
 run_probe clos_call_stub_probeScript.sml clos_call_stub_probe.out \
   variables_type variables_def calls_list_type calls_list_def calls_list_mapi calls_list_length_typed code_locs_GENLIST_Var_typed fv_GENLIST_Var_tra_typed evaluate_GENLIST_Var_tra_typed compile_ALL_DISTINCT_typed calls_fv1_subset_typed calls_fv_imp_typed no_Labels_GENLIST_Var_typed no_Labels_calls_list_typed obeys_max_app_GENLIST_Var_typed obeys_max_app_calls_list_typed cases "$cake_dir/compiler/backend/clos_callScript.sml" "$cake_dir/compiler/backend/proofs"
@@ -779,7 +788,7 @@ run_probe bvl_to_bvi_compile_probeScript.sml bvl_to_bvi_compile_probe.out \
   "$cake_dir/compiler/backend/bvl_to_bviScript.sml" "$cake_dir/compiler/backend"
 
 run_probe bvi_let_compile_probeScript.sml bvi_let_compile_probe.out \
-  compile_sing_def compile_sing compile_exp_def compile_exp_eq compile_tail compile_vars compile_empty \
+  compile_sing_def compile_sing compile_exp_def compile_exp_eq compile_tail compile_vars compile_empty exp2_size_APPEND_typed \
   "$cake_dir/compiler/backend/bvi_letScript.sml" "$cake_dir/compiler/backend"
 
 run_probe bvi_let_proof_probeScript.sml bvi_let_proof_probe.out \
@@ -835,7 +844,7 @@ run_probe bvi_tailrec_frontend_probeScript.sml bvi_tailrec_frontend_probe.out \
   decisions cases tmc analysis rewrites program scan_expr_def_typed check_exp_def_typed rewrite_def_typed compile_exp_def_typed compile_each_def_typed compile_prog_def_typed scan_expr_eq_typed index_of_def_typed try_update_def_typed update_context_def_typed try_update_cases "$cake_dir/compiler/backend/bvi_tailrecScript.sml" "$cake_dir/compiler/backend"
 
 run_probe bvi_tailrec_semantics_probeScript.sml bvi_tailrec_semantics_probe.out \
-  input_condition_def_typed compile_prog_semantics_typed compile_each_semantics_typed evaluate_compile_each_typed state_rel_def_typed state_rel_const_typed state_rel_with_clock_typed state_rel_code_rel_typed code_rel_def_typed code_rel_domain_typed evaluate_let_wrap_typed evaluate_complete_ind_typed EVERY_LAST1_typed scan_expr_LENGTH_typed LAST1_thm_typed try_update_LENGTH_typed update_context_LENGTH_typed try_update_EL_typed try_update_twice_typed index_of_simp_typed scan_expr_ty_rel_typed check_op_thm_typed optimized_code_def_typed code_rel_subspt_typed compile_each_LENGTH_typed rewrite_scan_expr_typed scan_expr_op_type_typed compile_each_next_mono_typed compile_prog_next_mono_typed compile_each_MEM_typed compile_prog_MEM_typed compile_each_untouched_typed compile_each_touched_typed compile_each_code_rel_typed compile_each_ALL_DISTINCT_typed compile_prog_ALL_DISTINCT_typed code_rel_union_typed namespace_rel_union_typed compile_each_namespace_rel_typed do_app_to_op_state_typed state_rel_do_app_aux_typed state_rel_do_app_typed state_rel_do_app_err_typed code_rel_find_code_SOME_replay_typed code_rel_find_code_NONE_replay_typed scan_expr_check_op_typed scan_expr_op_same_typed term_ok_int_extend_typed term_ok_any_extend_typed term_ok_extend_typed term_ok_int_SING_typed term_ok_any_SING_typed term_ok_SING_typed decide_ty_imp_typed op_type_simp_typed op_type_lem_typed is_rec_term_ok_typed scan_expr_Op_typed evaluate_rewrite_tail_typed decide_ty_simp1_typed decide_ty_simp_typed to_op_11_typed get_bin_args_SOME_typed opbinargs_SOME_typed to_op_eq_simp_typed op_eq_simp_typed scan_expr_not_Noop_typed scan_expr_EVERY_SING_typed env_rel_def_typed more_free_names_replay_typed is_free_name_replay_typed compile_exp_next_addr_replay_typed check_exp_NONE_compile_exp_replay_typed check_exp_SOME_compile_exp_replay_typed EVERY_free_names_SUCSUC_replay_typed EVERY_free_names_thm_replay_typed compile_each_intro_replay_typed "$cake_dir/compiler/backend/proofs/bvi_tailrecProofScript.sml" "$cake_dir/compiler/backend/proofs"
+  input_condition_def_typed compile_prog_semantics_typed compile_each_semantics_typed evaluate_compile_each_typed state_rel_def_typed state_rel_const_typed state_rel_with_clock_typed state_rel_code_rel_typed code_rel_def_typed code_rel_domain_typed evaluate_let_wrap_typed evaluate_complete_ind_typed EVERY_LAST1_typed scan_expr_LENGTH_typed LAST1_thm_typed LAST1_def_typed try_update_LENGTH_typed update_context_LENGTH_typed try_update_EL_typed try_update_twice_typed index_of_simp_typed scan_expr_ty_rel_typed check_op_thm_typed optimized_code_def_typed code_rel_subspt_typed compile_each_LENGTH_typed rewrite_scan_expr_typed scan_expr_op_type_typed compile_each_next_mono_typed compile_prog_next_mono_typed compile_each_MEM_typed compile_prog_MEM_typed compile_each_untouched_typed compile_each_touched_typed compile_each_code_rel_typed compile_each_ALL_DISTINCT_typed compile_prog_ALL_DISTINCT_typed code_rel_union_typed namespace_rel_union_typed compile_each_namespace_rel_typed do_app_to_op_state_typed state_rel_do_app_aux_typed state_rel_do_app_typed state_rel_do_app_err_typed code_rel_find_code_SOME_replay_typed code_rel_find_code_NONE_replay_typed scan_expr_check_op_typed scan_expr_op_same_typed term_ok_int_extend_typed term_ok_any_extend_typed term_ok_extend_typed term_ok_int_SING_typed term_ok_any_SING_typed term_ok_SING_typed decide_ty_imp_typed op_type_simp_typed op_type_lem_typed is_rec_term_ok_typed scan_expr_Op_typed evaluate_rewrite_tail_typed decide_ty_simp1_typed decide_ty_simp_typed to_op_11_typed get_bin_args_SOME_typed opbinargs_SOME_typed to_op_eq_simp_typed op_eq_simp_typed scan_expr_not_Noop_typed scan_expr_EVERY_SING_typed env_rel_def_typed more_free_names_replay_typed is_free_name_replay_typed compile_exp_next_addr_replay_typed check_exp_NONE_compile_exp_replay_typed check_exp_SOME_compile_exp_replay_typed EVERY_free_names_SUCSUC_replay_typed EVERY_free_names_thm_replay_typed compile_each_intro_replay_typed "$cake_dir/compiler/backend/proofs/bvi_tailrecProofScript.sml" "$cake_dir/compiler/backend/proofs"
 
 run_probe bvi_tmc_frontend_probeScript.sml bvi_tmc_frontend_probe.out \
   examples program "$cake_dir/compiler/backend/bvi_tmcScript.sml" "$cake_dir/compiler/backend"
@@ -856,7 +865,7 @@ run_probe clos_op_frontend_probeScript.sml clos_op_frontend_probe.out \
   ops signed lift eq_tree conj smart_stages "$cake_dir/compiler/backend/clos_opScript.sml" "$cake_dir/compiler/backend"
 
 run_probe clos_op_definitions_probeScript.sml clos_op_definitions_probe.out \
-  dest_const_typed dest_constant_typed dest_cons_typed dest_elem_at_typed dest_tag_eq_typed dest_len_eq_typed dest_tag_len_eq_typed dest_op_typed dest_op_nil_typed dest_op_consts_typed make_bool_typed make_int_typed int_op_typed cons_op_typed is_var_typed eq_direct_nil_typed eq_direct_const_typed eq_direct_constant_typed eq_direct_typed dont_lift_typed lift_exps_typed eq_pure_list_typed conj_list_typed eq_pure_typed eq_any_typed eq_op_typed smart_prime_typed smart_typed \
+  dest_const_typed dest_constant_typed dest_cons_typed dest_elem_at_typed dest_tag_eq_typed dest_len_eq_typed dest_tag_len_eq_typed dest_op_typed dest_op_nil_typed dest_op_consts_typed make_bool_typed make_int_typed int_op_typed cons_op_typed is_var_typed eq_direct_nil_typed eq_direct_const_typed eq_direct_constant_typed eq_direct_typed dont_lift_typed lift_exps_typed eq_pure_list_typed conj_list_typed eq_pure_typed eq_any_typed eq_op_typed smart_prime_typed smart_typed cons_measure_typed cons_measure_lemma_typed \
   "$cake_dir/compiler/backend/clos_opScript.sml" "$cake_dir/compiler/backend"
 
 run_probe clos_op_lift_proof_probeScript.sml clos_op_lift_proof_probe.out \
@@ -961,7 +970,8 @@ run_probe infer_generalise_typed_probeScript.sml infer_generalise_typed_probe.ou
   generalise_list_length_typed infer_subst_type infer_subst_def_typed infer_subst_submap_typed \
   infer_subst_FEMPTY_typed subst_infer_subst_swap_typed t_vars_inc_typed inc_wfs_typed vwalk_inc_typed \
   walk_inc_typed walkstar_inc_typed walkstar_inc2_typed infer_deBruijn_inc0_typed infer_deBruijn_inc0_id_typed \
-  extend_dec_ienv_empty_typed ienv_unchanged_typed \
+  extend_dec_ienv_empty_typed ienv_unchanged_typed check_dups_success_typed \
+  build_ctor_tenv_FOLDR_typed build_ctor_tenv_FOLDL_typed t_ind_typed typeSystem_t_ind_typed \
   "$cake_dir/compiler/inference/inferScript.sml" "$cake_dir/compiler/inference"
 
 run_probe compiler_config_probeScript.sml compiler_config_probe.out \
@@ -972,11 +982,12 @@ run_probe backend_stack_frames_probeScript.sml backend_stack_frames_probe.out \
 
 run_probe backend_source_pipeline_probeScript.sml backend_source_pipeline_probe.out \
   to_flat_typed to_clos_typed to_bvl_typed to_bvi_typed to_data_typed \
-  backend_progs_typed empty_progs_def_typed keep_progs_def_typed set_oracle_def_typed \
+  backend_progs_typed empty_progs_def_typed keep_progs_def_typed set_oracle_def_typed ZIP_MAP_MAP_typed \
   "$cake_dir/compiler/backend/backendScript.sml" "$cake_dir/compiler/backend"
 
 run_probe lab_lang_datatypes_probeScript.sml lab_lang_datatypes_probe.out \
   lab_typed asm_with_lab_typed asm_or_cbw_typed line_typed sec_typed \
+  section_num_typed section_lines_typed \
   "$cake_dir/compiler/backend/labLangScript.sml" "$cake_dir/compiler/backend"
 
 run_probe data_word_force_typed_probeScript.sml data_word_force_typed_probe.out \
@@ -1165,6 +1176,7 @@ run_probe target_interference_contracts_probeScript.sml target_interference_cont
 
 run_probe target_encoder_step_state_probeScript.sml target_encoder_step_state_probe.out \
   encoder_step_state_full_statement encoder_rtc_state_full_statement \
+  read_ffi_bytearray_IMP_SUBSET_prog_addresses_typed \
   "$cake_dir/compiler/backend/semantics/targetPropsScript.sml" "$cake_dir/compiler/backend/semantics"
 
 run_probe target_asm_step_evaluate_probeScript.sml target_asm_step_evaluate_probe.out \
@@ -1178,6 +1190,10 @@ run_probe target_encoding_nonempty_probeScript.sml target_encoding_nonempty_prob
 run_probe target_evaluate_eq_probeScript.sml target_evaluate_eq_probe.out \
   evaluate_eq_base_statement evaluate_eq_full_statement \
   "$cake_dir/compiler/backend/semantics/targetPropsScript.sml" "$cake_dir/compiler/backend/semantics"
+
+run_probe fmap_linv_unique_typed_probeScript.sml fmap_linv_unique_typed_probe.out \
+  fmap_linv_unique_typed \
+  "$cake_dir/misc/miscScript.sml" "$cake_dir/misc"
 
 run_probe misc_memory_regions_probeScript.sml misc_memory_regions_probe.out \
   memory_append_full_statement memory_change_full_statement \
@@ -1901,6 +1917,12 @@ run_probe crep_lang_size_probeScript.sml crep_lang_size_probe.out \
   exp_size_def prog_size_def prog_size_seq prog_size_call prog_size_dec prog_size_ext prog_size_raise \
   "$cake_dir/pancake/crepLangScript.sml" \
   "$cake_dir/pancake"
+run_probe loop_lang_size_probeScript.sml loop_lang_size_probe.out \
+  exp_size_def MEM_IMP_exp_size exp_size_const exp_size_var exp_size_lookup \
+  exp_size_load exp_size_op exp_size_shift exp_size_base exp_size_top \
+  exp1_size_two \
+  "$cake_dir/pancake/loopLangScript.sml" \
+  "$cake_dir/pancake"
 run_probe pan_lang_decl_predicates_probeScript.sml pan_lang_decl_predicates_probe.out \
   is_decl_decl is_decl_exception is_exn_decl_exception is_exn_decl_decl \
   is_name_name is_name_decl size_of_eids_empty size_of_eids_mixed \
@@ -1958,6 +1980,11 @@ run_probe word_to_stack_selector_prelude_probeScript.sml word_to_stack_selector_
   selector_prelude_const selector_prelude_var selector_prelude_lookup selector_prelude_load \
   selector_prelude_add selector_prelude_shift selector_prelude_shift_oob selector_prelude_heap \
   selector_prelude_load_offset selector_prelude_load_large_offset \
+  "$cake_dir/compiler/backend/word_instScript.sml" "$cake_dir/compiler/backend"
+run_probe word_inst_pmatch_probeScript.sml word_inst_pmatch_probe.out \
+  convert_sub_pmatch_typed op_consts_pmatch_typed pull_exp_pmatch_typed \
+  is_Lookup_CurrHeap_pmatch_typed inst_select_exp_pmatch_typed inst_select_pmatch_typed \
+  three_to_two_reg_pmatch_typed \
   "$cake_dir/compiler/backend/word_instScript.sml" "$cake_dir/compiler/backend"
 run_probe word_stack_frame_probeScript.sml word_stack_frame_probe.out \
   maxvar_skip limit_seq later_pair_f later_pair_alloc later_pair_slot_44 \
@@ -2604,7 +2631,23 @@ run_probe crep_get_eids_probeScript.sml crep_get_eids_probe.out \
 run_probe crep_vmap_ctxtfc_probeScript.sml crep_vmap_ctxtfc_probe.out \
   vmap_x vmap_eq_ctxt "$cake_dir/pancake/pan_to_crepScript.sml"
 run_probe crep_to_loop_rt_vars_typed_probeScript.sml crep_to_loop_rt_vars_typed_probe.out \
-  rt_vars_def_typed "$cake_dir/pancake/crep_to_loopScript.sml" "$cake_dir/pancake"
+  rt_vars_def_typed rt_var_def_typed "$cake_dir/pancake/crep_to_loopScript.sml" "$cake_dir/pancake"
+run_probe lab_sem_is_loc_typed_probeScript.sml lab_sem_is_loc_typed_probe.out \
+  is_Loc_def_typed "$cake_dir/compiler/backend/semantics/labSemScript.sml" \
+  "$cake_dir/compiler/backend/semantics"
+run_probe ffi_trace_oracle_typed_probeScript.sml ffi_trace_oracle_typed_probe.out \
+  trace_oracle_def_typed "$cake_dir/semantics/ffi/ffiScript.sml" "$cake_dir/semantics/ffi"
+run_probe word_sem_is_word_typed_probeScript.sml word_sem_is_word_typed_probe.out \
+  isWord_exists_typed "$cake_dir/compiler/backend/semantics/wordSemScript.sml" \
+  "$cake_dir/compiler/backend/semantics"
+run_probe ast_seqs_funs_typed_probeScript.sml ast_seqs_funs_typed_probe.out \
+  Seqs_def_typed Funs_def_typed "$cake_dir/semantics/astScript.sml" "$cake_dir/semantics"
+run_probe crep_lang_mem_size_typed_probeScript.sml crep_lang_mem_size_typed_probe.out \
+  MEM_IMP_exp_size_typed "$cake_dir/pancake/crepLangScript.sml" "$cake_dir/pancake"
+run_probe loop_lang_mem_size_typed_probeScript.sml loop_lang_mem_size_typed_probe.out \
+  MEM_IMP_exp_size_typed "$cake_dir/pancake/loopLangScript.sml" "$cake_dir/pancake"
+run_probe news_query_typed_probeScript.sml news_query_typed_probe.out \
+  query_news_def_typed "$cake_dir/pancake/newsScript.sml" "$cake_dir/pancake"
 run_probe dup_exn_eids_probeScript.sml dup_exn_eids_probe.out \
   dup_eids_lookup mixed_eids_lookup_a mixed_eids_lookup_e dup_compile done \
   "$cake_dir/pancake/pan_to_crepScript.sml"
@@ -3044,6 +3087,10 @@ run_probe loop_sem_evaluate_control_probeScript.sml loop_sem_evaluate_control_pr
   ffi_empty_name "$cake_dir/pancake/semantics/loopSemScript.sml"
 run_probe loop_semantics_probeScript.sml loop_semantics_probe.out \
   return_clock_zero return_clock_one "$cake_dir/pancake/semantics/loopSemScript.sml"
+run_probe loop_sem_clock_probeScript.sml loop_sem_clock_probe.out \
+  fix_clock_IMP_LESS_EQ_typed set_vars_clock_typed \
+  "$cake_dir/pancake/semantics/loopSemScript.sml" \
+  "$cake_dir/pancake/semantics"
 run_probe loop_sem_lprefix_lub_probeScript.sml loop_sem_lprefix_lub_probe.out \
   empty_lub_0 singleton_lub_0 singleton_lub_1 \
   prefix_chain_lub_0 prefix_chain_lub_1 \
@@ -3189,6 +3236,10 @@ run_probe word_sem_carriers_probeScript.sml word_sem_carriers_probe.out \
   buffer_flush_hit stack_size_unbounded \
   "$cake_dir/compiler/backend/semantics/wordSemScript.sml" \
   "$cake_dir/compiler/backend/semantics"
+run_probe word_sem_gc_bij_probeScript.sml word_sem_gc_bij_probe.out \
+  gc_bij_ok_def_typed \
+  "$cake_dir/compiler/backend/semantics/wordSemScript.sml" \
+  "$cake_dir/compiler/backend/semantics"
 
 # The wordSem accessor probe observes word_cmp, is_fwd_ptr, word_exp and the
 # state accessors over record updates of a free state (bead flapjack-h29l.2).
@@ -3263,7 +3314,7 @@ run_probe flat_pattern_proof_typed_probeScript.sml flat_pattern_proof_typed_prob
   FLOOKUP_encode_refs_typed ALOOKUP_FILTER_EQ_typed FILTER_EQ_MONO_typed \
   FILTER_EQ_MONO_TRANS_typed v_rel_l_cases_typed naive_pattern_match_correct_inst_typed \
   fold_Boolv_typed do_app_thm_typed state_rel_IMP_clock_typed v_rel_ind_typed v_rel_cases_typed \
-  comp_thm_typed \
+  comp_thm_typed LENGTH_compile_exps_IMP_typed LENGTH_SND_compile_exps_typed \
   "$cake_dir/compiler/backend/proofs/flat_patternProofScript.sml" \
   "$cake_dir/compiler/backend/proofs"
 # The source_evalProof typed probe captures the statement of every reviewed
@@ -3485,6 +3536,13 @@ run_probe misc_lookup_any_find_index_probeScript.sml misc_lookup_any_find_index_
   "$cake_dir/misc/miscScript.sml" \
   "$cake_dir/misc"
 
+# Typed captures for misc$FUNPOW_mono and misc$FUNPOW_refl_trans_chain: the
+# relation-valued iterate premise and the transitive/reflexive premise.
+run_probe misc_funpow_mono_typed_probeScript.sml misc_funpow_mono_typed_probe.out \
+  FUNPOW_mono_typed FUNPOW_refl_trans_chain_typed \
+  "$cake_dir/misc/miscScript.sml" \
+  "$cake_dir/misc"
+
 # Every name/var/stack-var predicates (num_set domain model): the probe also
 # shows every_stack_var ignores the scalar FFI registers (only every_name / body).
 run_probe word_lang_every_name_probeScript.sml word_lang_every_name_probe.out \
@@ -3598,6 +3656,19 @@ run_probe mlstring_carrier_probeScript.sml mlstring_carrier_probe.out \
 
 run_probe mlstring_length_probeScript.sml mlstring_length_probe.out \
   strlen length_explode "$cake_dir/basis/pure/mlstringScript.sml" "$cake_dir/basis/pure"
+
+run_probe mlint_typed_probeScript.sml mlint_typed_probe.out \
+  add_lt_divisible_iff_typed ORD_HEX_BOUND1_typed ORD_HEX_BOUND2_typed \
+  toChar_def_typed exp_for_dec_enc_def_typed padLen_DEC_def_typed maxSmall_DEC_def1_typed \
+  num_to_chars_def_typed int_to_string_def_typed toString_def1_typed num_to_str_def_typed \
+  fromChar_unsafe_def_typed fromChar_def_typed fromChars_range_unsafe_def_typed \
+  fromChars_range_def_typed fromChars_unsafe_def_typed fromChars_def_typed \
+  fromString_unsafe_def_typed fromString_def_typed fromNatString_def_typed \
+  int_cmp_def_typed num_gcd_def_typed int_gcd_def_typed toChar_HEX_typed num_gcd_eq_gcd_typed fromChar_eq_unsafe_typed fromChars_range_unsafe_0_substring_thm_typed num_to_chars_thm_typed int_to_string_thm_typed toString_thm_typed num_to_str_thm_typed fromChars_eq_unsafe_typed fromChar_unsafe_thm_typed num_to_str_not_nil_typed num_to_str_every_typed num_to_str_imp_cons_typed num_to_str_11_typed num_to_str_APPEND_11_typed fromChars_range_unsafe_thm_typed fromChars_range_unsafe_split_typed fromChars_range_unsafe_eq_typed fromString_unsafe_thm_typed fromChar_IS_SOME_IFF_typed fromChars_range_IS_SOME_IFF_typed fromChars_IS_SOME_IFF_typed fromString_EQ_NONE_typed toString_len_typed fromString_hd_typed toString_len_1_typed fromChars_range_eq_unsafe_typed \
+  padLen_DEC_eq_typed maxSmall_DEC_def_typed toString_def_typed fromString_toString_Num_typed \
+  fromString_toString_typed fromNatString_toString_typed \
+  fromString_thm_typed fromString_eq_unsafe_typed fromString_int_to_string_typed \
+  "$cake_dir/basis/pure/mlintScript.sml" "$cake_dir/basis/pure"
 
 run_probe mlstring_split_probeScript.sml mlstring_split_probe.out \
   splitl_aux_def_typed splitl_def_typed tokens_aux_def_typed tokens_def_typed tokens_filter_typed \
@@ -3890,6 +3961,10 @@ run_probe pan_props_size_with_ctxt_probeScript.sml pan_props_size_with_ctxt_prob
   ssc_one ssc_eq_nested \
   "$cake_dir/pancake/semantics/panPropsScript.sml" \
   "$cake_dir/pancake/semantics"
+run_probe pan_props_v2word_probeScript.sml pan_props_v2word_probe.out \
+  v2word_def_typed \
+  "$cake_dir/pancake/semantics/panPropsScript.sml" \
+  "$cake_dir/pancake/semantics"
 
 # The panSem vshapes_args_rel_imp_eq_len_MAP probe observes the exact
 # LIST_REL (λvshape arg. SND vshape = shape_of arg) vshapes args relation and
@@ -3950,6 +4025,8 @@ run_probe wordlang_max_var_probeScript.sml wordlang_max_var_probe.out \
 
 run_probe wordlang_cutsets_max_probeScript.sml wordlang_cutsets_max_probe.out \
   cm_empty cm_left cm_right cm_both cm_zero cm_nonwf cm_raw cm_deep \
+  word_exp_size_def_typed store_name_size_def_typed binop_size_def_typed \
+  shift_size_def_typed mem_imp_exp_size_typed \
   "$cake_dir/compiler/backend/wordLangScript.sml" "$cake_dir/compiler/backend"
 
 run_probe wordlang_max_var_inst_probeScript.sml wordlang_max_var_inst_probe.out \
@@ -4265,7 +4342,7 @@ run_probe target_sem_encoded_bytes_probeScript.sml target_sem_encoded_bytes_prob
   "$cake_dir/compiler/backend/semantics/targetSemScript.sml" "$cake_dir/compiler/backend/semantics"
 
 run_probe misc_asm_write_bytearray_probeScript.sml misc_asm_write_bytearray_probe.out \
-  wa_empty wa_wrap0 wa_wrap1 wa_wrap255 \
+  wa_empty wa_wrap0 wa_wrap1 wa_wrap255 asm_write_bytearray_id_typed asm_write_bytearray_unchanged_alt_typed asm_write_bytearray_EL_typed asm_write_bytearray_unchanged_typed asm_write_bytearray_append_typed \
   "$cake_dir/misc/miscScript.sml" "$cake_dir/compiler/backend/semantics"
 
 run_probe word_lang_occurrences_exact_probeScript.sml word_lang_occurrences_exact_probe.out \
@@ -4908,6 +4985,10 @@ run_probe word_alloc_canonize_moves_probeScript.sml word_alloc_canonize_moves_pr
   cm_empty cm_one cm_two cm_three cm_four cm_five cm_odd cm_even cm_dups cm_priority cm_x_first cm_y_second cm_reversed_coords cm_large cm_zeros cm_descending cm_ascending cm_self_moves cm_all_flipped \
   "$cake_dir/compiler/backend/word_allocScript.sml" "$cake_dir/compiler/backend/proofs"
 
+run_probe word_alloc_check_colouring_typed_probeScript.sml word_alloc_check_colouring_typed_probe.out \
+  check_colouring_ok_alt_def_typed \
+  "$cake_dir/compiler/backend/word_allocScript.sml" "$cake_dir/compiler/backend/proofs"
+
 run_probe asm_sem_mem_word_probeScript.sml asm_sem_mem_word_probe.out \
   addr rw_zero rw_le_ok rw_be_fail rw_fail_dom ww_zero ww_le ww_le_ok ww_be_fail rw_le2 rw_be2 rw_wrap_ok rw_wrap_oob rw_widen ww_widen \
   "$cake_dir/compiler/encoders/asm/asmSemScript.sml" "$cake_dir/compiler/encoders/asm"
@@ -4972,15 +5053,18 @@ run_probe hol_mergesort_probeScript.sml hol_mergesort_probe.out \
 
 run_probe hol_sorting_typed_probeScript.sml hol_sorting_typed_probe.out \
   perm_def_typed sorted_def_typed sorted_eq_typed sorted_tl_typed part_def_typed parts_have_prop_typed partition_def_typed sorts_def_typed \
+  sorted_all_distinct_typed perm_all_distinct_typed \
   "$repo_dir/HOL/src/sort/sortingScript.sml" "$cake_dir/compiler/backend/reg_alloc"
 run_probe hol_list_typed_probeScript.sml hol_list_typed_probe.out \
-  hd_typed last_def_typed last_cons_typed el_def_typed every2_lupdate_same_typed list_size_thm_typed ohd_def_typed \
+  hd_typed last_def_typed last_cons_typed el_def_typed every2_lupdate_same_typed list_size_thm_typed ohd_def_typed MEM_ZIP_typed FRONT_DEF_typed \
   "$repo_dir/HOL/src/list/src/listScript.sml" "$cake_dir/pancake"
 run_probe hol_logroot_typed_probeScript.sml hol_logroot_typed_probe.out \
   log_exists_typed log_type log_spec_typed log_unique_typed \
   "$repo_dir/HOL/src/num/extra_theories/logrootScript.sml" "$cake_dir/pancake"
 run_probe hol_option_typed_probeScript.sml hol_option_typed_probe.out \
   some_def_typed the_def_typed optrel_def_typed \
+  option_bind_def_typed option_bind_equals_option_typed \
+  option_ignore_bind_def_typed option_ignore_bind_equals_option_typed \
   "$repo_dir/hol4/src/coretypes/optionScript.sml" "$cake_dir/pancake"
 
 run_probe hol_predset_typed_probeScript.sml hol_predset_typed_probe.out \
@@ -4988,7 +5072,7 @@ run_probe hol_predset_typed_probeScript.sml hol_predset_typed_probe.out \
   "$repo_dir/HOL/src/pred_set/src/pred_setScript.sml" "$cake_dir/pancake"
 
 run_probe hol_relation_typed_probeScript.sml hol_relation_typed_probe.out \
-  transitive_def_typed total_def_typed irreflexive_def_typed \
+  transitive_def_typed reflexive_def_typed total_def_typed irreflexive_def_typed O_DEF_typed \
   "$repo_dir/HOL/src/relation/relationScript.sml" "$cake_dir/pancake"
 
 run_probe hol_pair_typed_probeScript.sml hol_pair_typed_probe.out \
@@ -5010,8 +5094,54 @@ run_probe hol_bit_typed_probeScript.sml hol_bit_typed_probe.out \
   log2_def_typed \
   "$repo_dir/HOL/src/num/extra_theories/bitScript.sml" "$cake_dir/pancake"
 
+run_probe infer_props_local_typed_probeScript.sml infer_props_local_typed_probe.out \
+  eta2_thm_typed count_list_one_typed nub_eq_nil_typed \
+  "$cake_dir/compiler/inference/inferPropsScript.sml" "$cake_dir/compiler/inference"
+
+run_probe indexed_lists_typed_probeScript.sml indexed_lists_typed_probe.out \
+  FOLDRi_def_typed FOLDR_MAPi_typed FOLDRi_APPEND_typed \
+  "$repo_dir/HOL/src/list/src/indexedListsScript.sml" "$cake_dir/pancake"
+
+run_probe mlstring_local_typed_probeScript.sml mlstring_local_typed_probe.out \
+  collate_aux_less_thm_typed collate_aux_equal_thm_typed collate_aux_greater_thm_typed \
+  compare_aux_equal_typed translate_aux_thm_typed \
+  transitive_mlstring_lt_typed irreflexive_mlstring_lt_typed trichotomous_mlstring_lt_typed \
+  take_prefix_typed string_lt_remove_take_typed string_lt_take_mono_typed \
+  string_prefix_le_typed compare_aux_spec_typed compare_aux_refl_typed \
+  compare_aux_sym_typed \
+  isprefix_thm_aux_typed \
+  "$cake_dir/basis/pure/mlstringScript.sml" "$cake_dir/basis/pure"
+
+# Typed replays of the `[local]` SPLITP_MONO/TAIL_MONO re-proved inside
+# HOL/src/string/stringScript.sml (no theory-database entry exists for them).
+run_probe string_local_typed_probeScript.sml string_local_typed_probe.out \
+  SPLITP_MONO_typed TAIL_MONO_typed STRCAT_EQ_EMPTY_typed \
+  UNIV_IMAGE_CHR_count_256_typed FINITE_UNIV_char_typed \
+  "$repo_dir/HOL/src/string/stringScript.sml" "$repo_dir/HOL/src/string"
+
+run_probe mlstring_tokens_typed_probeScript.sml mlstring_tokens_typed_probe.out \
+  tokens_aux_filter_typed fields_aux_filter_typed fields_aux_length_typed \
+  TOKENS_eq_tokens_aux_typed TOKENS_eq_tokens_typed TOKENS_eq_tokens_sym_typed \
+  tokens_append_typed \
+  "$cake_dir/basis/pure/mlstringScript.sml" "$cake_dir/basis/pure"
+
 run_probe hol_numposrep_typed_probeScript.sml hol_numposrep_typed_probe.out \
-  n2l_def_typed \
+  n2l_def_typed num_from_oct_list_def_typed num_from_dec_list_def_typed \
+  num_from_hex_list_def_typed num_to_bin_list_def_typed num_to_oct_list_def_typed \
+  num_to_dec_list_def_typed num_to_hex_list_def_typed BOOLIFY_def_typed \
+  n2lA_def_typed n2lA_n2l_typed n2l_n2lA_typed l2n_APPEND_typed l2n_SNOC_0_typed \
+  l2n_eq_0_typed l2n_n2l_typed l2n2_typed l2n_PAD_RIGHT_0_typed \
+  l2n_dropWhile_0_typed n2l_BOUND_typed num_bin_list_typed num_dec_list_typed \
+  num_oct_list_typed num_hex_list_typed LENGTH_n2l_typed LENGTH_l2n_typed \
+  l2n_DIGIT_typed EL_n2l_typed BIT_l2n_2_typed l2n_2_neg_typed LOG_l2n_typed \
+  n2lA_10_typed MOD_EQ_0_0_typed LOG_DIV_LESS_typed lem_typed EXP_MONO_typed \
+  l2n_b_1_typed n2l_l2n_general_typed n2l_l2n_typed BIT_num_from_bin_list_typed \
+  EL_num_to_bin_list_typed l2n_max_typed l2n_11_typed LOG_l2n_dropWhile_typed \
+  MOD_2EXP_def_typed DIV_2EXP_def_typed TIMES_2EXP_def_typed \
+  DIVMOD_2EXP_def_typed SBIT_def_typed BITS_def_typed \
+  l2n_pow2_compute_typed n2l_pow2_compute_typed \
+  BITWISE_def_typed BITWISE_EVAL_typed BITWISE_l2n_2_typed \
+  BITV_def_typed l2n2_empty_typed l2n2_cons0_typed l2n2_cons1_typed \
   "$repo_dir/HOL/src/list/src/numposrepScript.sml" "$cake_dir/pancake"
 
 run_probe hol_indexedlists_typed_probeScript.sml hol_indexedlists_typed_probe.out \
@@ -5023,16 +5153,29 @@ run_probe hol_asciinumbers_typed_probeScript.sml hol_asciinumbers_typed_probe.ou
 
 run_probe hol_string_typed_probeScript.sml hol_string_typed_probe.out \
   islower_def_typed isupper_def_typed isalpha_def_typed char_size_def_typed \
-  tokens_def_typed tokens_append_typed \
+  tokens_def_typed tokens_append_typed FIELDS_def_typed \
   "$repo_dir/HOL/src/string/stringScript.sml" "$cake_dir/pancake"
+run_probe pegexec_typed_probeScript.sml pegexec_typed_probe.out \
+  kont_typed evalcase_typed poplist_aux_def_typed poplistval_def_typed \
+  coreloop_def_typed peg_exec_def_typed applykont_def_typed \
+  coreloop_result_typed coreloop_Looped_typed MAXerr_id_typed \
+  peg_exec_thm_typed applykont_thm_typed peg_nt_thm_typed \
+  exec_correct_typed pegexec_succeeds_typed pegexec_fails_typed pegexec_typed \
+  peg_eval_executed_typed destResult_def_typed pegparse_def_typed \
+  pegparse_eq_SOME_typed pegparse_eq_NONE_typed peg_exec_total_typed \
+  coreloop_total_typed \
+  "$repo_dir/HOL/examples/formal-languages/context-free/pegexecScript.sml" "$cake_dir/pancake"
+
 run_probe hol_while_typed_probeScript.sml hol_while_typed_probe.out \
   oleast_def_typed oleast_intro_typed oleast_eq_some_typed oleast_eq_none_typed \
+  owhile_def_typed owhile_thm_typed owhile_eq_none_typed owhile_ind_typed \
   "$repo_dir/HOL/src/num/theories/WhileScript.sml" "$cake_dir/pancake"
 
 run_probe hol_richlist_typed_probeScript.sml hol_richlist_typed_probe.out \
   list_rel_lastn_typed list_rel_replicate_same_typed splitp_typed splitl_def_typed \
   splitp_nil_fst_imp_typed splitp_join_typed splitp_append_typed \
-  splitp_nil_snd_every_typed \
+  splitp_nil_snd_every_typed list_elem_count_def_typed COUNT_LIST_def_typed \
+  FRONT_APPEND_typed \
   "$repo_dir/HOL/src/list/src/rich_listScript.sml" "$cake_dir/pancake"
 
 run_probe hol_statetransformer_typed_probeScript.sml hol_statetransformer_typed_probe.out \
@@ -5041,6 +5184,7 @@ run_probe hol_statetransformer_typed_probeScript.sml hol_statetransformer_typed_
 
 run_probe hol_alignment_words_typed_probeScript.sml hol_alignment_words_typed_probe.out \
   align_def_typed aligned_def_typed byte_align_def_typed byte_aligned_def_typed aligned_add_sub_typed word_slice_def_typed w2s_def_typed word_to_hex_string_def_typed word_replicate_def_typed \
+  align_ls_typed aligned_between_typed WORD_LOWER_EQ_TRANS_typed \
   "$repo_dir/HOL/src/n-bit/alignmentScript.sml" "$cake_dir/pancake"
 
 run_probe hol_byte_typed_probeScript.sml hol_byte_typed_probe.out \
@@ -5048,7 +5192,15 @@ run_probe hol_byte_typed_probeScript.sml hol_byte_typed_probe.out \
   "$repo_dir/HOL/src/n-bit/byteScript.sml" "$cake_dir/pancake"
 
 run_probe hol_finitemap_alist_typed_probeScript.sml hol_finitemap_alist_typed_probe.out \
-  ALOOKUP_def_typed ALOOKUP_APPEND_typed ALOOKUP_MEM_typed ALOOKUP_ALL_DISTINCT_MEM_typed alist_to_fmap_def_typed alist_to_fmap_APPEND_typed FUPDATE_LIST_typed FCARD_FUPDATE_typed FUNION_alist_to_fmap_typed \
+  ALOOKUP_def_typed ALOOKUP_APPEND_typed ALOOKUP_MEM_typed ALOOKUP_ALL_DISTINCT_MEM_typed alist_to_fmap_def_typed alist_to_fmap_APPEND_typed FUPDATE_LIST_typed FCARD_FUPDATE_typed FUNION_alist_to_fmap_typed ALOOKUP_ZIP_MAP_SND_typed ALOOKUP_FAILS_typed \
+  "$repo_dir/HOL/src/finite_maps/alistScript.sml" "$cake_dir/pancake"
+
+run_probe hol_alist_afupdkey_typed_probeScript.sml hol_alist_afupdkey_typed_probe.out \
+  AFUPDKEY_def_typed AFUPDKEY_ALOOKUP_typed MAP_FST_AFUPDKEY_typed AFUPDKEY_unchanged_typed AFUPDKEY_o_typed AFUPDKEY_eq_typed AFUPDKEY_I_typed LENGTH_AFUPDKEY_typed AFUPDKEY_comm_typed FST_EL_AFUPDKEY_typed EL_AFUPDKEY_unchanged_typed \
+  "$repo_dir/HOL/src/finite_maps/alistScript.sml" "$cake_dir/pancake"
+
+run_probe hol_alist_adelkey_typed_probeScript.sml hol_alist_adelkey_typed_probe.out \
+  ADELKEY_def_typed MEM_ADELKEY_typed ALOOKUP_ADELKEY_typed ADELKEY_AFUPDKEY_same_typed ADELKEY_unchanged_typed ADELKEY_AFUPDKEY_typed \
   "$repo_dir/HOL/src/finite_maps/alistScript.sml" "$cake_dir/pancake"
 
 run_probe machine_ieee_typed_probeScript.sml machine_ieee_typed_probe.out \
@@ -5064,7 +5216,7 @@ run_probe hol_mergesort_typed_probeScript.sml hol_mergesort_typed_probe.out \
   "$repo_dir/HOL/src/sort/mergesortScript.sml" "$cake_dir/pancake"
 
 run_probe bag_typed_probeScript.sml bag_typed_probe.out \
-  bag_type EMPTY_BAG_typed BAG_INN_typed BAG_IN_typed BAG_UNION_typed BAG_INSERT_typed SUB_BAG_typed BAG_ALL_DISTINCT_typed BAG_OF_SET_typed SET_OF_BAG_typed FINITE_BAG_typed FINITE_EMPTY_BAG_typed FINITE_BAG_INSERT_typed FINITE_BAG_UNION_1_typed BAG_UNION_EMPTY_typed BAG_ALL_DISTINCT_SUB_BAG_typed BAG_IMAGE_DEF_typed BAG_FILTER_DEF_typed BAG_CARD_typed BAG_CARD_RELn_typed SUB_BAG_CARD_typed FINITE_SUB_BAG_typed FINITE_BAG_FILTER_typed \
+  bag_type EMPTY_BAG_typed BAG_INN_typed BAG_IN_typed BAG_IN_BAG_INSERT_typed BAG_UNION_typed BAG_INSERT_typed SUB_BAG_typed BAG_ALL_DISTINCT_typed BAG_OF_SET_typed SET_OF_BAG_typed FINITE_BAG_typed FINITE_EMPTY_BAG_typed FINITE_BAG_INSERT_typed FINITE_BAG_UNION_1_typed BAG_UNION_EMPTY_typed BAG_ALL_DISTINCT_SUB_BAG_typed BAG_DISJOINT_def_typed BAG_ALL_DISTINCT_BAG_UNION_typed BAG_DISJOINT_SYM_typed BAG_DISJOINT_FOLDR_BAG_UNION_typed BAG_DISJOINT_BAG_IN_typed BAG_DISJOINT_BAG_UNION_typed BAG_DISJOINT_BAG_INSERT_typed BAG_DIFF_typed BAG_DISJOINT_EMPTY_typed BAG_DISJOINT_DIFF_typed BAG_IMAGE_DEF_typed BAG_FILTER_DEF_typed BAG_CARD_typed BAG_CARD_RELn_typed SUB_BAG_CARD_typed FINITE_SUB_BAG_typed FINITE_BAG_FILTER_typed \
   "$repo_dir/HOL/src/bag/bagScript.sml" "$cake_dir/pancake"
 
 run_probe hol_list_el_probeScript.sml hol_list_el_probe.out \
@@ -5425,6 +5577,13 @@ run_probe ssa_rename_move_preserve_weak_probeScript.sml ssa_rename_move_preserve
 run_probe loop_to_word_program_names_probeScript.sml loop_to_word_program_names_probe.out \
   first_compile_prog_all_distinct_source_replay first_compile_all_distinct_source_replay mem_prog_mem_compile_prog_source_replay lookup_prog_some_lookup_compile_prog_source_replay pn_duplicate_result pn_distinct_result pn_duplicate_names pn_distinct_names pn_first_lookup pn_missing_lookup pn_distinct_theorem pn_compile_theorem pn_member_theorem pn_lookup_theorem \
   "$cake_dir/pancake/proofs/loop_to_wordProofScript.sml" "$cake_dir/pancake/proofs"
+
+# Typed source declaration for loop_to_wordProof's full_imp_inst_ok_less.
+run_probe loop_to_word_full_inst_ok_less_typed_probeScript.sml \
+  loop_to_word_full_inst_ok_less_typed_probe.out \
+  full_imp_inst_ok_less_typed \
+  "$cake_dir/pancake/proofs/loop_to_wordProofScript.sml" \
+  "$cake_dir/pancake/proofs"
 
 run_probe lab_validity_native_probeScript.sml lab_validity_native_probe.out \
   line_ok_asm_skip line_ok_asm_cbw line_ok_label line_ok_labasm_halt line_ok_asm_badreg all_enc_ok_one_ok all_enc_ok_one_bad cbw_to_asm_store8 cbw_to_asm_sharemem sec_ok_one_ok sec_ok_one_bad sec_ok_empty all_enc_ok_two_ok all_enc_ok_empty native_cbw_width1_huge native_shared_width80 native_cbw_definition native_line_definition native_section_definition \
@@ -5867,6 +6026,10 @@ run_probe ssa_locals_rel_get_vars_probeScript.sml ssa_locals_rel_get_vars_probe.
   get_vars_full get_vars_type_source get_vars_type_target get_vars_type_names get_vars_type_values get_vars_type_ssa get_vars_type_next \
   "$cake_dir/compiler/backend/proofs/word_allocProofScript.sml" "$cake_dir/compiler/backend/proofs"
 
+run_probe balanced_map_fold_probeScript.sml balanced_map_fold_probe.out \
+  foldrWithKey_def_typed toAscList_def_typed mapWithKey_def_typed map_def_typed \
+  every_def_typed exists_def_typed \
+  "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" "$hol_dir/examples/data-structures/balanced_bst"
 run_probe balanced_map_keyordered_probeScript.sml balanced_map_keyordered_probe.out \
   bmko_full_theorem \
   "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" "$hol_dir/examples/data-structures/balanced_bst"
@@ -6291,6 +6454,29 @@ run_probe balanced_map_key_ordered_types_probeScript.sml balanced_map_key_ordere
   bmkt_ordered bmkt_invariant \
   "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" "$hol_dir/examples/data-structures/balanced_bst"
 
+run_probe balanced_map_compare_submap_typed_probeScript.sml balanced_map_compare_submap_typed_probe.out \
+  "splitLookup_def_typed" "compare_def_typed" "submapPrime_def_typed" "isSubmapOfBy_def_typed" "isSubmapOf_def_typed" \
+  "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" "$hol_dir/examples/data-structures/balanced_bst"
+
+run_probe mlset_subset_compare_typed_probeScript.sml mlset_subset_compare_typed_probe.out \
+  isSubset_def_typed compare_def_typed \
+  "$cake_dir/basis/pure/mlsetScript.sml" "$cake_dir/basis/pure"
+
+run_probe balanced_map_fromlist_typed_probeScript.sml balanced_map_fromlist_typed_probe.out \
+  "bm_fromList_def_typed" \
+  "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" "$hol_dir/examples/data-structures/balanced_bst"
+
+run_probe mlmap_compare_submap_typed_probeScript.sml mlmap_compare_submap_typed_probe.out \
+  "mlmap_fromList_def_typed" "mlmap_isSubmapBy_def_typed" "mlmap_isSubmap_def_typed" \
+  "mlmap_compare_def_typed" "mlmap_map_ok_def_typed" "mlmap_to_fmap_def_typed" \
+  "mlmap_MAP_KEYS_sing_set_typed" "mlmap_MAP_KEYS_sing_set_UPDATE_typed" \
+  "mlmap_MAP_KEYS_sing_set_DOMSUB_typed" "mlmap_MAP_KEYS_sing_set_FUNION_typed" \
+  "mlmap_lookup_insert_typed" "mlmap_TotOrd_key_set_typed" \
+  "mlmap_to_fmap_thm_typed" "mlmap_empty_thm_typed" "mlmap_insert_thm_typed" \
+  "mlmap_lookup_thm_typed" "mlmap_unionWith_lemma_typed" "mlmap_filter_lemma_typed" \
+  "mlmap_size_thm_typed" \
+  "$cake_dir/basis/pure/mlmapScript.sml" "$cake_dir/basis/pure"
+
 run_probe target_oracle_equality_probeScript.sml target_oracle_equality_probe.out \
   count_eq_full_statement oracles_eq_full_statement \
   "$cake_dir/compiler/backend/semantics/targetPropsScript.sml" "$cake_dir/compiler/backend/semantics"
@@ -6653,7 +6839,7 @@ run_probe lab_to_target_update_zero_probeScript.sml lab_to_target_update_zero_pr
   "$cake_dir/compiler/backend/proofs/lab_to_targetProofScript.sml" "$cake_dir/compiler/backend/proofs"
 
 run_probe lab_to_target_alignment_probeScript.sml lab_to_target_alignment_probe.out \
-  line_aligned_def line_aligned_def_types sec_aligned_def sec_aligned_def_types all_encd0_aligned all_encd0_aligned_types enc_lines_again_simp_aligned enc_lines_again_simp_aligned_types enc_secs_again_aligned enc_secs_again_aligned_types MOD_0_source MOD_0_source_types zero_label_aligned nonzero_label_not_aligned both_lengths_required annotation_required empty_section_aligned modulus_zero_empty_line modulus_zero_nonempty_rejected false_flag_full false_flag_both_aligned full_sections_false modulus_zero_actual_update \
+  line_aligned_def line_aligned_def_types sec_aligned_def sec_aligned_def_types all_encd0_aligned all_encd0_aligned_types enc_lines_again_simp_aligned enc_lines_again_simp_aligned_types enc_secs_again_aligned enc_secs_again_aligned_types MOD_0_source MOD_0_source_types set_bytes_def set_bytes_def_types make_word_def make_word_def_types zero_label_aligned nonzero_label_not_aligned both_lengths_required annotation_required empty_section_aligned modulus_zero_empty_line modulus_zero_nonempty_rejected false_flag_full false_flag_both_aligned full_sections_false modulus_zero_actual_update \
   "$cake_dir/compiler/backend/proofs/lab_to_targetProofScript.sml" "$cake_dir/compiler/backend/proofs"
 
 run_probe lab_to_target_prefix_zero_probeScript.sml lab_to_target_prefix_zero_probe.out \
@@ -7880,6 +8066,9 @@ run_probe stack_remove_comp_correct_full_probeScript.sml stack_remove_comp_corre
 run_probe stack_props_evaluate_io_events_mono_probeScript.sml stack_props_evaluate_io_events_mono_probe.out \
   single_run_events_statement single_run_events_proved \
   "$cake_dir/compiler/backend/semantics/stackPropsScript.sml" "$cake_dir/compiler/backend/semantics"
+run_probe stack_props_semantics_prefix_probeScript.sml stack_props_semantics_prefix_probe.out \
+  semantics_Terminate_IMP_PREFIX_typed semantics_Diverge_IMP_LPREFIX_typed \
+  "$cake_dir/compiler/backend/semantics/stackPropsScript.sml" "$cake_dir/compiler/backend/semantics"
 run_probe word_to_stack_initial_state_rel_probeScript.sml word_to_stack_initial_state_rel_probe.out \
   init_state_ok_definition init_state_ok_hypotheses init_state_ok_type initial_state_relation_statement initial_state_relation_proved initial_state_relation_hypotheses \
   "$cake_dir/compiler/backend/proofs/word_to_stackProofScript.sml" "$cake_dir/compiler/backend/proofs"
@@ -8159,6 +8348,11 @@ run_probe lprefix_lub_finite_prefix_chain_probeScript.sml lprefix_lub_finite_pre
   prefix_chain_lprefix_chain prefix_chain_lprefix_chain_types prefix_chain_lprefix_chain_hypotheses prefix_chain_lprefix_chain_proved \
   prefix_chain_FILTER prefix_chain_FILTER_types prefix_chain_FILTER_hypotheses prefix_chain_FILTER_proved \
   "$cake_dir/compiler/backend/proofs/lab_to_targetProofScript.sml" "$cake_dir/compiler/backend/proofs"
+
+run_probe lprefix_lub_less_opt_typed_probeScript.sml lprefix_lub_less_opt_typed_probe.out \
+  less_opt_def_typed \
+  "$hol_dir/examples/pl-semantics/lprefix_lub/lprefix_lubScript.sml" \
+  "$hol_dir/examples/pl-semantics/lprefix_lub"
 
 run_probe list_last_probeScript.sml list_last_probe.out \
   last_definition last_type last_hypotheses last_cons_statement last_cons_hypotheses last_cons_proved \
@@ -8844,7 +9038,7 @@ run_probe word_props_code_grows_probeScript.sml word_props_code_grows_probe.out 
   "$cake_dir/compiler/backend/semantics/wordPropsScript.sml" "$cake_dir/compiler/backend/semantics"
 
 run_probe word_depth_call_graph_probeScript.sml word_depth_call_graph_probe.out \
-  max_depth_call_graph_lemma_typed max_depth_call_graph_typed max_depth_Call_NONE_typed \
+  max_depth_call_graph_lemma_typed max_depth_call_graph_typed max_depth_Call_NONE_typed max_depth_Call_SOME_typed \
   "$cake_dir/compiler/backend/proofs/word_depthProofScript.sml" "$cake_dir/compiler/backend/proofs"
 
 run_probe pan_target_root_leaves_probeScript.sml pan_target_root_leaves_probe.out \
@@ -8856,7 +9050,9 @@ run_probe pan_to_target_library_lemmas_probeScript.sml pan_to_target_library_lem
   "$cake_dir/misc/miscScript.sml" "$cake_dir/compiler/backend/proofs"
 
 run_probe flat_lang_probeScript.sml flat_lang_probe.out \
-  flat_op_datatype_typed flat_pat_datatype_typed flat_exp_datatype_typed ctor_id_abbrev type_id_abbrev type_group_id_abbrev pat_bindings_def_typed bool_id_def_typed Bool_def_typed SmartIf_def_typed false_tag_def_typed true_tag_def_typed bool_to_tag_def_typed \
+  flat_op_datatype_typed flat_pat_datatype_typed flat_exp_datatype_typed ctor_id_abbrev type_id_abbrev type_group_id_abbrev pat_bindings_def_typed bool_id_def_typed Bool_def_typed SmartIf_def_typed SmartIf_PMATCH_typed false_tag_def_typed true_tag_def_typed bool_to_tag_def_typed \
+  exp6_size_typed exp1_size_typed exp3_size_typed exp6_size_APPEND_typed \
+  exp6_size_REVERSE_typed exp_size_MAP_typed exp_size_MEM_typed \
   "$cake_dir/compiler/backend/flatLangScript.sml" "$cake_dir/compiler/backend"
 
 run_probe prim_types_program_probeScript.sml prim_types_program_probe.out \
@@ -8864,7 +9060,9 @@ run_probe prim_types_program_probeScript.sml prim_types_program_probe.out \
   "$cake_dir/semantics/primTypesScript.sml" "$cake_dir/semantics"
 
 run_probe ast_syntax_probeScript.sml ast_syntax_probe.out \
-  ast_t_datatype_typed pat_datatype_typed exp_datatype_typed dec_datatype_typed type_def_abbrev pat_bindings_def_typed \
+  ast_t_datatype_typed pat_datatype_typed exp_datatype_typed dec_datatype_typed type_def_abbrev \
+  pat_bindings_def_typed pat_size_def_typed ast_t_size_def_typed id_size_def_typed \
+  ast_pat1_size_typed \
   "$cake_dir/semantics/astScript.sml" "$cake_dir/semantics"
 
 run_probe ast_lit_op_probeScript.sml ast_lit_op_probe.out \
@@ -8937,6 +9135,7 @@ run_probe data_resource_mono_probeScript.sml data_resource_mono_probe.out \
   push_env_typed pop_env_typed jump_exc_typed find_code_typed is_bool_typed install_sfs_typed initial_state_typed \
   add_space_typed op_requires_names_typed evaluate_clock_typed fix_clock_evaluate_typed set_vars_clock_replay_typed \
   cut_state_opt_with_swap_replay_typed cut_state_opt_stack_max_replay_typed cut_state_opt_swap_input_replay_typed evaluate_safe_peak_swap_aux_typed evaluate_smx_safe_peak_swap_aux_typed evaluate_fl_smx_safe_peak_swap_aux_replay_typed same_stack_size_typed same_stack_size_size_of_stack_typed s_peak_heap_typed evaluate_stack_and_locals_swap_typed cut_state_opt_with_const_typed consume_space_with_stack_replay_typed consume_space_with_locals_replay_typed consume_space_add_space_typed do_app_aux_with_locals_typed map_error_result_typed map_result_typed map_error_result_Rtype_error_typed map_error_result_I_typed map_result_Rval_typed map_result_Rerr_typed do_app_aux_with_space_typed \
+  funpow_dec_clock_clock_typed evaluate_mk_ticks_typed \
   "$cake_dir/compiler/backend/semantics/dataPropsScript.sml" "$cake_dir/compiler/backend/semantics"
 
 run_probe clos_mti_collect_args_probeScript.sml clos_mti_collect_args_probe.out \
@@ -9024,7 +9223,11 @@ run_probe lab_props_alignment_dm_control_probeScript.sml lab_props_alignment_dm_
 
 
 run_probe lab_props_alignment_dm_memory_probeScript.sml lab_props_alignment_dm_memory_probe.out \
-  mem_load32_align_dm mem_load32_align_dm_types mem_load32_align_dm_hypotheses mem_load32_align_dm_proved mem_load_byte_align_dm mem_load_byte_align_dm_types mem_load_byte_align_dm_hypotheses mem_load_byte_align_dm_proved mem_store32_align_dm mem_store32_align_dm_types mem_store32_align_dm_hypotheses mem_store32_align_dm_proved mem_store_byte_align_dm mem_store_byte_align_dm_types mem_store_byte_align_dm_hypotheses mem_store_byte_align_dm_proved mem_op_align_dm mem_op_align_dm_types mem_op_align_dm_hypotheses mem_op_align_dm_proved asm_inst_align_dm asm_inst_align_dm_types asm_inst_align_dm_hypotheses asm_inst_align_dm_proved \
+  mem_load32_align_dm mem_load32_align_dm_types mem_load32_align_dm_hypotheses mem_load32_align_dm_proved mem_load_byte_align_dm mem_load_byte_align_dm_types mem_load_byte_align_dm_hypotheses mem_load_byte_align_dm_proved mem_store32_align_dm mem_store32_align_dm_types mem_store32_align_dm_hypotheses mem_store32_align_dm_proved mem_store_byte_align_dm mem_store_byte_align_dm_types mem_store_byte_align_dm_hypotheses mem_store_byte_align_dm_proved mem_op_align_dm mem_op_align_dm_types mem_op_align_dm_hypotheses mem_op_align_dm_proved asm_inst_align_dm asm_inst_align_dm_types asm_inst_align_dm_hypotheses asm_inst_align_dm_proved mem_load_32_align_dm mem_load_32_align_dm_types mem_load_32_align_dm_hypotheses mem_load_32_align_dm_proved mem_load_byte_aux_align_dm mem_load_byte_aux_align_dm_types mem_load_byte_aux_align_dm_hypotheses mem_load_byte_aux_align_dm_proved mem_store_32_align_dm mem_store_32_align_dm_types mem_store_32_align_dm_hypotheses mem_store_32_align_dm_proved mem_store_byte_aux_align_dm mem_store_byte_aux_align_dm_types mem_store_byte_aux_align_dm_hypotheses mem_store_byte_aux_align_dm_proved \
+  read_bytearray_mem_load_byte_aux_align_dm read_bytearray_mem_load_byte_aux_align_dm_types \
+  read_bytearray_mem_load_byte_aux_align_dm_hypotheses read_bytearray_mem_load_byte_aux_align_dm_proved \
+  write_bytearray_align_dm write_bytearray_align_dm_types \
+  write_bytearray_align_dm_hypotheses write_bytearray_align_dm_proved \
   "$cake_dir/compiler/backend/semantics/labPropsScript.sml" "$cake_dir/compiler/backend/semantics"
 
 run_probe lab_props_alignment_dm_evaluate_probeScript.sml lab_props_alignment_dm_evaluate_probe.out \
@@ -9238,7 +9441,7 @@ run_probe backend_common_operators_probeScript.sml backend_common_operators_prob
   "$cake_dir/compiler/backend/backend_commonScript.sml" "$cake_dir/compiler/backend"
 
 run_probe clos_lang_syntax_probeScript.sml clos_lang_syntax_probe.out \
-  const_case_def const_nchotomy const_part_case_def const_part_nchotomy int_op_case_def int_op_nchotomy word_op_case_def word_op_nchotomy block_op_case_def block_op_nchotomy glob_op_case_def glob_op_nchotomy mem_op_case_def mem_op_nchotomy op_case_def op_nchotomy exp_case_def exp_nchotomy pure_op_typed pure_typed \
+  const_case_def const_nchotomy const_part_case_def const_part_nchotomy int_op_case_def int_op_nchotomy word_op_case_def word_op_nchotomy block_op_case_def block_op_nchotomy glob_op_case_def glob_op_nchotomy mem_op_case_def mem_op_nchotomy op_case_def op_nchotomy exp_case_def exp_nchotomy pure_op_typed pure_typed exp1_size_lemma_typed \
   "$cake_dir/compiler/backend/closLangScript.sml" "$cake_dir/compiler/backend"
 
 run_probe clos_known_config_probeScript.sml clos_known_config_probe.out \
@@ -9914,22 +10117,22 @@ run_probe prim_sem_env_probeScript.sml prim_sem_env_probe.out \
   add_type prim_type add_def prim_def "$cake_dir/semantics/primTypesScript.sml" "$cake_dir/semantics"
 
 run_probe cake_evaluate_ffi_props_probeScript.sml cake_evaluate_ffi_props_probe.out \
-  clock_mono_evaluate_decs evaluate_add_clock evaluate_match_add_clock evaluate_decs_add_clock evaluate_add_clock_io evaluate_decs_add_clock_io evaluate_decs_ffi_clock evaluate_decs_clock_determ clock_mono_evaluate clock_mono_acc clock_mono_if clock_mono_option clock_mono_match clock_mono_match_pair do_app_refs_length clock_mono_do_app clock_mono_bind clock_mono_check clock_mono_type clock_mono_def clock_mono_return clock_mono_err clock_mono_cong clock_mono_extra clock_mono_extra_mono adj_clock dec_inc_clock evaluate_call_ffi_imp evaluate_decs_call_ffi_imp evaluate_io_mono evaluate_io_mono_imp evaluate_call_ffi do_app_io_mono do_app_call_ffi call_length mono_definition mono_refl mono_trans mono_antisym call_consts rtc_consts rtc_mono evaluate_nil evaluate_type_stamp_mono evaluate_exn_stamp_mono evaluate_refs_length_mono \
+  clock_mono_evaluate_decs evaluate_add_clock evaluate_match_add_clock evaluate_decs_add_clock evaluate_add_clock_io evaluate_decs_add_clock_io evaluate_decs_ffi_clock evaluate_decs_clock_determ clock_mono_evaluate clock_mono_acc clock_mono_if clock_mono_option clock_mono_match clock_mono_match_pair do_app_refs_length clock_mono_do_app clock_mono_bind clock_mono_check clock_mono_type clock_mono_def clock_mono_return clock_mono_err clock_mono_cong clock_mono_extra clock_mono_extra_mono adj_clock dec_inc_clock evaluate_call_ffi_imp evaluate_decs_call_ffi_imp evaluate_io_mono evaluate_io_mono_imp evaluate_call_ffi do_app_io_mono do_app_call_ffi call_length mono_definition mono_refl mono_trans mono_antisym call_consts rtc_consts rtc_mono evaluate_nil evaluate_type_stamp_mono evaluate_exn_stamp_mono evaluate_refs_length_mono evaluate_set_next_stamps evaluate_ffi_intro evaluate_ffi_etc_intro \
   "$cake_dir/semantics/proofs/evaluatePropsScript.sml" "$cake_dir/semantics/proofs"
 
 run_probe bvi_tmc_source_probeScript.sml bvi_tmc_source_probe.out \
-  call_block_typed pure_op_def_typed pure_exp_def_typed bind_def_typed shift_vars_def_typed shift_cb_def_typed shift_cb_dist_typed shift_cb_zero_typed call_to_cb_def_typed bvi_to_cb_aux_def_typed wf_vars_def_typed wf_vars_empty_typed wf_vars_expand_typed wf_vars_shift_typed wf_vars_shift_sing_typed wf_vars_append_typed wf_vars_cons_typed wf_vars_bind_typed wf_cb_def_typed wf_cb_expand_typed wf_cb_shift_sing_typed bvi_to_cb_aux_sing_typed bvi_to_cb_aux_wf_inl_typed bvi_to_cb_aux_wf_inr_typed bvi_to_cb_aux_wf_inl_lemma_typed bvi_to_cb_aux_wf_inr_lemma_typed bvi_to_cb_def_typed bvi_to_cb_wf_typed bvi_to_cb_cases_typed cb_to_bvi_def_typed mut_cons_def_typed fill_hole_def_typed optimise_call_def_typed update_cons_def_typed cb_size_def_typed cb_to_bvi_worker_aux_def_typed cb_to_bvi_worker_aux_alt_def_typed cb_to_bvi_worker_aux_alt_thm_typed cb_to_bvi_worker_def_typed cb_to_bvi_wrapper_def_typed rewrite_wrapper_def_typed rewrite_worker_def_typed compile_exp_def_typed compile_each_def_typed compile_prog_def_typed pure_exps_sing_typed pure_exps_cons_typed pure_exps_eqns_typed pure_exp_eq_typed pure_exps_append_typed bind_size_typed shift_vars_zero_typed length_shift_vars_typed shift_vars_dist_typed bvi_to_cb_aux_size_lemma_typed call_block_size_shift_typed bvi_to_cb_aux_size_typed bvi_to_cb_size_typed cb_to_bvi_worker_aux_eq_typed \
+  call_block_typed pure_op_def_typed pure_exp_def_typed bind_def_typed shift_vars_def_typed shift_cb_def_typed shift_cb_dist_typed shift_cb_zero_typed call_to_cb_def_typed bvi_to_cb_aux_def_typed wf_vars_def_typed wf_vars_empty_typed wf_vars_expand_typed wf_vars_shift_typed wf_vars_shift_sing_typed wf_vars_append_typed wf_vars_cons_typed wf_vars_bind_typed wf_cb_def_typed wf_cb_expand_typed wf_cb_shift_sing_typed bvi_to_cb_aux_sing_typed bvi_to_cb_aux_wf_inl_typed bvi_to_cb_aux_wf_inr_typed bvi_to_cb_aux_wf_inl_lemma_typed bvi_to_cb_aux_wf_inr_lemma_typed bvi_to_cb_def_typed bvi_to_cb_wf_typed bvi_to_cb_cases_typed cb_to_bvi_def_typed mut_cons_def_typed fill_hole_def_typed optimise_call_def_typed update_cons_def_typed cb_size_def_typed cb_to_bvi_worker_aux_def_typed cb_to_bvi_worker_aux_alt_def_typed cb_to_bvi_worker_aux_alt_thm_typed cb_to_bvi_worker_def_typed cb_to_bvi_wrapper_def_typed rewrite_wrapper_def_typed rewrite_worker_def_typed compile_exp_def_typed compile_each_def_typed compile_prog_def_typed pure_exps_sing_typed pure_exps_cons_typed pure_exps_eqns_typed pure_exp_eq_typed pure_exps_append_typed bind_size_typed shift_vars_zero_typed length_shift_vars_typed shift_vars_dist_typed bvi_to_cb_aux_size_lemma_typed call_block_size_shift_typed bvi_to_cb_aux_size_typed bvi_to_cb_size_typed cb_to_bvi_worker_aux_eq_typed dest_Cons_def_typed finalise_cons_def_typed \
   "$cake_dir/compiler/backend/bvi_tmcScript.sml" \
   "$cake_dir/compiler/backend"
 
 run_probe bvi_tmc_proof_source_probeScript.sml bvi_tmc_proof_source_probe.out \
   free_names_def_typed fmap_inj_def_typed fmap_inj_update_typed v_rel_rules_typed ref_rel_rules_typed env_rel_def_typed state_ref_rel_def_typed state_ref_rel_filled_typed state_rel_def_typed state_rel_filled_typed hole_has_val_def_typed holes_unchanged_except_def_typed holes_unchanged_except_refl_typed holes_unchanged_except_submap_typed holes_unchanged_except_subset_typed holes_unchanged_except_del_typed holes_unchanged_except_del_SING_typed holes_unchanged_except_changed_typed holes_unchanged_except_filled_typed unchanged_hole_has_val_typed hole_has_val_append_typed hole_has_val_unappend_typed hole_has_val_dec_typed only_fresh_refl_typed only_fresh_trans_typed only_fresh_submap_typed non_fresh_not_in_frange_typed fresh_ptr_fresh_typed fresh_not_in_range_f_typed only_fresh_del_typed flookup_com_neq_typed mb_rel_def_typed mb_rel_cons_typed mb_rel_del_typed state_ref_rel_update_typed bvl_to_bvi_refs_typed holes_unchanged_except_frange_update_typed holes_still_not_finalised_frange_update_typed state_ref_rel_alloc_typed state_rel_alloc_typed state_ref_rel_lookup_typed fmap_inj_flookup_eq_typed v_to_list_v_rel_typed list_to_v_v_rel_typed do_eq_v_rel_typed do_word_app_v_rel_typed do_word_app_v_rel_refl_typed no_mutblock_typed v_to_bytes_v_rel_typed v_to_words_v_rel_typed do_build_v_rel_typed do_build_const_v_rel_typed do_app_op_rel_typed do_app_op_finalise_rel_typed dest_thunk_not_thunk_rel_typed do_app_op_err_rel_typed bvi_to_bvl_refs_typed finalise_cons_refs_SUBSET_typed do_app_refs_SUBSET_typed evaluate_refs_SUBSET_typed list_rel_reverse_typed evaluate_fill_hole_typed evaluate_fill_hole_val_typed evaluate_vars_source_typed evaluate_vars_target_typed evaluate_vars_expand_env_typed evaluate_var_list_typed evaluate_var_list_binders_typed evaluate_binders_typed evaluate_shift_vars_typed evaluate_shift_vars_sing_typed evaluate_shift_cb_typed evaluate_shift_cb_sing_typed evaluate_pure_exp_lemma_replay_typed evaluate_pure_exps_typed evaluate_bvi_to_cb_aux_inl_lemma_replay_typed evaluate_bvi_to_cb_aux_inl_typed evaluate_bvi_to_cb_aux_inr_lemma_replay_typed evaluate_bvi_to_cb_aux_inr_typed evaluate_bvi_to_cb_typed WF_I_I_replay_typed evaluate_rewrite_tmc_typed hypothesis_def_typed alloc_hole_has_val_def_typed wf_vars_list_rel_typed wf_vars_env_rel_typed wf_vars_env_rel_opt_typed state_ref_rel_sub_typed holes_unchanged_except_finalised_typed holes_still_not_finalised_sub_typed holes_still_not_finalised_non_dom_typed evaluate_finalise_cons_typed mb_rel_refs_old_subset_typed cons_append_typed rw_block_args_typed shift_cb_suc_typed evaluate_cb_typed evaluate_pres_opt_code_typed bvi_to_cb_aux_no_mutcons_lemma_replay_typed bvi_to_cb_no_mutcons_typed bvi_to_cb_aux_no_mutcons_typed find_code_rel_typed dest_thunk_ret_rel_def_typed dest_thunk_rel_typed evaluate_compile_each_typed state_rel_const_typed state_rel_code_rel_typed hole_has_val_submap_typed holes_unchanged_except_trans_typed holes_still_not_finalised_trans_typed hole_not_finalised_def_typed holes_still_not_finalised_def_typed holes_still_not_finalised_refl_typed holes_still_not_finalised_ins_typed holes_still_not_finalised_del_typed only_fresh_def_typed state_rel_with_clock_typed state_rel_dec_typed v_rel_submap_typed list_rel_submap_typed env_rel_submap_typed ref_rel_submap_typed env_rel_relax_opt_typed env_rel_cons_typed env_rel_append_typed env_rel_el_v_rel_typed env_rel_el_typed list_rel_env_rel_typed env_rel_length_opt_typed env_rel_length_non_opt_typed env_rel_length_typed env_rel_extras_opt_typed env_rel_strip_extras_typed namespace_rel_def_typed input_condition_def_typed no_mutcons_def_typed no_mutcons_op_def_typed code_rel_def_typed code_rel_cases_typed code_rel_domain_typed code_rel_union_typed compile_each_code_rel_typed compile_each_ALL_DISTINCT_typed compile_each_LENGTH_typed compile_each_MEM_typed compile_each_namespace_rel_typed compile_each_next_mono_typed compile_prog_ALL_DISTINCT_typed compile_prog_MEM_typed compile_prog_next_mono_typed namespace_rel_union_typed optimised_code_def_typed list_rel_front_typed list_rel_last_typed wrapper_strip_if_else_typed wrapper_strip_if_then_typed wrapper_strip_let_typed wrapper_strip_tick_typed rewrite_wrapper_NONE_irrel_typed compile_exp_next_addr_typed compile_exp_SOME_irrel_typed compile_each_keeps_names_typed compile_prog_keeps_names_typed list_rel_v_rel_number_replay_typed list_rel_v_rel_word_replay_typed get_code_labels_MAP_Var_replay_typed cb_to_bvi_worker_aux_code_labels_replay_typed cb_to_bvi_worker_code_labels_replay_typed cb_to_bvi_wrapper_code_labels_replay_typed bvi_to_cb_aux_code_labels_lemma_replay_typed bvi_to_cb_code_labels_replay_typed rewrite_wrapper_code_labels_replay_typed rewrite_worker_code_labels_replay_typed compile_exp_code_labels_replay_typed compile_each_good_code_labels_typed compile_prog_good_code_labels_typed compile_prog_semantics_typed compile_each_semantics_typed \
-  is_block_op_cons_def_typed \
+  is_block_op_cons_def_typed free_names_mult_F_typed free_names_refl_F_typed free_names_succ_F_typed \
   "$cake_dir/compiler/backend/proofs/bvi_tmcProofScript.sml" \
   "$cake_dir/compiler/backend/proofs"
 
 run_probe bvi_tailrec_source_probeScript.sml bvi_tailrec_source_probe.out \
-  v_ty_typed assoc_op_typed is_rec_def_typed from_op_def_typed to_op_def_typed apply_op_def_typed arg_ty_def_typed check_op_def_typed decide_ty_def_typed get_bin_args_def_typed is_arith_def_typed is_const_def_typed is_rel_def_typed opbinargs_def_typed op_eq_def_typed op_type_def_typed scan_expr_sing_def_typed term_ok_def_typed term_ok_any_def_typed term_ok_int_def_typed try_swap_def_typed has_rec_def_typed has_rec1_def_typed has_rec_sing_def_typed has_rec_eq_typed args_from_def_typed id_from_op_def_typed let_wrap_def_typed mk_aux_call_def_typed push_call_def_typed dummy_def_typed is_rec_PMATCH_typed is_const_PMATCH_typed from_op_PMATCH_typed is_arith_PMATCH_typed is_rel_PMATCH_typed decide_ty_PMATCH_typed index_of_PMATCH_typed get_bin_args_PMATCH_typed args_from_PMATCH_typed MEM_exp_size_imp_typed exp_size_get_bin_args_typed op_eq_to_op_typed from_op_thm_typed is_op_thms_typed op_eq_PMATCH_typed arg_ty_PMATCH_typed op_ty_def_typed op_ty_PMATCH_typed rewrite_PMATCH_typed rewrite_eq_typed check_exp_eq_typed scan_expr_not_nil_typed LENGTH_scan_expr_typed scan_expr_SING_typed scan_expr_HD_SING_typed check_exp_SOME_simp_typed \
+  v_ty_typed assoc_op_typed is_rec_def_typed from_op_def_typed to_op_def_typed apply_op_def_typed arg_ty_def_typed check_op_def_typed decide_ty_def_typed get_bin_args_def_typed is_arith_def_typed is_const_def_typed is_rel_def_typed opbinargs_def_typed op_eq_def_typed op_type_def_typed scan_expr_sing_def_typed term_ok_def_typed term_ok_any_def_typed term_ok_int_def_typed try_swap_def_typed has_rec_def_typed has_rec1_def_typed has_rec_sing_def_typed has_rec_eq_typed args_from_def_typed id_from_op_def_typed let_wrap_def_typed mk_aux_call_def_typed push_call_def_typed dummy_def_typed is_rec_PMATCH_typed is_const_PMATCH_typed from_op_PMATCH_typed is_arith_PMATCH_typed is_rel_PMATCH_typed decide_ty_PMATCH_typed index_of_PMATCH_typed get_bin_args_PMATCH_typed args_from_PMATCH_typed MEM_exp_size_imp_typed exp_size_get_bin_args_typed op_eq_to_op_typed from_op_thm_typed is_op_thms_typed op_eq_PMATCH_typed arg_ty_PMATCH_typed op_ty_def_typed op_ty_PMATCH_typed rewrite_PMATCH_typed rewrite_eq_typed check_exp_eq_typed scan_expr_not_nil_typed LENGTH_scan_expr_typed scan_expr_SING_typed scan_expr_HD_SING_typed check_exp_SOME_simp_typed has_rec_test1_typed has_rec_test2_typed \
   "$cake_dir/compiler/backend/bvi_tailrecScript.sml" \
   "$cake_dir/compiler/backend"
 
@@ -9954,7 +10157,7 @@ run_probe gen_gc_partial_source_probeScript.sml gen_gc_partial_source_probe.out 
   "$cake_dir/compiler/backend/gc"
 
 run_probe bvl_to_bvi_source_probeScript.sml bvl_to_bvi_source_probe.out \
-  destLet_def_typed destLet_pmatch_typed AllocGlobal_location_eq_typed CopyGlobals_location_eq_typed InitGlobals_location_eq_typed ListLength_location_eq_typed FromListByte_location_eq_typed ToListByte_location_eq_typed SumListLength_location_eq_typed ConcatByte_location_eq_typed compile_op_pmatch_typed compile_prog_eq_typed compile_int_def_typed global_count_sing_def_typed compile_op_def_typed ListLength_location_def_typed FromListByte_location_def_typed ToListByte_location_def_typed SumListLength_location_def_typed ConcatByte_location_def_typed AllocGlobal_code_def_typed CopyGlobals_code_def_typed InitGlobals_max_def_typed InitGlobals_code_def_typed ListLength_code_def_typed FromListByte_code_def_typed ToListByte_code_def_typed SumListLength_code_def_typed ConcatByte_code_def_typed stubs_def_typed get_names_def_typed compile_def_typed \
+  destLet_def_typed destLet_pmatch_typed AllocGlobal_location_eq_typed CopyGlobals_location_eq_typed InitGlobals_location_eq_typed ListLength_location_eq_typed FromListByte_location_eq_typed ToListByte_location_eq_typed SumListLength_location_eq_typed ConcatByte_location_eq_typed compile_op_pmatch_typed compile_prog_eq_typed compile_int_def_typed global_count_sing_def_typed compile_op_def_typed ListLength_location_def_typed FromListByte_location_def_typed ToListByte_location_def_typed SumListLength_location_def_typed ConcatByte_location_def_typed AllocGlobal_code_def_typed CopyGlobals_code_def_typed InitGlobals_max_def_typed InitGlobals_code_def_typed ListLength_code_def_typed FromListByte_code_def_typed ToListByte_code_def_typed SumListLength_code_def_typed ConcatByte_code_def_typed stubs_def_typed get_names_def_typed compile_def_typed bvl_to_bvi_compile_inc_all_typed \
   "$cake_dir/compiler/backend/bvl_to_bviScript.sml" \
   "$cake_dir/compiler/backend"
 
@@ -10060,7 +10263,7 @@ run_probe infer_props_tids_probeScript.sml infer_props_tids_probe.out \
   check_t_deBruijn_inc2_typed check_t_deBruijn_inc_typed \
   inf_set_tids_infer_deBruijn_subst_SUBSET_typed inf_set_tids_infer_type_subst_SUBSET_typed \
   inf_set_tids_subst_def_typed inf_set_tids_subst_FEMPTY_typed \
-  check_s_def_typed check_s_more2_typed check_s_more3_typed check_s_more5_typed \
+  check_s_def_typed check_s_more2_typed check_s_more3_typed check_s_more5_typed t_vwalk_check_typed \
   "$cake_dir/compiler/inference/inferPropsScript.sml" \
   "$cake_dir/compiler/inference"
 
@@ -10106,7 +10309,11 @@ run_probe type_sys_props_typed_probeScript.sml type_sys_props_typed_probe.out \
   type_pes_cons_typed type_p_bvl_typed type_p_tenvV_indep_typed \
   type_specs_tenv_ok_typed type_sound_inv_closed_typed ctMap_ok_merge_imp_typed \
   ctMap_ok_type_defs_typed union_decls_assoc_typed union_decls_sym_typed \
-  union_decls_mods_typed union_decls_empty_typed \
+  union_decls_mods_typed deBuijn_inc_lem1_typed check_freevars_lem_typed \
+  type_subst_deBruijn_inc_single_typed type_subst_deBruijn_subst_single_typed \
+  o_f_FRANGE2_typed all_distinct_map_fst_lemma_typed \
+  type_e_subst_lem5_typed \
+  union_decls_empty_typed \
   "$cake_dir/semantics/proofs/typeSysPropsScript.sml" \
   "$cake_dir/semantics/proofs"
 
@@ -10115,6 +10322,7 @@ run_probe unify_encoding_probeScript.sml unify_encoding_probe.out \
   RKC_def_typed substR_def_typed option_CASE_MAP_typed list_CASE_MAP_typed \
   option_map_itcase_typed option_map_COND_typed sptree_map_COND_typed SOME_COND_typed \
   OPTION_MAP_BIND_typed OPTION_BIND_MAP_typed term_CASE_encode_typed \
+  t_vwalk_ind_typed encode_t_vs_ts_typed map_decode_encode_typed \
   "$cake_dir/compiler/inference/unifyScript.sml" \
   "$cake_dir/compiler/inference"
 
@@ -10124,7 +10332,7 @@ run_probe unify_exec_walk_probeScript.sml unify_exec_walk_probe.out \
   "$cake_dir/compiler/inference"
 
 run_probe env_rel_init_probeScript.sml env_rel_init_probe.out \
-  tenv_to_ienv_replay_typed lift_ienv_typed loc_err_info_axiom_typed failwith_typed guard_typed bind_guard_typed ignore_bind_guard_typed st_ex_bind_pair_typed st_ex_bind_triple_typed infer_read_typed infer_write_typed lookup_st_ex_typed option_case_rand_typed fun_eq_thm_state_replay_typed st_ex_bind_failure_typed op_to_string_typed supported_arith_typed supported_test_typed supported_conversion_typed t_num_of_typed word_tc_typed op_simple_constraints_typed op_simple_constraints_false_eval op_n_args_msg_typed op_n_args_msg_eval constrain_op_ref_eval constrain_op_arity_eval constrain_op_unsafe_eval find_dup_typed check_dups_typed check_dups_eq_find_dup_typed type_name_check_subst_typed infer_p_typed infer_type_subst_alt_typed generalise_typed generalise_list_length_typed generalise_list_eval infer_p_var_eval infer_p_float_eval infer_p_tuple_eval infer_p_failure_state_eval infer_ds_failure_state_eval type_name_check_sub_typed to_type_name_check_sub_typed bind_type_name_check_subst_typed ignore_bind_type_name_check_subst_typed type_name_check_sub_unbound_eval type_name_check_sub_missing_eval type_name_check_sub_success_eval check_ctor_types_typed check_ctors_typed check_type_definition_typed check_ctor_types_expand_typed check_ctors_expand_typed check_type_definition_expand_typed check_type_definition_dup_ctor_eval check_type_definition_dup_type_eval check_type_definition_unbound_eval type_name_check_unbound_eval type_name_check_tuple_eval type_name_check_unknown_ctor_eval type_name_check_duplicate_param_eval type_name_check_arity_eval id_to_string_typed infer_st_axiom_typed init_infer_state_typed init_state_typed fresh_uvar_typed n_fresh_uvar_typed n_fresh_id_typed get_next_uvar_typed add_constraint_typed add_constraints_typed add_constraints_mismatch_eval add_constraints_mismatch_loc_eval apply_subst_typed apply_subst_list_typed extend_dec_ienv_typed nsLookup_nsMap_typed nsLookupMod_nsMap_typed nsAll_nsMap_typed nsMap_I_typed nsMap_compose_typed nsMap_nsAppend_typed nsAll_nsLift_typed nsAll2_nsLift_typed ienv_ok_lift_typed ienv_ok_extend_dec_ienv_typed infer_type_subst_empty_check_typed check_freevars_more_typed check_t_infer_type_subst_dbs_typed infer_type_subst_check_t_less_replay_typed extend_dec_tenv_ok_typed tenv_abbrev_ok_lookup_typed check_freevars_add_typed check_freevars_subst_single_typed check_freevars_type_name_subst_typed type_p_freevars_typed tenv_val_exp_ok_bvl_funs_typed num_tvs_bind_var_list_typed tenv_val_exp_ok_bvl_typed deBruijn_subst_check_freevars_typed deBruijn_subst_check_freevars2_typed check_freevars_subst_inc_typed check_freevars_deBruijn_inc_replay_typed tveLookup_freevars_subst_typed type_e_freevars_typed check_ctor_tenv_ok_typed type_d_canon_tenv_ok_typed inf_set_tids_extend_dec_ienv_replay_typed type_p_pat_bindings_replay_typed t_vars_check_t_replay_typed t_walkstar_diff_replay_typed unconvert_type_subst_replay_typed env_rel_binding_lemma_replay_typed env_rel_binding_lemma2_replay_typed tenv_to_ienv_lift_replay_typed tenv_to_ienv_extend_replay_typed check_freevars_to_check_t_replay_typed convert_t_replay_typed ienv_to_tenv_replay_typed infer_deBruijn_inc_typed convert_inc_replay_typed inc_convert_t_replay_typed deBruijn_subst_convert_replay_typed convert_t_subst_replay_typed db_subst_infer_subst_swap3_replay_typed check_convert_freevars_replay_typed check_t_to_check_freevars_replay_typed check_t_empty_unconvert_convert_id_replay_typed convert_bi_remove_replay_typed check_freevars_empty_convert_unconvert_id_replay_typed unconvert_db_subst_replay_typed infer_type_subst_nil_replay_typed db_subst_inc_id_typed infer_deBruijn_subst_twice_typed check_t_more2_typed deBruijn_subst_nothing_typed tscheme_approx_replay_typed env_rel_sound_replay_typed env_rel_complete_replay_typed env_rel_replay_typed env_rel_binding_replay_typed tscheme_approx_refl_replay_typed tscheme_approx_trans_replay_typed tscheme_inst_to_approx_replay_typed env_rel_tenv_to_ienv_statement_typed env_rel_ienv_to_tenv_statement_typed env_rel_extend_statement_typed env_rel_empty_statement_typed lookup_var_empty_replay_typed env_rel_complete_bind_statement_typed set_ids_replay_typed set_ids_eq_replay_typed set_ids_same_replay_typed set_ids_eq_union_replay_typed set_ids_eq_union_eq_replay_typed env_rel_lift_statement_typed type_config_ok_replay_typed lookup_varE_empty_replay_typed init_config_tenv_to_ienv_replay_typed tenv_val_exp_ok_replay_typed add_tenvE_replay_typed type_ctor_replay_typed ctMap_ok_replay_typed ctMap_has_exns_replay_typed ctMap_has_lists_replay_typed ctMap_has_bools_replay_typed good_ctMap_replay_typed consistent_ctMap_replay_typed store_t_replay_typed type_v_rules_typed type_sv_def_typed type_s_def_typed type_all_env_def_typed type_sound_invariant_def_typed set_tids_subset_typed set_tids_subset_type_subst_typed set_tids_subset_type_name_subst_typed prim_tids_typed start_type_id_prim_tids_count_typed ts_tid_rename_typed ts_tid_rename_I_typed set_tids_ts_tid_rename_typed remap_tenv_typed remap_tenv_I_typed start_type_id_typed set_tids_tenv_replay_typed tenv_equiv_typed tenv_equiv_refl_typed tenv_equiv_sym_typed tenv_equiv_tenvLift_typed lookup_var_tenv_equiv_typed check_type_names_tenv_equiv_typed type_name_subst_tenv_equiv_typed type_p_tenv_equiv_typed type_p_ts_tid_rename_typed type_op_ts_tid_rename_typed type_e_ts_tid_rename_typed type_funs_ts_tid_rename_sing_renum_typed type_p_ts_tid_rename_sing_renum_replay_typed type_e_ts_tid_rename_sing_renum_replay_typed linv_def_typed good_remap_LINV_typed ts_tid_rename_LINV_typed inj_linv_opt_typed linvi_def_typed inj_LINVI_typed LINVI_RINV_typed good_remap_LINVI_typed ts_tid_rename_LINVI_typed remap_tenv_LINV_typed good_remap_BIJ_typed remap_tenv_LINVI_typed ts_tid_rename_compose_typed remap_tenv_compose_typed ts_tid_rename_eq_id_typed ts_tid_rename_eq_f_typed inj_ts_tid_rename_eq_typed remap_tenvE_typed remap_tenvE_bind_tvar_typed num_tvs_remap_tenvE_replay_typed remap_tenvE_bind_var_list_replay_typed deBruijn_inc_ts_tid_rename_replay_typed lookup_varE_remap_tenvE_replay_typed ts_tid_rename_deBruijn_subst_replay_typed type_e_tenv_equiv_typed type_pe_determ_tenv_equiv_typed type_pe_determ_canon_typed type_pe_determ_canon_tenv_equiv_typed type_pe_determ_remap_typed type_d_type_d_canon_typed DISJOINT_CARD_UNION_typed build_ctor_tenv_type_identities_typed nsAll_alist_to_ns_typed check_ctor_tenv_change_tenvT_typed type_funs_MAP_FST_typed type_es_length_typed type_d_canon_rules_typed good_remap_typed sing_renum_typed sing_renum_NOT_tscheme_inst_replay_typed type_pe_bindings_tids_replay_typed type_funs_bindings_tids_typed type_pe_bindings_tids_0_typed sing_renum_NOTIN_ID_typed sing_renum_IN_NOT_ID_typed sing_renum_NOTIN_tenv_ID_typed extend_bij_typed extend_bij_id_typed extend_bij_compose_typed BIJ_extend_bij_typed good_remap_extend_bij_replay_typed check_freevars_ts_tid_rename_replay_typed ts_tid_rename_type_subst_replay_typed check_type_names_ts_tid_rename_replay_typed ts_tid_rename_type_name_subst_replay_typed set_tids_tenv_remap_typed set_tids_tenv_remap_replay_typed remap_tenv_extend_dec_tenv_replay_typed set_tids_tenv_extend_dec_tenv_replay_typed set_tids_subset_mono_replay_typed set_tids_tenv_mono_replay_typed \
+  tenv_to_ienv_replay_typed lift_ienv_typed loc_err_info_axiom_typed failwith_typed guard_typed bind_guard_typed ignore_bind_guard_typed st_ex_bind_pair_typed st_ex_bind_triple_typed infer_read_typed infer_write_typed lookup_st_ex_typed option_case_rand_typed fun_eq_thm_state_replay_typed st_ex_bind_failure_typed op_to_string_typed supported_arith_typed supported_test_typed supported_conversion_typed t_num_of_typed word_tc_typed op_simple_constraints_typed op_simple_constraints_false_eval op_n_args_msg_typed op_n_args_msg_eval constrain_op_ref_eval constrain_op_arity_eval constrain_op_unsafe_eval find_dup_typed check_dups_typed check_dups_eq_find_dup_typed type_name_check_subst_typed infer_p_typed infer_type_subst_alt_typed generalise_typed generalise_list_length_typed generalise_list_eval infer_p_var_eval infer_p_float_eval infer_p_tuple_eval infer_p_failure_state_eval infer_ds_failure_state_eval type_name_check_sub_typed to_type_name_check_sub_typed bind_type_name_check_subst_typed ignore_bind_type_name_check_subst_typed type_name_check_sub_unbound_eval type_name_check_sub_missing_eval type_name_check_sub_success_eval check_ctor_types_typed check_ctors_typed check_type_definition_typed check_ctor_types_expand_typed check_ctors_expand_typed check_type_definition_expand_typed check_type_definition_dup_ctor_eval check_type_definition_dup_type_eval check_type_definition_unbound_eval type_name_check_unbound_eval type_name_check_tuple_eval type_name_check_unknown_ctor_eval type_name_check_duplicate_param_eval type_name_check_arity_eval id_to_string_typed infer_st_axiom_typed init_infer_state_typed init_state_typed fresh_uvar_typed n_fresh_uvar_typed n_fresh_id_typed get_next_uvar_typed add_constraint_typed add_constraints_typed add_constraints_mismatch_eval add_constraints_mismatch_loc_eval apply_subst_typed apply_subst_list_typed extend_dec_ienv_typed nsLookup_nsMap_typed nsLookupMod_nsMap_typed nsAll_nsMap_typed nsMap_I_typed nsMap_compose_typed nsMap_nsAppend_typed nsAll_nsLift_typed nsAll2_nsLift_typed ienv_ok_lift_typed ienv_ok_extend_dec_ienv_typed infer_type_subst_empty_check_typed check_freevars_more_typed check_t_infer_type_subst_dbs_typed infer_type_subst_check_t_less_replay_typed extend_dec_tenv_ok_typed tenv_abbrev_ok_lookup_typed check_freevars_add_typed check_freevars_subst_single_typed check_freevars_type_name_subst_typed type_p_freevars_typed tenv_val_exp_ok_bvl_funs_typed num_tvs_bind_var_list_typed tenv_val_exp_ok_bvl_typed deBruijn_subst_check_freevars_typed deBruijn_subst_check_freevars2_typed check_freevars_subst_inc_typed check_freevars_deBruijn_inc_replay_typed tveLookup_freevars_subst_typed type_e_freevars_typed check_ctor_tenv_ok_typed type_d_canon_tenv_ok_typed inf_set_tids_extend_dec_ienv_replay_typed type_p_pat_bindings_replay_typed t_vars_check_t_replay_typed t_walkstar_diff_replay_typed unconvert_type_subst_replay_typed env_rel_binding_lemma_replay_typed env_rel_binding_lemma2_replay_typed tenv_to_ienv_lift_replay_typed tenv_to_ienv_extend_replay_typed check_freevars_to_check_t_replay_typed convert_t_replay_typed ienv_to_tenv_replay_typed ienv_to_tenv_extend_replay_typed ienv_to_tenv_lift_replay_typed convert_env_replay_typed ienv_to_tenv_init_config_replay_typed ienv_ok_init_config_replay_typed infer_deBruijn_inc_typed convert_inc_replay_typed inc_convert_t_replay_typed deBruijn_subst_convert_replay_typed convert_t_subst_replay_typed db_subst_infer_subst_swap3_replay_typed check_convert_freevars_replay_typed check_t_to_check_freevars_replay_typed check_t_empty_unconvert_convert_id_replay_typed convert_bi_remove_replay_typed check_freevars_empty_convert_unconvert_id_replay_typed unconvert_db_subst_replay_typed infer_type_subst_nil_replay_typed db_subst_inc_id_typed infer_deBruijn_subst_twice_typed check_t_more2_typed deBruijn_subst_nothing_typed tscheme_approx_replay_typed env_rel_sound_replay_typed env_rel_complete_replay_typed env_rel_replay_typed env_rel_binding_replay_typed tscheme_approx_refl_replay_typed tscheme_approx_trans_replay_typed tscheme_inst_to_approx_replay_typed env_rel_tenv_to_ienv_statement_typed env_rel_ienv_to_tenv_statement_typed env_rel_extend_statement_typed env_rel_empty_statement_typed env_rel_init_config_typed inf_set_tids_ienv_init_config_typed ienv_to_tenv_init_config_typed ienv_ok_init_config_typed lookup_var_empty_replay_typed env_rel_complete_bind_statement_typed set_ids_replay_typed set_ids_eq_replay_typed set_ids_same_replay_typed set_ids_eq_union_replay_typed set_ids_eq_union_eq_replay_typed env_rel_lift_statement_typed type_config_ok_replay_typed lookup_varE_empty_replay_typed init_config_tenv_to_ienv_replay_typed tenv_val_exp_ok_replay_typed add_tenvE_replay_typed type_ctor_replay_typed ctMap_ok_replay_typed ctMap_has_exns_replay_typed ctMap_has_lists_replay_typed ctMap_has_bools_replay_typed good_ctMap_replay_typed consistent_ctMap_replay_typed store_t_replay_typed type_v_rules_typed type_sv_def_typed type_s_def_typed type_all_env_def_typed type_sound_invariant_def_typed set_tids_subset_typed set_tids_subset_type_subst_typed set_tids_subset_type_name_subst_typed prim_tids_typed start_type_id_prim_tids_count_typed ts_tid_rename_typed ts_tid_rename_I_typed set_tids_ts_tid_rename_typed remap_tenv_typed remap_tenv_I_typed start_type_id_typed set_tids_tenv_replay_typed tenv_equiv_typed tenv_equiv_refl_typed tenv_equiv_sym_typed tenv_equiv_tenvLift_typed lookup_var_tenv_equiv_typed check_type_names_tenv_equiv_typed type_name_subst_tenv_equiv_typed type_p_tenv_equiv_typed type_p_ts_tid_rename_typed type_op_ts_tid_rename_typed type_e_ts_tid_rename_typed type_funs_ts_tid_rename_sing_renum_typed type_p_ts_tid_rename_sing_renum_replay_typed type_e_ts_tid_rename_sing_renum_replay_typed linv_def_typed good_remap_LINV_typed ts_tid_rename_LINV_typed inj_linv_opt_typed linvi_def_typed inj_LINVI_typed LINVI_RINV_typed good_remap_LINVI_typed ts_tid_rename_LINVI_typed remap_tenv_LINV_typed good_remap_BIJ_typed remap_tenv_LINVI_typed ts_tid_rename_compose_typed remap_tenv_compose_typed ts_tid_rename_eq_id_typed ts_tid_rename_eq_f_typed inj_ts_tid_rename_eq_typed remap_tenvE_typed remap_tenvE_bind_tvar_typed num_tvs_remap_tenvE_replay_typed remap_tenvE_bind_var_list_replay_typed deBruijn_inc_ts_tid_rename_replay_typed lookup_varE_remap_tenvE_replay_typed ts_tid_rename_deBruijn_subst_replay_typed type_e_tenv_equiv_typed type_pe_determ_tenv_equiv_typed type_pe_determ_canon_typed type_pe_determ_canon_tenv_equiv_typed type_pe_determ_remap_typed type_d_type_d_canon_typed DISJOINT_CARD_UNION_typed build_ctor_tenv_type_identities_typed nsAll_alist_to_ns_typed check_ctor_tenv_change_tenvT_typed type_funs_MAP_FST_typed type_es_length_typed type_d_canon_rules_typed good_remap_typed sing_renum_typed sing_renum_NOT_tscheme_inst_replay_typed type_pe_bindings_tids_replay_typed type_funs_bindings_tids_typed type_pe_bindings_tids_0_typed sing_renum_NOTIN_ID_typed sing_renum_IN_NOT_ID_typed sing_renum_NOTIN_tenv_ID_typed extend_bij_typed extend_bij_id_typed extend_bij_compose_typed BIJ_extend_bij_typed good_remap_extend_bij_replay_typed check_freevars_ts_tid_rename_replay_typed ts_tid_rename_type_subst_replay_typed check_type_names_ts_tid_rename_replay_typed ts_tid_rename_type_name_subst_replay_typed set_tids_tenv_remap_typed set_tids_tenv_remap_replay_typed remap_tenv_extend_dec_tenv_replay_typed set_tids_tenv_extend_dec_tenv_replay_typed set_tids_subset_mono_replay_typed set_tids_tenv_mono_replay_typed \
   "$cake_dir/compiler/inference/proofs/envRelScript.sml" \
   "$cake_dir/compiler/inference"
 
@@ -10151,11 +10359,12 @@ run_probe bvl_handle_compile_correct_probeScript.sml bvl_handle_compile_correct_
 run_probe bvi_let_helpers_probeScript.sml bvi_let_helpers_probe.out \
   extract_def_typed extract_list_def_typed delete_var_def_typed \
   compile_def_typed compile_exp_def_typed compile_sing_typed compile_exp_eq_typed \
+  compile_length_typed compile_HD_SING_typed \
   "$cake_dir/compiler/backend/bvi_letScript.sml" \
   "$cake_dir/compiler/backend"
 
 run_probe data_space_compile_probeScript.sml data_space_compile_probe.out \
-  pMakeSpace_def_typed space_def_typed compile_def_typed \
+  pMakeSpace_def_typed space_def_typed compile_def_typed space_pmatch_typed \
   "$cake_dir/compiler/backend/data_spaceScript.sml" \
   "$cake_dir/compiler/backend"
 
@@ -10192,12 +10401,12 @@ run_probe bvl_jump_probeScript.sml bvl_jump_probe.out \
   "$cake_dir/compiler/backend/proofs"
 
 run_probe bvi_inline_probeScript.sml bvi_inline_probe.out \
-  bvi_mk_tick_def_typed canonical_wrapper_def_typed \
+  bvi_mk_tick_def_typed canonical_wrapper_def_typed bvi_mk_tick_eq_typed \
   "$cake_dir/compiler/backend/bvi_inlineScript.sml" \
   "$cake_dir/compiler/backend"
 
 run_probe bvi_inline_labels_probeScript.sml bvi_inline_labels_probe.out \
-  remove_ticks_exp_def_typed remove_ticks_get_code_labels_typed remove_ticks_prog_code_labels_typed MAP_FST_remove_ticks_prog_typed inline_all_def_typed compile_inc_def_typed compile_inc_code_labels_typed inline_all_MAP_FST_typed compile_inc_MAP_FST_typed inline_exp_def_typed cache_code_labels_def_typed lookup_cache_code_labels_typed cache_code_labels_insert_typed bvi_mk_tick_get_code_labels_typed inline_exp_code_labels_typed compile_prog_def_typed inline_all_code_labels_typed compile_prog_code_labels_typed compile_prog_semantics_typed semantics_not_Fail_cond_replay_typed semantics_no_type_error_replay_typed semantics_terminate_unique_replay_typed semantics_error_cases_replay_typed evaluate_compile_prog_statement_typed evaluate_remove_ticks_compile_statement_typed clean_prog_def_typed remove_ticks_cc_def_typed remove_ticks_co_def_typed evaluate_inline_compile_statement_typed inline_initial_state_rel_statement_typed evaluate_add_clock_io_events_mono_replay_typed in_cc_def_typed in_co_def_typed in_cc_eq_state_cc_replay_typed in_co_eq_state_co_replay_typed state_cc_compile_inc_eq_typed state_co_compile_inc_eq_typed state_cc_compile_inc_eq_replay_typed state_co_compile_inc_eq_replay_typed evaluate_remove_ticks_typed evaluate_remove_ticks_mutual_statement_typed remove_state_rel_do_app_statement_typed remove_state_rel_do_install_statement_typed clean_prog_CONS_replay_typed clean_prog_simps_replay_typed clock_sub_lt_replay_typed evaluate_add_extra_clock_replay_typed remove_state_rel_find_code_eq_replay_typed remove_state_rel_def_typed remove_ticks_exps_NIL_typed evaluate_inline_typed evaluate_inlined_call_replay_typed exp_rel_inv_replay_typed in_do_app_lemma_statement_typed in_state_rel_do_install_statement_typed do_install_Rerr_type_replay_typed inline_all_lookup_union_statement_typed inline_all_head_names_replay_typed do_app_state_swap_Rerr_statement_typed do_app_state_swap_Rval_statement_typed do_app_state_swap_statement_typed inline_all_ALOOKUP_typed in_state_rel_find_code_replay_typed in_state_rel_def_typed evaluate_expand_env_typed evaluate_bvi_mk_tick_typed inline_exp_rel_typed inline_call_none_exp_rel_typed exp_rel_refl_typed exp_rel_evaluate_mono_replay_typed exp_rel_mono_typed exp_rel_mono_list_typed exp_rel_rules_typed exp_rel_cases_typed exp_rel_ind_typed inline_all_cache_subspt_typed subspt_insert_union_fresh_typed compile_inc_ALL_DISTINCT_typed inline_exps_MAP_typed inline_exps_REVERSE_typed inline_exps_MAP_Var_typed inline_exps_GENLIST_Var_typed inline_exps_LENGTH_typed remove_ticks_exps_LENGTH_typed inline_exps_CONS_typed canonical_wrapper_thm_typed canonical_four_result_wrapper_typed malformed_wrappers_rejected_typed canonical_zero_wrapper_eval canonical_nonvar_wrapper_eval wrapper_ok_def_typed wrapper_ok_inline_exp_typed incremental_wrapper_example_typed \
+  remove_ticks_exp_def_typed remove_ticks_get_code_labels_typed remove_ticks_prog_code_labels_typed MAP_FST_remove_ticks_prog_typed inline_all_def_typed compile_inc_def_typed compile_inc_code_labels_typed inline_all_MAP_FST_typed compile_inc_MAP_FST_typed inline_exp_def_typed cache_code_labels_def_typed lookup_cache_code_labels_typed cache_code_labels_insert_typed bvi_mk_tick_get_code_labels_typed inline_exp_code_labels_typed compile_prog_def_typed inline_all_code_labels_typed compile_prog_code_labels_typed compile_prog_semantics_typed semantics_not_Fail_cond_replay_typed semantics_no_type_error_replay_typed semantics_terminate_unique_replay_typed semantics_error_cases_replay_typed evaluate_compile_prog_statement_typed evaluate_remove_ticks_compile_statement_typed clean_prog_def_typed remove_ticks_cc_def_typed remove_ticks_co_def_typed evaluate_inline_compile_statement_typed inline_initial_state_rel_statement_typed evaluate_add_clock_io_events_mono_replay_typed in_cc_def_typed in_co_def_typed in_cc_eq_state_cc_replay_typed in_co_eq_state_co_replay_typed state_cc_compile_inc_eq_typed state_co_compile_inc_eq_typed state_cc_compile_inc_eq_replay_typed state_co_compile_inc_eq_replay_typed evaluate_remove_ticks_typed evaluate_remove_ticks_mutual_statement_typed remove_state_rel_do_app_statement_typed remove_state_rel_do_install_statement_typed clean_prog_CONS_replay_typed clean_prog_simps_replay_typed clock_sub_lt_replay_typed evaluate_add_extra_clock_replay_typed remove_state_rel_find_code_eq_replay_typed remove_state_rel_def_typed remove_ticks_exps_NIL_typed evaluate_inline_typed evaluate_inlined_call_replay_typed exp_rel_inv_replay_typed in_do_app_lemma_statement_typed in_state_rel_do_install_statement_typed do_install_Rerr_type_replay_typed inline_all_lookup_union_statement_typed inline_all_head_names_replay_typed do_app_state_swap_Rerr_statement_typed do_app_state_swap_Rval_statement_typed do_app_state_swap_statement_typed inline_all_ALOOKUP_typed in_state_rel_find_code_replay_typed in_state_rel_def_typed evaluate_expand_env_typed evaluate_bvi_mk_tick_typed inline_exp_rel_typed inline_call_none_exp_rel_typed exp_rel_refl_typed exp_rel_evaluate_mono_replay_typed exp_rel_mono_typed exp_rel_mono_list_typed exp_rel_rules_typed exp_rel_cases_typed exp_rel_ind_typed inline_all_cache_subspt_typed subspt_insert_union_fresh_typed compile_inc_ALL_DISTINCT_typed inline_exps_MAP_typed inline_exps_REVERSE_typed inline_exps_MAP_Var_typed inline_exps_GENLIST_Var_typed inline_exps_LENGTH_typed remove_ticks_exps_LENGTH_typed inline_exps_CONS_typed canonical_wrapper_thm_typed canonical_four_result_wrapper_typed malformed_wrappers_rejected_typed canonical_zero_wrapper_eval canonical_nonvar_wrapper_eval wrapper_ok_def_typed wrapper_ok_inline_exp_typed incremental_wrapper_example_typed inline_boundary_examples_typed final_tick_cleanup_example_typed \
   "$cake_dir/compiler/backend/proofs/bvi_inlineProofScript.sml" \
   "$cake_dir/compiler/backend/proofs"
 
@@ -10465,6 +10674,7 @@ run_probe crep_inline_proof_typed_probeScript.sml crep_inline_proof_typed_probe.
   update_list_locals_not_vars_eval_eq_typed mem_var_prog_nested_seq_typed mem_var_prog_transform_branch_typed mem_var_prog_transform_eoc_typed wrapped_transform_if_typed exps_of_nested_decs_typed exps_of_nested_seq_assign_typed exps_of_arg_load_typed \
   exps_of_unreach_elim_typed exps_of_transform_eoc_typed exps_of_transform_branch_typed exps_of_inst_inline_typed every_inst_crep_inline_typed \
   fdom_eq_flookup_thm_typed fdom_subset_flookup_thm_typed fdoms_eq_opt_mmap_flookup_some_typed opt_mmap_some_then_subset_fdom_typed res_var_submap_res_var_typed submap_flookup_alist_to_fmap_typed \
+  evaluate_replicate_const_typed evaluate_is_total_typed \
   compile_inl_prog_def_typed \
   "$cake_dir/pancake/proofs/crep_inlineProofScript.sml" \
   "$cake_dir/pancake/proofs"
@@ -10709,6 +10919,9 @@ run_probe evaluate_props_typed_probeScript.sml evaluate_props_typed_probe.out \
   dest_IO_event_def_typed evaluate_decs_nil_typed pair_CASE_eq_forall_typed result_rel_list_result_typed can_pmatch_all_EVERY_typed same_type_trans_typed combine_dec_result_eq_Rerr_typed same_type_sym_typed \
   evaluate_match_list_result_typed is_clock_io_mono_set_clock_typed evaluate_set_clock_typed evaluate_decs_set_clock_typed is_clock_io_mono_minimal_typed evaluate_minimal_clock_typed evaluate_match_minimal_clock_typed \
   evaluate_cons_typed evaluate_append_typed call_FFI_return_unchanged_typed evaluate_set_init_clock_typed \
+  evaluate_Apps_Rerr_typed evaluate_Apps_f_err_typed \
+  evaluate_Apps_Funs_typed evaluate_Apps_Funs_timeout_typed evaluate_Apps_typed \
+  add_lemma_source_statement_typed with_clock_ffi_source_statement_typed \
   "$cake_dir/semantics/proofs/evaluatePropsScript.sml" \
   "$cake_dir/semantics/proofs"
 
@@ -10769,7 +10982,7 @@ run_probe word_alloc_typed_probeScript.sml word_alloc_typed_probe.out \
   get_writes_def_typed get_reads_exp_def_typed remove_dead_def_typed remove_dead_prog_def_typed ssa_cc_trans_def_typed fake_move_def_typed fake_moves_def_typed fix_inconsistencies_def_typed \
   option_lookup_def_typed priority_def_typed force_rename_def_typed list_next_var_rename_move_def_typed loop_setup_def_typed mk_prio_def_typed ssa_reconcile_def_typed merge_moves_def_typed \
   even_list_def_typed list_next_var_rename_def_typed next_var_rename_def_typed setup_ssa_def_typed ssa_cc_trans_exp_def_typed ssa_cc_trans_inst_def_typed select_reg_alloc_def_typed merge_stack_only_def_typed \
-  remove_temp_stack_def_typed total_colour_def_typed total_colour_alt_typed word_alloc_def_typed \
+  remove_temp_stack_def_typed total_colour_def_typed total_colour_alt_typed word_alloc_def_typed get_writes_pmatch_typed get_prefs_pmatch_typed get_forced_pmatch_typed \
   "$cake_dir/compiler/backend/word_allocScript.sml" \
   "$cake_dir/compiler/backend"
 
@@ -10848,7 +11061,7 @@ run_probe word_gc_functions_typed_probeScript.sml word_gc_functions_typed_probe.
 run_probe misc_typed_probeScript.sml misc_typed_probe.out \
   subspt_domain_SUBSET_typed DISJOINT_IMAGE_SUC_typed IMAGE_SUC_SUBSET_UNION_typed toAList_domain_typed make_even_def_typed EVEN_make_even_typed opt_bind_def_typed enumerate_def_typed \
   lookup_vars_def_typed anub_def_typed anub_all_distinct_keys_typed app_list_typed append_def_typed append_thm_typed append_aux_def_typed append_aux_thm_typed \
-  asm_write_bytearray_def_typed bytes_in_mem_def_typed bytes_in_mem_IMP_typed bytes_in_memory_def_typed bytes_in_memory_APPEND_typed bytes_in_memory_change_mem_typed bytes_in_memory_in_domain_typed find_index_def_typed \
+  asm_write_bytearray_def_typed bytes_in_mem_def_typed bytes_in_mem_IMP_typed bytes_in_memory_def_typed bytes_in_memory_APPEND_typed bytes_in_memory_change_mem_typed bytes_in_memory_in_domain_typed bytes_in_memory_EL_typed find_index_def_typed \
   find_index_APPEND_typed find_index_LESS_LENGTH_typed find_index_ALL_DISTINCT_EL_eq_typed find_index_MEM_typed find_index_shift_typed find_index_shift_0_typed find_index_is_MEM_typed FLAT_REPLICATE_NIL_typed \
   FOLDR_MAX_0_MAX_LIST_typed get_byte_set_byte_diff_typed good_dimindex_get_byte_set_byte_typed good_dimindex_def_typed LLOOKUP_def_typed LLOOKUP_DROP_typed LLOOKUP_LUPDATE_typed LLOOKUP_TAKE_IMP_typed \
   list_subset_def_typed lookup_any_def_typed max3_def_typed the_def_typed IMP_OPT_MMAP_EQ_typed OPT_MMAP_CONG_typed PERM_PART_typed PERM_PARTITION_typed \
@@ -10857,7 +11070,8 @@ run_probe misc_typed_probeScript.sml misc_typed_probe.out \
   DIV_LESS_DIV_typed WORD_LS_IMP_typed SmartAppend_def_typed \
   FST_pair_typed SND_pair_typed FST_triple_typed SND_triple_typed LESS_1_typed \
   MEM_REPLICATE_EQ_typed LENGTH_TAKE_EQ_MIN_typed w2n_lt_256_typed IMP_IMP_typed \
-  SUBSET_IMP_typed DROP_NIL_typed times_add_o_typed \
+  SUBSET_IMP_typed DROP_NIL_typed times_add_o_typed DIV_EQ_DIV_IMP_typed \
+  EVERY_NOT_IMP_typed LIST_ELEM_COUNT_CONS_typed \
   FST_5tup_typed SND_FST_pair_typed plus_compose_typed option_case_NONE_F_typed \
   MAP_FST_I_PAIR_MAP_typed FLAT_MAP_SING_typed FLAT_MAP_NIL_typed \
   ZIP_MAP_FST_SND_EQ_typed MAP_EQ_ID_typed SUM_REPLICATE_typed \
@@ -10887,10 +11101,17 @@ run_probe misc_typed_probeScript.sml misc_typed_probe.out \
   EXP2_EVEN_typed OPTION_CHOICE_EQUALS_OPTION_typed map_some_eq_append_typed the_nil_eq_cons_typed \
   find_index_INDEX_FIND_typed find_index_NOT_MEM_typed find_index_MAP_inj_typed \
   INDEX_FIND_CONS_EQ_SOME_typed THE_find_index_suff_typed find_index_APPEND2_typed \
-  SmartAppend_thm_typed SmartAppend_Nil_typed tlookup_id_typed \
-  every_shim_typed every_shim2_typed MEM_ZIP2_typed \
+  SmartAppend_thm_typed SmartAppend_Nil_typed tlookup_id_typed tlookup_bij_suff_typed tlookup_bij_iff_typed INJ_has_fmap_linv_typed has_fmap_linv_inj_typed fmap_linv_def_typed \
+  fmap_linv_FAPPLY_typed FUN_FMAP_FAPPLY_FEMPTY_FAPPLY_typed \
+  TotOrd_sum_typed TotOrd_num_cmp_typed num_cmp_thm_typed num_cmp_def_typed \
+  num_from_bin_list_def_typed l2n_lt_typed NOT_BIT_GT_TWOEXP_typed \
+  BIT_num_from_bin_list_leading_typed \
+  every_shim_typed every_shim2_typed MEM_ZIP2_typed NOT_w2w_bit_typed \
+  byte_index_LESS_IMP_typed EVEN_fromList2_lemma_typed byte_align_IN_IMP_IN_range_typed find_index_in_FILTER_ZIP_EQ_typed \
   insert_atI_CONS_typed insert_atI_app_typed LESS_EQ_LENGTH_typed LESS_LENGTH_typed \
-  LIST_REL_MEM_typed LUPDATE_commutes_typed \
+  LIST_REL_MEM_typed LIST_REL_MAP_FILTER_NEQ_typed alist_insert_ALL_DISTINCT_typed \
+  n2l_DIV_MOD_typed Lnext_def_typed Lnext_pos_def_typed \
+  word_ror_eq_any_word64_ror_typed LUPDATE_commutes_typed \
   revtakerev_typed any_el_ALT_typed SUM_MAP_BOUND_typed \
   anub_eq_nil_typed anub_notin_acc_typed find_index_APPEND1_typed MAP_REVERSE_STEP_typed \
   MAPi_ID_typed ALL_DISTINCT_APPEND_APPEND_IMP_typed FOLDR_CONS_triple_typed MAP_ZIP_SND_triple_typed \
@@ -10937,6 +11158,7 @@ run_probe misc_typed_probeScript.sml misc_typed_probe.out \
   NOT_MEM_FLOOKUP_ZIP_typed splitlines_nil_typed insert_atI_insert_atI_typed \
   v2w_sing_typed v2w_32_F_typed v2w_32_T_typed \
   FUPDATE_LIST_alist_to_fmap_typed ALL_DISTINCT_alist_to_fmap_REVERSE_typed \
+  DISTINCT_FUPDATE_LIST_UNION_typed \
   fevery_to_drestrict_typed FST_UNZIP_MAPi_typed SND_UNZIP_MAPi_typed \
   ALL_DISTINCT_MAP_FST_enumerate_typed ORD_eq_0_typed \
   CHR_w2n_n2w_ORD_typed n2w_ORD_CHR_w2n_typed TAKE_DROP_SUBLIST_typed \
@@ -10944,16 +11166,108 @@ run_probe misc_typed_probeScript.sml misc_typed_probe.out \
   LOG2_TIMES2_1_typed BIT_11_typed BIT_11_2_typed C_BIT_11_typed \
   INJ_FAPPLY_FUPDATE_typed BIJ_FLOOKUP_MAP_KEYS_typed \
   TOKENS_START_typed TOKENS_END_typed \
+  IN_all_words_typed \
+  read_bytearray_IMP_mem_SOME_typed read_bytearray_no_wrap_typed \
+  inter_union_empty_typed inter_insert_empty_typed \
+  MOD_MULT_MOD_typed DIV_MOD_MOD_DIV_typed PERM_ZIP_typed spt_eq_typed \
+  BAG_ALL_DISTINCT_FOLDR_BAG_UNION_typed \
+  ALL_DISTINCT_PERM_ALOOKUP_ZIP_typed \
+  FRONT_COUNT_IMP_source_statement_typed \
+  SUM_MAP_COUNT_LIST_typed \
+  SUBMAP_mono_FUPDATE_LIST_typed \
   "$cake_dir/misc/miscScript.sml" \
   "$cake_dir/misc"
 
+# Typed captures for finite_maps pair_cmp_def and misc TotOrd_pair_cmp.
+run_probe pair_cmp_typed_probeScript.sml pair_cmp_typed_probe.out \
+  pair_cmp_def_typed TotOrd_pair_cmp_typed \
+  "$cake_dir/misc/miscScript.sml" \
+  "$cake_dir/misc"
+
+# Typed source typing for misc$shape_eq_copy_shape (the copy_shape/eq_shape
+# domain theorem built on the [local] eq_shape_copy_shape and num_lemma).
+run_probe misc_copy_shape_typed_probeScript.sml misc_copy_shape_typed_probe.out \
+  shape_eq_copy_shape_typed domain_EMPTY_lookup_typed lookup_copy_shape_LN_typed \
+  eq_shape_copy_shape_typed num_lemma_typed \
+  "$cake_dir/misc/miscScript.sml" \
+  "$cake_dir/misc"
 run_probe mllist_typed_probeScript.sml mllist_typed_probe.out \
   sort2_tail_sort2_typed sort3_tail_sort3_typed mergetail_merge_typed merge_tail_acc_typed merge_tail_MEM_typed \
   mergesortN_tail_MEM_typed mergesort_tail_MEM_typed merge_tail_PERM_typed sort2_tail_PERM_typed sort3_tail_PERM_typed \
   mergesortN_tail_PERM_typed sort_set_typed FIND_thm_typed index_find_thm_typed list_compare_def_typed \
-  foldli_thm_typed MAPI_thm_typed collate_cpn_reln_thm_typed tabulate_GENLIST_typed \
+  foldli_thm_typed MAPI_thm_typed collate_cpn_reln_thm_typed tabulate_aux_GENLIST_typed tabulate_GENLIST_typed \
   "$cake_dir/basis/pure/mllistScript.sml" \
   "$cake_dir/basis/pure"
+
+run_probe mllist_local_typed_probeScript.sml mllist_local_typed_probe.out \
+  MAPI_thm_gen_typed partition_aux_thm_typed foldli_aux_thm_typed \
+  map_rev_lemma_typed filter_rev_lemma_typed flat_rev_lemma_typed \
+  "$cake_dir/basis/pure/mllistScript.sml" "$cake_dir/basis/pure"
+
+run_probe mlsexp_typed_probeScript.sml mlsexp_typed_probe.out \
+  sexp_typed token_typed read_string_aux_def_typed read_string_def_typed \
+  read_string_aux_length_typed read_string_length_typed read_symbol_def_typed read_symbol_length_typed \
+  lex_aux_def_typed lex_def_typed parse_aux_def_typed parse_def_typed \
+  fromString_def_typed parse_space_typed parse_IMP_LENGTH_LESS_typed lex_aux_length_typed \
+  lex_IMP_LENGTH_LESS_typed \
+  str_tree_typed pretty_typed newlines_def_typed v2pretty_def_typed \
+  get_size_def_typed get_next_size_def_typed annotate_def_typed remove_all_def_typed \
+  smart_remove_def_typed flatten_def_typed str_tree_to_strs_def_typed \
+  is_safe_char_def_typed str_every_def_typed make_str_safe_def_typed \
+  sexp2tree_def_typed sexp_to_app_list_def_typed sexp_to_string_def_typed \
+  sexp_to_pretty_string_def_typed to_tokens_def_typed \
+  flatten_acc_typed lex_aux_spaces_typed str_every_thm_typed read_symbol_thm_typed \
+  read_string_aux_thm_typed lex_aux_make_str_safe_typed \
+  parse_aux_to_tokens_thm_typed lex_aux_sexp_to_list_typed lex_aux_sexp2tree_typed \
+  parse_sexp_to_string_typed parse_sexp_to_pretty_string_typed \
+  fromString_sexp_to_string_typed fromString_sexp_to_pretty_string_typed \
+  "$cake_dir/basis/pure/mlsexpScript.sml" "$cake_dir/basis/pure"
+
+run_probe mlprettyprinter_typed_probeScript.sml mlprettyprinter_typed_probe.out \
+  pp_data_typed default_type_typed pp_token_def_typed pp_fun_def_typed \
+  pp_unprintable_def_typed pp_exn_def_typed app_intersperse_def_typed pp_contents_def_typed \
+  pp_no_parens_def_typed app_list_wrap_def_typed pp_paren_contents_def_typed pp_paren_tuple_def_typed \
+  pp_spaced_block_def_typed pp_app_block_def_typed pp_val_eq_def_typed pp_val_hidden_type_def_typed \
+  pp_failure_message_def_typed pp_list_def_typed pp_unit_def_typed escape_str_app_list_def_typed \
+  escape_str_app_list_thm_typed pp_string_def_typed pp_string_thm_typed pp_bool_def_typed \
+  pp_app_list_def_typed pp_pp_data_def_typed pp_char_def_typed pp_char_thm_typed \
+  pp_int_def_typed pp_word8_def_typed pp_word64_def_typed pp_array_def_typed \
+  pp_ref_def_typed pp_word8array_def_typed pp_vector_def_typed pp_default_type_def_typed \
+  fromRat_def_typed fromOption_def_typed findi_map_escape_typed \
+  "$cake_dir/basis/pure/mlprettyprinterScript.sml" "$cake_dir/basis/pure"
+
+run_probe mlvector_typed_probeScript.sml mlvector_typed_probe.out \
+  sub_def_typed length_def_typed tabulate_def_typed toList_aux_def_typed \
+  toList_def_typed toList_thm_typed length_toList_typed toList_11_typed \
+  EL_toList_typed toList_fromList_typed update_def_typed update_thm_typed \
+  concat_def_typed map_def_typed mapi_def_typed fromList_def_typed \
+  toList_aux_thm_typed \
+  foldli_aux_def_typed foldli_def_typed foldli_thm_typed \
+  foldl_aux_def_typed foldl_def_typed foldl_thm_typed \
+  foldri_aux_def_typed foldri_def_typed foldri_thm_typed \
+  foldr_aux_def_typed foldr_def_typed foldr_thm_typed \
+  findi_aux_def_typed findi_def_typed find_aux_def_typed find_def_typed \
+  find_thm_typed exists_aux_def_typed exists_def_typed exists_thm_typed \
+  all_aux_def_typed all_def_typed all_thm_typed collate_aux_def_typed \
+  collate_def_typed collate_thm_typed \
+  less_than_length_thm_typed foldli_aux_thm_typed foldl_aux_thm_typed \
+  foldri_aux_thm_typed foldr_aux_thm_typed find_aux_thm_typed \
+  exists_aux_thm_typed all_aux_thm_typed collate_aux_less_thm_typed \
+  collate_aux_equal_thm_typed collate_aux_greater_thm_typed \
+  "$cake_dir/basis/pure/mlvectorScript.sml" "$cake_dir/basis/pure"
+
+run_probe mlset_typed_probeScript.sml mlset_typed_probe.out \
+  mlset_typed empty_def_typed singleton_def_typed member_def_typed \
+  insert_def_typed delete_def_typed union_def_typed all_def_typed \
+  exists_def_typed translate_def_typed map_def_typed filter_def_typed \
+  fromList_def_typed null_def_typed size_def_typed toList_def_typed \
+  fold_def_typed \
+  "$cake_dir/basis/pure/mlsetScript.sml" "$cake_dir/basis/pure"
+
+run_probe mloption_typed_probeScript.sml mloption_typed_probe.out \
+  getOpt_def_typed filter_def_typed mapPartial_def_typed compose_def_typed \
+  composePartial_def_typed compare_def_typed \
+  "$cake_dir/basis/pure/mloptionScript.sml" "$cake_dir/basis/pure"
 
 run_probe gc_shared_typed_probeScript.sml gc_shared_typed_probe.out \
   heap_restrict_def_typed heap_drop_def_typed heap_take_def_typed heap_split_heap_length_typed heap_segment_IMP_typed gc_state_typed empty_state_def_typed heap_segment_def_typed \
@@ -10967,7 +11281,7 @@ run_probe gc_shared_typed_probeScript.sml gc_shared_typed_probe.out \
   roots_ok_def_typed heap_ok_def_typed \
   el_length_GT_0_typed heap_length_NIL_typed heap_length_GTE_typed \
   el_length_NOT_0_typed EVERY_isDataElement_IMP_LEMMA_typed LESS_IMP_heap_lookup_typed NOT_LESS_IMP_heap_lookup_typed isSome_heap_looukp_IMP_APPEND_typed heap_split_APPEND_if_typed \
-  heap_split_0_typed FINITE_heap_addresses_typed CARD_heap_addresses_typed \
+  heap_split_0_typed FINITE_heap_addresses_typed CARD_heap_addresses_typed heap_map_APPEND_typed FDOM_heap_map_typed \
   "$cake_dir/compiler/backend/gc/gc_sharedScript.sml" \
   "$cake_dir/compiler/backend/gc"
 
@@ -11060,7 +11374,8 @@ run_probe pan_props_local_typed_probeScript.sml pan_props_local_typed_probe.out 
   functions_FILTER_prime_typed is_wf_shape_v_nil_step1_typed dropWhile_eq_cons_IMP_typed not_mem_map_flat_typed \
   opt_mmap_eq_some_helper_typed FEVERY_res_var_FLOOKUP_typed opt_mmap_helper_thm_typed structs_simps_typed \
   evaluate_structs_invariant_typed list_rel_length_shape_of_flatten_better_typed is_wf_shape_nil_typed \
-  fdoms_eq_flookup_some_none_typed is_wf_shape_v_nil_typed \
+  fdoms_eq_flookup_some_none_typed read_write_bytearray_lemma_typed \
+  write_bytearray_update_byte_typed is_wf_shape_v_nil_typed \
   "$cake_dir/pancake/semantics/panPropsScript.sml" \
   "$cake_dir/pancake/semantics"
 
@@ -11114,6 +11429,7 @@ run_probe gen_gc_partial_typed_probeScript.sml gen_gc_partial_typed_probe.out \
   gc_move_data_ok_prime_typed gc_move_ref_list_heap_length_prime_typed \
   gc_move_inv_typed gc_move_list_inv_typed \
   gc_move_ref_list_inv_typed gc_move_data_inv_typed partial_gc_IMP_typed \
+  f_old_ptrs_finite_open_typed RootsRefs_typed \
   "$cake_dir/compiler/backend/gc/gen_gc_partialScript.sml" \
   "$cake_dir/compiler/backend/gc"
 
@@ -11184,7 +11500,7 @@ run_probe bvl_props_typed_probeScript.sml bvl_props_typed_probe.out \
 run_probe bvi_props_typed_probeScript.sml bvi_props_typed_probe.out \
   initial_state_simp_typed initial_state_with_simp_typed inc_clock_refs_typed inc_clock_code_typed inc_clock_global_typed inc_clock_ffi_typed inc_clock_clock_typed \
   dec_clock_global_typed dec_clock_ffi_typed dec_clock_refs_typed dec_clock_with_code_typed dec_clock_code_typed dec_clock0_typed inc_clock_eq_0_typed \
-  inc_clock_ADD_typed dec_clock_inv_clock_typed dec_clock_inv_clock1_typed evaluate_code_mono_typed \
+  inc_clock_ADD_typed dec_clock_inv_clock_typed dec_clock_inv_clock1_typed evaluate_code_mono_typed evaluate_code_typed \
   evaluate_LENGTH_typed evaluate_IMP_LENGTH_typed evaluate_SING_IMP_typed evaluate_CONS_typed evaluate_SNOC_typed evaluate_APPEND_typed \
   do_app_change_clock_typed do_app_change_clock_err_typed evaluate_add_clock_typed do_app_io_events_mono_typed evaluate_io_events_mono_typed evaluate_add_to_clock_io_events_mono_typed \
   evaluate_inv_clock_typed do_app_code_typed do_app_oracle_typed evaluate_global_mono_typed do_app_err_typed do_app_aux_const_typed \
@@ -11236,6 +11552,7 @@ run_probe clos_props_typed_probeScript.sml clos_props_typed_probe.out \
   app_call_dests_cons_typed any_dest_cons_typed call_dest_cons_typed app_dest_cons_typed any_dest_append_typed \
   call_dest_append_typed app_dest_append_typed app_call_dests_map_typed any_dests_call_dests_app_dests_typed \
   get_code_labels_code_locs_typed initial_state_clock_typed \
+  code_locs_def_typed every_Fn_SOME_def_typed code_locs_append_typed every_Fn_SOME_EVERY_typed \
   "$cake_dir/compiler/backend/semantics/closPropsScript.sml" \
   "$cake_dir/compiler/backend/semantics"
 
@@ -11245,6 +11562,7 @@ run_probe pan_common_props_typed_probeScript.sml pan_common_props_typed_probe.ou
   distinct_lists_simp_cons_typed el_pair_map_fst_el_typed el_reduc_tl_typed genlist_distinct_max_typed map_the_some_cancel_typed map_append_eq_drop_typed max_foldr_lt_typed mem_genlist_add_suc_val_typed \
   opt_mmap_eq_some_typed opt_mmap_el_typed opt_mmap_length_eq_typed opt_mmap_mem_defined_typed opt_mmap_mem_func_typed opt_mmap_opt_map_typed set_eq_membership_typed ctxt_max_def_typed \
   no_overlap_def_typed update_eq_zip_flookup_typed \
+  zero_not_mem_genlist_offset_typed \
   "$cake_dir/pancake/semantics/pan_commonPropsScript.sml" \
   "$cake_dir/pancake/semantics"
 
@@ -11269,11 +11587,50 @@ run_probe asm_props_typed_probeScript.sml asm_props_typed_probe.out \
   "$cake_dir/compiler/encoders/asm/asmPropsScript.sml" \
   "$cake_dir/compiler/encoders/asm"
 
+# Typed source typing for the stackLang stub-location numerals.
+run_probe stack_lang_stub_location_typed_probeScript.sml stack_lang_stub_location_typed_probe.out \
+  store_consts_stub_location_def_typed gc_stub_location_eq_typed \
+  store_consts_stub_location_eq_typed \
+  "$cake_dir/compiler/backend/stackLangScript.sml" \
+  "$cake_dir/compiler/backend"
+
+# Typed source typing for the wordLang stub-location numerals.
+run_probe word_lang_stub_location_typed_probeScript.sml word_lang_stub_location_typed_probe.out \
+  raise_stub_location_eq_typed store_consts_stub_location_eq_typed \
+  "$cake_dir/compiler/backend/wordLangScript.sml" \
+  "$cake_dir/compiler/backend"
+
+# Typed source typing for the asmProps memory-domain independence chain.
+run_probe asm_props_mem_domain_typed_probeScript.sml asm_props_mem_domain_typed_probe.out \
+  mem_op_outside_mem_domain_typed inst_outside_mem_domain_typed \
+  asm_outside_mem_domain_typed asm_step_outside_mem_domain_typed \
+  RTC_asm_step_outside_mem_domain_typed \
+  "$cake_dir/compiler/encoders/asm/asmPropsScript.sml" \
+  "$cake_dir/compiler/encoders/asm"
+
+# Typed source typing for asmProps' sym_target_state_rel and RTC_asm_step_consts.
+run_probe asm_props_sym_target_typed_probeScript.sml asm_props_sym_target_typed_probe.out \
+  sym_target_state_rel_typed RTC_asm_step_consts_typed \
+  "$cake_dir/compiler/encoders/asm/asmPropsScript.sml" \
+  "$cake_dir/compiler/encoders/asm"
+
+# Typed source typing for asmProps' asm_deterministic.
+run_probe asm_props_deterministic_typed_probeScript.sml asm_props_deterministic_typed_probe.out \
+  asm_deterministic_typed \
+  "$cake_dir/compiler/encoders/asm/asmPropsScript.sml" \
+  "$cake_dir/compiler/encoders/asm"
+
+# Typed source typing for asmProps' read_bytearray_IMP_bytes_in_memory.
+run_probe asm_props_bytes_in_memory_typed_probeScript.sml asm_props_bytes_in_memory_typed_probe.out \
+  read_bytearray_IMP_bytes_in_memory_typed \
+  "$cake_dir/compiler/encoders/asm/asmPropsScript.sml" \
+  "$cake_dir/compiler/encoders/asm"
+
 run_probe stack_alloc_typed_probeScript.sml stack_alloc_typed_probe.out \
   comp_def_typed compile_def_typed next_lab_def_typed prog_comp_def_typed stubs_def_typed clear_top_inst_def_typed memcpy_code_def_typed SetNewTrigger_def_typed \
   word_gc_code_def_typed word_gc_move_bitmap_code_def_typed word_gc_move_bitmaps_code_def_typed word_gc_move_code_def_typed word_gc_move_list_code_def_typed word_gc_move_loop_code_def_typed word_gc_move_roots_bitmaps_code_def_typed word_gc_partial_or_full_def_typed \
   word_gen_gc_move_bitmap_code_def_typed word_gen_gc_move_bitmaps_code_def_typed word_gen_gc_move_code_def_typed word_gen_gc_move_data_code_def_typed word_gen_gc_move_list_code_def_typed word_gen_gc_move_loop_code_def_typed word_gen_gc_move_refs_code_def_typed word_gen_gc_move_roots_bitmaps_code_def_typed \
-  word_gen_gc_partial_move_bitmap_code_def_typed word_gen_gc_partial_move_bitmaps_code_def_typed word_gen_gc_partial_move_code_def_typed word_gen_gc_partial_move_data_code_def_typed word_gen_gc_partial_move_list_code_def_typed word_gen_gc_partial_move_ref_list_code_def_typed word_gen_gc_partial_move_roots_bitmaps_code_def_typed stub_names_def_typed \
+  word_gen_gc_partial_move_bitmap_code_def_typed word_gen_gc_partial_move_bitmaps_code_def_typed word_gen_gc_partial_move_code_def_typed word_gen_gc_partial_move_data_code_def_typed word_gen_gc_partial_move_list_code_def_typed word_gen_gc_partial_move_ref_list_code_def_typed word_gen_gc_partial_move_roots_bitmaps_code_def_typed stub_names_def_typed next_lab_pmatch_typed comp_pmatch_typed \
   "$cake_dir/compiler/backend/stack_allocScript.sml" \
   "$cake_dir/compiler/backend"
 
@@ -11290,6 +11647,7 @@ run_probe word_simp_typed_probeScript.sml word_simp_typed_probe.out \
   dest_If_Eq_Imm_def_typed dest_Raise_num_pmatch_def_typed dest_Seq_def_typed dest_Seq_Assign_Const_def_typed drop_consts_def_typed get_var_imm_cs_def_typed is_gc_const_def_typed is_simple_pmatch_def_typed \
   push_out_if_def_typed push_out_if_aux_def_typed rewrite_duplicate_if_max_reassoc_def_typed Seq_assoc_def_typed simp_duplicate_if_def_typed SmartSeq_def_typed strip_const_def_typed try_if_hoist1_def_typed \
   try_if_hoist2_def_typed \
+  Seq_assoc_pmatch_typed dest_Seq_pmatch_typed dest_If_pmatch_typed dest_If_Eq_Imm_pmatch_typed dest_Seq_Assign_Const_pmatch_typed \
   "$cake_dir/compiler/backend/word_simpScript.sml" \
   "$cake_dir/compiler/backend"
 
@@ -11344,7 +11702,7 @@ run_probe stack_lang_typed_probeScript.sml stack_lang_typed_probe.out \
 run_probe bvl_handle_typed_probeScript.sml bvl_handle_typed_probe.out \
   compile_def_typed compile_sing_eq_typed compile_exp_def_typed compile_exp_eq_typed compile_seqs_def_typed compile_any_def_typed can_raise_def_typed dest_handle_Raise_def_typed \
   dest_handle_Let_def_typed dest_handle_If_def_typed handle_adj_vars_def_typed handle_size_def_typed handle_simp_def_typed SmartLet_def_typed LetLet_def_typed OptionalLetLet_sing_def_typed \
-  OptionalLetLet_def_typed OptionalLetLet_sing_eq_typed compile_sing_def_typed \
+  OptionalLetLet_def_typed OptionalLetLet_sing_eq_typed compile_sing_def_typed compile_sing_typed dest_Seq_pmatch_typed \
   "$cake_dir/compiler/backend/bvl_handleScript.sml" \
   "$cake_dir/compiler/backend"
 
@@ -11359,6 +11717,90 @@ run_probe stack_sem_typed_probeScript.sml stack_sem_typed_probe.out \
   read_bitmap_def_typed \
   "$cake_dir/compiler/backend/semantics/stackSemScript.sml" \
   "$cake_dir/compiler/backend/semantics"
+
+# Typed source typing for the four small stackSem helpers unset_var, read_stack,
+# read_stack_space and STOP (their stackSem state has `regs`, unlike the wordSem
+# capture of the same names).
+run_probe stack_sem_helpers_typed_probeScript.sml stack_sem_helpers_typed_probe.out \
+  stack_sem_unset_var_def_typed stack_sem_read_stack_def_typed \
+  stack_sem_read_stack_space_def_typed stack_sem_STOP_def_typed \
+  "$cake_dir/compiler/backend/semantics/stackSemScript.sml" \
+  "$cake_dir/compiler/backend/semantics"
+
+# Typed source typing for the jsonLang helpers concat_with, printable,
+# n_rev_hex_digs, encode_str and the json_to_mlstring/mem_to_string bundle.
+run_probe json_lang_typed_probeScript.sml json_lang_typed_probe.out \
+  concat_with_def_typed printable_def_typed n_rev_hex_digs_typed \
+  encode_str_def_typed json_to_mlstring_def_typed \
+  "$cake_dir/compiler/backend/jsonLangScript.sml" \
+  "$cake_dir/compiler/backend"
+
+# Typed source typing for the lexer_impl decoder helpers unhex_alt,
+# num_from_dec_string_alt and num_from_hex_string_alt.
+run_probe lexer_impl_typed_probeScript.sml lexer_impl_typed_probe.out \
+  unhex_alt_def_typed num_from_dec_string_alt_def_typed \
+  num_from_hex_string_alt_def_typed \
+  lex_until_toplevel_semicolon_tokens_def_typed \
+  lex_impl_all_tokens_def_typed \
+  lex_aux_def_typed lex_until_toplevel_semicolon_def_typed \
+  lex_until_toplevel_semicolon_LESS_typed lex_impl_all_def_typed \
+  lex_aux_alt_def_typed lex_until_top_semicolon_alt_def_typed \
+  token_of_sym_loc_def_typed lex_until_top_semicolon_alt_LESS_typed \
+  lex_aux_alt_thm_typed lex_until_top_semicolon_alt_thm_typed \
+  next_sym_alt_def_typed next_sym_eq_typed lexer_correct_typed \
+  "$cake_dir/compiler/parsing/lexer_implScript.sml" \
+  "$cake_dir/compiler/parsing"
+
+# Typed source typing for the misc ALOOKUP / FUPDATE_LIST lookup lemmas.
+run_probe misc_alookup_typed_probeScript.sml misc_alookup_typed_probe.out \
+  ALOOKUP_MAP_FST_INJ_SOME_typed flookup_update_list_none_typed \
+  flookup_update_list_some_typed \
+  "$cake_dir/misc/miscScript.sml" \
+  "$cake_dir/misc"
+
+# Typed source typing for misc's FOLDR_transitive_property.
+run_probe misc_foldr_typed_probeScript.sml misc_foldr_typed_probe.out \
+  FOLDR_transitive_property_typed \
+  "$cake_dir/misc/miscScript.sml" \
+  "$cake_dir/misc"
+
+# Typed source typing for misc's sum_cmp_def.
+run_probe misc_sum_cmp_probeScript.sml misc_sum_cmp_probe.out \
+  sum_cmp_def_typed \
+  "$cake_dir/misc/miscScript.sml" \
+  "$cake_dir/misc"
+
+# Typed source typing for set_relation domain/range/rrestrict and the misc
+# lemmas that use them.
+run_probe misc_set_relation_probeScript.sml misc_set_relation_probe.out \
+  domain_def_typed range_def_typed rrestrict_def_typed \
+  domain_rrestrict_subset_typed range_rrestrict_subset_typed \
+  "$cake_dir/misc/miscScript.sml" \
+  "$cake_dir/misc"
+
+# Typed source typing for misc's token lemmas over tokensHOL.
+run_probe misc_tokens_typed_probeScript.sml misc_tokens_typed_probe.out \
+  EVERY_TOKENS_typed TOKENS_unchanged_typed TOKENS_FLAT_MAP_SNOC_typed \
+  "$cake_dir/misc/miscScript.sml" \
+  "$cake_dir/misc"
+
+# Typed source typing for bviSem's bvl_to_bvi_def and bviProps' component laws.
+run_probe bvi_state_conversion_typed_probeScript.sml bvi_state_conversion_typed_probe.out \
+  bvl_to_bvi_def_typed bvl_to_bvi_with_refs_typed bvl_to_bvi_with_clock_typed \
+  bvl_to_bvi_with_ffi_typed bvl_to_bvi_code_typed bvl_to_bvi_clock_typed \
+  bvi_to_bvl_def_typed bvi_to_bvl_refs_typed bvi_to_bvl_code_typed \
+  bvi_to_bvl_clock_typed bvi_to_bvl_ffi_typed bvi_to_bvl_to_bvi_with_ffi_typed \
+  domain_bvi_to_bvl_code_typed bvl_to_bvi_id_typed \
+  "$cake_dir/compiler/backend/semantics/bviPropsScript.sml" \
+  "$cake_dir/compiler/backend/semantics"
+
+# Typed source typing for clos_known's val_approx/globalOpt datatypes and the
+# isGlobal/gO_destApx helpers.
+run_probe clos_known_typed_probeScript.sml clos_known_typed_probe.out \
+  val_approx_typed globalOpt_typed isGlobal_def_typed gO_destApx_def_typed \
+  merge_tup_def_typed merge_alt_typed isGlobal_pmatch_typed known_op_pmatch_typed \
+  "$cake_dir/compiler/backend/clos_knownScript.sml" \
+  "$cake_dir/compiler/backend"
 
 run_probe target_sem_typed_probeScript.sml target_sem_typed_probe.out \
   apply_oracle_def_typed encoded_bytes_in_mem_def_typed evaluate_def_typed read_ffi_bytearray_def_typed read_ffi_bytearrays_def_typed good_init_state_def_typed start_pc_ok_def_typed ccache_interfer_ok_def_typed \
@@ -11380,12 +11822,13 @@ run_probe semantic_primitives_props_typed_probeScript.sml semantic_primitives_pr
   pmatch_append_typed pmatch_extend_typed pmatch_nsAppend_typed pmatch_nsAppend_No_match_typed pmatch_nsAppend_Match_typed pmatch_acc_typed \
   do_app_cases_typed do_app_NONE_ffi_typed do_app_SOME_ffi_same_typed do_app_ffi_unchanged_typed do_app_ffi_changed_typed do_app_not_timeout_typed do_app_type_error_typed \
   dest_Refv_def_typed sv_rel_O_typed FV_def_typed FV_pes_MAP_typed FV_defs_MAP_typed FV_dec_def_typed \
+  pair_case_eq_typed pair_lam_lem_typed \
   "$cake_dir/semantics/proofs/semanticPrimitivesPropsScript.sml" \
   "$cake_dir/semantics/proofs"
 
 run_probe flat_elim_typed_probeScript.sml flat_elim_typed_probe.out \
   remove_flat_prog_def_typed is_hidden_def_typed total_pat_def_typed is_pure_def_typed has_Eval_def_typed dest_GlobalVarInit_def_typed dest_GlobalVarLookup_def_typed find_loc_def_typed \
-  find_lookups_def_typed analyse_exp_def_typed code_analysis_union_def_typed analyse_code_def_typed keep_def_typed remove_unreachable_def_typed has_Eval_dec_def_typed \
+  find_lookups_def_typed analyse_exp_def_typed code_analysis_union_def_typed analyse_code_def_typed keep_def_typed remove_unreachable_def_typed has_Eval_dec_def_typed exp_size_map_snd_typed exp_size_map_snd_snd_typed \
   "$cake_dir/compiler/backend/flat_elimScript.sml" \
   "$cake_dir/compiler/backend"
 
@@ -11467,12 +11910,14 @@ run_probe stack_rawcall_proof_typed_probeScript.sml stack_rawcall_proof_typed_pr
 run_probe gen_gc_more_typed_probeScript.sml gen_gc_more_typed_probe.out \
   heap_lookup_EXTEND_typed LESS_IMP_heap_lookup_typed heap_lookup_IMP_MEM_typed \
   heap_lookup_LENGTH_typed IMP_reachable_addresses_typed gc_forward_ptr_ok_typed \
+  heap_length_CONS_typed MEM_heap_expand_FALSE_typed NOT_IN_heap_addresses_less_typed \
   "$cake_dir/compiler/backend/gc/gen_gcScript.sml" \
   "$cake_dir/compiler/backend/gc"
 run_probe gen_gc_typed_probeScript.sml gen_gc_typed_probe.out \
   is_final_def_typed heap_lookup_APPEND_typed gc_move_list_length_typed gen_gc_LENGTH_typed gc_move_loop_ok_typed gc_move_refs_ok_typed gc_move_data_ok_typed gc_move_data_h2_typed \
   gc_move_ok_typed gc_move_list_ok_typed gen_gc_conf_typed gc_move_def_typed gc_move_list_def_typed gc_move_data_def_typed gc_move_refs_def_typed gc_move_loop_def_typed \
   gen_gc_def_typed heap_lookup_IMP_heap_addresses_typed heap_lookup_LENGTH_typed gc_move_list_IMP_typed heaps_similar_lemma_typed BIJ_IMP_FLOOKUP_SOME_typed gc_move_ALT_typed gc_move_list_ALT_typed \
+  gc_inv_def_typed gc_inv_init_typed gen_gc_thm_typed \
   "$cake_dir/compiler/backend/gc/gen_gcScript.sml" \
   "$cake_dir/compiler/backend/gc"
 
@@ -11495,8 +11940,9 @@ run_probe word_inst_typed_probeScript.sml word_inst_typed_probe.out \
   "$cake_dir/compiler/backend"
 
 run_probe semantics_props_typed_probeScript.sml semantics_props_typed_probe.out \
+  with_clock_ffi_typed clock_lemmas_typed \
   extend_with_resource_limit_def_typed extend_with_resource_limit_not_fail_typed implements_def_typed implements_trans_typed evaluate_prog_events_determ_typed evaluate_prog_io_events_chain_typed semantics_prog_total_typed semantics_prog_deterministic_typed \
-  implements_intro_typed implements_trivial_intro_typed implements_intro_ext_typed extend_with_resource_limit_prime_SUBSET_typed implements_strengthen_typed implements_IMP_implements_typed semantics_prog_Terminate_not_Fail_typed semantics_prog_Diverge_not_Fail_typed \
+  implements_intro_typed implements_trivial_intro_typed implements_intro_ext_typed extend_with_resource_limit_prime_SUBSET_typed implements_strengthen_typed implements_IMP_implements_typed semantics_prog_Terminate_not_Fail_typed semantics_prog_Diverge_not_Fail_typed state_invariant_def_typed \
   "$cake_dir/semantics/proofs/semanticsPropsScript.sml" \
   "$cake_dir/semantics/proofs"
 
@@ -11535,7 +11981,8 @@ run_probe pan_to_crep_typed_probeScript.sml pan_to_crep_typed_probe.out \
 
 run_probe arm8_target_typed_probeScript.sml arm8_target_typed_probe.out \
   arm8_shv_def_typed arm8_proj_def_typed arm8_ok_def_typed arm8_next_def_typed arm8_encode_fail_def_typed arm8_encode_def_typed arm8_enc_mov_imm_def_typed cmp_cond_def_typed \
-  arm8_load_store_ast_def_typed arm8_load_store_ast32_def_typed arm8_load_store_ast16_def_typed arm8_ast_def_typed arm8_enc_def_typed valid_immediate_def_typed arm8_config_def_typed arm8_target_def_typed \
+  arm8_load_store_ast_def_typed arm8_load_store_ast32_def_typed arm8_load_store_ast16_def_typed arm8_ast_def_typed arm8_enc_def_typed valid_immediate_def_typed arm8_config_def_typed arm8_target_def_typed log2_def_typed LOG2_log2_typed \
+  hsb_compute_typed v2w_Ones_typed \
   "$cake_dir/compiler/encoders/arm8/arm8_targetScript.sml" \
   "$cake_dir/compiler/encoders/arm8"
 
@@ -11584,7 +12031,7 @@ run_probe loop_live_typed_probeScript.sml loop_live_typed_probe.out \
   "$cake_dir/pancake"
 
 run_probe infer_t_typed_probeScript.sml infer_t_typed_probe.out \
-  infer_t_typed get_tyname_def_typed type_ident_to_string_def_typed ty_var_name_def_typed add_parens_def_typed inf_type_to_string_rec_def_typed inf_type_to_string_def_typed \
+  infer_t_typed get_tyname_def_typed type_ident_to_string_def_typed ty_var_name_def_typed add_parens_def_typed commas_def_typed inf_type_to_string_rec_def_typed inf_type_to_string_def_typed \
   "$cake_dir/compiler/inference/infer_tScript.sml" \
   "$cake_dir/compiler/inference"
 
@@ -11596,7 +12043,7 @@ run_probe evaluate_typed_probeScript.sml evaluate_typed_probe.out \
 
 run_probe stack_to_lab_typed_probeScript.sml stack_to_lab_typed_probe.out \
   config_typed compile_def_typed compile_no_stubs_def_typed is_gen_gc_def_typed compile_jump_def_typed find_lab_def_typed flatten_def_typed is_Seq_def_typed \
-  negate_def_typed prog_to_section_def_typed \
+  negate_def_typed prog_to_section_def_typed flatten_pmatch_typed \
   "$cake_dir/compiler/backend/stack_to_labScript.sml" \
   "$cake_dir/compiler/backend"
 
@@ -11636,6 +12083,7 @@ run_probe binary_ieee_typed_probeScript.sml binary_ieee_typed_probe.out \
 
 run_probe sptree_typed_probeScript.sml sptree_typed_probe.out \
   domain_def_typed domain_fromList_typed MEM_toListA_typed MEM_toList_typed domain_lookup_typed \
+  lookup_NONE_domain_typed \
   spt_typed lookup_def_typed insert_def_typed mk_BN_def_typed mk_BS_def_typed union_def_typed \
   fromAList_def_typed size_def_typed delete_def_typed fromList_def_typed lookup_mk_wf_typed wf_mk_wf_typed domain_inter_typed \
   domain_union_typed lookup_inter_typed lookup_union_typed wf_def_typed filter_v_def_typed lookup_filter_v_typed \
@@ -11648,7 +12096,19 @@ run_probe sptree_typed_probeScript.sml sptree_typed_probe.out \
   union_assoc_typed union_insert_LN_typed union_num_set_sym_typed spt_eq_thm_typed insert_notEmpty_typed \
   lookup_difference_typed wf_delete_typed wf_difference_typed wf_fromAList_typed wf_insert_typed \
   wf_inter_typed wf_union_typed inter_def_typed mk_wf_def_typed toList_def_typed toListA_def_typed \
-  size_insert_typed fromAList_toAList_typed \
+  size_insert_typed fromAList_toAList_typed domain_empty_typed \
+  spt_left_def_typed spt_right_def_typed spt_center_def_typed \
+  lookup_0_spt_center_typed lookup_spt_right_typed lookup_spt_left_typed \
+  spts_to_alist_add_pause_def_typed spts_to_alist_aux_def_typed \
+  spts_to_alist_aux_size_typed spts_to_alist_def_typed toSortedAList_def_typed \
+  gather_inclist_offsets_def_typed gather_inclist_offsets_append_typed \
+  MAP_SND_gather_inclist_offsets_typed SUM_add_pause_typed \
+  gather_add_pause_typed spts_to_alist_aux_properties_typed \
+  gather_inclist_offsets_MAP_I_typed bit_cases_typed spts_to_alist_aux_MEM_typed MEM_spts_to_alist_typed \
+  spts_to_alist_aux_SORTED_typed SORTED_spts_to_alist_typed \
+  MEM_toSortedAList_typed ALOOKUP_toAList_typed SORTED_toSortedAList_typed ALOOKUP_toSortedAList_typed \
+  PERM_toAList_toSortedAList_typed set_MAP_FST_toAList_domain_typed \
+  toSortedAList_fromList_typed \
   "$hol_dir/src/finite_maps/sptreeScript.sml" \
   "$hol_dir/src/finite_maps"
 
@@ -11850,10 +12310,31 @@ run_probe token_utils_typed_probeScript.sml token_utils_typed_probe.out \
   destLongidT_EQ_SOME_typed destAlphaT_EQ_SOME_typed destSymbolT_EQ_SOME_typed \
   "$cake_dir/semantics/tokenUtilsScript.sml" "$cake_dir/semantics"
 run_probe cake_ptree_helpers_typed_probeScript.sml cake_ptree_helpers_typed_probe.out \
+  PCstate0_typed empty_PCstate0_def_typed mpushPC_scope_def_typed fixity_lookup_def_typed \
+  mfixity_lookup_def_typed mFUPD_HD_def_typed msetfix_def_typed \
+  mpop_anonscope_def_typed mpop_namedscope_def_typed \
+  ptree_linfix_def_typed Eseq_encode_def_typed \
+  ptree_Type_def_typed ptree_TypeName_def_typed ptree_PTbase_def_typed \
+  ptree_TbaseList_def_typed ptree_Dconstructor_def_typed ptree_DtypeDecl_def_typed \
+  ptree_TypeDec_def_typed ptree_TypeAbbrevDec_def_typed ptree_OptTypEqn_def_typed \
+  EtoPat_def_typed Papply_def_typed maybe_handleRef_def_typed \
+  ptree_Pattern_def_typed ptree_PbaseList1_def_typed \
+  ptree_Expr_def_typed ptree_SpecLine_def_typed ptree_SpeclineList_def_typed \
+  ptree_SignatureValue_def_typed ptree_Decl_def_typed ptree_TopLevelDecs_def_typed \
   destTOK_def_typed destLongidT_def_typed destTyvarPT_def_typed destAlphaT_def_typed \
   destSymbolT_def_typed destIntT_def_typed destCharT_def_typed destStringT_def_typed \
   destWordT_def_typed destFFIT_def_typed isLower_def_typed isUpper_def_typed \
-  isAlpha_def_typed oHD_def_typed ifM_def_typed tokcheckl_def_typed \
+  isAlpha_def_typed isPrint_def_typed isGraph_def_typed isPunct_def_typed \
+  isAscii_def_typed isCntrl_def_typed isAlphaNum_isPrint_typed \
+  isHexDigit_isAlphaNum_typed isHexDigit_isPrint_typed \
+  toLower_def_typed toUpper_def_typed \
+  ORD_11_typed CHR_11_typed ORD_ONTO_typed CHR_ONTO_typed \
+  CHR_ORD_typed ORD_CHR_typed ORD_CHR_RWT_typed ORD_BOUND_typed \
+  CHAR_EQ_THM_typed \
+  TOKENS_NIL_typed TOKENS_FRONT_typed TOKENS_APPEND_typed \
+  char_nchotomy_typed ranged_char_nchotomy_typed RC_char_lt_typed WF_char_lt_typed \
+  CHAR_INDUCT_THM_typed char_size_def_typed \
+  oHD_def_typed ifM_def_typed tokcheckl_def_typed \
   singleSymP_def_typed isSymbolicConstructor_def_typed isConstructor_def_typed detuplify_pmatch_typed \
   "$cake_dir/semantics/tokenUtilsScript.sml" "$cake_dir/semantics"
 
@@ -11870,6 +12351,8 @@ run_probe repl_types_typed_probeScript.sml repl_types_typed_probe.out \
   FST_roll_back_typed SND_roll_back_typed convert_t_to_type_typed \
   DISJOINT_set_ids_typed set_ids_SUBSET_typed set_ids_UNION_typed \
   check_ref_types_def_typed check_ref_types_TS_def_typed \
+  type_d_tids_disjoint_typed count_id_MORE_typed \
+  type_s_store_assign_StrLit_typed type_s_store_assign_exn_typed \
   "$cake_dir/compiler/repl/repl_typesScript.sml" "$cake_dir/compiler/repl"
 # Typed captures for the pancake proof theories (task 169). These theories are
 # not built in the CakeML checkout by default; CAKEML must point at a tree where
@@ -11887,6 +12370,7 @@ run_probe pancake_pan_globals_proof_typed_probeScript.sml \
   "$cake_dir/pancake/proofs"
 run_probe pancake_crep_to_loop_proof_typed_probeScript.sml \
   pancake_crep_to_loop_proof_typed_probe.out \
+  alookup_el_pair_eq_el_typed \
   all_distinct_ctxt_lookup_all_distinct_typed \
   member_cutset_survives_comp_exps_flip_typed \
   "$cake_dir/pancake/proofs/crep_to_loopProofScript.sml" \
@@ -11912,7 +12396,7 @@ run_probe pancake_pan_to_word_proof_typed_probeScript.sml \
   "$cake_dir/pancake/proofs"
 run_probe arm8_target_proof_typed_probeScript.sml \
   arm8_target_proof_typed_probe.out \
-  arm8_encoder_correct_typed arm8_target_ok_typed \
+  arm8_encoder_correct_typed arm8_target_ok_typed mul_long_typed \
   "$cake_dir/compiler/encoders/arm8/proofs/arm8_targetProofScript.sml" \
   "$cake_dir/compiler/encoders/arm8/proofs"
 run_probe pancake_pan_to_target_proof_typed_probeScript.sml pancake_pan_to_target_proof_typed_probe.out \
@@ -12194,20 +12678,25 @@ run_probe fromSexp_typed_probeScript.sml fromSexp_typed_probe.out \
   patsexp_11_typed \
   patsexp_def_typed patsexp_sexppat_typed patsexp_sexppat0_typed prim_typesexp_11_typed \
   prim_typesexp_def_typed sexparith_arithsexp_typed sexparith_def_typed sexpdec_decsexp_typed \
-  sexpdec_def_typed sexpexp_def_typed sexpexp_expsexp_typed sexpid_def_typed \
+  sexpdec_def_typed sexpdec_alt_def_typed sexpdec_alt_intro_typed sexpdec_alt_intro1_typed \
+  sexpexp_def_typed sexpexp_alt_def_typed sexpexp_alt_intro_typed \
+  sexpexp_alt_intro1_typed sexpexp_expsexp_typed sexpid_def_typed \
   sexpid_odestSEXSTR_idsexp_typed sexplist_SOME_typed sexplist_def_typed \
   sexplist_listsexp_rwt_typed sexplit_def_typed sexplit_litsexp_typed sexplocn_def_typed \
   sexplocn_locnsexp_typed sexplocpt_def_typed sexplocpt_locnsexp_typed sexplog_def_typed \
   sexplog_logsexp_typed sexpop_def_typed sexpop_opsexp_typed sexpopt_SOME_typed \
   sexpopt_def_typed sexpopt_optsexp_typed sexppair_SOME_typed sexppair_def_typed \
-  sexppat_def_typed sexppat_patsexp_typed sexpprim_type_testsexp_typed sexptest_testsexp_typed \
+  sexppat_def_typed sexppat_alt_def_typed sexppat_alt_intro_typed sexppat_alt_intro1_typed \
+  sexppat_patsexp_typed sexpprim_type_testsexp_typed sexptest_testsexp_typed \
   sexptype_def_typed sexptype_def_def_typed sexptype_def_type_defsexp_typed \
-  sexptype_typesexp_typed testsexp_11_typed testsexp_def_typed type_defsexp_11_typed \
+  sexptype_alt_def_typed sexptype_alt_intro_typed sexptype_alt_intro1_typed sexptype_typesexp_typed testsexp_11_typed testsexp_def_typed type_defsexp_11_typed \
   type_defsexp_def_typed type_defsexp_sexptype_def_typed typesexp_11_typed typesexp_def_typed \
   strip_sxcons_thm_typed dstrip_sexp_thm_typed \
   typesexp_sexptype_typed \
   isAlpha_isUpper_isLower_typed isLower_isAlpha_typed sexplist_listsexp_imp_typed \
-  dstrip_sexp_size_typed \
+  sexp_size_def_typed sxMEM_def_typed sxMEM_sizelt_typed \
+  dstrip_sexp_size_typed SEXSTR_explode_11_typed isHexDigit_alt_typed \
+  UNHEX_lt16_typed \
   "$cake_dir/compiler/parsing/fromSexpScript.sml" \
   "$cake_dir/compiler/parsing"
 run_probe word_cse_typed_probeScript.sml word_cse_typed_probe.out \
@@ -12485,7 +12974,7 @@ run_probe loop_props_local_typed_probeScript.sml loop_props_local_typed_probe.ou
   locals_touched_eq_eval_eq_typed lookup_alist_insert_any_typed \
   loop_eval_nested_assign_distinct_eq_typed nested_assigns_survives_typed \
   nested_seq_pure_evaluation_typed survives_def_typed survives_nested_seq_intro_typed \
-  unassigned_vars_evaluate_same_typed lookup_set_vars_typed lookup_set_vars_not_MEM_typed cut_res_add_clock_typed get_vars_clock_typed get_var_imm_add_clk_eq_typed evaluate_Loop_body_same_typed lookup_set_vars_vars lookup_set_vars_not_MEM_vars cut_res_add_clock_vars get_var_imm_add_clk_eq_vars evaluate_Loop_body_same_vars evaluate_no_Break_Continue_typed evaluate_no_Break_Continue_vars \
+  unassigned_vars_evaluate_same_typed lookup_set_vars_typed lookup_set_vars_not_MEM_typed cut_res_add_clock_typed get_vars_clock_typed get_var_imm_add_clk_eq_typed evaluate_Loop_body_same_typed lookup_set_vars_vars lookup_set_vars_not_MEM_vars cut_res_add_clock_vars get_var_imm_add_clk_eq_vars evaluate_Loop_body_same_vars evaluate_no_Break_Continue_typed evaluate_no_Break_Continue_vars cut_sets_union_accumulate_typed \
   "$cake_dir/pancake/semantics/loopPropsScript.sml" \
   "$cake_dir/pancake/semantics"
 run_probe word_inst_proof_local_typed_probeScript.sml word_inst_proof_local_typed_probe.out \
@@ -12521,7 +13010,7 @@ run_probe flat_pattern_typed_probeScript.sml flat_pattern_typed_probe.out \
   decode_dtree_def_typed encode_pat_def_typed compile_pat_bindings_def_typed \
   compile_pat_rhs_def_typed naive_pattern_match_def_typed naive_pattern_matches_def_typed \
   compile_dec_def_typed \
-  op_sets_globals_EX_typed MAPi_eq_MAP_typed \
+  op_sets_globals_EX_typed MAPi_eq_MAP_typed pat1_size_typed \
   "$cake_dir/compiler/backend/flat_patternScript.sml" \
   "$cake_dir/compiler/backend"
 run_probe stacklang_overloads_typed_probeScript.sml stacklang_overloads_typed_probe.out \
@@ -12570,9 +13059,35 @@ run_probe set_sep_typed_probeScript.sml set_sep_typed_probe.out \
   "$hol_dir/examples/machine-code/hoare-triple/set_sepScript.sml" \
   "$hol_dir/examples/machine-code/hoare-triple"
 
+run_probe cml_peg_typed_probeScript.sml cml_peg_typed_probe.out \
+  sumID_def_typed mktokLf_def_typed mkNd_def_typed bindNT0_def_typed \
+  bindNT_def_typed mk_linfix_def_typed mk_rinfix_def_typed peg_linfix_def_typed \
+  choicel_def_typed_cml pegf_def_typed_cml seql_def_typed try_def_typed \
+  tokeq_def_typed tokSymP_def_typed pnt_def_typed \
+  peg_UQConstructorName_def_typed peg_TypeDec_def_typed peg_V_def_typed \
+  peg_longV_def_typed peg_EbaseParenFn_def_typed peg_EbaseParen_def_typed \
+  peg_StructName_def_typed ptPapply0_def_typed ptPapply_def_typed \
+  cmlPEG_def_typed peg0_pegf_typed peg0_seql_typed peg0_tokeq_typed \
+  peg0_tokSymP_typed peg0_choicel_typed FDOM_cmlPEG_typed FDOM_cmlPEG_nts_typed \
+  NTS_in_PEG_exprs_typed PEG_wellformed_typed cml_wfpeg_thm_typed \
+  parse_TopLevelDecs_total_typed cmlG_def_typed Ndl_def_typed Lfl_def_typed \
+  coreloop_TopLevelDecs_total_typed \
+  "$cake_dir/compiler/parsing/cmlPEGScript.sml" \
+  "$cake_dir/compiler/parsing"
+
 run_probe grammar_typed_probeScript.sml grammar_typed_probe.out \
   grammar_typed ptree_fringe_def_typed real_fringe_def_typed valid_locs_def_typed \
   valid_ptree_def_typed complete_ptree_def_typed valid_lptree_def_typed \
+  MAP_TKI_11_typed ptree_fringe_real_fringe_typed LENGTH_real_fringe_typed \
+  valid_lptree_thm_typed language_def_typed derive_def_typed \
+  derive_common_prefix_typed derive_common_suffix_typed derive_paste_horizontally_typed \
+  derive_1NT_typed derives_common_prefix_typed derives_common_suffix_typed \
+  derives_paste_horizontally_typed \
+  FLAT_EQ_NIL_typed derives_leading_nonNT_E_typed derives_leading_nonNT_typed \
+  valid_ptree_derive_typed FLAT_EQ_APPEND_typed FLAT_EQ_SING_typed \
+  fringe_element_typed derive_fringe_typed ptrees_derive_extensible_typed \
+  singleton_derives_ptree_typed derives_language_typed \
+  derives_split_horizontally_typed \
   "$hol_dir/examples/formal-languages/context-free/grammarScript.sml" \
   "$hol_dir/examples/formal-languages/context-free"
 
@@ -12673,6 +13188,7 @@ run_probe pan_to_crep_primed_typed_probeScript.sml pan_to_crep_primed_typed_prob
 
 run_probe stack_rawcall_defs_typed_probeScript.sml stack_rawcall_defs_typed_probe.out \
   seq_stack_alloc_def_typed collect_info_def_typed dest_case_def_typed comp_top_def_typed \
+  seq_stack_alloc_pmatch_typed dest_case_pmatch_typed comp_pmatch_typed comp_top_pmatch_typed \
   "$cake_dir/compiler/backend/stack_rawcallScript.sml" \
   "$cake_dir/compiler/backend"
 
@@ -12688,7 +13204,7 @@ run_probe source_let_defs_typed_probeScript.sml source_let_defs_typed_probe.out 
   "$cake_dir/compiler/backend"
 
 run_probe stack_names_defs_typed_probeScript.sml stack_names_defs_typed_probe.out \
-  ri_find_name_def_typed inst_find_name_def_typed dest_find_name_def_typed \
+  ri_find_name_def_typed inst_find_name_def_typed dest_find_name_def_typed comp_pmatch_typed \
   "$cake_dir/compiler/backend/stack_namesScript.sml" \
   "$cake_dir/compiler/backend"
 
@@ -12718,12 +13234,12 @@ run_probe pres_lang_datatype_typed_probeScript.sml pres_lang_datatype_typed_prob
   "$cake_dir/compiler/backend"
 
 run_probe x64_config_names_typed_probeScript.sml x64_config_names_typed_probe.out \
-  x64_names_def_typed \
+  x64_names_def_typed x64_backend_config_def_typed \
   "$cake_dir/compiler/backend/x64/x64_configScript.sml" \
   "$cake_dir/compiler/backend/x64"
 
 run_probe mips_config_names_typed_probeScript.sml mips_config_names_typed_probe.out \
-  mips_names_def_typed \
+  mips_names_def_typed mips_backend_config_def_typed \
   "$cake_dir/compiler/backend/mips/mips_configScript.sml" \
   "$cake_dir/compiler/backend/mips"
 
@@ -12738,7 +13254,7 @@ run_probe word_depth_datatype_typed_probeScript.sml word_depth_datatype_typed_pr
   "$cake_dir/compiler/backend"
 
 run_probe word_remove_defs_typed_probeScript.sml word_remove_defs_typed_probe.out \
-  remove_must_terminate_def_typed \
+  remove_must_terminate_def_typed remove_must_terminate_pmatch_typed \
   "$cake_dir/compiler/backend/word_removeScript.sml" \
   "$cake_dir/compiler/backend"
 
@@ -12868,7 +13384,7 @@ run_probe backend_proof_typed_probeScript.sml backend_proof_typed_probe.out \
   opt_eval_config_wf_def_typed is_safe_for_space_def_typed PAIR_MAP_EQ_EQ_typed EVERY_no_mti_IMP_obeys_max_app_typed \
   backend_config_ok_with_bvl_conf_updated_typed backend_config_ok_with_word_to_word_conf_updated_typed \
   mc_init_ok_with_bvl_conf_updated_typed mc_init_ok_with_word_to_word_conf_updated_typed \
-  mc_init_ok_with_clos_conf_updated_typed no_mti_IMP_obeys_max_app_typed \
+  mc_init_ok_with_clos_conf_updated_typed no_mti_IMP_obeys_max_app_typed set_oracle_simp_typed the_EvalDecs_def_typed mc_init_ok_call_empty_ffi_typed backend_config_ok_call_empty_ffi_typed known_compile_static_conf_typed sec_labels_ok_FST_code_labels_Section_num_typed stack_labels_ok_FST_code_labels_Section_num_typed known_option_upd_val_spt_eq_typed FST_SND_EQ_source_statement_typed PERMUTE_IMP_LINV_source_statement_typed known_compile_inc_retreive_spt_typed keep_progs_T_source_statement_typed SND_flat_to_clos_inc_compile_derived_typed PERM_toAList_fromAList_typed semantics_prog_sing_typed to_bvi_perf_calls_typed to_data_perf_calls_typed compile_lab_domain_labels_typed pad_code_no_share_mem_inst_typed enc_sec_list_no_share_mem_inst_typed upd_lab_len_no_share_mem_inst_typed enc_secs_again_no_share_mem_inst_typed source_compile_pattern_cfg_typed inline_compile_inc_names_typed bvi_inline_state_co_MAP_FST_typed oracle_monotonic_subset_inject_typed oracle_monotonic_bvi_inline_typed oracle_monotonic_bvi_inline_inter_typed oracle_monotonic_handle_init_component_typed compile_no_stubs_wrap_pure_co_typed \
   "$cake_dir/compiler/backend/proofs/backendProofScript.sml" \
   "$cake_dir/compiler/backend/proofs"
 
@@ -12886,7 +13402,8 @@ run_probe data_props_local_typed_probeScript.sml data_props_local_typed_probe.ou
 
 run_probe gram_defs_typed_probeScript.sml gram_defs_typed_probe.out \
   validMultSym_def_typed validAddSym_def_typed validRelSym_def_typed \
-  validListSym_def_typed validPrefixSym_def_typed \
+  validListSym_def_typed validPrefixSym_def_typed disjneq_typed \
+  validSym_incompatibility_typed \
   "$cake_dir/semantics/gramScript.sml" \
   "$cake_dir/semantics"
 
@@ -12901,8 +13418,32 @@ run_probe semantics_props_defs_typed_probeScript.sml semantics_props_defs_typed_
   "$cake_dir/semantics/proofs/semanticsPropsScript.sml" \
   "$cake_dir/semantics/proofs"
 
+run_probe type_sound_typed_probeScript.sml type_sound_typed_probe.out \
+  list_rel_flat_typed disjoint_image_typed v_unchanged_typed check_dup_ctors_thm_typed type_all_env_extend_typed \
+  ctor_canonical_values_thm_typed store_assign_type_sound_typed has_lists_v_to_list_typed \
+  weakS_refl_typed weakS_bind_typed weak_tenvE_def_typed weak_tenvE_refl_typed \
+  prim_canonical_Boolv_thm_typed prim_canonical_Boolv_cases_typed \
+  same_type_refl_typed sing_list_typed EVERY_LIST_REL_typed \
+  type_v_Boolv_typed type_funs_fst_typed \
+  check_ctor_tenv_dups_typed type_sound_invariant_union_typed type_env_conv_thm_typed \
+  type_recfun_env_help_typed type_recfun_env_typed \
+  weak_tenvE_freevars_typed weak_tenvE_bind_typed weak_tenvE_opt_bind_typed \
+  weak_tenvE_bind_tvar_typed weak_tenvE_bind_var_list_typed \
+  eLookupC_weak_typed eLookupV_weak_typed weak_tenv_refl_typed \
+  weakCT_def_typed weak_ctMap_lookup_typed weakCT_refl_typed weakCT_trans_typed \
+  disjoint_env_weakCT_typed weakCT2_typed \
+  gt_0_typed type_tenv_ctor_weakening_typed type_tenv_val_weakening_lemma_typed \
+  weak_def_typed weak_tenv_extend_dec_tenv_typed weak_extend_dec_tenv_typed \
+  type_p_weakening_typed type_e_weakening_typed type_v_weakening_typed \
+  type_sv_weakening_typed type_s_weakening_typed type_all_env_weakening_typed \
+  type_d_weakening_typed store_alloc_type_sound_typed opapp_type_sound_typed \
+  build_conv_type_sound_typed EVERY_REPLICATE_typed \
+  "$cake_dir/semantics/proofs/typeSoundScript.sml" \
+  "$cake_dir/semantics/proofs"
+
 run_probe crep_sem_defs_typed_probeScript.sml crep_sem_defs_typed_probe.out \
   crep_op_def_typed crep_primop_def_typed clock_eq_simp_typed sh_mem_op_clock_typed \
+  evaluate_clock_typed \
   "$cake_dir/pancake/semantics/crepSemScript.sml" "$cake_dir/pancake/semantics"
 
 run_probe loop_lang_defs_typed_probeScript.sml loop_lang_defs_typed_probe.out \
@@ -12911,6 +13452,7 @@ run_probe loop_lang_defs_typed_probeScript.sml loop_lang_defs_typed_probe.out \
 
 run_probe pan_simp_defs_typed_probeScript.sml pan_simp_defs_typed_probe.out \
   seq_assoc_def_typed seq_call_ret_def_typed ret_to_tail_def_typed \
+  seq_assoc_pmatch_typed ret_to_tail_pmatch_typed compile_prog_pmatch_typed \
   "$cake_dir/pancake/pan_simpScript.sml" "$cake_dir/pancake"
 
 run_probe loop_sem_defs_typed_probeScript.sml loop_sem_defs_typed_probe.out \
@@ -12940,6 +13482,7 @@ run_probe pan_sem_valword_typed_probeScript.sml pan_sem_valword_typed_probe.out 
 run_probe hol_list_defs_typed_probeScript.sml hol_list_defs_typed_probe.out \
   EL_def_typed HD_typed LAST_DEF_typed LAST_CONS_typed EVERY2_LUPDATE_same_typed \
   MAPi_def_typed INDEX_FIND_def_typed FIND_def_typed \
+  nub_def_typed nub_NIL_typed nub_EQ0_typed LLEX_def_typed MEM_SET_TO_LIST_typed \
   "$hol_dir/src/list/src/listScript.sml" "$cake_dir/compiler/backend"
 
 run_probe logroot_defs_typed_probeScript.sml logroot_defs_typed_probe.out \
@@ -12949,14 +13492,21 @@ run_probe logroot_defs_typed_probeScript.sml logroot_defs_typed_probe.out \
 run_probe finite_map_defs_typed_probeScript.sml finite_map_defs_typed_probe.out \
   FEMPTY_DEF_typed FUNION_DEF_typed FUNION_FUPDATE_2_typed FEVERY_DEF_typed \
   DRESTRICT_DEF_typed FLOOKUP_DRESTRICT_typed FEVERY_ALL_FLOOKUP_typed \
-  FRANGE_DEF_typed IN_FRANGE_typed FAPPLY_FUPDATE_THM_typed \
+  FLOOKUP_FUNION_typed fevery_funion_typed \
+  FRANGE_DEF_typed IN_FRANGE_typed IN_FRANGE_FLOOKUP_typed FAPPLY_FUPDATE_THM_typed \
+  o_f_DEF_typed FLOOKUP_o_f_typed o_f_FDOM_typed FDOM_o_f_typed o_f_FAPPLY_typed \
   "$hol_dir/src/finite_maps/finite_mapScript.sml" "$cake_dir/compiler/backend"
+
+run_probe finite_map_union_comm_typed_probeScript.sml finite_map_union_comm_typed_probe.out \
+  FUNION_COMM_typed \
+  "$hol_dir/src/finite_maps/finite_mapScript.sml" "$hol_dir/src/finite_maps"
 
 run_probe pred_set_defs_typed_probeScript.sml pred_set_defs_typed_probe.out \
   INJ_DEF_typed LINV_LO_typed LINV_OPT_def_typed SURJ_DEF_typed BIJ_DEF_typed PERMUTES_typed \
   SUM_SET_DEF_typed SUM_SET_THM_typed SUM_SET_EMPTY_typed SUM_SET_SING_typed \
   SUM_SET_INSERT_typed SUM_SET_SUBSET_LE_typed SUM_SET_IN_LE_typed \
   SUM_SET_DELETE_typed SUM_SET_UNION_typed \
+  DISJOINT_DEF_typed IN_DISJOINT_typed \
   "$hol_dir/src/pred_set/src/pred_setScript.sml" "$cake_dir/compiler/backend"
 
 run_probe bag_abbrev_typed_probeScript.sml bag_abbrev_typed_probe.out \
@@ -13020,6 +13570,15 @@ run_probe misc_defs_typed_probeScript.sml misc_defs_typed_probe.out \
   list_size_pair_size_MAP_FST_SND_typed mem_eq_imp_asm_write_bytearray_eq_typed \
   empty_sub_typed ALL_DISTINCT_FLAT_typed \
   asm_write_bytearray_unchanged_all_words_typed \
+  num_to_hex_string_def_typed num_to_hex_string_length_1_typed \
+  num_to_hex_string_length_2_typed fmap_update_def_typed \
+  shift_left_def_typed shift_right_def_typed arith_shift_right_def_typed \
+  any_word64_ror_def_typed shift_left_rwt_typed shift_right_rwt_typed \
+  arith_shift_right_rwt_typed bytes_in_memory_change_domain_typed \
+  word_lt_0w_typed word_sub_lt_typed \
+  num_from_hex_string_length_2_typed num_from_hex_string_leading_0_typed \
+  num_from_hex_string_length_2_less_16_typed \
+  num_from_hex_string_num_to_hex_string_typed \
   "$cake_dir/misc/miscScript.sml" "$cake_dir/misc"
 
 run_probe misc_find_index_typed_probeScript.sml misc_find_index_typed_probe.out \
@@ -13112,7 +13671,7 @@ run_probe riscv_config_names_typed_probeScript.sml riscv_config_names_typed_prob
   "$cake_dir/compiler/backend/riscv/riscv_configScript.sml" "$cake_dir/compiler/backend/riscv"
 
 run_probe arm8_config_names_typed_probeScript.sml arm8_config_names_typed_probe.out \
-  arm8_names_def_typed \
+  arm8_names_def_typed arm8_backend_config_def_typed \
   "$cake_dir/compiler/backend/arm8/arm8_configScript.sml" "$cake_dir/compiler/backend/arm8"
 
 run_probe arm8_step_defs_typed_probeScript.sml arm8_step_defs_typed_probe.out \
@@ -13120,7 +13679,7 @@ run_probe arm8_step_defs_typed_probeScript.sml arm8_step_defs_typed_probe.out \
   "$hol_dir/examples/l3-machine-code/arm8/step/arm8_stepScript.sml" "$cake_dir/compiler/backend"
 
 run_probe arm8_config_proof_typed_probeScript.sml arm8_config_proof_typed_probe.out \
-  is_arm8_machine_config_def_typed arm8_machine_config_ok_typed arm8_init_ok_typed \
+  is_arm8_machine_config_def_typed arm8_machine_config_ok_typed arm8_init_ok_typed arm8_backend_config_ok_typed \
   "$cake_dir/compiler/backend/arm8/proofs/arm8_configProofScript.sml" "$cake_dir/compiler/backend/arm8/proofs"
 
 run_probe word_elim_proof_typed_probeScript.sml word_elim_proof_typed_probe.out \
@@ -13200,12 +13759,59 @@ run_probe preslang_basics_typed_probeScript.sml preslang_basics_typed_probe.out 
   num_to_hex_def_typed num_to_hex_digit_def_typed num_to_hex_digit_eq_typed separate_lines_def_typed \
   num_to_hex_mlstring_def_typed word_to_display_def_typed item_with_word_def_typed \
   map_to_append_def_typed source_to_strs_def_typed flat_to_strs_def_typed \
+  add_name_hint_def_typed commas_def_typed num_set_to_display_def_typed \
+  num_to_varn_def_typed num_to_varn_aux_def_typed num_to_varn_list_def_typed \
+  display_num_as_varn_def_typed data_seqs_def_typed attach_name_def_typed \
+  word_size_to_display_def_typed fp_top_to_display_def_typed \
+  thunk_mode_to_display_def_typed test_to_display_def_typed id_to_display_def_typed \
+  opt_con_to_display_def_typed asm_reg_imm_to_display_def_typed ws_to_display_def_typed \
+  asm_binop_to_display_def_typed asm_cmp_to_display_def_typed \
+  asm_memop_to_display_def_typed asm_fp_to_display_def_typed \
+  opw_to_display_def_typed fp_cmp_to_display_def_typed fp_uop_to_display_def_typed \
+  fp_bop_to_display_def_typed prim_type_to_display_def_typed opb_to_display_def_typed \
+  shift_to_display_def_typed thunk_op_to_display_def_typed lop_to_display_def_typed \
+  num_to_hex_eq_typed lit_to_display_def_typed arith_to_display_def_typed \
+  op_to_display_def_typed pat_to_display_def_typed exp_to_display_def_typed \
+  flat_pat_to_display_def_typed flat_op_to_display_def_typed flat_to_display_def_typed \
+  const_part_to_display_def_typed const_to_display_def_typed \
+  clos_op_to_display_def_typed clos_to_display_def_typed \
+  clos_fun_to_display_def_typed clos_dec_to_display_def_typed \
+  bvl_to_display_def_typed bvl_fun_to_display_def_typed \
+  bvi_to_display_def_typed bvi_fun_to_display_def_typed \
+  source_to_display_dec_def_typed \
+  stack_seqs_def_typed \
+  word_seqs_def_typed \
+  data_prog_to_display_def_typed \
+  data_fun_to_display_def_typed \
+  asm_arith_to_display_def_typed \
+  asm_addr_to_display_def_typed \
+  asm_inst_to_display_def_typed \
+  asm_asm_to_display_def_typed \
+  store_name_to_display_def_typed \
+  stack_prog_to_display_def_typed \
+  stack_fun_to_display_def_typed \
+  lab_asm_to_display_def_typed \
+  lab_line_to_display_def_typed \
+  lab_fun_to_display_def_typed \
+  word_exp_to_display_def_typed \
+  num_sets_to_display_def_typed \
+  word_prog_to_display_def_typed \
+  word_fun_to_display_def_typed \
+  clos_to_strs_def_typed \
+  bvl_to_strs_def_typed \
+  bvi_to_strs_def_typed \
+  data_to_strs_def_typed \
+  word_to_strs_def_typed \
+  stack_to_strs_def_typed \
+  lab_to_strs_def_typed \
+  MEM_sExp_size_typed sExp_size_def_typed \
   "$cake_dir/compiler/backend/presLangScript.sml" \
   "$cake_dir/compiler/backend"
 
 run_probe unify_fmsp_typed_probeScript.sml unify_fmsp_typed_probe.out \
   fm2sp_delete_typed domain_fm2sp_typed RKC_def_typed surj_RKC_typed \
   substR_FDOM_typed substR_FLOOKUP_typed substR_RFORALL_typed wfs_rule_typed \
+  I_o_f_typed \
   "$cake_dir/compiler/inference/unifyScript.sml" \
   "$cake_dir/compiler/inference"
 
@@ -13214,3 +13820,352 @@ run_probe transfer_relation_typed_probeScript.sml transfer_relation_typed_probe.
   RES_FORALL_DEF_typed RES_EXISTS_DEF_typed \
   "$hol_dir/src/quotient/src/quotientScript.sml" \
   "$hol_dir/src/quotient/src"
+
+run_probe ascii_numbers_typed_probeScript.sml ascii_numbers_typed_probe.out \
+  l2n_typed s2n_typed unhex_typed num_from_dec_string_typed num_from_hex_string_typed \
+  isDigit_typed isHexDigit_typed isAlphaNum_typed isSpace_typed \
+  "$hol_dir/src/string/ASCIInumbersScript.sml" \
+  "$cake_dir/semantics"
+
+run_probe lexer_fun_typed_probeScript.sml lexer_fun_typed_probe.out \
+  mkCharS_typed read_while_typed read_while_thm_typed is_single_char_symbol_typed \
+  isSymbol_typed read_char_as_3digits_typed read_char_as_3digits_reduces_typed \
+  read_string_typed read_string_thm_typed skip_comment_typed skip_comment_thm_typed \
+  read_FFIcall_typed read_FFIcall_reduces_typed read_REPLcommand_typed \
+  read_REPLcommand_reduces_typed isAlphaNumPrime_typed read_Ident_ret_typed \
+  read_Ident_typed next_sym_typed \
+  read_while_EMPTY_typed init_loc_typed processIdent_typed next_token_typed \
+  toplevel_semi_dex_typed split_top_level_semi_typed \
+  read_Ident_LESS_typed next_sym_LESS_typed next_token_LESS_typed \
+  lexer_fun_aux_typed lexer_fun_typed \
+  "$cake_dir/semantics/lexer_funScript.sml" \
+  "$cake_dir/semantics"
+
+run_probe pan_common_props_subspt_typed_probeScript.sml pan_common_props_subspt_typed_probe.out \
+  subspt_same_insert_subspt_typed subspt_insert_typed subspt_right_insert_subspt_typed \
+  subspt_same_insert_cancel_typed \
+  "$cake_dir/pancake/semantics/pan_commonPropsScript.sml" \
+  "$cake_dir/pancake/semantics"
+
+run_probe pan_common_props_remainder_typed_probeScript.sml pan_common_props_remainder_typed_probe.out \
+  map_flookup_fupdate_zip_not_mem_typed lookup_some_el_typed \
+  "$cake_dir/pancake/semantics/pan_commonPropsScript.sml" \
+  "$cake_dir/pancake/semantics"
+
+# Typed source typing for typeSystem's tscheme_inst2_def and weak_tenv_def.
+run_probe type_system_weak_tenv_typed_probeScript.sml type_system_weak_tenv_typed_probe.out \
+  tscheme_inst2_def_typed weak_tenv_def_typed \
+  "$cake_dir/semantics/typeSystemScript.sml" \
+  "$cake_dir/semantics"
+
+# Typed source typing for repl_types' ref_lookup_ok_def.
+run_probe repl_types_ref_lookup_typed_probeScript.sml repl_types_ref_lookup_typed_probe.out \
+  ref_lookup_ok_def_typed ref_lookup_ok_store_assign_typed \
+  ref_lookup_ok_store_assign_exn_typed \
+  "$cake_dir/compiler/repl/repl_typesScript.sml" \
+  "$cake_dir/compiler/repl"
+
+# Typed source typing for repl_types' type_v_invert_strlit/type_v_invert_exn.
+run_probe repl_types_type_v_invert_typed_probeScript.sml repl_types_type_v_invert_typed_probe.out \
+  type_v_invert_strlit_typed type_v_invert_exn_typed \
+  "$cake_dir/compiler/repl/repl_typesScript.sml" \
+  "$cake_dir/compiler/repl"
+
+# Typed source typing for misc's least_from_thm.
+run_probe misc_least_from_typed_probeScript.sml misc_least_from_typed_probe.out \
+  least_from_thm_typed SUC_LEAST_typed find_index_LEAST_EL_typed CONCAT_FIELDS_typed LENGTH_FIELDS_typed \
+  "$cake_dir/misc/miscScript.sml" \
+  "$cake_dir/misc"
+
+# Typed source typing for misc's string-carrier FIELDS/splitlines theorems.
+run_probe misc_fields_splitlines_typed_probeScript.sml misc_fields_splitlines_typed_probe.out \
+  FIELDS_next_typed FIELDS_full_typed splitlines_eq_nil_typed splitlines_CONS_FST_SPLITP_typed \
+  splitlines_next_typed FLAT_MAP_TOKENS_FIELDS_typed \
+  "$cake_dir/misc/miscScript.sml" \
+  "$cake_dir/misc"
+
+# Typed source typing for ml_monadBase's local success lemmas.
+run_probe ml_monad_base_success_typed_probeScript.sml ml_monad_base_success_typed_probe.out \
+  st_ex_return_success_typed st_ex_bind_success_typed otherwise_success_typed \
+  otherwise_failure_typed otherwise_eq_typed can_success_typed \
+  Marray_length_success_typed Marray_sub_success_typed Marray_sub_failure_typed \
+  Marray_sub_eq_typed Marray_update_success_typed Marray_update_failure_typed \
+  Marray_update_eq_typed Marray_alloc_success_typed \
+  "$cake_dir/translator/monadic/monad_base/ml_monadBaseScript.sml" \
+  "$cake_dir/translator/monadic/monad_base"
+
+# Typed source typing for pegComplete's pair/list helpers.
+run_probe peg_complete_typed_probeScript.sml peg_complete_typed_probe.out \
+  ALL_FST_NEQ_typed FST_NEQ_typed MAP_EQ_CONS_typed elim_disjineq_typed \
+  FST_EQ_typed FST_IN_typed FST_NOTIN_typed disjImpI_typed elim_det_typed pmap_EQ_typed \
+  leftLoc_def_typed rightLoc_def_typed merge_locs_LR_typed leftLoc_merge_locs_typed \
+  rightLoc_merge_locs_typed list_case_lemma_typed option_case_eq_typed \
+  merge_list_locs_HDLAST_typed FLAT_EQ_CONS_typed \
+  left_insert1_def_typed left_insert1_FOLDL_typed ptree_loc_mkNd_typed \
+  left_insert2_def_typed left_insert2_FOLDL_typed left_insert_def_typed \
+  left_insert_mkNd_typed left_insert1_mkNd_typed left_insert2_mkNd_typed \
+  leftmost_def_typed leftmost_mkNd_DType_typed leftmost_mkNd_Tbase_typed \
+  leftmost_FOLDL_typed \
+  peg_eval_tok_CONS_NONE_typed peg_eval_tok_typed peg_eval_tok_NIL_typed \
+  ptree_head_eq_tok_typed peg_eval_NT_typed peg_eval_seqempty_typed \
+  sym2peg_def_typed choicel_cons_typed choicel_cons_NONE_typed \
+  seql_cons_typed seql_cons_SOME_typed peg_seql_NONE_det_typed \
+  peg_eval_tokSymP_NONE_typed nestoppers_def_typed stoppers_def_typed \
+  nUQConstructorName_input_monotone_typed peg_eval_NT_NONE_typed \
+  nUQTyOp_input_monotone_typed nTyOp_input_monotone_typed \
+  nUQTyOp_input_monotone_prime_typed nTyOp_input_monotone_prime_typed \
+  nConstructorName_input_monotone_typed \
+  nConstructorName_NONE_input_monotone_typed nV_input_monotone_typed \
+  nV_NONE_input_monotone_typed nOpID_input_monotone_typed \
+  rfirstSet_nonempty_fringe_typed \
+  peg_eval_NIL_NT_typed not_nullable_input_CONS_typed not_nullable_seql_input_CONS_typed \
+  not_peg0_peg_eval_NIL_NONE_typed \
+  ptree_head_eq_tok0_typed ptree_loc_left_insert1_typed \
+  ptree_loc_left_insert2_typed ptree_loc_left_insert_typed \
+  left_insert_mk_linfix_typed ptPapply0_FOLDL_typed \
+  cmlPEG_total_typed peg_respects_firstSets_typed \
+  firstSet_respect_peg_eval_not_success_typed eOR_wrongtok_typed \
+  peg_respects_firstSets_prime_typed nTyOplist_input_monotone_typed \
+  eapp_reassociated_typed dtype_reassociated_typed lassoc_reassociated_typed \
+  "$cake_dir/compiler/parsing/proofs/pegCompleteScript.sml" \
+  "$cake_dir/compiler/parsing/proofs"
+
+# Typed source typing for word_elimProof's store/memory/location definitions.
+run_probe word_elim_source_probeScript.sml word_elim_source_probe.out \
+  get_store_def_typed get_memory_def_typed find_loc_state_def_typed \
+  gc_no_new_locs_def_typed word_state_rel_def_typed \
+  domain_get_store_typed get_store_update_typed domain_get_memory_typed \
+  get_memory_update_typed domain_find_loc_state_typed \
+  word_state_rel_get_var_typed word_state_rel_get_store_typed \
+  word_state_rel_get_vars_typed word_state_rel_set_var_typed \
+  word_state_rel_set_var_word_typed word_state_rel_set_fp_var_typed \
+  word_state_rel_get_fp_var_typed word_state_rel_mem_load_typed \
+  word_state_rel_mem_load_32_typed word_state_rel_assign_NONE_typed \
+  word_state_rel_set_vars_typed word_state_rel_pop_env_NONE_typed \
+  word_state_rel_pop_env_typed word_state_rel_jump_exc_typed \
+  word_state_rel_word_exp_typed \
+  "$cake_dir/compiler/backend/proofs/word_elimProofScript.sml" \
+  "$cake_dir/compiler/backend/proofs"
+
+# Typed source typing for semanticPrimitivesProps' do_app state/abort/FFI laws.
+run_probe semantic_primitives_props_probeScript.sml semantic_primitives_props_probe.out \
+  do_app_not_timeout_typed do_app_type_error_typed do_app_NONE_ffi_typed \
+  do_app_ffi_unchanged_typed do_app_SOME_ffi_same_typed do_app_ffi_changed_typed \
+  "$cake_dir/semantics/proofs/semanticPrimitivesPropsScript.sml" \
+  "$cake_dir/semantics/proofs"
+
+# Typed source captures for the HOL location ordering (`locnle`/`locsle`).
+run_probe location_typed_probeScript.sml location_typed_probe.out \
+  locnrow_def_typed locncol_def_typed locnle_def_typed locsle_def_typed \
+  locnle_REFL_typed locnle_total_typed locnle_ANTISYM_typed locnle_TRANS_typed \
+  locnle_end_typed locnle_unknown_typed locsle_REFL_typed locsle_total_typed \
+  locsle_TRANS_typed \
+  "$hol_dir/examples/formal-languages/context-free/locationScript.sml" \
+  "$hol_dir/examples/formal-languages/context-free"
+
+# Typed captures for pegSoundScript's mkNd tree laws.
+run_probe peg_sound_typed_probeScript.sml peg_sound_typed_probe.out \
+  valid_ptree_mkNd_typed ptree_head_mkNd_typed ptree_list_loc_SING_typed \
+  ptree_fringemkNd_typed valid_locs_mkNd_typed valid_lptree_mkNd_typed \
+  real_fringe_mkNd_typed mkNd_11_typed \
+  Success_COND_Failure_typed peg_TF_typed peg_FT_typed \
+  peg_eval_rpt_never_NONE_typed peg_eval_seql_NIL_typed MAP_TK_11_typed \
+  peg_eval_choicel_SING_typed peg_eval_tokSymP_typed \
+  pegsym_to_sym_def_typed length_no_greater_typed peg_eval_try_typed \
+  not_peg0_LENGTH_decreases_typed peg_eval_TypeDec_wrongtok_typed \
+  peg_eval_TypeAbbrevDec_wrongtok_typed peg_eval_Structure_wrongtok_typed \
+  peg_eval_LetDec_wrongtok_typed peg_eval_nUQConstructor_wrongtok_typed \
+  peg_eval_nConstructor_wrongtok_typed peg_eval_nV_wrongtok_typed \
+  peg_eval_nFQV_wrongtok_typed peg_eval_nTyOp_wrongtok_typed \
+  peg_eval_seql_CONS_typed ptree_head_NT_mkNd_typed \
+  rfringe_length_not_nullable_typed peg_EbaseParen_sound_typed ptPapply_lemma_typed \
+  peg_linfix_correct_lemma_typed \
+  NT_rank_def_typed cmlG_FDOM_typed fringe_lengths_def_typed \
+  derives_singleTOK_typed peg_sound_typed \
+  "$cake_dir/compiler/parsing/proofs/pegSoundScript.sml" \
+  "$cake_dir/compiler/parsing/proofs"
+
+# Typed captures for NTpropertiesScript's first-set definition.
+run_probe cml_ntprops_typed_probeScript.sml cml_ntprops_typed_probe.out \
+  firstSet_nTypeDec_typed firstSet_nTypeAbbrevDec_typed firstSet_nStructure_typed \
+  firstSet_nLetDec_typed firstSet_nDecl_typed firstSet_nUQTyOp_typed firstSet_nTyOp_typed firstSet_nLetDecs_typed firstSet_nSpecLine_typed firstSet_nSpecLineList_typed firstSet_nCompOps_typed firstSet_nMultOps_typed firstSet_nRelOps_typed firstSet_nAddOps_typed firstSet_nListOps_typed firstSet_nEtuple_typed firstSet_nEliteral_typed firstSet_nUQConstructorName_typed firstSet_nV_typed firstSet_nConstructorName_typed firstSet_nFQV_typed firstSet_nEbase_typed firstSet_nEapp_typed firstSet_nEmult_typed firstSet_nEadd_typed firstSet_nElistop_typed firstSet_nErel_typed firstSet_nEcomp_typed firstSet_nEbefore_typed firstSet_nEtyped_typed firstSet_nElogicAND_typed firstSet_nElogicOR_typed firstSet_nEhandle_typed firstSet_nE_typed firstSet_nEseq_typed firstSet_nElist1_typed firstSet_nElist2_typed firstSet_nPtuple_typed firstSet_nPbase_typed NOTIN_firstSet_nE_typed firstSet_nPTbase_typed firstSet_nTbaseList_typed firstSet_nTyVarList_typed firstSet_nPConApp_typed firstSet_nPapp_typed firstSet_nPcons_typed firstSet_nPas_typed firstSet_nPattern_typed firstSet_nPatternList_typed firstSet_nPbaseList1_typed firstSet_nPEsfx_typed firstSet_nDecls_typed firstSet_nNonETopLevelDecs_typed firstSet_nTopLevelDecs_typed NOTIN_firstSet_nV_typed NOTIN_firstSet_nFQV_typed NOTIN_firstSet_nConstructorName_typed firstSets_nV_nConstructorName_typed \
+  firstSetML_nConstructorName_typed firstSetML_nV_typed firstSetML_nFQV_typed firstSetML_nEliteral_typed firstSetML_nEbase_typed firstSetML_nEapp_typed firstSetML_nEmult_typed firstSetML_nEadd_typed firstSetML_nElistop_typed firstSetML_nErel_typed firstSetML_nEcomp_typed firstSetML_nEbefore_typed firstSetML_nEtyped_typed firstSetML_nElogicAND_typed firstSetML_nElogicOR_typed firstSetML_nEhandle_typed firstSetML_nE_typed firstSetML_nPtuple_typed firstSetML_nPbase_typed firstSetML_nPConApp_typed firstSetML_nPapp_typed firstSetML_nPcons_typed firstSetML_nPas_typed \
+  "$cake_dir/compiler/parsing/proofs/cmlNTPropsScript.sml" \
+  "$cake_dir/compiler/parsing/proofs"
+
+run_probe cml_ptree_conversion_props_typed_probeScript.sml cml_ptree_conversion_props_typed_probe.out \
+  user_expressible_tyname_def_typed id_to_path_def_typed tyname_to_AST_def_typed \
+  id_to_path_Long_Short_typed tyname_inverted_typed tyname_validptree_typed \
+  destTyvarPT_tyname_to_AST_typed user_expressible_type_def_typed \
+  type_to_AST_def_typed ptree_head_TOK_typed types_inverted_typed \
+  type_to_AST_injection_typed ptree_Type_surjection_typed tuplify_OK_typed \
+  UQTyOp_OK_typed TyOp_OK_typed TyvarN_OK_typed TyVarList_OK_typed \
+  TypeName_OK_typed Type_OK0_typed V_OK_typed FQV_OK_typed \
+  UQConstructorName_OK_typed ConstructorName_OK_typed Ops_OK0_typed OpID_OK_typed \
+  Eseq_encode_OK_typed Eliteral_OK_typed StructName_OK_typed \
+  Type_OK_typed PTbase_OK_typed TbaseList_OK_typed Dconstructor_OK_typed \
+  DtypeCons_OK_typed DtypeDecl_OK_typed DtypeDecls_OK_typed TypeDec_OK_typed \
+  TypeAbbrevDec_OK_typed OptTypEqn_OK_typed SpecLine_OK_typed SpecLineList_OK_typed \
+  SignatureValue_OK_typed Decl_OK_typed TopLevelDecs_OK_typed \
+  Pattern_OK0_typed Pattern_OK_typed PbaseList1_OK_typed \
+  E_OK0_typed E_OK_typed AndFDecls_OK_typed \
+  "$cake_dir/semantics/proofs/cmlPtreeConversionPropsScript.sml" \
+  "$cake_dir/semantics/proofs"
+
+run_probe ntproperties_typed_probeScript.sml ntproperties_typed_probe.out \
+  firstSet_def_typed firstSet_nonempty_fringe_typed IN_firstSet_typed \
+  nullable_def_typed derives_TOK_typed nullable_NIL_typed \
+  nullable_CONS_TOK_typed nullable_CONS_NT_typed firstSet_NIL_typed \
+  derives_preserves_leading_toks_typed firstSet_TOK_typed firstSet_NT_typed \
+  nullable_by_singletons_typed firstSet_CONS_I_typed firstSet_singleton_typed \
+  nts_derive_def_typed firstSetML_def_typed firstSetML_firstSet_typed firstSetML_nullable_prefix_typed firstSetML_CONS_I_typed \
+  distinct_nts_derive_firstSetML_typed nts_derive_APPEND_E_typed nullable_alltrees_typed firstSet_nts_derive_typed firstSet_firstSetML_typed firstSetML_eqn_typed \
+  "$hol_dir/examples/formal-languages/context-free/NTpropertiesScript.sml" \
+  "$hol_dir/examples/formal-languages/context-free"
+
+# Typed captures for the generic PEG carriers and result helpers (pegScript).
+run_probe peg_base_typed_probeScript.sml peg_base_typed_probe.out \
+  pegsym_typed peg_typed pegresult_typed isSuccess_def_typed isFailure_def_typed \
+  resultmap_def_typed MAXerr_def_typed optmax_def_typed sloc_def_typed \
+  resultmap_EQ_Success_typed resultmap_EQ_Failure_typed resultmap_I_typed \
+  sloc_thm_typed peg_eval_typed peg_eval_list_typed peg0_typed peggt0_typed pegfail_typed wfpeg_typed pegf_def_typed ignoreL_def_typed ignoreR_def_typed choicel_def_typed checkAhead_def_typed \
+  subexprs_def_typed Gexprs_def_typed wfG_def_typed \
+  subexprs_included_typed start_IN_Gexprs_typed IN_subexprs_TRANS_typed \
+  peg_eval_seq_SOME_typed peg_eval_seq_NONE_typed peg_eval_tok_NONE_typed peg_eval_tok_SOME_typed peg_eval_empty_typed peg_eval_NT_SOME_typed peg_eval_choice_typed \
+  peg_eval_choicel_NIL_typed peg_eval_choicel_CONS_typed peg_eval_rpt_typed pegfail_empty_typed peg0_empty_typed peg0_not_typed peg0_choice_typed peg0_choicel_typed peg0_seq_typed peg0_tok_typed peg0_pegf_typed peg0_error_typed \
+  UNCURRY_Failure_EQ_Success_typed FORALL_result_typed EXISTS_result_typed IS_PREFIX_MEM_typed Gexprs_subexprs_typed IN_Gexprs_E_typed \
+  peg_deterministic_typed \
+  peg_eval_suffix_typed peg_eval_suffix_cons_typed \
+  peg_eval_list_suffix_cons_typed lemma4_1a_typed peg_badrpt_typed peg_eval_total_typed \
+  "$hol_dir/examples/formal-languages/context-free/pegScript.sml" \
+  "$hol_dir/examples/formal-languages/context-free"
+
+# Typed replays of the `[local]` success laws of the inference state monad
+# (inferPropsScript.sml), captured through the source-text replay.
+run_probe infer_props_success_typed_probeScript.sml infer_props_success_typed_probe.out \
+  st_ex_return_success_typed st_ex_bind_success_typed st_ex_ignore_bind_success_typed \
+  failwith_success_typed guard_success_typed lookup_st_ex_success_typed \
+  apply_subst_success_typed fresh_uvar_success_typed get_next_uvar_success_typed \
+  option_case_eq_typed check_s_more_typed init_infer_state_wfs_typed \
+  t_walkstar_no_vars_typed t_walkstar_check_typed t_walkstar_uncheck_typed \
+  check_t_infer_db_subst_typed check_t_infer_db_subst2_typed \
+  check_t_walkstar_typed check_env_letrec_lem_typed check_env_letrec_lem2_typed \
+  t_vwalk_set_tids_typed t_walk_set_tids_typed t_walkstar_set_tids_typed \
+  t_walkstar_db_subst_typed infer_de_bruijn_subst_infer_subst_walkstar_typed \
+  check_t_subst_typed check_freevars_more_append_typed type_name_check_subst_success_typed \
+  check_ctor_types_success_typed check_ctors_success_typed \
+  check_type_definition_success_typed check_infer_type_subst_typed \
+  type_name_check_subst_thm_typed type_name_check_subst_comp_thm_typed \
+  generalise_subst_typed generalise_subst_empty_typed \
+  "$cake_dir/compiler/inference/inferPropsScript.sml" "$cake_dir/compiler/inference"
+
+# Typed captures for the panStatic HOL-shaped carriers and the map-free
+# helpers of panStaticScript.sml (task 273).
+run_probe pan_static_hol_typed_probeScript.sml pan_static_hol_typed_probe.out \
+  staterr_typed based_typed shaped_based_typed reachable_typed last_stmt_typed \
+  func_info_typed local_info_typed global_info_typed scope_typed exp_return_typed \
+  exps_return_typed scoped_id_typed context_typed prog_return_typed \
+  sh_bd_from_sh_def_typed sh_bd_from_bd_def_typed sh_bd_has_shape_def_typed \
+  sh_bd_eq_shapes_def_typed index_sh_bd_def_typed field_sh_bd_def_typed \
+  based_merge_def_typed sh_bd_branch_def_typed sh_bd_to_str_def_typed \
+  last_to_str_def_typed next_is_reachable_def_typed next_now_unreachable_def_typed \
+  reached_warnable_def_typed \
+  branch_last_stmt_def_typed seq_last_stmt_def_typed \
+  get_scope_desc_def_typed get_scope_msg_def_typed primitive_idents_def_typed \
+  add_primitive_hint_def_typed get_redec_msg_def_typed get_memop_msg_def_typed \
+  get_oparg_msg_def_typed get_unreach_msg_def_typed get_rogue_msg_def_typed \
+  get_non_word_msg_def_typed get_shape_mismatch_msg_def_typed \
+  get_implementation_err_msg_def_typed first_repeat_def_typed \
+  binop_to_str_def_typed panop_to_str_def_typed primop_to_str_def_typed \
+  check_fun_name_def_typed check_global_var_def_typed check_local_var_def_typed \
+  check_redec_var_def_typed \
+  check_operands_def_typed check_primitive_args_def_typed check_func_args_def_typed \
+  check_struct_fields_def_typed \
+  check_export_params_def_typed check_shape_def_typed check_id_shapes_def_typed \
+  static_check_exp_def_typed static_check_prog_def_typed \
+  static_check_progs_def_typed static_check_decls_def_typed \
+  branch_loc_inf_def_typed seq_loc_inf_def_typed \
+  static_check_names_def_typed static_check_def_typed \
+  "$cake_dir/pancake/panStaticScript.sml" "$cake_dir/pancake"
+
+# Typed captures for the balanced_map trim/union family (task 273).
+run_probe balanced_map_union_probeScript.sml balanced_map_union_probe.out \
+  insertMax_def_typed insertMin_def_typed insertR_def_typed \
+  trim_help_greater_def_typed trim_help_lesser_def_typed trim_help_middle_def_typed \
+  trim_def_typed link_def_typed link2_def_typed \
+  filterLt_help_def_typed filterLt_def_typed filterGt_help_def_typed filterGt_def_typed \
+  hedgeUnion_def_typed union_def_typed hedgeUnionWithKey_def_typed \
+  unionWithKey_def_typed unionWith_def_typed filterWithKey_def_typed filter_def_typed \
+  "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
+  "$hol_dir/examples/data-structures/balanced_bst"
+
+# Typed captures for balanced_map's delete family (task 273).
+run_probe balanced_map_delete_probeScript.sml balanced_map_delete_probe.out \
+  deleteFindMax_def_typed deleteFindMin_def_typed glue_def_typed delete_def_typed \
+  "$repo_dir/HOL/examples/data-structures/balanced_bst/balanced_mapScript.sml" \
+  "$hol_dir/examples/data-structures/balanced_bst"
+
+# Typed captures for HOL's error result datatype and the errorLog monad
+# (task 273).
+run_probe error_log_monad_typed_probeScript.sml error_log_monad_typed_probe.out \
+  error_typed M_typed return_def_typed log_def_typed error_def_typed \
+  bind_def_typed silently_def_typed choice_def_typed \
+  "$hol_dir/src/monad/more_monads/errorLogMonadScript.sml" \
+  "$hol_dir/src/monad/more_monads"
+
+# Typed captures for CakeML's mlmap wrapper over balanced_map (task 273).
+run_probe mlmap_typed_probeScript.sml mlmap_typed_probe.out \
+  map_typed lookup_def_typed insert_def_typed delete_def_typed null_def_typed \
+  size_def_typed \
+  empty_def_typed union_def_typed unionWith_def_typed unionWithKey_def_typed \
+  foldrWithKey_def_typed filter_def_typed filterWithKey_def_typed \
+  map_def_typed mapWithKey_def_typed toAscList_def_typed all_def_typed \
+  exists_def_typed member_def_typed singleton_def_typed cmp_of_def_typed \
+  cmp_of_insert_typed cmp_of_delete_typed cmp_of_empty_typed \
+  "$cake_dir/basis/pure/mlmapScript.sml" "$cake_dir/basis/pure"
+
+# Typed captures for CakeML's number-tree encoder/decoder (task 273).
+run_probe num_tree_enc_dec_typed_probeScript.sml num_tree_enc_dec_typed_probe.out \
+  num_tree_typed num_tree_enc_prime_def_typed dec_ok_fix_res_typed num_tree_dec_prime_def_typed dec_ok_num_tree_dec_prime_typed num_tree_enc_def_typed num_tree_dec_def_typed dec_ok_num_tree_dec_typed num_tree_enc_dec_ok_typed imp_enc_dec_ok_typed nth_def_typed num_enc_prime_def_typed num_dec_prime_def_typed num_dec_enc_typed int_enc_prime_def_typed int_dec_prime_def_typed int_dec_enc_typed bool_enc_prime_def_typed bool_dec_prime_def_typed bool_dec_enc_typed chr_enc_prime_def_typed chr_dec_prime_def_typed chr_enc_prime_thm_typed list_enc_prime_def_typed list_dec_prime_def_typed list_enc_prime_mem_typed list_enc_prime_thm_typed list_enc_prime_cong_typed list_dec_prime_cong_typed list_chr_dec_prime_def_typed string_dec_prime_def_typed string_dec_prime_intro_typed pair_enc_prime_def_typed pair_dec_prime_def_typed pair_enc_prime_fst_snd_typed pair_enc_prime_thm_typed pair_enc_prime_cong_typed pair_dec_prime_cong_typed option_enc_prime_def_typed option_dec_prime_def_typed option_enc_prime_thm_typed option_enc_prime_some_typed option_enc_prime_cong_typed option_dec_prime_cong_typed num_tree1_size_eq_typed num_tree_size_nth_typed num_tree_size_nth_nth_typed word64_enc_prime_def_typed word64_dec_prime_def_typed word64_dec_enc_typed mlstring_enc_prime_def_typed mlstring_dec_prime_def_typed mlstring_dec_enc_typed MEM_num_tree_size_typed num_tree_size_def_typed \
+  "$cake_dir/compiler/backend/serialiser/num_tree_enc_decScript.sml" \
+  "$cake_dir/compiler/backend/serialiser"
+
+# Typed captures for the monadic encoder's rolling-hash definitions (task 273).
+run_probe monadic_enc_typed_probeScript.sml monadic_enc_typed_probe.out \
+  monadic_enc_hash_reg_imm_def_typed monadic_enc_hash_binop_def_typed \
+  monadic_enc_hash_cmp_def_typed monadic_enc_hash_shift_def_typed \
+  monadic_enc_hash_memop_def_typed monadic_enc_roll_hash_def_typed \
+  monadic_enc_hash_arith_def_typed monadic_enc_hash_fp_def_typed \
+  monadic_enc_hash_inst_def_typed monadic_enc_hash_asm_def_typed \
+  "$cake_dir/compiler/encoders/monadic_enc/monadic_encScript.sml" \
+  "$cake_dir/compiler/encoders/monadic_enc"
+
+# Typed captures for the butlast fragment of panPtreeConversionScript.sml.
+run_probe pan_ptree_butlast_typed_probeScript.sml pan_ptree_butlast_typed_probe.out \
+  panPtreeConversion_butlast_def_typed panPtreeConversion_butlast_length_typed \
+  panPtreeConversion_butlast_tl_typed panPtreeConversion_butlast_append_typed \
+  panPtreeConversion_list_size_butlast_typed panPtreeConversion_list_size_MEM_typed \
+  "$cake_dir/pancake/parser/panPtreeConversionScript.sml" \
+  "$cake_dir/pancake/parser"
+
+# Typed captures for the empty-tree laws of sptreeScript.sml.
+run_probe sptree_laws_typed_probeScript.sml sptree_laws_typed_probe.out \
+  sptree_wf_LN_typed sptree_inter_LN_typed sptree_union_LN_typed \
+  sptree_subspt_refl_typed sptree_subspt_LN_typed sptree_map_LN_typed \
+  sptree_size_zero_empty_typed sptree_size_map_typed sptree_size_mapi_typed \
+  sptree_map_map_o_typed sptree_map_map_K_typed sptree_domain_sing_typed \
+  sptree_isEmpty_union_typed sptree_lookup_map_K_typed sptree_lookup_mk_BN_typed \
+  sptree_lookup_fromList_outside_typed sptree_lookup_insert1_typed \
+  sptree_lookup_insert_typed sptree_domain_mapi_typed sptree_size_fromList_typed \
+  sptree_wf_fromList_typed sptree_subspt_domain_typed sptree_num_set_domain_eq_typed \
+  sptree_insert_shadow_typed sptree_insert_swap_typed sptree_insert_insert_typed \
+  sptree_lookup_fromAList_toAList_typed sptree_mapi_fromList_typed \
+  sptree_list_to_num_set_def_typed sptree_domain_list_to_num_set_typed \
+  sptree_wf_list_to_num_set_typed sptree_inter_eq_iff_typed sptree_inter_assoc_typed \
+  sptree_domain_eq_typed sptree_union_disjoint_sym_typed sptree_size_domain_typed \
+  sptree_size_list_to_num_set_typed sptree_difference_sub_typed \
+  sptree_IMP_size_LESS_size_typed sptree_size_diff_less_typed \
+  sptree_lookup_delete_typed sptree_domain_delete_typed sptree_size_delete_typed \
+  sptree_FINITE_domain_typed sptree_domain_mk_wf_typed sptree_mk_wf_eq_typed \
+  sptree_wf_mk_id_typed sptree_union_mk_wf_typed \
+  "$hol_dir/src/finite_maps/sptreeScript.sml" "$cake_dir/compiler/backend"

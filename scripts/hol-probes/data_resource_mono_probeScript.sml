@@ -109,3 +109,5 @@ val _ = show "map_error_result_I_typed" semanticPrimitivesPropsTheory.map_error_
 val _ = show "map_result_Rval_typed" semanticPrimitivesPropsTheory.map_result_Rval;
 val _ = show "map_result_Rerr_typed" semanticPrimitivesPropsTheory.map_result_Rerr;
 val _ = show "do_app_aux_with_space_typed" do_app_aux_with_space;
+val _ = show "funpow_dec_clock_clock_typed" funpow_dec_clock_clock;
+val _ = show "evaluate_mk_ticks_typed" evaluate_mk_ticks;

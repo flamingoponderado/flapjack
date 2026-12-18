@@ -159,4 +159,95 @@ theorem tokensHOL_length_start (l : List HolChar) (a : HolChar) :
       = (tokensHOL (fun c => c == a) l).length := by
   rw [tokensHOL_start]
 
+/-- Every element of the first `SPLITP` component fails the predicate
+    (Flapjack infrastructure for `EVERY_TOKENS`). -/
+theorem splitP_fst_not {α : Type} (P : α → Bool) :
+    ∀ l : List α, ∀ c ∈ (splitP P l).1, P c = false := by
+  intro l
+  induction l with
+  | nil =>
+    intro c hc
+    simp [splitP] at hc
+  | cons h t ih =>
+    intro c hc
+    by_cases hp : P h = true
+    · rw [splitP, if_pos hp] at hc
+      simp at hc
+    · have hpf : P h = false := by simpa using hp
+      rw [splitP, if_neg hp] at hc
+      rcases List.mem_cons.mp hc with rfl | hc
+      · exact hpf
+      · exact ih c hc
+
+/-- Original `EVERY_TOKENS`: every character of every token fails the separator
+    predicate. HOL's nested `EVERY` is `∀ c ∈ token` inside `∀ token ∈ tokens`. -/
+@[hol "cakeml/misc/miscScript.sml" "EVERY_TOKENS"]
+theorem tokensHOL_every (P : HolChar → Bool) (ls : List HolChar) :
+    ∀ l ∈ tokensHOL P ls, ∀ c ∈ l, P c = false := by
+  induction ls using tokensHOL.induct P with
+  | case1 =>
+    intro l hl
+    simp [tokensHOL] at hl
+  | case2 h t r hsplit ih =>
+    intro l hl
+    rw [tokensHOL_split_nil P h t r hsplit] at hl
+    exact ih l hl
+  | case3 h t a as r hsplit ih =>
+    intro l hl
+    rw [tokensHOL_split_cons P h t a as r hsplit] at hl
+    rcases List.mem_cons.mp hl with rfl | hl
+    · have hnot := splitP_fst_not P (h :: t)
+      rw [hsplit] at hnot
+      exact hnot
+    · exact ih l hl
+
+/-- Original `TOKENS_unchanged`: a list with no separator is one token. -/
+@[hol "cakeml/misc/miscScript.sml" "TOKENS_unchanged"]
+theorem tokensHOL_unchanged (P : HolChar → Bool) (ls : List HolChar)
+    (h : ∀ c ∈ ls, P c = false) :
+    tokensHOL P ls = if ls = [] then [] else [ls] := by
+  cases ls with
+  | nil => simp [tokensHOL]
+  | cons hd tl =>
+    have hany : (hd :: tl).any P = false := by
+      cases hv : (hd :: tl).any P with
+      | false => rfl
+      | true =>
+        rw [List.any_eq_true] at hv
+        obtain ⟨x, hx, hpx⟩ := hv
+        rw [h x hx] at hpx
+        simp at hpx
+    have hsplit : splitP P (hd :: tl) = (hd :: tl, []) :=
+      (splitP_eq_self_iff P (hd :: tl)).mpr hany
+    rw [tokensHOL_split_cons P hd tl hd tl [] hsplit, tokensHOL_nil]
+    simp
+
+/-- Original `TOKENS_FLAT_MAP_SNOC`: appending the separator to each token of a
+    list without it and flattening recovers the token list. -/
+@[hol "cakeml/misc/miscScript.sml" "TOKENS_FLAT_MAP_SNOC"]
+theorem tokensHOL_flat_map_snoc (x : HolChar) (ls : List (List HolChar))
+    (h : (∀ l ∈ ls, ∀ c ∈ l, x ≠ c) ∧ (∀ l ∈ ls, l ≠ [])) :
+    tokensHOL (fun c => x == c) (List.flatten (ls.map (fun l => l ++ [x]))) = ls := by
+  obtain ⟨hnx, hnn⟩ := h
+  induction ls with
+  | nil => simp [tokensHOL]
+  | cons hd tl ih =>
+    have hhd : hd ≠ [] := hnn hd (by simp)
+    have hx : (fun c => x == c) x = true := by simp
+    have hmem : ∀ c ∈ hd, (fun c => x == c) c = false := by
+      intro c hc
+      have hne := hnx hd (by simp) c hc
+      simp [hne]
+    have hsplit : tokensHOL (fun c => x == c) hd = [hd] := by
+      rw [tokensHOL_unchanged _ hd hmem]
+      simp [hhd]
+    have ih' : tokensHOL (fun c => x == c)
+        (List.flatten (List.map (fun l => l ++ [x]) tl)) = tl :=
+      ih (fun l hl => hnx l (by simp [hl])) (fun l hl => hnn l (by simp [hl]))
+    simp only [List.map_cons, List.flatten_cons]
+    rw [show hd ++ [x] ++ (List.map (fun l => l ++ [x]) tl).flatten
+        = hd ++ x :: (List.map (fun l => l ++ [x]) tl).flatten by simp]
+    rw [tokensHOL_append (fun c => x == c) hd x _ hx, hsplit, ih']
+    simp
+
 end Flapjack.Basis.Pure.MlString

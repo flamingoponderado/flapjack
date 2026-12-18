@@ -20,6 +20,50 @@ of `n` (least significant bit is bit 0). -/
 @[hol "HOL/src/num/extra_theories/bitScript.sml" "BIT_def"]
 def holBit (b n : Nat) : Bool := n.testBit b
 
+/-- Original `NOT_BIT_GT_TWOEXP`: a number below `2 ^ i` has no set bit `i`. -/
+@[hol "HOL/src/num/extra_theories/bitScript.sml" "NOT_BIT_GT_TWOEXP"]
+theorem notBitGtTwoExp (i n : Nat) (bound : n < 2 ^ i) : holBit i n = false :=
+  Nat.testBit_eq_false_of_lt bound
+
+/-- HOL `BITV` (`bitScript.sml:44`): `BITV n b = BITS b b n`, bit `b` of `n` as
+    the number zero or one. -/
+@[hol "HOL/src/num/extra_theories/bitScript.sml" "BITV_def"]
+def holBitv (n b : Nat) : Nat := n / 2 ^ b % 2
+
+/-- HOL `MOD_2EXP` (`bitScript.sml:24`): `n` modulo `2 ^ x`. -/
+@[hol "HOL/src/num/extra_theories/bitScript.sml" "MOD_2EXP_def"]
+def holMod2exp (x n : Nat) : Nat := n % 2 ^ x
+
+/-- HOL `DIV_2EXP` (`bitScript.sml:27`): `n` divided by `2 ^ x`. -/
+@[hol "HOL/src/num/extra_theories/bitScript.sml" "DIV_2EXP_def"]
+def holDiv2exp (x n : Nat) : Nat := n / 2 ^ x
+
+/-- HOL `TIMES_2EXP` (`bitScript.sml:30`): `n` scaled by `2 ^ x`. -/
+@[hol "HOL/src/num/extra_theories/bitScript.sml" "TIMES_2EXP_def"]
+def holTimes2exp (x n : Nat) : Nat := n * 2 ^ x
+
+/-- HOL `DIVMOD_2EXP` (`bitScript.sml:33`): the quotient and remainder of `n`
+    by `2 ^ x`. -/
+@[hol "HOL/src/num/extra_theories/bitScript.sml" "DIVMOD_2EXP_def"]
+def holDivmod2exp (x n : Nat) : Nat × Nat := (n / 2 ^ x, n % 2 ^ x)
+
+/-- HOL `SBIT` (`bitScript.sml:37`): the single bit `2 ^ n`, or zero. -/
+@[hol "HOL/src/num/extra_theories/bitScript.sml" "SBIT_def"]
+def holSbit (b : Bool) (n : Nat) : Nat := if b then 2 ^ n else 0
+
+/-- HOL `BITS` (`bitScript.sml:41`): bits `l` through `h` of `n` as a number. -/
+@[hol "HOL/src/num/extra_theories/bitScript.sml" "BITS_def"]
+def holBits (h l n : Nat) : Nat := holMod2exp (h + 1 - l) (holDiv2exp l n)
+
+/-- HOL `BITWISE` (`bitScript.sml:65`): `BITWISE n op x y` combines the bits
+    below `n` of `x` and `y` with `op`.  Distinct from bitstring's list
+    `bitwise`. -/
+@[hol "HOL/src/num/extra_theories/bitScript.sml" "BITWISE_def"]
+def holNumBitwise (n : Nat) (op : Bool → Bool → Bool) (x y : Nat) : Nat :=
+  match n with
+  | 0 => 0
+  | k + 1 => holNumBitwise k op x y + holSbit (op (holBit k x) (holBit k y)) k
+
 /-- Original `BIT_11`: two bit functions agree exactly when the numbers do. -/
 @[hol "cakeml/misc/miscScript.sml" "BIT_11"]
 theorem holBit_fn_eq (n m : Nat) : (holBit n = holBit m) ↔ n = m := by

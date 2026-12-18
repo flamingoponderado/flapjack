@@ -148,4 +148,13 @@ HOL `flatten`'s result) with `misc$append`. -/
 def appListFlatten {α : Type} (result : AppList α × Bool × Nat) : List α × Bool × Nat :=
   (appListAppend result.1, result.2.1, result.2.2)
 
+/-- Original `concat_with_def` (`cakeml/compiler/backend/jsonLangScript.sml:26`):
+concatenate a list of `app_list`s, inserting the separator `c` between the
+elements; the empty list yields `List []` and a singleton is itself. -/
+@[hol "cakeml/compiler/backend/jsonLangScript.sml" "concat_with_def"]
+def jsonConcatWith {α : Type} : List (AppList α) → AppList α → AppList α
+  | [], _ => .list []
+  | [s], _ => s
+  | s :: ss, c => .append s (.append c (jsonConcatWith ss c))
+
 end Flapjack

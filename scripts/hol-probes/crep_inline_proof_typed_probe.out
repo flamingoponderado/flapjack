@@ -97,4 +97,6 @@ fdoms_eq_opt_mmap_flookup_some_typed=∀(vs :α list) (fm :α |-> β) (fm' :α |
 opt_mmap_some_then_subset_fdom_typed=∀(vs :α list) (fm :α |-> β) (vals :β list). OPT_MMAP (FLOOKUP fm) vs = SOME vals ⇒ set vs ⊆ FDOM fm
 res_var_submap_res_var_typed=∀(f :α |-> β) (g :α |-> β) (x :α) (y :β option). f ⊑ g ⇒ res_var f (x,y) ⊑ res_var g (x,y)
 submap_flookup_alist_to_fmap_typed=∀(s :α |-> β) (t :(α # β) list) (x :α) (v :β). s ⊑ alist_to_fmap t ∧ FLOOKUP s x = SOME v ⇒ MEM (x,v) t
+evaluate_replicate_const_typed=∀(n :num) (s :(α, β) state). OPT_MMAP (eval s :α crepLang$exp -> α word_lab option) (REPLICATE n (Const (0w :α word) :α crepLang$exp)) = SOME (REPLICATE n (Word (0w :α word) :α word_lab))
+evaluate_is_total_typed=∀(p :α crepLang$prog) (s :(α, β) state). ∃(r :α result option) (s' :(α, β) state). (evaluate (p,s) :α result option # (α, β) state) = (r,s')
 compile_inl_prog_def_typed=∀(inl_fs :mlstring |-> num list # β crepLang$prog) (prog :(mlstring # α # β crepLang$prog) list). compile_inl_prog inl_fs prog = MAP (λ((name :mlstring),(params :α),(body :β crepLang$prog)). (name,params,inline_prog (inl_fs \\ name) body)) prog
