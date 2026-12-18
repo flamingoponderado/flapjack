@@ -151998,6 +151998,16 @@
 },
 {
   "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
+  "hol_name": "nondiv_INR",
+  "hol_line": 226,
+  "lean_path": "Flapjack/Pancake/Semantics/PanItree/NondivInr.lean",
+  "lean_name": "holNondivINR",
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture nondiv_INR_typed (pan_itree_props_typed_probe.out): ltree (fs :β fst) (mrec_sem (p :α prog) (s :α bstate) :α ptree) = FUNPOW Tau n (Ret r) ⇒ ∃(x :α result option # α bstate). r = INR x. Lean keeps the binder order fs, p, s, n, r, renders the mrec tree as hProgMrec (β := ffi_outcome + word8 list) p s and ltree as holLtree, FUNPOW Tau n · as (tau^[n]) ·, and keeps the sum payload (ffi_outcome + word8 list) + (Option PanSemResultExact x PanBStateFiniteExact) with the conclusion r = .inr x. Word8 lists are List (BitVec 8) and the bstate/result carriers are the reviewed width-indexed ones, hence the word qualifier. Proof: strong induction on n generalizing fs, p, s, r; the non-recursive program constructors reduce to a Ret whose payload is already INR, while the tau-root constructors use holLtree_bind and holLtreeTau to split the bind with holNondivLtreeBindAlt and apply the induction hypothesis to the subprogram; call/decCall and the FFI Vis constructors split the remaining handler/continuation branches and reduce them to the same tau^a (ret (INR p)) equality. The proof is about 4.8x HOL's 145 lines because HOL's fs/gvs automation discharges the constructor case splits; all cases are covered without changing the statement or adding premises. The signature sweep's E check flags the capture's α and β because HOL's α is the type-indexed word dimension rendered as Nat width and β is the FFI state type σ; this is the documented word-translation false positive."
+},
+{
+  "hol_path": "cakeml/pancake/semantics/pan_itreePropsScript.sml",
   "hol_name": "trace_prefix_bind_append",
   "hol_line": 405,
   "lean_path": "Flapjack/Pancake/Semantics/PanItree/Trace.lean",
