@@ -1300,4 +1300,43 @@ theorem holApplicationRelFfiStep {α : Type} (s : MlString)
                   | _ => simp
               | _ => simp
 
+private theorem doAppBasic_abort_ffi {σ : Type}
+    (state : Store Value × HolFfiState σ) (op : Op) (values : List Value)
+    (x : Store Value × HolFfiState σ) (a : Abort)
+    (h : (doAppBasic state op values).getD none =
+      some (x, .err (.abort a))) :
+    ∃ (s : MlString) (ev : HolFinalEvent), op = .ffi s ∧ a = .ffiError ev := by
+  unfold doAppBasic at h
+  repeat' first
+    | split at h
+    | simp only [Option.some.injEq] at h
+    | simp [Option.bind_eq_some_iff] at h
+    | simp [boundsFailure, readIndexed, updateIndexed, thunkOp] at h
+  case h_2 =>
+    rename_i state0 store0 ffi0 op0 name0 values0 configuration0 b0
+      address0 opt0 items0 hlook0 result0 event0 hcall0
+    refine ⟨name0, event0, rfl, h.2.symm⟩
+
+private theorem doApp_abort_ffi {σ : Type}
+    (state : Store Value × HolFfiState σ) (op : Op) (values : List Value)
+    (x : Store Value × HolFfiState σ) (a : Abort)
+    (h : doApp state op values = some (x, .err (.abort a))) :
+    ∃ (name : MlString) (ev : HolFinalEvent), op = .ffi name ∧ a = .ffiError ev := by
+  unfold doApp at h
+  repeat' first
+    | split at h
+    | simp only [Option.some.injEq] at h
+    | simp only [Option.map_eq_some_iff] at h
+    | simp [Option.bind_eq_some_iff] at h
+    | simp [doAppBasic, boundsFailure, readIndexed, updateIndexed,
+        thunkOp] at h
+  case h_1 =>
+    rcases h with rfl
+    exact False.elim
+      (doAppNumericCore_noAbort state op values x a (by assumption))
+  case h_2 =>
+    rename_i op0 optFinal opB name0 hyp1 hyp2 hyp3 values0 configuration0 b0
+      address0 hcore opt0 items0 hlook0 result0 event0 hcall0
+    refine ⟨name0, event0, rfl, h.2.symm⟩
+
 end Flapjack.AltSemantics
