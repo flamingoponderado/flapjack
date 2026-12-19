@@ -169367,4 +169367,134 @@
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with the typed capture lprefix_lub_LTL_typed: HOL states lprefix_lub ls (h ::: t) and ltls = { ltl | exists l, l in ls and LTL l = SOME ltl } imply lprefix_lub ltls t. Lean holLprefixLubLtl renders the set equality as the function equality ltls = fun ltl => exists l, ls l and l.ltl = some ltl, keeps binder order ls, h, t, ltls and the same conjunction premise and conclusion. No reals dependency."
 }
+,
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsProps.lean",
+  "lean_name": "holIoEventsMonoStepNCml",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml",
+  "hol_name": "io_events_mono_step_n_cml",
+  "hol_line": 457,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture io_events_mono_step_n_cml_typed: HOL states forall env n dst1 dst2, step_n_cml env n (Dstep dst1) = Dstep dst2 implies io_events_mono (FST dst1).ffi (FST dst2).ffi. Lean holIoEventsMonoStepNCml keeps binder order env, n, dst1, dst2, the explicit premise as one hypothesis, and the conclusion ioEventsMonoHOL dst1.1.ffi dst2.1.ffi; smallStep's Dstep and Step_n_cml are the reviewed smallDeclStep/stepNCml carriers. Inherits reals_as_rational_cuts through stepNCml/smallDeclStep (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsProps.lean",
+  "lean_name": "holStepNCmlPreservedFfi",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml",
+  "hol_name": "step_n_cml_preserved_FFI",
+  "hol_line": 471,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture step_n_cml_preserved_FFI_typed: HOL states forall n e e' env, step_n_cml env n e = Dstep e' and dget_ffi (Dstep e') = dget_ffi e imply forall m, m < n implies dget_ffi (step_n_cml env m e) = dget_ffi (Dstep e'). Lean holStepNCmlPreservedFfi keeps the exact binder order n, e, e', env and conjunction premise, with dgetFfi and smallDeclState carriers. Inherits reals_as_rational_cuts through stepNCml/smallDeclStep (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsProps.lean",
+  "lean_name": "holStepNAtDef",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml",
+  "hol_name": "step_n_alt_def",
+  "hol_line": 491,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture step_n_alt_def_typed: HOL states step_n env 0 e = e and step_n env (SUC n) e equals the case on step_n env n e with Dstep dst dev dcs => dstep env dst dev dcs and all other results unchanged. Lean holStepNAtDef keeps the free-variable order env, e, n, uses n + 1 for SUC n, and expands the five DstepResult constructors in the match arm order. Inherits reals_as_rational_cuts through holStepN/holDstep (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsProps.lean",
+  "lean_name": "holStepNAdd",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml",
+  "hol_name": "step_n_add",
+  "hol_line": 503,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture step_n_add_typed: HOL states forall a b, step_n env (a + b) e = step_n env a (step_n env b e), with explicit a, b first and free env, e in order. Lean holStepNAdd keeps binder order a, b, env, e and the identical equation. Inherits reals_as_rational_cuts through holStepN (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsProps.lean",
+  "lean_name": "holIsHaltStepNEq",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml",
+  "hol_name": "is_halt_step_n_eq",
+  "hol_line": 510,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture is_halt_step_n_eq_typed: HOL states forall n m env e, is_halt (step_n env n e) and is_halt (step_n env m e) imply step_n env n e = step_n env m e. Lean holIsHaltStepNEq keeps binder order n, m, env, e, the conjunction as one hypothesis, and the equality conclusion. Inherits reals_as_rational_cuts through holStepN (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsProps.lean",
+  "lean_name": "holCmlItreeUnfoldErrThm",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml",
+  "hol_name": "cml_itree_unfold_err",
+  "hol_line": 694,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture cml_itree_unfold_err_typed: HOL states cml_itree_unfold_err f seed equals case f seed of Ret' r => Ret r | Div' => Div | Vis' (s, ws1, ws2) g => Vis (s, ws1, ws2) with INL x returning Ret (FinalFFI (s, ws1, ws2) x) and INR y recursing when LENGTH ws2 = LENGTH y else Ret (FinalFFI (s, ws1, ws2) FFI_failed). Lean holCmlItreeUnfoldErrThm keeps binder order f, seed, the relation length check, the Reviewed HolDivItree constructors and the same continuation. No reals dependency."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsProps.lean",
+  "lean_name": "holInterpEq",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml",
+  "hol_name": "interp",
+  "hol_line": 712,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture interp_typed: HOL states interp env e = case step_until_halt env e of Ret => Ret Termination | Div => Div | Err => Ret Error | Act dst (s,ws1,ws2,n,env',cs) locs p dcs => Vis (s,ws1,ws2) with INL x returning Ret (FinalFFI (s,ws1,ws2) x) and INR y recursing on interp env (Dstep (dst with refs := LUPDATE (W8array y) n dst.refs) ...) when LENGTH ws2 = LENGTH y else Ret FinalFFI failed. Lean holInterpEq keeps binder order env, e, the four constructors in NextRes order, and the same update via List.set. Inherits reals_as_rational_cuts through holStepUntilHalt/holStepN (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsProps.lean",
+  "lean_name": "holIsHaltStepNConst",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml",
+  "hol_name": "is_halt_step_n_const",
+  "hol_line": 648,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture is_halt_step_n_const_typed: HOL states forall n env e, is_halt (step_n env n e) implies forall m, n < m implies step_n env n e = step_n env m e. Lean holIsHaltStepNConst keeps binder order n, env, e, the is_halt hypothesis and the forall m conclusion. Inherits reals_as_rational_cuts through holStepN (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsProps.lean",
+  "lean_name": "holIsHaltStepNMin",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml",
+  "hol_name": "is_halt_step_n_min",
+  "hol_line": 658,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture is_halt_step_n_min_typed: HOL states forall n env e, is_halt (step_n env n e) implies exists m, m <= n and step_n env m e = step_n env n e and forall l, l < m implies not is_halt (step_n env l e). Lean holIsHaltStepNMin keeps binder order n, env, e and the same minimal-halting-index existential. Inherits reals_as_rational_cuts through holStepN (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsProps.lean",
+  "lean_name": "holStepUntilHaltTakeStep",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml",
+  "hol_name": "step_until_halt_take_step",
+  "hol_line": 677,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture step_until_halt_take_step_typed: HOL states forall dst dev dcs env, not is_halt (Dstep dst dev dcs) implies step_until_halt env (Dstep dst dev dcs) = step_until_halt env (dstep env dst dev dcs). Lean holStepUntilHaltTakeStep keeps binder order dst, dev, dcs, env, the not-halt premise and the same holStepUntilHalt value; the proof compares holOptionSome choices using the reviewed step-count uniqueness theorems. Inherits reals_as_rational_cuts through holStepN/holDstep (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsProps.lean",
+  "lean_name": "holApplicationThm",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml",
+  "hol_name": "application_thm",
+  "hol_line": 523,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture application_thm_typed: HOL states forall op env s vs c, application op env s vs c equals the if getOpClass op = FunApp then do_opapp branch else if exists n, op = FFI n then the FFI case on op/vs/store_lookup/conf and empty-name test with ARB on the impossible non-FFI arm else case getOpClass op of Force with dest_thunk or default do_app with Rval returning and Rraise raising in the do_app state. Lean holApplicationThm keeps the same binder order op, env, s, vs, c, the same FFI/store lookup and destination-thunk clauses, and renders ARB as holArb EstepResult; the default doAppStore Rraise state is shown equal to s by doAppStore_rraise_state. Inherits reals_as_rational_cuts through holApplication/doAppStore/doArith (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsProps.lean",
+  "lean_name": "holApplicationNotEdone",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml",
+  "hol_name": "application_not_Edone",
+  "hol_line": 595,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture application_not_Edone_typed: HOL states forall op env st_ffi vs cs, application op env st_ffi vs cs <> Edone. Lean holApplicationNotEdone keeps binder order op, env, st, vs, cs and the same disequality, proved by splitting the application_thm branches and checking each returns Estep/Effi/Etype_error or holReturn. Inherits reals_as_rational_cuts through holApplication (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsProps.lean",
+  "lean_name": "holApplicationFfiResults",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml",
+  "hol_name": "application_FFI_results",
+  "hol_line": 574,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture application_FFI_results_typed: HOL states application (FFI s) env st vs cs = Etype_error or application (FFI s) env st vs cs = Estep (env, st, Val (Conv NONE []), cs) or exists conf ws lnum, application (FFI s) env st vs cs = Effi (ExtCall s) conf ws lnum env st cs. Lean holApplicationFfiResults keeps binder order s, env, st, vs, cs and the same three disjuncts with MlString and BitVec 8/HolChar carriers. Inherits reals_as_rational_cuts through holApplication (SOUNDNESS item 8)."
+}
 ]
