@@ -2496,6 +2496,40 @@ run_probe itree_semantics_typed_probeScript.sml itree_semantics_typed_probe.out 
   safe_itree_cases_typed \
   "$cake_dir/semantics/alt_semantics/itree_semanticsScript.sml" \
   "$cake_dir/semantics/alt_semantics"
+run_probe itree_semantics_props_typed_probeScript.sml itree_semantics_props_typed_probe.out \
+  ctxt_frame_typed ctxt_typed small_state_typed e_step_result_typed \
+  push_def_typed return_def_typed application_def_typed continue_def_typed \
+  e_step_def_typed e_step_reln_def_typed small_eval_def_typed \
+  e_diverges_def_typed decl_eval_typed small_decl_state_typed \
+  decl_step_result_typed decl_continue_def_typed decl_step_def_typed \
+  decl_step_reln_def_typed small_eval_dec_def_typed \
+  small_decl_diverges_def_typed step_n_cml_expr_def_typed \
+  is_halt_cml_expr_def_typed step_to_halt_cml_def_typed \
+  step_n_cml_def_exported_typed is_halt_cml_def_exported_typed \
+  dstep_to_halt_cml_def_typed result_rel_rules_typed \
+  ctxt_frame_rel_rules_typed step_result_rel_rules_typed dstate_rel_def_typed \
+  deval_rel_rules_typed dstep_result_rel_rules_typed ctxt_rel_def_typed \
+  trace_prefix_def_typed is_Effi_def_primitive_typed \
+  is_Dffi_def_primitive_typed is_Effi_def_typed is_Dffi_def_typed \
+  get_ffi_def_typed dget_ffi_def_typed step_n_same_typed \
+  step_result_rel_not_Effi_typed dstep_result_rel_not_Dffi_typed \
+  trace_prefix_Div_typed step_n_alt_def_typed step_n_add_typed \
+  lprefix_lub_SING_typed lprefix_lub_LNIL_typed lprefix_lub_LCONS_typed \
+  lprefix_lub_LTL_typed cml_application_thm_typed application_not_Estuck_typed \
+  e_step_to_Estuck_typed step_n_cml_eq_Dstep_typed step_n_cml_alt_def_typed \
+  step_n_cml_add_typed is_halt_cml_step_n_cml_eq_typed \
+  decl_step_reln_eq_step_n_cml_typed small_eval_dec_eq_step_n_cml_typed \
+  dec_diverges_eq_step_to_halt_cml_typed trace_prefix_prefix_typed \
+  lprefix_chain_trace_prefix_typed trace_prefix_SOME_mono_typed \
+  trace_prefix_NONE_mono_typed io_events_mono_step_n_cml_typed \
+  step_n_cml_preserved_FFI_typed is_halt_step_n_eq_typed application_thm_typed \
+  application_FFI_results_typed application_eq_Effi_fields_typed \
+  application_not_Edone_typed estep_to_Edone_typed dstep_to_Ddone_typed \
+  is_halt_step_n_const_typed is_halt_step_n_min_typed \
+  step_until_halt_take_step_typed cml_itree_unfold_err_typed interp_typed \
+  trace_prefix_interp_typed \
+  "$cake_dir/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml" \
+  "$cake_dir/semantics/alt_semantics/proofs"
 run_probe itree_tau_typed_probeScript.sml itree_tau_typed_probe.out \
   path_ok_def_typed itree_rep_ok_def_typed Ret_rep_def_typed \
   Tau_rep_def_typed Vis_rep_def_typed itree_unfold_path_def_typed \
