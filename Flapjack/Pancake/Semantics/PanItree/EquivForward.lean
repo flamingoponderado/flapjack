@@ -1700,7 +1700,9 @@ theorem evalForward_seq {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
       cases res1 with
       | none =>
           have hTB1 : TreeForward s (evalTree first (bstHOL s)) none t1 :=
-            ihFirst none t1 hFirst (by intro h; cases h)
+            ihFirst none t1 hFirst (by
+              intro h
+              cases h)
           have hOra1 := evalOraclePreserved first s none t1 hFirst
           have hSpec2 := ihSecond none t1 ⟨hFirst.symm, rfl⟩ res t hEval hnt
           have hTB2 : TreeForward t1 (evalTree second (bstHOL t1)) res t := hSpec2

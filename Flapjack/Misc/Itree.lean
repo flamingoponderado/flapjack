@@ -3387,16 +3387,31 @@ theorem holStrongBisimUpfromAbs_coind {α β γ δ : Type}
       have hp2 : a0.2 = abs' := by rw [ha0]
       refine Or.inr (Or.inl ⟨e, k, k', rfl, fun l => ?_⟩)
       rcases hrec l with hr | ⟨r, h1, h2⟩
-      · have hr' : R a0 (k l) (k' l) := by rw [ha0]; exact hr
+      · have hr' : R a0 (k l) (k' l) := by
+          rw [ha0]
+          exact hr
         exact Or.inl hr'
-      · exact Or.inr ⟨r, by rw [hp1]; exact h1, by rw [hp2]; exact h2⟩
+      · exact Or.inr ⟨r,
+          by
+            rw [hp1]
+            exact h1,
+          by
+            rw [hp2]
+            exact h2⟩
     · rcases h3 with ⟨abs, abs', t, t', ha0, rfl, rfl, r, h1, h2⟩
       have hp1 : a0.1 = abs := by rw [ha0]
       have hp2 : a0.2 = abs' := by rw [ha0]
       exact Or.inr (Or.inr (Or.inl ⟨t, t', r, rfl,
-        by rw [hp1]; exact h1, by rw [hp2]; exact h2⟩))
+        by
+          rw [hp1]
+          exact h1,
+        by
+          rw [hp2]
+          exact h2⟩))
     · rcases h4 with ⟨abs, abs', t, t', ha0, rfl, rfl, hrec⟩
-      have hrec' : R a0 t t' := by rw [ha0]; exact hrec
+      have hrec' : R a0 t t' := by
+        rw [ha0]
+        exact hrec
       exact Or.inr (Or.inr (Or.inr ⟨t, t', rfl, hrec'⟩))
   have hmem : (a1, a2) ∈ S := by
     simpa [S] using h0
@@ -3758,11 +3773,15 @@ theorem holWeakBisimUpfromAbs_coind {α β γ δ : Type}
       rcases hcase with hall | ⟨n, n', r, hrec⟩
       · refine Or.inl ?_
         intro l
-        have hr : R a0 (k l) (k' l) := by rw [ha0]; exact hall l
+        have hr : R a0 (k l) (k' l) := by
+          rw [ha0]
+          exact hall l
         exact hr
       · refine Or.inr ⟨n, n', r, fun l => ?_⟩
         rcases hrec l with hr | ⟨hl, hr'⟩
-        · have hr' : R a0 (k l) (k' l) := by rw [ha0]; exact hr
+        · have hr' : R a0 (k l) (k' l) := by
+            rw [ha0]
+            exact hr
           exact Or.inl hr'
         · refine Or.inr ⟨?_, ?_⟩
           · rw [hp1]
@@ -3778,7 +3797,9 @@ theorem holWeakBisimUpfromAbs_coind {α β γ δ : Type}
       · rw [hp2]
         exact hy
     · rcases h4 with ⟨abs, abs', n, n', t, t', ha0, hx, hy, hrec⟩
-      have hrec' : R a0 t t' := by rw [ha0]; exact hrec
+      have hrec' : R a0 t t' := by
+        rw [ha0]
+        exact hrec
       exact Or.inr (Or.inr (Or.inr ⟨n, n', t, t', hx, hy, hrec'⟩))
   have hmem : (a1, a2) ∈ S := by
     simpa [S] using h0

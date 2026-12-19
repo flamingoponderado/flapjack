@@ -2825,7 +2825,9 @@ private theorem mrecFunpowRetP_decCall {width : Nat} {σ : Type} [NeZero width]
             rw [hbodyOut] at hEval
             dsimp only at hEval
             have hclockS : s.clock ≠ 0 := by
-              rw [show s.clock = k by rw [hsExt]; rfl]
+              rw [show s.clock = k by
+                rw [hsExt]
+                rfl]
               exact hk
             have hrunCallee : ∀ (resBody : Option (PanSemResultExact width))
                 (tBody : PanSemStateFiniteExact width σ),
@@ -3040,8 +3042,12 @@ private theorem mrecFunpowRetP_decCall {width : Nat} {σ : Type} [NeZero width]
                         hP resCont tCont
                           (setVarBState rt retv { bstHOL tBody with locals := s'.locals })
                           tBody.clock tBody.ffi hcontEval hsContExt hioContBody
-                          (fun fe hfe => hFfi fe (by rw [hres]; exact hfe))
-                          (fun hto => hTimeout (by rw [hres]; exact hto))
+                          (fun fe hfe => hFfi fe (by
+                            rw [hres]
+                            exact hfe))
+                          (fun hto => hTimeout (by
+                            rw [hres]
+                            exact hto))
                       refine ⟨(n1 + 1) + (n2 + 1), ?_⟩
                       rw [holMrecDecCallGen rt shape functionName arguments continuation s']
                       simp only [hargs, lookupCodeCanonicalHOL, hlook]
@@ -3210,7 +3216,9 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
             rw [hbodyOut] at hEval
             try dsimp only at hEval
             have hclockS : s.clock ≠ 0 := by
-              rw [show s.clock = k from by rw [hsExt]; rfl]
+              rw [show s.clock = k from by
+                rw [hsExt]
+                rfl]
               exact hk
             have hrunBody : ∀ (resBody : Option (PanSemResultExact width))
                 (postState : PanSemStateFiniteExact width σ),
@@ -3676,8 +3684,12 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                                           { bstHOL postState with locals := s'.locals })
                                         postState.clock postState.ffi hhOut hhandlerExt
                                         hioHPost
-                                        (fun fe hfe => hFfi fe (by rw [hres]; exact hfe))
-                                        (fun hto => hTimeout (by rw [hres]; exact hto))
+                                        (fun fe hfe => hFfi fe (by
+                                          rw [hres]
+                                          exact hfe))
+                                        (fun hto => hTimeout (by
+                                          rw [hres]
+                                          exact hto))
                                     refine ⟨(n1 + 1) + (nH + 1), ?_⟩
                                     rw [holMrecCallGen
                                       (some (kindOpt, some (handlerId, handlerVar,
