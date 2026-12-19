@@ -6745,6 +6745,7 @@ def hol_declaration_lines(
         header = re.compile(
             r"^(?:%s)\s+([A-Za-z0-9_']+)" % "|".join(HOL_HEADER_KEYWORDS)
         )
+        quoted_type = re.compile(r'^Type\s+"([A-Za-z0-9_\']+)"')
         sml_val = re.compile(r"^val\s+([A-Za-z0-9_']+)\s*=")
         # HOL ``Datatype:`` blocks put the declared type name on the next
         # line(s) (``name = ...``) and terminate with a top-level ``End``.  A
@@ -6812,7 +6813,7 @@ def hol_declaration_lines(
                 record_datatype(inline.group(1), number)
                 in_datatype = True
                 continue
-            match = header.match(line) or sml_val.match(line)
+            match = quoted_type.match(line) or header.match(line) or sml_val.match(line)
             if match:
                 names.setdefault(match.group(1), []).append(number)
         # Datatype-generated size definitions are indexed only when the file

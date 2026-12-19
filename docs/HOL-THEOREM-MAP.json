@@ -168393,5 +168393,374 @@
   "hol_line": 440,
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with the typed capture itree_unfold_err_typed: itree_unfold_err f (rel,err_f,err) seed equals case f seed of Ret' r => Ret r | Div' => Div | Vis' e g => Vis e (fun a => case a of INL x => Ret (err_f e x) | INR y => if rel e y then itree_unfold_err f (rel,err_f,err) (g y) else Ret (err e)). Lean holDivUnfoldErr_eq keeps binder order f, rel, errF, err0, seed, the same nested tuple argument, the result tree input α + β with .inl/.inr cases, the same recursive call, and maps Return/Div/Vis to holDivTreeRet/holDivDiv/holDivVis. The proof compares reps at every path by holDivItree_ext_rep and funext, case splitting on f seed and the path head as HOL does; the carrier is the reviewed path-function rendering and invalid is the bad-path sentinel. No premise or clause is added."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/SmallStep.lean",
+  "lean_name": "ExpValExn",
+  "hol_path": "cakeml/semantics/alt_semantics/smallStepScript.sml",
+  "hol_name": "exp_val_exn",
+  "hol_line": 41,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture exp_val_exn_typed: HOL Datatype exp_val_exn = Exp exp | Val v | Exn v. Lean ExpValExn keeps the constructor order and the payload types AstHOL.Exp, Value and Value; exact."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/SmallStep.lean",
+  "lean_name": "DeclCtxtFrame",
+  "hol_path": "cakeml/semantics/alt_semantics/smallStepScript.sml",
+  "hol_name": "decl_ctxt_frame",
+  "hol_line": 287,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture decl_ctxt_frame_typed: Cdmod mlstring (v sem_env) (dec list); CdlocalL (v sem_env) (dec list) (dec list); CdlocalG (v sem_env) (v sem_env) (dec list). Lean DeclCtxtFrame keeps the constructor order, payload order and carriers ModN, SemEnv Value and List Dec; exact."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/SmallStep.lean",
+  "lean_name": "DeclCtxt",
+  "hol_path": "cakeml/semantics/alt_semantics/smallStepScript.sml",
+  "hol_name": "decl_ctxt",
+  "hol_line": 294,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture decl_ctxt_typed: Type decl_ctxt = decl_ctxt_frame list. Lean DeclCtxt is the same List DeclCtxtFrame abbreviation; exact."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/SmallStep.lean",
+  "lean_name": "emptyDecEnv",
+  "hol_path": "cakeml/semantics/alt_semantics/smallStepScript.sml",
+  "hol_name": "empty_dec_env_def",
+  "hol_line": 317,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture empty_dec_env_def_typed: (empty_dec_env : phi sem_env) = <|v := nsEmpty; c := nsEmpty|>. Lean emptyDecEnv is polymorphic in the environment value type alpha and keeps the same two empty namespace fields; exact."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/SmallStep.lean",
+  "lean_name": "liftDecEnv",
+  "hol_path": "cakeml/semantics/alt_semantics/smallStepScript.sml",
+  "hol_name": "lift_dec_env_def",
+  "hol_line": 323,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture lift_dec_env_def_typed: forall mn env, lift_dec_env mn env = <|v := nsLift mn env.v; c := nsLift mn env.c|>. Lean liftDecEnv keeps the polymorphic value type alpha, binder order mn, env, and both nsLift fields; exact."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/SmallStep.lean",
+  "lean_name": "collapseEnv",
+  "hol_path": "cakeml/semantics/alt_semantics/smallStepScript.sml",
+  "hol_name": "collapse_env_def",
+  "hol_line": 330,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture collapse_env_def_typed: collapse_env base c for c : decl_ctxt_frame list and base : v sem_env matches [] => base, Cdmod mn env ds :: cs => extend_dec_env env (collapse_env base cs), CdlocalL lenv lds gds :: cs => extend_dec_env lenv (collapse_env base cs), and CdlocalG lenv genv gds :: cs => extend_dec_env (extend_dec_env genv lenv) (collapseEnv base cs). Lean collapseEnv keeps the function type base then c and the same four clauses; exact."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "AppResult",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "app_result",
+  "hol_line": 13,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture app_result_typed: Rval v -> app_result; Rraise v -> app_result. Lean AppResult has constructors rval and rraise carrying Value in that order; exact."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "thunkOpStore",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "thunk_op_def",
+  "hol_line": 18,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture thunk_op_def_typed: thunk_op s th_op vs matches (AllocThunk m, [v]) guarded by bad_thunk_update then store_alloc (Thunk m v) returning Rval (Loc F n), (UpdateThunk m, [Loc F lnum, v]) guarded by bad_thunk_update then store_assign lnum (Thunk m v) returning Rval (Conv NONE []), and otherwise NONE. Lean thunkOpStore keeps the binder order s, thOp, vs, the false source-location flag, the ThunkMode payload, the badThunkUpdate and store operations, and the Rval/Rraise app_result; exact."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "doAppStore",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "do_app_def",
+  "hol_line": 33,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture do_app_def_typed and the complete clause list itree_semanticsScript.sml:33-351. Lean doAppStore keeps the Store Value argument and List Value arguments, every listed op branch in order (ListAppend, Shift W8/W64, Equality, Arith, FromTo, Test, Opassign, Opref, Opderef, Aw8alloc, Aw8sub, Aw8sub_unsafe, Aw8length, Aw8update, Aw8update_unsafe, CopyStrStr, CopyStrAw8, CopyAw8Str, CopyAw8Aw8, XorAw8Str_unsafe, Implode, Explode, Strsub, Strlen, Strcat, VfromList, Vsub, Vsub_unsafe, Vlength, Aalloc, AallocEmpty, AallocFixed, Asub, Asub_unsafe, Alength, Aupdate, Aupdate_unsafe, ConfigGC, Env_id, ThunkOp and fallback NONE), the same safe and unsafe bounds failures, the same Rval/Rraise results and the same store update order. HOL word8 and char are the reviewed BitVec 8 carrier so the MAP n2w ORD conversions are identity. Inherits reals_as_rational_cuts through doArith and doTest (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "CtxtFrame",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "ctxt_frame",
+  "hol_line": 357,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture ctxt_frame_typed: Craise; Chandle (pat # exp) list; Capp op (v list) (exp list); Cforce num; Clog lop exp; Cif exp exp; Cmat_check (pat # exp) list v; Cmat (pat # exp) list v; Clet (varN option) exp; Ccon (((modN, conN) id) option) (v list) (exp list); Ctannot ast_t; Clannot locs. Lean CtxtFrame keeps all twelve constructors in that order and their payload types; exact."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "Ctxt",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "ctxt",
+  "hol_line": 371,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with HOL Type ctxt = ctxt_frame # v sem_env (itree_semanticsScript.sml:371), the typed capture ctxt_typed, and the expanded uses in push_def_typed and continue_def_typed. Lean Ctxt is the abbreviation CtxtFrame x SemEnv Value, the same product with SemEnv Value rendering v sem_env; exact."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "SmallState",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "small_state",
+  "hol_line": 373,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with HOL Type small_state = v sem_env # v store # exp_val_exn # ctxt list (itree_semanticsScript.sml:373), the typed capture small_state_typed, and the expanded uses in estep_def_typed. Lean SmallState expands to SemEnv Value x Store Value x ExpValExn x List Ctxt, the same four components and order; exact."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "EstepResult",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "estep_result",
+  "hol_line": 376,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture estep_result_typed: Estep small_state; Effi ffiname (word8 list) (word8 list) num (v sem_env) (v store) (ctxt list); Edone; Etype_error. Lean EstepResult keeps all four constructors in order and every payload type, with word8 as BitVec 8; exact."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "holPush",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "push_def",
+  "hol_line": 383,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture push_def_typed: forall env s e c cs, push env s e c cs = Estep (env, s, Exp e, (c, env) :: cs). Lean holPush keeps the binder order env, s, e, c, cs and the same tuple; exact."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "holReturn",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "return_def",
+  "hol_line": 387,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture return_def_typed: forall env s v c, return env s v c = Estep (env, s, Val v, c). Lean holReturn keeps the binder order env, s, v, c and the same tuple; exact."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "holApplication",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "application_def",
+  "hol_line": 391,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture application_def_typed: application op env s vs c dispatches getOpClass op; FunApp uses do_opapp returning Estep or Etype_error; Force inspects dest_thunk and pushes Capp Opapp [Conv NONE []] [] and Cforce n; the remaining class handles FFI n with an empty-name identity return, a nonempty Effi (ExtCall n) configuration bytes and continuation, the store W8array bytes, and otherwise calls do_app s op vs with Rraise producing Exn v in the original state and Rval returning in the updated state. Lean holApplication keeps the binder order op, env, s, vs, c and the same branch order, tuple nesting, empty MlString identity call and state choices. Inherits reals_as_rational_cuts through doAppStore (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "holContinue",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "continue_def",
+  "hol_line": 429,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture continue_def_typed and itree_semanticsScript.sml:429-481: all continuation clauses keep the same order and results (empty => Edone; Craise => Exn; Chandle => return; Capp with empty/nonempty expression list; Cforce force/store assign; Clog do_log; Cif do_if; Cmat_check can_pmatch_all; Cmat empty and cons with pat_bindings and pmatch; Clet nsOptBind; Ccon arity checks with build_conv and push; Ctannot and Clannot return). Lean holContinue keeps the binder order s, v, c and every clause. Inherits reals_as_rational_cuts through holApplication (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "holExnContinue",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "exn_continue_def",
+  "hol_line": 483,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture exn_continue_def_typed and itree_semanticsScript.sml:483-488: empty => Edone; Chandle pes with frame env prime => return env s v (Cmat_check pes v, env prime) :: c; any other frame => Estep (env, s, Exn v, c). Lean holExnContinue keeps the binder order env, s, v, c and the same clauses and environment variables; exact."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "holEstep",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "estep_def",
+  "hol_line": 490,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture estep_def_typed and itree_semanticsScript.sml:490-523: Val calls continue; Exp Lit returns; Raise pushes Craise; Handle pushes Chandle; Con checks do_con_check and handles REVERSE es with build_conv/push; Var looks up nsLookup; Fun returns Closure; App reverses arguments and calls application or pushes Capp; Log, If, Mat, Let, Letrec (ALL_DISTINCT MAP FST and build_rec_env), Tannot, Lannot all match the source; Exn calls exn_continue. Lean holEstep takes the same SmallState tuple and keeps the clauses, including the conditions and reversed argument order. Inherits reals_as_rational_cuts through holContinue and holApplication (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "Dstate",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "dstate",
+  "hol_line": 530,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture dstate_typed: recordtype.dstate with fields refs : v store_v list, next_type_stamp : num, next_exn_stamp : num, eval_state : eval_state option. Lean Dstate has fields refs, nextTypeStamp, nextExnStamp, evalState in that order with the same types; exact."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "Deval",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "deval",
+  "hol_line": 539,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture deval_typed: Decl dec; ExpVal (v sem_env) exp_val_exn (ctxt list) locs pat; Env (v sem_env). Lean Deval keeps the constructor order and payload types; exact."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "DstepResult",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "dstep_result",
+  "hol_line": 546,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture dstep_result_typed: Dstep dstate deval (decl_ctxt_frame list); Dtype_error; Ddone; Draise v; Dffi dstate (ffiname # word8 list # word8 list # num # v sem_env # ctxt list) locs pat (decl_ctxt_frame list). Lean DstepResult keeps all five constructors in order and the full right-nested six-component event tuple with HolFfiName and BitVec 8; exact."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "holDreturn",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "dreturn_def",
+  "hol_line": 556,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture dreturn_def_typed: forall st cs dev, dreturn st cs dev = Dstep st dev cs. Lean holDreturn keeps the binder order st, cs, dev and the same result; exact."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "holDpush",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "dpush_def",
+  "hol_line": 560,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture dpush_def_typed: forall st cs dev c, dpush st cs dev c = Dstep st dev (c :: cs). Lean holDpush keeps the binder order st, cs, dev, c; exact."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "holDcontinue",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "dcontinue_def",
+  "hol_line": 564,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture dcontinue_def_typed and itree_semanticsScript.sml:564-579: the seven clauses for [], Cdmod empty/nonempty declarations, CdlocalL empty/nonempty local declarations and CdlocalG empty/nonempty global declarations match the source with extend_dec_env, lift_dec_env, empty_dec_env and dpush/dreturn. Lean holDcontinue keeps the binder order env prime, st, c and every clause; exact."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "holDstep",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "dstep_def",
+  "hol_line": 581,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture dstep_def_typed and itree_semanticsScript.sml:581-632: all declaration clauses are preserved (Dlet checks pat_bindings and every_exp one_con_check; Dletrec checks ALL_DISTINCT MAP FST and EVERY every_exp; Dtype updates next_type_stamp and builds tdefs after check_dup_ctors; Dtabbrev returns empty_dec_env; Dexn updates next_exn_stamp and builds nsSing ExnStamp; Dmod and Dlocal push contexts; Denv uses declare_env; Env calls dcontinue; ExpVal Val/Exn/general uses pmatch, Draise or estep and propagates Estep/Effi/Edone/Etype_error). Lean holDstep keeps binder order benv, st, dev, c and every clause and state update. Inherits reals_as_rational_cuts through holEstep (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "holIsHalt",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "is_halt_def",
+  "hol_line": 634,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture is_halt_def_typed: Dffi, Ddone, Draise and Dtype_error are true; all other results including Dstep are false. Lean holIsHalt keeps the same true/false clauses in order; exact."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "holStepN",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "step_n_def",
+  "hol_line": 642,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture step_n_def_typed: step_n benv 0 e = e; step_n benv (SUC n) (Dstep st dev c) = step_n benv n (dstep st dev c); and all other cases return e. Lean holStepN keeps the binder order benv, then Nat and result, the zero and successor Dstep recursion and the fallback. Inherits reals_as_rational_cuts through holDstep (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "NextRes",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "next_res",
+  "hol_line": 649,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture next_res_typed: Ret; Div; Err; Act dstate (ffiname # word8 list # word8 list # num # v sem_env # ctxt list) locs pat (decl_ctxt_frame list). Lean NextRes keeps all four constructors in order, with BitVec 8 word8 lists and the full six-component event tuple; exact."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "holStepUntilHalt",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "step_until_halt_def",
+  "hol_line": 658,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture step_until_halt_def_typed: step_until_halt benv d evaluates some n. is_halt (step_n benv n d); NONE yields Div; SOME n dispatches the n-step result with Dtype_error -> Err, Dffi st ev locs pat c -> Act st ev locs pat c and all other results -> Ret. Lean holStepUntilHalt keeps the binder order benv, d, renders HOL option choice with holOptionSome (the tagged HOL some binder), and keeps the same result dispatch. Inherits reals_as_rational_cuts through holStepN (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "ItreeResult",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "result",
+  "hol_line": 670,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture result_typed: Termination; Error; FinalFFI (ffiname # word8 list # word8 list) ffi_outcome. Lean ItreeResult keeps all three constructors in order with termination, error and finalFFI carrying the event triple and HolFfiOutcome; exact."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "holCmlItreeUnfoldErr",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "cml_itree_unfold_err_def",
+  "hol_line": 675,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture cml_itree_unfold_err_def_typed: forall f : alpha -> (beta list, ffiname # word8 list # word8 list, result, alpha) itree_next, cml_itree_unfold_err f = itree_unfold_err f ((fun (_, _, ws) r => LENGTH ws = LENGTH r), FinalFFI, fun e => FinalFFI e FFI_failed). Lean holCmlItreeUnfoldErr keeps the type parameters alpha, beta, the same f type over HolDivItreeNext, the relation comparing the third event list length with the answer list length, ItreeResult.finalFFI and the FFI_failed fallback. The carrier HolDivItree is the reviewed path-function rendering of HOL itree; no clause or premise changes."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "holInterp",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "interp_def",
+  "hol_line": 682,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture interp_def_typed: interp benv e applies cml_itree_unfold_err to a step lambda; Ret -> Ret' Termination; Div -> Div'; Err -> Ret' Error; Act st (s, ws1, ws2, n, env, cs) locs p c -> Vis' (s, ws1, ws2) with answer word8 list calling dreturn on st with refs updated by LUPDATE (W8array r) n and ExpVal env (Val (Conv NONE [])) cs locs p. Lean holInterp keeps the binder order benv, e, the same branches and tuple nesting, renders LUPDATE by List.set and the itree constructors over HolDivItree. Inherits reals_as_rational_cuts through holStepUntilHalt (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "holStartDstate",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "start_dstate_def",
+  "hol_line": 698,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture start_dstate_def_typed: start_dstate = <| refs := []; next_type_stamp := 2; next_exn_stamp := 4; eval_state := NONE |>. Lean holStartDstate sets the same four fields; exact."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "holStartEnv",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "start_env_def",
+  "hol_line": 704,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture start_env_def_typed: start_env has v = Bind [] [] and c = Bind with the eight entries :: arity 2 TypeStamp :: 1, [] arity 0 TypeStamp [] 1, True 0 TypeStamp True 0, False 0 TypeStamp False 0, Subscript ExnStamp 3, Div ExnStamp 2, Chr ExnStamp 1, Bind ExnStamp 0, all with empty module list. Lean holStartEnv keeps the field order, entry order and stamps, with ofString rendering the ASCII mlstring literals in MlString; exact."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "holItreeSemantics",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "itree_semantics_def",
+  "hol_line": 714,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture itree_semantics_def_typed: forall prog : dec list, itree_semantics prog = interp start_env (Dstep start_dstate (Decl (Dlocal [] prog)) []). Lean holItreeSemantics keeps the single binder prog and the same start state, environment, declaration wrapper and empty continuation, returning the HolDivItree path-function carrier. Inherits reals_as_rational_cuts through holInterp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "HolSafeItree",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "safe_itree",
+  "hol_line": 719,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the HOL CoInductive safe_itree (itree_semanticsScript.sml:719-724) and the typed rule capture safe_itree_rules_typed: (safe_itree P (Ret Termination)) and (safe_itree P (Ret (FinalFFI e f))) and (safe_itree P Div) and ((forall s. P s => safe_itree P (rest s)) => safe_itree P (Vis e rest)). Lean HolSafeItree is membership in the greatest fixed point of holSafeItreeFunctional, with the same four clauses, P : alpha -> Bool and the relation as a Lean Prop as for the reviewed CoInductive itree_wbisim rows. The itree carrier is HolDivItree, the reviewed path-function rendering of HOL itree."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "holSafeItree_coind",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "safe_itree_coind",
+  "hol_line": 719,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the generated HOL CoInductive coinduction principle safe_itree_coind captured as safe_itree_coind_typed: forall P safe_itree prime, (forall a0. safe_itree prime a0 => a0 = Ret Termination or exists e f. a0 = Ret (FinalFFI e f) or a0 = Div or exists e rest. a0 = Vis e rest and forall s. P s => safe_itree prime (rest s)) => forall a0. safe_itree prime a0 => safe_itree P a0. Lean holSafeItree_coind keeps the binder order P, safe prime, the single implication premise with the four clauses in order and the final universal implication, rendered over HolDivItree with bool P s as P s = true and safe prime as Prop. It is proved from OrderHom.le_gfp exactly as the greatest-fixed-point characterization; no clause or premise changes."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "holSafeItree_cases",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "safe_itree_cases",
+  "hol_line": 719,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the generated HOL CoInductive case principle safe_itree_cases captured as safe_itree_cases_typed: forall P a0, safe_itree P a0 iff a0 = Ret Termination or exists e f. a0 = Ret (FinalFFI e f) or a0 = Div or exists e rest. a0 = Vis e rest and forall s. P s => safe_itree P (rest s). Lean holSafeItree_cases keeps the binder order P, t, the iff and the four disjuncts in order over HolDivItree, with bool P s as P s = true and safe_itree as the gfp Prop relation; exact apart from the documented itree carrier and Prop rendering."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemantics.lean",
+  "lean_name": "holSafeItree_rules",
+  "hol_path": "cakeml/semantics/alt_semantics/itree_semanticsScript.sml",
+  "hol_name": "safe_itree_rules",
+  "hol_line": 719,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the generated HOL CoInductive rule principle safe_itree_rules captured as safe_itree_rules_typed: forall P, the conjunction of safe_itree P (Ret Termination), forall e f. safe_itree P (Ret (FinalFFI e f)), safe_itree P Div, and forall e rest. (forall s. P s => safe_itree P (rest s)) => safe_itree P (Vis e rest). Lean holSafeItree_rules keeps the binder P and the four conjuncts in order over HolDivItree, with bool P s as P s = true and safe_itree as the gfp Prop relation; each conjunct is established from holSafeItree_cases.mpr."
 }
 ]

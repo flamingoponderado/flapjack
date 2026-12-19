@@ -2481,6 +2481,21 @@ run_probe itree_div_typed_probeScript.sml itree_div_typed_probe.out \
   itree_distinct_typed itree_cases_typed itree_CASE_typed \
   itree_CASE_eq_typed itree_unfold_err_typed \
   "$hol_dir/src/coalgebras/itreeScript.sml" "$cake_dir/pancake/semantics"
+run_probe itree_semantics_typed_probeScript.sml itree_semantics_typed_probe.out \
+  exp_val_exn_typed decl_ctxt_frame_typed decl_ctxt_typed \
+  empty_dec_env_def_typed lift_dec_env_def_typed collapse_env_def_typed \
+  app_result_typed ctxt_frame_typed ctxt_typed small_state_typed \
+  estep_result_typed dstate_typed deval_typed dstep_result_typed \
+  next_res_typed result_typed thunk_op_def_typed do_app_def_typed \
+  push_def_typed return_def_typed application_def_typed continue_def_typed \
+  exn_continue_def_typed estep_def_typed dreturn_def_typed dpush_def_typed \
+  dcontinue_def_typed dstep_def_typed is_halt_def_typed step_n_def_typed \
+  step_until_halt_def_typed cml_itree_unfold_err_def_typed interp_def_typed \
+  start_dstate_def_typed start_env_def_typed itree_semantics_def_typed \
+  safe_itree_type_typed safe_itree_rules_typed safe_itree_coind_typed \
+  safe_itree_cases_typed \
+  "$cake_dir/semantics/alt_semantics/itree_semanticsScript.sml" \
+  "$cake_dir/semantics/alt_semantics"
 run_probe itree_tau_typed_probeScript.sml itree_tau_typed_probe.out \
   path_ok_def_typed itree_rep_ok_def_typed Ret_rep_def_typed \
   Tau_rep_def_typed Vis_rep_def_typed itree_unfold_path_def_typed \

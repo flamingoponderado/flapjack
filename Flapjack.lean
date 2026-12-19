@@ -23,6 +23,8 @@ import Flapjack.EvaluateHOL.Definition
 import Flapjack.EvaluateHOL.Clock
 import Flapjack.EvaluateHOL.ClockFull
 import Flapjack.SemanticsHOL
+import Flapjack.AltSemantics.SmallStep
+import Flapjack.AltSemantics.ItreeSemantics
 import Flapjack.SemanticPrimitivesHOL.EvalState
 import Flapjack.SemanticPrimitivesHOL.Concrete
 import Flapjack.SemanticPrimitivesHOL.Eval
