@@ -27,6 +27,7 @@ import Flapjack.AltSemantics.SmallStep
 import Flapjack.AltSemantics.SmallStepProps
 import Flapjack.AltSemantics.ItreeSemantics
 import Flapjack.AltSemantics.ItreeSemanticsProps
+import Flapjack.AltSemantics.ItreeSemanticsEquiv
 import Flapjack.SemanticPrimitivesHOL.EvalState
 import Flapjack.SemanticPrimitivesHOL.Concrete
 import Flapjack.SemanticPrimitivesHOL.Eval

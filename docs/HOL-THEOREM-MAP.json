@@ -169536,5 +169536,103 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Source comparison with the typed capture trace_prefix_interp_typed: HOL states trace_prefix 0 (oracle, ffi_st) (interp env e) = ([], NONE) and trace_prefix (SUC n) (oracle, ffi_st) (interp env e) equals the case on step_until_halt env e with Ret/Div/Err/Act branches, oracle return/final branches, length mismatch conditions, LUPDATE refs update and IO_event/ZIP prefix. Lean holTracePrefixInterp keeps binder order oracle, ffiSt, env, e, n and the same conjunction, case structure, List.set/Dstate refs update, ws.zip and HolFfiOutcome result rendering. Inherits reals_as_rational_cuts through holInterp/holStepUntilHalt (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDstepExpValExp",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "dstep_ExpVal_Exp",
+  "hol_line": 144,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture dstep_ExpVal_Exp_typed: HOL states dstep env st (ExpVal env' (Exp e) cs locs p) dcs equals the case on estep (env', st.refs, Exp e, cs) with Dstep/Dffi/Ddone/Dtype_error arms. Lean holDstepExpValExp keeps binder order env, st, env', e, cs, locs, p, dcs and the same arms via holDreturn/dffi/edone/etypeError. Inherits reals_as_rational_cuts through holDstep/holEstep (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDeclStepExpValExp",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "decl_step_ExpVal_Exp",
+  "hol_line": 157,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture decl_step_ExpVal_Exp_typed: HOL states decl_step env (st, ExpVal env' (Exp e) ec locs p, c) equals the case on e_step (env', (st.refs, st.ffi), Exp e, ec) with Dstep/Dabort/Ddone arms. Lean holDeclStepExpValExp keeps binder order env, st, env', e, ec, locs, p, c and the same case arms and state update. Inherits reals_as_rational_cuts through smallEStep/smallDeclStep (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holIsDffiEqIsEffiSingle",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "is_Dffi_eq_is_Effi_single",
+  "hol_line": 276,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture is_Dffi_eq_is_Effi_single_typed: HOL states is_Dffi (dstep env dsta (ExpVal env' ev cs l p) dcs) iff is_Effi (estep (env', dsta.refs, ev, cs)). Lean holIsDffiEqIsEffiSingle keeps binder order env, dsta, env', ev, cs, l, p, dcs and renders the Boolean equivalence as iff between = true assertions. Inherits reals_as_rational_cuts through holDstep/holEstep (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDstateOf",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "dstate_of_def",
+  "hol_line": 1637,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture dstate_of_def_typed: HOL defines dstate_of st as the dstate with refs, next_type_stamp, next_exn_stamp and eval_state copied from st. Lean holDstateOf keeps the same binder and all four fields in Dstate field order; clock and ffi are absent as in HOL."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDstateRelDstateOf",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "dstate_rel_dstate_of",
+  "hol_line": 1646,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture dstate_rel_dstate_of_typed: HOL states dstate_rel dst st iff dstate_of st = dst. Lean holDstateRelDstateOf keeps binder order dst, st and states the same iff over the reviewed dstateRel/holDstateOf carriers, proved by the four field equalities."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holItreeOf",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "itree_of_def",
+  "hol_line": 1653,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture itree_of_def_typed: HOL defines itree_of st env prog as interp env (Dstep (dstate_of st) (Decl (Dlocal [] prog)) []). Lean holItreeOf keeps binder order st, env, prog, holDstateOf, the Decl (Dlocal [] prog) payload and empty declaration context, returning the reviewed HolDivItree carrier. The HOL Overload itree_ffi is rendered as the untagged helper itreeFfi. Inherits reals_as_rational_cuts through holInterp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holStartDstateThm",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "start_dstate",
+  "hol_line": 1855,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture start_dstate_typed: HOL states dstate_of (FST (THE (prim_sem_env ffi))) = start_dstate for every FFI state. Lean holStartDstateThm keeps the ffi binder and projection/dstateOf/startDstate carriers; THE (prim_sem_env ffi) is primSemEnvThe, which supplies the Nonempty inhabitedness witness for holThe from ffi and the empty declaration environment, preserving HOL's total THE (including its unreachable NONE). Inherits reals_as_rational_cuts through primSemEnv/EvaluateHOL.evaluateDecs (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holStartEnvThe",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "start_env",
+  "hol_line": 1861,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture start_env_typed: HOL states SND (THE (prim_sem_env ffi)) = start_env for every FFI state. Lean holStartEnvThe keeps the ffi binder and the same SND/THE projection via primSemEnvThe (holThe with the inhabitedness witness built from ffi) and holStartEnv. Inherits reals_as_rational_cuts through primSemEnv/EvaluateHOL.evaluateDecs (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holPrimSemEnvChangeFfi",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "prim_sem_env_change_ffi",
+  "hol_line": 1867,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture prim_sem_env_change_ffi_typed: HOL states (FST (THE (prim_sem_env f))) with ffi := f' = FST (THE (prim_sem_env f')) with independent FFI-state types β and α. Lean holPrimSemEnvChangeFfi keeps independent f, f' binders and the same projection/equality; HOL's cross-type record update is rendered by EvaluateProps.stateWithFfi, and THE (prim_sem_env _) by primSemEnvThe as in start_dstate. Inherits reals_as_rational_cuts through primSemEnv/EvaluateHOL.evaluateDecs (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holItreeSemanticsItreeOf",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "itree_semantics_itree_of",
+  "hol_line": 1873,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture itree_semantics_itree_of_typed: HOL states forall ffi prog, itree_of (FST (THE (prim_sem_env ffi))) start_env prog = itree_semantics prog. Lean holItreeSemanticsItreeOf keeps ffi, prog and the same projection and itree_of/itree_semantics carriers, using primSemEnvThe for THE and holStartDstateThm to identify the dstate. Inherits reals_as_rational_cuts through holItreeOf/holItreeSemantics (SOUNDNESS item 8)."
 }
 ]

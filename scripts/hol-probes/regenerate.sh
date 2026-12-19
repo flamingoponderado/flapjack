@@ -2530,6 +2530,41 @@ run_probe itree_semantics_props_typed_probeScript.sml itree_semantics_props_type
   trace_prefix_interp_typed \
   "$cake_dir/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml" \
   "$cake_dir/semantics/alt_semantics/proofs"
+run_probe itree_semantics_equiv_typed_probeScript.sml \
+  itree_semantics_equiv_typed_probe.out \
+  small_eval_decs_type_typed small_eval_decs_rules_typed \
+  small_eval_decs_cases_typed decl_step_to_Ddone_typed \
+  e_step_ffi_changed_typed decl_step_ffi_changed_typed \
+  dstate_of_def_typed itree_of_def_typed \
+  do_app_cases_typed do_app_rel_typed application_rel_typed \
+  application_rel_FFI_type_error_typed application_rel_FFI_step_typed \
+  dstep_ExpVal_Exp_typed decl_step_ExpVal_Exp_typed \
+  step_result_rel_single_typed is_Dffi_eq_is_Effi_single_typed \
+  dstep_result_rel_single_typed dstep_result_rel_n_typed \
+  estep_to_Effi_typed dstep_to_Dffi_typed \
+  decl_step_ffi_changed_dstep_to_Dffi_typed \
+  dstep_result_rel_single_FFI_typed \
+  step_result_rel_single_FFI_error_typed \
+  dstep_result_rel_single_FFI_strong_typed \
+  dstep_result_rel_single_FFI_error_typed interp_Ret_Termination_typed \
+  interp_Ret_Error_typed interp_Div_typed dstep_not_SharedMem_typed \
+  do_app_not_SharedMem_typed application_not_SharedMem_typed \
+  decl_step_not_SharedMem_typed trace_prefix_dec_Error_typed \
+  trace_prefix_dec_Termination_typed trace_prefix_dec_FinalFFI_typed \
+  decl_step_trace_prefix_io_events_lemma_typed \
+  trace_prefix_decl_step_io_events_lemma_typed \
+  dstate_rel_dstate_of_typed small_eval_decs_eq_Dlocal_typed \
+  small_eval_decs_trace_prefix_termination_typed \
+  trace_prefix_small_eval_decs_termination_typed \
+  small_eval_decs_trace_prefix_type_error_typed \
+  trace_prefix_small_eval_decs_type_error_typed \
+  small_eval_decs_trace_prefix_ffi_error_typed \
+  trace_prefix_small_eval_decs_ffi_error_typed \
+  decl_step_trace_prefix_io_events_typed \
+  trace_prefix_decl_step_io_events_typed start_dstate_typed start_env_typed \
+  prim_sem_env_change_ffi_typed itree_semantics_itree_of_typed \
+  "$cake_dir/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml" \
+  "$cake_dir/semantics/alt_semantics/proofs"
 run_probe itree_tau_typed_probeScript.sml itree_tau_typed_probe.out \
   path_ok_def_typed itree_rep_ok_def_typed Ret_rep_def_typed \
   Tau_rep_def_typed Vis_rep_def_typed itree_unfold_path_def_typed \
