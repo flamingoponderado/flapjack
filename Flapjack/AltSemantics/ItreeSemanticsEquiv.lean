@@ -994,4 +994,115 @@ theorem holDstepResultRelSingleFFI {α β : Type} :
                               doApp, doAppNumericCore, doAppBasic, hlookSt,
                               callFFIHOL, hnameNe, hor, hlen]
 
+/-- HOL `dstep_result_rel_single_FFI_strong`
+    (`itree_semanticsEquivScript.sml:500-542`).
+    About 2.5x HOL's 43-line proof because the ctxtRel and oracle-result
+    branches are explicit. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "dstep_result_rel_single_FFI_strong" 500]
+theorem holDstepResultRelSingleFFIStrong {α : Type} :
+    ∀ (dsta : Dstate) (deva : Deval) (dcsa : List DeclCtxtFrame)
+      (dstb : State α) (devb : DeclEval) (dcsb : List DeclCtxtFrame)
+      (env : SemEnv Value) (dsta' : Dstate) (s : MlString)
+      (conf ws : List (BitVec 8)) (lnum : Nat) (eenv : SemEnv Value)
+      (cs1 : List Ctxt) (locs : Locs) (pat : Pat)
+      (dcsa' : List DeclCtxtFrame),
+      DstepResultRel (.dstep dsta deva dcsa) (.dstep (dstb, devb, dcsb)) ∧
+        holDstep env dsta deva dcsa =
+          .dffi dsta' (.extCall s, conf, ws, lnum, eenv, cs1) locs pat dcsa' →
+      ∃ (env' : SemEnv Value) (ffi : HolFfiState α) (conf' : MlString)
+        (cs2 : List SmallCtxt) (b : Bool),
+        conf = conf'.explode ∧
+        deva = .expVal env' (.val (.litv (.strLit conf')))
+          ((.capp (.ffi s) [.loc b lnum] [], eenv) :: cs1) locs pat ∧
+        devb = .expVal env' (.val (.litv (.strLit conf')))
+          ((.capp (.ffi s) [.loc b lnum] () [], eenv) :: cs2) locs pat ∧
+        storeLookup lnum dsta.refs = some (.w8array ws) ∧
+        s ≠ MlString.implode [] ∧
+        dgetFfi (.dstep (dstb, devb, dcsb)) = some ffi ∧
+        smallDeclStep env (dstb, devb, dcsb) =
+          match ffi.oracle (.extCall s) ffi.ffiState conf ws with
+          | .ret ffi' ws' =>
+              if ws'.length ≠ ws.length then
+                .dabort (.ffiError
+                  { name := .extCall s, configuration := conf, bytes := ws,
+                    outcome := .failed })
+              else
+                .dstep ({ dstb with
+                    refs := dstb.refs.set lnum (.w8array ws'),
+                    ffi := { dstb.ffi with
+                      ffiState := ffi'
+                      ioEvents := dstb.ffi.ioEvents ++
+                        [{ name := .extCall s, configuration := conf,
+                           bytes := ws.zip ws' }] } },
+                  .expVal eenv (.val (.conv none [])) cs2 locs pat, dcsb)
+          | .final outcome =>
+              .dabort (.ffiError
+                { name := .extCall s, configuration := conf, bytes := ws,
+                  outcome := outcome }) := by
+  intro dsta deva dcsa dstb devb dcsb env dsta' s conf ws lnum eenv cs1
+    locs pat dcsa' h
+  rcases h with ⟨hrel, hstep⟩
+  cases hrel with
+  | dstep hdrel hdevrel =>
+      obtain ⟨envA, confA, b, hdst, hdcs, hdeva, hconf, hlook, hne⟩ :=
+        (holDstepToDffi env dsta deva dcsa dsta' s conf ws lnum eenv cs1
+          locs pat dcsa').mp hstep
+      have hstRefs : dsta.refs = dstb.refs := hdrel.1
+      have hlookSt : storeLookup lnum dstb.refs = some (.w8array ws) := by
+        rw [← hstRefs]
+        exact hlook
+      have hnameNe : (.extCall s : HolFfiName) ≠ .extCall (MlString.implode []) := by
+        intro hc
+        exact hne (HolFfiName.extCall.inj hc)
+      have hlookStore : dstb.refs[lnum]? = some (.w8array ws) := by
+        simpa [storeLookup] using hlookSt
+      have hassign (bytes : List (BitVec 8)) :
+          storeAssign lnum (.w8array bytes) dstb.refs =
+            some (dstb.refs.set lnum (.w8array bytes)) := by
+        simp [storeAssign, hlookStore, storeValueSameType]
+      cases hdevrel with
+      | decl d => cases hdeva
+      | env e => cases hdeva
+      | expVal hctxt =>
+          rename_i ctx1 scs env0 ev0 l0 p0
+          injection hdeva with henv0 hev0 hctxEq hlocs0 hpat0
+          rw [hctxEq] at hctxt
+          cases scs with
+          | nil =>
+              unfold ctxtRel at hctxt
+              cases hctxt
+          | cons head cs2 =>
+              rcases head with ⟨sframe, senv⟩
+              unfold ctxtRel at hctxt
+              cases hctxt with
+              | cons hhead htail =>
+                  rcases hhead with ⟨hframe, henveq⟩
+                  cases hframe with
+                  | capp op vs es =>
+                      rw [← henveq]
+                      rw [henv0, hev0, hlocs0, hpat0]
+                      subst conf
+                      refine ⟨envA, dstb.ffi, confA, cs2, b, rfl, ?_, ?_,
+                        hlook, hne, rfl, ?_⟩
+                      · rw [hctxEq]
+                      · rfl
+                      · cases hor : dstb.ffi.oracle (.extCall s)
+                            dstb.ffi.ffiState confA.explode ws with
+                        | final outcome =>
+                            simp [smallDeclStep, smallEStep, smallContinue,
+                              smallApplication, getOpClass, doApp,
+                              doAppNumericCore, doAppBasic, hlookSt,
+                              callFFIHOL, hnameNe, hor]
+                        | ret ffiSt ws' =>
+                            by_cases hlen : ws'.length = ws.length
+                            · simp [smallDeclStep, smallEStep, smallContinue,
+                                smallApplication, smallReturn, getOpClass, doApp,
+                                doAppNumericCore, doAppBasic, hlookSt, callFFIHOL,
+                                hnameNe, hor, hlen, hassign]
+                            · simp [smallDeclStep, smallEStep, smallContinue,
+                                smallApplication, getOpClass, doApp,
+                                doAppNumericCore, doAppBasic, hlookSt,
+                                callFFIHOL, hnameNe, hor, hlen]
+
 end Flapjack.AltSemantics
