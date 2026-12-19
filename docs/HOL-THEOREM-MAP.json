@@ -169634,5 +169634,45 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Source comparison with the typed capture itree_semantics_itree_of_typed: HOL states forall ffi prog, itree_of (FST (THE (prim_sem_env ffi))) start_env prog = itree_semantics prog. Lean holItreeSemanticsItreeOf keeps ffi, prog and the same projection and itree_of/itree_semantics carriers, using primSemEnvThe for THE and holStartDstateThm to identify the dstate. Inherits reals_as_rational_cuts through holItreeOf/holItreeSemantics (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "SmallEvalDecs",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "small_eval_decs",
+  "hol_line": 1084,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_eval_decs_type_typed, small_eval_decs_rules_typed and small_eval_decs_cases_typed: HOL's three rules (nil empty_dec_env, d::ds with Rval env and Rval result combined by combine_dec_result env r, and Rerr propagation) and the same case disjunction are ported as the Prop-valued inductive SmallEvalDecs over SemEnv, State, List Dec and State x Result (SemEnv Value) Value. extend_dec_env env benv is Lean extendDecEnv env benv, env +++ benv has the same new_env-first order, and combine_dec_result is combineDecResult. Inherits reals_as_rational_cuts through smallEvalDec/smallDeclStep because the body mentions the tagged evaluator (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "holDeclStepToDdone",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "decl_step_to_Ddone",
+  "hol_line": 1106,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture decl_step_to_Ddone_typed: HOL states forall env st dev ds, decl_step env (st, dev, ds) = Ddone iff exists e, dev = Env e and ds = []. Lean holDeclStepToDdone keeps binder order env, st, dev, ds and the same existential and conjunction, rendering decl_step as smallDeclStep and Ddone/Env as ddone/env. Inherits reals_as_rational_cuts through smallDeclStep/smallEStep (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "holEStepFfiChanged",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "e_step_ffi_changed",
+  "hol_line": 1711,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture e_step_ffi_changed_typed: HOL's forall env st ffi ev cs ffi' env' st' ev' cs' with conjunctive premise e_step ... = Estep ... and ffi <> ffi' implies the eight witnesses s, conf, lnum, ccs, ws, ffi_st, ws', b and the same equalities (Val (Litv (StrLit conf)), capp FFI stack, store_lookup, nonempty name, oracle return, equal lengths, Val (Conv NONE []), ccs, LUPDATE store, ffi oracle/state/io_events with IO_event ZIP). Lean holEStepFfiChanged keeps the binder order and grouped premise, renders MAP (fun c => n2w (ORD c)) (explode conf) as conf.explode (MlString.explode already yields List (BitVec 8)), and uses HolIoEvent record fields. Inherits reals_as_rational_cuts through smallEStep/smallApplication (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
+  "lean_name": "holDeclStepFfiChanged",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml",
+  "hol_name": "decl_step_ffi_changed",
+  "hol_line": 1754,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture decl_step_ffi_changed_typed: HOL's forall benv st dev dcs st' dev' dcs' with conjunctive premise decl_step ... = Dstep ... and st.ffi <> st'.ffi implies the twelve witnesses env, conf, s, lnum, env', ccs, locs, pat, ws, ffi_st, ws', b and the same ExpVal/capp stack shape, store_lookup, nonempty name, oracle return, equal lengths, dev' ExpVal shape, state update of refs and nested ffi state/io_events, and dcs = dcs'. Lean holDeclStepFfiChanged keeps the exact binder and witness order, renders MAP (fun c => n2w (ORD c)) (explode conf) as conf.explode, and uses State/HolFfiState record updates. Inherits reals_as_rational_cuts through smallDeclStep/smallEStep (SOUNDNESS item 8)."
 }
 ]

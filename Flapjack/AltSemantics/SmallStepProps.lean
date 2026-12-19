@@ -5,6 +5,7 @@ public import Flapjack.EvaluateProps
 public import Flapjack.EvaluateProps.DoApp
 public import Flapjack.SemanticPrimitivesHOL.ApplyProps
 public import Flapjack.SemanticPrimitivesHOL.ApplyFfiSame
+public import Flapjack.SemanticPrimitivesHOL.StoreSource
 
 @[expose] public section
 
@@ -642,6 +643,1114 @@ theorem holIoEventsMonoDeclStep {σ : Type} (env : SemEnv Value)
       ioEventsMonoHOL dst1.1.ffi dst2.1.ffi := by
   intro h
   exact smallDeclStep_ioEventsMono env dst1 dst2 h
+
+/-- HOL `Inductive small_eval_decs`
+    (`smallStepPropsScript.sml:1084-1093`): evaluation of a top-level
+    declaration list in the small-step declaration semantics. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "small_eval_decs" 1084]
+inductive SmallEvalDecs {σ : Type} :
+    SemEnv Value → State σ → List Dec →
+    State σ × Result (SemEnv Value) Value → Prop where
+  | nil (benv : SemEnv Value) (st : State σ) :
+      SmallEvalDecs benv st [] (st, .val emptyDecEnv)
+  | consVal {benv d ds env r st st' st''} :
+      smallEvalDec benv (st, .decl d, []) (st', .val env) →
+      SmallEvalDecs (extendDecEnv env benv) st' ds (st'', r) →
+      SmallEvalDecs benv st (d :: ds) (st'', combineDecResult env r)
+  | consErr {benv d ds e st st'} :
+      smallEvalDec benv (st, .decl d, []) (st', .err e) →
+      SmallEvalDecs benv st (d :: ds) (st', .err e)
+
+private theorem smallApplication_ne_estuck_step {σ : Type} (op : Op)
+    (env : SemEnv Value) (s : Store Value × HolFfiState σ) (vs : List Value)
+    (c : List SmallCtxt) : smallApplication op env s vs c ≠ .estuck := by
+  unfold smallApplication
+  cases getOpClass op with
+  | funApp =>
+      cases doOpApp vs with
+      | none => simp
+      | some p =>
+          cases p with
+          | mk env' e => simp
+  | force =>
+      cases vs with
+      | nil => simp
+      | cons v rest =>
+          cases rest with
+          | nil =>
+              cases v with
+              | litv l => simp
+              | conv st vals => simp
+              | closure env' n e => simp
+              | recclosure env' funs n => simp
+              | loc b n =>
+                  cases hd : destThunk [.loc b n] s.1 with
+                  | badRef => simp [hd]
+                  | notThunk => simp [hd]
+                  | isThunk mode val =>
+                      cases mode with
+                      | evaluated => simp [hd]
+                      | notEvaluated => simp [hd]
+              | vectorv vals => simp
+              | env st id => simp
+          | cons w rest' => simp
+  | evalOp =>
+      cases doApp s op vs with
+      | none => simp
+      | some p =>
+          cases p with
+          | mk sp r =>
+              cases r with
+              | val v => simp [smallReturn]
+              | err e =>
+                  cases e with
+                  | raise v => simp
+                  | abort a => simp
+  | simple =>
+      cases doApp s op vs with
+      | none => simp
+      | some p =>
+          cases p with
+          | mk sp r =>
+              cases r with
+              | val v => simp [smallReturn]
+              | err e =>
+                  cases e with
+                  | raise v => simp
+                  | abort a => simp
+
+private theorem smallContinue_eq_estuck_step {σ : Type}
+    (s : Store Value × HolFfiState σ) (v : Value) (cs : List SmallCtxt) :
+    smallContinue s v cs = .estuck ↔ cs = [] := by
+  constructor
+  · intro h
+    cases cs with
+    | nil => rfl
+    | cons frame rest =>
+        cases frame with
+        | mk f env' =>
+            cases f with
+            | craise _ =>
+                simp [smallContinue] at h
+            | chandle _ pes =>
+                simp [smallContinue, smallReturn] at h
+            | capp op vs u es =>
+                cases es with
+                | nil =>
+                    simp [smallContinue] at h
+                    exact False.elim
+                      (smallApplication_ne_estuck_step op env' s (v :: vs) rest h)
+                | cons e es' =>
+                    simp [smallContinue, smallPush] at h
+            | cforce n =>
+                cases hd : destThunk [v] s.1 with
+                | badRef =>
+                    simp [smallContinue, hd] at h
+                | notThunk =>
+                    cases hs : storeAssign n (.thunk .evaluated v) s.1 with
+                    | none =>
+                        simp [smallContinue, hd, hs] at h
+                    | some s' =>
+                        simp [smallContinue, hd, hs, smallReturn] at h
+                | isThunk mode val =>
+                    simp [smallContinue, hd] at h
+            | clog l _ e =>
+                cases hl : doLog l v e with
+                | none =>
+                    simp [smallContinue, hl] at h
+                | some res =>
+                    cases res with
+                    | exp e' =>
+                        simp [smallContinue, hl] at h
+                    | val v' =>
+                        simp [smallContinue, hl, smallReturn] at h
+            | cif _ e1 e2 =>
+                cases hi : doIf v e1 e2 with
+                | none =>
+                    simp [smallContinue, hi] at h
+                | some e =>
+                    simp [smallContinue, hi] at h
+            | cmatCheck _ pes errV =>
+                by_cases hp : canPmatchAll env'.c s.1 (pes.map Prod.fst) v = true
+                · simp [smallContinue, hp] at h
+                · simp [smallContinue, hp] at h
+            | cmat _ pes errV =>
+                cases pes with
+                | nil => simp [smallContinue] at h
+                | cons pe restPes =>
+                    cases pe with
+                    | mk p e =>
+                        by_cases hb : (patBindings p).Nodup
+                        · simp only [smallContinue, hb, if_true] at h
+                          cases hp : pmatch env'.c s.1 p v [] with
+                          | typeError => simp [hp] at h
+                          | noMatch => simp [hp] at h
+                          | «match» env'' => simp [hp] at h
+                        · simp [smallContinue, hb] at h
+            | clet n _ e =>
+                simp [smallContinue] at h
+            | ccon n vs _ es =>
+                cases es with
+                | nil =>
+                    by_cases hc : doConCheck env'.c n (vs.length + 1) = true
+                    · simp only [smallContinue, hc, if_true] at h
+                      cases hb : buildConv env'.c n (v :: vs) with
+                      | none => simp [hb] at h
+                      | some v' => simp [hb, smallReturn] at h
+                    · simp [smallContinue, hc] at h
+                | cons e es' =>
+                    by_cases hc : doConCheck env'.c n
+                        (vs.length + 1 + 1 + es'.length) = true
+                    · simp [smallContinue, hc, smallPush] at h
+                    · simp [smallContinue, hc] at h
+            | ctannot _ _ =>
+                simp [smallContinue, smallReturn] at h
+            | clannot _ _ =>
+                simp [smallContinue, smallReturn] at h
+  · intro hc
+    cases hc
+    simp [smallContinue]
+
+private theorem smallEStep_exp_ne_estuck_step {σ : Type} (env : SemEnv Value)
+    (s : Store Value × HolFfiState σ) (e : AstHOL.Exp)
+    (c : List SmallCtxt) :
+    smallEStep (env, s, .exp e, c) ≠ .estuck := by
+  cases e with
+  | lit l =>
+      simp [smallEStep, smallReturn]
+  | raise e =>
+      simp [smallEStep, smallPush]
+  | handle e pes =>
+      simp [smallEStep, smallPush]
+  | con n es =>
+      by_cases hc : doConCheck env.c n es.length = true
+      · cases hr : es.reverse with
+        | nil =>
+            cases hb : buildConv env.c n [] with
+            | none =>
+                simp [smallEStep, hc, hr, hb]
+            | some v =>
+                simp [smallEStep, hc, hr, hb, smallReturn]
+        | cons e es' =>
+            simp [smallEStep, hc, hr, smallPush]
+      · simp [smallEStep, hc]
+  | var n =>
+      cases h : nsLookup env.v n with
+      | none =>
+          simp [smallEStep, h]
+      | some v =>
+          simp [smallEStep, h, smallReturn]
+  | fn n e =>
+      simp [smallEStep, smallReturn]
+  | app op es =>
+      cases h : es.reverse with
+      | nil =>
+          simp [smallEStep, h, smallApplication_ne_estuck_step]
+      | cons e es' =>
+          simp [smallEStep, h, smallPush]
+  | log l e1 e2 =>
+      simp [smallEStep, smallPush]
+  | if_ e1 e2 e3 =>
+      simp [smallEStep, smallPush]
+  | mat e pes =>
+      simp [smallEStep, smallPush]
+  | let_ n e1 e2 =>
+      simp [smallEStep, smallPush]
+  | letrec funs e =>
+      by_cases hd : (funs.map Prod.fst).Nodup
+      · simp [smallEStep, hd]
+      · simp [smallEStep, hd]
+  | tannot e t =>
+      simp [smallEStep, smallPush]
+  | lannot e l =>
+      simp [smallEStep, smallPush]
+
+private theorem smallEStep_exn_eq_estuck_step {σ : Type} (env : SemEnv Value)
+    (s : Store Value × HolFfiState σ) (v : Value) (c : List SmallCtxt) :
+    smallEStep (env, s, .exn v, c) = .estuck ↔ c = [] := by
+  constructor
+  · intro h
+    cases c with
+    | nil => rfl
+    | cons frame rest =>
+        cases frame with
+        | mk f env' =>
+            cases f
+            all_goals simp [smallEStep] at h
+  · intro hc
+    subst hc
+    simp [smallEStep]
+
+private theorem smallEStep_estuck_iff_step {σ : Type} (env : SemEnv Value)
+    (s : Store Value × HolFfiState σ) (ev : ExpValExn) (c : List SmallCtxt) :
+    smallEStep (env, s, ev, c) = .estuck ↔
+      (∃ v, ev = .val v ∧ c = []) ∨ (∃ v, ev = .exn v ∧ c = []) := by
+  cases ev with
+  | val v =>
+      simp [smallEStep, smallContinue_eq_estuck_step]
+  | exp e =>
+      constructor
+      · intro h
+        exact False.elim (smallEStep_exp_ne_estuck_step env s e c h)
+      · rintro (⟨v, hv, _⟩ | ⟨v, hv, _⟩)
+        · cases hv
+        · cases hv
+  | exn v =>
+      simp [smallEStep_exn_eq_estuck_step]
+
+/-- HOL `decl_step_to_Ddone`
+    (`smallStepPropsScript.sml:1106-1119`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "decl_step_to_Ddone" 1106]
+theorem holDeclStepToDdone {σ : Type} (env : SemEnv Value) (st : State σ)
+    (dev : DeclEval) (ds : List DeclCtxtFrame) :
+    smallDeclStep env (st, dev, ds) = .ddone ↔
+      ∃ e, dev = .env e ∧ ds = [] := by
+  cases dev with
+  | decl d =>
+      cases d with
+      | dlet locs p e =>
+          simp only [smallDeclStep]
+          split
+          · simp
+          · simp
+      | dletrec locs funs =>
+          simp only [smallDeclStep]
+          split
+          · simp
+          · simp
+      | dtype locs tds =>
+          simp only [smallDeclStep]
+          split
+          · simp
+          · simp
+      | dtabbrev locs tvs n t =>
+          simp [smallDeclStep]
+      | dexn locs cn ts =>
+          simp [smallDeclStep]
+      | dmod mn ds' =>
+          simp [smallDeclStep]
+      | dlocal lds gds =>
+          simp [smallDeclStep]
+      | denv n =>
+          simp only [smallDeclStep]
+          cases h : declareEnv st.evalState (collapseEnv env ds) with
+          | none => simp
+          | some res =>
+              rcases res with ⟨x, es'⟩
+              simp
+  | env e =>
+      cases ds with
+      | nil => simp [smallDeclStep, smallDeclContinue]
+      | cons frame rest =>
+          cases frame with
+          | cdmod mn env' ds' =>
+              cases ds'
+              · simp [smallDeclStep, smallDeclContinue]
+              · simp [smallDeclStep, smallDeclContinue]
+          | cdlocalL lenv lds gds =>
+              cases lds
+              · simp [smallDeclStep, smallDeclContinue]
+              · simp [smallDeclStep, smallDeclContinue]
+          | cdlocalG lenv genv gds =>
+              cases gds
+              · simp [smallDeclStep, smallDeclContinue]
+              · simp [smallDeclStep, smallDeclContinue]
+  | expVal env0 ev ec locs p =>
+      cases ec with
+      | nil =>
+          cases ev with
+          | val v =>
+              by_cases hb : (patBindings p).Nodup
+              · simp only [smallDeclStep, hb, if_true]
+                cases hp : pmatch (collapseEnv env ds).c st.refs p v [] with
+                | typeError => simp
+                | noMatch => simp
+                | «match» newVals => simp
+              · simp [smallDeclStep, hb]
+          | exn v => simp [smallDeclStep]
+          | exp e =>
+              simp only [smallDeclStep]
+              cases hstep : smallEStep (env0, (st.refs, st.ffi), .exp e, []) with
+              | estep p => simp
+              | eabort a => simp
+              | estuck =>
+                  exact absurd hstep
+                    (smallEStep_exp_ne_estuck_step env0 (st.refs, st.ffi) e [])
+      | cons frame rest =>
+          simp only [smallDeclStep]
+          cases hstep : smallEStep (env0, (st.refs, st.ffi), ev, frame :: rest) with
+          | estep p => simp
+          | eabort a => simp
+          | estuck =>
+              have hiff := smallEStep_estuck_iff_step env0 (st.refs, st.ffi) ev
+                (frame :: rest)
+              have hc : (frame :: rest) ≠ [] := by simp
+              rcases hiff.mp hstep with ⟨v, hv, hnil⟩ | ⟨v, hv, hnil⟩
+              · exact absurd hnil hc
+              · exact absurd hnil hc
+
+private theorem estep_inj_eq {σ : Type} {env env' : SemEnv Value}
+    {s s' : Store Value × HolFfiState σ} {ev ev' : ExpValExn}
+    {cs cs' : List SmallCtxt} :
+    ((EStepResult.estep (env, s, ev, cs) : EStepResult σ) =
+      EStepResult.estep (env', s', ev', cs')) ↔
+      env = env' ∧ s = s' ∧ ev = ev' ∧ cs = cs' := by
+  constructor
+  · intro h
+    injection h with hp
+    injection hp with henv hrest
+    injection hrest with hs hrest2
+    injection hrest2 with hev hcs
+    exact ⟨henv, hs, hev, hcs⟩
+  · rintro ⟨rfl, rfl, rfl, rfl⟩
+    rfl
+
+private theorem doApp_ffi_changed_result {σ : Type} (st : Store Value)
+    (ffi : HolFfiState σ) (s : MlString) (conf : MlString) (b : Bool)
+    (lnum : Nat) (ws : List (BitVec 8)) (ffiSt : σ)
+    (ws' : List (BitVec 8)) (st' : Store Value) (ffi' : HolFfiState σ)
+    (res : Result Value Value)
+    (hne : s ≠ MlString.implode [])
+    (hstore : storeLookup lnum st = some (.w8array ws))
+    (hor : ffi.oracle (.extCall s) ffi.ffiState conf.explode ws = .ret ffiSt ws')
+    (hlen : ws.length = ws'.length)
+    (hdo : doApp (st, ffi) (.ffi s) [.litv (.strLit conf), .loc b lnum] =
+      some ((st', ffi'), res)) :
+    res = .val (.conv none []) := by
+  have hname : (.extCall s : HolFfiName) ≠ .extCall (MlString.implode []) := by
+    intro hc
+    injection hc with hs
+    exact hne hs
+  have hlook : storeLookup lnum st = some (.w8array ws) := hstore
+  have hcall : callFFIHOL ffi (.extCall s) conf.explode ws =
+      .ret { ffi with
+        ffiState := ffiSt
+        ioEvents := ffi.ioEvents ++
+          [{ name := .extCall s, configuration := conf.explode,
+             bytes := ws.zip ws' }] } ws' := by
+    unfold callFFIHOL
+    rw [if_neg hname]
+    rw [hor]
+    simp only
+    rw [if_pos hlen.symm]
+  have hassign : storeAssign lnum (.w8array ws') st =
+      some (st.set lnum (.w8array ws')) := by
+    rw [storeAssign_source]
+    have hlen_lt : lnum < st.length := by
+      rw [storeLookup_source] at hstore
+      by_cases h : lnum < st.length
+      · exact h
+      · simp [h] at hstore
+    have hidx : st[lnum] = .w8array ws := by
+      rw [storeLookup_source] at hstore
+      simp only [dif_pos hlen_lt, Option.some.injEq] at hstore
+      exact hstore
+    rw [dif_pos hlen_lt]
+    rw [hidx]
+    rfl
+  unfold doApp doAppNumericCore doAppBasic at hdo
+  simp only [Option.getD_some, hstore, hcall, hassign, Bind.bind,
+    Option.bind_some, Option.some.injEq, Prod.mk.injEq] at hdo
+  exact hdo.2.symm
+
+private theorem smallApplication_ffi_changed {σ : Type} (op : Op)
+    (env : SemEnv Value) (st : Store Value) (ffi : HolFfiState σ)
+    (vs : List Value) (cs : List SmallCtxt) (env' : SemEnv Value)
+    (st' : Store Value) (ffi' : HolFfiState σ) (ev' : ExpValExn)
+    (cs' : List SmallCtxt)
+    (h : smallApplication op env (st, ffi) vs cs =
+      .estep (env', (st', ffi'), ev', cs'))
+    (hne : ffi ≠ ffi') :
+    ∃ (s : MlString) (conf : MlString) (b : Bool) (lnum : Nat)
+      (ws : List (BitVec 8)) (ffiSt : σ) (ws' : List (BitVec 8)),
+      op = .ffi s ∧
+      vs = [.litv (.strLit conf), .loc b lnum] ∧
+      env' = env ∧
+      ev' = .val (.conv none []) ∧
+      cs' = cs ∧
+      storeLookup lnum st = some (.w8array ws) ∧
+      s ≠ MlString.implode [] ∧
+      ffi.oracle (.extCall s) ffi.ffiState conf.explode ws = .ret ffiSt ws' ∧
+      ws.length = ws'.length ∧
+      st' = st.set lnum (.w8array ws') ∧
+      ffi'.oracle = ffi.oracle ∧
+      ffi'.ffiState = ffiSt ∧
+      ffi'.ioEvents = ffi.ioEvents ++
+        [{ name := .extCall s, configuration := conf.explode, bytes := ws.zip ws' }] := by
+  unfold smallApplication at h
+  cases hc : getOpClass op with
+  | funApp =>
+      rw [hc] at h
+      cases hop : doOpApp vs with
+      | none => simp [hop] at h
+      | some p =>
+          rcases p with ⟨env2, e⟩
+          simp only [hop] at h
+          have hstate := estep_state_eq h
+          have hffi : ffi = ffi' := congrArg Prod.snd hstate
+          exact absurd hffi hne
+  | force =>
+      rw [hc] at h
+      cases vs with
+      | nil => simp at h
+      | cons v rest =>
+          cases rest with
+          | nil =>
+              cases v with
+              | litv l => simp at h
+              | conv st0 vals => simp at h
+              | closure env0 n e => simp at h
+              | recclosure env0 funs n => simp at h
+              | loc b n =>
+                  cases hd : destThunk [.loc b n] st with
+                  | badRef => simp [hd] at h
+                  | notThunk => simp [hd] at h
+                  | isThunk mode val =>
+                      cases mode with
+                      | evaluated =>
+                          simp only [hd] at h
+                          have hstate := estep_state_eq h
+                          have hffi : ffi = ffi' := congrArg Prod.snd hstate
+                          exact absurd hffi hne
+                      | notEvaluated =>
+                          simp only [hd] at h
+                          have hstate := estep_state_eq h
+                          have hffi : ffi = ffi' := congrArg Prod.snd hstate
+                          exact absurd hffi hne
+              | vectorv vals => simp at h
+              | env st0 id => simp at h
+          | cons w rest' => simp at h
+  | evalOp =>
+      rw [hc] at h
+      cases hdo : doApp (st, ffi) op vs with
+      | none => simp [hdo] at h
+      | some p =>
+          rcases p with ⟨sp, res⟩
+          rcases sp with ⟨st0, ffi0⟩
+          simp only [hdo] at h
+          cases res with
+          | val v =>
+              simp only [smallReturn] at h
+              rw [estep_inj_eq] at h
+              rcases h with ⟨henv, hstate, hevEq, hcs⟩
+              have hst0 : st0 = st' := congrArg Prod.fst hstate
+              have hffi0 : ffi0 = ffi' := congrArg Prod.snd hstate
+              have hffi : ffi ≠ ffi0 := by
+                intro hc
+                exact hne (hc.trans hffi0)
+              obtain ⟨s, conf, lnum, ws, ffiSt, ws', b, hop, hvs, hlook,
+                  hsne, hor, hlen, hset, hor', hffiS, hio⟩ :=
+                doApp_ffi_changed st ffi op vs st0 ffi0 (.val v)
+                  ⟨hdo, hffi⟩
+              have hv : v = .conv none [] := by
+                have hval := doApp_ffi_changed_result st ffi s conf b lnum ws
+                  ffiSt ws' st0 ffi0 (.val v) hsne hlook hor hlen (by
+                    simpa only [hop, hvs] using hdo)
+                exact (Result.val.injEq _ _).mp hval
+              refine ⟨s, conf, b, lnum, ws, ffiSt, ws', hop, hvs, henv.symm,
+                ?_, hcs.symm, hlook, hsne, hor, hlen, ?_, ?_, ?_, ?_⟩
+              · rw [← hevEq, hv]
+              · rw [← hst0]
+                exact hset
+              · rw [← hffi0]
+                exact hor'
+              · rw [← hffi0]
+                exact hffiS
+              · rw [← hffi0]
+                exact hio
+          | err e =>
+              cases e with
+              | raise v =>
+                  simp only at h
+                  rw [estep_inj_eq] at h
+                  rcases h with ⟨henv, hstate, hevEq, hcs⟩
+                  have hffi0 : ffi0 = ffi' := congrArg Prod.snd hstate
+                  have hffi : ffi ≠ ffi0 := by
+                    intro hc
+                    exact hne (hc.trans hffi0)
+                  obtain ⟨s, conf, lnum, ws, ffiSt, ws', b, hop, hvs, hlook,
+                      hsne, hor, hlen, hset, hor', hffiS, hio⟩ :=
+                    doApp_ffi_changed st ffi op vs st0 ffi0 (.err (.raise v))
+                      ⟨hdo, hffi⟩
+                  have hres := doApp_ffi_changed_result st ffi s conf b lnum ws
+                    ffiSt ws' st0 ffi0 (.err (.raise v)) hsne hlook hor hlen (by
+                      simpa only [hop, hvs] using hdo)
+                  simp at hres
+              | abort a => simp at h
+  | simple =>
+      rw [hc] at h
+      cases hdo : doApp (st, ffi) op vs with
+      | none => simp [hdo] at h
+      | some p =>
+          rcases p with ⟨sp, res⟩
+          rcases sp with ⟨st0, ffi0⟩
+          simp only [hdo] at h
+          cases res with
+          | val v =>
+              simp only [smallReturn] at h
+              rw [estep_inj_eq] at h
+              rcases h with ⟨henv, hstate, hevEq, hcs⟩
+              have hst0 : st0 = st' := congrArg Prod.fst hstate
+              have hffi0 : ffi0 = ffi' := congrArg Prod.snd hstate
+              have hffi : ffi ≠ ffi0 := by
+                intro hc
+                exact hne (hc.trans hffi0)
+              obtain ⟨s, conf, lnum, ws, ffiSt, ws', b, hop, hvs, hlook,
+                  hsne, hor, hlen, hset, hor', hffiS, hio⟩ :=
+                doApp_ffi_changed st ffi op vs st0 ffi0 (.val v)
+                  ⟨hdo, hffi⟩
+              have hv : v = .conv none [] := by
+                have hval := doApp_ffi_changed_result st ffi s conf b lnum ws
+                  ffiSt ws' st0 ffi0 (.val v) hsne hlook hor hlen (by
+                    simpa only [hop, hvs] using hdo)
+                exact (Result.val.injEq _ _).mp hval
+              refine ⟨s, conf, b, lnum, ws, ffiSt, ws', hop, hvs, henv.symm,
+                ?_, hcs.symm, hlook, hsne, hor, hlen, ?_, ?_, ?_, ?_⟩
+              · rw [← hevEq, hv]
+              · rw [← hst0]
+                exact hset
+              · rw [← hffi0]
+                exact hor'
+              · rw [← hffi0]
+                exact hffiS
+              · rw [← hffi0]
+                exact hio
+          | err e =>
+              cases e with
+              | raise v =>
+                  simp only at h
+                  rw [estep_inj_eq] at h
+                  rcases h with ⟨henv, hstate, hevEq, hcs⟩
+                  have hffi0 : ffi0 = ffi' := congrArg Prod.snd hstate
+                  have hffi : ffi ≠ ffi0 := by
+                    intro hc
+                    exact hne (hc.trans hffi0)
+                  obtain ⟨s, conf, lnum, ws, ffiSt, ws', b, hop, hvs, hlook,
+                      hsne, hor, hlen, hset, hor', hffiS, hio⟩ :=
+                    doApp_ffi_changed st ffi op vs st0 ffi0 (.err (.raise v))
+                      ⟨hdo, hffi⟩
+                  have hres := doApp_ffi_changed_result st ffi s conf b lnum ws
+                    ffiSt ws' st0 ffi0 (.err (.raise v)) hsne hlook hor hlen (by
+                      simpa only [hop, hvs] using hdo)
+                  simp at hres
+              | abort a => simp at h
+
+private theorem smallContinue_ffi_changed {σ : Type} (st0 : Store Value)
+    (ffi0 : HolFfiState σ) (v : Value) (cs : List SmallCtxt)
+    (env' : SemEnv Value) (st' : Store Value) (ffi' : HolFfiState σ)
+    (ev' : ExpValExn) (cs' : List SmallCtxt)
+    (h : smallContinue (st0, ffi0) v cs = .estep (env', (st', ffi'), ev', cs'))
+    (hne : ffi0 ≠ ffi') :
+    ∃ (s conf : MlString) (lnum : Nat) (ccs : List SmallCtxt)
+      (ws : List (BitVec 8)) (ffiSt : σ) (ws' : List (BitVec 8))
+      (b : Bool),
+      v = .litv (.strLit conf) ∧
+      cs = ((.capp (.ffi s) [.loc b lnum] () [], env') :: ccs) ∧
+      storeLookup lnum st0 = some (.w8array ws) ∧
+      s ≠ MlString.implode [] ∧
+      ffi0.oracle (.extCall s) ffi0.ffiState conf.explode ws = .ret ffiSt ws' ∧
+      ws.length = ws'.length ∧
+      ev' = .val (.conv none []) ∧
+      cs' = ccs ∧
+      st' = st0.set lnum (.w8array ws') ∧
+      ffi'.oracle = ffi0.oracle ∧
+      ffi'.ffiState = ffiSt ∧
+      ffi'.ioEvents = ffi0.ioEvents ++
+        [{ name := .extCall s, configuration := conf.explode,
+           bytes := ws.zip ws' }] := by
+  cases cs with
+  | nil => simp [smallContinue] at h
+  | cons frame rest =>
+      cases frame with
+      | mk f env =>
+          cases f with
+          | craise _ =>
+              simp only [smallContinue] at h
+              exact absurd (estep_ffi_eq h) hne
+          | chandle _ pes =>
+              simp only [smallContinue, smallReturn] at h
+              exact absurd (estep_ffi_eq h) hne
+          | capp op vs u es =>
+              cases es with
+              | nil =>
+                  simp only [smallContinue] at h
+                  obtain ⟨s, conf, b, lnum, ws, ffiSt, ws', hop, hvs,
+                      henv, hev, hrest, hlook, hsne, hor, hlen, hset, hor',
+                      hffiS, hio⟩ :=
+                    smallApplication_ffi_changed op env st0 ffi0 (v :: vs) rest
+                      env' st' ffi' ev' cs' h hne
+                  injection hvs with hv hvs'
+                  refine ⟨s, conf, lnum, rest, ws, ffiSt, ws', b, hv, ?_,
+                    hlook, hsne, hor, hlen, hev, hrest, hset, hor', hffiS,
+                    hio⟩
+                  simp only [hop, hvs', henv]
+              | cons e es' =>
+                  simp only [smallContinue, smallPush] at h
+                  exact absurd (estep_ffi_eq h) hne
+          | cforce n =>
+              cases hd : destThunk [v] st0 with
+              | badRef => simp [smallContinue, hd] at h
+              | notThunk =>
+                  cases hs : storeAssign n (.thunk .evaluated v) st0 with
+                  | none => simp [smallContinue, hd, hs] at h
+                  | some s' =>
+                      simp only [smallContinue, hd, hs, smallReturn] at h
+                      exact absurd (estep_ffi_eq h) hne
+              | isThunk mode val => simp [smallContinue, hd] at h
+          | clog l _ e =>
+              cases hl : doLog l v e with
+              | none => simp [smallContinue, hl] at h
+              | some res =>
+                  cases res with
+                  | exp e' =>
+                      simp only [smallContinue, hl] at h
+                      exact absurd (estep_ffi_eq h) hne
+                  | val v' =>
+                      simp only [smallContinue, hl, smallReturn] at h
+                      exact absurd (estep_ffi_eq h) hne
+          | cif _ e1 e2 =>
+              cases hi : doIf v e1 e2 with
+              | none => simp [smallContinue, hi] at h
+              | some e =>
+                  simp only [smallContinue, hi] at h
+                  exact absurd (estep_ffi_eq h) hne
+          | cmatCheck _ pes errV =>
+              by_cases hp : canPmatchAll env.c st0 (pes.map Prod.fst) v = true
+              · simp only [smallContinue, hp, if_true] at h
+                exact absurd (estep_ffi_eq h) hne
+              · simp [smallContinue, hp] at h
+          | cmat _ pes errV =>
+              cases pes with
+              | nil =>
+                  simp only [smallContinue] at h
+                  exact absurd (estep_ffi_eq h) hne
+              | cons pe restPes =>
+                  cases pe with
+                  | mk p e =>
+                      by_cases hb : (patBindings p).Nodup
+                      · simp only [smallContinue, hb, if_true] at h
+                        cases hp : pmatch env.c st0 p v [] with
+                        | typeError => simp [hp] at h
+                        | noMatch =>
+                            simp only [hp] at h
+                            exact absurd (estep_ffi_eq h) hne
+                        | «match» env'' =>
+                            simp only [hp] at h
+                            exact absurd (estep_ffi_eq h) hne
+                      · simp [smallContinue, hb] at h
+          | clet n _ e =>
+              simp only [smallContinue] at h
+              exact absurd (estep_ffi_eq h) hne
+          | ccon n vs _ es =>
+              cases es with
+              | nil =>
+                  by_cases hc : doConCheck env.c n (vs.length + 1) = true
+                  · simp only [smallContinue, hc, if_true] at h
+                    cases hb : buildConv env.c n (v :: vs) with
+                    | none => simp [hb] at h
+                    | some v' =>
+                        simp only [hb, smallReturn] at h
+                        exact absurd (estep_ffi_eq h) hne
+                  · simp [smallContinue, hc] at h
+              | cons e es' =>
+                  by_cases hc : doConCheck env.c n
+                      (vs.length + 1 + 1 + es'.length) = true
+                  · simp only [smallContinue, hc, if_true, smallPush] at h
+                    exact absurd (estep_ffi_eq h) hne
+                  · simp [smallContinue, hc] at h
+          | ctannot _ _ =>
+              simp only [smallContinue, smallReturn] at h
+              exact absurd (estep_ffi_eq h) hne
+          | clannot _ _ =>
+              simp only [smallContinue, smallReturn] at h
+              exact absurd (estep_ffi_eq h) hne
+
+/-- HOL `e_step_ffi_changed`
+    (`smallStepPropsScript.sml:1711-1752`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "e_step_ffi_changed" 1711]
+theorem holEStepFfiChanged {σ : Type} :
+    ∀ (env : SemEnv Value) (st : Store Value) (ffi : HolFfiState σ)
+      (ev : ExpValExn) (cs : List SmallCtxt) (ffi' : HolFfiState σ)
+      (env' : SemEnv Value) (st' : Store Value) (ev' : ExpValExn)
+      (cs' : List SmallCtxt),
+      smallEStep (env, (st, ffi), ev, cs) =
+          .estep (env', (st', ffi'), ev', cs') ∧
+        ffi ≠ ffi' →
+      ∃ (s conf : MlString) (lnum : Nat) (ccs : List SmallCtxt)
+        (ws : List (BitVec 8)) (ffiSt : σ) (ws' : List (BitVec 8))
+        (b : Bool),
+        ev = .val (.litv (.strLit conf)) ∧
+        cs = ((.capp (.ffi s) [.loc b lnum] () [], env') :: ccs) ∧
+        storeLookup lnum st = some (.w8array ws) ∧
+        s ≠ MlString.implode [] ∧
+        ffi.oracle (.extCall s) ffi.ffiState conf.explode ws = .ret ffiSt ws' ∧
+        ws.length = ws'.length ∧
+        ev' = .val (.conv none []) ∧
+        cs' = ccs ∧
+        st' = st.set lnum (.w8array ws') ∧
+        ffi'.oracle = ffi.oracle ∧
+        ffi'.ffiState = ffiSt ∧
+        ffi'.ioEvents = ffi.ioEvents ++
+          [{ name := .extCall s, configuration := conf.explode,
+             bytes := ws.zip ws' }] := by
+  intro env st ffi ev cs ffi' env' st' ev' cs' h
+  obtain ⟨hstep, hne⟩ := h
+  cases ev with
+  | val v =>
+      simp only [smallEStep] at hstep
+      simpa only [ExpValExn.val.injEq] using
+        smallContinue_ffi_changed st ffi v cs env' st' ffi' ev' cs'
+          hstep hne
+  | exp e =>
+      cases e with
+      | lit l =>
+          simp only [smallEStep, smallReturn] at hstep
+          exact absurd (estep_ffi_eq hstep) hne
+      | raise e =>
+          simp only [smallEStep, smallPush] at hstep
+          exact absurd (estep_ffi_eq hstep) hne
+      | handle e pes =>
+          simp only [smallEStep, smallPush] at hstep
+          exact absurd (estep_ffi_eq hstep) hne
+      | con n es =>
+          by_cases hc : doConCheck env.c n es.length = true
+          · cases hr : es.reverse with
+            | nil =>
+                cases hb : buildConv env.c n [] with
+                | none => simp [smallEStep, hc, hr, hb] at hstep
+                | some v =>
+                    simp only [smallEStep, hc, hr, hb, smallReturn] at hstep
+                    exact absurd (estep_ffi_eq hstep) hne
+            | cons e es' =>
+                simp only [smallEStep, hc, hr, smallPush] at hstep
+                exact absurd (estep_ffi_eq hstep) hne
+          · simp [smallEStep, hc] at hstep
+      | var n =>
+          cases hv : nsLookup env.v n with
+          | none => simp [smallEStep, hv] at hstep
+          | some v =>
+              simp only [smallEStep, hv, smallReturn] at hstep
+              exact absurd (estep_ffi_eq hstep) hne
+      | fn n e =>
+          simp only [smallEStep, smallReturn] at hstep
+          exact absurd (estep_ffi_eq hstep) hne
+      | app op es =>
+          cases hr : es.reverse with
+          | nil =>
+              simp only [smallEStep, hr] at hstep
+              obtain ⟨s, conf, b, lnum, ws, ffiSt, ws', hop, hvs, henv,
+                hev, hrest, hlook, hsne, hor, hlen, hset, hor', hffiS, hio⟩ :=
+                smallApplication_ffi_changed op env st ffi [] cs env' st' ffi'
+                  ev' cs' hstep hne
+              simp at hvs
+          | cons e es' =>
+              simp only [smallEStep, hr, smallPush] at hstep
+              exact absurd (estep_ffi_eq hstep) hne
+      | log l e1 e2 =>
+          simp only [smallEStep, smallPush] at hstep
+          exact absurd (estep_ffi_eq hstep) hne
+      | if_ e1 e2 e3 =>
+          simp only [smallEStep, smallPush] at hstep
+          exact absurd (estep_ffi_eq hstep) hne
+      | mat e pes =>
+          simp only [smallEStep, smallPush] at hstep
+          exact absurd (estep_ffi_eq hstep) hne
+      | let_ n e1 e2 =>
+          simp only [smallEStep, smallPush] at hstep
+          exact absurd (estep_ffi_eq hstep) hne
+      | letrec funs e =>
+          by_cases hd : (funs.map Prod.fst).Nodup
+          · simp only [smallEStep, hd] at hstep
+            exact absurd (estep_ffi_eq hstep) hne
+          · simp [smallEStep, hd] at hstep
+      | tannot e t =>
+          simp only [smallEStep, smallPush] at hstep
+          exact absurd (estep_ffi_eq hstep) hne
+      | lannot e l =>
+          simp only [smallEStep, smallPush] at hstep
+          exact absurd (estep_ffi_eq hstep) hne
+  | exn v =>
+      cases cs with
+      | nil => simp [smallEStep] at hstep
+      | cons frame rest =>
+          cases frame with
+          | mk f env0 =>
+              cases f
+              all_goals exact absurd (estep_ffi_eq hstep) hne
+
+private theorem dstep_parts_eq {σ : Type} {st st' : State σ}
+    {dev dev' : DeclEval} {dcs dcs' : DeclCtxt}
+    (h : (.dstep (st, dev, dcs) : DeclStepResult σ) =
+      .dstep (st', dev', dcs')) :
+    dev = dev' ∧ dcs = dcs' := by
+  injection h with hp
+  injection hp with _ hrest
+  injection hrest with hdev hdcs
+  exact ⟨hdev, hdcs⟩
+
+private theorem smallDeclContinue_state_eq {σ : Type} (env : SemEnv Value)
+    (st : State σ) (c : DeclCtxt) (st2 : State σ) (dev2 : DeclEval)
+    (dcs2 : DeclCtxt)
+    (h : smallDeclContinue env st c = .dstep (st2, dev2, dcs2)) :
+    st = st2 := by
+  cases c with
+  | nil => simp [smallDeclContinue] at h
+  | cons frame rest =>
+      cases frame with
+      | cdmod mn env' ds =>
+          cases ds with
+          | nil =>
+              simp only [smallDeclContinue] at h
+              exact dstep_state_eq h
+          | cons d ds' =>
+              simp only [smallDeclContinue] at h
+              exact dstep_state_eq h
+      | cdlocalL lenv lds gds =>
+          cases lds with
+          | nil =>
+              simp only [smallDeclContinue] at h
+              exact dstep_state_eq h
+          | cons ld lds' =>
+              simp only [smallDeclContinue] at h
+              exact dstep_state_eq h
+      | cdlocalG lenv genv gds =>
+          cases gds with
+          | nil =>
+              simp only [smallDeclContinue] at h
+              exact dstep_state_eq h
+          | cons gd gds' =>
+              simp only [smallDeclContinue] at h
+              exact dstep_state_eq h
+
+private theorem smallDeclStep_decl_ffi_eq {σ : Type}
+    (benv : SemEnv Value) (st : State σ) (d : Dec) (dcs : DeclCtxt)
+    (st' : State σ) (dev' : DeclEval) (dcs' : DeclCtxt)
+    (h : smallDeclStep benv (st, .decl d, dcs) = .dstep (st', dev', dcs')) :
+    st'.ffi = st.ffi := by
+  cases d with
+  | dlet locs p e =>
+      simp only [smallDeclStep] at h
+      split at h
+      · exact congrArg State.ffi (dstep_state_eq h).symm
+      · simp at h
+  | dletrec locs funs =>
+      simp only [smallDeclStep] at h
+      split at h
+      · exact congrArg State.ffi (dstep_state_eq h).symm
+      · simp at h
+  | dtype locs tds =>
+      simp only [smallDeclStep] at h
+      split at h
+      · rw [← dstep_state_eq h]
+      · simp at h
+  | dtabbrev locs tvs n t =>
+      simp only [smallDeclStep] at h
+      exact congrArg State.ffi (dstep_state_eq h).symm
+  | dexn locs cn ts =>
+      simp only [smallDeclStep] at h
+      rw [← dstep_state_eq h]
+  | dmod mn ds =>
+      simp only [smallDeclStep] at h
+      exact congrArg State.ffi (dstep_state_eq h).symm
+  | dlocal lds gds =>
+      simp only [smallDeclStep] at h
+      exact congrArg State.ffi (dstep_state_eq h).symm
+  | denv n =>
+      simp only [smallDeclStep] at h
+      cases hdecl : declareEnv st.evalState (collapseEnv benv dcs) with
+      | none => simp [hdecl] at h
+      | some res =>
+          rcases res with ⟨x, es'⟩
+          simp only [hdecl] at h
+          rw [← dstep_state_eq h]
+
+private theorem smallDeclStep_expVal_estep_finish {σ : Type}
+    (st : State σ) (env0 : SemEnv Value) (ev : ExpValExn)
+    (ec : List SmallCtxt) (locs0 : Locs) (pat0 : Pat)
+    (dcs : List DeclCtxtFrame) (env1 : SemEnv Value)
+    (refs1 : Store Value) (ffi1 : HolFfiState σ) (ev1 : ExpValExn)
+    (cs1 : List SmallCtxt) (st' : State σ) (dev' : DeclEval)
+    (dcs' : List DeclCtxtFrame)
+    (hsm : smallEStep (env0, (st.refs, st.ffi), ev, ec) =
+      .estep (env1, (refs1, ffi1), ev1, cs1))
+    (hstep : (DeclStepResult.dstep
+        ({ st with refs := refs1, ffi := ffi1 },
+          .expVal env1 ev1 cs1 locs0 pat0, dcs) : DeclStepResult σ) =
+      .dstep (st', dev', dcs'))
+    (hne : st.ffi ≠ st'.ffi) :
+    ∃ (env : SemEnv Value) (conf s : MlString) (lnum : Nat)
+      (env' : SemEnv Value) (ccs : List SmallCtxt) (locs : Locs)
+      (pat : Pat) (ws : List (BitVec 8)) (ffiSt : σ)
+      (ws' : List (BitVec 8)) (b : Bool),
+      (.expVal env0 ev ec locs0 pat0 : DeclEval) =
+        .expVal env (.val (.litv (.strLit conf)))
+          ((.capp (.ffi s) [.loc b lnum] () [], env') :: ccs) locs pat ∧
+      storeLookup lnum st.refs = some (.w8array ws) ∧
+      s ≠ MlString.implode [] ∧
+      st.ffi.oracle (.extCall s) st.ffi.ffiState conf.explode ws =
+        .ret ffiSt ws' ∧
+      ws.length = ws'.length ∧
+      dev' = .expVal env' (.val (.conv none [])) ccs locs pat ∧
+      st' = { st with
+        refs := st.refs.set lnum (.w8array ws')
+        ffi :=
+          { oracle := st.ffi.oracle
+            ffiState := ffiSt
+            ioEvents := st.ffi.ioEvents ++
+              [{ name := .extCall s, configuration := conf.explode,
+                 bytes := ws.zip ws' }] } } ∧
+      dcs = dcs' := by
+  have hstate : ({ st with refs := refs1, ffi := ffi1 } : State σ) = st' :=
+    dstep_state_eq hstep
+  have hst_ffi : st'.ffi = ffi1 := by
+    rw [← hstate]
+  have hffi_ne : st.ffi ≠ ffi1 := by
+    intro hc
+    exact hne (hc.trans hst_ffi.symm)
+  obtain ⟨s, conf, lnum, ccs, ws, ffiSt, ws', b, hev, hec, hlook, hsne,
+      hor, hlen, hev1, hcs1, hrefs1, hor1, hffi1S, hio1⟩ :=
+    holEStepFfiChanged env0 st.refs st.ffi ev ec ffi1 env1 refs1 ev1 cs1
+      ⟨hsm, hffi_ne⟩
+  have hparts := dstep_parts_eq hstep
+  have hdev : (.expVal env1 ev1 cs1 locs0 pat0 : DeclEval) = dev' := hparts.1
+  have hdcs : dcs = dcs' := hparts.2
+  have hffi1_eq : ffi1 = { st.ffi with
+      ffiState := ffiSt
+      ioEvents := st.ffi.ioEvents ++
+        [{ name := .extCall s, configuration := conf.explode,
+           bytes := ws.zip ws' }] } := by
+    cases ffi1
+    simp_all
+  have hdev0 : (.expVal env0 ev ec locs0 pat0 : DeclEval) =
+      .expVal env0 (.val (.litv (.strLit conf)))
+        ((.capp (.ffi s) [.loc b lnum] () [], env1) :: ccs) locs0 pat0 := by
+    rw [hev, hec]
+  have hdev' : dev' = .expVal env1 (.val (.conv none [])) ccs locs0 pat0 := by
+    rw [← hdev, hev1, hcs1]
+  have hst_eq : st' = { st with
+      refs := st.refs.set lnum (.w8array ws')
+      ffi := { st.ffi with
+        ffiState := ffiSt
+        ioEvents := st.ffi.ioEvents ++
+          [{ name := .extCall s, configuration := conf.explode,
+             bytes := ws.zip ws' }] } } := by
+    rw [← hstate, hrefs1, hffi1_eq]
+  exact ⟨env0, conf, s, lnum, env1, ccs, locs0, pat0, ws, ffiSt, ws', b,
+    hdev0, hlook, hsne, hor, hlen, hdev', hst_eq, hdcs⟩
+
+/-- HOL `decl_step_ffi_changed`
+    (`smallStepPropsScript.sml:1754-1788`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/smallStepPropsScript.sml"
+  "decl_step_ffi_changed" 1754]
+theorem holDeclStepFfiChanged {σ : Type} :
+    ∀ (benv : SemEnv Value) (st : State σ) (dev : DeclEval)
+      (dcs : List DeclCtxtFrame) (st' : State σ) (dev' : DeclEval)
+      (dcs' : List DeclCtxtFrame),
+      smallDeclStep benv (st, dev, dcs) = .dstep (st', dev', dcs') ∧
+        st.ffi ≠ st'.ffi →
+      ∃ (env : SemEnv Value) (conf s : MlString) (lnum : Nat)
+        (env' : SemEnv Value) (ccs : List SmallCtxt) (locs : Locs)
+        (pat : Pat) (ws : List (BitVec 8)) (ffiSt : σ)
+        (ws' : List (BitVec 8)) (b : Bool),
+        dev = .expVal env (.val (.litv (.strLit conf)))
+          ((.capp (.ffi s) [.loc b lnum] () [], env') :: ccs) locs pat ∧
+        storeLookup lnum st.refs = some (.w8array ws) ∧
+        s ≠ MlString.implode [] ∧
+        st.ffi.oracle (.extCall s) st.ffi.ffiState conf.explode ws =
+          .ret ffiSt ws' ∧
+        ws.length = ws'.length ∧
+        dev' = .expVal env' (.val (.conv none [])) ccs locs pat ∧
+        st' = { st with
+          refs := st.refs.set lnum (.w8array ws')
+          ffi := { st.ffi with
+            ffiState := ffiSt
+            ioEvents := st.ffi.ioEvents ++
+              [{ name := .extCall s, configuration := conf.explode,
+                 bytes := ws.zip ws' }] } } ∧
+        dcs = dcs' := by
+  intro benv st dev dcs st' dev' dcs' h
+  obtain ⟨hstep, hne⟩ := h
+  cases dev with
+  | decl d =>
+      have hffi := smallDeclStep_decl_ffi_eq benv st d dcs st' dev' dcs' hstep
+      exact absurd hffi.symm hne
+  | env e =>
+      simp only [smallDeclStep] at hstep
+      have hst := smallDeclContinue_state_eq e st dcs st' dev' dcs' hstep
+      exact absurd (congrArg State.ffi hst) hne
+  | expVal env0 ev ec locs pat =>
+      cases ev with
+      | val v =>
+          cases ec with
+          | nil =>
+              by_cases hb : (patBindings pat).Nodup
+              · simp only [smallDeclStep, hb, if_true] at hstep
+                cases hp : pmatch (collapseEnv benv dcs).c st.refs pat v [] with
+                | typeError => simp [hp] at hstep
+                | noMatch => simp [hp] at hstep
+                | «match» newVals =>
+                    simp only [hp] at hstep
+                    exact absurd (congrArg State.ffi (dstep_state_eq hstep)) hne
+              · simp [smallDeclStep, hb] at hstep
+          | cons frame rest =>
+              simp only [smallDeclStep] at hstep
+              cases hsm : smallEStep (env0, (st.refs, st.ffi), .val v,
+                  frame :: rest) with
+              | estep p =>
+                  rcases p with ⟨env1, s1, ev1, cs1⟩
+                  rcases s1 with ⟨refs1, ffi1⟩
+                  simp only [hsm] at hstep
+                  simpa using smallDeclStep_expVal_estep_finish st env0 (.val v)
+                    (frame :: rest) locs pat dcs env1 refs1 ffi1 ev1 cs1
+                    st' dev' dcs' hsm hstep hne
+              | eabort a => simp [hsm] at hstep
+              | estuck => simp [hsm] at hstep
+      | exn v =>
+          cases ec with
+          | nil => simp [smallDeclStep] at hstep
+          | cons frame rest =>
+              simp only [smallDeclStep] at hstep
+              cases hsm : smallEStep (env0, (st.refs, st.ffi), .exn v,
+                  frame :: rest) with
+              | estep p =>
+                  rcases p with ⟨env1, s1, ev1, cs1⟩
+                  rcases s1 with ⟨refs1, ffi1⟩
+                  simp only [hsm] at hstep
+                  simpa using smallDeclStep_expVal_estep_finish st env0 (.exn v)
+                    (frame :: rest) locs pat dcs env1 refs1 ffi1 ev1 cs1
+                    st' dev' dcs' hsm hstep hne
+              | eabort a => simp [hsm] at hstep
+              | estuck => simp [hsm] at hstep
+      | exp e =>
+          cases ec with
+          | nil =>
+              simp only [smallDeclStep] at hstep
+              cases hsm : smallEStep (env0, (st.refs, st.ffi), .exp e, []) with
+              | estep p =>
+                  rcases p with ⟨env1, s1, ev1, cs1⟩
+                  rcases s1 with ⟨refs1, ffi1⟩
+                  simp only [hsm] at hstep
+                  simpa using smallDeclStep_expVal_estep_finish st env0 (.exp e) []
+                    locs pat dcs env1 refs1 ffi1 ev1 cs1 st' dev' dcs'
+                    hsm hstep hne
+              | eabort a => simp [hsm] at hstep
+              | estuck => simp [hsm] at hstep
+          | cons frame rest =>
+              simp only [smallDeclStep] at hstep
+              cases hsm : smallEStep (env0, (st.refs, st.ffi), .exp e,
+                  frame :: rest) with
+              | estep p =>
+                  rcases p with ⟨env1, s1, ev1, cs1⟩
+                  rcases s1 with ⟨refs1, ffi1⟩
+                  simp only [hsm] at hstep
+                  simpa using smallDeclStep_expVal_estep_finish st env0 (.exp e)
+                    (frame :: rest) locs pat dcs env1 refs1 ffi1 ev1 cs1
+                    st' dev' dcs' hsm hstep hne
+              | eabort a => simp [hsm] at hstep
+              | estuck => simp [hsm] at hstep
 
 end Flapjack.AltSemantics
 
