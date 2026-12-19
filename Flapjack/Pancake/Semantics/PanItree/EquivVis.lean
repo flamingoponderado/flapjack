@@ -123,12 +123,12 @@ theorem evalMinClock {width : Nat} {σ : Type} [NeZero width]
     ppost] at hst
   exact Prod.ext hres hst
 
-private def ConstFfi {width : Nat} {σ : Type} [NeZero width]
+def ConstFfi {width : Nat} {σ : Type} [NeZero width]
     (p : ProgHOL width) (s : PanSemStateFiniteExact width σ) : Prop :=
   ∀ k, s.ffi = (PanSemStateFiniteExact.evaluateHOLFiniteState
     { s with clock := k + s.clock } p).2.ffi
 
-private theorem constFfi_dec_body {width : Nat} {σ : Type} [NeZero width]
+theorem constFfi_dec_body {width : Nat} {σ : Type} [NeZero width]
     (name : MlS) (shape : ShapeHOL) (initializer : ExpHOL width) (body : ProgHOL width)
     (s : PanSemStateFiniteExact width σ) (value : ValueHOL width)
     (hInit : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
@@ -158,7 +158,7 @@ private theorem constFfi_dec_body {width : Nat} {σ : Type} [NeZero width]
     (setVarHOLFinite name value state) body).2.ffi at hBody
   simpa [state, setVarHOLFinite, ConstFfi] using hBody
 
-private theorem retNeTauIterVis {width : Nat} [NeZero width]
+theorem retNeTauIterVis {width : Nat} [NeZero width]
     {r : PanItreePayload width} {n : Nat} {a : HolEv}
     {g : PanItreePayload width → HolPtree width} :
     (ret r : HolPtree width) ≠ (tau^[n]) (vis a g) := by
@@ -174,7 +174,7 @@ private theorem extHOL_bst_withClock {width : Nat} {σ : Type} [NeZero width]
   cases s
   rfl
 
-private theorem constFfi_seq_second_of_ret {width : Nat} {σ : Type} [NeZero width]
+theorem constFfi_seq_second_of_ret {width : Nat} {σ : Type} [NeZero width]
     (first second : ProgHOL width) (s : PanSemStateFiniteExact width σ)
     (m : Nat) (rstate : PanBStateFiniteExact width)
     (hClock : s.clock = 0)
@@ -212,7 +212,7 @@ private theorem constFfi_seq_second_of_ret {width : Nat} {σ : Type} [NeZero wid
   rw [hSeqEq] at hK'
   simpa [extHOL] using hK'
 
-private theorem constFfi_ite_branch {width : Nat} {σ : Type} [NeZero width]
+theorem constFfi_ite_branch {width : Nat} {σ : Type} [NeZero width]
     (guard : ExpHOL width) (thenProgram elseProgram : ProgHOL width)
     (s : PanSemStateFiniteExact width σ) (w : BitVec width)
     (hGuard : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
@@ -255,7 +255,7 @@ private theorem constFfi_ite_branch {width : Nat} {σ : Type} [NeZero width]
     rw [if_neg hw] at hEq
     simpa [state] using hEq
 
-private theorem constFfi_while_body {width : Nat} {σ : Type} [NeZero width]
+theorem constFfi_while_body {width : Nat} {σ : Type} [NeZero width]
     (guard : ExpHOL width) (body : ProgHOL width)
     (s : PanSemStateFiniteExact width σ) (w : BitVec width)
     (hGuard : @evalBStateHOLFinite width ‹NeZero width› (bstHOL s)
@@ -376,7 +376,7 @@ private theorem constFfi_while_body {width : Nat} {σ : Type} [NeZero width]
       have hEq' : tBody.ffi = s.ffi := by simpa [state] using hEq
       exact hEq'.symm
 
-private theorem constFfi_while_recurse {width : Nat} {σ : Type} [NeZero width]
+theorem constFfi_while_recurse {width : Nat} {σ : Type} [NeZero width]
     (guard : ExpHOL width) (body : ProgHOL width)
     (s : PanSemStateFiniteExact width σ) (w : BitVec width)
     (rstate : PanBStateFiniteExact width) (m : Nat)
@@ -493,7 +493,7 @@ private theorem ffi_setKvarHOLFinite {width : Nat} {σ : Type} [NeZero width]
   · rfl
   · rfl
 
-private theorem constFfi_call_callee {width : Nat} {σ : Type} [NeZero width]
+theorem constFfi_call_callee {width : Nat} {σ : Type} [NeZero width]
     (callType : Option (Option (VarKind × MlS) × Option (MlS × MlS × ProgHOL width)))
     (fname : MlS) (argexps : List (ExpHOL width))
     (s : PanSemStateFiniteExact width σ) (args : List (ValueHOL width))
@@ -655,7 +655,7 @@ private theorem constFfi_call_callee {width : Nat} {σ : Type} [NeZero width]
         exact hCalleeGoal
       simpa [stateR, extHOL] using hGoal.symm
 
-private theorem constFfi_decCall_callee {width : Nat} {σ : Type} [NeZero width]
+theorem constFfi_decCall_callee {width : Nat} {σ : Type} [NeZero width]
     (resultVariable : MlS) (shape : ShapeHOL)
     (fname : MlS) (argexps : List (ExpHOL width)) (continuation : ProgHOL width)
     (s : PanSemStateFiniteExact width σ) (args : List (ValueHOL width))
@@ -767,7 +767,7 @@ private theorem constFfi_decCall_callee {width : Nat} {σ : Type} [NeZero width]
         exact hCalleeGoal
       simpa [stateR, extHOL] using hGoal.symm
 
-private theorem constFfi_call_handler_of_exception
+theorem constFfi_call_handler_of_exception
     {width : Nat} {σ : Type} [NeZero width]
     (callType : Option (Option (VarKind × MlS) × Option (MlS × MlS × ProgHOL width)))
     (fname : MlS) (argexps : List (ExpHOL width))
@@ -894,7 +894,7 @@ private theorem constFfi_call_handler_of_exception
   rw [hStateEq] at hParent''
   simpa [stateH, extHOL] using hParent''
 
-private theorem constFfi_decCall_continuation_of_returned
+theorem constFfi_decCall_continuation_of_returned
     {width : Nat} {σ : Type} [NeZero width]
     (resultVariable : MlS) (shape : ShapeHOL)
     (fname : MlS) (argexps : List (ExpHOL width)) (continuation : ProgHOL width)
@@ -1007,7 +1007,7 @@ private theorem constFfi_decCall_continuation_of_returned
         simpa using hParentFfi
       simpa [stateCont, extHOL] using hGoal
 
-private theorem visTreeTauEq {width : Nat} [NeZero width]
+theorem visTreeTauEq {width : Nat} [NeZero width]
     {e : HolEv} {h : PanItreePayload width → HolPtree width}
     {a : HolEv} {g : PanItreePayload width → HolPtree width} {n : Nat}
     (hm : (vis e h : HolPtree width) = (tau^[n]) (vis a g)) : n = 0 := by
@@ -1017,7 +1017,7 @@ private theorem visTreeTauEq {width : Nat} [NeZero width]
       rw [Function.iterate_succ_apply'] at hm
       exact absurd hm.symm (holTauNeVis (tau^[m] (vis a g)) e h)
 
-private theorem visTreeEventEq {width : Nat} [NeZero width]
+theorem visTreeEventEq {width : Nat} [NeZero width]
     {e : HolEv} {h : PanItreePayload width → HolPtree width}
     {a : HolEv} {g : PanItreePayload width → HolPtree width} {n : Nat}
     (hm : (vis e h : HolPtree width) = (tau^[n]) (vis a g)) : e = a := by
@@ -1026,7 +1026,7 @@ private theorem visTreeEventEq {width : Nat} [NeZero width]
   rw [Function.iterate_zero_apply] at hm
   exact (holVisInjEq.mp hm).1
 
-private theorem constFfi_seq_first {width : Nat} {σ : Type} [NeZero width]
+theorem constFfi_seq_first {width : Nat} {σ : Type} [NeZero width]
     (first second : ProgHOL width) (s : PanSemStateFiniteExact width σ)
     (hffi : ConstFfi (.seq first second) s) :
     ConstFfi first s := by
@@ -1072,11 +1072,11 @@ private theorem constFfi_seq_first {width : Nat} {σ : Type} [NeZero width]
               have hEq : s.ffi = t1.ffi := hT1s.symm
               simpa [state, ConstFfi, hFirst] using hEq
 
-private theorem bstHOL_extHOL {width : Nat} {σ : Type} [NeZero width]
+theorem bstHOL_extHOL {width : Nat} {σ : Type} [NeZero width]
     (state : PanBStateFiniteExact width) (clock : Nat) (ffi : HolFfiState σ) :
     bstHOL (extHOL state clock ffi) = state := rfl
 
-private theorem evalHOLFinite_eq_bst {width : Nat} {σ : Type} [NeZero width]
+theorem evalHOLFinite_eq_bst {width : Nat} {σ : Type} [NeZero width]
     (s : PanSemStateFiniteExact width σ) (e : ExpHOL width) :
     @PanSemStateFiniteExact.evalHOLFinite width σ ‹NeZero width› s
         (fun a => Classical.propDecidable (s.memaddrs a)) e =
