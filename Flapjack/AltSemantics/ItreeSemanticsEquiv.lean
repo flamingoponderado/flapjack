@@ -892,4 +892,106 @@ theorem holDstepNotSharedMem (benv : SemEnv Value) (st : Dstate)
     cases hname
     exact (holEstep_ne_sharedMem _ mop _ _ _ _ _ _) (by assumption)
 
+/-- HOL `dstep_result_rel_single_FFI`
+    (`itree_semanticsEquivScript.sml:459-482`).  HOL's `ffi_call : β` ∀ binder
+    is wholly unused in the statement; it is retained as `_ffi_call` with the
+    independent type `β` for binder-order fidelity.  About 4x HOL's 24-line
+    proof because the ctxtRel and callFFIHOL result cases are explicit. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "dstep_result_rel_single_FFI" 459]
+theorem holDstepResultRelSingleFFI {α β : Type} :
+    ∀ (dsta : Dstate) (deva : Deval) (dcsa : List DeclCtxtFrame)
+      (db : SmallDeclState α) (env : SemEnv Value) (dsta' : Dstate)
+      (s : MlString) (ws1 ws2 : List (BitVec 8)) (n : Nat)
+      (env' : SemEnv Value) (cs : List Ctxt) (_ffi_call : β) (locs : Locs)
+      (pat : Pat) (dcsa' : List DeclCtxtFrame),
+      DstepResultRel (.dstep dsta deva dcsa) (.dstep db) ∧
+        holDstep env dsta deva dcsa =
+          .dffi dsta' (.extCall s, ws1, ws2, n, env', cs) locs pat dcsa' →
+      ∃ (ffi : HolFfiState α),
+        dgetFfi (.dstep db) = some ffi ∧
+        ((∃ ffi', dgetFfi (smallDeclStep env db) = some ffi' ∧ ffi' ≠ ffi) ∨
+         ∃ outcome : HolFfiOutcome, smallDeclStep env db =
+           .dabort (.ffiError
+             { name := .extCall s, configuration := ws1, bytes := ws2,
+               outcome := outcome })) := by
+  intro dsta deva dcsa db env dsta' s ws1 ws2 n env' cs _ffi_call locs pat
+    dcsa' h
+  rcases h with ⟨hrel, hstep⟩
+  rcases db with ⟨st, dev2, dcs⟩
+  cases hrel with
+  | dstep hdrel hdevrel =>
+      obtain ⟨env'', conf, b, hdst, hdcs, hdev, hws1, hlook, hne⟩ :=
+        (holDstepToDffi env dsta deva dcsa dsta' s ws1 ws2 n env' cs locs pat
+          dcsa').mp hstep
+      have hstRefs : dsta.refs = st.refs := hdrel.1
+      have hlookSt : storeLookup n st.refs = some (.w8array ws2) := by
+        rw [← hstRefs]
+        exact hlook
+      have hnameNe : (.extCall s : HolFfiName) ≠ .extCall (MlString.implode []) := by
+        intro hc
+        exact hne (HolFfiName.extCall.inj hc)
+      have hlookStore : st.refs[n]? = some (.w8array ws2) := by
+        simpa [storeLookup] using hlookSt
+      have hassign (bytes : List (BitVec 8)) :
+          storeAssign n (.w8array bytes) st.refs =
+            some (st.refs.set n (.w8array bytes)) := by
+        simp [storeAssign, hlookStore, storeValueSameType]
+      cases hdevrel with
+      | decl d => cases hdev
+      | env e => cases hdev
+      | expVal hctxt =>
+          rename_i ctx1 scs env0 ev0 l0 p0
+          injection hdev with henv0 hev0 hctxEq hlocs0 hpat0
+          rw [hctxEq] at hctxt
+          cases scs with
+          | nil =>
+              unfold ctxtRel at hctxt
+              cases hctxt
+          | cons head scsTail =>
+              rcases head with ⟨sframe, senv⟩
+              unfold ctxtRel at hctxt
+              cases hctxt with
+              | cons hhead htail =>
+                  rcases hhead with ⟨hframe, henveq⟩
+                  cases hframe with
+                  | capp op vs es =>
+                      rw [← henveq]
+                      rw [henv0, hev0, hlocs0, hpat0]
+                      subst hws1
+                      refine ⟨st.ffi, rfl, ?_⟩
+                      cases hor : st.ffi.oracle (.extCall s) st.ffi.ffiState
+                          conf.explode ws2 with
+                      | final outcome =>
+                          right
+                          refine ⟨outcome, ?_⟩
+                          simp [smallDeclStep, smallEStep, smallContinue,
+                            smallApplication, getOpClass, doApp,
+                            doAppNumericCore, doAppBasic, hlookSt,
+                            callFFIHOL, hnameNe, hor]
+                      | ret ffiSt ws' =>
+                          by_cases hlen : ws'.length = ws2.length
+                          · refine Or.inl ⟨{ st.ffi with
+                                ffiState := ffiSt,
+                                ioEvents := st.ffi.ioEvents ++
+                                  [{ name := .extCall s,
+                                     configuration := conf.explode,
+                                     bytes := ws2.zip ws' }] }, ?_, ?_⟩
+                            · simp [smallDeclStep, smallEStep,
+                                smallContinue, smallApplication, smallReturn,
+                                getOpClass, doApp, doAppNumericCore, doAppBasic,
+                                hlookSt, callFFIHOL, hnameNe, hor, hlen,
+                                hassign, dgetFfi]
+                            · intro heq
+                              have hio := congrArg HolFfiState.ioEvents heq
+                              have hlenio := congrArg List.length hio
+                              simp only [List.length_append,
+                                List.length_singleton] at hlenio
+                              omega
+                          · refine Or.inr ⟨.failed, ?_⟩
+                            simp [smallDeclStep, smallEStep,
+                              smallContinue, smallApplication, getOpClass,
+                              doApp, doAppNumericCore, doAppBasic, hlookSt,
+                              callFFIHOL, hnameNe, hor, hlen]
+
 end Flapjack.AltSemantics

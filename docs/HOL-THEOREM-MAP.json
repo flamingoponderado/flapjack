@@ -169765,5 +169765,15 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Source comparison with the typed capture decl_step_not_SharedMem_typed: HOL states decl_step env (st, devb, dcs) <> Dabort (Rffi_error (Final_event (SharedMem s') conf ws outcome)). Lean holDeclStepNotSharedMem keeps the binder order env, st, devb, dcs, s' (HolShmemOp), conf, ws, outcome with state type σ and the same inequality using smallDeclStep and DeclStepResult.dabort/Abort.ffiError. The proof uses the private smallDeclContinue_ne_sharedMem and smallEStep_ne_sharedMem helpers and the tagged holApplicationNotSharedMem. Inherits reals_as_rational_cuts through smallDeclStep/smallEStep/smallApplication (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDstepResultRelSingleFFI",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "dstep_result_rel_single_FFI",
+  "hol_line": 459,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture dstep_result_rel_single_FFI_typed: HOL states forall dsta deva dcsa db env dsta' s ws1 ws2 n env' cs ffi_call locs pat dcsa', dstep_result_rel (Dstep dsta deva dcsa) (Dstep db) and dstep env dsta deva dcsa = Dffi dsta' (ExtCall s, ws1, ws2, n, env', cs) locs pat dcsa' imply there exists ffi with dget_ffi (Dstep db) = SOME ffi and either some ffi' with dget_ffi (decl_step env db) = SOME ffi' and ffi' <> ffi, or some outcome with decl_step env db = Dabort (Rffi_error (Final_event (ExtCall s) ws1 ws2 outcome)). Lean holDstepResultRelSingleFFI keeps the explicit binder order with state type α and independent β, the conjunctive premise, and the same existential/disjunction, using HolFfiState/dgetFfi/smallDeclStep and HolFfiOutcome. HOL's wholly unused ffi_call : β binder is retained as _ffi_call (documented vacuous, independent β). The proof uses holDstepToDffi, the DevalRel/CtxtFrameRel decomposition, smallDeclStep/smallEStep/smallContinue evaluation and callFFIHOL oracle cases; about 4x HOL's 24-line proof (disclosed beside the declaration). Inherits reals_as_rational_cuts through holDstep/holEstep/holApplication/doAppStore and the smallStep path (SOUNDNESS item 8)."
 }
 ]
