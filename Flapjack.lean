@@ -3926,6 +3926,7 @@ import Flapjack.Pancake.Semantics.PanItree.EquivVisNondiv
 import Flapjack.Pancake.Semantics.PanItree.EquivNondivImp
 import Flapjack.Pancake.Semantics.PanItree.EquivTimeoutAddClock
 import Flapjack.Pancake.Semantics.PanItree.EquivTimeoutLPREFIX
+import Flapjack.Pancake.Semantics.PanItree.EquivBoundedTrace
 import Flapjack.Pancake.Semantics.PanSem.TotalSteps
 import Flapjack.Pancake.Semantics.PanSem.ValueHOL
 import Flapjack.Pancake.Semantics.PanSem.StateExact

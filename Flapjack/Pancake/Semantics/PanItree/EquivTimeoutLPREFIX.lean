@@ -29,7 +29,7 @@ private theorem lprefix_lappend_right {α : Type} {A X : HolLList α}
     (Y : HolLList α) (h : lprefix A X) : lprefix A (lappendHOL X Y) := by
   exact lprefix_trans h ((lprefix_append_iff X (lappendHOL X Y)).mpr ⟨Y, rfl⟩)
 
-private theorem tracePrefix_bind_tau_decomp {σ : Type} {width : Nat} [NeZero width]
+theorem tracePrefix_bind_tau_decomp {σ : Type} {width : Nat} [NeZero width]
     [Nonempty σ] {fs : HolFst σ} {T : HolPtree width}
     {K : PanItreePayload width → HolPtree width} :
     ∃ Z : HolLList HolIoEvent,
@@ -42,7 +42,7 @@ private theorem tracePrefix_bind_tau_decomp {σ : Type} {width : Nat} [NeZero wi
     obtain ⟨s', hcomp⟩ := holCompFfi_of_ltree_ret hr
     exact ⟨_, holTracePrefix_bind_ret hr hcomp⟩
 
-private theorem tracePrefix_tau_bind_of_always_ret {σ : Type} {width : Nat}
+theorem tracePrefix_tau_bind_of_always_ret {σ : Type} {width : Nat}
     [NeZero width] [Nonempty σ] {fs : HolFst σ} {T : HolPtree width}
     {K : PanItreePayload width → HolPtree width}
     (hKret : ∀ r, ∃ z, K r = ret z) :
