@@ -169695,5 +169695,15 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Source comparison with the typed capture decl_step_ffi_changed_typed: HOL's forall benv st dev dcs st' dev' dcs' with conjunctive premise decl_step ... = Dstep ... and st.ffi <> st'.ffi implies the twelve witnesses env, conf, s, lnum, env', ccs, locs, pat, ws, ffi_st, ws', b and the same ExpVal/capp stack shape, store_lookup, nonempty name, oracle return, equal lengths, dev' ExpVal shape, state update of refs and nested ffi state/io_events, and dcs = dcs'. Lean holDeclStepFfiChanged keeps the exact binder and witness order, renders MAP (fun c => n2w (ORD c)) (explode conf) as conf.explode, and uses State/HolFfiState record updates. Inherits reals_as_rational_cuts through smallDeclStep/smallEStep (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holEstepToEffi",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "estep_to_Effi",
+  "hol_line": 377,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture estep_to_Effi_typed: HOL states estep ea = Effi (ExtCall s) conf ws lnum env st cs iff there exist env' conf' b with conf = MAP (fun c => n2w (ORD c)) (explode conf'), ea = (env', st, Val (Litv (StrLit conf')), ((Capp (FFI s) [Loc b lnum] [], env) :: cs)), store_lookup lnum st = SOME (W8array ws), and s <> «». Lean holEstepToEffi keeps the binder order ea, s, conf, ws, lnum, env, st, cs and the same iff with existential env' conf' b: conf = conf'.explode, the same ea tuple with ExpValExn.val/Value.litv/Lit.strLit and CtxtFrame.capp, storeLookup lnum st = some (.w8array ws), and s != MlString.implode []. The proof uses the tagged holApplicationThm and holApplicationEqEffiFields and the header-only holEstep/holContinue equations; no premise or side condition is added. Inherits reals_as_rational_cuts through holEstep/holApplication/doAppStore (SOUNDNESS item 8)."
 }
 ]
