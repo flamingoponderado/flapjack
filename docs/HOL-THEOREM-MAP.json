@@ -168240,7 +168240,7 @@
   "hol_name": "path_ok_def",
   "hol_line": 46,
   "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture path_ok_def_typed: forall path : 'a list and f : 'a list -> ('e,'r) itree_el, path_ok path f iff forall xs y ys, path = xs ++ y::ys implies f xs <> Stuck and forall z, f xs <> Return z. Lean holDivPathOk keeps the same path type List α, binder order path, f and universal xs y ys; the element carrier HolDivItreeEl has the HOL constructors event/ret/stuck plus the internal bad-path sentinel invalid, so the condition additionally requires f xs <> invalid (invalid represents HOL's Return ARB). The carrier HolDivItree is the reviewed path-function rendering of HOL's itree new_type_definition over List α -> HolDivItreeEl ε ρ with path_ok and itree_rep_ok, and equality is rep equality as in itree_rep_11. No other statement difference."
+  "reviewer": "Source comparison with the typed capture path_ok_def_typed: forall path : 'a list and f : 'a list -> ('e,'r) itree_el, path_ok path f iff forall xs y ys, path = xs ++ y::ys implies f xs <> Stuck and forall z, f xs <> Return z. Lean holDivPathOk keeps the same path type List α, binder order path, f and universal xs y ys; HolDivItreeEl has exactly HOL's three constructors event/ret/stuck (no sentinel), so the condition is exactly the two source clauses. The carrier HolDivItree is the reviewed path-function rendering of HOL's itree new_type_definition over List α -> HolDivItreeEl ε ρ with path_ok and itree_rep_ok, and equality is rep equality as in itree_rep_11. No statement difference."
 },
 {
   "lean_path": "Flapjack/Misc/DivItree.lean",
@@ -168248,8 +168248,9 @@
   "hol_path": "HOL/src/coalgebras/itreeScript.sml",
   "hol_name": "itree_rep_ok_def",
   "hol_line": 54,
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture itree_rep_ok_def_typed: forall f : 'a list -> ('e,'r) itree_el, itree_rep_ok f iff forall path, not (path_ok path f) implies f path = Return (ARB : 'r). Lean HolDivItreeRepOk keeps the same shape and binder order f, path, with path_ok as holDivPathOk and HOL's unspecified bad-path Return ARB represented by the internal sentinel HolDivItreeEl.invalid. The carrier note and good-path invariant exclude that sentinel from path_ok paths; equality is rep equality as in itree_rep_11. No premise, side condition or path case is changed beyond the documented bad-path sentinel representation."
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture itree_rep_ok_def_typed: forall f : 'a list -> ('e,'r) itree_el, itree_rep_ok f iff forall path, not (path_ok path f) implies f path = Return (ARB : 'r). Lean HolDivItreeRepOk keeps the same shape and binder order f, path, with path_ok as holDivPathOk and HOL's Return ARB rendered as .ret (holArb ρ); total_function_inhabitants records the [Nonempty ρ] instance used only for that holArb rendering. The HolDivItree carrier is the reviewed path-function rendering with equality rep equality as in itree_rep_11. No premise, side condition or path case is changed."
 },
 {
   "lean_path": "Flapjack/Misc/DivItree.lean",
@@ -168257,8 +168258,9 @@
   "hol_path": "HOL/src/coalgebras/itreeScript.sml",
   "hol_name": "Ret_rep_def",
   "hol_line": 102,
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture Ret_rep_def_typed: forall x : 'r, Ret_rep x = lambda path, if path = [] then Return x else Return ARB. Lean holDivRetRep has binder x and returns ret x at [] and the internal bad-path sentinel invalid elsewhere. The carrier HolDivItree is the reviewed path-function rendering; invalid represents HOL's Return ARB. No other statement difference."
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture Ret_rep_def_typed: forall x : 'r, Ret_rep x = lambda path, if path = [] then Return x else Return ARB. Lean holDivRetRep has binder x and returns .ret x at [] and .ret (holArb ρ) on bad paths; total_function_inhabitants records the [Nonempty ρ] instance used only for HOL's Return ARB through holArb. HolDivItreeEl has HOL's three constructors exactly. No other statement difference."
 },
 {
   "lean_path": "Flapjack/Misc/DivItree.lean",
@@ -168266,8 +168268,9 @@
   "hol_path": "HOL/src/coalgebras/itreeScript.sml",
   "hol_name": "Div_rep_def",
   "hol_line": 107,
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture Div_rep_def_typed: Div_rep = lambda path, if path = [] then Stuck else Return ARB. Lean holDivDivRep returns stuck at [] and the internal bad-path sentinel invalid elsewhere. The carrier HolDivItree is the reviewed path-function rendering; invalid represents HOL's Return ARB. No other statement difference."
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture Div_rep_def_typed: Div_rep = lambda path, if path = [] then Stuck else Return ARB. Lean holDivDivRep returns .stuck at [] and .ret (holArb ρ) on bad paths; total_function_inhabitants records the [Nonempty ρ] instance used only for HOL's Return ARB through holArb. HolDivItreeEl has HOL's three constructors exactly. No other statement difference."
 },
 {
   "lean_path": "Flapjack/Misc/DivItree.lean",
@@ -168276,7 +168279,7 @@
   "hol_name": "Vis_rep_def",
   "hol_line": 112,
   "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture Vis_rep_def_typed: forall e : 'e and g : 'a -> 'a list -> ('e,'r) itree_el, Vis_rep e g = lambda path, case path of [] => Event e | a::rest => g a rest. Lean holDivVisRep keeps binder order e, g and the same path recursion on List α with event e at [] and g a rest on a::rest. The carrier HolDivItree is the reviewed path-function rendering; no other statement difference."
+  "reviewer": "Source comparison with the typed capture Vis_rep_def_typed: forall e : 'e and g : 'a -> 'a list -> ('e,'r) itree_el, Vis_rep e g = lambda path, case path of [] => Event e | a::rest => g a rest. Lean holDivVisRep keeps binder order e, g and the same path recursion on List α with event e at [] and g a rest on a::rest. HolDivItreeEl has HOL's three constructors exactly; the carrier HolDivItree is the reviewed path-function rendering. No statement difference."
 },
 {
   "lean_path": "Flapjack/Misc/DivItree.lean",
@@ -168284,8 +168287,9 @@
   "hol_path": "HOL/src/coalgebras/itreeScript.sml",
   "hol_name": "Ret_def",
   "hol_line": 119,
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture Ret_def_typed: forall x : 'r, Ret x = itree_abs (Ret_rep x). Lean holDivTreeRet x is the HolDivItree structure with rep = holDivRetRep x and its rep_ok/good proofs; with the structure carrier itree_abs is the subtype constructor and the proof fields are propositions. The carrier HolDivItree is the reviewed path-function rendering of HOL's itree new_type_definition, with equality rep equality as in itree_rep_11. No other statement difference."
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture Ret_def_typed: forall x : 'r, Ret x = itree_abs (Ret_rep x). Lean holDivTreeRet x is the HolDivItree structure with rep = holDivRetRep x and its ok proof (no extra invariant); with the structure carrier itree_abs is the subtype constructor and the proof field is a proposition. The carrier HolDivItree is the reviewed path-function rendering of HOL's itree new_type_definition, with equality rep equality as in itree_rep_11. total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carrier's holArb rendering. No other statement difference."
 },
 {
   "lean_path": "Flapjack/Misc/DivItree.lean",
@@ -168293,8 +168297,9 @@
   "hol_path": "HOL/src/coalgebras/itreeScript.sml",
   "hol_name": "Div_def",
   "hol_line": 123,
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture Div_def_typed: Div = itree_abs Div_rep. Lean holDivDiv is the HolDivItree structure with rep = holDivDivRep and its rep_ok/good proofs; itree_abs is the subtype constructor. The carrier HolDivItree is the reviewed path-function rendering; no other statement difference."
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture Div_def_typed: Div = itree_abs Div_rep. Lean holDivDiv is the HolDivItree structure with rep = holDivDivRep and its ok proof (no extra invariant); itree_abs is the subtype constructor. The carrier HolDivItree is the reviewed path-function rendering; total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carrier's holArb rendering. No other statement difference."
 },
 {
   "lean_path": "Flapjack/Misc/DivItree.lean",
@@ -168302,16 +168307,18 @@
   "hol_path": "HOL/src/coalgebras/itreeScript.sml",
   "hol_name": "Vis_def",
   "hol_line": 127,
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture Vis_def_typed: forall e : 'e and g : 'a -> ('a,'e,'r) itree, Vis e g = itree_abs (Vis_rep e (itree_rep o g)). Lean holDivVis keeps binder order e, g and builds the structure from holDivVisRep e (fun a => (g a).rep) with the rep_ok/good proofs; itree_rep o g is the continuation rep projection. The carrier HolDivItree is the reviewed path-function rendering; no other statement difference."
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture Vis_def_typed: forall e : 'e and g : 'a -> ('a,'e,'r) itree, Vis e g = itree_abs (Vis_rep e (itree_rep o g)). Lean holDivVis keeps binder order e, g and builds the structure from holDivVisRep e (fun a => (g a).rep) with its ok proof (no extra invariant); itree_rep o g is the continuation rep projection. The carrier HolDivItree is the reviewed path-function rendering; total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carrier's holArb rendering. No other statement difference."
 },
 {
   "lean_path": "Flapjack/Misc/DivItree.lean",
   "lean_name": "holDivItree_11",
   "hol_path": "HOL/src/coalgebras/itreeScript.sml",
   "hol_name": "itree_11",
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture itree_11_typed: the conjunction of Ret_11 and Vis_11, namely forall x y, Ret x = Ret y iff x = y, and forall x f y g, Vis x f = Vis y g iff x = y and f = g. Lean holDivItree_11 keeps the two conjuncts and binder order x, y and x, f, y, g, with Ret/Vis mapped to holDivTreeRet/holDivVis. Equality is rep equality by holDivItree_ext_rep (the invariant fields are propositions), as in HOL itree_rep_11. The carrier HolDivItree is the reviewed path-function rendering; no other statement difference."
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture itree_11_typed: the conjunction of Ret_11 and Vis_11, namely forall x y, Ret x = Ret y iff x = y, and forall x f y g, Vis x f = Vis y g iff x = y and f = g. Lean holDivItree_11 keeps the two conjuncts and binder order x, y and x, f, y, g, with Ret/Vis mapped to holDivTreeRet/holDivVis. Equality is rep equality by holDivItree_ext_rep (the invariant field is a proposition), as in HOL itree_rep_11. The carrier HolDivItree is the reviewed path-function rendering; total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carrier's holArb rendering. No other statement difference."
 },
 {
   "lean_path": "Flapjack/Misc/DivItree.lean",
@@ -168319,8 +168326,9 @@
   "hol_path": "HOL/src/coalgebras/itreeScript.sml",
   "hol_name": "Ret_11",
   "hol_line": 173,
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture Ret_11_typed: forall x y : 'r, Ret x = Ret y iff x = y. Lean holDivRet_inj states the same iff with binder order x, y, as the first conjunct of holDivItree_11, using holDivTreeRet for Ret. The carrier HolDivItree is the reviewed path-function rendering; no other statement difference."
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture Ret_11_typed: forall x y : 'r, Ret x = Ret y iff x = y. Lean holDivRet_inj states the same iff with binder order x, y, as the first conjunct of holDivItree_11, using holDivTreeRet for Ret. The carrier HolDivItree is the reviewed path-function rendering; total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carrier's holArb rendering. No other statement difference."
 },
 {
   "lean_path": "Flapjack/Misc/DivItree.lean",
@@ -168328,8 +168336,9 @@
   "hol_path": "HOL/src/coalgebras/itreeScript.sml",
   "hol_name": "Vis_11",
   "hol_line": 191,
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture Vis_11_typed: forall x : 'e, f : 'a -> ('a,'e,'r) itree, y : 'e, g : 'a -> ('a,'e,'r) itree, Vis x f = Vis y g iff x = y and f = g. Lean holDivVis_inj keeps binder order x, f, y, g and the same iff, as the second conjunct of holDivItree_11, using holDivVis for Vis. The carrier HolDivItree is the reviewed path-function rendering; no other statement difference."
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture Vis_11_typed: forall x : 'e, f : 'a -> ('a,'e,'r) itree, y : 'e, g : 'a -> ('a,'e,'r) itree, Vis x f = Vis y g iff x = y and f = g. Lean holDivVis_inj keeps binder order x, f, y, g and the same iff, as the second conjunct of holDivItree_11, using holDivVis for Vis. The carrier HolDivItree is the reviewed path-function rendering; total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carrier's holArb rendering. No other statement difference."
 },
 {
   "lean_path": "Flapjack/Misc/DivItree.lean",
@@ -168337,8 +168346,9 @@
   "hol_path": "HOL/src/coalgebras/itreeScript.sml",
   "hol_name": "itree_distinct",
   "hol_line": 222,
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture itree_distinct_typed: Ret x <> Div forall x, Ret x <> Vis e g forall x g e, and Div <> Vis e g forall g e. Lean holDivItree_distinct keeps the three conjuncts in that order with the capture binder order x; x, g, e; and g, e, using holDivTreeRet, holDivDiv, holDivVis. The proofs compare reps at the empty path. The carrier HolDivItree is the reviewed path-function rendering; no other statement difference."
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture itree_distinct_typed: Ret x <> Div forall x, Ret x <> Vis e g forall x g e, and Div <> Vis e g forall g e. Lean holDivItree_distinct keeps the three conjuncts in that order with the capture binder order x; x, g, e; and g, e, using holDivTreeRet, holDivDiv, holDivVis. The proofs compare reps at the empty path. The carrier HolDivItree is the reviewed path-function rendering; total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carrier's holArb rendering. No other statement difference."
 },
 {
   "lean_path": "Flapjack/Misc/DivItree.lean",
@@ -168346,8 +168356,9 @@
   "hol_path": "HOL/src/coalgebras/itreeScript.sml",
   "hol_name": "itree_cases",
   "hol_line": 262,
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture itree_cases_typed: forall t, (exists x, t = Ret x) or t = Div or exists a g, t = Vis a g. Lean holDivItree_cases keeps the single binder t and the same three disjuncts in HOL's order with binder order a, g. The root observation is read from t.rep [] and the Vis continuations are holDivTail t b a hrep using the good-path invariant; the invalid root is excluded by good at []. The carrier HolDivItree is the reviewed path-function rendering; no other statement difference."
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture itree_cases_typed: forall t, (exists x, t = Ret x) or t = Div or exists a g, t = Vis a g. Lean holDivItree_cases keeps the single binder t and the same three disjuncts in HOL's order with binder order a, g. The root observation is read from t.rep [] with HOL's exact three constructors; nonempty paths are determined by t.ok's bad-path Return ARB (.ret (holArb ρ)) and the Vis continuations are holDivTail. total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carrier's holArb rendering. No statement difference."
 },
 {
   "lean_path": "Flapjack/Misc/DivItree.lean",
@@ -168355,8 +168366,9 @@
   "hol_path": "HOL/src/coalgebras/itreeScript.sml",
   "hol_name": "itree_CASE",
   "hol_line": 282,
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture itree_CASE_def_typed: forall t : ('a,'e,'r) itree, ret, div and vis, itree_CASE t ret div vis is case itree_rep t [] of Return r => ret r | Event e => vis e (fun a => itree_abs (fun path => itree_rep t (a::path))) | Stuck => div. Lean holDivCase keeps the argument order t, fRet, fDiv, fVis and matches t.rep [] on ret/stuck/event; the Event continuation is holDivTail, the structure with tail rep and its invariants. The unreachable internal invalid branch returns fDiv so the total Lean definition covers HolDivItreeEl; holDivItree_cases proves no carrier element reaches it. The carrier HolDivItree is the reviewed path-function rendering; no other statement difference."
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture itree_CASE_def_typed: forall t : ('a,'e,'r) itree, ret, div and vis, itree_CASE t ret div vis is case itree_rep t [] of Return r => ret r | Event e => vis e (fun a => itree_abs (fun path => itree_rep t (a::path))) | Stuck => div. Lean holDivCase keeps the argument order t, fRet, fDiv, fVis and matches t.rep [] on exactly HOL's ret/stuck/event constructors; the Event continuation is holDivTail, the structure with tail rep and its invariant. The carrier HolDivItree is the reviewed path-function rendering; total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carrier's holArb rendering. No statement difference."
 },
 {
   "lean_path": "Flapjack/Misc/DivItree.lean",
@@ -168364,8 +168376,9 @@
   "hol_path": "HOL/src/coalgebras/itreeScript.sml",
   "hol_name": "itree_CASE",
   "hol_line": 290,
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture itree_CASE_typed: the three equations itree_CASE (Ret r) ret div vis = ret r, itree_CASE Div ret div vis = div, and itree_CASE (Vis a g) ret div vis = vis a g. Lean holDivCase_ret_div_vis keeps the three conjuncts in HOL's order with binder order r, fRet, fDiv, fVis, a, g, mapping Ret/Div/Vis to holDivTreeRet/holDivDiv/holDivVis and handlers to fRet/fDiv/fVis. The carrier HolDivItree is the reviewed path-function rendering; no other statement difference."
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture itree_CASE_typed: the three equations itree_CASE (Ret r) ret div vis = ret r, itree_CASE Div ret div vis = div, and itree_CASE (Vis a g) ret div vis = vis a g. Lean holDivCase_ret_div_vis keeps the three conjuncts in HOL's order with binder order r, fRet, fDiv, fVis, a, g, mapping Ret/Div/Vis to holDivTreeRet/holDivDiv/holDivVis and handlers to fRet/fDiv/fVis. The carrier HolDivItree is the reviewed path-function rendering; total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carrier's holArb rendering. No other statement difference."
 },
 {
   "lean_path": "Flapjack/Misc/DivItree.lean",
@@ -168373,8 +168386,9 @@
   "hol_path": "HOL/src/coalgebras/itreeScript.sml",
   "hol_name": "itree_CASE_eq",
   "hol_line": 314,
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture itree_CASE_eq_typed: forall t : ('b,'g,'d) itree, ret, div, vis and v, itree_CASE t ret div vis = v iff (exists r, t = Ret r and ret r = v) or (t = Div and div = v) or exists a g, t = Vis a g and vis a g = v. Lean holDivCase_eq keeps binder order t, fRet, fDiv, fVis, v and the same three disjuncts with the same binder ordering, proved by cases on holDivItree_cases and constructor injectivity/distinctness as in HOL. The carrier HolDivItree is the reviewed path-function rendering; no other statement difference."
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture itree_CASE_eq_typed: forall t : ('b,'g,'d) itree, ret, div, vis and v, itree_CASE t ret div vis = v iff (exists r, t = Ret r and ret r = v) or (t = Div and div = v) or exists a g, t = Vis a g and vis a g = v. Lean holDivCase_eq keeps binder order t, fRet, fDiv, fVis, v and the same three disjuncts with the same binder ordering, proved by cases on holDivItree_cases and constructor injectivity/distinctness as in HOL. The carrier HolDivItree is the reviewed path-function rendering; total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carrier's holArb rendering. No other statement difference."
 },
 {
   "lean_path": "Flapjack/Misc/DivItree.lean",
@@ -168382,8 +168396,9 @@
   "hol_path": "HOL/src/coalgebras/itreeScript.sml",
   "hol_name": "itree_unfold_err_path_def",
   "hol_line": 399,
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture itree_unfold_err_path_def_typed: the two path equations for itree_unfold_err_path f (rel,err_f,err) seed, over path type ('a + 'a) list (here α is the err_f input and β the f input, so the result tree input is α + β), with root Ret'/Div'/Vis' clauses and INL/INR plus the relation guard on nonempty paths. Lean holDivUnfoldErrPath_def keeps binder order f, rel, errF, err0, seed, rest, n and the same two conjuncts; Return (ARB) on bad paths is the internal sentinel invalid, the relation rel is HOL bool (Lean Bool), and the error tuple is the nested pair (rel, errF, err0). The carrier HolDivItree is the reviewed path-function rendering; no other statement difference."
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture itree_unfold_err_path_def_typed: the two path equations for itree_unfold_err_path f (rel,err_f,err) seed, over path type ('a + 'a) list (here α is the err_f input and β the f input, so the result tree input is α + β), with root Ret'/Div'/Vis' clauses and INL/INR plus the relation guard on nonempty paths. Lean holDivUnfoldErrPath_def keeps binder order f, rel, errF, err0, seed, rest, n and the same two conjuncts; Return ARB on bad paths is .ret (holArb ρ), the relation rel is HOL bool (Lean Bool), and the error tuple is the nested pair (rel, errF, err0). total_function_inhabitants records the [Nonempty ρ] instance used only for the holArb rendering. The carrier HolDivItree is the reviewed path-function rendering; no other statement difference."
 },
 {
   "lean_path": "Flapjack/Misc/DivItree.lean",
@@ -168391,8 +168406,9 @@
   "hol_path": "HOL/src/coalgebras/itreeScript.sml",
   "hol_name": "itree_unfold_err",
   "hol_line": 440,
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture itree_unfold_err_typed: itree_unfold_err f (rel,err_f,err) seed equals case f seed of Ret' r => Ret r | Div' => Div | Vis' e g => Vis e (fun a => case a of INL x => Ret (err_f e x) | INR y => if rel e y then itree_unfold_err f (rel,err_f,err) (g y) else Ret (err e)). Lean holDivUnfoldErr_eq keeps binder order f, rel, errF, err0, seed, the same nested tuple argument, the result tree input α + β with .inl/.inr cases, the same recursive call, and maps Return/Div/Vis to holDivTreeRet/holDivDiv/holDivVis. The proof compares reps at every path by holDivItree_ext_rep and funext, case splitting on f seed and the path head as HOL does; the carrier is the reviewed path-function rendering and invalid is the bad-path sentinel. No premise or clause is added."
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture itree_unfold_err_typed: itree_unfold_err f (rel,err_f,err) seed equals case f seed of Ret' r => Ret r | Div' => Div | Vis' e g => Vis e (fun a => case a of INL x => Ret (err_f e x) | INR y => if rel e y then itree_unfold_err f (rel,err_f,err) (g y) else Ret (err e)). Lean holDivUnfoldErr_eq keeps binder order f, rel, errF, err0, seed, the same nested tuple argument, the result tree input α + β with .inl/.inr cases, the same recursive call, and maps Return/Div/Vis to holDivTreeRet/holDivDiv/holDivVis. The proof compares reps at every path by holDivItree_ext_rep and funext, case splitting on f seed and the path head as HOL does; bad paths are .ret (holArb ρ) throughout. total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carrier's holArb rendering. No premise or clause is added."
 },
 {
   "lean_path": "Flapjack/AltSemantics/SmallStep.lean",
@@ -169101,8 +169117,9 @@
   "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml",
   "hol_name": "trace_prefix_def",
   "hol_line": 120,
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture trace_prefix_def_typed: the source equations for trace_prefix over Nat, the pair (oracle, ffi_st) and the itree: 0 yields ([], NONE); Ret yields ([], SOME r); Div yields ([], NONE); Vis (s, conf, ws) f queries oracle s ffi_st conf ws, and on Oracle_return ffi_st' ws' recurses on f (INR ws') with the same length-mismatch skip and otherwise prepends IO_event s conf (ZIP (ws, ws')), while Oracle_final recurses on f (INL outcome). Lean tracePrefix keeps the same pair argument, binder order and clauses over the reviewed path-function HolDivItree carrier; the invalid root sentinel branch returns ([], none) as unreachable under the carrier invariant. No reals dependency."
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["α"],
+  "reviewer": "Source comparison with the typed capture trace_prefix_def_typed: the source equations for trace_prefix over Nat, the pair (oracle, ffi_st) and the itree: 0 yields ([], NONE); Ret yields ([], SOME r); Div yields ([], NONE); Vis (s, conf, ws) f queries oracle s ffi_st conf ws, and on Oracle_return ffi_st' ws' recurses on f (INR ws') with the same length-mismatch skip and otherwise prepends IO_event s conf (ZIP (ws, ws')), while Oracle_final recurses on f (INL outcome). Lean tracePrefix keeps the same pair argument, binder order and clauses over the reviewed path-function HolDivItree carrier, matching t.rep [] on HOL's exact ret/stuck/event constructors. total_function_inhabitants records the [Nonempty α] instance inherited through the HolDivItree carrier's holArb rendering. No reals dependency."
 },
 {
   "lean_path": "Flapjack/AltSemantics/ItreeSemanticsProps.lean",
@@ -169292,8 +169309,9 @@
   "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml",
   "hol_name": "trace_prefix_Div",
   "hol_line": 382,
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture trace_prefix_Div_typed: HOL states forall n, trace_prefix n (oracle, ffi_st) Div = ([], NONE). Lean holTracePrefixDiv keeps binder n and free variables oracle, ffiSt in order, passes the pair (oracle, ffiSt), and states the same equality over holDivDiv of the reviewed HolDivItree carrier with empty event list and none. No reals dependency."
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["α"],
+  "reviewer": "Source comparison with the typed capture trace_prefix_Div_typed: HOL states forall n, trace_prefix n (oracle, ffi_st) Div = ([], NONE). Lean holTracePrefixDiv keeps binder n and free variables oracle, ffiSt in order, passes the pair (oracle, ffiSt), and states the same equality over holDivDiv of the reviewed HolDivItree carrier with empty event list and none. total_function_inhabitants records the [Nonempty α] instance inherited through the HolDivItree carrier's holArb rendering. No reals dependency."
 },
 {
   "lean_path": "Flapjack/AltSemantics/ItreeSemanticsProps.lean",
@@ -169301,8 +169319,9 @@
   "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml",
   "hol_name": "trace_prefix_prefix",
   "hol_line": 360,
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture trace_prefix_prefix_typed: HOL states forall n m oracle ffi t io res io' res', n <= m and trace_prefix n (oracle, ffi) t = (io, res) and trace_prefix m (oracle, ffi) t = (io', res') imply io is a prefix of io'. Lean holTracePrefixPrefix keeps the exact captured binder order n, m, oracle, ffi, t, io, res, io', res' and the same conjunction premise and prefix conclusion, using HolLList/List prefix rendering. No reals dependency."
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["β"],
+  "reviewer": "Source comparison with the typed capture trace_prefix_prefix_typed: HOL states forall n m oracle ffi t io res io' res', n <= m and trace_prefix n (oracle, ffi) t = (io, res) and trace_prefix m (oracle, ffi) t = (io', res') imply io is a prefix of io'. Lean holTracePrefixPrefix keeps the exact captured binder order n, m, oracle, ffi, t, io, res, io', res' and the same conjunction premise and prefix conclusion, using HolLList/List prefix rendering. total_function_inhabitants records the [Nonempty β] instance inherited through the HolDivItree carrier's holArb rendering. No reals dependency."
 },
 {
   "lean_path": "Flapjack/AltSemantics/ItreeSemanticsProps.lean",
@@ -169310,8 +169329,9 @@
   "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml",
   "hol_name": "trace_prefix_SOME_mono",
   "hol_line": 388,
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture trace_prefix_SOME_mono_typed: HOL states forall m n oracle ffi_st t io res, trace_prefix n (oracle, ffi_st) t = (io, SOME res) and n <= m imply trace_prefix m (oracle, ffi_st) t = (io, SOME res). Lean holTracePrefixSomeMono keeps binder order m, n, oracle, ffiSt, t, io, res and the same pair application and conclusion. No reals dependency."
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["β"],
+  "reviewer": "Source comparison with the typed capture trace_prefix_SOME_mono_typed: HOL states forall m n oracle ffi_st t io res, trace_prefix n (oracle, ffi_st) t = (io, SOME res) and n <= m imply trace_prefix m (oracle, ffi_st) t = (io, SOME res). Lean holTracePrefixSomeMono keeps binder order m, n, oracle, ffiSt, t, io, res and the same pair application and conclusion. total_function_inhabitants records the [Nonempty β] instance inherited through the HolDivItree carrier's holArb rendering. No reals dependency."
 },
 {
   "lean_path": "Flapjack/AltSemantics/ItreeSemanticsProps.lean",
@@ -169319,8 +169339,9 @@
   "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml",
   "hol_name": "trace_prefix_NONE_mono",
   "hol_line": 402,
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture trace_prefix_NONE_mono_typed: HOL states forall m n oracle ffi_st t io res, trace_prefix m (oracle, ffi_st) t = (io, NONE) and n <= m imply exists io', isPREFIX io' io and trace_prefix n (oracle, ffi_st) t = (io', NONE). Lean holTracePrefixNoneMono keeps binder order m, n, oracle, ffiSt, t, io and the same conclusion with List prefix io' <+: io; the source's unconstrained existential res type variable is vacuous and omitted as documented beside the declaration. No reals dependency."
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["β"],
+  "reviewer": "Source comparison with the typed capture trace_prefix_NONE_mono_typed: HOL states forall m n oracle ffi_st t io res, trace_prefix m (oracle, ffi_st) t = (io, NONE) and n <= m imply exists io', isPREFIX io' io and trace_prefix n (oracle, ffi_st) t = (io', NONE). Lean holTracePrefixNoneMono keeps binder order m, n, oracle, ffiSt, t, io and the same conclusion with List prefix io' <+: io; the source's unconstrained existential res type variable is vacuous and omitted as documented beside the declaration. total_function_inhabitants records the [Nonempty β] instance inherited through the HolDivItree carrier's holArb rendering. No reals dependency."
 },
 {
   "lean_path": "Flapjack/AltSemantics/ItreeSemanticsProps.lean",
@@ -169328,8 +169349,9 @@
   "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml",
   "hol_name": "lprefix_chain_trace_prefix",
   "hol_line": 374,
-  "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture lprefix_chain_trace_prefix_typed: HOL states lprefix_chain { fromList (a ++ io) | exists n res, trace_prefix n (oracle, ffi) t = (io, res) }. Lean holLprefixChainTracePrefix renders the HOL set as the predicate over HolLList HolIoEvent with the same existential n, res, io and fromList (a ++ io) form, with binder order a, oracle, ffi, t and pair application tracePrefix n (oracle, ffi) t. No reals dependency."
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["α"],
+  "reviewer": "Source comparison with the typed capture lprefix_chain_trace_prefix_typed: HOL states lprefix_chain { fromList (a ++ io) | exists n res, trace_prefix n (oracle, ffi) t = (io, res) }. Lean holLprefixChainTracePrefix renders the HOL set as the predicate over HolLList HolIoEvent with the same existential n, res, io and fromList (a ++ io) form, with binder order a, oracle, ffi, t and pair application tracePrefix n (oracle, ffi) t. total_function_inhabitants records the [Nonempty α] instance inherited through the HolDivItree carrier's holArb rendering. No reals dependency."
 },
 {
   "lean_path": "Flapjack/AltSemantics/ItreeSemanticsProps.lean",

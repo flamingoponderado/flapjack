@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.HolRef
+public import Flapjack.HolArb
 
 @[expose] public section
 
@@ -9,60 +10,51 @@ public import Flapjack.HolRef
 
 Carrier rendering of HOL `HOL/src/coalgebras/itreeScript.sml`'s `itree`, a
 `new_type_definition` over `itree_rep = 'a list -> (ε, ρ) itree_el` restricted
-by `path_ok` and `itree_rep_ok`.  `HolDivItree` stores that same path function
-together with its invariants.  HOL writes `Return ARB` on bad paths; the Lean
-rendering uses the internal `HolDivItreeEl.invalid` sentinel there, and `good`
-records that the sentinel never leaks onto a `path_ok` path.  This is the same
-path-function carrier construction as `Flapjack/Misc/Itree.lean`.
+by `path_ok` and `itree_rep_ok`.  `HolDivItreeEl` has HOL's three constructors
+`event`/`ret`/`stuck`.  HOL writes `Return ARB` on bad paths, rendered as
+`.ret (holArb ρ)` with the inhabitedness witness carried by `HolDivItree` and
+recorded on the tagged declarations via `total_function_inhabitants`.  This is
+the same path-function carrier construction as `Flapjack/Misc/Itree.lean`.
 -/
 
 namespace Flapjack
 
 /-- HOL `itree_el` (`itreeScript.sml:39-41`): visible event, return, or stuck
-    (root divergence).  `invalid` is the internal bad-path sentinel representing
-    HOL's `Return ARB` on paths violating `path_ok`. -/
+    (root divergence). -/
 inductive HolDivItreeEl (ε ρ : Type) where
   | event (e : ε)
   | ret (r : ρ)
   | stuck
-  | invalid
 
 /-- HOL `path_ok` (`itreeScript.sml:46-52`): before every element of the path
-    the observation must be an event (not stuck or a return; the `invalid`
-    return sentinel is excluded too). -/
+    the observation must be an event (not stuck or a return). -/
 @[hol "HOL/src/coalgebras/itreeScript.sml" "path_ok_def" 46]
 def holDivPathOk {α ε ρ : Type} (path : List α)
     (f : List α → HolDivItreeEl ε ρ) : Prop :=
   ∀ xs y ys, path = xs ++ y :: ys →
-    f xs ≠ .stuck ∧ (∀ z, f xs ≠ .ret z) ∧ f xs ≠ .invalid
+    f xs ≠ .stuck ∧ (∀ z, f xs ≠ .ret z)
 
 /-- HOL `itree_rep_ok` (`itreeScript.sml:54-58`): every bad path leads to the
-    unspecified return (represented in Lean by `.invalid`). -/
-@[hol "HOL/src/coalgebras/itreeScript.sml" "itree_rep_ok_def" 54]
-def HolDivItreeRepOk {α ε ρ : Type}
+    unspecified return `Return ARB`, rendered by `holArb`. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "itree_rep_ok_def" 54
+  (total_function_inhabitants := [ρ])]
+def HolDivItreeRepOk {α ε ρ : Type} [Nonempty ρ]
     (f : List α → HolDivItreeEl ε ρ) : Prop :=
-  ∀ path, ¬ holDivPathOk path f → f path = .invalid
-
-/-- The bad-path sentinel never appears on a `path_ok` path. -/
-def HolDivItreeGood {α ε ρ : Type}
-    (f : List α → HolDivItreeEl ε ρ) : Prop :=
-  ∀ path, holDivPathOk path f → f path ≠ .invalid
+  ∀ path, ¬ holDivPathOk path f → f path = .ret (holArb ρ)
 
 /-- HOL `itree` (`itreeScript.sml:66-72`, `new_type_definition`): a path
-    function with the rep and good-path invariants. -/
-structure HolDivItree (α ε ρ : Type) where
+    function with the rep invariant. -/
+structure HolDivItree (α ε ρ : Type) [Nonempty ρ] where
   rep : List α → HolDivItreeEl ε ρ
   ok : HolDivItreeRepOk rep
-  good : HolDivItreeGood rep
 
-theorem holDivItree_ext_rep {α ε ρ : Type} {t u : HolDivItree α ε ρ}
-    (h : t.rep = u.rep) : t = u := by
+theorem holDivItree_ext_rep {α ε ρ : Type} [Nonempty ρ]
+    {t u : HolDivItree α ε ρ} (h : t.rep = u.rep) : t = u := by
   cases t with
-  | mk rep ok good =>
+  | mk rep ok =>
     cases u with
-    | mk rep' ok' good' =>
-      exact (HolDivItree.mk.injEq rep ok good rep' ok' good').mpr
-        (by simpa using h)
+    | mk rep' ok' =>
+      exact (HolDivItree.mk.injEq rep ok rep' ok').mpr (by simpa using h)
 
 theorem holDivPathOk_nil {α ε ρ : Type} (f : List α → HolDivItreeEl ε ρ) :
     holDivPathOk [] f := by
@@ -81,18 +73,8 @@ private theorem event_not_ret {ε ρ : Type} (e : ε) (z : ρ) :
   intro h
   cases h
 
-private theorem event_not_invalid {ε ρ : Type} (e : ε) :
-    (HolDivItreeEl.event e : HolDivItreeEl ε ρ) ≠ .invalid := by
-  intro h
-  cases h
-
 private theorem stuck_not_event {ε ρ : Type} (e : ε) :
     (HolDivItreeEl.stuck : HolDivItreeEl ε ρ) ≠ .event e := by
-  intro h
-  cases h
-
-private theorem invalid_not_event {ε ρ : Type} (e : ε) :
-    (HolDivItreeEl.invalid : HolDivItreeEl ε ρ) ≠ .event e := by
   intro h
   cases h
 
@@ -102,18 +84,22 @@ private theorem ret_not_event {ε ρ : Type} (r : ρ) (e : ε) :
   cases h
 
 /-- HOL `Ret_rep` (`itreeScript.sml:102-105`): root `Return x`, bad paths to
-    the `.invalid` sentinel. -/
-@[hol "HOL/src/coalgebras/itreeScript.sml" "Ret_rep_def" 102]
-def holDivRetRep {α ε ρ : Type} (x : ρ) : List α → HolDivItreeEl ε ρ
+    `Return ARB`, rendered by `holArb`. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "Ret_rep_def" 102
+  (total_function_inhabitants := [ρ])]
+noncomputable def holDivRetRep {α ε ρ : Type} [Nonempty ρ] (x : ρ) :
+    List α → HolDivItreeEl ε ρ
   | [] => .ret x
-  | _ :: _ => .invalid
+  | _ :: _ => .ret (holArb ρ)
 
 /-- HOL `Div_rep` (`itreeScript.sml:107-110`): root `Stuck`, bad paths to
-    the `.invalid` sentinel. -/
-@[hol "HOL/src/coalgebras/itreeScript.sml" "Div_rep_def" 107]
-def holDivDivRep {α ε ρ : Type} : List α → HolDivItreeEl ε ρ
+    `Return ARB`, rendered by `holArb`. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "Div_rep_def" 107
+  (total_function_inhabitants := [ρ])]
+noncomputable def holDivDivRep {α ε ρ : Type} [Nonempty ρ] :
+    List α → HolDivItreeEl ε ρ
   | [] => .stuck
-  | _ :: _ => .invalid
+  | _ :: _ => .ret (holArb ρ)
 
 /-- HOL `Vis_rep` (`itreeScript.sml:112-117`): root `Event e`, continuation
     `g a` at `a :: rest`. -/
@@ -124,41 +110,19 @@ def holDivVisRep {α ε ρ : Type} (e : ε)
   | [] => .event e
   | a :: rest => g a rest
 
-theorem holDivRetRep_ok {α ε ρ : Type} (x : ρ) :
+theorem holDivRetRep_ok {α ε ρ : Type} [Nonempty ρ] (x : ρ) :
     HolDivItreeRepOk (holDivRetRep (α := α) (ε := ε) x) := by
   intro path hbad
   cases path with
   | nil => exact False.elim (hbad (holDivPathOk_nil _))
   | cons _ _ => rfl
 
-theorem holDivRetRep_good {α ε ρ : Type} (x : ρ) :
-    HolDivItreeGood (holDivRetRep (α := α) (ε := ε) x) := by
-  intro path hok hcontra
-  cases path with
-  | nil =>
-      have h : (HolDivItreeEl.ret x : HolDivItreeEl ε ρ) = .invalid := hcontra
-      cases h
-  | cons y rest =>
-      have h := hok [] y rest rfl
-      exact (h.2.1 x) rfl
-
-theorem holDivDivRep_ok {α ε ρ : Type} :
+theorem holDivDivRep_ok {α ε ρ : Type} [Nonempty ρ] :
     HolDivItreeRepOk (holDivDivRep (α := α) (ε := ε) (ρ := ρ)) := by
   intro path hbad
   cases path with
   | nil => exact False.elim (hbad (holDivPathOk_nil _))
   | cons _ _ => rfl
-
-theorem holDivDivRep_good {α ε ρ : Type} :
-    HolDivItreeGood (holDivDivRep (α := α) (ε := ε) (ρ := ρ)) := by
-  intro path hok hcontra
-  cases path with
-  | nil =>
-      have h : (HolDivItreeEl.stuck : HolDivItreeEl ε ρ) = .invalid := hcontra
-      cases h
-  | cons y rest =>
-      have h := hok [] y rest rfl
-      exact (h.1) rfl
 
 private theorem holDivPathOk_vis_cons {α ε ρ : Type} (e : ε)
     (g : α → List α → HolDivItreeEl ε ρ) (a : α) (rest : List α) :
@@ -175,8 +139,7 @@ private theorem holDivPathOk_vis_cons {α ε ρ : Type} (e : ε)
         subst hay
         subst hrest
         simp only [holDivVisRep]
-        exact ⟨event_not_stuck e, fun z => event_not_ret e z,
-          event_not_invalid e⟩
+        exact ⟨event_not_stuck e, fun z => event_not_ret e z⟩
     | cons z zs =>
         simp only [List.cons_append] at heq
         injection heq with haz hrest
@@ -185,7 +148,7 @@ private theorem holDivPathOk_vis_cons {α ε ρ : Type} (e : ε)
         have hz := h zs y ys rfl
         simpa only [holDivVisRep] using hz
 
-theorem holDivVisRep_ok {α ε ρ : Type} (e : ε)
+theorem holDivVisRep_ok {α ε ρ : Type} [Nonempty ρ] (e : ε)
     {g : α → List α → HolDivItreeEl ε ρ}
     (hg : ∀ a, HolDivItreeRepOk (g a)) :
     HolDivItreeRepOk (holDivVisRep e g) := by
@@ -199,68 +162,57 @@ theorem holDivVisRep_ok {α ε ρ : Type} (e : ε)
       have h := hg a rest hbadRest
       simpa only [holDivVisRep] using h
 
-theorem holDivVisRep_good {α ε ρ : Type} (e : ε)
-    {g : α → List α → HolDivItreeEl ε ρ}
-    (hg : ∀ a, HolDivItreeGood (g a)) :
-    HolDivItreeGood (holDivVisRep e g) := by
-  intro path hok
-  cases path with
-  | nil =>
-      change (HolDivItreeEl.event e : HolDivItreeEl ε ρ) ≠ .invalid
-      intro h
-      cases h
-  | cons a rest =>
-      have hokRest : holDivPathOk rest (g a) :=
-        (holDivPathOk_vis_cons e g a rest).mp hok
-      have h := hg a rest hokRest
-      simpa only [holDivVisRep] using h
-
 /-- HOL `Ret` (`itreeScript.sml:119-121`): the return constructor. -/
-@[hol "HOL/src/coalgebras/itreeScript.sml" "Ret_def" 119]
-def holDivTreeRet {α ε ρ : Type} (x : ρ) : HolDivItree α ε ρ where
+@[hol "HOL/src/coalgebras/itreeScript.sml" "Ret_def" 119
+  (total_function_inhabitants := [ρ])]
+noncomputable def holDivTreeRet {α ε ρ : Type} [Nonempty ρ] (x : ρ) :
+    HolDivItree α ε ρ where
   rep := holDivRetRep x
   ok := holDivRetRep_ok x
-  good := holDivRetRep_good x
 
 /-- HOL `Div` (`itreeScript.sml:123-125`): the silent-divergence constructor. -/
-@[hol "HOL/src/coalgebras/itreeScript.sml" "Div_def" 123]
-def holDivDiv {α ε ρ : Type} : HolDivItree α ε ρ where
+@[hol "HOL/src/coalgebras/itreeScript.sml" "Div_def" 123
+  (total_function_inhabitants := [ρ])]
+noncomputable def holDivDiv {α ε ρ : Type} [Nonempty ρ] : HolDivItree α ε ρ where
   rep := holDivDivRep
   ok := holDivDivRep_ok
-  good := holDivDivRep_good
 
 /-- HOL `Vis` (`itreeScript.sml:127-129`): the visible-event constructor. -/
-@[hol "HOL/src/coalgebras/itreeScript.sml" "Vis_def" 127]
-def holDivVis {α ε ρ : Type} (e : ε)
+@[hol "HOL/src/coalgebras/itreeScript.sml" "Vis_def" 127
+  (total_function_inhabitants := [ρ])]
+def holDivVis {α ε ρ : Type} [Nonempty ρ] (e : ε)
     (g : α → HolDivItree α ε ρ) : HolDivItree α ε ρ where
   rep := holDivVisRep e (fun a => (g a).rep)
   ok := holDivVisRep_ok e (fun a => (g a).ok)
-  good := holDivVisRep_good e (fun a => (g a).good)
 
-@[simp] theorem holDivRet_rep_nil {α ε ρ : Type} (x : ρ) :
+@[simp] theorem holDivRet_rep_nil {α ε ρ : Type} [Nonempty ρ] (x : ρ) :
     (holDivTreeRet (α := α) (ε := ε) x).rep [] = .ret x := rfl
 
-@[simp] theorem holDivRet_rep_cons {α ε ρ : Type} (x : ρ) (a : α)
-    (rest : List α) :
-    (holDivTreeRet (α := α) (ε := ε) x).rep (a :: rest) = .invalid := rfl
+@[simp] theorem holDivRet_rep_cons {α ε ρ : Type} [Nonempty ρ] (x : ρ)
+    (a : α) (rest : List α) :
+    (holDivTreeRet (α := α) (ε := ε) x).rep (a :: rest) =
+      .ret (holArb ρ) := rfl
 
-@[simp] theorem holDivDiv_rep_nil {α ε ρ : Type} :
+@[simp] theorem holDivDiv_rep_nil {α ε ρ : Type} [Nonempty ρ] :
     (holDivDiv (α := α) (ε := ε) (ρ := ρ)).rep [] = .stuck := rfl
 
-@[simp] theorem holDivDiv_rep_cons {α ε ρ : Type} (a : α) (rest : List α) :
-    (holDivDiv (α := α) (ε := ε) (ρ := ρ)).rep (a :: rest) = .invalid := rfl
+@[simp] theorem holDivDiv_rep_cons {α ε ρ : Type} [Nonempty ρ]
+    (a : α) (rest : List α) :
+    (holDivDiv (α := α) (ε := ε) (ρ := ρ)).rep (a :: rest) =
+      .ret (holArb ρ) := rfl
 
-@[simp] theorem holDivVis_rep_nil {α ε ρ : Type} (e : ε)
+@[simp] theorem holDivVis_rep_nil {α ε ρ : Type} [Nonempty ρ] (e : ε)
     (g : α → HolDivItree α ε ρ) :
     (holDivVis e g).rep [] = .event e := rfl
 
-@[simp] theorem holDivVis_rep_cons {α ε ρ : Type} (e : ε)
+@[simp] theorem holDivVis_rep_cons {α ε ρ : Type} [Nonempty ρ] (e : ε)
     (g : α → HolDivItree α ε ρ) (a : α) (rest : List α) :
     (holDivVis e g).rep (a :: rest) = (g a).rep rest := rfl
 
 /-- HOL `itree_11` (`itreeScript.sml:203`): `Ret` and `Vis` are injective. -/
-@[hol "HOL/src/coalgebras/itreeScript.sml" "itree_11"]
-theorem holDivItree_11 {α ε ρ : Type} :
+@[hol "HOL/src/coalgebras/itreeScript.sml" "itree_11"
+  (total_function_inhabitants := [ρ])]
+theorem holDivItree_11 {α ε ρ : Type} [Nonempty ρ] :
     (∀ x y : ρ, (holDivTreeRet x : HolDivItree α ε ρ) = holDivTreeRet y ↔ x = y) ∧
     ∀ (x : ε) (f : α → HolDivItree α ε ρ) (y : ε)
       (g : α → HolDivItree α ε ρ),
@@ -293,15 +245,17 @@ theorem holDivItree_11 {α ε ρ : Type} :
       rfl
 
 /-- HOL `Ret_11` (`itreeScript.sml:173-178`): `Ret` is injective. -/
-@[hol "HOL/src/coalgebras/itreeScript.sml" "Ret_11" 173]
-theorem holDivRet_inj {α ε ρ : Type} (x y : ρ) :
+@[hol "HOL/src/coalgebras/itreeScript.sml" "Ret_11" 173
+  (total_function_inhabitants := [ρ])]
+theorem holDivRet_inj {α ε ρ : Type} [Nonempty ρ] (x y : ρ) :
     (holDivTreeRet x : HolDivItree α ε ρ) = holDivTreeRet y ↔ x = y :=
   (holDivItree_11 (α := α) (ε := ε) (ρ := ρ)).1 x y
 
 /-- HOL `Vis_11` (`itreeScript.sml:191-201`): `Vis` is injective in the event
     and continuation. -/
-@[hol "HOL/src/coalgebras/itreeScript.sml" "Vis_11" 191]
-theorem holDivVis_inj {α ε ρ : Type} (x : ε)
+@[hol "HOL/src/coalgebras/itreeScript.sml" "Vis_11" 191
+  (total_function_inhabitants := [ρ])]
+theorem holDivVis_inj {α ε ρ : Type} [Nonempty ρ] (x : ε)
     (f : α → HolDivItree α ε ρ) (y : ε)
     (g : α → HolDivItree α ε ρ) :
     (holDivVis x f : HolDivItree α ε ρ) = holDivVis y g ↔ x = y ∧ f = g :=
@@ -309,8 +263,9 @@ theorem holDivVis_inj {α ε ρ : Type} (x : ε)
 
 /-- HOL `itree_distinct` (`itreeScript.sml:222`): the three constructors are
     pairwise distinct. -/
-@[hol "HOL/src/coalgebras/itreeScript.sml" "itree_distinct" 222]
-theorem holDivItree_distinct {α ε ρ : Type} :
+@[hol "HOL/src/coalgebras/itreeScript.sml" "itree_distinct" 222
+  (total_function_inhabitants := [ρ])]
+theorem holDivItree_distinct {α ε ρ : Type} [Nonempty ρ] :
     (∀ x : ρ, (holDivTreeRet x : HolDivItree α ε ρ) ≠ holDivDiv) ∧
     (∀ (x : ρ) (g : α → HolDivItree α ε ρ) (e : ε),
       (holDivTreeRet x : HolDivItree α ε ρ) ≠ holDivVis e g) ∧
@@ -330,7 +285,7 @@ theorem holDivItree_distinct {α ε ρ : Type} :
     simp only [holDivDiv_rep_nil, holDivVis_rep_nil] at hrep
     cases hrep
 
-private theorem holDivPathOk_cons_eq {α ε ρ : Type}
+private theorem holDivPathOk_cons_eq {α ε ρ : Type} [Nonempty ρ]
     {t : HolDivItree α ε ρ} {a : α} {e : ε}
     (hroot : t.rep [] = .event e) :
     ∀ path : List α,
@@ -349,8 +304,7 @@ private theorem holDivPathOk_cons_eq {α ε ρ : Type}
         subst hay
         subst hrest
         rw [hroot]
-        exact ⟨event_not_stuck e, fun z => event_not_ret e z,
-          event_not_invalid e⟩
+        exact ⟨event_not_stuck e, fun z => event_not_ret e z⟩
     | cons z zs =>
         simp only [List.cons_append] at heq
         injection heq with haz hrest
@@ -358,8 +312,9 @@ private theorem holDivPathOk_cons_eq {α ε ρ : Type}
         subst hrest
         exact h zs y ys rfl
 
-theorem holDivTail_ok {α ε ρ : Type} (t : HolDivItree α ε ρ)
-    (a : α) (e : ε) (hroot : t.rep [] = .event e) :
+theorem holDivTail_ok {α ε ρ : Type} [Nonempty ρ]
+    (t : HolDivItree α ε ρ) (a : α) (e : ε)
+    (hroot : t.rep [] = .event e) :
     HolDivItreeRepOk (fun p => t.rep (a :: p)) := by
   intro p hp
   have hbad : ¬ holDivPathOk (a :: p) t.rep := by
@@ -367,23 +322,17 @@ theorem holDivTail_ok {α ε ρ : Type} (t : HolDivItree α ε ρ)
     exact hp ((holDivPathOk_cons_eq hroot p).mp h)
   exact t.ok (a :: p) hbad
 
-theorem holDivTail_good {α ε ρ : Type} (t : HolDivItree α ε ρ)
-    (a : α) (e : ε) (hroot : t.rep [] = .event e) :
-    HolDivItreeGood (fun p => t.rep (a :: p)) := by
-  intro p hp
-  exact t.good (a :: p) ((holDivPathOk_cons_eq hroot p).mpr hp)
-
-def holDivTail {α ε ρ : Type} (t : HolDivItree α ε ρ)
+def holDivTail {α ε ρ : Type} [Nonempty ρ] (t : HolDivItree α ε ρ)
     (a : α) (e : ε) (hroot : t.rep [] = .event e) :
     HolDivItree α ε ρ where
   rep := fun p => t.rep (a :: p)
   ok := holDivTail_ok t a e hroot
-  good := holDivTail_good t a e hroot
 
 /-- HOL `itree_cases` (`itreeScript.sml:262-277`): every tree is a `Ret`, a
     `Div` or a `Vis`. -/
-@[hol "HOL/src/coalgebras/itreeScript.sml" "itree_cases" 262]
-theorem holDivItree_cases {α ε ρ : Type} (t : HolDivItree α ε ρ) :
+@[hol "HOL/src/coalgebras/itreeScript.sml" "itree_cases" 262
+  (total_function_inhabitants := [ρ])]
+theorem holDivItree_cases {α ε ρ : Type} [Nonempty ρ] (t : HolDivItree α ε ρ) :
     (∃ x : ρ, t = holDivTreeRet x) ∨ t = holDivDiv ∨
       ∃ (a : ε) (g : α → HolDivItree α ε ρ), t = holDivVis a g := by
   cases hrep : t.rep [] with
@@ -398,8 +347,10 @@ theorem holDivItree_cases {α ε ρ : Type} (t : HolDivItree α ε ρ) :
             intro hok
             have h := hok [] y rest rfl
             rw [hrep] at h
-            exact h.2.1 x rfl
-          exact t.ok (y :: rest) hbad
+            exact h.2 x rfl
+          have hok := t.ok (y :: rest) hbad
+          rw [holDivRet_rep_cons]
+          exact hok
   | stuck =>
       right
       left
@@ -413,7 +364,9 @@ theorem holDivItree_cases {α ε ρ : Type} (t : HolDivItree α ε ρ) :
             have h := hok [] y rest rfl
             rw [hrep] at h
             exact h.1 rfl
-          exact t.ok (y :: rest) hbad
+          have hok := t.ok (y :: rest) hbad
+          rw [holDivDiv_rep_cons]
+          exact hok
   | event a =>
       right
       right
@@ -422,37 +375,32 @@ theorem holDivItree_cases {α ε ρ : Type} (t : HolDivItree α ε ρ) :
       cases path with
       | nil => exact hrep
       | cons b rest => rfl
-  | invalid =>
-      have hgood := t.good [] (holDivPathOk_nil t.rep)
-      rw [hrep] at hgood
-      exact False.elim (hgood rfl)
 
 /-- HOL `itree_CASE` (`itreeScript.sml:282-288`): case analysis at the root
-    observation.  The unreachable `.invalid` branch is given `fDiv` so the
-    definition is total on the carrier; `itree_cases` proves it cannot occur. -/
-@[hol "HOL/src/coalgebras/itreeScript.sml" "itree_CASE" 282]
-noncomputable def holDivCase {α ε ρ β : Type} (t : HolDivItree α ε ρ)
-    (fRet : ρ → β) (fDiv : β)
+    observation. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "itree_CASE" 282
+  (total_function_inhabitants := [ρ])]
+noncomputable def holDivCase {α ε ρ β : Type} [Nonempty ρ]
+    (t : HolDivItree α ε ρ) (fRet : ρ → β) (fDiv : β)
     (fVis : ε → (α → HolDivItree α ε ρ) → β) : β :=
   match h : t.rep [] with
   | .ret r => fRet r
   | .stuck => fDiv
   | .event e => fVis e (fun a => holDivTail t a e h)
-  | .invalid => fDiv
 
-private theorem holDivCase_ret {α ε ρ β : Type} (r : ρ)
+private theorem holDivCase_ret {α ε ρ β : Type} [Nonempty ρ] (r : ρ)
     (fRet : ρ → β) (fDiv : β)
     (fVis : ε → (α → HolDivItree α ε ρ) → β) :
     holDivCase (holDivTreeRet r) fRet fDiv fVis = fRet r := by
   simp only [holDivCase, holDivRet_rep_nil]
 
-private theorem holDivCase_div {α ε ρ β : Type}
+private theorem holDivCase_div {α ε ρ β : Type} [Nonempty ρ]
     (fRet : ρ → β) (fDiv : β)
     (fVis : ε → (α → HolDivItree α ε ρ) → β) :
     holDivCase (holDivDiv (α := α) (ε := ε) (ρ := ρ)) fRet fDiv fVis = fDiv := by
   simp only [holDivCase, holDivDiv_rep_nil]
 
-private theorem holDivCase_vis {α ε ρ β : Type} (a : ε)
+private theorem holDivCase_vis {α ε ρ β : Type} [Nonempty ρ] (a : ε)
     (g : α → HolDivItree α ε ρ) (fRet : ρ → β) (fDiv : β)
     (fVis : ε → (α → HolDivItree α ε ρ) → β) :
     holDivCase (holDivVis a g) fRet fDiv fVis = fVis a g := by
@@ -464,8 +412,9 @@ private theorem holDivCase_vis {α ε ρ β : Type} (a : ε)
   rfl
 
 /-- HOL `itree_CASE` (`itreeScript.sml:290-312`): the three case equations. -/
-@[hol "HOL/src/coalgebras/itreeScript.sml" "itree_CASE" 290]
-theorem holDivCase_ret_div_vis {α ε ρ β : Type} (r : ρ)
+@[hol "HOL/src/coalgebras/itreeScript.sml" "itree_CASE" 290
+  (total_function_inhabitants := [ρ])]
+theorem holDivCase_ret_div_vis {α ε ρ β : Type} [Nonempty ρ] (r : ρ)
     (fRet : ρ → β) (fDiv : β)
     (fVis : ε → (α → HolDivItree α ε ρ) → β)
     (a : ε) (g : α → HolDivItree α ε ρ) :
@@ -477,8 +426,9 @@ theorem holDivCase_ret_div_vis {α ε ρ β : Type} (r : ρ)
 
 /-- HOL `itree_CASE_eq` (`itreeScript.sml:314-322`): case result equals `v`
     exactly for the matching constructor branch. -/
-@[hol "HOL/src/coalgebras/itreeScript.sml" "itree_CASE_eq" 314]
-theorem holDivCase_eq {α ε ρ β : Type} (t : HolDivItree α ε ρ)
+@[hol "HOL/src/coalgebras/itreeScript.sml" "itree_CASE_eq" 314
+  (total_function_inhabitants := [ρ])]
+theorem holDivCase_eq {α ε ρ β : Type} [Nonempty ρ] (t : HolDivItree α ε ρ)
     (fRet : ρ → β) (fDiv : β)
     (fVis : ε → (α → HolDivItree α ε ρ) → β) (v : β) :
     holDivCase t fRet fDiv fVis = v ↔
@@ -521,9 +471,9 @@ inductive HolDivItreeNext (α ε ρ seed : Type) where
   | vis (e : ε) (g : α → seed)
 
 /-- HOL `itree_unfold_err_path` (`itreeScript.sml:399-415`): the rep of the
-    error-aware corecursion at a path; bad paths yield the `.invalid`
-    sentinel standing for HOL's `Return ARB`. -/
-def holDivUnfoldErrPath {α β ε ρ seed : Type}
+    error-aware corecursion at a path; bad paths yield `Return ARB`, rendered
+    by `holArb`. -/
+noncomputable def holDivUnfoldErrPath {α β ε ρ seed : Type} [Nonempty ρ]
     (f : seed → HolDivItreeNext β ε ρ seed) :
     ((ε → β → Bool) × (ε → α → ρ) × (ε → ρ)) → seed →
       List (α ⊕ β) → HolDivItreeEl ε ρ
@@ -534,27 +484,28 @@ def holDivUnfoldErrPath {α β ε ρ seed : Type}
       | .vis e _ => .event e
   | (rel, errF, err0), seed, n :: rest =>
       match f seed with
-      | .ret _ => .invalid
-      | .div => .invalid
+      | .ret _ => .ret (holArb ρ)
+      | .div => .ret (holArb ρ)
       | .vis e g =>
           match n with
           | .inl x =>
               match rest with
               | [] => .ret (errF e x)
-              | _ :: _ => .invalid
+              | _ :: _ => .ret (holArb ρ)
           | .inr y =>
               if rel e y then
                 holDivUnfoldErrPath f (rel, errF, err0) (g y) rest
               else
                 match rest with
                 | [] => .ret (err0 e)
-                | _ :: _ => .invalid
+                | _ :: _ => .ret (holArb ρ)
 
 open Classical in
 /-- HOL `itree_unfold_err_path` (`itreeScript.sml:399-415`): the error-aware
     corecursion rep at a path. -/
-@[hol "HOL/src/coalgebras/itreeScript.sml" "itree_unfold_err_path_def" 399]
-theorem holDivUnfoldErrPath_def {α β ε ρ seed : Type}
+@[hol "HOL/src/coalgebras/itreeScript.sml" "itree_unfold_err_path_def" 399
+  (total_function_inhabitants := [ρ])]
+theorem holDivUnfoldErrPath_def {α β ε ρ seed : Type} [Nonempty ρ]
     (f : seed → HolDivItreeNext β ε ρ seed)
     (rel : ε → β → Bool) (errF : ε → α → ρ) (err0 : ε → ρ)
     (seed : seed) (rest : List (α ⊕ β)) (n : α ⊕ β) :
@@ -565,17 +516,17 @@ theorem holDivUnfoldErrPath_def {α β ε ρ seed : Type}
       | .vis e _ => HolDivItreeEl.event e) ∧
     (holDivUnfoldErrPath f (rel, errF, err0) seed (n :: rest) =
       match f seed with
-      | .ret _ => HolDivItreeEl.invalid
-      | .div => HolDivItreeEl.invalid
+      | .ret _ => HolDivItreeEl.ret (holArb ρ)
+      | .div => HolDivItreeEl.ret (holArb ρ)
       | .vis e g =>
           match n with
           | .inl x => if rest = [] then HolDivItreeEl.ret (errF e x)
-              else HolDivItreeEl.invalid
+              else HolDivItreeEl.ret (holArb ρ)
           | .inr y =>
               if rel e y then
                 holDivUnfoldErrPath f (rel, errF, err0) (g y) rest
               else if rest = [] then HolDivItreeEl.ret (err0 e)
-              else HolDivItreeEl.invalid) := by
+              else HolDivItreeEl.ret (holArb ρ)) := by
   classical
   constructor
   · rfl
@@ -611,7 +562,7 @@ theorem holDivUnfoldErrPath_def {α β ε ρ seed : Type}
                 | true => simp [holDivUnfoldErrPath, hf, hrel]
                 | false => simp [holDivUnfoldErrPath, hf, hrel]
 
-private theorem holDivPathOk_single_vis {α β ε ρ seed : Type}
+private theorem holDivPathOk_single_vis {α β ε ρ seed : Type} [Nonempty ρ]
     (f : seed → HolDivItreeNext β ε ρ seed)
     (rel : ε → β → Bool) (errF : ε → α → ρ) (err0 : ε → ρ)
     {s : seed} {e : ε} {g : β → seed}
@@ -627,69 +578,10 @@ private theorem holDivPathOk_single_vis {α β ε ρ seed : Type}
       have hroot : holDivUnfoldErrPath f (rel, errF, err0) s [] = .event e := by
         simp [holDivUnfoldErrPath, hf]
       rw [hroot]
-      exact ⟨event_not_stuck e, fun z => event_not_ret e z,
-        event_not_invalid e⟩
+      exact ⟨event_not_stuck e, fun z => event_not_ret e z⟩
   | cons _ _ => simp at heq
 
-private theorem not_holDivPathOk_cons_root_ret {α β ε ρ seed : Type}
-    (rel : ε → β → Bool) (errF : ε → α → ρ) (err0 : ε → ρ)
-    {f : seed → HolDivItreeNext β ε ρ seed}
-    {s : seed} {r : ρ} (hf : f s = .ret r)
-    (n : α ⊕ β) (rest : List (α ⊕ β)) :
-    ¬ holDivPathOk (n :: rest)
-      (holDivUnfoldErrPath f (rel, errF, err0) s) := by
-  intro hok
-  have h := hok [] n rest rfl
-  have hroot : holDivUnfoldErrPath f (rel, errF, err0) s [] = .ret r := by
-    simp [holDivUnfoldErrPath, hf]
-  rw [hroot] at h
-  exact h.2.1 r rfl
-
-private theorem not_holDivPathOk_cons_root_div {α β ε ρ seed : Type}
-    (rel : ε → β → Bool) (errF : ε → α → ρ) (err0 : ε → ρ)
-    {f : seed → HolDivItreeNext β ε ρ seed} {s : seed}
-    (hf : f s = .div) (n : α ⊕ β) (rest : List (α ⊕ β)) :
-    ¬ holDivPathOk (n :: rest)
-      (holDivUnfoldErrPath f (rel, errF, err0) s) := by
-  intro hok
-  have h := hok [] n rest rfl
-  have hroot : holDivUnfoldErrPath f (rel, errF, err0) s [] = .stuck := by
-    simp [holDivUnfoldErrPath, hf]
-  rw [hroot] at h
-  exact h.1 rfl
-
-private theorem not_holDivPathOk_inl_cons_nonempty {α β ε ρ seed : Type}
-    (rel : ε → β → Bool) (errF : ε → α → ρ) (err0 : ε → ρ)
-    {f : seed → HolDivItreeNext β ε ρ seed} {s : seed}
-    {e : ε} {g : β → seed} (hf : f s = .vis e g)
-    (x : α) (z : α ⊕ β) (zs : List (α ⊕ β)) :
-    ¬ holDivPathOk (.inl x :: z :: zs)
-      (holDivUnfoldErrPath f (rel, errF, err0) s) := by
-  intro hok
-  have h := hok [.inl x] z zs rfl
-  have hp : holDivUnfoldErrPath f (rel, errF, err0) s [.inl x] =
-      .ret (errF e x) := by
-    simp [holDivUnfoldErrPath, hf]
-  rw [hp] at h
-  exact h.2.1 (errF e x) rfl
-
-private theorem not_holDivPathOk_inr_cons_nonrel {α β ε ρ seed : Type}
-    (rel : ε → β → Bool) (errF : ε → α → ρ) (err0 : ε → ρ)
-    {f : seed → HolDivItreeNext β ε ρ seed} {s : seed}
-    {e : ε} {g : β → seed} (hf : f s = .vis e g)
-    {y : β} (hrel : rel e y = false) (z : α ⊕ β)
-    (zs : List (α ⊕ β)) :
-    ¬ holDivPathOk (.inr y :: z :: zs)
-      (holDivUnfoldErrPath f (rel, errF, err0) s) := by
-  intro hok
-  have h := hok [.inr y] z zs rfl
-  have hp : holDivUnfoldErrPath f (rel, errF, err0) s [.inr y] =
-      .ret (err0 e) := by
-    simp [holDivUnfoldErrPath, hf, hrel]
-  rw [hp] at h
-  exact h.2.1 (err0 e) rfl
-
-private theorem holDivPathOk_inr_cons_iff {α β ε ρ seed : Type}
+private theorem holDivPathOk_inr_cons_iff {α β ε ρ seed : Type} [Nonempty ρ]
     (f : seed → HolDivItreeNext β ε ρ seed)
     (rel : ε → β → Bool) (errF : ε → α → ρ) (err0 : ε → ρ)
     {s : seed} {e : ε} {g : β → seed}
@@ -715,8 +607,7 @@ private theorem holDivPathOk_inr_cons_iff {α β ε ρ seed : Type}
             .event e := by
           simp [holDivUnfoldErrPath, hf]
         rw [hroot]
-        exact ⟨event_not_stuck e, fun z => event_not_ret e z,
-          event_not_invalid e⟩
+        exact ⟨event_not_stuck e, fun z => event_not_ret e z⟩
     | cons z zs =>
         simp only [List.cons_append] at heq
         injection heq with hz hrest
@@ -725,7 +616,7 @@ private theorem holDivPathOk_inr_cons_iff {α β ε ρ seed : Type}
         have hz' := h zs yy ys rfl
         simpa [holDivUnfoldErrPath, hf, hrel] using hz'
 
-theorem holDivUnfoldErrPath_ok {α β ε ρ seed : Type}
+theorem holDivUnfoldErrPath_ok {α β ε ρ seed : Type} [Nonempty ρ]
     (f : seed → HolDivItreeNext β ε ρ seed)
     (rel : ε → β → Bool) (errF : ε → α → ρ) (err0 : ε → ρ)
     (seed : seed) :
@@ -770,68 +661,22 @@ theorem holDivUnfoldErrPath_ok {α β ε ρ seed : Type}
                   | cons z zs =>
                       simp [holDivUnfoldErrPath, hf, hrel]
 
-theorem holDivUnfoldErrPath_good {α β ε ρ seed : Type}
-    (f : seed → HolDivItreeNext β ε ρ seed)
-    (rel : ε → β → Bool) (errF : ε → α → ρ) (err0 : ε → ρ)
-    (seed : seed) :
-    HolDivItreeGood (holDivUnfoldErrPath f (rel, errF, err0) seed) := by
-  intro path
-  induction path generalizing seed with
-  | nil =>
-      intro _hok
-      cases hf : f seed with
-      | ret r => simp [holDivUnfoldErrPath, hf]
-      | div => simp [holDivUnfoldErrPath, hf]
-      | vis e g => simp [holDivUnfoldErrPath, hf]
-  | cons n rest ih =>
-      intro hok
-      cases hf : f seed with
-      | ret r =>
-          exact False.elim (not_holDivPathOk_cons_root_ret rel errF err0 hf n rest hok)
-      | div =>
-          exact False.elim (not_holDivPathOk_cons_root_div rel errF err0 hf n rest hok)
-      | vis e g =>
-          cases n with
-          | inl x =>
-              cases rest with
-              | nil =>
-                  simp [holDivUnfoldErrPath, hf]
-              | cons z zs =>
-                  exact False.elim
-                    (not_holDivPathOk_inl_cons_nonempty rel errF err0 hf x z zs hok)
-          | inr y =>
-              cases hrel : rel e y with
-              | true =>
-                  have hokRest : holDivPathOk rest
-                      (holDivUnfoldErrPath f (rel, errF, err0) (g y)) :=
-                    (holDivPathOk_inr_cons_iff f rel errF err0 hf hrel rest).mp hok
-                  have hne := ih (g y) hokRest
-                  simpa [holDivUnfoldErrPath, hf, hrel] using hne
-              | false =>
-                  cases rest with
-                  | nil =>
-                      simp [holDivUnfoldErrPath, hf, hrel]
-                  | cons z zs =>
-                      exact False.elim
-                        (not_holDivPathOk_inr_cons_nonrel rel errF err0 hf
-                          hrel z zs hok)
-
 /-- HOL `itree_unfold_err` (`itreeScript.sml:417-420`): the error-aware
     corecursion. -/
-def holDivUnfoldErr {α β ε ρ seed : Type}
+noncomputable def holDivUnfoldErr {α β ε ρ seed : Type} [Nonempty ρ]
     (f : seed → HolDivItreeNext β ε ρ seed) :
     ((ε → β → Bool) × (ε → α → ρ) × (ε → ρ)) → seed →
       HolDivItree (α ⊕ β) ε ρ
   | (rel, errF, err0), seed =>
       { rep := holDivUnfoldErrPath f (rel, errF, err0) seed
-        ok := holDivUnfoldErrPath_ok f rel errF err0 seed
-        good := holDivUnfoldErrPath_good f rel errF err0 seed }
+        ok := holDivUnfoldErrPath_ok f rel errF err0 seed }
 
 open Classical in
 /-- HOL `itree_unfold_err` (`itreeScript.sml:440-464`): the error-aware
     corecursion one-step equation. -/
-@[hol "HOL/src/coalgebras/itreeScript.sml" "itree_unfold_err" 440]
-theorem holDivUnfoldErr_eq {α β ε ρ seed : Type}
+@[hol "HOL/src/coalgebras/itreeScript.sml" "itree_unfold_err" 440
+  (total_function_inhabitants := [ρ])]
+theorem holDivUnfoldErr_eq {α β ε ρ seed : Type} [Nonempty ρ]
     (f : seed → HolDivItreeNext β ε ρ seed)
     (rel : ε → β → Bool) (errF : ε → α → ρ) (err0 : ε → ρ)
     (seed : seed) :

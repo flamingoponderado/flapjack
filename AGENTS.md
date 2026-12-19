@@ -1119,6 +1119,15 @@ instance, hypothesis, or statement change, and source review must confirm the
 instance is used only through those renderings. `check_hol_ref_export.py`
 compares the manifest field with the elaborated attribute in both directions.
 
+The Div-carrying `itreeScript` carrier `HolDivItree` is also a reviewed
+rendering whose bad paths are HOL's `Return ARB` through `holArb`; its
+constructors `holDivTreeRet`/`holDivDiv`/`holDivVis`, its unfold
+`holDivUnfoldErr` and the `tracePrefix` observer inherit that inhabitant
+instance, so a declaration naming one of those tokens in its signature may
+list the result-type binder. `HolDivItreeRepOk`, `holDivRetRep`,
+`holDivDivRep` and the path equation use `holArb` directly. The carrier keeps
+HOL's exact three-constructor `itree_el`; it has no extra sentinel invariant.
+
 The only approved transitive use is the `joinEnvLocals` definition and its
 two odd-insertion theorems in the data-to-word GC counterpart. Their one
 `Nonempty α` instance flows through `joinEnvLocals` to the reviewed `joinEnv`

@@ -432,6 +432,13 @@ TOTAL_FUNCTION_RENDERING_NAMES = (
     # renderings whose own bodies apply `holFapply`; a declaration that only
     # mentions them inherits the same inhabitant instance through them.
     "holFrange", "fevery",
+    # HOL `itreeScript`'s Div-carrying `itree` renders bad paths as
+    # `Return ARB` through `holDivItreeRepOk` and the constructor reps.  The
+    # reviewed carrier, constructors, unfold and trace-prefix observer inherit
+    # that ARB instance; a declaration mentioning one of them may list the
+    # result type binder.
+    "HolDivItree", "holDivTreeRet", "holDivDiv", "holDivVis",
+    "holDivUnfoldErr", "tracePrefix",
 )
 TOTAL_FUNCTION_INSTANCE_RE = re.compile(r"\[\s*(?:Nonempty|Inhabited)\s+([^\]]+)\]")
 # A binder group of type variables, for example `{α β : Type}` or `(α : Type u)`.

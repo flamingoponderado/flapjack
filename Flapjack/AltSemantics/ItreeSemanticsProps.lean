@@ -173,11 +173,11 @@ inductive DstepResultRel {σ : Type} :
 
 /-- HOL `trace_prefix_def` (`itree_semanticsPropsScript.sml:120-133`): play
     out an FFI trace prefix from the tree, using the path-function carrier
-    `HolDivItree`.  The `invalid` root branch is unreachable by the carrier
-    invariant and returns `([], NONE)`. -/
+    `HolDivItree`. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml"
-  "trace_prefix_def" 120]
-noncomputable def tracePrefix {α β : Type} :
+  "trace_prefix_def" 120
+  (total_function_inhabitants := [α])]
+noncomputable def tracePrefix {α β : Type} [Nonempty α] :
     Nat → (HolOracle β × β) →
     HolDivItree (HolFfiOutcome ⊕ List (BitVec 8)) FfiEvent α →
     List HolIoEvent × Option α
@@ -186,7 +186,6 @@ noncomputable def tracePrefix {α β : Type} :
       match h : t.rep [] with
       | .ret r => ([], some r)
       | .stuck => ([], none)
-      | .invalid => ([], none)
       | .event e =>
           let s := e.1
           let conf := e.2.1
@@ -939,14 +938,14 @@ theorem holDecDivergesEqStepToHaltCml {σ : Type} (env : SemEnv Value)
     exact ⟨c, hc⟩
 
 
-private theorem holDivTail_vis {α ε ρ : Type} (e : ε)
+private theorem holDivTail_vis {α ε ρ : Type} [Nonempty ρ] (e : ε)
     (g : α → HolDivItree α ε ρ) (a : α) :
     holDivTail (holDivVis e g) a e (holDivVis_rep_nil e g) = g a := by
   apply holDivItree_ext_rep
   funext p
   simp [holDivTail, holDivVis_rep_cons]
 
-private theorem tracePrefix_succ_ret {α β : Type} (n : Nat)
+private theorem tracePrefix_succ_ret {α β : Type} [Nonempty α] (n : Nat)
     (oracle : HolOracle β) (ffi : β) (r : α) :
     tracePrefix (n + 1) (oracle, ffi)
       (holDivTreeRet (α := HolFfiOutcome ⊕ List (BitVec 8))
@@ -954,7 +953,7 @@ private theorem tracePrefix_succ_ret {α β : Type} (n : Nat)
   unfold tracePrefix
   simp [holDivRet_rep_nil]
 
-private theorem tracePrefix_succ_div {α β : Type} (n : Nat)
+private theorem tracePrefix_succ_div {α β : Type} [Nonempty α] (n : Nat)
     (oracle : HolOracle β) (ffi : β) :
     tracePrefix (n + 1) (oracle, ffi)
       (holDivDiv (α := HolFfiOutcome ⊕ List (BitVec 8))
@@ -962,7 +961,7 @@ private theorem tracePrefix_succ_div {α β : Type} (n : Nat)
   unfold tracePrefix
   simp [holDivDiv_rep_nil]
 
-private theorem tracePrefix_succ_vis {α β : Type} (n : Nat)
+private theorem tracePrefix_succ_vis {α β : Type} [Nonempty α] (n : Nat)
     (oracle : HolOracle β) (ffi : β)
     (s : HolFfiName) (conf ws : List (BitVec 8))
     (f : HolFfiOutcome ⊕ List (BitVec 8) →
@@ -984,9 +983,10 @@ private theorem tracePrefix_succ_vis {α β : Type} (n : Nat)
 
 /-- HOL `trace_prefix_Div` (`itree_semanticsPropsScript.sml:382-386`). -/
 @[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml"
-  "trace_prefix_Div" 382]
-theorem holTracePrefixDiv {α β : Type} (n : Nat) (oracle : HolOracle β)
-    (ffiSt : β) :
+  "trace_prefix_Div" 382
+  (total_function_inhabitants := [α])]
+theorem holTracePrefixDiv {α β : Type} [Nonempty α] (n : Nat)
+    (oracle : HolOracle β) (ffiSt : β) :
     tracePrefix n (oracle, ffiSt)
       (holDivDiv (α := HolFfiOutcome ⊕ List (BitVec 8))
         (ε := FfiEvent) (ρ := α)) = ([], none) := by
@@ -997,8 +997,9 @@ theorem holTracePrefixDiv {α β : Type} (n : Nat) (oracle : HolOracle β)
 /-- HOL `trace_prefix_prefix`
     (`itree_semanticsPropsScript.sml:360-372`). -/
 @[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml"
-  "trace_prefix_prefix" 360]
-theorem holTracePrefixPrefix {α β : Type} :
+  "trace_prefix_prefix" 360
+  (total_function_inhabitants := [β])]
+theorem holTracePrefixPrefix {α β : Type} [Nonempty β] :
     ∀ (n m : Nat) (oracle : HolOracle α) (ffi : α)
       (t : HolDivItree (HolFfiOutcome ⊕ List (BitVec 8)) FfiEvent β)
       (io : List HolIoEvent) (res : Option β)
@@ -1090,8 +1091,9 @@ theorem holTracePrefixPrefix {α β : Type} :
 /-- HOL `trace_prefix_SOME_mono`
     (`itree_semanticsPropsScript.sml:388-400`). -/
 @[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml"
-  "trace_prefix_SOME_mono" 388]
-theorem holTracePrefixSomeMono {α β : Type} :
+  "trace_prefix_SOME_mono" 388
+  (total_function_inhabitants := [β])]
+theorem holTracePrefixSomeMono {α β : Type} [Nonempty β] :
     ∀ (m n : Nat) (oracle : HolOracle α) (ffiSt : α)
       (t : HolDivItree (HolFfiOutcome ⊕ List (BitVec 8)) FfiEvent β)
       (io : List HolIoEvent) (res : β),
@@ -1182,8 +1184,9 @@ theorem holTracePrefixSomeMono {α β : Type} :
     (`itree_semanticsPropsScript.sml:402-413`).  The source's unconstrained
     existential `res` type variable is vacuous and omitted. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml"
-  "trace_prefix_NONE_mono" 402]
-theorem holTracePrefixNoneMono {α β : Type} :
+  "trace_prefix_NONE_mono" 402
+  (total_function_inhabitants := [β])]
+theorem holTracePrefixNoneMono {α β : Type} [Nonempty β] :
     ∀ (m n : Nat) (oracle : HolOracle α) (ffiSt : α)
       (t : HolDivItree (HolFfiOutcome ⊕ List (BitVec 8)) FfiEvent β)
       (io : List HolIoEvent),
@@ -1277,8 +1280,9 @@ theorem holTracePrefixNoneMono {α β : Type} :
     (`itree_semanticsPropsScript.sml:374-380`).  The HOL set abstraction over
     `io` is rendered as the predicate existential over the same list. -/
 @[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml"
-  "lprefix_chain_trace_prefix" 374]
-theorem holLprefixChainTracePrefix {α β : Type}
+  "lprefix_chain_trace_prefix" 374
+  (total_function_inhabitants := [α])]
+theorem holLprefixChainTracePrefix {α β : Type} [Nonempty α]
     (a : List HolIoEvent) (oracle : HolOracle β) (ffi : β)
     (t : HolDivItree (HolFfiOutcome ⊕ List (BitVec 8)) FfiEvent α) :
     HolLList.lprefixChain (fun l : HolLList HolIoEvent =>

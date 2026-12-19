@@ -632,6 +632,8 @@ inductive ItreeResult where
   | error
   | finalFFI : FfiEvent → HolFfiOutcome → ItreeResult
 
+instance : Nonempty ItreeResult := ⟨.termination⟩
+
 /-- HOL `cml_itree_unfold_err_def` (`itree_semanticsScript.sml:675-680`). -/
 @[hol "cakeml/semantics/alt_semantics/itree_semanticsScript.sml" "cml_itree_unfold_err_def" 675]
 noncomputable def holCmlItreeUnfoldErr {α β : Type}
