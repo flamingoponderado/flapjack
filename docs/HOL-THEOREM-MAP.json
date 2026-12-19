@@ -169805,5 +169805,25 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Source comparison with the typed capture application_rel_FFI_step_typed: HOL states application (FFI s) env st vs cs1 = Estep (env, st, Val v, cs1) iff application (FFI s) env (st, ffi) vs cs2 = Estep (env, (st, ffi), Val v, cs2). Lean holApplicationRelFfiStep keeps the all-free-variable binder order s, env, st, vs, cs1, v, ffi, cs2 with state type α and the same iff with holApplication and smallApplication Estep values. The proof uses holApplication_ffi_eq, smallApplication_ffi_eq, storeAssign_w8array_some, List.set_getElem_self for the identity-call store update, explicit value-shape/store-lookup/s-empty/callFFIHOL cases and the oracle ioEvents append to exclude a returning non-empty FFI call from matching the unchanged state; longer than 2x HOL's 11-line proof (disclosed beside the declaration). Inherits reals_as_rational_cuts through holApplication/holApplicationThm and doApp/callFFIHOL (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holStepResultRelSingleFfiError",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "step_result_rel_single_FFI_error",
+  "hol_line": 483,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture step_result_rel_single_FFI_error_typed: HOL states forall ea eb, step_result_rel (Estep ea) (Estep eb) and e_step eb = Eabort (Rffi_error (Final_event s conf ws outcome)) imply there exist lnum env with estep ea = Effi s conf ws lnum env (FST (SND ea)) (TL (SND (SND (SND ea)))). Lean holStepResultRelSingleFfiError keeps ea, eb first and the free-variable order s, conf, ws, outcome, renders Final_event as the HolFinalEvent record in Abort.ffiError, FST (SND ea) as ea.2.1, and TL (SND (SND (SND ea))) as ea.2.2.2.tail. The proof uses private Flapjack helpers smallApplication_ffiError, smallContinue_ffiError, smallEStep_exp_ne_ffiError and smallEStep_exn_ne_ffiError plus callFFIHOL_final_name/conf_bytes/ne_empty and holEstepToEffi; longer than 2x HOL's 11-line proof (about 7x, disclosed beside the declaration). Inherits reals_as_rational_cuts through holEstep/holApplication/doAppStore and smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDstepResultRelSingleFfiError",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "dstep_result_rel_single_FFI_error",
+  "hol_line": 543,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture dstep_result_rel_single_FFI_error_typed: HOL states forall dsta deva dcsa dstb devb dcsb, dstep_result_rel (Dstep dsta deva dcsa) (Dstep (dstb,devb,dcsb)) and decl_step env (dstb,devb,dcsb) = Dabort (Rffi_error (Final_event (ExtCall s) conf ws outcome)) imply there exist lnum env' cs locs pat with dstep env dsta deva dcsa = Dffi dsta (ExtCall s,conf,ws,lnum,env',cs) locs pat dcsa. Lean holDstepResultRelSingleFfiError keeps the explicit binder order dsta, deva, dcsa, dstb, devb, dcsb followed by free env, s, conf, ws, outcome (s typed as the mlstring inside ExtCall), renders Final_event via HolFinalEvent.mk, and keeps the same conjunctive premise and existential witness order. The decl/env non-abort cases use private Flapjack helpers smallDeclStep_decl_ne_ffiError, smallDeclStep_env_ne_ffiError and smallDeclContinue_ne_ffiError; the expVal case extracts the smallStep FFI error with smallEStep_of_smallDeclStep_expVal_abort and the val/exn empty-context exclusions, applies holStepResultRelSingleFfiError and holEstepToEffi, and closes with holDstepToDffi. Longer than 2x HOL's 40-line proof because those explicit cases and helpers are included (disclosed beside the declaration). Inherits reals_as_rational_cuts through holDstep/holEstep/holApplication/doAppStore and smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
 }
 ]
