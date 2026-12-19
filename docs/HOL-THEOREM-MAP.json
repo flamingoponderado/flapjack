@@ -169642,8 +169642,7 @@
   "hol_name": "small_eval_decs",
   "hol_line": 1084,
   "statement_status": "reviewed_exact",
-  "inherits_reals_as_rational_cuts": true,
-  "reviewer": "Source comparison with the typed capture small_eval_decs_type_typed, small_eval_decs_rules_typed and small_eval_decs_cases_typed: HOL's three rules (nil empty_dec_env, d::ds with Rval env and Rval result combined by combine_dec_result env r, and Rerr propagation) and the same case disjunction are ported as the Prop-valued inductive SmallEvalDecs over SemEnv, State, List Dec and State x Result (SemEnv Value) Value. extend_dec_env env benv is Lean extendDecEnv env benv, env +++ benv has the same new_env-first order, and combine_dec_result is combineDecResult. Inherits reals_as_rational_cuts through smallEvalDec/smallDeclStep because the body mentions the tagged evaluator (SOUNDNESS item 8)."
+  "reviewer": "Source comparison with the typed capture small_eval_decs_type_typed, small_eval_decs_rules_typed and small_eval_decs_cases_typed: HOL's three rules (nil empty_dec_env, d::ds with Rval env and Rval result combined by combine_dec_result env r, and Rerr propagation) and the same case disjunction are ported as the Prop-valued inductive SmallEvalDecs over SemEnv, State, List Dec and State x Result (SemEnv Value) Value. extend_dec_env env benv is Lean extendDecEnv env benv, env +++ benv has the same new_env-first order, and combine_dec_result is combineDecResult. The elaborated constant closure does not reach a real-rendering declaration."
 },
 {
   "lean_path": "Flapjack/AltSemantics/SmallStepProps.lean",
