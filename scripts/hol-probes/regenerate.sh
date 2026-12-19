@@ -2473,9 +2473,102 @@ run_probe pan_itree_equiv_typed_probeScript.sml pan_itree_equiv_typed_probe.out 
   div_no_trace_LNIL_typed bounded_trace_eq_typed evaluate_behaviour_def_typed \
   itree_behaviour_def_typed evaluate_to_itree_typed \
   "$cake_dir/pancake/proofs/pan_itreeEquivProofScript.sml"
+run_probe itree_div_typed_probeScript.sml itree_div_typed_probe.out \
+  path_ok_def_typed itree_rep_ok_def_typed Ret_rep_def_typed \
+  Div_rep_def_typed Vis_rep_def_typed Ret_def_typed Div_def_typed \
+  Vis_def_typed itree_unfold_err_path_def_typed itree_unfold_err_def_typed \
+  itree_CASE_def_typed Ret_11_typed Vis_11_typed itree_11_typed \
+  itree_distinct_typed itree_cases_typed itree_CASE_typed \
+  itree_CASE_eq_typed itree_unfold_err_typed \
+  "$hol_dir/src/coalgebras/itreeScript.sml" "$cake_dir/pancake/semantics"
+run_probe itree_semantics_typed_probeScript.sml itree_semantics_typed_probe.out \
+  exp_val_exn_typed decl_ctxt_frame_typed decl_ctxt_typed \
+  empty_dec_env_def_typed lift_dec_env_def_typed collapse_env_def_typed \
+  app_result_typed ctxt_frame_typed ctxt_typed small_state_typed \
+  estep_result_typed dstate_typed deval_typed dstep_result_typed \
+  next_res_typed result_typed thunk_op_def_typed do_app_def_typed \
+  push_def_typed return_def_typed application_def_typed continue_def_typed \
+  exn_continue_def_typed estep_def_typed dreturn_def_typed dpush_def_typed \
+  dcontinue_def_typed dstep_def_typed is_halt_def_typed step_n_def_typed \
+  step_until_halt_def_typed cml_itree_unfold_err_def_typed interp_def_typed \
+  start_dstate_def_typed start_env_def_typed itree_semantics_def_typed \
+  safe_itree_type_typed safe_itree_rules_typed safe_itree_coind_typed \
+  safe_itree_cases_typed \
+  "$cake_dir/semantics/alt_semantics/itree_semanticsScript.sml" \
+  "$cake_dir/semantics/alt_semantics"
+run_probe itree_semantics_props_typed_probeScript.sml itree_semantics_props_typed_probe.out \
+  ctxt_frame_typed ctxt_typed small_state_typed e_step_result_typed \
+  push_def_typed return_def_typed application_def_typed continue_def_typed \
+  e_step_def_typed e_step_reln_def_typed small_eval_def_typed \
+  e_diverges_def_typed decl_eval_typed small_decl_state_typed \
+  decl_step_result_typed decl_continue_def_typed decl_step_def_typed \
+  decl_step_reln_def_typed small_eval_dec_def_typed \
+  small_decl_diverges_def_typed step_n_cml_expr_def_typed \
+  is_halt_cml_expr_def_typed step_to_halt_cml_def_typed \
+  step_n_cml_def_exported_typed is_halt_cml_def_exported_typed \
+  dstep_to_halt_cml_def_typed result_rel_rules_typed \
+  ctxt_frame_rel_rules_typed step_result_rel_rules_typed dstate_rel_def_typed \
+  deval_rel_rules_typed dstep_result_rel_rules_typed ctxt_rel_def_typed \
+  trace_prefix_def_typed is_Effi_def_primitive_typed \
+  is_Dffi_def_primitive_typed is_Effi_def_typed is_Dffi_def_typed \
+  get_ffi_def_typed dget_ffi_def_typed step_n_same_typed \
+  step_result_rel_not_Effi_typed dstep_result_rel_not_Dffi_typed \
+  trace_prefix_Div_typed step_n_alt_def_typed step_n_add_typed \
+  lprefix_lub_SING_typed lprefix_lub_LNIL_typed lprefix_lub_LCONS_typed \
+  lprefix_lub_LTL_typed cml_application_thm_typed application_not_Estuck_typed \
+  e_step_to_Estuck_typed step_n_cml_eq_Dstep_typed step_n_cml_alt_def_typed \
+  step_n_cml_add_typed is_halt_cml_step_n_cml_eq_typed \
+  decl_step_reln_eq_step_n_cml_typed small_eval_dec_eq_step_n_cml_typed \
+  dec_diverges_eq_step_to_halt_cml_typed trace_prefix_prefix_typed \
+  lprefix_chain_trace_prefix_typed trace_prefix_SOME_mono_typed \
+  trace_prefix_NONE_mono_typed io_events_mono_step_n_cml_typed \
+  step_n_cml_preserved_FFI_typed is_halt_step_n_eq_typed application_thm_typed \
+  application_FFI_results_typed application_eq_Effi_fields_typed \
+  application_not_Edone_typed estep_to_Edone_typed dstep_to_Ddone_typed \
+  is_halt_step_n_const_typed is_halt_step_n_min_typed \
+  step_until_halt_take_step_typed cml_itree_unfold_err_typed interp_typed \
+  trace_prefix_interp_typed \
+  "$cake_dir/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml" \
+  "$cake_dir/semantics/alt_semantics/proofs"
+run_probe itree_semantics_equiv_typed_probeScript.sml \
+  itree_semantics_equiv_typed_probe.out \
+  small_eval_decs_type_typed small_eval_decs_rules_typed \
+  small_eval_decs_cases_typed decl_step_to_Ddone_typed \
+  e_step_ffi_changed_typed decl_step_ffi_changed_typed \
+  dstate_of_def_typed itree_of_def_typed \
+  do_app_cases_typed do_app_rel_typed application_rel_typed \
+  application_rel_FFI_type_error_typed application_rel_FFI_step_typed \
+  dstep_ExpVal_Exp_typed decl_step_ExpVal_Exp_typed \
+  step_result_rel_single_typed is_Dffi_eq_is_Effi_single_typed \
+  dstep_result_rel_single_typed dstep_result_rel_n_typed \
+  estep_to_Effi_typed dstep_to_Dffi_typed \
+  decl_step_ffi_changed_dstep_to_Dffi_typed \
+  dstep_result_rel_single_FFI_typed \
+  step_result_rel_single_FFI_error_typed \
+  dstep_result_rel_single_FFI_strong_typed \
+  dstep_result_rel_single_FFI_error_typed interp_Ret_Termination_typed \
+  interp_Ret_Error_typed interp_Div_typed dstep_not_SharedMem_typed \
+  do_app_not_SharedMem_typed application_not_SharedMem_typed \
+  decl_step_not_SharedMem_typed trace_prefix_dec_Error_typed \
+  trace_prefix_dec_Termination_typed trace_prefix_dec_FinalFFI_typed \
+  decl_step_trace_prefix_io_events_lemma_typed \
+  trace_prefix_decl_step_io_events_lemma_typed \
+  dstate_rel_dstate_of_typed small_eval_decs_eq_Dlocal_typed \
+  small_eval_decs_trace_prefix_termination_typed \
+  trace_prefix_small_eval_decs_termination_typed \
+  small_eval_decs_trace_prefix_type_error_typed \
+  trace_prefix_small_eval_decs_type_error_typed \
+  small_eval_decs_trace_prefix_ffi_error_typed \
+  trace_prefix_small_eval_decs_ffi_error_typed \
+  decl_step_trace_prefix_io_events_typed \
+  trace_prefix_decl_step_io_events_typed start_dstate_typed start_env_typed \
+  prim_sem_env_change_ffi_typed itree_semantics_itree_of_typed \
+  "$cake_dir/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml" \
+  "$cake_dir/semantics/alt_semantics/proofs"
 run_probe itree_tau_typed_probeScript.sml itree_tau_typed_probe.out \
   path_ok_def_typed itree_rep_ok_def_typed Ret_rep_def_typed \
-  Tau_rep_def_typed Vis_rep_def_typed Ret_def_typed Tau_def_typed \
+  Tau_rep_def_typed Vis_rep_def_typed itree_unfold_path_def_typed \
+  Ret_def_typed Tau_def_typed \
   Vis_def_typed Ret_11_typed Tau_11_typed Vis_11_typed itree_11_typed \
   itree_distinct_typed itree_cases_typed itree_CASE_typed \
   itree_CASE_eq_typed itree_unfold_typed itree_bisimulation_typed \
@@ -2490,6 +2583,47 @@ run_probe itree_tau_typed_probeScript.sml itree_tau_typed_probe.out \
   itree_iter_resp_wbisim_typed spin_typed strip_tau_spin_typed \
   untau_def_typed untau_IMP_wbisim_typed wbisim_IMP_untau_typed \
   itree_coind_upto_taus_typed cyclic_weak_bisim_upfrom_abs_typed \
+  itree_CASE_elim_typed itree_CASE_cong_typed datatype_itree_typed \
+  itree_loop_def_typed wbisim_functional_mono_typed \
+  wbisim_functional_cancel_typed wbisim_functional_gfp_typed \
+  itree_wbisim_strong_coind_typed itree_wbisim_coind_upto_typed \
+  itree_wbisim_coind_upto_prime_typed \
+  itree_wbisim_vis_typed itree_wbisim_vis_vis_typed itree_wbisim_tau_typed \
+  itree_wbisim_tau_eqn_typed itree_wbisim_strip_tau_sym_typed \
+  itree_wbisim_strip_tau_Ret_typed itree_wbisim_strip_tau_Vis_typed \
+  itree_bind_ret_inv_typed itree_bind_strip_tau_wbisim_typed \
+  itree_bind_vis_strip_tau_typed itree_bind_resp_t_wbisim_typed \
+  itree_bind_resp_k_wbisim_typed itree_iter_seed_wbisim_typed \
+  itree_iter_body_seed_wbisim_typed after_taus_FUNPOW_TauL_typed \
+  after_taus_FUNPOW_TauR_typed upto_taus_func_def_typed \
+  upto_taus_compatible_typed FUNPOW_Tau_neq_typed FUNPOW_Tau_neq2_typed \
+  FUNPOW_Tau_wbisim_typed FUNPOW_Tau_wbisim_intro_typed \
+  strip_tau_vis_wbisim_typed itree_wbisim_Ret_FUNPOW_typed \
+  FUNPOW_Tau_imp_wbisim_typed itree_wbisim_Vis_FUNPOW_typed \
+  wbisim_FUNPOW_Tau_typed strip_tau_FUNPOW_cancel_typed \
+  FUNPOW_Tau_Vis_eq_typed FUNPOW_Tau_Ret_eq_typed wbisim_spin_eq_typed \
+  strip_tau_FUNPOW_strip_tau_typed FUNPOW_Ret_spin_F_typed \
+  FUNPOW_Vis_spin_F_typed FUNPOW_Tau_SUC_cyclic_spin_typed \
+  FUNPOW_Tau_abs_cyclic_spin_typed itree_wbisim_strip_tau_cases_typed \
+  after_taus_itree_strong_bisim_spin_spin_typed \
+  after_taus_itree_strong_bisim_strip_tau_typed \
+  after_taus_itree_wbisim_spin_spin_typed \
+  after_taus_itree_wbisim_itree_wbisim_typed after_taus_rules_typed \
+  wbisim_functional_def_typed itree_el_thm_typed itree_wbisim_rules_typed \
+  strong_bisim_upfrom_abs_rules_typed strong_bisim_upfrom_abs_coind_typed \
+  strong_bisim_upfrom_abs_FUNPOW_Tau_typed \
+  strong_bisim_upfrom_abs_FUNPOW_Tau_SUC_abs_typed \
+  strong_bisim_upfrom_abs_strong_typed cyclic_strong_bisim_upfrom_abs_typed \
+  strong_bisim_upfrom_abs_strong_bind_typed \
+  cyclic_strong_bisim_upfrom_abs_strong_upfrom_typed \
+  itree_strong_bisim_upfrom_abs_typed weak_bisim_upfrom_abs_rules_typed \
+  weak_bisim_upfrom_abs_coind_typed weak_bisim_upfrom_abs_spin_typed \
+  weak_bisim_upfrom_abs_tauL_typed weak_bisim_upfrom_abs_tauR_typed \
+  weak_bisim_upfrom_cyclic_abs_FUNPOW_Tau_typed \
+  weak_bisim_upfrom_abs_wbisim_bind_typed \
+  itree_wbisim_weak_upfrom_abs_typed weak_bisim_upfrom_weak_abs_typed \
+  cyclic_weak_bisim_upfrom_abs_weak_upfrom_typed \
+  itree_wbisim_weak_bisim_upfrom_abs_typed \
   "$hol_dir/src/coalgebras/itreeTauScript.sml" "$cake_dir/pancake/semantics"
 run_probe pan_ext_probeScript.sml pan_ext_probe.out \
   ext_ffi ext_locals \
@@ -14168,4 +14302,6 @@ run_probe sptree_laws_typed_probeScript.sml sptree_laws_typed_probe.out \
   sptree_lookup_delete_typed sptree_domain_delete_typed sptree_size_delete_typed \
   sptree_FINITE_domain_typed sptree_domain_mk_wf_typed sptree_mk_wf_eq_typed \
   sptree_wf_mk_id_typed sptree_union_mk_wf_typed \
+  sptree_inter_mk_wf_typed sptree_insert_mk_wf_typed sptree_delete_mk_wf_typed \
+  sptree_lookup_list_to_num_set_typed sptree_list_to_num_set_append_typed \
   "$hol_dir/src/finite_maps/sptreeScript.sml" "$cake_dir/compiler/backend"

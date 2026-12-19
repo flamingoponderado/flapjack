@@ -80,12 +80,15 @@ theorem validSym_incompatibility (s : List HolChar) :
     cases rest with
     | nil =>
       simp [validAddSym, validRelSym, validListSym, validPrefixSym, validMultSym]
-      bv_decide
+      simp only [BitVec.toNat_eq, BitVec.toNat_ofNat]
+      omega
     | cons d ds =>
       by_cases hds : ds = []
       · simp [hds, validAddSym, validRelSym, validListSym, validPrefixSym, validMultSym]
-        bv_decide
+        simp only [BitVec.toNat_eq, BitVec.toNat_ofNat]
+        omega
       · simp [hds, validAddSym, validRelSym, validListSym, validPrefixSym, validMultSym]
-        bv_decide
+        simp only [BitVec.toNat_eq, BitVec.toNat_ofNat]
+        omega
 
 end Flapjack.CakeParser.Grammar

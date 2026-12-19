@@ -27,13 +27,14 @@ val visrepc = Term.prim_mk_const {Thy = "itreeTau", Name = "Vis_rep"};
 val retc = Term.prim_mk_const {Thy = "itreeTau", Name = "Ret"};
 val tauc = Term.prim_mk_const {Thy = "itreeTau", Name = "Tau"};
 val visc = Term.prim_mk_const {Thy = "itreeTau", Name = "Vis"};
+val unfoldpathc = Term.prim_mk_const {Thy = "itreeTau", Name = "itree_unfold_path"};
 val pathokc = Term.prim_mk_const {Thy = "itreeTau", Name = "path_ok"};
 val repokc = Term.prim_mk_const {Thy = "itreeTau", Name = "itree_rep_ok"};
 val _ = List.app Parse.overload_on
   [("itree_rep", repc), ("itree_abs", absc), ("Ret_rep", retrepc),
    ("Tau_rep", taurepc), ("Vis_rep", visrepc), ("Ret", retc),
    ("Tau", tauc), ("Vis", visc), ("path_ok", pathokc),
-   ("itree_rep_ok", repokc)];
+   ("itree_rep_ok", repokc), ("itree_unfold_path", unfoldpathc)];
 
 (* replay a source definition that is not exported from the theory DB *)
 fun replay label text =
@@ -63,6 +64,9 @@ val _ = replay "Vis_rep_def_typed"
   "!(e :'e) (g :'a -> 'a option list -> ('e,'r) itree_el). \
    \ Vis_rep e g = \(path :'a option list). \
    \   case path of [] => Event e | NONE::rest => Silence | SOME a::rest => g a rest";
+
+val _ = replay "itree_unfold_path_def_typed"
+  "!(f :'seed -> ('a,'e,'r,'seed) itree_next) (seed :'seed) (rest :'a option list) (n :'a). (itree_unfold_path f seed ([] :'a option list) = case f seed of Ret' r => Return r | Tau' s => Silence | Vis' e g => Event e) /\\ (itree_unfold_path f seed (NONE::rest) = case f seed of Ret' r => Silence | Tau' s => itree_unfold_path f s rest | Vis' e g => Silence) /\\ (itree_unfold_path f seed (SOME n::rest) = case f seed of Ret' r => Silence | Tau' s => Silence | Vis' e g => itree_unfold_path f (g n) rest)";
 
 val _ = replay "Ret_def_typed" "!(x :'r). Ret x = itree_abs (Ret_rep x)";
 val _ = replay "Tau_def_typed"
@@ -115,3 +119,105 @@ val _ = emit "wbisim_IMP_untau_typed" itreeTauTheory.wbisim_IMP_untau;
 val _ = emit "itree_coind_upto_taus_typed" itreeTauTheory.itree_coind_upto_taus;
 val _ = emit "cyclic_weak_bisim_upfrom_abs_typed"
   itreeTauTheory.cyclic_weak_bisim_upfrom_abs;
+val _ = emit "itree_CASE_elim_typed" itreeTauTheory.itree_CASE_elim;
+val _ = emit "itree_CASE_cong_typed" itreeTauTheory.itree_CASE_cong;
+val _ = emit "datatype_itree_typed" itreeTauTheory.datatype_itree;
+val _ = emit "itree_loop_def_typed" itreeTauTheory.itree_loop_def;
+val _ = emit "wbisim_functional_mono_typed" itreeTauTheory.wbisim_functional_mono;
+val _ = emit "wbisim_functional_cancel_typed" itreeTauTheory.wbisim_functional_cancel;
+val _ = emit "wbisim_functional_gfp_typed" itreeTauTheory.wbisim_functional_gfp;
+val _ = emit "itree_wbisim_strong_coind_typed" itreeTauTheory.itree_wbisim_strong_coind;
+val _ = emit "itree_wbisim_coind_upto_typed" itreeTauTheory.itree_wbisim_coind_upto;
+val _ = emit "itree_wbisim_coind_upto_prime_typed" itreeTauTheory.itree_wbisim_coind_upto';
+val _ = emit "itree_wbisim_vis_typed" itreeTauTheory.itree_wbisim_vis;
+val _ = emit "itree_wbisim_vis_vis_typed" itreeTauTheory.itree_wbisim_vis_vis;
+val _ = emit "itree_wbisim_tau_typed" itreeTauTheory.itree_wbisim_tau;
+val _ = emit "itree_wbisim_tau_eqn_typed" itreeTauTheory.itree_wbisim_tau_eqn;
+val _ = emit "itree_wbisim_strip_tau_sym_typed" itreeTauTheory.itree_wbisim_strip_tau_sym;
+val _ = emit "itree_wbisim_strip_tau_Ret_typed" itreeTauTheory.itree_wbisim_strip_tau_Ret;
+val _ = emit "itree_wbisim_strip_tau_Vis_typed" itreeTauTheory.itree_wbisim_strip_tau_Vis;
+val _ = emit "itree_bind_ret_inv_typed" itreeTauTheory.itree_bind_ret_inv;
+val _ = emit "itree_bind_strip_tau_wbisim_typed"
+  itreeTauTheory.itree_bind_strip_tau_wbisim;
+val _ = emit "itree_bind_vis_strip_tau_typed" itreeTauTheory.itree_bind_vis_strip_tau;
+val _ = emit "itree_bind_resp_t_wbisim_typed" itreeTauTheory.itree_bind_resp_t_wbisim;
+val _ = emit "itree_bind_resp_k_wbisim_typed" itreeTauTheory.itree_bind_resp_k_wbisim;
+val _ = emit "itree_iter_seed_wbisim_typed" itreeTauTheory.itree_iter_seed_wbisim;
+val _ = emit "itree_iter_body_seed_wbisim_typed" itreeTauTheory.itree_iter_body_seed_wbisim;
+val _ = emit "after_taus_FUNPOW_TauL_typed" itreeTauTheory.after_taus_FUNPOW_TauL;
+val _ = emit "after_taus_FUNPOW_TauR_typed" itreeTauTheory.after_taus_FUNPOW_TauR;
+val _ = emit "upto_taus_func_def_typed" itreeTauTheory.upto_taus_func_def;
+val _ = emit "upto_taus_compatible_typed" itreeTauTheory.upto_taus_compatible;
+val _ = emit "FUNPOW_Tau_neq_typed" itreeTauTheory.FUNPOW_Tau_neq;
+val _ = emit "FUNPOW_Tau_neq2_typed" itreeTauTheory.FUNPOW_Tau_neq2;
+val _ = emit "FUNPOW_Tau_wbisim_typed" itreeTauTheory.FUNPOW_Tau_wbisim;
+val _ = emit "FUNPOW_Tau_wbisim_intro_typed" itreeTauTheory.FUNPOW_Tau_wbisim_intro;
+val _ = emit "strip_tau_vis_wbisim_typed" itreeTauTheory.strip_tau_vis_wbisim;
+val _ = emit "itree_wbisim_Ret_FUNPOW_typed" itreeTauTheory.itree_wbisim_Ret_FUNPOW;
+val _ = emit "FUNPOW_Tau_imp_wbisim_typed" itreeTauTheory.FUNPOW_Tau_imp_wbisim;
+val _ = emit "itree_wbisim_Vis_FUNPOW_typed" itreeTauTheory.itree_wbisim_Vis_FUNPOW;
+val _ = emit "wbisim_FUNPOW_Tau_typed" itreeTauTheory.wbisim_FUNPOW_Tau;
+val _ = emit "strip_tau_FUNPOW_cancel_typed" itreeTauTheory.strip_tau_FUNPOW_cancel;
+val _ = emit "FUNPOW_Tau_Vis_eq_typed" itreeTauTheory.FUNPOW_Tau_Vis_eq;
+val _ = emit "FUNPOW_Tau_Ret_eq_typed" itreeTauTheory.FUNPOW_Tau_Ret_eq;
+val _ = emit "wbisim_spin_eq_typed" itreeTauTheory.wbisim_spin_eq;
+val _ = emit "strip_tau_FUNPOW_strip_tau_typed"
+  itreeTauTheory.strip_tau_FUNPOW_strip_tau;
+val _ = emit "FUNPOW_Ret_spin_F_typed" itreeTauTheory.FUNPOW_Ret_spin_F;
+val _ = emit "FUNPOW_Vis_spin_F_typed" itreeTauTheory.FUNPOW_Vis_spin_F;
+val _ = emit "FUNPOW_Tau_SUC_cyclic_spin_typed" itreeTauTheory.FUNPOW_Tau_SUC_cyclic_spin;
+val _ = emit "FUNPOW_Tau_abs_cyclic_spin_typed" itreeTauTheory.FUNPOW_Tau_abs_cyclic_spin;
+val _ = emit "itree_wbisim_strip_tau_cases_typed"
+  itreeTauTheory.itree_wbisim_strip_tau_cases;
+val _ = emit "after_taus_itree_strong_bisim_spin_spin_typed"
+  itreeTauTheory.after_taus_itree_strong_bisim_spin_spin;
+val _ = emit "after_taus_itree_strong_bisim_strip_tau_typed"
+  itreeTauTheory.after_taus_itree_strong_bisim_strip_tau;
+val _ = emit "after_taus_itree_wbisim_spin_spin_typed"
+  itreeTauTheory.after_taus_itree_wbisim_spin_spin;
+val _ = emit "after_taus_itree_wbisim_itree_wbisim_typed"
+  itreeTauTheory.after_taus_itree_wbisim_itree_wbisim;
+val _ = emit "after_taus_rules_typed" itreeTauTheory.after_taus_rules;
+val _ = emit "wbisim_functional_def_typed" itreeTauTheory.wbisim_functional_def;
+val _ = emit "itree_el_thm_typed" itreeTauTheory.itree_el_thm;
+val _ = emit "itree_wbisim_rules_typed" itreeTauTheory.itree_wbisim_rules;
+val _ = emit "strong_bisim_upfrom_abs_rules_typed"
+  itreeTauTheory.strong_bisim_upfrom_abs_rules;
+val _ = emit "strong_bisim_upfrom_abs_coind_typed"
+  itreeTauTheory.strong_bisim_upfrom_abs_coind;
+val _ = emit "strong_bisim_upfrom_abs_FUNPOW_Tau_typed"
+  itreeTauTheory.strong_bisim_upfrom_abs_FUNPOW_Tau;
+val _ = emit "strong_bisim_upfrom_abs_FUNPOW_Tau_SUC_abs_typed"
+  itreeTauTheory.strong_bisim_upfrom_abs_FUNPOW_Tau_SUC_abs;
+val _ = emit "strong_bisim_upfrom_abs_strong_typed"
+  itreeTauTheory.strong_bisim_upfrom_abs_strong;
+val _ = emit "cyclic_strong_bisim_upfrom_abs_typed"
+  itreeTauTheory.cyclic_strong_bisim_upfrom_abs;
+val _ = emit "strong_bisim_upfrom_abs_strong_bind_typed"
+  itreeTauTheory.strong_bisim_upfrom_abs_strong_bind;
+val _ = emit "cyclic_strong_bisim_upfrom_abs_strong_upfrom_typed"
+  itreeTauTheory.cyclic_strong_bisim_upfrom_abs_strong_upfrom;
+val _ = emit "itree_strong_bisim_upfrom_abs_typed"
+  itreeTauTheory.itree_strong_bisim_upfrom_abs;
+val _ = emit "weak_bisim_upfrom_abs_rules_typed"
+  itreeTauTheory.weak_bisim_upfrom_abs_rules;
+val _ = emit "weak_bisim_upfrom_abs_coind_typed"
+  itreeTauTheory.weak_bisim_upfrom_abs_coind;
+val _ = emit "weak_bisim_upfrom_abs_spin_typed"
+  itreeTauTheory.weak_bisim_upfrom_abs_spin;
+val _ = emit "weak_bisim_upfrom_abs_tauL_typed"
+  itreeTauTheory.weak_bisim_upfrom_abs_tauL;
+val _ = emit "weak_bisim_upfrom_abs_tauR_typed"
+  itreeTauTheory.weak_bisim_upfrom_abs_tauR;
+val _ = emit "weak_bisim_upfrom_cyclic_abs_FUNPOW_Tau_typed"
+  itreeTauTheory.weak_bisim_upfrom_cyclic_abs_FUNPOW_Tau;
+val _ = emit "weak_bisim_upfrom_abs_wbisim_bind_typed"
+  itreeTauTheory.weak_bisim_upfrom_abs_wbisim_bind;
+val _ = emit "itree_wbisim_weak_upfrom_abs_typed"
+  itreeTauTheory.itree_wbisim_weak_upfrom_abs;
+val _ = emit "weak_bisim_upfrom_weak_abs_typed"
+  itreeTauTheory.weak_bisim_upfrom_weak_abs;
+val _ = emit "cyclic_weak_bisim_upfrom_abs_weak_upfrom_typed"
+  itreeTauTheory.cyclic_weak_bisim_upfrom_abs_weak_upfrom;
+val _ = emit "itree_wbisim_weak_bisim_upfrom_abs_typed"
+  itreeTauTheory.itree_wbisim_weak_bisim_upfrom_abs;

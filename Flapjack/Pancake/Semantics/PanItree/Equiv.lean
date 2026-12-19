@@ -188,10 +188,10 @@ theorem holTracePrefix0EqTracePrefix {σ : Type} {width : Nat} [NeZero width]
 @[hol "cakeml/pancake/proofs/pan_itreeEquivProofScript.sml" "evaluate_behaviour_def" 3084
   (words_as_type_indexed_bitvec)]
 noncomputable def evaluateBehaviour {width : Nat} {σ : Type} [NeZero width]
-    (program : ProgHOL width) (state : PanPropsEvalStateFiniteExact width σ) : HolBehaviour := by
+    (program : ProgHOL width) (state : PanSemStateFiniteExact width σ) : HolBehaviour := by
   classical
   exact if hfail : ∃ k,
-      (match (PanPropsEvalStateFiniteExact.evaluateHOLFinitePair
+      (match (PanSemStateFiniteExact.evaluateHOLFiniteState
           { state with clock := k } program).1 with
         | some .timeOut => False
         | some (.finalFfi _) => False
@@ -200,8 +200,8 @@ noncomputable def evaluateBehaviour {width : Nat} {σ : Type} [NeZero width]
     .fail
   else
     match (if hterm : ∃ res : HolBehaviour, ∃ k t r outcome,
-        PanPropsEvalStateFiniteExact.evaluateHOLFinitePair { state with clock := k } program =
-          (r, t) ∧
+        PanSemStateFiniteExact.evaluateHOLFiniteState
+          { state with clock := k } program = (r, t) ∧
         (match r with
           | some (.finalFfi e) => outcome = .ffiOutcome e
           | some (.returned _) => outcome = .success
@@ -212,7 +212,7 @@ noncomputable def evaluateBehaviour {width : Nat} {σ : Type} [NeZero width]
     | none =>
         .diverge (HolLList.buildLprefixLub (fun ll => ∃ k,
           ll = HolLList.fromList
-            (PanPropsEvalStateFiniteExact.evaluateHOLFinitePair
+            (PanSemStateFiniteExact.evaluateHOLFiniteState
               { state with clock := k } program).2.ffi.ioEvents))
 
 /-- HOL `itree_behaviour_def` (`pan_itreeEquivProofScript.sml:3110-3135`):

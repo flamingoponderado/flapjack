@@ -432,6 +432,13 @@ TOTAL_FUNCTION_RENDERING_NAMES = (
     # renderings whose own bodies apply `holFapply`; a declaration that only
     # mentions them inherits the same inhabitant instance through them.
     "holFrange", "fevery",
+    # HOL `itreeScript`'s Div-carrying `itree` renders bad paths as
+    # `Return ARB` through `holDivItreeRepOk` and the constructor reps.  The
+    # reviewed carrier, constructors, unfold and trace-prefix observer inherit
+    # that ARB instance; a declaration mentioning one of them may list the
+    # result type binder.
+    "HolDivItree", "holDivTreeRet", "holDivDiv", "holDivVis",
+    "holDivUnfoldErr", "tracePrefix",
 )
 TOTAL_FUNCTION_INSTANCE_RE = re.compile(r"\[\s*(?:Nonempty|Inhabited)\s+([^\]]+)\]")
 # A binder group of type variables, for example `{α β : Type}` or `(α : Type u)`.
@@ -6745,6 +6752,7 @@ def hol_declaration_lines(
         header = re.compile(
             r"^(?:%s)\s+([A-Za-z0-9_']+)" % "|".join(HOL_HEADER_KEYWORDS)
         )
+        quoted_type = re.compile(r'^Type\s+"([A-Za-z0-9_\']+)"')
         sml_val = re.compile(r"^val\s+([A-Za-z0-9_']+)\s*=")
         # HOL ``Datatype:`` blocks put the declared type name on the next
         # line(s) (``name = ...``) and terminate with a top-level ``End``.  A
@@ -6812,7 +6820,7 @@ def hol_declaration_lines(
                 record_datatype(inline.group(1), number)
                 in_datatype = True
                 continue
-            match = header.match(line) or sml_val.match(line)
+            match = quoted_type.match(line) or header.match(line) or sml_val.match(line)
             if match:
                 names.setdefault(match.group(1), []).append(number)
         # Datatype-generated size definitions are indexed only when the file

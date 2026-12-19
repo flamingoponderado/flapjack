@@ -22,15 +22,14 @@ namespace Flapjack
 open Flapjack.Basis.Pure.MlString
 open Flapjack.Compiler.Backend.PresLang.Hex
 
-example : toStringOfBytes (numToHexMlstring 0) = "0x0" := by native_decide
+#guard toStringOfBytes (numToHexMlstring 0) = "0x0"
 
-example : toStringOfBytes (numToHexMlstring 16) = "0x10" := by native_decide
+#guard toStringOfBytes (numToHexMlstring 16) = "0x10"
 
-example : toStringOfBytes (numToHexMlstring 255) = "0xFF" := by native_decide
+#guard toStringOfBytes (numToHexMlstring 255) = "0xFF"
 
-example : toStringOfBytes (numToHexMlstring 48879) = "0xBEEF" := by native_decide
+#guard toStringOfBytes (numToHexMlstring 48879) = "0xBEEF"
 
-example : toStringOfBytes (numToHexMlstring 4294967295) = "0xFFFFFFFF" := by
-  native_decide
+#guard toStringOfBytes (numToHexMlstring 4294967295) = "0xFFFFFFFF"
 
 end Flapjack

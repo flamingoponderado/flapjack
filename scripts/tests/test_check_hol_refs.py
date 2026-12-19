@@ -2597,6 +2597,15 @@ class WordBignumGeneratedDeclarationTest(unittest.TestCase):
         self.assertIsNone(parse(path, source, hidden))
 
 
+class QuotedTypeDeclarationTest(unittest.TestCase):
+    def test_quoted_type_abbreviation_is_indexed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "fixtureScript.sml"
+            path.write_text('Type "ctxt"[pp] = ``:num -> num``;\n')
+            self.assertEqual(DECL(path, {}), {"ctxt": [1]})
+            self.assertIsNone(REF_ERROR(path, "ctxt", 1, {}))
+
+
 class SmlCommentDeclarationsTest(unittest.TestCase):
     """SML comments nest and string literals are not comment starts."""
 
