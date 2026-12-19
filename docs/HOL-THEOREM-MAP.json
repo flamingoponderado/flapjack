@@ -169705,5 +169705,65 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Source comparison with the typed capture estep_to_Effi_typed: HOL states estep ea = Effi (ExtCall s) conf ws lnum env st cs iff there exist env' conf' b with conf = MAP (fun c => n2w (ORD c)) (explode conf'), ea = (env', st, Val (Litv (StrLit conf')), ((Capp (FFI s) [Loc b lnum] [], env) :: cs)), store_lookup lnum st = SOME (W8array ws), and s <> «». Lean holEstepToEffi keeps the binder order ea, s, conf, ws, lnum, env, st, cs and the same iff with existential env' conf' b: conf = conf'.explode, the same ea tuple with ExpValExn.val/Value.litv/Lit.strLit and CtxtFrame.capp, storeLookup lnum st = some (.w8array ws), and s != MlString.implode []. The proof uses the tagged holApplicationThm and holApplicationEqEffiFields and the header-only holEstep/holContinue equations; no premise or side condition is added. Inherits reals_as_rational_cuts through holEstep/holApplication/doAppStore (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDstepToDffi",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "dstep_to_Dffi",
+  "hol_line": 412,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture dstep_to_Dffi_typed: HOL states dstep env dst dev dcs = Dffi dst' (ExtCall s, ws1, ws2, lnum, env', cs) locs pat dcs' iff there exist env'' conf b with dst = dst', dcs = dcs', dev = ExpVal env'' (Val (Litv (StrLit conf))) ((Capp (FFI s) [Loc b lnum] [], env') :: cs) locs pat, ws1 = MAP (fun c => n2w (ORD c)) (explode conf), store_lookup lnum dst.refs = SOME (W8array ws2), and s <> «». Lean holDstepToDffi keeps the exact binder order env, dst, dev, dcs, dst', s, ws1, ws2, lnum, env', cs, locs, pat, dcs' and the same existential env'' conf b and conjuncts, renders MAP (fun c => n2w (ORD c)) (explode conf) as conf.explode, and uses Deval.expVal/ExpValExn.val/Value.litv/Lit.strLit and CtxtFrame.capp. The proof uses the tagged holIsDffiEqIsEffiSingle, holEstepToEffi and holApplicationThm, with private helpers showing holDstep on decl/env never yields dffi. The proof is longer than 2x HOL's 19-line proof (about 7x, disclosed beside the declaration). Inherits reals_as_rational_cuts through holDstep/holEstep/holApplication/doAppStore (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDeclStepFfiChangedDstepToDffi",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "decl_step_ffi_changed_dstep_to_Dffi",
+  "hol_line": 437,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture decl_step_ffi_changed_dstep_to_Dffi_typed: HOL states that decl_step env (dst2, dev2, dcs) = Dstep (dst2', dev2', dcs'), dst2.ffi <> dst2'.ffi, dstate_rel dst1 dst2 and deval_rel dev1 dev2 imply there exist env' env'' conf s lnum ccs locs pat ws b with dev1 = ExpVal env' (Val (Litv (StrLit conf))) ((Capp (FFI s) [Loc b lnum] [], env'') :: ccs) locs pat, store_lookup lnum dst1.refs = SOME (W8array ws), and dstep env dst1 dev1 dcs = Dffi dst1 (ExtCall s, MAP (fun c => n2w (ORD c)) (explode conf), ws, lnum, env'', ccs) locs pat dcs'. Lean holDeclStepFfiChangedDstepToDffi keeps the binder order env, dst2, dev2, dcs, dst2', dev2', dcs', dst1, dev1 with state type σ, the single conjunctive premise, the witness order env' env'' conf s lnum ccs locs pat ws b, and the same conclusion, rendering MAP (fun c => n2w (ORD c)) (explode conf) as conf.explode and using CtxtFrame.capp/Deval.expVal. The proof uses the tagged holDeclStepFfiChanged, the DevalRel/CtxtFrameRel decomposition and holDstepToDffi; about 3x HOL's 19-line proof (disclosed beside the declaration). Inherits reals_as_rational_cuts through holDstep/holDeclStepFfiChanged (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDstepNotSharedMem",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "dstep_not_SharedMem",
+  "hol_line": 782,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture dstep_not_SharedMem_typed: HOL states forall benv st decl c st' ffiname ws1 ws2 n env' ec locs p c', dstep benv st decl c = Dffi st' (ffiname, ws1, ws2, n, env', ec) locs p c' implies ffiname <> SharedMem mop. Lean holDstepNotSharedMem keeps the exact binder order benv, st, decl, c, st', ffiname, ws1, ws2, n, env', ec, locs, p, c' and the free variable mop as HolShmemOp, with the same implication and sharedMem meaning. The proof excludes dffi for decl/env via automation of holDstep and proves the expVal effi branch cannot name SharedMem using the private holEstep/holContinue/holApplication name lemmas over holApplicationThm. Inherits reals_as_rational_cuts through holDstep/holEstep/holApplication/doAppStore (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDoAppNotSharedMem",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "do_app_not_SharedMem",
+  "hol_line": 802,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture do_app_not_SharedMem_typed: HOL states do_app s op vs <> SOME (v, Rerr (Rabort (Rffi_error (Final_event (SharedMem s') conf ws outcome)))). Lean holDoAppNotSharedMem keeps the binder order s (Store Value × HolFfiState σ), op, vs, v, s' (HolShmemOp), conf, ws, outcome, and the same inequality with Result.err/ErrorResult.abort/Abort.ffiError and the sharedMem HolFinalEvent. The proof uses private helpers callFFIHOL_final_name and doAppBasic_not_SharedMem plus the tagged doAppNumericCore_noAbort. Inherits reals_as_rational_cuts through doApp/doAppBasic/doAppNumericCore (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holApplicationNotSharedMem",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "application_not_SharedMem",
+  "hol_line": 815,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture application_not_SharedMem_typed: HOL states application op env (refs, ffi) vs vs' <> Eabort (Rffi_error (Final_event (SharedMem s') conf ws outcome)). Lean holApplicationNotSharedMem keeps the binder order op, env, refs, ffi, vs (List Value), vs' (List SmallCtxt), s' (HolShmemOp), conf, ws, outcome with state type σ, and the same inequality using smallApplication and EStepResult.eabort/Abort.ffiError. The proof uses the tagged holDoAppNotSharedMem on the aborting doApp branch; no premise is added. Inherits reals_as_rational_cuts through smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDeclStepNotSharedMem",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "decl_step_not_SharedMem",
+  "hol_line": 825,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture decl_step_not_SharedMem_typed: HOL states decl_step env (st, devb, dcs) <> Dabort (Rffi_error (Final_event (SharedMem s') conf ws outcome)). Lean holDeclStepNotSharedMem keeps the binder order env, st, devb, dcs, s' (HolShmemOp), conf, ws, outcome with state type σ and the same inequality using smallDeclStep and DeclStepResult.dabort/Abort.ffiError. The proof uses the private smallDeclContinue_ne_sharedMem and smallEStep_ne_sharedMem helpers and the tagged holApplicationNotSharedMem. Inherits reals_as_rational_cuts through smallDeclStep/smallEStep/smallApplication (SOUNDNESS item 8)."
 }
 ]

@@ -466,4 +466,430 @@ theorem holEstepToEffi (ea : SmallState) (s : MlString)
     rw [if_neg hnotfun, if_pos hyes]
     simp [hlook, hne]
 
+private theorem holDstep_decl_ne_dffi (env : SemEnv Value) (dst : Dstate)
+    (d : Dec) (dcs : List DeclCtxtFrame) :
+    ∀ (st : Dstate) (ev : HolFfiName × List (BitVec 8) × List (BitVec 8) ×
+        Nat × SemEnv Value × List Ctxt) (l : Locs) (p : Pat)
+        (c : List DeclCtxtFrame),
+      holDstep env dst (.decl d) dcs ≠ .dffi st ev l p c := by
+  intro st ev l p c h
+  cases d with
+  | dlet locs pat e =>
+      by_cases hc : (patBindings pat).Nodup ∧
+          everyExp (oneConCheck (collapseEnv env dcs).c) e
+      · simp [holDstep, hc, holDreturn] at h
+      · simp [holDstep, hc] at h
+  | dletrec locs funs =>
+      simp only [holDstep] at h
+      split_ifs at h
+      all_goals simp [holDreturn] at h
+  | dtype locs tds =>
+      by_cases hc : tds.all checkDupCtors = true
+      · simp [holDstep, hc, holDreturn] at h
+      · simp [holDstep, hc] at h
+  | dtabbrev locs tvs n t =>
+      simp [holDstep, holDreturn] at h
+  | dexn locs cn ts =>
+      simp [holDstep, holDreturn] at h
+  | dmod mn ds =>
+      simp [holDstep, holDpush] at h
+  | dlocal lds gds =>
+      simp [holDstep, holDpush] at h
+  | denv n =>
+      cases hdecl : declareEnv dst.evalState (collapseEnv env dcs) with
+      | none => simp [holDstep, hdecl] at h
+      | some p =>
+          rcases p with ⟨x, es'⟩
+          simp [holDstep, hdecl, holDreturn] at h
+
+private theorem holDstep_env_ne_dffi (env : SemEnv Value) (dst : Dstate)
+    (e : SemEnv Value) (dcs : List DeclCtxtFrame) :
+    ∀ (st : Dstate) (ev : HolFfiName × List (BitVec 8) × List (BitVec 8) ×
+        Nat × SemEnv Value × List Ctxt) (l : Locs) (p : Pat)
+        (c : List DeclCtxtFrame),
+      holDstep env dst (.env e) dcs ≠ .dffi st ev l p c := by
+  intro st ev l p c h
+  simp only [holDstep] at h
+  cases dcs with
+  | nil => simp [holDcontinue] at h
+  | cons frame rest =>
+      cases frame with
+      | cdmod mn env' ds =>
+          cases ds with
+          | nil => simp [holDcontinue, holDreturn] at h
+          | cons d ds' => simp [holDcontinue, holDpush] at h
+      | cdlocalL lenv lds gds =>
+          cases lds with
+          | nil => simp [holDcontinue, holDpush] at h
+          | cons ld lds' => simp [holDcontinue, holDpush] at h
+      | cdlocalG lenv genv gds =>
+          cases gds with
+          | nil => simp [holDcontinue, holDreturn] at h
+          | cons gd gds' => simp [holDcontinue, holDpush] at h
+
+/-- HOL `dstep_to_Dffi` (`itree_semanticsEquivScript.sml:412-430`).
+    Longer than 2x HOL's 19-line proof (about 7x) because the decl/env
+    non-Dffi cases are spelled out in private helpers above. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "dstep_to_Dffi" 412]
+theorem holDstepToDffi (env : SemEnv Value) (dst : Dstate) (dev : Deval)
+    (dcs : List DeclCtxtFrame) (dst' : Dstate) (s : MlString)
+    (ws1 ws2 : List (BitVec 8)) (lnum : Nat) (env' : SemEnv Value)
+    (cs : List Ctxt) (locs : Locs) (pat : Pat) (dcs' : List DeclCtxtFrame) :
+    holDstep env dst dev dcs =
+      .dffi dst' (.extCall s, ws1, ws2, lnum, env', cs) locs pat dcs' ↔
+      ∃ (env'' : SemEnv Value) (conf : MlString) (b : Bool),
+        dst = dst' ∧ dcs = dcs' ∧
+        dev = .expVal env'' (.val (.litv (.strLit conf)))
+          ((.capp (.ffi s) [.loc b lnum] [], env') :: cs) locs pat ∧
+        ws1 = conf.explode ∧
+        storeLookup lnum dst.refs = some (.w8array ws2) ∧
+        s ≠ MlString.implode [] := by
+  cases dev with
+  | decl d =>
+      constructor
+      · intro h
+        exact absurd h
+          (holDstep_decl_ne_dffi env dst d dcs dst'
+            (.extCall s, ws1, ws2, lnum, env', cs) locs pat dcs')
+      · rintro ⟨env'', conf, b, _, _, hdev, _, _, _⟩
+        cases hdev
+  | env e =>
+      constructor
+      · intro h
+        exact absurd h
+          (holDstep_env_ne_dffi env dst e dcs dst'
+            (.extCall s, ws1, ws2, lnum, env', cs) locs pat dcs')
+      · rintro ⟨env'', conf, b, _, _, hdev, _, _, _⟩
+        cases hdev
+  | expVal env0 ev cs0 locs0 p0 =>
+      constructor
+      · intro h
+        have hD : isDffi (holDstep env dst
+            (.expVal env0 ev cs0 locs0 p0) dcs) = true := by
+          rw [h]
+          simp [isDffi]
+        have hEffi :=
+          (holIsDffiEqIsEffiSingle env dst env0 ev cs0 locs0 p0 dcs).mp hD
+        obtain ⟨s0, ws10, ws20, lnum0, env10, st10, cs10, hstep⟩ :=
+          (holIsEffiDef _).mp hEffi
+        obtain ⟨enva, confa, ba, hconfA, heaA, hlookA, hneA⟩ :=
+          (holEstepToEffi (env0, dst.refs, ev, cs0) s0 ws10 ws20 lnum0
+            env10 st10 cs10).mp hstep
+        simp only [Prod.mk.injEq] at heaA
+        rcases heaA with ⟨henv0, hrefs0, hev0, hcs0⟩
+        rw [henv0, hev0, hcs0] at hstep h
+        rw [← hrefs0] at hstep
+        simp only [holDstep, hstep] at h
+        injection h with hst hev hlocs hpat hdcs
+        simp only [Prod.mk.injEq] at hev
+        rcases hev with ⟨hs0, hws10, hws20, hlnum0, henv10, hcs10⟩
+        have hs : s0 = s := by
+          cases hs0
+          rfl
+        refine ⟨enva, confa, ba, ?_, ?_, ?_, ?_, ?_, ?_⟩
+        · rw [← hst]
+        · exact hdcs
+        · rw [hev0, hcs0, hlocs, hpat, henv0, hs, hlnum0, henv10, hcs10]
+        · rw [← hws10, hconfA]
+        · rw [hlnum0, hws20] at hlookA
+          rw [← hrefs0] at hlookA
+          exact hlookA
+        · rw [← hs]
+          exact hneA
+      · rintro ⟨enva, conf, b, hdst, hdcs0, hdev, hws1, hlook, hne⟩
+        subst hdst
+        subst hdcs0
+        subst hws1
+        rw [hdev]
+        have hstep :
+            holEstep (enva, dst.refs, .val (.litv (.strLit conf)),
+              ((.capp (.ffi s) [.loc b lnum] [], env') :: cs)) =
+              .effi (.extCall s) conf.explode ws2 lnum env' dst.refs cs := by
+          simp only [holEstep, holContinue]
+          rw [holApplicationThm]
+          have hnotfun : getOpClass (.ffi s) ≠ .funApp := by simp [getOpClass]
+          have hyes : ∃ n : MlString, Op.ffi s = .ffi n := ⟨s, rfl⟩
+          rw [if_neg hnotfun, if_pos hyes]
+          simp [hlook, hne]
+        simp only [holDstep, hstep]
+
+/-- HOL `decl_step_ffi_changed_dstep_to_Dffi`
+    (`itree_semanticsEquivScript.sml:437-455`).
+    About 3x HOL's 19-line proof because the DevalRel/ctxtRel destruct is
+    spelled out explicitly. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "decl_step_ffi_changed_dstep_to_Dffi" 437]
+theorem holDeclStepFfiChangedDstepToDffi {σ : Type}
+    (env : SemEnv Value) (dst2 : State σ) (dev2 : DeclEval)
+    (dcs : List DeclCtxtFrame) (dst2' : State σ) (dev2' : DeclEval)
+    (dcs' : List DeclCtxtFrame) (dst1 : Dstate) (dev1 : Deval) :
+    smallDeclStep env (dst2, dev2, dcs) = .dstep (dst2', dev2', dcs') ∧
+      dst2.ffi ≠ dst2'.ffi ∧ dstateRel dst1 dst2 ∧ DevalRel dev1 dev2 →
+    ∃ (env' env'' : SemEnv Value) (conf s : MlString) (lnum : Nat)
+      (ccs : List Ctxt) (locs : Locs) (pat : Pat)
+      (ws : List (BitVec 8)) (b : Bool),
+      dev1 = .expVal env' (.val (.litv (.strLit conf)))
+        ((.capp (.ffi s) [.loc b lnum] [], env'') :: ccs) locs pat ∧
+      storeLookup lnum dst1.refs = some (.w8array ws) ∧
+      holDstep env dst1 dev1 dcs =
+        .dffi dst1 (.extCall s, conf.explode, ws, lnum, env'', ccs)
+          locs pat dcs' := by
+  intro h
+  rcases h with ⟨hstep, hneffi, hdrel, hdevrel⟩
+  obtain ⟨env', conf, s, lnum, env'', ccsSmall, locs, pat, ws, ffiSt, ws', b,
+      hdev2, hlook2, hsne, hor2, hlen2, hdev2', hst2', hdcsEq⟩ :=
+    holDeclStepFfiChanged env dst2 dev2 dcs dst2' dev2' dcs' ⟨hstep, hneffi⟩
+  have hdrefs : dst1.refs = dst2.refs := hdrel.1
+  have hlook1 : storeLookup lnum dst1.refs = some (.w8array ws) := by
+    rw [hdrefs]
+    exact hlook2
+  cases hdevrel with
+  | decl d => cases hdev2
+  | env e => cases hdev2
+  | expVal hctxt =>
+      rename_i cs scs env0 ev l0 p0
+      injection hdev2 with henv0 hev0 hcs2 hlocs0 hpat0
+      rw [hcs2] at hctxt
+      rw [henv0, hev0, hlocs0, hpat0]
+      cases cs with
+      | nil =>
+          cases hctxt
+      | cons head csTail =>
+          rcases head with ⟨c1, env1⟩
+          unfold ctxtRel at hctxt
+          cases hctxt with
+          | cons hhead htail =>
+              rcases hhead with ⟨hframe, henveq⟩
+              cases hframe with
+              | capp op vs es =>
+                  rw [henveq]
+                  refine ⟨env', env'', conf, s, lnum, csTail, locs, pat, ws,
+                    b, rfl, hlook1, ?_⟩
+                  apply (holDstepToDffi env dst1 _ dcs dst1 s conf.explode ws
+                    lnum env'' csTail locs pat dcs').mpr
+                  refine ⟨env', conf, b, rfl, hdcsEq, rfl, rfl, hlook1,
+                    hsne⟩
+
+private theorem callFFIHOL_final_name {σ : Type} (state : HolFfiState σ)
+    (name : HolFfiName) (conf bytes : List (BitVec 8)) (ev : HolFinalEvent)
+    (h : callFFIHOL state name conf bytes = .final ev) :
+    ev.name = name := by
+  unfold callFFIHOL at h
+  by_cases hempty : name = .extCall (MlString.implode [])
+  · rw [if_pos hempty] at h
+    cases h
+  · rw [if_neg hempty] at h
+    cases hor : state.oracle name state.ffiState conf bytes with
+    | final outcome =>
+        simp only [hor] at h
+        cases h
+        rfl
+    | ret next retBytes =>
+        simp only [hor] at h
+        by_cases hlen : retBytes.length = bytes.length
+        · rw [if_pos hlen] at h
+          cases h
+        · rw [if_neg hlen] at h
+          cases h
+          rfl
+
+private theorem doAppBasic_not_SharedMem {σ : Type}
+    (state : Store Value × HolFfiState σ) (op : Op) (values : List Value)
+    (x : Store Value × HolFfiState σ) (mop : HolShmemOp)
+    (conf ws : List (BitVec 8)) (outcome : HolFfiOutcome) :
+    (doAppBasic state op values).getD none ≠
+      some (x, .err (.abort (.ffiError
+        { name := .sharedMem mop, configuration := conf, bytes := ws,
+          outcome := outcome }))) := by
+  intro h
+  unfold doAppBasic at h
+  repeat' first
+    | split at h
+    | simp only [Option.some.injEq] at h
+    | simp [Option.bind_eq_some_iff] at h
+    | simp [boundsFailure, readIndexed, updateIndexed, thunkOp] at h
+  case h_2 =>
+    have hname := callFFIHOL_final_name _ _ _ _ _ (by assumption)
+    rcases h with ⟨_, hEvent⟩
+    rw [hEvent] at hname
+    cases hname
+
+/-- HOL `do_app_not_SharedMem`
+    (`itree_semanticsEquivScript.sml:802-813`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "do_app_not_SharedMem" 802]
+theorem holDoAppNotSharedMem {σ : Type} (s : Store Value × HolFfiState σ)
+    (op : Op) (vs : List Value) (v : Store Value × HolFfiState σ)
+    (s' : HolShmemOp) (conf ws : List (BitVec 8)) (outcome : HolFfiOutcome) :
+    doApp s op vs ≠ some (v, .err (.abort (.ffiError
+      { name := .sharedMem s', configuration := conf, bytes := ws,
+        outcome := outcome }))) := by
+  intro h
+  unfold doApp at h
+  repeat' first
+    | split at h
+    | simp only [Option.some.injEq] at h
+    | simp only [Option.map_eq_some_iff] at h
+    | simp [Option.bind_eq_some_iff] at h
+    | simp [doAppBasic, boundsFailure, readIndexed, updateIndexed,
+        thunkOp] at h
+  case h_1 =>
+    rcases h with rfl
+    exact doAppNumericCore_noAbort s op vs v _ (by assumption)
+  case h_2 =>
+    have hname := callFFIHOL_final_name _ _ _ _ _ (by assumption)
+    rcases h with ⟨_, hEvent⟩
+    rw [hEvent] at hname
+    cases hname
+
+/-- HOL `application_not_SharedMem`
+    (`itree_semanticsEquivScript.sml:815-823`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "application_not_SharedMem" 815]
+theorem holApplicationNotSharedMem {σ : Type} (op : Op) (env : SemEnv Value)
+    (refs : Store Value) (ffi : HolFfiState σ) (vs : List Value)
+    (vs' : List SmallCtxt) (s' : HolShmemOp) (conf ws : List (BitVec 8))
+    (outcome : HolFfiOutcome) :
+    smallApplication op env (refs, ffi) vs vs' ≠
+      .eabort (.ffiError
+        { name := .sharedMem s', configuration := conf, bytes := ws,
+          outcome := outcome }) := by
+  intro h
+  unfold smallApplication at h
+  repeat' first
+    | split at h
+    | simp only [Option.some.injEq] at h
+    | simp at h
+  case h_2 =>
+    simp [smallReturn] at h
+  case h_4 =>
+    cases h
+    have hdo :=
+      holDoAppNotSharedMem (refs, ffi) op vs _ s' conf ws outcome
+        (by assumption)
+    exact hdo
+
+private theorem smallDeclContinue_ne_sharedMem {σ : Type}
+    (env' : SemEnv Value) (st : State σ) (c : DeclCtxt)
+    (s' : HolShmemOp) (conf ws : List (BitVec 8)) (outcome : HolFfiOutcome) :
+    smallDeclContinue env' st c ≠
+      .dabort (.ffiError
+        { name := .sharedMem s', configuration := conf, bytes := ws,
+          outcome := outcome }) := by
+  intro h
+  cases c with
+  | nil => simp [smallDeclContinue] at h
+  | cons frame rest =>
+      cases frame with
+      | cdmod mn env ds =>
+          cases ds with
+          | nil => simp [smallDeclContinue] at h
+          | cons d ds' => simp [smallDeclContinue] at h
+      | cdlocalL lenv lds gds =>
+          cases lds with
+          | nil => simp [smallDeclContinue] at h
+          | cons ld lds' => simp [smallDeclContinue] at h
+      | cdlocalG lenv genv gds =>
+          cases gds with
+          | nil => simp [smallDeclContinue] at h
+          | cons gd gds' => simp [smallDeclContinue] at h
+
+private theorem smallEStep_ne_sharedMem {σ : Type} (state : SmallStepState σ)
+    (s' : HolShmemOp) (conf ws : List (BitVec 8)) (outcome : HolFfiOutcome) :
+    smallEStep state ≠
+      .eabort (.ffiError
+        { name := .sharedMem s', configuration := conf, bytes := ws,
+          outcome := outcome }) := by
+  intro h
+  unfold smallEStep at h
+  repeat' first
+    | split at h
+    | simp [smallReturn, smallPush, smallContinue, smallApplication] at h
+  all_goals
+    cases h
+    exact (holDoAppNotSharedMem _ _ _ _ s' conf ws outcome) (by assumption)
+
+/-- HOL `decl_step_not_SharedMem`
+    (`itree_semanticsEquivScript.sml:825-833`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "decl_step_not_SharedMem" 825]
+theorem holDeclStepNotSharedMem {σ : Type} (env : SemEnv Value)
+    (st : State σ) (devb : DeclEval) (dcs : List DeclCtxtFrame)
+    (s' : HolShmemOp) (conf ws : List (BitVec 8)) (outcome : HolFfiOutcome) :
+    smallDeclStep env (st, devb, dcs) ≠
+      .dabort (.ffiError
+        { name := .sharedMem s', configuration := conf, bytes := ws,
+          outcome := outcome }) := by
+  intro h
+  unfold smallDeclStep at h
+  repeat' first
+    | split at h
+    | simp at h
+  case h_9 =>
+    exact smallDeclContinue_ne_sharedMem _ _ _ s' conf ws outcome
+      (by assumption)
+  case h_2 =>
+    cases h
+    exact smallEStep_ne_sharedMem _ s' conf ws outcome (by assumption)
+
+private theorem holApplication_ne_sharedMem (op : Op) (env : SemEnv Value)
+    (st : Store Value) (vs : List Value) (cs : List Ctxt)
+    (mop : HolShmemOp) (ws1 ws2 : List (BitVec 8)) (n : Nat)
+    (env' : SemEnv Value) (st' : Store Value) (cs' : List Ctxt) :
+    holApplication op env st vs cs ≠
+      .effi (.sharedMem mop) ws1 ws2 n env' st' cs' := by
+  intro h
+  rw [holApplicationThm] at h
+  repeat' first
+    | split at h
+    | simp [holReturn] at h
+  case h_2 =>
+    simp_all
+
+private theorem holContinue_ne_sharedMem (st : Store Value) (v : Value)
+    (cs : List Ctxt) (mop : HolShmemOp) (ws1 ws2 : List (BitVec 8)) (n : Nat)
+    (env' : SemEnv Value) (st' : Store Value) (cs' : List Ctxt) :
+    holContinue st v cs ≠
+      .effi (.sharedMem mop) ws1 ws2 n env' st' cs' := by
+  intro h
+  unfold holContinue at h
+  repeat' first
+    | split at h
+    | simp [holReturn, holPush, holApplication_ne_sharedMem] at h
+
+private theorem holEstep_ne_sharedMem (ea : SmallState) (mop : HolShmemOp)
+    (ws1 ws2 : List (BitVec 8)) (n : Nat) (env' : SemEnv Value)
+    (st' : Store Value) (cs' : List Ctxt) :
+    holEstep ea ≠ .effi (.sharedMem mop) ws1 ws2 n env' st' cs' := by
+  intro h
+  unfold holEstep at h
+  repeat' first
+    | split at h
+    | simp [holReturn, holPush, holContinue_ne_sharedMem,
+        holApplication_ne_sharedMem, holExnContinue] at h
+
+/-- HOL `dstep_not_SharedMem`
+    (`itree_semanticsEquivScript.sml:782-800`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "dstep_not_SharedMem" 782]
+theorem holDstepNotSharedMem (benv : SemEnv Value) (st : Dstate)
+    (decl : Deval) (c : List DeclCtxtFrame) (st' : Dstate)
+    (ffiname : HolFfiName) (ws1 ws2 : List (BitVec 8)) (n : Nat)
+    (env' : SemEnv Value) (ec : List Ctxt) (locs : Locs) (p : Pat)
+    (c' : List DeclCtxtFrame) (mop : HolShmemOp) :
+    holDstep benv st decl c =
+      .dffi st' (ffiname, ws1, ws2, n, env', ec) locs p c' →
+    ffiname ≠ .sharedMem mop := by
+  intro h hname
+  cases hname
+  unfold holDstep at h
+  repeat' first
+    | split at h
+    | simp [holDreturn, holDpush, holDcontinue] at h
+  case h_2 =>
+    have hname := h.2.1.1
+    cases hname
+    exact (holEstep_ne_sharedMem _ mop _ _ _ _ _ _) (by assumption)
+
 end Flapjack.AltSemantics
