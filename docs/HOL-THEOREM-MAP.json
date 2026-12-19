@@ -169496,5 +169496,45 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Source comparison with the typed capture application_FFI_results_typed: HOL states application (FFI s) env st vs cs = Etype_error or application (FFI s) env st vs cs = Estep (env, st, Val (Conv NONE []), cs) or exists conf ws lnum, application (FFI s) env st vs cs = Effi (ExtCall s) conf ws lnum env st cs. Lean holApplicationFfiResults keeps binder order s, env, st, vs, cs and the same three disjuncts with MlString and BitVec 8/HolChar carriers. Inherits reals_as_rational_cuts through holApplication (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsProps.lean",
+  "lean_name": "holApplicationEqEffiFields",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml",
+  "hol_name": "application_eq_Effi_fields",
+  "hol_line": 584,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture application_eq_Effi_fields_typed: HOL states application op env st vs cs = Effi (ExtCall s) conf ws lnum env' st' cs' implies op = FFI s and env = env' and st = st' and cs' = cs and exists conf' b, vs = [Litv (StrLit conf'); Loc b lnum] and conf = MAP (lambda c. n2w (ORD c)) (explode conf'). Lean holApplicationEqEffiFields keeps binder order op, env, st, vs, cs, s, conf, ws, lnum, env', st', cs' (ws occurs only in the application equation, as in HOL) and the same conjunction conclusion, with the reviewed MlString/BitVec 8 carrier rendering MAP n2w ORD explode as conf'.explode. Inherits reals_as_rational_cuts through holApplication (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsProps.lean",
+  "lean_name": "holEstepToEdone",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml",
+  "hol_name": "estep_to_Edone",
+  "hol_line": 602,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture estep_to_Edone_typed: HOL states estep (env, st, ev, cs) = Edone iff (exists v, ev = Val v and cs = []) or (exists v env', ev = Exn v and cs = []). Lean holEstepToEdone keeps binder order env, st, ev, cs and both disjuncts; HOL's second existential env' has an unconstrained independent type and is vacuous, so it is omitted (documented beside the declaration). Inherits reals_as_rational_cuts through holEstep (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsProps.lean",
+  "lean_name": "holDstepToDdone",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml",
+  "hol_name": "dstep_to_Ddone",
+  "hol_line": 631,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture dstep_to_Ddone_typed: HOL states dstep env dst dev dcs = Ddone iff exists e, dev = Env e and dcs = []. Lean holDstepToDdone keeps binder order env, dst, dev, dcs and the same existential conclusion. Inherits reals_as_rational_cuts through holDstep (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsProps.lean",
+  "lean_name": "holTracePrefixInterp",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml",
+  "hol_name": "trace_prefix_interp",
+  "hol_line": 733,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture trace_prefix_interp_typed: HOL states trace_prefix 0 (oracle, ffi_st) (interp env e) = ([], NONE) and trace_prefix (SUC n) (oracle, ffi_st) (interp env e) equals the case on step_until_halt env e with Ret/Div/Err/Act branches, oracle return/final branches, length mismatch conditions, LUPDATE refs update and IO_event/ZIP prefix. Lean holTracePrefixInterp keeps binder order oracle, ffiSt, env, e, n and the same conjunction, case structure, List.set/Dstate refs update, ws.zip and HolFfiOutcome result rendering. Inherits reals_as_rational_cuts through holInterp/holStepUntilHalt (SOUNDNESS item 8)."
 }
 ]

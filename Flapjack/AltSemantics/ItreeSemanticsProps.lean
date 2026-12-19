@@ -2192,6 +2192,498 @@ theorem holApplicationFfiResults (s : MlString) (env : SemEnv Value)
   all_goals try split
   all_goals try simp_all
 
+private theorem holContinue_eq_edone (s : Store Value) (v : Value)
+    (cs : List Ctxt) : holContinue s v cs = .edone ↔ cs = [] := by
+  constructor
+  · intro h
+    cases cs with
+    | nil => rfl
+    | cons frame rest =>
+        rcases frame with ⟨f, env'⟩
+        cases f with
+        | capp op vs es =>
+            cases es with
+            | nil =>
+                have h' : holApplication op env' s (v :: vs) rest = .edone := by
+                  simpa [holContinue] using h
+                exact absurd h' (holApplicationNotEdone op env' s (v :: vs) rest)
+            | cons e es' => simp [holContinue, holPush] at h
+        | cforce n =>
+            cases hd : destThunk [v] s with
+            | badRef => simp [holContinue, hd] at h
+            | notThunk =>
+                cases hs : storeAssign n (.thunk .evaluated v) s with
+                | none => simp [holContinue, hd, hs] at h
+                | some s' => simp [holContinue, hd, hs, holReturn] at h
+            | isThunk mode val => simp [holContinue, hd] at h
+        | clog l e =>
+            cases hl : doLog l v e with
+            | none => simp [holContinue, hl] at h
+            | some res =>
+                cases res with
+                | exp e' => simp [holContinue, hl] at h
+                | val v' => simp [holContinue, hl, holReturn] at h
+        | cif e1 e2 =>
+            cases hi : doIf v e1 e2 with
+            | none => simp [holContinue, hi] at h
+            | some e => simp [holContinue, hi] at h
+        | cmatCheck pes errV =>
+            by_cases hp : canPmatchAll env'.c s (pes.map Prod.fst) v = true
+            · simp [holContinue, hp] at h
+            · simp [holContinue, hp] at h
+        | cmat pes errV =>
+            cases pes with
+            | nil => simp [holContinue] at h
+            | cons pe restPes =>
+                rcases pe with ⟨p, e⟩
+                by_cases hb : (patBindings p).Nodup
+                · cases hp : pmatch env'.c s p v [] with
+                  | typeError => simp [holContinue, hb, hp] at h
+                  | noMatch => simp [holContinue, hb, hp] at h
+                  | «match» env'' => simp [holContinue, hb, hp] at h
+                · simp [holContinue, hb] at h
+        | ccon n vs es =>
+            cases es with
+            | nil =>
+                by_cases hc : doConCheck env'.c n (vs.length + 1) = true
+                · cases hb : buildConv env'.c n (v :: vs) with
+                  | none => simp [holContinue, hc, hb] at h
+                  | some v' => simp [holContinue, hc, hb, holReturn] at h
+                · simp [holContinue, hc] at h
+            | cons e es' =>
+                by_cases hc : doConCheck env'.c n
+                    (vs.length + 1 + 1 + es'.length) = true
+                · simp [holContinue, hc, holPush] at h
+                · simp [holContinue, hc] at h
+        | _ => simp [holContinue, holReturn] at h
+  · intro h
+    subst h
+    simp [holContinue]
+
+private theorem holExnContinue_eq_edone (env : SemEnv Value)
+    (s : Store Value) (v : Value) (cs : List Ctxt) :
+    holExnContinue env s v cs = .edone ↔ cs = [] := by
+  constructor
+  · intro h
+    cases cs with
+    | nil => rfl
+    | cons frame rest =>
+        rcases frame with ⟨f, env'⟩
+        cases f
+        all_goals simp [holExnContinue, holReturn] at h
+  · intro h
+    subst h
+    simp [holExnContinue]
+
+private theorem holEstep_exp_ne_edone (env : SemEnv Value)
+    (s : Store Value) (e : AstHOL.Exp) (c : List Ctxt) :
+    holEstep (env, s, .exp e, c) ≠ .edone := by
+  cases e with
+  | lit l => simp [holEstep, holReturn]
+  | raise e => simp [holEstep, holPush]
+  | handle e pes => simp [holEstep, holPush]
+  | con n es =>
+      by_cases hc : doConCheck env.c n es.length = true
+      · cases hr : es.reverse with
+        | nil =>
+            cases hb : buildConv env.c n [] with
+            | none => simp [holEstep, hc, hr, hb]
+            | some v => simp [holEstep, hc, hr, hb, holReturn]
+        | cons e es' => simp [holEstep, hc, hr, holPush]
+      · simp [holEstep, hc]
+  | var n =>
+      cases hv : nsLookup env.v n with
+      | none => simp [holEstep, hv]
+      | some v => simp [holEstep, hv, holReturn]
+  | fn n e => simp [holEstep, holReturn]
+  | app op es =>
+      cases hr : es.reverse with
+      | nil => simp [holEstep, hr, holApplicationNotEdone]
+      | cons e es' => simp [holEstep, hr, holPush]
+  | log l e1 e2 => simp [holEstep, holPush]
+  | if_ e1 e2 e3 => simp [holEstep, holPush]
+  | mat e pes => simp [holEstep, holPush]
+  | let_ n e1 e2 => simp [holEstep, holPush]
+  | letrec funs e =>
+      by_cases hd : ¬ (funs.map Prod.fst).Nodup
+      · simp [holEstep, hd]
+      · simp [holEstep, hd]
+  | tannot e t => simp [holEstep, holPush]
+  | lannot e l => simp [holEstep, holPush]
+
+/-- HOL `estep_to_Edone`
+    (`itree_semanticsPropsScript.sml:602-629`).  HOL's existential `env'` in the
+    exception disjunct has an independent unconstrained type and is vacuous, so
+    it is omitted here. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml"
+  "estep_to_Edone" 602]
+theorem holEstepToEdone (env : SemEnv Value) (st : Store Value)
+    (ev : ExpValExn) (cs : List Ctxt) :
+    holEstep (env, st, ev, cs) = .edone ↔
+      (∃ v, ev = .val v ∧ cs = []) ∨
+      (∃ v, ev = .exn v ∧ cs = []) := by
+  constructor
+  · intro h
+    cases ev with
+    | exp e =>
+        exact False.elim (holEstep_exp_ne_edone env st e cs h)
+    | val v =>
+        left
+        have hc : holContinue st v cs = .edone := by
+          simpa [holEstep] using h
+        exact ⟨v, rfl, (holContinue_eq_edone st v cs).mp hc⟩
+    | exn v =>
+        right
+        have hc : holExnContinue env st v cs = .edone := by
+          simpa [holEstep] using h
+        exact ⟨v, rfl, (holExnContinue_eq_edone env st v cs).mp hc⟩
+  · rintro (⟨v, rfl, rfl⟩ | ⟨v, rfl, rfl⟩)
+    · simp [holEstep, holContinue]
+    · simp [holEstep, holExnContinue]
+
+private theorem holDcontinue_eq_ddone (env' : SemEnv Value) (st : Dstate)
+    (cs : List DeclCtxtFrame) :
+    holDcontinue env' st cs = .ddone ↔ cs = [] := by
+  constructor
+  · intro h
+    cases cs with
+    | nil => rfl
+    | cons frame rest =>
+        cases frame with
+        | cdmod mn env ds =>
+            cases ds with
+            | nil => simp [holDcontinue, holDreturn] at h
+            | cons d ds' => simp [holDcontinue, holDpush] at h
+        | cdlocalL lenv lds gds =>
+            cases lds with
+            | nil => simp [holDcontinue, holDpush] at h
+            | cons ld lds' => simp [holDcontinue, holDpush] at h
+        | cdlocalG lenv genv gds =>
+            cases gds with
+            | nil => simp [holDcontinue, holDreturn] at h
+            | cons gd gds' => simp [holDcontinue, holDpush] at h
+  · intro h
+    subst h
+    simp [holDcontinue]
+
+private theorem holDstep_decl_ne_ddone (env : SemEnv Value) (dst : Dstate)
+    (d : Dec) (dcs : List DeclCtxtFrame) :
+    holDstep env dst (.decl d) dcs ≠ .ddone := by
+  cases d with
+  | dlet locs p e =>
+      by_cases hc : (patBindings p).Nodup ∧
+          everyExp (oneConCheck (collapseEnv env dcs).c) e
+      · simp [holDstep, hc, holDreturn]
+      · simp [holDstep, hc]
+  | dletrec locs funs =>
+      intro h
+      simp only [holDstep] at h
+      split_ifs at h
+      all_goals simp [holDreturn] at h
+  | dtype locs tds =>
+      by_cases hc : tds.all checkDupCtors = true
+      · simp [holDstep, hc, holDreturn]
+      · simp [holDstep, hc]
+  | dtabbrev locs tvs n t =>
+      simp [holDstep, holDreturn]
+  | dexn locs cn ts =>
+      simp [holDstep, holDreturn]
+  | dmod mn ds =>
+      simp [holDstep, holDpush]
+  | dlocal lds gds =>
+      simp [holDstep, holDpush]
+  | denv n =>
+      cases hdecl : declareEnv dst.evalState (collapseEnv env dcs) with
+      | none => simp [holDstep, hdecl]
+      | some p =>
+          rcases p with ⟨x, es'⟩
+          simp [holDstep, hdecl, holDreturn]
+
+/-- HOL `dstep_to_Ddone`
+    (`itree_semanticsPropsScript.sml:631-646`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml"
+  "dstep_to_Ddone" 631]
+theorem holDstepToDdone (env : SemEnv Value) (dst : Dstate)
+    (dev : Deval) (dcs : List DeclCtxtFrame) :
+    holDstep env dst dev dcs = .ddone ↔
+      ∃ e : SemEnv Value, dev = .env e ∧ dcs = [] := by
+  cases dev with
+  | decl d =>
+      constructor
+      · intro h
+        exact absurd h (holDstep_decl_ne_ddone env dst d dcs)
+      · rintro ⟨e, he, _⟩
+        cases he
+  | env e' =>
+      simp only [holDstep, holDcontinue_eq_ddone]
+      constructor
+      · intro hcs
+        exact ⟨e', rfl, hcs⟩
+      · rintro ⟨e, he, hcs⟩
+        cases he
+        exact hcs
+  | expVal env' ev ec locs p =>
+      cases ev with
+      | exp e =>
+          have hne : holDstep env dst (.expVal env' (.exp e) ec locs p) dcs ≠
+              .ddone := by
+            intro hdd
+            have hno : holEstep (env', dst.refs, .exp e, ec) ≠ .edone := by
+              intro hes
+              rcases (holEstepToEdone env' dst.refs (.exp e) ec).mp hes with
+                ⟨v, hv, _⟩ | ⟨v, hv, _⟩
+              · simp at hv
+              · simp at hv
+            simp only [holDstep] at hdd
+            cases hs : holEstep (env', dst.refs, .exp e, ec) with
+            | estep st' => simp [hs, holDreturn] at hdd
+            | effi name ws1 ws2 n env0 st0 c0 => simp [hs] at hdd
+            | edone => exact hno hs
+            | etypeError => simp [hs] at hdd
+          constructor
+          · intro h
+            exact absurd h hne
+          · rintro ⟨e, he, _⟩
+            cases he
+      | val v =>
+          cases ec with
+          | nil =>
+              have hne : holDstep env dst
+                  (.expVal env' (.val v) [] locs p) dcs ≠ .ddone := by
+                intro hdd
+                simp only [holDstep] at hdd
+                by_cases hb : (patBindings p).Nodup
+                · cases hp : pmatch (collapseEnv env dcs).c dst.refs p v [] with
+                  | typeError => simp [hb, hp] at hdd
+                  | noMatch => simp [hb, hp] at hdd
+                  | «match» newVals =>
+                      simp [hb, hp, holDreturn] at hdd
+                · simp [hb] at hdd
+              constructor
+              · intro h
+                exact absurd h hne
+              · rintro ⟨e, he, _⟩
+                cases he
+          | cons e es =>
+              have hno : holEstep (env', dst.refs, .val v, e :: es) ≠ .edone := by
+                intro hes
+                rcases (holEstepToEdone env' dst.refs (.val v) (e :: es)).mp
+                    hes with ⟨v0, hv, hcs⟩ | ⟨v0, hv, _⟩
+                · simp at hcs
+                · simp at hv
+              have hne : holDstep env dst
+                  (.expVal env' (.val v) (e :: es) locs p) dcs ≠ .ddone := by
+                intro hdd
+                simp only [holDstep] at hdd
+                cases hs : holEstep (env', dst.refs, .val v, e :: es) with
+                | estep st' => simp [hs, holDreturn] at hdd
+                | effi name ws1 ws2 n env0 st0 c0 => simp [hs] at hdd
+                | edone => exact hno hs
+                | etypeError => simp [hs] at hdd
+              constructor
+              · intro h
+                exact absurd h hne
+              · rintro ⟨e0, he, _⟩
+                cases he
+      | exn v =>
+          cases ec with
+          | nil =>
+              have hne : holDstep env dst
+                  (.expVal env' (.exn v) [] locs p) dcs ≠ .ddone := by
+                intro hdd
+                simp [holDstep] at hdd
+              constructor
+              · intro h
+                exact absurd h hne
+              · rintro ⟨e, he, _⟩
+                cases he
+          | cons e es =>
+              have hno : holEstep (env', dst.refs, .exn v, e :: es) ≠ .edone := by
+                intro hes
+                rcases (holEstepToEdone env' dst.refs (.exn v) (e :: es)).mp
+                    hes with ⟨v0, hv, _⟩ | ⟨v0, hv, hcs⟩
+                · simp at hv
+                · simp at hcs
+              have hne : holDstep env dst
+                  (.expVal env' (.exn v) (e :: es) locs p) dcs ≠ .ddone := by
+                intro hdd
+                simp only [holDstep] at hdd
+                cases hs : holEstep (env', dst.refs, .exn v, e :: es) with
+                | estep st' => simp [hs, holDreturn] at hdd
+                | effi name ws1 ws2 n env0 st0 c0 => simp [hs] at hdd
+                | edone => exact hno hs
+                | etypeError => simp [hs] at hdd
+              constructor
+              · intro h
+                exact absurd h hne
+              · rintro ⟨e0, he, _⟩
+                cases he
+
+private theorem holApplication_ne_effi_of_not_ffi (op : Op)
+    (env : SemEnv Value) (st : Store Value) (vs : List Value)
+    (cs : List Ctxt) (s : MlString) (conf ws : List (BitVec 8))
+    (lnum : Nat) (env' : SemEnv Value) (st' : Store Value)
+    (cs' : List Ctxt)
+    (hffi : ¬ ∃ n : MlString, op = .ffi n) :
+    holApplication op env st vs cs ≠
+      .effi (.extCall s) conf ws lnum env' st' cs' := by
+  intro h
+  rw [holApplicationThm] at h
+  cases hc : getOpClass op with
+  | funApp =>
+      cases hdo : doOpApp vs with
+      | none => simp [hc, hdo] at h
+      | some p =>
+          rcases p with ⟨env0, e0⟩
+          simp [hc, hdo] at h
+  | force =>
+      simp only [hc, if_neg (by decide : ¬ (OpClass.force = OpClass.funApp)),
+        if_neg hffi] at h
+      cases hv : vs with
+      | nil => simp [hv] at h
+      | cons v rest =>
+          cases rest with
+          | cons w rest' => simp [hv] at h
+          | nil =>
+              cases v with
+              | litv l => simp [hv] at h
+              | conv st0 vals => simp [hv] at h
+              | closure env0 n e => simp [hv] at h
+              | recclosure env0 funs n => simp [hv] at h
+              | loc b n =>
+                  cases hd : destThunk [.loc b n] st with
+                  | badRef => simp [hv, hd] at h
+                  | notThunk => simp [hv, hd] at h
+                  | isThunk mode val =>
+                      cases mode with
+                      | evaluated => simp [hv, hd, holReturn] at h
+                      | notEvaluated => simp [hv, hd, holReturn] at h
+              | vectorv vals => simp [hv] at h
+              | env st0 id => simp [hv] at h
+  | evalOp =>
+      simp only [hc, if_neg (by decide : ¬ (OpClass.evalOp = OpClass.funApp)),
+        if_neg hffi] at h
+      cases hdo : doAppStore st op vs with
+      | none => simp [hdo] at h
+      | some p =>
+          rcases p with ⟨s', res⟩
+          cases res with
+          | rval v => simp [hdo, holReturn] at h
+          | rraise v => simp [hdo] at h
+  | simple =>
+      simp only [hc, if_neg (by decide : ¬ (OpClass.simple = OpClass.funApp)),
+        if_neg hffi] at h
+      cases hdo : doAppStore st op vs with
+      | none => simp [hdo] at h
+      | some p =>
+          rcases p with ⟨s', res⟩
+          cases res with
+          | rval v => simp [hdo, holReturn] at h
+          | rraise v => simp [hdo] at h
+
+/-- HOL `application_eq_Effi_fields`
+    (`itree_semanticsPropsScript.sml:584-593`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml"
+  "application_eq_Effi_fields" 584]
+theorem holApplicationEqEffiFields (op : Op) (env : SemEnv Value)
+    (st : Store Value) (vs : List Value) (cs : List Ctxt)
+    (s : MlString) (conf : List (BitVec 8)) (ws : List (BitVec 8))
+    (lnum : Nat) (env' : SemEnv Value) (st' : Store Value)
+    (cs' : List Ctxt)
+    (h : holApplication op env st vs cs =
+      .effi (.extCall s) conf ws lnum env' st' cs') :
+    op = .ffi s ∧ env = env' ∧ st = st' ∧ cs' = cs ∧
+      ∃ (conf' : MlString) (b : Bool),
+        vs = [.litv (.strLit conf'), .loc b lnum] ∧
+        conf = conf'.explode := by
+  by_cases hffi : ∃ n : MlString, op = .ffi n
+  · obtain ⟨n, rfl⟩ := hffi
+    have hnotfun : ¬ (getOpClass (.ffi n) = .funApp) := by
+      simp [getOpClass]
+    have hffi' : ∃ m : MlString, Op.ffi n = Op.ffi m := ⟨n, rfl⟩
+    rw [holApplicationThm] at h
+    rw [if_neg hnotfun] at h
+    rw [if_pos hffi'] at h
+    dsimp only at h
+    simp only [storeLookup_source] at h
+    all_goals try split at h
+    all_goals try split_ifs at h
+    all_goals try simp_all
+    all_goals try split at h
+    all_goals try simp_all
+  · exact False.elim (holApplication_ne_effi_of_not_ffi op env st vs cs
+      s conf ws lnum env' st' cs' hffi h)
+
+/-- HOL `trace_prefix_interp`
+    (`itree_semanticsPropsScript.sml:733-764`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsPropsScript.sml"
+  "trace_prefix_interp" 733]
+theorem holTracePrefixInterp {α : Type} (oracle : HolOracle α) (ffiSt : α)
+    (env : SemEnv Value) (e : DstepResult) (n : Nat) :
+    tracePrefix 0 (oracle, ffiSt) (holInterp env e) = ([], none) ∧
+    tracePrefix (n + 1) (oracle, ffiSt) (holInterp env e) =
+      match holStepUntilHalt env e with
+      | .ret => ([], some ItreeResult.termination)
+      | .div => ([], none)
+      | .err => ([], some ItreeResult.error)
+      | .act dst (s, conf, ws, lnum, env', cs) locs pat dcs =>
+          match oracle s ffiSt conf ws with
+          | .ret ffiSt' ws' =>
+              if ws.length ≠ ws'.length ∧ n = 0 then ([], none)
+              else if ws.length ≠ ws'.length then
+                ([], some (ItreeResult.finalFFI (s, conf, ws)
+                  HolFfiOutcome.failed))
+              else
+                let (io, res) := tracePrefix n (oracle, ffiSt')
+                  (holInterp env
+                    (.dstep { dst with refs := dst.refs.set lnum (.w8array ws') }
+                      (.expVal env' (.val (.conv none [])) cs locs pat) dcs))
+                ({ name := s, configuration := conf,
+                   bytes := ws.zip ws' } :: io, res)
+          | .final outcome =>
+              if n = 0 then ([], none)
+              else ([], some (ItreeResult.finalFFI (s, conf, ws) outcome)) := by
+  constructor
+  · simp [tracePrefix]
+  · rw [holInterpEq env e]
+    cases hs : holStepUntilHalt env e with
+    | ret =>
+        rw [tracePrefix_succ_ret n oracle ffiSt]
+    | div =>
+        rw [tracePrefix_succ_div n oracle ffiSt]
+    | err =>
+        rw [tracePrefix_succ_ret n oracle ffiSt]
+    | act dst ev locs pat dcs =>
+        rcases ev with ⟨s, conf, ws, lnum, env', cs⟩
+        rw [tracePrefix_succ_vis n oracle ffiSt s conf ws]
+        cases hor : oracle s ffiSt conf ws with
+        | final outcome =>
+            simp only [hor]
+            cases n with
+            | zero => simp [tracePrefix]
+            | succ k =>
+                rw [tracePrefix_succ_ret k oracle ffiSt
+                  (ItreeResult.finalFFI (s, conf, ws) outcome)]
+                simp
+        | ret ffiSt' ws' =>
+            simp only [hor]
+            by_cases hlen : ws.length = ws'.length
+            · simp [hlen]
+            · have hne : ws.length ≠ ws'.length := hlen
+              cases n with
+              | zero =>
+                  simp [hne, tracePrefix]
+              | succ k =>
+                  have hz : ¬ (ws.length ≠ ws'.length ∧ (k + 1) = 0) := by
+                    intro h
+                    omega
+                  rw [if_neg hz]
+                  conv_lhs => rw [if_pos hne]
+                  conv_rhs => rw [if_pos hne]
+                  conv_lhs => rw [if_neg hlen]
+                  rw [tracePrefix_succ_ret k oracle ffiSt'
+                    (ItreeResult.finalFFI (s, conf, ws) HolFfiOutcome.failed)]
+
 end Flapjack.AltSemantics
 
 
