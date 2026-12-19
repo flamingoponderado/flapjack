@@ -169785,5 +169785,25 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Source comparison with the typed capture dstep_result_rel_single_FFI_strong_typed: HOL states forall dsta deva dcsa dstb devb dcsb env dsta' s conf ws lnum eenv cs1 locs pat dcsa', dstep_result_rel (Dstep dsta deva dcsa) (Dstep (dstb, devb, dcsb)) and dstep env dsta deva dcsa = Dffi dsta' (ExtCall s, conf, ws, lnum, eenv, cs1) locs pat dcsa' imply there exist env' ffi conf' cs2 b with conf = MAP (fun c => n2w (ORD c)) (explode conf'), deva = ExpVal env' (Val (Litv (StrLit conf'))) ((Capp (FFI s) [Loc b lnum] [], eenv) :: cs1) locs pat, devb = ExpVal env' (Val (Litv (StrLit conf'))) ((Capp (FFI s) [Loc b lnum] () [], eenv) :: cs2) locs pat, store_lookup lnum dsta.refs = SOME (W8array ws), s <> «», dget_ffi (Dstep (dstb, devb, dcsb)) = SOME ffi, and decl_step env (dstb, devb, dcsb) equal to the oracle case: Oracle_return ffi' ws' branches on unequal lengths to Dabort (Rffi_error (Final_event (ExtCall s) conf ws FFI_failed)) else Dstep updating dstb.refs at lnum with W8array ws' and dstb.ffi ffi_state/io_events with IO_event (ExtCall s) conf (ZIP (ws,ws')), returning ExpVal eenv (Val (Conv NONE [])) cs2 locs pat; Oracle_final outcome returns Dabort (Rffi_error (Final_event (ExtCall s) conf ws outcome)). Lean holDstepResultRelSingleFFIStrong keeps the explicit binder order with state type α, the conjunctive premise, the witness order env' ffi conf' cs2 b, all seven conjuncts, renders MAP (fun c => n2w (ORD c)) (explode conf') as conf'.explode, uses CtxtFrame.capp without/with unit for the itree/smallStep contexts and State/HolFfiState record updates and List.set/List.zip. The proof uses holDstepToDffi, DevalRel/CtxtFrameRel decomposition, smallDeclStep/smallEStep/smallContinue and smallApplication/doApp/callFFIHOL oracle cases; about 2.5x HOL's 43-line proof (disclosed beside the declaration). Inherits reals_as_rational_cuts through holDstep/holEstep/holApplication/doAppStore and the smallStep path (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holApplicationRelFfiTypeError",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "application_rel_FFI_type_error",
+  "hol_line": 122,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture application_rel_FFI_type_error_typed: HOL states application (FFI s) env st vs cs1 = Etype_error iff application (FFI s) env (st, ffi) vs cs2 = Eabort Rtype_error. Lean holApplicationRelFfiTypeError keeps the all-free-variable binder order s, env, st, vs, cs1, ffi, cs2 with state type α, and the same iff with holApplication (FFI s) ... = .etypeError and smallApplication (FFI s) ... (st, ffi) ... = .eabort .typeError. The proof uses the private Flapjack-only equation helpers holApplication_ffi_eq and smallApplication_ffi_eq (documented as specializations of application_def/do_app_def with no separate HOL declaration) plus storeAssign_w8array_some and explicit value-shape, store-lookup, s-empty and callFFIHOL cases; longer than 2x HOL's 10-line proof (about 8x, disclosed beside the declaration). Inherits reals_as_rational_cuts through holApplication/holApplicationThm and doApp/callFFIHOL (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holApplicationRelFfiStep",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "application_rel_FFI_step",
+  "hol_line": 132,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture application_rel_FFI_step_typed: HOL states application (FFI s) env st vs cs1 = Estep (env, st, Val v, cs1) iff application (FFI s) env (st, ffi) vs cs2 = Estep (env, (st, ffi), Val v, cs2). Lean holApplicationRelFfiStep keeps the all-free-variable binder order s, env, st, vs, cs1, v, ffi, cs2 with state type α and the same iff with holApplication and smallApplication Estep values. The proof uses holApplication_ffi_eq, smallApplication_ffi_eq, storeAssign_w8array_some, List.set_getElem_self for the identity-call store update, explicit value-shape/store-lookup/s-empty/callFFIHOL cases and the oracle ioEvents append to exclude a returning non-empty FFI call from matching the unchanged state; longer than 2x HOL's 11-line proof (disclosed beside the declaration). Inherits reals_as_rational_cuts through holApplication/holApplicationThm and doApp/callFFIHOL (SOUNDNESS item 8)."
 }
 ]

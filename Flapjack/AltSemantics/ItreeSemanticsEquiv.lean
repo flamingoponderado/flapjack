@@ -1105,4 +1105,199 @@ theorem holDstepResultRelSingleFFIStrong {α : Type} :
                                 doAppNumericCore, doAppBasic, hlookSt,
                                 callFFIHOL, hnameNe, hor, hlen]
 
+/-- Flapjack-only equation helper for the itree FFI application dispatch;
+    HOL has no separate declaration (it is `application_def` specialized to
+    an FFI operation). -/
+private theorem holApplication_ffi_eq (s : MlString)
+    (env : SemEnv Value) (st : Store Value) (vs : List Value)
+    (cs : List Ctxt) :
+    holApplication (.ffi s) env st vs cs =
+      match vs with
+      | [.litv (.strLit conf), .loc _ lnum] =>
+          match storeLookup lnum st with
+          | some (.w8array ws) =>
+              if s = MlString.implode [] then
+                .estep (env, st, .val (.conv none []), cs)
+              else .effi (.extCall s) conf.explode ws lnum env st cs
+          | _ => .etypeError
+      | _ => .etypeError := by
+  rw [holApplicationThm]
+  have hnotfun : getOpClass (.ffi s) ≠ .funApp := by simp [getOpClass]
+  have hyes : ∃ n, Op.ffi s = .ffi n := ⟨s, rfl⟩
+  rw [if_neg hnotfun, if_pos hyes]
+  rfl
+
+/-- Flapjack-only equation helper for the smallStep FFI application dispatch;
+    HOL has no separate declaration (it is `application_def`/`do_app_def`
+    specialized to an FFI operation). -/
+private theorem smallApplication_ffi_eq {α : Type} (s : MlString)
+    (env : SemEnv Value) (st : Store Value × HolFfiState α)
+    (vs : List Value) (cs : List SmallCtxt) :
+    smallApplication (.ffi s) env st vs cs =
+      match vs with
+      | [.litv (.strLit conf), .loc _ lnum] =>
+          match storeLookup lnum st.1 with
+          | some (.w8array ws) =>
+              match callFFIHOL st.2 (.extCall s) conf.explode ws with
+              | .ret ffi' bytes =>
+                  match storeAssign lnum (.w8array bytes) st.1 with
+                  | some store =>
+                      .estep (env, (store, ffi'), .val (.conv none []), cs)
+                  | none => .eabort .typeError
+              | .final event => .eabort (.ffiError event)
+          | _ => .eabort .typeError
+      | _ => .eabort .typeError := by
+  unfold smallApplication doApp doAppNumericCore doAppBasic
+  simp [getOpClass, smallReturn, Option.getD, Option.bind, Bind.bind]
+  repeat' first
+    | split
+    | simp_all
+
+/-- HOL `application_rel_FFI_type_error`
+    (`itree_semanticsEquivScript.sml:122-131`).
+    Longer than 2x HOL's 10-line proof (about 8x) because the two FFI
+    application equation helpers and the shape/store/callFFIHOL cases are
+    explicit. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "application_rel_FFI_type_error" 122]
+theorem holApplicationRelFfiTypeError {α : Type} (s : MlString)
+    (env : SemEnv Value) (st : Store Value) (vs : List Value)
+    (cs1 : List Ctxt) (ffi : HolFfiState α) (cs2 : List SmallCtxt) :
+    holApplication (.ffi s) env st vs cs1 = .etypeError ↔
+      smallApplication (.ffi s) env (st, ffi) vs cs2 = .eabort .typeError := by
+  rw [holApplication_ffi_eq, smallApplication_ffi_eq]
+  cases vs with
+  | nil => simp
+  | cons v rest =>
+      cases rest with
+      | nil => simp
+      | cons v2 rest2 =>
+          cases rest2 with
+          | cons _ _ => simp
+          | nil =>
+              cases v with
+              | litv l =>
+                  cases l with
+                  | strLit conf =>
+                      cases v2 with
+                      | loc b lnum =>
+                          cases hstore : storeLookup lnum st with
+                          | none => simp [hstore]
+                          | some sv =>
+                              cases sv with
+                              | w8array ws =>
+                                  cases hcall : callFFIHOL ffi (.extCall s)
+                                      conf.explode ws with
+                                  | ret ffi' bytes =>
+                                      rcases storeAssign_w8array_some lnum st ws
+                                        bytes hstore with ⟨store, hassign⟩
+                                      rcases storeAssign_w8array_some lnum st ws
+                                        ws hstore with ⟨storeW, hassignW⟩
+                                      by_cases hs : s = MlString.implode []
+                                      · subst hs
+                                        simp [callFFIHOL, hstore, hassignW]
+                                      · simp [hstore, hcall, hassign, hs]
+                                  | final event =>
+                                      rcases storeAssign_w8array_some lnum st ws
+                                        ws hstore with ⟨storeW, hassignW⟩
+                                      by_cases hs : s = MlString.implode []
+                                      · subst hs
+                                        simp [callFFIHOL, hstore, hassignW]
+                                      · simp [hstore, hcall, hs]
+                              | _ => simp [hstore]
+                      | _ => simp
+                  | _ => simp
+              | _ => simp
+
+/-- HOL `application_rel_FFI_step`
+    (`itree_semanticsEquivScript.sml:132-142`).
+    Longer than 2x HOL's 11-line proof because the FFI application equations
+    and store/oracle branches are explicit. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "application_rel_FFI_step" 132]
+theorem holApplicationRelFfiStep {α : Type} (s : MlString)
+    (env : SemEnv Value) (st : Store Value) (vs : List Value)
+    (cs1 : List Ctxt) (v : Value) (ffi : HolFfiState α)
+    (cs2 : List SmallCtxt) :
+    holApplication (.ffi s) env st vs cs1 =
+      .estep (env, st, .val v, cs1) ↔
+    smallApplication (.ffi s) env (st, ffi) vs cs2 =
+      .estep (env, (st, ffi), .val v, cs2) := by
+  rw [holApplication_ffi_eq, smallApplication_ffi_eq]
+  cases vs with
+  | nil => simp
+  | cons v1 rest =>
+      cases rest with
+      | nil => simp
+      | cons v2 rest2 =>
+          cases rest2 with
+          | cons _ _ => simp
+          | nil =>
+              cases v1 with
+              | litv l =>
+                  cases l with
+                  | strLit conf =>
+                      cases v2 with
+                      | loc b lnum =>
+                          cases hstore : storeLookup lnum st with
+                          | none => simp [hstore]
+                          | some sv =>
+                              cases sv with
+                              | w8array ws =>
+                                  by_cases hs : s = MlString.implode []
+                                  · subst hs
+                                    have hstore' : st[lnum]? = some (.w8array ws) := by
+                                      simpa [storeLookup] using hstore
+                                    obtain ⟨hln, hget⟩ :=
+                                      List.getElem?_eq_some_iff.mp hstore'
+                                    have hset : st.set lnum (.w8array ws) = st := by
+                                      rw [← hget]
+                                      exact List.set_getElem_self hln
+                                    have hassign :
+                                        storeAssign lnum (.w8array ws) st = some st := by
+                                      simp [storeAssign, hstore', storeValueSameType,
+                                        hset]
+                                    simp [callFFIHOL, hstore, hassign]
+                                  · cases hcall : callFFIHOL ffi (.extCall s)
+                                        conf.explode ws with
+                                    | ret ffi' bytes =>
+                                        rcases storeAssign_w8array_some lnum st ws
+                                          bytes hstore with ⟨store, hassign⟩
+                                        have hnameNe :
+                                            (.extCall s : HolFfiName) ≠
+                                              .extCall (MlString.implode []) := by
+                                          intro hc
+                                          exact hs (HolFfiName.extCall.inj hc)
+                                        have hffiNe : ffi' ≠ ffi := by
+                                          intro heqffi
+                                          unfold callFFIHOL at hcall
+                                          rw [if_neg hnameNe] at hcall
+                                          cases hor : ffi.oracle (.extCall s)
+                                              ffi.ffiState conf.explode ws with
+                                          | final outcome =>
+                                              simp [hor] at hcall
+                                          | ret ffiSt ws' =>
+                                              simp only [hor] at hcall
+                                              by_cases hlen :
+                                                  ws'.length = ws.length
+                                              · rw [if_pos hlen] at hcall
+                                                injection hcall with hstate _
+                                                have hio := congrArg
+                                                  HolFfiState.ioEvents
+                                                  (hstate.trans heqffi)
+                                                dsimp only at hio
+                                                have hlenio := congrArg List.length hio
+                                                simp only [List.length_append,
+                                                  List.length_singleton] at hlenio
+                                                omega
+                                              · rw [if_neg hlen] at hcall
+                                                cases hcall
+                                        simp [hstore, hcall, hassign, hffiNe, hs]
+                                    | final event =>
+                                        simp [hstore, hcall, hs]
+                              | _ => simp [hstore]
+                      | _ => simp
+                  | _ => simp
+              | _ => simp
+
 end Flapjack.AltSemantics
