@@ -611,7 +611,9 @@ private theorem holEval_ret_ne_finalFFI {width : Nat} [NeZero width]
   cases hopt : holOptionSome (fun k : Nat =>
       ∀ (mc' : MachineConfig width state projection) (ms' : state),
         holEvalTo' k mc ms ≠ (.div, mc', ms')) with
-  | none => simp only [hopt] at h; cases h
+  | none =>
+      simp only [hopt] at h
+      cases h
   | some k =>
       simp only [hopt] at h
       rcases hres : holEvalTo' k mc ms with ⟨tree, mc', ms'⟩
@@ -640,10 +642,14 @@ theorem holFfiInvariant_itreeOf {σ : Type} (st : State σ) (env : SemEnv Value)
     cases hs : holStepUntilHalt env e with
     | ret =>
         exact Or.inl ⟨.termination, rfl,
-          by intro ev input h; cases h⟩
+          by
+            intro ev input h
+            cases h⟩
     | err =>
         exact Or.inl ⟨.error, rfl,
-          by intro ev input h; cases h⟩
+          by
+            intro ev input h
+            cases h⟩
     | div =>
         exact Or.inr (Or.inl rfl)
     | act dst ev locs p dcs =>

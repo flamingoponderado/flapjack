@@ -762,13 +762,17 @@ theorem holEvaluate'_min {width : Nat} [NeZero width]
         exact ⟨mc', ms', ffi', by rw [hrem]⟩
     | error =>
       rcases ih mc ffi ms (MachineResult.error, mc1, ms1, ffi1)
-          ⟨h0, by intro hh; cases hh⟩ with
+          ⟨h0, by
+            intro hh
+            cases hh⟩ with
         ⟨k', hk'le, hk'res, hk'min⟩
       refine ⟨k', le_trans hk'le (Nat.le_succ k), ?_, hk'min⟩
       exact hk'res.trans h.1
     | halt o =>
       rcases ih mc ffi ms (MachineResult.halt o, mc1, ms1, ffi1)
-          ⟨h0, by intro hh; cases hh⟩ with
+          ⟨h0, by
+            intro hh
+            cases hh⟩ with
         ⟨k', hk'le, hk'res, hk'min⟩
       refine ⟨k', le_trans hk'le (Nat.le_succ k), ?_, hk'min⟩
       exact hk'res.trans h.1
@@ -1963,7 +1967,9 @@ private theorem holEvalTo'_one_error_iff {width : Nat} [NeZero width]
         (evalOneResult .error, mc', ms', ffi) := by
       simpa only [evalOneResult] using hR
     exact holEvaluate'_one_ret_evalTo' mc ffi ms .error mc' ms'
-      (by intro p o h; cases h) hR'
+      (by
+        intro p o h
+        cases h) hR'
 
 private theorem holEvalTo'_one_div_iff {width : Nat} [NeZero width]
     {state projection : Type} {σ : Type}
@@ -2012,14 +2018,18 @@ private theorem holEvalTo'_evaluate'_all {width : Nat} [NeZero width]
     · intro r mc' ms' outcome hrel
       simp only [holEvalTo', holEvaluate']
       constructor
-      · intro h; cases h
-      · intro h; cases h
+      · intro h
+        cases h
+      · intro h
+        cases h
     constructor
     · intro mc' ms'
       simp only [holEvalTo', holEvaluate']
       constructor
-      · intro h; cases h
-      · intro h; cases h
+      · intro h
+        cases h
+      · intro h
+        cases h
     · intro mc' ms'
       simp only [holEvalTo', holEvaluate', Prod.mk.injEq, and_true]
   | succ k ih =>
@@ -2297,7 +2307,8 @@ theorem holEval_evaluate_haltRel {width : Nat} [NeZero width]
   by_cases hnone : holOptionSome P = none
   · rw [hnone]
     constructor
-    · intro h; cases h
+    · intro h
+      cases h
     · intro ⟨k, ms', hEval⟩
       rw [holEvaluate_evaluate'] at hEval
       rcases hq : holEvaluate' mc ffi k ms with ⟨res, mcK, msK, ffiK⟩
@@ -2358,7 +2369,10 @@ theorem holEval_evaluate_haltRel {width : Nat} [NeZero width]
           simp only at hdiv
           exact hPj mcJ msJ (by rw [hresJ2, hdiv])
         have hEq := holEvalTo'_agree j mc ms (holEvalTo' j mc ms)
-          (holEvalTo' k mc ms) k ⟨rfl, rfl, hndivJ, by rw [hRetK]; intro h; cases h⟩
+          (holEvalTo' k mc ms) k ⟨rfl, rfl, hndivJ, by
+            rw [hRetK]
+            intro h
+            cases h⟩
         rw [hEq, hRetK]
 
 set_option maxHeartbeats 1600000 in
@@ -2380,7 +2394,8 @@ theorem holEval_evaluate_error {width : Nat} [NeZero width]
   by_cases hnone : holOptionSome P = none
   · rw [hnone]
     constructor
-    · intro h; cases h
+    · intro h
+      cases h
     · intro ⟨k, ms', hEval⟩
       rw [holEvaluate_evaluate'] at hEval
       rcases hq : holEvaluate' mc ffi k ms with ⟨res, mcK, msK, ffiK⟩
@@ -2441,7 +2456,10 @@ theorem holEval_evaluate_error {width : Nat} [NeZero width]
           simp only at hdiv
           exact hPj mcJ msJ (by rw [hresJ2, hdiv])
         have hEq := holEvalTo'_agree j mc ms (holEvalTo' j mc ms)
-          (holEvalTo' k mc ms) k ⟨rfl, rfl, hndivJ, by rw [hRetK]; intro h; cases h⟩
+          (holEvalTo' k mc ms) k ⟨rfl, rfl, hndivJ, by
+            rw [hRetK]
+            intro h
+            cases h⟩
         rw [hEq, hRetK]
 
 set_option maxHeartbeats 1600000 in
@@ -2471,7 +2489,8 @@ theorem holEval_evaluate_timeout {width : Nat} [NeZero width]
       have hEvalQuad := (holEvalTo'_evaluate'_timeout k mc ms mc' ms' ffi).mp hdiv
       refine ⟨ms', ?_⟩
       rw [holEvaluate_evaluate', hEvalQuad]
-    · intro _; rfl
+    · intro _
+      rfl
   · cases hsome : holOptionSome P with
     | none => exact absurd hsome hnone
     | some j =>
@@ -2534,7 +2553,8 @@ theorem holEvaluate'_one_ffiChanged_evalTo' {width : Nat} [NeZero width]
     refine ⟨hprog, hhalt, hcc, n, hfind, Or.inl ?_, ?_, ?_, hmc, rfl, rfl⟩
     · refine ⟨rfl, nb, ad, r, off, reg, pc', hlook, had, hguard,
         hshared, hvalid, hws1, hws2⟩
-    · intro h; cases h
+    · intro h
+      cases h
     · exact hname.symm
   · rcases hdisj with ⟨hname, nb, ad, r, off, reg, pc', hlook, had,
       hguard, hshared, hvalid, hws1, hws2⟩
@@ -2545,7 +2565,8 @@ theorem holEvaluate'_one_ffiChanged_evalTo' {width : Nat} [NeZero width]
     refine ⟨hprog, hhalt, hcc, n, hfind, Or.inr (Or.inl ?_), ?_, ?_, hmc, rfl, rfl⟩
     · refine ⟨rfl, nb, ad, r, off, reg, pc', hlook, had, hguard,
         hshared, hvalid, hws1, hws2⟩
-    · intro h; cases h
+    · intro h
+      cases h
     · exact hname.symm
   · rcases hdisj with ⟨⟨t, hname, htne⟩, hlook, hread⟩
     refine ⟨.extCall t, ws1, ws2,
@@ -2554,7 +2575,9 @@ theorem holEvaluate'_one_ffiChanged_evalTo' {width : Nat} [NeZero width]
       (fun newBytes => (mc', mc.ffiInterfer 0 (n, newBytes, ms))) mc' ms).mpr ?_
     refine ⟨hprog, hhalt, hcc, n, hfind, Or.inr (Or.inr ?_), ?_, ?_, hmc, rfl, rfl⟩
     · exact ⟨t, rfl, hlook, hread⟩
-    · intro h; injection h with ht; exact htne ht
+    · intro h
+      injection h with ht
+      exact htne ht
     · exact hname.symm
 
 set_option maxHeartbeats 1600000 in
@@ -2590,7 +2613,8 @@ theorem holEvaluate'_one_ffiFailed_evalTo' {width : Nat} [NeZero width]
     refine ⟨hprog, hhalt, hcc, n, hfind, Or.inl ?_, ?_, ?_, rfl, hms.symm, rfl⟩
     · refine ⟨rfl, nb, ad, r, off, reg, pc', hlook, had, hguard,
         hshared, hvalid, hws1, hws2⟩
-    · intro h; cases h
+    · intro h
+      cases h
     · exact hname.symm
   · rcases hdisj with ⟨hname, nb, ad, r, off, reg, pc', hlook, had,
       hguard, hshared, hvalid, hws1, hws2⟩
@@ -2602,7 +2626,8 @@ theorem holEvaluate'_one_ffiFailed_evalTo' {width : Nat} [NeZero width]
       hms.symm, rfl⟩
     · refine ⟨rfl, nb, ad, r, off, reg, pc', hlook, had, hguard,
         hshared, hvalid, hws1, hws2⟩
-    · intro h; cases h
+    · intro h
+      cases h
     · exact hname.symm
   · rcases hdisj with ⟨⟨t, hname, htne⟩, hlook, hread⟩
     refine ⟨.extCall t, ws1, ws2,
@@ -2612,7 +2637,9 @@ theorem holEvaluate'_one_ffiFailed_evalTo' {width : Nat} [NeZero width]
     refine ⟨hprog, hhalt, hcc, n, hfind, Or.inr (Or.inr ?_), ?_, ?_, rfl,
       hms.symm, rfl⟩
     · exact ⟨t, rfl, hlook, hread⟩
-    · intro h; injection h with ht; exact htne ht
+    · intro h
+      injection h with ht
+      exact htne ht
     · exact hname.symm
 
 set_option maxHeartbeats 1600000 in
@@ -2654,7 +2681,9 @@ theorem holEvalTo'_one_ffiEvaluate {width : Nat} [NeZero width]
           (HolByte.wordToBytes ad false) = .ret newFfi newBytes := by
         simpa only [hs, hconf, hws] using hcall
       have hneName : s ≠ .extCall (MlString.implode []) := by
-        rw [hs]; intro h; cases h
+        rw [hs]
+        intro h
+        cases h
       have hneFfi : newFfi ≠ ffi := by
         intro hEq
         exact (callFFIHOL_ret_ioEvents_ne ffi newFfi s conf ws newBytes
@@ -2696,7 +2725,9 @@ theorem holEvalTo'_one_ffiEvaluate {width : Nat} [NeZero width]
             HolByte.wordToBytes ad false) = .ret newFfi newBytes := by
         simpa only [hs, hconf, hws] using hcall
       have hneName : s ≠ .extCall (MlString.implode []) := by
-        rw [hs]; intro h; cases h
+        rw [hs]
+        intro h
+        cases h
       have hneFfi : newFfi ≠ ffi := by
         intro hEq
         exact (callFFIHOL_ret_ioEvents_ne ffi newFfi s conf ws newBytes
