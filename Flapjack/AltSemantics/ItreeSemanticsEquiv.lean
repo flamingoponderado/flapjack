@@ -1953,4 +1953,977 @@ theorem holDstepResultRelSingleFfiError {σ : Type}
           rw [hdrefs]
           exact hlook
 
+abbrev PairRel :
+    (Store Value × AppResult) → (Store Value × Result Value Value) → Prop :=
+  fun p q => p.1 = q.1 ∧ ResultRel p.2 q.2
+
+def resMap : AppResult → Result Value Value
+  | .rval v => .val v
+  | .rraise v => .err (.raise v)
+
+@[simp] theorem resMap_rval (v : Value) : resMap (.rval v) = .val v := rfl
+
+@[simp] theorem resMap_rraise (v : Value) :
+    resMap (.rraise v) = .err (.raise v) := rfl
+
+private theorem appBoundsFailure_rel {σ : Type} (st : Store Value)
+    (ffi : HolFfiState σ) (isUnsafe : Bool) :
+    Option.map (fun p => (p.1, resMap p.2)) (appBoundsFailure st isUnsafe) =
+      Option.map (fun p => (p.1.1, p.2))
+        (boundsFailure (st, ffi) isUnsafe) := by
+  unfold appBoundsFailure boundsFailure
+  cases isUnsafe with
+  | false => simp [resMap]
+  | true => simp
+
+private theorem appReadIndexed_rel {σ α : Type} (st : Store Value)
+    (ffi : HolFfiState σ) (isUnsafe : Bool) (items : List α)
+    (index : Int) (toValue : α → Value) :
+    Option.map (fun p => (p.1, resMap p.2))
+      (appReadIndexed st isUnsafe items index toValue) =
+      Option.map (fun p => (p.1.1, p.2))
+        (readIndexed (st, ffi) isUnsafe items index toValue) := by
+  unfold appReadIndexed readIndexed
+  split_ifs with hi
+  · exact appBoundsFailure_rel st ffi isUnsafe
+  · cases hget : items[index.toNat]? with
+    | none => exact appBoundsFailure_rel st ffi isUnsafe
+    | some value => simp [resMap]
+
+private theorem appUpdateIndexed_rel {σ α : Type} (st : Store Value)
+    (ffi : HolFfiState σ) (isUnsafe : Bool) (address : Nat)
+    (items : List α) (index : Int) (value : α)
+    (asStore : List α → StoreValue Value) :
+    Option.map (fun p => (p.1, resMap p.2))
+      (appUpdateIndexed st isUnsafe address items index value asStore) =
+      Option.map (fun p => (p.1.1, p.2))
+        (updateIndexed (st, ffi) isUnsafe address items index value asStore) := by
+  unfold appUpdateIndexed updateIndexed
+  split_ifs with hb
+  · exact appBoundsFailure_rel st ffi isUnsafe
+  · cases hs : storeAssign address (asStore (items.set index.toNat value)) st with
+    | none => simp
+    | some store => simp [resMap]
+
+@[simp] private theorem resultRel_rval_iff (v : Value)
+    (r : Result Value Value) :
+    ResultRel (.rval v) r ↔ .val v = r := by
+  cases r with
+  | val w =>
+      constructor
+      · intro h
+        cases h
+        rfl
+      · intro h
+        cases h
+        exact ResultRel.rval v
+  | err e =>
+      cases e with
+      | raise w =>
+          constructor
+          · intro h
+            cases h
+          · intro h
+            cases h
+      | abort a =>
+          constructor
+          · intro h
+            cases h
+          · intro h
+            cases h
+
+@[simp] private theorem resultRel_rraise_iff (v : Value)
+    (r : Result Value Value) :
+    ResultRel (.rraise v) r ↔ .err (.raise v) = r := by
+  cases r with
+  | val w =>
+      constructor
+      · intro h
+        cases h
+      · intro h
+        cases h
+  | err e =>
+      cases e with
+      | raise w =>
+          constructor
+          · intro h
+            cases h
+            rfl
+          · intro h
+            cases h
+            exact ResultRel.rraise v
+      | abort a =>
+          constructor
+          · intro h
+            cases h
+          · intro h
+            cases h
+
+set_option linter.unusedSimpArgs false in
+private theorem optionRel_pairRel_iff_eq
+    (a : Option (Store Value × AppResult))
+    (b : Option (Store Value × Result Value Value)) :
+    optionRel PairRel a b ↔
+      Option.map (fun p => (p.1, resMap p.2)) a = b := by
+  cases a with
+  | none =>
+      cases b with
+      | none => simp [optionRel]
+      | some q =>
+          rcases q with ⟨store, res⟩
+          cases res with
+          | val v => simp [optionRel]
+          | err e =>
+              cases e with
+              | raise v => simp [optionRel]
+              | abort a => simp [optionRel]
+  | some p =>
+      rcases p with ⟨store, r⟩
+      cases r with
+      | rval v =>
+          cases b with
+          | none => simp [optionRel]
+          | some q =>
+              rcases q with ⟨store', res⟩
+              cases res with
+              | val w =>
+                  simp [optionRel, PairRel, resMap, Prod.mk.injEq,
+                    resultRel_rval_iff, eq_comm]
+              | err e =>
+                  cases e with
+                  | raise w =>
+                      simp [optionRel, PairRel, resMap, Prod.mk.injEq,
+                        resultRel_rval_iff]
+                  | abort a =>
+                      simp [optionRel, PairRel, resMap, Prod.mk.injEq,
+                        resultRel_rval_iff]
+      | rraise v =>
+          cases b with
+          | none => simp [optionRel]
+          | some q =>
+              rcases q with ⟨store', res⟩
+              cases res with
+              | val w =>
+                  simp [optionRel, PairRel, resMap, Prod.mk.injEq,
+                    resultRel_rraise_iff, eq_comm]
+              | err e =>
+                  cases e with
+                  | raise w =>
+                      simp [optionRel, PairRel, resMap, Prod.mk.injEq,
+                        resultRel_rraise_iff]
+                  | abort a =>
+                      simp [optionRel, PairRel, resMap, Prod.mk.injEq,
+                        resultRel_rraise_iff]
+
+private theorem thunkOpStore_rel_thunkOp {σ : Type}
+    (st : Store Value) (ffi : HolFfiState σ) (th : ThunkOp) (vs : List Value) :
+    optionRel PairRel (thunkOpStore st th vs)
+      (Option.map (fun p => (p.1.1, p.2)) (thunkOp (st, ffi) th vs)) := by
+  cases th with
+  | allocThunk mode =>
+      cases vs with
+      | nil => simp [thunkOpStore, thunkOp, optionRel]
+      | cons v rest =>
+          cases rest with
+          | nil =>
+              by_cases hb : badThunkUpdate mode v st
+              · simp [thunkOpStore, thunkOp, optionRel, hb]
+              · simp [thunkOpStore, thunkOp, optionRel, hb, PairRel]
+          | cons v2 rest2 => simp [thunkOpStore, thunkOp, optionRel]
+  | updateThunk mode =>
+      cases vs with
+      | nil => simp [thunkOpStore, thunkOp, optionRel]
+      | cons v rest =>
+          cases rest with
+          | nil => simp [thunkOpStore, thunkOp, optionRel]
+          | cons v2 rest2 =>
+              cases rest2 with
+              | cons _ _ => simp [thunkOpStore, thunkOp, optionRel]
+              | nil =>
+                  cases v with
+                  | loc b index =>
+                      cases b
+                      · by_cases hb : badThunkUpdate mode v2 st
+                        · simp [thunkOpStore, thunkOp, optionRel, hb]
+                        · cases hs : storeAssign index (.thunk mode v2) st with
+                          | none =>
+                              simp [thunkOpStore, thunkOp, optionRel, hb, hs]
+                          | some s' =>
+                              simp [thunkOpStore, thunkOp, optionRel, hb, hs,
+                                PairRel]
+                      · simp [thunkOpStore, thunkOp, optionRel]
+                  | litv l => simp [thunkOpStore, thunkOp, optionRel]
+                  | conv st' vals => simp [thunkOpStore, thunkOp, optionRel]
+                  | closure env n e => simp [thunkOpStore, thunkOp, optionRel]
+                  | recclosure env funs n =>
+                      simp [thunkOpStore, thunkOp, optionRel]
+                  | vectorv vals => simp [thunkOpStore, thunkOp, optionRel]
+                  | env st' id => simp [thunkOpStore, thunkOp, optionRel]
+  | forceThunk => simp [thunkOpStore, thunkOp, optionRel]
+
+local macro "doAppRelEq" : tactic =>
+  `(tactic| (
+    try simp only [Option.getD_some]
+    repeat' first
+      | simp_all [resMap, appReadIndexed, readIndexed, appUpdateIndexed,
+          updateIndexed, appBoundsFailure, boundsFailure,
+          appBoundsFailure_rel, appReadIndexed_rel, appUpdateIndexed_rel,
+          Option.bind_eq_some_iff, Option.bind, wordsToChars, charsToWords,
+          Option.some.injEq, Prod.mk.injEq]
+      | split_ifs at *
+      | split at *
+      | split_ifs
+      | split
+    all_goals try simp_all [resMap, appBoundsFailure_rel,
+      appReadIndexed_rel, appUpdateIndexed_rel, Option.bind_eq_some_iff,
+      Option.bind, wordsToChars, charsToWords, Option.some.injEq,
+      Prod.mk.injEq]
+    all_goals try subst_vars
+    all_goals try simp_all [resMap, Prod.mk.injEq]
+    all_goals try grind))
+
+set_option linter.unusedSimpArgs false in
+set_option maxHeartbeats 4000000 in
+private theorem doAppStore_rel_basic {σ : Type} (st : Store Value)
+    (ffi : HolFfiState σ) (op : Op) (vs : List Value)
+    (hne : ∀ s : MlString, op ≠ .ffi s) :
+    Option.map (fun p => (p.1, resMap p.2)) (doAppStore st op vs) =
+      Option.map (fun p => (p.1.1, p.2)) (doApp (st, ffi) op vs) := by
+  cases op with
+  | arith action typ =>
+      simp only [doApp]
+      rw [doAppStore.eq_5]
+      doAppRelEq
+  | fromTo ty1 ty2 =>
+      by_cases h : ∃ v : Value, vs = [v]
+      · rcases h with ⟨v, rfl⟩
+        simp only [doApp]
+        rw [doAppStore.eq_6]
+        doAppRelEq
+      · have hne' : ∀ v : Value, vs ≠ [v] := by
+          intro v heq
+          exact h ⟨v, heq⟩
+        have hstore : doAppStore st (.fromTo ty1 ty2) vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hdo : doApp (st, ffi) (.fromTo ty1 ty2) vs = none := by
+          cases vs with
+          | nil => simp [doApp]
+          | cons v rest =>
+              cases rest with
+              | nil => exact absurd rfl (hne' v)
+              | cons w rest2 => simp [doApp]
+        simp [hstore, hdo, optionRel]
+  | shift ws shift amount =>
+      cases ws with
+      | w8 =>
+          by_cases h : ∃ word : BitVec 8,
+              vs = [.litv (.word8 word)]
+          · rcases h with ⟨word, rfl⟩
+            simp only [doApp, doAppNumericCore]
+            rw [doAppStore.eq_2, doAppBasic.eq_3]
+            doAppRelEq
+          · have hne' : ∀ word : BitVec 8,
+                vs ≠ [.litv (.word8 word)] := by
+              intro word heq
+              exact h ⟨word, heq⟩
+            have hstore : doAppStore st (.shift .w8 shift amount) vs = none := by
+              rw [doAppStore.eq_43]
+              all_goals simp [hne']
+            have hbasic : doAppBasic (st, ffi)
+                (.shift .w8 shift amount) vs = some none := by
+              rw [doAppBasic.eq_4]
+              exact hne'
+            simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+      | w64 =>
+          by_cases h : ∃ word : BitVec 64,
+              vs = [.litv (.word64 word)]
+          · rcases h with ⟨word, rfl⟩
+            simp only [doApp, doAppNumericCore]
+            rw [doAppStore.eq_3, doAppBasic.eq_5]
+            doAppRelEq
+          · have hne' : ∀ word : BitVec 64,
+                vs ≠ [.litv (.word64 word)] := by
+              intro word heq
+              exact h ⟨word, heq⟩
+            have hstore : doAppStore st (.shift .w64 shift amount) vs = none := by
+              rw [doAppStore.eq_43]
+              all_goals simp [hne']
+            have hbasic : doAppBasic (st, ffi)
+                (.shift .w64 shift amount) vs = some none := by
+              rw [doAppBasic.eq_6]
+              exact hne'
+            simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | equality =>
+      by_cases h : ∃ v1 v2 : Value, vs = [v1, v2]
+      · rcases h with ⟨v1, v2, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_4, doAppBasic.eq_7]
+        doAppRelEq
+      · have hne' : ∀ v1 v2 : Value, vs ≠ [v1, v2] := by
+          intro v1 v2 heq
+          exact h ⟨v1, v2, heq⟩
+        have hstore : doAppStore st .equality vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .equality vs = some none := by
+          rw [doAppBasic.eq_8]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | test test typ =>
+      by_cases h : ∃ v1 v2 : Value, vs = [v1, v2]
+      · rcases h with ⟨v1, v2, rfl⟩
+        simp only [doApp]
+        rw [doAppStore.eq_7]
+        doAppRelEq
+      · have hne' : ∀ v1 v2 : Value, vs ≠ [v1, v2] := by
+          intro v1 v2 heq
+          exact h ⟨v1, v2, heq⟩
+        have hstore : doAppStore st (.test test typ) vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hdo : doApp (st, ffi) (.test test typ) vs = none := by
+          cases vs with
+          | nil => simp [doApp]
+          | cons v1 rest =>
+              cases rest with
+              | nil => simp [doApp]
+              | cons v2 rest2 =>
+                  cases rest2 with
+                  | nil => exact absurd rfl (hne' v1 v2)
+                  | cons v3 rest3 => simp [doApp]
+        simp [hstore, hdo, optionRel]
+  | opapp =>
+      have hstore : doAppStore st .opapp vs = none := by
+        rw [doAppStore.eq_43]
+        all_goals simp
+      have hbasic : doAppBasic (st, ffi) .opapp vs = none := by
+        rw [doAppBasic.eq_78]
+        all_goals simp
+      simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | opassign =>
+      by_cases h : ∃ (a : Bool) (lnum : Nat) (v : Value),
+          vs = [.loc a lnum, v]
+      · rcases h with ⟨a, lnum, v, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_8, doAppBasic.eq_9]
+        doAppRelEq
+      · have hne' : ∀ (a : Bool) (lnum : Nat) (v : Value),
+            vs ≠ [.loc a lnum, v] := by
+          intro a lnum v heq
+          exact h ⟨a, lnum, v, heq⟩
+        have hstore : doAppStore st .opassign vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .opassign vs = some none := by
+          rw [doAppBasic.eq_10]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | opref =>
+      by_cases h : ∃ v : Value, vs = [v]
+      · rcases h with ⟨v, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_9, doAppBasic.eq_11]
+        doAppRelEq
+      · have hne' : ∀ v : Value, vs ≠ [v] := by
+          intro v heq
+          exact h ⟨v, heq⟩
+        have hstore : doAppStore st .opref vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .opref vs = some none := by
+          rw [doAppBasic.eq_12]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | opderef =>
+      by_cases h : ∃ (a : Bool) (n : Nat), vs = [.loc a n]
+      · rcases h with ⟨a, n, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_10, doAppBasic.eq_13]
+        doAppRelEq
+      · have hne' : ∀ (a : Bool) (n : Nat), vs ≠ [.loc a n] := by
+          intro a n heq
+          exact h ⟨a, n, heq⟩
+        have hstore : doAppStore st .opderef vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .opderef vs = some none := by
+          rw [doAppBasic.eq_14]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | aw8alloc =>
+      by_cases h : ∃ (n : Int) (w : BitVec 8),
+          vs = [.litv (.intLit n), .litv (.word8 w)]
+      · rcases h with ⟨n, w, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_11, doAppBasic.eq_15]
+        doAppRelEq
+      · have hne' : ∀ (n : Int) (w : BitVec 8),
+            vs ≠ [.litv (.intLit n), .litv (.word8 w)] := by
+          intro n w heq
+          exact h ⟨n, w, heq⟩
+        have hstore : doAppStore st .aw8alloc vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .aw8alloc vs = some none := by
+          rw [doAppBasic.eq_16]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | aw8sub =>
+      by_cases h : ∃ (a : Bool) (lnum : Nat) (i : Int),
+          vs = [.loc a lnum, .litv (.intLit i)]
+      · rcases h with ⟨a, lnum, i, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_12, doAppBasic.eq_17]
+        doAppRelEq
+      · have hne' : ∀ (a : Bool) (lnum : Nat) (i : Int),
+            vs ≠ [.loc a lnum, .litv (.intLit i)] := by
+          intro a lnum i heq
+          exact h ⟨a, lnum, i, heq⟩
+        have hstore : doAppStore st .aw8sub vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .aw8sub vs = some none := by
+          rw [doAppBasic.eq_18]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | aw8subUnsafe =>
+      by_cases h : ∃ (a : Bool) (lnum : Nat) (i : Int),
+          vs = [.loc a lnum, .litv (.intLit i)]
+      · rcases h with ⟨a, lnum, i, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_13, doAppBasic.eq_19]
+        doAppRelEq
+      · have hne' : ∀ (a : Bool) (lnum : Nat) (i : Int),
+            vs ≠ [.loc a lnum, .litv (.intLit i)] := by
+          intro a lnum i heq
+          exact h ⟨a, lnum, i, heq⟩
+        have hstore : doAppStore st .aw8subUnsafe vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .aw8subUnsafe vs = some none := by
+          rw [doAppBasic.eq_20]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | aw8length =>
+      by_cases h : ∃ (a : Bool) (n : Nat), vs = [.loc a n]
+      · rcases h with ⟨a, n, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_14, doAppBasic.eq_21]
+        doAppRelEq
+      · have hne' : ∀ (a : Bool) (n : Nat), vs ≠ [.loc a n] := by
+          intro a n heq
+          exact h ⟨a, n, heq⟩
+        have hstore : doAppStore st .aw8length vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .aw8length vs = some none := by
+          rw [doAppBasic.eq_22]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | aw8update =>
+      by_cases h : ∃ (a : Bool) (lnum : Nat) (i : Int) (w : BitVec 8),
+          vs = [.loc a lnum, .litv (.intLit i), .litv (.word8 w)]
+      · rcases h with ⟨a, lnum, i, w, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_15, doAppBasic.eq_23]
+        doAppRelEq
+      · have hne' : ∀ (a : Bool) (lnum : Nat) (i : Int) (w : BitVec 8),
+            vs ≠ [.loc a lnum, .litv (.intLit i), .litv (.word8 w)] := by
+          intro a lnum i w heq
+          exact h ⟨a, lnum, i, w, heq⟩
+        have hstore : doAppStore st .aw8update vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .aw8update vs = some none := by
+          rw [doAppBasic.eq_24]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | aw8updateUnsafe =>
+      by_cases h : ∃ (a : Bool) (lnum : Nat) (i : Int) (w : BitVec 8),
+          vs = [.loc a lnum, .litv (.intLit i), .litv (.word8 w)]
+      · rcases h with ⟨a, lnum, i, w, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_16, doAppBasic.eq_25]
+        doAppRelEq
+      · have hne' : ∀ (a : Bool) (lnum : Nat) (i : Int) (w : BitVec 8),
+            vs ≠ [.loc a lnum, .litv (.intLit i), .litv (.word8 w)] := by
+          intro a lnum i w heq
+          exact h ⟨a, lnum, i, w, heq⟩
+        have hstore : doAppStore st .aw8updateUnsafe vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .aw8updateUnsafe vs = some none := by
+          rw [doAppBasic.eq_26]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | copyStrStr =>
+      by_cases h : ∃ (str : MlString) (off len : Int),
+          vs = [.litv (.strLit str), .litv (.intLit off),
+            .litv (.intLit len)]
+      · rcases h with ⟨str, off, len, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_17, doAppBasic.eq_27]
+        doAppRelEq
+      · have hne' : ∀ (str : MlString) (off len : Int),
+            vs ≠ [.litv (.strLit str), .litv (.intLit off),
+              .litv (.intLit len)] := by
+          intro str off len heq
+          exact h ⟨str, off, len, heq⟩
+        have hstore : doAppStore st .copyStrStr vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .copyStrStr vs = some none := by
+          rw [doAppBasic.eq_28]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | copyStrAw8 =>
+      by_cases h : ∃ (str : MlString) (off len : Int) (a : Bool)
+          (dst : Nat) (dstoff : Int),
+          vs = [.litv (.strLit str), .litv (.intLit off),
+            .litv (.intLit len), .loc a dst, .litv (.intLit dstoff)]
+      · rcases h with ⟨str, off, len, a, dst, dstoff, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_18, doAppBasic.eq_29]
+        doAppRelEq
+      · have hne' : ∀ (str : MlString) (off len : Int) (a : Bool)
+            (dst : Nat) (dstoff : Int),
+            vs ≠ [.litv (.strLit str), .litv (.intLit off),
+              .litv (.intLit len), .loc a dst, .litv (.intLit dstoff)] := by
+          intro str off len a dst dstoff heq
+          exact h ⟨str, off, len, a, dst, dstoff, heq⟩
+        have hstore : doAppStore st .copyStrAw8 vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .copyStrAw8 vs = some none := by
+          rw [doAppBasic.eq_30]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | copyAw8Str =>
+      by_cases h : ∃ (a : Bool) (src : Nat) (off len : Int),
+          vs = [.loc a src, .litv (.intLit off), .litv (.intLit len)]
+      · rcases h with ⟨a, src, off, len, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_19, doAppBasic.eq_31]
+        doAppRelEq
+      · have hne' : ∀ (a : Bool) (src : Nat) (off len : Int),
+            vs ≠ [.loc a src, .litv (.intLit off), .litv (.intLit len)] := by
+          intro a src off len heq
+          exact h ⟨a, src, off, len, heq⟩
+        have hstore : doAppStore st .copyAw8Str vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .copyAw8Str vs = some none := by
+          rw [doAppBasic.eq_32]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | copyAw8Aw8 =>
+      by_cases h : ∃ (a : Bool) (src : Nat) (off len : Int) (a' : Bool)
+          (dst : Nat) (dstoff : Int),
+          vs = [.loc a src, .litv (.intLit off), .litv (.intLit len),
+            .loc a' dst, .litv (.intLit dstoff)]
+      · rcases h with ⟨a, src, off, len, a', dst, dstoff, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_20, doAppBasic.eq_33]
+        doAppRelEq
+      · have hne' : ∀ (a : Bool) (src : Nat) (off len : Int) (a' : Bool)
+            (dst : Nat) (dstoff : Int),
+            vs ≠ [.loc a src, .litv (.intLit off), .litv (.intLit len),
+              .loc a' dst, .litv (.intLit dstoff)] := by
+          intro a src off len a' dst dstoff heq
+          exact h ⟨a, src, off, len, a', dst, dstoff, heq⟩
+        have hstore : doAppStore st .copyAw8Aw8 vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .copyAw8Aw8 vs = some none := by
+          rw [doAppBasic.eq_34]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | xorAw8StrUnsafe =>
+      by_cases h : ∃ (a : Bool) (dst : Nat) (strArg : MlString),
+          vs = [.loc a dst, .litv (.strLit strArg)]
+      · rcases h with ⟨a, dst, strArg, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_21, doAppBasic.eq_35]
+        doAppRelEq
+      · have hne' : ∀ (a : Bool) (dst : Nat) (strArg : MlString),
+            vs ≠ [.loc a dst, .litv (.strLit strArg)] := by
+          intro a dst strArg heq
+          exact h ⟨a, dst, strArg, heq⟩
+        have hstore : doAppStore st .xorAw8StrUnsafe vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .xorAw8StrUnsafe vs = some none := by
+          rw [doAppBasic.eq_36]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | implode =>
+      by_cases h : ∃ v : Value, vs = [v]
+      · rcases h with ⟨v, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_22, doAppBasic.eq_37]
+        doAppRelEq
+      · have hne' : ∀ v : Value, vs ≠ [v] := by
+          intro v heq
+          exact h ⟨v, heq⟩
+        have hstore : doAppStore st .implode vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .implode vs = some none := by
+          rw [doAppBasic.eq_38]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | explode =>
+      by_cases h : ∃ str : MlString, vs = [.litv (.strLit str)]
+      · rcases h with ⟨str, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_23, doAppBasic.eq_39]
+        doAppRelEq
+        simp [Function.comp_def]
+      · have hne' : ∀ str : MlString, vs ≠ [.litv (.strLit str)] := by
+          intro str heq
+          exact h ⟨str, heq⟩
+        have hstore : doAppStore st .explode vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .explode vs = some none := by
+          rw [doAppBasic.eq_40]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | strsub =>
+      by_cases h : ∃ (str : MlString) (i : Int),
+          vs = [.litv (.strLit str), .litv (.intLit i)]
+      · rcases h with ⟨str, i, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_24, doAppBasic.eq_41]
+        doAppRelEq
+      · have hne' : ∀ (str : MlString) (i : Int),
+            vs ≠ [.litv (.strLit str), .litv (.intLit i)] := by
+          intro str i heq
+          exact h ⟨str, i, heq⟩
+        have hstore : doAppStore st .strsub vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .strsub vs = some none := by
+          rw [doAppBasic.eq_42]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | strlen =>
+      by_cases h : ∃ str : MlString, vs = [.litv (.strLit str)]
+      · rcases h with ⟨str, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_25, doAppBasic.eq_43]
+        doAppRelEq
+      · have hne' : ∀ str : MlString, vs ≠ [.litv (.strLit str)] := by
+          intro str heq
+          exact h ⟨str, heq⟩
+        have hstore : doAppStore st .strlen vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .strlen vs = some none := by
+          rw [doAppBasic.eq_44]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | strcat =>
+      by_cases h : ∃ v : Value, vs = [v]
+      · rcases h with ⟨v, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_26, doAppBasic.eq_45]
+        doAppRelEq
+      · have hne' : ∀ v : Value, vs ≠ [v] := by
+          intro v heq
+          exact h ⟨v, heq⟩
+        have hstore : doAppStore st .strcat vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .strcat vs = some none := by
+          rw [doAppBasic.eq_46]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | vfromList =>
+      by_cases h : ∃ v : Value, vs = [v]
+      · rcases h with ⟨v, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_27, doAppBasic.eq_47]
+        doAppRelEq
+      · have hne' : ∀ v : Value, vs ≠ [v] := by
+          intro v heq
+          exact h ⟨v, heq⟩
+        have hstore : doAppStore st .vfromList vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .vfromList vs = some none := by
+          rw [doAppBasic.eq_48]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | vsub =>
+      by_cases h : ∃ (items : List Value) (i : Int),
+          vs = [.vectorv items, .litv (.intLit i)]
+      · rcases h with ⟨items, i, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_28, doAppBasic.eq_49]
+        doAppRelEq
+      · have hne' : ∀ (items : List Value) (i : Int),
+            vs ≠ [.vectorv items, .litv (.intLit i)] := by
+          intro items i heq
+          exact h ⟨items, i, heq⟩
+        have hstore : doAppStore st .vsub vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .vsub vs = some none := by
+          rw [doAppBasic.eq_50]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | vsubUnsafe =>
+      by_cases h : ∃ (items : List Value) (i : Int),
+          vs = [.vectorv items, .litv (.intLit i)]
+      · rcases h with ⟨items, i, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_29, doAppBasic.eq_51]
+        doAppRelEq
+      · have hne' : ∀ (items : List Value) (i : Int),
+            vs ≠ [.vectorv items, .litv (.intLit i)] := by
+          intro items i heq
+          exact h ⟨items, i, heq⟩
+        have hstore : doAppStore st .vsubUnsafe vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .vsubUnsafe vs = some none := by
+          rw [doAppBasic.eq_52]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | vlength =>
+      by_cases h : ∃ items : List Value, vs = [.vectorv items]
+      · rcases h with ⟨items, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_30, doAppBasic.eq_53]
+        doAppRelEq
+      · have hne' : ∀ items : List Value, vs ≠ [.vectorv items] := by
+          intro items heq
+          exact h ⟨items, heq⟩
+        have hstore : doAppStore st .vlength vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .vlength vs = some none := by
+          rw [doAppBasic.eq_54]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | aalloc =>
+      by_cases h : ∃ (n : Int) (v : Value),
+          vs = [.litv (.intLit n), v]
+      · rcases h with ⟨n, v, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_31, doAppBasic.eq_55]
+        doAppRelEq
+      · have hne' : ∀ (n : Int) (v : Value),
+            vs ≠ [.litv (.intLit n), v] := by
+          intro n v heq
+          exact h ⟨n, v, heq⟩
+        have hstore : doAppStore st .aalloc vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .aalloc vs = some none := by
+          rw [doAppBasic.eq_56]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | aallocEmpty =>
+      by_cases h : vs = [.conv none []]
+      · subst h
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_32, doAppBasic.eq_57]
+        doAppRelEq
+      · have hne' : vs ≠ [.conv none []] := h
+        have hstore : doAppStore st .aallocEmpty vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .aallocEmpty vs = some none := by
+          rw [doAppBasic.eq_58]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | aallocFixed =>
+      simp only [doApp, doAppNumericCore]
+      rw [doAppStore.eq_33, doAppBasic.eq_59]
+      doAppRelEq
+  | asub =>
+      by_cases h : ∃ (a : Bool) (lnum : Nat) (i : Int),
+          vs = [.loc a lnum, .litv (.intLit i)]
+      · rcases h with ⟨a, lnum, i, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_34, doAppBasic.eq_60]
+        doAppRelEq
+      · have hne' : ∀ (a : Bool) (lnum : Nat) (i : Int),
+            vs ≠ [.loc a lnum, .litv (.intLit i)] := by
+          intro a lnum i heq
+          exact h ⟨a, lnum, i, heq⟩
+        have hstore : doAppStore st .asub vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .asub vs = some none := by
+          rw [doAppBasic.eq_61]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | alength =>
+      by_cases h : ∃ (a : Bool) (n : Nat), vs = [.loc a n]
+      · rcases h with ⟨a, n, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_36, doAppBasic.eq_64]
+        doAppRelEq
+      · have hne' : ∀ (a : Bool) (n : Nat), vs ≠ [.loc a n] := by
+          intro a n heq
+          exact h ⟨a, n, heq⟩
+        have hstore : doAppStore st .alength vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .alength vs = some none := by
+          rw [doAppBasic.eq_65]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | aupdate =>
+      by_cases h : ∃ (a : Bool) (lnum : Nat) (i : Int) (v : Value),
+          vs = [.loc a lnum, .litv (.intLit i), v]
+      · rcases h with ⟨a, lnum, i, v, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_37, doAppBasic.eq_66]
+        doAppRelEq
+      · have hne' : ∀ (a : Bool) (lnum : Nat) (i : Int) (v : Value),
+            vs ≠ [.loc a lnum, .litv (.intLit i), v] := by
+          intro a lnum i v heq
+          exact h ⟨a, lnum, i, v, heq⟩
+        have hstore : doAppStore st .aupdate vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .aupdate vs = some none := by
+          rw [doAppBasic.eq_67]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | asubUnsafe =>
+      by_cases h : ∃ (a : Bool) (lnum : Nat) (i : Int),
+          vs = [.loc a lnum, .litv (.intLit i)]
+      · rcases h with ⟨a, lnum, i, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_35, doAppBasic.eq_62]
+        doAppRelEq
+      · have hne' : ∀ (a : Bool) (lnum : Nat) (i : Int),
+            vs ≠ [.loc a lnum, .litv (.intLit i)] := by
+          intro a lnum i heq
+          exact h ⟨a, lnum, i, heq⟩
+        have hstore : doAppStore st .asubUnsafe vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .asubUnsafe vs = some none := by
+          rw [doAppBasic.eq_63]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | aupdateUnsafe =>
+      by_cases h : ∃ (a : Bool) (lnum : Nat) (i : Int) (v : Value),
+          vs = [.loc a lnum, .litv (.intLit i), v]
+      · rcases h with ⟨a, lnum, i, v, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_38, doAppBasic.eq_68]
+        doAppRelEq
+      · have hne' : ∀ (a : Bool) (lnum : Nat) (i : Int) (v : Value),
+            vs ≠ [.loc a lnum, .litv (.intLit i), v] := by
+          intro a lnum i v heq
+          exact h ⟨a, lnum, i, v, heq⟩
+        have hstore : doAppStore st .aupdateUnsafe vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .aupdateUnsafe vs = some none := by
+          rw [doAppBasic.eq_69]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | configGC =>
+      by_cases h : ∃ (a a1 : Int),
+          vs = [.litv (.intLit a), .litv (.intLit a1)]
+      · rcases h with ⟨a, a1, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_39, doAppBasic.eq_70]
+        doAppRelEq
+      · have hne' : ∀ (a a1 : Int),
+            vs ≠ [.litv (.intLit a), .litv (.intLit a1)] := by
+          intro a a1 heq
+          exact h ⟨a, a1, heq⟩
+        have hstore : doAppStore st .configGC vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .configGC vs = some none := by
+          rw [doAppBasic.eq_71]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | thunkOp th =>
+      simp only [doApp, doAppNumericCore]
+      rw [doAppStore.eq_42, doAppBasic.eq_75]
+      simp only [Option.getD_some]
+      exact (optionRel_pairRel_iff_eq _ _).mp
+        (thunkOpStore_rel_thunkOp st ffi th vs)
+  | listAppend =>
+      by_cases h : ∃ v1 v2 : Value, vs = [v1, v2]
+      · rcases h with ⟨v1, v2, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_1, doAppBasic.eq_1]
+        doAppRelEq
+      · have hne' : ∀ v1 v2 : Value, vs ≠ [v1, v2] := by
+          intro v1 v2 heq
+          exact h ⟨v1, v2, heq⟩
+        have hstore : doAppStore st .listAppend vs = none := by
+          rw [doAppStore.eq_43]
+          all_goals simp [hne']
+        have hbasic : doAppBasic (st, ffi) .listAppend vs = some none := by
+          rw [doAppBasic.eq_2]
+          exact hne'
+        simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | ffi name =>
+      exact absurd rfl (hne name)
+  | eval =>
+      have hstore : doAppStore st .eval vs = none := by
+        rw [doAppStore.eq_43]
+        all_goals simp
+      have hbasic : doAppBasic (st, ffi) .eval vs = none := by
+        rw [doAppBasic.eq_78]
+        all_goals simp
+      simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+  | envId =>
+      by_cases h1 : ∃ (a : SemEnv Value) (gen id : Nat),
+          vs = [.env a (gen, id)]
+      · rcases h1 with ⟨a, gen, id, rfl⟩
+        simp only [doApp, doAppNumericCore]
+        rw [doAppStore.eq_40, doAppBasic.eq_72]
+        doAppRelEq
+      · by_cases h2 : ∃ (gen id : Value),
+            vs = [.conv none [gen, id]]
+        · rcases h2 with ⟨gen, id, rfl⟩
+          simp only [doApp, doAppNumericCore]
+          rw [doAppStore.eq_41, doAppBasic.eq_73]
+          doAppRelEq
+        · have hne1 : ∀ (a : SemEnv Value) (gen id : Nat),
+              vs ≠ [.env a (gen, id)] := by
+            intro a gen id heq
+            exact h1 ⟨a, gen, id, heq⟩
+          have hne2 : ∀ (gen id : Value),
+              vs ≠ [.conv none [gen, id]] := by
+            intro gen id heq
+            exact h2 ⟨gen, id, heq⟩
+          have hstore : doAppStore st .envId vs = none := by
+            rw [doAppStore.eq_43]
+            all_goals simp [hne1, hne2]
+          have hbasic : doAppBasic (st, ffi) .envId vs = some none := by
+            rw [doAppBasic.eq_74]
+            all_goals try exact hne1
+            all_goals try exact hne2
+          simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
+
+/-- HOL `do_app_rel` (`itree_semanticsEquivScript.sml:53-71`).
+    Longer than 2x HOL's 18-line proof because the paired source dispatchers
+    are compared clause by clause with explicit pattern and fallback cases. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "do_app_rel" 53]
+theorem holDoAppRel {σ : Type} (op : Op) (st : Store Value)
+    (vs : List Value) (ffi : HolFfiState σ)
+    (h : ∀ s : MlString, op ≠ .ffi s) :
+    optionRel PairRel (doAppStore st op vs)
+      (Option.map (fun p => (p.1.1, p.2)) (doApp (st, ffi) op vs)) :=
+  (optionRel_pairRel_iff_eq (doAppStore st op vs)
+    (Option.map (fun p => (p.1.1, p.2)) (doApp (st, ffi) op vs))).mpr
+    (doAppStore_rel_basic st ffi op vs h)
+
 end Flapjack.AltSemantics

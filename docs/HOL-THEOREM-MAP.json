@@ -169825,5 +169825,15 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Source comparison with the typed capture dstep_result_rel_single_FFI_error_typed: HOL states forall dsta deva dcsa dstb devb dcsb, dstep_result_rel (Dstep dsta deva dcsa) (Dstep (dstb,devb,dcsb)) and decl_step env (dstb,devb,dcsb) = Dabort (Rffi_error (Final_event (ExtCall s) conf ws outcome)) imply there exist lnum env' cs locs pat with dstep env dsta deva dcsa = Dffi dsta (ExtCall s,conf,ws,lnum,env',cs) locs pat dcsa. Lean holDstepResultRelSingleFfiError keeps the explicit binder order dsta, deva, dcsa, dstb, devb, dcsb followed by free env, s, conf, ws, outcome (s typed as the mlstring inside ExtCall), renders Final_event via HolFinalEvent.mk, and keeps the same conjunctive premise and existential witness order. The decl/env non-abort cases use private Flapjack helpers smallDeclStep_decl_ne_ffiError, smallDeclStep_env_ne_ffiError and smallDeclContinue_ne_ffiError; the expVal case extracts the smallStep FFI error with smallEStep_of_smallDeclStep_expVal_abort and the val/exn empty-context exclusions, applies holStepResultRelSingleFfiError and holEstepToEffi, and closes with holDstepToDffi. Longer than 2x HOL's 40-line proof because those explicit cases and helpers are included (disclosed beside the declaration). Inherits reals_as_rational_cuts through holDstep/holEstep/holApplication/doAppStore and smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDoAppRel",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "do_app_rel",
+  "hol_line": 53,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture do_app_rel_typed: HOL states (forall s, op <> FFI s) implies OPTREL (fun (a,b) (c,d) => a = c and result_rel b d) (do_app st op vs) (OPTION_MAP (fun (a,b) => (FST a,b)) (do_app (st,ffi) op vs)). Lean holDoAppRel keeps the free-variable binder order op, st, vs, ffi with state type σ, one conjunction-free premise hypothesis h : forall s, op <> .ffi s, and renders the relation as optionRel PairRel with PairRel p q := p.1 = q.1 and ResultRel p.2 q.2, where ResultRel is the source result_rel; the left do_app is doAppStore and the right maps FST via p.1.1 and drops the FFI component. The proof uses private Flapjack infrastructure PairRel, resMap, appBoundsFailure_rel, appReadIndexed_rel, appUpdateIndexed_rel and thunkOpStore_rel_thunkOp, plus the generated doAppStore/doAppBasic clause equations for every Op constructor with explicit matching and fallback cases. Longer than 2x HOL's 18-line proof because the paired dispatchers are compared clause by clause (disclosed beside the declaration). Inherits reals_as_rational_cuts through doAppStore/doApp/doAppNumericCore/doAppBasic and doArith/doTest/doConversion (SOUNDNESS item 8)."
 }
 ]
