@@ -7242,5 +7242,536 @@ theorem holTracePrefixDecFinalFFI {α : Type} (dsta : Dstate) (st : State α)
     exact tracePrefixDecFinalFFI_reverse n dsta st deva devb oracle ffiSt
       env dcs io s conf ws outcome dst ffi' hdrel hdevrel hn hget hio hsm
 
+private theorem declStepTracePrefixIoEvents_forward {α : Type} :
+    ∀ (n : Nat) (dsta : Dstate) (st : State α) (deva : Deval)
+      (devb : DeclEval) (dcs : List DeclCtxtFrame)
+      (env : SemEnv Value) (dst : SmallDeclState α)
+      (io : List HolIoEvent),
+      dstateRel dsta st → DevalRel deva devb →
+      stepNCml env n (.dstep (st, devb, dcs)) = .dstep dst →
+      dst.1.ffi.ioEvents = st.ffi.ioEvents ++ io →
+      ∃ m, tracePrefix m (itreeFfi st)
+        (holInterp env (.dstep dsta deva dcs)) = (io, none) := by
+  intro n
+  induction n with
+  | zero =>
+      intro dsta st deva devb dcs env dst io hdrel hdevrel hstep hio
+      have hdst : dst = (st, devb, dcs) := by
+        have h0 : stepNCml env 0 (.dstep (st, devb, dcs)) =
+            .dstep (st, devb, dcs) := rfl
+        rw [h0] at hstep
+        injection hstep with hp
+        exact hp.symm
+      subst hdst
+      have hio' : io = [] := by
+        have hcancel : st.ffi.ioEvents ++ io = st.ffi.ioEvents ++ [] := by
+          rw [List.append_nil]
+          exact hio.symm
+        exact List.append_cancel_left hcancel
+      subst hio'
+      exact ⟨0, by simp [tracePrefix]⟩
+  | succ n ih =>
+      intro dsta st deva devb dcs env dst io hdrel hdevrel hstep hio
+      have hstep' : stepNCml env n (smallDeclStep env (st, devb, dcs)) =
+          .dstep dst := by
+        rwa [show stepNCml env (n + 1) (.dstep (st, devb, dcs)) =
+          stepNCml env n (smallDeclStep env (st, devb, dcs)) from rfl] at hstep
+      cases hfirst : smallDeclStep env (st, devb, dcs) with
+      | dabort err =>
+          rw [hfirst, holStepNSame.2.2.2.2.2.1 env n err] at hstep'
+          cases hstep'
+      | ddone =>
+          rw [hfirst, holStepNSame.2.2.2.2.1 env n] at hstep'
+          cases hstep'
+      | draise v =>
+          rw [hfirst, holStepNSame.2.2.2.2.2.2 env n v] at hstep'
+          cases hstep'
+      | dstep p =>
+          rcases p with ⟨st2, dev2, dcs2⟩
+          rw [hfirst] at hstep'
+          by_cases hsame : st2.ffi = st.ffi
+          · have hpres : ∀ ffi : HolFfiState α,
+                dgetFfi (smallDeclStep env (st, devb, dcs)) = some ffi →
+                  dgetFfi (.dstep (st, devb, dcs)) = some ffi := by
+              intro ffi hget
+              rw [hfirst] at hget
+              have hEq : st2.ffi = ffi := by simpa [dgetFfi] using hget
+              rw [← hEq, hsame]
+              rfl
+            have hnoerr : ∀ a : HolFinalEvent,
+                smallDeclStep env (st, devb, dcs) ≠ .dabort (.ffiError a) := by
+              intro a ha
+              rw [hfirst] at ha
+              cases ha
+            have hrel0 : DstepResultRel (.dstep dsta deva dcs)
+                (.dstep (st, devb, dcs)) := DstepResultRel.dstep hdrel hdevrel
+            have hrelStep0 := holDstepResultRelSingle' dsta deva dcs
+              (st, devb, dcs) env ⟨hpres, hnoerr, hrel0⟩
+            have hrelStep : DstepResultRel (holDstep env dsta deva dcs)
+                (.dstep (st2, dev2, dcs2)) := by
+              simpa [hfirst] using hrelStep0
+            obtain ⟨dsta', dev1, hDstepEq, hdrel', hdevrel'⟩ :=
+              dstepResultRel_dstep_eq hrelStep
+            have hio' : dst.1.ffi.ioEvents = st2.ffi.ioEvents ++ io := by
+              rw [hio, ← hsame]
+            obtain ⟨m, hm⟩ := ih dsta' st2 dev1 dev2 dcs2 env dst io
+              hdrel' hdevrel' hstep' hio'
+            have hit : itreeFfi st2 = itreeFfi st := by
+              simp [itreeFfi, hsame]
+            have hm' : tracePrefix m (itreeFfi st)
+                (holInterp env (.dstep dsta' dev1 dcs2)) = (io, none) := by
+              rw [← hit]
+              exact hm
+            cases m with
+            | zero =>
+                have hio0 : io = [] := by
+                  have hfst := congrArg Prod.fst hm'
+                  simpa [tracePrefix] using hfst.symm
+                subst hio0
+                exact ⟨0, by simp [tracePrefix]⟩
+            | succ k =>
+                have hstepEq : holStepUntilHalt env (.dstep dsta deva dcs) =
+                    holStepUntilHalt env (.dstep dsta' dev1 dcs2) := by
+                  rw [holStepUntilHaltTakeStep dsta deva dcs env
+                    (by simp [holIsHalt]), hDstepEq]
+                have hgoalEq : tracePrefix (k + 1) (itreeFfi st)
+                    (holInterp env (.dstep dsta deva dcs)) =
+                      tracePrefix (k + 1) (itreeFfi st)
+                        (holInterp env (.dstep dsta' dev1 dcs2)) := by
+                  have hLHS := (holTracePrefixInterp st.ffi.oracle
+                    st.ffi.ffiState env (.dstep dsta deva dcs) k).2
+                  have hRHS := (holTracePrefixInterp st.ffi.oracle
+                    st.ffi.ffiState env (.dstep dsta' dev1 dcs2) k).2
+                  simp only [itreeFfi]
+                  rw [hLHS, hRHS, hstepEq]
+                refine ⟨k + 1, ?_⟩
+                rw [hgoalEq]
+                simpa using hm'
+          · have hneffi : st.ffi ≠ st2.ffi := by
+              intro h
+              exact hsame h.symm
+            obtain ⟨envSmall, conf, sName, lnum, envInner, ccsSmall, locs,
+                pat, ws, ffiStNew, wsRet, b, hdevb, hlook, hsne, hor, hlen,
+                hdev2, hst2, hdcsEq⟩ :=
+              holDeclStepFfiChanged env st devb dcs st2 dev2 dcs2
+                ⟨hfirst, hneffi⟩
+            have hdevaShape : ∃ (csHol : List Ctxt),
+                deva = .expVal envSmall (.val (.litv (.strLit conf)))
+                  ((.capp (.ffi sName) [.loc b lnum] [], envInner) :: csHol)
+                  locs pat ∧
+                ctxtRel csHol ccsSmall := by
+              cases hdevrel with
+              | decl d => cases hdevb
+              | env e => cases hdevb
+              | expVal hctxt =>
+                  rename_i csHol scs envD evD locsD patD
+                  injection hdevb with henv hev hscs hlocs hpat
+                  rw [hscs] at hctxt
+                  cases csHol with
+                  | nil =>
+                      unfold ctxtRel at hctxt
+                      cases hctxt
+                  | cons head csTail =>
+                      rcases head with ⟨holFrame, holEnv⟩
+                      unfold ctxtRel at hctxt
+                      cases hctxt with
+                      | cons hhead htail =>
+                          rcases hhead with ⟨hframe, henveq⟩
+                          cases hframe with
+                          | capp op vs es =>
+                              refine ⟨csTail, ?_, htail⟩
+                              rw [henv, hev, hlocs, hpat, henveq]
+            obtain ⟨csHol, hdevaEq, hctxtTail⟩ := hdevaShape
+            have hlookD : storeLookup lnum dsta.refs = some (.w8array ws) := by
+              rw [hdrel.1]
+              exact hlook
+            have hDffi : holDstep env dsta deva dcs =
+                .dffi dsta (.extCall sName, conf.explode, ws, lnum,
+                  envInner, csHol) locs pat dcs2 := by
+              apply (holDstepToDffi env dsta deva dcs dsta sName
+                conf.explode ws lnum envInner csHol locs pat dcs2).mpr
+              refine ⟨envSmall, conf, b, rfl, hdcsEq, hdevaEq, rfl,
+                hlookD, hsne⟩
+            have hHolStep1 : holStepN env 1 (.dstep dsta deva dcs) =
+                .dffi dsta (.extCall sName, conf.explode, ws, lnum,
+                  envInner, csHol) locs pat dcs2 := by
+              simpa [holStepN] using hDffi
+            have hAct : holStepUntilHalt env (.dstep dsta deva dcs) =
+                .act dsta (.extCall sName, conf.explode, ws, lnum,
+                  envInner, csHol) locs pat dcs2 :=
+              (holStepUntilHalt_act_iff env _ dsta _ locs pat dcs2).mpr
+                ⟨1, hHolStep1⟩
+            let evt : HolIoEvent :=
+              HolIoEvent.mk (.extCall sName) conf.explode (ws.zip wsRet)
+            have hst2io : st2.ffi.ioEvents = st.ffi.ioEvents ++ [evt] := by
+              rw [hst2]
+            have hmono : ioEventsMonoHOL st2.ffi dst.1.ffi :=
+              holIoEventsMonoStepNCml env n (st2, dev2, dcs2) dst hstep'
+            have hpref : st.ffi.ioEvents ++ [evt] <+:
+                st.ffi.ioEvents ++ io := by
+              have hp := hmono.1
+              rw [hst2io] at hp
+              rw [hio] at hp
+              exact hp
+            have hprefix : [evt] <+: io :=
+              list_prefix_append_left_cancel _ _ _ hpref
+            let dsta1 : Dstate :=
+              { dsta with refs := dsta.refs.set lnum (.w8array wsRet) }
+            let deva1 : Deval :=
+              .expVal envInner (.val (.conv none [])) csHol locs pat
+            have hdrel1 : dstateRel dsta1 st2 := by
+              unfold dstateRel at hdrel ⊢
+              rcases hdrel with ⟨hr, hts, hes, hev⟩
+              simp [dsta1, hst2, hr, hts, hes, hev]
+            have hdevrel1 : DevalRel deva1 dev2 := by
+              rw [hdev2]
+              exact DevalRel.expVal hctxtTail
+            cases io with
+            | nil => simp at hprefix
+            | cons head tail =>
+                obtain ⟨hhead, _⟩ := List.cons_prefix_cons.mp hprefix
+                subst hhead
+                have hioTail : dst.1.ffi.ioEvents = st2.ffi.ioEvents ++ tail := by
+                  rw [hio, hst2io, List.append_assoc]
+                  simp
+                obtain ⟨m, hm⟩ := ih dsta1 st2 deva1 dev2 dcs2 env dst tail
+                  hdrel1 hdevrel1 hstep' hioTail
+                have hm' : tracePrefix m (st.ffi.oracle, ffiStNew)
+                    (holInterp env (.dstep dsta1 deva1 dcs2)) =
+                      (tail, none) := by
+                  simpa [itreeFfi, hst2, dsta1, deva1] using hm
+                have htrace := (holTracePrefixInterp st.ffi.oracle
+                  st.ffi.ffiState env (.dstep dsta deva dcs) m).2
+                rw [hAct] at htrace
+                dsimp only at htrace
+                rw [hor] at htrace
+                dsimp only at htrace
+                have hne1 : ¬ (ws.length ≠ wsRet.length ∧ m = 0) := by
+                  intro hh
+                  exact hh.1 hlen
+                have hne2 : ¬ (ws.length ≠ wsRet.length) := by
+                  intro hh
+                  exact hh hlen
+                rw [if_neg hne1, if_neg hne2] at htrace
+                rw [hm'] at htrace
+                exact ⟨m + 1, by simpa [itreeFfi, evt] using htrace⟩
+
+/-- HOL `decl_step_trace_prefix_io_events_lemma`
+    (`itree_semanticsEquivScript.sml:1494-1549`).
+    Longer than 2x HOL's 56-line proof because the step-relation cases and
+    FFI-preservation arguments are spelled out explicitly. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "decl_step_trace_prefix_io_events_lemma" 1494]
+theorem holDeclStepTracePrefixIoEventsLemma {α : Type}
+    (dsta : Dstate) (st : State α) (deva : Deval) (devb : DeclEval)
+    (env : SemEnv Value) (dcs : List DeclCtxtFrame)
+    (dst : SmallDeclState α) (io : List HolIoEvent)
+    (h : dstateRel dsta st ∧ DevalRel deva devb ∧
+      Relation.ReflTransGen (smallDeclStepReln env) (st, devb, dcs) dst ∧
+      dst.1.ffi.ioEvents = st.ffi.ioEvents ++ io) :
+    ∃ n, tracePrefix n (itreeFfi st)
+      (holInterp env (.dstep dsta deva dcs)) = (io, none) := by
+  rcases h with ⟨hdrel, hdevrel, hrtc, hio⟩
+  obtain ⟨n, hn⟩ :=
+    (holDeclStepRelnEqStepNCml env (st, devb, dcs) dst).mp hrtc
+  exact declStepTracePrefixIoEvents_forward n dsta st deva devb dcs env dst io
+    hdrel hdevrel hn hio
+
+private theorem tracePrefixDeclStepIoEvents_reverse {α : Type}
+    (env : SemEnv Value) :
+    ∀ (n : Nat) (io : List HolIoEvent) (oracle : HolOracle α)
+      (ffiSt : α) (dsta : Dstate) (st : State α) (deva : Deval)
+      (devb : DeclEval) (dcs : List DeclCtxtFrame),
+      dstateRel dsta st ∧ DevalRel deva devb ∧
+        tracePrefix n (oracle, ffiSt)
+          (holInterp env (.dstep dsta deva dcs)) = (io, none) →
+      ∃ (st' : State α) (devb' : DeclEval) (dcs' : List DeclCtxtFrame),
+        Relation.ReflTransGen (smallDeclStepReln env)
+          ({ st with ffi := HolFfiState.mk oracle ffiSt st.ffi.ioEvents },
+            devb, dcs) (st', devb', dcs') ∧
+        st'.ffi.ioEvents = st.ffi.ioEvents ++ io := by
+  intro n
+  induction n with
+  | zero =>
+      intro io oracle ffiSt dsta st deva devb dcs h
+      rcases h with ⟨hdrel, hdevrel, htrace⟩
+      have hio : io = [] := by
+        have hfst := congrArg Prod.fst htrace
+        simpa [tracePrefix] using hfst.symm
+      subst hio
+      refine ⟨{ st with ffi := HolFfiState.mk oracle ffiSt st.ffi.ioEvents },
+        devb, dcs, Relation.ReflTransGen.refl, ?_⟩
+      simp
+  | succ n ih =>
+      intro io oracle ffiSt dsta st deva devb dcs h
+      rcases h with ⟨hdrel, hdevrel, htrace⟩
+      let st0 : State α :=
+        { st with ffi := HolFfiState.mk oracle ffiSt st.ffi.ioEvents }
+      have htr := htrace
+      rw [(holTracePrefixInterp oracle ffiSt env
+        (.dstep dsta deva dcs) n).2] at htr
+      cases hs : holStepUntilHalt env (.dstep dsta deva dcs) with
+      | ret =>
+          simp [hs] at htr
+      | div =>
+          simp [hs] at htr
+          subst io
+          exact ⟨st0, devb, dcs, Relation.ReflTransGen.refl, by simp [st0]⟩
+      | err =>
+          simp [hs] at htr
+      | act dstA ev locsA patA dcsA =>
+          rcases ev with ⟨s0, conf, ws, lnum, envAct, cs⟩
+          simp only [hs] at htr
+          cases hor : oracle s0 ffiSt conf ws with
+          | final outcome =>
+              by_cases hn0 : n = 0
+              · subst hn0
+                simp [hor] at htr
+                subst io
+                exact ⟨st0, devb, dcs, Relation.ReflTransGen.refl,
+                  by simp [st0]⟩
+              · simp [hor, hn0] at htr
+          | ret ffiStRet wsRet =>
+              let evt : HolIoEvent :=
+                HolIoEvent.mk s0 conf (ws.zip wsRet)
+              by_cases hlen : ws.length = wsRet.length
+              · have hne1 : ¬ (ws.length ≠ wsRet.length ∧ n = 0) := by
+                  intro hh
+                  exact hh.1 hlen
+                have hne2 : ¬ (ws.length ≠ wsRet.length) := by
+                  intro hh
+                  exact hh hlen
+                rw [hor] at htr
+                dsimp only at htr
+                rw [if_neg hne1, if_neg hne2] at htr
+                cases htail : tracePrefix n (oracle, ffiStRet)
+                    (holInterp env (.dstep { dstA with
+                      refs := dstA.refs.set lnum (.w8array wsRet) }
+                      (.expVal envAct (.val (.conv none [])) cs locsA patA)
+                      dcsA)) with
+                | mk ioT resT =>
+                    rw [htail] at htr
+                    dsimp only at htr
+                    have hioEq : io = evt :: ioT := by
+                      have hfst := congrArg Prod.fst htr
+                      simpa [evt] using hfst.symm
+                    have hres : resT = none := by
+                      have hsnd := congrArg Prod.snd htr
+                      simpa using hsnd
+                    obtain ⟨j, dstK, devK, dcsK, hstepK, hDffi, _⟩ :=
+                      holStepUntilHalt_act_step env dsta deva dcs dstA
+                        (s0, conf, ws, lnum, envAct, cs) locsA patA dcsA hs
+                    cases s0 with
+                    | sharedMem mop =>
+                        exact absurd rfl
+                          (holDstepNotSharedMem env dstK devK dcsK dstA
+                            (.sharedMem mop) conf ws lnum envAct cs
+                            locsA patA dcsA mop hDffi)
+                    | extCall sName =>
+                        have hrel0 : DstepResultRel (.dstep dsta deva dcs)
+                            (.dstep (st0, devb, dcs)) :=
+                          DstepResultRel.dstep (dstateRel_setFfi dsta st _ hdrel)
+                            hdevrel
+                        have hnotDffiK : ¬ (isDffi (holStepN env j
+                            (.dstep dsta deva dcs)) = true) := by
+                          rw [hstepK]
+                          simp [isDffi]
+                        obtain ⟨hrelK, hffiK⟩ :=
+                          holDstepResultRelN j dsta deva dcs
+                            (st0, devb, dcs) env ⟨hrel0, hnotDffiK⟩
+                        rw [hstepK] at hrelK
+                        obtain ⟨stL, dev2L, hsmallK, hdrelL, hdevL⟩ :=
+                          dstepResultRel_dstep_cases hrelK
+                        have hrtc1 : Relation.ReflTransGen
+                            (smallDeclStepReln env) (st0, devb, dcs)
+                            (stL, dev2L, dcsK) :=
+                          (holDeclStepRelnEqStepNCml env (st0, devb, dcs)
+                            (stL, dev2L, dcsK)).mpr ⟨j, hsmallK⟩
+                        obtain ⟨envA, ffi, confA, cs2, b, _hconfEq,
+                            hdevKEq, hdev2LEq, _hlook, _hsne, hdgetL,
+                            hsmStep⟩ :=
+                          holDstepResultRelSingleFFIStrong (α := α) dstK devK
+                            dcsK stL dev2L dcsK env dstA sName conf ws lnum
+                            envAct cs locsA patA dcsA
+                            ⟨DstepResultRel.dstep hdrelL hdevL, hDffi⟩
+                        obtain ⟨_envA', _confA', _b', hdstEq, hdcsEq,
+                            _hdevEq', _hconfEq', _hlookEq', _hsneEq'⟩ :=
+                          (holDstepToDffi env dstK devK dcsK dstA sName conf
+                            ws lnum envAct cs locsA patA dcsA).mp hDffi
+                        subst dstA
+                        subst dcsA
+                        have hget : dgetFfi (stepNCml env j
+                            (.dstep (st0, devb, dcs))) = some stL.ffi := by
+                          rw [hsmallK]
+                          rfl
+                        have hget0 := hffiK stL.ffi hget
+                        have hffiStL : stL.ffi = st0.ffi := by
+                          have hsome : some st0.ffi = some stL.ffi := hget0
+                          exact (Option.some.inj hsome).symm
+                        have hffiEq : ffi = st0.ffi := by
+                          have hsome : some stL.ffi = some ffi := hdgetL
+                          have h1 : stL.ffi = ffi := Option.some.inj hsome
+                          exact h1.symm.trans hffiStL
+                        have hsmStep' : smallDeclStep env (stL, dev2L, dcsK) =
+                            .dstep ({ stL with
+                                refs := stL.refs.set lnum (.w8array wsRet),
+                                ffi := { stL.ffi with
+                                  ffiState := ffiStRet
+                                  ioEvents := stL.ffi.ioEvents ++ [evt] } },
+                              .expVal envAct (.val (.conv none [])) cs2
+                                locsA patA, dcsK) := by
+                          rw [hsmStep, hffiEq]
+                          dsimp only [st0]
+                          rw [hor]
+                          dsimp only
+                          have hneLen : ¬ wsRet.length ≠ ws.length := by
+                            intro hh
+                            exact hh hlen.symm
+                          rw [if_neg hneLen]
+                        let st2 : State α :=
+                          { stL with
+                            refs := stL.refs.set lnum (.w8array wsRet),
+                            ffi := { stL.ffi with
+                              ffiState := ffiStRet
+                              ioEvents := stL.ffi.ioEvents ++ [evt] } }
+                        let dev2Next : DeclEval :=
+                          .expVal envAct (.val (.conv none [])) cs2 locsA patA
+                        have hsmStep2 : smallDeclStep env (stL, dev2L, dcsK) =
+                            .dstep (st2, dev2Next, dcsK) := by
+                          simpa [st2, dev2Next] using hsmStep'
+                        rw [hdevKEq, hdev2LEq] at hdevL
+                        have hctxtTail : ctxtRel cs cs2 := by
+                          cases hdevL with
+                          | expVal hctxt =>
+                              unfold ctxtRel at hctxt ⊢
+                              cases hctxt with
+                              | cons _ htail => exact htail
+                        let dsta1 : Dstate :=
+                          { dstK with
+                            refs := dstK.refs.set lnum (.w8array wsRet) }
+                        let deva1 : Deval :=
+                          .expVal envAct (.val (.conv none [])) cs locsA patA
+                        have hdrel1 : dstateRel dsta1 st2 := by
+                          unfold dstateRel at hdrelL ⊢
+                          rcases hdrelL with ⟨hr, hts, hes, hev⟩
+                          simp [dsta1, st2, hr, hts, hes, hev]
+                        have hdevrel1 : DevalRel deva1 dev2Next :=
+                          DevalRel.expVal hctxtTail
+                        have htailNone : tracePrefix n (oracle, ffiStRet)
+                            (holInterp env (.dstep dsta1 deva1 dcsK)) =
+                              (ioT, none) := by
+                          simpa [dsta1, deva1, hres] using htail
+                        obtain ⟨stF, devbF, dcsF, hrtcIH, hioIH⟩ :=
+                          ih ioT oracle ffiStRet dsta1 st2 deva1 dev2Next dcsK
+                            ⟨hdrel1, hdevrel1, htailNone⟩
+                        let ffi2 : HolFfiState α :=
+                          HolFfiState.mk oracle ffiStRet st2.ffi.ioEvents
+                        have hst2Start : { st2 with ffi := ffi2 } = st2 := by
+                          simp [st2, ffi2, hffiStL, st0]
+                        have hrtcIH' : Relation.ReflTransGen
+                            (smallDeclStepReln env) (st2, dev2Next, dcsK)
+                            (stF, devbF, dcsF) := by
+                          rw [← hst2Start]
+                          exact hrtcIH
+                        have hrtc12 : Relation.ReflTransGen
+                            (smallDeclStepReln env) (st0, devb, dcs)
+                            (st2, dev2Next, dcsK) :=
+                          Relation.ReflTransGen.tail hrtc1 hsmStep2
+                        have hrtcAll : Relation.ReflTransGen
+                            (smallDeclStepReln env) (st0, devb, dcs)
+                            (stF, devbF, dcsF) :=
+                          hrtc12.trans hrtcIH'
+                        have hst2io : st2.ffi.ioEvents =
+                            st.ffi.ioEvents ++ [evt] := by
+                          simp [st2, hffiStL, st0]
+                        have hioTarget : stF.ffi.ioEvents =
+                            st.ffi.ioEvents ++ io := by
+                          rw [hioIH, hst2io, hioEq, List.append_assoc]
+                          simp
+                        exact ⟨stF, devbF, dcsF, by simpa [st0] using hrtcAll,
+                          hioTarget⟩
+              · have hne : ws.length ≠ wsRet.length := hlen
+                by_cases hn0 : n = 0
+                · subst hn0
+                  simp [hor, hne] at htr
+                  subst io
+                  exact ⟨st0, devb, dcs, Relation.ReflTransGen.refl,
+                    by simp [st0]⟩
+                · simp [hor, hne, hn0] at htr
+
+/-- HOL `trace_prefix_decl_step_io_events_lemma`
+    (`itree_semanticsEquivScript.sml:1551-1632`).
+    Longer than 2x HOL's 82-line proof because the step-relation,
+    FFI-preservation and trace-event arguments are spelled out explicitly. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "trace_prefix_decl_step_io_events_lemma" 1551]
+theorem holTracePrefixDeclStepIoEventsLemma {α : Type}
+    (env : SemEnv Value) (n : Nat) (io : List HolIoEvent)
+    (oracle : HolOracle α) (ffiSt : α) (dsta : Dstate) (st : State α)
+    (deva : Deval) (devb : DeclEval) (dcs : List DeclCtxtFrame)
+    (h : dstateRel dsta st ∧ DevalRel deva devb ∧
+      tracePrefix n (oracle, ffiSt)
+        (holInterp env (.dstep dsta deva dcs)) = (io, none)) :
+    ∃ (st' : State α) (devb' : DeclEval) (dcs' : List DeclCtxtFrame),
+      Relation.ReflTransGen (smallDeclStepReln env)
+        ({ st with ffi := HolFfiState.mk oracle ffiSt st.ffi.ioEvents },
+          devb, dcs) (st', devb', dcs') ∧
+      st'.ffi.ioEvents = st.ffi.ioEvents ++ io := by
+  exact tracePrefixDeclStepIoEvents_reverse env n io oracle ffiSt dsta st
+    deva devb dcs h
+
+/-- HOL `decl_step_trace_prefix_io_events`
+    (`itree_semanticsEquivScript.sml:1810-1829`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "decl_step_trace_prefix_io_events" 1821]
+theorem holDeclStepTracePrefixIoEvents {α : Type}
+    (env : SemEnv Value) (st : State α) (ds : List Dec)
+    (st' : State α) (dev : DeclEval) (dcs : List DeclCtxtFrame)
+    (h : Relation.ReflTransGen (smallDeclStepReln env)
+      (st, .decl (.dlocal [] ds), []) (st', dev, dcs)) :
+    ∃ (n : Nat) (io : List HolIoEvent),
+      tracePrefix n (itreeFfi st) (holItreeOf st env ds) = (io, none) ∧
+      st'.ffi.ioEvents = st.ffi.ioEvents ++ io := by
+  obtain ⟨n, hn⟩ := (holDeclStepRelnEqStepNCml env
+    (st, .decl (.dlocal [] ds), []) (st', dev, dcs)).mp h
+  have hdrel : dstateRel (holDstateOf st) st :=
+    (holDstateRelDstateOf (holDstateOf st) st).mpr rfl
+  have hdevrel : DevalRel (.decl (.dlocal [] ds)) (.decl (.dlocal [] ds)) :=
+    DevalRel.decl _
+  have hmono : ioEventsMonoHOL st.ffi st'.ffi :=
+    holIoEventsMonoStepNCml env n (st, .decl (.dlocal [] ds), [])
+      (st', dev, dcs) hn
+  obtain ⟨io, hio⟩ := list_eq_append_of_prefix hmono.1
+  obtain ⟨m, hm⟩ := holDeclStepTracePrefixIoEventsLemma (holDstateOf st) st
+    (.decl (.dlocal [] ds)) (.decl (.dlocal [] ds)) env [] (st', dev, dcs) io
+    ⟨hdrel, hdevrel, h, hio⟩
+  exact ⟨m, io, by simpa [holItreeOf] using hm, hio⟩
+
+/-- HOL `trace_prefix_decl_step_io_events`
+    (`itree_semanticsEquivScript.sml:1831-1852`). -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "trace_prefix_decl_step_io_events" 1836]
+theorem holTracePrefixDeclStepIoEvents {α : Type}
+    (n : Nat) (st : State α) (env : SemEnv Value) (ds : List Dec)
+    (io : List HolIoEvent)
+    (h : tracePrefix n (itreeFfi st) (holItreeOf st env ds) = (io, none)) :
+    ∃ (st' : State α) (dev : DeclEval) (dcs : List DeclCtxtFrame),
+      Relation.ReflTransGen (smallDeclStepReln env)
+        (st, .decl (.dlocal [] ds), []) (st', dev, dcs) ∧
+      st'.ffi.ioEvents = st.ffi.ioEvents ++ io := by
+  have hdrel : dstateRel (holDstateOf st) st :=
+    (holDstateRelDstateOf (holDstateOf st) st).mpr rfl
+  have hdevrel : DevalRel (.decl (.dlocal [] ds)) (.decl (.dlocal [] ds)) :=
+    DevalRel.decl _
+  have htrace : tracePrefix n (st.ffi.oracle, st.ffi.ffiState)
+      (holInterp env (.dstep (holDstateOf st) (.decl (.dlocal [] ds)) [])) =
+        (io, none) := by
+    simpa [holItreeOf, itreeFfi] using h
+  obtain ⟨st', dev, dcs, hrtc, hio⟩ :=
+    holTracePrefixDeclStepIoEventsLemma env n io st.ffi.oracle
+      st.ffi.ffiState (holDstateOf st) st (.decl (.dlocal [] ds))
+      (.decl (.dlocal [] ds)) [] ⟨hdrel, hdevrel, htrace⟩
+  exact ⟨st', dev, dcs, by simpa using hrtc, hio⟩
+
 end Flapjack.AltSemantics
 

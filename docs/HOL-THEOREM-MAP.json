@@ -169955,5 +169955,45 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Source comparison with the typed capture trace_prefix_dec_FinalFFI_typed: HOL states dstate_rel dsta st ∧ deval_rel deva devb ⇒ ((∃ n, trace_prefix n (oracle, ffi_st) (interp env (Dstep dsta deva dcs)) = (io, SOME (FinalFFI (s, conf, ws) outcome))) ⇔ ∃ dst ffi'. (decl_step_reln env)^* (st with ffi := st.ffi with <|oracle := oracle; ffi_state := ffi_st|>, devb, dcs) dst ∧ dget_ffi (Dstep dst) = SOME ffi' ∧ ffi'.io_events = st.ffi.io_events ++ io ∧ decl_step env dst = Dabort (Rffi_error (Final_event s conf ws outcome))). Lean holTracePrefixDecFinalFFI keeps the free-variable binder order dsta, st, deva, devb, oracle, ffiSt, env, dcs, io, s, conf, ws, outcome with state type α and the conjunction premise hypothesis, renders the state update with HolFfiState.mk oracle ffiSt st.ffi.ioEvents, decl_step_reln^* as ReflTransGen (smallDeclStepReln env), the final event as HolFinalEvent.mk s conf ws outcome, and the abort as .dabort (.ffiError (HolFinalEvent.mk ...)). Private helpers tracePrefixDec_act_abort_forward, tracePrefixDecFinalFFI_forward and tracePrefixDecFinalFFI_reverse prove the directions by induction on the trace fuel and small-step count, using holTracePrefixInterp, holStepUntilHalt_act_iff/act_step, holDstepResultRelSingleFfiError, holDstepResultRelSingleFFIStrong, holDeclStepFfiChanged, holDstepResultRelN/N', holIoEventsMonoStepNCml and the prefix helpers; the base reverse case derives the oracle final/mismatch outcome and builds the two-step trace. Longer than 2x HOL's 203-line proof because those step, FFI and oracle branches are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holInterp/holStepUntilHalt/holStepN/holDstep/holEstep/holApplication/doAppStore and stepNCml/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDeclStepTracePrefixIoEventsLemma",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "decl_step_trace_prefix_io_events_lemma",
+  "hol_line": 1494,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture decl_step_trace_prefix_io_events_lemma_typed: HOL states dstate_rel dsta st ∧ deval_rel deva devb ∧ (decl_step_reln env)^* (st,devb,dcs) dst ∧ (FST dst).ffi.io_events = st.ffi.io_events ++ io ⇒ ∃ n, trace_prefix n (itree_ffi st) (interp env (Dstep dsta deva dcs)) = (io, NONE). Lean holDeclStepTracePrefixIoEventsLemma keeps the free-variable binder order dsta, st, deva, devb, dcs, env, dst, io with state type α and one conjunction premise h, renders the reflexive-transitive decl_step_reln as ReflTransGen (smallDeclStepReln env), the state component as dst.1.ffi.ioEvents, itree_ffi st as itreeFfi st, and NONE as none. Private helper declStepTracePrefixIoEvents_forward proves it by induction on the small-step count: the unchanged-FFI branch uses holDstepResultRelSingle', dstepResultRel_dstep_eq, holStepUntilHaltTakeStep and holTracePrefixInterp; the changed-FFI branch uses holDeclStepFfiChanged, holDstepToDffi, holStepUntilHalt_act_iff, holIoEventsMonoStepNCml, list_prefix_append_left_cancel and the induction hypothesis. Longer than 2x HOL's 56-line proof because the result cases and FFI-preservation chain are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holInterp/holStepUntilHalt/holStepN/holDstep/holEstep/holApplication/doAppStore and stepNCml/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holTracePrefixDeclStepIoEventsLemma",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "trace_prefix_decl_step_io_events_lemma",
+  "hol_line": 1551,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture trace_prefix_decl_step_io_events_lemma_typed: HOL quantifies env, n, io, oracle, ffi_st, dsta, st, deva, devb, dcs and states dstate_rel dsta st ∧ deval_rel deva devb ∧ trace_prefix n (oracle,ffi_st) (interp env (Dstep dsta deva dcs)) = (io,NONE) ⇒ ∃ st' devb' dcs'. (decl_step_reln env)^* (st with ffi := st.ffi with <|oracle := oracle; ffi_state := ffi_st|>,devb,dcs) (st',devb',dcs') ∧ st'.ffi.io_events = st.ffi.io_events ++ io. Lean holTracePrefixDeclStepIoEventsLemma keeps the explicit binder order env, n, io, oracle, ffiSt, dsta, st, deva, devb, dcs with state type α, one conjunction premise h, renders the state update with HolFfiState.mk oracle ffiSt st.ffi.ioEvents and decl_step_reln^* as ReflTransGen (smallDeclStepReln env). Private helper tracePrefixDeclStepIoEvents_reverse proves it by induction on the trace fuel: div/final and length-mismatch cases return the unstepped state, while the equal-length return branch uses holStepUntilHalt_act_step, holDstepResultRelN, holDstepResultRelSingleFFIStrong, holDeclStepRelnEqStepNCml, holIoEventsMonoStepNCml, tracePrefix_interp and the induction hypothesis. Longer than 2x HOL's 82-line proof because those step-relation, FFI and event branches are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holInterp/holStepUntilHalt/holStepN/holDstep/holEstep/holApplication/doAppStore and stepNCml/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDeclStepTracePrefixIoEvents",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "decl_step_trace_prefix_io_events",
+  "hol_line": 1821,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture decl_step_trace_prefix_io_events_typed: HOL states (decl_step_reln env)^* (st,Decl (Dlocal [] ds),[]) (st',dev,dcs) ⇒ ∃ n io. trace_prefix n (itree_ffi st) (itree_of st env ds) = (io,NONE) ∧ st'.ffi.io_events = st.ffi.io_events ++ io. Lean holDeclStepTracePrefixIoEvents keeps the free-variable binder order env, st, ds, st', dev, dcs with state type α, renders Decl (Dlocal [] ds) as .decl (.dlocal [] ds), decl_step_reln^* as ReflTransGen (smallDeclStepReln env), itree_of as holItreeOf and itree_ffi as itreeFfi. The proof applies holDstateRelDstateOf, DevalRel.decl, holDeclStepRelnEqStepNCml, holIoEventsMonoStepNCml, list_eq_append_of_prefix and holDeclStepTracePrefixIoEventsLemma. Inherits reals_as_rational_cuts through holInterp/holStepUntilHalt/holStepN/holDstep/holEstep/holApplication/doAppStore and stepNCml/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holTracePrefixDeclStepIoEvents",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "trace_prefix_decl_step_io_events",
+  "hol_line": 1836,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture trace_prefix_decl_step_io_events_typed: HOL states trace_prefix n (itree_ffi st) (itree_of st env ds) = (io,NONE) ⇒ ∃ st' dev dcs. (decl_step_reln env)^* (st,Decl (Dlocal [] ds),[]) (st',dev,dcs) ∧ st'.ffi.io_events = st.ffi.io_events ++ io. Lean holTracePrefixDeclStepIoEvents keeps the free-variable binder order n, st, env, ds, io with state type α, renders Decl (Dlocal [] ds) as .decl (.dlocal [] ds), decl_step_reln^* as ReflTransGen (smallDeclStepReln env), itree_of as holItreeOf and itree_ffi as itreeFfi. The proof applies holDstateRelDstateOf, DevalRel.decl and holTracePrefixDeclStepIoEventsLemma. Inherits reals_as_rational_cuts through holInterp/holStepUntilHalt/holStepN/holDstep/holEstep/holApplication/doAppStore and stepNCml/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
 }
 ]
