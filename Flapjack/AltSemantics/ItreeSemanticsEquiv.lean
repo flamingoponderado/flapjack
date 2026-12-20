@@ -4859,5 +4859,394 @@ theorem holInterpDiv {α : Type} (dst : Dstate) (st : State α) (deva : Deval)
     · cases hB
     · cases hB
 
+private theorem holInterp_ret_termination_iff (env : SemEnv Value)
+    (e : DstepResult) :
+    holInterp env e = holDivTreeRet .termination ↔
+      holStepUntilHalt env e = .ret := by
+  rw [holInterpEq env e]
+  cases h : holStepUntilHalt env e with
+  | ret => simp
+  | err =>
+      simp only [reduceCtorEq, iff_false]
+      intro hEq
+      have hR : (ItreeResult.error : ItreeResult) = .termination :=
+        (holDivRet_inj _ _).mp hEq
+      cases hR
+  | div =>
+      simp only [reduceCtorEq, iff_false]
+      intro hEq
+      exact (holDivItree_distinct.1 ItreeResult.termination) hEq.symm
+  | act dst ev locs pat dcs =>
+      simp only [reduceCtorEq, iff_false]
+      intro hEq
+      exact (holDivItree_distinct.2.1 ItreeResult.termination _ _) hEq.symm
+
+private theorem dstepResultRel_dstep_cases {α : Type} {dst : Dstate}
+    {dev : Deval} {dcs : List DeclCtxtFrame} {b : DeclStepResult α}
+    (h : DstepResultRel (.dstep dst dev dcs) b) :
+    ∃ (st : State α) (dev2 : DeclEval),
+      b = .dstep (st, dev2, dcs) ∧ dstateRel dst st ∧ DevalRel dev dev2 := by
+  cases h with
+  | dstep hd hdv => exact ⟨_, _, rfl, hd, hdv⟩
+
+private theorem dstepResultRel_dstep_eq {α : Type} {a : DstepResult}
+    {st : State α} {dev2 : DeclEval} {dcs : List DeclCtxtFrame}
+    (h : DstepResultRel a (.dstep (st, dev2, dcs))) :
+    ∃ (dst : Dstate) (dev1 : Deval),
+      a = .dstep dst dev1 dcs ∧ dstateRel dst st ∧ DevalRel dev1 dev2 := by
+  cases h with
+  | dstep hd hdv => exact ⟨_, _, rfl, hd, hdv⟩
+
+private theorem dstepResultRel_draise_out {α : Type} {v : Value}
+    {b : DeclStepResult α} (h : DstepResultRel (.draise v) b) :
+    b = .draise v := by
+  cases h with
+  | draise _ => rfl
+
+private theorem dstepResultRel_draise_in {α : Type} {a : DstepResult}
+    {v : Value} (h : DstepResultRel a (.draise v : DeclStepResult α)) :
+    a = .draise v := by
+  cases h with
+  | draise _ => rfl
+
+private theorem dstepResultRel_dtypeError_out {α : Type}
+    {b : DeclStepResult α} (h : DstepResultRel .dtypeError b) :
+    b = .dabort .typeError := by
+  cases h with
+  | dtypeError => rfl
+
+private theorem dstepResultRel_dtypeError_in {α : Type} {a : DstepResult}
+    (h : DstepResultRel a (.dabort .typeError : DeclStepResult α)) :
+    a = .dtypeError := by
+  cases h with
+  | dtypeError => rfl
+
+private theorem holInterp_ret_error_iff (env : SemEnv Value)
+    (e : DstepResult) :
+    holInterp env e = holDivTreeRet .error ↔
+      holStepUntilHalt env e = .err := by
+  rw [holInterpEq env e]
+  cases h : holStepUntilHalt env e with
+  | err => simp
+  | ret =>
+      simp only [reduceCtorEq, iff_false]
+      intro hEq
+      have hR : (ItreeResult.termination : ItreeResult) = .error :=
+        (holDivRet_inj _ _).mp hEq
+      cases hR
+  | div =>
+      simp only [reduceCtorEq, iff_false]
+      intro hEq
+      exact (holDivItree_distinct.1 ItreeResult.error) hEq.symm
+  | act dst ev locs pat dcs =>
+      simp only [reduceCtorEq, iff_false]
+      intro hEq
+      exact (holDivItree_distinct.2.1 ItreeResult.error _ _) hEq.symm
+
+/-- HOL `interp_Ret_Termination`
+    (`itree_semanticsEquivScript.sml:626-700`).
+    Longer than 2x HOL's 66-line proof because the halt-index minimality and
+    FFI-preservation chains are spelled out explicitly. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "interp_Ret_Termination" 626]
+theorem holInterpRetTermination {α : Type} (dst : Dstate) (st : State α)
+    (deva : Deval) (devb : DeclEval) (env : SemEnv Value)
+    (dcs : List DeclCtxtFrame)
+    (h : dstateRel dst st ∧ DevalRel deva devb) :
+    (holInterp env (.dstep dst deva dcs) =
+        holDivTreeRet .termination ↔
+      (∃ (v : SemEnv Value) (st' : State α),
+        smallEvalDec env (st, devb, dcs) (st', .val v) ∧
+        st.ffi = st'.ffi) ∨
+      (∃ (v : Value) (st' : State α),
+        smallEvalDec env (st, devb, dcs) (st', .err (.raise v)) ∧
+        st.ffi = st'.ffi)) := by
+  rcases h with ⟨hdrel, hdevrel⟩
+  have hrel0 : DstepResultRel (.dstep dst deva dcs)
+      (.dstep (st, devb, dcs)) := DstepResultRel.dstep hdrel hdevrel
+  constructor
+  · intro hInterp
+    have hret := (holInterp_ret_termination_iff env _).mp hInterp
+    obtain ⟨n, hh⟩ := (holStepUntilHalt_ret_iff env _).mp hret
+    have hhalt : holIsHalt (holStepN env n (.dstep dst deva dcs)) = true := by
+      rcases hh with hd | ⟨v, hr⟩
+      · rw [hd]
+        rfl
+      · rw [hr]
+        rfl
+    obtain ⟨m, _hmn, hstepSame, hmin⟩ :=
+      holIsHaltStepNMin n env (.dstep dst deva dcs) hhalt
+    have hm0 : m ≠ 0 := by
+      intro hm
+      subst hm
+      have hstep0 : holStepN env 0 (.dstep dst deva dcs) =
+          .dstep dst deva dcs := rfl
+      rw [hstep0] at hstepSame
+      rcases hh with hd | ⟨v, hr⟩
+      · rw [hd] at hstepSame
+        cases hstepSame
+      · rw [hr] at hstepSame
+        cases hstepSame
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm0
+    have hnotHaltK : ¬ (holIsHalt (holStepN env k
+        (.dstep dst deva dcs)) = true) := hmin k (Nat.lt_succ_self k)
+    have hkform : ∃ (dstK : Dstate) (devK : Deval)
+        (dcsK : List DeclCtxtFrame),
+        holStepN env k (.dstep dst deva dcs) = .dstep dstK devK dcsK := by
+      cases hk : holStepN env k (.dstep dst deva dcs) with
+      | dstep dstK devK dcsK => exact ⟨dstK, devK, dcsK, rfl⟩
+      | dtypeError => simp [holIsHalt, hk] at hnotHaltK
+      | ddone => simp [holIsHalt, hk] at hnotHaltK
+      | draise v => simp [holIsHalt, hk] at hnotHaltK
+      | dffi stK ev l p c => simp [holIsHalt, hk] at hnotHaltK
+    obtain ⟨dstK, devK, dcsK, hK⟩ := hkform
+    have hnotDffiK : ¬ (isDffi (holStepN env k
+        (.dstep dst deva dcs)) = true) := by
+      rw [hK]
+      simp [isDffi]
+    obtain ⟨hrelK, hffiK⟩ :=
+      holDstepResultRelN k dst deva dcs (st, devb, dcs) env
+        ⟨hrel0, hnotDffiK⟩
+    rw [hK] at hrelK
+    obtain ⟨stK, dev2K, hsmallK, hdrelK, hdevK⟩ :=
+      dstepResultRel_dstep_cases hrelK
+    have hSucc : holStepN env (k + 1) (.dstep dst deva dcs) =
+        holDstep env dstK devK dcsK := by
+      rw [(holStepNAtDef env (.dstep dst deva dcs) k).2, hK]
+    rcases hh with hd | ⟨v, hr⟩
+    · have hDdone : holDstep env dstK devK dcsK = .ddone := by
+        rw [← hSucc, hstepSame, hd]
+      obtain ⟨eEnv, hdevKEnv, hdcsK⟩ :=
+        (holDstepToDdone env dstK devK dcsK).mp hDdone
+      have hdev2K : dev2K = .env eEnv := by
+        rw [hdevKEnv] at hdevK
+        cases hdevK
+        rfl
+      have hsmallKEnv : stepNCml env k (.dstep (st, devb, dcs)) =
+          .dstep (stK, .env eEnv, []) := by
+        rw [hsmallK, hdcsK, hdev2K]
+      have hffiEq : st.ffi = stK.ffi := by
+        have hget : dgetFfi (stepNCml env k (.dstep (st, devb, dcs))) =
+            some stK.ffi := by
+          rw [hsmallKEnv]
+          rfl
+        have hget0 := hffiK stK.ffi hget
+        simpa [dgetFfi] using hget0
+      have hsmallEval : smallEvalDec env (st, devb, dcs) (stK, .val eEnv) := by
+        have h1 := (holSmallEvalDecEqStepNCml env (st, devb, dcs) stK eEnv
+          bindExnV .typeError).1
+        exact h1.mpr ⟨k, hsmallKEnv⟩
+      exact Or.inl ⟨eEnv, stK, hsmallEval, hffiEq⟩
+    · have hDra : holDstep env dstK devK dcsK = .draise v := by
+        rw [← hSucc, hstepSame, hr]
+      have hnot : ¬ (isDffi (holDstep env dstK devK dcsK) = true) := by
+        rw [hDra]
+        simp [isDffi]
+      obtain ⟨hrelStep, _⟩ :=
+        holDstepResultRelSingle dstK devK dcsK (stK, dev2K, dcsK) env
+          ⟨DstepResultRel.dstep hdrelK hdevK, hnot⟩
+      rw [hDra] at hrelStep
+      have hsmRaise : smallDeclStep env (stK, dev2K, dcsK) = .draise v :=
+        dstepResultRel_draise_out hrelStep
+      have hsmallEval : smallEvalDec env (st, devb, dcs)
+          (stK, .err (.raise v)) := by
+        have h2 := (holSmallEvalDecEqStepNCml env (st, devb, dcs) stK
+          emptyDecEnv v .typeError).2.1
+        exact h2.mpr ⟨k, dev2K, dcsK, hsmallK, hsmRaise⟩
+      have hffiEq : st.ffi = stK.ffi := by
+        have hget : dgetFfi (stepNCml env k (.dstep (st, devb, dcs))) =
+            some stK.ffi := by
+          rw [hsmallK]
+          rfl
+        have hget0 := hffiK stK.ffi hget
+        simpa [dgetFfi] using hget0
+      exact Or.inr ⟨v, stK, hsmallEval, hffiEq⟩
+  · rintro (⟨vEnv, st', hsmall, hffi⟩ | ⟨v, st', hsmall, hffi⟩)
+    · obtain ⟨n, hn⟩ :=
+        (holSmallEvalDecEqStepNCml env (st, devb, dcs) st' vEnv
+          bindExnV .typeError).1.mp hsmall
+      have hffiEq : dgetFfi (stepNCml env n (.dstep (st, devb, dcs))) =
+          dgetFfi (.dstep (st, devb, dcs)) := by
+        rw [hn]
+        simp [dgetFfi, hffi]
+      have hrelN := holDstepResultRelN' n dst deva dcs (st, devb, dcs) env
+        ⟨hffiEq, hrel0⟩
+      rw [hn] at hrelN
+      obtain ⟨dstK, dev1K, hstepN, _hdrelK, hdevK⟩ :=
+        dstepResultRel_dstep_eq hrelN
+      have hdev1K : dev1K = .env vEnv := by
+        cases hdevK
+        rfl
+      have hSucc : holStepN env (n + 1) (.dstep dst deva dcs) = .ddone := by
+        rw [(holStepNAtDef env (.dstep dst deva dcs) n).2, hstepN, hdev1K]
+        simp [holDstep, holDcontinue]
+      have hret := (holStepUntilHalt_ret_iff env (.dstep dst deva dcs)).mpr
+        ⟨n + 1, Or.inl hSucc⟩
+      exact (holInterp_ret_termination_iff env (.dstep dst deva dcs)).mpr hret
+    · obtain ⟨n, dev', dcs', hn, hsm⟩ :=
+        (holSmallEvalDecEqStepNCml env (st, devb, dcs) st' emptyDecEnv
+          v .typeError).2.1.mp hsmall
+      have hffiEq : dgetFfi (stepNCml env n (.dstep (st, devb, dcs))) =
+          dgetFfi (.dstep (st, devb, dcs)) := by
+        rw [hn]
+        simp [dgetFfi, hffi]
+      have hrelN := holDstepResultRelN' n dst deva dcs (st, devb, dcs) env
+        ⟨hffiEq, hrel0⟩
+      rw [hn] at hrelN
+      obtain ⟨dstK, dev1K, hstepN, hdrelK, hdevK⟩ :=
+        dstepResultRel_dstep_eq hrelN
+      have hnot : ¬ (isDffi (holDstep env dstK dev1K dcs') = true) := by
+        intro hbad
+        obtain ⟨dstF, s, ev0, l, p, dcsF, hstepDffi⟩ :=
+          (holIsDffiDef _).mp hbad
+        rcases ev0 with ⟨ws1, ws2, lnum, env'', cs⟩
+        obtain ⟨_ffi0, _hffi0, hdisj⟩ :=
+          holDstepResultRelSingleFFI (α := α) (β := Unit)
+            dstK dev1K dcs' (st', dev', dcs') env dstF s ws1 ws2 lnum
+            env'' cs () l p dcsF
+            ⟨DstepResultRel.dstep hdrelK hdevK, hstepDffi⟩
+        rcases hdisj with ⟨_ffi', hget', _⟩ | ⟨_, hstepAbort⟩
+        · rw [hsm] at hget'
+          simp [dgetFfi] at hget'
+        · rw [hsm] at hstepAbort
+          cases hstepAbort
+      obtain ⟨hrelStep, _⟩ :=
+        holDstepResultRelSingle dstK dev1K dcs' (st', dev', dcs') env
+          ⟨DstepResultRel.dstep hdrelK hdevK, hnot⟩
+      rw [hsm] at hrelStep
+      have hDra : holDstep env dstK dev1K dcs' = .draise v :=
+        dstepResultRel_draise_in hrelStep
+      have hSucc : holStepN env (n + 1) (.dstep dst deva dcs) = .draise v := by
+        rw [(holStepNAtDef env (.dstep dst deva dcs) n).2, hstepN]
+        simp [hDra]
+      have hret := (holStepUntilHalt_ret_iff env (.dstep dst deva dcs)).mpr
+        ⟨n + 1, Or.inr ⟨v, hSucc⟩⟩
+      exact (holInterp_ret_termination_iff env (.dstep dst deva dcs)).mpr hret
+
+/-- HOL `interp_Ret_Error`
+    (`itree_semanticsEquivScript.sml:702-746`).
+    Longer than 2x HOL's 44-line proof because the halt-index minimality and
+    FFI-preservation chains are spelled out explicitly. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "interp_Ret_Error" 702]
+theorem holInterpRetError {α : Type} (dst : Dstate) (st : State α)
+    (deva : Deval) (devb : DeclEval) (env : SemEnv Value)
+    (dcs : List DeclCtxtFrame)
+    (h : dstateRel dst st ∧ DevalRel deva devb) :
+    (holInterp env (.dstep dst deva dcs) = holDivTreeRet .error ↔
+      ∃ st' : State α,
+        smallEvalDec env (st, devb, dcs) (st', .err (.abort .typeError)) ∧
+        st.ffi = st'.ffi) := by
+  rcases h with ⟨hdrel, hdevrel⟩
+  have hrel0 : DstepResultRel (.dstep dst deva dcs)
+      (.dstep (st, devb, dcs)) := DstepResultRel.dstep hdrel hdevrel
+  constructor
+  · intro hInterp
+    have herr := (holInterp_ret_error_iff env _).mp hInterp
+    obtain ⟨n, hh⟩ := (holStepUntilHalt_err_iff env _).mp herr
+    have hhalt : holIsHalt (holStepN env n (.dstep dst deva dcs)) = true := by
+      rw [hh]
+      rfl
+    obtain ⟨m, _hmn, hstepSame, hmin⟩ :=
+      holIsHaltStepNMin n env (.dstep dst deva dcs) hhalt
+    have hm0 : m ≠ 0 := by
+      intro hm
+      subst hm
+      have hstep0 : holStepN env 0 (.dstep dst deva dcs) =
+          .dstep dst deva dcs := rfl
+      rw [hstep0] at hstepSame
+      rw [hh] at hstepSame
+      cases hstepSame
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm0
+    have hnotHaltK : ¬ (holIsHalt (holStepN env k
+        (.dstep dst deva dcs)) = true) := hmin k (Nat.lt_succ_self k)
+    have hkform : ∃ (dstK : Dstate) (devK : Deval)
+        (dcsK : List DeclCtxtFrame),
+        holStepN env k (.dstep dst deva dcs) = .dstep dstK devK dcsK := by
+      cases hk : holStepN env k (.dstep dst deva dcs) with
+      | dstep dstK devK dcsK => exact ⟨dstK, devK, dcsK, rfl⟩
+      | dtypeError => simp [holIsHalt, hk] at hnotHaltK
+      | ddone => simp [holIsHalt, hk] at hnotHaltK
+      | draise v => simp [holIsHalt, hk] at hnotHaltK
+      | dffi stK ev l p c => simp [holIsHalt, hk] at hnotHaltK
+    obtain ⟨dstK, devK, dcsK, hK⟩ := hkform
+    have hnotDffiK : ¬ (isDffi (holStepN env k
+        (.dstep dst deva dcs)) = true) := by
+      rw [hK]
+      simp [isDffi]
+    obtain ⟨hrelK, hffiK⟩ :=
+      holDstepResultRelN k dst deva dcs (st, devb, dcs) env
+        ⟨hrel0, hnotDffiK⟩
+    rw [hK] at hrelK
+    obtain ⟨stK, dev2K, hsmallK, hdrelK, hdevK⟩ :=
+      dstepResultRel_dstep_cases hrelK
+    have hSucc : holStepN env (k + 1) (.dstep dst deva dcs) =
+        holDstep env dstK devK dcsK := by
+      rw [(holStepNAtDef env (.dstep dst deva dcs) k).2, hK]
+    have hErr : holDstep env dstK devK dcsK = .dtypeError := by
+      rw [← hSucc, hstepSame, hh]
+    have hnot : ¬ (isDffi (holDstep env dstK devK dcsK) = true) := by
+      rw [hErr]
+      simp [isDffi]
+    obtain ⟨hrelStep, _⟩ :=
+      holDstepResultRelSingle dstK devK dcsK (stK, dev2K, dcsK) env
+        ⟨DstepResultRel.dstep hdrelK hdevK, hnot⟩
+    rw [hErr] at hrelStep
+    have hsmAbort : smallDeclStep env (stK, dev2K, dcsK) =
+        .dabort .typeError := dstepResultRel_dtypeError_out hrelStep
+    have hffiEq : st.ffi = stK.ffi := by
+      have hget : dgetFfi (stepNCml env k (.dstep (st, devb, dcs))) =
+          some stK.ffi := by
+        rw [hsmallK]
+        rfl
+      have hget0 := hffiK stK.ffi hget
+      simpa [dgetFfi] using hget0
+    have hsmallEval : smallEvalDec env (st, devb, dcs)
+        (stK, .err (.abort .typeError)) := by
+      have h3 := (holSmallEvalDecEqStepNCml env (st, devb, dcs) stK
+        emptyDecEnv bindExnV .typeError).2.2
+      exact h3.mpr ⟨k, dev2K, dcsK, hsmallK, hsmAbort⟩
+    exact ⟨stK, hsmallEval, hffiEq⟩
+  · rintro ⟨st', hsmall, hffi⟩
+    obtain ⟨n, dev', dcs', hn, hsm⟩ :=
+      (holSmallEvalDecEqStepNCml env (st, devb, dcs) st' emptyDecEnv
+        bindExnV .typeError).2.2.mp hsmall
+    have hffiEq : dgetFfi (stepNCml env n (.dstep (st, devb, dcs))) =
+        dgetFfi (.dstep (st, devb, dcs)) := by
+      rw [hn]
+      simp [dgetFfi, hffi]
+    have hrelN := holDstepResultRelN' n dst deva dcs (st, devb, dcs) env
+      ⟨hffiEq, hrel0⟩
+    rw [hn] at hrelN
+    obtain ⟨dstK, dev1K, hstepN, hdrelK, hdevK⟩ :=
+      dstepResultRel_dstep_eq hrelN
+    have hnot : ¬ (isDffi (holDstep env dstK dev1K dcs') = true) := by
+      intro hbad
+      obtain ⟨dstF, s, ev0, l, p, dcsF, hstepDffi⟩ :=
+        (holIsDffiDef _).mp hbad
+      rcases ev0 with ⟨ws1, ws2, lnum, env'', cs⟩
+      obtain ⟨_ffi0, _hffi0, hdisj⟩ :=
+        holDstepResultRelSingleFFI (α := α) (β := Unit)
+          dstK dev1K dcs' (st', dev', dcs') env dstF s ws1 ws2 lnum
+          env'' cs () l p dcsF
+          ⟨DstepResultRel.dstep hdrelK hdevK, hstepDffi⟩
+      rcases hdisj with ⟨_ffi', hget', _⟩ | ⟨_, hstepAbort⟩
+      · rw [hsm] at hget'
+        simp [dgetFfi] at hget'
+      · rw [hsm] at hstepAbort
+        cases hstepAbort
+    obtain ⟨hrelStep, _⟩ :=
+      holDstepResultRelSingle dstK dev1K dcs' (st', dev', dcs') env
+        ⟨DstepResultRel.dstep hdrelK hdevK, hnot⟩
+    rw [hsm] at hrelStep
+    have hErr : holDstep env dstK dev1K dcs' = .dtypeError :=
+      dstepResultRel_dtypeError_in hrelStep
+    have hSucc : holStepN env (n + 1) (.dstep dst deva dcs) = .dtypeError := by
+      rw [(holStepNAtDef env (.dstep dst deva dcs) n).2, hstepN]
+      simp [hErr]
+    have herr := (holStepUntilHalt_err_iff env (.dstep dst deva dcs)).mpr
+      ⟨n + 1, hSucc⟩
+    exact (holInterp_ret_error_iff env (.dstep dst deva dcs)).mpr herr
+
 end Flapjack.AltSemantics
 
