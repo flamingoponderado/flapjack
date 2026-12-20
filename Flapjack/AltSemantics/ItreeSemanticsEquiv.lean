@@ -7841,9 +7841,27 @@ private theorem smallDeclContinue_append {α : Type} (env : SemEnv Value)
           | cons gd gds =>
               simp only [List.cons_append, smallDeclContinue, appendCtxtResult]
 
+private theorem smallDeclContinue_cons_ne_ddone {α : Type}
+    (env : SemEnv Value) (st : State α) (frame : DeclCtxtFrame)
+    (rest : DeclCtxt) :
+    smallDeclContinue env st (frame :: rest) ≠ .ddone := by
+  cases frame with
+  | cdmod mn env0 ds =>
+      cases ds with
+      | nil => simp [smallDeclContinue]
+      | cons d ds => simp [smallDeclContinue]
+  | cdlocalL lenv lds gds =>
+      cases lds with
+      | nil => simp [smallDeclContinue]
+      | cons ld lds => simp [smallDeclContinue]
+  | cdlocalG lenv genv gds =>
+      cases gds with
+      | nil => simp [smallDeclContinue]
+      | cons gd gds => simp [smallDeclContinue]
+
 private theorem smallDeclStep_ctxtWeaken {α : Type} (benv : SemEnv Value)
     (extra : DeclCtxt) (st : State α) (dev : DeclEval) (c : DeclCtxt)
-    (hne : smallDeclStep (collapseEnv benv extra) (st, dev, c) ≠ .ddone) :
+    (hnb : ¬ (c = [] ∧ ∃ e, dev = .env e)) :
     smallDeclStep benv (st, dev, c ++ extra) =
       appendCtxtResult extra
         (smallDeclStep (collapseEnv benv extra) (st, dev, c)) := by
@@ -7884,9 +7902,13 @@ private theorem smallDeclStep_ctxtWeaken {α : Type} (benv : SemEnv Value)
               rcases res with ⟨x, es'⟩
               simp [appendCtxtResult]
   | env env0 =>
-      simp only [smallDeclStep] at hne ⊢
-      exact smallDeclContinue_append env0 st c extra
-        (smallDeclContinue env0 st c) rfl hne
+      simp only [smallDeclStep] at ⊢
+      cases c with
+      | nil => exact (hnb ⟨rfl, ⟨env0, rfl⟩⟩).elim
+      | cons frame rest =>
+          exact smallDeclContinue_append env0 st (frame :: rest) extra
+            (smallDeclContinue env0 st (frame :: rest)) rfl
+            (smallDeclContinue_cons_ne_ddone env0 st frame rest)
   | expVal env0 ev ec locs p =>
       cases ev with
       | exp e =>
@@ -7988,11 +8010,10 @@ private theorem smallDeclStepReln_ctxtWeaken {α : Type}
   rcases b with ⟨st', dev', c'⟩
   have hstep : smallDeclStep (collapseEnv benv extra) (st, dev, c) =
       .dstep (st', dev', c') := h
-  have hne : smallDeclStep (collapseEnv benv extra) (st, dev, c) ≠ .ddone := by
-    intro hd
-    rw [hd] at hstep
-    cases hstep
-  have hw := smallDeclStep_ctxtWeaken benv extra st dev c hne
+  have hnb : ¬ (c = [] ∧ ∃ e, dev = .env e) := by
+    rintro ⟨rfl, ⟨e, rfl⟩⟩
+    simp [smallDeclStep, smallDeclContinue] at hstep
+  have hw := smallDeclStep_ctxtWeaken benv extra st dev c hnb
   rw [hstep, appendCtxtResult] at hw
   exact hw
 
@@ -8066,24 +8087,20 @@ private theorem smallEvalDec_ctxtWeaken_err {α : Type}
       rcases h with ⟨dev', dcs', hrtc, hstep⟩
       have hrtcW := smallDeclStepReln_rtc_ctxtWeaken benv extra
         (st, dev, c) (st', dev', dcs') hrtc
-      have hne : smallDeclStep (collapseEnv benv extra) (st', dev', dcs') ≠
-          .ddone := by
-        intro hd
-        rw [hd] at hstep
-        cases hstep
-      have hw := smallDeclStep_ctxtWeaken benv extra st' dev' dcs' hne
+      have hnb : ¬ (dcs' = [] ∧ ∃ e, dev' = .env e) := by
+        rintro ⟨rfl, ⟨e, rfl⟩⟩
+        simp [smallDeclStep, smallDeclContinue] at hstep
+      have hw := smallDeclStep_ctxtWeaken benv extra st' dev' dcs' hnb
       rw [hstep, appendCtxtResult] at hw
       exact ⟨dev', dcs' ++ extra, hrtcW, hw⟩
   | abort a =>
       rcases h with ⟨dev', dcs', hrtc, hstep⟩
       have hrtcW := smallDeclStepReln_rtc_ctxtWeaken benv extra
         (st, dev, c) (st', dev', dcs') hrtc
-      have hne : smallDeclStep (collapseEnv benv extra) (st', dev', dcs') ≠
-          .ddone := by
-        intro hd
-        rw [hd] at hstep
-        cases hstep
-      have hw := smallDeclStep_ctxtWeaken benv extra st' dev' dcs' hne
+      have hnb : ¬ (dcs' = [] ∧ ∃ e, dev' = .env e) := by
+        rintro ⟨rfl, ⟨e, rfl⟩⟩
+        simp [smallDeclStep, smallDeclContinue] at hstep
+      have hw := smallDeclStep_ctxtWeaken benv extra st' dev' dcs' hnb
       rw [hstep, appendCtxtResult] at hw
       exact ⟨dev', dcs' ++ extra, hrtcW, hw⟩
 
@@ -8421,5 +8438,968 @@ theorem holSmallEvalDecsTracePrefixFfiError {α : Type}
   obtain ⟨n, hn⟩ := hiff.mpr ⟨(st', dev', dcs'), st'.ffi,
     hrtc', rfl, hio, hstep⟩
   exact ⟨n, io, by simpa [holItreeOf, itreeFfi] using hn, hio⟩
+
+private theorem stepNCml_suffix_projection {α : Type}
+    (benv : SemEnv Value) (extra : DeclCtxt) :
+    ∀ (n : Nat) (st : State α) (dev : DeclEval) (c : DeclCtxt)
+      (B : SmallDeclState α),
+      stepNCml benv n (.dstep (st, dev, c ++ extra)) = .dstep B →
+      (∃ cB : DeclCtxt,
+        stepNCml (collapseEnv benv extra) n (.dstep (st, dev, c)) =
+          .dstep (B.1, B.2.1, cB) ∧
+        B.2.2 = cB ++ extra) ∨
+      ∃ (m : Nat) (st1 : State α) (env1 : SemEnv Value),
+        m + 1 ≤ n ∧
+        stepNCml (collapseEnv benv extra) m (.dstep (st, dev, c)) =
+          .dstep (st1, .env env1, []) ∧
+        stepNCml benv m (.dstep (st, dev, c ++ extra)) =
+          .dstep (st1, .env env1, extra) ∧
+        stepNCml benv (n - m) (.dstep (st1, .env env1, extra)) = .dstep B := by
+  intro n
+  induction n with
+  | zero =>
+      intro st dev c B h
+      simp only [stepNCml] at h
+      cases h
+      refine Or.inl ⟨c, ?_, rfl⟩
+      simp [stepNCml]
+  | succ n ih =>
+      intro st dev c B h
+      by_cases hbound : c = [] ∧ ∃ e, dev = .env e
+      · rcases hbound with ⟨rfl, ⟨env0, rfl⟩⟩
+        refine Or.inr ⟨0, st, env0, ?_, ?_, ?_, ?_⟩
+        · omega
+        · simp [stepNCml]
+        · simp [stepNCml]
+        · simpa using h
+      · have hnb : ¬ (c = [] ∧ ∃ e, dev = .env e) := hbound
+        have hsucc : stepNCml benv (n + 1) (.dstep (st, dev, c ++ extra)) =
+            stepNCml benv n
+              (smallDeclStep benv (st, dev, c ++ extra)) := rfl
+        rw [hsucc] at h
+        cases hs : smallDeclStep benv (st, dev, c ++ extra) with
+        | dstep s1 =>
+            rw [hs] at h
+            have hw := smallDeclStep_ctxtWeaken benv extra st dev c hnb
+            rw [hs] at hw
+            cases hsbase : smallDeclStep (collapseEnv benv extra)
+                (st, dev, c) with
+            | dstep s0 =>
+                rw [hsbase] at hw
+                simp only [appendCtxtResult] at hw
+                cases hw
+                rcases s0 with ⟨stp, devp, cp⟩
+                rcases ih stp devp cp B h with
+                  ⟨cB, hproj, hsuf⟩ | ⟨m, st2, env2, hmle, hprojM, hactM, hrem⟩
+                · refine Or.inl ⟨cB, ?_, hsuf⟩
+                  rw [show stepNCml (collapseEnv benv extra) (n + 1)
+                      (.dstep (st, dev, c)) =
+                    stepNCml (collapseEnv benv extra) n
+                      (smallDeclStep (collapseEnv benv extra)
+                        (st, dev, c)) from rfl]
+                  rw [hsbase]
+                  exact hproj
+                · refine Or.inr ⟨m + 1, st2, env2, ?_, ?_, ?_, ?_⟩
+                  · omega
+                  · rw [show stepNCml (collapseEnv benv extra) (m + 1)
+                        (.dstep (st, dev, c)) =
+                      stepNCml (collapseEnv benv extra) m
+                        (smallDeclStep (collapseEnv benv extra)
+                          (st, dev, c)) from rfl]
+                    rw [hsbase]
+                    exact hprojM
+                  · rw [show stepNCml benv (m + 1)
+                        (.dstep (st, dev, c ++ extra)) =
+                      stepNCml benv m
+                        (smallDeclStep benv
+                          (st, dev, c ++ extra)) from rfl]
+                    rw [hs]
+                    exact hactM
+                  · have hsub : n + 1 - (m + 1) = n - m := by omega
+                    rw [hsub]
+                    exact hrem
+            | dabort err =>
+                rw [hsbase] at hw
+                simp [appendCtxtResult] at hw
+            | ddone =>
+                rw [hsbase] at hw
+                simp [appendCtxtResult] at hw
+            | draise v =>
+                rw [hsbase] at hw
+                simp [appendCtxtResult] at hw
+        | dabort err =>
+            rw [hs] at h
+            rw [holStepNSame.2.2.2.2.2.1 benv n err] at h
+            cases h
+        | ddone =>
+            rw [hs] at h
+            rw [holStepNSame.2.2.2.2.1 benv n] at h
+            cases h
+        | draise v =>
+            rw [hs] at h
+            rw [holStepNSame.2.2.2.2.2.2 benv n v] at h
+            cases h
+
+private theorem stepNCml_env_nil_eq {α : Type} (env : SemEnv Value)
+    (st : State α) (e : SemEnv Value) (k : Nat) :
+    stepNCml env k (.dstep (st, .env e, [])) =
+      if k = 0 then .dstep (st, .env e, []) else .ddone := by
+  cases k with
+  | zero => simp [stepNCml]
+  | succ k =>
+      have hs : smallDeclStep env (st, .env e, []) = .ddone := by
+        simp [smallDeclStep, smallDeclContinue]
+      rw [show stepNCml env (k + 1) (.dstep (st, .env e, [])) =
+          stepNCml env k (smallDeclStep env (st, .env e, [])) from rfl, hs]
+      have hd : stepNCml env k (.ddone : DeclStepResult α) = .ddone :=
+        holStepNSame.2.2.2.2.1 env k
+      rw [hd]
+      simp
+
+private theorem stepNCml_env_nil_eq_dstep {α : Type} (env : SemEnv Value)
+    (st st' : State α) (e e' : SemEnv Value) (k : Nat)
+    (h : stepNCml env k (.dstep (st, .env e, [])) =
+      .dstep (st', .env e', [])) :
+    k = 0 ∧ st' = st ∧ e' = e := by
+  rw [stepNCml_env_nil_eq] at h
+  cases k with
+  | zero =>
+      simp only [if_true] at h
+      cases h
+      exact ⟨rfl, rfl, rfl⟩
+  | succ k' =>
+      simp only [if_neg (Nat.succ_ne_zero k')] at h
+      cases h
+
+private theorem smallEvalDec_cdlocalG_val_to_smallEvalDecs {α : Type} :
+    ∀ (ds : List Dec) (benv genv : SemEnv Value)
+      (st st' : State α) (d : Dec) (e : SemEnv Value),
+      smallEvalDec benv (st, .decl d, [.cdlocalG emptyDecEnv genv ds])
+        (st', .val e) →
+      ∃ resBase : Result (SemEnv Value) Value,
+        SmallEvalDecs (extendDecEnv genv benv) st (d :: ds) (st', resBase) ∧
+        mapEnvResult genv resBase = .val e := by
+  intro ds
+  induction ds with
+  | nil =>
+      intro benv genv st st' d e h
+      let extra : DeclCtxt := [.cdlocalG emptyDecEnv genv []]
+      have hbase : collapseEnv benv extra = extendDecEnv genv benv := by
+        simp [extra, collapseEnv, extendDecEnv_empty_right]
+      have hrtc : Relation.ReflTransGen (smallDeclStepReln benv)
+          (st, .decl d, extra) (st', .env e, []) := h
+      obtain ⟨n, hn⟩ := (holDeclStepRelnEqStepNCml benv _ _).mp hrtc
+      rcases stepNCml_suffix_projection benv extra n st (.decl d) []
+          (st', .env e, []) hn with
+        ⟨cB, _hproj, hsuf⟩ | ⟨m, st1, env1, hmle, hprojM, _hactM, hrem⟩
+      · exfalso
+        have hlen := congrArg List.length hsuf
+        simp [extra] at hlen
+      · rw [hbase] at hprojM
+        have hd : smallEvalDec (extendDecEnv genv benv) (st, .decl d, [])
+            (st1, .val env1) := by
+          exact (holDeclStepRelnEqStepNCml _ _ _).mpr ⟨m, hprojM⟩
+        have hkpos : 1 ≤ n - m := by omega
+        cases hk : n - m with
+        | zero => omega
+        | succ k' =>
+            let env2 : SemEnv Value := extendDecEnv env1 genv
+            have hsbound : smallDeclStep benv
+                (st1, .env env1, [.cdlocalG emptyDecEnv genv []]) =
+                .dstep (st1, .env env2, []) := by
+              simp [smallDeclStep, smallDeclContinue, env2]
+            have hrem' : stepNCml benv (k' + 1)
+                (.dstep (st1, .env env1, [.cdlocalG emptyDecEnv genv []])) =
+                .dstep (st', .env e, []) := by
+              simpa [hk] using hrem
+            rw [show stepNCml benv (k' + 1)
+                  (.dstep (st1, .env env1,
+                    [.cdlocalG emptyDecEnv genv []])) =
+                stepNCml benv k'
+                  (smallDeclStep benv
+                    (st1, .env env1, [.cdlocalG emptyDecEnv genv []]))
+                from rfl, hsbound] at hrem'
+            obtain ⟨hk'zero, hstEq, heEq⟩ :=
+              stepNCml_env_nil_eq_dstep benv st1 st' env2 e k' hrem'
+            subst k'
+            rw [hstEq, heEq]
+            have hnil : SmallEvalDecs
+                (extendDecEnv env1 (extendDecEnv genv benv))
+                st1 [] (st1, .val emptyDecEnv) :=
+              SmallEvalDecs.nil _ st1
+            have hcomb : combineDecResult env1
+                (.val emptyDecEnv : Result (SemEnv Value) Value) = .val env1 := by
+              rw [show combineDecResult env1
+                  (.val emptyDecEnv : Result (SemEnv Value) Value) =
+                  .val (extendDecEnv emptyDecEnv env1) from rfl,
+                extendDecEnv_empty_left]
+            refine ⟨.val env1, ?_, ?_⟩
+            · rw [← hcomb]
+              exact SmallEvalDecs.consVal hd hnil
+            · simp [mapEnvResult, env2]
+  | cons d1 ds' ih =>
+      intro benv genv st st' d e h
+      let extra : DeclCtxt := [.cdlocalG emptyDecEnv genv (d1 :: ds')]
+      have hbase : collapseEnv benv extra = extendDecEnv genv benv := by
+        simp [extra, collapseEnv, extendDecEnv_empty_right]
+      have hrtc : Relation.ReflTransGen (smallDeclStepReln benv)
+          (st, .decl d, extra) (st', .env e, []) := h
+      obtain ⟨n, hn⟩ := (holDeclStepRelnEqStepNCml benv _ _).mp hrtc
+      rcases stepNCml_suffix_projection benv extra n st (.decl d) []
+          (st', .env e, []) hn with
+        ⟨cB, _hproj, hsuf⟩ | ⟨m, st1, env1, hmle, hprojM, _hactM, hrem⟩
+      · exfalso
+        have hlen := congrArg List.length hsuf
+        simp [extra] at hlen
+      · rw [hbase] at hprojM
+        have hd : smallEvalDec (extendDecEnv genv benv) (st, .decl d, [])
+            (st1, .val env1) := by
+          exact (holDeclStepRelnEqStepNCml _ _ _).mpr ⟨m, hprojM⟩
+        have hkpos : 1 ≤ n - m := by omega
+        cases hk : n - m with
+        | zero => omega
+        | succ k' =>
+            let genv' : SemEnv Value := extendDecEnv env1 genv
+            have hsbound : smallDeclStep benv
+                (st1, .env env1,
+                  [.cdlocalG emptyDecEnv genv (d1 :: ds')]) =
+                .dstep (st1, .decl d1,
+                  [.cdlocalG emptyDecEnv genv' ds']) := by
+              simp [smallDeclStep, smallDeclContinue, genv']
+            have hrem' : stepNCml benv (k' + 1)
+                (.dstep (st1, .env env1,
+                  [.cdlocalG emptyDecEnv genv (d1 :: ds')])) =
+                .dstep (st', .env e, []) := by
+              simpa [hk] using hrem
+            rw [show stepNCml benv (k' + 1)
+                  (.dstep (st1, .env env1,
+                    [.cdlocalG emptyDecEnv genv (d1 :: ds')])) =
+                stepNCml benv k'
+                  (smallDeclStep benv
+                    (st1, .env env1,
+                      [.cdlocalG emptyDecEnv genv (d1 :: ds')]))
+                from rfl, hsbound] at hrem'
+            have htailSmall : smallEvalDec benv
+                (st1, .decl d1, [.cdlocalG emptyDecEnv genv' ds'])
+                (st', .val e) := by
+              exact (holDeclStepRelnEqStepNCml _ _ _).mpr ⟨k', hrem'⟩
+            obtain ⟨resBaseTail, htailEval, hmapTail⟩ :=
+              ih benv genv' st1 st' d1 e htailSmall
+            have htailEval' : SmallEvalDecs
+                (extendDecEnv env1 (extendDecEnv genv benv))
+                st1 (d1 :: ds') (st', resBaseTail) := by
+              have htailEval2 := htailEval
+              dsimp only [genv'] at htailEval2
+              rw [← extendDecEnv_assoc_private env1 genv benv] at htailEval2
+              exact htailEval2
+            refine ⟨combineDecResult env1 resBaseTail, ?_, ?_⟩
+            · exact SmallEvalDecs.consVal hd htailEval'
+            · rw [mapEnvResult_combine]
+              simpa [genv'] using hmapTail
+
+private theorem appendCtxtResult_eq_draise_iff {α : Type} (extra : DeclCtxt)
+    (r : DeclStepResult α) (v : Value) :
+    appendCtxtResult extra r = .draise v ↔ r = .draise v := by
+  cases r with
+  | dstep s => simp [appendCtxtResult]
+  | dabort a => simp [appendCtxtResult]
+  | ddone => simp [appendCtxtResult]
+  | draise w => simp [appendCtxtResult]
+
+private theorem appendCtxtResult_eq_dabort_iff {α : Type} (extra : DeclCtxt)
+    (r : DeclStepResult α) (a : Abort) :
+    appendCtxtResult extra r = .dabort a ↔ r = .dabort a := by
+  cases r with
+  | dstep s => simp [appendCtxtResult]
+  | dabort b => simp [appendCtxtResult]
+  | ddone => simp [appendCtxtResult]
+  | draise w => simp [appendCtxtResult]
+
+private theorem smallEvalDec_cdlocalG_err_to_smallEvalDecs {α : Type} :
+    ∀ (ds : List Dec) (benv genv : SemEnv Value)
+      (st st' : State α) (d : Dec) (err : ErrorResult Value),
+      smallEvalDec benv (st, .decl d, [.cdlocalG emptyDecEnv genv ds])
+        (st', .err err) →
+      SmallEvalDecs (extendDecEnv genv benv) st (d :: ds) (st', .err err) := by
+  intro ds
+  induction ds with
+  | nil =>
+      intro benv genv st st' d err h
+      let extra : DeclCtxt := [.cdlocalG emptyDecEnv genv []]
+      have hbase : collapseEnv benv extra = extendDecEnv genv benv := by
+        simp [extra, collapseEnv, extendDecEnv_empty_right]
+      cases err with
+      | «raise» v =>
+          rcases h with ⟨dev', dcs', hrtc, hstep⟩
+          obtain ⟨n, hn⟩ :=
+            (holDeclStepRelnEqStepNCml benv _ _).mp hrtc
+          rcases stepNCml_suffix_projection benv extra n st (.decl d) []
+              (st', dev', dcs') hn with
+            ⟨cB, hproj, hsuf⟩ |
+              ⟨m, st1, env1, hmle, hprojM, _hactM, hrem⟩
+          · have hstep' : smallDeclStep benv (st', dev', cB ++ extra) =
+                .draise v := by
+              rw [← hsuf]
+              exact hstep
+            by_cases hnb : cB = [] ∧ ∃ e, dev' = .env e
+            · rcases hnb with ⟨rfl, ⟨e, rfl⟩⟩
+              simp [smallDeclStep, smallDeclContinue, extra] at hstep'
+            · have hw := smallDeclStep_ctxtWeaken benv extra st' dev' cB hnb
+              rw [hstep'] at hw
+              have hbaseStep : smallDeclStep (collapseEnv benv extra)
+                  (st', dev', cB) = .draise v :=
+                (appendCtxtResult_eq_draise_iff extra _ v).mp hw.symm
+              rw [hbase] at hbaseStep
+              rw [hbase] at hproj
+              have hbaseRtc : Relation.ReflTransGen
+                  (smallDeclStepReln (extendDecEnv genv benv))
+                  (st, .decl d, []) (st', dev', cB) :=
+                (holDeclStepRelnEqStepNCml _ _ _).mpr ⟨n, hproj⟩
+              exact SmallEvalDecs.consErr ⟨dev', cB, hbaseRtc, hbaseStep⟩
+          · rw [hbase] at hprojM
+            have hd : smallEvalDec (extendDecEnv genv benv)
+                (st, .decl d, []) (st1, .val env1) :=
+              (holDeclStepRelnEqStepNCml _ _ _).mpr ⟨m, hprojM⟩
+            have hkpos : 1 ≤ n - m := by omega
+            cases hk : n - m with
+            | zero => omega
+            | succ k' =>
+                have hrem' : stepNCml benv (k' + 1)
+                    (.dstep (st1, .env env1, extra)) =
+                    .dstep (st', dev', dcs') := by
+                  simpa [hk] using hrem
+                rw [show stepNCml benv (k' + 1)
+                      (.dstep (st1, .env env1, extra)) =
+                    stepNCml benv k'
+                      (smallDeclStep benv (st1, .env env1, extra))
+                    from rfl] at hrem'
+                have hs : smallDeclStep benv
+                    (st1, .env env1, [.cdlocalG emptyDecEnv genv []]) =
+                    .dstep (st1, .env (extendDecEnv env1 genv), []) := by
+                  simp [smallDeclStep, smallDeclContinue]
+                rw [hs] at hrem'
+                rw [stepNCml_env_nil_eq] at hrem'
+                cases k' with
+                | zero =>
+                    simp only [if_true] at hrem'
+                    cases hrem'
+                    simp [smallDeclStep, smallDeclContinue] at hstep
+                | succ k'' =>
+                    simp only [if_neg (Nat.succ_ne_zero k'')] at hrem'
+                    cases hrem'
+      | abort a =>
+          rcases h with ⟨dev', dcs', hrtc, hstep⟩
+          obtain ⟨n, hn⟩ :=
+            (holDeclStepRelnEqStepNCml benv _ _).mp hrtc
+          rcases stepNCml_suffix_projection benv extra n st (.decl d) []
+              (st', dev', dcs') hn with
+            ⟨cB, hproj, hsuf⟩ |
+              ⟨m, st1, env1, hmle, hprojM, _hactM, hrem⟩
+          · have hstep' : smallDeclStep benv (st', dev', cB ++ extra) =
+                .dabort a := by
+              rw [← hsuf]
+              exact hstep
+            by_cases hnb : cB = [] ∧ ∃ e, dev' = .env e
+            · rcases hnb with ⟨rfl, ⟨e, rfl⟩⟩
+              simp [smallDeclStep, smallDeclContinue, extra] at hstep'
+            · have hw := smallDeclStep_ctxtWeaken benv extra st' dev' cB hnb
+              rw [hstep'] at hw
+              have hbaseStep : smallDeclStep (collapseEnv benv extra)
+                  (st', dev', cB) = .dabort a :=
+                (appendCtxtResult_eq_dabort_iff extra _ a).mp hw.symm
+              rw [hbase] at hbaseStep
+              rw [hbase] at hproj
+              have hbaseRtc : Relation.ReflTransGen
+                  (smallDeclStepReln (extendDecEnv genv benv))
+                  (st, .decl d, []) (st', dev', cB) :=
+                (holDeclStepRelnEqStepNCml _ _ _).mpr ⟨n, hproj⟩
+              exact SmallEvalDecs.consErr ⟨dev', cB, hbaseRtc, hbaseStep⟩
+          · rw [hbase] at hprojM
+            have hd : smallEvalDec (extendDecEnv genv benv)
+                (st, .decl d, []) (st1, .val env1) :=
+              (holDeclStepRelnEqStepNCml _ _ _).mpr ⟨m, hprojM⟩
+            have hkpos : 1 ≤ n - m := by omega
+            cases hk : n - m with
+            | zero => omega
+            | succ k' =>
+                have hrem' : stepNCml benv (k' + 1)
+                    (.dstep (st1, .env env1, extra)) =
+                    .dstep (st', dev', dcs') := by
+                  simpa [hk] using hrem
+                rw [show stepNCml benv (k' + 1)
+                      (.dstep (st1, .env env1, extra)) =
+                    stepNCml benv k'
+                      (smallDeclStep benv (st1, .env env1, extra))
+                    from rfl] at hrem'
+                have hs : smallDeclStep benv
+                    (st1, .env env1, [.cdlocalG emptyDecEnv genv []]) =
+                    .dstep (st1, .env (extendDecEnv env1 genv), []) := by
+                  simp [smallDeclStep, smallDeclContinue]
+                rw [hs] at hrem'
+                rw [stepNCml_env_nil_eq] at hrem'
+                cases k' with
+                | zero =>
+                    simp only [if_true] at hrem'
+                    cases hrem'
+                    simp [smallDeclStep, smallDeclContinue] at hstep
+                | succ k'' =>
+                    simp only [if_neg (Nat.succ_ne_zero k'')] at hrem'
+                    cases hrem'
+  | cons d1 ds' ih =>
+      intro benv genv st st' d err h
+      let extra : DeclCtxt := [.cdlocalG emptyDecEnv genv (d1 :: ds')]
+      have hbase : collapseEnv benv extra = extendDecEnv genv benv := by
+        simp [extra, collapseEnv, extendDecEnv_empty_right]
+      cases err with
+      | «raise» v =>
+          rcases h with ⟨dev', dcs', hrtc, hstep⟩
+          obtain ⟨n, hn⟩ :=
+            (holDeclStepRelnEqStepNCml benv _ _).mp hrtc
+          rcases stepNCml_suffix_projection benv extra n st (.decl d) []
+              (st', dev', dcs') hn with
+            ⟨cB, hproj, hsuf⟩ |
+              ⟨m, st1, env1, hmle, hprojM, _hactM, hrem⟩
+          · have hstep' : smallDeclStep benv (st', dev', cB ++ extra) =
+                .draise v := by
+              rw [← hsuf]
+              exact hstep
+            by_cases hnb : cB = [] ∧ ∃ e, dev' = .env e
+            · rcases hnb with ⟨rfl, ⟨e, rfl⟩⟩
+              simp [smallDeclStep, smallDeclContinue, extra] at hstep'
+            · have hw := smallDeclStep_ctxtWeaken benv extra st' dev' cB hnb
+              rw [hstep'] at hw
+              have hbaseStep : smallDeclStep (collapseEnv benv extra)
+                  (st', dev', cB) = .draise v :=
+                (appendCtxtResult_eq_draise_iff extra _ v).mp hw.symm
+              rw [hbase] at hbaseStep
+              rw [hbase] at hproj
+              have hbaseRtc : Relation.ReflTransGen
+                  (smallDeclStepReln (extendDecEnv genv benv))
+                  (st, .decl d, []) (st', dev', cB) :=
+                (holDeclStepRelnEqStepNCml _ _ _).mpr ⟨n, hproj⟩
+              exact SmallEvalDecs.consErr ⟨dev', cB, hbaseRtc, hbaseStep⟩
+          · rw [hbase] at hprojM
+            have hd : smallEvalDec (extendDecEnv genv benv)
+                (st, .decl d, []) (st1, .val env1) :=
+              (holDeclStepRelnEqStepNCml _ _ _).mpr ⟨m, hprojM⟩
+            have hkpos : 1 ≤ n - m := by omega
+            cases hk : n - m with
+            | zero => omega
+            | succ k' =>
+                have hrem' : stepNCml benv (k' + 1)
+                    (.dstep (st1, .env env1, extra)) =
+                    .dstep (st', dev', dcs') := by
+                  simpa [hk] using hrem
+                rw [show stepNCml benv (k' + 1)
+                      (.dstep (st1, .env env1, extra)) =
+                    stepNCml benv k'
+                      (smallDeclStep benv (st1, .env env1, extra))
+                    from rfl] at hrem'
+                let genv' : SemEnv Value := extendDecEnv env1 genv
+                have hs : smallDeclStep benv
+                    (st1, .env env1,
+                      [.cdlocalG emptyDecEnv genv (d1 :: ds')]) =
+                    .dstep (st1, .decl d1,
+                      [.cdlocalG emptyDecEnv genv' ds']) := by
+                  simp [smallDeclStep, smallDeclContinue, genv']
+                rw [hs] at hrem'
+                have htailRtc : Relation.ReflTransGen
+                    (smallDeclStepReln benv)
+                    (st1, .decl d1, [.cdlocalG emptyDecEnv genv' ds'])
+                    (st', dev', dcs') :=
+                  (holDeclStepRelnEqStepNCml _ _ _).mpr ⟨k', hrem'⟩
+                have htailEval : smallEvalDec benv
+                    (st1, .decl d1, [.cdlocalG emptyDecEnv genv' ds'])
+                    (st', .err (.raise v)) :=
+                  ⟨dev', dcs', htailRtc, hstep⟩
+                have htail := ih benv genv' st1 st' d1 (.raise v) htailEval
+                have htail' : SmallEvalDecs
+                    (extendDecEnv env1 (extendDecEnv genv benv))
+                    st1 (d1 :: ds') (st', .err (.raise v)) := by
+                  have h2 := htail
+                  dsimp only [genv'] at h2
+                  rw [← extendDecEnv_assoc_private env1 genv benv] at h2
+                  exact h2
+                exact SmallEvalDecs.consVal hd htail'
+      | abort a =>
+          rcases h with ⟨dev', dcs', hrtc, hstep⟩
+          obtain ⟨n, hn⟩ :=
+            (holDeclStepRelnEqStepNCml benv _ _).mp hrtc
+          rcases stepNCml_suffix_projection benv extra n st (.decl d) []
+              (st', dev', dcs') hn with
+            ⟨cB, hproj, hsuf⟩ |
+              ⟨m, st1, env1, hmle, hprojM, _hactM, hrem⟩
+          · have hstep' : smallDeclStep benv (st', dev', cB ++ extra) =
+                .dabort a := by
+              rw [← hsuf]
+              exact hstep
+            by_cases hnb : cB = [] ∧ ∃ e, dev' = .env e
+            · rcases hnb with ⟨rfl, ⟨e, rfl⟩⟩
+              simp [smallDeclStep, smallDeclContinue, extra] at hstep'
+            · have hw := smallDeclStep_ctxtWeaken benv extra st' dev' cB hnb
+              rw [hstep'] at hw
+              have hbaseStep : smallDeclStep (collapseEnv benv extra)
+                  (st', dev', cB) = .dabort a :=
+                (appendCtxtResult_eq_dabort_iff extra _ a).mp hw.symm
+              rw [hbase] at hbaseStep
+              rw [hbase] at hproj
+              have hbaseRtc : Relation.ReflTransGen
+                  (smallDeclStepReln (extendDecEnv genv benv))
+                  (st, .decl d, []) (st', dev', cB) :=
+                (holDeclStepRelnEqStepNCml _ _ _).mpr ⟨n, hproj⟩
+              exact SmallEvalDecs.consErr ⟨dev', cB, hbaseRtc, hbaseStep⟩
+          · rw [hbase] at hprojM
+            have hd : smallEvalDec (extendDecEnv genv benv)
+                (st, .decl d, []) (st1, .val env1) :=
+              (holDeclStepRelnEqStepNCml _ _ _).mpr ⟨m, hprojM⟩
+            have hkpos : 1 ≤ n - m := by omega
+            cases hk : n - m with
+            | zero => omega
+            | succ k' =>
+                have hrem' : stepNCml benv (k' + 1)
+                    (.dstep (st1, .env env1, extra)) =
+                    .dstep (st', dev', dcs') := by
+                  simpa [hk] using hrem
+                rw [show stepNCml benv (k' + 1)
+                      (.dstep (st1, .env env1, extra)) =
+                    stepNCml benv k'
+                      (smallDeclStep benv (st1, .env env1, extra))
+                    from rfl] at hrem'
+                let genv' : SemEnv Value := extendDecEnv env1 genv
+                have hs : smallDeclStep benv
+                    (st1, .env env1,
+                      [.cdlocalG emptyDecEnv genv (d1 :: ds')]) =
+                    .dstep (st1, .decl d1,
+                      [.cdlocalG emptyDecEnv genv' ds']) := by
+                  simp [smallDeclStep, smallDeclContinue, genv']
+                rw [hs] at hrem'
+                have htailRtc : Relation.ReflTransGen
+                    (smallDeclStepReln benv)
+                    (st1, .decl d1, [.cdlocalG emptyDecEnv genv' ds'])
+                    (st', dev', dcs') :=
+                  (holDeclStepRelnEqStepNCml _ _ _).mpr ⟨k', hrem'⟩
+                have htailEval : smallEvalDec benv
+                    (st1, .decl d1, [.cdlocalG emptyDecEnv genv' ds'])
+                    (st', .err (.abort a)) :=
+                  ⟨dev', dcs', htailRtc, hstep⟩
+                have htail := ih benv genv' st1 st' d1 (.abort a) htailEval
+                have htail' : SmallEvalDecs
+                    (extendDecEnv env1 (extendDecEnv genv benv))
+                    st1 (d1 :: ds') (st', .err (.abort a)) := by
+                  have h2 := htail
+                  dsimp only [genv'] at h2
+                  rw [← extendDecEnv_assoc_private env1 genv benv] at h2
+                  exact h2
+                exact SmallEvalDecs.consVal hd htail'
+
+private theorem smallEvalDec_cdlocalG_to_smallEvalDecs {α : Type} :
+    ∀ (ds : List Dec) (benv genv : SemEnv Value)
+      (st : State α) (d : Dec)
+      (res : State α × Result (SemEnv Value) Value),
+      smallEvalDec benv (st, .decl d, [.cdlocalG emptyDecEnv genv ds]) res →
+      ∃ resBase : Result (SemEnv Value) Value,
+        SmallEvalDecs (extendDecEnv genv benv) st (d :: ds) (res.1, resBase) ∧
+        mapEnvResult genv resBase = res.2 := by
+  intro ds benv genv st d res h
+  rcases res with ⟨stR, resR⟩
+  cases resR with
+  | val e =>
+      obtain ⟨resBase, hse, hmap⟩ :=
+        smallEvalDec_cdlocalG_val_to_smallEvalDecs ds benv genv st stR d e h
+      exact ⟨resBase, hse, hmap⟩
+  | err err =>
+      cases err with
+      | «raise» v =>
+          exact ⟨.err (.raise v),
+            smallEvalDec_cdlocalG_err_to_smallEvalDecs ds benv genv st stR d
+              (.raise v) h,
+            rfl⟩
+      | abort a =>
+          exact ⟨.err (.abort a),
+            smallEvalDec_cdlocalG_err_to_smallEvalDecs ds benv genv st stR d
+              (.abort a) h,
+            rfl⟩
+
+private theorem reflTransGen_tail_of_deterministic_step {α : Type}
+    {R : α → α → Prop} (a a1 : α)
+    (hdet : ∀ c, R a c → c = a1)
+    {b : α} (h : Relation.ReflTransGen R a b) :
+    b = a ∨ Relation.ReflTransGen R a1 b := by
+  induction h with
+  | refl => exact Or.inl rfl
+  | @tail middle last hsteps hstep ih =>
+      rcases ih with hm | hm
+      · subst middle
+        have hlast : last = a1 := hdet last hstep
+        subst last
+        exact Or.inr Relation.ReflTransGen.refl
+      · exact Or.inr (Relation.ReflTransGen.tail hm hstep)
+
+private theorem smallDeclStepReln_dlocal_nil_cases {α : Type}
+    (env : SemEnv Value) (st : State α) (B : SmallDeclState α)
+    (h : Relation.ReflTransGen (smallDeclStepReln env)
+        (st, .decl (.dlocal [] []), []) B) :
+    B = (st, .decl (.dlocal [] []), []) ∨
+    B = (st, .env emptyDecEnv, [.cdlocalL emptyDecEnv [] []]) ∨
+    B = (st, .env emptyDecEnv, [.cdlocalG emptyDecEnv emptyDecEnv []]) ∨
+    B = (st, .env emptyDecEnv, []) := by
+  induction h with
+  | refl => exact Or.inl rfl
+  | @tail middle last _ hstep ih =>
+      rcases ih with h0 | h1 | h2 | h3
+      · rw [h0] at hstep
+        unfold smallDeclStepReln at hstep
+        have hs : smallDeclStep env (st, .decl (.dlocal [] []), []) =
+            .dstep (st, .env emptyDecEnv, [.cdlocalL emptyDecEnv [] []]) := by
+          simp [smallDeclStep]
+        rw [hs] at hstep
+        injection hstep with hlast
+        rw [← hlast]
+        exact Or.inr (Or.inl rfl)
+      · rw [h1] at hstep
+        unfold smallDeclStepReln at hstep
+        have hs : smallDeclStep env
+            (st, .env emptyDecEnv, [.cdlocalL emptyDecEnv [] []]) =
+            .dstep (st, .env emptyDecEnv,
+              [.cdlocalG emptyDecEnv emptyDecEnv []]) := by
+          simp [smallDeclStep, smallDeclContinue, extendDecEnv_empty_left]
+        rw [hs] at hstep
+        injection hstep with hlast
+        rw [← hlast]
+        exact Or.inr (Or.inr (Or.inl rfl))
+      · rw [h2] at hstep
+        unfold smallDeclStepReln at hstep
+        have hs : smallDeclStep env
+            (st, .env emptyDecEnv,
+              [.cdlocalG emptyDecEnv emptyDecEnv []]) =
+            .dstep (st, .env emptyDecEnv, []) := by
+          simp [smallDeclStep, smallDeclContinue, extendDecEnv_empty_left]
+        rw [hs] at hstep
+        injection hstep with hlast
+        rw [← hlast]
+        exact Or.inr (Or.inr (Or.inr rfl))
+      · rw [h3] at hstep
+        unfold smallDeclStepReln at hstep
+        have hs : smallDeclStep env (st, .env emptyDecEnv, []) = .ddone := by
+          simp [smallDeclStep, smallDeclContinue]
+        rw [hs] at hstep
+        cases hstep
+
+private theorem smallEvalDec_Dlocal_to_smallEvalDecs {α : Type}
+    (env : SemEnv Value) (st : State α) (ds : List Dec)
+    (res : State α × Result (SemEnv Value) Value)
+    (h : smallEvalDec env (st, .decl (.dlocal [] ds), []) res) :
+    SmallEvalDecs env st ds res := by
+  rcases res with ⟨st', res'⟩
+  cases ds with
+  | nil =>
+      cases res' with
+      | val e =>
+          have hrtc : Relation.ReflTransGen (smallDeclStepReln env)
+              (st, .decl (.dlocal [] []), []) (st', .env e, []) := h
+          rcases smallDeclStepReln_dlocal_nil_cases env st
+              (st', .env e, []) hrtc with h0 | h1 | h2 | h3
+          · simp at h0
+          · simp at h1
+          · simp at h2
+          · have hval : ((st', Result.val e) :
+                State α × Result (SemEnv Value) Value) =
+                (st, Result.val emptyDecEnv) := by
+              injection h3 with hst htail
+              injection htail with he hctx
+              injection he with he'
+              rw [hst, he']
+            rw [hval]
+            exact SmallEvalDecs.nil env st
+      | err err =>
+          cases err with
+          | «raise» v =>
+              rcases h with ⟨dev', dcs', hrtc, hstep⟩
+              rcases smallDeclStepReln_dlocal_nil_cases env st
+                  (st', dev', dcs') hrtc with h0 | h1 | h2 | h3
+              · rw [h0] at hstep
+                simp [smallDeclStep] at hstep
+              · rw [h1] at hstep
+                simp [smallDeclStep, smallDeclContinue] at hstep
+              · rw [h2] at hstep
+                simp [smallDeclStep, smallDeclContinue] at hstep
+              · rw [h3] at hstep
+                simp [smallDeclStep, smallDeclContinue] at hstep
+          | abort a =>
+              rcases h with ⟨dev', dcs', hrtc, hstep⟩
+              rcases smallDeclStepReln_dlocal_nil_cases env st
+                  (st', dev', dcs') hrtc with h0 | h1 | h2 | h3
+              · rw [h0] at hstep
+                simp [smallDeclStep] at hstep
+              · rw [h1] at hstep
+                simp [smallDeclStep, smallDeclContinue] at hstep
+              · rw [h2] at hstep
+                simp [smallDeclStep, smallDeclContinue] at hstep
+              · rw [h3] at hstep
+                simp [smallDeclStep, smallDeclContinue] at hstep
+  | cons d1 ds' =>
+      let S0 : SmallDeclState α :=
+        (st, .decl (.dlocal [] (d1 :: ds')), [])
+      let S1 : SmallDeclState α :=
+        (st, .env emptyDecEnv, [.cdlocalL emptyDecEnv [] (d1 :: ds')])
+      let S2 : SmallDeclState α :=
+        (st, .env emptyDecEnv,
+          [.cdlocalG emptyDecEnv emptyDecEnv (d1 :: ds')])
+      let S3 : SmallDeclState α :=
+        (st, .decl d1, [.cdlocalG emptyDecEnv emptyDecEnv ds'])
+      have h1 : smallDeclStep env S0 = .dstep S1 := by
+        simp [S0, S1, smallDeclStep]
+      have h2 : smallDeclStep env S1 = .dstep S2 := by
+        simp [S1, S2, smallDeclStep, smallDeclContinue, extendDecEnv_empty_left]
+      have h3 : smallDeclStep env S2 = .dstep S3 := by
+        simp [S2, S3, smallDeclStep, smallDeclContinue, extendDecEnv_empty_left]
+      have hstrip : ∀ (X : SmallDeclState α),
+          Relation.ReflTransGen (smallDeclStepReln env) S0 X →
+          X = S0 ∨ X = S1 ∨ X = S2 ∨
+            Relation.ReflTransGen (smallDeclStepReln env) S3 X := by
+        intro X hX
+        have hdet0 : ∀ Y, smallDeclStepReln env S0 Y → Y = S1 := by
+          intro Y hY
+          unfold smallDeclStepReln at hY
+          rw [h1] at hY
+          injection hY with hEq
+          exact hEq.symm
+        have hdet1 : ∀ Y, smallDeclStepReln env S1 Y → Y = S2 := by
+          intro Y hY
+          unfold smallDeclStepReln at hY
+          rw [h2] at hY
+          injection hY with hEq
+          exact hEq.symm
+        have hdet2 : ∀ Y, smallDeclStepReln env S2 Y → Y = S3 := by
+          intro Y hY
+          unfold smallDeclStepReln at hY
+          rw [h3] at hY
+          injection hY with hEq
+          exact hEq.symm
+        rcases reflTransGen_tail_of_deterministic_step S0 S1 hdet0 hX with
+          hX0 | hX1
+        · exact Or.inl hX0
+        · rcases reflTransGen_tail_of_deterministic_step S1 S2 hdet1
+              hX1 with hX1' | hX2
+          · exact Or.inr (Or.inl hX1')
+          · rcases reflTransGen_tail_of_deterministic_step S2 S3 hdet2
+                hX2 with hX2' | hX3
+            · exact Or.inr (Or.inr (Or.inl hX2'))
+            · exact Or.inr (Or.inr (Or.inr hX3))
+      cases res' with
+      | val e =>
+          have hrtc : Relation.ReflTransGen (smallDeclStepReln env)
+              S0 (st', .env e, []) := h
+          rcases hstrip (st', .env e, []) hrtc with h0 | h1 | h2 | h3rtc
+          · simp [S0] at h0
+          · simp [S1] at h1
+          · simp [S2] at h2
+          · have hsmall : smallEvalDec env S3 (st', .val e) := h3rtc
+            obtain ⟨resBase, hse, hmap⟩ :=
+              smallEvalDec_cdlocalG_to_smallEvalDecs ds' env emptyDecEnv
+                st d1 (st', .val e) hsmall
+            rw [extendDecEnv_empty_left] at hse
+            rw [mapEnvResult_empty] at hmap
+            rw [hmap] at hse
+            exact hse
+      | err err =>
+          cases err with
+          | «raise» v =>
+              rcases h with ⟨dev', dcs', hrtc, hstep⟩
+              rcases hstrip (st', dev', dcs') hrtc with h0 | h1 | h2 | h3rtc
+              · rw [h0] at hstep
+                rw [h1] at hstep
+                cases hstep
+              · rw [h1] at hstep
+                rw [h2] at hstep
+                cases hstep
+              · rw [h2] at hstep
+                rw [h3] at hstep
+                cases hstep
+              · have hsmall : smallEvalDec env S3 (st', .err (.raise v)) :=
+                  ⟨dev', dcs', h3rtc, hstep⟩
+                obtain ⟨resBase, hse, hmap⟩ :=
+                  smallEvalDec_cdlocalG_to_smallEvalDecs ds' env emptyDecEnv
+                    st d1 (st', .err (.raise v)) hsmall
+                rw [extendDecEnv_empty_left] at hse
+                rw [mapEnvResult_empty] at hmap
+                rw [hmap] at hse
+                exact hse
+          | abort a =>
+              rcases h with ⟨dev', dcs', hrtc, hstep⟩
+              rcases hstrip (st', dev', dcs') hrtc with h0 | h1 | h2 | h3rtc
+              · rw [h0] at hstep
+                rw [h1] at hstep
+                cases hstep
+              · rw [h1] at hstep
+                rw [h2] at hstep
+                cases hstep
+              · rw [h2] at hstep
+                rw [h3] at hstep
+                cases hstep
+              · have hsmall : smallEvalDec env S3 (st', .err (.abort a)) :=
+                  ⟨dev', dcs', h3rtc, hstep⟩
+                obtain ⟨resBase, hse, hmap⟩ :=
+                  smallEvalDec_cdlocalG_to_smallEvalDecs ds' env emptyDecEnv
+                    st d1 (st', .err (.abort a)) hsmall
+                rw [extendDecEnv_empty_left] at hse
+                rw [mapEnvResult_empty] at hmap
+                rw [hmap] at hse
+                exact hse
+
+/-- HOL `small_eval_decs_eq_Dlocal`
+    (`itree_semanticsEquivScript.sml:1666-1674`).
+    Longer than 2x HOL's 8-line proof because the unported bigSmallEquiv
+    route is replaced by the private forward and reverse small-step Dlocal
+    simulations. The HOL predicate equality is rendered pointwise over the
+    result pair. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "small_eval_decs_eq_Dlocal" 1666]
+theorem holSmallEvalDecsEqDlocal {α : Type} (env : SemEnv Value)
+    (st : State α) (prog : List Dec)
+    (res : State α × Result (SemEnv Value) Value) :
+    smallEvalDec env (st, .decl (.dlocal [] prog), []) res ↔
+      SmallEvalDecs env st prog res := by
+  constructor
+  · intro h
+    exact smallEvalDec_Dlocal_to_smallEvalDecs env st prog res h
+  · intro h
+    rcases res with ⟨st', res⟩
+    exact smallEvalDecs_to_smallEvalDec_Dlocal env st st' prog res h
+
+/-- HOL `trace_prefix_small_eval_decs_termination`
+    (`itree_semanticsEquivScript.sml:1701-1727`).
+    Longer than 2x HOL's 25-line proof because the Dlocal conversion and
+    reverse small-step decomposition helpers are explicit. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "trace_prefix_small_eval_decs_termination" 1701]
+theorem holTracePrefixSmallEvalDecsTermination {α : Type}
+    (n : Nat) (st : State α) (env : SemEnv Value) (ds : List Dec)
+    (io : List HolIoEvent)
+    (h : tracePrefix n (itreeFfi st) (holItreeOf st env ds) =
+      (io, some ItreeResult.termination)) :
+    ∃ (st' : State α) (e : SemEnv Value) (v : Value),
+      (SmallEvalDecs env st ds (st', .val e) ∨
+        SmallEvalDecs env st ds (st', .err (.raise v))) ∧
+      st'.ffi.ioEvents = st.ffi.ioEvents ++ io := by
+  have hdrel : dstateRel (holDstateOf st) st :=
+    (holDstateRelDstateOf (holDstateOf st) st).mpr rfl
+  have hdevrel : DevalRel (.decl (.dlocal [] ds)) (.decl (.dlocal [] ds)) :=
+    DevalRel.decl _
+  have htrace : ∃ k, tracePrefix k (st.ffi.oracle, st.ffi.ffiState)
+      (holInterp env (.dstep (holDstateOf st)
+        (.decl (.dlocal [] ds)) [])) =
+        (io, some ItreeResult.termination) :=
+    ⟨n, by simpa [holItreeOf, itreeFfi] using h⟩
+  obtain ⟨dst, ffi', hrtc, hget, hio, hstep⟩ :=
+    (holTracePrefixDecTermination (holDstateOf st) st
+      (.decl (.dlocal [] ds)) (.decl (.dlocal [] ds)) st.ffi.oracle
+      st.ffi.ffiState env [] io ⟨hdrel, hdevrel⟩).mp htrace
+  rcases dst with ⟨st', dev', dcs'⟩
+  have hffiEq : st'.ffi = ffi' := by
+    simpa [dgetFfi] using hget
+  have hio' : st'.ffi.ioEvents = st.ffi.ioEvents ++ io := by
+    rw [hffiEq]
+    exact hio
+  have hrtc' : Relation.ReflTransGen (smallDeclStepReln env)
+      (st, .decl (.dlocal [] ds), []) (st', dev', dcs') := by
+    simpa [state_ffi_mk_self] using hrtc
+  rcases hstep with hdone | ⟨v, hv⟩
+  · have hdev : ∃ e, dev' = .env e ∧ dcs' = [] :=
+      (holDeclStepToDdone env st' dev' dcs').mp hdone
+    rcases hdev with ⟨e, rfl, rfl⟩
+    have hsmall : smallEvalDec env
+        (st, .decl (.dlocal [] ds), []) (st', .val e) := hrtc'
+    have hse := smallEvalDec_Dlocal_to_smallEvalDecs env st ds
+      (st', .val e) hsmall
+    exact ⟨st', e, Value.conv none [], Or.inl hse, hio'⟩
+  · have hsmall : smallEvalDec env
+        (st, .decl (.dlocal [] ds), []) (st', .err (.raise v)) :=
+      ⟨dev', dcs', hrtc', hv⟩
+    have hse := smallEvalDec_Dlocal_to_smallEvalDecs env st ds
+      (st', .err (.raise v)) hsmall
+    exact ⟨st', emptyDecEnv, v, Or.inr hse, hio'⟩
+
+/-- HOL `trace_prefix_small_eval_decs_type_error`
+    (`itree_semanticsEquivScript.sml:1753-1771`).
+    Longer than 2x HOL's 18-line proof because the Dlocal conversion and
+    reverse small-step decomposition helpers are explicit. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "trace_prefix_small_eval_decs_type_error" 1753]
+theorem holTracePrefixSmallEvalDecsTypeError {α : Type}
+    (n : Nat) (st : State α) (env : SemEnv Value) (ds : List Dec)
+    (io : List HolIoEvent)
+    (h : tracePrefix n (itreeFfi st) (holItreeOf st env ds) =
+      (io, some ItreeResult.error)) :
+    ∃ st' : State α,
+      SmallEvalDecs env st ds (st', .err (.abort .typeError)) := by
+  have hdrel : dstateRel (holDstateOf st) st :=
+    (holDstateRelDstateOf (holDstateOf st) st).mpr rfl
+  have hdevrel : DevalRel (.decl (.dlocal [] ds)) (.decl (.dlocal [] ds)) :=
+    DevalRel.decl _
+  have htrace : ∃ k, tracePrefix k (st.ffi.oracle, st.ffi.ffiState)
+      (holInterp env (.dstep (holDstateOf st)
+        (.decl (.dlocal [] ds)) [])) =
+        (io, some ItreeResult.error) :=
+    ⟨n, by simpa [holItreeOf, itreeFfi] using h⟩
+  obtain ⟨dst, ffi', hrtc, hget, hio, hstep⟩ :=
+    (holTracePrefixDecError (holDstateOf st) st
+      (.decl (.dlocal [] ds)) (.decl (.dlocal [] ds)) st.ffi.oracle
+      st.ffi.ffiState env [] io ⟨hdrel, hdevrel⟩).mp htrace
+  rcases dst with ⟨st', dev', dcs'⟩
+  have hrtc' : Relation.ReflTransGen (smallDeclStepReln env)
+      (st, .decl (.dlocal [] ds), []) (st', dev', dcs') := by
+    simpa [state_ffi_mk_self] using hrtc
+  have hsmall : smallEvalDec env
+      (st, .decl (.dlocal [] ds), []) (st', .err (.abort .typeError)) :=
+    ⟨dev', dcs', hrtc', hstep⟩
+  exact ⟨st', smallEvalDec_Dlocal_to_smallEvalDecs env st ds
+    (st', .err (.abort .typeError)) hsmall⟩
+
+/-- HOL `trace_prefix_small_eval_decs_ffi_error`
+    (`itree_semanticsEquivScript.sml:1799-1818`).
+    Longer than 2x HOL's 20-line proof because the Dlocal conversion and
+    reverse small-step decomposition helpers are explicit. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "trace_prefix_small_eval_decs_ffi_error" 1799]
+theorem holTracePrefixSmallEvalDecsFfiError {α : Type}
+    (n : Nat) (st : State α) (env : SemEnv Value) (ds : List Dec)
+    (io : List HolIoEvent) (s : HolFfiName) (conf ws : List (BitVec 8))
+    (outcome : HolFfiOutcome)
+    (h : tracePrefix n (itreeFfi st) (holItreeOf st env ds) =
+      (io, some (ItreeResult.finalFFI (s, conf, ws) outcome))) :
+    ∃ st' : State α,
+      SmallEvalDecs env st ds
+        (st', .err (.abort (.ffiError (HolFinalEvent.mk s conf ws outcome)))) ∧
+      st'.ffi.ioEvents = st.ffi.ioEvents ++ io := by
+  have hdrel : dstateRel (holDstateOf st) st :=
+    (holDstateRelDstateOf (holDstateOf st) st).mpr rfl
+  have hdevrel : DevalRel (.decl (.dlocal [] ds)) (.decl (.dlocal [] ds)) :=
+    DevalRel.decl _
+  have htrace : ∃ k, tracePrefix k (st.ffi.oracle, st.ffi.ffiState)
+      (holInterp env (.dstep (holDstateOf st)
+        (.decl (.dlocal [] ds)) [])) =
+        (io, some (ItreeResult.finalFFI (s, conf, ws) outcome)) :=
+    ⟨n, by simpa [holItreeOf, itreeFfi] using h⟩
+  obtain ⟨dst, ffi', hrtc, hget, hio, hstep⟩ :=
+    (holTracePrefixDecFinalFFI (holDstateOf st) st
+      (.decl (.dlocal [] ds)) (.decl (.dlocal [] ds)) st.ffi.oracle
+      st.ffi.ffiState env [] io s conf ws outcome
+      ⟨hdrel, hdevrel⟩).mp htrace
+  rcases dst with ⟨st', dev', dcs'⟩
+  have hffiEq : st'.ffi = ffi' := by
+    simpa [dgetFfi] using hget
+  have hio' : st'.ffi.ioEvents = st.ffi.ioEvents ++ io := by
+    rw [hffiEq]
+    exact hio
+  have hrtc' : Relation.ReflTransGen (smallDeclStepReln env)
+      (st, .decl (.dlocal [] ds), []) (st', dev', dcs') := by
+    simpa [state_ffi_mk_self] using hrtc
+  have hsmall : smallEvalDec env (st, .decl (.dlocal [] ds), [])
+      (st', .err (.abort (.ffiError (HolFinalEvent.mk s conf ws outcome)))) :=
+    ⟨dev', dcs', hrtc', hstep⟩
+  exact ⟨st', smallEvalDec_Dlocal_to_smallEvalDecs env st ds
+    (st', .err (.abort (.ffiError (HolFinalEvent.mk s conf ws outcome))))
+    hsmall, hio'⟩
 
 end Flapjack.AltSemantics

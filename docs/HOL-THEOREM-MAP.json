@@ -170025,5 +170025,45 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Source comparison with the typed capture small_eval_decs_trace_prefix_ffi_error_typed: HOL states small_eval_decs env st ds (st',Rerr (Rabort (Rffi_error (Final_event s conf ws outcome)))) ⇒ ∃ n io. trace_prefix n (itree_ffi st) (itree_of st env ds) = (io,SOME (FinalFFI (s,conf,ws) outcome)) ∧ st'.ffi.io_events = st.ffi.io_events ++ io. Lean holSmallEvalDecsTracePrefixFfiError keeps the free-variable binder order env, st, ds, st', s, conf, ws, outcome with state type α, renders the final event as HolFinalEvent.mk s conf ws outcome, the abort as .err (.abort (.ffiError ...)), itree_ffi as itreeFfi, itree_of as holItreeOf and the result as some (ItreeResult.finalFFI (s, conf, ws) outcome). The private direct small-step Dlocal forward simulation produces smallEvalDec for Decl (Dlocal [] ds), and holTracePrefixDecFinalFFI with smallEvalDec_rtc_io_prefix gives the result and io suffix. Longer than 2x HOL's 24-line proof because those helpers are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holInterp/holStepUntilHalt/holStepN/holDstep/holEstep/holApplication/doAppStore and stepNCml/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holSmallEvalDecsEqDlocal",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "small_eval_decs_eq_Dlocal",
+  "hol_line": 1666,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_eval_decs_eq_Dlocal_typed: HOL states the function equality small_eval_dec env (st,Decl (Dlocal [] prog),[]) = small_eval_decs env st prog on the shared result carrier. Lean holSmallEvalDecsEqDlocal keeps the free-variable binder order env, st, prog with state type α and renders the HOL bool-predicate equality pointwise as smallEvalDec env (st, .decl (.dlocal [] prog), []) res ↔ SmallEvalDecs env st prog res with the result-pair binder res. Since bigSmallEquivScript is unported, the private forward smallEvalDecs_to_smallEvalDec_Dlocal simulation and reverse smallEvalDec_Dlocal_to_smallEvalDecs decomposition (smallEvalDec_cdlocalG_to_smallEvalDecs, nil reachability and deterministic three-step prefix) prove the two directions. Longer than 2x HOL's 8-line proof because those helpers are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through smallEvalDec/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holTracePrefixSmallEvalDecsTermination",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "trace_prefix_small_eval_decs_termination",
+  "hol_line": 1701,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture trace_prefix_small_eval_decs_termination_typed: HOL states trace_prefix n (itree_ffi st) (itree_of st env ds) = (io,SOME Termination) ⇒ ∃ st' e v. (small_eval_decs env st ds (st',Rval e) ∨ small_eval_decs env st ds (st',Rerr (Rraise v))) ∧ st'.ffi.io_events = st.ffi.io_events ++ io. Lean holTracePrefixSmallEvalDecsTermination keeps the free-variable binder order n, st, env, ds, io with state type α, renders itree_ffi as itreeFfi, itree_of as holItreeOf and SOME Termination as some ItreeResult.termination, and keeps the existential order st', e, v with the same disjunction. The proof applies holTracePrefixDecTermination and holDeclStepToDdone, converts the RTC to smallEvalDec via holSmallEvalDecsEqDlocal, and produces the required arbitrary other witness (Value.conv none [] or emptyDecEnv). Longer than 2x HOL's 25-line proof because the reverse decomposition helpers are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holInterp/holStepUntilHalt/holStepN/holDstep/holEstep/holApplication/doAppStore and stepNCml/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holTracePrefixSmallEvalDecsTypeError",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "trace_prefix_small_eval_decs_type_error",
+  "hol_line": 1753,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture trace_prefix_small_eval_decs_type_error_typed: HOL states trace_prefix n (itree_ffi st) (itree_of st env ds) = (io,SOME Error) ⇒ ∃ st'. small_eval_decs env st ds (st',Rerr (Rabort Rtype_error)). Lean holTracePrefixSmallEvalDecsTypeError keeps the free-variable binder order n, st, env, ds, io with state type α, renders itree_ffi as itreeFfi, itree_of as holItreeOf, SOME Error as some ItreeResult.error and Rabort Rtype_error as .err (.abort .typeError). The proof applies holTracePrefixDecError and the reverse Dlocal decomposition holSmallEvalDecsEqDlocal. Longer than 2x HOL's 18-line proof because the reverse decomposition helpers are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holInterp/holStepUntilHalt/holStepN/holDstep/holEstep/holApplication/doAppStore and stepNCml/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holTracePrefixSmallEvalDecsFfiError",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "trace_prefix_small_eval_decs_ffi_error",
+  "hol_line": 1799,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture trace_prefix_small_eval_decs_ffi_error_typed: HOL states trace_prefix n (itree_ffi st) (itree_of st env ds) = (io,SOME (FinalFFI (s,conf,ws) outcome)) ⇒ ∃ st'. small_eval_decs env st ds (st',Rerr (Rabort (Rffi_error (Final_event s conf ws outcome)))) ∧ st'.ffi.io_events = st.ffi.io_events ++ io. Lean holTracePrefixSmallEvalDecsFfiError keeps the free-variable binder order n, st, env, ds, io, s, conf, ws, outcome with state type α, renders the final event as HolFinalEvent.mk s conf ws outcome, the abort as .err (.abort (.ffiError ...)), itree_ffi as itreeFfi, itree_of as holItreeOf and the result as some (ItreeResult.finalFFI (s, conf, ws) outcome). The proof applies holTracePrefixDecFinalFFI, transports the FFI state and io suffix from dgetFfi, and uses the reverse Dlocal decomposition holSmallEvalDecsEqDlocal. Longer than 2x HOL's 20-line proof because the reverse decomposition helpers are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holInterp/holStepUntilHalt/holStepN/holDstep/holEstep/holApplication/doAppStore and stepNCml/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
 }
 ]
