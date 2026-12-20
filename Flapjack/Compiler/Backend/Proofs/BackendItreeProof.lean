@@ -386,6 +386,88 @@ private theorem holDivVis_ne_ret {α ε ρ : Type} [Nonempty ρ]
     holDivVis d f ≠ holDivTreeRet r :=
   fun h => (holDivItree_distinct (α := α) (ε := ε) (ρ := ρ)).2.1 r f d h.symm
 
+private theorem holDivRet_ne_div {α ε ρ : Type} [Nonempty ρ] (r : ρ) :
+    (holDivTreeRet r : HolDivItree α ε ρ) ≠ holDivDiv :=
+  fun h => (holDivItree_distinct (α := α) (ε := ε) (ρ := ρ)).1 r h
+
+private theorem holDivRet_ne_vis {α ε ρ : Type} [Nonempty ρ] (r : ρ)
+    (d : ε) (f : α → HolDivItree α ε ρ) :
+    (holDivTreeRet r : HolDivItree α ε ρ) ≠ holDivVis d f :=
+  fun h => (holDivItree_distinct (α := α) (ε := ε) (ρ := ρ)).2.1 r f d h
+
+private theorem holFfiInvariant_ret {A B γ δ ρ : Type} [Nonempty ρ]
+    (f : (A × B × List γ) → HolFfiOutcome → ρ) (x : ρ) :
+    HolFfiInvariant (δ := δ) f
+      (holDivTreeRet (α := HolFfiOutcome ⊕ List δ) (ε := A × B × List γ) x) ↔
+      ∀ (e : A × B × List γ) (input : HolFfiOutcome), x ≠ f e input := by
+  rw [HolFfiInvariant_cases]
+  constructor
+  · rintro (⟨y, hy, hne⟩ | hdiv | ⟨e, g, hvis, _, _, _⟩)
+    · obtain rfl := (holDivRet_inj x y).mp hy
+      exact hne
+    · exact False.elim (holDivRet_ne_div x hdiv)
+    · exact False.elim (holDivRet_ne_vis x e g hvis)
+  · intro hne
+    exact Or.inl ⟨x, rfl, hne⟩
+
+private theorem holFfiInvariant_div {A B γ δ ρ : Type} [Nonempty ρ]
+    (f : (A × B × List γ) → HolFfiOutcome → ρ) :
+    HolFfiInvariant f
+      (holDivDiv : HolDivItree (HolFfiOutcome ⊕ List δ) (A × B × List γ) ρ) := by
+  rw [HolFfiInvariant_cases]
+  exact Or.inr (Or.inl rfl)
+
+private theorem holFfiInvariant_vis {A B γ δ ρ : Type} [Nonempty ρ]
+    (f : (A × B × List γ) → HolFfiOutcome → ρ)
+    (e : A × B × List γ)
+    (g : (HolFfiOutcome ⊕ List δ) →
+      HolDivItree (HolFfiOutcome ⊕ List δ) (A × B × List γ) ρ) :
+    HolFfiInvariant f (holDivVis e g) ↔
+      (∀ outcome : HolFfiOutcome,
+        g (.inl outcome) = holDivTreeRet (f e outcome)) ∧
+      (∀ input : List δ, input.length ≠ e.2.2.length →
+        g (.inr input) = holDivTreeRet (f e .failed)) ∧
+      (∀ input : List δ, input.length = e.2.2.length →
+        HolFfiInvariant f (g (.inr input))) := by
+  rw [HolFfiInvariant_cases]
+  constructor
+  · rintro (⟨x, hret, _⟩ | hdiv | ⟨e', g', hvis, h1, h2, h3⟩)
+    · exact False.elim (holDivVis_ne_ret e g x hret)
+    · exact False.elim (holDivVis_ne_div e g hdiv)
+    · obtain ⟨rfl, rfl⟩ := (holDivVis_inj e g e' g').mp hvis
+      exact ⟨h1, h2, h3⟩
+  · rintro ⟨h1, h2, h3⟩
+    exact Or.inr (Or.inr ⟨e, g, rfl, h1, h2, h3⟩)
+
+private theorem list_zip_inj_left {α β : Type} (ws ws' : List α)
+    (ys : List β) (h1 : ws.length = ys.length)
+    (h2 : ws'.length = ys.length) (h : ws.zip ys = ws'.zip ys) :
+    ws = ws' := by
+  induction ys generalizing ws ws' with
+  | nil =>
+      cases ws with
+      | nil =>
+          cases ws' with
+          | nil => rfl
+          | cons _ _ => simp at h2
+      | cons _ _ => simp at h1
+  | cons y ys ih =>
+      cases ws with
+      | nil => simp at h1
+      | cons a as =>
+          cases ws' with
+          | nil => simp at h2
+          | cons b bs =>
+              simp only [List.zip_cons_cons, List.cons.injEq] at h
+              obtain ⟨hhead, htail⟩ := h
+              have hab : a = b := congrArg Prod.fst hhead
+              subst hab
+              have h1' : as.length = ys.length := by simpa using h1
+              have h2' : bs.length = ys.length := by simpa using h2
+              have htail' := ih as bs h1' h2' htail
+              subst htail'
+              rfl
+
 /-- HOL `prune_eq_bisimilar_up_to_oom`
     (`backend_itreeProofScript.sml:84-100`).  The proof is longer than 2x HOL's
     proof because coinduction, Vis inversion, and list induction are explicit
@@ -633,12 +715,11 @@ theorem holFfiInvariant_machineSemItree {width : Nat} [NeZero width]
         rcases hfi : f input with ⟨mc', ms'⟩
         exact ⟨mc', ms', rfl⟩
 
-private theorem tracePrefix_succ_vis_backend {σ : Type} (n : Nat)
-    (oracle : HolOracle σ) (ffiSt : σ)
+private theorem tracePrefix_succ_vis_backend {σ ρ : Type} [Nonempty ρ]
+    (n : Nat) (oracle : HolOracle σ) (ffiSt : σ)
     (s : HolFfiName) (conf ws : List (BitVec 8))
     (f : HolFfiOutcome ⊕ List (BitVec 8) →
-      HolDivItree (HolFfiOutcome ⊕ List (BitVec 8)) AltSemantics.FfiEvent
-        ItreeResult) :
+      HolDivItree (HolFfiOutcome ⊕ List (BitVec 8)) AltSemantics.FfiEvent ρ) :
     tracePrefix (n + 1) (oracle, ffiSt)
       (holDivVis (s, conf, ws) f) =
       match oracle s ffiSt conf ws with
@@ -650,6 +731,310 @@ private theorem tracePrefix_succ_vis_backend {σ : Type} (n : Nat)
       | .final outcome => tracePrefix n (oracle, ffiSt) (f (.inl outcome)) := by
   conv_lhs => unfold tracePrefix
   rfl
+
+private theorem tracePrefix_succ_ret_backend {σ ρ : Type} [Nonempty ρ]
+    (n : Nat) (oracle : HolOracle σ) (ffiSt : σ) (r : ρ) :
+    tracePrefix (n + 1) (oracle, ffiSt)
+      (holDivTreeRet (α := HolFfiOutcome ⊕ List (BitVec 8))
+        (ε := AltSemantics.FfiEvent) (ρ := ρ) r) = ([], some r) := by
+  conv_lhs => unfold tracePrefix
+  simp [holDivRet_rep_nil]
+
+private theorem tracePrefix_succ_div_backend {σ ρ : Type} [Nonempty ρ]
+    (n : Nat) (oracle : HolOracle σ) (ffiSt : σ) :
+    tracePrefix (n + 1) (oracle, ffiSt)
+      (holDivDiv (α := HolFfiOutcome ⊕ List (BitVec 8))
+        (ε := AltSemantics.FfiEvent) (ρ := ρ)) = ([], none) := by
+  conv_lhs => unfold tracePrefix
+  simp [holDivDiv_rep_nil]
+
+private theorem tracePrefix_listOracle_nil {ρ : Type} [Nonempty ρ]
+    (n : Nat) (e : AltSemantics.FfiEvent)
+    (f : HolFfiOutcome ⊕ List (BitVec 8) →
+      HolDivItree (HolFfiOutcome ⊕ List (BitVec 8)) AltSemantics.FfiEvent ρ) :
+    tracePrefix (n + 1) (holListOracle, ([] : List (HolFfiOutcome ⊕ List (BitVec 8))))
+        (holDivVis e f) =
+      tracePrefix n (holListOracle, []) (f (.inl .diverged)) := by
+  rw [tracePrefix_succ_vis_backend]
+  rfl
+
+private theorem tracePrefix_listOracle_inl {ρ : Type} [Nonempty ρ]
+    (n : Nat) (out : HolFfiOutcome)
+    (xs : List (HolFfiOutcome ⊕ List (BitVec 8)))
+    (e : AltSemantics.FfiEvent)
+    (f : HolFfiOutcome ⊕ List (BitVec 8) →
+      HolDivItree (HolFfiOutcome ⊕ List (BitVec 8)) AltSemantics.FfiEvent ρ) :
+    tracePrefix (n + 1) (holListOracle, (.inl out :: xs : List (HolFfiOutcome ⊕ List (BitVec 8))))
+        (holDivVis e f) =
+      tracePrefix n (holListOracle, .inl out :: xs) (f (.inl out)) := by
+  rw [tracePrefix_succ_vis_backend]
+  rfl
+
+private theorem tracePrefix_listOracle_inr {ρ : Type} [Nonempty ρ]
+    (n : Nat) (ws1 : List (BitVec 8))
+    (xs : List (HolFfiOutcome ⊕ List (BitVec 8)))
+    (e : AltSemantics.FfiEvent)
+    (f : HolFfiOutcome ⊕ List (BitVec 8) →
+      HolDivItree (HolFfiOutcome ⊕ List (BitVec 8)) AltSemantics.FfiEvent ρ) :
+    tracePrefix (n + 1) (holListOracle, (.inr ws1 :: xs : List (HolFfiOutcome ⊕ List (BitVec 8))))
+        (holDivVis e f) =
+      let p := tracePrefix n (holListOracle, xs) (f (.inr ws1))
+      if e.2.2.length ≠ ws1.length then p
+      else ({ name := e.1, configuration := e.2.1,
+              bytes := e.2.2.zip ws1 } :: p.1, p.2) := by
+  rw [tracePrefix_succ_vis_backend]
+  rfl
+
+private theorem tracePrefix_succ_vis_inl {ρ : Type} [Nonempty ρ]
+    (n : Nat) (out : HolFfiOutcome)
+    (xs : List (HolFfiOutcome ⊕ List (BitVec 8)))
+    (e : AltSemantics.FfiEvent)
+    (f : HolFfiOutcome ⊕ List (BitVec 8) →
+      HolDivItree (HolFfiOutcome ⊕ List (BitVec 8)) AltSemantics.FfiEvent ρ) :
+    tracePrefix (n + 1) (holListOracle, .inl out :: xs) (holDivVis e f) =
+      tracePrefix n (holListOracle, .inl out :: xs) (f (.inl out)) := by
+  rw [tracePrefix_listOracle_inl]
+
+private theorem tracePrefix_succ_vis_inr_mismatch {ρ : Type} [Nonempty ρ]
+    (n : Nat) (ws1 : List (BitVec 8))
+    (xs : List (HolFfiOutcome ⊕ List (BitVec 8)))
+    (e : AltSemantics.FfiEvent)
+    (f : HolFfiOutcome ⊕ List (BitVec 8) →
+      HolDivItree (HolFfiOutcome ⊕ List (BitVec 8)) AltSemantics.FfiEvent ρ)
+    (hne : e.2.2.length ≠ ws1.length) :
+    tracePrefix (n + 1) (holListOracle, .inr ws1 :: xs) (holDivVis e f) =
+      tracePrefix n (holListOracle, xs) (f (.inr ws1)) := by
+  rw [tracePrefix_listOracle_inr]
+  simp only [if_pos hne]
+
+private theorem tracePrefix_succ_vis_inr_match {ρ : Type} [Nonempty ρ]
+    (n : Nat) (ws1 : List (BitVec 8))
+    (xs : List (HolFfiOutcome ⊕ List (BitVec 8)))
+    (e : AltSemantics.FfiEvent)
+    (f : HolFfiOutcome ⊕ List (BitVec 8) →
+      HolDivItree (HolFfiOutcome ⊕ List (BitVec 8)) AltSemantics.FfiEvent ρ)
+    (hlen : e.2.2.length = ws1.length) :
+    tracePrefix (n + 1) (holListOracle, .inr ws1 :: xs) (holDivVis e f) =
+      (({ name := e.1, configuration := e.2.1,
+          bytes := e.2.2.zip ws1 } : HolIoEvent) ::
+          (tracePrefix n (holListOracle, xs) (f (.inr ws1))).1,
+        (tracePrefix n (holListOracle, xs) (f (.inr ws1))).2) := by
+  rw [tracePrefix_listOracle_inr]
+  have hnot : ¬ e.2.2.length ≠ ws1.length := by
+    simp [hlen]
+  simp only [if_neg hnot]
+
+private theorem tracePrefix_one_ret {σ ρ : Type} [Nonempty ρ]
+    (oracle : HolOracle σ) (ffiSt : σ) (r : ρ) :
+    tracePrefix 1 (oracle, ffiSt)
+      (holDivTreeRet (α := HolFfiOutcome ⊕ List (BitVec 8))
+        (ε := AltSemantics.FfiEvent) (ρ := ρ) r) = ([], some r) := by
+  simpa using tracePrefix_succ_ret_backend (σ := σ) (ρ := ρ) 0 oracle ffiSt r
+
+private theorem tracePrefix_two_ret {σ ρ : Type} [Nonempty ρ]
+    (oracle : HolOracle σ) (ffiSt : σ) (r : ρ) :
+    tracePrefix 2 (oracle, ffiSt)
+      (holDivTreeRet (α := HolFfiOutcome ⊕ List (BitVec 8))
+        (ε := AltSemantics.FfiEvent) (ρ := ρ) r) = ([], some r) := by
+  simpa using tracePrefix_succ_ret_backend (σ := σ) (ρ := ρ) 1 oracle ffiSt r
+
+private theorem tracePrefix_one_div {σ ρ : Type} [Nonempty ρ]
+    (oracle : HolOracle σ) (ffiSt : σ) :
+    tracePrefix 1 (oracle, ffiSt)
+      (holDivDiv (α := HolFfiOutcome ⊕ List (BitVec 8))
+        (ε := AltSemantics.FfiEvent) (ρ := ρ)) = ([], none) := by
+  simpa using tracePrefix_succ_div_backend (σ := σ) (ρ := ρ) 0 oracle ffiSt
+
+private theorem tracePrefix_two_div {σ ρ : Type} [Nonempty ρ]
+    (oracle : HolOracle σ) (ffiSt : σ) :
+    tracePrefix 2 (oracle, ffiSt)
+      (holDivDiv (α := HolFfiOutcome ⊕ List (BitVec 8))
+        (ε := AltSemantics.FfiEvent) (ρ := ρ)) = ([], none) := by
+  simpa using tracePrefix_succ_div_backend (σ := σ) (ρ := ρ) 1 oracle ffiSt
+
+private theorem tracePrefix_one_vis_nil {ρ : Type} [Nonempty ρ]
+    (e : AltSemantics.FfiEvent)
+    (f : HolFfiOutcome ⊕ List (BitVec 8) →
+      HolDivItree (HolFfiOutcome ⊕ List (BitVec 8)) AltSemantics.FfiEvent ρ) :
+    tracePrefix 1 (holListOracle,
+        ([] : List (HolFfiOutcome ⊕ List (BitVec 8))))
+      (holDivVis e f) = ([], none) := by
+  rw [show (1 : Nat) = 0 + 1 from rfl]
+  rw [tracePrefix_listOracle_nil]
+  rfl
+
+private theorem tracePrefix_one_vis_inl {ρ : Type} [Nonempty ρ]
+    (out : HolFfiOutcome)
+    (xs : List (HolFfiOutcome ⊕ List (BitVec 8)))
+    (e : AltSemantics.FfiEvent)
+    (f : HolFfiOutcome ⊕ List (BitVec 8) →
+      HolDivItree (HolFfiOutcome ⊕ List (BitVec 8)) AltSemantics.FfiEvent ρ) :
+    tracePrefix 1 (holListOracle, .inl out :: xs)
+      (holDivVis e f) = ([], none) := by
+  rw [show (1 : Nat) = 0 + 1 from rfl]
+  rw [tracePrefix_listOracle_inl]
+  rfl
+
+private theorem tracePrefix_one_vis_inr_mismatch {ρ : Type} [Nonempty ρ]
+    (ws1 : List (BitVec 8))
+    (xs : List (HolFfiOutcome ⊕ List (BitVec 8)))
+    (e : AltSemantics.FfiEvent)
+    (f : HolFfiOutcome ⊕ List (BitVec 8) →
+      HolDivItree (HolFfiOutcome ⊕ List (BitVec 8)) AltSemantics.FfiEvent ρ)
+    (hne : e.2.2.length ≠ ws1.length) :
+    tracePrefix 1 (holListOracle, .inr ws1 :: xs)
+      (holDivVis e f) = ([], none) := by
+  simpa [tracePrefix, if_pos hne] using
+    tracePrefix_listOracle_inr (ρ := ρ) 0 ws1 xs e f
+
+private theorem tracePrefix_one_vis_inr_match {ρ : Type} [Nonempty ρ]
+    (ws1 : List (BitVec 8))
+    (xs : List (HolFfiOutcome ⊕ List (BitVec 8)))
+    (e : AltSemantics.FfiEvent)
+    (f : HolFfiOutcome ⊕ List (BitVec 8) →
+      HolDivItree (HolFfiOutcome ⊕ List (BitVec 8)) AltSemantics.FfiEvent ρ)
+    (hlen : e.2.2.length = ws1.length) :
+    tracePrefix 1 (holListOracle, .inr ws1 :: xs)
+      (holDivVis e f) =
+      ([{ name := e.1, configuration := e.2.1,
+          bytes := e.2.2.zip ws1 }], none) := by
+   simpa [tracePrefix, hlen] using
+    tracePrefix_listOracle_inr (ρ := ρ) 0 ws1 xs e f
+
+private theorem tracePrefix_two_vis_nil {ρ : Type} [Nonempty ρ]
+    (e : AltSemantics.FfiEvent)
+    (f : HolFfiOutcome ⊕ List (BitVec 8) →
+      HolDivItree (HolFfiOutcome ⊕ List (BitVec 8)) AltSemantics.FfiEvent ρ)
+    (r : ρ) (h : f (.inl .diverged) = holDivTreeRet r) :
+    tracePrefix 2 (holListOracle,
+        ([] : List (HolFfiOutcome ⊕ List (BitVec 8))))
+      (holDivVis e f) = ([], some r) := by
+  rw [show (2 : Nat) = 1 + 1 from rfl]
+  rw [tracePrefix_listOracle_nil]
+  rw [h]
+  rw [tracePrefix_one_ret]
+
+private theorem tracePrefix_two_vis_inl {ρ : Type} [Nonempty ρ]
+    (out : HolFfiOutcome)
+    (xs : List (HolFfiOutcome ⊕ List (BitVec 8)))
+    (e : AltSemantics.FfiEvent)
+    (f : HolFfiOutcome ⊕ List (BitVec 8) →
+      HolDivItree (HolFfiOutcome ⊕ List (BitVec 8)) AltSemantics.FfiEvent ρ)
+    (r : ρ) (h : f (.inl out) = holDivTreeRet r) :
+    tracePrefix 2 (holListOracle, .inl out :: xs) (holDivVis e f) =
+      ([], some r) := by
+  rw [show (2 : Nat) = 1 + 1 from rfl]
+  rw [tracePrefix_listOracle_inl]
+  rw [h]
+  rw [tracePrefix_one_ret]
+
+private theorem tracePrefix_two_vis_inr_mismatch {ρ : Type} [Nonempty ρ]
+    (ws1 : List (BitVec 8))
+    (xs : List (HolFfiOutcome ⊕ List (BitVec 8)))
+    (e : AltSemantics.FfiEvent)
+    (f : HolFfiOutcome ⊕ List (BitVec 8) →
+      HolDivItree (HolFfiOutcome ⊕ List (BitVec 8)) AltSemantics.FfiEvent ρ)
+    (r : ρ) (hchild : f (.inr ws1) = holDivTreeRet r)
+    (hne : e.2.2.length ≠ ws1.length) :
+    tracePrefix 2 (holListOracle, .inr ws1 :: xs) (holDivVis e f) =
+      ([], some r) := by
+  rw [show (2 : Nat) = 1 + 1 from rfl]
+  rw [tracePrefix_listOracle_inr]
+  rw [hchild]
+  rw [tracePrefix_one_ret]
+  rw [if_pos hne]
+
+private theorem holTraceRel_prefix {α : Type} {exact : Bool}
+    {a : List α × Option ItreeResult}
+    {b : List α × Option TargetItreeResult}
+    (h : HolTraceRel exact a b) : b.1 <+: a.1 := by
+  cases h with
+  | none => exact List.prefix_refl _
+  | termination => exact List.prefix_refl _
+  | finalFFI => exact List.prefix_refl _
+  | outOfMemory _ _ _ hprefix => exact hprefix
+
+private theorem holTraceRel_target_none {α : Type} {exact : Bool}
+    {ioL ioR : List α} {resL : Option ItreeResult}
+    (h : HolTraceRel exact (ioL, resL) (ioR, none)) :
+    resL = none ∧ ioL = ioR := by
+  cases h with
+  | none => exact ⟨rfl, rfl⟩
+
+private theorem holTraceRel_target_termination {α : Type} {exact : Bool}
+    {ioL ioR : List α} {resL : Option ItreeResult}
+    (h : HolTraceRel exact (ioL, resL) (ioR, some .termination)) :
+    resL = some .termination ∧ ioL = ioR := by
+  cases h with
+  | termination => exact ⟨rfl, rfl⟩
+
+private theorem holTraceRel_target_finalFFI {α : Type} {exact : Bool}
+    {ioL ioR : List α} {resL : Option ItreeResult}
+    {e : AltSemantics.FfiEvent} {r : HolFfiOutcome}
+    (h : HolTraceRel exact (ioL, resL) (ioR, some (.finalFFI e r))) :
+    resL = some (.finalFFI e r) ∧ ioL = ioR := by
+  cases h with
+  | finalFFI => exact ⟨rfl, rfl⟩
+
+private theorem holTraceRel_target_outOfMemory {α : Type} {exact : Bool}
+    {ioL ioR : List α} {resL : Option ItreeResult}
+    (h : HolTraceRel exact (ioL, resL) (ioR, some .outOfMemory)) :
+    exact = false ∧ ioR <+: ioL := by
+  cases h with
+  | outOfMemory => exact ⟨rfl, by assumption⟩
+
+private theorem holTraceRel_target_error {α : Type} {exact : Bool}
+    {ioL ioR : List α} {resL : Option ItreeResult}
+    (h : HolTraceRel exact (ioL, resL) (ioR, some .error)) : False := by
+  cases h
+
+private theorem list_singleton_eq {α : Type} {a b : α}
+    (h : [a] = [b]) : a = b := by
+  cases h
+  rfl
+
+private theorem prod3_eq {A B C : Type} {x y : A × B × C}
+    (h1 : x.1 = y.1) (h2 : x.2.1 = y.2.1) (h3 : x.2.2 = y.2.2) :
+    x = y := by
+  rcases x with ⟨a, b, c⟩
+  rcases y with ⟨a', b', c'⟩
+  rcases h1 with rfl
+  rcases h2 with rfl
+  rcases h3 with rfl
+  rfl
+
+private theorem tracePrefix_one_vis_state_res_none {ρ : Type} [Nonempty ρ]
+    (x : HolFfiOutcome ⊕ List (BitVec 8))
+    (xs : List (HolFfiOutcome ⊕ List (BitVec 8)))
+    (e : AltSemantics.FfiEvent)
+    (f : HolFfiOutcome ⊕ List (BitVec 8) →
+      HolDivItree (HolFfiOutcome ⊕ List (BitVec 8)) AltSemantics.FfiEvent ρ) :
+    ∃ io : List HolIoEvent,
+      tracePrefix 1 (holListOracle, x :: xs) (holDivVis e f) = (io, none) := by
+  cases x with
+  | inl out =>
+      exact ⟨[], tracePrefix_one_vis_inl out xs e f⟩
+  | inr ws1 =>
+      by_cases hlen : e.2.2.length = ws1.length
+      · let ev : HolIoEvent :=
+          { name := e.1, configuration := e.2.1, bytes := e.2.2.zip ws1 }
+        exact ⟨[ev], tracePrefix_one_vis_inr_match ws1 xs e f hlen⟩
+      · exact ⟨[], tracePrefix_one_vis_inr_mismatch ws1 xs e f hlen⟩
+
+private theorem holSameUpToOom_finalFFI_backend {α : Type} (exact : Bool)
+    (ys : List α) (e : AltSemantics.FfiEvent) (r : HolFfiOutcome) :
+    holSameUpToOom exact
+      (holDivTreeRet (α := α) (ε := AltSemantics.FfiEvent) (ρ := ItreeResult)
+        (ItreeResult.finalFFI e r))
+      (holDivTreeRet (α := α) (ε := AltSemantics.FfiEvent)
+        (ρ := TargetItreeResult) (TargetItreeResult.finalFFI e r)) ys := by
+  cases ys with
+  | nil =>
+      unfold holSameUpToOom
+      exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨e, r, rfl, rfl⟩))))
+  | cons y ys =>
+      unfold holSameUpToOom
+      exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨e, r, rfl, rfl⟩))))
 
 /-- HOL `safe_itree_trace_prefix_Error`
     (`backend_itreeProofScript.sml:182-206`).  The proof is longer than 2x
@@ -708,5 +1093,480 @@ theorem holSafeItree_tracePrefix_Error {σ : Type} (n : Nat)
               hrest (.inl outcome) hfin
             exact ih (oracle, ffiSt) io (rest (.inl outcome))
               ⟨hconv, hrestSafe⟩
+
+/-- HOL `trace_rel_IMP_bisimilar_up_to_oom`
+    (`backend_itreeProofScript.sml:208-305`).  The proof is longer than 2x
+    HOL's proof because the trace-prefix equations for the path-function
+    carrier and the list-oracle state cases are explicit (disclosed in the
+    manifest). -/
+@[hol "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml"
+  "trace_rel_IMP_bisimilar_up_to_oom" 208]
+theorem holTraceRel_IMP_bisimilarUpToOom (exact : Bool)
+    (ffiSt : List (HolFfiOutcome ⊕ List (BitVec 8)))
+    (src : HolDivItree (HolFfiOutcome ⊕ List (BitVec 8))
+      AltSemantics.FfiEvent ItreeResult)
+    (trgt : HolDivItree (HolFfiOutcome ⊕ List (BitVec 8))
+      AltSemantics.FfiEvent TargetItreeResult)
+    (P : HolFfiOutcome ⊕ List (BitVec 8) → Bool)
+    (h : HolFfiInvariant ItreeResult.finalFFI src ∧
+      HolFfiInvariant TargetItreeResult.finalFFI trgt ∧
+      ffiSt.all P = true ∧
+      ∀ n : Nat, HolTraceRel exact
+        (tracePrefix n (holListOracle, ffiSt) src)
+        (tracePrefix n (holListOracle, ffiSt) trgt)) :
+    holSameUpToOom exact src trgt ffiSt := by
+  revert src trgt
+  induction ffiSt with
+  | nil =>
+      intro src trgt h
+      rcases h with ⟨hIsrc, hItrgt, _hAll, hTrace⟩
+      by_cases hout : trgt = holDivTreeRet (TargetItreeResult.outOfMemory)
+      · subst trgt
+        have htr := hTrace 1
+        rw [tracePrefix_one_ret] at htr
+        have hfalse := (holTraceRel_target_outOfMemory htr).1
+        unfold holSameUpToOom
+        exact Or.inr (Or.inr (Or.inr (Or.inl ⟨hfalse, rfl⟩)))
+      · unfold holSameUpToOom
+        rcases holDivItree_cases src with ⟨r, rfl⟩ | rfl | ⟨e, f, rfl⟩
+        · have hSrcRet := (holFfiInvariant_ret ItreeResult.finalFFI r).mp hIsrc
+          cases r with
+          | termination =>
+              rcases holDivItree_cases trgt with ⟨t, rfl⟩ | rfl | ⟨e', g, rfl⟩
+              · have hTrgRet :=
+                  (holFfiInvariant_ret TargetItreeResult.finalFFI t).mp hItrgt
+                cases t with
+                | termination =>
+                    exact Or.inr (Or.inl ⟨rfl, rfl⟩)
+                | outOfMemory =>
+                    exact False.elim (hout rfl)
+                | error =>
+                    have htr := hTrace 1
+                    rw [tracePrefix_one_ret] at htr
+                    exact False.elim (holTraceRel_target_error htr)
+                | finalFFI e' o' =>
+                    exact False.elim (hTrgRet e' o' rfl)
+              · have htr := hTrace 1
+                rw [tracePrefix_one_ret] at htr
+                rw [tracePrefix_one_div] at htr
+                have hcontra := (holTraceRel_target_none htr).1
+                cases hcontra
+              · have htr := hTrace 1
+                rw [tracePrefix_one_ret] at htr
+                rw [tracePrefix_one_vis_nil] at htr
+                have hcontra := (holTraceRel_target_none htr).1
+                cases hcontra
+          | error =>
+              rcases holDivItree_cases trgt with ⟨t, rfl⟩ | rfl | ⟨e', g, rfl⟩
+              · have hTrgRet :=
+                  (holFfiInvariant_ret TargetItreeResult.finalFFI t).mp hItrgt
+                cases t with
+                | termination =>
+                    have htr := hTrace 1
+                    rw [tracePrefix_one_ret] at htr
+                    have hcontra := (holTraceRel_target_termination htr).1
+                    cases hcontra
+                | outOfMemory =>
+                    exact False.elim (hout rfl)
+                | error =>
+                    exact Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))
+                | finalFFI e' o' =>
+                    exact False.elim (hTrgRet e' o' rfl)
+              · have htr := hTrace 1
+                rw [tracePrefix_one_ret] at htr
+                rw [tracePrefix_one_div] at htr
+                have hcontra := (holTraceRel_target_none htr).1
+                cases hcontra
+              · have htr := hTrace 1
+                rw [tracePrefix_one_ret] at htr
+                rw [tracePrefix_one_vis_nil] at htr
+                have hcontra := (holTraceRel_target_none htr).1
+                cases hcontra
+          | finalFFI e0 o0 =>
+              exact False.elim (hSrcRet e0 o0 rfl)
+        · rcases holDivItree_cases trgt with ⟨t, rfl⟩ | rfl | ⟨e', g, rfl⟩
+          · have hTrgRet :=
+              (holFfiInvariant_ret TargetItreeResult.finalFFI t).mp hItrgt
+            cases t with
+            | termination =>
+                have htr := hTrace 1
+                rw [tracePrefix_one_div] at htr
+                rw [tracePrefix_one_ret] at htr
+                have hcontra := (holTraceRel_target_termination htr).1
+                cases hcontra
+            | outOfMemory =>
+                exact False.elim (hout rfl)
+            | error =>
+                have htr := hTrace 1
+                rw [tracePrefix_one_div] at htr
+                rw [tracePrefix_one_ret] at htr
+                exact False.elim (holTraceRel_target_error htr)
+            | finalFFI e' o' =>
+                exact False.elim (hTrgRet e' o' rfl)
+          · exact Or.inl ⟨rfl, rfl⟩
+          · have hTrgVis :=
+              (holFfiInvariant_vis TargetItreeResult.finalFFI e' g).mp hItrgt
+            have hg := hTrgVis.1 .diverged
+            have ht2 := tracePrefix_two_vis_nil (ρ := TargetItreeResult)
+              e' g (TargetItreeResult.finalFFI e' .diverged) hg
+            have hs2 := tracePrefix_two_div
+              (σ := List (HolFfiOutcome ⊕ List (BitVec 8)))
+              (ρ := ItreeResult) holListOracle []
+            have htr2 := hTrace 2
+            rw [hs2, ht2] at htr2
+            have hcontra := (holTraceRel_target_finalFFI htr2).1
+            cases hcontra
+        · have hSrcVis :=
+            (holFfiInvariant_vis ItreeResult.finalFFI e f).mp hIsrc
+          rcases holDivItree_cases trgt with ⟨t, rfl⟩ | rfl | ⟨e', g, rfl⟩
+          · have hTrgRet :=
+              (holFfiInvariant_ret TargetItreeResult.finalFFI t).mp hItrgt
+            have hs1 := tracePrefix_one_vis_nil (ρ := ItreeResult) e f
+            cases t with
+            | termination =>
+                have htr := hTrace 1
+                rw [hs1] at htr
+                rw [tracePrefix_one_ret] at htr
+                have hcontra := (holTraceRel_target_termination htr).1
+                cases hcontra
+            | outOfMemory =>
+                exact False.elim (hout rfl)
+            | error =>
+                have htr := hTrace 1
+                rw [hs1] at htr
+                rw [tracePrefix_one_ret] at htr
+                exact False.elim (holTraceRel_target_error htr)
+            | finalFFI e' o' =>
+                exact False.elim (hTrgRet e' o' rfl)
+          · have hg := hSrcVis.1 .diverged
+            have hs2 := tracePrefix_two_vis_nil (ρ := ItreeResult) e f
+              (ItreeResult.finalFFI e .diverged) hg
+            have ht2 := tracePrefix_two_div
+              (σ := List (HolFfiOutcome ⊕ List (BitVec 8)))
+              (ρ := TargetItreeResult) holListOracle []
+            have htr2 := hTrace 2
+            rw [hs2, ht2] at htr2
+            have hcontra := (holTraceRel_target_none htr2).1
+            cases hcontra
+          · have hTrgVis :=
+              (holFfiInvariant_vis TargetItreeResult.finalFFI e' g).mp hItrgt
+            have hgS := hSrcVis.1 .diverged
+            have hgT := hTrgVis.1 .diverged
+            have hs2 := tracePrefix_two_vis_nil (ρ := ItreeResult) e f
+              (ItreeResult.finalFFI e .diverged) hgS
+            have ht2 := tracePrefix_two_vis_nil (ρ := TargetItreeResult)
+              e' g (TargetItreeResult.finalFFI e' .diverged) hgT
+            have htr2 := hTrace 2
+            rw [hs2, ht2] at htr2
+            have hres := (holTraceRel_target_finalFFI htr2).1
+            have heq_ev : e = e' := by
+              have hpair := Option.some.inj hres
+              cases hpair
+              rfl
+            refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
+              ⟨e, f, g, rfl, ?_, trivial⟩))))
+            rw [← heq_ev]
+  | cons x xs ih =>
+      intro src trgt h
+      rcases h with ⟨hIsrc, hItrgt, hAll, hTrace⟩
+      simp only [List.all_cons, Bool.and_eq_true] at hAll
+      rcases hAll with ⟨hxP, hxsP⟩
+      by_cases hout : trgt = holDivTreeRet (TargetItreeResult.outOfMemory)
+      · subst trgt
+        have htr := hTrace 1
+        rw [tracePrefix_one_ret] at htr
+        have hfalse := (holTraceRel_target_outOfMemory htr).1
+        unfold holSameUpToOom
+        exact Or.inr (Or.inr (Or.inr (Or.inl ⟨hfalse, rfl⟩)))
+      · unfold holSameUpToOom
+        rcases holDivItree_cases src with ⟨r, rfl⟩ | rfl | ⟨e, f, rfl⟩
+        · have hSrcRet := (holFfiInvariant_ret ItreeResult.finalFFI r).mp hIsrc
+          cases r with
+          | termination =>
+              rcases holDivItree_cases trgt with ⟨t, rfl⟩ | rfl | ⟨e', g, rfl⟩
+              · have hTrgRet :=
+                  (holFfiInvariant_ret TargetItreeResult.finalFFI t).mp hItrgt
+                cases t with
+                | termination =>
+                    exact Or.inr (Or.inl ⟨rfl, rfl⟩)
+                | outOfMemory =>
+                    exact False.elim (hout rfl)
+                | error =>
+                    have htr := hTrace 1
+                    rw [tracePrefix_one_ret] at htr
+                    exact False.elim (holTraceRel_target_error htr)
+                | finalFFI e' o' =>
+                    exact False.elim (hTrgRet e' o' rfl)
+              · have htr := hTrace 1
+                rw [tracePrefix_one_ret] at htr
+                rw [tracePrefix_one_div] at htr
+                have hcontra := (holTraceRel_target_none htr).1
+                cases hcontra
+              · rcases tracePrefix_one_vis_state_res_none
+                  (ρ := TargetItreeResult) x xs e' g with ⟨ioR, hEq⟩
+                have htr := hTrace 1
+                rw [tracePrefix_one_ret] at htr
+                rw [hEq] at htr
+                have hcontra := (holTraceRel_target_none htr).1
+                cases hcontra
+          | error =>
+              rcases holDivItree_cases trgt with ⟨t, rfl⟩ | rfl | ⟨e', g, rfl⟩
+              · have hTrgRet :=
+                  (holFfiInvariant_ret TargetItreeResult.finalFFI t).mp hItrgt
+                cases t with
+                | termination =>
+                    have htr := hTrace 1
+                    rw [tracePrefix_one_ret] at htr
+                    have hcontra := (holTraceRel_target_termination htr).1
+                    cases hcontra
+                | outOfMemory =>
+                    exact False.elim (hout rfl)
+                | error =>
+                    exact Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))
+                | finalFFI e' o' =>
+                    exact False.elim (hTrgRet e' o' rfl)
+              · have htr := hTrace 1
+                rw [tracePrefix_one_ret] at htr
+                rw [tracePrefix_one_div] at htr
+                have hcontra := (holTraceRel_target_none htr).1
+                cases hcontra
+              · rcases tracePrefix_one_vis_state_res_none
+                  (ρ := TargetItreeResult) x xs e' g with ⟨ioR, hEq⟩
+                have htr := hTrace 1
+                rw [tracePrefix_one_ret] at htr
+                rw [hEq] at htr
+                have hcontra := (holTraceRel_target_none htr).1
+                cases hcontra
+          | finalFFI e0 o0 =>
+              exact False.elim (hSrcRet e0 o0 rfl)
+        · rcases holDivItree_cases trgt with ⟨t, rfl⟩ | rfl | ⟨e', g, rfl⟩
+          · have hTrgRet :=
+              (holFfiInvariant_ret TargetItreeResult.finalFFI t).mp hItrgt
+            cases t with
+            | termination =>
+                have htr := hTrace 1
+                rw [tracePrefix_one_div] at htr
+                rw [tracePrefix_one_ret] at htr
+                have hcontra := (holTraceRel_target_termination htr).1
+                cases hcontra
+            | outOfMemory =>
+                exact False.elim (hout rfl)
+            | error =>
+                have htr := hTrace 1
+                rw [tracePrefix_one_div] at htr
+                rw [tracePrefix_one_ret] at htr
+                exact False.elim (holTraceRel_target_error htr)
+            | finalFFI e' o' =>
+                exact False.elim (hTrgRet e' o' rfl)
+          · exact Or.inl ⟨rfl, rfl⟩
+          · have hTrgVis :=
+              (holFfiInvariant_vis TargetItreeResult.finalFFI e' g).mp hItrgt
+            cases x with
+            | inl out =>
+                have hg := hTrgVis.1 out
+                have ht2 := tracePrefix_two_vis_inl (ρ := TargetItreeResult)
+                  out xs e' g (TargetItreeResult.finalFFI e' out) hg
+                have hs2 := tracePrefix_two_div
+                  (σ := List (HolFfiOutcome ⊕ List (BitVec 8)))
+                  (ρ := ItreeResult) holListOracle (.inl out :: xs)
+                have htr2 := hTrace 2
+                rw [hs2, ht2] at htr2
+                have hcontra := (holTraceRel_target_finalFFI htr2).1
+                cases hcontra
+            | inr ws1 =>
+                by_cases hlen : e'.2.2.length = ws1.length
+                · have ht1 := tracePrefix_one_vis_inr_match ws1 xs e' g hlen
+                  have hs1 := tracePrefix_one_div
+                    (σ := List (HolFfiOutcome ⊕ List (BitVec 8)))
+                    (ρ := ItreeResult) holListOracle (.inr ws1 :: xs)
+                  have htr1 := hTrace 1
+                  rw [hs1, ht1] at htr1
+                  cases htr1
+                · have hne : e'.2.2.length ≠ ws1.length := hlen
+                  have hne' : ws1.length ≠ e'.2.2.length := Ne.symm hne
+                  have hchild := hTrgVis.2.1 ws1 hne'
+                  have ht2 := tracePrefix_two_vis_inr_mismatch
+                    (ρ := TargetItreeResult) ws1 xs e' g
+                    (TargetItreeResult.finalFFI e' .failed) hchild hne
+                  have hs2 := tracePrefix_two_div
+                    (σ := List (HolFfiOutcome ⊕ List (BitVec 8)))
+                    (ρ := ItreeResult) holListOracle (.inr ws1 :: xs)
+                  have htr2 := hTrace 2
+                  rw [hs2, ht2] at htr2
+                  have hcontra := (holTraceRel_target_finalFFI htr2).1
+                  cases hcontra
+        · have hSrcVis :=
+            (holFfiInvariant_vis ItreeResult.finalFFI e f).mp hIsrc
+          rcases holDivItree_cases trgt with ⟨t, rfl⟩ | rfl | ⟨e', g, rfl⟩
+          · have hTrgRet :=
+              (holFfiInvariant_ret TargetItreeResult.finalFFI t).mp hItrgt
+            rcases tracePrefix_one_vis_state_res_none
+              (ρ := ItreeResult) x xs e f with ⟨ioS, hs1⟩
+            cases t with
+            | termination =>
+                have htr := hTrace 1
+                rw [hs1] at htr
+                rw [tracePrefix_one_ret] at htr
+                have hcontra := (holTraceRel_target_termination htr).1
+                cases hcontra
+            | outOfMemory =>
+                exact False.elim (hout rfl)
+            | error =>
+                have htr := hTrace 1
+                rw [hs1] at htr
+                rw [tracePrefix_one_ret] at htr
+                exact False.elim (holTraceRel_target_error htr)
+            | finalFFI e' o' =>
+                exact False.elim (hTrgRet e' o' rfl)
+          · cases x with
+            | inl out =>
+                have hg := hSrcVis.1 out
+                have hs2 := tracePrefix_two_vis_inl (ρ := ItreeResult)
+                  out xs e f (ItreeResult.finalFFI e out) hg
+                have ht2 := tracePrefix_two_div
+                  (σ := List (HolFfiOutcome ⊕ List (BitVec 8)))
+                  (ρ := TargetItreeResult) holListOracle (.inl out :: xs)
+                have htr2 := hTrace 2
+                rw [hs2, ht2] at htr2
+                have hcontra := (holTraceRel_target_none htr2).1
+                cases hcontra
+            | inr ws1 =>
+                by_cases hlen : e.2.2.length = ws1.length
+                · have hs1 := tracePrefix_one_vis_inr_match ws1 xs e f hlen
+                  have ht1 := tracePrefix_one_div
+                    (σ := List (HolFfiOutcome ⊕ List (BitVec 8)))
+                    (ρ := TargetItreeResult) holListOracle (.inr ws1 :: xs)
+                  have htr1 := hTrace 1
+                  rw [hs1, ht1] at htr1
+                  cases htr1
+                · have hne : e.2.2.length ≠ ws1.length := hlen
+                  have hne' : ws1.length ≠ e.2.2.length := Ne.symm hne
+                  have hchild := hSrcVis.2.1 ws1 hne'
+                  have hs2 := tracePrefix_two_vis_inr_mismatch
+                    (ρ := ItreeResult) ws1 xs e f
+                    (ItreeResult.finalFFI e .failed) hchild hne
+                  have ht2 := tracePrefix_two_div
+                    (σ := List (HolFfiOutcome ⊕ List (BitVec 8)))
+                    (ρ := TargetItreeResult) holListOracle (.inr ws1 :: xs)
+                  have htr2 := hTrace 2
+                  rw [hs2, ht2] at htr2
+                  have hcontra := (holTraceRel_target_none htr2).1
+                  cases hcontra
+          · have hTrgVis :=
+              (holFfiInvariant_vis TargetItreeResult.finalFFI e' g).mp hItrgt
+            cases x with
+            | inl out =>
+                have hgS := hSrcVis.1 out
+                have hgT := hTrgVis.1 out
+                have hs2 := tracePrefix_two_vis_inl (ρ := ItreeResult)
+                  out xs e f (ItreeResult.finalFFI e out) hgS
+                have ht2 := tracePrefix_two_vis_inl (ρ := TargetItreeResult)
+                  out xs e' g (TargetItreeResult.finalFFI e' out) hgT
+                have htr2 := hTrace 2
+                rw [hs2, ht2] at htr2
+                have hres := (holTraceRel_target_finalFFI htr2).1
+                have heq_ev : e = e' := by
+                  have hpair := Option.some.inj hres
+                  cases hpair
+                  rfl
+                have hchild :
+                    holSameUpToOom exact (f (.inl out)) (g (.inl out)) xs := by
+                  rw [hgS, hgT, ← heq_ev]
+                  exact holSameUpToOom_finalFFI_backend exact xs e out
+                refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
+                  ⟨e, f, g, rfl, ?_, hchild⟩))))
+                rw [← heq_ev]
+            | inr ws1 =>
+                by_cases hlenS : e.2.2.length = ws1.length
+                · by_cases hlenT : e'.2.2.length = ws1.length
+                  · have hs1 := tracePrefix_one_vis_inr_match ws1 xs e f hlenS
+                    have ht1 := tracePrefix_one_vis_inr_match ws1 xs e' g hlenT
+                    have htr1 := hTrace 1
+                    rw [hs1, ht1] at htr1
+                    have hioeq := (holTraceRel_target_none htr1).2
+                    have hevEq := list_singleton_eq hioeq
+                    have hname : e.1 = e'.1 := by
+                      simpa using congrArg HolIoEvent.name hevEq
+                    have hconf : e.2.1 = e'.2.1 := by
+                      simpa using congrArg HolIoEvent.configuration hevEq
+                    have hbytes : e.2.2.zip ws1 = e'.2.2.zip ws1 := by
+                      simpa using congrArg HolIoEvent.bytes hevEq
+                    have hws : e.2.2 = e'.2.2 :=
+                      list_zip_inj_left e.2.2 e'.2.2 ws1 hlenS hlenT hbytes
+                    have heq_ev : e = e' := prod3_eq hname hconf hws
+                    have hchildTrace : ∀ n : Nat, HolTraceRel exact
+                        (tracePrefix n (holListOracle, xs)
+                          (f (.inr ws1)))
+                        (tracePrefix n (holListOracle, xs)
+                          (g (.inr ws1))) := by
+                      intro n
+                      rcases hS : tracePrefix n (holListOracle, xs)
+                          (f (.inr ws1)) with ⟨ioS, resS⟩
+                      rcases hT : tracePrefix n (holListOracle, xs)
+                          (g (.inr ws1)) with ⟨ioT, resT⟩
+                      have htr := hTrace (n + 1)
+                      rw [tracePrefix_succ_vis_inr_match n ws1 xs e f hlenS]
+                        at htr
+                      rw [tracePrefix_succ_vis_inr_match n ws1 xs e' g hlenT]
+                        at htr
+                      rw [← heq_ev] at htr
+                      simp only [hS, hT] at htr
+                      have hcons := (holTraceRelCons exact
+                        { name := e.1, configuration := e.2.1,
+                          bytes := e.2.2.zip ws1 } ioS resS
+                        { name := e.1, configuration := e.2.1,
+                          bytes := e.2.2.zip ws1 } ioT resT).mp htr
+                      exact hcons.2
+                    have hchild :
+                        holSameUpToOom exact (f (.inr ws1)) (g (.inr ws1)) xs :=
+                      ih (f (.inr ws1)) (g (.inr ws1))
+                        ⟨hSrcVis.2.2 ws1 hlenS.symm,
+                          hTrgVis.2.2 ws1 hlenT.symm, hxsP, hchildTrace⟩
+                    refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
+                      ⟨e, f, g, rfl, ?_, hchild⟩))))
+                    rw [← heq_ev]
+                  · have hs1 := tracePrefix_one_vis_inr_match ws1 xs e f hlenS
+                    have hne : e'.2.2.length ≠ ws1.length := hlenT
+                    have hne' : ws1.length ≠ e'.2.2.length := Ne.symm hne
+                    have hchild := hTrgVis.2.1 ws1 hne'
+                    have ht1 := tracePrefix_one_vis_inr_mismatch
+                      ws1 xs e' g hne
+                    have htr1 := hTrace 1
+                    rw [hs1, ht1] at htr1
+                    have hioeq := (holTraceRel_target_none htr1).2
+                    cases hioeq
+                · have hneS : e.2.2.length ≠ ws1.length := hlenS
+                  have hneS' : ws1.length ≠ e.2.2.length := Ne.symm hneS
+                  have hchildS := hSrcVis.2.1 ws1 hneS'
+                  have hs1 := tracePrefix_one_vis_inr_mismatch ws1 xs e f hneS
+                  by_cases hlenT : e'.2.2.length = ws1.length
+                  · have ht1 := tracePrefix_one_vis_inr_match ws1 xs e' g hlenT
+                    have htr1 := hTrace 1
+                    rw [hs1, ht1] at htr1
+                    have hioeq := (holTraceRel_target_none htr1).2
+                    cases hioeq
+                  · have hneT : e'.2.2.length ≠ ws1.length := hlenT
+                    have hneT' : ws1.length ≠ e'.2.2.length := Ne.symm hneT
+                    have hchildT := hTrgVis.2.1 ws1 hneT'
+                    have hs2 := tracePrefix_two_vis_inr_mismatch
+                      (ρ := ItreeResult) ws1 xs e f
+                      (ItreeResult.finalFFI e .failed) hchildS hneS
+                    have ht2 := tracePrefix_two_vis_inr_mismatch
+                      (ρ := TargetItreeResult) ws1 xs e' g
+                      (TargetItreeResult.finalFFI e' .failed) hchildT hneT
+                    have htr2 := hTrace 2
+                    rw [hs2, ht2] at htr2
+                    have hres := (holTraceRel_target_finalFFI htr2).1
+                    have heq_ev : e = e' := by
+                      have hpair := Option.some.inj hres
+                      cases hpair
+                      rfl
+                    have hchild :
+                        holSameUpToOom exact (f (.inr ws1)) (g (.inr ws1)) xs := by
+                      rw [hchildS, hchildT, ← heq_ev]
+                      exact holSameUpToOom_finalFFI_backend exact xs e .failed
+                    refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
+                      ⟨e, f, g, rfl, ?_, hchild⟩))))
+                    rw [← heq_ev]
 
 end Flapjack.Compiler.Backend.Proofs
