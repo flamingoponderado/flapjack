@@ -170622,5 +170622,85 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with the typed capture eval_to_1_ffi_evaluate_typed: HOL states eval_to' 1 mc ms = (Vis' (s,conf,ws) f,mc',ms') implies either ∃ms'' ffi', evaluate' mc ffi 1 ms = (TimeOut,mc',ms'',ffi') ∧ ffi' ≠ ffi, or ∃out mc'', evaluate' mc ffi 1 ms = (Halt (FFI_outcome out),mc'',ms',ffi). Lean holEvalTo'_one_ffiEvaluate keeps binder order mc, ms, s, conf, ws, f, mc', ms', ffi, the same disjunction and existential binders, and uses holEvalTo'_one_vis with the callFFIHOL result split into ret/final; the proof is longer than 2x the HOL proof (disclosed beside the declaration and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holLprefixChain_evaluate'",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "lprefix_chain_evaluate'",
+  "hol_line": 1034,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture lprefix_chain_evaluate_typed: HOL states lprefix_chain (IMAGE (λk. fromList (SND (SND (SND (evaluate' mc st k ms)))).io_events) 𝕌(:num)). Lean holLprefixChain_evaluate' keeps binder order mc, st, ms, renders the image set as the predicate fun l => ∃k, l = HolLList.fromList ((holEvaluate' mc st k ms).2.2.2).ioEvents, uses HolLList.lprefixChain and HolLList.lprefix_fromList, and proves comparability from holEvaluate'_add_alt and holEvaluate'_ioEventsMono; the helper/proof is longer than 2x the HOL proof (disclosed beside the declaration and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holTracePrefix_machine_error",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "trace_prefix_machine_error",
+  "hol_line": 615,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture trace_prefix_machine_error_typed: HOL states (∃n. trace_prefix n (oracle, ffi_st) (machine_sem_itree (mc, ms)) = (io, SOME Error)) ⇔ ∃k mc' ms' ffi'. evaluate' mc (mk_ffi ffi oracle ffi_st) k ms = (Error, mc', ms', ffi') ∧ ffi'.io_events = ffi.io_events ++ io. Lean holTracePrefix_machine_error keeps binder order oracle, ffiSt, mc, ms, io, ffi, renders machine_sem_itree as holMachineSemItree, trace_prefix as tracePrefix over HolIoEvent and TargetItreeResult, evaluate' as holEvaluate', and mk_ffi as the record update { ffi with oracle := oracle, ffiState := ffiSt }; the iff and existential binders k, mc', ms', ffi' match. The proof uses the shared forward/reverse trace-prefix helpers, which are longer than 2x the HOL proof (disclosed beside the private helpers and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holTracePrefix_machine_halt",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "trace_prefix_machine_halt",
+  "hol_line": 696,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture trace_prefix_machine_halt_typed: HOL states halt_rel r h ⇒ ((∃n. trace_prefix n (oracle, ffi_st) (machine_sem_itree (mc, ms)) = (io, SOME r)) ⇔ ∃k mc' ms' ffi'. evaluate' mc (mk_ffi ffi oracle ffi_st) k ms = (Halt h, mc', ms', ffi') ∧ ffi'.io_events = ffi.io_events ++ io). Lean holTracePrefix_machine_halt keeps binder order r, h, oracle, ffiSt, mc, ms, io, ffi with the single holHaltRel r h premise as the final explicit argument, the same implication, iff, and existential binders, and holResultMachine r = Halt h under the premise. The proof uses the shared forward/reverse helpers, which are longer than 2x the HOL proof (disclosed beside the private helpers and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holTracePrefix_machine_ffiError",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "trace_prefix_machine_ffi_error",
+  "hol_line": 778,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture trace_prefix_machine_ffi_error_typed: HOL states (∃n. trace_prefix n (oracle, ffi_st) (machine_sem_itree (mc, ms)) = (io, SOME (FinalFFI (s, conf, ws) out))) ⇔ ∃k mc' ms' ffi'. evaluate' mc (mk_ffi ffi oracle ffi_st) k ms = (Halt (FFI_outcome (Final_event s conf ws out)), mc', ms', ffi') ∧ ffi'.io_events = ffi.io_events ++ io. Lean holTracePrefix_machine_ffiError keeps binder order oracle, ffiSt, mc, ms, io, s, conf, ws, out, ffi, renders FinalFFI (s, conf, ws) out as .finalFFI (s, conf, ws) out, and renders Final_event s conf ws out as the HolFinalEvent record { name := s, configuration := conf, bytes := ws, outcome := out }; the mk_ffi record update, iff, and existential witnesses match. The proof uses the shared forward/reverse helpers, which are longer than 2x the HOL proof (disclosed beside the private helpers and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holTracePrefix_evaluate'_ioEvents",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "trace_prefix_evaluate'_io_events",
+  "hol_line": 883,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture trace_prefix_evaluate_io_events_typed: HOL states ∀n oracle ffi ffi_st mc ms io. trace_prefix n (oracle, ffi_st) (machine_sem_itree (mc, ms)) = (io, NONE) ⇒ ∃k mc' ms' ffi'. evaluate' mc (mk_ffi ffi oracle ffi_st) k ms = (TimeOut, mc', ms', ffi') ∧ ffi'.io_events = ffi.io_events ++ io. Lean holTracePrefix_evaluate'_ioEvents keeps explicit outer binder order n, oracle, ffi, ffiSt, mc, ms, io, the equality premise with tracePrefix/holMachineSemItree and Option none, the mk_ffi record update, and the same existential witnesses k, mc', ms', ffi'. The clock/FFI induction spells out the silent-prefix and one-step FFI branches in longer-than-2x proof (disclosed beside the declaration and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_tracePrefix_ioEvents",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_trace_prefix_io_events",
+  "hol_line": 937,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_trace_prefix_io_events_typed: HOL states ∀k mc ffi ms mc' ms' ffi'. evaluate' mc ffi k ms = (TimeOut, mc', ms', ffi') ⇒ ∃n io. trace_prefix n (ffi.oracle, ffi.ffi_state) (machine_sem_itree (mc, ms)) = (io, NONE) ∧ ffi'.io_events = ffi.io_events ++ io. Lean holEvaluate'_tracePrefix_ioEvents keeps explicit outer binder order k, mc, ffi, ms, mc', ms', ffi', the holEvaluate'/TimeOut equality premise, the tracePrefix/holMachineSemItree result with Option none, and the same witnesses n and io. Its proof spells out the changed one-step FFI branch and is longer than 2x the HOL proof (disclosed beside the declaration and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_tracePrefix_diverge",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_trace_prefix_diverge",
+  "hol_line": 966,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_trace_prefix_diverge_typed: HOL states (∀n. ∃io. trace_prefix n (oracle, ffi_st) (machine_sem_itree (mc, ms)) = (io, NONE)) ⇔ ∀k. ∃mc' ms' ffi'. evaluate' mc (mk_ffi ffi oracle ffi_st) k ms = (TimeOut, mc', ms', ffi'). Lean holEvaluate'_tracePrefix_diverge keeps binder order oracle, ffiSt, mc, ms, ffi, the same universal/existential quantifier structure, tracePrefix/holMachineSemItree, the mk_ffi record update, and holEvaluate'/TimeOut results. The proof uses the machine-result trace-prefix lemmas and is longer than 2x the HOL proof (disclosed beside the declaration and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holItree_machine_semantics",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "itree_machine_semantics",
+  "hol_line": 1048,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture itree_machine_semantics_typed: HOL states the conjunction of three equivalences for machine_sem mc ffi ms on Terminate outcome io_list, Diverge io_trace, and Fail. Lean holItree_machine_semantics keeps binder order mc, ffi, ms, outcome, io_list, io_trace, renders machine_sem as machineSemHOL with HolBehaviour .terminate/.diverge/.fail, machine_sem_itree as holMachineSemItree, trace_prefix as tracePrefix, Final_event as the HolFinalEvent record { name := s, configuration := conf, bytes := ws, outcome := out }, and the Diverge lprefix_lub image as the predicate fun ll => ∃ io, (∃ n res, tracePrefix n (ffi.oracle, ffi.ffiState) (holMachineSemItree (mc, ms)) = (io, res)) ∧ HolLList.fromList (ffi.ioEvents ++ io) = ll. The HOL if on outcome is rendered with the local noncomputable Classical.propDecidable instance (proof-irrelevant decidability, no added premise; same convention as other reviewed if-over-Prop statements). io_events is ffi.ioEvents and lprefix_lub is HolLList.lprefixLub. The proof uses the shared trace-prefix/machine-result lemmas and is longer than 2x the HOL proof (disclosed beside the declaration and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
 }
 ]

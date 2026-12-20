@@ -2751,4 +2751,1913 @@ theorem holEvalTo'_one_ffiEvaluate {width : Nat} [NeZero width]
       refine Or.inr ⟨event, mc, ?_⟩
       rw [hEval, hms]
 
+private theorem holEvaluate'_ioEventsPrefix_of_le {width : Nat} [NeZero width]
+    {state projection : Type} {σ : Type}
+    (mc : MachineConfig width state projection) (ffi : HolFfiState σ)
+    (ms : state) {a b : Nat} (hab : a ≤ b) :
+    (holEvaluate' mc ffi a ms).2.2.2.ioEvents <+:
+      (holEvaluate' mc ffi b ms).2.2.2.ioEvents := by
+  have hb : b = a + (b - a) := by omega
+  rw [hb, holEvaluate'_add_alt]
+  rcases ha : holEvaluate' mc ffi a ms with ⟨r0, mc0, ms0, ffi0⟩
+  dsimp only
+  cases r0 with
+  | timeOut =>
+    dsimp only
+    rcases hb' : holEvaluate' mc0 ffi0 (b - a) ms0 with ⟨r1, mc1, ms1, ffi1⟩
+    have hmono := holEvaluate'_ioEventsMono mc0 ffi0 (b - a) ms0
+      r1 mc1 ms1 ffi1 hb'
+    exact hmono.1
+  | error => exact List.prefix_refl _
+  | halt o => exact List.prefix_refl _
+
+set_option maxHeartbeats 800000 in
+/-- HOL `lprefix_chain_evaluate'`
+    (`target_itreeEquivScript.sml:1034-1046`).  The proof is longer than 2x the
+    HOL proof because the event-prefix helper spells out the add-clock cases. -/
+@[hol "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml"
+  "lprefix_chain_evaluate'" 1034 (words_as_type_indexed_bitvec)]
+theorem holLprefixChain_evaluate' {width : Nat} [NeZero width]
+    {state projection : Type} {σ : Type}
+    (mc : MachineConfig width state projection) (st : HolFfiState σ)
+    (ms : state) :
+    HolLList.lprefixChain (fun l : HolLList HolIoEvent => ∃ k : Nat,
+      l = HolLList.fromList
+        (holEvaluate' mc st k ms).2.2.2.ioEvents) := by
+  apply HolLList.lprefixChain_intro
+  intro a b ha hb
+  rcases ha with ⟨k, rfl⟩
+  rcases hb with ⟨k', rfl⟩
+  rcases le_total k k' with hle | hle
+  · left
+    rw [HolLList.lprefix_fromList]
+    exact holEvaluate'_ioEventsPrefix_of_le mc st ms hle
+  · right
+    rw [HolLList.lprefix_fromList]
+    exact holEvaluate'_ioEventsPrefix_of_le mc st ms hle
+
+/-- Flapjack-only result mapping used to share the forward/reverse trace-prefix
+    correspondence between HOL `trace_prefix_machine_error`,
+    `trace_prefix_machine_halt` and `trace_prefix_machine_ffi_error`; it has no
+    standalone HOL declaration. -/
+private def holResultMachine : TargetItreeResult → MachineResult
+  | .termination => .halt .success
+  | .outOfMemory => .halt .resourceLimitHit
+  | .error => .error
+  | .finalFFI (s, conf, ws) out =>
+      .halt (.ffiOutcome
+        { name := s, configuration := conf, bytes := ws, outcome := out })
+
+/-- Flapjack-only helper for the shared trace-prefix result theorem; no
+    standalone HOL declaration. -/
+private theorem holResultMachine_ne_timeOut (r : TargetItreeResult) :
+    holResultMachine r ≠ .timeOut := by
+  cases r with
+  | termination => simp [holResultMachine]
+  | outOfMemory => simp [holResultMachine]
+  | error => simp [holResultMachine]
+  | finalFFI p o => simp [holResultMachine]
+
+/-- Flapjack-only helper for the shared trace-prefix result theorem; no
+    standalone HOL declaration. -/
+private theorem holResultMachine_eq_error_iff (r : TargetItreeResult) :
+    holResultMachine r = .error ↔ r = .error := by
+  cases r with
+  | termination => simp [holResultMachine]
+  | outOfMemory => simp [holResultMachine]
+  | error => simp [holResultMachine]
+  | finalFFI p o => simp [holResultMachine]
+
+/-- Flapjack-only helper for the shared trace-prefix result theorem; no
+    standalone HOL declaration. -/
+private theorem holResultMachine_eq_halt_success_iff (r : TargetItreeResult) :
+    holResultMachine r = .halt .success ↔ r = .termination := by
+  cases r with
+  | termination => simp [holResultMachine]
+  | outOfMemory => simp [holResultMachine]
+  | error => simp [holResultMachine]
+  | finalFFI p o => simp [holResultMachine]
+
+/-- Flapjack-only helper for the shared trace-prefix result theorem; no
+    standalone HOL declaration. -/
+private theorem holResultMachine_eq_halt_resourceLimitHit_iff
+    (r : TargetItreeResult) :
+    holResultMachine r = .halt .resourceLimitHit ↔ r = .outOfMemory := by
+  cases r with
+  | termination => simp [holResultMachine]
+  | outOfMemory => simp [holResultMachine]
+  | error => simp [holResultMachine]
+  | finalFFI p o => simp [holResultMachine]
+
+/-- Flapjack-only helper for the shared trace-prefix result theorem; no
+    standalone HOL declaration. -/
+private theorem holResultMachine_of_haltRel {r : TargetItreeResult}
+    {outcome : HolOutcome} (h : holHaltRel r outcome) :
+    holResultMachine r = .halt outcome := by
+  cases r with
+  | termination =>
+      cases h
+      simp [holResultMachine]
+  | outOfMemory =>
+      cases h
+      simp [holResultMachine]
+  | error => cases h
+  | finalFFI p o => cases h
+
+/-- Flapjack-only helper for the shared trace-prefix result theorem; no
+    standalone HOL declaration. -/
+private theorem holEvalTo'_ret_machine {width : Nat} [NeZero width]
+    {state projection : Type} {σ : Type}
+    (k : Nat) (mc : MachineConfig width state projection) (ms : state)
+    (ffi : HolFfiState σ) (r : TargetItreeResult)
+    (mc' : MachineConfig width state projection) (ms' : state)
+    (h : holEvalTo' k mc ms = (.ret r, mc', ms')) :
+    holEvaluate' mc ffi k ms = (holResultMachine r, mc', ms', ffi) := by
+  cases r with
+  | finalFFI p o =>
+      exact (holEvalTo'_Ret_FinalFFI k mc ms p o mc' ms' h).elim
+  | termination =>
+      have hh := (holEvalTo'_evaluate'_haltRel .termination .success k mc ms
+        mc' ms' ffi (by simp [holHaltRel])).mp h
+      simpa [holResultMachine] using hh
+  | outOfMemory =>
+      have hh := (holEvalTo'_evaluate'_haltRel .outOfMemory .resourceLimitHit
+        k mc ms mc' ms' ffi (by simp [holHaltRel])).mp h
+      simpa [holResultMachine] using hh
+  | error =>
+      have hh := (holEvalTo'_evaluate'_error k mc ms mc' ms' ffi).mp h
+      simpa [holResultMachine] using hh
+
+/-- Flapjack-only helper decomposing the first non-`div` clock of `holEval`
+    into a silent prefix and one `Vis` step; no standalone HOL declaration. -/
+private theorem holEvalTo'_vis_decomp {width : Nat} [NeZero width]
+    {state projection : Type}
+    (mc : MachineConfig width state projection) (ms : state)
+    (s : HolFfiName) (conf ws : List (BitVec 8))
+    (f : List (BitVec 8) → MachineConfig width state projection × state)
+    (h : holEval (mc, ms) = .vis (s, conf, ws) f) :
+    ∃ (n : Nat) (mc0 : MachineConfig width state projection) (ms0 : state)
+      (mc1 : MachineConfig width state projection) (ms1 : state),
+      holEvalTo' n mc ms = (.div, mc0, ms0) ∧
+      holEvalTo' 1 mc0 ms0 = (.vis (s, conf, ws) f, mc1, ms1) := by
+  rw [holEval_alt_def] at h
+  cases hopt : holOptionSome (fun k : Nat =>
+      ∀ (mc' : MachineConfig width state projection) (ms' : state),
+        holEvalTo' k mc ms ≠ (.div, mc', ms')) with
+  | none => simp [hopt] at h
+  | some k =>
+      simp only [hopt] at h
+      rcases hk : holEvalTo' k mc ms with ⟨tree, mcK, msK⟩
+      rw [hk] at h
+      simp only at h
+      have hres : holEvalTo' k mc ms = (.vis (s, conf, ws) f, mcK, msK) := by
+        rw [hk, h]
+      have hmin := holEvalTo'_min k mc () ms (.vis (s, conf, ws) f, mcK, msK)
+        ⟨hres, by simp⟩
+      rcases hmin with ⟨k', hk'le, hk'res, hk'min⟩
+      cases k' with
+      | zero =>
+          rw [holEvalTo'_zero] at hk'res
+          cases hk'res
+      | succ n =>
+          have hdiv := hk'min n (Nat.lt_succ_self n)
+          rcases hdiv with ⟨mc0, ms0, hdiv⟩
+          have hstep := (holEvalTo'_step_alt mc ms n).2
+          rw [hdiv] at hstep
+          rw [hk'res] at hstep
+          exact ⟨n, mc0, ms0, mcK, msK, hdiv, hstep.symm⟩
+
+/-- Flapjack-only helper relating a one-step non-`div` tree to `holEval`; no
+    standalone HOL declaration. -/
+private theorem holEval_eq_of_evalTo_one {width : Nat} [NeZero width]
+    {state projection : Type}
+    (mc : MachineConfig width state projection) (ms : state)
+    (mc' : MachineConfig width state projection) (ms' : state)
+    (t : HolDivItreeNext (List (BitVec 8)) TargetItreeEvent TargetItreeResult
+      (MachineConfig width state projection × state))
+    (h : holEvalTo' 1 mc ms = (t, mc', ms')) (ht : t ≠ .div) :
+    holEval (mc, ms) = t := by
+  rw [holEval_alt_def]
+  cases hopt : holOptionSome (fun k : Nat =>
+      ∀ (mc' : MachineConfig width state projection) (ms' : state),
+        holEvalTo' k mc ms ≠ (.div, mc', ms')) with
+  | none =>
+      have hnot := holOptionSome_none hopt 1
+      push Not at hnot
+      rcases hnot with ⟨mc0, ms0, hd⟩
+      rw [h] at hd
+      exact (ht (congrArg Prod.fst hd)).elim
+  | some k =>
+      have hkprop := holOptionSome_some hopt
+      rcases hres : holEvalTo' k mc ms with ⟨treeK, mcK, msK⟩
+      have htreeK : treeK ≠ .div := by
+        intro hd
+        exact hkprop mcK msK (by rw [hres, hd])
+      have heq := holEvalTo'_agree 1 mc ms (t, mc', ms')
+        (treeK, mcK, msK) k
+        ⟨h, hres, by simpa using ht, by simpa using htreeK⟩
+      have htEq : treeK = t := (congrArg Prod.fst heq).symm
+      dsimp only
+      rw [hres]
+      exact htEq
+
+/-- Flapjack-only helper splitting a non-identity returning `callFFIHOL` into
+    its oracle result and updated state; no standalone HOL declaration. -/
+private theorem callFFIHOL_ret_nonIdentity {σ : Type} (st : HolFfiState σ)
+    (name : HolFfiName) (conf bytes : List (BitVec 8))
+    (next : HolFfiState σ) (newBytes : List (BitVec 8))
+    (hne : name ≠ .extCall (Flapjack.Basis.Pure.MlString.MlString.implode []))
+    (h : callFFIHOL st name conf bytes = .ret next newBytes) :
+    ∃ (ffiSt' : σ) (ws' : List (BitVec 8)),
+      st.oracle name st.ffiState conf bytes = .ret ffiSt' ws' ∧
+      newBytes = ws' ∧ ws'.length = bytes.length ∧
+      next = { st with ffiState := ffiSt', ioEvents :=
+          st.ioEvents ++
+            [{ name := name, configuration := conf, bytes := bytes.zip ws' }] } := by
+  unfold callFFIHOL at h
+  rw [if_neg hne] at h
+  cases hor : st.oracle name st.ffiState conf bytes with
+  | final outcome =>
+      simp only [hor] at h
+      cases h
+  | ret ffiSt' ws' =>
+      simp only [hor] at h
+      by_cases hlen : ws'.length = bytes.length
+      · rw [if_pos hlen] at h
+        simp only [HolFfiResult.ret.injEq] at h
+        obtain ⟨hnext, hbytes⟩ := h
+        exact ⟨ffiSt', ws', rfl, hbytes.symm, hlen, hnext.symm⟩
+      · rw [if_neg hlen] at h
+        exact absurd h (by simp)
+
+/-- Flapjack-only helper splitting a final `callFFIHOL` result into the oracle
+    branch and event fields; no standalone HOL declaration. -/
+private theorem callFFIHOL_final_decomp {σ : Type} (st : HolFfiState σ)
+    (name : HolFfiName) (conf bytes : List (BitVec 8))
+    (event : HolFinalEvent)
+    (h : callFFIHOL st name conf bytes = .final event) :
+    event.name = name ∧ event.configuration = conf ∧ event.bytes = bytes ∧
+      ((∃ out : HolFfiOutcome,
+          st.oracle name st.ffiState conf bytes = .final out ∧
+          event.outcome = out) ∨
+       (∃ (ffiSt' : σ) (ws' : List (BitVec 8)),
+          st.oracle name st.ffiState conf bytes = .ret ffiSt' ws' ∧
+          ws'.length ≠ bytes.length ∧ event.outcome = .failed)) := by
+  unfold callFFIHOL at h
+  by_cases hid : name =
+      .extCall (Flapjack.Basis.Pure.MlString.MlString.implode [])
+  · rw [if_pos hid] at h
+    cases h
+  · rw [if_neg hid] at h
+    cases hor : st.oracle name st.ffiState conf bytes with
+    | final out =>
+        simp only [hor] at h
+        simp only [HolFfiResult.final.injEq] at h
+        subst h
+        exact ⟨rfl, rfl, rfl, Or.inl ⟨out, rfl, rfl⟩⟩
+    | ret ffiSt' ws' =>
+        simp only [hor] at h
+        by_cases hlen : ws'.length = bytes.length
+        · rw [if_pos hlen] at h
+          cases h
+        · rw [if_neg hlen] at h
+          simp only [HolFfiResult.final.injEq] at h
+          subst h
+          exact ⟨rfl, rfl, rfl, Or.inr ⟨ffiSt', ws', rfl, hlen, rfl⟩⟩
+
+/-- Flapjack-only helper computing one `Vis` step of `holEvaluate'` from a
+    `callFFIHOL` result; no standalone HOL declaration. -/
+private theorem holEvaluate'_one_vis_call {width : Nat} [NeZero width]
+    {state projection : Type} {σ : Type}
+    (mc : MachineConfig width state projection) (ms : state)
+    (base : HolFfiState σ)
+    (s : HolFfiName) (conf ws : List (BitVec 8))
+    (f : List (BitVec 8) → MachineConfig width state projection × state)
+    (mcV : MachineConfig width state projection) (msV : state)
+    (hvis : holEvalTo' 1 mc ms = (.vis (s, conf, ws) f, mcV, msV)) :
+    match callFFIHOL base s conf ws with
+    | .ret newFfi newBytes =>
+        holEvaluate' mc base 1 ms =
+          (.timeOut, (f newBytes).1, (f newBytes).2, newFfi)
+    | .final event =>
+        holEvaluate' mc base 1 ms =
+          (.halt (.ffiOutcome event), mc, ms, base) := by
+  have hR := (holEvalTo'_one_vis mc ms s conf ws f mcV msV).mp hvis
+  rcases hR with ⟨hprog, hhalt, hcc, n, hfind, hdisj, hne, hname, hmc,
+    hms, hf⟩
+  have hnEq : holEl n mc.ffiNames = s := hname.symm
+  cases hcall : callFFIHOL base s conf ws with
+  | ret newFfi newBytes =>
+      dsimp only
+      rcases hdisj with hdisj | hdisj | hdisj
+      · rcases hdisj with ⟨hnameM, nb, ad, r, off, reg, pc', hlook, had,
+          hguard, hshared, hvalid, hconf, hws⟩
+        subst hnameM
+        have hcall' : callFFIHOL base (.sharedMem .mappedRead) [nb]
+            (HolByte.wordToBytes ad false) =
+              .ret newFfi newBytes := by
+          simpa only [hconf, hws] using hcall
+        have hguardAll :
+            (if nb = 0 then ad.toNat % (width / 8) = 0 else True) ∧
+              mc.sharedAddresses ad ∧
+                isValidMappedRead (mc.target.getPc ms) nb (HolAddr.addr r off)
+                  reg pc' mc.target ms mc.progAddresses :=
+          ⟨hguard, hshared, hvalid⟩
+        simp only [holEvaluate', if_neg hprog, if_neg hhalt, if_neg hcc,
+          hfind, hnEq, hlook, ← had, hcall', if_pos hguardAll,
+          applyOracleHOL]
+        rw [hf, hmc]
+      · rcases hdisj with ⟨hnameM, nb, ad, r, off, reg, pc', hlook, had,
+          hguard, hshared, hvalid, hconf, hws⟩
+        subst hnameM
+        have hcall' : callFFIHOL base (.sharedMem .mappedWrite) [nb]
+            ((if nb = 0 then
+                HolByte.wordToBytes (mc.target.getReg ms reg) false
+              else HolByte.wordToBytesAux nb.toNat
+                (mc.target.getReg ms reg) false) ++
+              HolByte.wordToBytes ad false) =
+                .ret newFfi newBytes := by
+          simpa only [hconf, hws] using hcall
+        have hguardAll :
+            (if nb = 0 then ad.toNat % (width / 8) = 0 else True) ∧
+              mc.sharedAddresses ad ∧
+                isValidMappedWrite (mc.target.getPc ms) nb (HolAddr.addr r off)
+                  reg pc' mc.target ms mc.progAddresses :=
+          ⟨hguard, hshared, hvalid⟩
+        simp only [holEvaluate', if_neg hprog, if_neg hhalt, if_neg hcc,
+          hfind, hnEq, hlook, ← had, hcall', if_pos hguardAll,
+          applyOracleHOL]
+        rw [hf, hmc]
+      · rcases hdisj with ⟨t, hnameE, hlook, hread⟩
+        subst hnameE
+        have hcall' : callFFIHOL base (.extCall t) conf ws =
+            .ret newFfi newBytes := hcall
+        simp only [holEvaluate', if_neg hprog, if_neg hhalt, if_neg hcc,
+          hfind, hnEq, hlook, hread, hcall', applyOracleHOL]
+        rw [hf, hmc]
+  | final event =>
+      dsimp only
+      rcases hdisj with hdisj | hdisj | hdisj
+      · rcases hdisj with ⟨hnameM, nb, ad, r, off, reg, pc', hlook, had,
+          hguard, hshared, hvalid, hconf, hws⟩
+        subst hnameM
+        have hcall' : callFFIHOL base (.sharedMem .mappedRead) [nb]
+            (HolByte.wordToBytes ad false) = .final event := by
+          simpa only [hconf, hws] using hcall
+        have hguardAll :
+            (if nb = 0 then ad.toNat % (width / 8) = 0 else True) ∧
+              mc.sharedAddresses ad ∧
+                isValidMappedRead (mc.target.getPc ms) nb (HolAddr.addr r off)
+                  reg pc' mc.target ms mc.progAddresses :=
+          ⟨hguard, hshared, hvalid⟩
+        simp only [holEvaluate', if_neg hprog, if_neg hhalt, if_neg hcc,
+          hfind, hnEq, hlook, ← had, hcall', if_pos hguardAll]
+      · rcases hdisj with ⟨hnameM, nb, ad, r, off, reg, pc', hlook, had,
+          hguard, hshared, hvalid, hconf, hws⟩
+        subst hnameM
+        have hcall' : callFFIHOL base (.sharedMem .mappedWrite) [nb]
+            ((if nb = 0 then
+                HolByte.wordToBytes (mc.target.getReg ms reg) false
+              else HolByte.wordToBytesAux nb.toNat
+                (mc.target.getReg ms reg) false) ++
+              HolByte.wordToBytes ad false) = .final event := by
+          simpa only [hconf, hws] using hcall
+        have hguardAll :
+            (if nb = 0 then ad.toNat % (width / 8) = 0 else True) ∧
+              mc.sharedAddresses ad ∧
+                isValidMappedWrite (mc.target.getPc ms) nb (HolAddr.addr r off)
+                  reg pc' mc.target ms mc.progAddresses :=
+          ⟨hguard, hshared, hvalid⟩
+        simp only [holEvaluate', if_neg hprog, if_neg hhalt, if_neg hcc,
+          hfind, hnEq, hlook, ← had, hcall', if_pos hguardAll]
+      · rcases hdisj with ⟨t, hnameE, hlook, hread⟩
+        subst hnameE
+        have hcall' : callFFIHOL base (.extCall t) conf ws = .final event :=
+          hcall
+        simp only [holEvaluate', if_neg hprog, if_neg hhalt, if_neg hcc,
+          hfind, hnEq, hlook, hread, hcall']
+
+/-- Flapjack-only helper for the `Oracle_return` branch of a one-step `Vis`;
+    no standalone HOL declaration. -/
+private theorem holEvaluate'_one_vis_oracle_ret {width : Nat} [NeZero width]
+    {state projection : Type} {σ : Type}
+    (mc : MachineConfig width state projection) (ms : state)
+    (ffi : HolFfiState σ) (oracle : HolOracle σ) (ffiSt : σ)
+    (s : HolFfiName) (conf ws : List (BitVec 8))
+    (f : List (BitVec 8) → MachineConfig width state projection × state)
+    (mcV : MachineConfig width state projection) (msV : state)
+    (ffiSt' : σ) (ws' : List (BitVec 8))
+    (hvis : holEvalTo' 1 mc ms = (.vis (s, conf, ws) f, mcV, msV))
+    (hor : oracle s ffiSt conf ws = .ret ffiSt' ws')
+    (hlen : ws'.length = ws.length) :
+    holEvaluate' mc { ffi with oracle := oracle, ffiState := ffiSt } 1 ms =
+      (.timeOut, (f ws').1, (f ws').2,
+        { ffi with oracle := oracle, ffiState := ffiSt', ioEvents :=
+          ffi.ioEvents ++ [HolIoEvent.mk s conf (ws.zip ws')] }) := by
+  have hne : s ≠ .extCall (Flapjack.Basis.Pure.MlString.MlString.implode []) := by
+    rcases (holEvalTo'_one_vis mc ms s conf ws f mcV msV).mp hvis with
+      ⟨_, _, _, _, _, _, hne, _, _, _, _⟩
+    exact hne
+  have hcall := callFFIHOL_ret
+    { ffi with oracle := oracle, ffiState := ffiSt } s conf ws ffiSt' ws'
+    hne hor
+  rw [if_pos hlen] at hcall
+  have heval := holEvaluate'_one_vis_call mc ms
+    { ffi with oracle := oracle, ffiState := ffiSt } s conf ws f mcV msV hvis
+  rw [hcall] at heval
+  simpa only using heval
+
+/-- Flapjack-only helper for the `Oracle_final` branch of a one-step `Vis`;
+    no standalone HOL declaration. -/
+private theorem holEvaluate'_one_vis_oracle_final {width : Nat} [NeZero width]
+    {state projection : Type} {σ : Type}
+    (mc : MachineConfig width state projection) (ms : state)
+    (ffi : HolFfiState σ) (oracle : HolOracle σ) (ffiSt : σ)
+    (s : HolFfiName) (conf ws : List (BitVec 8))
+    (f : List (BitVec 8) → MachineConfig width state projection × state)
+    (mcV : MachineConfig width state projection) (msV : state)
+    (outcome : HolFfiOutcome)
+    (hvis : holEvalTo' 1 mc ms = (.vis (s, conf, ws) f, mcV, msV))
+    (hor : oracle s ffiSt conf ws = .final outcome) :
+    holEvaluate' mc { ffi with oracle := oracle, ffiState := ffiSt } 1 ms =
+      (.halt (.ffiOutcome
+        { name := s, configuration := conf, bytes := ws,
+          outcome := outcome }), mc, ms,
+        { ffi with oracle := oracle, ffiState := ffiSt }) := by
+  have hne : s ≠ .extCall (Flapjack.Basis.Pure.MlString.MlString.implode []) := by
+    rcases (holEvalTo'_one_vis mc ms s conf ws f mcV msV).mp hvis with
+      ⟨_, _, _, _, _, _, hne, _, _, _, _⟩
+    exact hne
+  have hcall := callFFIHOL_final
+    { ffi with oracle := oracle, ffiState := ffiSt } s conf ws outcome hne hor
+  have heval := holEvaluate'_one_vis_call mc ms
+    { ffi with oracle := oracle, ffiState := ffiSt } s conf ws f mcV msV hvis
+  rw [hcall] at heval
+  exact heval
+
+/-- Flapjack-only helper for the length-mismatch `Oracle_return` branch of a
+    one-step `Vis`; no standalone HOL declaration. -/
+private theorem holEvaluate'_one_vis_oracle_mismatch {width : Nat} [NeZero width]
+    {state projection : Type} {σ : Type}
+    (mc : MachineConfig width state projection) (ms : state)
+    (ffi : HolFfiState σ) (oracle : HolOracle σ) (ffiSt : σ)
+    (s : HolFfiName) (conf ws : List (BitVec 8))
+    (f : List (BitVec 8) → MachineConfig width state projection × state)
+    (mcV : MachineConfig width state projection) (msV : state)
+    (ffiSt' : σ) (ws' : List (BitVec 8))
+    (hvis : holEvalTo' 1 mc ms = (.vis (s, conf, ws) f, mcV, msV))
+    (hor : oracle s ffiSt conf ws = .ret ffiSt' ws')
+    (hlen : ws'.length ≠ ws.length) :
+    holEvaluate' mc { ffi with oracle := oracle, ffiState := ffiSt } 1 ms =
+      (.halt (.ffiOutcome
+        { name := s, configuration := conf, bytes := ws,
+          outcome := .failed }), mc, ms,
+        { ffi with oracle := oracle, ffiState := ffiSt }) := by
+  have hne : s ≠ .extCall (Flapjack.Basis.Pure.MlString.MlString.implode []) := by
+    rcases (holEvalTo'_one_vis mc ms s conf ws f mcV msV).mp hvis with
+      ⟨_, _, _, _, _, _, hne, _, _, _, _⟩
+    exact hne
+  have hcall := callFFIHOL_ret
+    { ffi with oracle := oracle, ffiState := ffiSt } s conf ws ffiSt' ws'
+    hne hor
+  rw [if_neg hlen] at hcall
+  have heval := holEvaluate'_one_vis_call mc ms
+    { ffi with oracle := oracle, ffiState := ffiSt } s conf ws f mcV msV hvis
+  rw [hcall] at heval
+  exact heval
+
+/-- Flapjack-only list-prefix helper; no standalone HOL declaration. -/
+private theorem list_eq_append_of_prefix {α : Type} {a b : List α}
+    (h : a <+: b) : ∃ c, b = a ++ c := by
+  unfold List.IsPrefix at h
+  rcases h with ⟨c, hc⟩
+  exact ⟨c, hc.symm⟩
+
+/-- Flapjack-only list-prefix cancellation helper; no standalone HOL declaration. -/
+private theorem list_prefix_append_left_cancel {α : Type}
+    (a b c : List α) (h : a ++ b <+: a ++ c) : b <+: c := by
+  induction a with
+  | nil => simpa using h
+  | cons x xs ih =>
+      rw [List.cons_append, List.cons_append, List.prefix_cons_inj] at h
+      exact ih h
+
+/-- Flapjack-only helper for `mk_ffi` with the state's own oracle; no standalone
+    HOL declaration. -/
+private theorem targetMkFfi_self {σ : Type} (ffi : HolFfiState σ) :
+    { ffi with oracle := ffi.oracle, ffiState := ffi.ffiState } = ffi := rfl
+
+/-- Flapjack-only list-append helper; no standalone HOL declaration. -/
+private theorem list_append_eq_nil_of_append_eq_left {α : Type} {a b : List α}
+    (h : a = a ++ b) : b = [] := by
+  have hl := congrArg List.length h
+  simp only [List.length_append] at hl
+  exact List.eq_nil_of_length_eq_zero (by omega)
+
+/-- Flapjack-only forward direction of the shared trace-prefix machine result
+    theorem, used by the tagged HOL `trace_prefix_machine_error`,
+    `trace_prefix_machine_halt` and `trace_prefix_machine_ffi_error` ports; no
+    standalone HOL declaration. -/
+private theorem holTracePrefix_machine_forward {width : Nat} [NeZero width]
+    {state projection : Type} {σ : Type} (n : Nat) :
+    ∀ (mc : MachineConfig width state projection) (ms : state)
+      (ffi : HolFfiState σ) (oracle : HolOracle σ) (ffiSt : σ)
+      (io : List HolIoEvent) (r : TargetItreeResult),
+      tracePrefix n (oracle, ffiSt) (holMachineSemItree (mc, ms)) =
+          (io, some r) →
+      ∃ (k : Nat) (mc' : MachineConfig width state projection) (ms' : state)
+        (ffi' : HolFfiState σ),
+        holEvaluate' mc { ffi with oracle := oracle, ffiState := ffiSt } k ms =
+          (holResultMachine r, mc', ms', ffi') ∧
+        ffi'.ioEvents = ffi.ioEvents ++ io := by
+  induction n with
+  | zero =>
+      intro mc ms ffi oracle ffiSt io r h
+      simp [tracePrefix] at h
+  | succ n ih =>
+      intro mc ms ffi oracle ffiSt io r h
+      have htr := (holTracePrefixMachineSemItree oracle ffiSt mc ms n).2
+      rw [htr] at h
+      cases hEval : holEval (mc, ms) with
+      | ret r0 =>
+          simp only [hEval] at h
+          obtain ⟨hio, hres⟩ := Prod.mk.injEq _ _ _ _ |>.mp h
+          have hr0 : r0 = r := Option.some.inj hres
+          have hio' : io = [] := hio.symm
+          subst hio'
+          rw [holEval_alt_def] at hEval
+          cases hopt : holOptionSome (fun k : Nat =>
+              ∀ (mc' : MachineConfig width state projection) (ms' : state),
+                holEvalTo' k mc ms ≠ (.div, mc', ms')) with
+          | none => simp [hopt] at hEval
+          | some k =>
+              simp only [hopt] at hEval
+              rcases hk : holEvalTo' k mc ms with ⟨tree, mcK, msK⟩
+              rw [hk] at hEval
+              simp only at hEval
+              have hkres : holEvalTo' k mc ms = (.ret r, mcK, msK) := by
+                rw [hk, hEval, hr0]
+              have hEvalM := holEvalTo'_ret_machine k mc ms
+                { ffi with oracle := oracle, ffiState := ffiSt } r mcK msK hkres
+              refine ⟨k, mcK, msK,
+                { ffi with oracle := oracle, ffiState := ffiSt },
+                hEvalM, ?_⟩
+              simp
+      | div =>
+          simp only [hEval] at h
+          obtain ⟨_, hres⟩ := Prod.mk.injEq _ _ _ _ |>.mp h
+          cases hres
+      | vis e f =>
+          rcases e with ⟨s, conf, ws⟩
+          simp only [hEval] at h
+          cases hor : oracle s ffiSt conf ws with
+          | final outcome =>
+              simp only [hor] at h
+              by_cases hn0 : n = 0
+              · subst hn0
+                simp at h
+              · rw [if_neg hn0] at h
+                obtain ⟨hio, hres⟩ := Prod.mk.injEq _ _ _ _ |>.mp h
+                have hr : r = .finalFFI (s, conf, ws) outcome :=
+                  (Option.some.inj hres).symm
+                have hio' : io = [] := hio.symm
+                subst hr
+                subst hio'
+                rcases holEvalTo'_vis_decomp mc ms s conf ws f hEval with
+                  ⟨n0, mc0, ms0, mcV, msV, hdiv, hvis1⟩
+                let base : HolFfiState σ :=
+                  { ffi with oracle := oracle, ffiState := ffiSt }
+                have hprefTime : holEvaluate' mc base n0 ms =
+                    (.timeOut, mc0, ms0, base) :=
+                  (holEvalTo'_evaluate'_timeout n0 mc ms mc0 ms0 base).mp hdiv
+                have hstep := holEvaluate'_one_vis_oracle_final mc0 ms0 ffi
+                  oracle ffiSt s conf ws f mcV msV outcome hvis1 hor
+                have hcombined : holEvaluate' mc base (1 + n0) ms =
+                    (.halt (.ffiOutcome
+                      { name := s, configuration := conf, bytes := ws,
+                        outcome := outcome }), mc0, ms0, base) := by
+                  have hadd := holEvaluate'_add 1 n0 mc base ms
+                  rw [hprefTime] at hadd
+                  dsimp only at hadd
+                  exact hadd.trans hstep
+                refine ⟨1 + n0, mc0, ms0, base, ?_, ?_⟩
+                · simpa [holResultMachine, base] using hcombined
+                · simp [base]
+          | ret ffiSt' ws' =>
+              simp only [hor] at h
+              by_cases hlen : ws.length = ws'.length
+              · have hnot1 : ¬ (ws.length ≠ ws'.length ∧ n = 0) := by
+                  intro hh
+                  exact hh.1 hlen
+                have hnot2 : ¬ (ws.length ≠ ws'.length) :=
+                  fun hh => hh hlen
+                rw [if_neg hnot1, if_neg hnot2] at h
+                rcases htail : tracePrefix n (oracle, ffiSt')
+                    (holMachineSemItree (f ws')) with ⟨ioTail, resTail⟩
+                rw [htail] at h
+                simp only at h
+                obtain ⟨hio, hres⟩ := Prod.mk.injEq _ _ _ _ |>.mp h
+                have hres' : resTail = some r := hres
+                have htailR : tracePrefix n (oracle, ffiSt')
+                    (holMachineSemItree ((f ws').1, (f ws').2)) =
+                      (ioTail, some r) := by
+                  have h1 : tracePrefix n (oracle, ffiSt')
+                      (holMachineSemItree (f ws')) = (ioTail, some r) := by
+                    rw [htail, hres']
+                  simpa only using h1
+                let ev : HolIoEvent := HolIoEvent.mk s conf (ws.zip ws')
+                let ffi0 : HolFfiState σ :=
+                  { ffi with ioEvents := ffi.ioEvents ++ [ev] }
+                have hioEv : ev :: ioTail = io := by
+                  simpa only [ev] using hio
+                rcases ih (f ws').1 (f ws').2 ffi0 oracle ffiSt' ioTail r htailR
+                  with ⟨k, mcTail', msTail', ffiTail, hEvalTail, hEventsTail⟩
+                rcases holEvalTo'_vis_decomp mc ms s conf ws f hEval with
+                  ⟨n0, mc0, ms0, mcV, msV, hdiv, hvis1⟩
+                let base : HolFfiState σ :=
+                  { ffi with oracle := oracle, ffiState := ffiSt }
+                have hprefTime : holEvaluate' mc base n0 ms =
+                    (.timeOut, mc0, ms0, base) :=
+                  (holEvalTo'_evaluate'_timeout n0 mc ms mc0 ms0 base).mp hdiv
+                have hstep := holEvaluate'_one_vis_oracle_ret mc0 ms0 ffi
+                  oracle ffiSt s conf ws f mcV msV ffiSt' ws' hvis1 hor
+                  hlen.symm
+                have hstep' : holEvaluate' mc0 base 1 ms0 =
+                    (.timeOut, (f ws').1, (f ws').2,
+                      { ffi with oracle := oracle, ffiState := ffiSt', ioEvents :=
+                        ffi.ioEvents ++ [ev] }) := by
+                  simpa only [base, ev] using hstep
+                have hEvalTail' :
+                    holEvaluate' ((f ws').1)
+                      { ffi with oracle := oracle, ffiState := ffiSt', ioEvents :=
+                        ffi.ioEvents ++ [ev] }
+                      k ((f ws').2) =
+                        (holResultMachine r, mcTail', msTail', ffiTail) := by
+                  simpa only [ffi0] using hEvalTail
+                have hclock : holEvaluate' mc base (1 + n0) ms =
+                    (.timeOut, (f ws').1, (f ws').2,
+                      { ffi with oracle := oracle, ffiState := ffiSt', ioEvents :=
+                        ffi.ioEvents ++ [ev] }) := by
+                  have hadd := holEvaluate'_add 1 n0 mc base ms
+                  rw [hprefTime] at hadd
+                  dsimp only at hadd
+                  exact hadd.trans hstep'
+                have hcomb : holEvaluate' mc base ((1 + n0) + k) ms =
+                    (holResultMachine r, mcTail', msTail', ffiTail) := by
+                  have hadd := holEvaluate'_add_alt (1 + n0) k mc base ms
+                  rw [hclock] at hadd
+                  simpa only [hEvalTail'] using hadd
+                have hevEq : ffi0.ioEvents ++ ioTail = ffi.ioEvents ++ io := by
+                  dsimp only [ffi0]
+                  rw [List.append_assoc, List.singleton_append, hioEv]
+                refine ⟨(1 + n0) + k, mcTail', msTail', ffiTail, ?_, ?_⟩
+                · simpa only [base] using hcomb
+                · exact hEventsTail.trans hevEq
+              · have hlen_ne : ws.length ≠ ws'.length := hlen
+                have hlen_ne' : ws'.length ≠ ws.length :=
+                  fun hh => hlen_ne hh.symm
+                by_cases hn0 : n = 0
+                · subst hn0
+                  have hcond : ws.length ≠ ws'.length ∧ 0 = 0 :=
+                    ⟨hlen_ne, rfl⟩
+                  rw [if_pos hcond] at h
+                  obtain ⟨_, hres⟩ := Prod.mk.injEq _ _ _ _ |>.mp h
+                  cases hres
+                · have hnot1 : ¬ (ws.length ≠ ws'.length ∧ n = 0) := by
+                    intro hh
+                    exact hn0 hh.2
+                  rw [if_neg hnot1, if_pos hlen_ne] at h
+                  obtain ⟨hio, hres⟩ := Prod.mk.injEq _ _ _ _ |>.mp h
+                  have hr : r = .finalFFI (s, conf, ws) .failed :=
+                    (Option.some.inj hres).symm
+                  have hio' : io = [] := hio.symm
+                  subst hr
+                  subst hio'
+                  rcases holEvalTo'_vis_decomp mc ms s conf ws f hEval with
+                    ⟨n0, mc0, ms0, mcV, msV, hdiv, hvis1⟩
+                  let base : HolFfiState σ :=
+                    { ffi with oracle := oracle, ffiState := ffiSt }
+                  have hprefTime : holEvaluate' mc base n0 ms =
+                      (.timeOut, mc0, ms0, base) :=
+                    (holEvalTo'_evaluate'_timeout n0 mc ms mc0 ms0 base).mp hdiv
+                  have hstep := holEvaluate'_one_vis_oracle_mismatch mc0 ms0 ffi
+                    oracle ffiSt s conf ws f mcV msV ffiSt' ws' hvis1 hor
+                    hlen_ne'
+                  have hcombined : holEvaluate' mc base (1 + n0) ms =
+                      (.halt (.ffiOutcome
+                        { name := s, configuration := conf, bytes := ws,
+                          outcome := .failed }), mc0, ms0, base) := by
+                    have hadd := holEvaluate'_add 1 n0 mc base ms
+                    rw [hprefTime] at hadd
+                    dsimp only at hadd
+                    exact hadd.trans hstep
+                  refine ⟨1 + n0, mc0, ms0, base, ?_, ?_⟩
+                  · simpa [holResultMachine, base] using hcombined
+                  · simp [base]
+
+/-- Flapjack-only reverse direction of the shared trace-prefix machine result
+    theorem, used by the tagged HOL `trace_prefix_machine_error`,
+    `trace_prefix_machine_halt` and `trace_prefix_machine_ffi_error` ports; no
+    standalone HOL declaration. -/
+private theorem holTracePrefix_machine_reverse {width : Nat} [NeZero width]
+    {state projection : Type} {σ : Type} (k : Nat) :
+    ∀ (mc : MachineConfig width state projection) (ms : state)
+      (ffi : HolFfiState σ) (oracle : HolOracle σ) (ffiSt : σ)
+      (io : List HolIoEvent) (r : TargetItreeResult)
+      (mc' : MachineConfig width state projection) (ms' : state)
+      (ffi' : HolFfiState σ),
+      holEvaluate' mc { ffi with oracle := oracle, ffiState := ffiSt } k ms =
+          (holResultMachine r, mc', ms', ffi') →
+      ffi'.ioEvents = ffi.ioEvents ++ io →
+      ∃ n, tracePrefix n (oracle, ffiSt) (holMachineSemItree (mc, ms)) =
+        (io, some r) := by
+  induction k with
+  | zero =>
+      intro mc ms ffi oracle ffiSt io r mc' ms' ffi' hEval hEvents
+      simp only [holEvaluate'] at hEval
+      have hfst : MachineResult.timeOut = holResultMachine r :=
+        congrArg Prod.fst hEval
+      exact (holResultMachine_ne_timeOut r hfst.symm).elim
+  | succ k ih =>
+      intro mc ms ffi oracle ffiSt io r mc' ms' ffi' hEval hEvents
+      let base : HolFfiState σ :=
+        { ffi with oracle := oracle, ffiState := ffiSt }
+      rw [(holEvaluate'_step mc base ms k).2] at hEval
+      rcases hstep : holEvaluate' mc base 1 ms with ⟨res, mc1, ms1, ffi1⟩
+      rw [hstep] at hEval
+      cases res with
+      | timeOut =>
+          dsimp only at hEval
+          by_cases hsame : ffi1 = base
+          · have hstepBase : holEvaluate' mc base 1 ms =
+                (.timeOut, mc1, ms1, base) := by
+              rw [hstep, hsame]
+            have hdiv : holEvalTo' 1 mc ms = (.div, mc1, ms1) :=
+              (holEvalTo'_evaluate'_timeout 1 mc ms mc1 ms1 base).mpr hstepBase
+            have hprefix := holEval_prefix 1 mc ms mc1 ms1 hdiv
+            have hmach := holMachineSemItree_eq mc mc1 ms ms1 hprefix
+            have hEvalTail : holEvaluate' mc1 base k ms1 =
+                (holResultMachine r, mc', ms', ffi') := by
+              simpa only [hsame] using hEval
+            rcases ih mc1 ms1 ffi oracle ffiSt io r mc' ms' ffi'
+                hEvalTail hEvents with ⟨n, hn⟩
+            refine ⟨n, ?_⟩
+            rw [hmach]
+            exact hn
+          · have hne : ffi1 ≠ base := hsame
+            have hR :=
+              (holEvaluate'_one_ffiChanged mc base ms .timeOut mc1 ms1 ffi1).mp
+                ⟨hstep, hne⟩
+            rcases hR with ⟨_, hprog, hhalt, hcc, hmc1, n, ws1, ws2, l,
+              hfind, hdisj, hcall, hms1⟩
+            have hnameNe : holEl n mc.ffiNames ≠
+                .extCall (Flapjack.Basis.Pure.MlString.MlString.implode []) := by
+              rcases hdisj with hd | hd | hd
+              · rcases hd with ⟨hnam, rest⟩
+                rw [hnam]
+                intro h
+                cases h
+              · rcases hd with ⟨hnam, rest⟩
+                rw [hnam]
+                intro h
+                cases h
+              · rcases hd with ⟨⟨t, hnam, htne⟩, rest⟩
+                rw [hnam]
+                intro h
+                injection h with hEq
+                exact htne hEq
+            have hdec := callFFIHOL_ret_nonIdentity base
+              (holEl n mc.ffiNames) ws1 ws2 ffi1 l hnameNe hcall
+            rcases hdec with ⟨ffiSt', ws', hor, hlEq, hlen', hffi1Eq⟩
+            have hor' : oracle (holEl n mc.ffiNames) ffiSt ws1 ws2 =
+                .ret ffiSt' ws' := by
+              simpa only [base] using hor
+            let fvis : List (BitVec 8) →
+                MachineConfig width state projection × state :=
+              fun newBytes =>
+                ({ mc with ffiInterfer := holShiftSeq 1 mc.ffiInterfer },
+                  mc.ffiInterfer 0 (n, newBytes, ms))
+            have hvis1 : holEvalTo' 1 mc ms =
+                (.vis (holEl n mc.ffiNames, ws1, ws2) fvis,
+                  { mc with ffiInterfer := holShiftSeq 1 mc.ffiInterfer },
+                  ms) := by
+              refine (holEvalTo'_one_vis mc ms (holEl n mc.ffiNames) ws1 ws2
+                fvis { mc with ffiInterfer := holShiftSeq 1 mc.ffiInterfer }
+                ms).mpr ?_
+              refine ⟨hprog, hhalt, hcc, n, hfind, ?_, hnameNe, rfl, rfl,
+                rfl, rfl⟩
+              rcases hdisj with hd | hd | hd
+              · rcases hd with ⟨hnam, nb, ad, r, off, reg, pc', hlook, had,
+                  hguard, hshared, hvalid, hws1, hws2⟩
+                refine Or.inl ⟨hnam, nb, ad, r, off, reg, pc', hlook, had,
+                  hguard, hshared, hvalid, hws1, hws2⟩
+              · rcases hd with ⟨hnam, nb, ad, r, off, reg, pc', hlook, had,
+                  hguard, hshared, hvalid, hws1, hws2⟩
+                refine Or.inr (Or.inl ⟨hnam, nb, ad, r, off, reg, pc', hlook,
+                  had, hguard, hshared, hvalid, hws1, hws2⟩)
+              · rcases hd with ⟨⟨t, hnam, htne⟩, hlook, hread⟩
+                exact Or.inr (Or.inr ⟨t, hnam, hlook, hread⟩)
+            have hEvalVis : holEval (mc, ms) =
+                .vis (holEl n mc.ffiNames, ws1, ws2) fvis :=
+              holEval_eq_of_evalTo_one mc ms
+                { mc with ffiInterfer := holShiftSeq 1 mc.ffiInterfer } ms
+                (.vis (holEl n mc.ffiNames, ws1, ws2) fvis) hvis1 (by simp)
+            have hms1' : ms1 = mc.ffiInterfer 0 (n, ws', ms) := by
+              rw [hms1, hlEq]
+            have hvisApply : fvis ws' = (mc1, ms1) := by
+              dsimp only [fvis]
+              rw [hmc1, hms1']
+            let ev : HolIoEvent :=
+              HolIoEvent.mk (holEl n mc.ffiNames) ws1 (ws2.zip ws')
+            let ffi0 : HolFfiState σ :=
+              { ffi with ioEvents := ffi.ioEvents ++ [ev] }
+            have hffi1Eq' : ffi1 =
+                { ffi0 with oracle := oracle, ffiState := ffiSt' } := by
+              rw [hffi1Eq]
+            have hEvalTail : holEvaluate' mc1
+                { ffi0 with oracle := oracle, ffiState := ffiSt' } k ms1 =
+                  (holResultMachine r, mc', ms', ffi') := by
+              rw [hffi1Eq'] at hEval
+              exact hEval
+            have hffi1io : ffi1.ioEvents = ffi.ioEvents ++ [ev] := by
+              rw [hffi1Eq]
+            have hprefix : ffi.ioEvents ++ [ev] <+: ffi.ioEvents ++ io := by
+              have hmono := holEvaluate'_ioEventsMono mc1 ffi1 k ms1
+                (holResultMachine r) mc' ms' ffi' hEval
+              have hpre := hmono.1
+              rw [hffi1io, hEvents] at hpre
+              exact hpre
+            have hprefEv : [ev] <+: io :=
+              list_prefix_append_left_cancel ffi.ioEvents [ev] io hprefix
+            obtain ⟨ioTail, hioeq0⟩ := list_eq_append_of_prefix hprefEv
+            have hioEq' : io = ev :: ioTail := by
+              simpa only [List.singleton_append] using hioeq0
+            have hEventsTail : ffi'.ioEvents = ffi0.ioEvents ++ ioTail := by
+              rw [hEvents, hioEq']
+              dsimp only [ffi0]
+              rw [List.append_assoc]
+              simp only [List.singleton_append]
+            rcases ih mc1 ms1 ffi0 oracle ffiSt' ioTail r mc' ms' ffi'
+                hEvalTail hEventsTail with ⟨m, hm⟩
+            have htrStep := (holTracePrefixMachineSemItree oracle ffiSt
+              mc ms m).2
+            refine ⟨m + 1, ?_⟩
+            rw [htrStep]
+            simp only [hEvalVis, hor']
+            have hlen2 : ws2.length = ws'.length := hlen'.symm
+            have hne1 : ¬ (ws2.length ≠ ws'.length ∧ m = 0) := by
+              intro hh
+              exact hh.1 hlen2
+            have hne2 : ¬ (ws2.length ≠ ws'.length) :=
+              fun hh => hh hlen2
+            rw [if_neg hne1, if_neg hne2]
+            rw [hvisApply, hm]
+            rw [hioEq']
+      | error =>
+          dsimp only at hEval
+          have hresEq : holResultMachine r = .error :=
+            (congrArg Prod.fst hEval).symm
+          have hffi1Eq : ffi1 = ffi' := by
+            exact congrArg (fun p : MachineResult ×
+              MachineConfig width state projection × state × HolFfiState σ =>
+                p.2.2.2) hEval
+          have hffiBase : ffi1 = base :=
+            (holEvaluate'_one_ffiUnchanged mc base ms .error mc1 ms1 ffi1
+              ⟨hstep, by simp⟩).symm
+          have hffi'Base : ffi' = base := hffi1Eq.symm.trans hffiBase
+          have hioAppend : ffi.ioEvents = ffi.ioEvents ++ io := by
+            have h := hEvents
+            rw [hffi'Base] at h
+            simpa only [base] using h
+          have hioNil : io = [] :=
+            list_append_eq_nil_of_append_eq_left hioAppend
+          have hr : r = .error := (holResultMachine_eq_error_iff r).mp hresEq
+          subst hr
+          have hstepBase : holEvaluate' mc base 1 ms =
+              (.error, mc1, ms1, base) := by
+            rw [hstep, hffiBase]
+          have hEvalTo : holEvalTo' 1 mc ms = (.ret .error, mc1, ms1) :=
+            (holEvalTo'_one_error_iff mc base ms mc1 ms1).mpr hstepBase
+          have hHolEval : holEval (mc, ms) = .ret .error :=
+            holEval_eq_of_evalTo_one mc ms mc1 ms1 (.ret .error) hEvalTo
+              (by simp)
+          have htr := (holTracePrefixMachineSemItree oracle ffiSt mc ms 0).2
+          refine ⟨1, ?_⟩
+          change tracePrefix (0 + 1) (oracle, ffiSt)
+            (holMachineSemItree (mc, ms)) = (io, some .error)
+          rw [htr]
+          simp [hHolEval, hioNil]
+      | halt outcome =>
+          dsimp only at hEval
+          have hresEq : holResultMachine r = .halt outcome :=
+            (congrArg Prod.fst hEval).symm
+          have hffi1Eq : ffi1 = ffi' := by
+            exact congrArg (fun p : MachineResult ×
+              MachineConfig width state projection × state × HolFfiState σ =>
+                p.2.2.2) hEval
+          have hffiBase : ffi1 = base :=
+            (holEvaluate'_one_ffiUnchanged mc base ms (.halt outcome) mc1 ms1
+              ffi1 ⟨hstep, by simp⟩).symm
+          have hffi'Base : ffi' = base := hffi1Eq.symm.trans hffiBase
+          have hioAppend : ffi.ioEvents = ffi.ioEvents ++ io := by
+            have h := hEvents
+            rw [hffi'Base] at h
+            simpa only [base] using h
+          have hioNil : io = [] :=
+            list_append_eq_nil_of_append_eq_left hioAppend
+          cases outcome with
+          | success =>
+              have hr : r = .termination :=
+                (holResultMachine_eq_halt_success_iff r).mp hresEq
+              subst hr
+              have hstepBase : holEvaluate' mc base 1 ms =
+                  (.halt .success, mc1, ms1, base) := by
+                rw [hstep, hffiBase]
+              have hEvalTo : holEvalTo' 1 mc ms =
+                  (.ret .termination, mc1, ms1) :=
+                (holEvalTo'_one_halt_iff mc base ms .termination mc1 ms1
+                  .success (by simp [holHaltRel])).mpr hstepBase
+              have hHolEval : holEval (mc, ms) = .ret .termination :=
+                holEval_eq_of_evalTo_one mc ms mc1 ms1 (.ret .termination)
+                  hEvalTo (by simp)
+              have htr := (holTracePrefixMachineSemItree oracle ffiSt mc ms 0).2
+              refine ⟨1, ?_⟩
+              change tracePrefix (0 + 1) (oracle, ffiSt)
+                (holMachineSemItree (mc, ms)) = (io, some .termination)
+              rw [htr]
+              simp [hHolEval, hioNil]
+          | resourceLimitHit =>
+              have hr : r = .outOfMemory :=
+                (holResultMachine_eq_halt_resourceLimitHit_iff r).mp hresEq
+              subst hr
+              have hstepBase : holEvaluate' mc base 1 ms =
+                  (.halt .resourceLimitHit, mc1, ms1, base) := by
+                rw [hstep, hffiBase]
+              have hEvalTo : holEvalTo' 1 mc ms =
+                  (.ret .outOfMemory, mc1, ms1) :=
+                (holEvalTo'_one_halt_iff mc base ms .outOfMemory mc1 ms1
+                  .resourceLimitHit (by simp [holHaltRel])).mpr hstepBase
+              have hHolEval : holEval (mc, ms) = .ret .outOfMemory :=
+                holEval_eq_of_evalTo_one mc ms mc1 ms1 (.ret .outOfMemory)
+                  hEvalTo (by simp)
+              have htr := (holTracePrefixMachineSemItree oracle ffiSt mc ms 0).2
+              refine ⟨1, ?_⟩
+              change tracePrefix (0 + 1) (oracle, ffiSt)
+                (holMachineSemItree (mc, ms)) = (io, some .outOfMemory)
+              rw [htr]
+              simp [hHolEval, hioNil]
+          | ffiOutcome event =>
+              cases r with
+              | termination => simp [holResultMachine] at hresEq
+              | outOfMemory => simp [holResultMachine] at hresEq
+              | error => simp [holResultMachine] at hresEq
+              | finalFFI p o =>
+                  rcases p with ⟨sR, confR, wsR⟩
+                  have hevent :
+                      ({ name := sR, configuration := confR, bytes := wsR,
+                          outcome := o } : HolFinalEvent) = event := by
+                    simp only [holResultMachine] at hresEq
+                    injection hresEq with hout
+                    injection hout
+                  have hstepBase : holEvaluate' mc base 1 ms =
+                      (.halt (.ffiOutcome event), mc1, ms1, base) := by
+                    rw [hstep, hffiBase]
+                  have hR := (holEvaluate'_one_ffiFailed mc base ms event
+                    mc1 ms1 base).mp hstepBase
+                  rcases hR with ⟨hprog, hhalt, hcc, hmsEq, hmcEq, _,
+                    n, ws1, ws2, hfind, hdisj, hcallFin⟩
+                  have hnameNe : holEl n mc.ffiNames ≠
+                      .extCall (Flapjack.Basis.Pure.MlString.MlString.implode []) := by
+                    rcases hdisj with hd | hd | hd
+                    · rcases hd with ⟨hnam, rest⟩
+                      rw [hnam]
+                      intro h
+                      cases h
+                    · rcases hd with ⟨hnam, rest⟩
+                      rw [hnam]
+                      intro h
+                      cases h
+                    · rcases hd with ⟨⟨t, hnam, htne⟩, rest⟩
+                      rw [hnam]
+                      intro h
+                      injection h with hEq
+                      exact htne hEq
+                  let fvis : List (BitVec 8) →
+                      MachineConfig width state projection × state :=
+                    fun newBytes =>
+                      ({ mc with ffiInterfer := holShiftSeq 1 mc.ffiInterfer },
+                        mc.ffiInterfer 0 (n, newBytes, ms))
+                  have hvis1 : holEvalTo' 1 mc ms =
+                      (.vis (holEl n mc.ffiNames, ws1, ws2) fvis,
+                        { mc with ffiInterfer := holShiftSeq 1 mc.ffiInterfer },
+                        ms) := by
+                    refine (holEvalTo'_one_vis mc ms (holEl n mc.ffiNames)
+                      ws1 ws2 fvis
+                      { mc with ffiInterfer := holShiftSeq 1 mc.ffiInterfer }
+                      ms).mpr ?_
+                    refine ⟨hprog, hhalt, hcc, n, hfind, ?_, hnameNe, rfl,
+                      rfl, rfl, rfl⟩
+                    rcases hdisj with hd | hd | hd
+                    · rcases hd with ⟨hnam, nb, ad, r, off, reg, pc', hlook,
+                        had, hguard, hshared, hvalid, hws1, hws2⟩
+                      refine Or.inl ⟨hnam, nb, ad, r, off, reg, pc', hlook,
+                        had, hguard, hshared, hvalid, hws1, hws2⟩
+                    · rcases hd with ⟨hnam, nb, ad, r, off, reg, pc', hlook,
+                        had, hguard, hshared, hvalid, hws1, hws2⟩
+                      refine Or.inr (Or.inl ⟨hnam, nb, ad, r, off, reg, pc',
+                        hlook, had, hguard, hshared, hvalid, hws1, hws2⟩)
+                    · rcases hd with ⟨⟨t, hnam, htne⟩, hlook, hread⟩
+                      exact Or.inr (Or.inr ⟨t, hnam, hlook, hread⟩)
+                  have hEvalVis : holEval (mc, ms) =
+                      .vis (holEl n mc.ffiNames, ws1, ws2) fvis :=
+                    holEval_eq_of_evalTo_one mc ms
+                      { mc with ffiInterfer := holShiftSeq 1 mc.ffiInterfer }
+                      ms (.vis (holEl n mc.ffiNames, ws1, ws2) fvis) hvis1
+                      (by simp)
+                  rcases callFFIHOL_final_decomp base (holEl n mc.ffiNames)
+                    ws1 ws2 event hcallFin with
+                    ⟨hnameEv, hconfEv, hbytesEv, houtCases⟩
+                  have hsEq : holEl n mc.ffiNames = sR :=
+                    hnameEv.symm.trans
+                      (congrArg HolFinalEvent.name hevent).symm
+                  have hconfEq : ws1 = confR :=
+                    hconfEv.symm.trans
+                      (congrArg HolFinalEvent.configuration hevent).symm
+                  have hwsEq : ws2 = wsR :=
+                    hbytesEv.symm.trans
+                      (congrArg HolFinalEvent.bytes hevent).symm
+                  have houtEq : event.outcome = o :=
+                    (congrArg HolFinalEvent.outcome hevent).symm
+                  have htr2 := (holTracePrefixMachineSemItree oracle ffiSt
+                    mc ms 1).2
+                  refine ⟨2, ?_⟩
+                  change tracePrefix (1 + 1) (oracle, ffiSt)
+                    (holMachineSemItree (mc, ms)) =
+                      (io, some (.finalFFI (sR, confR, wsR) o))
+                  rw [htr2]
+                  simp only [hEvalVis]
+                  have h10 : (1 : Nat) ≠ 0 := by decide
+                  rcases houtCases with ⟨out, horF, houtVal⟩ |
+                    ⟨ffiSt', ws', horR, hmism, houtFail⟩
+                  · have horF' : oracle (holEl n mc.ffiNames) ffiSt
+                        ws1 ws2 = .final out := by
+                      simpa only [base] using horF
+                    rw [horF']
+                    dsimp only
+                    rw [if_neg h10]
+                    rw [hsEq, hconfEq, hwsEq, ← houtVal, houtEq, hioNil]
+                  · have horR' : oracle (holEl n mc.ffiNames) ffiSt
+                        ws1 ws2 = .ret ffiSt' ws' := by
+                      simpa only [base] using horR
+                    have hmism' : ws2.length ≠ ws'.length :=
+                      fun hh => hmism hh.symm
+                    have hfirst : ¬ (ws2.length ≠ ws'.length ∧ 1 = 0) := by
+                      intro hh
+                      exact h10 hh.2
+                    rw [horR']
+                    dsimp only
+                    rw [if_neg hfirst, if_pos hmism']
+                    rw [hsEq, hconfEq, hwsEq, ← houtFail, ← houtEq,
+                      hioNil]
+
+/-- HOL `trace_prefix_machine_error`
+    (`target_itreeEquivScript.sml:615-694`).  The proof uses the shared forward
+    and reverse trace-prefix helpers, which are longer than 2x the HOL proof
+    (disclosed beside the private helpers and in the manifest). -/
+@[hol "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml"
+  "trace_prefix_machine_error" 615 (words_as_type_indexed_bitvec)]
+theorem holTracePrefix_machine_error {width : Nat} [NeZero width]
+    {state projection : Type} {σ : Type}
+    (oracle : HolOracle σ) (ffiSt : σ)
+    (mc : MachineConfig width state projection) (ms : state)
+    (io : List HolIoEvent) (ffi : HolFfiState σ) :
+    (∃ n, tracePrefix n (oracle, ffiSt) (holMachineSemItree (mc, ms)) =
+        (io, some .error)) ↔
+      ∃ (k : Nat) (mc' : MachineConfig width state projection) (ms' : state)
+        (ffi' : HolFfiState σ),
+        holEvaluate' mc { ffi with oracle := oracle, ffiState := ffiSt } k ms =
+          (.error, mc', ms', ffi') ∧
+        ffi'.ioEvents = ffi.ioEvents ++ io := by
+  constructor
+  · intro h
+    rcases h with ⟨n, hn⟩
+    rcases holTracePrefix_machine_forward n mc ms ffi oracle ffiSt io .error hn
+      with ⟨k, mc', ms', ffi', hEval, hEvents⟩
+    exact ⟨k, mc', ms', ffi', hEval, hEvents⟩
+  · intro h
+    rcases h with ⟨k, mc', ms', ffi', hEval, hEvents⟩
+    exact holTracePrefix_machine_reverse k mc ms ffi oracle ffiSt io .error
+      mc' ms' ffi' hEval hEvents
+
+/-- HOL `trace_prefix_machine_halt`
+    (`target_itreeEquivScript.sml:696-776`).  The proof uses the shared forward
+    and reverse trace-prefix helpers, which are longer than 2x the HOL proof
+    (disclosed beside the private helpers and in the manifest). -/
+@[hol "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml"
+  "trace_prefix_machine_halt" 696 (words_as_type_indexed_bitvec)]
+theorem holTracePrefix_machine_halt {width : Nat} [NeZero width]
+    {state projection : Type} {σ : Type}
+    (r : TargetItreeResult) (h : HolOutcome)
+    (oracle : HolOracle σ) (ffiSt : σ)
+    (mc : MachineConfig width state projection) (ms : state)
+    (io : List HolIoEvent) (ffi : HolFfiState σ)
+    (hrel : holHaltRel r h) :
+    (∃ n, tracePrefix n (oracle, ffiSt) (holMachineSemItree (mc, ms)) =
+        (io, some r)) ↔
+      ∃ (k : Nat) (mc' : MachineConfig width state projection) (ms' : state)
+        (ffi' : HolFfiState σ),
+        holEvaluate' mc { ffi with oracle := oracle, ffiState := ffiSt } k ms =
+          (.halt h, mc', ms', ffi') ∧
+        ffi'.ioEvents = ffi.ioEvents ++ io := by
+  constructor
+  · intro htr
+    rcases htr with ⟨n, hn⟩
+    rcases holTracePrefix_machine_forward n mc ms ffi oracle ffiSt io r hn with
+      ⟨k, mc', ms', ffi', hEval, hEvents⟩
+    rw [holResultMachine_of_haltRel hrel] at hEval
+    exact ⟨k, mc', ms', ffi', hEval, hEvents⟩
+  · intro h
+    rcases h with ⟨k, mc', ms', ffi', hEval, hEvents⟩
+    have hEval' : holEvaluate' mc
+        { ffi with oracle := oracle, ffiState := ffiSt } k ms =
+          (holResultMachine r, mc', ms', ffi') := by
+      rw [holResultMachine_of_haltRel hrel]
+      exact hEval
+    exact holTracePrefix_machine_reverse k mc ms ffi oracle ffiSt io r
+      mc' ms' ffi' hEval' hEvents
+
+/-- HOL `trace_prefix_machine_ffi_error`
+    (`target_itreeEquivScript.sml:778-881`).  The proof uses the shared forward
+    and reverse trace-prefix helpers, which are longer than 2x the HOL proof
+    (disclosed beside the private helpers and in the manifest). -/
+@[hol "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml"
+  "trace_prefix_machine_ffi_error" 778 (words_as_type_indexed_bitvec)]
+theorem holTracePrefix_machine_ffiError {width : Nat} [NeZero width]
+    {state projection : Type} {σ : Type}
+    (oracle : HolOracle σ) (ffiSt : σ)
+    (mc : MachineConfig width state projection) (ms : state)
+    (io : List HolIoEvent)
+    (s : HolFfiName) (conf ws : List (BitVec 8)) (out : HolFfiOutcome)
+    (ffi : HolFfiState σ) :
+    (∃ n, tracePrefix n (oracle, ffiSt) (holMachineSemItree (mc, ms)) =
+        (io, some (.finalFFI (s, conf, ws) out))) ↔
+      ∃ (k : Nat) (mc' : MachineConfig width state projection) (ms' : state)
+        (ffi' : HolFfiState σ),
+        holEvaluate' mc { ffi with oracle := oracle, ffiState := ffiSt } k ms =
+          (.halt (.ffiOutcome
+            { name := s, configuration := conf, bytes := ws, outcome := out }),
+            mc', ms', ffi') ∧
+        ffi'.ioEvents = ffi.ioEvents ++ io := by
+  constructor
+  · intro h
+    rcases h with ⟨n, hn⟩
+    rcases holTracePrefix_machine_forward n mc ms ffi oracle ffiSt io
+        (.finalFFI (s, conf, ws) out) hn with
+      ⟨k, mc', ms', ffi', hEval, hEvents⟩
+    exact ⟨k, mc', ms', ffi', hEval, hEvents⟩
+  · intro h
+    rcases h with ⟨k, mc', ms', ffi', hEval, hEvents⟩
+    exact holTracePrefix_machine_reverse k mc ms ffi oracle ffiSt io
+      (.finalFFI (s, conf, ws) out) mc' ms' ffi' hEval hEvents
+
+/-- HOL `trace_prefix_evaluate'_io_events`
+    (`target_itreeEquivScript.sml:883-935`).  The proof spells out the silent
+    prefix and one-step FFI cases; it is longer than 2x the HOL proof (disclosed
+    beside the declaration and in the manifest). -/
+@[hol "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml"
+  "trace_prefix_evaluate'_io_events" 883 (words_as_type_indexed_bitvec)]
+theorem holTracePrefix_evaluate'_ioEvents {width : Nat} [NeZero width]
+    {state projection : Type} {σ : Type}
+    (n : Nat) (oracle : HolOracle σ) (ffi : HolFfiState σ) (ffiSt : σ)
+    (mc : MachineConfig width state projection) (ms : state)
+    (io : List HolIoEvent) :
+    tracePrefix n (oracle, ffiSt) (holMachineSemItree (mc, ms)) = (io, none) →
+    ∃ (k : Nat) (mc' : MachineConfig width state projection) (ms' : state)
+      (ffi' : HolFfiState σ),
+      holEvaluate' mc { ffi with oracle := oracle, ffiState := ffiSt } k ms =
+        (.timeOut, mc', ms', ffi') ∧
+      ffi'.ioEvents = ffi.ioEvents ++ io := by
+  induction n generalizing oracle ffi ffiSt mc ms io with
+  | zero =>
+      intro h
+      simp [tracePrefix] at h
+      have hio' : io = [] := h
+      subst hio'
+      refine ⟨0, mc, ms,
+        { ffi with oracle := oracle, ffiState := ffiSt }, rfl, ?_⟩
+      simp
+  | succ n ih =>
+      intro h
+      have htr := (holTracePrefixMachineSemItree oracle ffiSt mc ms n).2
+      rw [htr] at h
+      cases hEval : holEval (mc, ms) with
+      | ret r0 =>
+          simp only [hEval] at h
+          obtain ⟨_, hres⟩ := Prod.mk.injEq _ _ _ _ |>.mp h
+          cases hres
+      | div =>
+          simp only [hEval] at h
+          obtain ⟨hio, _⟩ := Prod.mk.injEq _ _ _ _ |>.mp h
+          have hio' : io = [] := hio.symm
+          subst hio'
+          refine ⟨0, mc, ms,
+            { ffi with oracle := oracle, ffiState := ffiSt }, rfl, ?_⟩
+          simp
+      | vis e f =>
+          rcases e with ⟨s, conf, ws⟩
+          simp only [hEval] at h
+          cases hor : oracle s ffiSt conf ws with
+          | final outcome =>
+              simp only [hor] at h
+              by_cases hn0 : n = 0
+              · subst hn0
+                obtain ⟨hio, _⟩ := Prod.mk.injEq _ _ _ _ |>.mp h
+                have hio' : io = [] := hio.symm
+                subst hio'
+                refine ⟨0, mc, ms,
+                  { ffi with oracle := oracle, ffiState := ffiSt }, rfl, ?_⟩
+                simp
+              · rw [if_neg hn0] at h
+                obtain ⟨_, hres⟩ := Prod.mk.injEq _ _ _ _ |>.mp h
+                cases hres
+          | ret ffiSt' ws' =>
+              simp only [hor] at h
+              by_cases hlen : ws.length = ws'.length
+              · have hnot1 : ¬ (ws.length ≠ ws'.length ∧ n = 0) := by
+                  intro hh
+                  exact hh.1 hlen
+                have hnot2 : ¬ (ws.length ≠ ws'.length) :=
+                  fun hh => hh hlen
+                rw [if_neg hnot1, if_neg hnot2] at h
+                rcases htail : tracePrefix n (oracle, ffiSt')
+                    (holMachineSemItree (f ws')) with ⟨ioTail, resTail⟩
+                rw [htail] at h
+                simp only at h
+                obtain ⟨hio, hres⟩ := Prod.mk.injEq _ _ _ _ |>.mp h
+                have hres' : resTail = none := hres
+                have htailNone : tracePrefix n (oracle, ffiSt')
+                    (holMachineSemItree ((f ws').1, (f ws').2)) =
+                      (ioTail, none) := by
+                  have h1 : tracePrefix n (oracle, ffiSt')
+                      (holMachineSemItree (f ws')) = (ioTail, none) := by
+                    rw [htail, hres']
+                  simpa only using h1
+                let ev : HolIoEvent := HolIoEvent.mk s conf (ws.zip ws')
+                let ffi0 : HolFfiState σ :=
+                  { ffi with ioEvents := ffi.ioEvents ++ [ev] }
+                have hioEv : ev :: ioTail = io := by
+                  simpa only [ev] using hio
+                rcases ih oracle ffi0 ffiSt' (f ws').1 (f ws').2 ioTail
+                    htailNone with
+                  ⟨k, mcTail', msTail', ffiTail, hEvalTail, hEventsTail⟩
+                rcases holEvalTo'_vis_decomp mc ms s conf ws f hEval with
+                  ⟨n0, mc0, ms0, mcV, msV, hdiv, hvis1⟩
+                let base : HolFfiState σ :=
+                  { ffi with oracle := oracle, ffiState := ffiSt }
+                have hprefTime : holEvaluate' mc base n0 ms =
+                    (.timeOut, mc0, ms0, base) :=
+                  (holEvalTo'_evaluate'_timeout n0 mc ms mc0 ms0 base).mp hdiv
+                have hstep := holEvaluate'_one_vis_oracle_ret mc0 ms0 ffi
+                  oracle ffiSt s conf ws f mcV msV ffiSt' ws' hvis1 hor
+                  hlen.symm
+                have hstep' : holEvaluate' mc0 base 1 ms0 =
+                    (.timeOut, (f ws').1, (f ws').2,
+                      { ffi with oracle := oracle, ffiState := ffiSt', ioEvents :=
+                        ffi.ioEvents ++ [ev] }) := by
+                  simpa only [base, ev] using hstep
+                have hEvalTail' :
+                    holEvaluate' ((f ws').1)
+                      { ffi with oracle := oracle, ffiState := ffiSt', ioEvents :=
+                        ffi.ioEvents ++ [ev] }
+                      k ((f ws').2) = (.timeOut, mcTail', msTail', ffiTail) := by
+                  simpa only [ffi0] using hEvalTail
+                have hclock : holEvaluate' mc base (1 + n0) ms =
+                    (.timeOut, (f ws').1, (f ws').2,
+                      { ffi with oracle := oracle, ffiState := ffiSt', ioEvents :=
+                        ffi.ioEvents ++ [ev] }) := by
+                  have hadd := holEvaluate'_add 1 n0 mc base ms
+                  rw [hprefTime] at hadd
+                  dsimp only at hadd
+                  exact hadd.trans hstep'
+                have hcomb : holEvaluate' mc base ((1 + n0) + k) ms =
+                    (.timeOut, mcTail', msTail', ffiTail) := by
+                  have hadd := holEvaluate'_add_alt (1 + n0) k mc base ms
+                  rw [hclock] at hadd
+                  simpa only [hEvalTail'] using hadd
+                have hevEq : ffi0.ioEvents ++ ioTail = ffi.ioEvents ++ io := by
+                  dsimp only [ffi0]
+                  rw [List.append_assoc, List.singleton_append, hioEv]
+                refine ⟨(1 + n0) + k, mcTail', msTail', ffiTail, ?_, ?_⟩
+                · simpa only [base] using hcomb
+                · exact hEventsTail.trans hevEq
+              · have hlen_ne : ws.length ≠ ws'.length := hlen
+                by_cases hn0 : n = 0
+                · subst hn0
+                  have hcond : ws.length ≠ ws'.length ∧ 0 = 0 :=
+                    ⟨hlen_ne, rfl⟩
+                  rw [if_pos hcond] at h
+                  obtain ⟨hio, _⟩ := Prod.mk.injEq _ _ _ _ |>.mp h
+                  have hio' : io = [] := hio.symm
+                  subst hio'
+                  refine ⟨0, mc, ms,
+                    { ffi with oracle := oracle, ffiState := ffiSt }, rfl, ?_⟩
+                  simp
+                · have hnot1 : ¬ (ws.length ≠ ws'.length ∧ n = 0) := by
+                    intro hh
+                    exact hn0 hh.2
+                  rw [if_neg hnot1, if_pos hlen_ne] at h
+                  obtain ⟨_, hres⟩ := Prod.mk.injEq _ _ _ _ |>.mp h
+                  cases hres
+
+/-- HOL `evaluate'_trace_prefix_io_events`
+    (`target_itreeEquivScript.sml:937-964`).  The proof spells out the changed
+    one-step FFI branch and is longer than 2x the HOL proof (disclosed beside
+    the declaration and in the manifest). -/
+@[hol "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml"
+  "evaluate'_trace_prefix_io_events" 937 (words_as_type_indexed_bitvec)]
+theorem holEvaluate'_tracePrefix_ioEvents {width : Nat} [NeZero width]
+    {state projection : Type} {σ : Type} :
+    ∀ (k : Nat) (mc : MachineConfig width state projection)
+      (ffi : HolFfiState σ) (ms : state)
+      (mc' : MachineConfig width state projection)
+      (ms' : state) (ffi' : HolFfiState σ),
+      holEvaluate' mc ffi k ms = (.timeOut, mc', ms', ffi') →
+      ∃ (n : Nat) (io : List HolIoEvent),
+        tracePrefix n (ffi.oracle, ffi.ffiState) (holMachineSemItree (mc, ms)) =
+          (io, none) ∧
+        ffi'.ioEvents = ffi.ioEvents ++ io := by
+  intro k
+  induction k with
+  | zero =>
+      intro mc ffi ms mc' ms' ffi' hEval
+      simp only [holEvaluate'] at hEval
+      simp only [Prod.mk.injEq] at hEval
+      rcases hEval with ⟨_, hmc, hms, hffi⟩
+      refine ⟨0, [], ?_, ?_⟩
+      · simp [tracePrefix]
+      · rw [← hffi]
+        simp
+  | succ k ih =>
+      intro mc ffi ms mc' ms' ffi' hEval
+      rw [(holEvaluate'_step mc ffi ms k).2] at hEval
+      rcases hstep : holEvaluate' mc ffi 1 ms with ⟨res, mc1, ms1, ffi1⟩
+      rw [hstep] at hEval
+      cases res with
+      | error =>
+          dsimp only at hEval
+          have hfst : MachineResult.error = .timeOut := congrArg Prod.fst hEval
+          cases hfst
+      | halt o =>
+          dsimp only at hEval
+          have hfst : MachineResult.halt o = .timeOut := congrArg Prod.fst hEval
+          cases hfst
+      | timeOut =>
+          dsimp only at hEval
+          by_cases hsame : ffi1 = ffi
+          · have hstepBase : holEvaluate' mc ffi 1 ms =
+                (.timeOut, mc1, ms1, ffi) := by
+              rw [hstep, hsame]
+            have hdiv : holEvalTo' 1 mc ms = (.div, mc1, ms1) :=
+              (holEvalTo'_evaluate'_timeout 1 mc ms mc1 ms1 ffi).mpr hstepBase
+            have hprefix := holEval_prefix 1 mc ms mc1 ms1 hdiv
+            have hmach := holMachineSemItree_eq mc mc1 ms ms1 hprefix
+            rcases ih mc1 ffi1 ms1 mc' ms' ffi' hEval with
+              ⟨n, io, htrace, hevents⟩
+            refine ⟨n, io, ?_, ?_⟩
+            · rw [hmach]
+              simpa only [hsame] using htrace
+            · simpa only [hsame] using hevents
+          · have hne : ffi1 ≠ ffi := hsame
+            have hR :=
+              (holEvaluate'_one_ffiChanged mc ffi ms .timeOut mc1 ms1 ffi1).mp
+                ⟨hstep, hne⟩
+            rcases hR with ⟨_, hprog, hhalt, hcc, hmc1, n, ws1, ws2, l,
+              hfind, hdisj, hcall, hms1⟩
+            have hnameNe : holEl n mc.ffiNames ≠
+                .extCall (Flapjack.Basis.Pure.MlString.MlString.implode []) := by
+              rcases hdisj with hd | hd | hd
+              · rcases hd with ⟨hnam, rest⟩
+                rw [hnam]
+                intro h
+                cases h
+              · rcases hd with ⟨hnam, rest⟩
+                rw [hnam]
+                intro h
+                cases h
+              · rcases hd with ⟨⟨t, hnam, htne⟩, rest⟩
+                rw [hnam]
+                intro h
+                injection h with hEq
+                exact htne hEq
+            have hdec := callFFIHOL_ret_nonIdentity ffi
+              (holEl n mc.ffiNames) ws1 ws2 ffi1 l hnameNe hcall
+            rcases hdec with ⟨ffiSt', ws', hor, hlEq, hlen', hffi1Eq⟩
+            let fvis : List (BitVec 8) →
+                MachineConfig width state projection × state :=
+              fun newBytes =>
+                ({ mc with ffiInterfer := holShiftSeq 1 mc.ffiInterfer },
+                  mc.ffiInterfer 0 (n, newBytes, ms))
+            have hvis1 : holEvalTo' 1 mc ms =
+                (.vis (holEl n mc.ffiNames, ws1, ws2) fvis,
+                  { mc with ffiInterfer := holShiftSeq 1 mc.ffiInterfer },
+                  ms) := by
+              refine (holEvalTo'_one_vis mc ms (holEl n mc.ffiNames) ws1 ws2
+                fvis { mc with ffiInterfer := holShiftSeq 1 mc.ffiInterfer }
+                ms).mpr ?_
+              refine ⟨hprog, hhalt, hcc, n, hfind, ?_, hnameNe, rfl, rfl,
+                rfl, rfl⟩
+              rcases hdisj with hd | hd | hd
+              · rcases hd with ⟨hnam, nb, ad, r, off, reg, pc', hlook, had,
+                  hguard, hshared, hvalid, hws1, hws2⟩
+                refine Or.inl ⟨hnam, nb, ad, r, off, reg, pc', hlook, had,
+                  hguard, hshared, hvalid, hws1, hws2⟩
+              · rcases hd with ⟨hnam, nb, ad, r, off, reg, pc', hlook, had,
+                  hguard, hshared, hvalid, hws1, hws2⟩
+                refine Or.inr (Or.inl ⟨hnam, nb, ad, r, off, reg, pc', hlook,
+                  had, hguard, hshared, hvalid, hws1, hws2⟩)
+              · rcases hd with ⟨⟨t, hnam, htne⟩, hlook, hread⟩
+                exact Or.inr (Or.inr ⟨t, hnam, hlook, hread⟩)
+            have hEvalVis : holEval (mc, ms) =
+                .vis (holEl n mc.ffiNames, ws1, ws2) fvis :=
+              holEval_eq_of_evalTo_one mc ms
+                { mc with ffiInterfer := holShiftSeq 1 mc.ffiInterfer } ms
+                (.vis (holEl n mc.ffiNames, ws1, ws2) fvis) hvis1 (by simp)
+            have hms1' : ms1 = mc.ffiInterfer 0 (n, ws', ms) := by
+              rw [hms1, hlEq]
+            have hvisApply : fvis ws' = (mc1, ms1) := by
+              dsimp only [fvis]
+              rw [hmc1, hms1']
+            let ev : HolIoEvent :=
+              HolIoEvent.mk (holEl n mc.ffiNames) ws1 (ws2.zip ws')
+            rcases ih mc1 ffi1 ms1 mc' ms' ffi' hEval with
+              ⟨m, ioTail, htraceTail, hEventsTailIH⟩
+            have htraceTail' : tracePrefix m (ffi.oracle, ffiSt')
+                (holMachineSemItree (mc1, ms1)) = (ioTail, none) := by
+              rw [hffi1Eq] at htraceTail
+              simpa only using htraceTail
+            have hEventsOuter :
+                ffi'.ioEvents = ffi.ioEvents ++ (ev :: ioTail) := by
+              rw [hEventsTailIH, hffi1Eq]
+              dsimp only [ev]
+              rw [List.append_assoc]
+              simp only [List.singleton_append]
+            have htrStep := (holTracePrefixMachineSemItree (ffi.oracle)
+              (ffi.ffiState) mc ms m).2
+            refine ⟨m + 1, ev :: ioTail, ?_, hEventsOuter⟩
+            rw [htrStep]
+            simp only [hEvalVis, hor]
+            have hlen2 : ws2.length = ws'.length := hlen'.symm
+            have hne1 : ¬ (ws2.length ≠ ws'.length ∧ m = 0) := by
+              intro hh
+              exact hh.1 hlen2
+            have hne2 : ¬ (ws2.length ≠ ws'.length) :=
+              fun hh => hh hlen2
+            rw [if_neg hne1, if_neg hne2]
+            rw [hvisApply, htraceTail']
+
+/-- Flapjack-only helper lifting a non-timeout `holEvaluate'` result to its
+    `TargetItreeResult` and trace prefix; no standalone HOL declaration. -/
+private theorem holResultMachine_surjective_nonTimeOut (res : MachineResult)
+    (hne : res ≠ .timeOut) :
+    ∃ r : TargetItreeResult, holResultMachine r = res := by
+  cases res with
+  | timeOut => exact (hne rfl).elim
+  | error => exact ⟨.error, rfl⟩
+  | halt outcome =>
+      cases outcome with
+      | success => exact ⟨.termination, rfl⟩
+      | resourceLimitHit => exact ⟨.outOfMemory, rfl⟩
+      | ffiOutcome event =>
+          rcases event with ⟨ename, econf, ebytes, eout⟩
+          exact ⟨.finalFFI (ename, econf, ebytes) eout, rfl⟩
+
+/-- Flapjack-only helper lifting a non-timeout `holEvaluate'` result to a trace
+    prefix; no standalone HOL declaration. -/
+private theorem holTracePrefix_some_of_eval_nonTimeout {width : Nat}
+    [NeZero width] {state projection : Type} {σ : Type}
+    (mc : MachineConfig width state projection) (ms : state)
+    (ffi : HolFfiState σ) (oracle : HolOracle σ) (ffiSt : σ)
+    (k : Nat) (res : MachineResult)
+    (mc' : MachineConfig width state projection) (ms' : state)
+    (ffi' : HolFfiState σ)
+    (hres : holEvaluate' mc
+        { ffi with oracle := oracle, ffiState := ffiSt } k ms =
+          (res, mc', ms', ffi'))
+    (hne : res ≠ .timeOut) :
+    ∃ (r : TargetItreeResult) (n : Nat) (io : List HolIoEvent),
+      tracePrefix n (oracle, ffiSt) (holMachineSemItree (mc, ms)) =
+        (io, some r) ∧
+      ffi'.ioEvents = ffi.ioEvents ++ io := by
+  obtain ⟨r, hr⟩ := holResultMachine_surjective_nonTimeOut res hne
+  have hmono := holEvaluate'_ioEventsMono mc
+    { ffi with oracle := oracle, ffiState := ffiSt } k ms res mc' ms' ffi' hres
+  have hpre : ffi.ioEvents <+: ffi'.ioEvents := by
+    simpa only using hmono.1
+  obtain ⟨io, hioeq⟩ := list_eq_append_of_prefix hpre
+  have hEvalR : holEvaluate' mc
+      { ffi with oracle := oracle, ffiState := ffiSt } k ms =
+        (holResultMachine r, mc', ms', ffi') := by
+    rw [hr]
+    exact hres
+  obtain ⟨n, hn⟩ := holTracePrefix_machine_reverse k mc ms ffi oracle ffiSt io r
+    mc' ms' ffi' hEvalR hioeq
+  exact ⟨r, n, io, hn, hioeq⟩
+
+/-- HOL `evaluate'_trace_prefix_diverge`
+    (`target_itreeEquivScript.sml:966-1020`).  The proof uses the machine
+    result trace-prefix lemmas and is longer than 2x the HOL proof (disclosed
+    beside the declaration and in the manifest). -/
+@[hol "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml"
+  "evaluate'_trace_prefix_diverge" 966 (words_as_type_indexed_bitvec)]
+theorem holEvaluate'_tracePrefix_diverge {width : Nat} [NeZero width]
+    {state projection : Type} {σ : Type}
+    (oracle : HolOracle σ) (ffiSt : σ)
+    (mc : MachineConfig width state projection) (ms : state)
+    (ffi : HolFfiState σ) :
+    (∀ n : Nat, ∃ io : List HolIoEvent,
+        tracePrefix n (oracle, ffiSt) (holMachineSemItree (mc, ms)) =
+          (io, none)) ↔
+      ∀ k : Nat, ∃ (mc' : MachineConfig width state projection) (ms' : state)
+        (ffi' : HolFfiState σ),
+        holEvaluate' mc { ffi with oracle := oracle, ffiState := ffiSt } k ms =
+          (.timeOut, mc', ms', ffi') := by
+  constructor
+  · intro hall k
+    rcases hres : holEvaluate' mc
+        { ffi with oracle := oracle, ffiState := ffiSt } k ms with
+      ⟨res, mc', ms', ffi'⟩
+    by_cases hto : res = .timeOut
+    · subst hto
+      exact ⟨mc', ms', ffi', rfl⟩
+    · rcases holTracePrefix_some_of_eval_nonTimeout mc ms ffi oracle ffiSt k
+          res mc' ms' ffi' hres hto with ⟨r, n, io, hn, _⟩
+      rcases hall n with ⟨io', hn'⟩
+      rw [hn'] at hn
+      obtain ⟨_, hnone⟩ := Prod.mk.injEq _ _ _ _ |>.mp hn
+      cases hnone
+  · intro hall n
+    rcases htrace : tracePrefix n (oracle, ffiSt)
+        (holMachineSemItree (mc, ms)) with ⟨io, resOpt⟩
+    cases resOpt with
+    | none => exact ⟨io, rfl⟩
+    | some r =>
+        rcases holTracePrefix_machine_forward n mc ms ffi oracle ffiSt io r
+            htrace with ⟨k, mc', ms', ffi', hEval, _⟩
+        rcases hall k with ⟨mc'', ms'', ffi'', hEvalT⟩
+        rw [hEvalT] at hEval
+        have hfst : MachineResult.timeOut = holResultMachine r :=
+          congrArg Prod.fst hEval
+        exact (holResultMachine_ne_timeOut r hfst.symm).elim
+
+/-- Flapjack-only helper translating a `evaluateTargetHOL` result to its
+    `holEvaluate'` witness; no standalone HOL declaration. -/
+private theorem evaluateTargetHOL_result_iff_holEvaluate' {width : Nat}
+    [NeZero width] {state projection : Type} {σ : Type}
+    (k : Nat) (mc : MachineConfig width state projection) (ffi : HolFfiState σ)
+    (ms : state) (res : MachineResult) (ms' : state) (ffi' : HolFfiState σ) :
+    evaluateTargetHOL mc ffi k ms = (res, ms', ffi') ↔
+      ∃ mc' : MachineConfig width state projection,
+        holEvaluate' mc ffi k ms = (res, mc', ms', ffi') := by
+  constructor
+  · intro h
+    rcases hq : holEvaluate' mc ffi k ms with ⟨r0, mc0, ms0, ffi0⟩
+    have hproj : evaluateTargetHOL mc ffi k ms = (r0, ms0, ffi0) := by
+      rw [holEvaluate_evaluate', hq]
+    rw [hproj] at h
+    obtain ⟨hr, hms, hffi⟩ := Prod.mk.injEq _ _ _ _ |>.mp h
+    refine ⟨mc0, ?_⟩
+    rw [hr]
+  · rintro ⟨mc', hq⟩
+    rw [holEvaluate_evaluate', hq]
+
+/-- Flapjack-only helper translating all-clock timeout predicates between
+    `evaluateTargetHOL` and `holEvaluate'`; no standalone HOL declaration. -/
+private theorem holEvaluate'_timeOut_all_iff {width : Nat} [NeZero width]
+    {state projection : Type} {σ : Type}
+    (mc : MachineConfig width state projection) (ffi : HolFfiState σ)
+    (ms : state) :
+    (∀ k : Nat, ∃ ms' ffi',
+        evaluateTargetHOL mc ffi k ms = (.timeOut, ms', ffi')) ↔
+      ∀ k : Nat, ∃ (mc' : MachineConfig width state projection) (ms' : state)
+        (ffi' : HolFfiState σ),
+        holEvaluate' mc ffi k ms = (.timeOut, mc', ms', ffi') := by
+  constructor
+  · intro h k
+    rcases h k with ⟨ms', ffi', hEval⟩
+    rcases (evaluateTargetHOL_result_iff_holEvaluate' k mc ffi ms .timeOut
+        ms' ffi').mp hEval with ⟨mc', hEval'⟩
+    exact ⟨mc', ms', ffi', hEval'⟩
+  · intro h k
+    rcases h k with ⟨mc', ms', ffi', hEval⟩
+    refine ⟨ms', ffi', ?_⟩
+    exact (evaluateTargetHOL_result_iff_holEvaluate' k mc ffi ms .timeOut
+      ms' ffi').mpr ⟨mc', hEval⟩
+
+attribute [local instance] Classical.propDecidable
+
+/-- HOL `itree_machine_semantics`
+    (`target_itreeEquivScript.sml:1048-1144`).  The proof uses the shared
+    trace-prefix correspondence lemmas and is longer than 2x the HOL proof
+    (disclosed beside the declaration and in the manifest). -/
+@[hol "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml"
+  "itree_machine_semantics" 1048 (words_as_type_indexed_bitvec)]
+theorem holItree_machine_semantics {width : Nat} [NeZero width]
+    {state projection : Type} {σ : Type}
+    (mc : MachineConfig width state projection) (ffi : HolFfiState σ)
+    (ms : state) (outcome : HolOutcome) (io_list : List HolIoEvent)
+    (io_trace : HolLList HolIoEvent) :
+    (machineSemHOL mc ffi ms (.terminate outcome io_list) ↔
+      ∃ (n : Nat) (io : List HolIoEvent) (res : TargetItreeResult),
+        tracePrefix n (ffi.oracle, ffi.ffiState) (holMachineSemItree (mc, ms)) =
+          (io, some res) ∧
+        io_list = ffi.ioEvents ++ io ∧
+        if outcome = .success then res = .termination
+        else if outcome = .resourceLimitHit then res = .outOfMemory
+        else ∃ (s : HolFfiName) (conf ws : List (BitVec 8))
+          (f : HolFfiOutcome),
+          outcome = .ffiOutcome
+            { name := s, configuration := conf, bytes := ws, outcome := f } ∧
+          res = .finalFFI (s, conf, ws) f) ∧
+    (machineSemHOL mc ffi ms (.diverge io_trace) ↔
+      (∀ n : Nat, ∃ io : List HolIoEvent,
+        tracePrefix n (ffi.oracle, ffi.ffiState) (holMachineSemItree (mc, ms)) =
+          (io, none)) ∧
+      HolLList.lprefixLub
+        (fun ll : HolLList HolIoEvent => ∃ io : List HolIoEvent,
+          (∃ n res, tracePrefix n (ffi.oracle, ffi.ffiState)
+            (holMachineSemItree (mc, ms)) = (io, res)) ∧
+          HolLList.fromList (ffi.ioEvents ++ io) = ll) io_trace) ∧
+    (machineSemHOL mc ffi ms .fail ↔
+      ∃ (n : Nat) (io : List HolIoEvent),
+        tracePrefix n (ffi.oracle, ffi.ffiState) (holMachineSemItree (mc, ms)) =
+          (io, some .error)) := by
+  refine ⟨?_, ?_, ?_⟩
+  · have hterm : machineSemHOL mc ffi ms (.terminate outcome io_list) ↔
+        ∃ (k : Nat) (mc' : MachineConfig width state projection) (ms' : state)
+          (ffi' : HolFfiState σ),
+          holEvaluate' mc ffi k ms = (.halt outcome, mc', ms', ffi') ∧
+          ffi'.ioEvents = io_list := by
+      constructor
+      · intro h
+        simp only [machineSemHOL] at h
+        rcases h with ⟨k, ms', ffi', hEvalT, hEvents⟩
+        rcases (evaluateTargetHOL_result_iff_holEvaluate' k mc ffi ms
+            (.halt outcome) ms' ffi').mp hEvalT with ⟨mc', hEval⟩
+        exact ⟨k, mc', ms', ffi', hEval, hEvents⟩
+      · intro h
+        rcases h with ⟨k, mc', ms', ffi', hEval, hEvents⟩
+        simp only [machineSemHOL]
+        refine ⟨k, ms', ffi', ?_, hEvents⟩
+        exact (evaluateTargetHOL_result_iff_holEvaluate' k mc ffi ms
+          (.halt outcome) ms' ffi').mpr ⟨mc', hEval⟩
+    rw [hterm]
+    clear hterm
+    cases outcome with
+    | success =>
+        simp only [if_pos trivial]
+        constructor
+        · intro h
+          rcases h with ⟨k, mc', ms', ffi', hEval, hEvents⟩
+          have hpre : ffi.ioEvents <+: ffi'.ioEvents := by
+            have hm := holEvaluate'_ioEventsMono mc ffi k ms
+              (.halt .success) mc' ms' ffi' hEval
+            simpa only using hm.1
+          obtain ⟨io, hioeq⟩ := list_eq_append_of_prefix hpre
+          have hioList : io_list = ffi.ioEvents ++ io := by
+            rw [← hEvents]
+            exact hioeq
+          have hEvalW : holEvaluate' mc
+              { ffi with oracle := ffi.oracle, ffiState := ffi.ffiState }
+              k ms = (.halt .success, mc', ms', ffi') := hEval
+          have htr := (holTracePrefix_machine_halt .termination .success
+            ffi.oracle ffi.ffiState mc ms io ffi
+            (by simp [holHaltRel])).mpr ⟨k, mc', ms', ffi', hEvalW, hioeq⟩
+          rcases htr with ⟨n, hn⟩
+          exact ⟨n, io, .termination, hn, hioList, rfl⟩
+        · intro h
+          rcases h with ⟨n, io, res, htrace, hioList, hres⟩
+          have hr : res = .termination := hres
+          rw [hr] at htrace
+          have htr := (holTracePrefix_machine_halt .termination .success
+            ffi.oracle ffi.ffiState mc ms io ffi
+            (by simp [holHaltRel])).mp ⟨n, htrace⟩
+          rcases htr with ⟨k, mc', ms', ffi', hEvalW, hEvents⟩
+          refine ⟨k, mc', ms', ffi', ?_, ?_⟩
+          · exact hEvalW
+          · exact hEvents.trans hioList.symm
+    | resourceLimitHit =>
+        have hneq : HolOutcome.resourceLimitHit ≠ .success := by
+          intro h
+          cases h
+        simp only [if_neg hneq, if_pos trivial]
+        constructor
+        · intro h
+          rcases h with ⟨k, mc', ms', ffi', hEval, hEvents⟩
+          have hpre : ffi.ioEvents <+: ffi'.ioEvents := by
+            have hm := holEvaluate'_ioEventsMono mc ffi k ms
+              (.halt .resourceLimitHit) mc' ms' ffi' hEval
+            simpa only using hm.1
+          obtain ⟨io, hioeq⟩ := list_eq_append_of_prefix hpre
+          have hioList : io_list = ffi.ioEvents ++ io := by
+            rw [← hEvents]
+            exact hioeq
+          have hEvalW : holEvaluate' mc
+              { ffi with oracle := ffi.oracle, ffiState := ffi.ffiState }
+              k ms = (.halt .resourceLimitHit, mc', ms', ffi') := hEval
+          have htr := (holTracePrefix_machine_halt .outOfMemory
+            .resourceLimitHit ffi.oracle ffi.ffiState mc ms io ffi
+            (by simp [holHaltRel])).mpr ⟨k, mc', ms', ffi', hEvalW, hioeq⟩
+          rcases htr with ⟨n, hn⟩
+          exact ⟨n, io, .outOfMemory, hn, hioList, rfl⟩
+        · intro h
+          rcases h with ⟨n, io, res, htrace, hioList, hres⟩
+          have hr : res = .outOfMemory := hres
+          rw [hr] at htrace
+          have htr := (holTracePrefix_machine_halt .outOfMemory
+            .resourceLimitHit ffi.oracle ffi.ffiState mc ms io ffi
+            (by simp [holHaltRel])).mp ⟨n, htrace⟩
+          rcases htr with ⟨k, mc', ms', ffi', hEvalW, hEvents⟩
+          refine ⟨k, mc', ms', ffi', ?_, ?_⟩
+          · exact hEvalW
+          · exact hEvents.trans hioList.symm
+    | ffiOutcome event =>
+        rcases event with ⟨ename, econf, ebytes, eout⟩
+        have hnot1 : (HolOutcome.ffiOutcome
+            { name := ename, configuration := econf, bytes := ebytes,
+              outcome := eout }) ≠ .success := by
+          intro h
+          cases h
+        have hnot2 : (HolOutcome.ffiOutcome
+            { name := ename, configuration := econf, bytes := ebytes,
+              outcome := eout }) ≠ .resourceLimitHit := by
+          intro h
+          cases h
+        simp only [if_neg hnot1, if_neg hnot2]
+        constructor
+        · intro h
+          rcases h with ⟨k, mc', ms', ffi', hEval, hEvents⟩
+          have hpre : ffi.ioEvents <+: ffi'.ioEvents := by
+            have hm := holEvaluate'_ioEventsMono mc ffi k ms
+              (.halt (.ffiOutcome
+                { name := ename, configuration := econf, bytes := ebytes,
+                  outcome := eout })) mc' ms' ffi' hEval
+            simpa only using hm.1
+          obtain ⟨io, hioeq⟩ := list_eq_append_of_prefix hpre
+          have hioList : io_list = ffi.ioEvents ++ io := by
+            rw [← hEvents]
+            exact hioeq
+          have hEvalW : holEvaluate' mc
+              { ffi with oracle := ffi.oracle, ffiState := ffi.ffiState } k ms =
+              (.halt (.ffiOutcome
+                { name := ename, configuration := econf, bytes := ebytes,
+                  outcome := eout }), mc', ms', ffi') := hEval
+          have htr := (holTracePrefix_machine_ffiError ffi.oracle
+            ffi.ffiState mc ms io ename econf ebytes eout ffi).mpr
+            ⟨k, mc', ms', ffi', hEvalW, hioeq⟩
+          rcases htr with ⟨n, hn⟩
+          refine ⟨n, io, .finalFFI (ename, econf, ebytes) eout, hn,
+            hioList, ?_⟩
+          exact ⟨ename, econf, ebytes, eout, rfl, rfl⟩
+        · intro h
+          rcases h with ⟨n, io, res, htrace, hioList, hrest⟩
+          rcases hrest with ⟨s, conf, ws, f, hout, hres⟩
+          have hevent : (HolFinalEvent.mk ename econf ebytes eout) =
+              { name := s, configuration := conf, bytes := ws, outcome := f } := by
+            injection hout with heq
+          have hres' : res = .finalFFI (s, conf, ws) f := hres
+          rw [hres'] at htrace
+          rcases (holTracePrefix_machine_ffiError ffi.oracle ffi.ffiState mc ms
+              io s conf ws f ffi).mp ⟨n, htrace⟩ with
+            ⟨k, mc', ms', ffi', hEvalW, hEvents⟩
+          refine ⟨k, mc', ms', ffi', ?_, ?_⟩
+          · have hEvalF : holEvaluate' mc ffi k ms =
+                (.halt (.ffiOutcome
+                  { name := ename, configuration := econf, bytes := ebytes,
+                    outcome := eout }), mc', ms', ffi') := by
+              rw [← hevent] at hEvalW
+              exact hEvalW
+            exact hEvalF
+          · exact hEvents.trans hioList.symm
+  · simp only [machineSemHOL]
+    have hA : (∀ k : Nat, ∃ ms' ffi',
+        evaluateTargetHOL mc ffi k ms = (.timeOut, ms', ffi')) ↔
+        ∀ n : Nat, ∃ io : List HolIoEvent,
+          tracePrefix n (ffi.oracle, ffi.ffiState) (holMachineSemItree (mc, ms)) =
+            (io, none) := by
+      have h1 := holEvaluate'_timeOut_all_iff mc ffi ms
+      have h2 : (∀ k : Nat, ∃ (mc' : MachineConfig width state projection)
+            (ms' : state) (ffi' : HolFfiState σ),
+            holEvaluate' mc
+                { ffi with oracle := ffi.oracle, ffiState := ffi.ffiState }
+                k ms = (.timeOut, mc', ms', ffi')) ↔
+          ∀ k : Nat, ∃ (mc' : MachineConfig width state projection) (ms' : state)
+            (ffi' : HolFfiState σ),
+            holEvaluate' mc ffi k ms = (.timeOut, mc', ms', ffi') := by
+        exact Iff.rfl
+      have h3 := holEvaluate'_tracePrefix_diverge (oracle := ffi.oracle)
+        (ffiSt := ffi.ffiState) (mc := mc) (ms := ms) (ffi := ffi)
+      exact h1.trans (h3.trans h2).symm
+    have hSet : (∀ k : Nat, ∃ ms' ffi',
+        evaluateTargetHOL mc ffi k ms = (.timeOut, ms', ffi')) →
+        (fun ll : HolLList HolIoEvent => ∃ k : Nat,
+          HolLList.fromList (evaluateTargetHOL mc ffi k ms).2.2.ioEvents = ll) =
+        fun ll : HolLList HolIoEvent => ∃ io : List HolIoEvent,
+          (∃ n res, tracePrefix n (ffi.oracle, ffi.ffiState)
+            (holMachineSemItree (mc, ms)) = (io, res)) ∧
+          HolLList.fromList (ffi.ioEvents ++ io) = ll := by
+      intro hAll
+      funext ll
+      apply propext
+      constructor
+      · intro hll
+        rcases hll with ⟨k, hk⟩
+        rcases hAll k with ⟨ms', ffi', hEvalT⟩
+        rcases (evaluateTargetHOL_result_iff_holEvaluate' k mc ffi ms
+            .timeOut ms' ffi').mp hEvalT with ⟨mc', hEval'⟩
+        rcases holEvaluate'_tracePrefix_ioEvents k mc ffi ms mc' ms' ffi' hEval'
+          with ⟨n, io, htrace, hEvents⟩
+        refine ⟨io, ?_, ?_⟩
+        · exact ⟨n, none, htrace⟩
+        · rw [← hEvents]
+          rw [hEvalT] at hk
+          exact hk
+      · intro hll
+        rcases hll with ⟨io, ⟨⟨n, res, htrace⟩, hll⟩⟩
+        cases res with
+        | none =>
+            rcases holTracePrefix_evaluate'_ioEvents n ffi.oracle ffi
+                ffi.ffiState mc ms io htrace with
+              ⟨k, mc', ms', ffi', hEval', hEvents⟩
+            have hEvalF' : holEvaluate' mc ffi k ms =
+                (.timeOut, mc', ms', ffi') := hEval'
+            have hEvalT : evaluateTargetHOL mc ffi k ms =
+                (.timeOut, ms', ffi') :=
+              (evaluateTargetHOL_result_iff_holEvaluate' k mc ffi ms .timeOut
+                ms' ffi').mpr ⟨mc', hEvalF'⟩
+            refine ⟨k, ?_⟩
+            simpa only [hEvalT, hEvents] using hll
+        | some r =>
+            exfalso
+            rcases holTracePrefix_machine_forward n mc ms ffi ffi.oracle
+                ffi.ffiState io r htrace with ⟨k, mc', ms', ffi', hEvalW, _⟩
+            have hEvalF : holEvaluate' mc ffi k ms =
+                (holResultMachine r, mc', ms', ffi') := hEvalW
+            rcases hAll k with ⟨msT, ffiT, hEvalT⟩
+            rcases (evaluateTargetHOL_result_iff_holEvaluate' k mc ffi ms
+                .timeOut msT ffiT).mp hEvalT with ⟨mcT, hEvalTF⟩
+            rw [hEvalF] at hEvalTF
+            have hfst : holResultMachine r = MachineResult.timeOut :=
+              congrArg Prod.fst hEvalTF
+            exact (holResultMachine_ne_timeOut r hfst).elim
+    constructor
+    · intro h
+      rcases h with ⟨hP1, hlubE⟩
+      have hseteq := hSet hP1
+      refine ⟨hA.mp hP1, ?_⟩
+      rw [← hseteq]
+      exact hlubE
+    · intro h
+      rcases h with ⟨hA', hlubT⟩
+      have hP1 := hA.mpr hA'
+      have hseteq := hSet hP1
+      refine ⟨hP1, ?_⟩
+      rw [hseteq]
+      exact hlubT
+  · have hfail : machineSemHOL mc ffi ms .fail ↔
+        ∃ k : Nat, (evaluateTargetHOL mc ffi k ms).1 = .error := Iff.rfl
+    rw [hfail]
+    constructor
+    · intro h
+      rcases h with ⟨k, hk⟩
+      rcases hq : evaluateTargetHOL mc ffi k ms with ⟨res, ms', ffi'⟩
+      rw [hq] at hk
+      have hres : res = .error := hk
+      have hEvalT : evaluateTargetHOL mc ffi k ms = (.error, ms', ffi') := by
+        rw [hq, hres]
+      rcases (evaluateTargetHOL_result_iff_holEvaluate' k mc ffi ms .error
+          ms' ffi').mp hEvalT with ⟨mc', hEval'⟩
+      have hEvalF : holEvaluate' mc ffi k ms = (.error, mc', ms', ffi') := hEval'
+      have hEvalW : holEvaluate' mc
+          { ffi with oracle := ffi.oracle, ffiState := ffi.ffiState } k ms =
+          (.error, mc', ms', ffi') := hEvalF
+      have hpre : ffi.ioEvents <+: ffi'.ioEvents := by
+        have hm := holEvaluate'_ioEventsMono mc ffi k ms .error mc' ms' ffi' hEvalF
+        simpa only using hm.1
+      obtain ⟨io, hioeq⟩ := list_eq_append_of_prefix hpre
+      have htr := (holTracePrefix_machine_error ffi.oracle ffi.ffiState mc ms
+        io ffi).mpr ⟨k, mc', ms', ffi', hEvalW, hioeq⟩
+      rcases htr with ⟨n, hn⟩
+      exact ⟨n, io, hn⟩
+    · intro h
+      rcases h with ⟨n, io, hn⟩
+      rcases (holTracePrefix_machine_error ffi.oracle ffi.ffiState mc ms io
+          ffi).mp ⟨n, hn⟩ with ⟨k, mc', ms', ffi', hEvalW, _⟩
+      have hEvalF : holEvaluate' mc ffi k ms =
+          (.error, mc', ms', ffi') := hEvalW
+      refine ⟨k, ?_⟩
+      have hEvalT : evaluateTargetHOL mc ffi k ms = (.error, ms', ffi') :=
+        (evaluateTargetHOL_result_iff_holEvaluate' k mc ffi ms .error
+          ms' ffi').mpr ⟨mc', hEvalF⟩
+      rw [hEvalT]
+
 end Flapjack
