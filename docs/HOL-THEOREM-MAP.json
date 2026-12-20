@@ -170532,5 +170532,95 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with the typed capture evaluate_prime_1_ffi_failed_typed: HOL characterizes evaluate' mc ffi 1 ms = (Halt (FFI_outcome outcome),mc',ms',ffi') by the non-program-address guards, ms = ms' ∧ mc = mc' ∧ ffi = ffi', and ∃n ws1 ws2 l with find_index = SOME n, the mapped-read/mapped-write/ExtCall disjunction and call_FFI = FFI_final outcome. Lean holEvaluate'_one_ffiFailed keeps binder order mc, ffi, ms, outcome, mc', ms', ffi', the same guards, equalities and disjunction with holEl/ALOOKUP/readFfiBytearraysHOL/wordToBytes carriers. HOL's existential l has a fresh type variable and does not occur in the body; it is omitted as vacuous and documented beside the declaration. Both directions unfold the literal one-step FFI matches and the proof is longer than 2x the HOL proof (disclosed beside the declaration). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvalTo'_evaluate'_haltRel",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "eval_to'_evaluate'_halt_rel",
+  "hol_line": 391,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to_evaluate_halt_rel_typed: HOL states halt_rel r h implies (eval_to' k mc ms = (Ret' r,mc',ms') iff evaluate' mc ffi k ms = (Halt h,mc',ms',ffi)). Lean holEvalTo'_evaluate'_haltRel keeps binder order r, outcome, k, mc, ms, mc', ms', ffi, the single holHaltRel premise, the same iff and tuple equalities, and derives it from the private simultaneous clock induction holEvalTo'_evaluate'_all plus one-step helpers; those helpers and the induction are longer than 2x the HOL proof (disclosed beside declarations and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvalTo'_evaluate'_error",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "eval_to'_evaluate'_error",
+  "hol_line": 430,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to_evaluate_error_typed: HOL states eval_to' k mc ms = (Ret' Error,mc',ms') iff evaluate' mc ffi k ms = (Error,mc',ms',ffi). Lean holEvalTo'_evaluate'_error keeps binder order k, mc, ms, mc', ms', ffi and the same iff, using the private simultaneous clock induction and one-step helpers (longer than 2x HOL, disclosed beside declarations and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvalTo'_evaluate'_timeout",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "eval_to'_evaluate'_timeout",
+  "hol_line": 464,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to_evaluate_timeout_typed: HOL states eval_to' k mc ms = (Div',mc',ms') iff evaluate' mc ffi k ms = (TimeOut,mc',ms',ffi). Lean holEvalTo'_evaluate'_timeout keeps binder order k, mc, ms, mc', ms', ffi and the same iff, using the private simultaneous clock induction and one-step helpers (longer than 2x HOL, disclosed beside declarations and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEval_evaluate_haltRel",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "eval_evaluate_halt_rel",
+  "hol_line": 501,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_evaluate_halt_rel_typed: HOL states halt_rel r h implies (eval (mc,ms) = Ret' r iff ∃k ms', evaluate mc ffi k ms = (Halt h,ms',ffi)). Lean holEval_evaluate_haltRel keeps binder order r, outcome, mc, ms, ffi, the single holHaltRel premise, the same holEval/holOptionSome characterization, and the same existential over k and ms' with evaluateTargetHOL, using holEvalTo'_evaluate'_haltRel and holEvalTo'_agree. The proof is longer than 2x the HOL proof (disclosed beside the declaration and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEval_evaluate_error",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "eval_evaluate_error",
+  "hol_line": 528,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_evaluate_error_typed: HOL states eval (mc,ms) = Ret' Error iff ∃k ms', evaluate mc ffi k ms = (Error,ms',ffi). Lean holEval_evaluate_error keeps binder order mc, ms, ffi, the same iff and existential over k and ms', and the holOptionSome/evaluateTargetHOL formulation; the proof is longer than 2x the HOL proof (disclosed beside the declaration and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEval_evaluate_timeout",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "eval_evaluate_timeout",
+  "hol_line": 554,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_evaluate_timeout_typed: HOL states eval (mc,ms) = Div' iff ∀k, ∃ms', evaluate mc ffi k ms = (TimeOut,ms',ffi). Lean holEval_evaluate_timeout keeps binder order mc, ms, ffi, the same iff, universal clock quantifier and existential state witness, using holEval_alt_def and holEvalTo'_evaluate'_timeout; the proof is longer than 2x the HOL proof (disclosed beside the declaration and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_one_ffiChanged_evalTo'",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_1_ffi_changed_eval_to'",
+  "hol_line": 576,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_1_ffi_changed_eval_to_typed: HOL states evaluate' mc ffi 1 ms = (res,mc',ms',ffi') ∧ ffi' ≠ ffi implies ∃s conf ws f ms'', eval_to' 1 mc ms = (Vis' (s,conf,ws) f,mc',ms''). Lean holEvaluate'_one_ffiChanged_evalTo' keeps binder order mc, ffi, ms, res, mc', ms', ffi', the single conjunction premise, and the same existential over s, conf, ws, f, ms'', using holEvalTo'_one_vis and the changed-FFI disjunction. The proof is longer than 2x the HOL proof (disclosed beside the declaration and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_one_ffiFailed_evalTo'",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_1_ffi_failed_eval_to'",
+  "hol_line": 583,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_1_ffi_failed_eval_to_typed: HOL states evaluate' mc ffi 1 ms = (Halt (FFI_outcome outcome),mc',ms',ffi') implies ∃s conf ws f mc'', eval_to' 1 mc ms = (Vis' (s,conf,ws) f,mc'',ms'). Lean holEvaluate'_one_ffiFailed_evalTo' keeps binder order mc, ffi, ms, outcome, mc', ms', ffi', the equality premise, and the same existential over s, conf, ws, f, mc'', using holEvalTo'_one_vis and the failed-FFI disjunction. The proof is longer than 2x the HOL proof (disclosed beside the declaration and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvalTo'_one_ffiEvaluate",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "eval_to'_1_ffi_evaluate",
+  "hol_line": 590,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to_1_ffi_evaluate_typed: HOL states eval_to' 1 mc ms = (Vis' (s,conf,ws) f,mc',ms') implies either ∃ms'' ffi', evaluate' mc ffi 1 ms = (TimeOut,mc',ms'',ffi') ∧ ffi' ≠ ffi, or ∃out mc'', evaluate' mc ffi 1 ms = (Halt (FFI_outcome out),mc'',ms',ffi). Lean holEvalTo'_one_ffiEvaluate keeps binder order mc, ms, s, conf, ws, f, mc', ms', ffi, the same disjunction and existential binders, and uses holEvalTo'_one_vis with the callFFIHOL result split into ret/final; the proof is longer than 2x the HOL proof (disclosed beside the declaration and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
 }
 ]
