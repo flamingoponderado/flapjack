@@ -2926,4 +2926,220 @@ theorem holDoAppRel {σ : Type} (op : Op) (st : Store Value)
     (Option.map (fun p => (p.1.1, p.2)) (doApp (st, ffi) op vs))).mpr
     (doAppStore_rel_basic st ffi op vs h)
 
+private theorem ctxtRel_cons {α : Type} (frame1 : CtxtFrame)
+    (frame2 : SmallCtxtFrame) (env : α)
+    (cs1 : List (CtxtFrame × α)) (cs2 : List (SmallCtxtFrame × α))
+    (hframe : CtxtFrameRel frame1 frame2) (h : ctxtRel cs1 cs2) :
+    ctxtRel ((frame1, env) :: cs1) ((frame2, env) :: cs2) := by
+  unfold ctxtRel at h ⊢
+  exact List.Forall₂.cons ⟨hframe, rfl⟩ h
+
+private theorem optionRel_PairRel_cases
+    (a : Option (Store Value × AppResult))
+    (b : Option (Store Value × Result Value Value))
+    (h : optionRel PairRel a b) :
+    (a = none ∧ b = none) ∨
+    (∃ (s : Store Value) (v : Value),
+      a = some (s, .rval v) ∧ b = some (s, .val v)) ∨
+    ∃ (s : Store Value) (v : Value),
+      a = some (s, .rraise v) ∧ b = some (s, .err (.raise v)) := by
+  cases a with
+  | none =>
+      cases b with
+      | none => exact Or.inl ⟨rfl, rfl⟩
+      | some q =>
+          rcases q with ⟨s, res⟩
+          cases res with
+          | val v => simp [optionRel] at h
+          | err e =>
+              cases e with
+              | raise v => simp [optionRel] at h
+              | abort a => simp [optionRel] at h
+  | some p =>
+      rcases p with ⟨s, r⟩
+      cases b with
+      | none => simp [optionRel] at h
+      | some q =>
+          rcases q with ⟨s', res⟩
+          simp only [optionRel] at h
+          rcases h with ⟨rfl, hrel⟩
+          cases r with
+          | rval v =>
+              cases res with
+              | val w =>
+                  cases hrel
+                  exact Or.inr (Or.inl ⟨s, v, rfl, rfl⟩)
+              | err e =>
+                  cases e with
+                  | raise w => cases hrel
+                  | abort a => cases hrel
+          | rraise v =>
+              cases res with
+              | val w => cases hrel
+              | err e =>
+                  cases e with
+                  | raise w =>
+                      cases hrel
+                      exact Or.inr (Or.inr ⟨s, v, rfl, rfl⟩)
+                  | abort a => cases hrel
+
+private theorem option_map_proj_none {σ : Type}
+    (res : Option (BasicAppResult σ)) :
+    Option.map (fun p => (p.1.1, p.2)) res = none → res = none := by
+  cases res with
+  | none =>
+      intro _
+      rfl
+  | some p =>
+      rcases p with ⟨⟨store, ffi⟩, r⟩
+      intro h
+      simp at h
+
+private theorem option_map_proj_some {σ : Type}
+    (res : Option (BasicAppResult σ)) (store : Store Value)
+    (r : Result Value Value) :
+    Option.map (fun p => (p.1.1, p.2)) res = some (store, r) →
+    ∃ ffi : HolFfiState σ, res = some ((store, ffi), r) := by
+  cases res with
+  | none =>
+      intro h
+      simp at h
+  | some p =>
+      rcases p with ⟨⟨store', ffi⟩, r'⟩
+      intro h
+      simp only [Option.map_some, Option.some.injEq, Prod.mk.injEq] at h
+      rcases h with ⟨rfl, rfl⟩
+      exact ⟨ffi, rfl⟩
+
+/-- HOL `application_rel` (`itree_semanticsEquivScript.sml:73-121`).
+    Longer than 2x HOL's 40-line proof because the getOpClass branches and
+    the related doApp result cases are spelled out explicitly. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "application_rel" 73]
+theorem holApplicationRel {α : Type} (op : Op) (cs1 : List Ctxt)
+    (cs2 : List SmallCtxt) (env : SemEnv Value) (st : Store Value)
+    (vs : List Value) (ffi : HolFfiState α)
+    (h : (∀ s : MlString, op ≠ .ffi s) ∧ ctxtRel cs1 cs2) :
+    StepResultRel (holApplication op env st vs cs1)
+      (smallApplication op env (st, ffi) vs cs2) := by
+  rcases h with ⟨hne, hctxt⟩
+  have hdoapp := holDoAppRel op st vs ffi hne
+  have hnotffi : ¬ ∃ n : MlString, op = .ffi n := by
+    rintro ⟨n, hEq⟩
+    exact hne n hEq
+  cases hc : getOpClass op with
+  | funApp =>
+      simp only [holApplicationThm, holCmlApplicationThm, hc]
+      simp only [if_true]
+      cases hdo : doOpApp vs with
+      | none =>
+          simp only
+          exact StepResultRel.etype_error
+      | some p =>
+          rcases p with ⟨env', e⟩
+          simp only
+          exact StepResultRel.estep hctxt
+  | force =>
+      simp only [holApplicationThm, holCmlApplicationThm, hc]
+      simp only [if_neg (by decide : ¬ (OpClass.force = OpClass.funApp)),
+        if_neg hnotffi]
+      cases vs with
+      | nil =>
+          simp only
+          exact StepResultRel.etype_error
+      | cons v rest =>
+          cases rest with
+          | cons _ _ =>
+              simp only
+              exact StepResultRel.etype_error
+          | nil =>
+              cases v with
+              | litv l =>
+                  simp only
+                  exact StepResultRel.etype_error
+              | conv st vals =>
+                  simp only
+                  exact StepResultRel.etype_error
+              | closure env' n e =>
+                  simp only
+                  exact StepResultRel.etype_error
+              | recclosure env' funs n =>
+                  simp only
+                  exact StepResultRel.etype_error
+              | vectorv vals =>
+                  simp only
+                  exact StepResultRel.etype_error
+              | env st' id =>
+                  simp only
+                  exact StepResultRel.etype_error
+              | loc b n =>
+                  cases hd : destThunk [.loc b n] st with
+                  | badRef =>
+                      simp only [hd]
+                      exact StepResultRel.etype_error
+                  | notThunk =>
+                      simp only [hd]
+                      exact StepResultRel.etype_error
+                  | isThunk mode val =>
+                      cases mode with
+                      | evaluated =>
+                          simp only [hd, holReturn]
+                          exact StepResultRel.estep hctxt
+                      | notEvaluated =>
+                          have hctxt' : ctxtRel
+                              (((.capp .opapp [.conv none []] [],
+                                env) :: ((.cforce n, env) :: cs1)))
+                              (((.capp .opapp [.conv none []] () [],
+                                env) :: ((.cforce n, env) :: cs2))) :=
+                            ctxtRel_cons _ _ env _ _
+                              (CtxtFrameRel.capp .opapp [.conv none []] [])
+                              (ctxtRel_cons _ _ env _ _
+                                (CtxtFrameRel.cforce n) hctxt)
+                          simp only [hd, holReturn]
+                          exact StepResultRel.estep hctxt'
+  | evalOp =>
+      simp only [holApplicationThm, holCmlApplicationThm, hc]
+      simp only [if_neg (by decide : ¬ (OpClass.evalOp = OpClass.funApp)),
+        if_neg hnotffi]
+      rcases optionRel_PairRel_cases _ _ hdoapp with
+        ⟨hleft, hright⟩ | ⟨s, v, hleft, hright⟩ |
+          ⟨s, v, hleft, hright⟩
+      · rw [hleft]
+        have hdo := option_map_proj_none _ hright
+        rw [hdo]
+        simp only
+        exact StepResultRel.etype_error
+      · rw [hleft]
+        obtain ⟨ffi', hdo⟩ := option_map_proj_some _ s (.val v) hright
+        rw [hdo]
+        simp only [holReturn, smallReturn]
+        exact StepResultRel.estep hctxt
+      · rw [hleft]
+        obtain ⟨ffi', hdo⟩ := option_map_proj_some _ s (.err (.raise v)) hright
+        rw [hdo]
+        simp only
+        exact StepResultRel.estep hctxt
+  | simple =>
+      simp only [holApplicationThm, holCmlApplicationThm, hc]
+      simp only [if_neg (by decide : ¬ (OpClass.simple = OpClass.funApp)),
+        if_neg hnotffi]
+      rcases optionRel_PairRel_cases _ _ hdoapp with
+        ⟨hleft, hright⟩ | ⟨s, v, hleft, hright⟩ |
+          ⟨s, v, hleft, hright⟩
+      · rw [hleft]
+        have hdo := option_map_proj_none _ hright
+        rw [hdo]
+        simp only
+        exact StepResultRel.etype_error
+      · rw [hleft]
+        obtain ⟨ffi', hdo⟩ := option_map_proj_some _ s (.val v) hright
+        rw [hdo]
+        simp only [holReturn, smallReturn]
+        exact StepResultRel.estep hctxt
+      · rw [hleft]
+        obtain ⟨ffi', hdo⟩ := option_map_proj_some _ s (.err (.raise v)) hright
+        rw [hdo]
+        simp only
+        exact StepResultRel.estep hctxt
+
 end Flapjack.AltSemantics

@@ -169835,5 +169835,15 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Source comparison with the typed capture do_app_rel_typed: HOL states (forall s, op <> FFI s) implies OPTREL (fun (a,b) (c,d) => a = c and result_rel b d) (do_app st op vs) (OPTION_MAP (fun (a,b) => (FST a,b)) (do_app (st,ffi) op vs)). Lean holDoAppRel keeps the free-variable binder order op, st, vs, ffi with state type σ, one conjunction-free premise hypothesis h : forall s, op <> .ffi s, and renders the relation as optionRel PairRel with PairRel p q := p.1 = q.1 and ResultRel p.2 q.2, where ResultRel is the source result_rel; the left do_app is doAppStore and the right maps FST via p.1.1 and drops the FFI component. The proof uses private Flapjack infrastructure PairRel, resMap, appBoundsFailure_rel, appReadIndexed_rel, appUpdateIndexed_rel and thunkOpStore_rel_thunkOp, plus the generated doAppStore/doAppBasic clause equations for every Op constructor with explicit matching and fallback cases. Longer than 2x HOL's 18-line proof because the paired dispatchers are compared clause by clause (disclosed beside the declaration). Inherits reals_as_rational_cuts through doAppStore/doApp/doAppNumericCore/doAppBasic and doArith/doTest/doConversion (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holApplicationRel",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "application_rel",
+  "hol_line": 73,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture application_rel_typed: HOL states (forall s : mlstring, op <> FFI s) and ctxt_rel cs1 cs2 imply step_result_rel (application op env st vs cs1 : estep_result) (application op env (st,ffi) vs cs2 : α e_step_result). Lean holApplicationRel keeps the free-variable binder order op, cs1, cs2, env, st, vs, ffi with state type α, one conjunction premise hypothesis h : (forall s, op <> .ffi s) and ctxtRel cs1 cs2, and the same StepResultRel conclusion over holApplication and smallApplication with the estep constructor carried by ctxtRel. The proof dispatches on getOpClass op into funApp, force, evalOp and simple: funApp uses doOpApp, force inspects the value list and destThunk with ctxtRel_cons for the not-evaluated thunk frame, and evalOp/simple apply holDoAppRel plus private optionRel_PairRel_cases, option_map_proj_none and option_map_proj_some to convert the doAppStore/doApp option relation into the corresponding StepResultRel cases. Longer than 2x HOL's 40-line proof because the getOpClass branches and related doApp result cases are spelled out explicitly (disclosed beside the declaration). Inherits reals_as_rational_cuts through holApplicationThm/doAppStore/doApp and smallApplication/doApp (SOUNDNESS item 8)."
 }
 ]
