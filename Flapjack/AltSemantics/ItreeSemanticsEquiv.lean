@@ -4345,5 +4345,219 @@ theorem holDstepResultRelSingle {α : Type} :
               intro ffi' hget
               simpa [dgetFfi] using congrArg some (hffi ffi' hget)
 
+private theorem dstepResultRel_cases {α : Type} {a : DstepResult}
+    {b : DeclStepResult α} (h : DstepResultRel a b) :
+    (∃ (dcs : List DeclCtxtFrame) (dev1 : Deval) (dev2 : DeclEval)
+      (dst : Dstate) (st : State α),
+      a = .dstep dst dev1 dcs ∧ b = .dstep (st, dev2, dcs) ∧
+      dstateRel dst st ∧ DevalRel dev1 dev2) ∨
+    (a = .ddone ∧ b = .ddone) ∨
+    (∃ v : Value, a = .draise v ∧ b = .draise v) ∨
+    (a = .dtypeError ∧ b = .dabort .typeError) := by
+  cases h with
+  | dstep hdrel hdevrel =>
+      exact Or.inl ⟨_, _, _, _, _, rfl, rfl, hdrel, hdevrel⟩
+  | ddone => exact Or.inr (Or.inl ⟨rfl, rfl⟩)
+  | draise v => exact Or.inr (Or.inr (Or.inl ⟨v, rfl, rfl⟩))
+  | dtypeError => exact Or.inr (Or.inr (Or.inr ⟨rfl, rfl⟩))
+
+/-- HOL `dstep_result_rel_n`
+    (`itree_semanticsEquivScript.sml:355-375`).
+    Longer than 2x HOL's 20-line proof because the induction step spells out
+    the DstepResultRel result cases and the FFI-preservation chain. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "dstep_result_rel_n" 355]
+theorem holDstepResultRelN {α : Type} :
+    ∀ (n : Nat) (dsta : Dstate) (deva : Deval) (dcsa : List DeclCtxtFrame)
+      (db : SmallDeclState α) (env : SemEnv Value),
+      DstepResultRel (.dstep dsta deva dcsa) (.dstep db) ∧
+        ¬ (isDffi (holStepN env n (.dstep dsta deva dcsa)) = true) →
+      DstepResultRel (holStepN env n (.dstep dsta deva dcsa))
+          (stepNCml env n (.dstep db)) ∧
+        ∀ (ffi : HolFfiState α),
+          dgetFfi (stepNCml env n (.dstep db)) = some ffi →
+            dgetFfi (.dstep db) = some ffi := by
+  intro n
+  induction n with
+  | zero =>
+      intro dsta deva dcsa db env h
+      rcases h with ⟨hrel, _hnot⟩
+      exact ⟨hrel, fun _ffi hget => hget⟩
+  | succ n ih =>
+      intro dsta deva dcsa db env h
+      rcases h with ⟨hrel, hnot⟩
+      have hnot_n : ¬ (isDffi (holStepN env n
+          (.dstep dsta deva dcsa)) = true) := by
+        intro hbad
+        obtain ⟨st', s, ev0, l, p, dcs', hEq⟩ :=
+          (holIsDffiDef _).mp hbad
+        have hSucc : holStepN env (n + 1) (.dstep dsta deva dcsa) =
+            .dffi st' (.extCall s, ev0) l p dcs' := by
+          rw [(holStepNAtDef env (.dstep dsta deva dcsa) n).2, hEq]
+        rw [hSucc] at hnot
+        exact hnot (by simp [isDffi])
+      obtain ⟨hrel_n, hffi_n⟩ :=
+        ih dsta deva dcsa db env ⟨hrel, hnot_n⟩
+      have hSuccN := (holStepNAtDef env (.dstep dsta deva dcsa) n).2
+      have hSuccC := (holStepNCmlAltDef env (.dstep db) n).2
+      rcases dstepResultRel_cases hrel_n with
+        ⟨dcs', dev1, dev2, dst, st', hA, hB, hdrel, hdevrel⟩ |
+        ⟨hA, hB⟩ | ⟨v, hA, hB⟩ | ⟨hA, hB⟩
+      · have hnotDstep : ¬ (isDffi
+            (holDstep env dst dev1 dcs') = true) := by
+          simpa [hSuccN, hA] using hnot
+        obtain ⟨hstep, hffiStep⟩ :=
+          holDstepResultRelSingle dst dev1 dcs' (st', dev2, dcs') env
+            ⟨DstepResultRel.dstep hdrel hdevrel, hnotDstep⟩
+        rw [hSuccN, hSuccC, hA, hB]
+        refine ⟨?_, ?_⟩
+        · simpa using hstep
+        · intro ffi hget
+          have hget' : dgetFfi
+              (smallDeclStep env (st', dev2, dcs')) = some ffi := by
+            simpa using hget
+          exact hffi_n ffi
+            (by simpa [hB] using hffiStep ffi hget')
+      · rw [hSuccN, hSuccC, hA, hB]
+        refine ⟨?_, ?_⟩
+        · simpa using (DstepResultRel.ddone : DstepResultRel .ddone .ddone)
+        · intro ffi hget
+          have hfalse : False := by
+            simp [dgetFfi] at hget
+          exact hfalse.elim
+      · rw [hSuccN, hSuccC, hA, hB]
+        refine ⟨?_, ?_⟩
+        · simpa using (DstepResultRel.draise v)
+        · intro ffi hget
+          have hfalse : False := by
+            simp [dgetFfi] at hget
+          exact hfalse.elim
+      · rw [hSuccN, hSuccC, hA, hB]
+        refine ⟨?_, ?_⟩
+        · simpa using (DstepResultRel.dtypeError :
+            DstepResultRel .dtypeError (.dabort .typeError))
+        · intro ffi hget
+          have hfalse : False := by
+            simp [dgetFfi] at hget
+          exact hfalse.elim
+
+/-- HOL `dstep_result_rel_single'`
+    (`itree_semanticsEquivScript.sml:583-595`).
+    Longer than 2x HOL's 13-line proof because the FFI-abort contradiction is
+    spelled out explicitly. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "dstep_result_rel_single'" 583]
+theorem holDstepResultRelSingle' {α : Type} :
+    ∀ (dsta : Dstate) (deva : Deval) (dcsa : List DeclCtxtFrame)
+      (d2 : SmallDeclState α) (env : SemEnv Value),
+      (∀ (ffi : HolFfiState α),
+        dgetFfi (smallDeclStep env d2) = some ffi →
+          dgetFfi (.dstep d2) = some ffi) ∧
+      (∀ a : HolFinalEvent,
+        smallDeclStep env d2 ≠ .dabort (.ffiError a)) ∧
+      DstepResultRel (.dstep dsta deva dcsa) (.dstep d2) →
+      DstepResultRel (holDstep env dsta deva dcsa)
+        (smallDeclStep env d2) := by
+  intro dsta deva dcsa d2 env h
+  rcases h with ⟨hpres, hnoerr, hrel⟩
+  have hnot : ¬ (isDffi (holDstep env dsta deva dcsa) = true) := by
+    intro hbad
+    obtain ⟨st', s, ev0, locs', pat', dcs', hstep⟩ :=
+      (holIsDffiDef _).mp hbad
+    rcases ev0 with ⟨ws1, ws2, lnum, env', cs⟩
+    obtain ⟨ffi0, hffi0, hdisj⟩ :=
+      holDstepResultRelSingleFFI (α := α) (β := Unit)
+        dsta deva dcsa d2 env st' s ws1 ws2 lnum env' cs ()
+        locs' pat' dcs' ⟨hrel, hstep⟩
+    rcases hdisj with ⟨ffi', hget', hne⟩ | ⟨outcome, hstepSmall⟩
+    · exact hne (Option.some.inj
+        (hffi0.symm.trans (hpres ffi' hget'))).symm
+    · exact hnoerr _ hstepSmall
+  exact (holDstepResultRelSingle dsta deva dcsa d2 env
+    ⟨hrel, hnot⟩).1
+
+/-- HOL `dstep_result_rel_n'`
+    (`itree_semanticsEquivScript.sml:596-625`).
+    Longer than 2x HOL's 30-line proof because the FFI-preservation derivation
+    and the DstepResultRel result cases are spelled out explicitly. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "dstep_result_rel_n'" 596]
+theorem holDstepResultRelN' {α : Type} :
+    ∀ (n : Nat) (dsta : Dstate) (deva : Deval) (dcsa : List DeclCtxtFrame)
+      (db : SmallDeclState α) (env : SemEnv Value),
+      dgetFfi (stepNCml env n (.dstep db)) = dgetFfi (.dstep db) ∧
+        DstepResultRel (.dstep dsta deva dcsa) (.dstep db) →
+      DstepResultRel (holStepN env n (.dstep dsta deva dcsa))
+        (stepNCml env n (.dstep db)) := by
+  intro n
+  induction n with
+  | zero =>
+      intro dsta deva dcsa db env h
+      rcases h with ⟨_hpres, hrel⟩
+      exact hrel
+  | succ n ih =>
+      intro dsta deva dcsa db env h
+      rcases h with ⟨hpresSucc, hrel⟩
+      have hSuccC := (holStepNCmlAltDef env (.dstep db) n).2
+      have hpres_n : dgetFfi (stepNCml env n (.dstep db)) =
+          dgetFfi (.dstep db) := by
+        cases hstepSucc : stepNCml env (n + 1) (.dstep db) with
+        | dstep e' =>
+            have hffiEq : dgetFfi (.dstep e') = dgetFfi (.dstep db) := by
+              rw [← hstepSucc]
+              exact hpresSucc
+            have hpresAll := holStepNCmlPreservedFfi (n + 1) (.dstep db) e'
+              env ⟨hstepSucc, hffiEq⟩ n (by omega)
+            simpa [hffiEq] using hpresAll
+        | dabort err =>
+            have hfalse : False := by
+              simp [dgetFfi, hstepSucc] at hpresSucc
+            exact hfalse.elim
+        | ddone =>
+            have hfalse : False := by
+              simp [dgetFfi, hstepSucc] at hpresSucc
+            exact hfalse.elim
+        | draise v =>
+            have hfalse : False := by
+              simp [dgetFfi, hstepSucc] at hpresSucc
+            exact hfalse.elim
+      have hrel_n := ih dsta deva dcsa db env ⟨hpres_n, hrel⟩
+      have hSuccN := (holStepNAtDef env (.dstep dsta deva dcsa) n).2
+      rcases dstepResultRel_cases hrel_n with
+        ⟨dcs', dev1, dev2, dst, st', hA, hB, hdrel, hdevrel⟩ |
+        ⟨hA, hB⟩ | ⟨v, hA, hB⟩ | ⟨hA, hB⟩
+      · have hEq2 : dgetFfi (.dstep (st', dev2, dcs')) =
+            dgetFfi (.dstep db) := by
+          simpa [hB] using hpres_n
+        have hsm : dgetFfi (smallDeclStep env (st', dev2, dcs')) =
+            dgetFfi (.dstep db) := by
+          simpa [hSuccC, hB] using hpresSucc
+        have hpresSingle : ∀ ffi : HolFfiState α,
+            dgetFfi (smallDeclStep env (st', dev2, dcs')) = some ffi →
+              dgetFfi (.dstep (st', dev2, dcs')) = some ffi := by
+          intro ffi hget
+          have hEq1 : dgetFfi (.dstep db) = some ffi := by
+            rw [← hsm]
+            exact hget
+          rw [hEq2]
+          exact hEq1
+        have hnoerr : ∀ a : HolFinalEvent,
+            smallDeclStep env (st', dev2, dcs') ≠ .dabort (.ffiError a) := by
+          intro a ha
+          have hnone : dgetFfi (smallDeclStep env (st', dev2, dcs')) = none := by
+            rw [ha]
+            rfl
+          rw [hnone] at hsm
+          simp [dgetFfi] at hsm
+        simpa [hSuccN, hSuccC, hA, hB] using
+          holDstepResultRelSingle' dst dev1 dcs' (st', dev2, dcs') env
+            ⟨hpresSingle, hnoerr, DstepResultRel.dstep hdrel hdevrel⟩
+      · exfalso
+        simp [dgetFfi, hSuccC, hB] at hpresSucc
+      · exfalso
+        simp [dgetFfi, hSuccC, hB] at hpresSucc
+      · exfalso
+        simp [dgetFfi, hSuccC, hB] at hpresSucc
+
 end Flapjack.AltSemantics
 

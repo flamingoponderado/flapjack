@@ -169865,5 +169865,35 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Source comparison with the typed capture dstep_result_rel_single_typed: HOL states forall dsta : dstate, deva : deval, dcsa : decl_ctxt_frame list, db : (α state # decl_eval # decl_ctxt_frame list), env : v sem_env, dstep_result_rel (Dstep dsta deva dcsa) (Dstep db) and not is_Dffi (dstep env dsta deva dcsa) imply dstep_result_rel (dstep env dsta deva dcsa) (decl_step env db) and forall ffi, dget_ffi (decl_step env db) = SOME ffi implies dget_ffi (Dstep db) = SOME ffi. Lean holDstepResultRelSingle keeps the explicit binder order dsta, deva, dcsa, db, env with state type α and db as SmallDeclState α, the one conjunction premise hypothesis over DstepResultRel (.dstep ...) (.dstep db), the same holDstep/smallDeclStep relation and dgetFfi conclusion. Private helpers dstepResultRel_decl, dstepResultRel_env, holExpValStep, smallExpValStep, expValStep_rel and dstepResultRel_expVal_generic/_exp/_val/_exn spell out the declaration constructors, declaration-context frames and expVal/exp/exn special and continuation cases; the val/exn empty-context branches mirror the collapseEnv/patBindings/pmatch path, and the continuation branches use holIsDffiEqIsEffiSingle and holStepResultRelSingle. Longer than 2x HOL's 68-line proof because those cases are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holDstep/holEstep/holApplication/doAppStore and smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDstepResultRelN",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "dstep_result_rel_n",
+  "hol_line": 355,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture dstep_result_rel_n_typed: HOL states forall n : num, dsta : dstate, deva : deval, dcsa : decl_ctxt_frame list, db : (α state # decl_eval # decl_ctxt_frame list), env : v sem_env, dstep_result_rel (Dstep dsta deva dcsa) (Dstep db) and not is_Dffi (step_n env n (Dstep dsta deva dcsa)) imply dstep_result_rel (step_n env n (Dstep dsta deva dcsa)) (step_n_cml env n (Dstep db)) and forall ffi, dget_ffi (step_n_cml env n (Dstep db)) = SOME ffi implies dget_ffi (Dstep db) = SOME ffi. Lean holDstepResultRelN keeps the explicit binder order n, dsta, deva, dcsa, db, env with state type α, the conjunction premise hypothesis, the same holStepN/stepNCml relation and dgetFfi conclusion. The proof inducts on n using holStepNAtDef and holStepNCmlAltDef; the zero case is the original relation and FFI preservation, and the successor case derives the induction hypothesis FFI premise via holIsDffiDef, destructs the DstepResultRel via private dstepResultRel_cases, applies holDstepResultRelSingle in the dstep case, and composes hffi_n and hffiStep in the other result cases. Longer than 2x HOL's 20-line proof because the result cases and FFI-preservation chain are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holStepN/holDstep/holEstep/holApplication/doAppStore and stepNCml/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDstepResultRelSingle'",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "dstep_result_rel_single'",
+  "hol_line": 583,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture dstep_result_rel_single'_typed: HOL states forall dsta : dstate, deva : deval, dcsa : decl_ctxt_frame list, d2 : (α state # decl_eval # decl_ctxt_frame list), env : v sem_env, (forall ffi, dget_ffi (decl_step env d2) = SOME ffi implies dget_ffi (Dstep d2) = SOME ffi) and (forall a : final_event, decl_step env d2 <> Dabort (Rffi_error a)) and dstep_result_rel (Dstep dsta deva dcsa) (Dstep d2) imply dstep_result_rel (dstep env dsta deva dcsa) (decl_step env d2). Lean holDstepResultRelSingle' keeps the explicit binder order dsta, deva, dcsa, d2, env and the conjunction premise over the FFI-preservation, no-FFI-abort and DstepResultRel facts, rendering Dabort (Rffi_error a) as .dabort (.ffiError a) with a : HolFinalEvent. The proof derives not isDffi (holDstep ...) by contradiction using holIsDffiDef and holDstepResultRelSingleFFI, excludes both disjuncts with the preserved-FFI and no-abort hypotheses, and applies holDstepResultRelSingle. Longer than 2x HOL's 13-line proof because the FFI-abort contradiction is explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holDstep/holEstep/holApplication/doAppStore and smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDstepResultRelN'",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "dstep_result_rel_n'",
+  "hol_line": 596,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture dstep_result_rel_n'_typed: HOL states forall n : num, dsta : dstate, deva : deval, dcsa : decl_ctxt_frame list, db : (α state # decl_eval # decl_ctxt_frame list), env : v sem_env, dget_ffi (step_n_cml env n (Dstep db)) = dget_ffi (Dstep db) and dstep_result_rel (Dstep dsta deva dcsa) (Dstep db) imply dstep_result_rel (step_n env n (Dstep dsta deva dcsa)) (step_n_cml env n (Dstep db)). Lean holDstepResultRelN' keeps the explicit binder order n, dsta, deva, dcsa, db, env and the conjunction premise, and concludes the same DstepResultRel over holStepN/stepNCml. The proof inducts on n; the successor case derives FFI preservation at n using holStepNCmlPreservedFfi, cases on the DstepResultRel via private dstepResultRel_cases, applies holDstepResultRelSingle' in the dstep case with the preserved-FFI and no-abort facts, and derives contradiction in the non-dstep result cases from the FFI-preservation premise. Longer than 2x HOL's 30-line proof because those derivations are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holStepN/holDstep/holEstep/holApplication/doAppStore and stepNCml/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
 }
 ]
