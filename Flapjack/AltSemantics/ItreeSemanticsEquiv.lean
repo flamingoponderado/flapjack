@@ -3866,5 +3866,484 @@ theorem holStepResultRelSingle {α : Type} :
       | val v => exact stepResultRel_single_val env st ffi v cs1 cs2 hctxt hnot
       | exp e => exact stepResultRel_single_exp env st ffi e cs1 cs2 hctxt hnot
 
+private def holExpValStep (dsta : Dstate) (locs : Locs) (pat : Pat)
+    (dcs : List DeclCtxtFrame) : EstepResult → DstepResult
+  | .estep (env', refs', ev', ec') =>
+      holDreturn { dsta with refs := refs' } dcs
+        (.expVal env' ev' ec' locs pat)
+  | .effi s ws1 ws2 n env' refs' ec' =>
+      .dffi { dsta with refs := refs' } (s, ws1, ws2, n, env', ec')
+        locs pat dcs
+  | .edone => .ddone
+  | .etypeError => .dtypeError
+
+private def smallExpValStep {α : Type} (st : State α) (locs : Locs)
+    (pat : Pat) (dcs : List DeclCtxtFrame) :
+    EStepResult α → DeclStepResult α
+  | .estep (env', s', ev', ec') =>
+      .dstep ({ st with refs := s'.1, ffi := s'.2 },
+        .expVal env' ev' ec' locs pat, dcs)
+  | .eabort a => .dabort a
+  | .estuck => .ddone
+
+private theorem expValStep_rel {α : Type}
+    (dsta : Dstate) (st : State α) (hdrel : dstateRel dsta st)
+    (locs : Locs) (pat : Pat) (dcs : List DeclCtxtFrame)
+    (r1 : EstepResult) (r2 : EStepResult α) (hrel : StepResultRel r1 r2)
+    (hffi : ∀ ffi' : HolFfiState α,
+      getFfi r2 = some ffi' → st.ffi = ffi') :
+    DstepResultRel (holExpValStep dsta locs pat dcs r1)
+        (smallExpValStep st locs pat dcs r2) ∧
+      ∀ ffi' : HolFfiState α,
+        dgetFfi (smallExpValStep st locs pat dcs r2) = some ffi' →
+          st.ffi = ffi' := by
+  cases hrel with
+  | estep hctxt =>
+      rename_i cs1 cs2 env ev ffi st0
+      have hdrel' : dstateRel { dsta with refs := st0 }
+          { st with refs := st0, ffi := ffi } := by
+        rcases hdrel with ⟨_hrefs, hts, hes, hev⟩
+        exact ⟨rfl, hts, hes, hev⟩
+      refine ⟨?_, ?_⟩
+      · simpa only [holExpValStep, smallExpValStep, holDreturn] using
+          (DstepResultRel.dstep hdrel' (DevalRel.expVal hctxt))
+      · intro ffi' hget
+        simp only [smallExpValStep, dgetFfi, Option.some.injEq] at hget
+        rw [← hget]
+        exact hffi ffi rfl
+  | edone =>
+      refine ⟨?_, ?_⟩
+      · simpa only [holExpValStep, smallExpValStep] using
+          DstepResultRel.ddone
+      · intro ffi' hget
+        simp [smallExpValStep, dgetFfi] at hget
+  | etype_error =>
+      refine ⟨?_, ?_⟩
+      · simpa only [holExpValStep, smallExpValStep] using
+          DstepResultRel.dtypeError
+      · intro ffi' hget
+        simp [smallExpValStep, dgetFfi] at hget
+
+private theorem dstepResultRel_expVal_generic {α : Type}
+    (dsta : Dstate) (st : State α)
+    (hdrel : dstateRel dsta st) (env' : SemEnv Value) (ev : ExpValExn)
+    (cs : List Ctxt) (scs : List SmallCtxt) (locs : Locs) (pat : Pat)
+    (dcs : List DeclCtxtFrame) (hctxt : ctxtRel cs scs)
+    (hnotEffi : ¬ (isEffi (holEstep (env', dsta.refs, ev, cs)) = true)) :
+    DstepResultRel (holExpValStep dsta locs pat dcs
+        (holEstep (env', dsta.refs, ev, cs)))
+      (smallExpValStep st locs pat dcs
+        (smallEStep (env', (st.refs, st.ffi), ev, scs))) ∧
+      ∀ ffi' : HolFfiState α,
+        dgetFfi (smallExpValStep st locs pat dcs
+          (smallEStep (env', (st.refs, st.ffi), ev, scs))) = some ffi' →
+            st.ffi = ffi' := by
+  have hrefs : dsta.refs = st.refs := hdrel.1
+  have hrelStep : StepResultRel
+      (.estep (env', st.refs, ev, cs))
+      (.estep (env', (st.refs, st.ffi), ev, scs)) :=
+    StepResultRel.estep hctxt
+  have hnotEffiSt : ¬ (isEffi
+      (holEstep (env', st.refs, ev, cs)) = true) := by
+    rwa [hrefs] at hnotEffi
+  obtain ⟨hstepRel, hffiStep⟩ :=
+    holStepResultRelSingle (env', st.refs, ev, cs)
+      (env', (st.refs, st.ffi), ev, scs) ⟨hrelStep, hnotEffiSt⟩
+  have hffiRel : ∀ ffi' : HolFfiState α,
+      getFfi (smallEStep (env', (st.refs, st.ffi), ev, scs)) = some ffi' →
+        st.ffi = ffi' := by
+    intro ffi' hget
+    have h := hffiStep ffi' hget
+    simpa [getFfi] using h
+  have hgoal := expValStep_rel dsta st hdrel locs pat dcs
+    (holEstep (env', st.refs, ev, cs))
+    (smallEStep (env', (st.refs, st.ffi), ev, scs)) hstepRel hffiRel
+  simpa only [hrefs] using hgoal
+
+private theorem dstepResultRel_decl {α : Type}
+    (env : SemEnv Value) (dst : Dstate) (st : State α)
+    (hdrel : dstateRel dst st) (d : Dec) (dcs : List DeclCtxtFrame) :
+    DstepResultRel (holDstep env dst (.decl d) dcs)
+        (smallDeclStep env (st, .decl d, dcs)) ∧
+      ∀ ffi' : HolFfiState α,
+        dgetFfi (smallDeclStep env (st, .decl d, dcs)) = some ffi' →
+          st.ffi = ffi' := by
+  rcases hdrel with ⟨hrefs, hts, hes, hev⟩
+  have hdrel0 : dstateRel dst st := ⟨hrefs, hts, hes, hev⟩
+  cases d with
+  | dlet locs p e =>
+      by_cases hc : (patBindings p).Nodup ∧
+          everyExp (oneConCheck (collapseEnv env dcs).c) e
+      · simp only [holDstep, smallDeclStep, if_pos hc]
+        refine ⟨?_, ?_⟩
+        · refine DstepResultRel.dstep hdrel0 ?_
+          exact DevalRel.expVal (by simp [ctxtRel])
+        · intro ffi' hget
+          simpa [dgetFfi] using hget
+      · simp only [holDstep, smallDeclStep, if_neg hc]
+        refine ⟨?_, ?_⟩
+        · exact DstepResultRel.dtypeError
+        · intro ffi' hget
+          have hfalse : False := by
+            simp [dgetFfi] at hget
+          exact hfalse.elim
+  | dletrec locs funs =>
+      by_cases hc : (funs.map Prod.fst).Nodup ∧
+          funs.all (fun (_, _, z) =>
+            everyExp (oneConCheck (collapseEnv env dcs).c) z)
+      · simp only [holDstep, smallDeclStep, if_pos hc]
+        refine ⟨?_, ?_⟩
+        · exact DstepResultRel.dstep hdrel0 (DevalRel.env _)
+        · intro ffi' hget
+          simpa [dgetFfi] using hget
+      · simp only [holDstep, smallDeclStep, if_neg hc]
+        refine ⟨?_, ?_⟩
+        · exact DstepResultRel.dtypeError
+        · intro ffi' hget
+          have hfalse : False := by
+            simp [dgetFfi] at hget
+          exact hfalse.elim
+  | dtype locs tds =>
+      by_cases hc : tds.all checkDupCtors = true
+      · simp only [holDstep, smallDeclStep, if_pos hc]
+        rw [hts]
+        refine ⟨?_, ?_⟩
+        · refine DstepResultRel.dstep
+            ⟨hrefs, rfl, hes, hev⟩ (DevalRel.env _)
+        · intro ffi' hget
+          simpa [dgetFfi] using hget
+      · simp only [holDstep, smallDeclStep, if_neg hc]
+        refine ⟨?_, ?_⟩
+        · exact DstepResultRel.dtypeError
+        · intro ffi' hget
+          have hfalse : False := by
+            simp [dgetFfi] at hget
+          exact hfalse.elim
+  | dtabbrev locs tvs n t =>
+      simp only [holDstep, smallDeclStep]
+      refine ⟨?_, ?_⟩
+      · exact DstepResultRel.dstep hdrel0 (DevalRel.env _)
+      · intro ffi' hget
+        simpa [dgetFfi] using hget
+  | dexn locs cn ts =>
+      simp only [holDstep, smallDeclStep]
+      rw [hes]
+      refine ⟨?_, ?_⟩
+      · refine DstepResultRel.dstep
+          ⟨hrefs, hts, rfl, hev⟩ (DevalRel.env _)
+      · intro ffi' hget
+        simpa [dgetFfi] using hget
+  | dmod mn ds =>
+      simp only [holDstep, smallDeclStep]
+      refine ⟨?_, ?_⟩
+      · exact DstepResultRel.dstep hdrel0 (DevalRel.env _)
+      · intro ffi' hget
+        simpa [dgetFfi] using hget
+  | dlocal lds gds =>
+      simp only [holDstep, smallDeclStep]
+      refine ⟨?_, ?_⟩
+      · exact DstepResultRel.dstep hdrel0 (DevalRel.env _)
+      · intro ffi' hget
+        simpa [dgetFfi] using hget
+  | denv n =>
+      simp only [holDstep, smallDeclStep]
+      rw [hev]
+      cases hdecl : declareEnv st.evalState (collapseEnv env dcs) with
+      | none =>
+          refine ⟨?_, ?_⟩
+          · exact DstepResultRel.dtypeError
+          · intro ffi' hget
+            have hfalse : False := by
+              simp [dgetFfi] at hget
+            exact hfalse.elim
+      | some p =>
+          rcases p with ⟨x, es'⟩
+          refine ⟨?_, ?_⟩
+          · refine DstepResultRel.dstep ?_ (DevalRel.env _)
+            exact ⟨hrefs, hts, hes, rfl⟩
+          · intro ffi' hget
+            simpa [dgetFfi] using hget
+
+private theorem dstepResultRel_env {α : Type}
+    (env : SemEnv Value) (dst : Dstate) (st : State α)
+    (hdrel : dstateRel dst st) (e : SemEnv Value)
+    (dcs : List DeclCtxtFrame) :
+    DstepResultRel (holDstep env dst (.env e) dcs)
+        (smallDeclStep env (st, .env e, dcs)) ∧
+      ∀ ffi' : HolFfiState α,
+        dgetFfi (smallDeclStep env (st, .env e, dcs)) = some ffi' →
+          st.ffi = ffi' := by
+  simp only [holDstep, smallDeclStep]
+  cases dcs with
+  | nil =>
+      simp only [holDcontinue, smallDeclContinue]
+      refine ⟨?_, ?_⟩
+      · exact DstepResultRel.ddone
+      · intro ffi' hget
+        have hfalse : False := by
+          simp [dgetFfi] at hget
+        exact hfalse.elim
+  | cons frame rest =>
+      cases frame with
+      | cdmod mn env' ds =>
+          cases ds with
+          | nil =>
+              simp only [holDcontinue, smallDeclContinue]
+              refine ⟨?_, ?_⟩
+              · exact DstepResultRel.dstep hdrel (DevalRel.env _)
+              · intro ffi' hget
+                simpa [dgetFfi] using hget
+          | cons d ds' =>
+              simp only [holDcontinue, smallDeclContinue, holDpush]
+              refine ⟨?_, ?_⟩
+              · exact DstepResultRel.dstep hdrel (DevalRel.decl d)
+              · intro ffi' hget
+                simpa [dgetFfi] using hget
+      | cdlocalL lenv lds gds =>
+          cases lds with
+          | nil =>
+              simp only [holDcontinue, smallDeclContinue, holDpush]
+              refine ⟨?_, ?_⟩
+              · exact DstepResultRel.dstep hdrel (DevalRel.env _)
+              · intro ffi' hget
+                simpa [dgetFfi] using hget
+          | cons ld lds' =>
+              simp only [holDcontinue, smallDeclContinue, holDpush]
+              refine ⟨?_, ?_⟩
+              · exact DstepResultRel.dstep hdrel (DevalRel.decl ld)
+              · intro ffi' hget
+                simpa [dgetFfi] using hget
+      | cdlocalG lenv genv gds =>
+          cases gds with
+          | nil =>
+              simp only [holDcontinue, smallDeclContinue, holDreturn]
+              refine ⟨?_, ?_⟩
+              · exact DstepResultRel.dstep hdrel (DevalRel.env _)
+              · intro ffi' hget
+                simpa [dgetFfi] using hget
+          | cons gd gds' =>
+              simp only [holDcontinue, smallDeclContinue, holDpush]
+              refine ⟨?_, ?_⟩
+              · exact DstepResultRel.dstep hdrel (DevalRel.decl gd)
+              · intro ffi' hget
+                simpa [dgetFfi] using hget
+
+private theorem dstepResultRel_expVal_exp {α : Type}
+    (env : SemEnv Value) (dsta : Dstate) (st : State α)
+    (hdrel : dstateRel dsta st) (env' : SemEnv Value) (e : AstHOL.Exp)
+    (cs : List Ctxt) (scs : List SmallCtxt) (locs : Locs) (pat : Pat)
+    (dcs : List DeclCtxtFrame) (hctxt : ctxtRel cs scs)
+    (hnot : ¬ (isDffi (holDstep env dsta
+      (.expVal env' (.exp e) cs locs pat) dcs) = true)) :
+    DstepResultRel (holDstep env dsta
+        (.expVal env' (.exp e) cs locs pat) dcs)
+      (smallDeclStep env (st, .expVal env' (.exp e) scs locs pat, dcs)) ∧
+      ∀ ffi' : HolFfiState α,
+        dgetFfi (smallDeclStep env
+          (st, .expVal env' (.exp e) scs locs pat, dcs)) = some ffi' →
+            st.ffi = ffi' := by
+  have hnotEffi : ¬ (isEffi
+      (holEstep (env', dsta.refs, .exp e, cs)) = true) := by
+    rwa [holIsDffiEqIsEffiSingle env dsta env' (.exp e) cs locs pat dcs] at hnot
+  simp only [holDstep, smallDeclStep]
+  obtain ⟨hrel, hffi⟩ := dstepResultRel_expVal_generic dsta st hdrel env'
+    (.exp e) cs scs locs pat dcs hctxt hnotEffi
+  refine ⟨?_, ?_⟩
+  · exact hrel
+  · intro ffi' hget
+    have hget' : dgetFfi (smallExpValStep st locs pat dcs
+        (smallEStep (env', (st.refs, st.ffi), .exp e, scs))) = some ffi' := hget
+    have hffi' := hffi ffi' hget'
+    simp [hffi']
+
+private theorem dstepResultRel_expVal_val {α : Type}
+    (env : SemEnv Value) (dsta : Dstate) (st : State α)
+    (hdrel : dstateRel dsta st) (env' : SemEnv Value) (v : Value)
+    (cs : List Ctxt) (scs : List SmallCtxt) (locs : Locs) (pat : Pat)
+    (dcs : List DeclCtxtFrame) (hctxt : ctxtRel cs scs)
+    (hnot : ¬ (isDffi (holDstep env dsta
+      (.expVal env' (.val v) cs locs pat) dcs) = true)) :
+    DstepResultRel (holDstep env dsta
+        (.expVal env' (.val v) cs locs pat) dcs)
+      (smallDeclStep env (st, .expVal env' (.val v) scs locs pat, dcs)) ∧
+      ∀ ffi' : HolFfiState α,
+        dgetFfi (smallDeclStep env
+          (st, .expVal env' (.val v) scs locs pat, dcs)) = some ffi' →
+            st.ffi = ffi' := by
+  have hrefs : dsta.refs = st.refs := hdrel.1
+  cases cs with
+  | nil =>
+      have hscs : scs = [] := by
+        unfold ctxtRel at hctxt
+        cases scs with
+        | nil => rfl
+        | cons _ _ => cases hctxt
+      rw [hscs]
+      simp only [holDstep, smallDeclStep, hrefs]
+      by_cases hb : (patBindings pat).Nodup
+      · simp only [if_pos hb]
+        cases hp : pmatch (collapseEnv env dcs).c st.refs pat v [] with
+        | typeError =>
+            refine ⟨?_, ?_⟩
+            · exact DstepResultRel.dtypeError
+            · intro ffi' hget
+              have hfalse : False := by
+                simp [dgetFfi] at hget
+              exact hfalse.elim
+        | noMatch =>
+            refine ⟨?_, ?_⟩
+            · exact DstepResultRel.draise bindExnV
+            · intro ffi' hget
+              have hfalse : False := by
+                simp [dgetFfi] at hget
+              exact hfalse.elim
+        | «match» newVals =>
+            refine ⟨?_, ?_⟩
+            · refine DstepResultRel.dstep hdrel ?_
+              exact DevalRel.env _
+            · intro ffi' hget
+              simpa [dgetFfi] using hget
+      · simp only [if_neg hb]
+        refine ⟨?_, ?_⟩
+        · exact DstepResultRel.dtypeError
+        · intro ffi' hget
+          have hfalse : False := by
+            simp [dgetFfi] at hget
+          exact hfalse.elim
+  | cons c csTail =>
+      cases scs with
+      | nil =>
+          unfold ctxtRel at hctxt
+          cases hctxt
+      | cons sframe scsTail =>
+          have hnotEffi : ¬ (isEffi
+              (holEstep (env', dsta.refs, .val v, c :: csTail)) = true) := by
+            rwa [holIsDffiEqIsEffiSingle env dsta env' (.val v)
+              (c :: csTail) locs pat dcs] at hnot
+          obtain ⟨hrel, hffi⟩ :=
+            dstepResultRel_expVal_generic dsta st hdrel env' (.val v)
+              (c :: csTail) (sframe :: scsTail) locs pat dcs hctxt hnotEffi
+          simp only [holDstep, smallDeclStep]
+          refine ⟨?_, ?_⟩
+          · exact hrel
+          · intro ffi' hget
+            have hget' : dgetFfi (smallExpValStep st locs pat dcs
+                (smallEStep (env', (st.refs, st.ffi), .val v,
+                  sframe :: scsTail))) = some ffi' := by
+              exact hget
+            have hffi' := hffi ffi' hget'
+            simp [hffi']
+
+private theorem dstepResultRel_expVal_exn {α : Type}
+    (env : SemEnv Value) (dsta : Dstate) (st : State α)
+    (hdrel : dstateRel dsta st) (env' : SemEnv Value) (v : Value)
+    (cs : List Ctxt) (scs : List SmallCtxt) (locs : Locs) (pat : Pat)
+    (dcs : List DeclCtxtFrame) (hctxt : ctxtRel cs scs)
+    (hnot : ¬ (isDffi (holDstep env dsta
+      (.expVal env' (.exn v) cs locs pat) dcs) = true)) :
+    DstepResultRel (holDstep env dsta
+        (.expVal env' (.exn v) cs locs pat) dcs)
+      (smallDeclStep env (st, .expVal env' (.exn v) scs locs pat, dcs)) ∧
+      ∀ ffi' : HolFfiState α,
+        dgetFfi (smallDeclStep env
+          (st, .expVal env' (.exn v) scs locs pat, dcs)) = some ffi' →
+            st.ffi = ffi' := by
+  cases cs with
+  | nil =>
+      have hscs : scs = [] := by
+        unfold ctxtRel at hctxt
+        cases scs with
+        | nil => rfl
+        | cons _ _ => cases hctxt
+      rw [hscs]
+      simp only [holDstep, smallDeclStep]
+      refine ⟨?_, ?_⟩
+      · exact DstepResultRel.draise v
+      · intro ffi' hget
+        have hfalse : False := by
+          simp [dgetFfi] at hget
+        exact hfalse.elim
+  | cons c csTail =>
+      cases scs with
+      | nil =>
+          unfold ctxtRel at hctxt
+          cases hctxt
+      | cons sframe scsTail =>
+          have hnotEffi : ¬ (isEffi
+              (holEstep (env', dsta.refs, .exn v, c :: csTail)) = true) := by
+            rwa [holIsDffiEqIsEffiSingle env dsta env' (.exn v)
+              (c :: csTail) locs pat dcs] at hnot
+          obtain ⟨hrel, hffi⟩ :=
+            dstepResultRel_expVal_generic dsta st hdrel env' (.exn v)
+              (c :: csTail) (sframe :: scsTail) locs pat dcs hctxt hnotEffi
+          simp only [holDstep, smallDeclStep]
+          refine ⟨?_, ?_⟩
+          · exact hrel
+          · intro ffi' hget
+            have hget' : dgetFfi (smallExpValStep st locs pat dcs
+                (smallEStep (env', (st.refs, st.ffi), .exn v,
+                  sframe :: scsTail))) = some ffi' := by
+              exact hget
+            have hffi' := hffi ffi' hget'
+            simp [hffi']
+
+/-- HOL `dstep_result_rel_single`
+    (`itree_semanticsEquivScript.sml:285-353`).
+    Longer than 2x HOL's 68-line proof because the declaration, environment and
+    expVal continuation cases are spelled out in private helpers. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "dstep_result_rel_single" 285]
+theorem holDstepResultRelSingle {α : Type} :
+    ∀ (dsta : Dstate) (deva : Deval) (dcsa : List DeclCtxtFrame)
+      (db : SmallDeclState α) (env : SemEnv Value),
+      DstepResultRel (.dstep dsta deva dcsa) (.dstep db) ∧
+        ¬ (isDffi (holDstep env dsta deva dcsa) = true) →
+      DstepResultRel (holDstep env dsta deva dcsa) (smallDeclStep env db) ∧
+        ∀ (ffi : HolFfiState α),
+          dgetFfi (smallDeclStep env db) = some ffi →
+            dgetFfi (.dstep db) = some ffi := by
+  intro dsta deva dcsa db env h
+  rcases h with ⟨hrel, hnot⟩
+  rcases db with ⟨st, dev2, dcs⟩
+  cases hrel with
+  | dstep hdrel hdevrel =>
+      cases hdevrel with
+      | decl d =>
+          obtain ⟨hstep, hffi⟩ :=
+            dstepResultRel_decl env dsta st hdrel d dcsa
+          refine ⟨hstep, ?_⟩
+          intro ffi' hget
+          simpa [dgetFfi] using congrArg some (hffi ffi' hget)
+      | env e =>
+          obtain ⟨hstep, hffi⟩ :=
+            dstepResultRel_env env dsta st hdrel e dcsa
+          refine ⟨hstep, ?_⟩
+          intro ffi' hget
+          simpa [dgetFfi] using congrArg some (hffi ffi' hget)
+      | expVal hctxt =>
+          rename_i cs scs env' ev locs pat
+          cases ev with
+          | exp e =>
+              obtain ⟨hstep, hffi⟩ :=
+                dstepResultRel_expVal_exp env dsta st hdrel env' e cs scs
+                  locs pat dcsa hctxt hnot
+              refine ⟨hstep, ?_⟩
+              intro ffi' hget
+              simpa [dgetFfi] using congrArg some (hffi ffi' hget)
+          | val v =>
+              obtain ⟨hstep, hffi⟩ :=
+                dstepResultRel_expVal_val env dsta st hdrel env' v cs scs
+                  locs pat dcsa hctxt hnot
+              refine ⟨hstep, ?_⟩
+              intro ffi' hget
+              simpa [dgetFfi] using congrArg some (hffi ffi' hget)
+          | exn v =>
+              obtain ⟨hstep, hffi⟩ :=
+                dstepResultRel_expVal_exn env dsta st hdrel env' v cs scs
+                  locs pat dcsa hctxt hnot
+              refine ⟨hstep, ?_⟩
+              intro ffi' hget
+              simpa [dgetFfi] using congrArg some (hffi ffi' hget)
+
 end Flapjack.AltSemantics
 
