@@ -170858,5 +170858,24 @@
   "hol_line": 319,
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with the typed capture difference_def_typed in scripts/hol-probes/sptree_typed_probe.out: HOL difference removes every key in the right tree while retaining left payloads, with independent left/right value types and clauses difference LN t = LN, difference (LS a) t (case right: LN/BN keep LS a, LS/BS return LN), difference (BN t1 t2) t (LN/LS keep BN, BN/BS recurse with mk_BN), and difference (BS t1 a t2) t (LN keeps BS, LS returns BN t1 t2, BN recurses with mk_BS, BS recurses with mk_BN). Lean sptDifference keeps the same independent α β carrier, result α, and clauses over the exact Spt constructors with the same case split on the right tree; HOL's isEmpty overload in the first clause is t = LN, matching the Lean .ln branch. No word, finite-map or mlstring carrier occurs."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetProps/MachineSemTotal.lean",
+  "lean_name": "machineSemTotal",
+  "hol_path": "cakeml/compiler/backend/semantics/targetPropsScript.sml",
+  "hol_name": "machine_sem_total",
+  "hol_line": 1138,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture machine_sem_total_typed in scripts/hol-probes/backend_itree_proof_typed_probe.out: HOL states ∃ b : behaviour, machine_sem mc st ms b for mc : (α, β, γ) machine_config, st : δ ffi_state and ms : β. Lean machineSemTotal keeps binder order mc, st, ms with implicit width, state, projection and σ, renders machine_sem as machineSemHOL over HolBehaviour and evaluateTargetHOL, and proves the three HOL cases: a halting run gives Terminate with that run's io_events, an error run gives Fail, and otherwise every clock is TimeOut (by refining the tuple with each MachineResult constructor) while the build_lprefix_lub divergence trace is the least upper bound of the chain from evaluateTargetAddClockIoEventsMono using buildLprefixLub_thm and prefixChain_lprefixChain. The proof is longer than 2x HOL's proof because tuple cases and the prefix-chain predicate conversion are explicit (disclosed beside the declaration). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through MachineConfig/HolAsmTarget and BitVec width; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Misc/Sptree.lean",
+  "lean_name": "sptOel",
+  "hol_path": "HOL/src/list/src/listScript.sml",
+  "hol_name": "oEL_def",
+  "hol_line": 5482,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture oEL_def_typed in scripts/hol-probes/sptree_typed_probe.out: HOL oEL n [] = NONE and oEL n (x :: xs) = if n = 0 then SOME x else oEL (n - 1) xs. Lean sptOel keeps binder order n, list and the same three clauses: empty list returns none, index 0 of a cons returns some value, and successor index on a cons recurses at n. Polymorphic element type α is independent; no word, finite-map or mlstring carrier occurs."
 }
 ]

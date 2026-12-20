@@ -250,4 +250,8 @@ val _ = emit "PERM_toAList_toSortedAList_typed" "PERM_toAList_toSortedAList";
 val _ = emit "set_MAP_FST_toAList_domain_typed" "set_MAP_FST_toAList_domain";
 val _ = emit "toSortedAList_fromList_typed" "toSortedAList_fromList";
 
+val _ = case DB.lookup {Thy = "list", Name = "oEL_def"} of
+    SOME (th, _) => show "oEL_def_typed" th
+  | NONE => print "oEL_def_typed=<not found in list>\n";
+
 val _ = OS.Process.exit OS.Process.success;

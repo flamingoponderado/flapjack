@@ -2622,6 +2622,7 @@ import Flapjack.Compiler.Backend.LabToTarget.PositionAppend
 import Flapjack.Compiler.Backend.LabToTarget.PositionValues
 import Flapjack.Compiler.Backend.LabToTarget.NavigationBounds
 import Flapjack.Compiler.Backend.Semantics.TargetProps.EvaluateAddClockIoEventsMono
+import Flapjack.Compiler.Backend.Semantics.TargetProps.MachineSemTotal
 import Flapjack.Compiler.Backend.LabToTarget.EvaluateIgnoreClocks
 import Flapjack.Misc.BalancedMap.Domain
 import Flapjack.Misc.BalancedMap.KeyOrderedSemantics

@@ -1178,8 +1178,8 @@ def sptListDelete {α : Type} : List Nat → Spt α → Spt α
   | key :: keys, tree => sptListDelete keys (sptDelete key tree)
 
 /-- HOL `oEL` (`HOL/src/list/src/listScript.sml:5482-5484`): the `n`-th list
-element as an option.  Untagged Flapjack infrastructure (source outside
-`cakeml/`). -/
+element as an option. -/
+@[hol "HOL/src/list/src/listScript.sml" "oEL_def" 5482]
 def sptOel {α : Type} : Nat → List α → Option α
   | _, [] => none
   | 0, value :: _ => some value
