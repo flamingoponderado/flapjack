@@ -170877,5 +170877,45 @@
   "hol_line": 5482,
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with the typed capture oEL_def_typed in scripts/hol-probes/sptree_typed_probe.out: HOL oEL n [] = NONE and oEL n (x :: xs) = if n = 0 then SOME x else oEL (n - 1) xs. Lean sptOel keeps binder order n, list and the same three clauses: empty list returns none, index 0 of a cons returns some value, and successor index on a cons recurses at n. Polymorphic element type α is independent; no word, finite-map or mlstring carrier occurs."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holAlign_eq_shift",
+  "hol_path": "HOL/src/n-bit/alignmentScript.sml",
+  "hol_name": "align_shift",
+  "hol_line": 66,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture align_shift_typed (hol_alignment_words_typed_probe.out): HOL align p w = w >>> p << p for p : num and w : α word. Lean holAlign_eq_shift keeps binder order p, w, renders the type-indexed word as BitVec width with [NeZero width] and the shift as (w >>> p) <<< p, and has no premise. The proof compares the bit at each index i using the word_slice_def rendering holWordSlice, showing bits below p clear and higher bits preserved."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holAlign_eq_div",
+  "hol_path": "HOL/src/n-bit/alignmentScript.sml",
+  "hol_name": "align_w2n",
+  "hol_line": 74,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture align_w2n_typed (hol_alignment_words_typed_probe.out): HOL align p w = n2w (w2n w DIV 2 ** p * 2 ** p) for p : num and w : α word. Lean holAlign_eq_div keeps binder order p, w and the same exact equation, rendering n2w as BitVec.ofNat width and w2n as w.toNat under the standard positive-width word translation [NeZero width]. No premise. The proof rewrites align_shift and takes toNat of both sides using the Nat shift division identities."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holAligned_iff",
+  "hol_path": "HOL/src/n-bit/alignmentScript.sml",
+  "hol_name": "aligned_w2n",
+  "hol_line": 289,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture aligned_w2n_typed (hol_alignment_words_typed_probe.out): HOL aligned k w ⇔ w2n w MOD 2 ** k = 0 for k : num and w : α word. Lean holAligned_iff keeps binder order p, w, renders the Bool predicate as holAligned p w = true and the same modular equality on w.toNat, with the standard positive-width word translation [NeZero width]. No premise. The proof unfolds aligned_def and uses holAlign_eq_div with BitVec.toNat_ofNat, Nat.mod_eq_of_lt and Nat.div_mul_cancel."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holAligned_align",
+  "hol_path": "HOL/src/n-bit/alignmentScript.sml",
+  "hol_name": "aligned_align",
+  "hol_line": 47,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture aligned_align_typed (hol_alignment_words_typed_probe.out): HOL aligned p (align p w) for p : num and w : α word. Lean holAligned_align keeps binder order p, w, renders the Bool predicate as holAligned p (holAlign p w) = true under the standard positive-width word translation [NeZero width], and has no premise. The proof derives the modular condition from holAligned_iff and holAlign_eq_div: when p ≤ width the value is divisible by 2^p modulo 2^width, and when width < p the aligned value is zero."
 }
 ]

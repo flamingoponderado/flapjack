@@ -20,3 +20,7 @@ val _ = show_thm "word_replicate_def_typed=" wordsTheory.word_replicate_def;
 val _ = show_thm "align_ls_typed=" alignmentTheory.align_ls;
 val _ = show_thm "aligned_between_typed=" alignmentTheory.aligned_between;
 val _ = show_thm "WORD_LOWER_EQ_TRANS_typed=" wordsTheory.WORD_LOWER_EQ_TRANS;
+val _ = show_thm "align_shift_typed=" alignmentTheory.align_shift;
+val _ = show_thm "align_w2n_typed=" alignmentTheory.align_w2n;
+val _ = show_thm "aligned_w2n_typed=" alignmentTheory.aligned_w2n;
+val _ = show_thm "aligned_align_typed=" alignmentTheory.aligned_align;

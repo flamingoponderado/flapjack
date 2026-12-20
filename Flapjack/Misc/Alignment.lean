@@ -69,7 +69,9 @@ theorem holWordLowerEqTrans {width : Nat} [NeZero width] (a b c : BitVec width)
   rw [BitVec.le_def] at hab hbc ⊢
   omega
 
-/-- `align p` clears the low `p` bits (Flapjack infrastructure). -/
+/-- Original `align_shift` (`alignmentScript.sml:66`): `align p` clears the low
+    `p` bits. -/
+@[hol "HOL/src/n-bit/alignmentScript.sml" "align_shift" (words_as_type_indexed_bitvec)]
 theorem holAlign_eq_shift {width : Nat} [NeZero width] (p : Nat) (w : BitVec width) :
     holAlign p w = (w >>> p) <<< p := by
   apply BitVec.eq_of_getLsbD_eq
@@ -81,7 +83,9 @@ theorem holAlign_eq_shift {width : Nat} [NeZero width] (p : Nat) (w : BitVec wid
     simp [hp, this, show i ≤ width - 1 by omega, show ¬ i < p by omega]
   · simp [hp, show i < p by omega]
 
-/-- `align p w` as a division (Flapjack infrastructure). -/
+/-- Original `align_w2n` (`alignmentScript.sml:74`): `align p w` as a division
+    on the natural-number carrier. -/
+@[hol "HOL/src/n-bit/alignmentScript.sml" "align_w2n" (words_as_type_indexed_bitvec)]
 theorem holAlign_eq_div {width : Nat} [NeZero width] (p : Nat) (w : BitVec width) :
     holAlign p w = BitVec.ofNat width ((w.toNat / 2 ^ p) * 2 ^ p) := by
   rw [holAlign_eq_shift]
@@ -89,8 +93,9 @@ theorem holAlign_eq_div {width : Nat} [NeZero width] (p : Nat) (w : BitVec width
   rw [BitVec.toNat_shiftLeft, BitVec.toNat_ushiftRight, BitVec.toNat_ofNat,
     Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow]
 
-/-- `aligned p w` holds exactly when `2 ^ p` divides `w2n w`, for every `p`
-(Flapjack infrastructure, HOL's `aligned_w2n`/`aligned_ge_dim` combined). -/
+/-- Original `aligned_w2n` (`alignmentScript.sml:289`): `aligned p w` holds
+    exactly when `2 ^ p` divides `w2n w`, for every `p`. -/
+@[hol "HOL/src/n-bit/alignmentScript.sml" "aligned_w2n" (words_as_type_indexed_bitvec)]
 theorem holAligned_iff {width : Nat} [NeZero width] (p : Nat) (w : BitVec width) :
     holAligned p w = true ↔ w.toNat % 2 ^ p = 0 := by
   simp only [holAligned, decide_eq_true_eq, holAlign_eq_div]
@@ -109,7 +114,8 @@ theorem holAligned_iff {width : Nat} [NeZero width] (p : Nat) (w : BitVec width)
     aligning produces an aligned word, including for the unconstrained `LOG2 0`
     value at widths below 8.  `holAlign_eq_div` writes `align p w` as the low `p`
     bits cleared, so its value is divisible by `2 ^ p` unless `p` exceeds the
-    width, in which case the alignment is zero.  Untagged infrastructure. -/
+    width, in which case the alignment is zero. -/
+@[hol "HOL/src/n-bit/alignmentScript.sml" "aligned_align" (words_as_type_indexed_bitvec)]
 theorem holAligned_align {width : Nat} [NeZero width] (p : Nat) (w : BitVec width) :
     holAligned p (holAlign p w) = true := by
   rw [holAligned_iff, holAlign_eq_div, BitVec.toNat_ofNat]

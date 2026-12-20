@@ -10,3 +10,7 @@ word_replicate_def_typed=∀(n :num) (w :α word). (word_replicate n w :β word)
 align_ls_typed=align (p :num) (n :α word) ≤₊ n
 aligned_between_typed=¬aligned (p :num) (n :α word) ∧ aligned p (m :α word) ∧ align p n <₊ m ⇒ n <₊ m
 WORD_LOWER_EQ_TRANS_typed=∀(a :α word) (b :α word) (c :α word). a ≤₊ b ∧ b ≤₊ c ⇒ a ≤₊ c
+align_shift_typed=∀(p :num) (w :α word). align p w = w ⋙ p ≪ p
+align_w2n_typed=∀(p :num) (w :α word). align p w = (n2w (w2n w DIV (2 :num) ** p * (2 :num) ** p) :α word)
+aligned_w2n_typed=aligned (k :num) (w :α word) ⇔ w2n w MOD (2 :num) ** k = (0 :num)
+aligned_align_typed=∀(p :num) (w :α word). aligned p (align p w)
