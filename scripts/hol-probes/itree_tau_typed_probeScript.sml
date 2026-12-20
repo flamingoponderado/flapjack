@@ -114,6 +114,7 @@ val _ = emit "FUNPOW_Tau_bind_typed" itreeTauTheory.FUNPOW_Tau_bind;
 val _ = emit "spin_bind_typed" itreeTauTheory.spin_bind;
 val _ = emit "spin_FUNPOW_Tau_typed" itreeTauTheory.spin_FUNPOW_Tau;
 val _ = emit "untau_def_typed" itreeTauTheory.untau_def;
+val _ = emit "untau_spin_typed" itreeTauTheory.untau_spin;
 val _ = emit "untau_IMP_wbisim_typed" itreeTauTheory.untau_IMP_wbisim;
 val _ = emit "wbisim_IMP_untau_typed" itreeTauTheory.wbisim_IMP_untau;
 val _ = emit "itree_coind_upto_taus_typed" itreeTauTheory.itree_coind_upto_taus;

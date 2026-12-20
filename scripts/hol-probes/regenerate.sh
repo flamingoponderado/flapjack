@@ -2476,10 +2476,11 @@ run_probe pan_itree_equiv_typed_probeScript.sml pan_itree_equiv_typed_probe.out 
 run_probe itree_div_typed_probeScript.sml itree_div_typed_probe.out \
   path_ok_def_typed itree_rep_ok_def_typed Ret_rep_def_typed \
   Div_rep_def_typed Vis_rep_def_typed Ret_def_typed Div_def_typed \
-  Vis_def_typed itree_unfold_err_path_def_typed itree_unfold_err_def_typed \
+  Vis_def_typed itree_unfold_path_def_typed itree_unfold_def_typed \
+  itree_unfold_err_path_def_typed itree_unfold_err_def_typed \
   itree_CASE_def_typed Ret_11_typed Vis_11_typed itree_11_typed \
   itree_distinct_typed itree_cases_typed itree_CASE_typed \
-  itree_CASE_eq_typed itree_unfold_err_typed \
+  itree_CASE_eq_typed itree_unfold_typed itree_unfold_err_typed \
   "$hol_dir/src/coalgebras/itreeScript.sml" "$cake_dir/pancake/semantics"
 run_probe itree_semantics_typed_probeScript.sml itree_semantics_typed_probe.out \
   exp_val_exn_typed decl_ctxt_frame_typed decl_ctxt_typed \
@@ -2581,7 +2582,8 @@ run_probe itree_tau_typed_probeScript.sml itree_tau_typed_probe.out \
   itree_wbisim_trans_typed itree_wbisim_tau_eq_typed \
   itree_wbisim_strip_tau_typed itree_bind_resp_wbisim_typed \
   itree_iter_resp_wbisim_typed spin_typed strip_tau_spin_typed \
-  untau_def_typed untau_IMP_wbisim_typed wbisim_IMP_untau_typed \
+  untau_def_typed untau_spin_typed untau_IMP_wbisim_typed \
+  wbisim_IMP_untau_typed \
   itree_coind_upto_taus_typed cyclic_weak_bisim_upfrom_abs_typed \
   itree_CASE_elim_typed itree_CASE_cong_typed datatype_itree_typed \
   itree_loop_def_typed wbisim_functional_mono_typed \

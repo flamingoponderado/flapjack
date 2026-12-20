@@ -170065,5 +170065,67 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Source comparison with the typed capture trace_prefix_small_eval_decs_ffi_error_typed: HOL states trace_prefix n (itree_ffi st) (itree_of st env ds) = (io,SOME (FinalFFI (s,conf,ws) outcome)) ⇒ ∃ st'. small_eval_decs env st ds (st',Rerr (Rabort (Rffi_error (Final_event s conf ws outcome)))) ∧ st'.ffi.io_events = st.ffi.io_events ++ io. Lean holTracePrefixSmallEvalDecsFfiError keeps the free-variable binder order n, st, env, ds, io, s, conf, ws, outcome with state type α, renders the final event as HolFinalEvent.mk s conf ws outcome, the abort as .err (.abort (.ffiError ...)), itree_ffi as itreeFfi, itree_of as holItreeOf and the result as some (ItreeResult.finalFFI (s, conf, ws) outcome). The proof applies holTracePrefixDecFinalFFI, transports the FFI state and io suffix from dgetFfi, and uses the reverse Dlocal decomposition holSmallEvalDecsEqDlocal. Longer than 2x HOL's 20-line proof because the reverse decomposition helpers are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holInterp/holStepUntilHalt/holStepN/holDstep/holEstep/holApplication/doAppStore and stepNCml/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivUnfoldPath_def",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_unfold_path_def",
+  "hol_line": 343,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture itree_unfold_path_def_typed: HOL states the two path equations for itree_unfold_path f seed [] and (n::rest) with Ret'/Div'/Vis' clauses and Return ARB on bad paths. Lean holDivUnfoldPath_def keeps binder order f, seed, rest, n, the same two conjuncts, maps Return/Stuck/Event to HolDivItreeEl ret/stuck/event, and renders Return ARB by holArb ρ. total_function_inhabitants records the [Nonempty ρ] instance used only for the holArb rendering. The carrier HolDivItree is the reviewed path-function rendering; no other statement difference."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivUnfold_eq",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_unfold",
+  "hol_line": 374,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture itree_unfold_typed: itree_unfold f seed = case f seed of Ret' r => Ret r | Div' => Div | Vis' e g => Vis e (itree_unfold f ∘ g). Lean holDivUnfold_eq keeps binder order f, seed, the same three clauses and recursive call, rendering HOL's composition as fun a => holDivUnfold f (g a), and maps Ret/Div/Vis to holDivTreeRet/holDivDiv/holDivVis. The proof compares reps at every path by holDivItree_ext_rep and funext, copying HOL's cases on f seed and path. total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carrier's holArb rendering. No other statement difference."
+},
+{
+  "lean_path": "Flapjack/Misc/Itree.lean",
+  "lean_name": "holUntau",
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "untau_def",
+  "hol_line": 1306,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture untau_def_typed: untau = itree_unfold (fun t => case some t'. strip_tau t t' of NONE => Div' | SOME (Ret v) => Ret' v | SOME (Tau t') => Div' | SOME (Vis e k) => Vis' e k). Lean holUntau applies holDivUnfold holUntauStep to the tree, with holOptionSome rendering HOL's some choice (unique strip_tau witnesses by strip_tau_inj), itreeCase rendering the Ret/Tau/Vis cases, and holDivUnfold the Div-carrying itree_unfold. Binder order and all clauses match; total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carrier's holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/Itree.lean",
+  "lean_name": "holUntau_spin",
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "untau_spin",
+  "hol_line": 1323,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture untau_spin_typed: untau spin = Div. Lean holUntau_spin keeps the single spin image equation and maps Div to holDivDiv. The proof shows holOptionSome finds no strip_tau witness for spin (holSpin_strip_tau) and unfolds holUntau with holDivUnfold_eq. total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carrier's holArb rendering. No other statement difference."
+},
+{
+  "lean_path": "Flapjack/Misc/Itree.lean",
+  "lean_name": "holUntau_IMP_wbisim",
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "untau_IMP_wbisim",
+  "hol_line": 1332,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "inherited_from": "holUntau",
+  "reviewer": "Source comparison with the typed capture untau_IMP_wbisim_typed: ∀ t t', untau t = untau t' ⇒ itree_wbisim t t'. Lean holUntau_IMP_wbisim keeps binder order t, t' and the implication, with the same carrier and untau image equality. The proof applies holWbisim_strong_coind with R := fun x y => holUntau x = holUntau y and splits the step images into matching Ret/Div/Vis cases, using strip_tau inversion and spin equality as in HOL. total_function_inhabitants records the [Nonempty ρ] instance rendering HOL's total ARB (holArb) through the tagged holUntau producer, with inherited_from holUntau."
+},
+{
+  "lean_path": "Flapjack/Misc/Itree.lean",
+  "lean_name": "holWbisim_IMP_untau",
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "wbisim_IMP_untau",
+  "hol_line": 1348,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "inherited_from": "holUntau",
+  "reviewer": "Source comparison with the typed capture wbisim_IMP_untau_typed: ∀ t t', itree_wbisim t t' ⇒ untau t = untau t'. Lean holWbisim_IMP_untau keeps binder order t, t' and the implication. The proof uses the bisimulation principle holDivBisimulation (HOL itree_bisimulation with its vacuous unused existential binder omitted) with the relation ∃ t2 t3, itree_wbisim t2 t3 ∧ a = untau t2 ∧ b = untau t3, discharging the Ret/Div/Vis clauses by itree_wbisim_strip_tau_Ret/Vis, strip_tau_spin and strip_tau_inj as in HOL. total_function_inhabitants records the [Nonempty ρ] instance rendering HOL's total ARB (holArb) through the tagged holUntau producer, with inherited_from holUntau."
 }
 ]

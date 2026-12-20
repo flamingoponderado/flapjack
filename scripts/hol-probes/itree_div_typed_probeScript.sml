@@ -29,6 +29,8 @@ val divc = Term.prim_mk_const {Thy = "itree", Name = "Div"};
 val visc = Term.prim_mk_const {Thy = "itree", Name = "Vis"};
 val pathokc = Term.prim_mk_const {Thy = "itree", Name = "path_ok"};
 val repokc = Term.prim_mk_const {Thy = "itree", Name = "itree_rep_ok"};
+val unfpathc = Term.prim_mk_const {Thy = "itree", Name = "itree_unfold_path"};
+val unfc = Term.prim_mk_const {Thy = "itree", Name = "itree_unfold"};
 val unflowerrcpathc = Term.prim_mk_const {Thy = "itree", Name = "itree_unfold_err_path"};
 val unflowerrc = Term.prim_mk_const {Thy = "itree", Name = "itree_unfold_err"};
 val itreecasec = Term.prim_mk_const {Thy = "itree", Name = "itree_CASE"};
@@ -36,7 +38,9 @@ val _ = List.app Parse.overload_on
   [("itree_rep", repc), ("itree_abs", absc), ("Ret_rep", retrepc),
    ("Div_rep", divrepc), ("Vis_rep", visrepc), ("Ret", retc),
    ("Div", divc), ("Vis", visc), ("path_ok", pathokc),
-   ("itree_rep_ok", repokc), ("itree_unfold_err_path", unflowerrcpathc),
+   ("itree_rep_ok", repokc), ("itree_unfold_path", unfpathc),
+   ("itree_unfold", unfc),
+   ("itree_unfold_err_path", unflowerrcpathc),
    ("itree_unfold_err", unflowerrc), ("itree_CASE", itreecasec)];
 
 val _ = replay "path_ok_def_typed"
@@ -68,6 +72,21 @@ val _ = replay "Div_def_typed" "Div = itree_abs Div_rep";
 val _ = replay "Vis_def_typed"
   "!(e :'e) (g :'a -> ('a,'e,'r) itree). \
    \ Vis e g = itree_abs (Vis_rep e (itree_rep o g))";
+
+val _ = replay "itree_unfold_path_def_typed"
+  "!(f :'seed -> ('a,'e,'r,'seed) itree_next) (seed :'seed) \
+   \ (rest :'a list) (n :'a). \
+   \ (itree_unfold_path f seed ([] :'a list) = \
+   \   case f seed of Ret' r => (Return r : ('e,'r) itree_el) | Div' => Stuck \
+   \     | Vis' e g => Event e) /\\ \
+   \ (itree_unfold_path f seed (n::rest) = \
+   \   case f seed of \
+   \     Ret' r => Return (ARB :'r) | Div' => Return (ARB :'r) \
+   \   | Vis' e g => itree_unfold_path f (g n) rest)";
+
+val _ = replay "itree_unfold_def_typed"
+  "!(f :'seed -> ('a,'e,'r,'seed) itree_next) (seed :'seed). \
+   \ itree_unfold f seed = itree_abs (itree_unfold_path f seed)";
 
 val _ = replay "itree_unfold_err_path_def_typed"
   "!(f :'seed -> ('a,'e,'r,'seed) itree_next) \
@@ -111,4 +130,5 @@ val _ = emit "itree_distinct_typed" itreeTheory.itree_distinct;
 val _ = emit "itree_cases_typed" itreeTheory.itree_cases;
 val _ = emit "itree_CASE_typed" itreeTheory.itree_CASE;
 val _ = emit "itree_CASE_eq_typed" itreeTheory.itree_CASE_eq;
+val _ = emit "itree_unfold_typed" itreeTheory.itree_unfold;
 val _ = emit "itree_unfold_err_typed" itreeTheory.itree_unfold_err;
