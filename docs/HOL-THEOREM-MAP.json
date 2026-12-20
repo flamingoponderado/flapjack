@@ -151874,11 +151874,11 @@
   "hol_path": "cakeml/compiler/backend/semantics/bviSemScript.sml",
   "hol_name": "bvl_to_bvi_def",
   "hol_line": 50,
-  "lean_path": "Flapjack/Compiler/Backend/Semantics/BviProps/StateConversion.lean",
-  "lean_name": "bvlToBvi",
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/BviSem/State.lean",
+  "lean_name": "fromBvl",
   "statement_status": "reviewed_fmap_as_finite_support_cross_carrier",
   "fmap_as_finite_support_cross_carrier": ["BvlSem.State", "BviState", "refs"],
-  "reviewer": "source comparison with the typed capture bvl_to_bvi_def_typed (bvi_state_conversion_typed_probe.out): ∀(s :(γ, 'ffi) bvlSem$state) (t :(γ, 'ffi) state). bvl_to_bvi s t = t with <|refs := s.refs; clock := s.clock; ffi := s.ffi|>. Both HOL carriers are named state; Lean renders them BvlSem.State and BviState, and the qualifier names the ambiguous source carrier with the Lean identifier escape «BvlSem.State» so it resolves to exactly one structure. The cross_carrier qualifier records the single translated |-> field refs, copied from the BVL state into the BVI state; both carriers declare refs at the canonical HolFiniteMapExact translation. The other two copied fields (clock, ffi) are not finite maps and are not listed. The same-module witness holFmapAsFiniteSupportCrossCarrierWitness_bvlToBvi states that the built BVI state carries the BVL state's refs. Definition only, no proof; the five component laws are separate declarations."
+  "reviewer": "source comparison with the typed capture bvl_to_bvi_def_typed (bvi_state_conversion_typed_probe.out): ∀(s :(γ, 'ffi) bvlSem$state) (t :(γ, 'ffi) state). bvl_to_bvi s t = t with <|refs := s.refs; clock := s.clock; ffi := s.ffi|>. The executable BVI semantics calls Lean fromBvl directly, so the tagged definition is the production path rather than a proof-side duplicate. Both HOL carriers are named state; Lean renders them BvlSem.State and BviState, and the qualifier names the ambiguous source carrier with the Lean identifier escape «BvlSem.State» so it resolves to exactly one structure. The cross_carrier qualifier records the single translated |-> field refs, copied from the BVL state into the BVI state; both carriers declare refs at the canonical HolFiniteMapExact translation. The other two copied fields (clock, ffi) are not finite maps and are not listed. The same-module witness holFmapAsFiniteSupportCrossCarrierWitness_fromBvl states that the built BVI state carries the BVL state's refs. Definition only, no proof; the five component laws are separate declarations in StateConversion.lean and also use fromBvl."
 },
 {
   "hol_path": "cakeml/compiler/backend/semantics/bviPropsScript.sml",
@@ -157682,7 +157682,7 @@
   "lean_path": "Flapjack/Compiler/Backend/Semantics/BviProps/StateConversion.lean",
   "lean_name": "bviToBvl_toBvi_with_ffi",
   "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture bvi_to_bvl_to_bvi_with_ffi_typed (scripts/hol-probes/bvi_state_conversion_typed_probe.out): bvl_to_bvi (bvi_to_bvl (x :(α, β) state) with ffi := (f :β ffi_state)) x = x with ffi := f. Lean bviToBvl_toBvi_with_ffi keeps the binder order x, f, renders the conversions by the tagged toBvl and bvlToBvi and HOL's record update by Lean's structure update. No other statement difference."
+  "reviewer": "Source comparison with the typed capture bvi_to_bvl_to_bvi_with_ffi_typed (scripts/hol-probes/bvi_state_conversion_typed_probe.out): bvl_to_bvi (bvi_to_bvl (x :(α, β) state) with ffi := (f :β ffi_state)) x = x with ffi := f. Lean bviToBvl_toBvi_with_ffi keeps the binder order x, f, renders the conversions by the tagged toBvl and fromBvl and HOL's record update by Lean's structure update. No other statement difference."
 },
 {
   "hol_path": "cakeml/compiler/backend/semantics/bviPropsScript.sml",
@@ -157690,7 +157690,7 @@
   "lean_path": "Flapjack/Compiler/Backend/Semantics/BviProps/StateConversion.lean",
   "lean_name": "bvlToBvi_id",
   "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture bvl_to_bvi_id_typed (scripts/hol-probes/bvi_state_conversion_typed_probe.out): bvl_to_bvi (bvi_to_bvl (s :(α, β) state)) s = s. Lean bvlToBvi_id keeps the single binder s, renders the conversions by the tagged toBvl and bvlToBvi, and holds by construction because bvlToBvi copies refs, clock and ffi from s back into s. No other statement difference."
+  "reviewer": "Source comparison with the typed capture bvl_to_bvi_id_typed (scripts/hol-probes/bvi_state_conversion_typed_probe.out): bvl_to_bvi (bvi_to_bvl (s :(α, β) state)) s = s. Lean bvlToBvi_id keeps the single binder s, renders the conversions by the tagged toBvl and fromBvl, and holds by construction because fromBvl copies refs, clock and ffi from s back into s. No other statement difference."
 },
 {
   "hol_path": "cakeml/compiler/backend/semantics/bviPropsScript.sml",

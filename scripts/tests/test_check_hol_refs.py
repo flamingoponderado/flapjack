@@ -5478,6 +5478,10 @@ class CrossCarrierSiteTest(unittest.TestCase):
             sites[("cakeml/compiler/backend/semantics/bviSemScript.sml", "bvi_to_bvl_def")],
             ("Flapjack/Compiler/Backend/Semantics/BviSem/Apply.lean", "toBvl"),
         )
+        self.assertEqual(
+            sites[("cakeml/compiler/backend/semantics/bviSemScript.sml", "bvl_to_bvi_def")],
+            ("Flapjack/Compiler/Backend/Semantics/BviSem/State.lean", "fromBvl"),
+        )
         self.assertEqual(len(sites), 4)
 
 

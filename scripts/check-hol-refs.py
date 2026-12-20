@@ -1997,8 +1997,7 @@ CROSS_CARRIER_SITES = {
     ("cakeml/pancake/semantics/pan_itreeSemScript.sml", "bst_def"):
         ("Flapjack/Pancake/Semantics/PanItree/Handlers.lean", "bstHOL"),
     ("cakeml/compiler/backend/semantics/bviSemScript.sml", "bvl_to_bvi_def"):
-        ("Flapjack/Compiler/Backend/Semantics/BviProps/StateConversion.lean",
-         "bvlToBvi"),
+        ("Flapjack/Compiler/Backend/Semantics/BviSem/State.lean", "fromBvl"),
     ("cakeml/compiler/backend/semantics/bviSemScript.sml", "bvi_to_bvl_def"):
         ("Flapjack/Compiler/Backend/Semantics/BviSem/Apply.lean", "toBvl"),
 }
