@@ -4559,5 +4559,305 @@ theorem holDstepResultRelN' {α : Type} :
       · exfalso
         simp [dgetFfi, hSuccC, hB] at hpresSucc
 
+private theorem holStepUntilHalt_ret_iff (env : SemEnv Value)
+    (e : DstepResult) :
+    holStepUntilHalt env e = .ret ↔
+      ∃ n, holStepN env n e = .ddone ∨
+        ∃ v, holStepN env n e = .draise v := by
+  unfold holStepUntilHalt
+  cases hopt : holOptionSome
+      (fun n => holIsHalt (holStepN env n e) = true) with
+  | none =>
+      have hn := holOptionSome_none hopt
+      dsimp only
+      constructor
+      · intro h
+        cases h
+      · rintro ⟨n, hddone | ⟨v, hdra⟩⟩
+        · exact (hn n (by simp [hddone, holIsHalt])).elim
+        · exact (hn n (by simp [hdra, holIsHalt])).elim
+  | some k =>
+      have hk := holOptionSome_some hopt
+      dsimp only
+      cases hr : holStepN env k e with
+      | dstep dst dev dcs =>
+          simp only [hr] at hk
+          simp [holIsHalt] at hk
+      | dtypeError =>
+          constructor
+          · intro h
+            cases h
+          · rintro ⟨n, hddone | ⟨v, hdra⟩⟩
+            · have hP : holIsHalt (holStepN env n e) = true := by
+                rw [hddone]
+                rfl
+              have heq := holIsHaltStepNEq k n env e ⟨hk, hP⟩
+              simp only [hr] at heq
+              rw [hddone] at heq
+              cases heq
+            · have hP : holIsHalt (holStepN env n e) = true := by
+                rw [hdra]
+                rfl
+              have heq := holIsHaltStepNEq k n env e ⟨hk, hP⟩
+              simp only [hr] at heq
+              rw [hdra] at heq
+              cases heq
+      | ddone =>
+          constructor
+          · intro _h
+            exact ⟨k, Or.inl hr⟩
+          · intro _h
+            trivial
+      | draise v =>
+          constructor
+          · intro _h
+            exact ⟨k, Or.inr ⟨v, hr⟩⟩
+          · intro _h
+            trivial
+      | dffi st ev l p c =>
+          constructor
+          · intro h
+            cases h
+          · rintro ⟨n, hddone | ⟨v, hdra⟩⟩
+            · have hP : holIsHalt (holStepN env n e) = true := by
+                rw [hddone]
+                rfl
+              have heq := holIsHaltStepNEq k n env e ⟨hk, hP⟩
+              simp only [hr] at heq
+              rw [hddone] at heq
+              cases heq
+            · have hP : holIsHalt (holStepN env n e) = true := by
+                rw [hdra]
+                rfl
+              have heq := holIsHaltStepNEq k n env e ⟨hk, hP⟩
+              simp only [hr] at heq
+              rw [hdra] at heq
+              cases heq
+
+private theorem holStepUntilHalt_err_iff (env : SemEnv Value)
+    (e : DstepResult) :
+    holStepUntilHalt env e = .err ↔ ∃ n, holStepN env n e = .dtypeError := by
+  unfold holStepUntilHalt
+  cases hopt : holOptionSome
+      (fun n => holIsHalt (holStepN env n e) = true) with
+  | none =>
+      have hn := holOptionSome_none hopt
+      dsimp only
+      constructor
+      · intro h
+        cases h
+      · rintro ⟨n, hdtype⟩
+        exact (hn n (by simp [hdtype, holIsHalt])).elim
+  | some k =>
+      have hk := holOptionSome_some hopt
+      dsimp only
+      cases hr : holStepN env k e with
+      | dtypeError =>
+          constructor
+          · intro _h
+            exact ⟨k, hr⟩
+          · intro _h
+            trivial
+      | dstep dst dev dcs =>
+          have hfalse : False := by
+            rw [hr] at hk
+            simp [holIsHalt] at hk
+          exact hfalse.elim
+      | ddone =>
+          constructor
+          · intro h
+            cases h
+          · rintro ⟨n, hdtype⟩
+            have hP : holIsHalt (holStepN env n e) = true := by
+              rw [hdtype]
+              rfl
+            have heq := holIsHaltStepNEq k n env e ⟨hk, hP⟩
+            simp only [hr] at heq
+            rw [hdtype] at heq
+            cases heq
+      | draise v =>
+          constructor
+          · intro h
+            cases h
+          · rintro ⟨n, hdtype⟩
+            have hP : holIsHalt (holStepN env n e) = true := by
+              rw [hdtype]
+              rfl
+            have heq := holIsHaltStepNEq k n env e ⟨hk, hP⟩
+            simp only [hr] at heq
+            rw [hdtype] at heq
+            cases heq
+      | dffi st ev l p c =>
+          constructor
+          · intro h
+            cases h
+          · rintro ⟨n, hdtype⟩
+            have hP : holIsHalt (holStepN env n e) = true := by
+              rw [hdtype]
+              rfl
+            have heq := holIsHaltStepNEq k n env e ⟨hk, hP⟩
+            simp only [hr] at heq
+            rw [hdtype] at heq
+            cases heq
+
+private theorem holStepUntilHalt_div_iff (env : SemEnv Value)
+    (e : DstepResult) :
+    holStepUntilHalt env e = .div ↔
+      ∀ n, holIsHalt (holStepN env n e) = false := by
+  unfold holStepUntilHalt
+  cases hopt : holOptionSome
+      (fun n => holIsHalt (holStepN env n e) = true) with
+  | none =>
+      have hn := holOptionSome_none hopt
+      dsimp only
+      constructor
+      · intro _h n
+        cases hb : holIsHalt (holStepN env n e) with
+        | false => rfl
+        | true => exact absurd hb (hn n)
+      · intro _h
+        rfl
+  | some k =>
+      have hk := holOptionSome_some hopt
+      dsimp only
+      cases hr : holStepN env k e with
+      | dtypeError =>
+          constructor
+          · intro h
+            cases h
+          · intro hall
+            have hfalse := hall k
+            rw [hk] at hfalse
+            cases hfalse
+      | dstep dst dev dcs =>
+          constructor
+          · intro h
+            cases h
+          · intro hall
+            have hfalse := hall k
+            rw [hk] at hfalse
+            cases hfalse
+      | ddone =>
+          constructor
+          · intro h
+            cases h
+          · intro hall
+            have hfalse := hall k
+            rw [hk] at hfalse
+            cases hfalse
+      | draise v =>
+          constructor
+          · intro h
+            cases h
+          · intro hall
+            have hfalse := hall k
+            rw [hk] at hfalse
+            cases hfalse
+      | dffi st ev l p c =>
+          constructor
+          · intro h
+            cases h
+          · intro hall
+            have hfalse := hall k
+            rw [hk] at hfalse
+            cases hfalse
+
+private theorem holInterp_div_iff (env : SemEnv Value) (e : DstepResult) :
+    holInterp env e = holDivDiv ↔ holStepUntilHalt env e = .div := by
+  rw [holInterpEq env e]
+  cases h : holStepUntilHalt env e with
+  | ret =>
+      dsimp only
+      constructor
+      · intro hEq
+        exact absurd hEq
+          (holDivItree_distinct.1 ItreeResult.termination)
+      · intro hEq
+        cases hEq
+  | div =>
+      dsimp only
+      simp
+  | err =>
+      dsimp only
+      constructor
+      · intro hEq
+        exact absurd hEq
+          (holDivItree_distinct.1 ItreeResult.error)
+      · intro hEq
+        cases hEq
+  | act dst ev locs pat dcs =>
+      dsimp only
+      constructor
+      · intro hEq
+        exact absurd hEq.symm (holDivItree_distinct.2.2 _ _)
+      · intro hEq
+        cases hEq
+
+/-- HOL `interp_Div` (`itree_semanticsEquivScript.sml:748-780`).
+    Longer than 2x HOL's 35-line proof because the step-result cases and FFI
+    preservation chains are spelled out explicitly. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "interp_Div" 748]
+theorem holInterpDiv {α : Type} (dst : Dstate) (st : State α) (deva : Deval)
+    (devb : DeclEval) (env : SemEnv Value)
+    (dcs : List DeclCtxtFrame)
+    (h : dstateRel dst st ∧ DevalRel deva devb) :
+    holInterp env (.dstep dst deva dcs) = holDivDiv ↔
+      ∀ n, ∃ st2 : SmallDeclState α,
+        stepNCml env n (.dstep (st, devb, dcs)) = .dstep st2 ∧
+        ¬ (isHaltCml (.dstep st2) = true) ∧
+        dgetFfi (.dstep st2) = some st.ffi := by
+  rcases h with ⟨hdrel, hdevrel⟩
+  rw [holInterp_div_iff, holStepUntilHalt_div_iff]
+  constructor
+  · intro hall n
+    have hnotHalt := hall n
+    have hstep_forms : ∃ dst' dev' dcs',
+        holStepN env n (.dstep dst deva dcs) = .dstep dst' dev' dcs' := by
+      cases hs : holStepN env n (.dstep dst deva dcs) with
+      | dstep dst' dev' dcs' => exact ⟨dst', dev', dcs', rfl⟩
+      | dtypeError => simp [hs, holIsHalt] at hnotHalt
+      | ddone => simp [hs, holIsHalt] at hnotHalt
+      | draise v => simp [hs, holIsHalt] at hnotHalt
+      | dffi st' ev l p c => simp [hs, holIsHalt] at hnotHalt
+    obtain ⟨dst', dev', dcs', hstepN⟩ := hstep_forms
+    have hnotDffi : ¬ (isDffi
+        (holStepN env n (.dstep dst deva dcs)) = true) := by
+      rw [hstepN]
+      simp [isDffi]
+    obtain ⟨hrel_n, hffi_n⟩ :=
+      holDstepResultRelN n dst deva dcs (st, devb, dcs) env
+        ⟨DstepResultRel.dstep hdrel hdevrel, hnotDffi⟩
+    rcases dstepResultRel_cases hrel_n with
+      ⟨dcs2, _dev1, dev2', _dst2, stState, _hA, hB, _hdrel2, _hdevrel2⟩ |
+      ⟨hA, _hB⟩ | ⟨_v, hA, _hB⟩ | ⟨hA, _hB⟩
+    · refine ⟨(stState, dev2', dcs2), hB, ?_, ?_⟩
+      · simp [isHaltCml]
+      · have hffi := hffi_n stState.ffi (by simp [hB, dgetFfi])
+        simpa [dgetFfi] using hffi.symm
+    · rw [hstepN] at hA
+      cases hA
+    · rw [hstepN] at hA
+      cases hA
+    · rw [hstepN] at hA
+      cases hA
+  · intro hdiv n
+    obtain ⟨st2, hstep, _hnotHalt, hffi⟩ := hdiv n
+    have hffiEq : dgetFfi (stepNCml env n (.dstep (st, devb, dcs))) =
+        dgetFfi (.dstep (st, devb, dcs)) := by
+      rw [hstep]
+      simpa [dgetFfi] using hffi
+    have hrelN := holDstepResultRelN' n dst deva dcs (st, devb, dcs) env
+      ⟨hffiEq, DstepResultRel.dstep hdrel hdevrel⟩
+    rw [hstep] at hrelN
+    rcases dstepResultRel_cases hrelN with
+      ⟨_dcs', _dev1, _dev2, _dst', _st', hA, _hB, _hdrel', _hdevrel'⟩ |
+      ⟨_hA, hB⟩ | ⟨_v, _hA, hB⟩ | ⟨_hA, hB⟩
+    · rw [hA]
+      rfl
+    · cases hB
+    · cases hB
+    · cases hB
+
 end Flapjack.AltSemantics
 
