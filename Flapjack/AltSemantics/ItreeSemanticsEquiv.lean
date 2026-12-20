@@ -9247,16 +9247,8 @@ private theorem smallEvalDec_Dlocal_to_smallEvalDecs {α : Type}
                 rw [hmap] at hse
                 exact hse
 
-/-- HOL `small_eval_decs_eq_Dlocal`
-    (`itree_semanticsEquivScript.sml:1666-1674`).
-    Longer than 2x HOL's 8-line proof because the unported bigSmallEquiv
-    route is replaced by the private forward and reverse small-step Dlocal
-    simulations. The HOL predicate equality is rendered pointwise over the
-    result pair. -/
-@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
-  "small_eval_decs_eq_Dlocal" 1666]
-theorem holSmallEvalDecsEqDlocal {α : Type} (env : SemEnv Value)
-    (st : State α) (prog : List Dec)
+private theorem smallEvalDec_dlocal_eq_smallEvalDecs {α : Type}
+    (env : SemEnv Value) (st : State α) (prog : List Dec)
     (res : State α × Result (SemEnv Value) Value) :
     smallEvalDec env (st, .decl (.dlocal [] prog), []) res ↔
       SmallEvalDecs env st prog res := by
@@ -9266,6 +9258,20 @@ theorem holSmallEvalDecsEqDlocal {α : Type} (env : SemEnv Value)
   · intro h
     rcases res with ⟨st', res⟩
     exact smallEvalDecs_to_smallEvalDec_Dlocal env st st' prog res h
+
+/-- HOL `small_eval_decs_eq_Dlocal`
+    (`itree_semanticsEquivScript.sml:1666-1674`).
+    Longer than 2x HOL's 8-line proof because the unported bigSmallEquiv
+    route is replaced by the private forward and reverse small-step Dlocal
+    simulations. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "small_eval_decs_eq_Dlocal" 1666]
+theorem holSmallEvalDecsEqDlocal {α : Type} (env : SemEnv Value)
+    (st : State α) (prog : List Dec) :
+    smallEvalDec env (st, .decl (.dlocal [] prog), []) =
+      SmallEvalDecs env st prog := by
+  funext res
+  exact propext (smallEvalDec_dlocal_eq_smallEvalDecs env st prog res)
 
 /-- HOL `trace_prefix_small_eval_decs_termination`
     (`itree_semanticsEquivScript.sml:1701-1727`).

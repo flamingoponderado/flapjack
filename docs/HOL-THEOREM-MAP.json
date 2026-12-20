@@ -170034,7 +170034,7 @@
   "hol_line": 1666,
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
-  "reviewer": "Source comparison with the typed capture small_eval_decs_eq_Dlocal_typed: HOL states the function equality small_eval_dec env (st,Decl (Dlocal [] prog),[]) = small_eval_decs env st prog on the shared result carrier. Lean holSmallEvalDecsEqDlocal keeps the free-variable binder order env, st, prog with state type α and renders the HOL bool-predicate equality pointwise as smallEvalDec env (st, .decl (.dlocal [] prog), []) res ↔ SmallEvalDecs env st prog res with the result-pair binder res. Since bigSmallEquivScript is unported, the private forward smallEvalDecs_to_smallEvalDec_Dlocal simulation and reverse smallEvalDec_Dlocal_to_smallEvalDecs decomposition (smallEvalDec_cdlocalG_to_smallEvalDecs, nil reachability and deterministic three-step prefix) prove the two directions. Longer than 2x HOL's 8-line proof because those helpers are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through smallEvalDec/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+  "reviewer": "Source comparison with the typed capture small_eval_decs_eq_Dlocal_typed: HOL states the function equality small_eval_dec env (st,Decl (Dlocal [] prog),[]) = small_eval_decs env st prog on the shared result carrier. Lean holSmallEvalDecsEqDlocal keeps the free-variable binder order env, st, prog with state type α and states the same function equality smallEvalDec env (st, .decl (.dlocal [] prog), []) = SmallEvalDecs env st prog, proved by funext and propext from the private pointwise lemma smallEvalDec_dlocal_eq_smallEvalDecs. Since bigSmallEquivScript is unported, the private forward smallEvalDecs_to_smallEvalDec_Dlocal simulation and reverse smallEvalDec_Dlocal_to_smallEvalDecs decomposition (smallEvalDec_cdlocalG_to_smallEvalDecs, nil reachability and deterministic three-step prefix) prove the two directions. Longer than 2x HOL's 8-line proof because those helpers are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through smallEvalDec/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
 },
 {
   "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
@@ -170471,7 +170471,7 @@
   "hol_line": 198,
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
-  "reviewer": "Source comparison with the typed capture evaluate_prime_add_clock_typed: HOL states ∀mc ffi k ms res, (evaluate' mc ffi k ms = res ∧ FST res ≠ TimeOut) implies ∀k', k ≤ k' implies evaluate' mc ffi k' ms = res. Lean holEvaluate'_addClock keeps the explicit binder order mc, ffi, k, ms, res, k', the single conjunction premise (h : holEvaluate' mc ffi k ms = res ∧ res.1 ≠ .timeOut), and the prefix inequality hypothesis. The proof is longer than 2x the HOL proof (disclosed beside the declaration). The sweep C flag is a parser false positive from the capture's single ∀ prefix and nested type parentheses; the Lean order mc, ffi, k, ms, res, k' matches the capture. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+  "reviewer": "Source comparison with the typed capture evaluate_prime_add_clock_typed: HOL states ∀mc ffi k ms res, (evaluate' mc ffi k ms = res ∧ FST res ≠ TimeOut) implies ∀k', k ≤ k' implies evaluate' mc ffi k' ms = res. Lean holEvaluate'_addClock keeps the explicit binders mc, ffi, k, ms, res, then HOL's nested scope as the conjunction premise (h : holEvaluate' mc ffi k ms = res ∧ res.1 ≠ .timeOut), then k', then the prefix inequality hypothesis hle : k ≤ k'; the single conjunction premise is not curried. The proof is longer than 2x the HOL proof (disclosed beside the declaration). The sweep C flag reflects that premise binder h (nested before k' in HOL) is not a free variable of the HOL capture, not a real binder-order difference. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
 },
 {
   "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
@@ -170848,7 +170848,7 @@
   "hol_name": "spt_acc_def",
   "hol_line": 750,
   "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture spt_acc_def_typed in scripts/hol-probes/sptree_typed_probe.out: HOL spt_acc i k has the two clauses spt_acc i 0 = i and spt_acc i (SUC k) = spt_acc (i + if EVEN (SUC k) then 2 * lrnext i else lrnext i) (k DIV 2). Lean sptAcc keeps binder order index, key and both clauses: key 0 returns index, successor uses (key + 1) % 2 = 0 for EVEN (SUC key), sptAcc (index + if ... then 2 * lrNext index else lrNext index) (key / 2) for DIV 2, and the same recursive arithmetic. No word, finite-map or mlstring carrier occurs."
+  "reviewer": "Source comparison with the typed capture spt_acc_def_typed in scripts/hol-probes/sptree_typed_probe.out: HOL spt_acc i k has the two clauses spt_acc i 0 = i and spt_acc i (SUC k) = spt_acc (i + if EVEN (SUC k) then 2 * lrnext i else lrnext i) (k DIV 2). Lean sptAcc keeps binder order index, key and both clauses: key 0 returns index, successor uses (key + 1) % 2 = 0 for EVEN (SUC key), sptAcc (index + if ... then 2 * lrNext index else lrNext index) (key / 2) for DIV 2, and the same recursive arithmetic. Explicit rendering notes: the SUC k pattern is rendered as key + 1, EVEN (SUC k) as (key + 1) % 2 = 0, and k DIV 2 as key / 2. No word, finite-map or mlstring carrier occurs."
 },
 {
   "lean_path": "Flapjack/Misc/Sptree.lean",
@@ -170876,7 +170876,7 @@
   "hol_name": "oEL_def",
   "hol_line": 5482,
   "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture oEL_def_typed in scripts/hol-probes/sptree_typed_probe.out: HOL oEL n [] = NONE and oEL n (x :: xs) = if n = 0 then SOME x else oEL (n - 1) xs. Lean sptOel keeps binder order n, list and the same three clauses: empty list returns none, index 0 of a cons returns some value, and successor index on a cons recurses at n. Polymorphic element type α is independent; no word, finite-map or mlstring carrier occurs."
+  "reviewer": "Source comparison with the typed capture oEL_def_typed in scripts/hol-probes/sptree_typed_probe.out: HOL oEL n [] = NONE and oEL n (x :: xs) = if n = 0 then SOME x else oEL (n - 1) xs. Lean sptOel keeps binder order n, list and the same three clauses: empty list returns none, index 0 of a cons returns some value, and successor index on a cons recurses at n. Explicit rendering note: HOL's single cons clause with if n = 0 then SOME x else oEL (n - 1) xs is rendered by pattern matching as a 0 clause and a successor n + 1 clause that recurses at n. Polymorphic element type α is independent; no word, finite-map or mlstring carrier occurs."
 },
 {
   "lean_path": "Flapjack/Misc/Alignment.lean",
@@ -170917,5 +170917,6 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with typed capture aligned_align_typed (hol_alignment_words_typed_probe.out): HOL aligned p (align p w) for p : num and w : α word. Lean holAligned_align keeps binder order p, w, renders the Bool predicate as holAligned p (holAlign p w) = true under the standard positive-width word translation [NeZero width], and has no premise. The proof derives the modular condition from holAligned_iff and holAlign_eq_div: when p ≤ width the value is divisible by 2^p modulo 2^width, and when width < p the aligned value is zero."
+
 }
 ]
