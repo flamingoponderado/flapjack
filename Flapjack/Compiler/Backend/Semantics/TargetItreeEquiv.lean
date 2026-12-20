@@ -20,6 +20,7 @@ namespace Flapjack
 open Classical
 open Flapjack.Compiler.Encoders.Asm
 open Flapjack.AltSemantics
+open Flapjack.Basis.Pure.MlString
 
 /-- HOL `evaluate'_def` (`target_itreeEquivScript.sml:15-117`): the clocked
     target semantics carrying the final machine configuration alongside the
@@ -771,5 +772,574 @@ theorem holEvaluate'_min {width : Nat} [NeZero width]
         ⟨k', hk'le, hk'res, hk'min⟩
       refine ⟨k', le_trans hk'le (Nat.le_succ k), ?_, hk'min⟩
       exact hk'res.trans h.1
+
+set_option maxHeartbeats 800000 in
+/-- HOL `evaluate'_1_ffi_unchanged`
+    (`target_itreeEquivScript.sml:255-265`).  The proof is longer than 2x the
+    HOL proof because it case-splits the literal one-step FFI match. -/
+@[hol "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml"
+  "evaluate'_1_ffi_unchanged" 255 (words_as_type_indexed_bitvec)]
+theorem holEvaluate'_one_ffiUnchanged {width : Nat} [NeZero width]
+    {state projection : Type} {σ : Type}
+    (mc : MachineConfig width state projection) (ffi : HolFfiState σ)
+    (ms : state) (res : MachineResult)
+    (mc' : MachineConfig width state projection) (ms' : state)
+    (ffi' : HolFfiState σ)
+    (h : holEvaluate' mc ffi 1 ms = (res, mc', ms', ffi') ∧ res ≠ .timeOut) :
+    ffi = ffi' := by
+  rcases h with ⟨h1, hnt⟩
+  simp only [holEvaluate'] at h1
+  split_ifs at h1
+  all_goals try simp_all
+  cases hfind : Misc.findIndex (mc.target.getPc ms) mc.ffiEntryPcs 0 with
+  | none => simp_all
+  | some ffiIndex =>
+    cases hname : holEl ffiIndex mc.ffiNames with
+    | sharedMem op =>
+      cases hlook : sptAListLookup ffiIndex mc.mmioInfo with
+      | none => simp_all
+      | some info =>
+        rcases info with ⟨nb, address, reg, pc'⟩
+        cases address with
+        | addr r off =>
+          cases op with
+          | mappedRead =>
+            simp only [hfind, hname, hlook] at h1
+            split_ifs at h1
+            all_goals try simp_all
+            all_goals
+              cases hcall : callFFIHOL ffi
+                  (HolFfiName.sharedMem HolShmemOp.mappedRead) [nb]
+                  (HolByte.wordToBytes (mc.target.getReg ms r + off) false) with
+              | final event => simp_all
+              | ret newFfi newBytes => simp_all
+          | mappedWrite =>
+            simp only [hfind, hname, hlook] at h1
+            split_ifs at h1
+            all_goals try simp_all
+            all_goals
+              cases hcall : callFFIHOL ffi
+                  (HolFfiName.sharedMem HolShmemOp.mappedWrite) [nb]
+                  ((if nb = 0 then
+                      HolByte.wordToBytes (mc.target.getReg ms reg) false
+                    else HolByte.wordToBytesAux nb.toNat
+                      (mc.target.getReg ms reg) false) ++
+                    HolByte.wordToBytes (mc.target.getReg ms r + off) false) with
+              | final event => simp_all
+              | ret newFfi newBytes => simp_all
+    | extCall name =>
+      cases hlook : sptAListLookup ffiIndex mc.mmioInfo with
+      | some entry => simp_all
+      | none =>
+        cases hread : readFfiBytearraysHOL mc ms with
+        | mk b1 b2 =>
+          cases b1 with
+          | none => simp_all
+          | some bytes =>
+            cases b2 with
+            | none => simp_all
+            | some bytes2 =>
+              cases hcall : callFFIHOL ffi (HolFfiName.extCall name)
+                  bytes bytes2 with
+              | final event => simp_all
+              | ret newFfi newBytes => simp_all
+
+set_option maxHeartbeats 800000 in
+/-- HOL `evaluate'_1_ffi_changed`
+    (`target_itreeEquivScript.sml:267-365`).  The proof is longer than 2x the
+    HOL proof because it expands the one-step FFI branch in both directions. -/
+@[hol "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml"
+  "evaluate'_1_ffi_changed" 267 (words_as_type_indexed_bitvec)]
+theorem holEvaluate'_one_ffiChanged {width : Nat} [NeZero width]
+    {state projection : Type} {σ : Type}
+    (mc : MachineConfig width state projection) (ffi : HolFfiState σ)
+    (ms : state) (res : MachineResult)
+    (mc' : MachineConfig width state projection) (ms' : state)
+    (ffi' : HolFfiState σ) :
+    (holEvaluate' mc ffi 1 ms = (res, mc', ms', ffi') ∧ ffi' ≠ ffi) ↔
+    res = .timeOut ∧
+    ¬(mc.progAddresses (mc.target.getPc ms) ∧
+        mc.target.getPc ms ∉ mc.ffiEntryPcs) ∧
+    mc.target.getPc ms ≠ mc.haltPc ∧
+    mc.target.getPc ms ≠ mc.ccachePc ∧
+    mc' = { mc with ffiInterfer := holShiftSeq 1 mc.ffiInterfer } ∧
+    ∃ (n : Nat) (ws1 ws2 l : List (BitVec 8)),
+      Misc.findIndex (mc.target.getPc ms) mc.ffiEntryPcs 0 = some n ∧
+      ((holEl n mc.ffiNames = .sharedMem .mappedRead ∧
+        ∃ (nb : BitVec 8) (ad : BitVec width) (r : Nat) (off : BitVec width)
+          (reg : Nat) (pc' : BitVec width),
+          sptAListLookup n mc.mmioInfo = some (nb, .addr r off, reg, pc') ∧
+          ad = mc.target.getReg ms r + off ∧
+          (if nb = 0 then ad.toNat % (width / 8) = 0 else True) ∧
+          mc.sharedAddresses ad ∧
+          isValidMappedRead (mc.target.getPc ms) nb (.addr r off) reg pc'
+            mc.target ms mc.progAddresses ∧
+          ws1 = [nb] ∧ ws2 = HolByte.wordToBytes ad false) ∨
+       (holEl n mc.ffiNames = .sharedMem .mappedWrite ∧
+        ∃ (nb : BitVec 8) (ad : BitVec width) (r : Nat) (off : BitVec width)
+          (reg : Nat) (pc' : BitVec width),
+          sptAListLookup n mc.mmioInfo = some (nb, .addr r off, reg, pc') ∧
+          ad = mc.target.getReg ms r + off ∧
+          (if nb = 0 then ad.toNat % (width / 8) = 0 else True) ∧
+          mc.sharedAddresses ad ∧
+          isValidMappedWrite (mc.target.getPc ms) nb (.addr r off) reg pc'
+            mc.target ms mc.progAddresses ∧
+          ws1 = [nb] ∧
+          ws2 = (if nb = 0 then
+              HolByte.wordToBytes (mc.target.getReg ms reg) false
+            else HolByte.wordToBytesAux nb.toNat (mc.target.getReg ms reg) false) ++
+            HolByte.wordToBytes ad false) ∨
+       ((∃ s : MlString, holEl n mc.ffiNames = .extCall s ∧
+          s ≠ MlString.implode []) ∧
+        sptAListLookup n mc.mmioInfo = none ∧
+        readFfiBytearraysHOL mc ms = (some ws1, some ws2))) ∧
+      callFFIHOL ffi (holEl n mc.ffiNames) ws1 ws2 = .ret ffi' l ∧
+      ms' = mc.ffiInterfer 0 (n, l, ms) := by
+  constructor
+  · rintro ⟨h1, hne⟩
+    simp only [holEvaluate'] at h1
+    by_cases hprog : mc.progAddresses (mc.target.getPc ms) ∧
+        mc.target.getPc ms ∉ mc.ffiEntryPcs
+    · simp only [if_pos hprog] at h1
+      split_ifs at h1
+      all_goals simp_all
+    · simp only [if_neg hprog] at h1
+      by_cases hhalt : mc.target.getPc ms = mc.haltPc
+      · simp only [if_pos hhalt] at h1
+        simp_all
+      · simp only [if_neg hhalt] at h1
+        by_cases hcc : mc.target.getPc ms = mc.ccachePc
+        · simp only [if_pos hcc] at h1
+          simp_all
+        · simp only [if_neg hcc] at h1
+          cases hfind : Misc.findIndex (mc.target.getPc ms) mc.ffiEntryPcs 0 with
+          | none => simp_all
+          | some n =>
+            cases hname : holEl n mc.ffiNames with
+            | sharedMem op =>
+              cases hlook : sptAListLookup n mc.mmioInfo with
+              | none => simp_all
+              | some info =>
+                rcases info with ⟨nb, address, reg, pc'⟩
+                cases address with
+                | addr r off =>
+                  cases op with
+                  | mappedRead =>
+                    by_cases hguard :
+                        (if nb = 0 then
+                          (mc.target.getReg ms r + off).toNat % (width / 8) = 0
+                          else True) ∧
+                        mc.sharedAddresses (mc.target.getReg ms r + off) ∧
+                          isValidMappedRead (mc.target.getPc ms) nb
+                            (HolAddr.addr r off) reg pc' mc.target ms
+                            mc.progAddresses
+                    · simp only [if_pos hguard, hfind, hname, hlook] at h1
+                      cases hcall : callFFIHOL ffi
+                          (HolFfiName.sharedMem HolShmemOp.mappedRead) [nb]
+                          (HolByte.wordToBytes (mc.target.getReg ms r + off)
+                            false) with
+                      | final event => simp_all
+                      | ret newFfi newBytes =>
+                        simp only [hcall, applyOracleHOL] at h1
+                        simp only [Prod.mk.injEq] at h1
+                        rcases h1 with ⟨hr, hmc, hms, hffi⟩
+                        refine ⟨hr.symm, hprog, hhalt, hcc, hmc.symm, ?_⟩
+                        refine ⟨n, [nb],
+                          HolByte.wordToBytes (mc.target.getReg ms r + off) false,
+                          newBytes, ?_⟩
+                        refine ⟨rfl, Or.inl ?_, ?_, hms.symm⟩
+                        · refine ⟨hname, nb, mc.target.getReg ms r + off, r,
+                            off, reg, pc', hlook, rfl, hguard.1, hguard.2.1,
+                            hguard.2.2, rfl, rfl⟩
+                        · simpa only [hname, ← hffi] using hcall
+                    · simp only [if_neg hguard, hfind, hname, hlook] at h1
+                      simp_all
+                  | mappedWrite =>
+                    by_cases hguard :
+                        (if nb = 0 then
+                          (mc.target.getReg ms r + off).toNat % (width / 8) = 0
+                          else True) ∧
+                        mc.sharedAddresses (mc.target.getReg ms r + off) ∧
+                          isValidMappedWrite (mc.target.getPc ms) nb
+                            (HolAddr.addr r off) reg pc' mc.target ms
+                            mc.progAddresses
+                    · simp only [if_pos hguard, hfind, hname, hlook] at h1
+                      cases hcall : callFFIHOL ffi
+                          (HolFfiName.sharedMem HolShmemOp.mappedWrite) [nb]
+                          ((if nb = 0 then
+                              HolByte.wordToBytes (mc.target.getReg ms reg) false
+                            else HolByte.wordToBytesAux nb.toNat
+                              (mc.target.getReg ms reg) false) ++
+                            HolByte.wordToBytes (mc.target.getReg ms r + off)
+                              false) with
+                      | final event => simp_all
+                      | ret newFfi newBytes =>
+                        simp only [hcall, applyOracleHOL] at h1
+                        simp only [Prod.mk.injEq] at h1
+                        rcases h1 with ⟨hr, hmc, hms, hffi⟩
+                        refine ⟨hr.symm, hprog, hhalt, hcc, hmc.symm, ?_⟩
+                        refine ⟨n, [nb],
+                          (if nb = 0 then
+                              HolByte.wordToBytes (mc.target.getReg ms reg) false
+                            else HolByte.wordToBytesAux nb.toNat
+                              (mc.target.getReg ms reg) false) ++
+                            HolByte.wordToBytes (mc.target.getReg ms r + off)
+                              false, newBytes, ?_⟩
+                        refine ⟨rfl, Or.inr (Or.inl ?_), ?_, hms.symm⟩
+                        · refine ⟨hname, nb, mc.target.getReg ms r + off, r,
+                            off, reg, pc', hlook, rfl, hguard.1, hguard.2.1,
+                            hguard.2.2, rfl, rfl⟩
+                        · simpa only [hname, ← hffi] using hcall
+                    · simp only [if_neg hguard, hfind, hname, hlook] at h1
+                      simp_all
+            | extCall name =>
+              cases hlook : sptAListLookup n mc.mmioInfo with
+              | some entry => simp_all
+              | none =>
+                cases hread : readFfiBytearraysHOL mc ms with
+                | mk b1 b2 =>
+                  cases b1 with
+                  | none => simp_all
+                  | some bytes =>
+                    cases b2 with
+                    | none => simp_all
+                    | some bytes2 =>
+                      simp only [hfind, hname, hlook, hread] at h1
+                      cases hcall : callFFIHOL ffi (HolFfiName.extCall name)
+                          bytes bytes2 with
+                      | final event => simp_all
+                      | ret newFfi newBytes =>
+                        simp only [hcall, applyOracleHOL] at h1
+                        simp only [Prod.mk.injEq] at h1
+                        rcases h1 with ⟨hr, hmc, hms, hffi⟩
+                        have hneName : name ≠ MlString.implode [] := by
+                          intro hn
+                          have hcall' : callFFIHOL ffi
+                              (HolFfiName.extCall name) bytes bytes2 =
+                              .ret newFfi newBytes := hcall
+                          rw [hn] at hcall'
+                          simp only [callFFIHOL] at hcall'
+                          injection hcall' with hstate hbytes
+                          exact hne (hstate.trans hffi).symm
+                        refine ⟨hr.symm, hprog, hhalt, hcc, hmc.symm, ?_⟩
+                        refine ⟨n, bytes, bytes2, newBytes, ?_⟩
+                        refine ⟨rfl, Or.inr (Or.inr ?_), ?_, hms.symm⟩
+                        · refine ⟨⟨name, ?_, hneName⟩, ?_, ?_⟩
+                          · exact hname
+                          · exact hlook
+                          · rfl
+                        · simpa only [hname, ← hffi] using hcall
+  · intro hR
+    rcases hR with ⟨hr, hprog, hhalt, hcc, hmc, hrest⟩
+    rcases hrest with ⟨n, ws1, ws2, l, hfind, hdisj, hcall, hms⟩
+    have hneName : holEl n mc.ffiNames ≠ .extCall (MlString.implode []) := by
+      rcases hdisj with hdisj | hdisj | hdisj
+      · rcases hdisj with ⟨hname, _⟩
+        rw [hname]
+        intro h
+        cases h
+      · rcases hdisj with ⟨hname, _⟩
+        rw [hname]
+        intro h
+        cases h
+      · rcases hdisj with ⟨⟨s, hsName, hsNe⟩, _⟩
+        intro heq
+        have hEq : s = MlString.implode [] := by
+          have h := hsName.symm.trans heq
+          injection h
+        exact hsNe hEq
+    have hneFfi : ffi' ≠ ffi := by
+      intro hEq
+      exact (callFFIHOL_ret_ioEvents_ne ffi ffi' (holEl n mc.ffiNames)
+        ws1 ws2 l hcall hneName) (by rw [hEq])
+    constructor
+    · rw [hr, hmc, hms]
+      rcases hdisj with hdisj | hdisj | hdisj
+      · rcases hdisj with ⟨hname, nb, ad, r, off, reg, pc', hlook,
+          had, hguard1, hshared, hvalid, hws1, hws2⟩
+        rw [had] at hguard1 hshared hws2
+        have hguard : (if nb = 0 then
+            (mc.target.getReg ms r + off).toNat % (width / 8) = 0
+            else True) ∧
+          mc.sharedAddresses (mc.target.getReg ms r + off) ∧
+            isValidMappedRead (mc.target.getPc ms) nb
+              (HolAddr.addr r off) reg pc' mc.target ms mc.progAddresses :=
+          ⟨hguard1, hshared, hvalid⟩
+        have hcall' : callFFIHOL ffi
+            (HolFfiName.sharedMem HolShmemOp.mappedRead) [nb]
+            (HolByte.wordToBytes (mc.target.getReg ms r + off) false) =
+            .ret ffi' l := by
+          simpa only [hname, hws1, hws2] using hcall
+        simp only [holEvaluate', if_neg hprog, if_neg hhalt, if_neg hcc,
+          hfind, hname, hlook, if_pos hguard, hcall', applyOracleHOL]
+      · rcases hdisj with ⟨hname, nb, ad, r, off, reg, pc', hlook,
+          had, hguard1, hshared, hvalid, hws1, hws2⟩
+        rw [had] at hguard1 hshared hws2
+        have hguard : (if nb = 0 then
+            (mc.target.getReg ms r + off).toNat % (width / 8) = 0
+            else True) ∧
+          mc.sharedAddresses (mc.target.getReg ms r + off) ∧
+            isValidMappedWrite (mc.target.getPc ms) nb
+              (HolAddr.addr r off) reg pc' mc.target ms mc.progAddresses :=
+          ⟨hguard1, hshared, hvalid⟩
+        have hcall' : callFFIHOL ffi
+            (HolFfiName.sharedMem HolShmemOp.mappedWrite) [nb]
+            ((if nb = 0 then
+                HolByte.wordToBytes (mc.target.getReg ms reg) false
+              else HolByte.wordToBytesAux nb.toNat
+                (mc.target.getReg ms reg) false) ++
+              HolByte.wordToBytes (mc.target.getReg ms r + off) false) =
+            .ret ffi' l := by
+          simpa only [hname, hws1, hws2] using hcall
+        simp only [holEvaluate', if_neg hprog, if_neg hhalt, if_neg hcc,
+          hfind, hname, hlook, if_pos hguard, hcall', applyOracleHOL]
+      · rcases hdisj with ⟨⟨s, hsName, hsNe⟩, hlook, hread⟩
+        have hcall' : callFFIHOL ffi (HolFfiName.extCall s) ws1 ws2 =
+            .ret ffi' l := by
+          simpa only [hsName] using hcall
+        simp only [holEvaluate', if_neg hprog, if_neg hhalt, if_neg hcc,
+          hfind, hsName, hlook, hread, hcall', applyOracleHOL]
+    · exact hneFfi
+
+set_option maxHeartbeats 800000 in
+/-- HOL `evaluate'_1_ffi_failed`
+    (`target_itreeEquivScript.sml:319-366`).  HOL's existential `l` has a fresh
+    type variable and is unused in the body; it is omitted as vacuous.  The
+    proof is longer than 2x the HOL proof because it expands the one-step FFI
+    branch in both directions. -/
+@[hol "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml"
+  "evaluate'_1_ffi_failed" 319 (words_as_type_indexed_bitvec)]
+theorem holEvaluate'_one_ffiFailed {width : Nat} [NeZero width]
+    {state projection : Type} {σ : Type}
+    (mc : MachineConfig width state projection) (ffi : HolFfiState σ)
+    (ms : state) (outcome : HolFinalEvent)
+    (mc' : MachineConfig width state projection) (ms' : state)
+    (ffi' : HolFfiState σ) :
+    holEvaluate' mc ffi 1 ms =
+      (.halt (.ffiOutcome outcome), mc', ms', ffi') ↔
+    ¬(mc.progAddresses (mc.target.getPc ms) ∧
+        mc.target.getPc ms ∉ mc.ffiEntryPcs) ∧
+    mc.target.getPc ms ≠ mc.haltPc ∧
+    mc.target.getPc ms ≠ mc.ccachePc ∧
+    ms = ms' ∧ mc = mc' ∧ ffi = ffi' ∧
+    ∃ (n : Nat) (ws1 ws2 : List (BitVec 8)),
+      Misc.findIndex (mc.target.getPc ms) mc.ffiEntryPcs 0 = some n ∧
+      ((holEl n mc.ffiNames = .sharedMem .mappedRead ∧
+        ∃ (nb : BitVec 8) (ad : BitVec width) (r : Nat) (off : BitVec width)
+          (reg : Nat) (pc' : BitVec width),
+          sptAListLookup n mc.mmioInfo = some (nb, .addr r off, reg, pc') ∧
+          ad = mc.target.getReg ms r + off ∧
+          (if nb = 0 then ad.toNat % (width / 8) = 0 else True) ∧
+          mc.sharedAddresses ad ∧
+          isValidMappedRead (mc.target.getPc ms) nb (.addr r off) reg pc'
+            mc.target ms mc.progAddresses ∧
+          ws1 = [nb] ∧ ws2 = HolByte.wordToBytes ad false) ∨
+       (holEl n mc.ffiNames = .sharedMem .mappedWrite ∧
+        ∃ (nb : BitVec 8) (ad : BitVec width) (r : Nat) (off : BitVec width)
+          (reg : Nat) (pc' : BitVec width),
+          sptAListLookup n mc.mmioInfo = some (nb, .addr r off, reg, pc') ∧
+          ad = mc.target.getReg ms r + off ∧
+          (if nb = 0 then ad.toNat % (width / 8) = 0 else True) ∧
+          mc.sharedAddresses ad ∧
+          isValidMappedWrite (mc.target.getPc ms) nb (.addr r off) reg pc'
+            mc.target ms mc.progAddresses ∧
+          ws1 = [nb] ∧
+          ws2 = (if nb = 0 then
+              HolByte.wordToBytes (mc.target.getReg ms reg) false
+            else HolByte.wordToBytesAux nb.toNat (mc.target.getReg ms reg) false) ++
+            HolByte.wordToBytes ad false) ∨
+       ((∃ s : MlString, holEl n mc.ffiNames = .extCall s ∧
+          s ≠ MlString.implode []) ∧
+        sptAListLookup n mc.mmioInfo = none ∧
+        readFfiBytearraysHOL mc ms = (some ws1, some ws2))) ∧
+      callFFIHOL ffi (holEl n mc.ffiNames) ws1 ws2 = .final outcome := by
+  constructor
+  · intro h1
+    simp only [holEvaluate'] at h1
+    by_cases hprog : mc.progAddresses (mc.target.getPc ms) ∧
+        mc.target.getPc ms ∉ mc.ffiEntryPcs
+    · simp only [if_pos hprog] at h1
+      split_ifs at h1
+      all_goals simp_all
+    · simp only [if_neg hprog] at h1
+      by_cases hhalt : mc.target.getPc ms = mc.haltPc
+      · simp only [if_pos hhalt] at h1
+        split_ifs at h1
+        all_goals simp_all
+      · simp only [if_neg hhalt] at h1
+        by_cases hcc : mc.target.getPc ms = mc.ccachePc
+        · simp only [if_pos hcc] at h1
+          simp_all
+        · simp only [if_neg hcc] at h1
+          cases hfind : Misc.findIndex (mc.target.getPc ms) mc.ffiEntryPcs 0 with
+          | none => simp_all
+          | some n =>
+            cases hname : holEl n mc.ffiNames with
+            | sharedMem op =>
+              cases hlook : sptAListLookup n mc.mmioInfo with
+              | none => simp_all
+              | some info =>
+                rcases info with ⟨nb, address, reg, pc'⟩
+                cases address with
+                | addr r off =>
+                  cases op with
+                  | mappedRead =>
+                    by_cases hguard :
+                        (if nb = 0 then
+                          (mc.target.getReg ms r + off).toNat % (width / 8) = 0
+                          else True) ∧
+                        mc.sharedAddresses (mc.target.getReg ms r + off) ∧
+                          isValidMappedRead (mc.target.getPc ms) nb
+                            (HolAddr.addr r off) reg pc' mc.target ms
+                            mc.progAddresses
+                    · simp only [if_pos hguard, hfind, hname, hlook] at h1
+                      cases hcall : callFFIHOL ffi
+                          (HolFfiName.sharedMem HolShmemOp.mappedRead) [nb]
+                          (HolByte.wordToBytes (mc.target.getReg ms r + off)
+                            false) with
+                      | final event =>
+                        simp only [hcall] at h1
+                        simp only [Prod.mk.injEq] at h1
+                        rcases h1 with ⟨hres, hmc, hms, hffi⟩
+                        injection hres with hout
+                        injection hout with hEvent
+                        refine ⟨hprog, hhalt, hcc, hms, hmc, hffi, ?_⟩
+                        refine ⟨n, [nb],
+                          HolByte.wordToBytes (mc.target.getReg ms r + off) false, ?_⟩
+                        refine ⟨rfl, Or.inl ?_, ?_⟩
+                        · refine ⟨hname, nb, mc.target.getReg ms r + off, r,
+                            off, reg, pc', hlook, rfl, hguard.1, hguard.2.1,
+                            hguard.2.2, rfl, rfl⟩
+                        · simpa only [hname, hEvent] using hcall
+                      | ret newFfi newBytes => simp_all
+                    · simp only [if_neg hguard, hfind, hname, hlook] at h1
+                      simp_all
+                  | mappedWrite =>
+                    by_cases hguard :
+                        (if nb = 0 then
+                          (mc.target.getReg ms r + off).toNat % (width / 8) = 0
+                          else True) ∧
+                        mc.sharedAddresses (mc.target.getReg ms r + off) ∧
+                          isValidMappedWrite (mc.target.getPc ms) nb
+                            (HolAddr.addr r off) reg pc' mc.target ms
+                            mc.progAddresses
+                    · simp only [if_pos hguard, hfind, hname, hlook] at h1
+                      cases hcall : callFFIHOL ffi
+                          (HolFfiName.sharedMem HolShmemOp.mappedWrite) [nb]
+                          ((if nb = 0 then
+                              HolByte.wordToBytes (mc.target.getReg ms reg) false
+                            else HolByte.wordToBytesAux nb.toNat
+                              (mc.target.getReg ms reg) false) ++
+                            HolByte.wordToBytes (mc.target.getReg ms r + off)
+                              false) with
+                      | final event =>
+                        simp only [hcall] at h1
+                        simp only [Prod.mk.injEq] at h1
+                        rcases h1 with ⟨hres, hmc, hms, hffi⟩
+                        injection hres with hout
+                        injection hout with hEvent
+                        refine ⟨hprog, hhalt, hcc, hms, hmc, hffi, ?_⟩
+                        refine ⟨n, [nb],
+                          (if nb = 0 then
+                              HolByte.wordToBytes (mc.target.getReg ms reg) false
+                            else HolByte.wordToBytesAux nb.toNat
+                              (mc.target.getReg ms reg) false) ++
+                            HolByte.wordToBytes (mc.target.getReg ms r + off)
+                              false, ?_⟩
+                        refine ⟨rfl, Or.inr (Or.inl ?_), ?_⟩
+                        · refine ⟨hname, nb, mc.target.getReg ms r + off, r,
+                            off, reg, pc', hlook, rfl, hguard.1, hguard.2.1,
+                            hguard.2.2, rfl, rfl⟩
+                        · simpa only [hname, hEvent] using hcall
+                      | ret newFfi newBytes => simp_all
+                    · simp only [if_neg hguard, hfind, hname, hlook] at h1
+                      simp_all
+            | extCall name =>
+              cases hlook : sptAListLookup n mc.mmioInfo with
+              | some entry => simp_all
+              | none =>
+                cases hread : readFfiBytearraysHOL mc ms with
+                | mk b1 b2 =>
+                  cases b1 with
+                  | none => simp_all
+                  | some bytes =>
+                    cases b2 with
+                    | none => simp_all
+                    | some bytes2 =>
+                      simp only [hfind, hname, hlook, hread] at h1
+                      cases hcall : callFFIHOL ffi (HolFfiName.extCall name)
+                          bytes bytes2 with
+                      | final event =>
+                        simp only [hcall] at h1
+                        simp only [Prod.mk.injEq] at h1
+                        rcases h1 with ⟨hres, hmc, hms, hffi⟩
+                        injection hres with hout
+                        injection hout with hEvent
+                        have hneName : name ≠ MlString.implode [] := by
+                          intro hn
+                          have hcall' : callFFIHOL ffi
+                              (HolFfiName.extCall name) bytes bytes2 =
+                              .final event := hcall
+                          rw [hn] at hcall'
+                          simp only [callFFIHOL] at hcall'
+                          cases hcall'
+                        refine ⟨hprog, hhalt, hcc, hms, hmc, hffi, ?_⟩
+                        refine ⟨n, bytes, bytes2, ?_⟩
+                        refine ⟨rfl, Or.inr (Or.inr ?_), ?_⟩
+                        · refine ⟨⟨name, ?_, hneName⟩, ?_, ?_⟩
+                          · exact hname
+                          · exact hlook
+                          · rfl
+                        · simpa only [hname, hEvent] using hcall
+                      | ret newFfi newBytes => simp_all
+  · intro hR
+    rcases hR with ⟨hprog, hhalt, hcc, hms, hmc, hffi, rest⟩
+    rcases rest with ⟨n, ws1, ws2, hfind, hdisj, hcall⟩
+    rw [← hms, ← hmc, ← hffi]
+    rcases hdisj with hdisj | hdisj | hdisj
+    · rcases hdisj with ⟨hname, nb, ad, r, off, reg, pc', hlook,
+        had, hguard1, hshared, hvalid, hws1, hws2⟩
+      rw [had] at hguard1 hshared hws2
+      have hguard : (if nb = 0 then
+          (mc.target.getReg ms r + off).toNat % (width / 8) = 0
+          else True) ∧
+        mc.sharedAddresses (mc.target.getReg ms r + off) ∧
+          isValidMappedRead (mc.target.getPc ms) nb
+            (HolAddr.addr r off) reg pc' mc.target ms mc.progAddresses :=
+        ⟨hguard1, hshared, hvalid⟩
+      have hcall' : callFFIHOL ffi
+          (HolFfiName.sharedMem HolShmemOp.mappedRead) [nb]
+          (HolByte.wordToBytes (mc.target.getReg ms r + off) false) =
+          .final outcome := by
+        simpa only [hname, hws1, hws2] using hcall
+      simp only [holEvaluate', if_neg hprog, if_neg hhalt, if_neg hcc,
+        hfind, hname, hlook, if_pos hguard, hcall']
+    · rcases hdisj with ⟨hname, nb, ad, r, off, reg, pc', hlook,
+        had, hguard1, hshared, hvalid, hws1, hws2⟩
+      rw [had] at hguard1 hshared hws2
+      have hguard : (if nb = 0 then
+          (mc.target.getReg ms r + off).toNat % (width / 8) = 0
+          else True) ∧
+        mc.sharedAddresses (mc.target.getReg ms r + off) ∧
+          isValidMappedWrite (mc.target.getPc ms) nb
+            (HolAddr.addr r off) reg pc' mc.target ms mc.progAddresses :=
+        ⟨hguard1, hshared, hvalid⟩
+      have hcall' : callFFIHOL ffi
+          (HolFfiName.sharedMem HolShmemOp.mappedWrite) [nb]
+          ((if nb = 0 then
+              HolByte.wordToBytes (mc.target.getReg ms reg) false
+            else HolByte.wordToBytesAux nb.toNat
+              (mc.target.getReg ms reg) false) ++
+            HolByte.wordToBytes (mc.target.getReg ms r + off) false) =
+          .final outcome := by
+        simpa only [hname, hws1, hws2] using hcall
+      simp only [holEvaluate', if_neg hprog, if_neg hhalt, if_neg hcc,
+        hfind, hname, hlook, if_pos hguard, hcall']
+    · rcases hdisj with ⟨⟨s, hsName, hsNe⟩, hlook, hread⟩
+      have hcall' : callFFIHOL ffi (HolFfiName.extCall s) ws1 ws2 =
+          .final outcome := by
+        simpa only [hsName] using hcall
+      simp only [holEvaluate', if_neg hprog, if_neg hhalt, if_neg hcc,
+        hfind, hsName, hlook, hread, hcall']
 
 end Flapjack
