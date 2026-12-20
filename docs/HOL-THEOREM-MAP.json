@@ -170840,5 +170840,23 @@
   "hol_line": 208,
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with the typed capture trace_rel_IMP_bisimilar_up_to_oom_typed: HOL states ∀ exact ffi_st src trgt, ffi_invariant FinalFFI src ∧ ffi_invariant FinalFFI trgt ∧ EVERY P ffi_st ∧ (∀ n, trace_rel exact (trace_prefix n (list_oracle, ffi_st) src) (trace_prefix n (list_oracle, ffi_st) trgt)) ⇒ same_up_to_oom exact src trgt ffi_st, with P : ffi_outcome + word8 list -> bool free and generalized after the explicit quantifiers. Lean holTraceRel_IMP_bisimilarUpToOom keeps binder order exact, ffiSt, src, trgt, P, h, fixes the source/target result carriers ItreeResult/TargetItreeResult and the finalFFI function for each (the overloaded HOL FinalFFI constructor), renders EVERY P ffi_st as ffiSt.all P = true, and keeps the same conjunction premise as one hypothesis. The proof inducts on ffiSt with src and trgt generalized, splits the target out-of-memory root first, and then case-splits the source and target roots and the list-oracle head and length conditions; trace-prefix equations for the path-function carrier and list oracle are explicit private helpers. The proof is longer than 2x HOL's proof because those path-function trace equations, constructor inversion, and length/zip comparisons are explicit. No type-indexed word carrier occurs; word8 is the fixed BitVec 8 carrier."
+},
+{
+  "lean_path": "Flapjack/Misc/Sptree.lean",
+  "lean_name": "sptAcc",
+  "hol_path": "HOL/src/finite_maps/sptreeScript.sml",
+  "hol_name": "spt_acc_def",
+  "hol_line": 750,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture spt_acc_def_typed in scripts/hol-probes/sptree_typed_probe.out: HOL spt_acc i k has the two clauses spt_acc i 0 = i and spt_acc i (SUC k) = spt_acc (i + if EVEN (SUC k) then 2 * lrnext i else lrnext i) (k DIV 2). Lean sptAcc keeps binder order index, key and both clauses: key 0 returns index, successor uses (key + 1) % 2 = 0 for EVEN (SUC key), sptAcc (index + if ... then 2 * lrNext index else lrNext index) (key / 2) for DIV 2, and the same recursive arithmetic. No word, finite-map or mlstring carrier occurs."
+},
+{
+  "lean_path": "Flapjack/Misc/Sptree.lean",
+  "lean_name": "sptDifference",
+  "hol_path": "HOL/src/finite_maps/sptreeScript.sml",
+  "hol_name": "difference_def",
+  "hol_line": 319,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture difference_def_typed in scripts/hol-probes/sptree_typed_probe.out: HOL difference removes every key in the right tree while retaining left payloads, with independent left/right value types and clauses difference LN t = LN, difference (LS a) t (case right: LN/BN keep LS a, LS/BS return LN), difference (BN t1 t2) t (LN/LS keep BN, BN/BS recurse with mk_BN), and difference (BS t1 a t2) t (LN keeps BS, LS returns BN t1 t2, BN recurses with mk_BS, BS recurses with mk_BN). Lean sptDifference keeps the same independent α β carrier, result α, and clauses over the exact Spt constructors with the same case split on the right tree; HOL's isEmpty overload in the first clause is t = LN, matching the Lean .ln branch. No word, finite-map or mlstring carrier occurs."
 }
 ]

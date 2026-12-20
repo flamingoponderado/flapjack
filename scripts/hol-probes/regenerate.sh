@@ -4245,7 +4245,7 @@ run_probe pan_common_props_genlist_probeScript.sml pan_common_props_genlist_prob
 # Unlike CakeML sources, this is deliberately rooted at the separate HOL
 # checkout; check-hol-refs.py currently cannot encode such a path.
 run_probe fupdate_list_append_commutes_probeScript.sml fupdate_list_append_commutes_probe.out \
-  source_theorem overlap_lookup_equal \
+  source_theorem overlap_lookup_equal source_theorem_typed \
   "$hol_dir/src/finite_maps/finite_mapScript.sml" \
   "$hol_dir/src/finite_maps"
 
@@ -12283,7 +12283,7 @@ run_probe sptree_typed_probeScript.sml sptree_typed_probe.out \
   subspt_lookup_typed subspt_trans_typed subspt_union_typed ALL_DISTINCT_MAP_FST_toAList_typed \
   domain_difference_typed domain_fromAList_typed domain_insert_typed MEM_toAList_typed insert_union_typed \
   union_assoc_typed union_insert_LN_typed union_num_set_sym_typed spt_eq_thm_typed insert_notEmpty_typed \
-  lookup_difference_typed wf_delete_typed wf_difference_typed wf_fromAList_typed wf_insert_typed \
+  lookup_difference_typed difference_def_typed spt_acc_def_typed wf_delete_typed wf_difference_typed wf_fromAList_typed wf_insert_typed \
   wf_inter_typed wf_union_typed inter_def_typed mk_wf_def_typed toList_def_typed toListA_def_typed \
   size_insert_typed fromAList_toAList_typed domain_empty_typed \
   spt_left_def_typed spt_right_def_typed spt_center_def_typed \

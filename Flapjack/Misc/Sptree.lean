@@ -582,8 +582,8 @@ theorem lrNext_offset_two (index : Nat) :
           omega
 
 /-- HOL `sptree$spt_acc` (`HOL/src/finite_maps/sptreeScript.sml:750-755`):
-the key at local index `key` when a subtree is rooted at `index`. This is
-external HOL-library support and is intentionally untagged. -/
+the key at local index `key` when a subtree is rooted at `index`. -/
+@[hol "HOL/src/finite_maps/sptreeScript.sml" "spt_acc_def" 750]
 def sptAcc (index : Nat) : Nat → Nat
   | 0 => index
   | key + 1 =>
@@ -1140,8 +1140,8 @@ theorem sptDomain_sptInter {α β : Type} (left : Spt α) (right : Spt β) :
 remove every key present in the right tree while retaining the left payloads.
 The right value type is independent because its payloads are never read. The
 recursive clauses and `sptMkBN`/`sptMkBS` collapse behavior follow the HOL
-definition clause by clause. This helper remains untagged pending its own
-source review; its external source location does not prohibit a tag. -/
+definition clause by clause. -/
+@[hol "HOL/src/finite_maps/sptreeScript.sml" "difference_def" 319]
 def sptDifference {α β : Type} : Spt α → Spt β → Spt α
   | .ln, _ => .ln
   | .ls value, right =>

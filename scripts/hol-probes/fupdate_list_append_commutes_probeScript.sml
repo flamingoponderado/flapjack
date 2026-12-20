@@ -50,3 +50,8 @@ val _ = print_eval "overlap_right_lookup"
 val _ = print_eval "overlap_lookup_equal"
   (``FLOOKUP (^fm |++ ^l1 |++ ^overlap) 1 =
      FLOOKUP (^fm |++ ^overlap |++ ^l1) 1``);
+
+val _ = Globals.show_types := true;
+val _ = print ("source_theorem_typed=");
+val _ = print_term (concl FUPDATE_LIST_APPEND_COMMUTES);
+val _ = print "\n";

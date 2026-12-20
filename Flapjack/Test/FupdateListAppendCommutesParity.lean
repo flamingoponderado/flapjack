@@ -17,9 +17,10 @@ Regression checks for the external HOL theorem
 `cakeml/pancake/proofs/pan_to_crepProofScript.sml:1001,1197`.
 
 The committed direct HOL observation is
-`scripts/hol-probes/fupdate_list_append_commutes_probe.out`. The general Lean
-port is intentionally untagged because the reference checker currently only
-accepts `cakeml/...sml` source paths. -/
+`scripts/hol-probes/fupdate_list_append_commutes_probe.out`, including the
+typed `source_theorem_typed` row. The general Lean port remains untagged
+because its raw `FiniteMap` carrier admits infinite support unlike HOL's
+finite-support `|->` carrier. -/
 
 namespace Flapjack.Test.FupdateListAppendCommutesParity
 
