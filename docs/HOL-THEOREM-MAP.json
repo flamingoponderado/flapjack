@@ -170702,5 +170702,134 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with the typed capture itree_machine_semantics_typed: HOL states the conjunction of three equivalences for machine_sem mc ffi ms on Terminate outcome io_list, Diverge io_trace, and Fail. Lean holItree_machine_semantics keeps binder order mc, ffi, ms, outcome, io_list, io_trace, renders machine_sem as machineSemHOL with HolBehaviour .terminate/.diverge/.fail, machine_sem_itree as holMachineSemItree, trace_prefix as tracePrefix, Final_event as the HolFinalEvent record { name := s, configuration := conf, bytes := ws, outcome := out }, and the Diverge lprefix_lub image as the predicate fun ll => ∃ io, (∃ n res, tracePrefix n (ffi.oracle, ffi.ffiState) (holMachineSemItree (mc, ms)) = (io, res)) ∧ HolLList.fromList (ffi.ioEvents ++ io) = ll. The HOL if on outcome is rendered with the local noncomputable Classical.propDecidable instance (proof-irrelevant decidability, no added premise; same convention as other reviewed if-over-Prop statements). io_events is ffi.ioEvents and lprefix_lub is HolLList.lprefixLub. The proof uses the shared trace-prefix/machine-result lemmas and is longer than 2x the HOL proof (disclosed beside the declaration and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "holPrune",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "prune",
+  "hol_line": 15,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the HOL CoInductive prune and typed captures prune_typed (the prune_rules statement), prune_cases_typed and prune_coind_typed: HOL defines prune P exact over a source (α, β, result) itree and a target (α, β, target_itreeSem$result) itree by the six rules Div/Div, Ret Termination match, source Error against target Error, exact false with any source and target Ret OutOfMemory, Ret (FinalFFI x y) match, and Vis d f/Vis d g when P x implies the children are related. Lean holPrune is membership in the greatest fixed point of holPruneFunctional with the same input type α and event type β, fixed source and target result carriers, the fixed FinalFFI payload tuple, exact = false for HOL F, and Prop-valued relation. The generated local CoInductive principles are private proof infrastructure, not separate source declarations; no type-indexed word carrier occurs."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "holSameUpToOom",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "same_up_to_oom_def",
+  "hol_line": 24,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture same_up_to_oom_def_typed: same_up_to_oom exact a b ys holds when Div/Div, Ret Termination/Ret Termination, Ret Error/Ret Error, exact is false and b is Ret OutOfMemory, matching Ret FinalFFI pairs, or Vis d f/Vis d g with the continuation relation selected by case ys of [] => T | x::xs => recursive relation on xs. Lean holSameUpToOom keeps the type parameters α (tree input and list elements) and β (event), the fixed source-target result carriers, exact = false for HOL not exact, and the same list case split, written as two definitional equations for [] and x::xs."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "holBisimilarUpToOom",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "bisimilar_up_to_oom_def",
+  "hol_line": 36,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture bisimilar_up_to_oom_def_typed: bisimilar_up_to_oom exact P a b is ∀ xs, EVERY P xs implies same_up_to_oom exact a b xs. Lean holBisimilarUpToOom keeps binder order exact, P, a, b and implicit input and event types, renders EVERY P xs as xs.all P = true, and calls holSameUpToOom with the same exactness flag."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "holListOracle",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "list_oracle_def",
+  "hol_line": 40,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture list_oracle_def_typed: HOL generalizes the unused name type α and the two byte-list argument types β and γ, with state type (ffi_outcome + word8 list) list; the three clauses are list_oracle name [] = Oracle_final FFI_diverged, list_oracle name (INR x::rest) = Oracle_return rest x, and list_oracle name (INL l::rest) = Oracle_final l. Lean holListOracle has the same independent type parameters α β γ, fixed state type List (HolFfiOutcome ⊕ List (BitVec 8)), the same pattern clauses in the same order, and returns HolOracleResult over that state."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "holMakeFfi",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "make_ffi_def",
+  "hol_line": 46,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture make_ffi_def_typed: make_ffi xs is the ffi_state record with io_events = [], ffi_state = xs, oracle = list_oracle, for xs : (ffi_outcome + word8 list) list. Lean holMakeFfi constructs HolFfiState with the same three fields and values, specializing the polymorphic holListOracle to HolOracle over List (HolFfiOutcome ⊕ List (BitVec 8)); record field names and order follow the reviewed HolFfiState carrier."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "HolTraceRel",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "trace_rel",
+  "hol_line": 54,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed captures trace_rel_typed (the trace_rel_rules statement), trace_rel_cases_typed and trace_rel_ind_typed: HOL Inductive trace_rel is polymorphic over the list element type α and relates (α list × result option) to (α list × target_itreeSem$result option). The four rules are identical io/none pairs, identical io/Termination pairs, identical FinalFFI constructor pairs, and isPREFIX io' io implying trace_rel F (io, res) (io', SOME OutOfMemory). Lean HolTraceRel is the corresponding Prop-valued indexed inductive with implicit list element type α, the same four constructors and prefix orientation io' <+: io (HOL isPREFIX io' io), and constructors finalFFI/outOfMemory carrying the concrete result constructors. Generated HOL rules/induction are mirrored by Lean cases/recursor."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "HolFfiInvariant",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "ffi_invariant",
+  "hol_line": 64,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed captures ffi_invariant_typed (the ffi_invariant_rules statement) and ffi_invariant_coind_typed: HOL CoInductive ffi_invariant f t has f : α # β # γ list -> ffi_outcome -> δ and t : (ffi_outcome + ε list, α # β # γ list, δ) itree, with the three rules Ret x when x differs from every f e input, Div, and Vis e g when g(INL outcome) = Ret(f e outcome), mismatching-length g(INR input) = Ret(f e FFI_failed), and equal-length recursion. Lean HolFfiInvariant is membership in the greatest fixed point of holFfiInvariantFunctional with five independent type parameters {A B γ δ ρ} mirroring α, β, γ, ε, δ, HolDivItree as the itree carrier, and the same three rules and predicates. total_function_inhabitants records the single [Nonempty ρ] instance that renders HOL's inhabited result type for the HolDivItree carrier (whose bad paths use holArb); it is used only through that reviewed carrier and authorises no other instance, hypothesis, or statement change. The generated CoInductive cases/coind principles are private helper lemmas."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "HolFfiRespectsConvention",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "ffi_respects_convention",
+  "hol_line": 73,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed captures ffi_respects_convention_typed (the ffi_respects_convention_rules statement) and ffi_respects_convention_coind_typed: HOL CoInductive ffi_respects_convention P (f,st) has P : ffi_outcome + word8 list -> bool, f : α -> δ -> β -> γ -> δ oracle_result with four independent type variables, and the single rule that for all s ws1 ws2 st' ws final, Oracle_return st' ws implies P(INR ws) and recursive convention for (f,st'), and Oracle_final final implies P(INL final). Lean renders it as membership in the greatest fixed point over pairs (f,st) with the same four independent type variables, the same return/final implications, P (.inr ws) = true and P (.inl final) = true for HOL's bool coercion, and no type-indexed word carrier."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "holPrune_eq_bisimilar_up_to_oom",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "prune_eq_bisimilar_up_to_oom",
+  "hol_line": 84,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture prune_eq_bisimilar_up_to_oom_typed: HOL states bisimilar_up_to_oom exact P a b ⇔ prune P exact a b for the same implicit input and event types, P, exactness flag, and source/target result carriers. Lean holPrune_eq_bisimilar_up_to_oom preserves binder order exact, P, a, b and proves the forward direction by holPrune_coind with R = bisimilarity, using the [] and x::xs cases of holSameUpToOom and holDivVis injectivity, and the reverse by induction on the list with holPrune_cases. The proof is longer than 2x HOL's proof because CoInductive/Vis inversion and list induction are explicit."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "holTraceRelCons",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "trace_rel_CONS",
+  "hol_line": 123,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture trace_rel_CONS_typed: HOL proves trace_rel exact (io1::ios1, res1) (io2::ios2, res2) ⇔ io1 = io2 ∧ trace_rel exact (ios1,res1) (ios2,res2) for an arbitrary list element type α. Lean holTraceRelCons keeps the implicit α and explicit binder order exact, io1, ios1, res1, io2, ios2, res2, and the same iff and conjuncts. The proof inverts the four indexed constructors explicitly and uses List.cons_prefix_cons for the OutOfMemory prefix; it is longer than 2x the short HOL proof because indexed constructor inversion is written out (trace_rel_rules/simps are private helpers)."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "holFfiInvariant_itreeOf",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "ffi_invariant_itree_of",
+  "hol_line": 146,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture ffi_invariant_itree_of_typed: HOL states ffi_invariant FinalFFI (itree_of st env prog). Lean holFfiInvariant_itreeOf keeps st, env, prog binder order (with st : State σ), uses holItreeOf and HolFfiInvariant ItreeResult.finalFFI, and proves the coinduction condition for the relation t = holInterp env e by unfolding holInterpEq and case-splitting holStepUntilHalt; each Act continuation is matched by the FinalFFI/failed handlers and the recursive R witness. The proof is longer than 2x HOL's short proof because the coinduction relation and step cases are explicit. It observes holItreeOf, whose closure reaches the reviewed reals_as_rational_cuts renderings through holInterp/holStepUntilHalt/holDstep; the row records the inherited assumption (SOUNDNESS item 8) without carrying the qualifier."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "holFfiInvariant_machineSemItree",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "ffi_invariant_machine_sem_itree",
+  "hol_line": 157,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture ffi_invariant_machine_sem_itree_typed: HOL states ffi_invariant FinalFFI (machine_sem_itree (mc, ms)) with mc : (α, β, γ) machine_config. Lean holFfiInvariant_machineSemItree keeps explicit mc, ms and implicit width, state, projection with [NeZero width], uses HolFfiInvariant TargetItreeResult.finalFFI and holMachineSemItree, and proves the coinduction condition over the relation t = holMachineSemItree (mc, ms) via holMachineSemItree_expand, case-splitting holEval; the Ret branch excludes FinalFFI using the private holEval_ret_ne_finalFFI helper built from holEval_alt_def and holEvalTo'_Ret_FinalFFI, and the Vis branches cover FinalFFI/failed and recursive machine_sem_itree continuations. The proof is longer than 2x HOL's proof because the coinduction relation, helper, and cases are explicit. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig and TargetItreeSem carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "holExtendNoOom",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "extend_no_oom",
+  "hol_line": 173,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture extend_no_oom_typed: HOL states extend_with_resource_limit' exact behaviours behaviour ∧ (∀ io, behaviour ≠ Terminate Resource_limit_hit io) ⇒ behaviours behaviour. Lean holExtendNoOom keeps binder order exact, behaviours, behaviour, renders the flag as Bool (exact / false) through extendWithResourceLimitPrimeHOL and extendWithResourceLimitHOL, and eliminates the two resource-limit branches by the no-OOM premise. The proof is slightly longer than 2x the short HOL proof because the flag and disjunction cases are explicit."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "holSafeItree_tracePrefix_Error",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "safe_itree_trace_prefix_Error",
+  "hol_line": 182,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture safe_itree_trace_prefix_Error_typed: HOL states ∀ n P ffi io t, ffi_respects_convention P ffi ∧ safe_itree P t ⇒ trace_prefix n ffi t ≠ (io, SOME Error), with P : ffi_outcome + word8 list -> bool, ffi : (ffiname -> α -> word8 list -> word8 list -> α oracle_result) # α, and t : (ffi_outcome + word8 list, ffiname # word8 list # word8 list, result) itree. Lean holSafeItree_tracePrefix_Error keeps binder order n, P, ffi, io, t, h, uses HolFfiRespectsConvention, HolSafeItree, tracePrefix, and the AltSemantics.FfiEvent alias for the event tuple, with HolOracle σ × σ for ffi. The proof inducts on n, case-splits HolSafeItree into Ret termination/FinalFFI/Div/Vis, unfolds tracePrefix for Vis and splits oracle result; the ret branch uses HolFfiRespectsConvention_cases to get P(.inr ws') and recursive convention and applies the induction hypothesis, while the final branch uses P(.inl outcome). The proof is longer than 2x HOL's proof because the induction, convention case splits, and list-oracle trace equation are explicit."
 }
 ]

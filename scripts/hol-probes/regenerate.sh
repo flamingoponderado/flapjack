@@ -11981,6 +11981,23 @@ run_probe target_itree_equiv_typed_probeScript.sml target_itree_equiv_typed_prob
   "$cake_dir/compiler/backend/semantics/target_itreeEquivScript.sml" \
   "$cake_dir/compiler/backend/semantics"
 
+run_probe backend_itree_proof_typed_probeScript.sml \
+  backend_itree_proof_typed_probe.out \
+  prune_typed prune_cases_typed prune_coind_typed \
+  same_up_to_oom_def_typed bisimilar_up_to_oom_def_typed \
+  list_oracle_def_typed make_ffi_def_typed \
+  trace_rel_typed trace_rel_cases_typed trace_rel_ind_typed \
+  ffi_invariant_typed ffi_invariant_coind_typed \
+  ffi_respects_convention_typed ffi_respects_convention_coind_typed \
+  prune_eq_bisimilar_up_to_oom_typed trace_rel_CONS_typed \
+  ffi_invariant_itree_of_typed ffi_invariant_machine_sem_itree_typed \
+  extend_no_oom_typed safe_itree_trace_prefix_Error_typed \
+  trace_rel_IMP_bisimilar_up_to_oom_typed \
+  oracle_IMP_itree_preservation_typed itree_compile_correct_typed \
+  machine_sem_total_typed \
+  "$cake_dir/compiler/backend/proofs/backend_itreeProofScript.sml" \
+  "$cake_dir/compiler/backend/proofs"
+
 run_probe crep_lang_typed_probeScript.sml crep_lang_typed_probe.out \
   assign_ret_def_typed assigned_free_vars_def_typed assigned_vars_def_typed var_cexp_def_typed exps_def_typed nested_seq_def_typed load_globals_def_typed nested_decs_def_typed \
   store_globals_def_typed stores_def_typed exp_typed load_shape_def_typed prog_typed \
