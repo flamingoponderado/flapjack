@@ -632,7 +632,9 @@ theorem holEvaluate'_ioEventsMono {width : Nat} [NeZero width]
 
 set_option maxHeartbeats 800000 in
 /-- HOL `evaluate'_add_clock` (`target_itreeEquivScript.sml:198-208`).  The
-    proof is longer than 2x the HOL proof because it expands the step cases. -/
+    proof is longer than 2x the HOL proof because it expands the step cases.
+    The binder order keeps HOL's nested scope: premise `h`, then `k'`, then
+    `hle`. -/
 @[hol "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml"
   "evaluate'_add_clock" 198 (words_as_type_indexed_bitvec)]
 theorem holEvaluate'_addClock {width : Nat} [NeZero width]
@@ -641,8 +643,8 @@ theorem holEvaluate'_addClock {width : Nat} [NeZero width]
     (k : Nat) (ms : state)
     (res : MachineResult × MachineConfig width state projection ×
       state × HolFfiState σ)
-    (k' : Nat)
-    (h : holEvaluate' mc ffi k ms = res ∧ res.1 ≠ .timeOut) (hle : k ≤ k') :
+    (h : holEvaluate' mc ffi k ms = res ∧ res.1 ≠ .timeOut)
+    (k' : Nat) (hle : k ≤ k') :
     holEvaluate' mc ffi k' ms = res := by
   induction k generalizing mc ffi ms res k' with
   | zero =>
@@ -657,7 +659,7 @@ theorem holEvaluate'_addClock {width : Nat} [NeZero width]
       have hk' : k' = (k' - 1) + 1 := by omega
       rw [hk', (holEvaluate'_step mc ffi ms (k' - 1)).2]
       simp only [h1]
-      exact ih mc1 ffi1 ms1 res (k' - 1) h (by omega)
+      exact ih mc1 ffi1 ms1 res h (k' - 1) (by omega)
     | error =>
       have hk' : k' = (k' - 1) + 1 := by omega
       rw [hk', (holEvaluate'_step mc ffi ms (k' - 1)).2]
@@ -689,10 +691,10 @@ theorem holEvaluate'_agree {width : Nat} [NeZero width]
     res1 = res2 := by
   rcases h with ⟨h1, h2, hnt1, hnt2⟩
   rcases le_total k1 k2 with hle | hle
-  · have hadd := holEvaluate'_addClock mc ffi k1 ms res1 k2 ⟨h1, hnt1⟩ hle
+  · have hadd := holEvaluate'_addClock mc ffi k1 ms res1 ⟨h1, hnt1⟩ k2 hle
     rw [← h2]
     exact hadd.symm
-  · have hadd := holEvaluate'_addClock mc ffi k2 ms res2 k1 ⟨h2, hnt2⟩ hle
+  · have hadd := holEvaluate'_addClock mc ffi k2 ms res2 ⟨h2, hnt2⟩ k1 hle
     rw [← h1]
     exact hadd
 
@@ -713,7 +715,7 @@ theorem holEvaluate'_removeClock {width : Nat} [NeZero width]
   rcases h with ⟨hk, hto, hle⟩
   by_contra hne
   have hadd := holEvaluate'_addClock mc ffi k' ms
-    (holEvaluate' mc ffi k' ms) k ⟨rfl, hne⟩ hle
+    (holEvaluate' mc ffi k' ms) ⟨rfl, hne⟩ k hle
   rw [hk] at hadd
   have hcontra : (holEvaluate' mc ffi k' ms).1 = .timeOut := by
     rw [← hadd]
