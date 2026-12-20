@@ -4921,6 +4921,411 @@ private theorem dstepResultRel_dtypeError_in {α : Type} {a : DstepResult}
   cases h with
   | dtypeError => rfl
 
+private theorem holStepUntilHalt_act_iff (env : SemEnv Value)
+    (e : DstepResult) (dst : Dstate)
+    (ev : HolFfiName × List (BitVec 8) × List (BitVec 8) × Nat ×
+      SemEnv Value × List Ctxt)
+    (locs : Locs) (pat : Pat) (dcs : List DeclCtxtFrame) :
+    holStepUntilHalt env e = .act dst ev locs pat dcs ↔
+      ∃ n, holStepN env n e = .dffi dst ev locs pat dcs := by
+  unfold holStepUntilHalt
+  cases hopt : holOptionSome
+      (fun n => holIsHalt (holStepN env n e) = true) with
+  | none =>
+      constructor
+      · intro h
+        cases h
+      · rintro ⟨n, hn⟩
+        have hnHalt : holIsHalt (holStepN env n e) = true := by
+          rw [hn]
+          rfl
+        exact (holOptionSome_none hopt n hnHalt).elim
+  | some k =>
+      have hk := holOptionSome_some hopt
+      dsimp only
+      cases hs : holStepN env k e with
+      | dstep dst' dev dcs' =>
+          simp only [hs] at hk
+          simp [holIsHalt] at hk
+      | dtypeError =>
+          constructor
+          · intro h
+            cases h
+          · rintro ⟨n, hn⟩
+            have hnHalt : holIsHalt (holStepN env n e) = true := by
+              rw [hn]
+              rfl
+            have hEq := holIsHaltStepNEq k n env e ⟨hk, hnHalt⟩
+            simp only [hs] at hEq
+            rw [hn] at hEq
+            cases hEq
+      | ddone =>
+          constructor
+          · intro h
+            cases h
+          · rintro ⟨n, hn⟩
+            have hnHalt : holIsHalt (holStepN env n e) = true := by
+              rw [hn]
+              rfl
+            have hEq := holIsHaltStepNEq k n env e ⟨hk, hnHalt⟩
+            simp only [hs] at hEq
+            rw [hn] at hEq
+            cases hEq
+      | draise v =>
+          constructor
+          · intro h
+            cases h
+          · rintro ⟨n, hn⟩
+            have hnHalt : holIsHalt (holStepN env n e) = true := by
+              rw [hn]
+              rfl
+            have hEq := holIsHaltStepNEq k n env e ⟨hk, hnHalt⟩
+            simp only [hs] at hEq
+            rw [hn] at hEq
+            cases hEq
+      | dffi st ev' l p c =>
+          constructor
+          · intro h
+            cases h
+            exact ⟨k, hs⟩
+          · rintro ⟨n, hn⟩
+            have hnHalt : holIsHalt (holStepN env n e) = true := by
+              rw [hn]
+              rfl
+            have hEq := holIsHaltStepNEq k n env e ⟨hk, hnHalt⟩
+            rw [hs, hn] at hEq
+            cases hEq
+            simp
+
+private theorem holStepUntilHalt_act_step (env : SemEnv Value)
+    (dsta : Dstate) (deva : Deval) (dcs : List DeclCtxtFrame)
+    (dstA : Dstate)
+    (ev : HolFfiName × List (BitVec 8) × List (BitVec 8) × Nat ×
+      SemEnv Value × List Ctxt)
+    (locs : Locs) (pat : Pat) (dcsA : List DeclCtxtFrame)
+    (hact : holStepUntilHalt env (.dstep dsta deva dcs) =
+      .act dstA ev locs pat dcsA) :
+    ∃ (k : Nat) (dstK : Dstate) (devK : Deval)
+      (dcsK : List DeclCtxtFrame),
+      holStepN env k (.dstep dsta deva dcs) = .dstep dstK devK dcsK ∧
+      holDstep env dstK devK dcsK = .dffi dstA ev locs pat dcsA ∧
+      ∀ l, l < k →
+        ¬ (holIsHalt (holStepN env l (.dstep dsta deva dcs)) = true) := by
+  obtain ⟨n, hn⟩ := (holStepUntilHalt_act_iff env _ _ _ _ _ _).mp hact
+  have hhaltn : holIsHalt (holStepN env n (.dstep dsta deva dcs)) = true := by
+    rw [hn]
+    rfl
+  obtain ⟨m, _hmn, hstepSame, hmin⟩ :=
+    holIsHaltStepNMin n env (.dstep dsta deva dcs) hhaltn
+  have hm0 : m ≠ 0 := by
+    intro hm
+    subst hm
+    have hstep0 : holStepN env 0 (.dstep dsta deva dcs) =
+        .dstep dsta deva dcs := rfl
+    rw [hstep0, hn] at hstepSame
+    cases hstepSame
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm0
+  have hnotHaltK : ¬ (holIsHalt (holStepN env k
+      (.dstep dsta deva dcs)) = true) := hmin k (Nat.lt_succ_self k)
+  have hkform : ∃ (dstK : Dstate) (devK : Deval)
+      (dcsK : List DeclCtxtFrame),
+      holStepN env k (.dstep dsta deva dcs) = .dstep dstK devK dcsK := by
+    cases hk : holStepN env k (.dstep dsta deva dcs) with
+    | dstep dstK devK dcsK => exact ⟨dstK, devK, dcsK, rfl⟩
+    | dtypeError => simp [holIsHalt, hk] at hnotHaltK
+    | ddone => simp [holIsHalt, hk] at hnotHaltK
+    | draise v => simp [holIsHalt, hk] at hnotHaltK
+    | dffi st ev l p c => simp [holIsHalt, hk] at hnotHaltK
+  obtain ⟨dstK, devK, dcsK, hK⟩ := hkform
+  refine ⟨k, dstK, devK, dcsK, hK, ?_, ?_⟩
+  · have hSucc : holStepN env (k + 1) (.dstep dsta deva dcs) =
+        holDstep env dstK devK dcsK := by
+      rw [(holStepNAtDef env (.dstep dsta deva dcs) k).2, hK]
+    rw [← hSucc, hstepSame, hn]
+  · intro l hl
+    exact hmin l (by omega)
+
+private theorem dstateRel_setFfi {α : Type} (dst : Dstate) (st : State α)
+    (ffi : HolFfiState α) (h : dstateRel dst st) :
+    dstateRel dst { st with ffi := ffi } := by
+  simpa [dstateRel] using h
+
+private theorem tracePrefixDec_err_forward {α : Type} (dsta : Dstate)
+    (st : State α) (deva : Deval) (devb : DeclEval)
+    (oracle : HolOracle α) (ffiSt : α) (env : SemEnv Value)
+    (dcs : List DeclCtxtFrame)
+    (hdrel : dstateRel dsta st) (hdevrel : DevalRel deva devb)
+    (hErr : holStepUntilHalt env (.dstep dsta deva dcs) = .err) :
+    ∃ (dst : SmallDeclState α) (ffi' : HolFfiState α),
+      Relation.ReflTransGen (smallDeclStepReln env)
+        ({ st with ffi := HolFfiState.mk oracle ffiSt st.ffi.ioEvents },
+          devb, dcs) dst ∧
+      dgetFfi (.dstep dst) = some ffi' ∧
+      ffi'.ioEvents = st.ffi.ioEvents ∧
+      smallDeclStep env dst = .dabort .typeError := by
+  let st0 : State α :=
+    { st with ffi := HolFfiState.mk oracle ffiSt st.ffi.ioEvents }
+  have hdrel0 : dstateRel dsta st0 := dstateRel_setFfi dsta st _ hdrel
+  have hrel0 : DstepResultRel (.dstep dsta deva dcs)
+      (.dstep (st0, devb, dcs)) := DstepResultRel.dstep hdrel0 hdevrel
+  obtain ⟨n, hh⟩ := (holStepUntilHalt_err_iff env _).mp hErr
+  have hhalt : holIsHalt (holStepN env n (.dstep dsta deva dcs)) = true := by
+    rw [hh]
+    rfl
+  obtain ⟨m, _hmn, hstepSame, hmin⟩ :=
+    holIsHaltStepNMin n env (.dstep dsta deva dcs) hhalt
+  have hm0 : m ≠ 0 := by
+    intro hm
+    subst hm
+    have hstep0 : holStepN env 0 (.dstep dsta deva dcs) =
+        .dstep dsta deva dcs := rfl
+    rw [hstep0, hh] at hstepSame
+    cases hstepSame
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm0
+  have hnotHaltK : ¬ (holIsHalt (holStepN env k
+      (.dstep dsta deva dcs)) = true) := hmin k (Nat.lt_succ_self k)
+  have hkform : ∃ (dstK : Dstate) (devK : Deval)
+      (dcsK : List DeclCtxtFrame),
+      holStepN env k (.dstep dsta deva dcs) = .dstep dstK devK dcsK := by
+    cases hk : holStepN env k (.dstep dsta deva dcs) with
+    | dstep dstK devK dcsK => exact ⟨dstK, devK, dcsK, rfl⟩
+    | dtypeError => simp [holIsHalt, hk] at hnotHaltK
+    | ddone => simp [holIsHalt, hk] at hnotHaltK
+    | draise v => simp [holIsHalt, hk] at hnotHaltK
+    | dffi st ev l p c => simp [holIsHalt, hk] at hnotHaltK
+  obtain ⟨dstK, devK, dcsK, hK⟩ := hkform
+  have hnotDffiK : ¬ (isDffi (holStepN env k
+      (.dstep dsta deva dcs)) = true) := by
+    rw [hK]
+    simp [isDffi]
+  obtain ⟨hrelK, hffiK⟩ :=
+    holDstepResultRelN k dsta deva dcs (st0, devb, dcs) env
+      ⟨hrel0, hnotDffiK⟩
+  rw [hK] at hrelK
+  obtain ⟨stK, dev2K, hsmallK, hdrelK, hdevK⟩ :=
+    dstepResultRel_dstep_cases hrelK
+  have hSucc : holStepN env (k + 1) (.dstep dsta deva dcs) =
+      holDstep env dstK devK dcsK := by
+    rw [(holStepNAtDef env (.dstep dsta deva dcs) k).2, hK]
+  have hDtype : holDstep env dstK devK dcsK = .dtypeError := by
+    rw [← hSucc, hstepSame, hh]
+  have hnot : ¬ (isDffi (holDstep env dstK devK dcsK) = true) := by
+    rw [hDtype]
+    simp [isDffi]
+  obtain ⟨hrelStep, _⟩ :=
+    holDstepResultRelSingle dstK devK dcsK (stK, dev2K, dcsK) env
+      ⟨DstepResultRel.dstep hdrelK hdevK, hnot⟩
+  rw [hDtype] at hrelStep
+  have hsm : smallDeclStep env (stK, dev2K, dcsK) =
+      .dabort .typeError := dstepResultRel_dtypeError_out hrelStep
+  have hrtc : Relation.ReflTransGen (smallDeclStepReln env)
+      (st0, devb, dcs) (stK, dev2K, dcsK) :=
+    (holDeclStepRelnEqStepNCml env (st0, devb, dcs)
+      (stK, dev2K, dcsK)).mpr ⟨k, hsmallK⟩
+  have hget : dgetFfi (stepNCml env k (.dstep (st0, devb, dcs))) =
+      some stK.ffi := by
+    rw [hsmallK]
+    rfl
+  have hffi0 := hffiK stK.ffi hget
+  have hffiEq : stK.ffi = st0.ffi := by
+    have hsome : some st0.ffi = some stK.ffi := hffi0
+    exact (Option.some.inj hsome).symm
+  refine ⟨(stK, dev2K, dcsK), stK.ffi, ?_, rfl, ?_, hsm⟩
+  · simpa [st0] using hrtc
+  · rw [hffiEq]
+
+private theorem tracePrefixDecError_forward {α : Type} :
+    ∀ (n : Nat) (dsta : Dstate) (st : State α) (deva : Deval)
+      (devb : DeclEval) (oracle : HolOracle α) (ffiSt : α)
+      (env : SemEnv Value) (dcs : List DeclCtxtFrame)
+      (io : List HolIoEvent),
+      dstateRel dsta st → DevalRel deva devb →
+      tracePrefix n (oracle, ffiSt)
+          (holInterp env (.dstep dsta deva dcs)) =
+        (io, some ItreeResult.error) →
+      ∃ (dst : SmallDeclState α) (ffi' : HolFfiState α),
+        Relation.ReflTransGen (smallDeclStepReln env)
+          ({ st with ffi := HolFfiState.mk oracle ffiSt st.ffi.ioEvents },
+            devb, dcs) dst ∧
+        dgetFfi (.dstep dst) = some ffi' ∧
+        ffi'.ioEvents = st.ffi.ioEvents ++ io ∧
+        smallDeclStep env dst = .dabort .typeError := by
+  intro n
+  induction n with
+  | zero =>
+      intro dsta st deva devb oracle ffiSt env dcs io hdrel hdevrel hn
+      simp [tracePrefix] at hn
+  | succ k ih =>
+      intro dsta st deva devb oracle ffiSt env dcs io hdrel hdevrel hn
+      let st0 : State α :=
+        { st with ffi := HolFfiState.mk oracle ffiSt st.ffi.ioEvents }
+      have hdrel0 : dstateRel dsta st0 := dstateRel_setFfi dsta st _ hdrel
+      have hrel0 : DstepResultRel (.dstep dsta deva dcs)
+          (.dstep (st0, devb, dcs)) := DstepResultRel.dstep hdrel0 hdevrel
+      rw [(holTracePrefixInterp oracle ffiSt env
+        (.dstep dsta deva dcs) k).2] at hn
+      cases hs : holStepUntilHalt env (.dstep dsta deva dcs) with
+      | ret =>
+          simp [hs] at hn
+      | div =>
+          simp [hs] at hn
+      | err =>
+          simp [hs] at hn
+          obtain ⟨dst, ffi', hrtc, hget, hioeq, hsm⟩ :=
+            tracePrefixDec_err_forward dsta st deva devb oracle ffiSt env dcs
+              hdrel hdevrel hs
+          exact ⟨dst, ffi', hrtc, hget, by simpa [hn] using hioeq, hsm⟩
+      | act dstA ev locsA patA dcsA =>
+          rcases ev with ⟨s0, conf, ws, lnum, env', cs⟩
+          simp only [hs] at hn
+          cases hor : oracle s0 ffiSt conf ws with
+          | final outcome =>
+              by_cases hk0 : k = 0
+              · subst hk0
+                simp [hor] at hn
+              · simp [hor, hk0] at hn
+          | ret ffiSt' ws' =>
+              by_cases hlen : ws.length = ws'.length
+              · cases htail : tracePrefix k (oracle, ffiSt')
+                    (holInterp env (.dstep { dstA with
+                      refs := dstA.refs.set lnum (.w8array ws') }
+                      (.expVal env' (.val (.conv none [])) cs locsA patA)
+                      dcsA)) with
+                | mk iot rest =>
+                    simp [hor, hlen, htail] at hn
+                    obtain ⟨hioEq, hrest⟩ := hn
+                    have hiotail : io =
+                        HolIoEvent.mk s0 conf (ws.zip ws') :: iot :=
+                      hioEq.symm
+                    rw [hrest] at htail
+                    obtain ⟨j, dstK, devK, dcsK, hstepK, hDffi, hminJ⟩ :=
+                      holStepUntilHalt_act_step env dsta deva dcs dstA
+                        (s0, conf, ws, lnum, env', cs) locsA patA dcsA hs
+                    have hnotDffiK : ¬ (isDffi (holStepN env j
+                        (.dstep dsta deva dcs)) = true) := by
+                      rw [hstepK]
+                      simp [isDffi]
+                    obtain ⟨hrelK, hffiK⟩ :=
+                      holDstepResultRelN j dsta deva dcs (st0, devb, dcs) env
+                        ⟨hrel0, hnotDffiK⟩
+                    rw [hstepK] at hrelK
+                    obtain ⟨stL, dev2L, hsmallK, hdrelL, hdevL⟩ :=
+                      dstepResultRel_dstep_cases hrelK
+                    have hrtc1 : Relation.ReflTransGen
+                        (smallDeclStepReln env) (st0, devb, dcs)
+                        (stL, dev2L, dcsK) :=
+                      (holDeclStepRelnEqStepNCml env (st0, devb, dcs)
+                        (stL, dev2L, dcsK)).mpr ⟨j, hsmallK⟩
+                    cases s0 with
+                    | sharedMem mop =>
+                        exact absurd rfl
+                          (holDstepNotSharedMem env dstK devK dcsK dstA
+                            (.sharedMem mop) conf ws lnum env' cs locsA
+                            patA dcsA mop hDffi)
+                    | extCall sName =>
+                        obtain ⟨envA, ffi, confA, cs2, b, hconfEq,
+                            hdevKEq, hdev2LEq, hlook, hsne, hdgetL,
+                            hsmStep⟩ :=
+                          holDstepResultRelSingleFFIStrong
+                            (α := α) dstK devK dcsK stL dev2L dcsK env
+                            dstA sName conf ws lnum env' cs locsA patA
+                            dcsA
+                            ⟨DstepResultRel.dstep hdrelL hdevL, hDffi⟩
+                        obtain ⟨_envA', _confA', _b', hdstEq, hdcsEq,
+                            _hdevEq', _hconfEq', _hlookEq', _hsneEq'⟩ :=
+                          (holDstepToDffi env dstK devK dcsK dstA sName conf
+                            ws lnum env' cs locsA patA dcsA).mp hDffi
+                        subst dstA
+                        subst dcsA
+                        have hget : dgetFfi (stepNCml env j
+                            (.dstep (st0, devb, dcs))) = some stL.ffi := by
+                          rw [hsmallK]
+                          rfl
+                        have hget0 := hffiK stL.ffi hget
+                        have hffiStL : stL.ffi = st0.ffi := by
+                          have hsome : some st0.ffi = some stL.ffi := hget0
+                          exact (Option.some.inj hsome).symm
+                        have hffiEq : ffi = st0.ffi := by
+                          have hsome : some stL.ffi = some ffi := hdgetL
+                          have h1 : stL.ffi = ffi :=
+                            Option.some.inj hsome
+                          exact h1.symm.trans hffiStL
+                        let evt : HolIoEvent :=
+                          HolIoEvent.mk (.extCall sName) conf (ws.zip ws')
+                        let ffi2 : HolFfiState α :=
+                          HolFfiState.mk stL.ffi.oracle ffiSt'
+                            (stL.ffi.ioEvents ++ [evt])
+                        let st2 : State α :=
+                          { stL with refs := stL.refs.set lnum (.w8array ws'), ffi := ffi2 }
+                        let deva2 : DeclEval :=
+                          .expVal env' (.val (.conv none [])) cs2 locsA patA
+                        have hsmStep2 : smallDeclStep env (stL, dev2L, dcsK) =
+                            .dstep (st2, deva2, dcsK) := by
+                          rw [hsmStep, hffiEq]
+                          dsimp only [st0]
+                          rw [hor]
+                          dsimp only
+                          have hlen' : ¬ ws'.length ≠ ws.length := by
+                            omega
+                          rw [if_neg hlen']
+                        have hrtc12 : Relation.ReflTransGen
+                            (smallDeclStepReln env) (st0, devb, dcs)
+                            (st2, deva2, dcsK) :=
+                          Relation.ReflTransGen.tail hrtc1 hsmStep2
+                        let dsta' : Dstate :=
+                          { dstK with refs := dstK.refs.set lnum (.w8array ws') }
+                        let deva' : Deval :=
+                          .expVal env' (.val (.conv none [])) cs locsA patA
+                        rw [hdevKEq, hdev2LEq] at hdevL
+                        have hctxtTail : ctxtRel cs cs2 := by
+                          cases hdevL with
+                          | expVal hctxt =>
+                              unfold ctxtRel at hctxt ⊢
+                              cases hctxt with
+                              | cons _ htail => exact htail
+                        have hdrel' : dstateRel dsta' st2 := by
+                          unfold dstateRel at hdrelL
+                          rcases hdrelL with ⟨hr, h1, h2, h3⟩
+                          simp [dstateRel, dsta', st2, hr, h1, h2, h3]
+                        have hdevrel' : DevalRel deva' deva2 :=
+                          DevalRel.expVal hctxtTail
+                        have htail' : tracePrefix k (oracle, ffiSt')
+                            (holInterp env (.dstep dsta' deva' dcsK)) =
+                              (iot, some ItreeResult.error) := by
+                          simpa [dsta', deva'] using htail
+                        obtain ⟨dstF, ffiF, hrtcIH, hgetIH, hioIH,
+                            hsmIH⟩ :=
+                          ih dsta' st2 deva' deva2 oracle ffiSt' env
+                            dcsK iot hdrel' hdevrel' htail'
+                        have hst2Start :
+                            { st2 with ffi :=
+                              HolFfiState.mk oracle ffiSt' st2.ffi.ioEvents } =
+                              st2 := by
+                          simp [st2, ffi2, hffiStL, st0]
+                        have hrtcIH' : Relation.ReflTransGen
+                            (smallDeclStepReln env) (st2, deva2, dcsK)
+                            dstF := by
+                          simpa [hst2Start] using hrtcIH
+                        have hrtcAll : Relation.ReflTransGen
+                            (smallDeclStepReln env) (st0, devb, dcs)
+                            dstF := hrtc12.trans hrtcIH'
+                        have hst2io : st2.ffi.ioEvents =
+                            st.ffi.ioEvents ++ [evt] := by
+                          simp [st2, ffi2, hffiStL, st0]
+                        have hioTarget : ffiF.ioEvents =
+                            st.ffi.ioEvents ++ io := by
+                          rw [hioIH, hst2io, hiotail]
+                          simp [List.append_assoc, evt]
+                        exact ⟨dstF, ffiF, hrtcAll, hgetIH, hioTarget,
+                          hsmIH⟩
+              · have hne : ws.length ≠ ws'.length := hlen
+                by_cases hk0 : k = 0
+                · subst hk0
+                  simp [hor, hne] at hn
+                · simp [hor, hne] at hn
+                  rw [if_neg hk0] at hn
+                  simp at hn
+
 private theorem holInterp_ret_error_iff (env : SemEnv Value)
     (e : DstepResult) :
     holInterp env e = holDivTreeRet .error ↔
@@ -5247,6 +5652,323 @@ theorem holInterpRetError {α : Type} (dst : Dstate) (st : State α)
     have herr := (holStepUntilHalt_err_iff env (.dstep dst deva dcs)).mpr
       ⟨n + 1, hSucc⟩
     exact (holInterp_ret_error_iff env (.dstep dst deva dcs)).mpr herr
+
+private theorem list_eq_append_of_prefix {α : Type} {a b : List α}
+    (h : a <+: b) : ∃ c, b = a ++ c := by
+  refine ⟨List.drop a.length b, ?_⟩
+  have ht := (List.prefix_iff_eq_take).mp h
+  calc
+    b = List.take a.length b ++ List.drop a.length b :=
+      (List.take_append_drop a.length b).symm
+    _ = a ++ List.drop a.length b :=
+      (congrArg (fun x => x ++ List.drop a.length b) ht).symm
+
+private theorem list_prefix_append_left_cancel {α : Type}
+    (a b c : List α) (h : a ++ b <+: a ++ c) : b <+: c := by
+  induction a with
+  | nil => simpa using h
+  | cons x xs ih =>
+      rw [List.cons_append, List.cons_append, List.prefix_cons_inj] at h
+      exact ih h
+
+private theorem holInterp_dstep_eq (env : SemEnv Value) (dst : Dstate)
+    (deva : Deval) (dcs : List DeclCtxtFrame) :
+    holInterp env (.dstep dst deva dcs) =
+      holInterp env (holDstep env dst deva dcs) := by
+  rw [holInterpEq env (.dstep dst deva dcs),
+    holInterpEq env (holDstep env dst deva dcs)]
+  rw [holStepUntilHaltTakeStep dst deva dcs env (by simp [holIsHalt])]
+
+private theorem tracePrefixDecError_reverse {α : Type} :
+    ∀ (n : Nat) (dsta : Dstate) (st : State α) (deva : Deval)
+      (devb : DeclEval) (oracle : HolOracle α) (ffiSt : α)
+      (env : SemEnv Value) (dcs : List DeclCtxtFrame)
+      (io : List HolIoEvent) (dst : SmallDeclState α) (ffi' : HolFfiState α),
+      dstateRel dsta st → DevalRel deva devb →
+      stepNCml env n
+          (.dstep ({ st with ffi := HolFfiState.mk oracle ffiSt st.ffi.ioEvents },
+            devb, dcs)) = .dstep dst →
+      dgetFfi (.dstep dst) = some ffi' →
+      ffi'.ioEvents = st.ffi.ioEvents ++ io →
+      smallDeclStep env dst = .dabort .typeError →
+      ∃ m, tracePrefix m (oracle, ffiSt)
+        (holInterp env (.dstep dsta deva dcs)) =
+          (io, some ItreeResult.error) := by
+  intro n
+  induction n with
+  | zero =>
+      intro dsta st deva devb oracle ffiSt env dcs io dst ffi'
+        hdrel hdevrel hstep hget hio hsm
+      let st0 : State α :=
+        { st with ffi := HolFfiState.mk oracle ffiSt st.ffi.ioEvents }
+      have hdstEq : dst = (st0, devb, dcs) := by
+        have h0 : stepNCml env 0 (.dstep (st0, devb, dcs)) =
+            .dstep (st0, devb, dcs) := rfl
+        rw [h0] at hstep
+        injection hstep with hp
+        exact hp.symm
+      rw [hdstEq] at hget hsm
+      have hffiSome : some st0.ffi = some ffi' := by
+        simpa [dgetFfi] using hget
+      have hffi' : ffi' = st0.ffi := (Option.some.inj hffiSome).symm
+      have hio' : st0.ffi.ioEvents = st.ffi.ioEvents ++ io := by
+        rw [← hffi']
+        exact hio
+      have hioEmpty : io = [] := by
+        have hio'' : st.ffi.ioEvents = st.ffi.ioEvents ++ io := by
+          simpa [st0] using hio'
+        have hcancel : st.ffi.ioEvents ++ io = st.ffi.ioEvents ++ [] := by
+          rw [List.append_nil]
+          exact hio''.symm
+        exact List.append_cancel_left hcancel
+      have hdrel0 : dstateRel dsta st0 := dstateRel_setFfi dsta st _ hdrel
+      have hrel0 : DstepResultRel (.dstep dsta deva dcs)
+          (.dstep (st0, devb, dcs)) := DstepResultRel.dstep hdrel0 hdevrel
+      have hpres : ∀ ffi0 : HolFfiState α,
+          dgetFfi (smallDeclStep env (st0, devb, dcs)) = some ffi0 →
+            dgetFfi (.dstep (st0, devb, dcs)) = some ffi0 := by
+        intro ffi0 hget0
+        rw [hsm] at hget0
+        simp [dgetFfi] at hget0
+      have hnoerr : ∀ a : HolFinalEvent,
+          smallDeclStep env (st0, devb, dcs) ≠ .dabort (.ffiError a) := by
+        intro a ha
+        rw [hsm] at ha
+        cases ha
+      have hrelStep :=
+        holDstepResultRelSingle' dsta deva dcs (st0, devb, dcs) env
+          ⟨hpres, hnoerr, hrel0⟩
+      rw [hsm] at hrelStep
+      have hDtype : holDstep env dsta deva dcs = .dtypeError :=
+        dstepResultRel_dtypeError_in hrelStep
+      have hStepN1 : holStepN env 1 (.dstep dsta deva dcs) =
+          .dtypeError := by
+        simp [holStepN, hDtype]
+      have herr := (holStepUntilHalt_err_iff env
+        (.dstep dsta deva dcs)).mpr ⟨1, hStepN1⟩
+      have htrace := (holTracePrefixInterp oracle ffiSt env
+        (.dstep dsta deva dcs) 0).2
+      rw [herr] at htrace
+      simp at htrace
+      refine ⟨1, ?_⟩
+      simpa [hioEmpty] using htrace
+  | succ k ih =>
+      intro dsta st deva devb oracle ffiSt env dcs io dst ffi'
+        hdrel hdevrel hstep hget hio hsm
+      let st0 : State α :=
+        { st with ffi := HolFfiState.mk oracle ffiSt st.ffi.ioEvents }
+      have hdrel0 : dstateRel dsta st0 := dstateRel_setFfi dsta st _ hdrel
+      have hrel0 : DstepResultRel (.dstep dsta deva dcs)
+          (.dstep (st0, devb, dcs)) := DstepResultRel.dstep hdrel0 hdevrel
+      have hstep' : stepNCml env k (smallDeclStep env (st0, devb, dcs)) =
+          .dstep dst := by
+        have hdef : stepNCml env (k + 1) (.dstep (st0, devb, dcs)) =
+            stepNCml env k (smallDeclStep env (st0, devb, dcs)) := rfl
+        rwa [hdef] at hstep
+      cases hfirst : smallDeclStep env (st0, devb, dcs) with
+      | dabort err =>
+          rw [hfirst, holStepNSame.2.2.2.2.2.1 env k err] at hstep'
+          cases hstep'
+      | ddone =>
+          rw [hfirst, holStepNSame.2.2.2.2.1 env k] at hstep'
+          cases hstep'
+      | draise v =>
+          rw [hfirst, holStepNSame.2.2.2.2.2.2 env k v] at hstep'
+          cases hstep'
+      | dstep p =>
+          rcases p with ⟨st2, dev2, dcs2⟩
+          have hfirst' : smallDeclStep env (st0, devb, dcs) =
+              .dstep (st2, dev2, dcs2) := hfirst
+          rw [hfirst'] at hstep'
+          by_cases hsame : st2.ffi = st0.ffi
+          · have hpres : ∀ ffi0 : HolFfiState α,
+                dgetFfi (smallDeclStep env (st0, devb, dcs)) = some ffi0 →
+                  dgetFfi (.dstep (st0, devb, dcs)) = some ffi0 := by
+              intro ffi0 hget0
+              rw [hfirst'] at hget0
+              have hEq : st2.ffi = ffi0 := by
+                simpa [dgetFfi] using hget0
+              rw [← hEq, hsame]
+              simp [dgetFfi]
+            have hnoerr : ∀ a : HolFinalEvent,
+                smallDeclStep env (st0, devb, dcs) ≠
+                  .dabort (.ffiError a) := by
+              intro a ha
+              rw [hfirst'] at ha
+              cases ha
+            have hrelStep :=
+              holDstepResultRelSingle' dsta deva dcs (st0, devb, dcs) env
+                ⟨hpres, hnoerr, hrel0⟩
+            rw [hfirst'] at hrelStep
+            obtain ⟨dstHol, devHol, hHolDstep, hdrelHol,
+                hdevrelHol⟩ := dstepResultRel_dstep_eq hrelStep
+            let nextFfi := HolFfiState.mk oracle ffiSt st2.ffi.ioEvents
+            have hst2Eq : { st2 with ffi := nextFfi } = st2 := by
+              cases st2 with
+              | mk clock refs ffi nts nes es =>
+                  dsimp [nextFfi] at *
+                  rw [hsame]
+            have hstepNew : stepNCml env k (.dstep
+                ({ st2 with ffi := nextFfi }, dev2, dcs2)) = .dstep dst := by
+              simpa [hst2Eq] using hstep'
+            have hio2 : ffi'.ioEvents = st2.ffi.ioEvents ++ io := by
+              simpa [hsame, st0] using hio
+            obtain ⟨m0, hm0⟩ :=
+              ih dstHol st2 devHol dev2 oracle ffiSt env dcs2 io dst ffi'
+                hdrelHol hdevrelHol hstepNew hget hio2 hsm
+            refine ⟨m0, ?_⟩
+            rw [holInterp_dstep_eq env dsta deva dcs, hHolDstep]
+            exact hm0
+          · have hneffi : st0.ffi ≠ st2.ffi :=
+              fun h => hsame h.symm
+            obtain ⟨envB, confM, sF, lnumF, envInner, ccsF, locsF,
+                patF, wsF, ffiStF, wsF', bF, hdevB, hlookF, hsneF,
+                horF, hlenF, hdev2F, hst2F, hdcsF⟩ :=
+              holDeclStepFfiChanged env st0 devb dcs st2 dev2 dcs2
+                ⟨hfirst', hneffi⟩
+            subst dcs2
+            have hor : oracle (.extCall sF) ffiSt confM.explode wsF =
+                .ret ffiStF wsF' := by
+              simpa [st0] using horF
+            have hdevaData : ∃ csHol : List Ctxt,
+                deva = .expVal envB (.val (.litv (.strLit confM)))
+                  ((.capp (.ffi sF) [.loc bF lnumF] [], envInner) ::
+                    csHol) locsF patF ∧
+                ctxtRel csHol ccsF := by
+              rw [hdevB] at hdevrel
+              cases hdevrel with
+              | expVal hctxt =>
+                  rename_i csHol
+                  cases csHol with
+                  | nil => cases hctxt
+                  | cons head csTail =>
+                      rcases head with ⟨holFrame, holEnv⟩
+                      unfold ctxtRel at hctxt
+                      cases hctxt with
+                      | cons hhead htail =>
+                          rcases hhead with ⟨hframe, henveq⟩
+                          cases hframe with
+                          | capp op vs es =>
+                              refine ⟨csTail, ?_, ?_⟩
+                              · simp [henveq]
+                              · unfold ctxtRel
+                                exact htail
+            obtain ⟨csHol, hdevaEq, hctxtTail⟩ := hdevaData
+            have hlookD : storeLookup lnumF dsta.refs =
+                some (.w8array wsF) := by
+              rw [hdrel0.1]
+              exact hlookF
+            have hHolDffi : holDstep env dsta deva dcs =
+                .dffi dsta (.extCall sF, confM.explode, wsF, lnumF,
+                  envInner, csHol) locsF patF dcs := by
+              apply (holDstepToDffi env dsta deva dcs dsta sF confM.explode
+                wsF lnumF envInner csHol locsF patF dcs).mpr
+              refine ⟨envB, confM, bF, rfl, rfl, hdevaEq, rfl, hlookD,
+                hsneF⟩
+            have hHolStep1 : holStepN env 1 (.dstep dsta deva dcs) =
+                .dffi dsta (.extCall sF, confM.explode, wsF, lnumF,
+                  envInner, csHol) locsF patF dcs := by
+              simpa [holStepN] using hHolDffi
+            have hsAct : holStepUntilHalt env (.dstep dsta deva dcs) =
+                .act dsta (.extCall sF, confM.explode, wsF, lnumF,
+                  envInner, csHol) locsF patF dcs :=
+              (holStepUntilHalt_act_iff env _ dsta _ locsF patF dcs).mpr
+                ⟨1, hHolStep1⟩
+            let dsta' : Dstate :=
+              { dsta with refs := dsta.refs.set lnumF (.w8array wsF') }
+            let deva' : Deval :=
+              .expVal envInner (.val (.conv none [])) csHol locsF patF
+            let evtSmall : HolIoEvent :=
+              HolIoEvent.mk (.extCall sF) confM.explode (wsF.zip wsF')
+            have hst2io : st2.ffi.ioEvents = st.ffi.ioEvents ++ [evtSmall] := by
+              rw [hst2F]
+            have hmono := holIoEventsMonoStepNCml env k
+              (st2, dev2, dcs) dst hstep'
+            have hffi'eq : dst.1.ffi = ffi' := by
+              have hsome : some dst.1.ffi = some ffi' := by
+                simpa [dgetFfi] using hget
+              exact Option.some.inj hsome
+            have hprefix2 : st.ffi.ioEvents ++ [evtSmall] <+:
+                st.ffi.ioEvents ++ io := by
+              have hpref := hmono.1
+              rw [hffi'eq, hst2io, hio] at hpref
+              exact hpref
+            have hprefix3 : [evtSmall] <+: io :=
+              list_prefix_append_left_cancel _ _ _ hprefix2
+            cases io with
+            | nil => simp at hprefix3
+            | cons ihead itail =>
+                obtain ⟨hheadEq, _⟩ := List.cons_prefix_cons.mp hprefix3
+                subst ihead
+                have hioIH : ffi'.ioEvents = st2.ffi.ioEvents ++ itail := by
+                  rw [hst2io, hio]
+                  simp [List.append_assoc]
+                let nextFfi2 := HolFfiState.mk oracle ffiStF st2.ffi.ioEvents
+                have hst2Eq2 : { st2 with ffi := nextFfi2 } = st2 := by
+                  simp [nextFfi2, hst2F, st0]
+                have hstepIH : stepNCml env k (.dstep
+                    ({ st2 with ffi := nextFfi2 }, dev2, dcs)) =
+                    .dstep dst := by
+                  simpa [hst2Eq2] using hstep'
+                have hdevrel2 : DevalRel deva' dev2 := by
+                  rw [hdev2F]
+                  exact DevalRel.expVal hctxtTail
+                have hdrel2 : dstateRel dsta' st2 := by
+                  have hr : dsta.refs = st0.refs := hdrel0.1
+                  have hts : dsta.nextTypeStamp = st0.nextTypeStamp :=
+                    hdrel0.2.1
+                  have hes : dsta.nextExnStamp = st0.nextExnStamp :=
+                    hdrel0.2.2.1
+                  have hev : dsta.evalState = st0.evalState :=
+                    hdrel0.2.2.2
+                  rw [hst2F]
+                  simp [dstateRel, dsta', hr, hts, hes, hev]
+                obtain ⟨m0, hm0⟩ :=
+                  ih dsta' st2 deva' dev2 oracle ffiStF env dcs itail
+                    dst ffi' hdrel2 hdevrel2 hstepIH hget hioIH hsm
+                have htrace := (holTracePrefixInterp oracle ffiSt env
+                  (.dstep dsta deva dcs) m0).2
+                rw [hsAct] at htrace
+                simp [hor, hlenF, dsta', deva', hm0] at htrace
+                refine ⟨m0 + 1, ?_⟩
+                simpa [evtSmall] using htrace
+
+/-- HOL `trace_prefix_dec_Error`
+    (`itree_semanticsEquivScript.sml:835-1009`).
+    Longer than 2x HOL's 174-line proof because the forward and reverse
+    step relations, FFI preservation, and minimal-halting-index arguments are
+    spelled out as helper lemmas. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "trace_prefix_dec_Error" 835]
+theorem holTracePrefixDecError {α : Type} (dsta : Dstate) (st : State α)
+    (deva : Deval) (devb : DeclEval) (oracle : HolOracle α)
+    (ffiSt : α) (env : SemEnv Value) (dcs : List DeclCtxtFrame)
+    (io : List HolIoEvent)
+    (h : dstateRel dsta st ∧ DevalRel deva devb) :
+    (∃ n, tracePrefix n (oracle, ffiSt)
+        (holInterp env (.dstep dsta deva dcs)) =
+          (io, some ItreeResult.error)) ↔
+      ∃ (dst : SmallDeclState α) (ffi' : HolFfiState α),
+        Relation.ReflTransGen (smallDeclStepReln env)
+          ({ st with ffi := HolFfiState.mk oracle ffiSt st.ffi.ioEvents },
+            devb, dcs) dst ∧
+        dgetFfi (.dstep dst) = some ffi' ∧
+        ffi'.ioEvents = st.ffi.ioEvents ++ io ∧
+        smallDeclStep env dst = .dabort .typeError := by
+  rcases h with ⟨hdrel, hdevrel⟩
+  constructor
+  · intro htrace
+    obtain ⟨n, hn⟩ := htrace
+    exact tracePrefixDecError_forward n dsta st deva devb oracle ffiSt env
+      dcs io hdrel hdevrel hn
+  · intro hsto
+    obtain ⟨dst, ffi', hrtc, hget, hio, hsm⟩ := hsto
+    obtain ⟨n, hn⟩ :=
+      (holDeclStepRelnEqStepNCml env
+        ({ st with ffi := HolFfiState.mk oracle ffiSt st.ffi.ioEvents },
+          devb, dcs) dst).mp hrtc
+    exact tracePrefixDecError_reverse n dsta st deva devb oracle ffiSt env
+      dcs io dst ffi' hdrel hdevrel hn hget hio hsm
 
 end Flapjack.AltSemantics
 
