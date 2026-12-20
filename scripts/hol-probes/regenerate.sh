@@ -11948,6 +11948,18 @@ run_probe target_itree_sem_typed_probeScript.sml target_itree_sem_typed_probe.ou
   result_typed eval_to_def_typed eval_def_typed machine_sem_itree_def_typed \
   "$cake_dir/compiler/backend/semantics/target_itreeSemScript.sml" \
   "$cake_dir/compiler/backend/semantics"
+run_probe target_itree_props_typed_probeScript.sml target_itree_props_typed_probe.out \
+  machine_sem_itree_typed trace_prefix_machine_sem_itree_typed \
+  machine_sem_itree_eq_typed "eval_to_def_typed" "eval_to_0_typed" \
+  "eval_to_eval_to_typed" "eval_to_step_typed" \
+  "eval_to_step_alt_typed" "eval_to_add_typed" \
+  "eval_to_add_alt_typed" "eval_to_add_clock_typed" \
+  "eval_to_agree_typed" "eval_to_remove_clock_typed" \
+  "eval_to_min_typed" "eval_to_Ret_FinalFFI_typed" Sh_not_Ext_typed \
+  not_Sh_Ext_typed "eval_to_1_Vis_typed" eval_typed eval_alt_def_typed \
+  eval_prefix_typed \
+  "$cake_dir/compiler/backend/semantics/target_itreePropsScript.sml" \
+  "$cake_dir/compiler/backend/semantics"
 
 run_probe crep_lang_typed_probeScript.sml crep_lang_typed_probe.out \
   assign_ret_def_typed assigned_free_vars_def_typed assigned_vars_def_typed var_cexp_def_typed exps_def_typed nested_seq_def_typed load_globals_def_typed nested_decs_def_typed \

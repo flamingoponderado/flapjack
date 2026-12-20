@@ -170144,7 +170144,7 @@
   "hol_line": 19,
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
-  "reviewer": "Source comparison with the typed capture eval_to_def_typed: HOL defines eval_to k mc ms as a Div-carrying itree_next value with k=0 giving Div', program-address encoded execution updating nextInterfer and recursively evaluating k-1 when stateOk and unchanged-byte guards hold, halt_pc returning Ret' Termination/OutOfMemory, ccache_pc shifting ccacheInterfer and recurring, and the FFI-entry branch returning Ret' Error or Vis' with mapped read/write/ExtCall events and oracle-shift continuations. Lean holEvalTo keeps the same arguments (k, mc, ms), seed pair (mc, ms), event tuple HolFfiName × List (BitVec 8) × List (BitVec 8), result type TargetItreeResult, the same branches, guards and recursive calls; the Nat pattern match is definitionally the HOL if k = 0 equation, and the impossible shift_seq 1/apply_oracle shapes use reviewed applyOracleHOL/holShiftSeq. The type-indexed HOL words are translated through the reviewed MachineConfig width carrier with [NeZero width] and BitVec width, with fixed word8 as BitVec 8, hence the words qualifier. No clause or premise changes."
+  "reviewer": "Source comparison with the typed capture eval_to_def_typed: HOL defines eval_to k mc ms as a Div-carrying itree_next value with k=0 giving Div', program-address encoded execution updating nextInterfer and recursively evaluating k-1 when ([ms, ms1, ms2].all stateOk) = true and the unchanged-byte guard hold, halt_pc returning Ret' Termination/OutOfMemory, ccache_pc shifting ccacheInterfer and recurring, and the FFI-entry branch returning Ret' Error or Vis' with mapped read/write/ExtCall events and oracle-shift continuations. Lean holEvalTo keeps the same arguments (k, mc, ms), seed pair (mc, ms), event tuple HolFfiName × List (BitVec 8) × List (BitVec 8), result type TargetItreeResult, the same branches, guards and recursive calls; the Nat pattern match is definitionally the HOL if k = 0 equation, and the impossible shift_seq 1/apply_oracle shapes use reviewed applyOracleHOL/holShiftSeq. The type-indexed HOL words are translated through the reviewed MachineConfig width carrier with [NeZero width] and BitVec width, with fixed word8 as BitVec 8, hence the words qualifier. No clause or premise changes."
 },
 {
   "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeSem.lean",
@@ -170164,6 +170164,214 @@
   "hol_line": 117,
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
-  "reviewer": "Source comparison with the typed capture machine_sem_itree_def_typed: HOL defines machine_sem_itree (mc,ms) = itree_unfold_err eval ((λ(_,_,ws) r => LENGTH ws = LENGTH r), FinalFFI, λe => FinalFFI e FFI_failed) (mc,ms). Lean holMachineSemItree keeps the same arguments mc, ms, passes holEval and the same relation/error callbacks (TargetItreeResult.finalFFI, failure fallback .failed) to holDivUnfoldErr, yielding HolDivItree (HolFfiOutcome ⊕ List (BitVec 8)) TargetItreeEvent TargetItreeResult. The global Nonempty TargetItreeResult instance renders HOL's ARB through the HolDivItree carrier without adding a hypothesis. Type-indexed words use the reviewed MachineConfig width translation, hence the words qualifier; no clause or premise changes."
+  "reviewer": "Source comparison with the typed capture machine_sem_itree_def_typed: HOL defines machine_sem_itree (mc,ms) = itree_unfold_err eval ((λ(_,_,ws) r => LENGTH ws = LENGTH r), FinalFFI, λe => FinalFFI e FFI_failed) (mc,ms). Lean holMachineSemItree keeps the same pair argument (mc, ms), passes holEval and the same relation/error callbacks (TargetItreeResult.finalFFI, failure fallback .failed) to holDivUnfoldErr, yielding HolDivItree (HolFfiOutcome ⊕ List (BitVec 8)) TargetItreeEvent TargetItreeResult. The global Nonempty TargetItreeResult instance renders HOL's ARB through the HolDivItree carrier without adding a hypothesis. Type-indexed words use the reviewed MachineConfig width translation, hence the words qualifier; no clause or premise changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holMachineSemItree_expand",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "machine_sem_itree",
+  "hol_line": 13,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture machine_sem_itree_typed: HOL defines machine_sem_itree (mc, ms) by cases on eval (mc, ms), returning Ret for Ret' r, Div for Div', and Vis (s,ws1,ws2) with INL x giving Ret (FinalFFI (s,ws1,ws2) x) and INR y returning machine_sem_itree (f y) when LENGTH ws2 = LENGTH y and Ret (FinalFFI (s,ws1,ws2) FFI_failed) otherwise. Lean holMachineSemItree_expand keeps the pair argument (mc, ms), the same cases on holEval (mc, ms), the same final_FFI/outcome and failed callbacks and the same length comparison. The proof applies holMachineSemItree and holDivUnfoldErr_eq over the reviewed Div-carrying itree carrier. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holTracePrefixMachineSemItree",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "trace_prefix_machine_sem_itree",
+  "hol_line": 32,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture trace_prefix_machine_sem_itree_typed: HOL states the n=0 trace_prefix result is ([], NONE), and at SUC n it cases on eval (mc, ms): Ret'/Div' give ([], SOME r)/([], NONE), and Vis' (s,conf,ws) f cases on oracle s ffi_st conf ws with Oracle_return ffi_st' ws' applying the ws/ws' length and n=0 failure rules or prefixing IO_event s conf (ZIP (ws,ws')) to trace_prefix n (oracle,ffi_st') (machine_sem_itree (f ws')), and Oracle_final outcome returning ([], NONE) at n=0 or ([], SOME (FinalFFI (s,conf,ws) outcome)). Lean holTracePrefixMachineSemItree keeps the captured binder order oracle, ffiSt, mc, ms, n, the two conjuncts, the same branches and continuation calls over holMachineSemItree, and the reviewed tracePrefix/HolIoEvent rendering of ZIP and FinalFFI. The global Nonempty TargetItreeResult instance supplies inhabitance without adding a hypothesis; no reals dependency. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holMachineSemItree_eq",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "machine_sem_itree_eq",
+  "hol_line": 60,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture machine_sem_itree_eq_typed: HOL states eval (mc,ms) = eval (mc',ms') implies machine_sem_itree (mc,ms) = machine_sem_itree (mc',ms') for two machine configurations and states. Lean holMachineSemItree_eq keeps the same single equality premise and conclusion, using the reviewed holEval and pair-argument holMachineSemItree and the machine_sem_itree expansion theorem. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEvalTo'",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_def",
+  "hol_line": 70,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to_def_typed: Lean holEvalTo' keeps HOL's eval_to' k mc ms clause structure, clock decrease to k-1, prog_addresses minus ffi_entry_pcs priority, encoded_bytes_in_mem, next/apply_oracle next_interfer update, the state_ok invariants rendered literally as ([ms, ms1, ms2].all stateOk) = true, unchanged-byte guard, halt/ccache branches, find_index/holEl/sptAListLookup FFI branches, mapped read/write guards and byte lists, ExtCall read_ffi_bytearrays pair and oracle-shift continuations. The Nat pattern match is the HOL if k=0 equation; return triples use the same result pair structure. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEvalTo'_zero",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_0",
+  "hol_line": 163,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to'_0_typed: HOL states eval_to' 0 mc ms = (Div', mc, ms); Lean holEvalTo'_zero states the same triple equality by rfl over the reviewed pair/Div carrier. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEvalTo_evalTo'",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to_eval_to'",
+  "hol_line": 169,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to_eval_to'_typed: HOL states ∀k mc ms, eval_to k mc ms = FST (eval_to' k mc ms). Lean holEvalTo_evalTo' keeps binder order k, mc, ms and states holEvalTo k mc ms = (holEvalTo' k mc ms).1 with the same clocked branches; the proof mirrors HOL by recursion on k with the FFI match cases. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEvalTo'_step",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_step",
+  "hol_line": 180,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to'_step_typed: HOL states the conjunction eval_to' 0 mc ms = (Div',mc,ms) and eval_to' (SUC n) mc ms equal to the three-case match on eval_to' 1 mc ms. Lean holEvalTo'_step keeps the same conjunction, binder order mc, ms, n, and Ret/Div/Vis match branches. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEvalTo'_step_alt",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_step_alt",
+  "hol_line": 193,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to'_step_alt_typed: HOL states eval_to' 0 mc ms = (Div',mc,ms) and eval_to' (SUC n) mc ms equal to the match on eval_to' n mc ms with Div' recursing at 1 and other results unchanged. Lean holEvalTo'_step_alt keeps the same conjunction, binder order mc, ms, n and match clauses. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEvalTo'_add",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_add",
+  "hol_line": 207,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to'_add_typed: HOL states ∀a b, eval_to' (a + b) mc ms equals the match on eval_to' b mc ms where Div' continues with eval_to' a and other results are unchanged. Lean holEvalTo'_add keeps binder order a, b, mc, ms and the same match clauses. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEvalTo'_add_alt",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_add_alt",
+  "hol_line": 219,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to'_add_alt_typed: HOL states ∀a b, eval_to' (a + b) mc ms equals the match on eval_to' a mc ms where Div' continues with eval_to' b. Lean holEvalTo'_add_alt keeps binder order a, b, mc, ms and derives it from holEvalTo'_add with commutativity. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEvalTo'_add_clock",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_add_clock",
+  "hol_line": 229,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to'_add_clock_typed: HOL states ∀k mc ms res k', eval_to' k mc ms = res ∧ FST res ≠ Div' ∧ k ≤ k' implies eval_to' k' mc ms = res. Lean holEvalTo'_add_clock keeps the explicit binder order k, mc, ms, res, k', the single conjunction premise with all three conjuncts and the same conclusion, proving it from holEvalTo'_add. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEvalTo'_agree",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_agree",
+  "hol_line": 240,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to'_agree_typed: HOL states ∀k mc ms res1 res2 k', eval_to' k mc ms = res1 ∧ eval_to' k' mc ms = res2 ∧ FST res1 ≠ Div' ∧ FST res2 ≠ Div' implies res1 = res2. Lean holEvalTo'_agree keeps the explicit binder order k, mc, ms, res1, res2, k', the single four-conjunct premise and the equality conclusion, proved from holEvalTo'_add_clock. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEvalTo'_remove_clock",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_remove_clock",
+  "hol_line": 253,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to'_remove_clock_typed: HOL states eval_to' k mc ms = res ∧ FST res = Div' ∧ k' ≤ k implies FST (eval_to' k' mc ms) = Div'. Lean holEvalTo'_remove_clock keeps the free-variable binder order k, mc, ms, res, k', the single three-conjunct premise and the Div' first-component conclusion, derived from holEvalTo'_add_clock. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEvalTo'_min",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_min",
+  "hol_line": 260,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to'_min_typed: HOL explicitly quantifies k, mc, ffi, ms, res and states eval_to' k mc ms = res ∧ FST res ≠ Div' implies ∃k' ≤ k, eval_to' k' mc ms = res and all smaller clocks return (Div',mc',ms'). Lean holEvalTo'_min keeps the explicit binder order and conclusion; HOL's vacuous ffi binder is retained as _ffi at an independent type δ with no added hypothesis. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEvalTo'_Ret_FinalFFI",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_Ret_FinalFFI",
+  "hol_line": 286,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to'_Ret_FinalFFI_typed: HOL states ∀k mc ms p out mc' ms', eval_to' k mc ms ≠ (Ret' (FinalFFI p out), mc', ms'). Lean holEvalTo'_Ret_FinalFFI keeps the explicit binder order k, mc, ms, p, out, mc', ms' and the same negated triple equality, using the one-step non-FinalFFI lemma and induction on k. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holSh_not_Ext",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "Sh_not_Ext",
+  "hol_line": 295,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture Sh_not_Ext_typed: HOL states (∃s, x = SharedMem s) ⇔ (∀s, x ≠ ExtCall s). Lean holSh_not_Ext keeps the same HolFfiName/HolShmemOp/MlString carriers, existential/universal binder order and biconditional, proved by cases on x. No word carrier is present, so no words qualifier."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holNot_Sh_Ext",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "not_Sh_Ext",
+  "hol_line": 301,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture not_Sh_Ext_typed: HOL states (∀s, x ≠ SharedMem s) ⇔ (∃s, x = ExtCall s). Lean holNot_Sh_Ext keeps the same carriers, binders and biconditional, proved by cases on x. No word carrier is present, so no words qualifier."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEvalTo'_one_vis",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_1_Vis",
+  "hol_line": 307,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to'_1_Vis_typed: HOL states eval_to' 1 mc ms = (Vis' (s,conf,ws) f, mc', ms') iff the FFI-entry/priority guards hold, there exists n with find_index = SOME n, one of the mapped-read/mapped-write/ExtCall disjuncts holds with its mmap/read_ffi_bytearrays conditions, s is not ExtCall «», s = EL n ffi_names, and the returned mc'/ms'/continuation equations hold. Lean holEvalTo'_one_vis keeps the binder order mc, ms, s, conf, ws, f, mc', ms', the same FFI guards and ∃n scope over the disjunction and result equations, with HOL's DIFF set membership rendered as ¬(progAddresses pc ∧ pc ∉ ffiEntryPcs), and .addr/word_to_bytes/word_to_bytes_aux/readFfiBytearraysHOL/isValidMappedRead/isValidMappedWrite carriers reviewed. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEval_expand",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval",
+  "hol_line": 353,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_typed: HOL states the one-step unfolding of eval (mc,ms) for program-address encoded execution, halt/ccache branches, and the find_index/holEl/mapped-memory/ExtCall FFI branch including recursively calling eval on successful transitions. Lean holEval_expand keeps the free-variable binder order mc, ms, the identical branch structure and recursive eval calls, and renders HOL's EVERY state_ok [ms;ms1;ms2] literally as ([ms, ms1, ms2].all stateOk) = true. The proof uses the holOptionSome definition of holEval and the clock agreement helpers. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEval_alt_def",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_alt_def",
+  "hol_line": 456,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_alt_def_typed: HOL states eval (mc,ms) equals the match on some k with ∀mc' ms', eval_to' k mc ms ≠ (Div',mc',ms') of NONE => Div' | SOME k => FST of eval_to' k mc ms. Lean holEval_alt_def keeps the binder order mc, ms, the same holOptionSome predicate and existential result projection, using holOptionSome rendering of some and the agreement of non-Div clocked results. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEval_prefix",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_prefix",
+  "hol_line": 475,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_prefix_typed: HOL states eval_to' k mc ms = (Div',mc',ms') implies eval (mc,ms) = eval (mc',ms'). Lean holEval_prefix keeps the free-variable binder order k, mc, ms, mc', ms', the same equality premise and conclusion, proven from holEvalTo'_add and clock-divergence correspondence. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
 }
 ]

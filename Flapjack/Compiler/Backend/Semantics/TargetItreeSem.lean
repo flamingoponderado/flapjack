@@ -57,8 +57,7 @@ noncomputable def holEvalTo {width : Nat} [NeZero width]
           let ms1 := mc.target.next ms
           let (ms2, newOracle) := applyOracleHOL mc.nextInterfer ms1
           let mc' := { mc with nextInterfer := newOracle }
-          if mc'.target.stateOk ms = true ∧ mc'.target.stateOk ms1 = true ∧
-              mc'.target.stateOk ms2 = true ∧
+          if ([ms, ms1, ms2].all mc'.target.stateOk) = true ∧
               (∀ x, ¬ mc'.progAddresses x →
                 mc'.target.getByte ms1 x = mc'.target.getByte ms x) then
             holEvalTo k mc' ms2
@@ -148,13 +147,13 @@ noncomputable def holEval {width : Nat} [NeZero width]
   "machine_sem_itree_def" 117 (words_as_type_indexed_bitvec)]
 noncomputable def holMachineSemItree {width : Nat} [NeZero width]
     {state projection : Type}
-    (mc : MachineConfig width state projection) (ms : state) :
+    (p : MachineConfig width state projection × state) :
     HolDivItree (HolFfiOutcome ⊕ List (BitVec 8)) TargetItreeEvent
       TargetItreeResult :=
   holDivUnfoldErr holEval
     ((fun (_, _, ws) (r : List (BitVec 8)) => ws.length = r.length),
       TargetItreeResult.finalFFI,
       fun e => TargetItreeResult.finalFFI e .failed)
-    (mc, ms)
+    p
 
 end Flapjack
