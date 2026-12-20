@@ -170373,5 +170373,44 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with the typed capture eval_prefix_typed: HOL states eval_to' k mc ms = (Div',mc',ms') implies eval (mc,ms) = eval (mc',ms'). Lean holEval_prefix keeps the free-variable binder order k, mc, ms, mc', ms', the same equality premise and conclusion, proven from holEvalTo'_add and clock-divergence correspondence. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_def",
+  "hol_line": 15,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_prime_def_typed: Lean holEvaluate' keeps HOL's evaluate' k mc ffi ms clause structure, the k=0 timeout and k+1 step, prog_addresses minus ffi_entry_pcs priority, encoded_bytes_in_mem, next/apply_oracle next_interfer update, the literal EVERY state_ok [ms;ms1;ms2] rendered as ([ms, ms1, ms2].all stateOk) = true, unchanged-byte guard, halt/ccache branches, find_index/holEl/sptAListLookup FFI branches, mapped read/write guards and byte lists, ExtCall read_ffi_bytearrays pair and oracle-shift continuations, returning the result alongside the final machine configuration, state and FFI state. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_zero",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_0",
+  "hol_line": 119,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_prime_0_typed: HOL states evaluate' mc ffi 0 ms = (TimeOut,mc,ms,ffi); Lean holEvaluate'_zero states the same quadruple equality by rfl over the reviewed result and MachineConfig/word carriers. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate_evaluate'",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate_evaluate'",
+  "hol_line": 125,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_evaluate_prime_typed: HOL states ∀mc ffi k ms, evaluate mc ffi k ms = (λ(a,b,c,d).(a,c,d)) (evaluate' mc ffi k ms). Lean holEvaluate_evaluate' keeps the explicit binder order mc, ffi, k, ms and the same projection of the final machine configuration from the four-tuple result, relating evaluateTargetHOL to holEvaluate'. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holHaltRel",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "halt_rel_def",
+  "hol_line": 368,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture halt_rel_def_typed: HOL defines halt_rel Termination h = (h = Success), halt_rel OutOfMemory h = (h = Resource_limit_hit), and halt_rel _ _ = F. Lean holHaltRel matches the three clauses with TargetItreeResult constructors termination/outOfMemory/error/finalFFI and HolOutcome, returning the same equalities and False. No type-indexed word carrier is present, so no words qualifier."
 }
 ]

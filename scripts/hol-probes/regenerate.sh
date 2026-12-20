@@ -11961,6 +11961,26 @@ run_probe target_itree_props_typed_probeScript.sml target_itree_props_typed_prob
   "$cake_dir/compiler/backend/semantics/target_itreePropsScript.sml" \
   "$cake_dir/compiler/backend/semantics"
 
+run_probe target_itree_equiv_typed_probeScript.sml target_itree_equiv_typed_probe.out \
+  evaluate_prime_def_typed evaluate_prime_0_typed evaluate_evaluate_prime_typed \
+  evaluate_prime_step_typed evaluate_prime_step_alt_typed \
+  evaluate_prime_add_typed evaluate_prime_add_alt_typed \
+  evaluate_prime_io_events_mono_typed evaluate_prime_add_clock_typed \
+  evaluate_prime_agree_typed evaluate_prime_remove_clock_typed \
+  evaluate_prime_min_typed evaluate_prime_1_ffi_unchanged_typed \
+  evaluate_prime_1_ffi_changed_typed evaluate_prime_1_ffi_failed_typed \
+  halt_rel_def_typed eval_to_evaluate_halt_rel_typed \
+  eval_to_evaluate_error_typed eval_to_evaluate_timeout_typed \
+  eval_evaluate_halt_rel_typed eval_evaluate_error_typed \
+  eval_evaluate_timeout_typed evaluate_1_ffi_changed_eval_to_typed \
+  evaluate_1_ffi_failed_eval_to_typed eval_to_1_ffi_evaluate_typed \
+  trace_prefix_machine_error_typed trace_prefix_machine_halt_typed \
+  trace_prefix_machine_ffi_error_typed trace_prefix_evaluate_io_events_typed \
+  evaluate_trace_prefix_io_events_typed evaluate_trace_prefix_diverge_typed \
+  lprefix_chain_evaluate_typed itree_machine_semantics_typed \
+  "$cake_dir/compiler/backend/semantics/target_itreeEquivScript.sml" \
+  "$cake_dir/compiler/backend/semantics"
+
 run_probe crep_lang_typed_probeScript.sml crep_lang_typed_probe.out \
   assign_ret_def_typed assigned_free_vars_def_typed assigned_vars_def_typed var_cexp_def_typed exps_def_typed nested_seq_def_typed load_globals_def_typed nested_decs_def_typed \
   store_globals_def_typed stores_def_typed exp_typed load_shape_def_typed prog_typed \
