@@ -170127,5 +170127,43 @@
   "total_function_inhabitants": ["ρ"],
   "inherited_from": "holUntau",
   "reviewer": "Source comparison with the typed capture wbisim_IMP_untau_typed: ∀ t t', itree_wbisim t t' ⇒ untau t = untau t'. Lean holWbisim_IMP_untau keeps binder order t, t' and the implication. The proof uses the bisimulation principle holDivBisimulation (HOL itree_bisimulation with its vacuous unused existential binder omitted) with the relation ∃ t2 t3, itree_wbisim t2 t3 ∧ a = untau t2 ∧ b = untau t3, discharging the Ret/Div/Vis clauses by itree_wbisim_strip_tau_Ret/Vis, strip_tau_spin and strip_tau_inj as in HOL. total_function_inhabitants records the [Nonempty ρ] instance rendering HOL's total ARB (holArb) through the tagged holUntau producer, with inherited_from holUntau."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeSem.lean",
+  "lean_name": "TargetItreeResult",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeSemScript.sml",
+  "hol_name": "result",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture result_typed: Datatype result = Termination | OutOfMemory | Error | FinalFFI (ffiname # word8 list # word8 list) ffi_outcome. Lean TargetItreeResult keeps the four constructors in HOL order with arity: nullary termination/outOfMemory/error and finalFFI carrying the event tuple (HolFfiName × List (BitVec 8) × List (BitVec 8)) and the HolFfiOutcome result. HOL's fixed word8 is the reviewed BitVec 8 carrier; word lists and final event components match. The global Nonempty instance supplies only the inhabitedness every HOL type has for downstream HolDivItree uses; it is not a hypothesis of the datatype."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeSem.lean",
+  "lean_name": "holEvalTo",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeSemScript.sml",
+  "hol_name": "eval_to_def",
+  "hol_line": 19,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to_def_typed: HOL defines eval_to k mc ms as a Div-carrying itree_next value with k=0 giving Div', program-address encoded execution updating nextInterfer and recursively evaluating k-1 when stateOk and unchanged-byte guards hold, halt_pc returning Ret' Termination/OutOfMemory, ccache_pc shifting ccacheInterfer and recurring, and the FFI-entry branch returning Ret' Error or Vis' with mapped read/write/ExtCall events and oracle-shift continuations. Lean holEvalTo keeps the same arguments (k, mc, ms), seed pair (mc, ms), event tuple HolFfiName × List (BitVec 8) × List (BitVec 8), result type TargetItreeResult, the same branches, guards and recursive calls; the Nat pattern match is definitionally the HOL if k = 0 equation, and the impossible shift_seq 1/apply_oracle shapes use reviewed applyOracleHOL/holShiftSeq. The type-indexed HOL words are translated through the reviewed MachineConfig width carrier with [NeZero width] and BitVec width, with fixed word8 as BitVec 8, hence the words qualifier. No clause or premise changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeSem.lean",
+  "lean_name": "holEval",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeSemScript.sml",
+  "hol_name": "eval_def",
+  "hol_line": 110,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_def_typed: HOL defines eval (mc,ms) = case some k. eval_to k mc ms ≠ Div' of NONE => Div' | SOME k => eval_to k mc ms. Lean holEval takes the same pair (mc,ms) in one pair binder p and uses holOptionSome for HOL's some choice, returning Div' when absent and eval_to k mc ms otherwise. The unary pair carrier and the event/result/seed types match eval_to; type-indexed words use the reviewed MachineConfig width translation, hence the words qualifier. No clause or hypothesis changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeSem.lean",
+  "lean_name": "holMachineSemItree",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeSemScript.sml",
+  "hol_name": "machine_sem_itree_def",
+  "hol_line": 117,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture machine_sem_itree_def_typed: HOL defines machine_sem_itree (mc,ms) = itree_unfold_err eval ((λ(_,_,ws) r => LENGTH ws = LENGTH r), FinalFFI, λe => FinalFFI e FFI_failed) (mc,ms). Lean holMachineSemItree keeps the same arguments mc, ms, passes holEval and the same relation/error callbacks (TargetItreeResult.finalFFI, failure fallback .failed) to holDivUnfoldErr, yielding HolDivItree (HolFfiOutcome ⊕ List (BitVec 8)) TargetItreeEvent TargetItreeResult. The global Nonempty TargetItreeResult instance renders HOL's ARB through the HolDivItree carrier without adding a hypothesis. Type-indexed words use the reviewed MachineConfig width translation, hence the words qualifier; no clause or premise changes."
 }
 ]
