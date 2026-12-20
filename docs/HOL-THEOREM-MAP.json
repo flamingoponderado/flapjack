@@ -170412,5 +170412,95 @@
   "hol_line": 368,
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with the typed capture halt_rel_def_typed: HOL defines halt_rel Termination h = (h = Success), halt_rel OutOfMemory h = (h = Resource_limit_hit), and halt_rel _ _ = F. Lean holHaltRel matches the three clauses with TargetItreeResult constructors termination/outOfMemory/error/finalFFI and HolOutcome, returning the same equalities and False. No type-indexed word carrier is present, so no words qualifier."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_step",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_step",
+  "hol_line": 134,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_prime_step_typed: HOL states the conjunction evaluate' mc ffi 0 ms = (TimeOut,mc,ms,ffi) and evaluate' mc ffi (SUC n) ms equal to the three-case match on evaluate' mc ffi 1 ms. Lean holEvaluate'_step keeps binder order mc, ffi, ms, n, the same conjunction, the four-tuple result branch patterns (TimeOut/mc'/ms'/ffi', Error, Halt), and the same recursive evaluate' call. The direct proof expands the FFI match cases and is longer than 2x the HOL proof (disclosed beside the declaration). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_step_alt",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_step_alt",
+  "hol_line": 147,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_prime_step_alt_typed: HOL states the conjunction evaluate' mc ffi 0 ms = (TimeOut,mc,ms,ffi) and evaluate' mc ffi (SUC n) ms equal to the match on evaluate' mc ffi n ms with a one-step recursive call in the TimeOut branch. Lean holEvaluate'_step_alt keeps binder order mc, ffi, ms, n, the same conjunction and result branches, and proves it by induction on n using holEvaluate'_step. The proof is about 2x the HOL proof (disclosed beside the declaration). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_add",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_add",
+  "hol_line": 161,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_prime_add_typed: HOL states ∀a b, evaluate' mc ffi (a + b) ms equals the match on evaluate' mc ffi b ms with a recursive evaluate' mc' ffi' a ms' in the TimeOut branch. Lean holEvaluate'_add keeps the explicit quantifier order a, b followed by free variables mc, ffi, ms, the same match and result branches, and proves it by induction on a using holEvaluate'_step_alt. The proof is longer than 2x the HOL proof (disclosed beside the declaration). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_add_alt",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_add_alt",
+  "hol_line": 173,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_prime_add_alt_typed: HOL states ∀a b, evaluate' mc ffi (a + b) ms equals the match on evaluate' mc ffi a ms with a recursive evaluate' mc' ffi' b ms' in the TimeOut branch. Lean holEvaluate'_add_alt keeps the explicit quantifier order a, b then free variables mc, ffi, ms and the same match branches, proved by ADD_COMM from holEvaluate'_add. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_ioEventsMono",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_io_events_mono",
+  "hol_line": 183,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_prime_io_events_mono_typed: HOL states ∀mc ffi k ms res mc' ms' ffi', evaluate' mc ffi k ms = (res,mc',ms',ffi') implies io_events_mono ffi ffi'. Lean holEvaluate'_ioEventsMono keeps that explicit binder order and the single tuple-equality premise with conclusion ioEventsMonoHOL ffi ffi'. It composes the clock induction with the private one-step helper holEvaluate'_one_ioEventsMono, which mirrors HOL's inline evaluate'_ind FFI case split and is longer than 2x the HOL proof (disclosed beside both declarations). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_addClock",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_add_clock",
+  "hol_line": 198,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_prime_add_clock_typed: HOL states ∀mc ffi k ms res, (evaluate' mc ffi k ms = res ∧ FST res ≠ TimeOut) implies ∀k', k ≤ k' implies evaluate' mc ffi k' ms = res. Lean holEvaluate'_addClock keeps the explicit binder order mc, ffi, k, ms, res, k', the single conjunction premise (h : holEvaluate' mc ffi k ms = res ∧ res.1 ≠ .timeOut), and the prefix inequality hypothesis. The proof is longer than 2x the HOL proof (disclosed beside the declaration). The sweep C flag is a parser false positive from the capture's single ∀ prefix and nested type parentheses; the Lean order mc, ffi, k, ms, res, k' matches the capture. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_agree",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_agree",
+  "hol_line": 210,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_prime_agree_typed: HOL states evaluate' mc ffi k1 ms = res1 ∧ evaluate' mc ffi k2 ms = res2 ∧ FST res1 ≠ TimeOut ∧ FST res2 ≠ TimeOut implies res1 = res2. Lean holEvaluate'_agree keeps binder order mc, ffi, k1, ms, res1, k2, res2, the single conjunction premise preserving the right-associated grouping, and the same conclusion, proved from add-clock in both clock orders. The proof is about 2x the HOL proof (disclosed beside the declaration). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_removeClock",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_remove_clock",
+  "hol_line": 223,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_prime_remove_clock_typed: HOL states evaluate' mc ffi k ms = res ∧ FST res = TimeOut ∧ k' ≤ k implies FST (evaluate' mc ffi k' ms) = TimeOut. Lean holEvaluate'_removeClock keeps binder order mc, ffi, k, ms, res, k', the single conjunction premise with res.1 = .timeOut and k' ≤ k, and the same first-projection conclusion, proved by contradiction using add-clock. The proof is longer than 2x the HOL proof (disclosed beside the declaration). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_min",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_min",
+  "hol_line": 230,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_prime_min_typed: HOL states ∀k mc ffi ms res, (evaluate' mc ffi k ms = res ∧ FST res ≠ TimeOut) implies ∃k' ≤ k, evaluate' mc ffi k' ms = res ∧ ∀m < k', ∃mc' ms' ffi', evaluate' mc ffi m ms = (TimeOut,mc',ms',ffi'). Lean holEvaluate'_min keeps the explicit binder order k, mc, ffi, ms, res, the single conjunction premise, and the same existential witness and minimum-clock clauses, proved by induction on k using step_alt and remove-clock. The proof is longer than 2x the HOL proof (disclosed beside the declaration). The sweep A flag is the documented false positive: the extra captured conjunctions are in the conclusion after the implication. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
 }
 ]
