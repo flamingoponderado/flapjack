@@ -3142,4 +3142,729 @@ theorem holApplicationRel {α : Type} (op : Op) (cs1 : List Ctxt)
         simp only
         exact StepResultRel.estep hctxt
 
+private theorem application_step_result_rel_single {α : Type}
+    (op : Op) (env : SemEnv Value) (st : Store Value)
+    (vs : List Value) (cs1 : List Ctxt) (cs2 : List SmallCtxt)
+    (ffi : HolFfiState α)
+    (hctxt : ctxtRel cs1 cs2)
+    (hnot : ¬ (isEffi (holApplication op env st vs cs1) = true)) :
+    StepResultRel (holApplication op env st vs cs1)
+      (smallApplication op env (st, ffi) vs cs2) ∧
+      ∀ ffi' : HolFfiState α,
+        getFfi (smallApplication op env (st, ffi) vs cs2) = some ffi' →
+          ffi = ffi' := by
+  by_cases hex : ∃ s : MlString, op = .ffi s
+  · rcases hex with ⟨s, rfl⟩
+    rcases holApplicationFfiResults s env st vs cs1 with
+      htype | hstep | ⟨conf, ws, lnum, heffi⟩
+    · have hsmall :=
+        (holApplicationRelFfiTypeError s env st vs cs1 ffi cs2).mp htype
+      refine ⟨?_, ?_⟩
+      · rw [htype, hsmall]
+        exact StepResultRel.etype_error
+      · intro ffi' hget
+        rw [hsmall] at hget
+        simp [getFfi] at hget
+    · have hsmall :=
+        (holApplicationRelFfiStep s env st vs cs1 (.conv none []) ffi cs2).mp
+          hstep
+      refine ⟨?_, ?_⟩
+      · rw [hstep, hsmall]
+        exact StepResultRel.estep hctxt
+      · intro ffi' hget
+        rw [hsmall] at hget
+        simpa [getFfi] using hget
+    · exfalso
+      apply hnot
+      rw [heffi]
+      rfl
+  · have hne : ∀ s : MlString, op ≠ .ffi s := by
+      intro s heq
+      exact hex ⟨s, heq⟩
+    have hrel := holApplicationRel op cs1 cs2 env st vs ffi ⟨hne, hctxt⟩
+    refine ⟨hrel, ?_⟩
+    intro ffi' hget
+    cases hres : smallApplication op env (st, ffi) vs cs2 with
+    | estuck => simp [getFfi, hres] at hget
+    | eabort a => simp [getFfi, hres] at hget
+    | estep p =>
+        rcases p with ⟨env', s', ev', cs'⟩
+        rcases s' with ⟨st', ffi''⟩
+        have hun := holApplicationFfiUnchanged op env st ffi vs cs2 env'
+          st' ffi'' ev' cs' ⟨hne, hres⟩
+        rw [hres] at hget
+        simp [getFfi] at hget
+        rw [hun]
+        exact hget
+
+private theorem stepResultRel_single_exn {α : Type}
+    (env : SemEnv Value) (st : Store Value) (ffi : HolFfiState α)
+    (v : Value) (cs1 : List Ctxt) (cs2 : List SmallCtxt)
+    (hctxt : ctxtRel cs1 cs2) :
+    StepResultRel (holEstep (env, st, .exn v, cs1))
+        (smallEStep (env, (st, ffi), .exn v, cs2)) ∧
+      ∀ (ffi' : HolFfiState α),
+        getFfi (smallEStep (env, (st, ffi), .exn v, cs2)) = some ffi' →
+          getFfi (.estep (env, (st, ffi), .exn v, cs2)) = some ffi' := by
+  cases cs2 with
+  | nil =>
+      have hcs1 : cs1 = [] := by
+        unfold ctxtRel at hctxt
+        cases cs1 with
+        | nil => rfl
+        | cons _ _ => cases hctxt
+      rw [hcs1]
+      refine ⟨?_, ?_⟩
+      · simp only [holEstep, smallEStep, holExnContinue]
+        exact StepResultRel.edone
+      · intro ffi' hget
+        have hfalse : False := by
+          simp [smallEStep, getFfi] at hget
+        exact hfalse.elim
+  | cons head2 rest2 =>
+      cases cs1 with
+      | nil =>
+          unfold ctxtRel at hctxt
+          cases hctxt
+      | cons head1 rest1 =>
+          rcases head1 with ⟨f1, e1⟩
+          rcases head2 with ⟨f2, e2⟩
+          unfold ctxtRel at hctxt
+          cases hctxt with
+          | cons hhead htail =>
+              rcases hhead with ⟨hframe, heq⟩
+              subst e1
+              cases hframe with
+              | chandle pes =>
+                  refine ⟨?_, ?_⟩
+                  · simp only [holEstep, smallEStep, holExnContinue,
+                      holReturn]
+                    exact StepResultRel.estep
+                      (ctxtRel_cons (.cmatCheck pes v)
+                        (.cmatCheck () pes v) e2 rest1 rest2
+                        (CtxtFrameRel.cmatCheck pes v) htail)
+                  · intro ffi' hget
+                    simpa [holEstep, smallEStep, holExnContinue, holReturn,
+                      getFfi] using hget
+              | craise =>
+                  refine ⟨?_, ?_⟩
+                  · simp only [holEstep, smallEStep, holExnContinue]
+                    exact StepResultRel.estep htail
+                  · intro ffi' hget
+                    simpa [holEstep, smallEStep, holExnContinue, getFfi]
+                      using hget
+              | capp op vs es =>
+                  refine ⟨?_, ?_⟩
+                  · simp only [holEstep, smallEStep, holExnContinue]
+                    exact StepResultRel.estep htail
+                  · intro ffi' hget
+                    simpa [holEstep, smallEStep, holExnContinue, getFfi]
+                      using hget
+              | cforce n =>
+                  refine ⟨?_, ?_⟩
+                  · simp only [holEstep, smallEStep, holExnContinue]
+                    exact StepResultRel.estep htail
+                  · intro ffi' hget
+                    simpa [holEstep, smallEStep, holExnContinue, getFfi]
+                      using hget
+              | clog lop e =>
+                  refine ⟨?_, ?_⟩
+                  · simp only [holEstep, smallEStep, holExnContinue]
+                    exact StepResultRel.estep htail
+                  · intro ffi' hget
+                    simpa [holEstep, smallEStep, holExnContinue, getFfi]
+                      using hget
+              | cif e1 e2 =>
+                  refine ⟨?_, ?_⟩
+                  · simp only [holEstep, smallEStep, holExnContinue]
+                    exact StepResultRel.estep htail
+                  · intro ffi' hget
+                    simpa [holEstep, smallEStep, holExnContinue, getFfi]
+                      using hget
+              | cmatCheck pes v' =>
+                  refine ⟨?_, ?_⟩
+                  · simp only [holEstep, smallEStep, holExnContinue]
+                    exact StepResultRel.estep htail
+                  · intro ffi' hget
+                    simpa [holEstep, smallEStep, holExnContinue, getFfi]
+                      using hget
+              | cmat pes v' =>
+                  refine ⟨?_, ?_⟩
+                  · simp only [holEstep, smallEStep, holExnContinue]
+                    exact StepResultRel.estep htail
+                  · intro ffi' hget
+                    simpa [holEstep, smallEStep, holExnContinue, getFfi]
+                      using hget
+              | clet vopt e =>
+                  refine ⟨?_, ?_⟩
+                  · simp only [holEstep, smallEStep, holExnContinue]
+                    exact StepResultRel.estep htail
+                  · intro ffi' hget
+                    simpa [holEstep, smallEStep, holExnContinue, getFfi]
+                      using hget
+              | ccon idopt vs es =>
+                  refine ⟨?_, ?_⟩
+                  · simp only [holEstep, smallEStep, holExnContinue]
+                    exact StepResultRel.estep htail
+                  · intro ffi' hget
+                    simpa [holEstep, smallEStep, holExnContinue, getFfi]
+                      using hget
+              | ctannot ty =>
+                  refine ⟨?_, ?_⟩
+                  · simp only [holEstep, smallEStep, holExnContinue]
+                    exact StepResultRel.estep htail
+                  · intro ffi' hget
+                    simpa [holEstep, smallEStep, holExnContinue, getFfi]
+                      using hget
+              | clannot ls =>
+                  refine ⟨?_, ?_⟩
+                  · simp only [holEstep, smallEStep, holExnContinue]
+                    exact StepResultRel.estep htail
+                  · intro ffi' hget
+                    simpa [holEstep, smallEStep, holExnContinue, getFfi]
+                      using hget
+
+private theorem stepResultRel_single_val {α : Type}
+    (env : SemEnv Value) (st : Store Value) (ffi : HolFfiState α)
+    (v : Value) (cs1 : List Ctxt) (cs2 : List SmallCtxt)
+    (hctxt : ctxtRel cs1 cs2)
+    (hnot : ¬ (isEffi (holEstep (env, st, .val v, cs1)) = true)) :
+    StepResultRel (holEstep (env, st, .val v, cs1))
+        (smallEStep (env, (st, ffi), .val v, cs2)) ∧
+      ∀ (ffi' : HolFfiState α),
+        getFfi (smallEStep (env, (st, ffi), .val v, cs2)) = some ffi' →
+          getFfi (.estep (env, (st, ffi), .val v, cs2)) = some ffi' := by
+  cases cs2 with
+  | nil =>
+      have hcs1 : cs1 = [] := by
+        unfold ctxtRel at hctxt
+        cases cs1 with
+        | nil => rfl
+        | cons _ _ => cases hctxt
+      rw [hcs1]
+      refine ⟨?_, ?_⟩
+      · simp only [holEstep, smallEStep, holContinue, smallContinue]
+        exact StepResultRel.edone
+      · intro ffi' hget
+        have hfalse : False := by
+          simp [smallEStep, smallContinue, getFfi] at hget
+        exact hfalse.elim
+  | cons head2 rest2 =>
+      cases cs1 with
+      | nil =>
+          unfold ctxtRel at hctxt
+          cases hctxt
+      | cons head1 rest1 =>
+          rcases head1 with ⟨f1, e1⟩
+          rcases head2 with ⟨f2, e2⟩
+          unfold ctxtRel at hctxt
+          cases hctxt with
+          | cons hhead htail =>
+              rcases hhead with ⟨hframe, heq⟩
+              subst e1
+              cases hframe with
+              | craise =>
+                  refine ⟨?_, ?_⟩
+                  · simp only [holEstep, smallEStep, holContinue,
+                      smallContinue]
+                    exact StepResultRel.estep htail
+                  · intro ffi' hget
+                    simpa [holEstep, smallEStep, holContinue, smallContinue,
+                      getFfi] using hget
+              | chandle pes =>
+                  refine ⟨?_, ?_⟩
+                  · simp only [holEstep, smallEStep, holContinue,
+                      smallContinue, holReturn, smallReturn]
+                    exact StepResultRel.estep htail
+                  · intro ffi' hget
+                    simpa [holEstep, smallEStep, holContinue, smallContinue,
+                      holReturn, smallReturn, getFfi] using hget
+              | capp op vs es =>
+                  cases es with
+                  | nil =>
+                      have hnotApp : ¬ (isEffi
+                          (holApplication op e2 st (v :: vs) rest1)
+                            = true) := by
+                        simpa [holEstep, holContinue] using hnot
+                      obtain ⟨hrelApp, hffiApp⟩ :=
+                        application_step_result_rel_single op e2 st (v :: vs)
+                          rest1 rest2 ffi htail hnotApp
+                      refine ⟨?_, ?_⟩
+                      · simpa only [holEstep, smallEStep, holContinue,
+                          smallContinue] using hrelApp
+                      · intro ffi' hget
+                        simp only [smallEStep, smallContinue] at hget
+                        have heq := hffiApp ffi' hget
+                        simp [getFfi, heq]
+                  | cons e es' =>
+                      refine ⟨?_, ?_⟩
+                      · simp only [holEstep, smallEStep, holContinue,
+                          smallContinue, holPush, smallPush]
+                        exact StepResultRel.estep
+                          (ctxtRel_cons (.capp op (v :: vs) es')
+                            (.capp op (v :: vs) () es') e2 rest1 rest2
+                            (CtxtFrameRel.capp op (v :: vs) es') htail)
+                      · intro ffi' hget
+                        simpa [holEstep, smallEStep, holContinue,
+                          smallContinue, holPush, smallPush, getFfi]
+                          using hget
+              | cforce n =>
+                  cases hd : destThunk [v] st with
+                  | badRef =>
+                      refine ⟨?_, ?_⟩
+                      · simp only [holEstep, smallEStep, holContinue,
+                          smallContinue, hd]
+                        exact StepResultRel.etype_error
+                      · intro ffi' hget
+                        have hfalse : False := by
+                          simp [smallEStep, smallContinue, hd,
+                            getFfi] at hget
+                        exact hfalse.elim
+                  | notThunk =>
+                      cases hs : storeAssign n (.thunk .evaluated v) st with
+                      | none =>
+                          refine ⟨?_, ?_⟩
+                          · simp only [holEstep, smallEStep, holContinue,
+                              smallContinue, hd, hs]
+                            exact StepResultRel.etype_error
+                          · intro ffi' hget
+                            have hfalse : False := by
+                              simp [smallEStep, smallContinue, hd, hs,
+                                getFfi] at hget
+                            exact hfalse.elim
+                      | some s' =>
+                          refine ⟨?_, ?_⟩
+                          · simp only [holEstep, smallEStep, holContinue,
+                              smallContinue, hd, hs, holReturn, smallReturn]
+                            exact StepResultRel.estep htail
+                          · intro ffi' hget
+                            simpa [holEstep, smallEStep, holContinue,
+                              smallContinue, hd, hs, holReturn, smallReturn,
+                              getFfi] using hget
+                  | isThunk mode val =>
+                      refine ⟨?_, ?_⟩
+                      · simp only [holEstep, smallEStep, holContinue,
+                          smallContinue, hd]
+                        exact StepResultRel.etype_error
+                      · intro ffi' hget
+                        have hfalse : False := by
+                          simp [smallEStep, smallContinue, hd,
+                            getFfi] at hget
+                        exact hfalse.elim
+              | clog l e =>
+                  cases hl : doLog l v e with
+                  | none =>
+                      refine ⟨?_, ?_⟩
+                      · simp only [holEstep, smallEStep, holContinue,
+                          smallContinue, hl]
+                        exact StepResultRel.etype_error
+                      · intro ffi' hget
+                        have hfalse : False := by
+                          simp [smallEStep, smallContinue, hl, getFfi] at hget
+                        exact hfalse.elim
+                  | some res =>
+                      cases res with
+                      | exp e' =>
+                          refine ⟨?_, ?_⟩
+                          · simp only [holEstep, smallEStep, holContinue,
+                              smallContinue, hl]
+                            exact StepResultRel.estep htail
+                          · intro ffi' hget
+                            simpa [holEstep, smallEStep, holContinue,
+                              smallContinue, hl, getFfi] using hget
+                      | val v' =>
+                          refine ⟨?_, ?_⟩
+                          · simp only [holEstep, smallEStep, holContinue,
+                              smallContinue, hl, holReturn, smallReturn]
+                            exact StepResultRel.estep htail
+                          · intro ffi' hget
+                            simpa [holEstep, smallEStep, holContinue,
+                              smallContinue, hl, holReturn, smallReturn,
+                              getFfi] using hget
+              | cif e1 e2 =>
+                  cases hi : doIf v e1 e2 with
+                  | none =>
+                      refine ⟨?_, ?_⟩
+                      · simp only [holEstep, smallEStep, holContinue,
+                          smallContinue, hi]
+                        exact StepResultRel.etype_error
+                      · intro ffi' hget
+                        have hfalse : False := by
+                          simp [smallEStep, smallContinue, hi, getFfi] at hget
+                        exact hfalse.elim
+                  | some e =>
+                      refine ⟨?_, ?_⟩
+                      · simp only [holEstep, smallEStep, holContinue,
+                          smallContinue, hi]
+                        exact StepResultRel.estep htail
+                      · intro ffi' hget
+                        simpa [holEstep, smallEStep, holContinue,
+                          smallContinue, hi, getFfi] using hget
+              | cmatCheck pes errV =>
+                  by_cases hc : canPmatchAll e2.c st
+                      (pes.map Prod.fst) v = true
+                  · refine ⟨?_, ?_⟩
+                    · simp only [holEstep, smallEStep, holContinue,
+                        smallContinue]
+                      simp only [if_pos hc]
+                      exact StepResultRel.estep
+                        (ctxtRel_cons (.cmat pes errV) (.cmat () pes errV)
+                          e2 rest1 rest2 (CtxtFrameRel.cmat pes errV) htail)
+                    · intro ffi' hget
+                      simpa [holEstep, smallEStep, holContinue,
+                        smallContinue, if_pos hc, getFfi] using hget
+                  · refine ⟨?_, ?_⟩
+                    · simp only [holEstep, smallEStep, holContinue,
+                        smallContinue]
+                      simp only [if_neg hc]
+                      exact StepResultRel.etype_error
+                    · intro ffi' hget
+                      have hfalse : False := by
+                        simp [smallEStep, smallContinue, if_neg hc,
+                          getFfi] at hget
+                      exact hfalse.elim
+              | cmat pes errV =>
+                  cases pes with
+                  | nil =>
+                      refine ⟨?_, ?_⟩
+                      · simp only [holEstep, smallEStep, holContinue,
+                          smallContinue]
+                        exact StepResultRel.estep htail
+                      · intro ffi' hget
+                        simpa [holEstep, smallEStep, holContinue,
+                          smallContinue, getFfi] using hget
+                  | cons pe pes =>
+                      rcases pe with ⟨p, e⟩
+                      by_cases hb : (patBindings p).Nodup
+                      · simp only [holEstep, smallEStep, holContinue,
+                          smallContinue]
+                        simp only [if_pos hb]
+                        cases hp : pmatch e2.c st p v [] with
+                        | typeError =>
+                            refine ⟨?_, ?_⟩
+                            · exact StepResultRel.etype_error
+                            · intro ffi' hget
+                              have hfalse : False := by
+                                simp [getFfi] at hget
+                              exact hfalse.elim
+                        | noMatch =>
+                            refine ⟨?_, ?_⟩
+                            · exact StepResultRel.estep
+                                (ctxtRel_cons (.cmat pes errV)
+                                  (.cmat () pes errV) e2 rest1 rest2
+                                  (CtxtFrameRel.cmat pes errV) htail)
+                            · intro ffi' hget
+                              simpa [holEstep, smallEStep, holContinue,
+                                smallContinue, if_pos hb, hp, getFfi]
+                                using hget
+                        | «match» env' =>
+                            refine ⟨?_, ?_⟩
+                            · exact StepResultRel.estep htail
+                            · intro ffi' hget
+                              simpa [holEstep, smallEStep, holContinue,
+                                smallContinue, if_pos hb, hp, getFfi]
+                                using hget
+                      · simp only [holEstep, smallEStep, holContinue,
+                          smallContinue]
+                        simp only [if_neg hb]
+                        refine ⟨?_, ?_⟩
+                        · exact StepResultRel.etype_error
+                        · intro ffi' hget
+                          have hfalse : False := by
+                            simp [getFfi] at hget
+                          exact hfalse.elim
+              | clet n e =>
+                  refine ⟨?_, ?_⟩
+                  · simp only [holEstep, smallEStep, holContinue,
+                      smallContinue]
+                    exact StepResultRel.estep htail
+                  · intro ffi' hget
+                    simpa [holEstep, smallEStep, holContinue,
+                      smallContinue, getFfi] using hget
+              | ccon n vs es =>
+                  cases es with
+                  | nil =>
+                      by_cases hc : doConCheck e2.c n (vs.length + 1) = true
+                      · simp only [holEstep, smallEStep, holContinue,
+                          smallContinue]
+                        simp only [if_pos hc]
+                        cases hb : buildConv e2.c n (v :: vs) with
+                        | none =>
+                            refine ⟨?_, ?_⟩
+                            · exact StepResultRel.etype_error
+                            · intro ffi' hget
+                              have hfalse : False := by
+                                simp [getFfi] at hget
+                              exact hfalse.elim
+                        | some v' =>
+                            refine ⟨?_, ?_⟩
+                            · simp only [holReturn, smallReturn]
+                              exact StepResultRel.estep htail
+                            · intro ffi' hget
+                              simpa [holEstep, smallEStep, holContinue,
+                                smallContinue, if_pos hc, hb, holReturn,
+                                smallReturn, getFfi] using hget
+                      · simp only [holEstep, smallEStep, holContinue,
+                          smallContinue]
+                        simp only [if_neg hc]
+                        refine ⟨?_, ?_⟩
+                        · exact StepResultRel.etype_error
+                        · intro ffi' hget
+                          have hfalse : False := by
+                            simp [getFfi] at hget
+                          exact hfalse.elim
+                  | cons e es' =>
+                      by_cases hc : doConCheck e2.c n
+                          (vs.length + 1 + 1 + es'.length) = true
+                      · simp only [holEstep, smallEStep, holContinue,
+                          smallContinue, holPush, smallPush]
+                        simp only [if_pos hc]
+                        refine ⟨?_, ?_⟩
+                        · exact StepResultRel.estep
+                            (ctxtRel_cons (.ccon n (v :: vs) es')
+                              (.ccon n (v :: vs) () es') e2 rest1 rest2
+                              (CtxtFrameRel.ccon n (v :: vs) es') htail)
+                        · intro ffi' hget
+                          simpa [holEstep, smallEStep, holContinue,
+                            smallContinue, if_pos hc, holPush, smallPush,
+                            getFfi] using hget
+                      · simp only [holEstep, smallEStep, holContinue,
+                          smallContinue]
+                        simp only [if_neg hc]
+                        refine ⟨?_, ?_⟩
+                        · exact StepResultRel.etype_error
+                        · intro ffi' hget
+                          have hfalse : False := by
+                            simp [getFfi] at hget
+                          exact hfalse.elim
+              | ctannot ty =>
+                  refine ⟨?_, ?_⟩
+                  · simp only [holEstep, smallEStep, holContinue,
+                      smallContinue, holReturn, smallReturn]
+                    exact StepResultRel.estep htail
+                  · intro ffi' hget
+                    simpa [holEstep, smallEStep, holContinue, smallContinue,
+                      holReturn, smallReturn, getFfi] using hget
+              | clannot ls =>
+                  refine ⟨?_, ?_⟩
+                  · simp only [holEstep, smallEStep, holContinue,
+                      smallContinue, holReturn, smallReturn]
+                    exact StepResultRel.estep htail
+                  · intro ffi' hget
+                    simpa [holEstep, smallEStep, holContinue, smallContinue,
+                      holReturn, smallReturn, getFfi] using hget
+
+private theorem stepResultRel_single_exp {α : Type}
+    (env : SemEnv Value) (st : Store Value) (ffi : HolFfiState α)
+    (e : AstHOL.Exp) (cs1 : List Ctxt) (cs2 : List SmallCtxt)
+    (hctxt : ctxtRel cs1 cs2)
+    (hnot : ¬ (isEffi (holEstep (env, st, .exp e, cs1)) = true)) :
+    StepResultRel (holEstep (env, st, .exp e, cs1))
+        (smallEStep (env, (st, ffi), .exp e, cs2)) ∧
+      ∀ (ffi' : HolFfiState α),
+        getFfi (smallEStep (env, (st, ffi), .exp e, cs2)) = some ffi' →
+          getFfi (.estep (env, (st, ffi), .exp e, cs2)) = some ffi' := by
+  cases e with
+  | lit l =>
+      refine ⟨?_, ?_⟩
+      · simp only [holEstep, smallEStep, holReturn, smallReturn]
+        exact StepResultRel.estep hctxt
+      · intro ffi' hget
+        simpa [holEstep, smallEStep, holReturn, smallReturn, getFfi]
+          using hget
+  | raise e =>
+      refine ⟨?_, ?_⟩
+      · simp only [holEstep, smallEStep, holPush, smallPush]
+        exact StepResultRel.estep
+          (ctxtRel_cons .craise (.craise ()) env cs1 cs2
+            CtxtFrameRel.craise hctxt)
+      · intro ffi' hget
+        simpa [holEstep, smallEStep, holPush, smallPush, getFfi] using hget
+  | handle e pes =>
+      refine ⟨?_, ?_⟩
+      · simp only [holEstep, smallEStep, holPush, smallPush]
+        exact StepResultRel.estep
+          (ctxtRel_cons (.chandle pes) (.chandle () pes) env cs1 cs2
+            (CtxtFrameRel.chandle pes) hctxt)
+      · intro ffi' hget
+        simpa [holEstep, smallEStep, holPush, smallPush, getFfi] using hget
+  | con n es =>
+      simp only [holEstep, smallEStep]
+      by_cases hc : doConCheck env.c n es.length = true
+      · simp only [if_pos hc]
+        cases hrev : es.reverse with
+        | nil =>
+            cases hb : buildConv env.c n [] with
+            | none =>
+                refine ⟨?_, ?_⟩
+                · exact StepResultRel.etype_error
+                · intro ffi' hget
+                  have hfalse : False := by
+                    simp [getFfi] at hget
+                  exact hfalse.elim
+            | some v =>
+                refine ⟨?_, ?_⟩
+                · simp only [holReturn, smallReturn]
+                  exact StepResultRel.estep hctxt
+                · intro ffi' hget
+                  simpa [hb, holReturn, smallReturn, getFfi] using hget
+        | cons e es' =>
+            refine ⟨?_, ?_⟩
+            · simp only [holPush, smallPush]
+              exact StepResultRel.estep
+                (ctxtRel_cons (.ccon n [] es') (.ccon n [] () es')
+                  env cs1 cs2 (CtxtFrameRel.ccon n [] es') hctxt)
+            · intro ffi' hget
+              simpa [holPush, smallPush, getFfi] using hget
+      · simp only [if_neg hc]
+        refine ⟨?_, ?_⟩
+        · exact StepResultRel.etype_error
+        · intro ffi' hget
+          have hfalse : False := by
+            simp [getFfi] at hget
+          exact hfalse.elim
+  | var n =>
+      simp only [holEstep, smallEStep]
+      cases hlook : nsLookup env.v n with
+      | none =>
+          refine ⟨?_, ?_⟩
+          · exact StepResultRel.etype_error
+          · intro ffi' hget
+            have hfalse : False := by
+              simp [getFfi] at hget
+            exact hfalse.elim
+      | some v =>
+          refine ⟨?_, ?_⟩
+          · simp only [holReturn, smallReturn]
+            exact StepResultRel.estep hctxt
+          · intro ffi' hget
+            simpa [hlook, holReturn, smallReturn, getFfi] using hget
+  | fn n e =>
+      refine ⟨?_, ?_⟩
+      · simp only [holEstep, smallEStep, holReturn, smallReturn]
+        exact StepResultRel.estep hctxt
+      · intro ffi' hget
+        simpa [holEstep, smallEStep, holReturn, smallReturn, getFfi]
+          using hget
+  | app op es =>
+      simp only [holEstep, smallEStep]
+      cases hrev : es.reverse with
+      | nil =>
+          have hnotApp : ¬ (isEffi
+              (holApplication op env st [] cs1) = true) := by
+            simpa [holEstep, hrev] using hnot
+          obtain ⟨hrelApp, hffiApp⟩ :=
+            application_step_result_rel_single op env st [] cs1 cs2 ffi
+              hctxt hnotApp
+          refine ⟨?_, ?_⟩
+          · exact hrelApp
+          · intro ffi' hget
+            have heq := hffiApp ffi' hget
+            simp [getFfi, heq]
+      | cons e es' =>
+          refine ⟨?_, ?_⟩
+          · simp only [holPush, smallPush]
+            exact StepResultRel.estep
+              (ctxtRel_cons (.capp op [] es') (.capp op [] () es')
+                env cs1 cs2 (CtxtFrameRel.capp op [] es') hctxt)
+          · intro ffi' hget
+            simpa [holPush, smallPush, getFfi] using hget
+  | log l e1 e2 =>
+      refine ⟨?_, ?_⟩
+      · simp only [holEstep, smallEStep, holPush, smallPush]
+        exact StepResultRel.estep
+          (ctxtRel_cons (.clog l e2) (.clog l () e2) env cs1 cs2
+            (CtxtFrameRel.clog l e2) hctxt)
+      · intro ffi' hget
+        simpa [holEstep, smallEStep, holPush, smallPush, getFfi]
+          using hget
+  | if_ e1 e2 e3 =>
+      refine ⟨?_, ?_⟩
+      · simp only [holEstep, smallEStep, holPush, smallPush]
+        exact StepResultRel.estep
+          (ctxtRel_cons (.cif e2 e3) (.cif () e2 e3) env cs1 cs2
+            (CtxtFrameRel.cif e2 e3) hctxt)
+      · intro ffi' hget
+        simpa [holEstep, smallEStep, holPush, smallPush, getFfi]
+          using hget
+  | mat e pes =>
+      refine ⟨?_, ?_⟩
+      · simp only [holEstep, smallEStep, holPush, smallPush]
+        exact StepResultRel.estep
+          (ctxtRel_cons (.cmatCheck pes bindExnV)
+            (.cmatCheck () pes bindExnV) env cs1 cs2
+            (CtxtFrameRel.cmatCheck pes bindExnV) hctxt)
+      · intro ffi' hget
+        simpa [holEstep, smallEStep, holPush, smallPush, getFfi]
+          using hget
+  | let_ n e1 e2 =>
+      refine ⟨?_, ?_⟩
+      · simp only [holEstep, smallEStep, holPush, smallPush]
+        exact StepResultRel.estep
+          (ctxtRel_cons (.clet n e2) (.clet n () e2) env cs1 cs2
+            (CtxtFrameRel.clet n e2) hctxt)
+      · intro ffi' hget
+        simpa [holEstep, smallEStep, holPush, smallPush, getFfi]
+          using hget
+  | letrec funs e =>
+      simp only [holEstep, smallEStep]
+      by_cases hc : (funs.map Prod.fst).Nodup
+      · have hn : ¬ ¬ (funs.map Prod.fst).Nodup := by
+          simp [hc]
+        simp only [if_neg hn]
+        refine ⟨?_, ?_⟩
+        · exact StepResultRel.estep hctxt
+        · intro ffi' hget
+          simpa [getFfi] using hget
+      · simp only [if_pos hc]
+        refine ⟨?_, ?_⟩
+        · exact StepResultRel.etype_error
+        · intro ffi' hget
+          have hfalse : False := by
+            simp [getFfi] at hget
+          exact hfalse.elim
+  | tannot e t =>
+      refine ⟨?_, ?_⟩
+      · simp only [holEstep, smallEStep, holPush, smallPush]
+        exact StepResultRel.estep
+          (ctxtRel_cons (.ctannot t) (.ctannot () t) env cs1 cs2
+            (CtxtFrameRel.ctannot t) hctxt)
+      · intro ffi' hget
+        simpa [holEstep, smallEStep, holPush, smallPush, getFfi]
+          using hget
+  | lannot e l =>
+      refine ⟨?_, ?_⟩
+      · simp only [holEstep, smallEStep, holPush, smallPush]
+        exact StepResultRel.estep
+          (ctxtRel_cons (.clannot l) (.clannot () l) env cs1 cs2
+            (CtxtFrameRel.clannot l) hctxt)
+      · intro ffi' hget
+        simpa [holEstep, smallEStep, holPush, smallPush, getFfi]
+          using hget
+
+/-- HOL `step_result_rel_single`
+    (`itree_semanticsEquivScript.sml:180-274`).
+    Longer than 2x HOL's 95-line proof because the expression and
+    continuation-frame cases are spelled out explicitly. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "step_result_rel_single" 180]
+theorem holStepResultRelSingle {α : Type} :
+    ∀ (ea : SmallState) (eb : SmallStepState α),
+      StepResultRel (.estep ea) (.estep eb) ∧
+        ¬ (isEffi (holEstep ea) = true) →
+      StepResultRel (holEstep ea) (smallEStep eb) ∧
+        ∀ (ffi : HolFfiState α),
+          getFfi (smallEStep eb) = some ffi →
+            getFfi (.estep eb) = some ffi := by
+  intro ea eb h
+  rcases h with ⟨hrel, hnot⟩
+  cases hrel with
+  | estep hctxt =>
+      rename_i cs1 cs2 env ev ffi st
+      cases ev with
+      | exn v => exact stepResultRel_single_exn env st ffi v cs1 cs2 hctxt
+      | val v => exact stepResultRel_single_val env st ffi v cs1 cs2 hctxt hnot
+      | exp e => exact stepResultRel_single_exp env st ffi e cs1 cs2 hctxt hnot
+
 end Flapjack.AltSemantics
+

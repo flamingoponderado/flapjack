@@ -169845,5 +169845,15 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Source comparison with the typed capture application_rel_typed: HOL states (forall s : mlstring, op <> FFI s) and ctxt_rel cs1 cs2 imply step_result_rel (application op env st vs cs1 : estep_result) (application op env (st,ffi) vs cs2 : α e_step_result). Lean holApplicationRel keeps the free-variable binder order op, cs1, cs2, env, st, vs, ffi with state type α, one conjunction premise hypothesis h : (forall s, op <> .ffi s) and ctxtRel cs1 cs2, and the same StepResultRel conclusion over holApplication and smallApplication with the estep constructor carried by ctxtRel. The proof dispatches on getOpClass op into funApp, force, evalOp and simple: funApp uses doOpApp, force inspects the value list and destThunk with ctxtRel_cons for the not-evaluated thunk frame, and evalOp/simple apply holDoAppRel plus private optionRel_PairRel_cases, option_map_proj_none and option_map_proj_some to convert the doAppStore/doApp option relation into the corresponding StepResultRel cases. Longer than 2x HOL's 40-line proof because the getOpClass branches and related doApp result cases are spelled out explicitly (disclosed beside the declaration). Inherits reals_as_rational_cuts through holApplicationThm/doAppStore/doApp and smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holStepResultRelSingle",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "step_result_rel_single",
+  "hol_line": 180,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture step_result_rel_single_typed: HOL states forall ea : small_state and eb : (v sem_env # (v store_v list # α ffi_state) # exp_val_exn # (smallStep$ctxt_frame # v sem_env) list), step_result_rel (Estep ea) (Estep eb) and not is_Effi (estep ea) imply step_result_rel (estep ea) (e_step eb) and forall ffi, get_ffi (e_step eb) = SOME ffi implies get_ffi (Estep eb) = SOME ffi. Lean holStepResultRelSingle keeps the explicit binder order ea, eb with state type α, one conjunction premise hypothesis, the same StepResultRel relation over holEstep/smallEStep, the boolean isEffi negation, and the same getFfi conclusion. The proof splits the StepResultRel.estep witness and cases on the evaluated form; private helpers stepResultRel_single_exn, stepResultRel_single_val and stepResultRel_single_exp spell out the continuation-frame and expression cases, using ctxtRel_cons for pushed frames and application_step_result_rel_single (holApplicationRel with holApplicationFfiUnchanged, or the FFI application relation lemmas and holApplicationFfiResults) for application. Longer than 2x HOL's 95-line proof because those expression and continuation-frame cases are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holEstep/holApplication/doAppStore and smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
 }
 ]
