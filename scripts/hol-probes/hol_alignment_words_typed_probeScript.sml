@@ -97,3 +97,4 @@ val _ = show_thm "WORD_SLICE_ZERO2_typed=" wordsTheory.WORD_SLICE_ZERO2;
 val _ = show_thm "WORD_SLICE_BITS_THM_typed=" wordsTheory.WORD_SLICE_BITS_THM;
 val _ = show_thm "WORD_BITS_SLICE_THM_typed=" wordsTheory.WORD_BITS_SLICE_THM;
 val _ = show_thm "WORD_SLICE_COMP_THM_typed=" wordsTheory.WORD_SLICE_COMP_THM;
+val _ = show_thm "aligned_numeric_typed=" alignmentTheory.aligned_numeric;

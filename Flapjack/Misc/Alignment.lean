@@ -1610,4 +1610,303 @@ theorem holByteAligned_add {width : Nat} [NeZero width] (x y : BitVec width)
   have hadd := (alignedAddSub (holLOG2 (width / 8)) x y hy).1
   rw [hadd, hx]
 
+private theorem holAligned_ofNat_mul_two_pow {width : Nat} [NeZero width]
+    (k z : Nat) :
+    holAligned k (BitVec.ofNat width (2 ^ k * z) : BitVec width) = true := by
+  exact holAligned_MOD_zero (2 ^ k * z) k (by
+    rw [Nat.mul_comm (2 ^ k) z]
+    exact Nat.mul_mod_left z (2 ^ k))
+
+private theorem holAligned_add_sub_ofNat_mul {width : Nat} [NeZero width]
+    (k z : Nat) (w : BitVec width) :
+    (holAligned k (w + (BitVec.ofNat width (2 ^ k * z) : BitVec width)) =
+      holAligned k w) ∧
+    (holAligned k (w - (BitVec.ofNat width (2 ^ k * z) : BitVec width)) =
+      holAligned k w) := by
+  have hb : holAligned k (BitVec.ofNat width (2 ^ k * z) : BitVec width) = true :=
+    holAligned_ofNat_mul_two_pow k z
+  exact alignedAddSub k w _ hb
+
+private theorem holOfNat_add_mul_two_pow {width : Nat} [NeZero width] (k z c : Nat) :
+    (BitVec.ofNat width (2 ^ k * z + c) : BitVec width) =
+      (BitVec.ofNat width c : BitVec width) +
+        (BitVec.ofNat width (2 ^ k * z) : BitVec width) := by
+  rw [holWordAdd_n2w, Nat.add_comm c (2 ^ k * z)]
+
+private theorem holAligned_add_ofNat_mul_add {width : Nat} [NeZero width]
+    (k z c : Nat) (y : BitVec width) :
+    holAligned k (y + (BitVec.ofNat width (2 ^ k * z + c) : BitVec width)) =
+      holAligned k (y + (BitVec.ofNat width c : BitVec width)) := by
+  rw [holOfNat_add_mul_two_pow k z c, ← BitVec.add_assoc]
+  exact (holAligned_add_sub_ofNat_mul k z
+    (y + (BitVec.ofNat width c : BitVec width))).1
+
+private theorem holAligned_sub_ofNat_mul_add {width : Nat} [NeZero width]
+    (k z c : Nat) (y : BitVec width) :
+    holAligned k (y - (BitVec.ofNat width (2 ^ k * z + c) : BitVec width)) =
+      holAligned k (y - (BitVec.ofNat width c : BitVec width)) := by
+  rw [holOfNat_add_mul_two_pow k z c]
+  have hsub : y - ((BitVec.ofNat width c : BitVec width) +
+      (BitVec.ofNat width (2 ^ k * z) : BitVec width)) =
+      (y - (BitVec.ofNat width c : BitVec width)) -
+        (BitVec.ofNat width (2 ^ k * z) : BitVec width) := by
+    simp only [BitVec.sub_eq_add_neg, BitVec.neg_add, BitVec.add_assoc]
+  rw [hsub]
+  exact (holAligned_add_sub_ofNat_mul k z
+    (y - (BitVec.ofNat width c : BitVec width))).2
+
+private theorem holAligned_ofNat_eight_mul {width : Nat} [NeZero width] (z : Nat) :
+    holAligned 3 (BitVec.ofNat width (8 * z) : BitVec width) = true := by
+  simpa [show (2 : Nat) ^ 3 = 8 by decide] using
+    holAligned_ofNat_mul_two_pow (width := width) 3 z
+
+private theorem holAligned_ofNat_four_mul {width : Nat} [NeZero width] (z : Nat) :
+    holAligned 2 (BitVec.ofNat width (4 * z) : BitVec width) = true := by
+  simpa [show (2 : Nat) ^ 2 = 4 by decide] using
+    holAligned_ofNat_mul_two_pow (width := width) 2 z
+
+private theorem holAligned_ofNat_two_mul {width : Nat} [NeZero width] (z : Nat) :
+    holAligned 1 (BitVec.ofNat width (2 * z) : BitVec width) = true := by
+  simpa [show (2 : Nat) ^ 1 = 2 by decide] using
+    holAligned_ofNat_mul_two_pow (width := width) 1 z
+
+private theorem holAligned_neg_ofNat_eight_mul {width : Nat} [NeZero width] (z : Nat) :
+    holAligned 3 (-(BitVec.ofNat width (8 * z) : BitVec width)) = true := by
+  exact holAligned_neg 3 _ (holAligned_ofNat_eight_mul z)
+
+private theorem holAligned_neg_ofNat_four_mul {width : Nat} [NeZero width] (z : Nat) :
+    holAligned 2 (-(BitVec.ofNat width (4 * z) : BitVec width)) = true := by
+  exact holAligned_neg 2 _ (holAligned_ofNat_four_mul z)
+
+private theorem holAligned_neg_ofNat_two_mul {width : Nat} [NeZero width] (z : Nat) :
+    holAligned 1 (-(BitVec.ofNat width (2 * z) : BitVec width)) = true := by
+  exact holAligned_neg 1 _ (holAligned_ofNat_two_mul z)
+
+private theorem holAligned_add_eight {width : Nat} [NeZero width]
+    (z c : Nat) (y : BitVec width) :
+    holAligned 3 (y + (BitVec.ofNat width (8 * z + c) : BitVec width)) =
+      holAligned 3 (y + (BitVec.ofNat width c : BitVec width)) := by
+  simpa [show (2 : Nat) ^ 3 = 8 by decide] using
+    holAligned_add_ofNat_mul_add 3 z c y
+
+private theorem holAligned_sub_eight {width : Nat} [NeZero width]
+    (z c : Nat) (y : BitVec width) :
+    holAligned 3 (y - (BitVec.ofNat width (8 * z + c) : BitVec width)) =
+      holAligned 3 (y - (BitVec.ofNat width c : BitVec width)) := by
+  simpa [show (2 : Nat) ^ 3 = 8 by decide] using
+    holAligned_sub_ofNat_mul_add 3 z c y
+
+private theorem holAligned_add_four {width : Nat} [NeZero width]
+    (z c : Nat) (y : BitVec width) :
+    holAligned 2 (y + (BitVec.ofNat width (4 * z + c) : BitVec width)) =
+      holAligned 2 (y + (BitVec.ofNat width c : BitVec width)) := by
+  simpa [show (2 : Nat) ^ 2 = 4 by decide] using
+    holAligned_add_ofNat_mul_add 2 z c y
+
+private theorem holAligned_sub_four {width : Nat} [NeZero width]
+    (z c : Nat) (y : BitVec width) :
+    holAligned 2 (y - (BitVec.ofNat width (4 * z + c) : BitVec width)) =
+      holAligned 2 (y - (BitVec.ofNat width c : BitVec width)) := by
+  simpa [show (2 : Nat) ^ 2 = 4 by decide] using
+    holAligned_sub_ofNat_mul_add 2 z c y
+
+private theorem holAligned_add_two {width : Nat} [NeZero width]
+    (z c : Nat) (y : BitVec width) :
+    holAligned 1 (y + (BitVec.ofNat width (2 * z + c) : BitVec width)) =
+      holAligned 1 (y + (BitVec.ofNat width c : BitVec width)) := by
+  simpa [show (2 : Nat) ^ 1 = 2 by decide] using
+    holAligned_add_ofNat_mul_add 1 z c y
+
+private theorem holAligned_sub_two {width : Nat} [NeZero width]
+    (z c : Nat) (y : BitVec width) :
+    holAligned 1 (y - (BitVec.ofNat width (2 * z + c) : BitVec width)) =
+      holAligned 1 (y - (BitVec.ofNat width c : BitVec width)) := by
+  simpa [show (2 : Nat) ^ 1 = 2 by decide] using
+    holAligned_sub_ofNat_mul_add 1 z c y
+
+/-- Original `aligned_numeric` (`alignmentScript.sml:529`): the standard
+    alignment facts for numeral bit patterns, reduced by HOL's `bit_lem`
+    (`NUMERAL` is the identity, `BIT1 n = 2 * n + 1`, `BIT2 n = 2 * n + 2`).
+    Each conjunct keeps its own independent word dimension. The `num` values
+    from `BIT1`/`BIT2` are written as the `bit_lem` arithmetic results
+    (`8 * z + 7`, `4 * (z + 1) + 1`, and so on). The unused `f` binders of
+    the HOL conjuncts whose body does not mention `f` are vacuous and omitted;
+    every `x`, `y` and every used `f` keeps the HOL binder order. -/
+@[hol "HOL/src/n-bit/alignmentScript.sml" "aligned_numeric" 529
+  (words_as_type_indexed_bitvec)]
+theorem holAligned_numeric :
+    (∀ {width : Nat} [NeZero width] (x : Nat),
+      holAligned 3 (BitVec.ofNat width (8 * (x + 1)) : BitVec width) = true) ∧
+    (∀ {width : Nat} [NeZero width] (x : Nat),
+      holAligned 2 (BitVec.ofNat width (4 * (x + 1)) : BitVec width) = true) ∧
+    (∀ {width : Nat} [NeZero width] (x : Nat),
+      holAligned 1 (BitVec.ofNat width (2 * (x + 1)) : BitVec width) = true) ∧
+    (∀ {width : Nat} [NeZero width] (x : Nat),
+      holAligned 3 (-(BitVec.ofNat width (8 * (x + 1)) : BitVec width)) = true) ∧
+    (∀ {width : Nat} [NeZero width] (x : Nat),
+      holAligned 2 (-(BitVec.ofNat width (4 * (x + 1)) : BitVec width)) = true) ∧
+    (∀ {width : Nat} [NeZero width] (x : Nat),
+      holAligned 1 (-(BitVec.ofNat width (2 * (x + 1)) : BitVec width)) = true) ∧
+    (∀ {width : Nat} [NeZero width] {α : Type} (x : α) (y : BitVec width)
+        (f : α → Nat),
+      holAligned 3 (y + (BitVec.ofNat width (8 * f x + 7) : BitVec width)) =
+        holAligned 3 (y + (7 : BitVec width))) ∧
+    (∀ {width : Nat} [NeZero width] (x : Nat) (y : BitVec width),
+      holAligned 3 (y + (BitVec.ofNat width (8 * (x + 1) + 3) : BitVec width)) =
+        holAligned 3 (y + (3 : BitVec width))) ∧
+    (∀ {width : Nat} [NeZero width] (x : Nat) (y : BitVec width),
+      holAligned 3 (y + (BitVec.ofNat width (8 * (x + 1) + 1) : BitVec width)) =
+        holAligned 3 (y + (1 : BitVec width))) ∧
+    (∀ {width : Nat} [NeZero width] (x : Nat) (y : BitVec width),
+      holAligned 3 (y + (BitVec.ofNat width (8 * (x + 1) + 5) : BitVec width)) =
+        holAligned 3 (y + (5 : BitVec width))) ∧
+    (∀ {width : Nat} [NeZero width] (x : Nat) (y : BitVec width),
+      holAligned 3 (y + (BitVec.ofNat width (8 * (x + 1)) : BitVec width)) =
+        holAligned 3 y) ∧
+    (∀ {width : Nat} [NeZero width] (x : Nat) (y : BitVec width),
+      holAligned 3 (y + (BitVec.ofNat width (8 * (x + 1) + 4) : BitVec width)) =
+        holAligned 3 (y + (4 : BitVec width))) ∧
+    (∀ {width : Nat} [NeZero width] (x : Nat) (y : BitVec width),
+      holAligned 3 (y + (BitVec.ofNat width (8 * (x + 1) + 2) : BitVec width)) =
+        holAligned 3 (y + (2 : BitVec width))) ∧
+    (∀ {width : Nat} [NeZero width] (x : Nat) (y : BitVec width),
+      holAligned 3 (y + (BitVec.ofNat width (8 * (x + 1) + 6) : BitVec width)) =
+        holAligned 3 (y + (6 : BitVec width))) ∧
+    (∀ {width : Nat} [NeZero width] {α : Type} (x : α) (y : BitVec width)
+        (f : α → Nat),
+      holAligned 3 (y - (BitVec.ofNat width (8 * f x + 7) : BitVec width)) =
+        holAligned 3 (y - (7 : BitVec width))) ∧
+    (∀ {width : Nat} [NeZero width] (x : Nat) (y : BitVec width),
+      holAligned 3 (y - (BitVec.ofNat width (8 * (x + 1) + 3) : BitVec width)) =
+        holAligned 3 (y - (3 : BitVec width))) ∧
+    (∀ {width : Nat} [NeZero width] (x : Nat) (y : BitVec width),
+      holAligned 3 (y - (BitVec.ofNat width (8 * (x + 1) + 1) : BitVec width)) =
+        holAligned 3 (y - (1 : BitVec width))) ∧
+    (∀ {width : Nat} [NeZero width] (x : Nat) (y : BitVec width),
+      holAligned 3 (y - (BitVec.ofNat width (8 * (x + 1) + 5) : BitVec width)) =
+        holAligned 3 (y - (5 : BitVec width))) ∧
+    (∀ {width : Nat} [NeZero width] (x : Nat) (y : BitVec width),
+      holAligned 3 (y - (BitVec.ofNat width (8 * (x + 1)) : BitVec width)) =
+        holAligned 3 y) ∧
+    (∀ {width : Nat} [NeZero width] (x : Nat) (y : BitVec width),
+      holAligned 3 (y - (BitVec.ofNat width (8 * (x + 1) + 4) : BitVec width)) =
+        holAligned 3 (y - (4 : BitVec width))) ∧
+    (∀ {width : Nat} [NeZero width] (x : Nat) (y : BitVec width),
+      holAligned 3 (y - (BitVec.ofNat width (8 * (x + 1) + 2) : BitVec width)) =
+        holAligned 3 (y - (2 : BitVec width))) ∧
+    (∀ {width : Nat} [NeZero width] (x : Nat) (y : BitVec width),
+      holAligned 3 (y - (BitVec.ofNat width (8 * (x + 1) + 6) : BitVec width)) =
+        holAligned 3 (y - (6 : BitVec width))) ∧
+    (∀ {width : Nat} [NeZero width] {α : Type} (x : α) (y : BitVec width)
+        (f : α → Nat),
+      holAligned 2 (y + (BitVec.ofNat width (4 * f x + 3) : BitVec width)) =
+        holAligned 2 (y + (3 : BitVec width))) ∧
+    (∀ {width : Nat} [NeZero width] (x : Nat) (y : BitVec width),
+      holAligned 2 (y + (BitVec.ofNat width (4 * (x + 1) + 1) : BitVec width)) =
+        holAligned 2 (y + (1 : BitVec width))) ∧
+    (∀ {width : Nat} [NeZero width] (x : Nat) (y : BitVec width),
+      holAligned 2 (y + (BitVec.ofNat width (4 * (x + 1)) : BitVec width)) =
+        holAligned 2 y) ∧
+    (∀ {width : Nat} [NeZero width] (x : Nat) (y : BitVec width),
+      holAligned 2 (y + (BitVec.ofNat width (4 * (x + 1) + 2) : BitVec width)) =
+        holAligned 2 (y + (2 : BitVec width))) ∧
+    (∀ {width : Nat} [NeZero width] {α : Type} (x : α) (y : BitVec width)
+        (f : α → Nat),
+      holAligned 2 (y - (BitVec.ofNat width (4 * f x + 3) : BitVec width)) =
+        holAligned 2 (y - (3 : BitVec width))) ∧
+    (∀ {width : Nat} [NeZero width] (x : Nat) (y : BitVec width),
+      holAligned 2 (y - (BitVec.ofNat width (4 * (x + 1) + 1) : BitVec width)) =
+        holAligned 2 (y - (1 : BitVec width))) ∧
+    (∀ {width : Nat} [NeZero width] (x : Nat) (y : BitVec width),
+      holAligned 2 (y - (BitVec.ofNat width (4 * (x + 1)) : BitVec width)) =
+        holAligned 2 y) ∧
+    (∀ {width : Nat} [NeZero width] (x : Nat) (y : BitVec width),
+      holAligned 2 (y - (BitVec.ofNat width (4 * (x + 1) + 2) : BitVec width)) =
+        holAligned 2 (y - (2 : BitVec width))) ∧
+    (∀ {width : Nat} [NeZero width] {α : Type} (x : α) (y : BitVec width)
+        (f : α → Nat),
+      holAligned 1 (y + (BitVec.ofNat width (2 * f x + 1) : BitVec width)) =
+        holAligned 1 (y + (1 : BitVec width))) ∧
+    (∀ {width : Nat} [NeZero width] {α : Type} (x : α) (y : BitVec width)
+        (f : α → Nat),
+      holAligned 1 (y - (BitVec.ofNat width (2 * f x + 1) : BitVec width)) =
+        holAligned 1 (y - (1 : BitVec width))) ∧
+    (∀ {width : Nat} [NeZero width] (x : Nat) (y : BitVec width),
+      holAligned 1 (y + (BitVec.ofNat width (2 * (x + 1)) : BitVec width)) =
+        holAligned 1 y) ∧
+    ∀ {width : Nat} [NeZero width] (x : Nat) (y : BitVec width),
+      holAligned 1 (y - (BitVec.ofNat width (2 * (x + 1)) : BitVec width)) =
+        holAligned 1 y := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
+    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
+    ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro width _ x
+    exact holAligned_ofNat_eight_mul (x + 1)
+  · intro width _ x
+    exact holAligned_ofNat_four_mul (x + 1)
+  · intro width _ x
+    exact holAligned_ofNat_two_mul (x + 1)
+  · intro width _ x
+    exact holAligned_neg_ofNat_eight_mul (x + 1)
+  · intro width _ x
+    exact holAligned_neg_ofNat_four_mul (x + 1)
+  · intro width _ x
+    exact holAligned_neg_ofNat_two_mul (x + 1)
+  · intro width _ _ x y f
+    exact holAligned_add_eight (f x) 7 y
+  · intro width _ x y
+    exact holAligned_add_eight (x + 1) 3 y
+  · intro width _ x y
+    exact holAligned_add_eight (x + 1) 1 y
+  · intro width _ x y
+    exact holAligned_add_eight (x + 1) 5 y
+  · intro width _ x y
+    simpa using holAligned_add_eight (x + 1) 0 y
+  · intro width _ x y
+    exact holAligned_add_eight (x + 1) 4 y
+  · intro width _ x y
+    exact holAligned_add_eight (x + 1) 2 y
+  · intro width _ x y
+    exact holAligned_add_eight (x + 1) 6 y
+  · intro width _ _ x y f
+    exact holAligned_sub_eight (f x) 7 y
+  · intro width _ x y
+    exact holAligned_sub_eight (x + 1) 3 y
+  · intro width _ x y
+    exact holAligned_sub_eight (x + 1) 1 y
+  · intro width _ x y
+    exact holAligned_sub_eight (x + 1) 5 y
+  · intro width _ x y
+    simpa using holAligned_sub_eight (x + 1) 0 y
+  · intro width _ x y
+    exact holAligned_sub_eight (x + 1) 4 y
+  · intro width _ x y
+    exact holAligned_sub_eight (x + 1) 2 y
+  · intro width _ x y
+    exact holAligned_sub_eight (x + 1) 6 y
+  · intro width _ _ x y f
+    exact holAligned_add_four (f x) 3 y
+  · intro width _ x y
+    exact holAligned_add_four (x + 1) 1 y
+  · intro width _ x y
+    simpa using holAligned_add_four (x + 1) 0 y
+  · intro width _ x y
+    exact holAligned_add_four (x + 1) 2 y
+  · intro width _ _ x y f
+    exact holAligned_sub_four (f x) 3 y
+  · intro width _ x y
+    exact holAligned_sub_four (x + 1) 1 y
+  · intro width _ x y
+    simpa using holAligned_sub_four (x + 1) 0 y
+  · intro width _ x y
+    exact holAligned_sub_four (x + 1) 2 y
+  · intro width _ _ x y f
+    exact holAligned_add_two (f x) 1 y
+  · intro width _ _ x y f
+    exact holAligned_sub_two (f x) 1 y
+  · intro width _ x y
+    simpa using holAligned_add_two (x + 1) 0 y
+  · intro width _ x y
+    simpa using holAligned_sub_two (x + 1) 0 y
+
 end Flapjack
