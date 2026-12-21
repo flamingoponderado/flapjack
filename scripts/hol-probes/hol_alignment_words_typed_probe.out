@@ -258,3 +258,7 @@ n2w_mod_typed=∀(n :num). (n2w (n MOD dimword (:α)) :α word) = (n2w n :α wor
 n2w_11_typed=∀(m :num) (n :num). (n2w m :α word) = (n2w n :α word) ⇔ m MOD dimword (:α) = n MOD dimword (:α)
 ranged_word_nchotomy_typed=∀(w :α word). ∃(n :num). w = (n2w n :α word) ∧ n < dimword (:α)
 n2w_dimword_typed=(n2w (dimword (:α)) :α word) = (0w :α word)
+dimindex_1_cases_typed=∀(a :α word). dimindex (:α) = (1 :num) ⇒ a = (0w :α word) ∨ a = (1w :α word)
+word_2comp_dimindex_1_typed=∀(w :α word). dimindex (:α) = (1 :num) ⇒ -w = w
+mod_dimindex_typed=∀(n :num). n MOD dimindex (:α) < dimword (:α)
+WORD_SUB_typed=∀(v :α word) (w :α word). -w + v = v − w

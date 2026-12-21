@@ -173436,5 +173436,45 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with typed capture NOT_0w_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word). w ≠ (0w :α word) ⇒ ∃(i :num). i < dimindex (:α) ∧ w ' i. Lean holWord_ne_zero_bit keeps binder w and the single hypothesis hw : w ≠ 0, keeps the existential i with i < width and renders the positive bit proposition as w.getLsbD i = true. The proof splits on the existential, and in the negative branch derives w = 0 by the tagged holWord_eq_zero. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWord_dimindex_one_cases",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "dimindex_1_cases",
+  "hol_line": 948,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture dimindex_1_cases_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word). dimindex (:α) = (1 :num) ⇒ a = (0w :α word) ∨ a = (1w :α word). Lean holWord_dimindex_one_cases keeps binder a and the single hypothesis h : width = 1, renders dimindex by width, 0w/1w by 0 and 1, and proves the two cases by splitting on a = 0 and otherwise using a.toNat < 2 to get a.toNat = 1. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holMod_dimindex",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "mod_dimindex",
+  "hol_line": 957,
+  "statement_status": "reviewed_word_dimension_as_width",
+  "word_dimension_as_width": "width",
+  "reviewer": "Source comparison with typed capture mod_dimindex_typed (hol_alignment_words_typed_probe.out): HOL is ∀(n :num). n MOD dimindex (:α) < dimword (:α). The declaration mentions no word-valued carrier, only the HOL type dimension numerically through dimindex and dimword, so Lean holMod_dimindex uses the reviewed word_dimension_as_width translation: explicit (width : Nat) [NeZero width], dimindex by width, dimword by 2 ^ width, MOD by %. The proof uses Nat.mod_lt and Nat.lt_two_pow_self with omega. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordNeg_dimindex_one",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_2comp_dimindex_1",
+  "hol_line": 1005,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_2comp_dimindex_1_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word). dimindex (:α) = (1 : num) ⇒ -w = w. Lean holWordNeg_dimindex_one keeps binder w and the single hypothesis h : width = 1, renders dimindex by width, and proves the equality by BitVec.eq_of_toNat_eq with BitVec.toNat_neg and the two possible toNat values below 2. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordSub_eq_neg_add",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_SUB",
+  "hol_line": 3219,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_SUB_typed (hol_alignment_words_typed_probe.out): HOL is ∀(v :α word) (w :α word). -w + v = v − w. Lean holWordSub_eq_neg_add keeps binder order v, w, renders word negation and subtraction literally, and closes by BitVec.sub_eq_add_neg and BitVec.add_comm. No premise is added."
 }
 ]

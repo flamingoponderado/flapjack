@@ -4021,4 +4021,62 @@ theorem holWord_ne_zero_bit {width : Nat} [NeZero width] (w : BitVec width)
     intro i hi hbit
     exact h ⟨i, hi, hbit⟩
 
+/-- Original `dimindex_1_cases` (`wordsScript.sml:948`):
+    `dimindex = 1 ⇒ a = 0w ∨ a = 1w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "dimindex_1_cases" 948
+  (words_as_type_indexed_bitvec)]
+theorem holWord_dimindex_one_cases {width : Nat} [NeZero width]
+    (a : BitVec width) (h : width = 1) :
+    a = (0 : BitVec width) ∨ a = (1 : BitVec width) := by
+  by_cases hz : a = 0
+  · exact Or.inl hz
+  · right
+    apply BitVec.eq_of_toNat_eq
+    have ha : a.toNat < 2 ^ width := a.isLt
+    have hne : a.toNat ≠ 0 := by
+      intro ht
+      apply hz
+      apply BitVec.eq_of_toNat_eq
+      simp [ht]
+    subst h
+    have ha' : a.toNat < 2 := by simpa using ha
+    have h1 : a.toNat = 1 := by omega
+    simpa using h1
+
+/-- Original `mod_dimindex` (`wordsScript.sml:957`):
+    `n MOD dimindex < dimword`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "mod_dimindex" 957
+  (word_dimension_as_width := width)]
+theorem holMod_dimindex {width : Nat} [NeZero width] (n : Nat) :
+    n % width < 2 ^ width := by
+  have hpos : 0 < width := Nat.pos_of_ne_zero (NeZero.ne width)
+  have hm := Nat.mod_lt n hpos
+  have hp : width < 2 ^ width := Nat.lt_two_pow_self
+  omega
+
+/-- Original `word_2comp_dimindex_1` (`wordsScript.sml:1005`):
+    `dimindex = 1 ⇒ -w = w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_2comp_dimindex_1" 1005
+  (words_as_type_indexed_bitvec)]
+theorem holWordNeg_dimindex_one {width : Nat} [NeZero width]
+    (w : BitVec width) (h : width = 1) :
+    -w = w := by
+  apply BitVec.eq_of_toNat_eq
+  rw [BitVec.toNat_neg]
+  subst h
+  have hw : w.toNat < 2 := by simpa using w.isLt
+  have hcases : w.toNat = 0 ∨ w.toNat = 1 := by omega
+  cases hcases with
+  | inl h0 => simp [h0]
+  | inr h1 => simp [h1]
+
+/-- Original `WORD_SUB` (`wordsScript.sml:3219`):
+    `-w + v = v - w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_SUB" 3219
+  (words_as_type_indexed_bitvec)]
+theorem holWordSub_eq_neg_add {width : Nat} [NeZero width]
+    (v w : BitVec width) :
+    -w + v = v - w := by
+  rw [BitVec.sub_eq_add_neg, BitVec.add_comm (-w) v]
+
 end Flapjack

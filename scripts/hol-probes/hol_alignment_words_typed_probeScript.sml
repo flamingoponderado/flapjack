@@ -269,3 +269,7 @@ val _ = show_thm "n2w_mod_typed=" wordsTheory.n2w_mod;
 val _ = show_thm "n2w_11_typed=" wordsTheory.n2w_11;
 val _ = show_thm "ranged_word_nchotomy_typed=" wordsTheory.ranged_word_nchotomy;
 val _ = show_thm "n2w_dimword_typed=" wordsTheory.n2w_dimword;
+val _ = show_thm "dimindex_1_cases_typed=" wordsTheory.dimindex_1_cases;
+val _ = show_thm "word_2comp_dimindex_1_typed=" wordsTheory.word_2comp_dimindex_1;
+val _ = show_thm "mod_dimindex_typed=" wordsTheory.mod_dimindex;
+val _ = show_thm "WORD_SUB_typed=" wordsTheory.WORD_SUB;

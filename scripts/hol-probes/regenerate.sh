@@ -5403,7 +5403,8 @@ run_probe hol_alignment_words_typed_probeScript.sml hol_alignment_words_typed_pr
   WORD_NAND_NOT_AND_typed WORD_NOR_NOT_OR_typed \
   WORD_XNOR_NOT_XOR_typed w2n_n2w_typed n2w_w2n_typed \
   word_nchotomy_typed n2w_mod_typed n2w_11_typed \
-  ranged_word_nchotomy_typed n2w_dimword_typed \
+  ranged_word_nchotomy_typed n2w_dimword_typed dimindex_1_cases_typed \
+  word_2comp_dimindex_1_typed mod_dimindex_typed WORD_SUB_typed \
   "$repo_dir/HOL/src/n-bit/alignmentScript.sml" "$cake_dir/pancake"
 
 run_probe hol_byte_typed_probeScript.sml hol_byte_typed_probe.out \
