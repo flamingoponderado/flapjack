@@ -52,3 +52,11 @@ word_extract_def_typed=∀(h :num) (l :num). ((h >< l) :α word -> β word) = (w
 bit_count_upto_def_typed=∀(n :num) (w :α word). bit_count_upto n w = (SUM n (λ(i :num). if w ' i then (1 :num) else (0 :num)) :num)
 bit_count_upto_is_zero_typed=∀(n :num) (w :α word). bit_count_upto n w = (0 :num) ⇔ ∀(i :num). i < n ⇒ ¬w ' i
 SUM_def_typed=(∀(f :num -> num). (SUM (0 :num) f :num) = (0 :num)) ∧ ∀(m :num) (f :num -> num). (SUM (SUC m) f :num) = (SUM m f :num) + f m
+word_add_n2w_typed=∀(m :num) (n :num). (n2w m :α word) + (n2w n :α word) = (n2w (m + n) :α word)
+word_mul_n2w_typed=∀(m :num) (n :num). (n2w m :α word) * (n2w n :α word) = (n2w (m * n) :α word)
+word_lsb_n2w_typed=∀(n :num). word_lsb (n2w n :α word) ⇔ ODD n
+word_msb_n2w_typed=∀(n :num). word_msb (n2w n :α word) ⇔ BIT (dimindex (:α) − (1 :num)) n
+w2w_id_typed=∀(w :α word). (w2w w :α word) = w
+WORD_NEG_LMUL_typed=∀(v :α word) (w :α word). -(v * w) = -v * w
+word_1_lsl_typed=∀(n :num). (1w :α word) ≪ n = (n2w ((2 :num) ** n) :α word)
+WORD_EXTRACT_ID_typed=∀(w :α word) (h :num). w2n w < (2 :num) ** SUC h ⇒ ((h >< (0 :num)) w :α word) = w
