@@ -2509,4 +2509,178 @@ theorem holWordAdd_right_cancel {width : Nat} [NeZero width]
   rw [BitVec.add_comm v w, BitVec.add_comm x w]
   exact bitVec_add_eq_add_left_iff w v x
 
+/-- Original `WORD_NEG_0` (`wordsScript.sml:3091`): `-0w = 0w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_NEG_0" 3091
+  (words_as_type_indexed_bitvec)]
+theorem holWordNeg_zero {width : Nat} [NeZero width] :
+    -(0 : BitVec width) = 0 := by
+  simp
+
+/-- Original `WORD_NEG_ADD` (`wordsScript.sml:3097`):
+    `-(v + w) = -v + -w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_NEG_ADD" 3097
+  (words_as_type_indexed_bitvec)]
+theorem holWordNeg_add {width : Nat} [NeZero width] (v w : BitVec width) :
+    -(v + w) = -v + -w := by
+  rw [BitVec.neg_add, BitVec.sub_eq_add_neg]
+
+/-- Original `WORD_NEG_NEG` (`wordsScript.sml:3108`): `- -w = w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_NEG_NEG" 3108
+  (words_as_type_indexed_bitvec)]
+theorem holWordNeg_neg {width : Nat} [NeZero width] (w : BitVec width) :
+    -(-w) = w :=
+  BitVec.neg_neg
+
+/-- Original `WORD_SUB_RNEG` (`wordsScript.sml:3120`): `v - -w = v + w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_SUB_RNEG" 3120
+  (words_as_type_indexed_bitvec)]
+theorem holWordSub_neg {width : Nat} [NeZero width] (v w : BitVec width) :
+    v - -w = v + w := by
+  rw [BitVec.sub_eq_add_neg, BitVec.neg_neg]
+
+/-- Original `WORD_SUB_SUB` (`wordsScript.sml:3124`):
+    `v - (w - x) = v + x - w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_SUB_SUB" 3124
+  (words_as_type_indexed_bitvec)]
+theorem holWordSub_sub {width : Nat} [NeZero width] (v w x : BitVec width) :
+    v - (w - x) = v + x - w := by
+  simp only [BitVec.sub_eq_add_neg, BitVec.neg_add, BitVec.neg_neg,
+    BitVec.add_assoc]
+  rw [BitVec.add_comm (-w) x]
+
+/-- Original `WORD_SUB_SUB2` (`wordsScript.sml:3131`):
+    `v - (v - w) = w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_SUB_SUB2" 3131
+  (words_as_type_indexed_bitvec)]
+theorem holWordSub_sub2 {width : Nat} [NeZero width] (v w : BitVec width) :
+    v - (v - w) = w := by
+  rw [BitVec.sub_eq_add_neg, BitVec.sub_eq_add_neg, BitVec.neg_add,
+    BitVec.sub_eq_add_neg, BitVec.neg_neg, ← BitVec.add_assoc,
+    BitVec.add_right_neg, BitVec.zero_add]
+
+/-- Original `WORD_EQ_SUB_LADD` (`wordsScript.sml:3136`):
+    `v = w - x ⇔ v + x = w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_EQ_SUB_LADD" 3136
+  (words_as_type_indexed_bitvec)]
+theorem holWordEq_sub_ladd {width : Nat} [NeZero width] (v w x : BitVec width) :
+    v = w - x ↔ v + x = w :=
+  BitVec.eq_sub_iff_add_eq
+
+/-- Original `WORD_EQ_SUB_RADD` (`wordsScript.sml:3143`):
+    `v - w = x ⇔ v = x + w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_EQ_SUB_RADD" 3143
+  (words_as_type_indexed_bitvec)]
+theorem holWordEq_sub_radd {width : Nat} [NeZero width] (v w x : BitVec width) :
+    v - w = x ↔ v = x + w :=
+  BitVec.sub_eq_iff_eq_add
+
+/-- Original `WORD_EQ_SUB_ZERO` (`wordsScript.sml:3149`):
+    `v - w = 0w ⇔ v = w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_EQ_SUB_ZERO" 3149
+  (words_as_type_indexed_bitvec)]
+theorem holWordEq_sub_zero {width : Nat} [NeZero width] (w v : BitVec width) :
+    v - w = 0 ↔ v = w := by
+  simp [BitVec.sub_eq_iff_eq_add]
+
+/-- Original `WORD_LCANCEL_SUB` (`wordsScript.sml:3153`):
+    `v - w = x - w ⇔ v = x`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_LCANCEL_SUB" 3153
+  (words_as_type_indexed_bitvec)]
+theorem holWordSub_left_cancel {width : Nat} [NeZero width]
+    (v w x : BitVec width) :
+    v - w = x - w ↔ v = x := by
+  rw [BitVec.sub_eq_add_neg, BitVec.sub_eq_add_neg]
+  rw [BitVec.add_comm v (-w), BitVec.add_comm x (-w)]
+  exact bitVec_add_eq_add_left_iff (-w) v x
+
+/-- Original `WORD_RCANCEL_SUB` (`wordsScript.sml:3159`):
+    `v - w = v - x ⇔ w = x`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_RCANCEL_SUB" 3159
+  (words_as_type_indexed_bitvec)]
+theorem holWordSub_right_cancel {width : Nat} [NeZero width]
+    (v w x : BitVec width) :
+    v - w = v - x ↔ w = x := by
+  rw [BitVec.sub_eq_add_neg, BitVec.sub_eq_add_neg]
+  constructor
+  · intro h
+    have h' := (bitVec_add_eq_add_left_iff v (-w) (-x)).mp h
+    rw [BitVec.neg_eq_iff_eq_neg, BitVec.neg_neg] at h'
+    exact h'
+  · intro h
+    rw [h]
+
+/-- Original `WORD_SUB_PLUS` (`wordsScript.sml:3166`):
+    `v - (w + x) = v - w - x`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_SUB_PLUS" 3166
+  (words_as_type_indexed_bitvec)]
+theorem holWordSub_plus {width : Nat} [NeZero width] (v w x : BitVec width) :
+    v - (w + x) = v - w - x := by
+  simp only [BitVec.sub_eq_add_neg, BitVec.neg_add, BitVec.add_assoc]
+
+/-- Original `WORD_SUB_LZERO` (`wordsScript.sml:3172`): `0w - w = -w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_SUB_LZERO" 3172
+  (words_as_type_indexed_bitvec)]
+theorem holWordSub_zero_left {width : Nat} [NeZero width] (w : BitVec width) :
+    (0 : BitVec width) - w = -w :=
+  BitVec.zero_sub w
+
+/-- Original `WORD_SUB_RZERO` (`wordsScript.sml:3178`): `w - 0w = w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_SUB_RZERO" 3178
+  (words_as_type_indexed_bitvec)]
+theorem holWordSub_zero_right {width : Nat} [NeZero width] (w : BitVec width) :
+    w - (0 : BitVec width) = w :=
+  BitVec.sub_zero w
+
+/-- Original `WORD_ADD_LID_UNIQ` (`wordsScript.sml:3182`):
+    `v + w = w ⇔ v = 0w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_ADD_LID_UNIQ" 3182
+  (words_as_type_indexed_bitvec)]
+theorem holWordAdd_eq_right_zero {width : Nat} [NeZero width]
+    (v w : BitVec width) :
+    v + w = w ↔ v = 0 := by
+  rw [BitVec.add_comm v w]
+  exact holWordAdd_eq_self w v
+
+/-- Original `WORD_ADD_RID_UNIQ` (`wordsScript.sml:3186`):
+    `v + w = v ⇔ w = 0w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_ADD_RID_UNIQ" 3186
+  (words_as_type_indexed_bitvec)]
+theorem holWordAdd_eq_left_zero {width : Nat} [NeZero width]
+    (v w : BitVec width) :
+    v + w = v ↔ w = 0 :=
+  holWordAdd_eq_self v w
+
+/-- Original `WORD_SUM_ZERO` (`wordsScript.sml:3190`):
+    `a + b = 0w ⇔ a = -b`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_SUM_ZERO" 3190
+  (words_as_type_indexed_bitvec)]
+theorem holWordSum_zero {width : Nat} [NeZero width] (a b : BitVec width) :
+    a + b = 0 ↔ a = -b := by
+  rw [← BitVec.zero_sub b]
+  exact BitVec.eq_sub_iff_add_eq.symm
+
+/-- Original `WORD_EQ_NEG` (`wordsScript.sml:3207`):
+    `-v = -w ⇔ v = w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_EQ_NEG" 3207
+  (words_as_type_indexed_bitvec)]
+theorem holWordEq_neg {width : Nat} [NeZero width] (v w : BitVec width) :
+    -v = -w ↔ v = w := by
+  rw [BitVec.neg_eq_iff_eq_neg, BitVec.neg_neg]
+
+/-- Original `WORD_NEG_EQ` (`wordsScript.sml:3213`):
+    `-v = w ⇔ v = -w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_NEG_EQ" 3213
+  (words_as_type_indexed_bitvec)]
+theorem holWordNeg_eq {width : Nat} [NeZero width] (w v : BitVec width) :
+    -v = w ↔ v = -w :=
+  BitVec.neg_eq_iff_eq_neg
+
+/-- Original `WORD_NEG_EQ_0` (`wordsScript.sml:3216`):
+    `-v = 0w ⇔ v = 0w` (HOL free `v` generalized as an explicit binder). -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_NEG_EQ_0" 3216
+  (words_as_type_indexed_bitvec)]
+theorem holWordNeg_eq_zero {width : Nat} [NeZero width] (v : BitVec width) :
+    -v = 0 ↔ v = 0 := by
+  simp [BitVec.neg_eq_iff_eq_neg]
+
 end Flapjack

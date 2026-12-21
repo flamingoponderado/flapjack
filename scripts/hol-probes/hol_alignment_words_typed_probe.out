@@ -129,3 +129,23 @@ WORD_ADD_EQ_SUB_typed=∀(v :α word) (w :α word) (x :α word). v + w = x ⇔ v
 WORD_ADD_INV_0_EQ_typed=∀(v :α word) (w :α word). v + w = v ⇔ w = (0w :α word)
 WORD_EQ_ADD_LCANCEL_typed=∀(v :α word) (w :α word) (x :α word). v + w = v + x ⇔ w = x
 WORD_EQ_ADD_RCANCEL_typed=∀(v :α word) (w :α word) (x :α word). v + w = x + w ⇔ v = x
+WORD_NEG_0_typed=-(0w :α word) = (0w :α word)
+WORD_NEG_ADD_typed=∀(v :α word) (w :α word). -(v + w) = -v + -w
+WORD_NEG_NEG_typed=∀(w :α word). - -w = w
+WORD_SUB_RNEG_typed=∀(v :α word) (w :α word). v − -w = v + w
+WORD_SUB_SUB_typed=∀(v :α word) (w :α word) (x :α word). v − (w − x) = v + x − w
+WORD_SUB_SUB2_typed=∀(v :α word) (w :α word). v − (v − w) = w
+WORD_EQ_SUB_LADD_typed=∀(v :α word) (w :α word) (x :α word). v = w − x ⇔ v + x = w
+WORD_EQ_SUB_RADD_typed=∀(v :α word) (w :α word) (x :α word). v − w = x ⇔ v = x + w
+WORD_EQ_SUB_ZERO_typed=∀(w :α word) (v :α word). v − w = (0w :α word) ⇔ v = w
+WORD_LCANCEL_SUB_typed=∀(v :α word) (w :α word) (x :α word). v − w = x − w ⇔ v = x
+WORD_RCANCEL_SUB_typed=∀(v :α word) (w :α word) (x :α word). v − w = v − x ⇔ w = x
+WORD_SUB_PLUS_typed=∀(v :α word) (w :α word) (x :α word). v − (w + x) = v − w − x
+WORD_SUB_LZERO_typed=∀(w :α word). (0w :α word) − w = -w
+WORD_SUB_RZERO_typed=∀(w :α word). w − (0w :α word) = w
+WORD_ADD_LID_UNIQ_typed=∀(v :α word) (w :α word). v + w = w ⇔ v = (0w :α word)
+WORD_ADD_RID_UNIQ_typed=∀(v :α word) (w :α word). v + w = v ⇔ w = (0w :α word)
+WORD_SUM_ZERO_typed=∀(a :α word) (b :α word). a + b = (0w :α word) ⇔ a = -b
+WORD_EQ_NEG_typed=∀(v :α word) (w :α word). -v = -w ⇔ v = w
+WORD_NEG_EQ_typed=∀(w :α word) (v :α word). -v = w ⇔ v = -w
+WORD_NEG_EQ_0_typed=-(v :α word) = (0w :α word) ⇔ v = (0w :α word)
