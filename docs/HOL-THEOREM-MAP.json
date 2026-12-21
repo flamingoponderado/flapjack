@@ -164496,11 +164496,24 @@
 },
 {
   "hol_path": "cakeml/compiler/backend/proofs/clos_interpProofScript.sml",
+  "hol_name": "interp_assum_def",
+  "lean_path": "Flapjack/Compiler/Backend/ClosInterp/Proofs/Simulation.lean",
+  "lean_name": "InterpAssum",
+  "statement_status": "reviewed_fmap_as_finite_support_relation",
+  "fmap_as_finite_support_relation": [
+    "ClosSem.State.refs",
+    "ClosSem.State.code"
+  ],
+  "reviewer": "Source comparison with the typed capture interp_assum_def_typed (clos_interp_annotations_probe.out): `interp_assum (:γ) (:'ffi) (c :num) ⇔ (∀ xs s1 env t1 res s2. s1.clock ≤ c ∧ evaluate (xs,env,s1) = (res,s2) ∧ res ≠ Rerr (Rabort Rtype_error) ⇒ state_rel s1 t1 ⇒ ∃ ck t2. evaluate (xs,env,t1 with clock := ck + t1.clock) = (res,t2) ∧ state_rel s2 t2) ∧ ∀ args s1 loc f t1 res s2. s1.clock ≤ c ∧ evaluate_app loc f args s1 = (res,s2) ∧ res ≠ Rerr (Rabort Rtype_error) ⇒ state_rel s1 t1 ⇒ ∃ ck t2. evaluate_app loc f args (t1 with clock := ck + t1.clock) = (res,t2) ∧ state_rel s2 t2`. Lean InterpAssum keeps the two type parameters C F, the bound c in HOL's order, both conjuncts and their exact universal prefixes and conclusions, with the closure state carrier ClosSem.State and StateRel; each HOL conjunction premise is kept as the same single antecedent in Lean. The carrier is reachable only through the definition body (not the signature), so this row records body-only reachability: the qualifier fmap_as_finite_support_relation names ClosSem.State.refs and ClosSem.State.code, both canonical HolFiniteMapExact fields of the reviewed imported carrier, and the same-module witness holFmapAsFiniteSupportRelationWitness_ClosSem.State states the carrier roundtrip. No hypothesis is added or dropped. The definition closure reaches the rational-cut real renderings through evaluate/state_rel, so the row records inherits_reals_as_rational_cuts; see SOUNDNESS item 8.",
+  "inherits_reals_as_rational_cuts": true
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/clos_interpProofScript.sml",
   "hol_name": "interp_assum_leq",
   "lean_path": "Flapjack/Compiler/Backend/ClosInterp/Proofs/Simulation.lean",
   "lean_name": "interpAssum_le",
   "statement_status": "reviewed_exact",
-  "reviewer": "Independently compared the typed interp_assum_leq_typed capture in clos_interp_annotations_probe.out: HOL's single conjunction premise interp_assum (:gamma) (:'ffi) c /\\ d <= c is kept as one Lean hypothesis (AGENTS.md B1), with the two type parameters C F and the two Nat bounds in HOL's order and the conclusion interp_assum at the smaller bound. The port reorders the previous curried Lean statement into that conjunction premise and updates its nine call sites with the pair form. HOL's proof is 5 lines; the port is about 1.2x. The declaration's signature mentions no finite-map carrier (InterpAssum is a Prop alias whose body reaches ClosSem.State), so no representation qualifier applies. The declaration closure reaches the rational-cut real renderings through InterpAssum's body (evaluate/state_rel), so the row records inherits_reals_as_rational_cuts; see SOUNDNESS item 8.",
+  "reviewer": "Independently compared the typed interp_assum_leq_typed capture in clos_interp_annotations_probe.out: HOL's single conjunction premise interp_assum (:gamma) (:'ffi) c /\\ d <= c is kept as one Lean hypothesis (AGENTS.md B1), with the two type parameters C F and the two Nat bounds in HOL's order and the conclusion interp_assum at the smaller bound. The port reorders the previous curried Lean statement into that conjunction premise and updates its nine call sites with the pair form. HOL's proof is 5 lines; the port is about 1.2x. The declaration's signature mentions no finite-map carrier (InterpAssum itself is qualified as fmap_as_finite_support_relation with body-only reachability), so no representation qualifier applies to this theorem. The declaration closure reaches the rational-cut real renderings through InterpAssum's body (evaluate/state_rel), so the row records inherits_reals_as_rational_cuts; see SOUNDNESS item 8.",
   "inherits_reals_as_rational_cuts": true
 },
 {

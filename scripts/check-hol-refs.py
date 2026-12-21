@@ -2121,6 +2121,7 @@ def parameter_has_hol_finite_map_binder(declaration_text: str, name: str) -> boo
 def fmap_as_finite_support_relation_errors(
     lines: list[str], entries: tuple[tuple[str, str], ...], module: str,
     declaration_text: str = "", *, audited_gc_store: bool = False,
+    body_text: str = "",
 ) -> list[str]:
     """Validate a multi-carrier finite-map relation qualifier.
 
@@ -2139,6 +2140,7 @@ def fmap_as_finite_support_relation_errors(
     """
     errors: list[str] = []
     audited_gc_header = ""
+    is_prop_definition = False
     # The multi-owner qualifier is for relations, not state-valued conversions.
     # Theorems and lemmas are proposition-valued by Lean construction. For a
     # definition or abbreviation, require a visibly Prop-valued result; this
@@ -2193,11 +2195,13 @@ def fmap_as_finite_support_relation_errors(
             result = header[colon + 1:].strip() if colon >= 0 else ""
             # A suffix alone is insufficient: a conditional can select a
             # data type in another branch. Check each top-level arrow domain.
-            if not plainly_prop_valued_result(result):
+            prop_result = plainly_prop_valued_result(result)
+            if not prop_result:
                 errors.append(
                     "fmap_as_finite_support_relation requires a visibly Prop-valued "
                     "definition; state-valued conversions need their own qualifier"
                 )
+            is_prop_definition = match.group(1) in ("def", "abbrev") and prop_result
     if len(set(entries)) != len(entries):
         errors.append("fmap_as_finite_support_relation entries must be distinct")
     local_types = structure_field_types(lines)
@@ -2292,11 +2296,16 @@ def fmap_as_finite_support_relation_errors(
             )
             continue
         if declaration_text and not relation_carrier_occurs(declaration_text, carrier):
-            errors.append(
-                f"fmap_as_finite_support_relation carrier `{carrier}` is not "
-                "named in the tagged declaration; the relation must be stated "
-                "over the carrier it qualifies"
-            )
+            body_only = (
+                is_prop_definition
+                and bool(body_text)
+                and relation_carrier_occurs(body_text, carrier))
+            if not body_only:
+                errors.append(
+                    f"fmap_as_finite_support_relation carrier `{carrier}` is not "
+                    "named in the tagged declaration; the relation must be stated "
+                    "over the carrier it qualifies"
+                )
         field_type = types.get(field, "")
         if not field_type:
             errors.append(
@@ -8214,6 +8223,7 @@ def main(argv: list[str]) -> int:
                     for error in fmap_as_finite_support_relation_errors(
                         lines, fmap_relation, rel, tagged_declaration_text(lines, number),
                         audited_gc_store=gc_ref or gc_lemma_ref,
+                        body_text=tagged_declaration_source(lines, number),
                     )
                 )
             if fmap_equalities:
