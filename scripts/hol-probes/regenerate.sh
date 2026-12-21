@@ -5421,6 +5421,9 @@ run_probe hol_alignment_words_typed_probeScript.sml hol_alignment_words_typed_pr
   WORD_LS_word_0_typed WORD_LO_word_0_typed WORD_LS_word_T_typed \
   WORD_LO_word_T_typed word_ls_n2w_typed word_hi_n2w_typed \
   word_lo_n2w_typed word_hs_n2w_typed word_sub_w2n_typed \
+  word_modify_def_typed WORD_MODIFY_BIT_typed w2w_typed sw2sw_typed \
+  sw2sw_id_typed w2w_w2w_typed word_reverse_def_typed \
+  word_reverse_0_typed word_reverse_word_T_typed sw2sw_word_T_typed \
   "$repo_dir/HOL/src/n-bit/alignmentScript.sml" "$cake_dir/pancake"
 
 run_probe hol_byte_typed_probeScript.sml hol_byte_typed_probe.out \

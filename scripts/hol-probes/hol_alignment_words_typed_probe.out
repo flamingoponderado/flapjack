@@ -301,3 +301,13 @@ word_hi_n2w_typed=∀(a :num) (b :num). (n2w a :α word) >₊ (n2w b :α word) �
 word_lo_n2w_typed=∀(a :num) (b :num). (n2w a :α word) <₊ (n2w b :α word) ⇔ a MOD dimword (:α) < b MOD dimword (:α)
 word_hs_n2w_typed=∀(a :num) (b :num). (n2w a :α word) ≥₊ (n2w b :α word) ⇔ a MOD dimword (:α) ≥ b MOD dimword (:α)
 word_sub_w2n_typed=∀(x :α word) (y :α word). y ≤₊ x ⇒ w2n (x − y) = w2n x − w2n y
+word_modify_def_typed=∀(f :num -> bool -> bool) (w :α word). word_modify f w = (FCP(i :num). f i (w ' i))
+WORD_MODIFY_BIT_typed=∀(f :num -> bool -> bool) (w :α word) (i :num). i < dimindex (:α) ⇒ (word_modify f w ' i ⇔ f i (w ' i))
+w2w_typed=∀(w :α word) (i :num). i < dimindex (:β) ⇒ ((w2w w :β word) ' i ⇔ i < dimindex (:α) ∧ w ' i)
+sw2sw_typed=∀(w :α word) (i :num). i < dimindex (:β) ⇒ ((sw2sw w :β word) ' i ⇔ if i < dimindex (:α) ∨ dimindex (:β) < dimindex (:α) then w ' i else word_msb w)
+sw2sw_id_typed=∀(w :α word). (sw2sw w :α word) = w
+w2w_w2w_typed=∀(w :α word). (w2w (w2w w :β word) :γ word) = (w2w ((dimindex (:β) − (1 :num) -- (0 :num)) w) :γ word)
+word_reverse_def_typed=∀(w :α word). word_reverse w = (FCP(i :num). w ' (dimindex (:α) − (1 :num) − i))
+word_reverse_0_typed=word_reverse (0w :α word) = (0w :α word)
+word_reverse_word_T_typed=word_reverse (-(1w :α word)) = -(1w :α word)
+sw2sw_word_T_typed=(sw2sw (-(1w :β word)) :α word) = -(1w :α word)

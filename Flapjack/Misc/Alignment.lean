@@ -4829,4 +4829,145 @@ theorem holWordSub_w2n {width : Nat} [NeZero width]
     (x - y).toNat = x.toNat - y.toNat :=
   BitVec.toNat_sub_of_le h
 
+/-- Exact HOL `word_modify_def` (`wordsScript.sml:265-266`):
+`word_modify f w = FCP i. f i (w ' i)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_modify_def" 265
+  (words_as_type_indexed_bitvec)]
+def holWordModify {width : Nat} [NeZero width]
+    (f : Nat → Bool → Bool) (w : BitVec width) : BitVec width :=
+  holFcpWord (fun i => f i (w.getLsbD i))
+
+/-- Original `WORD_MODIFY_BIT` (`wordsScript.sml:1932`):
+    `i < dimindex ⇒ ((word_modify f w) ' i = f i (w ' i))`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_MODIFY_BIT" 1932
+  (words_as_type_indexed_bitvec)]
+theorem holWordModify_bit {width : Nat} [NeZero width]
+    (f : Nat → Bool → Bool) (w : BitVec width) (i : Nat)
+    (hi : i < width) :
+    (holWordModify f w).getLsbD i = f i (w.getLsbD i) := by
+  rw [holWordModify, getLsbD_holFcpWord]
+  simp [hi]
+
+/-- Original `w2w` (`wordsScript.sml:1565`):
+    `i < dimindex (:β) ⇒ ((w2w w : β word) ' i ⇔ i < dimindex (:α) ∧ w ' i)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "w2w" 1565
+  (words_as_type_indexed_bitvec)]
+theorem holW2w {inWidth : Nat} {outWidth : Nat}
+    [NeZero inWidth] [NeZero outWidth]
+    (w : BitVec inWidth) (i : Nat) (hi : i < outWidth) :
+    (w.setWidth outWidth : BitVec outWidth).getLsbD i =
+      (decide (i < inWidth) && w.getLsbD i) := by
+  rw [BitVec.getLsbD_setWidth]
+  simp only [hi, decide_true, Bool.true_and]
+  by_cases hiw : i < inWidth
+  · simp [hiw]
+  · have hfalse := BitVec.getLsbD_of_ge w i (Nat.le_of_not_lt hiw)
+    simp [hiw, hfalse]
+
+/-- Original `sw2sw` (`wordsScript.sml:1579`):
+    `i < dimindex (:β) ⇒ ((sw2sw w : β word) ' i = ...)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "sw2sw" 1579
+  (words_as_type_indexed_bitvec)]
+theorem holSw2sw {inWidth : Nat} {outWidth : Nat}
+    [NeZero inWidth] [NeZero outWidth]
+    (w : BitVec inWidth) (i : Nat) (hi : i < outWidth) :
+    (w.signExtend outWidth : BitVec outWidth).getLsbD i =
+      if i < inWidth ∨ outWidth < inWidth then w.getLsbD i
+      else holWordMsb w := by
+  rw [BitVec.getLsbD_signExtend]
+  simp only [hi, decide_true, Bool.true_and, holWordMsb_eq_bitvecMsb]
+  by_cases hlt : i < inWidth
+  · simp [hlt]
+  · have hnot : ¬ outWidth < inWidth := by omega
+    simp [hlt, hnot]
+
+/-- Original `sw2sw_id` (`wordsScript.sml:1605`):
+    `(sw2sw w : α word) = w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "sw2sw_id" 1605
+  (words_as_type_indexed_bitvec)]
+theorem holSw2sw_id {width : Nat} [NeZero width] (w : BitVec width) :
+    (w.signExtend width : BitVec width) = w :=
+  BitVec.signExtend_eq w
+
+/-- Original `w2w_w2w` (`wordsScript.sml:1610`):
+    `(w2w (w2w w : β word) : γ word) = w2w ((dimindex (:β) - 1 -- 0) w)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "w2w_w2w" 1610
+  (words_as_type_indexed_bitvec)]
+theorem holW2w_w2w {widthA : Nat} {widthB : Nat} {widthC : Nat}
+    [NeZero widthA] [NeZero widthB] [NeZero widthC] (w : BitVec widthA) :
+    ((w.setWidth widthB).setWidth widthC : BitVec widthC) =
+      (holWordBits (widthB - 1) 0 w).setWidth widthC := by
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  simp only [BitVec.getLsbD_setWidth, hi, decide_true, Bool.true_and,
+    holWordBits, getLsbD_holFcpWord, Nat.add_zero]
+  by_cases hB : i < widthB
+  · by_cases hA : i < widthA
+    · have hmin : i ≤ min (widthB - 1) (widthA - 1) := by
+        have hposB : 0 < widthB := Nat.pos_of_ne_zero (NeZero.ne widthB)
+        have hposA : 0 < widthA := Nat.pos_of_ne_zero (NeZero.ne widthA)
+        omega
+      simp [hB, hA, hmin]
+    · have hfalse := BitVec.getLsbD_of_ge w i (Nat.le_of_not_lt hA)
+      simp [hB, hA, hfalse]
+  · have hminfalse : ¬ i ≤ min (widthB - 1) (widthA - 1) := by
+      have hposB : 0 < widthB := Nat.pos_of_ne_zero (NeZero.ne widthB)
+      have := Nat.min_le_left (widthB - 1) (widthA - 1)
+      omega
+    simp [hB, hminfalse]
+
+/-- Exact HOL `word_reverse_def` (`wordsScript.sml:261-262`):
+`word_reverse w = FCP i. w ' (^HB - i)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_reverse_def" 261
+  (words_as_type_indexed_bitvec)]
+def holWordReverse {width : Nat} [NeZero width] (w : BitVec width) : BitVec width :=
+  holFcpWord (fun i => w.getLsbD (width - 1 - i))
+
+/-- Original `word_reverse_0` (`wordsScript.sml:5416`):
+    `word_reverse 0w = 0w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_reverse_0" 5416
+  (words_as_type_indexed_bitvec)]
+theorem holWordReverse_zero {width : Nat} [NeZero width] :
+    holWordReverse (0 : BitVec width) = 0 := by
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  rw [holWordReverse, getLsbD_holFcpWord]
+  simp [hi]
+
+/-- Original `word_reverse_word_T` (`wordsScript.sml:5422`):
+    `word_reverse (-1w) = -1w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_reverse_word_T" 5422
+  (words_as_type_indexed_bitvec)]
+theorem holWordReverse_wordT {width : Nat} [NeZero width] :
+    holWordReverse (-(1 : BitVec width)) = -(1 : BitVec width) := by
+  rw [holWordNeg_one]
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  rw [holWordReverse, getLsbD_holFcpWord]
+  simp only [BitVec.getLsbD_allOnes, hi, decide_true, Bool.true_and]
+  have hpos : 0 < width := Nat.pos_of_ne_zero (NeZero.ne width)
+  have hlt : width - 1 - i < width := by omega
+  simp [hlt]
+
+/-- Original `sw2sw_word_T` (`wordsScript.sml:5432`):
+    `(sw2sw (-1w : β word) : α word) = -1w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "sw2sw_word_T" 5432
+  (words_as_type_indexed_bitvec)]
+theorem holSw2sw_wordT {inWidth : Nat} {outWidth : Nat}
+    [NeZero inWidth] [NeZero outWidth] :
+    ((-(1 : BitVec inWidth)).signExtend outWidth : BitVec outWidth) =
+      -(1 : BitVec outWidth) := by
+  rw [show (-(1 : BitVec inWidth)) = BitVec.allOnes inWidth from holWordNeg_one,
+    show (-(1 : BitVec outWidth)) = BitVec.allOnes outWidth from holWordNeg_one]
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  rw [BitVec.getLsbD_signExtend]
+  have hposIn : 0 < inWidth := Nat.pos_of_ne_zero (NeZero.ne inWidth)
+  have hmsb : (BitVec.allOnes inWidth : BitVec inWidth).msb = true :=
+    BitVec.msb_allOnes hposIn
+  simp only [hi, decide_true, Bool.true_and, hmsb, BitVec.getLsbD_allOnes]
+  by_cases hIn : i < inWidth
+  · simp [hIn]
+  · simp [hIn]
+
 end Flapjack
