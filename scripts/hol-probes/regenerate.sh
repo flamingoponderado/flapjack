@@ -11990,7 +11990,9 @@ run_probe backend_itree_proof_typed_probeScript.sml \
   trace_rel_typed trace_rel_cases_typed trace_rel_ind_typed \
   ffi_invariant_typed ffi_invariant_coind_typed \
   ffi_respects_convention_typed ffi_respects_convention_coind_typed \
-  prune_eq_bisimilar_up_to_oom_typed trace_rel_CONS_typed \
+  prune_eq_bisimilar_up_to_oom_typed make_ffi_simps_typed \
+  list_oracle_apply_typed trace_rel_simps_typed trace_rel_prefix_typed \
+  trace_rel_CONS_typed ffi_invariant_simps_typed \
   ffi_invariant_itree_of_typed ffi_invariant_machine_sem_itree_typed \
   extend_no_oom_typed safe_itree_trace_prefix_Error_typed \
   trace_rel_IMP_bisimilar_up_to_oom_typed \

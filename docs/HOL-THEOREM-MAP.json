@@ -170821,12 +170821,58 @@
 },
 {
   "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "holMakeFfi_simps",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "make_ffi_simps",
+  "hol_line": 102,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay make_ffi_simps_typed (backend_itree_proof_typed_probe.out), because HOL's make_ffi_simps is [local] and not in the theory DB: (make_ffi l).oracle = list_oracle ∧ (make_ffi l).io_events = [] ∧ (make_ffi l).ffi_state = l for l : (ffi_outcome + word8 list) list. Lean holMakeFfi_simps keeps the binder l and the same three conjuncts in order, rendering the record fields as HolFfiState.oracle, ioEvents and ffiState; holListOracle specializes to the list-state type by the equality's expected type. No other difference."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "holListOracle_apply",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "list_oracle_apply",
+  "hol_line": 110,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture list_oracle_apply_typed, reproduced in HOL by the original SIMP_CONV (srw_ss()) [DefnBase.one_line_ify NONE list_oracle_def] on list_oracle name l ws1 ws2: list_oracle name l ws1 ws2 = case l of [] => Oracle_final FFI_diverged | INL l::rest => Oracle_final l | INR x::rest => Oracle_return rest x, with independent types α, β, γ for name, ws1, ws2 and state type (ffi_outcome + word8 list) list. Lean holListOracle_apply keeps the binder order name, l, ws1, ws2 and the same match clauses over HolFfiOutcome ⊕ List (BitVec 8), using .final/.ret and .diverged; the inner INL pattern binder is renamed outcome (alpha-equivalence). No other difference."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "holTraceRel_simps",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "trace_rel_simps",
+  "hol_line": 114,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture trace_rel_simps_typed, reproduced in HOL from the source definition trace_rel_rules |> CONJUNCTS |> butlast |> LIST_CONJ: HOL conjoins the None, Termination and FinalFFI rules of trace_rel with explicit binders exact/io and e/exact/io/r. Lean holTraceRel_simps keeps that conjunction, the implicit list element type α, and the same constructor arguments over HolTraceRel, ItreeResult/TargetItreeResult and AltSemantics.FfiEvent/HolFfiOutcome; its proof is the three constructors. No other difference."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "holTraceRel_prefix",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "trace_rel_prefix",
+  "hol_line": 117,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay trace_rel_prefix_typed (local theorem, not in the theory DB): for free exact : bool, a : α list # result option, b : α list # target_itreeSem$result option, trace_rel exact a b ⇒ FST b ≼ FST a. Lean holTraceRel_prefix keeps binder order exact, a, b and the single relation premise as a hypothesis, and states b.1 <+: a.1 (HOL isPREFIX). The proof cases on the four HolTraceRel constructors; the three equality cases use List.prefix_refl and OutOfMemory carries the prefix. No other difference."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
   "lean_name": "holTraceRelCons",
   "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
   "hol_name": "trace_rel_CONS",
   "hol_line": 123,
   "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture trace_rel_CONS_typed: HOL proves trace_rel exact (io1::ios1, res1) (io2::ios2, res2) ⇔ io1 = io2 ∧ trace_rel exact (ios1,res1) (ios2,res2) for an arbitrary list element type α. Lean holTraceRelCons keeps the implicit α and explicit binder order exact, io1, ios1, res1, io2, ios2, res2, and the same iff and conjuncts. The proof inverts the four indexed constructors explicitly and uses List.cons_prefix_cons for the OutOfMemory prefix; it is longer than 2x the short HOL proof because indexed constructor inversion is written out (trace_rel_rules/simps are private helpers)."
+  "reviewer": "Source comparison with the typed capture trace_rel_CONS_typed: HOL proves trace_rel exact (io1::ios1, res1) (io2::ios2, res2) ⇔ io1 = io2 ∧ trace_rel exact (ios1,res1) (ios2,res2) for an arbitrary list element type α. Lean holTraceRelCons keeps the implicit α and explicit binder order exact, io1, ios1, res1, io2, ios2, res2, and the same iff and conjuncts. The proof inverts the four indexed constructors explicitly and uses List.cons_prefix_cons for the OutOfMemory prefix; it is longer than 2x the short HOL proof because indexed constructor inversion is written out (the generated rule bundle is tagged separately as holTraceRel_simps)."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "HolFfiInvariant_simps",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "ffi_invariant_simps",
+  "hol_line": 131,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed replay ffi_invariant_simps_typed (local theorem, not in the theory DB): for f : α # β # γ list -> ffi_outcome -> δ and x : δ, (ffi_invariant f (Ret x) ⇔ ∀e input. x ≠ f e input) ∧ (ffi_invariant f Div ⇔ T) ∧ (ffi_invariant f (Vis e g) ⇔ (∀outcome. g(INL outcome) = Ret(f e outcome)) ∧ (∀input. LENGTH input ≠ LENGTH (SND (SND e)) ⇒ g(INR input) = Ret(f e FFI_failed)) ∧ (∀input. LENGTH input = LENGTH (SND (SND e)) ⇒ ffi_invariant f (g(INR input)))) with free variables f, x, e, g. Lean HolFfiInvariant_simps maps HOL α, β, γ, ε, δ to A, B, γ, ε, ρ (ρ is HOL's result type δ; HolFfiInvariant's own parameter named δ is instantiated at ε), keeps the free-variable order f, x, e, g by naming the third-conjunct variables eVis/gVis to avoid shadowing the bound e, and renders the itree constructors by holDivTreeRet/holDivDiv/holDivVis and bool equality by ↔. The [Nonempty ρ] instance renders the inhabited HOL result type through the reviewed HolDivItree carrier (holArb on bad paths) and is recorded by total_function_inhabitants := [ρ]; no other hypothesis, quantifier or statement change. The proof uses the existing private HolFfiInvariant ret/div/vis simplifications."
 },
 {
   "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
