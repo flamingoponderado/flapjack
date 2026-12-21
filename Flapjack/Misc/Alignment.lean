@@ -4079,4 +4079,225 @@ theorem holWordSub_eq_neg_add {width : Nat} [NeZero width]
     -w + v = v - w := by
   rw [BitVec.sub_eq_add_neg, BitVec.add_comm (-w) v]
 
+/-- Exact HOL `word_nand_def` (`wordsScript.sml:152-154`):
+`word_nand v w = FCP i. ~(v ' i ∧ w ' i)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_nand_def" 152
+  (words_as_type_indexed_bitvec)]
+def holWordNand {width : Nat} [NeZero width] (v w : BitVec width) : BitVec width :=
+  holFcpWord (fun i => !(v.getLsbD i && w.getLsbD i))
+
+/-- Exact HOL `word_nor_def` (`wordsScript.sml:157-159`):
+`word_nor v w = FCP i. ~(v ' i ∨ w ' i)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_nor_def" 157
+  (words_as_type_indexed_bitvec)]
+def holWordNor {width : Nat} [NeZero width] (v w : BitVec width) : BitVec width :=
+  holFcpWord (fun i => !(v.getLsbD i || w.getLsbD i))
+
+/-- Exact HOL `word_xnor_def` (`wordsScript.sml:162-164`):
+`word_xnor v w = FCP i. v ' i = w ' i`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_xnor_def" 162
+  (words_as_type_indexed_bitvec)]
+def holWordXnor {width : Nat} [NeZero width] (v w : BitVec width) : BitVec width :=
+  holFcpWord (fun i => decide (v.getLsbD i = w.getLsbD i))
+
+/-- Original `WORD_NAND_NOT_AND` (`wordsScript.sml:1480`):
+    `a ~&& b = ~(a && b)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_NAND_NOT_AND" 1480
+  (words_as_type_indexed_bitvec)]
+theorem holWordNand_not_and {width : Nat} [NeZero width] (a b : BitVec width) :
+    holWordNand a b = ~~~(a &&& b) := by
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  simp only [holWordNand, getLsbD_holFcpWord, hi, decide_true, Bool.true_and,
+    BitVec.getLsbD_not, BitVec.getLsbD_and]
+
+/-- Original `WORD_NOR_NOT_OR` (`wordsScript.sml:1485`):
+    `a ~|| b = ~(a || b)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_NOR_NOT_OR" 1485
+  (words_as_type_indexed_bitvec)]
+theorem holWordNor_not_or {width : Nat} [NeZero width] (a b : BitVec width) :
+    holWordNor a b = ~~~(a ||| b) := by
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  simp only [holWordNor, getLsbD_holFcpWord, hi, decide_true, Bool.true_and,
+    BitVec.getLsbD_not, BitVec.getLsbD_or]
+
+/-- Original `WORD_XNOR_NOT_XOR` (`wordsScript.sml:1490`):
+    `a ~?? b = ~(a ?? b)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_XNOR_NOT_XOR" 1490
+  (words_as_type_indexed_bitvec)]
+theorem holWordXnor_not_xor {width : Nat} [NeZero width] (a b : BitVec width) :
+    holWordXnor a b = ~~~(a ^^^ b) := by
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  simp only [holWordXnor, getLsbD_holFcpWord, hi, decide_true, Bool.true_and,
+    BitVec.getLsbD_not, BitVec.getLsbD_xor]
+  cases a.getLsbD i
+  all_goals cases b.getLsbD i
+  all_goals simp
+
+private theorem getLsbD_rotateRight_eq {width : Nat} [NeZero width]
+    (x : BitVec width) (n i : Nat) (hi : i < width) :
+    (x.rotateRight n).getLsbD i = x.getLsbD ((i + n) % width) := by
+  have hpos : 0 < width := Nat.pos_of_ne_zero (NeZero.ne width)
+  have hn : n % width < width := Nat.mod_lt _ hpos
+  rw [BitVec.getLsbD_rotateRight]
+  by_cases h : i < width - n % width
+  · have hmod : (i + n) % width = n % width + i := by
+      rw [← Nat.add_mod_mod i n width]
+      have hlt : i + n % width < width := by omega
+      rw [Nat.mod_eq_of_lt hlt]
+      omega
+    simp [h, hmod]
+  · have hge : width - n % width ≤ i := Nat.le_of_not_lt h
+    have hd : i - (width - n % width) < width := by omega
+    have hmod : (i + n) % width = i - (width - n % width) := by
+      rw [← Nat.add_mod_mod i n width]
+      rw [show i + n % width = (i - (width - n % width)) + width by omega]
+      rw [Nat.add_mod_right]
+      exact Nat.mod_eq_of_lt hd
+    simp [h, hmod, hi]
+
+private theorem getLsbD_rotateLeft_eq {width : Nat} [NeZero width]
+    (x : BitVec width) (n i : Nat) (hi : i < width) :
+    (x.rotateLeft n).getLsbD i =
+      x.getLsbD ((i + (width - n % width)) % width) := by
+  have hpos : 0 < width := Nat.pos_of_ne_zero (NeZero.ne width)
+  have hn : n % width < width := Nat.mod_lt _ hpos
+  rw [BitVec.getLsbD_rotateLeft]
+  by_cases h : i < n % width
+  · have hmod : (i + (width - n % width)) % width =
+        width - n % width + i := by
+      have hlt : i + (width - n % width) < width := by omega
+      rw [Nat.mod_eq_of_lt hlt]
+      omega
+    simp [h, hmod]
+  · have hge : n % width ≤ i := Nat.le_of_not_lt h
+    have hd : i - n % width < width := by omega
+    have hmod : (i + (width - n % width)) % width = i - n % width := by
+      rw [show i + (width - n % width) = (i - n % width) + width by omega]
+      rw [Nat.add_mod_right]
+      exact Nat.mod_eq_of_lt hd
+    simp [h, hmod, hi]
+
+private theorem rotateIndex_mod {width : Nat} [NeZero width]
+    (n i : Nat) (hi : i < width) :
+    (i + n + (width - n % width)) % width = i := by
+  have hpos : 0 < width := Nat.pos_of_ne_zero (NeZero.ne width)
+  have hn := Nat.div_add_mod n width
+  have hr : n % width < width := Nat.mod_lt n hpos
+  have hsum : i + n + (width - n % width) =
+      i + width * (n / width + 1) := by
+    have hmul : width * (n / width + 1) = width * (n / width) + width := by
+      rw [Nat.mul_add, Nat.mul_one]
+    omega
+  rw [hsum, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hi]
+
+/-- Original `ROR_ADD` (`wordsScript.sml:3444`):
+    `w #>> m #>> n = w #>> (m + n)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "ROR_ADD" 3444
+  (words_as_type_indexed_bitvec)]
+theorem holWordRor_add {width : Nat} [NeZero width] (w : BitVec width)
+    (m n : Nat) :
+    (w.rotateRight m).rotateRight n = w.rotateRight (m + n) := by
+  have hpos : 0 < width := Nat.pos_of_ne_zero (NeZero.ne width)
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  rw [getLsbD_rotateRight_eq _ n i hi]
+  rw [getLsbD_rotateRight_eq w m ((i + n) % width) (Nat.mod_lt _ hpos)]
+  rw [getLsbD_rotateRight_eq w (m + n) i hi]
+  have hidx : ((i + n) % width + m) % width =
+      (i + (m + n)) % width := by
+    rw [Nat.mod_add_mod]
+    congr 1
+    omega
+  rw [hidx]
+
+/-- Original `ROR_ROL` (`wordsScript.sml:3519`):
+    `(w #>> n #<< n = w) ∧ (w #<< n #>> n = w)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "ROR_ROL" 3519
+  (words_as_type_indexed_bitvec)]
+theorem holWordRor_rol {width : Nat} [NeZero width] (w : BitVec width)
+    (n : Nat) :
+    (w.rotateRight n).rotateLeft n = w ∧
+      (w.rotateLeft n).rotateRight n = w := by
+  have hpos : 0 < width := Nat.pos_of_ne_zero (NeZero.ne width)
+  constructor
+  · apply BitVec.eq_of_getLsbD_eq
+    intro i hi
+    rw [getLsbD_rotateLeft_eq _ n i hi,
+      getLsbD_rotateRight_eq w n ((i + (width - n % width)) % width)
+        (Nat.mod_lt _ hpos)]
+    have hidx : (((i + (width - n % width)) % width + n) % width) = i := by
+      rw [Nat.mod_add_mod]
+      have hsum : i + (width - n % width) + n =
+          i + n + (width - n % width) := by omega
+      rw [hsum, rotateIndex_mod n i hi]
+    rw [hidx]
+  · apply BitVec.eq_of_getLsbD_eq
+    intro i hi
+    rw [getLsbD_rotateRight_eq _ n i hi,
+      getLsbD_rotateLeft_eq w n ((i + n) % width) (Nat.mod_lt _ hpos)]
+    have hidx : (((i + n) % width) + (width - n % width)) % width = i := by
+      rw [Nat.mod_add_mod]
+      exact rotateIndex_mod n i hi
+    rw [hidx]
+
+private theorem holWordBits_zero_toNat_mod {width : Nat} [NeZero width]
+    (n : Nat) (hn : 0 < n) (hnw : n < width) (a : BitVec width) :
+    (holWordBits (n - 1) 0 a).toNat % 2 ^ n = a.toNat % 2 ^ n := by
+  apply Nat.eq_of_testBit_eq
+  intro i
+  rw [Nat.testBit_mod_two_pow, Nat.testBit_mod_two_pow]
+  by_cases hi : i < n
+  · simp only [hi, decide_true, Bool.true_and]
+    rw [BitVec.testBit_toNat, BitVec.testBit_toNat]
+    simp only [holWordBits, getLsbD_holFcpWord, Nat.add_zero]
+    have hiw : i < width := by omega
+    have hle : i ≤ min (n - 1) (width - 1) := by omega
+    simp [hiw, hle]
+  · simp [hi]
+
+private theorem holWordBits_add_getLsbD {width : Nat} [NeZero width]
+    (n : Nat) (hn0 : 0 < n) (hnw : n < width) (a b : BitVec width) :
+    (holWordBits (n - 1) 0 a + holWordBits (n - 1) 0 b).getLsbD n =
+      BitVec.carry n a b false := by
+  rw [BitVec.getLsbD_add hnw]
+  have ha0 : (holWordBits (n - 1) 0 a).getLsbD n = false := by
+    simp [holWordBits, getLsbD_holFcpWord, Nat.add_zero,
+      show ¬ (n ≤ min (n - 1) (width - 1)) by omega]
+  have hb0 : (holWordBits (n - 1) 0 b).getLsbD n = false := by
+    simp [holWordBits, getLsbD_holFcpWord, Nat.add_zero,
+      show ¬ (n ≤ min (n - 1) (width - 1)) by omega]
+  rw [ha0, hb0]
+  simp only [Bool.false_xor]
+  have ha := holWordBits_zero_toNat_mod n hn0 hnw a
+  have hb := holWordBits_zero_toNat_mod n hn0 hnw b
+  simp [BitVec.carry, ha, hb]
+
+/-- Original `WORD_ADD_BIT` (`wordsScript.sml:3305`):
+    bit `n` of a word addition is the low-bit sum with carry. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_ADD_BIT" 3305
+  (words_as_type_indexed_bitvec)]
+theorem holWordAdd_bit {width : Nat} [NeZero width] (n : Nat)
+    (a b : BitVec width) (hn : n < width) :
+    (a + b).getLsbD n =
+      if n = 0 then a.getLsbD 0 ^^ b.getLsbD 0
+      else if (holWordBits (n - 1) 0 a +
+          holWordBits (n - 1) 0 b).getLsbD n then
+        decide (a.getLsbD n = b.getLsbD n)
+      else a.getLsbD n ^^ b.getLsbD n := by
+  rw [BitVec.getLsbD_add hn]
+  by_cases hn0 : n = 0
+  · subst n
+    simp [BitVec.carry_zero]
+  · rw [holWordBits_add_getLsbD n (Nat.pos_of_ne_zero hn0) hn a b]
+    rw [if_neg hn0]
+    cases hc : BitVec.carry n a b false
+    · simp
+    · simp
+      cases ha : a.getLsbD n
+      all_goals cases hb : b.getLsbD n
+      all_goals simp
+
 end Flapjack

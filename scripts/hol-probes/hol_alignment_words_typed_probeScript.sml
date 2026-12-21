@@ -273,3 +273,6 @@ val _ = show_thm "dimindex_1_cases_typed=" wordsTheory.dimindex_1_cases;
 val _ = show_thm "word_2comp_dimindex_1_typed=" wordsTheory.word_2comp_dimindex_1;
 val _ = show_thm "mod_dimindex_typed=" wordsTheory.mod_dimindex;
 val _ = show_thm "WORD_SUB_typed=" wordsTheory.WORD_SUB;
+val _ = show_thm "word_nand_def_typed=" wordsTheory.word_nand_def;
+val _ = show_thm "word_nor_def_typed=" wordsTheory.word_nor_def;
+val _ = show_thm "word_xnor_def_typed=" wordsTheory.word_xnor_def;

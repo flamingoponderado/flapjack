@@ -262,3 +262,6 @@ dimindex_1_cases_typed=∀(a :α word). dimindex (:α) = (1 :num) ⇒ a = (0w :�
 word_2comp_dimindex_1_typed=∀(w :α word). dimindex (:α) = (1 :num) ⇒ -w = w
 mod_dimindex_typed=∀(n :num). n MOD dimindex (:α) < dimword (:α)
 WORD_SUB_typed=∀(v :α word) (w :α word). -w + v = v − w
+word_nand_def_typed=∀(v :α word) (w :α word). v ~&& w = (FCP(i :num). ¬(v ' i ∧ w ' i))
+word_nor_def_typed=∀(v :α word) (w :α word). v ~|| w = (FCP(i :num). ¬(v ' i ∨ w ' i))
+word_xnor_def_typed=∀(v :α word) (w :α word). v ~?? w = (FCP(i :num). v ' i ⇔ w ' i)
