@@ -5270,4 +5270,151 @@ theorem holSw2sw_sw2sw {widthA : Nat} {widthB : Nat} {widthC : Nat}
         · have hnotB : ¬ (i < widthB ∨ widthC < widthB) := by omega
           rw [if_neg hnotB, holWordMsb_signExtend_of_le hba w]
 
+/-- Original `w2n_add` (`wordsScript.sml:5266`):
+    `¬word_msb a ∧ ¬word_msb b ⇒ w2n (a + b) = w2n a + w2n b`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "w2n_add" 5266
+  (words_as_type_indexed_bitvec)]
+theorem holW2n_add {width : Nat} [NeZero width] (a b : BitVec width)
+    (h : holWordMsb a = false ∧ holWordMsb b = false) :
+    (a + b).toNat = a.toNat + b.toNat := by
+  obtain ⟨ha, hb⟩ := h
+  rw [holWordMsb_eq_bitvecMsb] at ha hb
+  have haLt := BitVec.toNat_lt_of_msb_false ha
+  have hbLt := BitVec.toNat_lt_of_msb_false hb
+  have hpos : 0 < width := Nat.pos_of_ne_zero (NeZero.ne width)
+  have hpow1 : 2 ^ width = 2 ^ (width - 1) * 2 := by
+    have hw : (width - 1) + 1 = width := by omega
+    calc
+      2 ^ width = 2 ^ ((width - 1) + 1) := by rw [hw]
+      _ = 2 ^ (width - 1) * 2 := by rw [Nat.pow_succ]
+  have hpow : 2 ^ (width - 1) + 2 ^ (width - 1) = 2 ^ width := by
+    rw [hpow1, Nat.mul_two]
+  rw [BitVec.toNat_add, Nat.mod_eq_of_lt (by omega)]
+
+/-- Original `w2n_add_2` (`wordsScript.sml:5276`):
+    `w2n a + w2n b < dimword ⇒ w2n (a + b) = w2n a + w2n b`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "w2n_add_2" 5276
+  (words_as_type_indexed_bitvec)]
+theorem holW2n_add_2 {width : Nat} [NeZero width]
+    (a b : BitVec width) (h : a.toNat + b.toNat < 2 ^ width) :
+    (a + b).toNat = a.toNat + b.toNat := by
+  rw [BitVec.toNat_add, Nat.mod_eq_of_lt h]
+
+/-- Original `w2w_eq_n2w` (`wordsScript.sml:5482`):
+    `dimindex (:α) ≤ dimindex (:β) ∧ y < dimword (:α) ⇒
+      ((w2w x = n2w y : β word) ⇔ x = n2w y : α word)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "w2w_eq_n2w" 5482
+  (words_as_type_indexed_bitvec)]
+theorem holW2w_eq_n2w {widthA : Nat} {widthB : Nat}
+    [NeZero widthA] [NeZero widthB] (x : BitVec widthA) (y : Nat)
+    (h : widthA ≤ widthB ∧ y < 2 ^ widthA) :
+    ((x.setWidth widthB : BitVec widthB) =
+        (BitVec.ofNat widthB y : BitVec widthB)) ↔
+      x = (BitVec.ofNat widthA y : BitVec widthA) := by
+  obtain ⟨hle, hy⟩ := h
+  have hyB : y < 2 ^ widthB :=
+    Nat.lt_of_lt_of_le hy (Nat.pow_le_pow_right (by decide) hle)
+  constructor
+  · intro hEq
+    apply BitVec.eq_of_toNat_eq
+    have hnat := congrArg BitVec.toNat hEq
+    rw [BitVec.toNat_setWidth_of_le hle, BitVec.toNat_ofNat,
+      Nat.mod_eq_of_lt hyB] at hnat
+    rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hy]
+    exact hnat
+  · intro hEq
+    rw [hEq]
+    apply BitVec.eq_of_toNat_eq
+    rw [BitVec.toNat_setWidth_of_le hle, BitVec.toNat_ofNat,
+      BitVec.toNat_ofNat, Nat.mod_eq_of_lt hy, Nat.mod_eq_of_lt hyB]
+
+/-- Original `word_extract_eq_n2w` (`wordsScript.sml:5497`):
+    `dimindex (:α) ≤ dimindex (:β) ∧ dimindex (:α) - 1 ≤ h ∧
+      y < dimword (:α) ⇒ (((h >< 0) x = n2w y : β word) ⇔ x = n2w y)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_extract_eq_n2w" 5497
+  (words_as_type_indexed_bitvec)]
+theorem holWordExtract_eq_n2w {widthA : Nat} {widthB : Nat}
+    [NeZero widthA] [NeZero widthB] (x : BitVec widthA) (h : Nat)
+    (y : Nat) (hh : widthA ≤ widthB ∧ widthA - 1 ≤ h ∧ y < 2 ^ widthA) :
+    ((holWordExtractWidth (inWidth := widthA) (outWidth := widthB) h 0 x) =
+        (BitVec.ofNat widthB y : BitVec widthB)) ↔
+      x = (BitVec.ofNat widthA y : BitVec widthA) := by
+  obtain ⟨hle, hbound, hy⟩ := hh
+  have hext :
+      holWordExtractWidth (inWidth := widthA) (outWidth := widthB) h 0 x =
+        (x.setWidth widthB : BitVec widthB) := by
+    by_cases hEq : h = widthA - 1
+    · subst hEq
+      exact (holSetWidth_extract x).symm
+    · have hA : widthA ≤ h := by omega
+      have hmin :=
+        (holWordExtract_min_high (inWidth := widthA)
+          (outWidth := widthB)).1 h 0 x ⟨by omega, hA⟩
+      rw [hmin]
+      exact (holSetWidth_extract x).symm
+  rw [hext]
+  exact holW2w_eq_n2w x y ⟨hle, hy⟩
+
+private theorem bitVec_toNat_one_eq {width : Nat} [NeZero width] :
+    (1 : BitVec width).toNat = 1 := by
+  have hpos : 0 < width := Nat.pos_of_ne_zero (NeZero.ne width)
+  simpa using BitVec.toNat_one hpos
+
+/-- Original `SUC_WORD_PRED` (`wordsScript.sml:5795`):
+    `x ≠ 0w ⇒ SUC (w2n (x - 1w)) = w2n x`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "SUC_WORD_PRED" 5795
+  (words_as_type_indexed_bitvec)]
+theorem holSuc_word_pred {width : Nat} [NeZero width] (x : BitVec width)
+    (h : x ≠ 0) : (x - (1 : BitVec width)).toNat + 1 = x.toNat := by
+  have hxpos : 0 < x.toNat := by
+    rcases Nat.eq_zero_or_pos x.toNat with h0 | hp
+    · exfalso
+      apply h
+      apply BitVec.eq_of_toNat_eq
+      simpa using h0
+    · exact hp
+  have h1 : (1 : BitVec width).toNat = 1 := bitVec_toNat_one_eq
+  have hle : (1 : BitVec width) ≤ x := by
+    rw [BitVec.le_def, h1]
+    exact hxpos
+  rw [BitVec.toNat_sub_of_le hle, h1]
+  omega
+
+/-- Original `WORD_PRED_THM` (`wordsScript.sml:5806`):
+    `m ≠ 0w ⇒ w2n (m - 1w) < w2n m`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_PRED_THM" 5806
+  (words_as_type_indexed_bitvec)]
+theorem holWord_pred_thm {width : Nat} [NeZero width] (m : BitVec width)
+    (h : m ≠ 0) : (m - (1 : BitVec width)).toNat < m.toNat := by
+  have hmpos : 0 < m.toNat := by
+    rcases Nat.eq_zero_or_pos m.toNat with h0 | hp
+    · exfalso
+      apply h
+      apply BitVec.eq_of_toNat_eq
+      simpa using h0
+    · exact hp
+  have h1 : (1 : BitVec width).toNat = 1 := bitVec_toNat_one_eq
+  have hle : (1 : BitVec width) ≤ m := by
+    rw [BitVec.le_def, h1]
+    exact hmpos
+  rw [BitVec.toNat_sub_of_le hle, h1]
+  omega
+
+/-- Original `LSR_LESS` (`wordsScript.sml:5824`):
+    `y ≠ 0w ∧ 0 < m ⇒ w2n (y >>> m) < w2n y`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "LSR_LESS" 5824
+  (words_as_type_indexed_bitvec)]
+theorem holLsr_less {width : Nat} [NeZero width] (m : Nat)
+    (y : BitVec width) (h : y ≠ 0 ∧ 0 < m) :
+    (y >>> m).toNat < y.toNat := by
+  obtain ⟨hy, hm⟩ := h
+  have hyn : y.toNat ≠ 0 := by
+    intro h0
+    apply hy
+    apply BitVec.eq_of_toNat_eq
+    simpa using h0
+  rw [BitVec.toNat_ushiftRight, Nat.shiftRight_eq_div_pow]
+  exact Nat.div_lt_self (Nat.pos_of_ne_zero hyn)
+    (Nat.one_lt_two_pow (by omega))
+
 end Flapjack

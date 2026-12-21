@@ -316,3 +316,10 @@ sw2sw_w2w_typed=∀(w :α word). (sw2sw w :β word) = (if word_msb w then -(1w :
 sw2sw_w2w_add_typed=∀(w :α word). (sw2sw w :β word) = (if word_msb w then -(1w :β word) ≪ dimindex (:α) else (0w :β word)) + (w2w w :β word)
 sw2sw_0_typed=(sw2sw (0w :α word) :β word) = (0w :β word)
 word_reverse_thm_typed=∀(w :α word) (v :α word) (n :num). word_reverse (word_reverse w) = w ∧ word_reverse (w ≪ n) = word_reverse w ⋙ n ∧ word_reverse (w ⋙ n) = word_reverse w ≪ n ∧ word_reverse (w ‖ v) = word_reverse w ‖ word_reverse v ∧ word_reverse (w && v) = word_reverse w && word_reverse v ∧ word_reverse (w ⊕ v) = word_reverse w ⊕ word_reverse v ∧ word_reverse (¬w) = ¬word_reverse w ∧ word_reverse (0w :α word) = (0w :α word) ∧ word_reverse (-(1w :α word)) = -(1w :α word) ∧ (word_reverse w = (0w :α word) ⇔ w = (0w :α word)) ∧ (word_reverse w = -(1w :α word) ⇔ w = -(1w :α word))
+w2n_add_typed=∀(a :α word) (b :α word). ¬word_msb a ∧ ¬word_msb b ⇒ w2n (a + b) = w2n a + w2n b
+w2n_add_2_typed=w2n (a :α word) + w2n (b :α word) < dimword (:α) ⇒ w2n (a + b) = w2n a + w2n b
+w2w_eq_n2w_typed=∀(x :α word) (y :num). dimindex (:α) ≤ dimindex (:β) ∧ y < dimword (:α) ⇒ ((w2w x :β word) = (n2w y :β word) ⇔ x = (n2w y :α word))
+word_extract_eq_n2w_typed=∀(x :α word) (h :num) (y :num). dimindex (:α) ≤ dimindex (:β) ∧ dimindex (:α) − (1 :num) ≤ h ∧ y < dimword (:α) ⇒ (((h >< (0 :num)) x :β word) = (n2w y :β word) ⇔ x = (n2w y :α word))
+SUC_WORD_PRED_typed=∀(x :α word). x ≠ (0w :α word) ⇒ SUC (w2n (x − (1w :α word))) = w2n x
+WORD_PRED_THM_typed=∀(m :α word). m ≠ (0w :α word) ⇒ w2n (m − (1w :α word)) < w2n m
+LSR_LESS_typed=∀(m :num) (y :α word). y ≠ (0w :α word) ∧ (0 :num) < m ⇒ w2n (y ⋙ m) < w2n y
