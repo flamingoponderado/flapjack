@@ -335,3 +335,9 @@ w2w_LSL_typed=∀(w :α word) (n :num). (w2w (w ≪ n) :β word) = if n < dimind
 n2w_DIV_typed=∀(a :num) (n :num). a < dimword (:α) ⇒ (n2w (a DIV (2 :num) ** n) :α word) = (n2w a :α word) ⋙ n
 WORD_BITS_LSL_typed=∀(h :num) (l :num) (n :num) (w :α word). h < dimindex (:α) ⇒ (h -- l) (w ≪ n) = if n ≤ h then (h − n -- l − n) w ≪ (n − l) else (0w :α word)
 WORD_EXTRACT_LSL_typed=∀(h :num) (l :num) (n :num) (w :α word). h < dimindex (:α) ⇒ ((h >< l) (w ≪ n) :β word) = if n ≤ h then ((h − n >< l − n) w :β word) ≪ (n − l) else (0w :β word)
+word_lsl_n2w_typed=∀(n :num) (m :num). (n2w m :α word) ≪ n = if dimindex (:α) − (1 :num) < n then (0w :α word) else (n2w (m * (2 :num) ** n) :α word)
+word_lsr_n2w_typed=∀(w :α word) (n :num). w ⋙ n = (dimindex (:α) − (1 :num) -- n) w
+word_div_1_typed=∀(v :α word). v // (1w :α word) = v
+word_and_n2w_typed=∀(n :num) (m :num). (n2w n :α word) && (n2w m :α word) = (n2w (BITWISE (dimindex (:α)) $/\ n m) :α word)
+word_or_n2w_typed=∀(n :num) (m :num). (n2w n :α word) ‖ (n2w m :α word) = (n2w (BITWISE (dimindex (:α)) $\/ n m) :α word)
+word_xor_n2w_typed=∀(n :num) (m :num). (n2w n :α word) ⊕ (n2w m :α word) = (n2w (BITWISE (dimindex (:α)) (λ(x :bool) (y :bool). x ⇎ y) n m) :α word)

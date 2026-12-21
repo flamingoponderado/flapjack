@@ -5677,5 +5677,91 @@ theorem holWordBits_shiftLeft {width : Nat} [NeZero width] (h l n : Nat)
       simp [hcond, hin]
     · simp [hcond]
 
+private theorem setWidth_shiftLeft_of_toNat_mul_lt
+    {widthA : Nat} {widthB : Nat} [NeZero widthA] [NeZero widthB]
+    (x : BitVec widthA) (n : Nat)
+    (hno : x.toNat * 2 ^ n < 2 ^ widthA) :
+    (x <<< n).setWidth widthB = (x.setWidth widthB) <<< n := by
+  apply BitVec.eq_of_toNat_eq
+  simp only [BitVec.toNat_setWidth, BitVec.toNat_shiftLeft, Nat.shiftLeft_eq]
+  rw [Nat.mod_eq_of_lt hno]
+  exact (Nat.mod_mul_mod x.toNat (2 ^ n) (2 ^ widthB)).symm
+
+/-- Original `WORD_EXTRACT_LSL` (`wordsScript.sml:3953`):
+    `h < dimindex (:α) ⇒
+      ((h >< l) (w << n) = if n ≤ h then
+        (h - n >< l - n) w << (n - l) else 0w)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_EXTRACT_LSL" 3953
+  (words_as_type_indexed_bitvec)]
+theorem holWordExtract_shiftLeft {widthA : Nat} {widthB : Nat}
+    [NeZero widthA] [NeZero widthB] (h l n : Nat) (w : BitVec widthA)
+    (hh : h < widthA) :
+    holWordExtractWidth (inWidth := widthA) (outWidth := widthB) h l
+        (w <<< n) =
+      if n ≤ h then
+        holWordExtractWidth (inWidth := widthA) (outWidth := widthB)
+            (h - n) (l - n) w <<< (n - l)
+      else 0 := by
+  unfold holWordExtractWidth
+  by_cases hle : n ≤ h
+  · rw [if_pos hle]
+    rw [holWordBits_shiftLeft h l n w hh, if_pos hle]
+    have hno : (holWordBits (h - n) (l - n) w).toNat * 2 ^ (n - l) <
+        2 ^ widthA := by
+      have hlt := holWordBits_toNat_lt (width := widthA) (h - n) (l - n) w
+      have hexp : Nat.succ (h - n) - (l - n) + (n - l) ≤ widthA := by omega
+      have hmul := Nat.mul_lt_mul_of_pos_right hlt (Nat.two_pow_pos (n - l))
+      rw [← Nat.pow_add] at hmul
+      exact Nat.lt_of_lt_of_le hmul (Nat.pow_le_pow_right (by decide) hexp)
+    rw [setWidth_shiftLeft_of_toNat_mul_lt _ (n - l) hno]
+  · rw [if_neg hle]
+    rw [holWordBits_shiftLeft h l n w hh, if_neg hle]
+    exact BitVec.setWidth_zero widthB widthA
+
+/-- Original `word_lsr_n2w` (`wordsScript.sml:3653`):
+    `w >>> n = (dimindex (:α) - 1 -- n) w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_lsr_n2w" 3653
+  (words_as_type_indexed_bitvec)]
+theorem holWordLsr_eq_wordBits {width : Nat} [NeZero width]
+    (w : BitVec width) (n : Nat) :
+    w >>> n = holWordBits (width - 1) n w := by
+  have hw : holWordBits (width - 1) 0 w = w :=
+    holWordBits_all w (width - 1) (Nat.le_refl _)
+  calc
+    w >>> n = (holWordBits (width - 1) 0 w) >>> n := by rw [hw]
+    _ = holWordBits (width - 1) (0 + n) w :=
+      holWordBits_lsr (width - 1) 0 w n
+    _ = holWordBits (width - 1) n w := by rw [Nat.zero_add]
+
+/-- Original `word_lsl_n2w` (`wordsScript.sml:3629`):
+    `(n2w m) << n = if dimindex (:α) - 1 < n then 0w
+      else n2w (m * 2 ** n)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_lsl_n2w" 3629
+  (words_as_type_indexed_bitvec)]
+theorem holOfNat_shiftLeft {width : Nat} [NeZero width] (m n : Nat) :
+    (BitVec.ofNat width m : BitVec width) <<< n =
+      if width - 1 < n then 0
+      else (BitVec.ofNat width (m * 2 ^ n) : BitVec width) := by
+  apply BitVec.eq_of_toNat_eq
+  by_cases hgt : width - 1 < n
+  · rw [if_pos hgt]
+    have hwn : width ≤ n := by
+      have hpos : 0 < width := Nat.pos_of_ne_zero (NeZero.ne width)
+      omega
+    rw [BitVec.shiftLeft_eq_zero hwn]
+    rfl
+  · rw [if_neg hgt]
+    simp only [BitVec.toNat_shiftLeft, Nat.shiftLeft_eq, BitVec.toNat_ofNat]
+    exact Nat.mod_mul_mod m (2 ^ n) (2 ^ width)
+
+/-- Original `word_div_1` (`wordsScript.sml:5438`):
+    `v // 1w = v`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_div_1" 5438
+  (words_as_type_indexed_bitvec)]
+theorem holWordDiv_one {width : Nat} [NeZero width] (v : BitVec width) :
+    v / (1 : BitVec width) = v := by
+  apply BitVec.eq_of_toNat_eq
+  rw [BitVec.toNat_udiv, bitVec_toNat_one_eq, Nat.div_one]
+
 end Flapjack
 

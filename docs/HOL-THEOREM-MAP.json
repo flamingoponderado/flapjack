@@ -174256,5 +174256,45 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with typed capture n2w_DIV_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :num) (n :num). a < dimword (:α) ⇒ (n2w (a DIV (2 ** n)) :α word) = (n2w a :α word) >>> n. Lean holOfNat_div keeps binder order a, n and the single hypothesis ha : a < 2 ^ width, renders n2w by BitVec.ofNat, dimword by 2 ^ width, DIV by /, ** by ^, and >>> by BitVec.ushiftRight. The proof compares toNat using BitVec.toNat_ofNat, BitVec.toNat_ushiftRight and Nat.mod_eq_of_lt for both the input bound and the quotient bound. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordExtract_shiftLeft",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_EXTRACT_LSL",
+  "hol_line": 3953,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_EXTRACT_LSL_typed (hol_alignment_words_typed_probe.out): HOL is ∀(h :num) (l :num) (n :num) (w :α word). h < dimindex (:α) ⇒ ((h >< l) (w << n) :β word) = if n ≤ h then ((h - n >< l - n) w :β word) << (n - l) else (0w :β word). Lean holWordExtract_shiftLeft keeps binder order h, l, n, w and the single hypothesis hh : h < widthA, binds independent input/output widths widthA/widthB with separate [NeZero] instances, renders >< by the tagged holWordExtractWidth, -- by the tagged holWordBits, and << by BitVec.shiftLeft. The proof rewrites with the tagged holWordBits_shiftLeft and the private setWidth_shiftLeft_of_toNat_mul_lt helper; the no-overflow bound follows from holWordBits_toNat_lt and the h < dimindex premise. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordLsr_eq_wordBits",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_lsr_n2w",
+  "hol_line": 3653,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_lsr_n2w_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word) (n :num). w >>> n = (dimindex (:α) - 1 -- n) w. Lean holWordLsr_eq_wordBits keeps binder order w, n and renders >>> by BitVec.ushiftRight and -- by the tagged holWordBits (word_bits_def). The proof rewrites w via the tagged holWordBits_all and applies the tagged holWordBits_lsr. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holOfNat_shiftLeft",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_lsl_n2w",
+  "hol_line": 3629,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_lsl_n2w_typed (hol_alignment_words_typed_probe.out): HOL is ∀(n :num) (m :num). (n2w m :α word) << n = if dimindex (:α) - 1 < n then (0w :α word) else (n2w (m * 2 ** n) :α word). Lean holOfNat_shiftLeft keeps binder order m, n and renders n2w by BitVec.ofNat, << by BitVec.shiftLeft, dimindex - 1 < n by width - 1 < n, and 2 ** n by 2 ^ n. The proof compares toNat with BitVec.toNat_shiftLeft, BitVec.shiftLeft_eq_zero, BitVec.toNat_ofNat and Nat.mod_mul_mod. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordDiv_one",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_div_1",
+  "hol_line": 5438,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_div_1_typed (hol_alignment_words_typed_probe.out): HOL is ∀(v :α word). v // (1w :α word) = v. Lean holWordDiv_one keeps binder v and renders // by BitVec division and 1w by (1 : BitVec width). The proof compares toNat with BitVec.toNat_udiv and the private bitVec_toNat_one_eq helper and closes with Nat.div_one. No premise is added or dropped."
 }
 ]
