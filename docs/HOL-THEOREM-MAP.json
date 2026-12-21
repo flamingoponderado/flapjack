@@ -172406,5 +172406,115 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with typed capture WORD_NEG_EQ_0_typed (hol_alignment_words_typed_probe.out): HOL has free v in -(v : α word) = 0w ⇔ v = 0w. Lean holWordNeg_eq_zero binds that free variable as the explicit binder v first, renders 0w as (0 : BitVec width), and proves the iff with BitVec.neg_eq_iff_eq_neg by simp. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordSub_neg_add",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_SUB_LNEG",
+  "hol_line": 3117,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_SUB_LNEG_typed (hol_alignment_words_typed_probe.out): HOL is ∀(v w : α word), -v - w = -(v + w). Lean holWordSub_neg_add keeps binder order v, w and uses the symmetric BitVec.neg_add. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordAdd_sub_self_left",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_ADD_SUB2",
+  "hol_line": 3196,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_ADD_SUB2_typed (hol_alignment_words_typed_probe.out): HOL is ∀(v w : α word), w + v - w = v. Lean holWordAdd_sub_self_left keeps binder order v, w and applies the private bitVec_add_sub_self_left helper at w, v. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordSub_add_self",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_ADD_SUB3",
+  "hol_line": 3199,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_ADD_SUB3_typed (hol_alignment_words_typed_probe.out): HOL is ∀(v x : α word), v - (v + x) = -x. Lean holWordSub_add_self keeps binder order v, x and proves it by expanding subtractions to negated additions with BitVec.neg_add and cancellation. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordSub_sub_sub",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_SUB_SUB3",
+  "hol_line": 3203,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_SUB_SUB3_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w v : α word), v - w - v = -w, with binder order w then v. Lean holWordSub_sub_sub keeps that binder order w, v and proves it by expanding both subtractions to negated additions and cancelling v. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordSub_neg_neg",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_SUB_NEG",
+  "hol_line": 3222,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_SUB_NEG_typed (hol_alignment_words_typed_probe.out): HOL is ∀(v w : α word), -v - -w = w - v. Lean holWordSub_neg_neg keeps binder order v, w and proves it with BitVec.sub_eq_add_neg, BitVec.neg_neg and BitVec.add_comm. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordNeg_sub",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_NEG_SUB",
+  "hol_line": 3225,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_NEG_SUB_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w v : α word), -(v - w) = w - v, with binder order w then v. Lean holWordNeg_sub keeps that binder order w, v and proves it with BitVec.sub_eq_add_neg, BitVec.neg_add, BitVec.neg_neg and BitVec.add_comm. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordSub_triangle",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_SUB_TRIANGLE",
+  "hol_line": 3229,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_SUB_TRIANGLE_typed (hol_alignment_words_typed_probe.out): HOL is ∀(v w x : α word), v - w + (w - x) = v - x. Lean holWordSub_triangle keeps binder order v, w, x and proves it by expanding subtractions and cancelling the middle w term with BitVec.add_left_neg and BitVec.zero_add. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordNegRmul",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_NEG_RMUL",
+  "hol_line": 3265,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_NEG_RMUL_typed (hol_alignment_words_typed_probe.out): HOL is ∀(v w : α word), -(v * w) = v * -w. Lean holWordNegRmul keeps binder order v, w and proves it by commuting the product, applying the tagged holWordNegLmul at w, v and commuting back. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordNegMul",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_NEG_MUL",
+  "hol_line": 3269,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_NEG_MUL_typed (hol_alignment_words_typed_probe.out): HOL is ∀w : α word, -w = -1w * w. Lean holWordNegMul keeps binder w, renders -1w as -(1 : BitVec width) under [NeZero width], and simplifies the right-hand product with BitVec.neg_mul and BitVec.one_mul. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordNegOne_mul_left_cancel",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_NEG1_MUL_LCANCEL",
+  "hol_line": 3276,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_NEG1_MUL_LCANCEL_typed (hol_alignment_words_typed_probe.out): HOL is ∀(v w : α word), -1w * v = -1w * w ⇔ v = w. Lean holWordNegOne_mul_left_cancel keeps binder order v, w, simplifies both products of -(1 : BitVec width) to negated words with BitVec.neg_mul and BitVec.one_mul, and applies the tagged holWordEq_neg. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordNegOne_mul_right_cancel",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_NEG1_MUL_RCANCEL",
+  "hol_line": 3281,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_NEG1_MUL_RCANCEL_typed (hol_alignment_words_typed_probe.out): HOL is ∀(v w : α word), v * -1w = w * -1w ⇔ v = w. Lean holWordNegOne_mul_right_cancel keeps binder order v, w, simplifies both right products of -(1 : BitVec width) to negated words and applies the tagged holWordEq_neg. No premise is added."
 }
 ]

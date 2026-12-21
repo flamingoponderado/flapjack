@@ -149,3 +149,14 @@ WORD_SUM_ZERO_typed=∀(a :α word) (b :α word). a + b = (0w :α word) ⇔ a = 
 WORD_EQ_NEG_typed=∀(v :α word) (w :α word). -v = -w ⇔ v = w
 WORD_NEG_EQ_typed=∀(w :α word) (v :α word). -v = w ⇔ v = -w
 WORD_NEG_EQ_0_typed=-(v :α word) = (0w :α word) ⇔ v = (0w :α word)
+WORD_SUB_LNEG_typed=∀(v :α word) (w :α word). -v − w = -(v + w)
+WORD_ADD_SUB2_typed=∀(v :α word) (w :α word). w + v − w = v
+WORD_ADD_SUB3_typed=∀(v :α word) (x :α word). v − (v + x) = -x
+WORD_SUB_SUB3_typed=∀(w :α word) (v :α word). v − w − v = -w
+WORD_SUB_NEG_typed=∀(v :α word) (w :α word). -v − -w = w − v
+WORD_NEG_SUB_typed=∀(w :α word) (v :α word). -(v − w) = w − v
+WORD_SUB_TRIANGLE_typed=∀(v :α word) (w :α word) (x :α word). v − w + (w − x) = v − x
+WORD_NEG_RMUL_typed=∀(v :α word) (w :α word). -(v * w) = v * -w
+WORD_NEG_MUL_typed=∀(w :α word). -w = -(1w :α word) * w
+WORD_NEG1_MUL_LCANCEL_typed=∀(v :α word) (w :α word). -(1w :α word) * v = -(1w :α word) * w ⇔ v = w
+WORD_NEG1_MUL_RCANCEL_typed=∀(v :α word) (w :α word). v * -(1w :α word) = w * -(1w :α word) ⇔ v = w

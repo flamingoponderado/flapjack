@@ -5368,7 +5368,11 @@ run_probe hol_alignment_words_typed_probeScript.sml hol_alignment_words_typed_pr
   WORD_LCANCEL_SUB_typed WORD_RCANCEL_SUB_typed WORD_SUB_PLUS_typed \
   WORD_SUB_LZERO_typed WORD_SUB_RZERO_typed WORD_ADD_LID_UNIQ_typed \
   WORD_ADD_RID_UNIQ_typed WORD_SUM_ZERO_typed WORD_EQ_NEG_typed \
-  WORD_NEG_EQ_typed WORD_NEG_EQ_0_typed \
+  WORD_NEG_EQ_typed WORD_NEG_EQ_0_typed WORD_SUB_LNEG_typed \
+  WORD_ADD_SUB2_typed WORD_ADD_SUB3_typed WORD_SUB_SUB3_typed \
+  WORD_SUB_NEG_typed WORD_NEG_SUB_typed WORD_SUB_TRIANGLE_typed \
+  WORD_NEG_RMUL_typed WORD_NEG_MUL_typed WORD_NEG1_MUL_LCANCEL_typed \
+  WORD_NEG1_MUL_RCANCEL_typed \
   "$repo_dir/HOL/src/n-bit/alignmentScript.sml" "$cake_dir/pancake"
 
 run_probe hol_byte_typed_probeScript.sml hol_byte_typed_probe.out \
