@@ -5188,4 +5188,86 @@ theorem holWordReverse_thm {width : Nat} [NeZero width]
   · exact holWordReverse_eq_zero w
   · exact holWordReverse_eq_negOne w
 
+private theorem holWordMsb_signExtend_of_le {inWidth : Nat} {outWidth : Nat}
+    [NeZero inWidth] [NeZero outWidth] (h : inWidth ≤ outWidth)
+    (w : BitVec inWidth) :
+    holWordMsb (w.signExtend outWidth) = holWordMsb w := by
+  unfold holWordMsb
+  rw [BitVec.getLsbD_signExtend]
+  by_cases hlt : inWidth < outWidth
+  · have hposOut : 0 < outWidth := Nat.pos_of_ne_zero (NeZero.ne outWidth)
+    have hle : outWidth - 1 < outWidth := by omega
+    have hnot : ¬ outWidth - 1 < inWidth := by omega
+    simp only [hle, decide_true, Bool.true_and, hnot, if_false]
+    rw [← BitVec.msb_eq_getLsbD_last]
+  · have heq : inWidth = outWidth := by omega
+    subst heq
+    have hpos : 0 < inWidth := Nat.pos_of_ne_zero (NeZero.ne inWidth)
+    have hlt' : inWidth - 1 < inWidth := by omega
+    simp [hlt']
+
+/-- Original `sw2sw_sw2sw` (`wordsScript.sml:1645`):
+    `sw2sw (sw2sw w) = if dimindex (:β) < dimindex (:α) ∧ dimindex (:β) <
+      dimindex (:γ) then sw2sw (w2w w : β word) else sw2sw w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "sw2sw_sw2sw" 1645
+  (words_as_type_indexed_bitvec)]
+theorem holSw2sw_sw2sw {widthA : Nat} {widthB : Nat} {widthC : Nat}
+    [NeZero widthA] [NeZero widthB] [NeZero widthC] (w : BitVec widthA) :
+    ((w.signExtend widthB).signExtend widthC : BitVec widthC) =
+      if widthB < widthA ∧ widthB < widthC then
+        (w.setWidth widthB).signExtend widthC
+      else w.signExtend widthC := by
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  by_cases H : widthB < widthA ∧ widthB < widthC
+  · rw [if_pos H]
+    obtain ⟨hba, hbc⟩ := H
+    have hmsb :
+        holWordMsb (w.signExtend widthB) =
+          holWordMsb (w.setWidth widthB) := by
+      unfold holWordMsb
+      rw [BitVec.getLsbD_signExtend, BitVec.getLsbD_setWidth]
+      have hposB : 0 < widthB := Nat.pos_of_ne_zero (NeZero.ne widthB)
+      have hltB : widthB - 1 < widthB := by omega
+      have hltA : widthB - 1 < widthA := by omega
+      simp [hltB, hltA]
+    rw [holSw2sw (inWidth := widthB) (outWidth := widthC)
+        (w.signExtend widthB) i hi,
+      holSw2sw (inWidth := widthB) (outWidth := widthC)
+        (w.setWidth widthB) i hi]
+    by_cases hib : i < widthB
+    · have hcond : i < widthB ∨ widthC < widthB := Or.inl hib
+      rw [if_pos hcond, if_pos hcond]
+      rw [BitVec.getLsbD_signExtend, BitVec.getLsbD_setWidth]
+      have hibA : i < widthA := by omega
+      simp [hib, hibA]
+    · have hcond : ¬ (i < widthB ∨ widthC < widthB) := by omega
+      rw [if_neg hcond, if_neg hcond, hmsb]
+  · rw [if_neg H]
+    by_cases hcb : widthC ≤ widthB
+    · rw [BitVec.signExtend_eq_setWidth_of_le _ hcb]
+      rw [BitVec.getLsbD_setWidth, BitVec.getLsbD_signExtend,
+        BitVec.getLsbD_signExtend]
+      have hib : i < widthB := by omega
+      simp [hi, hib]
+    · have hbc : widthB < widthC := by omega
+      have hba : widthA ≤ widthB := by
+        have hnot : ¬ widthB < widthA := fun hlt => H ⟨hlt, hbc⟩
+        omega
+      rw [holSw2sw (inWidth := widthB) (outWidth := widthC)
+          (w.signExtend widthB) i hi,
+        holSw2sw (inWidth := widthA) (outWidth := widthC) w i hi]
+      by_cases hia : i < widthA
+      · have hib : i < widthB := by omega
+        rw [if_pos (Or.inl hib), if_pos (Or.inl hia)]
+        rw [BitVec.getLsbD_signExtend]
+        simp [hib, hia]
+      · rw [if_neg (show ¬ (i < widthA ∨ widthC < widthA) by omega)]
+        by_cases hib : i < widthB
+        · rw [if_pos (Or.inl hib)]
+          rw [BitVec.getLsbD_signExtend]
+          simp [hib, hia, holWordMsb_eq_bitvecMsb]
+        · have hnotB : ¬ (i < widthB ∨ widthC < widthB) := by omega
+          rw [if_neg hnotB, holWordMsb_signExtend_of_le hba w]
+
 end Flapjack
