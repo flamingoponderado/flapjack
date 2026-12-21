@@ -3921,4 +3921,68 @@ theorem holW2n_plus1 {width : Nat} [NeZero width] (a : BitVec width) :
     rw [BitVec.toNat_add]
     simp [BitVec.toNat_one hpos, Nat.mod_eq_of_lt hbound]
 
+/-- Original `w2n_n2w` (`wordsScript.sml:870`):
+    `w2n (n2w n) = n MOD dimword`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "w2n_n2w" 870
+  (words_as_type_indexed_bitvec)]
+theorem holW2n_n2w {width : Nat} [NeZero width] (n : Nat) :
+    (BitVec.ofNat width n : BitVec width).toNat = n % 2 ^ width :=
+  BitVec.toNat_ofNat n width
+
+/-- Original `n2w_w2n` (`wordsScript.sml:900`):
+    `n2w (w2n w) = w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "n2w_w2n" 900
+  (words_as_type_indexed_bitvec)]
+theorem holN2w_w2n {width : Nat} [NeZero width] (w : BitVec width) :
+    (BitVec.ofNat width w.toNat : BitVec width) = w := by
+  rw [BitVec.ofNat_toNat, BitVec.setWidth_eq]
+
+/-- Original `word_nchotomy` (`wordsScript.sml:906`):
+    `∀w, ∃n, w = n2w n`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_nchotomy" 906
+  (words_as_type_indexed_bitvec)]
+theorem holWord_nchotomy {width : Nat} [NeZero width] (w : BitVec width) :
+    ∃ n, w = (BitVec.ofNat width n : BitVec width) := by
+  refine ⟨w.toNat, ?_⟩
+  exact (holN2w_w2n w).symm
+
+/-- Original `n2w_mod` (`wordsScript.sml:911`):
+    `n2w (n MOD dimword) = n2w n`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "n2w_mod" 911
+  (words_as_type_indexed_bitvec)]
+theorem holN2w_mod {width : Nat} [NeZero width] (n : Nat) :
+    (BitVec.ofNat width (n % 2 ^ width) : BitVec width) =
+      (BitVec.ofNat width n : BitVec width) := by
+  apply BitVec.eq_of_toNat_eq
+  rw [BitVec.toNat_ofNat, BitVec.toNat_ofNat]
+  exact Nat.mod_mod n (2 ^ width)
+
+/-- Original `n2w_11` (`wordsScript.sml:920`):
+    `(n2w m = n2w n) ⇔ (m MOD dimword = n MOD dimword)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "n2w_11" 920
+  (words_as_type_indexed_bitvec)]
+theorem holN2w_eq_iff {width : Nat} [NeZero width] (m n : Nat) :
+    ((BitVec.ofNat width m : BitVec width) =
+        (BitVec.ofNat width n : BitVec width)) ↔
+      m % 2 ^ width = n % 2 ^ width := by
+  rw [BitVec.toNat_eq, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
+
+/-- Original `ranged_word_nchotomy` (`wordsScript.sml:931`):
+    `∀w, ∃n. w = n2w n ∧ n < dimword`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "ranged_word_nchotomy" 931
+  (words_as_type_indexed_bitvec)]
+theorem holWord_rangedNchotomy {width : Nat} [NeZero width] (w : BitVec width) :
+    ∃ n, w = (BitVec.ofNat width n : BitVec width) ∧ n < 2 ^ width := by
+  refine ⟨w.toNat, ?_, w.isLt⟩
+  exact (holN2w_w2n w).symm
+
+/-- Original `n2w_dimword` (`wordsScript.sml:1000`):
+    `n2w dimword = 0w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "n2w_dimword" 1000
+  (words_as_type_indexed_bitvec)]
+theorem holN2w_dimword {width : Nat} [NeZero width] :
+    (BitVec.ofNat width (2 ^ width) : BitVec width) = 0 := by
+  apply BitVec.eq_of_toNat_eq
+  simp [BitVec.toNat_ofNat]
+
 end Flapjack

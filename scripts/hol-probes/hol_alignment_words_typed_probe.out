@@ -251,3 +251,10 @@ NOT_0w_typed=∀(w :α word). w ≠ (0w :α word) ⇒ ∃(i :num). i < dimindex 
 WORD_NAND_NOT_AND_typed=∀(a :α word) (b :α word). a ~&& b = ¬(a && b)
 WORD_NOR_NOT_OR_typed=∀(a :α word) (b :α word). a ~|| b = ¬(a ‖ b)
 WORD_XNOR_NOT_XOR_typed=∀(a :α word) (b :α word). a ~?? b = ¬(a ⊕ b)
+w2n_n2w_typed=∀(n :num). w2n (n2w n :α word) = n MOD dimword (:α)
+n2w_w2n_typed=∀(w :α word). (n2w (w2n w) :α word) = w
+word_nchotomy_typed=∀(w :α word). ∃(n :num). w = (n2w n :α word)
+n2w_mod_typed=∀(n :num). (n2w (n MOD dimword (:α)) :α word) = (n2w n :α word)
+n2w_11_typed=∀(m :num) (n :num). (n2w m :α word) = (n2w n :α word) ⇔ m MOD dimword (:α) = n MOD dimword (:α)
+ranged_word_nchotomy_typed=∀(w :α word). ∃(n :num). w = (n2w n :α word) ∧ n < dimword (:α)
+n2w_dimword_typed=(n2w (dimword (:α)) :α word) = (0w :α word)

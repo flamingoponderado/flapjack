@@ -173346,5 +173346,75 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with typed capture w2n_plus1_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word). w2n a + (1 :num) = if a = (UINT_MAXw :α word) then dimword (:α) else w2n (a + (1w :α word)). Lean holW2n_plus1 keeps binder a, renders w2n by toNat, UINT_MAXw by BitVec.allOnes width, dimword by 2 ^ width and 1w by (1 : BitVec width), and proves the if equation by splitting on a = allOnes: in the allOnes branch it uses toNat_allOnes and 1 ≤ 2 ^ width, otherwise it uses a.toNat < 2 ^ width, BitVec.toNat_add, BitVec.toNat_one and Nat.mod_eq_of_lt. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holW2n_n2w",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "w2n_n2w",
+  "hol_line": 870,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture w2n_n2w_typed (hol_alignment_words_typed_probe.out): HOL is ∀(n :num). w2n (n2w n :α word) = n MOD dimword (:α). Lean holW2n_n2w keeps binder n, renders w2n by BitVec.toNat, n2w by BitVec.ofNat width, dimword by 2 ^ width and MOD by %, and closes by BitVec.toNat_ofNat. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holN2w_w2n",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "n2w_w2n",
+  "hol_line": 900,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture n2w_w2n_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word). (n2w (w2n w) :α word) = w. Lean holN2w_w2n keeps binder w, renders n2w by BitVec.ofNat width and w2n by toNat, and proves the equality by BitVec.ofNat_toNat and BitVec.setWidth_eq. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWord_nchotomy",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_nchotomy",
+  "hol_line": 906,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_nchotomy_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word). ∃(n :num). w = (n2w n :α word). Lean holWord_nchotomy keeps binder w and the existential n, renders n2w by BitVec.ofNat width, uses witness w.toNat and closes with the tagged holN2w_w2n. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holN2w_mod",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "n2w_mod",
+  "hol_line": 911,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture n2w_mod_typed (hol_alignment_words_typed_probe.out): HOL is ∀(n :num). (n2w (n MOD dimword (:α)) :α word) = (n2w n :α word). Lean holN2w_mod keeps binder n, renders n2w by BitVec.ofNat width, dimword by 2 ^ width and MOD by %, and proves the equality by BitVec.eq_of_toNat_eq using BitVec.toNat_ofNat and Nat.mod_mod. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holN2w_eq_iff",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "n2w_11",
+  "hol_line": 920,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture n2w_11_typed (hol_alignment_words_typed_probe.out): HOL is ∀(m n :num). (n2w m :α word) = (n2w n :α word) ⇔ m MOD dimword (:α) = n MOD dimword (:α). Lean holN2w_eq_iff keeps binder order m, n, renders n2w by BitVec.ofNat width, dimword by 2 ^ width, MOD by % and the iff literally, and proves it by rewriting with BitVec.toNat_eq and BitVec.toNat_ofNat. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWord_rangedNchotomy",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "ranged_word_nchotomy",
+  "hol_line": 931,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture ranged_word_nchotomy_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word). ∃(n :num). w = (n2w n :α word) ∧ n < dimword (:α). Lean holWord_rangedNchotomy keeps binder w and the existential n, renders n2w by BitVec.ofNat width and dimword by 2 ^ width, uses witness w.toNat with w.isLt and the tagged holN2w_w2n, and preserves the conjunction order. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holN2w_dimword",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "n2w_dimword",
+  "hol_line": 1000,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture n2w_dimword_typed (hol_alignment_words_typed_probe.out): HOL is (n2w (dimword (:α)) :α word) = (0w :α word). Lean holN2w_dimword renders n2w by BitVec.ofNat width, dimword by 2 ^ width and 0w by 0, and proves the equality by BitVec.eq_of_toNat_eq using BitVec.toNat_ofNat and simplification. The HOL source has a second local n2w_dimword at line 2937; the tag cites the exported declaration at line 1000. No premise is added."
 }
 ]
