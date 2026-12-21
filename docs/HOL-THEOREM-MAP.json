@@ -171526,5 +171526,65 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with typed capture bit_count_is_zero_typed (hol_alignment_words_typed_probe.out): HOL ∀w. bit_count w = 0 ⇔ w = 0w. Lean holBitCount_eq_zero keeps binder w and states holBitCount w = 0 ↔ w = 0 over BitVec width with [NeZero width]. The proof rewrites the tagged bit_count_def and holBitCountUpto_eq_zero, uses BitVec.zero_iff_eq_false and getLsbD_of_ge for out-of-range indices, and trivializes the zero case. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Byte/WordSliceAlt.lean",
+  "lean_name": "wordSliceAlt_zero",
+  "hol_path": "HOL/src/n-bit/byteScript.sml",
+  "hol_name": "word_slice_alt_zero",
+  "hol_line": 927,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_slice_alt_zero_typed (hol_byte_typed_probe.out): HOL word_slice_alt (h :num) (l :num) (0w : α word) = 0w. Lean wordSliceAlt_zero keeps binder order h, l, renders 0w as 0 over BitVec width with [NeZero width], and proves equality by BitVec.eq_of_getLsbD_eq using wordSliceAlt_bit and getLsbD_zero. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Byte/WordSliceAlt.lean",
+  "lean_name": "wordSliceAlt_empty",
+  "hol_path": "HOL/src/n-bit/byteScript.sml",
+  "hol_name": "word_slice_alt_empty",
+  "hol_line": 933,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_slice_alt_empty_typed (hol_byte_typed_probe.out): HOL (h :num) ≤ (l :num) ⇒ word_slice_alt h l (w : α word) = 0w. Lean wordSliceAlt_empty keeps binder order h, l, w, keeps the single hypothesis hh : h ≤ l, and concludes wordSliceAlt h l w = 0 under [NeZero width]. The proof uses wordSliceAlt_bit and shows the slice predicate l ≤ i ∧ i < h is false by omega. No premise added or dropped."
+},
+{
+  "lean_path": "Flapjack/Byte/WordSliceAlt.lean",
+  "lean_name": "wordSliceAlt_full",
+  "hol_path": "HOL/src/n-bit/byteScript.sml",
+  "hol_name": "word_slice_alt_full",
+  "hol_line": 942,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_slice_alt_full_typed (hol_byte_typed_probe.out): HOL dimindex (:α) ≤ (h :num) ⇒ word_slice_alt h (0 :num) (w : α word) = w. Lean wordSliceAlt_full keeps binder order h, w, maps dimindex (:α) to width, keeps the single hypothesis hh : width ≤ h, and concludes wordSliceAlt h 0 w = w under [NeZero width]. The proof uses wordSliceAlt_bit and shows i < width ≤ h makes the slice predicate true at every in-range bit. No premise added or dropped."
+},
+{
+  "lean_path": "Flapjack/Byte/WordSliceAlt.lean",
+  "lean_name": "wordSliceAlt_wordSlice",
+  "hol_path": "HOL/src/n-bit/byteScript.sml",
+  "hol_name": "word_slice_alt_word_slice",
+  "hol_line": 510,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_slice_alt_word_slice_typed (hol_byte_typed_probe.out): HOL (h :num) ≤ dimindex (:α) ⇒ word_slice_alt (SUC h) (l :num) (w : α word) = (h '' l) w. Lean wordSliceAlt_wordSlice keeps binder order h, l, w, keeps the premise as `_hh : h ≤ width` (retained for faithfulness although the in-range bit proof does not need it, since the slice bit predicate e i < h+1 ↔ i ≤ min h (width-1) holds for all h at i < width), renders SUC h as h + 1 and word_slice h l as the tagged holWordSlice under [NeZero width]. The proof compares getLsbD bits using wordSliceAlt_bit and getLsbD_holFcpWord."
+},
+{
+  "lean_path": "Flapjack/Byte/WordSliceAlt.lean",
+  "lean_name": "wordSliceShift",
+  "hol_path": "HOL/src/n-bit/byteScript.sml",
+  "hol_name": "word_slice_shift",
+  "hol_line": 520,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_slice_shift_typed (hol_byte_typed_probe.out): HOL (h :num) < dimindex (:α) ⇒ (h '' l) (w : α word) = w >>> l << l << (dimindex (:α) - SUC h) >>> (dimindex (:α) - SUC h). Lean wordSliceShift keeps binder order h, l, w, keeps the single hypothesis hh : h < width, renders word_slice as holWordSlice, logical right shift as >>>, left shift as <<<, SUC h as h + 1, and parenthesizes the HOL left-associated shift chain as (((w >>> l) <<< l) <<< (width - (h + 1))) >>> (width - (h + 1)) under [NeZero width]. The proof compares getLsbD bits with getLsbD_holFcpWord, getLsbD_ushiftRight and getLsbD_shiftLeft, splitting on l ≤ i and i ≤ h. No premise added or dropped."
+},
+{
+  "lean_path": "Flapjack/Byte/WordSliceAlt.lean",
+  "lean_name": "wordSliceAlt_shift",
+  "hol_path": "HOL/src/n-bit/byteScript.sml",
+  "hol_name": "word_slice_alt_shift",
+  "hol_line": 535,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_slice_alt_shift_typed (hol_byte_typed_probe.out): HOL (h :num) ≤ dimindex (:α) ⇒ word_slice_alt h (l :num) (w : α word) = w >>> l << l << (dimindex (:α) - h) >>> (dimindex (:α) - h). Lean wordSliceAlt_shift keeps binder order h, l, w, keeps the single hypothesis hh : h ≤ width, and renders the same left-associated shift chain with logical right shift >>> and left shift <<< under [NeZero width]. The proof cases on h: h = 0 uses the tagged wordSliceAlt_empty and width-shift zero simplification, and SUC m uses the tagged wordSliceAlt_wordSlice and wordSliceShift. No premise added or dropped."
 }
 ]
