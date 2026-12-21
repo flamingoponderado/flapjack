@@ -60,3 +60,10 @@ w2w_id_typed=∀(w :α word). (w2w w :α word) = w
 WORD_NEG_LMUL_typed=∀(v :α word) (w :α word). -(v * w) = -v * w
 word_1_lsl_typed=∀(n :num). (1w :α word) ≪ n = (n2w ((2 :num) ** n) :α word)
 WORD_EXTRACT_ID_typed=∀(w :α word) (h :num). w2n w < (2 :num) ** SUC h ⇒ ((h >< (0 :num)) w :α word) = w
+word_bit_def_typed=∀(b :num) (w :α word). word_bit b w ⇔ b ≤ dimindex (:α) − (1 :num) ∧ w ' b
+word_lsb_typed=(word_lsb :α word -> bool) = (word_bit (0 :num) :α word -> bool)
+word_msb_typed=(word_msb :α word -> bool) = (word_bit (dimindex (:α) − (1 :num)) :α word -> bool)
+bit_count_def_typed=∀(w :α word). bit_count w = bit_count_upto (dimindex (:α)) w
+bit_count_upto_0_typed=∀(w :α word). bit_count_upto (0 :num) w = (0 :num)
+bit_count_upto_SUC_typed=∀(w :α word) (n :num). bit_count_upto (SUC n) w = (if w ' n then (1 :num) else (0 :num)) + bit_count_upto n w
+bit_count_is_zero_typed=∀(w :α word). bit_count w = (0 :num) ⇔ w = (0w :α word)

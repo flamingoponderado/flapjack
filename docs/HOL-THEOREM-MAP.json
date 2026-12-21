@@ -171456,5 +171456,75 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with typed capture WORD_EXTRACT_ID_typed (hol_alignment_words_typed_probe.out): HOL ∀w h. w2n w < 2 ** SUC h ⇒ ((h >< 0) w : α word) = w. Lean holWordExtract_id keeps binder order w, h, keeps the premise as the single hypothesis hw : w.toNat < 2 ^ (h + 1) (SUC h rendered as h + 1), renders the extraction at result width α by the tagged word_extract_def renderer holWordExtractWidth with both widths equal to width, and concludes the same equality under [NeZero width]. The proof uses BitVec.setWidth_eq and getLsbD extensionality with the tagged holWordBits; for a bit index beyond h it shows the word bit is false via Nat.testBit_lt_two_pow and the premise. No premise added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordBit",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_bit_def",
+  "hol_line": 257,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_bit_def_typed (hol_alignment_words_typed_probe.out): HOL ∀b w. word_bit b w ⇔ b ≤ dimindex (:α) - 1 ∧ w ' b. Lean holWordBit keeps binder order b, w, renders the Bool-valued word_bit as decide (b ≤ width - 1) && w.getLsbD b over BitVec width with [NeZero width]; dimindex - 1 is width - 1, the HOL Bool comparison is decided, and w ' b is getLsbD b. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordLsb_eq_wordBit",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_lsb",
+  "hol_line": 1066,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_lsb_typed (hol_alignment_words_typed_probe.out): HOL (word_lsb : α word -> bool) = (word_bit 0 : α word -> bool). Lean holWordLsb_eq_wordBit states the same function equality between the tagged holWordLsb and the tagged holWordBit at 0 over BitVec width with [NeZero width]. The proof is funext with 0 ≤ width - 1 discharged from NeZero, unfolding both tagged definitions. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordMsb_eq_wordBit",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_msb",
+  "hol_line": 1072,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_msb_typed (hol_alignment_words_typed_probe.out): HOL (word_msb : α word -> bool) = (word_bit (dimindex (:α) - 1) : α word -> bool). Lean holWordMsb_eq_wordBit states the same function equality between the tagged holWordMsb and the tagged holWordBit at width - 1 over BitVec width with [NeZero width]. The proof is funext unfolding both tagged definitions and simplifying width - 1 ≤ width - 1. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holBitCount",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "bit_count_def",
+  "hol_line": 297,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture bit_count_def_typed (hol_alignment_words_typed_probe.out): HOL ∀w. bit_count w = bit_count_upto (dimindex (:α)) w. Lean holBitCount keeps binder w, renders dimindex (:α) as width and bit_count_upto as the tagged holBitCountUpto over BitVec width with [NeZero width]; no premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holBitCountUpto_zero",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "bit_count_upto_0",
+  "hol_line": 5724,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture bit_count_upto_0_typed (hol_alignment_words_typed_probe.out): HOL ∀w. bit_count_upto 0 w = 0. Lean holBitCountUpto_zero keeps binder w over BitVec width with [NeZero width], unfolds the tagged holBitCountUpto and holSum definitions, and closes by simplification. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holBitCountUpto_succ",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "bit_count_upto_SUC",
+  "hol_line": 5730,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture bit_count_upto_SUC_typed (hol_alignment_words_typed_probe.out): HOL ∀w n. bit_count_upto (SUC n) w = (if w ' n then 1 else 0) + bit_count_upto n w. Lean holBitCountUpto_succ keeps binder order w, n, renders SUC n as n + 1, w ' n as w.getLsbD n and bit_count_upto as the tagged holBitCountUpto over BitVec width with [NeZero width]. The proof unfolds holBitCountUpto and holSum and commutes the Nat addition. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holBitCount_eq_zero",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "bit_count_is_zero",
+  "hol_line": 5752,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture bit_count_is_zero_typed (hol_alignment_words_typed_probe.out): HOL ∀w. bit_count w = 0 ⇔ w = 0w. Lean holBitCount_eq_zero keeps binder w and states holBitCount w = 0 ↔ w = 0 over BitVec width with [NeZero width]. The proof rewrites the tagged bit_count_def and holBitCountUpto_eq_zero, uses BitVec.zero_iff_eq_false and getLsbD_of_ge for out-of-range indices, and trivializes the zero case. No premise is added."
 }
 ]

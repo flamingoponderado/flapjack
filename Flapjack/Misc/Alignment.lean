@@ -63,11 +63,23 @@ def holWordLsb {width : Nat} [NeZero width] (w : BitVec width) : Bool :=
 def holWordMsb {width : Nat} [NeZero width] (w : BitVec width) : Bool :=
   w.getLsbD (width - 1)
 
+/-- Exact HOL `word_bit_def` (`wordsScript.sml:257-258`):
+`word_bit b w ⇔ b ≤ ^HB ∧ w ' b`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_bit_def" (words_as_type_indexed_bitvec)]
+def holWordBit {width : Nat} [NeZero width] (b : Nat) (w : BitVec width) : Bool :=
+  decide (b ≤ width - 1) && w.getLsbD b
+
 /-- Exact HOL `bit_count_upto_def` (`wordsScript.sml:293-295`):
 `bit_count_upto n w = SUM n (λi. if w ' i then 1 else 0)`. -/
 @[hol "HOL/src/n-bit/wordsScript.sml" "bit_count_upto_def" (words_as_type_indexed_bitvec)]
 def holBitCountUpto {width : Nat} [NeZero width] (n : Nat) (w : BitVec width) : Nat :=
   holSum n (fun i => if w.getLsbD i then (1 : Nat) else 0)
+
+/-- Exact HOL `bit_count_def` (`wordsScript.sml:297`):
+`bit_count w = bit_count_upto (dimindex (:α)) w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "bit_count_def" (words_as_type_indexed_bitvec)]
+def holBitCount {width : Nat} [NeZero width] (w : BitVec width) : Nat :=
+  holBitCountUpto width w
 
 /-- Exact HOL `align_def` (`alignmentScript.sml:18`): `align p w = (dimindex (:'a) - 1 '' p) w`. -/
 @[hol "HOL/src/n-bit/alignmentScript.sml" "align_def" (words_as_type_indexed_bitvec)]
@@ -892,6 +904,49 @@ theorem holWordExtract_id {width : Nat} [NeZero width] (w : BitVec width)
       exact Nat.testBit_lt_two_pow hbound
     simp [hi, hle, hfalse]
 
+/-- Original `word_lsb` (`wordsScript.sml:1066`):
+`word_lsb = word_bit 0`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_lsb" 1066
+  (words_as_type_indexed_bitvec)]
+theorem holWordLsb_eq_wordBit {width : Nat} [NeZero width] :
+    (holWordLsb : BitVec width → Bool) = holWordBit 0 := by
+  funext w
+  unfold holWordLsb holWordBit
+  have h0 : 0 ≤ width - 1 := by
+    have := Nat.pos_of_ne_zero (NeZero.ne width)
+    omega
+  simp [h0]
+
+/-- Original `word_msb` (`wordsScript.sml:1072`):
+`word_msb = word_bit (dimindex - 1)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_msb" 1072
+  (words_as_type_indexed_bitvec)]
+theorem holWordMsb_eq_wordBit {width : Nat} [NeZero width] :
+    (holWordMsb : BitVec width → Bool) = holWordBit (width - 1) := by
+  funext w
+  unfold holWordMsb holWordBit
+  simp
+
+/-- Original `bit_count_upto_0` (`wordsScript.sml:5724`):
+`bit_count_upto 0 w = 0`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "bit_count_upto_0" 5724
+  (words_as_type_indexed_bitvec)]
+theorem holBitCountUpto_zero {width : Nat} [NeZero width] (w : BitVec width) :
+    holBitCountUpto 0 w = 0 := by
+  simp [holBitCountUpto, holSum]
+
+/-- Original `bit_count_upto_SUC` (`wordsScript.sml:5730`):
+`bit_count_upto (SUC n) w = (if w ' n then 1 else 0) + bit_count_upto n w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "bit_count_upto_SUC" 5730
+  (words_as_type_indexed_bitvec)]
+theorem holBitCountUpto_succ {width : Nat} [NeZero width] (w : BitVec width)
+    (n : Nat) :
+    holBitCountUpto (n + 1) w =
+      (if w.getLsbD n then (1 : Nat) else 0) + holBitCountUpto n w := by
+  rw [holBitCountUpto, holBitCountUpto]
+  rw [holSum]
+  rw [Nat.add_comm]
+
 private theorem holAligned_neg {width : Nat} [NeZero width] (p : Nat)
     (w : BitVec width) (h : holAligned p w = true) :
     holAligned p (-w) = true := by
@@ -1000,6 +1055,28 @@ theorem holBitCountUpto_eq_zero {width : Nat} [NeZero width] (n : Nat)
           cases hw : w.getLsbD m
           · simp [hw] at hnot ⊢
           · simp [hw] at hnot ⊢
+
+/-- Original `bit_count_is_zero` (`wordsScript.sml:5752`):
+`bit_count w = 0 ⇔ w = 0w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "bit_count_is_zero" 5752
+  (words_as_type_indexed_bitvec)]
+theorem holBitCount_eq_zero {width : Nat} [NeZero width] (w : BitVec width) :
+    holBitCount w = 0 ↔ w = 0 := by
+  unfold holBitCount
+  rw [holBitCountUpto_eq_zero]
+  constructor
+  · intro h
+    apply BitVec.zero_iff_eq_false.mpr
+    intro i
+    by_cases hi : i < width
+    · have hnot := h i hi
+      cases hb : w.getLsbD i
+      · rfl
+      · exact False.elim (hnot hb)
+    · exact BitVec.getLsbD_of_ge w i (Nat.le_of_not_lt hi)
+  · intro h i _hi
+    rw [h]
+    simp
 
 private theorem holWordBits_zero_eq_mask {width : Nat} [NeZero width] (p : Nat)
     (hp : 0 < p) (w : BitVec width) :
