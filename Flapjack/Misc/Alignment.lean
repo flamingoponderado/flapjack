@@ -194,6 +194,55 @@ theorem holAligned_zero {widthA : Nat} {widthB : Nat} [NeZero widthA] [NeZero wi
     rw [holAligned_iff]
     simp only [Nat.pow_zero, Nat.mod_one]
 
+/-- Original `aligned_ge_dim` (`alignmentScript.sml:144`): once the alignment
+    reaches the word dimension, only the zero word is aligned. -/
+@[hol "HOL/src/n-bit/alignmentScript.sml" "aligned_ge_dim" 144
+  (words_as_type_indexed_bitvec)]
+theorem holAligned_ge_dim {width : Nat} [NeZero width] (p : Nat) (w : BitVec width)
+    (h : width ≤ p) : holAligned p w = true ↔ w = 0 := by
+  rw [holAligned_iff]
+  have hmod : w.toNat % 2 ^ p = w.toNat := by
+    apply Nat.mod_eq_of_lt
+    exact Nat.lt_of_lt_of_le w.isLt (Nat.pow_le_pow_right (by decide) h)
+  rw [hmod]
+  constructor
+  · intro hzero
+    apply BitVec.eq_of_toNat_eq
+    change w.toNat = 0
+    exact hzero
+  · intro hw
+    subst hw
+    rfl
+
+/-- Original `aligned_imp` (`alignmentScript.sml:237`): alignment at a finer
+    granularity implies alignment at every coarser one. -/
+@[hol "HOL/src/n-bit/alignmentScript.sml" "aligned_imp" 237
+  (words_as_type_indexed_bitvec)]
+theorem holAligned_imp {width : Nat} [NeZero width] (p q : Nat)
+    (w : BitVec width) (h : p < q ∧ holAligned q w = true) :
+    holAligned p w = true := by
+  obtain ⟨hpq, hq⟩ := h
+  rw [holAligned_iff] at hq ⊢
+  exact Nat.mod_eq_zero_of_dvd
+    (Nat.dvd_trans (Nat.pow_dvd_pow 2 (Nat.le_of_lt hpq))
+      (Nat.dvd_of_mod_eq_zero hq))
+
+/-- Original `MOD_0_aligned` (`alignmentScript.sml:301`): a natural number
+    divisible by `2 ^ p` is aligned at `p` after `n2w`. -/
+@[hol "HOL/src/n-bit/alignmentScript.sml" "MOD_0_aligned" 301
+  (words_as_type_indexed_bitvec)]
+theorem holAligned_MOD_zero {width : Nat} [NeZero width] (n p : Nat)
+    (h : n % 2 ^ p = 0) : holAligned p (BitVec.ofNat width n : BitVec width) = true := by
+  rw [holAligned_iff, BitVec.toNat_ofNat]
+  have hdvd : 2 ^ p ∣ n := Nat.dvd_of_mod_eq_zero h
+  by_cases hp : p ≤ width
+  · rw [Nat.mod_mod_of_dvd _ (Nat.pow_dvd_pow 2 hp)]
+    exact h
+  · have hle : width ≤ p := Nat.le_of_lt (Nat.lt_of_not_le hp)
+    have hwdvd : 2 ^ width ∣ n := Nat.dvd_trans (Nat.pow_dvd_pow 2 hle) hdvd
+    rw [Nat.mod_eq_zero_of_dvd hwdvd]
+    exact Nat.zero_mod _
+
 /-- HOL `aligned_align` (`alignmentScript.sml:47-51`), at every alignment `p`:
     aligning produces an aligned word, including for the unconstrained `LOG2 0`
     value at widths below 8.  `holAlign_eq_div` writes `align p w` as the low `p`

@@ -33,3 +33,6 @@ val _ = show_thm "align_bitwise_and_typed=" alignmentTheory.align_bitwise_and;
 val _ = show_thm "aligned_bitwise_and_typed=" alignmentTheory.aligned_bitwise_and;
 val _ = show_thm "aligned_0_typed=" alignmentTheory.aligned_0;
 val _ = show_thm "aligned_add_sub_cor_typed=" alignmentTheory.aligned_add_sub_cor;
+val _ = show_thm "aligned_imp_typed=" alignmentTheory.aligned_imp;
+val _ = show_thm "MOD_0_aligned_typed=" alignmentTheory.MOD_0_aligned;
+val _ = show_thm "aligned_ge_dim_typed=" alignmentTheory.aligned_ge_dim;

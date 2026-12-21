@@ -171087,5 +171087,35 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with typed capture aligned_add_sub_cor_typed (hol_alignment_words_typed_probe.out): HOL ∀(p :num) (a : α word) (b : α word). aligned p a ∧ aligned p b ⇒ aligned p (a + b) ∧ aligned p (a − b). Lean holAligned_add_sub_cor keeps binder order p, a, b, keeps HOL's conjunction premise as the single hypothesis h : holAligned p a = true ∧ holAligned p b = true, and has the same conjunction conclusion under [NeZero width]. The proof destructures h and applies the tagged alignedAddSub at p, transitivity with the first alignment. No premise added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holAligned_ge_dim",
+  "hol_path": "HOL/src/n-bit/alignmentScript.sml",
+  "hol_name": "aligned_ge_dim",
+  "hol_line": 144,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture aligned_ge_dim_typed (hol_alignment_words_typed_probe.out): HOL ∀(p :num) (w : α word). dimindex (:α) ≤ p ⇒ (aligned p w ⇔ w = 0w). Lean holAligned_ge_dim keeps binder order p, w, renders dimindex (:α) as the explicit width Nat parameter with [NeZero width], keeps the dimension premise as the single hypothesis h : width ≤ p, and states holAligned p w = true ↔ w = 0. The proof uses holAligned_iff and Nat.mod_eq_of_lt because w.toNat < 2^width ≤ 2^p, then converts w.toNat = 0 to w = 0 by BitVec.eq_of_toNat_eq. No extra premise."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holAligned_imp",
+  "hol_path": "HOL/src/n-bit/alignmentScript.sml",
+  "hol_name": "aligned_imp",
+  "hol_line": 237,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture aligned_imp_typed (hol_alignment_words_typed_probe.out): HOL ∀(p :num) (q :num) (w : α word). p < q ∧ aligned q w ⇒ aligned p w. Lean holAligned_imp keeps binder order p, q, w, keeps HOL's conjunction premise as the single hypothesis h : p < q ∧ holAligned q w = true, and concludes holAligned p w = true under [NeZero width]. The proof rewrites both alignments by holAligned_iff and combines Nat.pow_dvd_pow 2 with Nat.dvd_of_mod_eq_zero and Nat.mod_eq_zero_of_dvd. No premise added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holAligned_MOD_zero",
+  "hol_path": "HOL/src/n-bit/alignmentScript.sml",
+  "hol_name": "MOD_0_aligned",
+  "hol_line": 301,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture MOD_0_aligned_typed (hol_alignment_words_typed_probe.out): HOL ∀(n :num) (p :num). n MOD 2 ** p = 0 ⇒ aligned p (n2w n : α word). Lean holAligned_MOD_zero keeps binder order n, p, keeps the modular premise as the single hypothesis h : n % 2 ^ p = 0, maps nMOD elsewhere to Lean %, n2w to BitVec.ofNat width, and concludes holAligned p (BitVec.ofNat width n : BitVec width) = true under [NeZero width]. The proof rewrites by holAligned_iff and BitVec.toNat_ofNat and splits on p ≤ width: the small-p branch uses Nat.mod_mod_of_dvd with Nat.pow_dvd_pow, and the width < p branch uses Nat.mod_eq_zero_of_dvd after divisibility transfer. No premise added."
 }
 ]

@@ -23,3 +23,6 @@ align_bitwise_and_typed=∀(p :num) (w :α word). align p w = w && (UINT_MAXw :�
 aligned_bitwise_and_typed=∀(p :num) (w :α word). aligned p w ⇔ w && (n2w ((2 :num) ** p − (1 :num)) :α word) = (0w :α word)
 aligned_0_typed=(∀(p :num). aligned p (0w :α word)) ∧ ∀(w :β word). aligned (0 :num) w
 aligned_add_sub_cor_typed=∀(p :num) (a :α word) (b :α word). aligned p a ∧ aligned p b ⇒ aligned p (a + b) ∧ aligned p (a − b)
+aligned_imp_typed=∀(p :num) (q :num) (w :α word). p < q ∧ aligned q w ⇒ aligned p w
+MOD_0_aligned_typed=∀(n :num) (p :num). n MOD (2 :num) ** p = (0 :num) ⇒ aligned p (n2w n :α word)
+aligned_ge_dim_typed=∀(p :num) (w :α word). dimindex (:α) ≤ p ⇒ (aligned p w ⇔ w = (0w :α word))
