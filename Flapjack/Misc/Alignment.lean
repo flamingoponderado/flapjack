@@ -2134,4 +2134,69 @@ theorem holWordExtract_min_high {inWidth : Nat} {outWidth : Nat}
       Nat.le_min.mpr ⟨hright1, hbound⟩
     simp [hl, hr]
 
+/-- Original `WORD_EXTRACT_COMP_THM` (`wordsScript.sml:2086`): nested
+    extractions compose with the clamped high bound. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_EXTRACT_COMP_THM" 2086
+  (words_as_type_indexed_bitvec)]
+theorem holWordExtract_comp {inWidth : Nat} {midWidth : Nat} {outWidth : Nat}
+    [NeZero inWidth] [NeZero midWidth] [NeZero outWidth]
+    (w : BitVec inWidth) (h l m n : Nat) :
+    holWordExtractWidth (inWidth := midWidth) (outWidth := outWidth) h l
+      (holWordExtractWidth (inWidth := inWidth) (outWidth := midWidth) m n w) =
+    holWordExtractWidth (inWidth := inWidth) (outWidth := outWidth)
+      (min m (min (h + n) (min (inWidth - 1) (midWidth + n - 1)))) (l + n) w := by
+  unfold holWordExtractWidth
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  simp only [BitVec.getLsbD_setWidth, hi, decide_true, Bool.true_and,
+    holWordBits, getLsbD_holFcpWord]
+  rw [Bool.eq_iff_iff]
+  simp only [Bool.and_eq_true, decide_eq_true_eq]
+  constructor
+  · rintro ⟨_hmid, hhl, _hmid2, hin, hm, hw⟩
+    have hhl_h := (Nat.le_min.mp hhl).1
+    have hhl_mid := (Nat.le_min.mp hhl).2
+    have hm' : i + (l + n) ≤ min m (inWidth - 1) := by
+      simpa [show i + (l + n) = i + l + n by omega] using hm
+    have hm_m := (Nat.le_min.mp hm').1
+    have hm_in := (Nat.le_min.mp hm').2
+    have hidx : i + (l + n) = i + l + n := by omega
+    refine ⟨by omega, ?_, ?_⟩
+    · apply Nat.le_min.mpr
+      constructor
+      · apply Nat.le_min.mpr
+        constructor
+        · exact hm_m
+        · apply Nat.le_min.mpr
+          constructor
+          · omega
+          · apply Nat.le_min.mpr
+            constructor
+            · exact hm_in
+            · omega
+      · exact hm_in
+    · rw [hidx]
+      exact hw
+  · rintro ⟨_hin, hle, hw⟩
+    have hle_min := Nat.le_min.mp hle
+    have hM := hle_min.1
+    have hb : i + (l + n) ≤ inWidth - 1 := hle_min.2
+    have hM_m := Nat.le_min.mp hM
+    have hm : i + (l + n) ≤ m := hM_m.1
+    have hrest_h := Nat.le_min.mp hM_m.2
+    have hhn : i + (l + n) ≤ h + n := hrest_h.1
+    have hmidb : i + (l + n) ≤ midWidth + n - 1 :=
+      (Nat.le_min.mp hrest_h.2).2
+    have hmpos : 0 < midWidth := Nat.pos_of_ne_zero (NeZero.ne midWidth)
+    have hnpred : i + l + n ≤ m := by omega
+    have hbpred : i + l + n ≤ inWidth - 1 := by omega
+    have hml : i + l ≤ min h (midWidth - 1) := by
+      apply Nat.le_min.mpr
+      constructor
+      · omega
+      · omega
+    refine ⟨by omega, hml, by omega, by omega, ?_, ?_⟩
+    · exact Nat.le_min.mpr ⟨hnpred, hbpred⟩
+    · simpa [show i + (l + n) = i + l + n by omega] using hw
+
 end Flapjack

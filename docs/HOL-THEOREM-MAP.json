@@ -171896,5 +171896,15 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with typed capture WORD_EXTRACT_MIN_HIGH_typed (hol_alignment_words_typed_probe.out): HOL is a two-conjunct conjunction over shared input α and output β dimensions. The first conjunct is ∀h l w : α word, dimindex (:α) ≤ dimindex (:β) + l ∧ dimindex (:α) ≤ h ⇒ ((h >< l) w : β word) = ((dimindex (:α) - 1 >< l) w : β word); the second is ∀h l w : α word, dimindex (:β) + l < dimindex (:α) ∧ dimindex (:β) + l ≤ h ⇒ ((h >< l) w : β word) = ((dimindex (:β) + l - 1 >< l) w : β word). Lean holWordExtract_min_high keeps the conjunct order, binder order h, l, w, and each HOL conjunction premise as one hypothesis; it binds shared {inWidth : Nat} {outWidth : Nat} with separate [NeZero] instances and renders every extraction by the tagged holWordExtractWidth. The first proof rewrites the tagged holWordBits_min_high at inWidth - 1; the second compares getLsbD bits with BitVec.getLsbD_setWidth and proves both slice predicates true from the width premises. No premise is added, dropped or curried. The signature sweep's A flag is the expected conjunction-conclusion artifact: both HOL conjuncts are kept in order with their whole conjunction premises, and neither is dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordExtract_comp",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_EXTRACT_COMP_THM",
+  "hol_line": 2086,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_EXTRACT_COMP_THM_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w : γ word) (h l m n : num), ((h >< l) ((m >< n) w : β word) : α word) = ((MIN m (MIN (h + n) (MIN (dimindex (:γ) - 1) (dimindex (:β) + n - 1)))) >< l + n) w : α word. Lean holWordExtract_comp keeps the binder order w, h, l, m, n and the three independent input/intermediate/output dims as {inWidth : Nat} {midWidth : Nat} {outWidth : Nat} with separate [NeZero] instances, renders each extraction by the tagged holWordExtractWidth, MIN by Nat.min and dimindex as the corresponding width. The proof unfolds both extractions, compares getLsbD bits using BitVec.getLsbD_setWidth and getLsbD_holFcpWord, turns the Bool bit equality into the iff of the conjunction predicates with Bool.eq_iff_iff, and proves both directions by Nat.le_min and omega, preserving the nested min bound and the l + n offset. No premise is added. The signature sweep's E flag is the expected artifact of the three HOL word type variables rendering as Nat width binders with [NeZero] rather than Type binders."
 }
 ]
