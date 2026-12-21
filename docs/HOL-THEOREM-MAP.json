@@ -172596,5 +172596,45 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with typed capture n2w_sub_eq_0_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a b : num), a ≤ b ⇒ n2w (a - b) = 0w. Lean holN2w_sub_eq_zero keeps binder order a, b and the single hypothesis h : a ≤ b, rewrites a - b to 0 by Nat.sub_eq_zero_of_le and simplifies BitVec.ofNat width 0 to 0. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordBit_zero",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_bit_0",
+  "hol_line": 5441,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_bit_0_typed (hol_alignment_words_typed_probe.out): HOL is ∀h : num, ¬word_bit h (0w : α word). Lean holWordBit_zero keeps binder h, renders word_bit by holWordBit, 0w as (0 : BitVec width), and the Bool negation as ¬ (holWordBit h 0 = true). The proof simplifies holWordBit on the zero word. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordBit_iff_lt",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_bit_thm",
+  "hol_line": 6012,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_bit_thm_typed (hol_alignment_words_typed_probe.out): HOL is ∀(n : num) (w : α word), word_bit n w ⇔ n < dimindex (:α) ∧ w ' n. Lean holWordBit_iff_lt keeps binder order n, w, renders word_bit by holWordBit, n < dimindex by decide (n < width), w ' n by w.getLsbD n and the Bool equality as the Bool expression decide (n < width) && w.getLsbD n. The proof unfolds holWordBit and uses the positive-width equivalence n ≤ width - 1 ↔ n < width. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordBit_and",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_bit_and",
+  "hol_line": 6020,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_bit_and_typed (hol_alignment_words_typed_probe.out): HOL has free n, w1, w2 in word_bit n (w1 && w2) ⇔ word_bit n w1 ∧ word_bit n w2. Lean holWordBit_and binds those free variables in first-occurrence order n, w1, w2, renders word_bit by holWordBit, && by &&&, and the Bool conjunction in the Bool equality as &&. The proof uses holWordBit, BitVec.getLsbD_and and Boolean associativity/commutativity. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordBit_or",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_bit_or",
+  "hol_line": 6029,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_bit_or_typed (hol_alignment_words_typed_probe.out): HOL has free n, w1, w2 in word_bit n (w1 || w2) ⇔ word_bit n w1 ∨ word_bit n w2. Lean holWordBit_or binds those free variables in first-occurrence order n, w1, w2, renders word_bit by holWordBit, || by |||, and the Bool disjunction in the Bool equality as ||. The proof uses holWordBit, BitVec.getLsbD_or and Bool.and_or_distrib_left. No premise is added."
 }
 ]

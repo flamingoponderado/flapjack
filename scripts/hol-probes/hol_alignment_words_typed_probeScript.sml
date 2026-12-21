@@ -179,3 +179,7 @@ val _ = show_thm "WORD_SUB_INTRO_typed=" wordsTheory.WORD_SUB_INTRO;
 val _ = show_thm "n2w_SUC_typed=" wordsTheory.n2w_SUC;
 val _ = show_thm "n2w_sub_typed=" wordsTheory.n2w_sub;
 val _ = show_thm "n2w_sub_eq_0_typed=" wordsTheory.n2w_sub_eq_0;
+val _ = show_thm "word_bit_0_typed=" wordsTheory.word_bit_0;
+val _ = show_thm "word_bit_thm_typed=" wordsTheory.word_bit_thm;
+val _ = show_thm "word_bit_and_typed=" wordsTheory.word_bit_and;
+val _ = show_thm "word_bit_or_typed=" wordsTheory.word_bit_or;

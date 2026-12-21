@@ -2927,4 +2927,42 @@ theorem holN2w_sub_eq_zero {width : Nat} [NeZero width] (a b : Nat)
   rw [Nat.sub_eq_zero_of_le h]
   simp
 
+/-- Original `word_bit_0` (`wordsScript.sml:5441`):
+    `∀h, ¬word_bit h 0w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_bit_0" 5441
+  (words_as_type_indexed_bitvec)]
+theorem holWordBit_zero {width : Nat} [NeZero width] (h : Nat) :
+    ¬ (holWordBit h (0 : BitVec width) = true) := by
+  simp [holWordBit]
+
+/-- Original `word_bit_thm` (`wordsScript.sml:6012`):
+    `word_bit n w ⇔ n < dimindex (:α) ∧ w ' n`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_bit_thm" 6012
+  (words_as_type_indexed_bitvec)]
+theorem holWordBit_iff_lt {width : Nat} [NeZero width] (n : Nat)
+    (w : BitVec width) :
+    holWordBit n w = (decide (n < width) && w.getLsbD n) := by
+  have hpos : 0 < width := Nat.pos_of_ne_zero (NeZero.ne width)
+  unfold holWordBit
+  have hiff : n ≤ width - 1 ↔ n < width := by omega
+  simp [hiff]
+
+/-- Original `word_bit_and` (`wordsScript.sml:6020`): a bit of a bitwise and
+    is the Bool conjunction of the operand bits. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_bit_and" 6020
+  (words_as_type_indexed_bitvec)]
+theorem holWordBit_and {width : Nat} [NeZero width] (n : Nat)
+    (w1 w2 : BitVec width) :
+    holWordBit n (w1 &&& w2) = (holWordBit n w1 && holWordBit n w2) := by
+  simp [holWordBit, BitVec.getLsbD_and, Bool.and_assoc, Bool.and_left_comm]
+
+/-- Original `word_bit_or` (`wordsScript.sml:6029`): a bit of a bitwise or
+    is the Bool disjunction of the operand bits. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_bit_or" 6029
+  (words_as_type_indexed_bitvec)]
+theorem holWordBit_or {width : Nat} [NeZero width] (n : Nat)
+    (w1 w2 : BitVec width) :
+    holWordBit n (w1 ||| w2) = (holWordBit n w1 || holWordBit n w2) := by
+  simp [holWordBit, BitVec.getLsbD_or, Bool.and_or_distrib_left]
+
 end Flapjack

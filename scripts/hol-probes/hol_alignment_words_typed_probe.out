@@ -168,3 +168,7 @@ WORD_SUB_INTRO_typed=(∀(x :α word) (y :α word). -y + x = x − y) ∧ (∀(x
 n2w_SUC_typed=∀(n :num). (n2w (SUC n) :α word) = (n2w n :α word) + (1w :α word)
 n2w_sub_typed=∀(a :num) (b :num). b ≤ a ⇒ (n2w (a − b) :α word) = (n2w a :α word) − (n2w b :α word)
 n2w_sub_eq_0_typed=∀(a :num) (b :num). a ≤ b ⇒ (n2w (a − b) :α word) = (0w :α word)
+word_bit_0_typed=∀(h :num). ¬word_bit h (0w :α word)
+word_bit_thm_typed=∀(n :num) (w :α word). word_bit n w ⇔ n < dimindex (:α) ∧ w ' n
+word_bit_and_typed=word_bit (n :num) ((w1 :α word) && (w2 :α word)) ⇔ word_bit n w1 ∧ word_bit n w2
+word_bit_or_typed=word_bit (n :num) ((w1 :α word) ‖ (w2 :α word)) ⇔ word_bit n w1 ∨ word_bit n w2
