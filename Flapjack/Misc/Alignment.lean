@@ -243,6 +243,38 @@ theorem holAligned_MOD_zero {width : Nat} [NeZero width] (n p : Nat)
     rw [Nat.mod_eq_zero_of_dvd hwdvd]
     exact Nat.zero_mod _
 
+/-- Original `lt_align_eq_0` (`alignmentScript.sml:270`): a word smaller than
+    `2 ^ p` aligns to zero at `p`. -/
+@[hol "HOL/src/n-bit/alignmentScript.sml" "lt_align_eq_0" 270
+  (words_as_type_indexed_bitvec)]
+theorem holAlign_lt_eq_zero {width : Nat} [NeZero width] (a : BitVec width)
+    (p : Nat) (h : a.toNat < 2 ^ p) : holAlign p a = 0 := by
+  rw [holAlign_eq_div, Nat.div_eq_of_lt h]
+  simp
+
+/-- Original `pow2_eq_0` (`alignmentScript.sml:330`): once `2 ^ k` reaches the
+    word dimension, its `n2w` image is zero. -/
+@[hol "HOL/src/n-bit/alignmentScript.sml" "pow2_eq_0" 330
+  (words_as_type_indexed_bitvec)]
+theorem holPow2_eq_zero {width : Nat} [NeZero width] (k : Nat)
+    (h : width ≤ k) : (BitVec.ofNat width (2 ^ k) : BitVec width) = 0 := by
+  apply BitVec.eq_of_toNat_eq
+  rw [BitVec.toNat_ofNat, Nat.mod_eq_zero_of_dvd (Nat.pow_dvd_pow 2 h)]
+  change 0 = 0
+  rfl
+
+/-- Original `aligned_pow2` (`alignmentScript.sml:337`): `n2w (2 ^ k)` is
+    aligned at `k`. -/
+@[hol "HOL/src/n-bit/alignmentScript.sml" "aligned_pow2" 337
+  (words_as_type_indexed_bitvec)]
+theorem holAligned_pow2 {width : Nat} [NeZero width] (k : Nat) :
+    holAligned k (BitVec.ofNat width (2 ^ k) : BitVec width) = true := by
+  rw [holAligned_iff, BitVec.toNat_ofNat]
+  by_cases hk : k < width
+  · rw [Nat.mod_eq_of_lt (Nat.pow_lt_pow_right (by decide) hk), Nat.mod_self]
+  · have hle : width ≤ k := Nat.le_of_not_gt hk
+    rw [Nat.mod_eq_zero_of_dvd (Nat.pow_dvd_pow 2 hle), Nat.zero_mod]
+
 /-- HOL `aligned_align` (`alignmentScript.sml:47-51`), at every alignment `p`:
     aligning produces an aligned word, including for the unconstrained `LOG2 0`
     value at widths below 8.  `holAlign_eq_div` writes `align p w` as the low `p`

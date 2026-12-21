@@ -36,3 +36,6 @@ val _ = show_thm "aligned_add_sub_cor_typed=" alignmentTheory.aligned_add_sub_co
 val _ = show_thm "aligned_imp_typed=" alignmentTheory.aligned_imp;
 val _ = show_thm "MOD_0_aligned_typed=" alignmentTheory.MOD_0_aligned;
 val _ = show_thm "aligned_ge_dim_typed=" alignmentTheory.aligned_ge_dim;
+val _ = show_thm "lt_align_eq_0_typed=" alignmentTheory.lt_align_eq_0;
+val _ = show_thm "pow2_eq_0_typed=" alignmentTheory.pow2_eq_0;
+val _ = show_thm "aligned_pow2_typed=" alignmentTheory.aligned_pow2;

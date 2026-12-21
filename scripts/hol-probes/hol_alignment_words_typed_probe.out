@@ -26,3 +26,6 @@ aligned_add_sub_cor_typed=∀(p :num) (a :α word) (b :α word). aligned p a ∧
 aligned_imp_typed=∀(p :num) (q :num) (w :α word). p < q ∧ aligned q w ⇒ aligned p w
 MOD_0_aligned_typed=∀(n :num) (p :num). n MOD (2 :num) ** p = (0 :num) ⇒ aligned p (n2w n :α word)
 aligned_ge_dim_typed=∀(p :num) (w :α word). dimindex (:α) ≤ p ⇒ (aligned p w ⇔ w = (0w :α word))
+lt_align_eq_0_typed=w2n (a :α word) < (2 :num) ** (p :num) ⇒ align p a = (0w :α word)
+pow2_eq_0_typed=dimindex (:α) ≤ (k :num) ⇒ (n2w ((2 :num) ** k) :α word) = (0w :α word)
+aligned_pow2_typed=aligned (k :num) (n2w ((2 :num) ** k) :α word)

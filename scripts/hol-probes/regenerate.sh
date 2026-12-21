@@ -5326,7 +5326,8 @@ run_probe hol_alignment_words_typed_probeScript.sml hol_alignment_words_typed_pr
   byte_align_aligned_typed byte_aligned_add_typed \
   align_bitwise_and_typed aligned_bitwise_and_typed aligned_0_typed \
   aligned_add_sub_cor_typed aligned_imp_typed MOD_0_aligned_typed \
-  aligned_ge_dim_typed \
+  aligned_ge_dim_typed lt_align_eq_0_typed pow2_eq_0_typed \
+  aligned_pow2_typed \
   "$repo_dir/HOL/src/n-bit/alignmentScript.sml" "$cake_dir/pancake"
 
 run_probe hol_byte_typed_probeScript.sml hol_byte_typed_probe.out \
