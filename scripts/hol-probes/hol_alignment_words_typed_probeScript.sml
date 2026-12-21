@@ -29,3 +29,7 @@ val _ = show_thm "align_align_typed=" alignmentTheory.align_align;
 val _ = show_thm "align_aligned_typed=" alignmentTheory.align_aligned;
 val _ = show_thm "byte_align_aligned_typed=" alignmentTheory.byte_align_aligned;
 val _ = show_thm "byte_aligned_add_typed=" alignmentTheory.byte_aligned_add;
+val _ = show_thm "align_bitwise_and_typed=" alignmentTheory.align_bitwise_and;
+val _ = show_thm "aligned_bitwise_and_typed=" alignmentTheory.aligned_bitwise_and;
+val _ = show_thm "aligned_0_typed=" alignmentTheory.aligned_0;
+val _ = show_thm "aligned_add_sub_cor_typed=" alignmentTheory.aligned_add_sub_cor;

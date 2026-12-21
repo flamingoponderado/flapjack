@@ -19,3 +19,7 @@ align_align_typed=∀(p :num) (w :α word). align p (align p w) = align p w
 align_aligned_typed=∀(p :num) (w :α word). aligned p w ⇒ align p w = w
 byte_align_aligned_typed=byte_aligned (x :α word) ⇔ byte_align x = x
 byte_aligned_add_typed=byte_aligned (x :α word) ∧ byte_aligned (y :α word) ⇒ byte_aligned (x + y)
+align_bitwise_and_typed=∀(p :num) (w :α word). align p w = w && (UINT_MAXw :α word) ≪ p
+aligned_bitwise_and_typed=∀(p :num) (w :α word). aligned p w ⇔ w && (n2w ((2 :num) ** p − (1 :num)) :α word) = (0w :α word)
+aligned_0_typed=(∀(p :num). aligned p (0w :α word)) ∧ ∀(w :β word). aligned (0 :num) w
+aligned_add_sub_cor_typed=∀(p :num) (a :α word) (b :α word). aligned p a ∧ aligned p b ⇒ aligned p (a + b) ∧ aligned p (a − b)

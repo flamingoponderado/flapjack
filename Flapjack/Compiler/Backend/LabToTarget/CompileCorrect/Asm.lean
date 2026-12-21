@@ -45,51 +45,17 @@ theorem compileCorrect_asmInst {width : Nat} [NeZero width] {S Q F : Type}
       (fun k => ⟨(hl k).1, (hl k).2.1⟩) (hl 0).2.2.2
       ⟨by simp [incPc, decClock, hcl], hffi, hio, hiofp, hcc, hccfp⟩ hrel' hev hres (ih hf)
 
-/-- Aligned words sum to an aligned word; Flapjack infrastructure for HOL's
+/-- Aligned words sum to an aligned word, derived from the tagged HOL
 `aligned_add_sub_cor`. -/
 theorem holAligned_add {width : Nat} [NeZero width] (a : Nat) (x y : BitVec width)
-    (hx : holAligned a x = true) (hy : holAligned a y = true) : holAligned a (x + y) = true := by
-  rw [holAligned_iff] at hx hy ⊢
-  rw [BitVec.toNat_add]
-  rcases Nat.le_total a width with h | h
-  · rw [Nat.mod_mod_of_dvd _ (Nat.pow_dvd_pow 2 h), Nat.add_mod, hx, hy]; simp
-  · have hx0 : x.toNat = 0 := by
-      have := x.isLt
-      have : x.toNat < 2 ^ a := lt_of_lt_of_le this (Nat.pow_le_pow_right (by decide) h)
-      rw [Nat.mod_eq_of_lt this] at hx; exact hx
-    have hy0 : y.toNat = 0 := by
-      have := y.isLt
-      have : y.toNat < 2 ^ a := lt_of_lt_of_le this (Nat.pow_le_pow_right (by decide) h)
-      rw [Nat.mod_eq_of_lt this] at hy; exact hy
-    simp [hx0, hy0]
+    (hx : holAligned a x = true) (hy : holAligned a y = true) : holAligned a (x + y) = true :=
+  (holAligned_add_sub_cor a x y ⟨hx, hy⟩).1
 
-/-- The `state_rel` mask form of code-base alignment; Flapjack infrastructure
-for HOL's `aligned_bitwise_and`. -/
+/-- The `state_rel` mask form of code-base alignment, derived from the tagged
+HOL `aligned_bitwise_and`. -/
 theorem holAligned_of_and_mask {width : Nat} [NeZero width] (a : Nat) (p : BitVec width)
-    (h : (p &&& BitVec.ofNat width (2 ^ a - 1)) = 0) : holAligned a p = true := by
-  rw [holAligned_iff]
-  have h' := congrArg BitVec.toNat h
-  rw [BitVec.toNat_and, BitVec.toNat_ofNat] at h'
-  have h0 : (0 : BitVec width).toNat = 0 := by simp
-  rw [h0] at h'
-  rcases Nat.le_total a width with ha | ha
-  · rw [Nat.mod_eq_of_lt (lt_of_lt_of_le (Nat.sub_lt (Nat.two_pow_pos a) (by decide))
-      (Nat.pow_le_pow_right (by decide) ha)), Nat.and_two_pow_sub_one_eq_mod] at h'
-    exact h'
-  · have hm : (2 ^ a - 1) % 2 ^ width = 2 ^ width - 1 := by
-      obtain ⟨c, hc⟩ : 2 ^ width ∣ 2 ^ a := Nat.pow_dvd_pow 2 ha
-      have hpos : 0 < c := by
-        rcases Nat.eq_zero_or_pos c with h0 | h0
-        · rw [h0, Nat.mul_zero] at hc; exact absurd hc (Nat.two_pow_pos a).ne'
-        · exact h0
-      rw [hc]
-      have hw := Nat.two_pow_pos width
-      rw [show 2 ^ width * c - 1 = 2 ^ width * (c - 1) + (2 ^ width - 1) by
-        have hle := Nat.le_mul_of_pos_right (2 ^ width) hpos
-        rw [Nat.mul_sub_one]; omega]
-      rw [Nat.mul_add_mod]; exact Nat.mod_eq_of_lt (by omega)
-    rw [hm, Nat.and_two_pow_sub_one_eq_mod, Nat.mod_eq_of_lt p.isLt] at h'
-    simp [h']
+    (h : (p &&& BitVec.ofNat width (2 ^ a - 1)) = 0) : holAligned a p = true :=
+  (holAligned_and a p).mpr h
 
 /-- Every code position relative to the code base is an aligned jump
 target; Flapjack infrastructure for the `JumpReg` alignment obligation. -/

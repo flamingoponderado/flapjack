@@ -171047,5 +171047,45 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with typed capture byte_aligned_add_typed (hol_alignment_words_typed_probe.out): HOL byte_aligned (x : α word) ∧ byte_aligned (y : α word) ⇒ byte_aligned (x + y). Lean holByteAligned_add keeps binder order x, y, keeps HOL's conjunction premise as the single hypothesis h : holByteAligned x = true ∧ holByteAligned y = true, and concludes holByteAligned (x + y) = true under [NeZero width]. The proof unfolds holByteAligned at hx, hy and the goal, then applies the tagged alignedAddSub at log2Zero = holLOG2 (width / 8); no 8 ≤ width premise is added and HOL's unconstrained LOG2 0 stays on both sides. No other difference."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holAlign_and",
+  "hol_path": "HOL/src/n-bit/alignmentScript.sml",
+  "hol_name": "align_bitwise_and",
+  "hol_line": 59,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture align_bitwise_and_typed (hol_alignment_words_typed_probe.out): HOL ∀(p :num) (w : α word). align p w = w && (UINT_MAXw : α word) ≪ p. Lean holAlign_and keeps binder order p, w, renders && as &&&, UINT_MAXw as BitVec.allOnes width, and HOL word shift ≪ as <<<, with [NeZero width] for the positive dimension. The proof rewrites by holAlign_eq_shift and closes with BitVec.shiftLeft_ushiftRight. No premise or other change."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holAligned_and",
+  "hol_path": "HOL/src/n-bit/alignmentScript.sml",
+  "hol_name": "aligned_bitwise_and",
+  "hol_line": 150,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture aligned_bitwise_and_typed (hol_alignment_words_typed_probe.out): HOL ∀(p :num) (w : α word). aligned p w ⇔ w && (n2w (2 ** p - 1) : α word) = 0w. Lean holAligned_and keeps binder order p, w, renders the Bool predicate as holAligned p w = true, && as &&&, n2w as BitVec.ofNat width, and 0w as 0, under [NeZero width]. The proof rewrites by holAligned_iff and splits on p ≤ width: the small-p branch reduces the mask to 2^p - 1 with Nat.mod_eq_of_lt and uses Nat.and_two_pow_sub_one_eq_mod; the width < p branch reduces the mask modulo 2^width to 2^width - 1 and uses Nat.and_two_pow_sub_one_of_lt_two_pow. No premise is added; HOL's LOG2 0 value is irrelevant because this is an exact bitmask identity for every p."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holAligned_zero",
+  "hol_path": "HOL/src/n-bit/alignmentScript.sml",
+  "hol_name": "aligned_0",
+  "hol_line": 132,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture aligned_0_typed (hol_alignment_words_typed_probe.out): HOL (∀(p :num). aligned p (0w : α word)) ∧ ∀(w : β word). aligned (0 :num) w. The capture has two independent word dimensions α and β, which Lean holAligned_zero keeps as independent {widthA : Nat} {widthB : Nat} binders with their own [NeZero] instances; HOL 0w maps to 0 : BitVec widthA and the second conjunct's w has type BitVec widthB. The proof unfolds holAligned_iff and simplifies the zero and 2^0 modulo goals. No premise or other change. The signature sweep's E flag is the expected artifact of the two HOL word type variables rendering as Nat width binders with [NeZero] rather than Type binders."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holAligned_add_sub_cor",
+  "hol_path": "HOL/src/n-bit/alignmentScript.sml",
+  "hol_name": "aligned_add_sub_cor",
+  "hol_line": 202,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture aligned_add_sub_cor_typed (hol_alignment_words_typed_probe.out): HOL ∀(p :num) (a : α word) (b : α word). aligned p a ∧ aligned p b ⇒ aligned p (a + b) ∧ aligned p (a − b). Lean holAligned_add_sub_cor keeps binder order p, a, b, keeps HOL's conjunction premise as the single hypothesis h : holAligned p a = true ∧ holAligned p b = true, and has the same conjunction conclusion under [NeZero width]. The proof destructures h and applies the tagged alignedAddSub at p, transitivity with the first alignment. No premise added or dropped."
 }
 ]

@@ -110,6 +110,90 @@ theorem holAligned_iff {width : Nat} [NeZero width] (p : Nat) (w : BitVec width)
     rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (Nat.lt_of_le_of_lt hle w.isLt)]
     exact Nat.div_mul_cancel (Nat.dvd_of_mod_eq_zero h)
 
+/-- Original `align_bitwise_and` (`alignmentScript.sml:59`):
+    `align p w = w && UINT_MAXw << p`. -/
+@[hol "HOL/src/n-bit/alignmentScript.sml" "align_bitwise_and" 59
+  (words_as_type_indexed_bitvec)]
+theorem holAlign_and {width : Nat} [NeZero width] (p : Nat) (w : BitVec width) :
+    holAlign p w = w &&& (BitVec.allOnes width <<< p) := by
+  rw [holAlign_eq_shift]
+  exact BitVec.shiftLeft_ushiftRight
+
+/-- Original `aligned_bitwise_and` (`alignmentScript.sml:150`):
+    `aligned p w ⇔ (w && n2w (2 ^ p - 1) = 0w)`. -/
+@[hol "HOL/src/n-bit/alignmentScript.sml" "aligned_bitwise_and" 150
+  (words_as_type_indexed_bitvec)]
+theorem holAligned_and {width : Nat} [NeZero width] (p : Nat) (w : BitVec width) :
+    holAligned p w = true ↔
+      w &&& BitVec.ofNat width (2 ^ p - 1) = 0 := by
+  rw [holAligned_iff]
+  have h0nat : (0 : BitVec width).toNat = 0 := rfl
+  by_cases hp : p ≤ width
+  · have hpow : 2 ^ p ≤ 2 ^ width := Nat.pow_le_pow_right (by decide) hp
+    have hsub : 2 ^ p - 1 < 2 ^ p := Nat.sub_lt (Nat.two_pow_pos p) (by decide)
+    have hlt : 2 ^ p - 1 < 2 ^ width := Nat.lt_of_lt_of_le hsub hpow
+    have hmask : (BitVec.ofNat width (2 ^ p - 1)).toNat = 2 ^ p - 1 := by
+      rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hlt]
+    constructor
+    · intro hmod
+      apply BitVec.eq_of_toNat_eq
+      rw [h0nat, BitVec.toNat_and, hmask, Nat.and_two_pow_sub_one_eq_mod]
+      exact hmod
+    · intro hand
+      have hzero := congrArg BitVec.toNat hand
+      rw [BitVec.toNat_and, h0nat, hmask,
+        Nat.and_two_pow_sub_one_eq_mod] at hzero
+      exact hzero
+  · have hle : width ≤ p := Nat.le_of_lt (Nat.lt_of_not_le hp)
+    have hpow : 2 ^ width ≤ 2 ^ p := Nat.pow_le_pow_right (by decide) hle
+    obtain ⟨c, hc⟩ := Nat.pow_dvd_pow 2 hle
+    have hpos : 0 < c := by
+      rcases Nat.eq_zero_or_pos c with h0 | h0
+      · rw [h0, Nat.mul_zero] at hc
+        exact absurd hc (Nat.pos_iff_ne_zero.mp (Nat.two_pow_pos p))
+      · exact h0
+    have hmaskmod : (2 ^ p - 1) % 2 ^ width = 2 ^ width - 1 := by
+      rw [hc]
+      have hw := Nat.two_pow_pos width
+      rw [show 2 ^ width * c - 1 = 2 ^ width * (c - 1) + (2 ^ width - 1) by
+        have hle' := Nat.le_mul_of_pos_right (2 ^ width) hpos
+        rw [Nat.mul_sub_one]
+        omega]
+      rw [Nat.mul_add_mod]
+      exact Nat.mod_eq_of_lt (by omega)
+    have hmask : (BitVec.ofNat width (2 ^ p - 1)).toNat = 2 ^ width - 1 := by
+      rw [BitVec.toNat_ofNat, hmaskmod]
+    have hmod : w.toNat % 2 ^ p = w.toNat := by
+      apply Nat.mod_eq_of_lt
+      exact Nat.lt_of_lt_of_le w.isLt hpow
+    rw [hmod]
+    constructor
+    · intro hzero
+      apply BitVec.eq_of_toNat_eq
+      rw [h0nat, BitVec.toNat_and, hmask,
+        Nat.and_two_pow_sub_one_of_lt_two_pow w.isLt, hzero]
+    · intro hand
+      have hzero := congrArg BitVec.toNat hand
+      rw [BitVec.toNat_and, h0nat, hmask,
+        Nat.and_two_pow_sub_one_of_lt_two_pow w.isLt] at hzero
+      exact hzero
+
+/-- Original `aligned_0` (`alignmentScript.sml:132`):
+    `(∀ p. aligned p 0w) ∧ (∀ w. aligned 0 w)`.  HOL's two word dimensions are
+    independent, so Lean binds two independent positive widths. -/
+@[hol "HOL/src/n-bit/alignmentScript.sml" "aligned_0" 132
+  (words_as_type_indexed_bitvec)]
+theorem holAligned_zero {widthA : Nat} {widthB : Nat} [NeZero widthA] [NeZero widthB] :
+    (∀ (p : Nat), holAligned p (0 : BitVec widthA) = true) ∧
+      ∀ (w : BitVec widthB), holAligned 0 w = true := by
+  constructor
+  · intro p
+    rw [holAligned_iff]
+    simp
+  · intro w
+    rw [holAligned_iff]
+    simp only [Nat.pow_zero, Nat.mod_one]
+
 /-- HOL `aligned_align` (`alignmentScript.sml:47-51`), at every alignment `p`:
     aligning produces an aligned word, including for the unconstrained `LOG2 0`
     value at widths below 8.  `holAlign_eq_div` writes `align p w` as the low `p`
@@ -308,6 +392,17 @@ theorem alignedAddSub {width : Nat} [NeZero width] :
     have hb0 : b = 0 := BitVec.eq_of_toNat_eq (by simpa using hbz)
     subst hb0
     simp
+
+/-- Original `aligned_add_sub_cor` (`alignmentScript.sml:202`): adding or
+    subtracting two aligned words keeps the result aligned. -/
+@[hol "HOL/src/n-bit/alignmentScript.sml" "aligned_add_sub_cor" 202
+  (words_as_type_indexed_bitvec)]
+theorem holAligned_add_sub_cor {width : Nat} [NeZero width] (p : Nat)
+    (a b : BitVec width) (h : holAligned p a = true ∧ holAligned p b = true) :
+    holAligned p (a + b) = true ∧ holAligned p (a - b) = true := by
+  obtain ⟨ha, hb⟩ := h
+  have hsub := alignedAddSub p a b hb
+  exact ⟨hsub.1.trans ha, hsub.2.trans ha⟩
 
 /-- Original `byte_aligned_add` (`alignmentScript.sml:469`): the sum of two
     byte-aligned words is byte-aligned. -/
