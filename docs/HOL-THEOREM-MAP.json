@@ -173416,5 +173416,25 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with typed capture n2w_dimword_typed (hol_alignment_words_typed_probe.out): HOL is (n2w (dimword (:α)) :α word) = (0w :α word). Lean holN2w_dimword renders n2w by BitVec.ofNat width, dimword by 2 ^ width and 0w by 0, and proves the equality by BitVec.eq_of_toNat_eq using BitVec.toNat_ofNat and simplification. The HOL source has a second local n2w_dimword at line 2937; the tag cites the exported declaration at line 1000. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWord_ne_allOnes_bit",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "NOT_UINTMAXw",
+  "hol_line": 2796,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture NOT_UINTMAXw_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word). w ≠ (UINT_MAXw :α word) ⇒ ∃(i :num). i < dimindex (:α) ∧ ¬w ' i. Lean holWord_ne_allOnes_bit keeps binder w and the single hypothesis hw : w ≠ BitVec.allOnes width, keeps the existential i with i < width and renders the bit negated proposition as ¬ (w.getLsbD i = true). The proof splits on the existential, and in the negative branch extends w to allOnes by getLsbD extensionality using holWordT_bits. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWord_ne_zero_bit",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "NOT_0w",
+  "hol_line": 2804,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture NOT_0w_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word). w ≠ (0w :α word) ⇒ ∃(i :num). i < dimindex (:α) ∧ w ' i. Lean holWord_ne_zero_bit keeps binder w and the single hypothesis hw : w ≠ 0, keeps the existential i with i < width and renders the positive bit proposition as w.getLsbD i = true. The proof splits on the existential, and in the negative branch derives w = 0 by the tagged holWord_eq_zero. No premise is added or dropped."
 }
 ]

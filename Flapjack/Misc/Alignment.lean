@@ -3985,4 +3985,40 @@ theorem holN2w_dimword {width : Nat} [NeZero width] :
   apply BitVec.eq_of_toNat_eq
   simp [BitVec.toNat_ofNat]
 
+/-- Original `NOT_UINTMAXw` (`wordsScript.sml:2796`):
+    `w ≠ word_T ⇒ ∃i < dimindex, ¬(w ' i)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "NOT_UINTMAXw" 2796
+  (words_as_type_indexed_bitvec)]
+theorem holWord_ne_allOnes_bit {width : Nat} [NeZero width] (w : BitVec width)
+    (hw : w ≠ (BitVec.allOnes width : BitVec width)) :
+    ∃ i, i < width ∧ ¬ (w.getLsbD i = true) := by
+  by_cases h : ∃ i, i < width ∧ ¬ (w.getLsbD i = true)
+  · exact h
+  · exfalso
+    apply hw
+    apply BitVec.eq_of_getLsbD_eq
+    intro i hi
+    have hbit : w.getLsbD i = true := by
+      by_cases hb : w.getLsbD i = true
+      · exact hb
+      · exact absurd ⟨i, hi, hb⟩ h
+    have halt := holWordT_bits i hi
+    rw [halt]
+    exact hbit
+
+/-- Original `NOT_0w` (`wordsScript.sml:2804`):
+    `w ≠ 0w ⇒ ∃i < dimindex, w ' i`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "NOT_0w" 2804
+  (words_as_type_indexed_bitvec)]
+theorem holWord_ne_zero_bit {width : Nat} [NeZero width] (w : BitVec width)
+    (hw : w ≠ (0 : BitVec width)) :
+    ∃ i, i < width ∧ w.getLsbD i = true := by
+  by_cases h : ∃ i, i < width ∧ w.getLsbD i = true
+  · exact h
+  · exfalso
+    apply hw
+    apply (holWord_eq_zero w).mpr
+    intro i hi hbit
+    exact h ⟨i, hi, hbit⟩
+
 end Flapjack
