@@ -265,3 +265,22 @@ WORD_SUB_typed=∀(v :α word) (w :α word). -w + v = v − w
 word_nand_def_typed=∀(v :α word) (w :α word). v ~&& w = (FCP(i :num). ¬(v ' i ∧ w ' i))
 word_nor_def_typed=∀(v :α word) (w :α word). v ~|| w = (FCP(i :num). ¬(v ' i ∨ w ' i))
 word_xnor_def_typed=∀(v :α word) (w :α word). v ~?? w = (FCP(i :num). v ' i ⇔ w ' i)
+ROL_ADD_typed=∀(w :α word) (m :num) (n :num). w ⇆ m ⇆ n = w ⇆ (m + n)
+ROR_BITWISE_typed=(∀(n :num) (v :α word) (w :α word). w ⇄ n && v ⇄ n = (w && v) ⇄ n) ∧ (∀(n :num) (v :α word) (w :α word). w ⇄ n ‖ v ⇄ n = (w ‖ v) ⇄ n) ∧ ∀(n :num) (v :α word) (w :α word). w ⇄ n ⊕ v ⇄ n = (w ⊕ v) ⇄ n
+ROL_BITWISE_typed=(∀(n :num) (v :α word) (w :α word). w ⇆ n && v ⇆ n = (w && v) ⇆ n) ∧ (∀(n :num) (v :β word) (w :β word). w ⇆ n ‖ v ⇆ n = (w ‖ v) ⇆ n) ∧ ∀(n :num) (v :γ word) (w :γ word). w ⇆ n ⊕ v ⇆ n = (w ⊕ v) ⇆ n
+WORD_LOWER_TRANS_typed=∀(a :α word) (b :α word) (c :α word). a <₊ b ∧ b <₊ c ⇒ a <₊ c
+WORD_LOWER_EQ_LOWER_TRANS_typed=∀(a :α word) (b :α word) (c :α word). a ≤₊ b ∧ b <₊ c ⇒ a <₊ c
+WORD_LOWER_LOWER_EQ_TRANS_typed=∀(a :α word) (b :α word) (c :α word). a <₊ b ∧ b ≤₊ c ⇒ a <₊ c
+WORD_LOWER_EQ_CASES_typed=∀(a :α word) (b :α word). a ≤₊ b ∨ b ≤₊ a
+WORD_LOWER_CASES_typed=∀(a :α word) (b :α word). a <₊ b ∨ b ≤₊ a
+WORD_LOWER_CASES_IMP_typed=∀(a :α word) (b :α word). ¬(a <₊ b) ∧ a ≠ b ⇒ b <₊ a
+WORD_LOWER_ANTISYM_typed=∀(a :α word) (b :α word). ¬(a <₊ b ∧ b <₊ a)
+WORD_LOWER_EQ_ANTISYM_typed=∀(a :α word) (b :α word). ¬(a <₊ b ∧ b ≤₊ a)
+WORD_LOWER_EQ_REFL_typed=∀(a :α word). a ≤₊ a
+WORD_LOWER_EQUAL_ANTISYM_typed=∀(a :α word) (b :α word). a ≤₊ b ∧ b ≤₊ a ⇒ a = b
+WORD_LOWER_IMP_LOWER_OR_EQ_typed=∀(a :α word) (b :α word). a <₊ b ⇒ a ≤₊ b
+WORD_LOWER_REFL_typed=∀(a :α word). ¬(a <₊ a)
+WORD_LOWER_LOWER_CASES_typed=∀(a :α word) (b :α word). a = b ∨ a <₊ b ∨ b <₊ a
+WORD_NOT_HIGHER_typed=∀(a :α word) (b :α word). ¬(a >₊ b) ⇔ a ≤₊ b
+WORD_LOWER_NOT_EQ_typed=∀(a :α word) (b :α word). a <₊ b ⇒ a ≠ b
+WORD_NOT_LOWER_EQ_typed=∀(a :α word) (b :α word). a = b ⇒ ¬(a <₊ b)

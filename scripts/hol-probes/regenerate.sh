@@ -5406,6 +5406,15 @@ run_probe hol_alignment_words_typed_probeScript.sml hol_alignment_words_typed_pr
   ranged_word_nchotomy_typed n2w_dimword_typed dimindex_1_cases_typed \
   word_2comp_dimindex_1_typed mod_dimindex_typed WORD_SUB_typed \
   word_nand_def_typed word_nor_def_typed word_xnor_def_typed \
+  ROL_ADD_typed ROR_BITWISE_typed ROL_BITWISE_typed \
+  WORD_LOWER_TRANS_typed \
+  WORD_LOWER_EQ_LOWER_TRANS_typed WORD_LOWER_LOWER_EQ_TRANS_typed \
+  WORD_LOWER_EQ_CASES_typed WORD_LOWER_CASES_typed \
+  WORD_LOWER_CASES_IMP_typed WORD_LOWER_ANTISYM_typed \
+  WORD_LOWER_EQ_ANTISYM_typed WORD_LOWER_EQ_REFL_typed \
+  WORD_LOWER_EQUAL_ANTISYM_typed WORD_LOWER_IMP_LOWER_OR_EQ_typed \
+  WORD_LOWER_REFL_typed WORD_LOWER_LOWER_CASES_typed \
+  WORD_NOT_HIGHER_typed WORD_LOWER_NOT_EQ_typed WORD_NOT_LOWER_EQ_typed \
   "$repo_dir/HOL/src/n-bit/alignmentScript.sml" "$cake_dir/pancake"
 
 run_probe hol_byte_typed_probeScript.sml hol_byte_typed_probe.out \
