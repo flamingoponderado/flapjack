@@ -171586,5 +171586,35 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with typed capture word_slice_alt_shift_typed (hol_byte_typed_probe.out): HOL (h :num) ≤ dimindex (:α) ⇒ word_slice_alt h (l :num) (w : α word) = w >>> l << l << (dimindex (:α) - h) >>> (dimindex (:α) - h). Lean wordSliceAlt_shift keeps binder order h, l, w, keeps the single hypothesis hh : h ≤ width, and renders the same left-associated shift chain with logical right shift >>> and left shift <<< under [NeZero width]. The proof cases on h: h = 0 uses the tagged wordSliceAlt_empty and width-shift zero simplification, and SUC m uses the tagged wordSliceAlt_wordSlice and wordSliceShift. No premise added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordBits_over_bitwise",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_BITS_OVER_BITWISE",
+  "hol_line": 2263,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_BITS_OVER_BITWISE_typed (hol_alignment_words_typed_probe.out): HOL is a three-conjunct conjunction over ∀h l (v : α word) (w : α word), stating that (h -- l) distributes over word bitwise and, or and xor. Lean holWordBits_over_bitwise keeps the same six binder orders h, l, v, w in all three conjuncts, renders (h -- l) as the tagged holWordBits, && as &&&, ‖ as ||| and ⊕ as ^^^ under [NeZero width]. The proof compares getLsbD bits with getLsbD_holFcpWord and BitVec.getLsbD_and/or/xor, closing the Boolean distribution with Bool.and_or_distrib_left and Bool.and_xor_distrib_left. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holSetWidth_over_bitwise",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_w2w_OVER_BITWISE",
+  "hol_line": 2276,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_w2w_OVER_BITWISE_typed (hol_alignment_words_typed_probe.out): HOL is a three-conjunct conjunction over ∀v w with input α word and output β word, stating that w2w distributes over bitwise and, or and xor. Lean holSetWidth_over_bitwise keeps the three conjuncts with binder order v, w, renders the independent input and output word dimensions as {inWidth : Nat} {outWidth : Nat} with separate [NeZero] instances, w2w as BitVec.setWidth outWidth, and the operators as &&&, ||| and ^^^. The proof compares getLsbD bits after simplifying by the output-width bound. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordExtract_over_bitwise",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_EXTRACT_OVER_BITWISE",
+  "hol_line": 2286,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_EXTRACT_OVER_BITWISE_typed (hol_alignment_words_typed_probe.out): HOL is a three-conjunct conjunction over ∀h l (v : α word) (w : α word) with independent result word types β, γ and δ for the and, or and xor conjuncts, stating that (h >< l) distributes over those bitwise operations. Lean holWordExtract_over_bitwise keeps the same conjunct and binder orders h, l, v, w and the independent result widths as {inWidth}, {outWidthAnd}, {outWidthOr}, {outWidthXor} each with its own [NeZero] discharge. It renders word_extract by the tagged word_extract_def renderer holWordExtractWidth and the operators as &&&, ||| and ^^^. The proof unfolds holWordExtractWidth and rewrites the tagged holSetWidth_over_bitwise and holWordBits_over_bitwise conjuncts. No premise is added."
 }
 ]

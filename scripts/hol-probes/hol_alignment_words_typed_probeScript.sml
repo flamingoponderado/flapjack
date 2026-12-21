@@ -78,3 +78,6 @@ val _ = show_thm "bit_count_def_typed=" wordsTheory.bit_count_def;
 val _ = show_thm "bit_count_upto_0_typed=" wordsTheory.bit_count_upto_0;
 val _ = show_thm "bit_count_upto_SUC_typed=" wordsTheory.bit_count_upto_SUC;
 val _ = show_thm "bit_count_is_zero_typed=" wordsTheory.bit_count_is_zero;
+val _ = show_thm "WORD_BITS_OVER_BITWISE_typed=" wordsTheory.WORD_BITS_OVER_BITWISE;
+val _ = show_thm "WORD_w2w_OVER_BITWISE_typed=" wordsTheory.WORD_w2w_OVER_BITWISE;
+val _ = show_thm "WORD_EXTRACT_OVER_BITWISE_typed=" wordsTheory.WORD_EXTRACT_OVER_BITWISE;

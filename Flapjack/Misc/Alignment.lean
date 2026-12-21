@@ -947,6 +947,108 @@ theorem holBitCountUpto_succ {width : Nat} [NeZero width] (w : BitVec width)
   rw [holSum]
   rw [Nat.add_comm]
 
+/-- Original `WORD_BITS_OVER_BITWISE` (`wordsScript.sml:2263`):
+`(h -- l)` distributes over word bitwise and, or and xor. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_BITS_OVER_BITWISE" 2263
+  (words_as_type_indexed_bitvec)]
+theorem holWordBits_over_bitwise {width : Nat} [NeZero width] :
+    (∀ (h l : Nat) (v w : BitVec width),
+      holWordBits h l v &&& holWordBits h l w = holWordBits h l (v &&& w)) ∧
+    (∀ (h l : Nat) (v w : BitVec width),
+      holWordBits h l v ||| holWordBits h l w = holWordBits h l (v ||| w)) ∧
+    ∀ (h l : Nat) (v w : BitVec width),
+      holWordBits h l v ^^^ holWordBits h l w = holWordBits h l (v ^^^ w) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro h l v w
+    apply BitVec.eq_of_getLsbD_eq
+    intro i hi
+    simp only [holWordBits, getLsbD_holFcpWord, BitVec.getLsbD_and]
+    simp [hi, Bool.and_assoc, Bool.and_left_comm, Bool.and_comm]
+  · intro h l v w
+    apply BitVec.eq_of_getLsbD_eq
+    intro i hi
+    simp only [holWordBits, getLsbD_holFcpWord, BitVec.getLsbD_or]
+    simp [hi]
+    rw [Bool.and_or_distrib_left]
+  · intro h l v w
+    apply BitVec.eq_of_getLsbD_eq
+    intro i hi
+    simp only [holWordBits, getLsbD_holFcpWord, BitVec.getLsbD_xor]
+    simp [hi]
+    rw [Bool.and_xor_distrib_left]
+
+/-- Original `WORD_w2w_OVER_BITWISE` (`wordsScript.sml:2276`):
+`w2w` distributes over word bitwise and, or and xor. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_w2w_OVER_BITWISE" 2276
+  (words_as_type_indexed_bitvec)]
+theorem holSetWidth_over_bitwise {inWidth : Nat} {outWidth : Nat}
+    [NeZero inWidth] [NeZero outWidth] :
+    (∀ (v w : BitVec inWidth),
+      (v.setWidth outWidth : BitVec outWidth) &&&
+          (w.setWidth outWidth : BitVec outWidth) =
+        (v &&& w).setWidth outWidth) ∧
+    (∀ (v w : BitVec inWidth),
+      (v.setWidth outWidth : BitVec outWidth) |||
+          (w.setWidth outWidth : BitVec outWidth) =
+        (v ||| w).setWidth outWidth) ∧
+    ∀ (v w : BitVec inWidth),
+      (v.setWidth outWidth : BitVec outWidth) ^^^
+          (w.setWidth outWidth : BitVec outWidth) =
+        (v ^^^ w).setWidth outWidth := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro v w
+    apply BitVec.eq_of_getLsbD_eq
+    intro i hi
+    simp [hi]
+  · intro v w
+    apply BitVec.eq_of_getLsbD_eq
+    intro i hi
+    simp [hi]
+  · intro v w
+    apply BitVec.eq_of_getLsbD_eq
+    intro i hi
+    simp [hi]
+
+/-- Original `WORD_EXTRACT_OVER_BITWISE` (`wordsScript.sml:2286`):
+`(h >< l)` distributes over word bitwise and, or and xor. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_EXTRACT_OVER_BITWISE" 2286
+  (words_as_type_indexed_bitvec)]
+theorem holWordExtract_over_bitwise {inWidth : Nat} [NeZero inWidth]
+    {outWidthAnd : Nat} [NeZero outWidthAnd]
+    {outWidthOr : Nat} [NeZero outWidthOr]
+    {outWidthXor : Nat} [NeZero outWidthXor] :
+    (∀ (h l : Nat) (v w : BitVec inWidth),
+      (holWordExtractWidth (inWidth := inWidth) (outWidth := outWidthAnd)
+          h l v) &&&
+        (holWordExtractWidth (inWidth := inWidth) (outWidth := outWidthAnd)
+          h l w) =
+        holWordExtractWidth (inWidth := inWidth) (outWidth := outWidthAnd)
+          h l (v &&& w)) ∧
+    (∀ (h l : Nat) (v w : BitVec inWidth),
+      (holWordExtractWidth (inWidth := inWidth) (outWidth := outWidthOr)
+          h l v) |||
+        (holWordExtractWidth (inWidth := inWidth) (outWidth := outWidthOr)
+          h l w) =
+        holWordExtractWidth (inWidth := inWidth) (outWidth := outWidthOr)
+          h l (v ||| w)) ∧
+    ∀ (h l : Nat) (v w : BitVec inWidth),
+      (holWordExtractWidth (inWidth := inWidth) (outWidth := outWidthXor)
+          h l v) ^^^
+        (holWordExtractWidth (inWidth := inWidth) (outWidth := outWidthXor)
+          h l w) =
+        holWordExtractWidth (inWidth := inWidth) (outWidth := outWidthXor)
+          h l (v ^^^ w) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro h l v w
+    unfold holWordExtractWidth
+    rw [holSetWidth_over_bitwise.1, holWordBits_over_bitwise.1]
+  · intro h l v w
+    unfold holWordExtractWidth
+    rw [holSetWidth_over_bitwise.2.1, holWordBits_over_bitwise.2.1]
+  · intro h l v w
+    unfold holWordExtractWidth
+    rw [holSetWidth_over_bitwise.2.2, holWordBits_over_bitwise.2.2]
+
 private theorem holAligned_neg {width : Nat} [NeZero width] (p : Nat)
     (w : BitVec width) (h : holAligned p w = true) :
     holAligned p (-w) = true := by

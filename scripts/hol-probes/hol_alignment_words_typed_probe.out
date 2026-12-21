@@ -67,3 +67,6 @@ bit_count_def_typed=∀(w :α word). bit_count w = bit_count_upto (dimindex (:α
 bit_count_upto_0_typed=∀(w :α word). bit_count_upto (0 :num) w = (0 :num)
 bit_count_upto_SUC_typed=∀(w :α word) (n :num). bit_count_upto (SUC n) w = (if w ' n then (1 :num) else (0 :num)) + bit_count_upto n w
 bit_count_is_zero_typed=∀(w :α word). bit_count w = (0 :num) ⇔ w = (0w :α word)
+WORD_BITS_OVER_BITWISE_typed=(∀(h :num) (l :num) (v :α word) (w :α word). (h -- l) v && (h -- l) w = (h -- l) (v && w)) ∧ (∀(h :num) (l :num) (v :α word) (w :α word). (h -- l) v ‖ (h -- l) w = (h -- l) (v ‖ w)) ∧ ∀(h :num) (l :num) (v :α word) (w :α word). (h -- l) v ⊕ (h -- l) w = (h -- l) (v ⊕ w)
+WORD_w2w_OVER_BITWISE_typed=(∀(v :α word) (w :α word). (w2w v :β word) && (w2w w :β word) = (w2w (v && w) :β word)) ∧ (∀(v :α word) (w :α word). (w2w v :β word) ‖ (w2w w :β word) = (w2w (v ‖ w) :β word)) ∧ ∀(v :α word) (w :α word). (w2w v :β word) ⊕ (w2w w :β word) = (w2w (v ⊕ w) :β word)
+WORD_EXTRACT_OVER_BITWISE_typed=(∀(h :num) (l :num) (v :α word) (w :α word). ((h >< l) v :β word) && ((h >< l) w :β word) = ((h >< l) (v && w) :β word)) ∧ (∀(h :num) (l :num) (v :α word) (w :α word). ((h >< l) v :γ word) ‖ ((h >< l) w :γ word) = ((h >< l) (v ‖ w) :γ word)) ∧ ∀(h :num) (l :num) (v :α word) (w :α word). ((h >< l) v :δ word) ⊕ ((h >< l) w :δ word) = ((h >< l) (v ⊕ w) :δ word)

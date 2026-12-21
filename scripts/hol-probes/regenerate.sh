@@ -5340,6 +5340,8 @@ run_probe hol_alignment_words_typed_probeScript.sml hol_alignment_words_typed_pr
   WORD_NEG_LMUL_typed word_1_lsl_typed WORD_EXTRACT_ID_typed \
   word_bit_def_typed word_lsb_typed word_msb_typed bit_count_def_typed \
   bit_count_upto_0_typed bit_count_upto_SUC_typed bit_count_is_zero_typed \
+  WORD_BITS_OVER_BITWISE_typed WORD_w2w_OVER_BITWISE_typed \
+  WORD_EXTRACT_OVER_BITWISE_typed \
   "$repo_dir/HOL/src/n-bit/alignmentScript.sml" "$cake_dir/pancake"
 
 run_probe hol_byte_typed_probeScript.sml hol_byte_typed_probe.out \
