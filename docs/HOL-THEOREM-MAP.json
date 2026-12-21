@@ -173756,5 +173756,175 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with typed capture WORD_NOT_LOWER_EQ_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word) (b :α word). a = b ⇒ ¬(a <₊ b). Lean holWordNotLowerEq keeps binder order a, b and the hypothesis h : a = b, renders HOL unsigned <+ by Lean BitVec < (the toNat order), rewrites a = b and closes with BitVec.lt_irrefl. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordHigher",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_HIGHER",
+  "hol_line": 4727,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_HIGHER_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word) (b :α word). a >₊ b ⇔ b <₊ a. Lean holWordHigher keeps binder order a, b, renders HOL unsigned >+ and <+ by Lean BitVec > and < (the toNat order), and proves the equivalence by Iff.rfl since > is notation for the reversed <. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordHigherEq",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_HIGHER_EQ",
+  "hol_line": 4731,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_HIGHER_EQ_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word) (b :α word). a ≥₊ b ⇔ b ≤₊ a. Lean holWordHigherEq keeps binder order a, b, renders HOL unsigned >=+ and <=+ by Lean BitVec ≥ and ≤ (the toNat order), and proves the equivalence by Iff.rfl since ≥ is notation for the reversed ≤. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordNotLower",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_NOT_LOWER",
+  "hol_line": 4735,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_NOT_LOWER_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word) (b :α word). ¬(a <₊ b) ⇔ b ≤₊ a. Lean holWordNotLower keeps binder order a, b, renders HOL unsigned <+ by Lean BitVec < and <=+ by Lean BitVec ≤ (the toNat order), and proves the equivalence by BitVec.not_lt. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordNotLowerEqual",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_NOT_LOWER_EQUAL",
+  "hol_line": 4739,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_NOT_LOWER_EQUAL_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word) (b :α word). ¬(a ≤₊ b) ⇔ b <₊ a. Lean holWordNotLowerEqual keeps binder order a, b, renders HOL unsigned <=+ by Lean BitVec ≤ and <+ by Lean BitVec < (the toNat order), and proves the equivalence by BitVec.not_le. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordLowerOrEq",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_LOWER_OR_EQ",
+  "hol_line": 4743,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_LOWER_OR_EQ_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word) (b :α word). a ≤₊ b ⇔ a <₊ b ∨ a = b. Lean holWordLowerOrEq keeps binder order a, b, renders HOL unsigned <=+ by Lean BitVec ≤ and <+ by Lean BitVec < (the toNat order), keeps the same disjunction order, and proves it directly from BitVec.le_def, BitVec.lt_def, BitVec.eq_of_toNat_eq and omega. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordHigherOrEq",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_HIGHER_OR_EQ",
+  "hol_line": 4747,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_HIGHER_OR_EQ_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word) (b :α word). a ≥₊ b ⇔ a >₊ b ∨ a = b. Lean holWordHigherOrEq keeps binder order a, b, renders HOL unsigned >=+ by Lean BitVec ≥ and >+ by Lean BitVec > (the toNat order), keeps the same disjunction order, and proves it directly from ge_iff_le, gt_iff_lt, BitVec.le_def, BitVec.lt_def, BitVec.eq_of_toNat_eq and omega. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordZero_le",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_0_LS",
+  "hol_line": 4921,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_0_LS_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word). (0w :α word) ≤₊ w. Lean holWordZero_le keeps binder w, renders 0w by 0 and HOL unsigned <=+ by Lean BitVec ≤ (the toNat order), and proves the goal from BitVec.le_def and Nat.zero_le. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordLe_allOnes",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_LS_T",
+  "hol_line": 4926,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_LS_T_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word). w ≤₊ (UINT_MAXw :α word). Lean holWordLe_allOnes keeps binder w, renders UINT_MAXw by BitVec.allOnes width and HOL unsigned <=+ by Lean BitVec ≤ (the toNat order), and proves the goal from BitVec.le_def, BitVec.toNat_allOnes and the word bound w.isLt via omega. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordLe_zero_iff",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_LS_word_0",
+  "hol_line": 5042,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_LS_word_0_typed (hol_alignment_words_typed_probe.out): HOL is ∀(n :α word). n ≤₊ (0w :α word) ⇔ n = (0w :α word). Lean holWordLe_zero_iff keeps binder n, renders 0w by 0 and HOL unsigned <=+ by Lean BitVec ≤ (the toNat order), and proves the equivalence via BitVec.le_def, BitVec.eq_of_toNat_eq, Nat.le_zero and BitVec.le_refl. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordLt_zero_iff",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_LO_word_0",
+  "hol_line": 5046,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_LO_word_0_typed (hol_alignment_words_typed_probe.out): HOL is (∀(n :α word). (0w :α word) <₊ n ⇔ n ≠ (0w :α word)) ∧ ∀(n :β word). ¬(n <₊ (0w :β word)). Lean holWordLt_zero_iff keeps the two conjuncts in order and keeps the independent word dimensions as widthA and widthB each with its own [NeZero] instance, renders 0w by 0 and HOL unsigned <+ by Lean BitVec < (the toNat order), and proves the two conjuncts via BitVec.lt_def, BitVec.eq_of_toNat_eq and omega. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordLe_negOne_iff",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_LS_word_T",
+  "hol_line": 5620,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_LS_word_T_typed (hol_alignment_words_typed_probe.out): HOL is (∀(n :α word). -(1w :α word) ≤₊ n ⇔ n = -(1w :α word)) ∧ ∀(n :β word). n ≤₊ -(1w :β word). Lean holWordLe_negOne_iff keeps the two conjuncts in order and the independent word dimensions as widthA and widthB each with its own [NeZero] instance, renders -1w as -(1 : BitVec width), rewrites it by the tagged holWordNeg_one to BitVec.allOnes, renders HOL unsigned <=+ by Lean BitVec ≤ (the toNat order), and proves the conjuncts with holWordLe_allOnes and BitVec.le_antisymm. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordLt_negOne_iff",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_LO_word_T",
+  "hol_line": 5629,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_LO_word_T_typed (hol_alignment_words_typed_probe.out): HOL is (∀(n :α word). ¬(-(1w :α word) <₊ n)) ∧ (∀(n :β word). n <₊ -(1w :β word) ⇔ n ≠ -(1w :β word)). Lean holWordLt_negOne_iff keeps the two conjuncts in order and the independent word dimensions as widthA and widthB each with its own [NeZero] instance, renders -1w as -(1 : BitVec width), rewrites it by the tagged holWordNeg_one to BitVec.allOnes, renders HOL unsigned <+ by Lean BitVec < (the toNat order), and proves the conjuncts via BitVec.not_lt, BitVec.lt_def, BitVec.toNat_allOnes and omega. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordLe_n2w",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_ls_n2w",
+  "hol_line": 5238,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_ls_n2w_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :num) (b :num). (n2w a :α word) ≤₊ (n2w b :α word) ⇔ a MOD dimword (:α) ≤ b MOD dimword (:α). Lean holWordLe_n2w keeps binder order a, b, renders n2w by BitVec.ofNat width, dimword by 2 ^ width, MOD by %, and HOL unsigned <=+ by Lean BitVec ≤ (the toNat order), and closes by BitVec.le_def and BitVec.toNat_ofNat. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordHi_n2w",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_hi_n2w",
+  "hol_line": 5243,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_hi_n2w_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :num) (b :num). (n2w a :α word) >₊ (n2w b :α word) ⇔ a MOD dimword (:α) > b MOD dimword (:α). Lean holWordHi_n2w keeps binder order a, b, renders n2w by BitVec.ofNat width, dimword by 2 ^ width, MOD by %, and HOL unsigned >+ by Lean BitVec > (the toNat order), and closes by gt_iff_lt, BitVec.lt_def and BitVec.toNat_ofNat. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordLo_n2w",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_lo_n2w",
+  "hol_line": 5248,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_lo_n2w_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :num) (b :num). (n2w a :α word) <₊ (n2w b :α word) ⇔ a MOD dimword (:α) < b MOD dimword (:α). Lean holWordLo_n2w keeps binder order a, b, renders n2w by BitVec.ofNat width, dimword by 2 ^ width, MOD by %, and HOL unsigned <+ by Lean BitVec < (the toNat order), and closes by BitVec.lt_def and BitVec.toNat_ofNat. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordHs_n2w",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_hs_n2w",
+  "hol_line": 5253,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_hs_n2w_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :num) (b :num). (n2w a :α word) ≥₊ (n2w b :α word) ⇔ a MOD dimword (:α) ≥ b MOD dimword (:α). Lean holWordHs_n2w keeps binder order a, b, renders n2w by BitVec.ofNat width, dimword by 2 ^ width, MOD by %, and HOL unsigned >=+ by Lean BitVec ≥ (the toNat order), and closes by ge_iff_le, BitVec.le_def and BitVec.toNat_ofNat. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordSub_w2n",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_sub_w2n",
+  "hol_line": 5832,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_sub_w2n_typed (hol_alignment_words_typed_probe.out): HOL is ∀(x :α word) (y :α word). y ≤₊ x ⇒ w2n (x − y) = w2n x − w2n y. Lean holWordSub_w2n keeps binder order x, y and the hypothesis h : y ≤ x, renders w2n by BitVec.toNat, HOL unsigned <=+ by Lean BitVec ≤ (the toNat order), and subtraction literally, and closes directly by BitVec.toNat_sub_of_le. No premise is added or dropped."
 }
 ]

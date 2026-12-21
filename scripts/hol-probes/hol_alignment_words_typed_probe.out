@@ -284,3 +284,20 @@ WORD_LOWER_LOWER_CASES_typed=∀(a :α word) (b :α word). a = b ∨ a <₊ b �
 WORD_NOT_HIGHER_typed=∀(a :α word) (b :α word). ¬(a >₊ b) ⇔ a ≤₊ b
 WORD_LOWER_NOT_EQ_typed=∀(a :α word) (b :α word). a <₊ b ⇒ a ≠ b
 WORD_NOT_LOWER_EQ_typed=∀(a :α word) (b :α word). a = b ⇒ ¬(a <₊ b)
+WORD_HIGHER_typed=∀(a :α word) (b :α word). a >₊ b ⇔ b <₊ a
+WORD_HIGHER_EQ_typed=∀(a :α word) (b :α word). a ≥₊ b ⇔ b ≤₊ a
+WORD_NOT_LOWER_typed=∀(a :α word) (b :α word). ¬(a <₊ b) ⇔ b ≤₊ a
+WORD_NOT_LOWER_EQUAL_typed=∀(a :α word) (b :α word). ¬(a ≤₊ b) ⇔ b <₊ a
+WORD_LOWER_OR_EQ_typed=∀(a :α word) (b :α word). a ≤₊ b ⇔ a <₊ b ∨ a = b
+WORD_HIGHER_OR_EQ_typed=∀(a :α word) (b :α word). a ≥₊ b ⇔ a >₊ b ∨ a = b
+WORD_0_LS_typed=∀(w :α word). (0w :α word) ≤₊ w
+WORD_LS_T_typed=∀(w :α word). w ≤₊ (UINT_MAXw :α word)
+WORD_LS_word_0_typed=∀(n :α word). n ≤₊ (0w :α word) ⇔ n = (0w :α word)
+WORD_LO_word_0_typed=(∀(n :α word). (0w :α word) <₊ n ⇔ n ≠ (0w :α word)) ∧ ∀(n :β word). ¬(n <₊ (0w :β word))
+WORD_LS_word_T_typed=(∀(n :α word). -(1w :α word) ≤₊ n ⇔ n = -(1w :α word)) ∧ ∀(n :β word). n ≤₊ -(1w :β word)
+WORD_LO_word_T_typed=(∀(n :α word). ¬(-(1w :α word) <₊ n)) ∧ ∀(n :β word). n <₊ -(1w :β word) ⇔ n ≠ -(1w :β word)
+word_ls_n2w_typed=∀(a :num) (b :num). (n2w a :α word) ≤₊ (n2w b :α word) ⇔ a MOD dimword (:α) ≤ b MOD dimword (:α)
+word_hi_n2w_typed=∀(a :num) (b :num). (n2w a :α word) >₊ (n2w b :α word) ⇔ a MOD dimword (:α) > b MOD dimword (:α)
+word_lo_n2w_typed=∀(a :num) (b :num). (n2w a :α word) <₊ (n2w b :α word) ⇔ a MOD dimword (:α) < b MOD dimword (:α)
+word_hs_n2w_typed=∀(a :num) (b :num). (n2w a :α word) ≥₊ (n2w b :α word) ⇔ a MOD dimword (:α) ≥ b MOD dimword (:α)
+word_sub_w2n_typed=∀(x :α word) (y :α word). y ≤₊ x ⇒ w2n (x − y) = w2n x − w2n y
