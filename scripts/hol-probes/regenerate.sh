@@ -5376,7 +5376,19 @@ run_probe hol_alignment_words_typed_probeScript.sml hol_alignment_words_typed_pr
   WORD_RIGHT_SUB_DISTRIB_typed WORD_LITERAL_MULT_typed \
   WORD_LITERAL_ADD_typed WORD_SUB_INTRO_typed n2w_SUC_typed \
   n2w_sub_typed n2w_sub_eq_0_typed word_bit_0_typed word_bit_thm_typed \
-  word_bit_and_typed word_bit_or_typed \
+  word_bit_and_typed word_bit_or_typed WORD_NOT_NOT_typed \
+  WORD_DE_MORGAN_THM_typed WORD_NOT_XOR_typed WORD_AND_CLAUSES_typed \
+  WORD_OR_CLAUSES_typed WORD_XOR_CLAUSES_typed WORD_AND_ASSOC_typed \
+  WORD_OR_ASSOC_typed WORD_XOR_ASSOC_typed WORD_AND_COMM_typed \
+  WORD_OR_COMM_typed WORD_XOR_COMM_typed WORD_AND_IDEM_typed \
+  WORD_OR_IDEM_typed WORD_AND_ABSORD_typed WORD_OR_ABSORB_typed \
+  WORD_AND_COMP_typed WORD_OR_COMP_typed WORD_XOR_COMP_typed \
+  WORD_RIGHT_AND_OVER_OR_typed WORD_RIGHT_OR_OVER_AND_typed \
+  WORD_RIGHT_AND_OVER_XOR_typed WORD_LEFT_AND_OVER_OR_typed \
+  WORD_LEFT_OR_OVER_AND_typed WORD_LEFT_AND_OVER_XOR_typed WORD_XOR_typed \
+  word_T_typed WORD_NEG_1_typed word_bit_0_word_T_typed \
+  word_lsb_word_T_typed word_msb_word_T_typed word_T_not_zero_typed \
+  word_bit_lsl_typed word_bit_test_typed \
   "$repo_dir/HOL/src/n-bit/alignmentScript.sml" "$cake_dir/pancake"
 
 run_probe hol_byte_typed_probeScript.sml hol_byte_typed_probe.out \

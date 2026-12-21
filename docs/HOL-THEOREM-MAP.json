@@ -172636,5 +172636,265 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with typed capture word_bit_or_typed (hol_alignment_words_typed_probe.out): HOL has free n, w1, w2 in word_bit n (w1 || w2) ⇔ word_bit n w1 ∨ word_bit n w2. Lean holWordBit_or binds those free variables in first-occurrence order n, w1, w2, renders word_bit by holWordBit, || by |||, and the Bool disjunction in the Bool equality as ||. The proof uses holWordBit, BitVec.getLsbD_or and Bool.and_or_distrib_left. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordNot_not",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_NOT_NOT",
+  "hol_line": 1340,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_NOT_NOT_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word). ¬¬a = a. Lean holWordNot_not keeps binder a, renders word complement ¬ by BitVec complement ~~~ on the positive-width BitVec carrier, and proves the double-complement equality by simp. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordDemorgan",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_DE_MORGAN_THM",
+  "hol_line": 1345,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_DE_MORGAN_THM_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a b :α word). ¬(a && b) = ¬a ‖ ¬b ∧ ¬(a ‖ b) = ¬a && ¬b. Lean holWordDemorgan keeps binder order a, b, renders ¬ by ~~~, && by &&& and ‖ by ||| with explicit conjunction grouping, and proves both equalities by simp using BitVec.not_and and BitVec.not_or. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordNot_xor",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_NOT_XOR",
+  "hol_line": 1350,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_NOT_XOR_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a b :α word). ¬a ⊕ ¬b = a ⊕ b ∧ a ⊕ ¬b = ¬(a ⊕ b) ∧ ¬a ⊕ b = ¬(a ⊕ b). Lean holWordNot_xor keeps binder order a, b and the three conjuncts, rendering ¬ by ~~~ and ⊕ by ^^^. Each equality is proved by BitVec.eq_of_getLsbD_eq, rewriting getLsbD_xor/getLsbD_not and splitting the two Boolean bits. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordAnd_clauses",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_AND_CLAUSES",
+  "hol_line": 1356,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_AND_CLAUSES_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word). UINT_MAXw && a = a ∧ a && UINT_MAXw = a ∧ 0w && a = 0w ∧ a && 0w = 0w ∧ a && a = a. Lean holWordAnd_clauses keeps the five clauses and binder a, renders UINT_MAXw by BitVec.allOnes width, 0w by 0 and && by &&&, and proves all clauses by simp. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordOr_clauses",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_OR_CLAUSES",
+  "hol_line": 1364,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_OR_CLAUSES_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word). UINT_MAXw ‖ a = UINT_MAXw ∧ a ‖ UINT_MAXw = UINT_MAXw ∧ 0w ‖ a = a ∧ a ‖ 0w = a ∧ a ‖ a = a. Lean holWordOr_clauses keeps the five clauses and binder a, renders UINT_MAXw by BitVec.allOnes width, 0w by 0 and ‖ by |||, and proves all clauses by simp. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordXor_clauses",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_XOR_CLAUSES",
+  "hol_line": 1372,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_XOR_CLAUSES_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word). UINT_MAXw ⊕ a = ¬a ∧ a ⊕ UINT_MAXw = ¬a ∧ 0w ⊕ a = a ∧ a ⊕ 0w = a ∧ a ⊕ a = 0w. Lean holWordXor_clauses keeps the five clauses and binder a, renders UINT_MAXw by BitVec.allOnes width, 0w by 0, ⊕ by ^^^ and ¬ by ~~~, and proves all clauses by simp with BitVec.xor_allOnes and BitVec.xor_comm. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordAnd_assoc",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_AND_ASSOC",
+  "hol_line": 1380,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_AND_ASSOC_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a b c :α word). (a && b) && c = a && b && c, with HOL right-associated right side a && (b && c). Lean holWordAnd_assoc keeps binder order a, b, c and writes the right side as a &&& (b &&& c), rendering && by &&&, and closes by BitVec.and_assoc. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordOr_assoc",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_OR_ASSOC",
+  "hol_line": 1385,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_OR_ASSOC_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a b c :α word). (a ‖ b) ‖ c = a ‖ b ‖ c, with HOL right-associated right side a ‖ (b ‖ c). Lean holWordOr_assoc keeps binder order a, b, c and writes the right side as a ||| (b ||| c), rendering ‖ by |||, and closes by BitVec.or_assoc. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordXor_assoc",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_XOR_ASSOC",
+  "hol_line": 1390,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_XOR_ASSOC_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a b c :α word). (a ⊕ b) ⊕ c = a ⊕ b ⊕ c, with HOL right-associated right side a ⊕ (b ⊕ c). Lean holWordXor_assoc keeps binder order a, b, c and writes the right side as a ^^^ (b ^^^ c), rendering ⊕ by ^^^, and closes by BitVec.xor_assoc. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordAnd_comm",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_AND_COMM",
+  "hol_line": 1395,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_AND_COMM_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a b :α word). a && b = b && a. Lean holWordAnd_comm keeps binder order a, b, renders && by &&&, and closes by BitVec.and_comm. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordOr_comm",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_OR_COMM",
+  "hol_line": 1400,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_OR_COMM_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a b :α word). a ‖ b = b ‖ a. Lean holWordOr_comm keeps binder order a, b, renders ‖ by |||, and closes by BitVec.or_comm. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordXor_comm",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_XOR_COMM",
+  "hol_line": 1405,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_XOR_COMM_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a b :α word). a ⊕ b = b ⊕ a. Lean holWordXor_comm keeps binder order a, b, renders ⊕ by ^^^, and closes by BitVec.xor_comm. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordAnd_idem",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_AND_IDEM",
+  "hol_line": 1410,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_AND_IDEM_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word). a && a = a. Lean holWordAnd_idem keeps binder a, renders && by &&&, and closes by simp. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordOr_idem",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_OR_IDEM",
+  "hol_line": 1415,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_OR_IDEM_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word). a ‖ a = a. Lean holWordOr_idem keeps binder a, renders ‖ by |||, and closes by simp. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordAnd_absord",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_AND_ABSORD",
+  "hol_line": 1420,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_AND_ABSORD_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a b :α word). a ‖ a && b = a, parsed as a ‖ (a && b) = a. Lean holWordAnd_absord keeps binder order a, b, renders ‖ by ||| and && by &&&, makes the grouping explicit, and proves equality by getLsbD extensionality and Boolean case analysis. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordOr_absorb",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_OR_ABSORB",
+  "hol_line": 1425,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_OR_ABSORB_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a b :α word). a && (a ‖ b) = a. Lean holWordOr_absorb keeps binder order a, b, renders && by &&& and ‖ by |||, and proves equality by getLsbD extensionality and Boolean case analysis. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordAnd_comp",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_AND_COMP",
+  "hol_line": 1430,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_AND_COMP_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word). a && ¬a = 0w. Lean holWordAnd_comp keeps binder a, renders && by &&&, ¬ by ~~~ and 0w by 0, and closes by BitVec.and_not_self. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordOr_comp",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_OR_COMP",
+  "hol_line": 1435,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_OR_COMP_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word). a ‖ ¬a = UINT_MAXw. Lean holWordOr_comp keeps binder a, renders ‖ by |||, ¬ by ~~~ and UINT_MAXw by BitVec.allOnes width, and closes by BitVec.or_not_self. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordXor_comp",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_XOR_COMP",
+  "hol_line": 1440,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_XOR_COMP_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word). a ⊕ ¬a = UINT_MAXw. Lean holWordXor_comp keeps binder a, renders ⊕ by ^^^, ¬ by ~~~ and UINT_MAXw by BitVec.allOnes width, and proves equality by getLsbD extensionality and a Boolean case split. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordRightAndOverOr",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_RIGHT_AND_OVER_OR",
+  "hol_line": 1445,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_RIGHT_AND_OVER_OR_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a b c :α word). (a ‖ b) && c = a && c ‖ b && c, parsed as (a ‖ b) && c = (a && c) ‖ (b && c). Lean holWordRightAndOverOr keeps binder order a, b, c, renders the operators by &&&, ||| with explicit grouping, and closes by BitVec.and_or_distrib_right. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordRightOrOverAnd",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_RIGHT_OR_OVER_AND",
+  "hol_line": 1450,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_RIGHT_OR_OVER_AND_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a b c :α word). a && b ‖ c = (a ‖ c) && (b ‖ c), parsed as (a && b) ‖ c = (a ‖ c) && (b ‖ c). Lean holWordRightOrOverAnd keeps binder order a, b, c and the given grouping, renders operators by &&& and |||, and proves equality by getLsbD extensionality and Boolean case analysis. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordRightAndOverXor",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_RIGHT_AND_OVER_XOR",
+  "hol_line": 1455,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_RIGHT_AND_OVER_XOR_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a b c :α word). (a ⊕ b) && c = a && c ⊕ b && c, parsed as (a ⊕ b) && c = (a && c) ⊕ (b && c). Lean holWordRightAndOverXor keeps binder order a, b, c and the grouping, renders operators by ^^^ and &&&, and proves equality by getLsbD extensionality and Boolean case analysis. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordLeftAndOverOr",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_LEFT_AND_OVER_OR",
+  "hol_line": 1460,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_LEFT_AND_OVER_OR_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a b c :α word). a && (b ‖ c) = a && b ‖ a && c, parsed as a && (b ‖ c) = (a && b) ‖ (a && c). Lean holWordLeftAndOverOr keeps binder order a, b, c and the grouping, renders operators by &&& and |||, and closes by BitVec.and_or_distrib_left. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordLeftOrOverAnd",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_LEFT_OR_OVER_AND",
+  "hol_line": 1465,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_LEFT_OR_OVER_AND_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a b c :α word). a ‖ b && c = (a ‖ b) && (a ‖ c), parsed as a ‖ (b && c) = (a ‖ b) && (a ‖ c). Lean holWordLeftOrOverAnd keeps binder order a, b, c and the grouping, renders operators by &&& and |||, and proves equality by getLsbD extensionality and Boolean case analysis. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordLeftAndOverXor",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_LEFT_AND_OVER_XOR",
+  "hol_line": 1470,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_LEFT_AND_OVER_XOR_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a b c :α word). a && (b ⊕ c) = a && b ⊕ a && c, parsed as a && (b ⊕ c) = (a && b) ⊕ (a && c). Lean holWordLeftAndOverXor keeps binder order a, b, c and the grouping, renders operators by &&& and ^^^, and proves equality by getLsbD extensionality and Boolean case analysis. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordXor",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_XOR",
+  "hol_line": 1475,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_XOR_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a b :α word). a ⊕ b = a && ¬b ‖ b && ¬a, parsed as a ⊕ b = (a && ¬b) ‖ (b && ¬a). Lean holWordXor keeps binder order a, b, renders ⊕ by ^^^, && by &&&, ¬ by ~~~ and ‖ by ||| with explicit grouping, and proves equality by getLsbD extensionality and Boolean case analysis. No premise is added."
 }
 ]

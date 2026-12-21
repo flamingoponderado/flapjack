@@ -2965,4 +2965,279 @@ theorem holWordBit_or {width : Nat} [NeZero width] (n : Nat)
     holWordBit n (w1 ||| w2) = (holWordBit n w1 || holWordBit n w2) := by
   simp [holWordBit, BitVec.getLsbD_or, Bool.and_or_distrib_left]
 
+/-- Original `WORD_NOT_NOT` (`wordsScript.sml:1340`):
+    `~(~a) = a`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_NOT_NOT" 1340
+  (words_as_type_indexed_bitvec)]
+theorem holWordNot_not {width : Nat} [NeZero width] (a : BitVec width) :
+    ~~~(~~~a) = a := by
+  simp
+
+/-- Original `WORD_DE_MORGAN_THM` (`wordsScript.sml:1345`):
+    `~(a && b) = ~a || ~b ∧ ~(a || b) = ~a && ~b`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_DE_MORGAN_THM" 1345
+  (words_as_type_indexed_bitvec)]
+theorem holWordDemorgan {width : Nat} [NeZero width] (a b : BitVec width) :
+    (~~~(a &&& b) = ~~~a ||| ~~~b) ∧ (~~~(a ||| b) = ~~~a &&& ~~~b) := by
+  simp [BitVec.not_and, BitVec.not_or]
+
+/-- Original `WORD_NOT_XOR` (`wordsScript.sml:1350`): the three complement
+    laws for xor. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_NOT_XOR" 1350
+  (words_as_type_indexed_bitvec)]
+theorem holWordNot_xor {width : Nat} [NeZero width] (a b : BitVec width) :
+    (~~~a ^^^ ~~~b = a ^^^ b) ∧ (a ^^^ ~~~b = ~~~(a ^^^ b)) ∧
+      (~~~a ^^^ b = ~~~(a ^^^ b)) := by
+  constructor
+  · apply BitVec.eq_of_getLsbD_eq
+    intro i hi
+    simp only [BitVec.getLsbD_xor, BitVec.getLsbD_not, hi, decide_true,
+      Bool.true_and]
+    cases a.getLsbD i
+    all_goals cases b.getLsbD i
+    all_goals simp
+  constructor
+  · apply BitVec.eq_of_getLsbD_eq
+    intro i hi
+    simp only [BitVec.getLsbD_xor, BitVec.getLsbD_not, hi, decide_true,
+      Bool.true_and]
+    cases a.getLsbD i
+    all_goals cases b.getLsbD i
+    all_goals simp
+  · apply BitVec.eq_of_getLsbD_eq
+    intro i hi
+    simp only [BitVec.getLsbD_xor, BitVec.getLsbD_not, hi, decide_true,
+      Bool.true_and]
+    cases a.getLsbD i
+    all_goals cases b.getLsbD i
+    all_goals simp
+
+/-- Original `WORD_AND_CLAUSES` (`wordsScript.sml:1356`): the word all-ones,
+    zero and idempotence clauses for bitwise and. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_AND_CLAUSES" 1356
+  (words_as_type_indexed_bitvec)]
+theorem holWordAnd_clauses {width : Nat} [NeZero width] (a : BitVec width) :
+    (BitVec.allOnes width &&& a = a) ∧
+    (a &&& BitVec.allOnes width = a) ∧
+    ((0 : BitVec width) &&& a = 0) ∧
+    (a &&& 0 = 0) ∧
+    (a &&& a = a) := by
+  simp
+
+/-- Original `WORD_OR_CLAUSES` (`wordsScript.sml:1364`): the word all-ones,
+    zero and idempotence clauses for bitwise or. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_OR_CLAUSES" 1364
+  (words_as_type_indexed_bitvec)]
+theorem holWordOr_clauses {width : Nat} [NeZero width] (a : BitVec width) :
+    (BitVec.allOnes width ||| a = BitVec.allOnes width) ∧
+    (a ||| BitVec.allOnes width = BitVec.allOnes width) ∧
+    ((0 : BitVec width) ||| a = a) ∧
+    (a ||| 0 = a) ∧
+    (a ||| a = a) := by
+  simp
+
+/-- Original `WORD_XOR_CLAUSES` (`wordsScript.sml:1372`): the word all-ones,
+    zero and idempotence clauses for xor. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_XOR_CLAUSES" 1372
+  (words_as_type_indexed_bitvec)]
+theorem holWordXor_clauses {width : Nat} [NeZero width] (a : BitVec width) :
+    (BitVec.allOnes width ^^^ a = ~~~a) ∧
+    (a ^^^ BitVec.allOnes width = ~~~a) ∧
+    ((0 : BitVec width) ^^^ a = a) ∧
+    (a ^^^ 0 = a) ∧
+    (a ^^^ a = 0) := by
+  simp [BitVec.xor_allOnes, BitVec.xor_comm]
+
+/-- Original `WORD_AND_ASSOC` (`wordsScript.sml:1380`): `(a && b) && c = a && b && c`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_AND_ASSOC" 1380
+  (words_as_type_indexed_bitvec)]
+theorem holWordAnd_assoc {width : Nat} [NeZero width] (a b c : BitVec width) :
+    (a &&& b) &&& c = a &&& (b &&& c) :=
+  BitVec.and_assoc a b c
+
+/-- Original `WORD_OR_ASSOC` (`wordsScript.sml:1385`): `(a || b) || c = a || b || c`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_OR_ASSOC" 1385
+  (words_as_type_indexed_bitvec)]
+theorem holWordOr_assoc {width : Nat} [NeZero width] (a b c : BitVec width) :
+    (a ||| b) ||| c = a ||| (b ||| c) :=
+  BitVec.or_assoc a b c
+
+/-- Original `WORD_XOR_ASSOC` (`wordsScript.sml:1390`): `(a ?? b) ?? c = a ?? b ?? c`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_XOR_ASSOC" 1390
+  (words_as_type_indexed_bitvec)]
+theorem holWordXor_assoc {width : Nat} [NeZero width] (a b c : BitVec width) :
+    (a ^^^ b) ^^^ c = a ^^^ (b ^^^ c) :=
+  BitVec.xor_assoc a b c
+
+/-- Original `WORD_AND_COMM` (`wordsScript.sml:1395`): `a && b = b && a`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_AND_COMM" 1395
+  (words_as_type_indexed_bitvec)]
+theorem holWordAnd_comm {width : Nat} [NeZero width] (a b : BitVec width) :
+    a &&& b = b &&& a :=
+  BitVec.and_comm a b
+
+/-- Original `WORD_OR_COMM` (`wordsScript.sml:1400`): `a || b = b || a`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_OR_COMM" 1400
+  (words_as_type_indexed_bitvec)]
+theorem holWordOr_comm {width : Nat} [NeZero width] (a b : BitVec width) :
+    a ||| b = b ||| a :=
+  BitVec.or_comm a b
+
+/-- Original `WORD_XOR_COMM` (`wordsScript.sml:1405`): `a ?? b = b ?? a`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_XOR_COMM" 1405
+  (words_as_type_indexed_bitvec)]
+theorem holWordXor_comm {width : Nat} [NeZero width] (a b : BitVec width) :
+    a ^^^ b = b ^^^ a :=
+  BitVec.xor_comm a b
+
+/-- Original `WORD_AND_IDEM` (`wordsScript.sml:1410`): `a && a = a`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_AND_IDEM" 1410
+  (words_as_type_indexed_bitvec)]
+theorem holWordAnd_idem {width : Nat} [NeZero width] (a : BitVec width) :
+    a &&& a = a := by
+  simp
+
+/-- Original `WORD_OR_IDEM` (`wordsScript.sml:1415`): `a || a = a`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_OR_IDEM" 1415
+  (words_as_type_indexed_bitvec)]
+theorem holWordOr_idem {width : Nat} [NeZero width] (a : BitVec width) :
+    a ||| a = a := by
+  simp
+
+/-- Original `WORD_AND_ABSORD` (`wordsScript.sml:1420`): `a || a && b = a`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_AND_ABSORD" 1420
+  (words_as_type_indexed_bitvec)]
+theorem holWordAnd_absord {width : Nat} [NeZero width] (a b : BitVec width) :
+    a ||| (a &&& b) = a := by
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  simp only [BitVec.getLsbD_or, BitVec.getLsbD_and]
+  cases a.getLsbD i
+  all_goals cases b.getLsbD i
+  all_goals simp
+
+/-- Original `WORD_OR_ABSORB` (`wordsScript.sml:1425`): `a && (a || b) = a`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_OR_ABSORB" 1425
+  (words_as_type_indexed_bitvec)]
+theorem holWordOr_absorb {width : Nat} [NeZero width] (a b : BitVec width) :
+    a &&& (a ||| b) = a := by
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  simp only [BitVec.getLsbD_and, BitVec.getLsbD_or]
+  cases a.getLsbD i
+  all_goals cases b.getLsbD i
+  all_goals simp
+
+/-- Original `WORD_AND_COMP` (`wordsScript.sml:1430`): `a && ~a = 0w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_AND_COMP" 1430
+  (words_as_type_indexed_bitvec)]
+theorem holWordAnd_comp {width : Nat} [NeZero width] (a : BitVec width) :
+    a &&& ~~~a = 0 :=
+  BitVec.and_not_self a
+
+/-- Original `WORD_OR_COMP` (`wordsScript.sml:1435`): `a || ~a = Tw`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_OR_COMP" 1435
+  (words_as_type_indexed_bitvec)]
+theorem holWordOr_comp {width : Nat} [NeZero width] (a : BitVec width) :
+    a ||| ~~~a = BitVec.allOnes width :=
+  BitVec.or_not_self a
+
+/-- Original `WORD_XOR_COMP` (`wordsScript.sml:1440`): `a ?? ~a = Tw`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_XOR_COMP" 1440
+  (words_as_type_indexed_bitvec)]
+theorem holWordXor_comp {width : Nat} [NeZero width] (a : BitVec width) :
+    a ^^^ ~~~a = BitVec.allOnes width := by
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  simp only [BitVec.getLsbD_xor, BitVec.getLsbD_not, BitVec.getLsbD_allOnes,
+    hi, decide_true, Bool.true_and]
+  cases a.getLsbD i
+  all_goals simp
+
+/-- Original `WORD_RIGHT_AND_OVER_OR` (`wordsScript.sml:1445`):
+    `(a || b) && c = a && c || b && c`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_RIGHT_AND_OVER_OR" 1445
+  (words_as_type_indexed_bitvec)]
+theorem holWordRightAndOverOr {width : Nat} [NeZero width] (a b c : BitVec width) :
+    (a ||| b) &&& c = (a &&& c) ||| (b &&& c) :=
+  BitVec.and_or_distrib_right
+
+/-- Original `WORD_RIGHT_OR_OVER_AND` (`wordsScript.sml:1450`):
+    `a && b || c = (a || c) && (b || c)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_RIGHT_OR_OVER_AND" 1450
+  (words_as_type_indexed_bitvec)]
+theorem holWordRightOrOverAnd {width : Nat} [NeZero width] (a b c : BitVec width) :
+    (a &&& b) ||| c = (a ||| c) &&& (b ||| c) := by
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  simp only [BitVec.getLsbD_or, BitVec.getLsbD_and]
+  cases a.getLsbD i
+  all_goals cases b.getLsbD i
+  all_goals cases c.getLsbD i
+  all_goals simp
+
+/-- Original `WORD_RIGHT_AND_OVER_XOR` (`wordsScript.sml:1455`):
+    `(a ?? b) && c = a && c ?? b && c`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_RIGHT_AND_OVER_XOR" 1455
+  (words_as_type_indexed_bitvec)]
+theorem holWordRightAndOverXor {width : Nat} [NeZero width] (a b c : BitVec width) :
+    (a ^^^ b) &&& c = (a &&& c) ^^^ (b &&& c) := by
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  simp only [BitVec.getLsbD_and, BitVec.getLsbD_xor]
+  cases a.getLsbD i
+  all_goals cases b.getLsbD i
+  all_goals cases c.getLsbD i
+  all_goals simp
+
+/-- Original `WORD_LEFT_AND_OVER_OR` (`wordsScript.sml:1460`):
+    `a && (b || c) = a && b || a && c`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_LEFT_AND_OVER_OR" 1460
+  (words_as_type_indexed_bitvec)]
+theorem holWordLeftAndOverOr {width : Nat} [NeZero width] (a b c : BitVec width) :
+    a &&& (b ||| c) = (a &&& b) ||| (a &&& c) :=
+  BitVec.and_or_distrib_left
+
+/-- Original `WORD_LEFT_OR_OVER_AND` (`wordsScript.sml:1465`):
+    `a || b && c = (a || b) && (a || c)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_LEFT_OR_OVER_AND" 1465
+  (words_as_type_indexed_bitvec)]
+theorem holWordLeftOrOverAnd {width : Nat} [NeZero width] (a b c : BitVec width) :
+    a ||| (b &&& c) = (a ||| b) &&& (a ||| c) := by
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  simp only [BitVec.getLsbD_or, BitVec.getLsbD_and]
+  cases a.getLsbD i
+  all_goals cases b.getLsbD i
+  all_goals cases c.getLsbD i
+  all_goals simp
+
+/-- Original `WORD_LEFT_AND_OVER_XOR` (`wordsScript.sml:1470`):
+    `a && (b ?? c) = a && b ?? a && c`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_LEFT_AND_OVER_XOR" 1470
+  (words_as_type_indexed_bitvec)]
+theorem holWordLeftAndOverXor {width : Nat} [NeZero width] (a b c : BitVec width) :
+    a &&& (b ^^^ c) = (a &&& b) ^^^ (a &&& c) := by
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  simp only [BitVec.getLsbD_and, BitVec.getLsbD_xor]
+  cases a.getLsbD i
+  all_goals cases b.getLsbD i
+  all_goals cases c.getLsbD i
+  all_goals simp
+
+/-- Original `WORD_XOR` (`wordsScript.sml:1475`):
+    `a ?? b = a && ~b || b && ~a`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_XOR" 1475
+  (words_as_type_indexed_bitvec)]
+theorem holWordXor {width : Nat} [NeZero width] (a b : BitVec width) :
+    a ^^^ b = (a &&& ~~~b) ||| (b &&& ~~~a) := by
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  simp only [BitVec.getLsbD_and, BitVec.getLsbD_xor, BitVec.getLsbD_or,
+    BitVec.getLsbD_not, hi, decide_true, Bool.true_and]
+  cases a.getLsbD i
+  all_goals cases b.getLsbD i
+  all_goals simp
+
 end Flapjack

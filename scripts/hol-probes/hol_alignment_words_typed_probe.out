@@ -172,3 +172,37 @@ word_bit_0_typed=∀(h :num). ¬word_bit h (0w :α word)
 word_bit_thm_typed=∀(n :num) (w :α word). word_bit n w ⇔ n < dimindex (:α) ∧ w ' n
 word_bit_and_typed=word_bit (n :num) ((w1 :α word) && (w2 :α word)) ⇔ word_bit n w1 ∧ word_bit n w2
 word_bit_or_typed=word_bit (n :num) ((w1 :α word) ‖ (w2 :α word)) ⇔ word_bit n w1 ∨ word_bit n w2
+WORD_NOT_NOT_typed=∀(a :α word). ¬¬a = a
+WORD_DE_MORGAN_THM_typed=∀(a :α word) (b :α word). ¬(a && b) = ¬a ‖ ¬b ∧ ¬(a ‖ b) = ¬a && ¬b
+WORD_NOT_XOR_typed=∀(a :α word) (b :α word). ¬a ⊕ ¬b = a ⊕ b ∧ a ⊕ ¬b = ¬(a ⊕ b) ∧ ¬a ⊕ b = ¬(a ⊕ b)
+WORD_AND_CLAUSES_typed=∀(a :α word). (UINT_MAXw :α word) && a = a ∧ a && (UINT_MAXw :α word) = a ∧ (0w :α word) && a = (0w :α word) ∧ a && (0w :α word) = (0w :α word) ∧ a && a = a
+WORD_OR_CLAUSES_typed=∀(a :α word). (UINT_MAXw :α word) ‖ a = (UINT_MAXw :α word) ∧ a ‖ (UINT_MAXw :α word) = (UINT_MAXw :α word) ∧ (0w :α word) ‖ a = a ∧ a ‖ (0w :α word) = a ∧ a ‖ a = a
+WORD_XOR_CLAUSES_typed=∀(a :α word). (UINT_MAXw :α word) ⊕ a = ¬a ∧ a ⊕ (UINT_MAXw :α word) = ¬a ∧ (0w :α word) ⊕ a = a ∧ a ⊕ (0w :α word) = a ∧ a ⊕ a = (0w :α word)
+WORD_AND_ASSOC_typed=∀(a :α word) (b :α word) (c :α word). (a && b) && c = a && b && c
+WORD_OR_ASSOC_typed=∀(a :α word) (b :α word) (c :α word). (a ‖ b) ‖ c = a ‖ b ‖ c
+WORD_XOR_ASSOC_typed=∀(a :α word) (b :α word) (c :α word). (a ⊕ b) ⊕ c = a ⊕ b ⊕ c
+WORD_AND_COMM_typed=∀(a :α word) (b :α word). a && b = b && a
+WORD_OR_COMM_typed=∀(a :α word) (b :α word). a ‖ b = b ‖ a
+WORD_XOR_COMM_typed=∀(a :α word) (b :α word). a ⊕ b = b ⊕ a
+WORD_AND_IDEM_typed=∀(a :α word). a && a = a
+WORD_OR_IDEM_typed=∀(a :α word). a ‖ a = a
+WORD_AND_ABSORD_typed=∀(a :α word) (b :α word). a ‖ a && b = a
+WORD_OR_ABSORB_typed=∀(a :α word) (b :α word). a && (a ‖ b) = a
+WORD_AND_COMP_typed=∀(a :α word). a && ¬a = (0w :α word)
+WORD_OR_COMP_typed=∀(a :α word). a ‖ ¬a = (UINT_MAXw :α word)
+WORD_XOR_COMP_typed=∀(a :α word). a ⊕ ¬a = (UINT_MAXw :α word)
+WORD_RIGHT_AND_OVER_OR_typed=∀(a :α word) (b :α word) (c :α word). (a ‖ b) && c = a && c ‖ b && c
+WORD_RIGHT_OR_OVER_AND_typed=∀(a :α word) (b :α word) (c :α word). a && b ‖ c = (a ‖ c) && (b ‖ c)
+WORD_RIGHT_AND_OVER_XOR_typed=∀(a :α word) (b :α word) (c :α word). (a ⊕ b) && c = a && c ⊕ b && c
+WORD_LEFT_AND_OVER_OR_typed=∀(a :α word) (b :α word) (c :α word). a && (b ‖ c) = a && b ‖ a && c
+WORD_LEFT_OR_OVER_AND_typed=∀(a :α word) (b :α word) (c :α word). a ‖ b && c = (a ‖ b) && (a ‖ c)
+WORD_LEFT_AND_OVER_XOR_typed=∀(a :α word) (b :α word) (c :α word). a && (b ⊕ c) = a && b ⊕ a && c
+WORD_XOR_typed=∀(a :α word) (b :α word). a ⊕ b = a && ¬b ‖ b && ¬a
+word_T_typed=∀(i :num). i < dimindex (:α) ⇒ (UINT_MAXw :α word) ' i
+WORD_NEG_1_typed=-(1w :α word) = (UINT_MAXw :α word)
+word_bit_0_word_T_typed=word_bit (0 :num) (-(1w :α word))
+word_lsb_word_T_typed=word_lsb (-(1w :α word))
+word_msb_word_T_typed=word_msb (-(1w :α word))
+word_T_not_zero_typed=-(1w :α word) ≠ (0w :α word)
+word_bit_lsl_typed=word_bit (n :num) ((w :α word) ≪ (i :num)) ⇔ word_bit (n − i) w ∧ n < dimindex (:α) ∧ i ≤ n
+word_bit_test_typed=word_bit (n :num) (w :α word) ⇔ w && (n2w ((2 :num) ** n) :α word) ≠ (0w :α word)
