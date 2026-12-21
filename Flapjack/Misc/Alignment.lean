@@ -3392,4 +3392,136 @@ theorem holWordBit_test {width : Nat} [NeZero width] (n : Nat)
       simp [hzero]
     exact (decide_eq_false_iff_not.mpr hnz).symm
 
+/-- Original `WORD_ADD_OR` (`wordsScript.sml:1512`):
+    `a && b = 0w ⇒ a + b = a || b`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_ADD_OR" 1512
+  (words_as_type_indexed_bitvec)]
+theorem holWordAdd_or {width : Nat} [NeZero width] (a b : BitVec width)
+    (h : a &&& b = 0) :
+    a + b = a ||| b :=
+  BitVec.add_eq_or_of_and_eq_zero a b h
+
+/-- Original `WORD_ADD_XOR` (`wordsScript.sml:1530`):
+    `a && b = 0w ⇒ a + b = a ?? b`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_ADD_XOR" 1530
+  (words_as_type_indexed_bitvec)]
+theorem holWordAdd_xor {width : Nat} [NeZero width] (a b : BitVec width)
+    (h : a &&& b = 0) : a + b = a ^^^ b := by
+  rw [holWordAdd_or a b h]
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  rw [BitVec.getLsbD_or, BitVec.getLsbD_xor]
+  have hiand := congrArg (fun x : BitVec width => x.getLsbD i) h
+  simp [BitVec.getLsbD_and] at hiand
+  cases ha : a.getLsbD i
+  all_goals cases hb : b.getLsbD i
+  all_goals simp [ha, hb] at hiand ⊢
+
+/-- Original `WORD_AND_EXP_SUB1` (`wordsScript.sml:1539`):
+    `n2w n && n2w (2 ** m - 1) = n2w (n MOD 2 ** m)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_AND_EXP_SUB1" 1539
+  (words_as_type_indexed_bitvec)]
+theorem holWordAnd_expSub1 {width : Nat} [NeZero width] (m n : Nat) :
+    ((BitVec.ofNat width n : BitVec width) &&&
+      (BitVec.ofNat width (2 ^ m - 1) : BitVec width)) =
+    (BitVec.ofNat width (n % 2 ^ m) : BitVec width) := by
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  rw [BitVec.getLsbD_and, BitVec.getLsbD_ofNat, BitVec.getLsbD_ofNat,
+    BitVec.getLsbD_ofNat]
+  simp only [hi, decide_true, Bool.true_and]
+  rw [Nat.testBit_two_pow_sub_one, Nat.testBit_mod_two_pow]
+  exact Bool.and_comm (n.testBit i) (decide (i < m))
+
+/-- Original `WORD_NEG` (`wordsScript.sml:3077`):
+    `-w = ~w + 1w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_NEG" 3077
+  (words_as_type_indexed_bitvec)]
+theorem holWordNeg_eq_not_add {width : Nat} [NeZero width]
+    (w : BitVec width) :
+    -w = ~~~w + (1 : BitVec width) :=
+  BitVec.neg_eq_not_add w
+
+/-- Original `WORD_NOT` (`wordsScript.sml:3085`):
+    `~w = -w - 1w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_NOT" 3085
+  (words_as_type_indexed_bitvec)]
+theorem holWordNot_eq_neg_sub {width : Nat} [NeZero width]
+    (w : BitVec width) :
+    ~~~w = -w - (1 : BitVec width) := by
+  rw [BitVec.neg_eq_not_add]
+  exact (BitVec.add_sub_cancel (~~~w) (1 : BitVec width)).symm
+
+/-- Original `WORD_NOT_0` (`wordsScript.sml:3236`):
+    `~0w = -1w` (the all-ones word). -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_NOT_0" 3236
+  (words_as_type_indexed_bitvec)]
+theorem holWordNot_zero {width : Nat} [NeZero width] :
+    ~~~(0 : BitVec width) = BitVec.allOnes width :=
+  BitVec.not_zero
+
+/-- Original `WORD_NOT_T` (`wordsScript.sml:3240`):
+    `~word_T = 0w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_NOT_T" 3240
+  (words_as_type_indexed_bitvec)]
+theorem holWordNot_wordT {width : Nat} [NeZero width] :
+    ~~~(BitVec.allOnes width : BitVec width) = 0 :=
+  BitVec.not_allOnes
+
+/-- Original `WORD_NEG_T` (`wordsScript.sml:3245`):
+    `-word_T = 1w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_NEG_T" 3245
+  (words_as_type_indexed_bitvec)]
+theorem holWordNeg_wordT {width : Nat} [NeZero width] :
+    -(BitVec.allOnes width : BitVec width) = (1 : BitVec width) := by
+  rw [← holWordNeg_one]
+  simp
+
+/-- Original `WORD_MULT_SUC` (`wordsScript.sml:3250`):
+    `v * n2w (n + 1) = v * n2w n + v`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_MULT_SUC" 3250
+  (words_as_type_indexed_bitvec)]
+theorem holWordMul_succ {width : Nat} [NeZero width] (v : BitVec width)
+    (n : Nat) :
+    v * (BitVec.ofNat width (n + 1) : BitVec width) =
+      v * (BitVec.ofNat width n : BitVec width) + v := by
+  have h : (BitVec.ofNat width (n + 1) : BitVec width) =
+      (BitVec.ofNat width n : BitVec width) + (1 : BitVec width) := by
+    rw [BitVec.ofNat_add]
+    simp
+  rw [h, BitVec.mul_add]
+  simp
+
+/-- Original `WORD_ADD_BIT0` (`wordsScript.sml:3298`):
+    `(a + b) ' 0 ⇔ (a ' 0 ⇎ b ' 0)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_ADD_BIT0" 3298
+  (words_as_type_indexed_bitvec)]
+theorem holWordAdd_bit0 {width : Nat} [NeZero width] (a b : BitVec width) :
+    (a + b).getLsbD 0 = (a.getLsbD 0 ^^ b.getLsbD 0) := by
+  have hpos : 0 < width := Nat.pos_of_ne_zero (NeZero.ne width)
+  rw [BitVec.getLsbD_add hpos]
+  simp [BitVec.carry_zero]
+
+/-- Original `word_and_lsl_eq_0` (`wordsScript.sml:6096`):
+    `w2n w1 < 2 ** n ⇒ w1 && w2 << n = 0w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_and_lsl_eq_0" 6096
+  (words_as_type_indexed_bitvec)]
+theorem holWordAnd_lsl_zero {width : Nat} [NeZero width] (w1 : BitVec width)
+    (n : Nat) (w2 : BitVec width) (h : w1.toNat < 2 ^ n) :
+    w1 &&& (w2 <<< n) = 0 := by
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  rw [BitVec.getLsbD_and, BitVec.getLsbD_shiftLeft]
+  simp only [hi, decide_true, Bool.true_and]
+  by_cases hin : i < n
+  · simp [hin]
+  · have hge : n ≤ i := by omega
+    have hpi : w1.toNat < 2 ^ i :=
+      Nat.lt_of_lt_of_le h (Nat.pow_le_pow_right (by decide) hge)
+    have hbit : w1.toNat.testBit i = false := Nat.testBit_lt_two_pow hpi
+    have hwbit : w1.getLsbD i = false := by
+      rw [BitVec.getLsbD_eq_getElem hi, BitVec.getElem_eq_testBit_toNat]
+      exact hbit
+    simp [hin, hwbit]
+
 end Flapjack

@@ -172976,5 +172976,115 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with typed capture word_bit_test_typed (hol_alignment_words_typed_probe.out): HOL is ∀(n :num) (w :α word). word_bit n w ⇔ w && (n2w ((2 :num) ** n) :α word) ≠ (0w :α word). Lean holWordBit_test keeps binder order n, w, renders word_bit by holWordBit, && by &&&, n2w (2 ^ n) by BitVec.ofNat width (2 ^ n), 0w by 0 and the inequality as a decided Bool expression. The proof uses a private Flapjack-only getLsbD helper for w && n2w (2 ^ n), holWordBit_iff_lt, holWord_eq_zero and Nat.testBit_two_pow to show that the word is nonzero exactly when bit n is set. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordAdd_or",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_ADD_OR",
+  "hol_line": 1512,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_ADD_OR_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a b :α word). a && b = 0w ⇒ a + b = a ‖ b. Lean holWordAdd_or keeps binder order a, b and the single hypothesis h : a &&& b = 0 (the HOL implication premise), renders && by &&&, 0w by 0 and ‖ by |||, and closes by BitVec.add_eq_or_of_and_eq_zero. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordAdd_xor",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_ADD_XOR",
+  "hol_line": 1530,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_ADD_XOR_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a b :α word). a && b = 0w ⇒ a + b = a ?? b. Lean holWordAdd_xor keeps binder order a, b and the single hypothesis h : a &&& b = 0, renders && by &&&, 0w by 0 and ?? by ^^^, rewrites the sum to a ||| b by the tagged holWordAdd_or, and proves a ||| b = a ^^^ b by getLsbD extensionality with the disjoint-bit consequence of h. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordAnd_expSub1",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_AND_EXP_SUB1",
+  "hol_line": 1539,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_AND_EXP_SUB1_typed (hol_alignment_words_typed_probe.out): HOL is ∀(m :num) (n :num). (n2w n :α word) && (n2w (2 ** m - 1) :α word) = (n2w (n MOD 2 ** m) :α word). Lean holWordAnd_expSub1 keeps binder order m, n, renders n2w by BitVec.ofNat width, && by &&&, 2 ** m by 2 ^ m and MOD by %. The proof rewrites with BitVec.getLsbD_and and getLsbD_ofNat, then Nat.testBit_two_pow_sub_one and Nat.testBit_mod_two_pow, closing with Bool.and_comm. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordNeg_eq_not_add",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_NEG",
+  "hol_line": 3077,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_NEG_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word). -w = ¬w + (1w :α word). Lean holWordNeg_eq_not_add keeps binder w, renders word negation ¬ by ~~~ and 1w by (1 : BitVec width), and closes by BitVec.neg_eq_not_add. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordNot_eq_neg_sub",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_NOT",
+  "hol_line": 3085,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_NOT_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word). ¬w = -w − (1w :α word). Lean holWordNot_eq_neg_sub keeps binder w, renders word negation ¬ by ~~~, 1w by (1 : BitVec width) and subtraction by -, rewrites the negative using BitVec.neg_eq_not_add, and cancels the added one with BitVec.add_sub_cancel. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordNot_zero",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_NOT_0",
+  "hol_line": 3236,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_NOT_0_typed (hol_alignment_words_typed_probe.out): HOL is ¬(0w :α word) = (UINT_MAXw :α word). Lean holWordNot_zero states the same equality over BitVec width with [NeZero width], renders ¬ by ~~~, 0w by 0 and UINT_MAXw by BitVec.allOnes width, and closes by BitVec.not_zero. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordNot_wordT",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_NOT_T",
+  "hol_line": 3240,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_NOT_T_typed (hol_alignment_words_typed_probe.out): HOL is ¬(UINT_MAXw :α word) = (0w :α word). Lean holWordNot_wordT states the same equality over BitVec width with [NeZero width], renders ¬ by ~~~, UINT_MAXw by BitVec.allOnes width and 0w by 0, and closes by BitVec.not_allOnes. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordNeg_wordT",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_NEG_T",
+  "hol_line": 3245,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_NEG_T_typed (hol_alignment_words_typed_probe.out): HOL is -(UINT_MAXw :α word) = (1w :α word). Lean holWordNeg_wordT states the same equality over BitVec width with [NeZero width], renders UINT_MAXw by BitVec.allOnes width and 1w by (1 : BitVec width), rewrites allOnes using the tagged holWordNeg_one, and simplifies the double negation. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordMul_succ",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_MULT_SUC",
+  "hol_line": 3250,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_MULT_SUC_typed (hol_alignment_words_typed_probe.out): HOL is ∀(v :α word) (n :num). v * (n2w (n + (1 :num)) :α word) = v * (n2w n :α word) + v. Lean holWordMul_succ keeps binder order v, n, renders n2w by BitVec.ofNat width and the successor n + 1 as Nat addition, proves ofNat (n + 1) = ofNat n + 1 by BitVec.ofNat_add, then rewrites with BitVec.mul_add and simplifies. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordAdd_bit0",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_ADD_BIT0",
+  "hol_line": 3298,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_ADD_BIT0_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a b :α word). (a + b) ' (0 :num) ⇔ (a ' (0 :num) ⇎ b ' (0 :num)). Lean holWordAdd_bit0 keeps binder order a, b and renders the Bool iff as the Bool equality (a + b).getLsbD 0 = (a.getLsbD 0 ^^ b.getLsbD 0), with ' as getLsbD and ⇎ as Bool xor ^^. The proof uses BitVec.getLsbD_add at bit zero with width positivity from NeZero and BitVec.carry_zero. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordAnd_lsl_zero",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_and_lsl_eq_0",
+  "hol_line": 6096,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_and_lsl_eq_0_typed (hol_alignment_words_typed_probe.out): HOL has free w1, n, w2 in first-occurrence order in w2n w1 < 2 ** n ⇒ w1 && w2 ≪ n = 0w. Lean holWordAnd_lsl_zero keeps that binder order w1, n, w2, renders w2n by toNat, 2 ** n by 2 ^ n, && by &&&, ≪ by <<< and 0w by 0, and keeps the single hypothesis h : w1.toNat < 2 ^ n. The proof uses getLsbD extensionality and BitVec.getLsbD_shiftLeft, showing shifted-in bits below n are absent and bits at or above n are zero in w1 by Nat.testBit_lt_two_pow. No premise is added or dropped."
 }
 ]

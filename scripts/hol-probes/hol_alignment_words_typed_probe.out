@@ -206,3 +206,15 @@ word_msb_word_T_typed=word_msb (-(1w :α word))
 word_T_not_zero_typed=-(1w :α word) ≠ (0w :α word)
 word_bit_lsl_typed=word_bit (n :num) ((w :α word) ≪ (i :num)) ⇔ word_bit (n − i) w ∧ n < dimindex (:α) ∧ i ≤ n
 word_bit_test_typed=word_bit (n :num) (w :α word) ⇔ w && (n2w ((2 :num) ** n) :α word) ≠ (0w :α word)
+WORD_NEG_typed=∀(w :α word). -w = ¬w + (1w :α word)
+WORD_NOT_typed=∀(w :α word). ¬w = -w − (1w :α word)
+WORD_NOT_0_typed=¬(0w :α word) = (UINT_MAXw :α word)
+WORD_NOT_T_typed=¬(UINT_MAXw :α word) = (0w :α word)
+WORD_NEG_T_typed=-(UINT_MAXw :α word) = (1w :α word)
+WORD_MULT_SUC_typed=∀(v :α word) (n :num). v * (n2w (n + (1 :num)) :α word) = v * (n2w n :α word) + v
+WORD_ADD_OR_typed=∀(a :α word) (b :α word). a && b = (0w :α word) ⇒ a + b = a ‖ b
+WORD_ADD_XOR_typed=∀(a :α word) (b :α word). a && b = (0w :α word) ⇒ a + b = a ⊕ b
+WORD_AND_EXP_SUB1_typed=∀(m :num) (n :num). (n2w n :α word) && (n2w ((2 :num) ** m − (1 :num)) :α word) = (n2w (n MOD (2 :num) ** m) :α word)
+WORD_ADD_BIT0_typed=∀(a :α word) (b :α word). (a + b) ' (0 :num) ⇔ (a ' (0 :num) ⇎ b ' (0 :num))
+WORD_ADD_BIT_typed=∀(n :num) (a :α word) (b :α word). n < dimindex (:α) ⇒ ((a + b) ' n ⇔ if n = (0 :num) then a ' (0 :num) ⇎ b ' (0 :num) else if ((n − (1 :num) -- (0 :num)) a + (n − (1 :num) -- (0 :num)) b) ' n then a ' n ⇔ b ' n else a ' n ⇎ b ' n)
+word_and_lsl_eq_0_typed=w2n (w1 :α word) < (2 :num) ** (n :num) ⇒ w1 && (w2 :α word) ≪ n = (0w :α word)
