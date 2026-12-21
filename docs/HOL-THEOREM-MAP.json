@@ -109567,8 +109567,9 @@
     "hol_name": "shape_of_def",
     "lean_path": "Flapjack/Pancake/Semantics/PanSem/ValueHOL.lean",
     "lean_name": "shapeOfHOLExact",
-    "statement_status": "documented_mismatch",
-    "reviewer": "HOL-shaped definition retained for faithful proofs. Typed source clauses are captured in pan_props_shape_res_var_probe.out. The required word-dimension qualifier cannot currently be expressed because ValueHOL reaches BitVec through a nested HolWordLab owner; tag withheld pending supported nested-owner checking."
+    "statement_status": "reviewed_words_as_type_indexed_bitvec",
+    "words_as_type_indexed_bitvec": true,
+    "reviewer": "Source comparison with the typed capture shape_of_def_typed in pan_props_shape_res_var_probe.out: HOL states (forall v0 : α word. shape_of (ValWord v0) = One) /\\ (forall vs : α v list. shape_of (RStruct vs) = Comb (MAP shape_of vs)) /\\ forall v1 nm. shape_of (NStruct nm v1) = Named nm. Lean shapeOfHOLExact keeps the three clauses over the exact tagged ValueHOL carrier and ShapeHOL result: .val _ => .one corresponds to HOL ValWord/Val (Word _) => One, .rStruct fields => .comb (fields.map shapeOfHOLExact) to RStruct/MAP shape_of/Comb, and .nStruct name _ => .named name to NStruct/Named nm with the mlstring key carrier MlS retained. The only representation translation is HOL's type-indexed 'a word rendered as positive-width BitVec width with [NeZero width]; ValueHOL is a reviewed tagged carrier whose Val payload HolWordLab resolves to the tagged one-constructor BitVec width wrapper. No hypothesis, clause, or result is changed."
   },
 {
     "hol_path": "cakeml/pancake/semantics/panSemScript.sml",
