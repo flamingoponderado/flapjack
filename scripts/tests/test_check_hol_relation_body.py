@@ -49,6 +49,17 @@ class RelationBodyOnlyTest(unittest.TestCase):
         body = CHECKER["tagged_declaration_source"](lines, site[0])
         self.assertTrue(CHECK(lines, site[9], LEAN_PATH, text, body_text=body))
 
+    def test_body_only_allowlist_rejects_other_declaration(self):
+        lines = [
+            line.replace("def InterpAssum", "def OtherAssum", 1)
+            for line in LINES
+        ]
+        site = interp_site(lines)
+        text = CHECKER["tagged_declaration_text"](lines, site[0])
+        body = CHECKER["tagged_declaration_source"](lines, site[0])
+        errors = CHECK(lines, site[9], LEAN_PATH, text, body_text=body)
+        self.assertTrue(any("not named in the tagged declaration" in e for e in errors))
+
 
 if __name__ == "__main__":
     unittest.main()
