@@ -172896,5 +172896,85 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with typed capture WORD_XOR_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a b :α word). a ⊕ b = a && ¬b ‖ b && ¬a, parsed as a ⊕ b = (a && ¬b) ‖ (b && ¬a). Lean holWordXor keeps binder order a, b, renders ⊕ by ^^^, && by &&&, ¬ by ~~~ and ‖ by ||| with explicit grouping, and proves equality by getLsbD extensionality and Boolean case analysis. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordT_bits",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_T",
+  "hol_line": 1253,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_T_typed (hol_alignment_words_typed_probe.out): HOL is ∀(i :num). i < dimindex (:α) ⇒ (UINT_MAXw :α word) ' i. Lean holWordT_bits keeps binder i and the single hypothesis hi : i < width (the typed HOL implication is one premise), renders UINT_MAXw by BitVec.allOnes width with the positive-width BitVec carrier, and states the Bool bit proposition as getLsbD i = true. The proof simplifies by hi. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordNeg_one",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_NEG_1",
+  "hol_line": 1298,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_NEG_1_typed (hol_alignment_words_typed_probe.out): HOL is -(1w :α word) = (UINT_MAXw :α word). Lean holWordNeg_one keeps the statement over BitVec width with [NeZero width], renders -1w by -(1 : BitVec width) and UINT_MAXw by BitVec.allOnes width, and closes by BitVec.neg_one_eq_allOnes. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordLsb_wordT",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_lsb_word_T",
+  "hol_line": 5445,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_lsb_word_T_typed (hol_alignment_words_typed_probe.out): HOL is word_lsb (-(1w :α word)). Lean holWordLsb_wordT keeps the Bool proposition as holWordLsb (-(1 : BitVec width)) = true, renders -1w by -(1 : BitVec width) with [NeZero width], and proves it by unfolding holWordLsb, rewriting with the tagged holWordNeg_one and using width positivity from NeZero. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordMsb_wordT",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_msb_word_T",
+  "hol_line": 5452,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_msb_word_T_typed (hol_alignment_words_typed_probe.out): HOL is word_msb (-(1w :α word)). Lean holWordMsb_wordT keeps the Bool proposition as holWordMsb (-(1 : BitVec width)) = true, renders -1w by -(1 : BitVec width) with [NeZero width], and proves it by unfolding holWordMsb, rewriting with the tagged holWordNeg_one and using width - 1 < width from NeZero. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordBit_zero_wordT",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_bit_0_word_T",
+  "hol_line": 5459,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_bit_0_word_T_typed (hol_alignment_words_typed_probe.out): HOL is word_bit (0 :num) (-(1w :α word)). Lean holWordBit_zero_wordT keeps the Bool proposition as holWordBit 0 (-(1 : BitVec width)) = true, renders word_bit by holWordBit and -1w by -(1 : BitVec width) with [NeZero width], and proves it by unfolding holWordBit, rewriting with the tagged holWordNeg_one and using width positivity. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordNeg_one_ne_zero",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_T_not_zero",
+  "hol_line": 5614,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_T_not_zero_typed (hol_alignment_words_typed_probe.out): HOL is -(1w :α word) ≠ (0w :α word). Lean holWordNeg_one_ne_zero keeps the inequality over BitVec width with [NeZero width], renders -1w by -(1 : BitVec width) and 0w by 0, rewrites with the tagged holWordNeg_one, and derives a contradiction from bit 0 of allOnes versus zero using width positivity. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordBit_lsl",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_bit_lsl",
+  "hol_line": 6038,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_bit_lsl_typed (hol_alignment_words_typed_probe.out): HOL is ∀(n :num) ((w :α word) ≪ (i :num)). word_bit n (w ≪ i) ⇔ word_bit (n − i) w ∧ n < dimindex (:α) ∧ i ≤ n, with free-variable order n, w, i. Lean holWordBit_lsl keeps binder order n, w, i, renders word_bit by holWordBit, ≪ by <<<, the numeric conjuncts by decide (n < width) and decide (i ≤ n), and the Bool equality as the Bool conjunction with HOL's right-associated grouping. The proof unfolds holWordBit, uses BitVec.getLsbD_shiftLeft and splits on n < width and i ≤ n with omega for the arithmetic side conditions. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordBit_test",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_bit_test",
+  "hol_line": 6046,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_bit_test_typed (hol_alignment_words_typed_probe.out): HOL is ∀(n :num) (w :α word). word_bit n w ⇔ w && (n2w ((2 :num) ** n) :α word) ≠ (0w :α word). Lean holWordBit_test keeps binder order n, w, renders word_bit by holWordBit, && by &&&, n2w (2 ^ n) by BitVec.ofNat width (2 ^ n), 0w by 0 and the inequality as a decided Bool expression. The proof uses a private Flapjack-only getLsbD helper for w && n2w (2 ^ n), holWordBit_iff_lt, holWord_eq_zero and Nat.testBit_two_pow to show that the word is nonzero exactly when bit n is set. No premise is added."
 }
 ]

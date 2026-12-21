@@ -3240,4 +3240,156 @@ theorem holWordXor {width : Nat} [NeZero width] (a b : BitVec width) :
   all_goals cases b.getLsbD i
   all_goals simp
 
+/-- Original `word_T` (`wordsScript.sml:1253`): every in-range bit of the
+    all-ones word is true. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_T" 1253
+  (words_as_type_indexed_bitvec)]
+theorem holWordT_bits {width : Nat} [NeZero width] (i : Nat)
+    (hi : i < width) :
+    (BitVec.allOnes width : BitVec width).getLsbD i = true := by
+  simp [hi]
+
+/-- Original `WORD_NEG_1` (`wordsScript.sml:1298`):
+    `-1w = word_T`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_NEG_1" 1298
+  (words_as_type_indexed_bitvec)]
+theorem holWordNeg_one {width : Nat} [NeZero width] :
+    -(1 : BitVec width) = BitVec.allOnes width :=
+  BitVec.neg_one_eq_allOnes
+
+/-- Original `word_lsb_word_T` (`wordsScript.sml:5445`):
+    `word_lsb (-1w)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_lsb_word_T" 5445
+  (words_as_type_indexed_bitvec)]
+theorem holWordLsb_wordT {width : Nat} [NeZero width] :
+    holWordLsb (-(1 : BitVec width)) = true := by
+  have hpos : 0 < width := Nat.pos_of_ne_zero (NeZero.ne width)
+  unfold holWordLsb
+  rw [holWordNeg_one]
+  simp [hpos]
+
+/-- Original `word_msb_word_T` (`wordsScript.sml:5452`):
+    `word_msb (-1w)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_msb_word_T" 5452
+  (words_as_type_indexed_bitvec)]
+theorem holWordMsb_wordT {width : Nat} [NeZero width] :
+    holWordMsb (-(1 : BitVec width)) = true := by
+  have hpos : 0 < width := Nat.pos_of_ne_zero (NeZero.ne width)
+  unfold holWordMsb
+  have hlt : width - 1 < width := by omega
+  rw [holWordNeg_one]
+  simp [hlt]
+
+/-- Original `word_bit_0_word_T` (`wordsScript.sml:5459`):
+    `word_bit 0 (-1w)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_bit_0_word_T" 5459
+  (words_as_type_indexed_bitvec)]
+theorem holWordBit_zero_wordT {width : Nat} [NeZero width] :
+    holWordBit 0 (-(1 : BitVec width)) = true := by
+  have hpos : 0 < width := Nat.pos_of_ne_zero (NeZero.ne width)
+  unfold holWordBit
+  have hb : 0 ≤ width - 1 := by omega
+  rw [holWordNeg_one]
+  simp [hb, hpos]
+
+/-- Original `word_T_not_zero` (`wordsScript.sml:5614`):
+    `-1w ≠ 0w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_T_not_zero" 5614
+  (words_as_type_indexed_bitvec)]
+theorem holWordNeg_one_ne_zero {width : Nat} [NeZero width] :
+    -(1 : BitVec width) ≠ (0 : BitVec width) := by
+  intro h
+  rw [holWordNeg_one] at h
+  have hbit := congrArg (fun w : BitVec width => w.getLsbD 0) h
+  have hpos : 0 < width := Nat.pos_of_ne_zero (NeZero.ne width)
+  simp [hpos] at hbit
+
+/-- Original `word_bit_lsl` (`wordsScript.sml:6038`):
+    `word_bit n (w << i) ⇔ word_bit (n - i) w ∧ n < dimindex ∧ i ≤ n`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_bit_lsl" 6038
+  (words_as_type_indexed_bitvec)]
+theorem holWordBit_lsl {width : Nat} [NeZero width] (n : Nat)
+    (w : BitVec width) (i : Nat) :
+    holWordBit n (w <<< i) =
+      (holWordBit (n - i) w && (decide (n < width) && decide (i ≤ n))) := by
+  have hpos : 0 < width := Nat.pos_of_ne_zero (NeZero.ne width)
+  by_cases hn : n < width
+  · have hleW : n ≤ width - 1 := by omega
+    by_cases hle : i ≤ n
+    · have hsubW : n - i ≤ width - 1 := by omega
+      have hsubLt : n - i < width := by omega
+      have hnot : ¬ n < i := by omega
+      simp [holWordBit, hn, hleW, hle, hsubW, hnot]
+      rw [BitVec.getLsbD_eq_getElem hsubLt]
+    · have hni : n < i := by omega
+      simp [holWordBit, hn, hleW, hle, hni]
+  · have hnW : ¬ n ≤ width - 1 := by omega
+    simp [holWordBit, hn, hnW]
+
+/-- Flapjack-only helper decomposing the bit of `w && n2w (2 ^ n)` used by
+    `word_bit_test`; it has no standalone HOL declaration. -/
+private theorem getLsbD_and_n2w_pow {width : Nat} [NeZero width]
+    (n : Nat) (w : BitVec width) (i : Nat) (hi : i < width) :
+    (w &&& BitVec.ofNat width (2 ^ n)).getLsbD i =
+      (w.getLsbD i && decide (n = i)) := by
+  rw [BitVec.getLsbD_and, BitVec.getLsbD_ofNat]
+  simp [Nat.testBit_two_pow, hi]
+
+/-- Original `word_bit_test` (`wordsScript.sml:6046`):
+    `word_bit n w ⇔ w && n2w (2 ** n) ≠ 0w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_bit_test" 6046
+  (words_as_type_indexed_bitvec)]
+theorem holWordBit_test {width : Nat} [NeZero width] (n : Nat)
+    (w : BitVec width) :
+    holWordBit n w = decide ((w &&& BitVec.ofNat width (2 ^ n)) ≠ 0) := by
+  have hpos : 0 < width := Nat.pos_of_ne_zero (NeZero.ne width)
+  by_cases hn : n < width
+  · have hiff : (w &&& BitVec.ofNat width (2 ^ n)) = 0 ↔
+        w.getLsbD n = false := by
+      constructor
+      · intro hzero
+        have hnl := getLsbD_and_n2w_pow n w n hn
+        rw [hzero] at hnl
+        simp [BitVec.getLsbD_zero] at hnl
+        exact hnl
+      · intro hwfalse
+        apply (holWord_eq_zero _).mpr
+        intro i hi
+        rw [getLsbD_and_n2w_pow n w i hi]
+        by_cases hni : n = i
+        · subst hni
+          simp [hwfalse]
+        · have hdec : decide (n = i) = false :=
+            decide_eq_false_iff_not.mpr hni
+          simp [hdec]
+    have hwbit : holWordBit n w = w.getLsbD n := by
+      rw [holWordBit_iff_lt]
+      simp [hn]
+    cases hb : w.getLsbD n
+    · have hzero : w &&& BitVec.ofNat width (2 ^ n) = 0 := hiff.mpr hb
+      have hnz : ¬ ((w &&& BitVec.ofNat width (2 ^ n)) ≠ 0) := by
+        simp [hzero]
+      rw [hwbit, hb, decide_eq_false_iff_not.mpr hnz]
+    · have hnz : (w &&& BitVec.ofNat width (2 ^ n)) ≠ 0 := by
+        intro h0
+        have hfalse := hiff.mp h0
+        rw [hb] at hfalse
+        cases hfalse
+      rw [hwbit, hb, decide_eq_true_eq.mpr hnz]
+  · have hw : holWordBit n w = false := by
+      rw [holWordBit_iff_lt]
+      simp [hn]
+    have hzero : w &&& BitVec.ofNat width (2 ^ n) = 0 := by
+      apply (holWord_eq_zero _).mpr
+      intro i hi
+      rw [getLsbD_and_n2w_pow n w i hi]
+      have hni : n ≠ i := by omega
+      have hdec : decide (n = i) = false :=
+        decide_eq_false_iff_not.mpr hni
+      simp [hdec]
+    rw [hw]
+    have hnz : ¬ ((w &&& BitVec.ofNat width (2 ^ n)) ≠ 0) := by
+      simp [hzero]
+    exact (decide_eq_false_iff_not.mpr hnz).symm
+
 end Flapjack
