@@ -24,3 +24,8 @@ val _ = show_thm "align_shift_typed=" alignmentTheory.align_shift;
 val _ = show_thm "align_w2n_typed=" alignmentTheory.align_w2n;
 val _ = show_thm "aligned_w2n_typed=" alignmentTheory.aligned_w2n;
 val _ = show_thm "aligned_align_typed=" alignmentTheory.aligned_align;
+val _ = show_thm "align_0_typed=" alignmentTheory.align_0;
+val _ = show_thm "align_align_typed=" alignmentTheory.align_align;
+val _ = show_thm "align_aligned_typed=" alignmentTheory.align_aligned;
+val _ = show_thm "byte_align_aligned_typed=" alignmentTheory.byte_align_aligned;
+val _ = show_thm "byte_aligned_add_typed=" alignmentTheory.byte_aligned_add;

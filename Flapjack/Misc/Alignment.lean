@@ -131,6 +131,48 @@ theorem holAligned_align {width : Nat} [NeZero width] (p : Nat) (w : BitVec widt
       omega
     simp [hw]
 
+/-- Original `align_0` (`alignmentScript.sml:35`): aligning by zero bits is the
+    identity. -/
+@[hol "HOL/src/n-bit/alignmentScript.sml" "align_0" 35
+  (words_as_type_indexed_bitvec)]
+theorem holAlign_zero {width : Nat} [NeZero width] (w : BitVec width) :
+    holAlign 0 w = w := by
+  rw [holAlign_eq_div]
+  apply BitVec.eq_of_toNat_eq
+  simp only [BitVec.toNat_ofNat]
+  simp
+
+/-- Original `align_align` (`alignmentScript.sml:41`): alignment is idempotent. -/
+@[hol "HOL/src/n-bit/alignmentScript.sml" "align_align" 41
+  (words_as_type_indexed_bitvec)]
+theorem holAlign_idem {width : Nat} [NeZero width] (p : Nat) (w : BitVec width) :
+    holAlign p (holAlign p w) = holAlign p w := by
+  rw [holAlign_eq_div, holAlign_eq_div]
+  apply BitVec.eq_of_toNat_eq
+  simp only [BitVec.toNat_ofNat]
+  have hle : w.toNat / 2 ^ p * 2 ^ p ≤ w.toNat := Nat.div_mul_le_self _ _
+  have hlt : w.toNat / 2 ^ p * 2 ^ p < 2 ^ width := Nat.lt_of_le_of_lt hle w.isLt
+  rw [Nat.mod_eq_of_lt hlt]
+  rw [Nat.mul_div_cancel _ (Nat.two_pow_pos p)]
+  rw [Nat.mod_eq_of_lt hlt]
+
+/-- Original `align_aligned` (`alignmentScript.sml:53`): an aligned word is
+    unchanged by `align`. -/
+@[hol "HOL/src/n-bit/alignmentScript.sml" "align_aligned" 53
+  (words_as_type_indexed_bitvec)]
+theorem holAlign_of_aligned {width : Nat} [NeZero width] (p : Nat)
+    (w : BitVec width) (h : holAligned p w = true) :
+    holAlign p w = w := by
+  simpa [holAligned] using h
+
+/-- Original `byte_align_aligned` (`alignmentScript.sml:464`):
+    `byte_aligned x ⇔ byte_align x = x`. -/
+@[hol "HOL/src/n-bit/alignmentScript.sml" "byte_align_aligned" 464
+  (words_as_type_indexed_bitvec)]
+theorem holByteAligned_iff_byteAlign {width : Nat} [NeZero width]
+    (x : BitVec width) : holByteAligned x = true ↔ holByteAlign x = x := by
+  simp [holByteAligned, holAligned, holByteAlign]
+
 /-- HOL `byte_aligned (byte_align w)` (`alignmentScript.sml:23-29` combined with
     `aligned_align`): byte-aligning yields a byte-aligned address at every width,
     with the single `LOG2 (width DIV 8)` value used on both sides.  Untagged
@@ -266,5 +308,17 @@ theorem alignedAddSub {width : Nat} [NeZero width] :
     have hb0 : b = 0 := BitVec.eq_of_toNat_eq (by simpa using hbz)
     subst hb0
     simp
+
+/-- Original `byte_aligned_add` (`alignmentScript.sml:469`): the sum of two
+    byte-aligned words is byte-aligned. -/
+@[hol "HOL/src/n-bit/alignmentScript.sml" "byte_aligned_add" 469
+  (words_as_type_indexed_bitvec)]
+theorem holByteAligned_add {width : Nat} [NeZero width] (x y : BitVec width)
+    (h : holByteAligned x = true ∧ holByteAligned y = true) :
+    holByteAligned (x + y) = true := by
+  obtain ⟨hx, hy⟩ := h
+  unfold holByteAligned at hx hy ⊢
+  have hadd := (alignedAddSub (holLOG2 (width / 8)) x y hy).1
+  rw [hadd, hx]
 
 end Flapjack

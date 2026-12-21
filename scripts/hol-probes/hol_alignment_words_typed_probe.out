@@ -14,3 +14,8 @@ align_shift_typed=∀(p :num) (w :α word). align p w = w ⋙ p ≪ p
 align_w2n_typed=∀(p :num) (w :α word). align p w = (n2w (w2n w DIV (2 :num) ** p * (2 :num) ** p) :α word)
 aligned_w2n_typed=aligned (k :num) (w :α word) ⇔ w2n w MOD (2 :num) ** k = (0 :num)
 aligned_align_typed=∀(p :num) (w :α word). aligned p (align p w)
+align_0_typed=∀(w :α word). align (0 :num) w = w
+align_align_typed=∀(p :num) (w :α word). align p (align p w) = align p w
+align_aligned_typed=∀(p :num) (w :α word). aligned p w ⇒ align p w = w
+byte_align_aligned_typed=byte_aligned (x :α word) ⇔ byte_align x = x
+byte_aligned_add_typed=byte_aligned (x :α word) ∧ byte_aligned (y :α word) ⇒ byte_aligned (x + y)

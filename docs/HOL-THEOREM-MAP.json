@@ -170997,6 +170997,55 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with typed capture aligned_align_typed (hol_alignment_words_typed_probe.out): HOL aligned p (align p w) for p : num and w : α word. Lean holAligned_align keeps binder order p, w, renders the Bool predicate as holAligned p (holAlign p w) = true under the standard positive-width word translation [NeZero width], and has no premise. The proof derives the modular condition from holAligned_iff and holAlign_eq_div: when p ≤ width the value is divisible by 2^p modulo 2^width, and when width < p the aligned value is zero."
-
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holAlign_zero",
+  "hol_path": "HOL/src/n-bit/alignmentScript.sml",
+  "hol_name": "align_0",
+  "hol_line": 35,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture align_0_typed (hol_alignment_words_typed_probe.out): HOL align (0 :num) (w : α word) = w. Lean holAlign_zero keeps binder w, renders α word as BitVec width with [NeZero width], and has no premise. The proof rewrites with holAlign_eq_div, applies BitVec.eq_of_toNat_eq, and simplifies 2^0 = 1 and the modulo bound. No other difference."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holAlign_idem",
+  "hol_path": "HOL/src/n-bit/alignmentScript.sml",
+  "hol_name": "align_align",
+  "hol_line": 41,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture align_align_typed (hol_alignment_words_typed_probe.out): HOL ∀(p :num) (w : α word). align p (align p w) = align p w. Lean holAlign_idem keeps binder order p, w and the standard positive-width BitVec translation [NeZero width], with no premise. The proof uses holAlign_eq_div twice and BitVec.eq_of_toNat_eq, reduces both sides modulo 2^width using Nat.mod_eq_of_lt on (w.toNat / 2^p * 2^p), and cancels the outer 2^p division with Nat.mul_div_cancel. No other difference."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holAlign_of_aligned",
+  "hol_path": "HOL/src/n-bit/alignmentScript.sml",
+  "hol_name": "align_aligned",
+  "hol_line": 53,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture align_aligned_typed (hol_alignment_words_typed_probe.out): HOL ∀(p :num) (w : α word). aligned p w ⇒ align p w = w. Lean holAlign_of_aligned keeps binder order p, w, renders the Bool premise as holAligned p w = true in the single hypothesis h, and has the same conclusion holAlign p w = w with [NeZero width]. The proof unfolds holAligned to expose the decision of holAlign p w = w. No other difference."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holByteAligned_iff_byteAlign",
+  "hol_path": "HOL/src/n-bit/alignmentScript.sml",
+  "hol_name": "byte_align_aligned",
+  "hol_line": 464,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture byte_align_aligned_typed (hol_alignment_words_typed_probe.out): HOL byte_aligned (x : α word) ⇔ byte_align x = x. Lean holByteAligned_iff_byteAlign keeps binder x, renders the Bool predicate as holByteAligned x = true, and keeps the same iff with holByteAlign x = x under [NeZero width]. The proof unfolds holByteAligned, holAligned and holByteAlign and lets decide_eq_true close the iff. No premise or other change."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holByteAligned_add",
+  "hol_path": "HOL/src/n-bit/alignmentScript.sml",
+  "hol_name": "byte_aligned_add",
+  "hol_line": 469,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture byte_aligned_add_typed (hol_alignment_words_typed_probe.out): HOL byte_aligned (x : α word) ∧ byte_aligned (y : α word) ⇒ byte_aligned (x + y). Lean holByteAligned_add keeps binder order x, y, keeps HOL's conjunction premise as the single hypothesis h : holByteAligned x = true ∧ holByteAligned y = true, and concludes holByteAligned (x + y) = true under [NeZero width]. The proof unfolds holByteAligned at hx, hy and the goal, then applies the tagged alignedAddSub at log2Zero = holLOG2 (width / 8); no 8 ≤ width premise is added and HOL's unconstrained LOG2 0 stays on both sides. No other difference."
 }
 ]
