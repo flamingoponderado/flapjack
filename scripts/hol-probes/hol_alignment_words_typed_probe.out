@@ -109,3 +109,23 @@ word_eq_0_typed=∀(w :α word). w = (0w :α word) ⇔ ∀(i :num). i < dimindex
 word_bit_typed=∀(w :α word) (b :num). b < dimindex (:α) ⇒ (w ' b ⇔ word_bit b w)
 word_bit_n2w_typed=∀(b :num) (n :num). word_bit b (n2w n :α word) ⇔ b ≤ dimindex (:α) − (1 :num) ∧ BIT b n
 WORD_EQ_typed=∀(v :α word) (w :α word). (∀(x :num). x < dimindex (:α) ⇒ (word_bit x v ⇔ word_bit x w)) ⇔ v = w
+WORD_ADD_0_typed=(∀(w :α word). w + (0w :α word) = w) ∧ ∀(w :α word). (0w :α word) + w = w
+WORD_ADD_ASSOC_typed=∀(v :α word) (w :α word) (x :α word). v + (w + x) = v + w + x
+WORD_MULT_ASSOC_typed=∀(v :α word) (w :α word) (x :α word). v * (w * x) = v * w * x
+WORD_ADD_COMM_typed=∀(v :α word) (w :α word). v + w = w + v
+WORD_MULT_COMM_typed=∀(v :α word) (w :α word). v * w = w * v
+WORD_MULT_CLAUSES_typed=∀(v :α word) (w :α word). (0w :α word) * v = (0w :α word) ∧ v * (0w :α word) = (0w :α word) ∧ (1w :α word) * v = v ∧ v * (1w :α word) = v ∧ (v + (1w :α word)) * w = v * w + w ∧ v * (w + (1w :α word)) = v + v * w
+WORD_LEFT_ADD_DISTRIB_typed=∀(v :α word) (w :α word) (x :α word). v * (w + x) = v * w + v * x
+WORD_RIGHT_ADD_DISTRIB_typed=∀(v :α word) (w :α word) (x :α word). (v + w) * x = v * x + w * x
+WORD_ADD_SUB_ASSOC_typed=∀(v :α word) (w :α word) (x :α word). v + w − x = v + (w − x)
+WORD_ADD_SUB_SYM_typed=∀(v :α word) (w :α word) (x :α word). v + w − x = v − x + w
+WORD_ADD_LINV_typed=∀(w :α word). -w + w = (0w :α word)
+WORD_ADD_RINV_typed=∀(w :α word). w + -w = (0w :α word)
+WORD_SUB_REFL_typed=∀(w :α word). w − w = (0w :α word)
+WORD_SUB_ADD2_typed=∀(v :α word) (w :α word). v + (w − v) = w
+WORD_ADD_SUB_typed=∀(v :α word) (w :α word). v + w − w = v
+WORD_SUB_ADD_typed=∀(v :α word) (w :α word). v − w + w = v
+WORD_ADD_EQ_SUB_typed=∀(v :α word) (w :α word) (x :α word). v + w = x ⇔ v = x − w
+WORD_ADD_INV_0_EQ_typed=∀(v :α word) (w :α word). v + w = v ⇔ w = (0w :α word)
+WORD_EQ_ADD_LCANCEL_typed=∀(v :α word) (w :α word) (x :α word). v + w = v + x ⇔ w = x
+WORD_EQ_ADD_RCANCEL_typed=∀(v :α word) (w :α word) (x :α word). v + w = x + w ⇔ v = x
