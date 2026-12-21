@@ -171616,5 +171616,165 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with typed capture WORD_EXTRACT_OVER_BITWISE_typed (hol_alignment_words_typed_probe.out): HOL is a three-conjunct conjunction over ∀h l (v : α word) (w : α word) with independent result word types β, γ and δ for the and, or and xor conjuncts, stating that (h >< l) distributes over those bitwise operations. Lean holWordExtract_over_bitwise keeps the same conjunct and binder orders h, l, v, w and the independent result widths as {inWidth}, {outWidthAnd}, {outWidthOr}, {outWidthXor} each with its own [NeZero] discharge. It renders word_extract by the tagged word_extract_def renderer holWordExtractWidth and the operators as &&&, ||| and ^^^. The proof unfolds holWordExtractWidth and rewrites the tagged holSetWidth_over_bitwise and holWordBits_over_bitwise conjuncts. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordSlice_over_bitwise",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_SLICE_OVER_BITWISE",
+  "hol_line": 2251,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_SLICE_OVER_BITWISE_typed (hol_alignment_words_typed_probe.out): HOL is a three-conjunct conjunction over ∀h l (v : α word) (w : α word), stating that (h '' l) distributes over word bitwise and, or and xor. Lean holWordSlice_over_bitwise keeps the same conjunct and binder orders h, l, v, w, renders h '' l as the tagged holWordSlice, && as &&&, ‖ as ||| and ⊕ as ^^^ under [NeZero width]. The proof compares getLsbD bits with getLsbD_holFcpWord and BitVec.getLsbD_and/or/xor, closing the Boolean distribution with Bool.and_or_distrib_left and Bool.and_xor_distrib_left. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordBits_min_high",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_BITS_MIN_HIGH",
+  "hol_line": 2129,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_BITS_MIN_HIGH_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w : α word) (h : num) (l : num), dimindex (:α) - 1 < h ⇒ (h -- l) w = (dimindex (:α) - 1 -- l) w. Lean holWordBits_min_high keeps the binder order w, h, l and the premise hh : width - 1 < h, renders dimindex as width and h -- l as the tagged holWordBits under [NeZero width]. The proof compares getLsbD bits using getLsbD_holFcpWord and min h (width - 1) = width - 1 from hh. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordBits_comp",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_BITS_COMP_THM",
+  "hol_line": 1969,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_BITS_COMP_THM_typed (hol_alignment_words_typed_probe.out): HOL is ∀h1 l1 h2 l2 (w : α word), (h2 -- l2) ((h1 -- l1) w) = ((MIN h1 (h2 + l1)) -- (l2 + l1)) w. Lean holWordBits_comp keeps the binder order h1, l1, h2, l2, w, renders MIN as Nat.min and each h -- l as the tagged holWordBits under [NeZero width], including the HOL parentheses of the lower slice bound l2 + l1. The proof compares getLsbD bits with getLsbD_holFcpWord and the min/omega predicate equivalence. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordBits_eq_extract",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_BITS_EXTRACT",
+  "hol_line": 1978,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_BITS_EXTRACT_typed (hol_alignment_words_typed_probe.out): HOL is ∀(h l : num) (w : α word), (h -- l) w = ((h >< l) w : α word). Lean holWordBits_eq_extract keeps the binder order h, l, w, renders h -- l as the tagged holWordBits and h >< l as the tagged holWordExtractWidth with inWidth and outWidth both width under [NeZero width]. The proof unfolds holWordExtractWidth and applies BitVec.setWidth_eq. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordBits_lsr",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_BITS_LSR",
+  "hol_line": 1984,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_BITS_LSR_typed (hol_alignment_words_typed_probe.out): HOL is ∀(h l : num) (w : α word) (n : num), (h -- l) w >>> n = (h -- (l + n)) w. Lean holWordBits_lsr keeps the binder order h, l, w, n, renders >>> as >>> and h -- l as the tagged holWordBits under [NeZero width], with lower bound l + n. The proof compares getLsbD bits using getLsbD_holFcpWord and BitVec.getLsbD_ushiftRight. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordBits_zero",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_BITS_ZERO",
+  "hol_line": 1991,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_BITS_ZERO_typed (hol_alignment_words_typed_probe.out): HOL is ∀(h l : num) (w : α word), h < l ⇒ (h -- l) w = (0w : α word). Lean holWordBits_zero keeps the binder order h, l, w with the single premise hh : h < l, renders h -- l as the tagged holWordBits and the result as 0 under [NeZero width]. The proof compares getLsbD bits and derives the negation of the slice predicate from hh. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordBits_zero2",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_BITS_ZERO2",
+  "hol_line": 1998,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_BITS_ZERO2_typed (hol_alignment_words_typed_probe.out): HOL is ∀(h l : num), (h -- l) (0w : α word) = (0w : α word). Lean holWordBits_zero2 keeps the binder order h, l, renders h -- l as the tagged holWordBits and both zero words as 0 under [NeZero width]. The proof compares getLsbD bits with getLsbD_holFcpWord and the zero word bit. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordBits_zero3",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_BITS_ZERO3",
+  "hol_line": 2004,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_BITS_ZERO3_typed (hol_alignment_words_typed_probe.out): HOL is ∀(h l : num) (w : α word), dimindex (:α) ≤ l ⇒ (h -- l) w = (0w : α word). Lean holWordBits_zero3 keeps the binder order h, l, w with the single premise hh : width ≤ l, renders dimindex as width, h -- l as the tagged holWordBits and the result as 0 under [NeZero width]. The proof compares getLsbD bits and derives the negation of the slice predicate from hh. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordBits_all",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_ALL_BITS",
+  "hol_line": 2115,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_ALL_BITS_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w : α word) (h : num), dimindex (:α) - 1 ≤ h ⇒ (h -- 0) w = w. Lean holWordBits_all keeps the binder order w, h with the single premise hh : width - 1 ≤ h, renders dimindex as width, h -- 0 as the tagged holWordBits with lower bound 0, and retains the left word w under [NeZero width]. The proof compares getLsbD bits using getLsbD_holFcpWord and the range hypothesis. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordExtract_all",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "EXTRACT_ALL_BITS",
+  "hol_line": 2123,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture EXTRACT_ALL_BITS_typed (hol_alignment_words_typed_probe.out): HOL is ∀(h : num) (w : α word), dimindex (:α) - 1 ≤ h ⇒ ((h >< 0) w : β word) = (w2w w : β word). Lean holWordExtract_all keeps the binder order h, w with the single premise hh : width - 1 ≤ h, adds the independent result width {outWidth : Nat} with its own [NeZero outWidth], renders h >< 0 as the tagged holWordExtractWidth with inWidth width and outWidth outWidth, and w2w as BitVec.setWidth outWidth. The proof rewrites with the tagged holWordBits_all and unfolds holWordExtractWidth. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordSlice_shift",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_SLICE_THM",
+  "hol_line": 2049,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_SLICE_THM_typed (hol_alignment_words_typed_probe.out): HOL is ∀(h l : num) (w : α word), (h '' l) w = (h -- l) w << l. Lean holWordSlice_shift keeps the binder order h, l, w, renders h '' l as the tagged holWordSlice, h -- l as the tagged holWordBits and << as <<< under [NeZero width]. The proof compares getLsbD bits using getLsbD_holFcpWord and BitVec.getLsbD_shiftLeft, splitting on l ≤ i. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordSlice_zero",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_SLICE_ZERO",
+  "hol_line": 2055,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_SLICE_ZERO_typed (hol_alignment_words_typed_probe.out): HOL is ∀(h l : num) (w : α word), h < l ⇒ (h '' l) w = (0w : α word). Lean holWordSlice_zero keeps the binder order h, l, w with the single premise hh : h < l, renders h '' l as the tagged holWordSlice and the result as 0 under [NeZero width]. The proof compares getLsbD bits and derives the negation of the slice predicate from hh. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordSlice_zero2",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_SLICE_ZERO2",
+  "hol_line": 2062,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_SLICE_ZERO2_typed (hol_alignment_words_typed_probe.out): HOL is ∀(l h : num), (h '' l) (0w : α word) = (0w : α word). Lean holWordSlice_zero2 keeps the HOL binder order l, h (not h, l), renders h '' l as the tagged holWordSlice and both zero words as 0 under [NeZero width]. The proof compares getLsbD bits with getLsbD_holFcpWord and the zero word bit. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordSlice_bits",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_SLICE_BITS_THM",
+  "hol_line": 2065,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_SLICE_BITS_THM_typed (hol_alignment_words_typed_probe.out): HOL is ∀(h : num) (w : α word), (h '' 0) w = (h -- 0) w. Lean holWordSlice_bits keeps the binder order h, w, renders h '' 0 as the tagged holWordSlice and h -- 0 as the tagged holWordBits under [NeZero width]. The proof compares getLsbD bits with getLsbD_holFcpWord. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordBits_slice",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_BITS_SLICE_THM",
+  "hol_line": 2070,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_BITS_SLICE_THM_typed (hol_alignment_words_typed_probe.out): HOL is ∀(h l : num) (w : α word), (h -- l) ((h '' l) w) = (h -- l) w. Lean holWordBits_slice keeps the binder order h, l, w, renders each h -- l as the tagged holWordBits and h '' l as the tagged holWordSlice under [NeZero width]. The proof compares getLsbD bits with getLsbD_holFcpWord, splitting on the slice predicate. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordSlice_comp",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_SLICE_COMP_THM",
+  "hol_line": 2077,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_SLICE_COMP_THM_typed (hol_alignment_words_typed_probe.out): HOL is ∀(h : num) (m' : num) (m : num) (l : num) (w : α word), l ≤ m ∧ m' = m + 1 ∧ m < h ⇒ (h '' m') w ‖ (m '' l) w = (h '' l) w. Lean holWordSlice_comp keeps the binder order h, m', m, l, w, keeps the whole conjunction as the single hypothesis hh : l ≤ m ∧ m' = m + 1 ∧ m < h, renders each slice as the tagged holWordSlice, ‖ as ||| under [NeZero width]. The proof destructs hh, compares getLsbD bits with getLsbD_holFcpWord and BitVec.getLsbD_or, and proves the bit-predicate union equivalence. No premise is added, dropped or curried."
 }
 ]
