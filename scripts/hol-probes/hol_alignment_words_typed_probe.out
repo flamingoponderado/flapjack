@@ -225,3 +225,19 @@ WORD_ADD_LSL_typed=∀(n :num) (a :α word) (b :α word). (a + b) ≪ n = a ≪ 
 WORD_2COMP_LSL_typed=∀(n :num) (a :α word). -a ≪ n = -(a ≪ n)
 LSR_BITWISE_typed=(∀(n :num) (v :α word) (w :α word). w ⋙ n && v ⋙ n = (w && v) ⋙ n) ∧ (∀(n :num) (v :α word) (w :α word). w ⋙ n ‖ v ⋙ n = (w ‖ v) ⋙ n) ∧ ∀(n :num) (v :α word) (w :α word). w ⋙ n ⊕ v ⋙ n = (w ⊕ v) ⋙ n
 LSL_BITWISE_typed=(∀(n :num) (v :α word) (w :α word). w ≪ n && v ≪ n = (w && v) ≪ n) ∧ (∀(n :num) (v :α word) (w :α word). w ≪ n ‖ v ≪ n = (w ‖ v) ≪ n) ∧ ∀(n :num) (v :α word) (w :α word). w ≪ n ⊕ v ≪ n = (w ⊕ v) ≪ n
+ASR_ADD_typed=∀(w :α word) (m :num) (n :num). w ≫ m ≫ n = w ≫ (m + n)
+LSR_ADD_typed=∀(w :α word) (m :num) (n :num). w ⋙ m ⋙ n = w ⋙ (m + n)
+LSL_ADD_typed=∀(w :α word) (m :num) (n :num). w ≪ m ≪ n = w ≪ (m + n)
+ASR_LIMIT_typed=∀(w :α word) (n :num). dimindex (:α) ≤ n ⇒ w ≫ n = if word_msb w then (UINT_MAXw :α word) else (0w :α word)
+ASR_UINT_MAX_typed=∀(n :num). (UINT_MAXw :α word) ≫ n = (UINT_MAXw :α word)
+LSR_LIMIT_typed=∀(w :α word) (n :num). dimindex (:α) ≤ n ⇒ w ⋙ n = (0w :α word)
+LSL_LIMIT_typed=∀(w :α word) (n :num). dimindex (:α) ≤ n ⇒ w ≪ n = (0w :α word)
+LSL_ONE_typed=∀(w :α word). w ≪ (1 :num) = w + w
+ROR_UINT_MAX_typed=∀(n :num). (UINT_MAXw :α word) ⇄ n = (UINT_MAXw :α word)
+SHIFT_ZERO_typed=(∀(a :α word). a ≪ (0 :num) = a) ∧ (∀(a :β word). a ≫ (0 :num) = a) ∧ (∀(a :γ word). a ⋙ (0 :num) = a) ∧ (∀(a :δ word). a ⇆ (0 :num) = a) ∧ ∀(a :ε word). a ⇄ (0 :num) = a
+ZERO_SHIFT_typed=(∀(n :num). (0w :α word) ≪ n = (0w :α word)) ∧ (∀(n :num). (0w :α word) ≫ n = (0w :α word)) ∧ (∀(n :num). (0w :α word) ⋙ n = (0w :α word)) ∧ (∀(n :num). (0w :α word) ⇆ n = (0w :α word)) ∧ ∀(n :num). (0w :α word) ⇄ n = (0w :α word)
+ROR_ADD_typed=∀(w :α word) (m :num) (n :num). w ⇄ m ⇄ n = w ⇄ (m + n)
+ROR_CYCLE_typed=∀(w :α word) (n :num). w ⇄ (n * dimindex (:α)) = w
+ROR_MOD_typed=∀(w :α word) (n :num). w ⇄ (n MOD dimindex (:α)) = w ⇄ n
+ROL_MOD_typed=∀(w :α word) (n :num). w ⇆ (n MOD dimindex (:α)) = w ⇆ n
+ROR_ROL_typed=∀(w :α word) (n :num). w ⇄ n ⇆ n = w ∧ w ⇆ n ⇄ n = w

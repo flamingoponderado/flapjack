@@ -3646,4 +3646,132 @@ theorem holWordNeg_lsl {width : Nat} [NeZero width] (n : Nat)
     (-a) <<< n = -(a <<< n) := by
   rw [holWordMul_lsl (-a) n, holWordMul_lsl a n, BitVec.mul_neg]
 
+/-- Original `ASR_ADD` (`wordsScript.sml:3430`):
+    `w >> m >> n = w >> (m + n)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "ASR_ADD" 3430
+  (words_as_type_indexed_bitvec)]
+theorem holWordAsr_add {width : Nat} [NeZero width] (w : BitVec width)
+    (m n : Nat) :
+    (w.sshiftRight m).sshiftRight n = w.sshiftRight (m + n) :=
+  (BitVec.sshiftRight_add).symm
+
+/-- Original `LSR_ADD` (`wordsScript.sml:3437`):
+    `w >>> m >>> n = w >>> (m + n)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "LSR_ADD" 3437
+  (words_as_type_indexed_bitvec)]
+theorem holWordLsr_add {width : Nat} [NeZero width] (w : BitVec width)
+    (m n : Nat) :
+    (w >>> m) >>> n = w >>> (m + n) := by
+  apply BitVec.eq_of_toNat_eq
+  simp only [BitVec.toNat_ushiftRight]
+  rw [Nat.shiftRight_add]
+
+/-- Original `LSL_ADD` (`wordsScript.sml:3450`):
+    `w << m << n = w << (m + n)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "LSL_ADD" 3450
+  (words_as_type_indexed_bitvec)]
+theorem holWordLsl_add {width : Nat} [NeZero width] (w : BitVec width)
+    (m n : Nat) :
+    (w <<< m) <<< n = w <<< (m + n) :=
+  (BitVec.shiftLeft_add w m n).symm
+
+/-- Original `ASR_UINT_MAX` (`wordsScript.sml:3463`):
+    `word_T >> n = word_T`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "ASR_UINT_MAX" 3463
+  (words_as_type_indexed_bitvec)]
+theorem holWordAsr_wordT {width : Nat} [NeZero width] (n : Nat) :
+    (BitVec.allOnes width : BitVec width).sshiftRight n =
+      BitVec.allOnes width := by
+  apply BitVec.eq_of_toNat_eq
+  rw [BitVec.toNat_sshiftRight, BitVec.toNat_allOnes]
+  have hpos : 0 < width := Nat.pos_of_ne_zero (NeZero.ne width)
+  have hmsb : (BitVec.allOnes width : BitVec width).msb = true :=
+    BitVec.msb_allOnes hpos
+  simp [hmsb]
+
+/-- Original `LSR_LIMIT` (`wordsScript.sml:3468`):
+    `dimindex ≤ n ⇒ w >>> n = 0w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "LSR_LIMIT" 3468
+  (words_as_type_indexed_bitvec)]
+theorem holWordLsr_limit {width : Nat} [NeZero width] (w : BitVec width)
+    (n : Nat) (h : width ≤ n) :
+    w >>> n = 0 :=
+  BitVec.ushiftRight_eq_zero h
+
+/-- Original `LSL_LIMIT` (`wordsScript.sml:3474`):
+    `dimindex ≤ n ⇒ w << n = 0w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "LSL_LIMIT" 3474
+  (words_as_type_indexed_bitvec)]
+theorem holWordLsl_limit {width : Nat} [NeZero width] (w : BitVec width)
+    (n : Nat) (h : width ≤ n) :
+    w <<< n = 0 :=
+  BitVec.shiftLeft_eq_zero h
+
+/-- Original `LSL_ONE` (`wordsScript.sml:3503`):
+    `w << 1 = w + w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "LSL_ONE" 3503
+  (words_as_type_indexed_bitvec)]
+theorem holWordLsl_one {width : Nat} [NeZero width] (w : BitVec width) :
+    w <<< 1 = w + w := by
+  rw [BitVec.shiftLeft_eq_mul_twoPow]
+  have htwo : BitVec.twoPow width 1 = (2 : BitVec width) := by
+    apply BitVec.eq_of_toNat_eq
+    simp [BitVec.toNat_twoPow, BitVec.toNat_ofNat]
+  rw [htwo]
+  simpa using (BitVec.mul_two (x := w))
+
+/-- Original `ROR_UINT_MAX` (`wordsScript.sml:3514`):
+    `word_T #>> n = word_T`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "ROR_UINT_MAX" 3514
+  (words_as_type_indexed_bitvec)]
+theorem holWordRor_wordT {width : Nat} [NeZero width] (n : Nat) :
+    (BitVec.allOnes width : BitVec width).rotateRight n =
+      BitVec.allOnes width := by
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  rw [BitVec.getLsbD_rotateRight, BitVec.getLsbD_allOnes]
+  have hpos : 0 < width := Nat.pos_of_ne_zero (NeZero.ne width)
+  have hlt : n % width < width := Nat.mod_lt _ hpos
+  by_cases hc : i < width - n % width
+  · have h1 : n % width + i < width := by omega
+    simp [hc, h1, hi]
+  · have h2 : i - (width - n % width) < width := by omega
+    simp [hc, h2, hi]
+
+/-- Flapjack-only helper decomposing `rotateRightAux` at zero for
+    `holWordRor_cycle`; it has no standalone HOL declaration. -/
+private theorem rotateRightAux_zero {width : Nat} (x : BitVec width) :
+    x.rotateRightAux 0 = x := by
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  rw [BitVec.getLsbD_rotateRightAux_of_lt (r := 0) (x := x) (i := i) hi]
+  simp
+
+/-- Original `ROR_CYCLE` (`wordsScript.sml:3482`):
+    `w #>> (n * dimindex) = w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "ROR_CYCLE" 3482
+  (words_as_type_indexed_bitvec)]
+theorem holWordRor_cycle {width : Nat} [NeZero width] (w : BitVec width)
+    (n : Nat) :
+    w.rotateRight (n * width) = w := by
+  simp [BitVec.rotateRight, rotateRightAux_zero]
+
+/-- Original `ROR_MOD` (`wordsScript.sml:3488`):
+    `w #>> (n MOD dimindex) = w #>> n`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "ROR_MOD" 3488
+  (words_as_type_indexed_bitvec)]
+theorem holWordRor_mod {width : Nat} [NeZero width] (w : BitVec width)
+    (n : Nat) :
+    w.rotateRight (n % width) = w.rotateRight n := by
+  simp [BitVec.rotateRight]
+
+/-- Original `ROL_MOD` (`wordsScript.sml:3494`):
+    `w #<< (n MOD dimindex) = w #<< n`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "ROL_MOD" 3494
+  (words_as_type_indexed_bitvec)]
+theorem holWordRol_mod {width : Nat} [NeZero width] (w : BitVec width)
+    (n : Nat) :
+    w.rotateLeft (n % width) = w.rotateLeft n := by
+  simp [BitVec.rotateLeft]
+
 end Flapjack

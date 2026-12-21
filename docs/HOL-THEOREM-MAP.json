@@ -173156,5 +173156,115 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with typed capture WORD_2COMP_LSL_typed (hol_alignment_words_typed_probe.out): HOL is ∀(n :num) (a :α word). -a ≪ n = -(a ≪ n). Lean holWordNeg_lsl keeps binder order n, a, renders ≪ by <<<, rewrites both shifts by the tagged holWordMul_lsl and closes with BitVec.mul_neg. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordAsr_add",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "ASR_ADD",
+  "hol_line": 3430,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture ASR_ADD_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word) (m n :num). w ≫ m ≫ n = w ≫ (m + n). Lean holWordAsr_add keeps binder order w, m, n, renders ≫ by BitVec.sshiftRight in the same left-associated nesting, and closes by the symmetry of BitVec.sshiftRight_add. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordLsr_add",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "LSR_ADD",
+  "hol_line": 3437,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture LSR_ADD_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word) (m n :num). w ⋙ m ⋙ n = w ⋙ (m + n). Lean holWordLsr_add keeps binder order w, m, n, renders ⋙ by BitVec logical shift right >>>, and proves the equality by BitVec.eq_of_toNat_eq using BitVec.toNat_ushiftRight and Nat.shiftRight_add. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordLsl_add",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "LSL_ADD",
+  "hol_line": 3450,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture LSL_ADD_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word) (m n :num). w ≪ m ≪ n = w ≪ (m + n). Lean holWordLsl_add keeps binder order w, m, n, renders ≪ by <<<, and closes by the symmetry of BitVec.shiftLeft_add. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordAsr_wordT",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "ASR_UINT_MAX",
+  "hol_line": 3463,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture ASR_UINT_MAX_typed (hol_alignment_words_typed_probe.out): HOL is ∀(n :num). (UINT_MAXw :α word) ≫ n = (UINT_MAXw :α word). Lean holWordAsr_wordT keeps binder n, renders UINT_MAXw by BitVec.allOnes width and ≫ by BitVec.sshiftRight, and proves equality by BitVec.eq_of_toNat_eq using BitVec.toNat_sshiftRight, BitVec.toNat_allOnes and BitVec.msb_allOnes with width positivity from NeZero. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordLsr_limit",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "LSR_LIMIT",
+  "hol_line": 3468,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture LSR_LIMIT_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word) (n :num). dimindex (:α) ≤ n ⇒ w ⋙ n = (0w :α word). Lean holWordLsr_limit keeps binder order w, n and the single hypothesis h : width ≤ n, renders ⋙ by >>> and 0w by 0, and closes by BitVec.ushiftRight_eq_zero. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordLsl_limit",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "LSL_LIMIT",
+  "hol_line": 3474,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture LSL_LIMIT_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word) (n :num). dimindex (:α) ≤ n ⇒ w ≪ n = (0w :α word). Lean holWordLsl_limit keeps binder order w, n and the single hypothesis h : width ≤ n, renders ≪ by <<< and 0w by 0, and closes by BitVec.shiftLeft_eq_zero. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordLsl_one",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "LSL_ONE",
+  "hol_line": 3503,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture LSL_ONE_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word). w ≪ (1 :num) = w + w. Lean holWordLsl_one keeps binder w, renders ≪ by <<< and the addition literally, rewrites with BitVec.shiftLeft_eq_mul_twoPow, identifies twoPow width 1 with 2 by toNat equality, and closes by BitVec.mul_two. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordRor_wordT",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "ROR_UINT_MAX",
+  "hol_line": 3514,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture ROR_UINT_MAX_typed (hol_alignment_words_typed_probe.out): HOL is ∀(n :num). (UINT_MAXw :α word) ⇄ n = (UINT_MAXw :α word). Lean holWordRor_wordT keeps binder n, renders UINT_MAXw by BitVec.allOnes width and ⇄ by BitVec.rotateRight, and proves equality by getLsbD extensionality using BitVec.getLsbD_rotateRight, BitVec.getLsbD_allOnes and width positivity for n % width < width. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordRor_cycle",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "ROR_CYCLE",
+  "hol_line": 3482,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture ROR_CYCLE_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word) (n :num). w ⇄ (n * dimindex (:α)) = w. Lean holWordRor_cycle keeps binder order w, n, renders ⇄ by BitVec.rotateRight and dimindex by width, and simplifies n * width modulo width to zero; a private Flapjack-only rotateRightAux_zero helper closes the remaining rotateRightAux 0 = w step. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordRor_mod",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "ROR_MOD",
+  "hol_line": 3488,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture ROR_MOD_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word) (n :num). w ⇄ (n MOD dimindex (:α)) = w ⇄ n. Lean holWordRor_mod keeps binder order w, n, renders ⇄ by BitVec.rotateRight and MOD by %, and proves the equality by simp using the rotateRight definition's reduction modulo width. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordRol_mod",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "ROL_MOD",
+  "hol_line": 3494,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture ROL_MOD_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word) (n :num). w ⇆ (n MOD dimindex (:α)) = w ⇆ n. Lean holWordRol_mod keeps binder order w, n, renders ⇆ by BitVec.rotateLeft and MOD by %, and proves the equality by simp using the rotateLeft definition's reduction modulo width. No premise is added."
 }
 ]
