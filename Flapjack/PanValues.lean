@@ -524,13 +524,14 @@ decreasing_by
   simp_wf
 
 /-- Flapjack's context-parameterized scalar-shape function. The
-    `StructContext` argument is unused, so this is the context-free tagged
-    exact `panSemShapeOf` port with an extra (vacuous) parameter; the equality
+    `StructContext` argument is unused, so this is the context-free generic
+    `panSemShapeOf` port with an extra (vacuous) parameter; the equality
     `panValueShape context value = panSemShapeOf value` is proved as
     `panValueShape_eq_panSemShapeOf_tagged` in `Pancake/Semantics/PanSem.lean` (bead
     `flapjack-pxn.18.3.6.4`). It stays untagged because HOL `shape_of` has no
     context parameter, and production callers may eventually be routed through
-    `panSemShapeOf` directly. -/
+    `panSemShapeOf` directly. The exact MlString-named, width-indexed HOL port
+    is the tagged `shapeOfHOLExact` (`PanSem/ValueHOL.lean`, `shape_of_def`). -/
 def panValueShape (context : StructContext) : PanValue α → Shape
   | .word _ => .one
   | .rStruct fields => .comb (fields.map (panValueShape context))
@@ -1121,7 +1122,7 @@ theorem panValueFlatLoadFields_shape [BEq α] [Add α] (structs : StructContext)
     tags with String `==`, so it agrees with HOL `=` only at lawful String
     equality instances; it is therefore untagged (see bead
     `flapjack-pxn.18.3.6.4`).  `evaluateDecls` uses it together with
-    `panValueShape`, which is proved equal to the tagged exact `panSemShapeOf`
+    `panValueShape`, which is proved equal to the generic `panSemShapeOf`
     (`panValueShape_eq_panSemShapeOf_tagged`). -/
 def panShapeMatches : Shape → Shape → Bool
   | .one, .one => true
@@ -1386,7 +1387,8 @@ def panValueFieldsHaveShapes (context : StructContext) :
        (ZIP (MAP SND info.fields, field_vals))`, computing the value shape
     inside the predicate as HOL's `λ` does).
     `panValueShape` is the context-free twin of HOL `shape_of`
-    (`Flapjack.Pancake.Semantics.panSemShapeOf`, the tagged exact port) and
+    (`Flapjack.Pancake.Semantics.panSemShapeOf`, the generic production-carrier
+    port; the exact tagged counterpart is `shapeOfHOLExact`) and
     `panShapeMatches` is the Bool rendering of structural `=` on `Shape`; the
     comparison keeps the context shape on the left, as HOL's `λs v. s = shape_of v`
     does. -/

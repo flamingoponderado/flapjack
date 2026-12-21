@@ -61,8 +61,9 @@ termination_by value => sizeOf value
 
 /-- Flapjack's context-parameterized scalar-shape function `panValueShape`
     (`Flapjack/PanValues.lean`) ignores its `StructContext` argument and is
-    computed by exactly the same three clauses as the tagged exact
-    `panSemShapeOf`.  This proves the two functions agree for every context,
+    computed by exactly the same three clauses as the generic production-carrier
+    `panSemShapeOf` (whose exact tagged MlString-named counterpart is
+    `shapeOfHOLExact`).  This proves the two functions agree for every context,
     which is the alignment used by `evaluateDecls` (bead
     `flapjack-pxn.18.3.6.4`).  `panValueShape` itself stays untagged because
     HOL `shape_of` has no context parameter. -/
