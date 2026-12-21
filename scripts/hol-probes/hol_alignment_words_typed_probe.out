@@ -99,3 +99,13 @@ WORD_EXTRACT_ZERO2_typed=∀(h :num) (l :num). ((h >< l) (0w :β word) :α word)
 WORD_EXTRACT_ZERO3_typed=∀(h :num) (l :num) (w :α word). dimindex (:α) ≤ l ⇒ ((h >< l) w :β word) = (0w :β word)
 WORD_EXTRACT_MIN_HIGH_typed=(∀(h :num) (l :num) (w :α word). dimindex (:α) ≤ dimindex (:β) + l ∧ dimindex (:α) ≤ h ⇒ ((h >< l) w :β word) = ((dimindex (:α) − (1 :num) >< l) w :β word)) ∧ ∀(h :num) (l :num) (w :α word). dimindex (:β) + l < dimindex (:α) ∧ dimindex (:β) + l ≤ h ⇒ ((h >< l) w :β word) = ((dimindex (:β) + l − (1 :num) >< l) w :β word)
 WORD_EXTRACT_COMP_THM_typed=∀(w :γ word) (h :num) (l :num) (m :num) (n :num). ((h >< l) ((m >< n) w :β word) :α word) = ((MIN m (MIN (h + n) (MIN (dimindex (:γ) − (1 :num)) (dimindex (:β) + n − (1 :num)))) >< l + n) w :α word)
+w2n_11_typed=∀(v :α word) (w :α word). w2n v = w2n w ⇔ v = w
+w2n_lt_typed=∀(w :α word). w2n w < dimword (:α)
+word_0_n2w_typed=w2n (0w :α word) = (0 :num)
+word_1_n2w_typed=w2n (1w :α word) = (1 :num)
+w2n_eq_0_typed=∀(w :α word). w2n w = (0 :num) ⇔ w = (0w :α word)
+word_0_typed=∀(i :num). i < dimindex (:α) ⇒ ¬(0w :α word) ' i
+word_eq_0_typed=∀(w :α word). w = (0w :α word) ⇔ ∀(i :num). i < dimindex (:α) ⇒ ¬w ' i
+word_bit_typed=∀(w :α word) (b :num). b < dimindex (:α) ⇒ (w ' b ⇔ word_bit b w)
+word_bit_n2w_typed=∀(b :num) (n :num). word_bit b (n2w n :α word) ⇔ b ≤ dimindex (:α) − (1 :num) ∧ BIT b n
+WORD_EQ_typed=∀(v :α word) (w :α word). (∀(x :num). x < dimindex (:α) ⇒ (word_bit x v ⇔ word_bit x w)) ⇔ v = w

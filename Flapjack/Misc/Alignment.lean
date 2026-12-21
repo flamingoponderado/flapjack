@@ -2199,4 +2199,131 @@ theorem holWordExtract_comp {inWidth : Nat} {midWidth : Nat} {outWidth : Nat}
     · exact Nat.le_min.mpr ⟨hnpred, hbpred⟩
     · simpa [show i + (l + n) = i + l + n by omega] using hw
 
+/-- Original `w2n_11` (`wordsScript.sml:972`): word equality is `w2n`
+    equality. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "w2n_11" 972
+  (words_as_type_indexed_bitvec)]
+theorem holW2n_inj {width : Nat} [NeZero width] (v w : BitVec width) :
+    v.toNat = w.toNat ↔ v = w := by
+  constructor
+  · exact BitVec.eq_of_toNat_eq
+  · rintro rfl
+    rfl
+
+/-- Original `w2n_lt` (`wordsScript.sml:978`):
+    `w2n w < dimword (:α)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "w2n_lt" 978
+  (words_as_type_indexed_bitvec)]
+theorem holW2n_lt_dimword {width : Nat} [NeZero width] (w : BitVec width) :
+    w.toNat < 2 ^ width :=
+  w.isLt
+
+/-- Original `word_0_n2w` (`wordsScript.sml:984`): `w2n 0w = 0`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_0_n2w" 984
+  (words_as_type_indexed_bitvec)]
+theorem holW2n_zero_word {width : Nat} [NeZero width] :
+    (0 : BitVec width).toNat = 0 :=
+  BitVec.toNat_zero
+
+/-- Original `word_1_n2w` (`wordsScript.sml:989`): `w2n 1w = 1`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_1_n2w" 989
+  (words_as_type_indexed_bitvec)]
+theorem holW2n_one_word {width : Nat} [NeZero width] :
+    (1 : BitVec width).toNat = 1 :=
+  BitVec.toNat_one (Nat.pos_of_ne_zero (NeZero.ne width))
+
+/-- Original `w2n_eq_0` (`wordsScript.sml:994`): `w2n w = 0` iff `w = 0w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "w2n_eq_0" 994
+  (words_as_type_indexed_bitvec)]
+theorem holW2n_eq_zero {width : Nat} [NeZero width] (w : BitVec width) :
+    w.toNat = 0 ↔ w = 0 := by
+  constructor
+  · intro h
+    apply BitVec.eq_of_toNat_eq
+    simp [h]
+  · rintro rfl
+    exact BitVec.toNat_zero
+
+/-- Original `word_0` (`wordsScript.sml:1241`): every in-range bit of `0w`
+    is false. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_0" 1241
+  (words_as_type_indexed_bitvec)]
+theorem holWord_zero_bits {width : Nat} [NeZero width] (i : Nat)
+    (_hi : i < width) :
+    ¬ ((0 : BitVec width).getLsbD i = true) := by
+  simp
+
+/-- Original `word_eq_0` (`wordsScript.sml:1247`): a word is zero iff all its
+    bits are false. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_eq_0" 1247
+  (words_as_type_indexed_bitvec)]
+theorem holWord_eq_zero {width : Nat} [NeZero width] (w : BitVec width) :
+    w = 0 ↔ ∀ i : Nat, i < width → ¬ (w.getLsbD i = true) := by
+  constructor
+  · intro hw i hi
+    subst hw
+    exact holWord_zero_bits i hi
+  · intro h
+    apply BitVec.eq_of_getLsbD_eq
+    intro i hi
+    have hfalse : w.getLsbD i = false := by
+      cases hbit : w.getLsbD i
+      · rfl
+      · exact absurd hbit (h i hi)
+    rw [hfalse]
+    exact (BitVec.getLsbD_zero (w := width) (i := i)).symm
+
+/-- Original `word_bit` (`wordsScript.sml:1668`): an in-range bit `w ' b`
+    equals `word_bit b w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_bit" 1668
+  (words_as_type_indexed_bitvec)]
+theorem holWordGetLsbD_eq_wordBit {width : Nat} [NeZero width]
+    (w : BitVec width) (b : Nat) (hb : b < width) :
+    w.getLsbD b = holWordBit b w := by
+  unfold holWordBit
+  have hpos : 0 < width := Nat.pos_of_ne_zero (NeZero.ne width)
+  have hle : b ≤ width - 1 := by omega
+  simp [hb, hle]
+
+/-- Original `word_bit_n2w` (`wordsScript.sml:1690`):
+    `word_bit b (n2w n) ⇔ b ≤ ^HB ∧ BIT b n`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_bit_n2w" 1690
+  (words_as_type_indexed_bitvec)]
+theorem holWordBit_n2w {width : Nat} [NeZero width] (b n : Nat) :
+    holWordBit b (BitVec.ofNat width n : BitVec width) =
+      (decide (b ≤ width - 1) && n.testBit b) := by
+  have hpos : 0 < width := Nat.pos_of_ne_zero (NeZero.ne width)
+  unfold holWordBit
+  rw [BitVec.getLsbD_ofNat]
+  by_cases hb : b ≤ width - 1
+  · have hlt : b < width := by omega
+    simp [hb, hlt]
+  · have hlt : ¬ b < width := by omega
+    simp [hb, hlt]
+
+/-- Original `WORD_EQ` (`wordsScript.sml:1919`): two words are equal iff all
+    in-range `word_bit` values agree. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_EQ" 1919
+  (words_as_type_indexed_bitvec)]
+theorem holWordEq_bits {width : Nat} [NeZero width] (v w : BitVec width) :
+    (∀ x : Nat, x < width → holWordBit x v = holWordBit x w) ↔ v = w := by
+  have hpos : 0 < width := Nat.pos_of_ne_zero (NeZero.ne width)
+  constructor
+  · intro h
+    apply BitVec.eq_of_getLsbD_eq
+    intro i hi
+    have hbits := h i hi
+    have hle : i ≤ width - 1 := by omega
+    have hvi : holWordBit i v = v.getLsbD i := by
+      unfold holWordBit
+      simp [hi, hle]
+    have hwi : holWordBit i w = w.getLsbD i := by
+      unfold holWordBit
+      simp [hi, hle]
+    rw [hvi, hwi] at hbits
+    exact hbits
+  · rintro rfl
+    intro x _hx
+    rfl
+
 end Flapjack
