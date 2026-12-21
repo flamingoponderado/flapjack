@@ -174296,5 +174296,105 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with typed capture word_div_1_typed (hol_alignment_words_typed_probe.out): HOL is ∀(v :α word). v // (1w :α word) = v. Lean holWordDiv_one keeps binder v and renders // by BitVec division and 1w by (1 : BitVec width). The proof compares toNat with BitVec.toNat_udiv and the private bitVec_toNat_one_eq helper and closes with Nat.div_one. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holN2w_and",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_and_n2w",
+  "hol_line": 1121,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_and_n2w_typed (hol_alignment_words_typed_probe.out): HOL is ∀(n :num) (m :num). (n2w n :α word) && (n2w m :α word) = (n2w (BITWISE (dimindex (:α)) $/\\ n m) :α word). Lean holN2w_and keeps binder order n, m, renders n2w by BitVec.ofNat, word bitwise and by BitVec &&&, and BITWISE (dimindex (:α)) $/\\ by holNumBitwise width (fun x y => x && y). The private holNumBitwise_testBit and holNumBitwise_lt_two_pow helpers prove the bit equation, and the word equality is compared by in-range getLsbD bits using BitVec.getLsbD_and and BitVec.getLsbD_ofNat. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holN2w_or",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_or_n2w",
+  "hol_line": 1127,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_or_n2w_typed (hol_alignment_words_typed_probe.out): HOL is ∀(n :num) (m :num). (n2w n :α word) || (n2w m :α word) = (n2w (BITWISE (dimindex (:α)) $\\/ n m) :α word). Lean holN2w_or keeps binder order n, m, renders n2w by BitVec.ofNat, word bitwise or by BitVec |||, and BITWISE (dimindex (:α)) $\\/ by holNumBitwise width (fun x y => x || y). The proof compares in-range getLsbD bits using BitVec.getLsbD_or, BitVec.getLsbD_ofNat and holNumBitwise_testBit. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holN2w_xor",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_xor_n2w",
+  "hol_line": 1133,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_xor_n2w_typed (hol_alignment_words_typed_probe.out): HOL is ∀(n :num) (m :num). (n2w n :α word) ?? (n2w m :α word) = (n2w (BITWISE (dimindex (:α)) (λ(x :bool) (y :bool). x ⇎ y) n m) :α word). Lean holN2w_xor keeps binder order n, m, renders n2w by BitVec.ofNat, word bitwise xor by BitVec ^^^, and the HOL Boolean inequality operand by fun x y => x != y. The proof compares in-range getLsbD bits using BitVec.getLsbD_xor, BitVec.getLsbD_ofNat and holNumBitwise_testBit. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holN2w_nand",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_nand_n2w",
+  "hol_line": 1139,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_nand_n2w_typed (hol_alignment_words_typed_probe.out): HOL is ∀(n :num) (m :num). (n2w n :α word) ~&& (n2w m :α word) = (n2w (BITWISE (dimindex (:α)) (λ(x :bool) (y :bool). ¬(x ∧ y)) n m) :α word). Lean holN2w_nand keeps binder order n, m, renders n2w by BitVec.ofNat, HOL ~&& by the tagged holWordNand, and the BITWISE operand by fun x y => !(x && y). The proof compares in-range getLsbD bits by unfolding holWordNand through getLsbD_holFcpWord and applying holNumBitwise_testBit. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holN2w_nor",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_nor_n2w",
+  "hol_line": 1145,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_nor_n2w_typed (hol_alignment_words_typed_probe.out): HOL is ∀(n :num) (m :num). (n2w n :α word) ~|| (n2w m :α word) = (n2w (BITWISE (dimindex (:α)) (λ(x :bool) (y :bool). ¬(x ∨ y)) n m) :α word). Lean holN2w_nor keeps binder order n, m, renders n2w by BitVec.ofNat, HOL ~|| by the tagged holWordNor, and the BITWISE operand by fun x y => !(x || y). The proof compares in-range getLsbD bits by unfolding holWordNor through getLsbD_holFcpWord and applying holNumBitwise_testBit. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holN2w_xnor",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_xnor_n2w",
+  "hol_line": 1151,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_xnor_n2w_typed (hol_alignment_words_typed_probe.out): HOL is ∀(n :num) (m :num). (n2w n :α word) ~?? (n2w m :α word) = (n2w (BITWISE (dimindex (:α)) ($<=> :bool -> bool -> bool) n m) :α word). Lean holN2w_xnor keeps binder order n, m, renders n2w by BitVec.ofNat, HOL ~?? by the tagged holWordXnor, and the Boolean equivalence operand by fun x y => x == y. The proof compares in-range getLsbD bits by unfolding holWordXnor through getLsbD_holFcpWord, applying holNumBitwise_testBit and closing the Boolean bit cases. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holWordLo_iff",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_LO",
+  "hol_line": 4570,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_LO_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word) (b :α word). a <₊ b ⇔ w2n a < w2n b. Lean holWordLo_iff keeps binder order a, b, renders HOL <₊ by unsigned BitVec < and w2n by BitVec.toNat, and proves the statement with BitVec.lt_def. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holWordLs_iff",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_LS",
+  "hol_line": 4600,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_LS_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word) (b :α word). a ≤₊ b ⇔ w2n a ≤ w2n b. Lean holWordLs_iff keeps binder order a, b, renders HOL ≤₊ by unsigned BitVec ≤ and w2n by BitVec.toNat, and proves the statement with BitVec.le_def. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holWordHi_iff",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_HI",
+  "hol_line": 4605,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_HI_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word) (b :α word). a >₊ b ⇔ w2n a > w2n b. Lean holWordHi_iff keeps binder order a, b, renders HOL >₊ by unsigned BitVec > and w2n by BitVec.toNat, and proves the statement by simplifying with BitVec.lt_def. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holWordHs_iff",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_HS",
+  "hol_line": 4609,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_HS_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word) (b :α word). a ≥₊ b ⇔ w2n a ≥ w2n b. Lean holWordHs_iff keeps binder order a, b, renders HOL ≥₊ by unsigned BitVec ≥ and w2n by BitVec.toNat, and proves the statement by simplifying with BitVec.le_def. No premise is added or dropped."
 }
 ]

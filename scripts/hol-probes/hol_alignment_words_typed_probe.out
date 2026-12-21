@@ -341,3 +341,10 @@ word_div_1_typed=∀(v :α word). v // (1w :α word) = v
 word_and_n2w_typed=∀(n :num) (m :num). (n2w n :α word) && (n2w m :α word) = (n2w (BITWISE (dimindex (:α)) $/\ n m) :α word)
 word_or_n2w_typed=∀(n :num) (m :num). (n2w n :α word) ‖ (n2w m :α word) = (n2w (BITWISE (dimindex (:α)) $\/ n m) :α word)
 word_xor_n2w_typed=∀(n :num) (m :num). (n2w n :α word) ⊕ (n2w m :α word) = (n2w (BITWISE (dimindex (:α)) (λ(x :bool) (y :bool). x ⇎ y) n m) :α word)
+word_nand_n2w_typed=∀(n :num) (m :num). (n2w n :α word) ~&& (n2w m :α word) = (n2w (BITWISE (dimindex (:α)) (λ(x :bool) (y :bool). ¬(x ∧ y)) n m) :α word)
+word_nor_n2w_typed=∀(n :num) (m :num). (n2w n :α word) ~|| (n2w m :α word) = (n2w (BITWISE (dimindex (:α)) (λ(x :bool) (y :bool). ¬(x ∨ y)) n m) :α word)
+word_xnor_n2w_typed=∀(n :num) (m :num). (n2w n :α word) ~?? (n2w m :α word) = (n2w (BITWISE (dimindex (:α)) ($<=> :bool -> bool -> bool) n m) :α word)
+WORD_LO_typed=∀(a :α word) (b :α word). a <₊ b ⇔ w2n a < w2n b
+WORD_LS_typed=∀(a :α word) (b :α word). a ≤₊ b ⇔ w2n a ≤ w2n b
+WORD_HI_typed=∀(a :α word) (b :α word). a >₊ b ⇔ w2n a > w2n b
+WORD_HS_typed=∀(a :α word) (b :α word). a ≥₊ b ⇔ w2n a ≥ w2n b
