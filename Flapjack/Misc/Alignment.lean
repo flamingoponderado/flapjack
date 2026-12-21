@@ -384,6 +384,33 @@ theorem holAlign_idem {width : Nat} [NeZero width] (p : Nat) (w : BitVec width) 
   rw [Nat.mul_div_cancel _ (Nat.two_pow_pos p)]
   rw [Nat.mod_eq_of_lt hlt]
 
+private theorem holMask_and {width : Nat} [NeZero width] (l k : Nat) :
+    (BitVec.allOnes width <<< l) &&& (BitVec.allOnes width <<< k) =
+      BitVec.allOnes width <<< Nat.max k l := by
+  by_cases h : k ≤ l
+  · have hmax : Nat.max k l = l := Nat.max_eq_right h
+    rw [hmax]
+    have hM : BitVec.allOnes width <<< l =
+        (BitVec.allOnes width <<< (l - k)) <<< k := by
+      rw [← BitVec.shiftLeft_add, Nat.sub_add_cancel h]
+    rw [hM, BitVec.and_comm, BitVec.allOnes_shiftLeft_and_shiftLeft]
+  · have hlk : l ≤ k := Nat.le_of_lt (Nat.lt_of_not_le h)
+    have hmax : Nat.max k l = k := Nat.max_eq_left hlk
+    rw [hmax]
+    have hM : BitVec.allOnes width <<< k =
+        (BitVec.allOnes width <<< (k - l)) <<< l := by
+      rw [← BitVec.shiftLeft_add, Nat.sub_add_cancel hlk]
+    rw [hM, BitVec.allOnes_shiftLeft_and_shiftLeft]
+
+/-- Original `align_align_MAX` (`alignmentScript.sml:323`): composing
+    alignments clears the larger number of low bits. -/
+@[hol "HOL/src/n-bit/alignmentScript.sml" "align_align_MAX" 323
+  (words_as_type_indexed_bitvec)]
+theorem holAlign_max {width : Nat} [NeZero width] (k l : Nat) (w : BitVec width) :
+    holAlign k (holAlign l w) = holAlign (Nat.max k l) w := by
+  simp only [holAlign_and]
+  rw [BitVec.and_assoc, holMask_and]
+
 /-- Original `align_aligned` (`alignmentScript.sml:53`): an aligned word is
     unchanged by `align`. -/
 @[hol "HOL/src/n-bit/alignmentScript.sml" "align_aligned" 53

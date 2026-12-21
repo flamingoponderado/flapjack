@@ -45,3 +45,4 @@ val _ = show_thm "aligned_lsl_typed=" alignmentTheory.aligned_lsl;
 val _ = show_thm "aligned_mul_shift_1_typed=" alignmentTheory.aligned_mul_shift_1;
 val _ = show_thm "aligned_add_sub_prod_typed=" alignmentTheory.aligned_add_sub_prod;
 val _ = show_thm "align_lo_typed=" alignmentTheory.align_lo;
+val _ = show_thm "align_align_MAX_typed=" alignmentTheory.align_align_MAX;

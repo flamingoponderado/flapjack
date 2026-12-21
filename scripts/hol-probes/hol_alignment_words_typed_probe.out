@@ -35,3 +35,4 @@ aligned_lsl_typed=aligned (k :num) ((w :α word) ≪ k)
 aligned_mul_shift_1_typed=∀(p :num) (w :α word). aligned p ((1w :α word) ≪ p * w)
 aligned_add_sub_prod_typed=∀(p :num) (w :α word) (x :α word). (aligned p (w + (1w :α word) ≪ p * x) ⇔ aligned p w) ∧ (aligned p (w − (1w :α word) ≪ p * x) ⇔ aligned p w)
 align_lo_typed=¬aligned (p :num) (n :α word) ⇒ align p n <₊ n
+align_align_MAX_typed=∀(k :num) (l :num) (w :α word). align k (align l w) = align (MAX k l) w
