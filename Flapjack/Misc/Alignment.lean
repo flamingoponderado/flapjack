@@ -3524,4 +3524,126 @@ theorem holWordAnd_lsl_zero {width : Nat} [NeZero width] (w1 : BitVec width)
       exact hbit
     simp [hin, hwbit]
 
+/-- Original `word_1comp_n2w` (`wordsScript.sml:1054`):
+    `~(n2w n) = n2w (dimword - 1 - n MOD dimword)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_1comp_n2w" 1054
+  (words_as_type_indexed_bitvec)]
+theorem holWord1Comp_n2w {width : Nat} [NeZero width] (n : Nat) :
+    ~~~(BitVec.ofNat width n : BitVec width) =
+      (BitVec.ofNat width (2 ^ width - 1 - n % 2 ^ width) :
+        BitVec width) := by
+  apply BitVec.eq_of_toNat_eq
+  rw [BitVec.toNat_not, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
+  have hlt : n % 2 ^ width < 2 ^ width :=
+    Nat.mod_lt _ (Nat.two_pow_pos width)
+  have hpos : 0 < 2 ^ width := Nat.two_pow_pos width
+  have hx : 2 ^ width - 1 - n % 2 ^ width < 2 ^ width := by omega
+  rw [Nat.mod_eq_of_lt hx]
+
+/-- Original `word_2comp_n2w` (`wordsScript.sml:1060`):
+    `-(n2w n) = n2w (dimword - n MOD dimword)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "word_2comp_n2w" 1060
+  (words_as_type_indexed_bitvec)]
+theorem holWord2Comp_n2w {width : Nat} [NeZero width] (n : Nat) :
+    -(BitVec.ofNat width n : BitVec width) =
+      (BitVec.ofNat width (2 ^ width - n % 2 ^ width) : BitVec width) := by
+  apply BitVec.eq_of_toNat_eq
+  rw [BitVec.toNat_neg, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
+
+/-- Original `WORD_MUL_LSL` (`wordsScript.sml:3800`):
+    `a << n = n2w (2 ** n) * a`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_MUL_LSL" 3800
+  (words_as_type_indexed_bitvec)]
+theorem holWordMul_lsl {width : Nat} [NeZero width] (a : BitVec width)
+    (n : Nat) :
+    a <<< n = (BitVec.ofNat width (2 ^ n) : BitVec width) * a := by
+  have htwo : BitVec.twoPow width n =
+      (BitVec.ofNat width (2 ^ n) : BitVec width) := by
+    apply BitVec.eq_of_toNat_eq
+    simp [BitVec.toNat_twoPow, BitVec.toNat_ofNat]
+  rw [BitVec.shiftLeft_eq_mul_twoPow, htwo, BitVec.mul_comm]
+
+/-- Original `WORD_ADD_LSL` (`wordsScript.sml:3810`):
+    `(a + b) << n = a << n + b << n`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_ADD_LSL" 3810
+  (words_as_type_indexed_bitvec)]
+theorem holWordAdd_lsl {width : Nat} [NeZero width] (n : Nat)
+    (a b : BitVec width) :
+    (a + b) <<< n = a <<< n + b <<< n := by
+  rw [holWordMul_lsl (a + b) n, holWordMul_lsl a n, holWordMul_lsl b n,
+    BitVec.mul_add]
+
+/-- Original `LSR_BITWISE` (`wordsScript.sml:3855`): logical shift right
+    distributes over and, or and xor. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "LSR_BITWISE" 3855
+  (words_as_type_indexed_bitvec)]
+theorem holWordLsr_bitwise {width : Nat} [NeZero width] :
+    (∀ (n : Nat) (v w : BitVec width),
+      (w >>> n) &&& (v >>> n) = (w &&& v) >>> n) ∧
+    (∀ (n : Nat) (v w : BitVec width),
+      (w >>> n) ||| (v >>> n) = (w ||| v) >>> n) ∧
+    (∀ (n : Nat) (v w : BitVec width),
+      (w >>> n) ^^^ (v >>> n) = (w ^^^ v) >>> n) := by
+  constructor
+  · intro n v w
+    apply BitVec.eq_of_getLsbD_eq
+    intro i hi
+    rw [BitVec.getLsbD_and, BitVec.getLsbD_ushiftRight,
+      BitVec.getLsbD_ushiftRight, BitVec.getLsbD_ushiftRight,
+      BitVec.getLsbD_and]
+  constructor
+  · intro n v w
+    apply BitVec.eq_of_getLsbD_eq
+    intro i hi
+    rw [BitVec.getLsbD_or, BitVec.getLsbD_ushiftRight,
+      BitVec.getLsbD_ushiftRight, BitVec.getLsbD_ushiftRight,
+      BitVec.getLsbD_or]
+  · intro n v w
+    apply BitVec.eq_of_getLsbD_eq
+    intro i hi
+    rw [BitVec.getLsbD_xor, BitVec.getLsbD_ushiftRight,
+      BitVec.getLsbD_ushiftRight, BitVec.getLsbD_ushiftRight,
+      BitVec.getLsbD_xor]
+
+/-- Original `LSL_BITWISE` (`wordsScript.sml:3864`): logical shift left
+    distributes over and, or and xor. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "LSL_BITWISE" 3864
+  (words_as_type_indexed_bitvec)]
+theorem holWordLsl_bitwise {width : Nat} [NeZero width] :
+    (∀ (n : Nat) (v w : BitVec width),
+      (w <<< n) &&& (v <<< n) = (w &&& v) <<< n) ∧
+    (∀ (n : Nat) (v w : BitVec width),
+      (w <<< n) ||| (v <<< n) = (w ||| v) <<< n) ∧
+    (∀ (n : Nat) (v w : BitVec width),
+      (w <<< n) ^^^ (v <<< n) = (w ^^^ v) <<< n) := by
+  constructor
+  · intro n v w
+    apply BitVec.eq_of_getLsbD_eq
+    intro i hi
+    by_cases hin : i < n
+    · simp [hi, hin]
+    · simp [hi, hin]
+  constructor
+  · intro n v w
+    apply BitVec.eq_of_getLsbD_eq
+    intro i hi
+    by_cases hin : i < n
+    · simp [hi, hin]
+    · simp [hi, hin]
+  · intro n v w
+    apply BitVec.eq_of_getLsbD_eq
+    intro i hi
+    by_cases hin : i < n
+    · simp [hi, hin]
+    · simp [hi, hin]
+
+/-- Original `WORD_2COMP_LSL` (`wordsScript.sml:3889`):
+    `(-a) << n = -(a << n)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_2COMP_LSL" 3889
+  (words_as_type_indexed_bitvec)]
+theorem holWordNeg_lsl {width : Nat} [NeZero width] (n : Nat)
+    (a : BitVec width) :
+    (-a) <<< n = -(a <<< n) := by
+  rw [holWordMul_lsl (-a) n, holWordMul_lsl a n, BitVec.mul_neg]
+
 end Flapjack

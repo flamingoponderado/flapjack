@@ -218,3 +218,10 @@ WORD_AND_EXP_SUB1_typed=∀(m :num) (n :num). (n2w n :α word) && (n2w ((2 :num)
 WORD_ADD_BIT0_typed=∀(a :α word) (b :α word). (a + b) ' (0 :num) ⇔ (a ' (0 :num) ⇎ b ' (0 :num))
 WORD_ADD_BIT_typed=∀(n :num) (a :α word) (b :α word). n < dimindex (:α) ⇒ ((a + b) ' n ⇔ if n = (0 :num) then a ' (0 :num) ⇎ b ' (0 :num) else if ((n − (1 :num) -- (0 :num)) a + (n − (1 :num) -- (0 :num)) b) ' n then a ' n ⇔ b ' n else a ' n ⇎ b ' n)
 word_and_lsl_eq_0_typed=w2n (w1 :α word) < (2 :num) ** (n :num) ⇒ w1 && (w2 :α word) ≪ n = (0w :α word)
+word_1comp_n2w_typed=∀(n :num). ¬(n2w n :α word) = (n2w (dimword (:α) − (1 :num) − n MOD dimword (:α)) :α word)
+word_2comp_n2w_typed=∀(n :num). -(n2w n :α word) = (n2w (dimword (:α) − n MOD dimword (:α)) :α word)
+WORD_MUL_LSL_typed=∀(a :α word) (n :num). a ≪ n = (n2w ((2 :num) ** n) :α word) * a
+WORD_ADD_LSL_typed=∀(n :num) (a :α word) (b :α word). (a + b) ≪ n = a ≪ n + b ≪ n
+WORD_2COMP_LSL_typed=∀(n :num) (a :α word). -a ≪ n = -(a ≪ n)
+LSR_BITWISE_typed=(∀(n :num) (v :α word) (w :α word). w ⋙ n && v ⋙ n = (w && v) ⋙ n) ∧ (∀(n :num) (v :α word) (w :α word). w ⋙ n ‖ v ⋙ n = (w ‖ v) ⋙ n) ∧ ∀(n :num) (v :α word) (w :α word). w ⋙ n ⊕ v ⋙ n = (w ⊕ v) ⋙ n
+LSL_BITWISE_typed=(∀(n :num) (v :α word) (w :α word). w ≪ n && v ≪ n = (w && v) ≪ n) ∧ (∀(n :num) (v :α word) (w :α word). w ≪ n ‖ v ≪ n = (w ‖ v) ≪ n) ∧ ∀(n :num) (v :α word) (w :α word). w ≪ n ⊕ v ≪ n = (w ⊕ v) ≪ n
