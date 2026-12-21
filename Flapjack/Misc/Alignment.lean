@@ -3774,4 +3774,74 @@ theorem holWordRol_mod {width : Nat} [NeZero width] (w : BitVec width)
     w.rotateLeft (n % width) = w.rotateLeft n := by
   simp [BitVec.rotateLeft]
 
+/-- Flapjack-only helper relating the tagged `holWordMsb` to `BitVec.msb`,
+    used by `ASR_LIMIT`; it has no standalone HOL declaration. -/
+private theorem holWordMsb_eq_bitvecMsb {width : Nat} [NeZero width]
+    (w : BitVec width) : holWordMsb w = w.msb := by
+  have hpos : 0 < width := Nat.pos_of_ne_zero (NeZero.ne width)
+  rw [BitVec.msb_eq_getMsbD_zero, BitVec.getMsbD_eq_getLsbD]
+  unfold holWordMsb
+  simp [hpos]
+
+/-- Original `ASR_LIMIT` (`wordsScript.sml:3456`):
+    `dimindex ≤ n ⇒ w >> n = if word_msb w then word_T else 0w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "ASR_LIMIT" 3456
+  (words_as_type_indexed_bitvec)]
+theorem holWordAsr_limit {width : Nat} [NeZero width] (w : BitVec width)
+    (n : Nat) (h : width ≤ n) :
+    w.sshiftRight n =
+      if holWordMsb w then BitVec.allOnes width else 0 := by
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  rw [BitVec.getLsbD_sshiftRight]
+  have hni : ¬ width ≤ i := by omega
+  have hcond : ¬ n + i < width := by omega
+  have hmsb := holWordMsb_eq_bitvecMsb w
+  simp [hni, hcond, hmsb]
+  cases hb : w.msb
+  · simp
+  · simp [hi]
+
+/-- Original `ZERO_SHIFT` (`wordsScript.sml:3604`): shifting the zero word
+    left, arithmetically right, logically right, or in either rotational
+    direction yields zero. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "ZERO_SHIFT" 3604
+  (words_as_type_indexed_bitvec)]
+theorem holWordZero_shift :
+    (∀ {width : Nat} [NeZero width] (n : Nat),
+      (0 : BitVec width) <<< n = 0) ∧
+    (∀ {width : Nat} [NeZero width] (n : Nat),
+      (0 : BitVec width).sshiftRight n = 0) ∧
+    (∀ {width : Nat} [NeZero width] (n : Nat),
+      (0 : BitVec width) >>> n = 0) ∧
+    (∀ {width : Nat} [NeZero width] (n : Nat),
+      (0 : BitVec width).rotateLeft n = 0) ∧
+    (∀ {width : Nat} [NeZero width] (n : Nat),
+      (0 : BitVec width).rotateRight n = 0) := by
+  simp [BitVec.rotateLeft_def, BitVec.rotateRight_def]
+
+/-- Original `SHIFT_ZERO` (`wordsScript.sml:3622`): shifting or rotating by
+    zero does not change the word. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "SHIFT_ZERO" 3622
+  (words_as_type_indexed_bitvec)]
+theorem holWordShift_zero :
+    (∀ {width : Nat} [NeZero width] (a : BitVec width), a <<< 0 = a) ∧
+    (∀ {width : Nat} [NeZero width] (a : BitVec width), a.sshiftRight 0 = a) ∧
+    (∀ {width : Nat} [NeZero width] (a : BitVec width), a >>> 0 = a) ∧
+    (∀ {width : Nat} [NeZero width] (a : BitVec width), a.rotateLeft 0 = a) ∧
+    (∀ {width : Nat} [NeZero width] (a : BitVec width), a.rotateRight 0 = a) := by
+  have hrotR : ∀ {width : Nat} [NeZero width] (a : BitVec width),
+      a.rotateRight 0 = a := by
+    intro width _ a
+    rw [BitVec.rotateRight_def]
+    simp [Nat.zero_mod, Nat.sub_zero,
+      BitVec.shiftLeft_eq_zero (Nat.le_refl width)]
+  have hrotL : ∀ {width : Nat} [NeZero width] (a : BitVec width),
+      a.rotateLeft 0 = a := by
+    intro width _ a
+    rw [BitVec.rotateLeft_def]
+    simp [Nat.zero_mod, Nat.sub_zero,
+      BitVec.ushiftRight_eq_zero (Nat.le_refl width)]
+  exact ⟨by simp, by simp, by simp, hrotL, hrotR⟩
+
 end Flapjack
