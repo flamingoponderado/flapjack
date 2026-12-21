@@ -171217,5 +171217,65 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with typed capture align_align_MAX_typed (hol_alignment_words_typed_probe.out): HOL ∀(k :num) (l :num) (w : α word). align k (align l w) = align (MAX k l) w. Lean holAlign_max keeps binder order k, l, w, renders HOL MAX as Nat.max k l, and states the same equality under [NeZero width]. The proof rewrites all alignments by the tagged holAlign_and, uses BitVec.and_assoc, and closes the mask intersection with the private holMask_and lemma, proved by cases k ≤ l using BitVec.shiftLeft_add and BitVec.allOnes_shiftLeft_and_shiftLeft. No premise added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holAligned_add_pow",
+  "hol_path": "HOL/src/n-bit/alignmentScript.sml",
+  "hol_name": "aligned_add_pow",
+  "hol_line": 424,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture aligned_add_pow_typed (hol_alignment_words_typed_probe.out): HOL conjoins (∀(w : α word) (k : num). aligned k (w + n2w (2 ** k)) ⇔ aligned k w) and (∀(k : num) (n : num) (w : α word). aligned k (w + n2w (n * 2 ** k)) ⇔ aligned k w). Lean holAligned_add_pow keeps the two separately quantified conjuncts with their HOL binder orders w,k and k,n,w, renders each Bool equality as equality of holAligned values (as in the reviewed aligned_add_sub row), maps n2w to BitVec.ofNat width with explicit BitVec width ascriptions, and uses [NeZero width]. The first conjunct applies the tagged alignedAddSub with holAligned_pow2; the second obtains alignment of n2w (n * 2^k) from the tagged holAligned_MOD_zero and Nat.mul_mod_left, then applies alignedAddSub. No premise added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holAligned_one_lsb",
+  "hol_path": "HOL/src/n-bit/alignmentScript.sml",
+  "hol_name": "aligned_1_lsb",
+  "hol_line": 138,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture aligned_1_lsb_typed (hol_alignment_words_typed_probe.out): HOL ∀(w : α word). aligned (1 :num) w ⇔ ¬word_lsb w. Lean holAligned_one_lsb keeps binder w, renders the Bool equality as holAligned 1 w = !(w.getLsbD 0), with HOL word_lsb as getLsbD 0 under [NeZero width], and has no premise. The proof applies Bool.eq_iff_iff and holAligned_iff, unfolds getLsbD and Nat.testBit_zero, and splits on the two parity values of w.toNat."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holAlign_add_aligned",
+  "hol_path": "HOL/src/n-bit/alignmentScript.sml",
+  "hol_name": "align_add_aligned",
+  "hol_line": 248,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture align_add_aligned_typed (hol_alignment_words_typed_probe.out): HOL ∀(p :num) (a : α word) (b : α word). aligned p a ∧ w2n b < (2 :num) ** p ⇒ align p (a + b) = a. Lean holAlign_add_aligned keeps binder order p, a, b, keeps HOL's conjunction premise as the single hypothesis h : holAligned p a = true ∧ b.toNat < 2 ^ p, and keeps the same conclusion under [NeZero width]. The proof writes a.toNat = 2^p * q from holAligned_iff, shows a.toNat + b.toNat < 2^width when p ≤ width and rewrites by holAlign_eq_div, Nat.mul_add_div and Nat.div_eq_of_lt; when width < p it uses holAligned_ge_dim to force a = 0 and holAlign_lt_eq_zero. No premise added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holAlign_add_aligned_gen",
+  "hol_path": "HOL/src/n-bit/alignmentScript.sml",
+  "hol_name": "align_add_aligned_gen",
+  "hol_line": 428,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture align_add_aligned_gen_typed (hol_alignment_words_typed_probe.out): HOL ∀(a : α word). aligned p a ⇒ align p (a + b) = a + align p b, with explicit quantifier a followed by free p then b. Lean holAlign_add_aligned_gen keeps binder order a, p, b, renders the Bool premise as the hypothesis h : holAligned p a = true, and keeps the same conclusion under [NeZero width]. The proof sets r = b - holAlign p b, shows holAlign p b + r = b and r.toNat < 2^p from holAlignLs and holAlign_eq_div, gets alignment of a + holAlign p b from alignedAddSub, and applies the tagged holAlign_add_aligned. No premise added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordMsb_align",
+  "hol_path": "HOL/src/n-bit/alignmentScript.sml",
+  "hol_name": "word_msb_align",
+  "hol_line": 346,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_msb_align_typed (hol_alignment_words_typed_probe.out): HOL (p :num) < dimindex (:α) ⇒ (word_msb (align p (w : α word)) ⇔ word_msb w). Lean holWordMsb_align keeps the free-variable binder order p, w, maps dimindex (:α) to width with [NeZero width], keeps the dimension premise as the single hypothesis h : p < width, renders word_msb as BitVec.msb, and states the same Bool equality. The proof rewrites both msb values by BitVec.msb_eq_getLsbD_last and holAlign_and, then simplifies the mask bit at width - 1 using p < width. No premise added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holAligned_add_sub_123",
+  "hol_path": "HOL/src/n-bit/alignmentScript.sml",
+  "hol_name": "aligned_add_sub_123",
+  "hol_line": 491,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture aligned_add_sub_123_typed (hol_alignment_words_typed_probe.out): HOL is a six-conjunct conjunction for alignments 1, 2 and 3: each pair has (∀w x. (aligned p (w + (2^p w)*x) ⇔ aligned p w) ∧ (aligned p (w - (2^p w)*x) ⇔ aligned p w)) followed by (∀x. aligned p ((2^p w)*x) ∧ aligned p (-(2^p w)*x)), with literal 2w/4w/8w and HOL precedence making unary minus apply to the product. Lean holAligned_add_sub_123 keeps the same six-conjunct order and binder orders w,x and x, renders 2w/4w/8w as (2 : BitVec width)/(4 : BitVec width)/(8 : BitVec width), renders the Bool equalities as equality of holAligned values and the products' unary minus as -((2 : BitVec width) * x), under [NeZero width]. The proof rewrites the tagged holAligned_add_sub_prod and holAligned_mul_pow_pair using private holOne_shiftLeft_eq_ofNat (1 <<< p = n2w (2^p)) and holAligned_neg; no premise added or dropped."
 }
 ]

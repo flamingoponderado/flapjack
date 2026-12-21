@@ -46,3 +46,9 @@ val _ = show_thm "aligned_mul_shift_1_typed=" alignmentTheory.aligned_mul_shift_
 val _ = show_thm "aligned_add_sub_prod_typed=" alignmentTheory.aligned_add_sub_prod;
 val _ = show_thm "align_lo_typed=" alignmentTheory.align_lo;
 val _ = show_thm "align_align_MAX_typed=" alignmentTheory.align_align_MAX;
+val _ = show_thm "aligned_add_pow_typed=" alignmentTheory.aligned_add_pow;
+val _ = show_thm "aligned_1_lsb_typed=" alignmentTheory.aligned_1_lsb;
+val _ = show_thm "align_add_aligned_typed=" alignmentTheory.align_add_aligned;
+val _ = show_thm "word_msb_align_typed=" alignmentTheory.word_msb_align;
+val _ = show_thm "align_add_aligned_gen_typed=" alignmentTheory.align_add_aligned_gen;
+val _ = show_thm "aligned_add_sub_123_typed=" alignmentTheory.aligned_add_sub_123;

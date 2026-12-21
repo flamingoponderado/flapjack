@@ -36,3 +36,9 @@ aligned_mul_shift_1_typed=∀(p :num) (w :α word). aligned p ((1w :α word) ≪
 aligned_add_sub_prod_typed=∀(p :num) (w :α word) (x :α word). (aligned p (w + (1w :α word) ≪ p * x) ⇔ aligned p w) ∧ (aligned p (w − (1w :α word) ≪ p * x) ⇔ aligned p w)
 align_lo_typed=¬aligned (p :num) (n :α word) ⇒ align p n <₊ n
 align_align_MAX_typed=∀(k :num) (l :num) (w :α word). align k (align l w) = align (MAX k l) w
+aligned_add_pow_typed=(∀(w :α word) (k :num). aligned k (w + (n2w ((2 :num) ** k) :α word)) ⇔ aligned k w) ∧ ∀(k :num) (n :num) (w :α word). aligned k (w + (n2w (n * (2 :num) ** k) :α word)) ⇔ aligned k w
+aligned_1_lsb_typed=∀(w :α word). aligned (1 :num) w ⇔ ¬word_lsb w
+align_add_aligned_typed=∀(p :num) (a :α word) (b :α word). aligned p a ∧ w2n b < (2 :num) ** p ⇒ align p (a + b) = a
+word_msb_align_typed=(p :num) < dimindex (:α) ⇒ (word_msb (align p (w :α word)) ⇔ word_msb w)
+align_add_aligned_gen_typed=∀(a :α word). aligned (p :num) a ⇒ align p (a + (b :α word)) = a + align p b
+aligned_add_sub_123_typed=(∀(w :α word) (x :α word). (aligned (1 :num) (w + (2w :α word) * x) ⇔ aligned (1 :num) w) ∧ (aligned (1 :num) (w − (2w :α word) * x) ⇔ aligned (1 :num) w)) ∧ (∀(x :α word). aligned (1 :num) ((2w :α word) * x) ∧ aligned (1 :num) (-(2w :α word) * x)) ∧ (∀(w :α word) (x :α word). (aligned (2 :num) (w + (4w :α word) * x) ⇔ aligned (2 :num) w) ∧ (aligned (2 :num) (w − (4w :α word) * x) ⇔ aligned (2 :num) w)) ∧ (∀(x :α word). aligned (2 :num) ((4w :α word) * x) ∧ aligned (2 :num) (-(4w :α word) * x)) ∧ (∀(w :α word) (x :α word). (aligned (3 :num) (w + (8w :α word) * x) ⇔ aligned (3 :num) w) ∧ (aligned (3 :num) (w − (8w :α word) * x) ⇔ aligned (3 :num) w)) ∧ ∀(x :α word). aligned (3 :num) ((8w :α word) * x) ∧ aligned (3 :num) (-(8w :α word) * x)
