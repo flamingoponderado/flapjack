@@ -241,3 +241,13 @@ ROR_CYCLE_typed=∀(w :α word) (n :num). w ⇄ (n * dimindex (:α)) = w
 ROR_MOD_typed=∀(w :α word) (n :num). w ⇄ (n MOD dimindex (:α)) = w ⇄ n
 ROL_MOD_typed=∀(w :α word) (n :num). w ⇆ (n MOD dimindex (:α)) = w ⇆ n
 ROR_ROL_typed=∀(w :α word) (n :num). w ⇄ n ⇆ n = w ∧ w ⇆ n ⇄ n = w
+FCP_T_F_typed=($FCP (K T :num -> bool) :α word) = (UINT_MAXw :α word) ∧ ($FCP (K F :num -> bool) :β word) = (0w :β word)
+WORD_NEG_1_T_typed=∀(i :num). i < dimindex (:α) ⇒ (-(1w :α word)) ' i
+WORD_MSB_1COMP_typed=∀(w :α word). word_msb (¬w) ⇔ ¬word_msb w
+w2n_minus1_typed=w2n (-(1w :α word)) = dimword (:α) − (1 :num)
+w2n_plus1_typed=∀(a :α word). w2n a + (1 :num) = if a = (UINT_MAXw :α word) then dimword (:α) else w2n (a + (1w :α word))
+NOT_UINTMAXw_typed=∀(w :α word). w ≠ (UINT_MAXw :α word) ⇒ ∃(i :num). i < dimindex (:α) ∧ ¬w ' i
+NOT_0w_typed=∀(w :α word). w ≠ (0w :α word) ⇒ ∃(i :num). i < dimindex (:α) ∧ w ' i
+WORD_NAND_NOT_AND_typed=∀(a :α word) (b :α word). a ~&& b = ¬(a && b)
+WORD_NOR_NOT_OR_typed=∀(a :α word) (b :α word). a ~|| b = ¬(a ‖ b)
+WORD_XNOR_NOT_XOR_typed=∀(a :α word) (b :α word). a ~?? b = ¬(a ⊕ b)

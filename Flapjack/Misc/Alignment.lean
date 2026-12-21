@@ -3844,4 +3844,81 @@ theorem holWordShift_zero :
       BitVec.ushiftRight_eq_zero (Nat.le_refl width)]
   exact ⟨by simp, by simp, by simp, hrotL, hrotR⟩
 
+/-- Original `FCP_T_F` (`wordsScript.sml:1260`):
+    `(FCP (K T) = word_T) ∧ (FCP (K F) = 0w)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "FCP_T_F" 1260
+  (words_as_type_indexed_bitvec)]
+theorem holFcp_T_F {widthA : Nat} [NeZero widthA]
+    {widthB : Nat} [NeZero widthB] :
+    ((holFcpWord (fun _ : Nat => true) : BitVec widthA) =
+        BitVec.allOnes widthA) ∧
+      ((holFcpWord (fun _ : Nat => false) : BitVec widthB) =
+        (0 : BitVec widthB)) := by
+  constructor
+  · apply BitVec.eq_of_getLsbD_eq
+    intro i hi
+    rw [getLsbD_holFcpWord]
+    simp [hi]
+  · apply BitVec.eq_of_getLsbD_eq
+    intro i hi
+    rw [getLsbD_holFcpWord]
+    simp
+
+/-- Original `WORD_NEG_1_T` (`wordsScript.sml:1308`):
+    `∀i < dimindex, (-1w) ' i`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_NEG_1_T" 1308
+  (words_as_type_indexed_bitvec)]
+theorem holWordNegOne_bits {width : Nat} [NeZero width] (i : Nat)
+    (hi : i < width) :
+    (-(1 : BitVec width) : BitVec width).getLsbD i = true := by
+  rw [holWordNeg_one]
+  exact holWordT_bits i hi
+
+/-- Original `WORD_MSB_1COMP` (`wordsScript.sml:1311`):
+    `word_msb ~w = ~word_msb w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_MSB_1COMP" 1311
+  (words_as_type_indexed_bitvec)]
+theorem holWordMsb_not {width : Nat} [NeZero width] (w : BitVec width) :
+    holWordMsb (~~~w) = !(holWordMsb w) := by
+  unfold holWordMsb
+  rw [BitVec.getLsbD_not]
+  have hpos : 0 < width := Nat.pos_of_ne_zero (NeZero.ne width)
+  have hlt : width - 1 < width := by omega
+  simp [hlt]
+
+/-- Original `w2n_minus1` (`wordsScript.sml:1317`):
+    `w2n (-1w) = dimword - 1`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "w2n_minus1" 1317
+  (words_as_type_indexed_bitvec)]
+theorem holW2n_negOne {width : Nat} [NeZero width] :
+    (-(1 : BitVec width) : BitVec width).toNat = 2 ^ width - 1 := by
+  rw [holWordNeg_one]
+  exact BitVec.toNat_allOnes
+
+/-- Original `w2n_plus1` (`wordsScript.sml:1323`):
+    `w2n a + 1 = if a = word_T then dimword else w2n (a + 1w)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "w2n_plus1" 1323
+  (words_as_type_indexed_bitvec)]
+theorem holW2n_plus1 {width : Nat} [NeZero width] (a : BitVec width) :
+    a.toNat + 1 =
+      if a = (BitVec.allOnes width : BitVec width) then 2 ^ width
+      else (a + (1 : BitVec width)).toNat := by
+  by_cases h : a = (BitVec.allOnes width : BitVec width)
+  · subst h
+    rw [if_pos rfl, BitVec.toNat_allOnes]
+    have h1 : 1 ≤ 2 ^ width := Nat.one_le_two_pow
+    omega
+  · rw [if_neg h]
+    have hne : a.toNat ≠ 2 ^ width - 1 := by
+      intro ht
+      apply h
+      apply BitVec.eq_of_toNat_eq
+      rw [ht, BitVec.toNat_allOnes]
+    have hbound : a.toNat + 1 < 2 ^ width := by
+      have ha := a.isLt
+      omega
+    have hpos : 0 < width := Nat.pos_of_ne_zero (NeZero.ne width)
+    rw [BitVec.toNat_add]
+    simp [BitVec.toNat_one hpos, Nat.mod_eq_of_lt hbound]
+
 end Flapjack

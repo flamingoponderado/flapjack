@@ -5398,6 +5398,10 @@ run_probe hol_alignment_words_typed_probeScript.sml hol_alignment_words_typed_pr
   ASR_LIMIT_typed ASR_UINT_MAX_typed LSR_LIMIT_typed LSL_LIMIT_typed \
   LSL_ONE_typed ROR_UINT_MAX_typed SHIFT_ZERO_typed ZERO_SHIFT_typed \
   ROR_ADD_typed ROR_CYCLE_typed ROR_MOD_typed ROL_MOD_typed ROR_ROL_typed \
+  FCP_T_F_typed WORD_NEG_1_T_typed WORD_MSB_1COMP_typed \
+  w2n_minus1_typed w2n_plus1_typed NOT_UINTMAXw_typed NOT_0w_typed \
+  WORD_NAND_NOT_AND_typed WORD_NOR_NOT_OR_typed \
+  WORD_XNOR_NOT_XOR_typed \
   "$repo_dir/HOL/src/n-bit/alignmentScript.sml" "$cake_dir/pancake"
 
 run_probe hol_byte_typed_probeScript.sml hol_byte_typed_probe.out \

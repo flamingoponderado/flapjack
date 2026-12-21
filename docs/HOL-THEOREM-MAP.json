@@ -173296,5 +173296,55 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with typed capture SHIFT_ZERO_typed (hol_alignment_words_typed_probe.out): HOL has five conjuncts, each at its own independent HOL word type: shifting or rotating a word by zero gives the word, in left, arithmetic-right, logical-right, rotate-left and rotate-right directions. Lean holWordShift_zero keeps the five conjuncts with five independent positive widths and binder a in each, renders the five operations by <<<, sshiftRight, >>>, rotateLeft and rotateRight, and proves the plain shifts by simp plus private rotate-zero helpers for the two rotations using the tagged definitions and width positivity. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holFcp_T_F",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "FCP_T_F",
+  "hol_line": 1260,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture FCP_T_F_typed (hol_alignment_words_typed_probe.out): HOL is (($FCP (K T :num -> bool) :α word) = (UINT_MAXw :α word)) ∧ (($FCP (K F :num -> bool) :β word) = (0w :β word)), with independent word types α and β. Lean holFcp_T_F keeps both independent positive widths widthA, widthB and the conjunction, renders the FCP binder by the reviewed holFcpWord infrastructure with constant true/false predicates, UINT_MAXw by BitVec.allOnes width and 0w by 0, and proves both equalities by getLsbD extensionality using getLsbD_holFcpWord. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordNegOne_bits",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_NEG_1_T",
+  "hol_line": 1308,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_NEG_1_T_typed (hol_alignment_words_typed_probe.out): HOL is ∀(i :num). i < dimindex (:α) ⇒ (-(1w :α word)) ' i. Lean holWordNegOne_bits keeps binder i and the single hypothesis hi : i < width, renders -1w by -(1 : BitVec width) and the positive bit proposition by getLsbD i = true, rewrites with the tagged holWordNeg_one and applies holWordT_bits. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordMsb_not",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_MSB_1COMP",
+  "hol_line": 1311,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_MSB_1COMP_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word). word_msb (¬w) ⇔ ¬word_msb w. Lean holWordMsb_not keeps binder w, renders word_msb by the tagged holWordMsb, word complement ¬ by ~~~, and the Bool iff as the Bool equality holWordMsb (~~~w) = !(holWordMsb w). The proof unfolds holWordMsb, rewrites with BitVec.getLsbD_not and simplifies using width - 1 < width from NeZero. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holW2n_negOne",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "w2n_minus1",
+  "hol_line": 1317,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture w2n_minus1_typed (hol_alignment_words_typed_probe.out): HOL is w2n (-(1w :α word)) = dimword (:α) − (1 :num). Lean holW2n_negOne renders w2n by BitVec.toNat, -1w by -(1 : BitVec width) and dimword by 2 ^ width, rewrites with the tagged holWordNeg_one and closes by BitVec.toNat_allOnes. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holW2n_plus1",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "w2n_plus1",
+  "hol_line": 1323,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture w2n_plus1_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word). w2n a + (1 :num) = if a = (UINT_MAXw :α word) then dimword (:α) else w2n (a + (1w :α word)). Lean holW2n_plus1 keeps binder a, renders w2n by toNat, UINT_MAXw by BitVec.allOnes width, dimword by 2 ^ width and 1w by (1 : BitVec width), and proves the if equation by splitting on a = allOnes: in the allOnes branch it uses toNat_allOnes and 1 ≤ 2 ^ width, otherwise it uses a.toNat < 2 ^ width, BitVec.toNat_add, BitVec.toNat_one and Nat.mod_eq_of_lt. No premise is added."
 }
 ]
