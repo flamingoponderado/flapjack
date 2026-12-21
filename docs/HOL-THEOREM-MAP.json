@@ -172516,5 +172516,85 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with typed capture WORD_NEG1_MUL_RCANCEL_typed (hol_alignment_words_typed_probe.out): HOL is ∀(v w : α word), v * -1w = w * -1w ⇔ v = w. Lean holWordNegOne_mul_right_cancel keeps binder order v, w, simplifies both right products of -(1 : BitVec width) to negated words and applies the tagged holWordEq_neg. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordMul_sub",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_LEFT_SUB_DISTRIB",
+  "hol_line": 3327,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_LEFT_SUB_DISTRIB_typed (hol_alignment_words_typed_probe.out): HOL is ∀(v w x : α word), v * (w - x) = v * w - v * x. Lean holWordMul_sub keeps binder order v, w, x and proves it by expanding both subtractions, using BitVec.mul_add and the tagged holWordNegRmul. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordSub_mul",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_RIGHT_SUB_DISTRIB",
+  "hol_line": 3333,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_RIGHT_SUB_DISTRIB_typed (hol_alignment_words_typed_probe.out): HOL is ∀(v w x : α word), (w - x) * v = w * v - x * v. Lean holWordSub_mul keeps binder order v, w, x, commutes the three products with BitVec.mul_comm and applies the tagged holWordMul_sub at v, w, x. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordLiteral_mul",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_LITERAL_MULT",
+  "hol_line": 3336,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_LITERAL_MULT_typed (hol_alignment_words_typed_probe.out): HOL is a two-conjunct conjunction with independent word dimensions α and β: ∀m n : num, (n2w m) * -(n2w n) = -(n2w (m * n)) and ∀m n : num, -(n2w m) * -(n2w n) = n2w (m * n). Lean holWordLiteral_mul keeps both conjuncts, binder order m, n, and independent per-conjunct `{width : Nat} [NeZero width]` binders, renders n2w as BitVec.ofNat width and the products via the tagged holWordMul_n2w and holWordNegRmul/holWordNegLmul. No premise is added. The signature sweep's E flag is the expected artifact of the HOL word type variables rendering as per-conjunct Nat width binders with [NeZero] rather than Type binders."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordLiteral_add",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_LITERAL_ADD",
+  "hol_line": 3344,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_LITERAL_ADD_typed (hol_alignment_words_typed_probe.out): HOL is a two-conjunct conjunction with independent word dimensions α and β: ∀m n : num, -(n2w m) + -(n2w n) = -(n2w (m + n)) and ∀m n : num, n2w m + -(n2w n) = if n ≤ m then n2w (m - n) else -(n2w (n - m)). Lean holWordLiteral_add keeps both conjuncts, binder order m, n, independent per-conjunct `{width : Nat} [NeZero width]` binders, and the Nat condition `if n ≤ m then ... else ...`. The first clause applies holWordNeg_add and holWordAdd_n2w; the second cases on n ≤ m and uses the tagged holWordAdd_n2w with Nat.sub_add_cancel plus negation normalization. No premise is added. The signature sweep's E flag is the expected artifact of the HOL word type variables rendering as per-conjunct Nat width binders with [NeZero] rather than Type binders."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordSub_intro",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_SUB_INTRO",
+  "hol_line": 3361,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_SUB_INTRO_typed (hol_alignment_words_typed_probe.out): HOL is a seven-conjunct conjunction of subtraction/negation-product identities; the first four and last two share the α word dimension, while the fifth (`-1w * x = -x`) has the independent β word dimension. Lean holWordSub_intro keeps all seven conjuncts in order with binder orders x,y; x,y; x,y,z; x,y,z; x; x,y,z; x,y,z, binds the shared width at the theorem and the fifth conjunct's independent width2, and proves them with BitVec add/sub/neg laws and the tagged holWordNegLmul/holWordNegMul. No premise is added. The signature sweep's E flag is the expected artifact of the HOL word type variables rendering as Nat width binders with [NeZero] rather than Type binders."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holN2w_succ",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "n2w_SUC",
+  "hol_line": 3378,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture n2w_SUC_typed (hol_alignment_words_typed_probe.out): HOL is ∀n : num, n2w (SUC n) = n2w n + 1w. Lean holN2w_succ keeps binder n, renders SUC n as Nat.succ n and n2w as BitVec.ofNat width, and rewrites Nat.succ_eq_add_one and the tagged holWordAdd_n2w before closing definitionally. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holN2w_sub",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "n2w_sub",
+  "hol_line": 3382,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture n2w_sub_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a b : num), b ≤ a ⇒ n2w (a - b) = n2w a - n2w b. Lean holN2w_sub keeps binder order a, b and the single hypothesis h : b ≤ a, renders n2w as BitVec.ofNat width and proves the equality with BitVec.eq_sub_iff_add_eq, the tagged holWordAdd_n2w and Nat.sub_add_cancel. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holN2w_sub_eq_zero",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "n2w_sub_eq_0",
+  "hol_line": 3390,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture n2w_sub_eq_0_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a b : num), a ≤ b ⇒ n2w (a - b) = 0w. Lean holN2w_sub_eq_zero keeps binder order a, b and the single hypothesis h : a ≤ b, rewrites a - b to 0 by Nat.sub_eq_zero_of_le and simplifies BitVec.ofNat width 0 to 0. No premise is added or dropped."
 }
 ]

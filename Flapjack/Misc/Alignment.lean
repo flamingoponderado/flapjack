@@ -2786,4 +2786,145 @@ theorem holWordNegOne_mul_right_cancel {width : Nat} [NeZero width]
   rw [hv, hw]
   exact holWordEq_neg v w
 
+/-- Original `WORD_LEFT_SUB_DISTRIB` (`wordsScript.sml:3327`):
+    `v * (w - x) = v * w - v * x`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_LEFT_SUB_DISTRIB" 3327
+  (words_as_type_indexed_bitvec)]
+theorem holWordMul_sub {width : Nat} [NeZero width] (v w x : BitVec width) :
+    v * (w - x) = v * w - v * x := by
+  rw [BitVec.sub_eq_add_neg, BitVec.sub_eq_add_neg, BitVec.mul_add,
+    holWordNegRmul]
+
+/-- Original `WORD_RIGHT_SUB_DISTRIB` (`wordsScript.sml:3333`):
+    `(w - x) * v = w * v - x * v`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_RIGHT_SUB_DISTRIB" 3333
+  (words_as_type_indexed_bitvec)]
+theorem holWordSub_mul {width : Nat} [NeZero width] (v w x : BitVec width) :
+    (w - x) * v = w * v - x * v := by
+  rw [BitVec.mul_comm (w - x) v, BitVec.mul_comm w v,
+    BitVec.mul_comm x v]
+  exact holWordMul_sub v w x
+
+/-- Original `WORD_LITERAL_MULT` (`wordsScript.sml:3336`): the two negated
+    literal-product laws, each at its own independent word dimension. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_LITERAL_MULT" 3336
+  (words_as_type_indexed_bitvec)]
+theorem holWordLiteral_mul :
+    (∀ {width : Nat} [NeZero width] (m n : Nat),
+      (BitVec.ofNat width m : BitVec width) *
+          -(BitVec.ofNat width n : BitVec width) =
+        -(BitVec.ofNat width (m * n) : BitVec width)) ∧
+    ∀ {width : Nat} [NeZero width] (m n : Nat),
+      -(BitVec.ofNat width m : BitVec width) *
+          -(BitVec.ofNat width n : BitVec width) =
+        (BitVec.ofNat width (m * n) : BitVec width) := by
+  constructor
+  · intro width _ m n
+    rw [← holWordNegRmul (BitVec.ofNat width m) (BitVec.ofNat width n),
+      holWordMul_n2w]
+  · intro width _ m n
+    rw [← holWordNegLmul (BitVec.ofNat width m)
+        (-(BitVec.ofNat width n)),
+      ← holWordNegRmul (BitVec.ofNat width m) (BitVec.ofNat width n),
+      BitVec.neg_neg, holWordMul_n2w]
+
+/-- Original `WORD_LITERAL_ADD` (`wordsScript.sml:3344`): the two negated
+    literal-sum laws, each at its own independent word dimension. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_LITERAL_ADD" 3344
+  (words_as_type_indexed_bitvec)]
+theorem holWordLiteral_add :
+    (∀ {width : Nat} [NeZero width] (m n : Nat),
+      -(BitVec.ofNat width m : BitVec width) +
+          -(BitVec.ofNat width n : BitVec width) =
+        -(BitVec.ofNat width (m + n) : BitVec width)) ∧
+    ∀ {width : Nat} [NeZero width] (m n : Nat),
+      (BitVec.ofNat width m : BitVec width) +
+          -(BitVec.ofNat width n : BitVec width) =
+        if n ≤ m then (BitVec.ofNat width (m - n) : BitVec width)
+        else -(BitVec.ofNat width (n - m) : BitVec width) := by
+  constructor
+  · intro width _ m n
+    rw [← holWordNeg_add (BitVec.ofNat width m) (BitVec.ofNat width n),
+      holWordAdd_n2w]
+  · intro width _ m n
+    by_cases hmn : n ≤ m
+    · rw [if_pos hmn]
+      have hsub : (BitVec.ofNat width (m - n) : BitVec width) =
+          (BitVec.ofNat width m : BitVec width) -
+            (BitVec.ofNat width n : BitVec width) := by
+        rw [BitVec.eq_sub_iff_add_eq, holWordAdd_n2w, Nat.sub_add_cancel hmn]
+      rw [hsub, BitVec.sub_eq_add_neg]
+    · have hnm : m ≤ n := Nat.le_of_not_ge hmn
+      rw [if_neg hmn]
+      have hsub : (BitVec.ofNat width (n - m) : BitVec width) =
+          (BitVec.ofNat width n : BitVec width) -
+            (BitVec.ofNat width m : BitVec width) := by
+        rw [BitVec.eq_sub_iff_add_eq, holWordAdd_n2w, Nat.sub_add_cancel hnm]
+      rw [hsub, BitVec.sub_eq_add_neg, BitVec.neg_add, BitVec.sub_eq_add_neg,
+        BitVec.neg_neg, BitVec.add_comm (-(BitVec.ofNat width n))
+          (BitVec.ofNat width m)]
+
+/-- Original `WORD_SUB_INTRO` (`wordsScript.sml:3361`): seven rewrite
+    identities for negated and subtracted products; the fifth conjunct keeps
+    HOL's independent word dimension. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_SUB_INTRO" 3361
+  (words_as_type_indexed_bitvec)]
+theorem holWordSub_intro {width : Nat} [NeZero width] :
+    (∀ (x y : BitVec width), -y + x = x - y) ∧
+    (∀ (x y : BitVec width), x + -y = x - y) ∧
+    (∀ (x y z : BitVec width), -x * y + z = z - x * y) ∧
+    (∀ (x y z : BitVec width), z + -x * y = z - x * y) ∧
+    (∀ {width2 : Nat} [NeZero width2] (x : BitVec width2),
+      -(1 : BitVec width2) * x = -x) ∧
+    (∀ (x y z : BitVec width), z - -x * y = z + x * y) ∧
+    ∀ (x y z : BitVec width), -x * y - z = -(x * y + z) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro x y
+    rw [BitVec.add_comm (-y) x, BitVec.sub_eq_add_neg]
+  · intro x y
+    rw [BitVec.sub_eq_add_neg]
+  · intro x y z
+    rw [BitVec.add_comm (-x * y) z, BitVec.sub_eq_add_neg,
+      ← holWordNegLmul x y]
+  · intro x y z
+    rw [BitVec.sub_eq_add_neg, ← holWordNegLmul x y]
+  · intro width2 _ x
+    exact (holWordNegMul x).symm
+  · intro x y z
+    rw [BitVec.sub_eq_add_neg, ← holWordNegLmul x y, BitVec.neg_neg]
+  · intro x y z
+    rw [BitVec.sub_eq_add_neg, BitVec.neg_add, BitVec.sub_eq_add_neg,
+      ← holWordNegLmul x y]
+
+/-- Original `n2w_SUC` (`wordsScript.sml:3378`):
+    `n2w (SUC n) = n2w n + 1w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "n2w_SUC" 3378
+  (words_as_type_indexed_bitvec)]
+theorem holN2w_succ {width : Nat} [NeZero width] (n : Nat) :
+    (BitVec.ofNat width (Nat.succ n) : BitVec width) =
+      (BitVec.ofNat width n : BitVec width) + (1 : BitVec width) := by
+  rw [Nat.succ_eq_add_one, ← holWordAdd_n2w]
+  rfl
+
+/-- Original `n2w_sub` (`wordsScript.sml:3382`):
+    `b ≤ a ⇒ n2w (a - b) = n2w a - n2w b`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "n2w_sub" 3382
+  (words_as_type_indexed_bitvec)]
+theorem holN2w_sub {width : Nat} [NeZero width] (a b : Nat)
+    (h : b ≤ a) :
+    (BitVec.ofNat width (a - b) : BitVec width) =
+      (BitVec.ofNat width a : BitVec width) -
+        (BitVec.ofNat width b : BitVec width) := by
+  rw [BitVec.eq_sub_iff_add_eq, holWordAdd_n2w, Nat.sub_add_cancel h]
+
+/-- Original `n2w_sub_eq_0` (`wordsScript.sml:3390`):
+    `a ≤ b ⇒ n2w (a - b) = 0w`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "n2w_sub_eq_0" 3390
+  (words_as_type_indexed_bitvec)]
+theorem holN2w_sub_eq_zero {width : Nat} [NeZero width] (a b : Nat)
+    (h : a ≤ b) :
+    (BitVec.ofNat width (a - b) : BitVec width) = 0 := by
+  rw [Nat.sub_eq_zero_of_le h]
+  simp
+
 end Flapjack

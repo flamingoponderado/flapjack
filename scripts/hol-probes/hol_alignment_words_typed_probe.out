@@ -160,3 +160,11 @@ WORD_NEG_RMUL_typed=∀(v :α word) (w :α word). -(v * w) = v * -w
 WORD_NEG_MUL_typed=∀(w :α word). -w = -(1w :α word) * w
 WORD_NEG1_MUL_LCANCEL_typed=∀(v :α word) (w :α word). -(1w :α word) * v = -(1w :α word) * w ⇔ v = w
 WORD_NEG1_MUL_RCANCEL_typed=∀(v :α word) (w :α word). v * -(1w :α word) = w * -(1w :α word) ⇔ v = w
+WORD_LEFT_SUB_DISTRIB_typed=∀(v :α word) (w :α word) (x :α word). v * (w − x) = v * w − v * x
+WORD_RIGHT_SUB_DISTRIB_typed=∀(v :α word) (w :α word) (x :α word). (w − x) * v = w * v − x * v
+WORD_LITERAL_MULT_typed=(∀(m :num) (n :num). (n2w m :α word) * -(n2w n :α word) = -(n2w (m * n) :α word)) ∧ ∀(m :num) (n :num). -(n2w m :β word) * -(n2w n :β word) = (n2w (m * n) :β word)
+WORD_LITERAL_ADD_typed=(∀(m :num) (n :num). -(n2w m :α word) + -(n2w n :α word) = -(n2w (m + n) :α word)) ∧ ∀(m :num) (n :num). (n2w m :β word) + -(n2w n :β word) = if n ≤ m then (n2w (m − n) :β word) else -(n2w (n − m) :β word)
+WORD_SUB_INTRO_typed=(∀(x :α word) (y :α word). -y + x = x − y) ∧ (∀(x :α word) (y :α word). x + -y = x − y) ∧ (∀(x :α word) (y :α word) (z :α word). -x * y + z = z − x * y) ∧ (∀(x :α word) (y :α word) (z :α word). z + -x * y = z − x * y) ∧ (∀(x :β word). -(1w :β word) * x = -x) ∧ (∀(x :α word) (y :α word) (z :α word). z − -x * y = z + x * y) ∧ ∀(x :α word) (y :α word) (z :α word). -x * y − z = -(x * y + z)
+n2w_SUC_typed=∀(n :num). (n2w (SUC n) :α word) = (n2w n :α word) + (1w :α word)
+n2w_sub_typed=∀(a :num) (b :num). b ≤ a ⇒ (n2w (a − b) :α word) = (n2w a :α word) − (n2w b :α word)
+n2w_sub_eq_0_typed=∀(a :num) (b :num). a ≤ b ⇒ (n2w (a − b) :α word) = (0w :α word)
