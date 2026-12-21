@@ -41,4 +41,14 @@ aligned_1_lsb_typed=∀(w :α word). aligned (1 :num) w ⇔ ¬word_lsb w
 align_add_aligned_typed=∀(p :num) (a :α word) (b :α word). aligned p a ∧ w2n b < (2 :num) ** p ⇒ align p (a + b) = a
 word_msb_align_typed=(p :num) < dimindex (:α) ⇒ (word_msb (align p (w :α word)) ⇔ word_msb w)
 align_add_aligned_gen_typed=∀(a :α word). aligned (p :num) a ⇒ align p (a + (b :α word)) = a + align p b
+align_sub_typed=∀(p :num) (w :α word). align p w = if p = (0 :num) then w else w − ((p − (1 :num) >< (0 :num)) w :α word)
 aligned_add_sub_123_typed=(∀(w :α word) (x :α word). (aligned (1 :num) (w + (2w :α word) * x) ⇔ aligned (1 :num) w) ∧ (aligned (1 :num) (w − (2w :α word) * x) ⇔ aligned (1 :num) w)) ∧ (∀(x :α word). aligned (1 :num) ((2w :α word) * x) ∧ aligned (1 :num) (-(2w :α word) * x)) ∧ (∀(w :α word) (x :α word). (aligned (2 :num) (w + (4w :α word) * x) ⇔ aligned (2 :num) w) ∧ (aligned (2 :num) (w − (4w :α word) * x) ⇔ aligned (2 :num) w)) ∧ (∀(x :α word). aligned (2 :num) ((4w :α word) * x) ∧ aligned (2 :num) (-(4w :α word) * x)) ∧ (∀(w :α word) (x :α word). (aligned (3 :num) (w + (8w :α word) * x) ⇔ aligned (3 :num) w) ∧ (aligned (3 :num) (w − (8w :α word) * x) ⇔ aligned (3 :num) w)) ∧ ∀(x :α word). aligned (3 :num) ((8w :α word) * x) ∧ aligned (3 :num) (-(8w :α word) * x)
+aligned_extract_typed=∀(p :num) (w :α word). aligned p w ⇔ p = (0 :num) ∨ ((p − (1 :num) >< (0 :num)) w :α word) = (0w :α word)
+aligned_bit_count_upto_typed=∀(p :num) (w :α word). aligned p w ⇔ bit_count_upto (MIN (dimindex (:α)) p) w = (0 :num)
+word_lsb_def_typed=∀(w :α word). word_lsb w ⇔ w ' (0 :num)
+word_msb_def_typed=∀(w :α word). word_msb w ⇔ w ' (dimindex (:α) − (1 :num))
+word_bits_def_typed=∀(h :num) (l :num). ((h -- l) :α word -> α word) = (λ(w :α word). (FCP(i :num). i + l ≤ MIN h (dimindex (:α) − (1 :num)) ∧ w ' (i + l)))
+word_extract_def_typed=∀(h :num) (l :num). ((h >< l) :α word -> β word) = (w2w :α word -> β word) ∘ ((h -- l) :α word -> α word)
+bit_count_upto_def_typed=∀(n :num) (w :α word). bit_count_upto n w = (SUM n (λ(i :num). if w ' i then (1 :num) else (0 :num)) :num)
+bit_count_upto_is_zero_typed=∀(n :num) (w :α word). bit_count_upto n w = (0 :num) ⇔ ∀(i :num). i < n ⇒ ¬w ' i
+SUM_def_typed=(∀(f :num -> num). (SUM (0 :num) f :num) = (0 :num)) ∧ ∀(m :num) (f :num -> num). (SUM (SUC m) f :num) = (SUM m f :num) + f m

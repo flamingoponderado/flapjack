@@ -3,6 +3,7 @@
    built HOL4 core theories (no rebuild). *)
 load "alignmentTheory";
 load "wordsTheory";
+load "sum_numTheory";
 open HolKernel Parse boolLib bossLib;
 val _ = Globals.linewidth := 1000000;
 fun show_thm label th =
@@ -51,4 +52,14 @@ val _ = show_thm "aligned_1_lsb_typed=" alignmentTheory.aligned_1_lsb;
 val _ = show_thm "align_add_aligned_typed=" alignmentTheory.align_add_aligned;
 val _ = show_thm "word_msb_align_typed=" alignmentTheory.word_msb_align;
 val _ = show_thm "align_add_aligned_gen_typed=" alignmentTheory.align_add_aligned_gen;
+val _ = show_thm "align_sub_typed=" alignmentTheory.align_sub;
 val _ = show_thm "aligned_add_sub_123_typed=" alignmentTheory.aligned_add_sub_123;
+val _ = show_thm "aligned_extract_typed=" alignmentTheory.aligned_extract;
+val _ = show_thm "aligned_bit_count_upto_typed=" alignmentTheory.aligned_bit_count_upto;
+val _ = show_thm "word_lsb_def_typed=" wordsTheory.word_lsb_def;
+val _ = show_thm "word_msb_def_typed=" wordsTheory.word_msb_def;
+val _ = show_thm "word_bits_def_typed=" wordsTheory.word_bits_def;
+val _ = show_thm "word_extract_def_typed=" wordsTheory.word_extract_def;
+val _ = show_thm "bit_count_upto_def_typed=" wordsTheory.bit_count_upto_def;
+val _ = show_thm "bit_count_upto_is_zero_typed=" wordsTheory.bit_count_upto_is_zero;
+val _ = show_thm "SUM_def_typed=" sum_numTheory.SUM_def;
