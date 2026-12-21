@@ -322,3 +322,8 @@ val _ = show_thm "word_reverse_def_typed=" wordsTheory.word_reverse_def;
 val _ = show_thm "word_reverse_0_typed=" wordsTheory.word_reverse_0;
 val _ = show_thm "word_reverse_word_T_typed=" wordsTheory.word_reverse_word_T;
 val _ = show_thm "sw2sw_word_T_typed=" wordsTheory.sw2sw_word_T;
+val _ = show_thm "sw2sw_sw2sw_typed=" wordsTheory.sw2sw_sw2sw;
+val _ = show_thm "sw2sw_w2w_typed=" wordsTheory.sw2sw_w2w;
+val _ = show_thm "sw2sw_w2w_add_typed=" wordsTheory.sw2sw_w2w_add;
+val _ = show_thm "sw2sw_0_typed=" wordsTheory.sw2sw_0;
+val _ = show_thm "word_reverse_thm_typed=" wordsTheory.word_reverse_thm;

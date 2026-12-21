@@ -174026,5 +174026,45 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with typed capture sw2sw_word_T_typed (hol_alignment_words_typed_probe.out): HOL is (sw2sw (-(1w :β word)) :α word) = -(1w :α word), with independent input and output word dimensions β and α. Lean holSw2sw_wordT keeps the two independent widths as inWidth and outWidth each with its own [NeZero] instance, renders sw2sw by BitVec.signExtend outWidth, renders the input and output -1w by -(1 : BitVec inWidth) and -(1 : BitVec outWidth), rewrites both by the tagged holWordNeg_one to allOnes at their own widths, and proves the equality bitwise with BitVec.getLsbD_signExtend, BitVec.msb_allOnes and BitVec.getLsbD_allOnes. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holSw2sw_zero",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "sw2sw_0",
+  "hol_line": 5428,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture sw2sw_0_typed (hol_alignment_words_typed_probe.out): HOL is (sw2sw (0w :α word) :β word) = (0w :β word), with independent input and output word dimensions α and β. Lean holSw2sw_zero keeps the two independent widths as inWidth and outWidth each with its own [NeZero] instance, renders sw2sw by BitVec.signExtend outWidth and 0w by 0, and proves the equality bitwise with BitVec.getLsbD_signExtend. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holSw2sw_w2w",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "sw2sw_w2w",
+  "hol_line": 1658,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture sw2sw_w2w_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word). (sw2sw w :β word) = (if word_msb w then -(1w :β word) ≪ dimindex (:α) else (0w :β word)) ‖ (w2w w :β word). Lean holSw2sw_w2w keeps binder w, the two independent widths as inWidth and outWidth with separate [NeZero] instances, renders sw2sw by BitVec.signExtend outWidth, word_msb by the tagged holWordMsb, -(1w :β) by -(1 : BitVec outWidth) (rewritten by the tagged holWordNeg_one to BitVec.allOnes outWidth in the proof), ≪ by BitVec shiftLeft, ‖ by |||, and w2w by BitVec.setWidth outWidth. The proof is bitwise using the tagged holSw2sw and the shiftLeft/setWidth bit lemmas. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holSw2sw_w2w_add",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "sw2sw_w2w_add",
+  "hol_line": 3284,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture sw2sw_w2w_add_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word). (sw2sw w :β word) = (if word_msb w then -(1w :β word) ≪ dimindex (:α) else (0w :β word)) + (w2w w :β word). Lean holSw2sw_w2w_add keeps binder w, the two independent widths with separate [NeZero] instances, and the same renderings as the tagged holSw2sw_w2w, with the sum kept as BitVec addition. It proves the two addends have bitwise disjoint bits by the tagged holWord_eq_zero, applies the tagged holWordAdd_or to rewrite + to |||, and closes with holSw2sw_w2w. No premise is added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordReverse_thm",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_reverse_thm",
+  "hol_line": 5699,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_reverse_thm_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word) (v :α word) (n :num) with the eleven conjuncts reverse(reverse w)=w; reverse(w ≪ n)=reverse w ⋙ n; reverse(w ⋙ n)=reverse w ≪ n; reverse distributes over ‖, &&, ⊕ and ¬; reverse 0w=0w; reverse(-1w)=-1w; and the two iff tests (reverse w=0w ⇔ w=0w) and (reverse w=-1w ⇔ w=-1w). Lean holWordReverse_thm keeps binder order w, v, n and all eleven conjuncts in the same order, renders word_reverse by the tagged holWordReverse, ≪ by <<<, ⋙ by >>>, ‖ by |||, && by &&&, ⊕ by ^^^, ¬ by ~~~, and the two tests as Lean iff. The congruences are proved by private bitwise helpers using getLsbD_holFcpWord and the corresponding BitVec getLsbD lemmas; the two tests use reverse of reverse and the tagged holWordReverse_zero and holWordReverse_wordT. No premise is added."
 }
 ]

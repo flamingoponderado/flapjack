@@ -311,3 +311,8 @@ word_reverse_def_typed=∀(w :α word). word_reverse w = (FCP(i :num). w ' (dimi
 word_reverse_0_typed=word_reverse (0w :α word) = (0w :α word)
 word_reverse_word_T_typed=word_reverse (-(1w :α word)) = -(1w :α word)
 sw2sw_word_T_typed=(sw2sw (-(1w :β word)) :α word) = -(1w :α word)
+sw2sw_sw2sw_typed=∀(w :α word). (sw2sw (sw2sw w :β word) :γ word) = if dimindex (:β) < dimindex (:α) ∧ dimindex (:β) < dimindex (:γ) then (sw2sw (w2w w :β word) :γ word) else (sw2sw w :γ word)
+sw2sw_w2w_typed=∀(w :α word). (sw2sw w :β word) = (if word_msb w then -(1w :β word) ≪ dimindex (:α) else (0w :β word)) ‖ (w2w w :β word)
+sw2sw_w2w_add_typed=∀(w :α word). (sw2sw w :β word) = (if word_msb w then -(1w :β word) ≪ dimindex (:α) else (0w :β word)) + (w2w w :β word)
+sw2sw_0_typed=(sw2sw (0w :α word) :β word) = (0w :β word)
+word_reverse_thm_typed=∀(w :α word) (v :α word) (n :num). word_reverse (word_reverse w) = w ∧ word_reverse (w ≪ n) = word_reverse w ⋙ n ∧ word_reverse (w ⋙ n) = word_reverse w ≪ n ∧ word_reverse (w ‖ v) = word_reverse w ‖ word_reverse v ∧ word_reverse (w && v) = word_reverse w && word_reverse v ∧ word_reverse (w ⊕ v) = word_reverse w ⊕ word_reverse v ∧ word_reverse (¬w) = ¬word_reverse w ∧ word_reverse (0w :α word) = (0w :α word) ∧ word_reverse (-(1w :α word)) = -(1w :α word) ∧ (word_reverse w = (0w :α word) ⇔ w = (0w :α word)) ∧ (word_reverse w = -(1w :α word) ⇔ w = -(1w :α word))
