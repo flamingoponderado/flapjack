@@ -598,6 +598,22 @@ correspondence. Use manifest status
 `reviewed_fmap_as_finite_support_parameter_product_result` after that
 comparison.
 
+**Qualify map parameters and a state-carrier result.** Use
+`(fmap_as_finite_support_parameter_state := [binder, ...])` when a direct
+`def` consumes one or more explicitly named HOL `|->` input maps represented by
+`HolFiniteMapExact` and returns a state carrier whose finite-map fields use the
+canonical translation. Every listed binder must be an explicit
+`HolFiniteMapExact` parameter with a same-module
+`holFmapAsFiniteSupportParamWitness_<declaration>_<binder>` codec roundtrip, and
+the result carrier must resolve to one structure in the module or its imports
+with a `HolFiniteMapExact` field and a same-module canonical carrier roundtrip
+witness (`holFmapAsFiniteSupportWitness` or, for an imported carrier, the
+reviewed `holFmapAsFiniteSupportRelationWitness_<Carrier>` re-export). The
+qualifier cannot combine with any other representation qualifier. Source review
+must compare the complete typed HOL declaration and both carriers; the syntactic
+and kernel checks do not establish HOL correspondence. Use manifest status
+`reviewed_fmap_as_finite_support_parameter_state` after that comparison.
+
 **Qualify a constant empty finite-map carrier.** Use
 `(fmap_as_finite_support_empty)` when a tagged declaration states its map as
 HOL's constant `FEMPTY` (a bare constant empty `|->` map), which Lean renders

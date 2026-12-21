@@ -19449,6 +19449,16 @@
   },
 {
     "hol_path": "cakeml/compiler/backend/semantics/closSemScript.sml",
+    "hol_name": "initial_state_def",
+    "hol_line": 908,
+    "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosSem/State.lean",
+    "lean_name": "initialState",
+    "statement_status": "reviewed_fmap_as_finite_support_parameter_state",
+    "fmap_as_finite_support_parameter_state": ["code"],
+    "reviewer": "Source comparison with the typed capture initial_state_typed (clos_sem_evaluate_probe.out): ∀(ffi :β ffi_state) (ma :num) (code :num |-> num # closLang$exp) (co :num -> α # closLang$exp list # (num # num # closLang$exp) list) (cc :α -> closLang$exp list # (num # num # closLang$exp) list -> (word8 list # word64 list # α) option) (k :num). initial_state ffi ma code co cc k = <|max_app := ma; clock := k; ffi := ffi; code := code; compile := cc; compile_oracle := co; globals := ([] :v option list); refs := (FEMPTY :num |-> v ref)|>. Lean initialState keeps HOL's binder order ffi, maxApp, code, oracle, compiler, clock and the same field values, with refs rendered by the canonical empty HolFiniteMapExact and code by the canonical finite-map carrier. The parameter `code` is explicitly typed HolFiniteMapExact with same-module witness holFmapAsFiniteSupportParamWitness_initialState_code, and the state carrier fields refs/code use the canonical carrier with holFmapAsFiniteSupportWitness. The qualifier fmap_as_finite_support_parameter_state records only that representation; no hypothesis is added. The executable closure semantics calls this definition."
+  },
+{
+    "hol_path": "cakeml/compiler/backend/semantics/closSemScript.sml",
     "hol_name": "semantics_def",
     "lean_path": "Flapjack/Compiler/Backend/Semantics/ClosSem/Semantics.lean",
     "lean_name": "semantics",
@@ -137690,6 +137700,16 @@
   "statement_status": "reviewed_fmap_as_finite_support",
   "fmap_as_finite_support": ["refs", "code"],
   "reviewer": "Compared the local source and state_rel_imp_clock_typed replay: both states share the same independent compiler and FFI types, and the state relation premise implies the original clock equality. Closure-state refs and code use the reviewed canonical finite-support carrier and witness."
+},
+{
+  "hol_path": "cakeml/compiler/backend/proofs/flat_to_closProofScript.sml",
+  "hol_name": "initial_state'_def",
+  "hol_line": 193,
+  "lean_path": "Flapjack/Compiler/Backend/FlatToClos/Proofs/StateRelation.lean",
+  "lean_name": "initialStateProofSide",
+  "statement_status": "reviewed_fmap_as_finite_support_parameter_state",
+  "fmap_as_finite_support_parameter_state": ["code"],
+  "reviewer": "Source comparison with the typed capture initial_state_prime_def_typed (flat_to_clos_proof_typed_probe.out): ∀(b :bool) (ffi :β ffi_state) (ma :num) (code :num |-> num # closLang$exp) (co :num -> α # closLang$exp list # (num # num # closLang$exp) list) (cc :α -> closLang$exp list # (num # num # closLang$exp) list -> (word8 list # word64 list # α) option) (k :num). initial_state' b ffi ma code co cc k = <|max_app := ma; clock := k; ffi := ffi; code := code; compile := cc; compile_oracle := co; globals := [SOME (if b then Closure NONE [] [] 1 clos_interpreter else Unit)]; refs := (FEMPTY :num |-> closSem$v ref)|>. Lean initialStateProofSide keeps HOL's binder order interpreter, ffi, maxApp, code, oracle, compiler, clock, the same closure/unit global, and canonical finite-map refs/code carriers. `b` is interpreter, `clos_interpreter` is ClosInterp.closInterpreter and Unit is ClosSem.unitValue. The standalone `code` input is explicitly HolFiniteMapExact with same-module witness holFmapAsFiniteSupportParamWitness_initialStateProofSide_code; the imported ClosSem.State carrier fields refs/code are covered by the same-module carrier roundtrip re-export holFmapAsFiniteSupportRelationWitness_State. The qualifier fmap_as_finite_support_parameter_state records only that representation; no hypothesis is added."
 },
 {
   "hol_path": "cakeml/compiler/backend/proofs/flat_to_closProofScript.sml",

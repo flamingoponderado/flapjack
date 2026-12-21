@@ -252,6 +252,15 @@ structure HolRef where
       of both carriers; it authorizes no changed quantifiers, hypotheses,
       conclusions, `BEq` side conditions, or word-model differences. -/
   fmapAsFiniteSupportParameterProductResult : Array String := #[]
+  /-- One or more explicit `HolFiniteMapExact` input binders plus a state
+      carrier result whose finite-map fields use the canonical translation. The
+      array holds the explicit map-parameter binders. Each input needs the
+      `holFmapAsFiniteSupportParamWitness_<decl>_<binder>` codec witness, and the
+      module needs the canonical carrier roundtrip witness for the result
+      carrier. This records only the canonical map representation; it authorizes
+      no changed quantifiers, hypotheses, conclusions, `BEq` side conditions, or
+      word-model differences. -/
+  fmapAsFiniteSupportParameterState : Array String := #[]
   /-- The reviewed closure simulation's direct `code1` map parameter and the
       first map domain of its higher-order `rel` parameter. This narrow
       qualifier requires the dedicated source and elaborated audits. -/
@@ -439,6 +448,7 @@ syntax "(" "fmap_as_finite_support_parameters" ":=" "[" ident,+ "]" ")" : holQua
 syntax "(" "fmap_as_finite_support_parameter_product_result" ":="
   "(" "map_parameter" ":=" ident ")"
   "(" "result_component" ":=" ident ")" ")" : holQualifier
+syntax "(" "fmap_as_finite_support_parameter_state" ":=" "[" ident,+ "]" ")" : holQualifier
 syntax "(" "fmap_as_finite_support_parameter_predicate_domain" ":=" "[" ident,+ "]" ")" : holQualifier
 syntax "(" "fmap_as_finite_support_universals" ":=" "[" ident,+ "]" ")" : holQualifier
 syntax "(" "fmap_as_finite_support_result_observations" ":=" "[" ident,+ "]" ")" : holQualifier
@@ -501,7 +511,8 @@ private def checkedHolRef (path name : String) (line? : Option Nat := none)
     (fmapAsFiniteSupportEmpty : Bool := false)
     (setAsListCanonical : Bool := false)
     (strTreeAsStrings : Bool := false)
-    (fmapAsFiniteSupportParameterProductResult : Array String := #[]) : CoreM HolRef := do
+    (fmapAsFiniteSupportParameterProductResult : Array String := #[])
+    (fmapAsFiniteSupportParameterState : Array String := #[]) : CoreM HolRef := do
   unless (path.startsWith "cakeml/" && path.endsWith ".sml" ||
       -- Pinned upstream HOL submodule; `scripts/check-hol-refs.py` verifies the
       -- gitlink, checkout commit and blob of every cited `HOL/...` file.
@@ -595,6 +606,29 @@ private def checkedHolRef (path name : String) (line? : Option Nat := none)
         realsAsRationalCuts || !nestedListRelAsMutual.isEmpty || setAsListCanonical ||
         strTreeAsStrings then
       throwError "@[hol]: fmap_as_finite_support_parameter_product_result is mutually \
+        exclusive with other representation qualifiers"
+  if !fmapAsFiniteSupportParameterState.isEmpty then
+    if fmapAsFiniteSupportParameterState.toList.eraseDups.length !=
+        fmapAsFiniteSupportParameterState.size ||
+        fmapAsFiniteSupportParameterState.any (fun name => name.isEmpty) then
+      throwError "@[hol]: fmap_as_finite_support_parameter_state binders must be distinct"
+    if !listAsArray.isEmpty || !namesAsString.isEmpty || !namesAsStringBoundary.isEmpty ||
+        !cakeDisplayWord.isEmpty || !fmapAsFiniteSupport.isEmpty || fmapAsFiniteSupportResult ||
+        !fmapAsFiniteSupportFunction.isEmpty || !fmapAsFiniteSupportTuple.isEmpty ||
+        !fmapAsFiniteSupportHeterogeneousFunction.isEmpty ||
+        !fmapAsFiniteSupportParameters.isEmpty ||
+        !fmapAsFiniteSupportParameterProductResult.isEmpty ||
+        !fmapAsFiniteSupportExistentials.isEmpty ||
+        !fmapAsFiniteSupportRelation.isEmpty || fmapAsFiniteSupportEqualities ||
+        fmapAsFiniteSupportEquality || fmapAsFiniteSupportEmpty ||
+        !fmapAsFiniteSupportResultObservations.isEmpty ||
+        fmapAsFiniteSupportParameterObservations ||
+        !fmapAsFiniteSupportParameterPredicateDomain.isEmpty ||
+        !fmapAsFiniteSupportUniversals.isEmpty || wordsAsTypeIndexedBitvec ||
+        wordDimensionAsWidth.isSome || !wordDimensionsAsWidths.isEmpty ||
+        realsAsRationalCuts || !nestedListRelAsMutual.isEmpty || setAsListCanonical ||
+        strTreeAsStrings then
+      throwError "@[hol]: fmap_as_finite_support_parameter_state is mutually \
         exclusive with other representation qualifiers"
   if fmapAsFiniteSupportExistentials.toList.eraseDups.length != fmapAsFiniteSupportExistentials.size then
     throwError "@[hol]: fmap_as_finite_support_existentials binders must be distinct"
@@ -769,7 +803,7 @@ private def checkedHolRef (path name : String) (line? : Option Nat := none)
     path, name, line?, listAsArray, namesAsString, namesAsStringBoundary,
     fmapAsFiniteSupport, fmapAsFiniteSupportResult, fmapAsFiniteSupportFunction,
     fmapAsFiniteSupportHeterogeneousFunction, fmapAsFiniteSupportParameters,
-    fmapAsFiniteSupportParameterProductResult,
+    fmapAsFiniteSupportParameterProductResult, fmapAsFiniteSupportParameterState,
     fmapAsFiniteSupportExistentials, fmapAsFiniteSupportRelation,
     fmapAsFiniteSupportEqualities, fmapAsFiniteSupportEquality,
     wordsAsTypeIndexedBitvec, wordDimensionAsWidth, wordDimensionsAsWidths,
@@ -817,6 +851,9 @@ private def parseHolQualifier (stx : Syntax) : CoreM (String × Array String × 
       pure ("fmap_as_finite_support_parameter_product_result",
         #[parameter.getId.eraseMacroScopes.toString,
           component.getId.eraseMacroScopes.toString], false, #[])
+  | `(holQualifier| (fmap_as_finite_support_parameter_state := [$parameters:ident,*])) =>
+      pure ("fmap_as_finite_support_parameter_state", parameters.getElems.map
+        (fun parameter => parameter.getId.eraseMacroScopes.toString), false, #[])
   | `(holQualifier| (fmap_as_finite_support_parameter_predicate_domain := [$parameters:ident,*])) =>
       pure ("fmap_as_finite_support_parameter_predicate_domain", parameters.getElems.map
         (fun parameter => parameter.getId.eraseMacroScopes.toString), false, #[])
@@ -919,6 +956,8 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
     let mut fmapAsFiniteSupportParameters : Array String := #[]
     let mut parameterProductResult : Array String := #[]
     let mut seenParameterProductResult := false
+    let mut parameterState : Array String := #[]
+    let mut seenParameterState := false
     let mut predicateDomain : Array String := #[]
     let mut seenPredicateDomain := false
     let mut universalMaps : Array String := #[]
@@ -980,6 +1019,11 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
           throwError "@[hol]: parameter product-result qualifier may appear only once"
         seenParameterProductResult := true
         parameterProductResult := fields
+      else if kind == "fmap_as_finite_support_parameter_state" then
+        if seenParameterState then
+          throwError "@[hol]: parameter state qualifier may appear only once"
+        seenParameterState := true
+        parameterState := fields
       else if kind == "fmap_as_finite_support_parameter_predicate_domain" then
         if seenPredicateDomain then
           throwError "@[hol]: predicate-domain qualifier may appear only once"
@@ -1103,7 +1147,7 @@ private def parseHolRefAttribute (stx : Syntax) : CoreM HolRef := do
       fmapAsFiniteSupportTuple nestedListRelAsMutual parameterObservations
       predicateDomain universalMaps totalFunctionInhabitants holChoiceInhabitants
       crossCarrier fmapAsFiniteSupportEmpty setAsListCanonical strTreeAsStrings
-      parameterProductResult
+      parameterProductResult parameterState
     let ref := { ref with fmapAsFiniteSupportParameterTupleResult := generaliseMapQualifier }
     let ref := { ref with fmapAsFiniteSupportParameterTupleObservations := generaliseLengthQualifier }
     let ref := { ref with fmapAsFiniteSupportConjunctUniversals := conjunctUniversals }
@@ -1829,6 +1873,10 @@ private def HolRef.qualifierSuffix (ref : HolRef) : String :=
       let component := ref.fmapAsFiniteSupportParameterProductResult[1]!
       s!" (fmap_as_finite_support_parameter_product_result := " ++
         s!"(map_parameter := {parameter}) (result_component := {component}))"
+  let fmapAsFiniteSupportParameterState :=
+    if ref.fmapAsFiniteSupportParameterState.isEmpty then "" else
+      s!" (fmap_as_finite_support_parameter_state := " ++
+        s!"[{String.intercalate ", " ref.fmapAsFiniteSupportParameterState.toList}])"
   let predicateDomain := if ref.fmapAsFiniteSupportParameterPredicateDomain.isEmpty then "" else
     s!" (fmap_as_finite_support_parameter_predicate_domain := [{String.intercalate ", " ref.fmapAsFiniteSupportParameterPredicateDomain.toList}])"
   let universalMaps := if ref.fmapAsFiniteSupportUniversals.isEmpty then "" else
@@ -1883,7 +1931,7 @@ private def HolRef.qualifierSuffix (ref : HolRef) : String :=
     fmapAsFiniteSupportTuple ++ fmapAsFiniteSupportHeterogeneousFunction ++
     generaliseMapQualifier ++ generaliseLengthQualifier ++ conjunctUniversals ++
     fmapAsFiniteSupportParameters ++ fmapAsFiniteSupportParameterProductResult ++
-    predicateDomain ++ universalMaps ++
+    fmapAsFiniteSupportParameterState ++ predicateDomain ++ universalMaps ++
     fmapAsFiniteSupportExistentials ++ fmapAsFiniteSupportRelation ++
     fmapAsFiniteSupportEqualities ++ fmapAsFiniteSupportEquality ++
     fmapAsFiniteSupportEmpty ++
@@ -2439,6 +2487,15 @@ run_cmd do
         (" (fmap_as_finite_support_parameter_product_result := " ++
           "(map_parameter := refs) (result_component := component_2))") do
     throwError "@[hol] fmap_as_finite_support_parameter_product_result syntax regression"
+  let parameterStateSyntax ← `(attr| hol
+    "cakeml/compiler/backend/semantics/closSemScript.sml" "initial_state_def"
+    (fmap_as_finite_support_parameter_state := [code]))
+  let parameterStateRef ← Lean.Elab.Command.liftCoreM
+    (parseHolRefAttribute parameterStateSyntax)
+  unless parameterStateRef.fmapAsFiniteSupportParameterState == #["code"] &&
+      HolRef.qualifierSuffix parameterStateRef ==
+        " (fmap_as_finite_support_parameter_state := [code])" do
+    throwError "@[hol] fmap_as_finite_support_parameter_state syntax regression"
   let unusedLet := Expr.letE `ignored (.const ``Nat []) (.lit (.natVal 0))
     (.const ``True []) false
   let ignoredProblems ← Lean.Elab.Command.liftCoreM
