@@ -29,3 +29,9 @@ aligned_ge_dim_typed=∀(p :num) (w :α word). dimindex (:α) ≤ p ⇒ (aligned
 lt_align_eq_0_typed=w2n (a :α word) < (2 :num) ** (p :num) ⇒ align p a = (0w :α word)
 pow2_eq_0_typed=dimindex (:α) ≤ (k :num) ⇒ (n2w ((2 :num) ** k) :α word) = (0w :α word)
 aligned_pow2_typed=aligned (k :num) (n2w ((2 :num) ** k) :α word)
+aligned_or_typed=aligned (n :num) ((w :α word) ‖ (v :α word)) ⇔ aligned n w ∧ aligned n v
+aligned_lsl_leq_typed=(k :num) ≤ (l :num) ⇒ aligned k ((w :α word) ≪ l)
+aligned_lsl_typed=aligned (k :num) ((w :α word) ≪ k)
+aligned_mul_shift_1_typed=∀(p :num) (w :α word). aligned p ((1w :α word) ≪ p * w)
+aligned_add_sub_prod_typed=∀(p :num) (w :α word) (x :α word). (aligned p (w + (1w :α word) ≪ p * x) ⇔ aligned p w) ∧ (aligned p (w − (1w :α word) ≪ p * x) ⇔ aligned p w)
+align_lo_typed=¬aligned (p :num) (n :α word) ⇒ align p n <₊ n

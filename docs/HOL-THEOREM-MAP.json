@@ -171147,5 +171147,65 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with typed capture aligned_pow2_typed (hol_alignment_words_typed_probe.out): HOL aligned (k :num) (n2w ((2 :num) ** k) : α word). Lean holAligned_pow2 keeps binder k, renders n2w as BitVec.ofNat width with the explicit BitVec width ascription, and concludes holAligned k (...) = true under [NeZero width]. The proof rewrites by holAligned_iff and BitVec.toNat_ofNat and splits on k < width: the small-k branch uses Nat.mod_eq_of_lt and Nat.mod_self; the width ≤ k branch uses Nat.mod_eq_zero_of_dvd with Nat.pow_dvd_pow and Nat.zero_mod. No premise."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holAligned_or",
+  "hol_path": "HOL/src/n-bit/alignmentScript.sml",
+  "hol_name": "aligned_or",
+  "hol_line": 281,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture aligned_or_typed (hol_alignment_words_typed_probe.out): HOL aligned (n :num) ((w : α word) ‖ (v : α word)) ⇔ aligned n w ∧ aligned n v. Lean holAligned_or keeps binder order n, w, v, renders ‖ as |||, and states holAligned n (w ||| v) = true ↔ holAligned n w = true ∧ holAligned n v = true under [NeZero width]. The proof uses the tagged holAligned_and on all three predicates, BitVec.and_or_distrib_right and BitVec.or_eq_zero_iff. No premise or other change."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holAligned_lsl_leq",
+  "hol_path": "HOL/src/n-bit/alignmentScript.sml",
+  "hol_name": "aligned_lsl_leq",
+  "hol_line": 309,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture aligned_lsl_leq_typed (hol_alignment_words_typed_probe.out): HOL (k :num) ≤ (l :num) ⇒ aligned k ((w : α word) ≪ l). Lean holAligned_lsl_leq keeps the HOL free-variable order k, l, w, keeps the inequality as the single hypothesis h : k ≤ l, renders ≪ as <<<, and concludes holAligned k (w <<< l) = true under [NeZero width]. The proof rewrites by holAligned_iff, BitVec.toNat_shiftLeft and Nat.shiftLeft_eq and splits on k ≤ width: the small-k case uses Nat.mod_mod_of_dvd and Nat.dvd_mul_left_of_dvd with Nat.pow_dvd_pow; the width < k case first zeroes the inner modulo by the same divisibility. No premise added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holAligned_lsl",
+  "hol_path": "HOL/src/n-bit/alignmentScript.sml",
+  "hol_name": "aligned_lsl",
+  "hol_line": 318,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture aligned_lsl_typed (hol_alignment_words_typed_probe.out): HOL aligned (k :num) ((w : α word) ≪ k). Lean holAligned_lsl keeps binder order k, w, renders ≪ as <<<, and concludes holAligned k (w <<< k) = true under [NeZero width]. It is the immediate specialization of the tagged holAligned_lsl_leq with k ≤ k by Nat.le_refl. No premise."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holAligned_mul_shift_one",
+  "hol_path": "HOL/src/n-bit/alignmentScript.sml",
+  "hol_name": "aligned_mul_shift_1",
+  "hol_line": 209,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture aligned_mul_shift_1_typed (hol_alignment_words_typed_probe.out): HOL ∀(p :num) (w : α word). aligned p ((1w : α word) ≪ p * w), where HOL precedence makes (1w ≪ p) * w. Lean holAligned_mul_shift_one keeps binder order p, w, renders 1w as (1 : BitVec width), ≪ as <<<, and states holAligned p (((1 : BitVec width) <<< p) * w) = true under [NeZero width]. The proof rewrites by holAligned_iff: when width ≤ p the shift is zero by BitVec.shiftLeft_eq_zero and the product is zero; when p < width the shifted word has toNat 2^p, and BitVec.toNat_mul plus Nat.mod_mod_of_dvd and Nat.mul_mod_right give the zero remainder. No premise added."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holAligned_add_sub_prod",
+  "hol_path": "HOL/src/n-bit/alignmentScript.sml",
+  "hol_name": "aligned_add_sub_prod",
+  "hol_line": 229,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture aligned_add_sub_prod_typed (hol_alignment_words_typed_probe.out): HOL ∀(p :num) (w : α word) (x : α word). (aligned p (w + (1w : α word) ≪ p * x) ⇔ aligned p w) ∧ (aligned p (w - (1w : α word) ≪ p * x) ⇔ aligned p w). Lean holAligned_add_sub_prod keeps binder order p, w, x, renders the HOL nibble with the same explicit ((1 : BitVec width) <<< p) * x, and states the two Bool equalities to holAligned p w as in the reviewed aligned_add_sub row, under [NeZero width]. The proof obtains alignment of (1 <<< p) * x from the tagged holAligned_mul_shift_one and applies the tagged alignedAddSub. No premise added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holAlign_lo",
+  "hol_path": "HOL/src/n-bit/alignmentScript.sml",
+  "hol_name": "align_lo",
+  "hol_line": 370,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture align_lo_typed (hol_alignment_words_typed_probe.out): HOL ¬aligned (p :num) (n : α word) ⇒ align p n <₊ n. Lean holAlign_lo keeps binder order p, n, renders ¬aligned as the hypothesis h : holAligned p n = false, and keeps align p n <₊ n as holAlign p n < n under [NeZero width]. The proof gets holAlign p n ≤ n from the tagged holAlignLs, shows the toNat values differ because equality would make holAligned p n true contrary to h, and concludes via BitVec.lt_def and Nat.lt_of_le_of_ne. No premise added."
 }
 ]
