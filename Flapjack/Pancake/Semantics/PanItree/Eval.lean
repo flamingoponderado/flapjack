@@ -79,7 +79,7 @@ theorem evalHOLExact_eq_evalBStateExact {width : Nat} {σ : Type} [NeZero width]
 (re-exported from the owning modules through `PanItreeHandlerWitness`). -/
 
 /-- The `PanSemStateFiniteExact` roundtrip. -/
-theorem holFmapAsFiniteSupportRelationWitness_PanSemStateFiniteExact
+private theorem holFmapAsFiniteSupportRelationWitness_PanSemStateFiniteExact
     {width : Nat} {σ : Type} [NeZero width] :
     (∀ (state : PanSemStateExact width σ) (h : state.FiniteSupport),
         (PanSemStateFiniteExact.ofExact state h).toExact = state) ∧
@@ -88,7 +88,7 @@ theorem holFmapAsFiniteSupportRelationWitness_PanSemStateFiniteExact
   PanItreeHandlerWitness.holFmapAsFiniteSupportRelationWitness_PanSemStateFiniteExact
 
 /-- The `PanBStateFiniteExact` roundtrip. -/
-theorem holFmapAsFiniteSupportRelationWitness_PanBStateFiniteExact
+private theorem holFmapAsFiniteSupportRelationWitness_PanBStateFiniteExact
     {width : Nat} [NeZero width] :
     (∀ (state : PanBStateExact width) (h : state.FiniteSupport),
         (PanBStateFiniteExact.ofExact state h).toExact = state) ∧
