@@ -174506,5 +174506,25 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with typed capture WORD_EXTRACT_OVER_MUL_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word) (b :α word) (h :num). dimindex (:β) − (1 :num) ≤ h ∧ dimindex (:β) ≤ dimindex (:α) ⇒ ((h >< (0 :num)) (a * b) :β word) = ((h >< (0 :num)) a :β word) * ((h >< (0 :num)) b :β word). Lean holWordExtract_over_mul keeps binder order a, b, h and keeps the conjunction as the single hypothesis hh : outWidth - 1 ≤ h ∧ outWidth ≤ inWidth, binds independent input/output widths with separate [NeZero] instances, renders >< 0 by the tagged holWordExtractWidth, dimindex - 1 by outWidth - 1, and * by BitVec multiplication. The proof rewrites each extract by the private holWordExtract_zero_eq_setWidth helper and applies holSetWidth_mul. No premise is added, dropped or curried."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holWordExtract_over_add2",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_EXTRACT_OVER_ADD2",
+  "hol_line": 2358,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_EXTRACT_OVER_ADD2_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word) (b :α word) (h :num). h < dimindex (:α) ⇒ ((h >< (0 :num)) (((h >< (0 :num)) a :β word) + ((h >< (0 :num)) b :β word)) :β word) = ((h >< (0 :num)) (a + b) :β word). Lean holWordExtract_over_add2 keeps binder order a, b, h and the single hypothesis hh : h < inWidth, binds independent input/output widths with separate [NeZero] instances, renders >< 0 by the tagged holWordExtractWidth with outer input/output outWidth and inner output outWidth, and renders + by BitVec addition. The proof rewrites every extract by the private holWordExtract_zero_eq_ofNat helper and proves the resulting toNat equality with mod_two_pow_min and Nat.add_mod. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holWordExtract_over_mul2",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_EXTRACT_OVER_MUL2",
+  "hol_line": 2367,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_EXTRACT_OVER_MUL2_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word) (b :α word) (h :num). h < dimindex (:α) ⇒ ((h >< (0 :num)) (((h >< (0 :num)) a :β word) * ((h >< (0 :num)) b :β word)) :β word) = ((h >< (0 :num)) (a * b) :β word). Lean holWordExtract_over_mul2 keeps binder order a, b, h and the single hypothesis hh : h < inWidth, binds independent input/output widths with separate [NeZero] instances, renders >< 0 by the tagged holWordExtractWidth with outer input/output outWidth and inner output outWidth, and renders * by BitVec multiplication. The proof rewrites every extract by the private holWordExtract_zero_eq_ofNat helper and proves the resulting toNat equality with mod_two_pow_min and Nat.mul_mod. No premise is added or dropped."
 }
 ]

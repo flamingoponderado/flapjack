@@ -554,4 +554,104 @@ theorem holWordExtract_over_mul {inWidth : Nat} {outWidth : Nat}
     holWordExtract_zero_eq_setWidth b h hh1 hh2]
   exact holSetWidth_mul a b hh2
 
+/-- Original `WORD_EXTRACT_OVER_ADD2` (`wordsScript.sml:2358`):
+    `h < dimindex (:α) ⇒
+      (h >< 0) ((h >< 0) a + (h >< 0) b) = (h >< 0) (a + b)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_EXTRACT_OVER_ADD2" 2358
+  (words_as_type_indexed_bitvec)]
+theorem holWordExtract_over_add2 {inWidth : Nat} {outWidth : Nat}
+    [NeZero inWidth] [NeZero outWidth] (a b : BitVec inWidth) (h : Nat)
+    (hh : h < inWidth) :
+    holWordExtractWidth (inWidth := outWidth) (outWidth := outWidth) h 0
+        (holWordExtractWidth (inWidth := inWidth) (outWidth := outWidth) h 0 a +
+          holWordExtractWidth (inWidth := inWidth) (outWidth := outWidth) h 0 b) =
+      holWordExtractWidth (inWidth := inWidth) (outWidth := outWidth) h 0
+        (a + b) := by
+  have hminI : min h (inWidth - 1) + 1 = h + 1 := by
+    have hposI : 0 < inWidth := Nat.pos_of_ne_zero (NeZero.ne inWidth)
+    rw [min_eq_left (by omega)]
+  have hminO : min h (outWidth - 1) + 1 = min (h + 1) outWidth := by
+    have hposO : 0 < outWidth := Nat.pos_of_ne_zero (NeZero.ne outWidth)
+    omega
+  rw [holWordExtract_zero_eq_ofNat
+      (inWidth := outWidth) (outWidth := outWidth) _ h,
+    holWordExtract_zero_eq_ofNat a h,
+    holWordExtract_zero_eq_ofNat b h,
+    holWordExtract_zero_eq_ofNat (a + b) h,
+    hminI, hminO]
+  apply BitVec.eq_of_toNat_eq
+  simp only [BitVec.toNat_ofNat, BitVec.toNat_add]
+  set k := min (h + 1) outWidth with hk
+  have hkO : k ≤ outWidth := by
+    rw [hk]
+    exact min_le_right _ _
+  have hkI : k ≤ inWidth := by
+    have hle : min (h + 1) outWidth ≤ h + 1 := min_le_left _ _
+    rw [← hk] at hle
+    omega
+  rw [mod_two_pow_min a.toNat (h + 1) outWidth, ← hk]
+  rw [mod_two_pow_min b.toNat (h + 1) outWidth, ← hk]
+  rw [mod_two_pow_min
+    (a.toNat % 2 ^ k + b.toNat % 2 ^ k) outWidth k, min_eq_right hkO]
+  have hlt : (a.toNat % 2 ^ k + b.toNat % 2 ^ k) % 2 ^ k < 2 ^ outWidth := by
+    have hlt' := Nat.mod_lt (a.toNat % 2 ^ k + b.toNat % 2 ^ k)
+      (Nat.two_pow_pos k)
+    exact Nat.lt_of_lt_of_le hlt' (Nat.pow_le_pow_right (by decide) hkO)
+  rw [Nat.mod_eq_of_lt hlt]
+  rw [← Nat.add_mod]
+  rw [mod_two_pow_min (a.toNat + b.toNat) inWidth (h + 1)]
+  have hleI : h + 1 ≤ inWidth := by omega
+  rw [min_eq_right hleI]
+  rw [mod_two_pow_min (a.toNat + b.toNat) (h + 1) outWidth, ← hk]
+
+/-- Original `WORD_EXTRACT_OVER_MUL2` (`wordsScript.sml:2367`):
+    `h < dimindex (:α) ⇒
+      (h >< 0) ((h >< 0) a * (h >< 0) b) = (h >< 0) (a * b)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_EXTRACT_OVER_MUL2" 2367
+  (words_as_type_indexed_bitvec)]
+theorem holWordExtract_over_mul2 {inWidth : Nat} {outWidth : Nat}
+    [NeZero inWidth] [NeZero outWidth] (a b : BitVec inWidth) (h : Nat)
+    (hh : h < inWidth) :
+    holWordExtractWidth (inWidth := outWidth) (outWidth := outWidth) h 0
+        (holWordExtractWidth (inWidth := inWidth) (outWidth := outWidth) h 0 a *
+          holWordExtractWidth (inWidth := inWidth) (outWidth := outWidth) h 0 b) =
+      holWordExtractWidth (inWidth := inWidth) (outWidth := outWidth) h 0
+        (a * b) := by
+  have hminI : min h (inWidth - 1) + 1 = h + 1 := by
+    have hposI : 0 < inWidth := Nat.pos_of_ne_zero (NeZero.ne inWidth)
+    rw [min_eq_left (by omega)]
+  have hminO : min h (outWidth - 1) + 1 = min (h + 1) outWidth := by
+    have hposO : 0 < outWidth := Nat.pos_of_ne_zero (NeZero.ne outWidth)
+    omega
+  rw [holWordExtract_zero_eq_ofNat
+      (inWidth := outWidth) (outWidth := outWidth) _ h,
+    holWordExtract_zero_eq_ofNat a h,
+    holWordExtract_zero_eq_ofNat b h,
+    holWordExtract_zero_eq_ofNat (a * b) h,
+    hminI, hminO]
+  apply BitVec.eq_of_toNat_eq
+  simp only [BitVec.toNat_ofNat, BitVec.toNat_mul]
+  set k := min (h + 1) outWidth with hk
+  have hkO : k ≤ outWidth := by
+    rw [hk]
+    exact min_le_right _ _
+  have hkI : k ≤ inWidth := by
+    have hle : min (h + 1) outWidth ≤ h + 1 := min_le_left _ _
+    rw [← hk] at hle
+    omega
+  rw [mod_two_pow_min a.toNat (h + 1) outWidth, ← hk]
+  rw [mod_two_pow_min b.toNat (h + 1) outWidth, ← hk]
+  rw [mod_two_pow_min
+    (a.toNat % 2 ^ k * (b.toNat % 2 ^ k)) outWidth k, min_eq_right hkO]
+  have hlt : (a.toNat % 2 ^ k * (b.toNat % 2 ^ k)) % 2 ^ k < 2 ^ outWidth := by
+    have hlt' := Nat.mod_lt (a.toNat % 2 ^ k * (b.toNat % 2 ^ k))
+      (Nat.two_pow_pos k)
+    exact Nat.lt_of_lt_of_le hlt' (Nat.pow_le_pow_right (by decide) hkO)
+  rw [Nat.mod_eq_of_lt hlt]
+  rw [← Nat.mul_mod]
+  rw [mod_two_pow_min (a.toNat * b.toNat) inWidth (h + 1)]
+  have hleI : h + 1 ≤ inWidth := by omega
+  rw [min_eq_right hleI]
+  rw [mod_two_pow_min (a.toNat * b.toNat) (h + 1) outWidth, ← hk]
+
 end Flapjack
