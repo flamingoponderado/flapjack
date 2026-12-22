@@ -175194,5 +175194,35 @@
   "statement_status": "reviewed_total_function_inhabitants",
   "total_function_inhabitants": ["ρ"],
   "reviewer": "Source comparison with typed capture iexists_thm_typed: HOL states (iexists P Div ⇔ F) ∧ (iexists P (Ret e) ⇔ P e) ∧ (iexists P (Vis ov f) ⇔ ∃ iv, iexists P (f iv)). Lean holDivIExists_thm keeps the three conjuncts in HOL's order, binder order P, e, ov, f, the shared return carrier ρ across the conjuncts as in the capture, independent action/event type variables β,γ / δ,ε / ζ,η per conjunct, renders = F as ↔ False, P e as P e = true, and the constructors by holDivDiv/holDivTreeRet/holDivVis; the proof handles each constructor case with holDivIExists_cases, injectivity and distinctness. Proof length: HOL 1 line; Lean 37 proof lines (about 37x), disclosed beside the declaration. [Nonempty ρ] is recorded by total_function_inhabitants [ρ]."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivNotIEveryIExists",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "not_ievery_exists",
+  "hol_line": 920,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["α"],
+  "reviewer": "Source comparison with typed capture not_ievery_exists_typed: ¬ievery (P : α → bool) (itr : (β, γ, α) itree) ⇔ iexists (λ x, ¬P x) itr. Lean holDivNotIEveryIExists keeps the free P then itr in first-occurrence order and the same return/action/event carriers α, β, γ, renders ievery by holDivIEvery, iexists by holDivIExists, and HOL's Boolean negation ¬P x as Lean !(P x); the forward direction proves the contrapositive through holDivIEvery_coind with the companion ¬holDivIExists (fun x => !(P x)) and the reverse by induction on holDivIExists. Proof length: HOL 4 lines; Lean 48 proof lines (about 12x), disclosed beside the declaration. [Nonempty α] is inherited from the HolDivItree carriers and recorded by total_function_inhabitants [α]."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivIEvery_set",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "ievery_set",
+  "hol_line": 929,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["γ"],
+  "reviewer": "Source comparison with typed capture ievery_set_typed: ∀ itr, ievery P itr ⇔ ∀ rv, iset itr rv ⇒ P rv. Lean holDivIEvery_set keeps HOL's explicit itr first and the free P second (capture order itr, P), the return carrier γ with action α and event β, renders ievery by holDivIEvery and iset by holDivISet, renders P rv as P rv = true, and proves the forward direction by induction on holDivISet with the coinduction-companion backward direction through holDivIEvery_coind. Proof length: HOL 4 lines; Lean 33 proof lines (about 8.25x), disclosed beside the declaration. [Nonempty γ] is inherited from the HolDivItree carriers and recorded by total_function_inhabitants [γ]."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivIExists_set",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "iexists_set",
+  "hol_line": 938,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["α"],
+  "reviewer": "Source comparison with typed capture iexists_set_typed: iexists (P : α → bool) (itr : (β, γ, α) itree) ⇔ ∃ x, iset itr x ∧ P x. Lean holDivIExists_set keeps the free P then itr in first-occurrence order and the existential x, the return/action/event carriers α, β, γ, renders iexists by holDivIExists, iset by holDivISet, and P x as P x = true, and proves both directions by induction on holDivIExists and on holDivISet. Proof length: HOL 1 derived line; Lean 16 proof lines (about 16x), disclosed beside the declaration. [Nonempty α] is inherited from the HolDivItree carriers and recorded by total_function_inhabitants [α]."
 }
 ]

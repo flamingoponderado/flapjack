@@ -2885,4 +2885,135 @@ theorem holDivIExists_thm {ρ β γ δ ε ζ η : Type} [Nonempty ρ]
         exact (holDivIExists_cases P (holDivVis ov f)).mpr
           (Or.inr ⟨f, ov, rfl, iv, hiv⟩)
 
+/-- HOL `not_ievery_exists` (`itreeScript.sml:920-927`): not every element
+    satisfies `P` exactly when some element satisfies the negation. Proof
+    length: HOL 4 lines; Lean 48 proof lines (about 12x), because the
+    coinduction companion and constructor cases are explicit. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "not_ievery_exists" 920
+  (total_function_inhabitants := [α])]
+theorem holDivNotIEveryIExists {α β γ : Type} [Nonempty α]
+    (P : α → Bool) (itr : HolDivItree β γ α) :
+    ¬ holDivIEvery (α := β) (ε := γ) (ρ := α) P itr ↔
+      holDivIExists (α := β) (ε := γ) (ρ := α)
+        (fun x : α => !(P x)) itr := by
+  constructor
+  · intro hnotI
+    by_contra hnotEx
+    have hievery : holDivIEvery (α := β) (ε := γ) (ρ := α) P itr := by
+      refine holDivIEvery_coind (α := β) (ε := γ) (ρ := α)
+        (P := P)
+        (ievery' := fun t : HolDivItree β γ α =>
+          ¬ holDivIExists (α := β) (ε := γ) (ρ := α)
+            (fun x : α => !(P x)) t) ?_ itr hnotEx
+      intro a0 ha0
+      rcases holDivItree_cases a0 with ⟨e, rfl⟩ | rfl | ⟨ov, f, rfl⟩
+      · by_cases hp : P e = true
+        · exact Or.inr (Or.inl ⟨e, rfl, hp⟩)
+        · have hq : (fun x : α => !(P x)) e = true := by
+            cases hpe : P e with
+            | false => simp_all
+            | true => simp_all
+          exact absurd (holDivIExists.ret (α := β) (ε := γ) (ρ := α)
+            (P := fun x : α => !(P x)) hq) ha0
+      · exact Or.inl rfl
+      · refine Or.inr (Or.inr ⟨f, ov, rfl, fun iv hiv => ha0 ?_⟩)
+        exact holDivIExists.vis (ov := ov) (iv := iv) hiv
+    exact hnotI hievery
+  · intro hEx
+    induction hEx with
+    | @ret e hq =>
+        intro hI
+        have hpfalse : P e ≠ true := by
+          intro hp
+          rw [hp] at hq
+          simp at hq
+        rcases (holDivIEvery_cases P (holDivTreeRet e)).mp hI with
+          hdiv | ⟨e', he, hp⟩ | ⟨g, ov', hvis, _⟩
+        · exact absurd hdiv (holDivItree_distinct.1 e)
+        · have hee : e = e' := (holDivRet_inj e e').mp he
+          subst e'
+          exact hpfalse hp
+        · exact absurd hvis (holDivItree_distinct.2.1 e g ov')
+    | @vis f ov iv hiv ih =>
+        intro hI
+        rcases (holDivIEvery_cases P (holDivVis ov f)).mp hI with
+          hdiv | ⟨e', he, _⟩ | ⟨g, ov', hvis, hrec⟩
+        · exact absurd hdiv.symm (holDivItree_distinct.2.2 f ov)
+        · exact absurd he.symm (holDivItree_distinct.2.1 e' f ov)
+        · obtain ⟨_, hfg⟩ := (holDivVis_inj ov f ov' g).mp hvis
+          subst g
+          subst ov'
+          exact ih (hrec iv)
+
+/-- HOL `ievery_set` (`itreeScript.sml:929-936`): `ievery P` holds exactly
+    when every returned element satisfies `P`. Proof length: HOL 4 lines; Lean
+    33 proof lines (about 8.25x), because the induction and coinduction
+    constructor cases are explicit. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "ievery_set" 929
+  (total_function_inhabitants := [γ])]
+theorem holDivIEvery_set {α β γ : Type} [Nonempty γ]
+    (itr : HolDivItree α β γ) (P : γ → Bool) :
+    holDivIEvery (α := α) (ε := β) (ρ := γ) P itr ↔
+      ∀ rv : γ, holDivISet itr rv → P rv = true := by
+  constructor
+  · intro hI rv hset
+    revert hI
+    induction hset with
+    | ret e =>
+        intro hI
+        rcases (holDivIEvery_cases P (holDivTreeRet e)).mp hI with
+          hdiv | ⟨e', he, hp⟩ | ⟨g, ov, hvis, _⟩
+        · exact absurd hdiv (holDivItree_distinct.1 e)
+        · have hee : e = e' := (holDivRet_inj e e').mp he
+          subst e'
+          exact hp
+        · exact absurd hvis (holDivItree_distinct.2.1 e g ov)
+    | @vis e f i ov hf ih =>
+        intro hI
+        rcases (holDivIEvery_cases P (holDivVis ov f)).mp hI with
+          hdiv | ⟨e', he, _⟩ | ⟨g, ov', hvis, hrec⟩
+        · exact absurd hdiv.symm (holDivItree_distinct.2.2 f ov)
+        · exact absurd he.symm (holDivItree_distinct.2.1 e' f ov)
+        · obtain ⟨_, hfg⟩ := (holDivVis_inj ov f ov' g).mp hvis
+          subst g
+          subst ov'
+          exact ih (hrec i)
+  · intro hpred
+    refine holDivIEvery_coind (α := α) (ε := β) (ρ := γ)
+      (P := P) (ievery' := fun t : HolDivItree α β γ =>
+        ∀ rv : γ, holDivISet t rv → P rv = true) ?_ itr hpred
+    intro a0 hset
+    rcases holDivItree_cases a0 with ⟨e, rfl⟩ | rfl | ⟨ov, f, rfl⟩
+    · exact Or.inr (Or.inl ⟨e, rfl, hset e (holDivISet.ret e)⟩)
+    · exact Or.inl rfl
+    · refine Or.inr (Or.inr ⟨f, ov, rfl, fun iv rv hsub => hset rv ?_⟩)
+      exact holDivISet.vis (ov := ov) (i := iv) hsub
+
+/-- HOL `iexists_set` (`itreeScript.sml:938-939`): some returned element
+    satisfies `P` exactly when the tree returns such an element. Proof length:
+    HOL 1 derived line; Lean 16 proof lines (about 16x), because the two
+    inductions over the relation and membership are explicit. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "iexists_set" 938
+  (total_function_inhabitants := [α])]
+theorem holDivIExists_set {α β γ : Type} [Nonempty α]
+    (P : α → Bool) (itr : HolDivItree β γ α) :
+    holDivIExists (α := β) (ε := γ) (ρ := α) P itr ↔
+      ∃ x : α, holDivISet itr x ∧ P x = true := by
+  constructor
+  · intro h
+    induction h with
+    | @ret e hp => exact ⟨e, holDivISet.ret e, hp⟩
+    | @vis f ov iv hiv ih =>
+        obtain ⟨x, hset, hp⟩ := ih
+        exact ⟨x, holDivISet.vis (ov := ov) (i := iv) hset, hp⟩
+  · rintro ⟨x, hset, hp⟩
+    revert hp
+    induction hset with
+    | ret e =>
+        intro hp
+        exact holDivIExists.ret hp
+    | @vis e f i ov hf ih =>
+        intro hp
+        exact holDivIExists.vis (ov := ov) (iv := i) (ih hp)
+
 end Flapjack
