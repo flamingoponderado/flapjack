@@ -2462,4 +2462,153 @@ theorem holDivISet_map {α β γ δ : Type} [Nonempty δ] [Nonempty α]
   · rintro ⟨y, rfl, hy⟩
     exact holDivISet_map_2 itr y f hy
 
+/-- HOL `at_path` (`itreeScript.sml:860-865`, `Inductive at_path`): a path of
+    event/action steps reaches a returned element. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "at_path" 860
+  (total_function_inhabitants := [ρ])]
+inductive holDivAtPath {α ε ρ : Type} [Nonempty ρ] :
+    HolDivItree α ε ρ → List (ε × α) → ρ → Prop where
+  | ret (e : ρ) :
+      holDivAtPath (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) e) [] e
+  | vis {e : ρ} {f : α → HolDivItree α ε ρ} {i : α} {ov : ε}
+      {p : List (ε × α)} :
+      holDivAtPath (f i) p e →
+        holDivAtPath (holDivVis (α := α) (ε := ε) (ρ := ρ) ov f)
+          ((ov, i) :: p) e
+
+/-- HOL `at_path_rules` (`itreeScript.sml:860-865`): the two constructors of
+    `at_path`. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "at_path_rules" 860
+  (total_function_inhabitants := [ρ])]
+theorem holDivAtPath_rules {α ε ρ : Type} [Nonempty ρ] :
+    (∀ e : ρ,
+      holDivAtPath (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) e) [] e) ∧
+      ∀ (e : ρ) (f : α → HolDivItree α ε ρ) (i : α) (ov : ε)
+        (p : List (ε × α)),
+        holDivAtPath (f i) p e →
+          holDivAtPath (holDivVis (α := α) (ε := ε) (ρ := ρ) ov f)
+            ((ov, i) :: p) e :=
+  ⟨fun e => holDivAtPath.ret e, fun _ _ _ _ _ h => holDivAtPath.vis h⟩
+
+/-- HOL `at_path_ind` (`itreeScript.sml:860-865`): induction principle for
+    `at_path`. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "at_path_ind" 860
+  (total_function_inhabitants := [ρ])]
+theorem holDivAtPath_ind {α ε ρ : Type} [Nonempty ρ]
+    (at_path' : HolDivItree α ε ρ → List (ε × α) → ρ → Prop)
+    (h : (∀ e : ρ,
+      at_path' (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) e) [] e) ∧
+      (∀ (e : ρ) (f : α → HolDivItree α ε ρ) (i : α) (ov : ε)
+        (p : List (ε × α)),
+        at_path' (f i) p e →
+          at_path' (holDivVis (α := α) (ε := ε) (ρ := ρ) ov f)
+            ((ov, i) :: p) e)) :
+    ∀ (a0 : HolDivItree α ε ρ) (a1 : List (ε × α)) (a2 : ρ),
+      holDivAtPath a0 a1 a2 → at_path' a0 a1 a2 := by
+  intro a0 a1 a2 ha
+  induction ha with
+  | ret e => exact h.1 e
+  | @vis e f i ov p hf ih => exact h.2 e f i ov p ih
+
+/-- HOL `at_path_cases` (`itreeScript.sml:860-865`): the case
+    characterization of `at_path`. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "at_path_cases" 860
+  (total_function_inhabitants := [ρ])]
+theorem holDivAtPath_cases {α ε ρ : Type} [Nonempty ρ]
+    (a0 : HolDivItree α ε ρ) (a1 : List (ε × α)) (a2 : ρ) :
+    holDivAtPath a0 a1 a2 ↔
+      (a0 = holDivTreeRet (α := α) (ε := ε) (ρ := ρ) a2 ∧ a1 = []) ∨
+      ∃ (f : α → HolDivItree α ε ρ) (i : α) (ov : ε)
+        (p : List (ε × α)),
+        a0 = holDivVis (α := α) (ε := ε) (ρ := ρ) ov f ∧
+          a1 = (ov, i) :: p ∧ holDivAtPath (f i) p a2 := by
+  constructor
+  · intro h
+    cases h with
+    | ret e => exact Or.inl ⟨rfl, rfl⟩
+    | vis hf => exact Or.inr ⟨_, _, _, _, rfl, rfl, hf⟩
+  · rintro (⟨rfl, rfl⟩ | ⟨f, i, ov, p, rfl, rfl, hf⟩)
+    · exact holDivAtPath.ret a2
+    · exact holDivAtPath.vis hf
+
+/-- HOL `at_path_thm` (`itreeScript.sml:867-873`): the constructor equations
+    for `at_path`. Proof length: HOL 1 line; Lean 34 proof lines (about 34x),
+    because the three conjuncts, constructor cases, injectivity and
+    distinctness are explicit. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "at_path_thm" 867
+  (total_function_inhabitants := [ρ])]
+theorem holDivAtPath_thm {α ε ρ : Type} [Nonempty ρ]
+    (p : List (ε × α)) (e : ρ) (a : ρ) (ov : ε)
+    (f : α → HolDivItree α ε ρ) :
+    (holDivAtPath (α := α) (ε := ε) (ρ := ρ) holDivDiv p e ↔ False) ∧
+    (holDivAtPath (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) e) p a ↔
+        p = [] ∧ a = e) ∧
+    (holDivAtPath (holDivVis (α := α) (ε := ε) (ρ := ρ) ov f) p e ↔
+      ∃ (i : α) (l : List (ε × α)),
+        p = (ov, i) :: l ∧ holDivAtPath (f i) l e) := by
+  constructor
+  · constructor
+    · intro h
+      rcases (holDivAtPath_cases holDivDiv p e).mp h with
+        ⟨hdiv, _⟩ | ⟨g, j, ov', l, hvis, _, _⟩
+      · exact absurd hdiv.symm
+          ((holDivItree_distinct (α := α) (ε := ε) (ρ := ρ)).1 e)
+      · exact absurd hvis
+          ((holDivItree_distinct (α := α) (ε := ε) (ρ := ρ)).2.2 g ov')
+    · intro h
+      exact False.elim h
+  · constructor
+    · constructor
+      · intro h
+        rcases (holDivAtPath_cases (holDivTreeRet e) p a).mp h with
+          ⟨hret, hp⟩ | ⟨g, i, ov', l, hvis, _, _⟩
+        · have hea : e = a := (holDivRet_inj e a).mp hret
+          exact ⟨hp, hea.symm⟩
+        · exact absurd hvis
+            ((holDivItree_distinct (α := α) (ε := ε) (ρ := ρ)).2.1 e g ov')
+      · rintro ⟨rfl, rfl⟩
+        exact holDivAtPath.ret _
+    · constructor
+      · intro h
+        rcases (holDivAtPath_cases (holDivVis ov f) p e).mp h with
+          ⟨hret, _⟩ | ⟨g, i, ov', l, hvis, hp, hpath⟩
+        · exact absurd hret.symm
+            ((holDivItree_distinct (α := α) (ε := ε) (ρ := ρ)).2.1 e f ov)
+        · obtain ⟨_, hfg⟩ := (holDivVis_inj ov f ov' g).mp hvis
+          subst g
+          subst ov'
+          exact ⟨i, l, hp, hpath⟩
+      · rintro ⟨i, l, rfl, hpath⟩
+        exact holDivAtPath.vis hpath
+
+/-- HOL `at_path_implies_iset` (`itreeScript.sml:875-879`): reaching a
+    returned element along a path implies that the tree returns it. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "at_path_implies_iset" 875
+  (total_function_inhabitants := [ρ])]
+theorem holDivAtPath_implies_iset {α ε ρ : Type} [Nonempty ρ]
+    (itree : HolDivItree α ε ρ) (p : List (ε × α)) (e : ρ) :
+    holDivAtPath itree p e → holDivISet itree e := by
+  intro h
+  induction h with
+  | ret e => exact holDivISet.ret e
+  | @vis e f i ov p hf ih =>
+      exact holDivISet.vis (ov := ov) (i := i) ih
+
+/-- HOL `iset_iff_exists_path` (`itreeScript.sml:881-886`): a returned
+    element is reached by the tree exactly when some path reaches it. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "iset_iff_exists_path" 881
+  (total_function_inhabitants := [ρ])]
+theorem holDivISet_iff_exists_path {α ε ρ : Type} [Nonempty ρ]
+    (itree : HolDivItree α ε ρ) (e : ρ) :
+    holDivISet itree e ↔ ∃ p : List (ε × α), holDivAtPath itree p e := by
+  constructor
+  · intro h
+    induction h with
+    | ret e => exact ⟨[], holDivAtPath.ret e⟩
+    | @vis e f i ov hf ih =>
+        obtain ⟨p, hp⟩ := ih
+        exact ⟨(ov, i) :: p, holDivAtPath.vis hp⟩
+  · rintro ⟨p, hp⟩
+    exact holDivAtPath_implies_iset itree p e hp
+
 end Flapjack

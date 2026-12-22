@@ -175024,5 +175024,75 @@
   "statement_status": "reviewed_total_function_inhabitants",
   "total_function_inhabitants": ["δ", "α"],
   "reviewer": "Source comparison with typed capture iset_map_typed: iset (imap (f : δ → α) (itr : (β, γ, δ) itree)) = IMAGE f (iset itr). Lean holDivISet_map keeps the free f then itr in first-occurrence order, with capture type names α, β, γ, δ, renders imap by holImap, and states the predicate set equality as holDivISet (holImap f itr) = fun x => ∃ y, x = f y ∧ holDivISet itr y, matching HOL's IMAGE membership existential; the proof is function extensionality from holDivISet_map_1 and holDivISet_map_2. [Nonempty δ] and [Nonempty α] are inherited from the input/output HolDivItree carriers and recorded by total_function_inhabitants [δ, α]."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivAtPath",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "at_path",
+  "hol_line": 860,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed captures at_path_rules_typed/at_path_ind_typed/at_path_cases_typed and HOL source Inductive at_path (itreeScript.sml:860-865): HOL declares at_path (Ret e) [] e and at_path (f i) p e ⇒ at_path (Vis ov f) ((ov,i)::p) e. Lean holDivAtPath is the Prop-valued inductive over HolDivItree α ε ρ, List (ε × α) and ρ with the same two constructors ret and vis in HOL's order and the same arguments (e; e, f, i, ov, p), rendering HOL's product pair (ov, i) as Lean's (ov, i) and Ret/Vis by holDivTreeRet/holDivVis. HOL's Bool-valued relation is rendered as Prop, matching holDivISet/holDivIFinite; [Nonempty ρ] is inherited from the HolDivItree carrier and recorded by total_function_inhabitants [ρ]. The sweep no-capture flag is expected: the generated at_path_rules/at_path_ind/at_path_cases captures record the relation constant's signature."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivAtPath_rules",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "at_path_rules",
+  "hol_line": 860,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with typed capture at_path_rules_typed: HOL states (∀ e, at_path (Ret e) [] e) ∧ ∀ e f i ov p, at_path (f i) p e ⇒ at_path (Vis ov f) ((ov,i)::p) e. Lean holDivAtPath_rules keeps the two conjuncts in HOL's order and binder order e / e, f, i, ov, p, renders Ret/Vis by holDivTreeRet/holDivVis and the pair path by ((ov, i) :: p), and proves the implication with the vis constructor. [Nonempty ρ] is inherited from the HolDivItree carrier and recorded by total_function_inhabitants [ρ]. The sweep A flag is an expected false positive: the capture's conjunction is the conclusion conjunction of the two rules, not a premise region."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivAtPath_ind",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "at_path_ind",
+  "hol_line": 860,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with typed capture at_path_ind_typed: HOL's induction principle takes a Bool-valued predicate at_path' on (α,β,γ) itree, (β # α) list and γ with the two rule premises conjoined, then concludes at_path a0 a1 a2 ⇒ at_path' a0 a1 a2. Lean holDivAtPath_ind renders at_path' as a Prop-valued predicate HolDivItree α ε ρ → List (ε × α) → ρ → Prop, keeps the two premises as one conjunction hypothesis h, keeps binder order at_path', a0, a1, a2 and maps the constructors to holDivTreeRet/holDivVis and the pair path, proving by induction on holDivAtPath. [Nonempty ρ] is recorded by total_function_inhabitants [ρ]. The sweep A flag is an expected false positive: the capture's conjunction is the induction premise bundle, kept as the single hypothesis h. The sweep E flag is also expected: the capture's α, β, γ appear as the Lean type binders α, ε, ρ in the predicate domain."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivAtPath_cases",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "at_path_cases",
+  "hol_line": 860,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with typed capture at_path_cases_typed: HOL states at_path a0 a1 a2 ⇔ a0 = Ret a2 ∧ a1 = [] ∨ ∃ f i ov p, a0 = Vis ov f ∧ a1 = (ov,i)::p ∧ at_path (f i) p a2. Lean holDivAtPath_cases keeps binder order a0, a1, a2, the disjunction order, the existential order f, i, ov, p, the pair path and the constructors holDivTreeRet/holDivVis, and proves both directions by constructor cases. [Nonempty ρ] is inherited from the HolDivItree carrier and recorded by total_function_inhabitants [ρ]."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivAtPath_thm",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "at_path_thm",
+  "hol_line": 867,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with typed capture at_path_thm_typed: HOL states (at_path Div p e ⇔ F) ∧ (at_path (Ret e) p a ⇔ p = [] ∧ a = e) ∧ (at_path (Vis ov f) p e ⇔ ∃ i l, p = (ov,i)::l ∧ at_path (f i) l e). Lean holDivAtPath_thm keeps the three conjuncts in HOL's order, binder order p, e, a, ov, f in free-variable first-occurrence order, independent input/event/return type variables as in the capture, renders Div/Ret/Vis by holDivDiv/holDivTreeRet/holDivVis and the pair path by (ov, i) :: l, and proves each conjunct via holDivAtPath_cases with injectivity and distinctness. Proof length: HOL 1 line; Lean 34 proof lines (about 34x), disclosed beside the declaration. [Nonempty ρ] is recorded by total_function_inhabitants [ρ]."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivAtPath_implies_iset",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "at_path_implies_iset",
+  "hol_line": 875,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with typed capture at_path_implies_iset_typed: at_path itree p e ⇒ iset itree e. Lean holDivAtPath_implies_iset keeps binder order itree, p, e, renders at_path by holDivAtPath and iset by holDivISet, and proves by induction on holDivAtPath: the return constructor uses holDivISet.ret and the visible constructor uses holDivISet.vis with the induction hypothesis. [Nonempty ρ] is recorded by total_function_inhabitants [ρ]."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivISet_iff_exists_path",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "iset_iff_exists_path",
+  "hol_line": 881,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with typed capture iset_iff_exists_path_typed: iset itree e ⇔ ∃ p, at_path itree p e. Lean holDivISet_iff_exists_path keeps binder order itree, e and the existential p, renders iset by holDivISet and at_path by holDivAtPath, proves the forward direction by induction on holDivISet with the empty path for ret and (ov, i) :: p for vis, and the reverse direction by holDivAtPath_implies_iset. [Nonempty ρ] is recorded by total_function_inhabitants [ρ]."
 }
 ]
