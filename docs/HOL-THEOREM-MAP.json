@@ -174704,5 +174704,135 @@
   "statement_status": "reviewed_total_function_inhabitants",
   "total_function_inhabitants": ["δ", "γ"],
   "reviewer": "Source comparison with the typed capture ibind_left_id_typed: forall itr : δ and f : δ -> (α,β,γ) itree, ibind (Ret itr) f = f itr. Lean holIbind_left_id keeps binder order itr, f, maps Ret to holDivTreeRet and ibind to holIbind, and rewrites through holImap_ret and holIflat_ret. total_function_inhabitants records [Nonempty δ] and [Nonempty γ] inherited through the input and output HolDivItree carriers' holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holIflat_eq_ret",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "iflat_eq_ret",
+  "hol_line": 637,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture iflat_eq_ret_typed: (iflat itr = Ret rv iff itr = Ret (Ret rv)) and (Ret rv = iflat itr iff itr = Ret (Ret rv)). Lean holIflat_eq_ret keeps binder order itr, rv and both iff conjuncts, renders the outer Ret of an inner Ret by nested holDivTreeRet and iflat by holIflat, and proves the result by cases on itr using holIflat_ret/div/vis, holDivRet_inj and holDivItree_distinct at both carriers. Proof length: HOL 1 line; Lean about 60x (60 proof lines), disclosed beside the declaration. total_function_inhabitants records [Nonempty ρ] inherited through the HolDivItree carrier's holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holIflat_eq_vis",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "iflat_eq_vis",
+  "hol_line": 643,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture iflat_eq_vis_typed: forall itr ov f, iflat itr = Vis ov f iff (exists g, itr = Vis ov g and (iflat o g) = f) or itr = Ret (Vis ov f). Lean holIflat_eq_vis keeps binder order itr, ov, f, the existential g over outer continuations, the disjunction order, and renders iflat o g by fun a => holIflat (g a). It proves the equivalence by cases on itr using holIflat_ret/vis/div, holDivVis_inj, holDivRet_inj and distinctness at the inner and outer carriers. Proof length: HOL 1 line; Lean about 47x (47 proof lines), disclosed beside the declaration. total_function_inhabitants records [Nonempty ρ] inherited through the HolDivItree carrier's holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holIflat_eq_div",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "iflat_eq_div",
+  "hol_line": 650,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture iflat_eq_div_typed: iflat itr = Div iff itr = Div or itr = Ret Div. Lean holIflat_eq_div keeps the itr binder, the Div and outer-Ret-of-inner-Div alternatives in order, and renders iflat by holIflat and Div/Ret by holDivDiv/holDivTreeRet; the proof cases itr and applies holIflat_ret/div/vis, holDivRet_inj and distinctness. Proof length: HOL 1 line; Lean about 30x (30 proof lines), disclosed beside the declaration. total_function_inhabitants records [Nonempty ρ] inherited through the HolDivItree carrier's holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holImap_eq_ret",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "imap_eq_ret",
+  "hol_line": 682,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["δ", "γ"],
+  "reviewer": "Source comparison with the typed capture imap_eq_ret_typed: forall r : γ, g : δ -> γ, itr : (α,β,δ) itree, Ret r = imap g itr iff exists x : δ, itr = Ret x and g x = r. Lean holImap_eq_ret keeps binder order r, g, itr, the return equality and the single existential with both conjuncts; the proof cases itr and uses holImap_ret/vis/div, holDivRet_inj and distinctness. Proof length: HOL 1 line; Lean about 27x (27 proof lines), disclosed beside the declaration. total_function_inhabitants records [Nonempty δ] and [Nonempty γ] inherited through the input/output HolDivItree carriers' holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holImap_eq_vis",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "imap_eq_vis",
+  "hol_line": 688,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["δ", "γ"],
+  "reviewer": "Source comparison with the typed capture imap_eq_vis_typed: forall rv : β, f : α -> (α,β,γ) itree, g : δ -> γ, itr : (α,β,δ) itree, Vis rv f = imap g itr iff exists h : α -> (α,β,δ) itree, itr = Vis rv h and (imap g o h) = f. Lean holImap_eq_vis keeps binder order rv, f, g, itr, maps Vis to holDivVis and imap g o h to fun a => holImap g (h a), and proves the equivalence by cases on itr with holImap_ret/vis/div, holDivVis_inj, holDivRet_inj and distinctness. Proof length: HOL 1 line; Lean about 33x (33 proof lines), disclosed beside the declaration. total_function_inhabitants records [Nonempty δ] and [Nonempty γ] inherited through the input/output HolDivItree carriers' holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holImap_eq_div",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "imap_eq_div",
+  "hol_line": 694,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["δ", "γ"],
+  "reviewer": "Source comparison with the typed capture imap_eq_div_typed: (imap g itr = Div iff itr = Div) and (Div = imap g itr iff itr = Div). Lean holImap_eq_div keeps binder order g, itr and both iff conjuncts with both sides' Div constructors at δ and γ; the proof cases itr and uses holImap_ret/vis/div and distinctness at both result carriers. Proof length: HOL 1 line; Lean about 38x (38 proof lines), disclosed beside the declaration. total_function_inhabitants records [Nonempty δ] and [Nonempty γ] inherited through the input/output HolDivItree carriers' holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holImap_id",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "imap_id",
+  "hol_line": 700,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["γ"],
+  "reviewer": "Source comparison with the typed capture imap_id_typed: imap (fun x => x) itr = itr. Lean holImap_id keeps the itr binder and identity map, with the same result carrier γ; it proves equality by holDivBisimulation with the relation x = holImap id y, cases on the right tree and the holImap_ret/div/vis equations plus injectivity and distinctness. Proof length: HOL 3 lines; Lean about 15x (44 proof lines), disclosed beside the declaration. total_function_inhabitants records [Nonempty γ] inherited through the HolDivItree carrier's holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holImap_composition",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "imap_composition",
+  "hol_line": 708,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["δ", "ε", "γ"],
+  "reviewer": "Source comparison with the typed capture imap_composition_typed: imap (f o g) itr = imap f (imap g itr) for f : ε -> γ, g : δ -> ε, itr : (α,β,δ) itree. Lean holImap_composition keeps binder order f, g, itr and the independent result carriers δ, ε, γ, renders f o g by fun x => f (g x), and proves equality by holDivBisimulation with the relation existing u, x = imap (f o g) u and y = imap f (imap g u); the proof cases u and uses the holImap_ret/div/vis equations, injectivity and distinctness. Proof length: HOL 6 lines; Lean about 13x (76 proof lines), disclosed beside the declaration. total_function_inhabitants records [Nonempty δ], [Nonempty ε] and [Nonempty γ] inherited through the three HolDivItree carriers' holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holIbind_right_id",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "ibind_right_id",
+  "hol_line": 731,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["γ"],
+  "reviewer": "Source comparison with the typed capture ibind_right_id_typed: ibind itr (fun x => Ret x) = itr. Lean holIbind_right_id keeps the itr binder and the return constructor as the continuation, with result carrier γ; it proves equality by holDivBisimulation with relation x = ibind y Ret, cases on the right tree and uses holIbind_left_id/div_eq/vis_eq plus injectivity and distinctness. Proof length: HOL 4 lines; Lean about 11x (45 proof lines), disclosed beside the declaration. total_function_inhabitants records [Nonempty γ] inherited through the HolDivItree carrier's holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holIbind_eq_ret",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "ibind_eq_ret",
+  "hol_line": 740,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["δ", "γ"],
+  "reviewer": "Source comparison with the typed capture ibind_eq_ret_typed: ibind itr f = Ret v iff exists v' : δ, itr = Ret v' and f v' = Ret v. Lean holIbind_eq_ret keeps binder order itr, f, v, the existential and both conjuncts; it unfolds holIbind, uses the first conjunct of holIflat_eq_ret and holImap_eq_ret at result HolDivItree α ε γ, and keeps the equality orientations. Proof length: HOL 1 line; Lean about 14x (14 proof lines), disclosed beside the declaration. total_function_inhabitants records [Nonempty δ] and [Nonempty γ] inherited through the input/output HolDivItree carriers' holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holIbind_eq_div",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "ibind_eq_div",
+  "hol_line": 746,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["δ", "γ"],
+  "reviewer": "Source comparison with the typed capture ibind_eq_div_typed: ibind itr f = Div iff itr = Div or exists x : δ, itr = Ret x and f x = Div. Lean holIbind_eq_div keeps binder order itr, f, the two disjuncts and the existential; it unfolds holIbind and discharges the two branches with holIflat_eq_div, holImap_eq_div and holImap_eq_ret at result HolDivItree α ε γ. Proof length: HOL 1 line; Lean about 20x (20 proof lines), disclosed beside the declaration. total_function_inhabitants records [Nonempty δ] and [Nonempty γ] inherited through the input/output HolDivItree carriers' holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holIbind_eq_vis",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "ibind_eq_vis",
+  "hol_line": 752,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["δ", "γ"],
+  "reviewer": "Source comparison with the typed capture ibind_eq_vis_typed: ibind itr f = Vis rv g iff (exists h : α -> (α,β,δ) itree, itr = Vis rv h and (iflat o imap f o h) = g) or exists x : δ, itr = Ret x and f x = Vis rv g. Lean holIbind_eq_vis keeps binder order itr, f, rv, g, the disjunction order, and renders iflat o imap f o h by fun a => holIflat (holImap f (h a)) at intermediate result HolDivItree α ε γ; it unfolds holIbind and uses holIflat_eq_vis, holImap_eq_vis and holImap_eq_ret. Proof length: HOL 1 line; Lean about 27x (27 proof lines), disclosed beside the declaration. total_function_inhabitants records [Nonempty δ] and [Nonempty γ] inherited through the input/output HolDivItree carriers' holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holIbind_assoc",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "ibind_assoc",
+  "hol_line": 759,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["δ", "η", "γ"],
+  "reviewer": "Source comparison with the typed capture ibind_assoc_typed: ibind itr (fun x => ibind (f x) g) = ibind (ibind itr f) g for f : δ -> (α,β,η) itree and g : η -> (α,β,γ) itree. Lean holIbind_assoc keeps binder order itr, f, g and the independent carriers δ, η, γ; it proves equality by holDivBisimulation with HOL's relation (exists u, x = ibind u F and y = ibind (ibind u f) g) or x = y, case-splitting u and using holIbind_left_id and the private holIbind_div_eq/holIbind_vis_eq equations. Proof length: HOL 7 lines; Lean about 10x (67 proof lines), disclosed beside the declaration. total_function_inhabitants records [Nonempty δ], [Nonempty η] and [Nonempty γ] inherited through the three HolDivItree carriers' holArb rendering."
 }
 ]

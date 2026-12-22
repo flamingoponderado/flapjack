@@ -1033,6 +1033,707 @@ theorem holIbind_left_id {α ε δ γ : Type} [Nonempty δ] [Nonempty γ]
         (holDivTreeRet (α := α) (ε := ε) (ρ := δ) itr) f = f itr := by
   rw [holIbind, holImap_ret, holIflat_ret]
 
+
+/-- HOL `iflat_eq_ret` (`itreeScript.sml:637-641`): flattening equals a return
+    exactly when the input is a return of that return. Proof length: HOL 1 line;
+    Lean about 60x (60 proof lines) because the constructor cases and
+    distinctness at both carriers are explicit. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "iflat_eq_ret" 637
+  (total_function_inhabitants := [ρ])]
+theorem holIflat_eq_ret {α ε ρ : Type} [Nonempty ρ]
+    (itr : HolDivItree α ε (HolDivItree α ε ρ)) (rv : ρ) :
+    (holIflat (α := α) (ε := ε) (ρ := ρ) itr =
+        holDivTreeRet (α := α) (ε := ε) (ρ := ρ) rv ↔
+      itr = holDivTreeRet (α := α) (ε := ε) (ρ := HolDivItree α ε ρ)
+        (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) rv)) ∧
+    (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) rv =
+        holIflat (α := α) (ε := ε) (ρ := ρ) itr ↔
+      itr = holDivTreeRet (α := α) (ε := ε) (ρ := HolDivItree α ε ρ)
+        (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) rv)) := by
+  rcases holDivItree_cases itr with ⟨r, rfl⟩ | rfl | ⟨e, g, rfl⟩
+  · rw [holIflat_ret]
+    constructor
+    · constructor
+      · intro h
+        exact (holDivRet_inj (α := α) (ε := ε) (ρ := HolDivItree α ε ρ) r
+          (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) rv)).mpr h
+      · intro h
+        exact (holDivRet_inj (α := α) (ε := ε) (ρ := HolDivItree α ε ρ) r
+          (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) rv)).mp h
+    · constructor
+      · intro h
+        exact (holDivRet_inj (α := α) (ε := ε) (ρ := HolDivItree α ε ρ) r
+          (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) rv)).mpr h.symm
+      · intro h
+        exact ((holDivRet_inj (α := α) (ε := ε) (ρ := HolDivItree α ε ρ) r
+          (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) rv)).mp h).symm
+  · rw [holIflat_div]
+    constructor
+    · constructor
+      · intro h
+        exact absurd h.symm
+          ((holDivItree_distinct (α := α) (ε := ε) (ρ := ρ)).1 rv)
+      · intro h
+        exact absurd h.symm
+          ((holDivItree_distinct (α := α) (ε := ε)
+            (ρ := HolDivItree α ε ρ)).1
+            (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) rv))
+    · constructor
+      · intro h
+        exact absurd h
+          ((holDivItree_distinct (α := α) (ε := ε) (ρ := ρ)).1 rv)
+      · intro h
+        exact absurd h.symm
+          ((holDivItree_distinct (α := α) (ε := ε)
+            (ρ := HolDivItree α ε ρ)).1
+            (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) rv))
+  · rw [holIflat_vis]
+    constructor
+    · constructor
+      · intro h
+        exact absurd h.symm
+          ((holDivItree_distinct (α := α) (ε := ε) (ρ := ρ)).2.1 rv
+            (fun a => holIflat (α := α) (ε := ε) (ρ := ρ) (g a)) e)
+      · intro h
+        exact absurd h.symm
+          ((holDivItree_distinct (α := α) (ε := ε)
+            (ρ := HolDivItree α ε ρ)).2.1
+            (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) rv) g e)
+    · constructor
+      · intro h
+        exact absurd h
+          ((holDivItree_distinct (α := α) (ε := ε) (ρ := ρ)).2.1 rv
+            (fun a => holIflat (α := α) (ε := ε) (ρ := ρ) (g a)) e)
+      · intro h
+        exact absurd h.symm
+          ((holDivItree_distinct (α := α) (ε := ε)
+            (ρ := HolDivItree α ε ρ)).2.1
+            (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) rv) g e)
+
+/-- HOL `iflat_eq_vis` (`itreeScript.sml:643-648`): flattening equals a
+    visible node for a visible input or a return of that visible node. Proof
+    length: HOL 1 line; Lean about 47x (47 proof lines) because the constructor
+    cases, injectivity and distinctness are explicit. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "iflat_eq_vis" 643
+  (total_function_inhabitants := [ρ])]
+theorem holIflat_eq_vis {α ε ρ : Type} [Nonempty ρ]
+    (itr : HolDivItree α ε (HolDivItree α ε ρ)) (ov : ε)
+    (f : α → HolDivItree α ε ρ) :
+    holIflat (α := α) (ε := ε) (ρ := ρ) itr =
+        holDivVis (α := α) (ε := ε) (ρ := ρ) ov f ↔
+      (∃ g : α → HolDivItree α ε (HolDivItree α ε ρ),
+        itr = holDivVis (α := α) (ε := ε)
+            (ρ := HolDivItree α ε ρ) ov g ∧
+        (fun a => holIflat (α := α) (ε := ε) (ρ := ρ) (g a)) = f) ∨
+      itr = holDivTreeRet (α := α) (ε := ε) (ρ := HolDivItree α ε ρ)
+        (holDivVis (α := α) (ε := ε) (ρ := ρ) ov f) := by
+  rcases holDivItree_cases itr with ⟨r, rfl⟩ | rfl | ⟨e, g, rfl⟩
+  · rw [holIflat_ret]
+    constructor
+    · intro h
+      right
+      exact (holDivRet_inj (α := α) (ε := ε) (ρ := HolDivItree α ε ρ) r
+        (holDivVis (α := α) (ε := ε) (ρ := ρ) ov f)).mpr h
+    · rintro (⟨g', hg, _⟩ | hret)
+      · exact absurd hg
+          ((holDivItree_distinct (α := α) (ε := ε)
+            (ρ := HolDivItree α ε ρ)).2.1 r g' ov)
+      · exact (holDivRet_inj (α := α) (ε := ε) (ρ := HolDivItree α ε ρ) r
+          (holDivVis (α := α) (ε := ε) (ρ := ρ) ov f)).mp hret
+  · rw [holIflat_div]
+    constructor
+    · intro h
+      exact absurd h
+        ((holDivItree_distinct (α := α) (ε := ε) (ρ := ρ)).2.2 f ov)
+    · rintro (⟨g', hg, _⟩ | hret)
+      · exact absurd hg
+          ((holDivItree_distinct (α := α) (ε := ε)
+            (ρ := HolDivItree α ε ρ)).2.2 g' ov)
+      · exact absurd hret.symm
+          ((holDivItree_distinct (α := α) (ε := ε)
+            (ρ := HolDivItree α ε ρ)).1
+            (holDivVis (α := α) (ε := ε) (ρ := ρ) ov f))
+  · rw [holIflat_vis]
+    constructor
+    · intro h
+      obtain ⟨he, hf⟩ := (holDivVis_inj (α := α) (ε := ε) (ρ := ρ) e
+        (fun a => holIflat (α := α) (ε := ε) (ρ := ρ) (g a)) ov f).mp h
+      left
+      refine ⟨g, ?_, hf⟩
+      rw [he]
+    · rintro (⟨g', hg, hf⟩ | hret)
+      · obtain ⟨he, hgeq⟩ := (holDivVis_inj (α := α) (ε := ε)
+          (ρ := HolDivItree α ε ρ) e g ov g').mp hg
+        subst e
+        subst g'
+        exact (holDivVis_inj (α := α) (ε := ε) (ρ := ρ) ov
+          (fun a => holIflat (α := α) (ε := ε) (ρ := ρ) (g a)) ov f).mpr
+          ⟨rfl, hf⟩
+      · exact absurd hret.symm
+          ((holDivItree_distinct (α := α) (ε := ε)
+            (ρ := HolDivItree α ε ρ)).2.1
+            (holDivVis (α := α) (ε := ε) (ρ := ρ) ov f) g e)
+
+/-- HOL `iflat_eq_div` (`itreeScript.sml:650-654`): flattening diverges exactly
+    for divergence or a return of divergence. Proof length: HOL 1 line; Lean
+    about 30x (30 proof lines) because the constructor cases and distinctness
+    are explicit. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "iflat_eq_div" 650
+  (total_function_inhabitants := [ρ])]
+theorem holIflat_eq_div {α ε ρ : Type} [Nonempty ρ]
+    (itr : HolDivItree α ε (HolDivItree α ε ρ)) :
+    holIflat (α := α) (ε := ε) (ρ := ρ) itr =
+        holDivDiv (α := α) (ε := ε) (ρ := ρ) ↔
+      itr = holDivDiv (α := α) (ε := ε) (ρ := HolDivItree α ε ρ) ∨
+      itr = holDivTreeRet (α := α) (ε := ε) (ρ := HolDivItree α ε ρ)
+        (holDivDiv (α := α) (ε := ε) (ρ := ρ)) := by
+  rcases holDivItree_cases itr with ⟨r, rfl⟩ | rfl | ⟨e, g, rfl⟩
+  · rw [holIflat_ret]
+    constructor
+    · intro h
+      right
+      exact (holDivRet_inj (α := α) (ε := ε) (ρ := HolDivItree α ε ρ) r
+        (holDivDiv (α := α) (ε := ε) (ρ := ρ))).mpr h
+    · rintro (h | h)
+      · exact absurd h
+          ((holDivItree_distinct (α := α) (ε := ε)
+            (ρ := HolDivItree α ε ρ)).1 r)
+      · exact (holDivRet_inj (α := α) (ε := ε) (ρ := HolDivItree α ε ρ) r
+          (holDivDiv (α := α) (ε := ε) (ρ := ρ))).mp h
+  · rw [holIflat_div]
+    simp
+  · rw [holIflat_vis]
+    constructor
+    · intro h
+      exact absurd h.symm
+        ((holDivItree_distinct (α := α) (ε := ε) (ρ := ρ)).2.2
+          (fun a => holIflat (α := α) (ε := ε) (ρ := ρ) (g a)) e)
+    · rintro (h | h)
+      · exact absurd h.symm
+          ((holDivItree_distinct (α := α) (ε := ε)
+            (ρ := HolDivItree α ε ρ)).2.2 g e)
+      · exact absurd h.symm
+          ((holDivItree_distinct (α := α) (ε := ε)
+            (ρ := HolDivItree α ε ρ)).2.1
+            (holDivDiv (α := α) (ε := ε) (ρ := ρ)) g e)
+
+/-- HOL `imap_eq_ret` (`itreeScript.sml:682-686`): a mapped tree is a return
+    exactly for a returned input. Proof length: HOL 1 line; Lean about 27x
+    (27 proof lines) because the constructor cases and distinctness are
+    explicit. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "imap_eq_ret" 682
+  (total_function_inhabitants := [δ, γ])]
+theorem holImap_eq_ret {α ε δ γ : Type} [Nonempty δ] [Nonempty γ]
+    (r : γ) (g : δ → γ) (itr : HolDivItree α ε δ) :
+    holDivTreeRet (α := α) (ε := ε) (ρ := γ) r =
+        holImap (α := α) (ε := ε) (δ := δ) (γ := γ) g itr ↔
+      ∃ x : δ, itr = holDivTreeRet (α := α) (ε := ε) (ρ := δ) x ∧
+        g x = r := by
+  rcases holDivItree_cases itr with ⟨x, rfl⟩ | rfl | ⟨e, f, rfl⟩
+  · rw [holImap_ret]
+    constructor
+    · intro h
+      refine ⟨x, rfl, ?_⟩
+      exact ((holDivRet_inj (α := α) (ε := ε) (ρ := γ) r (g x)).mp h).symm
+    · rintro ⟨x', hx, hg⟩
+      obtain rfl := (holDivRet_inj (α := α) (ε := ε) (ρ := δ) x x').mp hx
+      exact (holDivRet_inj (α := α) (ε := ε) (ρ := γ) r (g x)).mpr hg.symm
+  · rw [holImap_div]
+    constructor
+    · intro h
+      exact absurd h
+        ((holDivItree_distinct (α := α) (ε := ε) (ρ := γ)).1 r)
+    · rintro ⟨x', hx, _⟩
+      exact absurd hx.symm
+        ((holDivItree_distinct (α := α) (ε := ε) (ρ := δ)).1 x')
+  · rw [holImap_vis]
+    constructor
+    · intro h
+      exact absurd h
+        ((holDivItree_distinct (α := α) (ε := ε) (ρ := γ)).2.1 r
+          (fun a => holImap (α := α) (ε := ε) (δ := δ) (γ := γ) g (f a)) e)
+    · rintro ⟨x', hx, _⟩
+      exact absurd hx.symm
+        ((holDivItree_distinct (α := α) (ε := ε) (ρ := δ)).2.1 x' f e)
+
+/-- HOL `imap_eq_vis` (`itreeScript.sml:688-692`): a mapped tree is visible
+    exactly for a visible input with the mapped continuation. Proof length:
+    HOL 1 line; Lean about 33x (33 proof lines) because the constructor cases,
+    injectivity and distinctness are explicit. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "imap_eq_vis" 688
+  (total_function_inhabitants := [δ, γ])]
+theorem holImap_eq_vis {α ε δ γ : Type} [Nonempty δ] [Nonempty γ]
+    (rv : ε) (f : α → HolDivItree α ε γ) (g : δ → γ)
+    (itr : HolDivItree α ε δ) :
+    holDivVis (α := α) (ε := ε) (ρ := γ) rv f =
+        holImap (α := α) (ε := ε) (δ := δ) (γ := γ) g itr ↔
+      ∃ h : α → HolDivItree α ε δ,
+        itr = holDivVis (α := α) (ε := ε) (ρ := δ) rv h ∧
+        (fun a => holImap (α := α) (ε := ε) (δ := δ) (γ := γ) g (h a)) = f := by
+  rcases holDivItree_cases itr with ⟨x, rfl⟩ | rfl | ⟨e, h, rfl⟩
+  · rw [holImap_ret]
+    constructor
+    · intro heq
+      exact absurd heq.symm
+        ((holDivItree_distinct (α := α) (ε := ε) (ρ := γ)).2.1 (g x) f rv)
+    · rintro ⟨h', hx, _⟩
+      exact absurd hx
+        ((holDivItree_distinct (α := α) (ε := ε) (ρ := δ)).2.1 x h' rv)
+  · rw [holImap_div]
+    constructor
+    · intro heq
+      exact absurd heq.symm
+        ((holDivItree_distinct (α := α) (ε := ε) (ρ := γ)).2.2 f rv)
+    · rintro ⟨h', hx, _⟩
+      exact absurd hx
+        ((holDivItree_distinct (α := α) (ε := ε) (ρ := δ)).2.2 h' rv)
+  · rw [holImap_vis]
+    constructor
+    · intro heq
+      obtain ⟨hrv, hf⟩ := (holDivVis_inj (α := α) (ε := ε) (ρ := γ) rv f e
+        (fun a => holImap (α := α) (ε := ε) (δ := δ) (γ := γ) g (h a))).mp heq
+      refine ⟨h, ?_, hf.symm⟩
+      rw [hrv]
+    · rintro ⟨h', hvis, hf⟩
+      obtain ⟨hev, hgh⟩ := (holDivVis_inj (α := α) (ε := ε)
+        (ρ := δ) e h rv h').mp hvis
+      subst e
+      subst h'
+      exact (holDivVis_inj (α := α) (ε := ε) (ρ := γ) rv f rv
+        (fun a => holImap (α := α) (ε := ε) (δ := δ) (γ := γ) g (h a))).mpr
+        ⟨rfl, hf.symm⟩
+
+/-- HOL `imap_eq_div` (`itreeScript.sml:694-698`): a mapped tree diverges iff
+    the input diverges. Proof length: HOL 1 line; Lean about 38x (38 proof
+    lines) because the constructor cases and distinctness at both carriers are
+    explicit. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "imap_eq_div" 694
+  (total_function_inhabitants := [δ, γ])]
+theorem holImap_eq_div {α ε δ γ : Type} [Nonempty δ] [Nonempty γ]
+    (g : δ → γ) (itr : HolDivItree α ε δ) :
+    (holImap (α := α) (ε := ε) (δ := δ) (γ := γ) g itr =
+        holDivDiv (α := α) (ε := ε) (ρ := γ) ↔
+      itr = holDivDiv (α := α) (ε := ε) (ρ := δ)) ∧
+    (holDivDiv (α := α) (ε := ε) (ρ := γ) =
+        holImap (α := α) (ε := ε) (δ := δ) (γ := γ) g itr ↔
+      itr = holDivDiv (α := α) (ε := ε) (ρ := δ)) := by
+  rcases holDivItree_cases itr with ⟨x, rfl⟩ | rfl | ⟨e, h, rfl⟩
+  · rw [holImap_ret]
+    constructor
+    · constructor
+      · intro heq
+        exact absurd heq
+          ((holDivItree_distinct (α := α) (ε := ε) (ρ := γ)).1 (g x))
+      · intro heq
+        exact absurd heq
+          ((holDivItree_distinct (α := α) (ε := ε) (ρ := δ)).1 x)
+    · constructor
+      · intro heq
+        exact absurd heq.symm
+          ((holDivItree_distinct (α := α) (ε := ε) (ρ := γ)).1 (g x))
+      · intro heq
+        exact absurd heq
+          ((holDivItree_distinct (α := α) (ε := ε) (ρ := δ)).1 x)
+  · rw [holImap_div]
+    simp
+  · rw [holImap_vis]
+    constructor
+    · constructor
+      · intro heq
+        exact absurd heq.symm
+          ((holDivItree_distinct (α := α) (ε := ε) (ρ := γ)).2.2
+            (fun a => holImap (α := α) (ε := ε) (δ := δ) (γ := γ) g (h a)) e)
+      · intro heq
+        exact absurd heq.symm
+          ((holDivItree_distinct (α := α) (ε := ε) (ρ := δ)).2.2 h e)
+    · constructor
+      · intro heq
+        exact absurd heq
+          ((holDivItree_distinct (α := α) (ε := ε) (ρ := γ)).2.2
+            (fun a => holImap (α := α) (ε := ε) (δ := δ) (γ := γ) g (h a)) e)
+      · intro heq
+        exact absurd heq.symm
+          ((holDivItree_distinct (α := α) (ε := ε) (ρ := δ)).2.2 h e)
+
+/-- HOL `imap_id` (`itreeScript.sml:700-706`): mapping the identity is the
+    identity on trees. Proof length: HOL 3 lines; Lean about 15x (44 proof
+    lines) because the bisimulation clauses are explicit. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "imap_id" 700
+  (total_function_inhabitants := [γ])]
+theorem holImap_id {α ε γ : Type} [Nonempty γ]
+    (itr : HolDivItree α ε γ) :
+    holImap (α := α) (ε := ε) (δ := γ) (γ := γ) (fun x => x) itr = itr := by
+  rw [holDivBisimulation]
+  refine ⟨fun x y => x = holImap (α := α) (ε := ε) (δ := γ) (γ := γ)
+      (fun z => z) y, rfl, ?_, ?_, ?_⟩
+  · intro x t' hR
+    rcases holDivItree_cases t' with ⟨r, rfl⟩ | rfl | ⟨e, g, rfl⟩
+    · rw [holImap_ret] at hR
+      have hxr := (holDivRet_inj (α := α) (ε := ε) (ρ := γ) x r).mp hR
+      subst hxr
+      rfl
+    · rw [holImap_div] at hR
+      exact absurd hR
+        ((holDivItree_distinct (α := α) (ε := ε) (ρ := γ)).1 x)
+    · rw [holImap_vis] at hR
+      exact absurd hR
+        ((holDivItree_distinct (α := α) (ε := ε) (ρ := γ)).2.1 x
+          (fun a => holImap (α := α) (ε := ε) (δ := γ) (γ := γ)
+            (fun z => z) (g a)) e)
+  · intro t' hR
+    rcases holDivItree_cases t' with ⟨r, rfl⟩ | rfl | ⟨e, g, rfl⟩
+    · rw [holImap_ret] at hR
+      exact absurd hR.symm
+        ((holDivItree_distinct (α := α) (ε := ε) (ρ := γ)).1 r)
+    · rfl
+    · rw [holImap_vis] at hR
+      exact absurd hR
+        ((holDivItree_distinct (α := α) (ε := ε) (ρ := γ)).2.2
+          (fun a => holImap (α := α) (ε := ε) (δ := γ) (γ := γ)
+            (fun z => z) (g a)) e)
+  · intro a f t' hR
+    rcases holDivItree_cases t' with ⟨r, rfl⟩ | rfl | ⟨e, g, rfl⟩
+    · rw [holImap_ret] at hR
+      exact absurd hR.symm
+        ((holDivItree_distinct (α := α) (ε := ε) (ρ := γ)).2.1 r f a)
+    · rw [holImap_div] at hR
+      exact absurd hR.symm
+        ((holDivItree_distinct (α := α) (ε := ε) (ρ := γ)).2.2 f a)
+    · rw [holImap_vis] at hR
+      obtain ⟨hea, hf⟩ := (holDivVis_inj (α := α) (ε := ε) (ρ := γ)
+        a f e (fun s => holImap (α := α) (ε := ε) (δ := γ) (γ := γ)
+          (fun z => z) (g s))).mp hR
+      refine ⟨g, ?_, fun s => ?_⟩
+      · rw [← hea]
+      · exact congrFun hf s
+
+/-- HOL `imap_composition` (`itreeScript.sml:708-717`): mapping a composition
+    is the composition of the maps. Proof length: HOL 6 lines; Lean about 13x
+    (76 proof lines) because the bisimulation relation is checked case by case
+    over the seed tree. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "imap_composition" 708
+  (total_function_inhabitants := [δ, ε, γ])]
+theorem holImap_composition {α β γ δ ε : Type}
+    [Nonempty δ] [Nonempty ε] [Nonempty γ]
+    (f : ε → γ) (g : δ → ε) (itr : HolDivItree α β δ) :
+    holImap (α := α) (ε := β) (δ := δ) (γ := γ) (fun x => f (g x)) itr =
+      holImap (α := α) (ε := β) (δ := ε) (γ := γ) f
+        (holImap (α := α) (ε := β) (δ := δ) (γ := ε) g itr) := by
+  let fg : δ → γ := fun x => f (g x)
+  rw [holDivBisimulation]
+  refine ⟨fun x y => ∃ u : HolDivItree α β δ,
+      x = holImap (α := α) (ε := β) (δ := δ) (γ := γ) fg u ∧
+      y = holImap (α := α) (ε := β) (δ := ε) (γ := γ) f
+            (holImap (α := α) (ε := β) (δ := δ) (γ := ε) g u),
+    ⟨itr, rfl, rfl⟩, ?_, ?_, ?_⟩
+  · intro x t' hR
+    rcases hR with ⟨u, hx, ht⟩
+    rcases holDivItree_cases u with ⟨r, rfl⟩ | rfl | ⟨e, h, rfl⟩
+    · rw [holImap_ret] at hx ht
+      have hxr := (holDivRet_inj (α := α) (ε := β) (ρ := γ)
+        x (fg r)).mp hx
+      subst hxr
+      change t' = holDivTreeRet (f (g r))
+      rw [ht, holImap_ret]
+    · rw [holImap_div] at hx
+      exact absurd hx
+        ((holDivItree_distinct (α := α) (ε := β) (ρ := γ)).1 x)
+    · rw [holImap_vis] at hx
+      exact absurd hx
+        ((holDivItree_distinct (α := α) (ε := β) (ρ := γ)).2.1 x
+          (fun a => holImap (α := α) (ε := β) (δ := δ) (γ := γ) fg (h a))
+          e)
+  · intro t' hR
+    rcases hR with ⟨u, hx, ht⟩
+    rcases holDivItree_cases u with ⟨r, rfl⟩ | rfl | ⟨e, h, rfl⟩
+    · rw [holImap_ret] at hx
+      exact absurd hx.symm
+        ((holDivItree_distinct (α := α) (ε := β) (ρ := γ)).1 (fg r))
+    · rw [holImap_div, holImap_div] at ht
+      exact ht
+    · rw [holImap_vis] at hx
+      exact absurd hx
+        ((holDivItree_distinct (α := α) (ε := β) (ρ := γ)).2.2
+          (fun a => holImap (α := α) (ε := β) (δ := δ) (γ := γ) fg (h a))
+          e)
+  · intro a f' t' hR
+    rcases hR with ⟨u, hx, ht⟩
+    rcases holDivItree_cases u with ⟨r, rfl⟩ | rfl | ⟨e, h, rfl⟩
+    · rw [holImap_ret] at hx
+      exact absurd hx.symm
+        ((holDivItree_distinct (α := α) (ε := β) (ρ := γ)).2.1
+          (fg r) f' a)
+    · rw [holImap_div] at hx
+      exact absurd hx.symm
+        ((holDivItree_distinct (α := α) (ε := β) (ρ := γ)).2.2 f' a)
+    · rw [holImap_vis] at hx
+      obtain ⟨hea, hf⟩ := (holDivVis_inj (α := α) (ε := β) (ρ := γ)
+        a f' e (fun s => holImap (α := α) (ε := β) (δ := δ) (γ := γ) fg
+          (h s))).mp hx
+      subst e
+      rw [holImap_vis, holImap_vis] at ht
+      refine ⟨fun s => holImap (α := α) (ε := β) (δ := ε) (γ := γ) f
+          (holImap (α := α) (ε := β) (δ := δ) (γ := ε) g (h s)), ht, ?_⟩
+      intro s
+      refine ⟨h s, ?_, rfl⟩
+      exact congrFun hf s
+
+private theorem holIbind_div_eq {α ε δ γ : Type} [Nonempty δ] [Nonempty γ]
+    (f : δ → HolDivItree α ε γ) :
+    holIbind (α := α) (ε := ε) (δ := δ) (γ := γ)
+        (holDivDiv (α := α) (ε := ε) (ρ := δ)) f =
+      holDivDiv (α := α) (ε := ε) (ρ := γ) := by
+  rw [holIbind, holImap_div, holIflat_div]
+
+private theorem holIbind_vis_eq {α ε δ γ : Type} [Nonempty δ] [Nonempty γ]
+    (ov : ε) (h : α → HolDivItree α ε δ)
+    (f : δ → HolDivItree α ε γ) :
+    holIbind (α := α) (ε := ε) (δ := δ) (γ := γ)
+        (holDivVis (α := α) (ε := ε) (ρ := δ) ov h) f =
+      holDivVis (α := α) (ε := ε) (ρ := γ) ov
+        (fun a => holIbind (α := α) (ε := ε) (δ := δ) (γ := γ) (h a) f) := by
+  rw [holIbind, holImap_vis, holIflat_vis]
+  rfl
+
+/-- HOL `ibind_eq_ret` (`itreeScript.sml:740-744`): bind yields a return
+    exactly for a returned input mapped to that return. Proof length: HOL 1
+    line; Lean about 14x (14 proof lines) because the iflat/imap rewrites and
+    both equality orientations are explicit. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "ibind_eq_ret" 740
+  (total_function_inhabitants := [δ, γ])]
+theorem holIbind_eq_ret {α ε δ γ : Type} [Nonempty δ] [Nonempty γ]
+    (itr : HolDivItree α ε δ) (f : δ → HolDivItree α ε γ) (v : γ) :
+    holIbind (α := α) (ε := ε) (δ := δ) (γ := γ) itr f =
+        holDivTreeRet (α := α) (ε := ε) (ρ := γ) v ↔
+      ∃ v' : δ, itr = holDivTreeRet (α := α) (ε := ε) (ρ := δ) v' ∧
+        f v' = holDivTreeRet (α := α) (ε := ε) (ρ := γ) v := by
+  rw [holIbind,
+    (holIflat_eq_ret (α := α) (ε := ε) (ρ := γ)
+      (holImap (α := α) (ε := ε) (δ := δ)
+        (γ := HolDivItree α ε γ) f itr) v).1]
+  constructor
+  · intro h
+    exact (holImap_eq_ret (α := α) (ε := ε) (δ := δ)
+      (γ := HolDivItree α ε γ)
+      (holDivTreeRet (α := α) (ε := ε) (ρ := γ) v) f itr).mp h.symm
+  · intro h
+    exact ((holImap_eq_ret (α := α) (ε := ε) (δ := δ)
+      (γ := HolDivItree α ε γ)
+      (holDivTreeRet (α := α) (ε := ε) (ρ := γ) v) f itr).mpr h).symm
+
+/-- HOL `ibind_eq_div` (`itreeScript.sml:746-750`): bind diverges for a
+    divergent input or a returned input mapped to divergence. Proof length:
+    HOL 1 line; Lean about 20x (20 proof lines) because the iflat/imap
+    rewrites and disjunction orientation are explicit. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "ibind_eq_div" 746
+  (total_function_inhabitants := [δ, γ])]
+theorem holIbind_eq_div {α ε δ γ : Type} [Nonempty δ] [Nonempty γ]
+    (itr : HolDivItree α ε δ) (f : δ → HolDivItree α ε γ) :
+    holIbind (α := α) (ε := ε) (δ := δ) (γ := γ) itr f =
+        holDivDiv (α := α) (ε := ε) (ρ := γ) ↔
+      itr = holDivDiv (α := α) (ε := ε) (ρ := δ) ∨
+        ∃ x : δ, itr = holDivTreeRet (α := α) (ε := ε) (ρ := δ) x ∧
+          f x = holDivDiv (α := α) (ε := ε) (ρ := γ) := by
+  rw [holIbind, holIflat_eq_div]
+  constructor
+  · rintro (h | h)
+    · left
+      exact ((holImap_eq_div (α := α) (ε := ε) (δ := δ)
+        (γ := HolDivItree α ε γ) f itr).1).mp h
+    · right
+      exact (holImap_eq_ret (α := α) (ε := ε) (δ := δ)
+        (γ := HolDivItree α ε γ)
+        (holDivDiv (α := α) (ε := ε) (ρ := γ)) f itr).mp h.symm
+  · rintro (h | ⟨x, hx, hf⟩)
+    · left
+      exact ((holImap_eq_div (α := α) (ε := ε) (δ := δ)
+        (γ := HolDivItree α ε γ) f itr).1).mpr h
+    · right
+      exact ((holImap_eq_ret (α := α) (ε := ε) (δ := δ)
+        (γ := HolDivItree α ε γ)
+        (holDivDiv (α := α) (ε := ε) (ρ := γ)) f itr).mpr
+        ⟨x, hx, hf⟩).symm
+
+/-- HOL `ibind_eq_vis` (`itreeScript.sml:752-757`): bind yields a visible node
+    for a visible input or a returned input mapped to that visible node. Proof
+    length: HOL 1 line; Lean about 27x (27 proof lines) because the iflat/imap
+    rewrites, composition and disjunction orientation are explicit. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "ibind_eq_vis" 752
+  (total_function_inhabitants := [δ, γ])]
+theorem holIbind_eq_vis {α ε δ γ : Type} [Nonempty δ] [Nonempty γ]
+    (itr : HolDivItree α ε δ) (f : δ → HolDivItree α ε γ)
+    (rv : ε) (g : α → HolDivItree α ε γ) :
+    holIbind (α := α) (ε := ε) (δ := δ) (γ := γ) itr f =
+        holDivVis (α := α) (ε := ε) (ρ := γ) rv g ↔
+      (∃ h : α → HolDivItree α ε δ,
+        itr = holDivVis (α := α) (ε := ε) (ρ := δ) rv h ∧
+        (fun a => holIflat (α := α) (ε := ε) (ρ := γ)
+            (holImap (α := α) (ε := ε) (δ := δ)
+              (γ := HolDivItree α ε γ) f (h a))) = g) ∨
+      ∃ x : δ, itr = holDivTreeRet (α := α) (ε := ε) (ρ := δ) x ∧
+        f x = holDivVis (α := α) (ε := ε) (ρ := γ) rv g := by
+  rw [holIbind, holIflat_eq_vis]
+  constructor
+  · rintro (⟨h', hvis', hf'⟩ | hret)
+    · left
+      obtain ⟨h, hvis, hfh⟩ :=
+        (holImap_eq_vis (α := α) (ε := ε) (δ := δ)
+          (γ := HolDivItree α ε γ) rv h' f itr).mp hvis'.symm
+      refine ⟨h, hvis, ?_⟩
+      have hf'' : (fun a => holIflat (α := α) (ε := ε) (ρ := γ)
+          (holImap (α := α) (ε := ε) (δ := δ)
+            (γ := HolDivItree α ε γ) f (h a))) = g := by
+        rw [← hfh] at hf'
+        simpa using hf'
+      exact hf''
+    · right
+      exact (holImap_eq_ret (α := α) (ε := ε) (δ := δ)
+        (γ := HolDivItree α ε γ)
+        (holDivVis (α := α) (ε := ε) (ρ := γ) rv g) f itr).mp hret.symm
+  · rintro (⟨h, hvis, hf⟩ | ⟨x, hx, hfx⟩)
+    · left
+      refine ⟨fun a => holImap (α := α) (ε := ε) (δ := δ)
+          (γ := HolDivItree α ε γ) f (h a), ?_, ?_⟩
+      · rw [hvis, holImap_vis]
+      · exact hf
+    · right
+      rw [hx, holImap_ret, hfx]
+
+/-- HOL `ibind_right_id` (`itreeScript.sml:731-738`): binding with the return
+    constructor is the identity. Proof length: HOL 4 lines; Lean about 11x
+    (45 proof lines) because the bisimulation clauses and constructor cases are
+    explicit. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "ibind_right_id" 731
+  (total_function_inhabitants := [γ])]
+theorem holIbind_right_id {α ε γ : Type} [Nonempty γ]
+    (itr : HolDivItree α ε γ) :
+    holIbind (α := α) (ε := ε) (δ := γ) (γ := γ) itr
+        (fun x => holDivTreeRet (α := α) (ε := ε) (ρ := γ) x) = itr := by
+  rw [holDivBisimulation]
+  refine ⟨fun x y => x = holIbind (α := α) (ε := ε) (δ := γ) (γ := γ) y
+      (fun z => holDivTreeRet (α := α) (ε := ε) (ρ := γ) z),
+    rfl, ?_, ?_, ?_⟩
+  · intro x t' hR
+    rcases holDivItree_cases t' with ⟨r, rfl⟩ | rfl | ⟨e, g, rfl⟩
+    · rw [holIbind_left_id] at hR
+      have hxr := (holDivRet_inj (α := α) (ε := ε) (ρ := γ) x r).mp hR
+      subst hxr
+      rfl
+    · rw [holIbind_div_eq] at hR
+      exact absurd hR
+        ((holDivItree_distinct (α := α) (ε := ε) (ρ := γ)).1 x)
+    · rw [holIbind_vis_eq] at hR
+      exact absurd hR
+        ((holDivItree_distinct (α := α) (ε := ε) (ρ := γ)).2.1 x
+          (fun a => holIbind (α := α) (ε := ε) (δ := γ) (γ := γ) (g a)
+            (fun z => holDivTreeRet (α := α) (ε := ε) (ρ := γ) z)) e)
+  · intro t' hR
+    rcases holDivItree_cases t' with ⟨r, rfl⟩ | rfl | ⟨e, g, rfl⟩
+    · rw [holIbind_left_id] at hR
+      exact absurd hR.symm
+        ((holDivItree_distinct (α := α) (ε := ε) (ρ := γ)).1 r)
+    · rfl
+    · rw [holIbind_vis_eq] at hR
+      exact absurd hR
+        ((holDivItree_distinct (α := α) (ε := ε) (ρ := γ)).2.2
+          (fun a => holIbind (α := α) (ε := ε) (δ := γ) (γ := γ) (g a)
+            (fun z => holDivTreeRet (α := α) (ε := ε) (ρ := γ) z)) e)
+  · intro a f t' hR
+    rcases holDivItree_cases t' with ⟨r, rfl⟩ | rfl | ⟨e, g, rfl⟩
+    · rw [holIbind_left_id] at hR
+      exact absurd hR.symm
+        ((holDivItree_distinct (α := α) (ε := ε) (ρ := γ)).2.1 r f a)
+    · rw [holIbind_div_eq] at hR
+      exact absurd hR.symm
+        ((holDivItree_distinct (α := α) (ε := ε) (ρ := γ)).2.2 f a)
+    · rw [holIbind_vis_eq] at hR
+      obtain ⟨hea, hf⟩ := (holDivVis_inj (α := α) (ε := ε) (ρ := γ) a f e
+        (fun s => holIbind (α := α) (ε := ε) (δ := γ) (γ := γ) (g s)
+          (fun z => holDivTreeRet (α := α) (ε := ε) (ρ := γ) z))).mp hR
+      refine ⟨g, ?_, fun s => ?_⟩
+      · rw [← hea]
+      · exact congrFun hf s
+
+/-- HOL `ibind_assoc` (`itreeScript.sml:759-769`): associativity of bind.
+    Proof length: HOL 7 lines; Lean about 10x (67 proof lines) because the
+    bisimulation relation and constructor cases are explicit. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "ibind_assoc" 759
+  (total_function_inhabitants := [δ, η, γ])]
+theorem holIbind_assoc {α ε δ η γ : Type}
+    [Nonempty δ] [Nonempty η] [Nonempty γ]
+    (itr : HolDivItree α ε δ) (f : δ → HolDivItree α ε η)
+    (g : η → HolDivItree α ε γ) :
+    holIbind (α := α) (ε := ε) (δ := δ) (γ := γ) itr
+        (fun x => holIbind (α := α) (ε := ε) (δ := η) (γ := γ) (f x) g) =
+      holIbind (α := α) (ε := ε) (δ := η) (γ := γ)
+        (holIbind (α := α) (ε := ε) (δ := δ) (γ := η) itr f) g := by
+  let F : δ → HolDivItree α ε γ := fun x =>
+    holIbind (α := α) (ε := ε) (δ := η) (γ := γ) (f x) g
+  change holIbind (α := α) (ε := ε) (δ := δ) (γ := γ) itr F =
+    holIbind (α := α) (ε := ε) (δ := η) (γ := γ)
+      (holIbind (α := α) (ε := ε) (δ := δ) (γ := η) itr f) g
+  rw [holDivBisimulation]
+  refine ⟨fun x y => (∃ u : HolDivItree α ε δ,
+      x = holIbind (α := α) (ε := ε) (δ := δ) (γ := γ) u F ∧
+      y = holIbind (α := α) (ε := ε) (δ := η) (γ := γ)
+        (holIbind (α := α) (ε := ε) (δ := δ) (γ := η) u f) g) ∨
+      x = y,
+    Or.inl ⟨itr, rfl, rfl⟩, ?_, ?_, ?_⟩
+  · intro x t' hR
+    rcases hR with ⟨u, hx, ht⟩ | hxy
+    · rcases holDivItree_cases u with ⟨r, rfl⟩ | rfl | ⟨e, h, rfl⟩
+      · rw [holIbind_left_id] at hx ht
+        change t' = F r at ht
+        rw [← hx] at ht
+        exact ht
+      · rw [holIbind_div_eq] at hx
+        exact absurd hx
+          ((holDivItree_distinct (α := α) (ε := ε) (ρ := γ)).1 x)
+      · rw [holIbind_vis_eq] at hx
+        exact absurd hx
+          ((holDivItree_distinct (α := α) (ε := ε) (ρ := γ)).2.1 x
+            (fun a => holIbind (α := α) (ε := ε) (δ := δ) (γ := γ)
+              (h a) F) e)
+    · exact hxy.symm
+  · intro t' hR
+    rcases hR with ⟨u, hx, ht⟩ | hxy
+    · rcases holDivItree_cases u with ⟨r, rfl⟩ | rfl | ⟨e, h, rfl⟩
+      · rw [holIbind_left_id] at hx ht
+        change t' = F r at ht
+        rw [← hx] at ht
+        exact ht
+      · rw [holIbind_div_eq] at ht
+        rw [holIbind_div_eq] at ht
+        exact ht
+      · rw [holIbind_vis_eq] at hx
+        exact absurd hx
+          ((holDivItree_distinct (α := α) (ε := ε) (ρ := γ)).2.2
+            (fun a => holIbind (α := α) (ε := ε) (δ := δ) (γ := γ)
+              (h a) F) e)
+    · exact hxy.symm
+  · intro a f' t' hR
+    rcases hR with ⟨u, hx, ht⟩ | hxy
+    · rcases holDivItree_cases u with ⟨r, rfl⟩ | rfl | ⟨e, h, rfl⟩
+      · rw [holIbind_left_id] at hx ht
+        change t' = F r at ht
+        rw [← hx] at ht
+        exact ⟨f', ht, fun s => Or.inr rfl⟩
+      · rw [holIbind_div_eq] at hx
+        exact absurd hx.symm
+          ((holDivItree_distinct (α := α) (ε := ε) (ρ := γ)).2.2 f' a)
+      · rw [holIbind_vis_eq] at hx
+        obtain ⟨hea, hf⟩ := (holDivVis_inj (α := α) (ε := ε) (ρ := γ) a f'
+          e (fun s => holIbind (α := α) (ε := ε) (δ := δ) (γ := γ)
+            (h s) F)).mp hx
+        subst f'
+        rw [holIbind_vis_eq, holIbind_vis_eq] at ht
+        refine ⟨fun s => holIbind (α := α) (ε := ε) (δ := η) (γ := γ)
+            (holIbind (α := α) (ε := ε) (δ := δ) (γ := η) (h s) f) g,
+          ?_, fun s => Or.inl ⟨h s, rfl, rfl⟩⟩
+        rw [hea]
+        exact ht
+    · exact ⟨f', hxy.symm, fun s => Or.inr rfl⟩
+
 /-- HOL `itree_unfold_err_path` (`itreeScript.sml:399-415`): the rep of the
     error-aware corecursion at a path; bad paths yield `Return ARB`, rendered
     by `holArb`. -/
