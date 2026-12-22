@@ -174924,5 +174924,45 @@
   "statement_status": "reviewed_total_function_inhabitants",
   "total_function_inhabitants": ["ρ"],
   "reviewer": "Source comparison with typed capture ifinite_cases_typed: HOL states ifinite a0 ⇔ (∃ e, a0 = Ret e) ∨ a0 = Div ∨ ∃ f ov, a0 = Vis ov f ∧ ∀ iv, ifinite (f iv). Lean holDivIFinite_cases keeps binder order a0, the disjunction order and the existential order f, ov, renders Ret/Div/Vis by holDivTreeRet/holDivDiv/holDivVis, and proves both directions by constructor cases. Proof length: HOL generated case principle (1 line); Lean 10 proof lines (about 10x), disclosed beside the declaration. [Nonempty ρ] is inherited from the HolDivItree carrier and recorded by total_function_inhabitants [ρ]."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holItruncate_def",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itruncate_def",
+  "hol_line": 795,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with typed capture itruncate_def_typed: HOL states (∀ itr, itruncate 0 itr = Div) ∧ (∀ v2, itruncate (SUC v2) Div = Div) ∧ (∀ v3 rv, itruncate (SUC v3) (Ret rv) = Ret rv) ∧ ∀ v4 ov f, itruncate (SUC v4) (Vis ov f) = Vis ov (λ x, itruncate (SUC v4 - 1) (f x)). Lean holItruncate is the recursive depth function defined by matching 0 to holDivDiv and SUC n through holDivCase on the tree (ret rv -> Ret rv, div -> Div, vis ov f -> Vis ov (fun x => holItruncate n (f x))); the tagged theorem holItruncate_def states the same four quantified conjuncts in HOL's order with the same binder names itr / v2 / v3, rv / v4, ov, f, the same Nat subtraction, and Ret/Div/Vis rendered by holDivTreeRet/holDivDiv/holDivVis. The theorem is proved directly by the defining equations. [Nonempty ρ] is inherited from the HolDivItree carrier and recorded by total_function_inhabitants [ρ]."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holItruncate_ret",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itruncate_ret",
+  "hol_line": 802,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with typed capture itruncate_ret_typed: ∀ n, itruncate n itr = Ret r ⇔ itr = Ret r ∧ n ≠ 0. Lean holItruncate_ret keeps HOL's explicit n binder first and the free variables itr then r in first-occurrence order, uses Nat.succ/zero depth cases and the tagged holItruncate generating equations, and proves both directions by constructor cases plus holDivItree_distinct. Proof length: HOL 3 lines; Lean 25 proof lines (about 8.3x), disclosed beside the declaration. [Nonempty ρ] is inherited from the HolDivItree carrier and recorded by total_function_inhabitants [ρ]."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holItruncate_implies_ifinite",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itruncate_implies_ifinite",
+  "hol_line": 810,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with typed capture itruncate_implies_ifinite_typed: ∀ itr, itruncate n itr = itr ⇒ ifinite itr. Lean holItruncate_implies_ifinite keeps HOL's explicit itr binder first and the free n second, generalizes itr before induction on n, handles the zero case through holItruncate to holDivDiv, and in the successor case cases on the tree, using holDivIFinite.ret/div/vis and injectivity of holDivVis for the visible continuation. Proof length: HOL 2 lines; Lean 19 proof lines (about 9.5x), disclosed beside the declaration. [Nonempty ρ] is inherited from the HolDivItree carrier and recorded by total_function_inhabitants [ρ]."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivISet_truncate",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "iset_truncate",
+  "hol_line": 817,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with typed capture iset_truncate_typed: iset itr elem ⇒ ∃ n, iset (itruncate n itr) elem. Lean holDivISet_truncate keeps binder order itr, elem and the existential n, proves by induction on holDivISet: the return constructor uses depth 1 with holItruncate reducing to the original return, and the visible constructor uses SUC n with holItruncate unfolding through holDivCase_vis to the truncated continuation. Proof length: HOL 2 lines; Lean 13 proof lines (about 6.5x), disclosed beside the declaration. [Nonempty ρ] is inherited from the HolDivItree carrier and recorded by total_function_inhabitants [ρ]."
 }
 ]

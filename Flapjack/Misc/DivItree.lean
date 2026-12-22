@@ -2180,4 +2180,134 @@ theorem holDivIFinite_cases {α ε ρ : Type} [Nonempty ρ]
     · exact holDivIFinite.div
     · exact holDivIFinite.vis hf
 
+/-- HOL `itruncate` (`itreeScript.sml:795-800`): truncate a tree to depth
+    `n`. -/
+noncomputable def holItruncate {α ε ρ : Type} [Nonempty ρ] :
+    Nat → HolDivItree α ε ρ → HolDivItree α ε ρ
+  | 0, _ => holDivDiv (α := α) (ε := ε) (ρ := ρ)
+  | Nat.succ n, t =>
+      holDivCase t
+        (fun rv => holDivTreeRet (α := α) (ε := ε) (ρ := ρ) rv)
+        (holDivDiv (α := α) (ε := ε) (ρ := ρ))
+        (fun ov f => holDivVis (α := α) (ε := ε) (ρ := ρ) ov
+          (fun x => holItruncate n (f x)))
+
+/-- HOL `itruncate_def` (`itreeScript.sml:795-800`): the defining equations
+    of `itruncate`. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "itruncate_def" 795
+  (total_function_inhabitants := [ρ])]
+theorem holItruncate_def {α ε ρ : Type} [Nonempty ρ] :
+    (∀ itr : HolDivItree α ε ρ,
+      holItruncate 0 itr = holDivDiv (α := α) (ε := ε) (ρ := ρ)) ∧
+    (∀ v2 : Nat,
+      holItruncate (Nat.succ v2) (holDivDiv (α := α) (ε := ε) (ρ := ρ)) =
+        holDivDiv (α := α) (ε := ε) (ρ := ρ)) ∧
+    (∀ (v3 : Nat) (rv : ρ),
+      holItruncate (Nat.succ v3)
+          (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) rv) =
+        holDivTreeRet (α := α) (ε := ε) (ρ := ρ) rv) ∧
+    ∀ (v4 : Nat) (ov : ε) (f : α → HolDivItree α ε ρ),
+      holItruncate (Nat.succ v4)
+          (holDivVis (α := α) (ε := ε) (ρ := ρ) ov f) =
+        holDivVis (α := α) (ε := ε) (ρ := ρ) ov
+          (fun x => holItruncate (Nat.succ v4 - 1) (f x)) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro itr
+    rfl
+  · intro v2
+    simp only [holItruncate, holDivCase_div]
+  · intro v3 rv
+    simp only [holItruncate, holDivCase_ret]
+  · intro v4 ov f
+    simp only [holItruncate, holDivCase_vis, Nat.succ_sub_one]
+
+/-- HOL `itruncate_ret` (`itreeScript.sml:802-808`): truncating to a return
+    yields that return exactly for a return and nonzero depth. Proof length:
+    HOL 3 lines; Lean 25 proof lines (about 8.3x), because the constructor
+    cases and distinctness are explicit. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "itruncate_ret" 802
+  (total_function_inhabitants := [ρ])]
+theorem holItruncate_ret {α ε ρ : Type} [Nonempty ρ]
+    (n : Nat) (itr : HolDivItree α ε ρ) (r : ρ) :
+    holItruncate n itr = holDivTreeRet (α := α) (ε := ε) (ρ := ρ) r ↔
+      itr = holDivTreeRet (α := α) (ε := ε) (ρ := ρ) r ∧ n ≠ 0 := by
+  constructor
+  · intro h
+    cases n with
+    | zero =>
+        rw [holItruncate] at h
+        exact absurd h
+          ((holDivItree_distinct (α := α) (ε := ε) (ρ := ρ)).1 r).symm
+    | succ m =>
+        rcases holDivItree_cases itr with ⟨rv, rfl⟩ | rfl | ⟨ov, f, rfl⟩
+        · simp only [holItruncate, holDivCase_ret] at h
+          exact ⟨h, Nat.succ_ne_zero m⟩
+        · simp only [holItruncate, holDivCase_div] at h
+          exact absurd h.symm
+            ((holDivItree_distinct (α := α) (ε := ε) (ρ := ρ)).1 r)
+        · simp only [holItruncate, holDivCase_vis] at h
+          exact absurd h.symm
+            ((holDivItree_distinct (α := α) (ε := ε) (ρ := ρ)).2.1 r
+              (fun x => holItruncate m (f x)) ov)
+  · rintro ⟨h, hn⟩
+    subst h
+    cases n with
+    | zero => exact absurd rfl hn
+    | succ m =>
+        rw [holItruncate]
+        simp only [holDivCase_ret]
+
+/-- HOL `itruncate_implies_ifinite` (`itreeScript.sml:810-815`): a tree that
+    is unchanged by truncation is finite. Proof length: HOL 2 lines; Lean 19
+    proof lines (about 9.5x), because the depth cases and constructor cases are
+    explicit. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "itruncate_implies_ifinite" 810
+  (total_function_inhabitants := [ρ])]
+theorem holItruncate_implies_ifinite {α ε ρ : Type} [Nonempty ρ]
+    (itr : HolDivItree α ε ρ) (n : Nat) :
+    holItruncate n itr = itr → holDivIFinite itr := by
+  revert itr
+  induction n with
+  | zero =>
+      intro itr h
+      rw [holItruncate] at h
+      have hdiv : itr = holDivDiv (α := α) (ε := ε) (ρ := ρ) := h.symm
+      rw [hdiv]
+      exact holDivIFinite.div
+  | succ m ih =>
+      intro itr h
+      rcases holDivItree_cases itr with ⟨rv, rfl⟩ | rfl | ⟨ov, f, rfl⟩
+      · exact holDivIFinite.ret rv
+      · exact holDivIFinite.div
+      · simp only [holItruncate, holDivCase_vis] at h
+        obtain ⟨_, hf⟩ :=
+          (holDivVis_inj (α := α) (ε := ε) (ρ := ρ) ov
+            (fun x => holItruncate m (f x)) ov f).mp h
+        refine holDivIFinite.vis fun iv => ih (f iv) ?_
+        exact congrFun hf iv
+
+/-- HOL `iset_truncate` (`itreeScript.sml:817-822`): every visited element
+    survives some truncation. Proof length: HOL 2 lines; Lean 13 proof lines
+    (about 6.5x), because the constructor cases and witness construction are
+    explicit. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "iset_truncate" 817
+  (total_function_inhabitants := [ρ])]
+theorem holDivISet_truncate {α ε ρ : Type} [Nonempty ρ]
+    (itr : HolDivItree α ε ρ) (elem : ρ) :
+    holDivISet itr elem →
+      ∃ n : Nat, holDivISet (holItruncate n itr) elem := by
+  intro h
+  induction h with
+  | ret e =>
+      refine ⟨1, ?_⟩
+      rw [holItruncate]
+      simp only [holDivCase_ret]
+      exact holDivISet.ret e
+  | vis hf ih =>
+      obtain ⟨n, hn⟩ := ih
+      refine ⟨Nat.succ n, ?_⟩
+      rw [holItruncate]
+      simp only [holDivCase_vis]
+      exact holDivISet.vis hn
+
 end Flapjack
