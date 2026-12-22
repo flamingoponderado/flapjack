@@ -625,6 +625,7 @@ theorem holTraceRelCons {α : Type} (exact : Bool) (io1 : α) (ios1 : List α)
 /-- HOL `ffi_invariant_simps` (`backend_itreeProofScript.sml:131`).  The HOL
     free variables `e` and `g` are named `eVis` and `gVis` to avoid shadowing
     the bound `e` in the first conjunct; the statement is alpha-equivalent. -/
+-- Proof length: HOL 1 line; Lean 4 proof lines + 40 helper lines (about 44x).
 @[hol "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml"
   "ffi_invariant_simps" 131 (total_function_inhabitants := [ρ])]
 theorem HolFfiInvariant_simps {A B γ ε ρ : Type} [Nonempty ρ]
