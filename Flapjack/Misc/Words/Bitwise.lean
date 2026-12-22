@@ -63,7 +63,9 @@ private theorem holNumBitwise_testBit (n : Nat) (op : Bool → Bool → Bool)
       | false => simp
 
 /-- Original `word_and_n2w` (`wordsScript.sml:1121`):
-    `(n2w n):'a word && (n2w m) = n2w (BITWISE ^WL (/\) n m)`. -/
+    `(n2w n):'a word && (n2w m) = n2w (BITWISE ^WL (/\) n m)`.
+    Proof length: HOL 1 line; Lean 6 proof lines (about 6x), sharing the
+    private holNumBitwise_lt_two_pow and holNumBitwise_testBit helpers. -/
 @[hol "HOL/src/n-bit/wordsScript.sml" "word_and_n2w" 1121
   (words_as_type_indexed_bitvec)]
 theorem holN2w_and {width : Nat} [NeZero width] (n m : Nat) :
@@ -79,7 +81,9 @@ theorem holN2w_and {width : Nat} [NeZero width] (n m : Nat) :
   simp [holBit, hi]
 
 /-- Original `word_or_n2w` (`wordsScript.sml:1127`):
-    `(n2w n):'a word || (n2w m) = n2w (BITWISE ^WL (\/) n m)`. -/
+    `(n2w n):'a word || (n2w m) = n2w (BITWISE ^WL (\/) n m)`.
+    Proof length: HOL 1 line; Lean 6 proof lines (about 6x), sharing the
+    private holNumBitwise_lt_two_pow and holNumBitwise_testBit helpers. -/
 @[hol "HOL/src/n-bit/wordsScript.sml" "word_or_n2w" 1127
   (words_as_type_indexed_bitvec)]
 theorem holN2w_or {width : Nat} [NeZero width] (n m : Nat) :
@@ -96,7 +100,9 @@ theorem holN2w_or {width : Nat} [NeZero width] (n m : Nat) :
 
 /-- Original `word_xor_n2w` (`wordsScript.sml:1133`):
     `(n2w n):'a word ?? (n2w m) =
-      n2w (BITWISE ^WL (\x y. ~(x = y)) n m)`. -/
+      n2w (BITWISE ^WL (\x y. ~(x = y)) n m)`.
+    Proof length: HOL 1 line; Lean 6 proof lines (about 6x), sharing the
+    private holNumBitwise_lt_two_pow and holNumBitwise_testBit helpers. -/
 @[hol "HOL/src/n-bit/wordsScript.sml" "word_xor_n2w" 1133
   (words_as_type_indexed_bitvec)]
 theorem holN2w_xor {width : Nat} [NeZero width] (n m : Nat) :
@@ -113,7 +119,9 @@ theorem holN2w_xor {width : Nat} [NeZero width] (n m : Nat) :
 
 /-- Original `word_nand_n2w` (`wordsScript.sml:1139`):
     `(n2w n):'a word ~&& (n2w m) =
-      n2w (BITWISE ^WL (\x y. ~(x /\ y)) n m)`. -/
+      n2w (BITWISE ^WL (\x y. ~(x /\ y)) n m)`.
+    Proof length: HOL 1 line; Lean 6 proof lines (about 6x), sharing the
+    private holNumBitwise_lt_two_pow and holNumBitwise_testBit helpers. -/
 @[hol "HOL/src/n-bit/wordsScript.sml" "word_nand_n2w" 1139
   (words_as_type_indexed_bitvec)]
 theorem holN2w_nand {width : Nat} [NeZero width] (n m : Nat) :
@@ -131,7 +139,9 @@ theorem holN2w_nand {width : Nat} [NeZero width] (n m : Nat) :
 
 /-- Original `word_nor_n2w` (`wordsScript.sml:1145`):
     `(n2w n):'a word ~|| (n2w m) =
-      n2w (BITWISE ^WL (\x y. ~(x \/ y)) n m)`. -/
+      n2w (BITWISE ^WL (\x y. ~(x \/ y)) n m)`.
+    Proof length: HOL 1 line; Lean 6 proof lines (about 6x), sharing the
+    private holNumBitwise_lt_two_pow and holNumBitwise_testBit helpers. -/
 @[hol "HOL/src/n-bit/wordsScript.sml" "word_nor_n2w" 1145
   (words_as_type_indexed_bitvec)]
 theorem holN2w_nor {width : Nat} [NeZero width] (n m : Nat) :
@@ -149,7 +159,9 @@ theorem holN2w_nor {width : Nat} [NeZero width] (n m : Nat) :
 
 /-- Original `word_xnor_n2w` (`wordsScript.sml:1151`):
     `(n2w n):'a word ~?? (n2w m) =
-      n2w (BITWISE ^WL (=) n m)`. -/
+      n2w (BITWISE ^WL (=) n m)`.
+    Proof length: HOL 1 line; Lean 9 proof lines (about 9x), sharing the
+    private holNumBitwise_lt_two_pow and holNumBitwise_testBit helpers. -/
 @[hol "HOL/src/n-bit/wordsScript.sml" "word_xnor_n2w" 1151
   (words_as_type_indexed_bitvec)]
 theorem holN2w_xnor {width : Nat} [NeZero width] (n m : Nat) :
@@ -212,7 +224,9 @@ private theorem holBits_testBit (h l n i : Nat) :
     simp [hle, hlt]
 
 /-- Original `word_bits_n2w` (`wordsScript.sml:1681`):
-    `(h -- l) (n2w n) = n2w (BITS (MIN h ^HB) l n)`. -/
+    `(h -- l) (n2w n) = n2w (BITS (MIN h ^HB) l n)`.
+    Proof length: HOL 3 lines; Lean 9 proof lines plus the 7-line private
+    holBits_testBit helper (about 5.3x). -/
 @[hol "HOL/src/n-bit/wordsScript.sml" "word_bits_n2w" 1681
   (words_as_type_indexed_bitvec)]
 theorem holWordBits_n2w {width : Nat} [NeZero width] (h l n : Nat) :
@@ -241,7 +255,8 @@ theorem holN2w_BITS {width : Nat} [NeZero width] (h l n : Nat)
   rw [holWordBits_n2w h l n, hmin]
 
 /-- Original `word_bits_w2w` (`wordsScript.sml:1789`):
-    `(h -- l) (w2w w) = w2w ((MIN h (dimindex - 1) -- l) w)`. -/
+    `(h -- l) (w2w w) = w2w ((MIN h (dimindex - 1) -- l) w)`.
+    Proof length: HOL 6 lines; Lean 39 proof lines (about 6.5x). -/
 @[hol "HOL/src/n-bit/wordsScript.sml" "word_bits_w2w" 1789
   (words_as_type_indexed_bitvec)]
 theorem holWordBits_w2w {inWidth : Nat} {outWidth : Nat}
@@ -290,7 +305,8 @@ theorem holWordBits_w2w {inWidth : Nat} {outWidth : Nat}
     simp [hi, hiin, hfalse]
 
 /-- Original `fcp_n2w` (`wordsScript.sml:1815`):
-    `$FCP f = word_modify (\i b. f i) 0w`. -/
+    `$FCP f = word_modify (\i b. f i) 0w`.
+    Proof length: HOL 1 line; Lean 4 proof lines (about 4x). -/
 @[hol "HOL/src/n-bit/wordsScript.sml" "fcp_n2w" 1815
   (words_as_type_indexed_bitvec)]
 theorem holFcp_n2w {width : Nat} [NeZero width] (f : Nat → Bool) :
@@ -302,7 +318,7 @@ theorem holFcp_n2w {width : Nat} [NeZero width] (f : Nat → Bool) :
   simp [hi]
 
 /-- Original `WORD_LO_word_0R` (`wordsScript.sml:5053`):
-    `¬(n <+ 0w)`. -/
+    `¬(n <+ 0w)`. Proof length: HOL 1 line; Lean 3 proof lines (about 3x). -/
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_LO_word_0R" 5053
   (words_as_type_indexed_bitvec)]
 theorem holWordLt_zero_right {width : Nat} [NeZero width]
@@ -361,6 +377,40 @@ private theorem holWordBits_zero_eq_ofNat {width : Nat} [NeZero width]
   · simp [hiff]
   · simp [testBit_toNat_of_ge w (Nat.le_of_not_lt hiw)]
 
+private theorem holSetWidth_ofNat_mod {widthA : Nat} {widthB : Nat}
+    [NeZero widthA] [NeZero widthB] (n : Nat) :
+    (BitVec.ofNat widthA n).setWidth widthB =
+      if widthB ≤ widthA then (BitVec.ofNat widthB n : BitVec widthB)
+      else (BitVec.ofNat widthB (n % 2 ^ widthA) : BitVec widthB) := by
+  apply BitVec.eq_of_toNat_eq
+  rw [BitVec.toNat_setWidth]
+  by_cases hle : widthB ≤ widthA
+  · rw [if_pos hle, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
+    rw [Nat.mod_mod_of_dvd _ (Nat.pow_dvd_pow 2 hle)]
+  · rw [if_neg hle, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
+
+/-- Original `w2w_n2w` (`wordsScript.sml:1858`):
+    `w2w (n2w n : α word) : β word =
+      if dimindex (:β) ≤ dimindex (:α) then n2w n : β word
+      else n2w (BITS (dimindex (:α) - 1) 0 n) : β word`.
+    Proof length: HOL 2 lines; Lean 7 proof lines plus the 6-line private
+    holSetWidth_ofNat_mod helper (about 6.5x). -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "w2w_n2w" 1858
+  (words_as_type_indexed_bitvec)]
+theorem holSetWidth_ofNat {widthA : Nat} {widthB : Nat}
+    [NeZero widthA] [NeZero widthB] (n : Nat) :
+    (BitVec.ofNat widthA n).setWidth widthB =
+      if widthB ≤ widthA then (BitVec.ofNat widthB n : BitVec widthB)
+      else (BitVec.ofNat widthB (holBits (widthA - 1) 0 n) : BitVec widthB) := by
+  have hpos : 0 < widthA := Nat.pos_of_ne_zero (NeZero.ne widthA)
+  have hbits : holBits (widthA - 1) 0 n = n % 2 ^ widthA := by
+    unfold holBits holMod2exp holDiv2exp
+    have hsub : widthA - 1 + 1 - 0 = widthA := by omega
+    rw [hsub]
+    simp
+  rw [hbits]
+  exact holSetWidth_ofNat_mod n
+
 private theorem holWordExtract_zero_eq_ofNat
     {inWidth : Nat} {outWidth : Nat} [NeZero inWidth] [NeZero outWidth]
     (a : BitVec inWidth) (h : Nat) :
@@ -368,7 +418,7 @@ private theorem holWordExtract_zero_eq_ofNat
       (BitVec.ofNat outWidth
         (a.toNat % 2 ^ (min h (inWidth - 1) + 1)) : BitVec outWidth) := by
   unfold holWordExtractWidth
-  rw [holWordBits_zero_eq_ofNat h a, holSetWidth_ofNat]
+  rw [holWordBits_zero_eq_ofNat h a, holSetWidth_ofNat_mod]
   have hposI : 0 < inWidth := Nat.pos_of_ne_zero (NeZero.ne inWidth)
   have hmI : min h (inWidth - 1) + 1 ≤ inWidth := by
     have hle := min_le_right h (inWidth - 1)
@@ -433,7 +483,10 @@ private theorem holSetWidth_mul {inWidth : Nat} {outWidth : Nat}
   rw [Nat.mul_mod]
 
 /-- Original `WORD_w2w_OVER_ADD` (`wordsScript.sml:2330`):
-    `w2w (a + b) = (dimindex (:α) - 1 -- 0) (w2w a + w2w b)`. -/
+    `w2w (a + b) = (dimindex (:α) - 1 -- 0) (w2w a + w2w b)`.
+    Proof length: HOL 1-line `tac` (about 9 expanded); Lean 32 proof lines plus
+    the private holWordBits_zero_eq_ofNat (9) and mod_two_pow_min (7) helpers
+    (48 lines, about 5.3x expanded; 32x the script). -/
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_w2w_OVER_ADD" 2330
   (words_as_type_indexed_bitvec)]
 theorem holSetWidth_over_add {inWidth : Nat} {outWidth : Nat}
@@ -476,7 +529,10 @@ theorem holSetWidth_over_add {inWidth : Nat} {outWidth : Nat}
   exact hN_rhs.trans hN_lhs.symm
 
 /-- Original `WORD_w2w_OVER_MUL` (`wordsScript.sml:2336`):
-    `w2w (a * b) = (dimindex (:α) - 1 -- 0) (w2w a * w2w b)`. -/
+    `w2w (a * b) = (dimindex (:α) - 1 -- 0) (w2w a * w2w b)`.
+    Proof length: HOL 1-line `tac` (about 9 expanded); Lean 32 proof lines plus
+    the private holWordBits_zero_eq_ofNat (9) and mod_two_pow_min (7) helpers
+    (48 lines, about 5.3x expanded; 32x the script). -/
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_w2w_OVER_MUL" 2336
   (words_as_type_indexed_bitvec)]
 theorem holSetWidth_over_mul {inWidth : Nat} {outWidth : Nat}
@@ -520,7 +576,10 @@ theorem holSetWidth_over_mul {inWidth : Nat} {outWidth : Nat}
 
 /-- Original `WORD_EXTRACT_OVER_ADD` (`wordsScript.sml:2342`):
     `dimindex (:β) - 1 ≤ h ∧ dimindex (:β) ≤ dimindex (:α) ⇒
-      (h >< 0) (a + b) = (h >< 0) a + (h >< 0) b`. -/
+      (h >< 0) (a + b) = (h >< 0) a + (h >< 0) b`.
+    Proof length: HOL 1-line `tac`; Lean 5 proof lines (about 5x) plus the
+    private holWordExtract_zero_eq_setWidth (11) and holSetWidth_add (5)
+    helpers (21 lines with helpers). -/
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_EXTRACT_OVER_ADD" 2342
   (words_as_type_indexed_bitvec)]
 theorem holWordExtract_over_add {inWidth : Nat} {outWidth : Nat}
@@ -538,7 +597,10 @@ theorem holWordExtract_over_add {inWidth : Nat} {outWidth : Nat}
 
 /-- Original `WORD_EXTRACT_OVER_MUL` (`wordsScript.sml:2350`):
     `dimindex (:β) - 1 ≤ h ∧ dimindex (:β) ≤ dimindex (:α) ⇒
-      (h >< 0) (a * b) = (h >< 0) a * (h >< 0) b`. -/
+      (h >< 0) (a * b) = (h >< 0) a * (h >< 0) b`.
+    Proof length: HOL 1-line `tac`; Lean 5 proof lines (about 5x) plus the
+    private holWordExtract_zero_eq_setWidth (11) and holSetWidth_mul (5)
+    helpers (21 lines with helpers). -/
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_EXTRACT_OVER_MUL" 2350
   (words_as_type_indexed_bitvec)]
 theorem holWordExtract_over_mul {inWidth : Nat} {outWidth : Nat}
@@ -556,7 +618,10 @@ theorem holWordExtract_over_mul {inWidth : Nat} {outWidth : Nat}
 
 /-- Original `WORD_EXTRACT_OVER_ADD2` (`wordsScript.sml:2358`):
     `h < dimindex (:α) ⇒
-      (h >< 0) ((h >< 0) a + (h >< 0) b) = (h >< 0) (a + b)`. -/
+      (h >< 0) ((h >< 0) a + (h >< 0) b) = (h >< 0) (a + b)`.
+    Proof length: HOL 1-line `tac` plus a short tail (about 10 expanded);
+    Lean 36 proof lines plus the private holWordExtract_zero_eq_ofNat (12) and
+    mod_two_pow_min (7) helpers (55 lines; about 5.5x expanded). -/
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_EXTRACT_OVER_ADD2" 2358
   (words_as_type_indexed_bitvec)]
 theorem holWordExtract_over_add2 {inWidth : Nat} {outWidth : Nat}
@@ -606,7 +671,10 @@ theorem holWordExtract_over_add2 {inWidth : Nat} {outWidth : Nat}
 
 /-- Original `WORD_EXTRACT_OVER_MUL2` (`wordsScript.sml:2367`):
     `h < dimindex (:α) ⇒
-      (h >< 0) ((h >< 0) a * (h >< 0) b) = (h >< 0) (a * b)`. -/
+      (h >< 0) ((h >< 0) a * (h >< 0) b) = (h >< 0) (a * b)`.
+    Proof length: HOL 1-line `tac` plus a short tail (about 10 expanded);
+    Lean 37 proof lines plus the private holWordExtract_zero_eq_ofNat (12) and
+    mod_two_pow_min (7) helpers (56 lines; about 5.6x expanded). -/
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_EXTRACT_OVER_MUL2" 2367
   (words_as_type_indexed_bitvec)]
 theorem holWordExtract_over_mul2 {inWidth : Nat} {outWidth : Nat}

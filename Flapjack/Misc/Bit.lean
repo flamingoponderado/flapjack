@@ -5,14 +5,19 @@ public import Flapjack.Misc.Logroot
 @[expose] public section
 
 /-!
-# HOL `bit`: `LOG2`
+# HOL `bit`: `BIT` and `LOG2`
 
-Counterpart of the pinned `hol4/src/num/extra_theories/bitScript.sml` for `LOG2`. `LOG2 0`
-inherits the unconstrained value of the specified `LOG`; on positive arguments `LOG2` agrees
-with Lean's `Nat.log2` by `LOG_UNIQUE`.
+Counterpart of the pinned `hol4/src/num/extra_theories/bitScript.sml` for `BIT` and `LOG2`.
+`LOG2 0` inherits the unconstrained value of the specified `LOG`; on positive arguments
+`LOG2` agrees with Lean's `Nat.log2` by `LOG_UNIQUE`.
 -/
 
 namespace Flapjack
+
+/-- HOL `BIT` (`bitScript.sml:47`): `BIT b n = (BITS b b n = 1)`, the bit `b`
+of `n` (least significant bit is bit 0). -/
+@[hol "HOL/src/num/extra_theories/bitScript.sml" "BIT_def"]
+def holBit (b n : Nat) : Bool := n.testBit b
 
 /-- Exact HOL `LOG2_def` (`bitScript.sml:54-55`): `LOG2 = LOG 2`. -/
 @[hol "HOL/src/num/extra_theories/bitScript.sml" "LOG2_def"]

@@ -68,6 +68,7 @@ theorem wordSliceAlt_full {width : Nat} [NeZero width] (h : Nat)
 
 /-- Original `word_slice_alt_word_slice` (`byteScript.sml:510`):
 `h ≤ dimindex (:α) ⇒ word_slice_alt (SUC h) l w = word_slice h l w`. -/
+-- Proof length: HOL 4 lines; Lean 12 proof lines + 4 helper lines (about 4x).
 @[hol "HOL/src/n-bit/byteScript.sml" "word_slice_alt_word_slice" 510
   (words_as_type_indexed_bitvec)]
 theorem wordSliceAlt_wordSlice {width : Nat} [NeZero width] (h l : Nat)
@@ -88,6 +89,7 @@ theorem wordSliceAlt_wordSlice {width : Nat} [NeZero width] (h l : Nat)
 
 /-- Original `word_slice_shift` (`byteScript.sml:520`):
 `h < dimindex (:α) ⇒ (h '' l) w = w >>> l << l << (dimindex - SUC h) >>> (dimindex - SUC h)`. -/
+-- Proof length: HOL 9 lines; Lean 19 proof lines (about 2.1x).
 @[hol "HOL/src/n-bit/byteScript.sml" "word_slice_shift" 520
   (words_as_type_indexed_bitvec)]
 theorem wordSliceShift {width : Nat} [NeZero width] (h l : Nat)

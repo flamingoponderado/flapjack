@@ -590,6 +590,7 @@ theorem holTraceRel_simps {α : Type} :
 /-- HOL `trace_rel_CONS` (`backend_itreeProofScript.sml:123-129`).  The proof
     is longer than 2x HOL's proof because the indexed constructors and prefix
     case are inverted explicitly (disclosed in the manifest). -/
+-- Proof length: HOL 2 lines; Lean 23 proof lines (about 11.5x).
 @[hol "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml"
   "trace_rel_CONS" 123]
 theorem holTraceRelCons {α : Type} (exact : Bool) (io1 : α) (ios1 : List α)
