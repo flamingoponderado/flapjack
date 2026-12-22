@@ -86,3 +86,16 @@ iexists_thm_typed=(iexists (P :α -> bool) (Div :(β, γ, α) itree) ⇔ F) ∧ 
 not_ievery_exists_typed=¬ievery (P :α -> bool) (itr :(β, γ, α) itree) ⇔ iexists (λ(x :α). ¬P x) itr
 ievery_set_typed=∀(itr :(α, β, γ) itree). ievery (P :γ -> bool) itr ⇔ ∀(rv :γ). iset itr rv ⇒ P rv
 iexists_set_typed=iexists (P :α -> bool) (itr :(β, γ, α) itree) ⇔ ∃(x :α). iset itr x ∧ P x
+type_inhabited_typed=∃(f :α list -> (ε, ς) itree_el). itree_rep_ok f
+itree_rep_ok_itree_rep_typed=∀(t :(α, ε, ς) itree). itree_rep_ok (itree_rep t)
+itree_abs_11_typed=itree_rep_ok (r1 :α list -> (ε, ς) itree_el) ∧ itree_rep_ok (r2 :α list -> (ε, ς) itree_el) ⇒ (itree_abs r1 = itree_abs r2 ⇔ r1 = r2)
+itree_rep_11_typed=itree_rep (t1 :(α, ε, ς) itree) = itree_rep (t2 :(α, ε, ς) itree) ⇔ t1 = t2
+itree_rep_ok_Ret_typed=∀(x :ς). itree_rep_ok (Ret_rep x :α list -> (ε, ς) itree_el)
+itree_rep_ok_Div_typed=itree_rep_ok (Div_rep :α list -> (ε, ς) itree_el)
+itree_rep_ok_Vis_typed=∀(a :α) (g :α -> α list -> (ε, ς) itree_el). (∀(a :α). itree_rep_ok (g a)) ⇒ itree_rep_ok (Vis_rep (e :ε) g)
+Ret_rep_11_typed=∀(x :ς) (y :ς). (Ret_rep x :α list -> (β, ς) itree_el) = (Ret_rep y :α list -> (β, ς) itree_el) ⇔ x = y
+Vis_rep_11_typed=∀(x :ε) (y :ε) (g :α -> α list -> (ε, ς) itree_el) (g' :α -> α list -> (ε, ς) itree_el). Vis_rep x g = Vis_rep y g' ⇔ x = y ∧ g = g'
+itree_all_distinct_typed=∀(x :ς) (e :ε) (g :α -> (α, ε, ς) itree). ALL_DISTINCT [(Ret x :(α, ε, ς) itree); (Div :(α, ε, ς) itree); Vis e g]
+rep_exists_typed=itree_rep_ok (f :α list -> (ε, ς) itree_el) ⇒ (∃(x :ς). f = (Ret_rep x :α list -> (ε, ς) itree_el)) ∨ f = (Div_rep :α list -> (ε, ς) itree_el) ∨ ∃(a :ε) (g :α -> α list -> (ε, ς) itree_el). f = Vis_rep a g ∧ ∀(v :α). itree_rep_ok (g v)
+itree_rep_abs_itree_unfold_path_typed=itree_rep (itree_abs (itree_unfold_path (f :'seed -> (α, ε, ς, 'seed) itree_next) (s :'seed))) = itree_unfold_path f s
+itree_rep_abs_itree_unfold_err_path_typed=itree_rep (itree_abs (itree_unfold_err_path (f :'seed -> (α, ε, ς, 'seed) itree_next) (err :(ε -> α -> bool) # (ε -> α -> ς) # (ε -> ς)) (s :'seed))) = itree_unfold_err_path f err s

@@ -2500,7 +2500,12 @@ run_probe itree_div_typed_probeScript.sml itree_div_typed_probe.out \
   ievery_rules_typed ievery_coind_typed ievery_cases_typed ievery_thm_typed \
   iexists_rules_typed iexists_ind_typed iexists_cases_typed \
   iexists_thm_typed not_ievery_exists_typed ievery_set_typed \
-  iexists_set_typed \
+  iexists_set_typed type_inhabited_typed itree_rep_ok_itree_rep_typed \
+  itree_abs_11_typed itree_rep_11_typed itree_rep_ok_Ret_typed \
+  itree_rep_ok_Div_typed itree_rep_ok_Vis_typed Ret_rep_11_typed \
+  Vis_rep_11_typed itree_all_distinct_typed rep_exists_typed \
+  itree_rep_abs_itree_unfold_path_typed \
+  itree_rep_abs_itree_unfold_err_path_typed \
   "$hol_dir/src/coalgebras/itreeScript.sml" "$cake_dir/pancake/semantics"
 run_probe itree_semantics_typed_probeScript.sml itree_semantics_typed_probe.out \
   exp_val_exn_typed decl_ctxt_frame_typed decl_ctxt_typed \
@@ -2647,6 +2652,13 @@ run_probe itree_tau_typed_probeScript.sml itree_tau_typed_probe.out \
   cyclic_weak_bisim_upfrom_abs_weak_upfrom_typed \
   itree_wbisim_weak_bisim_upfrom_abs_typed \
   itree_el_typed itree_next_typed \
+  type_inhabited_typed itree_rep_ok_itree_rep_typed itree_abs_11_typed \
+  itree_rep_11_typed itree_rep_ok_Ret_typed itree_rep_ok_Tau_typed \
+  itree_rep_ok_Vis_typed Ret_rep_11_typed Tau_rep_11_typed \
+  Vis_rep_11_typed itree_distinct_lemma_typed rep_exists_typed \
+  itree_rep_abs_itree_unfold_path_typed itree_unfold_bind_INR_typed \
+  itree_wbisim_coind_upto_equiv_typed itree_wbisim_tau_eqn0_typed \
+  itree_bind_vis_tau_wbisim_typed itree_iter_ret_tau_wbisim_typed \
   "$hol_dir/src/coalgebras/itreeTauScript.sml" "$cake_dir/pancake/semantics"
 run_probe pan_ext_probeScript.sml pan_ext_probe.out \
   ext_ffi ext_locals \

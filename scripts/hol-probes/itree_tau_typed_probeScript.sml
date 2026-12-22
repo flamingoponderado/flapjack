@@ -53,7 +53,7 @@ val _ = replay "itree_rep_ok_def_typed"
    \ itree_rep_ok f <=> !path. ~path_ok path f ==> f path = Silence";
 
 val _ = replay "Ret_rep_def_typed"
-  "!(x :'r). Ret_rep x = \(path :'a option list). if path = [] then Return x else Silence";
+  "!(x :'r). Ret_rep x = \(path :'a list). if path = [] then Return x else Silence";
 
 val _ = replay "Tau_rep_def_typed"
   "!(f :('a option list) -> ('e,'r) itree_el). \
@@ -237,3 +237,121 @@ fun emitDatatype label ty =
 
 val _ = emitDatatype "itree_el_typed" ``:('e,'r) itreeTau$itree_el``;
 val _ = emitDatatype "itree_next_typed" ``:('a,'e,'r,'seed) itreeTau$itree_next``;
+
+fun showTerm label tm = (print (label ^ "="); print_term tm; print "\n");
+
+(* Local rep-level declarations are not exported to the theory DB; replay
+   their source statements with show_types on. *)
+val _ = showTerm "type_inhabited_typed"
+  ``?(f :('a option list) -> ('e,'r) itree_el). itree_rep_ok f``;
+val _ = showTerm "itree_rep_ok_itree_rep_typed"
+  ``!(t :('a,'e,'r) itree). itree_rep_ok (itree_rep t)``;
+val _ = showTerm "itree_abs_11_typed"
+  ``itree_rep_ok (r1 :('a option list) -> ('e,'r) itree_el) /\
+     itree_rep_ok (r2 :('a option list) -> ('e,'r) itree_el) ==>
+     (itree_abs r1 = itree_abs r2 <=> r1 = r2)``;
+val _ = showTerm "itree_rep_11_typed"
+  ``(itree_rep (t1 :('a,'e,'r) itree) = itree_rep (t2 :('a,'e,'r) itree)) =
+     (t1 = t2)``;
+val _ = showTerm "itree_rep_ok_Ret_typed"
+  ``!(x :'r). itree_rep_ok (Ret_rep x : ('a option list) -> ('e,'r) itree_el)``;
+val _ = showTerm "itree_rep_ok_Tau_typed"
+  ``!(f :('a option list) -> ('e,'r) itree_el).
+     itree_rep_ok f ==> itree_rep_ok (Tau_rep f)``;
+val _ = showTerm "itree_rep_ok_Vis_typed"
+  ``!(a :'a) (g :'a -> 'a option list -> ('e,'r) itree_el).
+     (!(a :'a). itree_rep_ok (g a)) ==>
+     itree_rep_ok (Vis_rep (e :'e) g)``;
+val _ = showTerm "Ret_rep_11_typed"
+  ``!(x :'r) (y :'r). Ret_rep x = Ret_rep y <=> x = y``;
+val _ = showTerm "Tau_rep_11_typed"
+  ``!(x :('a option list) -> ('e,'r) itree_el)
+     (y :('a option list) -> ('e,'r) itree_el).
+     Tau_rep x = Tau_rep y <=> x = y``;
+val _ = showTerm "Vis_rep_11_typed"
+  ``!(x :'e) (y :'e)
+     (g :'a -> 'a option list -> ('e,'r) itree_el)
+     (g' :'a -> 'a option list -> ('e,'r) itree_el).
+     Vis_rep x g = Vis_rep y g' <=> x = y /\ g = g'``;
+val _ = showTerm "itree_distinct_lemma_typed"
+  ``ALL_DISTINCT [Ret (x :'r) :('a,'e,'r) itree;
+     Tau (t :('a,'e,'r) itree);
+     Vis (e :'e) (g :'a -> ('a,'e,'r) itree) :('a,'e,'r) itree]``;
+val _ = showTerm "rep_exists_typed"
+  ``itree_rep_ok (f :('a option list) -> ('e,'r) itree_el) ==>
+     (? (x :'r). f = Ret_rep x) \/
+     (? (u :('a option list) -> ('e,'r) itree_el).
+        f = Tau_rep u /\ itree_rep_ok u) \/
+     ? (a :'e) (g :'a -> 'a option list -> ('e,'r) itree_el).
+       f = Vis_rep a g /\ ! (v :'a). itree_rep_ok (g v)``;
+val _ = showTerm "itree_rep_abs_itree_unfold_path_typed"
+  ``itree_rep (itree_abs (itree_unfold_path
+     (f :'seed -> ('a,'e,'r,'seed) itree_next) (s :'seed))) =
+     itree_unfold_path f s``;
+val _ = showTerm "itree_unfold_bind_INR_typed"
+  ``itree_unfold
+     (\(x :('a,'e,'d) itree + ('a,'e,'q) itree).
+       case x of
+         INL (Ret (r :'d)) =>
+           itree_CASE ((k :'d -> ('a,'e,'q) itree) r) (\ (s :'q). Ret' s)
+             (\ (t :('a,'e,'q) itree). Tau' (INR t))
+             (\ (e :'e) (g :'a -> ('a,'e,'q) itree). Vis' e (INR o g))
+       | INL (Tau (t :('a,'e,'d) itree)) => Tau' (INL t)
+       | INL (Vis (e :'e) (g :'a -> ('a,'e,'d) itree)) =>
+           Vis' e (INL o g)
+       | INR (Ret (r' :'q)) => Ret' r'
+       | INR (Tau (t' :('a,'e,'q) itree)) => Tau' (INR t')
+       | INR (Vis (e' :'e) (g' :'a -> ('a,'e,'q) itree)) =>
+           Vis' e' (INR o g'))
+     (INR (u :('a,'e,'q) itree)) = u``;
+val _ = showTerm "itree_wbisim_coind_upto_equiv_typed"
+  ``!(R :('a,'e,'r) itree -> ('a,'e,'r) itree -> bool)
+     (t :('a,'e,'r) itree) (t' :('a,'e,'r) itree).
+     itree_wbisim t t' ==>
+     (? (t2 :('a,'e,'r) itree) (t3 :('a,'e,'r) itree).
+        t = Tau t2 /\ t' = Tau t3 /\ (R t2 t3 \/ itree_wbisim t2 t3)) \/
+     (? (e :'e) (k :'a -> ('a,'e,'r) itree)
+           (k' :'a -> ('a,'e,'r) itree).
+        strip_tau t (Vis e k) /\ strip_tau t' (Vis e k') /\
+        ! (r :'a). R (k r) (k' r) \/ itree_wbisim (k r) (k' r)) \/
+     ? (r :'r). strip_tau t (Ret r) /\ strip_tau t' (Ret r)``;
+val _ = showTerm "itree_wbisim_tau_eqn0_typed"
+  ``!(t :('a,'e,'r) itree) (t' :('a,'e,'r) itree).
+     (? (t0 :('a,'e,'r) itree). t = Tau t0 /\ itree_wbisim t0 t') ==>
+     itree_wbisim t t'``;
+val _ = showTerm "itree_bind_vis_tau_wbisim_typed"
+  ``itree_wbisim (Vis (a :'e) (g :'a -> ('a,'e,'d) itree))
+     (Tau (u :('a,'e,'d) itree)) ==>
+     ? (e :'e) (k' :'a -> ('a,'e,'q) itree)
+         (k'' :'a -> ('a,'e,'q) itree).
+       strip_tau (itree_bind (Vis a g) (k :'d -> ('a,'e,'q) itree))
+         (Vis e k') /\
+       strip_tau (itree_bind (Tau u) k) (Vis e k'') /\
+       ! (r :'a). (? (t1 :('a,'e,'d) itree) (t2 :('a,'e,'d) itree).
+           itree_wbisim t1 t2 /\ k' r = itree_bind t1 k /\
+           k'' r = itree_bind t2 k) \/
+         itree_wbisim (k' r) (k'' r)``;
+val _ = showTerm "itree_iter_ret_tau_wbisim_typed"
+  ``itcb1 = (\(x :'x + 'y). case x of INL a =>
+       Tau (itree_iter (k1 :'x -> ('a,'e,'x + 'y) itree) a) | INR b => Ret b) /\
+     itcb2 = (\(x :'x + 'y). case x of INL a =>
+       Tau (itree_iter (k2 :'x -> ('a,'e,'x + 'y) itree) a) | INR b => Ret b) /\
+     itree_wbisim (Ret (x :'x + 'y)) (Tau (u :('a,'e,'x + 'y) itree)) /\
+     (!(r :'x). itree_wbisim (k1 r) (k2 r)) ==>
+     (? (t2 :('a,'e,'y) itree) (t3 :('a,'e,'y) itree).
+        itree_bind (Ret x) (itcb1 :('x + 'y) -> ('a,'e,'y) itree) = Tau t2 /\
+        itree_bind (Tau u) (itcb2 :('x + 'y) -> ('a,'e,'y) itree) = Tau t3 /\
+        ((? (sa :('a,'e,'x + 'y) itree) (sb :('a,'e,'x + 'y) itree).
+            itree_wbisim sa sb /\
+            t2 = itree_bind sa itcb1 /\ t3 = itree_bind sb itcb2) \/
+          itree_wbisim t2 t3)) \/
+     (? (e :'e) (k :'a -> ('a,'e,'y) itree)
+           (k' :'a -> ('a,'e,'y) itree).
+        strip_tau (itree_bind (Ret x) itcb1) (Vis e k) /\
+        strip_tau (itree_bind (Tau u) itcb2) (Vis e k') /\
+        ! (r :'a). (? (sa :('a,'e,'x + 'y) itree) (sb :('a,'e,'x + 'y) itree).
+            itree_wbisim sa sb /\
+            k r = itree_bind sa itcb1 /\ k' r = itree_bind sb itcb2) \/
+          itree_wbisim (k r) (k' r)) \/
+     ? (r :'y). strip_tau (itree_bind (Ret x) itcb1) (Ret r) /\
+       strip_tau (itree_bind (Tau u) itcb2) (Ret r)``

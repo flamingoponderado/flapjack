@@ -227,3 +227,52 @@ val _ = emit "iexists_thm_typed" itreeTheory.iexists_thm;
 val _ = emit "not_ievery_exists_typed" itreeTheory.not_ievery_exists;
 val _ = emit "ievery_set_typed" itreeTheory.ievery_set;
 val _ = emit "iexists_set_typed" itreeTheory.iexists_set;
+
+fun showTerm label tm = (print (label ^ "="); print_term tm; print "\n");
+
+(* Local rep-level declarations are not exported to the theory DB; replay
+   their source statements with show_types on. *)
+val _ = showTerm "type_inhabited_typed"
+  ``?(f :'a list -> ('e,'r) itree_el). itree_rep_ok f``;
+val _ = showTerm "itree_rep_ok_itree_rep_typed"
+  ``!(t :('a,'e,'r) itree). itree_rep_ok (itree_rep t)``;
+val _ = showTerm "itree_abs_11_typed"
+  ``itree_rep_ok (r1 :'a list -> ('e,'r) itree_el) /\
+     itree_rep_ok (r2 :'a list -> ('e,'r) itree_el) ==>
+     (itree_abs r1 = itree_abs r2 <=> r1 = r2)``;
+val _ = showTerm "itree_rep_11_typed"
+  ``(itree_rep (t1 :('a,'e,'r) itree) = itree_rep (t2 :('a,'e,'r) itree)) =
+     (t1 = t2)``;
+val _ = showTerm "itree_rep_ok_Ret_typed"
+  ``!(x :'r). itree_rep_ok (Ret_rep x : 'a list -> ('e,'r) itree_el)``;
+val _ = showTerm "itree_rep_ok_Div_typed"
+  ``itree_rep_ok (Div_rep : 'a list -> ('e,'r) itree_el)``;
+val _ = showTerm "itree_rep_ok_Vis_typed"
+  ``!(a :'a) (g :'a -> 'a list -> ('e,'r) itree_el).
+     (!(a :'a). itree_rep_ok (g a)) ==>
+     itree_rep_ok (Vis_rep (e :'e) g)``;
+val _ = showTerm "Ret_rep_11_typed"
+  ``!(x :'r) (y :'r). Ret_rep x = Ret_rep y <=> x = y``;
+val _ = showTerm "Vis_rep_11_typed"
+  ``!(x :'e) (y :'e)
+     (g :'a -> 'a list -> ('e,'r) itree_el)
+     (g' :'a -> 'a list -> ('e,'r) itree_el).
+     Vis_rep x g = Vis_rep y g' <=> x = y /\ g = g'``;
+val _ = showTerm "itree_all_distinct_typed"
+  ``!(x :'r) (e :'e) (g :'a -> ('a,'e,'r) itree).
+     ALL_DISTINCT [Ret x; Div; Vis e g :('a,'e,'r) itree]``;
+val _ = showTerm "rep_exists_typed"
+  ``itree_rep_ok (f :'a list -> ('e,'r) itree_el) ==>
+     (? (x :'r). f = Ret_rep x) \/
+     (f = Div_rep) \/
+     ? (a :'e) (g :'a -> 'a list -> ('e,'r) itree_el).
+       f = Vis_rep a g /\ ! (v :'a). itree_rep_ok (g v)``;
+val _ = showTerm "itree_rep_abs_itree_unfold_path_typed"
+  ``itree_rep (itree_abs (itree_unfold_path
+     (f :'seed -> ('a,'e,'r,'seed) itree_next) (s :'seed))) =
+     itree_unfold_path f s``;
+val _ = showTerm "itree_rep_abs_itree_unfold_err_path_typed"
+  ``itree_rep (itree_abs (itree_unfold_err_path
+     (f :'seed -> ('a,'e,'r,'seed) itree_next)
+     (err :('e -> 'a -> bool) # ('e -> 'a -> 'r) # ('e -> 'r))
+     (s :'seed))) = itree_unfold_err_path f err s``

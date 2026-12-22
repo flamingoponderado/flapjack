@@ -158473,7 +158473,7 @@
   "hol_name": "Ret_rep_def",
   "hol_line": 96,
   "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison of Ret_rep_def_typed: HOL `Ret_rep x = λpath. if path = [] then Return x else Silence` against Lean `holRetRep x` matching `[] => .ret x | _ :: _ => .silence`. Same function, same two clauses; HOL's `if` is the Lean pattern match. The carrier is the reviewed path-function rendering of HOL's `new_type_definition`: `HolItree` is the structure of a representative `List (Option α) → HolItreeEl ε ρ` together with its `HolItreeRepOk` invariant, i.e. HOL's subtype, and the `ok` field is a `Prop`, so proof irrelevance makes equality rep equality exactly as HOL's `itree_rep_11`. This is the HolLList precedent for a `new_type_definition`. End-to-end compiler correctness remains open."
+  "reviewer": "Source comparison of Ret_rep_def_typed: HOL `Ret_rep x = λpath. if path = [] then Return x else Silence` against Lean `holRetRep x` matching `[] => .ret x | _ :: _ => .silence`. HOL's `Ret_rep` leaves the path element type unconstrained, so the captured path type is a general `α list`; Lean `holRetRep x : List α → HolItreeEl ε ρ` keeps that generic path list, and uses through `itree_rep` instantiate the element type to `Option α` (as in `ret`). Same function, same two clauses; HOL's `if` is the Lean pattern match. The carrier is the reviewed path-function rendering of HOL's `new_type_definition`: `HolItree` is the structure of a representative `List (Option α) → HolItreeEl ε ρ` together with its `HolItreeRepOk` invariant, i.e. HOL's subtype, and the `ok` field is a `Prop`, so proof irrelevance makes equality rep equality exactly as HOL's `itree_rep_11`. This is the HolLList precedent for a `new_type_definition`. End-to-end compiler correctness remains open."
 },
 {
   "lean_path": "Flapjack/Misc/Itree.lean",
@@ -175242,5 +175242,95 @@
   "hol_line": 380,
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with typed capture itree_next_typed: HOL Datatype itree_next = Ret' 'r | Tau' 'seed | Vis' 'e ('a -> 'seed), constructors in that order with Ret' : 'r, Tau' : 'seed and Vis' : 'e -> ('a -> 'seed) on the four independent type parameters 'a, 'e, 'r, 'seed. Lean HolItreeNext (α ε ρ seed) has ret : ρ -> HolItreeNext α ε ρ seed, tau : seed -> HolItreeNext α ε ρ seed and vis : ε -> (α -> seed) -> HolItreeNext α ε ρ seed, matching constructor arity, field types, order and all four independent type variables. The carrier is path-function corecursion infrastructure for HolItree."
+},
+{
+  "lean_path": "Flapjack/Misc/Itree.lean",
+  "lean_name": "holItree_type_inhabited",
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "type_inhabited",
+  "hol_line": 54,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay type_inhabited_typed (local, not in the theory DB): ∃(f : α option list -> (ε, ς) itree_el). itree_rep_ok f. Lean holItree_type_inhabited keeps the existential binder f over the same rep function carrier List (Option α) → HolItreeEl ε ρ and the same HolItreeRepOk invariant; the witness is the constant .silence tree. The carrier HolItree is the reviewed path-function rendering of HOL's itree new_type_definition. No hypothesis added; proof is 3 Lean lines vs HOL 1 line."
+},
+{
+  "lean_path": "Flapjack/Misc/Itree.lean",
+  "lean_name": "holItree_rep_ok_itree_rep",
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_rep_ok_itree_rep",
+  "hol_line": 74,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay itree_rep_ok_itree_rep_typed (local): ∀(t : (α, ε, ς) itree). itree_rep_ok (itree_rep t). Lean holItree_rep_ok_itree_rep keeps the single binder t and states HolItreeRepOk t.rep, which is the carrier's stored invariant t.ok. HOL's generated itree_rep projection is the structure field rep. No hypothesis added. The carrier HolItree is the reviewed path-function rendering of HOL's itree new_type_definition."
+},
+{
+  "lean_path": "Flapjack/Misc/Itree.lean",
+  "lean_name": "holItree_abs_11",
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_abs_11",
+  "hol_line": 80,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay itree_abs_11_typed (local): itree_rep_ok r1 ∧ itree_rep_ok r2 ⇒ itree_abs r1 = itree_abs r2 ⇔ r1 = r2, with free r1, r2 of type α option list -> (ε, ς) itree_el. Lean holItree_abs_11 keeps binder order r1, r2 and the single conjunction hypothesis HolItreeRepOk r1 ∧ HolItreeRepOk r2, and states the same implication with untagged holItreeAbs modelling HOL's generated itree_abs (the total abstraction from define_new_type_bijections). Proof length: HOL 1 line; Lean 8 proof lines plus the 2-line private holItreeAbs_rep_of_ok helper (10 total, about 10x), because the generated abstraction and its rep equation are modelled explicitly; disclosed beside the declaration and here."
+},
+{
+  "lean_path": "Flapjack/Misc/Itree.lean",
+  "lean_name": "holItree_rep_11",
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_rep_11",
+  "hol_line": 87,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay itree_rep_11_typed (local): (itree_rep t1 = itree_rep t2) = (t1 = t2), with free t1, t2. Lean holItree_rep_11 keeps binder order t1, t2 and states (t1.rep = t2.rep) ↔ (t1 = t2), rendering HOL's Boolean equality by ↔; rep equality is tree equality by ext_rep (the ok field is a Prop). No other difference."
+},
+{
+  "lean_path": "Flapjack/Misc/Itree.lean",
+  "lean_name": "holRetRep_ok",
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_rep_ok_Ret",
+  "hol_line": 128,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay itree_rep_ok_Ret_typed (local): ∀(x : ς). itree_rep_ok (Ret_rep x : α option list -> (ε, ς) itree_el). Lean holRetRep_ok keeps the single binder x and the same invariant conclusion for holRetRep instantiated at Option path elements, which matches HOL's explicit itree_rep type annotation. Proof length: HOL 2 lines; Lean 10 body lines (5x), because the nil-path contradiction is unfolded explicitly; disclosed beside the declaration and here. No other difference."
+},
+{
+  "lean_path": "Flapjack/Misc/Itree.lean",
+  "lean_name": "holTauRep_ok",
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_rep_ok_Tau",
+  "hol_line": 135,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay itree_rep_ok_Tau_typed (local): ∀(f : α option list -> (ε, ς) itree_el). itree_rep_ok f ⇒ itree_rep_ok (Tau_rep f). Lean holTauRep_ok keeps binder order f then the invariant premise hf and the same conclusion. Proof length: HOL 11 lines; Lean 22 body lines (2x), following the same path cases; disclosed beside the declaration and here. No other difference."
+},
+{
+  "lean_path": "Flapjack/Misc/Itree.lean",
+  "lean_name": "holVisRep_ok",
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_rep_ok_Vis",
+  "hol_line": 151,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay itree_rep_ok_Vis_typed (local): ∀(a : α) (g : α -> α option list -> (ε, ς) itree_el). (∀(a : α). itree_rep_ok (g a)) ⇒ itree_rep_ok (Vis_rep (e : ε) g). HOL's outer binder a is vacuous (shadowed by the inner ∀a and absent from the conclusion); it is omitted after source review, leaving binder order g then the free variable e as captured. Lean keeps the all-continuations premise as one hypothesis and the same conclusion. Proof length: HOL 11 lines; Lean 26 body lines (about 2.4x), because the continuation case is expanded explicitly; disclosed beside the declaration and here. No other difference."
+},
+{
+  "lean_path": "Flapjack/Misc/Itree.lean",
+  "lean_name": "holRetRep_11",
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "Ret_rep_11",
+  "hol_line": 170,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay Ret_rep_11_typed (local): ∀(x : ς) (y : ς). (Ret_rep x : α list -> (β, ς) itree_el) = (Ret_rep y : α list -> (β, ς) itree_el) ⇔ x = y. Lean holRetRep_11 keeps binder order x, y and the three independent types α (path element), β (event), ς (result), and uses the generalized List α path of holRetRep so the carrier matches HOL's unconstrained Ret_rep path type. Proof is 7 Lean body lines against HOL's 3; no disclosure threshold applies."
+},
+{
+  "lean_path": "Flapjack/Misc/Itree.lean",
+  "lean_name": "holTauRep_11",
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "Tau_rep_11",
+  "hol_line": 185,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay Tau_rep_11_typed (local): ∀(x : α option list -> (ε, ς) itree_el) (y : α option list -> (ε, ς) itree_el). Tau_rep x = Tau_rep y ⇔ x = y. Lean holTauRep_11 keeps binder order x, y and the same iff over the same rep function carrier; the forward direction compares the functions at none :: path. No hypothesis added."
+},
+{
+  "lean_path": "Flapjack/Misc/Itree.lean",
+  "lean_name": "holVisRep_11",
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "Vis_rep_11",
+  "hol_line": 206,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay Vis_rep_11_typed (local): ∀(x : ε) (y : ε) (g : α -> α option list -> (ε, ς) itree_el) (g' : α -> α option list -> (ε, ς) itree_el). Vis_rep x g = Vis_rep y g' ⇔ x = y ∧ g = g'. Lean holVisRep_11 keeps binder order x, y, g, g' and the same iff; the forward direction extracts x = y at the empty path and g = g' at some a :: path. Proof length: HOL 6 lines; Lean 12 body lines (2x), disclosed beside the declaration and here. No other difference."
 }
 ]
