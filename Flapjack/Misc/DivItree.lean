@@ -478,7 +478,9 @@ instance holDivItreeNonempty {α ε ρ : Type} [Nonempty ρ] :
 
 /-- HOL `itree_bisimulation` (`itreeScript.sml:520-538`): equality is the
     greatest bisimulation. HOL's vacuous unused existential binder `b : δ` is
-    omitted here; the four clauses and all remaining binders are unchanged. -/
+    omitted here; the four clauses and all remaining binders are unchanged.
+    Proof length: HOL 11 lines; Lean about 4x (41 proof lines), because the
+    path-length strong induction and rep-equality comparison are explicit. -/
 @[hol "HOL/src/coalgebras/itreeScript.sml" "itree_bisimulation" 520
   (total_function_inhabitants := [ρ])]
 theorem holDivBisimulation {α ε ρ : Type} [Nonempty ρ]
@@ -567,7 +569,9 @@ private theorem holDivTail_holDivVis {α ε ρ : Type} [Nonempty ρ] (e : ε)
   rfl
 
 /-- HOL `itree_el_def` (`itreeScript.sml:476-485`): the six constructor
-    equations for `itree_el`. -/
+    equations for `itree_el`. Proof length: HOL 1 line; Lean 6 proof lines
+    (about 6x), because the six constructor cases are separated and use the
+    private holDivEl_eq_rep/holDivTail_holDivVis lemmas. -/
 @[hol "HOL/src/coalgebras/itreeScript.sml" "itree_el_def" 476
   (total_function_inhabitants := [β, ε, θ, μ])]
 theorem holDivEl_def {α β γ δ ε ζ η θ ι κ κ' μ : Type}
@@ -607,7 +611,9 @@ theorem holDivEl_eqv {α ε ρ : Type} [Nonempty ρ]
     exact h path
 
 /-- HOL `itree_CASE_elim` (`itreeScript.sml:324-333`): eliminating a case
-    result into a predicate. -/
+    result into a predicate. Proof length: HOL 2 lines; Lean 27 proof lines
+    (about 13x), because each constructor branch eliminates the other two
+    disjuncts by injectivity and distinctness explicitly. -/
 @[hol "HOL/src/coalgebras/itreeScript.sml" "itree_CASE_elim" 324
   (total_function_inhabitants := [δ])]
 theorem holDivCase_elim {α β γ δ : Type} [Nonempty δ]
@@ -647,7 +653,8 @@ theorem holDivCase_elim {α β γ δ : Type} [Nonempty δ]
         exact h
 
 /-- HOL `itree_CASE_cong` (`itreeScript.sml:543-553`): congruence of the case
-    principle. -/
+    principle. Proof length: HOL 2 lines; Lean 9 proof lines (about 4.5x),
+    because each constructor branch is explicit. -/
 @[hol "HOL/src/coalgebras/itreeScript.sml" "itree_CASE_cong" 543
   (total_function_inhabitants := [ρ])]
 theorem holDivCase_cong {α ε ρ β : Type} [Nonempty ρ]
@@ -941,7 +948,9 @@ theorem holIflat_ret {α ε ρ : Type} [Nonempty ρ]
         (holDivTail_holDivVis e g a _)).trans (holDivUnfold_inr (g a))
 
 
-/-- HOL `iflat_vis` (`itreeScript.sml:631-635`). -/
+/-- HOL `iflat_vis` (`itreeScript.sml:631-635`). Proof length: HOL 1 line;
+    Lean 5 proof lines (about 5x), because holDivCase and the tail rewrite are
+    explicit. -/
 @[hol "HOL/src/coalgebras/itreeScript.sml" "iflat_vis" 631
   (total_function_inhabitants := [ρ])]
 theorem holIflat_vis {α ε ρ : Type} [Nonempty ρ] (ov : ε)
@@ -990,7 +999,9 @@ theorem holImap_div {α ε δ γ : Type} [Nonempty δ] [Nonempty γ]
   rw [holImap, holDivUnfold_eq]
   simp [holDivCase]
 
-/-- HOL `imap_vis` (`itreeScript.sml:676-680`). -/
+/-- HOL `imap_vis` (`itreeScript.sml:676-680`). Proof length: HOL 1 line;
+    Lean 3 proof lines (about 3x), because the case reduction and equality are
+    explicit. -/
 @[hol "HOL/src/coalgebras/itreeScript.sml" "imap_vis" 676
   (total_function_inhabitants := [δ, γ])]
 theorem holImap_vis {α ε δ γ : Type} [Nonempty δ] [Nonempty γ]

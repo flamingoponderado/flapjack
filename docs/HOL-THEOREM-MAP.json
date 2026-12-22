@@ -174553,7 +174553,7 @@
   "hol_line": 520,
   "statement_status": "reviewed_total_function_inhabitants",
   "total_function_inhabitants": ["ρ"],
-  "reviewer": "Source comparison with the typed capture itree_bisimulation_typed: forall t1 t2, t1 = t2 iff exists R. R t1 t2 and (forall x t. R (Ret x) t ==> t = Ret x) and (forall t. R Div t ==> t = Div) and forall a f t. R (Vis a f) t ==> exists b g. t = Vis a g and forall s. R (f s) (g s). Lean holDivBisimulation keeps the same relation carrier, the four clauses in HOL's order and all binders (x, t, a, f, b, g, s); HOL's vacuous unused existential binder b : δ is omitted as documented beside the declaration, since it does not constrain any clause or term. Equality is rep equality via holDivItree_ext_rep. total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carrier's holArb rendering."
+  "reviewer": "Source comparison with the typed capture itree_bisimulation_typed: forall t1 t2, t1 = t2 iff exists R. R t1 t2 and (forall x t. R (Ret x) t ==> t = Ret x) and (forall t. R Div t ==> t = Div) and forall a f t. R (Vis a f) t ==> exists b g. t = Vis a g and forall s. R (f s) (g s). Lean holDivBisimulation keeps the same relation carrier, the four clauses in HOL's order and all binders (x, t, a, f, b, g, s); HOL's vacuous unused existential binder b : δ is omitted as documented beside the declaration, since it does not constrain any clause or term. Equality is rep equality via holDivItree_ext_rep. Proof length: HOL 11 lines; Lean about 4x (41 proof lines), disclosed beside the declaration. total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carrier's holArb rendering."
 },
 {
   "lean_path": "Flapjack/Misc/DivItree.lean",
@@ -174573,7 +174573,7 @@
   "hol_line": 476,
   "statement_status": "reviewed_total_function_inhabitants",
   "total_function_inhabitants": ["β", "ε", "θ", "μ"],
-  "reviewer": "Source comparison with the typed capture itree_el_def_typed (the allow_rebind theorem): the six conjuncts in HOL's order are itree_el (Ret r) [] = Return r, itree_el Div [] = Stuck, itree_el (Vis e g) [] = Event e, itree_el (Ret r) (a::ns) = Return ARB, itree_el Div (a::ns) = Return ARB, and itree_el (Vis e g) (a::ns) = itree_el (g a) ns. Lean holDivEl_def keeps all six conjuncts, binder order r, e, g, a, ns, Return/Stuck/Event mapped to HolDivItreeEl ret/stuck/event, and every independent type variable of the capture (α,β,γ,δ,ε,ζ,η,θ,ι,κ,κ',μ). The two Return ARB occurrences render as holArb at β and μ respectively; total_function_inhabitants lists β, ε, θ, μ for the [Nonempty] instances carried by the HolDivItree results and the holArb rendering. No premise added or dropped."
+  "reviewer": "Source comparison with the typed capture itree_el_def_typed (the allow_rebind theorem): the six conjuncts in HOL's order are itree_el (Ret r) [] = Return r, itree_el Div [] = Stuck, itree_el (Vis e g) [] = Event e, itree_el (Ret r) (a::ns) = Return ARB, itree_el Div (a::ns) = Return ARB, and itree_el (Vis e g) (a::ns) = itree_el (g a) ns. Lean holDivEl_def keeps all six conjuncts, binder order r, e, g, a, ns, Return/Stuck/Event mapped to HolDivItreeEl ret/stuck/event, and every independent type variable of the capture (α,β,γ,δ,ε,ζ,η,θ,ι,κ,κ',μ). The two Return ARB occurrences render as holArb at β and μ respectively; total_function_inhabitants lists β, ε, θ, μ for the [Nonempty] instances carried by the HolDivItree results and the holArb rendering. Proof length: HOL 1 line; Lean 6 proof lines (about 6x), disclosed beside the declaration. No premise added or dropped."
 },
 {
   "lean_path": "Flapjack/Misc/DivItree.lean",
@@ -174593,7 +174593,7 @@
   "hol_line": 324,
   "statement_status": "reviewed_total_function_inhabitants",
   "total_function_inhabitants": ["δ"],
-  "reviewer": "Source comparison with the typed capture itree_CASE_elim_typed: forall f. f (itree_CASE t ret div vis) iff (exists r. t = Ret r and f (ret r)) or (t = Div and f div) or exists a g. t = Vis a g and f (vis a g). Lean holDivCase_elim keeps the explicit f binder first and free variables t, ret, div, vis in first-occurrence order, with the same three disjuncts over HolDivItree and constructors ret/div/vis mapped to holDivTreeRet/holDivDiv/holDivVis. HOL's Bool-valued f is the Prop-valued predicate f : α -> Prop, matching the reviewed itreeTau itree_CASE_elim rendering. total_function_inhabitants records the [Nonempty δ] instance inherited through the HolDivItree carrier's holArb rendering."
+  "reviewer": "Source comparison with the typed capture itree_CASE_elim_typed: forall f. f (itree_CASE t ret div vis) iff (exists r. t = Ret r and f (ret r)) or (t = Div and f div) or exists a g. t = Vis a g and f (vis a g). Lean holDivCase_elim keeps the explicit f binder first and free variables t, ret, div, vis in first-occurrence order, with the same three disjuncts over HolDivItree and constructors ret/div/vis mapped to holDivTreeRet/holDivDiv/holDivVis. HOL's Bool-valued f is the Prop-valued predicate f : α -> Prop, matching the reviewed itreeTau itree_CASE_elim rendering. Proof length: HOL 2 lines; Lean 27 proof lines (about 13x), disclosed beside the declaration. total_function_inhabitants records the [Nonempty δ] instance inherited through the HolDivItree carrier's holArb rendering."
 },
 {
   "lean_path": "Flapjack/Misc/DivItree.lean",
@@ -174603,7 +174603,7 @@
   "hol_line": 543,
   "statement_status": "reviewed_total_function_inhabitants",
   "total_function_inhabitants": ["ρ"],
-  "reviewer": "Source comparison with the typed capture itree_CASE_cong_typed: forall M M' ret div vis ret' div' vis'. M = M' and (forall x. M' = Ret x ==> ret x = ret' x) and (M' = Div ==> div = div') and (forall a g. M' = Vis a g ==> vis a g = vis' a g) ==> itree_CASE M ret div vis = itree_CASE M' ret' div' vis'. Lean holDivCase_cong keeps the same binder order M M' ret div vis ret' div' vis' and the whole conjunction as ONE hypothesis, with itree_CASE mapped to holDivCase and constructors to the HolDivItree constructors; the proof substitutes M = M', cases M' and applies the matching conjunct. total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carrier's holArb rendering."
+  "reviewer": "Source comparison with the typed capture itree_CASE_cong_typed: forall M M' ret div vis ret' div' vis'. M = M' and (forall x. M' = Ret x ==> ret x = ret' x) and (M' = Div ==> div = div') and (forall a g. M' = Vis a g ==> vis a g = vis' a g) ==> itree_CASE M ret div vis = itree_CASE M' ret' div' vis'. Lean holDivCase_cong keeps the same binder order M M' ret div vis ret' div' vis' and the whole conjunction as ONE hypothesis, with itree_CASE mapped to holDivCase and constructors to the HolDivItree constructors; the proof substitutes M = M', cases M' and applies the matching conjunct. Proof length: HOL 2 lines; Lean 9 proof lines (about 4.5x), disclosed beside the declaration. total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carrier's holArb rendering."
 },
 {
   "lean_path": "Flapjack/Misc/DivItree.lean",
@@ -174643,7 +174643,7 @@
   "hol_line": 631,
   "statement_status": "reviewed_total_function_inhabitants",
   "total_function_inhabitants": ["ρ"],
-  "reviewer": "Source comparison with the typed capture iflat_vis_typed: forall ov f, iflat (Vis ov f) = Vis ov (iflat o f). Lean holIflat_vis keeps binder order ov, f and the same equation, rendering Vis by holDivVis, function composition by fun a => holIflat (f a), and the input/output carriers as (α,ε,(α,ε,ρ)) and (α,ε,ρ) itree. The proof unfolds holIflat and holDivUnfold_eq, reduces holDivCase on the Vis constructor, and rewrites the tail by holDivTail_holDivVis. total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carriers' holArb rendering."
+  "reviewer": "Source comparison with the typed capture iflat_vis_typed: forall ov f, iflat (Vis ov f) = Vis ov (iflat o f). Lean holIflat_vis keeps binder order ov, f and the same equation, rendering Vis by holDivVis, function composition by fun a => holIflat (f a), and the input/output carriers as (α,ε,(α,ε,ρ)) and (α,ε,ρ) itree. The proof unfolds holIflat and holDivUnfold_eq, reduces holDivCase on the Vis constructor, and rewrites the tail by holDivTail_holDivVis. Proof length: HOL 1 line; Lean 5 proof lines (about 5x), disclosed beside the declaration. total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carriers' holArb rendering."
 },
 {
   "lean_path": "Flapjack/Misc/DivItree.lean",
@@ -174683,7 +174683,7 @@
   "hol_line": 676,
   "statement_status": "reviewed_total_function_inhabitants",
   "total_function_inhabitants": ["δ", "γ"],
-  "reviewer": "Source comparison with the typed capture imap_vis_typed: forall f : δ -> γ, ov : β, g : α -> (α,β,δ) itree, imap f (Vis ov g) = Vis ov (imap f o g). Lean holImap_vis keeps binder order f, ov, g, maps Vis to holDivVis and composition to fun a => holImap f (g a), and proves the equation by unfolding holImap and holDivUnfold_eq and simplifying holDivCase on the Vis constructor. total_function_inhabitants records [Nonempty δ] and [Nonempty γ] inherited through the input and output HolDivItree carriers' holArb rendering."
+  "reviewer": "Source comparison with the typed capture imap_vis_typed: forall f : δ -> γ, ov : β, g : α -> (α,β,δ) itree, imap f (Vis ov g) = Vis ov (imap f o g). Lean holImap_vis keeps binder order f, ov, g, maps Vis to holDivVis and composition to fun a => holImap f (g a), and proves the equation by unfolding holImap and holDivUnfold_eq and simplifying holDivCase on the Vis constructor. Proof length: HOL 1 line; Lean 3 proof lines (about 3x), disclosed beside the declaration. total_function_inhabitants records [Nonempty δ] and [Nonempty γ] inherited through the input and output HolDivItree carriers' holArb rendering."
 },
 {
   "lean_path": "Flapjack/Misc/DivItree.lean",
