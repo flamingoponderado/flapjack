@@ -15,11 +15,6 @@ that the `LOG2` users keep their simp set unchanged.
 
 namespace Flapjack
 
-/-- HOL `BIT` (`bitScript.sml:47`): `BIT b n = (BITS b b n = 1)`, the bit `b`
-of `n` (least significant bit is bit 0). -/
-@[hol "HOL/src/num/extra_theories/bitScript.sml" "BIT_def"]
-def holBit (b n : Nat) : Bool := n.testBit b
-
 /-- Original `NOT_BIT_GT_TWOEXP`: a number below `2 ^ i` has no set bit `i`. -/
 @[hol "HOL/src/num/extra_theories/bitScript.sml" "NOT_BIT_GT_TWOEXP"]
 theorem notBitGtTwoExp (i n : Nat) (bound : n < 2 ^ i) : holBit i n = false :=

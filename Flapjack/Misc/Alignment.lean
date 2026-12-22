@@ -166,6 +166,7 @@ theorem holAlign_and {width : Nat} [NeZero width] (p : Nat) (w : BitVec width) :
 
 /-- Original `aligned_bitwise_and` (`alignmentScript.sml:150`):
     `aligned p w ⇔ (w && n2w (2 ^ p - 1) = 0w)`. -/
+-- Proof length: HOL 10 lines; Lean 51 proof lines (about 5.1x).
 @[hol "HOL/src/n-bit/alignmentScript.sml" "aligned_bitwise_and" 150
   (words_as_type_indexed_bitvec)]
 theorem holAligned_and {width : Nat} [NeZero width] (p : Nat) (w : BitVec width) :
@@ -241,6 +242,7 @@ theorem holAligned_zero {widthA : Nat} {widthB : Nat} [NeZero widthA] [NeZero wi
 
 /-- Original `aligned_ge_dim` (`alignmentScript.sml:144`): once the alignment
     reaches the word dimension, only the zero word is aligned. -/
+-- Proof length: HOL 1 line; Lean 13 proof lines (about 13x).
 @[hol "HOL/src/n-bit/alignmentScript.sml" "aligned_ge_dim" 144
   (words_as_type_indexed_bitvec)]
 theorem holAligned_ge_dim {width : Nat} [NeZero width] (p : Nat) (w : BitVec width)
@@ -331,6 +333,7 @@ theorem holAligned_or {width : Nat} [NeZero width] (n : Nat) (w v : BitVec width
 
 /-- Original `aligned_lsl_leq` (`alignmentScript.sml:309`): a left shift by
     `l` is aligned to every `k ≤ l`. -/
+-- Proof length: HOL 4 lines; Lean 12 proof lines (about 3x).
 @[hol "HOL/src/n-bit/alignmentScript.sml" "aligned_lsl_leq" 309
   (words_as_type_indexed_bitvec)]
 theorem holAligned_lsl_leq {width : Nat} [NeZero width] (k l : Nat)
@@ -388,6 +391,7 @@ theorem holAligned_mul_shift_one {width : Nat} [NeZero width] (p : Nat)
     value at widths below 8.  `holAlign_eq_div` writes `align p w` as the low `p`
     bits cleared, so its value is divisible by `2 ^ p` unless `p` exceeds the
     width, in which case the alignment is zero. -/
+-- Proof length: HOL 1 line; Lean 12 proof lines (about 12x).
 @[hol "HOL/src/n-bit/alignmentScript.sml" "aligned_align" (words_as_type_indexed_bitvec)]
 theorem holAligned_align {width : Nat} [NeZero width] (p : Nat) (w : BitVec width) :
     holAligned p (holAlign p w) = true := by
@@ -632,7 +636,7 @@ theorem holAligned_add_sub_prod {width : Nat} [NeZero width] (p : Nat)
     (holAligned_mul_shift_one p x)
   exact ⟨hs.1, hs.2⟩
 
-/-- Original `aligned_add_pow` (`alignmentScript.sml:410`): adding a multiple
+/-- Original `aligned_add_pow` (`alignmentScript.sml:424`): adding a multiple
     of `2 ^ k` (including `2 ^ k` itself) does not change alignment at `k`. -/
 @[hol "HOL/src/n-bit/alignmentScript.sml" "aligned_add_pow" 424
   (words_as_type_indexed_bitvec)]
@@ -672,11 +676,13 @@ theorem holAlign_lo {width : Nat} [NeZero width] (p : Nat) (n : BitVec width)
   exact Nat.lt_of_le_of_ne hle hne
 
 /-- Original `aligned_1_lsb` (`alignmentScript.sml:138`):
-    `aligned 1 w = ~word_lsb w`.  HOL's `word_lsb` is rendered by `w.getLsbD 0`. -/
+    `aligned 1 w = ~word_lsb w`.  HOL's `word_lsb` is rendered by the tagged
+    `holWordLsb`. -/
 @[hol "HOL/src/n-bit/alignmentScript.sml" "aligned_1_lsb" 138
   (words_as_type_indexed_bitvec)]
 theorem holAligned_one_lsb {width : Nat} [NeZero width] (w : BitVec width) :
-    holAligned 1 w = !(w.getLsbD 0) := by
+    holAligned 1 w = !(holWordLsb w) := by
+  unfold holWordLsb
   rw [Bool.eq_iff_iff, holAligned_iff]
   simp only [BitVec.getLsbD, Nat.testBit_zero]
   have hmod : w.toNat % 2 = 0 ∨ w.toNat % 2 = 1 := by
@@ -689,6 +695,7 @@ theorem holAligned_one_lsb {width : Nat} [NeZero width] (w : BitVec width) :
 /-- Original `align_add_aligned` (`alignmentScript.sml:248`): adding a word
     whose value is below `2 ^ p` to a `p`-aligned word leaves its alignment
     unchanged. -/
+-- Proof length: HOL 16 lines; Lean 43 proof lines (about 2.7x).
 @[hol "HOL/src/n-bit/alignmentScript.sml" "align_add_aligned" 248
   (words_as_type_indexed_bitvec)]
 theorem holAlign_add_aligned {width : Nat} [NeZero width] (p : Nat)
@@ -803,8 +810,9 @@ theorem holAlign_add_aligned_gen {width : Nat} [NeZero width]
   (words_as_type_indexed_bitvec)]
 theorem holWordMsb_align {width : Nat} [NeZero width] (p : Nat)
     (w : BitVec width) (h : p < width) :
-    (holAlign p w).msb = w.msb := by
-  rw [BitVec.msb_eq_getLsbD_last, BitVec.msb_eq_getLsbD_last, holAlign_and]
+    holWordMsb (holAlign p w) = holWordMsb w := by
+  unfold holWordMsb
+  rw [holAlign_and]
   simp only [BitVec.getLsbD_and, BitVec.getLsbD_shiftLeft, BitVec.getLsbD_allOnes]
   have h1 : width - 1 < width := by omega
   have h2 : ¬ width - 1 < p := by omega
@@ -856,8 +864,8 @@ theorem holWordLsb_n2w {width : Nat} [NeZero width] (n : Nat) :
 @[hol "HOL/src/n-bit/wordsScript.sml" "word_msb_n2w" 1084
   (words_as_type_indexed_bitvec)]
 theorem holWordMsb_n2w {width : Nat} [NeZero width] (n : Nat) :
-    holWordMsb (BitVec.ofNat width n : BitVec width) = n.testBit (width - 1) := by
-  unfold holWordMsb
+    holWordMsb (BitVec.ofNat width n : BitVec width) = holBit (width - 1) n := by
+  unfold holWordMsb holBit
   rw [BitVec.getLsbD_ofNat]
   have hw : 0 < width := Nat.pos_of_ne_zero (NeZero.ne width)
   have hlt : width - 1 < width := by omega
@@ -881,6 +889,7 @@ theorem holWordNegLmul {width : Nat} [NeZero width] (v w : BitVec width) :
 
 /-- Original `WORD_EXTRACT_ID` (`wordsScript.sml:2376`):
 `w2n w < 2 ** SUC h ==> (h >< 0) w = w`. -/
+-- Proof length: HOL 8 lines; Lean 17 proof lines (about 2.1x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_EXTRACT_ID" 2376
   (words_as_type_indexed_bitvec)]
 theorem holWordExtract_id {width : Nat} [NeZero width] (w : BitVec width)
@@ -949,6 +958,7 @@ theorem holBitCountUpto_succ {width : Nat} [NeZero width] (w : BitVec width)
 
 /-- Original `WORD_BITS_OVER_BITWISE` (`wordsScript.sml:2263`):
 `(h -- l)` distributes over word bitwise and, or and xor. -/
+-- Proof length: HOL 3 lines; Lean 18 proof lines (about 6x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_BITS_OVER_BITWISE" 2263
   (words_as_type_indexed_bitvec)]
 theorem holWordBits_over_bitwise {width : Nat} [NeZero width] :
@@ -979,6 +989,7 @@ theorem holWordBits_over_bitwise {width : Nat} [NeZero width] :
 
 /-- Original `WORD_w2w_OVER_BITWISE` (`wordsScript.sml:2276`):
 `w2w` distributes over word bitwise and, or and xor. -/
+-- Proof length: HOL 3 lines; Lean 13 proof lines (about 4.3x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_w2w_OVER_BITWISE" 2276
   (words_as_type_indexed_bitvec)]
 theorem holSetWidth_over_bitwise {inWidth : Nat} {outWidth : Nat}
@@ -1011,6 +1022,7 @@ theorem holSetWidth_over_bitwise {inWidth : Nat} {outWidth : Nat}
 
 /-- Original `WORD_EXTRACT_OVER_BITWISE` (`wordsScript.sml:2286`):
 `(h >< l)` distributes over word bitwise and, or and xor. -/
+-- Proof length: HOL 2 lines; Lean 10 proof lines (about 5x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_EXTRACT_OVER_BITWISE" 2286
   (words_as_type_indexed_bitvec)]
 theorem holWordExtract_over_bitwise {inWidth : Nat} [NeZero inWidth]
@@ -1051,6 +1063,7 @@ theorem holWordExtract_over_bitwise {inWidth : Nat} [NeZero inWidth]
 
 /-- Original `WORD_SLICE_OVER_BITWISE` (`wordsScript.sml:2251`):
 `(h '' l)` distributes over word bitwise and, or and xor. -/
+-- Proof length: HOL 2 lines; Lean 18 proof lines (about 9x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_SLICE_OVER_BITWISE" 2251
   (words_as_type_indexed_bitvec)]
 theorem holWordSlice_over_bitwise {width : Nat} [NeZero width] :
@@ -1094,6 +1107,7 @@ theorem holWordBits_min_high {width : Nat} [NeZero width] (w : BitVec width)
 
 /-- Original `WORD_BITS_COMP_THM` (`wordsScript.sml:1969`):
 `(h2 -- l2) ((h1 -- l1) w) = (MIN h1 (h2 + l1) -- l2 + l1) w`. -/
+-- Proof length: HOL 3 lines; Lean 24 proof lines (about 8x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_BITS_COMP_THM" 1969
   (words_as_type_indexed_bitvec)]
 theorem holWordBits_comp {width : Nat} [NeZero width]
@@ -1138,6 +1152,7 @@ theorem holWordBits_eq_extract {width : Nat} [NeZero width] (h l : Nat)
 
 /-- Original `WORD_BITS_LSR` (`wordsScript.sml:1984`):
 `(h -- l) w >>> n = (h -- l + n) w`. -/
+-- Proof length: HOL 2 lines; Lean 11 proof lines (about 5.5x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_BITS_LSR" 1984
   (words_as_type_indexed_bitvec)]
 theorem holWordBits_lsr {width : Nat} [NeZero width] (h l : Nat)
@@ -1222,6 +1237,7 @@ theorem holWordExtract_all {width : Nat} [NeZero width] {outWidth : Nat}
 
 /-- Original `WORD_SLICE_THM` (`wordsScript.sml:2049`):
 `(h '' l) w = (h -- l) w << l`. -/
+-- Proof length: HOL 1 line; Lean 11 proof lines (about 11x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_SLICE_THM" 2049
   (words_as_type_indexed_bitvec)]
 theorem holWordSlice_shift {width : Nat} [NeZero width] (h l : Nat)
@@ -1279,6 +1295,7 @@ theorem holWordSlice_bits {width : Nat} [NeZero width] (h : Nat)
 
 /-- Original `WORD_BITS_SLICE_THM` (`wordsScript.sml:2070`):
 `(h -- l) ((h '' l) w) = (h -- l) w`. -/
+-- Proof length: HOL 2 lines; Lean 10 proof lines (about 5x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_BITS_SLICE_THM" 2070
   (words_as_type_indexed_bitvec)]
 theorem holWordBits_slice {width : Nat} [NeZero width] (h l : Nat)
@@ -1297,6 +1314,7 @@ theorem holWordBits_slice {width : Nat} [NeZero width] (h l : Nat)
 
 /-- Original `WORD_SLICE_COMP_THM` (`wordsScript.sml:2077`):
 `l ≤ m ∧ m' = m + 1 ∧ m < h ⇒ (h '' m') w || (m '' l) w = (h '' l) w`. -/
+-- Proof length: HOL 2 lines; Lean 24 proof lines (about 12x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_SLICE_COMP_THM" 2077
   (words_as_type_indexed_bitvec)]
 theorem holWordSlice_comp {width : Nat} [NeZero width] (h m' m l : Nat)
@@ -1347,6 +1365,7 @@ private theorem holAligned_mul_pow_pair {width : Nat} [NeZero width] (p : Nat)
 
 /-- Original `aligned_add_sub_123` (`alignmentScript.sml:491`): standard
     alignment lengths 1, 2 and 3. -/
+-- Proof length: HOL 12 lines; Lean 37 proof lines + 9 helper lines (about 3.8x).
 @[hol "HOL/src/n-bit/alignmentScript.sml" "aligned_add_sub_123" 491
   (words_as_type_indexed_bitvec)]
 theorem holAligned_add_sub_123 {width : Nat} [NeZero width] :
@@ -1355,19 +1374,19 @@ theorem holAligned_add_sub_123 {width : Nat} [NeZero width] :
       (holAligned 1 (w - (2 : BitVec width) * x) = holAligned 1 w)) ∧
     (∀ x : BitVec width,
       holAligned 1 ((2 : BitVec width) * x) = true ∧
-      holAligned 1 (-((2 : BitVec width) * x)) = true) ∧
+      holAligned 1 (-(2 : BitVec width) * x) = true) ∧
     (∀ (w x : BitVec width),
       (holAligned 2 (w + (4 : BitVec width) * x) = holAligned 2 w) ∧
       (holAligned 2 (w - (4 : BitVec width) * x) = holAligned 2 w)) ∧
     (∀ x : BitVec width,
       holAligned 2 ((4 : BitVec width) * x) = true ∧
-      holAligned 2 (-((4 : BitVec width) * x)) = true) ∧
+      holAligned 2 (-(4 : BitVec width) * x) = true) ∧
     (∀ (w x : BitVec width),
       (holAligned 3 (w + (8 : BitVec width) * x) = holAligned 3 w) ∧
       (holAligned 3 (w - (8 : BitVec width) * x) = holAligned 3 w)) ∧
     ∀ x : BitVec width,
       holAligned 3 ((8 : BitVec width) * x) = true ∧
-      holAligned 3 (-((8 : BitVec width) * x)) = true := by
+      holAligned 3 (-(8 : BitVec width) * x) = true := by
   have hpow1 : ((1 : BitVec width) <<< 1) = (2 : BitVec width) := by
     rw [holOne_shiftLeft_eq_ofNat, show 2 ^ 1 = 2 by decide]
     rfl
@@ -1385,6 +1404,7 @@ theorem holAligned_add_sub_123 {width : Nat} [NeZero width] :
   · intro x
     have hp := holAligned_mul_pow_pair 1 x
     rw [show (2 : Nat) ^ 1 = 2 by decide] at hp
+    rw [BitVec.neg_mul]
     exact hp
   · intro w x
     have hp := holAligned_add_sub_prod 2 w x
@@ -1393,6 +1413,7 @@ theorem holAligned_add_sub_123 {width : Nat} [NeZero width] :
   · intro x
     have hp := holAligned_mul_pow_pair 2 x
     rw [show (2 : Nat) ^ 2 = 4 by decide] at hp
+    rw [BitVec.neg_mul]
     exact hp
   · intro w x
     have hp := holAligned_add_sub_prod 3 w x
@@ -1401,10 +1422,12 @@ theorem holAligned_add_sub_123 {width : Nat} [NeZero width] :
   · intro x
     have hp := holAligned_mul_pow_pair 3 x
     rw [show (2 : Nat) ^ 3 = 8 by decide] at hp
+    rw [BitVec.neg_mul]
     exact hp
 
 /-- Exact HOL `bit_count_upto_is_zero` (`wordsScript.sml:5737-5738`):
 `bit_count_upto n w = 0 ⇔ ∀ i. i < n ⇒ ¬ w ' i`. -/
+-- Proof length: HOL 10 lines; Lean 25 proof lines (about 2.5x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "bit_count_upto_is_zero"
   (words_as_type_indexed_bitvec)]
 theorem holBitCountUpto_eq_zero {width : Nat} [NeZero width] (n : Nat)
@@ -1438,6 +1461,7 @@ theorem holBitCountUpto_eq_zero {width : Nat} [NeZero width] (n : Nat)
 
 /-- Original `bit_count_is_zero` (`wordsScript.sml:5752`):
 `bit_count w = 0 ⇔ w = 0w`. -/
+-- Proof length: HOL 1 line; Lean 15 proof lines (about 15x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "bit_count_is_zero" 5752
   (words_as_type_indexed_bitvec)]
 theorem holBitCount_eq_zero {width : Nat} [NeZero width] (w : BitVec width) :
@@ -1503,6 +1527,7 @@ theorem holAligned_iff_extract {width : Nat} [NeZero width] (p : Nat)
 
 /-- Original `aligned_bit_count_upto` (`alignmentScript.sml:165`):
 `aligned p w ⇔ bit_count_upto (MIN (dimindex :'a) p) w = 0`. -/
+-- Proof length: HOL 11 lines; Lean 30 proof lines (about 2.7x).
 @[hol "HOL/src/n-bit/alignmentScript.sml" "aligned_bit_count_upto" 165
   (words_as_type_indexed_bitvec)]
 theorem holAligned_bitCountUpto {width : Nat} [NeZero width] (p : Nat)
@@ -1541,6 +1566,7 @@ theorem holAligned_bitCountUpto {width : Nat} [NeZero width] (p : Nat)
 
 /-- Original `align_sub` (`alignmentScript.sml:96`):
 `align p w = if p = 0 then w else w - (p - 1 >< 0) w`. -/
+-- Proof length: HOL 15 lines; Lean 49 proof lines + 7 helper lines (about 3.7x).
 @[hol "HOL/src/n-bit/alignmentScript.sml" "align_sub" 96
   (words_as_type_indexed_bitvec)]
 theorem holAlign_eq_sub {width : Nat} [NeZero width] (p : Nat) (w : BitVec width) :
@@ -1730,8 +1756,10 @@ private theorem holAligned_sub_two {width : Nat} [NeZero width]
     Each conjunct keeps its own independent word dimension. The `num` values
     from `BIT1`/`BIT2` are written as the `bit_lem` arithmetic results
     (`8 * z + 7`, `4 * (z + 1) + 1`, and so on). The unused `f` binders of
-    the HOL conjuncts whose body does not mention `f` are vacuous and omitted;
-    every `x`, `y` and every used `f` keeps the HOL binder order. -/
+    the HOL conjuncts whose body does not mention `f` are vacuous and omitted
+    because HOL types are nonempty; every `x`, `y` and every used `f` keeps
+    the HOL binder order. -/
+-- Proof length: HOL 7 lines; Lean 71 proof lines + 46 helper lines (about 16.7x).
 @[hol "HOL/src/n-bit/alignmentScript.sml" "aligned_numeric" 529
   (words_as_type_indexed_bitvec)]
 theorem holAligned_numeric :
@@ -1951,6 +1979,7 @@ theorem holSetWidth_extract {inWidth : Nat} {outWidth : Nat}
 
 /-- Original `WORD_BIT_BITS` (`wordsScript.sml:1951`):
     `word_bit b w = ((b -- b) w = 1w)`. -/
+-- Proof length: HOL 7 lines; Lean 46 proof lines (about 6.6x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_BIT_BITS" 1951
   (words_as_type_indexed_bitvec)]
 theorem holWordBit_eq_wordBits {width : Nat} [NeZero width] (b : Nat)
@@ -2098,6 +2127,7 @@ theorem holWordExtract_toNat_lt {inWidth : Nat} {outWidth : Nat}
 
 /-- Original `WORD_EXTRACT_MIN_HIGH` (`wordsScript.sml:2138`): high bounds on
     an extraction clamp to the input or output word dimension. -/
+-- Proof length: HOL 5 lines; Lean 21 proof lines (about 4.2x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_EXTRACT_MIN_HIGH" 2138
   (words_as_type_indexed_bitvec)]
 theorem holWordExtract_min_high {inWidth : Nat} {outWidth : Nat}
@@ -2136,6 +2166,7 @@ theorem holWordExtract_min_high {inWidth : Nat} {outWidth : Nat}
 
 /-- Original `WORD_EXTRACT_COMP_THM` (`wordsScript.sml:2086`): nested
     extractions compose with the clamped high bound. -/
+-- Proof length: HOL 14 lines; Lean 53 proof lines (about 3.8x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_EXTRACT_COMP_THM" 2086
   (words_as_type_indexed_bitvec)]
 theorem holWordExtract_comp {inWidth : Nat} {midWidth : Nat} {outWidth : Nat}
@@ -2255,6 +2286,7 @@ theorem holWord_zero_bits {width : Nat} [NeZero width] (i : Nat)
 
 /-- Original `word_eq_0` (`wordsScript.sml:1247`): a word is zero iff all its
     bits are false. -/
+-- Proof length: HOL 1 line; Lean 13 proof lines (about 13x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "word_eq_0" 1247
   (words_as_type_indexed_bitvec)]
 theorem holWord_eq_zero {width : Nat} [NeZero width] (w : BitVec width) :
@@ -2291,9 +2323,9 @@ theorem holWordGetLsbD_eq_wordBit {width : Nat} [NeZero width]
   (words_as_type_indexed_bitvec)]
 theorem holWordBit_n2w {width : Nat} [NeZero width] (b n : Nat) :
     holWordBit b (BitVec.ofNat width n : BitVec width) =
-      (decide (b ≤ width - 1) && n.testBit b) := by
+      (decide (b ≤ width - 1) && holBit b n) := by
   have hpos : 0 < width := Nat.pos_of_ne_zero (NeZero.ne width)
-  unfold holWordBit
+  unfold holWordBit holBit
   rw [BitVec.getLsbD_ofNat]
   by_cases hb : b ≤ width - 1
   · have hlt : b < width := by omega
@@ -2303,6 +2335,7 @@ theorem holWordBit_n2w {width : Nat} [NeZero width] (b n : Nat) :
 
 /-- Original `WORD_EQ` (`wordsScript.sml:1919`): two words are equal iff all
     in-range `word_bit` values agree. -/
+-- Proof length: HOL 1 line; Lean 18 proof lines (about 18x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_EQ" 1919
   (words_as_type_indexed_bitvec)]
 theorem holWordEq_bits {width : Nat} [NeZero width] (v w : BitVec width) :
@@ -2830,6 +2863,7 @@ theorem holWordLiteral_mul :
 
 /-- Original `WORD_LITERAL_ADD` (`wordsScript.sml:3344`): the two negated
     literal-sum laws, each at its own independent word dimension. -/
+-- Proof length: HOL 10 lines; Lean 21 proof lines (about 2.1x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_LITERAL_ADD" 3344
   (words_as_type_indexed_bitvec)]
 theorem holWordLiteral_add :
@@ -2867,6 +2901,7 @@ theorem holWordLiteral_add :
 /-- Original `WORD_SUB_INTRO` (`wordsScript.sml:3361`): seven rewrite
     identities for negated and subtracted products; the fifth conjunct keeps
     HOL's independent word dimension. -/
+-- Proof length: HOL 5 lines; Lean 17 proof lines (about 3.4x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_SUB_INTRO" 3361
   (words_as_type_indexed_bitvec)]
 theorem holWordSub_intro {width : Nat} [NeZero width] :
@@ -2983,6 +3018,7 @@ theorem holWordDemorgan {width : Nat} [NeZero width] (a b : BitVec width) :
 
 /-- Original `WORD_NOT_XOR` (`wordsScript.sml:1350`): the three complement
     laws for xor. -/
+-- Proof length: HOL 1 line; Lean 23 proof lines (about 23x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_NOT_XOR" 1350
   (words_as_type_indexed_bitvec)]
 theorem holWordNot_xor {width : Nat} [NeZero width] (a b : BitVec width) :
@@ -3306,6 +3342,7 @@ theorem holWordNeg_one_ne_zero {width : Nat} [NeZero width] :
 
 /-- Original `word_bit_lsl` (`wordsScript.sml:6038`):
     `word_bit n (w << i) ⇔ word_bit (n - i) w ∧ n < dimindex ∧ i ≤ n`. -/
+-- Proof length: HOL 2 lines; Lean 13 proof lines (about 6.5x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "word_bit_lsl" 6038
   (words_as_type_indexed_bitvec)]
 theorem holWordBit_lsl {width : Nat} [NeZero width] (n : Nat)
@@ -3337,6 +3374,7 @@ private theorem getLsbD_and_n2w_pow {width : Nat} [NeZero width]
 
 /-- Original `word_bit_test` (`wordsScript.sml:6046`):
     `word_bit n w ⇔ w && n2w (2 ** n) ≠ 0w`. -/
+-- Proof length: HOL 6 lines; Lean 49 proof lines + 2 helper lines (about 8.5x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "word_bit_test" 6046
   (words_as_type_indexed_bitvec)]
 theorem holWordBit_test {width : Nat} [NeZero width] (n : Nat)
@@ -3504,6 +3542,7 @@ theorem holWordAdd_bit0 {width : Nat} [NeZero width] (a b : BitVec width) :
 
 /-- Original `word_and_lsl_eq_0` (`wordsScript.sml:6096`):
     `w2n w1 < 2 ** n ⇒ w1 && w2 << n = 0w`. -/
+-- Proof length: HOL 4 lines; Lean 14 proof lines (about 3.5x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "word_and_lsl_eq_0" 6096
   (words_as_type_indexed_bitvec)]
 theorem holWordAnd_lsl_zero {width : Nat} [NeZero width] (w1 : BitVec width)
@@ -3575,6 +3614,7 @@ theorem holWordAdd_lsl {width : Nat} [NeZero width] (n : Nat)
 
 /-- Original `LSR_BITWISE` (`wordsScript.sml:3855`): logical shift right
     distributes over and, or and xor. -/
+-- Proof length: HOL 2 lines; Lean 20 proof lines (about 10x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "LSR_BITWISE" 3855
   (words_as_type_indexed_bitvec)]
 theorem holWordLsr_bitwise {width : Nat} [NeZero width] :
@@ -3607,6 +3647,7 @@ theorem holWordLsr_bitwise {width : Nat} [NeZero width] :
 
 /-- Original `LSL_BITWISE` (`wordsScript.sml:3864`): logical shift left
     distributes over and, or and xor. -/
+-- Proof length: HOL 2 lines; Lean 20 proof lines (about 10x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "LSL_BITWISE" 3864
   (words_as_type_indexed_bitvec)]
 theorem holWordLsl_bitwise {width : Nat} [NeZero width] :
@@ -3722,6 +3763,7 @@ theorem holWordLsl_one {width : Nat} [NeZero width] (w : BitVec width) :
 
 /-- Original `ROR_UINT_MAX` (`wordsScript.sml:3514`):
     `word_T #>> n = word_T`. -/
+-- Proof length: HOL 1 line; Lean 10 proof lines (about 10x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "ROR_UINT_MAX" 3514
   (words_as_type_indexed_bitvec)]
 theorem holWordRor_wordT {width : Nat} [NeZero width] (n : Nat) :
@@ -3785,6 +3827,7 @@ private theorem holWordMsb_eq_bitvecMsb {width : Nat} [NeZero width]
 
 /-- Original `ASR_LIMIT` (`wordsScript.sml:3456`):
     `dimindex ≤ n ⇒ w >> n = if word_msb w then word_T else 0w`. -/
+-- Proof length: HOL 1 line; Lean 10 proof lines + 4 helper lines (about 14x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "ASR_LIMIT" 3456
   (words_as_type_indexed_bitvec)]
 theorem holWordAsr_limit {width : Nat} [NeZero width] (w : BitVec width)
@@ -3804,24 +3847,20 @@ theorem holWordAsr_limit {width : Nat} [NeZero width] (w : BitVec width)
 
 /-- Original `ZERO_SHIFT` (`wordsScript.sml:3604`): shifting the zero word
     left, arithmetically right, logically right, or in either rotational
-    direction yields zero. -/
+    direction yields zero, all over one shared word dimension. -/
 @[hol "HOL/src/n-bit/wordsScript.sml" "ZERO_SHIFT" 3604
   (words_as_type_indexed_bitvec)]
-theorem holWordZero_shift :
-    (∀ {width : Nat} [NeZero width] (n : Nat),
-      (0 : BitVec width) <<< n = 0) ∧
-    (∀ {width : Nat} [NeZero width] (n : Nat),
-      (0 : BitVec width).sshiftRight n = 0) ∧
-    (∀ {width : Nat} [NeZero width] (n : Nat),
-      (0 : BitVec width) >>> n = 0) ∧
-    (∀ {width : Nat} [NeZero width] (n : Nat),
-      (0 : BitVec width).rotateLeft n = 0) ∧
-    (∀ {width : Nat} [NeZero width] (n : Nat),
-      (0 : BitVec width).rotateRight n = 0) := by
+theorem holWordZero_shift {width : Nat} [NeZero width] :
+    (∀ n : Nat, (0 : BitVec width) <<< n = 0) ∧
+    (∀ n : Nat, (0 : BitVec width).sshiftRight n = 0) ∧
+    (∀ n : Nat, (0 : BitVec width) >>> n = 0) ∧
+    (∀ n : Nat, (0 : BitVec width).rotateLeft n = 0) ∧
+    (∀ n : Nat, (0 : BitVec width).rotateRight n = 0) := by
   simp [BitVec.rotateLeft_def, BitVec.rotateRight_def]
 
 /-- Original `SHIFT_ZERO` (`wordsScript.sml:3622`): shifting or rotating by
     zero does not change the word. -/
+-- Proof length: HOL 1 line; Lean 13 proof lines (about 13x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "SHIFT_ZERO" 3622
   (words_as_type_indexed_bitvec)]
 theorem holWordShift_zero :
@@ -3897,6 +3936,7 @@ theorem holW2n_negOne {width : Nat} [NeZero width] :
 
 /-- Original `w2n_plus1` (`wordsScript.sml:1323`):
     `w2n a + 1 = if a = word_T then dimword else w2n (a + 1w)`. -/
+-- Proof length: HOL 5 lines; Lean 17 proof lines (about 3.4x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "w2n_plus1" 1323
   (words_as_type_indexed_bitvec)]
 theorem holW2n_plus1 {width : Nat} [NeZero width] (a : BitVec width) :
@@ -3987,6 +4027,7 @@ theorem holN2w_dimword {width : Nat} [NeZero width] :
 
 /-- Original `NOT_UINTMAXw` (`wordsScript.sml:2796`):
     `w ≠ word_T ⇒ ∃i < dimindex, ¬(w ' i)`. -/
+-- Proof length: HOL 3 lines; Lean 13 proof lines (about 4.3x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "NOT_UINTMAXw" 2796
   (words_as_type_indexed_bitvec)]
 theorem holWord_ne_allOnes_bit {width : Nat} [NeZero width] (w : BitVec width)
@@ -4023,6 +4064,7 @@ theorem holWord_ne_zero_bit {width : Nat} [NeZero width] (w : BitVec width)
 
 /-- Original `dimindex_1_cases` (`wordsScript.sml:948`):
     `dimindex = 1 ⇒ a = 0w ∨ a = 1w`. -/
+-- Proof length: HOL 4 lines; Lean 14 proof lines (about 3.5x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "dimindex_1_cases" 948
   (words_as_type_indexed_bitvec)]
 theorem holWord_dimindex_one_cases {width : Nat} [NeZero width]
@@ -4047,7 +4089,7 @@ theorem holWord_dimindex_one_cases {width : Nat} [NeZero width]
     `n MOD dimindex < dimword`. -/
 @[hol "HOL/src/n-bit/wordsScript.sml" "mod_dimindex" 957
   (word_dimension_as_width := width)]
-theorem holMod_dimindex {width : Nat} [NeZero width] (n : Nat) :
+theorem holMod_dimindex (width : Nat) [NeZero width] (n : Nat) :
     n % width < 2 ^ width := by
   have hpos : 0 < width := Nat.pos_of_ne_zero (NeZero.ne width)
   have hm := Nat.mod_lt n hpos
@@ -4195,6 +4237,7 @@ private theorem rotateIndex_mod {width : Nat} [NeZero width]
 
 /-- Original `ROR_ADD` (`wordsScript.sml:3444`):
     `w #>> m #>> n = w #>> (m + n)`. -/
+-- Proof length: HOL 1 line; Lean 12 proof lines + 18 helper lines (about 30x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "ROR_ADD" 3444
   (words_as_type_indexed_bitvec)]
 theorem holWordRor_add {width : Nat} [NeZero width] (w : BitVec width)
@@ -4215,6 +4258,7 @@ theorem holWordRor_add {width : Nat} [NeZero width] (w : BitVec width)
 
 /-- Original `ROR_ROL` (`wordsScript.sml:3519`):
     `(w #>> n #<< n = w) ∧ (w #<< n #>> n = w)`. -/
+-- Proof length: HOL 10 lines; Lean 21 proof lines + 44 helper lines (about 6.5x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "ROR_ROL" 3519
   (words_as_type_indexed_bitvec)]
 theorem holWordRor_rol {width : Nat} [NeZero width] (w : BitVec width)
@@ -4355,6 +4399,7 @@ theorem holWordRol_add {width : Nat} [NeZero width] (w : BitVec width)
 
 /-- Original `ROR_BITWISE` (`wordsScript.sml:3873`): right rotation
     distributes over and, or and xor. -/
+-- Proof length: HOL 1 line; Lean 20 proof lines + 18 helper lines (about 38x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "ROR_BITWISE" 3873
   (words_as_type_indexed_bitvec)]
 theorem holWordRor_bitwise {width : Nat} [NeZero width] :
@@ -4391,6 +4436,7 @@ theorem holWordRor_bitwise {width : Nat} [NeZero width] :
 /-- Original `ROL_BITWISE` (`wordsScript.sml:3881`): left rotation
     distributes over and, or and xor.  The three HOL conjuncts carry
     independent word dimensions. -/
+-- Proof length: HOL 1 line; Lean 20 proof lines + 17 helper lines (about 37x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "ROL_BITWISE" 3881
   (words_as_type_indexed_bitvec)]
 theorem holWordRol_bitwise :
@@ -4613,6 +4659,7 @@ theorem holWordNotLowerEqual {width : Nat} [NeZero width]
 
 /-- Original `WORD_LOWER_OR_EQ` (`wordsScript.sml:4743`):
     `a <=+ b ⇔ a <+ b ∨ a = b`. -/
+-- Proof length: HOL 1 line; Lean 16 proof lines (about 16x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_LOWER_OR_EQ" 4743
   (words_as_type_indexed_bitvec)]
 theorem holWordLowerOrEq {width : Nat} [NeZero width]
@@ -4636,6 +4683,7 @@ theorem holWordLowerOrEq {width : Nat} [NeZero width]
 
 /-- Original `WORD_HIGHER_OR_EQ` (`wordsScript.sml:4747`):
     `a >=+ b ⇔ a >+ b ∨ a = b`. -/
+-- Proof length: HOL 1 line; Lean 16 proof lines (about 16x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_HIGHER_OR_EQ" 4747
   (words_as_type_indexed_bitvec)]
 theorem holWordHigherOrEq {width : Nat} [NeZero width]
@@ -4692,6 +4740,7 @@ theorem holWordLe_zero_iff {width : Nat} [NeZero width]
 /-- Original `WORD_LO_word_0` (`wordsScript.sml:5046`):
     `(∀n. 0w <+ n ⇔ n ≠ 0w) ∧ ∀n. ¬(n <+ 0w)`.  The two conjuncts
     carry independent word dimensions. -/
+-- Proof length: HOL 2 lines; Lean 21 proof lines (about 10.5x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_LO_word_0" 5046
   (words_as_type_indexed_bitvec)]
 theorem holWordLt_zero_iff :
@@ -4724,6 +4773,7 @@ theorem holWordLt_zero_iff :
 /-- Original `WORD_LS_word_T` (`wordsScript.sml:5620`):
     `(∀n. -1w <=+ n ⇔ n = -1w) ∧ ∀n. n <=+ -1w`.  The two conjuncts
     carry independent word dimensions. -/
+-- Proof length: HOL 4 lines; Lean 15 proof lines (about 3.75x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_LS_word_T" 5620
   (words_as_type_indexed_bitvec)]
 theorem holWordLe_negOne_iff :
@@ -4750,6 +4800,7 @@ theorem holWordLe_negOne_iff :
 /-- Original `WORD_LO_word_T` (`wordsScript.sml:5629`):
     `(∀n. ¬(-1w <+ n)) ∧ (∀n. n <+ -1w ⇔ n ≠ -1w)`.  The two
     conjuncts carry independent word dimensions. -/
+-- Proof length: HOL 3 lines; Lean 22 proof lines (about 7.3x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_LO_word_T" 5629
   (words_as_type_indexed_bitvec)]
 theorem holWordLt_negOne_iff :
@@ -4891,6 +4942,7 @@ theorem holSw2sw_id {width : Nat} [NeZero width] (w : BitVec width) :
 
 /-- Original `w2w_w2w` (`wordsScript.sml:1610`):
     `(w2w (w2w w : β word) : γ word) = w2w ((dimindex (:β) - 1 -- 0) w)`. -/
+-- Proof length: HOL 5 lines; Lean 18 proof lines (about 3.6x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "w2w_w2w" 1610
   (words_as_type_indexed_bitvec)]
 theorem holW2w_w2w {widthA : Nat} {widthB : Nat} {widthC : Nat}
@@ -4951,6 +5003,7 @@ theorem holWordReverse_wordT {width : Nat} [NeZero width] :
 
 /-- Original `sw2sw_word_T` (`wordsScript.sml:5432`):
     `(sw2sw (-1w : β word) : α word) = -1w`. -/
+-- Proof length: HOL 1 line; Lean 12 proof lines (about 12x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "sw2sw_word_T" 5432
   (words_as_type_indexed_bitvec)]
 theorem holSw2sw_wordT {inWidth : Nat} {outWidth : Nat}
@@ -4984,6 +5037,7 @@ theorem holSw2sw_zero {inWidth : Nat} {outWidth : Nat}
 
 /-- Original `sw2sw_w2w` (`wordsScript.sml:1658`):
     `sw2sw w = (if word_msb w then -1w << dimindex (:α) else 0w) || w2w w`. -/
+-- Proof length: HOL 4 lines; Lean 20 proof lines (about 5x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "sw2sw_w2w" 1658
   (words_as_type_indexed_bitvec)]
 theorem holSw2sw_w2w {inWidth : Nat} {outWidth : Nat}
@@ -5014,6 +5068,7 @@ theorem holSw2sw_w2w {inWidth : Nat} {outWidth : Nat}
 
 /-- Original `sw2sw_w2w_add` (`wordsScript.sml:3284`):
     `sw2sw w = (if word_msb w then -1w << dimindex (:α) else 0w) + w2w w`. -/
+-- Proof length: HOL 6 lines; Lean 18 proof lines (about 3x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "sw2sw_w2w_add" 3284
   (words_as_type_indexed_bitvec)]
 theorem holSw2sw_w2w_add {inWidth : Nat} {outWidth : Nat}
@@ -5209,6 +5264,7 @@ private theorem holWordMsb_signExtend_of_le {inWidth : Nat} {outWidth : Nat}
 /-- Original `sw2sw_sw2sw` (`wordsScript.sml:1645`):
     `sw2sw (sw2sw w) = if dimindex (:β) < dimindex (:α) ∧ dimindex (:β) <
       dimindex (:γ) then sw2sw (w2w w : β word) else sw2sw w`. -/
+-- Proof length: HOL 4 lines; Lean 52 proof lines + 17 helper lines (about 17.3x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "sw2sw_sw2sw" 1645
   (words_as_type_indexed_bitvec)]
 theorem holSw2sw_sw2sw {widthA : Nat} {widthB : Nat} {widthC : Nat}
@@ -5272,6 +5328,7 @@ theorem holSw2sw_sw2sw {widthA : Nat} {widthB : Nat} {widthC : Nat}
 
 /-- Original `w2n_add` (`wordsScript.sml:5266`):
     `¬word_msb a ∧ ¬word_msb b ⇒ w2n (a + b) = w2n a + w2n b`. -/
+-- Proof length: HOL 5 lines; Lean 13 proof lines + 4 helper lines (about 3.4x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "w2n_add" 5266
   (words_as_type_indexed_bitvec)]
 theorem holW2n_add {width : Nat} [NeZero width] (a b : BitVec width)
@@ -5331,6 +5388,7 @@ theorem holW2w_eq_n2w {widthA : Nat} {widthB : Nat}
 /-- Original `word_extract_eq_n2w` (`wordsScript.sml:5497`):
     `dimindex (:α) ≤ dimindex (:β) ∧ dimindex (:α) - 1 ≤ h ∧
       y < dimword (:α) ⇒ (((h >< 0) x = n2w y : β word) ⇔ x = n2w y)`. -/
+-- Proof length: HOL 4 lines; Lean 15 proof lines (about 3.75x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "word_extract_eq_n2w" 5497
   (words_as_type_indexed_bitvec)]
 theorem holWordExtract_eq_n2w {widthA : Nat} {widthB : Nat}
@@ -5362,6 +5420,7 @@ private theorem bitVec_toNat_one_eq {width : Nat} [NeZero width] :
 
 /-- Original `SUC_WORD_PRED` (`wordsScript.sml:5795`):
     `x ≠ 0w ⇒ SUC (w2n (x - 1w)) = w2n x`. -/
+-- Proof length: HOL 6 lines; Lean 13 proof lines + 2 helper lines (about 2.5x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "SUC_WORD_PRED" 5795
   (words_as_type_indexed_bitvec)]
 theorem holSuc_word_pred {width : Nat} [NeZero width] (x : BitVec width)
@@ -5382,6 +5441,7 @@ theorem holSuc_word_pred {width : Nat} [NeZero width] (x : BitVec width)
 
 /-- Original `WORD_PRED_THM` (`wordsScript.sml:5806`):
     `m ≠ 0w ⇒ w2n (m - 1w) < w2n m`. -/
+-- Proof length: HOL 1 line; Lean 13 proof lines + 2 helper lines (about 15x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_PRED_THM" 5806
   (words_as_type_indexed_bitvec)]
 theorem holWord_pred_thm {width : Nat} [NeZero width] (m : BitVec width)
