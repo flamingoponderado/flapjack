@@ -1743,6 +1743,110 @@ theorem holIbind_assoc {α ε δ η γ : Type}
         exact ht
     · exact ⟨f', hxy.symm, fun s => Or.inr rfl⟩
 
+/-- HOL `iset` (`itreeScript.sml:771-776`, `Inductive iset`): `e` occurs in a
+    returned leaf of a tree. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "iset" 771
+  (total_function_inhabitants := [ρ])]
+inductive holDivISet {α ε ρ : Type} [Nonempty ρ] :
+    HolDivItree α ε ρ → ρ → Prop where
+  | ret (e : ρ) : holDivISet (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) e) e
+  | vis {e : ρ} {f : α → HolDivItree α ε ρ} {i : α} {ov : ε} :
+      holDivISet (f i) e →
+        holDivISet (holDivVis (α := α) (ε := ε) (ρ := ρ) ov f) e
+
+/-- HOL `iset_rules` (`itreeScript.sml:771-776`): the two constructors of
+    `iset`. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "iset_rules" 771
+  (total_function_inhabitants := [ρ])]
+theorem holDivISet_rules {α ε ρ : Type} [Nonempty ρ] :
+    (∀ e : ρ, holDivISet (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) e) e) ∧
+      (∀ (e : ρ) (f : α → HolDivItree α ε ρ) (i : α) (ov : ε),
+        holDivISet (f i) e → holDivISet (holDivVis ov f) e) :=
+  ⟨fun e => holDivISet.ret e, fun _ _ _ _ h => holDivISet.vis h⟩
+
+/-- HOL `iset_ind` (`itreeScript.sml:771-776`): induction principle for
+    `iset`. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "iset_ind" 771
+  (total_function_inhabitants := [ρ])]
+theorem holDivISet_ind {α ε ρ : Type} [Nonempty ρ]
+    (iset' : HolDivItree α ε ρ → ρ → Prop)
+    (h : (∀ e : ρ, iset' (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) e) e) ∧
+      (∀ (e : ρ) (f : α → HolDivItree α ε ρ) (i : α) (ov : ε),
+        iset' (f i) e → iset' (holDivVis (α := α) (ε := ε) (ρ := ρ) ov f) e)) :
+    ∀ (a0 : HolDivItree α ε ρ) (a1 : ρ), holDivISet a0 a1 → iset' a0 a1 := by
+  intro a0 a1 hat
+  induction hat with
+  | ret e => exact h.1 e
+  | vis hf ih => exact h.2 _ _ _ _ ih
+
+/-- HOL `iset_cases` (`itreeScript.sml:771-776`): the case characterization of
+    `iset`. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "iset_cases" 771
+  (total_function_inhabitants := [ρ])]
+theorem holDivISet_cases {α ε ρ : Type} [Nonempty ρ]
+    (a0 : HolDivItree α ε ρ) (a1 : ρ) :
+    holDivISet a0 a1 ↔
+      a0 = holDivTreeRet (α := α) (ε := ε) (ρ := ρ) a1 ∨
+      ∃ (f : α → HolDivItree α ε ρ) (i : α) (ov : ε),
+        a0 = holDivVis (α := α) (ε := ε) (ρ := ρ) ov f ∧
+          holDivISet (f i) a1 := by
+  constructor
+  · intro h
+    cases h with
+    | ret e => exact Or.inl rfl
+    | vis hf => exact Or.inr ⟨_, _, _, rfl, hf⟩
+  · rintro (rfl | ⟨f, i, ov, rfl, hf⟩)
+    · exact holDivISet.ret a1
+    · exact holDivISet.vis hf
+
+/-- HOL `iset_thm` (`itreeScript.sml:778-784`): the constructor equations for
+    `iset`. Proof length: HOL 1 line; Lean 34 proof lines (about 34x), because
+    each constructor case and equality orientation is explicit. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "iset_thm" 778
+  (total_function_inhabitants := [ρ])]
+theorem holDivISet_thm {α ε α' ε' α'' ε'' ρ : Type} [Nonempty ρ]
+    (e e' : ρ) (ov : ε'') (f : α'' → HolDivItree α'' ε'' ρ) :
+    (holDivISet (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) e) e' ↔
+        e = e') ∧
+    (holDivISet (α := α') (ε := ε') (ρ := ρ) holDivDiv e ↔ False) ∧
+    (holDivISet (α := α'') (ε := ε'') (ρ := ρ)
+          (holDivVis ov f) e ↔
+      ∃ i : α'', holDivISet (f i) e) := by
+  constructor
+  · rw [holDivISet_cases]
+    constructor
+    · rintro (h | ⟨g, j, ov', hvis, _⟩)
+      · exact (holDivRet_inj e e').mp h
+      · exact absurd hvis
+          ((holDivItree_distinct (α := α) (ε := ε)
+            (ρ := ρ)).2.1 e g ov')
+    · intro h
+      exact Or.inl ((holDivRet_inj e e').mpr h)
+  · constructor
+    · rw [holDivISet_cases]
+      constructor
+      · rintro (h | ⟨g, j, ov', hvis, _⟩)
+        · exact absurd h.symm
+            ((holDivItree_distinct (α := α') (ε := ε')
+              (ρ := ρ)).1 e)
+        · exact absurd hvis
+            ((holDivItree_distinct (α := α') (ε := ε')
+              (ρ := ρ)).2.2 g ov')
+      · intro h
+        exact False.elim h
+    · rw [holDivISet_cases]
+      constructor
+      · rintro (h | ⟨g, j, ov', hvis, hf⟩)
+        · exact absurd h.symm
+            ((holDivItree_distinct (α := α'') (ε := ε'')
+              (ρ := ρ)).2.1 e f ov)
+        · obtain ⟨_, hfg⟩ := (holDivVis_inj ov f ov' g).mp hvis
+          rw [hfg]
+          exact ⟨j, hf⟩
+      · rintro ⟨i, hi⟩
+        refine Or.inr ⟨f, i, ov, rfl, ?_⟩
+        exact hi
+
 /-- HOL `itree_unfold_err_path` (`itreeScript.sml:399-415`): the rep of the
     error-aware corecursion at a path; bad paths yield `Return ARB`, rendered
     by `holArb`. -/

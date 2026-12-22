@@ -174834,5 +174834,55 @@
   "statement_status": "reviewed_total_function_inhabitants",
   "total_function_inhabitants": ["δ", "η", "γ"],
   "reviewer": "Source comparison with the typed capture ibind_assoc_typed: ibind itr (fun x => ibind (f x) g) = ibind (ibind itr f) g for f : δ -> (α,β,η) itree and g : η -> (α,β,γ) itree. Lean holIbind_assoc keeps binder order itr, f, g and the independent carriers δ, η, γ; it proves equality by holDivBisimulation with HOL's relation (exists u, x = ibind u F and y = ibind (ibind u f) g) or x = y, case-splitting u and using holIbind_left_id and the private holIbind_div_eq/holIbind_vis_eq equations. Proof length: HOL 7 lines; Lean about 10x (67 proof lines), disclosed beside the declaration. total_function_inhabitants records [Nonempty δ], [Nonempty η] and [Nonempty γ] inherited through the three HolDivItree carriers' holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivISet",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "iset",
+  "hol_line": 771,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed captures iset_rules_typed/iset_ind_typed/iset_cases_typed and HOL source Inductive iset (itreeScript.sml:771-776): HOL declares two rules, iset (Ret e) e and iset (f i) e ⇒ iset (Vis ov f) e. Lean holDivISet is the Prop-valued inductive over HolDivItree α ε ρ with the same two constructors ret and vis in HOL's order and the same arguments (e; e, f, i, ov). HOL's Bool-valued relation is rendered as Prop, matching the other reviewed inductive relations; [Nonempty ρ] is inherited from the HolDivItree carrier and recorded by total_function_inhabitants [ρ]. The sweep no-capture flag is expected: the generated iset_rules/iset_ind/iset_cases captures record the relation constant's signature."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivISet_rules",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "iset_rules",
+  "hol_line": 771,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with typed capture iset_rules_typed: HOL states (∀ e, iset (Ret e) e) ∧ ∀ e f i ov, iset (f i) e ⇒ iset (Vis ov f) e. Lean holDivISet_rules keeps the two conjuncts in HOL's order and binder order e / e, f, i, ov, renders Ret and Vis by the tagged holDivTreeRet and holDivVis, and states the implication as →; the proof term is the pair of the two inductive constructors. [Nonempty ρ] is inherited from the HolDivItree carrier and recorded by total_function_inhabitants [ρ]. The sweep A flag is an expected false positive: the capture's conjunction is the conclusion conjunction of the two rules, not a premise region."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivISet_ind",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "iset_ind",
+  "hol_line": 771,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with typed capture iset_ind_typed: HOL's induction principle takes a Bool-valued predicate iset' on (β,γ,α) itree and α with the two rule premises conjoined, then concludes iset a0 a1 ⇒ iset' a0 a1. Lean holDivISet_ind renders iset' as the Prop-valued predicate HolDivItree α ε ρ → ρ → Prop, keeps the two premises as one conjunction hypothesis h (one hypothesis for HOL's ∧), keeps binder order iset', a0, a1 and the constructors mapped to holDivTreeRet/holDivVis, and proves it by induction on holDivISet. [Nonempty ρ] is recorded by total_function_inhabitants [ρ]. The sweep A flag is an expected false positive: the capture's conjunction is the induction premise bundle, kept as the single hypothesis h, not a dropped premise."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivISet_cases",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "iset_cases",
+  "hol_line": 771,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with typed capture iset_cases_typed: HOL states iset a0 a1 ⇔ a0 = Ret a1 ∨ ∃ f i ov, a0 = Vis ov f ∧ iset (f i) a1. Lean holDivISet_cases keeps binder order a0, a1, the disjunction order and the existential order f, i, ov, renders Ret/Vis by holDivTreeRet/holDivVis, and proves both directions by constructor cases. [Nonempty ρ] is inherited from the HolDivItree carrier and recorded by total_function_inhabitants [ρ]."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivISet_thm",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "iset_thm",
+  "hol_line": 778,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with typed capture iset_thm_typed: HOL states (iset (Ret e) e' ⇔ e = e') ∧ (iset Div e ⇔ F) ∧ (iset (Vis ov f) e ⇔ ∃ i, iset (f i) e). Lean holDivISet_thm keeps the three conjuncts in HOL's order, binder order e, e', ov, f, the result carrier ρ shared across the conjuncts as in the capture, independent input/event type variables per conjunct, and renders = F as ↔ False and the Bool iff as ↔. The proof does the three constructor cases and equality orientations explicitly. Proof length: HOL 1 line; Lean 34 proof lines (about 34x), disclosed beside the declaration. [Nonempty ρ] is recorded by total_function_inhabitants [ρ]."
 }
 ]
