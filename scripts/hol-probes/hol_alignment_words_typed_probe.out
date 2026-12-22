@@ -348,3 +348,10 @@ WORD_LO_typed=∀(a :α word) (b :α word). a <₊ b ⇔ w2n a < w2n b
 WORD_LS_typed=∀(a :α word) (b :α word). a ≤₊ b ⇔ w2n a ≤ w2n b
 WORD_HI_typed=∀(a :α word) (b :α word). a >₊ b ⇔ w2n a > w2n b
 WORD_HS_typed=∀(a :α word) (b :α word). a ≥₊ b ⇔ w2n a ≥ w2n b
+word_bits_n2w_typed=∀(h :num) (l :num) (n :num). (h -- l) (n2w n :α word) = (n2w (BITS (MIN h (dimindex (:α) − (1 :num))) l n) :α word)
+word_bits_w2w_typed=∀(w :α word) (h :num) (l :num). (h -- l) (w2w w :β word) = (w2w ((MIN h (dimindex (:β) − (1 :num)) -- l) w) :β word)
+fcp_n2w_typed=∀(f :num -> bool). ($FCP f :α word) = word_modify (λ(i :num) (b :bool). f i) (0w :α word)
+n2w_BITS_typed=∀(h :num) (l :num) (n :num). h < dimindex (:α) ⇒ (n2w (BITS h l n) :α word) = (h -- l) (n2w n :α word)
+WORD_LO_word_0R_typed=∀(n :β word). ¬(n <₊ (0w :β word))
+WORD_LO_word_T_L_typed=∀(n :α word). ¬(-(1w :α word) <₊ n)
+WORD_LO_word_T_R_typed=∀(n :β word). ¬(n <₊ -(1w :β word)) ⇔ n = -(1w :β word)
