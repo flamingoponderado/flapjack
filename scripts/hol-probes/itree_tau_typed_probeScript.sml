@@ -222,3 +222,18 @@ val _ = emit "cyclic_weak_bisim_upfrom_abs_weak_upfrom_typed"
   itreeTauTheory.cyclic_weak_bisim_upfrom_abs_weak_upfrom;
 val _ = emit "itree_wbisim_weak_bisim_upfrom_abs_typed"
   itreeTauTheory.itree_wbisim_weak_bisim_upfrom_abs;
+
+fun emitDatatype label ty =
+  let
+    val cs = TypeBase.constructors_of ty
+    val parts = List.map (fn c =>
+      let val (n, t) = dest_const c
+      in n ^ ":" ^ type_to_string t end) cs
+  in
+    print (label ^ "=");
+    print (String.concatWith "; " parts);
+    print "\n"
+  end;
+
+val _ = emitDatatype "itree_el_typed" ``:('e,'r) itreeTau$itree_el``;
+val _ = emitDatatype "itree_next_typed" ``:('a,'e,'r,'seed) itreeTau$itree_next``;

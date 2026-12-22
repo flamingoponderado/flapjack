@@ -175224,5 +175224,23 @@
   "statement_status": "reviewed_total_function_inhabitants",
   "total_function_inhabitants": ["α"],
   "reviewer": "Source comparison with typed capture iexists_set_typed: iexists (P : α → bool) (itr : (β, γ, α) itree) ⇔ ∃ x, iset itr x ∧ P x. Lean holDivIExists_set keeps the free P then itr in first-occurrence order and the existential x, the return/action/event carriers α, β, γ, renders iexists by holDivIExists, iset by holDivISet, and P x as P x = true, and proves both directions by induction on holDivIExists and on holDivISet. Proof length: HOL 1 derived line; Lean 16 proof lines (about 16x), disclosed beside the declaration. [Nonempty α] is inherited from the HolDivItree carriers and recorded by total_function_inhabitants [α]."
+},
+{
+  "lean_path": "Flapjack/Misc/Itree.lean",
+  "lean_name": "HolItreeEl",
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_el",
+  "hol_line": 32,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with typed capture itree_el_typed: HOL Datatype itree_el = Event 'e | Return 'r | Silence, constructors in that order with Event : 'e, Return : 'r and nullary Silence on the independently parameterised event and return types. Lean HolItreeEl (ε ρ) has exactly those three constructors event : ε -> HolItreeEl ε ρ, ret : ρ -> HolItreeEl ε ρ and silence : HolItreeEl ε ρ, with the same constructor order and payload types; the derived DecidableEq/Repr instances are untagged Lean support and add no constructor or carrier difference. The path-function carrier HolItree is the reviewed rendering of HOL's itree new_type_definition."
+},
+{
+  "lean_path": "Flapjack/Misc/Itree.lean",
+  "lean_name": "HolItreeNext",
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_next",
+  "hol_line": 380,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with typed capture itree_next_typed: HOL Datatype itree_next = Ret' 'r | Tau' 'seed | Vis' 'e ('a -> 'seed), constructors in that order with Ret' : 'r, Tau' : 'seed and Vis' : 'e -> ('a -> 'seed) on the four independent type parameters 'a, 'e, 'r, 'seed. Lean HolItreeNext (α ε ρ seed) has ret : ρ -> HolItreeNext α ε ρ seed, tau : seed -> HolItreeNext α ε ρ seed and vis : ε -> (α -> seed) -> HolItreeNext α ε ρ seed, matching constructor arity, field types, order and all four independent type variables. The carrier is path-function corecursion infrastructure for HolItree."
 }
 ]

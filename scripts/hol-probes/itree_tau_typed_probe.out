@@ -126,3 +126,5 @@ itree_wbisim_weak_upfrom_abs_typed=itree_wbisim (t' :(α, β, γ) itree) (t'' :(
 weak_bisim_upfrom_weak_abs_typed=weak_bisim_upfrom_abs ((abs :α -> (β, γ, δ) itree),abs) (t' :(β, γ, δ) itree) (t'' :(β, γ, δ) itree) ⇔ itree_wbisim t' t''
 cyclic_weak_bisim_upfrom_abs_weak_upfrom_typed=(∀(r :α). weak_bisim_upfrom_abs ((abs :α -> (β, γ, δ) itree),(abs' :α -> (β, γ, δ) itree)) (abs r) (abs' r)) ∧ weak_bisim_upfrom_abs (abs,abs') (t :(β, γ, δ) itree) (t' :(β, γ, δ) itree) ⇒ itree_wbisim t t'
 itree_wbisim_weak_bisim_upfrom_abs_typed=itree_wbisim (t :(α, β, γ) itree) (t' :(α, β, γ) itree) ⇒ weak_bisim_upfrom_abs ((abs :δ -> (α, β, γ) itree),(abs' :δ -> (α, β, γ) itree)) t t'
+itree_el_typed=Event::ε -> (ε, ς) itree_el; Return::ς -> (ε, ς) itree_el; Silence::(ε, ς) itree_el
+itree_next_typed=Ret'::ς -> (α, ε, ς, 'seed) itree_next; Tau'::'seed -> (α, ε, ς, 'seed) itree_next; Vis'::ε -> (α -> 'seed) -> (α, ε, ς, 'seed) itree_next

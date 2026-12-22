@@ -2646,6 +2646,7 @@ run_probe itree_tau_typed_probeScript.sml itree_tau_typed_probe.out \
   itree_wbisim_weak_upfrom_abs_typed weak_bisim_upfrom_weak_abs_typed \
   cyclic_weak_bisim_upfrom_abs_weak_upfrom_typed \
   itree_wbisim_weak_bisim_upfrom_abs_typed \
+  itree_el_typed itree_next_typed \
   "$hol_dir/src/coalgebras/itreeTauScript.sml" "$cake_dir/pancake/semantics"
 run_probe pan_ext_probeScript.sml pan_ext_probe.out \
   ext_ffi ext_locals \

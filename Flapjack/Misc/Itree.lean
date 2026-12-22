@@ -34,6 +34,7 @@ namespace Flapjack
 
 /-- HOL `itree_el` (`itreeTauScript.sml:30-32`): a visible event, a return, or
     a silent step. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_el" 32]
 inductive HolItreeEl (ε ρ : Type) where
   | event (e : ε)
   | ret (r : ρ)
@@ -476,6 +477,7 @@ theorem itree_bisimulation {α ε ρ : Type} (t1 t2 : HolItree α ε ρ) :
 
 /-- HOL `itree_next` (`itreeTauScript.sml:375-381`): the one-step
     observation of a corecursive itree. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "itree_next" 380]
 inductive HolItreeNext (α ε ρ seed : Type) where
   | ret (r : ρ)
   | tau (s : seed)
