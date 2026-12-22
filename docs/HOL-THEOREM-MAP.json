@@ -174884,5 +174884,45 @@
   "statement_status": "reviewed_total_function_inhabitants",
   "total_function_inhabitants": ["ρ"],
   "reviewer": "Source comparison with typed capture iset_thm_typed: HOL states (iset (Ret e) e' ⇔ e = e') ∧ (iset Div e ⇔ F) ∧ (iset (Vis ov f) e ⇔ ∃ i, iset (f i) e). Lean holDivISet_thm keeps the three conjuncts in HOL's order, binder order e, e', ov, f, the result carrier ρ shared across the conjuncts as in the capture, independent input/event type variables per conjunct, and renders = F as ↔ False and the Bool iff as ↔. The proof does the three constructor cases and equality orientations explicitly. Proof length: HOL 1 line; Lean 34 proof lines (about 34x), disclosed beside the declaration. [Nonempty ρ] is recorded by total_function_inhabitants [ρ]."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivIFinite",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "ifinite",
+  "hol_line": 786,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed captures ifinite_rules_typed/ifinite_ind_typed/ifinite_cases_typed and HOL source Inductive ifinite (itreeScript.sml:786-793): HOL declares three rules, ifinite (Ret e), ifinite Div, and (∀ iv, ifinite (f iv)) ⇒ ifinite (Vis ov f). Lean holDivIFinite is the Prop-valued inductive over HolDivItree α ε ρ with the same three constructors ret, div and vis in HOL's order and the same arguments (e; none; f, ov, ∀ iv). HOL's Bool-valued relation is rendered as Prop, matching holDivISet and the other reviewed inductive relations; [Nonempty ρ] is inherited from the HolDivItree carrier and recorded by total_function_inhabitants [ρ]. The sweep no-capture flag is expected: the generated ifinite_rules/ifinite_ind/ifinite_cases captures record the relation constant's signature."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivIFinite_rules",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "ifinite_rules",
+  "hol_line": 786,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with typed capture ifinite_rules_typed: HOL states (∀ e, ifinite (Ret e)) ∧ ifinite Div ∧ ∀ f ov, (∀ iv, ifinite (f iv)) ⇒ ifinite (Vis ov f). Lean holDivIFinite_rules keeps the three conjuncts in HOL's order and binder order e / none / f, ov, renders Ret/Div/Vis by the tagged holDivTreeRet/holDivDiv/holDivVis, and states the implication as →; the proof term is the triple of the inductive constructors. [Nonempty ρ] is inherited from the HolDivItree carrier and recorded by total_function_inhabitants [ρ]. The sweep A flag is an expected false positive: the capture's conjunction is the conclusion conjunction of the three rules, not a premise region."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivIFinite_ind",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "ifinite_ind",
+  "hol_line": 786,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with typed capture ifinite_ind_typed: HOL's induction principle takes a Bool-valued predicate ifinite' on (α,β,γ) itree with the three rule premises conjoined, then concludes ifinite a0 ⇒ ifinite' a0. Lean holDivIFinite_ind renders ifinite' as the Prop-valued predicate HolDivItree α ε ρ → Prop, keeps the three premises as one conjunction hypothesis h (one hypothesis for HOL's ∧), keeps binder order ifinite', a0 and maps the constructors to holDivTreeRet/holDivDiv/holDivVis, and proves it by induction on holDivIFinite. [Nonempty ρ] is recorded by total_function_inhabitants [ρ]. The sweep A flag is an expected false positive: the capture's conjunction is the induction premise bundle, kept as the single hypothesis h, not a dropped premise."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivIFinite_cases",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "ifinite_cases",
+  "hol_line": 786,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with typed capture ifinite_cases_typed: HOL states ifinite a0 ⇔ (∃ e, a0 = Ret e) ∨ a0 = Div ∨ ∃ f ov, a0 = Vis ov f ∧ ∀ iv, ifinite (f iv). Lean holDivIFinite_cases keeps binder order a0, the disjunction order and the existential order f, ov, renders Ret/Div/Vis by holDivTreeRet/holDivDiv/holDivVis, and proves both directions by constructor cases. Proof length: HOL generated case principle (1 line); Lean 10 proof lines (about 10x), disclosed beside the declaration. [Nonempty ρ] is inherited from the HolDivItree carrier and recorded by total_function_inhabitants [ρ]."
 }
 ]

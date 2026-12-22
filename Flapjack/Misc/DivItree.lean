@@ -2112,4 +2112,72 @@ theorem holDivUnfoldErr_eq {α β ε ρ seed : Type} [Nonempty ρ]
                       simp [holDivUnfoldErr, holDivUnfoldErrPath, hf, hrel,
                         holDivRet_rep_cons]
 
+/-- HOL `ifinite` (`itreeScript.sml:786-793`, `Inductive ifinite`): a tree has
+    finitely many reachable nodes. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "ifinite" 786
+  (total_function_inhabitants := [ρ])]
+inductive holDivIFinite {α ε ρ : Type} [Nonempty ρ] :
+    HolDivItree α ε ρ → Prop where
+  | ret (e : ρ) : holDivIFinite (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) e)
+  | div : holDivIFinite (holDivDiv (α := α) (ε := ε) (ρ := ρ))
+  | vis {f : α → HolDivItree α ε ρ} {ov : ε} :
+      (∀ iv : α, holDivIFinite (f iv)) →
+        holDivIFinite (holDivVis (α := α) (ε := ε) (ρ := ρ) ov f)
+
+/-- HOL `ifinite_rules` (`itreeScript.sml:786-793`): the three constructors of
+    `ifinite`. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "ifinite_rules" 786
+  (total_function_inhabitants := [ρ])]
+theorem holDivIFinite_rules {α ε ρ : Type} [Nonempty ρ] :
+    (∀ e : ρ, holDivIFinite (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) e)) ∧
+      holDivIFinite (α := α) (ε := ε) (ρ := ρ) holDivDiv ∧
+      ∀ (f : α → HolDivItree α ε ρ) (ov : ε),
+        (∀ iv : α, holDivIFinite (f iv)) →
+          holDivIFinite (holDivVis (α := α) (ε := ε) (ρ := ρ) ov f) :=
+  ⟨fun e => holDivIFinite.ret e, holDivIFinite.div,
+    fun _ _ h => holDivIFinite.vis h⟩
+
+/-- HOL `ifinite_ind` (`itreeScript.sml:786-793`): induction principle for
+    `ifinite`. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "ifinite_ind" 786
+  (total_function_inhabitants := [ρ])]
+theorem holDivIFinite_ind {α ε ρ : Type} [Nonempty ρ]
+    (ifinite' : HolDivItree α ε ρ → Prop)
+    (h : (∀ e : ρ, ifinite' (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) e)) ∧
+      ifinite' (holDivDiv (α := α) (ε := ε) (ρ := ρ)) ∧
+      (∀ (f : α → HolDivItree α ε ρ) (ov : ε),
+        (∀ iv : α, ifinite' (f iv)) →
+          ifinite' (holDivVis (α := α) (ε := ε) (ρ := ρ) ov f))) :
+    ∀ (a0 : HolDivItree α ε ρ), holDivIFinite a0 → ifinite' a0 := by
+  intro a0 ha
+  induction ha with
+  | ret e => exact h.1 e
+  | div => exact h.2.1
+  | vis hf ih => exact h.2.2 _ _ ih
+
+/-- HOL `ifinite_cases` (`itreeScript.sml:786-793`): the case
+    characterization of `ifinite`. Proof length: HOL generated case principle
+    (1 line); Lean 10 proof lines (about 10x), because the three constructor
+    cases and disjunction order are explicit. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "ifinite_cases" 786
+  (total_function_inhabitants := [ρ])]
+theorem holDivIFinite_cases {α ε ρ : Type} [Nonempty ρ]
+    (a0 : HolDivItree α ε ρ) :
+    holDivIFinite a0 ↔
+      (∃ e : ρ, a0 = holDivTreeRet (α := α) (ε := ε) (ρ := ρ) e) ∨
+      a0 = holDivDiv (α := α) (ε := ε) (ρ := ρ) ∨
+      ∃ (f : α → HolDivItree α ε ρ) (ov : ε),
+        a0 = holDivVis (α := α) (ε := ε) (ρ := ρ) ov f ∧
+          ∀ iv : α, holDivIFinite (f iv) := by
+  constructor
+  · intro h
+    cases h with
+    | ret e => exact Or.inl ⟨e, rfl⟩
+    | div => exact Or.inr (Or.inl rfl)
+    | vis hf => exact Or.inr (Or.inr ⟨_, _, rfl, hf⟩)
+  · rintro (⟨e, rfl⟩ | rfl | ⟨f, ov, rfl, hf⟩)
+    · exact holDivIFinite.ret e
+    · exact holDivIFinite.div
+    · exact holDivIFinite.vis hf
+
 end Flapjack
