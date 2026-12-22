@@ -175144,5 +175144,55 @@
   "statement_status": "reviewed_total_function_inhabitants",
   "total_function_inhabitants": ["ρ"],
   "reviewer": "Source comparison with typed capture ievery_thm_typed: HOL states (ievery P Div ⇔ T) ∧ (ievery P (Ret e) ⇔ P e) ∧ (ievery P (Vis ov f) ⇔ ∀ iv, ievery P (f iv)). Lean holDivIEvery_thm keeps the three conjuncts in HOL's order, binder order P, e, ov, f, the shared return carrier ρ across the conjuncts as in the capture, independent action/event type variables β,γ / δ,ε / ζ,η per conjunct, renders = T as ↔ True, P e as P e = true, and the constructors by holDivDiv/holDivTreeRet/holDivVis; the proof handles each constructor case with holDivIEvery_cases, injectivity and distinctness. Proof length: HOL 1 line; Lean 36 proof lines (about 36x), disclosed beside the declaration. [Nonempty ρ] is recorded by total_function_inhabitants [ρ]."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivIExists",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "iexists",
+  "hol_line": 905,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with typed captures iexists_rules_typed/iexists_ind_typed/iexists_cases_typed and HOL source Inductive iexists (itreeScript.sml:905-910): HOL declares P e ⇒ iexists P (Ret e) and (∃ iv, iexists P (f iv)) ⇒ iexists P (Vis ov f). Lean holDivIExists is the Prop-valued inductive over HolDivItree α ε ρ with parameter P : ρ → Bool, constructors ret (with P e = true) and vis (carrying the witness iv and premise holDivIExists P (f iv), the standard inductive rendering of HOL's existential-premise rule); the derived rules/cases state HOL's ∃ iv premise, HOL's Bool proposition P e is rendered as P e = true, and HOL's Bool-valued relation is rendered as Prop like holDivISet/holDivIFinite. [Nonempty ρ] is inherited from the HolDivItree carrier and recorded by total_function_inhabitants [ρ]. The sweep no-capture flag is expected: the generated iexists_rules/iexists_ind/iexists_cases captures record the relation constant's signature."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivIExists_rules",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "iexists_rules",
+  "hol_line": 905,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with typed capture iexists_rules_typed: HOL states (∀ e, P e ⇒ iexists P (Ret e)) ∧ ∀ f ov, (∃ iv, iexists P (f iv)) ⇒ iexists P (Vis ov f). Lean holDivIExists_rules keeps the two conjuncts in HOL's order and binder order e / f, ov, renders Ret/Vis by holDivTreeRet/holDivVis, P e as P e = true, and the existential premise as ∃ iv; the proof term constructs ret and vis from the induction constructors. [Nonempty ρ] is inherited from the HolDivItree carrier and recorded by total_function_inhabitants [ρ]. The sweep A flag is an expected false positive: the capture's conjunction is the conclusion conjunction of the two rules, not a premise region."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivIExists_ind",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "iexists_ind",
+  "hol_line": 905,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with typed capture iexists_ind_typed: HOL's induction principle takes a Bool-valued predicate iexists' on (β,γ,α) itree with the two rule premises conjoined, then concludes iexists P a0 ⇒ iexists' a0. Lean holDivIExists_ind renders iexists' as a Prop-valued predicate HolDivItree α ε ρ → Prop, keeps binder order P, iexists', a0, keeps the two premises as one conjunction hypothesis h, renders P e as P e = true, keeps the ∃ iv premise, and maps the constructors to holDivTreeRet/holDivVis. [Nonempty ρ] is recorded by total_function_inhabitants [ρ]. The sweep A flag is an expected false positive: the capture's conjunction is the induction premise bundle, kept as the single hypothesis h; the E flag is expected because the capture's α, β, γ appear as the Lean type binders α, ε, ρ."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivIExists_cases",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "iexists_cases",
+  "hol_line": 905,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with typed capture iexists_cases_typed: HOL states iexists P a0 ⇔ (∃ e, a0 = Ret e ∧ P e) ∨ ∃ f ov, a0 = Vis ov f ∧ ∃ iv, iexists P (f iv). Lean holDivIExists_cases keeps binder order P, a0, the disjunction order, the existential order e / f, ov, iv, renders Ret/Vis by holDivTreeRet/holDivVis and P e as P e = true, and proves both directions by constructor cases. [Nonempty ρ] is inherited from the HolDivItree carrier and recorded by total_function_inhabitants [ρ]."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivIExists_thm",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "iexists_thm",
+  "hol_line": 912,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with typed capture iexists_thm_typed: HOL states (iexists P Div ⇔ F) ∧ (iexists P (Ret e) ⇔ P e) ∧ (iexists P (Vis ov f) ⇔ ∃ iv, iexists P (f iv)). Lean holDivIExists_thm keeps the three conjuncts in HOL's order, binder order P, e, ov, f, the shared return carrier ρ across the conjuncts as in the capture, independent action/event type variables β,γ / δ,ε / ζ,η per conjunct, renders = F as ↔ False, P e as P e = true, and the constructors by holDivDiv/holDivTreeRet/holDivVis; the proof handles each constructor case with holDivIExists_cases, injectivity and distinctness. Proof length: HOL 1 line; Lean 37 proof lines (about 37x), disclosed beside the declaration. [Nonempty ρ] is recorded by total_function_inhabitants [ρ]."
 }
 ]

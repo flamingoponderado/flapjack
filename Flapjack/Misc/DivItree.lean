@@ -2768,4 +2768,121 @@ theorem holDivIEvery_thm {ρ β γ δ ε ζ η : Type} [Nonempty ρ]
         exact (holDivIEvery_cases P (holDivVis ov f)).mpr
           (Or.inr (Or.inr ⟨f, ov, rfl, hrec⟩))
 
+/-- HOL `iexists` (`itreeScript.sml:905-910`, `Inductive iexists`): some
+    returned element satisfies `P`. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "iexists" 905
+  (total_function_inhabitants := [ρ])]
+inductive holDivIExists {α ε ρ : Type} [Nonempty ρ] (P : ρ → Bool) :
+    HolDivItree α ε ρ → Prop where
+  | ret {e : ρ} (hp : P e = true) :
+      holDivIExists P (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) e)
+  | vis {f : α → HolDivItree α ε ρ} {ov : ε} {iv : α}
+      (hiv : holDivIExists P (f iv)) :
+      holDivIExists P (holDivVis (α := α) (ε := ε) (ρ := ρ) ov f)
+
+/-- HOL `iexists_rules` (`itreeScript.sml:905-910`): the two constructors of
+    `iexists`. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "iexists_rules" 905
+  (total_function_inhabitants := [ρ])]
+theorem holDivIExists_rules {α ε ρ : Type} [Nonempty ρ] (P : ρ → Bool) :
+    (∀ e : ρ, P e = true →
+      holDivIExists (α := α) (ε := ε) (ρ := ρ) P
+        (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) e)) ∧
+      ∀ (f : α → HolDivItree α ε ρ) (ov : ε),
+        (∃ iv : α, holDivIExists (α := α) (ε := ε) (ρ := ρ) P (f iv)) →
+          holDivIExists (α := α) (ε := ε) (ρ := ρ) P
+            (holDivVis (α := α) (ε := ε) (ρ := ρ) ov f) :=
+  ⟨fun _ hp => holDivIExists.ret hp,
+    fun _ _ ⟨iv, hiv⟩ => holDivIExists.vis (iv := iv) hiv⟩
+
+/-- HOL `iexists_ind` (`itreeScript.sml:905-910`): induction principle for
+    `iexists`. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "iexists_ind" 905
+  (total_function_inhabitants := [ρ])]
+theorem holDivIExists_ind {α ε ρ : Type} [Nonempty ρ]
+    (P : ρ → Bool) (iexists' : HolDivItree α ε ρ → Prop)
+    (h : (∀ e : ρ, P e = true →
+      iexists' (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) e)) ∧
+      (∀ (f : α → HolDivItree α ε ρ) (ov : ε),
+        (∃ iv : α, iexists' (f iv)) →
+          iexists' (holDivVis (α := α) (ε := ε) (ρ := ρ) ov f))) :
+    ∀ a0 : HolDivItree α ε ρ, holDivIExists P a0 → iexists' a0 := by
+  intro a0 ha
+  induction ha with
+  | @ret e hp => exact h.1 e hp
+  | @vis f ov iv hiv ih => exact h.2 f ov ⟨iv, ih⟩
+
+/-- HOL `iexists_cases` (`itreeScript.sml:905-910`): the case
+    characterization of `iexists`. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "iexists_cases" 905
+  (total_function_inhabitants := [ρ])]
+theorem holDivIExists_cases {α ε ρ : Type} [Nonempty ρ]
+    (P : ρ → Bool) (a0 : HolDivItree α ε ρ) :
+    holDivIExists P a0 ↔
+      (∃ e : ρ, a0 = holDivTreeRet e ∧ P e = true) ∨
+      ∃ (f : α → HolDivItree α ε ρ) (ov : ε),
+        a0 = holDivVis ov f ∧ ∃ iv : α, holDivIExists P (f iv) := by
+  constructor
+  · intro h
+    cases h with
+    | @ret e hp => exact Or.inl ⟨e, rfl, hp⟩
+    | @vis f ov iv hiv =>
+        exact Or.inr ⟨f, ov, rfl, iv, hiv⟩
+  · rintro (⟨e, rfl, hp⟩ | ⟨f, ov, rfl, iv, hiv⟩)
+    · exact holDivIExists.ret hp
+    · exact holDivIExists.vis (iv := iv) hiv
+
+/-- HOL `iexists_thm` (`itreeScript.sml:912-918`): the constructor equations
+    for `iexists`. Proof length: HOL 1 line; Lean 37 proof lines (about 37x),
+    because the three conjuncts, constructor cases, injectivity and
+    distinctness are explicit. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "iexists_thm" 912
+  (total_function_inhabitants := [ρ])]
+theorem holDivIExists_thm {ρ β γ δ ε ζ η : Type} [Nonempty ρ]
+    (P : ρ → Bool) (e : ρ) (ov : η) (f : ζ → HolDivItree ζ η ρ) :
+    (holDivIExists (α := β) (ε := γ) (ρ := ρ) P
+        (holDivDiv (α := β) (ε := γ) (ρ := ρ)) ↔ False) ∧
+    (holDivIExists (α := δ) (ε := ε) (ρ := ρ) P
+        (holDivTreeRet (α := δ) (ε := ε) (ρ := ρ) e) ↔ P e = true) ∧
+    (holDivIExists (α := ζ) (ε := η) (ρ := ρ) P
+        (holDivVis (α := ζ) (ε := η) (ρ := ρ) ov f) ↔
+      ∃ iv : ζ, holDivIExists (α := ζ) (ε := η) (ρ := ρ) P (f iv)) := by
+  constructor
+  · constructor
+    · intro h
+      rcases (holDivIExists_cases P holDivDiv).mp h with
+        ⟨e, hdiv, _⟩ | ⟨g, ov', hvis, _, _⟩
+      · exact absurd hdiv.symm
+          ((holDivItree_distinct (α := β) (ε := γ) (ρ := ρ)).1 e)
+      · exact absurd hvis
+          ((holDivItree_distinct (α := β) (ε := γ) (ρ := ρ)).2.2 g ov')
+    · intro h
+      exact False.elim h
+  · constructor
+    · constructor
+      · intro h
+        rcases (holDivIExists_cases P (holDivTreeRet e)).mp h with
+          ⟨e', he, hp⟩ | ⟨g, ov', hvis, _, _⟩
+        · have hee : e = e' := (holDivRet_inj e e').mp he
+          subst e'
+          exact hp
+        · exact absurd hvis
+            ((holDivItree_distinct (α := δ) (ε := ε) (ρ := ρ)).2.1 e g ov')
+      · intro hp
+        exact (holDivIExists_cases P (holDivTreeRet e)).mpr
+          (Or.inl ⟨e, rfl, hp⟩)
+    · constructor
+      · intro h
+        rcases (holDivIExists_cases P (holDivVis ov f)).mp h with
+          ⟨e', he, _⟩ | ⟨g, ov', hvis, iv, hiv⟩
+        · exact absurd he.symm
+            ((holDivItree_distinct (α := ζ) (ε := η) (ρ := ρ)).2.1 e' f ov)
+        · obtain ⟨_, hfg⟩ := (holDivVis_inj ov f ov' g).mp hvis
+          subst g
+          subst ov'
+          exact ⟨iv, hiv⟩
+      · rintro ⟨iv, hiv⟩
+        exact (holDivIExists_cases P (holDivVis ov f)).mpr
+          (Or.inr ⟨f, ov, rfl, iv, hiv⟩)
+
 end Flapjack
