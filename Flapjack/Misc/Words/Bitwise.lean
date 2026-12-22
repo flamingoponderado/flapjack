@@ -329,4 +329,229 @@ theorem holWordLt_negOne_right {width : Nat} [NeZero width]
   rw [holWordLt_negOne_iff.2 n]
   simp
 
+private theorem getLsbD_eq_testBit {width : Nat} (a : BitVec width) (i : Nat) :
+    a.getLsbD i = (decide (i < width) && a.toNat.testBit i) := by
+  by_cases hi : i < width
+  · rw [BitVec.getLsbD_eq_getElem hi, BitVec.getElem_eq_testBit_toNat]
+    simp [hi]
+  · have hge : width ≤ i := Nat.le_of_not_lt hi
+    rw [BitVec.getLsbD_of_ge a i hge]
+    have hlt : a.toNat < 2 ^ i :=
+      Nat.lt_of_lt_of_le a.isLt (Nat.pow_le_pow_right (by decide) hge)
+    rw [Nat.testBit_eq_false_of_lt hlt]
+    simp [hi]
+
+private theorem testBit_toNat_of_ge {width : Nat} (a : BitVec width)
+    {i : Nat} (hi : width ≤ i) : a.toNat.testBit i = false :=
+  Nat.testBit_eq_false_of_lt
+    (Nat.lt_of_lt_of_le a.isLt (Nat.pow_le_pow_right (by decide) hi))
+
+private theorem holWordBits_zero_eq_ofNat {width : Nat} [NeZero width]
+    (h : Nat) (w : BitVec width) :
+    holWordBits h 0 w =
+      (BitVec.ofNat width (w.toNat % 2 ^ (min h (width - 1) + 1)) :
+        BitVec width) := by
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  rw [holWordBits, getLsbD_holFcpWord, BitVec.getLsbD_ofNat,
+    Nat.testBit_mod_two_pow, getLsbD_eq_testBit]
+  simp only [hi, decide_true, Bool.true_and, Nat.add_zero]
+  have hiff : i ≤ min h (width - 1) ↔ i < min h (width - 1) + 1 := by omega
+  by_cases hiw : i < width
+  · simp [hiff]
+  · simp [testBit_toNat_of_ge w (Nat.le_of_not_lt hiw)]
+
+private theorem holWordExtract_zero_eq_ofNat
+    {inWidth : Nat} {outWidth : Nat} [NeZero inWidth] [NeZero outWidth]
+    (a : BitVec inWidth) (h : Nat) :
+    holWordExtractWidth (inWidth := inWidth) (outWidth := outWidth) h 0 a =
+      (BitVec.ofNat outWidth
+        (a.toNat % 2 ^ (min h (inWidth - 1) + 1)) : BitVec outWidth) := by
+  unfold holWordExtractWidth
+  rw [holWordBits_zero_eq_ofNat h a, holSetWidth_ofNat]
+  have hposI : 0 < inWidth := Nat.pos_of_ne_zero (NeZero.ne inWidth)
+  have hmI : min h (inWidth - 1) + 1 ≤ inWidth := by
+    have hle := min_le_right h (inWidth - 1)
+    omega
+  have hlt : a.toNat % 2 ^ (min h (inWidth - 1) + 1) < 2 ^ inWidth := by
+    have hlt' := Nat.mod_lt a.toNat (Nat.two_pow_pos (min h (inWidth - 1) + 1))
+    exact Nat.lt_of_lt_of_le hlt' (Nat.pow_le_pow_right (by decide) hmI)
+  by_cases hle : outWidth ≤ inWidth
+  · rw [if_pos hle]
+  · rw [if_neg hle, Nat.mod_eq_of_lt hlt]
+
+private theorem mod_two_pow_min (n a b : Nat) :
+    (n % 2 ^ a) % 2 ^ b = n % 2 ^ (min a b) := by
+  by_cases hab : b ≤ a
+  · rw [Nat.mod_mod_of_dvd _ (Nat.pow_dvd_pow 2 hab), min_eq_right hab]
+  · have hba : a ≤ b := Nat.le_of_not_le hab
+    have hlt : n % 2 ^ a < 2 ^ b :=
+      Nat.lt_of_lt_of_le (Nat.mod_lt n (Nat.two_pow_pos a))
+        (Nat.pow_le_pow_right (by decide) hba)
+    rw [Nat.mod_eq_of_lt hlt, min_eq_left hba]
+
+private theorem holWordExtract_zero_eq_setWidth
+    {inWidth : Nat} {outWidth : Nat} [NeZero inWidth] [NeZero outWidth]
+    (a : BitVec inWidth) (h : Nat) (hh : outWidth - 1 ≤ h)
+    (hle : outWidth ≤ inWidth) :
+    holWordExtractWidth (inWidth := inWidth) (outWidth := outWidth) h 0 a =
+      a.setWidth outWidth := by
+  rw [holWordExtract_zero_eq_ofNat a h]
+  apply BitVec.eq_of_toNat_eq
+  rw [BitVec.toNat_ofNat, BitVec.toNat_setWidth]
+  have hposO : 0 < outWidth := Nat.pos_of_ne_zero (NeZero.ne outWidth)
+  have hm : outWidth ≤ min h (inWidth - 1) + 1 := by
+    have h1 : outWidth - 1 ≤ min h (inWidth - 1) := by
+      apply le_min
+      · exact hh
+      · omega
+    omega
+  rw [Nat.mod_mod_of_dvd _ (Nat.pow_dvd_pow 2 hm)]
+
+private theorem holSetWidth_add {inWidth : Nat} {outWidth : Nat}
+    [NeZero inWidth] [NeZero outWidth] (a b : BitVec inWidth)
+    (hle : outWidth ≤ inWidth) :
+    (a + b).setWidth outWidth =
+      (a.setWidth outWidth : BitVec outWidth) +
+        (b.setWidth outWidth : BitVec outWidth) := by
+  apply BitVec.eq_of_toNat_eq
+  rw [BitVec.toNat_setWidth, BitVec.toNat_add, BitVec.toNat_add,
+    BitVec.toNat_setWidth, BitVec.toNat_setWidth]
+  rw [Nat.mod_mod_of_dvd _ (Nat.pow_dvd_pow 2 hle)]
+  rw [Nat.add_mod]
+
+private theorem holSetWidth_mul {inWidth : Nat} {outWidth : Nat}
+    [NeZero inWidth] [NeZero outWidth] (a b : BitVec inWidth)
+    (hle : outWidth ≤ inWidth) :
+    (a * b).setWidth outWidth =
+      (a.setWidth outWidth : BitVec outWidth) *
+        (b.setWidth outWidth : BitVec outWidth) := by
+  apply BitVec.eq_of_toNat_eq
+  rw [BitVec.toNat_setWidth, BitVec.toNat_mul, BitVec.toNat_mul,
+    BitVec.toNat_setWidth, BitVec.toNat_setWidth]
+  rw [Nat.mod_mod_of_dvd _ (Nat.pow_dvd_pow 2 hle)]
+  rw [Nat.mul_mod]
+
+/-- Original `WORD_w2w_OVER_ADD` (`wordsScript.sml:2330`):
+    `w2w (a + b) = (dimindex (:α) - 1 -- 0) (w2w a + w2w b)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_w2w_OVER_ADD" 2330
+  (words_as_type_indexed_bitvec)]
+theorem holSetWidth_over_add {inWidth : Nat} {outWidth : Nat}
+    [NeZero inWidth] [NeZero outWidth] (a b : BitVec inWidth) :
+    ((a + b).setWidth outWidth : BitVec outWidth) =
+      holWordBits (inWidth - 1) 0
+        ((a.setWidth outWidth : BitVec outWidth) +
+          (b.setWidth outWidth : BitVec outWidth)) := by
+  rw [holWordBits_zero_eq_ofNat (inWidth - 1)]
+  apply BitVec.eq_of_toNat_eq
+  have hmin : min (inWidth - 1) (outWidth - 1) + 1 = min inWidth outWidth := by
+    have hposI : 0 < inWidth := Nat.pos_of_ne_zero (NeZero.ne inWidth)
+    have hposO : 0 < outWidth := Nat.pos_of_ne_zero (NeZero.ne outWidth)
+    omega
+  simp only [hmin, BitVec.toNat_ofNat, BitVec.toNat_setWidth, BitVec.toNat_add]
+  have hminle : min inWidth outWidth ≤ outWidth := min_le_right _ _
+  have hmin2 : min outWidth (min inWidth outWidth) = min inWidth outWidth :=
+    min_eq_right hminle
+  rw [mod_two_pow_min (a.toNat + b.toNat) inWidth outWidth]
+  rw [mod_two_pow_min (a.toNat % 2 ^ outWidth + b.toNat % 2 ^ outWidth)
+    outWidth (min inWidth outWidth), hmin2]
+  have hlt : (a.toNat % 2 ^ outWidth + b.toNat % 2 ^ outWidth) %
+      2 ^ min inWidth outWidth < 2 ^ outWidth := by
+    have hlt' := Nat.mod_lt (a.toNat % 2 ^ outWidth + b.toNat % 2 ^ outWidth)
+      (Nat.two_pow_pos (min inWidth outWidth))
+    exact Nat.lt_of_lt_of_le hlt' (Nat.pow_le_pow_right (by decide) hminle)
+  rw [Nat.mod_eq_of_lt hlt]
+  have hN_lhs : (a.toNat % 2 ^ outWidth + b.toNat % 2 ^ outWidth) %
+      2 ^ min inWidth outWidth =
+      (a.toNat % 2 ^ min inWidth outWidth +
+        b.toNat % 2 ^ min inWidth outWidth) % 2 ^ min inWidth outWidth := by
+    rw [Nat.add_mod (a.toNat % 2 ^ outWidth) (b.toNat % 2 ^ outWidth)
+      (2 ^ min inWidth outWidth)]
+    rw [mod_two_pow_min a.toNat outWidth (min inWidth outWidth), hmin2,
+      mod_two_pow_min b.toNat outWidth (min inWidth outWidth), hmin2]
+  have hN_rhs : (a.toNat + b.toNat) % 2 ^ min inWidth outWidth =
+      (a.toNat % 2 ^ min inWidth outWidth +
+        b.toNat % 2 ^ min inWidth outWidth) % 2 ^ min inWidth outWidth :=
+    Nat.add_mod a.toNat b.toNat (2 ^ min inWidth outWidth)
+  exact hN_rhs.trans hN_lhs.symm
+
+/-- Original `WORD_w2w_OVER_MUL` (`wordsScript.sml:2336`):
+    `w2w (a * b) = (dimindex (:α) - 1 -- 0) (w2w a * w2w b)`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_w2w_OVER_MUL" 2336
+  (words_as_type_indexed_bitvec)]
+theorem holSetWidth_over_mul {inWidth : Nat} {outWidth : Nat}
+    [NeZero inWidth] [NeZero outWidth] (a b : BitVec inWidth) :
+    ((a * b).setWidth outWidth : BitVec outWidth) =
+      holWordBits (inWidth - 1) 0
+        ((a.setWidth outWidth : BitVec outWidth) *
+          (b.setWidth outWidth : BitVec outWidth)) := by
+  rw [holWordBits_zero_eq_ofNat (inWidth - 1)]
+  apply BitVec.eq_of_toNat_eq
+  have hmin : min (inWidth - 1) (outWidth - 1) + 1 = min inWidth outWidth := by
+    have hposI : 0 < inWidth := Nat.pos_of_ne_zero (NeZero.ne inWidth)
+    have hposO : 0 < outWidth := Nat.pos_of_ne_zero (NeZero.ne outWidth)
+    omega
+  simp only [hmin, BitVec.toNat_ofNat, BitVec.toNat_setWidth, BitVec.toNat_mul]
+  have hminle : min inWidth outWidth ≤ outWidth := min_le_right _ _
+  have hmin2 : min outWidth (min inWidth outWidth) = min inWidth outWidth :=
+    min_eq_right hminle
+  rw [mod_two_pow_min (a.toNat * b.toNat) inWidth outWidth]
+  rw [mod_two_pow_min (a.toNat % 2 ^ outWidth * (b.toNat % 2 ^ outWidth))
+    outWidth (min inWidth outWidth), hmin2]
+  have hlt : (a.toNat % 2 ^ outWidth * (b.toNat % 2 ^ outWidth)) %
+      2 ^ min inWidth outWidth < 2 ^ outWidth := by
+    have hlt' := Nat.mod_lt (a.toNat % 2 ^ outWidth * (b.toNat % 2 ^ outWidth))
+      (Nat.two_pow_pos (min inWidth outWidth))
+    exact Nat.lt_of_lt_of_le hlt' (Nat.pow_le_pow_right (by decide) hminle)
+  rw [Nat.mod_eq_of_lt hlt]
+  have hN_lhs : (a.toNat % 2 ^ outWidth * (b.toNat % 2 ^ outWidth)) %
+      2 ^ min inWidth outWidth =
+      (a.toNat % 2 ^ min inWidth outWidth *
+        (b.toNat % 2 ^ min inWidth outWidth)) % 2 ^ min inWidth outWidth := by
+    rw [Nat.mul_mod (a.toNat % 2 ^ outWidth) (b.toNat % 2 ^ outWidth)
+      (2 ^ min inWidth outWidth)]
+    rw [mod_two_pow_min a.toNat outWidth (min inWidth outWidth), hmin2,
+      mod_two_pow_min b.toNat outWidth (min inWidth outWidth), hmin2]
+  have hN_rhs : (a.toNat * b.toNat) % 2 ^ min inWidth outWidth =
+      (a.toNat % 2 ^ min inWidth outWidth *
+        (b.toNat % 2 ^ min inWidth outWidth)) % 2 ^ min inWidth outWidth :=
+    Nat.mul_mod a.toNat b.toNat (2 ^ min inWidth outWidth)
+  exact hN_rhs.trans hN_lhs.symm
+
+/-- Original `WORD_EXTRACT_OVER_ADD` (`wordsScript.sml:2342`):
+    `dimindex (:β) - 1 ≤ h ∧ dimindex (:β) ≤ dimindex (:α) ⇒
+      (h >< 0) (a + b) = (h >< 0) a + (h >< 0) b`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_EXTRACT_OVER_ADD" 2342
+  (words_as_type_indexed_bitvec)]
+theorem holWordExtract_over_add {inWidth : Nat} {outWidth : Nat}
+    [NeZero inWidth] [NeZero outWidth] (a b : BitVec inWidth) (h : Nat)
+    (hh : outWidth - 1 ≤ h ∧ outWidth ≤ inWidth) :
+    holWordExtractWidth (inWidth := inWidth) (outWidth := outWidth) h 0
+        (a + b) =
+      holWordExtractWidth (inWidth := inWidth) (outWidth := outWidth) h 0 a +
+        holWordExtractWidth (inWidth := inWidth) (outWidth := outWidth) h 0 b := by
+  obtain ⟨hh1, hh2⟩ := hh
+  rw [holWordExtract_zero_eq_setWidth (a + b) h hh1 hh2,
+    holWordExtract_zero_eq_setWidth a h hh1 hh2,
+    holWordExtract_zero_eq_setWidth b h hh1 hh2]
+  exact holSetWidth_add a b hh2
+
+/-- Original `WORD_EXTRACT_OVER_MUL` (`wordsScript.sml:2350`):
+    `dimindex (:β) - 1 ≤ h ∧ dimindex (:β) ≤ dimindex (:α) ⇒
+      (h >< 0) (a * b) = (h >< 0) a * (h >< 0) b`. -/
+@[hol "HOL/src/n-bit/wordsScript.sml" "WORD_EXTRACT_OVER_MUL" 2350
+  (words_as_type_indexed_bitvec)]
+theorem holWordExtract_over_mul {inWidth : Nat} {outWidth : Nat}
+    [NeZero inWidth] [NeZero outWidth] (a b : BitVec inWidth) (h : Nat)
+    (hh : outWidth - 1 ≤ h ∧ outWidth ≤ inWidth) :
+    holWordExtractWidth (inWidth := inWidth) (outWidth := outWidth) h 0
+        (a * b) =
+      holWordExtractWidth (inWidth := inWidth) (outWidth := outWidth) h 0 a *
+        holWordExtractWidth (inWidth := inWidth) (outWidth := outWidth) h 0 b := by
+  obtain ⟨hh1, hh2⟩ := hh
+  rw [holWordExtract_zero_eq_setWidth (a * b) h hh1 hh2,
+    holWordExtract_zero_eq_setWidth a h hh1 hh2,
+    holWordExtract_zero_eq_setWidth b h hh1 hh2]
+  exact holSetWidth_mul a b hh2
+
 end Flapjack
