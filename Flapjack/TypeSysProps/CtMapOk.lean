@@ -16,39 +16,39 @@ Counterpart of `ctMap_ok_merge_imp`
 well-formed constructor maps stays well-formed when their projected type
 identifiers are disjoint.  HOL writes the projection as `SND o SND` over the
 right-nested entry `mlstring list # t list # num`; Lean renders it as
-`fun p => p.2.2` and `o_f` as `holFmapComp`.  `ctMapOk`'s first conjunct is
+`fun p => p.2.2` and `o_f` as the tagged `composeFun`.  `ctMapOk`'s first conjunct is
 already in `FEVERY_ALL_FLOOKUP` lookup form, so the union case analysis uses
 `lookup_union` directly rather than `fevery_funion`.
 -/
 
 namespace Flapjack.TypeSysProps
 open Flapjack Flapjack.TypeSoundInvariants Flapjack.TypeSystemHOL Flapjack.Basis.Pure.MlString
-open Flapjack.SemanticPrimitivesHOL
+open Flapjack.SemanticPrimitivesHOL Flapjack.HolFiniteMapExact
 
 /-- A projected type identifier defined in both maps contradicts the
     disjointness premise over the two projected ranges. -/
 private theorem ctMapRanges_disjoint_contradiction
     (ctMap1 ctMap2 : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
     (hdisj : holDisjoint
-      (holFrange (holFmapComp
+      (holFrange (composeFun
         (fun p : List MlString × List SemanticT × TypeIdent => p.2.2) ctMap1))
-      (holFrange (holFmapComp
+      (holFrange (composeFun
         (fun p : List MlString × List SemanticT × TypeIdent => p.2.2) ctMap2)))
     {stamp1 : Stamp} {tvs1 : List MlString} {ts1 : List SemanticT} {ti : TypeIdent}
     {stamp2 : Stamp} {tvs2 : List MlString} {ts2 : List SemanticT}
     (hleft : ctMap1.lookup stamp1 = some (tvs1, ts1, ti))
     (hright : ctMap2.lookup stamp2 = some (tvs2, ts2, ti)) : False := by
-  have mem1 : ti ∈ holFrange (holFmapComp
+  have mem1 : ti ∈ holFrange (composeFun
       (fun p : List MlString × List SemanticT × TypeIdent => p.2.2) ctMap1) := by
     rw [inFrangeFlookup]
     exact ⟨stamp1, by simp [holFmapComp_lookup, hleft]⟩
-  have mem2 : ti ∈ holFrange (holFmapComp
+  have mem2 : ti ∈ holFrange (composeFun
       (fun p : List MlString × List SemanticT × TypeIdent => p.2.2) ctMap2) := by
     rw [inFrangeFlookup]
     exact ⟨stamp2, by simp [holFmapComp_lookup, hright]⟩
-  have hmem : ti ∈ (holFrange (holFmapComp
+  have hmem : ti ∈ (holFrange (composeFun
       (fun p : List MlString × List SemanticT × TypeIdent => p.2.2) ctMap1) ∩
-      holFrange (holFmapComp
+      holFrange (composeFun
       (fun p : List MlString × List SemanticT × TypeIdent => p.2.2) ctMap2)) :=
     ⟨mem1, mem2⟩
   rw [hdisj] at hmem
@@ -63,9 +63,9 @@ theorem ctMapOk_merge_imp
     (ctMap1 : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
     (ctMap2 : HolFiniteMapExact Stamp (List MlString × List SemanticT × TypeIdent))
     (h : holDisjoint
-          (holFrange (holFmapComp
+          (holFrange (composeFun
             (fun p : List MlString × List SemanticT × TypeIdent => p.2.2) ctMap1))
-          (holFrange (holFmapComp
+          (holFrange (composeFun
             (fun p : List MlString × List SemanticT × TypeIdent => p.2.2) ctMap2)) ∧
         ctMapOk ctMap1 ∧ ctMapOk ctMap2) :
     ctMapOk (ctMap1.union ctMap2) := by

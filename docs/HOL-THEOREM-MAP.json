@@ -155517,7 +155517,7 @@
   "lean_name": "ctMapOk_merge_imp",
   "statement_status": "reviewed_fmap_as_finite_support_relation",
   "fmap_as_finite_support_relation": ["ctMap1", "ctMap2"],
-  "reviewer": "Source comparison with the typed capture ctMap_ok_merge_imp_typed (scripts/hol-probes/type_sys_props_typed_probe.out): ∀(ctMap1 ctMap2 :stamp |-> mlstring list # t list # num). DISJOINT (FRANGE ((SND ∘ SND) o_f ctMap1)) (FRANGE ((SND ∘ SND) o_f ctMap2)) ∧ ctMap_ok ctMap1 ∧ ctMap_ok ctMap2 ⇒ ctMap_ok (ctMap1 ⊌ ctMap2). Lean ctMapOk_merge_imp keeps the binder order ctMap1, ctMap2 over the canonical HolFiniteMapExact carrier and states HOL's conjunction premise as ONE hypothesis; FRANGE is the tagged holFrange, DISJOINT the tagged holDisjoint, o_f the tagged holFmapComp, ⊌ the tagged union, and the SND ∘ SND projection of the right-nested entry is the lambda fun p => p.2.2 on List MlString × List SemanticT × TypeIdent. ctMapOk's first conjunct is already in FEVERY_ALL_FLOOKUP lookup form, so the proof follows HOL's FLOOKUP_FUNION case analysis through lookup_union and IN_FRANGE_FLOOKUP rather than fevery_funion. No other statement difference."
+  "reviewer": "Source comparison with the typed capture ctMap_ok_merge_imp_typed (scripts/hol-probes/type_sys_props_typed_probe.out): ∀(ctMap1 ctMap2 :stamp |-> mlstring list # t list # num). DISJOINT (FRANGE ((SND ∘ SND) o_f ctMap1)) (FRANGE ((SND ∘ SND) o_f ctMap2)) ∧ ctMap_ok ctMap1 ∧ ctMap_ok ctMap2 ⇒ ctMap_ok (ctMap1 ⊌ ctMap2). Lean ctMapOk_merge_imp keeps the binder order ctMap1, ctMap2 over the canonical HolFiniteMapExact carrier and states HOL's conjunction premise as ONE hypothesis; FRANGE is the tagged holFrange, DISJOINT the tagged holDisjoint, o_f the tagged composeFun, ⊌ the tagged union, and the SND ∘ SND projection of the right-nested entry is the lambda fun p => p.2.2 on List MlString × List SemanticT × TypeIdent. ctMapOk's first conjunct is already in FEVERY_ALL_FLOOKUP lookup form, so the proof follows HOL's FLOOKUP_FUNION case analysis through lookup_union and IN_FRANGE_FLOOKUP rather than fevery_funion. No other statement difference."
 },
 {
   "hol_path": "cakeml/basis/pure/mlstringScript.sml",
@@ -158215,7 +158215,7 @@
   "lean_path": "Flapjack/Misc/FmapComp.lean",
   "lean_name": "holFmapComp_lookup",
   "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture FLOOKUP_o_f_typed (scripts/hol-probes/finite_map_defs_typed_probe.out): FLOOKUP ((f :γ -> α) o_f (fm :β |-> γ)) (k :β) = case FLOOKUP fm k of (NONE :γ option) => (NONE :α option) | SOME v => SOME (f v). Lean holFmapComp_lookup keeps the binder order f, g, k and states (holFmapComp f g).lookup k = (g.lookup k).map f, i.e. exactly HOL's case on FLOOKUP with Option.map; the type letters are consistently exchanged (HOL's γ is Lean's β and HOL's α is Lean's γ), so the sweep's three type binders agree. holFmapComp is the untagged canonical translation of HOL's o_f specification (new_specification, MAP_KEYS precedent); the two specification conjuncts are the separately tagged o_f_FDOM and o_f_FAPPLY rows. The equation holds by definition (rfl). No other statement difference."
+  "reviewer": "Source comparison with the typed capture FLOOKUP_o_f_typed (scripts/hol-probes/finite_map_defs_typed_probe.out): FLOOKUP ((f :γ -> α) o_f (fm :β |-> γ)) (k :β) = case FLOOKUP fm k of (NONE :γ option) => (NONE :α option) | SOME v => SOME (f v). Lean holFmapComp_lookup keeps the binder order f, g, k and states (composeFun f g).lookup k = (g.lookup k).map f, i.e. exactly HOL's case on FLOOKUP with Option.map; the type letters are consistently exchanged (HOL's γ is Lean's β and HOL's α is Lean's γ), so the sweep's three type binders agree. composeFun is the tagged o_f definition (o_f_DEF row, fmap_as_finite_support_result, in Flapjack/FiniteMap/ComposeExact.lean); the untagged holFmapComp duplicate was removed, and the two specification conjuncts are the separately tagged o_f_FDOM and o_f_FAPPLY rows. The equation holds by definition (rfl). No other statement difference."
 },
 {
   "hol_path": "HOL/src/finite_maps/finite_mapScript.sml",
@@ -158223,7 +158223,7 @@
   "lean_path": "Flapjack/Misc/FmapComp.lean",
   "lean_name": "holFmapComp_fdom",
   "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture o_f_FDOM_typed (scripts/hol-probes/finite_map_defs_typed_probe.out): ∀(f :β -> γ) (g :α |-> β). FDOM g = FDOM (f o_f g). Lean holFmapComp_fdom keeps the binder order f, g and the same orientation (the source domain on the left), rendering FDOM by HolFiniteMapExact.domain; the proof compares the lookups and observes that Option.map f is none exactly when the source lookup is none. No other statement difference."
+  "reviewer": "Source comparison with the typed capture o_f_FDOM_typed (scripts/hol-probes/finite_map_defs_typed_probe.out): ∀(f :β -> γ) (g :α |-> β). FDOM g = FDOM (f o_f g). Lean holFmapComp_fdom keeps the binder order f, g and the same orientation (the source domain on the left), rendering FDOM by HolFiniteMapExact.domain over the tagged composeFun o_f definition; the proof compares the lookups and observes that Option.map f is none exactly when the source lookup is none. No other statement difference."
 },
 {
   "hol_path": "HOL/src/finite_maps/finite_mapScript.sml",
@@ -158231,7 +158231,7 @@
   "lean_path": "Flapjack/Misc/FmapComp.lean",
   "lean_name": "holFmapComp_fdom'",
   "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed capture FDOM_o_f_typed (scripts/hol-probes/finite_map_defs_typed_probe.out): ∀(f :β -> γ) (g :α |-> β). FDOM (f o_f g) = FDOM g. HOL derives FDOM_o_f as GSYM o_f_FDOM; Lean holFmapComp_fdom' is the same orientation reversed and is proved as the symmetric of holFmapComp_fdom. No other statement difference."
+  "reviewer": "Source comparison with the typed capture FDOM_o_f_typed (scripts/hol-probes/finite_map_defs_typed_probe.out): ∀(f :β -> γ) (g :α |-> β). FDOM (f o_f g) = FDOM g. HOL derives FDOM_o_f as GSYM o_f_FDOM; Lean holFmapComp_fdom' is the same orientation reversed over the tagged composeFun o_f definition and is proved as the symmetric of holFmapComp_fdom. No other statement difference."
 },
 {
   "hol_path": "HOL/src/finite_maps/finite_mapScript.sml",
@@ -158240,7 +158240,7 @@
   "lean_name": "holFmapComp_fapply",
   "statement_status": "reviewed_total_function_inhabitants",
   "total_function_inhabitants": ["β", "γ"],
-  "reviewer": "Source comparison with the typed capture o_f_FAPPLY_typed (scripts/hol-probes/finite_map_defs_typed_probe.out): ∀(f :β -> γ) (g :α |-> β) (x :α). x ∈ FDOM g ⇒ (f o_f g)⟨x⟩ = f g⟨x⟩. Lean holFmapComp_fapply keeps the binder order f, g, x, the single domain premise as one hypothesis, renders FAPPLY twice by holFapply and FDOM by domain. total_function_inhabitants records the two Nonempty instances that render HOL's total FAPPLY: β for the source map's value and γ for the composed map's value. No other statement difference."
+  "reviewer": "Source comparison with the typed capture o_f_FAPPLY_typed (scripts/hol-probes/finite_map_defs_typed_probe.out): ∀(f :β -> γ) (g :α |-> β) (x :α). x ∈ FDOM g ⇒ (f o_f g)⟨x⟩ = f g⟨x⟩. Lean holFmapComp_fapply keeps the binder order f, g, x, the single domain premise as one hypothesis, renders o_f by the tagged composeFun, FAPPLY twice by holFapply and FDOM by domain. total_function_inhabitants records the two Nonempty instances that render HOL's total FAPPLY: β for the source map's value and γ for the composed map's value. No other statement difference."
 },
 {
   "hol_path": "cakeml/semantics/proofs/typeSysPropsScript.sml",
@@ -158249,7 +158249,7 @@
   "lean_name": "o_f_FRANGE2",
   "statement_status": "reviewed_total_function_inhabitants",
   "total_function_inhabitants": ["β", "γ"],
-  "reviewer": "Source comparison with the typed capture o_f_FRANGE2_typed (scripts/hol-probes/type_sys_props_typed_probe.out): ∀(y :α) (f :β -> α) (g :γ |-> β). (∃(x :β). y = f x ∧ x ∈ FRANGE g) ⇒ y ∈ FRANGE (f o_f g). Lean keeps the free-variable binder order y, f, g (HOL quantifies none of them explicitly), renders FRANGE by holFrange and o_f by holFmapComp, and keeps the single implication premise. total_function_inhabitants records the two Nonempty instances that render HOL's total FAPPLY inside FRANGE: β for the source map's value and γ for the composed map's value. The source declaration is [local]."
+  "reviewer": "Source comparison with the typed capture o_f_FRANGE2_typed (scripts/hol-probes/type_sys_props_typed_probe.out): ∀(y :α) (f :β -> α) (g :γ |-> β). (∃(x :β). y = f x ∧ x ∈ FRANGE g) ⇒ y ∈ FRANGE (f o_f g). Lean keeps the free-variable binder order y, f, g (HOL quantifies none of them explicitly), renders FRANGE by holFrange and o_f by the tagged composeFun, and keeps the single implication premise. total_function_inhabitants records the two Nonempty instances that render HOL's total FAPPLY inside FRANGE: β for the source map's value and γ for the composed map's value. The source declaration is [local]."
 },
 {
   "hol_path": "cakeml/compiler/inference/unifyScript.sml",
@@ -158257,7 +158257,7 @@
   "lean_path": "Flapjack/Misc/FmapComp.lean",
   "lean_name": "holFmapComp_id",
   "statement_status": "reviewed_exact",
-  "reviewer": "Source comparison with the typed replay I_o_f_typed (scripts/hol-probes/unify_fmsp_typed_probe.out), because HOL's I_o_f is [local] and not in the theory DB: ∀(m :α |-> β). (I :β -> β) o_f m = m. Lean holFmapComp_id keeps the single binder m and the same equation, rendering combinTheory's I by Lean's id and o_f by the canonical holFmapComp; the proof compares lookups and uses Option.map with id. No other statement difference."
+  "reviewer": "Source comparison with the typed replay I_o_f_typed (scripts/hol-probes/unify_fmsp_typed_probe.out), because HOL's I_o_f is [local] and not in the theory DB: ∀(m :α |-> β). (I :β -> β) o_f m = m. Lean holFmapComp_id keeps the single binder m and the same equation, rendering combinTheory's I by Lean's id and o_f by the tagged composeFun; the proof compares lookups and uses Option.map with id. No other statement difference."
 },
 {
   "hol_path": "cakeml/compiler/backend/backendScript.sml",
