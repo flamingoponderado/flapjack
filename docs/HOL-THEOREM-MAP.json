@@ -174526,5 +174526,183 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with typed capture WORD_EXTRACT_OVER_MUL2_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word) (b :α word) (h :num). h < dimindex (:α) ⇒ ((h >< (0 :num)) (((h >< (0 :num)) a :β word) * ((h >< (0 :num)) b :β word)) :β word) = ((h >< (0 :num)) (a * b) :β word). Lean holWordExtract_over_mul2 keeps binder order a, b, h and the single hypothesis hh : h < inWidth, binds independent input/output widths with separate [NeZero] instances, renders >< 0 by the tagged holWordExtractWidth with outer input/output outWidth and inner output outWidth, and renders * by BitVec multiplication. The proof rewrites every extract by the private holWordExtract_zero_eq_ofNat helper and proves the resulting toNat equality with mod_two_pow_min and Nat.mul_mod. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "HolDivItreeEl",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_el",
+  "hol_line": 40,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture itree_el_typed: HOL Datatype itree_el = Event 'e | Return 'r | Stuck, constructors in that order with event payload 'e, return payload 'r, and nullary Stuck. Lean HolDivItreeEl has exactly those three constructors and payload types event : ε -> HolDivItreeEl ε ρ, ret : ρ -> HolDivItreeEl ε ρ, stuck : HolDivItreeEl ε ρ; the two Carrier type variables match HOL's independently inferred 'e and 'r. Exact datatype correspondence. The path-function itree carrier is the reviewed HolDivItree rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "HolDivItreeNext",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_next",
+  "hol_line": 338,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture itree_next_typed: HOL Datatype itree_next = Ret' 'r | Div' | Vis' 'e ('a -> 'seed), constructors in that order with Ret' : 'r -> ('a,'e,'r,'seed) itree_next, nullary Div' and Vis' : 'e -> ('a -> 'seed) -> ('a,'e,'r,'seed) itree_next. Lean HolDivItreeNext has ret : ρ -> HolDivItreeNext α ε ρ seed, div, and vis : ε -> (α -> seed) -> HolDivItreeNext α ε ρ seed. Constructor arity, field types and the four independent type variables match exactly. Exact datatype correspondence (carrier infrastructure for the reviewed HolDivItree path-function rendering)."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivBisimulation",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_bisimulation",
+  "hol_line": 520,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture itree_bisimulation_typed: forall t1 t2, t1 = t2 iff exists R. R t1 t2 and (forall x t. R (Ret x) t ==> t = Ret x) and (forall t. R Div t ==> t = Div) and forall a f t. R (Vis a f) t ==> exists b g. t = Vis a g and forall s. R (f s) (g s). Lean holDivBisimulation keeps the same relation carrier, the four clauses in HOL's order and all binders (x, t, a, f, b, g, s); HOL's vacuous unused existential binder b : δ is omitted as documented beside the declaration, since it does not constrain any clause or term. Equality is rep equality via holDivItree_ext_rep. total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carrier's holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivEl",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_el_def",
+  "hol_line": 469,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed replay itree_el_def_original_typed: HOL defines itree_el t [] = itree_CASE t (\\r. Return r) Stuck (\\e g. Event e) and itree_el t (a::ns) = itree_CASE t (\\r. Return ARB) (Return ARB) (\\e g. itree_el (g a) ns). Lean holDivEl t path recurses on List α with the same [] and a::ns equations, replacing itree_CASE by the tagged holDivCase and Return ARB by .ret (holArb ρ). The binder order t, a, ns matches the source's first occurrence order, and bad paths use the reviewed holArb rendering recorded by total_function_inhabitants [ρ]."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivEl_def",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_el_def",
+  "hol_line": 476,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["β", "ε", "θ", "μ"],
+  "reviewer": "Source comparison with the typed capture itree_el_def_typed (the allow_rebind theorem): the six conjuncts in HOL's order are itree_el (Ret r) [] = Return r, itree_el Div [] = Stuck, itree_el (Vis e g) [] = Event e, itree_el (Ret r) (a::ns) = Return ARB, itree_el Div (a::ns) = Return ARB, and itree_el (Vis e g) (a::ns) = itree_el (g a) ns. Lean holDivEl_def keeps all six conjuncts, binder order r, e, g, a, ns, Return/Stuck/Event mapped to HolDivItreeEl ret/stuck/event, and every independent type variable of the capture (α,β,γ,δ,ε,ζ,η,θ,ι,κ,κ',μ). The two Return ARB occurrences render as holArb at β and μ respectively; total_function_inhabitants lists β, ε, θ, μ for the [Nonempty] instances carried by the HolDivItree results and the holArb rendering. No premise added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivEl_eqv",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_el_eqv",
+  "hol_line": 487,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture itree_el_eqv_typed: forall t1 t2, t1 = t2 iff forall path, itree_el t1 path = itree_el t2 path. Lean holDivEl_eqv keeps both tree binders, the iff, and the universal path binder; itree_el is holDivEl, equality is rep equality via holDivItree_ext_rep, and the forward/backward directions compare the path observations exactly as HOL. total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carrier's holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivCase_elim",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_CASE_elim",
+  "hol_line": 324,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["δ"],
+  "reviewer": "Source comparison with the typed capture itree_CASE_elim_typed: forall f. f (itree_CASE t ret div vis) iff (exists r. t = Ret r and f (ret r)) or (t = Div and f div) or exists a g. t = Vis a g and f (vis a g). Lean holDivCase_elim keeps the explicit f binder first and free variables t, ret, div, vis in first-occurrence order, with the same three disjuncts over HolDivItree and constructors ret/div/vis mapped to holDivTreeRet/holDivDiv/holDivVis. HOL's Bool-valued f is the Prop-valued predicate f : α -> Prop, matching the reviewed itreeTau itree_CASE_elim rendering. total_function_inhabitants records the [Nonempty δ] instance inherited through the HolDivItree carrier's holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivCase_cong",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_CASE_cong",
+  "hol_line": 543,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture itree_CASE_cong_typed: forall M M' ret div vis ret' div' vis'. M = M' and (forall x. M' = Ret x ==> ret x = ret' x) and (M' = Div ==> div = div') and (forall a g. M' = Vis a g ==> vis a g = vis' a g) ==> itree_CASE M ret div vis = itree_CASE M' ret' div' vis'. Lean holDivCase_cong keeps the same binder order M M' ret div vis ret' div' vis' and the whole conjunction as ONE hypothesis, with itree_CASE mapped to holDivCase and constructors to the HolDivItree constructors; the proof substitutes M = M', cases M' and applies the matching conjunct. total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carrier's holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holIflat",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "iflat_def",
+  "hol_line": 596,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture iflat_def_typed: forall itr : (α,β,(α,β,γ) itree) itree, iflat itr = itree_unfold (lambda x. case x of INL(Ret (Ret r0)) => Ret' r0 | INL(Ret Div) => Div' | INL(Ret (Vis e f)) => Vis' e (lambda i. INR (f i)) | INL Div => Div' | INL (Vis e f) => Vis' e (lambda i. INL (f i)) | INR (Ret r) => Ret' r | INR Div => Div' | INR (Vis e f) => Vis' e (lambda i. INR (f i))) (INL itr). Lean holIflat applies holDivUnfold to the same sum seed and the same nine clauses via holIflatStep, with holDivUnfold/holDivCase and Sum.inl/Sum.inr rendering itree_unfold/itree_CASE and the HOL sum; the INL(Ret r) branch cases r into Ret/Div/Vis via holDivCase and returns the same Ret'/Div'/Vis' constructors. The recursion matches clause for clause and the result type is HolDivItree α ε ρ. total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carriers' holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holIflat_div",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "iflat_div",
+  "hol_line": 611,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture iflat_div_typed: iflat Div = Div. Lean holIflat_div states the same equation at the HolDivItree carriers, with both Div constructors mapped to holDivDiv; the proof unfolds holIflat and holDivUnfold_eq and simplifies the Div branch. total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carriers' holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holIflat_ret",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "iflat_ret",
+  "hol_line": 617,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture iflat_ret_typed: forall r : (α,β,γ) itree, iflat (Ret r) = r. Lean holIflat_ret keeps the same return-tree binder r and equation, with outer Ret mapped to holDivTreeRet and iflat to holIflat. The proof cases r into Ret/Div/Vis as HOL does, uses the one-step unfolding, and closes the Vis case with the holDivUnfold_inr helper proving that the right summand unfolds to the identity. total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carriers' holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holIflat_vis",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "iflat_vis",
+  "hol_line": 631,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture iflat_vis_typed: forall ov f, iflat (Vis ov f) = Vis ov (iflat o f). Lean holIflat_vis keeps binder order ov, f and the same equation, rendering Vis by holDivVis, function composition by fun a => holIflat (f a), and the input/output carriers as (α,ε,(α,ε,ρ)) and (α,ε,ρ) itree. The proof unfolds holIflat and holDivUnfold_eq, reduces holDivCase on the Vis constructor, and rewrites the tail by holDivTail_holDivVis. total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carriers' holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holImap",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "imap_def",
+  "hol_line": 656,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["δ", "γ"],
+  "reviewer": "Source comparison with the typed capture imap_def_typed: forall g : δ -> γ and itr : (α,β,δ) itree, imap g itr = itree_unfold (lambda x. itree_CASE x (lambda r. Ret' (g r)) Div' (lambda e f. Vis' e f)) itr. Lean holImap keeps binder order g, itr and the same corecursion, replacing itree_unfold by holDivUnfold and itree_CASE by holDivCase with the same Ret g, Div, and Vis clauses; the result carrier is HolDivItree α ε γ. The source's α,β,δ,γ type variables map to Lean α,ε,δ,γ independently, and total_function_inhabitants records [Nonempty δ] and [Nonempty γ] inherited through the input and output HolDivItree carriers' holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holImap_ret",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "imap_ret",
+  "hol_line": 664,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["δ", "γ"],
+  "reviewer": "Source comparison with the typed capture imap_ret_typed: forall g : δ -> γ and rv : δ, imap g (Ret rv) = Ret (g rv). Lean holImap_ret keeps binder order g, rv, maps Ret to holDivTreeRet and imap to holImap, and retains both independent result carriers δ and γ. The proof unfolds holImap and holDivUnfold_eq and simplifies the Ret branch. total_function_inhabitants records [Nonempty δ] and [Nonempty γ] inherited through the input and output HolDivItree carriers' holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holImap_div",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "imap_div",
+  "hol_line": 670,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["δ", "γ"],
+  "reviewer": "Source comparison with the typed capture imap_div_typed: forall g : δ -> γ, imap g Div = Div. Lean holImap_div keeps binder g, maps imap to holImap and Div to holDivDiv at the respective independent carriers δ and γ, and proves the equality by unfolding holImap and holDivUnfold_eq. total_function_inhabitants records [Nonempty δ] and [Nonempty γ] inherited through the input and output HolDivItree carriers' holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holImap_vis",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "imap_vis",
+  "hol_line": 676,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["δ", "γ"],
+  "reviewer": "Source comparison with the typed capture imap_vis_typed: forall f : δ -> γ, ov : β, g : α -> (α,β,δ) itree, imap f (Vis ov g) = Vis ov (imap f o g). Lean holImap_vis keeps binder order f, ov, g, maps Vis to holDivVis and composition to fun a => holImap f (g a), and proves the equation by unfolding holImap and holDivUnfold_eq and simplifying holDivCase on the Vis constructor. total_function_inhabitants records [Nonempty δ] and [Nonempty γ] inherited through the input and output HolDivItree carriers' holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holIbind",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "ibind_def",
+  "hol_line": 721,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["δ", "γ"],
+  "reviewer": "Source comparison with the typed capture ibind_def_typed: forall itr : (α,β,δ) itree and f : δ -> (α,β,γ) itree, ibind itr f = iflat (imap f itr). Lean holIbind keeps binder order itr, f and the same equation, rendering ibind/iflat/imap by holIbind/holIflat/holImap at the appropriate instantiated result types (imap at result HolDivItree α ε γ); total_function_inhabitants records [Nonempty δ] and [Nonempty γ] inherited through the input and output HolDivItree carriers' holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holIbind_left_id",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "ibind_left_id",
+  "hol_line": 725,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["δ", "γ"],
+  "reviewer": "Source comparison with the typed capture ibind_left_id_typed: forall itr : δ and f : δ -> (α,β,γ) itree, ibind (Ret itr) f = f itr. Lean holIbind_left_id keeps binder order itr, f, maps Ret to holDivTreeRet and ibind to holIbind, and rewrites through holImap_ret and holIflat_ret. total_function_inhabitants records [Nonempty δ] and [Nonempty γ] inherited through the input and output HolDivItree carriers' holArb rendering."
 }
 ]

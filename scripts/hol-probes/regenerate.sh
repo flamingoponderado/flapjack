@@ -2481,6 +2481,26 @@ run_probe itree_div_typed_probeScript.sml itree_div_typed_probe.out \
   itree_CASE_def_typed Ret_11_typed Vis_11_typed itree_11_typed \
   itree_distinct_typed itree_cases_typed itree_CASE_typed \
   itree_CASE_eq_typed itree_unfold_typed itree_unfold_err_typed \
+  itree_el_typed itree_next_typed itree_el_def_original_typed \
+  itree_CASE_elim_typed itree_el_def_typed itree_el_eqv_typed \
+  itree_bisimulation_typed itree_CASE_cong_typed datatype_itree_typed \
+  iflat_def_typed iflat_div_typed iflat_ret_typed iflat_vis_typed \
+  iflat_eq_ret_typed iflat_eq_vis_typed iflat_eq_div_typed \
+  imap_def_typed imap_ret_typed imap_div_typed imap_vis_typed \
+  imap_eq_ret_typed imap_eq_vis_typed imap_eq_div_typed imap_id_typed \
+  imap_composition_typed ibind_def_typed ibind_left_id_typed \
+  ibind_right_id_typed ibind_eq_ret_typed ibind_eq_div_typed \
+  ibind_eq_vis_typed ibind_assoc_typed iset_rules_typed iset_ind_typed \
+  iset_cases_typed iset_thm_typed ifinite_rules_typed ifinite_ind_typed \
+  ifinite_cases_typed itruncate_def_typed itruncate_ret_typed \
+  itruncate_implies_ifinite_typed iset_truncate_typed iset_flat_1_typed \
+  iset_flat_2_typed iset_flat_typed iset_map_1_typed iset_map_2_typed \
+  iset_map_typed at_path_rules_typed at_path_ind_typed at_path_cases_typed \
+  at_path_thm_typed at_path_implies_iset_typed iset_iff_exists_path_typed \
+  ievery_rules_typed ievery_coind_typed ievery_cases_typed ievery_thm_typed \
+  iexists_rules_typed iexists_ind_typed iexists_cases_typed \
+  iexists_thm_typed not_ievery_exists_typed ievery_set_typed \
+  iexists_set_typed \
   "$hol_dir/src/coalgebras/itreeScript.sml" "$cake_dir/pancake/semantics"
 run_probe itree_semantics_typed_probeScript.sml itree_semantics_typed_probe.out \
   exp_val_exn_typed decl_ctxt_frame_typed decl_ctxt_typed \
