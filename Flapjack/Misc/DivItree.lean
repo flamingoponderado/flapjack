@@ -2,6 +2,7 @@ module
 
 public import Flapjack.HolRef
 public import Flapjack.HolArb
+public import Mathlib.Order.FixedPoints
 
 @[expose] public section
 
@@ -2610,5 +2611,161 @@ theorem holDivISet_iff_exists_path {α ε ρ : Type} [Nonempty ρ]
         exact ⟨(ov, i) :: p, holDivAtPath.vis hp⟩
   · rintro ⟨p, hp⟩
     exact holDivAtPath_implies_iset itree p e hp
+
+/-- Flapjack infrastructure: the monotone rule functional whose greatest fixed
+    point renders HOL's `CoInductive ievery` (`itreeScript.sml:888-895`). -/
+def holIEveryFunctional {α ε ρ : Type} [Nonempty ρ] (P : ρ → Bool) :
+    Set (HolDivItree α ε ρ) →o Set (HolDivItree α ε ρ) where
+  toFun S :=
+    {t | t = holDivDiv ∨
+      (∃ e : ρ, t = holDivTreeRet e ∧ P e = true) ∨
+      ∃ (f : α → HolDivItree α ε ρ) (ov : ε),
+        t = holDivVis ov f ∧ ∀ iv : α, f iv ∈ S}
+  monotone' R S hRS := by
+    intro t ht
+    rcases ht with h | ⟨e, he, hp⟩ | ⟨f, ov, hvis, hrec⟩
+    · exact Or.inl h
+    · exact Or.inr (Or.inl ⟨e, he, hp⟩)
+    · exact Or.inr (Or.inr ⟨f, ov, hvis, fun iv => hRS (hrec iv)⟩)
+
+/-- Flapjack infrastructure: the greatest fixed point of the `ievery` rule
+    functional. -/
+def HolDivIEverySet {α ε ρ : Type} [Nonempty ρ] (P : ρ → Bool) :
+    Set (HolDivItree α ε ρ) :=
+  (holIEveryFunctional P).gfp
+
+/-- HOL `ievery` (`itreeScript.sml:888-895`, `CoInductive ievery`): every
+    returned element satisfies `P`. The Bool-valued HOL relation is rendered as
+    a Prop, as the greatest fixed point of its monotone rule functional. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "ievery" 888
+  (total_function_inhabitants := [ρ])]
+def holDivIEvery {α ε ρ : Type} [Nonempty ρ] (P : ρ → Bool)
+    (t : HolDivItree α ε ρ) : Prop :=
+  t ∈ HolDivIEverySet P
+
+/-- HOL `ievery_coind` (`itreeScript.sml:888-895`): coinduction principle for
+    `ievery`. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "ievery_coind" 888
+  (total_function_inhabitants := [ρ])]
+theorem holDivIEvery_coind {α ε ρ : Type} [Nonempty ρ]
+    (P : ρ → Bool) (ievery' : HolDivItree α ε ρ → Prop)
+    (h : ∀ a0 : HolDivItree α ε ρ, ievery' a0 →
+      a0 = holDivDiv ∨
+      (∃ e : ρ, a0 = holDivTreeRet e ∧ P e = true) ∨
+      ∃ (f : α → HolDivItree α ε ρ) (ov : ε),
+        a0 = holDivVis ov f ∧ ∀ iv : α, ievery' (f iv)) :
+    ∀ a0 : HolDivItree α ε ρ, ievery' a0 → holDivIEvery P a0 := by
+  intro a0 ha0
+  have hsub : {t | ievery' t} ≤ holIEveryFunctional P {t | ievery' t} := by
+    intro t ht
+    rcases h t ht with hdiv | ⟨e, hret, hp⟩ | ⟨f, ov, hvis, hrec⟩
+    · exact Or.inl hdiv
+    · exact Or.inr (Or.inl ⟨e, hret, hp⟩)
+    · exact Or.inr (Or.inr ⟨f, ov, hvis, fun iv => hrec iv⟩)
+  exact OrderHom.le_gfp (f := holIEveryFunctional P) hsub ha0
+
+/-- HOL `ievery_cases` (`itreeScript.sml:888-895`): the case characterization
+    of `ievery`. Proof length: HOL generated case principle (1 line); Lean 15
+    proof lines (about 15x), because the greatest-fixed-point unfolding and
+    both directions are explicit. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "ievery_cases" 888
+  (total_function_inhabitants := [ρ])]
+theorem holDivIEvery_cases {α ε ρ : Type} [Nonempty ρ]
+    (P : ρ → Bool) (a0 : HolDivItree α ε ρ) :
+    holDivIEvery P a0 ↔
+      a0 = holDivDiv ∨
+      (∃ e : ρ, a0 = holDivTreeRet e ∧ P e = true) ∨
+      ∃ (f : α → HolDivItree α ε ρ) (ov : ε),
+        a0 = holDivVis ov f ∧ ∀ iv : α, holDivIEvery P (f iv) := by
+  constructor
+  · intro h
+    unfold holDivIEvery HolDivIEverySet at h
+    rw [← OrderHom.map_gfp] at h
+    rcases h with hdiv | ⟨e, hret, hp⟩ | ⟨f, ov, hvis, hrec⟩
+    · exact Or.inl hdiv
+    · exact Or.inr (Or.inl ⟨e, hret, hp⟩)
+    · exact Or.inr (Or.inr ⟨f, ov, hvis, fun iv => hrec iv⟩)
+  · intro h
+    unfold holDivIEvery HolDivIEverySet
+    rw [← OrderHom.map_gfp]
+    rcases h with hdiv | ⟨e, hret, hp⟩ | ⟨f, ov, hvis, hrec⟩
+    · exact Or.inl hdiv
+    · exact Or.inr (Or.inl ⟨e, hret, hp⟩)
+    · exact Or.inr (Or.inr ⟨f, ov, hvis, fun iv => hrec iv⟩)
+
+/-- HOL `ievery_rules` (`itreeScript.sml:888-895`): the three rules of
+    `ievery`. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "ievery_rules" 888
+  (total_function_inhabitants := [ρ])]
+theorem holDivIEvery_rules {α ε ρ : Type} [Nonempty ρ] (P : ρ → Bool) :
+    holDivIEvery (α := α) (ε := ε) (ρ := ρ) P
+        (holDivDiv (α := α) (ε := ε) (ρ := ρ)) ∧
+      (∀ e : ρ, P e = true →
+        holDivIEvery (α := α) (ε := ε) (ρ := ρ) P
+          (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) e)) ∧
+      ∀ (f : α → HolDivItree α ε ρ) (ov : ε),
+        (∀ iv : α, holDivIEvery (α := α) (ε := ε) (ρ := ρ) P (f iv)) →
+          holDivIEvery (α := α) (ε := ε) (ρ := ρ) P
+            (holDivVis (α := α) (ε := ε) (ρ := ρ) ov f) := by
+  refine ⟨?_, ?_, ?_⟩
+  · exact (holDivIEvery_cases P holDivDiv).mpr (Or.inl rfl)
+  · intro e hp
+    exact (holDivIEvery_cases P (holDivTreeRet e)).mpr
+      (Or.inr (Or.inl ⟨e, rfl, hp⟩))
+  · intro f ov h
+    exact (holDivIEvery_cases P (holDivVis ov f)).mpr
+      (Or.inr (Or.inr ⟨f, ov, rfl, h⟩))
+
+/-- HOL `ievery_thm` (`itreeScript.sml:897-903`): the constructor equations
+    for `ievery`. Proof length: HOL 1 line; Lean 36 proof lines (about 36x),
+    because the three conjuncts, constructor cases, injectivity and
+    distinctness are explicit. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "ievery_thm" 897
+  (total_function_inhabitants := [ρ])]
+theorem holDivIEvery_thm {ρ β γ δ ε ζ η : Type} [Nonempty ρ]
+    (P : ρ → Bool) (e : ρ) (ov : η) (f : ζ → HolDivItree ζ η ρ) :
+    (holDivIEvery (α := β) (ε := γ) (ρ := ρ) P
+        (holDivDiv (α := β) (ε := γ) (ρ := ρ)) ↔ True) ∧
+    (holDivIEvery (α := δ) (ε := ε) (ρ := ρ) P
+        (holDivTreeRet (α := δ) (ε := ε) (ρ := ρ) e) ↔ P e = true) ∧
+    (holDivIEvery (α := ζ) (ε := η) (ρ := ρ) P
+        (holDivVis (α := ζ) (ε := η) (ρ := ρ) ov f) ↔
+      ∀ iv : ζ, holDivIEvery (α := ζ) (ε := η) (ρ := ρ) P (f iv)) := by
+  constructor
+  · constructor
+    · intro h
+      trivial
+    · intro _
+      exact (holDivIEvery_cases P holDivDiv).mpr (Or.inl rfl)
+  · constructor
+    · constructor
+      · intro h
+        rcases (holDivIEvery_cases P (holDivTreeRet e)).mp h with
+          hdiv | ⟨e', he, hp⟩ | ⟨g, ov', hvis, _⟩
+        · exact absurd hdiv
+            ((holDivItree_distinct (α := δ) (ε := ε) (ρ := ρ)).1 e)
+        · have hee : e = e' := (holDivRet_inj e e').mp he
+          subst e'
+          exact hp
+        · exact absurd hvis
+            ((holDivItree_distinct (α := δ) (ε := ε) (ρ := ρ)).2.1 e g ov')
+      · intro hp
+        exact (holDivIEvery_cases P (holDivTreeRet e)).mpr
+          (Or.inr (Or.inl ⟨e, rfl, hp⟩))
+    · constructor
+      · intro h
+        rcases (holDivIEvery_cases P (holDivVis ov f)).mp h with
+          hdiv | ⟨e', he, _⟩ | ⟨g, ov', hvis, hrec⟩
+        · exact absurd hdiv.symm
+            ((holDivItree_distinct (α := ζ) (ε := η) (ρ := ρ)).2.2 f ov)
+        · exact absurd he.symm
+            ((holDivItree_distinct (α := ζ) (ε := η) (ρ := ρ)).2.1 e' f ov)
+        · obtain ⟨_, hfg⟩ := (holDivVis_inj ov f ov' g).mp hvis
+          subst g
+          subst ov'
+          exact hrec
+      · intro hrec
+        exact (holDivIEvery_cases P (holDivVis ov f)).mpr
+          (Or.inr (Or.inr ⟨f, ov, rfl, hrec⟩))
 
 end Flapjack

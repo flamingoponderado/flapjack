@@ -175094,5 +175094,55 @@
   "statement_status": "reviewed_total_function_inhabitants",
   "total_function_inhabitants": ["ρ"],
   "reviewer": "Source comparison with typed capture iset_iff_exists_path_typed: iset itree e ⇔ ∃ p, at_path itree p e. Lean holDivISet_iff_exists_path keeps binder order itree, e and the existential p, renders iset by holDivISet and at_path by holDivAtPath, proves the forward direction by induction on holDivISet with the empty path for ret and (ov, i) :: p for vis, and the reverse direction by holDivAtPath_implies_iset. [Nonempty ρ] is recorded by total_function_inhabitants [ρ]."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivIEvery",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "ievery",
+  "hol_line": 888,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with typed captures ievery_rules_typed/ievery_coind_typed/ievery_cases_typed and HOL source CoInductive ievery (itreeScript.sml:888-895): HOL declares the three rules ievery P Div, P e ⇒ ievery P (Ret e), and (∀ iv, ievery P (f iv)) ⇒ ievery P (Vis ov f). Lean holDivIEvery is the Prop-valued predicate over HolDivItree α ε ρ rendered as the greatest fixed point of the monotone rule functional holIEveryFunctional (untagged Flapjack infrastructure whose clauses match HOL's div/ret/vis rules, with P : ρ → Bool and HOL's Bool proposition P e rendered as P e = true); HOL's Bool-valued coinductive relation is rendered as Prop like the other reviewed relations. [Nonempty ρ] is inherited from the HolDivItree carrier and recorded by total_function_inhabitants [ρ]. The sweep no-capture flag is expected: the generated ievery_rules/ievery_coind/ievery_cases captures record the relation constant's signature."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivIEvery_coind",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "ievery_coind",
+  "hol_line": 888,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with typed capture ievery_coind_typed: HOL's coinduction principle states ∀ P ievery', (∀ a0, ievery' a0 ⇒ a0 = Div ∨ (∃ e, a0 = Ret e ∧ P e) ∨ ∃ f ov, a0 = Vis ov f ∧ ∀ iv, ievery' (f iv)) ⇒ ∀ a0, ievery' a0 ⇒ ievery P a0. Lean holDivIEvery_coind keeps binder order P, ievery', a0, renders ievery' as a Prop-valued predicate on HolDivItree α ε ρ, keeps the disjunction order and constructors holDivDiv/holDivTreeRet/holDivVis, and proves by OrderHom.le_gfp with the set of trees satisfying ievery' as the companion. [Nonempty ρ] is recorded by total_function_inhabitants [ρ]."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivIEvery_cases",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "ievery_cases",
+  "hol_line": 888,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with typed capture ievery_cases_typed: HOL states ievery P a0 ⇔ a0 = Div ∨ (∃ e, a0 = Ret e ∧ P e) ∨ ∃ f ov, a0 = Vis ov f ∧ ∀ iv, ievery P (f iv). Lean holDivIEvery_cases keeps binder order P, a0, the disjunction order, the constructors holDivDiv/holDivTreeRet/holDivVis, renders P e as P e = true, and proves both directions by unfolding the greatest fixed point. Proof length: HOL generated case principle (1 line); Lean 15 proof lines (about 15x), disclosed beside the declaration. [Nonempty ρ] is recorded by total_function_inhabitants [ρ]."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivIEvery_rules",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "ievery_rules",
+  "hol_line": 888,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with typed capture ievery_rules_typed: HOL states ievery P Div ∧ (∀ e, P e ⇒ ievery P (Ret e)) ∧ ∀ f ov, (∀ iv, ievery P (f iv)) ⇒ ievery P (Vis ov f). Lean holDivIEvery_rules keeps the three conjuncts in HOL's order and binder order P / e / f, ov, renders Ret/Div/Vis by holDivTreeRet/holDivDiv/holDivVis and P e as P e = true, and discharges each rule through holDivIEvery_cases. [Nonempty ρ] is inherited from the HolDivItree carrier and recorded by total_function_inhabitants [ρ]. The sweep A flag is an expected false positive: the capture's conjunction is the conclusion conjunction of the three rules, not a premise region."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivIEvery_thm",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "ievery_thm",
+  "hol_line": 897,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with typed capture ievery_thm_typed: HOL states (ievery P Div ⇔ T) ∧ (ievery P (Ret e) ⇔ P e) ∧ (ievery P (Vis ov f) ⇔ ∀ iv, ievery P (f iv)). Lean holDivIEvery_thm keeps the three conjuncts in HOL's order, binder order P, e, ov, f, the shared return carrier ρ across the conjuncts as in the capture, independent action/event type variables β,γ / δ,ε / ζ,η per conjunct, renders = T as ↔ True, P e as P e = true, and the constructors by holDivDiv/holDivTreeRet/holDivVis; the proof handles each constructor case with holDivIEvery_cases, injectivity and distinctness. Proof length: HOL 1 line; Lean 36 proof lines (about 36x), disclosed beside the declaration. [Nonempty ρ] is recorded by total_function_inhabitants [ρ]."
 }
 ]
