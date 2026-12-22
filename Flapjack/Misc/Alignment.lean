@@ -453,6 +453,7 @@ private theorem holMask_and {width : Nat} [NeZero width] (l k : Nat) :
 
 /-- Original `align_align_MAX` (`alignmentScript.sml:323`): composing
     alignments clears the larger number of low bits. -/
+-- Proof length: HOL 2 lines; Lean 2 proof lines + 14 helper lines (about 8x).
 @[hol "HOL/src/n-bit/alignmentScript.sml" "align_align_MAX" 323
   (words_as_type_indexed_bitvec)]
 theorem holAlign_max {width : Nat} [NeZero width] (k l : Nat) (w : BitVec width) :
@@ -1496,6 +1497,7 @@ private theorem holWordBits_zero_eq_mask {width : Nat} [NeZero width] (p : Nat)
 
 /-- Original `aligned_extract` (`alignmentScript.sml:116`):
 `aligned p w ⇔ p = 0 ∨ (p - 1 >< 0) w = 0w`. -/
+-- Proof length: HOL 11 lines; Lean 21 proof lines + 7 helper lines (about 2.5x).
 @[hol "HOL/src/n-bit/alignmentScript.sml" "aligned_extract" 116
   (words_as_type_indexed_bitvec)]
 theorem holAligned_iff_extract {width : Nat} [NeZero width] (p : Nat)
@@ -2101,6 +2103,7 @@ private theorem holBitVec_toNat_lt_two_pow {width : Nat} (x : BitVec width)
 
 /-- Original `WORD_BITS_LT` (`wordsScript.sml:2010`):
     `w2n ((h -- l) w) < 2 ** (SUC h - l)`. -/
+-- Proof length: HOL 8 lines; Lean 5 proof lines + 25 helper lines (about 3.75x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_BITS_LT" 2010
   (words_as_type_indexed_bitvec)]
 theorem holWordBits_toNat_lt {width : Nat} [NeZero width] (h l : Nat)
@@ -2525,6 +2528,7 @@ theorem holWordAdd_eq_self {width : Nat} [NeZero width] (v w : BitVec width) :
 
 /-- Original `WORD_EQ_ADD_LCANCEL` (`wordsScript.sml:3064`):
     `v + w = v + x ⇔ w = x`. -/
+-- Proof length: HOL 2 lines; Lean 1 proof line + 9 helper lines (about 5x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_EQ_ADD_LCANCEL" 3064
   (words_as_type_indexed_bitvec)]
 theorem holWordAdd_left_cancel {width : Nat} [NeZero width]
@@ -2534,6 +2538,7 @@ theorem holWordAdd_left_cancel {width : Nat} [NeZero width]
 
 /-- Original `WORD_EQ_ADD_RCANCEL` (`wordsScript.sml:3071`):
     `v + w = x + w ⇔ v = x`. -/
+-- Proof length: HOL 1 line; Lean 2 proof lines + 9 helper lines (about 11x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_EQ_ADD_RCANCEL" 3071
   (words_as_type_indexed_bitvec)]
 theorem holWordAdd_right_cancel {width : Nat} [NeZero width]
@@ -2617,6 +2622,7 @@ theorem holWordEq_sub_zero {width : Nat} [NeZero width] (w v : BitVec width) :
 
 /-- Original `WORD_LCANCEL_SUB` (`wordsScript.sml:3153`):
     `v - w = x - w ⇔ v = x`. -/
+-- Proof length: HOL 1 line; Lean 3 proof lines + 9 helper lines (about 12x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_LCANCEL_SUB" 3153
   (words_as_type_indexed_bitvec)]
 theorem holWordSub_left_cancel {width : Nat} [NeZero width]
@@ -2628,6 +2634,7 @@ theorem holWordSub_left_cancel {width : Nat} [NeZero width]
 
 /-- Original `WORD_RCANCEL_SUB` (`wordsScript.sml:3159`):
     `v - w = v - x ⇔ w = x`. -/
+-- Proof length: HOL 2 lines; Lean 8 proof lines + 9 helper lines (about 8.5x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_RCANCEL_SUB" 3159
   (words_as_type_indexed_bitvec)]
 theorem holWordSub_right_cancel {width : Nat} [NeZero width]
@@ -4321,6 +4328,7 @@ private theorem holWordBits_add_getLsbD {width : Nat} [NeZero width]
 
 /-- Original `WORD_ADD_BIT` (`wordsScript.sml:3305`):
     bit `n` of a word addition is the low-bit sum with carry. -/
+-- Proof length: HOL 8 lines; Lean 12 proof lines + 23 helper lines (about 4.4x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "WORD_ADD_BIT" 3305
   (words_as_type_indexed_bitvec)]
 theorem holWordAdd_bit {width : Nat} [NeZero width] (n : Nat)
@@ -4385,6 +4393,7 @@ private theorem rotateLeft_add_index {width : Nat} [NeZero width] (m n : Nat) :
 
 /-- Original `ROL_ADD` (`wordsScript.sml:3592`):
     `w #<< m #<< n = w #<< (m + n)`. -/
+-- Proof length: HOL 7 lines; Lean 6 proof lines + 66 helper lines (about 10.3x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "ROL_ADD" 3592
   (words_as_type_indexed_bitvec)]
 theorem holWordRol_add {width : Nat} [NeZero width] (w : BitVec width)
@@ -4917,6 +4926,7 @@ theorem holW2w {inWidth : Nat} {outWidth : Nat}
 
 /-- Original `sw2sw` (`wordsScript.sml:1579`):
     `i < dimindex (:β) ⇒ ((sw2sw w : β word) ' i = ...)`. -/
+-- Proof length: HOL 4 lines; Lean 6 proof lines + 4 helper lines (about 2.5x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "sw2sw" 1579
   (words_as_type_indexed_bitvec)]
 theorem holSw2sw {inWidth : Nat} {outWidth : Nat}
@@ -5214,6 +5224,7 @@ private theorem holWordReverse_eq_negOne {width : Nat} [NeZero width]
 
 /-- Original `word_reverse_thm` (`wordsScript.sml:5699`): the word-reversal
     congruence laws and zero/all-ones tests. -/
+-- Proof length: HOL 7 lines; Lean 12 proof lines + 81 helper lines (about 13.3x).
 @[hol "HOL/src/n-bit/wordsScript.sml" "word_reverse_thm" 5699
   (words_as_type_indexed_bitvec)]
 theorem holWordReverse_thm {width : Nat} [NeZero width]
