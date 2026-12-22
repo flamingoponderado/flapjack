@@ -671,6 +671,8 @@ theorem sizeOfValueHOLFieldsLtNStruct {width : Nat} [NeZero width]
     `(ALOOKUP sctxt nm <> NONE) /\ EVERY (is_wf_shape_v sctxt) (MAP SND nm_vs)`.
     Over the exact `ValueHOL width` value carrier and the exact MlString-keyed
     `StructContextExact` context. -/
+-- Lean 4.37: keep `fields.map Prod.snd` as written in the termination goal and the induction principle.
+set_option wf.preprocess false in
 mutual
   /-- Exact port of HOL `panProps$is_wf_shape_v`.  `structContextLookupHOL` is
       `ALOOKUP`, `isSome` is the Bool rendering of `<> NONE`, and
@@ -1686,6 +1688,8 @@ Source-shaped port (Flapjack-specific; NOT an exact HOL port) of HOL `panProps$i
     has it, rather than a fold over `(FieldName × PanValue)` pairs. The direct
     original-HOL rows are pinned in
     `scripts/hol-probes/pan_structs_value_validity_probe.out`. -/
+-- Lean 4.37: keep `fields.map Prod.snd` as written in the termination goal and the induction principle.
+set_option wf.preprocess false in
 mutual
   -- FLAPJACK-SPECIFIC (not an exact HOL port): stated over the production
   -- `PanValue` carrier (whose `nStruct` names are `FieldName` = `String`) and a
