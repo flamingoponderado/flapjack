@@ -607,6 +607,7 @@ theorem evalPanSemRecursiveCallFiniteContext_call_return_shape_mismatch
         callFixedContextHOLFinite (callEntryStateHOLFinite context.state callee)
           (some (.returned value)) bodyContext) := by
   rw [evalPanSemRecursiveCallFiniteContext.eq_5]
+  try dsimp only  -- Lean 4.37: reduce the equation's `let`s
   simp only [hargs]
   rw [lookupCodeCanonicalHOL, hlookup]
   simp only [ite_eq_right hclock, hbody]
@@ -638,6 +639,7 @@ theorem evalPanSemRecursiveCallFiniteContext_call_body_none
         callFixedContextHOLFinite (callEntryStateHOLFinite context.state callee)
           none bodyContext) := by
   rw [evalPanSemRecursiveCallFiniteContext.eq_5]
+  try dsimp only  -- Lean 4.37: reduce the equation's `let`s
   simp only [hargs, hlookup, ite_eq_right hclock, hbody]
 
 /-- HOL `evaluate_def` Call body `Break` branch (`panSemScript.sml:669`): a callee
@@ -663,6 +665,7 @@ theorem evalPanSemRecursiveCallFiniteContext_call_body_break
         callFixedContextHOLFinite (callEntryStateHOLFinite context.state callee)
           (some .break) bodyContext) := by
   rw [evalPanSemRecursiveCallFiniteContext.eq_5]
+  try dsimp only  -- Lean 4.37: reduce the equation's `let`s
   simp only [hargs, hlookup, ite_eq_right hclock, hbody]
 
 /-- HOL `evaluate_def` Call body `Continue` branch (`panSemScript.sml:670`): a
@@ -688,6 +691,7 @@ theorem evalPanSemRecursiveCallFiniteContext_call_body_continue
         callFixedContextHOLFinite (callEntryStateHOLFinite context.state callee)
           (some .continue) bodyContext) := by
   rw [evalPanSemRecursiveCallFiniteContext.eq_5]
+  try dsimp only  -- Lean 4.37: reduce the equation's `let`s
   simp only [hargs, hlookup, ite_eq_right hclock, hbody]
 
 /-- HOL `evaluate_def` Call matched-exception branch
@@ -725,6 +729,7 @@ theorem evalPanSemRecursiveCallFiniteContext_call_matched_exception_handler
     evalPanSemRecursiveCallFiniteContext handlerProgram
         (callContinuationContextHOLFinite context fixedContext handlerVar value) := by
   rw [evalPanSemRecursiveCallFiniteContext.eq_5]
+  try dsimp only  -- Lean 4.37: reduce the equation's `let`s
   simp only [hargs]
   rw [lookupCodeCanonicalHOL, hlookup]
   simp only [ite_eq_right hclock]
@@ -755,6 +760,7 @@ theorem evalPanSemRecursiveCallFiniteContext_call_return_none
           (callFixedContextHOLFinite (callEntryStateHOLFinite context.state callee)
             (some (.returned value)) bodyContext)) := by
   rw [evalPanSemRecursiveCallFiniteContext.eq_5]
+  try dsimp only  -- Lean 4.37: reduce the equation's `let`s
   simp only [hargs, hlookup, ite_eq_right hclock, hbody]
   simp [hshape]
 
@@ -784,6 +790,7 @@ theorem evalPanSemRecursiveCallFiniteContext_call_return_caller_locals
           (callFixedContextHOLFinite (callEntryStateHOLFinite context.state callee)
             (some (.returned value)) bodyContext)) := by
   rw [evalPanSemRecursiveCallFiniteContext.eq_5]
+  try dsimp only  -- Lean 4.37: reduce the equation's `let`s
   simp only [hargs, hlookup, ite_eq_right hclock, hbody]
   simp [hshape]
 
@@ -815,6 +822,7 @@ theorem evalPanSemRecursiveCallFiniteContext_call_return_set_kvar
           (callFixedContextHOLFinite (callEntryStateHOLFinite context.state callee)
             (some (.returned value)) bodyContext) kind name value) := by
   rw [evalPanSemRecursiveCallFiniteContext.eq_5]
+  try dsimp only  -- Lean 4.37: reduce the equation's `let`s
   simp only [hargs, hlookup, ite_eq_right hclock, hbody]
   simp [hshape, hvalid]
 
@@ -845,6 +853,7 @@ theorem evalPanSemRecursiveCallFiniteContext_call_return_kvar_invalid
         callFixedContextHOLFinite (callEntryStateHOLFinite context.state callee)
           (some (.returned value)) bodyContext) := by
   rw [evalPanSemRecursiveCallFiniteContext.eq_5]
+  try dsimp only  -- Lean 4.37: reduce the equation's `let`s
   simp only [hargs, hlookup, ite_eq_right hclock, hbody]
   simp [hshape, hinvalid]
 /-- HOL `evaluate_def` Call unhandled-exception branch with `caltyp = NONE`
@@ -871,6 +880,7 @@ theorem evalPanSemRecursiveCallFiniteContext_call_exception_unhandled
           (callFixedContextHOLFinite (callEntryStateHOLFinite context.state callee)
             (some (.exception exceptionId value)) bodyContext)) := by
   rw [evalPanSemRecursiveCallFiniteContext.eq_5]
+  try dsimp only  -- Lean 4.37: reduce the equation's `let`s
   simp only [hargs, hlookup, ite_eq_right hclock, hbody]
 
 /-- HOL `evaluate_def` Call unhandled-exception branch with
@@ -899,6 +909,7 @@ theorem evalPanSemRecursiveCallFiniteContext_call_exception_no_handler
           (callFixedContextHOLFinite (callEntryStateHOLFinite context.state callee)
             (some (.exception exceptionId value)) bodyContext)) := by
   rw [evalPanSemRecursiveCallFiniteContext.eq_5]
+  try dsimp only  -- Lean 4.37: reduce the equation's `let`s
   simp only [hargs, hlookup, ite_eq_right hclock, hbody]
 
 /-- HOL `evaluate_def` Call exception branch with a non-matching handler
@@ -930,6 +941,7 @@ theorem evalPanSemRecursiveCallFiniteContext_call_exception_mismatch
           (callFixedContextHOLFinite (callEntryStateHOLFinite context.state callee)
             (some (.exception exceptionId value)) bodyContext)) := by
   rw [evalPanSemRecursiveCallFiniteContext.eq_5]
+  try dsimp only  -- Lean 4.37: reduce the equation's `let`s
   simp only [hargs, hlookup, ite_eq_right hclock, hbody]
   simp only [ite_eq_right hne]
 
@@ -962,6 +974,7 @@ theorem evalPanSemRecursiveCallFiniteContext_call_exception_missing_shape
         callFixedContextHOLFinite (callEntryStateHOLFinite context.state callee)
           (some (.exception exceptionId value)) bodyContext) := by
   rw [evalPanSemRecursiveCallFiniteContext.eq_5]
+  try dsimp only  -- Lean 4.37: reduce the equation's `let`s
   simp only [hargs, hlookup, ite_eq_right hclock, hbody]
   subst heq
   simp [hshapeNone]
@@ -997,6 +1010,7 @@ theorem evalPanSemRecursiveCallFiniteContext_call_exception_invalid
         callFixedContextHOLFinite (callEntryStateHOLFinite context.state callee)
           (some (.exception exceptionId value)) bodyContext) := by
   rw [evalPanSemRecursiveCallFiniteContext.eq_5]
+  try dsimp only  -- Lean 4.37: reduce the equation's `let`s
   simp only [hargs, hlookup, ite_eq_right hclock, hbody]
   subst heq
   simp [hshapeSome, hinvalid]
@@ -1032,6 +1046,7 @@ theorem evalPanSemRecursiveCallFiniteContext_decCall_return_shape_mismatch
         callFixedContextHOLFinite (callEntryStateHOLFinite context.state callee)
           (some (.returned value)) bodyContext) := by
   rw [evalPanSemRecursiveCallFiniteContext.eq_6]
+  try dsimp only  -- Lean 4.37: reduce the equation's `let`s
   simp only [hargs]
   rw [lookupCodeCanonicalHOL, hlookup]
   simp only [ite_eq_right hclock, hbody]
@@ -1153,6 +1168,7 @@ theorem evalPanSemRecursiveCallFiniteContext_decCall_return_continuation
         rfl
       _ = _ := hbody
   rw [evalPanSemRecursiveCallFiniteContext.eq_6]
+  try dsimp only  -- Lean 4.37: reduce the equation's `let`s
   simp only [hargs]
   rw [lookupCodeCanonicalHOL, hlookup]
   simp only [ite_eq_right hclock, hbodyGenerated]
@@ -1455,6 +1471,7 @@ theorem evalPanSemRecursiveCallFiniteContext_seq_projection {width : Nat} {σ : 
       evalPanSemRecursiveCallContextHOLExact (.seq first second) context.toExact := by
   rw [evalPanSemRecursiveCallFiniteContext.eq_2,
     evalPanSemRecursiveCallContextHOLExact.eq_2]
+  try dsimp only  -- Lean 4.37: reduce the equation's `let`s
   cases hfin : evalPanSemRecursiveCallFiniteContext first context with
   | none =>
       rw [ihFirst none hfin]
@@ -1507,6 +1524,7 @@ theorem evalPanSemRecursiveCallFiniteContext_dec_projection {width : Nat} {σ : 
         (evalPanSemRecursiveCallFiniteContext (.dec name shape initializer body) context) =
       evalPanSemRecursiveCallContextHOLExact (.dec name shape initializer body) context.toExact := by
   rw [evalPanSemRecursiveCallFiniteContext.eq_1, evalPanSemRecursiveCallContextHOLExact.eq_1]
+  try dsimp only  -- Lean 4.37: reduce the equation's `let`s
   rw [evalHOLFinite_eq_toExact context.state (h := context.memaddrsDecidable) initializer]
   rw [evalHOLExact_toExact_eq context initializer]
   generalize hval : @Flapjack.evalHOLExact width σ _ context.state.toExact
@@ -1555,6 +1573,7 @@ theorem evalPanSemRecursiveCallFiniteContext_ite_projection {width : Nat} {σ : 
         (evalPanSemRecursiveCallFiniteContext (.ite condition thenBranch elseBranch) context) =
       evalPanSemRecursiveCallContextHOLExact (.ite condition thenBranch elseBranch) context.toExact := by
   rw [evalPanSemRecursiveCallFiniteContext.eq_3, evalPanSemRecursiveCallContextHOLExact.eq_3]
+  try dsimp only  -- Lean 4.37: reduce the equation's `let`s
   rw [evalHOLFinite_eq_toExact context.state (h := context.memaddrsDecidable) condition]
   rw [evalHOLExact_toExact_eq context condition]
   generalize hcond : @Flapjack.evalHOLExact width σ _ context.state.toExact
@@ -1593,6 +1612,7 @@ theorem evalPanSemRecursiveCallFiniteContext_while_projection {width : Nat} {σ 
         (evalPanSemRecursiveCallFiniteContext (.while condition body) context) =
       evalPanSemRecursiveCallContextHOLExact (.while condition body) context.toExact := by
   rw [evalPanSemRecursiveCallFiniteContext.eq_4, evalPanSemRecursiveCallContextHOLExact.eq_4]
+  try dsimp only  -- Lean 4.37: reduce the equation's `let`s
   rw [evalHOLFinite_eq_toExact context.state (h := context.memaddrsDecidable) condition]
   rw [evalHOLExact_toExact_eq context condition]
   generalize hcond : @Flapjack.evalHOLExact width σ _ context.state.toExact
@@ -1678,6 +1698,7 @@ theorem evalPanSemRecursiveCallFiniteContext_call_projection {width : Nat} {σ :
         (evalPanSemRecursiveCallFiniteContext (.call info function arguments) context) =
       evalPanSemRecursiveCallContextHOLExact (.call info function arguments) context.toExact := by
   rw [evalPanSemRecursiveCallFiniteContext.eq_5, evalPanSemRecursiveCallContextHOLExact.eq_5]
+  try dsimp only  -- Lean 4.37: reduce the equation's `let`s
   rw [evalListHOLFinite_eq_toExact context.state (h := context.memaddrsDecidable) arguments]
   rw [evalListHOLExact_toExact_eq context arguments]
   generalize hargs : @Flapjack.evalListHOLExact width σ _ context.state.toExact
@@ -1817,6 +1838,7 @@ theorem evalPanSemRecursiveCallFiniteContext_decCall_projection {width : Nat} {�
       evalPanSemRecursiveCallContextHOLExact
         (.decCall resultName shape function arguments continuation) context.toExact := by
   rw [evalPanSemRecursiveCallFiniteContext.eq_6, evalPanSemRecursiveCallContextHOLExact.eq_6]
+  try dsimp only  -- Lean 4.37: reduce the equation's `let`s
   rw [evalListHOLFinite_eq_toExact context.state (h := context.memaddrsDecidable) arguments]
   rw [evalListHOLExact_toExact_eq context arguments]
   generalize hargs : @Flapjack.evalListHOLExact width σ _ context.state.toExact
@@ -1946,6 +1968,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case1 =>
       rename_i inst context state name shape initializer body x
       rw [evalPanSemRecursiveCallContextHOLExact.eq_1]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       have hx : @Flapjack.evalHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable initializer = none := by
         rw [evalHOLExact_toExact_eq context initializer]
         exact x
@@ -1954,6 +1977,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case2 =>
       rename_i inst context state name shape initializer body value x1 h bodyState bodyContext x ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_1]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       have hx1 : @Flapjack.evalHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable initializer = some value := by
         rw [evalHOLExact_toExact_eq context initializer]
         exact x1
@@ -1973,6 +1997,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case3 =>
       rename_i inst context state name shape initializer body value x1 h bodyState bodyContext result postContext x restored ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_1]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       have hx1 : @Flapjack.evalHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable initializer = some value := by
         rw [evalHOLExact_toExact_eq context initializer]
         exact x1
@@ -1998,6 +2023,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case4 =>
       rename_i inst context state name shape initializer body value x h
       rw [evalPanSemRecursiveCallContextHOLExact.eq_1]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       have hx : @Flapjack.evalHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable initializer = some value := by
         rw [evalHOLExact_toExact_eq context initializer]
         exact x
@@ -2007,23 +2033,27 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case5 =>
       rename_i inst context first second x ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_2]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [← ih1, x]
       rfl
   | case6 =>
       rename_i inst context state first second postContext x fixed fixedContext ih2 ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_2]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [← ih2, x]
       simp only [Option.map_some]
       exact ih1
   | case7 =>
       rename_i inst context state first second postContext val x fixed fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_2]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [← ih1, x]
       simp only [Option.map_some]
       rfl
   | case8 =>
       rename_i inst context state condition thenBranch elseBranch value x h ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_3]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       have hc : @Flapjack.evalHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable condition = some (.val (.word value)) := by
         rw [evalHOLExact_toExact_eq context condition]
         exact x
@@ -2033,6 +2063,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case9 =>
       rename_i inst context state condition thenBranch elseBranch value x h ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_3]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       have hc : @Flapjack.evalHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable condition = some (.val (.word value)) := by
         rw [evalHOLExact_toExact_eq context condition]
         exact x
@@ -2042,6 +2073,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case10 =>
       rename_i inst context state condition thenBranch elseBranch x
       rw [evalPanSemRecursiveCallContextHOLExact.eq_3]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       have hx : ∀ value, @Flapjack.evalHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable condition = some (.val (.word value)) → False := by
         intro value hv
         rw [evalHOLExact_toExact_eq context condition] at hv
@@ -2056,6 +2088,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case11 =>
       rename_i inst context state condition body value x h1 h
       rw [evalPanSemRecursiveCallContextHOLExact.eq_4]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       have hc : @Flapjack.evalHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable condition = some (.val (.word value)) := by
         rw [evalHOLExact_toExact_eq context condition]
         exact x
@@ -2071,6 +2104,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case12 =>
       rename_i inst context state condition body value x1 h1 hclock entry entryContext x ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_4]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       have hc : @Flapjack.evalHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable condition = some (.val (.word value)) := by
         rw [evalHOLExact_toExact_eq context condition]
         exact x1
@@ -2090,6 +2124,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case13 =>
       rename_i inst context state condition body value x1 h1 hclock entry entryContext postContext x fixed fixedContext ih2 ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_4]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       have hc : @Flapjack.evalHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable condition = some (.val (.word value)) := by
         rw [evalHOLExact_toExact_eq context condition]
         exact x1
@@ -2110,6 +2145,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case14 =>
       rename_i inst context state condition body value x1 h1 hclock entry entryContext postContext x fixed fixedContext ih2 ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_4]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       have hc : @Flapjack.evalHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable condition = some (.val (.word value)) := by
         rw [evalHOLExact_toExact_eq context condition]
         exact x1
@@ -2130,6 +2166,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case15 =>
       rename_i inst context state condition body value x1 h1 hclock entry entryContext postContext x fixed fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_4]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       have hc : @Flapjack.evalHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable condition = some (.val (.word value)) := by
         rw [evalHOLExact_toExact_eq context condition]
         exact x1
@@ -2150,6 +2187,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case16 =>
       rename_i inst context state condition body value x4 h1 hclock entry entryContext result postContext x3 fixed fixedContext x2 x1 x0 ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_4]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       have hc : @Flapjack.evalHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable condition = some (.val (.word value)) := by
         rw [evalHOLExact_toExact_eq context condition]
         exact x4
@@ -2170,6 +2208,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case17 =>
       rename_i inst context state condition body value x h
       rw [evalPanSemRecursiveCallContextHOLExact.eq_4]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       have hc : @Flapjack.evalHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable condition = some (.val (.word value)) := by
         rw [evalHOLExact_toExact_eq context condition]
         exact x
@@ -2179,6 +2218,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case18 =>
       rename_i inst context state condition body x
       rw [evalPanSemRecursiveCallContextHOLExact.eq_4]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       have hx : ∀ value, @Flapjack.evalHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable condition = some (.val (.word value)) → False := by
         intro value hv
         rw [evalHOLExact_toExact_eq context condition] at hv
@@ -2193,12 +2233,14 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case19 =>
       rename_i inst context state info function arguments x
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       have hx : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = none := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x
       simp only [hx, Option.map_some]
   | case20 =>
       rename_i inst context state info function arguments values x1 x
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x1
@@ -2208,6 +2250,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case21 =>
       rename_i inst context state info function arguments values x1 body callee returnShape x h
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x1
@@ -2224,6 +2267,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case22 =>
       rename_i inst context state info function arguments values x2 body callee returnShape x1 h entryContext x ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2246,6 +2290,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case23 =>
       rename_i inst context state info function arguments values x2 body callee returnShape x1 h entry entryContext postContext x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2266,6 +2311,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case24 =>
       rename_i inst context state info function arguments values x2 body callee returnShape x1 h entry entryContext postContext x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2286,6 +2332,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case25 =>
       rename_i inst context state info function arguments values x2 body callee returnShape x1 h entry entryContext postContext x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2307,6 +2354,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case26 =>
       rename_i inst context state function arguments values x2 body callee returnShape x1 hClock entry entryContext postContext value hshape x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2334,6 +2382,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case27 =>
       rename_i inst context state function arguments values x2 body callee returnShape x1 hClock entry entryContext postContext value hshape snd x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2361,6 +2410,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case28 =>
       rename_i inst context state function arguments values x2 body callee returnShape x1 hClock entry entryContext postContext value hshape kind name snd hvalid x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2390,6 +2440,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case29 =>
       rename_i inst context state function arguments values x2 body callee returnShape x1 hClock entry entryContext postContext value hshape kind name snd hvalid x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2417,6 +2468,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case30 =>
       rename_i inst context state info function arguments values x2 body callee returnShape x1 hClock entry entryContext postContext value hshape x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2443,6 +2495,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case31 =>
       rename_i inst context state function arguments values x2 body callee returnShape x1 hClock entry entryContext postContext exceptionId value x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2469,6 +2522,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case32 =>
       rename_i inst context state function arguments values x2 body callee returnShape x1 hClock entry entryContext postContext exceptionId value fst x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2495,6 +2549,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case33 =>
       rename_i inst context state function arguments values x3 body callee returnShape x2 hClock entry entryContext postContext value fst handlerId handlerVar handlerProgram shape hcond x1 x fixedContext handlerContext ih2 ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x3
@@ -2533,6 +2588,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case34 =>
       rename_i inst context state function arguments values x3 body callee returnShape x2 hClock entry entryContext postContext value fst handlerId handlerVar handlerProgram shape hcond x1 x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x3
@@ -2563,6 +2619,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case35 =>
       rename_i inst context state function arguments values x3 body callee returnShape x2 hClock entry entryContext postContext value fst handlerId handlerVar handlerProgram x1 x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x3
@@ -2591,6 +2648,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case36 =>
       rename_i inst context state function arguments values x2 body callee returnShape x1 hClock entry entryContext postContext exceptionId value fst handlerId handlerVar handlerProgram hne x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2618,6 +2676,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case37 =>
       rename_i inst context state info function arguments values x6 body callee returnShape x5 hClock entry entryContext postContext other x4 x3 x2 x1 x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x6
@@ -2644,12 +2703,14 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case38 =>
       rename_i inst context state resultName shape function arguments continuation x
       rw [evalPanSemRecursiveCallContextHOLExact.eq_6]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = none := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x
       simp only [hargs, Option.map_some]
   | case39 =>
       rename_i inst context state resultName shape function arguments continuation values x1 x
       rw [evalPanSemRecursiveCallContextHOLExact.eq_6]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x1
@@ -2659,6 +2720,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case40 =>
       rename_i inst context state resultName shape function arguments continuation values x1 body callee returnShape x h
       rw [evalPanSemRecursiveCallContextHOLExact.eq_6]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x1
@@ -2675,6 +2737,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case41 =>
       rename_i inst context state resultName shape function arguments continuation values x2 body callee returnShape x1 hClock entry entryContext x ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_6]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2695,6 +2758,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case42 =>
       rename_i inst context state resultName shape function arguments continuation values x2 body callee returnShape x1 hClock entry entryContext postContext x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_6]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2719,6 +2783,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case43 =>
       rename_i inst context state resultName shape function arguments continuation values x2 body callee returnShape x1 hClock entry entryContext postContext x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_6]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2743,6 +2808,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case44 =>
       rename_i inst context state resultName shape function arguments continuation values x2 body callee returnShape x1 hClock entry entryContext postContext x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_6]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2767,6 +2833,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case45 =>
       rename_i inst context state resultName shape function arguments continuation values x3 body callee returnShape x2 hClock entry entryContext postContext value hshape x1 fixedContext continuationContext x ih2 ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_6]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x3
@@ -2795,6 +2862,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case46 =>
       rename_i inst context state resultName shape function arguments continuation values x3 body callee returnShape x2 hClock entry entryContext postContext1 value hshape result postContext restored x1 fixedContext continuationContext x ih2 ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_6]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x3
@@ -2835,6 +2903,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case47 =>
       rename_i inst context state resultName shape function arguments continuation values x2 body callee returnShape x1 hClock entry entryContext postContext value hshape x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_6]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2860,6 +2929,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case48 =>
       rename_i inst context state resultName shape function arguments continuation values x5 body callee returnShape x4 hClock entry entryContext postContext other x3 x2 x1 x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_6]
+      try dsimp only  -- Lean 4.37: reduce the equation's `let`s
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x5
