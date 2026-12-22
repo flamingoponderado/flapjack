@@ -174964,5 +174964,65 @@
   "statement_status": "reviewed_total_function_inhabitants",
   "total_function_inhabitants": ["ρ"],
   "reviewer": "Source comparison with typed capture iset_truncate_typed: iset itr elem ⇒ ∃ n, iset (itruncate n itr) elem. Lean holDivISet_truncate keeps binder order itr, elem and the existential n, proves by induction on holDivISet: the return constructor uses depth 1 with holItruncate reducing to the original return, and the visible constructor uses SUC n with holItruncate unfolding through holDivCase_vis to the truncated continuation. Proof length: HOL 2 lines; Lean 13 proof lines (about 6.5x), disclosed beside the declaration. [Nonempty ρ] is inherited from the HolDivItree carrier and recorded by total_function_inhabitants [ρ]."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivISet_flat_1",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "iset_flat_1",
+  "hol_line": 824,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with typed capture iset_flat_1_typed: ∀ itr e, iset (iflat itr) e ⇒ ∃ t0, iset itr t0 ∧ iset t0 e. Lean holDivISet_flat_1 keeps binder order itr, e and the existential t0, renders iflat by the tagged holIflat and iset by holDivISet, and proves a generalized predicate over holDivISet by induction, splitting holIflat itr = Ret e via holIflat_eq_ret and holIflat itr = Vis ov f via holIflat_eq_vis into the visible-input and returned-visible-input cases. Proof length: HOL 1 line; Lean 33 proof lines (about 33x), disclosed beside the declaration. [Nonempty ρ] is inherited from the HolDivItree carriers and recorded by total_function_inhabitants [ρ]."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivISet_flat_2",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "iset_flat_2",
+  "hol_line": 830,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with typed capture iset_flat_2_typed: ∀ itr t0 e, iset itr t0 ∧ iset t0 e ⇒ iset (iflat itr) e. Lean holDivISet_flat_2 keeps binder order itr, t0, e and the whole conjunction premise as ONE hypothesis h, renders iflat by holIflat and iset by holDivISet, and proves by induction on holDivISet itr t0, rewriting with holIflat_ret in the return case and holIflat_vis in the visible case. Proof length: HOL 1 line; Lean 11 proof lines (about 11x), disclosed beside the declaration. [Nonempty ρ] is inherited from the HolDivItree carriers and recorded by total_function_inhabitants [ρ]."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivISet_flat",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "iset_flat",
+  "hol_line": 836,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with typed capture iset_flat_typed: ∀ itr e, iset (iflat itr) e ⇔ ∃ t0, iset itr t0 ∧ iset t0 e. Lean holDivISet_flat keeps binder order itr, e and the existential t0, renders iflat by the tagged holIflat and iset by holDivISet, and proves the two directions with holDivISet_flat_1 and holDivISet_flat_2. [Nonempty ρ] is inherited from the HolDivItree carriers and recorded by total_function_inhabitants [ρ]."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivISet_map_1",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "iset_map_1",
+  "hol_line": 842,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["γ", "δ"],
+  "reviewer": "Source comparison with typed capture iset_map_1_typed: ∀ itr x, iset (imap (f : γ → δ) itr) x ⇒ ∃ y, x = f y ∧ iset itr y. Lean holDivISet_map_1 keeps HOL's explicit itr, x then the free f in first-occurrence order, with action α, event ε (capture β), input return γ and output return δ, renders imap by the tagged holImap, and proves a generalized predicate over holDivISet by induction using holImap_eq_ret and holImap_eq_vis to recover a preimage tree. Proof length: HOL 1 line; Lean 27 proof lines (about 27x), disclosed beside the declaration. [Nonempty γ] and [Nonempty δ] are inherited from the input/output HolDivItree carriers and recorded by total_function_inhabitants [γ, δ]."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivISet_map_2",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "iset_map_2",
+  "hol_line": 848,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["γ", "δ"],
+  "reviewer": "Source comparison with typed capture iset_map_2_typed: ∀ itr, iset itr y ⇒ iset (imap (f : γ → δ) itr) (f y). Lean holDivISet_map_2 keeps HOL's explicit itr then the free y and f in first-occurrence order, with action α, event ε (capture β), input return γ and output return δ, renders imap by holImap and iset by holDivISet, and proves by induction on holDivISet using holImap_ret and holImap_vis with the constructor steps. [Nonempty γ] and [Nonempty δ] are inherited from the input/output HolDivItree carriers and recorded by total_function_inhabitants [γ, δ]."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivISet_map",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "iset_map",
+  "hol_line": 854,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["δ", "α"],
+  "reviewer": "Source comparison with typed capture iset_map_typed: iset (imap (f : δ → α) (itr : (β, γ, δ) itree)) = IMAGE f (iset itr). Lean holDivISet_map keeps the free f then itr in first-occurrence order, with capture type names α, β, γ, δ, renders imap by holImap, and states the predicate set equality as holDivISet (holImap f itr) = fun x => ∃ y, x = f y ∧ holDivISet itr y, matching HOL's IMAGE membership existential; the proof is function extensionality from holDivISet_map_1 and holDivISet_map_2. [Nonempty δ] and [Nonempty α] are inherited from the input/output HolDivItree carriers and recorded by total_function_inhabitants [δ, α]."
 }
 ]

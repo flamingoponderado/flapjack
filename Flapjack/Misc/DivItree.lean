@@ -2310,4 +2310,156 @@ theorem holDivISet_truncate {α ε ρ : Type} [Nonempty ρ]
       simp only [holDivCase_vis]
       exact holDivISet.vis hn
 
+/-- HOL `iset_flat_1` (`itreeScript.sml:824-828`): a returned element of a
+    flattened tree comes from a returned inner tree. Proof length: HOL 1 line;
+    Lean 33 proof lines (about 33x), because the generalized induction
+    predicate, the flattening case split and the tree constructors are
+    explicit. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "iset_flat_1" 824
+  (total_function_inhabitants := [ρ])]
+theorem holDivISet_flat_1 {α ε ρ : Type} [Nonempty ρ]
+    (itr : HolDivItree α ε (HolDivItree α ε ρ)) (e : ρ) :
+    holDivISet (holIflat itr) e →
+      ∃ t0 : HolDivItree α ε ρ, holDivISet itr t0 ∧ holDivISet t0 e := by
+  intro h
+  have hmain : ∀ (a : HolDivItree α ε ρ) (e : ρ),
+      holDivISet a e →
+        ∀ itr : HolDivItree α ε (HolDivItree α ε ρ),
+          holIflat itr = a →
+            ∃ t0 : HolDivItree α ε ρ, holDivISet itr t0 ∧ holDivISet t0 e := by
+    intro a e h
+    induction h with
+    | ret e =>
+        intro itr ha
+        have hitr : itr = holDivTreeRet (α := α) (ε := ε)
+            (ρ := HolDivItree α ε ρ)
+            (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) e) :=
+          (holIflat_eq_ret (α := α) (ε := ε) (ρ := ρ) itr e).1.mp ha
+        refine ⟨holDivTreeRet (α := α) (ε := ε) (ρ := ρ) e, ?_, ?_⟩
+        · rw [hitr]
+          exact holDivISet.ret _
+        · exact holDivISet.ret e
+    | @vis e f i ov hf ih =>
+        intro itr ha
+        rcases (holIflat_eq_vis (α := α) (ε := ε) (ρ := ρ) itr ov f).mp ha with
+          ⟨g, hg, hgf⟩ | hg
+        · have hgi : holIflat (α := α) (ε := ε) (ρ := ρ) (g i) = f i :=
+            congrFun hgf i
+          obtain ⟨t0, ht0a, ht0e⟩ := ih (g i) hgi
+          refine ⟨t0, ?_, ht0e⟩
+          rw [hg]
+          exact holDivISet.vis (ov := ov) (i := i) ht0a
+        · refine ⟨holDivVis (α := α) (ε := ε) (ρ := ρ) ov f, ?_, ?_⟩
+          · rw [hg]
+            exact holDivISet.ret _
+          · exact holDivISet.vis (ov := ov) (i := i) hf
+  exact hmain (holIflat itr) e h itr rfl
+
+/-- HOL `iset_flat_2` (`itreeScript.sml:830-834`): a returned element of the
+    flattened tree comes from a returned inner tree and its returned element.
+    Proof length: HOL 1 line; Lean 11 proof lines (about 11x), because the
+    induction hypothesis and flattening equations are used explicitly. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "iset_flat_2" 830
+  (total_function_inhabitants := [ρ])]
+theorem holDivISet_flat_2 {α ε ρ : Type} [Nonempty ρ]
+    (itr : HolDivItree α ε (HolDivItree α ε ρ))
+    (t0 : HolDivItree α ε ρ) (e : ρ) :
+    holDivISet itr t0 ∧ holDivISet t0 e →
+      holDivISet (holIflat itr) e := by
+  rintro ⟨h1, h2⟩
+  revert h2
+  induction h1 with
+  | ret r =>
+      intro h2
+      rw [holIflat_ret]
+      exact h2
+  | @vis r f i ov hf ih =>
+      intro h2
+      rw [holIflat_vis]
+      exact holDivISet.vis (ov := ov) (i := i) (ih h2)
+
+/-- HOL `iset_flat` (`itreeScript.sml:836-840`): the returned elements of the
+    flattened tree are exactly those reached through an inner tree. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "iset_flat" 836
+  (total_function_inhabitants := [ρ])]
+theorem holDivISet_flat {α ε ρ : Type} [Nonempty ρ]
+    (itr : HolDivItree α ε (HolDivItree α ε ρ)) (e : ρ) :
+    holDivISet (holIflat itr) e ↔
+      ∃ t0 : HolDivItree α ε ρ, holDivISet itr t0 ∧ holDivISet t0 e := by
+  constructor
+  · exact holDivISet_flat_1 itr e
+  · rintro ⟨t0, ht0⟩
+    exact holDivISet_flat_2 itr t0 e ht0
+
+/-- HOL `iset_map_1` (`itreeScript.sml:842-846`): a mapped returned element
+    comes from a returned element of the input tree. Proof length: HOL 1 line;
+    Lean 27 proof lines (about 27x), because the generalized induction
+    predicate, map constructor cases and preimage selection are explicit. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "iset_map_1" 842
+  (total_function_inhabitants := [γ, δ])]
+theorem holDivISet_map_1 {α ε γ δ : Type} [Nonempty γ] [Nonempty δ]
+    (itr : HolDivItree α ε γ) (x : δ) (f : γ → δ) :
+    holDivISet (holImap (α := α) (ε := ε) (δ := γ) (γ := δ) f itr) x →
+      ∃ y : γ, x = f y ∧ holDivISet itr y := by
+  intro h
+  have hmain : ∀ (a : HolDivItree α ε δ) (x : δ),
+      holDivISet a x →
+        ∀ itr : HolDivItree α ε γ,
+          a = holImap (α := α) (ε := ε) (δ := γ) (γ := δ) f itr →
+            ∃ y : γ, x = f y ∧ holDivISet itr y := by
+    intro a x h
+    induction h with
+    | ret r =>
+        intro itr ha
+        obtain ⟨y, hy, hfy⟩ :=
+          (holImap_eq_ret (α := α) (ε := ε) (δ := γ) (γ := δ)
+            r f itr).mp ha
+        refine ⟨y, hfy.symm, ?_⟩
+        rw [hy]
+        exact holDivISet.ret y
+    | @vis r g i ov hf ih =>
+        intro itr ha
+        obtain ⟨hpre, hh, hhg⟩ :=
+          (holImap_eq_vis (α := α) (ε := ε) (δ := γ) (γ := δ)
+            ov g f itr).mp ha
+        obtain ⟨y, hx, hy⟩ := ih (hpre i) (congrFun hhg i).symm
+        refine ⟨y, hx, ?_⟩
+        rw [hh]
+        exact holDivISet.vis (ov := ov) (i := i) hy
+  exact hmain (holImap (α := α) (ε := ε) (δ := γ) (γ := δ) f itr)
+    x h itr rfl
+
+/-- HOL `iset_map_2` (`itreeScript.sml:848-852`): mapping the tree maps every
+    returned element. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "iset_map_2" 848
+  (total_function_inhabitants := [γ, δ])]
+theorem holDivISet_map_2 {α ε γ δ : Type} [Nonempty γ] [Nonempty δ]
+    (itr : HolDivItree α ε γ) (y : γ) (f : γ → δ) :
+    holDivISet itr y →
+      holDivISet (holImap (α := α) (ε := ε) (δ := γ) (γ := δ) f itr) (f y) := by
+  intro h
+  induction h with
+  | ret r =>
+      rw [holImap_ret]
+      exact holDivISet.ret (f r)
+  | @vis r g i ov hf ih =>
+      rw [holImap_vis]
+      exact holDivISet.vis (ov := ov) (i := i) ih
+
+/-- HOL `iset_map` (`itreeScript.sml:854-858`): the returned element set of a
+    mapped tree is the image of the original returned element set. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "iset_map" 854
+  (total_function_inhabitants := [δ, α])]
+theorem holDivISet_map {α β γ δ : Type} [Nonempty δ] [Nonempty α]
+    (f : δ → α) (itr : HolDivItree β γ δ) :
+    holDivISet (holImap (α := β) (ε := γ) (δ := δ) (γ := α) f itr) =
+      (fun x : α => ∃ y : δ, x = f y ∧ holDivISet itr y) := by
+  funext x
+  apply propext
+  constructor
+  · intro hx
+    exact holDivISet_map_1 itr x f hx
+  · rintro ⟨y, rfl, hy⟩
+    exact holDivISet_map_2 itr y f hy
+
 end Flapjack
