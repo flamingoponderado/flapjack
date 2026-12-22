@@ -15,3 +15,6 @@ FEMPTY⟨2 ↦ 20; 1 ↦ 10; 1 ↦ 99; 4 ↦ 40⟩
 overlap_left_lookup=SOME 99
 overlap_right_lookup=SOME 10
 overlap_lookup_equal=F
+source_theorem_typed=∀(l1 :(α # β) list) (l2 :(α # β) list) (fm :α |-> β).
+  DISJOINT (set (MAP (FST :α # β -> α) l1)) (set (MAP (FST :α # β -> α) l2)) ⇒
+  fm |++ l1 |++ l2 = fm |++ l2 |++ l1

@@ -2622,6 +2622,7 @@ import Flapjack.Compiler.Backend.LabToTarget.PositionAppend
 import Flapjack.Compiler.Backend.LabToTarget.PositionValues
 import Flapjack.Compiler.Backend.LabToTarget.NavigationBounds
 import Flapjack.Compiler.Backend.Semantics.TargetProps.EvaluateAddClockIoEventsMono
+import Flapjack.Compiler.Backend.Semantics.TargetProps.MachineSemTotal
 import Flapjack.Compiler.Backend.LabToTarget.EvaluateIgnoreClocks
 import Flapjack.Misc.BalancedMap.Domain
 import Flapjack.Misc.BalancedMap.KeyOrderedSemantics
@@ -2793,6 +2794,10 @@ import Flapjack.Compiler.Backend.WordAlloc.Proofs.SSAProgramPropsControl
 import Flapjack.Compiler.Backend.WordAlloc.Proofs.SSAProgramPropsPrimitives
 import Flapjack.Compiler.Backend.WordAlloc.Proofs.SSAProgramPropsCalls
 import Flapjack.Compiler.Backend.Semantics.TargetSem.Evaluate
+import Flapjack.Compiler.Backend.Semantics.TargetItreeSem
+import Flapjack.Compiler.Backend.Semantics.TargetItreeProps
+import Flapjack.Compiler.Backend.Semantics.TargetItreeEquiv
+import Flapjack.Compiler.Backend.Proofs.BackendItreeProof
 import Flapjack.Compiler.Backend.LabToTarget.LineLength
 import Flapjack.Compiler.Backend.LabToTarget.SectionLength
 import Flapjack.Byte

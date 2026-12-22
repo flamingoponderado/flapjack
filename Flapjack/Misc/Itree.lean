@@ -1,6 +1,8 @@
 module
 
 public import Flapjack.HolRef
+public import Flapjack.Misc.DivItree
+public import Flapjack.Misc.Option
 public import Mathlib.Data.List.Basic
 public import Mathlib.Order.FixedPoints
 
@@ -4147,5 +4149,325 @@ theorem holWeakBisim_wbisim_bind {α β γ δ ε : Type}
       exact ⟨rfl, Or.inl ⟨ku l, kv l, rfl, rfl, hkc l⟩⟩
   · exact holWeakBisim_step_of_wbisim abs abs' a0 ha0 R
       (fun x y hb => ⟨rfl, Or.inr hb⟩) hH
+
+/-! ## Relation to tauless itrees: `untau` -/
+
+open Classical in
+noncomputable def holUntauStep {α ε ρ : Type} (t : HolItree α ε ρ) :
+    HolDivItreeNext α ε ρ (HolItree α ε ρ) :=
+  match holOptionSome (fun t' => HolStripTau t t') with
+  | none => .div
+  | some t' =>
+      itreeCase t'
+        (fun v => .ret v)
+        (fun _ => .div)
+        (fun e k => .vis e k)
+
+/-- HOL `untau_def` (`itreeTauScript.sml:1306-1311`): `untau` maps a tree to
+    the Div-carrying tree of its stripped non-silent observation. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "untau_def" 1306
+  (total_function_inhabitants := [ρ])]
+noncomputable def holUntau {α ε ρ : Type} [Nonempty ρ] :
+    HolItree α ε ρ → HolDivItree α ε ρ :=
+  holDivUnfold holUntauStep
+
+private theorem holUntau_apply {α ε ρ : Type} [Nonempty ρ]
+    (t : HolItree α ε ρ) :
+    holUntau t =
+      match holUntauStep t with
+      | .ret r => holDivTreeRet r
+      | .div => holDivDiv
+      | .vis e g => holDivVis e (fun a => holUntau (g a)) := by
+  unfold holUntau
+  rw [holDivUnfold_eq]
+  cases hs : holUntauStep t with
+  | ret r => rfl
+  | div => rfl
+  | vis e g => rfl
+
+private theorem holUntauStep_of_stripTau {α ε ρ : Type}
+    {t t' : HolItree α ε ρ} (h : HolStripTau t t') :
+    holUntauStep (α := α) (ε := ε) (ρ := ρ) t =
+      itreeCase t'
+        (fun v => HolDivItreeNext.ret v)
+        (fun _ => HolDivItreeNext.div)
+        (fun e k => HolDivItreeNext.vis e k) := by
+  have hopt : holOptionSome (fun x => HolStripTau t x) = some t' :=
+    (holOptionSome_eq_some_iff (fun x => HolStripTau t x)
+      (fun x y hx hy => holStripTau_inj t x y ⟨hx, hy⟩) t').mpr h
+  unfold holUntauStep
+  simp only [hopt]
+
+private theorem holUntauStep_ret_of_stripTau {α ε ρ : Type}
+    {t : HolItree α ε ρ} {v : ρ} (h : HolStripTau t (ret v)) :
+    holUntauStep t = .ret v := by
+  rw [holUntauStep_of_stripTau h, itreeCase_ret]
+
+private theorem holUntauStep_vis_of_stripTau {α ε ρ : Type}
+    {t : HolItree α ε ρ} {e : ε} {k : α → HolItree α ε ρ}
+    (h : HolStripTau t (vis e k)) :
+    holUntauStep t = .vis e k := by
+  rw [holUntauStep_of_stripTau h, itreeCase_vis]
+
+private theorem holUntauStep_ret_strip {α ε ρ : Type}
+    {t : HolItree α ε ρ} {v : ρ} (h : holUntauStep t = .ret v) :
+    HolStripTau t (ret v) := by
+  unfold holUntauStep at h
+  cases hopt : holOptionSome (fun t' => HolStripTau t t') with
+  | none =>
+      simp only [hopt] at h
+      cases h
+  | some t' =>
+      simp only [hopt] at h
+      rcases itree_cases t' with ⟨v0, rfl⟩ | ⟨u, rfl⟩ | ⟨e, k, rfl⟩
+      · rw [itreeCase_ret] at h
+        injection h with hv
+        subst hv
+        exact holOptionSome_some hopt
+      · rw [itreeCase_tau] at h
+        cases h
+      · rw [itreeCase_vis] at h
+        cases h
+
+private theorem holUntauStep_vis_strip {α ε ρ : Type}
+    {t : HolItree α ε ρ} {e : ε} {k : α → HolItree α ε ρ}
+    (h : holUntauStep t = .vis e k) :
+    HolStripTau t (vis e k) := by
+  unfold holUntauStep at h
+  cases hopt : holOptionSome (fun t' => HolStripTau t t') with
+  | none =>
+      simp only [hopt] at h
+      cases h
+  | some t' =>
+      simp only [hopt] at h
+      rcases itree_cases t' with ⟨v0, rfl⟩ | ⟨u, rfl⟩ | ⟨e0, k0, rfl⟩
+      · rw [itreeCase_ret] at h
+        cases h
+      · rw [itreeCase_tau] at h
+        cases h
+      · rw [itreeCase_vis] at h
+        injection h with he hk
+        subst he
+        subst hk
+        exact holOptionSome_some hopt
+
+private theorem holUntauStep_div_spin {α ε ρ : Type}
+    {t : HolItree α ε ρ} (h : holUntauStep t = .div) :
+    t = holSpin := by
+  unfold holUntauStep at h
+  cases hopt : holOptionSome (fun t' => HolStripTau t t') with
+  | none => exact holStripTau_spin t (holOptionSome_none hopt)
+  | some t' =>
+      simp only [hopt] at h
+      rcases itree_cases t' with ⟨v, rfl⟩ | ⟨u, rfl⟩ | ⟨e, k, rfl⟩
+      · rw [itreeCase_ret] at h
+        cases h
+      · exact absurd (holOptionSome_some hopt) (holStripTau_not_tau t u)
+      · rw [itreeCase_vis] at h
+        cases h
+
+private theorem holUntau_eq_ret_of_stripTau {α ε ρ : Type} [Nonempty ρ]
+    {t : HolItree α ε ρ} {v : ρ} (h : HolStripTau t (ret v)) :
+    holUntau t = holDivTreeRet v := by
+  rw [holUntau_apply]
+  simp only [holUntauStep_ret_of_stripTau h]
+
+private theorem holUntau_eq_vis_of_stripTau {α ε ρ : Type} [Nonempty ρ]
+    {t : HolItree α ε ρ} {e : ε} {k : α → HolItree α ε ρ}
+    (h : HolStripTau t (vis e k)) :
+    holUntau t = holDivVis e (fun a => holUntau (k a)) := by
+  rw [holUntau_apply]
+  simp only [holUntauStep_vis_of_stripTau h]
+
+private theorem stripTau_of_untau_eq_ret {α ε ρ : Type} [Nonempty ρ]
+    {t : HolItree α ε ρ} {v : ρ}
+    (h : holUntau t = holDivTreeRet v) :
+    HolStripTau t (ret v) := by
+  have hs := h
+  rw [holUntau_apply] at hs
+  cases hstep : holUntauStep t with
+  | ret r =>
+      simp only [hstep] at hs
+      have hr : r = v := (holDivRet_inj r v).mp hs
+      subst hr
+      exact holUntauStep_ret_strip hstep
+  | div =>
+      simp only [hstep] at hs
+      exact absurd hs.symm (holDivItree_distinct.1 v)
+  | vis e g =>
+      simp only [hstep] at hs
+      exact absurd hs.symm (holDivItree_distinct.2.1 v (fun a => holUntau (g a)) e)
+
+private theorem stripTau_of_untau_eq_vis {α ε ρ : Type} [Nonempty ρ]
+    {t : HolItree α ε ρ} {e : ε} {k : α → HolDivItree α ε ρ}
+    (h : holUntau t = holDivVis e k) :
+    ∃ k' : α → HolItree α ε ρ,
+      HolStripTau t (vis e k') ∧ ∀ a, holUntau (k' a) = k a := by
+  have hs := h
+  rw [holUntau_apply] at hs
+  cases hstep : holUntauStep t with
+  | ret r =>
+      simp only [hstep] at hs
+      exact absurd hs (holDivItree_distinct.2.1 r k e)
+  | div =>
+      simp only [hstep] at hs
+      exact absurd hs (holDivItree_distinct.2.2 k e)
+  | vis e' g =>
+      simp only [hstep] at hs
+      obtain ⟨he, hg⟩ :=
+        (holDivVis_inj e' (fun a => holUntau (g a)) e k).mp hs
+      subst he
+      exact ⟨g, holUntauStep_vis_strip hstep, fun a => congrFun hg a⟩
+
+private theorem holUntauStep_div_of_untau_eq_div {α ε ρ : Type} [Nonempty ρ]
+    {t : HolItree α ε ρ} (h : holUntau t = holDivDiv) :
+    holUntauStep t = .div := by
+  have hs := h
+  rw [holUntau_apply] at hs
+  cases hstep : holUntauStep t with
+  | ret r =>
+      simp only [hstep] at hs
+      exact absurd hs (holDivItree_distinct.1 r)
+  | div => rfl
+  | vis e g =>
+      simp only [hstep] at hs
+      exact absurd hs.symm
+        (holDivItree_distinct.2.2 (fun a => holUntau (g a)) e)
+
+private theorem untau_eq_div_spin {α ε ρ : Type} [Nonempty ρ]
+    {t : HolItree α ε ρ} (h : holUntau t = holDivDiv) :
+    t = holSpin :=
+  holUntauStep_div_spin (holUntauStep_div_of_untau_eq_div h)
+
+/-- HOL `untau_spin` (`itreeTauScript.sml:1323-1330`): the image of `spin` is
+    divergence. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "untau_spin" 1323
+  (total_function_inhabitants := [ρ])]
+theorem holUntau_spin {α ε ρ : Type} [Nonempty ρ] :
+    holUntau (holSpin (α := α) (ε := ε) (ρ := ρ)) =
+      holDivDiv (α := α) (ε := ε) (ρ := ρ) := by
+  have hopt : holOptionSome
+      (fun t' => HolStripTau (holSpin (α := α) (ε := ε) (ρ := ρ)) t') = none := by
+    cases h : holOptionSome
+        (fun t' => HolStripTau (holSpin (α := α) (ε := ε) (ρ := ρ)) t') with
+    | none => rfl
+    | some t' =>
+        exact absurd (holOptionSome_some h) (holSpin_strip_tau t')
+  rw [holUntau_apply]
+  simp only [holUntauStep, hopt]
+
+/-- HOL `untau_IMP_wbisim` (`itreeTauScript.sml:1332-1346`): equal `untau`
+    images imply weak bisimilarity. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "untau_IMP_wbisim" 1332
+  (total_function_inhabitants := [ρ])]
+theorem holUntau_IMP_wbisim {α ε ρ : Type} [Nonempty ρ]
+    (t t' : HolItree α ε ρ) :
+    holUntau t = holUntau t' → HolWbisim t t' := by
+  intro hEq
+  refine holWbisim_strong_coind
+    (R := fun x y => holUntau x = holUntau y) ?_ t t' hEq
+  intro x y hxy
+  have hx := hxy
+  rw [holUntau_apply, holUntau_apply] at hx
+  cases hxs : holUntauStep x with
+  | ret rx =>
+      simp only [hxs] at hx
+      cases hys : holUntauStep y with
+      | ret ry =>
+          simp only [hys] at hx
+          have hr : rx = ry := (holDivRet_inj rx ry).mp hx
+          subst hr
+          exact Or.inr (Or.inr ⟨rx, holUntauStep_ret_strip hxs,
+            holUntauStep_ret_strip hys⟩)
+      | div =>
+          simp only [hys] at hx
+          exact absurd hx (holDivItree_distinct.1 rx)
+      | vis ey gy =>
+          simp only [hys] at hx
+          exact absurd hx (holDivItree_distinct.2.1 rx
+            (fun a => holUntau (gy a)) ey)
+  | div =>
+      simp only [hxs] at hx
+      have hxspin : x = holSpin := holUntauStep_div_spin hxs
+      cases hys : holUntauStep y with
+      | ret ry =>
+          simp only [hys] at hx
+          exact absurd hx.symm (holDivItree_distinct.1 ry)
+      | div =>
+          have hyspin : y = holSpin := holUntauStep_div_spin hys
+          refine Or.inl ⟨holSpin, holSpin, ?_, ?_, Or.inl rfl⟩
+          · exact hxspin.trans holSpin_eq
+          · exact hyspin.trans holSpin_eq
+      | vis ey gy =>
+          simp only [hys] at hx
+          exact absurd hx (holDivItree_distinct.2.2
+            (fun a => holUntau (gy a)) ey)
+  | vis ex gx =>
+      simp only [hxs] at hx
+      cases hys : holUntauStep y with
+      | ret ry =>
+          simp only [hys] at hx
+          exact absurd hx.symm (holDivItree_distinct.2.1 ry
+            (fun a => holUntau (gx a)) ex)
+      | div =>
+          simp only [hys] at hx
+          exact absurd hx.symm (holDivItree_distinct.2.2
+            (fun a => holUntau (gx a)) ex)
+      | vis ey gy =>
+          simp only [hys] at hx
+          obtain ⟨he, hg⟩ :=
+            (holDivVis_inj ex (fun a => holUntau (gx a)) ey
+              (fun a => holUntau (gy a))).mp hx
+          subst he
+          refine Or.inr (Or.inl ⟨ex, gx, gy, holUntauStep_vis_strip hxs,
+            holUntauStep_vis_strip hys, ?_⟩)
+          intro r
+          exact Or.inl (congrFun hg r)
+
+/-- HOL `wbisim_IMP_untau` (`itreeTauScript.sml:1348-1390`): weak bisimilarity
+    implies equal `untau` images. -/
+@[hol "HOL/src/coalgebras/itreeTauScript.sml" "wbisim_IMP_untau" 1348
+  (total_function_inhabitants := [ρ])]
+theorem holWbisim_IMP_untau {α ε ρ : Type} [Nonempty ρ]
+    (t t' : HolItree α ε ρ) :
+    HolWbisim t t' → holUntau t = holUntau t' := by
+  intro hw
+  refine (holDivBisimulation (holUntau t) (holUntau t')).mpr ?_
+  refine ⟨fun a b => ∃ (t2 t3 : HolItree α ε ρ),
+      HolWbisim t2 t3 ∧ a = holUntau t2 ∧ b = holUntau t3,
+    ⟨t, t', hw, rfl, rfl⟩, ?_, ?_, ?_⟩
+  · rintro x b ⟨t2, t3, hw23, ha, hb⟩
+    have ha' : holUntau t2 = holDivTreeRet x := ha.symm
+    have hs2 : HolStripTau t2 (ret x) := stripTau_of_untau_eq_ret ha'
+    have hs3 : HolStripTau t3 (ret x) :=
+      holWbisim_strip_tau_Ret t2 t3 x ⟨hw23, hs2⟩
+    have hbu : holUntau t3 = holDivTreeRet x :=
+      holUntau_eq_ret_of_stripTau hs3
+    exact hb.trans hbu
+  · intro b ⟨t2, t3, hw23, ha, hb⟩
+    have ha' : holUntau t2 = holDivDiv := ha.symm
+    have h2spin : t2 = holSpin := untau_eq_div_spin ha'
+    have hwSt : HolWbisim (holSpin (α := α) (ε := ε) (ρ := ρ)) t3 := by
+      rw [← h2spin]
+      exact hw23
+    have hw3s : HolWbisim t3 (holSpin (α := α) (ε := ε) (ρ := ρ)) :=
+      holWbisim_sym _ _ hwSt
+    have h3spin : t3 = holSpin := (holWbisim_spin_eq t3).mp hw3s
+    have hbu : holUntau t3 = holDivDiv := by
+      rw [h3spin]
+      exact holUntau_spin
+    exact hb.trans hbu
+  · intro a f b ⟨t2, t3, hw23, ha, hb⟩
+    have ha' : holUntau t2 = holDivVis a f := ha.symm
+    obtain ⟨k, hst2, hcont⟩ := stripTau_of_untau_eq_vis ha'
+    obtain ⟨k', hst3, hwcont⟩ :=
+      holWbisim_strip_tau_Vis t2 t3 a k ⟨hw23, hst2⟩
+    refine ⟨fun s => holUntau (k' s), ?_, ?_⟩
+    · have hbu : holUntau t3 =
+          holDivVis a (fun s => holUntau (k' s)) :=
+        holUntau_eq_vis_of_stripTau hst3
+      exact hb.trans hbu
+    · intro s
+      exact ⟨k s, k' s, hwcont s, (hcont s).symm, rfl⟩
 
 end Flapjack

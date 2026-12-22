@@ -2476,10 +2476,11 @@ run_probe pan_itree_equiv_typed_probeScript.sml pan_itree_equiv_typed_probe.out 
 run_probe itree_div_typed_probeScript.sml itree_div_typed_probe.out \
   path_ok_def_typed itree_rep_ok_def_typed Ret_rep_def_typed \
   Div_rep_def_typed Vis_rep_def_typed Ret_def_typed Div_def_typed \
-  Vis_def_typed itree_unfold_err_path_def_typed itree_unfold_err_def_typed \
+  Vis_def_typed itree_unfold_path_def_typed itree_unfold_def_typed \
+  itree_unfold_err_path_def_typed itree_unfold_err_def_typed \
   itree_CASE_def_typed Ret_11_typed Vis_11_typed itree_11_typed \
   itree_distinct_typed itree_cases_typed itree_CASE_typed \
-  itree_CASE_eq_typed itree_unfold_err_typed \
+  itree_CASE_eq_typed itree_unfold_typed itree_unfold_err_typed \
   "$hol_dir/src/coalgebras/itreeScript.sml" "$cake_dir/pancake/semantics"
 run_probe itree_semantics_typed_probeScript.sml itree_semantics_typed_probe.out \
   exp_val_exn_typed decl_ctxt_frame_typed decl_ctxt_typed \
@@ -2581,7 +2582,8 @@ run_probe itree_tau_typed_probeScript.sml itree_tau_typed_probe.out \
   itree_wbisim_trans_typed itree_wbisim_tau_eq_typed \
   itree_wbisim_strip_tau_typed itree_bind_resp_wbisim_typed \
   itree_iter_resp_wbisim_typed spin_typed strip_tau_spin_typed \
-  untau_def_typed untau_IMP_wbisim_typed wbisim_IMP_untau_typed \
+  untau_def_typed untau_spin_typed untau_IMP_wbisim_typed \
+  wbisim_IMP_untau_typed \
   itree_coind_upto_taus_typed cyclic_weak_bisim_upfrom_abs_typed \
   itree_CASE_elim_typed itree_CASE_cong_typed datatype_itree_typed \
   itree_loop_def_typed wbisim_functional_mono_typed \
@@ -4243,7 +4245,7 @@ run_probe pan_common_props_genlist_probeScript.sml pan_common_props_genlist_prob
 # Unlike CakeML sources, this is deliberately rooted at the separate HOL
 # checkout; check-hol-refs.py currently cannot encode such a path.
 run_probe fupdate_list_append_commutes_probeScript.sml fupdate_list_append_commutes_probe.out \
-  source_theorem overlap_lookup_equal \
+  source_theorem overlap_lookup_equal source_theorem_typed \
   "$hol_dir/src/finite_maps/finite_mapScript.sml" \
   "$hol_dir/src/finite_maps"
 
@@ -11942,6 +11944,59 @@ run_probe target_sem_typed_probeScript.sml target_sem_typed_probe.out \
   post_ccache_asm_def_typed post_ffi_asm_def_typed machine_config_typed machine_result_typed installed_def_typed \
   "$cake_dir/compiler/backend/semantics/targetSemScript.sml" \
   "$cake_dir/compiler/backend/semantics"
+run_probe target_itree_sem_typed_probeScript.sml target_itree_sem_typed_probe.out \
+  result_typed eval_to_def_typed eval_def_typed machine_sem_itree_def_typed \
+  "$cake_dir/compiler/backend/semantics/target_itreeSemScript.sml" \
+  "$cake_dir/compiler/backend/semantics"
+run_probe target_itree_props_typed_probeScript.sml target_itree_props_typed_probe.out \
+  machine_sem_itree_typed trace_prefix_machine_sem_itree_typed \
+  machine_sem_itree_eq_typed "eval_to_def_typed" "eval_to_0_typed" \
+  "eval_to_eval_to_typed" "eval_to_step_typed" \
+  "eval_to_step_alt_typed" "eval_to_add_typed" \
+  "eval_to_add_alt_typed" "eval_to_add_clock_typed" \
+  "eval_to_agree_typed" "eval_to_remove_clock_typed" \
+  "eval_to_min_typed" "eval_to_Ret_FinalFFI_typed" Sh_not_Ext_typed \
+  not_Sh_Ext_typed "eval_to_1_Vis_typed" eval_typed eval_alt_def_typed \
+  eval_prefix_typed \
+  "$cake_dir/compiler/backend/semantics/target_itreePropsScript.sml" \
+  "$cake_dir/compiler/backend/semantics"
+
+run_probe target_itree_equiv_typed_probeScript.sml target_itree_equiv_typed_probe.out \
+  evaluate_prime_def_typed evaluate_prime_0_typed evaluate_evaluate_prime_typed \
+  evaluate_prime_step_typed evaluate_prime_step_alt_typed \
+  evaluate_prime_add_typed evaluate_prime_add_alt_typed \
+  evaluate_prime_io_events_mono_typed evaluate_prime_add_clock_typed \
+  evaluate_prime_agree_typed evaluate_prime_remove_clock_typed \
+  evaluate_prime_min_typed evaluate_prime_1_ffi_unchanged_typed \
+  evaluate_prime_1_ffi_changed_typed evaluate_prime_1_ffi_failed_typed \
+  halt_rel_def_typed eval_to_evaluate_halt_rel_typed \
+  eval_to_evaluate_error_typed eval_to_evaluate_timeout_typed \
+  eval_evaluate_halt_rel_typed eval_evaluate_error_typed \
+  eval_evaluate_timeout_typed evaluate_1_ffi_changed_eval_to_typed \
+  evaluate_1_ffi_failed_eval_to_typed eval_to_1_ffi_evaluate_typed \
+  trace_prefix_machine_error_typed trace_prefix_machine_halt_typed \
+  trace_prefix_machine_ffi_error_typed trace_prefix_evaluate_io_events_typed \
+  evaluate_trace_prefix_io_events_typed evaluate_trace_prefix_diverge_typed \
+  lprefix_chain_evaluate_typed itree_machine_semantics_typed \
+  "$cake_dir/compiler/backend/semantics/target_itreeEquivScript.sml" \
+  "$cake_dir/compiler/backend/semantics"
+
+run_probe backend_itree_proof_typed_probeScript.sml \
+  backend_itree_proof_typed_probe.out \
+  prune_typed prune_cases_typed prune_coind_typed \
+  same_up_to_oom_def_typed bisimilar_up_to_oom_def_typed \
+  list_oracle_def_typed make_ffi_def_typed \
+  trace_rel_typed trace_rel_cases_typed trace_rel_ind_typed \
+  ffi_invariant_typed ffi_invariant_coind_typed \
+  ffi_respects_convention_typed ffi_respects_convention_coind_typed \
+  prune_eq_bisimilar_up_to_oom_typed trace_rel_CONS_typed \
+  ffi_invariant_itree_of_typed ffi_invariant_machine_sem_itree_typed \
+  extend_no_oom_typed safe_itree_trace_prefix_Error_typed \
+  trace_rel_IMP_bisimilar_up_to_oom_typed \
+  oracle_IMP_itree_preservation_typed itree_compile_correct_typed \
+  machine_sem_total_typed \
+  "$cake_dir/compiler/backend/proofs/backend_itreeProofScript.sml" \
+  "$cake_dir/compiler/backend/proofs"
 
 run_probe crep_lang_typed_probeScript.sml crep_lang_typed_probe.out \
   assign_ret_def_typed assigned_free_vars_def_typed assigned_vars_def_typed var_cexp_def_typed exps_def_typed nested_seq_def_typed load_globals_def_typed nested_decs_def_typed \
@@ -12228,7 +12283,7 @@ run_probe sptree_typed_probeScript.sml sptree_typed_probe.out \
   subspt_lookup_typed subspt_trans_typed subspt_union_typed ALL_DISTINCT_MAP_FST_toAList_typed \
   domain_difference_typed domain_fromAList_typed domain_insert_typed MEM_toAList_typed insert_union_typed \
   union_assoc_typed union_insert_LN_typed union_num_set_sym_typed spt_eq_thm_typed insert_notEmpty_typed \
-  lookup_difference_typed wf_delete_typed wf_difference_typed wf_fromAList_typed wf_insert_typed \
+  lookup_difference_typed difference_def_typed spt_acc_def_typed wf_delete_typed wf_difference_typed wf_fromAList_typed wf_insert_typed \
   wf_inter_typed wf_union_typed inter_def_typed mk_wf_def_typed toList_def_typed toListA_def_typed \
   size_insert_typed fromAList_toAList_typed domain_empty_typed \
   spt_left_def_typed spt_right_def_typed spt_center_def_typed \
@@ -12242,7 +12297,7 @@ run_probe sptree_typed_probeScript.sml sptree_typed_probe.out \
   spts_to_alist_aux_SORTED_typed SORTED_spts_to_alist_typed \
   MEM_toSortedAList_typed ALOOKUP_toAList_typed SORTED_toSortedAList_typed ALOOKUP_toSortedAList_typed \
   PERM_toAList_toSortedAList_typed set_MAP_FST_toAList_domain_typed \
-  toSortedAList_fromList_typed \
+  toSortedAList_fromList_typed oEL_def_typed \
   "$hol_dir/src/finite_maps/sptreeScript.sml" \
   "$hol_dir/src/finite_maps"
 

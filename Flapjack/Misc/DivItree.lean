@@ -470,6 +470,181 @@ inductive HolDivItreeNext (α ε ρ seed : Type) where
   | div
   | vis (e : ε) (g : α → seed)
 
+/-- Flapjack bisimulation principle for `HolDivItree`, used by the untau
+    proofs. HOL's `itree_bisimulation` (`itreeScript.sml:520-538`) has the same
+    clauses plus a vacuous unused existential binder `b : δ`, omitted here. -/
+theorem holDivBisimulation {α ε ρ : Type} [Nonempty ρ]
+    (t1 t2 : HolDivItree α ε ρ) :
+    t1 = t2 ↔ ∃ R : HolDivItree α ε ρ → HolDivItree α ε ρ → Prop,
+      R t1 t2 ∧
+      (∀ x t, R (holDivTreeRet x) t → t = holDivTreeRet x) ∧
+      (∀ t, R holDivDiv t → t = holDivDiv) ∧
+      (∀ a f t, R (holDivVis a f) t →
+        ∃ g, t = holDivVis a g ∧ ∀ s, R (f s) (g s)) := by
+  constructor
+  · intro h
+    subst h
+    refine ⟨fun x y => x = y, rfl, ?_, ?_, ?_⟩
+    · intro x t hxt
+      exact hxt.symm
+    · intro t ht
+      exact ht.symm
+    · intro a f t hat
+      exact ⟨f, hat.symm, fun s => rfl⟩
+  · rintro ⟨R, hR, h1, h2, h3⟩
+    have key : ∀ (n : Nat) (u v : HolDivItree α ε ρ) (path : List α),
+        path.length = n → R u v → u.rep path = v.rep path := by
+      intro n
+      induction n using Nat.strongRecOn with
+      | ind n ih =>
+        intro u v path hlen hRuv
+        rcases holDivItree_cases u with ⟨x, rfl⟩ | rfl | ⟨a, f, rfl⟩
+        · have hv := h1 x v hRuv
+          subst hv
+          cases path with
+          | nil => rfl
+          | cons y rest => rfl
+        · have hv := h2 v hRuv
+          subst hv
+          cases path with
+          | nil => rfl
+          | cons y rest => rfl
+        · obtain ⟨g, hv, hrel⟩ := h3 a f v hRuv
+          subst hv
+          cases path with
+          | nil => rfl
+          | cons y rest =>
+              have hlt : rest.length < n := by
+                rw [← hlen]
+                simp
+              show (f y).rep rest = (g y).rep rest
+              exact ih rest.length hlt (f y) (g y) rest rfl (hrel y)
+    apply holDivItree_ext_rep
+    funext path
+    exact key path.length t1 t2 path rfl hR
+
+/-- HOL `itree_unfold_path` (`itreeScript.sml:343-354`): the rep of the
+    non-error corecursion at a path, and bad paths yield `Return ARB`, rendered
+    by `holArb`. -/
+noncomputable def holDivUnfoldPath {α ε ρ seed : Type} [Nonempty ρ]
+    (f : seed → HolDivItreeNext α ε ρ seed) :
+    seed → List α → HolDivItreeEl ε ρ
+  | seed, [] =>
+      match f seed with
+      | .ret r => .ret r
+      | .div => .stuck
+      | .vis e _ => .event e
+  | seed, a :: rest =>
+      match f seed with
+      | .ret _ => .ret (holArb ρ)
+      | .div => .ret (holArb ρ)
+      | .vis _ g => holDivUnfoldPath f (g a) rest
+
+/-- HOL `itree_unfold_path_def` (`itreeScript.sml:343-354`): the two path
+    equations for the non-error corecursion, with `Return ARB` on bad paths. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "itree_unfold_path_def" 343
+  (total_function_inhabitants := [ρ])]
+theorem holDivUnfoldPath_def {α ε ρ seed : Type} [Nonempty ρ]
+    (f : seed → HolDivItreeNext α ε ρ seed) (seed : seed)
+    (rest : List α) (n : α) :
+    (holDivUnfoldPath f seed [] =
+      match f seed with
+      | .ret r => HolDivItreeEl.ret r
+      | .div => HolDivItreeEl.stuck
+      | .vis e _ => HolDivItreeEl.event e) ∧
+    (holDivUnfoldPath f seed (n :: rest) =
+      match f seed with
+      | .ret _ => HolDivItreeEl.ret (holArb ρ)
+      | .div => HolDivItreeEl.ret (holArb ρ)
+      | .vis _ g => holDivUnfoldPath f (g n) rest) := by
+  constructor
+  · rfl
+  · rfl
+
+private theorem holDivPathOk_vis_cons_iff {α ε ρ seed : Type} [Nonempty ρ]
+    (f : seed → HolDivItreeNext α ε ρ seed)
+    {s : seed} {e : ε} {g : α → seed}
+    (hf : f s = .vis e g) (a : α) (rest : List α) :
+    holDivPathOk (a :: rest) (holDivUnfoldPath f s) ↔
+      holDivPathOk rest (holDivUnfoldPath f (g a)) := by
+  constructor
+  · intro h xs yy ys heq
+    have h' := h (a :: xs) yy ys (by simp only [List.cons_append, heq])
+    simpa [holDivUnfoldPath, hf] using h'
+  · intro h xs yy ys heq
+    cases xs with
+    | nil =>
+        simp only [List.nil_append] at heq
+        injection heq with hay hrest
+        subst hay
+        subst hrest
+        have hroot : holDivUnfoldPath f s [] = .event e := by
+          simp [holDivUnfoldPath, hf]
+        rw [hroot]
+        exact ⟨event_not_stuck e, fun z => event_not_ret e z⟩
+    | cons z zs =>
+        simp only [List.cons_append] at heq
+        injection heq with haz hrest
+        subst haz
+        subst hrest
+        have hz' := h zs yy ys rfl
+        simpa [holDivUnfoldPath, hf] using hz'
+
+theorem holDivUnfoldPath_ok {α ε ρ seed : Type} [Nonempty ρ]
+    (f : seed → HolDivItreeNext α ε ρ seed) (seed : seed) :
+    HolDivItreeRepOk (holDivUnfoldPath f seed) := by
+  intro path
+  induction path generalizing seed with
+  | nil =>
+      intro hbad
+      exact False.elim (hbad (holDivPathOk_nil _))
+  | cons a rest ih =>
+      intro hbad
+      cases hf : f seed with
+      | ret r => simp [holDivUnfoldPath, hf]
+      | div => simp [holDivUnfoldPath, hf]
+      | vis e g =>
+          have hbadRest : ¬ holDivPathOk rest
+              (holDivUnfoldPath f (g a)) := by
+            intro hok
+            exact hbad ((holDivPathOk_vis_cons_iff f hf a rest).mpr hok)
+          have hrec := ih (g a) hbadRest
+          simpa [holDivUnfoldPath, hf] using hrec
+
+/-- HOL `itree_unfold` (`itreeScript.sml:356-358`): the non-error
+    corecursion. -/
+noncomputable def holDivUnfold {α ε ρ seed : Type} [Nonempty ρ]
+    (f : seed → HolDivItreeNext α ε ρ seed) (seed : seed) :
+    HolDivItree α ε ρ :=
+  { rep := holDivUnfoldPath f seed
+    ok := holDivUnfoldPath_ok f seed }
+
+open Classical in
+/-- HOL `itree_unfold` (`itreeScript.sml:374-395`): the non-error corecursion
+    one-step equation. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "itree_unfold" 374
+  (total_function_inhabitants := [ρ])]
+theorem holDivUnfold_eq {α ε ρ seed : Type} [Nonempty ρ]
+    (f : seed → HolDivItreeNext α ε ρ seed) (seed : seed) :
+    holDivUnfold f seed =
+      match f seed with
+      | .ret r => holDivTreeRet r
+      | .div => holDivDiv
+      | .vis e g => holDivVis e (fun a => holDivUnfold f (g a)) := by
+  apply holDivItree_ext_rep
+  funext path
+  cases path with
+  | nil =>
+      cases hf : f seed with
+      | ret r => simp [holDivUnfold, holDivUnfoldPath, hf]
+      | div => simp [holDivUnfold, holDivUnfoldPath, hf]
+      | vis e g => simp [holDivUnfold, holDivUnfoldPath, hf]
+  | cons a rest =>
+      cases hf : f seed with
+      | ret r => simp [holDivUnfold, holDivUnfoldPath, hf]
+      | div => simp [holDivUnfold, holDivUnfoldPath, hf]
+      | vis e g => simp [holDivUnfold, holDivUnfoldPath, hf]
+
 /-- HOL `itree_unfold_err_path` (`itreeScript.sml:399-415`): the rep of the
     error-aware corecursion at a path; bad paths yield `Return ARB`, rendered
     by `holArb`. -/

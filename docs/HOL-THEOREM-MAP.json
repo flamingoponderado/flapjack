@@ -169695,5 +169695,1187 @@
   "statement_status": "reviewed_exact",
   "inherits_reals_as_rational_cuts": true,
   "reviewer": "Source comparison with the typed capture decl_step_ffi_changed_typed: HOL's forall benv st dev dcs st' dev' dcs' with conjunctive premise decl_step ... = Dstep ... and st.ffi <> st'.ffi implies the twelve witnesses env, conf, s, lnum, env', ccs, locs, pat, ws, ffi_st, ws', b and the same ExpVal/capp stack shape, store_lookup, nonempty name, oracle return, equal lengths, dev' ExpVal shape, state update of refs and nested ffi state/io_events, and dcs = dcs'. Lean holDeclStepFfiChanged keeps the exact binder and witness order, renders MAP (fun c => n2w (ORD c)) (explode conf) as conf.explode, and uses State/HolFfiState record updates. Inherits reals_as_rational_cuts through smallDeclStep/smallEStep (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holEstepToEffi",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "estep_to_Effi",
+  "hol_line": 377,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture estep_to_Effi_typed: HOL states estep ea = Effi (ExtCall s) conf ws lnum env st cs iff there exist env' conf' b with conf = MAP (fun c => n2w (ORD c)) (explode conf'), ea = (env', st, Val (Litv (StrLit conf')), ((Capp (FFI s) [Loc b lnum] [], env) :: cs)), store_lookup lnum st = SOME (W8array ws), and s <> «». Lean holEstepToEffi keeps the binder order ea, s, conf, ws, lnum, env, st, cs and the same iff with existential env' conf' b: conf = conf'.explode, the same ea tuple with ExpValExn.val/Value.litv/Lit.strLit and CtxtFrame.capp, storeLookup lnum st = some (.w8array ws), and s != MlString.implode []. The proof uses the tagged holApplicationThm and holApplicationEqEffiFields and the header-only holEstep/holContinue equations; no premise or side condition is added. Inherits reals_as_rational_cuts through holEstep/holApplication/doAppStore (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDstepToDffi",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "dstep_to_Dffi",
+  "hol_line": 412,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture dstep_to_Dffi_typed: HOL states dstep env dst dev dcs = Dffi dst' (ExtCall s, ws1, ws2, lnum, env', cs) locs pat dcs' iff there exist env'' conf b with dst = dst', dcs = dcs', dev = ExpVal env'' (Val (Litv (StrLit conf))) ((Capp (FFI s) [Loc b lnum] [], env') :: cs) locs pat, ws1 = MAP (fun c => n2w (ORD c)) (explode conf), store_lookup lnum dst.refs = SOME (W8array ws2), and s <> «». Lean holDstepToDffi keeps the exact binder order env, dst, dev, dcs, dst', s, ws1, ws2, lnum, env', cs, locs, pat, dcs' and the same existential env'' conf b and conjuncts, renders MAP (fun c => n2w (ORD c)) (explode conf) as conf.explode, and uses Deval.expVal/ExpValExn.val/Value.litv/Lit.strLit and CtxtFrame.capp. The proof uses the tagged holIsDffiEqIsEffiSingle, holEstepToEffi and holApplicationThm, with private helpers showing holDstep on decl/env never yields dffi. The proof is longer than 2x HOL's 19-line proof (about 7x, disclosed beside the declaration). Inherits reals_as_rational_cuts through holDstep/holEstep/holApplication/doAppStore (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDeclStepFfiChangedDstepToDffi",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "decl_step_ffi_changed_dstep_to_Dffi",
+  "hol_line": 437,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture decl_step_ffi_changed_dstep_to_Dffi_typed: HOL states that decl_step env (dst2, dev2, dcs) = Dstep (dst2', dev2', dcs'), dst2.ffi <> dst2'.ffi, dstate_rel dst1 dst2 and deval_rel dev1 dev2 imply there exist env' env'' conf s lnum ccs locs pat ws b with dev1 = ExpVal env' (Val (Litv (StrLit conf))) ((Capp (FFI s) [Loc b lnum] [], env'') :: ccs) locs pat, store_lookup lnum dst1.refs = SOME (W8array ws), and dstep env dst1 dev1 dcs = Dffi dst1 (ExtCall s, MAP (fun c => n2w (ORD c)) (explode conf), ws, lnum, env'', ccs) locs pat dcs'. Lean holDeclStepFfiChangedDstepToDffi keeps the binder order env, dst2, dev2, dcs, dst2', dev2', dcs', dst1, dev1 with state type σ, the single conjunctive premise, the witness order env' env'' conf s lnum ccs locs pat ws b, and the same conclusion, rendering MAP (fun c => n2w (ORD c)) (explode conf) as conf.explode and using CtxtFrame.capp/Deval.expVal. The proof uses the tagged holDeclStepFfiChanged, the DevalRel/CtxtFrameRel decomposition and holDstepToDffi; about 3x HOL's 19-line proof (disclosed beside the declaration). Inherits reals_as_rational_cuts through holDstep/holDeclStepFfiChanged (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDstepNotSharedMem",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "dstep_not_SharedMem",
+  "hol_line": 782,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture dstep_not_SharedMem_typed: HOL states forall benv st decl c st' ffiname ws1 ws2 n env' ec locs p c', dstep benv st decl c = Dffi st' (ffiname, ws1, ws2, n, env', ec) locs p c' implies ffiname <> SharedMem mop. Lean holDstepNotSharedMem keeps the exact binder order benv, st, decl, c, st', ffiname, ws1, ws2, n, env', ec, locs, p, c' and the free variable mop as HolShmemOp, with the same implication and sharedMem meaning. The proof excludes dffi for decl/env via automation of holDstep and proves the expVal effi branch cannot name SharedMem using the private holEstep/holContinue/holApplication name lemmas over holApplicationThm. Inherits reals_as_rational_cuts through holDstep/holEstep/holApplication/doAppStore (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDoAppNotSharedMem",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "do_app_not_SharedMem",
+  "hol_line": 802,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture do_app_not_SharedMem_typed: HOL states do_app s op vs <> SOME (v, Rerr (Rabort (Rffi_error (Final_event (SharedMem s') conf ws outcome)))). Lean holDoAppNotSharedMem keeps the binder order s (Store Value × HolFfiState σ), op, vs, v, s' (HolShmemOp), conf, ws, outcome, and the same inequality with Result.err/ErrorResult.abort/Abort.ffiError and the sharedMem HolFinalEvent. The proof uses private helpers callFFIHOL_final_name and doAppBasic_not_SharedMem plus the tagged doAppNumericCore_noAbort. Inherits reals_as_rational_cuts through doApp/doAppBasic/doAppNumericCore (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holApplicationNotSharedMem",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "application_not_SharedMem",
+  "hol_line": 815,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture application_not_SharedMem_typed: HOL states application op env (refs, ffi) vs vs' <> Eabort (Rffi_error (Final_event (SharedMem s') conf ws outcome)). Lean holApplicationNotSharedMem keeps the binder order op, env, refs, ffi, vs (List Value), vs' (List SmallCtxt), s' (HolShmemOp), conf, ws, outcome with state type σ, and the same inequality using smallApplication and EStepResult.eabort/Abort.ffiError. The proof uses the tagged holDoAppNotSharedMem on the aborting doApp branch; no premise is added. Inherits reals_as_rational_cuts through smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDeclStepNotSharedMem",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "decl_step_not_SharedMem",
+  "hol_line": 825,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture decl_step_not_SharedMem_typed: HOL states decl_step env (st, devb, dcs) <> Dabort (Rffi_error (Final_event (SharedMem s') conf ws outcome)). Lean holDeclStepNotSharedMem keeps the binder order env, st, devb, dcs, s' (HolShmemOp), conf, ws, outcome with state type σ and the same inequality using smallDeclStep and DeclStepResult.dabort/Abort.ffiError. The proof uses the private smallDeclContinue_ne_sharedMem and smallEStep_ne_sharedMem helpers and the tagged holApplicationNotSharedMem. Inherits reals_as_rational_cuts through smallDeclStep/smallEStep/smallApplication (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDstepResultRelSingleFFI",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "dstep_result_rel_single_FFI",
+  "hol_line": 459,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture dstep_result_rel_single_FFI_typed: HOL states forall dsta deva dcsa db env dsta' s ws1 ws2 n env' cs ffi_call locs pat dcsa', dstep_result_rel (Dstep dsta deva dcsa) (Dstep db) and dstep env dsta deva dcsa = Dffi dsta' (ExtCall s, ws1, ws2, n, env', cs) locs pat dcsa' imply there exists ffi with dget_ffi (Dstep db) = SOME ffi and either some ffi' with dget_ffi (decl_step env db) = SOME ffi' and ffi' <> ffi, or some outcome with decl_step env db = Dabort (Rffi_error (Final_event (ExtCall s) ws1 ws2 outcome)). Lean holDstepResultRelSingleFFI keeps the explicit binder order with state type α and independent β, the conjunctive premise, and the same existential/disjunction, using HolFfiState/dgetFfi/smallDeclStep and HolFfiOutcome. HOL's wholly unused ffi_call : β binder is retained as _ffi_call (documented vacuous, independent β). The proof uses holDstepToDffi, the DevalRel/CtxtFrameRel decomposition, smallDeclStep/smallEStep/smallContinue evaluation and callFFIHOL oracle cases; about 4x HOL's 24-line proof (disclosed beside the declaration). Inherits reals_as_rational_cuts through holDstep/holEstep/holApplication/doAppStore and the smallStep path (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDstepResultRelSingleFFIStrong",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "dstep_result_rel_single_FFI_strong",
+  "hol_line": 500,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture dstep_result_rel_single_FFI_strong_typed: HOL states forall dsta deva dcsa dstb devb dcsb env dsta' s conf ws lnum eenv cs1 locs pat dcsa', dstep_result_rel (Dstep dsta deva dcsa) (Dstep (dstb, devb, dcsb)) and dstep env dsta deva dcsa = Dffi dsta' (ExtCall s, conf, ws, lnum, eenv, cs1) locs pat dcsa' imply there exist env' ffi conf' cs2 b with conf = MAP (fun c => n2w (ORD c)) (explode conf'), deva = ExpVal env' (Val (Litv (StrLit conf'))) ((Capp (FFI s) [Loc b lnum] [], eenv) :: cs1) locs pat, devb = ExpVal env' (Val (Litv (StrLit conf'))) ((Capp (FFI s) [Loc b lnum] () [], eenv) :: cs2) locs pat, store_lookup lnum dsta.refs = SOME (W8array ws), s <> «», dget_ffi (Dstep (dstb, devb, dcsb)) = SOME ffi, and decl_step env (dstb, devb, dcsb) equal to the oracle case: Oracle_return ffi' ws' branches on unequal lengths to Dabort (Rffi_error (Final_event (ExtCall s) conf ws FFI_failed)) else Dstep updating dstb.refs at lnum with W8array ws' and dstb.ffi ffi_state/io_events with IO_event (ExtCall s) conf (ZIP (ws,ws')), returning ExpVal eenv (Val (Conv NONE [])) cs2 locs pat; Oracle_final outcome returns Dabort (Rffi_error (Final_event (ExtCall s) conf ws outcome)). Lean holDstepResultRelSingleFFIStrong keeps the explicit binder order with state type α, the conjunctive premise, the witness order env' ffi conf' cs2 b, all seven conjuncts, renders MAP (fun c => n2w (ORD c)) (explode conf') as conf'.explode, uses CtxtFrame.capp without/with unit for the itree/smallStep contexts and State/HolFfiState record updates and List.set/List.zip. The proof uses holDstepToDffi, DevalRel/CtxtFrameRel decomposition, smallDeclStep/smallEStep/smallContinue and smallApplication/doApp/callFFIHOL oracle cases; about 2.5x HOL's 43-line proof (disclosed beside the declaration). Inherits reals_as_rational_cuts through holDstep/holEstep/holApplication/doAppStore and the smallStep path (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holApplicationRelFfiTypeError",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "application_rel_FFI_type_error",
+  "hol_line": 122,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture application_rel_FFI_type_error_typed: HOL states application (FFI s) env st vs cs1 = Etype_error iff application (FFI s) env (st, ffi) vs cs2 = Eabort Rtype_error. Lean holApplicationRelFfiTypeError keeps the all-free-variable binder order s, env, st, vs, cs1, ffi, cs2 with state type α, and the same iff with holApplication (FFI s) ... = .etypeError and smallApplication (FFI s) ... (st, ffi) ... = .eabort .typeError. The proof uses the private Flapjack-only equation helpers holApplication_ffi_eq and smallApplication_ffi_eq (documented as specializations of application_def/do_app_def with no separate HOL declaration) plus storeAssign_w8array_some and explicit value-shape, store-lookup, s-empty and callFFIHOL cases; longer than 2x HOL's 10-line proof (about 8x, disclosed beside the declaration). Inherits reals_as_rational_cuts through holApplication/holApplicationThm and doApp/callFFIHOL (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holApplicationRelFfiStep",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "application_rel_FFI_step",
+  "hol_line": 132,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture application_rel_FFI_step_typed: HOL states application (FFI s) env st vs cs1 = Estep (env, st, Val v, cs1) iff application (FFI s) env (st, ffi) vs cs2 = Estep (env, (st, ffi), Val v, cs2). Lean holApplicationRelFfiStep keeps the all-free-variable binder order s, env, st, vs, cs1, v, ffi, cs2 with state type α and the same iff with holApplication and smallApplication Estep values. The proof uses holApplication_ffi_eq, smallApplication_ffi_eq, storeAssign_w8array_some, List.set_getElem_self for the identity-call store update, explicit value-shape/store-lookup/s-empty/callFFIHOL cases and the oracle ioEvents append to exclude a returning non-empty FFI call from matching the unchanged state; longer than 2x HOL's 11-line proof (disclosed beside the declaration). Inherits reals_as_rational_cuts through holApplication/holApplicationThm and doApp/callFFIHOL (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holStepResultRelSingleFfiError",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "step_result_rel_single_FFI_error",
+  "hol_line": 483,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture step_result_rel_single_FFI_error_typed: HOL states forall ea eb, step_result_rel (Estep ea) (Estep eb) and e_step eb = Eabort (Rffi_error (Final_event s conf ws outcome)) imply there exist lnum env with estep ea = Effi s conf ws lnum env (FST (SND ea)) (TL (SND (SND (SND ea)))). Lean holStepResultRelSingleFfiError keeps ea, eb first and the free-variable order s, conf, ws, outcome, renders Final_event as the HolFinalEvent record in Abort.ffiError, FST (SND ea) as ea.2.1, and TL (SND (SND (SND ea))) as ea.2.2.2.tail. The proof uses private Flapjack helpers smallApplication_ffiError, smallContinue_ffiError, smallEStep_exp_ne_ffiError and smallEStep_exn_ne_ffiError plus callFFIHOL_final_name/conf_bytes/ne_empty and holEstepToEffi; longer than 2x HOL's 11-line proof (about 7x, disclosed beside the declaration). Inherits reals_as_rational_cuts through holEstep/holApplication/doAppStore and smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDstepResultRelSingleFfiError",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "dstep_result_rel_single_FFI_error",
+  "hol_line": 543,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture dstep_result_rel_single_FFI_error_typed: HOL states forall dsta deva dcsa dstb devb dcsb, dstep_result_rel (Dstep dsta deva dcsa) (Dstep (dstb,devb,dcsb)) and decl_step env (dstb,devb,dcsb) = Dabort (Rffi_error (Final_event (ExtCall s) conf ws outcome)) imply there exist lnum env' cs locs pat with dstep env dsta deva dcsa = Dffi dsta (ExtCall s,conf,ws,lnum,env',cs) locs pat dcsa. Lean holDstepResultRelSingleFfiError keeps the explicit binder order dsta, deva, dcsa, dstb, devb, dcsb followed by free env, s, conf, ws, outcome (s typed as the mlstring inside ExtCall), renders Final_event via HolFinalEvent.mk, and keeps the same conjunctive premise and existential witness order. The decl/env non-abort cases use private Flapjack helpers smallDeclStep_decl_ne_ffiError, smallDeclStep_env_ne_ffiError and smallDeclContinue_ne_ffiError; the expVal case extracts the smallStep FFI error with smallEStep_of_smallDeclStep_expVal_abort and the val/exn empty-context exclusions, applies holStepResultRelSingleFfiError and holEstepToEffi, and closes with holDstepToDffi. Longer than 2x HOL's 40-line proof because those explicit cases and helpers are included (disclosed beside the declaration). Inherits reals_as_rational_cuts through holDstep/holEstep/holApplication/doAppStore and smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDoAppRel",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "do_app_rel",
+  "hol_line": 53,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture do_app_rel_typed: HOL states (forall s, op <> FFI s) implies OPTREL (fun (a,b) (c,d) => a = c and result_rel b d) (do_app st op vs) (OPTION_MAP (fun (a,b) => (FST a,b)) (do_app (st,ffi) op vs)). Lean holDoAppRel keeps the free-variable binder order op, st, vs, ffi with state type σ, one conjunction-free premise hypothesis h : forall s, op <> .ffi s, and renders the relation as optionRel PairRel with PairRel p q := p.1 = q.1 and ResultRel p.2 q.2, where ResultRel is the source result_rel; the left do_app is doAppStore and the right maps FST via p.1.1 and drops the FFI component. The proof uses private Flapjack infrastructure PairRel, resMap, appBoundsFailure_rel, appReadIndexed_rel, appUpdateIndexed_rel and thunkOpStore_rel_thunkOp, plus the generated doAppStore/doAppBasic clause equations for every Op constructor with explicit matching and fallback cases. Longer than 2x HOL's 18-line proof because the paired dispatchers are compared clause by clause (disclosed beside the declaration). Inherits reals_as_rational_cuts through doAppStore/doApp/doAppNumericCore/doAppBasic and doArith/doTest/doConversion (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holApplicationRel",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "application_rel",
+  "hol_line": 73,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture application_rel_typed: HOL states (forall s : mlstring, op <> FFI s) and ctxt_rel cs1 cs2 imply step_result_rel (application op env st vs cs1 : estep_result) (application op env (st,ffi) vs cs2 : α e_step_result). Lean holApplicationRel keeps the free-variable binder order op, cs1, cs2, env, st, vs, ffi with state type α, one conjunction premise hypothesis h : (forall s, op <> .ffi s) and ctxtRel cs1 cs2, and the same StepResultRel conclusion over holApplication and smallApplication with the estep constructor carried by ctxtRel. The proof dispatches on getOpClass op into funApp, force, evalOp and simple: funApp uses doOpApp, force inspects the value list and destThunk with ctxtRel_cons for the not-evaluated thunk frame, and evalOp/simple apply holDoAppRel plus private optionRel_PairRel_cases, option_map_proj_none and option_map_proj_some to convert the doAppStore/doApp option relation into the corresponding StepResultRel cases. Longer than 2x HOL's 40-line proof because the getOpClass branches and related doApp result cases are spelled out explicitly (disclosed beside the declaration). Inherits reals_as_rational_cuts through holApplicationThm/doAppStore/doApp and smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holStepResultRelSingle",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "step_result_rel_single",
+  "hol_line": 180,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture step_result_rel_single_typed: HOL states forall ea : small_state and eb : (v sem_env # (v store_v list # α ffi_state) # exp_val_exn # (smallStep$ctxt_frame # v sem_env) list), step_result_rel (Estep ea) (Estep eb) and not is_Effi (estep ea) imply step_result_rel (estep ea) (e_step eb) and forall ffi, get_ffi (e_step eb) = SOME ffi implies get_ffi (Estep eb) = SOME ffi. Lean holStepResultRelSingle keeps the explicit binder order ea, eb with state type α, one conjunction premise hypothesis, the same StepResultRel relation over holEstep/smallEStep, the boolean isEffi negation, and the same getFfi conclusion. The proof splits the StepResultRel.estep witness and cases on the evaluated form; private helpers stepResultRel_single_exn, stepResultRel_single_val and stepResultRel_single_exp spell out the continuation-frame and expression cases, using ctxtRel_cons for pushed frames and application_step_result_rel_single (holApplicationRel with holApplicationFfiUnchanged, or the FFI application relation lemmas and holApplicationFfiResults) for application. Longer than 2x HOL's 95-line proof because those expression and continuation-frame cases are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holEstep/holApplication/doAppStore and smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDstepResultRelSingle",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "dstep_result_rel_single",
+  "hol_line": 285,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture dstep_result_rel_single_typed: HOL states forall dsta : dstate, deva : deval, dcsa : decl_ctxt_frame list, db : (α state # decl_eval # decl_ctxt_frame list), env : v sem_env, dstep_result_rel (Dstep dsta deva dcsa) (Dstep db) and not is_Dffi (dstep env dsta deva dcsa) imply dstep_result_rel (dstep env dsta deva dcsa) (decl_step env db) and forall ffi, dget_ffi (decl_step env db) = SOME ffi implies dget_ffi (Dstep db) = SOME ffi. Lean holDstepResultRelSingle keeps the explicit binder order dsta, deva, dcsa, db, env with state type α and db as SmallDeclState α, the one conjunction premise hypothesis over DstepResultRel (.dstep ...) (.dstep db), the same holDstep/smallDeclStep relation and dgetFfi conclusion. Private helpers dstepResultRel_decl, dstepResultRel_env, holExpValStep, smallExpValStep, expValStep_rel and dstepResultRel_expVal_generic/_exp/_val/_exn spell out the declaration constructors, declaration-context frames and expVal/exp/exn special and continuation cases; the val/exn empty-context branches mirror the collapseEnv/patBindings/pmatch path, and the continuation branches use holIsDffiEqIsEffiSingle and holStepResultRelSingle. Longer than 2x HOL's 68-line proof because those cases are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holDstep/holEstep/holApplication/doAppStore and smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDstepResultRelN",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "dstep_result_rel_n",
+  "hol_line": 355,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture dstep_result_rel_n_typed: HOL states forall n : num, dsta : dstate, deva : deval, dcsa : decl_ctxt_frame list, db : (α state # decl_eval # decl_ctxt_frame list), env : v sem_env, dstep_result_rel (Dstep dsta deva dcsa) (Dstep db) and not is_Dffi (step_n env n (Dstep dsta deva dcsa)) imply dstep_result_rel (step_n env n (Dstep dsta deva dcsa)) (step_n_cml env n (Dstep db)) and forall ffi, dget_ffi (step_n_cml env n (Dstep db)) = SOME ffi implies dget_ffi (Dstep db) = SOME ffi. Lean holDstepResultRelN keeps the explicit binder order n, dsta, deva, dcsa, db, env with state type α, the conjunction premise hypothesis, the same holStepN/stepNCml relation and dgetFfi conclusion. The proof inducts on n using holStepNAtDef and holStepNCmlAltDef; the zero case is the original relation and FFI preservation, and the successor case derives the induction hypothesis FFI premise via holIsDffiDef, destructs the DstepResultRel via private dstepResultRel_cases, applies holDstepResultRelSingle in the dstep case, and composes hffi_n and hffiStep in the other result cases. Longer than 2x HOL's 20-line proof because the result cases and FFI-preservation chain are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holStepN/holDstep/holEstep/holApplication/doAppStore and stepNCml/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDstepResultRelSingle'",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "dstep_result_rel_single'",
+  "hol_line": 583,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture dstep_result_rel_single'_typed: HOL states forall dsta : dstate, deva : deval, dcsa : decl_ctxt_frame list, d2 : (α state # decl_eval # decl_ctxt_frame list), env : v sem_env, (forall ffi, dget_ffi (decl_step env d2) = SOME ffi implies dget_ffi (Dstep d2) = SOME ffi) and (forall a : final_event, decl_step env d2 <> Dabort (Rffi_error a)) and dstep_result_rel (Dstep dsta deva dcsa) (Dstep d2) imply dstep_result_rel (dstep env dsta deva dcsa) (decl_step env d2). Lean holDstepResultRelSingle' keeps the explicit binder order dsta, deva, dcsa, d2, env and the conjunction premise over the FFI-preservation, no-FFI-abort and DstepResultRel facts, rendering Dabort (Rffi_error a) as .dabort (.ffiError a) with a : HolFinalEvent. The proof derives not isDffi (holDstep ...) by contradiction using holIsDffiDef and holDstepResultRelSingleFFI, excludes both disjuncts with the preserved-FFI and no-abort hypotheses, and applies holDstepResultRelSingle. Longer than 2x HOL's 13-line proof because the FFI-abort contradiction is explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holDstep/holEstep/holApplication/doAppStore and smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDstepResultRelN'",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "dstep_result_rel_n'",
+  "hol_line": 596,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture dstep_result_rel_n'_typed: HOL states forall n : num, dsta : dstate, deva : deval, dcsa : decl_ctxt_frame list, db : (α state # decl_eval # decl_ctxt_frame list), env : v sem_env, dget_ffi (step_n_cml env n (Dstep db)) = dget_ffi (Dstep db) and dstep_result_rel (Dstep dsta deva dcsa) (Dstep db) imply dstep_result_rel (step_n env n (Dstep dsta deva dcsa)) (step_n_cml env n (Dstep db)). Lean holDstepResultRelN' keeps the explicit binder order n, dsta, deva, dcsa, db, env and the conjunction premise, and concludes the same DstepResultRel over holStepN/stepNCml. The proof inducts on n; the successor case derives FFI preservation at n using holStepNCmlPreservedFfi, cases on the DstepResultRel via private dstepResultRel_cases, applies holDstepResultRelSingle' in the dstep case with the preserved-FFI and no-abort facts, and derives contradiction in the non-dstep result cases from the FFI-preservation premise. Longer than 2x HOL's 30-line proof because those derivations are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holStepN/holDstep/holEstep/holApplication/doAppStore and stepNCml/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holInterpRetTermination",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "interp_Ret_Termination",
+  "hol_line": 626,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture interp_Ret_Termination_typed: HOL states dstate_rel dst st ∧ deval_rel deva devb ⇒ (interp env (Dstep dst deva dcs) = ireturn Termination ⇔ (∃ (v : v sem_env) (st' : α state), small_eval_dec env (st,devb,dcs) (st', Rval v) ∧ st.ffi = st'.ffi) ∨ ∃ (v : v) (st' : α state), small_eval_dec env (st,devb,dcs) (st', Rerr (Rraise v)) ∧ st.ffi = st'.ffi). Lean holInterpRetTermination keeps the free-variable binder order dst, st, deva, devb, env, dcs with state type α, the conjunction premise hypothesis, the first existential v : SemEnv Value (HOL Rval carries v sem_env) and the second v : Value. Private helpers holInterp_ret_termination_iff, holStepUntilHalt_ret_iff, dstepResultRel_dstep_cases, dstepResultRel_dstep_eq and dstepResultRel_draise_out/in reduce the tree equality, step forms and result inversions. The forward direction picks the minimal halting index via holIsHaltStepNMin, extracts the preceding Dstep via holStepNAtDef, applies holDstepResultRelN and holDstepResultRelSingle with holDstepToDdone/holSmallEvalDecEqStepNCml, and transports FFI equality; the reverse applies holDstepResultRelN' and derives the next ddone/draise step. Longer than 2x HOL's 66-line proof because the halt-index minimality and FFI-preservation chains are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holInterp/holStepUntilHalt/holStepN/holDstep/holEstep/holApplication/doAppStore and stepNCml/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holInterpRetError",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "interp_Ret_Error",
+  "hol_line": 702,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture interp_Ret_Error_typed: HOL states dstate_rel dst st ∧ deval_rel deva devb ⇒ (interp env (Dstep dst deva dcs) = ireturn Error ⇔ ∃ (st' : α state), small_eval_dec env (st,devb,dcs) (st', Rerr (Rabort Rtype_error)) ∧ st.ffi = st'.ffi). Lean holInterpRetError keeps the free-variable binder order dst, st, deva, devb, env, dcs with state type α, the conjunction premise hypothesis, and the same ∃ st' conclusion with .err (.abort .typeError). Private helpers holInterp_ret_error_iff, holStepUntilHalt_err_iff, dstepResultRel_dstep_cases, dstepResultRel_dstep_eq and dstepResultRel_dtypeError_out/in reduce the tree equality, step forms and result inversions. The forward direction picks the minimal halting index via holIsHaltStepNMin, extracts the preceding Dstep via holStepNAtDef, applies holDstepResultRelN and holDstepResultRelSingle with holSmallEvalDecEqStepNCml, and transports FFI equality; the reverse applies holDstepResultRelN' and derives the next dtypeError step. Longer than 2x HOL's 44-line proof because the halt-index minimality and FFI-preservation chains are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holInterp/holStepUntilHalt/holStepN/holDstep/holEstep/holApplication/doAppStore and stepNCml/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holInterpDiv",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "interp_Div",
+  "hol_line": 748,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture interp_Div_typed: HOL states dstate_rel dst st and deval_rel deva devb imply (interp env (Dstep dst deva dcs) = Div iff forall n, exists st2 : (α state # decl_eval # decl_ctxt_frame list), step_n_cml env n (Dstep (st,devb,dcs)) = Dstep st2 and not is_halt_cml (Dstep st2) and dget_ffi (Dstep st2) = SOME st.ffi). Lean holInterpDiv keeps the free-variable binder order dst, st, deva, devb, env, dcs with state type α, the conjunction premise hypothesis, holInterp/holDivDiv and stepNCml/.dstep, isHaltCml and dgetFfi with the same existential witness st2. Private helpers holStepUntilHalt_div_iff and holInterp_div_iff reduce the tree/interp equality and divergence condition; the forward direction extracts a step-N form, applies holDstepResultRelN and dstepResultRel_cases, and the reverse uses holDstepResultRelN' and the FFI-preservation premise. Longer than 2x HOL's 35-line proof because the step-result cases and FFI-preservation chains are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holInterp/holStepUntilHalt/holStepN/holDstep/holEstep/holApplication/doAppStore and stepNCml/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holTracePrefixDecError",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "trace_prefix_dec_Error",
+  "hol_line": 835,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture trace_prefix_dec_Error_typed: HOL states dstate_rel dsta st ∧ deval_rel deva devb ⇒ ((∃ n, trace_prefix n (oracle, ffi_st) (interp env (Dstep dsta deva dcs)) = (io, SOME Error)) ⇔ ∃ dst ffi'. (decl_step_reln env)^* (st with ffi := st.ffi with <|oracle := oracle; ffi_state := ffi_st|>, devb, dcs) dst ∧ dget_ffi (Dstep dst) = SOME ffi' ∧ ffi'.io_events = st.ffi.io_events ++ io ∧ decl_step env dst = Dabort Rtype_error). Lean holTracePrefixDecError keeps the free-variable binder order dsta, st, deva, devb, oracle, ffiSt, env, dcs, io with state type α and the conjunction premise hypothesis, renders the state update with HolFfiState.mk oracle ffiSt st.ffi.ioEvents, the reflexive-transitive decl_step_reln as ReflTransGen (smallDeclStepReln env), decl_step as smallDeclStep, and Dabort Rtype_error as .dabort .typeError. Private helpers tracePrefixDecError_forward and tracePrefixDecError_reverse prove the two directions by induction on the trace fuel and on the small-step count respectively, using holTracePrefixInterp, holStepUntilHalt_act_iff/act_step, holDeclStepFfiChanged, holDeclStepFfiChangedDstepToDffi, holDstepResultRelN/N', holDstepResultRelSingleFFIStrong, holIoEventsMonoStepNCml and the prefix helpers; the FFI-changed branch aligns the trace event, oracle result and updated FFI state with the small step. Longer than 2x HOL's 174-line proof because those step, FFI and oracle branches are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holInterp/holStepUntilHalt/holStepN/holDstep/holEstep/holApplication/doAppStore and stepNCml/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holTracePrefixDecTermination",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "trace_prefix_dec_Termination",
+  "hol_line": 1011,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture trace_prefix_dec_Termination_typed: HOL states dstate_rel dsta st ∧ deval_rel deva devb ⇒ ((∃ n, trace_prefix n (oracle, ffi_st) (interp env (Dstep dsta deva dcs)) = (io, SOME Termination)) ⇔ ∃ dst ffi'. (decl_step_reln env)^* (st with ffi := st.ffi with <|oracle := oracle; ffi_state := ffi_st|>, devb, dcs) dst ∧ dget_ffi (Dstep dst) = SOME ffi' ∧ ffi'.io_events = st.ffi.io_events ++ io ∧ (decl_step env dst = Ddone ∨ ∃ v : v, decl_step env dst = Draise v)). Lean holTracePrefixDecTermination keeps the free-variable binder order dsta, st, deva, devb, oracle, ffiSt, env, dcs, io with state type α and the conjunction premise hypothesis, renders the state update with HolFfiState.mk oracle ffiSt st.ffi.ioEvents, decl_step_reln^* as ReflTransGen (smallDeclStepReln env), and the final disjunction as smallDeclStep env dst = .ddone ∨ ∃ v : Value, smallDeclStep env dst = .draise v. Private helpers tracePrefixDec_ret_forward, tracePrefixDecTermination_forward and tracePrefixDecTermination_reverse prove the directions by induction on the trace fuel and small-step count, using holTracePrefixInterp, holStepUntilHalt_ret_iff, holStepUntilHalt_act_iff/act_step, holDeclStepFfiChanged, holDstepResultRelN/N', holDstepResultRelSingleFFIStrong, dstepResultRel_ddone_out/in and the prefix helpers; the changed-FFI branch aligns the trace event, oracle result and updated FFI state with the small step. Longer than 2x HOL's 277-line proof because those step, FFI and oracle branches are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holInterp/holStepUntilHalt/holStepN/holDstep/holEstep/holApplication/doAppStore and stepNCml/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holTracePrefixDecFinalFFI",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "trace_prefix_dec_FinalFFI",
+  "hol_line": 1289,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture trace_prefix_dec_FinalFFI_typed: HOL states dstate_rel dsta st ∧ deval_rel deva devb ⇒ ((∃ n, trace_prefix n (oracle, ffi_st) (interp env (Dstep dsta deva dcs)) = (io, SOME (FinalFFI (s, conf, ws) outcome))) ⇔ ∃ dst ffi'. (decl_step_reln env)^* (st with ffi := st.ffi with <|oracle := oracle; ffi_state := ffi_st|>, devb, dcs) dst ∧ dget_ffi (Dstep dst) = SOME ffi' ∧ ffi'.io_events = st.ffi.io_events ++ io ∧ decl_step env dst = Dabort (Rffi_error (Final_event s conf ws outcome))). Lean holTracePrefixDecFinalFFI keeps the free-variable binder order dsta, st, deva, devb, oracle, ffiSt, env, dcs, io, s, conf, ws, outcome with state type α and the conjunction premise hypothesis, renders the state update with HolFfiState.mk oracle ffiSt st.ffi.ioEvents, decl_step_reln^* as ReflTransGen (smallDeclStepReln env), the final event as HolFinalEvent.mk s conf ws outcome, and the abort as .dabort (.ffiError (HolFinalEvent.mk ...)). Private helpers tracePrefixDec_act_abort_forward, tracePrefixDecFinalFFI_forward and tracePrefixDecFinalFFI_reverse prove the directions by induction on the trace fuel and small-step count, using holTracePrefixInterp, holStepUntilHalt_act_iff/act_step, holDstepResultRelSingleFfiError, holDstepResultRelSingleFFIStrong, holDeclStepFfiChanged, holDstepResultRelN/N', holIoEventsMonoStepNCml and the prefix helpers; the base reverse case derives the oracle final/mismatch outcome and builds the two-step trace. Longer than 2x HOL's 203-line proof because those step, FFI and oracle branches are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holInterp/holStepUntilHalt/holStepN/holDstep/holEstep/holApplication/doAppStore and stepNCml/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDeclStepTracePrefixIoEventsLemma",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "decl_step_trace_prefix_io_events_lemma",
+  "hol_line": 1494,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture decl_step_trace_prefix_io_events_lemma_typed: HOL states dstate_rel dsta st ∧ deval_rel deva devb ∧ (decl_step_reln env)^* (st,devb,dcs) dst ∧ (FST dst).ffi.io_events = st.ffi.io_events ++ io ⇒ ∃ n, trace_prefix n (itree_ffi st) (interp env (Dstep dsta deva dcs)) = (io, NONE). Lean holDeclStepTracePrefixIoEventsLemma keeps the free-variable binder order dsta, st, deva, devb, dcs, env, dst, io with state type α and one conjunction premise h, renders the reflexive-transitive decl_step_reln as ReflTransGen (smallDeclStepReln env), the state component as dst.1.ffi.ioEvents, itree_ffi st as itreeFfi st, and NONE as none. Private helper declStepTracePrefixIoEvents_forward proves it by induction on the small-step count: the unchanged-FFI branch uses holDstepResultRelSingle', dstepResultRel_dstep_eq, holStepUntilHaltTakeStep and holTracePrefixInterp; the changed-FFI branch uses holDeclStepFfiChanged, holDstepToDffi, holStepUntilHalt_act_iff, holIoEventsMonoStepNCml, list_prefix_append_left_cancel and the induction hypothesis. Longer than 2x HOL's 56-line proof because the result cases and FFI-preservation chain are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holInterp/holStepUntilHalt/holStepN/holDstep/holEstep/holApplication/doAppStore and stepNCml/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holTracePrefixDeclStepIoEventsLemma",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "trace_prefix_decl_step_io_events_lemma",
+  "hol_line": 1551,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture trace_prefix_decl_step_io_events_lemma_typed: HOL quantifies env, n, io, oracle, ffi_st, dsta, st, deva, devb, dcs and states dstate_rel dsta st ∧ deval_rel deva devb ∧ trace_prefix n (oracle,ffi_st) (interp env (Dstep dsta deva dcs)) = (io,NONE) ⇒ ∃ st' devb' dcs'. (decl_step_reln env)^* (st with ffi := st.ffi with <|oracle := oracle; ffi_state := ffi_st|>,devb,dcs) (st',devb',dcs') ∧ st'.ffi.io_events = st.ffi.io_events ++ io. Lean holTracePrefixDeclStepIoEventsLemma keeps the explicit binder order env, n, io, oracle, ffiSt, dsta, st, deva, devb, dcs with state type α, one conjunction premise h, renders the state update with HolFfiState.mk oracle ffiSt st.ffi.ioEvents and decl_step_reln^* as ReflTransGen (smallDeclStepReln env). Private helper tracePrefixDeclStepIoEvents_reverse proves it by induction on the trace fuel: div/final and length-mismatch cases return the unstepped state, while the equal-length return branch uses holStepUntilHalt_act_step, holDstepResultRelN, holDstepResultRelSingleFFIStrong, holDeclStepRelnEqStepNCml, holIoEventsMonoStepNCml, tracePrefix_interp and the induction hypothesis. Longer than 2x HOL's 82-line proof because those step-relation, FFI and event branches are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holInterp/holStepUntilHalt/holStepN/holDstep/holEstep/holApplication/doAppStore and stepNCml/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holDeclStepTracePrefixIoEvents",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "decl_step_trace_prefix_io_events",
+  "hol_line": 1821,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture decl_step_trace_prefix_io_events_typed: HOL states (decl_step_reln env)^* (st,Decl (Dlocal [] ds),[]) (st',dev,dcs) ⇒ ∃ n io. trace_prefix n (itree_ffi st) (itree_of st env ds) = (io,NONE) ∧ st'.ffi.io_events = st.ffi.io_events ++ io. Lean holDeclStepTracePrefixIoEvents keeps the free-variable binder order env, st, ds, st', dev, dcs with state type α, renders Decl (Dlocal [] ds) as .decl (.dlocal [] ds), decl_step_reln^* as ReflTransGen (smallDeclStepReln env), itree_of as holItreeOf and itree_ffi as itreeFfi. The proof applies holDstateRelDstateOf, DevalRel.decl, holDeclStepRelnEqStepNCml, holIoEventsMonoStepNCml, list_eq_append_of_prefix and holDeclStepTracePrefixIoEventsLemma. Inherits reals_as_rational_cuts through holInterp/holStepUntilHalt/holStepN/holDstep/holEstep/holApplication/doAppStore and stepNCml/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holTracePrefixDeclStepIoEvents",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "trace_prefix_decl_step_io_events",
+  "hol_line": 1836,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture trace_prefix_decl_step_io_events_typed: HOL states trace_prefix n (itree_ffi st) (itree_of st env ds) = (io,NONE) ⇒ ∃ st' dev dcs. (decl_step_reln env)^* (st,Decl (Dlocal [] ds),[]) (st',dev,dcs) ∧ st'.ffi.io_events = st.ffi.io_events ++ io. Lean holTracePrefixDeclStepIoEvents keeps the free-variable binder order n, st, env, ds, io with state type α, renders Decl (Dlocal [] ds) as .decl (.dlocal [] ds), decl_step_reln^* as ReflTransGen (smallDeclStepReln env), itree_of as holItreeOf and itree_ffi as itreeFfi. The proof applies holDstateRelDstateOf, DevalRel.decl and holTracePrefixDeclStepIoEventsLemma. Inherits reals_as_rational_cuts through holInterp/holStepUntilHalt/holStepN/holDstep/holEstep/holApplication/doAppStore and stepNCml/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holSmallEvalDecsTracePrefixTermination",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "small_eval_decs_trace_prefix_termination",
+  "hol_line": 1676,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_eval_decs_trace_prefix_termination_typed: HOL states small_eval_decs env st ds (st',Rval e) ∨ small_eval_decs env st ds (st',Rerr (Rraise v)) ⇒ ∃ n io. trace_prefix n (itree_ffi st) (itree_of st env ds) = (io,SOME Termination) ∧ st'.ffi.io_events = st.ffi.io_events ++ io. Lean holSmallEvalDecsTracePrefixTermination keeps the free-variable binder order env, st, ds, st', e, v with state type α, the disjunction of the two SmallEvalDecs relation results, itree_ffi as itreeFfi, itree_of as holItreeOf and SOME Termination as some ItreeResult.termination. Because bigSmallEquivScript is unported, private direct small-step helpers (context weakening, SmallEvalDecs_at_global_decl and the forward Dlocal simulation) produce smallEvalDec for Decl (Dlocal [] ds), and holTracePrefixDecTermination with smallEvalDec_rtc_io_prefix yields the trace result and io suffix. Longer than 2x HOL's 23-line proof because those helpers are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holInterp/holStepUntilHalt/holStepN/holDstep/holEstep/holApplication/doAppStore and stepNCml/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holSmallEvalDecsTracePrefixTypeError",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "small_eval_decs_trace_prefix_type_error",
+  "hol_line": 1729,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_eval_decs_trace_prefix_type_error_typed: HOL states small_eval_decs env st ds (st',Rerr (Rabort Rtype_error)) ⇒ ∃ n io. trace_prefix n (itree_ffi st) (itree_of st env ds) = (io,SOME Error) ∧ st'.ffi.io_events = st.ffi.io_events ++ io. Lean holSmallEvalDecsTracePrefixTypeError keeps the free-variable binder order env, st, ds, st' with state type α, Rabort Rtype_error as .err (.abort .typeError), itree_ffi as itreeFfi, itree_of as holItreeOf and SOME Error as some ItreeResult.error. The private direct small-step Dlocal forward simulation produces smallEvalDec for Decl (Dlocal [] ds), and holTracePrefixDecError with smallEvalDec_rtc_io_prefix gives the result and io suffix. Longer than 2x HOL's 22-line proof because those helpers are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holInterp/holStepUntilHalt/holStepN/holDstep/holEstep/holApplication/doAppStore and stepNCml/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holSmallEvalDecsTracePrefixFfiError",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "small_eval_decs_trace_prefix_ffi_error",
+  "hol_line": 1773,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_eval_decs_trace_prefix_ffi_error_typed: HOL states small_eval_decs env st ds (st',Rerr (Rabort (Rffi_error (Final_event s conf ws outcome)))) ⇒ ∃ n io. trace_prefix n (itree_ffi st) (itree_of st env ds) = (io,SOME (FinalFFI (s,conf,ws) outcome)) ∧ st'.ffi.io_events = st.ffi.io_events ++ io. Lean holSmallEvalDecsTracePrefixFfiError keeps the free-variable binder order env, st, ds, st', s, conf, ws, outcome with state type α, renders the final event as HolFinalEvent.mk s conf ws outcome, the abort as .err (.abort (.ffiError ...)), itree_ffi as itreeFfi, itree_of as holItreeOf and the result as some (ItreeResult.finalFFI (s, conf, ws) outcome). The private direct small-step Dlocal forward simulation produces smallEvalDec for Decl (Dlocal [] ds), and holTracePrefixDecFinalFFI with smallEvalDec_rtc_io_prefix gives the result and io suffix. Longer than 2x HOL's 24-line proof because those helpers are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holInterp/holStepUntilHalt/holStepN/holDstep/holEstep/holApplication/doAppStore and stepNCml/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holSmallEvalDecsEqDlocal",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "small_eval_decs_eq_Dlocal",
+  "hol_line": 1666,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture small_eval_decs_eq_Dlocal_typed: HOL states the function equality small_eval_dec env (st,Decl (Dlocal [] prog),[]) = small_eval_decs env st prog on the shared result carrier. Lean holSmallEvalDecsEqDlocal keeps the free-variable binder order env, st, prog with state type α and states the same function equality smallEvalDec env (st, .decl (.dlocal [] prog), []) = SmallEvalDecs env st prog, proved by funext and propext from the private pointwise lemma smallEvalDec_dlocal_eq_smallEvalDecs. Since bigSmallEquivScript is unported, the private forward smallEvalDecs_to_smallEvalDec_Dlocal simulation and reverse smallEvalDec_Dlocal_to_smallEvalDecs decomposition (smallEvalDec_cdlocalG_to_smallEvalDecs, nil reachability and deterministic three-step prefix) prove the two directions. Longer than 2x HOL's 8-line proof because those helpers are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through smallEvalDec/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holTracePrefixSmallEvalDecsTermination",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "trace_prefix_small_eval_decs_termination",
+  "hol_line": 1701,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture trace_prefix_small_eval_decs_termination_typed: HOL states trace_prefix n (itree_ffi st) (itree_of st env ds) = (io,SOME Termination) ⇒ ∃ st' e v. (small_eval_decs env st ds (st',Rval e) ∨ small_eval_decs env st ds (st',Rerr (Rraise v))) ∧ st'.ffi.io_events = st.ffi.io_events ++ io. Lean holTracePrefixSmallEvalDecsTermination keeps the free-variable binder order n, st, env, ds, io with state type α, renders itree_ffi as itreeFfi, itree_of as holItreeOf and SOME Termination as some ItreeResult.termination, and keeps the existential order st', e, v with the same disjunction. The proof applies holTracePrefixDecTermination and holDeclStepToDdone, converts the RTC to smallEvalDec via holSmallEvalDecsEqDlocal, and produces the required arbitrary other witness (Value.conv none [] or emptyDecEnv). Longer than 2x HOL's 25-line proof because the reverse decomposition helpers are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holInterp/holStepUntilHalt/holStepN/holDstep/holEstep/holApplication/doAppStore and stepNCml/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holTracePrefixSmallEvalDecsTypeError",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "trace_prefix_small_eval_decs_type_error",
+  "hol_line": 1753,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture trace_prefix_small_eval_decs_type_error_typed: HOL states trace_prefix n (itree_ffi st) (itree_of st env ds) = (io,SOME Error) ⇒ ∃ st'. small_eval_decs env st ds (st',Rerr (Rabort Rtype_error)). Lean holTracePrefixSmallEvalDecsTypeError keeps the free-variable binder order n, st, env, ds, io with state type α, renders itree_ffi as itreeFfi, itree_of as holItreeOf, SOME Error as some ItreeResult.error and Rabort Rtype_error as .err (.abort .typeError). The proof applies holTracePrefixDecError and the reverse Dlocal decomposition holSmallEvalDecsEqDlocal. Longer than 2x HOL's 18-line proof because the reverse decomposition helpers are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holInterp/holStepUntilHalt/holStepN/holDstep/holEstep/holApplication/doAppStore and stepNCml/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holTracePrefixSmallEvalDecsFfiError",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "trace_prefix_small_eval_decs_ffi_error",
+  "hol_line": 1799,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture trace_prefix_small_eval_decs_ffi_error_typed: HOL states trace_prefix n (itree_ffi st) (itree_of st env ds) = (io,SOME (FinalFFI (s,conf,ws) outcome)) ⇒ ∃ st'. small_eval_decs env st ds (st',Rerr (Rabort (Rffi_error (Final_event s conf ws outcome)))) ∧ st'.ffi.io_events = st.ffi.io_events ++ io. Lean holTracePrefixSmallEvalDecsFfiError keeps the free-variable binder order n, st, env, ds, io, s, conf, ws, outcome with state type α, renders the final event as HolFinalEvent.mk s conf ws outcome, the abort as .err (.abort (.ffiError ...)), itree_ffi as itreeFfi, itree_of as holItreeOf and the result as some (ItreeResult.finalFFI (s, conf, ws) outcome). The proof applies holTracePrefixDecFinalFFI, transports the FFI state and io suffix from dgetFfi, and uses the reverse Dlocal decomposition holSmallEvalDecsEqDlocal. Longer than 2x HOL's 20-line proof because the reverse decomposition helpers are explicit (disclosed beside the declaration). Inherits reals_as_rational_cuts through holInterp/holStepUntilHalt/holStepN/holDstep/holEstep/holApplication/doAppStore and stepNCml/smallDeclStep/smallEStep/smallApplication/doApp (SOUNDNESS item 8)."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivUnfoldPath_def",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_unfold_path_def",
+  "hol_line": 343,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture itree_unfold_path_def_typed: HOL states the two path equations for itree_unfold_path f seed [] and (n::rest) with Ret'/Div'/Vis' clauses and Return ARB on bad paths. Lean holDivUnfoldPath_def keeps binder order f, seed, rest, n, the same two conjuncts, maps Return/Stuck/Event to HolDivItreeEl ret/stuck/event, and renders Return ARB by holArb ρ. total_function_inhabitants records the [Nonempty ρ] instance used only for the holArb rendering. The carrier HolDivItree is the reviewed path-function rendering; no other statement difference."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivUnfold_eq",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_unfold",
+  "hol_line": 374,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture itree_unfold_typed: itree_unfold f seed = case f seed of Ret' r => Ret r | Div' => Div | Vis' e g => Vis e (itree_unfold f ∘ g). Lean holDivUnfold_eq keeps binder order f, seed, the same three clauses and recursive call, rendering HOL's composition as fun a => holDivUnfold f (g a), and maps Ret/Div/Vis to holDivTreeRet/holDivDiv/holDivVis. The proof compares reps at every path by holDivItree_ext_rep and funext, copying HOL's cases on f seed and path. total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carrier's holArb rendering. No other statement difference."
+},
+{
+  "lean_path": "Flapjack/Misc/Itree.lean",
+  "lean_name": "holUntau",
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "untau_def",
+  "hol_line": 1306,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture untau_def_typed: untau = itree_unfold (fun t => case some t'. strip_tau t t' of NONE => Div' | SOME (Ret v) => Ret' v | SOME (Tau t') => Div' | SOME (Vis e k) => Vis' e k). Lean holUntau applies holDivUnfold holUntauStep to the tree, with holOptionSome rendering HOL's some choice (unique strip_tau witnesses by strip_tau_inj), itreeCase rendering the Ret/Tau/Vis cases, and holDivUnfold the Div-carrying itree_unfold. Binder order and all clauses match; total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carrier's holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/Itree.lean",
+  "lean_name": "holUntau_spin",
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "untau_spin",
+  "hol_line": 1323,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture untau_spin_typed: untau spin = Div. Lean holUntau_spin keeps the single spin image equation and maps Div to holDivDiv. The proof shows holOptionSome finds no strip_tau witness for spin (holSpin_strip_tau) and unfolds holUntau with holDivUnfold_eq. total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carrier's holArb rendering. No other statement difference."
+},
+{
+  "lean_path": "Flapjack/Misc/Itree.lean",
+  "lean_name": "holUntau_IMP_wbisim",
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "untau_IMP_wbisim",
+  "hol_line": 1332,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "inherited_from": "holUntau",
+  "reviewer": "Source comparison with the typed capture untau_IMP_wbisim_typed: ∀ t t', untau t = untau t' ⇒ itree_wbisim t t'. Lean holUntau_IMP_wbisim keeps binder order t, t' and the implication, with the same carrier and untau image equality. The proof applies holWbisim_strong_coind with R := fun x y => holUntau x = holUntau y and splits the step images into matching Ret/Div/Vis cases, using strip_tau inversion and spin equality as in HOL. total_function_inhabitants records the [Nonempty ρ] instance rendering HOL's total ARB (holArb) through the tagged holUntau producer, with inherited_from holUntau."
+},
+{
+  "lean_path": "Flapjack/Misc/Itree.lean",
+  "lean_name": "holWbisim_IMP_untau",
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "wbisim_IMP_untau",
+  "hol_line": 1348,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "inherited_from": "holUntau",
+  "reviewer": "Source comparison with the typed capture wbisim_IMP_untau_typed: ∀ t t', itree_wbisim t t' ⇒ untau t = untau t'. Lean holWbisim_IMP_untau keeps binder order t, t' and the implication. The proof uses the bisimulation principle holDivBisimulation (HOL itree_bisimulation with its vacuous unused existential binder omitted) with the relation ∃ t2 t3, itree_wbisim t2 t3 ∧ a = untau t2 ∧ b = untau t3, discharging the Ret/Div/Vis clauses by itree_wbisim_strip_tau_Ret/Vis, strip_tau_spin and strip_tau_inj as in HOL. total_function_inhabitants records the [Nonempty ρ] instance rendering HOL's total ARB (holArb) through the tagged holUntau producer, with inherited_from holUntau."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeSem.lean",
+  "lean_name": "TargetItreeResult",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeSemScript.sml",
+  "hol_name": "result",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture result_typed: Datatype result = Termination | OutOfMemory | Error | FinalFFI (ffiname # word8 list # word8 list) ffi_outcome. Lean TargetItreeResult keeps the four constructors in HOL order with arity: nullary termination/outOfMemory/error and finalFFI carrying the event tuple (HolFfiName × List (BitVec 8) × List (BitVec 8)) and the HolFfiOutcome result. HOL's fixed word8 is the reviewed BitVec 8 carrier; word lists and final event components match. The global Nonempty instance supplies only the inhabitedness every HOL type has for downstream HolDivItree uses; it is not a hypothesis of the datatype."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeSem.lean",
+  "lean_name": "holEvalTo",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeSemScript.sml",
+  "hol_name": "eval_to_def",
+  "hol_line": 19,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to_def_typed: HOL defines eval_to k mc ms as a Div-carrying itree_next value with k=0 giving Div', program-address encoded execution updating nextInterfer and recursively evaluating k-1 when ([ms, ms1, ms2].all stateOk) = true and the unchanged-byte guard hold, halt_pc returning Ret' Termination/OutOfMemory, ccache_pc shifting ccacheInterfer and recurring, and the FFI-entry branch returning Ret' Error or Vis' with mapped read/write/ExtCall events and oracle-shift continuations. Lean holEvalTo keeps the same arguments (k, mc, ms), seed pair (mc, ms), event tuple HolFfiName × List (BitVec 8) × List (BitVec 8), result type TargetItreeResult, the same branches, guards and recursive calls; the Nat pattern match is definitionally the HOL if k = 0 equation, and the impossible shift_seq 1/apply_oracle shapes use reviewed applyOracleHOL/holShiftSeq. The type-indexed HOL words are translated through the reviewed MachineConfig width carrier with [NeZero width] and BitVec width, with fixed word8 as BitVec 8, hence the words qualifier. No clause or premise changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeSem.lean",
+  "lean_name": "holEval",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeSemScript.sml",
+  "hol_name": "eval_def",
+  "hol_line": 110,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_def_typed: HOL defines eval (mc,ms) = case some k. eval_to k mc ms ≠ Div' of NONE => Div' | SOME k => eval_to k mc ms. Lean holEval takes the same pair (mc,ms) in one pair binder p and uses holOptionSome for HOL's some choice, returning Div' when absent and eval_to k mc ms otherwise. The unary pair carrier and the event/result/seed types match eval_to; type-indexed words use the reviewed MachineConfig width translation, hence the words qualifier. No clause or hypothesis changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeSem.lean",
+  "lean_name": "holMachineSemItree",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeSemScript.sml",
+  "hol_name": "machine_sem_itree_def",
+  "hol_line": 117,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture machine_sem_itree_def_typed: HOL defines machine_sem_itree (mc,ms) = itree_unfold_err eval ((λ(_,_,ws) r => LENGTH ws = LENGTH r), FinalFFI, λe => FinalFFI e FFI_failed) (mc,ms). Lean holMachineSemItree keeps the same pair argument (mc, ms), passes holEval and the same relation/error callbacks (TargetItreeResult.finalFFI, failure fallback .failed) to holDivUnfoldErr, yielding HolDivItree (HolFfiOutcome ⊕ List (BitVec 8)) TargetItreeEvent TargetItreeResult. The global Nonempty TargetItreeResult instance renders HOL's ARB through the HolDivItree carrier without adding a hypothesis. Type-indexed words use the reviewed MachineConfig width translation, hence the words qualifier; no clause or premise changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holMachineSemItree_expand",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "machine_sem_itree",
+  "hol_line": 13,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture machine_sem_itree_typed: HOL defines machine_sem_itree (mc, ms) by cases on eval (mc, ms), returning Ret for Ret' r, Div for Div', and Vis (s,ws1,ws2) with INL x giving Ret (FinalFFI (s,ws1,ws2) x) and INR y returning machine_sem_itree (f y) when LENGTH ws2 = LENGTH y and Ret (FinalFFI (s,ws1,ws2) FFI_failed) otherwise. Lean holMachineSemItree_expand keeps the pair argument (mc, ms), the same cases on holEval (mc, ms), the same final_FFI/outcome and failed callbacks and the same length comparison. The proof applies holMachineSemItree and holDivUnfoldErr_eq over the reviewed Div-carrying itree carrier. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holTracePrefixMachineSemItree",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "trace_prefix_machine_sem_itree",
+  "hol_line": 32,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture trace_prefix_machine_sem_itree_typed: HOL states the n=0 trace_prefix result is ([], NONE), and at SUC n it cases on eval (mc, ms): Ret'/Div' give ([], SOME r)/([], NONE), and Vis' (s,conf,ws) f cases on oracle s ffi_st conf ws with Oracle_return ffi_st' ws' applying the ws/ws' length and n=0 failure rules or prefixing IO_event s conf (ZIP (ws,ws')) to trace_prefix n (oracle,ffi_st') (machine_sem_itree (f ws')), and Oracle_final outcome returning ([], NONE) at n=0 or ([], SOME (FinalFFI (s,conf,ws) outcome)). Lean holTracePrefixMachineSemItree keeps the captured binder order oracle, ffiSt, mc, ms, n, the two conjuncts, the same branches and continuation calls over holMachineSemItree, and the reviewed tracePrefix/HolIoEvent rendering of ZIP and FinalFFI. The global Nonempty TargetItreeResult instance supplies inhabitance without adding a hypothesis; no reals dependency. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holMachineSemItree_eq",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "machine_sem_itree_eq",
+  "hol_line": 60,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture machine_sem_itree_eq_typed: HOL states eval (mc,ms) = eval (mc',ms') implies machine_sem_itree (mc,ms) = machine_sem_itree (mc',ms') for two machine configurations and states. Lean holMachineSemItree_eq keeps the same single equality premise and conclusion, using the reviewed holEval and pair-argument holMachineSemItree and the machine_sem_itree expansion theorem. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEvalTo'",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_def",
+  "hol_line": 70,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to_def_typed: Lean holEvalTo' keeps HOL's eval_to' k mc ms clause structure, clock decrease to k-1, prog_addresses minus ffi_entry_pcs priority, encoded_bytes_in_mem, next/apply_oracle next_interfer update, the state_ok invariants rendered literally as ([ms, ms1, ms2].all stateOk) = true, unchanged-byte guard, halt/ccache branches, find_index/holEl/sptAListLookup FFI branches, mapped read/write guards and byte lists, ExtCall read_ffi_bytearrays pair and oracle-shift continuations. The Nat pattern match is the HOL if k=0 equation; return triples use the same result pair structure. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEvalTo'_zero",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_0",
+  "hol_line": 163,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to'_0_typed: HOL states eval_to' 0 mc ms = (Div', mc, ms); Lean holEvalTo'_zero states the same triple equality by rfl over the reviewed pair/Div carrier. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEvalTo_evalTo'",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to_eval_to'",
+  "hol_line": 169,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to_eval_to'_typed: HOL states ∀k mc ms, eval_to k mc ms = FST (eval_to' k mc ms). Lean holEvalTo_evalTo' keeps binder order k, mc, ms and states holEvalTo k mc ms = (holEvalTo' k mc ms).1 with the same clocked branches; the proof mirrors HOL by recursion on k with the FFI match cases. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEvalTo'_step",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_step",
+  "hol_line": 180,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to'_step_typed: HOL states the conjunction eval_to' 0 mc ms = (Div',mc,ms) and eval_to' (SUC n) mc ms equal to the three-case match on eval_to' 1 mc ms. Lean holEvalTo'_step keeps the same conjunction, binder order mc, ms, n, and Ret/Div/Vis match branches. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEvalTo'_step_alt",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_step_alt",
+  "hol_line": 193,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to'_step_alt_typed: HOL states eval_to' 0 mc ms = (Div',mc,ms) and eval_to' (SUC n) mc ms equal to the match on eval_to' n mc ms with Div' recursing at 1 and other results unchanged. Lean holEvalTo'_step_alt keeps the same conjunction, binder order mc, ms, n and match clauses. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEvalTo'_add",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_add",
+  "hol_line": 207,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to'_add_typed: HOL states ∀a b, eval_to' (a + b) mc ms equals the match on eval_to' b mc ms where Div' continues with eval_to' a and other results are unchanged. Lean holEvalTo'_add keeps binder order a, b, mc, ms and the same match clauses. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEvalTo'_add_alt",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_add_alt",
+  "hol_line": 219,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to'_add_alt_typed: HOL states ∀a b, eval_to' (a + b) mc ms equals the match on eval_to' a mc ms where Div' continues with eval_to' b. Lean holEvalTo'_add_alt keeps binder order a, b, mc, ms and derives it from holEvalTo'_add with commutativity. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEvalTo'_add_clock",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_add_clock",
+  "hol_line": 229,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to'_add_clock_typed: HOL states ∀k mc ms res k', eval_to' k mc ms = res ∧ FST res ≠ Div' ∧ k ≤ k' implies eval_to' k' mc ms = res. Lean holEvalTo'_add_clock keeps the explicit binder order k, mc, ms, res, k', the single conjunction premise with all three conjuncts and the same conclusion, proving it from holEvalTo'_add. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEvalTo'_agree",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_agree",
+  "hol_line": 240,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to'_agree_typed: HOL states ∀k mc ms res1 res2 k', eval_to' k mc ms = res1 ∧ eval_to' k' mc ms = res2 ∧ FST res1 ≠ Div' ∧ FST res2 ≠ Div' implies res1 = res2. Lean holEvalTo'_agree keeps the explicit binder order k, mc, ms, res1, res2, k', the single four-conjunct premise and the equality conclusion, proved from holEvalTo'_add_clock. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEvalTo'_remove_clock",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_remove_clock",
+  "hol_line": 253,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to'_remove_clock_typed: HOL states eval_to' k mc ms = res ∧ FST res = Div' ∧ k' ≤ k implies FST (eval_to' k' mc ms) = Div'. Lean holEvalTo'_remove_clock keeps the free-variable binder order k, mc, ms, res, k', the single three-conjunct premise and the Div' first-component conclusion, derived from holEvalTo'_add_clock. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEvalTo'_min",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_min",
+  "hol_line": 260,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to'_min_typed: HOL explicitly quantifies k, mc, ffi, ms, res and states eval_to' k mc ms = res ∧ FST res ≠ Div' implies ∃k' ≤ k, eval_to' k' mc ms = res and all smaller clocks return (Div',mc',ms'). Lean holEvalTo'_min keeps the explicit binder order and conclusion; HOL's vacuous ffi binder is retained as _ffi at an independent type δ with no added hypothesis. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEvalTo'_Ret_FinalFFI",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_Ret_FinalFFI",
+  "hol_line": 286,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to'_Ret_FinalFFI_typed: HOL states ∀k mc ms p out mc' ms', eval_to' k mc ms ≠ (Ret' (FinalFFI p out), mc', ms'). Lean holEvalTo'_Ret_FinalFFI keeps the explicit binder order k, mc, ms, p, out, mc', ms' and the same negated triple equality, using the one-step non-FinalFFI lemma and induction on k. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holSh_not_Ext",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "Sh_not_Ext",
+  "hol_line": 295,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture Sh_not_Ext_typed: HOL states (∃s, x = SharedMem s) ⇔ (∀s, x ≠ ExtCall s). Lean holSh_not_Ext keeps the same HolFfiName/HolShmemOp/MlString carriers, existential/universal binder order and biconditional, proved by cases on x. No word carrier is present, so no words qualifier."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holNot_Sh_Ext",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "not_Sh_Ext",
+  "hol_line": 301,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture not_Sh_Ext_typed: HOL states (∀s, x ≠ SharedMem s) ⇔ (∃s, x = ExtCall s). Lean holNot_Sh_Ext keeps the same carriers, binders and biconditional, proved by cases on x. No word carrier is present, so no words qualifier."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEvalTo'_one_vis",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_to'_1_Vis",
+  "hol_line": 307,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to'_1_Vis_typed: HOL states eval_to' 1 mc ms = (Vis' (s,conf,ws) f, mc', ms') iff the FFI-entry/priority guards hold, there exists n with find_index = SOME n, one of the mapped-read/mapped-write/ExtCall disjuncts holds with its mmap/read_ffi_bytearrays conditions, s is not ExtCall «», s = EL n ffi_names, and the returned mc'/ms'/continuation equations hold. Lean holEvalTo'_one_vis keeps the binder order mc, ms, s, conf, ws, f, mc', ms', the same FFI guards and ∃n scope over the disjunction and result equations, with HOL's DIFF set membership rendered as ¬(progAddresses pc ∧ pc ∉ ffiEntryPcs), and .addr/word_to_bytes/word_to_bytes_aux/readFfiBytearraysHOL/isValidMappedRead/isValidMappedWrite carriers reviewed. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEval_expand",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval",
+  "hol_line": 353,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_typed: HOL states the one-step unfolding of eval (mc,ms) for program-address encoded execution, halt/ccache branches, and the find_index/holEl/mapped-memory/ExtCall FFI branch including recursively calling eval on successful transitions. Lean holEval_expand keeps the free-variable binder order mc, ms, the identical branch structure and recursive eval calls, and renders HOL's EVERY state_ok [ms;ms1;ms2] literally as ([ms, ms1, ms2].all stateOk) = true. The proof uses the holOptionSome definition of holEval and the clock agreement helpers. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEval_alt_def",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_alt_def",
+  "hol_line": 456,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_alt_def_typed: HOL states eval (mc,ms) equals the match on some k with ∀mc' ms', eval_to' k mc ms ≠ (Div',mc',ms') of NONE => Div' | SOME k => FST of eval_to' k mc ms. Lean holEval_alt_def keeps the binder order mc, ms, the same holOptionSome predicate and existential result projection, using holOptionSome rendering of some and the agreement of non-Div clocked results. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeProps.lean",
+  "lean_name": "holEval_prefix",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreePropsScript.sml",
+  "hol_name": "eval_prefix",
+  "hol_line": 475,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_prefix_typed: HOL states eval_to' k mc ms = (Div',mc',ms') implies eval (mc,ms) = eval (mc',ms'). Lean holEval_prefix keeps the free-variable binder order k, mc, ms, mc', ms', the same equality premise and conclusion, proven from holEvalTo'_add and clock-divergence correspondence. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_def",
+  "hol_line": 15,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_prime_def_typed: Lean holEvaluate' keeps HOL's evaluate' k mc ffi ms clause structure, the k=0 timeout and k+1 step, prog_addresses minus ffi_entry_pcs priority, encoded_bytes_in_mem, next/apply_oracle next_interfer update, the literal EVERY state_ok [ms;ms1;ms2] rendered as ([ms, ms1, ms2].all stateOk) = true, unchanged-byte guard, halt/ccache branches, find_index/holEl/sptAListLookup FFI branches, mapped read/write guards and byte lists, ExtCall read_ffi_bytearrays pair and oracle-shift continuations, returning the result alongside the final machine configuration, state and FFI state. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_zero",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_0",
+  "hol_line": 119,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_prime_0_typed: HOL states evaluate' mc ffi 0 ms = (TimeOut,mc,ms,ffi); Lean holEvaluate'_zero states the same quadruple equality by rfl over the reviewed result and MachineConfig/word carriers. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate_evaluate'",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate_evaluate'",
+  "hol_line": 125,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_evaluate_prime_typed: HOL states ∀mc ffi k ms, evaluate mc ffi k ms = (λ(a,b,c,d).(a,c,d)) (evaluate' mc ffi k ms). Lean holEvaluate_evaluate' keeps the explicit binder order mc, ffi, k, ms and the same projection of the final machine configuration from the four-tuple result, relating evaluateTargetHOL to holEvaluate'. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holHaltRel",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "halt_rel_def",
+  "hol_line": 368,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture halt_rel_def_typed: HOL defines halt_rel Termination h = (h = Success), halt_rel OutOfMemory h = (h = Resource_limit_hit), and halt_rel _ _ = F. Lean holHaltRel matches the three clauses with TargetItreeResult constructors termination/outOfMemory/error/finalFFI and HolOutcome, returning the same equalities and False. No type-indexed word carrier is present, so no words qualifier."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_step",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_step",
+  "hol_line": 134,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_prime_step_typed: HOL states the conjunction evaluate' mc ffi 0 ms = (TimeOut,mc,ms,ffi) and evaluate' mc ffi (SUC n) ms equal to the three-case match on evaluate' mc ffi 1 ms. Lean holEvaluate'_step keeps binder order mc, ffi, ms, n, the same conjunction, the four-tuple result branch patterns (TimeOut/mc'/ms'/ffi', Error, Halt), and the same recursive evaluate' call. The direct proof expands the FFI match cases and is longer than 2x the HOL proof (disclosed beside the declaration). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_step_alt",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_step_alt",
+  "hol_line": 147,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_prime_step_alt_typed: HOL states the conjunction evaluate' mc ffi 0 ms = (TimeOut,mc,ms,ffi) and evaluate' mc ffi (SUC n) ms equal to the match on evaluate' mc ffi n ms with a one-step recursive call in the TimeOut branch. Lean holEvaluate'_step_alt keeps binder order mc, ffi, ms, n, the same conjunction and result branches, and proves it by induction on n using holEvaluate'_step. The proof is about 2x the HOL proof (disclosed beside the declaration). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_add",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_add",
+  "hol_line": 161,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_prime_add_typed: HOL states ∀a b, evaluate' mc ffi (a + b) ms equals the match on evaluate' mc ffi b ms with a recursive evaluate' mc' ffi' a ms' in the TimeOut branch. Lean holEvaluate'_add keeps the explicit quantifier order a, b followed by free variables mc, ffi, ms, the same match and result branches, and proves it by induction on a using holEvaluate'_step_alt. The proof is longer than 2x the HOL proof (disclosed beside the declaration). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_add_alt",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_add_alt",
+  "hol_line": 173,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_prime_add_alt_typed: HOL states ∀a b, evaluate' mc ffi (a + b) ms equals the match on evaluate' mc ffi a ms with a recursive evaluate' mc' ffi' b ms' in the TimeOut branch. Lean holEvaluate'_add_alt keeps the explicit quantifier order a, b then free variables mc, ffi, ms and the same match branches, proved by ADD_COMM from holEvaluate'_add. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_ioEventsMono",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_io_events_mono",
+  "hol_line": 183,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_prime_io_events_mono_typed: HOL states ∀mc ffi k ms res mc' ms' ffi', evaluate' mc ffi k ms = (res,mc',ms',ffi') implies io_events_mono ffi ffi'. Lean holEvaluate'_ioEventsMono keeps that explicit binder order and the single tuple-equality premise with conclusion ioEventsMonoHOL ffi ffi'. It composes the clock induction with the private one-step helper holEvaluate'_one_ioEventsMono, which mirrors HOL's inline evaluate'_ind FFI case split and is longer than 2x the HOL proof (disclosed beside both declarations). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_addClock",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_add_clock",
+  "hol_line": 198,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_prime_add_clock_typed: HOL states ∀mc ffi k ms res, (evaluate' mc ffi k ms = res ∧ FST res ≠ TimeOut) implies ∀k', k ≤ k' implies evaluate' mc ffi k' ms = res. Lean holEvaluate'_addClock keeps the explicit binders mc, ffi, k, ms, res, then HOL's nested scope as the conjunction premise (h : holEvaluate' mc ffi k ms = res ∧ res.1 ≠ .timeOut), then k', then the prefix inequality hypothesis hle : k ≤ k'; the single conjunction premise is not curried. The proof is longer than 2x the HOL proof (disclosed beside the declaration). The sweep C flag reflects that premise binder h (nested before k' in HOL) is not a free variable of the HOL capture, not a real binder-order difference. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_agree",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_agree",
+  "hol_line": 210,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_prime_agree_typed: HOL states evaluate' mc ffi k1 ms = res1 ∧ evaluate' mc ffi k2 ms = res2 ∧ FST res1 ≠ TimeOut ∧ FST res2 ≠ TimeOut implies res1 = res2. Lean holEvaluate'_agree keeps binder order mc, ffi, k1, ms, res1, k2, res2, the single conjunction premise preserving the right-associated grouping, and the same conclusion, proved from add-clock in both clock orders. The proof is about 2x the HOL proof (disclosed beside the declaration). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_removeClock",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_remove_clock",
+  "hol_line": 223,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_prime_remove_clock_typed: HOL states evaluate' mc ffi k ms = res ∧ FST res = TimeOut ∧ k' ≤ k implies FST (evaluate' mc ffi k' ms) = TimeOut. Lean holEvaluate'_removeClock keeps binder order mc, ffi, k, ms, res, k', the single conjunction premise with res.1 = .timeOut and k' ≤ k, and the same first-projection conclusion, proved by contradiction using add-clock. The proof is longer than 2x the HOL proof (disclosed beside the declaration). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_min",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_min",
+  "hol_line": 230,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_prime_min_typed: HOL states ∀k mc ffi ms res, (evaluate' mc ffi k ms = res ∧ FST res ≠ TimeOut) implies ∃k' ≤ k, evaluate' mc ffi k' ms = res ∧ ∀m < k', ∃mc' ms' ffi', evaluate' mc ffi m ms = (TimeOut,mc',ms',ffi'). Lean holEvaluate'_min keeps the explicit binder order k, mc, ffi, ms, res, the single conjunction premise, and the same existential witness and minimum-clock clauses, proved by induction on k using step_alt and remove-clock. The proof is longer than 2x the HOL proof (disclosed beside the declaration). The sweep A flag is the documented false positive: the extra captured conjunctions are in the conclusion after the implication. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_one_ffiUnchanged",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_1_ffi_unchanged",
+  "hol_line": 255,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_prime_1_ffi_unchanged_typed: HOL states evaluate' mc ffi 1 ms = (res,mc',ms',ffi') ∧ res ≠ TimeOut implies ffi = ffi'. Lean holEvaluate'_one_ffiUnchanged keeps binder order mc, ffi, ms, res, mc', ms', ffi', the single conjunction premise, and the same equality conclusion, unfolded through the literal one-step FFI matches. The proof is longer than 2x the HOL proof (disclosed beside the declaration). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_one_ffiChanged",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_1_ffi_changed",
+  "hol_line": 267,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_prime_1_ffi_changed_typed: HOL characterizes evaluate' mc ffi 1 ms = (res,mc',ms',ffi') with ffi' ≠ ffi by res = TimeOut, the non-program-address guards, mc' = mc with ffi_interfer := shift_seq 1 mc.ffi_interfer, and an existential n, ws1, ws2, l with find_index = SOME n, the mapped-read/mapped-write/ExtCall disjunction, call_FFI = FFI_return ffi' l, and ms' = ffi_interfer 0 (n,l,ms). Lean holEvaluate'_one_ffiChanged keeps binder order mc, ffi, ms, res, mc', ms', ffi', HOL's DIFF membership as ¬(progAddresses pc ∧ pc ∉ ffiEntryPcs), holEl rendering of EL, sptAListLookup/readFfiBytearraysHOL/isValidMappedRead/isValidMappedWrite/wordToBytes carriers, holShiftSeq 1 for shift_seq 1, and the same disjunction and binder order; the ExtCall disjunct carries s ≠ MlString.implode []. Both directions unfold the literal one-step FFI matches and the proof is longer than 2x the HOL proof (disclosed beside the declaration). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_one_ffiFailed",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_1_ffi_failed",
+  "hol_line": 319,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_prime_1_ffi_failed_typed: HOL characterizes evaluate' mc ffi 1 ms = (Halt (FFI_outcome outcome),mc',ms',ffi') by the non-program-address guards, ms = ms' ∧ mc = mc' ∧ ffi = ffi', and ∃n ws1 ws2 l with find_index = SOME n, the mapped-read/mapped-write/ExtCall disjunction and call_FFI = FFI_final outcome. Lean holEvaluate'_one_ffiFailed keeps binder order mc, ffi, ms, outcome, mc', ms', ffi', the same guards, equalities and disjunction with holEl/ALOOKUP/readFfiBytearraysHOL/wordToBytes carriers. HOL's existential l has a fresh type variable and does not occur in the body; it is omitted as vacuous and documented beside the declaration. Both directions unfold the literal one-step FFI matches and the proof is longer than 2x the HOL proof (disclosed beside the declaration). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvalTo'_evaluate'_haltRel",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "eval_to'_evaluate'_halt_rel",
+  "hol_line": 391,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to_evaluate_halt_rel_typed: HOL states halt_rel r h implies (eval_to' k mc ms = (Ret' r,mc',ms') iff evaluate' mc ffi k ms = (Halt h,mc',ms',ffi)). Lean holEvalTo'_evaluate'_haltRel keeps binder order r, outcome, k, mc, ms, mc', ms', ffi, the single holHaltRel premise, the same iff and tuple equalities, and derives it from the private simultaneous clock induction holEvalTo'_evaluate'_all plus one-step helpers; those helpers and the induction are longer than 2x the HOL proof (disclosed beside declarations and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvalTo'_evaluate'_error",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "eval_to'_evaluate'_error",
+  "hol_line": 430,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to_evaluate_error_typed: HOL states eval_to' k mc ms = (Ret' Error,mc',ms') iff evaluate' mc ffi k ms = (Error,mc',ms',ffi). Lean holEvalTo'_evaluate'_error keeps binder order k, mc, ms, mc', ms', ffi and the same iff, using the private simultaneous clock induction and one-step helpers (longer than 2x HOL, disclosed beside declarations and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvalTo'_evaluate'_timeout",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "eval_to'_evaluate'_timeout",
+  "hol_line": 464,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to_evaluate_timeout_typed: HOL states eval_to' k mc ms = (Div',mc',ms') iff evaluate' mc ffi k ms = (TimeOut,mc',ms',ffi). Lean holEvalTo'_evaluate'_timeout keeps binder order k, mc, ms, mc', ms', ffi and the same iff, using the private simultaneous clock induction and one-step helpers (longer than 2x HOL, disclosed beside declarations and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEval_evaluate_haltRel",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "eval_evaluate_halt_rel",
+  "hol_line": 501,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_evaluate_halt_rel_typed: HOL states halt_rel r h implies (eval (mc,ms) = Ret' r iff ∃k ms', evaluate mc ffi k ms = (Halt h,ms',ffi)). Lean holEval_evaluate_haltRel keeps binder order r, outcome, mc, ms, ffi, the single holHaltRel premise, the same holEval/holOptionSome characterization, and the same existential over k and ms' with evaluateTargetHOL, using holEvalTo'_evaluate'_haltRel and holEvalTo'_agree. The proof is longer than 2x the HOL proof (disclosed beside the declaration and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEval_evaluate_error",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "eval_evaluate_error",
+  "hol_line": 528,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_evaluate_error_typed: HOL states eval (mc,ms) = Ret' Error iff ∃k ms', evaluate mc ffi k ms = (Error,ms',ffi). Lean holEval_evaluate_error keeps binder order mc, ms, ffi, the same iff and existential over k and ms', and the holOptionSome/evaluateTargetHOL formulation; the proof is longer than 2x the HOL proof (disclosed beside the declaration and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEval_evaluate_timeout",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "eval_evaluate_timeout",
+  "hol_line": 554,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_evaluate_timeout_typed: HOL states eval (mc,ms) = Div' iff ∀k, ∃ms', evaluate mc ffi k ms = (TimeOut,ms',ffi). Lean holEval_evaluate_timeout keeps binder order mc, ms, ffi, the same iff, universal clock quantifier and existential state witness, using holEval_alt_def and holEvalTo'_evaluate'_timeout; the proof is longer than 2x the HOL proof (disclosed beside the declaration and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_one_ffiChanged_evalTo'",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_1_ffi_changed_eval_to'",
+  "hol_line": 576,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_1_ffi_changed_eval_to_typed: HOL states evaluate' mc ffi 1 ms = (res,mc',ms',ffi') ∧ ffi' ≠ ffi implies ∃s conf ws f ms'', eval_to' 1 mc ms = (Vis' (s,conf,ws) f,mc',ms''). Lean holEvaluate'_one_ffiChanged_evalTo' keeps binder order mc, ffi, ms, res, mc', ms', ffi', the single conjunction premise, and the same existential over s, conf, ws, f, ms'', using holEvalTo'_one_vis and the changed-FFI disjunction. The proof is longer than 2x the HOL proof (disclosed beside the declaration and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_one_ffiFailed_evalTo'",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_1_ffi_failed_eval_to'",
+  "hol_line": 583,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_1_ffi_failed_eval_to_typed: HOL states evaluate' mc ffi 1 ms = (Halt (FFI_outcome outcome),mc',ms',ffi') implies ∃s conf ws f mc'', eval_to' 1 mc ms = (Vis' (s,conf,ws) f,mc'',ms'). Lean holEvaluate'_one_ffiFailed_evalTo' keeps binder order mc, ffi, ms, outcome, mc', ms', ffi', the equality premise, and the same existential over s, conf, ws, f, mc'', using holEvalTo'_one_vis and the failed-FFI disjunction. The proof is longer than 2x the HOL proof (disclosed beside the declaration and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvalTo'_one_ffiEvaluate",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "eval_to'_1_ffi_evaluate",
+  "hol_line": 590,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture eval_to_1_ffi_evaluate_typed: HOL states eval_to' 1 mc ms = (Vis' (s,conf,ws) f,mc',ms') implies either ∃ms'' ffi', evaluate' mc ffi 1 ms = (TimeOut,mc',ms'',ffi') ∧ ffi' ≠ ffi, or ∃out mc'', evaluate' mc ffi 1 ms = (Halt (FFI_outcome out),mc'',ms',ffi). Lean holEvalTo'_one_ffiEvaluate keeps binder order mc, ms, s, conf, ws, f, mc', ms', ffi, the same disjunction and existential binders, and uses holEvalTo'_one_vis with the callFFIHOL result split into ret/final; the proof is longer than 2x the HOL proof (disclosed beside the declaration and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holLprefixChain_evaluate'",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "lprefix_chain_evaluate'",
+  "hol_line": 1034,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture lprefix_chain_evaluate_typed: HOL states lprefix_chain (IMAGE (λk. fromList (SND (SND (SND (evaluate' mc st k ms)))).io_events) 𝕌(:num)). Lean holLprefixChain_evaluate' keeps binder order mc, st, ms, renders the image set as the predicate fun l => ∃k, l = HolLList.fromList ((holEvaluate' mc st k ms).2.2.2).ioEvents, uses HolLList.lprefixChain and HolLList.lprefix_fromList, and proves comparability from holEvaluate'_add_alt and holEvaluate'_ioEventsMono; the helper/proof is longer than 2x the HOL proof (disclosed beside the declaration and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holTracePrefix_machine_error",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "trace_prefix_machine_error",
+  "hol_line": 615,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture trace_prefix_machine_error_typed: HOL states (∃n. trace_prefix n (oracle, ffi_st) (machine_sem_itree (mc, ms)) = (io, SOME Error)) ⇔ ∃k mc' ms' ffi'. evaluate' mc (mk_ffi ffi oracle ffi_st) k ms = (Error, mc', ms', ffi') ∧ ffi'.io_events = ffi.io_events ++ io. Lean holTracePrefix_machine_error keeps binder order oracle, ffiSt, mc, ms, io, ffi, renders machine_sem_itree as holMachineSemItree, trace_prefix as tracePrefix over HolIoEvent and TargetItreeResult, evaluate' as holEvaluate', and mk_ffi as the record update { ffi with oracle := oracle, ffiState := ffiSt }; the iff and existential binders k, mc', ms', ffi' match. The proof uses the shared forward/reverse trace-prefix helpers, which are longer than 2x the HOL proof (disclosed beside the private helpers and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holTracePrefix_machine_halt",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "trace_prefix_machine_halt",
+  "hol_line": 696,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture trace_prefix_machine_halt_typed: HOL states halt_rel r h ⇒ ((∃n. trace_prefix n (oracle, ffi_st) (machine_sem_itree (mc, ms)) = (io, SOME r)) ⇔ ∃k mc' ms' ffi'. evaluate' mc (mk_ffi ffi oracle ffi_st) k ms = (Halt h, mc', ms', ffi') ∧ ffi'.io_events = ffi.io_events ++ io). Lean holTracePrefix_machine_halt keeps binder order r, h, oracle, ffiSt, mc, ms, io, ffi with the single holHaltRel r h premise as the final explicit argument, the same implication, iff, and existential binders, and holResultMachine r = Halt h under the premise. The proof uses the shared forward/reverse helpers, which are longer than 2x the HOL proof (disclosed beside the private helpers and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holTracePrefix_machine_ffiError",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "trace_prefix_machine_ffi_error",
+  "hol_line": 778,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture trace_prefix_machine_ffi_error_typed: HOL states (∃n. trace_prefix n (oracle, ffi_st) (machine_sem_itree (mc, ms)) = (io, SOME (FinalFFI (s, conf, ws) out))) ⇔ ∃k mc' ms' ffi'. evaluate' mc (mk_ffi ffi oracle ffi_st) k ms = (Halt (FFI_outcome (Final_event s conf ws out)), mc', ms', ffi') ∧ ffi'.io_events = ffi.io_events ++ io. Lean holTracePrefix_machine_ffiError keeps binder order oracle, ffiSt, mc, ms, io, s, conf, ws, out, ffi, renders FinalFFI (s, conf, ws) out as .finalFFI (s, conf, ws) out, and renders Final_event s conf ws out as the HolFinalEvent record { name := s, configuration := conf, bytes := ws, outcome := out }; the mk_ffi record update, iff, and existential witnesses match. The proof uses the shared forward/reverse helpers, which are longer than 2x the HOL proof (disclosed beside the private helpers and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holTracePrefix_evaluate'_ioEvents",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "trace_prefix_evaluate'_io_events",
+  "hol_line": 883,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture trace_prefix_evaluate_io_events_typed: HOL states ∀n oracle ffi ffi_st mc ms io. trace_prefix n (oracle, ffi_st) (machine_sem_itree (mc, ms)) = (io, NONE) ⇒ ∃k mc' ms' ffi'. evaluate' mc (mk_ffi ffi oracle ffi_st) k ms = (TimeOut, mc', ms', ffi') ∧ ffi'.io_events = ffi.io_events ++ io. Lean holTracePrefix_evaluate'_ioEvents keeps explicit outer binder order n, oracle, ffi, ffiSt, mc, ms, io, the equality premise with tracePrefix/holMachineSemItree and Option none, the mk_ffi record update, and the same existential witnesses k, mc', ms', ffi'. The clock/FFI induction spells out the silent-prefix and one-step FFI branches in longer-than-2x proof (disclosed beside the declaration and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_tracePrefix_ioEvents",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_trace_prefix_io_events",
+  "hol_line": 937,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_trace_prefix_io_events_typed: HOL states ∀k mc ffi ms mc' ms' ffi'. evaluate' mc ffi k ms = (TimeOut, mc', ms', ffi') ⇒ ∃n io. trace_prefix n (ffi.oracle, ffi.ffi_state) (machine_sem_itree (mc, ms)) = (io, NONE) ∧ ffi'.io_events = ffi.io_events ++ io. Lean holEvaluate'_tracePrefix_ioEvents keeps explicit outer binder order k, mc, ffi, ms, mc', ms', ffi', the holEvaluate'/TimeOut equality premise, the tracePrefix/holMachineSemItree result with Option none, and the same witnesses n and io. Its proof spells out the changed one-step FFI branch and is longer than 2x the HOL proof (disclosed beside the declaration and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holEvaluate'_tracePrefix_diverge",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "evaluate'_trace_prefix_diverge",
+  "hol_line": 966,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture evaluate_trace_prefix_diverge_typed: HOL states (∀n. ∃io. trace_prefix n (oracle, ffi_st) (machine_sem_itree (mc, ms)) = (io, NONE)) ⇔ ∀k. ∃mc' ms' ffi'. evaluate' mc (mk_ffi ffi oracle ffi_st) k ms = (TimeOut, mc', ms', ffi'). Lean holEvaluate'_tracePrefix_diverge keeps binder order oracle, ffiSt, mc, ms, ffi, the same universal/existential quantifier structure, tracePrefix/holMachineSemItree, the mk_ffi record update, and holEvaluate'/TimeOut results. The proof uses the machine-result trace-prefix lemmas and is longer than 2x the HOL proof (disclosed beside the declaration and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holItree_machine_semantics",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "itree_machine_semantics",
+  "hol_line": 1048,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture itree_machine_semantics_typed: HOL states the conjunction of three equivalences for machine_sem mc ffi ms on Terminate outcome io_list, Diverge io_trace, and Fail. Lean holItree_machine_semantics keeps binder order mc, ffi, ms, outcome, io_list, io_trace, renders machine_sem as machineSemHOL with HolBehaviour .terminate/.diverge/.fail, machine_sem_itree as holMachineSemItree, trace_prefix as tracePrefix, Final_event as the HolFinalEvent record { name := s, configuration := conf, bytes := ws, outcome := out }, and the Diverge lprefix_lub image as the predicate fun ll => ∃ io, (∃ n res, tracePrefix n (ffi.oracle, ffi.ffiState) (holMachineSemItree (mc, ms)) = (io, res)) ∧ HolLList.fromList (ffi.ioEvents ++ io) = ll. The HOL if on outcome is rendered with the local noncomputable Classical.propDecidable instance (proof-irrelevant decidability, no added premise; same convention as other reviewed if-over-Prop statements). io_events is ffi.ioEvents and lprefix_lub is HolLList.lprefixLub. The proof uses the shared trace-prefix/machine-result lemmas and is longer than 2x the HOL proof (disclosed beside the declaration and in the manifest). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig/HolAsmTarget and BitVec width carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "holPrune",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "prune",
+  "hol_line": 15,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the HOL CoInductive prune and typed captures prune_typed (the prune_rules statement), prune_cases_typed and prune_coind_typed: HOL defines prune P exact over a source (α, β, result) itree and a target (α, β, target_itreeSem$result) itree by the six rules Div/Div, Ret Termination match, source Error against target Error, exact false with any source and target Ret OutOfMemory, Ret (FinalFFI x y) match, and Vis d f/Vis d g when P x implies the children are related. Lean holPrune is membership in the greatest fixed point of holPruneFunctional with the same input type α and event type β, fixed source and target result carriers, the fixed FinalFFI payload tuple, exact = false for HOL F, and Prop-valued relation. The generated local CoInductive principles are private proof infrastructure, not separate source declarations; no type-indexed word carrier occurs."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "holSameUpToOom",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "same_up_to_oom_def",
+  "hol_line": 24,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture same_up_to_oom_def_typed: same_up_to_oom exact a b ys holds when Div/Div, Ret Termination/Ret Termination, Ret Error/Ret Error, exact is false and b is Ret OutOfMemory, matching Ret FinalFFI pairs, or Vis d f/Vis d g with the continuation relation selected by case ys of [] => T | x::xs => recursive relation on xs. Lean holSameUpToOom keeps the type parameters α (tree input and list elements) and β (event), the fixed source-target result carriers, exact = false for HOL not exact, and the same list case split, written as two definitional equations for [] and x::xs."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "holBisimilarUpToOom",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "bisimilar_up_to_oom_def",
+  "hol_line": 36,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture bisimilar_up_to_oom_def_typed: bisimilar_up_to_oom exact P a b is ∀ xs, EVERY P xs implies same_up_to_oom exact a b xs. Lean holBisimilarUpToOom keeps binder order exact, P, a, b and implicit input and event types, renders EVERY P xs as xs.all P = true, and calls holSameUpToOom with the same exactness flag."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "holListOracle",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "list_oracle_def",
+  "hol_line": 40,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture list_oracle_def_typed: HOL generalizes the unused name type α and the two byte-list argument types β and γ, with state type (ffi_outcome + word8 list) list; the three clauses are list_oracle name [] = Oracle_final FFI_diverged, list_oracle name (INR x::rest) = Oracle_return rest x, and list_oracle name (INL l::rest) = Oracle_final l. Lean holListOracle has the same independent type parameters α β γ, fixed state type List (HolFfiOutcome ⊕ List (BitVec 8)), the same pattern clauses in the same order, and returns HolOracleResult over that state."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "holMakeFfi",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "make_ffi_def",
+  "hol_line": 46,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture make_ffi_def_typed: make_ffi xs is the ffi_state record with io_events = [], ffi_state = xs, oracle = list_oracle, for xs : (ffi_outcome + word8 list) list. Lean holMakeFfi constructs HolFfiState with the same three fields and values, specializing the polymorphic holListOracle to HolOracle over List (HolFfiOutcome ⊕ List (BitVec 8)); record field names and order follow the reviewed HolFfiState carrier."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "HolTraceRel",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "trace_rel",
+  "hol_line": 54,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed captures trace_rel_typed (the trace_rel_rules statement), trace_rel_cases_typed and trace_rel_ind_typed: HOL Inductive trace_rel is polymorphic over the list element type α and relates (α list × result option) to (α list × target_itreeSem$result option). The four rules are identical io/none pairs, identical io/Termination pairs, identical FinalFFI constructor pairs, and isPREFIX io' io implying trace_rel F (io, res) (io', SOME OutOfMemory). Lean HolTraceRel is the corresponding Prop-valued indexed inductive with implicit list element type α, the same four constructors and prefix orientation io' <+: io (HOL isPREFIX io' io), and constructors finalFFI/outOfMemory carrying the concrete result constructors. Generated HOL rules/induction are mirrored by Lean cases/recursor."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "HolFfiInvariant",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "ffi_invariant",
+  "hol_line": 64,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed captures ffi_invariant_typed (the ffi_invariant_rules statement) and ffi_invariant_coind_typed: HOL CoInductive ffi_invariant f t has f : α # β # γ list -> ffi_outcome -> δ and t : (ffi_outcome + ε list, α # β # γ list, δ) itree, with the three rules Ret x when x differs from every f e input, Div, and Vis e g when g(INL outcome) = Ret(f e outcome), mismatching-length g(INR input) = Ret(f e FFI_failed), and equal-length recursion. Lean HolFfiInvariant is membership in the greatest fixed point of holFfiInvariantFunctional with five independent type parameters {A B γ δ ρ} mirroring α, β, γ, ε, δ, HolDivItree as the itree carrier, and the same three rules and predicates. total_function_inhabitants records the single [Nonempty ρ] instance that renders HOL's inhabited result type for the HolDivItree carrier (whose bad paths use holArb); it is used only through that reviewed carrier and authorises no other instance, hypothesis, or statement change. The generated CoInductive cases/coind principles are private helper lemmas."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "HolFfiRespectsConvention",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "ffi_respects_convention",
+  "hol_line": 73,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed captures ffi_respects_convention_typed (the ffi_respects_convention_rules statement) and ffi_respects_convention_coind_typed: HOL CoInductive ffi_respects_convention P (f,st) has P : ffi_outcome + word8 list -> bool, f : α -> δ -> β -> γ -> δ oracle_result with four independent type variables, and the single rule that for all s ws1 ws2 st' ws final, Oracle_return st' ws implies P(INR ws) and recursive convention for (f,st'), and Oracle_final final implies P(INL final). Lean renders it as membership in the greatest fixed point over pairs (f,st) with the same four independent type variables, the same return/final implications, P (.inr ws) = true and P (.inl final) = true for HOL's bool coercion, and no type-indexed word carrier."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "holPrune_eq_bisimilar_up_to_oom",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "prune_eq_bisimilar_up_to_oom",
+  "hol_line": 84,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture prune_eq_bisimilar_up_to_oom_typed: HOL states bisimilar_up_to_oom exact P a b ⇔ prune P exact a b for the same implicit input and event types, P, exactness flag, and source/target result carriers. Lean holPrune_eq_bisimilar_up_to_oom preserves binder order exact, P, a, b and proves the forward direction by holPrune_coind with R = bisimilarity, using the [] and x::xs cases of holSameUpToOom and holDivVis injectivity, and the reverse by induction on the list with holPrune_cases. The proof is longer than 2x HOL's proof because CoInductive/Vis inversion and list induction are explicit."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "holTraceRelCons",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "trace_rel_CONS",
+  "hol_line": 123,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture trace_rel_CONS_typed: HOL proves trace_rel exact (io1::ios1, res1) (io2::ios2, res2) ⇔ io1 = io2 ∧ trace_rel exact (ios1,res1) (ios2,res2) for an arbitrary list element type α. Lean holTraceRelCons keeps the implicit α and explicit binder order exact, io1, ios1, res1, io2, ios2, res2, and the same iff and conjuncts. The proof inverts the four indexed constructors explicitly and uses List.cons_prefix_cons for the OutOfMemory prefix; it is longer than 2x the short HOL proof because indexed constructor inversion is written out (trace_rel_rules/simps are private helpers)."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "holFfiInvariant_itreeOf",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "ffi_invariant_itree_of",
+  "hol_line": 146,
+  "statement_status": "reviewed_exact",
+  "inherits_reals_as_rational_cuts": true,
+  "reviewer": "Source comparison with the typed capture ffi_invariant_itree_of_typed: HOL states ffi_invariant FinalFFI (itree_of st env prog). Lean holFfiInvariant_itreeOf keeps st, env, prog binder order (with st : State σ), uses holItreeOf and HolFfiInvariant ItreeResult.finalFFI, and proves the coinduction condition for the relation t = holInterp env e by unfolding holInterpEq and case-splitting holStepUntilHalt; each Act continuation is matched by the FinalFFI/failed handlers and the recursive R witness. The proof is longer than 2x HOL's short proof because the coinduction relation and step cases are explicit. It observes holItreeOf, whose closure reaches the reviewed reals_as_rational_cuts renderings through holInterp/holStepUntilHalt/holDstep; the row records the inherited assumption (SOUNDNESS item 8) without carrying the qualifier."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "holFfiInvariant_machineSemItree",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "ffi_invariant_machine_sem_itree",
+  "hol_line": 157,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture ffi_invariant_machine_sem_itree_typed: HOL states ffi_invariant FinalFFI (machine_sem_itree (mc, ms)) with mc : (α, β, γ) machine_config. Lean holFfiInvariant_machineSemItree keeps explicit mc, ms and implicit width, state, projection with [NeZero width], uses HolFfiInvariant TargetItreeResult.finalFFI and holMachineSemItree, and proves the coinduction condition over the relation t = holMachineSemItree (mc, ms) via holMachineSemItree_expand, case-splitting holEval; the Ret branch excludes FinalFFI using the private holEval_ret_ne_finalFFI helper built from holEval_alt_def and holEvalTo'_Ret_FinalFFI, and the Vis branches cover FinalFFI/failed and recursive machine_sem_itree continuations. The proof is longer than 2x HOL's proof because the coinduction relation, helper, and cases are explicit. words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through the reviewed MachineConfig and TargetItreeSem carriers; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "holExtendNoOom",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "extend_no_oom",
+  "hol_line": 173,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture extend_no_oom_typed: HOL states extend_with_resource_limit' exact behaviours behaviour ∧ (∀ io, behaviour ≠ Terminate Resource_limit_hit io) ⇒ behaviours behaviour. Lean holExtendNoOom keeps binder order exact, behaviours, behaviour, renders the flag as Bool (exact / false) through extendWithResourceLimitPrimeHOL and extendWithResourceLimitHOL, and eliminates the two resource-limit branches by the no-OOM premise. The proof is slightly longer than 2x the short HOL proof because the flag and disjunction cases are explicit."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "holSafeItree_tracePrefix_Error",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "safe_itree_trace_prefix_Error",
+  "hol_line": 182,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture safe_itree_trace_prefix_Error_typed: HOL states ∀ n P ffi io t, ffi_respects_convention P ffi ∧ safe_itree P t ⇒ trace_prefix n ffi t ≠ (io, SOME Error), with P : ffi_outcome + word8 list -> bool, ffi : (ffiname -> α -> word8 list -> word8 list -> α oracle_result) # α, and t : (ffi_outcome + word8 list, ffiname # word8 list # word8 list, result) itree. Lean holSafeItree_tracePrefix_Error keeps binder order n, P, ffi, io, t, h, uses HolFfiRespectsConvention, HolSafeItree, tracePrefix, and the AltSemantics.FfiEvent alias for the event tuple, with HolOracle σ × σ for ffi. The proof inducts on n, case-splits HolSafeItree into Ret termination/FinalFFI/Div/Vis, unfolds tracePrefix for Vis and splits oracle result; the ret branch uses HolFfiRespectsConvention_cases to get P(.inr ws') and recursive convention and applies the induction hypothesis, while the final branch uses P(.inl outcome). The proof is longer than 2x HOL's proof because the induction, convention case splits, and list-oracle trace equation are explicit."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Proofs/BackendItreeProof.lean",
+  "lean_name": "holTraceRel_IMP_bisimilarUpToOom",
+  "hol_path": "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml",
+  "hol_name": "trace_rel_IMP_bisimilar_up_to_oom",
+  "hol_line": 208,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture trace_rel_IMP_bisimilar_up_to_oom_typed: HOL states ∀ exact ffi_st src trgt, ffi_invariant FinalFFI src ∧ ffi_invariant FinalFFI trgt ∧ EVERY P ffi_st ∧ (∀ n, trace_rel exact (trace_prefix n (list_oracle, ffi_st) src) (trace_prefix n (list_oracle, ffi_st) trgt)) ⇒ same_up_to_oom exact src trgt ffi_st, with P : ffi_outcome + word8 list -> bool free and generalized after the explicit quantifiers. Lean holTraceRel_IMP_bisimilarUpToOom keeps binder order exact, ffiSt, src, trgt, P, h, fixes the source/target result carriers ItreeResult/TargetItreeResult and the finalFFI function for each (the overloaded HOL FinalFFI constructor), renders EVERY P ffi_st as ffiSt.all P = true, and keeps the same conjunction premise as one hypothesis. The proof inducts on ffiSt with src and trgt generalized, splits the target out-of-memory root first, and then case-splits the source and target roots and the list-oracle head and length conditions; trace-prefix equations for the path-function carrier and list oracle are explicit private helpers. The proof is longer than 2x HOL's proof because those path-function trace equations, constructor inversion, and length/zip comparisons are explicit. No type-indexed word carrier occurs; word8 is the fixed BitVec 8 carrier."
+},
+{
+  "lean_path": "Flapjack/Misc/Sptree.lean",
+  "lean_name": "sptAcc",
+  "hol_path": "HOL/src/finite_maps/sptreeScript.sml",
+  "hol_name": "spt_acc_def",
+  "hol_line": 750,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture spt_acc_def_typed in scripts/hol-probes/sptree_typed_probe.out: HOL spt_acc i k has the two clauses spt_acc i 0 = i and spt_acc i (SUC k) = spt_acc (i + if EVEN (SUC k) then 2 * lrnext i else lrnext i) (k DIV 2). Lean sptAcc keeps binder order index, key and both clauses: key 0 returns index, successor uses (key + 1) % 2 = 0 for EVEN (SUC key), sptAcc (index + if ... then 2 * lrNext index else lrNext index) (key / 2) for DIV 2, and the same recursive arithmetic. Explicit rendering notes: the SUC k pattern is rendered as key + 1, EVEN (SUC k) as (key + 1) % 2 = 0, and k DIV 2 as key / 2. No word, finite-map or mlstring carrier occurs."
+},
+{
+  "lean_path": "Flapjack/Misc/Sptree.lean",
+  "lean_name": "sptDifference",
+  "hol_path": "HOL/src/finite_maps/sptreeScript.sml",
+  "hol_name": "difference_def",
+  "hol_line": 319,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture difference_def_typed in scripts/hol-probes/sptree_typed_probe.out: HOL difference removes every key in the right tree while retaining left payloads, with independent left/right value types and clauses difference LN t = LN, difference (LS a) t (case right: LN/BN keep LS a, LS/BS return LN), difference (BN t1 t2) t (LN/LS keep BN, BN/BS recurse with mk_BN), and difference (BS t1 a t2) t (LN keeps BS, LS returns BN t1 t2, BN recurses with mk_BS, BS recurses with mk_BN). Lean sptDifference keeps the same independent α β carrier, result α, and clauses over the exact Spt constructors with the same case split on the right tree; HOL's isEmpty overload in the first clause is t = LN, matching the Lean .ln branch. No word, finite-map or mlstring carrier occurs."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetProps/MachineSemTotal.lean",
+  "lean_name": "machineSemTotal",
+  "hol_path": "cakeml/compiler/backend/semantics/targetPropsScript.sml",
+  "hol_name": "machine_sem_total",
+  "hol_line": 1138,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture machine_sem_total_typed in scripts/hol-probes/backend_itree_proof_typed_probe.out: HOL states ∃ b : behaviour, machine_sem mc st ms b for mc : (α, β, γ) machine_config, st : δ ffi_state and ms : β. Lean machineSemTotal keeps binder order mc, st, ms with implicit width, state, projection and σ, renders machine_sem as machineSemHOL over HolBehaviour and evaluateTargetHOL, and proves the three HOL cases: a halting run gives Terminate with that run's io_events, an error run gives Fail, and otherwise every clock is TimeOut (by refining the tuple with each MachineResult constructor) while the build_lprefix_lub divergence trace is the least upper bound of the chain from evaluateTargetAddClockIoEventsMono using buildLprefixLub_thm and prefixChain_lprefixChain. The proof is longer than 2x HOL's proof because tuple cases and the prefix-chain predicate conversion are explicit (disclosed beside the declaration). words_as_type_indexed_bitvec records only the standard positive-width type-indexed word translation through MachineConfig/HolAsmTarget and BitVec width; no quantifier, premise, or clause changes."
+},
+{
+  "lean_path": "Flapjack/Misc/Sptree.lean",
+  "lean_name": "sptOel",
+  "hol_path": "HOL/src/list/src/listScript.sml",
+  "hol_name": "oEL_def",
+  "hol_line": 5482,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture oEL_def_typed in scripts/hol-probes/sptree_typed_probe.out: HOL oEL n [] = NONE and oEL n (x :: xs) = if n = 0 then SOME x else oEL (n - 1) xs. Lean sptOel keeps binder order n, list and the same three clauses: empty list returns none, index 0 of a cons returns some value, and successor index on a cons recurses at n. Explicit rendering note: HOL's single cons clause with if n = 0 then SOME x else oEL (n - 1) xs is rendered by pattern matching as a 0 clause and a successor n + 1 clause that recurses at n. Polymorphic element type α is independent; no word, finite-map or mlstring carrier occurs."
 }
 ]

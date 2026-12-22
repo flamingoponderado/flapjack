@@ -61,6 +61,8 @@ union_num_set_sym_typed=∀(t1 :num_set) (t2 :num_set). union t1 t2 = union t2 t
 spt_eq_thm_typed=∀(t1 :α num_map) (t2 :α num_map). wf t1 ∧ wf t2 ⇒ (t1 = t2 ⇔ ∀(n :num). lookup n t1 = lookup n t2)
 insert_notEmpty_typed=∀*(t :α num_map) (a :α) (k :num) . insert (k :num) (a :α) (t :α num_map) ≠ (LN :α num_map)
 lookup_difference_typed=∀(m1 :α num_map) (m2 :β num_map) (k :num). lookup k (difference m1 m2) = if lookup k m2 = (NONE :β option) then lookup k m1 else (NONE :α option)
+difference_def_typed=(∀(t :β num_map). isEmpty (difference (LN :α num_map) t)) ∧ (∀(a :α) (t :β num_map). difference ⦕ 0 ↦ a ⦖ t = case t of (LN :β num_map) => ⦕ 0 ↦ a ⦖ | ⦕ 0 ↦ b ⦖ => (LN :α num_map) | BN t1 t2 => ⦕ 0 ↦ a ⦖ | BS t1' b' t2' => (LN :α num_map)) ∧ (∀(t1 :α num_map) (t2 :α num_map) (t :β num_map). difference (BN t1 t2) t = case t of (LN :β num_map) => BN t1 t2 | ⦕ 0 ↦ a ⦖ => BN t1 t2 | BN t1' t2' => mk_BN (difference t1 t1') (difference t2 t2') | BS t1'' a'' t2'' => mk_BN (difference t1 t1'') (difference t2 t2'')) ∧ ∀(t1 :α num_map) (a :α) (t2 :α num_map) (t :β num_map). difference (BS t1 a t2) t = case t of (LN :β num_map) => BS t1 a t2 | ⦕ 0 ↦ a' ⦖ => BN t1 t2 | BN t1' t2' => mk_BS (difference t1 t1') a (difference t2 t2') | BS t1'' a'³' t2'' => mk_BN (difference t1 t1'') (difference t2 t2'')
+spt_acc_def_typed=(∀(i :num). spt_acc i (0 :num) = i) ∧ ∀(k :num) (i :num). spt_acc i (SUC k) = spt_acc (i + if EVEN (SUC k) then (2 :num) * sptree$lrnext i else sptree$lrnext i) (k DIV (2 :num))
 wf_delete_typed=∀(t :α num_map) (k :num). wf t ⇒ wf (delete k t)
 wf_difference_typed=∀(t1 :α num_map) (t2 :β num_map). wf t1 ∧ wf t2 ⇒ wf (difference t1 t2)
 wf_fromAList_typed=∀(ls :(num # α) list). wf (fromAList ls)
@@ -104,3 +106,4 @@ ALOOKUP_toSortedAList_typed=∀*(i :num) (spt :α num_map) . ALOOKUP (toSortedAL
 PERM_toAList_toSortedAList_typed=∀*(t :α num_map) . PERM (toAList (t :α num_map)) (toSortedAList t)
 set_MAP_FST_toAList_domain_typed=∀*(t :α num_map) . set (MAP (FST :num # α -> num) (toAList (t :α num_map))) = domain t
 toSortedAList_fromList_typed=∀*(ls :α list) . toSortedAList (fromList (ls :α list)) = ZIP (COUNT_LIST (LENGTH ls),ls)
+oEL_def_typed=(∀(n :num). oEL n ([] :α list) = (NONE :α option)) ∧ ∀(n :num) (x :α) (xs :α list). oEL n (x::xs) = if n = (0 :num) then SOME x else oEL (n − (1 :num)) xs

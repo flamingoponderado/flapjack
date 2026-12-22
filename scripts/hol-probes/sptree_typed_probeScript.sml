@@ -136,6 +136,8 @@ val _ = emit "union_num_set_sym_typed" "union_num_set_sym";
 val _ = emit "spt_eq_thm_typed" "spt_eq_thm";
 val _ = emit "insert_notEmpty_typed" "insert_notEmpty";
 val _ = emit "lookup_difference_typed" "lookup_difference";
+val _ = emit "difference_def_typed" "difference_def";
+val _ = emit "spt_acc_def_typed" "spt_acc_def";
 val _ = emit "wf_delete_typed" "wf_delete";
 val _ = emit "wf_difference_typed" "wf_difference";
 val _ = emit "wf_fromAList_typed" "wf_fromAList";
@@ -247,5 +249,9 @@ val _ = emit "ALOOKUP_toSortedAList_typed" "ALOOKUP_toSortedAList";
 val _ = emit "PERM_toAList_toSortedAList_typed" "PERM_toAList_toSortedAList";
 val _ = emit "set_MAP_FST_toAList_domain_typed" "set_MAP_FST_toAList_domain";
 val _ = emit "toSortedAList_fromList_typed" "toSortedAList_fromList";
+
+val _ = case DB.lookup {Thy = "list", Name = "oEL_def"} of
+    SOME (th, _) => show "oEL_def_typed" th
+  | NONE => print "oEL_def_typed=<not found in list>\n";
 
 val _ = OS.Process.exit OS.Process.success;
