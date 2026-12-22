@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CHECKER = runpy.run_path(str(ROOT / "scripts/check-hol-refs.py"))
 CHECK = CHECKER["fmap_as_finite_support_relation_errors"]
+ALLOWED = CHECKER["fmap_relation_body_only_allowed"]
 SITES = CHECKER["hol_attribute_sites"]
 LEAN_PATH = "Flapjack/Compiler/Backend/ClosInterp/Proofs/Simulation.lean"
 SOURCE = (ROOT / LEAN_PATH).read_text()
@@ -59,6 +60,12 @@ class RelationBodyOnlyTest(unittest.TestCase):
         body = CHECKER["tagged_declaration_source"](lines, site[0])
         errors = CHECK(lines, site[9], LEAN_PATH, text, body_text=body)
         self.assertTrue(any("not named in the tagged declaration" in e for e in errors))
+
+    def test_body_only_allowlist_keys_on_module_and_name(self):
+        self.assertTrue(ALLOWED(LEAN_PATH, "InterpAssum"))
+        self.assertFalse(ALLOWED(LEAN_PATH, "OtherAssum"))
+        self.assertFalse(ALLOWED(
+            "Flapjack/Compiler/Backend/ClosInterp/Proofs/Other.lean", "InterpAssum"))
 
 
 if __name__ == "__main__":

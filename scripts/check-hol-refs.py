@@ -2118,7 +2118,14 @@ def parameter_has_hol_finite_map_binder(declaration_text: str, name: str) -> boo
     return False
 
 
-FMAP_RELATION_BODY_ONLY_ALLOWLIST = frozenset({"InterpAssum"})
+FMAP_RELATION_BODY_ONLY_ALLOWLIST = frozenset({
+    ("Flapjack.Compiler.Backend.ClosInterp.Proofs.Simulation", "InterpAssum"),
+})
+
+
+def fmap_relation_body_only_allowed(module: str, name: str) -> bool:
+    normalized = module.removesuffix(".lean").replace("/", ".")
+    return (normalized, name) in FMAP_RELATION_BODY_ONLY_ALLOWLIST
 
 
 def fmap_as_finite_support_relation_errors(
@@ -2304,7 +2311,7 @@ def fmap_as_finite_support_relation_errors(
             continue
         if declaration_text and not relation_carrier_occurs(declaration_text, carrier):
             body_only = (
-                relation_decl_name in FMAP_RELATION_BODY_ONLY_ALLOWLIST
+                fmap_relation_body_only_allowed(module, relation_decl_name)
                 and is_prop_definition
                 and bool(body_text)
                 and relation_carrier_occurs(body_text, carrier))

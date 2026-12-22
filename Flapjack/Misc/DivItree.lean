@@ -478,7 +478,10 @@ instance holDivItreeNonempty {α ε ρ : Type} [Nonempty ρ] :
 
 /-- HOL `itree_bisimulation` (`itreeScript.sml:520-538`): equality is the
     greatest bisimulation. HOL's vacuous unused existential binder `b : δ` is
-    omitted here; the four clauses and all remaining binders are unchanged.
+    omitted here; `δ` is an independent type variable that occurs nowhere else
+    in the statement, and HOL types are nonempty, so the existential over an
+    unused inhabited type can be dropped. The four clauses and all remaining
+    binders are unchanged.
     Proof length: HOL 11 lines; Lean about 4x (41 proof lines), because the
     path-length strong induction and rep-equality comparison are explicit. -/
 @[hol "HOL/src/coalgebras/itreeScript.sml" "itree_bisimulation" 520
@@ -569,9 +572,9 @@ private theorem holDivTail_holDivVis {α ε ρ : Type} [Nonempty ρ] (e : ε)
   rfl
 
 /-- HOL `itree_el_def` (`itreeScript.sml:476-485`): the six constructor
-    equations for `itree_el`. Proof length: HOL 1 line; Lean 6 proof lines
-    (about 6x), because the six constructor cases are separated and use the
-    private holDivEl_eq_rep/holDivTail_holDivVis lemmas. -/
+    equations for `itree_el`. Proof length: HOL 1 line; Lean 8 proof lines plus
+    the 3-line private holDivTail_holDivVis helper (about 11x), because the six
+    constructor cases are separated and the last rewrites the tail. -/
 @[hol "HOL/src/coalgebras/itreeScript.sml" "itree_el_def" 476
   (total_function_inhabitants := [β, ε, θ, μ])]
 theorem holDivEl_def {α β γ δ ε ζ η θ ι κ κ' μ : Type}
@@ -798,6 +801,7 @@ theorem holDivUnfold_eq {α ε ρ seed : Type} [Nonempty ρ]
       | div => simp [holDivUnfold, holDivUnfoldPath, hf]
       | vis e g => simp [holDivUnfold, holDivUnfoldPath, hf]
 
+/-- The step function inlined in HOL `iflat_def` (`itreeScript.sml:596-609`). -/
 noncomputable def holIflatStep {α ε ρ : Type} [Nonempty ρ] :
     HolDivItree α ε (HolDivItree α ε ρ) ⊕ HolDivItree α ε ρ →
       HolDivItreeNext α ε ρ
@@ -821,6 +825,8 @@ noncomputable def holIflat {α ε ρ : Type} [Nonempty ρ]
     (itr : HolDivItree α ε (HolDivItree α ε ρ)) : HolDivItree α ε ρ :=
   holDivUnfold (holIflatStep (α := α) (ε := ε) (ρ := ρ)) (.inl itr)
 
+/-- Right-summand unfolding used by `holIflat_ret`; it performs HOL's inline
+    bisimulation (92 proof lines). -/
 private theorem holDivUnfold_inr {α ε ρ : Type} [Nonempty ρ]
     (t : HolDivItree α ε ρ) :
     holDivUnfold (holIflatStep (α := α) (ε := ε) (ρ := ρ)) (.inr t) = t := by
@@ -927,7 +933,10 @@ theorem holIflat_div {α ε ρ : Type} [Nonempty ρ] :
   rw [holIflat, holDivUnfold_eq]
   simp [holIflatStep, holDivCase]
 
-/-- HOL `iflat_ret` (`itreeScript.sml:617-629`). -/
+/-- HOL `iflat_ret` (`itreeScript.sml:617-629`). Proof length: HOL 9 lines
+    (about 10 with the inline bisimulation expanded); Lean 12 proof lines plus
+    the 92-line private holDivUnfold_inr helper, which performs that inline
+    bisimulation (104 lines, about 11x). -/
 @[hol "HOL/src/coalgebras/itreeScript.sml" "iflat_ret" 617
   (total_function_inhabitants := [ρ])]
 theorem holIflat_ret {α ε ρ : Type} [Nonempty ρ]
@@ -949,7 +958,7 @@ theorem holIflat_ret {α ε ρ : Type} [Nonempty ρ]
 
 
 /-- HOL `iflat_vis` (`itreeScript.sml:631-635`). Proof length: HOL 1 line;
-    Lean 5 proof lines (about 5x), because holDivCase and the tail rewrite are
+    Lean 7 proof lines (about 7x), because holDivCase and the tail rewrite are
     explicit. -/
 @[hol "HOL/src/coalgebras/itreeScript.sml" "iflat_vis" 631
   (total_function_inhabitants := [ρ])]
