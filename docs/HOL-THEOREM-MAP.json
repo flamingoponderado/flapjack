@@ -175332,5 +175332,77 @@
   "hol_line": 206,
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with the typed replay Vis_rep_11_typed (local): ∀(x : ε) (y : ε) (g : α -> α option list -> (ε, ς) itree_el) (g' : α -> α option list -> (ε, ς) itree_el). Vis_rep x g = Vis_rep y g' ⇔ x = y ∧ g = g'. Lean holVisRep_11 keeps binder order x, y, g, g' and the same iff; the forward direction extracts x = y at the empty path and g = g' at some a :: path. Proof length: HOL 6 lines; Lean 12 body lines (2x), disclosed beside the declaration and here. No other difference."
+},
+{
+  "lean_path": "Flapjack/Misc/Itree.lean",
+  "lean_name": "holItree_distinct_lemma",
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_distinct_lemma",
+  "hol_line": 234,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay itree_distinct_lemma_typed (local): ALL_DISTINCT [(Ret (x : ς) : (α, ε, ς) itree); Tau (t : (α, ε, ς) itree); Vis (e : ε) (g : α -> (α, ε, ς) itree)]. Lean holItree_distinct_lemma keeps the free binder order x, t, e, g and states List.Nodup [ret x, tau t, vis e g] (HOL ALL_DISTINCT rendered by List.Nodup), using the reviewed ret/tau/vis constructors; the proof uses the three pairwise distinctness conjuncts of itree_distinct. Proof is 12 Lean lines against HOL 13; no hypothesis added."
+},
+{
+  "lean_path": "Flapjack/Misc/Itree.lean",
+  "lean_name": "holItree_rep_exists",
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "rep_exists",
+  "hol_line": 258,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay rep_exists_typed (local): itree_rep_ok (f : α option list -> (ε, ς) itree_el) ⇒ (∃(x : ς). f = Ret_rep x) ∨ (∃(u : α option list -> (ε, ς) itree_el). f = Tau_rep u ∧ itree_rep_ok u) ∨ ∃(a : ε) (g : α -> α option list -> (ε, ς) itree_el). f = Vis_rep a g ∧ ∀(v : α). itree_rep_ok (g v). Lean holItree_rep_exists keeps the free binder f followed by the single invariant premise hf, the three disjuncts in order with existentials x, u, a, g and the tau invariant and vis continuation invariant clauses, and renders Ret_rep/Tau_rep/Vis_rep by holRetRep/holTauRep/holVisRep with the Option path instantiated by the surrounding rep equality. The proof applies itree_cases to the subtype witness and extracts rep equalities. Proof is 16 Lean lines against HOL 36; no other difference."
+},
+{
+  "lean_path": "Flapjack/Misc/Itree.lean",
+  "lean_name": "holItree_rep_abs_itree_unfold_path",
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_rep_abs_itree_unfold_path",
+  "hol_line": 407,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay itree_rep_abs_itree_unfold_path_typed (local): itree_rep (itree_abs (itree_unfold_path (f : 'seed -> (α, ε, ς, 'seed) itree_next) (s : 'seed))) = itree_unfold_path f s. Lean holItree_rep_abs_itree_unfold_path keeps binder order f, s and the independent types α, ε, ρ, seed, models HOL's generated itree_abs by untagged holItreeAbs and itree_rep by the structure rep field, and states (holItreeAbs (holUnfoldPath f s)).rep = holUnfoldPath f s. Proof length: HOL 17 lines; Lean 2 proof lines plus the 52-line untagged holUnfoldPath_ok helper (about 3.2x total), because the rep invariant is proved on every path; disclosed beside the declaration and here."
+},
+{
+  "lean_path": "Flapjack/Misc/Itree.lean",
+  "lean_name": "holUnfold_bindNext_inr",
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_unfold_bind_INR",
+  "hol_line": 579,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay itree_unfold_bind_INR_typed (local): itree_unfold (λx. case x of INL(Ret r) => itree_CASE (k r) ... | ... | INR(Vis e' g') => Vis' e' (INR o g')) (INR u) = u, with free k, u and independent types α (input), ε (event), δ (bound-tree result) and ρ (output result). Lean holUnfold_bindNext_inr keeps binder order k, u with those four independent types and states holUnfold (holBindNext k) (.inr u) = u; holBindNext is the reviewed step function of HOL's inline lambda used by the tagged itree_bind_def. The sum constructors are .inl/.inr and Ret'/Tau'/Vis' are the reviewed HolItreeNext constructors. Proof length: HOL 18 lines; Lean 4 proof lines plus the 30-line private holUnfoldPath_bindNext_inr helper (34 lines, about 1.9x), because the rep equality is proved by path induction; recorded beside the declaration and here."
+},
+{
+  "lean_path": "Flapjack/Misc/Itree.lean",
+  "lean_name": "holWbisim_coind_upto_equiv",
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_wbisim_coind_upto_equiv",
+  "hol_line": 838,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay itree_wbisim_coind_upto_equiv_typed (local): ∀(R : (α, ε, ς) itree -> (α, ε, ς) itree -> bool) (t t' : (α, ε, ς) itree). itree_wbisim t t' ⇒ (∃t2 t3. t = Tau t2 ∧ t' = Tau t3 ∧ (R t2 t3 ∨ itree_wbisim t2 t3)) ∨ (∃e k k'. strip_tau t (Vis e k) ∧ strip_tau t' (Vis e k') ∧ ∀r. R (k r) (k' r) ∨ itree_wbisim (k r) (k' r)) ∨ ∃r. strip_tau t (Ret r) ∧ strip_tau t' (Ret r). Lean holWbisim_coind_upto_equiv keeps the explicit binder order R, t, t' and the single premise h : HolWbisim t t', renders R as a Prop-valued relation, strip_tau by the HolStripTau inductive relation and the disjunction in HOL's Tau/Vis/Ret order. The proof rearranges the Ret/Vis/Tau order of holWbisim_cases; it is 6 Lean lines against HOL 1 line, below the 10-line disclosure threshold."
+},
+{
+  "lean_path": "Flapjack/Misc/Itree.lean",
+  "lean_name": "holWbisim_tau_eqn0",
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_wbisim_tau_eqn0",
+  "hol_line": 915,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay itree_wbisim_tau_eqn0_typed (local): ∀(t : (α, ε, ς) itree) (t' : (α, ε, ς) itree). (∃(t0 : (α, ε, ς) itree). t = Tau t0 ∧ itree_wbisim t0 t') ⇒ itree_wbisim t t'. Lean holWbisim_tau_eqn0 keeps the explicit binder order t, t' and the existential premise as one hypothesis, with tau and HolWbisim carriers matching the capture. The proof destructs the existential and applies the private holWbisim_tau_left helper; 2 Lean lines against HOL 3, no disclosure threshold."
+},
+{
+  "lean_path": "Flapjack/Misc/Itree.lean",
+  "lean_name": "holBind_vis_tau_wbisim",
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_bind_vis_tau_wbisim",
+  "hol_line": 1012,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay itree_bind_vis_tau_wbisim_typed (local): itree_wbisim (Vis (a : ε) (g : α -> (α, ε, δ) itree)) (Tau (u : (α, ε, δ) itree)) ⇒ ∃(e : ε) (k' : α -> (α, ε, ρ) itree) (k'' : α -> (α, ε, ρ) itree). strip_tau (itree_bind (Vis a g) (k : δ -> (α, ε, ρ) itree)) (Vis e k') ∧ strip_tau (itree_bind (Tau u) k) (Vis e k'') ∧ ∀(r : α). (∃(t1 : (α, ε, δ) itree) (t2 : (α, ε, δ) itree). itree_wbisim t1 t2 ∧ k' r = itree_bind t1 k ∧ k'' r = itree_bind t2 k) ∨ itree_wbisim (k' r) (k'' r). Lean holBind_vis_tau_wbisim keeps the free binder order a, g, u, k and the independent types α, ε, δ, ρ, the single HolWbisim premise, the existential binders e, k', k'' and the disjunction inside the ∀r clause, using holBind for itree_bind and HolStripTau for strip_tau. Proof length: HOL 6 lines; Lean 20 body lines (about 3.3x), because the holWbisim_cases disjuncts, stripping inversion and bind equations are explicit; disclosed beside the declaration and here."
+},
+{
+  "lean_path": "Flapjack/Misc/Itree.lean",
+  "lean_name": "holIter_ret_tau_wbisim",
+  "hol_path": "HOL/src/coalgebras/itreeTauScript.sml",
+  "hol_name": "itree_iter_ret_tau_wbisim",
+  "hol_line": 1081,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay itree_iter_ret_tau_wbisim_typed (local): itcb1 = (λx. case x of INL a => Tau (itree_iter k1 a) | INR b => Ret b) ∧ itcb2 = (λx. case x of INL a => Tau (itree_iter k2 a) | INR b => Ret b) ∧ itree_wbisim (Ret x) (Tau u) ∧ !r. itree_wbisim (k1 r) (k2 r) ==> (∃t2 t3. itree_bind (Ret x) itcb1 = Tau t2 ∧ itree_bind (Tau u) itcb2 = Tau t3 ∧ ((∃sa sb. itree_wbisim sa sb ∧ t2 = itree_bind sa itcb1 ∧ t3 = itree_bind sb itcb2) ∨ itree_wbisim t2 t3)) ∨ (∃e k k'. strip_tau (itree_bind (Ret x) itcb1) (Vis e k) ∧ strip_tau (itree_bind (Tau u) itcb2) (Vis e k') ∧ !r. (∃sa sb. itree_wbisim sa sb ∧ k r = itree_bind sa itcb1 ∧ k' r = itree_bind sb itcb2) ∨ itree_wbisim (k r) (k' r)) ∨ ∃r. strip_tau (itree_bind (Ret x) itcb1) (Ret r) ∧ strip_tau (itree_bind (Tau u) itcb2) (Ret r), with capture free binders itcb1, k1, itcb2, k2, x, u and type roles ψ + ω for the sum seed and ω for the iteration result. Lean holIter_ret_tau_wbisim keeps that free binder order and the single conjunction hypothesis, maps ψ + ω to δ ⊕ γ and ω to γ, renders itree_iter by holIter, the lambdas by Lean match, itree_bind by holBind and strip_tau by HolStripTau, and keeps the Tau/Vis/Ret disjunction order. The proof splits the sum and strips u to ret x; it is 53 Lean body lines against HOL 27 (about 2x), recorded beside the declaration and here."
 }
 ]
