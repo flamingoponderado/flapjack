@@ -22,6 +22,9 @@ namespace Flapjack.Compiler.Backend.PresLang.Clos
 open Flapjack.Basis.Pure.MlString Flapjack.Pancake.PanLang
 open Flapjack.Compiler.Backend
 
+local instance (s : String) : Decidable (NameRanged s) :=
+  List.decidableBAll (fun c : Char => c.toNat < 256) s.toList
+
 private def text (s : MlString) : DisplayExpr := .string (Source.byteString s)
 private def item (name : String) (xs : List DisplayExpr) : DisplayExpr := .item none name xs
 private def number (n : Nat) : DisplayExpr := .string (toString n)

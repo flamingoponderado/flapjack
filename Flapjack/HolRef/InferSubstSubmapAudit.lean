@@ -20,6 +20,10 @@ private def inferSubstSubmapExpectedPremise (args : Array Expr) (listCase : Bool
   let s2 := args[2]!
   let minimum := args[3]!
   let nat := mkConst ``Nat
+  let setNat := mkApp (mkConst `Set [Level.zero]) nat
+  let mem (s v : Expr) : Expr :=
+    mkAppN (mkConst `Membership.mem [Level.zero, Level.zero])
+      #[nat, setNat, mkApp (mkConst `Set.instMembership [Level.zero]) nat, s, v]
   let sub ← mkAppM `Flapjack.HolFiniteMapExact.submap #[s1, s2]
   let domain1 ← mkAppM `Flapjack.HolFiniteMapExact.domain #[s1]
   let domain2 ← mkAppM `Flapjack.HolFiniteMapExact.domain #[s2]
@@ -37,11 +41,11 @@ private def inferSubstSubmapExpectedPremise (args : Array Expr) (listCase : Bool
         mkAppM ``Exists #[body]
     else
       pure <| mkApp2 (mkConst ``And) (mkApp (mkApp vars input) v) above
-    mkForallFVars #[v] (← mkArrow occurs (mkApp domain1 v))
+    mkForallFVars #[v] (← mkArrow occurs (mem domain1 v))
   let newBound ← withLocalDeclD `v nat fun v => do
     let above ← mkAppM ``LE.le #[minimum, v]
-    let absent := mkApp (mkConst ``Not) (mkApp domain1 v)
-    let fresh := mkApp2 (mkConst ``And) (mkApp domain2 v) absent
+    let absent := mkApp (mkConst ``Not) (mem domain1 v)
+    let fresh := mkApp2 (mkConst ``And) (mem domain2 v) absent
     mkForallFVars #[v] (← mkArrow fresh above)
   return mkApp2 (mkConst ``And) sub (mkApp2 (mkConst ``And) covered newBound)
 

@@ -360,7 +360,9 @@ private theorem simulationAll {C F : Type} : ∀ clock : Nat,
                             | nil => contradiction
                             | cons entry rest =>
                               simp only [List.map_cons, List.cons_append, List.nil_append] at targetTailRun ⊢
-                              rw [evaluate, fixClock_evaluate, targetHeadRun', targetTailRun]
+                              rw [evaluate, fixClock_evaluate, targetHeadRun']
+                              dsimp only
+                              rw [targetTailRun]
                         | val tailValues =>
                           simp at run
                           rcases run with ⟨rfl, rfl⟩
@@ -374,7 +376,9 @@ private theorem simulationAll {C F : Type} : ∀ clock : Nat,
                               | nil => contradiction
                               | cons entry rest =>
                                 simp only [List.map_cons, List.cons_append, List.nil_append] at targetTailRun ⊢
-                                rw [evaluate, fixClock_evaluate, targetHeadRun', targetTailRun]
+                                rw [evaluate, fixClock_evaluate, targetHeadRun']
+                                dsimp only
+                                rw [targetTailRun]
                                 simp
                             · exact .cons finalHeadRel tailRel
           | nil =>

@@ -41,8 +41,9 @@ private theorem findVar (s : Nat → Prop) (t : InferT) :
   | varDb n => simp at checked
   | uvar n =>
     refine ⟨n, by simpa using checked, ?_⟩
+    change n ∈ Set.ofPred (tVars (.uvar n))
     rw [tVarsEqn.2.2]
-    rfl
+    exact Set.mem_singleton n
   | app ts tag =>
     have checkedAll : ∀ t ∈ ts, checkT 0 s t := (checkList 0 s ts).1 (by simpa using checked)
     have notAll : ¬ ∀ t ∈ ts, checkT 0 (fun _ => False) t := by
@@ -52,8 +53,10 @@ private theorem findVar (s : Nat → Prop) (t : InferT) :
     have ⟨t, member, bad⟩ : ∃ t ∈ ts, ¬ checkT 0 (fun _ => False) t := by simpa using notAll
     obtain ⟨n, allowed, occurs⟩ := findVar s t ⟨bad, checkedAll t member⟩
     refine ⟨n, allowed, ?_⟩
+    change n ∈ Set.ofPred (tVars (.app ts tag))
     rw [tVarsEqn.2.1]
-    exact ⟨tVars t, ⟨t, member, rfl⟩, occurs⟩
+    exact Set.mem_sUnion.mpr ⟨Set.ofPred (tVars t),
+      Set.mem_image_of_mem (fun t => Set.ofPred (tVars t)) (by simpa using member), occurs⟩
 termination_by sizeOf t
 
 /-- An inference type that is valid only with allowed unification variables contains one. -/
@@ -79,16 +82,20 @@ private theorem diff (s1 s2 : HolFiniteMapExact Nat InferT) (n : Nat)
   intro member equal
   cases t with
   | varDb i =>
-    rw [tVarsEqn.1] at member
-    exact member.elim
+    have hm : n ∈ Set.ofPred (tVars (.varDb i)) := member
+    rw [tVarsEqn.1] at hm
+    exact hm.elim
   | uvar i =>
-    rw [tVarsEqn.2.2] at member
-    change n = i at member
+    have hm : n ∈ Set.ofPred (tVars (.uvar i)) := member
+    rw [tVarsEqn.2.2] at hm
+    change n = i at hm
     subst i
     exact different equal
   | app ts tag =>
-    rw [tVarsEqn.2.1] at member
-    obtain ⟨_, ⟨t, inTs, rfl⟩, occurs⟩ := member
+    have hm : n ∈ Set.ofPred (tVars (.app ts tag)) := member
+    rw [tVarsEqn.2.1] at hm
+    simp only [Set.mem_sUnion, Set.mem_image, Set.mem_ofPred_eq] at hm
+    obtain ⟨_, ⟨t, inTs, rfl⟩, occurs⟩ := hm
     have listsEqual : ts.map (tWalkstar s1) = ts.map (tWalkstar s2) := by
       have h1 := (tWalkstarEqn1 s1 0 ts tag w1).2
       have h2 := (tWalkstarEqn1 s2 0 ts tag w2).2

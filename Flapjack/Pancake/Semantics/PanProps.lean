@@ -690,6 +690,7 @@ mutual
       | decreasing_trivial
       | (have h := sizeOfValueHOLMapSndLe fields
          have h2 := sizeOfValueHOLFieldsLtNStruct name fields
+         simp only [List.attach_map_val]
          omega)
 
   /- `EVERY (is_wf_shape_v sctxt) vs` over an exact value list. -/
@@ -943,7 +944,8 @@ theorem isWfShapeValueHOLExact_drop {α : Type} {width : Nat} [NeZero width]
         cases htk : Flapjack.Pancake.PanLang.structContextLookupHOL name (context.take taken) with
         | none => simp [hlook]
         | some info => simp
-      · exact ihFields hflds
+      · simpa only [List.attach_map_val] using
+          ihFields (by simpa only [List.attach_map_val] using hflds)
   | case4 => simp only [isWfShapeValuesHOLExact.eq_1]
   | case5 value values ihValue ihValues =>
       rename_i h5
@@ -1702,6 +1704,7 @@ mutual
       | decreasing_trivial
       | (have h := panSizeOfMapSndLe fields
          have h2 := sizeOfFieldsLtNStruct name fields
+         simp only [List.attach_map_val]
          omega)
 
   def panIsWfShapeValuesHOL [LawfulBEq String] (context : StructContextHOL) :

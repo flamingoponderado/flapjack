@@ -96,7 +96,8 @@ theorem evaluateLetOpReduction {C F : Type} (bindings variableExps : List ClosLa
     | err error => rfl
     | val values =>
       have length := (evaluate_length (C := C) (F := F)).1 bindings env state middle values bindingsRun
-      have varsRun := varListEvaluate_zero variableExps bindings values env middle ⟨valid, length.symm⟩
+      have varsRun := varListEvaluate_zero variableExps bindings values env middle
+        ⟨valid, length.symm⟩
       dsimp only
       conv_lhs => rw [evaluate, fixClock_evaluate, varsRun]
 

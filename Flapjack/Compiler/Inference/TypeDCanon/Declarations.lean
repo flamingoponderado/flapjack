@@ -922,7 +922,8 @@ theorem typeDTypeDCanon :
           simpa only [Set.mem_ofPred_eq, unionTypeIds] using
             (extendBijCompose f g g2 ids1 ids2 n (show Set Nat from ids1).ncard).symm
         rw [remapTenvExtendDecTenv, comp]
-        have agreeFirst : ∀ id, id ∈ allIds → extendBij f1 g2 ids2 (n + (show Set Nat from ids1).ncard) id = f1 id := by
+        have agreeFirst : ∀ id, id ∈ allIds →
+            extendBij f1 g2 ids2 (n + (show Set Nat from ids1).ncard) id = f1 id := by
           intro id member
           have absent : ¬ ids2 id := fun present => Set.disjoint_left.1 disj2 present member
           simp [extendBij, absent]

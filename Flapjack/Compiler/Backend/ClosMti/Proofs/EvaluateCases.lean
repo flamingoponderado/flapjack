@@ -293,24 +293,32 @@ theorem evaluateRel_consWithin {C F : Type} (limit : Nat) (targetHead targetSeco
                           sourceMiddle targetTailResult middleClock targetTailRun envMiddle middleStates tailCode
                       cases targetTailResult with
                       | err targetError =>
-                        rw [evaluate, fixClock_evaluate, targetHeadRun, targetTailRun] at run
+                        rw [evaluate, fixClock_evaluate, targetHeadRun] at run
+                        dsimp only at run
+                        rw [targetTailRun] at run
                         simp only [Prod.mk.injEq] at run
                         obtain ⟨rfl, rfl⟩ := run
                         cases sourceTailResult with
                         | val values => simp [resultRel] at tailRel
                         | err sourceError =>
                           refine ⟨.err sourceError, sourceFinal, ?_, ?_, finalStates⟩
-                          · rw [evaluate, fixClock_evaluate, sourceHeadRun, sourceTailRun]
+                          · rw [evaluate, fixClock_evaluate, sourceHeadRun]
+                            dsimp only
+                            rw [sourceTailRun]
                           · simpa [resultRel, maxEq] using tailRel
                       | val targetValues =>
-                        rw [evaluate, fixClock_evaluate, targetHeadRun, targetTailRun] at run
+                        rw [evaluate, fixClock_evaluate, targetHeadRun] at run
+                        dsimp only at run
+                        rw [targetTailRun] at run
                         simp only [Prod.mk.injEq] at run
                         obtain ⟨rfl, rfl⟩ := run
                         cases sourceTailResult with
                         | err sourceError => simp [resultRel] at tailRel
                         | val sourceValues =>
                           refine ⟨.val (sourceValue :: sourceValues), sourceFinal, ?_, ?_, finalStates⟩
-                          · rw [evaluate, fixClock_evaluate, sourceHeadRun, sourceTailRun]
+                          · rw [evaluate, fixClock_evaluate, sourceHeadRun]
+                            dsimp only
+                            rw [sourceTailRun]
                             rfl
                           · have restRel : List.Forall₂ (ValueRel source.maxApp) sourceValues targetValues := by
                               simpa [resultRel, maxEq] using tailRel

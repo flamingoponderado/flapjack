@@ -340,7 +340,7 @@ theorem installOk :
       (.none, [(1, .loc 42 0)], 2, [], 8, [],
         [(5, (1, WordLangProgHOL.return 0 [0])), (42, (42, WordLangProgHOL.skip)),
          (6, (2, WordLangProgHOL.return 0 [2]))], none, .ln, 3) := by
-  ev_simp
+  cbv
 
 /-! `call_handler_exception=(NONE,[(3,Word 7w); (5,Word 99w); (2,Word 7w)],2)`
 is captured in the HOL probe (`scripts/hol-probes/word_sem_evaluate_probe.out`) but

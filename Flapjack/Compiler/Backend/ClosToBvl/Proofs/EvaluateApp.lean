@@ -210,7 +210,9 @@ theorem evaluate_mkClCall_direct {C F : Type} (s : BvlSem.State C F)
     simp [BvlSem.doApp, BvlSem.applyBlock]
   have tailRun : BvlSem.evaluate [cl, .op (.blockOp (.elemAt 0)) [cl]] env s =
       (.val [.block tag (.codePtr ptr :: .number (Int.ofNat (args.length - 1)) :: fields), .codePtr ptr], s) := by
-    rw [BvlSem.evaluate, BvlSem.fixClock_evaluate, clRun, elemZero]
+    rw [BvlSem.evaluate, BvlSem.fixClock_evaluate, clRun]
+    dsimp only
+    rw [elemZero]
     rfl
   have argumentsRun : BvlSem.evaluate (args ++ [cl, .op (.blockOp (.elemAt 0)) [cl]]) env s =
       (.val (values ++ [.block tag (.codePtr ptr :: .number (Int.ofNat (args.length - 1)) :: fields), .codePtr ptr]), s) := by
@@ -1227,7 +1229,9 @@ theorem evaluate_partialApp_global_pointer {C F : Type} (s : BvlSem.State C F)
   rw [mkEl, BvlSem.evaluate, BvlSem.fixClock_evaluate]
   have argsRun : BvlSem.evaluate [index, .op (.globOp (.global 0)) []] env s =
       (.val [.number (Int.ofNat (previous + total * (total - 1) / 2)), .block 0 entries], s) := by
-    rw [BvlSem.evaluate, BvlSem.fixClock_evaluate, indexRun, globalRun]
+    rw [BvlSem.evaluate, BvlSem.fixClock_evaluate, indexRun]
+    dsimp only
+    rw [globalRun]
     rfl
   rw [argsRun]
   have indexEq : (Int.ofNat previous + Int.ofNat total * Int.ofNat (total - 1) / 2) =
@@ -3887,7 +3891,9 @@ theorem evaluate_overApp_firstCall {C F : Type} (s : BvlSem.State C F)
     simp [BvlSem.doApp, BvlSem.applyBlock, closure]
   have tailRun : BvlSem.evaluate [.var (n + 3), .op (.blockOp (.elemAt 0)) [.var (n + 3)]] env s =
       (.val [closure, .codePtr address], s) := by
-    rw [BvlSem.evaluate, BvlSem.fixClock_evaluate, closureRun, pointerRun]
+    rw [BvlSem.evaluate, BvlSem.fixClock_evaluate, closureRun]
+    dsimp only
+    rw [pointerRun]
     rfl
   have allRun : BvlSem.evaluate
       (((List.range (total + 1)).map (fun arg => Bvl.Exp.var (arg + 2 + n - total))) ++
@@ -4568,6 +4574,7 @@ theorem evaluate_mkClCall_congr {C F : Type} (s : BvlSem.State C F)
   have tailEq (u : BvlSem.State C F) : BvlSem.evaluate [cl1, .op (.blockOp (.elemAt 0)) [cl1]] env1 u =
       BvlSem.evaluate [cl2, .op (.blockOp (.elemAt 0)) [cl2]] env2 u := by
     rw [BvlSem.evaluate, BvlSem.evaluate, BvlSem.fixClock_evaluate, BvlSem.fixClock_evaluate, clRun1, clRun2]
+    dsimp only
     rw [elemEq]
   have argsDirectEq (u : BvlSem.State C F) :
       BvlSem.evaluate (args1 ++ [cl1, .op (.blockOp (.elemAt 0)) [cl1]]) env1 u =
@@ -4590,6 +4597,7 @@ theorem evaluate_mkClCall_congr {C F : Type} (s : BvlSem.State C F)
     (.call 0 (some (genericAppFnLocation (args2.length - 1))) (args2 ++ [cl2]))] env2 s
   rw [← length] at condEq ⊢
   rw [BvlSem.evaluate, BvlSem.fixClock_evaluate, BvlSem.evaluate, BvlSem.fixClock_evaluate, condEq]
+  dsimp only
   split <;> simp_all only [BvlSem.evaluate, BvlSem.fixClock_evaluate]
 
 /-- The generated overapplication continuation and a canonical closure call

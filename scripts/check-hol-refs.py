@@ -7258,7 +7258,7 @@ def infer_subst_submap_observer_errors(
                 r"s1.submap s2 ∧ {v | tVars t v ∧ m ≤ v} ⊆ s1.domain ∧ "
                 r"(∀ v, v ∈ s2.domain \ s1.domain → m ≤ v) → inferSubst s1 t = inferSubst s2 t) ∧ "
                 r"(∀ (ts : List InferT) (s1 s2 : HolFiniteMapExact Nat Nat) (m : Nat), "
-                r"s1.submap s2 ∧ {v | ∃ s : Set Nat, s v ∧ s ∈ ts.map tVars ∧ m ≤ v} ⊆ s1.domain ∧ "
+                r"s1.submap s2 ∧ {v | ∃ s : Nat → Prop, s v ∧ s ∈ ts.map tVars ∧ m ≤ v} ⊆ s1.domain ∧ "
                 r"(∀ v, v ∈ s2.domain \ s1.domain → m ≤ v) → "
                 r"ts.map (inferSubst s1) = ts.map (inferSubst s2))")
     statements = _statements_of_declaration(clean, "inferSubstSubmap")

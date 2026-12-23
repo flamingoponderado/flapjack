@@ -162,6 +162,7 @@ theorem evaluateInline_cons {C F : Type} (limit : Nat)
         have tailRel' := subsptExpRel source.code middle.code (second :: rest) (second' :: rest') growth tailRel
         cases tailRun : evaluate (second :: rest) env middle with
         | mk tailResult tailFinal =>
+          dsimp only at run
           rw [tailRun] at run
           have tailNotType : tailResult ≠ .err (.abort .typeError) := by
             cases tailResult with
@@ -174,7 +175,9 @@ theorem evaluateInline_cons {C F : Type} (limit : Nat)
             clockBound middleRel tailRel' (by simpa [evaluateTuple] using tailRun) tailNotType
           change evaluate (second' :: rest') env targetMiddle = _ at targetTail
           refine ⟨targetFinal, ?_, ?_⟩
-          · rw [evaluateTuple, evaluate, fixClock_evaluate, targetHead, targetTail]
+          · rw [evaluateTuple, evaluate, fixClock_evaluate, targetHead]
+            dsimp only
+            rw [targetTail]
             cases tailResult <;> simp_all
           · cases tailResult <;> simp_all
 

@@ -176,7 +176,9 @@ private theorem listTailSafe {C F : Type} (x y : ClosLang.Exp) (xs : List ClosLa
     tailResult ≠ .err (.abort .typeError) := by
   intro bad
   subst tailResult
-  rw [ClosSem.evaluate, ClosSem.fixClock_evaluate_source, headRun, tailRun] at wholeRun
+  rw [ClosSem.evaluate, ClosSem.fixClock_evaluate_source, headRun] at wholeRun
+  dsimp only at wholeRun
+  rw [tailRun] at wholeRun
   exact safe (congrArg Prod.fst wholeRun).symm
 private theorem composeListRuns {C F : Type} (x y : ClosLang.Exp) (xs : List ClosLang.Exp)
     (env : List ClosSem.Value) (s0 middle last : ClosSem.State C F)
@@ -3469,7 +3471,9 @@ private theorem installRelated {C F : Type} (g1 : State) (l1 : Set Nat)
     (sourceWell : stateValuesWellFormed g1 l1 target.code source)
     (valuesRel : List.Forall₂ (valueRel g1 l1 target.code) values targetValues)
     (run : ClosSem.doInstall values source = (result, last)) (safe : result ≠ .err (.abort .typeError)) :
-    ∃ exps converted aux g2 l2 targetLast,
+    ∃ (exps : List ClosLang.Exp) (converted : List ClosLang.Exp)
+      (aux : List (Nat × Nat × ClosLang.Exp)) (g2 : State) (l2 : Set Nat)
+      (targetLast : ClosSem.State C F),
       result = (if source.clock = 0 then .err (.abort .timeoutError) else .val exps) ∧
       ClosSem.doInstall targetValues target =
         (if source.clock = 0 then .err (.abort .timeoutError) else .val converted, targetLast) ∧
@@ -4959,7 +4963,7 @@ private theorem directClosureFacts {C F : Type} (loc : Nat) (function targetFunc
           (targetArgs ++ captured) []) ∧
       target.code.lookup (loc + 1) = some (targetArgs.length, compiled) := by
   have known' : sptDomain g.1 loc := sptSubspt_domainSubset g0.1 g.1 growth.1 known
-  have notAllowed : ¬ allowed loc := by
+  have notAllowed : ¬ loc ∈ allowed := by
     intro h
     exact Set.disjoint_left.mp disjoint h known'
   cases dest : ClosSem.destClosure source.maxApp (some loc) function args with

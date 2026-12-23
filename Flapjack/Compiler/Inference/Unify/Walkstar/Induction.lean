@@ -21,8 +21,9 @@ private theorem buildP (s : HolFiniteMapExact Nat InferT) (P : InferT → Prop)
   cases t with
   | uvar v =>
     apply known v
+    change v ∈ Set.ofPred (tVars (.uvar v))
     rw [tVarsEqn.2.2 v]
-    rfl
+    exact Set.mem_singleton v
   | varDb v =>
     apply step (.varDb v)
     intro ts tc a hp
@@ -36,9 +37,10 @@ private theorem buildP (s : HolFiniteMapExact Nat InferT) (P : InferT → Prop)
     apply buildPList s P step xs ?_ a hp.2
     intro t ht v hv
     apply known v
+    change v ∈ Set.ofPred (tVars (.app xs c))
     rw [tVarsEqn.2.1 xs c]
-    change ∃ p : Nat → Prop, (∃ t, t ∈ xs ∧ tVars t = p) ∧ p v
-    exact ⟨tVars t, ⟨t, ht, rfl⟩, hv⟩
+    exact Set.mem_sUnion.mpr ⟨Set.ofPred (tVars t),
+      Set.mem_image_of_mem (fun x => Set.ofPred (tVars x)) (by simpa using ht), hv⟩
 termination_by sizeOf t
 
 /-- Structural list induction used while building the type property. -/
@@ -93,10 +95,10 @@ theorem tWalkstarInd (s : HolFiniteMapExact Nat InferT) (hw : tWfs s) :
       apply vwalkVR (s.map2 (fun p => encodeInferT p.2)) hw v u
       constructor
       · rw [encodedEq]
-        change tVars (.app ts tc) u
+        change u ∈ Set.ofPred (tVars (.app ts tc))
         rw [tVarsEqn.2.1 ts tc]
-        change ∃ p : Nat → Prop, (∃ t, t ∈ ts ∧ tVars t = p) ∧ p u
-        exact ⟨tVars a, ⟨a, hp.2, rfl⟩, hu⟩
+        exact Set.mem_sUnion.mpr ⟨Set.ofPred (tVars a),
+          Set.mem_image_of_mem (fun x => Set.ofPred (tVars x)) (by simpa using hp.2), hu⟩
       · rw [encodedEq]
         simp [encodeInferT]
   intro t

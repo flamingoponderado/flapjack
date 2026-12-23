@@ -24,8 +24,10 @@ theorem tschemeInstToApprox (tvs : Nat) (t : SemanticT) (tvs' : Nat) (t' : Seman
     obtain ⟨y, hy, rfl⟩ := hx
     have cy : checkFreevars tvs [] y = true := (List.all_eq_true.mp allChecked) y hy
     have ct := checkFreevarsToCheckT tvs y () cy
-    change Infer.checkT (0 + tvs) HolFiniteMapExact.holEmpty.domain (unconvertT y)
-    have domainEmpty : (HolFiniteMapExact.holEmpty : HolFiniteMapExact Nat InferT).domain =
+    change Infer.checkT (0 + tvs)
+      (fun x => x ∈ HolFiniteMapExact.holEmpty.domain) (unconvertT y)
+    have domainEmpty : (fun x => x ∈
+        (HolFiniteMapExact.holEmpty : HolFiniteMapExact Nat InferT).domain) =
         (fun _ => False) := by
       funext key
       apply propext
