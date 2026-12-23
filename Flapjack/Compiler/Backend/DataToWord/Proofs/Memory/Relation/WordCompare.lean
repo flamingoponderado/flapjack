@@ -74,7 +74,7 @@ theorem wordCmpLoopThm {width : Nat} [NeZero width]
       (a2 + StackRemove.bytesInWord width * BitVec.ofNat width xs.length) domain memory =
     some (match mwCmp xs ys with | none => 1 | some true => 0 | some false => 2) := by
   induction n : xs.length using Nat.strong_induction_on generalizing xs ys f1 f2 a1 a2 with
-| indn ih =>
+| ind n ih =>
     intro ⟨lengths, bound, h1, h2⟩
     simp only [← n] at lengths bound ⊢
     rcases List.eq_nil_or_concat xs with empty | ⟨xs', x, eq⟩

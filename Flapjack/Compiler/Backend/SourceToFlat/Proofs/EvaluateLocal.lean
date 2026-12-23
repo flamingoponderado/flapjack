@@ -206,7 +206,7 @@ theorem factoredAllBounded {C F : Type} [Nonempty C]
     (∀ expr, LocalEnvBoundedIH (F := F) interp transform limit expr) ∧
     (∀ decs, FactoredDecBoundedIH (F := F) interp transform limit decs) := by
   induction limit using Nat.strong_induction_on with
-| indlimit ih =>
+| ind limit ih =>
     have smallerExprs : ∀ n, n < limit → ∀ expr, LocalEnvBoundedIH (F := F) interp transform n expr :=
       fun n lt => (ih n lt).1
     have smallerDecs : ∀ n, n < limit → ∀ decs, FactoredDecBoundedIH (F := F) interp transform n decs :=

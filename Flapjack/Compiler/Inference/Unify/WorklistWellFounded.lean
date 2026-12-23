@@ -65,7 +65,7 @@ private theorem wfWorklist : WellFounded worklistR := by
   have allAcc : ∀ n, ∀ x : State, rank x ≤ n → Acc worklistR x := by
     intro n
     induction n using Nat.strong_induction_on with
-| indn ih =>
+| ind n ih =>
       intro x hx
       rcases x with ⟨s, wl⟩
       by_cases hw : cwfs s

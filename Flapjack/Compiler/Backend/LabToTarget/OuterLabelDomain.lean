@@ -60,7 +60,7 @@ theorem removeLabelsLoop_domain {width : Nat} [NeZero width]
     (he : removeLabelsLoop clock c pos acc ffis code = some (output, labs)) :
     sptDomain labs = Prod.fst '' getCodeLabels code ∪ sptDomain acc := by
   induction clock using Nat.strong_induction_on generalizing code output labs with
-| indclock ih =>
+| ind clock ih =>
     generalize hf : encSecsAgain pos (computeLabelsAlt pos code acc) ffis c.encode code = first
     rcases first with ⟨first, done⟩
     rw [removeLabelsLoop.eq_def] at he

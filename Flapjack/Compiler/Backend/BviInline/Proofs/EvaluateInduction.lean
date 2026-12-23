@@ -173,10 +173,10 @@ theorem evaluate_inline {C F : Type} (xs : List Bvi.Exp) (env : List Value)
       state.clock ≤ clock → expsWeight xs ≤ weight → Property xs env state := by
     intro clock
     induction clock using Nat.strong_induction_on with
-| indclock clockIH =>
+| ind clock clockIH =>
       intro weight
       induction weight using Nat.strong_induction_on with
-| indweight weightIH =>
+| ind weight weightIH =>
         intro xs env state clockBound weightBound
         have smallerClock : SmallerClock (C := C) (F := F) state.clock := by
           intro ys a s lt

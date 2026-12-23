@@ -256,7 +256,7 @@ private theorem loopChecked {width : Nat} [NeZero width]
     (he : removeLabelsLoop clock c pos acc ffis code = some (output,labs)) :
     LoopResult c pos acc ffis code output labs := by
   induction clock using Nat.strong_induction_on generalizing code with
-| indclock ih =>
+| ind clock ih =>
     generalize hfirst : encSecsAgain pos (computeLabelsAlt pos code acc) ffis c.encode code = entry
     rcases entry with ⟨first,flag⟩
     rw [removeLabelsLoop.eq_def] at he
