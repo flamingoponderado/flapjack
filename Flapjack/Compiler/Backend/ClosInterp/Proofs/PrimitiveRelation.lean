@@ -75,7 +75,8 @@ theorem applyMemory_replaceCompiler {C F : Type} (op : ClosLang.MemOp) (args : L
   repeat' split
   all_goals simp_all [Option.map_bind, Function.comp_def]
   all_goals try omega
-  all_goals (repeat' (congr 1; funext value; cases value <;> simp [Option.map_bind, Function.comp_def]))
+  all_goals (repeat' (congr 1; funext value; cases value <;> simp
+    [Option.map_bind, Function.comp_def]))
 
 /-- Replace compiler fields in a successful primitive result. -/
 def replaceCompilerResult {C F : Type} (compiler : ClosSem.Compiler C) (oracle : ClosSem.CompileOracle C)
