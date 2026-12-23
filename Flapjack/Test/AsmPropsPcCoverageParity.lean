@@ -89,7 +89,8 @@ example : (4294967288 : BitVec 32) ∈ allPcs 17 (4294967288 : BitVec 32) 4 ∧
   · refine ⟨1, by omega, by decide⟩
   · rintro ⟨i, hi, h⟩
     have hi' : i = 0 ∨ i = 1 := by omega
-    rcases hi' with rfl | rfl <;> exact absurd h (by decide)
+    rcases hi' with rfl | rfl
+    all_goals exact absurd h (by decide)
 
 -- Original row pcs_width64_wrap.
 example : (18446744073709551608 : BitVec 64) ∈ allPcs 17 (18446744073709551608 : BitVec 64) 4 ∧
@@ -103,7 +104,8 @@ example : (18446744073709551608 : BitVec 64) ∈ allPcs 17 (18446744073709551608
   · refine ⟨1, by omega, by decide⟩
   · rintro ⟨i, hi, h⟩
     have hi' : i = 0 ∨ i = 1 := by omega
-    rcases hi' with rfl | rfl <;> exact absurd h (by decide)
+    rcases hi' with rfl | rfl
+    all_goals exact absurd h (by decide)
 
 def runChecks : IO Bool := do
   IO.println "PASS original native stride PC coverage (13 kernel replays)"

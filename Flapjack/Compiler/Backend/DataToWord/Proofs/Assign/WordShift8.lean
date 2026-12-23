@@ -90,9 +90,9 @@ private theorem byteShiftRun {width : Nat} [NeZero width] {C F : Type}
         BitVec.shiftLeft_eq_zero hn8]
   | lsr | asr =>
     by_cases hn : amount < 8
-    · interval_cases amount <;>
-        simp [assignWordShiftW8, WordSemStateFiniteExact.evaluate, WordSemStateFiniteExact.wordExp,
-          shiftN, wordShiftHOL, found, shift8Lookup]
+    · interval_cases amount
+      all_goals simp [assignWordShiftW8, WordSemStateFiniteExact.evaluate,
+        WordSemStateFiniteExact.wordExp, shiftN, wordShiftHOL, found, shift8Lookup]
       all_goals
         congr 2
         apply BitVec.eq_of_getLsbD_eq
@@ -109,7 +109,8 @@ private theorem byteShiftRun {width : Nat} [NeZero width] {C F : Type}
       intro j hj
       simp only [BitVec.getLsbD_ushiftRight, BitVec.getLsbD_shiftLeft,
         BitVec.getLsbD_setWidth, BitVec.getLsbD_sshiftRight]
-      interval_cases j <;> simp_all [BitVec.msb_eq_getMsbD_zero]
+      interval_cases j
+      all_goals simp_all [BitVec.msb_eq_getMsbD_zero]
   | ror =>
     simp only [WordSemStateFiniteExact.getVar] at found
     have shiftEq : byte.rotateRight amount = byte.rotateRight (amount % 8) :=
