@@ -47,7 +47,7 @@ theorem varsEncodeInferTs (ts : List InferT) : vars (encodeInferTs ts) = isvars 
     apply propext
     simp only [encodeInferTs, vars, isvars]
     change (vars (encodeInferT t) v ∨ vars (encodeInferTs ts) v) ↔
-      (vars (encodeInferT t) v ∨ isvars ts v)
+      (vars (encodeInferT t) v ∨ v ∈ isvars ts)
     rw [ih]
 
 end Flapjack.Compiler.Inference.Unify

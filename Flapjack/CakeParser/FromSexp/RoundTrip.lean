@@ -1724,8 +1724,6 @@ theorem decodeExp_canonical (s : Sexp) : ∀ e, decodeExp s = some e → expsexp
   | case25 x h1 h2 fs h =>
     rw [decodeFunctions.eq_def] at h
     split at h <;> simp_all
-    exfalso
-    apply h1 <;> rfl
   | case26 head tail ihHead ihTail es h =>
     cases hh : decodeExp head with
     | none => simp [decodeExpList, hh] at h

@@ -221,8 +221,8 @@ theorem domain_findLocState {width : Nat} [NeZero width] {C : Type} {F : Type}
         sptDomainSet (getStack s.stack) ∪
           sptDomainSet (getMemory s.memory s.mdomain) := by
   rw [findLocState]
-  funext n
-  apply propext
+  apply Set.ext
+  intro n
   change n ∈ sptDomainSet (sptUnion (sptUnion (getLocals s.locals) (getStore s.store))
       (sptUnion (getStack s.stack) (getMemory s.memory s.mdomain))) ↔
     n ∈ (sptDomainSet (getLocals s.locals) ∪ sptDomainSet (getStore s.store) ∪

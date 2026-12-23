@@ -95,8 +95,9 @@ theorem mem_dataPointers_iff {α β : Type} (heap : List (HeapElement α β)) (p
 @[hol "cakeml/compiler/backend/proofs/data_to_word_gcProofScript.sml" "set_data_pointers"]
 theorem set_dataPointers {α β : Type} (heap : List (HeapElement α β)) :
     {ptr | ptr ∈ dataPointers heap} = {ptr | isSomeDataElement (heapLookup ptr heap)} := by
-  funext ptr
-  exact propext (mem_dataPointers_iff heap ptr)
+  apply Set.ext
+  intro ptr
+  exact mem_dataPointers_iff heap ptr
 
 /-- Flapjack infrastructure: when all data objects are reachable, any list
 covering the reachable addresses accounts for at least their total size. -/

@@ -70,8 +70,8 @@ theorem makeState_wellFormed {A B : Type} [Nonempty B] (d : Spt A)
     simp only [Option.some.injEq] at h
     subst g
     constructor
-    · funext key
-      apply propext
+    · apply Set.ext
+      intro key
       simp only [List.map_map, List.mem_map, Function.comp_def]
       constructor
       · rintro ⟨⟨loc, value⟩, member, eq⟩
