@@ -3,6 +3,7 @@ module
 public import Flapjack.Pancake.Proofs.PanToCrep
 public import Flapjack.Pancake.Proofs.PanToCrep.StateRelFiniteSupport
 public import Flapjack.Pancake.Semantics.CrepProps
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -74,11 +75,12 @@ theorem compileExpExactHOLW_vars_below {width ctxtWidth : Nat} [NeZero width]
     (motive2 := fun expressions => ∀ (n : Nat) (e : CrepExpHOL width),
       n ∈ crepExpVarsHOL e →
         e ∈ (compileExpExactHOLWList ctxt expressions).flatMap Prod.fst → n ≤ ctxt.vmax)
-  case case1 =>
-    intro value n e hvars hmem
-    simp only [compileExpExactHOLW, List.mem_singleton] at hmem
-    subst e
-    simp [crepExpVarsHOL] at hvars
+  -- Routine cases: the compiled expression is a constant, or the case's own
+  -- hypotheses and induction hypotheses rewrite the membership away.
+  close_cases leaving case2 case5 case6 case7 case10 case12 case14 case16 case18 case20 case22
+      case28 =>
+    intros
+    simp_all [compileExpExactHOLW, compileExpExactHOLWList, crepExpVarsHOL]
   case case2 =>
     intro name shape names hlookup n e hvars hmem
     simp only [compileExpExactHOLW, hlookup] at hmem
@@ -87,16 +89,6 @@ theorem compileExpExactHOLW_vars_below {width ctxtWidth : Nat} [NeZero width]
     simp only [crepExpVarsHOL, List.mem_singleton] at hvars
     subst n
     exact hmax.2 name shape names hlookup slot hslot
-  case case3 =>
-    intro name hlookup n e hvars hmem
-    simp only [compileExpExactHOLW, hlookup, List.mem_singleton] at hmem
-    subst e
-    simp [crepExpVarsHOL] at hvars
-  case case4 =>
-    intro name n e hvars hmem
-    simp only [compileExpExactHOLW, List.mem_singleton] at hmem
-    subst e
-    simp [crepExpVarsHOL] at hvars
   case case5 =>
     intro expressions ih n e hvars hmem
     simp only [compileExpExactHOLW] at hmem
@@ -129,16 +121,6 @@ theorem compileExpExactHOLW_vars_below {width ctxtWidth : Nat} [NeZero width]
             simp only [compileExpExactHOLW, h, List.mem_singleton] at hmem
             subst e
             simp [crepExpVarsHOL] at hvars
-  case case8 =>
-    intro name fields n e hvars hmem
-    simp only [compileExpExactHOLW, List.mem_singleton] at hmem
-    subst e
-    simp [crepExpVarsHOL] at hvars
-  case case9 =>
-    intro name value n e hvars hmem
-    simp only [compileExpExactHOLW, List.mem_singleton] at hmem
-    subst e
-    simp [crepExpVarsHOL] at hvars
   case case10 =>
     intro shape expression address tail snd hcompiled ih
     intro n e hvars hmem
@@ -149,18 +131,6 @@ theorem compileExpExactHOLW_vars_below {width ctxtWidth : Nat} [NeZero width]
     exact ih n address hvars (by
       rw [hcompiled]
       exact List.mem_cons_self)
-  case case11 =>
-    intro shape expression snd hcompiled ih n e hvars hmem
-    cases h : compileExpExactHOLW ctxt expression with
-    | mk compiledExpressions compiledShape =>
-        cases compiledExpressions with
-        | nil =>
-            simp only [compileExpExactHOLW, h, List.mem_singleton] at hmem
-            subst e
-            simp [crepExpVarsHOL] at hvars
-        | cons address tail =>
-            rw [hcompiled] at h
-            simp at h
   case case12 =>
     intro expression address tail hcompiled ih
     intro n e hvars hmem
@@ -170,27 +140,6 @@ theorem compileExpExactHOLW_vars_below {width ctxtWidth : Nat} [NeZero width]
     exact ih n address hvars (by
       rw [hcompiled]
       exact List.mem_cons_self)
-  case case13 =>
-    intro expression hnotcons ih
-    intro n e hvars hmem
-    cases h : compileExpExactHOLW ctxt expression with
-    | mk compiledExpressions compiledShape =>
-        cases compiledExpressions with
-        | nil =>
-            simp only [compileExpExactHOLW, h, List.mem_singleton] at hmem
-            subst e
-            simp [crepExpVarsHOL] at hvars
-        | cons address tail =>
-            cases compiledShape with
-            | one => exact absurd h (hnotcons address tail)
-            | comb shapes =>
-                simp only [compileExpExactHOLW, h, List.mem_singleton] at hmem
-                subst e
-                simp [crepExpVarsHOL] at hvars
-            | named name =>
-                simp only [compileExpExactHOLW, h, List.mem_singleton] at hmem
-                subst e
-                simp [crepExpVarsHOL] at hvars
   case case14 =>
     intro expression address tail hcompiled ih
     intro n e hvars hmem
@@ -200,27 +149,6 @@ theorem compileExpExactHOLW_vars_below {width ctxtWidth : Nat} [NeZero width]
     exact ih n address hvars (by
       rw [hcompiled]
       exact List.mem_cons_self)
-  case case15 =>
-    intro expression hnotcons ih
-    intro n e hvars hmem
-    cases h : compileExpExactHOLW ctxt expression with
-    | mk compiledExpressions compiledShape =>
-        cases compiledExpressions with
-        | nil =>
-            simp only [compileExpExactHOLW, h, List.mem_singleton] at hmem
-            subst e
-            simp [crepExpVarsHOL] at hvars
-        | cons address tail =>
-            cases compiledShape with
-            | one => exact absurd h (hnotcons address tail)
-            | comb shapes =>
-                simp only [compileExpExactHOLW, h, List.mem_singleton] at hmem
-                subst e
-                simp [crepExpVarsHOL] at hvars
-            | named name =>
-                simp only [compileExpExactHOLW, h, List.mem_singleton] at hmem
-                subst e
-                simp [crepExpVarsHOL] at hvars
   case case16 =>
     intro operator expressions heads hheads ih
     intro n e hvars hmem
@@ -236,12 +164,6 @@ theorem compileExpExactHOLW_vars_below {width ctxtWidth : Nat} [NeZero width]
         rw [hentryEq]
         exact hmemEntry⟩
     exact ih n head hn hmemHead
-  case case17 =>
-    intro operator expressions hheads ih
-    intro n e hvars hmem
-    simp only [compileExpExactHOLW, hheads, List.mem_singleton] at hmem
-    subst e
-    simp [crepExpVarsHOL] at hvars
   case case18 =>
     intro operator expressions heads hheads ih
     intro n e hvars hmem
@@ -257,12 +179,6 @@ theorem compileExpExactHOLW_vars_below {width ctxtWidth : Nat} [NeZero width]
         rw [hentryEq]
         exact hmemEntry⟩
     exact ih n head hn hmemHead
-  case case19 =>
-    intro operator expressions hheads ih
-    intro n e hvars hmem
-    simp only [compileExpExactHOLW, hheads, List.mem_singleton] at hmem
-    subst e
-    simp [crepExpVarsHOL] at hvars
   case case20 =>
     intro operator left right leftHead leftTail leftShape rightHead rightTail rightShape
       hright hleft ihLeft ihRight
@@ -277,28 +193,6 @@ theorem compileExpExactHOLW_vars_below {width ctxtWidth : Nat} [NeZero width]
     · exact ihRight n rightHead hvars (by
         rw [hright]
         exact List.mem_cons_self)
-  case case21 =>
-    intro operator left right hnotcons ihLeft ihRight
-    intro n e hvars hmem
-    cases hLeft : compileExpExactHOLW ctxt left with
-    | mk leftExpressions leftShape =>
-        cases hRight : compileExpExactHOLW ctxt right with
-        | mk rightExpressions rightShape =>
-            cases leftExpressions with
-            | nil =>
-                simp only [compileExpExactHOLW, hLeft, List.mem_singleton] at hmem
-                subst e
-                simp [crepExpVarsHOL] at hvars
-            | cons leftHead leftTail =>
-                cases rightExpressions with
-                | nil =>
-                    simp only [compileExpExactHOLW, hLeft, hRight,
-                      List.mem_singleton] at hmem
-                    subst e
-                    simp [crepExpVarsHOL] at hvars
-                | cons rightHead rightTail =>
-                    exact absurd hRight (hnotcons leftHead leftTail leftShape
-                      rightHead rightTail rightShape hLeft)
   case case22 =>
     intro operator left right leftHead leftTail leftShape rightHead rightTail rightShape
       hright hleft ihLeft ihRight
@@ -313,46 +207,6 @@ theorem compileExpExactHOLW_vars_below {width ctxtWidth : Nat} [NeZero width]
     · exact ihRight n rightHead hvars (by
         rw [hright]
         exact List.mem_cons_self)
-  case case23 =>
-    intro operator left right hnotcons ihLeft ihRight
-    intro n e hvars hmem
-    cases hLeft : compileExpExactHOLW ctxt left with
-    | mk leftExpressions leftShape =>
-        cases hRight : compileExpExactHOLW ctxt right with
-        | mk rightExpressions rightShape =>
-            cases leftExpressions with
-            | nil =>
-                simp only [compileExpExactHOLW, hLeft, List.mem_singleton] at hmem
-                subst e
-                simp [crepExpVarsHOL] at hvars
-            | cons leftHead leftTail =>
-                cases rightExpressions with
-                | nil =>
-                    simp only [compileExpExactHOLW, hLeft, hRight,
-                      List.mem_singleton] at hmem
-                    subst e
-                    simp [crepExpVarsHOL] at hvars
-                | cons rightHead rightTail =>
-                    exact absurd hRight (hnotcons leftHead leftTail leftShape
-                      rightHead rightTail rightShape hLeft)
-  case case24 =>
-    intro n e hvars hmem
-    simp only [compileExpExactHOLW, List.mem_singleton] at hmem
-    subst e
-    simp [crepExpVarsHOL] at hvars
-  case case25 =>
-    intro n e hvars hmem
-    simp only [compileExpExactHOLW, List.mem_singleton] at hmem
-    subst e
-    simp [crepExpVarsHOL] at hvars
-  case case26 =>
-    intro n e hvars hmem
-    simp only [compileExpExactHOLW, List.mem_singleton] at hmem
-    subst e
-    simp [crepExpVarsHOL] at hvars
-  case case27 =>
-    intro n e hvars hmem
-    simp [compileExpExactHOLWList] at hmem
   case case28 =>
     intro expression expressions ihExpression ihExpressions
     intro n e hvars hmem
