@@ -2,7 +2,7 @@
    The theory is built in a private copy of the pinned CakeML tree
    (commit 857f0d98d); see scripts/hol-probes/README.md for the build
    recipe and the CAKEML load path.
-   123 names: 99 exported (fetched from the theory DB), 24 local
+   125 names: 99 exported (fetched from the theory DB), 26 local
    statements parsed literally from the pinned source text (typed source
    evidence, not a replay), 0 derived local theorems captured through
    their base statement, 0 datatypes.
@@ -327,6 +327,8 @@ val _ = emit_exported "state_rel_read_bytearray_typed" "state_rel_read_bytearray
 val _ = emit_exported "state_rel_set_var_typed" "state_rel_set_var";
 val _ = emit_exported "state_rel_write_bytearray_typed" "state_rel_write_bytearray";
 val _ = emit_exported "w2n_add_alt_typed" "w2n_add_alt";
+val _ = capture "ALOOKUP_MAP3_typed" "ALOOKUP_MAP3";
+val _ = capture "ALOOKUP_MAP4_typed" "ALOOKUP_MAP4";
 val _ = capture "EVERY_fperm_decs_typed" "EVERY_fperm_decs";
 val _ = capture "LESS_MULT_MONO_prime_typed" "LESS_MULT_MONO'";
 val _ = capture "LUB_IMAGE_SUC_typed" "LUB_IMAGE_SUC";

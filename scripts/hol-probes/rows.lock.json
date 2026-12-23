@@ -1504,7 +1504,7 @@
     {"bytes": 290, "out": "pancake_backend_conf_probe.out", "rows": 3, "sha256": "a867530c524a69581fcad519efe2be60d50f49fd898b974a67d91957458d3540"},
     {"bytes": 40038, "out": "pancake_crep_to_loop_proof_typed_probe.out", "rows": 95, "sha256": "711b5b9f1e704f7194853bbf86f34c4281e9c790c0c869cce1ce756d57bb6832"},
     {"bytes": 26738, "out": "pancake_loop_to_word_proof_typed_probe.out", "rows": 74, "sha256": "99a48b23eaecca4a178cda0333d8c4a0c7c4a39f5d27f988866d3260efb3ca67"},
-    {"bytes": 41342, "out": "pancake_pan_globals_proof_typed_probe.out", "rows": 123, "sha256": "24782777841e74dfa0bf2059935f43042be0494442edac25477240fddfeccbbd"},
+    {"bytes": 41696, "out": "pancake_pan_globals_proof_typed_probe.out", "rows": 125, "sha256": "4814ee87afb3f4c4b198210cc1f8ef64a1815af9957061bdfc585579ad0e8a7c"},
     {"bytes": 8596, "out": "pancake_pan_simp_proof_typed_probe.out", "rows": 35, "sha256": "54c847d97f5801e838104e9baceaa6776cfaaf41e6da35528eca6f6f5f8ac4ac"},
     {"bytes": 29570, "out": "pancake_pan_structs_proof_typed_probe.out", "rows": 80, "sha256": "cab394ba4934f51d148b4b1574ac45ccd830efeadb2aec15673ec27e5a47d90b"},
     {"bytes": 28292, "out": "pancake_pan_to_target_proof_typed_probe.out", "rows": 56, "sha256": "8fc1c0de3d5cd5b83a53e5c861cc9a11bb0dcd20381f468d2a91d125d688045c"},

@@ -175637,5 +175637,21 @@
     "fm"
   ],
   "reviewer": "Source comparison with source_theorem_typed in fupdate_list_append_commutes_probe.out: ∀(l1 :(α # β) list) (l2 :(α # β) list) (fm :α |-> β). DISJOINT (set (MAP FST l1)) (set (MAP FST l2)) ⇒ fm |++ l1 |++ l2 = fm |++ l2 |++ l1. Lean keeps binder order l1, l2, fm and the single disjointness premise as one hypothesis, renders |++ as updateListEq, DISJOINT(set(MAP FST _)) as the key non-membership implication, and expresses the map parameter with the reviewed canonical HolFiniteMapExact carrier (qualifier fmap_as_finite_support_parameters := [fm]). The same-module witness holFmapAsFiniteSupportParamWitness_updateListEq_append_commutes_fm gives the canonical lookup/finiteSupport roundtrip; the proof reuses the raw FUPDATE_LIST_APPEND_COMMUTES_HOL helper at fm.lookup. Source review confirms no hypothesis or conclusion change beyond the recorded carrier translation."
+},
+{
+  "hol_path": "cakeml/pancake/proofs/pan_globalsProofScript.sml",
+  "hol_name": "ALOOKUP_MAP3",
+  "lean_path": "Flapjack/Pancake/Proofs/PanGlobals.lean",
+  "lean_name": "holALookup_map3",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ALOOKUP_MAP3_typed in pancake_pan_globals_proof_typed_probe.out: ALOOKUP (MAP (λ((x :α),(y :β),(z :δ)). (x,y,(f :δ -> γ) z)) (al :(α # β # δ) list)) = OPTION_MAP ((I :β -> β) ## f) ∘ ALOOKUP al. Lean holALookup_map3 keeps the free-variable order f, al and independent types α, β, δ, γ, renders ALOOKUP as the tagged holALookup, the mapped triple-valued list as al.map over α × β × δ with right-associated tuple (x,(y,f z)), and OPTION_MAP (I ## f) ∘ ALOOKUP as the pointwise Option.map over the pair value β × δ. No hypothesis, quantifier, or carrier change; proof is by funext/induction over al."
+},
+{
+  "hol_path": "cakeml/pancake/proofs/pan_globalsProofScript.sml",
+  "hol_name": "ALOOKUP_MAP4",
+  "lean_path": "Flapjack/Pancake/Proofs/PanGlobals.lean",
+  "lean_name": "holALookup_map4",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with ALOOKUP_MAP4_typed in pancake_pan_globals_proof_typed_probe.out: ALOOKUP (MAP (λ((x :α),(y :β),(z :ε),(t :δ)). (x,y,(f :ε -> γ) z,t)) (al :(α # β # ε # δ) list)) = OPTION_MAP ((I :β -> β) ## f ## (I :δ -> δ)) ∘ ALOOKUP al. Lean holALookup_map4 keeps the free-variable order f, al and independent types α, β, ε, δ, γ, renders ALOOKUP as the tagged holALookup, the mapped quadruple-valued list as al.map over α × β × ε × δ with right-associated tuple (x,(y,(f z,t))), and OPTION_MAP (I ## f ## I) ∘ ALOOKUP as the pointwise Option.map over the triple value β × ε × δ. No hypothesis, quantifier, or carrier change; proof is by funext/induction over al."
 }
 ]

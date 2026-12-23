@@ -97,6 +97,8 @@ state_rel_read_bytearray_typed=∀(ls :bool) (ctxt :α context) (s :(α, β) sta
 state_rel_set_var_typed=(state_rel T (ctxt :α context) (s :(α, β) state) (t :(α, β) state) :bool) ⇒ (state_rel (ls' :bool) ctxt (set_var (rt :mlstring) (retv :α v) s) (set_var rt retv t) :bool)
 state_rel_write_bytearray_typed=∀(a :α) (ls :bool) (ctxt :β context) (s :(β, γ) state) (t :(β, γ) state) (sz :β word) (nbw :word8 list) (bs :word8 list). (state_rel ls ctxt s t :bool) ∧ read_bytearray sz (LENGTH nbw) (mem_load_byte s.memory s.memaddrs s.be) = SOME bs ⇒ (state_rel ls ctxt (s with memory := write_bytearray sz nbw s.memory s.memaddrs s.be) (t with memory := write_bytearray sz nbw t.memory t.memaddrs t.be) :bool)
 w2n_add_alt_typed=∀(a :α word) (b :α word). w2n a + w2n b < dimword (:α) ⇒ w2n a + w2n b = w2n (a + b)
+ALOOKUP_MAP3_typed=ALOOKUP (MAP (λ((x :α),(y :β),(z :δ)). (x,y,(f :δ -> γ) z)) (al :(α # β # δ) list)) = OPTION_MAP ((I :β -> β) ## f) ∘ ALOOKUP al
+ALOOKUP_MAP4_typed=ALOOKUP (MAP (λ((x :α),(y :β),(z :ε),(t :δ)). (x,y,(f :ε -> γ) z,t)) (al :(α # β # ε # δ) list)) = OPTION_MAP ((I :β -> β) ## f ## (I :δ -> δ)) ∘ ALOOKUP al
 EVERY_fperm_decs_typed=∀(f :mlstring) (g :mlstring) (decs :α decl list). EVERY (λ(d :α decl). ¬is_function d ⇒ (P :α decl -> bool) d) decs ∧ EVERY (λ(d :α decl). ∀(fi :α fun_decl). d = Function fi ⇒ P (Function (fi with <|name := fperm_name f g fi.name; body := fperm f g fi.body|>))) decs ⇒ EVERY P (fperm_decs f g decs)
 LESS_MULT_MONO_prime_typed=(0 :num) < (a :num) ⇒ (a * (m :num) < a * (n :num) ⇔ m < n)
 LUB_IMAGE_SUC_typed=(∀(x :num). LPREFIX ((f :num -> α llist) x) (f (SUC x))) ⇒ LUB (IMAGE f 𝕌(:num)) = LUB (IMAGE (f ∘ SUC) 𝕌(:num))
