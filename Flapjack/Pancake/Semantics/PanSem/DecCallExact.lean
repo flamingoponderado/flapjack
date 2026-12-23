@@ -4,7 +4,9 @@ module
   Function-backed `panSem$lookup_code` and callback-parameterised DecCall
   clause over the `mlstring`-keyed source state. `PanSemStateExact.code` and the
   helper's `code` parameter are unrestricted functions rather than HOL finite
-  maps, so `lookupCodeHOLExact` is untagged.
+  maps, so `lookupCodeHOLExact` is untagged. The faithful finite-map port is
+  the tagged `lookupCodeCanonicalHOL` in `StateExactFiniteMap.lean`; this raw
+  helper is not a second port.
 
   `lookup_code_def` (cakeml/pancake/semantics/panSemScript.sml:458-467) looks the
   function name up in the state's code finite map and checks that the formal
@@ -44,8 +46,8 @@ open Flapjack.Pancake.PanLang (MlS ShapeHOL ExpHOL ProgHOL)
     (`code :ε |-> (β # shape) list # α # δ` in `lookup_code_def_typed`,
     `pan_sem_typed_probe.out:22`), so the payload stays generic as `P` here;
     the evaluator instantiates it with `ProgHOL width`.
-    Exact finite-support replacement tracked by
-    `flapjack-pxn.18.3.7.1.3.1.1.2.5` (parent `.2.3`). -/
+    The faithful finite-map port is the tagged `lookupCodeCanonicalHOL` in
+    `StateExactFiniteMap.lean`; this raw helper is not a second port. -/
 def lookupCodeHOLExact {ε β δ P : Type} [DecidableEq β]
     {valueWidth : Nat} [NeZero valueWidth]
     (code : ε → Option (List (β × ShapeHOL) × P × δ))

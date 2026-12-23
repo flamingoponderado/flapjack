@@ -85,8 +85,9 @@ end
 
 /-- Function-backed rendering of HOL `is_valid_value` (`panSemScript.sml:469-475`).
     Kept untagged because its `PanSemStateExact` argument admits arbitrary
-    lookup functions rather than HOL finite-map fields. Exact finite-support
-    replacement tracked by `flapjack-pxn.18.3.7.1.3.1.1.2.5` (parent `.2.3`). -/
+    lookup functions rather than HOL finite-map fields. The faithful
+    finite-map port is the tagged `isValidValueHOLFinite` in
+    `StateExactFiniteMap.lean`; this raw helper is not a second port. -/
 def isValidValueHOLExact {width : Nat} {σ : Type} [NeZero width]
     (state : PanSemStateExact width σ) (kind : VarKind) (name : MlS)
     (value : ValueHOL width) : Bool :=
