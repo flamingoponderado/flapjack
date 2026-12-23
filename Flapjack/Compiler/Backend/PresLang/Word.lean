@@ -19,6 +19,9 @@ instead of HOL `mlstring`; correspondence and explorer wiring remain open. -/
 namespace Flapjack.Compiler.Backend.PresLang.Word
 open Flapjack.Basis.Pure.MlString Flapjack.Compiler.Backend
 
+local instance (s : String) : Decidable (Flapjack.Pancake.PanLang.NameRanged s) :=
+  List.decidableBAll (fun c : Char => c.toNat < 256) s.toList
+
 private def item (name : String) (xs : List DisplayExpr) : DisplayExpr := .item none name xs
 private def number (n : Nat) : DisplayExpr := .string (toString n)
 private def numbers (name : String) (ns : List Nat) : DisplayExpr := item name (ns.map number)

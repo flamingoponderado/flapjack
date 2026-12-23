@@ -116,9 +116,9 @@ private theorem tailsRelation (s s' : Spt InferT) (a b : InferT) (left right : L
     rcases hk with hk | hk
     · exact bound hk
     · right
-      change ((isvars left k ∨ isvars right k) ∨ cplistVars rest k) at hk
-      change (((vars (encodeInferT a) k ∨ isvars left k) ∨
-        (vars (encodeInferT b) k ∨ isvars right k)) ∨ cplistVars rest k)
+      change ((k ∈ isvars left ∨ k ∈ isvars right) ∨ k ∈ cplistVars rest) at hk
+      change (((vars (encodeInferT a) k ∨ k ∈ isvars left) ∨
+        (vars (encodeInferT b) k ∨ k ∈ isvars right)) ∨ k ∈ cplistVars rest)
       tauto
   · rw [pflat, pflatCons2]
     exact mltBagInsert2 _ _ _ _ (finitePflat _)
@@ -144,10 +144,11 @@ private theorem insertBound (s : Spt InferT) (v : Nat) (t a b : InferT)
   have bv := walkVarsBound s b t hw hb
   rw [insertSubstVars s v t fresh]
   intro k hk
-  change ((substVars ((sp2fm s).map2 (fun p => encodeInferT p.2)) k ∨ k = v) ∨ vars (encodeInferT t) k) at hk
-  change substVars ((sp2fm s).map2 (fun p => encodeInferT p.2)) k ∨
-    (((vars (encodeInferT a) k ∨ isvars left k) ∨
-      (vars (encodeInferT b) k ∨ isvars right k)) ∨ cplistVars rest k)
+  change ((k ∈ substVars ((sp2fm s).map2 (fun p => encodeInferT p.2)) ∨ k = v) ∨
+    vars (encodeInferT t) k) at hk
+  change k ∈ substVars ((sp2fm s).map2 (fun p => encodeInferT p.2)) ∨
+    (((vars (encodeInferT a) k ∨ k ∈ isvars left) ∨
+      (vars (encodeInferT b) k ∨ k ∈ isvars right)) ∨ k ∈ cplistVars rest)
   have hvar : vars (encodeInferT (.uvar v)) v := by simp [encodeInferT, vars]
   have h1 := av hvar
   have h2 := bv
@@ -165,12 +166,12 @@ private theorem insertBoundSwap (s : Spt InferT) (v : Nat) (t a b : InferT)
         (cplistVars ((a :: left, b :: right) :: rest))) := by
   intro k hk
   have bound := insertBound s v t b a right left rest hw hb ha hk
-  change substVars ((sp2fm s).map2 (fun p => encodeInferT p.2)) k ∨
-    (((vars (encodeInferT b) k ∨ isvars right k) ∨
-      (vars (encodeInferT a) k ∨ isvars left k)) ∨ cplistVars rest k) at bound
-  change substVars ((sp2fm s).map2 (fun p => encodeInferT p.2)) k ∨
-    (((vars (encodeInferT a) k ∨ isvars left k) ∨
-      (vars (encodeInferT b) k ∨ isvars right k)) ∨ cplistVars rest k)
+  change k ∈ substVars ((sp2fm s).map2 (fun p => encodeInferT p.2)) ∨
+    (((vars (encodeInferT b) k ∨ k ∈ isvars right) ∨
+      (vars (encodeInferT a) k ∨ k ∈ isvars left)) ∨ k ∈ cplistVars rest) at bound
+  change k ∈ substVars ((sp2fm s).map2 (fun p => encodeInferT p.2)) ∨
+    (((vars (encodeInferT a) k ∨ k ∈ isvars left) ∨
+      (vars (encodeInferT b) k ∨ k ∈ isvars right)) ∨ k ∈ cplistVars rest)
   tauto
 
 private theorem tailsSame (s : Spt InferT) (a b : InferT) (left right : List InferT)
@@ -206,19 +207,22 @@ private theorem appsRelation (s : Spt InferT) (a b : InferT) (left right xs ys :
   have va := walkVarsBound s a (.app xs x) hw ha
   have vb := walkVarsBound s b (.app ys y) hw hb
   intro k hk
-  change substVars ((sp2fm s).map2 (fun p => encodeInferT p.2)) k ∨
-    (((isvars xs k ∨ isvars ys k) ∨ ((isvars left k ∨ isvars right k) ∨ cplistVars rest k))) at hk
-  change substVars ((sp2fm s).map2 (fun p => encodeInferT p.2)) k ∨
-    (((vars (encodeInferT a) k ∨ isvars left k) ∨
-      (vars (encodeInferT b) k ∨ isvars right k)) ∨ cplistVars rest k)
-  have va' : isvars xs k →
-      substVars ((sp2fm s).map2 (fun p => encodeInferT p.2)) k ∨ vars (encodeInferT a) k := by
+  change k ∈ substVars ((sp2fm s).map2 (fun p => encodeInferT p.2)) ∨
+    (((k ∈ isvars xs ∨ k ∈ isvars ys) ∨
+      ((k ∈ isvars left ∨ k ∈ isvars right) ∨ k ∈ cplistVars rest))) at hk
+  change k ∈ substVars ((sp2fm s).map2 (fun p => encodeInferT p.2)) ∨
+    (((vars (encodeInferT a) k ∨ k ∈ isvars left) ∨
+      (vars (encodeInferT b) k ∨ k ∈ isvars right)) ∨ k ∈ cplistVars rest)
+  have va' : k ∈ isvars xs →
+      k ∈ substVars ((sp2fm s).map2 (fun p => encodeInferT p.2)) ∨
+        vars (encodeInferT a) k := by
     intro hi
     apply va
     change vars (encodeInferT (.app xs x)) k
     simpa [encodeInferT, vars, varsEncodeInferTs] using hi
-  have vb' : isvars ys k →
-      substVars ((sp2fm s).map2 (fun p => encodeInferT p.2)) k ∨ vars (encodeInferT b) k := by
+  have vb' : k ∈ isvars ys →
+      k ∈ substVars ((sp2fm s).map2 (fun p => encodeInferT p.2)) ∨
+        vars (encodeInferT b) k := by
     intro hi
     apply vb
     change vars (encodeInferT (.app ys y)) k
@@ -242,9 +246,10 @@ private theorem stepDecreases : ∀ x y,
         rcases step with ⟨rfl, rfl⟩
         refine ⟨hw, hw, HolFiniteMapExact.submap_refl _, ?_, Or.inr ⟨?_, ?_⟩⟩
         · intro k hk
-          change substVars ((sp2fm s).map2 (fun p => encodeInferT p.2)) k ∨ cplistVars rest k at hk
-          change substVars ((sp2fm s).map2 (fun p => encodeInferT p.2)) k ∨
-            ((False ∨ False) ∨ cplistVars rest k)
+          change k ∈ substVars ((sp2fm s).map2 (fun p => encodeInferT p.2)) ∨
+            k ∈ cplistVars rest at hk
+          change k ∈ substVars ((sp2fm s).map2 (fun p => encodeInferT p.2)) ∨
+            ((False ∨ False) ∨ k ∈ cplistVars rest)
           tauto
         · simp [pflat]
         · simp

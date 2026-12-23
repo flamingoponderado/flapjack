@@ -21,6 +21,9 @@ namespace Flapjack.Compiler.Backend.PresLang.Lab
 open Flapjack.Basis.Pure.MlString Flapjack.Compiler.Backend
 open Flapjack.Compiler.Encoders.Asm
 
+local instance (s : String) : Decidable (Flapjack.Pancake.PanLang.NameRanged s) :=
+  List.decidableBAll (fun c : Char => c.toNat < 256) s.toList
+
 abbrev Operation (width : Nat) := LabLang.AsmWithLab Cmp (WordRegImm (BitVec width)) MlString
 abbrev Instruction (width : Nat) := LabLang.AsmOrCbw (AsmData width) WordMemOp (WordLangAddr (BitVec width))
 abbrev Line (width : Nat) := LabLang.Line (Instruction width) (Operation width) (BitVec width)

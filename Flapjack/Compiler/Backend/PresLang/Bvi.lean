@@ -19,6 +19,9 @@ named identifier binder, and `holMlStringWitness_bviToDisplay` /
 namespace Flapjack.Compiler.Backend.PresLang.Bvi
 open Flapjack.Basis.Pure.MlString Flapjack.Compiler.Backend
 
+local instance (s : String) : Decidable (Flapjack.Pancake.PanLang.NameRanged s) :=
+  List.decidableBAll (fun c : Char => c.toNat < 256) s.toList
+
 private def item (name : String) (xs : List DisplayExpr) : DisplayExpr := .item none name xs
 private def varDisplay (n : Nat) : DisplayExpr := .string (Clos.varName n)
 
