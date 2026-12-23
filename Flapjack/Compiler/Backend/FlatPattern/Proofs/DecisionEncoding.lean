@@ -30,11 +30,11 @@ group, or the group is absent for an exception. -/
 theorem compatible_encoded_sibling (tag actual : FlatLang.CtorId) (group : FlatLang.TypeGroupId)
     (typeId : FlatLang.TypeId) (patternLength valueLength : Nat)
     (compatible : FlatSem.PmatchStampsOk (some (tag, group)) (some (actual, typeId)) patternLength valueLength) :
-    PatternSemantics.isSibling (actual, valueLength) (group.map Prod.snd) = true := by
+    PatternSemantics.isSiblingHOL (actual, valueLength) (group.map Prod.snd) = true := by
   cases compatible with
   | exception => rfl
   | constructor _ _ _ _ _ _ _ _ _ valueMember =>
-    simp [PatternSemantics.isSibling, valueMember]
+    simp [PatternSemantics.isSiblingHOL, valueMember]
 
 /-- Constructor encoding preserves a non-error match when the recursive
 simulation holds for the constructor's pattern and value lists. -/

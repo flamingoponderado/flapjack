@@ -20805,7 +20805,7 @@
     "hol_path": "cakeml/compiler/backend/pattern_matching/pattern_exhScript.sml",
     "hol_name": "ctor_nub_def",
     "statement_status": "reviewed_exact",
-    "reviewer": "Compared typed polymorphic source clauses: retain the final occurrence of each element, using classical equality without an extra decidable-equality parameter."
+    "reviewer": "Compared typed polymorphic source clauses: retain the final occurrence of each element. HOL's total equality is rendered through the reviewed `DecidableEq` instance, as for list_elem_count; production calls this tagged definition directly."
   },
 {
     "lean_path": "Flapjack/Compiler/Backend/PatternExh/Matrix.lean",
@@ -20813,7 +20813,7 @@
     "hol_path": "cakeml/compiler/backend/pattern_matching/pattern_exhScript.sml",
     "hol_name": "ctor_keep_def",
     "statement_status": "reviewed_exact",
-    "reviewer": "Compared typed polymorphic source clauses: retain elements of the first list that belong to the second, in order, using classical equality."
+    "reviewer": "Compared typed polymorphic source clauses: retain elements of the first list that belong to the second, in order. HOL's total equality is rendered through the reviewed `DecidableEq` instance, as for list_elem_count; production calls this tagged definition directly."
   },
 {
     "lean_path": "Flapjack/Compiler/Backend/PatternExh/Matrix.lean",
@@ -20821,7 +20821,7 @@
     "hol_path": "cakeml/compiler/backend/pattern_matching/pattern_exhScript.sml",
     "hol_name": "ctor_inter_def",
     "statement_status": "reviewed_exact",
-    "reviewer": "Compared all typed polymorphic option clauses: NONE imposes no restriction and two SOME lists use the generic source membership filter."
+    "reviewer": "Compared all typed polymorphic option clauses: NONE imposes no restriction and two SOME lists use the generic source membership filter with HOL equality rendered through the reviewed `DecidableEq` instance; production calls this tagged definition directly."
   },
 {
     "lean_path": "Flapjack/Compiler/Backend/FlatPattern/Patterns.lean",
@@ -122311,35 +122311,11 @@
   },
 {
     "lean_path": "Flapjack/Compiler/Backend/PatternExh/Matrix.lean",
-    "lean_name": "ctorNub",
-    "hol_path": "cakeml/compiler/backend/pattern_matching/pattern_exhScript.sml",
-    "hol_name": "ctor_nub_def",
-    "statement_status": "documented_mismatch",
-    "reviewer": "HOL infers an arbitrary element type; the executed ctorNub specializes it to Ctor and is not tagged as the generic source declaration. ctorNubHOL is the unrestricted HOL-shaped port; a kernel-checked equality connects its Ctor specialization to the executed operation."
-  },
-{
-    "lean_path": "Flapjack/Compiler/Backend/PatternExh/Matrix.lean",
     "lean_name": "ctorsOf",
     "hol_path": "cakeml/compiler/backend/pattern_matching/pattern_exhScript.sml",
     "hol_name": "ctors_of_def",
     "statement_status": "reviewed_exact",
     "reviewer": "Compared every typed pattern case, including unknown literal, Or and exception sibling cases; Ref and tuples produce singleton constructor classes, and known siblings use the same TagC and duplicate elimination."
-  },
-{
-    "lean_path": "Flapjack/Compiler/Backend/PatternExh/Matrix.lean",
-    "lean_name": "ctorKeep",
-    "hol_path": "cakeml/compiler/backend/pattern_matching/pattern_exhScript.sml",
-    "hol_name": "ctor_keep_def",
-    "statement_status": "documented_mismatch",
-    "reviewer": "HOL infers an arbitrary element type; the executed ctorKeep specializes it to Ctor and is not tagged as the generic source declaration. ctorKeepHOL is the unrestricted HOL-shaped port; a kernel-checked equality connects its Ctor specialization to the executed operation."
-  },
-{
-    "lean_path": "Flapjack/Compiler/Backend/PatternExh/Matrix.lean",
-    "lean_name": "ctorInter",
-    "hol_path": "cakeml/compiler/backend/pattern_matching/pattern_exhScript.sml",
-    "hol_name": "ctor_inter_def",
-    "statement_status": "documented_mismatch",
-    "reviewer": "HOL infers an arbitrary element type; the executed ctorInter specializes it to Ctor and is not tagged as the generic source declaration. ctorInterHOL is the unrestricted HOL-shaped port; a kernel-checked equality connects its Ctor specialization to the executed operation."
   },
 {
     "lean_path": "Flapjack/Compiler/Backend/PatternExh/Matrix.lean",
@@ -122879,19 +122855,11 @@
   },
 {
     "lean_path": "Flapjack/Compiler/Backend/PatternSemantics/Semantics.lean",
-    "lean_name": "isSibling",
-    "hol_path": "cakeml/compiler/backend/pattern_matching/pattern_semanticsScript.sml",
-    "hol_name": "is_sibling_def",
-    "statement_status": "documented_mismatch",
-    "reviewer": "The executed version specializes the HOL-polymorphic element type to Nat pairs. isSiblingHOL is the unrestricted port, and isSibling_eq_HOL proves agreement at this specialization."
-  },
-{
-    "lean_path": "Flapjack/Compiler/Backend/PatternSemantics/Semantics.lean",
     "lean_name": "isSiblingHOL",
     "hol_path": "cakeml/compiler/backend/pattern_matching/pattern_semanticsScript.sml",
     "hol_name": "is_sibling_def",
     "statement_status": "reviewed_exact",
-    "reviewer": "Compared the typed polymorphic is_sibling equations in pattern_exh_steps_probe.out: NONE accepts and SOME checks membership. The unrestricted type uses classical equality without an extra equality parameter; isSibling_eq_HOL proves agreement with the executed natural-pair specialization."
+    "reviewer": "Compared the typed polymorphic is_sibling equations in pattern_exh_steps_probe.out: NONE accepts and SOME checks membership. HOL's total equality is rendered through the reviewed `DecidableEq` instance, as for list_elem_count; production pmatch calls this tagged definition directly and the natural-pair alias agrees by isSibling_eq_HOL."
   },
 {
     "lean_path": "Flapjack/Compiler/Backend/PatternSemantics/Semantics.lean",
@@ -122900,7 +122868,7 @@
     "hol_name": "pmatch_def",
     "statement_status": "reviewed_fmap_as_finite_support_parameters",
     "fmap_as_finite_support_parameters": ["refs"],
-    "reviewer": "Compared the typed source pattern-matching clauses, including literal checks, constructor tags and arities, reference lookup, Or error propagation and fallback. The source sibling test is instantiated at natural-number pairs; isSibling_eq_HOL proves the executed specialization agrees with the unrestricted source operation. Typed evidence is in pattern_exh_steps_probe.out; the same-module witness checks the canonical finite-map parameter roundtrip."
+    "reviewer": "Compared the typed source pattern-matching clauses, including literal checks, constructor tags and arities, reference lookup, Or error propagation and fallback. The clauses call the tagged generic isSiblingHOL with its reviewed `DecidableEq` rendering at natural-number pairs (the alias isSibling agrees by isSibling_eq_HOL). Typed evidence is in pattern_exh_steps_probe.out; the same-module witness checks the canonical finite-map parameter roundtrip."
   },
 {
     "lean_path": "Flapjack/Compiler/Backend/PatternSemantics/Semantics.lean",
@@ -122988,7 +122956,7 @@
     "hol_path": "cakeml/compiler/backend/pattern_matching/pattern_exhScript.sml",
     "hol_name": "MEM_ctor_nub",
     "statement_status": "reviewed_exact",
-    "reviewer": "Compared the source and typed local HOL replay in pattern_exh_steps_probe.out: membership in duplicate elimination is equivalent to membership in the input for an unrestricted element type. The Lean theorem uses the reviewed polymorphic HOL-shaped operation and has no equality-instance hypothesis."
+    "reviewer": "Compared the source and typed local HOL replay in pattern_exh_steps_probe.out: membership in duplicate elimination is equivalent to membership in the input for an unrestricted element type. The Lean theorem uses the reviewed polymorphic HOL-shaped operation with HOL equality rendered through the reviewed `DecidableEq` instance."
   },
 {
     "lean_path": "Flapjack/Compiler/Backend/PatternExh/Proofs/Soundness.lean",
@@ -122996,7 +122964,7 @@
     "hol_path": "cakeml/compiler/backend/pattern_matching/pattern_exhScript.sml",
     "hol_name": "MEM_ctor_keep",
     "statement_status": "reviewed_exact",
-    "reviewer": "Compared the source and typed local HOL replay in pattern_exh_steps_probe.out: membership in the filtered list is equivalent to membership in both input lists for an unrestricted element type. The Lean theorem uses the reviewed polymorphic HOL-shaped operation and has no equality-instance hypothesis."
+    "reviewer": "Compared the source and typed local HOL replay in pattern_exh_steps_probe.out: membership in the filtered list is equivalent to membership in both input lists for an unrestricted element type. The Lean theorem uses the reviewed polymorphic HOL-shaped operation with HOL equality rendered through the reviewed `DecidableEq` instance."
   },
 {
     "lean_path": "Flapjack/Compiler/Backend/PatternExh/Proofs/Soundness.lean",

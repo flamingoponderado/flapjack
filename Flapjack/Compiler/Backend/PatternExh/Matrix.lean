@@ -88,11 +88,37 @@ def tagCtors : List (Nat × Nat) → List Ctor
   | [] => []
   | (t, a) :: xs => .tagC t a :: tagCtors xs
 
-/-- Remove duplicates while preserving each constructor's last occurrence.
-The executable specializes the source's polymorphic operation to `Ctor`. -/
-def ctorNub : List Ctor → List Ctor
+/-- HOL's polymorphic duplicate elimination. HOL's total equality is rendered
+through `DecidableEq`. -/
+@[hol "cakeml/compiler/backend/pattern_matching/pattern_exhScript.sml" "ctor_nub_def"]
+def ctorNubHOL {α : Type} [DecidableEq α] : List α → List α
   | [] => []
-  | x :: xs => if x ∈ xs then ctorNub xs else x :: ctorNub xs
+  | x :: xs => if x ∈ xs then ctorNubHOL xs else x :: ctorNubHOL xs
+
+/-- HOL's polymorphic membership filter. HOL's total equality is rendered
+through `DecidableEq`. -/
+@[hol "cakeml/compiler/backend/pattern_matching/pattern_exhScript.sml" "ctor_keep_def"]
+def ctorKeepHOL {α : Type} [DecidableEq α] : List α → List α → List α
+  | [], _ => []
+  | x :: xs, ys => if x ∈ ys then x :: ctorKeepHOL xs ys else ctorKeepHOL xs ys
+
+/-- HOL's optional-list intersection. -/
+@[hol "cakeml/compiler/backend/pattern_matching/pattern_exhScript.sml" "ctor_inter_def"]
+def ctorInterHOL {α : Type} [DecidableEq α] :
+    Option (List α) → Option (List α) → Option (List α)
+  | none, ys => ys
+  | xs, none => xs
+  | some xs, some ys => some (ctorKeepHOL xs ys)
+
+/-- Executable constructor specialization aliases; production calls the tagged
+generic definitions directly. -/
+def ctorNub : List Ctor → List Ctor := ctorNubHOL
+
+/-- Executable constructor specialization alias for the membership filter. -/
+def ctorKeep : List Ctor → List Ctor → List Ctor := ctorKeepHOL
+
+/-- Executable constructor specialization alias for the intersection. -/
+def ctorInter : Option (List Ctor) → Option (List Ctor) → Option (List Ctor) := ctorInterHOL
 
 /-- Obtain the constructor information available from a pattern. -/
 @[hol "cakeml/compiler/backend/pattern_matching/pattern_exhScript.sml" "ctors_of_def"]
@@ -101,67 +127,26 @@ def ctorsOf : Pat → Option (List Ctor)
   | .ref _ => some [.refC]
   | .cons none qs => some [.tupC qs.length]
   | .cons (some (_, none)) _ => none
-  | .cons (some (t, some siblings)) qs => some (ctorNub (.tagC t qs.length :: tagCtors siblings))
+  | .cons (some (t, some siblings)) qs =>
+      some (ctorNubHOL (.tagC t qs.length :: tagCtors siblings))
 
-/-- Keep members of the first constructor list that occur in the second.
-The executable specializes the source's polymorphic operation to `Ctor`. -/
-def ctorKeep : List Ctor → List Ctor → List Ctor
-  | [], _ => []
-  | x :: xs, ys => if x ∈ ys then x :: ctorKeep xs ys else ctorKeep xs ys
+/-- The executed specialization alias satisfies the source duplicate
+elimination. -/
+theorem ctorNub_eq_HOL (xs : List Ctor) : ctorNub xs = ctorNubHOL xs := rfl
 
-/-- Intersect known constructor classes, treating unknown as no restriction.
-The executable specializes the source's polymorphic operation to `Ctor`. -/
-def ctorInter : Option (List Ctor) → Option (List Ctor) → Option (List Ctor)
-  | none, ys => ys
-  | xs, none => xs
-  | some xs, some ys => some (ctorKeep xs ys)
+/-- The executed specialization alias satisfies the source filter. -/
+theorem ctorKeep_eq_HOL (xs ys : List Ctor) : ctorKeep xs ys = ctorKeepHOL xs ys := rfl
 
-section SourcePolymorphic
-open Classical
-
-/-- HOL's unrestricted polymorphic duplicate elimination. -/
-@[hol "cakeml/compiler/backend/pattern_matching/pattern_exhScript.sml" "ctor_nub_def"]
-noncomputable def ctorNubHOL {α : Type} : List α → List α
-  | [] => []
-  | x :: xs => if x ∈ xs then ctorNubHOL xs else x :: ctorNubHOL xs
-
-/-- HOL's unrestricted polymorphic membership filter. -/
-@[hol "cakeml/compiler/backend/pattern_matching/pattern_exhScript.sml" "ctor_keep_def"]
-noncomputable def ctorKeepHOL {α : Type} : List α → List α → List α
-  | [], _ => []
-  | x :: xs, ys => if x ∈ ys then x :: ctorKeepHOL xs ys else ctorKeepHOL xs ys
-
-/-- HOL's unrestricted optional-list intersection. -/
-@[hol "cakeml/compiler/backend/pattern_matching/pattern_exhScript.sml" "ctor_inter_def"]
-noncomputable def ctorInterHOL {α : Type} : Option (List α) → Option (List α) → Option (List α)
-  | none, ys => ys
-  | xs, none => xs
-  | some xs, some ys => some (ctorKeepHOL xs ys)
-
-/-- The executed constructor-specific duplicate elimination agrees with the
-source operation at the constructor carrier. -/
-theorem ctorNub_eq_HOL (xs : List Ctor) : ctorNub xs = ctorNubHOL xs := by
-  induction xs with
-  | nil => rfl
-  | cons x xs ih => simp [ctorNub, ctorNubHOL, ih]
-
-/-- The executed constructor filter agrees with the source specialization. -/
-theorem ctorKeep_eq_HOL (xs ys : List Ctor) : ctorKeep xs ys = ctorKeepHOL xs ys := by
-  induction xs with
-  | nil => rfl
-  | cons x xs ih => simp [ctorKeep, ctorKeepHOL, ih]
-
-/-- The executed constructor intersection agrees with the source specialization. -/
-theorem ctorInter_eq_HOL (xs ys : Option (List Ctor)) : ctorInter xs ys = ctorInterHOL xs ys := by
-  cases xs <;> cases ys <;> simp [ctorInter, ctorInterHOL, ctorKeep_eq_HOL]
-end SourcePolymorphic
+/-- The executed specialization alias satisfies the source intersection. -/
+theorem ctorInter_eq_HOL (xs ys : Option (List Ctor)) :
+    ctorInter xs ys = ctorInterHOL xs ys := rfl
 
 /-- Combine the constructor information in a matrix's first column. -/
 @[hol "cakeml/compiler/backend/pattern_matching/pattern_exhScript.sml" "col_ctors_def"]
 def colCtors : List (List Pat) → Option (List Ctor)
   | [] => none
   | [] :: rows => colCtors rows
-  | (p :: _) :: rows => ctorInter (ctorsOf p) (colCtors rows)
+  | (p :: _) :: rows => ctorInterHOL (ctorsOf p) (colCtors rows)
 
 /-- Specialize a row for a constructor, preserving the argument order. -/
 @[hol "cakeml/compiler/backend/pattern_matching/pattern_exhScript.sml" "spec_row_def"]

@@ -23,26 +23,22 @@ inductive Term where
   | refPtr : Nat → Term
   | other
 
-/-- Executable sibling membership at the tag-and-arity carrier; its agreement
-with the polymorphic source operation is `isSibling_eq_HOL`. -/
-def isSibling (item : Nat × Nat) : Option (List (Nat × Nat)) → Bool
-  | none => true
-  | some siblings => siblings.contains item
-
-section SourcePolymorphic
-open Classical
-
-/-- HOL's unrestricted polymorphic sibling membership test. -/
+/-- HOL's polymorphic sibling membership test. HOL's total equality is
+rendered through `DecidableEq`. -/
 @[hol "cakeml/compiler/backend/pattern_matching/pattern_semanticsScript.sml" "is_sibling_def"]
-noncomputable def isSiblingHOL {α : Type} (item : α) : Option (List α) → Bool
+def isSiblingHOL {α : Type} [DecidableEq α] (item : α) : Option (List α) → Bool
   | none => true
   | some siblings => decide (item ∈ siblings)
 
-/-- The executed test agrees with the source at tag-and-arity pairs. -/
+/-- Executable natural-pair specialization alias; production calls the tagged
+`isSiblingHOL` directly. -/
+def isSibling (item : Nat × Nat) : Option (List (Nat × Nat)) → Bool :=
+  isSiblingHOL item
+
+/-- The executed specialization alias agrees with the tagged source test. -/
 theorem isSibling_eq_HOL (item : Nat × Nat) (siblings : Option (List (Nat × Nat))) :
     isSibling item siblings = isSiblingHOL item siblings := by
-  cases siblings <;> simp [isSibling, isSiblingHOL]
-end SourcePolymorphic
+  rfl
 
 private def toBroad (refs : HolFiniteMapExact Nat Term) : Nat → Option Term :=
   refs.lookup
@@ -106,7 +102,7 @@ def pmatch (refs : HolFiniteMapExact Nat Term) (pattern : Pat) (value : Term) : 
     if !litSameType lit actual then .typeFailure else if lit = actual then .success else .failure
   | .cons (some (tag, siblings)) patterns, .term (some actual) values =>
     if tag = actual ∧ patterns.length = values.length then pmatchList refs patterns values
-    else if isSibling (actual, values.length) siblings then .failure else .typeFailure
+    else if isSiblingHOL (actual, values.length) siblings then .failure else .typeFailure
   | .cons none patterns, .term none values => pmatchList refs patterns values
   | .ref pattern, .refPtr index =>
     match refs.lookup index with
