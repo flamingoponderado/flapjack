@@ -21,23 +21,29 @@ stated over the extensional finite-map model from `Flapjack.FiniteMap.Basic`.
 
 namespace Flapjack
 
-/-! Faithful finite-map ports remain open for `all_distinct_flookup_all_distinct`,
+/-! The faithful finite-map ports of `all_distinct_flookup_all_distinct`,
 `no_overlap_flookup_distinct`, `fm_empty_zip_flookup_el`,
 `flookup_fupdate_zip_not_mem`, `fm_update_diff_vars`,
 `not_mem_fst_zip_flookup_empty`, `opt_mmap_flookup_update`, and
-`domsub_commutes_fupdate`. Former raw-function analogues had different carriers. -/
+`domsub_commutes_fupdate` are the tagged exact twins in
+`Flapjack.Pancake.Semantics.PanCommonProps.FiniteMapExact`. The raw-function
+support below uses different carriers and is not a second port of those HOL
+declarations. The faithful finite-map ports of `fm_empty_zip_alist` and
+`fm_empty_zip_flookup` remain open. -/
 
 /-- Flapjack-specific support corresponding to HOL `ctxt_max_def`.
     This uses raw lookup functions, which admit maps with infinite support;
     HOL uses finite maps. Any Boolean equality instances are extra assumptions.
-    The faithful HOL declaration remains to be ported. -/
+    The faithful HOL declaration is already tagged as `ctxtMaxHOL` in
+    `PanCommonProps/FiniteMapExact.lean`; this raw helper is not a second port. -/
 def ctxtMax {α β : Type} (n : Nat) (fm : FiniteMap α (β × List Nat)) : Prop :=
   0 ≤ n ∧ ∀ v a xs, FLOOKUP fm v = some (a, xs) → ∀ x ∈ xs, x ≤ n
 
 /-- Flapjack-specific support corresponding to HOL `no_overlap_def`.
     This uses raw lookup functions, which admit maps with infinite support;
     HOL uses finite maps. Any Boolean equality instances are extra assumptions.
-    The faithful HOL declaration remains to be ported. -/
+    The faithful HOL declaration is already tagged as `noOverlapHOL` in
+    `PanCommonProps/FiniteMapExact.lean`; this raw helper is not a second port. -/
 def noOverlap {α β : Type} (fm : FiniteMap α (β × List Nat)) : Prop :=
   (∀ x a xs, FLOOKUP fm x = some (a, xs) → xs.Nodup) ∧
     ∀ x y a b xs ys, FLOOKUP fm x = some (a, xs) → FLOOKUP fm y = some (b, ys) →
@@ -504,7 +510,9 @@ theorem zeroNotMemGenlistOffset {α : Type} (t : List α) (h : t.length ≤ 31) 
 /-- Flapjack-specific support corresponding to HOL `update_eq_zip_flookup`.
     This uses raw lookup functions, which admit maps with infinite support;
     HOL uses finite maps. Any Boolean equality instances are extra assumptions.
-    The faithful HOL declaration remains to be ported. -/
+    The faithful HOL declaration is already tagged as
+    `updateEqZipFlookupExactHOL` in `PanCommonProps/FiniteMapExact.lean`; this
+    raw helper is not a second port. -/
 theorem updateEqZipFlookupHOL [BEq α] [LawfulBEq α]
     (xs : List α) (ys : List β) (f : FiniteMap α β) (n : Nat)
     (hdistinct : xs.Nodup) (hlen : xs.length = ys.length) (hn : n < xs.length) :

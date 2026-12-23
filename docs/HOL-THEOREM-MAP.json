@@ -77792,7 +77792,8 @@
     "statement_status": "documented_mismatch",
     "hol_name": "rt_vars_def",
     "lean_name": "rtVars",
-    "reviewer": "Raw function lookup map admits infinite support, unlike HOL finite maps. Retained as support for faithful finite-map lookup proofs; exact HOL declaration remains unported."
+    "statement_status": "documented_mismatch",
+    "reviewer": "Raw function lookup map admits infinite support, unlike HOL finite maps. Retained as untagged production support for finite-map lookup proofs. The faithful HOL declaration is already tagged as rtVarsHOL in Flapjack/Pancake/CrepToLoop/RtVarsExact.lean over HolFiniteMapExact; this raw helper is not a second port of that declaration."
   },
 {
     "hol_path": "cakeml/pancake/crep_to_loopScript.sml",
@@ -106669,7 +106670,7 @@
     "lean_path": "Flapjack/Pancake/Semantics/PanCommonProps.lean",
     "lean_name": "ctxtMax",
     "statement_status": "documented_mismatch",
-    "reviewer": "Raw lookup functions admit infinite-support maps unlike HOL finite maps; Boolean equality instances are extra assumptions. Retained as support for finite-map lookup proofs; the faithful HOL declaration remains unported."
+    "reviewer": "Raw lookup functions admit infinite-support maps unlike HOL finite maps; Boolean equality instances are extra assumptions. Retained as untagged support for finite-map lookup proofs. The faithful HOL declaration is already tagged as ctxtMaxHOL in Flapjack/Pancake/Semantics/PanCommonProps/FiniteMapExact.lean over HolFiniteMapExact; this raw helper is not a second port of that declaration."
   },
 {
     "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
@@ -106837,7 +106838,7 @@
     "lean_path": "Flapjack/Pancake/Semantics/PanCommonProps.lean",
     "lean_name": "noOverlap",
     "statement_status": "documented_mismatch",
-    "reviewer": "Raw lookup functions admit infinite-support maps unlike HOL finite maps; Boolean equality instances are extra assumptions. Retained as support for finite-map lookup proofs; the faithful HOL declaration remains unported."
+    "reviewer": "Raw lookup functions admit infinite-support maps unlike HOL finite maps; Boolean equality instances are extra assumptions. Retained as untagged support for finite-map lookup proofs. The faithful HOL declaration is already tagged as noOverlapHOL in Flapjack/Pancake/Semantics/PanCommonProps/FiniteMapExact.lean over HolFiniteMapExact; this raw helper is not a second port of that declaration."
   },
 {
     "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
@@ -106901,7 +106902,7 @@
     "lean_path": "Flapjack/Pancake/Semantics/PanCommonProps.lean",
     "lean_name": "updateEqZipFlookupHOL",
     "statement_status": "documented_mismatch",
-    "reviewer": "Raw lookup functions admit infinite-support maps unlike HOL finite maps; Boolean equality instances are extra assumptions. Retained as support for finite-map lookup proofs; the faithful HOL declaration remains unported."
+    "reviewer": "Raw lookup functions admit infinite-support maps unlike HOL finite maps; Boolean equality instances are extra assumptions. Retained as untagged support for finite-map lookup proofs. The faithful HOL declaration is already tagged as updateEqZipFlookupExactHOL in Flapjack/Pancake/Semantics/PanCommonProps/FiniteMapExact.lean over HolFiniteMapExact; this raw helper is not a second port of that declaration."
   },
 {
     "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",

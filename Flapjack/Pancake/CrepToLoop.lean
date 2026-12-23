@@ -272,11 +272,14 @@ def genTemps (n l : Nat) : List Nat := (List.range l).map (fun x => n + x)
 def firstLoopName : Nat := 64
 
 
-/-! The faithful finite-map HOL `rt_var_def` remains to be ported. -/
+/-! The faithful finite-map HOL `rt_vars_def` port is the tagged
+`rtVarsHOL` in `Flapjack/Pancake/CrepToLoop/RtVarsExact.lean`; the raw helper
+below is untagged production support and is not a second port. -/
 
 /-- Flapjack-specific lookup helper for HOL `rt_vars_def`: a missing variable
     yields `[mx + 1]`. The map is a raw lookup function admitting infinite
-    support, so the faithful finite-map definition remains to be ported. -/
+    support; the faithful HOL declaration is already tagged as `rtVarsHOL` in
+    `CrepToLoop/RtVarsExact.lean`, and this raw helper is not a second port. -/
 def rtVars {κ : Type} (fm : FiniteMap κ Nat) (vs : List κ) (mx : Nat) : List Nat :=
   match vs.mapM (fun v => FLOOKUP fm v) with
   | none => [mx + 1]
