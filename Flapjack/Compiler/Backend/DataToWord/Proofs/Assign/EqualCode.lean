@@ -336,7 +336,7 @@ theorem equalCodeLemma {width : Nat} [NeZero width] {C F : Type} :
       remaining ≤ ck) := by
     intro limit
     induction limit using Nat.strong_induction_on with
-    | h limit ih =>
+| indlimit ih =>
       constructor
       · intro conf store domain memory clock v1 v2 t loc1 loc2 res remaining remainingClock h
         obtain ⟨run, dom, mem, storeEq, time, shift, code, code1, codeCmp, r0, r2, r4,

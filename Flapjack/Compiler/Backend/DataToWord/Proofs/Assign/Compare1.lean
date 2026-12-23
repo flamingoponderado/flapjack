@@ -40,7 +40,7 @@ theorem compare1Code_correct {width : Nat} [NeZero width] {C F : Type}
       optionLe smx (Option.map₂ max t.stackMax (Option.map₂ (· + ·) (wordSemStackSize t.stack) t.localsSize)) ∧
       t.clock ≤ len.toNat + ck := by
   induction hn : len.toNat using Nat.strong_induction_on generalizing len a1 a2 t res with
-  | h n ih =>
+| indn ih =>
     by_cases zero : len = 0
     · subst len
       simp [wordCmpLoop] at loop

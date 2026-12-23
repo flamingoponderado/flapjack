@@ -30,11 +30,11 @@ theorem oracleEvalThrough_of_step {C D F : Type} (compiler : Compiler D) (f : C 
     ∀ limit xs, oracleEvalThrough (F := F) compiler f limit xs := by
   intro limit
   induction limit using Nat.strong_induction_on with
-  | h limit clockIH =>
+| indlimit clockIH =>
     have bySize : ∀ n xs, sizeOf xs = n → oracleEvalThrough (F := F) compiler f limit xs := by
       intro n
       induction n using Nat.strong_induction_on with
-      | h n sizeIH =>
+| indn sizeIH =>
         intro xs sizeEq
         apply step limit xs
         · intro ys smaller

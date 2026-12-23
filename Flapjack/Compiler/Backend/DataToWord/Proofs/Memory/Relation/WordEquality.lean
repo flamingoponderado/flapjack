@@ -210,7 +210,7 @@ theorem wordEq_boundsAux {width : Nat} [NeZero width] (conf : Config)
       wordEqList conf store domain memory limit clock count a1 a2 = some (result, remaining, remainingClock) →
       remaining ≤ limit ∧ remainingClock ≤ clock) := by
   induction limit using Nat.strong_induction_on with
-  | h limit ih =>
+| indlimit ih =>
     constructor
     · intro clock w1 w2 result remaining remainingClock outcome
       rw [wordEq] at outcome
@@ -326,7 +326,7 @@ theorem wordEq_addClockAux {width : Nat} [NeZero width] (conf : Config)
       wordEqList conf store domain memory limit clock count a1 a2 = some (result, remaining, remainingClock) →
       wordEqList conf store domain memory limit (clock + extra) count a1 a2 = some (result, remaining, remainingClock + extra)) := by
   induction limit using Nat.strong_induction_on with
-  | h limit ih =>
+| indlimit ih =>
     constructor
     · intro clock w1 w2 result remaining remainingClock extra outcome
       rw [wordEq] at outcome ⊢

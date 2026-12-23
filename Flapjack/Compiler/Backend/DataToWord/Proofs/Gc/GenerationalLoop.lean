@@ -317,7 +317,7 @@ theorem wordGenGcMoveLoop_thm {width : Nat} [NeZero width] (conf : Config)
       state1.r1.all (isRefElement genConf.isRef) = true := by
   classical
   induction k using Nat.strong_induction_on generalizing state state1 memory memory1 xs pb1 pa1 ib1 i1 c1 with
-  | h k ih =>
+| indk ih =>
     by_cases r4Empty : state.r4 = []
     · by_cases h2Empty : state.h2 = []
       · exact wordGenGcMoveLoop_empty conf genConf k state state1 memory memory1 domain curr p xs

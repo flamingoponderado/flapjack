@@ -731,7 +731,7 @@ theorem wordGenGcMoveRefs_thm {width : Nat} [NeZero width] (conf : Config)
       genLenInv state1 ∧
       (state1.r4 ++ state1.r3 ++ state1.r2 ++ state1.r1).all (isRefElement genConf.isRef) = true := by
   induction k using Nat.strong_induction_on generalizing state state1 memory memory1 xs pb1 pa1 ib1 i1 p1 c1 with
-  | h k ih =>
+| indk ih =>
     cases pending : state.r2 with
     | nil =>
       simpa only [pending] using wordGenGcMoveRefs_empty conf genConf k state state1 memory memory1 domain curr p xs

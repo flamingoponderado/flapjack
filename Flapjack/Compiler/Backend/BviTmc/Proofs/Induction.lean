@@ -107,10 +107,10 @@ theorem evaluate_general {C F : Type} (loc : Nat) (xs : List Bvi.Exp)
       GeneralPost xs source target env1 env2 opt f loc result final := by
     intro clock
     induction clock using Nat.strong_induction_on with
-    | h clock clockIH =>
+| indclock clockIH =>
       intro weight
       induction weight using Nat.strong_induction_on with
-      | h weight weightIH =>
+| indweight weightIH =>
         intro xs source target env1 env2 opt f loc result final clockBound weightBound run safe env states optLength noError
         have smallerClock : SmallerClockIH (C := C) (F := F) source.clock := by
           intro e s t a b o g l r last lt eval safeE envE statesE noErrorE

@@ -39,7 +39,7 @@ theorem wordCmpLoop_refl {width : Nat} [NeZero width] (len a : BitVec width)
     (domain : BitVec width → Bool) (memory : BitVec width → WordLocW width) (x : BitVec width)
     (result : wordCmpLoop len a a domain memory = some x) : x = 1 := by
   induction h : len.toNat using Nat.strong_induction_on generalizing len a with
-  | h n ih =>
+| indn ih =>
     by_cases zero : len = 0
     · simp [wordCmpLoop, zero] at result
       exact result.symm

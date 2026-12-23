@@ -250,7 +250,7 @@ theorem evaluateApp_clock_le {C F : Type} (location : Option Nat) (function : Va
       (evaluateApp location function args state).2.clock ≤ state.clock := by
     intro clock
     induction clock using Nat.strong_induction_on with
-    | h clock ih =>
+| indclock ih =>
       intro location function args state stateClock
       apply evaluateApp_clock_step location function args state
       intro value remaining next smaller

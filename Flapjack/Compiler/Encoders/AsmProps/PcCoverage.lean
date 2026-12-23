@@ -30,7 +30,7 @@ theorem allPcs_eq {width : Nat} [NeZero width] (n : Nat)
       {x | ∃ i : Nat, i * 2 ^ alignment < n ∧
         x = address + BitVec.ofNat width (i * 2 ^ alignment)} := by
   induction n using Nat.strong_induction_on generalizing address with
-  | h n ih =>
+| indn ih =>
     have hp : 0 < 2 ^ alignment := Nat.pow_pos (by decide)
     by_cases hz : n = 0
     · subst n

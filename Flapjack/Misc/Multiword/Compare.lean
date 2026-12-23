@@ -55,7 +55,7 @@ theorem mwCmpThm {width : Nat} [NeZero width] : ∀ xs ys : List (BitVec width),
       if mw2n xs = mw2n ys then none else some (decide (mw2n xs < mw2n ys)) := by
   intro xs ys
   induction n : xs.length using Nat.strong_induction_on generalizing xs ys with
-  | h n ih =>
+| indn ih =>
     intro len
     simp only [← n] at len ⊢
     rcases List.eq_nil_or_concat xs with empty | ⟨xs', x, eq⟩

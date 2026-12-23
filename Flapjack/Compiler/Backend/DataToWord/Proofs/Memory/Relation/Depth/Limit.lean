@@ -48,7 +48,7 @@ theorem memoryRel_depthLimit {width : Nat} [NeZero width] (conf : DataToWord.Con
       vDepth v = ls.length ∧ elementsList (ls.map Prod.fst ++ v :: vars.map Prod.fst) := by
   generalize eqSize : valueBlockSize v = n
   induction n using Nat.strong_induction_on generalizing v location vars with
-  | h n ih =>
+| indn ih =>
     rintro ⟨rel, chain, good⟩
     cases v with
     | number i => exact ⟨[], by simpa using rel, by simp [vDepth], by simpa using chain⟩

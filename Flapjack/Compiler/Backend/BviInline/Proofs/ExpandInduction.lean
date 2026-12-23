@@ -151,10 +151,10 @@ theorem evaluate_expand_env {C F : Type} (xs : List Bvi.Exp) (env : List Value)
       state.clock ≤ clock → expsWeight xs ≤ weight → Property xs env state := by
     intro clock
     induction clock using Nat.strong_induction_on with
-    | h clock clockIH =>
+| indclock clockIH =>
       intro weight
       induction weight using Nat.strong_induction_on with
-      | h weight weightIH =>
+| indweight weightIH =>
         intro xs env state clockBound weightBound
         have smallerClock : SmallerClock (C := C) (F := F) state.clock := by
           intro ys a s lt

@@ -5520,7 +5520,7 @@ private theorem pegSound_rpt {n outer : Nonterminal} {i0 : List (Token × Locs)}
           s'.map (Prod.map .tok id) := by
     intro m
     induction m using Nat.strong_induction_on with
-    | h m ih =>
+| indm ih =>
       intro s hlen css s' err hbelow h
       cases h with
       | listNil e s0 fl fe hfail =>
@@ -6151,7 +6151,7 @@ theorem peg_sound (N : Sum Nonterminal Nat) (i0 : List (Token × Locs))
       i0.length * 100 + ntRank N ≤ m → PegSoundAt N i0 := by
     intro m
     induction m using Nat.strong_induction_on with
-    | h m ih =>
+| indm ih =>
         intro i0 N hle i pts eo h
         cases N with
         | inl n =>

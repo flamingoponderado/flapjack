@@ -304,7 +304,7 @@ theorem fromChars_eq_unsafe (n : Nat) (str : List HolChar)
     fromChars n (.implode str) = some (fromCharsUnsafe n (.implode str)) := by
   obtain ⟨hall, hlen, hpos⟩ := h
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+| indn ih =>
     match n with
     | 0 => omega
     | k + 1 =>
@@ -502,7 +502,7 @@ theorem num_to_str_not_nil (i : Nat) (s : List HolChar)
 
 private theorem holN2l_lt (b n d : Nat) (hb : 2 ≤ b) (hd : d ∈ holN2l b n) : d < b := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+| indn ih =>
     rw [holN2l] at hd
     split at hd
     · simp at hd

@@ -5791,7 +5791,7 @@ theorem applicationSimulation_of_body_simulation {C F : Type}
       applicationSimulation (C := C) (F := F) args := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+| indn ih =>
       intro args argsLength nonempty s sFinal t f value target targetArgs rest result run noType
         states annotations functionRel argsRel
       obtain ⟨application, selected⟩ := evaluateApp_destClosure_some s sFinal value args result nonempty run noType
@@ -7714,7 +7714,7 @@ theorem applicationSimulationThrough_of_body_simulationBelow {C F : Type}
       applicationSimulationThrough (C := C) (F := F) clockBound args := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+| indn ih =>
       intro args argsLength nonempty s sFinal t f value target targetArgs rest result clockBounded run noType
         states annotations functionRel argsRel
       obtain ⟨application, selected⟩ := evaluateApp_destClosure_some s sFinal value args result nonempty run noType
