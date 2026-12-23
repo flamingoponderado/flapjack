@@ -1,0 +1,3 @@
+MAP2_MAP_typed=∀(xs :α list) (ys :β list). (MAP2 (g :α -> δ -> γ) xs (MAP (f :β -> δ) ys) :γ list) = (MAP2 (λ(x :α) (y :β). g x (f y)) xs ys :γ list)
+MAP_MAP2_typed=∀(xs :α list) (ys :β list). MAP (f :δ -> γ) (MAP2 (g :α -> β -> δ) xs ys :δ list) = (MAP2 (λ(x :α) (y :β). f (g x y)) xs ys :γ list)
+make_funcs_MAP_typed=∀(xs :(α # β list # γ) list). (make_funcs (MAP (λ((n :α),(ps :β list),(e :γ)). (n,ps,(f :γ -> δ) e)) xs) :α |-> num # num) = (make_funcs xs :α |-> num # num)

@@ -175735,5 +175735,49 @@
     "f"
   ],
   "reviewer": "Source comparison with FUPDATE_LIST_APPLY_NOT_MEM_ZIP_typed in pan_common_props_finite_map_probe.out: ∀(l1 :α list) (l2 :β list) (f :α |-> β) (k :α). LENGTH l1 = LENGTH l2 ∧ ¬MEM k l1 ⇒ (f |++ ZIP (l1,l2))⟨k⟩ = f⟨k⟩. Lean keeps binder order l1, l2, f, k and the single conjunctive premise, renders |++ as updateListEq, FAPPLY as .lookup, ZIP as List.zip, and uses the reviewed canonical HolFiniteMapExact carrier for f (qualifier fmap_as_finite_support_parameters := [f]). The same-module witness holFmapAsFiniteSupportParamWitness_fupdateListApplyNotMemZip_f gives the canonical lookup/finiteSupport roundtrip; the proof applies FLOOKUP_FUPDATE_LIST_HOL_not_mem after mapping fst over the zip. No hypothesis or conclusion change beyond the recorded carrier translation."
+},
+{
+  "hol_path": "cakeml/pancake/semantics/crepPropsScript.sml",
+  "hol_name": "eval_exps_not_load_global_eq",
+  "lean_path": "Flapjack/Pancake/Semantics/CrepProps.lean",
+  "lean_name": "evalExpsNotLoadGlobalEqHOL",
+  "statement_status": "reviewed_fmap_as_finite_support_relation_words_as_type_indexed_bitvec",
+  "fmap_as_finite_support_relation": [
+    "CrepSemHOLState.locals",
+    "CrepSemHOLState.globals",
+    "CrepSemHOLState.code",
+    "g"
+  ],
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with eval_exps_not_load_global_eq_typed in crep_props_res_var_probe.out: ∀(s :(α, β) state) (e :α crepLang$exp) (v :α word_lab) (g :word5 |-> α word_lab). (eval s e :α word_lab option) = SOME v ∧ (∀(ad :word5). ¬MEM (LoadGlob ad :α crepLang$exp) (exps e)) ⇒ (eval (s with globals := g) e :α word_lab option) = SOME v. Lean keeps binder order s, e, v, g and the single conjunctive premise, renders eval by the tagged evalCrepSemHOLExp, exps by the tagged crepExpsHOL, and s by CrepSemHOLState with canonical finite-support locals/globals/code plus standalone map parameter g (qualifier fmap_as_finite_support_relation := [CrepSemHOLState.locals, CrepSemHOLState.globals, CrepSemHOLState.code, g]); words_as_type_indexed_bitvec records the positive-width BitVec carrier, and g uses BitVec 5 as HOL word5 keys. The same-module witnesses holFmapAsFiniteSupportRelationWitness_CrepSemHOLState and the imported roundtrips support the carrier translation; the proof inducts on evalCrepSemHOLExp and rules out a LoadGlob constructor. No hypothesis or conclusion change beyond the recorded carrier translation."
+},
+{
+  "hol_path": "cakeml/pancake/semantics/crepSemScript.sml",
+  "hol_name": "fix_clock_evaluate",
+  "lean_path": "Flapjack/Pancake/Semantics/CrepSem/EvaluateHOL.lean",
+  "lean_name": "fixClockCrepSemHOL_evalCrepSemHOLProgExact",
+  "statement_status": "reviewed_fmap_as_finite_support_words_as_type_indexed_bitvec",
+  "fmap_as_finite_support": [
+    "locals",
+    "globals",
+    "code"
+  ],
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with fix_clock_evaluate_typed in crep_sem_defs_typed_probe.out: fix_clock (s :(α, β) state) (evaluate ((prog :α crepLang$prog),s) :α result option # (α, β) state) = (evaluate (prog,s) :α result option # (α, β) state). Lean keeps binder order state, program and the equality shape, renders fix_clock by the tagged fixClockCrepSemHOL, evaluate by the tagged exact evalCrepSemHOLProgExact, and state by CrepSemHOLState whose canonical finite-support locals/globals/code fields carry the fmap_as_finite_support qualifier; words_as_type_indexed_bitvec records the positive-width BitVec carrier and Type 0 FFI host. The proof derives the clock bound from tagged evaluate_clock (evalCrepSemHOLProg_clock_le) and applies the fixClock branch, adding no premise or quantifier change beyond the recorded carrier translation."
+},
+{
+  "hol_path": "cakeml/pancake/semantics/panPropsScript.sml",
+  "hol_name": "evaluate_io_events_lprefix_chain",
+  "lean_path": "Flapjack/Pancake/Semantics/PanProps/EvaluateAddClockIoEventsMono.lean",
+  "lean_name": "panPropsEvaluateIoEventsLprefixChain",
+  "statement_status": "reviewed_fmap_as_finite_support_words_as_type_indexed_bitvec",
+  "fmap_as_finite_support": [
+    "locals",
+    "globals",
+    "code",
+    "eshapes"
+  ],
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with evaluate_io_events_lprefix_chain_typed in pan_props_local_typed_probe.out: lprefix_chain (IMAGE (λ(k :num). (fromList (SND (evaluate ((p :β prog),(s :(β, α) state) with clock := k))).ffi.io_events :io_event llist)) 𝕌(:num)). Lean keeps binder order p, s, renders lprefix_chain by HolLList.lprefixChain, the IMAGE family by the existential predicate over k with the fromList equality, fromList by HolLList.fromList, evaluate by the finite-support exact evaluator evaluateHOLFiniteState, and state by PanSemStateFiniteExact whose canonical finite-support locals/globals/code/eshapes fields carry fmap_as_finite_support; words_as_type_indexed_bitvec records the positive-width BitVec carrier and Type 0 FFI host. The proof compares k1 and k2, applies the tagged evaluate_add_clock_io_events_mono monotonicity to the smaller clock and uses the fromList prefix lemma, adding no premise or quantifier change beyond the recorded carrier translation."
 }
 ]

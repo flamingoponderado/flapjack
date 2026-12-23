@@ -405,3 +405,4 @@ val _ = emit_exported "read_write_bytearray_lemma_typed" "read_write_bytearray_l
 val _ = emit_exported "write_bytearray_update_byte_typed" "write_bytearray_update_byte";
 (* is_wf_shape_v_nil: replay of the source term *)
 val _ = term_label "is_wf_shape_v_nil_typed" ((let val f = ``is_wf_shape_v : (mlstring # struct_info) list -> α v -> bool`` val _ = Parse.clear_overloads_on "is_wf_shape_v_nil" in Term.mk_comb (f, structs_nil_v) end));
+val _ = emit_exported "evaluate_io_events_lprefix_chain_typed" "evaluate_io_events_lprefix_chain";

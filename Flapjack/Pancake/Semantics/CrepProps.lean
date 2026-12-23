@@ -697,6 +697,14 @@ theorem holFmapAsFiniteSupportWitness {width : Nat} [NeZero width] {σ : Type} :
         CrepSemBroadState.ofBroad state.toBroad state.toBroad_finiteSupport = state) :=
   CrepSemHOLState.holFmapAsFiniteSupportWitness
 
+/-- Same-module canonical roundtrip witness for the exact Crep state carrier,
+    required by the multi-carrier `fmap_as_finite_support_relation` qualifier on
+    `eval_exps_not_load_global_eq`. -/
+theorem holFmapAsFiniteSupportRelationWitness_CrepSemHOLState
+    {width : Nat} [NeZero width] {σ : Type} (state : CrepSemHOLState width σ) :
+    CrepSemBroadState.ofBroad state.toBroad state.toBroad_finiteSupport = state :=
+  CrepSemBroadState.ofBroad_toBroad state
+
 end CrepPropsFiniteSupport
 
 /-- Exact port of HOL `lookup_locals_eq_map_vars`
@@ -916,6 +924,75 @@ theorem loadGlobNotMemLoadHOL {width : Nat} [NeZero width]
         simpa [crepExpsHOL] using hnot
       · rename_i hz
         simp [crepExpsHOL, hnot]
+
+private theorem evalCrepSemHOLExp_globals_eq_of_not_loadGlob
+    {width : Nat} [NeZero width] {σ : Type}
+    (s : CrepSemHOLState width σ) (g : HolFiniteMapExact (BitVec 5) (HolWordLab width)) :
+    ∀ (e : CrepExpHOL width),
+      (∀ ad : BitVec 5, CrepExpHOL.loadGlob ad ∉ crepExpsHOL e) →
+      evalCrepSemHOLExp { s with globals := g } e = evalCrepSemHOLExp s e := by
+  intro e hnot
+  fun_induction evalCrepSemHOLExp s e with
+  | case1 value => simp [evalCrepSemHOLExp]
+  | case2 name => simp [evalCrepSemHOLExp]
+  | case3 address ih =>
+      have hnotAddress : ∀ ad, CrepExpHOL.loadGlob ad ∉ crepExpsHOL address := by
+        intro ad hmem
+        exact hnot ad (by simpa [crepExpsHOL] using hmem)
+      simp only [evalCrepSemHOLExp]
+      rw [ih hnotAddress]
+  | case4 address ih =>
+      have hnotAddress : ∀ ad, CrepExpHOL.loadGlob ad ∉ crepExpsHOL address := by
+        intro ad hmem
+        exact hnot ad (by simpa [crepExpsHOL] using hmem)
+      simp only [evalCrepSemHOLExp]
+      rw [ih hnotAddress]
+  | case5 address ih =>
+      have hnotAddress : ∀ ad, CrepExpHOL.loadGlob ad ∉ crepExpsHOL address := by
+        intro ad hmem
+        exact hnot ad (by simpa [crepExpsHOL] using hmem)
+      simp only [evalCrepSemHOLExp]
+      rw [ih hnotAddress]
+  | case6 address =>
+      exfalso
+      exact hnot address (by simp [crepExpsHOL])
+  | case7 _ args ih | case8 _ args ih =>
+      have hnotArgs : ∀ e ∈ args, ∀ ad, CrepExpHOL.loadGlob ad ∉ crepExpsHOL e := by
+        intro e he ad hmem
+        exact hnot ad (by
+          simp only [crepExpsHOL]
+          exact List.mem_flatten.mpr
+            ⟨crepExpsHOL e, List.mem_map.mpr ⟨e, he, rfl⟩, hmem⟩)
+      simp only [evalCrepSemHOLExp]
+      rw [optMmapCongHOL args args _ _ rfl (fun e he => ih e he (hnotArgs e he))]
+  | case9 _ left right ihLeft ihRight | case10 _ left right ihLeft ihRight =>
+      have hnotLeft : ∀ ad, CrepExpHOL.loadGlob ad ∉ crepExpsHOL left := by
+        intro ad hmem
+        exact hnot ad (by simp [crepExpsHOL, hmem])
+      have hnotRight : ∀ ad, CrepExpHOL.loadGlob ad ∉ crepExpsHOL right := by
+        intro ad hmem
+        exact hnot ad (by simp [crepExpsHOL, hmem])
+      simp only [evalCrepSemHOLExp]
+      rw [ihLeft hnotLeft, ihRight hnotRight]
+  | case11 => simp [evalCrepSemHOLExp]
+  | case12 => simp [evalCrepSemHOLExp]
+
+/-- Exact port of HOL `eval_exps_not_load_global_eq`
+    (`cakeml/pancake/semantics/crepPropsScript.sml:636-686`): a successful
+    expression evaluation whose expression list contains no `LoadGlob` keeps
+    the same result after replacing the state globals finite map. -/
+@[hol "cakeml/pancake/semantics/crepPropsScript.sml" "eval_exps_not_load_global_eq"
+  (fmap_as_finite_support_relation :=
+    [CrepSemHOLState.locals, CrepSemHOLState.globals, CrepSemHOLState.code, g])
+  (words_as_type_indexed_bitvec)]
+theorem evalExpsNotLoadGlobalEqHOL {width : Nat} [NeZero width] {σ : Type}
+    (s : CrepSemHOLState width σ) (e : CrepExpHOL width) (v : HolWordLab width)
+    (g : HolFiniteMapExact (BitVec 5) (HolWordLab width)) :
+    evalCrepSemHOLExp s e = some v ∧
+      (∀ ad : BitVec 5, CrepExpHOL.loadGlob ad ∉ crepExpsHOL e) →
+    evalCrepSemHOLExp { s with globals := g } e = some v := by
+  intro ⟨heval, hnot⟩
+  rw [evalCrepSemHOLExp_globals_eq_of_not_loadGlob s g e hnot, heval]
 
 /-- Exact port of HOL `eval_upd_clock_eq` (`crepPropsScript.sml:858-872`):
 the exact `crepSem$eval` expression evaluator never reads the state `clock`

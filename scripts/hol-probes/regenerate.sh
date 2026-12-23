@@ -11665,8 +11665,13 @@ run_probe pan_props_local_typed_probeScript.sml pan_props_local_typed_probe.out 
   evaluate_structs_invariant_typed list_rel_length_shape_of_flatten_better_typed is_wf_shape_nil_typed \
   fdoms_eq_flookup_some_none_typed read_write_bytearray_lemma_typed \
   write_bytearray_update_byte_typed is_wf_shape_v_nil_typed \
+  evaluate_io_events_lprefix_chain_typed \
   "$cake_dir/pancake/semantics/panPropsScript.sml" \
   "$cake_dir/pancake/semantics"
+
+run_probe pan_passes_local_typed_probeScript.sml pan_passes_local_typed_probe.out \
+  MAP2_MAP_typed MAP_MAP2_typed make_funcs_MAP_typed \
+  "$cake_dir/pancake/pan_passesScript.sml" "$cake_dir/pancake"
 
 run_probe flat_elim_local_typed_probeScript.sml flat_elim_local_typed_probe.out \
   find_v_globalsL_EL_trans_typed not_v_has_Eval_EVERY_EL_typed v_has_Eval_Unitv_typed not_LE_LESS_IMP_typed \
@@ -13790,7 +13795,7 @@ run_probe type_sound_typed_probeScript.sml type_sound_typed_probe.out \
 
 run_probe crep_sem_defs_typed_probeScript.sml crep_sem_defs_typed_probe.out \
   crep_op_def_typed crep_primop_def_typed clock_eq_simp_typed sh_mem_op_clock_typed \
-  evaluate_clock_typed \
+  evaluate_clock_typed fix_clock_evaluate_typed \
   "$cake_dir/pancake/semantics/crepSemScript.sml" "$cake_dir/pancake/semantics"
 
 run_probe loop_lang_defs_typed_probeScript.sml loop_lang_defs_typed_probe.out \
