@@ -25,11 +25,11 @@ private theorem compileProgLabelBound {width : Nat} [NeZero width]
       insert (raiseStubLocation,0) (insert (storeConstsStubLocation,0)
         ((fun label => (label,0)) '' getCodeLabelsHOL program ∪
           stackGetHandlerLabels owner (compileProgNative conf perf program arguments registers bs).1)) := by
-  let variables := max ((maxVarHOL program / 2 + 1) - registers) (arguments - registers)
-  let frame := if variables = 0 then 0 else variables + 1
-  have bound := wordToStackCompCodeLabels conf perf program bs (registers,frame,variables)
+  let extraVariables := max ((maxVarHOL program / 2 + 1) - registers) (arguments - registers)
+  let frame := if extraVariables = 0 then 0 else extraVariables + 1
+  have bound := wordToStackCompCodeLabels conf perf program bs (registers,frame,extraVariables)
     owner good noPerf
-  simpa only [compileProgNative, variables, frame, getCodeLabels,
+  simpa only [compileProgNative, extraVariables, frame, getCodeLabels,
     stackGetHandlerLabels, Set.empty_union] using bound
 
 /-- Flapjack-specific list-to-set notation for the row induction; no named

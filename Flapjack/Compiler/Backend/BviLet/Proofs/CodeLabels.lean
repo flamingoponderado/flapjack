@@ -58,6 +58,7 @@ private theorem compileSing_labels (env : List Nat) (d : Nat) (e : Bvi.Exp) :
       by_cases hv : ∃ v, body = .var v
       · obtain ⟨v, rfl⟩ := hv
         rw [compileSing.eq_4]
+        dsimp only
         split
         · have earlier := compileList_labels env d (x :: xs).dropLast
             (fun e member => compileSing_labels env d e)

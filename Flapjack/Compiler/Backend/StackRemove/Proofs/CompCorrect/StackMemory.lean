@@ -72,6 +72,7 @@ theorem compCorrectStackLoad {width : Nat} [NeZero width] {C F : Type}
     refine ⟨0, StackSemStateOps.setVar register source.stack[source.stackSpace + count] target, ?_, ?_⟩
     · simp only [Nat.zero_add]
       rw [comp]
+      dsimp only
       split
       · exact runLoad target register pointer _ _ _ pointerLookup read
       · have moveRun : StackSemEvaluate.evaluate (moveInst register pointer, target) =
@@ -182,6 +183,7 @@ theorem compCorrectStackStore {width : Nat} [NeZero width] {C F : Type}
       refine ⟨0, updated, ?_, ?_⟩
       · simp only [Nat.zero_add]
         rw [comp]
+        dsimp only
         split
         · exact runStore target register pointer _ _ value pointerLookup valueLookup domain
         · rw [stackStore, StackSemEvaluate.evaluate_seq,

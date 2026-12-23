@@ -287,7 +287,9 @@ private theorem splitTopLevelSemi_thm (input : List (Token × Locs)) :
             obtain ⟨h1, -⟩ := hdex
             rw [hidx] at h1
             exact absurd h1 (by simp)
-      rw [splitTopLevelSemi, hidx]
+      rw [splitTopLevelSemi]
+      dsimp only
+      rw [hidx]
       rw [lexImplAllTokens, lexUntilToplevelSemicolonTokens, htok]
   | case2 toks i idx =>
       rename_i hidx ih
@@ -304,7 +306,9 @@ private theorem splitTopLevelSemi_thm (input : List (Token × Locs)) :
           have hi : idx = a.length := by
             rw [h1] at hidx
             exact (Option.some.inj hidx).symm
-          rw [splitTopLevelSemi, hidx]
+          rw [splitTopLevelSemi]
+          dsimp only
+          rw [hidx]
           rw [lexImplAllTokens, lexUntilToplevelSemicolonTokens, h]
           simp only []
           have hi2 : i = a ++ b := h2

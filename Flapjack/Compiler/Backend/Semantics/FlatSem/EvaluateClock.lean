@@ -72,6 +72,7 @@ private theorem progressList {C F : Type} (env : Environment Value) (state : Sta
   cases result with
   | err error => exact head
   | val values =>
+    dsimp only
     have tail := progressTrans state next (evaluate env next (second :: rest)).1 head (tailIH next head.1)
     generalize tailRun : evaluate env next (second :: rest) = output at *
     obtain ⟨last, result⟩ := output
@@ -91,6 +92,7 @@ private theorem progressDecs {C F : Type} (state : State C F)
   cases result with
   | err error => exact head
   | val values =>
+    dsimp only
     have tail := progressTrans state next (evaluateDecs next rest).1 head (tailIH next head.1)
     split <;> assumption
 
