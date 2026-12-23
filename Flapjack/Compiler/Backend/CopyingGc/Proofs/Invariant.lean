@@ -944,6 +944,8 @@ theorem gcInv_final_filterLength {α β : Type} (heap2 heap3 heap : List (HeapEl
       simpa [mapValue, below] using newFound
   have filtered := heapLength_heapFilter_eq source target (heapMap1 heap3) heap heap2
     bij finiteSource finiteTarget matching
+  change heapLength (heapFilter (heapAddresses 0 heap2) heap2) =
+    heapLength (heapFilter (fun ptr => (heapMap 0 heap3).lookup ptr ≠ none) heap) at filtered
   rw [heapLength_heapFilter_addresses] at filtered
   exact filtered
 

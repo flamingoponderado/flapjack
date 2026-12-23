@@ -33,7 +33,7 @@ theorem idxPrev_trans (first middle last : NextIndices)
 /-- Finite index ranges reserved by a compilation block. -/
 @[hol "cakeml/compiler/backend/proofs/source_to_flatProofScript.sml" "idx_block_def"]
 def idxBlock (start finish : NextIndices) : Set (Nat × IndexKind) :=
-  fun (i, kind) => match kind with
+  Set.ofPred fun (i, kind) => match kind with
     | .variable => start.vidx ≤ i ∧ i < finish.vidx
     | .type => start.tidx ≤ i ∧ i < finish.tidx
     | .exception => start.eidx ≤ i ∧ i < finish.eidx
@@ -41,7 +41,7 @@ def idxBlock (start finish : NextIndices) : Set (Nat × IndexKind) :=
 /-- Indices after the final compiler counters. -/
 @[hol "cakeml/compiler/backend/proofs/source_to_flatProofScript.sml" "idx_final_block_def"]
 def idxFinalBlock (start : NextIndices) : Set (Nat × IndexKind) :=
-  fun (i, kind) => match kind with
+  Set.ofPred fun (i, kind) => match kind with
     | .variable => start.vidx ≤ i
     | .type => start.tidx ≤ i
     | .exception => start.eidx ≤ i
@@ -55,13 +55,13 @@ theorem idxBlock_union_final (start finish : NextIndices) (ordered : idxPrev sta
   rcases ordered with ⟨hv, ht, he⟩
   cases kind with
   | «variable» =>
-    change (start.vidx ≤ i ∧ i < finish.vidx) ∨ finish.vidx ≤ i ↔ start.vidx ≤ i
+    simp only [idxBlock, idxFinalBlock, Set.mem_union, Set.mem_ofPred_eq]
     omega
   | «type» =>
-    change (start.tidx ≤ i ∧ i < finish.tidx) ∨ finish.tidx ≤ i ↔ start.tidx ≤ i
+    simp only [idxBlock, idxFinalBlock, Set.mem_union, Set.mem_ofPred_eq]
     omega
   | «exception» =>
-    change (start.eidx ≤ i ∧ i < finish.eidx) ∨ finish.eidx ≤ i ↔ start.eidx ≤ i
+    simp only [idxBlock, idxFinalBlock, Set.mem_union, Set.mem_ofPred_eq]
     omega
 
 /-- Pairwise disjointness of a list of sets, with the original grouped bounds. -/
@@ -200,7 +200,7 @@ theorem holFmapAsFiniteSupportWitness (env : GlobalEnv) :
 @[hol "cakeml/compiler/backend/proofs/source_to_flatProofScript.sml" "genv_allocated_idxs_def"
   (fmap_as_finite_support := [c, tys])]
 def genvAllocatedIndices (genv : GlobalEnv) : Set (Nat × IndexKind) :=
-  fun (i, kind) => match kind with
+  Set.ofPred fun (i, kind) => match kind with
     | .variable => i < genv.v.length ∧ genv.v[i]?.getD none ≠ none
     | .type => (∃ cn arity, (genv.c.lookup ((cn, some i), arity)).isSome) ∨
         (genv.tys.lookup i).isSome
@@ -213,9 +213,7 @@ theorem genvAllocatedIndices_append_none (genv : GlobalEnv) (count : Nat) :
   ext ⟨i, kind⟩
   cases kind with
   | «variable» =>
-    change (i < (genv.v ++ List.replicate count none).length ∧
-      ((genv.v ++ List.replicate count none)[i]?).getD none ≠ none) ↔
-      (i < genv.v.length ∧ (genv.v[i]?).getD none ≠ none)
+    simp only [genvAllocatedIndices, Set.mem_ofPred_eq]
     by_cases bound : i < genv.v.length
     · simp [List.getElem?_append, bound]; omega
     · simp [List.getElem?_append, bound]
@@ -223,8 +221,8 @@ theorem genvAllocatedIndices_append_none (genv : GlobalEnv) (count : Nat) :
       have index : i - genv.v.length < (List.replicate count (none : Option FlatSem.Value)).length := by
         simp; omega
       simp [List.getElem?_eq_getElem index]
-  | «type» => rfl
-  | «exception» => rfl
+  | «type» => simp [genvAllocatedIndices]
+  | «exception» => simp [genvAllocatedIndices]
 
 /-- Filling one blank global slot adds exactly its variable index to the
 allocated-index set. -/
@@ -234,13 +232,14 @@ theorem genvAllocatedIndices_fillSlot (genv : GlobalEnv) (idx : Nat) (value : Fl
       genvAllocatedIndices genv ∪ {(idx, .variable)} := by
   have bound : idx < genv.v.length := (List.getElem?_eq_some_iff.mp empty).1
   ext ⟨i, kind⟩
-  change genvAllocatedIndices { genv with v := genv.v.set idx (some value) } (i, kind) ↔
-    genvAllocatedIndices genv (i, kind) ∨ (i, kind) = (idx, .variable)
   cases kind with
   | «variable» =>
+    simp only [genvAllocatedIndices, Set.mem_union, Set.mem_ofPred_eq,
+      Set.mem_singleton_iff]
     change (i < (genv.v.set idx (some value)).length ∧
       (genv.v.set idx (some value))[i]?.getD none ≠ none) ↔
-      (i < genv.v.length ∧ genv.v[i]?.getD none ≠ none) ∨ (i, IndexKind.variable) = (idx, .variable)
+      (i < genv.v.length ∧ genv.v[i]?.getD none ≠ none) ∨
+        (i, IndexKind.variable) = (idx, .variable)
     by_cases same : i = idx
     · subst i
       simp [bound]

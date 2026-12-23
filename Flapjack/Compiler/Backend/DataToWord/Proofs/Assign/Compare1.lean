@@ -104,7 +104,9 @@ theorem compare1Code_correct {width : Nat} [NeZero width] {C F : Type}
                 simp only [entry, StackRemove.bytesInWord] at eval
                 have oneEq : (BitVec.ofNat width 1) = (1 : BitVec width) := by rfl
                 rw [← oneEq] at eval
-                rw [compare1Code, wordListSeq]
+                rw [compare1Code]
+                dsimp only
+                rw [wordListSeq.eq_def]
                 simp [wordListSeq, WordSemStateFiniteExact.evaluate,
                   WordSemStateFiniteExact.getVarImm, WordSemStateFiniteExact.wordExp,
                   WordSemStateFiniteExact.memLoad, WordSemStateFiniteExact.setVar,

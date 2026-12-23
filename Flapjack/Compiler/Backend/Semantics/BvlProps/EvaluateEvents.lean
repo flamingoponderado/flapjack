@@ -203,6 +203,7 @@ theorem evaluate_cons_ioEvents_step {C F : Type} (first second : Bvl.Exp) (tail 
     | val values =>
       cases tailRun : evaluate (second :: tail) env last with
       | mk tailResult tailFinal =>
+        dsimp only at run
         rw [tailRun] at run
         have tailPrefix := tailIH last tailFinal tailResult bound tailRun
         cases tailResult <;> simp at run

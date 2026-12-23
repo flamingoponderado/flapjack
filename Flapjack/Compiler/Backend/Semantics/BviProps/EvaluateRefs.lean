@@ -53,6 +53,7 @@ theorem evaluate_refs_mono {C F : Type} (expressions : List Bvi.Exp) (env : List
         cases result with
         | err error => exact headGrowth
         | val values =>
+          dsimp only
           have tailGrowth := exprIH (second :: tail) env next (by omega) (by
             simp only [expsWeight] at ⊢; omega)
           cases tailRun : evaluate (second :: tail) env next with

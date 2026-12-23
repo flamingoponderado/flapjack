@@ -216,6 +216,7 @@ theorem oracleEval_cons {C D F : Type} (compiler : Compiler D) (f : C → D) (li
           simp [headRun, tailRun] at run
           exact notType run.1.symm
         obtain ⟨adjustedTail, lastOk⟩ := tailIH env middle last tailResult middleBound tailRun tailNotType middleOk
+        dsimp only
         rw [adjustedTail]
         cases tailResult <;> simp_all
 
