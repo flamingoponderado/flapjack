@@ -33,6 +33,7 @@ theorem compileProgMaxAsmDepthExecutable_eq {width : Nat} [NeZero width]
     compileProgMaxAsmDepthExecutable config asmConf program =
       compileProgMaxAsmFast config asmConf program := by
   unfold compileProgMaxAsmDepthExecutable compileProgMaxAsmFast compileProgMaxAsmExecutable
+  unfold compileProgMax
   simp only [WordDepth.Executable.fullCallGraphDepthExecutable_eq]
 
 end Flapjack.Pancake.Proofs.PanToTarget

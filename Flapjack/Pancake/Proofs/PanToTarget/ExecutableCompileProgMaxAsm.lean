@@ -30,7 +30,10 @@ theorem compileProgMaxExecutable_eq_asm {width : Nat} [NeZero width]
     {State Projection : Type} (config : Backend.Config)
     (machine : MachineConfig width State Projection) (program : List (DeclHOL width)) :
     compileProgMaxExecutable config machine program =
-      compileProgMaxAsmExecutable config machine.target.config program := rfl
+      compileProgMaxAsmExecutable config machine.target.config program := by
+  dsimp only [compileProgMaxExecutable, compileProgMaxAsmExecutable]
+  unfold compileProgMax
+  dsimp only
 
 /-- The assembler-only callable compiler is `compile_prog_max` at every machine
 configuration with that assembler configuration (Flapjack infrastructure). -/

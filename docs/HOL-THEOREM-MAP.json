@@ -101838,7 +101838,7 @@
     "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/ExecutableCompileProgMax.lean",
     "lean_name": "compileProgMaxExecutable_eq",
     "statement_status": "no_hol_reference_pending_classification",
-    "reviewer": "flapjack-sol3: Flapjack-only computation replacement agreement, no separately named HOL declaration. Unconditional equality of full native compiler-result/bound pair, preserving all original inputs, actual generated frames and unknown outcomes. Original tagged compileProgMax remains unchanged; this kernel equality is not HOL-to-Lean equivalence."
+    "reviewer": "flapjack-sol3: Flapjack-only computation replacement agreement, no separately named HOL declaration. compileProgMaxExecutable now calls the tagged compileProgMax directly, so its unconditional equality to compileProgMax is rfl; preserving all original inputs, actual generated frames and unknown outcomes. This is not HOL-to-Lean equivalence."
   },
 {
     "hol_path": "cakeml/pancake/proofs/pan_to_targetProofScript.sml",
@@ -121107,7 +121107,7 @@
     "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/ExecutableCompileProgMaxAsm.lean",
     "lean_name": "compileProgMaxExecutable_eq_asm",
     "statement_status": "no_hol_reference_pending_classification",
-    "reviewer": "Flapjack interface infrastructure (bead flapjack-qb5v7): compileProgMaxExecutable reads the machine configuration only through machine.target.config; definitional equality with the assembler-only compileProgMaxAsmExecutable."
+    "reviewer": "Flapjack interface infrastructure (bead flapjack-qb5v7): compileProgMaxExecutable calls tagged compileProgMax; compileProgMaxAsmExecutable calls tagged compileProgMax with a dummy machine recording asmConf, so the two agree by the definitional reduction because compileProgMax reads only machine.target.config."
   },
 {
     "hol_path": null,
@@ -121115,7 +121115,7 @@
     "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/ExecutableCompileProgMaxAsm.lean",
     "lean_name": "compileProgMaxAsmExecutable_eq",
     "statement_status": "no_hol_reference_pending_classification",
-    "reviewer": "Flapjack interface infrastructure (bead flapjack-qb5v7): compileProgMaxAsmExecutable cfg mc.target.config = compile_prog_max cfg mc, via compileProgMaxExecutable_eq."
+    "reviewer": "Flapjack interface infrastructure (bead flapjack-qb5v7): compileProgMaxAsmExecutable cfg mc.target.config = compile_prog_max cfg mc, because compileProgMaxAsmExecutable calls tagged compileProgMax directly."
   },
 {
     "hol_path": null,

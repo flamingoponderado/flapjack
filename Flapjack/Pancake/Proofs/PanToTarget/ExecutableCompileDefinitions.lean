@@ -1,6 +1,7 @@
 module
 
 public import Flapjack.Pancake.PanToWord
+public import Flapjack.Pancake.Proofs.PanToTarget.CompileProgMax
 public import Flapjack.Compiler.Backend.WordToWord.FastCompile
 public import Flapjack.Compiler.Backend.RegAlloc.Executable
 public import Flapjack.Compiler.Backend.WordToStack.NativeTopCompile
@@ -17,7 +18,8 @@ public import Flapjack.Compiler.Backend.Backend
 /-! Callable compiler definitions without the end-to-end correctness imports.
 The ordinary artifact API deliberately performs no stack-depth analysis. Its relation
 to the full logical compiler is proved in `ExecutableCompileProgMaxAsmWith`.
-These are Flapjack interfaces, with no independently named HOL originals. -/
+`compileProgMaxAsmExecutable` calls the tagged `compileProgMax` directly; the
+remaining artifact-only interfaces have no independently named HOL originals. -/
 namespace Flapjack.Pancake.Proofs.PanToTarget
 open Flapjack Flapjack.Compiler.Encoders.Asm Flapjack.Compiler.Backend
 open Flapjack.Pancake.PanLang
@@ -59,15 +61,32 @@ def compileProgMaxAsmExecutable {width : Nat} [NeZero width]
     (program : List (DeclHOL width)) :
     Option (List (BitVec 8) × List (BitVec width) ×
       Flapjack.Compiler.Backend.Backend.Config) × Option Nat :=
-  let program := panToWordCompileProgHOL asmConf.isa program
-  let (_coloring, wordProgram) :=
-    WordToWord.compile config.wordToWordConf asmConf program
-  let (bitmaps, wordConfig, _frames, stackProgram) :=
-    WordToStack.Native.compileNative asmConf false wordProgram
-  let maximum := WordDepth.maxDepth wordConfig.stackFrameSize
-    (WordDepth.fullCallGraph BvlToBvi.initGlobalsLocation (sptFromAList wordProgram))
-  (Flapjack.Compiler.Backend.Backend.fromStack asmConf config .ln stackProgram bitmaps,
-    maximum)
+  let machine : MachineConfig width Unit Unit :=
+    { progAddresses := fun _ => False
+      sharedAddresses := fun _ => False
+      ffiEntryPcs := []
+      ffiNames := []
+      ptrReg := 0
+      lenReg := 0
+      ptr2Reg := 0
+      len2Reg := 0
+      ffiInterfer := fun _ _ => ()
+      calleeSavedRegs := []
+      nextInterfer := fun _ _ => ()
+      haltPc := 0
+      ccachePc := 0
+      ccacheInterfer := fun _ _ => ()
+      target :=
+        { config := asmConf
+          next := fun _ => ()
+          getPc := fun _ => 0
+          getReg := fun _ _ => 0
+          getFpReg := fun _ _ => 0
+          getByte := fun _ _ => 0
+          stateOk := fun _ => true
+          proj := fun _ _ => () }
+      mmioInfo := [] }
+  compileProgMax config machine program
 
 /-- Full compiler and logical bound with an explicitly supplied allocator. -/
 def compileProgMaxAsmWith (ra : WordToWord.RegAllocFn) {width : Nat} [NeZero width]
@@ -132,7 +151,7 @@ theorem compileProgMaxAsmFast_eq_compileProgMaxAsmWith {width : Nat} [NeZero wid
     compileProgMaxAsmFast config asmConf program =
       compileProgMaxAsmWith Flapjack.RegAlloc.regAllocExecutable config asmConf program := by
   simp [compileProgMaxAsmFast, compileProgMaxAsmExecutable, compileProgMaxAsmWith,
-    compileWith_regAllocExecutable_eq]
+    compileProgMax, compileWith_regAllocExecutable_eq]
 
 theorem compileProgAsmFast_eq_compileProgAsmWith {width : Nat} [NeZero width]
     (config : Backend.Config) (asmConf : AsmConfigExact width)
