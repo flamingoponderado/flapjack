@@ -98,9 +98,10 @@ theorem fmapLookupEq {α β : Type} (f1 f2 : HolFiniteMapExact α β) :
 theorem singletonSet_injective {α : Type} :
     Function.Injective (fun x : α => ({x} : Set α)) := by
   intro a b h
-  have hfun : (fun x : α => x = a) = (fun x : α => x = b) := h
-  have := congrFun hfun a
-  simpa using this
+  have hmem : a ∈ ({b} : Set α) := by
+    have := congrArg (fun s : Set α => a ∈ s) h
+    simpa using this
+  simpa using hmem
 
 /-- `MAP_KEYS` commutes with domain subtraction under an injective rename
     (Flapjack infrastructure for `MAP_KEYS_sing_set_DOMSUB`). -/

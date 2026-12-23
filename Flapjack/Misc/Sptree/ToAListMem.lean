@@ -519,9 +519,9 @@ of `toAList` are exactly the tree's domain. HOL's `set` is rendered as the set
 of keys and `domain t` as the reviewed `sptDomain` predicate. -/
 @[hol "hol4/src/finite_maps/sptreeScript.sml" "set_MAP_FST_toAList_domain"]
 theorem setMapFstToAListDomain {α : Type} (t : Spt α) :
-    {x : Nat | x ∈ (sptToAList t).map Prod.fst} = sptDomain t := by
-  funext x
-  apply propext
+    {x : Nat | x ∈ (sptToAList t).map Prod.fst} = Set.ofPred (sptDomain t) := by
+  apply Set.ext
+  intro x
   change (x ∈ (sptToAList t).map Prod.fst) ↔ sptDomain t x
   rw [sptDomain_iff_lookup]
   rw [List.mem_map]

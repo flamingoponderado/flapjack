@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Misc.SetCoe
 public meta import Lean
 public meta import Flapjack.HolRef.PredicateCodec
 public meta import Flapjack.HolRef.SimulationBody

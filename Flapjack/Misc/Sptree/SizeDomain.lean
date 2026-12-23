@@ -15,7 +15,7 @@ namespace Flapjack
 
 /-- Flapjack infrastructure: the left affine key map of a `BN`/`BS` node is
 injective, so it preserves cardinalities. -/
-private theorem ncard_affine_even (s : Nat → Prop) :
+private theorem ncard_affine_even (s : Set Nat) :
     Set.ncard ((fun n => 2 * n + 2) '' s) = Set.ncard s := by
   apply Set.ncard_image_of_injective
   intro a b h
@@ -24,7 +24,7 @@ private theorem ncard_affine_even (s : Nat → Prop) :
 
 /-- Flapjack infrastructure: the right affine key map of a `BN`/`BS` node is
 injective, so it preserves cardinalities. -/
-private theorem ncard_affine_odd (s : Nat → Prop) :
+private theorem ncard_affine_odd (s : Set Nat) :
     Set.ncard ((fun n => 2 * n + 1) '' s) = Set.ncard s := by
   apply Set.ncard_image_of_injective
   intro a b h
@@ -39,7 +39,7 @@ of the affine key maps, disjointness of even and odd keys), so the proof is well
 over the 2x budget and is disclosed here and in the manifest. -/
 @[hol "hol4/src/finite_maps/sptreeScript.sml" "size_domain"]
 theorem sptSize_domain {α : Type} (t : Spt α) :
-    sptSize t = Set.ncard (sptDomain t) := by
+    sptSize t = Set.ncard (Set.ofPred (sptDomain t)) := by
   induction t with
   | ln =>
       rw [sptDomain_def.1]
@@ -48,22 +48,28 @@ theorem sptSize_domain {α : Type} (t : Spt α) :
       rw [sptDomain_def.2.1]
       simp
   | bn l r ihl ihr =>
-      have hdisjoint : Disjoint ((fun n => 2 * n + 2) '' sptDomain l)
-          ((fun n => 2 * n + 1) '' sptDomain r) := by
+      have hdisjoint : Disjoint
+          ((fun n => 2 * n + 2) '' Set.ofPred (sptDomain l))
+          ((fun n => 2 * n + 1) '' Set.ofPred (sptDomain r)) := by
         rw [Set.disjoint_left]
         intro k hleft hright
         obtain ⟨m, _, hm⟩ := hleft
         obtain ⟨n, _, hn⟩ := hright
         beta_reduce at hm hn
         omega
-      rw [sptSize_bn, sptDomain_def.2.2.1,
-        Set.ncard_union_eq hdisjoint
+      rw [sptSize_bn, sptDomain_def.2.2.1]
+      change sptSize l + sptSize r = Set.ncard
+        ((fun n => 2 * n + 2) '' Set.ofPred (sptDomain l) ∪
+          (fun n => 2 * n + 1) '' Set.ofPred (sptDomain r))
+      rw [Set.ncard_union_eq hdisjoint
           (Set.Finite.image (fun n => 2 * n + 2) (sptDomain_finite l))
           (Set.Finite.image (fun n => 2 * n + 1) (sptDomain_finite r)),
-        ncard_affine_even (sptDomain l), ncard_affine_odd (sptDomain r), ihl, ihr]
+        ncard_affine_even (Set.ofPred (sptDomain l)),
+        ncard_affine_odd (Set.ofPred (sptDomain r)), ihl, ihr]
   | bs l v r ihl ihr =>
-      have hdisjointRight : Disjoint ({0} ∪ (fun n => 2 * n + 2) '' sptDomain l)
-          ((fun n => 2 * n + 1) '' sptDomain r) := by
+      have hdisjointRight : Disjoint
+          ({0} ∪ (fun n => 2 * n + 2) '' Set.ofPred (sptDomain l))
+          ((fun n => 2 * n + 1) '' Set.ofPred (sptDomain r)) := by
         rw [Set.disjoint_left]
         intro k hleft hright
         obtain ⟨n, _, hn⟩ := hright
@@ -73,21 +79,26 @@ theorem sptSize_domain {α : Type} (t : Spt α) :
           omega
         · beta_reduce at hm
           omega
-      have hzero : (0 : Nat) ∉ (fun n => 2 * n + 2) '' sptDomain l := by
+      have hzero : (0 : Nat) ∉ (fun n => 2 * n + 2) '' Set.ofPred (sptDomain l) := by
         intro hmem
         obtain ⟨m, _, hm⟩ := hmem
         beta_reduce at hm
         omega
-      have hfiniteLeft : ({0} ∪ (fun n => 2 * n + 2) '' sptDomain l).Finite :=
+      have hfiniteLeft :
+          ({0} ∪ (fun n => 2 * n + 2) '' Set.ofPred (sptDomain l)).Finite :=
         (Set.finite_singleton 0).union
           (Set.Finite.image (fun n => 2 * n + 2) (sptDomain_finite l))
-      rw [sptSize_bs, sptDomain_def.2.2.2,
-        Set.ncard_union_eq hdisjointRight hfiniteLeft
+      rw [sptSize_bs, sptDomain_def.2.2.2]
+      change sptSize l + sptSize r + 1 = Set.ncard
+        ({0} ∪ (fun n => 2 * n + 2) '' Set.ofPred (sptDomain l) ∪
+          (fun n => 2 * n + 1) '' Set.ofPred (sptDomain r))
+      rw [Set.ncard_union_eq hdisjointRight hfiniteLeft
           (Set.Finite.image (fun n => 2 * n + 1) (sptDomain_finite r)),
         Set.singleton_union,
         Set.ncard_insert_of_notMem hzero
           (Set.Finite.image (fun n => 2 * n + 2) (sptDomain_finite l)),
-        ncard_affine_even (sptDomain l), ncard_affine_odd (sptDomain r), ihl, ihr]
+        ncard_affine_even (Set.ofPred (sptDomain l)),
+        ncard_affine_odd (Set.ofPred (sptDomain r)), ihl, ihr]
       omega
 
 end Flapjack

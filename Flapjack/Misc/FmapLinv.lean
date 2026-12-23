@@ -160,8 +160,8 @@ theorem injHasFmapLinv {α β : Type} [Nonempty β] (f : HolFiniteMapExact α β
         have hxk : x ∈ keys := hkeys x hx
         exact List.mem_map.2 ⟨x, hxk, hxy⟩⟩ }
   refine ⟨g, ?_, ?_⟩
-  · funext y
-    apply propext
+  · apply Set.ext
+    intro y
     constructor
     · intro hdom
       change g.lookup y ≠ none at hdom

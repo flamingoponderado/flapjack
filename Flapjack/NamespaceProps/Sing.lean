@@ -47,9 +47,9 @@ theorem nsLookupMod_nsSing {M N V : Type} [DecidableEq M] (path : List M) (n : N
 /-- The value domain of a singleton is its single short identifier. -/
 @[hol "cakeml/semantics/proofs/namespacePropsScript.sml" "nsDom_nsSing"]
 theorem nsDom_nsSing {M N V : Type} [DecidableEq M] [DecidableEq N] (x : N) (y : V) :
-    nsDom (nsSing x y) = ({.short x} : Set (Ident M N)) := by
-  funext id
-  apply propext
+    Set.ofPred (nsDom (nsSing x y)) = ({.short x} : Set (Ident M N)) := by
+  apply Set.ext
+  intro id
   change (∃ v, nsLookup (nsSing x y) id = some v) ↔ id = .short x
   cases id with
   | short name =>
@@ -63,9 +63,9 @@ theorem nsDom_nsSing {M N V : Type} [DecidableEq M] [DecidableEq N] (x : N) (y :
 /-- The module domain of a singleton contains only the empty path. -/
 @[hol "cakeml/semantics/proofs/namespacePropsScript.sml" "nsDomMod_nsSing"]
 theorem nsDomMod_nsSing {M N V : Type} [DecidableEq M] (x : N) (y : V) :
-    nsDomMod (nsSing x y) = ({[]} : Set (List M)) := by
-  funext path
-  apply propext
+    Set.ofPred (nsDomMod (nsSing x y)) = ({[]} : Set (List M)) := by
+  apply Set.ext
+  intro path
   change (∃ v, nsLookupMod (nsSing x y) path = some v) ↔ path = []
   cases path with
   | nil => simp [nsLookupMod]

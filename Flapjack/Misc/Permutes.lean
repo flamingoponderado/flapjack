@@ -24,7 +24,7 @@ def holPermutes {α : Type} (f : α → α) (s : α → Prop) : Prop := holBij f
 
 /-- Original `I_PERMUTES`: the identity permutes every set. -/
 @[hol "cakeml/misc/miscScript.sml" "I_PERMUTES"]
-theorem holPermutes_id {α : Type} (s : Set α) : holPermutes id s := by
+theorem holPermutes_id {α : Type} (s : Set α) : holPermutes (id : α → α) s := by
   unfold holPermutes holBij holInj holSurj
   refine ⟨⟨fun x h => h, fun x y _ heq => heq⟩, ⟨fun x h => h, ?_⟩⟩
   intro x hx

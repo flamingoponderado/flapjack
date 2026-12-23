@@ -16,9 +16,10 @@ namespace Flapjack.NamespaceHOL
 @[hol "cakeml/semantics/proofs/namespacePropsScript.sml" "nsDom_nsBind"]
 theorem nsDom_nsBind {M N V : Type} [DecidableEq M] [DecidableEq N]
     (x : N) (y : V) (n : Namespace M N V) :
-    nsDom (nsBind x y n) = Set.insert (.short x) (nsDom n) := by
-  funext id
-  apply propext
+    Set.ofPred (nsDom (nsBind x y n)) =
+      Set.insert (Ident.short x : Ident M N) (Set.ofPred (nsDom n)) := by
+  apply Set.ext
+  intro id
   change (∃ v, nsLookup (nsBind x y n) id = some v) ↔
     (id = .short x ∨ ∃ v, nsLookup n id = some v)
   cases id with
@@ -60,9 +61,9 @@ theorem nsLookup_nsDom {M N V : Type} [DecidableEq M] [DecidableEq N]
 /-- An association-list namespace has only the empty module path in its module domain. -/
 @[hol "cakeml/semantics/proofs/namespacePropsScript.sml" "nsDomMod_alist_to_ns"]
 theorem nsDomMod_alistToNs {M N V : Type} [DecidableEq M] (l : Alist N V) :
-    nsDomMod (alistToNs l) = ({[]} : Set (List M)) := by
-  funext path
-  apply propext
+    Set.ofPred (nsDomMod (alistToNs l)) = ({[]} : Set (List M)) := by
+  apply Set.ext
+  intro path
   change (∃ v, nsLookupMod (alistToNs l) path = some v) ↔ path = []
   cases path with
   | nil => simp [nsLookupMod]
@@ -98,10 +99,10 @@ private theorem exists_lookup_of_mem {K V : Type} [BEq K] [LawfulBEq K]
 name of a listed entry. -/
 @[hol "cakeml/semantics/proofs/namespacePropsScript.sml" "nsDom_alist_to_ns"]
 theorem nsDom_alistToNs {M N V : Type} [DecidableEq M] [DecidableEq N] (l : Alist N V) :
-    nsDom (alistToNs l) =
+    Set.ofPred (nsDom (alistToNs l)) =
       Set.image (fun p : N × V => (.short p.1 : Ident M N)) {p | p ∈ l} := by
-  funext id
-  apply propext
+  apply Set.ext
+  intro id
   change (∃ v, nsLookup (alistToNs l) id = some v) ↔
     ∃ p, p ∈ l ∧ (.short p.1 : Ident M N) = id
   constructor
@@ -140,9 +141,9 @@ domain without shadowing. -/
 @[hol "cakeml/semantics/proofs/namespacePropsScript.sml" "nsDom_nsAppend_flat"]
 theorem nsDom_nsAppend_flat {M N V : Type} [DecidableEq M] [DecidableEq N]
     (n1 n2 : Namespace M N V) (flat : nsDomMod n1 = ({[]} : Set (List M))) :
-    nsDom (nsAppend n1 n2) = (nsDom n1 ∪ nsDom n2 : Set (Ident M N)) := by
-  funext id
-  apply propext
+    Set.ofPred (nsDom (nsAppend n1 n2)) = (nsDom n1 ∪ nsDom n2 : Set (Ident M N)) := by
+  apply Set.ext
+  intro id
   change (∃ v, nsLookup (nsAppend n1 n2) id = some v) ↔
     ((∃ v, nsLookup n1 id = some v) ∨ ∃ v, nsLookup n2 id = some v)
   constructor
@@ -170,11 +171,11 @@ namespace's domain. -/
 @[hol "cakeml/semantics/proofs/namespacePropsScript.sml" "nsDom_nsAppend_alist"]
 theorem nsDom_nsAppend_alist {M N V : Type} [DecidableEq M] [DecidableEq N]
     (x : Alist N V) (y : Namespace M N V) :
-    nsDom (nsAppend (alistToNs x) y) =
+    Set.ofPred (nsDom (nsAppend (alistToNs x) y)) =
       Set.image (fun p : N × V => (.short p.1 : Ident M N)) {p | p ∈ x} ∪
         (nsDom y : Set (Ident M N)) := by
-  funext id
-  apply propext
+  apply Set.ext
+  intro id
   have imageIff : id ∈ Set.image (fun p : N × V => (.short p.1 : Ident M N)) {p | p ∈ x} ↔
       ∃ v, nsLookup (alistToNs x) id = some v := by
     rw [← nsDom_alistToNs]
