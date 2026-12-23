@@ -20,9 +20,6 @@ under review. -/
 namespace Flapjack.Compiler.Backend.PresLang.Asm
 open Flapjack.Compiler.Encoders.Asm
 
-local instance (s : String) : Decidable (Flapjack.Pancake.PanLang.NameRanged s) :=
-  List.decidableBAll (fun c : Char => c.toNat < 256) s.toList
-
 private def item (name : String) (xs : List DisplayExpr) : DisplayExpr := .item none name xs
 private def number (n : Nat) : DisplayExpr := .string (toString n)
 private def numbers (name : String) (ns : List Nat) : DisplayExpr := item name (ns.map number)

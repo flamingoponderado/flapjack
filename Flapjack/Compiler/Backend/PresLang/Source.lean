@@ -2,6 +2,7 @@ module
 
 public import Flapjack.AstHOL.Syntax
 public import Flapjack.Display
+public import Flapjack.Pancake.PanLang.NameRangedDecidable
 public import Flapjack.Pancake.PanLang.NameRangedToString
 
 @[expose] public section
@@ -27,9 +28,6 @@ namespace Flapjack.Compiler.Backend.PresLang.Source
 
 open Flapjack.AstHOL Flapjack.NamespaceHOL Flapjack.Basis.Pure.MlString
 open Flapjack.Pancake.PanLang
-
-local instance (s : String) : Decidable (NameRanged s) :=
-  List.decidableBAll (fun c : Char => c.toNat < 256) s.toList
 
 /-- Embed each HOL character as the scalar with the same byte value. -/
 def byteString (s : MlString) : String :=
