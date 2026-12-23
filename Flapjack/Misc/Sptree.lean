@@ -1544,56 +1544,65 @@ theorem sptLookup_sptFromAList_some_el {α : Type} [Nonempty α]
     rw [holEl_eq_getElem m xs hm]
     exact hget⟩
 
-/-- External HOL-library lookup/fromAList/toAList observation on the exact
-unrestricted Spt carrier. sptFoldi_mem_address and sptFoldi_lookup_mem establish
-soundness and completeness of the mixed foldi enumeration;
-sptLookup_sptFromAList supplies HOL's first-match ALOOKUP behavior. This
-infrastructure is untagged because the source theorem is in the external HOL
-finite-map library, not in CakeML (HOL/src/finite_maps/sptreeScript.sml:902-930,
-1501-1504). -/
-theorem sptLookup_sptFromAList_sptToAList {α : Type} (key : Nat)
-    (tree : Spt α) :
-    sptLookup key (sptFromAList (sptToAList tree)) = sptLookup key tree := by
+/-- HOL `lookup_fromAList_toAList` (`sptreeScript.sml:1501-1504`): lookup in
+    the association-list image of a tree agrees with the tree's own lookup.
+    Proof length: HOL 1 line; Lean 45 body lines (about 45x), because the
+    first-match lookup reasoning goes through `sptFoldi` enumeration and
+    uniqueness instead of the submodule's `ALOOKUP_toAList`; disclosed here and
+    in the manifest. -/
+@[hol "hol4/src/finite_maps/sptreeScript.sml" "lookup_fromAList_toAList"]
+theorem sptLookupFromAListToAList {α : Type} (t : Spt α) (x : Nat) :
+    sptLookup x (sptFromAList (sptToAList t)) = sptLookup x t := by
   rw [sptLookup_sptFromAList]
-  cases htree : sptLookup key tree with
+  cases htree : sptLookup x t with
   | none =>
-      cases hlist : sptAListLookup key (sptToAList tree) with
+      cases hlist : sptAListLookup x (sptToAList t) with
       | none => rfl
       | some value =>
-          have hmem := sptAListLookup_mem key (sptToAList tree) value hlist
+          have hmem := sptAListLookup_mem x (sptToAList t) value hlist
           have hfold :
-              (key, value) ∈
-                sptFoldi (fun k v entries => (k, v) :: entries) 0 [] tree := by
+              (x, value) ∈
+                sptFoldi (fun k v entries => (k, v) :: entries) 0 [] t := by
             simpa [sptToAList] using hmem
-          rcases sptFoldi_mem_address tree 0 [] key value hfold with hacc | ⟨localKey, haddr, hlookup⟩
+          rcases sptFoldi_mem_address t 0 [] x value hfold with hacc |
+            ⟨localKey, haddr, hlookup⟩
           · simp at hacc
-          · have hkey : key = localKey := by
+          · have hkey : x = localKey := by
               simpa [sptAcc_eq, lrNext] using haddr
             subst localKey
             rw [htree] at hlookup
             contradiction
   | some value =>
-      have hfold := sptFoldi_lookup_mem tree 0 [] key value htree
-      have hmem : (key, value) ∈ sptToAList tree := by
+      have hfold := sptFoldi_lookup_mem t 0 [] x value htree
+      have hmem : (x, value) ∈ sptToAList t := by
         simpa [sptToAList, sptAcc_eq, lrNext] using hfold
       have hunique :
-          ∀ other, (key, other) ∈ sptToAList tree → other = value := by
+          ∀ other, (x, other) ∈ sptToAList t → other = value := by
         intro other hother
         have hotherFold :
-            (key, other) ∈
-              sptFoldi (fun k v entries => (k, v) :: entries) 0 [] tree := by
+            (x, other) ∈
+              sptFoldi (fun k v entries => (k, v) :: entries) 0 [] t := by
           simpa [sptToAList] using hother
-        rcases sptFoldi_mem_address tree 0 [] key other hotherFold with hacc | ⟨localKey, haddr, hlookup⟩
+        rcases sptFoldi_mem_address t 0 [] x other hotherFold with hacc |
+          ⟨localKey, haddr, hlookup⟩
         · simp at hacc
-        · have hkey : key = localKey := by
+        · have hkey : x = localKey := by
             simpa [sptAcc_eq, lrNext] using haddr
           subst localKey
           rw [htree] at hlookup
           injection hlookup with hvalue
           exact hvalue.symm
-      have hresult := sptAListLookup_eq_of_mem_unique key value
-        (sptToAList tree) hmem hunique
+      have hresult := sptAListLookup_eq_of_mem_unique x value
+        (sptToAList t) hmem hunique
       exact hresult
+
+/-- Compatibility wrapper for existing callers in the source binder order
+    `key, tree`; it delegates directly to the tagged
+    `sptLookupFromAListToAList`. -/
+theorem sptLookup_sptFromAList_sptToAList {α : Type} (key : Nat)
+    (tree : Spt α) :
+    sptLookup key (sptFromAList (sptToAList tree)) = sptLookup key tree :=
+  sptLookupFromAListToAList tree key
 
 /-- Exact HOL `misc$fromList2_def` (`cakeml/misc/miscScript.sml:351-353`):
     `fromList2 l = SND (FOLDL (\(i,t) a. (i + 2, insert i a t)) (0,LN) l)`,
