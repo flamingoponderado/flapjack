@@ -175540,5 +175540,71 @@
   "statement_status": "reviewed_total_function_inhabitants",
   "total_function_inhabitants": ["ρ"],
   "reviewer": "Source comparison with the typed replay itree_rep_abs_itree_unfold_err_path_typed (local): itree_rep (itree_abs (itree_unfold_err_path (f : 'seed -> (α, ε, ς, 'seed) itree_next) (err : (ε -> α -> bool) # (ε -> α -> ς) # (ε -> ς)) (s : 'seed))) = itree_unfold_err_path f err s. Lean holDivItree_rep_abs_itree_unfold_err_path keeps binder order f, err, s, instantiates the reviewed holDivUnfoldErrPath with the same α on both path summands as in the capture, and states the same rep equation with untagged holDivItreeAbs and the structure rep field, ascribing the result to HolDivItree (α ⊕ α) ε ρ so the total_function_inhabitants qualifier sees the reviewed HolDivItree rendering in the signature. total_function_inhabitants records the carrier's [Nonempty ρ] instance. Proof length: HOL 12 lines; Lean 3 proof lines plus the 39-line untagged holDivUnfoldErrPath_ok helper (42 lines total, about 3.5x), because the path and error cases are explicit; disclosed beside the declaration and here."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holHaltRel_alt_def",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "halt_rel_alt_def",
+  "hol_line": 374,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay halt_rel_alt_def_typed (local): ∀(h : target_itreeSem$result). (halt_rel h Success ⇔ h = Termination) ∧ (halt_rel h Resource_limit_hit ⇔ h = OutOfMemory) ∧ (halt_rel h (FFI_outcome (_0 : final_event)) ⇔ F). Lean holHaltRel_alt_def keeps the binder order h then the wildcard final-event placeholder _0, maps result/outcome constructors to TargetItreeResult/HolOutcome, renders HOL's Boolean equalities by ↔ and `= F` by ↔ False, and matches the three conjuncts in order. The proof cases on h; 5 Lean lines against HOL 1, below the 10-line disclosure threshold. No type-indexed word carrier is present, so no words qualifier."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holHaltRel_imps",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "halt_rel_imps",
+  "hol_line": 382,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay halt_rel_imps_typed (local): halt_rel (r : target_itreeSem$result) (h : outcome) ⇒ r ≠ Error ∧ ∀(p : ffiname # word8 list # word8 list) (out : ffi_outcome). r ≠ (FinalFFI p out : target_itreeSem$result). Lean holHaltRel_imps keeps binder order r, h and the holHaltRel premise as one hypothesis, quantifies p and out with the same tuple/outcome carriers, and states the same conjunction of inequalities using TargetItreeResult constructors error/finalFFI. The proof cases on r and uses the halt relation clauses; 5 Lean lines against HOL 1, below the 10-line disclosure threshold. No type-indexed word dimension is present (the fixed word8 list is BitVec 8), so no words qualifier."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holMkFfi_I",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "mk_ffi_I",
+  "hol_line": 609,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay mk_ffi_I_typed (local): ∀(ffi : 'ffi ffi_state). ffi with <|oracle := ffi.oracle; ffi_state := ffi.ffi_state|> = ffi. Lean holMkFfi_I keeps the binder ffi and the same record update, with HOL's local mk_ffi overload unfolded to the oracle/ffi_state update and ffi_state rendered by the HolFfiState field ffiState; the equality is rfl, matching HOL's ffi_state_component_equality. No hypothesis added; proof is 0 tactic lines against HOL 1. No type-indexed word carrier is present."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holTracePrefix_machine_error_alt",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "trace_prefix_machine_error_alt",
+  "hol_line": 1026,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture trace_prefix_machine_error_alt_typed, derived from the source by Q.INST [oracle |-> ffi.oracle, ffi_st |-> ffi.ffi_state] trace_prefix_machine_error |> SRULE []: (∃n. trace_prefix n (ffi.oracle, ffi.ffi_state) (machine_sem_itree (mc, ms)) = (io, SOME Error)) ⇔ ∃k mc' ms' ffi'. evaluate' mc (ffi with <|oracle := ffi.oracle; ffi_state := ffi.ffi_state|>) k ms = (Error, mc', ms', ffi') ∧ ffi'.io_events = ffi.io_events ++ io. Lean holTracePrefix_machine_error_alt keeps the free binder order ffi, mc, ms, io from the capture and states the same specialization by instantiating the tagged holTracePrefix_machine_error with ffi.oracle and ffi.ffiState; the record update remains explicit as in the capture. words_as_type_indexed_bitvec records only the standard positive-width word translation through the reviewed MachineConfig/BitVec width carriers. No quantifier, premise or clause changes; proof reuses the tagged main theorem."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holTracePrefix_machine_halt_alt",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "trace_prefix_machine_halt_alt",
+  "hol_line": 1022,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture trace_prefix_machine_halt_alt_typed, derived from the source by Q.INST [oracle |-> ffi.oracle, ffi_st |-> ffi.ffi_state] trace_prefix_machine_halt |> SRULE []: halt_rel r h ⇒ ((∃n. trace_prefix n (ffi.oracle, ffi.ffi_state) (machine_sem_itree (mc, ms)) = (io, SOME r)) ⇔ ∃k mc' ms' ffi'. evaluate' mc (ffi with <|oracle := ffi.oracle; ffi_state := ffi.ffi_state|>) k ms = (Halt h, mc', ms', ffi') ∧ ffi'.io_events = ffi.io_events ++ io). Lean holTracePrefix_machine_halt_alt keeps the free binder order r, h, ffi, mc, ms, io and the halting premise as one hypothesis, then instantiates the tagged holTracePrefix_machine_halt with ffi.oracle and ffi.ffiState; the record update remains explicit. words_as_type_indexed_bitvec records only the standard positive-width word translation through the reviewed MachineConfig/BitVec width carriers. No quantifier, premise or clause changes."
+},
+{
+  "lean_path": "Flapjack/Compiler/Backend/Semantics/TargetItreeEquiv.lean",
+  "lean_name": "holTracePrefix_machine_ffiError_alt",
+  "hol_path": "cakeml/compiler/backend/semantics/target_itreeEquivScript.sml",
+  "hol_name": "trace_prefix_machine_ffi_error_alt",
+  "hol_line": 1030,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with the typed capture trace_prefix_machine_ffi_error_alt_typed, derived from the source by Q.INST [oracle |-> ffi.oracle, ffi_st |-> ffi.ffi_state] trace_prefix_machine_ffi_error |> SRULE []: (∃n. trace_prefix n (ffi.oracle, ffi.ffi_state) (machine_sem_itree (mc, ms)) = (io, SOME (FinalFFI (s, conf, ws) out))) ⇔ ∃k mc' ms' ffi'. evaluate' mc (ffi with <|oracle := ffi.oracle; ffi_state := ffi.ffi_state|>) k ms = (Halt (FFI_outcome (Final_event s conf ws out)), mc', ms', ffi') ∧ ffi'.io_events = ffi.io_events ++ io. Lean holTracePrefix_machine_ffiError_alt keeps the free binder order ffi, mc, ms, io, s, conf, ws, out and states the same specialization by instantiating the tagged holTracePrefix_machine_ffiError with ffi.oracle and ffi.ffiState; HolFinalEvent/HolFfiOutcome and the .ffiOutcome final-event record match the captured constructors, and the update remains explicit. words_as_type_indexed_bitvec records only the standard positive-width word translation through the reviewed MachineConfig/BitVec width carriers. No quantifier, premise or clause changes."
+},
+{
+  "lean_path": "Flapjack/AltSemantics/ItreeSemanticsEquiv.lean",
+  "lean_name": "holFST_thm",
+  "hol_path": "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml",
+  "hol_name": "FST_THM",
+  "hol_line": 174,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay FST_THM_typed (local): (FST : α # β # γ -> α) = λ((x : α), (y : β), (z : γ)). x. Lean holFST_thm keeps the independent types α, β, γ and the lambda binder order x, y, z, renders HOL's FST by Prod.fst and the right-associated triple product by Lean's × product (also right-associated), and states the same equation, proved by rfl. The proof is 0 tactic lines against HOL 1. No qualifier applies."
 }
 ]

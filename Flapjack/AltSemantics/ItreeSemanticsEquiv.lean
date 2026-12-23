@@ -20,6 +20,17 @@ namespace Flapjack.AltSemantics
 open Flapjack Flapjack.AstHOL Flapjack.SemanticPrimitivesHOL Flapjack.NamespaceHOL
 open Flapjack.Misc.Location Flapjack.Basis.Pure.MlString
 
+set_option linter.unusedVariables false in
+/-- HOL `FST_THM` (`itree_semanticsEquivScript.sml:174`, `[local]`):
+    `FST` on the right-associated triple is the first component, as the
+    captured term `(FST : α # β # γ -> α) = λ((x : α), (y : β), (z : γ)). x`
+    confirms. -/
+@[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"
+  "FST_THM" 174]
+theorem holFST_thm {α β γ : Type} :
+    (Prod.fst : (α × β × γ) → α) = fun ((x : α), (y : β), (z : γ)) => x :=
+  rfl
+
 /-- HOL `dstep_ExpVal_Exp`
     (`itree_semanticsEquivScript.sml:144-155`). -/
 @[hol "cakeml/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml"

@@ -52,3 +52,4 @@ start_dstate_typed=∀(ffi :'ffi ffi_state). dstate_of (FST (THE (prim_sem_env f
 start_env_typed=∀(ffi :'ffi ffi_state). SND (THE (prim_sem_env ffi)) = start_env
 prim_sem_env_change_ffi_typed=FST (THE (prim_sem_env (f :β ffi_state))) with ffi := (f' :α ffi_state) = FST (THE (prim_sem_env f'))
 itree_semantics_itree_of_typed=∀(ffi :'ffi ffi_state) (prog :dec list). itree_of (FST (THE (prim_sem_env ffi))) start_env prog = itree_semantics prog
+FST_THM_typed=(FST :α # β # γ -> α) = (λ((x :α),(y :β),(z :γ)). x)

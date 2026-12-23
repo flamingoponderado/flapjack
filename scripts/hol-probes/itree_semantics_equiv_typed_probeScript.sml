@@ -122,3 +122,7 @@ val _ = emit "prim_sem_env_change_ffi_typed"
   itree_semanticsEquivTheory.prim_sem_env_change_ffi;
 val _ = emit "itree_semantics_itree_of_typed"
   itree_semanticsEquivTheory.itree_semantics_itree_of;
+
+fun showTerm label tm = (print (label ^ "="); print_term tm; print "\n");
+
+val _ = showTerm "FST_THM_typed" ``FST = λ(x,y,z). x``;

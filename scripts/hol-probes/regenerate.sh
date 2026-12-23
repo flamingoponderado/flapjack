@@ -2589,6 +2589,7 @@ run_probe itree_semantics_equiv_typed_probeScript.sml \
   decl_step_trace_prefix_io_events_typed \
   trace_prefix_decl_step_io_events_typed start_dstate_typed start_env_typed \
   prim_sem_env_change_ffi_typed itree_semantics_itree_of_typed \
+  FST_THM_typed \
   "$cake_dir/semantics/alt_semantics/proofs/itree_semanticsEquivScript.sml" \
   "$cake_dir/semantics/alt_semantics/proofs"
 run_probe itree_tau_typed_probeScript.sml itree_tau_typed_probe.out \
@@ -12129,6 +12130,9 @@ run_probe target_itree_equiv_typed_probeScript.sml target_itree_equiv_typed_prob
   trace_prefix_machine_ffi_error_typed trace_prefix_evaluate_io_events_typed \
   evaluate_trace_prefix_io_events_typed evaluate_trace_prefix_diverge_typed \
   lprefix_chain_evaluate_typed itree_machine_semantics_typed \
+  halt_rel_alt_def_typed halt_rel_imps_typed mk_ffi_I_typed \
+  trace_prefix_machine_halt_alt_typed trace_prefix_machine_error_alt_typed \
+  trace_prefix_machine_ffi_error_alt_typed \
   "$cake_dir/compiler/backend/semantics/target_itreeEquivScript.sml" \
   "$cake_dir/compiler/backend/semantics"
 
