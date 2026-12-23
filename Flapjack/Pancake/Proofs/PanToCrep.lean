@@ -1103,7 +1103,9 @@ def codeRel [BEq α] [OfNat α 0] [OfNat α 1] [Add α]
         (names, compileCodeRelProg nextContext program)
 
 /-! The exact HOL lemmas `compile_exp_not_mem_load_glob` and
-    `rewritten_context_unassigned` remain to be ported over the faithful carriers. -/
+    `rewritten_context_unassigned` are the tagged `compileExpNotMemLoadGlobHOL`
+    in `PanToCrep/CompileExpLoadGlob.lean` and `rewrittenContextUnassignedHOL`
+    in `PanToCrep/NotMemContextAssignedMemGt.lean`. -/
 
 /-- Exact-carrier port of HOL `first_compile_to_crep_all_distinct`
     (`cakeml/pancake/proofs/pan_to_crepProofScript.sml:4566-4573`). The input

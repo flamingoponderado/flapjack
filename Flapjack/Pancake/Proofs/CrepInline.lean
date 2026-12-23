@@ -115,8 +115,10 @@ theorem not_some_is_none {α : Type u} (a : Option α) :
 
 
 
-/-! Faithful finite-map ports of HOL `fdom_eq_flookup_thm`,
-    `fdom_subset_flookup_thm`, and `fdoms_eq_opt_mmap_flookup_some` remain open. -/
+/-! The faithful finite-map ports of HOL `fdom_eq_flookup_thm`,
+    `fdom_subset_flookup_thm`, and `fdoms_eq_opt_mmap_flookup_some` are the
+    tagged `fdomEqFlookupExact`, `fdomSubsetFlookupExact`, and
+    `fdomsEqOptMmapFlookupSomeExact` in `CrepInline/FiniteMapLemmas.lean`. -/
 
 /-- CakeML's `OPT_MMAP_SOME_ALL` (`crep_inlineProofScript.sml:36`): the optional
     map over a list succeeds for some result exactly when every element maps to
