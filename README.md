@@ -25,10 +25,6 @@ Flapjack is an in-progress Lean 4 port of the formally verified Pancake compiler
 > the original Pancake compiler's choices about RISC-V semantics. Where L3 and
 > Sail differ, `main` keeps the L3 behaviour instead of changing the model to
 > match Sail.
-- An experimental MIPS32 backend targets the [Ziren](https://github.com/ProjectZKM/Ziren)
-  zkVM. Its correctness theorem is stated against Ziren's own executable Lean model of
-  MIPS32r2 (`ZirenDet.Isa`, a Lake dependency), not against L3 or Sail; see
-  [`docs/MIPS32.md`](docs/MIPS32.md) and [`docs/SOUNDNESS.md`](docs/SOUNDNESS.md) item 9.
 - An experimental ARMv8 (AArch64) backend follows CakeML's `arm8` target. Its
   source-to-assembly output is byte-for-byte parity-tested against the original
   Pancake compiler. It proves `encoderCorrect arm8Target` for a closed ARMv8
@@ -101,13 +97,7 @@ the historical raw byte artifact, use:
 lake exe flapjack-compile --hex program.pnk > program.riscv.hex
 ```
 
-For the MIPS32 (Ziren) target, pass `--target=mips32` first; the output modes are the
-same, and the assembly frame is a `mipsel` GNU assembler file
-(see [`docs/MIPS32.md`](docs/MIPS32.md)):
-
-```sh
-lake exe flapjack-compile --target=mips32 program.pnk > program.mips32.S
-```
+The MIPS32 target has been removed; asking for it reports an unsupported-target error.
 
 For the x86-64 target, pass `--target=x64`; the output is a GNU x86-64
 assembler file in CakeML's `x64_export` frame (see [`docs/X64.md`](docs/X64.md)):

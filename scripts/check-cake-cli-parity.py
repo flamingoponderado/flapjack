@@ -32,7 +32,6 @@ CASES = {
     'types_short_help': 'val n = 3;',
     'types_target_x64': 'val n = 3;',
     'types_target_arm8': 'val n = 3;',
-    'types_target_mips': 'val n = 3;',
     'types_target_duplicate': 'val n = 3;',
     'undefined_types': 'val x = missing;',
     'parse_error_types': 'val x = ;',
@@ -267,7 +266,7 @@ def execute(executable, source, name):
     if name in ('types_unknown', 'no_prelude_unknown'):
         flags.extend(['--unknown=abc', 'input.cml', '--known'])
     if name == 'types_short_help': flags.append('-h')
-    if name in ('types_target_x64', 'types_target_arm8', 'types_target_mips'):
+    if name in ('types_target_x64', 'types_target_arm8'):
         flags.append('--target=' + name.rsplit('_', 1)[1])
     if name == 'types_target_duplicate': flags.extend(['--target=x64', '--target=bad'])
     if name == 'config_error_target_only': flags.append('--target=bad')

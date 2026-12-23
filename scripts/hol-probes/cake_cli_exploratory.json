@@ -1529,13 +1529,6 @@
       "stderr_bytes": 9,
       "stderr_sha256": "03c272b4b71017577b76f55195feb25f504207a69d10c32ef73b0541addf244b"
     },
-    "types_target_mips": {
-      "exit_code": 0,
-      "stdout_bytes": 0,
-      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "stderr_bytes": 9,
-      "stderr_sha256": "03c272b4b71017577b76f55195feb25f504207a69d10c32ef73b0541addf244b"
-    },
     "types_target_duplicate": {
       "exit_code": 0,
       "stdout_bytes": 0,

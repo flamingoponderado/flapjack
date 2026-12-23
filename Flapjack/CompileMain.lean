@@ -1,5 +1,4 @@
 import Flapjack.RiscV.NativeCLIAdapter
-import Flapjack.Mips32.NativeCLIAdapter
 import Flapjack.Arm8.NativeCLIAdapter
 import Flapjack.X64.NativeCLIAdapter
 
@@ -12,15 +11,13 @@ assembly frame, raw bytes, or linked sections. `nativeCLIOutput_correct` connect
 successful output to source correctness under explicit source/main, machine,
 installation and resource premises. It identifies the rendering of the compiled
 tuple, not correctness of assembly rendering or startup installation. Assembly
-is the default and `--assembly` is retained as a compatibility alias for `--pancake`. A
-leading `--target=mips32` selects the MIPS32 (Ziren) backend, `Mips32.NativeSource.compile`, whose
-successful output `mips32CLIOutput_correct` connects to source correctness in the same way.
+is the default and `--assembly` is retained as a compatibility alias for `--pancake`.
 A leading `--target=arm8` selects the ARMv8 (AArch64) backend,
 `Arm8.NativeSource.compile`, whose successful output is identified by
 `Arm8.NativeCLI.output_ok`.  A leading `--target=x64` selects the x86-64
 backend, `X64.NativeSource.compile`, whose successful output `x64CLIOutput_correct`
-connects to source correctness in the same way as the MIPS32 route (via
-`X64.NativeCLI.output_ok`).  The ARMv8 target proves `encoderCorrect arm8Target`
+connects to source correctness via `X64.NativeCLI.output_ok`.  The removed
+`--target=mips32` route is rejected with an unsupported-target error.  The ARMv8 target proves `encoderCorrect arm8Target`
 for the closed ARMv8 model in `Flapjack/Compiler/Encoders/Arm8/Machine/` and
 instantiates the Pancake-to-machine-code theorem there; that model covers the
 emitted instruction subset.  The same target also proves
@@ -47,13 +44,12 @@ inductive OutputFormat where
   deriving DecidableEq
 
 def usage : String :=
-  "Usage: lake exe flapjack-compile [--target=riscv64|--target=mips32|--target=arm8|--target=x64] " ++
+  "Usage: lake exe flapjack-compile [--target=riscv64|--target=arm8|--target=x64] " ++
   "[--assembly|--pancake|--hex|--sections] " ++
   "[SOURCE.pnk]\nRead Pancake source from SOURCE.pnk or stdin. The default, " ++
   "--assembly, and --pancake modes emit the Pancake-compatible assembly " ++
   "frame; --hex emits that frame's code bytes as one lowercase line; " ++
   "--sections emits its sections as <label> <address> <bytes> lines. " ++
-  "--target=mips32 compiles for the MIPS32 (Ziren) target; " ++
   "--target=arm8 compiles for the ARMv8 (AArch64) target; --target=x64 " ++
   "compiles for x86-64; --target=riscv64 " ++
   "is the default."
@@ -113,25 +109,6 @@ def compileMainNative (outputFormat : OutputFormat) (path : Option String) : IO 
       IO.print text
       return 0
 
-/-- The MIPS32 (Ziren) compiler (`Mips32.NativeSource.compile`), rendered by
-`Mips32.NativeCLI`. -/
-def compileMainMips32 (outputFormat : OutputFormat) (path : Option String) : IO UInt32 := do
-  let source ← readSource path
-  let format : RiscV.NativeCLI.Format :=
-    match outputFormat with
-    | .pancake => .assembly
-    | .hex => .hex
-    | .sections => .sections
-  match Mips32.NativeCLI.output format source with
-  | .error message =>
-      IO.eprintln s!"flapjack-compile: {message}"
-      return 1
-  | .ok (warnings, text) =>
-      for warning in warnings do
-        IO.eprintln s!"warning: {warning}"
-      IO.print text
-      return 0
-
 /-- The ARMv8 (AArch64) compiler (`Arm8.NativeSource.compile`), rendered by
 `Arm8.NativeCLI`. -/
 def compileMainArm8 (outputFormat : OutputFormat) (path : Option String) : IO UInt32 := do
@@ -180,9 +157,9 @@ def compileMain (arguments : List String) : IO UInt32 := do
   | "--target=riscv64" :: rest =>
       let some (outputFormat, path) ← parseArguments rest | return 0
       compileMainNative outputFormat path
-  | "--target=mips32" :: rest =>
-      let some (outputFormat, path) ← parseArguments rest | return 0
-      compileMainMips32 outputFormat path
+  | "--target=mips32" :: _ =>
+      IO.eprintln "flapjack-compile: unsupported target: mips32"
+      return 2
   | "--target=arm8" :: rest =>
       let some (outputFormat, path) ← parseArguments rest | return 0
       compileMainArm8 outputFormat path

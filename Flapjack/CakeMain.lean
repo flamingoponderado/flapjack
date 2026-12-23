@@ -129,7 +129,9 @@ private def topConfigErrors (args : List String) : List String := Id.run do
   let first := findFlag args
   let mut errors := []
   if let some target := first "--target=" then
-    if !(target == "riscv" || target == "x64" || target == "arm8" || target == "mips") then
+    if target == "mips" then
+      errors := errors ++ [s!"Unsupported target: {target}"]
+    else if !(target == "riscv" || target == "x64" || target == "arm8") then
       errors := errors ++ [s!"Unrecognized 64-bit target option: {target}"]
   for flag in ["--sexp=", "--exclude_prelude=", "--skip_type_inference=", "--main_return="] do
     if let some value := first flag then
@@ -139,7 +141,9 @@ private def topConfigErrors (args : List String) : List String := Id.run do
 
 private def topConfigError (errors : List String) : String :=
   let separator := match errors with
-    | [error] => if error.startsWith "Unrecognized 64-bit target option: " then "\n\n" else "\n\n\n"
+    | [error] =>
+        if error.startsWith "Unrecognized 64-bit target option: " ||
+            error.startsWith "Unsupported target: " then "\n\n" else "\n\n\n"
     | _ => "\n\n\n"
   "### ERROR: config error\n" ++ String.intercalate "\n" errors ++
     separator ++ "Program exited with nonzero exit code.\n"
@@ -512,7 +516,8 @@ def main (args : List String) : IO UInt32 := do
     if args.contains "--pancake" then
       match errors with
       | first :: _ =>
-        if first.startsWith "Unrecognized 64-bit target option: " then
+        if first.startsWith "Unrecognized 64-bit target option: " ||
+            first.startsWith "Unsupported target: " then
           IO.eprint ("### ERROR: config error\n" ++ first ++ "\nProgram exited with nonzero exit code.\n")
         else
           IO.eprint ("### ERROR: config error\n" ++ String.intercalate "\n" errors ++
