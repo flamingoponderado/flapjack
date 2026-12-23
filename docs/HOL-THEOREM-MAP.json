@@ -175404,5 +175404,141 @@
   "hol_line": 1081,
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with the typed replay itree_iter_ret_tau_wbisim_typed (local): itcb1 = (λx. case x of INL a => Tau (itree_iter k1 a) | INR b => Ret b) ∧ itcb2 = (λx. case x of INL a => Tau (itree_iter k2 a) | INR b => Ret b) ∧ itree_wbisim (Ret x) (Tau u) ∧ !r. itree_wbisim (k1 r) (k2 r) ==> (∃t2 t3. itree_bind (Ret x) itcb1 = Tau t2 ∧ itree_bind (Tau u) itcb2 = Tau t3 ∧ ((∃sa sb. itree_wbisim sa sb ∧ t2 = itree_bind sa itcb1 ∧ t3 = itree_bind sb itcb2) ∨ itree_wbisim t2 t3)) ∨ (∃e k k'. strip_tau (itree_bind (Ret x) itcb1) (Vis e k) ∧ strip_tau (itree_bind (Tau u) itcb2) (Vis e k') ∧ !r. (∃sa sb. itree_wbisim sa sb ∧ k r = itree_bind sa itcb1 ∧ k' r = itree_bind sb itcb2) ∨ itree_wbisim (k r) (k' r)) ∨ ∃r. strip_tau (itree_bind (Ret x) itcb1) (Ret r) ∧ strip_tau (itree_bind (Tau u) itcb2) (Ret r), with capture free binders itcb1, k1, itcb2, k2, x, u and type roles ψ + ω for the sum seed and ω for the iteration result. Lean holIter_ret_tau_wbisim keeps that free binder order and the single conjunction hypothesis, maps ψ + ω to δ ⊕ γ and ω to γ, renders itree_iter by holIter, the lambdas by Lean match, itree_bind by holBind and strip_tau by HolStripTau, and keeps the Tau/Vis/Ret disjunction order. The proof splits the sum and strips u to ret x; it is 53 Lean body lines against HOL 27 (about 2x), recorded beside the declaration and here."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivItree_type_inhabited",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "type_inhabited",
+  "hol_line": 60,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "inherited_from": "HolDivItreeRepOk",
+  "reviewer": "Source comparison with the typed replay type_inhabited_typed (local, not in the theory DB): ∃(f : α list -> (ε, ς) itree_el). itree_rep_ok f. Lean holDivItree_type_inhabited keeps the existential binder f over List α → HolDivItreeEl ε ρ and the HolDivItreeRepOk invariant; the witness is the constant .ret (holArb ρ) tree. total_function_inhabitants records the [Nonempty ρ] instance used only by HOL's Return ARB through holArb in the invariant and witness; inherited_from HolDivItreeRepOk (the reviewed itree_rep_ok_def rendering using holArb) records that transitive rendering. Proof is 3 Lean lines against HOL 1, below the 10-line disclosure threshold."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivItree_rep_ok_itree_rep",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_rep_ok_itree_rep",
+  "hol_line": 80,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed replay itree_rep_ok_itree_rep_typed (local): ∀(t : (α, ε, ς) itree). itree_rep_ok (itree_rep t). Lean holDivItree_rep_ok_itree_rep keeps the binder t and states HolDivItreeRepOk t.rep = t.ok; HOL's generated itree_rep projection is the structure rep field. total_function_inhabitants records the [Nonempty ρ] instance required by the HolDivItree carrier and HolDivItreeRepOk; no hypothesis added."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivItree_abs_11",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_abs_11",
+  "hol_line": 86,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "inherited_from": "HolDivItreeRepOk",
+  "reviewer": "Source comparison with the typed replay itree_abs_11_typed (local): itree_rep_ok (r1 : α list -> (ε, ς) itree_el) ∧ itree_rep_ok (r2 : α list -> (ε, ς) itree_el) ⇒ (itree_abs r1 = itree_abs r2 ⇔ r1 = r2). Lean holDivItree_abs_11 keeps binder order r1, r2 and the single conjunction hypothesis, modelling HOL's generated itree_abs by untagged holDivItreeAbs. total_function_inhabitants records the [Nonempty ρ] instance required by the carrier, invariant and holDivItreeAbs default; inherited_from HolDivItreeRepOk (the reviewed itree_rep_ok_def holArb rendering) records the transitive rendering. Proof length: HOL 1 line; Lean 9 proof lines plus the 2-line private holDivItreeAbs_rep_of_ok helper (11 lines total, about 11x), because the generated abstraction is explicit; disclosed beside the declaration and here."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivItree_rep_11",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_rep_11",
+  "hol_line": 93,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed replay itree_rep_11_typed (local): (itree_rep (t1 : (α, ε, ς) itree) = itree_rep (t2 : (α, ε, ς) itree)) = (t1 = t2). Lean holDivItree_rep_11 keeps binder order t1, t2 and states (t1.rep = t2.rep) ↔ (t1 = t2), rendering HOL's Boolean equality by ↔ and using holDivItree_ext_rep for the forward direction. total_function_inhabitants records the carrier's [Nonempty ρ] instance; no other difference."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivRetRep_ok",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_rep_ok_Ret",
+  "hol_line": 131,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "inherited_from": "HolDivItreeRepOk",
+  "reviewer": "Source comparison with the typed replay itree_rep_ok_Ret_typed (local): ∀(x : ς). itree_rep_ok (Ret_rep x : α list -> (ε, ς) itree_el). Lean holDivRetRep_ok keeps binder x and the same invariant for holDivRetRep; total_function_inhabitants records the [Nonempty ρ] instance used for HOL's Return ARB on bad paths through holArb; inherited_from HolDivItreeRepOk (the reviewed itree_rep_ok_def holArb rendering) records the transitive rendering. Proof is 4 Lean lines against HOL 2 (2x, below the 10-line disclosure threshold). No other difference."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivDivRep_ok",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_rep_ok_Div",
+  "hol_line": 138,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "inherited_from": "HolDivItreeRepOk",
+  "reviewer": "Source comparison with the typed replay itree_rep_ok_Div_typed (local): itree_rep_ok (Div_rep : α list -> (ε, ς) itree_el). Lean holDivDivRep_ok has no explicit binder and states the same invariant for holDivDivRep; total_function_inhabitants records the [Nonempty ρ] instance used for HOL's Return ARB on bad paths through holArb; inherited_from HolDivItreeRepOk (the reviewed itree_rep_ok_def holArb rendering) records the transitive rendering. Proof is 4 Lean lines against HOL 2 (2x, below the 10-line disclosure threshold). No other difference."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivVisRep_ok",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_rep_ok_Vis",
+  "hol_line": 145,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "inherited_from": "HolDivItreeRepOk",
+  "reviewer": "Source comparison with the typed replay itree_rep_ok_Vis_typed (local): ∀(a : α) (g : α -> α list -> (ε, ς) itree_el). (∀(a : α). itree_rep_ok (g a)) ⇒ itree_rep_ok (Vis_rep (e : ε) g). HOL's outer binder a is vacuous (shadowed by the inner ∀a and absent from the conclusion); it is omitted after source review, leaving binder order g then the free variable e as captured. Lean keeps the all-continuations premise as one hypothesis and the same conclusion. total_function_inhabitants records the [Nonempty ρ] instance required by HolDivItreeRepOk; inherited_from HolDivItreeRepOk (the reviewed itree_rep_ok_def holArb rendering) records the transitive rendering. Proof is 9 Lean lines against HOL 11; no other difference."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivRetRep_11",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "Ret_rep_11",
+  "hol_line": 165,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "inherited_from": "holDivRetRep",
+  "reviewer": "Source comparison with the typed replay Ret_rep_11_typed (local): ∀(x : ς) (y : ς). (Ret_rep x : α list -> (β, ς) itree_el) = (Ret_rep y : α list -> (β, ς) itree_el) ⇔ x = y. Lean holDivRetRep_11 keeps binder order x, y and the independent types α (path), β (event), ς (result), using holDivRetRep at the matching generic list path. total_function_inhabitants records the [Nonempty ρ] instance required by holDivRetRep's Return ARB path through holArb; inherited_from holDivRetRep (the reviewed Ret_rep_def holArb rendering) records the transitive rendering. Proof is 7 Lean lines against HOL 3, below the 10-line disclosure threshold; no other difference."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivVisRep_11",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "Vis_rep_11",
+  "hol_line": 180,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed replay Vis_rep_11_typed (local): ∀(x : ε) (y : ε) (g : α -> α list -> (ε, ς) itree_el) (g' : α -> α list -> (ε, ς) itree_el). Vis_rep x g = Vis_rep y g' ⇔ x = y ∧ g = g'. Lean holDivVisRep_11 keeps binder order x, y, g, g' and the same iff; the forward direction extracts x = y at the empty path and g = g' at a :: path. Proof is 12 Lean lines against HOL 6 (2x, recorded beside the declaration and here; the total meets the threshold but the ratio does not exceed 2x). No hypothesis added."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivItree_all_distinct",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_all_distinct",
+  "hol_line": 208,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed replay itree_all_distinct_typed (local): ∀(x : ς) (e : ε) (g : α -> (α, ε, ς) itree). ALL_DISTINCT [(Ret x : (α, ε, ς) itree); (Div : (α, ε, ς) itree); Vis e g]. Lean holDivItree_all_distinct keeps the explicit binder order x, e, g and states List.Nodup [holDivTreeRet x, holDivDiv, holDivVis e g] (HOL ALL_DISTINCT rendered by List.Nodup), using the reviewed constructors. total_function_inhabitants records the [Nonempty ρ] instance required by the HolDivItree constructors and their holArb bad-path rendering. Proof is 12 Lean lines against HOL 9; no other difference."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivItree_rep_exists",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "rep_exists",
+  "hol_line": 229,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "inherited_from": "HolDivItreeRepOk",
+  "reviewer": "Source comparison with the typed replay rep_exists_typed (local): itree_rep_ok (f : α list -> (ε, ς) itree_el) ⇒ (∃(x : ς). f = Ret_rep x) ∨ f = Div_rep ∨ ∃(a : ε) (g : α -> α list -> (ε, ς) itree_el). f = Vis_rep a g ∧ ∀(v : α). itree_rep_ok (g v). Lean holDivItree_rep_exists keeps the free binder f and the single invariant premise hf, the three disjuncts in order with existentials x, a, g and the continuation invariant, rendering the rep functions by holDivRetRep/holDivDivRep/holDivVisRep. total_function_inhabitants records the [Nonempty ρ] instance required by the invariant and the Ret/Div reps' holArb witnesses; inherited_from HolDivItreeRepOk (the reviewed itree_rep_ok_def holArb rendering) records the transitive rendering. The proof applies holDivItree_cases to the subtype witness and extracts rep equalities; 15 Lean lines against HOL 25; no other difference."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivItree_rep_abs_itree_unfold_path",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_rep_abs_itree_unfold_path",
+  "hol_line": 360,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed replay itree_rep_abs_itree_unfold_path_typed (local): itree_rep (itree_abs (itree_unfold_path (f : 'seed -> (α, ε, ς, 'seed) itree_next) (s : 'seed))) = itree_unfold_path f s. Lean holDivItree_rep_abs_itree_unfold_path keeps binder order f, s and the independent types α, ε, ρ, seed, models HOL's generated itree_abs by untagged holDivItreeAbs and itree_rep by the structure rep field, and states ((holDivItreeAbs (holDivUnfoldPath f s) : HolDivItree α ε ρ)).rep = holDivUnfoldPath f s; the type ascription names the reviewed HolDivItree carrier so the total_function_inhabitants qualifier sees the reviewed rendering in the signature. total_function_inhabitants records the carrier's [Nonempty ρ] instance. Proof length: HOL 9 lines; Lean 2 proof lines plus the 17-line untagged holDivUnfoldPath_ok helper (19 lines total, about 2.1x), because the invariant is proved separately on every path; disclosed beside the declaration and here."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivItree_rep_abs_itree_unfold_err_path",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_rep_abs_itree_unfold_err_path",
+  "hol_line": 422,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed replay itree_rep_abs_itree_unfold_err_path_typed (local): itree_rep (itree_abs (itree_unfold_err_path (f : 'seed -> (α, ε, ς, 'seed) itree_next) (err : (ε -> α -> bool) # (ε -> α -> ς) # (ε -> ς)) (s : 'seed))) = itree_unfold_err_path f err s. Lean holDivItree_rep_abs_itree_unfold_err_path keeps binder order f, err, s, instantiates the reviewed holDivUnfoldErrPath with the same α on both path summands as in the capture, and states the same rep equation with untagged holDivItreeAbs and the structure rep field, ascribing the result to HolDivItree (α ⊕ α) ε ρ so the total_function_inhabitants qualifier sees the reviewed HolDivItree rendering in the signature. total_function_inhabitants records the carrier's [Nonempty ρ] instance. Proof length: HOL 12 lines; Lean 3 proof lines plus the 39-line untagged holDivUnfoldErrPath_ok helper (42 lines total, about 3.5x), because the path and error cases are explicit; disclosed beside the declaration and here."
 }
 ]
