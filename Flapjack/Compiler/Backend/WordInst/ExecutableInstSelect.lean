@@ -97,4 +97,11 @@ theorem instSelectExecutable_eq {width : Nat} [NeZero width]
       | rfl
       | (congr 6 <;> apply ih <;> change sizeOf _ < sizeOf _ <;> simp_wf <;> omega)
 
+/-- Kernel-checked compiler replacement for the noncomputable source
+`inst_select` definition. -/
+@[csimp] theorem instSelect_eq_executable :
+    @instSelect = @instSelectExecutable := by
+  funext width inst c temp program
+  exact (@instSelectExecutable_eq width inst c temp program).symm
+
 end Flapjack.Compiler.Backend.WordInst

@@ -25,7 +25,7 @@ def compileProgMaxExecutable {width : Nat} [NeZero width]
   let asmConf := machine.target.config
   let program := panToWordCompileProgHOL asmConf.isa program
   let (_coloring, wordProgram) :=
-    WordToWord.compileExecutable config.wordToWordConf asmConf program
+    WordToWord.compile config.wordToWordConf asmConf program
   let (bitmaps, wordConfig, _frames, stackProgram) :=
     WordToStack.Native.compileNative asmConf false wordProgram
   let maximum := WordDepth.maxDepth wordConfig.stackFrameSize
@@ -40,6 +40,6 @@ theorem compileProgMaxExecutable_eq {width : Nat} [NeZero width]
     (machine : MachineConfig width State Projection)
     (program : List (DeclHOL width)) :
     compileProgMaxExecutable config machine program = compileProgMax config machine program := by
-  simp only [compileProgMaxExecutable, compileProgMax, WordToWord.compileExecutable_eq]
+  simp only [compileProgMaxExecutable, compileProgMax]
 
 end Flapjack.Pancake.Proofs.PanToTarget

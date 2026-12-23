@@ -24,8 +24,10 @@ map (the same list, needed for Lean's termination proof), `THE` is the tagged
 HOL), and the asm overloads `addr_offset_ok`/`hw_offset_ok`/`byte_offset_ok` are
 `offset_ok 0` (`asmOffsetOkExact 0`) on the matching configuration field.
 
-This is a proof-side port; the executed compiler's `RiscV/WordInstSelect.lean`
-remains a separate untagged implementation whose routing is tracked separately.
+The executed compiler calls these tagged definitions. Because `optimize_consts`
+uses HOL's unspecified `THE NONE` (`holThe`), `pull_exp` and `inst_select` have
+kernel-checked `@[csimp]` executable replacements in `ExecutablePullExp.lean`
+and `ExecutableInstSelect.lean`; the original tagged definitions stay unchanged.
 -/
 
 namespace Flapjack.Compiler.Backend.WordInst

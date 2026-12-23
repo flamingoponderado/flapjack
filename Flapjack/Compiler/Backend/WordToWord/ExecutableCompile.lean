@@ -17,7 +17,7 @@ def compileSingleExecutable {width : Nat} [NeZero width] (twoRegArith : Bool)
   let ((nameNum, argCount, prog), colOpt) := p
   let prog := WordSimp.compileExp prog
   let maxv := maxVarHOL prog + 1
-  let instProg := WordInst.instSelectExecutable c maxv prog
+  let instProg := WordInst.instSelect c maxv prog
   let ssaProg := WordAlloc.fullSsaCcTrans argCount instProg
   let rmSsaProg := WordAlloc.removeDeadProg ssaProg
   let cseProg := WordCse.wordCommonSubexpElim rmSsaProg
@@ -50,15 +50,12 @@ def compileExecutable {width : Nat} [NeZero width] (wordConf : Config)
 
 
 theorem compileSingleExecutable_eq {width : Nat} [NeZero width] (two : Bool) (regs alg : Nat) (c : AsmConfigExact width) (p : (Nat × Nat × WordLangProgHOL (BitVec width)) × Option (Spt Nat)) : compileSingleExecutable two regs alg c p = compileSingle two regs alg c p := by
-  simp only [compileSingleExecutable, compileSingle, WordInst.instSelectExecutable_eq]
+  rfl
 
 theorem fullCompileSingleExecutable_eq {width : Nat} [NeZero width] (two : Bool) (regs alg : Nat) (c : AsmConfigExact width) (p : (Nat × Nat × WordLangProgHOL (BitVec width)) × Option (Spt Nat)) : fullCompileSingleExecutable two regs alg c p = fullCompileSingle two regs alg c p := by
   simp only [fullCompileSingleExecutable, fullCompileSingle, compileSingleExecutable_eq]
 
 theorem compileExecutable_eq {width : Nat} [NeZero width] (conf : Config) (c : AsmConfigExact width) (ps : List (Nat × Nat × WordLangProgHOL (BitVec width))) : compileExecutable conf c ps = compile conf c ps := by
-  simp only [compileExecutable, compile]
-  congr 2
-  funext p
-  exact fullCompileSingleExecutable_eq _ _ _ _ p
+  rfl
 
 end Flapjack.Compiler.Backend.WordToWord

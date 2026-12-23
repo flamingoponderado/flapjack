@@ -19,7 +19,7 @@ def compileProgMaxAsmDepthExecutable {width : Nat} [NeZero width]
     Option (List (BitVec 8) × List (BitVec width) × Backend.Config) × Option Nat :=
   let program := panToWordCompileProgHOL asmConf.isa program
   let (_coloring, wordProgram) :=
-    WordToWord.compileWith RegAlloc.regAllocExecutable config.wordToWordConf asmConf program
+    WordToWord.compile config.wordToWordConf asmConf program
   let (bitmaps, wordConfig, _frames, stackProgram) :=
     WordToStack.Native.compileNative asmConf false wordProgram
   let maximum := WordDepth.Executable.fullCallGraphDepthExecutable wordConfig.stackFrameSize
@@ -32,7 +32,7 @@ theorem compileProgMaxAsmDepthExecutable_eq {width : Nat} [NeZero width]
     (program : List (DeclHOL width)) :
     compileProgMaxAsmDepthExecutable config asmConf program =
       compileProgMaxAsmFast config asmConf program := by
-  unfold compileProgMaxAsmDepthExecutable compileProgMaxAsmFast compileProgMaxAsmWith
+  unfold compileProgMaxAsmDepthExecutable compileProgMaxAsmFast compileProgMaxAsmExecutable
   simp only [WordDepth.Executable.fullCallGraphDepthExecutable_eq]
 
 end Flapjack.Pancake.Proofs.PanToTarget

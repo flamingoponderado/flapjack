@@ -42,7 +42,7 @@ private def mapBody (f : Nat → WordLangProgHOL (BitVec 64) → WordLangProgHOL
 def captureWordOptimise (asm : AsmConfigExact 64) (config : WordToWord.Config)
     (stage : WordStage) : WordOptimiseStages :=
   let simp := mapBody (fun _ p => WordSimp.compileExp p) stage.functions
-  let inst := mapBody (fun _ p => WordInst.instSelectExecutable asm (maxVarHOL p + 1) p) simp
+  let inst := mapBody (fun _ p => WordInst.instSelect asm (maxVarHOL p + 1) p) simp
   let ssa := mapBody (fun arity p => WordAlloc.fullSsaCcTrans arity p) inst
   let firstDead := mapBody (fun _ p => WordAlloc.removeDeadProg p) ssa
   let cse := mapBody (fun _ p => WordCse.wordCommonSubexpElim p) firstDead
@@ -54,7 +54,7 @@ def captureWordOptimise (asm : AsmConfigExact 64) (config : WordToWord.Config)
   let regCount := asm.regCount - (5 + asm.avoidRegs.length)
   let allocated := (finalDead.zip oracles).map fun ((name, arity, p), oracle) =>
     (name, arity, WordRemove.removeMustTerminate
-      (WordToWord.wordAllocWith RegAlloc.regAllocExecutable name asm config.regAlg regCount p oracle))
+      (Flapjack.WordAlloc.wordAlloc name asm config.regAlg regCount p oracle))
   ⟨simp, inst, ssa, firstDead, cse, copy, twoReg, reachable, finalDead, allocated, remaining, stage.names⟩
 
 private def title (s : String) : List HolChar := (ofString ("# " ++ s ++ "\n\n")).explode

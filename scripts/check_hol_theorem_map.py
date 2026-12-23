@@ -1035,6 +1035,41 @@ INFRASTRUCTURE_THEOREMS = {
         "compileProgAsmFast tuple on success. No separately named HOL "
         "declaration.",
     ('Flapjack/Pancake/Proofs/PanToTarget/ExecutableCompileDefinitions.lean',
+     'regAllocExecutable_fn_eq'):
+        "Flapjack-only function equality: the executable register allocator "
+        "equals the tagged reg_alloc function, inherited from the pointwise "
+        "kernel theorem regAllocExecutable_eq. No separately named HOL "
+        "declaration.",
+    ('Flapjack/Pancake/Proofs/PanToTarget/ExecutableCompileDefinitions.lean',
+     'compileWith_regAllocExecutable_eq'):
+        "Flapjack-only routing equality: allocator-parametric "
+        "WordToWord.compileWith with regAllocExecutable equals the tagged "
+        "WordToWord.compile on every configuration and program. No separately "
+        "named HOL declaration.",
+    ('Flapjack/Pancake/Proofs/PanToTarget/ExecutableCompileDefinitions.lean',
+     'compileProgMaxAsmFast_eq_compileProgMaxAsmWith'):
+        "Flapjack-only routing equality: the fast bound-computing artifact "
+        "pipeline using tagged WordToWord.compile equals the "
+        "allocator-parametric pipeline instantiated at regAllocExecutable. No "
+        "separately named HOL declaration.",
+    ('Flapjack/Pancake/Proofs/PanToTarget/ExecutableCompileDefinitions.lean',
+     'compileProgAsmFast_eq_compileProgAsmWith'):
+        "Flapjack-only routing equality: the fast artifact pipeline using "
+        "tagged WordToWord.compile equals the allocator-parametric pipeline "
+        "instantiated at regAllocExecutable. No separately named HOL "
+        "declaration.",
+    ('Flapjack/Pancake/Proofs/PanToTarget/ExecutableCompileDefinitions.lean',
+     'compileProgAsmFastWithReason_eq_with'):
+        "Flapjack-only routing equality: the located-failure fast pipeline "
+        "using tagged WordToWord.compile equals the allocator-parametric "
+        "located-failure pipeline at regAllocExecutable. No separately named "
+        "HOL declaration.",
+    ('Flapjack/Pancake/Proofs/PanToTarget/ExecutableCompileDefinitions.lean',
+     'compileProgAsmFastChecked_eq_with'):
+        "Flapjack-only routing equality: the checked fast pipeline using "
+        "tagged WordToWord.compile equals the checked allocator-parametric "
+        "pipeline at regAllocExecutable. No separately named HOL declaration.",
+    ('Flapjack/Pancake/Proofs/PanToTarget/ExecutableCompileDefinitions.lean',
      'fromStack_names_eq'):
         "Flapjack-only names-table agreement for from_stack: the named call "
         "differs from the empty-names call only in the recorded symbol table "

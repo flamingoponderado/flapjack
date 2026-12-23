@@ -139128,6 +139128,54 @@
     "reviewer": "Flapjack-only checked-pipeline agreement for the ordinary artifact compiler: the checked function returns exactly the reviewed compileProgAsmFast tuple on success. No separately named HOL declaration; the reviewed compileProgAsmFast definition is unchanged."
   },
 {
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/ExecutableCompileDefinitions.lean",
+    "lean_name": "regAllocExecutable_fn_eq",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only function equality: the executable register allocator equals the tagged reg_alloc function, inherited from the pointwise kernel theorem regAllocExecutable_eq. No separately named HOL declaration."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/ExecutableCompileDefinitions.lean",
+    "lean_name": "compileWith_regAllocExecutable_eq",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only routing equality: allocator-parametric WordToWord.compileWith with regAllocExecutable equals the tagged WordToWord.compile on every configuration and program. No separately named HOL declaration."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/ExecutableCompileDefinitions.lean",
+    "lean_name": "compileProgMaxAsmFast_eq_compileProgMaxAsmWith",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only routing equality: the fast bound-computing artifact pipeline using tagged WordToWord.compile equals the allocator-parametric pipeline instantiated at regAllocExecutable. No separately named HOL declaration."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/ExecutableCompileDefinitions.lean",
+    "lean_name": "compileProgAsmFast_eq_compileProgAsmWith",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only routing equality: the fast artifact pipeline using tagged WordToWord.compile equals the allocator-parametric pipeline instantiated at regAllocExecutable. No separately named HOL declaration."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/ExecutableCompileDefinitions.lean",
+    "lean_name": "compileProgAsmFastWithReason_eq_with",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only routing equality: the located-failure fast pipeline using tagged WordToWord.compile equals the allocator-parametric located-failure pipeline at regAllocExecutable. No separately named HOL declaration."
+  },
+{
+    "hol_path": null,
+    "hol_name": null,
+    "lean_path": "Flapjack/Pancake/Proofs/PanToTarget/ExecutableCompileDefinitions.lean",
+    "lean_name": "compileProgAsmFastChecked_eq_with",
+    "statement_status": "no_hol_reference_pending_classification",
+    "reviewer": "Flapjack-only routing equality: the checked fast pipeline using tagged WordToWord.compile equals the checked allocator-parametric pipeline at regAllocExecutable. No separately named HOL declaration."
+  },
+{
   "hol_path": "cakeml/compiler/backend/proofs/flat_elimProofScript.sml",
   "hol_name": "fvg_v_to_flat",
   "lean_path": "Flapjack/Compiler/Backend/FlatElim/Proofs/ApplyNumeric.lean",

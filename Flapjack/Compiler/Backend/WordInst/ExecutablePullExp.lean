@@ -116,4 +116,12 @@ theorem pullExpExecutable_eq {width : Nat} [NeZero width]
       ih n (by change sizeOf n < sizeOf (WordLangExpHOL.shift sh e n); simp_wf; try omega)]
   | const _ | var _ | lookup _ => simp [pullExpExecutable, pullExp]
 
+/-- Kernel-checked compiler replacement for the noncomputable source
+`pull_exp` definition. -/
+@[csimp] theorem pullExp_eq_executable :
+    @Flapjack.Compiler.Backend.WordInst.pullExp =
+      @Flapjack.Compiler.Backend.WordInst.ExecutablePullExp.pullExpExecutable := by
+  funext width inst exp
+  exact (@pullExpExecutable_eq width inst exp).symm
+
 end Flapjack.Compiler.Backend.WordInst.ExecutablePullExp
