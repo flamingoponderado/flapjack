@@ -18,9 +18,10 @@ Regression checks for the external HOL theorem
 
 The committed direct HOL observation is
 `scripts/hol-probes/fupdate_list_append_commutes_probe.out`, including the
-typed `source_theorem_typed` row. The general Lean port remains untagged
-because its raw `FiniteMap` carrier admits infinite support unlike HOL's
-finite-support `|->` carrier. -/
+typed `source_theorem_typed` row. The faithful finite-support HOL port is the
+tagged `HolFiniteMapExact.updateListEq_append_commutes` in
+`Flapjack/FiniteMap/UpdateListExact.lean`; the checks below exercise the raw
+`FiniteMap` helper, which is not a second port. -/
 
 namespace Flapjack.Test.FupdateListAppendCommutesParity
 

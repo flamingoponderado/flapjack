@@ -448,11 +448,13 @@ theorem FUPDATE_LIST_HOL_single_commutes [DecidableEq α] (f : FiniteMap α β)
     `DISJOINT (set (MAP FST l1)) (set (MAP FST l2))`, and concludes that the
     two successive `FUPDATE_LIST` operations may be swapped. This declaration
     uses HOL equality through `FUPDATE_LIST_HOL`; the set-disjointness premise
-    is expressed as non-membership between the two mapped key lists. It remains
+    is expressed as non-membership between the two mapped key lists. It is
     untagged because the raw `FiniteMap` carrier (`α → Option β`) admits
-    infinite support, unlike HOL's finite-support `|->` map carrier; the
-    external HOL-source path is now accepted by the reference checker, so the
-    remaining gap is the carrier replacement rather than the reference path. -/
+    infinite support, unlike HOL's finite-support `|->` map carrier. The
+    faithful HOL declaration is already tagged as
+    `HolFiniteMapExact.updateListEq_append_commutes` in
+    `Flapjack/FiniteMap/UpdateListExact.lean`; this raw helper is not a second
+    port. -/
 theorem FUPDATE_LIST_APPEND_COMMUTES_HOL [DecidableEq α]
     (l1 l2 : List (α × β)) (fm : FiniteMap α β)
     (h : ∀ key, key ∈ l1.map Prod.fst → key ∉ l2.map Prod.fst) :

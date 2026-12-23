@@ -175626,5 +175626,16 @@
   "fmap_as_finite_support_empty": true,
   "total_function_inhabitants": ["α", "β"],
   "reviewer": "Source comparison with fm_empty_zip_flookup_typed in pan_common_props_finite_map_probe.out: ∀(xs :α list) (ys :β list) (x :α) (y :β). LENGTH xs = LENGTH ys ∧ ALL_DISTINCT xs ∧ FLOOKUP ((FEMPTY :α |-> β) |++ ZIP (xs,ys)) x = SOME y ⇒ ∃(n :num). n < LENGTH xs ∧ (ZIP (xs,ys))❲n❳ = (x,y). The Lean statement keeps the binder order xs, ys, x, y and the three-premise conjunction as one hypothesis, renders the constant FEMPTY with HolFiniteMapExact.empty (qualifier fmap_as_finite_support_empty), |++ as updateListEq, FLOOKUP as .lookup, and EL as the reviewed total holEl; the α and β Nonempty instances exist only for holEl and are recorded with total_function_inhabitants. The same-module witness holFmapAsFiniteSupportEmptyWitness_fmEmptyZipFlookupExactHOL states the lookup correspondence of the canonical empty carrier to the raw constant-none map. Source review confirms no HolFiniteMapExact binder occurs."
+},
+{
+  "hol_path": "HOL/src/finite_maps/finite_mapScript.sml",
+  "hol_name": "FUPDATE_LIST_APPEND_COMMUTES",
+  "lean_path": "Flapjack/FiniteMap/UpdateListExact.lean",
+  "lean_name": "updateListEq_append_commutes",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": [
+    "fm"
+  ],
+  "reviewer": "Source comparison with source_theorem_typed in fupdate_list_append_commutes_probe.out: ∀(l1 :(α # β) list) (l2 :(α # β) list) (fm :α |-> β). DISJOINT (set (MAP FST l1)) (set (MAP FST l2)) ⇒ fm |++ l1 |++ l2 = fm |++ l2 |++ l1. Lean keeps binder order l1, l2, fm and the single disjointness premise as one hypothesis, renders |++ as updateListEq, DISJOINT(set(MAP FST _)) as the key non-membership implication, and expresses the map parameter with the reviewed canonical HolFiniteMapExact carrier (qualifier fmap_as_finite_support_parameters := [fm]). The same-module witness holFmapAsFiniteSupportParamWitness_updateListEq_append_commutes_fm gives the canonical lookup/finiteSupport roundtrip; the proof reuses the raw FUPDATE_LIST_APPEND_COMMUTES_HOL helper at fm.lookup. Source review confirms no hypothesis or conclusion change beyond the recorded carrier translation."
 }
 ]
