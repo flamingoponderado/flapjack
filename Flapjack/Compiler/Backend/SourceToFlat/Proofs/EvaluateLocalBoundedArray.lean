@@ -56,6 +56,7 @@ theorem flatFoldLets_error {C F : Type} (trace : BackendCommon.Tra) (env : FlatS
       | val values =>
         cases tailRun : FlatSem.evaluate env middle (second :: tail) with
         | mk next result =>
+          dsimp only at run
           rw [tailRun] at run
           cases result with
           | val values => cases run

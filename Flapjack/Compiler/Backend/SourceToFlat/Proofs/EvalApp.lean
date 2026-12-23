@@ -8,6 +8,7 @@ public import Flapjack.Compiler.Backend.SourceToFlat.Proofs.EnvironmentDomain
 public import Flapjack.Compiler.Backend.SourceToFlat.Proofs.EvalPattern
 public import Flapjack.Compiler.Backend.SourceToFlat.Proofs.EvaluateControl
 public import Flapjack.Compiler.Backend.Semantics.FlatSem.EvaluateClock
+import all Flapjack.Compiler.Backend.Semantics.FlatSem.PatternMatch
 
 @[expose] public section
 
@@ -84,10 +85,9 @@ theorem evaluate_compileEval_body {C F : Type}
   change FlatSem.evaluate env state [.mat .none (.con .none none (compileExps trace compMap exprs))
     [(pattern, body)]] = (last, result)
   rw [FlatSem.evaluate, tupleRun, fixed]
-  simp (config := { zeta := false })
-  have selection' := selection
-  dsimp only [body] at selection'
-  rw [selection']
+  dsimp only
+  simp only [holHd]
+  rw [selection]
   simpa [body] using bodyRun
 
 /-- After the callback and positive-clock declaration run, the generated Eval

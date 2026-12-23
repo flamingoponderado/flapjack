@@ -335,21 +335,25 @@ theorem compileSingle_getCodeLabels (n : Nat) (p : Nat × Nat × Bvl.Exp)
   simp only [compileSingleSource_eq_impl, compileSingleImpl, h, Prod.mk.injEq] at compiled
   rcases compiled with ⟨rfl, rfl⟩
   simp only [appListAppend_smartAppend] at *
-  simp [appListAppend, appendAux, ← BviLet.compileExp_eq, compileExp_codeLabels] at *
+  simp [appListAppend, appendAux, ← BviLet.compileExp_eq, compileExp_codeLabels] at bound ⊢
   constructor
   · intro label member
     have result := bound.1 member
     simp only [Set.mem_union, Set.mem_ofPred_eq] at result ⊢
     rcases result with (src | ⟨k, eq, lo, hi⟩) | stub
     · exact Or.inl (Or.inl src)
-    · exact Or.inl (Or.inr (Or.inr (fresh label k eq lo hi)))
+    · exact Or.inl (Or.inr (Or.inr (by
+        simpa [appListAppend, appendAux, ← BviLet.compileExp_eq, compileExp_codeLabels]
+          using fresh ⟨k, eq, lo, hi⟩)))
     · exact Or.inr stub
   · intro i i1 i2 member label inside
     have result := bound.2 i i1 i2 member inside
     simp only [Set.mem_union, Set.mem_ofPred_eq] at result ⊢
     rcases result with (src | ⟨k, eq, lo, hi⟩) | stub
     · exact Or.inl (Or.inl src)
-    · exact Or.inl (Or.inr (Or.inr (fresh label k eq lo hi)))
+    · exact Or.inl (Or.inr (Or.inr (by
+        simpa [appListAppend, appendAux, ← BviLet.compileExp_eq, compileExp_codeLabels]
+          using fresh ⟨k, eq, lo, hi⟩)))
     · exact Or.inr stub
 
 /-- Compiling a list preserves label closure and does not decrease the

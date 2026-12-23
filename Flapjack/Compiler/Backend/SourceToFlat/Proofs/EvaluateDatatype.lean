@@ -78,7 +78,7 @@ theorem idxRangeRel_type_free {C : Type}
   have separate := (allDisjoint_iff_bounded _).mp disjoint 0 3 (by simp) (by simp) (by decide)
   simp only [List.getElem_cons_zero, List.getElem_cons_succ] at separate
   have block : (start.tidx, IndexKind.type) ∈ idxBlock start finish := by
-    change idxBlock start finish (start.tidx, IndexKind.type)
+    change (start.tidx, IndexKind.type) ∈ idxBlock start finish
     simp [idxBlock, fits]
   have unallocated : (start.tidx, IndexKind.type) ∉ genvAllocatedIndices genv := by
     intro allocated
@@ -610,14 +610,14 @@ theorem idxRangeRel_installTypeTable {C : Type}
       (idxBlock { start with tidx := start.tidx + 1 } finish) (idxFinalBlock final)
       other (genvAllocatedIndices genv) (start.tidx, .type) disjoint
     · intro ⟨i, kind⟩ member
-      change idxBlock { start with tidx := start.tidx + 1 } finish (i, kind) at member
-      change idxBlock start finish (i, kind)
-      cases kind <;> simp only [idxBlock] at member ⊢ <;> omega
-    · change idxBlock start finish (start.tidx, .type)
-      simp only [idxBlock]
+      change (i, kind) ∈ idxBlock { start with tidx := start.tidx + 1 } finish at member
+      change (i, kind) ∈ idxBlock start finish
+      cases kind <;> simp only [idxBlock, Set.mem_ofPred_eq] at member ⊢ <;> omega
+    · change (start.tidx, .type) ∈ idxBlock start finish
+      simp only [idxBlock, Set.mem_ofPred_eq]
       omega
-    · change ¬ idxBlock { start with tidx := start.tidx + 1 } finish (start.tidx, .type)
-      simp only [idxBlock]
+    · change ¬ (start.tidx, .type) ∈ idxBlock { start with tidx := start.tidx + 1 } finish
+      simp only [idxBlock, Set.mem_ofPred_eq]
       omega
   · intro name stamp bound found
     exact types name stamp (by omega) found

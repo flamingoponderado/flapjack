@@ -46,7 +46,7 @@ theorem compileCommon_semantics {C F : Type} (ffi : HolFfiState F) (c c' : Confi
         (co 0).1.2.2.1 = (ClosCall.compile c.doCall (compileIncPostKcompile c es).2).2.1) ∧
       (c.knownConf.isSome → 1 ≤ c.maxApp ∧
         oracleMonotonic (fun entry => setOfBag (elistGlobals entry.2.1)) (· < ·)
-          (setOfBag (elistGlobals es)) co ∧
+          (setOfBag (elistGlobals es) : Set Nat) co ∧
         isStateOracle (ClosKnown.compileInc (holThe c.knownConf))
           (pureCo (ClosFvs.compileIncSource (α := List (Nat × Nat × ClosLang.Exp))
             (β := Nat × Nat × ClosLang.Exp)) ∘
@@ -136,9 +136,9 @@ theorem compileCommon_semantics {C F : Type} (ffi : HolFfiState F) (c c' : Confi
           exact mtiSafe
         have knownMonotonic (enabled : c.knownConf.isSome) :
             oracleMonotonic (fun entry => setOfBag (elistGlobals entry.2.1)) (· < ·)
-              (setOfBag (elistGlobals numbered)) nco := by
+              (setOfBag (elistGlobals numbered) : Set Nat) nco := by
           have hm := condMti_monotonic_elistGlobals es co c.doMti c.maxApp (known enabled).2.1
-          have hn := numberMonotonic_elistGlobals (setOfBag (elistGlobals source)) mco
+          have hn := numberMonotonic_elistGlobals (setOfBag (elistGlobals source) : Set Nat) mco
             (by simpa [mco, source] using hm)
           have eq := elistGlobals_renumberList aligned source
           rw [hr] at eq

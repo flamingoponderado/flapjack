@@ -46,7 +46,7 @@ noncomputable def syntaxOracleOkCommon {α : Type} (c c' : Config) (es : List Cl
           (pureCo (ClosMti.condCompileInc c.doMti c.maxApp) ∘ co)))) ∧
   (c.knownConf.isSome → 1 ≤ c.maxApp ∧ everyFnVarsNone es ∧
     oracleMonotonic (fun entry => setOfBag (elistGlobals entry.2.1)) (· < ·)
-      (setOfBag (elistGlobals es)) co ∧
+      (setOfBag (elistGlobals es) : Set Nat) co ∧
     isStateOracle (ClosKnown.compileInc (holThe c.knownConf))
       (pureCo (ClosFvs.compileIncSource (α := List (Nat × Nat × ClosLang.Exp))
         (β := Nat × Nat × ClosLang.Exp)) ∘

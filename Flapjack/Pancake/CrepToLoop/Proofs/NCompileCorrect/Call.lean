@@ -439,7 +439,11 @@ theorem crepToLoop_ncompile_correct_call {width : Nat} [NeZero width] {σ : Type
           loopNestedSeqHOL (p ++ temps.zipWith HolLoopProg.assign les ++
             [HolLoopProg.call (some (rn, l)) (some loc) temps
               (some (ctxt.vmax + 1, hbody, .skip, l))]) := by
-        rw [compileHOLExact, hC]; simp only [hlab]; cases hdl <;> rfl
+        rw [compileHOLExact.eq_def]
+        dsimp only
+        rw [hC]
+        simp only [hlab]
+        cases hdl <;> rfl
       rw [hcomp]
       have hrnnd : rn.Nodup := by
         have h := allDistinctCtxtLookupAllDistinctExact ctxt rts (ctxt.vmax + 1) hnd hl.1

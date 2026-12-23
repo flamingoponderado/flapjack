@@ -21,6 +21,9 @@ open Flapjack.Basis.Pure.MlString Flapjack.Compiler.Backend
 open Flapjack.Compiler.Backend.PresLang.Hex
 open Flapjack.Compiler.Encoders.Asm
 
+local instance (s : String) : Decidable (Flapjack.Pancake.PanLang.NameRanged s) :=
+  List.decidableBAll (fun c : Char => c.toNat < 256) s.toList
+
 /-- Convert the width-indexed source carrier to the corresponding generic
 stack carrier using the checked assembly payload codecs. -/
 def fromHol {width : Nat} [NeZero width] (p : StackLang.HolProg width) : StackLang.ProgM (BitVec width) :=
