@@ -10,9 +10,7 @@ public import Flapjack.Compiler.Encoders.Arm8.ArithLemmas
 /-!
 # The ARMv8 control-flow cases of `encoder_correct`
 
-This is the ARM8 analogue of `case_jump`, `case_call`, `case_jumpReg` and
-`case_loc` in `Flapjack/Mips32/TargetProof/Control.lean`.  A `jump`/`call`
-lowers to a single `branchImmediate`, a `jumpReg` to a single `branchRegister`
+A `jump`/`call` lowers to a single `branchImmediate`, a `jumpReg` to a single `branchRegister`
 and a `loc` to one `address` or, when the offset does not fit in twenty signed
 bits, to a five-instruction address/`moveWide` sequence (`arm8Ast`).
 

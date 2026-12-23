@@ -8,8 +8,7 @@ public import Flapjack.Compiler.Encoders.AsmProps.EncoderCorrect
 /-!
 # From an interference-free run to `encoder_correct` for the closed x86-64 target
 
-This is the x86-64 analogue of `Flapjack/Mips32/TargetProof/Simulate.lean` and
-`Flapjack/Compiler/Encoders/Arm8/Machine/Simulate.lean`.
+This is the x86-64 analogue of `Flapjack/Compiler/Encoders/Arm8/Machine/Simulate.lean`.
 
 `encoderCase` reduces one constructor of `encoder_correct x64Target` to facts
 about the interference-free trajectory `x64Next^[k] ms`: every step stays

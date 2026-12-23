@@ -10,8 +10,6 @@ public import Flapjack.Compiler.Encoders.Arm8.Machine.Target
 `Arm8Agree d s t` says two machine states have the same PC, registers, flags and
 failure flag, and the same bytes on `d`. This is exactly what `arm8Proj d`
 observes, so it is the state relation an interference environment must preserve.
-It is the ARM8 analogue of the MIPS32 `Agree` structure used in that target's
-`encoder_correct` proof; the step-preservation lemmas are still to come.
 -/
 
 namespace Flapjack.Compiler.Encoders.Arm8
