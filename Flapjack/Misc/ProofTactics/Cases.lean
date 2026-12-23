@@ -8,7 +8,8 @@ public meta import Lean
 Flapjack proof infrastructure with no HOL declaration. This module is separate
 from `Flapjack/Misc/ProofTactics.lean` so that a change here rebuilds only the
 proofs that import it. A proof module that uses these tactics adds
-`public import Flapjack.Misc.ProofTactics.Cases`.
+`import Flapjack.Misc.ProofTactics.Cases`. The import is private (not
+`public import`), so that a proof-only edit rebuilds only that module.
 
 HOL closes most cases of an evaluator induction with one automatic tactic
 (`recInduct evaluate_ind >> rw [Once evaluate_def] >> gvs [AllCaseEqs ()]`) and
