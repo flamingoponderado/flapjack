@@ -26,10 +26,7 @@ def source_help():
     _, newline, text = text.partition('\n')
     if not newline:
         raise ValueError('the CakeML help quotation has no leading newline')
-    targets = 'T, where T can be one of x64, arm8, mips, riscv for'
-    if text.count(targets) != 1:
-        raise ValueError('could not uniquely locate the CakeML target help text')
-    return text.replace(targets, 'T, where T can be one of x64, arm8, riscv for')
+    return text
 
 
 def render():
