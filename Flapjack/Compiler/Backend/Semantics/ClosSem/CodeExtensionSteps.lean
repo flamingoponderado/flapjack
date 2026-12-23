@@ -72,14 +72,18 @@ theorem evaluate_cons_codeExtension {C F : Type} (first second : ClosLang.Exp) (
           obtain ⟨targetLast, targetRest, lastRel⟩ :=
             restIH middle middleClock env targetMiddle (.err error) last restRun noType related
           refine ⟨targetLast, ?_, lastRel⟩
-          rw [evaluate, fixClock_evaluate, targetRun, targetRest]
+          rw [evaluate, fixClock_evaluate, targetRun]
+          dsimp only
+          rw [targetRest]
         | val tailValues =>
           cases run
           have restNoType : (Result.val tailValues : Result (List Value) Value) ≠ .err (.abort .typeError) := by simp
           obtain ⟨targetLast, targetRest, lastRel⟩ :=
             restIH middle middleClock env targetMiddle (.val tailValues) last restRun restNoType related
           refine ⟨targetLast, ?_, lastRel⟩
-          rw [evaluate, fixClock_evaluate, targetRun, targetRest]
+          rw [evaluate, fixClock_evaluate, targetRun]
+          dsimp only
+          rw [targetRest]
 
 /-- Raising an expression preserves the extension simulation. -/
 theorem evaluate_raise_codeExtension {C F : Type} (trace : BackendCommon.Tra) (body : ClosLang.Exp)

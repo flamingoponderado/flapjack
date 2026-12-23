@@ -1501,6 +1501,7 @@ theorem evalPanSemRecursiveCallFiniteContext_dec_projection {width : Nat} {σ : 
         (evalPanSemRecursiveCallFiniteContext (.dec name shape initializer body) context) =
       evalPanSemRecursiveCallContextHOLExact (.dec name shape initializer body) context.toExact := by
   rw [evalPanSemRecursiveCallFiniteContext.eq_1, evalPanSemRecursiveCallContextHOLExact.eq_1]
+  dsimp only
   rw [evalHOLFinite_eq_toExact context.state (h := context.memaddrsDecidable) initializer]
   rw [evalHOLExact_toExact_eq context initializer]
   generalize hval : @Flapjack.evalHOLExact width σ _ context.state.toExact
@@ -1549,6 +1550,7 @@ theorem evalPanSemRecursiveCallFiniteContext_ite_projection {width : Nat} {σ : 
         (evalPanSemRecursiveCallFiniteContext (.ite condition thenBranch elseBranch) context) =
       evalPanSemRecursiveCallContextHOLExact (.ite condition thenBranch elseBranch) context.toExact := by
   rw [evalPanSemRecursiveCallFiniteContext.eq_3, evalPanSemRecursiveCallContextHOLExact.eq_3]
+  dsimp only
   rw [evalHOLFinite_eq_toExact context.state (h := context.memaddrsDecidable) condition]
   rw [evalHOLExact_toExact_eq context condition]
   generalize hcond : @Flapjack.evalHOLExact width σ _ context.state.toExact
@@ -1587,6 +1589,7 @@ theorem evalPanSemRecursiveCallFiniteContext_while_projection {width : Nat} {σ 
         (evalPanSemRecursiveCallFiniteContext (.while condition body) context) =
       evalPanSemRecursiveCallContextHOLExact (.while condition body) context.toExact := by
   rw [evalPanSemRecursiveCallFiniteContext.eq_4, evalPanSemRecursiveCallContextHOLExact.eq_4]
+  dsimp only
   rw [evalHOLFinite_eq_toExact context.state (h := context.memaddrsDecidable) condition]
   rw [evalHOLExact_toExact_eq context condition]
   generalize hcond : @Flapjack.evalHOLExact width σ _ context.state.toExact
@@ -1671,6 +1674,7 @@ theorem evalPanSemRecursiveCallFiniteContext_call_projection {width : Nat} {σ :
         (evalPanSemRecursiveCallFiniteContext (.call info function arguments) context) =
       evalPanSemRecursiveCallContextHOLExact (.call info function arguments) context.toExact := by
   rw [evalPanSemRecursiveCallFiniteContext.eq_5, evalPanSemRecursiveCallContextHOLExact.eq_5]
+  dsimp only
   rw [evalListHOLFinite_eq_toExact context.state (h := context.memaddrsDecidable) arguments]
   rw [evalListHOLExact_toExact_eq context arguments]
   generalize hargs : @Flapjack.evalListHOLExact width σ _ context.state.toExact
@@ -1809,6 +1813,7 @@ theorem evalPanSemRecursiveCallFiniteContext_decCall_projection {width : Nat} {�
       evalPanSemRecursiveCallContextHOLExact
         (.decCall resultName shape function arguments continuation) context.toExact := by
   rw [evalPanSemRecursiveCallFiniteContext.eq_6, evalPanSemRecursiveCallContextHOLExact.eq_6]
+  dsimp only
   rw [evalListHOLFinite_eq_toExact context.state (h := context.memaddrsDecidable) arguments]
   rw [evalListHOLExact_toExact_eq context arguments]
   generalize hargs : @Flapjack.evalListHOLExact width σ _ context.state.toExact
@@ -2033,6 +2038,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case10 =>
       rename_i inst context state condition thenBranch elseBranch x
       rw [evalPanSemRecursiveCallContextHOLExact.eq_3]
+      dsimp only
       have hx : ∀ value, @Flapjack.evalHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable condition = some (.val (.word value)) → False := by
         intro value hv
         rw [evalHOLExact_toExact_eq context condition] at hv
@@ -2170,6 +2176,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case18 =>
       rename_i inst context state condition body x
       rw [evalPanSemRecursiveCallContextHOLExact.eq_4]
+      dsimp only
       have hx : ∀ value, @Flapjack.evalHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable condition = some (.val (.word value)) → False := by
         intro value hv
         rw [evalHOLExact_toExact_eq context condition] at hv
@@ -2190,6 +2197,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case20 =>
       rename_i inst context state info function arguments values x1 x
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      dsimp only
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x1
@@ -2199,6 +2207,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case21 =>
       rename_i inst context state info function arguments values x1 body callee returnShape x h
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      dsimp only
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x1
@@ -2215,6 +2224,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case22 =>
       rename_i inst context state info function arguments values x2 body callee returnShape x1 h entryContext x ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      dsimp only
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2237,6 +2247,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case23 =>
       rename_i inst context state info function arguments values x2 body callee returnShape x1 h entry entryContext postContext x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      dsimp only
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2257,6 +2268,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case24 =>
       rename_i inst context state info function arguments values x2 body callee returnShape x1 h entry entryContext postContext x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      dsimp only
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2277,6 +2289,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case25 =>
       rename_i inst context state info function arguments values x2 body callee returnShape x1 h entry entryContext postContext x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      dsimp only
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2298,6 +2311,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case26 =>
       rename_i inst context state function arguments values x2 body callee returnShape x1 hClock entry entryContext postContext value hshape x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      dsimp only
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2325,6 +2339,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case27 =>
       rename_i inst context state function arguments values x2 body callee returnShape x1 hClock entry entryContext postContext value hshape snd x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      dsimp only
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2352,6 +2367,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case28 =>
       rename_i inst context state function arguments values x2 body callee returnShape x1 hClock entry entryContext postContext value hshape kind name snd hvalid x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      dsimp only
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2381,6 +2397,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case29 =>
       rename_i inst context state function arguments values x2 body callee returnShape x1 hClock entry entryContext postContext value hshape kind name snd hvalid x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      dsimp only
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2408,6 +2425,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case30 =>
       rename_i inst context state info function arguments values x2 body callee returnShape x1 hClock entry entryContext postContext value hshape x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      dsimp only
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2434,6 +2452,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case31 =>
       rename_i inst context state function arguments values x2 body callee returnShape x1 hClock entry entryContext postContext exceptionId value x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      dsimp only
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2460,6 +2479,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case32 =>
       rename_i inst context state function arguments values x2 body callee returnShape x1 hClock entry entryContext postContext exceptionId value fst x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      dsimp only
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2486,6 +2506,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case33 =>
       rename_i inst context state function arguments values x3 body callee returnShape x2 hClock entry entryContext postContext value fst handlerId handlerVar handlerProgram shape hcond x1 x fixedContext handlerContext ih2 ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      dsimp only
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x3
@@ -2524,6 +2545,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case34 =>
       rename_i inst context state function arguments values x3 body callee returnShape x2 hClock entry entryContext postContext value fst handlerId handlerVar handlerProgram shape hcond x1 x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      dsimp only
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x3
@@ -2554,6 +2576,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case35 =>
       rename_i inst context state function arguments values x3 body callee returnShape x2 hClock entry entryContext postContext value fst handlerId handlerVar handlerProgram x1 x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      dsimp only
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x3
@@ -2582,6 +2605,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case36 =>
       rename_i inst context state function arguments values x2 body callee returnShape x1 hClock entry entryContext postContext exceptionId value fst handlerId handlerVar handlerProgram hne x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      dsimp only
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2609,6 +2633,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case37 =>
       rename_i inst context state info function arguments values x6 body callee returnShape x5 hClock entry entryContext postContext other x4 x3 x2 x1 x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_5]
+      dsimp only
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x6
@@ -2641,6 +2666,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case39 =>
       rename_i inst context state resultName shape function arguments continuation values x1 x
       rw [evalPanSemRecursiveCallContextHOLExact.eq_6]
+      dsimp only
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x1
@@ -2650,6 +2676,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case40 =>
       rename_i inst context state resultName shape function arguments continuation values x1 body callee returnShape x h
       rw [evalPanSemRecursiveCallContextHOLExact.eq_6]
+      dsimp only
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x1
@@ -2666,6 +2693,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case41 =>
       rename_i inst context state resultName shape function arguments continuation values x2 body callee returnShape x1 hClock entry entryContext x ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_6]
+      dsimp only
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2686,6 +2714,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case42 =>
       rename_i inst context state resultName shape function arguments continuation values x2 body callee returnShape x1 hClock entry entryContext postContext x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_6]
+      dsimp only
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2710,6 +2739,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case43 =>
       rename_i inst context state resultName shape function arguments continuation values x2 body callee returnShape x1 hClock entry entryContext postContext x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_6]
+      dsimp only
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2734,6 +2764,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case44 =>
       rename_i inst context state resultName shape function arguments continuation values x2 body callee returnShape x1 hClock entry entryContext postContext x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_6]
+      dsimp only
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2758,6 +2789,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case45 =>
       rename_i inst context state resultName shape function arguments continuation values x3 body callee returnShape x2 hClock entry entryContext postContext value hshape x1 fixedContext continuationContext x ih2 ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_6]
+      dsimp only
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x3
@@ -2786,6 +2818,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case46 =>
       rename_i inst context state resultName shape function arguments continuation values x3 body callee returnShape x2 hClock entry entryContext postContext1 value hshape result postContext restored x1 fixedContext continuationContext x ih2 ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_6]
+      dsimp only
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x3
@@ -2826,6 +2859,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case47 =>
       rename_i inst context state resultName shape function arguments continuation values x2 body callee returnShape x1 hClock entry entryContext postContext value hshape x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_6]
+      dsimp only
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x2
@@ -2851,6 +2885,7 @@ theorem evalPanSemRecursiveCallFiniteContext_projection {width : Nat} {σ : Type
   | case48 =>
       rename_i inst context state resultName shape function arguments continuation values x5 body callee returnShape x4 hClock entry entryContext postContext other x3 x2 x1 x fixedContext ih1
       rw [evalPanSemRecursiveCallContextHOLExact.eq_6]
+      dsimp only
       rw [show (FiniteEvalContext.toExact context).state.code = context.state.code.lookup from rfl]
       have hargs : @Flapjack.evalListHOLExact width σ _ context.toExact.state context.toExact.memaddrsDecidable arguments = some values := by
         rw [evalListHOLExact_toExact_eq context arguments]; exact x5

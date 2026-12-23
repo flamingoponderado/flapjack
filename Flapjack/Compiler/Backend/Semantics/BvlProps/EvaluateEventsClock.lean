@@ -476,6 +476,7 @@ theorem evaluate_list_addClock_ioEvents_step {C F : Type} (first second : Bvl.Ex
           have clock := evaluate_clock_le [first] env state
           simpa [headRun] using clock
         rw [headRun] at sourceRun
+        dsimp only at sourceRun
         cases headResult with
         | err error =>
           simp at sourceRun

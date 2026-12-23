@@ -1313,8 +1313,7 @@ private theorem doAppBasic_abort_ffi {σ : Type}
     | simp [Option.bind_eq_some_iff] at h
     | simp [boundsFailure, readIndexed, updateIndexed, thunkOp] at h
   case h_2 =>
-    rename_i state0 store0 ffi0 op0 name0 values0 configuration0 b0
-      address0 opt0 items0 hlook0 result0 event0 hcall0
+    rename_i op0 name0 values0 configuration0 b0 address0 x10 items0 hlook0 result0 event0 hcall0
     refine ⟨name0, event0, rfl, h.2.symm⟩
 
 private theorem doApp_abort_ffi {σ : Type}

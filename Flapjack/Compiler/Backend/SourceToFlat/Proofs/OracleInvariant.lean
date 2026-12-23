@@ -160,8 +160,8 @@ theorem idxRangeRel_shrink {C : Type}
   apply allDisjoint_subsets _ _ ⟨disjoint, .cons ?_ (.cons (fun _ h => h)
     (.cons (fun _ h => h) (.cons (fun _ h => h) .nil)))⟩
   intro ⟨i, kind⟩ member
-  change idxBlock next finish (i, kind) at member
-  change idxBlock start finish (i, kind)
+  change (i, kind) ∈ idxBlock next finish at member
+  change (i, kind) ∈ idxBlock start finish
   cases kind <;> simp only [idxBlock] at member ⊢
   · exact ⟨Nat.le_trans previous.1 member.1, member.2⟩
   · exact ⟨Nat.le_trans previous.2.1 member.1, member.2⟩
@@ -185,14 +185,14 @@ theorem idxRangeRel_fillSlot {C : Type}
     (idxBlock { start with vidx := start.vidx + 1 } finish) (idxFinalBlock final)
     other (genvAllocatedIndices genv) (start.vidx, .variable) disjoint
   · intro ⟨i, kind⟩ member
-    change idxBlock { start with vidx := start.vidx + 1 } finish (i, kind) at member
-    change idxBlock start finish (i, kind)
-    cases kind <;> simp only [idxBlock] at member ⊢ <;> omega
-  · change idxBlock start finish (start.vidx, .variable)
-    simp only [idxBlock]
+    change (i, kind) ∈ idxBlock { start with vidx := start.vidx + 1 } finish at member
+    change (i, kind) ∈ idxBlock start finish
+    cases kind <;> simp only [idxBlock, Set.mem_ofPred_eq] at member ⊢ <;> omega
+  · change (start.vidx, .variable) ∈ idxBlock start finish
+    simp only [idxBlock, Set.mem_ofPred_eq]
     omega
-  · change ¬ idxBlock { start with vidx := start.vidx + 1 } finish (start.vidx, .variable)
-    simp only [idxBlock]
+  · change ¬ (start.vidx, .variable) ∈ idxBlock { start with vidx := start.vidx + 1 } finish
+    simp only [idxBlock, Set.mem_ofPred_eq]
     omega
 
 /-- Restore the caller's reserved index block after an incremental Eval

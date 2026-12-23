@@ -52,7 +52,7 @@ theorem binopRI_ok (op : BinOp) (r1 r2 : Nat) (i : BitVec 64)
   simp only [asmOkExact, asmInstOkExact, asmArithOkExact, asmRegImmOkExact, x64Config,
     Bool.and_eq_true, Bool.or_eq_true, Bool.not_true, Bool.false_or] at h
   simp at h
-  exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
+  exact ⟨h.1.1.1, h.1.1.2, h.1.2, by simpa using h.2⟩
 
 /-- The value of a source `binop`. -/
 def binopVal (op : BinOp) (a b : BitVec 64) : BitVec 64 :=

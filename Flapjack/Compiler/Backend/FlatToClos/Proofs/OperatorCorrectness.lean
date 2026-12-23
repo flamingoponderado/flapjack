@@ -21,6 +21,7 @@ public import Flapjack.Compiler.Backend.Semantics.ClosSem.EvaluateClock
 public import Flapjack.SemanticPrimitivesProps.ResultRelation
 public import Flapjack.EvaluateHOL
 public import Mathlib.Data.List.Forall2
+public import Mathlib.Data.List.Basic
 
 import all Flapjack.Compiler.Backend.Semantics.ClosSem.EvaluateExact
 

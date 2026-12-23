@@ -228,6 +228,7 @@ theorem evaluateOk_cons {C F : Type} (clock : Nat) (first second : Bvl.Exp) (res
         have subset := BvlProps.evaluate_refs_mono (second :: rest) env mid
         rw [tailRun] at subset
         have valueLast := bvOk_domain_mono mid.refs value last.refs valueOk subset
+        dsimp only at run
         rw [tailRun] at run
         cases tailResult with
         | err error =>

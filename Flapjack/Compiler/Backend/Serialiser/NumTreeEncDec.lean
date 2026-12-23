@@ -153,6 +153,7 @@ theorem numTreeEncDecOk : encDecOk numTreeEnc numTreeDec := by
         List.nil_append]
       rw [← Nat.succ_eq_add_one]
       rw [numTreeDec'.eq_4]
+      dsimp only
       rw [decOk_fixRes _ (numTreeDec' ch.length) (decOk_numTreeDec' ch.length)]
       rw [ihch (appendAux (numTreeEnc' tl) xs)]
       rw [decOk_fixRes _ (numTreeDec' tl.length) (decOk_numTreeDec' tl.length)]

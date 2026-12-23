@@ -41,6 +41,7 @@ private theorem evaluatePureAux {C F : Type} (expressions : List ClosLang.Exp) (
           have pureParts : ClosLang.pureList [first] = true ∧ ClosLang.pureList (second :: tail) = true := by
             simpa [ClosLang.pureList] using pure
           rw [evaluate, fixClock_evaluate] at run
+          dsimp only at run
           cases firstRun : evaluate [first] env source with
           | mk firstResult middle =>
             have firstNotType : firstResult ≠ .err (.abort .typeError) := by
@@ -55,6 +56,7 @@ private theorem evaluatePureAux {C F : Type} (expressions : List ClosLang.Exp) (
             subst firstResult
             subst middle
             rw [firstRun] at run
+            dsimp only at run
             cases restRun : evaluate (second :: tail) env source with
             | mk restResult last =>
               have restNotType : restResult ≠ .err (.abort .typeError) := by

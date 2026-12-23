@@ -121,6 +121,5 @@ theorem compileLab_domainLabels {width : Nat} [NeZero width] (asmConf : AsmConfi
   obtain ⟨ffis, -, secs', l1, -, hrem, -, hc'⟩ := compileLab_some prog h
   rw [hc']
   simp only [removeLabels_domain c.initClock asmConf c.pos c.labels ffis prog secs' l1 hrem]
-  rfl
 
 end Flapjack.Compiler.Backend.BackendProof

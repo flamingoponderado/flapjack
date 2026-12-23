@@ -90,9 +90,9 @@ theorem oracleMonotonic_initSubset {α β : Type} (f : α → Set β) (R : β �
 theorem condMti_monotonic_elistGlobals {α β : Type} (es : List ClosLang.Exp)
     (co : Nat → α × (List ClosLang.Exp × List β)) (enabled : Bool) (maxApp : Nat)
     (h : oracleMonotonic (fun entry => setOfBag (elistGlobals entry.2.1)) (· < ·)
-      (setOfBag (elistGlobals es)) co) :
+      (setOfBag (elistGlobals es) : Set Nat) co) :
     oracleMonotonic (fun entry => setOfBag (elistGlobals entry.2.1)) (· < ·)
-      (setOfBag (elistGlobals (ClosMti.compile enabled maxApp es)))
+      (setOfBag (elistGlobals (ClosMti.compile enabled maxApp es)) : Set Nat)
       (pureCo (ClosMti.condCompileInc enabled maxApp) ∘ co) := by
   apply oracleMonotonic_subset _ _ _ _ _ _ _ ?_ h
   constructor

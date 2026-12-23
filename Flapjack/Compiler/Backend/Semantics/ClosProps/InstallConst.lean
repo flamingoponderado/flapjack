@@ -534,6 +534,7 @@ theorem evaluate_const {C F : Type} :
                 cases headResult with
                 | err error => exact headConst
                 | val values =>
+                  dsimp only
                   have tailConst := exprIH (second :: tail) env next (by omega) (by simp only [expsWeight] at measure ⊢; omega)
                   cases tailRun : evaluate (second :: tail) env next with
                   | mk tailResult last =>

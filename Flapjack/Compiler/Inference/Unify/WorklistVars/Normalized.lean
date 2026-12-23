@@ -27,27 +27,44 @@ theorem holFmapAsFiniteSupportParamWitness_varsWalkstarEncodeInferTs_s
   (fmap_as_finite_support_parameters := [s])]
 theorem varsWalkstarEncodeInferTs (s : HolFiniteMapExact Nat (Term Atom)) (hw : wfs s)
     (ts : List InferT) :
-    vars (walkstar s (encodeInferTs ts)) =
-      Set.sUnion (Set.image (fun t => vars (walkstar s (encodeInferT t))) (fun t => t ∈ ts)) := by
+    Set.ofPred (vars (walkstar s (encodeInferTs ts))) =
+      Set.sUnion (Set.image (fun t => Set.ofPred (vars (walkstar s (encodeInferT t))))
+        {t | t ∈ ts}) := by
   induction ts with
   | nil =>
-    funext v
-    apply propext
+    apply Set.ext
+    intro v
     rw [walkstarEq s hw]
     simp [encodeInferTs, walk, vars]
-    change v ∉ Set.sUnion (Set.image (fun t => vars (walkstar s (encodeInferT t))) (fun _ => False))
-    simp only [Set.mem_sUnion]
-    rintro ⟨_, ⟨_, impossible, _⟩, _⟩
-    exact impossible
   | cons t ts ih =>
-    funext v
-    apply propext
+    apply Set.ext
+    intro v
     rw [walkstarEq s hw]
-    simp [encodeInferTs, walk, vars, ih]
-    change (vars (walkstar s (encodeInferT t)) v ∨
-      (∃ p : Nat → Prop, (∃ a, a ∈ ts ∧ vars (walkstar s (encodeInferT a)) = p) ∧ p v)) ↔
-      (∃ p : Nat → Prop, (∃ a, (a = t ∨ a ∈ ts) ∧
-        vars (walkstar s (encodeInferT a)) = p) ∧ p v)
-    simp
+    simp only [encodeInferTs, walk, vars, Set.mem_ofPred_eq, Set.mem_sUnion, Set.mem_image]
+    have ihv : vars (walkstar s (encodeInferTs ts)) v ↔
+        ∃ i ∈ ts, vars (walkstar s (encodeInferT i)) v := by
+      have h := Set.ext_iff.mp ih v
+      simp only [Set.mem_ofPred_eq, Set.mem_sUnion, Set.mem_image] at h
+      constructor
+      · intro hv
+        rcases h.mp hv with ⟨t, ⟨i, hi, rfl⟩, ht⟩
+        exact ⟨i, hi, by simpa only [Set.mem_ofPred_eq] using ht⟩
+      · rintro ⟨i, hi, hv⟩
+        exact h.mpr ⟨Set.ofPred (vars (walkstar s (encodeInferT i))), ⟨i, hi, rfl⟩,
+          by simpa only [Set.mem_ofPred_eq] using hv⟩
+    rw [ihv]
+    constructor
+    · rintro (hv | ⟨i, hi, hv⟩)
+      · refine ⟨Set.ofPred (vars (walkstar s (encodeInferT t))),
+          ⟨t, by simp, rfl⟩, ?_⟩
+        simpa only [Set.mem_ofPred_eq] using hv
+      · refine ⟨Set.ofPred (vars (walkstar s (encodeInferT i))),
+          ⟨i, List.mem_cons_of_mem t hi, rfl⟩, ?_⟩
+        simpa only [Set.mem_ofPred_eq] using hv
+    · rintro ⟨_, ⟨x, hx, rfl⟩, hv⟩
+      simp only [Set.mem_ofPred_eq] at hv
+      rcases List.mem_cons.mp hx with rfl | hx
+      · exact Or.inl hv
+      · exact Or.inr ⟨x, hx, hv⟩
 
 end Flapjack.Compiler.Inference.Unify

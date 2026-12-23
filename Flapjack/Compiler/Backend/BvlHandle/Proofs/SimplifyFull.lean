@@ -25,6 +25,7 @@ private theorem evaluate_handle_congr {C F : Type} (body body' handler handler' 
       evaluate [handler] (value :: env) next = evaluate [handler'] (value :: env) next) :
     evaluate [.handle body handler] env state = evaluate [.handle body' handler'] env state := by
   rw [evaluate, fixClock_evaluate, evaluate, fixClock_evaluate, bodyEq]
+  dsimp only
   repeat' split <;> simp_all
 
 mutual

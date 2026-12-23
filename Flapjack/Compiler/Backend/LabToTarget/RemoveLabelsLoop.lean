@@ -54,7 +54,7 @@ private structure LoopGuards {width : Nat} [NeZero width]
   valid : ∀ sec ∈ code, secLabelsOk sec
   ids : (code.map Section.sectionId).Nodup
   labels : ∀ sec ∈ code, (extractLabels sec.lines).Nodup
-  disjoint : Disjoint (sptDomain acc) {n | n ∈ code.map Section.sectionId}
+  disjoint : Disjoint (Set.ofPred (sptDomain acc)) {n | n ∈ code.map Section.sectionId}
   subset : restrictNonzero (getLabels code) ⊆ getCodeLabels code ∪ labsDomain acc
   pre : allEncOkPreHOL c code
   encd : allEncd0 c.encode code
@@ -227,11 +227,11 @@ private theorem successfulPass {width : Nat} [NeZero width]
       have hh := h.accEven sid lid
       simpa only [hx] using hh
   · intro sid lid value hv
-    have hSome : sptDomain acc sid := by
+    have hSome : sid ∈ Set.ofPred (sptDomain acc) := by
       unfold labLookup at hv
       cases hh : sptLookup sid acc with
       | none => simp [hh] at hv
-      | some inner => simp [sptDomain,hh]
+      | some inner => simp [sptDomain, hh]
     have hNot : sid ∉ output.map Section.sectionId := by
       rw [←hIdsOut]
       intro hm
@@ -314,7 +314,7 @@ theorem removeLabelsLoop_correct {width : Nat} [NeZero width]
     (∀ sec ∈ code,secEndsWithLabelNative sec) ∧
     (∀ sec ∈ code,secLabelsOk sec) ∧ (code.map Section.sectionId).Nodup ∧
     (∀ sec ∈ code,(extractLabels sec.lines).Nodup) ∧
-    Disjoint (sptDomain acc) {n | n ∈ code.map Section.sectionId} ∧
+    Disjoint (Set.ofPred (sptDomain acc)) {n | n ∈ code.map Section.sectionId} ∧
     restrictNonzero (getLabels code) ⊆ getCodeLabels code ∪ labsDomain acc ∧
     allEncOkPreHOL c code ∧ allEncd0 c.encode code ∧ encOk c ∧ pos % 2 = 0 ∧
     (∀ sid lid,match labLookup sid lid acc with
