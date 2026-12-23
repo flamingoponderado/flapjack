@@ -14,7 +14,8 @@ open Flapjack.Compiler.Backend
 local macro "closePmatchBindings" : tactic =>
   `(tactic| all_goals
     intros
-    simp_all [FlatSem.pmatch, FlatSem.pmatchList, FlatLang.patBindings, FlatLang.patsBindings]
+    simp_all [FlatSem.pmatch, FlatSem.pmatchList, FlatLang.patBindings, FlatLang.patsBindings,
+      Option.attach_map_val]
     try grind)
 
 /-- Successful flat matching prepends exactly the pattern's binding names;
@@ -74,7 +75,8 @@ private theorem pmatchExtend_core {C F : Type} :
       (motive2 := fun patterns values bindings => ∀ result,
         FlatSem.pmatchList state patterns values bindings = .match result →
           ∃ added, result = added ++ bindings ∧ added.map Prod.fst = FlatLang.patsBindings patterns)
-    all_goals intros; simp_all [FlatSem.pmatch, FlatSem.pmatchList, FlatLang.patBindings, FlatLang.patsBindings]; try grind
+    all_goals intros; simp_all [FlatSem.pmatch, FlatSem.pmatchList, FlatLang.patBindings, FlatLang.patsBindings,
+      Option.attach_map_val]; try grind
     case case9 value bindings pattern name result ih run =>
       obtain ⟨pre, eq, names⟩ := ih
       refine ⟨pre ++ [(name, value)], ?_, ?_⟩ <;> simpa [List.append_assoc] using (by assumption)
@@ -86,7 +88,8 @@ private theorem pmatchExtend_core {C F : Type} :
       (motive2 := fun patterns values bindings => ∀ result,
         FlatSem.pmatchList state patterns values bindings = .match result →
           ∃ added, result = added ++ bindings ∧ added.map Prod.fst = FlatLang.patsBindings patterns)
-    all_goals intros; simp_all [FlatSem.pmatch, FlatSem.pmatchList, FlatLang.patBindings, FlatLang.patsBindings]; try grind
+    all_goals intros; simp_all [FlatSem.pmatch, FlatSem.pmatchList, FlatLang.patBindings, FlatLang.patsBindings,
+      Option.attach_map_val]; try grind
     case case9 value bindings pattern name result ih run =>
       obtain ⟨pre, eq, names⟩ := ih
       refine ⟨pre ++ [(name, value)], ?_, ?_⟩ <;> simpa [List.append_assoc] using (by assumption)

@@ -719,7 +719,9 @@ theorem len_eq_l3 (immN : BitVec 1) (imms : BitVec 6) :
       HighestSetBit (TN := 7) (BitVec.setWidth 7 (immN ++ ~~~imms)) := by
   rw [len_eq immN imms]
   have hw : BitVec.setWidth 7 (immN ++ ~~~imms) = BitVec.ofNat 7 ((immN ++ ~~~imms).toNat) := by
-    simp
+    apply BitVec.eq_of_toNat_eq
+    simp only [BitVec.toNat_setWidth, BitVec.toNat_append, BitVec.toNat_not,
+      BitVec.toNat_ofNat]
   rw [hw, ← highestSetBit_eq (BitVec.ofNat 7 ((immN ++ ~~~imms).toNat))]
   congr 1
   rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt]

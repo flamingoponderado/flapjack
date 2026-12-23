@@ -210,6 +210,7 @@ theorem evaluate_if_congr {C F : Type} (condition condition' yes yes' no no' : B
     (noEq : ∀ next : State C F, evaluate [no] env next = evaluate [no'] env next) :
     evaluate [.ifThenElse condition yes no] env state = evaluate [.ifThenElse condition' yes' no'] env state := by
   rw [evaluate, fixClock_evaluate, evaluate, fixClock_evaluate, conditionEq]
+  dsimp only
   repeat' split <;> simp_all
 
 /-- The conditional branch of `makeHandle` preserves evaluation, including

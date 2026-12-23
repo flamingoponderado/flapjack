@@ -562,7 +562,8 @@ theorem initCodeThm {width : Nat} [NeZero width] {C F : Type}
       have d2 : p2.toNat / (width / 8) * (width / 8) = p2.toNat := Nat.div_mul_cancel
         (Nat.dvd_of_mod_eq_zero a2)
       rw [Nat.add_mul_div_right _ _ bpos, Nat.add_mul_div_right _ _ bpos]
-      congr 1 <;> omega
+      set_option maxRecDepth 2048 in
+        congr 1 <;> omega
     have stackLen : T0.stack.length = stackLength - storeList.length := by
       rw [stackVal]; simp [rlen]; omega
     have word2 : p2 + bytesInWord width + bytesInWord width = p2 + 2 * bytesInWord width := by
