@@ -175779,5 +175779,32 @@
   ],
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with evaluate_io_events_lprefix_chain_typed in pan_props_local_typed_probe.out: lprefix_chain (IMAGE (λ(k :num). (fromList (SND (evaluate ((p :β prog),(s :(β, α) state) with clock := k))).ffi.io_events :io_event llist)) 𝕌(:num)). Lean keeps binder order p, s, renders lprefix_chain by HolLList.lprefixChain, the IMAGE family by the existential predicate over k with the fromList equality, fromList by HolLList.fromList, evaluate by the finite-support exact evaluator evaluateHOLFiniteState, and state by PanSemStateFiniteExact whose canonical finite-support locals/globals/code/eshapes fields carry fmap_as_finite_support; words_as_type_indexed_bitvec records the positive-width BitVec carrier and Type 0 FFI host. The proof compares k1 and k2, applies the tagged evaluate_add_clock_io_events_mono monotonicity to the smaller clock and uses the fromList prefix lemma, adding no premise or quantifier change beyond the recorded carrier translation."
+},
+{
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "MAP2_MAP",
+  "lean_path": "Flapjack/Pancake/PanPasses.lean",
+  "lean_name": "panPassesMap2MapHOL",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with MAP2_MAP_typed in pan_passes_local_typed_probe.out: ∀(xs :α list) (ys :β list). (MAP2 (g :α -> δ -> γ) xs (MAP (f :β -> δ) ys) :γ list) = (MAP2 (λ(x :α) (y :β). g x (f y)) xs ys :γ list). Lean binds the explicit quantifiers xs, ys first and the free variables g, f in first-occurrence order, renders MAP2 as List.zipWith and MAP as List.map, and proves the equation by List.zipWith_map_right. No carrier difference, hypothesis, or quantifier change."
+},
+{
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "MAP_MAP2",
+  "lean_path": "Flapjack/Pancake/PanPasses.lean",
+  "lean_name": "panPassesMapMap2HOL",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with MAP_MAP2_typed in pan_passes_local_typed_probe.out: ∀(xs :α list) (ys :β list). MAP (f :δ -> γ) (MAP2 (g :α -> β -> δ) xs ys) = (MAP2 (λ(x :α) (y :β). f (g x y)) xs ys :γ list). Lean binds the explicit quantifiers xs, ys first and the free variables f, g in first-occurrence order, renders MAP as List.map and MAP2 as List.zipWith, and proves the equation by List.map_zipWith. No carrier difference, hypothesis, or quantifier change."
+},
+{
+  "hol_path": "cakeml/pancake/pan_passesScript.sml",
+  "hol_name": "make_funcs_MAP",
+  "lean_path": "Flapjack/Pancake/PanPasses.lean",
+  "lean_name": "panPassesMakeFuncsMapHOL",
+  "statement_status": "reviewed_fmap_as_finite_support_result_observations",
+  "fmap_as_finite_support_result_observations": [
+    "crepToLoopMakeFuncsExactHOL"
+  ],
+  "reviewer": "Source comparison with make_funcs_MAP_typed in pan_passes_local_typed_probe.out: ∀(xs :(α # β list # γ) list). (make_funcs (MAP (λ((n :α),(ps :β list),(e :γ)). (n,ps,(f :γ -> δ) e)) xs) :α |-> num # num) = (make_funcs xs :α |-> num # num). Lean binds xs then f, keeps the polymorphic triple components (α, List β, γ) and the body-map function f independent, renders make_funcs by the imported tagged canonical finite-support result crepToLoopMakeFuncsExactHOL, and replaces the unqualified HOL map by that reviewed carrier. The observer qualifier fmap_as_finite_support_result_observations records that sole computed result producer in the statement signature, using its reviewed result witness and manifest row. The proof shows the entry list is unchanged because make_funcs ignores the third component. No hypothesis or quantifier change beyond the recorded carrier translation."
 }
 ]
