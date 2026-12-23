@@ -96,12 +96,14 @@ def panPrimopHOLExact {width : Nat} [NeZero width] :
       some (.rStruct [.val (.word result), .val (.word overflow)])
   | _, _ => none
 
-/-- HOL-shaped `shape_of_def` over `ValueHOL`: the typed original clauses are
-    captured in `pan_props_shape_res_var_probe.out`. The word-dimension
-    qualifier cannot currently be attached because `ValueHOL` contains the
-    reviewed BitVec carrier indirectly through `HolWordLab`; its checker does
-    not resolve nested owners. This definition remains untagged until that
-    representation is supported. -/
+/-- Original `shape_of_def` (`panSemScript.sml`): the typed original clauses
+    are captured in `pan_props_shape_res_var_probe.out`.  The `[NeZero width]`
+    binder renders HOL's positive `dimindex`, `ValueHOL`/`ShapeHOL` are the
+    exact tagged carriers, and `HolWordLab` resolves through its tagged
+    one-constructor `BitVec width` payload; `words_as_type_indexed_bitvec`
+    records only that word-dimension translation. -/
+@[hol "cakeml/pancake/semantics/panSemScript.sml" "shape_of_def"
+  (words_as_type_indexed_bitvec)]
 def shapeOfHOLExact {width : Nat} [NeZero width] :
     ValueHOL width → Flapjack.Pancake.PanLang.ShapeHOL
   | .val _ => .one

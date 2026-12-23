@@ -165,9 +165,24 @@ theorem holFmapAsFiniteSupportRelationWitness_State {C F : Type} :
       (∀ s : ClosSem.State C F, ClosSem.State.ofBroad s.toBroad = s) :=
   ClosSem.holFmapAsFiniteSupportRelationWitness_State
 
-/-- Initial closure state used in the flat-to-closure proof. It remains
-untagged because the state-valued function uses both finite-support state fields
-and a standalone finite-support code input, which no current qualifier covers. -/
+/-- Canonical map codec roundtrip for `initialStateProofSide`'s `code` input. -/
+theorem holFmapAsFiniteSupportParamWitness_initialStateProofSide_code
+    (code : HolFiniteMapExact Nat (Nat × ClosLang.Exp)) (key : Nat) :
+    (HolFiniteMapExact.ofBroadlookup (HolFiniteMapExact.toBroadlookup code)
+        code.finiteSupport).lookup key = code.lookup key ∧
+      HolFiniteMapExact.ofBroadlookup (HolFiniteMapExact.toBroadlookup code)
+        code.finiteSupport = code := by
+  constructor
+  · rfl
+  · cases code
+    rfl
+
+/-- Original `initial_state'_def`: initial closure state used in the
+    flat-to-closure proof, with the interpreter closure or unit as the global
+    value.  The closure carrier is the imported reviewed `ClosSem.State`, and
+    the standalone code input uses the canonical finite-map carrier. -/
+@[hol "cakeml/compiler/backend/proofs/flat_to_closProofScript.sml" "initial_state'_def"
+  (fmap_as_finite_support_parameter_state := [code])]
 def initialStateProofSide {C F : Type} (interpreter : Bool) (ffi : HolFfiState F)
     (maxApp : Nat) (code : HolFiniteMapExact Nat (Nat × ClosLang.Exp))
     (oracle : ClosSem.CompileOracle C) (compiler : ClosSem.Compiler C) (clock : Nat) : ClosSem.State C F :=

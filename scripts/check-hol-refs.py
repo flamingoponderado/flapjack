@@ -362,6 +362,9 @@ FMAP_AS_FINITE_SUPPORT_PARAMETER_PRODUCT_RESULT_RE = re.compile(
     r'\(\s*map_parameter\s*:=\s*([A-Za-z_][A-Za-z0-9_\']*)\s*\)\s*'
     r'\(\s*result_component\s*:=\s*([A-Za-z_][A-Za-z0-9_\']*)\s*\)\s*\)'
 )
+FMAP_AS_FINITE_SUPPORT_PARAMETER_STATE_RE = re.compile(
+    r'\(\s*fmap_as_finite_support_parameter_state\s*:=\s*\[([^]]*)\]\s*\)'
+)
 FMAP_PARAMETER_PREDICATE_DOMAIN_RE = re.compile(
     r'\(\s*fmap_as_finite_support_parameter_predicate_domain\s*:=\s*\[([^]]*)\]\s*\)'
 )
@@ -670,7 +673,8 @@ def hol_attribute_sites(lines: list[str], *, include_fmap_existentials: bool = F
                         include_fmap_cross_carrier: bool = False,
                         include_cake_display_word: bool = False,
                         include_str_tree_as_strings: bool = False,
-                        include_fmap_parameter_product_result: bool = False):
+                        include_fmap_parameter_product_result: bool = False,
+                        include_fmap_parameter_state: bool = False):
     """Yield HOL attributes, including attributes split across Lean lines."""
     comment_depth = 0
     start: int | None = None
@@ -923,6 +927,17 @@ def hol_attribute_sites(lines: list[str], *, include_fmap_existentials: bool = F
                     else:
                         positions = (matches[0].group(1), matches[0].group(2))
                     site += (positions,)
+                if include_fmap_parameter_state:
+                    matches = list(FMAP_AS_FINITE_SUPPORT_PARAMETER_STATE_RE.finditer(attribute))
+                    occurrences = attribute.count("fmap_as_finite_support_parameter_state")
+                    if occurrences == 0:
+                        state_parameters = ()
+                    elif occurrences != 1 or len(matches) != 1:
+                        state_parameters = ("",)
+                    else:
+                        state_parameters = tuple(
+                            field.strip() for field in matches[0].group(1).split(","))
+                    site += (state_parameters,)
                 yield site
         start = None
         chunks = []
@@ -1997,8 +2012,7 @@ CROSS_CARRIER_SITES = {
     ("cakeml/pancake/semantics/pan_itreeSemScript.sml", "bst_def"):
         ("Flapjack/Pancake/Semantics/PanItree/Handlers.lean", "bstHOL"),
     ("cakeml/compiler/backend/semantics/bviSemScript.sml", "bvl_to_bvi_def"):
-        ("Flapjack/Compiler/Backend/Semantics/BviProps/StateConversion.lean",
-         "bvlToBvi"),
+        ("Flapjack/Compiler/Backend/Semantics/BviSem/State.lean", "fromBvl"),
     ("cakeml/compiler/backend/semantics/bviSemScript.sml", "bvi_to_bvl_def"):
         ("Flapjack/Compiler/Backend/Semantics/BviSem/Apply.lean", "toBvl"),
 }
@@ -2107,6 +2121,7 @@ def parameter_has_hol_finite_map_binder(declaration_text: str, name: str) -> boo
 def fmap_as_finite_support_relation_errors(
     lines: list[str], entries: tuple[tuple[str, str], ...], module: str,
     declaration_text: str = "", *, audited_gc_store: bool = False,
+    body_text: str = "",
 ) -> list[str]:
     """Validate a multi-carrier finite-map relation qualifier.
 
@@ -2125,6 +2140,7 @@ def fmap_as_finite_support_relation_errors(
     """
     errors: list[str] = []
     audited_gc_header = ""
+    is_prop_definition = False
     # The multi-owner qualifier is for relations, not state-valued conversions.
     # Theorems and lemmas are proposition-valued by Lean construction. For a
     # definition or abbreviation, require a visibly Prop-valued result; this
@@ -2179,11 +2195,13 @@ def fmap_as_finite_support_relation_errors(
             result = header[colon + 1:].strip() if colon >= 0 else ""
             # A suffix alone is insufficient: a conditional can select a
             # data type in another branch. Check each top-level arrow domain.
-            if not plainly_prop_valued_result(result):
+            prop_result = plainly_prop_valued_result(result)
+            if not prop_result:
                 errors.append(
                     "fmap_as_finite_support_relation requires a visibly Prop-valued "
                     "definition; state-valued conversions need their own qualifier"
                 )
+            is_prop_definition = match.group(1) in ("def", "abbrev") and prop_result
     if len(set(entries)) != len(entries):
         errors.append("fmap_as_finite_support_relation entries must be distinct")
     local_types = structure_field_types(lines)
@@ -2278,11 +2296,16 @@ def fmap_as_finite_support_relation_errors(
             )
             continue
         if declaration_text and not relation_carrier_occurs(declaration_text, carrier):
-            errors.append(
-                f"fmap_as_finite_support_relation carrier `{carrier}` is not "
-                "named in the tagged declaration; the relation must be stated "
-                "over the carrier it qualifies"
-            )
+            body_only = (
+                is_prop_definition
+                and bool(body_text)
+                and relation_carrier_occurs(body_text, carrier))
+            if not body_only:
+                errors.append(
+                    f"fmap_as_finite_support_relation carrier `{carrier}` is not "
+                    "named in the tagged declaration; the relation must be stated "
+                    "over the carrier it qualifies"
+                )
         field_type = types.get(field, "")
         if not field_type:
             errors.append(
@@ -2881,6 +2904,90 @@ def fmap_parameter_product_result_errors(
     ok, message = has_fmap_result_witness(lines, decl_name, module)
     if not ok:
         errors.append(f"fmap_as_finite_support_parameter_product_result {message}")
+    return errors
+
+
+def fmap_parameter_state_errors(
+    lines: list[str], module: str, declaration_text: str, decl_name: str,
+    parameters: tuple[str, ...],
+) -> list[str]:
+    """Validate map input parameters plus a state-carrier result.
+
+    The qualifier names one or more explicit `HolFiniteMapExact` input binders
+    and requires the declaration to return a carrier structure with canonical
+    finite-map fields, resolved from the module or its imports. Each input needs
+    the same parameter codec witness as `fmap_as_finite_support_parameters`, and
+    the module needs a canonical carrier roundtrip witness. This records only
+    the canonical map representation; it does not establish HOL correspondence.
+    """
+    if not parameters:
+        return ["fmap_as_finite_support_parameter_state requires at least one binder"]
+    errors: list[str] = []
+    if len(set(parameters)) != len(parameters) or "" in parameters:
+        errors.append("fmap_as_finite_support_parameter_state binders must be distinct")
+    if not re.search(
+        rf"(?m)^\s*(?:@\[[\s\S]*?\]\s*)?(?:noncomputable\s+)?(?:private\s+)?"
+        rf"(?:protected\s+)?def\s+{re.escape(decl_name)}\b",
+        declaration_text,
+    ):
+        errors.append("fmap_as_finite_support_parameter_state requires a direct def")
+    header = declaration_text
+    for separator in (":=", "|"):
+        split = _split_top_level(header, (separator,))
+        if split is not None:
+            header = split[0]
+    colon = _last_top_level_colon(header)
+    if colon < 0:
+        errors.append("fmap_as_finite_support_parameter_state requires a visible result type")
+    local_types = structure_field_types(lines)
+    members = structure_field_map(lines)
+    imported = imported_structure_field_types(module, str(ROOT))
+    candidates: list[tuple[str, str, dict[str, str]]] = []
+    for name, types in local_types.items():
+        if (any("HolFiniteMapExact" in field_type for field_type in types.values())
+                and identifier_token_occurs(declaration_text, name)):
+            candidates.append((name, "local", types))
+    for name, declarations in imported.items():
+        for source, _names, types in declarations:
+            if not any("HolFiniteMapExact" in field_type for field_type in types.values()):
+                continue
+            matched = False
+            for full in _qualified_word_owner_names(source, name, str(ROOT)):
+                tail = ".".join(full.split(".")[-2:])
+                if re.search(
+                    rf"(?<![A-Za-z0-9_'.]){re.escape(full)}(?![A-Za-z0-9_'.])",
+                    declaration_text,
+                ) or (tail != full and re.search(
+                    rf"(?<![A-Za-z0-9_'.]){re.escape(tail)}(?![A-Za-z0-9_'.])",
+                    declaration_text,
+                )):
+                    matched = True
+            if matched:
+                candidates.append((name, source, types))
+    unique: list[tuple[str, str, dict[str, str]]] = []
+    seen: set[tuple[str, str]] = set()
+    for candidate in candidates:
+        key = (candidate[0], candidate[1])
+        if key not in seen:
+            seen.add(key)
+            unique.append(candidate)
+    if len(unique) != 1:
+        errors.append(
+            "fmap_as_finite_support_parameter_state requires the result carrier to "
+            "resolve to exactly one structure with a HolFiniteMapExact field")
+    else:
+        owning, source, _types = unique[0]
+        carrier_witness = (
+            has_fmap_witness(lines, owning, members.keys())
+            or (source != "local" and has_fmap_relation_witness(lines, owning)))
+        if not carrier_witness:
+            errors.append(
+                "fmap_as_finite_support_parameter_state requires a same-module "
+                f"checked canonical carrier witness for `{owning}`")
+    errors.extend(
+        "fmap_as_finite_support_parameter_state " + message
+        for message in fmap_as_finite_support_parameters_errors(
+            lines, module, declaration_text, decl_name, parameters))
     return errors
 
 
@@ -7559,7 +7666,7 @@ def main(argv: list[str]) -> int:
              write_word64_existential_inhabitants, hol_unused_existential_inhabitants,
              hol_choice_inhabitants, fmap_cross_carrier, fmap_empty,
              cake_display_word, str_tree_as_strings,
-             fmap_parameter_product_result) in hol_attribute_sites(
+             fmap_parameter_product_result, fmap_parameter_state) in hol_attribute_sites(
                 lines, include_fmap_existentials=True,
                 include_word_dimension_width=True,
                 include_fmap_function=True,
@@ -7587,6 +7694,7 @@ def main(argv: list[str]) -> int:
                 include_cake_display_word=True,
                 include_str_tree_as_strings=True,
                 include_fmap_parameter_product_result=True,
+                include_fmap_parameter_state=True,
              ):
             where = f"{rel}:{number}"
             gc_ref = (hol_path, hol_name) == (
@@ -8032,6 +8140,30 @@ def main(argv: list[str]) -> int:
                         lean_decl, fmap_parameter_product_result,
                     )
                 )
+            if fmap_parameter_state:
+                if (list_fields or names_fields or boundary_fields or fmap_fields
+                        or fmap_result or fmap_relation or fmap_equalities
+                        or fmap_parameters or fmap_existentials
+                        or fmap_function_positions
+                        or fmap_heterogeneous_function_positions
+                        or fmap_tuple or fmap_empty or fmap_universals
+                        or fmap_equality or result_observations
+                        or dimension_width is not None or dimension_widths
+                        or reals_cuts or nested_list_rel or predicate_domain
+                        or generalise_map or generalise_length
+                        or infer_subst_submap or words_bitvec
+                        or fmap_parameter_product_result):
+                    errors.append(
+                        f"{where}: fmap_as_finite_support_parameter_state is "
+                        "mutually exclusive with other representation qualifiers"
+                    )
+                errors.extend(
+                    f"{where}: {error}"
+                    for error in fmap_parameter_state_errors(
+                        lines, module, tagged_declaration_text(lines, number),
+                        lean_decl, fmap_parameter_state,
+                    )
+                )
             if fmap_existentials:
                 if fmap_universals and tmc_ref:
                     errors.extend(f"{where}: {error}" for error in tmc_hypothesis_map_witness_errors(lines))
@@ -8091,6 +8223,7 @@ def main(argv: list[str]) -> int:
                     for error in fmap_as_finite_support_relation_errors(
                         lines, fmap_relation, rel, tagged_declaration_text(lines, number),
                         audited_gc_store=gc_ref or gc_lemma_ref,
+                        body_text=tagged_declaration_source(lines, number),
                     )
                 )
             if fmap_equalities:

@@ -5002,6 +5002,7 @@ import Flapjack.Compiler.Backend.WordCopy.Proofs.Correct
 import Flapjack.Misc.Logroot
 import Flapjack.Misc.PredSet
 import Flapjack.Misc.Bit
+import Flapjack.Misc.SumNum
 import Flapjack.Misc.Alignment
 import Flapjack.Misc.Alignment.Production
 import Flapjack.Compiler.Backend.LabToTarget.ShareMemDomain

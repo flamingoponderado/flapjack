@@ -16,11 +16,12 @@ Counterparts of `cakeml/compiler/backend/semantics/bviSemScript.sml`'s
 `clock` and `ffi` from the BVL state, so each component equation holds by
 construction.
 
-Tags: the state-valued conversion carries the cross-carrier qualifier, which
-records that `bvlToBvi` copies the canonical `refs` map between the two state
-carriers.  The component theorems take the qualifier their own signature needs
-(a standalone finite-map parameter for `_with_refs`) and a plain tag otherwise;
-their statements are unchanged from the typed HOL capture.
+The state-valued conversion is the tagged `BviSem.fromBvl` in `BviSem/State.lean`,
+which records that it copies the canonical `refs` map between the two state
+carriers; the executable BVI semantics calls it directly.  These component
+theorems state the same equations over `fromBvl` and take the qualifier their
+own signature needs (a standalone finite-map parameter for `_with_refs`) and a
+plain tag otherwise; their statements are unchanged from the typed HOL capture.
 
 `bvi_to_bvl` is not ported here: its HOL record literal leaves `globals`,
 `compile` and `compile_oracle` at `ARB`, which needs an inhabitant for the
@@ -31,26 +32,12 @@ namespace Flapjack.Compiler.Backend.Semantics.BviProps
 open Flapjack.Compiler.Backend
 open Flapjack.Compiler.Backend.BviSem Flapjack.Compiler.Backend.BvlSem
 
-/-- Original `bvl_to_bvi_def`: carry the BVL `refs`, `clock` and `ffi` into the
-    BVI state and leave every other field alone. -/
-@[hol "cakeml/compiler/backend/semantics/bviSemScript.sml" "bvl_to_bvi_def"
-  (fmap_as_finite_support_cross_carrier :=
-    (src := «BvlSem.State») (dst := BviState) (fields := [refs]))]
-def bvlToBvi {C F : Type} (s : BvlSem.State C F) (t : BviState C F) : BviState C F :=
-  { t with refs := s.refs, clock := s.clock, ffi := s.ffi }
-
-/-- The field copy is exact: the BVI state built from a BVL state carries that
-    state's `refs`. -/
-theorem holFmapAsFiniteSupportCrossCarrierWitness_bvlToBvi {C F : Type}
-    (s : BvlSem.State C F) (t : BviState C F) :
-    (bvlToBvi s t).refs = s.refs := rfl
-
 /-- Original `bvl_to_bvi_with_refs`. -/
 @[hol "cakeml/compiler/backend/semantics/bviPropsScript.sml" "bvl_to_bvi_with_refs"
   (fmap_as_finite_support_parameters := [y])]
 theorem bvlToBvi_with_refs {C F : Type} (x : State C F)
     (y : HolFiniteMapExact Nat (Ref Value)) (z : BviState C F) :
-    bvlToBvi { x with refs := y } z = { bvlToBvi x z with refs := y } := rfl
+    fromBvl { x with refs := y } z = { fromBvl x z with refs := y } := rfl
 
 /-- Canonical map codec roundtrip for `bvl_to_bvi_with_refs`'s `refs` input. -/
 theorem holFmapAsFiniteSupportParamWitness_bvlToBvi_with_refs_y
@@ -65,23 +52,23 @@ theorem holFmapAsFiniteSupportParamWitness_bvlToBvi_with_refs_y
 /-- Original `bvl_to_bvi_with_clock`. -/
 @[hol "cakeml/compiler/backend/semantics/bviPropsScript.sml" "bvl_to_bvi_with_clock"]
 theorem bvlToBvi_with_clock {C F : Type} (x : State C F) (y : Nat) (z : BviState C F) :
-    bvlToBvi { x with clock := y } z = { bvlToBvi x z with clock := y } := rfl
+    fromBvl { x with clock := y } z = { fromBvl x z with clock := y } := rfl
 
 /-- Original `bvl_to_bvi_with_ffi`. -/
 @[hol "cakeml/compiler/backend/semantics/bviPropsScript.sml" "bvl_to_bvi_with_ffi"]
 theorem bvlToBvi_with_ffi {C F : Type} (x : State C F) (y : HolFfiState F)
     (z : BviState C F) :
-    bvlToBvi { x with ffi := y } z = { bvlToBvi x z with ffi := y } := rfl
+    fromBvl { x with ffi := y } z = { fromBvl x z with ffi := y } := rfl
 
 /-- Original `bvl_to_bvi_code`. -/
 @[hol "cakeml/compiler/backend/semantics/bviPropsScript.sml" "bvl_to_bvi_code"]
 theorem bvlToBvi_code {C F : Type} (x : State C F) (y : BviState C F) :
-    (bvlToBvi x y).code = y.code := rfl
+    (fromBvl x y).code = y.code := rfl
 
 /-- Original `bvl_to_bvi_clock`. -/
 @[hol "cakeml/compiler/backend/semantics/bviPropsScript.sml" "bvl_to_bvi_clock"]
 theorem bvlToBvi_clock {C F : Type} (x : State C F) (y : BviState C F) :
-    (bvlToBvi x y).clock = x.clock := rfl
+    (fromBvl x y).clock = x.clock := rfl
 
 /-- Original `bvi_to_bvl_refs`: the conversion carries the BVI state's
     references. -/
@@ -113,11 +100,11 @@ theorem bviToBvl_ffi {C F : Type} (x : BviState C F) :
 @[hol "cakeml/compiler/backend/semantics/bviPropsScript.sml"
   "bvi_to_bvl_to_bvi_with_ffi"]
 theorem bviToBvl_toBvi_with_ffi {C F : Type} (x : BviState C F) (f : HolFfiState F) :
-    bvlToBvi { toBvl x with ffi := f } x = { x with ffi := f } := rfl
+    fromBvl { toBvl x with ffi := f } x = { x with ffi := f } := rfl
 
 /-- Original `bvl_to_bvi_id`: converting a BVI state to BVL and back is the
     identity. -/
 @[hol "cakeml/compiler/backend/semantics/bviPropsScript.sml" "bvl_to_bvi_id"]
-theorem bvlToBvi_id {C F : Type} (s : BviState C F) : bvlToBvi (toBvl s) s = s := rfl
+theorem bvlToBvi_id {C F : Type} (s : BviState C F) : fromBvl (toBvl s) s = s := rfl
 
 end Flapjack.Compiler.Backend.Semantics.BviProps

@@ -6,19 +6,15 @@ public import Mathlib.Data.Nat.Bitwise
 @[expose] public section
 
 /-!
-# HOL `bit` `BIT` and the misc `BIT_11` family
+# HOL `bit` `BITS` and the misc `BIT_11` family
 
-`BIT b n` (`bitScript.sml:47`) is bit `b` of `n`, rendered as `Nat.testBit`.
-The Mathlib bitwise import lives here rather than in `Flapjack.Misc.Bit` so
-that the `LOG2` users keep their simp set unchanged.
+`BIT b n` (`bitScript.sml:47`) now lives in `Flapjack.Misc.Bit` as
+`holBit b n = n.testBit b`; the `BITS` renderer and the `BIT_11` family live
+here. The Mathlib bitwise import lives here rather than in `Flapjack.Misc.Bit`
+so that the `LOG2` and `BIT` users keep their simp set unchanged.
 -/
 
 namespace Flapjack
-
-/-- HOL `BIT` (`bitScript.sml:47`): `BIT b n = (BITS b b n = 1)`, the bit `b`
-of `n` (least significant bit is bit 0). -/
-@[hol "HOL/src/num/extra_theories/bitScript.sml" "BIT_def"]
-def holBit (b n : Nat) : Bool := n.testBit b
 
 /-- Original `NOT_BIT_GT_TWOEXP`: a number below `2 ^ i` has no set bit `i`. -/
 @[hol "HOL/src/num/extra_theories/bitScript.sml" "NOT_BIT_GT_TWOEXP"]

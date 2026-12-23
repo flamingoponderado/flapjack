@@ -505,6 +505,10 @@ elab "#emit_hol_ref_export" : command => do
           qualifiers := qualifiers ++ [
             ("fmap_as_finite_support_parameter_product_result",
               toJson ref.fmapAsFiniteSupportParameterProductResult)]
+        if !ref.fmapAsFiniteSupportParameterState.isEmpty then
+          qualifiers := qualifiers ++ [
+            ("fmap_as_finite_support_parameter_state",
+              toJson ref.fmapAsFiniteSupportParameterState)]
         if ref.fmapAsFiniteSupportParameterObservations then
           qualifiers := qualifiers ++ [("fmap_as_finite_support_parameter_observations", toJson true)]
         if !ref.fmapAsFiniteSupportParameterPredicateDomain.isEmpty then

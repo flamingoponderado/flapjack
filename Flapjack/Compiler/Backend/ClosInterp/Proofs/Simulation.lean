@@ -10,10 +10,19 @@ full cross-language review. -/
 namespace Flapjack.Compiler.Backend.ClosInterp
 open Flapjack.SemanticPrimitivesHOL
 
-/-- Evaluations and applications with at most the given clock are simulated
-in related interpreter states, possibly with additional target clock. This
-remains untagged: the finite-map qualifier cannot identify the imported state
-carrier from this definition's signature, which mentions it only in the body. -/
+/-- The closure state's finite-map fields roundtrip through their lookup view. -/
+theorem holFmapAsFiniteSupportRelationWitness_ClosSem.State {C F : Type} :
+    (∀ s : ClosSem.StateBroad C F, (ClosSem.State.ofBroad s).toBroad = s) ∧
+      (∀ s : ClosSem.State C F, ClosSem.State.ofBroad s.toBroad = s) :=
+  ClosSem.holFmapAsFiniteSupportWitness
+
+/-- Original `interp_assum_def`: evaluations and applications with at most the
+given clock are simulated in related interpreter states, possibly with
+additional target clock.  The relation body traverses the imported reviewed
+`ClosSem.State` carrier, whose `refs` and `code` fields use the canonical
+finite-map translation (body-only reachability recorded by the qualifier). -/
+@[hol "cakeml/compiler/backend/proofs/clos_interpProofScript.sml" "interp_assum_def"
+  (fmap_as_finite_support_relation := [ClosSem.State.refs, ClosSem.State.code])]
 def InterpAssum (C F : Type) (bound : Nat) : Prop :=
   (∀ (expressions : List ClosLang.Exp) (source : ClosSem.State C F)
       (env : List ClosSem.Value) (target : ClosSem.State C F)

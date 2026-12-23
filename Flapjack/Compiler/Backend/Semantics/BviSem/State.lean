@@ -105,11 +105,21 @@ private theorem fixClock_imp {C F D G R : Type} (s : BviState C F) (x : R × Bvi
   subst h2
   exact Nat.min_le_left s.clock st0.clock
 
-/-- Copy the shared reference, clock and FFI fields from BVL to BVI. This
-follows HOL bvl_to_bvi_def but is untagged until a qualifier covers the
-state-valued conversion between both finite-map carriers. -/
+/-- Original `bvl_to_bvi_def`: copy the shared reference, clock and FFI fields
+    from BVL to BVI and leave every other field alone.  The executable BVI
+    semantics uses this reviewed conversion; the component laws live in the
+    `bviPropsScript` counterpart. -/
+@[hol "cakeml/compiler/backend/semantics/bviSemScript.sml" "bvl_to_bvi_def"
+  (fmap_as_finite_support_cross_carrier :=
+    (src := «BvlSem.State») (dst := BviState) (fields := [refs]))]
 def fromBvl {C F : Type} (source : BvlSem.State C F) (target : BviState C F) : BviState C F :=
   { target with refs := source.refs, clock := source.clock, ffi := source.ffi }
+
+/-- The cross-carrier witness for `fromBvl`: the built BVI state carries the
+    source BVL state's canonical `refs` map. -/
+theorem holFmapAsFiniteSupportCrossCarrierWitness_fromBvl {C F : Type}
+    (source : BvlSem.State C F) (target : BviState C F) :
+    (fromBvl source target).refs = source.refs := rfl
 
 /-- Apply the same source field update to the explicit lookup views. This
 independent operation supports review of the cross-carrier representation. -/

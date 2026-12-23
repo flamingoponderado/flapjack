@@ -544,9 +544,53 @@ theorem holPrune_eq_bisimilar_up_to_oom {α ε : Type} (exact : Bool)
         · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
             ⟨d, f, g, h1, h2, ih (f x) (g x) (hrec x hx) hxs⟩))))
 
+/-- HOL `make_ffi_simps` (`backend_itreeProofScript.sml:102`). -/
+@[hol "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml"
+  "make_ffi_simps" 102]
+theorem holMakeFfi_simps (l : List (HolFfiOutcome ⊕ List (BitVec 8))) :
+    (holMakeFfi l).oracle = holListOracle ∧
+      (holMakeFfi l).ioEvents = [] ∧
+      (holMakeFfi l).ffiState = l := by
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- HOL `list_oracle_apply` (`backend_itreeProofScript.sml:110`). -/
+@[hol "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml"
+  "list_oracle_apply" 110]
+theorem holListOracle_apply {α β γ : Type} (name : α)
+    (l : List (HolFfiOutcome ⊕ List (BitVec 8))) (ws1 : β) (ws2 : γ) :
+    holListOracle name l ws1 ws2 =
+      (match l with
+       | [] => .final .diverged
+       | .inl outcome :: _ => .final outcome
+       | .inr bytes :: rest => .ret rest bytes) := by
+  cases l with
+  | nil => rfl
+  | cons head tail =>
+      cases head with
+      | inl outcome => rfl
+      | inr bytes => rfl
+
+/-- HOL `trace_rel_simps` (`backend_itreeProofScript.sml:114`): the first three
+    constructors of `trace_rel` as a conjunction. -/
+@[hol "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml"
+  "trace_rel_simps" 114]
+theorem holTraceRel_simps {α : Type} :
+    (∀ (exact : Bool) (io : List α),
+      HolTraceRel exact (io, none) (io, none)) ∧
+      (∀ (exact : Bool) (io : List α),
+        HolTraceRel exact (io, some .termination) (io, some .termination)) ∧
+      ∀ (e : AltSemantics.FfiEvent) (exact : Bool) (io : List α)
+        (r : HolFfiOutcome),
+        HolTraceRel exact (io, some (.finalFFI e r))
+          (io, some (.finalFFI e r)) := by
+  exact ⟨fun exact io => HolTraceRel.none exact io,
+    fun exact io => HolTraceRel.termination exact io,
+    fun e exact io r => HolTraceRel.finalFFI exact io e r⟩
+
 /-- HOL `trace_rel_CONS` (`backend_itreeProofScript.sml:123-129`).  The proof
     is longer than 2x HOL's proof because the indexed constructors and prefix
     case are inverted explicitly (disclosed in the manifest). -/
+-- Proof length: HOL 2 lines; Lean 23 proof lines (about 11.5x).
 @[hol "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml"
   "trace_rel_CONS" 123]
 theorem holTraceRelCons {α : Type} (exact : Bool) (io1 : α) (ios1 : List α)
@@ -577,6 +621,32 @@ theorem holTraceRelCons {α : Type} (exact : Bool) (io1 : α) (ios1 : List α)
     | outOfMemory _ _ _ hprefix =>
         exact HolTraceRel.outOfMemory (io1 :: ios1) res1 (io1 :: ios2)
           (List.cons_prefix_cons.mpr ⟨rfl, hprefix⟩)
+
+/-- HOL `ffi_invariant_simps` (`backend_itreeProofScript.sml:131`).  The HOL
+    free variables `e` and `g` are named `eVis` and `gVis` to avoid shadowing
+    the bound `e` in the first conjunct; the statement is alpha-equivalent. -/
+-- Proof length: HOL 1 line; Lean 4 proof lines + 40 helper lines (about 44x).
+@[hol "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml"
+  "ffi_invariant_simps" 131 (total_function_inhabitants := [ρ])]
+theorem HolFfiInvariant_simps {A B γ ε ρ : Type} [Nonempty ρ]
+    (f : (A × B × List γ) → HolFfiOutcome → ρ) (x : ρ)
+    (eVis : A × B × List γ)
+    (gVis : (HolFfiOutcome ⊕ List ε) →
+      HolDivItree (HolFfiOutcome ⊕ List ε) (A × B × List γ) ρ) :
+    (HolFfiInvariant (δ := ε) f (holDivTreeRet x) ↔
+      ∀ (e : A × B × List γ) (input : HolFfiOutcome), x ≠ f e input) ∧
+    (HolFfiInvariant (δ := ε) f holDivDiv ↔ True) ∧
+    (HolFfiInvariant (δ := ε) f (holDivVis eVis gVis) ↔
+      (∀ outcome : HolFfiOutcome,
+        gVis (.inl outcome) = holDivTreeRet (f eVis outcome)) ∧
+      (∀ input : List ε, input.length ≠ eVis.2.2.length →
+        gVis (.inr input) = holDivTreeRet (f eVis .failed)) ∧
+      ∀ input : List ε, input.length = eVis.2.2.length →
+        HolFfiInvariant f (gVis (.inr input))) := by
+  refine ⟨?_, ?_, ?_⟩
+  · exact holFfiInvariant_ret f x
+  · simp [holFfiInvariant_div]
+  · exact holFfiInvariant_vis f eVis gVis
 
 /-- HOL `extend_no_oom` (`backend_itreeProofScript.sml:173-180`).  The proof
     is slightly longer than 2x HOL's short proof because the flag and
@@ -950,9 +1020,12 @@ private theorem tracePrefix_two_vis_inr_mismatch {ρ : Type} [Nonempty ρ]
   rw [tracePrefix_one_ret]
   rw [if_pos hne]
 
-private theorem holTraceRel_prefix {α : Type} {exact : Bool}
-    {a : List α × Option ItreeResult}
-    {b : List α × Option TargetItreeResult}
+/-- HOL `trace_rel_prefix` (`backend_itreeProofScript.sml:117`). -/
+@[hol "cakeml/compiler/backend/proofs/backend_itreeProofScript.sml"
+  "trace_rel_prefix" 117]
+theorem holTraceRel_prefix {α : Type} (exact : Bool)
+    (a : List α × Option ItreeResult)
+    (b : List α × Option TargetItreeResult)
     (h : HolTraceRel exact a b) : b.1 <+: a.1 := by
   cases h with
   | none => exact List.prefix_refl _

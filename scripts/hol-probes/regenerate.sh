@@ -5321,10 +5321,117 @@ run_probe hol_statetransformer_typed_probeScript.sml hol_statetransformer_typed_
 run_probe hol_alignment_words_typed_probeScript.sml hol_alignment_words_typed_probe.out \
   align_def_typed aligned_def_typed byte_align_def_typed byte_aligned_def_typed aligned_add_sub_typed word_slice_def_typed w2s_def_typed word_to_hex_string_def_typed word_replicate_def_typed \
   align_ls_typed aligned_between_typed WORD_LOWER_EQ_TRANS_typed \
+  align_shift_typed align_w2n_typed aligned_w2n_typed aligned_align_typed \
+  align_0_typed align_align_typed align_aligned_typed \
+  byte_align_aligned_typed byte_aligned_add_typed \
+  align_bitwise_and_typed aligned_bitwise_and_typed aligned_0_typed \
+  aligned_add_sub_cor_typed aligned_imp_typed MOD_0_aligned_typed \
+  aligned_ge_dim_typed lt_align_eq_0_typed pow2_eq_0_typed \
+  aligned_pow2_typed aligned_or_typed aligned_lsl_leq_typed \
+  aligned_lsl_typed aligned_mul_shift_1_typed aligned_add_sub_prod_typed \
+  align_lo_typed align_align_MAX_typed aligned_add_pow_typed \
+  aligned_1_lsb_typed align_add_aligned_typed word_msb_align_typed \
+  align_add_aligned_gen_typed align_sub_typed aligned_add_sub_123_typed \
+  aligned_extract_typed aligned_bit_count_upto_typed \
+  word_lsb_def_typed word_msb_def_typed word_bits_def_typed \
+  word_extract_def_typed bit_count_upto_def_typed \
+  bit_count_upto_is_zero_typed SUM_def_typed word_add_n2w_typed \
+  word_mul_n2w_typed word_lsb_n2w_typed word_msb_n2w_typed w2w_id_typed \
+  WORD_NEG_LMUL_typed word_1_lsl_typed WORD_EXTRACT_ID_typed \
+  word_bit_def_typed word_lsb_typed word_msb_typed bit_count_def_typed \
+  bit_count_upto_0_typed bit_count_upto_SUC_typed bit_count_is_zero_typed \
+  WORD_BITS_OVER_BITWISE_typed WORD_w2w_OVER_BITWISE_typed \
+  WORD_EXTRACT_OVER_BITWISE_typed WORD_SLICE_OVER_BITWISE_typed \
+  WORD_BITS_MIN_HIGH_typed WORD_BITS_COMP_THM_typed WORD_BITS_EXTRACT_typed \
+  WORD_BITS_LSR_typed WORD_BITS_ZERO_typed WORD_BITS_ZERO2_typed \
+  WORD_BITS_ZERO3_typed WORD_ALL_BITS_typed EXTRACT_ALL_BITS_typed \
+  WORD_SLICE_THM_typed WORD_SLICE_ZERO_typed WORD_SLICE_ZERO2_typed \
+  WORD_SLICE_BITS_THM_typed WORD_BITS_SLICE_THM_typed \
+  WORD_SLICE_COMP_THM_typed aligned_numeric_typed w2n_w2w_le_typed \
+  w2w_lt_typed w2w_0_typed WORD_w2w_EXTRACT_typed WORD_BIT_BITS_typed \
+  WORD_BITS_LT_typed WORD_EXTRACT_LT_typed WORD_EXTRACT_ZERO_typed \
+  WORD_EXTRACT_ZERO2_typed WORD_EXTRACT_ZERO3_typed \
+  WORD_EXTRACT_MIN_HIGH_typed WORD_EXTRACT_COMP_THM_typed w2n_11_typed \
+  w2n_lt_typed word_0_n2w_typed word_1_n2w_typed w2n_eq_0_typed \
+  word_0_typed word_eq_0_typed word_bit_typed word_bit_n2w_typed \
+  WORD_EQ_typed WORD_ADD_0_typed WORD_ADD_ASSOC_typed \
+  WORD_MULT_ASSOC_typed WORD_ADD_COMM_typed WORD_MULT_COMM_typed \
+  WORD_MULT_CLAUSES_typed WORD_LEFT_ADD_DISTRIB_typed \
+  WORD_RIGHT_ADD_DISTRIB_typed WORD_ADD_SUB_ASSOC_typed \
+  WORD_ADD_SUB_SYM_typed WORD_ADD_LINV_typed WORD_ADD_RINV_typed \
+  WORD_SUB_REFL_typed WORD_SUB_ADD2_typed WORD_ADD_SUB_typed \
+  WORD_SUB_ADD_typed WORD_ADD_EQ_SUB_typed WORD_ADD_INV_0_EQ_typed \
+  WORD_EQ_ADD_LCANCEL_typed WORD_EQ_ADD_RCANCEL_typed \
+  WORD_NEG_0_typed WORD_NEG_ADD_typed WORD_NEG_NEG_typed \
+  WORD_SUB_RNEG_typed WORD_SUB_SUB_typed WORD_SUB_SUB2_typed \
+  WORD_EQ_SUB_LADD_typed WORD_EQ_SUB_RADD_typed WORD_EQ_SUB_ZERO_typed \
+  WORD_LCANCEL_SUB_typed WORD_RCANCEL_SUB_typed WORD_SUB_PLUS_typed \
+  WORD_SUB_LZERO_typed WORD_SUB_RZERO_typed WORD_ADD_LID_UNIQ_typed \
+  WORD_ADD_RID_UNIQ_typed WORD_SUM_ZERO_typed WORD_EQ_NEG_typed \
+  WORD_NEG_EQ_typed WORD_NEG_EQ_0_typed WORD_SUB_LNEG_typed \
+  WORD_ADD_SUB2_typed WORD_ADD_SUB3_typed WORD_SUB_SUB3_typed \
+  WORD_SUB_NEG_typed WORD_NEG_SUB_typed WORD_SUB_TRIANGLE_typed \
+  WORD_NEG_RMUL_typed WORD_NEG_MUL_typed WORD_NEG1_MUL_LCANCEL_typed \
+  WORD_NEG1_MUL_RCANCEL_typed WORD_LEFT_SUB_DISTRIB_typed \
+  WORD_RIGHT_SUB_DISTRIB_typed WORD_LITERAL_MULT_typed \
+  WORD_LITERAL_ADD_typed WORD_SUB_INTRO_typed n2w_SUC_typed \
+  n2w_sub_typed n2w_sub_eq_0_typed word_bit_0_typed word_bit_thm_typed \
+  word_bit_and_typed word_bit_or_typed WORD_NOT_NOT_typed \
+  WORD_DE_MORGAN_THM_typed WORD_NOT_XOR_typed WORD_AND_CLAUSES_typed \
+  WORD_OR_CLAUSES_typed WORD_XOR_CLAUSES_typed WORD_AND_ASSOC_typed \
+  WORD_OR_ASSOC_typed WORD_XOR_ASSOC_typed WORD_AND_COMM_typed \
+  WORD_OR_COMM_typed WORD_XOR_COMM_typed WORD_AND_IDEM_typed \
+  WORD_OR_IDEM_typed WORD_AND_ABSORD_typed WORD_OR_ABSORB_typed \
+  WORD_AND_COMP_typed WORD_OR_COMP_typed WORD_XOR_COMP_typed \
+  WORD_RIGHT_AND_OVER_OR_typed WORD_RIGHT_OR_OVER_AND_typed \
+  WORD_RIGHT_AND_OVER_XOR_typed WORD_LEFT_AND_OVER_OR_typed \
+  WORD_LEFT_OR_OVER_AND_typed WORD_LEFT_AND_OVER_XOR_typed WORD_XOR_typed \
+  word_T_typed WORD_NEG_1_typed word_bit_0_word_T_typed \
+  word_lsb_word_T_typed word_msb_word_T_typed word_T_not_zero_typed \
+  word_bit_lsl_typed word_bit_test_typed WORD_NEG_typed WORD_NOT_typed \
+  WORD_NOT_0_typed WORD_NOT_T_typed WORD_NEG_T_typed WORD_MULT_SUC_typed \
+  WORD_ADD_OR_typed WORD_ADD_XOR_typed WORD_AND_EXP_SUB1_typed \
+  WORD_ADD_BIT0_typed WORD_ADD_BIT_typed word_and_lsl_eq_0_typed \
+  word_1comp_n2w_typed word_2comp_n2w_typed WORD_MUL_LSL_typed \
+  WORD_ADD_LSL_typed WORD_2COMP_LSL_typed LSR_BITWISE_typed \
+  LSL_BITWISE_typed ASR_ADD_typed LSR_ADD_typed LSL_ADD_typed \
+  ASR_LIMIT_typed ASR_UINT_MAX_typed LSR_LIMIT_typed LSL_LIMIT_typed \
+  LSL_ONE_typed ROR_UINT_MAX_typed SHIFT_ZERO_typed ZERO_SHIFT_typed \
+  ROR_ADD_typed ROR_CYCLE_typed ROR_MOD_typed ROL_MOD_typed ROR_ROL_typed \
+  FCP_T_F_typed WORD_NEG_1_T_typed WORD_MSB_1COMP_typed \
+  w2n_minus1_typed w2n_plus1_typed NOT_UINTMAXw_typed NOT_0w_typed \
+  WORD_NAND_NOT_AND_typed WORD_NOR_NOT_OR_typed \
+  WORD_XNOR_NOT_XOR_typed w2n_n2w_typed n2w_w2n_typed \
+  word_nchotomy_typed n2w_mod_typed n2w_11_typed \
+  ranged_word_nchotomy_typed n2w_dimword_typed dimindex_1_cases_typed \
+  word_2comp_dimindex_1_typed mod_dimindex_typed WORD_SUB_typed \
+  word_nand_def_typed word_nor_def_typed word_xnor_def_typed \
+  ROL_ADD_typed ROR_BITWISE_typed ROL_BITWISE_typed \
+  WORD_LOWER_TRANS_typed \
+  WORD_LOWER_EQ_LOWER_TRANS_typed WORD_LOWER_LOWER_EQ_TRANS_typed \
+  WORD_LOWER_EQ_CASES_typed WORD_LOWER_CASES_typed \
+  WORD_LOWER_CASES_IMP_typed WORD_LOWER_ANTISYM_typed \
+  WORD_LOWER_EQ_ANTISYM_typed WORD_LOWER_EQ_REFL_typed \
+  WORD_LOWER_EQUAL_ANTISYM_typed WORD_LOWER_IMP_LOWER_OR_EQ_typed \
+  WORD_LOWER_REFL_typed WORD_LOWER_LOWER_CASES_typed \
+  WORD_NOT_HIGHER_typed WORD_LOWER_NOT_EQ_typed WORD_NOT_LOWER_EQ_typed \
+  WORD_HIGHER_typed WORD_HIGHER_EQ_typed WORD_NOT_LOWER_typed \
+  WORD_NOT_LOWER_EQUAL_typed WORD_LOWER_OR_EQ_typed \
+  WORD_HIGHER_OR_EQ_typed WORD_0_LS_typed WORD_LS_T_typed \
+  WORD_LS_word_0_typed WORD_LO_word_0_typed WORD_LS_word_T_typed \
+  WORD_LO_word_T_typed word_ls_n2w_typed word_hi_n2w_typed \
+  word_lo_n2w_typed word_hs_n2w_typed word_sub_w2n_typed \
+  word_modify_def_typed WORD_MODIFY_BIT_typed w2w_typed sw2sw_typed \
+  sw2sw_id_typed w2w_w2w_typed word_reverse_def_typed \
+  word_reverse_0_typed word_reverse_word_T_typed sw2sw_word_T_typed \
+  sw2sw_sw2sw_typed sw2sw_w2w_typed sw2sw_w2w_add_typed sw2sw_0_typed \
+  word_reverse_thm_typed w2n_add_typed w2n_add_2_typed w2w_eq_n2w_typed \
+  word_extract_eq_n2w_typed SUC_WORD_PRED_typed WORD_PRED_THM_typed \
+  LSR_LESS_typed \
   "$repo_dir/HOL/src/n-bit/alignmentScript.sml" "$cake_dir/pancake"
 
 run_probe hol_byte_typed_probeScript.sml hol_byte_typed_probe.out \
-  byte_index_def_typed get_byte_def_typed word_to_bytes_def_typed word_to_bytes_aux_def_typed get_byte_set_byte_typed set_byte_def_typed word_of_bytes_def_typed word_slice_alt_def_typed bytes_to_word_def_typed bytes_in_word_def_typed bytes_to_word_same_typed set_byte_change_a_typed \
+  byte_index_def_typed get_byte_def_typed word_to_bytes_def_typed word_to_bytes_aux_def_typed get_byte_set_byte_typed set_byte_def_typed word_of_bytes_def_typed word_slice_alt_def_typed bytes_to_word_def_typed bytes_in_word_def_typed bytes_to_word_same_typed set_byte_change_a_typed word_slice_alt_zero_typed word_slice_alt_empty_typed word_slice_alt_full_typed word_slice_alt_word_slice_typed word_slice_shift_typed word_slice_alt_shift_typed \
   "$repo_dir/HOL/src/n-bit/byteScript.sml" "$cake_dir/pancake"
 
 run_probe hol_finitemap_alist_typed_probeScript.sml hol_finitemap_alist_typed_probe.out \
@@ -11989,7 +12096,9 @@ run_probe backend_itree_proof_typed_probeScript.sml \
   trace_rel_typed trace_rel_cases_typed trace_rel_ind_typed \
   ffi_invariant_typed ffi_invariant_coind_typed \
   ffi_respects_convention_typed ffi_respects_convention_coind_typed \
-  prune_eq_bisimilar_up_to_oom_typed trace_rel_CONS_typed \
+  prune_eq_bisimilar_up_to_oom_typed make_ffi_simps_typed \
+  list_oracle_apply_typed trace_rel_simps_typed trace_rel_prefix_typed \
+  trace_rel_CONS_typed ffi_invariant_simps_typed \
   ffi_invariant_itree_of_typed ffi_invariant_machine_sem_itree_typed \
   extend_no_oom_typed safe_itree_trace_prefix_Error_typed \
   trace_rel_IMP_bisimilar_up_to_oom_typed \

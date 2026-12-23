@@ -1817,7 +1817,7 @@ theorem getElem?_flatten_take_sum {α : Type} {l : List (List α)} {n n' : Nat}
 `panPropsScript.sml` states four small properties of HOL `shape_of`
 (`panPropsScript.sml:14`) and `res_var` (`panPropsScript.sml:220-240`) over the
 exact `panSem` carriers.  The exact Lean counterparts are `shapeOfHOLExact`
-(`PanSem/ValueHOL.lean`, untagged pending nested-word qualifier support) and `resVarHOLExact`
+(`PanSem/ValueHOL.lean`, tagged `shape_of_def`) and `resVarHOLExact`
 (`PanSem/LocalUpdatesExact.lean`, tagged `res_var_def`), so these lemmas are
 ported over those definitions rather than the production generic carriers used
 by `panValueShape` and `restorePanValueLocal`. -/
@@ -1903,7 +1903,7 @@ theorem sizeOfShapeWithContextHOL_eq (shape : ShapeHOL) (context : StructContext
 `panPropsScript.sml:171` states that a value whose `shape_of` is well-formed under
 the empty struct context has `LENGTH (flatten v) = size_of_shape (shape_of v)`.
 The exact Lean counterparts are `flattenHOL` (tagged `flatten_def`),
-`shapeOfHOLExact` (untagged pending nested-word qualifier support), and `sizeOfShapeHOL` (tagged
+`shapeOfHOLExact` (tagged `shape_of_def`), and `sizeOfShapeHOL` (tagged
 `size_of_shape_def`) over `ValueHOL`, with the context-less well-formedness
 rendered as `isWfShapeExactHOL [] shape = true` (HOL `is_wf_shape_nil` is the
 overload `is_wf_shape []`). -/

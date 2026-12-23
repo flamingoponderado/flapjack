@@ -356,7 +356,8 @@ The pinned external `HOL/examples/machine-code/hoare-triple/addressScript.sml` c
 
 The pinned external `HOL/src/n-bit/alignmentScript.sml` counterpart is
 `Flapjack/Misc/Alignment.lean` (`align`, `aligned`, `byte_align`, `byte_aligned`, `aligned_add_sub`, and
-`wordsScript.sml`'s `word_slice`), with production bridges in `Flapjack/Misc/Alignment/Production.lean`.
+the `wordsScript.sml` word-slice, bitwise, word-bit, shift, predecessor and arithmetic
+ports), with production bridges in `Flapjack/Misc/Alignment/Production.lean`.
 
 The pinned external `HOL/examples/l3-machine-code/riscv/model/riscvScript.sml` (the L3-generated
 RISC-V model) counterpart is `Flapjack/RiscV/L3/` (`Types.lean`: every `Construct`/`Record`
