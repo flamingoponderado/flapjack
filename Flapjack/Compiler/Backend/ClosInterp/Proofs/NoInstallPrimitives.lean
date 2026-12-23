@@ -165,7 +165,7 @@ theorem applyMemory_noInstall {C F : Type} (op : ClosLang.MemOp) (args : List Cl
   all_goals try (solve | constructor <;> first | exact refsOk | (apply valuesNoInstall_lookup <;> assumption))
   all_goals try (solve | (simp only [valueNoInstall, ClosSem.unitValue,
     valuesNoInstall, true_and]; apply refsNoInstall_update) <;>
-    first | exact refsOk | (simp only [refNoInstall] <;> first | trivial | (simp_all [valuesNoInstall_iff])))
+    first | exact refsOk | (simp_all [refNoInstall, valuesNoInstall_iff]))
   all_goals try (solve | (apply listToValue_noInstall; simp [valuesNoInstall_iff, valueNoInstall]))
   all_goals try (solve | exact boolValue_noInstall _)
   all_goals try (have arrayOk := refsOk _ (.valueArray _) (by assumption))
@@ -176,14 +176,15 @@ theorem applyMemory_noInstall {C F : Type} (op : ClosLang.MemOp) (args : List Cl
   case h_16 | h_17 | h_19 | h_20 =>
     rcases run with ⟨entry, _, run⟩
     cases entry <;> simp_all [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
-    all_goals try (solve | rcases run with ⟨_, _, rfl, rfl⟩ <;>
-      simp_all [valueNoInstall, ClosSem.unitValue, valuesNoInstall] <;>
-      apply refsNoInstall_update <;> simp_all [refNoInstall])
-    all_goals rcases run with ⟨entry, _, run⟩
-    all_goals cases entry <;> simp_all [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
-    all_goals rcases run with ⟨_, _, rfl, rfl⟩
-    all_goals simp_all [valueNoInstall, ClosSem.unitValue, valuesNoInstall]
-    all_goals apply refsNoInstall_update <;> simp_all [refNoInstall]
+    solve
+    | rcases run with ⟨_, _, rfl, rfl⟩ <;>
+        simp_all [valueNoInstall, ClosSem.unitValue, valuesNoInstall] <;>
+        apply refsNoInstall_update <;> simp_all [refNoInstall]
+    | rcases run with ⟨entry, _, run⟩
+      cases entry <;> simp_all [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
+      rcases run with ⟨_, _, rfl, rfl⟩
+      simp_all [valueNoInstall, ClosSem.unitValue, valuesNoInstall]
+      apply refsNoInstall_update <;> simp_all [refNoInstall]
 
 /-- Every initialized global contains a no-install value. -/
 def globalsNoInstall (globals : List (Option ClosSem.Value)) : Prop :=
