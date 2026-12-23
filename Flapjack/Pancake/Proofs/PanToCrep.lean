@@ -190,9 +190,11 @@ mutual
               panShapeListMatches_eq leftTail rightTail htail]
 end
 
-/-! The exact HOL theorems `res_var_commutes'`, `MEM_compile_exp_vmax`,
-    and `genlist_vmax_distinct_lists_compiled_exps` remain to be ported over
-    the faithful finite-map and expression carriers. -/
+/-! The exact HOL theorems `res_var_commutes'`, `MEM_compile_exp_vmax`, and
+    `genlist_vmax_distinct_lists_compiled_exps` are the tagged
+    `resVarCommutesHOL` in this module, `memCompileExpVmaxHOL` and
+    `genlistVmaxDistinctListsCompiledExpsHOL` in
+    `PanToCrep/CompileExpVmaxBound.lean`. -/
 
 /-- Flapjack-only optional-indexing support for HOL `load_shape_el_rel`.
     HOL's `EL` is stated without an Option because its index premise gives

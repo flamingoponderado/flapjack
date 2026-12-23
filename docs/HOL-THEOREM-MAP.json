@@ -175653,5 +175653,17 @@
   "lean_name": "holALookup_map4",
   "statement_status": "reviewed_exact",
   "reviewer": "Source comparison with ALOOKUP_MAP4_typed in pancake_pan_globals_proof_typed_probe.out: ALOOKUP (MAP (λ((x :α),(y :β),(z :ε),(t :δ)). (x,y,(f :ε -> γ) z,t)) (al :(α # β # ε # δ) list)) = OPTION_MAP ((I :β -> β) ## f ## (I :δ -> δ)) ∘ ALOOKUP al. Lean holALookup_map4 keeps the free-variable order f, al and independent types α, β, ε, δ, γ, renders ALOOKUP as the tagged holALookup, the mapped quadruple-valued list as al.map over α × β × ε × δ with right-associated tuple (x,(y,(f z,t))), and OPTION_MAP (I ## f ## I) ∘ ALOOKUP as the pointwise Option.map over the triple value β × ε × δ. No hypothesis, quantifier, or carrier change; proof is by funext/induction over al."
+},
+{
+  "hol_path": "cakeml/pancake/proofs/pan_to_crepProofScript.sml",
+  "hol_name": "genlist_vmax_distinct_lists_compiled_exps",
+  "lean_path": "Flapjack/Pancake/Proofs/PanToCrep/CompileExpVmaxBound.lean",
+  "lean_name": "genlistVmaxDistinctListsCompiledExpsHOL",
+  "statement_status": "reviewed_fmap_as_finite_support_relation_words_as_type_indexed_bitvec",
+  "fmap_as_finite_support_relation": [
+    "PanToCrepContextExact.vars"
+  ],
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with genlist_vmax_distinct_lists_compiled_exps_typed in pan_to_crep_proof_typed_probe.out: ∀(ctxt :α context) (n :num) (argexps :β panLang$exp list). ctxt_max ctxt.vmax ctxt.vars ⇒ distinct_lists (GENLIST (λ(x :num). SUC x + ctxt.vmax) n) (FLAT (MAP (var_cexp :β crepLang$exp -> num list) (FLAT (MAP (FST :β crepLang$exp list # shape -> β crepLang$exp list) (MAP (compile_exp ctxt :β panLang$exp -> β crepLang$exp list # shape) argexps))))). Lean keeps binder order ctxt, n, argexps and independent context/expression word dimensions width/ctxtWidth, renders ctxt_max ctxt.vmax ctxt.vars as the premise ctxtMaxFiniteExact ctxt.vmax ctxt.vars, GENLIST as (List.range n).map (fun i => i + 1 + ctxt.vmax), distinct_lists as ListDisjoint, compile_exp as compileExpExactHOLW, var_cexp as crepExpVarsHOL, and MAP/FLAT/FST as the corresponding map/flatMap/Prod.fst expression. The context's vars field uses the canonical finite-map relation qualifier and the width-indexed PanToCrepContextExact/ExpHOL carriers use words_as_type_indexed_bitvec; the same-module relation witness holFmapAsFiniteSupportRelationWitness_PanToCrepContextExact is present in CompileExpVmaxBoundWitnesses. Proof derives the variable bound through the tagged memCompileExpVmaxHOL and genlistDistinctMaxHOL; no quantifier, hypothesis, or conclusion change beyond the recorded carrier translations."
 }
 ]
