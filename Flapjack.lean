@@ -4264,6 +4264,7 @@ import Flapjack.Compiler.Inference.Unify.Substitution
 import Flapjack.Compiler.Inference.Unify.Substitution.Submap
 import Flapjack.Compiler.Inference.Unify.Walk
 import Flapjack.Compiler.Inference.Unify.Walk.Term
+import Flapjack.Compiler.Inference.Unify.Walk.TermDef
 import Flapjack.Compiler.Inference.Unify.Walkstar
 import Flapjack.Compiler.Inference.EnvRel.Walkstar
 import Flapjack.Compiler.Inference.EnvRel.NamedSubst

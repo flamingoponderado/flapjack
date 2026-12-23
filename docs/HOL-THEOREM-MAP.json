@@ -175806,5 +175806,67 @@
     "crepToLoopMakeFuncsExactHOL"
   ],
   "reviewer": "Source comparison with make_funcs_MAP_typed in pan_passes_local_typed_probe.out: ∀(xs :(α # β list # γ) list). (make_funcs (MAP (λ((n :α),(ps :β list),(e :γ)). (n,ps,(f :γ -> δ) e)) xs) :α |-> num # num) = (make_funcs xs :α |-> num # num). Lean binds xs then f, keeps the polymorphic triple components (α, List β, γ) and the body-map function f independent, renders make_funcs by the imported tagged canonical finite-support result crepToLoopMakeFuncsExactHOL, and replaces the unqualified HOL map by that reviewed carrier. The observer qualifier fmap_as_finite_support_result_observations records that sole computed result producer in the statement signature, using its reviewed result witness and manifest row. The proof shows the entry list is unchanged because make_funcs ignores the third component. No hypothesis or quantifier change beyond the recorded carrier translation."
+},
+{
+  "hol_path": "cakeml/compiler/inference/unifyScript.sml",
+  "hol_name": "t_walk_def",
+  "lean_path": "Flapjack/Compiler/Inference/Unify/Walk/TermDef.lean",
+  "lean_name": "tWalkDef",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": [
+    "s"
+  ],
+  "reviewer": "Source comparison with t_walk_def_typed in unify_encoding_probe.out: ∀(s :num |-> infer_t) (t :infer_t). t_walk s t = decode_infer_t (walk (encode_infer_t o_f s) (encode_infer_t t)). Lean keeps binder order s, t, renders the finite map by the canonical HolFiniteMapExact carrier and HOL's encode_infer_t o_f s by the key-preserving map2 encoding, and decodes with the tagged encode/decode pair. The walker model inherits the off-wfs choice noted for the first-order walk, so only its source-shaped equation is stated here; the canonical map parameter carries the same-module witness holFmapAsFiniteSupportParamWitness_tWalkDef_s. No quantifier or conclusion change beyond the recorded finite-map carrier."
+},
+{
+  "hol_path": "cakeml/compiler/inference/unifyScript.sml",
+  "hol_name": "t_oc_def",
+  "lean_path": "Flapjack/Compiler/Inference/Unify/Occurs/Encoding.lean",
+  "lean_name": "tOcDef",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": [
+    "s"
+  ],
+  "reviewer": "Source comparison with t_oc_def_typed in unify_encoding_probe.out: ∀(s :num |-> infer_t) (t :infer_t) (v :num). t_oc s t v ⇔ oc (encode_infer_t o_f s) (encode_infer_t t) v. Lean keeps binder order s, t, v and renders the canonical finite-map parameter with map2 encoding plus the reviewed Oc occurrence relation; the same-module witness holFmapAsFiniteSupportParamWitness_tOcDef_s records the canonical map roundtrip. No quantifier or conclusion change beyond the recorded carrier translation."
+},
+{
+  "hol_path": "cakeml/compiler/inference/unifyScript.sml",
+  "hol_name": "t_unify_unifier",
+  "lean_path": "Flapjack/Compiler/Inference/Unify/Unification/Soundness.lean",
+  "lean_name": "tUnifyModelSound",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": [
+    "s",
+    "sx"
+  ],
+  "reviewer": "Source comparison with t_unify_unifier_typed in unify_encoding_probe.out: t_wfs s ∧ t_unify s t1 t2 = SOME sx ⇒ t_wfs sx ∧ s ⊑ sx ∧ t_walkstar sx t1 = t_walkstar sx t2. Lean keeps binder order s, t1, t2, sx and the single conjunctive premise, renders t_wfs and t_walkstar by the tagged inference substitution/normalization definitions and s ⊑ sx by submap; both map binders use the canonical HolFiniteMapExact carrier with same-module witnesses holFmapAsFiniteSupportParamWitness_tUnifyModelSound_s and holFmapAsFiniteSupportParamWitness_tUnifyModelSound_sx. The selected first-order unifier is only identified with HOL under tWfs, as in the existing t_unify_unifier source review; no statement change beyond the recorded map carriers."
+},
+{
+  "hol_path": "cakeml/compiler/inference/unifyScript.sml",
+  "hol_name": "t_unify_wfs",
+  "lean_path": "Flapjack/Compiler/Inference/Unify/Unification/Soundness.lean",
+  "lean_name": "tUnifyWfs",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": [
+    "s1",
+    "s2"
+  ],
+  "reviewer": "Source comparison with t_unify_wfs_typed in unify_encoding_probe.out: ∀(s1 :num |-> infer_t) (t1 :infer_t) (t2 :infer_t) (s2 :num |-> infer_t). t_wfs s1 ∧ t_unify s1 t1 t2 = SOME s2 ⇒ t_wfs s2. Lean keeps binder order s1, t1, t2, s2, the single conjunctive premise, and the tWfs conclusion; both substitutions are canonical HolFiniteMapExact carriers with same-module roundtrip witnesses holFmapAsFiniteSupportParamWitness_tUnifyWfs_s1 and holFmapAsFiniteSupportParamWitness_tUnifyWfs_s2. The proof applies the tagged tUnifyModelSound result; no quantifier or conclusion change beyond the recorded carrier translation."
+},
+{
+  "hol_path": "cakeml/compiler/inference/unifyScript.sml",
+  "hol_name": "cocl_def",
+  "lean_path": "Flapjack/Compiler/Inference/Unify/Occurs/Correctness.lean",
+  "lean_name": "coclDef",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with cocl_def_typed in unify_encoding_probe.out: (∀(s :infer_t sptree$num_map) (n :num). cocl s [] n ⇔ F) ∧ ∀(s :infer_t sptree$num_map) (i :infer_t) (is :infer_t list) (n :num). cocl s (i::is) n ⇔ coc s i n ∨ cocl s is n. Lean states the same two quantified clauses over the reviewed list occurrence model coclModel and type occurrence model cocModel, with no extra premise or carrier translation in the signature."
+},
+{
+  "hol_path": "cakeml/compiler/inference/unifyScript.sml",
+  "hol_name": "cunify_preserves_cwfs",
+  "lean_path": "Flapjack/Compiler/Inference/Unify/Source/Soundness.lean",
+  "lean_name": "cunifyPreservesCwfs",
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with cunify_preserves_cwfs_typed in unify_encoding_probe.out: cwfs s0 ∧ cunify s0 t1 t2 = SOME s ⇒ cwfs s. Lean keeps binder order s0, t1, t2, s and the single conjunctive premise over the reviewed sparse-tree unifier model; the conclusion is the same cwfs predicate, proved from the tagged cunifyUnifierModel result with no additional premise."
 }
 ]
