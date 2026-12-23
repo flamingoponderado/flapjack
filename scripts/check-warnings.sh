@@ -42,4 +42,15 @@ MSG
   exit 1
 fi
 
+# A module restored from the artifact cache has a synthetic trace with an empty
+# log, so its warnings do not appear in the build output. Do not report a clean
+# result while any non-test module is in that state.
+synthetic=$(find .lake/build/lib/lean -name '*.trace' ! -path '*/Test/*' \
+  -exec grep -El '"synthetic"[[:space:]]*:[[:space:]]*true' {} + 2>/dev/null | wc -l)
+if [ "$synthetic" -ne 0 ]; then
+  echo "$synthetic modules were restored from the artifact cache; their warnings are unknown" >&2
+  echo "Rebuild them with LAKE_ARTIFACT_CACHE=false to check their warnings." >&2
+  exit 1
+fi
+
 echo "lake build: 0 non-test warnings"
