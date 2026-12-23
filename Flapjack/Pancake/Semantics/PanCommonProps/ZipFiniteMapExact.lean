@@ -98,4 +98,37 @@ theorem fmEmptyZipFlookupExactHOL {α β : Type} [DecidableEq α]
     exact Prod.ext hleft hright
   · simp [HolFiniteMapExact.empty] at hempty
 
+/-- Canonical standalone-map witness for the
+    `FUPDATE_LIST_APPLY_NOT_MEM_ZIP` map parameter. -/
+theorem holFmapAsFiniteSupportParamWitness_fupdateListApplyNotMemZip_f
+    {α β : Type} (f : HolFiniteMapExact α β) :
+    holFiniteMapofBroad (holFiniteMaptoBroadlookup f) f.finiteSupport = f := by
+  cases f
+  rfl
+
+/-- Original local HOL `FUPDATE_LIST_APPLY_NOT_MEM_ZIP`
+    (`pan_commonPropsScript.sml:338`): updating with a zipped list whose first
+    component contains no `k` leaves the map's lookup at `k` unchanged. The
+    typed capture `FUPDATE_LIST_APPLY_NOT_MEM_ZIP_typed` in
+    `pan_common_props_finite_map_probe.out` gives
+    `∀(l1 :α list) (l2 :β list) (f :α |-> β) (k :α).
+    LENGTH l1 = LENGTH l2 ∧ ¬MEM k l1 ⇒ (f |++ ZIP (l1,l2))⟨k⟩ = f⟨k⟩`.
+    The Lean statement keeps binder order l1, l2, f, k and the single
+    conjunctive premise, renders `|++` as `updateListEq` and `FAPPLY` as
+    `.lookup`, and uses the canonical `HolFiniteMapExact` carrier for `f`. -/
+@[hol "cakeml/pancake/semantics/pan_commonPropsScript.sml"
+  "FUPDATE_LIST_APPLY_NOT_MEM_ZIP"
+  (fmap_as_finite_support_parameters := [f])]
+theorem fupdateListApplyNotMemZip {α β : Type} [DecidableEq α]
+    (l1 : List α) (l2 : List β) (f : HolFiniteMapExact α β) (k : α)
+    (h : l1.length = l2.length ∧ k ∉ l1) :
+    (f.updateListEq (l1.zip l2)).lookup k = f.lookup k := by
+  obtain ⟨hlen, hnotmem⟩ := h
+  have hkeys : (l1.zip l2).map Prod.fst = l1 :=
+    List.map_fst_zip (Nat.le_of_eq hlen)
+  have hnotzip : k ∉ (l1.zip l2).map Prod.fst := by
+    rw [hkeys]
+    exact hnotmem
+  exact FLOOKUP_FUPDATE_LIST_HOL_not_mem f.lookup (l1.zip l2) k hnotzip
+
 end Flapjack

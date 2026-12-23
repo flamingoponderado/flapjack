@@ -283,9 +283,9 @@ theorem distinct_lists_append_right_elim {α : Type} [DecidableEq α] (xs ys zs 
 
 The `OPT_MMAP` cluster of `pan_commonPropsScript.sml` is rendered over the
 Lean carrier `List.mapM` (see the tagged `opt_mmap_eq_some` above).  The
-statements below are the remaining exact clauses; the `[local]` HOL helpers
-`FUPDATE_LIST_APPLY_NOT_MEM_ZIP` are out of scope here because they involve the
-finite-map key equality. -/
+statements below are the remaining exact clauses; the `[local]` HOL helper
+`FUPDATE_LIST_APPLY_NOT_MEM_ZIP` is the tagged `fupdateListApplyNotMemZip` in
+`ZipFiniteMapExact.lean`. -/
 
 /-- Exact port of HOL `map_append_eq_drop`
     (`cakeml/pancake/semantics/pan_commonPropsScript.sml:39`): mapping a list

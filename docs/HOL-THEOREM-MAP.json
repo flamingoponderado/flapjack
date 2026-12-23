@@ -175676,5 +175676,16 @@
   ],
   "inherited_from": "cexpHeadsSimpHOL",
   "reviewer": "Source comparison with cexp_heads_eq_typed in pan_to_crep_proof_typed_probe.out: ∀(es :α list list). cexp_heads es = cexp_heads_simp es. Lean keeps the independent element type α and binder es, renders cexp_heads by the tagged cexpHeads, cexp_heads_simp by the tagged cexpHeadsSimpHOL, and encodes HOL equality in the MEM [] guard with DecidableEq α. The only added instance is [Nonempty α], which renders HOL's total HD through the tagged cexpHeadsSimpHOL producer (reviewed_total_function_inhabitants, total_function_inhabitants [α]); since cexpHeadsSimpHOL occurs in this theorem's own signature, the inherited rendering is recorded by inherited_from cexpHeadsSimpHOL. No hypothesis or conclusion change."
+},
+{
+  "hol_path": "cakeml/pancake/semantics/pan_commonPropsScript.sml",
+  "hol_name": "FUPDATE_LIST_APPLY_NOT_MEM_ZIP",
+  "lean_path": "Flapjack/Pancake/Semantics/PanCommonProps/ZipFiniteMapExact.lean",
+  "lean_name": "fupdateListApplyNotMemZip",
+  "statement_status": "reviewed_fmap_as_finite_support_parameters",
+  "fmap_as_finite_support_parameters": [
+    "f"
+  ],
+  "reviewer": "Source comparison with FUPDATE_LIST_APPLY_NOT_MEM_ZIP_typed in pan_common_props_finite_map_probe.out: ∀(l1 :α list) (l2 :β list) (f :α |-> β) (k :α). LENGTH l1 = LENGTH l2 ∧ ¬MEM k l1 ⇒ (f |++ ZIP (l1,l2))⟨k⟩ = f⟨k⟩. Lean keeps binder order l1, l2, f, k and the single conjunctive premise, renders |++ as updateListEq, FAPPLY as .lookup, ZIP as List.zip, and uses the reviewed canonical HolFiniteMapExact carrier for f (qualifier fmap_as_finite_support_parameters := [f]). The same-module witness holFmapAsFiniteSupportParamWitness_fupdateListApplyNotMemZip_f gives the canonical lookup/finiteSupport roundtrip; the proof applies FLOOKUP_FUPDATE_LIST_HOL_not_mem after mapping fst over the zip. No hypothesis or conclusion change beyond the recorded carrier translation."
 }
 ]
