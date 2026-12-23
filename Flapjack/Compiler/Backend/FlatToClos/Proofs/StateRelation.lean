@@ -186,8 +186,17 @@ theorem holFmapAsFiniteSupportParamWitness_initialStateProofSide_code
 def initialStateProofSide {C F : Type} (interpreter : Bool) (ffi : HolFfiState F)
     (maxApp : Nat) (code : HolFiniteMapExact Nat (Nat × ClosLang.Exp))
     (oracle : ClosSem.CompileOracle C) (compiler : ClosSem.Compiler C) (clock : Nat) : ClosSem.State C F :=
-  { ClosSem.initialState ffi maxApp code oracle compiler clock with
-    globals := [some (if interpreter then .closure none [] [] 1 ClosInterp.closInterpreter else ClosSem.unitValue)] }
+  { globals :=
+      [some (if interpreter then
+        .closure none [] [] 1 ClosInterp.closInterpreter
+      else ClosSem.unitValue)]
+    refs := HolFiniteMapExact.empty
+    ffi := ffi
+    clock := clock
+    compile := compiler
+    compileOracle := oracle
+    code := code
+    maxApp := maxApp }
 
 /-- Updating the initial proof-side state's clock changes exactly that clock. -/
 @[hol "cakeml/compiler/backend/proofs/flat_to_closProofScript.sml" "initate_state'_clock"
@@ -212,9 +221,9 @@ theorem initialStates_related {C F : Type} (maxApp : Nat) (config : FlatSem.Inst
     StateRel (FlatSem.initialState ffi clock config)
       (initialStateProofSide interpreter ffi maxApp HolFiniteMapExact.empty oracle compiler clock : ClosSem.State C F) := by
   obtain ⟨positive, install⟩ := premises
-  refine ⟨positive, rfl, rfl, ?_, by simp [initialStateProofSide, ClosSem.initialState], ?_, install⟩
+  refine ⟨positive, rfl, rfl, ?_, by simp [initialStateProofSide], ?_, install⟩
   · intro index
-    simp [FlatSem.initialState, initialStateProofSide, ClosSem.initialState, HolFiniteMapExact.empty]
+    simp [FlatSem.initialState, initialStateProofSide, HolFiniteMapExact.empty]
   · exact .nil
 
 end Flapjack.Compiler.Backend.FlatToClos

@@ -323,3 +323,41 @@ word_extract_eq_n2w_typed=∀(x :α word) (h :num) (y :num). dimindex (:α) ≤ 
 SUC_WORD_PRED_typed=∀(x :α word). x ≠ (0w :α word) ⇒ SUC (w2n (x − (1w :α word))) = w2n x
 WORD_PRED_THM_typed=∀(m :α word). m ≠ (0w :α word) ⇒ w2n (m − (1w :α word)) < w2n m
 LSR_LESS_typed=∀(m :num) (y :α word). y ≠ (0w :α word) ∧ (0 :num) < m ⇒ w2n (y ⋙ m) < w2n y
+w2n_w2w_typed=∀(w :α word). w2n (w2w w :β word) = if dimindex (:α) ≤ dimindex (:β) then w2n w else w2n ((dimindex (:β) − (1 :num) -- (0 :num)) w)
+w2w_n2w_typed=∀(n :num). (w2w (n2w n :α word) :β word) = if dimindex (:β) ≤ dimindex (:α) then (n2w n :β word) else (n2w (BITS (dimindex (:α) − (1 :num)) (0 :num) n) :β word)
+w2n_11_lift_typed=∀(a :α word) (b :β word). dimindex (:α) ≤ dimindex (:γ) ∧ dimindex (:β) ≤ dimindex (:γ) ⇒ (w2n a = w2n b ⇔ (w2w a :γ word) = (w2w b :γ word))
+word_extract_w2w_typed=∀(w :α word) (h :num) (l :num). dimindex (:α) ≤ dimindex (:β) ⇒ ((h >< l) (w2w w :β word) :γ word) = ((h >< l) w :γ word)
+w2n_lsr_typed=∀(w :α word) (m :num). w2n (w ⋙ m) = w2n w DIV (2 :num) ** m
+WORD_DIV_LSR_typed=∀(m :α word) (n :num). n < dimindex (:α) ⇒ m ⋙ n = m // (n2w ((2 :num) ** n) :α word)
+WORD_MOD_1_typed=∀(m :α word). word_mod m (1w :α word) = (0w :α word)
+WORD_MOD_POW2_typed=∀(m :α word) (v :num). v < dimindex (:α) − (1 :num) ⇒ word_mod m (n2w ((2 :num) ** SUC v) :α word) = (v -- (0 :num)) m
+w2w_LSL_typed=∀(w :α word) (n :num). (w2w (w ≪ n) :β word) = if n < dimindex (:α) then (w2w ((dimindex (:α) − (1 :num) − n -- (0 :num)) w) :β word) ≪ n else (0w :β word)
+n2w_DIV_typed=∀(a :num) (n :num). a < dimword (:α) ⇒ (n2w (a DIV (2 :num) ** n) :α word) = (n2w a :α word) ⋙ n
+WORD_BITS_LSL_typed=∀(h :num) (l :num) (n :num) (w :α word). h < dimindex (:α) ⇒ (h -- l) (w ≪ n) = if n ≤ h then (h − n -- l − n) w ≪ (n − l) else (0w :α word)
+WORD_EXTRACT_LSL_typed=∀(h :num) (l :num) (n :num) (w :α word). h < dimindex (:α) ⇒ ((h >< l) (w ≪ n) :β word) = if n ≤ h then ((h − n >< l − n) w :β word) ≪ (n − l) else (0w :β word)
+word_lsl_n2w_typed=∀(n :num) (m :num). (n2w m :α word) ≪ n = if dimindex (:α) − (1 :num) < n then (0w :α word) else (n2w (m * (2 :num) ** n) :α word)
+word_lsr_n2w_typed=∀(w :α word) (n :num). w ⋙ n = (dimindex (:α) − (1 :num) -- n) w
+word_div_1_typed=∀(v :α word). v // (1w :α word) = v
+word_and_n2w_typed=∀(n :num) (m :num). (n2w n :α word) && (n2w m :α word) = (n2w (BITWISE (dimindex (:α)) $/\ n m) :α word)
+word_or_n2w_typed=∀(n :num) (m :num). (n2w n :α word) ‖ (n2w m :α word) = (n2w (BITWISE (dimindex (:α)) $\/ n m) :α word)
+word_xor_n2w_typed=∀(n :num) (m :num). (n2w n :α word) ⊕ (n2w m :α word) = (n2w (BITWISE (dimindex (:α)) (λ(x :bool) (y :bool). x ⇎ y) n m) :α word)
+word_nand_n2w_typed=∀(n :num) (m :num). (n2w n :α word) ~&& (n2w m :α word) = (n2w (BITWISE (dimindex (:α)) (λ(x :bool) (y :bool). ¬(x ∧ y)) n m) :α word)
+word_nor_n2w_typed=∀(n :num) (m :num). (n2w n :α word) ~|| (n2w m :α word) = (n2w (BITWISE (dimindex (:α)) (λ(x :bool) (y :bool). ¬(x ∨ y)) n m) :α word)
+word_xnor_n2w_typed=∀(n :num) (m :num). (n2w n :α word) ~?? (n2w m :α word) = (n2w (BITWISE (dimindex (:α)) ($<=> :bool -> bool -> bool) n m) :α word)
+WORD_LO_typed=∀(a :α word) (b :α word). a <₊ b ⇔ w2n a < w2n b
+WORD_LS_typed=∀(a :α word) (b :α word). a ≤₊ b ⇔ w2n a ≤ w2n b
+WORD_HI_typed=∀(a :α word) (b :α word). a >₊ b ⇔ w2n a > w2n b
+WORD_HS_typed=∀(a :α word) (b :α word). a ≥₊ b ⇔ w2n a ≥ w2n b
+word_bits_n2w_typed=∀(h :num) (l :num) (n :num). (h -- l) (n2w n :α word) = (n2w (BITS (MIN h (dimindex (:α) − (1 :num))) l n) :α word)
+word_bits_w2w_typed=∀(w :α word) (h :num) (l :num). (h -- l) (w2w w :β word) = (w2w ((MIN h (dimindex (:β) − (1 :num)) -- l) w) :β word)
+fcp_n2w_typed=∀(f :num -> bool). ($FCP f :α word) = word_modify (λ(i :num) (b :bool). f i) (0w :α word)
+n2w_BITS_typed=∀(h :num) (l :num) (n :num). h < dimindex (:α) ⇒ (n2w (BITS h l n) :α word) = (h -- l) (n2w n :α word)
+WORD_LO_word_0R_typed=∀(n :β word). ¬(n <₊ (0w :β word))
+WORD_LO_word_T_L_typed=∀(n :α word). ¬(-(1w :α word) <₊ n)
+WORD_LO_word_T_R_typed=∀(n :β word). ¬(n <₊ -(1w :β word)) ⇔ n = -(1w :β word)
+WORD_w2w_OVER_ADD_typed=∀(a :α word) (b :α word). (w2w (a + b) :β word) = (dimindex (:α) − (1 :num) -- (0 :num)) ((w2w a :β word) + (w2w b :β word))
+WORD_w2w_OVER_MUL_typed=∀(a :α word) (b :α word). (w2w (a * b) :β word) = (dimindex (:α) − (1 :num) -- (0 :num)) ((w2w a :β word) * (w2w b :β word))
+WORD_EXTRACT_OVER_ADD_typed=∀(a :α word) (b :α word) (h :num). dimindex (:β) − (1 :num) ≤ h ∧ dimindex (:β) ≤ dimindex (:α) ⇒ ((h >< (0 :num)) (a + b) :β word) = ((h >< (0 :num)) a :β word) + ((h >< (0 :num)) b :β word)
+WORD_EXTRACT_OVER_MUL_typed=∀(a :α word) (b :α word) (h :num). dimindex (:β) − (1 :num) ≤ h ∧ dimindex (:β) ≤ dimindex (:α) ⇒ ((h >< (0 :num)) (a * b) :β word) = ((h >< (0 :num)) a :β word) * ((h >< (0 :num)) b :β word)
+WORD_EXTRACT_OVER_ADD2_typed=∀(a :α word) (b :α word) (h :num). h < dimindex (:α) ⇒ ((h >< (0 :num)) (((h >< (0 :num)) a :β word) + ((h >< (0 :num)) b :β word)) :β word) = ((h >< (0 :num)) (a + b) :β word)
+WORD_EXTRACT_OVER_MUL2_typed=∀(a :α word) (b :α word) (h :num). h < dimindex (:α) ⇒ ((h >< (0 :num)) (((h >< (0 :num)) a :β word) * ((h >< (0 :num)) b :β word)) :β word) = ((h >< (0 :num)) (a * b) :β word)

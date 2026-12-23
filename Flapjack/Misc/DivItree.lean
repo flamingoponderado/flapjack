@@ -21,6 +21,7 @@ namespace Flapjack
 
 /-- HOL `itree_el` (`itreeScript.sml:39-41`): visible event, return, or stuck
     (root divergence). -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "itree_el" 40]
 inductive HolDivItreeEl (ε ρ : Type) where
   | event (e : ε)
   | ret (r : ρ)
@@ -465,14 +466,26 @@ theorem holDivCase_eq {α ε ρ β : Type} [Nonempty ρ] (t : HolDivItree α ε 
         exact hv
 
 /-- HOL `itree_next` (`itreeScript.sml:337-341`): corecursion observation. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "itree_next" 338]
 inductive HolDivItreeNext (α ε ρ seed : Type) where
   | ret (r : ρ)
   | div
   | vis (e : ε) (g : α → seed)
 
-/-- Flapjack bisimulation principle for `HolDivItree`, used by the untau
-    proofs. HOL's `itree_bisimulation` (`itreeScript.sml:520-538`) has the same
-    clauses plus a vacuous unused existential binder `b : δ`, omitted here. -/
+instance holDivItreeNonempty {α ε ρ : Type} [Nonempty ρ] :
+    Nonempty (HolDivItree α ε ρ) :=
+  ⟨holDivDiv⟩
+
+/-- HOL `itree_bisimulation` (`itreeScript.sml:520-538`): equality is the
+    greatest bisimulation. HOL's vacuous unused existential binder `b : δ` is
+    omitted here; `δ` is an independent type variable that occurs nowhere else
+    in the statement, and HOL types are nonempty, so the existential over an
+    unused inhabited type can be dropped. The four clauses and all remaining
+    binders are unchanged.
+    Proof length: HOL 11 lines; Lean about 4x (41 proof lines), because the
+    path-length strong induction and rep-equality comparison are explicit. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "itree_bisimulation" 520
+  (total_function_inhabitants := [ρ])]
 theorem holDivBisimulation {α ε ρ : Type} [Nonempty ρ]
     (t1 t2 : HolDivItree α ε ρ) :
     t1 = t2 ↔ ∃ R : HolDivItree α ε ρ → HolDivItree α ε ρ → Prop,
@@ -522,6 +535,149 @@ theorem holDivBisimulation {α ε ρ : Type} [Nonempty ρ]
     apply holDivItree_ext_rep
     funext path
     exact key path.length t1 t2 path rfl hR
+
+/-- HOL `itree_el` (`itreeScript.sml:469-474`): the observable element at a
+    path, with bad paths yielding `Return ARB` via `holArb`. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "itree_el_def" 469
+  (total_function_inhabitants := [ρ])]
+noncomputable def holDivEl {α ε ρ : Type} [Nonempty ρ] (t : HolDivItree α ε ρ) :
+    List α → HolDivItreeEl ε ρ
+  | [] => holDivCase t (fun r => .ret r) .stuck (fun e _ => .event e)
+  | a :: ns => holDivCase t (fun _ => .ret (holArb ρ)) (.ret (holArb ρ))
+      (fun _ g => holDivEl (g a) ns)
+
+private theorem holDivEl_eq_rep {α ε ρ : Type} [Nonempty ρ]
+    (t : HolDivItree α ε ρ) (path : List α) :
+    holDivEl t path = t.rep path := by
+  induction path generalizing t with
+  | nil =>
+      rcases holDivItree_cases t with ⟨r, rfl⟩ | rfl | ⟨e, g, rfl⟩
+      · simp [holDivEl, holDivCase]
+      · simp [holDivEl, holDivCase]
+      · simp [holDivEl, holDivCase]
+  | cons a ns ih =>
+      rcases holDivItree_cases t with ⟨r, rfl⟩ | rfl | ⟨e, g, rfl⟩
+      · simp [holDivEl, holDivCase]
+      · simp [holDivEl, holDivCase]
+      · simp only [holDivEl]
+        rw [holDivCase_vis]
+        rw [ih (g a), holDivVis_rep_cons]
+
+private theorem holDivTail_holDivVis {α ε ρ : Type} [Nonempty ρ] (e : ε)
+    (g : α → HolDivItree α ε ρ) (a : α)
+    (h : (holDivVis e g).rep [] = .event e) :
+    holDivTail (holDivVis e g) a e h = g a := by
+  apply holDivItree_ext_rep
+  funext path
+  rfl
+
+/-- HOL `itree_el_def` (`itreeScript.sml:476-485`): the six constructor
+    equations for `itree_el`. Proof length: HOL 1 line; Lean 8 proof lines plus
+    the 3-line private holDivTail_holDivVis helper (about 11x), because the six
+    constructor cases are separated and the last rewrites the tail. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "itree_el_def" 476
+  (total_function_inhabitants := [β, ε, θ, μ])]
+theorem holDivEl_def {α β γ δ ε ζ η θ ι κ κ' μ : Type}
+    [Nonempty β] [Nonempty ε] [Nonempty θ] [Nonempty μ]
+    (r : β) (e : η) (g : ι → HolDivItree ι η θ) (a : ι) (ns : List ι) :
+    holDivEl (holDivTreeRet r : HolDivItree γ α β) [] = .ret r ∧
+    holDivEl (holDivDiv : HolDivItree ζ δ ε) [] = .stuck ∧
+    holDivEl (holDivVis e g : HolDivItree ι η θ) [] = .event e ∧
+    holDivEl (holDivTreeRet r : HolDivItree ι κ β) (a :: ns) =
+      .ret (holArb β) ∧
+    holDivEl (holDivDiv : HolDivItree ι κ' μ) (a :: ns) =
+      .ret (holArb μ) ∧
+    holDivEl (holDivVis e g) (a :: ns) = holDivEl (g a) ns := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · simp [holDivEl, holDivCase]
+  · simp [holDivEl, holDivCase]
+  · simp [holDivEl, holDivCase]
+  · simp [holDivEl, holDivCase]
+  · simp [holDivEl, holDivCase]
+  · simp [holDivEl, holDivCase]
+    exact congrArg (fun t => holDivEl t ns) (holDivTail_holDivVis e g a _)
+
+/-- HOL `itree_el_eqv` (`itreeScript.sml:487-518`): two trees are equal iff
+    their `itree_el` observations agree at every path. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "itree_el_eqv" 487
+  (total_function_inhabitants := [ρ])]
+theorem holDivEl_eqv {α ε ρ : Type} [Nonempty ρ]
+    (t1 t2 : HolDivItree α ε ρ) :
+    t1 = t2 ↔ ∀ path : List α, holDivEl t1 path = holDivEl t2 path := by
+  constructor
+  · rintro rfl path
+    rfl
+  · intro h
+    apply holDivItree_ext_rep
+    funext path
+    rw [← holDivEl_eq_rep t1 path, ← holDivEl_eq_rep t2 path]
+    exact h path
+
+/-- HOL `itree_CASE_elim` (`itreeScript.sml:324-333`): eliminating a case
+    result into a predicate. Proof length: HOL 2 lines; Lean 27 proof lines
+    (about 13x), because each constructor branch eliminates the other two
+    disjuncts by injectivity and distinctness explicitly. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "itree_CASE_elim" 324
+  (total_function_inhabitants := [δ])]
+theorem holDivCase_elim {α β γ δ : Type} [Nonempty δ]
+    (f : α → Prop) (t : HolDivItree β γ δ) (ret : δ → α) (div : α)
+    (vis : γ → (β → HolDivItree β γ δ) → α) :
+    f (holDivCase t ret div vis) ↔
+      (∃ r : δ, t = holDivTreeRet r ∧ f (ret r)) ∨
+      (t = holDivDiv ∧ f div) ∨
+      ∃ (a : γ) (g : β → HolDivItree β γ δ),
+        t = holDivVis a g ∧ f (vis a g) := by
+  rcases holDivItree_cases t with ⟨r, rfl⟩ | rfl | ⟨a, g, rfl⟩
+  · rw [holDivCase_ret]
+    constructor
+    · intro h
+      exact Or.inl ⟨r, rfl, h⟩
+    · rintro (⟨r', hr, h⟩ | ⟨hd, _⟩ | ⟨a', g', ha, _⟩)
+      · obtain rfl := (holDivRet_inj r r').mp hr
+        exact h
+      · exact absurd hd (holDivItree_distinct.1 r)
+      · exact absurd ha (holDivItree_distinct.2.1 r g' a')
+  · rw [holDivCase_div]
+    constructor
+    · intro h
+      exact Or.inr (Or.inl ⟨rfl, h⟩)
+    · rintro (⟨r', hr, _⟩ | ⟨hd, h⟩ | ⟨a', g', ha, _⟩)
+      · exact absurd hr.symm (holDivItree_distinct.1 r')
+      · exact h
+      · exact absurd ha (holDivItree_distinct.2.2 g' a')
+  · rw [holDivCase_vis]
+    constructor
+    · intro h
+      exact Or.inr (Or.inr ⟨a, g, rfl, h⟩)
+    · rintro (⟨r', hr, _⟩ | ⟨hd, _⟩ | ⟨a', g', ha, h⟩)
+      · exact absurd hr.symm (holDivItree_distinct.2.1 r' g a)
+      · exact absurd hd.symm (holDivItree_distinct.2.2 g a)
+      · obtain ⟨rfl, rfl⟩ := (holDivVis_inj a g a' g').mp ha
+        exact h
+
+/-- HOL `itree_CASE_cong` (`itreeScript.sml:543-553`): congruence of the case
+    principle. Proof length: HOL 2 lines; Lean 9 proof lines (about 4.5x),
+    because each constructor branch is explicit. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "itree_CASE_cong" 543
+  (total_function_inhabitants := [ρ])]
+theorem holDivCase_cong {α ε ρ β : Type} [Nonempty ρ]
+    (M M' : HolDivItree α ε ρ) (ret : ρ → β) (div : β)
+    (vis : ε → (α → HolDivItree α ε ρ) → β)
+    (ret' : ρ → β) (div' : β)
+    (vis' : ε → (α → HolDivItree α ε ρ) → β)
+    (h : M = M' ∧ (∀ x, M' = holDivTreeRet x → ret x = ret' x) ∧
+      (M' = holDivDiv → div = div') ∧
+      (∀ a g, M' = holDivVis a g → vis a g = vis' a g)) :
+    holDivCase M ret div vis = holDivCase M' ret' div' vis' := by
+  rcases h with ⟨hMM, hRet, hDiv, hVis⟩
+  subst M
+  rcases holDivItree_cases M' with ⟨r, rfl⟩ | rfl | ⟨a, g, rfl⟩
+  · rw [holDivCase_ret, holDivCase_ret]
+    exact hRet r rfl
+  · rw [holDivCase_div, holDivCase_div]
+    exact hDiv rfl
+  · rw [holDivCase_vis, holDivCase_vis]
+    exact hVis a g rfl
 
 /-- HOL `itree_unfold_path` (`itreeScript.sml:343-354`): the rep of the
     non-error corecursion at a path, and bad paths yield `Return ARB`, rendered
@@ -644,6 +800,247 @@ theorem holDivUnfold_eq {α ε ρ seed : Type} [Nonempty ρ]
       | ret r => simp [holDivUnfold, holDivUnfoldPath, hf]
       | div => simp [holDivUnfold, holDivUnfoldPath, hf]
       | vis e g => simp [holDivUnfold, holDivUnfoldPath, hf]
+
+/-- The step function inlined in HOL `iflat_def` (`itreeScript.sml:596-609`). -/
+noncomputable def holIflatStep {α ε ρ : Type} [Nonempty ρ] :
+    HolDivItree α ε (HolDivItree α ε ρ) ⊕ HolDivItree α ε ρ →
+      HolDivItreeNext α ε ρ
+        (HolDivItree α ε (HolDivItree α ε ρ) ⊕ HolDivItree α ε ρ)
+  | .inl t =>
+      holDivCase t
+        (fun r : HolDivItree α ε ρ =>
+          holDivCase r (fun r0 => .ret r0) .div
+            (fun e f => .vis e (fun i => .inr (f i))))
+        .div
+        (fun e f => .vis e (fun i => .inl (f i)))
+  | .inr t =>
+      holDivCase t (fun r => .ret r) .div
+        (fun e f => .vis e (fun i => .inr (f i)))
+
+/-- HOL `iflat_def` (`itreeScript.sml:596-609`): flattening of an interaction
+    tree of interaction trees. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "iflat_def" 596
+  (total_function_inhabitants := [ρ])]
+noncomputable def holIflat {α ε ρ : Type} [Nonempty ρ]
+    (itr : HolDivItree α ε (HolDivItree α ε ρ)) : HolDivItree α ε ρ :=
+  holDivUnfold (holIflatStep (α := α) (ε := ε) (ρ := ρ)) (.inl itr)
+
+/-- Right-summand unfolding used by `holIflat_ret`; it performs HOL's inline
+    bisimulation (92 proof lines). -/
+private theorem holDivUnfold_inr {α ε ρ : Type} [Nonempty ρ]
+    (t : HolDivItree α ε ρ) :
+    holDivUnfold (holIflatStep (α := α) (ε := ε) (ρ := ρ)) (.inr t) = t := by
+  let step : HolDivItree α ε (HolDivItree α ε ρ) ⊕ HolDivItree α ε ρ →
+      HolDivItreeNext α ε ρ
+        (HolDivItree α ε (HolDivItree α ε ρ) ⊕ HolDivItree α ε ρ) :=
+    holIflatStep (α := α) (ε := ε) (ρ := ρ)
+  change holDivUnfold step (.inr t) = t
+  rw [holDivBisimulation]
+  refine ⟨fun x y => x = holDivUnfold step (.inr y),
+    rfl, ?_, ?_, ?_⟩
+  · intro x t' hR
+    rcases holDivItree_cases t' with ⟨r, rfl⟩ | rfl | ⟨a, g, rfl⟩
+    · have hu : holDivUnfold step
+          (.inr (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) r)) =
+          holDivTreeRet (α := α) (ε := ε) (ρ := ρ) r := by
+        rw [holDivUnfold_eq]
+        simp [step, holIflatStep, holDivCase]
+      rw [hu] at hR
+      have hxr := (holDivRet_inj x r).mp hR
+      subst hxr
+      rfl
+    · have hu : holDivUnfold step
+          (.inr (holDivDiv (α := α) (ε := ε) (ρ := ρ))) =
+          holDivDiv (α := α) (ε := ε) (ρ := ρ) := by
+        rw [holDivUnfold_eq]
+        simp [step, holIflatStep, holDivCase]
+      rw [hu] at hR
+      exact absurd hR (holDivItree_distinct.1 x)
+    · have hu : holDivUnfold step (.inr (holDivVis a g)) =
+          holDivVis a (fun i => holDivUnfold step (.inr (g i))) := by
+        rw [holDivUnfold_eq]
+        simp [step, holIflatStep, holDivCase]
+        apply congrArg (holDivVis (α := α) (ε := ε) (ρ := ρ) a)
+        funext i
+        exact congrArg (fun t => holDivUnfold step (.inr t))
+          (holDivTail_holDivVis a g i _)
+      rw [hu] at hR
+      exact absurd hR (holDivItree_distinct.2.1 x
+        (fun i => holDivUnfold step (.inr (g i))) a)
+  · intro t' hR
+    rcases holDivItree_cases t' with ⟨r, rfl⟩ | rfl | ⟨a, g, rfl⟩
+    · have hu : holDivUnfold step
+          (.inr (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) r)) =
+          holDivTreeRet (α := α) (ε := ε) (ρ := ρ) r := by
+        rw [holDivUnfold_eq]
+        simp [step, holIflatStep, holDivCase]
+      rw [hu] at hR
+      exact absurd hR.symm (holDivItree_distinct.1 r)
+    · have hu : holDivUnfold step
+          (.inr (holDivDiv (α := α) (ε := ε) (ρ := ρ))) =
+          holDivDiv (α := α) (ε := ε) (ρ := ρ) := by
+        rw [holDivUnfold_eq]
+        simp [step, holIflatStep, holDivCase]
+      rw [hu] at hR
+    · have hu : holDivUnfold step (.inr (holDivVis a g)) =
+          holDivVis a (fun i => holDivUnfold step (.inr (g i))) := by
+        rw [holDivUnfold_eq]
+        simp [step, holIflatStep, holDivCase]
+        apply congrArg (holDivVis (α := α) (ε := ε) (ρ := ρ) a)
+        funext i
+        exact congrArg (fun t => holDivUnfold step (.inr t))
+          (holDivTail_holDivVis a g i _)
+      rw [hu] at hR
+      exact absurd hR (holDivItree_distinct.2.2
+        (fun i => holDivUnfold step (.inr (g i))) a)
+  · intro a f t' hR
+    rcases holDivItree_cases t' with ⟨r, rfl⟩ | rfl | ⟨b, g, rfl⟩
+    · have hu : holDivUnfold step
+          (.inr (holDivTreeRet (α := α) (ε := ε) (ρ := ρ) r)) =
+          holDivTreeRet (α := α) (ε := ε) (ρ := ρ) r := by
+        rw [holDivUnfold_eq]
+        simp [step, holIflatStep, holDivCase]
+      rw [hu] at hR
+      exact absurd hR.symm (holDivItree_distinct.2.1 r f a)
+    · have hu : holDivUnfold step
+          (.inr (holDivDiv (α := α) (ε := ε) (ρ := ρ))) =
+          holDivDiv (α := α) (ε := ε) (ρ := ρ) := by
+        rw [holDivUnfold_eq]
+        simp [step, holIflatStep, holDivCase]
+      rw [hu] at hR
+      exact absurd hR.symm (holDivItree_distinct.2.2 f a)
+    · have hu : holDivUnfold step (.inr (holDivVis b g)) =
+          holDivVis b (fun i => holDivUnfold step (.inr (g i))) := by
+        rw [holDivUnfold_eq]
+        simp [step, holIflatStep, holDivCase]
+        apply congrArg (holDivVis (α := α) (ε := ε) (ρ := ρ) b)
+        funext i
+        exact congrArg (fun t => holDivUnfold step (.inr t))
+          (holDivTail_holDivVis b g i _)
+      rw [hu] at hR
+      obtain ⟨rfl, hf⟩ := (holDivVis_inj a f b
+        (fun i => holDivUnfold step (.inr (g i)))).mp hR
+      refine ⟨g, rfl, fun s => ?_⟩
+      exact congrFun hf s
+
+/-- HOL `iflat_div` (`itreeScript.sml:611-615`). -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "iflat_div" 611
+  (total_function_inhabitants := [ρ])]
+theorem holIflat_div {α ε ρ : Type} [Nonempty ρ] :
+    holIflat (α := α) (ε := ε) (ρ := ρ)
+        (holDivDiv (α := α) (ε := ε) (ρ := HolDivItree α ε ρ)) =
+      holDivDiv (α := α) (ε := ε) (ρ := ρ) := by
+  rw [holIflat, holDivUnfold_eq]
+  simp [holIflatStep, holDivCase]
+
+/-- HOL `iflat_ret` (`itreeScript.sml:617-629`). Proof length: HOL 9 lines
+    (about 10 with the inline bisimulation expanded); Lean 12 proof lines plus
+    the 92-line private holDivUnfold_inr helper, which performs that inline
+    bisimulation (104 lines, about 11x). -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "iflat_ret" 617
+  (total_function_inhabitants := [ρ])]
+theorem holIflat_ret {α ε ρ : Type} [Nonempty ρ]
+    (r : HolDivItree α ε ρ) :
+    holIflat (α := α) (ε := ε) (ρ := ρ)
+      (holDivTreeRet (α := α) (ε := ε) (ρ := HolDivItree α ε ρ) r) = r := by
+  rcases holDivItree_cases r with ⟨r0, rfl⟩ | rfl | ⟨e, g, rfl⟩
+  · rw [holIflat, holDivUnfold_eq]
+    simp [holIflatStep, holDivCase]
+  · rw [holIflat, holDivUnfold_eq]
+    simp [holIflatStep, holDivCase]
+  · rw [holIflat, holDivUnfold_eq]
+    simp [holIflatStep, holDivCase]
+    apply congrArg (holDivVis (α := α) (ε := ε) (ρ := ρ) e)
+    funext a
+    exact (congrArg (fun t => holDivUnfold
+        (holIflatStep (α := α) (ε := ε) (ρ := ρ)) (.inr t))
+        (holDivTail_holDivVis e g a _)).trans (holDivUnfold_inr (g a))
+
+
+/-- HOL `iflat_vis` (`itreeScript.sml:631-635`). Proof length: HOL 1 line;
+    Lean 7 proof lines (about 7x), because holDivCase and the tail rewrite are
+    explicit. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "iflat_vis" 631
+  (total_function_inhabitants := [ρ])]
+theorem holIflat_vis {α ε ρ : Type} [Nonempty ρ] (ov : ε)
+    (f : α → HolDivItree α ε (HolDivItree α ε ρ)) :
+    holIflat (α := α) (ε := ε) (ρ := ρ)
+        (holDivVis (α := α) (ε := ε) (ρ := HolDivItree α ε ρ) ov f) =
+      holDivVis (α := α) (ε := ε) (ρ := ρ) ov
+        (fun a => holIflat (α := α) (ε := ε) (ρ := ρ) (f a)) := by
+  rw [holIflat, holDivUnfold_eq]
+  simp [holIflatStep, holDivCase]
+  apply congrArg (holDivVis (α := α) (ε := ε) (ρ := ρ) ov)
+  funext a
+  exact congrArg (fun t => holDivUnfold
+    (holIflatStep (α := α) (ε := ε) (ρ := ρ)) (.inl t))
+    (holDivTail_holDivVis ov f a _)
+
+/-- HOL `imap_def` (`itreeScript.sml:656-662`): functorial map on return
+    values. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "imap_def" 656
+  (total_function_inhabitants := [δ, γ])]
+noncomputable def holImap {α ε δ γ : Type} [Nonempty δ] [Nonempty γ]
+    (g : δ → γ) (itr : HolDivItree α ε δ) : HolDivItree α ε γ :=
+  holDivUnfold
+    (fun x : HolDivItree α ε δ =>
+      holDivCase x (fun r => .ret (g r)) .div (fun e f => .vis e f)) itr
+
+/-- HOL `imap_ret` (`itreeScript.sml:664-668`). -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "imap_ret" 664
+  (total_function_inhabitants := [δ, γ])]
+theorem holImap_ret {α ε δ γ : Type} [Nonempty δ] [Nonempty γ]
+    (g : δ → γ) (rv : δ) :
+    holImap (α := α) (ε := ε) (δ := δ) (γ := γ) g
+        (holDivTreeRet (α := α) (ε := ε) (ρ := δ) rv) =
+      holDivTreeRet (α := α) (ε := ε) (ρ := γ) (g rv) := by
+  rw [holImap, holDivUnfold_eq]
+  simp [holDivCase]
+
+/-- HOL `imap_div` (`itreeScript.sml:670-674`). -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "imap_div" 670
+  (total_function_inhabitants := [δ, γ])]
+theorem holImap_div {α ε δ γ : Type} [Nonempty δ] [Nonempty γ]
+    (g : δ → γ) :
+    holImap (α := α) (ε := ε) (δ := δ) (γ := γ) g
+        (holDivDiv (α := α) (ε := ε) (ρ := δ)) =
+      holDivDiv (α := α) (ε := ε) (ρ := γ) := by
+  rw [holImap, holDivUnfold_eq]
+  simp [holDivCase]
+
+/-- HOL `imap_vis` (`itreeScript.sml:676-680`). Proof length: HOL 1 line;
+    Lean 3 proof lines (about 3x), because the case reduction and equality are
+    explicit. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "imap_vis" 676
+  (total_function_inhabitants := [δ, γ])]
+theorem holImap_vis {α ε δ γ : Type} [Nonempty δ] [Nonempty γ]
+    (f : δ → γ) (ov : ε) (g : α → HolDivItree α ε δ) :
+    holImap (α := α) (ε := ε) (δ := δ) (γ := γ) f
+        (holDivVis (α := α) (ε := ε) (ρ := δ) ov g) =
+      holDivVis (α := α) (ε := ε) (ρ := γ) ov
+        (fun a => holImap (α := α) (ε := ε) (δ := δ) (γ := γ) f (g a)) := by
+  rw [holImap, holDivUnfold_eq]
+  simp only [holDivCase]
+  rfl
+
+/-- HOL `ibind_def` (`itreeScript.sml:721-723`): bind for the Div-carrying
+    interaction tree. -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "ibind_def" 721
+  (total_function_inhabitants := [δ, γ])]
+noncomputable def holIbind {α ε δ γ : Type} [Nonempty δ] [Nonempty γ]
+    (itr : HolDivItree α ε δ) (f : δ → HolDivItree α ε γ) :
+    HolDivItree α ε γ :=
+  holIflat (α := α) (ε := ε) (ρ := γ)
+    (holImap (α := α) (ε := ε) (δ := δ) (γ := HolDivItree α ε γ) f itr)
+
+/-- HOL `ibind_left_id` (`itreeScript.sml:725-729`). -/
+@[hol "HOL/src/coalgebras/itreeScript.sml" "ibind_left_id" 725
+  (total_function_inhabitants := [δ, γ])]
+theorem holIbind_left_id {α ε δ γ : Type} [Nonempty δ] [Nonempty γ]
+    (itr : δ) (f : δ → HolDivItree α ε γ) :
+    holIbind (α := α) (ε := ε) (δ := δ) (γ := γ)
+        (holDivTreeRet (α := α) (ε := ε) (ρ := δ) itr) f = f itr := by
+  rw [holIbind, holImap_ret, holIflat_ret]
 
 /-- HOL `itree_unfold_err_path` (`itreeScript.sml:399-415`): the rep of the
     error-aware corecursion at a path; bad paths yield `Return ARB`, rendered

@@ -782,10 +782,14 @@ whose only translated finite-map field is `PanSemStateFiniteExact.globals`). Eac
 entry names one field of one carrier; the carrier must be declared in the module
 or reachable through its imports and that field's type must be the reviewed
 canonical `HolFiniteMapExact` translation (a raw `α → Option β` map is
-ineligible). The tagged declaration must name every entry carrier; for a
-`Prop`-valued `def`/`abbrev` whose relation body traverses an imported carrier,
-the carrier may occur only in the body, with the manifest source-review note
-recording that body-only reachability. The qualifier
+ineligible). The tagged declaration must name every entry carrier; the one
+reviewed body-only exception is the allowlisted `Prop`-valued `def`
+`InterpAssum` (`interp_assum_def`) in
+`Flapjack/Compiler/Backend/ClosInterp/Proofs/Simulation.lean`, keyed on module
+plus declaration name; its relation body traverses an imported carrier that may
+occur only in the body, with the manifest source-review note recording that
+body-only reachability. Widen the checker's explicit allowlist only after
+reviewing another declaration. The qualifier
 covers only the listed maps (and their HOL vs Lean representation); a bare
 entry (a name without a dot) records a standalone finite-map binder of the
 tagged declaration, including a universally quantified binder inside an induction

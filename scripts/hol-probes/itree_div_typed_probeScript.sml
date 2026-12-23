@@ -132,3 +132,98 @@ val _ = emit "itree_CASE_typed" itreeTheory.itree_CASE;
 val _ = emit "itree_CASE_eq_typed" itreeTheory.itree_CASE_eq;
 val _ = emit "itree_unfold_typed" itreeTheory.itree_unfold;
 val _ = emit "itree_unfold_err_typed" itreeTheory.itree_unfold_err;
+
+fun emitDatatype label ty =
+  let
+    val cs = TypeBase.constructors_of ty
+    val parts = List.map (fn c =>
+      let val (n, t) = dest_const c
+      in n ^ ":" ^ type_to_string t end) cs
+  in
+    print (label ^ "=");
+    print (String.concatWith "; " parts);
+    print "\n"
+  end;
+
+val _ = emitDatatype "itree_el_typed" ``:('e,'r) itree$itree_el``;
+val _ = emitDatatype "itree_next_typed" ``:('a,'e,'r,'seed) itree$itree_next``;
+
+val _ = replay "itree_el_def_original_typed"
+  "!(t :('a,'e,'r) itree) (a :'a) (ns :'a list). \
+   \ (itree_el t ([] :'a list) = \
+   \   itree_CASE t (\\r. Return r) Stuck (\\e g. Event e)) /\\ \
+   \ (itree_el t (a::ns) = \
+   \   itree_CASE t (\\r. Return (ARB :'r)) (Return (ARB :'r)) \
+   \     (\\e g. itree_el (g a) ns))";
+
+val _ = emit "itree_CASE_elim_typed" itreeTheory.itree_CASE_elim;
+val _ = emit "itree_el_def_typed" itreeTheory.itree_el_def;
+val _ = emit "itree_el_eqv_typed" itreeTheory.itree_el_eqv;
+val _ = emit "itree_bisimulation_typed" itreeTheory.itree_bisimulation;
+val _ = emit "itree_CASE_cong_typed" itreeTheory.itree_CASE_cong;
+val _ = emit "datatype_itree_typed" itreeTheory.datatype_itree;
+
+val _ = emit "iflat_def_typed" itreeTheory.iflat_def;
+val _ = emit "iflat_div_typed" itreeTheory.iflat_div;
+val _ = emit "iflat_ret_typed" itreeTheory.iflat_ret;
+val _ = emit "iflat_vis_typed" itreeTheory.iflat_vis;
+val _ = emit "iflat_eq_ret_typed" itreeTheory.iflat_eq_ret;
+val _ = emit "iflat_eq_vis_typed" itreeTheory.iflat_eq_vis;
+val _ = emit "iflat_eq_div_typed" itreeTheory.iflat_eq_div;
+
+val _ = emit "imap_def_typed" itreeTheory.imap_def;
+val _ = emit "imap_ret_typed" itreeTheory.imap_ret;
+val _ = emit "imap_div_typed" itreeTheory.imap_div;
+val _ = emit "imap_vis_typed" itreeTheory.imap_vis;
+val _ = emit "imap_eq_ret_typed" itreeTheory.imap_eq_ret;
+val _ = emit "imap_eq_vis_typed" itreeTheory.imap_eq_vis;
+val _ = emit "imap_eq_div_typed" itreeTheory.imap_eq_div;
+val _ = emit "imap_id_typed" itreeTheory.imap_id;
+val _ = emit "imap_composition_typed" itreeTheory.imap_composition;
+
+val _ = emit "ibind_def_typed" itreeTheory.ibind_def;
+val _ = emit "ibind_left_id_typed" itreeTheory.ibind_left_id;
+val _ = emit "ibind_right_id_typed" itreeTheory.ibind_right_id;
+val _ = emit "ibind_eq_ret_typed" itreeTheory.ibind_eq_ret;
+val _ = emit "ibind_eq_div_typed" itreeTheory.ibind_eq_div;
+val _ = emit "ibind_eq_vis_typed" itreeTheory.ibind_eq_vis;
+val _ = emit "ibind_assoc_typed" itreeTheory.ibind_assoc;
+
+val _ = emit "iset_rules_typed" itreeTheory.iset_rules;
+val _ = emit "iset_ind_typed" itreeTheory.iset_ind;
+val _ = emit "iset_cases_typed" itreeTheory.iset_cases;
+val _ = emit "iset_thm_typed" itreeTheory.iset_thm;
+
+val _ = emit "ifinite_rules_typed" itreeTheory.ifinite_rules;
+val _ = emit "ifinite_ind_typed" itreeTheory.ifinite_ind;
+val _ = emit "ifinite_cases_typed" itreeTheory.ifinite_cases;
+
+val _ = emit "itruncate_def_typed" itreeTheory.itruncate_def;
+val _ = emit "itruncate_ret_typed" itreeTheory.itruncate_ret;
+val _ = emit "itruncate_implies_ifinite_typed" itreeTheory.itruncate_implies_ifinite;
+val _ = emit "iset_truncate_typed" itreeTheory.iset_truncate;
+val _ = emit "iset_flat_1_typed" itreeTheory.iset_flat_1;
+val _ = emit "iset_flat_2_typed" itreeTheory.iset_flat_2;
+val _ = emit "iset_flat_typed" itreeTheory.iset_flat;
+val _ = emit "iset_map_1_typed" itreeTheory.iset_map_1;
+val _ = emit "iset_map_2_typed" itreeTheory.iset_map_2;
+val _ = emit "iset_map_typed" itreeTheory.iset_map;
+
+val _ = emit "at_path_rules_typed" itreeTheory.at_path_rules;
+val _ = emit "at_path_ind_typed" itreeTheory.at_path_ind;
+val _ = emit "at_path_cases_typed" itreeTheory.at_path_cases;
+val _ = emit "at_path_thm_typed" itreeTheory.at_path_thm;
+val _ = emit "at_path_implies_iset_typed" itreeTheory.at_path_implies_iset;
+val _ = emit "iset_iff_exists_path_typed" itreeTheory.iset_iff_exists_path;
+
+val _ = emit "ievery_rules_typed" itreeTheory.ievery_rules;
+val _ = emit "ievery_coind_typed" itreeTheory.ievery_coind;
+val _ = emit "ievery_cases_typed" itreeTheory.ievery_cases;
+val _ = emit "ievery_thm_typed" itreeTheory.ievery_thm;
+val _ = emit "iexists_rules_typed" itreeTheory.iexists_rules;
+val _ = emit "iexists_ind_typed" itreeTheory.iexists_ind;
+val _ = emit "iexists_cases_typed" itreeTheory.iexists_cases;
+val _ = emit "iexists_thm_typed" itreeTheory.iexists_thm;
+val _ = emit "not_ievery_exists_typed" itreeTheory.not_ievery_exists;
+val _ = emit "ievery_set_typed" itreeTheory.ievery_set;
+val _ = emit "iexists_set_typed" itreeTheory.iexists_set;

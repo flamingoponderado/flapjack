@@ -2118,6 +2118,16 @@ def parameter_has_hol_finite_map_binder(declaration_text: str, name: str) -> boo
     return False
 
 
+FMAP_RELATION_BODY_ONLY_ALLOWLIST = frozenset({
+    ("Flapjack.Compiler.Backend.ClosInterp.Proofs.Simulation", "InterpAssum"),
+})
+
+
+def fmap_relation_body_only_allowed(module: str, name: str) -> bool:
+    normalized = module.removesuffix(".lean").replace("/", ".")
+    return (normalized, name) in FMAP_RELATION_BODY_ONLY_ALLOWLIST
+
+
 def fmap_as_finite_support_relation_errors(
     lines: list[str], entries: tuple[tuple[str, str], ...], module: str,
     declaration_text: str = "", *, audited_gc_store: bool = False,
@@ -2135,11 +2145,14 @@ def fmap_as_finite_support_relation_errors(
     `has_fmap_relation_witness`).  A bare entry requires the tagged
     declaration to bind that name at a `HolFiniteMapExact` type: it records a
     standalone map parameter (no owning carrier), so no carrier witness is
-    required.  This gate is deliberately separate from the single-owner
-    `fmap_as_finite_support` gate and does not relax it.
+    required.  The body-only form for a `Prop`-valued `def`/`abbrev` is limited
+    to the explicit `FMAP_RELATION_BODY_ONLY_ALLOWLIST`.  This gate is
+    deliberately separate from the single-owner `fmap_as_finite_support` gate
+    and does not relax it.
     """
     errors: list[str] = []
     audited_gc_header = ""
+    relation_decl_name = ""
     is_prop_definition = False
     # The multi-owner qualifier is for relations, not state-valued conversions.
     # Theorems and lemmas are proposition-valued by Lean construction. For a
@@ -2165,6 +2178,7 @@ def fmap_as_finite_support_relation_errors(
             errors.append("fmap_as_finite_support_relation requires a recognizable relation declaration")
             declaration_text = ""
         else:
+            relation_decl_name = name.group(0).strip().rsplit(".", 1)[-1]
             # Attribute arguments and string literals are not the declaration.
             declaration_text = declaration[match.start():]
             assignment = top_level_assignment_offset(declaration_text)
@@ -2297,7 +2311,8 @@ def fmap_as_finite_support_relation_errors(
             continue
         if declaration_text and not relation_carrier_occurs(declaration_text, carrier):
             body_only = (
-                is_prop_definition
+                fmap_relation_body_only_allowed(module, relation_decl_name)
+                and is_prop_definition
                 and bool(body_text)
                 and relation_carrier_occurs(body_text, carrier))
             if not body_only:

@@ -174146,5 +174146,563 @@
   "statement_status": "reviewed_words_as_type_indexed_bitvec",
   "words_as_type_indexed_bitvec": true,
   "reviewer": "Source comparison with typed capture LSR_LESS_typed (hol_alignment_words_typed_probe.out): HOL is ∀(m :num) (y :α word). y ≠ 0w ∧ 0 < m ⇒ w2n (y >>> m) < w2n y. Lean holLsr_less keeps binder order m, y and the conjunction premise as the single hypothesis h : y ≠ 0 ∧ 0 < m (destructured in the proof), renders >>> by BitVec.ushiftRight and w2n by BitVec.toNat. The proof rewrites by BitVec.toNat_ushiftRight and Nat.shiftRight_eq_div_pow and closes by Nat.div_lt_self and Nat.one_lt_two_pow. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holW2n_setWidth",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "w2n_w2w",
+  "hol_line": 1821,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture w2n_w2w_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word). w2n (w2w w :β word) = if dimindex (:α) ≤ dimindex (:β) then w2n w else w2n ((dimindex (:β) − 1 -- 0) w), with independent input and output widths α and β. Lean holW2n_setWidth keeps binder w and separate [NeZero] widthA/widthB, renders w2w by BitVec.setWidth, w2n by BitVec.toNat, the then branch literally, and the else branch via holWordBits (widthB - 1) 0 w because HOL -- is word_bits_def (not word_extract_def). The proof uses BitVec.toNat_setWidth, Nat.mod_eq_of_lt, holWordBits_toNat_lt and the private holWordBits_zero_toNat_mod helper. Proof length: HOL 7 lines; Lean 15 proof lines (about 2.1x). No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holSetWidth_ofNat",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "w2w_n2w",
+  "hol_line": 1858,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture w2w_n2w_typed (hol_alignment_words_typed_probe.out): HOL is ∀(n :num). (w2w (n2w n :α word) :β word) = if dimindex (:β) ≤ dimindex (:α) then (n2w n :β word) else (n2w (BITS (dimindex (:α) − 1) (0 :num) n) :β word). Lean holSetWidth_ofNat keeps binder n and independent widths widthA/widthB with separate [NeZero], renders w2w by BitVec.setWidth, n2w by BitVec.ofNat width, and HOL BITS (dimindex (:α) - 1) 0 n by the tagged holBits (widthA - 1) 0 n. The untagged holSetWidth_ofNat_mod helper keeps the equal n % 2 ^ widthA form for the consumer, and the tagged proof rewrites holBits under [NeZero widthA] and uses that helper. Proof length: HOL 2 lines; Lean 7 proof lines plus the 6-line helper (about 6.5x). No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holW2n_11_lift",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "w2n_11_lift",
+  "hol_line": 1874,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture w2n_11_lift_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word) (b :β word). dimindex (:α) ≤ dimindex (:γ) ∧ dimindex (:β) ≤ dimindex (:γ) ⇒ (w2n a = w2n b ⇔ (w2w a :γ word) = (w2w b :γ word)). Lean holW2n_11_lift keeps binder order a, b and the conjunction premise as the single hypothesis h : widthA ≤ widthC ∧ widthB ≤ widthC (destructured in the proof), with three independent widths and separate [NeZero] instances. It renders w2n by BitVec.toNat and w2w by BitVec.setWidth and proves both directions using BitVec.eq_of_toNat_eq and Nat.mod_eq_of_lt after widening below 2 ^ widthC. Proof length: HOL 3 lines; Lean 15 proof lines (about 5x). No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordExtract_setWidth",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_extract_w2w",
+  "hol_line": 1899,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_extract_w2w_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word) (h :num) (l :num). dimindex (:α) ≤ dimindex (:β) ⇒ ((h >< l) (w2w w :β word) :γ word) = ((h >< l) w :γ word). Lean holWordExtract_setWidth keeps binder order w, h, l and the single hypothesis hle : widthA ≤ widthB, binds three independent widths widthA/widthB/widthC with separate [NeZero] instances, renders w2w by BitVec.setWidth and >< by the tagged holWordExtractWidth. The proof compares getLsbD bits through holWordBits and getLsbD_holFcpWord, handling the high input bits of the zero-extended word. Proof length: HOL 6 lines; Lean 20 proof lines (about 3.3x). No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holW2n_lsr",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "w2n_lsr",
+  "hol_line": 3790,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture w2n_lsr_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word) (m :num). w2n (w >>> m) = w2n w DIV (2 ** m). Lean holW2n_lsr keeps binder order w, m and renders >>> by BitVec.ushiftRight, w2n by BitVec.toNat, DIV by /, and ** by ^. The proof rewrites by BitVec.toNat_ushiftRight and Nat.shiftRight_eq_div_pow. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordDiv_lsr",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_DIV_LSR",
+  "hol_line": 3816,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_DIV_LSR_typed (hol_alignment_words_typed_probe.out): HOL is ∀(m :α word) (n :num). n < dimindex (:α) ⇒ m >>> n = m // (n2w (2 ** n) :α word). Lean holWordDiv_lsr keeps binder order m, n and the single hypothesis hn : n < width, renders >>> by BitVec.ushiftRight, // by BitVec division, and n2w by BitVec.ofNat width. The proof compares toNat using BitVec.toNat_ushiftRight, BitVec.toNat_udiv, BitVec.toNat_ofNat and Nat.mod_eq_of_lt (2 ^ n < 2 ^ width). No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordMod_one",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_MOD_1",
+  "hol_line": 3830,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_MOD_1_typed (hol_alignment_words_typed_probe.out): HOL is ∀(m :α word). word_mod m (1w :α word) = (0w :α word). Lean holWordMod_one keeps binder m and renders word_mod by BitVec modulo, 1w by (1 : BitVec width), and 0w by 0. The proof compares toNat via BitVec.toNat_umod and the private bitVec_toNat_one_eq helper and closes with Nat.mod_one. Proof length: HOL 1 line; Lean 5 proof lines (about 5x). No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordMod_pow2",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_MOD_POW2",
+  "hol_line": 3836,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_MOD_POW2_typed (hol_alignment_words_typed_probe.out): HOL is ∀(m :α word) (v :num). v < dimindex (:α) − 1 ⇒ word_mod m (n2w (2 ** SUC v) :α word) = (v -- 0) m. Lean holWordMod_pow2 keeps binder order m, v and the single hypothesis hv : v < width - 1, renders word_mod by BitVec modulo, n2w by BitVec.ofNat, SUC v by Nat.succ v, and -- by the tagged holWordBits (word_bits_def). The proof compares toNat and uses holWordBits_zero_toNat_mod and holWordBits_toNat_lt with the private Nat.succ succ reduction. Proof length: HOL 5 lines; Lean 17 proof lines (about 3.4x). No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holSetWidth_shiftLeft",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "w2w_LSL",
+  "hol_line": 3895,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture w2w_LSL_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word) (n :num). (w2w (w << n) :β word) = if n < dimindex (:α) then (w2w ((dimindex (:α) - 1 - n -- 0) w) :β word) << n else (0w :β word). Lean holSetWidth_shiftLeft keeps binder order w, n, binds independent widths widthA/widthB with separate [NeZero], renders w2w by BitVec.setWidth, << by BitVec.shiftLeft, and -- by the tagged holWordBits. The proof compares getLsbD bits using BitVec.getLsbD_shiftLeft and getLsbD_holFcpWord, handling the n = 0 / out-of-range branches. Proof length: HOL 8 lines; Lean 25 proof lines (about 3.1x). No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordBits_shiftLeft",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_BITS_LSL",
+  "hol_line": 3929,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_BITS_LSL_typed (hol_alignment_words_typed_probe.out): HOL is ∀(h :num) (l :num) (n :num) (w :α word). h < dimindex (:α) ⇒ (h -- l) (w << n) = if n ≤ h then (h - n -- l - n) w << (n - l) else (0w :α word). Lean holWordBits_shiftLeft keeps binder order h, l, n, w and the single hypothesis hh : h < width, renders -- by holWordBits, << by BitVec.shiftLeft, and the two Nat subtractions literally. The proof compares getLsbD bits using holWordBits/getLsbD_holFcpWord and getLsbD_shiftLeft, with omega for the index arithmetic in both branches. Proof length: HOL 14 lines; Lean 34 proof lines (about 2.4x). No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holOfNat_div",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "n2w_DIV",
+  "hol_line": 3913,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture n2w_DIV_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :num) (n :num). a < dimword (:α) ⇒ (n2w (a DIV (2 ** n)) :α word) = (n2w a :α word) >>> n. Lean holOfNat_div keeps binder order a, n and the single hypothesis ha : a < 2 ^ width, renders n2w by BitVec.ofNat, dimword by 2 ^ width, DIV by /, ** by ^, and >>> by BitVec.ushiftRight. The proof compares toNat using BitVec.toNat_ofNat, BitVec.toNat_ushiftRight and Nat.mod_eq_of_lt for both the input bound and the quotient bound. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordExtract_shiftLeft",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_EXTRACT_LSL",
+  "hol_line": 3953,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_EXTRACT_LSL_typed (hol_alignment_words_typed_probe.out): HOL is ∀(h :num) (l :num) (n :num) (w :α word). h < dimindex (:α) ⇒ ((h >< l) (w << n) :β word) = if n ≤ h then ((h - n >< l - n) w :β word) << (n - l) else (0w :β word). Lean holWordExtract_shiftLeft keeps binder order h, l, n, w and the single hypothesis hh : h < widthA, binds independent input/output widths widthA/widthB with separate [NeZero] instances, renders >< by the tagged holWordExtractWidth, -- by the tagged holWordBits, and << by BitVec.shiftLeft. The proof rewrites with the tagged holWordBits_shiftLeft and the private setWidth_shiftLeft_of_toNat_mul_lt helper; the no-overflow bound follows from holWordBits_toNat_lt and the h < dimindex premise. Proof length: HOL 7 lines; Lean 15 proof lines plus the 4-line private setWidth_shiftLeft_of_toNat_mul_lt helper (about 2.7x). No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordLsr_eq_wordBits",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_lsr_n2w",
+  "hol_line": 3653,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_lsr_n2w_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word) (n :num). w >>> n = (dimindex (:α) - 1 -- n) w. Lean holWordLsr_eq_wordBits keeps binder order w, n and renders >>> by BitVec.ushiftRight and -- by the tagged holWordBits (word_bits_def). The proof rewrites w via the tagged holWordBits_all and applies the tagged holWordBits_lsr. Proof length: HOL 2 lines; Lean 7 proof lines (about 3.5x). No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holOfNat_shiftLeft",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_lsl_n2w",
+  "hol_line": 3629,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_lsl_n2w_typed (hol_alignment_words_typed_probe.out): HOL is ∀(n :num) (m :num). (n2w m :α word) << n = if dimindex (:α) - 1 < n then (0w :α word) else (n2w (m * 2 ** n) :α word). Lean holOfNat_shiftLeft keeps HOL binder order n, m and renders n2w by BitVec.ofNat, << by BitVec.shiftLeft, dimindex - 1 < n by width - 1 < n, and 2 ** n by 2 ^ n. The proof compares toNat with BitVec.toNat_shiftLeft, BitVec.shiftLeft_eq_zero, BitVec.toNat_ofNat and Nat.mod_mul_mod. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Alignment.lean",
+  "lean_name": "holWordDiv_one",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_div_1",
+  "hol_line": 5438,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_div_1_typed (hol_alignment_words_typed_probe.out): HOL is ∀(v :α word). v // (1w :α word) = v. Lean holWordDiv_one keeps binder v and renders // by BitVec division and 1w by (1 : BitVec width). The proof compares toNat with BitVec.toNat_udiv and the private bitVec_toNat_one_eq helper and closes with Nat.div_one. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holN2w_and",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_and_n2w",
+  "hol_line": 1121,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_and_n2w_typed (hol_alignment_words_typed_probe.out): HOL is ∀(n :num) (m :num). (n2w n :α word) && (n2w m :α word) = (n2w (BITWISE (dimindex (:α)) $/\\ n m) :α word). Lean holN2w_and keeps binder order n, m, renders n2w by BitVec.ofNat, word bitwise and by BitVec &&&, and BITWISE (dimindex (:α)) $/\\ by holNumBitwise width (fun x y => x && y). The private holNumBitwise_testBit and holNumBitwise_lt_two_pow helpers prove the bit equation, and the word equality is compared by in-range getLsbD bits using BitVec.getLsbD_and and BitVec.getLsbD_ofNat. Proof length: HOL 1 line; Lean 6 proof lines (about 6x), sharing the private holNumBitwise_lt_two_pow and holNumBitwise_testBit helpers. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holN2w_or",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_or_n2w",
+  "hol_line": 1127,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_or_n2w_typed (hol_alignment_words_typed_probe.out): HOL is ∀(n :num) (m :num). (n2w n :α word) || (n2w m :α word) = (n2w (BITWISE (dimindex (:α)) $\\/ n m) :α word). Lean holN2w_or keeps binder order n, m, renders n2w by BitVec.ofNat, word bitwise or by BitVec |||, and BITWISE (dimindex (:α)) $\\/ by holNumBitwise width (fun x y => x || y). The proof compares in-range getLsbD bits using BitVec.getLsbD_or, BitVec.getLsbD_ofNat and holNumBitwise_testBit. Proof length: HOL 1 line; Lean 6 proof lines (about 6x), sharing the private holNumBitwise_lt_two_pow and holNumBitwise_testBit helpers. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holN2w_xor",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_xor_n2w",
+  "hol_line": 1133,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_xor_n2w_typed (hol_alignment_words_typed_probe.out): HOL is ∀(n :num) (m :num). (n2w n :α word) ?? (n2w m :α word) = (n2w (BITWISE (dimindex (:α)) (λ(x :bool) (y :bool). x ⇎ y) n m) :α word). Lean holN2w_xor keeps binder order n, m, renders n2w by BitVec.ofNat, word bitwise xor by BitVec ^^^, and the HOL Boolean inequality operand by fun x y => x != y. The proof compares in-range getLsbD bits using BitVec.getLsbD_xor, BitVec.getLsbD_ofNat and holNumBitwise_testBit. Proof length: HOL 1 line; Lean 6 proof lines (about 6x), sharing the private holNumBitwise_lt_two_pow and holNumBitwise_testBit helpers. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holN2w_nand",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_nand_n2w",
+  "hol_line": 1139,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_nand_n2w_typed (hol_alignment_words_typed_probe.out): HOL is ∀(n :num) (m :num). (n2w n :α word) ~&& (n2w m :α word) = (n2w (BITWISE (dimindex (:α)) (λ(x :bool) (y :bool). ¬(x ∧ y)) n m) :α word). Lean holN2w_nand keeps binder order n, m, renders n2w by BitVec.ofNat, HOL ~&& by the tagged holWordNand, and the BITWISE operand by fun x y => !(x && y). The proof compares in-range getLsbD bits by unfolding holWordNand through getLsbD_holFcpWord and applying holNumBitwise_testBit. Proof length: HOL 1 line; Lean 6 proof lines (about 6x), sharing the private holNumBitwise_lt_two_pow and holNumBitwise_testBit helpers. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holN2w_nor",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_nor_n2w",
+  "hol_line": 1145,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_nor_n2w_typed (hol_alignment_words_typed_probe.out): HOL is ∀(n :num) (m :num). (n2w n :α word) ~|| (n2w m :α word) = (n2w (BITWISE (dimindex (:α)) (λ(x :bool) (y :bool). ¬(x ∨ y)) n m) :α word). Lean holN2w_nor keeps binder order n, m, renders n2w by BitVec.ofNat, HOL ~|| by the tagged holWordNor, and the BITWISE operand by fun x y => !(x || y). The proof compares in-range getLsbD bits by unfolding holWordNor through getLsbD_holFcpWord and applying holNumBitwise_testBit. Proof length: HOL 1 line; Lean 6 proof lines (about 6x), sharing the private holNumBitwise_lt_two_pow and holNumBitwise_testBit helpers. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holN2w_xnor",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_xnor_n2w",
+  "hol_line": 1151,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_xnor_n2w_typed (hol_alignment_words_typed_probe.out): HOL is ∀(n :num) (m :num). (n2w n :α word) ~?? (n2w m :α word) = (n2w (BITWISE (dimindex (:α)) ($<=> :bool -> bool -> bool) n m) :α word). Lean holN2w_xnor keeps binder order n, m, renders n2w by BitVec.ofNat, HOL ~?? by the tagged holWordXnor, and the Boolean equivalence operand by fun x y => x == y. The proof compares in-range getLsbD bits by unfolding holWordXnor through getLsbD_holFcpWord, applying holNumBitwise_testBit and closing the Boolean bit cases. Proof length: HOL 1 line; Lean 9 proof lines (about 9x), sharing the private holNumBitwise_lt_two_pow and holNumBitwise_testBit helpers. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holWordLo_iff",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_LO",
+  "hol_line": 4570,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_LO_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word) (b :α word). a <₊ b ⇔ w2n a < w2n b. Lean holWordLo_iff keeps binder order a, b, renders HOL <₊ by unsigned BitVec < and w2n by BitVec.toNat, and proves the statement with BitVec.lt_def. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holWordLs_iff",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_LS",
+  "hol_line": 4600,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_LS_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word) (b :α word). a ≤₊ b ⇔ w2n a ≤ w2n b. Lean holWordLs_iff keeps binder order a, b, renders HOL ≤₊ by unsigned BitVec ≤ and w2n by BitVec.toNat, and proves the statement with BitVec.le_def. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holWordHi_iff",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_HI",
+  "hol_line": 4605,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_HI_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word) (b :α word). a >₊ b ⇔ w2n a > w2n b. Lean holWordHi_iff keeps binder order a, b, renders HOL >₊ by unsigned BitVec > and w2n by BitVec.toNat, and proves the statement by simplifying with BitVec.lt_def. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holWordHs_iff",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_HS",
+  "hol_line": 4609,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_HS_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word) (b :α word). a ≥₊ b ⇔ w2n a ≥ w2n b. Lean holWordHs_iff keeps binder order a, b, renders HOL ≥₊ by unsigned BitVec ≥ and w2n by BitVec.toNat, and proves the statement by simplifying with BitVec.le_def. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holWordBits_n2w",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_bits_n2w",
+  "hol_line": 1681,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_bits_n2w_typed (hol_alignment_words_typed_probe.out): HOL is ∀(h :num) (l :num) (n :num). (h -- l) (n2w n :α word) = (n2w (BITS (MIN h (dimindex (:α) − (1 :num))) l n) :α word). Lean holWordBits_n2w keeps binder order h, l, n, renders -- by holWordBits, n2w by BitVec.ofNat, BITS by the tagged holBits, MIN by min, and dimindex - 1 by width - 1. The private holBits_testBit helper identifies each testBit of holBits, and the word equality is proved by getLsbD comparison. Proof length: HOL 3 lines; Lean 9 proof lines plus the 7-line private holBits_testBit helper (about 5.3x). No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holN2w_BITS",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "n2w_BITS",
+  "hol_line": 1890,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture n2w_BITS_typed (hol_alignment_words_typed_probe.out): HOL is ∀(h :num) (l :num) (n :num). h < dimindex (:α) ⇒ (n2w (BITS h l n) :α word) = (h -- l) (n2w n :α word). Lean holN2w_BITS keeps binder order h, l, n and the single hypothesis hh : h < width, renders BITS by the tagged holBits, -- by holWordBits, and n2w by BitVec.ofNat. It follows from the tagged holWordBits_n2w using min h (width - 1) = h under hh. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holWordBits_w2w",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "word_bits_w2w",
+  "hol_line": 1789,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture word_bits_w2w_typed (hol_alignment_words_typed_probe.out): HOL is ∀(w :α word) (h :num) (l :num). (h -- l) (w2w w :β word) = (w2w ((MIN h (dimindex (:β) − (1 :num)) -- l) w) :β word). Lean holWordBits_w2w keeps binder order w, h, l, binds independent input/output widths inWidth/outWidth with separate [NeZero] instances, renders -- by holWordBits, w2w by BitVec.setWidth, MIN by min, and dimindex - 1 by outWidth - 1. The proof compares in-range getLsbD bits with getLsbD_setWidth and getLsbD_of_ge. Proof length: HOL 6 lines; Lean 39 proof lines (about 6.5x). No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holFcp_n2w",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "fcp_n2w",
+  "hol_line": 1815,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture fcp_n2w_typed (hol_alignment_words_typed_probe.out): HOL is ∀(f :num -> bool). ($FCP f :α word) = word_modify (λ(i :num) (b :bool). f i) (0w :α word). Lean holFcp_n2w keeps binder f : Nat → Bool, renders $FCP by holFcpWord, word_modify by the tagged holWordModify, and 0w by (0 : BitVec width). The proof compares in-range getLsbD bits with getLsbD_holFcpWord and holWordModify_bit. Proof length: HOL 1 line; Lean 4 proof lines (about 4x). No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holWordLt_zero_right",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_LO_word_0R",
+  "hol_line": 5053,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_LO_word_0R_typed (hol_alignment_words_typed_probe.out): HOL is ∀(n :β word). ¬(n <₊ (0w :β word)). Lean holWordLt_zero_right keeps binder n, renders <₊ by unsigned BitVec < and 0w by (0 : BitVec width), and proves the negation via BitVec.lt_def and omega. Proof length: HOL 1 line; Lean 3 proof lines (about 3x). No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holWordLt_negOne_left",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_LO_word_T_L",
+  "hol_line": 5637,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_LO_word_T_L_typed (hol_alignment_words_typed_probe.out): HOL is ∀(n :α word). ¬(-(1w :α word) <₊ n). Lean holWordLt_negOne_left keeps binder n, renders -1w by -(1 : BitVec width), <₊ by unsigned BitVec <, and proves the negation as the first conjunct of the tagged holWordLt_negOne_iff. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holWordLt_negOne_right",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_LO_word_T_R",
+  "hol_line": 5638,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_LO_word_T_R_typed (hol_alignment_words_typed_probe.out): HOL is ∀(n :β word). ¬(n <₊ -(1w :β word)) ⇔ n = -(1w :β word). Lean holWordLt_negOne_right keeps binder n, renders -1w by -(1 : BitVec width) and <₊ by unsigned BitVec <, and derives the statement from the second conjunct of the tagged holWordLt_negOne_iff by rewriting the negated membership to equality. No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holSetWidth_over_add",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_w2w_OVER_ADD",
+  "hol_line": 2330,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_w2w_OVER_ADD_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word) (b :α word). (w2w (a + b) :β word) = (dimindex (:α) − (1 :num) -- (0 :num)) ((w2w a :β word) + (w2w b :β word)). Lean holSetWidth_over_add keeps binder order a, b, binds independent input/output widths inWidth/outWidth with separate [NeZero] instances, renders w2w by BitVec.setWidth, dimindex - 1 by inWidth - 1, -- by holWordBits at outWidth, and + by BitVec addition. The proof reduces holWordBits to ofNat of a low-bit mask using the private holWordBits_zero_eq_ofNat helper and proves the resulting toNat equality with mod_two_pow_min and Nat.add_mod. Proof length: HOL 1-line tac (about 9 expanded); Lean 32 proof lines plus the private holWordBits_zero_eq_ofNat (9) and mod_two_pow_min (7) helpers (48 lines, about 5.3x expanded; 32x the script). No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holSetWidth_over_mul",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_w2w_OVER_MUL",
+  "hol_line": 2336,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_w2w_OVER_MUL_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word) (b :α word). (w2w (a * b) :β word) = (dimindex (:α) − (1 :num) -- (0 :num)) ((w2w a :β word) * (w2w b :β word)). Lean holSetWidth_over_mul keeps binder order a, b, binds independent input/output widths inWidth/outWidth with separate [NeZero] instances, renders w2w by BitVec.setWidth, dimindex - 1 by inWidth - 1, -- by holWordBits at outWidth, and * by BitVec multiplication. The proof reduces holWordBits to ofNat of a low-bit mask using the private holWordBits_zero_eq_ofNat helper and proves the resulting toNat equality with mod_two_pow_min and Nat.mul_mod. Proof length: HOL 1-line tac (about 9 expanded); Lean 32 proof lines plus the private holWordBits_zero_eq_ofNat (9) and mod_two_pow_min (7) helpers (48 lines, about 5.3x expanded; 32x the script). No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holWordExtract_over_add",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_EXTRACT_OVER_ADD",
+  "hol_line": 2342,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_EXTRACT_OVER_ADD_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word) (b :α word) (h :num). dimindex (:β) − (1 :num) ≤ h ∧ dimindex (:β) ≤ dimindex (:α) ⇒ ((h >< (0 :num)) (a + b) :β word) = ((h >< (0 :num)) a :β word) + ((h >< (0 :num)) b :β word). Lean holWordExtract_over_add keeps binder order a, b, h and keeps the conjunction as the single hypothesis hh : outWidth - 1 ≤ h ∧ outWidth ≤ inWidth, binds independent input/output widths with separate [NeZero] instances, renders >< 0 by the tagged holWordExtractWidth, dimindex - 1 by outWidth - 1, and + by BitVec addition. The proof rewrites each extract by the private holWordExtract_zero_eq_setWidth helper and applies holSetWidth_add. Proof length: HOL 1-line tac; Lean 5 proof lines (about 5x) plus the private holWordExtract_zero_eq_setWidth (11) and holSetWidth_add (5) helpers (21 lines with helpers). No premise is added, dropped or curried."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holWordExtract_over_mul",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_EXTRACT_OVER_MUL",
+  "hol_line": 2350,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_EXTRACT_OVER_MUL_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word) (b :α word) (h :num). dimindex (:β) − (1 :num) ≤ h ∧ dimindex (:β) ≤ dimindex (:α) ⇒ ((h >< (0 :num)) (a * b) :β word) = ((h >< (0 :num)) a :β word) * ((h >< (0 :num)) b :β word). Lean holWordExtract_over_mul keeps binder order a, b, h and keeps the conjunction as the single hypothesis hh : outWidth - 1 ≤ h ∧ outWidth ≤ inWidth, binds independent input/output widths with separate [NeZero] instances, renders >< 0 by the tagged holWordExtractWidth, dimindex - 1 by outWidth - 1, and * by BitVec multiplication. The proof rewrites each extract by the private holWordExtract_zero_eq_setWidth helper and applies holSetWidth_mul. Proof length: HOL 1-line tac; Lean 5 proof lines (about 5x) plus the private holWordExtract_zero_eq_setWidth (11) and holSetWidth_mul (5) helpers (21 lines with helpers). No premise is added, dropped or curried."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holWordExtract_over_add2",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_EXTRACT_OVER_ADD2",
+  "hol_line": 2358,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_EXTRACT_OVER_ADD2_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word) (b :α word) (h :num). h < dimindex (:α) ⇒ ((h >< (0 :num)) (((h >< (0 :num)) a :β word) + ((h >< (0 :num)) b :β word)) :β word) = ((h >< (0 :num)) (a + b) :β word). Lean holWordExtract_over_add2 keeps binder order a, b, h and the single hypothesis hh : h < inWidth, binds independent input/output widths with separate [NeZero] instances, renders >< 0 by the tagged holWordExtractWidth with outer input/output outWidth and inner output outWidth, and renders + by BitVec addition. The proof rewrites every extract by the private holWordExtract_zero_eq_ofNat helper and proves the resulting toNat equality with mod_two_pow_min and Nat.add_mod. Proof length: HOL 1-line tac plus a short tail (about 10 expanded); Lean 36 proof lines plus the private holWordExtract_zero_eq_ofNat (12) and mod_two_pow_min (7) helpers (55 lines; about 5.5x expanded). No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/Words/Bitwise.lean",
+  "lean_name": "holWordExtract_over_mul2",
+  "hol_path": "HOL/src/n-bit/wordsScript.sml",
+  "hol_name": "WORD_EXTRACT_OVER_MUL2",
+  "hol_line": 2367,
+  "statement_status": "reviewed_words_as_type_indexed_bitvec",
+  "words_as_type_indexed_bitvec": true,
+  "reviewer": "Source comparison with typed capture WORD_EXTRACT_OVER_MUL2_typed (hol_alignment_words_typed_probe.out): HOL is ∀(a :α word) (b :α word) (h :num). h < dimindex (:α) ⇒ ((h >< (0 :num)) (((h >< (0 :num)) a :β word) * ((h >< (0 :num)) b :β word)) :β word) = ((h >< (0 :num)) (a * b) :β word). Lean holWordExtract_over_mul2 keeps binder order a, b, h and the single hypothesis hh : h < inWidth, binds independent input/output widths with separate [NeZero] instances, renders >< 0 by the tagged holWordExtractWidth with outer input/output outWidth and inner output outWidth, and renders * by BitVec multiplication. The proof rewrites every extract by the private holWordExtract_zero_eq_ofNat helper and proves the resulting toNat equality with mod_two_pow_min and Nat.mul_mod. Proof length: HOL 1-line tac plus a short tail (about 10 expanded); Lean 37 proof lines plus the private holWordExtract_zero_eq_ofNat (12) and mod_two_pow_min (7) helpers (56 lines; about 5.6x expanded). No premise is added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "HolDivItreeEl",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_el",
+  "hol_line": 40,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture itree_el_typed: HOL Datatype itree_el = Event 'e | Return 'r | Stuck, constructors in that order with event payload 'e, return payload 'r, and nullary Stuck. Lean HolDivItreeEl has exactly those three constructors and payload types event : ε -> HolDivItreeEl ε ρ, ret : ρ -> HolDivItreeEl ε ρ, stuck : HolDivItreeEl ε ρ; the two Carrier type variables match HOL's independently inferred 'e and 'r. Exact datatype correspondence. The path-function itree carrier is the reviewed HolDivItree rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "HolDivItreeNext",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_next",
+  "hol_line": 338,
+  "statement_status": "reviewed_exact",
+  "reviewer": "Source comparison with the typed capture itree_next_typed: HOL Datatype itree_next = Ret' 'r | Div' | Vis' 'e ('a -> 'seed), constructors in that order with Ret' : 'r -> ('a,'e,'r,'seed) itree_next, nullary Div' and Vis' : 'e -> ('a -> 'seed) -> ('a,'e,'r,'seed) itree_next. Lean HolDivItreeNext has ret : ρ -> HolDivItreeNext α ε ρ seed, div, and vis : ε -> (α -> seed) -> HolDivItreeNext α ε ρ seed. Constructor arity, field types and the four independent type variables match exactly. Exact datatype correspondence (carrier infrastructure for the reviewed HolDivItree path-function rendering)."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivBisimulation",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_bisimulation",
+  "hol_line": 520,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture itree_bisimulation_typed: forall t1 t2, t1 = t2 iff exists R. R t1 t2 and (forall x t. R (Ret x) t ==> t = Ret x) and (forall t. R Div t ==> t = Div) and forall a f t. R (Vis a f) t ==> exists b g. t = Vis a g and forall s. R (f s) (g s). Lean holDivBisimulation keeps the same relation carrier, the four clauses in HOL's order and all binders (x, t, a, f, g, s); HOL's vacuous unused existential binder b : δ is omitted as documented beside the declaration, because δ is an independent type variable occurring nowhere else and HOL types are nonempty, so it does not constrain any clause or term. Equality is rep equality via holDivItree_ext_rep. Proof length: HOL 11 lines; Lean about 4x (41 proof lines), disclosed beside the declaration. total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carrier's holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivEl",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_el_def",
+  "hol_line": 469,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed replay itree_el_def_original_typed: HOL defines itree_el t [] = itree_CASE t (\\r. Return r) Stuck (\\e g. Event e) and itree_el t (a::ns) = itree_CASE t (\\r. Return ARB) (Return ARB) (\\e g. itree_el (g a) ns). Lean holDivEl t path recurses on List α with the same [] and a::ns equations, replacing itree_CASE by the tagged holDivCase and Return ARB by .ret (holArb ρ). The binder order t, a, ns matches the source's first occurrence order, and bad paths use the reviewed holArb rendering recorded by total_function_inhabitants [ρ]."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivEl_def",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_el_def",
+  "hol_line": 476,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["β", "ε", "θ", "μ"],
+  "reviewer": "Source comparison with the typed capture itree_el_def_typed (the allow_rebind theorem): the six conjuncts in HOL's order are itree_el (Ret r) [] = Return r, itree_el Div [] = Stuck, itree_el (Vis e g) [] = Event e, itree_el (Ret r) (a::ns) = Return ARB, itree_el Div (a::ns) = Return ARB, and itree_el (Vis e g) (a::ns) = itree_el (g a) ns. Lean holDivEl_def keeps all six conjuncts, binder order r, e, g, a, ns, Return/Stuck/Event mapped to HolDivItreeEl ret/stuck/event, and every independent type variable of the capture (α,β,γ,δ,ε,ζ,η,θ,ι,κ,κ',μ). The two Return ARB occurrences render as holArb at β and μ respectively; total_function_inhabitants lists β, ε, θ, μ for the [Nonempty] instances carried by the HolDivItree results and the holArb rendering. Proof length: HOL 1 line; Lean 8 proof lines plus the 3-line private holDivTail_holDivVis helper (about 11x), disclosed beside the declaration. No premise added or dropped."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivEl_eqv",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_el_eqv",
+  "hol_line": 487,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture itree_el_eqv_typed: forall t1 t2, t1 = t2 iff forall path, itree_el t1 path = itree_el t2 path. Lean holDivEl_eqv keeps both tree binders, the iff, and the universal path binder; itree_el is holDivEl, equality is rep equality via holDivItree_ext_rep, and the forward/backward directions compare the path observations exactly as HOL. total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carrier's holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivCase_elim",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_CASE_elim",
+  "hol_line": 324,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["δ"],
+  "reviewer": "Source comparison with the typed capture itree_CASE_elim_typed: forall f. f (itree_CASE t ret div vis) iff (exists r. t = Ret r and f (ret r)) or (t = Div and f div) or exists a g. t = Vis a g and f (vis a g). Lean holDivCase_elim keeps the explicit f binder first and free variables t, ret, div, vis in first-occurrence order, with the same three disjuncts over HolDivItree and constructors ret/div/vis mapped to holDivTreeRet/holDivDiv/holDivVis. HOL's Bool-valued f is the Prop-valued predicate f : α -> Prop, matching the reviewed itreeTau itree_CASE_elim rendering. Proof length: HOL 2 lines; Lean 27 proof lines (about 13x), disclosed beside the declaration. total_function_inhabitants records the [Nonempty δ] instance inherited through the HolDivItree carrier's holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holDivCase_cong",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "itree_CASE_cong",
+  "hol_line": 543,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture itree_CASE_cong_typed: forall M M' ret div vis ret' div' vis'. M = M' and (forall x. M' = Ret x ==> ret x = ret' x) and (M' = Div ==> div = div') and (forall a g. M' = Vis a g ==> vis a g = vis' a g) ==> itree_CASE M ret div vis = itree_CASE M' ret' div' vis'. Lean holDivCase_cong keeps the same binder order M M' ret div vis ret' div' vis' and the whole conjunction as ONE hypothesis, with itree_CASE mapped to holDivCase and constructors to the HolDivItree constructors; the proof substitutes M = M', cases M' and applies the matching conjunct. Proof length: HOL 2 lines; Lean 9 proof lines (about 4.5x), disclosed beside the declaration. total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carrier's holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holIflat",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "iflat_def",
+  "hol_line": 596,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture iflat_def_typed: forall itr : (α,β,(α,β,γ) itree) itree, iflat itr = itree_unfold (lambda x. case x of INL(Ret (Ret r0)) => Ret' r0 | INL(Ret Div) => Div' | INL(Ret (Vis e f)) => Vis' e (lambda i. INR (f i)) | INL Div => Div' | INL (Vis e f) => Vis' e (lambda i. INL (f i)) | INR (Ret r) => Ret' r | INR Div => Div' | INR (Vis e f) => Vis' e (lambda i. INR (f i))) (INL itr). Lean holIflat applies holDivUnfold to the same sum seed and the same eight clauses via holIflatStep, with holDivUnfold/holDivCase and Sum.inl/Sum.inr rendering itree_unfold/itree_CASE and the HOL sum; the INL(Ret r) branch cases r into Ret/Div/Vis via holDivCase and returns the same Ret'/Div'/Vis' constructors. The recursion matches clause for clause and the result type is HolDivItree α ε ρ. total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carriers' holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holIflat_div",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "iflat_div",
+  "hol_line": 611,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture iflat_div_typed: iflat Div = Div. Lean holIflat_div states the same equation at the HolDivItree carriers, with both Div constructors mapped to holDivDiv; the proof unfolds holIflat and holDivUnfold_eq and simplifies the Div branch. total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carriers' holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holIflat_ret",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "iflat_ret",
+  "hol_line": 617,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture iflat_ret_typed: forall r : (α,β,γ) itree, iflat (Ret r) = r. Lean holIflat_ret keeps the same return-tree binder r and equation, with outer Ret mapped to holDivTreeRet and iflat to holIflat. The proof cases r into Ret/Div/Vis as HOL does, uses the one-step unfolding, and closes the Vis case with the holDivUnfold_inr helper proving that the right summand unfolds to the identity. Proof length: HOL 9 lines (about 10 expanded); Lean 12 proof lines plus the 92-line private holDivUnfold_inr helper (104 lines, about 11x), disclosed beside the declaration. total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carriers' holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holIflat_vis",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "iflat_vis",
+  "hol_line": 631,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["ρ"],
+  "reviewer": "Source comparison with the typed capture iflat_vis_typed: forall ov f, iflat (Vis ov f) = Vis ov (iflat o f). Lean holIflat_vis keeps binder order ov, f and the same equation, rendering Vis by holDivVis, function composition by fun a => holIflat (f a), and the input/output carriers as (α,ε,(α,ε,ρ)) and (α,ε,ρ) itree. The proof unfolds holIflat and holDivUnfold_eq, reduces holDivCase on the Vis constructor, and rewrites the tail by holDivTail_holDivVis. Proof length: HOL 1 line; Lean 7 proof lines (about 7x), disclosed beside the declaration. total_function_inhabitants records the [Nonempty ρ] instance inherited through the HolDivItree carriers' holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holImap",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "imap_def",
+  "hol_line": 656,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["δ", "γ"],
+  "reviewer": "Source comparison with the typed capture imap_def_typed: forall g : δ -> γ and itr : (α,β,δ) itree, imap g itr = itree_unfold (lambda x. itree_CASE x (lambda r. Ret' (g r)) Div' (lambda e f. Vis' e f)) itr. Lean holImap keeps binder order g, itr and the same corecursion, replacing itree_unfold by holDivUnfold and itree_CASE by holDivCase with the same Ret g, Div, and Vis clauses; the result carrier is HolDivItree α ε γ. The source's α,β,δ,γ type variables map to Lean α,ε,δ,γ independently, and total_function_inhabitants records [Nonempty δ] and [Nonempty γ] inherited through the input and output HolDivItree carriers' holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holImap_ret",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "imap_ret",
+  "hol_line": 664,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["δ", "γ"],
+  "reviewer": "Source comparison with the typed capture imap_ret_typed: forall g : δ -> γ and rv : δ, imap g (Ret rv) = Ret (g rv). Lean holImap_ret keeps binder order g, rv, maps Ret to holDivTreeRet and imap to holImap, and retains both independent result carriers δ and γ. The proof unfolds holImap and holDivUnfold_eq and simplifies the Ret branch. total_function_inhabitants records [Nonempty δ] and [Nonempty γ] inherited through the input and output HolDivItree carriers' holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holImap_div",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "imap_div",
+  "hol_line": 670,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["δ", "γ"],
+  "reviewer": "Source comparison with the typed capture imap_div_typed: forall g : δ -> γ, imap g Div = Div. Lean holImap_div keeps binder g, maps imap to holImap and Div to holDivDiv at the respective independent carriers δ and γ, and proves the equality by unfolding holImap and holDivUnfold_eq. total_function_inhabitants records [Nonempty δ] and [Nonempty γ] inherited through the input and output HolDivItree carriers' holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holImap_vis",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "imap_vis",
+  "hol_line": 676,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["δ", "γ"],
+  "reviewer": "Source comparison with the typed capture imap_vis_typed: forall f : δ -> γ, ov : β, g : α -> (α,β,δ) itree, imap f (Vis ov g) = Vis ov (imap f o g). Lean holImap_vis keeps binder order f, ov, g, maps Vis to holDivVis and composition to fun a => holImap f (g a), and proves the equation by unfolding holImap and holDivUnfold_eq and simplifying holDivCase on the Vis constructor. Proof length: HOL 1 line; Lean 3 proof lines (about 3x), disclosed beside the declaration. total_function_inhabitants records [Nonempty δ] and [Nonempty γ] inherited through the input and output HolDivItree carriers' holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holIbind",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "ibind_def",
+  "hol_line": 721,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["δ", "γ"],
+  "reviewer": "Source comparison with the typed capture ibind_def_typed: forall itr : (α,β,δ) itree and f : δ -> (α,β,γ) itree, ibind itr f = iflat (imap f itr). Lean holIbind keeps binder order itr, f and the same equation, rendering ibind/iflat/imap by holIbind/holIflat/holImap at the appropriate instantiated result types (imap at result HolDivItree α ε γ); total_function_inhabitants records [Nonempty δ] and [Nonempty γ] inherited through the input and output HolDivItree carriers' holArb rendering."
+},
+{
+  "lean_path": "Flapjack/Misc/DivItree.lean",
+  "lean_name": "holIbind_left_id",
+  "hol_path": "HOL/src/coalgebras/itreeScript.sml",
+  "hol_name": "ibind_left_id",
+  "hol_line": 725,
+  "statement_status": "reviewed_total_function_inhabitants",
+  "total_function_inhabitants": ["δ", "γ"],
+  "reviewer": "Source comparison with the typed capture ibind_left_id_typed: forall itr : δ and f : δ -> (α,β,γ) itree, ibind (Ret itr) f = f itr. Lean holIbind_left_id keeps binder order itr, f, maps Ret to holDivTreeRet and ibind to holIbind, and rewrites through holImap_ret and holIflat_ret. total_function_inhabitants records [Nonempty δ] and [Nonempty γ] inherited through the input and output HolDivItree carriers' holArb rendering."
 }
 ]
