@@ -79,12 +79,12 @@ private theorem evaluatePureAux {C F : Type} (expressions : List ClosLang.Exp) (
           | var trace index =>
             simp only [evaluate] at run
             split at run <;> simp_all
-            all_goals aesop
+            aesop
           | fn name location selected arity body =>
             rw [evaluate.eq_def] at run
             dsimp only at run
             repeat' split at run <;> simp_all
-            all_goals aesop
+            aesop
           | raise | tick | call | app => simp [ClosLang.pure] at pure
           | ifThenElse trace condition yes no =>
             simp only [ClosLang.pure, Bool.and_eq_true] at pure
@@ -156,9 +156,8 @@ private theorem evaluatePureAux {C F : Type} (expressions : List ClosLang.Exp) (
             dsimp only at run
             repeat' split at run
             all_goals try (simp at run; obtain ⟨rfl, rfl⟩ := run; exact False.elim (notType rfl))
-            all_goals
-              have less : expsWeight [body] < weight := by simp only [expsWeight, expWeight] at measure ⊢; omega
-              exact smaller [body] _ source next result less (by simpa [ClosLang.pureList] using pure) run notType
+            have less : expsWeight [body] < weight := by simp only [expsWeight, expWeight] at measure ⊢; omega
+            exact smaller [body] _ source next result less (by simpa [ClosLang.pureList] using pure) run notType
           | op trace op args =>
             simp only [ClosLang.pure, Bool.and_eq_true] at pure
             have notInstall : op ≠ .install := by intro equal; subst op; simp [ClosLang.pureOp] at pure

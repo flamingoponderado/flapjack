@@ -72,12 +72,12 @@ theorem doApp_withCode {C F : Type} (op : ClosLang.Op) (values : List Value)
   | ffi name =>
     unfold doApp
     split <;> simp_all
-    all_goals repeat' first | split | simp_all
-    all_goals aesop
+    repeat' first | split | simp_all
+    aesop
   | thunkOp operation =>
     unfold doApp
     split <;> simp_all
-    all_goals repeat' first | split | simp_all
+    repeat' first | split | simp_all
     all_goals aesop
 
 /-- Primitive errors agree under a code extension. -/

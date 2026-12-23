@@ -61,11 +61,11 @@ theorem evaluate_compileOp_error {C F : Type} (op : ClosLang.Op) (args : List Bv
     | memOp op =>
       cases op with
       | fromListByte | toListByte | concatByteVec =>
-        all_goals simp only [compileOp]
-        all_goals change BviSem.evaluate [.let (first :: rest) _] env state = _
-        all_goals exact let_error (first :: rest) _ env state next error run
+        simp only [compileOp]
+        change BviSem.evaluate [.let (first :: rest) _] env state = _
+        exact let_error (first :: rest) _ env state next error run
       | mutCons | updateCons | finaliseCons =>
-        all_goals simpa [compileOp] using let_error (first :: rest) _ env state next error run
+        simpa [compileOp] using let_error (first :: rest) _ env state next error run
       | copyByte flag =>
         cases flag with
         | false => simpa [compileOp] using op_error _ _ env state next error run

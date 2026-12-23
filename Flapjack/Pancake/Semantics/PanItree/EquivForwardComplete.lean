@@ -183,7 +183,7 @@ private theorem evalForward_call {width : Nat} {σ : Type} [NeZero width] [Nonem
               rfl
             cases resBody with
             | none =>
-                try dsimp only at hEval
+                dsimp only at hEval
                 have hres : res = some .error := (Prod.mk.inj hEval).1.symm
                 have ht : t = postState := (Prod.mk.inj hEval).2.symm
                 have hNTBody : (none : Option (PanSemResultExact width)) ≠
@@ -218,7 +218,7 @@ private theorem evalForward_call {width : Nat} {σ : Type} [NeZero width] [Nonem
                 try dsimp only at hEval
                 cases r with
                 | error =>
-                    try dsimp only at hEval
+                    dsimp only at hEval
                     have hres : res = some .error := (Prod.mk.inj hEval).1.symm
                     have ht : t = emptyLocalsHOLFinite postState :=
                       (Prod.mk.inj hEval).2.symm
@@ -252,12 +252,12 @@ private theorem evalForward_call {width : Nat} {σ : Type} [NeZero width] [Nonem
                     rw [hTreeEq]
                     exact TreeForward_tau hBind
                 | timeOut =>
-                    try dsimp only at hEval
+                    dsimp only at hEval
                     have hres : res = some .timeOut :=
                       (Prod.mk.inj hEval).1.symm
                     exact absurd hres hnt
                 | «break» =>
-                    try dsimp only at hEval
+                    dsimp only at hEval
                     have hres : res = some .error := (Prod.mk.inj hEval).1.symm
                     have ht : t = postState := (Prod.mk.inj hEval).2.symm
                     have hNTBody : (some .break : Option (PanSemResultExact width)) ≠
@@ -291,7 +291,7 @@ private theorem evalForward_call {width : Nat} {σ : Type} [NeZero width] [Nonem
                     rw [hTreeEq]
                     exact TreeForward_tau hBind
                 | «continue» =>
-                    try dsimp only at hEval
+                    dsimp only at hEval
                     have hres : res = some .error := (Prod.mk.inj hEval).1.symm
                     have ht : t = postState := (Prod.mk.inj hEval).2.symm
                     have hNTBody : (some .continue : Option (PanSemResultExact width)) ≠
@@ -325,7 +325,7 @@ private theorem evalForward_call {width : Nat} {σ : Type} [NeZero width] [Nonem
                     rw [hTreeEq]
                     exact TreeForward_tau hBind
                 | returned retv =>
-                    try dsimp only at hEval
+                    dsimp only at hEval
                     cases hs : shapeEqHOL (shapeOfHOLExact retv) returnShape with
                     | false =>
                         try dsimp only at hEval
@@ -374,7 +374,7 @@ private theorem evalForward_call {width : Nat} {σ : Type} [NeZero width] [Nonem
                         simp only [hs, ite_true] at hEval
                         cases callType with
                         | none =>
-                            try dsimp only at hEval
+                            dsimp only at hEval
                             have hres : res = some (.returned retv) :=
                               (Prod.mk.inj hEval).1.symm
                             have ht : t = emptyLocalsHOLFinite postState :=
@@ -426,7 +426,7 @@ private theorem evalForward_call {width : Nat} {σ : Type} [NeZero width] [Nonem
                             rcases inner with ⟨kindOpt, handlerOpt⟩
                             cases kindOpt with
                             | none =>
-                                try dsimp only at hEval
+                                dsimp only at hEval
                                 have hres : res = none :=
                                   (Prod.mk.inj hEval).1.symm
                                 have ht : t = { postState with locals := s.locals } :=
@@ -479,13 +479,13 @@ private theorem evalForward_call {width : Nat} {σ : Type} [NeZero width] [Nonem
                                 rw [hTreeEq]
                                 exact TreeForward_tau hBind
                             | some binding =>
-                                try dsimp only at hEval
+                                dsimp only at hEval
                                 rcases binding with ⟨kind, name⟩
                                 rw [← PanSemStateFiniteExact.isValidValueHOLFinite_eq,
                                   isValidValueBst s kind name retv] at hEval
                                 cases hvalid : isValidValueBState (bstHOL s) kind name retv with
                                 | true =>
-                                    try dsimp only at hEval
+                                    dsimp only at hEval
                                     simp only [hvalid, ite_true] at hEval
                                     have hres : res = none :=
                                       (Prod.mk.inj hEval).1.symm
@@ -548,7 +548,7 @@ private theorem evalForward_call {width : Nat} {σ : Type} [NeZero width] [Nonem
                                     rw [hTreeEq]
                                     exact TreeForward_tau hBind
                                 | false =>
-                                    try dsimp only at hEval
+                                    dsimp only at hEval
                                     simp only [hvalid, Bool.false_eq_true, ite_false] at hEval
                                     have hres : res = some .error :=
                                       (Prod.mk.inj hEval).1.symm
@@ -599,10 +599,10 @@ private theorem evalForward_call {width : Nat} {σ : Type} [NeZero width] [Nonem
                                     rw [hTreeEq]
                                     exact TreeForward_tau hBind
                 | exception eid exn =>
-                    try dsimp only at hEval
+                    dsimp only at hEval
                     cases callType with
                     | none =>
-                        try dsimp only at hEval
+                        dsimp only at hEval
                         have hres : res = some (.exception eid exn) :=
                           (Prod.mk.inj hEval).1.symm
                         have ht : t = emptyLocalsHOLFinite postState :=
@@ -651,7 +651,7 @@ private theorem evalForward_call {width : Nat} {σ : Type} [NeZero width] [Nonem
                         rcases inner with ⟨kindOpt, handlerOpt⟩
                         cases handlerOpt with
                         | none =>
-                            try dsimp only at hEval
+                            dsimp only at hEval
                             have hres : res = some (.exception eid exn) :=
                               (Prod.mk.inj hEval).1.symm
                             have ht : t = emptyLocalsHOLFinite postState :=
@@ -696,13 +696,13 @@ private theorem evalForward_call {width : Nat} {σ : Type} [NeZero width] [Nonem
                             rw [hTreeEq]
                             exact TreeForward_tau hBind
                         | some handlerInfo =>
-                            try dsimp only at hEval
+                            dsimp only at hEval
                             rcases handlerInfo with ⟨handlerId, handlerVar, handlerProgram⟩
                             by_cases he : eid = handlerId
                             · rw [ite_eq_left he] at hEval
                               cases hsl : s.eshapes.lookup eid with
                               | none =>
-                                  try dsimp only at hEval
+                                  dsimp only at hEval
                                   simp only [hsl] at hEval
                                   have hres : res = some .error :=
                                     (Prod.mk.inj hEval).1.symm
@@ -757,7 +757,7 @@ private theorem evalForward_call {width : Nat} {σ : Type} [NeZero width] [Nonem
                                   rw [hTreeEq]
                                   exact TreeForward_tau hBind
                               | some sh =>
-                                  try dsimp only at hEval
+                                  dsimp only at hEval
                                   have hslB : (bstHOL s).eshapes.lookup handlerId = some sh := by
                                     rw [show (bstHOL s).eshapes = s.eshapes from rfl, ← he]
                                     exact hsl
@@ -865,7 +865,7 @@ private theorem evalForward_call {width : Nat} {σ : Type} [NeZero width] [Nonem
                                             (bstHOL handlerState)) KH)
                                       simp only [evalTree, handlerState,
                                         bstHOL_setVar, bstHOL_setLocals]
-                                      all_goals rfl
+                                      rfl
                                     have hNTBody :
                                         (some (.exception eid exn) :
                                           Option (PanSemResultExact width)) ≠
@@ -1011,7 +1011,7 @@ private theorem evalForward_call {width : Nat} {σ : Type} [NeZero width] [Nonem
                               rw [hTreeEq]
                               exact TreeForward_tau hBind
                 | finalFfi event =>
-                    try dsimp only at hEval
+                    dsimp only at hEval
                     have hres : res = some (.finalFfi event) :=
                       (Prod.mk.inj hEval).1.symm
                     have ht : t = emptyLocalsHOLFinite postState :=
@@ -1187,7 +1187,7 @@ private theorem evalForward_decCall {width : Nat} {σ : Type} [NeZero width] [No
               rfl
             cases resBody with
             | none =>
-                try dsimp only at hEval
+                dsimp only at hEval
                 have hres : res = some .error := (Prod.mk.inj hEval).1.symm
                 have ht : t = postState := (Prod.mk.inj hEval).2.symm
                 have hNTBody : (none : Option (PanSemResultExact width)) ≠
@@ -1211,7 +1211,7 @@ private theorem evalForward_decCall {width : Nat} {σ : Type} [NeZero width] [No
             | some r =>
                 cases r with
                 | error =>
-                    try dsimp only at hEval
+                    dsimp only at hEval
                     have hres : res = some .error := (Prod.mk.inj hEval).1.symm
                     have ht : t = emptyLocalsHOLFinite postState :=
                       (Prod.mk.inj hEval).2.symm
@@ -1235,11 +1235,11 @@ private theorem evalForward_decCall {width : Nat} {σ : Type} [NeZero width] [No
                     rw [hTreeEq]
                     exact TreeForward_tau hBind
                 | timeOut =>
-                    try dsimp only at hEval
+                    dsimp only at hEval
                     have hres : res = some .timeOut := (Prod.mk.inj hEval).1.symm
                     exact absurd hres hnt
                 | «break» =>
-                    try dsimp only at hEval
+                    dsimp only at hEval
                     have hres : res = some .error := (Prod.mk.inj hEval).1.symm
                     have ht : t = postState := (Prod.mk.inj hEval).2.symm
                     have hNTBody : (some .break : Option (PanSemResultExact width)) ≠
@@ -1262,7 +1262,7 @@ private theorem evalForward_decCall {width : Nat} {σ : Type} [NeZero width] [No
                     rw [hTreeEq]
                     exact TreeForward_tau hBind
                 | «continue» =>
-                    try dsimp only at hEval
+                    dsimp only at hEval
                     have hres : res = some .error := (Prod.mk.inj hEval).1.symm
                     have ht : t = postState := (Prod.mk.inj hEval).2.symm
                     have hNTBody : (some .continue : Option (PanSemResultExact width)) ≠
@@ -1285,7 +1285,7 @@ private theorem evalForward_decCall {width : Nat} {σ : Type} [NeZero width] [No
                     rw [hTreeEq]
                     exact TreeForward_tau hBind
                 | returned retv =>
-                    try dsimp only at hEval
+                    dsimp only at hEval
                     cases hs1 : shapeEqHOL (shapeOfHOLExact retv) shape with
                     | false =>
                         simp only [hs1, Bool.false_and, Bool.false_eq_true,
@@ -1359,7 +1359,7 @@ private theorem evalForward_decCall {width : Nat} {σ : Type} [NeZero width] [No
                                   evaluateHOLFiniteState contState continuation =
                                     (resCont, tCont) := ⟨_, _, Prod.mk.eta.symm⟩
                             rw [hcontOut] at hEval
-                            try simp only at hEval
+                            simp only at hEval
                             have hres : res = resCont :=
                               (Prod.mk.inj hEval).1.symm
                             have ht : t = { tCont with
@@ -1414,7 +1414,7 @@ private theorem evalForward_decCall {width : Nat} {σ : Type} [NeZero width] [No
                               dsimp only [Kcont]
                               rw [holMrec_simps_ret]
                               rw [hres, ht, bstHOL_resVar]
-                              all_goals rfl
+                              rfl
                             have hKcontTF : TreeForward tCont
                                 (Kcont (.inr (resCont, bstHOL tCont))) res t :=
                               TreeForward_of_ret hKcontTree (by simp [ht])
@@ -1436,7 +1436,7 @@ private theorem evalForward_decCall {width : Nat} {σ : Type} [NeZero width] [No
                               simp only [hs1, hs2, true_and, ite_true]
                               simp only [evalTree, contState, bstHOL_setVar,
                                 bstHOL_setLocals, Kcont]
-                              all_goals rfl
+                              rfl
                             have hKTF : TreeForward postState
                                 (K (.inr (some (.returned retv),
                                   bstHOL postState))) res t := by
@@ -1446,7 +1446,7 @@ private theorem evalForward_decCall {width : Nat} {σ : Type} [NeZero width] [No
                             rw [hTreeEq]
                             exact TreeForward_tau hBind
                 | exception eid exn =>
-                    try dsimp only at hEval
+                    dsimp only at hEval
                     have hres : res = some (.exception eid exn) :=
                       (Prod.mk.inj hEval).1.symm
                     have ht : t = emptyLocalsHOLFinite postState :=
@@ -1473,7 +1473,7 @@ private theorem evalForward_decCall {width : Nat} {σ : Type} [NeZero width] [No
                     rw [hTreeEq]
                     exact TreeForward_tau hBind
                 | finalFfi event =>
-                    try dsimp only at hEval
+                    dsimp only at hEval
                     have hres : res = some (.finalFfi event) :=
                       (Prod.mk.inj hEval).1.symm
                     have ht : t = emptyLocalsHOLFinite postState :=

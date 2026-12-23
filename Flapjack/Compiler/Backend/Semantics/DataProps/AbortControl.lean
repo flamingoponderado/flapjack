@@ -27,7 +27,7 @@ theorem evaluate_abort_control {C F : Type} (program : DataLang.Prog) (state nex
     obtain ⟨_, rfl⟩ := run
     exact ⟨rfl, rfl⟩
   | makeSpace amount names => simp only [evaluate] at run; split at run <;> simp_all
-  | raise name => simp only [evaluate] at run; repeat' (split at run <;> try simp_all)
+  | raise name => simp only [evaluate] at run; repeat' (split at run <;> simp_all)
   | «return» names => simp only [evaluate] at run; split at run <;> simp_all
   | seq first second =>
     rw [evaluate, fixClockEvaluate] at run
@@ -121,7 +121,7 @@ theorem evaluate_abort_control {C F : Type} (program : DataLang.Prog) (state nex
                       cases outcome with
                       | val returned =>
                         simp only [evaluate, read, inspect, found, cut, zero, clamped] at run
-                        repeat' (split at run <;> try simp_all)
+                        repeat' (split at run <;> simp_all)
                       | err error =>
                         cases error with
                         | raise raised => simp [evaluate, read, inspect, found, cut, zero, clamped] at run
@@ -213,6 +213,6 @@ decreasing_by
   all_goals simp_all [callEnv, decClock, pushEnv, setVar]
   all_goals try (apply Prod.Lex.left; omega)
   all_goals try (apply Prod.Lex.right; omega)
-  all_goals try omega
+  try omega
 
 end Flapjack.Compiler.Backend.DataSem

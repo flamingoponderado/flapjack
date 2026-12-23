@@ -187,7 +187,7 @@ theorem stateRel_doAppAux_copyByte_false {C F : Type} (source target : State C F
             cases rest with
             | cons f rest => simp [doAppAux, applyNonFfi, appRel]
             | nil =>
-              cases a <;> try (simp [doAppAux, applyNonFfi, appRel])
+              cases a <;> (simp [doAppAux, applyNonFfi, appRel])
               case refPtr srcBit src =>
                 cases b <;> try simp
                 case number offset =>
@@ -195,7 +195,7 @@ theorem stateRel_doAppAux_copyByte_false {C F : Type} (source target : State C F
                   case number length =>
                     cases d <;> try simp
                     case refPtr dstBit dst =>
-                      cases e <;> try simp
+                      cases e <;> simp
                       case number dstOffset =>
                         cases srcFound : sptLookup src source.refs with
                         | none => simp [srcFound, ← refs]

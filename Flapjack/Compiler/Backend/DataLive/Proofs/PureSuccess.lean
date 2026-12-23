@@ -32,7 +32,7 @@ private theorem stringCmp_aux_same {C F : Type} (fast : Bool) (cmp : Opb) (args 
               | none => simp [hb] at run
               | some right =>
                 cases right <;> simp [hb] at run
-                all_goals exact run.2.symm
+                exact run.2.symm
 
 /-- Auxiliary dispatcher frame for the full pure-success theorem; it has no separate HOL declaration. -/
 private theorem pure_aux_same {C F : Type} (op : ClosLang.Op) (args : List DataSem.Value)

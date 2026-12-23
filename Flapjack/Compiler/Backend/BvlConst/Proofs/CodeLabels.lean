@@ -115,7 +115,7 @@ private theorem smartOp2_mul_codeLabels (x y : Bvl.Exp) :
 theorem smartOp2_codeLabels (op : ClosLang.Op) (x y : Bvl.Exp) :
     getCodeLabels (smartOp2 (op, x, y)) =
       ClosLang.assignGetCodeLabel op ∪ getCodeLabels x ∪ getCodeLabels y := by
-  cases op <;> try (simp [smartOp2, getCodeLabels, getCodeLabelsList,
+  cases op <;> (simp [smartOp2, getCodeLabels, getCodeLabelsList,
     ClosLang.assignGetCodeLabel])
   case intOp op =>
     cases op
@@ -134,7 +134,7 @@ theorem smartOp2_codeLabels (op : ClosLang.Op) (x y : Bvl.Exp) :
     repeat' split
     all_goals try simp_all [simple_eq, getCodeLabels, getCodeLabelsList, bool,
       ClosLang.assignGetCodeLabel, Set.union_comm]
-    all_goals (ext label; simp [or_assoc])
+    try (ext label; simp [or_assoc])
 
 /-- The orientation step preserves the operation's labels and both operand
 label sets. It is the orientation case of the source SmartOp label proof. -/
@@ -146,9 +146,9 @@ private theorem smartOpFlip_codeLabels (op : ClosLang.Op) (x y : Bvl.Exp) :
   | none => simp [smartOpFlip, found]
   | some n =>
     have empty := simple_some_codeLabels x n found
-    cases op <;> try simp [smartOpFlip, found]
+    cases op <;> simp [smartOpFlip, found]
     case intOp intOp =>
-      cases intOp <;> try simp
+      cases intOp <;> simp
       case add => simp [ClosLang.assignGetCodeLabel, empty]
       case mult => simp [ClosLang.assignGetCodeLabel, empty]
       case sub =>
@@ -209,14 +209,14 @@ theorem extractList_codeLabels (xs : List Bvl.Exp) (x : Bvl.Exp)
     rw [extractList_cons] at member
     simp only [List.mem_cons] at member
     rcases member with found | rest
-    · cases head <;> try simp [extractSource] at found
+    · cases head <;> simp [extractSource] at found
       case var n =>
         subst x
         rfl
       case op op args =>
         cases op <;> try simp at found
         case intOp operation =>
-          cases operation <;> try simp at found
+          cases operation <;> simp at found
           case const n =>
             subst x
             simp [getCodeLabels, getCodeLabelsList, ClosLang.assignGetCodeLabel]

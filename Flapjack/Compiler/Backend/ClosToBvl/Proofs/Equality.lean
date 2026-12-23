@@ -245,7 +245,7 @@ private theorem doEqSymCore {α : Type} (refs : HolFiniteMapExact Nat (BvlSem.Re
   case word64.word64 => simp [eq_comm]
   case block.block a xs b ys =>
     repeat' split <;> simp_all [doEqListSymCore refs xs ys, eq_comm]
-    all_goals aesop
+    aesop
   case refPtr.refPtr a x b y =>
     cases a <;> cases b <;> simp
     cases h1 : refs.lookup x <;> cases h2 : refs.lookup y

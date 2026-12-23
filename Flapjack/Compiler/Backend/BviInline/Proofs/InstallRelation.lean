@@ -169,7 +169,7 @@ theorem doInstall_error_type {C F R : Type} (args : List Value) (state : BviStat
     (error : Flapjack.SemanticPrimitivesHOL.ErrorResult R)
     (run : doInstall (R := R) args state = .err error) : error = .abort .typeError := by
   unfoldSplit BviSem.doInstall
-  all_goals split at run <;> simp_all
+  split at run <;> simp_all
 
 /-- Installation preserves the inlining state relation unless the source
 installation returns a type error. -/

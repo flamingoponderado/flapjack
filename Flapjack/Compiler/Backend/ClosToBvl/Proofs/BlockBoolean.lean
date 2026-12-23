@@ -84,13 +84,13 @@ theorem blockBoolean_error {C F : Type} (op : BlockBoolean) (args : List ClosSem
     cases rest with
     | nil =>
       simp [BlockBoolean.op, ClosSem.doApp, ClosSem.applyBlock] at run
-      all_goals try (exact run.symm)
-      all_goals repeat' (split at run <;> simp_all)
+      try (exact run.symm)
+      repeat' (split at run <;> simp_all)
     | cons b rest =>
       cases rest with
       | nil =>
         simp [BlockBoolean.op, ClosSem.doApp, ClosSem.applyBlock] at run
-        all_goals try (exact run.symm)
+        try (exact run.symm)
         all_goals repeat' (split at run <;> simp_all)
       | cons c rest => simpa [BlockBoolean.op, ClosSem.doApp, ClosSem.applyBlock] using run.symm
 

@@ -161,7 +161,7 @@ theorem idxRangeRel_shrink {C : Type}
     (.cons (fun _ h => h) (.cons (fun _ h => h) .nil)))⟩
   intro ⟨i, kind⟩ member
   change (i, kind) ∈ idxBlock next finish at member
-  change (i, kind) ∈ idxBlock start finish
+  
   cases kind <;> simp only [idxBlock] at member ⊢
   · exact ⟨Nat.le_trans previous.1 member.1, member.2⟩
   · exact ⟨Nat.le_trans previous.2.1 member.1, member.2⟩
@@ -186,9 +186,9 @@ theorem idxRangeRel_fillSlot {C : Type}
     other (genvAllocatedIndices genv) (start.vidx, .variable) disjoint
   · intro ⟨i, kind⟩ member
     change (i, kind) ∈ idxBlock { start with vidx := start.vidx + 1 } finish at member
-    change (i, kind) ∈ idxBlock start finish
+    
     cases kind <;> simp only [idxBlock, Set.mem_ofPred_eq] at member ⊢ <;> omega
-  · change (start.vidx, .variable) ∈ idxBlock start finish
+  · 
     simp only [idxBlock, Set.mem_ofPred_eq]
     omega
   · change ¬ (start.vidx, .variable) ∈ idxBlock { start with vidx := start.vidx + 1 } finish

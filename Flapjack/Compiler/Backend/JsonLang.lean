@@ -87,8 +87,8 @@ def memToString (member : MlString × Json) : AppList MlString :=
   .append (.list [ofString "\"", n, ofString "\":"]) (jsonToMlstring obj)
 termination_by sizeOf member
 decreasing_by
-  all_goals simp_wf
-  all_goals omega
+  simp_wf
+  omega
 
 end
 

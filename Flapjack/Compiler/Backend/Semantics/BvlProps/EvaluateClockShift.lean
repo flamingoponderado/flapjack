@@ -380,10 +380,10 @@ theorem evaluate_force_addClock {C F : Type} (location index : Nat)
     evaluate [.force location index] env { state with clock := state.clock + extra } =
       (result, { next with clock := next.clock + extra }) := by
   rw [evaluate] at run ⊢
+  split at run <;> simp_all
   split at run <;> try simp_all
   split at run <;> try simp_all
-  split at run <;> try simp_all
-  split at run <;> try simp_all
+  split at run <;> simp_all
   rename_i args body found nonzero
   have smaller : (decClock 1 state).clock < state.clock := by simp [decClock]; omega
   have shifted := bodyIH body args (decClock 1 state) next result smaller run notTimeout

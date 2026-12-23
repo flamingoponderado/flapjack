@@ -1020,10 +1020,9 @@ mutual
   decreasing_by
     all_goals simp_wf
     any_goals omega
-    any_goals
-      have h : sizeOf (List.map Prod.snd eflds) ≤ sizeOf eflds :=
-        sizeOf_map_snd_le eflds
-      omega
+    have h : sizeOf (List.map Prod.snd eflds) ≤ sizeOf eflds :=
+      sizeOf_map_snd_le eflds
+    omega
 
   /-- HOL's `static_check_exps` half of the mutual `static_check_exp_def`
       (`panStaticScript.sml:1032-1042`): check every expression in order and

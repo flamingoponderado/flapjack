@@ -98,22 +98,18 @@ theorem simulation_byteArrayUpdate {C F : Type} (arguments : List Bvl.Exp)
                               rw [doByteUpdate_target flag mutableRef ptr fields index byte byteValue newRelocate middle targetNext relatedNext lookup valid decoded]
                             · simpa [adjustRef] using relatedWrite
                       | _ =>
-                        all_goals
-                          simp [BvlSem.doApp, BvlSem.applyMemory, reversed, lookup] at run
-                          exact (notTypeError run.1.symm).elim
+                        simp [BvlSem.doApp, BvlSem.applyMemory, reversed, lookup] at run
+                        exact (notTypeError run.1.symm).elim
                   | _ =>
-                    all_goals
-                      simp [BvlSem.doApp, BvlSem.applyMemory, reversed] at run
-                      exact (notTypeError run.1.symm).elim
+                    simp [BvlSem.doApp, BvlSem.applyMemory, reversed] at run
+                    exact (notTypeError run.1.symm).elim
                 | _ =>
-                  all_goals
-                    cases second <;> simp [BvlSem.doApp, BvlSem.applyMemory, reversed] at run <;>
-                      exact (notTypeError run.1.symm).elim
+                  cases second <;> simp [BvlSem.doApp, BvlSem.applyMemory, reversed] at run <;>
+                    exact (notTypeError run.1.symm).elim
 
               | _ =>
-                all_goals
-                  cases first <;> cases second <;>
-                    simp [BvlSem.doApp, BvlSem.applyMemory, reversed] at run <;>
-                    exact (notTypeError run.1.symm).elim
+                cases first <;> cases second <;>
+                  simp [BvlSem.doApp, BvlSem.applyMemory, reversed] at run <;>
+                  exact (notTypeError run.1.symm).elim
 
 end Flapjack.Compiler.Backend.BvlToBvi.Proofs

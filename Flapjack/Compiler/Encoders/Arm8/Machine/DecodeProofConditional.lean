@@ -459,12 +459,14 @@ stated for a word whose opcode field is `encodeLogicalOp op setFlags`. -/
 theorem decodeLogicalOp_encodeLogicalOp (op : LogicalOp) (setFlags : Bool) (opc : Nat)
     (h : encodeLogicalOp op setFlags = some opc) :
     decodeLogicalOp opc = some (op, setFlags) := by
-  cases op <;> cases setFlags <;> simp only [encodeLogicalOp] at h <;> (cases h <;> rfl)
+  cases op <;> cases setFlags <;> simp_all [encodeLogicalOp, decodeLogicalOp]
+  all_goals (subst opc; rfl)
 
 /-- The opcode emitted by `encodeLogicalOp` fits in the two-bit field. -/
 theorem encodeLogicalOp_lt (op : LogicalOp) (setFlags : Bool) (opc : Nat)
     (h : encodeLogicalOp op setFlags = some opc) : opc < 4 := by
-  cases op <;> cases setFlags <;> simp only [encodeLogicalOp] at h <;> (cases h <;> simp)
+  cases op <;> cases setFlags <;> simp_all [encodeLogicalOp]
+  all_goals (subst opc; omega)
 
 /-- `decodeShift` inverts `shiftTypeBits`. -/
 theorem decodeShift_shiftTypeBits (shift : ShiftType) :
@@ -872,13 +874,15 @@ size. -/
 /-- The bitfield opcode emitted by `bitfieldOpBits` fits in its two-bit field. -/
 theorem bitfieldOpBits_lt (inzero extend : Bool) (opc : Nat)
     (h : bitfieldOpBits inzero extend = some opc) : opc < 4 := by
-  cases inzero <;> cases extend <;> simp only [bitfieldOpBits] at h <;> (cases h <;> simp)
+  cases inzero <;> cases extend <;> simp_all [bitfieldOpBits]
+  all_goals (subst opc; omega)
 
 /-- `decodeBitfieldOp` inverts `bitfieldOpBits`. -/
 theorem decodeBitfieldOp_bitfieldOpBits (inzero extend : Bool) (opc : Nat)
     (h : bitfieldOpBits inzero extend = some opc) :
     decodeBitfieldOp opc = some (inzero, extend) := by
-  cases inzero <;> cases extend <;> simp only [bitfieldOpBits] at h <;> (cases h <;> rfl)
+  cases inzero <;> cases extend <;> simp_all [bitfieldOpBits, decodeBitfieldOp]
+  all_goals (subst opc; rfl)
 
 /-- The 32-bit word of a `bitfieldMove` instruction, over width-typed atoms. -/
 def bitfieldMoveWord (opc : BitVec 2) (immr6 imms : BitVec 6) (rn rd : BitVec 5) :

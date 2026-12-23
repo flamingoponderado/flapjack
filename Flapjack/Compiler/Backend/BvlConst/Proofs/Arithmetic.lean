@@ -84,7 +84,7 @@ theorem evaluate_add_sub_constants {C F : Type} (x : Bvl.Exp) (m n : Int)
       cases value <;>
         simp [evaluate_intOp, evaluate_snoc_const, h, Flapjack.holHd,
           doApp, applyNumeric, doIntApp]
-      all_goals omega
+      omega
 
 /-- Fold a nested addition beneath subtraction. This Flapjack helper
 preserves errors and the operand's effects. -/
@@ -102,7 +102,7 @@ theorem evaluate_sub_add_constants {C F : Type} (x : Bvl.Exp) (m n : Int)
       cases value <;>
         simp [evaluate_intOp, evaluate_snoc_const, h, Flapjack.holHd,
           doApp, applyNumeric, doIntApp]
-      all_goals omega
+      omega
 
 /-- Fold nested subtractions into addition. This Flapjack helper preserves
 errors and the operand's effects. -/
@@ -120,7 +120,7 @@ theorem evaluate_sub_sub_constants {C F : Type} (x : Bvl.Exp) (m n : Int)
       cases value <;>
         simp [evaluate_intOp, evaluate_snoc_const, h, Flapjack.holHd,
           doApp, applyNumeric, doIntApp]
-      all_goals omega
+      omega
 
 /-- Merge constants in nested multiplication. This Flapjack helper preserves
 all results, including errors and the operand's effects. -/

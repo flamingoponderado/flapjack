@@ -964,7 +964,7 @@ decreasing_by
     try (rcases hc with ⟨_, _⟩)
     try (rcases hcl with ⟨_, _⟩)
     try (rcases hc2 with ⟨_, _⟩)
-    try simp only [decClock, callEnv, setVars, setVar, pushEnv_clock, pushEnv_termdep,
+    simp only [decClock, callEnv, setVars, setVar, pushEnv_clock, pushEnv_termdep,
       true_and] at *
     omega
 

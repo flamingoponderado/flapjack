@@ -123,7 +123,7 @@ theorem let_compileSing_noMutcons (env : List Nat) (d : Nat) (expression : Bvi.E
         · simpa [BviLet.compileSing, equal, noMutcons, Subtype.forall] using
             And.intro mappedSafe (bodySafe (BviLet.extractList (BviLet.compileList env d (x :: xs)) ++ env))
       | _ =>
-        all_goals simpa [BviLet.compileSing, noMutcons, Subtype.forall] using
+        simpa [BviLet.compileSing, noMutcons, Subtype.forall] using
           And.intro mappedSafe (bodySafe (BviLet.extractList (BviLet.compileList env d (x :: xs)) ++ env))
 termination_by Bvi.expBudget expression
 decreasing_by

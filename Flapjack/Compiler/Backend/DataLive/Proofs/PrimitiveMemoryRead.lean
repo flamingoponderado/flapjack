@@ -27,7 +27,7 @@ theorem stateRel_doAppAux_memoryLength {C F : Type} (source target : State C F) 
           | none => simp [found, ← refs]
           | some entry =>
             cases entry <;> simp [found, ← refs]
-            all_goals exact related
+            exact related
 
 /-- Related states agree on array and byte-array bounds checks. -/
 theorem stateRel_doAppAux_memoryBounds {C F : Type} (source target : State C F) (live : NumSet)
@@ -51,7 +51,7 @@ theorem stateRel_doAppAux_memoryBounds {C F : Type} (source target : State C F) 
             | none => simp [found, ← refs]
             | some entry =>
               cases entry <;> simp [found, ← refs]
-              all_goals exact related
+              exact related
 
 /-- Related states agree on indexed value reads. -/
 theorem stateRel_doAppAux_memEl {C F : Type} (source target : State C F) (live : NumSet)

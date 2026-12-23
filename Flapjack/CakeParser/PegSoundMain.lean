@@ -5668,7 +5668,7 @@ private theorem pegSound_nPapp (i0 : List (Token × Locs))
         have hpts_nil : pts = [mkNd (mkNT .nPapp) [mkNd (mkNT .nPbase) [pt_c]]] := by
           rw [hpts1]
           simp only [List.length_cons, List.length_nil]
-          try rw [ite_eq_left trivial]
+          rw [ite_eq_left trivial]
           rfl
         rw [hpts_nil]
         refine ⟨mkNd (mkNT .nPapp) [mkNd (mkNT .nPbase) [pt_c]], rfl, ?_, ?_, ?_⟩

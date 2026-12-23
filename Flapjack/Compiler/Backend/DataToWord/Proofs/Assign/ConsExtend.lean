@@ -1466,7 +1466,7 @@ theorem assignConsExtend_correct {width : Nat} [NeZero width] {C F : Type}
                               optionLe (Option.map₂ max (Option.map₂ max a b) (Option.map₂ (· + ·) b c))
                                 (Option.map₂ max d (Option.map₂ (· + ·) c b)) := by
                             cases a <;> cases b <;> cases c <;> cases d <;> simp [optionLe] at h ⊢
-                            all_goals omega
+                            omega
                           have oldMaxBound : optionLe finalTarget.stackMax source.stackMax := by
                             simpa [finalTarget, allocatedSource] using
                               allocatedRel.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1

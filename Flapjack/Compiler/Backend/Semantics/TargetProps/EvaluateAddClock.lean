@@ -30,7 +30,7 @@ theorem evaluateTargetAddClock {width : Nat} [NeZero width]
       | exact ih _ _ _ _ _ _ h hnt
       | exact h
       | split at h <;> (try simp_all [-ih])
-      | cases ‹Compiler.Encoders.Asm.HolAddr width› <;> (try simp_all [-ih])
+      | cases ‹Compiler.Encoders.Asm.HolAddr width› ; (try simp_all [-ih])
       | split <;> (try simp_all [-ih]))
 
     all_goals try split_ifs at h ⊢

@@ -292,9 +292,9 @@ theorem destThunk_ok {C F : Type} (s : State C F) (thunk value : Value)
   | refPtr flag ptr =>
     simp only [BvlSem.destThunk] at found
     split at found <;> try contradiction
-    all_goals split at found <;> try contradiction
-    all_goals simp_all [stateOk]
-    all_goals grind
+    split at found <;> try contradiction
+    simp_all [stateOk]
+    grind
   | _ => simp [BvlSem.destThunk] at found
 
 /-- Force case of the BVL evaluator invariant, with the source clock-bounded

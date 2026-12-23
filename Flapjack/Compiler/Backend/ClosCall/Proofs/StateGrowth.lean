@@ -334,7 +334,9 @@ private theorem growth_list (es : List Exp) (s : State) :
         simp only [hs] at h₂
         simpa [callsSingList, he, hs, codeLocations] using indexedTrans h₁ h₂
 termination_by sizeOf es
-decreasing_by all_goals simp_wf <;> omega
+decreasing_by
+  all_goals simp_wf
+  omega
 end
 
 /-- Direct-call conversion preserves all previously known locations. -/

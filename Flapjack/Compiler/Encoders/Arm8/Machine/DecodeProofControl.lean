@@ -834,8 +834,8 @@ theorem encodeInsn_loadStoreImmediateUnsigned (size : Nat) (regsizeWord : Bool)
           (12, (offset >>> size).toNat % 4096), (5, rn), (5, rt)]) by
     simp only [encodeInsn32, loadStoreOpc]
     cases memop <;>
-      (rw [ite_eq_left (by simp only [Bool.true_and]; exact decide_eq_true hshape)]
-       try simp)]
+      (rw [ite_eq_left (by simp only [Bool.true_and]; exact decide_eq_true hshape)] <;>
+       simp)]
   rfl
 
 /-- The 64-bit carrier form of the decoder inverts the encoder's carrier form. -/
@@ -1028,8 +1028,8 @@ theorem encodeInsn_loadStoreImmediateSigned (size : Nat) (regsizeWord : Bool)
           (9, offset.toNat % 512), (1, 0), (1, 0), (5, rn), (5, rt)]) by
     simp only [encodeInsn32, loadStoreOpc]
     cases memop <;>
-      (rw [ite_eq_right (by simp), ite_eq_left hfits]
-       try simp)]
+      (rw [ite_eq_right (by simp), ite_eq_left hfits] <;>
+       simp)]
   rfl
 
 /-- The 64-bit carrier form of the decoder inverts the encoder's carrier form. -/

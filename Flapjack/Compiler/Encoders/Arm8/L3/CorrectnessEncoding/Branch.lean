@@ -45,7 +45,7 @@ theorem arm8BranchWord_getLsbD (imm26 : BitVec 26) (i : Nat) :
     · rw [ite_eq_right h, ite_eq_right h2]
       by_cases h3 : i < 32
       · have hb : i = 27 ∨ i = 29 ∨ i = 30 ∨ i = 31 := by omega
-        rcases hb with rfl | rfl | rfl | rfl <;> (simp; try decide)
+        rcases hb with rfl | rfl | rfl | rfl <;> (simp; decide)
       · have hn26 : i ≠ 26 := by omega
         have hn28 : i ≠ 28 := by omega
         have h31 : ¬ i < 31 := by omega

@@ -72,7 +72,7 @@ theorem notCreated_simpSeq {width : Nat} [NeZero width] (P : WordLangProgHOL (Bi
     notCreatedSubprogsHOL P (simpSeq ps qs) = true := by
   obtain ⟨firstValid, secondValid⟩ := h
   fun_cases simpSeq ps qs <;> simp_all +zetaDelta [notCreatedSubprogsHOL]
-  all_goals apply notCreated_ofDestSeqMove P qs <;> assumption
+  apply notCreated_ofDestSeqMove P qs <;> assumption
 
 /-- HOL `Seq_assoc_right_not_created_subprogs` (`wordConvsProofScript.sml:2413-2425`). -/
 @[hol "cakeml/compiler/backend/proofs/wordConvsProofScript.sml" "Seq_assoc_right_not_created_subprogs"

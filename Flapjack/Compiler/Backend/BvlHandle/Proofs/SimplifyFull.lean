@@ -112,12 +112,12 @@ theorem evaluate_makeHandle {C F : Type} (body handler : Bvl.Exp) (depth : Nat)
       exact evaluate_makeHandle no handler depth env next bound
   | _ =>
     simp only [makeHandle]
-    all_goals apply evaluate_handle_congr _ _ _ _ env state (evaluate_handleSimp _ env state)
-    all_goals intro value next
-    all_goals apply handleAdjVars_evaluate_source _ _ next 1 depth (value :: env)
-    all_goals constructor
+    apply evaluate_handle_congr _ _ _ _ env state (evaluate_handleSimp _ env state)
+    intro value next
+    apply handleAdjVars_evaluate_source _ _ next 1 depth (value :: env)
+    constructor
     all_goals try (intro env; exact evaluate_handleSimp handler env next)
-    all_goals simp only [List.length_cons]; omega
+    simp only [List.length_cons]; omega
 termination_by handleSize body + handleSize handler
 decreasing_by
   all_goals simp_wf

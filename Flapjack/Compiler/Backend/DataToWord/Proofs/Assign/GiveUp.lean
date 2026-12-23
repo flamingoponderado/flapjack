@@ -40,7 +40,7 @@ private theorem allocStackBound {width : Nat} [NeZero width] {C F : Type}
           (wordSemOptionAdd s.localsSize (wordSemStackSize s.stack))) s.stackMax
         cases hm : s.stackMax <;> cases hs : wordSemStackSize s.stack <;> cases hl : s.localsSize <;>
           simp [wordSemOptionMax, wordSemOptionAdd, optionLe, hm, hs, hl] at bound ⊢
-        all_goals omega
+        omega
     cases hg : WordSemStateFiniteExact.gc (WordSemStateFiniteExact.pushEnv envs none
         (WordSemStateFiniteExact.setStore .allocSize (.word w) s)) with
     | none => simp [hg, WordSemStateFiniteExact.flushState, optionLe_refl]

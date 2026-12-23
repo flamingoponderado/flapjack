@@ -26,7 +26,7 @@ theorem totalPat_notNoMatch {C F : Type} (state : FlatSem.State C F) (pattern : 
     | some stamp => simp [totalPat] at total
     | none =>
       have patternsTotal : totalPatList patterns = true := by simpa [totalPat] using total
-      cases value <;> simp only [FlatSem.pmatch] <;> try simp
+      cases value <;> simp only [FlatSem.pmatch] <;> simp
       case conv actual values =>
         cases actual with
         | some stamp => simp [← FlatSem.pmatchStampsOk_iff, FlatSem.pmatchStampsOk]

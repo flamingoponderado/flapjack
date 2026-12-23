@@ -1382,7 +1382,7 @@ private theorem mrecFunpowRetP_while {width : Nat} {σ β : Type} [NeZero width]
                     exact hdec
                   cases resBody with
                   | none =>
-                      try simp only [] at hEval
+                      simp only [] at hEval
                       have hmono1 : ffi.ioEvents <+: tBody.ffi.ioEvents :=
                         evaluateHOLFiniteState_ioEvents_mono body (extHOL s' (k - 1) ffi)
                           none tBody hbodyOut
@@ -1414,7 +1414,7 @@ private theorem mrecFunpowRetP_while {width : Nat} {σ β : Type} [NeZero width]
                   | some resBody' =>
                       cases resBody' with
                       | «continue» =>
-                          try simp only [] at hEval
+                          simp only [] at hEval
                           have hmono1 : ffi.ioEvents <+: tBody.ffi.ioEvents :=
                             evaluateHOLFiniteState_ioEvents_mono body (extHOL s' (k - 1) ffi)
                               (some .continue) tBody hbodyOut
@@ -1446,7 +1446,7 @@ private theorem mrecFunpowRetP_while {width : Nat} {σ β : Type} [NeZero width]
                           rw [holTauIterateSucc]
                           rw [holTauIterateAdd]
                       | «break» =>
-                          try simp only [] at hEval
+                          simp only [] at hEval
                           have hres := (Prod.mk.inj hEval).1
                           have ht := (Prod.mk.inj hEval).2
                           subst hres
@@ -1466,7 +1466,7 @@ private theorem mrecFunpowRetP_while {width : Nat} {σ β : Type} [NeZero width]
                           dsimp only
                           rw [holTauIterateSucc]
                       | error =>
-                          try simp only [] at hEval
+                          simp only [] at hEval
                           have hres := (Prod.mk.inj hEval).1
                           have ht := (Prod.mk.inj hEval).2
                           subst hres
@@ -1485,11 +1485,11 @@ private theorem mrecFunpowRetP_while {width : Nat} {σ β : Type} [NeZero width]
                           dsimp only
                           rw [holTauIterateSucc]
                       | timeOut =>
-                          try simp only [] at hEval
+                          simp only [] at hEval
                           have hres := (Prod.mk.inj hEval).1
                           exact absurd hres.symm hTimeout
                       | returned retv =>
-                          try simp only [] at hEval
+                          simp only [] at hEval
                           have hres := (Prod.mk.inj hEval).1
                           have ht := (Prod.mk.inj hEval).2
                           subst hres
@@ -1508,7 +1508,7 @@ private theorem mrecFunpowRetP_while {width : Nat} {σ β : Type} [NeZero width]
                           dsimp only
                           rw [holTauIterateSucc]
                       | exception eid exn =>
-                          try simp only [] at hEval
+                          simp only [] at hEval
                           have hres := (Prod.mk.inj hEval).1
                           have ht := (Prod.mk.inj hEval).2
                           subst hres
@@ -1527,7 +1527,7 @@ private theorem mrecFunpowRetP_while {width : Nat} {σ β : Type} [NeZero width]
                           dsimp only
                           rw [holTauIterateSucc]
                       | finalFfi fe =>
-                          try simp only [] at hEval
+                          simp only [] at hEval
                           have hres := (Prod.mk.inj hEval).1
                           exact absurd hres.symm (hFfi fe)
       | rStruct fields =>
@@ -2854,7 +2854,7 @@ private theorem mrecFunpowRetP_decCall {width : Nat} {σ : Type} [NeZero width]
                 hio hffi hto
             cases resBody with
             | none =>
-                try simp only [] at hEval
+                simp only [] at hEval
                 have hres : res = some .error := (Prod.mk.inj hEval).1.symm
                 have ht : t = tBody := (Prod.mk.inj hEval).2.symm
                 have hioBody : tBody.ffi.ioEvents = ffi.ioEvents := by
@@ -2873,7 +2873,7 @@ private theorem mrecFunpowRetP_decCall {width : Nat} {σ : Type} [NeZero width]
             | some r =>
                 cases r with
                 | «break» =>
-                    try simp only [] at hEval
+                    simp only [] at hEval
                     have hres : res = some .error := (Prod.mk.inj hEval).1.symm
                     have ht : t = tBody := (Prod.mk.inj hEval).2.symm
                     have hioBody : tBody.ffi.ioEvents = ffi.ioEvents := by
@@ -2887,10 +2887,10 @@ private theorem mrecFunpowRetP_decCall {width : Nat} {σ : Type} [NeZero width]
                     try dsimp only
                     rw [holMrecHandleDecCallRetLemma rt shape continuation returnShape s'
                       (.inr (some .break, bstHOL tBody))]
-                    try dsimp only
+                    dsimp only
                     rw [holTauIterateSucc, ← hres, ← ht]
                 | «continue» =>
-                    try simp only [] at hEval
+                    simp only [] at hEval
                     have hres : res = some .error := (Prod.mk.inj hEval).1.symm
                     have ht : t = tBody := (Prod.mk.inj hEval).2.symm
                     have hioBody : tBody.ffi.ioEvents = ffi.ioEvents := by
@@ -2904,10 +2904,10 @@ private theorem mrecFunpowRetP_decCall {width : Nat} {σ : Type} [NeZero width]
                     try dsimp only
                     rw [holMrecHandleDecCallRetLemma rt shape continuation returnShape s'
                       (.inr (some .continue, bstHOL tBody))]
-                    try dsimp only
+                    dsimp only
                     rw [holTauIterateSucc, ← hres, ← ht]
                 | error =>
-                    try simp only [] at hEval
+                    simp only [] at hEval
                     have hres : res = some .error := (Prod.mk.inj hEval).1.symm
                     have ht : t = emptyLocalsHOLFinite tBody :=
                       (Prod.mk.inj hEval).2.symm
@@ -2924,19 +2924,19 @@ private theorem mrecFunpowRetP_decCall {width : Nat} {σ : Type} [NeZero width]
                     try dsimp only
                     rw [holMrecHandleDecCallRetLemma rt shape continuation returnShape s'
                       (.inr (some .error, bstHOL tBody))]
-                    try dsimp only
+                    dsimp only
                     rw [holTauIterateSucc, ← hres, ht]
                     rw [bstHOL_emptyLocals]
                 | timeOut =>
-                    try simp only [] at hEval
+                    simp only [] at hEval
                     have hres : res = some .timeOut := (Prod.mk.inj hEval).1.symm
                     exact absurd hres hTimeout
                 | finalFfi fe =>
-                    try simp only [] at hEval
+                    simp only [] at hEval
                     have hres : res = some (.finalFfi fe) := (Prod.mk.inj hEval).1.symm
                     exact absurd hres (hFfi fe)
                 | exception eid exn =>
-                    try simp only [] at hEval
+                    simp only [] at hEval
                     have hres : res = some (.exception eid exn) :=
                       (Prod.mk.inj hEval).1.symm
                     have ht : t = emptyLocalsHOLFinite tBody :=
@@ -2955,11 +2955,11 @@ private theorem mrecFunpowRetP_decCall {width : Nat} {σ : Type} [NeZero width]
                     try dsimp only
                     rw [holMrecHandleDecCallRetLemma rt shape continuation returnShape s'
                       (.inr (some (.exception eid exn), bstHOL tBody))]
-                    try dsimp only
+                    dsimp only
                     rw [holTauIterateSucc, ← hres, ht]
                     rw [bstHOL_emptyLocals]
                 | returned retv =>
-                    try simp only [] at hEval
+                    simp only [] at hEval
                     by_cases hshape : shapeEqHOL (shapeOfHOLExact retv) shape = true ∧
                         shapeEqHOL (shapeOfHOLExact retv) returnShape = true
                     · have hshape1 : shapeEqHOL (shapeOfHOLExact retv) shape = true :=
@@ -2975,7 +2975,7 @@ private theorem mrecFunpowRetP_decCall {width : Nat} {σ : Type} [NeZero width]
                                 { tBody with locals := (extHOL s' k ffi).locals })
                               continuation = (resCont, tCont) := ⟨_, _, Prod.mk.eta.symm⟩
                       rw [hcontOut] at hEval
-                      try simp only [] at hEval
+                      simp only [] at hEval
                       have hres : res = resCont := (Prod.mk.inj hEval).1.symm
                       let hmap : HolFiniteMapExact MlS (ValueHOL width) :=
                         HolFiniteMapExact.resVarEq tCont.locals
@@ -3058,7 +3058,7 @@ private theorem mrecFunpowRetP_decCall {width : Nat} {σ : Type} [NeZero width]
                       simp only [hshape1, hshape2, and_true, ite_true]
                       rw [holTauIterateSucc]
                       rw [hn2, holBind_funpow, holBind_ret]
-                      try dsimp only
+                      dsimp only
                       rw [holMrec_simps_ret]
                       try dsimp only
                       rw [holTauIterateSucc]
@@ -3245,7 +3245,7 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                 hio hffi hto
             cases resBody with
             | none =>
-                try simp only [] at hEval
+                simp only [] at hEval
                 have hres : res = some .error := (Prod.mk.inj hEval).1.symm
                 have ht : t = postState := (Prod.mk.inj hEval).2.symm
                 have hioBody : postState.ffi.ioEvents = ffi.ioEvents := by
@@ -3259,12 +3259,12 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                 try dsimp only
                 rw [holMrecHandleCallRetLemma callType returnShape s'
                   (.inr (none, bstHOL postState))]
-                try dsimp only
+                dsimp only
                 rw [holTauIterateSucc, ← hres, ← ht]
             | some r =>
                 cases r with
                 | «break» =>
-                    try simp only [] at hEval
+                    simp only [] at hEval
                     have hres : res = some .error := (Prod.mk.inj hEval).1.symm
                     have ht : t = postState := (Prod.mk.inj hEval).2.symm
                     have hioBody : postState.ffi.ioEvents = ffi.ioEvents := by
@@ -3278,10 +3278,10 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                     try dsimp only
                     rw [holMrecHandleCallRetLemma callType returnShape s'
                       (.inr (some .break, bstHOL postState))]
-                    try dsimp only
+                    dsimp only
                     rw [holTauIterateSucc, ← hres, ← ht]
                 | «continue» =>
-                    try simp only [] at hEval
+                    simp only [] at hEval
                     have hres : res = some .error := (Prod.mk.inj hEval).1.symm
                     have ht : t = postState := (Prod.mk.inj hEval).2.symm
                     have hioBody : postState.ffi.ioEvents = ffi.ioEvents := by
@@ -3295,10 +3295,10 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                     try dsimp only
                     rw [holMrecHandleCallRetLemma callType returnShape s'
                       (.inr (some .continue, bstHOL postState))]
-                    try dsimp only
+                    dsimp only
                     rw [holTauIterateSucc, ← hres, ← ht]
                 | error =>
-                    try simp only [] at hEval
+                    simp only [] at hEval
                     have hres : res = some .error := (Prod.mk.inj hEval).1.symm
                     have ht : t = emptyLocalsHOLFinite postState :=
                       (Prod.mk.inj hEval).2.symm
@@ -3315,15 +3315,15 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                     try dsimp only
                     rw [holMrecHandleCallRetLemma callType returnShape s'
                       (.inr (some .error, bstHOL postState))]
-                    try dsimp only
+                    dsimp only
                     rw [holTauIterateSucc]
                     rw [hres, ht, bstHOL_emptyLocals]
                 | timeOut =>
-                    try simp only [] at hEval
+                    simp only [] at hEval
                     have hres : res = some .timeOut := (Prod.mk.inj hEval).1.symm
                     exact absurd hres hTimeout
                 | finalFfi fe =>
-                    try simp only [] at hEval
+                    simp only [] at hEval
                     have hres : res = some (.finalFfi fe) := (Prod.mk.inj hEval).1.symm
                     exact absurd hres (hFfi fe)
                 | returned retv =>
@@ -3352,7 +3352,7 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                           rw [hsExt]
                         cases callType with
                         | none =>
-                            try dsimp only at hEval
+                            dsimp only at hEval
                             have hres : res = some (.returned retv) :=
                               (Prod.mk.inj hEval).1.symm
                             have ht : t = emptyLocalsHOLFinite postState :=
@@ -3379,7 +3379,7 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                             rcases inner with ⟨kindOpt, handlerOpt⟩
                             cases kindOpt with
                             | none =>
-                                try dsimp only at hEval
+                                dsimp only at hEval
                                 have hres : res = none := (Prod.mk.inj hEval).1.symm
                                 have ht : t = { postState with
                                     locals := (extHOL s' k ffi).locals } :=
@@ -3411,7 +3411,7 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                                 rfl
                             | some binding =>
                                 rcases binding with ⟨kind, name⟩
-                                try dsimp only at hEval
+                                dsimp only at hEval
                                 rw [← PanSemStateFiniteExact.isValidValueHOLFinite_eq,
                                   isValidValueExt s' k ffi kind name retv] at hEval
                                 cases hvalid : isValidValueBState s' kind name retv with
@@ -3480,10 +3480,10 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                                     try dsimp only
                                     rw [holTauIterateSucc, hres, ht]
                 | exception eid exn =>
-                    try simp only [] at hEval
+                    simp only [] at hEval
                     cases callType with
                     | none =>
-                        try dsimp only at hEval
+                        dsimp only at hEval
                         try simp only [] at hEval
                         have hres : res = some (.exception eid exn) :=
                           (Prod.mk.inj hEval).1.symm
@@ -3504,13 +3504,13 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                         rw [holMrecHandleCallRetLemma (none : Option (Option (VarKind × MlS) ×
                           Option (MlS × MlS × ProgHOL width))) returnShape s'
                           (.inr (some (.exception eid exn), bstHOL postState))]
-                        try dsimp only
+                        dsimp only
                         rw [holTauIterateSucc, hres, ht, bstHOL_emptyLocals]
                     | some inner =>
                         rcases inner with ⟨kindOpt, handlerOpt⟩
                         cases handlerOpt with
                         | none =>
-                            try dsimp only at hEval
+                            dsimp only at hEval
                             try simp only [] at hEval
                             have hres : res = some (.exception eid exn) :=
                               (Prod.mk.inj hEval).1.symm
@@ -3532,12 +3532,12 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                             rw [holMrecHandleCallRetLemma (some (kindOpt, none))
                               returnShape s'
                               (.inr (some (.exception eid exn), bstHOL postState))]
-                            try dsimp only
+                            dsimp only
                             rw [holTauIterateSucc, hres, ht, bstHOL_emptyLocals]
                         | some handlerInfo =>
                             rcases handlerInfo with
                               ⟨handlerId, handlerVar, handlerProgram⟩
-                            try dsimp only at hEval
+                            dsimp only at hEval
                             have hlocals : (extHOL s' k ffi).locals = s.locals := by
                               rw [hsExt]
                             by_cases he : eid = handlerId
@@ -3546,7 +3546,7 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                               cases hsl : s'.eshapes.lookup eid with
                               | none =>
                                   rw [hsl] at hEval
-                                  try simp only [] at hEval
+                                  simp only [] at hEval
                                   have hres : res = some .error :=
                                     (Prod.mk.inj hEval).1.symm
                                   have ht : t = postState := (Prod.mk.inj hEval).2.symm
@@ -3566,11 +3566,11 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                                     (some (kindOpt, some (handlerId, handlerVar,
                                       handlerProgram))) returnShape s'
                                     (.inr (some (.exception eid exn), bstHOL postState))]
-                                  try dsimp only
+                                  dsimp only
                                   rw [ite_eq_left he]
                                   try dsimp only
                                   rw [hsl]
-                                  try dsimp only
+                                  dsimp only
                                   rw [holTauIterateSucc, hres, ht]
                               | some sh =>
                                   rw [hsl] at hEval
@@ -3701,7 +3701,7 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                                       (some (kindOpt, some (handlerId, handlerVar,
                                         handlerProgram))) returnShape s'
                                       (.inr (some (.exception eid exn), bstHOL postState))]
-                                    try dsimp only
+                                    dsimp only
                                     rw [ite_eq_left he]
                                     try dsimp only
                                     rw [hsl]
@@ -3709,7 +3709,7 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                                     try dsimp only
                                     rw [holTauIterateSucc]
                                     rw [hnH, holBind_funpow, holBind_ret]
-                                    try dsimp only
+                                    dsimp only
                                     rw [holMrec_simps_ret]
                                     try dsimp only
                                     rw [holTauIterateSucc]
@@ -3747,7 +3747,7 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                                       (some (kindOpt, some (handlerId, handlerVar,
                                         handlerProgram))) returnShape s'
                                       (.inr (some (.exception eid exn), bstHOL postState))]
-                                    try dsimp only
+                                    dsimp only
                                     rw [ite_eq_left he]
                                     try dsimp only
                                     rw [hsl]
@@ -3778,7 +3778,7 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                                 (some (kindOpt, some (handlerId, handlerVar,
                                   handlerProgram))) returnShape s'
                                 (.inr (some (.exception eid exn), bstHOL postState))]
-                              try dsimp only
+                              dsimp only
                               rw [ite_eq_right he]
                               try dsimp only
                               rw [holTauIterateSucc, hres, ht, bstHOL_emptyLocals]

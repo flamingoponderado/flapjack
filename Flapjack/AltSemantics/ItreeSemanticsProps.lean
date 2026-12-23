@@ -1907,7 +1907,7 @@ private theorem doAppStore_rraise_state (s : Store Value) (op : Op)
   unfold doAppStore at h
   simp only [appBoundsFailure, appReadIndexed, appUpdateIndexed, thunkOpStore,
     storeLookup_source, storeAssign_source] at h
-  all_goals try split at h
+  try split at h
   all_goals try split_ifs at h
   all_goals try simp_all
   all_goals try split at h
@@ -2155,7 +2155,7 @@ theorem holApplicationNotEdone (op : Op) (env : SemEnv Value)
       by_cases hffi : ∃ n : MlString, op = .ffi n
       · obtain ⟨n, rfl⟩ := hffi
         simp only [getOpClass, storeLookup_source] at h
-        all_goals try split at h
+        try split at h
         all_goals try split_ifs at h
         all_goals try simp_all
         all_goals try split at h
@@ -2187,7 +2187,7 @@ theorem holApplicationFfiResults (s : MlString) (env : SemEnv Value)
       holApplication (.ffi s) env st vs cs =
         .effi (.extCall s) conf ws lnum env st cs := by
   simp only [holApplicationThm, getOpClass, storeLookup_source]
-  all_goals try split
+  try split
   all_goals try split_ifs
   all_goals try simp_all
   all_goals try split
@@ -2383,7 +2383,7 @@ private theorem holDstep_decl_ne_ddone (env : SemEnv Value) (dst : Dstate)
       intro h
       simp only [holDstep] at h
       split_ifs at h
-      all_goals simp [holDreturn] at h
+      simp [holDreturn] at h
   | dtype locs tds =>
       by_cases hc : tds.all checkDupCtors = true
       · simp [holDstep, hc, holDreturn]
@@ -2610,7 +2610,7 @@ theorem holApplicationEqEffiFields (op : Op) (env : SemEnv Value)
     rw [ite_eq_left hffi'] at h
     dsimp only at h
     simp only [storeLookup_source] at h
-    all_goals try split at h
+    try split at h
     all_goals try split_ifs at h
     all_goals try simp_all
     all_goals try split at h

@@ -669,7 +669,7 @@ theorem holNondivINR {width : Nat} {σ : Type} [NeZero width]
              all_goals try split_ifs at h
              all_goals
                try dsimp only at h
-               try simp only [holMrec_simps_ret, holLtreeTau, holLtreeRet] at h
+               simp only [holMrec_simps_ret, holLtreeTau, holLtreeRet] at h
                exact tauTauRetInr _ h)
     | shMemLoad operation kind name address =>
         rw [holMrecShMemLoad operation kind name address s] at h
@@ -684,7 +684,7 @@ theorem holNondivINR {width : Nat} {σ : Type} [NeZero width]
              all_goals try split_ifs at h
              all_goals
                try dsimp only at h
-               try simp only [holMrec_simps_ret, holLtreeTau, holLtreeRet] at h
+               simp only [holMrec_simps_ret, holLtreeTau, holLtreeRet] at h
                exact tauTauRetInr _ h)
     | shMemStore operation address value =>
         rw [holMrecShMemStore operation address value s] at h
@@ -699,7 +699,7 @@ theorem holNondivINR {width : Nat} {σ : Type} [NeZero width]
              all_goals try split_ifs at h
              all_goals
                try dsimp only at h
-               try simp only [holMrec_simps_ret, holLtreeTau, holLtreeRet] at h
+               simp only [holMrec_simps_ret, holLtreeTau, holLtreeRet] at h
                exact tauTauRetInr _ h)
 
 end Flapjack

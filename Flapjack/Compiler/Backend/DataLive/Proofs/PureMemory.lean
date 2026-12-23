@@ -57,7 +57,7 @@ theorem memoryLength_aux_same {C F : Type} (op : ClosLang.MemOp) (args : List Da
           | none => simp [found] at run
           | some entry =>
             cases entry <;> simp [found] at run
-            all_goals exact run.2.symm
+            exact run.2.symm
 
 /-- The pure memory bounds-check primitives. -/
 def isMemoryBounds : ClosLang.MemOp → Bool
@@ -84,7 +84,7 @@ theorem memoryBounds_aux_same {C F : Type} (op : ClosLang.MemOp) (args : List Da
             | none => simp [found] at run
             | some entry =>
               cases entry <;> simp [found] at run
-              all_goals exact run.2.symm
+              exact run.2.symm
 
 /-- Indexed value reads preserve the auxiliary state on success. -/
 theorem memEl_aux_same {C F : Type} (args : List DataSem.Value) (state next : State C F)

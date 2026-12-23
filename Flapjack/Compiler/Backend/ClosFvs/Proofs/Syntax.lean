@@ -58,7 +58,10 @@ theorem removeFuns_varsNone (functions : List (Nat × Exp)) (count captured : Na
     | mk arity body =>
       simp [removeFuns, fnVarsNoneFuns, removeSing_varsNone body, removeFuns_varsNone rest]
 termination_by sizeOf functions
-decreasing_by all_goals subst_vars; simp_wf <;> omega
+decreasing_by
+  all_goals subst_vars
+  all_goals simp_wf
+  omega
 
 end
 
@@ -107,7 +110,10 @@ theorem removeFuns_locations (functions : List (Nat × Exp)) (count captured : N
     | mk arity body =>
       simp [removeFuns, fnLocationSomeFuns, removeSing_locations body, removeFuns_locations rest]
 termination_by sizeOf functions
-decreasing_by all_goals subst_vars; simp_wf <;> omega
+decreasing_by
+  all_goals subst_vars
+  all_goals simp_wf
+  omega
 
 end
 
@@ -156,7 +162,10 @@ theorem removeFuns_globals (functions : List (Nat × Exp)) (count captured : Nat
     cases first with
     | mk arity body => simp [removeFuns, funGlobals, removeSing_globals body, removeFuns_globals rest]
 termination_by sizeOf functions
-decreasing_by all_goals subst_vars; simp_wf <;> omega
+decreasing_by
+  all_goals subst_vars
+  all_goals simp_wf
+  omega
 
 end
 
@@ -289,7 +298,10 @@ theorem removeFuns_fvMax (functions : List (Nat × Exp)) (count captured : Nat)
           removeSing_fvMax body (arity + count + captured) safe.1
       · exact removeFuns_fvMax rest count captured safe.2
 termination_by sizeOf functions
-decreasing_by all_goals subst_vars; simp_wf <;> omega
+decreasing_by
+  all_goals subst_vars
+  all_goals simp_wf
+  omega
 
 end
 

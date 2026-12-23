@@ -48,7 +48,7 @@ theorem install_success_shape {C F R : Type} (byteValue wordValue : Value)
         code := sptUnion state.code (sptFromAList ((key, arity, body) :: rest))
         compileOracle := fun n => state.compileOracle (n + 1) } := by
   unfoldSplit BvlSem.doInstall
-  all_goals aesop
+  aesop
 
 /-- Encoding byte lists as numeric values is injective. -/
 @[hol "cakeml/compiler/backend/proofs/bvl_to_bviProofScript.sml" "MAP_Num_11"]

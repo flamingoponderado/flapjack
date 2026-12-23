@@ -38,7 +38,7 @@ theorem insert_doEval {Config : Type} (values : List Value) (es : Option EvalSta
         simp [callback, lookup] at evaluated
         obtain ⟨rfl, rfl, rfl⟩ := evaluated
         rcases values with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨d, _ | ⟨e, _ | ⟨f, tail⟩⟩⟩⟩⟩⟩ <;>
-          try simp [doEvalRecord] at callback
+          simp [doEvalRecord] at callback
         cases tail with
         | cons _ _ => simp at callback
         | nil =>

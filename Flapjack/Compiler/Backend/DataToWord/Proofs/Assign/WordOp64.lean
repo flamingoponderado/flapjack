@@ -89,7 +89,7 @@ private theorem addHigh (a b : BitVec 64) :
   simp [Nat.add_mod]
 
   split_ifs <;> simp_all
-  all_goals omega
+  omega
 
 private theorem subLow (a b : BitVec 64) :
     (wordAddCarryHOL (a.setWidth 32) (~~~(b.setWidth 32)) 1).1 = (a-b).setWidth 32 := by

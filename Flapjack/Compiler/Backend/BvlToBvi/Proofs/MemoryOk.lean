@@ -83,7 +83,7 @@ theorem doApp_ok_refArray {C F : Type}
     cases h : BvlSem.applyMemory .refArray args s <;> simp_all
   unfold BvlSem.applyMemory at hval
   repeat' first | split at hval | contradiction
-  all_goals simp_all [bvOk, bvOkList]
+  simp_all [bvOk, bvOkList]
   rcases hval with ⟨rfl, rfl⟩
   constructor
   · apply stateOk_updateValueArray _ _ _ ok
@@ -109,7 +109,7 @@ theorem doApp_ok_update {C F : Type}
     cases h : BvlSem.applyMemory .update args s <;> simp_all
   unfold BvlSem.applyMemory at hval
   repeat' first | split at hval | contradiction
-  all_goals simp_all [bvOk, bvOkList, BvlSem.unitValue]
+  simp_all [bvOk, bvOkList, BvlSem.unitValue]
   rcases hval with ⟨rfl, rfl⟩
   constructor
   · apply stateOk_updateValueArray _ _ _ ok

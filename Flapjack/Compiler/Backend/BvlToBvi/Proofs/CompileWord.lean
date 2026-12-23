@@ -19,24 +19,24 @@ theorem doWordApp_adjust (op : ClosLang.WordOp) (values : List Value) (relocate 
     cases rest with
     | nil =>
       cases op <;> cases first <;>
-        try simp [BvlSem.doWordApp, BvlSem.doWordAppIntegral, adjustBv]
+        simp [BvlSem.doWordApp, BvlSem.doWordAppIntegral, adjustBv]
       all_goals try (cases ‹AstHOL.WordSize› <;> simp_all [adjustBv, ClosSem.intToByte])
       all_goals try (cases ‹Bool› <;> simp_all [adjustBv, ClosSem.intToByte])
     | cons second rest =>
       cases rest with
       | nil =>
         cases op <;> cases first <;> cases second <;>
-          try simp [BvlSem.doWordApp, BvlSem.doWordAppIntegral, adjustBv, adjustBv_bool]
+          simp [BvlSem.doWordApp, BvlSem.doWordAppIntegral, adjustBv, adjustBv_bool]
         all_goals try (cases ‹AstHOL.WordSize› <;> simp_all [adjustBv, ClosSem.intToByte, apply_ite])
-        all_goals try (cases ‹AstHOL.Test› <;> simp_all [adjustBv_bool])
+        try (cases ‹AstHOL.Test› <;> simp_all [adjustBv_bool])
       | cons third rest =>
         cases rest with
         | nil =>
-          cases op <;> try simp [BvlSem.doWordApp, BvlSem.doWordAppIntegral]
+          cases op <;> simp [BvlSem.doWordApp, BvlSem.doWordAppIntegral]
           case fpTop operation =>
-            cases first <;> try simp [adjustBv]
+            cases first <;> simp [adjustBv]
             case word64 a =>
-              cases second <;> try simp [adjustBv]
+              cases second <;> simp [adjustBv]
               case word64 b =>
                 cases third <;> simp [adjustBv]
         | cons fourth rest => cases op <;> simp [BvlSem.doWordApp, BvlSem.doWordAppIntegral]

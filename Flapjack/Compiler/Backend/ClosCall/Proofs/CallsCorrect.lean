@@ -3178,7 +3178,7 @@ private theorem destThunkNotThunkRelated {C F : Type} (g : State) (allowed : Set
         simp only [src, tgt, optionRel] at refsRelated
         cases sourceCell <;> cases targetCell <;>
           simp_all [ClosProps.refRel]
-        all_goals cases flag <;> simp_all
+        cases flag <;> simp_all
 private theorem stateRel_updateThunk {C F : Type} (g : State) (allowed : Set Nat)
     (source : ClosSem.State (NumSet × C) F) (target : ClosSem.State C F) (ptr : Nat)
     (value targetValue : ClosSem.Value) (states : stateRel g allowed source target)

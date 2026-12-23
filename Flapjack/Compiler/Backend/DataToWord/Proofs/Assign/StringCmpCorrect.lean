@@ -114,7 +114,7 @@ private theorem optionBound (a b c d : Option Nat) (h : optionLe a d) :
     optionLe (Option.map₂ max (Option.map₂ max a b) (Option.map₂ (· + ·) b c))
       (Option.map₂ max d (Option.map₂ (· + ·) c b)) := by
   cases a <;> cases b <;> cases c <;> cases d <;> simp_all [optionLe]
-  all_goals omega
+  omega
 
 /-- Reconstruct both well-formed cut trees after list conversion; local infrastructure for the HOL proof, with no separate HOL declaration. -/
 private theorem restoredCuts {width : Nat} [NeZero width] (names : WordLangCutsetsHOL)

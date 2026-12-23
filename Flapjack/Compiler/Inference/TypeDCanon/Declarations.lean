@@ -954,6 +954,6 @@ theorem typeDTypeDCanon :
       · simpa [remapTenv, Flapjack.NamespaceHOL.nsMap, Flapjack.NamespaceHOL.nsEmpty] using
           tenvEquivRefl ⟨Flapjack.NamespaceHOL.nsEmpty, Flapjack.NamespaceHOL.nsEmpty,
             Flapjack.NamespaceHOL.nsEmpty⟩
-    all_goals exact typed
+    exact typed
 
 end Flapjack.Compiler.Inference.TypeDCanon

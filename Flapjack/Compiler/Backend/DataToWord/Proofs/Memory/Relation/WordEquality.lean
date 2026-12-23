@@ -333,7 +333,7 @@ theorem wordEq_addClockAux {width : Nat} [NeZero width] (conf : Config)
       repeat' first | split at outcome | contradiction
       all_goals try simp_all
       all_goals try (exact (ih (limit - 1) (by omega)).2 _ _ _ _ _ _ _ _ outcome)
-      all_goals try grind
+      try grind
     · intro clock count a1 a2 result remaining remainingClock extra outcome
       by_cases zero : count = 0
       · simp [wordEqList_unclamped, zero] at outcome ⊢

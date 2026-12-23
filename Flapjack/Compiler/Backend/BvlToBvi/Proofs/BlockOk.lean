@@ -102,7 +102,7 @@ theorem doApp_ok_consExtend {C F : Type} (tag : Nat)
       rcases run with ⟨rfl, rfl⟩
       unfold BvlSem.applyBlock at h
       repeat' first | split at h | contradiction
-      all_goals simp_all [bvOk, bvOkList]
+      simp_all [bvOk, bvOkList]
       rcases h with ⟨rfl, _⟩
       simp only [bvOk]
       apply (bvOkList_iff _ _).2
@@ -130,7 +130,7 @@ theorem doApp_ok_listAppend {C F : Type}
       rcases run with ⟨rfl, rfl⟩
       unfold BvlSem.applyBlock at h
       repeat' first | split at h | contradiction
-      all_goals simp_all [bvOkList]
+      simp_all [bvOkList]
       simp only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq] at h
       obtain ⟨xs, hxs, ys, hys, rfl, rfl⟩ := h
       have xok := valueToList_ok s.refs _ xs ⟨hxs, argsOk.1⟩
@@ -160,7 +160,7 @@ theorem doApp_ok_fromList {C F : Type} (tag : Nat)
       rcases run with ⟨rfl, rfl⟩
       unfold BvlSem.applyBlock at h
       repeat' first | split at h | contradiction
-      all_goals simp_all [bvOkList]
+      simp_all [bvOkList]
       simp only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq] at h
       obtain ⟨values, decode, rfl, rfl⟩ := h
       exact ⟨ok, by simpa [bvOk] using

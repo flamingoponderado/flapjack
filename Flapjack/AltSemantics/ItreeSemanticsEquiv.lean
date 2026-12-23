@@ -482,7 +482,7 @@ private theorem holDstep_decl_ne_dffi (env : SemEnv Value) (dst : Dstate)
   | dletrec locs funs =>
       simp only [holDstep] at h
       split_ifs at h
-      all_goals simp [holDreturn] at h
+      simp [holDreturn] at h
   | dtype locs tds =>
       by_cases hc : tds.all checkDupCtors = true
       · simp [holDstep, hc, holDreturn] at h
@@ -1777,7 +1777,7 @@ private theorem smallDeclStep_decl_ne_ffiError {σ : Type}
   | dletrec locs funs =>
       simp only [smallDeclStep] at h
       split_ifs at h
-      all_goals simp at h
+      simp at h
   | dtype locs tds =>
       by_cases hc : tds.all checkDupCtors = true
       · simp [smallDeclStep, hc] at h
@@ -2908,7 +2908,7 @@ private theorem doAppStore_rel_basic {σ : Type} (st : Store Value)
           have hbasic : doAppBasic (st, ffi) .envId vs = some none := by
             rw [doAppBasic.eq_74]
             all_goals try exact hne1
-            all_goals try exact hne2
+            try exact hne2
           simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
 
 /-- HOL `do_app_rel` (`itree_semanticsEquivScript.sml:53-71`).

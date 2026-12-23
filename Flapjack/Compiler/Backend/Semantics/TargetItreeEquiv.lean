@@ -813,12 +813,11 @@ theorem holEvaluate'_one_ffiUnchanged {width : Nat} [NeZero width]
             simp only [hfind, hname, hlook] at h1
             split_ifs at h1
             all_goals try simp_all
-            all_goals
-              cases hcall : callFFIHOL ffi
-                  (HolFfiName.sharedMem HolShmemOp.mappedRead) [nb]
-                  (HolByte.wordToBytes (mc.target.getReg ms r + off) false) with
-              | final event => simp_all
-              | ret newFfi newBytes => simp_all
+            cases hcall : callFFIHOL ffi
+                (HolFfiName.sharedMem HolShmemOp.mappedRead) [nb]
+                (HolByte.wordToBytes (mc.target.getReg ms r + off) false) with
+            | final event => simp_all
+            | ret newFfi newBytes => simp_all
           | mappedWrite =>
             simp only [hfind, hname, hlook] at h1
             split_ifs at h1
@@ -1481,10 +1480,9 @@ private theorem holEvalTo'_one_ret_evaluate' {width : Nat} [NeZero width]
     · simp only [ite_eq_left hprog] at h ⊢
       split_ifs at h ⊢
       all_goals try simp_all
-      all_goals
-        rcases h with ⟨hmc, hms⟩
-        rw [← hms]
-        exact hmc
+      rcases h with ⟨hmc, hms⟩
+      rw [← hms]
+      exact hmc
     · simp only [ite_eq_right hprog] at h ⊢
       by_cases hhalt : mc.target.getPc ms = mc.haltPc
       · simp only [ite_eq_left hhalt] at h ⊢
@@ -1593,10 +1591,9 @@ private theorem holEvalTo'_one_div_evaluate' {width : Nat} [NeZero width]
                     simp only [hfind, hname, hlook, hread] at h ⊢
                     split_ifs at h ⊢
                     all_goals try simp_all
-                    all_goals
-                      rcases h with ⟨hmc, hms⟩
-                      rw [← hms, ← hmc]
-                      rfl
+                    rcases h with ⟨hmc, hms⟩
+                    rw [← hms, ← hmc]
+                    rfl
 
 /-- Flapjack-only one-step reverse correspondence for non-diverging results,
     extracted from the HOL `eval_to'_ind`/`evaluate'_ind` branch proofs; no
@@ -1704,10 +1701,9 @@ private theorem holEvaluate'_one_ret_evalTo' {width : Nat} [NeZero width]
     · simp only [ite_eq_left hprog] at h ⊢
       split_ifs at h ⊢
       all_goals try simp_all
-      all_goals
-        rcases h with ⟨hmc, hms⟩
-        rw [← hms]
-        exact hmc
+      rcases h with ⟨hmc, hms⟩
+      rw [← hms]
+      exact hmc
     · simp only [ite_eq_right hprog] at h ⊢
       by_cases hhalt : mc.target.getPc ms = mc.haltPc
       · simp only [ite_eq_left hhalt] at h ⊢

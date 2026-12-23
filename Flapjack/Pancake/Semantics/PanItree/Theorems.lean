@@ -2847,15 +2847,15 @@ theorem holMrecFunpowRetINR {width : Nat} [NeZero width]
                           | returned returnValue =>
                               rw [hr] at hk
                               simp only [hHandleCallRet] at hk
-                              all_goals try split_ifs at hk
+                              try split_ifs at hk
                               all_goals
                                 try dsimp only at hk
-                                try simp only [holMrec_simps_ret] at hk
+                                simp only [holMrec_simps_ret] at hk
                                 exact ⟨_, (retEqTauIter _ _ _ hk).symm⟩
                           | exception exceptionId exceptionValue =>
                               rw [hr] at hk
                               simp only [hHandleCallRet] at hk
-                              all_goals try split_ifs at hk
+                              try split_ifs at hk
                               all_goals try (split at hk)
                               all_goals try split_ifs at hk
                               all_goals
@@ -2867,12 +2867,12 @@ theorem holMrecFunpowRetINR {width : Nat} [NeZero width]
                                      obtain ⟨y2, hr2⟩ := ih n2 (by omega) _ _ r2 hB
                                      rw [hr2] at hk2
                                      obtain ⟨res2, st2⟩ := y2
-                                     try dsimp only at hk2
+                                     dsimp only at hk2
                                      simp only [holMrec_simps_ret] at hk2
                                      exact ⟨_, (retEqTauIter _ _ _ hk2).symm⟩)
                               all_goals
                                 try dsimp only at hk
-                                try simp only [holMrec_simps_ret] at hk
+                                simp only [holMrec_simps_ret] at hk
                                 exact ⟨_, (retEqTauIter _ _ _ hk).symm⟩
                           | _ =>
                               rw [hr] at hk
@@ -2919,7 +2919,7 @@ theorem holMrecFunpowRetINR {width : Nat} [NeZero width]
                               obtain ⟨y2, hr2⟩ := ih n2 (by omega) _ _ r2 hB
                               rw [hr2] at hk2
                               obtain ⟨res2, st2⟩ := y2
-                              try dsimp only at hk2
+                              dsimp only at hk2
                               simp only [holMrec_simps_ret] at hk2
                               exact ⟨_, (retEqTauIter _ _ _ hk2).symm⟩
                             case neg =>

@@ -20,7 +20,7 @@ theorem evaluate_value_locals {C F : Type} (program : DataLang.Prog) (state next
     repeat' (split at run <;> try simp_all)
   | tick => simp only [evaluate] at run; split at run <;> simp_all
   | makeSpace amount names => simp only [evaluate] at run; split at run <;> simp_all
-  | raise name => simp only [evaluate] at run; repeat' (split at run <;> try simp_all)
+  | raise name => simp only [evaluate] at run; repeat' (split at run <;> simp_all)
   | «return» names =>
     simp only [evaluate] at run
     split at run <;> simp_all [flushState]
@@ -100,7 +100,7 @@ theorem evaluate_value_locals {C F : Type} (program : DataLang.Prog) (state next
                 by_cases zero : state.clock = 0
                 · simp [evaluate, read, inspect, found, cut, zero] at run
                 · simp only [evaluate, read, inspect, found, cut, ite_eq_right zero] at run
-                  repeat' (split at run <;> try simp_all)
+                  repeat' (split at run <;> simp_all)
   | call ret dest names handler =>
     cases read : getVars names state.locals with
     | none => simp [evaluate, read] at run
@@ -176,6 +176,6 @@ decreasing_by
   all_goals simp_all [callEnv, decClock, pushEnv, setVar]
   all_goals try (apply Prod.Lex.left; omega)
   all_goals try (apply Prod.Lex.right; omega)
-  all_goals try omega
+  try omega
 
 end Flapjack.Compiler.Backend.DataSem

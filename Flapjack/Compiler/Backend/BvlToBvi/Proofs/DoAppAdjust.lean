@@ -88,7 +88,7 @@ theorem doAppAdjust {C F : Type} (relocate : Nat → Nat)
             refine ⟨target, ?_, related⟩
             simpa [rev, BlockObservation.op, BlockObservation.result] using
               doBlockObservation_target (.tagEq wanted) tag fields relocate target
-          | _ => all_goals simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
+          | _ => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
     | lenEq wanted =>
       cases rev : args.reverse with
       | nil => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
@@ -103,7 +103,7 @@ theorem doAppAdjust {C F : Type} (relocate : Nat → Nat)
             refine ⟨target, ?_, related⟩
             simpa [rev, BlockObservation.op, BlockObservation.result] using
               doBlockObservation_target (.lenEq wanted) tag fields relocate target
-          | _ => all_goals simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
+          | _ => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
     | tagLenEq wanted len =>
       cases rev : args.reverse with
       | nil => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
@@ -118,7 +118,7 @@ theorem doAppAdjust {C F : Type} (relocate : Nat → Nat)
             refine ⟨target, ?_, related⟩
             simpa [rev, BlockObservation.op, BlockObservation.result] using
               doBlockObservation_target (.tagLenEq wanted len) tag fields relocate target
-          | _ => all_goals simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
+          | _ => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
     | lengthBlock  =>
       cases rev : args.reverse with
       | nil => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
@@ -133,7 +133,7 @@ theorem doAppAdjust {C F : Type} (relocate : Nat → Nat)
             refine ⟨target, ?_, related⟩
             simpa [rev, BlockObservation.op, BlockObservation.result] using
               doBlockObservation_target (.length) tag fields relocate target
-          | _ => all_goals simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
+          | _ => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
     | elemAt index =>
       cases rev : args.reverse with
       | nil => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
@@ -163,8 +163,8 @@ theorem doAppAdjust {C F : Type} (relocate : Nat → Nat)
                   rcases run with ⟨rfl, rfl⟩
                   refine ⟨target, ?_, related⟩
                   simpa [rev] using doArrayElemAt_target index flag ptr fields value relocate source target related lookup selected
-              | _ => all_goals simp [BvlSem.doApp, BvlSem.applyBlock, rev, lookup] at run
-          | _ => all_goals simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
+              | _ => simp [BvlSem.doApp, BvlSem.applyBlock, rev, lookup] at run
+          | _ => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
     | boolTest test =>
       cases rev : args.reverse with
       | nil => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
@@ -203,8 +203,8 @@ theorem doAppAdjust {C F : Type} (relocate : Nat → Nat)
                 rcases run with ⟨rfl, rfl⟩
                 refine ⟨target, ?_, related⟩
                 simpa [rev] using doBlockBounds_target tag fields index relocate target
-              | _ => all_goals simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
-            | _ => all_goals simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
+              | _ => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
+            | _ => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
     | boolNot =>
       cases rev : args.reverse with
       | nil => simp [BvlSem.doApp, BvlSem.applyBlock, rev] at run
@@ -331,8 +331,8 @@ theorem doAppAdjust {C F : Type} (relocate : Nat → Nat)
                 rcases run with ⟨rfl, rfl⟩
                 refine ⟨target, ?_, related⟩
                 simpa [rev] using doArrayLength_target flag ptr fields relocate source target related lookup
-              | _ => all_goals simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
-          | _ => all_goals simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
+              | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
+          | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
     | lengthByte =>
       cases rev : args.reverse with
       | nil => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
@@ -351,8 +351,8 @@ theorem doAppAdjust {C F : Type} (relocate : Nat → Nat)
                 rcases run with ⟨rfl, rfl⟩
                 refine ⟨target, ?_, related⟩
                 simpa [rev] using doByteArrayLength_target flag mutableRef ptr fields relocate source target related lookup
-              | _ => all_goals simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
-          | _ => all_goals simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
+              | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
+          | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
     | boundsCheckArray =>
       cases rev : args.reverse with
       | nil => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
@@ -376,9 +376,9 @@ theorem doAppAdjust {C F : Type} (relocate : Nat → Nat)
                     rcases run with ⟨rfl, rfl⟩
                     refine ⟨target, ?_, related⟩
                     simpa [rev] using doArrayBounds_target flag ptr fields index relocate source target related lookup
-                  | _ => all_goals simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
-              | _ => all_goals simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
-            | _ => all_goals simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
+                  | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
+              | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
+            | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
     | boundsCheckByte loose =>
       cases rev : args.reverse with
       | nil => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
@@ -402,9 +402,9 @@ theorem doAppAdjust {C F : Type} (relocate : Nat → Nat)
                     rcases run with ⟨rfl, rfl⟩
                     refine ⟨target, ?_, related⟩
                     simpa [rev] using doByteBounds_target loose flag mutableRef ptr fields index relocate source target related lookup
-                  | _ => all_goals simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
-              | _ => all_goals simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
-            | _ => all_goals simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
+                  | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
+              | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
+            | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
     | el =>
       cases rev : args.reverse with
       | nil => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
@@ -443,9 +443,9 @@ theorem doAppAdjust {C F : Type} (relocate : Nat → Nat)
                         rcases run with ⟨rfl, rfl⟩
                         refine ⟨target, ?_, related⟩
                         simpa [rev] using doArrayElement_target flag ptr fields index value relocate source target related lookup neg selected
-                  | _ => all_goals simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
-              | _ => all_goals simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
-            | _ => all_goals cases first <;> simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
+                  | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
+              | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
+            | _ => cases first <;> simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
     | derefByte =>
       cases rev : args.reverse with
       | nil => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
@@ -474,9 +474,9 @@ theorem doAppAdjust {C F : Type} (relocate : Nat → Nat)
                         rcases run with ⟨rfl, rfl⟩
                         refine ⟨target, ?_, related⟩
                         simpa [rev] using doByteRead_target flag mutableRef ptr fields index value relocate source target related lookup neg selected
-                  | _ => all_goals simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
-              | _ => all_goals simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
-            | _ => all_goals cases first <;> simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
+                  | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
+              | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
+            | _ => cases first <;> simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
     | update =>
       cases rev : args.reverse with
       | nil => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
@@ -510,9 +510,9 @@ theorem doAppAdjust {C F : Type} (relocate : Nat → Nat)
                           .valueArray ((fields.set index.toNat value).map (adjustBv relocate))) }, ?_, ?_⟩
                         · simpa [rev] using doArrayUpdate_target flag ptr fields index value relocate source target related lookup invalid
                         · simpa [adjustRef] using relatedWrite
-                    | _ => all_goals simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
-                | _ => all_goals simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
-              | _ => all_goals cases second <;> simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
+                    | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
+                | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
+              | _ => cases second <;> simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
     | updateByte =>
       cases rev : args.reverse with
       | nil => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
@@ -551,10 +551,10 @@ theorem doAppAdjust {C F : Type} (relocate : Nat → Nat)
                               .byteArray mutableRef (fields.set index.toNat byteValue)) }, ?_, ?_⟩
                             · simpa [rev] using doByteUpdate_target flag mutableRef ptr fields index byte byteValue relocate source target related lookup invalid decoded
                             · simpa [adjustRef] using relatedWrite
-                      | _ => all_goals simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
-                  | _ => all_goals simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
-                | _ => all_goals cases second <;> simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
-              | _ => all_goals cases first <;> cases second <;> simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
+                      | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
+                  | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
+                | _ => cases second <;> simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
+              | _ => cases first <;> cases second <;> simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
     | configGC =>
       cases app : BvlSem.applyMemory .configGC args.reverse source with
       | none => simp [BvlSem.doApp, app] at run
@@ -633,8 +633,8 @@ theorem doAppAdjust {C F : Type} (relocate : Nat → Nat)
                                 targetConfig, targetBytes, ← ffiEq, ffiRun]
                             · simpa [adjustRef] using relatedFfi
                           | final event => simp [BvlSem.doApp, rev, configLookup, bytesLookup, ffiRun] at run
-                      | _ => all_goals simp [BvlSem.doApp, rev, configLookup, bytesLookup] at run
-                | _ => all_goals simp [BvlSem.doApp, rev, configLookup] at run
-            | _ => all_goals simp [BvlSem.doApp, rev] at run
-          | _ => all_goals cases second <;> simp [BvlSem.doApp, rev] at run
+                      | _ => simp [BvlSem.doApp, rev, configLookup, bytesLookup] at run
+                | _ => simp [BvlSem.doApp, rev, configLookup] at run
+            | _ => simp [BvlSem.doApp, rev] at run
+          | _ => cases second <;> simp [BvlSem.doApp, rev] at run
 end Flapjack.Compiler.Backend.BvlToBvi.Proofs

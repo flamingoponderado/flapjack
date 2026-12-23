@@ -82,7 +82,7 @@ theorem semanticsDivImpLprefix {C F : Type} (ffi : HolFfiState F)
   | none =>
     simp only [obs] at run
     split_ifs at run with hfail
-    all_goals cases run
+    cases run
     refine HolLList.buildLprefixLub_upper ?_ (HolLList.fromList ffi.ioEvents) ⟨0, ?_⟩
     · refine HolLList.lprefixChain_intro ?_
       intro ll1 ll2 h1 h2

@@ -723,7 +723,7 @@ theorem holNondivNotTimeout {width : Nat} {σ : Type} [NeZero width]
              all_goals try split_ifs at h
              all_goals
                try dsimp only at h
-               try simp only [holMrec_simps_ret, holLtreeTau, holLtreeRet] at h
+               simp only [holMrec_simps_ret, holLtreeTau, holLtreeRet] at h
                refine tauTauRetNoTimeout ?_ h
                closeNoTimeout)
     | shMemLoad operation kind name address =>
@@ -739,7 +739,7 @@ theorem holNondivNotTimeout {width : Nat} {σ : Type} [NeZero width]
              all_goals try split_ifs at h
              all_goals
                try dsimp only at h
-               try simp only [holMrec_simps_ret, holLtreeTau, holLtreeRet] at h
+               simp only [holMrec_simps_ret, holLtreeTau, holLtreeRet] at h
                refine tauTauRetNoTimeout ?_ h
                closeNoTimeout)
     | shMemStore operation address value =>
@@ -755,7 +755,7 @@ theorem holNondivNotTimeout {width : Nat} {σ : Type} [NeZero width]
              all_goals try split_ifs at h
              all_goals
                try dsimp only at h
-               try simp only [holMrec_simps_ret, holLtreeTau, holLtreeRet] at h
+               simp only [holMrec_simps_ret, holLtreeTau, holLtreeRet] at h
                refine tauTauRetNoTimeout ?_ h
                closeNoTimeout)
 

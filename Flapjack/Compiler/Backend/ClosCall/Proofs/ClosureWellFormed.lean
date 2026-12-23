@@ -49,7 +49,7 @@ theorem destClosure_partialWellFormed (maxApp : Nat) (loco : Option Nat) (v : Va
       simp only [valueWellFormed] at safe ⊢
       simp only [List.mem_append, or_imp, forall_and]
       exact ⟨⟨envSafe, safe.1⟩, safe.2⟩
-      all_goals simp_all
+      simp_all
   | recclosure loc supplied captured fns index =>
     cases loc with
     | none => simp [valueWellFormed] at safe
@@ -63,7 +63,7 @@ theorem destClosure_partialWellFormed (maxApp : Nat) (loco : Option Nat) (v : Va
       simp only [valueWellFormed] at safe ⊢
       simp only [List.mem_append, or_imp, forall_and]
       exact ⟨⟨envSafe, safe.1⟩, safe.2⟩
-      all_goals simp_all
+      simp_all
   | _ => simp [destClosure] at run
 
 /-- Canonical finite-map codec for the full-application code parameter. -/

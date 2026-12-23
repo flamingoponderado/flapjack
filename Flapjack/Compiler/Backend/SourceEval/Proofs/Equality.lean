@@ -46,7 +46,7 @@ private theorem doEqRel (es : EvalOracleState) (x x' : Value) (related : ValueRe
       by_cases ac : a = c <;> by_cases bd : b₁ = d <;>
         simp_all [doEq, doEqList, natToValue, litSameType, Int.ofNat_inj]
       all_goals try (have bad : (a == c) = false := beq_eq_false_iff_ne.mpr ac; simp_all)
-      all_goals try (have bad : (b₁ == d) = false := beq_eq_false_iff_ne.mpr bd; simp_all)
+      try (have bad : (b₁ == d) = false := beq_eq_false_iff_ne.mpr bd; simp_all)
     | _ => simp [doEq] at run
   · intro xs xs' values ih y y' b ⟨run, right⟩
     cases right with

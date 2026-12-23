@@ -68,8 +68,8 @@ theorem doInstall_resource_frame {C F R : Type} (args : List Value) (state next 
     next.ffi = state.ffi ∧ next.stackMax = state.stackMax ∧ next.safeForSpace = false := by
   simp only [doInstall] at run
   repeat' (split at run <;> try simp_all)
-  all_goals obtain ⟨_, rfl⟩ := run
-  all_goals exact ⟨rfl, rfl, rfl⟩
+  obtain ⟨_, rfl⟩ := run
+  exact ⟨rfl, rfl, rfl⟩
 
 /-- The production installation dispatcher resets the stack bound and safety
 flag while retaining FFI events. -/
@@ -152,7 +152,7 @@ theorem doAppAux_resource_frame {C F : Type} (op : ClosLang.Op) (args : List Val
     exact ⟨events, by simpa [stack] using BackendProps.optionLe_refl state.stackMax, by simp [safe]⟩
   · have app : applyNonFfi op args state = some (value, next) := by
       simp only [doAppAux] at run
-      repeat' (split at run <;> try simp_all)
+      repeat' (split at run <;> simp_all)
     obtain ⟨sameFfi, safe⟩ := (applyNonFfi_successFields op args state next value state.safeForSpace app).2
     have stack := (doAppAux_fieldFrame op args state next value run).2.2.1
     exact ⟨by simp [sameFfi], by simpa [stack] using BackendProps.optionLe_refl state.stackMax, safe⟩

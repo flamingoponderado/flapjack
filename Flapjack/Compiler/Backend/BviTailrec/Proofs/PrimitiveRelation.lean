@@ -184,9 +184,9 @@ theorem doApp_intOp_pure {C F : Type} (op : ClosLang.IntOp) (args : List Value)
     cases args <;> by_cases small : BackendCommon.smallEnoughInt number <;>
       simp [intPrimitiveResult, BviSem.doApp, BviSem.doAppFallback, BviSem.doAppAux, small]
   | _ =>
-    all_goals simp only [intPrimitiveResult, BviSem.doApp, BviSem.doAppFallback,
+    simp only [intPrimitiveResult, BviSem.doApp, BviSem.doAppFallback,
       BviSem.doAppAux, BvlSem.doApp, BvlSem.applyNumeric]
-    all_goals exact convert _
+    exact convert _
 
 /-- Every integer primitive error is the source type error. -/
 theorem doApp_intOp_error {C F : Type} (op : ClosLang.IntOp) (args : List Value)
@@ -410,7 +410,7 @@ theorem doApp_memory_rejected {C F : Type} (op : ClosLang.MemOp) (args : List Va
     BviSem.doApp (.memOp op) args state = .err (.abort .typeError) := by
   cases op with
   | copyByte flag => cases flag <;> simp [memoryRejected, BviSem.doApp, BviSem.doAppFallback, BviSem.doAppAux] at *
-  | _ => all_goals simp [memoryRejected, BviSem.doApp, BviSem.doAppFallback, BviSem.doAppAux] at *
+  | _ => simp [memoryRejected, BviSem.doApp, BviSem.doAppFallback, BviSem.doAppAux] at *
 
 /-- Memory operators whose BVI dispatcher unconditionally delegates to BVL. -/
 def memoryDelegated : ClosLang.MemOp → Bool
@@ -426,11 +426,11 @@ theorem doApp_memory_viaBvl {C F : Type} (op : ClosLang.MemOp) (args : List Valu
   cases op with
   | copyByte flag =>
     cases flag <;> simp [memoryDelegated, BviSem.doApp, BviSem.doAppFallback, BviSem.doAppAux, BvlSem.doApp] at *
-    all_goals split <;> simp_all
+    split <;> simp_all
     all_goals split <;> simp_all
   | _ =>
-    all_goals simp [memoryDelegated, BviSem.doApp, BviSem.doAppFallback, BviSem.doAppAux, BvlSem.doApp] at *
-    all_goals split <;> simp_all
+    simp [memoryDelegated, BviSem.doApp, BviSem.doAppFallback, BviSem.doAppAux, BvlSem.doApp] at *
+    try (split <;> simp_all)
     all_goals split <;> simp_all
 /-- Delegated memory operations report only type errors. -/
 theorem doApp_memory_viaBvl_error {C F : Type} (op : ClosLang.MemOp) (args : List Value)
@@ -457,8 +457,8 @@ theorem doInstall_success_inv {C F R : Type} (args : List Value) (s next : BviSe
       (s.compileOracle 1).1 = cfgNext ∧ v = .codePtr key ∧
       next = { s with code := sptUnion s.code (sptFromAList ((key, arity, body) :: rest)), compileOracle := fun n => s.compileOracle (n + 1) } := by
   unfoldSplit BviSem.doInstall
-  all_goals split at run <;> simp_all
-  all_goals aesop
+  split at run <;> simp_all
+  aesop
 
 /-- A successful source installation is reproduced by the related target,
 with the same code pointer and related updated states. -/
@@ -542,7 +542,7 @@ theorem doApp_install_error {C F : Type} (args : List Value) (state : BviSem.Bvi
     (run : BviSem.doApp .install args state = .err error) : error = .abort .typeError := by
   simp only [BviSem.doApp] at run
   unfoldSplit BviSem.doInstall
-  all_goals split at run <;> simp_all
+  split at run <;> simp_all
 
 /-- Successful installation through the operation dispatcher preserves the
 state relation. -/
@@ -644,8 +644,8 @@ theorem doApp_ffi_effect {C F : Type} (name : Flapjack.Basis.Pure.MlString.MlStr
           | none => simp
           | some ref2 =>
             cases ref1 <;> cases ref2 <;> try simp
-            all_goals rename_i xflag config yflag bytes
-            all_goals cases xflag <;> cases yflag <;> try simp
+            rename_i xflag config yflag bytes
+            cases xflag <;> cases yflag <;> try simp
             all_goals cases outcome : callFFIHOL state.ffi (.extCall name) config bytes <;>
               simp
 

@@ -586,7 +586,7 @@ theorem vRel_ordinary_closure {maxApp ptr arity : Nat} {f : HolFiniteMapExact Na
       exact ⟨_, envRel, .closure bound positive loc vars compiled installed lookup⟩
   | @partialClosure env fvs argEnv ys numArgs cl clApp clTarget envRel argsRel nonempty bound lookup added getArgs closure =>
     cases cl <;> simp [addArgs] at added
-    all_goals simp_all
+    simp_all
 
 /-- Exact ordinary closure application follows from the value relation itself,
 without requiring the caller to expose the captured target environment. -/
@@ -1049,7 +1049,7 @@ theorem vRel_recclosure_original {maxApp ptr index : Nat} {f : HolFiniteMapExact
     exact ⟨fvs, envRel, closure⟩
   | @partialClosure env fvs argEnv ys numArgs cl clApp clTarget envRel argsRel nonempty bound lookup added getArgs closure =>
     cases cl <;> simp [addArgs] at added
-    all_goals simp_all
+    simp_all
 
 /-- Singleton recursive closure simulation step. -/
 theorem evaluateApp_singletonRec_exact_vRel {C F : Type}
@@ -5771,7 +5771,7 @@ theorem vRel_ordinary_location_some {maxApp : Nat} {f : HolFiniteMapExact Nat Na
     cases location <;> simp_all [getLoc]
   | @partialClosure env fvs argEnv ys numArgs cl clApp clTarget envRel argsRel nonempty bound lookup added getArgs closure =>
     cases cl <;> simp [addArgs] at added
-    all_goals (cases closure; simp_all; aesop)
+    (cases closure; simp_all; aesop)
 
 /-- Related recursive closures always carry the code location required by the
 target representation. -/
@@ -5786,7 +5786,7 @@ theorem vRel_recclosure_location_some {maxApp : Nat} {f : HolFiniteMapExact Nat 
     cases location <;> simp_all [getLoc]
   | @partialClosure env fvs argEnv ys numArgs cl clApp clTarget envRel argsRel nonempty bound lookup added getArgs closure =>
     cases cl <;> simp [addArgs] at added
-    all_goals cases closure <;> simp_all <;> aesop
+    cases closure <;> simp_all <;> aesop
 
 /-- Application simulation follows by strong induction on the argument-list
 length, assuming the expression simulation for closure bodies. This is an

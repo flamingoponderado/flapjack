@@ -310,7 +310,7 @@ theorem runInstalled_related {C F : Type} (source target : State C F) (values ne
         rename_i nextError
         cases nextError <;> try simp at installRel
         rename_i nextAbort
-        cases nextAbort <;> try simp at installRel
+        cases nextAbort <;> simp at installRel
         simp [runInstalled, installRun] at run
         obtain ⟨rfl, rfl⟩ := run
         exact ⟨.err (.abort .timeoutError), targetInstalled, by simp [runInstalled, targetInstallRun], rfl, installedRel⟩

@@ -138,64 +138,6 @@ theorem holEvalTo_evalTo' {width : Nat} [NeZero width]
       simp only [holEvalTo, holEvalTo', ih]
       split_ifs
       all_goals try rfl
-      all_goals
-        cases hfind : Misc.findIndex (mc.target.getPc ms) mc.ffiEntryPcs 0 with
-        | none => simp only [hfind] at *
-        | some ffiIndex =>
-          simp only [hfind] at *
-          cases hname : holEl ffiIndex mc.ffiNames with
-          | sharedMem op =>
-              simp only [hname] at *
-              cases hlook : sptAListLookup ffiIndex mc.mmioInfo with
-              | none => simp only [hlook] at *
-              | some info =>
-                  simp only [hlook] at *
-                  rcases info with ⟨nb, address, reg, pc'⟩
-                  cases address with
-                  | addr r off =>
-                      cases op with
-                      | mappedRead =>
-                          split_ifs
-                          all_goals try rfl
-                      | mappedWrite =>
-                          split_ifs
-                          all_goals try rfl
-          | extCall name =>
-              simp only [hname] at *
-              cases hlook : sptAListLookup ffiIndex mc.mmioInfo with
-              | some _ => simp only [hlook] at *
-              | none =>
-                  simp only [hlook] at *
-                  cases hread : readFfiBytearraysHOL mc ms with
-                  | mk b1 b2 =>
-                      simp only [hread] at *
-                      cases b1 with
-                      | none => rfl
-                      | some bytes =>
-                          cases b2 with
-                          | none => rfl
-                          | some bytes2 =>
-                              split_ifs
-                              all_goals try rfl
-
-/-- HOL `eval_to'_step` (`target_itreePropsScript.sml:180-191`). -/
-@[hol "cakeml/compiler/backend/semantics/target_itreePropsScript.sml"
-  "eval_to'_step" 180 (words_as_type_indexed_bitvec)]
-theorem holEvalTo'_step {width : Nat} [NeZero width]
-    {state projection : Type}
-    (mc : MachineConfig width state projection) (ms : state) (n : Nat) :
-    holEvalTo' 0 mc ms = (.div, mc, ms) ∧
-    holEvalTo' (n + 1) mc ms =
-      match holEvalTo' 1 mc ms with
-      | (.ret v, mc', ms') => (.ret v, mc', ms')
-      | (.div, mc', ms') => holEvalTo' n mc' ms'
-      | (.vis e f, mc', ms') => (.vis e f, mc', ms') := by
-  constructor
-  · rfl
-  · simp only [holEvalTo']
-    split_ifs
-    all_goals try rfl
-    all_goals
       cases hfind : Misc.findIndex (mc.target.getPc ms) mc.ffiEntryPcs 0 with
       | none => simp only [hfind] at *
       | some ffiIndex =>
@@ -234,6 +176,62 @@ theorem holEvalTo'_step {width : Nat} [NeZero width]
                         | some bytes2 =>
                             split_ifs
                             all_goals try rfl
+
+/-- HOL `eval_to'_step` (`target_itreePropsScript.sml:180-191`). -/
+@[hol "cakeml/compiler/backend/semantics/target_itreePropsScript.sml"
+  "eval_to'_step" 180 (words_as_type_indexed_bitvec)]
+theorem holEvalTo'_step {width : Nat} [NeZero width]
+    {state projection : Type}
+    (mc : MachineConfig width state projection) (ms : state) (n : Nat) :
+    holEvalTo' 0 mc ms = (.div, mc, ms) ∧
+    holEvalTo' (n + 1) mc ms =
+      match holEvalTo' 1 mc ms with
+      | (.ret v, mc', ms') => (.ret v, mc', ms')
+      | (.div, mc', ms') => holEvalTo' n mc' ms'
+      | (.vis e f, mc', ms') => (.vis e f, mc', ms') := by
+  constructor
+  · rfl
+  · simp only [holEvalTo']
+    split_ifs
+    all_goals try rfl
+    cases hfind : Misc.findIndex (mc.target.getPc ms) mc.ffiEntryPcs 0 with
+    | none => simp only [hfind] at *
+    | some ffiIndex =>
+      simp only [hfind] at *
+      cases hname : holEl ffiIndex mc.ffiNames with
+      | sharedMem op =>
+          simp only [hname] at *
+          cases hlook : sptAListLookup ffiIndex mc.mmioInfo with
+          | none => simp only [hlook] at *
+          | some info =>
+              simp only [hlook] at *
+              rcases info with ⟨nb, address, reg, pc'⟩
+              cases address with
+              | addr r off =>
+                  cases op with
+                  | mappedRead =>
+                      split_ifs
+                      all_goals try rfl
+                  | mappedWrite =>
+                      split_ifs
+                      all_goals try rfl
+      | extCall name =>
+          simp only [hname] at *
+          cases hlook : sptAListLookup ffiIndex mc.mmioInfo with
+          | some _ => simp only [hlook] at *
+          | none =>
+              simp only [hlook] at *
+              cases hread : readFfiBytearraysHOL mc ms with
+              | mk b1 b2 =>
+                  simp only [hread] at *
+                  cases b1 with
+                  | none => rfl
+                  | some bytes =>
+                      cases b2 with
+                      | none => rfl
+                      | some bytes2 =>
+                          split_ifs
+                          all_goals try rfl
 
 /-- HOL `eval_to'_step_alt` (`target_itreePropsScript.sml:193-205`). -/
 @[hol "cakeml/compiler/backend/semantics/target_itreePropsScript.sml"
@@ -454,7 +452,7 @@ private theorem holEvalTo'_one_not_finalFFI
   simp only [holEvalTo'] at h
   split_ifs at h
   all_goals try cases h
-  all_goals try simp at h
+  try simp at h
   cases hfind : Misc.findIndex (mc.target.getPc ms) mc.ffiEntryPcs 0 with
   | none =>
       simp only [hfind] at h

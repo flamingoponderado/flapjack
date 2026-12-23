@@ -118,8 +118,8 @@ theorem valueRel_simps (n : Int) (tag : Nat) (fields : List Value) (word : BitVe
   all_goals try (rintro ⟨_, _, _, rfl, h₁, h₂, h₃⟩; exact .closure _ _ _ _ _ _ _ _ h₁ h₂ h₃)
   all_goals try simp_all [boolValue, unitValue]
   all_goals try (rename_i h; exact .block _ _ _ h.2)
-  all_goals intros
-  all_goals exact .recclosure _ _ _ _ _ _ _ _ ‹_› ‹_› ‹_›
+  intros
+  exact .recclosure _ _ _ _ _ _ _ _ ‹_› ‹_› ‹_›
 
 /-- Reference payloads retain their kind while values remain related. -/
 @[hol "cakeml/compiler/backend/proofs/clos_ticksProofScript.sml" "ref_rel"]

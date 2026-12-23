@@ -782,7 +782,7 @@ decreasing_by
     apply Prod.Lex.right
     have hv : 0 < sizeOf value := by cases value <;> simp_wf
     omega
-  all_goals exact sizeSound_tail_measure _ _ _ _ _ _
+  exact sizeSound_tail_measure _ _ _ _ _ _
 
 
 end Flapjack.Compiler.Backend.DataToWord.Proofs.Gc

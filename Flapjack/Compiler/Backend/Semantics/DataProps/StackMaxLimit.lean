@@ -207,7 +207,7 @@ theorem doApp_of_space {C F : Type} (op : ClosLang.Op) (values : List Value)
       (match doSpace op values state with
         | none => .err (.abort .typeError)
         | some next => doAppAux op values (doStack op values (doLimSafe next op values))) := by
-  cases op <;> simp_all [doApp] <;> try rfl
+  cases op <;> simp_all [doApp] <;> rfl
 
 /-- The shared body of the primitive case: a safe auxiliary result over the
     limit and stack stages keeps the stack maximum within the limit.  Flapjack

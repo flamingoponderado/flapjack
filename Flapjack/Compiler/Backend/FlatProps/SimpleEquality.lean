@@ -132,7 +132,7 @@ theorem doEq_simple (relation : Value → Value → Prop) (simple : simpleValueR
   · have targetDifferent : equalityShape first' ≠ equalityShape second' := by omega
     rw [doEq_differentShape first second same, doEq_differentShape first' second' targetDifferent]
 termination_by sizeOf first
-decreasing_by all_goals subst_vars; all_goals assumption
+decreasing_by all_goals subst_vars; assumption
 
 /-- A simple relation preserves successful value and list equality results. -/
 @[hol "cakeml/compiler/backend/semantics/flatPropsScript.sml" "simple_do_eq_thm_ind"]

@@ -297,7 +297,7 @@ theorem memoryRel_bignumCmp {width : Nat} [NeZero width] (conf : Config) (be : B
     cases b2 : (makeHeader (width := width) conf (((if i2 < 0 then 1 else 0) <<< 2) ||| 3)
       (Misc.Multiword.n2mw (width := width) i2.natAbs).length).getLsbD 4 <;>
     simp_all
-    all_goals omega
+    omega
   apply different
   by_cases neg : i1 < 0
   · have neg' := signEq.mp neg

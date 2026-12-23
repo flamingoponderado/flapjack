@@ -101,8 +101,8 @@ theorem extractName_codeLocations (exps : List ClosLang.Exp) (n : Nat) (realExps
     cases e <;> simp only [extractName] at h
     all_goals repeat (first | split at h | cases h)
     all_goals simp_all [codeLocations, codeLocationsExp]
-    all_goals rcases h with ⟨_, rfl⟩
-    all_goals simp [codeLocations, codeLocationsExp]
+    rcases h with ⟨_, rfl⟩
+    simp [codeLocations, codeLocationsExp]
 
 private theorem incAddressPerm (maxApp : Nat) (program : List ClosLang.Exp × List (Nat × Nat × ClosLang.Exp)) :
     ((compileInc maxApp program).map Prod.fst).Perm

@@ -83,7 +83,7 @@ decreasing_by
   all_goals try (simp only [BviSem.decClock] at lastBound)
   all_goals try omega
   all_goals try (cases choice <;> simp_all <;> omega)
-  all_goals try (cases handler <;> simp [BviSem.expWeight] <;> omega)
+  try (cases handler <;> simp [BviSem.expWeight] <;> omega)
 
 /- The canonical BVI reference carrier and its broad view roundtrip. -/
 namespace SimulationCarrier

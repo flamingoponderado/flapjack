@@ -82,9 +82,8 @@ theorem simulation_allocGlobal {C F : Type} (arguments : List Bvl.Exp)
                 simp [allocGlobalCode] at stubRun
                 simp [clocks, stubRun, adjustBv, adjustValues, BvlSem.unitValue]
           | _ =>
-            all_goals
-              simp [BvlSem.doApp, BvlSem.applyGlobal, reversed] at run
-              exact (notTypeError run.1.symm).elim
+            simp [BvlSem.doApp, BvlSem.applyGlobal, reversed] at run
+            exact (notTypeError run.1.symm).elim
 
 /-- Every global operation satisfies pass simulation given operand simulation.
 Untagged pending BVI evaluator and dispatcher correspondence review. -/

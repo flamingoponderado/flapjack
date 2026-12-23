@@ -163,7 +163,7 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
                   evaluateHOLFiniteState (setVarHOLFinite v value s) prog = (resB, tB) :=
                 ⟨_, _, Prod.mk.eta.symm⟩
               rw [hbody] at hEval
-              try dsimp only at hEval
+              dsimp only at hEval
               have hresB : resB = some .timeOut := (Prod.mk.inj hEval).1
               have htEq : ({ tB with
                   locals := HolFiniteMapExact.resVarEq tB.locals
@@ -415,7 +415,7 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
                       | val p2 =>
                           cases p2 with
                           | word _ =>
-                              try dsimp only at hEval
+                              dsimp only at hEval
                               have hres : (@shMemLoadHOLFiniteExact width σ _ width _
                                   vk v addr (nbOpHOL op) s
                                   (fun current =>
@@ -486,7 +486,7 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
                       | val p2 =>
                           cases p2 with
                           | word bytes =>
-                              try dsimp only at hEval
+                              dsimp only at hEval
                               have hres : (@shMemStoreHOLExact width σ _
                                   s.toExact _
                                   bytes addr (nbOpHOL op)).1 =
@@ -1273,7 +1273,7 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
                 cases hbody : evaluateHOLFiniteState sEntry body with
                 | mk resBody postState =>
                     rw [hbody] at hEval
-                    try dsimp only at hEval
+                    dsimp only at hEval
                     have hargsS : s.evalListHOLFinite
                         (h := fun a => Classical.propDecidable (s.memaddrs a))
                         arguments = some values := by
@@ -1360,7 +1360,7 @@ private theorem timeoutLPrefixOfEval {width : Nat} {σ : Type} [NeZero width]
                               cases hcont : evaluateHOLFiniteState contState continuation with
                               | mk resCont postCont =>
                                   rw [hcont] at hEval
-                                  try dsimp only at hEval
+                                  dsimp only at hEval
                                   have hresCont : resCont = some .timeOut :=
                                     (Prod.mk.inj hEval).1
                                   have htEq : ({ postCont with

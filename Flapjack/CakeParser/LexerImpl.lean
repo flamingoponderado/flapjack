@@ -400,15 +400,14 @@ noncomputable def nextSymAlt : List HolChar → Locn →
 termination_by str _ => str.length
 decreasing_by
   all_goals simp_wf
-  all_goals
-    first
-      | omega
-      | (have hle := skipCommentHOL_thm tail 0 (nextLoc 2 loc) loc' rest' _hsc
-         have htail : tail.length ≤ str.length := by
-           have htail_eq : tail = str.tail := rfl
-           rw [htail_eq, List.length_tail]
-           omega
-         omega)
+  first
+    | omega
+    | (have hle := skipCommentHOL_thm tail 0 (nextLoc 2 loc) loc' rest' _hsc
+       have htail : tail.length ≤ str.length := by
+         have htail_eq : tail = str.tail := rfl
+         rw [htail_eq, List.length_tail]
+         omega
+       omega)
 
 /-- A digit is always a hexadecimal digit. -/
 private theorem holIsDigit_imp_hexDigit (c : HolChar) (h : holIsDigit c = true) :

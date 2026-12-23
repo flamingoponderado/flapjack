@@ -562,7 +562,7 @@ private theorem returningAppendReconciliation {width : Nat} [NeZero width] {C F 
         have equal : targetResult = some result := post.1.symm
         subst targetResult
         simp only [evaluateSeqNative,targetEval,ite_eq_right noError]
-        cases result <;> try (simpa only using post)
+        cases result <;> (simpa only using post)
 
 
 /-- Internal complete callee outcomes for the handler-present Call assembly. -/

@@ -198,7 +198,7 @@ theorem doApp_arith {C F : Type} (op : ClosLang.IntOp) (a b : Int)
     (allowed : isArith (.intOp op) = true) :
     ∃ integer, ∀ state : BviSem.BviState C F,
       BviSem.doApp (.intOp op) [.number a, .number b] state = (.val (.number integer, state)) := by
-  cases op <;> try simp [isArith] at allowed
+  cases op <;> simp [isArith] at allowed
   case add =>
     refine ⟨a + b, ?_⟩
     intro state
@@ -239,7 +239,7 @@ theorem doApp_relation {C F : Type} (op : ClosLang.IntOp) (a b : Int)
     (allowed : isRel (.intOp op) = true) :
     ∃ value, ∀ state : BviSem.BviState C F,
       BviSem.doApp (.intOp op) [.number a, .number b] state = .val (value, state) := by
-  cases op <;> try simp [isRel] at allowed
+  cases op <;> simp [isRel] at allowed
   case less =>
     refine ⟨boolValue (decide (a < b)), ?_⟩
     intro state

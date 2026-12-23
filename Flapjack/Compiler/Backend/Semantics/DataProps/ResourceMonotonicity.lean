@@ -89,7 +89,7 @@ theorem doApp_resource_frame {C F : Type} (op : ClosLang.Op) (args : List Value)
     exact doApp_install_resource_frame args state next value run
   · simp only [doApp] at run
     repeat' (split at run <;> try simp_all)
-    all_goals exact accounted_resource_frame op args state _ next value (by assumption) run
+    exact accounted_resource_frame op args state _ next value (by assumption) run
 
 /-- Every assignment is resource-monotone, including failed reads, cuts and primitive errors. -/
 theorem resourceMono_assign_all {C F : Type} (dest : Nat) (op : ClosLang.Op) (names : List Nat)

@@ -414,10 +414,10 @@ private theorem iEvalBoundOptimized {C F : Type} (_outer : Nat) (xs : List Bvl.E
                                 simp [BviSem.evaluate]
 
           | mutCons tag index | updateCons | finaliseCons =>
-            all_goals simp only [compileOp]
-            all_goals change BviSem.evaluate [.let converted (.op (.intOp (.const 0)) [])] (vs ++ env) state =
+            simp only [compileOp]
+            change BviSem.evaluate [.let converted (.op (.intOp (.const 0)) [])] (vs ++ env) state =
               BviSem.evaluate [.let converted (.op (.intOp (.const 0)) [])] vs state
-            all_goals simp [BviSem.evaluate, BviSem.fixClock_evaluate, argsSame,
+            simp [BviSem.evaluate, BviSem.fixClock_evaluate, argsSame,
               BviSem.doApp, BviSem.doAppFallback, BviSem.doAppAux, BackendCommon.smallEnoughInt]
           | _ => simp [compileOp, BviSem.evaluate, BviSem.fixClock_evaluate, argsSame]
         | install =>

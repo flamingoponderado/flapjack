@@ -2078,7 +2078,7 @@ theorem alloc_correct_lemma_Generational_full {width : Nat} [NeZero width] {C F 
     by_cases h : short <;> simp only [short] at h <;>
       simp only [h, ite_true, ite_false, Prod.mk.injEq] at hsource <;>
       rw [hsource.2]
-    all_goals rfl
+    rfl
   refine ⟨ck, l2, ?_, ?_, ?_, ?_⟩
   · simp only [wordGcCode, hk]
     rw [evaluate_full_select_from_source conf genSizes w _ _

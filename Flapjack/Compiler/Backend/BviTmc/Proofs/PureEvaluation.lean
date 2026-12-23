@@ -55,7 +55,9 @@ theorem evaluatePureExp {C F : Type} (e : Bvi.Exp) (n : Nat)
     | _ => simp [pureOp] at parts
   | _ => simp [pureExp] at pure
 termination_by expBudget e
-decreasing_by all_goals simp_all [expBudget] <;> omega
+decreasing_by
+  all_goals simp_all [expBudget]
+  all_goals omega
 
 /-- Pure expression lists evaluate successfully to state-independent values. -/
 @[hol "cakeml/compiler/backend/proofs/bvi_tmcProofScript.sml" "evaluate_pure_exps"

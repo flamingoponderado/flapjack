@@ -53,7 +53,7 @@ private theorem loadProjection {width : Nat} [NeZero width] {C F : Type}
       (shareMemLoad r a s n).map (fun pair => (pair.1, alignSdm pair.2)) := by
   simp only [shareMemLoad,addrAlignSDM]
   simp only [alignSdm, sharedGuard hw]
-  all_goals repeat' first | rfl | split
+  repeat' first | rfl | split
 
 private theorem storeProjection {width : Nat} [NeZero width] {C F : Type}
     (hw : goodDimindex width) (r : Nat) (a : HolAddr width)
@@ -62,7 +62,7 @@ private theorem storeProjection {width : Nat} [NeZero width] {C F : Type}
       (shareMemStore r a s n).map (fun pair => (pair.1, alignSdm pair.2)) := by
   simp only [shareMemStore,addrAlignSDM]
   simp only [alignSdm, sharedGuard hw,incPc,decClock]
-  all_goals repeat' first | rfl | split
+  repeat' first | rfl | split
 
 @[hol "cakeml/compiler/backend/semantics/labPropsScript.sml" "share_mem_load_align_sdm"
   (words_as_type_indexed_bitvec)]

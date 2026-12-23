@@ -33,7 +33,7 @@ theorem blockExtend_dispatch {C F : Type} {f : HolFiniteMapExact Nat Nat}
           cases a <;> simp [ClosSem.doApp, ClosSem.applyBlock] at run
           cases b <;> try simp at run
           cases c <;> try simp at run
-          cases d <;> try simp at run
+          cases d <;> simp at run
           rename_i oldTag fields lower len total
           cases related with
           | cons blockRel tail =>

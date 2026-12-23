@@ -27,7 +27,10 @@ theorem evaluate_int_pair {C F : Type} (op : ClosLang.IntOp) (x y : Bvl.Exp) (en
     | val values =>
       obtain ⟨v, rfl⟩ := evaluateSing x env s values s1 h
       cases h2 : evaluateTuple ([y], env, s1) with
-      | mk yr s2 => cases yr <;> (simp [h2]; try rfl)
+      | mk yr s2 =>
+        cases yr with
+        | err error => simp [h2]
+        | val ys => simp [h2]; rfl
 
 /-- Shared proof script for the six two-operand integer rearrangements, used by
 `evaluate_add_add_add`, `evaluate_add_add_sub`, `evaluate_add_sub_add`,

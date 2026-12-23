@@ -183,7 +183,7 @@ theorem evaluate_directCall_addClock_ioEvents_step {C F : Type} (ticks : Nat) (l
                       clock := (decClock (ticks + 1) last).clock + extra } with
                   | mk targetResult targetNext =>
                     cases targetResult <;> simp_all
-                    all_goals repeat' (split <;> simp_all)
+                    repeat' (split <;> simp_all)
     · have equal := evaluate_addClock_ioEvents_of_notTimeout [.call ticks location args none] env state final result extra run timeout
       simp only [run] at equal
       rw [equal]
@@ -279,9 +279,9 @@ theorem evaluate_letCall_addClock_ioEvents_step {C F : Type}
                           clock := (decClock (ticks + 1) last).clock + extra } with
                       | mk targetResult targetNext =>
                         cases targetResult <;> simp_all
-                        all_goals repeat' (split <;> simp_all)
-                        all_goals split <;> try simp_all
-                        all_goals exact compare.trans (evaluate_ioEvents_prefix _ _ _)
+                        repeat' (split <;> simp_all)
+                        split <;> try simp_all
+                        exact compare.trans (evaluate_ioEvents_prefix _ _ _)
                   | raise payload =>
                     cases payload with
                     | exn value => simp [calleeRun] at sourceRun
@@ -412,7 +412,7 @@ theorem evaluate_handledCall_addClock_ioEvents_step {C F : Type}
                                 simp only [handlerRun, eventGrowth] at handlerPrefix
                                 have both := compare.trans handlerPrefix
                                 cases handlerResult <;> simp_all
-                                all_goals repeat' (split <;> simp_all)
+                                repeat' (split <;> simp_all)
                   | raise payload =>
                     cases payload with
                     | ret values => simp [calleeRun] at sourceRun
@@ -447,7 +447,7 @@ theorem evaluate_handledCall_addClock_ioEvents_step {C F : Type}
                                   clock := called.clock + extra } with
                               | mk targetResult targetNext =>
                                 cases targetResult <;> simp_all
-                                all_goals repeat' (split <;> simp_all)
+                                repeat' (split <;> simp_all)
     · have equal := evaluate_addClock_ioEvents_of_notTimeout [.call ticks (some dest) args (some body)]
         env state final result extra run timeout
       simp only [run] at equal

@@ -307,7 +307,7 @@ theorem eqPureThmOneConstructorMismatch {C F : Type} (tx : BackendCommon.Tra)
     dsimp only
     split
     all_goals try solve | simp_all [cons, destOp, destCons]
-    all_goals simp_all [cons, destOp, destCons, fields]
+    simp_all [cons, destOp, destCons, fields]
   have headRun : evaluate [.op .none (.blockOp (.tagLenEq tagX xs.length)) [y]] env s =
       (.val [boolValue false], s) := by
     rw [evaluate_ordinaryOp_eq .none _ _ env s (by simp) (by simp), runY]
@@ -408,7 +408,7 @@ theorem eqPureThmOneConstructorMatch {C F : Type} (tx : BackendCommon.Tra)
     dsimp only
     split
     all_goals try solve | simp_all [cons, destOp, destCons]
-    all_goals simp_all [cons, destOp, destCons, fields]
+    simp_all [cons, destOp, destCons, fields]
   have headRun : evaluate [.op .none (.blockOp (.tagLenEq tagX xs.length)) [y]] env s =
       (.val [boolValue true], s) := by
     rw [evaluate_ordinaryOp_eq .none _ _ env s (by simp) (by simp), runY]
@@ -502,7 +502,7 @@ private theorem pureListCorrect {C F : Type} (env : List Value) (s : State C F)
     have shape : ∃ tagY fieldsY, vy = .block tagY fieldsY := by
       have cmp := h.2.2.2
       rw [valueEq] at cmp
-      cases vy <;> try simp [doEq] at cmp
+      cases vy <;> simp [doEq] at cmp
       case block => exact ⟨_, _, rfl⟩
     obtain ⟨tagY, fieldsY, rfl⟩ := shape
     cases test : (tag != tagY || xs.length != fieldsY.length) with

@@ -326,7 +326,7 @@ decreasing_by
     try (rcases hc1 with ⟨_, _⟩)
     try (rcases hcl with ⟨_, _⟩)
     try (rcases hc2 with ⟨_, _⟩)
-    try simp only [decClock, WordSemStateFiniteExact.callEnv, setVars, setVar, pushEnv_clock,
+    simp only [decClock, WordSemStateFiniteExact.callEnv, setVars, setVar, pushEnv_clock,
       pushEnv_termdep, true_and] at *
     omega
 
@@ -404,7 +404,7 @@ theorem noSpace_evaluate :
       simp only [noInstallSubprogsHOL, notCreatedSubprogsWithMemOp, Bool.and_eq_true] at hni
       simp only [noAllocSubprogsHOL, notCreatedSubprogsWithMemOp, Bool.and_eq_true] at hna
       rcases getVar r1 s with _ | x <;> rcases WordSemStateFiniteExact.getVarImm ri s with _ | y <;>
-        simp only <;> try simp
+        simp only <;> simp
       rcases wordSemWordCmp cmp x y with _ | _ | _ <;> simp only <;>
         first
           | exact noSpace_evaluate c1 s hni.1 hna.1 hc hac
@@ -558,7 +558,7 @@ decreasing_by
     try (rcases hc1 with ⟨_, _⟩)
     try (rcases hcl with ⟨_, _⟩)
     try (rcases hc2 with ⟨_, _⟩)
-    try simp only [decClock, WordSemStateFiniteExact.callEnv, setVars, setVar, pushEnv_clock,
+    simp only [decClock, WordSemStateFiniteExact.callEnv, setVars, setVar, pushEnv_clock,
       pushEnv_termdep, true_and] at *
     omega
 

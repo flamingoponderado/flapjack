@@ -231,10 +231,10 @@ theorem smartOpThmOtherBinary {C F : Type} (t : BackendCommon.Tra) (op : ClosLan
     evaluate [smartOp t op [x, y]] env s = (res, s1) := by
   cases found : destOpConsts x y with
   | none =>
-    cases op <;> try simp_all [smartOp, smartOp']
+    cases op <;> simp_all [smartOp, smartOp']
   | some pair =>
     obtain ⟨i, j⟩ := pair
-    cases op <;> try simp_all [smartOp, smartOp', integerOp]
+    cases op <;> simp_all [smartOp, smartOp', integerOp]
 
 /-- Complete two-operand case of the source smart-operation theorem. -/
 @[hol "cakeml/compiler/backend/proofs/clos_opProofScript.sml" "SmartOp_thm"

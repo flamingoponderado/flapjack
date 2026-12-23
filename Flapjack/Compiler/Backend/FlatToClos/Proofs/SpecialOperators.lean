@@ -27,12 +27,11 @@ theorem application_compile_wrong (names : List (Option MlString)) (trace : Back
       .let .none (compileExps names args).reverse (.var .none 0) := by
   rcases args with _ | ⟨a, _ | ⟨b, _ | ⟨c, rest⟩⟩⟩ <;>
     simp_all [compileExp, destNop, compileOp, compileExps, arg2]
-  all_goals
-    split
-    · rename_i h
-      have lengths := congrArg List.length h
-      simp at lengths
-    · rfl
+  split
+  · rename_i h
+    have lengths := congrArg List.length h
+    simp at lengths
+  · rfl
 
 /-- Wrong-arity application preserves any argument error; a successful
 argument evaluation contradicts the source type-error exclusion. This is

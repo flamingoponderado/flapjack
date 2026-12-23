@@ -1478,7 +1478,7 @@ theorem evalForward_dec {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
                   (resB, tB) := ⟨_, _, Prod.mk.eta.symm⟩
           rw [show evaluateHOLFiniteState (setVarHOLFinite name value s) body =
               (resB, tB) from hbody] at hEval
-          try dsimp only at hEval
+          dsimp only at hEval
           have hresEq : resB = res := (Prod.mk.inj hEval).1
           have htEq : ({ tB with
               locals := HolFiniteMapExact.resVarEq tB.locals

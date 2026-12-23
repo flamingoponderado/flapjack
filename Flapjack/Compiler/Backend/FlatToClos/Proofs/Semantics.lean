@@ -164,7 +164,7 @@ theorem compileSemantics_prime_source {C F : Type} (ffi : HolFfiState F)
           | raise value => simpa [flatOutcome, h] using target
           | abort error =>
             cases error <;> simp [flatOutcome, h] at target ⊢
-            all_goals exact target
+            exact target
       · rw [obs.2]
         exact behaviorEq
   have tracesEq :

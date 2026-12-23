@@ -73,7 +73,7 @@ theorem doIntApp_success_args (op : ClosLang.IntOp) (args : List ClosSem.Value)
     cases args with
     | nil =>
       cases a <;> cases op <;> simp_all [ClosSem.doIntApp]
-      all_goals exact ⟨[_], rfl⟩
+      exact ⟨[_], rfl⟩
     | cons b args =>
       cases args with
       | nil =>

@@ -491,7 +491,7 @@ theorem doAppSsgcFfi {C F : Type} (name : Flapjack.Basis.Pure.MlString.MlString)
   simp only [ClosSem.doApp]
   repeat' split
   all_goals simp_all [vsgcFreeUnit, mglobalsExtendRefl]
-  all_goals exact ssgcFreeUpdateByteArray _ _ _ _ stateSafe
+  exact ssgcFreeUpdateByteArray _ _ _ _ stateSafe
 
 /-- Replacing a reference with a thunk carrying a safe value preserves state
 safety. This helper has no separate HOL declaration. -/
@@ -892,7 +892,7 @@ private theorem memorySimpleSafe {C F : Type} (op : ClosLang.MemOp) (args : List
   cases simple <;> unfold applyMemory at run <;> repeat' split at run <;> simp_all
   all_goals try simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
   all_goals try (solve | aesop (add simp [vsgcFree]) (add safe apply [vsgcFreeBool, vsgcFreeUnit]))
-  all_goals try (solve | rcases run with ⟨rfl, _⟩; apply listToValueSafe; simp [vsgcFree])
+  try (solve | rcases run with ⟨rfl, _⟩; apply listToValueSafe; simp [vsgcFree])
 
 
 /-- Read-only and rejected memory operations preserve safety; this is a Lean

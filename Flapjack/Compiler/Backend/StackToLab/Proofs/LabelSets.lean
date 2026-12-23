@@ -144,7 +144,7 @@ theorem flattenLabelsCore {width : Nat} [NeZero width] :
   all_goals (try rename_i ih2 ih1)
   all_goals
     rw [flattenHOL]
-    try simp (config := { zetaDelta := true }) only [*] at *
+    simp (config := { zetaDelta := true }) only [*] at *
   all_goals (try split) <;> (try split) <;> (try split) <;> (try split) <;> (try split)
   all_goals intro ln hln
   all_goals (try simp only [FlattenCorrect.appListAppendList, FlattenCorrect.appListAppendAppend,

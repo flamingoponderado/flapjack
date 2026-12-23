@@ -173,7 +173,7 @@ theorem applyMemory_compilerFields {C F : Type} (op : ClosLang.MemOp) (args : Li
   all_goals simp_all
   all_goals try simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
   all_goals try (rcases run with ⟨entry, _, h⟩; cases entry <;> simp_all [Option.bind_eq_some_iff])
-  all_goals try (rcases h with ⟨entry, _, h⟩; cases entry <;> simp_all [Option.bind_eq_some_iff] <;> aesop)
+  all_goals try (rcases h with ⟨entry, _, h⟩; cases entry <;> simp_all [Option.bind_eq_some_iff] ; aesop)
   all_goals aesop
 
 /-- Successful ordinary primitives preserve compiler configuration fields. -/
@@ -234,16 +234,15 @@ theorem applyGlobal_firstGlobal {C F : Type} (op : ClosLang.GlobOp) (args : List
   repeat' split at run
   all_goals simp_all [ClosSem.getGlobal]
   all_goals try (solve | aesop)
-  all_goals
-    rename_i index value x heq
-    cases globalsEq : state.globals with
-    | nil => simp [globalsEq] at present
-    | cons first rest =>
-      cases index with
-      | zero => simp_all
-      | succ index =>
-        rcases run with ⟨_, rfl⟩
-        simpa [globalsEq] using present
+  rename_i index value x heq
+  cases globalsEq : state.globals with
+  | nil => simp [globalsEq] at present
+  | cons first rest =>
+    cases index with
+    | zero => simp_all
+    | succ index =>
+      rcases run with ⟨_, rfl⟩
+      simpa [globalsEq] using present
 
 /-- Block primitives do not change globals. -/
 theorem applyBlock_globals {C F : Type} (op : ClosLang.BlockOp) (args : List ClosSem.Value)
@@ -266,7 +265,7 @@ theorem applyMemory_globals {C F : Type} (op : ClosLang.MemOp) (args : List Clos
   unfoldSplit ClosSem.applyMemory
   all_goals try simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
   all_goals try (rcases run with ⟨entry, _, h⟩; cases entry <;> simp_all [Option.bind_eq_some_iff])
-  all_goals try (rcases h with ⟨entry, _, h⟩; cases entry <;> simp_all [Option.bind_eq_some_iff] <;> aesop)
+  all_goals try (rcases h with ⟨entry, _, h⟩; cases entry <;> simp_all [Option.bind_eq_some_iff] ; aesop)
   all_goals aesop
 
 /-- An ordinary successful primitive preserves an initialized first global. -/

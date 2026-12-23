@@ -184,7 +184,7 @@ theorem inlineAppValueApprox {C F : Type} (c : Config) (trace : BackendCommon.Tr
       (∀ a ∈ aenv, valApproxSgcFree a) ∧ globalsApproxSgcFree g0) :
     ∀ vs, res = .val vs → List.Forall₂ ValApproxVal [ba] vs := by
   rcases h with ⟨hk, hf, decision, hb, run, unique, related, approx, disjoint, oracle, safe, envSafe, exprSafe, approxSafe, globalsSafe⟩
-  have locNone : loc = none := by cases loc <;> simp_all [decideInlineHOL]; all_goals cases a1 <;> simp_all
+  have locNone : loc = none := by cases loc <;> simp_all [decideInlineHOL]; cases a1 <;> simp_all
   subst loc
   obtain ⟨target, size, approxEq⟩ := decideInlineLetInlineImpClos c a1 none xs.length body decision
   have uniqueBoth : uniqueSetGlobals (xs ++ [x]) s0.compileOracle := by
