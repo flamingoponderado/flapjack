@@ -177,9 +177,10 @@ theorem applyMemory_noInstall {C F : Type} (op : ClosLang.MemOp) (args : List Cl
     rcases run with ⟨entry, _, run⟩
     cases entry <;> simp_all [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
     solve
-    | rcases run with ⟨_, _, rfl, rfl⟩ <;>
-        simp_all [valueNoInstall, ClosSem.unitValue, valuesNoInstall] <;>
-        apply refsNoInstall_update <;> simp_all [refNoInstall]
+    | rcases run with ⟨_, _, rfl, rfl⟩;
+        simp_all [valueNoInstall, ClosSem.unitValue, valuesNoInstall];
+        repeat' apply refsNoInstall_update <;>
+        simp_all [refNoInstall]
     | rcases run with ⟨entry, _, run⟩
       cases entry <;> simp_all [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
       rcases run with ⟨_, _, rfl, rfl⟩
