@@ -7389,24 +7389,24 @@ def unify_eq_tunify_observer_errors(
     fingerprints = (
         "ee156540b85461a120d15525e1e55f2af5d8e64c1d43ddf0ba3b3f4c3c688eee",
         "4bac2138ad9bcbfe57b78fc6dbb7edb52423e39505e970c865043c84f6d64b5a",
-        "b040c2edeba1ef86d9d70b972b43701e413d0f831a44d11a2b2c154909e9f754",
-        "9bfcfba6db8b27f663a4dae0282a3083fa07c7fc059ece27d92205e21c317832",
+        "4b8af9b96b9743f49982955d730b21d0b70f07cf1107cd41c1a1d94a97c6205c",
+        "47b8df0f670b64ff4478dd7016fd50f6e963ab1223311fed7cf2b53c5652cddf",
         # Reviewed proof-only shrink of `oc_eq_vars_walkstar` on dev-2026-11-18
         # (bdad599ffe); its statement and dependencies are unchanged.
-        "12d56d57e1c2547882c10bea0a57d6d7d147c426add20d97a0e7325b6a746c09",
-        "331efe1727a5de511f488d542f3d1f050a274b65546ce4dda73798b85d5a72eb",
+        "2f54dc93807a1371852af7896d3f14ac45eeb79f3a3145882dde6a97c6bdb0e6",
+        "c2a73641d04e36fd550201289eeccc6e393869793c3d283652c5a273c3a65213",
         "fcb7f9153d66286914d779f19f3c9bf0d30e6bfa620ef9b2450e7d27f466fd92",
         "115bb978f7540adfb0bdc6d1ff4b149d7be4978693fe57dd7468a8876f3d85e2",
         # Additive toBroadlookup/ofBroadlookup codec helpers in Exact.lean (d99c534c2a).
         "880da125e9b682faa11dc4dd80b48ae9335a30a87688ff3b1df95ba1027b6038",
         "3246bd4b3ff013f4069727a1084ea14da0b2f60d3c078c7cde3b3af71beaeb71",
         "2c3c4932071098ed1654e8e47240d80c6fcb2892c4e68d54f94b297a1a86df66",
-        "c38021b15ea5ead81bc06f983e162af23d6ee34fa6e15492d958ccdbba340d30",
-        "cb56e6e285edab6e0461b41dc179bc3d33a1215c236125187f016383c9dd0a88",
+        "8765707c6d06937934151922455967a4b81b85e5daf26c449f023620eef2e5d8",
+        "c9dc11162549dfb79ae369763c9edd915a8019de59d07937beb3a0374085d8da",
         "6cd6fabd5713cee7f211adb916818338928a30a7a21148b22748ff82edd953f4",
         "a63dd9d5757563075d01800f2538929e074b01ffb646f3a9214e5b6fe0ad850d",
         "ccc5d98eb787959003e07f1df89ec18da7d7f2fd2014eb429922ab08bdf76d50",
-        "91a5a8f6e30fca86413f06eb18f7c7bb5a91b3aa6b4bdfbeccc05939a126d52e",
+        "7cfa3b26c15eb10d304797c825148d7947d9dc3d71593d02d7e2d6e5431830c7",
         "e148017cd270b8bd72b315bf5aeaf09731053864128d22afc01f0a47c778ee5a",
         "054732046d2b922c33af2c05e56feec5d47dc8b814a6e8bcf9fa09b87975d65f",
     )
@@ -7538,7 +7538,7 @@ def type_subst_walkstar_observer_errors(
         (" theorem holFmapAsFiniteSupportParamWitness_tWfsEqn_subst",
          "55445d872487eaa261a2ba56b07d52ccaab36983bff622779197beb7f5daf7a7"),
         (None, "433b404d7a4e2f5b76d589cf1b0850905932fa437b96228246addb6bf427a739"),
-        (None, "ece0847bf9000611f3736e7cc14c40fe5ddb14c99762852eb1742b71b22f6036"),
+        (None, "e7973b822ed9d54a89dc43e03b50b62194005eabd745225c37160f3730d81d37"),
     )
     if len(dependency_sources) != len(fingerprints):
         return ["type-substitution walkstar requires all reviewed source dependencies"]
