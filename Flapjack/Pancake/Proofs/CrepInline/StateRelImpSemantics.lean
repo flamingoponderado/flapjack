@@ -281,7 +281,6 @@ theorem stateRelImpSemanticsExact {σ : Type}
       (alistToFmapHOLExact (crep_code.filter fun triple => inl_fname.contains triple.1))
       crep_code) := by
     rw [ht, compileInlTopHOLExact]
-    rw [compileInlProgHOLExactWithSupport_eq_compileInlProgHOLExact]
   refine stateRelImpSemanticsLocalExact s t crep_code start _ ns prog
     ⟨hsr, hls, hd, hs, fun k v h => ?_, ht', hlk, hnf⟩
   rw [hs]

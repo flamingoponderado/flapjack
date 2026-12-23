@@ -22,7 +22,7 @@ theorem compileProgDeclsHOLW_names {width : Nat} [NeZero width] (prog : List (De
     (compileProgDeclsHOLW prog).map Prod.fst = (functionsHOL prog).map Prod.fst := by
   simp [compileProgDeclsHOLW, compileToCrepExactHOLW,
     CrepInlineCanonical.compileInlTopHOLExact,
-    CrepInlineCanonical.compileInlProgHOLExactWithSupport, List.map_map, Function.comp_def]
+    CrepInlineCanonical.compileInlProgHOLExact, List.map_map, Function.comp_def]
 
 /-- Exact HOL `first_compile_prog_all_distinct` (`pan_to_crepProofScript.sml:4556-4568`)
 over the reviewed exact `compile_prog`; the free `prog` is bound explicitly. -/

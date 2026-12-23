@@ -142,7 +142,7 @@ private theorem compFuncContextEqCtxtFcExact {width : Nat} [NeZero width]
     (programs : List (MlString × List Nat × CrepProgHOL width))
     (parameters : List Nat) :
     mkCtxtExact target (makeVmapExact parameters)
-        (crepToLoopMakeFuncsExactExecutable programs)
+        (crepToLoopMakeFuncsExactHOL programs)
         (parameters.length - 1) =
       ctxtFcExact target (crepToLoopMakeFuncsExactHOL programs)
         parameters (List.range parameters.length) := by
@@ -152,9 +152,7 @@ private theorem compFuncContextEqCtxtFcExact {width : Nat} [NeZero width]
     funext key
     simp only [makeVmapExact, HolFiniteMapExact.lookup_updateListEq,
       HolFiniteMapExact.lookup_updateList, fupdateListHOL_eq]
-  · apply holFiniteMapExact_ext
-    funext key
-    exact crepToLoopMakeFuncsExactExecutable_lookup_eq_HOL programs key
+  · trivial
   · simp [foldr_max_range]
 
 /-- Exact HOL `mk_ctxt_code_imp_code_rel2`

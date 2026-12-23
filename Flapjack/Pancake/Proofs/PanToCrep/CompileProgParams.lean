@@ -25,9 +25,10 @@ theorem compileProgDeclsHOLW_params_nodup {width : Nat} [NeZero width]
     (prog : List (Pancake.PanLang.DeclHOL width)) :
     (compileProgDeclsHOLW prog).all (fun triple => triple.2.1.Nodup) = true := by
   unfold compileProgDeclsHOLW
-  simp only [CrepInlineCanonical.compileInlTopHOLExact,
-    CrepInlineCanonical.compileInlProgHOLExactWithSupport, List.all_map]
-  exact compileToCrepExactHOLW_params_nodup prog
+  rw [CrepInlineCanonical.compileInlTopHOLExact_eq_compileInlProgHOLExact]
+  simp only [CrepInlineCanonical.compileInlProgHOLExact, List.all_map,
+    Function.comp_def]
+  simpa [compileToCrepExactHOLW] using compileToCrepExactHOLW_params_nodup prog
 
 
 end Flapjack

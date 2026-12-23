@@ -773,7 +773,7 @@ theorem flookupMakeFuncsMainHOL {width : Nat} [NeZero width] (pan_code : List (D
     exact ⟨_, _, rfl⟩
   obtain ⟨b', rest, hf⟩ := hfun
   simp only [compileProgDeclsHOLW, compileToCrepExactHOLW, hf, List.map_cons,
-    CrepInlineCanonical.compileInlTopHOLExact, CrepInlineCanonical.compileInlProgHOLExactWithSupport]
+    CrepInlineCanonical.compileInlTopHOLExact, CrepInlineCanonical.compileInlProgHOLExact]
   rw [crepToLoopMakeFuncsExactHOL_head]
   simp [crepVarsHOL, sizeOfShapeHOL]
 

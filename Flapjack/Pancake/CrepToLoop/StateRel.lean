@@ -1324,7 +1324,7 @@ theorem crepToLoopCompileProgDistinctParamsHOLExact {width : Nat} [NeZero width]
   intro _
   unfold compileProgHOLExact
   let fnums := (List.range prog.length).map (fun n => n + firstLoopName)
-  let comp := compFuncHOLExact (width := width) target (crepToLoopMakeFuncsExactExecutable prog)
+  let comp := compFuncHOLExact (width := width) target (crepToLoopMakeFuncsExactHOL prog)
   have hzip : ∀ (ns : List Nat) (entries : List (MlS × List Nat × CrepProgHOL width)),
       (List.zipWith
         (fun n entry =>
