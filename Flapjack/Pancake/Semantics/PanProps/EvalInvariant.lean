@@ -12,6 +12,7 @@ public import Flapjack.Pancake.Semantics.PanSem.FiniteSupportStep
 public import Flapjack.Pancake.Semantics.PanSem.EvaluateFinite
 public import Flapjack.Pancake.Semantics.PanSem.EvaluateClock
 public import Flapjack.Pancake.Semantics.PanSem.EvaluateInd
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -587,7 +588,9 @@ theorem evalHOLExact_updLocals_not_mem {width : Nat} {σ : Type} [NeZero width]
           evalListHOLExact
             { state with locals := FUPDATE_HOL state.locals (name, word) } expressions =
           evalListHOLExact state expressions)
-  case case1 value => intro _; rfl
+  close_cases leaving case2 case8 case9 case10 =>
+    intros
+    simp_all [evalHOLExact, varExpHOL, evalListHOLExact, evalListFieldsHOLExact]
   case case2 name' =>
     intro h
     have hne : name' ≠ name := by
@@ -595,25 +598,6 @@ theorem evalHOLExact_updLocals_not_mem {width : Nat} {σ : Type} [NeZero width]
     change FLOOKUP (FUPDATE_HOL state.locals (name, word)) name' =
       FLOOKUP state.locals name'
     rw [FLOOKUP_FUPDATE_HOL, ite_eq_right hne]
-  case case3 name' => intro _; rfl
-  case case4 fields ih =>
-    intro h
-    have hpoint : ∀ e ∈ fields, name ∉ varExpHOL e :=
-      (not_mem_map_flatten varExpHOL fields name).mp (by simpa [varExpHOL] using h)
-    have hlist := ih hpoint
-    simp only [evalHOLExact, hlist]
-  case case5 index expression values hChild ih =>
-    intro h
-    have hchild : name ∉ varExpHOL expression := by simpa [varExpHOL] using h
-    have heq := ih hchild
-    simp only [evalHOLExact, heq, hChild]
-  case case6 index expression hNo ih =>
-    intro h
-    have hchild : name ∉ varExpHOL expression := by simpa [varExpHOL] using h
-    have heq := ih hchild
-    simp only [evalHOLExact, heq]
-  case case7 structName fields hlookup =>
-    intro _; simp only [evalHOLExact, hlookup]
   case case8 structName fields info hlookup hnames heval ih2 =>
     intro h
     have hpoint : ∀ pair ∈ fields, name ∉ varExpHOL pair.2 :=
@@ -635,148 +619,6 @@ theorem evalHOLExact_updLocals_not_mem {width : Nat} {σ : Type} [NeZero width]
         fields name).mp (by simpa [varExpHOL] using h)
     have hlist := ih2 hpoint
     simp only [evalHOLExact, hlookup, ite_eq_left hnames, hlist, heval, hcheckfalse]
-  case case11 structName fields info hlookup hnotnames =>
-    intro _; simp only [evalHOLExact, hlookup, ite_eq_right hnotnames]
-  case case12 fieldName value structName values hstruct hisSome ih =>
-    intro h
-    have hchild : name ∉ varExpHOL value := by simpa [varExpHOL] using h
-    have heq := ih hchild
-    simp only [evalHOLExact, heq, hstruct, hisSome]
-  case case13 fieldName value structName values hstruct hnotSome ih =>
-    intro h
-    have hchild : name ∉ varExpHOL value := by simpa [varExpHOL] using h
-    have heq := ih hchild
-    simp only [evalHOLExact, heq]
-  case case14 fieldName value hNo ih =>
-    intro h
-    have hchild : name ∉ varExpHOL value := by simpa [varExpHOL] using h
-    have heq := ih hchild
-    simp only [evalHOLExact, heq]
-  case case15 shape address hShape word hWord ih =>
-    intro h
-    have haddr : name ∉ varExpHOL address := by simpa [varExpHOL] using h
-    have heq := ih haddr
-    simp only [evalHOLExact, heq, hShape, hWord]
-  case case16 shape address hShape hNo ih =>
-    intro h
-    have haddr : name ∉ varExpHOL address := by simpa [varExpHOL] using h
-    have heq := ih haddr
-    simp only [evalHOLExact, heq]
-  case case17 shape address hNo =>
-    intro _; simp [evalHOLExact, hNo]
-  case case18 address word hWord ih =>
-    intro h
-    have haddr : name ∉ varExpHOL address := by simpa [varExpHOL] using h
-    have heq := ih haddr
-    simp only [evalHOLExact, heq, hWord]
-  case case19 address hNo ih =>
-    intro h
-    have haddr : name ∉ varExpHOL address := by simpa [varExpHOL] using h
-    have heq := ih haddr
-    simp only [evalHOLExact, heq]
-  case case20 address word hWord ih =>
-    intro h
-    have haddr : name ∉ varExpHOL address := by simpa [varExpHOL] using h
-    have heq := ih haddr
-    simp only [evalHOLExact, heq, hWord]
-  case case21 address hNo ih =>
-    intro h
-    have haddr : name ∉ varExpHOL address := by simpa [varExpHOL] using h
-    have heq := ih haddr
-    simp only [evalHOLExact, heq]
-  case case22 operator arguments values heval hall ih3 =>
-    intro h
-    have hpoint : ∀ e ∈ arguments, name ∉ varExpHOL e :=
-      (not_mem_map_flatten varExpHOL arguments name).mp (by simpa [varExpHOL] using h)
-    have hlist := ih3 hpoint
-    simp only [evalHOLExact, hlist]
-  case case23 operator arguments values heval hnotall ih3 =>
-    intro h
-    have hpoint : ∀ e ∈ arguments, name ∉ varExpHOL e :=
-      (not_mem_map_flatten varExpHOL arguments name).mp (by simpa [varExpHOL] using h)
-    have hlist := ih3 hpoint
-    simp only [evalHOLExact, hlist]
-  case case24 operator arguments hnone ih3 =>
-    intro h
-    have hpoint : ∀ e ∈ arguments, name ∉ varExpHOL e :=
-      (not_mem_map_flatten varExpHOL arguments name).mp (by simpa [varExpHOL] using h)
-    have hlist := ih3 hpoint
-    simp only [evalHOLExact, hlist]
-  case case25 operator arguments values heval hall ih3 =>
-    intro h
-    have hpoint : ∀ e ∈ arguments, name ∉ varExpHOL e :=
-      (not_mem_map_flatten varExpHOL arguments name).mp (by simpa [varExpHOL] using h)
-    have hlist := ih3 hpoint
-    simp only [evalHOLExact, hlist]
-  case case26 operator arguments values heval hnotall ih3 =>
-    intro h
-    have hpoint : ∀ e ∈ arguments, name ∉ varExpHOL e :=
-      (not_mem_map_flatten varExpHOL arguments name).mp (by simpa [varExpHOL] using h)
-    have hlist := ih3 hpoint
-    simp only [evalHOLExact, hlist]
-  case case27 operator arguments hnone ih3 =>
-    intro h
-    have hpoint : ∀ e ∈ arguments, name ∉ varExpHOL e :=
-      (not_mem_map_flatten varExpHOL arguments name).mp (by simpa [varExpHOL] using h)
-    have hlist := ih3 hpoint
-    simp only [evalHOLExact, hlist]
-  case case28 operator left right leftWord rightWord hLeft hRight ihL ihR =>
-    intro h
-    simp only [varExpHOL, List.mem_append, not_or] at h
-    have heqL := ihL h.1
-    have heqR := ihR h.2
-    simp only [evalHOLExact, heqL, heqR, hLeft, hRight]
-  case case29 operator left right hNo ihL ihR =>
-    intro h
-    simp only [varExpHOL, List.mem_append, not_or] at h
-    have heqL := ihL h.1
-    have heqR := ihR h.2
-    simp only [evalHOLExact, heqL, heqR]
-  case case30 operator left right leftWord rightWord hLeft hRight ihL ihR =>
-    intro h
-    simp only [varExpHOL, List.mem_append, not_or] at h
-    have heqL := ihL h.1
-    have heqR := ihR h.2
-    simp only [evalHOLExact, heqL, heqR, hLeft, hRight]
-  case case31 operator left right hNo ihL ihR =>
-    intro h
-    simp only [varExpHOL, List.mem_append, not_or] at h
-    have heqL := ihL h.1
-    have heqR := ihR h.2
-    simp only [evalHOLExact, heqL, heqR]
-  case case32 => intro _; rfl
-  case case33 => intro _; rfl
-  case case34 => intro _; rfl
-  case case35 => rfl
-  case case36 =>
-    rename_i head tail tailResult headResult tailEval headEval ihHead ihTail premise
-    have hhead : name ∉ varExpHOL head := premise head (by simp)
-    have htail : ∀ e ∈ tail, name ∉ varExpHOL e := fun e he => premise e (by simp [he])
-    have hh := ihHead hhead
-    have ht := ihTail htail
-    simp only [evalListHOLExact, hh, ht]
-  case case37 =>
-    rename_i head tail hNoEval ihHead ihTail premise
-    have hhead : name ∉ varExpHOL head := premise head (by simp)
-    have htail : ∀ e ∈ tail, name ∉ varExpHOL e := fun e he => premise e (by simp [he])
-    have hh := ihHead hhead
-    have ht := ihTail htail
-    simp only [evalListHOLExact, hh, ht]
-  case case38 => rfl
-  case case39 =>
-    rename_i pairName pairExpr tail headResult tailResult tailEval headEval ihHead ihTail premise
-    have hhead : name ∉ varExpHOL pairExpr := premise (pairName, pairExpr) (by simp)
-    have htail : ∀ p ∈ tail, name ∉ varExpHOL p.2 := fun p hp => premise p (by simp [hp])
-    have hh := ihHead hhead
-    have ht := ihTail htail
-    simp only [evalListFieldsHOLExact, hh, ht]
-  case case40 =>
-    rename_i pairName pairExpr tail hNoEval ihHead ihTail premise
-    have hhead : name ∉ varExpHOL pairExpr := premise (pairName, pairExpr) (by simp)
-    have htail : ∀ p ∈ tail, name ∉ varExpHOL p.2 := fun p hp => premise p (by simp [hp])
-    have hh := ihHead hhead
-    have ht := ihTail htail
-    simp only [evalListFieldsHOLExact, hh, ht]
 
 /-- Broad untagged list analogue for HOL
     `OPT_MMAP_update_locals_not_vars_eval_eq`
@@ -5002,94 +4844,15 @@ theorem evaluateInvariantsStoreCaseHOLFinite {width : Nat} {σ : Type} [NeZero w
       post.structs = state.structs ∧
       post.code = state.code ∧
       post.ffi.oracle = state.ffi.oracle := by
-  classical
   intro destination source state result post hRun
-  have hcanonical :
-      PanSemStateFiniteExact.evaluateHOLFiniteState state.toPanSemFinite
-          (.store destination source : ProgHOL width) =
-        (result, post.toPanSemFinite) := by
-    have hpair := congrArg
-      (fun output => (output.1, PanPropsEvalStateFiniteExact.toPanSemFinite output.2)) hRun
-    have hpair' :
-        (PanSemStateFiniteExact.evaluateHOLFiniteState state.toPanSemFinite
-          (.store destination source : ProgHOL width)).1 = result ∧
-        (PanSemStateFiniteExact.evaluateHOLFiniteState state.toPanSemFinite
-          (.store destination source : ProgHOL width)).2 = post.toPanSemFinite := by
-      simpa [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair] using hpair
-    exact Prod.ext hpair'.1 hpair'.2
-  rw [PanSemStateFiniteExact.evaluateHOLFiniteState_store] at hcanonical
-  have hpreserved (memory : RiscV.Word width → HolWordLab width)
-      (hpost : post.toPanSemFinite = {state.toPanSemFinite with memory := memory}) :
-      post.memaddrs = state.memaddrs ∧
-      post.shMemaddrs = state.shMemaddrs ∧
-      post.be = state.be ∧
-      post.eshapes = state.eshapes ∧
-      post.baseAddr = state.baseAddr ∧
-      post.structs = state.structs ∧
-      post.code = state.code ∧
-      post.ffi.oracle = state.ffi.oracle := by
-    constructor
-    · change post.toPanSemFinite.memaddrs = state.toPanSemFinite.memaddrs
-      rw [hpost]
-    constructor
-    · change post.toPanSemFinite.shMemaddrs = state.toPanSemFinite.shMemaddrs
-      rw [hpost]
-    constructor
-    · change post.toPanSemFinite.be = state.toPanSemFinite.be
-      rw [hpost]
-    constructor
-    · change post.toPanSemFinite.eshapes = state.toPanSemFinite.eshapes
-      rw [hpost]
-    constructor
-    · change post.toPanSemFinite.baseAddr = state.toPanSemFinite.baseAddr
-      rw [hpost]
-    constructor
-    · change post.toPanSemFinite.structs = state.toPanSemFinite.structs
-      rw [hpost]
-    constructor
-    · change post.toPanSemFinite.code = state.toPanSemFinite.code
-      rw [hpost]
-    · change post.toPanSemFinite.ffi.oracle = state.toPanSemFinite.ffi.oracle
-      rw [hpost]
-  -- The canonical clause has three possible evaluation failures and a
-  -- successful memory update; split those HOL cases without weakening the
-  -- source evaluator premise.
-  cases hdestination : @evalHOLExact width σ _ state.toPanSemFinite.toExact
-      (fun address => Classical.propDecidable (state.toPanSemFinite.memaddrs address))
-      destination with
-  | none =>
-      simp [hdestination] at hcanonical
-      rcases hcanonical with ⟨_, hpost⟩
-      exact hpreserved state.memory hpost.symm
-  | some destinationValue =>
-      cases destinationValue with
-      | val destinationPayload =>
-          cases destinationPayload with
-          | word address =>
-              cases hsource : @evalHOLExact width σ _ state.toPanSemFinite.toExact
-                  (fun address => Classical.propDecidable (state.toPanSemFinite.memaddrs address))
-                  source with
-              | none =>
-                  simp [hdestination, hsource] at hcanonical
-                  rcases hcanonical with ⟨_, hpost⟩
-                  exact hpreserved state.memory hpost.symm
-              | some value =>
-                  cases hstore : @panMemStoresHOL width _ address (flattenHOL value)
-                      state.toPanSemFinite.memaddrs
-                      (fun address => Classical.propDecidable
-                        (state.toPanSemFinite.memaddrs address)) state.toPanSemFinite.memory with
-                  | none =>
-                      simp [hdestination, hsource, hstore] at hcanonical
-                      rcases hcanonical with ⟨_, hpost⟩
-                      exact hpreserved state.memory hpost.symm
-                  | some memory =>
-                      simp [hdestination, hsource, hstore] at hcanonical
-                      rcases hcanonical with ⟨_, hpost⟩
-                      exact hpreserved memory hpost.symm
-      | rStruct _ | nStruct _ _ =>
-          simp [hdestination] at hcanonical
-          rcases hcanonical with ⟨_, hpost⟩
-          exact hpreserved state.memory hpost.symm
+  simp only [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
+    PanSemStateFiniteExact.evaluateHOLFiniteState_store] at hRun
+  -- The clause has three evaluation failures and a successful memory update;
+  -- every branch leaves the eight preserved fields definitionally unchanged.
+  case_eqs at hRun
+  close_cases =>
+    and_intros
+    all_goals rfl
 
 end Flapjack
 

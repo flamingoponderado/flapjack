@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Pancake.Semantics.PanSem.TotalEvalExact
 public import Flapjack.Pancake.Semantics.PanSem.StateExactFinite
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -1890,107 +1891,22 @@ theorem evalPanSemRecursiveCallContextHOLExact_ioEvents_prefix {width : Nat} {σ
       evalPanSemRecursiveCallContextHOLExact program context = some result →
       context.state.ffi.ioEvents <+: result.2.state.ffi.ioEvents := by
   fun_induction evalPanSemRecursiveCallContextHOLExact program context
-  case case3 =>
+  -- Routine cases: the result is the input context, one recursive call, or two
+  -- recursive calls in sequence.
+  close_cases leaving case28 case49 case50 case51 case52 case53 case67 case68 case69 =>
     intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case6 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih2 ih1
-    have h2 := ih2 _ (by assumption)
-    have h1 := ih1 _ (by assumption)
-    exact h2.trans h1
-  case case7 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case8 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case9 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case13 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih2 ih1
-    have h2 := ih2 _ (by assumption)
-    have h1 := ih1 _ (by assumption)
-    exact h2.trans h1
-  case case14 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih2 ih1
-    have h2 := ih2 _ (by assumption)
-    have h1 := ih1 _ (by assumption)
-    exact h2.trans h1
-  case case15 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case16 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case23 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case24 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case25 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case26 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case27 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
+    try simp only [Option.some.injEq] at hres
+    try cases hres
+    first
+    | done
+    | exact List.prefix_refl _
+    | rename_i ih
+      have hstep := ih _ (by assumption)
+      exact hstep
+    | rename_i ih2 ih1
+      have h2 := ih2 _ (by assumption)
+      have h1 := ih1 _ (by assumption)
+      exact h2.trans h1
   case case28 =>
     intro result hres
     (try simp only [Option.some.injEq] at hres)
@@ -1998,113 +1914,6 @@ theorem evalPanSemRecursiveCallContextHOLExact_ioEvents_prefix {width : Nat} {σ
     rename_i ih
     have hstep := ih _ (by assumption)
     simp only [PanSemExactEvalContext.withState_state, setKvarHOLExact_ffi]
-    exact hstep
-  case case29 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case30 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case31 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case32 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case33 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih2 ih1
-    have h2 := ih2 _ (by assumption)
-    have h1 := ih1 _ (by assumption)
-    exact h2.trans h1
-  case case34 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case35 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case36 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case37 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case42 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case43 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case44 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case46 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih2 ih1
-    have h2 := ih2 _ (by assumption)
-    have h1 := ih1 _ (by assumption)
-    exact h2.trans h1
-  case case47 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
-    exact hstep
-  case case48 =>
-    intro result hres
-    (try simp only [Option.some.injEq] at hres)
-    (try cases hres)
-    rename_i ih
-    have hstep := ih _ (by assumption)
     exact hstep
   case case49 =>
     intro result hres
@@ -2159,11 +1968,6 @@ theorem evalPanSemRecursiveCallContextHOLExact_ioEvents_prefix {width : Nat} {σ
     cases hres
     dsimp only
     exact shMemStoreClauseHOLExact_ioEvents_prefix _ _ _ _ _
-  all_goals
-    intro result hres
-    (try simp only [Option.some.injEq] at hres) <;>
-    (try cases hres) <;>
-    exact List.prefix_refl _
 
 /-- General composition step for two successful recursive evaluations. The
     second evaluation may start in a context changed by the first pass, but the
