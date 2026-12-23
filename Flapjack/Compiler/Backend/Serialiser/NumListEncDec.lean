@@ -1046,10 +1046,10 @@ private theorem namespaceDecPrime_bound_aux {α : Type} (d : List Nat → α × 
     simp [namespaceDecPrimeList]
   · intro n rest hn hb
     simp [namespaceDecPrimeList]
-  · intro k n rest hn hk step1 step2 ih1 ih2 ih3 hb
+  · intro k n rest hn hk step1 step2 ih1 ih2 hb
     have b0 := mlstringDecOk rest
     have b2 := ih1 hb
-    have b3 := ih3 hb
+    have b3 := ih2 hb
     simp only [step1] at b2
     simp only [step2, step1] at b3
     simp only [namespaceDecPrimeList, hk, ite_false]

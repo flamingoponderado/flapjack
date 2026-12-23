@@ -184,6 +184,7 @@ theorem const_fp_exp_word_exp {width : Nat} [NeZero width] {C : Type} {F : Type}
       have ih1 := const_fp_exp_word_exp e cs s h
       have ih2 := const_fp_exp_word_exp e1 cs s h
       rw [constFpExp]
+      dsimp only
       split
       · rename_i c c1 hc hc1
         rw [hc] at ih1; rw [hc1] at ih2

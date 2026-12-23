@@ -43,6 +43,7 @@ theorem readBitmapWordList {width : Nat} [NeZero width] (bits : List Bool)
       have hm : (bitsToWordW (bits.take (width - 1) ++ [true]) : BitVec width).msb = true := by
         rw [BitVec.msb_eq_getLsbD_last,
           BitmapBitStructureSupport.bitmapBitLookup _ _ (by omega), ← htake]
+        rw [htake, List.getElem?_append_right (by omega), htake, Nat.sub_self]
         simp
       simp only [List.length_append, List.length_cons, List.length_nil]
       rw [ite_eq_right (by omega), hta, hda]

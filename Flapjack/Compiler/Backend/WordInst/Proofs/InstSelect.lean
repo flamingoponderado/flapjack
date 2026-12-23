@@ -267,17 +267,19 @@ theorem inst_select_exp_thm {width : Nat} [NeZero width] {C : Type} {F : Type} :
       have hoc := (evaluate_def_rebound (width := width) (C := C) (F := F)).2.2.2.2.2.2.2.2.1
       by_cases hA : isLookupCurrHeap e2 = true
       · have he2 : e2 = .lookup .currHeap := by
-          cases e2 <;> simp [isLookupCurrHeap] at hA
-          rename_i nm
-          cases nm <;> simp [isLookupCurrHeap] at hA ⊢
+          cases e2 with
+          | lookup store =>
+            cases store <;> simp [isLookupCurrHeap] at hA ⊢
+          | _ => simp [isLookupCurrHeap] at hA
         subst he2
         obtain ⟨loc'', hev'', hpost⟩ :=
           inst_select_exp_thm c temp temp e1 s (.word w1) loc ⟨hb1, hev12.1, hl, hw1⟩
         obtain ⟨ht, hlow⟩ := instSelPost_temp (temp := temp) hpost
         refine ⟨sptInsert tar (.word x) loc'', ?_,
           instSelPost_insert tar temp _ s.locals loc'' hlow⟩
-        rw [instSelectExp]
-        simp only [isLookupCurrHeap, ite_true]
+        unfold instSelectExp
+        dsimp only
+        rw [ite_eq_left (show isLookupCurrHeap (.lookup .currHeap) = true from rfl)]
         rw [evaluate_seq_none _ _ _ _ hev'', hoc]
         have hv : wordExp { s with locals := loc'' } (.op op [.var temp, .lookup .currHeap]) =
             some (.word x) := by
@@ -290,16 +292,19 @@ theorem inst_select_exp_thm {width : Nat} [NeZero width] {C : Type} {F : Type} :
       by_cases hB : isLookupCurrHeap e1 = true ∧ op ≠ .sub
       · have he1 : e1 = .lookup .currHeap := by
           have hB1 := hB.1
-          cases e1 <;> simp [isLookupCurrHeap] at hB1
-          rename_i nm
-          cases nm <;> simp [isLookupCurrHeap] at hB1 ⊢
+          cases e1 with
+          | lookup store =>
+            cases store <;> simp [isLookupCurrHeap] at hB1 ⊢
+          | _ => simp [isLookupCurrHeap] at hB1
         subst he1
         obtain ⟨loc'', hev'', hpost⟩ :=
           inst_select_exp_thm c temp temp e2 s (.word w2) loc ⟨hb2, hev12.2, hl, hw2⟩
         obtain ⟨ht, hlow⟩ := instSelPost_temp (temp := temp) hpost
         refine ⟨sptInsert tar (.word x) loc'', ?_,
           instSelPost_insert tar temp _ s.locals loc'' hlow⟩
-        rw [instSelectExp, ite_eq_right hA, ite_eq_left hB, evaluate_seq_none _ _ _ _ hev'', hoc]
+        unfold instSelectExp
+        dsimp only
+        rw [ite_eq_right hA, ite_eq_left hB, evaluate_seq_none _ _ _ _ hev'', hoc]
         have hv : wordExp { s with locals := loc'' } (.op op [.var temp, .lookup .currHeap]) =
             some (.word x) := by
           rw [wordExp_op2_congr _ s op _ _ e2 (.lookup .currHeap)
@@ -321,8 +326,9 @@ theorem inst_select_exp_thm {width : Nat} [NeZero width] {C : Type} {F : Type} :
         have hvc : ∀ (t : WordSemStateFiniteExact width C F),
             wordExp t (.const w0) = wordExp s (.const w0) := fun t => by
           rw [wordExp, wordExp]
-        rw [instSelectExp, ite_eq_right hA, ite_eq_right hB]
-        simp only
+        unfold instSelectExp
+        dsimp only
+        rw [ite_eq_right hA, ite_eq_right hB]
         by_cases hv : c.validImm (.inl op) w0 = true
         · rw [ite_eq_left hv, evaluate_seq_none _ _ _ _ hev'', evaluate_inst_eq]
           refine ⟨sptInsert tar (.word x) loc'', ?_,
@@ -370,8 +376,9 @@ theorem inst_select_exp_thm {width : Nat} [NeZero width] {C : Type} {F : Type} :
               · simp [wordExp, getVar, sptLookup_sptInsert_same]
             simp only [inst, assign, hval]
             rfl
-      · rw [instSelectExp, ite_eq_right hA, ite_eq_right hB]
-        simp only
+      · unfold instSelectExp
+        dsimp only
+        rw [ite_eq_right hA, ite_eq_right hB]
         split
         · exact absurd ⟨_, rfl⟩ hc
         · have hrel : wordLocalsRel temp s.locals loc'' := fun y hy => (hlow y hy).symm

@@ -61,7 +61,7 @@ theorem wfBagMultisetStep {α : Type} (r : α → α → Prop) (hr : WellFounded
         · subst b
           exact (notBack .refl).elim
         · exact path⟩ }
-  let : WellFoundedLT α := ⟨hr.transGen⟩
+  let : WellFoundedLT α := hr.transGen
   apply Subrelation.wf _ (InvImage.wf finiteBagMultiset Multiset.wellFounded_isDershowitzMannaLT)
   rintro left right ⟨hl, hr', e, rep, res, eqLeft, eqRight, related⟩
   have hparts : finiteBag rep ∧ finiteBag res := (finiteBagUnionIff rep res).mp (eqLeft ▸ hl)

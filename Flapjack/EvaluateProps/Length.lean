@@ -28,6 +28,7 @@ theorem evaluateLengthFull {σ : Type} (st next : State σ) (env : SemEnv Value)
         cases firstResult with
         | err error => simp at run
         | val firstValues =>
+          dsimp only at run
           cases tailRun : evaluate middle env (second :: tail) with
           | mk final tailResult =>
             rw [tailRun] at run
@@ -51,6 +52,7 @@ theorem evaluateLengthFull {σ : Type} (st next : State σ) (env : SemEnv Value)
       | fn name body => simp [evaluate] at run; simp [← run.2]
       | raise body =>
         rw [evaluate] at run
+        dsimp only at run
         split at run <;> simp_all
       | tannot body typ =>
         rw [evaluate] at run

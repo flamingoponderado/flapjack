@@ -47,7 +47,7 @@ def complexGetCodeLabels {width : Nat} [NeZero width] : HolProg width → Set (N
 open Classical in
 /-- The right-hand side of `complex_flatten_labels` over an arbitrary line
 list (Flapjack infrastructure). -/
-def rhs {width : Nat} [NeZero width] (t : Bool) (p : HolProg width) (n : Nat) (cs bs : List Nat)
+noncomputable def rhs {width : Nat} [NeZero width] (t : Bool) (p : HolProg width) (n : Nat) (cs bs : List Nat)
     (out : List (LabSem.LabLineHOL width)) : Set (Nat × Nat) :=
   insert (n, 0) (insert (n, if t = true ∧ ∃ p1 p2, p = .seq p1 p2 then 1 else 0)
     ({x | x ∈ (cs ++ bs).map (fun l => (n, l))} ∪
@@ -237,7 +237,7 @@ theorem complexLabelsPlaced {width : Nat} [NeZero width] :
       rcases complexLabelsPlaced body false n (m + 2) (m :: cs) ((m + 1) :: bs) lab h with
         h' | ⟨e, he⟩
       · exact .inl (by rw [StackProps.getCodeLabels]; exact h')
-      · rw [hb] at he; simp only at he; refine .inr ⟨e, ?_⟩; simp [he]
+      · rw [hb] at he; simp only at he; refine .inr ⟨e, ?_⟩; simp [hb, he]
   | .ite c r ri a b, t, n, m, cs, bs, lab, h => by
       rw [complexGetCodeLabels] at h
       rw [flattenHOL]
@@ -399,7 +399,7 @@ theorem handlerLabelsPlaced {width : Nat} [NeZero width] :
       simp only
       obtain ⟨h1, e, he⟩ := handlerLabelsPlaced body false n (m + 2) (m :: cs) ((m + 1) :: bs) lab h
       rw [hb] at he; simp only at he
-      exact ⟨h1, e, by simp [he]⟩
+      exact ⟨h1, e, by simp [hb, he]⟩
   | .call none d hd, t, n, m, cs, bs, lab, h => by
       simp [StackProps.stackGetHandlerLabels] at h
   | .call (some (rp, lr, l1, l2)) d none, t, n, m, cs, bs, lab, h => by
