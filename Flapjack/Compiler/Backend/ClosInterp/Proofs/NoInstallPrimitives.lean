@@ -101,14 +101,14 @@ theorem doWordAppIntegral_noInstall (op : ClosLang.WordOp) (args : List ClosSem.
     (run : ClosSem.doWordAppIntegral op args = some value) : valueNoInstall value = true := by
   unfoldSplit ClosSem.doWordAppIntegral
   all_goals try simp_all only [Option.bind_eq_some_iff, Option.some.injEq]
-  all_goals try (solve | aesop (add simp [valueNoInstall]) (add safe apply [boolValue_noInstall]))
+  all_goals (solve | aesop (add simp [valueNoInstall]) (add safe apply [boolValue_noInstall]))
 
 /-- Successful word primitives, including floating-point operations, return
 no-install values. -/
 theorem doWordApp_noInstall (op : ClosLang.WordOp) (args : List ClosSem.Value) (value : ClosSem.Value)
     (run : ClosSem.doWordApp op args = some value) : valueNoInstall value = true := by
   unfoldSplit ClosSem.doWordApp
-  all_goals try (solve | aesop (add simp [valueNoInstall]) (add safe apply [boolValue_noInstall, doWordAppIntegral_noInstall]))
+  all_goals (solve | aesop (add simp [valueNoInstall]) (add safe apply [boolValue_noInstall, doWordAppIntegral_noInstall]))
 
 /-- Successful numeric dispatch returns a no-install value. -/
 theorem applyNumeric_noInstall {C F : Type} (op : ClosLang.Op) (args : List ClosSem.Value)
@@ -243,7 +243,7 @@ theorem applyBlock_state {C F : Type} (op : ClosLang.BlockOp) (args : List ClosS
     (state next : ClosSem.State C F) (value : ClosSem.Value)
     (run : ClosSem.applyBlock op args state = some (value, next)) : next = state := by
   unfoldSplit ClosSem.applyBlock
-  all_goals try simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
+  all_goals simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
   all_goals aesop
 
 /-- Successful numeric operations leave the state unchanged. -/

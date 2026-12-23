@@ -17,7 +17,8 @@ A leading `--target=arm8` selects the ARMv8 (AArch64) backend,
 `Arm8.NativeCLI.output_ok`.  A leading `--target=x64` selects the x86-64
 backend, `X64.NativeSource.compile`, whose successful output `x64CLIOutput_correct`
 connects to source correctness via `X64.NativeCLI.output_ok`.  The removed
-`--target=mips32` route is rejected with an unsupported-target error.  The ARMv8 target proves `encoderCorrect arm8Target`
+`--target=mips32` route is rejected with an unsupported-target error.  The ARMv8
+target proves `encoderCorrect arm8Target`
 for the closed ARMv8 model in `Flapjack/Compiler/Encoders/Arm8/Machine/` and
 instantiates the Pancake-to-machine-code theorem there; that model covers the
 emitted instruction subset.  The same target also proves

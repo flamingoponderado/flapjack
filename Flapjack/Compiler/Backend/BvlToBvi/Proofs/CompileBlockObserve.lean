@@ -82,7 +82,9 @@ theorem simulation_blockObservation {C F : Type} (observation : BlockObservation
             simp only [List.map_cons, List.map_nil]
             rw [doBlockObservation_target observation tag fields newRelocate targetNext]
           | _ =>
-            cases observation <;> simp [BlockObservation.op, BvlSem.doApp, BvlSem.applyBlock, reversed] at run <;>
+            cases observation <;>
+              simp [BlockObservation.op, BvlSem.doApp, BvlSem.applyBlock,
+                reversed] at run <;>
               exact (notTypeError run.1.symm).elim
 
 end Flapjack.Compiler.Backend.BvlToBvi.Proofs

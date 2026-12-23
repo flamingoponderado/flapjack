@@ -445,7 +445,8 @@ theorem evaluate_install_addClock_ioEvents_step {C F : Type} (trace : BackendCom
                 dsimp only
                 rw [shiftedInstall]
                 dsimp only
-                cases targetRun : evaluate program [] { installed with clock := installed.clock + extra } with
+                cases targetRun :
+                    evaluate program [] { installed with clock := installed.clock + extra } with
                 | mk targetResult targetFinal =>
                   cases targetResult <;> simpa [programRun, targetRun] using compare
     · have equal := evaluate_addClock_ioEvents_of_notTimeout [.op trace .install args] env state final result extra run timeout

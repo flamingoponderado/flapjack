@@ -21,7 +21,8 @@ theorem termInt_extend (ctx : List ValueType) (e : Bvi.Exp) (extra : List ValueT
       | some ty => cases ty <;> simp_all [termInt, BEq.beq, instBEqOption.beq,
           instBEqValueType.beq, ValueType.ctorIdx]
     have bound := (List.getElem?_eq_some_iff.mp found).1
-    simp [termInt, List.getElem?_append_left bound, found, BEq.beq, instBEqOption.beq, instBEqValueType.beq, ValueType.ctorIdx]
+    simp [termInt, List.getElem?_append_left bound, found, BEq.beq, instBEqOption.beq,
+      instBEqValueType.beq, ValueType.ctorIdx]
   | op operation args =>
     cases args with
     | nil => simpa [termInt.eq_def] using accepted

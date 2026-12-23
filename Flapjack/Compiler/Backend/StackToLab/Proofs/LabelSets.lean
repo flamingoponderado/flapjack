@@ -47,8 +47,8 @@ def complexGetCodeLabels {width : Nat} [NeZero width] : HolProg width → Set (N
 open Classical in
 /-- The right-hand side of `complex_flatten_labels` over an arbitrary line
 list (Flapjack infrastructure). -/
-noncomputable def rhs {width : Nat} [NeZero width] (t : Bool) (p : HolProg width) (n : Nat) (cs bs : List Nat)
-    (out : List (LabSem.LabLineHOL width)) : Set (Nat × Nat) :=
+noncomputable def rhs {width : Nat} [NeZero width] (t : Bool) (p : HolProg width)
+    (n : Nat) (cs bs : List Nat) (out : List (LabSem.LabLineHOL width)) : Set (Nat × Nat) :=
   insert (n, 0) (insert (n, if t = true ∧ ∃ p1 p2, p = .seq p1 p2 then 1 else 0)
     ({x | x ∈ (cs ++ bs).map (fun l => (n, l))} ∪
       (fun n2 => (n, n2)) '' ⋃₀ (lineGetCodeLabels '' {ln | ln ∈ out}) ∪
@@ -141,14 +141,14 @@ theorem flattenLabelsCore {width : Nat} [NeZero width] :
     all_goals (try assumption)
     intro ln hln
     simp at hln
-  all_goals (try rename_i ih2 ih1)
+  all_goals rename_i ih2 ih1
   all_goals
     rw [flattenHOL]
     simp (config := { zetaDelta := true }) only [*] at *
   all_goals (try split) <;> (try split) <;> (try split) <;> (try split) <;> (try split)
   all_goals intro ln hln
-  all_goals (try simp only [FlattenCorrect.appListAppendList, FlattenCorrect.appListAppendAppend,
-    List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hln)
+  all_goals simp only [FlattenCorrect.appListAppendList, FlattenCorrect.appListAppendAppend,
+    List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hln
   case case11 =>
     rcases hln with (rfl | h) | rfl | rfl
     · simp [lineGetLabels]
@@ -175,7 +175,6 @@ theorem flattenLabelsCore {width : Nat} [NeZero width] :
        | exact findLab_breaks_mem_rhs _)
     | (subst hln; simp only [lineGetLabels, labsOf, Set.mem_singleton_iff] at hx; subst hx
        first
-       | exact zero_mem_rhs
        | (apply codeLabel_mem_rhs (s := n) (e := 0); simp)
        | (apply complex_mem_rhs; simp [complexGetCodeLabels]))
     | (first

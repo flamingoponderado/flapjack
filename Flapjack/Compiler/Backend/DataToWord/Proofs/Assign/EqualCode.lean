@@ -47,7 +47,8 @@ private theorem equalHeadStackBound (a b localSize eqSize eq1Size cmpSize k : Op
       (Option.map₂ max a
         (Option.map₂ (· + ·) b
           (Option.map₂ (· + ·) (Option.map₂ max eqSize (Option.map₂ max eq1Size cmpSize)) k))) := by
-  cases a <;> cases b <;> cases localSize <;> cases eqSize <;> cases eq1Size <;> cases cmpSize <;> cases k
+  cases a <;> cases b <;> cases localSize <;> cases eqSize <;>
+    cases eq1Size <;> cases cmpSize <;> cases k
   all_goals simp_all [optionLe, wordSemOptionMax, wordSemOptionAdd]
   omega
 

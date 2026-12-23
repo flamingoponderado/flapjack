@@ -53,9 +53,9 @@ theorem doInstall_addToClock {C F : Type} (vs : List ClosSem.Value) (s : State C
   repeat' first | split at run | simp_all
   repeat' split
   all_goals simp_all
-  try rw [← run.2]
-  try simp_all
-  try omega
+  rw [← run.2]
+  simp_all
+  omega
 
 /-- A type-error installation commutes with adding clock to both states. -/
 @[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "do_install_type_error_add_to_clock"
@@ -72,7 +72,7 @@ theorem doInstall_typeError_addToClock {C F : Type} (vs : List ClosSem.Value) (s
   repeat' first | split at run | simp_all
   repeat' split
   all_goals simp_all
-  all_goals try assumption
+  all_goals assumption
 
 /-- Installation never returns a raised value. -/
 @[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "do_install_not_Rraise"
@@ -108,7 +108,7 @@ private theorem applyBlock_maxApp {C F : Type} (op : ClosLang.BlockOp) (args : L
     (state next : State C F) (value : ClosSem.Value)
     (run : applyBlock op args state = some (value, next)) : next.maxApp = state.maxApp := by
   unfoldSplit applyBlock
-  all_goals try simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
+  all_goals simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
   all_goals aesop
 
 /-- Successful numeric primitives preserve the arity bound. -/
@@ -125,7 +125,8 @@ private theorem applyMemory_maxApp {C F : Type} (op : ClosLang.MemOp) (args : Li
   unfoldSplit applyMemory
   all_goals try simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
   all_goals try (rcases run with ⟨entry, _, h⟩; cases entry <;> simp_all [Option.bind_eq_some_iff])
-  all_goals try (rcases h with ⟨entry, _, h⟩; cases entry <;> simp_all [Option.bind_eq_some_iff] ; aesop)
+  all_goals try (rcases h with ⟨entry, _, h⟩; cases entry <;>
+    simp_all [Option.bind_eq_some_iff] ; aesop)
   all_goals aesop
 
 /-- The primitive dispatcher preserves the arity bound on success. This is

@@ -105,7 +105,9 @@ decreasing_by
   all_goals try omega
   all_goals try (have h := List.sizeOf_lt_of_mem member; have bound := BviLet.sizeOf_dropLast_le (x :: xs); simp only [List.cons.sizeOf_spec] at *; omega)
   all_goals try (have h := List.sizeOf_lt_of_mem member; omega)
-  try (have h := BviLet.sizeOf_getLast_le (x :: xs) (by simp); simp only [List.cons.sizeOf_spec] at h; omega)
+  (have h := BviLet.sizeOf_getLast_le (x :: xs) (by simp)
+   simp only [List.cons.sizeOf_spec] at h
+   omega)
 
 /-- Let propagation preserves exactly the labels in the expression list. -/
 @[hol "cakeml/compiler/backend/proofs/bvi_letProofScript.sml" "compile_code_labels"]

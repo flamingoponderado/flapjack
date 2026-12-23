@@ -554,7 +554,9 @@ theorem doAppAdjust {C F : Type} (relocate : Nat → Nat)
                       | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev, lookup] at run
                   | _ => simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
                 | _ => cases second <;> simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
-              | _ => cases first <;> cases second <;> simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
+              | _ =>
+                cases first <;> cases second <;>
+                  simp [BvlSem.doApp, BvlSem.applyMemory, rev] at run
     | configGC =>
       cases app : BvlSem.applyMemory .configGC args.reverse source with
       | none => simp [BvlSem.doApp, app] at run

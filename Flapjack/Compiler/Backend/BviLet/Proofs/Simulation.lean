@@ -170,7 +170,9 @@ decreasing_by
   all_goals try omega
   all_goals try (cases y <;> simp_wf <;> omega)
   all_goals try (have bound := dropLastSize (first :: rest); simp only [List.cons.sizeOf_spec] at bound; omega)
-  try (have bound := lastSize (first :: rest) (by simp); simp only [List.cons.sizeOf_spec] at bound; omega)
+  (have bound := lastSize (first :: rest) (by simp)
+   simp only [List.cons.sizeOf_spec] at bound
+   omega)
 
 /-- The source compiler preserves a non-type-error evaluation under the
 original environment relation. The independent inhabited type preserves
