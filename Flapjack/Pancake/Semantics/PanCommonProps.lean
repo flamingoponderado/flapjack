@@ -24,12 +24,13 @@ namespace Flapjack
 /-! The faithful finite-map ports of `all_distinct_flookup_all_distinct`,
 `no_overlap_flookup_distinct`, `fm_empty_zip_flookup_el`,
 `flookup_fupdate_zip_not_mem`, `fm_update_diff_vars`,
-`not_mem_fst_zip_flookup_empty`, `opt_mmap_flookup_update`, and
-`domsub_commutes_fupdate` are the tagged exact twins in
-`Flapjack.Pancake.Semantics.PanCommonProps.FiniteMapExact`. The raw-function
+`not_mem_fst_zip_flookup_empty`, `opt_mmap_flookup_update`,
+`domsub_commutes_fupdate`, `fm_empty_zip_alist`, and
+`fm_empty_zip_flookup` are the tagged exact twins in
+`Flapjack.Pancake.Semantics.PanCommonProps.FiniteMapExact` and
+`Flapjack.Pancake.Semantics.PanCommonProps.ZipFiniteMapExact`. The raw-function
 support below uses different carriers and is not a second port of those HOL
-declarations. The faithful finite-map ports of `fm_empty_zip_alist` and
-`fm_empty_zip_flookup` remain open. -/
+declarations. -/
 
 /-- Flapjack-specific support corresponding to HOL `ctxt_max_def`.
     This uses raw lookup functions, which admit maps with infinite support;
@@ -114,7 +115,8 @@ theorem flookupAlistToFmap_mem [BEq α] [LawfulBEq α]
 /-- Flapjack-specific support corresponding to HOL `fm_empty_zip_alist`.
     This uses raw lookup functions, which admit maps with infinite support;
     HOL uses finite maps. Any Boolean equality instances are extra assumptions.
-    The faithful HOL declaration remains to be ported. -/
+    The faithful HOL declaration is already tagged as `fmEmptyZipAlistExactHOL`
+    in `ZipFiniteMapExact.lean`; this raw helper is not a second port. -/
 theorem fmEmptyZipAlist [BEq α] [LawfulBEq α] (xs : List α) (ys : List β)
     (hlen : xs.length = ys.length) (hdistinct : xs.Nodup) :
     FUPDATE_LIST FEMPTY (xs.zip ys) = alistToFmap (xs.zip ys) := by
@@ -143,7 +145,8 @@ theorem fmEmptyZipAlist [BEq α] [LawfulBEq α] (xs : List α) (ys : List β)
 /-- Flapjack-specific support corresponding to HOL `fm_empty_zip_flookup`.
     This uses raw lookup functions, which admit maps with infinite support;
     HOL uses finite maps. Any Boolean equality instances are extra assumptions.
-    The faithful HOL declaration remains to be ported. -/
+    The faithful HOL declaration is already tagged as `fmEmptyZipFlookupExactHOL`
+    in `ZipFiniteMapExact.lean`; this raw helper is not a second port. -/
 theorem fmEmptyZipFlookup [BEq α] [LawfulBEq α] (xs : List α) (ys : List β)
     (x : α) (y : β) (_hlen : xs.length = ys.length) (_hdistinct : xs.Nodup)
     (hlookup : FLOOKUP (FUPDATE_LIST FEMPTY (xs.zip ys)) x = some y) :
