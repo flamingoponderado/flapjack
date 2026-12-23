@@ -216,12 +216,14 @@ theorem doApp_ok_block {C F : Type} (op : ClosLang.BlockOp)
     unfold BvlSem.applyBlock at hval
     repeat' first | split at hval | contradiction
     all_goals simp_all [bvOk, bvOkList, BvlSem.boolValue]
-    all_goals try (rcases hval with ⟨rfl, _⟩; simp [bvOk, bvOkList])
-    all_goals simp only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq] at hval
-    all_goals first
-      | (obtain ⟨_, _, _, _, rfl, rfl⟩ := hval
-         exact ⟨ok, by simp [bvOk, bvOkList], id⟩)
-      | (obtain ⟨_, _, rfl, rfl⟩ := hval
-         exact ⟨ok, by simp [bvOk, bvOkList], id⟩)
+    all_goals
+      first
+      | (rcases hval with ⟨rfl, _⟩; simp [bvOk, bvOkList])
+      | (simp only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq] at hval
+         first
+         | (obtain ⟨_, _, _, _, rfl, rfl⟩ := hval
+            exact ⟨ok, by simp [bvOk, bvOkList], id⟩)
+         | (obtain ⟨_, _, rfl, rfl⟩ := hval
+            exact ⟨ok, by simp [bvOk, bvOkList], id⟩))
 
 end Flapjack.Compiler.Backend.BvlToBvi.Proofs

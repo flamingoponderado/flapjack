@@ -97,7 +97,7 @@ theorem allDisjoint_cons {α : Type} (x y : Set α) (zs : List (Set α)) :
     (allDisjoint [x] ↔ True) ∧
       (allDisjoint (x :: y :: zs) ↔ x ∩ y = ∅ ∧ allDisjoint ((x ∪ y) :: zs)) := by
   rw [← Set.disjoint_iff_inter_eq_empty]
-  simp [allDisjoint_iff_pairwise, List.pairwise_cons, Set.disjoint_union_left]
+  simp [allDisjoint_iff_pairwise, List.pairwise_cons]
   aesop
 
 /-- A predicate over index kinds holds everywhere exactly when it holds for each constructor. -/
@@ -236,10 +236,6 @@ theorem genvAllocatedIndices_fillSlot (genv : GlobalEnv) (idx : Nat) (value : Fl
   | «variable» =>
     simp only [genvAllocatedIndices, Set.mem_union, Set.mem_ofPred_eq,
       Set.mem_singleton_iff]
-    change (i < (genv.v.set idx (some value)).length ∧
-      (genv.v.set idx (some value))[i]?.getD none ≠ none) ↔
-      (i < genv.v.length ∧ genv.v[i]?.getD none ≠ none) ∨
-        (i, IndexKind.variable) = (idx, .variable)
     by_cases same : i = idx
     · subst i
       simp [bound]

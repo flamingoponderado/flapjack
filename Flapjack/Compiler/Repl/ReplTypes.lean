@@ -225,7 +225,7 @@ theorem infSetTidsIenvInitConfig :
     cases id with
     | long m id => simp [nsLookup] at h
     | short name =>
-      repeat' first | split at h | subst v | simp_all [nsLookup]
+      repeat' simp_all [nsLookup]
 
 /-- Original `check_ref_types_check_ref_types_TS`: the inference-side reference
 check implies its declarative-environment analogue under `ienv_to_tenv`. -/

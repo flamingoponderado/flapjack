@@ -226,7 +226,7 @@ theorem blockList_error {C F : Type} (op : BlockListOp) (args : List ClosSem.Val
       | nil =>
         simp [BlockListOp.op, ClosSem.doApp, ClosSem.applyBlock] at run
         try (exact run.symm)
-        all_goals repeat' (split at run <;> simp_all)
+        repeat' (split at run <;> simp_all)
       | cons c rest => simpa [BlockListOp.op, ClosSem.doApp, ClosSem.applyBlock] using run.symm
 
 /-- Evaluation executes the arguments before a list primitive. -/

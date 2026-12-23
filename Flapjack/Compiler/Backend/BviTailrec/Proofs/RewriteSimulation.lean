@@ -3710,7 +3710,7 @@ theorem rewriteTail_op_memOp_through {C F : Type} (limit : Nat) (operation : Clo
     | false => exact rewriteTail_op_memory_delegated_through limit _ args source env1 result sourceNext optimized target acc env2 loc ts ty argsIH rfl clockBound hyp
     | true => exact rewriteTail_op_memory_rejected_through limit _ args source env1 result sourceNext optimized target acc env2 loc ts ty argsIH rfl clockBound hyp
   | _ =>
-    all_goals first
+    first
       | exact rewriteTail_op_memory_delegated_through limit _ args source env1 result sourceNext optimized target acc env2 loc ts ty argsIH rfl clockBound hyp
       | exact rewriteTail_op_memory_rejected_through limit _ args source env1 result sourceNext optimized target acc env2 loc ts ty argsIH rfl clockBound hyp
 

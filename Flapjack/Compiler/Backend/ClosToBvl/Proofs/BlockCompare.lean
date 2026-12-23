@@ -120,8 +120,9 @@ theorem blockCompare_error {C F : Type} (op : BlockCompare) (args : List ClosSem
     | nil => cases a <;> simp_all [BlockCompare.op, ClosSem.doApp, ClosSem.applyBlock]
     | cons b rest =>
       cases rest with
-      | nil => cases a <;> simp_all [BlockCompare.op, ClosSem.doApp, ClosSem.applyBlock] <;>
-          cases b <;> simp_all
+      | nil =>
+        cases a <;> simp_all [BlockCompare.op, ClosSem.doApp, ClosSem.applyBlock]
+        repeat' (cases b <;> simp_all)
       | cons c rest => simpa [BlockCompare.op, ClosSem.doApp, ClosSem.applyBlock] using run.symm
 
 /-- Comparison arguments are evaluated before the primitive is dispatched. -/

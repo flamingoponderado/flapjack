@@ -47,8 +47,9 @@ private theorem equalHeadStackBound (a b localSize eqSize eq1Size cmpSize k : Op
       (Option.map₂ max a
         (Option.map₂ (· + ·) b
           (Option.map₂ (· + ·) (Option.map₂ max eqSize (Option.map₂ max eq1Size cmpSize)) k))) := by
-  cases a <;> cases b <;> cases localSize <;> cases eqSize <;> cases eq1Size <;> cases cmpSize <;> cases k <;>
-    (simp_all [optionLe, wordSemOptionMax, wordSemOptionAdd]; all_goals omega)
+  cases a <;> cases b <;> cases localSize <;> cases eqSize <;> cases eq1Size <;> cases cmpSize <;> cases k
+  all_goals simp_all [optionLe, wordSemOptionMax, wordSemOptionAdd]
+  omega
 
 /-- Flapjack proof infrastructure for the equality-code simulation; no separate HOL declaration. -/
 private theorem equalTailStackBound (a b head e total : Option Nat)
@@ -57,8 +58,9 @@ private theorem equalTailStackBound (a b head e total : Option Nat)
     optionLe (Option.map₂ max (Option.map₂ max head (Option.map₂ (· + ·) b e))
       (Option.map₂ (· + ·) b total))
       (Option.map₂ max a (Option.map₂ (· + ·) b total)) := by
-  cases a <;> cases b <;> cases head <;> cases e <;> cases total <;>
-    (simp_all [optionLe]; all_goals omega)
+  cases a <;> cases b <;> cases head <;> cases e <;> cases total
+  all_goals simp_all [optionLe]
+  omega
 
 /-- Flapjack proof infrastructure for the equality-code simulation; no separate HOL declaration. -/
 private theorem tagMask_eq_slice {width : Nat} [NeZero width] (conf : Config)
@@ -101,7 +103,9 @@ private theorem shiftBytes {width : Nat} [NeZero width] (w : BitVec width) (good
 private theorem compareStackBound (a b e total : Option Nat) (h : optionLe e total) :
     optionLe (Option.map₂ max (Option.map₂ max a (Option.map₂ (· + ·) b e)) (Option.map₂ (· + ·) b e))
       (Option.map₂ max a (Option.map₂ (· + ·) b total)) := by
-  cases a <;> cases b <;> cases e <;> cases total <;> (simp_all [optionLe]; all_goals omega)
+  cases a <;> cases b <;> cases e <;> cases total
+  all_goals simp_all [optionLe]
+  omega
 
 /-- Flapjack proof infrastructure for the equality-code simulation; no separate HOL declaration. -/
 private theorem equalCode_same {width : Nat} [NeZero width] {C F : Type}

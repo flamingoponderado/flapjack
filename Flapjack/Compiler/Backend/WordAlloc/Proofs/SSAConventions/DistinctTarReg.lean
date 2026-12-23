@@ -168,7 +168,7 @@ theorem ssaCcTrans_distinctInst {width : Nat} [NeZero width]
     | _ =>
       simp +zetaDelta only [ssaCcTransInst, nextVarRename]
       simp_all +zetaDelta [everyInst, HolInst.ofWordLangInst, HolArith.ofWordLangArith,
-        distinctTarRegExact] <;> omega
+        distinctTarRegExact, Nat.pos_iff_ne_zero]
   · cases op <;> cases ad <;> simp +zetaDelta [ssaCcTransInst, nextVarRename, everyInst,
       HolInst.ofWordLangInst, distinctTarRegExact]
   · cases f <;> simp +zetaDelta only [ssaCcTransInst, nextVarRename] <;> (repeat' split) <;>
@@ -515,7 +515,7 @@ theorem ssaCcTrans_distinctTarReg {width : Nat} [NeZero width] :
     dsimp only [programDistinct]
     intros
     simp [ssaCcTrans, everyInst, nextVarRename, listNextVarRenameMove]
-    try (split <;> simp [everyInst])
+  split <;> simp [everyInst]
 
 /-- HOL `full_ssa_cc_trans_distinct_tar_reg` (`word_allocProofScript.sml:10953-10982`). -/
 @[hol "cakeml/compiler/backend/proofs/word_allocProofScript.sml"

@@ -306,7 +306,7 @@ theorem evaluateOk_force {C F : Type} (location index : Nat)
     (ok : stateOk s) (envOk : bvOkList s.refs env) :
     stateOk t ∧ evalResultOk t.refs result ∧ bvOkList t.refs env := by
   rw [evaluate] at run
-  repeat' first | split at run | contradiction
+  repeat' split at run
   all_goals simp_all [evalResultOk]
   all_goals try (rcases run with ⟨rfl, rfl⟩; simp_all [bvOkList])
   case h_3 =>

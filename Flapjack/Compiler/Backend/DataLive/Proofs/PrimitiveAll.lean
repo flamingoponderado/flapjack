@@ -44,10 +44,16 @@ private theorem stateRel_doAppAux {C F : Type} (source target : State C F) (live
   | ffi name => exact stateRel_doAppAux_ffi source target live name args related
   | intOp op =>
     rw [doAppAux_int_exact, doAppAux_int_exact]
-    split <;> (simp only [appRel, true_and]; try exact related)
+    split
+    · simp only [appRel]
+    · simp only [appRel, true_and]
+      exact related
   | wordOp op =>
     rw [doAppAux_word_exact, doAppAux_word_exact]
-    split <;> (simp only [appRel, true_and]; try exact related)
+    split
+    · simp only [appRel]
+    · simp only [appRel, true_and]
+      exact related
   | blockOp op => exact stateRel_doAppAux_block source target live op args related
   | globOp op => exact stateRel_doAppAux_global source target live op args related
   | memOp op => exact stateRel_doAppAux_memory source target live op args related

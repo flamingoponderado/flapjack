@@ -1470,7 +1470,7 @@ theorem evalForward_dec {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
           exact TreeForward_of_ret hTree rfl
       | true =>
           simp only [hs, ite_true] at hEval
-          try dsimp only at hEval
+          
           obtain ⟨resB, tB, hbody⟩ :
               ∃ (resB : Option (PanSemResultExact width))
                 (tB : PanSemStateFiniteExact width σ),
@@ -2097,7 +2097,7 @@ theorem evalForward_shMemStore {width : Nat} {σ : Type} [NeZero width] [Nonempt
                       cases wv2 with
                       | word bytes =>
                           simp only [hd, hs] at hEval
-                          try dsimp only at hEval
+                          
                           have hres0 := (Prod.mk.inj hEval).1
                           have ht0 := (Prod.mk.inj hEval).2
                           rw [evalTree,
@@ -2633,7 +2633,7 @@ theorem evalForward_shMemLoad {width : Nat} {σ : Type} [NeZero width] [Nonempty
                   cases kv with
                   | val _ =>
                       simp only [hd, hk] at hEval
-                      try dsimp only at hEval
+                      
                       have hres0 := (Prod.mk.inj hEval).1
                       have ht0 := (Prod.mk.inj hEval).2
                       rw [evalTree,
@@ -3073,7 +3073,7 @@ theorem evalForward_extCall {width : Nat} {σ : Type} [NeZero width] [Nonempty �
                                               cases w4 with
                                               | word arraySize =>
                                                   simp only [h1, h2, h3, h4] at hEval ⊢
-                                                  try dsimp only at hEval ⊢
+                                                  
                                                   have hreadCfg : readBytearrayWordHOL
                                                       (byteWidth := 8) configAddress
                                                       configSize.toNat
@@ -3118,7 +3118,7 @@ theorem evalForward_extCall {width : Nat} {σ : Type} [NeZero width] [Nonempty �
                                                           (s.memaddrs a)) s.be) with
                                                   | none =>
                                                       simp only [hr1] at hEval ⊢
-                                                      try dsimp only at hEval ⊢
+                                                      
                                                       have hres :=
                                                         (Prod.mk.inj hEval).1
                                                       have ht :=
@@ -3138,7 +3138,7 @@ theorem evalForward_extCall {width : Nat} {σ : Type} [NeZero width] [Nonempty �
                                                                 (s.memaddrs a)) s.be) with
                                                       | none =>
                                                           simp only [hr1, hr2] at hEval ⊢
-                                                          try dsimp only at hEval ⊢
+                                                          
                                                           have hres :=
                                                             (Prod.mk.inj hEval).1
                                                           have ht :=
@@ -3148,7 +3148,7 @@ theorem evalForward_extCall {width : Nat} {σ : Type} [NeZero width] [Nonempty �
                                                           exact TreeForward_of_ret rfl rfl
                                                       | some arrayBytes =>
                                                           simp only [hr1, hr2] at hEval ⊢
-                                                          try dsimp only at hEval ⊢
+                                                          
                                                           by_cases hExpl :
                                                               functionName.explode = []
                                                           · have hfn : functionName =

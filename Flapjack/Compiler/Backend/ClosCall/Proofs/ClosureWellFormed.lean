@@ -43,13 +43,12 @@ theorem destClosure_partialWellFormed (maxApp : Nat) (loco : Option Nat) (v : Va
     | some loc =>
       simp only [destClosure] at run
       split at run <;> try contradiction
-      split at run <;> try contradiction
-      simp only [Option.some.injEq, AppKind.partialApp.injEq] at run
+      split at run <;>
+        simp only [Option.some.injEq, reduceCtorEq, AppKind.partialApp.injEq] at run
       subst x
       simp only [valueWellFormed] at safe ⊢
       simp only [List.mem_append, or_imp, forall_and]
       exact ⟨⟨envSafe, safe.1⟩, safe.2⟩
-      simp_all
   | recclosure loc supplied captured fns index =>
     cases loc with
     | none => simp [valueWellFormed] at safe
@@ -57,13 +56,12 @@ theorem destClosure_partialWellFormed (maxApp : Nat) (loco : Option Nat) (v : Va
       simp only [destClosure] at run
       split at run <;> try contradiction
       split at run <;> try contradiction
-      split at run <;> try contradiction
-      simp only [Option.some.injEq, AppKind.partialApp.injEq] at run
+      split at run <;>
+        simp only [Option.some.injEq, reduceCtorEq, AppKind.partialApp.injEq] at run
       subst x
       simp only [valueWellFormed] at safe ⊢
       simp only [List.mem_append, or_imp, forall_and]
       exact ⟨⟨envSafe, safe.1⟩, safe.2⟩
-      simp_all
   | _ => simp [destClosure] at run
 
 /-- Canonical finite-map codec for the full-application code parameter. -/

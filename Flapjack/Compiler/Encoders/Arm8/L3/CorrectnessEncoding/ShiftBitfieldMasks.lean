@@ -125,7 +125,7 @@ theorem asr_mask (x : BitVec 64) (n : Nat) (hn : n < 64) :
   · have hge : 64 ≤ n + i := by omega
     have hni : ¬ n + i < 64 := by omega
     have h64 : ¬ 64 ≤ i := by omega
-    simp [h, hge, hni, h64, hi]
+    simp [h, hni, h64, hi]
 
 /-- The `Lsl` wmask: bits `n` through 63 set. -/
 def arm8LslMask (n : Nat) : BitVec 64 :=

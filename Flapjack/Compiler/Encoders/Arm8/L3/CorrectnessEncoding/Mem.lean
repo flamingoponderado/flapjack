@@ -301,7 +301,6 @@ theorem arm8ELoadStoreImm9_load (offset : BitVec 64) (unsigned_offset : Bool)
   split_ifs with hg
   all_goals first
     | rfl
-    | exact absurd hsx' ‹_›
     | (exfalso
        have h1 : (unsigned_offset && (offset == (BitVec.setWidth 64
            (holWordExtract 12 11 0 (offset >>> 3))) <<< 3)) = true := by
@@ -335,7 +334,6 @@ theorem arm8ELoadStoreImm9_store (offset : BitVec 64) (unsigned_offset : Bool)
   split_ifs with hg
   all_goals first
     | rfl
-    | exact absurd hsx' ‹_›
     | (exfalso
        have h1 : (unsigned_offset && (offset == (BitVec.setWidth 64
            (holWordExtract 12 11 0 (offset >>> 3))) <<< 3)) = true := by
@@ -1377,7 +1375,6 @@ theorem arm8ELoadStoreImm9_load32 (offset : BitVec 64) (unsigned_offset : Bool)
   split_ifs with hg
   all_goals first
     | rfl
-    | exact absurd hsx' ‹_›
     | (exfalso
        have h1 : (unsigned_offset && (offset == (BitVec.setWidth 64
            (holWordExtract 12 11 0 (offset >>> 2))) <<< 2)) = true := by
@@ -1431,7 +1428,6 @@ theorem arm8ELoadStoreImm9_store32 (offset : BitVec 64) (unsigned_offset : Bool)
   split_ifs with hg
   all_goals first
     | rfl
-    | exact absurd hsx' ‹_›
     | (exfalso
        have h1 : (unsigned_offset && (offset == (BitVec.setWidth 64
            (holWordExtract 12 11 0 (offset >>> 2))) <<< 2)) = true := by
@@ -1621,7 +1617,6 @@ theorem arm8ELoadStoreImm9_load8 (offset : BitVec 64) (unsigned_offset : Bool)
   split_ifs with hg
   all_goals first
     | rfl
-    | exact absurd hsx' ‹_›
     | (exfalso
        have h1 : (unsigned_offset && (offset == (BitVec.setWidth 64
            (holWordExtract 12 11 0 offset)) <<< 0)) = true := by
@@ -1676,7 +1671,6 @@ theorem arm8ELoadStoreImm9_store8 (offset : BitVec 64) (unsigned_offset : Bool)
   split_ifs with hg
   all_goals first
     | rfl
-    | exact absurd hsx' ‹_›
     | (exfalso
        have h1 : (unsigned_offset && (offset == (BitVec.setWidth 64
            (holWordExtract 12 11 0 offset)) <<< 0)) = true := by
@@ -2050,7 +2044,6 @@ theorem arm8ELoadStoreImm9_load16 (offset : BitVec 64) (unsigned_offset : Bool)
   split_ifs with hg
   all_goals first
     | rfl
-    | exact absurd hsx' ‹_›
     | (exfalso
        have h1 : (unsigned_offset && (offset == (BitVec.setWidth 64
            (holWordExtract 12 11 0 (offset >>> 1))) <<< 1)) = true := by
@@ -2104,7 +2097,6 @@ theorem arm8ELoadStoreImm9_store16 (offset : BitVec 64) (unsigned_offset : Bool)
   split_ifs with hg
   all_goals first
     | rfl
-    | exact absurd hsx' ‹_›
     | (exfalso
        have h1 : (unsigned_offset && (offset == (BitVec.setWidth 64
            (holWordExtract 12 11 0 (offset >>> 1))) <<< 1)) = true := by

@@ -204,7 +204,7 @@ theorem inst_select_exp_thm {width : Nat} [NeZero width] {C : Type} {F : Type} :
       simp only [everyVarExpHOL] at hev
       simp only [wordExp] at he
       rcases hwe : wordExp s e with _ | (a | ⟨_, _⟩)
-      all_goals first | (simp [hwe] at he; done) | skip
+      all_goals try (simp [hwe] at he; done)
       simp only [hwe] at he
       have tail : ∀ (off : BitVec width) (loc'' : Spt (WordLocW width)),
           wordExp { s with locals := loc'' } (.op .add [.var temp, .const off]) =
@@ -672,7 +672,7 @@ theorem instSel_aux (c : AsmConfigExact width) (temp : Nat) :
       rw [hs] at he
       simp only [everyVarHOL, Bool.and_eq_true, decide_eq_true_eq] at hv
       rcases hw : wordExp st exp with _ | (a | ⟨_, _⟩)
-      all_goals first | (simp only [hw, Prod.mk.injEq] at he; exact absurd he.1.symm herr) | skip
+      all_goals try (simp only [hw, Prod.mk.injEq] at he; exact absurd he.1.symm herr)
       rcases hg : getVar var st with _ | x
       · simp only [hw, hg, Prod.mk.injEq] at he; exact absurd he.1.symm herr
       simp only [hw, hg] at he
@@ -802,9 +802,10 @@ theorem instSel_aux (c : AsmConfigExact width) (temp : Nat) :
             evaluate (.shareInst op v e1) s = evaluate (.shareInst op v e2) s := by
         intro s e1 e2 h; rw [evaluate, evaluate, h]
       rcases hw : wordExp st exp with _ | (ad | ⟨_, _⟩)
-      all_goals first
-        | (rw [evaluate, hw] at he; simp only [Prod.mk.injEq] at he; exact absurd he.1.symm herr)
-        | skip
+      all_goals try
+        (rw [evaluate, hw] at he
+         simp only [Prod.mk.injEq] at he
+         exact absurd he.1.symm herr)
       have hc : wordExp st (.const ad) = some (.word ad) := by rw [wordExp]
       have he' : evaluate (.shareInst op v (.const ad)) st = (res, rst) := by
         rw [← hsi st exp _ (hw.trans hc.symm)]; exact he

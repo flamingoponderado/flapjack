@@ -19,7 +19,9 @@ noncomputable def pflat : List (List InferT × List InferT) → Bag (Term Atom)
   | ([], y :: ys) :: rest => bagInsert (encodeInferT y) (pflat (([], ys) :: rest))
   | (x :: xs, ys) :: rest => bagInsert (encodeInferT x) (pflat ((xs, ys) :: rest))
 termination_by work => sizeOf work
-decreasing_by all_goals simp_wf <;> omega
+decreasing_by
+  all_goals simp_wf
+  all_goals omega
 
 @[hol "cakeml/compiler/inference/unifyScript.sml" "FINITE_BAG_PFLAT"]
 theorem finitePflat (work : List (List InferT × List InferT)) : finiteBag (pflat work) := by

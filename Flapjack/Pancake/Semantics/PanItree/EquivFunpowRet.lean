@@ -2865,7 +2865,7 @@ private theorem mrecFunpowRetP_decCall {width : Nat} {σ : Type} [NeZero width]
                 rw [holMrecDecCallGen rt shape functionName arguments continuation s']
                 simp only [hargs, lookupCodeCanonicalHOL, hlook]
                 rw [hn1, holBind_funpow, holBind_ret]
-                try dsimp only
+                
                 rw [holMrecHandleDecCallRetLemma rt shape continuation returnShape s'
                   (.inr (none, bstHOL tBody))]
                 simp only []
@@ -2884,7 +2884,7 @@ private theorem mrecFunpowRetP_decCall {width : Nat} {σ : Type} [NeZero width]
                     rw [holMrecDecCallGen rt shape functionName arguments continuation s']
                     simp only [hargs, lookupCodeCanonicalHOL, hlook]
                     rw [hn1, holBind_funpow, holBind_ret]
-                    try dsimp only
+                    
                     rw [holMrecHandleDecCallRetLemma rt shape continuation returnShape s'
                       (.inr (some .break, bstHOL tBody))]
                     dsimp only
@@ -2901,7 +2901,7 @@ private theorem mrecFunpowRetP_decCall {width : Nat} {σ : Type} [NeZero width]
                     rw [holMrecDecCallGen rt shape functionName arguments continuation s']
                     simp only [hargs, lookupCodeCanonicalHOL, hlook]
                     rw [hn1, holBind_funpow, holBind_ret]
-                    try dsimp only
+                    
                     rw [holMrecHandleDecCallRetLemma rt shape continuation returnShape s'
                       (.inr (some .continue, bstHOL tBody))]
                     dsimp only
@@ -2921,7 +2921,7 @@ private theorem mrecFunpowRetP_decCall {width : Nat} {σ : Type} [NeZero width]
                     rw [holMrecDecCallGen rt shape functionName arguments continuation s']
                     simp only [hargs, lookupCodeCanonicalHOL, hlook]
                     rw [hn1, holBind_funpow, holBind_ret]
-                    try dsimp only
+                    
                     rw [holMrecHandleDecCallRetLemma rt shape continuation returnShape s'
                       (.inr (some .error, bstHOL tBody))]
                     dsimp only
@@ -2952,7 +2952,7 @@ private theorem mrecFunpowRetP_decCall {width : Nat} {σ : Type} [NeZero width]
                     rw [holMrecDecCallGen rt shape functionName arguments continuation s']
                     simp only [hargs, lookupCodeCanonicalHOL, hlook]
                     rw [hn1, holBind_funpow, holBind_ret]
-                    try dsimp only
+                    
                     rw [holMrecHandleDecCallRetLemma rt shape continuation returnShape s'
                       (.inr (some (.exception eid exn), bstHOL tBody))]
                     dsimp only
@@ -3052,7 +3052,7 @@ private theorem mrecFunpowRetP_decCall {width : Nat} {σ : Type} [NeZero width]
                       rw [holMrecDecCallGen rt shape functionName arguments continuation s']
                       simp only [hargs, lookupCodeCanonicalHOL, hlook]
                       rw [hn1, holBind_funpow, holBind_ret]
-                      try dsimp only
+                      
                       rw [holMrecHandleDecCallRetLemma rt shape continuation returnShape s'
                         (.inr (some (.returned retv), bstHOL tBody))]
                       simp only [hshape1, hshape2, and_true, ite_true]
@@ -3060,7 +3060,7 @@ private theorem mrecFunpowRetP_decCall {width : Nat} {σ : Type} [NeZero width]
                       rw [hn2, holBind_funpow, holBind_ret]
                       dsimp only
                       rw [holMrec_simps_ret]
-                      try dsimp only
+                      
                       rw [holTauIterateSucc]
                       rw [holTauIterateAdd]
                       rw [← hres, ht]
@@ -3080,7 +3080,7 @@ private theorem mrecFunpowRetP_decCall {width : Nat} {σ : Type} [NeZero width]
                         intro h
                         exact hnotAnd ⟨h.1, h.2⟩
                       simp only [hboolFalse] at hEval
-                      try simp only [] at hEval
+                      
                       have hres : res = some .error := (Prod.mk.inj hEval).1.symm
                       have ht : t = tBody := (Prod.mk.inj hEval).2.symm
                       have hioBody : tBody.ffi.ioEvents = ffi.ioEvents := by
@@ -3091,7 +3091,7 @@ private theorem mrecFunpowRetP_decCall {width : Nat} {σ : Type} [NeZero width]
                       rw [holMrecDecCallGen rt shape functionName arguments continuation s']
                       simp only [hargs, lookupCodeCanonicalHOL, hlook]
                       rw [hn1, holBind_funpow, holBind_ret]
-                      try dsimp only
+                      
                       rw [holMrecHandleDecCallRetLemma rt shape continuation returnShape s'
                         (.inr (some (.returned retv), bstHOL tBody))]
                       simp only [hcondFalse, ite_false, holMrec_simps_ret]
@@ -3214,7 +3214,7 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                     ((extHOL s' k ffi).callEntryStateHOLFinite newLocals)
                     calleeProgram = (resBody, postState) := ⟨_, _, Prod.mk.eta.symm⟩
             rw [hbodyOut] at hEval
-            try dsimp only at hEval
+            
             have hclockS : s.clock ≠ 0 := by
               rw [show s.clock = k from by
                 rw [hsExt]
@@ -3256,7 +3256,7 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                 rw [holMrecCallGen callType functionName arguments s']
                 simp only [hargs, lookupCodeCanonicalHOL, hlook]
                 rw [hn1, holBind_funpow, holBind_ret]
-                try dsimp only
+                
                 rw [holMrecHandleCallRetLemma callType returnShape s'
                   (.inr (none, bstHOL postState))]
                 dsimp only
@@ -3275,7 +3275,7 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                     rw [holMrecCallGen callType functionName arguments s']
                     simp only [hargs, lookupCodeCanonicalHOL, hlook]
                     rw [hn1, holBind_funpow, holBind_ret]
-                    try dsimp only
+                    
                     rw [holMrecHandleCallRetLemma callType returnShape s'
                       (.inr (some .break, bstHOL postState))]
                     dsimp only
@@ -3292,7 +3292,7 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                     rw [holMrecCallGen callType functionName arguments s']
                     simp only [hargs, lookupCodeCanonicalHOL, hlook]
                     rw [hn1, holBind_funpow, holBind_ret]
-                    try dsimp only
+                    
                     rw [holMrecHandleCallRetLemma callType returnShape s'
                       (.inr (some .continue, bstHOL postState))]
                     dsimp only
@@ -3312,7 +3312,7 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                     rw [holMrecCallGen callType functionName arguments s']
                     simp only [hargs, lookupCodeCanonicalHOL, hlook]
                     rw [hn1, holBind_funpow, holBind_ret]
-                    try dsimp only
+                    
                     rw [holMrecHandleCallRetLemma callType returnShape s'
                       (.inr (some .error, bstHOL postState))]
                     dsimp only
@@ -3340,11 +3340,11 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                         rw [holMrecCallGen callType functionName arguments s']
                         simp only [hargs, lookupCodeCanonicalHOL, hlook]
                         rw [hn1, holBind_funpow, holBind_ret]
-                        try dsimp only
+                        
                         rw [holMrecHandleCallRetLemma callType returnShape s'
                           (.inr (some (.returned retv), bstHOL postState))]
                         simp only [hs, ite_true]
-                        try dsimp only
+                        
                         rw [holTauIterateSucc, hres, ht]
                     | true =>
                         simp only [hs, ite_true] at hEval
@@ -3368,12 +3368,12 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                               Option (MlS × MlS × ProgHOL width))) functionName arguments s']
                             simp only [hargs, lookupCodeCanonicalHOL, hlook]
                             rw [hn1, holBind_funpow, holBind_ret]
-                            try dsimp only
+                            
                             rw [holMrecHandleCallRetLemma (none : Option (Option (VarKind × MlS) ×
                               Option (MlS × MlS × ProgHOL width))) returnShape s'
                               (.inr (some (.returned retv), bstHOL postState))]
                             simp only [hs, Bool.true_eq_false, ite_false]
-                            try dsimp only
+                            
                             rw [holTauIterateSucc, hres, ht, bstHOL_emptyLocals]
                         | some inner =>
                             rcases inner with ⟨kindOpt, handlerOpt⟩
@@ -3396,12 +3396,12 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                                   functionName arguments s']
                                 simp only [hargs, lookupCodeCanonicalHOL, hlook]
                                 rw [hn1, holBind_funpow, holBind_ret]
-                                try dsimp only
+                                
                                 rw [holMrecHandleCallRetLemma (some (none, handlerOpt))
                                   returnShape s'
                                   (.inr (some (.returned retv), bstHOL postState))]
                                 simp only [hs, Bool.true_eq_false, ite_false]
-                                try dsimp only
+                                
                                 rw [holTauIterateSucc, hres, ht]
                                 rw [bstHOL_setLocals, hlocals]
                                 have hloc : s.locals = s'.locals := by
@@ -3442,13 +3442,13 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                                       functionName arguments s']
                                     simp only [hargs, lookupCodeCanonicalHOL, hlook]
                                     rw [hn1, holBind_funpow, holBind_ret]
-                                    try dsimp only
+                                    
                                     rw [holMrecHandleCallRetLemma
                                       (some (some (kind, name), handlerOpt)) returnShape s'
                                       (.inr (some (.returned retv), bstHOL postState))]
                                     simp only [hs, Bool.true_eq_false, ite_false, hvalid,
                                       ite_true]
-                                    try dsimp only
+                                    
                                     rw [holTauIterateSucc, hres, ht, bstHOL_setKvar,
                                       bstHOL_setLocals, hlocals]
                                     have hloc : s.locals = s'.locals := by
@@ -3471,20 +3471,20 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                                       functionName arguments s']
                                     simp only [hargs, lookupCodeCanonicalHOL, hlook]
                                     rw [hn1, holBind_funpow, holBind_ret]
-                                    try dsimp only
+                                    
                                     rw [holMrecHandleCallRetLemma
                                       (some (some (kind, name), handlerOpt)) returnShape s'
                                       (.inr (some (.returned retv), bstHOL postState))]
                                     simp only [hs, Bool.true_eq_false, hvalid,
                                       Bool.false_eq_true, ite_false]
-                                    try dsimp only
+                                    
                                     rw [holTauIterateSucc, hres, ht]
                 | exception eid exn =>
                     simp only [] at hEval
                     cases callType with
                     | none =>
                         dsimp only at hEval
-                        try simp only [] at hEval
+                        
                         have hres : res = some (.exception eid exn) :=
                           (Prod.mk.inj hEval).1.symm
                         have ht : t = emptyLocalsHOLFinite postState :=
@@ -3500,7 +3500,7 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                           Option (MlS × MlS × ProgHOL width))) functionName arguments s']
                         simp only [hargs, lookupCodeCanonicalHOL, hlook]
                         rw [hn1, holBind_funpow, holBind_ret]
-                        try dsimp only
+                        
                         rw [holMrecHandleCallRetLemma (none : Option (Option (VarKind × MlS) ×
                           Option (MlS × MlS × ProgHOL width))) returnShape s'
                           (.inr (some (.exception eid exn), bstHOL postState))]
@@ -3511,7 +3511,7 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                         cases handlerOpt with
                         | none =>
                             dsimp only at hEval
-                            try simp only [] at hEval
+                            
                             have hres : res = some (.exception eid exn) :=
                               (Prod.mk.inj hEval).1.symm
                             have ht : t = emptyLocalsHOLFinite postState :=
@@ -3528,7 +3528,7 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                               functionName arguments s']
                             simp only [hargs, lookupCodeCanonicalHOL, hlook]
                             rw [hn1, holBind_funpow, holBind_ret]
-                            try dsimp only
+                            
                             rw [holMrecHandleCallRetLemma (some (kindOpt, none))
                               returnShape s'
                               (.inr (some (.exception eid exn), bstHOL postState))]
@@ -3561,14 +3561,14 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                                       handlerProgram))) functionName arguments s']
                                   simp only [hargs, lookupCodeCanonicalHOL, hlook]
                                   rw [hn1, holBind_funpow, holBind_ret]
-                                  try dsimp only
+                                  
                                   rw [holMrecHandleCallRetLemma
                                     (some (kindOpt, some (handlerId, handlerVar,
                                       handlerProgram))) returnShape s'
                                     (.inr (some (.exception eid exn), bstHOL postState))]
                                   dsimp only
                                   rw [ite_eq_left he]
-                                  try dsimp only
+                                  
                                   rw [hsl]
                                   dsimp only
                                   rw [holTauIterateSucc, hres, ht]
@@ -3601,7 +3601,7 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                                             handlerProgram = (resH, tH) :=
                                       ⟨_, _, Prod.mk.eta.symm⟩
                                     rw [hhOut] at hEval
-                                    try simp only [] at hEval
+                                    
                                     have hres : res = resH :=
                                       (Prod.mk.inj hEval).1.symm
                                     have ht : t = tH :=
@@ -3696,22 +3696,22 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                                         handlerProgram))) functionName arguments s']
                                     simp only [hargs, lookupCodeCanonicalHOL, hlook]
                                     rw [hn1, holBind_funpow, holBind_ret]
-                                    try dsimp only
+                                    
                                     rw [holMrecHandleCallRetLemma
                                       (some (kindOpt, some (handlerId, handlerVar,
                                         handlerProgram))) returnShape s'
                                       (.inr (some (.exception eid exn), bstHOL postState))]
                                     dsimp only
                                     rw [ite_eq_left he]
-                                    try dsimp only
+                                    
                                     rw [hsl]
                                     simp only [hcond.1, hcond.2, and_true, ite_true]
-                                    try dsimp only
+                                    
                                     rw [holTauIterateSucc]
                                     rw [hnH, holBind_funpow, holBind_ret]
                                     dsimp only
                                     rw [holMrec_simps_ret]
-                                    try dsimp only
+                                    
                                     rw [holTauIterateSucc]
                                     rw [holTauIterateAdd]
                                     rw [hres, ht]
@@ -3727,7 +3727,7 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                                       intro h
                                       exact hnotBoth ⟨h.1, h.2⟩
                                     simp only [hboolFalse] at hEval
-                                    try simp only [] at hEval
+                                    
                                     have hres : res = some .error :=
                                       (Prod.mk.inj hEval).1.symm
                                     have ht : t = postState := (Prod.mk.inj hEval).2.symm
@@ -3742,20 +3742,20 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                                         handlerProgram))) functionName arguments s']
                                     simp only [hargs, lookupCodeCanonicalHOL, hlook]
                                     rw [hn1, holBind_funpow, holBind_ret]
-                                    try dsimp only
+                                    
                                     rw [holMrecHandleCallRetLemma
                                       (some (kindOpt, some (handlerId, handlerVar,
                                         handlerProgram))) returnShape s'
                                       (.inr (some (.exception eid exn), bstHOL postState))]
                                     dsimp only
                                     rw [ite_eq_left he]
-                                    try dsimp only
+                                    
                                     rw [hsl]
                                     simp only [hpropFalse, ite_false]
-                                    try dsimp only
+                                    
                                     rw [holTauIterateSucc, hres, ht]
                             · rw [ite_eq_right he] at hEval
-                              try simp only [] at hEval
+                              
                               have hres : res = some (.exception eid exn) :=
                                 (Prod.mk.inj hEval).1.symm
                               have ht : t = emptyLocalsHOLFinite postState :=
@@ -3773,14 +3773,14 @@ private theorem mrecFunpowRetP_call {width : Nat} {σ : Type} [NeZero width]
                                   handlerProgram))) functionName arguments s']
                               simp only [hargs, lookupCodeCanonicalHOL, hlook]
                               rw [hn1, holBind_funpow, holBind_ret]
-                              try dsimp only
+                              
                               rw [holMrecHandleCallRetLemma
                                 (some (kindOpt, some (handlerId, handlerVar,
                                   handlerProgram))) returnShape s'
                                 (.inr (some (.exception eid exn), bstHOL postState))]
                               dsimp only
                               rw [ite_eq_right he]
-                              try dsimp only
+                              
                               rw [holTauIterateSucc, hres, ht, bstHOL_emptyLocals]
 
 private theorem mrecFunpowRetP_eval {width : Nat} {σ : Type} [NeZero width]

@@ -91,7 +91,7 @@ theorem blockBoolean_error {C F : Type} (op : BlockBoolean) (args : List ClosSem
       | nil =>
         simp [BlockBoolean.op, ClosSem.doApp, ClosSem.applyBlock] at run
         try (exact run.symm)
-        all_goals repeat' (split at run <;> simp_all)
+        repeat' (split at run <;> simp_all)
       | cons c rest => simpa [BlockBoolean.op, ClosSem.doApp, ClosSem.applyBlock] using run.symm
 
 /-- Evaluation executes the arguments before a Boolean block primitive. -/

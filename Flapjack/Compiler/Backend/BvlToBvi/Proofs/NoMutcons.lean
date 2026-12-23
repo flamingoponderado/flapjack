@@ -285,7 +285,7 @@ theorem compileSingSource_noMutcons (start : Nat) (exp : Bvl.Exp) :
           (auxNoMutcons_fresh n3 (destLet body).1.length inner ib.1))
 termination_by expBudget exp
 decreasing_by
-  all_goals try simp only [expBudget]
+  all_goals simp only [expBudget]
   all_goals try (have := destLetBudget' body)
   all_goals omega
 

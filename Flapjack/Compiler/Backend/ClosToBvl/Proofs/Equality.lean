@@ -240,7 +240,7 @@ theorem doEq_nonClosure_closure {maxApp : Nat} {f : HolFiniteMapExact Nat Nat}
 mutual
 private theorem doEqSymCore {α : Type} (refs : HolFiniteMapExact Nat (BvlSem.Ref α))
     (x y : BvlSem.Value) : BvlSem.doEq refs x y = BvlSem.doEq refs y x := by
-  cases x <;> cases y <;> simp only [BvlSem.doEq] <;> try rfl
+  cases x <;> cases y <;> simp only [BvlSem.doEq]
   case number.number => simp [eq_comm]
   case word64.word64 => simp [eq_comm]
   case block.block a xs b ys =>

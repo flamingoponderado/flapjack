@@ -385,11 +385,9 @@ theorem typeDTypeDCanon :
       rw [idsMapped] at ctorEq
       refine ⟨ids.idxOf, ⟨nsEmpty, buildCtorTenv (nsAppend mappedTypes mapped.t) defs newIds, mappedTypes⟩,
         outputBound, noPrim, finiteIds, ?_, ?_, ?_⟩
-      · change Set.BijOn ids.idxOf {id | id ∈ ids} (fun id => id < ({id | id ∈ ids} : Set Nat).ncard)
-        rw [cardIds]
+      · rw [cardIds]
         exact bijIds
-      · change TypeDCanon n mapped (.dtype loc defs) ({id | id ∈ ids} : Set Nat).ncard _
-        rw [cardIds, arity]
+      · rw [cardIds, arity]
         exact TypeDCanon.datatype n newIds mapped defs mappedTypes loc primitiveBound rfl mappedValid rfl
       · have envEq : remapTenv ext
             ⟨nsEmpty, buildCtorTenv (nsAppend newTypes env.t) defs ids, newTypes⟩ =

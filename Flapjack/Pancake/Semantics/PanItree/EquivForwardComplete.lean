@@ -215,7 +215,7 @@ private theorem evalForward_call {width : Nat} {σ : Type} [NeZero width] [Nonem
                 rw [hTreeEq]
                 exact TreeForward_tau hBind
             | some r =>
-                try dsimp only at hEval
+                
                 cases r with
                 | error =>
                     dsimp only at hEval
@@ -328,7 +328,7 @@ private theorem evalForward_call {width : Nat} {σ : Type} [NeZero width] [Nonem
                     dsimp only at hEval
                     cases hs : shapeEqHOL (shapeOfHOLExact retv) returnShape with
                     | false =>
-                        try dsimp only at hEval
+                        
                         simp only [hs, Bool.false_eq_true, ite_false] at hEval
                         have hres : res = some .error := (Prod.mk.inj hEval).1.symm
                         have ht : t = postState := (Prod.mk.inj hEval).2.symm
@@ -370,7 +370,7 @@ private theorem evalForward_call {width : Nat} {σ : Type} [NeZero width] [Nonem
                         rw [hTreeEq]
                         exact TreeForward_tau hBind
                     | true =>
-                        try dsimp only at hEval
+                        
                         simp only [hs, ite_true] at hEval
                         cases callType with
                         | none =>
@@ -422,7 +422,7 @@ private theorem evalForward_call {width : Nat} {σ : Type} [NeZero width] [Nonem
                             rw [hTreeEq]
                             exact TreeForward_tau hBind
                         | some inner =>
-                            try dsimp only at hEval
+                            
                             rcases inner with ⟨kindOpt, handlerOpt⟩
                             cases kindOpt with
                             | none =>
@@ -647,7 +647,7 @@ private theorem evalForward_call {width : Nat} {σ : Type} [NeZero width] [Nonem
                         rw [hTreeEq]
                         exact TreeForward_tau hBind
                     | some inner =>
-                        try dsimp only at hEval
+                        
                         rcases inner with ⟨kindOpt, handlerOpt⟩
                         cases handlerOpt with
                         | none =>
@@ -1102,7 +1102,7 @@ private theorem evalForward_decCall {width : Nat} {σ : Type} [NeZero width] [No
       (fun address => Classical.propDecidable ((bstHOL s).memaddrs address)) e) with
   | none =>
       simp only [hargs] at hEval
-      try dsimp only at hEval
+      
       have hres : res = some .error := (Prod.mk.inj hEval).1.symm
       have ht : t = s := (Prod.mk.inj hEval).2.symm
       rw [hres, ht]
@@ -1117,7 +1117,7 @@ private theorem evalForward_decCall {width : Nat} {σ : Type} [NeZero width] [No
           functionName values with
       | none =>
           simp only [hlook] at hEval
-          try dsimp only at hEval
+          
           have hres : res = some .error := (Prod.mk.inj hEval).1.symm
           have ht : t = s := (Prod.mk.inj hEval).2.symm
           rw [hres, ht]

@@ -294,8 +294,7 @@ theorem ror64_and_ones (v : BitVec 64) (n : Nat) (hn : n < 64) :
     Nat.testBit_two_pow_sub_one, ones, hi, decide_true, Bool.true_and]
   by_cases hin : i < 64 - n
   · have htr : n + i < 64 := by omega
-    have htr' : i - (64 - n) < 64 := by omega
-    simp [hin, htr, htr', BitVec.getLsbD_ushiftRight]
+    simp [hin, htr, BitVec.getLsbD_ushiftRight]
   · have hge : n + i ≥ 64 := by omega
     simp [hin, BitVec.getLsbD_ushiftRight, getLsbD_of_ge hge v]
 

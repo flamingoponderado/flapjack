@@ -2823,7 +2823,6 @@ private theorem finishFnCreation {C F : Type} (name : Flapjack.Basis.Pure.MlStri
   have maxEq := stateRel_maxApp g1 l1 s0 t0 states
   have targetArity : arity ≤ t0.maxApp ∧ arity ≠ 0 := by simpa [← maxEq] using validArity
   have valWell : valueWellFormed g1 l1 t0.code (.closure (some loc) [] env1 arity body) := by
-    change valueWellFormed g1 (fun x => x ∈ l1) t0.code (.closure (some loc) [] env1 arity body)
     rw [valueWellFormed.eq_3]
     exact ⟨by simp, envWell, ⟨[(arity, out)], group⟩⟩
   have valRelated : valueRel g1 l1 t0.code (.closure (some loc) [] env1 arity body)
@@ -3854,7 +3853,6 @@ private theorem recursiveClosuresWellFormed (g : State) (allowed : Set Nat)
       valueWellFormed g allowed code value := by
   intro value member
   obtain ⟨i, _, rfl⟩ := List.mem_map.mp member
-  change valueWellFormed g (fun x => x ∈ allowed) code (.recclosure (some loc) [] env1 fns1 i)
   rw [valueWellFormed.eq_4]
   exact ⟨by simp, envWell, ⟨fns2, group⟩⟩
 

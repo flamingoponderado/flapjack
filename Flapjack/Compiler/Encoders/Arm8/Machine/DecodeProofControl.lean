@@ -829,13 +829,15 @@ theorem encodeInsn_loadStoreImmediateUnsigned (size : Nat) (regsizeWord : Bool)
       some ((fields [(2, size), (6, 57), (2, loadStoreOpc memop),
         (12, (offset >>> size).toNat % 4096), (5, rn), (5, rt)]).setWidth 64) := by
   unfold encodeInsn
-  rw [show encodeInsn32 (.loadStoreImmediate size regsizeWord memop false true offset rn rt)
+  have hd : encodeInsn32 (.loadStoreImmediate size regsizeWord memop false true offset rn rt)
       = some (fields [(2, size), (6, 57), (2, loadStoreOpc memop),
-          (12, (offset >>> size).toNat % 4096), (5, rn), (5, rt)]) by
+          (12, (offset >>> size).toNat % 4096), (5, rn), (5, rt)]) := by
     simp only [encodeInsn32, loadStoreOpc]
-    cases memop <;>
-      (rw [ite_eq_left (by simp only [Bool.true_and]; exact decide_eq_true hshape)] <;>
-       simp)]
+    cases memop
+    · rw [ite_eq_left (by simp only [Bool.true_and]; exact decide_eq_true hshape)]
+      simp
+    · rw [ite_eq_left (by simp only [Bool.true_and]; exact decide_eq_true hshape)]
+  rw [hd]
   rfl
 
 /-- The 64-bit carrier form of the decoder inverts the encoder's carrier form. -/
@@ -1023,13 +1025,15 @@ theorem encodeInsn_loadStoreImmediateSigned (size : Nat) (regsizeWord : Bool)
       some ((fields [(2, size), (6, 56), (2, loadStoreOpc memop), (1, 0),
         (9, offset.toNat % 512), (1, 0), (1, 0), (5, rn), (5, rt)]).setWidth 64) := by
   unfold encodeInsn
-  rw [show encodeInsn32 (.loadStoreImmediate size regsizeWord memop false false offset rn rt)
+  have hd : encodeInsn32 (.loadStoreImmediate size regsizeWord memop false false offset rn rt)
       = some (fields [(2, size), (6, 56), (2, loadStoreOpc memop), (1, 0),
-          (9, offset.toNat % 512), (1, 0), (1, 0), (5, rn), (5, rt)]) by
+          (9, offset.toNat % 512), (1, 0), (1, 0), (5, rn), (5, rt)]) := by
     simp only [encodeInsn32, loadStoreOpc]
-    cases memop <;>
-      (rw [ite_eq_right (by simp), ite_eq_left hfits] <;>
-       simp)]
+    cases memop
+    · rw [ite_eq_right (by simp), ite_eq_left hfits]
+      simp
+    · rw [ite_eq_right (by simp), ite_eq_left hfits]
+  rw [hd]
   rfl
 
 /-- The 64-bit carrier form of the decoder inverts the encoder's carrier form. -/

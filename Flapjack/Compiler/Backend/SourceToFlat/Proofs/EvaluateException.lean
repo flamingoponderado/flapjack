@@ -109,8 +109,7 @@ theorem idxRangeRel_installException {C : Type}
     · 
       simp only [idxBlock, Set.mem_ofPred_eq]
       omega
-    · change ¬ (start.eidx, .exception) ∈ idxBlock { start with eidx := start.eidx + 1 } finish
-      simp only [idxBlock, Set.mem_ofPred_eq]
+    · simp only [idxBlock, Set.mem_ofPred_eq]
       omega
   · intro cn t bound ⟨key, found⟩
     by_cases same : key = ((start.eidx, none), arity)

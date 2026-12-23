@@ -592,7 +592,7 @@ theorem sfMotive_same (s s' : WordSemStateFiniteExact width C F) (res : Option (
     (hst : s'.stack = s.stack) (hh : s'.handler = s.handler)
     (hres : ∀ x y, res ≠ some (.exception x y)) : sfMotive s res s' := by
   rcases res with _ | ⟨x, ys⟩ | ⟨x, y⟩ | k | k | _ | _ | _ | _ <;> simp only [sfMotive] <;>
-    first | trivial | exact absurd rfl (hres x y) |
+    first | exact absurd rfl (hres x y) |
       exact ⟨hst ▸ forall₂_sfGcConsts_refl _, hh⟩
 
 /-- Any result outside `NONE`/`Result`/`Exception`/`Break`/`Continue` satisfies the motive. -/
@@ -739,7 +739,7 @@ theorem sfMotive_start_eq {s s' t : WordSemStateFiniteExact width C F} {r : Opti
 theorem sfMotive_end_eq {s t t' : WordSemStateFiniteExact width C F} {r : Option (WordSemResult width)}
     (hst : t'.stack = t.stack) (hh : t'.handler = t.handler) (h : sfMotive s r t) : sfMotive s r t' := by
   rcases r with _ | ⟨x, ys⟩ | ⟨x, y⟩ | k | k | _ | _ | _ | _ <;> simp only [sfMotive] at h ⊢ <;>
-    first | trivial | (rw [hst, hh]; exact h)
+    first | (rw [hst, hh]; exact h)
 
 set_option linter.unusedSimpArgs false in
 /-- Recursive core of HOL `evaluate_sf_gc_consts`, by recursion on HOL's

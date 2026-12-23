@@ -228,7 +228,7 @@ theorem holNondivNotTimeout {width : Nat} {σ : Type} [NeZero width]
             have hresSub := ih n' (by omega) fs first s result state' hT
             cases result with
             | none =>
-                try dsimp only at hK
+                
                 cases h2 : n'' with
                 | zero =>
                     rw [h2, Function.iterate_zero_apply, holLtreeTau] at hK
@@ -257,7 +257,7 @@ theorem holNondivNotTimeout {width : Nat} {σ : Type} [NeZero width]
                     refine ltreeRetNoTimeout ?_ hK2
                     exact hres2
             | some result =>
-                try dsimp only at hK
+                
                 refine ltreeRetNoTimeout ?_ hK
                 exact hresSub
     | ite guard thenBranch elseBranch =>

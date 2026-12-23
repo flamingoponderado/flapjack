@@ -616,8 +616,7 @@ theorem idxRangeRel_installTypeTable {C : Type}
     · 
       simp only [idxBlock, Set.mem_ofPred_eq]
       omega
-    · change ¬ (start.tidx, .type) ∈ idxBlock { start with tidx := start.tidx + 1 } finish
-      simp only [idxBlock, Set.mem_ofPred_eq]
+    · simp only [idxBlock, Set.mem_ofPred_eq]
       omega
   · intro name stamp bound found
     exact types name stamp (by omega) found

@@ -191,8 +191,7 @@ theorem idxRangeRel_fillSlot {C : Type}
   · 
     simp only [idxBlock, Set.mem_ofPred_eq]
     omega
-  · change ¬ (start.vidx, .variable) ∈ idxBlock { start with vidx := start.vidx + 1 } finish
-    simp only [idxBlock, Set.mem_ofPred_eq]
+  · simp only [idxBlock, Set.mem_ofPred_eq]
     omega
 
 /-- Restore the caller's reserved index block after an incremental Eval

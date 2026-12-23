@@ -130,7 +130,12 @@ theorem evaluate_compileFields_frame :
       rw [evaluate_ite_read, evaluate_ite_read, cf_getVar, cf_getVarImm]
       rcases getVar r1 s with _ | x <;> rcases WordSemStateFiniteExact.getVarImm ri s with _ | y <;>
         simp only
-      rcases wordSemWordCmp cmp x y with _ | _ | _ <;> simp only <;> first | rfl | exact e1 | exact e2
+      rcases wordSemWordCmp cmp x y with _ | _ | _
+      · simp only
+      · simp only
+        exact e2
+      · simp only
+        exact e1
   | .loop names c exitNames, s, hni, hc => by
       have hni' := hni
       simp only [noInstallSubprogsHOL, notCreatedSubprogsWithMemOp] at hni'

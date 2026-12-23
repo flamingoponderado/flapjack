@@ -284,7 +284,7 @@ theorem ttr_call_some {width : Nat} [NeZero width] {C : Type} {F : Type}
   have hdr : everyInst (fun i => distinctTarRegExact (HolInst.ofWordLangInst i))
       retHandler = true := by
     rcases handler with _ | ⟨_, _, _, _⟩ <;>
-      simp only [everyInst, Bool.and_eq_true] at hd <;> first | exact hd | exact hd.1
+      simp only [everyInst, Bool.and_eq_true] at hd <;> exact hd.1
   have hsel : threeToTwoReg (.call (some (n, names, retHandler, l1, l2)) dest args handler) =
       .call (some (n, names, threeToTwoReg retHandler, l1, l2)) dest args
         (handler.map (fun hv => (hv.1, threeToTwoReg hv.2.1, hv.2.2.1, hv.2.2.2))) := by

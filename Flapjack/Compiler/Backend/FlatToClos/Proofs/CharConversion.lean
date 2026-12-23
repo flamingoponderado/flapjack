@@ -28,7 +28,7 @@ theorem intToChar_body_related {C F : Type} (source : FlatSem.State C F) (target
     FlatSem.flatToValue, FlatSem.valueToFlat, SemanticPrimitivesHOL.doApp_fromTo_core, SemanticPrimitivesHOL.doAppNumericCore,
     ClosSem.evaluate, ClosSem.fixClock, ClosSem.doApp, ClosSem.applyBlock, ClosSem.applyNumeric, ClosSem.doIntApp,
     ClosSem.boolValue, ClosSem.asBool, BackendCommon.trueTag, BackendCommon.falseTag, low, high, states]
-  all_goals first | exact .raise (.con .nil) | skip
+  all_goals try exact .raise (.con .nil)
   have nonnegative : 0 ≤ value := by omega
   have inRange : value.toNat < 256 := by omega
   have related := ValueRel.char (BitVec.ofNat 8 value.toNat)

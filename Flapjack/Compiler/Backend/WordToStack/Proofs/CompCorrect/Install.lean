@@ -329,12 +329,13 @@ theorem compCorrectInstall {width : Nat} [NeZero width] {C F : Type}
     rcases hdf : wordSemBufferFlush (outBw := width) source.dataBuffer w3 w4 with _ | ⟨data, db⟩ <;>
     simp only [hcf, hdf, Prod.mk.injEq] at execution <;>
     try exact absurd execution.1.symm notError
-  rcases hsc : source.compile (bm0, cfg) progs with _ | ⟨bytes', data', cfg'⟩ <;>
-    rcases progs with _ | ⟨⟨kk, argc, prog⟩, rest⟩ <;>
-    simp only [hsc, Prod.mk.injEq] at execution <;>
-    try first
-      | exact absurd execution.1.symm notError
-      | exact absurd (congrArg Prod.fst execution).symm notError
+  rcases hsc : source.compile (bm0, cfg) progs with _ | ⟨bytes', data', cfg'⟩
+  · simp only [hsc, Prod.mk.injEq] at execution
+    exact absurd execution.1.symm notError
+  rcases progs with _ | ⟨⟨kk, argc, prog⟩, rest⟩
+  · simp only [hsc, Prod.mk.injEq] at execution
+    exact absurd execution.1.symm notError
+  simp only [hsc] at execution
   by_cases hcond : bytes = bytes' ∧ data = data' ∧
       (holShiftSeq 1 source.compileOracle 0).1 = cfg'
   swap

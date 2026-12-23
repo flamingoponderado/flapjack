@@ -315,7 +315,7 @@ decreasing_by
   all_goals simp_wf
   all_goals try simp only [handleSize]
   all_goals have h := handleSize_nonzero d
-  all_goals try omega
+  all_goals omega
 end
 
 /-- Handler simplification introduces no code labels in expressions, lists, or handlers. -/

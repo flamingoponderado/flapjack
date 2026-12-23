@@ -72,7 +72,23 @@ private theorem byteShiftRun {width : Nat} [NeZero width] {C F : Type}
       (none, target.setVar (adjustVar dest) (.word (smallnum (Int.ofNat (shift8Lookup sh byte amount).toNat)))) := by
   simp only [smallnum_byte, bitFourMulEqShift] at found ⊢
   rcases good with h | h <;> subst width <;> cases sh with
-  | lsl | lsr | asr =>
+  | lsl =>
+    by_cases hn : amount < 8
+    · interval_cases amount <;>
+        simp [assignWordShiftW8, WordSemStateFiniteExact.evaluate, WordSemStateFiniteExact.wordExp,
+          shiftN, wordShiftHOL, found, shift8Lookup]
+      all_goals
+        congr 2
+        apply BitVec.eq_of_getLsbD_eq
+        intro j hj
+        simp only [BitVec.getLsbD_ushiftRight, BitVec.getLsbD_shiftLeft,
+          BitVec.getLsbD_setWidth]
+        interval_cases j <;> simp_all
+    · have hn8 : 8 ≤ amount := by omega
+      simp [assignWordShiftW8, WordSemStateFiniteExact.evaluate, WordSemStateFiniteExact.wordExp,
+        shiftN, wordShiftHOL, found, shift8Lookup, Nat.min_eq_right hn8,
+        BitVec.shiftLeft_eq_zero hn8]
+  | lsr | asr =>
     by_cases hn : amount < 8
     · interval_cases amount <;>
         simp [assignWordShiftW8, WordSemStateFiniteExact.evaluate, WordSemStateFiniteExact.wordExp,
@@ -87,14 +103,13 @@ private theorem byteShiftRun {width : Nat} [NeZero width] {C F : Type}
     · have hn8 : 8 ≤ amount := by omega
       simp [assignWordShiftW8, WordSemStateFiniteExact.evaluate, WordSemStateFiniteExact.wordExp,
         shiftN, wordShiftHOL, found, shift8Lookup, Nat.min_eq_right hn8,
-        BitVec.shiftLeft_eq_zero hn8, BitVec.ushiftRight_eq_zero hn8, byteAsrSat byte amount hn8]
-      all_goals
-        congr 2
-        apply BitVec.eq_of_getLsbD_eq
-        intro j hj
-        simp only [BitVec.getLsbD_ushiftRight, BitVec.getLsbD_shiftLeft,
-          BitVec.getLsbD_setWidth, BitVec.getLsbD_sshiftRight]
-        interval_cases j <;> simp_all [BitVec.msb_eq_getMsbD_zero]
+        BitVec.ushiftRight_eq_zero hn8, byteAsrSat byte amount hn8]
+      congr 2
+      apply BitVec.eq_of_getLsbD_eq
+      intro j hj
+      simp only [BitVec.getLsbD_ushiftRight, BitVec.getLsbD_shiftLeft,
+        BitVec.getLsbD_setWidth, BitVec.getLsbD_sshiftRight]
+      interval_cases j <;> simp_all [BitVec.msb_eq_getMsbD_zero]
   | ror =>
     simp only [WordSemStateFiniteExact.getVar] at found
     have shiftEq : byte.rotateRight amount = byte.rotateRight (amount % 8) :=
