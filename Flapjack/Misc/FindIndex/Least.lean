@@ -56,19 +56,19 @@ theorem findIndex_leastEl {α : Type} [DecidableEq α] [Nonempty α]
   | cons h t ih =>
     simp only [findIndex]
     by_cases hx : h = x
-    · rw [if_pos hx]
+    · rw [ite_eq_left hx]
       have h0 : holLeast {k : Nat | x = holEl k (h :: t)} = 0 := by
         have hmem0 : (0 : Nat) ∈ {k : Nat | x = holEl k (h :: t)} := by
           show x = holEl 0 (h :: t)
           simp [holEl, holHd, hx]
         have hle : holLeast {k : Nat | x = holEl k (h :: t)} ≤ 0 := Nat.sInf_le hmem0
         omega
-      rw [if_pos (by simp [hx]), h0]
+      rw [ite_eq_left (by simp [hx]), h0]
       simp
-    · rw [if_neg hx]
+    · rw [ite_eq_right hx]
       by_cases hxt : x ∈ t
       · have hcons : x ∈ h :: t := List.mem_cons_of_mem h hxt
-        rw [if_pos hcons, ih (n + 1), if_pos hxt]
+        rw [ite_eq_left hcons, ih (n + 1), ite_eq_left hxt]
         rw [holLeast_cons_succ h x t hx hxt]
         simp only [Option.some.injEq]
         omega
@@ -77,6 +77,6 @@ theorem findIndex_leastEl {α : Type} [DecidableEq α] [Nonempty α]
           rcases List.mem_cons.mp hmem with heq | hmem
           · exact hx heq.symm
           · exact hxt hmem
-        rw [if_neg hcons, ih (n + 1), if_neg hxt]
+        rw [ite_eq_right hcons, ih (n + 1), ite_eq_right hxt]
 
 end Flapjack.Misc

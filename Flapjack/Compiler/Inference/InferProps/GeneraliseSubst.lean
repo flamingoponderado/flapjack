@@ -30,7 +30,7 @@ private theorem submap_updateEq (s : HolFiniteMapExact Nat Nat) (k v : Nat)
   · rw [hk'] at hk
     rw [h] at hk
     exact absurd hk (by simp)
-  · simp only [HolFiniteMapExact.updateEq, FUPDATE_HOL, if_neg hk']
+  · simp only [HolFiniteMapExact.updateEq, FUPDATE_HOL, ite_eq_right hk']
     exact hk
 
 /-- The domain of a single update is the old domain plus the updated key. -/

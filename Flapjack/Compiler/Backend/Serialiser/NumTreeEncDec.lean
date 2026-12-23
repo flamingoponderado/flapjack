@@ -239,13 +239,13 @@ theorem intDec'_intEnc' (n : Int) : intDec' (intEnc' n) = n := by
   by_cases h : n < 0
   · have hpos : 0 ≤ 0 - n := by omega
     have hcast : ((Int.toNat (0 - n) : Nat) : Int) = 0 - n := Int.toNat_of_nonneg hpos
-    simp only [intEnc', if_pos h, intDec']
+    simp only [intEnc', ite_eq_left h, intDec']
     show -(((Int.toNat (0 - n) : Nat) : Int)) = n
     rw [hcast]
     omega
   · have hnn : 0 ≤ n := by omega
     have hcast : ((Int.toNat n : Nat) : Int) = n := Int.toNat_of_nonneg hnn
-    simp only [intEnc', if_neg h, intDec']
+    simp only [intEnc', ite_eq_right h, intDec']
     show ((Int.toNat n : Nat) : Int) = n
     rw [hcast]
 
@@ -280,7 +280,7 @@ def chrDec' : NumTree → HolChar
 @[hol "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml" "chr_enc'_thm"]
 theorem chrDec'_chrEnc' (c : HolChar) : chrDec' (chrEnc' c) = c := by
   simp only [chrEnc', chrDec']
-  rw [if_pos (holOrd_bound c)]
+  rw [ite_eq_left (holOrd_bound c)]
   exact holChr_ord c
 
 /-! ## List, string, pair and option encoders -/
@@ -457,7 +457,7 @@ theorem optionDec'_optionEnc' {α : Type} (x : Option α) (g : NumTree → α)
   | none => rfl
   | some y =>
     simp only [optionEnc', optionDec', numTreeNth]
-    rw [if_neg (by decide : ¬ (1 = 0)), h y]
+    rw [ite_eq_right (by decide : ¬ (1 = 0)), h y]
 
 /-- HOL `option_enc'_some`: the round trip when the inverse is known only for
     the value inside the option. -/
@@ -469,7 +469,7 @@ theorem optionDec'_optionEnc'_some {α : Type} (x : Option α) (g : NumTree → 
   | none => rfl
   | some y =>
     simp only [optionEnc', optionDec', numTreeNth]
-    rw [if_neg (by decide : ¬ (1 = 0)), h y rfl]
+    rw [ite_eq_right (by decide : ¬ (1 = 0)), h y rfl]
 
 /-- HOL `option_enc'_cong`: encoding respects agreement on the payload. -/
 @[hol "cakeml/compiler/backend/serialiser/num_tree_enc_decScript.sml" "option_enc'_cong"]
@@ -498,8 +498,8 @@ theorem optionDec'_cong {α : Type} (l1 l2 : NumTree) (f f' : NumTree → α)
     have h0 : f (numTreeNth 0 xs) = f' (numTreeNth 0 xs) := h _ rfl
     simp only [optionDec']
     by_cases hv : v = 0
-    · rw [if_pos hv, if_pos hv]
-    · rw [if_neg hv, if_neg hv, h0]
+    · rw [ite_eq_left hv, ite_eq_left hv]
+    · rw [ite_eq_right hv, ite_eq_right hv, h0]
 
 /-! ## Size bounds for the decoder side -/
 

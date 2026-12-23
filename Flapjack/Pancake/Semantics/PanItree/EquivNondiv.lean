@@ -167,7 +167,7 @@ theorem holNondivNotTimeout {width : Nat} {σ : Type} [NeZero width]
         | some value =>
             simp only [hi] at h
             by_cases hs : shapeEqHOL (shapeOfHOLExact value) shape = true
-            · rw [if_pos hs] at h
+            · rw [ite_eq_left hs] at h
               cases n with
               | zero =>
                   rw [holLtreeTau] at h
@@ -319,10 +319,10 @@ theorem holNondivNotTimeout {width : Nat} {σ : Type} [NeZero width]
                 | word bits =>
                     dsimp only at h
                     by_cases hz : bits = 0
-                    · simp only [if_pos hz] at h
+                    · simp only [ite_eq_left hz] at h
                       refine ltreeRetNoTimeout ?_ h
                       closeNoTimeout
-                    · simp only [if_neg hz] at h
+                    · simp only [ite_eq_right hz] at h
                       cases n with
                       | zero =>
                           rw [holLtreeTau] at h
@@ -490,7 +490,7 @@ theorem holNondivNotTimeout {width : Nat} {σ : Type} [NeZero width]
                                       ⟨handlerId, handlerVar, handlerProgram⟩
                                     dsimp only at hK
                                     by_cases he : eid = handlerId
-                                    · rw [if_pos he] at hK
+                                    · rw [ite_eq_left he] at hK
                                       cases hsl : s.eshapes.lookup eid with
                                       | none =>
                                           simp only [hsl] at hK
@@ -555,7 +555,7 @@ theorem holNondivNotTimeout {width : Nat} {σ : Type} [NeZero width]
                                           · simp only [hcond, ite_false] at hK
                                             refine ltreeRetNoTimeout ?_ hK
                                             closeNoTimeout
-                                    · rw [if_neg he] at hK
+                                    · rw [ite_eq_right he] at hK
                                       refine ltreeRetNoTimeout ?_ hK
                                       closeNoTimeout
                         | error =>

@@ -89,10 +89,10 @@ theorem collectArgs_idem (maxApp numArgs : Nat) (e : Exp) (numArgs' : Nat) (e' :
       collectArgs maxApp numArgs' (introExp maxApp e') =
         (numArgs', introExp maxApp e')) ?_ ?_ ?_
   · intro numArgs t more body cond ih numArgs' e' run
-    simp only [collectArgs, cond, if_true] at run
+    simp only [collectArgs, cond, ite_true] at run
     exact ih numArgs' e' run
   · intro numArgs t more body cond numArgs' e' run
-    simp only [collectArgs, cond, if_false, Prod.mk.injEq] at run
+    simp only [collectArgs, cond, ite_false, Prod.mk.injEq] at run
     obtain ⟨rfl, rfl⟩ := run
     cases hca : collectArgs maxApp more body with
     | mk a' b' =>
@@ -100,7 +100,7 @@ theorem collectArgs_idem (maxApp numArgs : Nat) (e : Exp) (numArgs' : Nat) (e' :
       rw [introExp_fn_none]
       simp only [hca]
       have big : ¬ (numArgs + a' ≤ maxApp) := by omega
-      simp only [collectArgs, big, if_false]
+      simp only [collectArgs, big, ite_false]
   · intro numArgs e other numArgs' e' run
     simp only [collectArgs] at run
     obtain ⟨rfl, rfl⟩ := run
@@ -187,10 +187,10 @@ theorem collectApps_idem (maxApp : Nat) (args : List Exp) (e : Exp)
       collectApps maxApp (introList maxApp args') (introExp maxApp e') =
         (introList maxApp args', introExp maxApp e')) ?_ ?_ ?_
   · intro args t body more cond ih args' e' run
-    simp only [collectApps, cond, if_true] at run
+    simp only [collectApps, cond, ite_true] at run
     exact ih args' e' run
   · intro args t body more cond args' e' run
-    simp only [collectApps, cond, if_false, Prod.mk.injEq] at run
+    simp only [collectApps, cond, ite_false, Prod.mk.injEq] at run
     obtain ⟨rfl, rfl⟩ := run
     cases hca : collectApps maxApp more body with
     | mk collected head =>
@@ -201,7 +201,7 @@ theorem collectApps_idem (maxApp : Nat) (args : List Exp) (e : Exp)
           ≤ maxApp) := by
         rw [introList_length, introList_length]
         omega
-      simp only [collectApps, big, if_false]
+      simp only [collectApps, big, ite_false]
   · intro args e other args' e' run
     simp only [collectApps] at run
     obtain ⟨rfl, rfl⟩ := run

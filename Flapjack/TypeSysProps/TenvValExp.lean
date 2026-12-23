@@ -123,7 +123,7 @@ theorem tveLookup_dbMerge_none (n : MlString) :
     intro e2
     by_cases same : x = n
     · simp [dbMerge, tveLookup, numTvs, same]
-    · simp only [dbMerge, tveLookup, numTvs, same, if_false]
+    · simp only [dbMerge, tveLookup, numTvs, same, ite_false]
       exact ih inc e2
 
 /-- Original `tveLookup_inc_none`: a lookup fails at every increment exactly
@@ -194,9 +194,9 @@ theorem tveLookup_bvl (x : MlString) :
     obtain ⟨name, t⟩ := p
     by_cases same : name = x
     · have flip : x = name := same.symm
-      rw [bindVarList, Flapjack.holALookup, tveLookup, if_pos same, if_pos flip]
+      rw [bindVarList, Flapjack.holALookup, tveLookup, ite_eq_left same, ite_eq_left flip]
     · have flip : ¬ x = name := fun h => same h.symm
-      rw [bindVarList, Flapjack.holALookup, tveLookup, if_neg same, if_neg flip]
+      rw [bindVarList, Flapjack.holALookup, tveLookup, ite_eq_right same, ite_eq_right flip]
       exact ih tenvE
 
 /-- Original `num_tvs_db_merge`: merging adds the bound-variable counts. -/
@@ -346,12 +346,12 @@ theorem tveLookup_inc_some (n : MlString) (inc : Nat) (localEnv : TenvValExp) (t
   | bindName name bound ty rest ih =>
     simp only [tveLookup] at found ⊢
     by_cases same : name = n
-    · rw [if_pos same] at found
+    · rw [ite_eq_left same] at found
       obtain ⟨rfl, rfl⟩ := Option.some.inj found
-      rw [if_pos same]
+      rw [ite_eq_left same]
       exact ⟨ty, rfl, rfl⟩
-    · rw [if_neg same] at found
-      rw [if_neg same]
+    · rw [ite_eq_right same] at found
+      rw [ite_eq_right same]
       exact ih inc tvs t inc2 found
 
 /-- In a well-formed zero-bound local environment, the lookup increment does not
@@ -375,12 +375,12 @@ theorem tveLookup_no_tvs (tvs : Nat) (l : Nat) (localEnv : TenvValExp) (n : MlSt
     obtain ⟨head1, hnum⟩ := h
     obtain ⟨hfree, hok⟩ := head1
     by_cases same : name = n
-    · rw [if_pos same, if_pos same]
+    · rw [ite_eq_left same, ite_eq_left same]
       have freeHere : checkFreevars bound [] ty = true := by simpa [hnum] using hfree
       have incEq : deBruijnInc bound tvs ty = deBruijnInc bound 0 ty := by
         rw [nil_deBruijnInc bound tvs ty (Or.inl freeHere), deBruijnInc_zero.1]
       rw [incEq]
-    · rw [if_neg same, if_neg same]
+    · rw [ite_eq_right same, ite_eq_right same]
       exact ih tvs l t ⟨hok, hnum⟩
 
 /-- Substituting through a bound variable list keeps the list structure. -/
@@ -418,11 +418,11 @@ theorem tveLookup_subst_some (n : MlString) (e : TenvValExp) (targs : List Seman
   | bindName x k t0 env ih =>
     simp only [tveLookup, deBruijnSubstTenvE, numTvs] at h ⊢
     by_cases same : x = n
-    · rw [if_pos same] at h ⊢
+    · rw [ite_eq_left same] at h ⊢
       simp only [Option.some.injEq, Prod.mk.injEq] at h
       obtain ⟨rfl, rfl⟩ := h
       rw [type_e_subst_lem5.1 t0 k inc (numTvs env) targs]
-    · rw [if_neg same] at h ⊢
+    · rw [ite_eq_right same] at h ⊢
       exact ih inc h
 
 /-- Original `weak_tenvE_def` (`weakeningScript.sml:10`): a local type environment
@@ -466,8 +466,8 @@ theorem weakTenvE_bind (tenv tenv' : TenvValExp) (n : MlString) (tvs : Nat)
   intro n' inc tvs' t'
   simp only [tveLookup]
   by_cases hsame : n = n'
-  · rw [if_pos hsame, if_pos hsame]
-  · rw [if_neg hsame, if_neg hsame]
+  · rw [ite_eq_left hsame, ite_eq_left hsame]
+  · rw [ite_eq_right hsame, ite_eq_right hsame]
     exact hlookup n' inc tvs' t'
 
 /-- Original `weak_tenvE_opt_bind` (`weakeningScript.sml:92`): the optional
@@ -491,7 +491,7 @@ theorem weakTenvE_bind_tvar (tenv tenv' : TenvValExp) (tvs : Nat)
   by_cases hzero : tvs = 0
   · subst hzero
     simpa [bindTvar] using ⟨hlen, hlookup⟩
-  · simp only [bindTvar, if_neg hzero]
+  · simp only [bindTvar, ite_eq_right hzero]
     refine ⟨?_, ?_⟩
     · simp only [numTvs]
       omega

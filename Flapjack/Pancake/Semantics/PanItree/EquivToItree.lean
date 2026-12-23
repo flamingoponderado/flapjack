@@ -484,7 +484,7 @@ theorem holEvaluateToItree {width : Nat} {σ : Type} [NeZero width]
       | none => HolBehaviour.diverge
           (HolLList.lappendHOL (HolLList.fromList s.ffi.ioEvents) tr)
   by_cases hfail : FailPred prog s
-  · rw [dif_pos hfail]
+  · rw [dite_eq_left hfail]
     obtain ⟨k0, hk0⟩ := hfail
     cases hF0 : evaluateHOLFiniteState { s with clock := k0 } prog with
     | mk r0 t0 =>
@@ -494,7 +494,7 @@ theorem holEvaluateToItree {width : Nat} {σ : Type} [NeZero width]
         by_cases hsome : ∃ r : Option (PanSemResultExact width), ∃ n s',
             holLtree (γ := PanItreePayload width) fs tree =
               (tau^[n]) (ret (.inr (r, s')))
-        · rw [dif_pos hsome]
+        · rw [dite_eq_left hsome]
           have hsomeCopy := hsome
           obtain ⟨r0t, n0, s0, hL0⟩ := hsomeCopy
           obtain ⟨nc, sc, hc⟩ := Classical.choose_spec hsome
@@ -536,11 +536,11 @@ theorem holEvaluateToItree {width : Nat} {σ : Type} [NeZero width]
           have hr_timeout : r0 = some .timeOut := (Prod.mk.inj ht).1
           rw [hr_timeout] at hk0'
           exact False.elim hk0'
-  · rw [dif_neg hfail]
+  · rw [dite_eq_right hfail]
     by_cases hsome : ∃ r : Option (PanSemResultExact width), ∃ n s',
         holLtree (γ := PanItreePayload width) fs tree =
           (tau^[n]) (ret (.inr (r, s')))
-    · rw [dif_pos hsome]
+    · rw [dite_eq_left hsome]
       have hsomeCopy := hsome
       obtain ⟨r0t, n0, s0, hL0⟩ := hsomeCopy
       obtain ⟨nc, sc, hc⟩ := Classical.choose_spec hsome
@@ -565,7 +565,7 @@ theorem holEvaluateToItree {width : Nat} {σ : Type} [NeZero width]
         have hChoiceVal : Classical.choose hTermPos = res := by
           apply evalTerm_unique (Classical.choose_spec hTermPos)
           exact ⟨k1, t1, some (.finalFfi e), outcome, hF1, by rfl, rfl⟩
-        rw [dif_pos hTermPos]
+        rw [dite_eq_left hTermPos]
         dsimp only
         rw [hChoiceVal]
         have hTrace := holEvaluateNondivTraceEq prog { s with clock := k1 }
@@ -588,7 +588,7 @@ theorem holEvaluateToItree {width : Nat} {σ : Type} [NeZero width]
         have hChoiceVal : Classical.choose hTermPos = res := by
           apply evalTerm_unique (Classical.choose_spec hTermPos)
           exact ⟨k1, t1, some (.returned v), outcome, hF1, by rfl, rfl⟩
-        rw [dif_pos hTermPos]
+        rw [dite_eq_left hTermPos]
         dsimp only
         rw [hChoiceVal]
         have hTrace := holEvaluateNondivTraceEq prog { s with clock := k1 }
@@ -602,7 +602,7 @@ theorem holEvaluateToItree {width : Nat} {σ : Type} [NeZero width]
         simpa only [outcome, res] using congrArg
           (fun l => HolBehaviour.terminate HolOutcome.success l)
           hioeq.symm
-    · rw [dif_neg hsome]
+    · rw [dite_eq_right hsome]
       have hdivTree : holDiv fs tree := by
         have h := holDiv_of_not_treeRet fs prog (bstHOL s) (by
           intro h
@@ -622,7 +622,7 @@ theorem holEvaluateToItree {width : Nat} {σ : Type} [NeZero width]
         apply hsome
         refine ⟨r, n, bstHOL t, ?_⟩
         simpa only [fs, tree, bstHOL] using hn
-      rw [dif_neg htermNone]
+      rw [dite_eq_right htermNone]
       dsimp only
       have hlub := evalClock_lprefixLub_of_holDiv prog s hdiv
       have hlub' : HolLList.lprefixLub

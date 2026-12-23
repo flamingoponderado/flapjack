@@ -121,7 +121,7 @@ theorem memoryRelStrCmp {width : Nat} [NeZero width]
         BitVec.ofNat width (vals2.length + 2 ^ wordShiftAmount width),loc1,loc2,real1,real2,?_,?_⟩
       · simp only [wordStrCmp, dom1, dom2, Bool.true_and, mem1, mem2, wordSemIsWordLoc, wordSemTheWord,
           ↓reduceIte, shift1, shift2]
-        simp only [if_pos hwordNe]
+        simp only [ite_eq_left hwordNe]
       · simpa only [count1,count2] using comparison
 
 end Flapjack.Compiler.Backend.DataToWord.Proofs.Memory

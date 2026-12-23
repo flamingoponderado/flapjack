@@ -43,7 +43,7 @@ theorem memoryRel_numberConstTest {width : Nat} [NeZero width] (conf : Flapjack.
   have same : word = w := WordLocW.word.inj eq.symm
   subst word
   by_cases smallJ : smallInt width j
-  · simp only [smallJ, if_true]
+  · simp only [smallJ, ite_true]
     have pushed := impMemoryRel_number conf be next refs space store memory domain ((.number i,.word w)::vars) j ⟨h.2, smallJ, h.1⟩
     obtain ⟨v1, v2, v1eq, v2eq, result⟩ := memoryRel_numberEq conf be next refs space store memory domain
       j i (.word (smallnum j)) (.word w) vars ⟨pushed, Or.inl smallJ, h.2⟩
@@ -52,7 +52,7 @@ theorem memoryRel_numberConstTest {width : Nat} [NeZero width] (conf : Flapjack.
     subst v1
     subst v2
     exact result.trans eq_comm
-  · simp only [smallJ, if_false]
+  · simp only [smallJ, ite_false]
     by_cases smallI : smallInt width i
     · have neq : i ≠ j := by intro ij; subst i; contradiction
       cases wordCase : bignumWords (width := width) conf j with
@@ -78,7 +78,7 @@ theorem memoryRel_numberConstTest {width : Nat} [NeZero width] (conf : Flapjack.
         | none => simp [enc] at encoded
         | some header => simp [bignumWords, Misc.Multiword.i2mw, enc] at wordCase
       | some words =>
-        simp only [bitSet, Bool.true_eq_false, if_false]
+        simp only [bitSet, Bool.true_eq_false, ite_false]
         obtain ⟨q, address, frame, locEq, addrEq, memHead, domHead, payload, bound, low,
           header2, header3, header4, decoded⟩ :=
           memoryRel_bignumWords conf be next refs space store memory domain i (.word w) vars ⟨h.1, smallI, h.2⟩
@@ -113,7 +113,7 @@ theorem memoryRel_numberConstTest {width : Nat} [NeZero width] (conf : Flapjack.
             have actualHeader : memory address = .word headerI := by simpa [headerEq] using memHead
             simp only [wordMemEq, domHead, ↓reduceIte, actualHeader]
             by_cases sameHead : headerI = headerJ
-            · simp only [sameHead, if_true]
+            · simp only [sameHead, ite_true]
               have configBound : conf.lenSize + 2 < width := by
                 obtain ⟨heap, limit, a, sp, sp1, gens, heapMem, _⟩ := h.1
                 have bound : conf.lenSize + 7 < width := heapMem.2.2.2.2.1

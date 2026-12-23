@@ -252,7 +252,7 @@ theorem FLOOKUP_FUPDATE_LIST_HOL_of_all_value [DecidableEq α]
         subst hkey'
         rw [FLOOKUP_FUPDATE_LIST_HOL_not_mem]
         · rw [FLOOKUP_FUPDATE_HOL]
-          rw [if_pos rfl]
+          rw [ite_eq_left rfl]
           rw [hall entry (by simp)]
         · exact hmem
 
@@ -299,7 +299,7 @@ theorem optMmapFlookupUpdateExactHOL {α β : Type} [DecidableEq β]
     intro key hkey
     have hne : key ≠ x := fun he => hx (by simpa [he] using hkey)
     simp only [HolFiniteMapExact.lookup_updateEq, FUPDATE_HOL]
-    rw [if_neg hne]
+    rw [ite_eq_right hne]
   rw [optMmapEqSome] at hm ⊢
   rw [hcongr]
   exact hm
@@ -506,10 +506,10 @@ theorem FUPDATE_HOL_eq_self_of_lookup_some [DecidableEq α] (f : FiniteMap α β
   funext key
   by_cases hk : key = x
   · subst hk
-    simp only [FUPDATE_HOL, if_true]
+    simp only [FUPDATE_HOL, ite_true]
     exact h.symm
   · simp only [FUPDATE_HOL]
-    rw [if_neg hk]
+    rw [ite_eq_right hk]
 
 /-- Pointwise congruence of the `|++` fold: maps that agree at one key fold to
     maps that agree at that key. -/
@@ -525,8 +525,8 @@ theorem FLOOKUP_FUPDATE_LIST_HOL_congr [DecidableEq α] (f g : FiniteMap α β)
       apply ih
       simp only [FLOOKUP_FUPDATE_HOL]
       by_cases hk : key = k
-      · rw [if_pos hk, if_pos hk]
-      · rw [if_neg hk, if_neg hk]
+      · rw [ite_eq_left hk, ite_eq_left hk]
+      · rw [ite_eq_right hk, ite_eq_right hk]
         exact h
 
 /-- Nested-zip lookup over a list of updates from an arbitrary base map: the
@@ -781,8 +781,8 @@ theorem FUPDATE_LIST_HOL_congr_not_mem [DecidableEq α] (f g : FiniteMap α β)
       show FLOOKUP (FUPDATE_HOL f (k, v)) key = FLOOKUP (FUPDATE_HOL g (k, v)) key
       simp only [FLOOKUP_FUPDATE_HOL]
       by_cases hke : key = k
-      · rw [if_pos hke, if_pos hke]
-      · rw [if_neg hke, if_neg hke]
+      · rw [ite_eq_left hke, ite_eq_left hke]
+      · rw [ite_eq_right hke, ite_eq_right hke]
         exact h key (by simp [hkey, hke])
 
 /-- Canonical standalone-map witness for the exact `fm_multi_update`

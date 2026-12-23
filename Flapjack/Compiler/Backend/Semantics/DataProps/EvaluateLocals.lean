@@ -61,7 +61,7 @@ private theorem localSimulation_seq {C F : Type} (first second : DataLang.Prog)
     | none =>
       obtain ⟨midLocals, safe1, peak1, stack1, targetFirst, midIncluded⟩ :=
         firstIH source sourceMid none locals (by simp) firstRun included
-      simp only [if_true] at targetFirst
+      simp only [ite_true] at targetFirst
       obtain ⟨out, safe2, peak2, stack2, targetSecond, finalIncluded⟩ :=
         secondIH sourceMid sourceNext result midLocals notType run midIncluded
       obtain ⟨stack3, safe3, peak3, transported⟩ :=

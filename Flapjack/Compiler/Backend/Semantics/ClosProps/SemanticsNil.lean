@@ -70,7 +70,7 @@ theorem semantics_nil {C F : Type} (ffi : HolFfiState F) (maxApp : Nat)
     rw [outcomeEq, stateEq] at behaviorEq
     exact behaviorEq
   unfold semantics
-  rw [if_neg noFailure]
+  rw [ite_eq_right noFailure]
   rw [Flapjack.HolLList.holOptionSome_eq_some observed unique]
 
 end Flapjack.Compiler.Backend.ClosSem

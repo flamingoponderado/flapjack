@@ -197,7 +197,7 @@ private theorem jumpExc_none_of_related {C F : Type} (state other : State C F)
                   stack := rest
                   localsSize := size } := by
         unfold jumpExc
-        rw [if_pos hltS, ← wordSemLastN_eq_drop, lastEq]
+        rw [ite_eq_left hltS, ← wordSemLastN_eq_drop, lastEq]
       rw [jumpSome] at run
       cases run
 
@@ -236,7 +236,7 @@ private theorem jumpExc_frameSwap {C F : Type} (state other jumped : State C F)
                   handler := n
                   locals := e } := by
       unfold jumpExc
-      rw [handlerEq, if_pos hltX, ← wordSemLastN_eq_drop, lastX]
+      rw [handlerEq, ite_eq_left hltX, ← wordSemLastN_eq_drop, lastX]
     refine ⟨_, jumpSwap, ?_, restRel⟩
     rw [h]
     simp
@@ -409,14 +409,14 @@ private theorem stackFrameSwap_tick {C F : Type} (state : State C F) :
   · simp only [evaluate, zero, timeoutError] at run
     obtain ⟨rfl, rfl⟩ := run
     refine ⟨flushState true other, ?_, ?_, ?_⟩
-    · simp [evaluate, timeoutError, clockEq, if_pos zero]
+    · simp [evaluate, timeoutError, clockEq, ite_eq_left zero]
     · rw [h]
       simp [flushState]
     · simp [flushState]
   · simp only [evaluate, zero] at run
     obtain ⟨rfl, rfl⟩ := run
     refine ⟨decClock other, ?_, ?_, ?_⟩
-    · simp [evaluate, clockEq, if_neg zero]
+    · simp [evaluate, clockEq, ite_eq_right zero]
     · rw [h]
       simp [decClock]
     · simpa [decClock] using rel
@@ -722,7 +722,7 @@ private theorem stackFrameSwap_tailForce {C F : Type} (label src : Nat) (state :
             obtain ⟨rfl, rfl⟩ := run
             refine ⟨{ other with stack := [], locals := .ln }, ?_, ?_, ?_⟩
             · simp [evaluate, timeoutError, localsEq, read, refsEq, th, codeEq, foundOther',
-                clockEq, if_pos zero]
+                clockEq, ite_eq_left zero]
             · simpa [zero] using clearState_frameSwap h
             · exact List.Forall₂.nil
           · let called := DataSem.callEnv args size (DataSem.decClock state)
@@ -756,12 +756,12 @@ private theorem stackFrameSwap_tailForce {C F : Type} (label src : Nat) (state :
                 obtain ⟨rfl, rfl⟩ := run
                 refine ⟨lastOther, ?_, relBody, stackBody⟩
                 simp only [evaluate, localsEq, read, refsEq, th, codeEq, foundOther', clockEq,
-                  if_neg zero, bodyOther', typeError]
+                  ite_eq_right zero, bodyOther', typeError]
               | some stopped =>
                 obtain ⟨rfl, rfl⟩ := run
                 refine ⟨lastOther, ?_, relBody, stackBody⟩
                 simp only [evaluate, localsEq, read, refsEq, th, codeEq, foundOther', clockEq,
-                  if_neg zero, bodyOther']
+                  ite_eq_right zero, bodyOther']
 
 /-- Frame-size agreement decides frame restoration: when the original stack has
     no frame to restore, neither does a related stack. Flapjack infrastructure
@@ -874,7 +874,7 @@ private theorem stackFrameSwap_returningForce {C F : Type} (dest : Nat) (live : 
                 callEnv_frameSwap args size otherSize _ _ relPush.1
               refine ⟨{ callOther with stack := [], locals := .ln }, ?_, ?_, ?_⟩
               · simp [evaluate, timeoutError, localsEq, read, refsEq, th, codeEq, foundOther',
-                  clockEq, cut, callOther, if_pos zero]
+                  clockEq, cut, callOther, ite_eq_left zero]
               · simpa [zero, callState, callOther] using clearState_frameSwap relCall
               · exact List.Forall₂.nil
             · let callState :=
@@ -927,14 +927,14 @@ private theorem stackFrameSwap_returningForce {C F : Type} (dest : Nat) (live : 
                   obtain ⟨rfl, rfl⟩ := run
                   refine ⟨_, ?_, relClamp, stackClamp⟩
                   simp only [evaluate, localsEq, read, refsEq, th, codeEq, foundOther', clockEq,
-                    cut, callOther, if_neg zero, bodyOther', fixClock, typeError]
+                    cut, callOther, ite_eq_right zero, bodyOther', fixClock, typeError]
                 | some stopped =>
                   cases stopped with
                   | err error =>
                     obtain ⟨rfl, rfl⟩ := run
                     refine ⟨_, ?_, relClamp, stackClamp⟩
                     simp only [evaluate, localsEq, read, refsEq, th, codeEq, foundOther', clockEq,
-                      cut, callOther, if_neg zero, bodyOther', fixClock]
+                      cut, callOther, ite_eq_right zero, bodyOther', fixClock]
                   | val values =>
                     cases values with
                     | nil =>
@@ -942,7 +942,7 @@ private theorem stackFrameSwap_returningForce {C F : Type} (dest : Nat) (live : 
                       obtain ⟨rfl, rfl⟩ := run
                       refine ⟨_, ?_, relClamp, stackClamp⟩
                       simp only [evaluate, localsEq, read, refsEq, th, codeEq, foundOther', clockEq,
-                        cut, callOther, if_neg zero, bodyOther', fixClock, typeError]
+                        cut, callOther, ite_eq_right zero, bodyOther', fixClock, typeError]
                     | cons value rest =>
                       cases rest with
                       | cons otherValue tail =>
@@ -950,7 +950,7 @@ private theorem stackFrameSwap_returningForce {C F : Type} (dest : Nat) (live : 
                         obtain ⟨rfl, rfl⟩ := run
                         refine ⟨_, ?_, relClamp, stackClamp⟩
                         simp only [evaluate, localsEq, read, refsEq, th, codeEq, foundOther',
-                          clockEq, cut, callOther, if_neg zero, bodyOther', fixClock, typeError]
+                          clockEq, cut, callOther, ite_eq_right zero, bodyOther', fixClock, typeError]
                       | nil =>
                         cases pop : DataSem.popEnv
                             ({ last with clock := min callState.clock last.clock } : State C F) with
@@ -960,7 +960,7 @@ private theorem stackFrameSwap_returningForce {C F : Type} (dest : Nat) (live : 
                           have popOtherNone := popEnv_none_of_related _ _ stackClamp pop
                           refine ⟨_, ?_, relClamp, stackClamp⟩
                           simp only [evaluate, localsEq, read, refsEq, th, codeEq, foundOther',
-                            clockEq, cut, callOther, if_neg zero, bodyOther', fixClock,
+                            clockEq, cut, callOther, ite_eq_right zero, bodyOther', fixClock,
                             popOtherNone, typeError]
                         | some popped =>
                           obtain ⟨poppedOther, popOther, relPopped, stackPopped⟩ :=
@@ -969,7 +969,7 @@ private theorem stackFrameSwap_returningForce {C F : Type} (dest : Nat) (live : 
                           obtain ⟨rfl, rfl⟩ := run
                           refine ⟨setVar dest value poppedOther, ?_, ?_, ?_⟩
                           · simp only [evaluate, localsEq, read, refsEq, th, codeEq, foundOther',
-                              clockEq, cut, callOther, if_neg zero, bodyOther', fixClock, popOther]
+                              clockEq, cut, callOther, ite_eq_right zero, bodyOther', fixClock, popOther]
                           · exact setVar_frameSwap dest value relPopped
                           · simpa [setVar] using stackPopped
 
@@ -1012,18 +1012,18 @@ private theorem stackFrameSwap_tailCall {C F : Type} (dest : Option Nat) (names 
           some (args, body, otherSize) := by simpa using foundOther
       cases handler with
       | some handled =>
-        simp only [evaluate, vars, found, Option.isSome_some, if_true, typeError,
+        simp only [evaluate, vars, found, Option.isSome_some, ite_true, typeError,
           Prod.mk.injEq] at run
         obtain ⟨rfl, rfl⟩ := run
         refine ⟨other, ?_, h, rel⟩
         simp [evaluate, typeError, varsOther, codeEq, foundOther']
       | none =>
         by_cases zero : state.clock = 0
-        · simp only [evaluate, vars, found, Option.isSome_none, Bool.false_eq_true, if_false,
+        · simp only [evaluate, vars, found, Option.isSome_none, Bool.false_eq_true, ite_false,
             zero, timeoutError] at run
           obtain ⟨rfl, rfl⟩ := run
           refine ⟨flushState true other, ?_, ?_, ?_⟩
-          · simp [evaluate, timeoutError, varsOther, codeEq, foundOther', clockEq, if_pos zero]
+          · simp [evaluate, timeoutError, varsOther, codeEq, foundOther', clockEq, ite_eq_left zero]
           · exact flushState_frameSwap true h
           · simp [flushState]
         · let called := DataSem.callEnv args size (DataSem.decClock state)
@@ -1049,7 +1049,7 @@ private theorem stackFrameSwap_tailCall {C F : Type} (dest : Option Nat) (names 
             have bodyOther' :
                 evaluate body (DataSem.callEnv args otherSize (DataSem.decClock other)) =
                   (outcome, lastOther) := bodyOther
-            simp only [evaluate, vars, found, Option.isSome_none, Bool.false_eq_true, if_false,
+            simp only [evaluate, vars, found, Option.isSome_none, Bool.false_eq_true, ite_false,
               zero] at run
             rw [bodyRun'] at run
             cases outcome with
@@ -1057,12 +1057,12 @@ private theorem stackFrameSwap_tailCall {C F : Type} (dest : Option Nat) (names 
               simp only [typeError] at run
               obtain ⟨rfl, rfl⟩ := run
               refine ⟨lastOther, ?_, relBody, stackBody⟩
-              simp [evaluate, varsOther, codeEq, foundOther', clockEq, if_neg zero,
+              simp [evaluate, varsOther, codeEq, foundOther', clockEq, ite_eq_right zero,
                 Option.isSome_none, bodyOther', typeError]
             | some stopped =>
               obtain ⟨rfl, rfl⟩ := run
               refine ⟨lastOther, ?_, relBody, stackBody⟩
-              simp [evaluate, varsOther, codeEq, foundOther', clockEq, if_neg zero,
+              simp [evaluate, varsOther, codeEq, foundOther', clockEq, ite_eq_right zero,
                 Option.isSome_none, bodyOther']
 
 /-- The `Call` case that returns into a variable list without an exception
@@ -1126,7 +1126,7 @@ private theorem stackFrameSwap_returningCall_noHandler {C F : Type} (dest : Opti
               callEnv_frameSwap args size otherSize _ _ relPush.1
             refine ⟨{ callOther with stack := [], locals := .ln }, ?_, ?_, ?_⟩
             · simp [evaluate, timeoutError, localsEq, vars, codeEq, foundOther', clockEq,
-                callOther, distinct, if_pos zero, cut]
+                callOther, distinct, ite_eq_left zero, cut]
             · simpa [zero, callState, callOther] using clearState_frameSwap relCall
             · exact List.Forall₂.nil
           · let callState : State C F :=
@@ -1168,7 +1168,7 @@ private theorem stackFrameSwap_returningCall_noHandler {C F : Type} (dest : Opti
                   ({ lastOther with clock := min callOther.clock lastOther.clock } :
                     State C F).stack := by simpa using stackBody
               simp only [evaluate, vars, found, distinct, decide_true, Bool.not_true,
-                Bool.false_eq_true, if_false, Option.isSome_none, cut, zero] at run
+                Bool.false_eq_true, ite_false, Option.isSome_none, cut, zero] at run
               rw [bodyRun'] at run
               have clampEq :
                   (fixClock callState (outcome, last)).2 =
@@ -1181,13 +1181,13 @@ private theorem stackFrameSwap_returningCall_noHandler {C F : Type} (dest : Opti
                 obtain ⟨rfl, rfl⟩ := run
                 refine ⟨_, ?_, relClamp, stackClamp⟩
                 simp [evaluate, localsEq, vars, codeEq, foundOther', clockEq, cut, callOther,
-                  distinct, if_neg zero, bodyOther', fixClock, typeError]
+                  distinct, ite_eq_right zero, bodyOther', fixClock, typeError]
               | some stopped =>
                 cases stopped with
                 | val results =>
                   dsimp only at run
                   by_cases length : results.length = returns.length
-                  · rw [if_pos length] at run
+                  · rw [ite_eq_left length] at run
                     cases pop : DataSem.popEnv
                         ({ last with clock := min callState.clock last.clock } : State C F) with
                     | none =>
@@ -1196,7 +1196,7 @@ private theorem stackFrameSwap_returningCall_noHandler {C F : Type} (dest : Opti
                       have popOtherNone := popEnv_none_of_related _ _ stackClamp pop
                       refine ⟨_, ?_, relClamp, stackClamp⟩
                       simp [evaluate, localsEq, vars, codeEq, foundOther', clockEq, cut, callOther,
-                        distinct, if_neg zero, bodyOther', fixClock, popOtherNone, typeError]
+                        distinct, ite_eq_right zero, bodyOther', fixClock, popOtherNone, typeError]
                     | some popped =>
                       obtain ⟨poppedOther, popOther, relPopped, stackPopped⟩ :=
                         popEnv_frameSwap _ _ popped relClamp stackClamp pop
@@ -1204,28 +1204,28 @@ private theorem stackFrameSwap_returningCall_noHandler {C F : Type} (dest : Opti
                       obtain ⟨rfl, rfl⟩ := run
                       refine ⟨setVars returns results poppedOther, ?_, ?_, ?_⟩
                       · simp [evaluate, localsEq, vars, codeEq, foundOther', clockEq, cut,
-                          callOther, distinct, if_neg zero, bodyOther', fixClock, if_pos length,
+                          callOther, distinct, ite_eq_right zero, bodyOther', fixClock, ite_eq_left length,
                           popOther]
                       · exact setVars_frameSwap returns results relPopped
                       · simpa [setVars] using stackPopped
-                  · rw [if_neg length] at run
+                  · rw [ite_eq_right length] at run
                     simp only [typeError] at run
                     obtain ⟨rfl, rfl⟩ := run
                     refine ⟨_, ?_, relClamp, stackClamp⟩
                     simp [evaluate, localsEq, vars, codeEq, foundOther', clockEq, cut, callOther,
-                      distinct, if_neg zero, bodyOther', fixClock, if_neg length, typeError]
+                      distinct, ite_eq_right zero, bodyOther', fixClock, ite_eq_right length, typeError]
                 | err error =>
                   cases error with
                   | raise value =>
                     obtain ⟨rfl, rfl⟩ := run
                     refine ⟨_, ?_, relClamp, stackClamp⟩
                     simp [evaluate, localsEq, vars, codeEq, foundOther', clockEq, cut, callOther,
-                      distinct, if_neg zero, bodyOther', fixClock]
+                      distinct, ite_eq_right zero, bodyOther', fixClock]
                   | abort reason =>
                     obtain ⟨rfl, rfl⟩ := run
                     refine ⟨_, ?_, relClamp, stackClamp⟩
                     simp [evaluate, localsEq, vars, codeEq, foundOther', clockEq, cut, callOther,
-                      distinct, if_neg zero, bodyOther', fixClock]
+                      distinct, ite_eq_right zero, bodyOther', fixClock]
       · simp [evaluate, vars, found, distinct, typeError] at run
         obtain ⟨rfl, rfl⟩ := run
         refine ⟨other, ?_, h, rel⟩
@@ -1294,7 +1294,7 @@ private theorem stackFrameSwap_returningCall_handler {C F : Type} (dest : Option
               callEnv_frameSwap args size otherSize _ _ relPush.1
             refine ⟨{ callOther with stack := [], locals := .ln }, ?_, ?_, ?_⟩
             · simp [evaluate, timeoutError, localsEq, vars, codeEq, foundOther', clockEq,
-                callOther, distinct, if_pos zero, cut]
+                callOther, distinct, ite_eq_left zero, cut]
             · simpa [zero, callState, callOther] using clearState_frameSwap relCall
             · exact List.Forall₂.nil
           · let callState : State C F :=
@@ -1336,7 +1336,7 @@ private theorem stackFrameSwap_returningCall_handler {C F : Type} (dest : Option
                   ({ lastOther with clock := min callOther.clock lastOther.clock } :
                     State C F).stack := by simpa using stackBody
               simp only [evaluate, vars, found, distinct, decide_true, Bool.not_true,
-                Bool.false_eq_true, if_false, Option.isSome_some, cut, zero] at run
+                Bool.false_eq_true, ite_false, Option.isSome_some, cut, zero] at run
               rw [bodyRun'] at run
               have clampEq :
                   (fixClock callState (outcome, last)).2 =
@@ -1349,13 +1349,13 @@ private theorem stackFrameSwap_returningCall_handler {C F : Type} (dest : Option
                 obtain ⟨rfl, rfl⟩ := run
                 refine ⟨_, ?_, relClamp, stackClamp⟩
                 simp [evaluate, localsEq, vars, codeEq, foundOther', clockEq, cut, callOther,
-                  distinct, if_neg zero, bodyOther', fixClock, typeError]
+                  distinct, ite_eq_right zero, bodyOther', fixClock, typeError]
               | some stopped =>
                 cases stopped with
                 | val results =>
                   dsimp only at run
                   by_cases length : results.length = returns.length
-                  · rw [if_pos length] at run
+                  · rw [ite_eq_left length] at run
                     cases pop : DataSem.popEnv
                         ({ last with clock := min callState.clock last.clock } : State C F) with
                     | none =>
@@ -1364,7 +1364,7 @@ private theorem stackFrameSwap_returningCall_handler {C F : Type} (dest : Option
                       have popOtherNone := popEnv_none_of_related _ _ stackClamp pop
                       refine ⟨_, ?_, relClamp, stackClamp⟩
                       simp [evaluate, localsEq, vars, codeEq, foundOther', clockEq, cut, callOther,
-                        Option.isSome_some, distinct, if_neg zero, bodyOther', fixClock,
+                        Option.isSome_some, distinct, ite_eq_right zero, bodyOther', fixClock,
                         popOtherNone, typeError]
                     | some popped =>
                       obtain ⟨poppedOther, popOther, relPopped, stackPopped⟩ :=
@@ -1373,16 +1373,16 @@ private theorem stackFrameSwap_returningCall_handler {C F : Type} (dest : Option
                       obtain ⟨rfl, rfl⟩ := run
                       refine ⟨setVars returns results poppedOther, ?_, ?_, ?_⟩
                       · simp [evaluate, localsEq, vars, codeEq, foundOther', clockEq, cut,
-                          callOther, Option.isSome_some, distinct, if_pos length, if_neg zero,
+                          callOther, Option.isSome_some, distinct, ite_eq_left length, ite_eq_right zero,
                           bodyOther', fixClock, popOther]
                       · exact setVars_frameSwap returns results relPopped
                       · simpa [setVars] using stackPopped
-                  · rw [if_neg length] at run
+                  · rw [ite_eq_right length] at run
                     simp only [typeError] at run
                     obtain ⟨rfl, rfl⟩ := run
                     refine ⟨_, ?_, relClamp, stackClamp⟩
                     simp [evaluate, localsEq, vars, codeEq, foundOther', clockEq, cut, callOther,
-                      distinct, if_neg zero, bodyOther', fixClock, if_neg length, typeError]
+                      distinct, ite_eq_right zero, bodyOther', fixClock, ite_eq_right length, typeError]
                 | err error =>
                   cases error with
                   | raise value =>
@@ -1420,13 +1420,13 @@ private theorem stackFrameSwap_returningCall_handler {C F : Type} (dest : Option
                             State C F)) runHandler relHandler stackHandler
                     refine ⟨handlerOther, ?_, relHandlerOut, stackHandlerOut⟩
                     simp only [evaluate, localsEq, vars, codeEq, foundOther', clockEq, cut,
-                      Option.isSome_some, distinct, if_neg zero, bodyOther', fixClock]
+                      Option.isSome_some, distinct, ite_eq_right zero, bodyOther', fixClock]
                     exact handlerRun
                   | abort reason =>
                     obtain ⟨rfl, rfl⟩ := run
                     refine ⟨_, ?_, relClamp, stackClamp⟩
                     simp [evaluate, localsEq, vars, codeEq, foundOther', clockEq, cut, callOther,
-                      distinct, if_neg zero, bodyOther', fixClock]
+                      distinct, ite_eq_right zero, bodyOther', fixClock]
       · simp [evaluate, vars, found, distinct, typeError] at run
         obtain ⟨rfl, rfl⟩ := run
         refine ⟨other, ?_, h, rel⟩

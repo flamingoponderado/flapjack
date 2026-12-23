@@ -46,17 +46,17 @@ theorem numToHexString_length_2 (x : Nat) (h : 16 ≤ x ∧ x < 256) :
 private theorem holUnhex_lt_sixteen (c : HolChar) : holUnhex c < 16 := by
   simp only [holUnhex]
   by_cases h1 : 48 ≤ c.toNat ∧ c.toNat ≤ 57
-  · rw [if_pos h1]
+  · rw [ite_eq_left h1]
     omega
-  · rw [if_neg h1]
+  · rw [ite_eq_right h1]
     by_cases h2 : 97 ≤ c.toNat ∧ c.toNat ≤ 102
-    · rw [if_pos h2]
+    · rw [ite_eq_left h2]
       omega
-    · rw [if_neg h2]
+    · rw [ite_eq_right h2]
       by_cases h3 : 65 ≤ c.toNat ∧ c.toNat ≤ 70
-      · rw [if_pos h3]
+      · rw [ite_eq_left h3]
         omega
-      · rw [if_neg h3]
+      · rw [ite_eq_right h3]
         omega
 
 /-- A trailing zero digit does not change the numeral `l2n` decodes to. -/
@@ -103,15 +103,15 @@ theorem numFromHexString_length_2_less_16 (h1 h2 : HolChar)
   have hm : holUnhex h1 % 16 = 0 := by omega
   have hn : h1.toNat = 48 := by
     by_cases hA : 48 ≤ h1.toNat ∧ h1.toNat ≤ 57
-    · simp only [holUnhex, if_pos hA] at hm
+    · simp only [holUnhex, ite_eq_left hA] at hm
       rw [Nat.mod_eq_of_lt (by omega)] at hm
       omega
     · by_cases hB : 97 ≤ h1.toNat ∧ h1.toNat ≤ 102
-      · simp only [holUnhex, if_neg hA, if_pos hB] at hm
+      · simp only [holUnhex, ite_eq_right hA, ite_eq_left hB] at hm
         rw [Nat.mod_eq_of_lt (by omega)] at hm
         omega
       · by_cases hC : 65 ≤ h1.toNat ∧ h1.toNat ≤ 70
-        · simp only [holUnhex, if_neg hA, if_neg hB, if_pos hC] at hm
+        · simp only [holUnhex, ite_eq_right hA, ite_eq_right hB, ite_eq_left hC] at hm
           rw [Nat.mod_eq_of_lt (by omega)] at hm
           omega
         · exfalso
@@ -127,12 +127,12 @@ private theorem holN2l_lt_base (b : Nat) (hb : 2 ≤ b) (n : Nat) :
   | ind n ih =>
     rw [holN2l]
     by_cases hsmall : n < b ∨ b < 2
-    · rw [if_pos hsmall]
+    · rw [ite_eq_left hsmall]
       intro d hd
       simp only [List.mem_singleton] at hd
       subst hd
       exact Nat.mod_lt _ (by omega)
-    · rw [if_neg hsmall]
+    · rw [ite_eq_right hsmall]
       intro d hd
       simp only [List.mem_cons] at hd
       rcases hd with rfl | hd
@@ -149,14 +149,14 @@ private theorem holUnhex_holHex (d : Nat) (h : d < 16) : holUnhex (holHex d) = d
   · have hc : holHex d = BitVec.ofNat 8 (48 + d) := by simp [holHex, h1]
     have hn : (BitVec.ofNat 8 (48 + d)).toNat = 48 + d := hto _ (by omega)
     simp only [hc, holUnhex, hn]
-    rw [if_pos (by omega : 48 ≤ 48 + d ∧ 48 + d ≤ 57)]
+    rw [ite_eq_left (by omega : 48 ≤ 48 + d ∧ 48 + d ≤ 57)]
     omega
   · have hc : holHex d = BitVec.ofNat 8 (65 + (d - 10)) := by simp [holHex, h1, h]
     have hn : (BitVec.ofNat 8 (65 + (d - 10))).toNat = 65 + (d - 10) := hto _ (by omega)
     have hlo : ¬ (48 ≤ 65 + (d - 10) ∧ 65 + (d - 10) ≤ 57) := by omega
     have hlo2 : ¬ (97 ≤ 65 + (d - 10) ∧ 65 + (d - 10) ≤ 102) := by omega
     have hhi : 65 ≤ 65 + (d - 10) ∧ 65 + (d - 10) ≤ 70 := by omega
-    simp only [hc, holUnhex, hn, if_neg hlo, if_neg hlo2, if_pos hhi]
+    simp only [hc, holUnhex, hn, ite_eq_right hlo, ite_eq_right hlo2, ite_eq_left hhi]
     omega
 
 /-- Mapping the hex render/decode pair over base-16 digits is the identity. -/
@@ -177,11 +177,11 @@ theorem holL2n_holN2l (b : Nat) (hb : 2 ≤ b) (n : Nat) :
   | ind n ih =>
     rw [holN2l]
     by_cases hsmall : n < b ∨ b < 2
-    · rw [if_pos hsmall]
+    · rw [ite_eq_left hsmall]
       simp only [holL2n]
       have hmod : n % b = n := Nat.mod_eq_of_lt (by omega)
       simp [hmod]
-    · rw [if_neg hsmall]
+    · rw [ite_eq_right hsmall]
       simp only [holL2n]
       have hlt : n / b < n := Nat.div_lt_self (by omega) (by omega)
       rw [ih (n / b) hlt]

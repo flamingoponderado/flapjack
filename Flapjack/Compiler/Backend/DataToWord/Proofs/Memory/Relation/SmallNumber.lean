@@ -135,7 +135,7 @@ theorem wordMlInv_num {width : Nat} [NeZero width] {C F : Type}
       simp [smallInt, BackendCommon.smallEnoughInt] at enough ⊢ <;> omega
   have result := wordMlInv_small conf heap be a sp sp1 gens limit next state.refs vars (Int.ofNat n) good small inv
   have notNegative : ¬ (Int.ofNat n < 0) := Int.not_lt.mpr (Int.natCast_nonneg n)
-  rw [smallnum_eq_inlined, if_neg notNegative] at result
+  rw [smallnum_eq_inlined, ite_eq_right notNegative] at result
   simpa using result
 
 /-- Zero has the source immediate representation and preserves the invariant. -/

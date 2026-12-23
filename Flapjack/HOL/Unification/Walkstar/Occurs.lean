@@ -40,9 +40,9 @@ theorem ocEqVarsWalkstar {α : Type} (s : HolFiniteMapExact Nat (Term α)) (t : 
     | direct hv absent => exact notFdomWalkstar s _ hw _ absent hv
     | @follow t v u t' hu eq oc ih =>
       apply walkstarVarLift s hw t u v hu
-      simp only [walkstar, dif_pos hw]
+      simp only [walkstar, dite_eq_left hw]
       rw [normalizeWalkVar s hw u, eq]
-      simpa only [walkstar, dif_pos hw] using ih
+      simpa only [walkstar, dite_eq_left hw] using ih
   · have allTerms : ∀ t, vars (walkstar s t) v → Oc s t v := by
       refine walkstarInd s hw (fun t => vars (walkstar s t) v → Oc s t v)
         (fun t ih hv => ?_)

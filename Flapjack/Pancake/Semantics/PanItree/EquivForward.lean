@@ -102,7 +102,7 @@ private theorem callFFIHOL_ret_of_ne {σ : Type} (st : HolFfiState σ)
         ioEvents := st.ioEvents ++
           [{ name := name, configuration := conf, bytes := bytes.zip ws' }] } := by
   unfold callFFIHOL at h
-  rw [if_neg hne] at h
+  rw [ite_eq_right hne] at h
   cases hor : st.oracle name st.ffiState conf bytes with
   | final outcome =>
       simp only [hor] at h
@@ -110,10 +110,10 @@ private theorem callFFIHOL_ret_of_ne {σ : Type} (st : HolFfiState σ)
   | ret fs' ws' =>
       simp only [hor] at h
       by_cases hlen : ws'.length = bytes.length
-      · rw [if_pos hlen] at h
+      · rw [ite_eq_left hlen] at h
         injection h with hnext hbytes
         exact ⟨fs', ws', rfl, hbytes.symm, hlen, hnext.symm⟩
-      · rw [if_neg hlen] at h
+      · rw [ite_eq_right hlen] at h
         cases h
 
 theorem evalFst_setFfi {σ : Type} {width : Nat} [NeZero width]
@@ -397,23 +397,23 @@ theorem holCompFfi_of_ltree_ret {σ : Type} {width : Nat} [NeZero width] [Nonemp
           | ret fs' ws' =>
               simp only [hm] at h
               by_cases hlen : ws.length = ws'.length
-              · rw [if_pos hlen] at h
+              · rw [ite_eq_left hlen] at h
                 have hrec : holLtree (γ := PanItreePayload width) (fs.1, fs')
                     (g (.inl (.inr ws'))) = (tau^[m]) (ret r) :=
                   (itree_11.2.1 _ _).mp h
                 obtain ⟨s', hs'⟩ := ih (t := g (.inl (.inr ws'))) (fs := (fs.1, fs')) hrec
                 refine ⟨s', ?_⟩
                 rw [(holCompFfiSimps fs).2.2 s c ws g, hm]
-                simp only [hlen, if_true]
+                simp only [hlen, ite_true]
                 exact hs'
-              · rw [if_neg hlen] at h
+              · rw [ite_eq_right hlen] at h
                 have hrec : holLtree (γ := PanItreePayload width) fs
                     (g (.inl (.inl HolFfiOutcome.failed))) = (tau^[m]) (ret r) :=
                   (itree_11.2.1 _ _).mp h
                 obtain ⟨s', hs'⟩ := ih (t := g (.inl (.inl .failed))) (fs := fs) hrec
                 refine ⟨s', ?_⟩
                 rw [(holCompFfiSimps fs).2.2 s c ws g, hm]
-                simp only [hlen, if_false]
+                simp only [hlen, ite_false]
                 exact hs'
           | final outcome =>
               simp only [hm] at h
@@ -589,12 +589,12 @@ private theorem TreeForward_vis_ret {width : Nat} {σ : Type} [NeZero width] [No
       tau (holLtree (γ := PanItreePayload width) (evalFst s1)
         (g (.inl (.inr ws')))) := by
     rw [holLtreeVis (evalFst s) name conf ws g]
-    simp only [horacle, hlen, if_true]
+    simp only [horacle, hlen, ite_true]
     rw [← hFst1]
   have hCf : holCompFfi (evalFst s) (vis (name, conf, ws) g) =
       holCompFfi (evalFst s1) (g (.inl (.inr ws'))) := by
     rw [(holCompFfiSimps (evalFst s)).2.2 name conf ws g]
-    simp only [horacle, hlen, if_true]
+    simp only [horacle, hlen, ite_true]
     rw [← hFst1]
   have hTr : holTracePrefix (evalFst s) (vis (name, conf, ws) g) =
       lcons { name := name, configuration := conf, bytes := ws.zip ws' }
@@ -604,7 +604,7 @@ private theorem TreeForward_vis_ret {width : Nat} {σ : Type} [NeZero width] [No
     have hnot : ¬ (ws.length ≠ ws'.length) := by
       intro hne
       exact hne hlen
-    rw [if_neg hnot]
+    rw [ite_eq_right hnot]
     rw [← hFst1]
   refine ⟨⟨n + 1, ?_⟩, ?_, ?_⟩
   · rw [hL, hn]
@@ -645,16 +645,16 @@ private theorem TreeForward_vis_fail {width : Nat} {σ : Type} [NeZero width] [N
       tau (holLtree (γ := PanItreePayload width) (evalFst s)
         (g (.inl (.inl .failed)))) := by
     rw [holLtreeVis (evalFst s) name conf ws g]
-    simp only [horacle, hlen, if_false]
+    simp only [horacle, hlen, ite_false]
   have hCf : holCompFfi (evalFst s) (vis (name, conf, ws) g) =
       holCompFfi (evalFst s) (g (.inl (.inl .failed))) := by
     rw [(holCompFfiSimps (evalFst s)).2.2 name conf ws g]
-    simp only [horacle, hlen, if_false]
+    simp only [horacle, hlen, ite_false]
   have hTr : holTracePrefix (evalFst s) (vis (name, conf, ws) g) =
       holTracePrefix (evalFst s) (g (.inl (.inl .failed))) := by
     rw [(holTracePrefixSimps (evalFst s)).2.2 name conf ws g]
     simp only [horacle]
-    rw [if_pos hlen]
+    rw [ite_eq_left hlen]
   refine ⟨⟨n + 1, ?_⟩, ?_, ?_⟩
   · rw [hL, hn]
     rw [Function.iterate_succ_apply']
@@ -778,10 +778,10 @@ theorem evalForward_tick {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
   intro res t hEval hnt
   rw [PanSemStateFiniteExact.evaluateHOLFiniteState_tick] at hEval
   by_cases hclock : s.clock = 0
-  · rw [if_pos hclock] at hEval
+  · rw [ite_eq_left hclock] at hEval
     have hres := (Prod.mk.inj hEval).1
     exact absurd hres.symm hnt
-  · rw [if_neg hclock] at hEval
+  · rw [ite_eq_right hclock] at hEval
     have hres := (Prod.mk.inj hEval).1
     have ht := (Prod.mk.inj hEval).2
     subst hres
@@ -939,7 +939,7 @@ theorem evalForward_return {width : Nat} {σ : Type} [NeZero width] [Nonempty σ
   | some value =>
       simp only [hval] at hEval
       by_cases hsize : sizeOfShapeWithContextHOL s.structs (shapeOfHOLExact value) ≤ 32
-      · rw [if_pos hsize] at hEval
+      · rw [ite_eq_left hsize] at hEval
         have hres := (Prod.mk.inj hEval).1
         have ht := (Prod.mk.inj hEval).2
         subst hres
@@ -953,7 +953,7 @@ theorem evalForward_return {width : Nat} {σ : Type} [NeZero width] [Nonempty σ
         have hsizeB : sizeOfShapeWithContextHOL (bstHOL s).structs
             (shapeOfHOLExact value) ≤ 32 := hsize
         simp only [hval, hsizeB, ite_true]
-      · rw [if_neg hsize] at hEval
+      · rw [ite_eq_right hsize] at hEval
         have hres := (Prod.mk.inj hEval).1
         have ht := (Prod.mk.inj hEval).2
         subst hres
@@ -1010,7 +1010,7 @@ theorem evalForward_raise {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
           simp only [hv] at hEval
           by_cases hp : shapeOfHOLExact value = shape ∧
               sizeOfShapeWithContextHOL s.structs (shapeOfHOLExact value) ≤ 32
-          · rw [if_pos hp] at hEval
+          · rw [ite_eq_left hp] at hEval
             have hres := (Prod.mk.inj hEval).1
             have ht := (Prod.mk.inj hEval).2
             subst hres
@@ -1027,8 +1027,8 @@ theorem evalForward_raise {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
                   (shapeOfHOLExact value) ≤ 32 :=
               ⟨(shapeEqHOL_eq_true _ _).mpr hp.1, by simpa [bstHOL_structs] using hp.2⟩
             simp only [bstHOL_eshapes, hl, hv]
-            rw [if_pos hpB]
-          · rw [if_neg hp] at hEval
+            rw [ite_eq_left hpB]
+          · rw [ite_eq_right hp] at hEval
             have hres := (Prod.mk.inj hEval).1
             have ht := (Prod.mk.inj hEval).2
             subst hres
@@ -1045,7 +1045,7 @@ theorem evalForward_raise {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
               exact hp ⟨(shapeEqHOL_eq_true _ _).mp h.1,
                 by simpa [bstHOL_structs] using h.2⟩
             simp only [bstHOL_eshapes, hl, hv]
-            rw [if_neg hpB]
+            rw [ite_eq_right hpB]
 
 theorem evalForward_store {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
     (destination source : ExpHOL width) (s : PanSemStateFiniteExact width σ) :
@@ -1582,13 +1582,13 @@ theorem evalForward_ite {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
               have hSpecW := ih (.val (.word w)) (.word w) w ⟨hEvalEx, rfl, rfl⟩
               by_cases hw : w = 0
               · have hEval' : evaluateHOLFiniteState s elseBranch = (res, t) := by
-                  rw [if_pos hw] at hEval
+                  rw [ite_eq_left hw] at hEval
                   exact hEval
                 have hSpec : EvalForwardSpec (width := width) (σ := σ) elseBranch s := by
                   have hnot : ¬ (w ≠ 0) := by
                     intro hne
                     exact hne hw
-                  rw [if_neg hnot] at hSpecW
+                  rw [ite_eq_right hnot] at hSpecW
                   exact hSpecW
                 have hTB : TreeForward s (evalTree elseBranch (bstHOL s)) res t :=
                   hSpec res t hEval' hnt
@@ -1610,15 +1610,15 @@ theorem evalForward_ite {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
                   have hnot : ¬ (w ≠ 0) := by
                     intro hne
                     exact hne hw
-                  rw [if_neg hnot]
+                  rw [ite_eq_right hnot]
                   rfl
                 rw [hTreeEq]
                 exact TreeForward_tau (TreeForward_bind hTB hOra hKTF)
               · have hEval' : evaluateHOLFiniteState s thenBranch = (res, t) := by
-                  rw [if_neg hw] at hEval
+                  rw [ite_eq_right hw] at hEval
                   exact hEval
                 have hSpec : EvalForwardSpec (width := width) (σ := σ) thenBranch s := by
-                  rw [if_pos hw] at hSpecW
+                  rw [ite_eq_left hw] at hSpecW
                   exact hSpecW
                 have hTB : TreeForward s (evalTree thenBranch (bstHOL s)) res t :=
                   hSpec res t hEval' hnt
@@ -1637,7 +1637,7 @@ theorem evalForward_ite {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
                     @holMrecIf width ‹NeZero width› guard thenBranch elseBranch (bstHOL s)
                       (fun a => Classical.propDecidable ((bstHOL s).memaddrs a))]
                   simp only [hg]
-                  rw [if_pos hw]
+                  rw [ite_eq_left hw]
                   rfl
                 rw [hTreeEq]
                 exact TreeForward_tau (TreeForward_bind hTB hOra hKTF)
@@ -1808,7 +1808,7 @@ theorem evalForward_while {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
           | word value =>
               by_cases hz : value = 0
               · simp only [hg] at hEval
-                rw [if_neg (by simp [hz])] at hEval
+                rw [ite_eq_right (by simp [hz])] at hEval
                 have hres := (Prod.mk.inj hEval).1
                 have ht := (Prod.mk.inj hEval).2
                 subst hres
@@ -1819,7 +1819,7 @@ theorem evalForward_while {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
                     @holMrecWhile width ‹NeZero width› guard body (bstHOL s)
                       (fun a => Classical.propDecidable ((bstHOL s).memaddrs a))]
                   simp only [hg]
-                  rw [if_pos hz]
+                  rw [ite_eq_left hz]
                 exact TreeForward_of_ret hTree rfl
               · have hne : value ≠ 0 := hz
                 have hgEx : @evalHOLExact width σ ‹NeZero width› s.toExact
@@ -1828,12 +1828,12 @@ theorem evalForward_while {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
                   rw [evalExact_bstate_classical]
                   exact hg
                 simp only [hg] at hEval
-                rw [if_pos hne] at hEval
+                rw [ite_eq_left hne] at hEval
                 by_cases hclock : s.clock = 0
-                · rw [if_pos hclock] at hEval
+                · rw [ite_eq_left hclock] at hEval
                   have hres := (Prod.mk.inj hEval).1
                   exact absurd hres.symm hnt
-                · rw [if_neg hclock] at hEval
+                · rw [ite_eq_right hclock] at hEval
                   cases hBody : evaluateHOLFiniteState s.decClockHOLFinite body with
                   | mk resB tB =>
                       rw [hBody] at hEval
@@ -1853,7 +1853,7 @@ theorem evalForward_while {width : Nat} {σ : Type} [NeZero width] [Nonempty σ]
                           @holMrecWhile width ‹NeZero width› guard body (bstHOL s)
                             (fun a => Classical.propDecidable ((bstHOL s).memaddrs a))]
                         simp only [hg]
-                        rw [if_neg hne]
+                        rw [ite_eq_right hne]
                         rfl
                       cases resB with
                       | none =>
@@ -2107,7 +2107,7 @@ theorem evalForward_shMemStore {width : Nat} {σ : Type} [NeZero width] [Nonempt
                               (fun a => Classical.propDecidable ((bstHOL s).shMemaddrs a))]
                           simp only [hd, hs]
                           by_cases hnb : nbOpHOL operation = 0
-                          · rw [if_pos hnb]
+                          · rw [ite_eq_left hnb]
                             have hcfg : (BitVec.ofNat 8 (nbOpHOL operation) : BitVec 8) = 0 := by
                               rw [hnb]
                               decide
@@ -2115,7 +2115,7 @@ theorem evalForward_shMemStore {width : Nat} {σ : Type} [NeZero width] [Nonempt
                             · have hmB : (bstHOL s).shMemaddrs addr := by
                                 rw [bstHOL_shMemaddrs]
                                 exact hm
-                              rw [if_pos hmB]
+                              rw [ite_eq_left hmB]
                               have hmE : s.toExact.shMemaddrs addr := hm
                               cases hor : s.ffi.oracle (.sharedMem HolShmemOp.mappedWrite)
                                   s.ffi.ffiState [0]
@@ -2140,14 +2140,14 @@ theorem evalForward_shMemStore {width : Nat} {σ : Type} [NeZero width] [Nonempt
                                           HolByte.wordToBytes addr false) =
                                         .ret hnewFfi ws' := by
                                       unfold callFFIHOL
-                                      rw [if_neg hne]
-                                      simp only [hor, hlen, if_true, hnewFfi, shmName]
+                                      rw [ite_eq_right hne]
+                                      simp only [hor, hlen, ite_true, hnewFfi, shmName]
                                     have hout' : shMemStoreHOLExact s.toExact bytes addr
                                         (nbOpHOL operation) =
                                         (none, { s.toExact with ffi := hnewFfi }) := by
                                       unfold shMemStoreHOLExact
-                                      rw [if_pos hnb]
-                                      rw [if_pos hmE]
+                                      rw [ite_eq_left hnb]
+                                      rw [ite_eq_left hmE]
                                       rw [hcfg]
                                       simp only [panWordToBytesHOL_eq_holByte]
                                       rw [hcall]
@@ -2180,7 +2180,7 @@ theorem evalForward_shMemStore {width : Nat} {σ : Type} [NeZero width] [Nonempt
                                       (ws := HolByte.wordToBytes bytes false ++
                                         HolByte.wordToBytes addr false)
                                       (fs' := fs') (s1 := t) hor hlen.symm hFst1 hIo1 ?_
-                                    simp only [hlen, if_true, holMrec_simps_ret]
+                                    simp only [hlen, ite_true, holMrec_simps_ret]
                                     rw [hresD, ← hbst]
                                     exact TreeForward_tau (TreeForward_of_ret rfl rfl)
                                   · have hcall : callFFIHOL s.ffi
@@ -2195,8 +2195,8 @@ theorem evalForward_shMemStore {width : Nat} {σ : Type} [NeZero width] [Nonempt
                                             HolByte.wordToBytes addr false,
                                           outcome := HolFfiOutcome.failed } := by
                                       unfold callFFIHOL
-                                      rw [if_neg hne]
-                                      simp only [hor, hlen, if_false, shmName]
+                                      rw [ite_eq_right hne]
+                                      simp only [hor, hlen, ite_false, shmName]
                                     have hout' : shMemStoreHOLExact s.toExact bytes addr
                                         (nbOpHOL operation) =
                                         (some (.finalFfi {
@@ -2208,8 +2208,8 @@ theorem evalForward_shMemStore {width : Nat} {σ : Type} [NeZero width] [Nonempt
                                           outcome := HolFfiOutcome.failed }),
                                           s.toExact) := by
                                       unfold shMemStoreHOLExact
-                                      rw [if_pos hnb]
-                                      rw [if_pos hmE]
+                                      rw [ite_eq_left hnb]
+                                      rw [ite_eq_left hmE]
                                       rw [hcfg]
                                       simp only [panWordToBytesHOL_eq_holByte]
                                       rw [hcall]
@@ -2251,7 +2251,7 @@ theorem evalForward_shMemStore {width : Nat} {σ : Type} [NeZero width] [Nonempt
                                           HolByte.wordToBytes addr false,
                                         outcome := outcome } := by
                                     unfold callFFIHOL
-                                    rw [if_neg hne]
+                                    rw [ite_eq_right hne]
                                     simp only [hor, shmName]
                                   have hout' : shMemStoreHOLExact s.toExact bytes addr
                                       (nbOpHOL operation) =
@@ -2264,8 +2264,8 @@ theorem evalForward_shMemStore {width : Nat} {σ : Type} [NeZero width] [Nonempt
                                         outcome := outcome }),
                                         s.toExact) := by
                                     unfold shMemStoreHOLExact
-                                    rw [if_pos hnb]
-                                    rw [if_pos hmE]
+                                    rw [ite_eq_left hnb]
+                                    rw [ite_eq_left hmE]
                                     rw [hcfg]
                                     simp only [panWordToBytesHOL_eq_holByte]
                                     rw [hcall]
@@ -2292,13 +2292,13 @@ theorem evalForward_shMemStore {width : Nat} {σ : Type} [NeZero width] [Nonempt
                             · have hmB : ¬ (bstHOL s).shMemaddrs addr := by
                                 rw [bstHOL_shMemaddrs]
                                 exact hm
-                              rw [if_neg hmB]
+                              rw [ite_eq_right hmB]
                               have hmE : ¬ s.toExact.shMemaddrs addr := hm
                               have hout' : shMemStoreHOLExact s.toExact bytes addr
                                   (nbOpHOL operation) = (some .error, s.toExact) := by
                                 unfold shMemStoreHOLExact
-                                rw [if_pos hnb]
-                                rw [if_neg hmE]
+                                rw [ite_eq_left hnb]
+                                rw [ite_eq_right hmE]
                               have hresD : res = some .error := by
                                 have h := congrArg Prod.fst hout'
                                 exact hres0.symm.trans h
@@ -2307,12 +2307,12 @@ theorem evalForward_shMemStore {width : Nat} {σ : Type} [NeZero width] [Nonempt
                                 finite_eq_of_ofExact_eq _ _ _ _ ht0 htSnd
                               rw [hresD, htEq]
                               exact TreeForward_of_ret rfl rfl
-                          · rw [if_neg hnb]
+                          · rw [ite_eq_right hnb]
                             by_cases hm : s.shMemaddrs (panByteAlignHOL addr)
                             · have hmB : (bstHOL s).shMemaddrs (panByteAlignHOL addr) := by
                                 rw [bstHOL_shMemaddrs]
                                 exact hm
-                              rw [if_pos hmB]
+                              rw [ite_eq_left hmB]
                               have hmE : s.toExact.shMemaddrs (panByteAlignHOL addr) := hm
                               cases hor : s.ffi.oracle (.sharedMem HolShmemOp.mappedWrite)
                                   s.ffi.ffiState [BitVec.ofNat 8 (nbOpHOL operation)]
@@ -2343,14 +2343,14 @@ theorem evalForward_shMemStore {width : Nat} {σ : Type} [NeZero width] [Nonempt
                                           HolByte.wordToBytes addr false) =
                                         .ret hnewFfi ws' := by
                                       unfold callFFIHOL
-                                      rw [if_neg hne]
-                                      simp only [hor, hlen, if_true, hnewFfi, shmName]
+                                      rw [ite_eq_right hne]
+                                      simp only [hor, hlen, ite_true, hnewFfi, shmName]
                                     have hout' : shMemStoreHOLExact s.toExact bytes addr
                                         (nbOpHOL operation) =
                                         (none, { s.toExact with ffi := hnewFfi }) := by
                                       unfold shMemStoreHOLExact
-                                      rw [if_neg hnb]
-                                      rw [if_pos hmE]
+                                      rw [ite_eq_right hnb]
+                                      rw [ite_eq_left hmE]
                                       simp only [panWordToBytesHOL_eq_holByte]
                                       rw [hcall]
                                     have hresD : res = none := by
@@ -2385,7 +2385,7 @@ theorem evalForward_shMemStore {width : Nat} {σ : Type} [NeZero width] [Nonempt
                                           (HolByte.wordToBytes bytes false) ++
                                         HolByte.wordToBytes addr false)
                                       (fs' := fs') (s1 := t) hor hlen.symm hFst1 hIo1 ?_
-                                    simp only [hlen, if_true, holMrec_simps_ret]
+                                    simp only [hlen, ite_true, holMrec_simps_ret]
                                     rw [hresD, ← hbst]
                                     exact TreeForward_tau (TreeForward_of_ret rfl rfl)
                                   · have hcall : callFFIHOL s.ffi
@@ -2404,8 +2404,8 @@ theorem evalForward_shMemStore {width : Nat} {σ : Type} [NeZero width] [Nonempt
                                             HolByte.wordToBytes addr false,
                                           outcome := HolFfiOutcome.failed } := by
                                       unfold callFFIHOL
-                                      rw [if_neg hne]
-                                      simp only [hor, hlen, if_false, shmName]
+                                      rw [ite_eq_right hne]
+                                      simp only [hor, hlen, ite_false, shmName]
                                     have hout' : shMemStoreHOLExact s.toExact bytes addr
                                         (nbOpHOL operation) =
                                         (some (.finalFfi {
@@ -2419,8 +2419,8 @@ theorem evalForward_shMemStore {width : Nat} {σ : Type} [NeZero width] [Nonempt
                                           outcome := HolFfiOutcome.failed }),
                                           s.toExact) := by
                                       unfold shMemStoreHOLExact
-                                      rw [if_neg hnb]
-                                      rw [if_pos hmE]
+                                      rw [ite_eq_right hnb]
+                                      rw [ite_eq_left hmE]
                                       simp only [panWordToBytesHOL_eq_holByte]
                                       rw [hcall]
                                     have hresD : res = some (.finalFfi {
@@ -2467,7 +2467,7 @@ theorem evalForward_shMemStore {width : Nat} {σ : Type} [NeZero width] [Nonempt
                                           HolByte.wordToBytes addr false,
                                         outcome := outcome } := by
                                     unfold callFFIHOL
-                                    rw [if_neg hne]
+                                    rw [ite_eq_right hne]
                                     simp only [hor, shmName]
                                   have hout' : shMemStoreHOLExact s.toExact bytes addr
                                       (nbOpHOL operation) =
@@ -2482,8 +2482,8 @@ theorem evalForward_shMemStore {width : Nat} {σ : Type} [NeZero width] [Nonempt
                                         outcome := outcome }),
                                         s.toExact) := by
                                     unfold shMemStoreHOLExact
-                                    rw [if_neg hnb]
-                                    rw [if_pos hmE]
+                                    rw [ite_eq_right hnb]
+                                    rw [ite_eq_left hmE]
                                     simp only [panWordToBytesHOL_eq_holByte]
                                     rw [hcall]
                                   have hresD : res = some (.finalFfi {
@@ -2511,13 +2511,13 @@ theorem evalForward_shMemStore {width : Nat} {σ : Type} [NeZero width] [Nonempt
                             · have hmB : ¬ (bstHOL s).shMemaddrs (panByteAlignHOL addr) := by
                                 rw [bstHOL_shMemaddrs]
                                 exact hm
-                              rw [if_neg hmB]
+                              rw [ite_eq_right hmB]
                               have hmE : ¬ s.toExact.shMemaddrs (panByteAlignHOL addr) := hm
                               have hout' : shMemStoreHOLExact s.toExact bytes addr
                                   (nbOpHOL operation) = (some .error, s.toExact) := by
                                 unfold shMemStoreHOLExact
-                                rw [if_neg hnb]
-                                rw [if_neg hmE]
+                                rw [ite_eq_right hnb]
+                                rw [ite_eq_right hmE]
                               have hresD : res = some .error := by
                                 have h := congrArg Prod.fst hout'
                                 exact hres0.symm.trans h
@@ -2644,14 +2644,14 @@ theorem evalForward_shMemLoad {width : Nat} {σ : Type} [NeZero width] [Nonempty
                       simp only [hd, hk]
                       let bts : List (BitVec 8) := HolByte.wordToBytes addr false
                       by_cases hnb : nbOpHOL operation = 0
-                      · rw [if_pos hnb]
+                      · rw [ite_eq_left hnb]
                         have hcfg : (BitVec.ofNat 8 (nbOpHOL operation) : BitVec 8) = 0 := by
                           rw [hnb]
                           decide
                         let cfg : List (BitVec 8) := [0]
                         by_cases hm : s.shMemaddrs addr
                         · have hmB : (bstHOL s).shMemaddrs addr := hm
-                          rw [if_pos hmB]
+                          rw [ite_eq_left hmB]
                           have hmE : s.shMemaddrs addr := hm
                           cases hor : s.ffi.oracle shmName s.ffi.ffiState cfg bts with
                           | ret fs' ws' =>
@@ -2664,8 +2664,8 @@ theorem evalForward_shMemLoad {width : Nat} {σ : Type} [NeZero width] [Nonempty
                                 have hcall : callFFIHOL s.ffi shmName cfg bts =
                                     .ret hnewFfi ws' := by
                                   unfold callFFIHOL
-                                  rw [if_neg hne]
-                                  simp only [hor, hlen, if_true, hnewFfi, ev]
+                                  rw [ite_eq_right hne]
+                                  simp only [hor, hlen, ite_true, hnewFfi, ev]
                                 have hout' : @shMemLoadHOLFiniteExact width σ ‹NeZero width›
                                     width ‹NeZero width› kind name addr
                                     (nbOpHOL operation) s (fun current =>
@@ -2674,8 +2674,8 @@ theorem evalForward_shMemLoad {width : Nat} {σ : Type} [NeZero width] [Nonempty
                                       (.val (.word (HolByte.wordOfBytes false 0 ws')))
                                       s hnewFfi) := by
                                   unfold shMemLoadHOLFiniteExact
-                                  rw [if_pos hnb]
-                                  rw [if_pos hmE]
+                                  rw [ite_eq_left hnb]
+                                  rw [ite_eq_left hmE]
                                   rw [hcfg]
                                   simp only [panWordToBytesHOL_eq_holByte]
                                   rw [hcall]
@@ -2701,15 +2701,15 @@ theorem evalForward_shMemLoad {width : Nat} {σ : Type} [NeZero width] [Nonempty
                                 refine TreeForward_vis_ret
                                   (name := shmName) (conf := cfg) (ws := bts)
                                   (fs' := fs') (s1 := t) hor hlen.symm hFst1 hIo1 ?_
-                                simp only [bts, hlen, if_true, holMrec_simps_ret]
+                                simp only [bts, hlen, ite_true, holMrec_simps_ret]
                                 rw [hresD, ← hbst]
                                 exact TreeForward_tau (TreeForward_of_ret rfl rfl)
                               · have hcall : callFFIHOL s.ffi shmName cfg bts =
                                     .final (HolFinalEvent.mk shmName cfg bts
                                       HolFfiOutcome.failed) := by
                                   unfold callFFIHOL
-                                  rw [if_neg hne]
-                                  simp only [hor, hlen, if_false]
+                                  rw [ite_eq_right hne]
+                                  simp only [hor, hlen, ite_false]
                                 have hout' : @shMemLoadHOLFiniteExact width σ ‹NeZero width›
                                     width ‹NeZero width› kind name addr
                                     (nbOpHOL operation) s (fun current =>
@@ -2718,8 +2718,8 @@ theorem evalForward_shMemLoad {width : Nat} {σ : Type} [NeZero width] [Nonempty
                                         HolFfiOutcome.failed)),
                                       emptyLocalsHOLFinite s) := by
                                   unfold shMemLoadHOLFiniteExact
-                                  rw [if_pos hnb]
-                                  rw [if_pos hmE]
+                                  rw [ite_eq_left hnb]
+                                  rw [ite_eq_left hmE]
                                   rw [hcfg]
                                   simp only [panWordToBytesHOL_eq_holByte]
                                   rw [hcall]
@@ -2749,7 +2749,7 @@ theorem evalForward_shMemLoad {width : Nat} {σ : Type} [NeZero width] [Nonempty
                               have hcall : callFFIHOL s.ffi shmName cfg bts =
                                   .final evt := by
                                 unfold callFFIHOL
-                                rw [if_neg hne]
+                                rw [ite_eq_right hne]
                                 simp only [hor, evt]
                               have hout' : @shMemLoadHOLFiniteExact width σ ‹NeZero width›
                                   width ‹NeZero width› kind name addr
@@ -2757,8 +2757,8 @@ theorem evalForward_shMemLoad {width : Nat} {σ : Type} [NeZero width] [Nonempty
                                     Classical.propDecidable (s.shMemaddrs current)) =
                                   (some (.finalFfi evt), emptyLocalsHOLFinite s) := by
                                 unfold shMemLoadHOLFiniteExact
-                                rw [if_pos hnb]
-                                rw [if_pos hmE]
+                                rw [ite_eq_left hnb]
+                                rw [ite_eq_left hmE]
                                 rw [hcfg]
                                 simp only [panWordToBytesHOL_eq_holByte]
                                 rw [hcall]
@@ -2778,7 +2778,7 @@ theorem evalForward_shMemLoad {width : Nat} {σ : Type} [NeZero width] [Nonempty
                               rw [← hbstE]
                               exact TreeForward_tau (TreeForward_of_ret rfl rfl)
                         · have hmB : ¬ (bstHOL s).shMemaddrs addr := hm
-                          rw [if_neg hmB]
+                          rw [ite_eq_right hmB]
                           have hmE : ¬ s.shMemaddrs addr := hm
                           have hout' : @shMemLoadHOLFiniteExact width σ ‹NeZero width›
                               width ‹NeZero width› kind name addr
@@ -2786,8 +2786,8 @@ theorem evalForward_shMemLoad {width : Nat} {σ : Type} [NeZero width] [Nonempty
                                 Classical.propDecidable (s.shMemaddrs current)) =
                               (some .error, s) := by
                             unfold shMemLoadHOLFiniteExact
-                            rw [if_pos hnb]
-                            rw [if_neg hmE]
+                            rw [ite_eq_left hnb]
+                            rw [ite_eq_right hmE]
                           have hresD : res = some .error := by
                             have h := congrArg Prod.fst hout'
                             exact hres0.symm.trans h
@@ -2795,11 +2795,11 @@ theorem evalForward_shMemLoad {width : Nat} {σ : Type} [NeZero width] [Nonempty
                           have htEq : t = s := ht0.symm.trans htSnd
                           rw [hresD, htEq]
                           exact TreeForward_of_ret rfl rfl
-                      · rw [if_neg hnb]
+                      · rw [ite_eq_right hnb]
                         let cfg : List (BitVec 8) := [BitVec.ofNat 8 (nbOpHOL operation)]
                         by_cases hm : s.shMemaddrs (panByteAlignHOL addr)
                         · have hmB : (bstHOL s).shMemaddrs (panByteAlignHOL addr) := hm
-                          rw [if_pos hmB]
+                          rw [ite_eq_left hmB]
                           have hmE : s.shMemaddrs (panByteAlignHOL addr) := hm
                           cases hor : s.ffi.oracle shmName s.ffi.ffiState cfg bts with
                           | ret fs' ws' =>
@@ -2812,8 +2812,8 @@ theorem evalForward_shMemLoad {width : Nat} {σ : Type} [NeZero width] [Nonempty
                                 have hcall : callFFIHOL s.ffi shmName cfg bts =
                                     .ret hnewFfi ws' := by
                                   unfold callFFIHOL
-                                  rw [if_neg hne]
-                                  simp only [hor, hlen, if_true, hnewFfi, ev]
+                                  rw [ite_eq_right hne]
+                                  simp only [hor, hlen, ite_true, hnewFfi, ev]
                                 have hout' : @shMemLoadHOLFiniteExact width σ ‹NeZero width›
                                     width ‹NeZero width› kind name addr
                                     (nbOpHOL operation) s (fun current =>
@@ -2822,8 +2822,8 @@ theorem evalForward_shMemLoad {width : Nat} {σ : Type} [NeZero width] [Nonempty
                                       (.val (.word (HolByte.wordOfBytes false 0 ws')))
                                       s hnewFfi) := by
                                   unfold shMemLoadHOLFiniteExact
-                                  rw [if_neg hnb]
-                                  rw [if_pos hmE]
+                                  rw [ite_eq_right hnb]
+                                  rw [ite_eq_left hmE]
                                   simp only [panWordToBytesHOL_eq_holByte]
                                   rw [hcall]
                                   simp only [← panWordOfBytesHOL_eq_holByte]
@@ -2848,15 +2848,15 @@ theorem evalForward_shMemLoad {width : Nat} {σ : Type} [NeZero width] [Nonempty
                                 refine TreeForward_vis_ret
                                   (name := shmName) (conf := cfg) (ws := bts)
                                   (fs' := fs') (s1 := t) hor hlen.symm hFst1 hIo1 ?_
-                                simp only [bts, hlen, if_true, holMrec_simps_ret]
+                                simp only [bts, hlen, ite_true, holMrec_simps_ret]
                                 rw [hresD, ← hbst]
                                 exact TreeForward_tau (TreeForward_of_ret rfl rfl)
                               · have hcall : callFFIHOL s.ffi shmName cfg bts =
                                     .final (HolFinalEvent.mk shmName cfg bts
                                       HolFfiOutcome.failed) := by
                                   unfold callFFIHOL
-                                  rw [if_neg hne]
-                                  simp only [hor, hlen, if_false]
+                                  rw [ite_eq_right hne]
+                                  simp only [hor, hlen, ite_false]
                                 have hout' : @shMemLoadHOLFiniteExact width σ ‹NeZero width›
                                     width ‹NeZero width› kind name addr
                                     (nbOpHOL operation) s (fun current =>
@@ -2864,8 +2864,8 @@ theorem evalForward_shMemLoad {width : Nat} {σ : Type} [NeZero width] [Nonempty
                                     (some (.finalFfi (HolFinalEvent.mk shmName cfg bts
                                       HolFfiOutcome.failed)), emptyLocalsHOLFinite s) := by
                                   unfold shMemLoadHOLFiniteExact
-                                  rw [if_neg hnb]
-                                  rw [if_pos hmE]
+                                  rw [ite_eq_right hnb]
+                                  rw [ite_eq_left hmE]
                                   simp only [panWordToBytesHOL_eq_holByte]
                                   rw [hcall]
                                 have hresD : res = some (.finalFfi
@@ -2894,7 +2894,7 @@ theorem evalForward_shMemLoad {width : Nat} {σ : Type} [NeZero width] [Nonempty
                               have hcall : callFFIHOL s.ffi shmName cfg bts =
                                   .final evt := by
                                 unfold callFFIHOL
-                                rw [if_neg hne]
+                                rw [ite_eq_right hne]
                                 simp only [hor, evt]
                               have hout' : @shMemLoadHOLFiniteExact width σ ‹NeZero width›
                                   width ‹NeZero width› kind name addr
@@ -2902,8 +2902,8 @@ theorem evalForward_shMemLoad {width : Nat} {σ : Type} [NeZero width] [Nonempty
                                     Classical.propDecidable (s.shMemaddrs current)) =
                                   (some (.finalFfi evt), emptyLocalsHOLFinite s) := by
                                 unfold shMemLoadHOLFiniteExact
-                                rw [if_neg hnb]
-                                rw [if_pos hmE]
+                                rw [ite_eq_right hnb]
+                                rw [ite_eq_left hmE]
                                 simp only [panWordToBytesHOL_eq_holByte]
                                 rw [hcall]
                               have hresD : res = some (.finalFfi evt) := by
@@ -2922,7 +2922,7 @@ theorem evalForward_shMemLoad {width : Nat} {σ : Type} [NeZero width] [Nonempty
                               rw [← hbstE]
                               exact TreeForward_tau (TreeForward_of_ret rfl rfl)
                         · have hmB : ¬ (bstHOL s).shMemaddrs (panByteAlignHOL addr) := hm
-                          rw [if_neg hmB]
+                          rw [ite_eq_right hmB]
                           have hmE : ¬ s.shMemaddrs (panByteAlignHOL addr) := hm
                           have hout' : @shMemLoadHOLFiniteExact width σ ‹NeZero width›
                               width ‹NeZero width› kind name addr
@@ -2930,8 +2930,8 @@ theorem evalForward_shMemLoad {width : Nat} {σ : Type} [NeZero width] [Nonempty
                                 Classical.propDecidable (s.shMemaddrs current)) =
                               (some .error, s) := by
                             unfold shMemLoadHOLFiniteExact
-                            rw [if_neg hnb]
-                            rw [if_neg hmE]
+                            rw [ite_eq_right hnb]
+                            rw [ite_eq_right hmE]
                           have hresD : res = some .error := by
                             have h := congrArg Prod.fst hout'
                             exact hres0.symm.trans h
@@ -3170,7 +3170,7 @@ theorem evalForward_extCall {width : Nat} {σ : Type} [NeZero width] [Nonempty �
                                                                       []) := by
                                                                 dsimp [extName]
                                                                 rw [hfn]
-                                                              rw [if_pos hname]
+                                                              rw [ite_eq_left hname]
                                                             rw [hcall] at hEval
                                                             dsimp only at hEval
                                                             have hres :=
@@ -3198,7 +3198,7 @@ theorem evalForward_extCall {width : Nat} {σ : Type} [NeZero width] [Nonempty �
                                                                 (functionName.explode ≠ []) =
                                                                   False := by
                                                               simp [hExpl]
-                                                            simp only [hcond, if_false]
+                                                            simp only [hcond, ite_false]
                                                             rw [hresN, htEq]
                                                             refine TreeForward_of_ret ?_ rfl
                                                             rfl
@@ -3222,7 +3222,7 @@ theorem evalForward_extCall {width : Nat} {σ : Type} [NeZero width] [Nonempty �
                                                                 (functionName.explode ≠ []) =
                                                                   True := by
                                                               simp [hExpl]
-                                                            simp only [hcond, if_true]
+                                                            simp only [hcond, ite_true]
                                                             cases hor : s.ffi.oracle extName
                                                                 s.ffi.ffiState confBytes
                                                                 arrayBytes with
@@ -3243,9 +3243,9 @@ theorem evalForward_extCall {width : Nat} {σ : Type} [NeZero width] [Nonempty �
                                                                       arrayBytes =
                                                                       .ret hnewFfi ws' := by
                                                                     unfold callFFIHOL
-                                                                    rw [if_neg hneName]
+                                                                    rw [ite_eq_right hneName]
                                                                     simp only [hor, hlen,
-                                                                      if_true, hnewFfi, ev]
+                                                                      ite_true, hnewFfi, ev]
                                                                   rw [hcall] at hEval
                                                                   dsimp only at hEval
                                                                   have hres :=
@@ -3298,7 +3298,7 @@ theorem evalForward_extCall {width : Nat} {σ : Type} [NeZero width] [Nonempty �
                                                                     (ws := arrayBytes)
                                                                     (fs' := fs') (s1 := t) hor
                                                                     hlen.symm hFst1 hIo1 ?_
-                                                                  simp only [hlen, if_true,
+                                                                  simp only [hlen, ite_true,
                                                                     holMrec_simps_ret]
                                                                   rw [hresN, ← hbst]
                                                                   exact TreeForward_tau
@@ -3311,9 +3311,9 @@ theorem evalForward_extCall {width : Nat} {σ : Type} [NeZero width] [Nonempty �
                                                                           confBytes arrayBytes
                                                                           .failed) := by
                                                                     unfold callFFIHOL
-                                                                    rw [if_neg hneName]
+                                                                    rw [ite_eq_right hneName]
                                                                     simp only [hor, hlen,
-                                                                      if_false]
+                                                                      ite_false]
                                                                   rw [hcall] at hEval
                                                                   dsimp only at hEval
                                                                   have hres :=
@@ -3357,7 +3357,7 @@ theorem evalForward_extCall {width : Nat} {σ : Type} [NeZero width] [Nonempty �
                                                                     arrayBytes =
                                                                     .final evt := by
                                                                   unfold callFFIHOL
-                                                                  rw [if_neg hneName]
+                                                                  rw [ite_eq_right hneName]
                                                                   simp only [hor, evt]
                                                                 rw [hcall] at hEval
                                                                 dsimp only at hEval

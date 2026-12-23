@@ -304,7 +304,7 @@ theorem simulationFor_letCall {C F : Type} (rets ticks dest : Nat)
             · simp [BviSem.decClock, DataSem.callEnv, DataSem.decClock, timed, ← clockRel, Nat.sub_add_eq]
             · simpa [BviSem.decClock, DataSem.callEnv, DataSem.decClock, timed] using remaining
           have recursive := calleeIH values smid callArgs callee argsRun found clock
-          simp only [found, if_neg clock] at run
+          simp only [found, ite_eq_right clock] at run
           rw [BviSem.fixClock_evaluate] at run
           subst callArgs
           cases calleeRun : BviSem.evaluate [callee] (dataArgs.map dataToBviValue) (BviSem.decClock (ticks + 1) smid) with
@@ -323,7 +323,7 @@ theorem simulationFor_letCall {C F : Type} (rets ticks dest : Nat)
                   | exn value => simp [isReturn] at returned
                   | ret returnedValues =>
                     by_cases count : returnedValues.length = rets
-                    · simp only [calleeRun, if_pos count] at run
+                    · simp only [calleeRun, ite_eq_left count] at run
                       have bodyRun : BviSem.evaluate [body] (returnedValues ++ env) calleeState = (res, s2) := run
                       have sourceBound := BviSem.evaluate_clock_le args env s1
                       rw [argsRun] at sourceBound
@@ -368,7 +368,7 @@ theorem simulationFor_letCall {C F : Type} (rets ticks dest : Nat)
                           ls2, ?_, ?_, finalRel, ?_⟩
                         · simp [compileSource, compiled, call]
                         · apply evaluateSeq_continue first _ t1 tmid _ target targetBound
-                          rw [DataSem.evaluate_mkTicks, if_neg ticksEnough]
+                          rw [DataSem.evaluate_mkTicks, ite_eq_right ticksEnough]
                           change DataSem.evaluate call timed = _
                           simp [call, DataSem.evaluate, readTimed, codeTimed, timedNonzero, entered, targetRun]
                         · exact correctOutcome_seq values (.err (.raise (.ret returnedValues))) t1 tmid targetNext n nmid (nmid + 1)
@@ -443,7 +443,7 @@ theorem simulationFor_letCall {C F : Type} (rets ticks dest : Nat)
                             entered, targetRun, clamped, popRun, moved, lengthEq, returns]
                         have innerRun : DataSem.evaluate inner t1 = (none, moved) := by
                           apply evaluateSeq_continue first _ t1 tmid _ target targetBound
-                          rw [DataSem.evaluate_mkTicks, if_neg ticksEnough]
+                          rw [DataSem.evaluate_mkTicks, ite_eq_right ticksEnough]
                           change DataSem.evaluate call timed = _
                           exact callEval
                         have innerBound := DataSem.evaluate_clock_le inner t1
@@ -508,7 +508,7 @@ theorem simulationFor_letCall {C F : Type} (rets ticks dest : Nat)
                     ls2, ?_, ?_, finalRel, ?_⟩
                   · simp [compileSource, compiled, direct, call]
                   · apply evaluateSeq_continue first _ t1 tmid _ target targetBound
-                    rw [DataSem.evaluate_mkTicks, if_neg ticksEnough]
+                    rw [DataSem.evaluate_mkTicks, ite_eq_right ticksEnough]
                     change DataSem.evaluate call timed = _
                     simp [call, DataSem.evaluate, readTimed, codeTimed, timedNonzero, entered, targetRun]
                   · exact correctOutcome_seq values (.err error) t1 tmid targetNext n nmid (nmid + 1) corr live names [nmid]
@@ -572,7 +572,7 @@ theorem simulationFor_letCall {C F : Type} (rets ticks dest : Nat)
                       timedNonzero, nodup, entered, targetRun, clamped]
                   have innerRun : DataSem.evaluate inner t1 = (some (.err dataError), targetNext) := by
                     apply evaluateSeq_continue first _ t1 tmid _ target targetBound
-                    rw [DataSem.evaluate_mkTicks, if_neg ticksEnough]
+                    rw [DataSem.evaluate_mkTicks, ite_eq_right ticksEnough]
                     change DataSem.evaluate call timed = _
                     exact callEval
                   have innerBound := DataSem.evaluate_clock_le inner t1

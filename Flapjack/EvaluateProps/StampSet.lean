@@ -262,7 +262,7 @@ theorem stampSetDletrec {σ : Type} (s : State σ) (env : SemEnv Value)
   intro s1 res hrun
   by_cases ok : ((funs.map fun (name, _, _) => name).Nodup &&
       funs.all (fun (_, _, expr) => everyExp (oneConCheck env.c) expr)) = true
-  · simp only [evaluateDecs, ok, if_true] at hrun ⊢
+  · simp only [evaluateDecs, ok, ite_true] at hrun ⊢
     obtain ⟨rfl, rfl⟩ := hrun
     exact ⟨fun _ k => rfl, fun _ k => rfl⟩
   · simp only [evaluateDecs, ok, typeError] at hrun ⊢
@@ -531,14 +531,14 @@ theorem stampSetHandle {σ : Type} (s : State σ) (env : SemEnv Value) (expr : A
       | raise value =>
         simp only [h1] at hrun
         by_cases matched : canPmatchAll env.c m.refs (rows.map Prod.fst) value = true
-        · rw [if_pos matched] at hrun
+        · rw [ite_eq_left matched] at hrun
           refine ⟨fun heq k => ?_, fun heq k => ?_⟩
           · have hm : m.nextTypeStamp = s.nextTypeStamp :=
               stampEqOfMono (stampMonoTypeExp s env [expr] m (.err (.raise value)) h1)
                 (stampMonoTypeMatch m env value rows value s1 res hrun) heq
             rw [exprIH m (.err (.raise value)) h1 |>.1 hm k]
             dsimp only
-            rw [if_pos matched]
+            rw [ite_eq_left matched]
             rw [matchIH m (.err (.raise value)) (.raise value) value ⟨h1, rfl, rfl, matched⟩
               s1 res hrun |>.1 (by omega) k]
           · have hm : m.nextExnStamp = s.nextExnStamp :=
@@ -546,20 +546,20 @@ theorem stampSetHandle {σ : Type} (s : State σ) (env : SemEnv Value) (expr : A
                 (stampMonoExnMatch m env value rows value s1 res hrun) heq
             rw [exprIH m (.err (.raise value)) h1 |>.2 hm k]
             dsimp only
-            rw [if_pos matched]
+            rw [ite_eq_left matched]
             rw [matchIH m (.err (.raise value)) (.raise value) value ⟨h1, rfl, rfl, matched⟩
               s1 res hrun |>.2 (by omega) k]
-        · rw [if_neg matched] at hrun
+        · rw [ite_eq_right matched] at hrun
           simp only [typeError, Prod.mk.injEq] at hrun
           obtain ⟨rfl, rfl⟩ := hrun
           refine ⟨fun heq k => ?_, fun heq k => ?_⟩
           · rw [exprIH m (.err (.raise value)) h1 |>.1 heq k]
             dsimp only
-            rw [if_neg matched]
+            rw [ite_eq_right matched]
             simp only [typeError]
           · rw [exprIH m (.err (.raise value)) h1 |>.2 heq k]
             dsimp only
-            rw [if_neg matched]
+            rw [ite_eq_right matched]
             simp only [typeError]
 
 /-- The logging induction case. -/
@@ -712,33 +712,33 @@ theorem stampSetMat {σ : Type} (s : State σ) (env : SemEnv Value) (expr : AstH
     | val values =>
       simp only [h1] at hrun
       by_cases matched : canPmatchAll env.c m.refs (rows.map Prod.fst) (headValue values) = true
-      · rw [if_pos matched] at hrun
+      · rw [ite_eq_left matched] at hrun
         refine ⟨fun heq k => ?_, fun heq k => ?_⟩
         · have hm : m.nextTypeStamp = s.nextTypeStamp :=
             stampEqOfMono (stampMonoTypeExp s env [expr] m (.val values) h1)
               (stampMonoTypeMatch m env (headValue values) rows bindExnV s1 res hrun) heq
           rw [exprIH m (.val values) h1 |>.1 hm k]
           dsimp only
-          simp only [matched, if_true]
+          simp only [matched, ite_true]
           rw [matchIH m (.val values) values ⟨h1, rfl, matched⟩ s1 res hrun |>.1 (by omega) k]
         · have hm : m.nextExnStamp = s.nextExnStamp :=
             stampEqOfMono (stampMonoExnExp s env [expr] m (.val values) h1)
               (stampMonoExnMatch m env (headValue values) rows bindExnV s1 res hrun) heq
           rw [exprIH m (.val values) h1 |>.2 hm k]
           dsimp only
-          simp only [matched, if_true]
+          simp only [matched, ite_true]
           rw [matchIH m (.val values) values ⟨h1, rfl, matched⟩ s1 res hrun |>.2 (by omega) k]
-      · rw [if_neg matched] at hrun
+      · rw [ite_eq_right matched] at hrun
         simp only [typeError, Prod.mk.injEq] at hrun
         obtain ⟨rfl, rfl⟩ := hrun
         refine ⟨fun heq k => ?_, fun heq k => ?_⟩
         · rw [exprIH m (.val values) h1 |>.1 heq k]
           dsimp only
-          rw [if_neg matched]
+          rw [ite_eq_right matched]
           simp only [typeError]
         · rw [exprIH m (.val values) h1 |>.2 heq k]
           dsimp only
-          rw [if_neg matched]
+          rw [ite_eq_right matched]
           simp only [typeError]
 
 /-- The constructor induction case. -/
@@ -748,7 +748,7 @@ theorem stampSetCon {σ : Type} (s : State σ) (env : SemEnv Value) (name : Opti
     StampExpsAt s env [.con name args] := by
   intro s1 res hrun
   by_cases checked : doConCheck env.c name args.length = true
-  · simp only [evaluate, checked, if_true] at hrun ⊢
+  · simp only [evaluate, checked, ite_true] at hrun ⊢
     cases h1 : evaluate s env args.reverse with
     | mk m r1 =>
       cases r1 with
@@ -791,7 +791,7 @@ theorem stampSetDlet {σ : Type} (s : State σ) (env : SemEnv Value)
       StampExpsAt s env [expr]) : StampDecsAt s env [.dlet loc pat expr] := by
   intro s1 res hrun
   by_cases ok : ((patBindings pat).Nodup && everyExp (oneConCheck env.c) expr) = true
-  · simp only [evaluateDecs, ok, if_true] at hrun ⊢
+  · simp only [evaluateDecs, ok, ite_true] at hrun ⊢
     have checked : (patBindings pat).Nodup ∧ everyExp (oneConCheck env.c) expr = true := by
       simpa using ok
     cases h1 : evaluate s env [expr] with
@@ -845,7 +845,7 @@ theorem stampSetDtype {σ : Type} (s : State σ) (env : SemEnv Value)
     StampDecsAt s env [.dtype loc types] := by
   intro s1 res hrun
   by_cases dup : types.all checkDupCtors = true
-  · simp only [evaluateDecs, dup, if_true] at hrun ⊢
+  · simp only [evaluateDecs, dup, ite_true] at hrun ⊢
     simp only [Prod.mk.injEq] at hrun
     obtain ⟨hs1, hres⟩ := hrun
     subst hs1
@@ -986,21 +986,21 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
           obtain ⟨callEnv, body⟩ := pair
           simp only [app] at hrun ⊢
           by_cases zero : m.clock = 0
-          · rw [if_pos zero] at hrun
+          · rw [ite_eq_left zero] at hrun
             simp only [timeoutError, Prod.mk.injEq] at hrun
             obtain ⟨rfl, rfl⟩ := hrun
             refine ⟨fun heq k => ?_, fun heq k => ?_⟩
             · rw [argsIH _ (.val values) h1 |>.1 heq k]
               dsimp only
               simp only [app]
-              rw [if_pos zero]
+              rw [ite_eq_left zero]
               simp only [timeoutError]
             · rw [argsIH _ (.val values) h1 |>.2 heq k]
               dsimp only
               simp only [app]
-              rw [if_pos zero]
+              rw [ite_eq_left zero]
               simp only [timeoutError]
-          · rw [if_neg zero] at hrun
+          · rw [ite_eq_right zero] at hrun
             refine ⟨fun heq k => ?_, fun heq k => ?_⟩
             · have hm : m.nextTypeStamp = s.nextTypeStamp :=
                 stampEqOfMono (stampMonoTypeExp s env args.reverse m (.val values) h1)
@@ -1011,7 +1011,7 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
               rw [argsIH _ (.val values) h1 |>.1 hm k]
               dsimp only
               simp only [app]
-              rw [if_neg zero]
+              rw [ite_eq_right zero]
               have key := funAppIH m (.val values) values (callEnv, body) callEnv body
                 ⟨h1, rfl, cls, app, rfl, zero⟩ s1 res hrun
               simp only [decClock] at key ⊢
@@ -1026,7 +1026,7 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
               rw [argsIH _ (.val values) h1 |>.2 hm k]
               dsimp only
               simp only [app]
-              rw [if_neg zero]
+              rw [ite_eq_right zero]
               have key := funAppIH m (.val values) values (callEnv, body) callEnv body
                 ⟨h1, rfl, cls, app, rfl, zero⟩ s1 res hrun
               simp only [decClock] at key ⊢
@@ -1084,21 +1084,21 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
               obtain ⟨callEnv, body⟩ := pair
               simp only [app] at hrun ⊢
               by_cases zero : m.clock = 0
-              · rw [if_pos zero] at hrun
+              · rw [ite_eq_left zero] at hrun
                 simp only [timeoutError, Prod.mk.injEq] at hrun
                 obtain ⟨rfl, rfl⟩ := hrun
                 refine ⟨fun heq k => ?_, fun heq k => ?_⟩
                 · rw [argsIH _ (.val values) h1 |>.1 heq k]
                   dsimp only
                   simp only [thunk, app]
-                  rw [if_pos zero]
+                  rw [ite_eq_left zero]
                   simp only [timeoutError]
                 · rw [argsIH _ (.val values) h1 |>.2 heq k]
                   dsimp only
                   simp only [thunk, app]
-                  rw [if_pos zero]
+                  rw [ite_eq_left zero]
                   simp only [timeoutError]
-              · rw [if_neg zero] at hrun
+              · rw [ite_eq_right zero] at hrun
                 cases next : evaluate (decClock m) callEnv [body] with
                 | mk nx nr =>
                   cases nr with
@@ -1116,7 +1116,7 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
                       rw [argsIH _ (.val values) h1 |>.1 hm k]
                       dsimp only
                       simp only [thunk, app]
-                      rw [if_neg zero]
+                      rw [ite_eq_right zero]
                       have key := forceIH m (.val values) values .notEvaluated thunkValue
                         (callEnv, body)
                         callEnv body ⟨h1, rfl, cls, thunk, rfl, app, rfl, zero⟩ nx (.err error) next
@@ -1133,7 +1133,7 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
                       rw [argsIH _ (.val values) h1 |>.2 hm k]
                       dsimp only
                       simp only [thunk, app]
-                      rw [if_neg zero]
+                      rw [ite_eq_right zero]
                       have key := forceIH m (.val values) values .notEvaluated thunkValue
                         (callEnv, body)
                         callEnv body ⟨h1, rfl, cls, thunk, rfl, app, rfl, zero⟩ nx (.err error) next
@@ -1158,7 +1158,7 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
                         rw [argsIH _ (.val values) h1 |>.1 hm k]
                         dsimp only
                         simp only [thunk, app]
-                        rw [if_neg zero]
+                        rw [ite_eq_right zero]
                         have key := forceIH m (.val values) values .notEvaluated thunkValue
                           (callEnv, body)
                           callEnv body ⟨h1, rfl, cls, thunk, rfl, app, rfl, zero⟩ nx
@@ -1179,7 +1179,7 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
                         rw [argsIH _ (.val values) h1 |>.2 hm k]
                         dsimp only
                         simp only [thunk, app]
-                        rw [if_neg zero]
+                        rw [ite_eq_right zero]
                         have key := forceIH m (.val values) values .notEvaluated thunkValue
                           (callEnv, body)
                           callEnv body ⟨h1, rfl, cls, thunk, rfl, app, rfl, zero⟩ nx
@@ -1211,7 +1211,7 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
                         rw [argsIH _ (.val values) h1 |>.1 hm k]
                         dsimp only
                         simp only [thunk, app]
-                        rw [if_neg zero]
+                        rw [ite_eq_right zero]
                         have key := forceIH m (.val values) values .notEvaluated thunkValue
                           (callEnv, body)
                           callEnv body ⟨h1, rfl, cls, thunk, rfl, app, rfl, zero⟩ nx
@@ -1233,7 +1233,7 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
                         rw [argsIH _ (.val values) h1 |>.2 hm k]
                         dsimp only
                         simp only [thunk, app]
-                        rw [if_neg zero]
+                        rw [ite_eq_right zero]
                         have key := forceIH m (.val values) values .notEvaluated thunkValue
                           (callEnv, body)
                           callEnv body ⟨h1, rfl, cls, thunk, rfl, app, rfl, zero⟩ nx
@@ -1291,7 +1291,7 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
               cases nres with
               | val newEnv =>
                 by_cases zero : decoded.clock = 0
-                · rw [if_pos zero] at hrun
+                · rw [ite_eq_left zero] at hrun
                   simp only [timeoutError, Prod.mk.injEq] at hrun
                   obtain ⟨rfl, rfl⟩ := hrun
                   refine ⟨fun heq k => ?_, fun heq k => ?_⟩
@@ -1307,7 +1307,7 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
                     rw [fixClockDoEvalRes]
                     try rw [doEvalResTypeStampEq, dec]
                     try dsimp only
-                    rw [if_pos zero]
+                    rw [ite_eq_left zero]
                     try simp only [timeoutError]
                   ·
                     have h1' := stampMonoExnExp s env args.reverse m (.val values) h1
@@ -1321,9 +1321,9 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
                     rw [fixClockDoEvalRes]
                     try rw [doEvalResExnStampEq, dec]
                     try dsimp only
-                    rw [if_pos zero]
+                    rw [ite_eq_left zero]
                     try simp only [timeoutError]
-                · rw [if_neg zero] at hrun
+                · rw [ite_eq_right zero] at hrun
                   cases denv : declareEnv nst.evalState (extendDecEnv newEnv evalEnv) with
                   | none =>
                     simp only [denv, typeError, Prod.mk.injEq] at hrun
@@ -1344,7 +1344,7 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
                       rw [fixClockDoEvalRes]
                       rw [doEvalResTypeStampEq, dec]
                       dsimp only
-                      rw [if_neg zero]
+                      rw [ite_eq_right zero]
                       rw [fixClockEvaluateDecs]
                       rw [decClockTypeStamp]
                       have hn : nst.nextTypeStamp = (decClock decoded).nextTypeStamp := by
@@ -1372,7 +1372,7 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
                       rw [fixClockDoEvalRes]
                       rw [doEvalResExnStampEq, dec]
                       dsimp only
-                      rw [if_neg zero]
+                      rw [ite_eq_right zero]
                       rw [fixClockEvaluateDecs]
                       rw [decClockExnStamp]
                       have hn : nst.nextExnStamp = (decClock decoded).nextExnStamp := by
@@ -1408,7 +1408,7 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
                       rw [fixClockDoEvalRes]
                       rw [doEvalResTypeStampEq, dec]
                       dsimp only
-                      rw [if_neg zero]
+                      rw [ite_eq_right zero]
                       rw [fixClockEvaluateDecs]
                       rw [decClockTypeStamp]
                       have hn : nst.nextTypeStamp = (decClock decoded).nextTypeStamp := by
@@ -1439,7 +1439,7 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
                       rw [fixClockDoEvalRes]
                       rw [doEvalResExnStampEq, dec]
                       dsimp only
-                      rw [if_neg zero]
+                      rw [ite_eq_right zero]
                       rw [fixClockEvaluateDecs]
                       rw [decClockExnStamp]
                       have hn : nst.nextExnStamp = (decClock decoded).nextExnStamp := by
@@ -1454,7 +1454,7 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
                       try simp
               | err error =>
                 by_cases zero : decoded.clock = 0
-                · rw [if_pos zero] at hrun
+                · rw [ite_eq_left zero] at hrun
                   simp only [timeoutError, Prod.mk.injEq] at hrun
                   obtain ⟨rfl, rfl⟩ := hrun
                   refine ⟨fun heq k => ?_, fun heq k => ?_⟩
@@ -1470,7 +1470,7 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
                     rw [fixClockDoEvalRes]
                     try rw [doEvalResTypeStampEq, dec]
                     try dsimp only
-                    rw [if_pos zero]
+                    rw [ite_eq_left zero]
                     try simp only [timeoutError]
                   ·
                     have h1' := stampMonoExnExp s env args.reverse m (.val values) h1
@@ -1484,9 +1484,9 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
                     rw [fixClockDoEvalRes]
                     try rw [doEvalResExnStampEq, dec]
                     try dsimp only
-                    rw [if_pos zero]
+                    rw [ite_eq_left zero]
                     try simp only [timeoutError]
-                · rw [if_neg zero] at hrun
+                · rw [ite_eq_right zero] at hrun
                   cases error with
                   | abort a =>
                     simp only [Prod.mk.injEq] at hrun
@@ -1508,7 +1508,7 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
                       rw [fixClockDoEvalRes]
                       rw [doEvalResTypeStampEq, dec]
                       dsimp only
-                      rw [if_neg zero]
+                      rw [ite_eq_right zero]
                       rw [fixClockEvaluateDecs]
                       rw [decClockTypeStamp]
                       have hn : nst.nextTypeStamp = (decClock decoded).nextTypeStamp := by
@@ -1536,7 +1536,7 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
                       rw [fixClockDoEvalRes]
                       rw [doEvalResExnStampEq, dec]
                       dsimp only
-                      rw [if_neg zero]
+                      rw [ite_eq_right zero]
                       rw [fixClockEvaluateDecs]
                       rw [decClockExnStamp]
                       have hn : nst.nextExnStamp = (decClock decoded).nextExnStamp := by
@@ -1571,7 +1571,7 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
                       rw [fixClockDoEvalRes]
                       rw [doEvalResTypeStampEq, dec]
                       dsimp only
-                      rw [if_neg zero]
+                      rw [ite_eq_right zero]
                       rw [fixClockEvaluateDecs]
                       rw [decClockTypeStamp]
                       have hn : nst.nextTypeStamp = (decClock decoded).nextTypeStamp := by
@@ -1602,7 +1602,7 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
                       rw [fixClockDoEvalRes]
                       rw [doEvalResExnStampEq, dec]
                       dsimp only
-                      rw [if_neg zero]
+                      rw [ite_eq_right zero]
                       rw [fixClockEvaluateDecs]
                       rw [decClockExnStamp]
                       have hn : nst.nextExnStamp = (decClock decoded).nextExnStamp := by

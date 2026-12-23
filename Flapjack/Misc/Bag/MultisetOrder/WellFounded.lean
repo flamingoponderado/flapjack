@@ -37,7 +37,7 @@ private noncomputable def finiteBagMultiset {α : Type} (b : Bag α) : Multiset 
 private theorem finiteBagMultisetCount {α : Type} (b : Bag α) (h : finiteBag b) :
     multisetCount (finiteBagMultiset b) = b := by
   classical
-  simp only [finiteBagMultiset, dif_pos h]
+  simp only [finiteBagMultiset, dite_eq_left h]
   exact Classical.choose_spec (finiteBagHasMultiset b h)
 
 private theorem finiteBagMultisetCountAt {α : Type} (b : Bag α) (h : finiteBag b) (x : α) :

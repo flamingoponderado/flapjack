@@ -610,7 +610,7 @@ theorem assignWordOp_correct {width : Nat} [NeZero width] {C F : Type}
               contradiction
             refine ⟨some .notEnoughSpace, out, ?_, ?_, ?_⟩
             · rcases related.2.2.2.2.2.2.1 with h | h <;> subst width <;>
-                simp only [show (32 : Nat) ≠ 64 by decide, if_false, if_true] at header ⊢ <;>
+                simp only [show (32 : Nat) ≠ 64 by decide, ite_false, ite_true] at header ⊢ <;>
                 simpa [compileAssign, DataToWord.arg2, assignWordOpW64, header] using outEval
             · intro _
               refine ⟨outFfi.trans targetFfi.symm, ?_, ?_⟩

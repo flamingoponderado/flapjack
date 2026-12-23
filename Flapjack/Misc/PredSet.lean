@@ -69,7 +69,7 @@ theorem holInjLinvOpt {α β : Type} (f : α → β) (s : α → Prop) (t : β �
     next h => contradiction
   · rintro ⟨rfl, hx, _⟩
     have h : ∃ z, f x = f z ∧ s z := ⟨x, rfl, hx⟩
-    simp only [holLinvOpt, dif_pos h, Option.some.injEq]
+    simp only [holLinvOpt, dite_eq_left h, Option.some.injEq]
     have spec := Classical.choose_spec (show ∃ z, s z ∧ f z = f x from
       let ⟨z, h1, h2⟩ := h; ⟨z, h2, h1.symm⟩)
     exact inj.2 _ x ⟨spec.1, hx⟩ spec.2
@@ -80,7 +80,7 @@ theorem holLinvDef {α β : Type} [Nonempty α] (f : α → β) (s : α → Prop
     holInj f s t → ∀ x, s x → holLinv f s (f x) = x := by
   intro hf x hx
   have h : ∃ z, f x = f z ∧ s z := ⟨x, rfl, hx⟩
-  simp only [holLinv, holLinvOpt, dif_pos h, holThe]
+  simp only [holLinv, holLinvOpt, dite_eq_left h, holThe]
   have chosen := Classical.choose_spec (show ∃ z, s z ∧ f z = f x from
     let ⟨z, h1, h2⟩ := h; ⟨z, h2, h1.symm⟩)
   exact hf.2 _ x ⟨chosen.1, hx⟩ chosen.2
@@ -91,7 +91,7 @@ theorem apply_holLinv_of_surjective {α β : Type} [Nonempty α] {f : α → β}
     (hf : Function.Surjective f) (y : β) : f (holLinv f (fun _ => True) y) = y := by
   obtain ⟨x, rfl⟩ := hf y
   have h : ∃ z, f x = f z ∧ (fun _ => True) z := ⟨x, rfl, trivial⟩
-  simp only [holLinv, holLinvOpt, dif_pos h, holThe]
+  simp only [holLinv, holLinvOpt, dite_eq_left h, holThe]
   exact (Classical.choose_spec (show ∃ z, (fun _ => True) z ∧ f z = f x from
     let ⟨z, h1, h2⟩ := h; ⟨z, h2, h1.symm⟩)).2
 

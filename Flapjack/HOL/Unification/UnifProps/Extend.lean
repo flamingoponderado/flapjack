@@ -69,7 +69,7 @@ theorem walkstarExtend {α : Type} (s1 : HolFiniteMapExact Nat (Term α))
             | none => .var v
             | some t => walkstar m t := by
         classical
-        simp only [walkstar, dif_pos hm]
+        simp only [walkstar, dite_eq_left hm]
         exact normalizeVar m hm v
       by_cases eq : v = vx
       · subst v

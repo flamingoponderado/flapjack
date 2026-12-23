@@ -109,7 +109,7 @@ theorem maxDepthCallNONE {width : Nat} [NeZero width] {C F : Type}
   rcases hg : WordSemStateFiniteExact.getVars args s with _ | xs
   · simp only [hg, Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
   have hbad : ¬ wordSemBadDestArgs (some dest) args = true := by simp [wordSemBadDestArgs]
-  simp only [hg, hbad, Bool.false_eq_true, if_false] at hev
+  simp only [hg, hbad, Bool.false_eq_true, ite_false] at hev
   rcases hf : wordSemFindCode (some dest) (wordSemAddRetLoc (none : Option (List Nat × WordLangCutsetsHOL × WordLangProgHOL (BitVec width) × Nat × Nat)) xs) s.code s.stackSize with
     _ | ⟨args1, prog, ss⟩
   · simp only [hf, Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
@@ -128,8 +128,8 @@ theorem maxDepthCallNONE {width : Nat} [NeZero width] {C F : Type}
   rw [hr] at hev
   dsimp only at hev
   by_cases hb : wordSemBadFunReturn r = true
-  · simp only [hb, if_true, Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
-  simp only [hb, Bool.false_eq_true, if_false, Prod.mk.injEq] at hev
+  · simp only [hb, ite_true, Prod.mk.injEq] at hev; exact absurd hev.1.symm herr
+  simp only [hb, Bool.false_eq_true, ite_false, Prod.mk.injEq] at hev
   obtain ⟨rfl, rfl⟩ := hev
   have h := maxDepthCallGraph body _ _ _ funs dest a
     ⟨hr, hcode, hl, rfl, herr⟩
@@ -326,7 +326,7 @@ theorem maxDepthCallSOME {width : Nat} [NeZero width] {C F : Type}
   · simp only [hg, Prod.mk.injEq] at hev
     exact absurd hev.1.symm herr
   have hbad : ¬ wordSemBadDestArgs (some dest) args = true := by simp [wordSemBadDestArgs]
-  simp only [hg, hbad, Bool.false_eq_true, if_false] at hev
+  simp only [hg, hbad, Bool.false_eq_true, ite_false] at hev
   rcases hf : wordSemFindCode (some dest)
       (wordSemAddRetLoc (some (n1, n2, WordLangProgHOL.skip, n3, n4)) xs) s.code
       s.stackSize with
@@ -345,10 +345,10 @@ theorem maxDepthCallSOME {width : Nat} [NeZero width] {C F : Type}
   rw [hf] at hev
   simp only [] at hev
   by_cases hdom : sptDomainEmpty n2.1 ∨ ¬n1.Nodup
-  · rw [if_pos hdom] at hev
+  · rw [ite_eq_left hdom] at hev
     simp only [Prod.mk.injEq] at hev
     exact absurd hev.1.symm herr
-  rw [if_neg hdom] at hev
+  rw [ite_eq_right hdom] at hev
   rcases he : wordSemCutEnvs n2 s.locals with _ | envs
   · rw [he] at hev
     simp only [Prod.mk.injEq] at hev
@@ -356,7 +356,7 @@ theorem maxDepthCallSOME {width : Nat} [NeZero width] {C F : Type}
   rw [he] at hev
   simp only [] at hev
   by_cases hz : s.clock = 0
-  · rw [if_pos hz] at hev
+  · rw [ite_eq_left hz] at hev
     simp only [Prod.mk.injEq] at hev
     obtain ⟨-, rfl⟩ := hev
     simp only [flushState]
@@ -371,7 +371,7 @@ theorem maxDepthCallSOME {width : Nat} [NeZero width] {C F : Type}
       · simp only [optionMap₂, optionLe]
         omega
     exact call_some_clock_zero_bound _ _ _ _ _ hD
-  rw [if_neg hz] at hev
+  rw [ite_eq_right hz] at hev
   obtain ⟨r2, s2, hev2⟩ : ∃ r2 s2, evaluate prog
       (WordSemStateFiniteExact.callEnv args1 (sptLookup dest s.stackSize)
         (pushEnv envs none (decClock s))) = (r2, s2) := ⟨_, _, rfl⟩
@@ -444,10 +444,10 @@ theorem maxDepthCallSOME {width : Nat} [NeZero width] {C F : Type}
     | result x ys =>
       simp only [] at hev
       by_cases hloc2 : x ≠ WordLocW.loc n3 n4 ∨ ys.length ≠ n1.length
-      · rw [if_pos hloc2] at hev
+      · rw [ite_eq_left hloc2] at hev
         simp only [Prod.mk.injEq] at hev
         exact absurd hev.1.symm herr
-      rw [if_neg hloc2] at hev
+      rw [ite_eq_right hloc2] at hev
       rcases hp : popEnv s2 with _ | s1'
       · rw [hp] at hev
         simp only [Prod.mk.injEq] at hev
@@ -455,13 +455,13 @@ theorem maxDepthCallSOME {width : Nat} [NeZero width] {C F : Type}
       rw [hp] at hev
       simp only [] at hev
       by_cases hdu : sptDomainEqUnion s1'.locals envs.1 envs.2
-      · rw [if_pos hdu] at hev
+      · rw [ite_eq_left hdu] at hev
         rw [(evaluate_def_rebound (width := width) (C := C) (F := F)).1 (setVars n1 ys s1')] at hev
         simp only [Prod.mk.injEq] at hev
         obtain ⟨-, rfl⟩ := hev
         rw [setVars_stackMax_eq, popEnv_stackMax_eq hp]
         exact key _ s2 hev2 (by simp)
-      · rw [if_neg hdu] at hev
+      · rw [ite_eq_right hdu] at hev
         simp only [Prod.mk.injEq] at hev
         exact absurd hev.1.symm herr
 

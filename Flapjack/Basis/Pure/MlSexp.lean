@@ -172,7 +172,7 @@ private theorem readStringAux_plain (c : HolChar) (rest acc : List HolChar)
     readStringAux (c :: rest) acc = readStringAux rest (c :: acc) := by
   rw [readStringAux.eq_def]
   simp only []
-  rw [if_neg h34, if_neg h92]
+  rw [ite_eq_right h34, ite_eq_right h92]
 
 /-- Original `read_string_aux_thm`: reading a string literal whose escaped
     characters are `xs` yields exactly `xs`.
@@ -202,7 +202,7 @@ theorem read_string_aux_thm (xs : List HolChar) (s acc : List HolChar) :
     rw [List.map_cons, List.flatten_cons]
     by_cases h9 : c = 9
     · subst h9
-      simp only [charEscaped, charEscapeSeq, if_true]
+      simp only [charEscaped, charEscapeSeq, ite_true]
       simp only [BitVec.ofNat_eq_ofNat] at ih
       simp
       simp only [readStringAux]
@@ -213,7 +213,7 @@ theorem read_string_aux_thm (xs : List HolChar) (s acc : List HolChar) :
       simp only [List.reverse_cons, List.singleton_append, List.append_assoc]
     · by_cases h10 : c = 10
       · subst h10
-        simp only [charEscaped, charEscapeSeq, if_true]
+        simp only [charEscaped, charEscapeSeq, ite_true]
         simp only [BitVec.ofNat_eq_ofNat] at ih
         simp
         simp only [readStringAux]
@@ -224,7 +224,7 @@ theorem read_string_aux_thm (xs : List HolChar) (s acc : List HolChar) :
         simp only [List.reverse_cons, List.singleton_append, List.append_assoc]
       · by_cases h92 : c = 92
         · subst h92
-          simp only [charEscaped, charEscapeSeq, if_true]
+          simp only [charEscaped, charEscapeSeq, ite_true]
           simp only [BitVec.ofNat_eq_ofNat] at ih
           simp
           simp only [readStringAux]
@@ -235,7 +235,7 @@ theorem read_string_aux_thm (xs : List HolChar) (s acc : List HolChar) :
           simp only [List.reverse_cons, List.singleton_append, List.append_assoc]
         · by_cases h34 : c = 34
           · subst h34
-            simp only [charEscaped, charEscapeSeq, if_true]
+            simp only [charEscaped, charEscapeSeq, ite_true]
             simp only [BitVec.ofNat_eq_ofNat] at ih
             simp
             simp only [readStringAux]
@@ -246,7 +246,7 @@ theorem read_string_aux_thm (xs : List HolChar) (s acc : List HolChar) :
             simp only [List.reverse_cons, List.singleton_append, List.append_assoc]
           · have hnone : charEscapeSeq c = none := by
               simp only [charEscapeSeq]
-              rw [if_neg h9, if_neg h10, if_neg h92, if_neg h34]
+              rw [ite_eq_right h9, ite_eq_right h10, ite_eq_right h92, ite_eq_right h34]
             simp only [charEscaped, hnone, List.singleton_append]
             simp only [BitVec.ofNat_eq_ofNat] at ih ⊢
             rw [List.cons_append, List.cons_append]
@@ -312,44 +312,44 @@ theorem lexAux_length (depth : Nat) (input : List HolChar) (acc : List Token)
   induction depth, input, acc using lexAux.induct with
   | case1 acc =>
     rw [lexAux.eq_def] at h
-    simp only [if_true] at h
+    simp only [ite_true] at h
     obtain ⟨-, rfl⟩ := h
     simp
   | case2 depth acc hd =>
     rw [lexAux.eq_def] at h
-    simp only [if_neg hd] at h
+    simp only [ite_eq_right hd] at h
     cases h
   | case3 depth acc c rest hsp ih =>
     rw [lexAux.eq_def] at h
-    simp only [if_pos hsp] at h
+    simp only [ite_eq_left hsp] at h
     have := ih h
     simp only [List.length_cons]
     omega
   | case4 depth acc rest hsp ih =>
     rw [lexAux.eq_def] at h
-    simp only [if_neg hsp, if_true] at h
+    simp only [ite_eq_right hsp, ite_true] at h
     have := ih h
     simp only [List.length_cons]
     omega
   | case5 acc rest hsp h40 =>
     rw [lexAux.eq_def] at h
-    simp only [if_neg hsp, if_neg h40, if_true] at h
+    simp only [ite_eq_right hsp, ite_eq_right h40, ite_true] at h
     cases h
   | case6 acc rest h10 hsp h40 =>
     rw [lexAux.eq_def] at h
-    simp only [if_neg hsp, if_neg h40, if_true, if_neg h10, if_true] at h
+    simp only [ite_eq_right hsp, ite_eq_right h40, ite_true, ite_eq_right h10, ite_true] at h
     obtain ⟨-, rfl⟩ := h
     simp only [List.length_cons]
     omega
   | case7 depth acc rest hd hd1 hsp h40 ih =>
     rw [lexAux.eq_def] at h
-    simp only [if_neg hsp, if_neg h40, if_true, if_neg hd, if_neg hd1] at h
+    simp only [ite_eq_right hsp, ite_eq_right h40, ite_true, ite_eq_right hd, ite_eq_right hd1] at h
     have := ih h
     simp only [List.length_cons]
     omega
   | case8 depth acc rest msg rest1 hstr hsp h40 h34 =>
     rw [lexAux.eq_def] at h
-    simp only [if_neg hsp, if_neg h40, if_neg h34, if_true] at h
+    simp only [ite_eq_right hsp, ite_eq_right h40, ite_eq_right h34, ite_true] at h
     split at h
     · cases h
     · rename_i s' rest1' heq
@@ -357,7 +357,7 @@ theorem lexAux_length (depth : Nat) (input : List HolChar) (acc : List Token)
       cases hstr
   | case9 acc rest s rest1 hstr hsp h40 h34 =>
     rw [lexAux.eq_def] at h
-    simp only [if_neg hsp, if_neg h40, if_neg h34, if_true] at h
+    simp only [ite_eq_right hsp, ite_eq_right h40, ite_eq_right h34, ite_true] at h
     split at h
     · cases h
     · rename_i s' rest1' heq
@@ -371,21 +371,21 @@ theorem lexAux_length (depth : Nat) (input : List HolChar) (acc : List Token)
       omega
   | case10 depth acc rest s rest1 hstr hd hsp h40 h34 ih =>
     rw [lexAux.eq_def] at h
-    simp only [if_neg hsp, if_neg h40, if_neg h34, if_true] at h
+    simp only [ite_eq_right hsp, ite_eq_right h40, ite_eq_right h34, ite_true] at h
     split at h
     · cases h
     · rename_i s' rest1' heq
       rw [hstr] at heq
       simp only [Sum.inr.injEq, Prod.mk.injEq] at heq
       obtain ⟨rfl, rfl⟩ := heq
-      simp only [if_neg hd] at h
+      simp only [ite_eq_right hd] at h
       have := ih h
       have := readString_length s rest1 rest hstr
       simp only [List.length_cons]
       omega
   | case11 acc c rest hsp h40 h41 h34 s rest1 hsym =>
     rw [lexAux.eq_def] at h
-    simp only [if_neg hsp, if_neg h40, if_neg h41, if_neg h34, if_true] at h
+    simp only [ite_eq_right hsp, ite_eq_right h40, ite_eq_right h41, ite_eq_right h34, ite_true] at h
     rw [hsym] at h
     obtain ⟨-, rfl⟩ := h
     have := readSymbol_length s rest1 rest [c] hsym
@@ -393,7 +393,7 @@ theorem lexAux_length (depth : Nat) (input : List HolChar) (acc : List Token)
     omega
   | case12 depth acc c rest hsp h40 h41 h34 s rest1 hsym hd ih =>
     rw [lexAux.eq_def] at h
-    simp only [if_neg hsp, if_neg h40, if_neg h41, if_neg h34, if_neg hd] at h
+    simp only [ite_eq_right hsp, ite_eq_right h40, ite_eq_right h41, ite_eq_right h34, ite_eq_right hd] at h
     rw [hsym] at h
     have := ih h
     have := readSymbol_length s rest1 rest [c] hsym
@@ -459,7 +459,7 @@ theorem lexAux_spaces (t rest : List HolChar) (ts : List Token) (depth : Nat)
     simp only [List.cons_append]
     rw [lexAux.eq_def]
     simp only []
-    rw [if_pos hc]
+    rw [ite_eq_left hc]
     exact ih hcs
 
 /-- Original `lex_def`: lex (at most) one s-expression from the input. -/
@@ -476,7 +476,7 @@ theorem lex_IMP_LENGTH_LESS (input : List HolChar) (x : List Token) (rest : List
   | nil =>
     right
     simp only [lex, lexAux.eq_def] at h
-    simp only [if_true, Sum.inr.injEq, Prod.mk.injEq] at h
+    simp only [ite_true, Sum.inr.injEq, Prod.mk.injEq] at h
     obtain ⟨hx, -⟩ := h
     exact hx.symm
   | cons c cs =>
@@ -732,7 +732,7 @@ theorem str_every_thm (P : HolChar → Bool) (i : Nat) (m : MlString)
     omega
   | succ i ih =>
     rw [strEvery.eq_def] at h
-    rw [if_neg (Nat.succ_ne_zero i)] at h
+    rw [ite_eq_right (Nat.succ_ne_zero i)] at h
     rw [Nat.succ_sub_one] at h
     simp only [Bool.and_eq_true] at h
     obtain ⟨hp, hrec⟩ := h
@@ -768,7 +768,7 @@ theorem read_symbol_thm (t s acc : List HolChar)
           simp [hsp]
         · rw [hd] at h41
           simp [h41]
-      simp only [List.nil_append, List.append_nil, readSymbol, hc, if_true]
+      simp only [List.nil_append, List.append_nil, readSymbol, hc, ite_true]
   | cons c cs ih =>
     have hcs : ∀ d ∈ cs, isSafeChar d = true := fun d hd => ht d (by simp [hd])
     have hc : isSafeChar c = true := ht c (by simp)
@@ -781,7 +781,7 @@ theorem read_symbol_thm (t s acc : List HolChar)
         simp at hnm
       rw [decide_eq_false_iff_not.mpr hne, hsp]
       rfl
-    simp only [List.cons_append, readSymbol, hnot, Bool.false_eq_true, if_false]
+    simp only [List.cons_append, readSymbol, hnot, Bool.false_eq_true, ite_false]
     rw [ih (c :: acc) hcs]
     simp only [List.reverse_cons, List.singleton_append, List.append_assoc]
 
@@ -808,24 +808,24 @@ theorem lex_aux_make_str_safe (m : MlString) (s : List HolChar) (ts : List Token
   obtain ⟨hs, hts⟩ := h
   rw [makeStrSafe.eq_def]
   by_cases hempty : m = .implode []
-  · rw [if_pos hempty]
+  · rw [ite_eq_left hempty]
     subst hempty
     simp only [MlString.explode_implode]
     rw [lexAux.eq_def]
     simp only [List.cons_append, List.nil_append]
     simp
-    rw [if_neg (by decide)]
+    rw [ite_eq_right (by decide)]
     simp only [readString]
     rw [readStringAux.eq_def]
     simp only []
-    rw [if_pos (by decide)]
+    rw [ite_eq_left (by decide)]
     simp
     by_cases hd0 : depth = 0
-    · rw [if_pos hd0, if_pos hd0, hts hd0]
-    · rw [if_neg hd0, if_neg hd0]
-  · rw [if_neg hempty]
+    · rw [ite_eq_left hd0, ite_eq_left hd0, hts hd0]
+    · rw [ite_eq_right hd0, ite_eq_right hd0]
+  · rw [ite_eq_right hempty]
     by_cases hsafe : strEvery isSafeChar m.strlen m = true
-    · rw [if_pos hsafe]
+    · rw [ite_eq_left hsafe]
       cases m with
       | implode data =>
         have hall : ∀ x ∈ data, isSafeChar x = true := by
@@ -860,31 +860,31 @@ theorem lex_aux_make_str_safe (m : MlString) (s : List HolChar) (ts : List Token
           have hspn : ¬(holIsSpace c = true) := by
             rw [hsp]
             exact Bool.false_ne_true
-          rw [if_neg hspn]
-          rw [if_neg h40, if_neg h41, if_neg h34]
+          rw [ite_eq_right hspn]
+          rw [ite_eq_right h40, ite_eq_right h41, ite_eq_right h34]
           rw [read_symbol_thm cs s [c] ⟨hcs_safe, hs⟩]
           simp only []
           simp only [List.reverse_cons, List.reverse_nil, List.nil_append,
             List.singleton_append]
           by_cases hd0 : depth = 0
-          · rw [if_pos hd0, if_pos hd0, hts hd0]
-          · rw [if_neg hd0, if_neg hd0]
-    · rw [if_neg hsafe]
+          · rw [ite_eq_left hd0, ite_eq_left hd0, hts hd0]
+          · rw [ite_eq_right hd0, ite_eq_right hd0]
+    · rw [ite_eq_right hsafe]
       have hq : (ofString "\"").explode = [34] := by decide
       simp only [escapeStr, MlString.explode_implode, hq]
       rw [List.cons_append, List.nil_append]
       rw [lexAux.eq_def]
       simp only []
       simp
-      rw [if_neg (by decide)]
+      rw [ite_eq_right (by decide)]
       simp only [readString]
       rw [← List.singleton_append, ← BitVec.ofNat_eq_ofNat, ← List.append_assoc]
       rw [read_string_aux_thm (explode m) s []]
       simp only []
       simp
       by_cases hd0 : depth = 0
-      · rw [if_pos hd0, if_pos hd0, hts hd0]
-      · rw [if_neg hd0, if_neg hd0]
+      · rw [ite_eq_left hd0, ite_eq_left hd0, hts hd0]
+      · rw [ite_eq_right hd0, ite_eq_right hd0]
 
 noncomputable section
 
@@ -1126,16 +1126,16 @@ theorem lex_aux_sexp_to_list :
     obtain ⟨hs, hd⟩ := h
     by_cases htail : tail = []
     · subst htail
-      simp only [sexpsToAppList, if_true]
+      simp only [sexpsToAppList, ite_true]
       have hts0 : depth = 0 → ts = [] := by
         intro h0
         exact absurd h0 hd
       have h := hP s ts depth ⟨hs, hts0⟩
       rw [h]
-      rw [if_neg hd]
+      rw [ite_eq_right hd]
       simp only [List.map_cons, List.map_nil, List.flatten_cons, List.flatten_nil,
         List.append_nil]
-    · simp only [sexpsToAppList, if_neg htail, appListAppend, appendAux]
+    · simp only [sexpsToAppList, ite_eq_right htail, appListAppend, appendAux]
       rw [explode_concat_appendAux]
       simp only [List.singleton_append]
       rw [explode_concat_cons]
@@ -1161,11 +1161,11 @@ theorem lex_aux_sexp_to_list :
         ⟨hs', hts0⟩
       simp only [appListAppend] at h
       rw [h]
-      rw [if_neg hd]
+      rw [ite_eq_right hd]
       rw [List.cons_append]
       rw [lexAux.eq_def]
       simp only []
-      rw [if_pos (by decide)]
+      rw [ite_eq_left (by decide)]
       have hq := hQ s ((toTokens head).reverse ++ ts) depth ⟨hs, hd⟩
       simp only [appListAppend] at hq
       rw [hq]
@@ -1186,8 +1186,8 @@ theorem lex_aux_sexp_to_list :
     rw [List.cons_append]
     rw [lexAux.eq_def]
     simp only []
-    rw [if_neg (by decide)]
-    rw [if_pos (by decide)]
+    rw [ite_eq_right (by decide)]
+    rw [ite_eq_left (by decide)]
     rw [List.append_assoc]
     have hs41 : ([41] ++ s) ≠ [] →
         holIsSpace (Flapjack.holHd ([41] ++ s)) = true ∨ Flapjack.holHd ([41] ++ s) = 41 := by
@@ -1201,19 +1201,19 @@ theorem lex_aux_sexp_to_list :
     rw [List.singleton_append]
     rw [lexAux.eq_def]
     simp only []
-    rw [if_neg (by decide)]
-    rw [if_neg (by decide)]
-    rw [if_pos (by decide)]
+    rw [ite_eq_right (by decide)]
+    rw [ite_eq_right (by decide)]
+    rw [ite_eq_left (by decide)]
     by_cases hd0 : depth = 0
-    · rw [if_neg (by omega : ¬ depth + 1 = 0)]
-      rw [if_pos (by omega : depth + 1 = 1)]
-      rw [if_pos hd0]
+    · rw [ite_eq_right (by omega : ¬ depth + 1 = 0)]
+      rw [ite_eq_left (by omega : depth + 1 = 1)]
+      rw [ite_eq_left hd0]
       rw [toTokens_expr_reverse]
       simp only [List.singleton_append, List.append_assoc]
       rfl
-    · rw [if_neg (by omega : ¬ depth + 1 = 0)]
-      rw [if_neg (by omega : ¬ depth + 1 = 1)]
-      rw [if_neg hd0]
+    · rw [ite_eq_right (by omega : ¬ depth + 1 = 0)]
+      rw [ite_eq_right (by omega : ¬ depth + 1 = 1)]
+      rw [ite_eq_right hd0]
       rw [show depth + 1 - 1 = depth from by omega]
       rw [toTokens_expr_reverse]
       simp only [List.singleton_append, List.append_assoc]
@@ -1314,12 +1314,12 @@ theorem lex_aux_sexp2tree :
       · simp only [sexp2trees, vs2pretty, newlines, List.map_cons, List.map_nil,
           List.flatten_cons, List.flatten_nil, List.append_nil]
         have hp := (hP s ts depth i n indent ⟨hs, (fun h => absurd h hd), hindent, hsp⟩).1
-        simp only [if_neg hd] at hp
+        simp only [ite_eq_right hd] at hp
         exact hp
       · simp only [sexp2trees, vs2pretty, newlines, List.map_cons, List.map_nil,
           List.flatten_cons, List.flatten_nil, List.append_nil]
         have hp := (hP s ts depth i n indent ⟨hs, (fun h => absurd h hd), hindent, hsp⟩).2
-        simp only [if_neg hd] at hp
+        simp only [ite_eq_right hd] at hp
         exact hp
     | cons head2 tail2 =>
       have hIsp : ∀ c ∈ explode (ofString " "), holIsSpace c = true := by
@@ -1379,7 +1379,7 @@ theorem lex_aux_sexp2tree :
             (explode (concat (flatten indent (smartRemove m' n' (annotate (newlines (vs2pretty (
               sexp2trees (head2 :: tail2)))))) [])) ++
                 s)) ts depth i n indent ⟨hs', (fun h => absurd h hd), hindent, hsp⟩).1
-        simp only [if_neg hd] at hp
+        simp only [ite_eq_right hd] at hp
         rw [hp]
         rw [lexAux_spaces I (explode (concat (flatten indent (smartRemove m' n' (annotate (
           newlines (vs2pretty (sexp2trees (head2 :: tail2)))))) [])) ++
@@ -1393,18 +1393,18 @@ theorem lex_aux_sexp2tree :
         rw [hq_eq]
         by_cases hC : n + getSize (annotate (v2pretty (sexp2tree head))) + getNextSize (annotate (
           newlines (vs2pretty (sexp2trees (head2 :: tail2))))) < 50
-        · rw [if_pos hC]
+        · rw [ite_eq_left hC]
           rw [flatten]
-          rw [if_neg (by decide)]
+          rw [ite_eq_right (by decide)]
           rw [flatten_acc]
           rw [explode_concat_append]
           rw [explode_concat_cons]
           simp only [List.map_cons, List.flatten_cons, List.reverse_append]
           exact hstep (explode (ofString " ")) (by simp) hIsp i (n + getSize (annotate (v2pretty (
             sexp2tree head))))
-        · rw [if_neg hC]
+        · rw [ite_eq_right hC]
           rw [flatten]
-          rw [if_pos (by decide)]
+          rw [ite_eq_left (by decide)]
           rw [flatten_acc]
           rw [explode_concat_append]
           rw [explode_concat_cons]
@@ -1413,7 +1413,7 @@ theorem lex_aux_sexp2tree :
       · simp only [sexp2trees, vs2pretty, newlines, annotate, removeAll]
         rw [hq_eq]
         rw [flatten]
-        rw [if_neg (by decide)]
+        rw [ite_eq_right (by decide)]
         rw [flatten_acc]
         rw [explode_concat_append]
         rw [explode_concat_cons]
@@ -1444,7 +1444,7 @@ theorem lex_aux_sexp2tree :
               (explode (concat (flatten indent (removeAll (annotate (newlines (vs2pretty (
                 sexp2trees (head2 :: tail2)))))) [])) ++
                   s)) ts depth i n indent ⟨hs', (fun h => absurd h hd), hindent, hsp⟩).2
-          simp only [if_neg hd] at hp
+          simp only [ite_eq_right hd] at hp
           rw [hp]
           rw [lexAux_spaces (explode (ofString " ")) (explode (concat (flatten indent (removeAll (
             annotate (newlines (vs2pretty (sexp2trees (head2 :: tail2)))))) [])) ++
@@ -1490,58 +1490,58 @@ theorem lex_aux_sexp2tree :
       rw [List.singleton_append]
       rw [lexAux.eq_def]
       simp only []
-      rw [if_neg (by decide)]
-      rw [if_neg (by decide)]
-      rw [if_pos (by decide)]
+      rw [ite_eq_right (by decide)]
+      rw [ite_eq_right (by decide)]
+      rw [ite_eq_left (by decide)]
       by_cases hd0 : depth = 0
-      · rw [if_neg (by omega : ¬ depth + 1 = 0)]
-        rw [if_pos (by omega : depth + 1 = 1)]
-        simp only [if_pos hd0]
-      · rw [if_neg (by omega : ¬ depth + 1 = 0)]
-        rw [if_neg (by omega : ¬ depth + 1 = 1)]
-        simp only [if_neg hd0]
+      · rw [ite_eq_right (by omega : ¬ depth + 1 = 0)]
+        rw [ite_eq_left (by omega : depth + 1 = 1)]
+        simp only [ite_eq_left hd0]
+      · rw [ite_eq_right (by omega : ¬ depth + 1 = 0)]
+        rw [ite_eq_right (by omega : ¬ depth + 1 = 1)]
+        simp only [ite_eq_right hd0]
         rw [show depth + 1 - 1 = depth from by omega]
     constructor
     · rw [sexp2tree, smartRemove_trees]
       by_cases hfit : n + (getSize (annotate (newlines (vs2pretty (sexp2trees items)))) + 2) < 70
-      · rw [if_pos hfit]
+      · rw [ite_eq_left hfit]
         rw [explode_flatten_parenthesis]
         rw [List.append_assoc, List.singleton_append, List.append_assoc]
         rw [lexAux.eq_def]
         simp only []
-        rw [if_neg (by decide)]
-        rw [if_pos (by decide)]
+        rw [ite_eq_right (by decide)]
+        rw [ite_eq_left (by decide)]
         have hq := hQ ([41] ++ s) (.OPEN :: ts) (depth + 1)
           (concat [indent, ofString "   "]) i n ⟨hs41, by omega, hnew, hnewSpace⟩
         rw [hq.2]
         rw [hclose]
         by_cases hd0 : depth = 0
-        · simp only [if_pos hd0]
+        · simp only [ite_eq_left hd0]
           rw [toTokens_expr_reverse]
           simp only [List.singleton_append, List.append_assoc]
           rfl
-        · simp only [if_neg hd0]
+        · simp only [ite_eq_right hd0]
           rw [toTokens_expr_reverse]
           simp only [List.singleton_append, List.append_assoc]
           rfl
-      · rw [if_neg hfit]
+      · rw [ite_eq_right hfit]
         rw [explode_flatten_parenthesis]
         rw [List.append_assoc, List.singleton_append, List.append_assoc]
         rw [lexAux.eq_def]
         simp only []
-        rw [if_neg (by decide)]
-        rw [if_pos (by decide)]
+        rw [ite_eq_right (by decide)]
+        rw [ite_eq_left (by decide)]
         have hq := hQ ([41] ++ s) (.OPEN :: ts) (depth + 1)
           (concat [indent, ofString "   "]) (i + 1) (n + 1)
           ⟨hs41, by omega, hnew, hnewSpace⟩
         rw [hq.1]
         rw [hclose]
         by_cases hd0 : depth = 0
-        · simp only [if_pos hd0]
+        · simp only [ite_eq_left hd0]
           rw [toTokens_expr_reverse]
           simp only [List.singleton_append, List.append_assoc]
           rfl
-        · simp only [if_neg hd0]
+        · simp only [ite_eq_right hd0]
           rw [toTokens_expr_reverse]
           simp only [List.singleton_append, List.append_assoc]
           rfl
@@ -1550,18 +1550,18 @@ theorem lex_aux_sexp2tree :
       rw [List.append_assoc, List.singleton_append, List.append_assoc]
       rw [lexAux.eq_def]
       simp only []
-      rw [if_neg (by decide)]
-      rw [if_pos (by decide)]
+      rw [ite_eq_right (by decide)]
+      rw [ite_eq_left (by decide)]
       have hq := hQ ([41] ++ s) (.OPEN :: ts) (depth + 1)
         (concat [indent, ofString "   "]) i n ⟨hs41, by omega, hnew, hnewSpace⟩
       rw [hq.2]
       rw [hclose]
       by_cases hd0 : depth = 0
-      · simp only [if_pos hd0]
+      · simp only [ite_eq_left hd0]
         rw [toTokens_expr_reverse]
         simp only [List.singleton_append, List.append_assoc]
         rfl
-      · simp only [if_neg hd0]
+      · simp only [ite_eq_right hd0]
         rw [toTokens_expr_reverse]
         simp only [List.singleton_append, List.append_assoc]
         rfl

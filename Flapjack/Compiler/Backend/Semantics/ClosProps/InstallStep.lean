@@ -315,23 +315,23 @@ theorem simpleValRel_doInstall {C F : Type} (comp : Program → Program)
               (Flapjack.holShiftSeq 1 t.compileOracle 0).1 = nextConfig ∧
               (comp ((s.compileOracle 0).2)).1 ≠ []
           · have condS := condIff.mpr cond
-            rw [if_pos condS, if_pos cond]
+            rw [ite_eq_left condS, ite_eq_left cond]
             have clockIff : (s.clock = 0) ↔ (t.clock = 0) := by rw [clockEq]
             by_cases zero : s.clock = 0
             · have zeroT : t.clock = 0 := clockIff.mp zero
-              rw [if_pos zero, if_pos zeroT]
+              rw [ite_eq_left zero, ite_eq_left zeroT]
               refine ⟨rfl, ?_⟩
               rw [stateEqS, stateEqT, clockEq]
               exact shiftClause (s.clock - 1)
             · have zeroT : ¬ t.clock = 0 := fun h0 => zero (clockIff.mpr h0)
-              rw [if_neg zero, if_neg zeroT]
+              rw [ite_eq_right zero, ite_eq_right zeroT]
               refine ⟨condS.2.2.2, crExps, ?_⟩
               rw [stateEqS, stateEqT, clockEq]
               exact shiftClause (s.clock - 1)
           · have condS : ¬ (bytes = compiledBytes ∧ words = compiledWords ∧
                 (Flapjack.holShiftSeq 1 s.compileOracle 0).1 = nextConfig ∧
                 (s.compileOracle 0).2.1 ≠ []) := fun hc => cond (condIff.mp hc)
-            rw [if_neg condS, if_neg cond]
+            rw [ite_eq_right condS, ite_eq_right cond]
             exact ⟨rfl, srt⟩
   · intro s t srt
     exact ⟨rfl, srt⟩

@@ -112,29 +112,29 @@ theorem doSpace_safeForSpace {C F : Type} (op : ClosLang.Op) (values : List Valu
     next.safeForSpace = doSpaceSafe op values state := by
   by_cases reset : DataLang.opSpaceReset op
   · simp only [doSpace] at run
-    rw [if_pos reset] at run
+    rw [ite_eq_left reset] at run
     simp only [Option.some.injEq] at run
     subst next
     simp only [doSpaceSafe]
-    rw [if_pos reset]
+    rw [ite_eq_left reset]
   · by_cases req : DataSpace.opSpaceReq op values.length = 0
     · simp only [doSpace] at run
-      rw [if_neg reset, if_pos req] at run
+      rw [ite_eq_right reset, ite_eq_left req] at run
       simp only [Option.some.injEq] at run
       subst next
       simp only [doSpaceSafe]
-      rw [if_neg reset]
+      rw [ite_eq_right reset]
     · simp only [doSpace] at run
-      rw [if_neg reset, if_neg req] at run
+      rw [ite_eq_right reset, ite_eq_right req] at run
       unfold consumeSpace at run
       by_cases fits : state.space < DataSpace.opSpaceReq op values.length
-      · rw [if_pos fits] at run
+      · rw [ite_eq_left fits] at run
         cases run
-      · rw [if_neg fits] at run
+      · rw [ite_eq_right fits] at run
         simp only [Option.some.injEq] at run
         subst next
         simp only [doSpaceSafe]
-        rw [if_neg reset]
+        rw [ite_eq_right reset]
 
 /-- The space stage reports the source's post-reset peak-heap estimate.
     Flapjack infrastructure toward the parked HOL `do_app_with_locals`; no
@@ -144,29 +144,29 @@ theorem doSpace_peakHeapLength {C F : Type} (op : ClosLang.Op) (values : List Va
     next.peakHeapLength = doSpacePeak op values state := by
   by_cases reset : DataLang.opSpaceReset op
   · simp only [doSpace] at run
-    rw [if_pos reset] at run
+    rw [ite_eq_left reset] at run
     simp only [Option.some.injEq] at run
     subst next
     simp only [doSpacePeak]
-    rw [if_pos reset]
+    rw [ite_eq_left reset]
   · by_cases req : DataSpace.opSpaceReq op values.length = 0
     · simp only [doSpace] at run
-      rw [if_neg reset, if_pos req] at run
+      rw [ite_eq_right reset, ite_eq_left req] at run
       simp only [Option.some.injEq] at run
       subst next
       simp only [doSpacePeak]
-      rw [if_neg reset]
+      rw [ite_eq_right reset]
     · simp only [doSpace] at run
-      rw [if_neg reset, if_neg req] at run
+      rw [ite_eq_right reset, ite_eq_right req] at run
       unfold consumeSpace at run
       by_cases fits : state.space < DataSpace.opSpaceReq op values.length
-      · rw [if_pos fits] at run
+      · rw [ite_eq_left fits] at run
         cases run
-      · rw [if_neg fits] at run
+      · rw [ite_eq_right fits] at run
         simp only [Option.some.injEq] at run
         subst next
         simp only [doSpacePeak]
-        rw [if_neg reset]
+        rw [ite_eq_right reset]
 
 /-- The space stage depends on the locals only through its safety and peak
     observations: replacing the locals replaces those two fields and the locals
@@ -181,14 +181,14 @@ theorem doSpace_locals_eq {C F : Type} (op : ClosLang.Op) (values : List Value)
           safeForSpace := doSpaceSafe op values { state with locals := locals },
           peakHeapLength := doSpacePeak op values { state with locals := locals } }) := by
   by_cases reset : DataLang.opSpaceReset op
-  · simp only [doSpace, doSpaceSafe, doSpacePeak, if_pos reset, Option.map_some]
+  · simp only [doSpace, doSpaceSafe, doSpacePeak, ite_eq_left reset, Option.map_some]
   · by_cases req : DataSpace.opSpaceReq op values.length = 0
-    · simp only [doSpace, doSpaceSafe, doSpacePeak, if_neg reset, if_pos req, Option.map_some]
-    · simp only [doSpace, doSpaceSafe, doSpacePeak, if_neg reset, if_neg req]
+    · simp only [doSpace, doSpaceSafe, doSpacePeak, ite_eq_right reset, ite_eq_left req, Option.map_some]
+    · simp only [doSpace, doSpaceSafe, doSpacePeak, ite_eq_right reset, ite_eq_right req]
       unfold consumeSpace
       by_cases fits : state.space < DataSpace.opSpaceReq op values.length
-      · simp only [if_pos fits, Option.map_none]
-      · simp only [if_neg fits, Option.map_some]
+      · simp only [ite_eq_left fits, Option.map_none]
+      · simp only [ite_eq_right fits, Option.map_some]
 
 /-- Do-notation builds an `Option` bind through the `Bind` instance, so
     `Option.bind_eq_some_iff` does not match it syntactically.  This bridge
@@ -369,7 +369,7 @@ theorem stackConsumed_none {C F : Type} (op : ClosLang.Op) (values : List Value)
     stackConsumed state.stackFrameSizes state.limits op values = none := by
   unfold stackConsumed
   split
-  all_goals first | rw [if_neg h] | simp_all [allowedOp]
+  all_goals first | rw [ite_eq_right h] | simp_all [allowedOp]
 
 /-- The limit and stack stages install exactly the source's safety observation:
     after `doLimSafe` and `doStack` the flag equals `doAppSafe` at the source
@@ -386,7 +386,7 @@ theorem doStack_doLimSafe_safeForSpace {C F : Type} (op : ClosLang.Op)
   unfold doStack doLimSafe doAppSafe
   rw [hstack, hlocalsSize, hframes, hlimits, hsafe]
   by_cases hallowed : allowedOp op values.length
-  · rw [if_pos hallowed]
+  · rw [ite_eq_left hallowed]
     simp only [Bool.and_assoc, Bool.and_comm]
     cases ho : (Option.map (fun n => decide (state.limits.stackLimit > n))
       (Option.map₂ (fun x1 x2 => x1 + x2)
@@ -394,7 +394,7 @@ theorem doStack_doLimSafe_safeForSpace {C F : Type} (op : ClosLang.Op)
         (Option.map₂ (fun x1 x2 => x1 + x2) (sizeOfStack state.stack)
           state.localsSize))) <;>
       simp [miscThe, Option.getD]
-  · rw [if_neg hallowed]
+  · rw [ite_eq_right hallowed]
     rw [stackConsumed_none op values state hallowed]
     simp
 

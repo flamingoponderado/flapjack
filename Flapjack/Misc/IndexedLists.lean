@@ -61,12 +61,12 @@ theorem findiAppend {α : Type} (l1 l2 : List α) (x : α) :
     simp only [List.cons_append, holFindi, List.length_cons]
     split
     · rename_i heq
-      rw [if_neg (by omega)]
+      rw [ite_eq_right (by omega)]
     · rename_i hne
       rw [ih]
       by_cases h : holFindi x l1 = l1.length
-      · rw [if_pos h, if_pos (by omega)]
+      · rw [ite_eq_left h, ite_eq_left (by omega)]
         omega
-      · rw [if_neg h, if_neg (by omega)]
+      · rw [ite_eq_right h, ite_eq_right (by omega)]
 
 end Flapjack

@@ -439,13 +439,13 @@ theorem holDivVisStep {σ : Type} {width : Nat} [NeZero width]
       by_cases hlen : ws.length = ws'.length
       · have hstep := holLtreeVis fs s c ws g
         simp only [hm] at hstep
-        rw [if_pos hlen] at hstep
+        rw [ite_eq_left hlen] at hstep
         exact ⟨(fs.1, fs2), g (.inl (.inr ws')), hstep,
           holDivTauStep fs (fs.1, fs2) (vis (s, c, ws) g) (g (.inl (.inr ws'))) hd
             hstep⟩
       · have hstep := holLtreeVis fs s c ws g
         simp only [hm] at hstep
-        rw [if_neg hlen] at hstep
+        rw [ite_eq_right hlen] at hstep
         exact ⟨fs, g (.inl (.inl .failed)), hstep,
           holDivTauStep fs fs (vis (s, c, ws) g) (g (.inl (.inl .failed))) hd hstep⟩
   | final o =>
@@ -592,12 +592,12 @@ theorem holDivBind1 {σ : Type} {width : Nat} [NeZero width]
             by_cases hlen : e.2.2.length = ws'.length
             · have h1 := holLtreeVis fs e.1 e.2.1 e.2.2 (fun x => holBind (g x) Y)
               simp only [hm] at h1
-              rw [if_pos hlen] at h1
+              rw [ite_eq_left hlen] at h1
               rw [h1] at hr
               exact itree_distinct.1 r _ hr.symm
             · have h1 := holLtreeVis fs e.1 e.2.1 e.2.2 (fun x => holBind (g x) Y)
               simp only [hm] at h1
-              rw [if_neg hlen] at h1
+              rw [ite_eq_right hlen] at h1
               rw [h1] at hr
               exact itree_distinct.1 r _ hr.symm
         | final o =>
@@ -623,7 +623,7 @@ theorem holDivBind1 {σ : Type} {width : Nat} [NeZero width]
             by_cases hlen : e.2.2.length = ws'.length
             · have h1 := holLtreeVis fs e.1 e.2.1 e.2.2 (fun x => holBind (g x) Y)
               simp only [hm] at h1
-              rw [if_pos hlen] at h1
+              rw [ite_eq_left hlen] at h1
               rw [h1] at hr
               have hcont : holLtree (γ := PanItreePayload width) (fs.1, fs2)
                   (holBind (g (.inl (.inr ws'))) Y) = (tau^[n]) (ret r) :=
@@ -634,14 +634,14 @@ theorem holDivBind1 {σ : Type} {width : Nat} [NeZero width]
                     (g (.inl (.inr ws')))) := by
                 have h2 := holLtreeVis fs e.1 e.2.1 e.2.2 g
                 simp only [hm] at h2
-                rw [if_pos hlen] at h2
+                rw [ite_eq_left hlen] at h2
                 exact h2
               have hdiv2 := holDivTauStep fs (fs.1, fs2) (vis (e.1, e.2.1, e.2.2) g)
                 (g (.inl (.inr ws'))) hd hvisg
               exact ih (fs.1, fs2) (g (.inl (.inr ws'))) r hdiv2 hcont
             · have h1 := holLtreeVis fs e.1 e.2.1 e.2.2 (fun x => holBind (g x) Y)
               simp only [hm] at h1
-              rw [if_neg hlen] at h1
+              rw [ite_eq_right hlen] at h1
               rw [h1] at hr
               have hcont : holLtree (γ := PanItreePayload width) fs
                   (holBind (g (.inl (.inl .failed))) Y) = (tau^[n]) (ret r) :=
@@ -652,7 +652,7 @@ theorem holDivBind1 {σ : Type} {width : Nat} [NeZero width]
                     (g (.inl (.inl .failed)))) := by
                 have h2 := holLtreeVis fs e.1 e.2.1 e.2.2 g
                 simp only [hm] at h2
-                rw [if_neg hlen] at h2
+                rw [ite_eq_right hlen] at h2
                 exact h2
               have hdiv2 := holDivTauStep fs fs (vis (e.1, e.2.1, e.2.2) g)
                 (g (.inl (.inl .failed))) hd hvisg

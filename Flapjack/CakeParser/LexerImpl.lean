@@ -56,13 +56,13 @@ private theorem lexAuxTokens_length (acc : List (Token × Locs)) (depth : Nat)
   | cons x xs ih =>
       simp only [lexAuxTokens] at h
       by_cases hsemi : (x.1 == .semicolonT && depth == 0) = true
-      · rw [if_pos hsemi] at h
+      · rw [ite_eq_left hsemi] at h
         simp only [Option.some.injEq, Prod.mk.injEq] at h
         obtain ⟨_, rfl⟩ := h
         refine ⟨fun _ => ?_, ?_⟩
         · simp
         · simp
-      · rw [if_neg hsemi] at h
+      · rw [ite_eq_right hsemi] at h
         obtain ⟨d', hd⟩ :
             ∃ d' : Nat, lexAuxTokens ((x.1, x.2) :: acc) d' xs = some (chunk, rest) :=
           ⟨_, h⟩
@@ -160,10 +160,10 @@ private theorem lexAuxTokens_thm_1 :
         rw [lexAux.eq_def, htok]
       rw [hla] at h2
       by_cases hsemi : (tok == .semicolonT && d == 0) = true
-      · rw [if_pos hsemi] at h1 h2
+      · rw [ite_eq_left hsemi] at h1 h2
         rw [← h2]
         exact h1.symm
-      · rw [if_neg hsemi] at h1 h2
+      · rw [ite_eq_right hsemi] at h1 h2
         exact ih ((tok, .locs l1 l2) :: acc) (lexDepthAfter tok d) res1 res2 h1 h2
 
 /-- Original `lex_aux_tokens_thm[local]` (`lexer_implScript.sml:578`): the
@@ -223,8 +223,8 @@ private theorem toplevelSemiDex_cons {α : Type} (i d : Nat) (h : Token) (loc : 
        else toplevelSemiDex (i + 1) (lexDepthAfter h d) t) := by
   rw [toplevelSemiDex]
   by_cases hs : h = .semicolonT ∧ d = 0
-  · rw [if_pos hs, if_pos hs]
-  · rw [if_neg hs, if_neg hs]
+  · rw [ite_eq_left hs, ite_eq_left hs]
+  · rw [ite_eq_right hs, ite_eq_right hs]
     cases h
     all_goals simp [lexDepthAfter]
 
@@ -247,14 +247,14 @@ private theorem lexAuxTokens_dex_thm_1 (input : List (Token × Locs)) (d : Nat)
       rw [lexAuxTokens_unfold acc d h loc xs]
       rw [toplevelSemiDex_cons acc.length d h loc xs]
       by_cases hsemi : (h == .semicolonT && d == 0) = true
-      · rw [if_pos hsemi]
-        rw [if_pos ((semicolonDepth_iff h d).mp hsemi)]
+      · rw [ite_eq_left hsemi]
+        rw [ite_eq_left ((semicolonDepth_iff h d).mp hsemi)]
         simp only [List.length_reverse, List.length_cons,
           List.length_append, List.length_nil, List.nil_append, List.reverse_cons,
           List.cons_append, List.append_assoc]
         simp
-      · rw [if_neg hsemi]
-        rw [if_neg (fun hc => hsemi ((semicolonDepth_iff h d).mpr hc))]
+      · rw [ite_eq_right hsemi]
+        rw [ite_eq_right (fun hc => hsemi ((semicolonDepth_iff h d).mpr hc))]
         simpa only [List.length_cons, List.reverse_cons, List.cons_append,
           List.nil_append, List.append_assoc] using ih (lexDepthAfter h d) ((h, loc) :: acc)
 
@@ -495,27 +495,27 @@ theorem nextSym_eq (x : List HolChar) (l : Locn) : nextSymHOL x l = nextSymAlt x
       conv_lhs => rw [nextSymHOL]
       conv_rhs => rw [nextSymAlt]
   | case2 str loc ih =>
-      conv_lhs => rw [nextSymHOL, if_pos rfl]
-      conv_rhs => rw [nextSymAlt, if_pos rfl]
+      conv_lhs => rw [nextSymHOL, ite_eq_left rfl]
+      conv_rhs => rw [nextSymAlt, ite_eq_left rfl]
       exact ih
   | case3 c str loc hnl hsp ih =>
-      conv_lhs => rw [nextSymHOL, if_neg hnl, if_pos hsp]
-      conv_rhs => rw [nextSymAlt, if_neg hnl, if_pos hsp]
+      conv_lhs => rw [nextSymHOL, ite_eq_right hnl, ite_eq_left hsp]
+      conv_rhs => rw [nextSymAlt, ite_eq_right hnl, ite_eq_left hsp]
       exact ih
   | case4 c str loc tl hnl hsp hdig h0w htail =>
       have htail' : str.tail = [] := htail
-      conv_lhs => rw [nextSymHOL, if_neg hnl, if_neg hsp, if_pos hdig, if_pos h0w, htail']
-      conv_rhs => rw [nextSymAlt, if_neg hnl, if_neg hsp, if_pos hdig, if_pos h0w, htail']
+      conv_lhs => rw [nextSymHOL, ite_eq_right hnl, ite_eq_right hsp, ite_eq_left hdig, ite_eq_left h0w, htail']
+      conv_rhs => rw [nextSymAlt, ite_eq_right hnl, ite_eq_right hsp, ite_eq_left hdig, ite_eq_left h0w, htail']
   | case5 c str loc tl hnl hsp hdig h0w x rest0 htail hdigx =>
       have htail' : str.tail = x :: rest0 := htail
       conv_lhs =>
-        rw [nextSymHOL, if_neg hnl, if_neg hsp, if_pos hdig, if_pos h0w, htail']
+        rw [nextSymHOL, ite_eq_right hnl, ite_eq_right hsp, ite_eq_left hdig, ite_eq_left h0w, htail']
         dsimp only
-        rw [if_pos hdigx]
+        rw [ite_eq_left hdigx]
       conv_rhs =>
-        rw [nextSymAlt, if_neg hnl, if_neg hsp, if_pos hdig, if_pos h0w, htail']
+        rw [nextSymAlt, ite_eq_right hnl, ite_eq_right hsp, ite_eq_left hdig, ite_eq_left h0w, htail']
         dsimp only
-        rw [if_pos hdigx]
+        rw [ite_eq_left hdigx]
       set rr := readWhile holIsDigit (x :: rest0) [] with hr
       have hP : ∀ d ∈ rr.1, holIsDigit d = true :=
         readWhileP (x :: rest0) holIsDigit rr.1 rr.2 hr.symm
@@ -523,13 +523,13 @@ theorem nextSym_eq (x : List HolChar) (l : Locn) : nextSymHOL x l = nextSymAlt x
   | case6 c str loc tl hnl hsp hdig h0w rest0 htail hnd =>
       have htail' : str.tail = 120 :: rest0 := htail
       conv_lhs =>
-        rw [nextSymHOL, if_neg hnl, if_neg hsp, if_pos hdig, if_pos h0w, htail']
+        rw [nextSymHOL, ite_eq_right hnl, ite_eq_right hsp, ite_eq_left hdig, ite_eq_left h0w, htail']
         dsimp only
-        rw [if_neg hnd, if_pos rfl]
+        rw [ite_eq_right hnd, ite_eq_left rfl]
       conv_rhs =>
-        rw [nextSymAlt, if_neg hnl, if_neg hsp, if_pos hdig, if_pos h0w, htail']
+        rw [nextSymAlt, ite_eq_right hnl, ite_eq_right hsp, ite_eq_left hdig, ite_eq_left h0w, htail']
         dsimp only
-        rw [if_neg hnd, if_pos rfl]
+        rw [ite_eq_right hnd, ite_eq_left rfl]
       set rr := readWhile holIsHexDigit (120 :: rest0).tail [] with hr
       have hP : ∀ d ∈ rr.1, holIsHexDigit d = true :=
         readWhileP (120 :: rest0).tail holIsHexDigit rr.1 rr.2 hr.symm
@@ -537,24 +537,24 @@ theorem nextSym_eq (x : List HolChar) (l : Locn) : nextSymHOL x l = nextSymAlt x
   | case7 c str loc tl hnl hsp hdig h0w x rest0 htail hnd hx =>
       have htail' : str.tail = x :: rest0 := htail
       conv_lhs =>
-        rw [nextSymHOL, if_neg hnl, if_neg hsp, if_pos hdig, if_pos h0w, htail']
+        rw [nextSymHOL, ite_eq_right hnl, ite_eq_right hsp, ite_eq_left hdig, ite_eq_left h0w, htail']
         dsimp only
-        rw [if_neg hnd, if_neg hx]
+        rw [ite_eq_right hnd, ite_eq_right hx]
       conv_rhs =>
-        rw [nextSymAlt, if_neg hnl, if_neg hsp, if_pos hdig, if_pos h0w, htail']
+        rw [nextSymAlt, ite_eq_right hnl, ite_eq_right hsp, ite_eq_left hdig, ite_eq_left h0w, htail']
         dsimp only
-        rw [if_neg hnd, if_neg hx]
+        rw [ite_eq_right hnd, ite_eq_right hx]
   | case8 c str loc hnl hsp hdig h0w h0x =>
-      conv_lhs => rw [nextSymHOL, if_neg hnl, if_neg hsp, if_pos hdig, if_neg h0w, if_pos h0x]
-      conv_rhs => rw [nextSymAlt, if_neg hnl, if_neg hsp, if_pos hdig, if_neg h0w, if_pos h0x]
+      conv_lhs => rw [nextSymHOL, ite_eq_right hnl, ite_eq_right hsp, ite_eq_left hdig, ite_eq_right h0w, ite_eq_left h0x]
+      conv_rhs => rw [nextSymAlt, ite_eq_right hnl, ite_eq_right hsp, ite_eq_left hdig, ite_eq_right h0w, ite_eq_left h0x]
       dsimp only
       set rr := readWhile holIsHexDigit str.tail [] with hr
       have hP : ∀ d ∈ rr.1, holIsHexDigit d = true :=
         readWhileP str.tail holIsHexDigit rr.1 rr.2 hr.symm
       rw [numFromHexStringRw rr.1 hP]
   | case9 c str loc hnl hsp hdig h0w h0x =>
-      conv_lhs => rw [nextSymHOL, if_neg hnl, if_neg hsp, if_pos hdig, if_neg h0w, if_neg h0x]
-      conv_rhs => rw [nextSymAlt, if_neg hnl, if_neg hsp, if_pos hdig, if_neg h0w, if_neg h0x]
+      conv_lhs => rw [nextSymHOL, ite_eq_right hnl, ite_eq_right hsp, ite_eq_left hdig, ite_eq_right h0w, ite_eq_right h0x]
+      conv_rhs => rw [nextSymAlt, ite_eq_right hnl, ite_eq_right hsp, ite_eq_left hdig, ite_eq_right h0w, ite_eq_right h0x]
       dsimp only
       set rr := readWhile holIsDigit str [] with hr
       have hrP : ∀ d ∈ rr.1, holIsDigit d = true :=
@@ -566,74 +566,74 @@ theorem nextSym_eq (x : List HolChar) (l : Locn) : nextSymHOL x l = nextSymAlt x
         · exact hrP d hd
       rw [toNumRw (c :: rr.1) hP]
   | case10 c str loc hnl hsp hnd htil =>
-      conv_lhs => rw [nextSymHOL, if_neg hnl, if_neg hsp, if_neg hnd, if_pos htil]
-      conv_rhs => rw [nextSymAlt, if_neg hnl, if_neg hsp, if_neg hnd, if_pos htil]
+      conv_lhs => rw [nextSymHOL, ite_eq_right hnl, ite_eq_right hsp, ite_eq_right hnd, ite_eq_left htil]
+      conv_rhs => rw [nextSymAlt, ite_eq_right hnl, ite_eq_right hsp, ite_eq_right hnd, ite_eq_left htil]
       dsimp only
       set rr := readWhile holIsDigit str [] with hr
       have hP : ∀ d ∈ rr.1, holIsDigit d = true :=
         readWhileP str holIsDigit rr.1 rr.2 hr.symm
       rw [toNumRw rr.1 hP]
   | case11 str loc h1 h2 h3 h4 =>
-      conv_lhs => rw [nextSymHOL, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_pos rfl]
-      conv_rhs => rw [nextSymAlt, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_pos rfl]
+      conv_lhs => rw [nextSymHOL, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_left rfl]
+      conv_rhs => rw [nextSymAlt, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_left rfl]
   | case12 str loc h1 h2 h3 h4 h5 =>
       conv_lhs =>
-        rw [nextSymHOL, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_pos rfl]
+        rw [nextSymHOL, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_left rfl]
       conv_rhs =>
-        rw [nextSymAlt, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_pos rfl]
+        rw [nextSymAlt, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_left rfl]
   | case13 c str loc h1 h2 h3 h4 h5 h6 h7 =>
       conv_lhs =>
-        rw [nextSymHOL, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
-          if_pos h7]
+        rw [nextSymHOL, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_right h6,
+          ite_eq_left h7]
       conv_rhs =>
-        rw [nextSymAlt, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
-          if_pos h7]
+        rw [nextSymAlt, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_right h6,
+          ite_eq_left h7]
   | case14 c str loc h1 h2 h3 h4 h5 h6 h7 h8 =>
       conv_lhs =>
-        rw [nextSymHOL, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
-          if_neg h7, if_pos h8]
+        rw [nextSymHOL, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_right h6,
+          ite_eq_right h7, ite_eq_left h8]
       conv_rhs =>
-        rw [nextSymAlt, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
-          if_neg h7, if_pos h8]
+        rw [nextSymAlt, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_right h6,
+          ite_eq_right h7, ite_eq_left h8]
   | case15 c str loc h1 h2 h3 h4 h5 h6 h7 h8 h9 =>
       conv_lhs =>
-        rw [nextSymHOL, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
-          if_neg h7, if_neg h8, if_pos h9]
+        rw [nextSymHOL, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_right h6,
+          ite_eq_right h7, ite_eq_right h8, ite_eq_left h9]
       conv_rhs =>
-        rw [nextSymAlt, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
-          if_neg h7, if_neg h8, if_pos h9]
+        rw [nextSymAlt, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_right h6,
+          ite_eq_right h7, ite_eq_right h8, ite_eq_left h9]
   | case16 c str loc tl h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 =>
       conv_lhs =>
-        rw [nextSymHOL, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
-          if_neg h7, if_neg h8, if_neg h9, if_pos h10, h11]
+        rw [nextSymHOL, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_right h6,
+          ite_eq_right h7, ite_eq_right h8, ite_eq_right h9, ite_eq_left h10, h11]
         dsimp only
       conv_rhs =>
-        rw [nextSymAlt, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
-          if_neg h7, if_neg h8, if_neg h9, if_pos h10, h11]
+        rw [nextSymAlt, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_right h6,
+          ite_eq_right h7, ite_eq_right h8, ite_eq_right h9, ite_eq_left h10, h11]
         dsimp only
   | case17 c str loc tl h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 rest' loc' hsc ih =>
       conv_lhs =>
-        rw [nextSymHOL, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
-          if_neg h7, if_neg h8, if_neg h9, if_pos h10, hsc]
+        rw [nextSymHOL, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_right h6,
+          ite_eq_right h7, ite_eq_right h8, ite_eq_right h9, ite_eq_left h10, hsc]
         dsimp only
       conv_rhs =>
-        rw [nextSymAlt, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
-          if_neg h7, if_neg h8, if_neg h9, if_pos h10, hsc]
+        rw [nextSymAlt, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_right h6,
+          ite_eq_right h7, ite_eq_right h8, ite_eq_right h9, ite_eq_left h10, hsc]
         dsimp only
       exact ih
   | case18 str loc h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 =>
       conv_lhs =>
-        rw [nextSymHOL, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
-          if_neg h7, if_neg h8, if_neg h9, if_neg h10, if_pos rfl]
+        rw [nextSymHOL, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_right h6,
+          ite_eq_right h7, ite_eq_right h8, ite_eq_right h9, ite_eq_right h10, ite_eq_left rfl]
       conv_rhs =>
-        rw [nextSymAlt, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
-          if_neg h7, if_neg h8, if_neg h9, if_neg h10, if_pos rfl]
+        rw [nextSymAlt, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_right h6,
+          ite_eq_right h7, ite_eq_right h8, ite_eq_right h9, ite_eq_right h10, ite_eq_left rfl]
   | case19 c str loc h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 =>
       conv_lhs =>
-        rw [nextSymHOL, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
-          if_neg h7, if_neg h8, if_neg h9, if_neg h10, if_neg h11]
+        rw [nextSymHOL, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_right h6,
+          ite_eq_right h7, ite_eq_right h8, ite_eq_right h9, ite_eq_right h10, ite_eq_right h11]
       conv_rhs =>
-        rw [nextSymAlt, if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6,
-          if_neg h7, if_neg h8, if_neg h9, if_neg h10, if_neg h11]
+        rw [nextSymAlt, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_right h6,
+          ite_eq_right h7, ite_eq_right h8, ite_eq_right h9, ite_eq_right h10, ite_eq_right h11]
 
 end Flapjack.CakeParser.LexerImpl

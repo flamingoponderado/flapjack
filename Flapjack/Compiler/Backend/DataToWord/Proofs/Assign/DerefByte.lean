@@ -217,7 +217,7 @@ theorem assignDerefByte_correct {width : Nat} [NeZero width] {C F : Type}
                     smallnum (Int.ofNat bytes[index.toNat].toNat) := by
                   have nonnegativeByte : ¬ (Int.ofNat bytes[index.toNat].toNat < 0) := by
                     exact Int.not_lt.mpr (Int.natCast_nonneg _)
-                  rw [smallnum, if_neg nonnegativeByte]
+                  rw [smallnum, ite_eq_right nonnegativeByte]
                   rcases good with hw | hw <;> subst width <;>
                     apply BitVec.eq_of_toNat_eq <;>
                     simp [BitVec.toNat_shiftLeft, Nat.shiftLeft_eq, Int.toNat_mul] <;>

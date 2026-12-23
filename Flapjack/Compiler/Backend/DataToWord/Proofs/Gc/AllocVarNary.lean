@@ -74,7 +74,7 @@ theorem allocVar_nary {width : Nat} [NeZero width] {C F : Type}
         intro key
         exact sptLookup_mkWf _ _
       unfold DataSem.cutEnv
-      rw [if_pos baseLive, normalized]
+      rw [ite_eq_left baseLive, normalized]
     have cutAll : cut = sptInter source.locals (sptListInsert args names) := by
       have normalized : sptMkWf (sptInter source.locals (sptListInsert args names)) =
           sptInter source.locals (sptListInsert args names) := by
@@ -82,7 +82,7 @@ theorem allocVar_nary {width : Nat} [NeZero width] {C F : Type}
         intro key
         exact sptLookup_mkWf _ _
       unfold DataSem.cutEnv at cutEq
-      rw [if_pos allLive, normalized] at cutEq
+      rw [ite_eq_left allLive, normalized] at cutEq
       exact Option.some.inj cutEq.symm
     obtain ⟨dups, perm, dupsIn, valsIn⟩ := getVarsPermToListInter source.locals args names vals readArgs
     have heap := failed.2.2 conditions

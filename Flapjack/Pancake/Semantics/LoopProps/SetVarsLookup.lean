@@ -108,8 +108,8 @@ theorem lookupSetVarsHOL {width : Nat} [NeZero width] {F : Type}
           simp only [setVars, sptAlistInsert, List.zip_cons_cons, holAlookup]
           rw [sptLookup_sptInsert]
           by_cases h : n = name
-          · rw [if_pos h, if_pos h.symm]
-          · rw [if_neg h, if_neg (fun he : name = n => h he.symm)]
+          · rw [ite_eq_left h, ite_eq_left h.symm]
+          · rw [ite_eq_right h, ite_eq_right (fun he : name = n => h he.symm)]
             exact ih values
 
 /-- Exact port of HOL `loopProps$lookup_set_vars_not_MEM`

@@ -63,8 +63,8 @@ private theorem cutRes_none_fst_cases {width : Nat} [NeZero width] {F : Type}
   | none => simp
   | some cut =>
       by_cases hz : cut.clock = 0
-      · simp [if_pos hz]
-      · simp [if_neg hz]
+      · simp [ite_eq_left hz]
+      · simp [ite_eq_right hz]
 
 /-- `cut_res` never turns a non-`Break`/`Continue` result into one. Local proof
     support for `evaluate_no_Break_Continue`. -/
@@ -327,7 +327,7 @@ theorem evaluate_no_Break_Continue {width : Nat} [NeZero width] {F : Type}
             | word addr =>
                 simp only [] at heval
                 by_cases hl : Compiler.Encoders.Asm.asmIsLoad op = true
-                · simp only [if_pos hl] at heval
+                · simp only [ite_eq_left hl] at heval
                   cases hsl : sptLookup v s.locals with
                   | none =>
                       simp only [hsl] at heval
@@ -339,7 +339,7 @@ theorem evaluate_no_Break_Continue {width : Nat} [NeZero width] {F : Type}
                       have h := shMemOp_noBC op v addr s
                       rw [heval] at h
                       exact h
-                · simp only [if_neg hl] at heval
+                · simp only [ite_eq_right hl] at heval
                   cases hsl : sptLookup v s.locals with
                   | none =>
                       simp only [hsl] at heval
@@ -385,15 +385,15 @@ theorem evaluate_no_Break_Continue {width : Nat} [NeZero width] {F : Type}
                 | none =>
                     simp only [] at heval
                     by_cases hhs : handler.isSome
-                    · simp only [if_pos hhs] at heval
+                    · simp only [ite_eq_left hhs] at heval
                       obtain ⟨rfl, rfl⟩ := heval
                       exact ⟨fun n h => (by cases h), fun n h => (by cases h)⟩
-                    · simp only [if_neg hhs] at heval
+                    · simp only [ite_eq_right hhs] at heval
                       by_cases hz : s.clock = 0
-                      · simp only [dif_pos hz] at heval
+                      · simp only [dite_eq_left hz] at heval
                         obtain ⟨rfl, rfl⟩ := heval
                         exact ⟨fun n h => (by cases h), fun n h => (by cases h)⟩
-                      · simp only [dif_neg hz] at heval
+                      · simp only [dite_eq_right hz] at heval
                         split at heval
                         · obtain ⟨rfl, rfl⟩ := heval
                           simp
@@ -409,10 +409,10 @@ theorem evaluate_no_Break_Continue {width : Nat} [NeZero width] {F : Type}
                     obtain ⟨ns, live⟩ := retPair
                     simp only [] at heval
                     by_cases hnd : ¬ ns.Nodup
-                    · simp only [if_pos hnd] at heval
+                    · simp only [ite_eq_left hnd] at heval
                       obtain ⟨rfl, rfl⟩ := heval
                       simp
-                    · simp only [if_neg hnd] at heval
+                    · simp only [ite_eq_right hnd] at heval
                       split at heval
                       · rename_i s1 hcr
                         cases he : evaluate prog' { s1 with locals := env } with

@@ -426,9 +426,9 @@ theorem decStackStackSizeSomeNotNone {width : Nat} [NeZero width] :
         · rw [hf, hr] at h2
           simp [wordSemOptionAdd] at h2
         · by_cases hlt : xs.length < l.length
-          · simp only [hlt, if_true] at h1
+          · simp only [hlt, ite_true] at h1
             simp at h1
-          · simp only [hlt, if_false] at h1
+          · simp only [hlt, ite_false] at h1
             cases hstep : wordSemDecStack (xs.drop l.length) rest with
             | none =>
               rw [hstep] at h1
@@ -488,9 +488,9 @@ theorem decStackStackSizeNotNoneNotNone {width : Nat} [NeZero width] :
           rw [hf, hr0] at h2
           simp [wordSemOptionAdd] at h2
         by_cases hlt : xs.length < l.length
-        · simp only [hlt, if_true] at h1
+        · simp only [hlt, ite_true] at h1
           simp at h1
-        · simp only [hlt, if_false] at h1
+        · simp only [hlt, ite_false] at h1
           cases hstep : wordSemDecStack (xs.drop l.length) rest with
           | none =>
             rw [hstep] at h1
@@ -553,9 +553,9 @@ theorem decStackStackSizeSomeLeq {width : Nat} [NeZero width] :
         · rw [hf, hr] at h2
           simp only [wordSemOptionAdd, Option.some.injEq] at h2
           by_cases hlt : xs.length < l.length
-          · simp only [hlt, if_true] at h1
+          · simp only [hlt, ite_true] at h1
             simp at h1
-          · simp only [hlt, if_false] at h1
+          · simp only [hlt, ite_false] at h1
             cases hstep : wordSemDecStack (xs.drop l.length) rest with
             | none =>
               rw [hstep] at h1

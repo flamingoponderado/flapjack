@@ -62,9 +62,9 @@ theorem lastN_alt {α β : Type} (n : Nat) (x : β) (xs : List β) :
   constructor
   · simp [wordSemLastN]
   · by_cases h : (x :: xs).length ≤ n
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       exact lastN_eq_self_of_length_le _ _ h
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       unfold wordSemLastN
       rw [List.reverse_cons,
         List.take_append_of_le_length (by

@@ -28,8 +28,8 @@ theorem anubAllDistinctKeys {α β : Type} [DecidableEq α] :
   | (k, v) :: ls, acc, h => by
       unfold anub
       by_cases hk : k ∈ acc
-      · rw [if_pos hk]; exact anubAllDistinctKeys ls acc h
-      · rw [if_neg hk]
+      · rw [ite_eq_left hk]; exact anubAllDistinctKeys ls acc h
+      · rw [ite_eq_right hk]
         have ih := anubAllDistinctKeys ls (k :: acc) (List.nodup_cons.mpr ⟨hk, h⟩)
         rw [List.map_cons, List.cons_append]
         exact List.perm_middle.nodup_iff.mp ih
@@ -60,9 +60,9 @@ theorem anub_notin_acc {α β : Type} [DecidableEq α] (x : α) :
     intro acc h
     rcases p with ⟨k, v⟩
     by_cases hk : k ∈ acc
-    · simp only [anub, if_pos hk]
+    · simp only [anub, ite_eq_left hk]
       exact ih acc h
-    · simp only [anub, if_neg hk, List.map_cons, List.mem_cons, not_or]
+    · simp only [anub, ite_eq_right hk, List.map_cons, List.mem_cons, not_or]
       refine ⟨?_, ih (k :: acc) (List.mem_cons_of_mem k h)⟩
       intro hxk
       exact hk (hxk ▸ h)
@@ -78,7 +78,7 @@ theorem every_anub_imp {α β : Type} [DecidableEq α] :
   obtain ⟨hall, hxacc⟩ := h
   by_cases hx : x ∈ acc
   · exact absurd hx hxacc
-  · simp only [anub, if_neg hx, List.mem_cons] at hall
+  · simp only [anub, ite_eq_right hx, List.mem_cons] at hall
     exact ⟨hall (x, y) (Or.inl rfl), fun p hp => hall p (Or.inr hp)⟩
 
 end Flapjack

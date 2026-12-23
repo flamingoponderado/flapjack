@@ -103,7 +103,7 @@ theorem assignConsExtend_correct {width : Nat} [NeZero width] {C F : Type}
               have valid : ¬ (lower < 0 ∨ length < 0 ∨ lower + length > Int.ofNat previous.length ∨
                   total = 0 ∨ total ≠ Int.ofNat rest.length + length) := by
                 intro bad
-                simp only [if_pos bad] at auxRun
+                simp only [ite_eq_left bad] at auxRun
                 cases auxRun
               have lowerNonneg : 0 ≤ lower := by omega
               have lengthNonneg : 0 ≤ length := by omega
@@ -122,7 +122,7 @@ theorem assignConsExtend_correct {width : Nat} [NeZero width] {C F : Type}
                 have h : Int.ofNat rest.length + Int.ofNat len ≠ 0 := by omega
                 change (rest.length : Int) + (len : Int) ≠ 0 at h
                 exact_mod_cast h
-              simp only [if_neg valid] at auxRun
+              simp only [ite_eq_right valid] at auxRun
               have preparedStamp : prepared.tstamps = cut.tstamps := by
                 dsimp [prepared, DataSem.doStack, DataSem.doLimSafe]
                 unfold DataSem.doSpace at spaceRun
@@ -185,7 +185,7 @@ theorem assignConsExtend_correct {width : Nat} [NeZero width] {C F : Type}
                     (.block stamp oldTag previous :: .number (Int.ofNat start) :: .number (Int.ofNat len) ::
                       .number (Int.ofNat rest.length + Int.ofNat len) :: rest) := by
                   intro safe
-                  simp only [DataSem.limSafe, if_neg valid] at safe
+                  simp only [DataSem.limSafe, ite_eq_right valid] at safe
                   have good := related.2.2.2.2.2.2.1
                   have limits := related.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
                   have arch : DataSem.archSize source.limits = width := by
@@ -328,13 +328,13 @@ theorem assignConsExtend_correct {width : Nat} [NeZero width] {C F : Type}
                       · exact DataProps.getVars_imp_domain _ k source.locals _ ⟨member, argsEq⟩
                       · exact narrowLive k member
                     exact ⟨sptMkWf (sptInter source.locals (sptListInsert (a1 :: a2 :: a3 :: a4 :: tail) live)),
-                      by rw [DataSem.cutEnv, if_pos allLive]⟩
+                      by rw [DataSem.cutEnv, ite_eq_left allLive]⟩
                   obtain ⟨wide, wideRun⟩ := wideCut
                   have wordEncoding : numberWord = BitVec.ofNat width (4 * (rest.length + len)) := by
                     rw [wordEq]
                     change smallnum ((rest.length : Int) + (len : Int)) = _
                     have positive : ¬ (rest.length : Int) + (len : Int) < 0 := by omega
-                    simp only [smallnum, if_neg positive]
+                    simp only [smallnum, ite_eq_right positive]
                     congr 1
                   let target1 := target.setVar 1 (.word numberWord)
                   have rel1 : stateRel conf l1 l2 source target1 none locs := by
@@ -405,7 +405,7 @@ theorem assignConsExtend_correct {width : Nat} [NeZero width] {C F : Type}
                             simp only [List.length_append, List.length_take, List.length_drop]
                             omega
                           have limSafe := safeTrue.2.1.1
-                          simp only [DataSem.limSafe, if_neg valid] at limSafe
+                          simp only [DataSem.limSafe, ite_eq_right valid] at limSafe
                           have good := related.2.2.2.2.2.2.1
                           have limits := related.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
                           have arch : DataSem.archSize source.limits = width := by
@@ -549,7 +549,7 @@ theorem assignConsExtend_correct {width : Nat} [NeZero width] {C F : Type}
                       have smallNatWord (x : Nat) : smallnum (Int.ofNat x) = BitVec.ofNat width (4 * x) := by
                         change smallnum (x : Int) = _
                         have positive : ¬ (x : Int) < 0 := by omega
-                        simp only [smallnum, if_neg positive]
+                        simp only [smallnum, ite_eq_right positive]
                         congr 1
                       have newStart : allocatedTarget.getVar (adjustVar a2) =
                           some (.word (BitVec.ofNat width (4 * start))) := by
@@ -927,7 +927,7 @@ theorem assignConsExtend_correct {width : Nat} [NeZero width] {C F : Type}
                             4 * tag < 2 ^ width / 16 ∧ rest.length + len < 2 ^ (width - 4) ∧
                             rest.length + len < 2 ^ conf.lenSize :=
                           ⟨headerGood.1, headerGood.2, lenWidthBound, lenSizeBound⟩
-                        simp only [encodeHeader, if_pos condition, Option.some.injEq]
+                        simp only [encodeHeader, ite_eq_left condition, Option.some.injEq]
                         dsimp [fullHeader, makeHeader] at *
                         rw [timesFour, ← BitVec.shiftLeft_add, addShift, headerBase]
                         simp [BitVec.or_assoc]
@@ -1363,12 +1363,12 @@ theorem assignConsExtend_correct {width : Nat} [NeZero width] {C F : Type}
                                 (some memCopyLocation) [15, 11, 13, 3] none) mustState =
                               (none, WordSemStateFiniteExact.setVars [adjustVar dest] [resultPointer] restored) := by
                             rw [WordSemStateFiniteExact.evaluate]
-                            simp only [argsMust, wordSemBadDestArgs, Bool.false_eq_true, if_false, wordSemAddRetLoc,
-                              wordSemFindCode, codeMust, List.length_cons, List.length_nil, if_true, firstLive,
+                            simp only [argsMust, wordSemBadDestArgs, Bool.false_eq_true, ite_false, wordSemAddRetLoc,
+                              wordSemFindCode, codeMust, List.length_cons, List.length_nil, ite_true, firstLive,
                               not_false_eq_true, List.nodup_cons, List.mem_nil_iff, not_false_eq_true, envMust, mustClock]
-                            simp only [List.nodup_nil, true_and, not_true_eq_false, false_or, if_false]
+                            simp only [List.nodup_nil, true_and, not_true_eq_false, false_or, ite_false]
                             rw [WordSemStateFiniteExact.fix_clock_evaluate]
-                            simp only [dif_neg, not_false_eq_true]
+                            simp only [dite_eq_right, not_false_eq_true]
                             have directCallee : WordSemStateFiniteExact.evaluate memCopyCode
                                 (WordSemStateFiniteExact.callEnv
                                   [.loc n l, .word (BitVec.ofNat width (4 * len)), .word sourceAddress,

@@ -5668,7 +5668,7 @@ private theorem pegSound_nPapp (i0 : List (Token × Locs))
         have hpts_nil : pts = [mkNd (mkNT .nPapp) [mkNd (mkNT .nPbase) [pt_c]]] := by
           rw [hpts1]
           simp only [List.length_cons, List.length_nil]
-          try rw [if_pos trivial]
+          try rw [ite_eq_left trivial]
           rfl
         rw [hpts_nil]
         refine ⟨mkNd (mkNT .nPapp) [mkNd (mkNT .nPbase) [pt_c]], rfl, ?_, ?_, ?_⟩
@@ -5710,7 +5710,7 @@ private theorem pegSound_nPapp (i0 : List (Token × Locs))
             ptPapply0 (bindNT0 .nPConApp [pt_c]) (pt0 :: cs.flatten) := by
           rw [hpts1, hc]
           simp only [List.flatten_cons, List.singleton_append, List.length_cons]
-          rw [if_neg (by simp)]
+          rw [ite_eq_right (by simp)]
           rfl
         rw [hpts_cons]
         refine ⟨pt, hpt, hhead_p, hvalid_p, ?_⟩

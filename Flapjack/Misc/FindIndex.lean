@@ -83,14 +83,14 @@ theorem holThe_findIndex_suff {α : Type} [DecidableEq α] (P : Nat → Bool) (x
     intro n hprem
     obtain ⟨hP, hmem⟩ := hprem
     by_cases hh : h = x
-    · simp only [findIndex, if_pos hh]
+    · simp only [findIndex, ite_eq_left hh]
       rw [holThe]
       simpa using hP 0 (by simp)
     · have ht : x ∈ t := by
         rcases List.mem_cons.mp hmem with hx | hx
         · exact absurd hx.symm hh
         · exact hx
-      simp only [findIndex, if_neg hh]
+      simp only [findIndex, ite_eq_right hh]
       have hP' : ∀ m, m < t.length → P (m + (n + 1)) = true := by
         intro m hm
         have := hP (m + 1) (by simp [hm])
@@ -118,7 +118,7 @@ theorem findIndex_nodup_getElem {α : Type} [DecidableEq α] (ls : List α) (n m
         exact (List.nodup_cons.mp hnd).1 (hsame ▸ hmem)
       have hstep : findIndex t[k] (a :: t) m = findIndex t[k] t (m + 1) := by
         simp only [findIndex]
-        rw [if_neg hne]
+        rw [ite_eq_right hne]
       simp only [List.getElem_cons_succ]
       rw [hstep, ih k (m + 1) (List.nodup_cons.mp hnd).2 hk]
       exact congrArg some (by omega)

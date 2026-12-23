@@ -331,11 +331,11 @@ private theorem stackMaxLimitAt_assign {C F : Type} (dest : Nat) (op : ClosLang.
   intro res next run safe bound
   simp only [evaluate] at run ⊢
   by_cases requires : (DataLang.opRequiresNames op == live.isNone) = true
-  · rw [if_pos requires] at run
+  · rw [ite_eq_left requires] at run
     simp [typeError] at run ⊢
     obtain ⟨rfl, rfl⟩ := run
     exact bound
-  · rw [if_neg requires] at run
+  · rw [ite_eq_right requires] at run
     cases read : DataSem.getVars names state.locals with
     | none =>
       simp [read, typeError] at run ⊢
@@ -379,11 +379,11 @@ private theorem stackMaxLimitAt_tick {C F : Type} (state : State C F) :
   intro res next run safe bound
   simp only [evaluate] at run ⊢
   by_cases zero : state.clock = 0
-  · rw [if_pos zero] at run
+  · rw [ite_eq_left zero] at run
     simp [timeoutError, flushState] at run ⊢
     obtain ⟨rfl, rfl⟩ := run
     simpa [flushState] using bound
-  · rw [if_neg zero] at run
+  · rw [ite_eq_right zero] at run
     simp [decClock] at run ⊢
     obtain ⟨rfl, rfl⟩ := run
     simpa [decClock] using bound
@@ -462,12 +462,12 @@ private theorem stackMaxLimitAt_if {C F : Type} (name : Nat) (yes no : DataLang.
   | some value =>
     simp only [read] at run ⊢
     by_cases isTrue : DataSem.isBool true value = true
-    · rw [if_pos isTrue] at run
+    · rw [ite_eq_left isTrue] at run
       exact yesIH res next run safe bound
     · by_cases isFalse : DataSem.isBool false value = true
-      · rw [if_neg isTrue, if_pos isFalse] at run
+      · rw [ite_eq_right isTrue, ite_eq_left isFalse] at run
         exact noIH res next run safe bound
-      · rw [if_neg isTrue, if_neg isFalse] at run
+      · rw [ite_eq_right isTrue, ite_eq_right isFalse] at run
         simp [typeError] at run ⊢
         obtain ⟨rfl, rfl⟩ := run
         exact bound
@@ -623,11 +623,11 @@ private theorem stackMaxLimitAt_force {C F : Type} (ret : Option (Nat × NumSet)
           | none =>
             simp only [] at run ⊢
             by_cases zero : state.clock = 0
-            · rw [if_pos zero] at run
+            · rw [ite_eq_left zero] at run
               simp [timeoutError] at run ⊢
               obtain ⟨_, rfl⟩ := run
               simpa using bound
-            · rw [if_neg zero] at run
+            · rw [ite_eq_right zero] at run
               cases bodyRun : evaluate body (DataSem.callEnv args size (decClock state)) with
               | mk bodyRes last =>
                 rw [bodyRun] at run
@@ -674,7 +674,7 @@ private theorem stackMaxLimitAt_force {C F : Type} (ret : Option (Nat × NumSet)
             | some env =>
               simp only [cut] at run ⊢
               by_cases zero : state.clock = 0
-              · rw [if_pos zero] at run
+              · rw [ite_eq_left zero] at run
                 simp [timeoutError] at run ⊢
                 obtain ⟨_, rfl⟩ := run
                 have callSafe : (DataSem.callEnv args size
@@ -683,7 +683,7 @@ private theorem stackMaxLimitAt_force {C F : Type} (ret : Option (Nat × NumSet)
                 simpa only [DataSem.callEnv, DataSem.pushEnv, decClock] using
                   callEnv_stackMax_le args size
                     (DataSem.pushEnv env false (decClock state)) callSafe
-              · rw [if_neg zero] at run
+              · rw [ite_eq_right zero] at run
                 simp only [fixClock] at run ⊢
                 cases bodyRun : evaluate body
                     (DataSem.callEnv args size (DataSem.pushEnv env false (decClock state))) with
@@ -805,17 +805,17 @@ private theorem stackMaxLimitAt_call {C F : Type} (ret : Option (List Nat × Num
       | none =>
         simp only [] at run ⊢
         by_cases handlerSome : handler.isSome = true
-        · rw [if_pos handlerSome] at run
+        · rw [ite_eq_left handlerSome] at run
           simp [typeError] at run ⊢
           obtain ⟨_, rfl⟩ := run
           exact bound
-        · rw [if_neg handlerSome] at run
+        · rw [ite_eq_right handlerSome] at run
           by_cases zero : state.clock = 0
-          · rw [if_pos zero] at run
+          · rw [ite_eq_left zero] at run
             simp [timeoutError, flushState] at run ⊢
             obtain ⟨_, rfl⟩ := run
             simpa using bound
-          · rw [if_neg zero] at run
+          · rw [ite_eq_right zero] at run
             cases bodyRun : evaluate body (DataSem.callEnv args size (decClock state)) with
             | mk bodyRes last =>
               rw [bodyRun] at run
@@ -855,11 +855,11 @@ private theorem stackMaxLimitAt_call {C F : Type} (ret : Option (List Nat × Num
         obtain ⟨returns, live⟩ := retPair
         simp only [] at run ⊢
         by_cases nodup : (!returns.Nodup) = true
-        · rw [if_pos nodup] at run
+        · rw [ite_eq_left nodup] at run
           simp [typeError] at run ⊢
           obtain ⟨_, rfl⟩ := run
           exact bound
-        · rw [if_neg nodup] at run
+        · rw [ite_eq_right nodup] at run
           generalize cutEq : DataSem.cutEnv live state.locals = cut at run ⊢
           cases cut with
           | none =>
@@ -869,7 +869,7 @@ private theorem stackMaxLimitAt_call {C F : Type} (ret : Option (List Nat × Num
           | some env =>
             simp only [] at run ⊢
             by_cases zero : state.clock = 0
-            · rw [if_pos zero] at run
+            · rw [ite_eq_left zero] at run
               simp [timeoutError] at run ⊢
               obtain ⟨_, rfl⟩ := run
               have callSafe : (DataSem.callEnv args size
@@ -878,7 +878,7 @@ private theorem stackMaxLimitAt_call {C F : Type} (ret : Option (List Nat × Num
               simpa only [DataSem.callEnv, DataSem.pushEnv, decClock] using
                 callEnv_stackMax_le args size
                   (DataSem.pushEnv env handler.isSome (decClock state)) callSafe
-            · rw [if_neg zero] at run
+            · rw [ite_eq_right zero] at run
               simp only [fixClock] at run ⊢
               cases bodyRun : evaluate body
                   (DataSem.callEnv args size
@@ -927,7 +927,7 @@ private theorem stackMaxLimitAt_call {C F : Type} (ret : Option (List Nat × Num
                   | val vals =>
                     simp only [] at run ⊢
                     by_cases sameLength : vals.length = returns.length
-                    · rw [if_pos sameLength] at run
+                    · rw [ite_eq_left sameLength] at run
                       cases pop : DataSem.popEnv
                           { last with clock :=
                               (min (DataSem.callEnv args size
@@ -955,7 +955,7 @@ private theorem stackMaxLimitAt_call {C F : Type} (ret : Option (List Nat × Num
                           rw [poppedFacts.1, poppedFacts.2.1]
                           simpa using bodyBound (some (.val vals)) last bodyRun lastSafe
                         simpa [setVars] using poppedBound
-                    · rw [if_neg sameLength] at run
+                    · rw [ite_eq_right sameLength] at run
                       simp only [typeError, Prod.mk.injEq] at run
                       obtain ⟨_, rfl⟩ := run
                       have lastSafe : last.safeForSpace = true := by simpa using safe

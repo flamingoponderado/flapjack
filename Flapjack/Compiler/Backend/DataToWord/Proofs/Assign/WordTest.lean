@@ -85,7 +85,7 @@ theorem assignWordTest_correct {width : Nat} [NeZero width] {C F : Type}
           rename_i a b
           by_cases bounds : 0 ≤ a ∧ a < 256 ∧ 0 ≤ b ∧ b < 256
           · simp only [bounds] at run
-            simp only [true_and, if_true] at run
+            simp only [true_and, ite_true] at run
             have argLen := DataSpace.getVars_length args source.locals [.number a, .number b] argsEq
             have argsShape : ∃ x y, args = [x, y] := by
               cases args with

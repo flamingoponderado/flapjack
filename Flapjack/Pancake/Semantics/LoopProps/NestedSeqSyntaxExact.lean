@@ -40,14 +40,14 @@ theorem holAlookup_snd_eq_of_mem_name {α β : Type} [DecidableEq α] :
         simp only at hname
         by_cases hk : k = key
         · have hv : v = value :=
-            Option.some.inj (by simpa only [hk, if_true] using hlookup)
+            Option.some.inj (by simpa only [hk, ite_true] using hlookup)
           subst hname
           exact hv
         · exact absurd hname hk
       · by_cases hk : k = key
         · exfalso
           exact hdistinct.1 (List.mem_map.mpr ⟨entry, hentry, hname.trans hk.symm⟩)
-        · simp only [hk, if_false] at hlookup
+        · simp only [hk, ite_false] at hlookup
           exact holAlookup_snd_eq_of_mem_name t key value entry hlookup hdistinct.2 hentry hname
 
 /-- Exact HOL `alookup_el_pair_eq_el`
@@ -136,7 +136,7 @@ theorem lookup_alist_insert_any {α : Type} :
       rw [sptLookup_sptInsert]
       by_cases h : n = x
       · subst h; simp
-      · rw [if_neg h, if_neg (Ne.symm h)]; exact lookup_alist_insert_any n xs ys t
+      · rw [ite_eq_right h, ite_eq_right (Ne.symm h)]; exact lookup_alist_insert_any n xs ys t
 
 namespace LoopPropsNestedSeqSyntaxFiniteSupport
 

@@ -381,7 +381,7 @@ theorem mem_sptsToAList {α : Type} (i : Nat) (xs : List (Nat × Spt α))
   | case1 i xs accCent i' xs' accCent' hrep ih =>
     have hm := sptsToAListAux_mem i xs accCent false i' xs' accCent' true hrep k v
     rw [hrep]
-    simp only [if_true]
+    simp only [ite_true]
     rw [ih]
     exact hm
   | case2 i xs accCent i' xs' accCent' repeatFlag' hrep hne =>
@@ -402,7 +402,7 @@ theorem mem_sptsToAList {α : Type} (i : Nat) (xs : List (Nat × Spt α))
       simp only [List.reverse_nil, List.nil_append, List.append_nil]
       exact inclistStable_children_nil xs hempty
     rw [hrep]
-    simp only [hne, Bool.false_eq_true, if_false]
+    simp only [hne, Bool.false_eq_true, ite_false]
     rw [List.mem_reverse]
     have hYSfalse : ¬ (∃ (j1 : Nat) (j2 : Nat) (spt : Spt α),
         (j1, spt) ∈ inclistStable xs' ∧ k = i' + j1 + j2 * (xs'.map Prod.fst).sum ∧
@@ -436,7 +436,7 @@ theorem mem_sptToSortedAList {α : Type} (spt : Spt α) (x : α) (i : Nat) :
     rw [hspt] at *
     simp
   | false =>
-    simp only [Bool.false_eq_true, if_false, List.not_mem_nil, false_or,
+    simp only [Bool.false_eq_true, ite_false, List.not_mem_nil, false_or,
       List.mem_singleton, Prod.mk.injEq]
     constructor
     · rintro ⟨j1, j2, spt', ⟨h1, h2⟩, hk, hl⟩

@@ -84,7 +84,7 @@ theorem memoryRel_stringConstTest {width : Nat} [NeZero width] (conf : Flapjack.
       ⟨lenBound, lenWide, bounds.2, bounds.1, h.2.2, shiftBound⟩
     by_cases sameLength : other.length = text.explode.length
     · have sameHeader := headerIff.mpr sameLength
-      simp only [sameHeader, if_true]
+      simp only [sameHeader, ite_true]
       have counts : Build.byteLen width other.length = Build.byteLen width text.explode.length := by
         rw [sameLength]
       have packedLengths :

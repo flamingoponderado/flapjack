@@ -70,7 +70,7 @@ private theorem iEvalBoundOptimized {C F : Type} (_outer : Nat) (xs : List Bvl.E
             rw [compileExpsSource_eq_list] at compiledArgs
             rcases innerCode : compileSingSource n inner with ⟨converted, innerAux, nextName⟩
             obtain ⟨ts, left, right⟩ := evaluate_varMapBound bindings vs env state ⟨argBound, shapes.1⟩
-            simp only [compileListSource, compileSingSource, List.isEmpty_nil, if_true,
+            simp only [compileListSource, compileSingSource, List.isEmpty_nil, ite_true,
               destLet, compiledArgs, innerCode]
             rw [BviSem.evaluate, BviSem.evaluate, BviSem.fixClock_evaluate,
               BviSem.fixClock_evaluate, left, right]
@@ -85,7 +85,7 @@ private theorem iEvalBoundOptimized {C F : Type} (_outer : Nat) (xs : List Bvl.E
           have argsSame := iEvalBoundOptimized _outer (first :: rest) n vs state env ⟨premises.1.1, handlers.1⟩
           simp only [hx] at argsSame
           simp only [compileListSource, compileSingSource, List.isEmpty_cons, Bool.false_eq_true,
-            if_false, hx, hb]
+            ite_false, hx, hb]
           rw [BviSem.evaluate, BviSem.evaluate, BviSem.fixClock_evaluate,
             BviSem.fixClock_evaluate, argsSame]
           cases run : BviSem.evaluate bindingCode vs state with
@@ -241,7 +241,7 @@ private theorem iEvalBoundOptimized {C F : Type} (_outer : Nat) (xs : List Bvl.E
             cases converted with
             | nil => simp [compileOp, BviSem.evaluate]
             | cons first rest =>
-              simp only [compileOp, List.isEmpty_cons, Bool.false_eq_true, if_false]
+              simp only [compileOp, List.isEmpty_cons, Bool.false_eq_true, ite_false]
               rw [BviSem.evaluate, BviSem.evaluate, BviSem.fixClock_evaluate,
                 BviSem.fixClock_evaluate, argsSame]
               cases run : BviSem.evaluate (first :: rest) vs state with

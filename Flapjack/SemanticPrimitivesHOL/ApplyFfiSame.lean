@@ -86,7 +86,7 @@ theorem doAppArith_some_ffi {σ τ : Type} (refs : Store Value) (ffi : HolFfiSta
   simp only [doApp] at h ⊢
   split at h
   · rename_i hc
-    rw [if_pos hc]
+    rw [ite_eq_left hc]
     rw [Option.map_eq_some_iff] at h
     obtain ⟨w, hw, hw'⟩ := h
     rw [hw]
@@ -120,8 +120,8 @@ theorem doAppFromTo_some_ffi {σ τ : Type} (refs : Store Value) (ffi : HolFfiSt
     | nil =>
       dsimp only at h ⊢
       by_cases hc : checkType source v = true
-      · rw [if_pos hc]
-        rw [if_pos hc] at h
+      · rw [ite_eq_left hc]
+        rw [ite_eq_left hc] at h
         rw [Option.map_eq_some_iff] at h
         obtain ⟨w, hw, hw'⟩ := h
         rw [hw]
@@ -138,8 +138,8 @@ theorem doAppFromTo_some_ffi {σ τ : Type} (refs : Store Value) (ffi : HolFfiSt
             subst hr
             subst hres
             rfl
-      · rw [if_neg hc]
-        rw [if_neg hc] at h
+      · rw [ite_eq_right hc]
+        rw [ite_eq_right hc] at h
         simp at h
     | cons _ _ => simp at h
 

@@ -86,12 +86,12 @@ theorem sptSize_sptListToNumSet (ls : List Nat) :
       by_cases hmem : n ∈ ns
       · have inside : sptDomain (sptListToNumSet ns) n :=
           (sptMem_sptListToNumSet ns n).mpr hmem
-        rw [if_pos inside, ih]
+        rw [ite_eq_left inside, ih]
         simp [nub, hmem]
       · have outside : ¬ sptDomain (sptListToNumSet ns) n := by
           intro present
           exact hmem ((sptMem_sptListToNumSet ns n).mp present)
-        rw [if_neg outside, ih]
+        rw [ite_eq_right outside, ih]
         simp [nub, hmem]
 
 end Flapjack

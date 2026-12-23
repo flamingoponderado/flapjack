@@ -111,7 +111,7 @@ theorem heapSplit_length {α β : Type} (h1 h2 : List (HeapElement α β)) :
     rw [List.cons_append, heapLength_cons]
     have positive : 0 < elLength head := Nat.pos_of_ne_zero (elLength_not_zero head)
     have fits : ¬ elLength head + heapLength tail < elLength head := by omega
-    rw [heapSplit, if_neg (by omega : elLength head + heapLength tail ≠ 0), if_neg fits,
+    rw [heapSplit, ite_eq_right (by omega : elLength head + heapLength tail ≠ 0), ite_eq_right fits,
       Nat.add_sub_cancel_left, ih]
     rfl
 
@@ -643,11 +643,11 @@ theorem heapLookup_gt_false {α β : Type} (xs : List (HeapElement α β)) (n : 
         omega
       · by_cases hlt : n < elLength head
         · rw [heapLookup] at hsome
-          simp only [if_neg hzero, if_pos hlt] at hsome
+          simp only [ite_eq_right hzero, ite_eq_left hlt] at hsome
           obtain ⟨xs', len', data', heq⟩ := hsome
           simp at heq
         · rw [heapLookup] at hsome
-          simp only [if_neg hzero, if_neg hlt] at hsome
+          simp only [ite_eq_right hzero, ite_eq_right hlt] at hsome
           refine ih (n - elLength head) ?_ hsome
           omega
 
@@ -697,59 +697,59 @@ theorem toGenHeapAddress_11 {α β : Type} (conf : Config β) (x y : HeapAddress
       | pointer ptr b =>
           simp only [toGenHeapAddress] at h
           by_cases hp : ptr < conf.genStart
-          · rw [if_pos hp] at h
+          · rw [ite_eq_left hp] at h
             cases h
           · by_cases hr : conf.refsStart ≤ ptr
-            · rw [if_neg hp, if_pos hr] at h
+            · rw [ite_eq_right hp, ite_eq_left hr] at h
               cases h
-            · rw [if_neg hp, if_neg hr] at h
+            · rw [ite_eq_right hp, ite_eq_right hr] at h
               cases h
   | pointer ptr a =>
       cases y with
       | data b =>
           simp only [toGenHeapAddress] at h
           by_cases hp : ptr < conf.genStart
-          · rw [if_pos hp] at h
+          · rw [ite_eq_left hp] at h
             cases h
           · by_cases hr : conf.refsStart ≤ ptr
-            · rw [if_neg hp, if_pos hr] at h
+            · rw [ite_eq_right hp, ite_eq_left hr] at h
               cases h
-            · rw [if_neg hp, if_neg hr] at h
+            · rw [ite_eq_right hp, ite_eq_right hr] at h
               cases h
       | pointer ptr' b =>
           simp only [toGenHeapAddress] at h
           by_cases hp : ptr < conf.genStart
-          · rw [if_pos hp] at h
+          · rw [ite_eq_left hp] at h
             by_cases hp' : ptr' < conf.genStart
-            · rw [if_pos hp'] at h
+            · rw [ite_eq_left hp'] at h
               injection h with h1
               injection h1
             · by_cases hr' : conf.refsStart ≤ ptr'
-              · rw [if_neg hp', if_pos hr'] at h
+              · rw [ite_eq_right hp', ite_eq_left hr'] at h
                 injection h with h1
                 injection h1
-              · rw [if_neg hp', if_neg hr'] at h
+              · rw [ite_eq_right hp', ite_eq_right hr'] at h
                 cases h
           · by_cases hr : conf.refsStart ≤ ptr
-            · rw [if_neg hp, if_pos hr] at h
+            · rw [ite_eq_right hp, ite_eq_left hr] at h
               by_cases hp' : ptr' < conf.genStart
-              · rw [if_pos hp'] at h
+              · rw [ite_eq_left hp'] at h
                 injection h with h1
                 injection h1
               · by_cases hr' : conf.refsStart ≤ ptr'
-                · rw [if_neg hp', if_pos hr'] at h
+                · rw [ite_eq_right hp', ite_eq_left hr'] at h
                   injection h with h1
                   injection h1
-                · rw [if_neg hp', if_neg hr'] at h
+                · rw [ite_eq_right hp', ite_eq_right hr'] at h
                   cases h
-            · rw [if_neg hp, if_neg hr] at h
+            · rw [ite_eq_right hp, ite_eq_right hr] at h
               by_cases hp' : ptr' < conf.genStart
-              · rw [if_pos hp'] at h
+              · rw [ite_eq_left hp'] at h
                 cases h
               · by_cases hr' : conf.refsStart ≤ ptr'
-                · rw [if_neg hp', if_pos hr'] at h
+                · rw [ite_eq_right hp', ite_eq_left hr'] at h
                   cases h
-                · rw [if_neg hp', if_neg hr'] at h
+                · rw [ite_eq_right hp', ite_eq_right hr'] at h
                   injection h with hptr hreal
                   have hg : conf.genStart ≤ ptr := by omega
                   have hg' : conf.genStart ≤ ptr' := by omega
@@ -801,18 +801,18 @@ theorem gcForwardPtr_data_pres {α β : Type} (xs : List (HeapAddress α)) (l : 
       simp [heapLookup]
   | cons head tail ih =>
       by_cases hzero : a = 0
-      · simp only [gcForwardPtr, if_pos hzero] at h
+      · simp only [gcForwardPtr, ite_eq_left hzero] at h
         obtain ⟨rfl, rfl⟩ := h
         rw [heapLookup]
-        simp only [hzero, if_true, List.mem_cons, Option.some.injEq, reduceCtorEq, false_or,
+        simp only [hzero, ite_true, List.mem_cons, Option.some.injEq, reduceCtorEq, false_or,
           eq_comm]
         exact or_comm
       · by_cases hlt : a < elLength head
-        · simp only [gcForwardPtr, if_neg hzero, if_pos hlt] at h
+        · simp only [gcForwardPtr, ite_eq_right hzero, ite_eq_left hlt] at h
           obtain ⟨rfl, rfl⟩ := h
           rw [heapLookup]
           simp [hzero, hlt]
-        · simp only [gcForwardPtr, if_neg hzero, if_neg hlt] at h
+        · simp only [gcForwardPtr, ite_eq_right hzero, ite_eq_right hlt] at h
           cases hrec : gcForwardPtr (a - elLength head) tail ptr d ok with
           | mk ys ok1 =>
             rw [hrec] at h
@@ -821,7 +821,7 @@ theorem gcForwardPtr_data_pres {α β : Type} (xs : List (HeapAddress α)) (l : 
             rcases h with ⟨hx, hok⟩
             rw [← hx]
             rw [heapLookup]
-            simp only [hzero, if_false, hlt, List.mem_cons]
+            simp only [hzero, ite_false, hlt, List.mem_cons]
             have ih' := ih (a - elLength head) ptr d ok ys ok1 hrec
             simp only [ih']
             tauto
@@ -925,16 +925,16 @@ theorem newForwardMap_fdom {α β γ : Type} (f : HolFiniteMapExact Nat Nat) (co
     simp [fOldPtrs]
   show newForwardLookup f.lookup conf heap x ≠ none ↔ _
   by_cases hold : x ∈ fOldPtrs conf heap
-  · rw [if_pos (holdSplit.mp hold).2]
+  · rw [ite_eq_left (holdSplit.mp hold).2]
     unfold newForwardLookup
-    rw [if_pos hold]
+    rw [ite_eq_left hold]
     exact ⟨fun _ => (holdSplit.mp hold).1, fun _ => Option.some_ne_none x⟩
   · unfold newForwardLookup
-    rw [if_neg hold]
+    rw [ite_eq_right hold]
     by_cases hge : conf.genStart ≤ x
-    · rw [if_pos hge]
+    · rw [ite_eq_left hge]
       by_cases hrefs : conf.refsStart ≤ x
-      · rw [if_pos (Or.inr hrefs)]
+      · rw [ite_eq_left (Or.inr hrefs)]
         have hnone : f.lookup (x - conf.genStart) = none := by
           by_cases hs : f.lookup (x - conf.genStart) = none
           · exact hs
@@ -949,12 +949,12 @@ theorem newForwardMap_fdom {α β γ : Type} (f : HolFiniteMapExact Nat Nat) (co
           rcases h with hlow | hr
           · omega
           · exact hrefs hr
-        rw [if_neg hnotb]
+        rw [ite_eq_right hnotb]
         cases hf : f.lookup (x - conf.genStart) with
         | none => simp
         | some value => simp
-    · rw [if_neg hge]
-      rw [if_pos (Or.inl (by omega))]
+    · rw [ite_eq_right hge]
+      rw [ite_eq_left (Or.inl (by omega))]
       have hnot : ¬ isSomeDataElement (heapLookup x heap) := by
         intro hs
         exact hold (holdSplit.mpr ⟨hs, Or.inl (by omega)⟩)
@@ -975,20 +975,20 @@ theorem newForwardMap_fapply {α β γ : Type} (f : HolFiniteMapExact Nat Nat) (
     simp [fOldPtrs]
   show newForwardLookup f.lookup conf heap x = _
   by_cases hold : x ∈ fOldPtrs conf heap
-  · rw [if_pos (holdSplit.mp hold).2]
+  · rw [ite_eq_left (holdSplit.mp hold).2]
     unfold newForwardLookup
-    rw [if_pos hold]
+    rw [ite_eq_left hold]
   · unfold newForwardLookup
-    rw [if_neg hold]
+    rw [ite_eq_right hold]
     by_cases hge : conf.genStart ≤ x
-    · rw [if_pos hge]
+    · rw [ite_eq_left hge]
       by_cases hrefs : conf.refsStart ≤ x
       · have hsome : f.lookup (x - conf.genStart) ≠ none := by
           intro hnone
           apply defined
           change newForwardLookup f.lookup conf heap x = none
           unfold newForwardLookup
-          rw [if_neg hold, if_pos hge]
+          rw [ite_eq_right hold, ite_eq_left hge]
           rw [hnone]
           rfl
         have hv := valid (x - conf.genStart) hsome
@@ -999,25 +999,25 @@ theorem newForwardMap_fapply {α β γ : Type} (f : HolFiniteMapExact Nat Nat) (
           rcases h with hlow | hr
           · omega
           · exact hrefs hr
-        rw [if_neg hnotb]
+        rw [ite_eq_right hnotb]
         have hsome : f.lookup (x - conf.genStart) ≠ none := by
           intro hnone
           apply defined
           change newForwardLookup f.lookup conf heap x = none
           unfold newForwardLookup
-          rw [if_neg hold, if_pos hge]
+          rw [ite_eq_right hold, ite_eq_left hge]
           rw [hnone]
           rfl
         cases hf : f.lookup (x - conf.genStart) with
         | none => exact absurd hf hsome
         | some value => simp
     · have hlow : x < conf.genStart := by omega
-      rw [if_pos (Or.inl hlow)]
+      rw [ite_eq_left (Or.inl hlow)]
       exfalso
       apply defined
       change newForwardLookup f.lookup conf heap x = none
       unfold newForwardLookup
-      rw [if_neg hold, if_neg hge]
+      rw [ite_eq_right hold, ite_eq_right hge]
 
 /-- HOL `MEM_to_gen_heap_IMP_MEM` ([local]): a pointer occurring in a translated data
 element comes from a pointer inside the generation, with the translated address and value. -/
@@ -1043,12 +1043,12 @@ theorem mem_toGenHeap_imp_mem {α β γ : Type} (conf : Config γ)
       | pointer ptr' u' =>
           simp only [toGenHeapAddress] at aEq
           by_cases hlow : ptr' < conf.genStart
-          · rw [if_pos hlow] at aEq
+          · rw [ite_eq_left hlow] at aEq
             simp at aEq
           · by_cases hhigh : conf.refsStart ≤ ptr'
-            · rw [if_neg hlow, if_pos hhigh] at aEq
+            · rw [ite_eq_right hlow, ite_eq_left hhigh] at aEq
               simp at aEq
-            · rw [if_neg hlow, if_neg hhigh] at aEq
+            · rw [ite_eq_right hlow, ite_eq_right hhigh] at aEq
               injection aEq with hptr hu
               have hgen : conf.genStart ≤ ptr' := by omega
               have hhigh' : ptr' < conf.refsStart := by omega
@@ -1227,7 +1227,7 @@ theorem ptr_real_lemma {α β : Type} (conf : Config β) (ptr : Nat) (u : α)
   have hmap : toGenHeapAddress conf (.pointer ptr u) =
       .pointer (ptr - conf.genStart) (.real u) := by
     simp only [toGenHeapAddress]
-    rw [if_neg (Nat.not_lt.mpr low), if_neg (Nat.not_le.mpr high)]
+    rw [ite_eq_right (Nat.not_lt.mpr low), ite_eq_right (Nat.not_le.mpr high)]
   exact List.mem_map.mpr ⟨.pointer ptr u, member, hmap⟩
 
 /-- HOL `MEM_to_gen_roots_IMP_MEM` ([local]): a pointer in the translated roots comes from
@@ -1243,12 +1243,12 @@ theorem mem_toGenRoots_imp_mem {α β : Type} (conf : Config β) (ptr : Nat)
   | pointer ptr' u' =>
       simp only [toGenHeapAddress] at aEq
       by_cases hlow : ptr' < conf.genStart
-      · rw [if_pos hlow] at aEq
+      · rw [ite_eq_left hlow] at aEq
         simp at aEq
       · by_cases hhigh : conf.refsStart ≤ ptr'
-        · rw [if_neg hlow, if_pos hhigh] at aEq
+        · rw [ite_eq_right hlow, ite_eq_left hhigh] at aEq
           simp at aEq
-        · rw [if_neg hlow, if_neg hhigh] at aEq
+        · rw [ite_eq_right hlow, ite_eq_right hhigh] at aEq
           injection aEq with hptr hu
           have hgen : conf.genStart ≤ ptr' := by omega
           have hhigh' : ptr' < conf.refsStart := by omega
@@ -1283,12 +1283,12 @@ theorem mem_refsToRoots_imp_mem {α β : Type} (conf : Config β) (ptr : Nat)
             | pointer ptr' u' =>
                 simp only [toGenHeapAddress] at aEq
                 by_cases hlow : ptr' < conf.genStart
-                · rw [if_pos hlow] at aEq
+                · rw [ite_eq_left hlow] at aEq
                   simp at aEq
                 · by_cases hhigh : conf.refsStart ≤ ptr'
-                  · rw [if_neg hlow, if_pos hhigh] at aEq
+                  · rw [ite_eq_right hlow, ite_eq_left hhigh] at aEq
                     simp at aEq
-                  · rw [if_neg hlow, if_neg hhigh] at aEq
+                  · rw [ite_eq_right hlow, ite_eq_right hhigh] at aEq
                     injection aEq with hptr hu
                     have hgen : conf.genStart ≤ ptr' := by omega
                     have hhigh' : ptr' < conf.refsStart := by omega
@@ -1334,17 +1334,17 @@ theorem isSomeData_toGenHeap_imp_isSomeData {α β γ : Type} (conf : Config γ)
   rw [GenGc.heapLookup_append] at someData
   rw [GenGc.heapLookup_append]
   by_cases hinside : ptr < heapLength heap
-  · rw [if_pos hinside]
+  · rw [ite_eq_left hinside]
     have hinsideT : ptr < heapLength (toGenHeapList conf heap) := by
       rw [hlen]
       exact hinside
-    rw [if_pos hinsideT] at someData
+    rw [ite_eq_left hinsideT] at someData
     simpa [toGenHeapList] using (isSomeDataElement_toGenHeapElement conf heap ptr).mp someData
-  · rw [if_neg hinside]
+  · rw [ite_eq_right hinside]
     have houtsideT : ¬ ptr < heapLength (toGenHeapList conf heap) := by
       rw [hlen]
       exact hinside
-    rw [if_neg houtsideT] at someData
+    rw [ite_eq_right houtsideT] at someData
     rw [hlen] at someData
     exact absurd someData (not_isSomeData_heapExpand state1.n (ptr - heapLength heap))
 
@@ -1369,7 +1369,7 @@ theorem newForwardMap_oldParts {α β γ : Type} (f : HolFiniteMapExact Nat Nat)
     (valid : ∀ i, f.lookup i ≠ none → isSomeDataElement (heapLookup (i + conf.genStart) heap))
     (outside : n < conf.genStart ∨ conf.refsStart ≤ n) :
     (newForwardMap f conf heap).lookup n = some n := by
-  rw [newForwardMap_fapply f conf heap n defined valid, if_pos outside]
+  rw [newForwardMap_fapply f conf heap n defined valid, ite_eq_left outside]
 
 /-- HOL `gc_move_with_refs` ([local]): moving a root commutes with replacing the reference
 list. -/
@@ -1383,8 +1383,8 @@ theorem gcMove_with_refs {α β : Type} (conf : Config β) (state : GcState α �
   | pointer ptr d =>
       simp only [gcMove]
       by_cases hout : ptr < conf.genStart ∨ conf.refsStart ≤ ptr
-      · simp only [hout, if_true]
-      · simp only [hout, if_false]
+      · simp only [hout, ite_true]
+      · simp only [hout, ite_false]
         cases hl : heapLookup ptr state.heap with
         | none => rfl
         | some element =>
@@ -1405,8 +1405,8 @@ theorem gcMove_with_refs' {α β : Type} (conf : Config β) (state : GcState α 
   | pointer ptr d =>
       simp only [gcMove]
       by_cases hout : ptr < conf.genStart ∨ conf.refsStart ≤ ptr
-      · simp only [hout, if_true]
-      · simp only [hout, if_false]
+      · simp only [hout, ite_true]
+      · simp only [hout, ite_false]
         cases hl : heapLookup ptr state.heap with
         | none => rfl
         | some element =>
@@ -1637,7 +1637,7 @@ theorem toGenHeapAddress_gen {α β : Type} (conf : Config β) (p : Nat) (v : α
     (low : conf.genStart ≤ p) (high : p < conf.refsStart) :
     toGenHeapAddress conf (.pointer p v) = .pointer (p - conf.genStart) (.real v) := by
   simp only [toGenHeapAddress]
-  rw [if_neg (Nat.not_lt.mpr low), if_neg (Nat.not_le.mpr high)]
+  rw [ite_eq_right (Nat.not_lt.mpr low), ite_eq_right (Nat.not_le.mpr high)]
 
 /-- The translated address of a pointer outside the collected generation. -/
 theorem toGenHeapAddress_out {α β : Type} (conf : Config β) (p : Nat) (v : α)
@@ -1645,11 +1645,11 @@ theorem toGenHeapAddress_out {α β : Type} (conf : Config β) (p : Nat) (v : α
     toGenHeapAddress conf (.pointer p v) = .data (.protectedValue (.pointer p v)) := by
   simp only [toGenHeapAddress]
   by_cases hlow : p < conf.genStart
-  · rw [if_pos hlow]
-  · rw [if_neg hlow]
+  · rw [ite_eq_left hlow]
+  · rw [ite_eq_right hlow]
     rcases out with h | h
     · exact absurd h hlow
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
 
 /-- Translated addresses of data payloads are recognisable. -/
 theorem toGenHeapAddress_data_real_inv {α β : Type} (conf : Config β) (q : HeapAddress α) (a : α)
@@ -1736,7 +1736,7 @@ theorem newForwardMap_atOldPtr {α β γ : Type} (f : HolFiniteMapExact Nat Nat)
     (newForwardMap f conf heap).lookup p = some p := by
   show newForwardLookup f.lookup conf heap p = some p
   unfold newForwardLookup
-  rw [if_pos old]
+  rw [ite_eq_left old]
 
 /-- The forwarding map renames an address inside the collected generation. -/
 theorem newForwardMap_atGenPtr {α β γ : Type} (f : HolFiniteMapExact Nat Nat)
@@ -1750,7 +1750,7 @@ theorem newForwardMap_atGenPtr {α β γ : Type} (f : HolFiniteMapExact Nat Nat)
     omega
   show newForwardLookup f.lookup conf heap p = _
   unfold newForwardLookup
-  rw [if_neg hold, if_pos low]
+  rw [ite_eq_right hold, ite_eq_left low]
 
 /-- The forwarding map renames an in-generation address whose image is defined. -/
 theorem newForwardMap_atGenPtr_getD {α β γ : Type} (f : HolFiniteMapExact Nat Nat)

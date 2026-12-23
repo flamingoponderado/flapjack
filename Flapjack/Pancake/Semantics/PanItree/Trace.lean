@@ -459,8 +459,8 @@ theorem holTracePrefixBindDiv {σ : Type} {width : Nat} [NeZero width]
           · refine ⟨lcons { name := e.1, configuration := e.2.1, bytes := e.2.2.zip ws' } lnil,
               (fs', holBind (g (.inl (.inr ws'))) k), (fs', g (.inl (.inr ws'))),
               ?_, ?_, ?_⟩
-            · rw [if_neg (by simp [hlen])]
-            · rw [if_neg (by simp [hlen])]
+            · rw [ite_eq_right (by simp [hlen])]
+            · rw [ite_eq_right (by simp [hlen])]
             · refine ⟨rfl, ?_⟩
               have hstep : holLtree (γ := PanItreePayload width) (fs.1, y2a)
                   (vis (e.1, e.2.1, e.2.2) g) =
@@ -468,14 +468,14 @@ theorem holTracePrefixBindDiv {σ : Type} {width : Nat} [NeZero width]
                     (g (.inl (.inr ws')))) := by
                 have h2 := holLtreeVis (fs.1, y2a) e.1 e.2.1 e.2.2 g
                 simp only [hm] at h2
-                rw [if_pos hlen] at h2
+                rw [ite_eq_left hlen] at h2
                 exact h2
               exact holDivTauStep (fs.1, y2a) (fs.1, fs')
                 (vis (e.1, e.2.1, e.2.2) g) (g (.inl (.inr ws'))) hdiv hstep
           · refine ⟨lnil, (y2a, holBind (g (.inl (.inl .failed))) k),
               (y2a, g (.inl (.inl .failed))), ?_, ?_, ?_⟩
-            · rw [if_pos hlen]
-            · rw [if_pos hlen]
+            · rw [ite_eq_left hlen]
+            · rw [ite_eq_left hlen]
             · refine ⟨rfl, ?_⟩
               have hstep : holLtree (γ := PanItreePayload width) (fs.1, y2a)
                   (vis (e.1, e.2.1, e.2.2) g) =
@@ -483,7 +483,7 @@ theorem holTracePrefixBindDiv {σ : Type} {width : Nat} [NeZero width]
                     (g (.inl (.inl .failed)))) := by
                 have h2 := holLtreeVis (fs.1, y2a) e.1 e.2.1 e.2.2 g
                 simp only [hm] at h2
-                rw [if_neg hlen] at h2
+                rw [ite_eq_right hlen] at h2
                 exact h2
               exact holDivTauStep (fs.1, y2a) (fs.1, y2a)
                 (vis (e.1, e.2.1, e.2.2) g) (g (.inl (.inl .failed))) hdiv hstep
@@ -586,13 +586,13 @@ theorem holTracePrefixBindAppend {σ : Type} {width : Nat} [NeZero width] [Nonem
           | ret fs' ws' =>
               simp only [hm] at hn ⊢
               by_cases hlen : ws.length = ws'.length
-              · rw [if_pos hlen] at hn
+              · rw [ite_eq_left hlen] at hn
                 have hne : ¬ (ws.length ≠ ws'.length) := by simp [hlen]
-                simp only [if_neg hne, if_pos hlen, lappendHOL_spec.2]
+                simp only [ite_eq_right hne, ite_eq_left hlen, lappendHOL_spec.2]
                 rw [ih (fs.1, fs') (g (.inl (.inr ws'))) r k ((itree_11.2.1 _ _).mp hn)]
-              · rw [if_neg hlen] at hn
+              · rw [ite_eq_right hlen] at hn
                 have hne : ws.length ≠ ws'.length := by simp [hlen]
-                simp only [if_pos hne, if_neg hlen]
+                simp only [ite_eq_left hne, ite_eq_right hlen]
                 exact ih fs (g (.inl (.inl .failed))) r k ((itree_11.2.1 _ _).mp hn)
           | final outcome =>
               simp only [hm] at hn ⊢

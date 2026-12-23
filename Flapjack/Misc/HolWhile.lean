@@ -65,7 +65,7 @@ theorem holOWHILE_thm {σ : Type} (guard : σ → Bool) (body : σ → σ) (s : 
         rw [(holOLeast_eq_some _ _).mpr ⟨hqspec, hqmin⟩]
         simp
       rw [hlhs, hrhs, hg]
-      simp only [if_true]
+      simp only [ite_true]
       rw [Function.iterate_succ_apply]
     · have hpnone : ¬ ∃ n, guard ((body^[n]) s) = false := by
         rintro ⟨n, hn⟩

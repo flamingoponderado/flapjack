@@ -44,12 +44,12 @@ def holV2w (a : Nat) (v : List Bool) : BitVec a :=
 theorem v2w_sing {w : Nat} [NeZero w] (b : Bool) :
     holV2w w [b] = if b then (1 : BitVec w) else (0 : BitVec w) := by
   cases b
-  · rw [if_neg (by decide)]
+  · rw [ite_eq_right (by decide)]
     apply BitVec.eq_of_getLsbD_eq
     intro i hi
     rw [holV2w, Flapjack.getLsbD_holFcpWord]
     simp
-  · rw [if_pos rfl]
+  · rw [ite_eq_left rfl]
     apply BitVec.eq_of_getLsbD_eq
     intro i hi
     rw [holV2w, Flapjack.getLsbD_holFcpWord]

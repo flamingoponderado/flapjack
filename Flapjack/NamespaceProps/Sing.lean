@@ -79,18 +79,18 @@ private theorem nsSub_nsSing {M N V W : Type} [DecidableEq M] [DecidableEq N]
   constructor
   · intro sub
     have left : nsLookup (nsSing n1 v1 : Namespace M N V) (.short n1) = some v1 := by
-      rw [nsLookup_nsSing, if_pos rfl]
+      rw [nsLookup_nsSing, ite_eq_left rfl]
     obtain ⟨w, found, rel⟩ := sub.1 (.short n1) v1 left
     rw [nsLookup_nsSing] at found
     by_cases same : n1 = n2
     · have sameId : (.short n1 : Ident M N) = .short n2 := by simp [same]
-      rw [if_pos sameId] at found
+      rw [ite_eq_left sameId] at found
       simp at found
       refine ⟨same, ?_⟩
       rw [found]
       exact rel
     · have neId : (.short n1 : Ident M N) ≠ .short n2 := by simpa using same
-      rw [if_neg neId] at found
+      rw [ite_eq_right neId] at found
       simp at found
   · rintro ⟨same, rel⟩
     subst same
@@ -98,21 +98,21 @@ private theorem nsSub_nsSing {M N V W : Type} [DecidableEq M] [DecidableEq N]
     · intro id value found
       rw [nsLookup_nsSing] at found
       by_cases sameId : id = .short n1
-      · rw [if_pos sameId] at found
+      · rw [ite_eq_left sameId] at found
         simp at found
         refine ⟨v2, ?_, ?_⟩
-        · rw [nsLookup_nsSing, if_pos sameId]
+        · rw [nsLookup_nsSing, ite_eq_left sameId]
         · rw [sameId, ← found]
           exact rel
-      · rw [if_neg sameId] at found
+      · rw [ite_eq_right sameId] at found
         simp at found
     · intro path absent
       rw [nsLookupMod_nsSing] at absent
       by_cases empty : path = []
-      · rw [if_pos empty] at absent
+      · rw [ite_eq_left empty] at absent
         simp at absent
-      · rw [if_neg empty] at absent
-        rw [nsLookupMod_nsSing, if_neg empty]
+      · rw [ite_eq_right empty] at absent
+        rw [nsLookupMod_nsSing, ite_eq_right empty]
 
 /-- Two singleton namespaces are two-way related exactly when the names match
 and their values are related. -/

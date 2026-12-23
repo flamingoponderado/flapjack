@@ -73,13 +73,13 @@ theorem submap_mono_fupdateList {α β : Type} [DecidableEq α] (entries : List 
       (drestrict_lookup_some (f.updateEq (k, v)) _ key value).mp hk
     by_cases hkey : key = k
     · have hv : value = v := by
-        simp only [HolFiniteMapExact.updateEq, FUPDATE_HOL, if_pos hkey] at hlook
+        simp only [HolFiniteMapExact.updateEq, FUPDATE_HOL, ite_eq_left hkey] at hlook
         exact (Option.some.inj hlook).symm
       rw [hv]
       refine (drestrict_lookup_some (g.updateEq (k, v)) _ key v).mpr ⟨?_, hmem⟩
-      simp only [HolFiniteMapExact.updateEq, FUPDATE_HOL, if_pos hkey]
+      simp only [HolFiniteMapExact.updateEq, FUPDATE_HOL, ite_eq_left hkey]
     · have hfk : f.lookup key = some value := by
-        simp only [HolFiniteMapExact.updateEq, FUPDATE_HOL, if_neg hkey] at hlook
+        simp only [HolFiniteMapExact.updateEq, FUPDATE_HOL, ite_eq_right hkey] at hlook
         exact hlook
       have hmem' : key ∈ {key | key ∉ ((k, v) :: entries).map Prod.fst} := by
         simp only [Set.mem_ofPred_eq, List.map_cons, List.mem_cons, not_or]
@@ -87,7 +87,7 @@ theorem submap_mono_fupdateList {α β : Type} [DecidableEq α] (entries : List 
       have hg := agree key value ((drestrict_lookup_some f _ key value).mpr ⟨hfk, hmem'⟩)
       have hgk := (drestrict_lookup_some g _ key value).mp hg |>.1
       refine (drestrict_lookup_some (g.updateEq (k, v)) _ key value).mpr ⟨?_, hmem⟩
-      simp only [HolFiniteMapExact.updateEq, FUPDATE_HOL, if_neg hkey]
+      simp only [HolFiniteMapExact.updateEq, FUPDATE_HOL, ite_eq_right hkey]
       exact hgk
 
 end Flapjack.HolFiniteMapExact

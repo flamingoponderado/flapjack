@@ -118,7 +118,7 @@ theorem typeFunsFindRecfun (fn : MlString)
         intro same
         rw [same] at h
         simp at h
-      simp only [findRecFun, if_neg (Ne.symm different)]
+      simp only [findRecFun, ite_eq_right (Ne.symm different)]
       exact recfun
 
 /-- Original `type_recfun_lookup`: a recursive function found in a typed
@@ -141,7 +141,7 @@ theorem typeRecfunLookup (fn : MlString) (funs : List (MlString × MlString × A
     cases eq : (fn == name) with
     | true =>
       have h : name = fn := (beq_iff_eq.mp eq).symm
-      rw [if_pos h] at recfun
+      rw [ite_eq_left h] at recfun
       have pairEq : (arg, body) = (n, e) := Option.some.inj recfun
       have sameN : arg = n := congrArg Prod.fst pairEq
       have sameE : body = e := congrArg Prod.snd pairEq
@@ -161,7 +161,7 @@ theorem typeRecfunLookup (fn : MlString) (funs : List (MlString × MlString × A
         intro same
         rw [same] at eq
         simp at eq
-      rw [if_neg h] at recfun
+      rw [ite_eq_right h] at recfun
       rw [List.lookup_cons] at found
       simp only [eq] at found
       obtain ⟨typedE, checked⟩ := ih env localEnv bindings' recfun tail found

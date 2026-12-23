@@ -150,10 +150,10 @@ private theorem evalForward_call {width : Nat} {σ : Type} [NeZero width] [Nonem
           obtain ⟨body, newlocals, returnShape⟩ := entry
           simp only [hlook] at hEval
           by_cases hk : s.clock = 0
-          · rw [if_pos hk] at hEval
+          · rw [ite_eq_left hk] at hEval
             have hres : res = some .timeOut := (Prod.mk.inj hEval).1.symm
             exact absurd hres hnt
-          · rw [if_neg hk] at hEval
+          · rw [ite_eq_right hk] at hEval
             obtain ⟨resBody, postState, hbody⟩ :
                 ∃ (resBody : Option (PanSemResultExact width))
                   (postState : PanSemStateFiniteExact width σ),
@@ -699,7 +699,7 @@ private theorem evalForward_call {width : Nat} {σ : Type} [NeZero width] [Nonem
                             try dsimp only at hEval
                             rcases handlerInfo with ⟨handlerId, handlerVar, handlerProgram⟩
                             by_cases he : eid = handlerId
-                            · rw [if_pos he] at hEval
+                            · rw [ite_eq_left he] at hEval
                               cases hsl : s.eshapes.lookup eid with
                               | none =>
                                   try dsimp only at hEval
@@ -961,7 +961,7 @@ private theorem evalForward_call {width : Nat} {σ : Type} [NeZero width] [Nonem
                                     have hBind := TreeForward_bind hTFBody hOraBody hKTF
                                     rw [hTreeEq]
                                     exact TreeForward_tau hBind
-                            · rw [if_neg he] at hEval
+                            · rw [ite_eq_right he] at hEval
                               have hres : res = some (.exception eid exn) :=
                                 (Prod.mk.inj hEval).1.symm
                               have ht : t = emptyLocalsHOLFinite postState :=
@@ -1130,10 +1130,10 @@ private theorem evalForward_decCall {width : Nat} {σ : Type} [NeZero width] [No
           obtain ⟨body, newlocals, returnShape⟩ := entry
           simp only [hlook] at hEval
           by_cases hk : s.clock = 0
-          · rw [if_pos hk] at hEval
+          · rw [ite_eq_left hk] at hEval
             have hres : res = some .timeOut := (Prod.mk.inj hEval).1.symm
             exact absurd hres hnt
-          · rw [if_neg hk] at hEval
+          · rw [ite_eq_right hk] at hEval
             obtain ⟨resBody, postState, hbody⟩ :
                 ∃ (resBody : Option (PanSemResultExact width))
                   (postState : PanSemStateFiniteExact width σ),

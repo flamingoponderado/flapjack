@@ -581,7 +581,7 @@ theorem equalCodeLemma {width : Nat} [NeZero width] {C F : Type} :
                     · subst head2
                       by_cases limitZero : limit = 0
                       · simp [blockRaw, closure, limitZero] at run
-                      · rw [if_pos blockZero] at run
+                      · rw [ite_eq_left blockZero] at run
                         simp only [closure, ↓reduceIte, limitZero] at run
                         have limitPositive : 0 < limit := by omega
                         have clockPositive : 0 < t.clock := by omega
@@ -860,7 +860,7 @@ theorem equalCodeLemma {width : Nat} [NeZero width] {C F : Type} :
                       (.ite .test 21 (.imm 12) block .skip) heapState = (none, heapState) := by
                     simp [WordSemStateFiniteExact.evaluate, WordSemStateFiniteExact.getVarImm,
                       wordSemWordCmp, Encoders.Asm.wordCmpHOL, AndOp.and, heapRead21, cmpBlock]
-                  rw [if_neg blockZero] at run
+                  rw [ite_eq_right blockZero] at run
                   by_cases heads : head1 = head2
                   · subst head2
                     have skipHeads : WordSemStateFiniteExact.evaluate
@@ -1322,7 +1322,7 @@ theorem equalCodeLemma {width : Nat} [NeZero width] {C F : Type} :
                     rw [headEvalExpanded]
                     simp [  clockNotLt,
                       ]
-                    rw [if_neg clockNotLt]
+                    rw [ite_eq_right clockNotLt]
                     rw [popExpanded]
                     simp [domainEq,
                       LoopSemStateFiniteExact.sptAlistInsert]

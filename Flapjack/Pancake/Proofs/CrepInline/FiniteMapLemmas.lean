@@ -32,7 +32,7 @@ theorem submap_fupdateListHOL {α β : Type} [DecidableEq α] :
       simp only [FUPDATE_HOL] at hk ⊢
       by_cases hke : k = e.1
       · simp_all
-      · simp only [hke, if_false] at hk ⊢; exact h k v hk
+      · simp only [hke, ite_false] at hk ⊢; exact h k v hk
 
 /-- Local support: `|++` over keys already in the domain keeps the domain. -/
 theorem dom_fupdateListHOL {α β : Type} [DecidableEq α] :
@@ -50,7 +50,7 @@ theorem dom_fupdateListHOL {α β : Type} [DecidableEq α] :
       · simp only [FUPDATE_HOL]
         by_cases hke : e'.1 = e.1
         · simp [hke]
-        · simp only [hke, if_false]; exact h e' (List.mem_cons_of_mem _ he')
+        · simp only [hke, ite_false]; exact h e' (List.mem_cons_of_mem _ he')
 
 open Classical in
 /-- Exact HOL `SUBMAP_IMP_FUPDATE_LIST_SUBMAP` (`crep_inlineProofScript.sml:143-145`):
@@ -233,16 +233,16 @@ theorem resVarSubmapResVarExact {α β : Type} (f : HolFiniteMapExact α β)
   | none =>
       simp only [HolFiniteMapExact.lookup_resVarEq_none] at hk ⊢
       by_cases same : k = x
-      · rw [FDOMSUB_HOL, if_pos same] at hk
+      · rw [FDOMSUB_HOL, ite_eq_left same] at hk
         exact absurd hk (by simp)
-      · rw [FDOMSUB_HOL, if_neg same] at hk ⊢
+      · rw [FDOMSUB_HOL, ite_eq_right same] at hk ⊢
         exact h k v hk
   | some yv =>
       simp only [HolFiniteMapExact.lookup_resVarEq_some] at hk ⊢
       by_cases same : k = x
-      · rw [FUPDATE_HOL, if_pos same] at hk ⊢
+      · rw [FUPDATE_HOL, ite_eq_left same] at hk ⊢
         exact hk
-      · rw [FUPDATE_HOL, if_neg same] at hk ⊢
+      · rw [FUPDATE_HOL, ite_eq_right same] at hk ⊢
         exact h k v hk
 
 /-- A successful lookup in the canonical `alistToFmap` identifies an association

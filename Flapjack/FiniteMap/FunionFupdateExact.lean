@@ -42,7 +42,7 @@ theorem funionFupdate2 {α β : Type} [DecidableEq α] (f : HolFiniteMapExact α
     f.union (g.updateEq (x, y)) =
       if x ∈ f.domain then f.union g else (f.union g).updateEq (x, y) := by
   by_cases hx : x ∈ f.domain
-  · rw [if_pos hx]
+  · rw [ite_eq_left hx]
     have hpoint : ∀ k, (f.union (g.updateEq (x, y))).lookup k = (f.union g).lookup k := by
       intro k
       by_cases hk : k = x
@@ -60,7 +60,7 @@ theorem funionFupdate2 {α β : Type} [DecidableEq α] (f : HolFiniteMapExact α
         simp only [h1, h2] at hpoint
         rw [HolFiniteMapExact.mk.injEq]
         exact funext hpoint
-  · rw [if_neg hx]
+  · rw [ite_eq_right hx]
     have hfx : f.lookup x = none := by
       cases hfl : f.lookup x with
       | none => rfl

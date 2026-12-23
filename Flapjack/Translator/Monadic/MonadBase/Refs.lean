@@ -91,7 +91,7 @@ theorem mRefAssignAuxSet {α β : Type} (s : List α) (k : Nat) (x : α) (e : β
       cases k with
       | zero => simp [mRefAssignAux]
       | succ k =>
-          simp only [mRefAssignAux, Nat.succ_ne_zero, if_false, Nat.add_sub_cancel]
+          simp only [mRefAssignAux, Nat.succ_ne_zero, ite_false, Nat.add_sub_cancel]
           have hk : k < s.length := by
             simp at h
             omega
@@ -124,7 +124,7 @@ theorem mDrefAux_success {α β : Type} [Nonempty α] (e : β) (n : Nat) (s : Li
       cases n with
       | zero => simp [mDrefAux, holEl, holHd]
       | succ k =>
-          simp only [mDrefAux, Nat.succ_ne_zero, if_false, holEl_cons_succ]
+          simp only [mDrefAux, Nat.succ_ne_zero, ite_false, holEl_cons_succ]
           have hk : k < s.length := by
             simp at h
             omega

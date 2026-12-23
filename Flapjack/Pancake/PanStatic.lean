@@ -62,7 +62,7 @@ theorem lookupInfo_toHOL [BEq String] (name : String) (context : StructContext) 
             ((structName, { fields := info.fields, size := info.size }) : StructName × StructInfoHOL)
               :: StructContext.toHOL entries from rfl]
         simp only [lookupInfo]
-        simp only [if_neg h]
+        simp only [ite_eq_right h]
         exact ih
 
 /-- The `isSome` corollary of `lookupInfo_toHOL`: the HOL `ALOOKUP sctxt nm <>

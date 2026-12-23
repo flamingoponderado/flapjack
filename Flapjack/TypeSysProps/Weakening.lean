@@ -690,7 +690,7 @@ private theorem weakTenvE_bindTvar_le (localEnv : TenvValExp) (tvs tvs' : Nat)
     · subst h0
       simp [bindTvar, hclosed]
     · have h1 : tvs' ≠ 0 := by omega
-      simp only [bindTvar, if_neg h0, if_neg h1, numTvs]
+      simp only [bindTvar, ite_eq_right h0, ite_eq_right h1, numTvs]
       omega
   · intro n inc l t
     by_cases h0 : tvs = 0
@@ -700,11 +700,11 @@ private theorem weakTenvE_bindTvar_le (localEnv : TenvValExp) (tvs tvs' : Nat)
       by_cases h1 : tvs' = 0
       · subst h1
         simp [bindTvar]
-      · simp only [bindTvar, if_neg h1, tveLookup]
+      · simp only [bindTvar, ite_eq_right h1, tveLookup]
         rw [tveLookup_no_tvs inc l localEnv n t ⟨hok, hclosed⟩,
           tveLookup_no_tvs (inc + tvs') l localEnv n t ⟨hok, hclosed⟩]
     · have h1 : tvs' ≠ 0 := by omega
-      simp only [bindTvar, if_neg h0, if_neg h1, tveLookup]
+      simp only [bindTvar, ite_eq_right h0, ite_eq_right h1, tveLookup]
       rw [tveLookup_no_tvs (inc + tvs) l localEnv n t ⟨hok, hclosed⟩,
         tveLookup_no_tvs (inc + tvs') l localEnv n t ⟨hok, hclosed⟩]
 

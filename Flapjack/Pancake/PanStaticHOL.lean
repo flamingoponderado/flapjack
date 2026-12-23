@@ -201,7 +201,7 @@ theorem length_lt_of_dropWhile_eq_cons {α : Type} (p : α → Bool) :
   | y :: ys, x, rest, h => by
       cases hpy : p y with
       | true =>
-          simp only [List.dropWhile_cons, hpy, if_true] at h
+          simp only [List.dropWhile_cons, hpy, ite_true] at h
           have ih := length_lt_of_dropWhile_eq_cons p ys x rest h
           simp only [List.length_cons]
           omega

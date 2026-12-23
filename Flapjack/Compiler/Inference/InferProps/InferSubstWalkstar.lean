@@ -122,7 +122,7 @@ theorem inferDeBruijnSubstInferSubstWalkstar
           simpa [hlook] using hvar v hvars
         simp only [inferSubst, hlook]
         rw [(inferDeBruijnSubstAlt subst w [] 0).1]
-        rw [dif_pos hw]
+        rw [dite_eq_left hw]
         rw [← holEl_eq_getElem w subst hw]
         exact hprem
     · intro a ha

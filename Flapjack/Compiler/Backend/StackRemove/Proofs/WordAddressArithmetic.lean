@@ -72,7 +72,7 @@ theorem subRewrite {width : Nat} [NeZero width] (ptr ptr' : Nat) (le : ptr ≤ p
   have sub : BitVec.ofNat width ptr' - BitVec.ofNat width ptr =
       BitVec.ofNat width (ptr' - ptr) := by
     rw [Flapjack.Misc.Address.wordArithLemma2]
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
   rw [hone]
   rw [BitVec.add_comm]
   rw [← BitVec.sub_eq_add_neg]

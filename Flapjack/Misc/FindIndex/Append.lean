@@ -37,7 +37,7 @@ private theorem findIndex_some_ge {α : Type} [DecidableEq α] (target : α) :
     by_cases ha : a = target
     · simp [findIndex, ha] at h
       omega
-    · simp only [findIndex, if_neg ha] at h
+    · simp only [findIndex, ite_eq_right ha] at h
       have := ih (m + 1) i h
       omega
 
@@ -61,7 +61,7 @@ theorem findIndex_append1 {α : Type} [DecidableEq α] (l1 : List α) (target : 
     by_cases ha : a = target
     · simp [findIndex, ha] at hs ⊢
       exact hs
-    · simp only [findIndex, if_neg ha, List.cons_append, List.length_cons] at hs hi ⊢
+    · simp only [findIndex, ite_eq_right ha, List.cons_append, List.length_cons] at hs hi ⊢
       exact ih (m + 1) ⟨hs, by omega⟩
 
 /-- Original `find_index_APPEND2`: a match at or after the start of the right

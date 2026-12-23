@@ -142,14 +142,14 @@ theorem alookupAllDistinctRemap {α β γ : Type} [Nonempty α] [DecidableEq α]
                 exact hn.1 (he ▸ List.mem_map.mpr ⟨holEl k as, hmem, rfl⟩)
               have hlook : holAlookup ((a :: as).zip (b :: bs)) (holEl k as) = some y :=
                 h.2.2.2
-              simp only [List.zip_cons_cons, holAlookup, if_neg hne] at hlook
+              simp only [List.zip_cons_cons, holAlookup, ite_eq_right hne] at hlook
               have ihk := ih bs k ⟨hl, hn.2, hk, hlook⟩
               have hgoal :
                   holAlookup ((List.map f as).zip bs) (f (holEl k as)) = some y := ihk
               have hstep :
                   holAlookup ((List.map f (a :: as)).zip (b :: bs)) (f (holEl k as)) =
                     some y := by
-                simp only [List.map_cons, List.zip_cons_cons, holAlookup, if_neg hfe]
+                simp only [List.map_cons, List.zip_cons_cons, holAlookup, ite_eq_right hfe]
                 exact hgoal
               exact hstep
 

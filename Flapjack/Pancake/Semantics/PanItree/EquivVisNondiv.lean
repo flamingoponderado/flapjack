@@ -175,7 +175,7 @@ private theorem holLtree_vis_final_of_cont {width : Nat} {σ : Type} [NeZero wid
   · have hvis := holLtreeVis fs e.1 e.2.1 e.2.2 G
     rw [horacle, hX] at hvis
     simp only at hvis
-    rw [if_neg hlen] at hvis
+    rw [ite_eq_right hlen] at hvis
     obtain ⟨e', t, hG⟩ := hCont .failed
     rw [hvis, hG, holLtreeTau, holLtreeRet]
     refine ⟨2, .inr (some (.finalFfi e'), t), ?_, ⟨e', t, rfl⟩⟩
@@ -711,9 +711,9 @@ private theorem mrecVisNondivAux {width : Nat} {σ : Type} [NeZero width] [Nonem
                 | word w =>
                     dsimp only at hM
                     by_cases hw : w = 0
-                    · simp only [hw, if_true] at hM
+                    · simp only [hw, ite_true] at hM
                       exact (retNeTauIterVis hM).elim
-                    · simp only [hw, if_false] at hM
+                    · simp only [hw, ite_false] at hM
                       let K : PanItreePayload width → HolPtree width := fun x =>
                         match x with
                         | .inl _ => ret (.inr (some .error, bstHOL s))
@@ -736,7 +736,7 @@ private theorem mrecVisNondivAux {width : Nat} {σ : Type} [NeZero width] [Nonem
                         rw [@holMrecWhile width ‹NeZero width› guard body (bstHOL s)
                           (fun a => Classical.propDecidable ((bstHOL s).memaddrs a))]
                         simp only [hg]
-                        simp only [hw, if_false]
+                        simp only [hw, ite_false]
                         dsimp only [K]
                         rfl
                       cases n with
@@ -1155,7 +1155,7 @@ private theorem mrecVisNondivAux {width : Nat} {σ : Type} [NeZero width] [Nonem
                                         ⟨handlerId, handlerVar, handlerProgram⟩
                                       dsimp only at hKvis
                                       by_cases he : eid = handlerId
-                                      · rw [if_pos he] at hKvis
+                                      · rw [ite_eq_left he] at hKvis
                                         cases hsl : (bstHOL s).eshapes.lookup eid with
                                         | none =>
                                             simp only [hsl] at hKvis
@@ -1347,7 +1347,7 @@ private theorem mrecVisNondivAux {width : Nat} {σ : Type} [NeZero width] [Nonem
                                                       dsimp only [K, K', handlerState]
                                                       rw [holMrecHandleCallRetLemma]
                                                       dsimp only
-                                                      rw [if_pos he]
+                                                      rw [ite_eq_left he]
                                                       rw [hsl]
                                                       dsimp only
                                                       simp only [hc1, hc2, and_self,
@@ -1398,7 +1398,7 @@ private theorem mrecVisNondivAux {width : Nat} {σ : Type} [NeZero width] [Nonem
                                                       handlerVar exn = true) := hcond
                                               simp only [hneg, ite_false] at hKvis
                                               exact (retNeTauIterVis hKvis).elim
-                                      · rw [if_neg he] at hKvis
+                                      · rw [ite_eq_right he] at hKvis
                                         exact (retNeTauIterVis hKvis).elim
                           | error =>
                               dsimp only at hKvis
@@ -1554,7 +1554,7 @@ private theorem mrecVisNondivAux {width : Nat} {σ : Type} [NeZero width] [Nonem
                                     true ∧
                                     shapeEqHOL (shapeOfHOLExact returnValue)
                                       resultShape = true)
-                              · rw [if_pos hc] at hKvis
+                              · rw [ite_eq_left hc] at hKvis
                                 cases hrem : m - m' with
                                 | zero =>
                                     rw [hrem, Function.iterate_zero_apply]
@@ -1745,7 +1745,7 @@ private theorem mrecVisNondivAux {width : Nat} {σ : Type} [NeZero width] [Nonem
                                     · dsimp only [K'] at hK'vis
                                       rw [holMrec_simps_ret] at hK'vis
                                       exact (retNeTauIterVis hK'vis).elim
-                              · rw [if_neg hc] at hKvis
+                              · rw [ite_eq_right hc] at hKvis
                                 exact (retNeTauIterVis hKvis).elim
                           | error =>
                               dsimp only at hKvis
@@ -1794,9 +1794,9 @@ private theorem mrecVisNondivAux {width : Nat} {σ : Type} [NeZero width] [Nonem
                             | word kvarWord =>
                                 dsimp only at hM
                                 by_cases hb : nbOpHOL operation = 0
-                                · rw [if_pos hb] at hM
+                                · rw [ite_eq_left hb] at hM
                                   by_cases hdom : (bstHOL s).shMemaddrs wordAddress
-                                  · rw [if_pos hdom] at hM
+                                  · rw [ite_eq_left hdom] at hM
                                     let event : HolEv :=
                                       (HolFfiName.sharedMem HolShmemOp.mappedRead,
                                         [(0 : BitVec 8)],
@@ -1817,12 +1817,12 @@ private theorem mrecVisNondivAux {width : Nat} {σ : Type} [NeZero width] [Nonem
                                       (shMemLoadCont_final (bstHOL s) kind name wordAddress
                                         [(0 : BitVec 8)]
                                         (HolByte.wordToBytes wordAddress false))
-                                  · rw [if_neg hdom] at hM
+                                  · rw [ite_eq_right hdom] at hM
                                     exact (retNeTauIterVis hM).elim
-                                · rw [if_neg hb] at hM
+                                · rw [ite_eq_right hb] at hM
                                   by_cases hdom :
                                       (bstHOL s).shMemaddrs (panByteAlignHOL wordAddress)
-                                  · rw [if_pos hdom] at hM
+                                  · rw [ite_eq_left hdom] at hM
                                     let event : HolEv :=
                                       (HolFfiName.sharedMem HolShmemOp.mappedRead,
                                         [BitVec.ofNat 8 (nbOpHOL operation)],
@@ -1843,7 +1843,7 @@ private theorem mrecVisNondivAux {width : Nat} {σ : Type} [NeZero width] [Nonem
                                       (shMemLoadCont_final (bstHOL s) kind name wordAddress
                                         [BitVec.ofNat 8 (nbOpHOL operation)]
                                         (HolByte.wordToBytes wordAddress false))
-                                  · rw [if_neg hdom] at hM
+                                  · rw [ite_eq_right hdom] at hM
                                     exact (retNeTauIterVis hM).elim
                         | rStruct _ =>
                             dsimp only at hM
@@ -1887,9 +1887,9 @@ private theorem mrecVisNondivAux {width : Nat} {σ : Type} [NeZero width] [Nonem
                             | word wordValue =>
                                 dsimp only at hM
                                 by_cases hb : nbOpHOL operation = 0
-                                · rw [if_pos hb] at hM
+                                · rw [ite_eq_left hb] at hM
                                   by_cases hdom : (bstHOL s).shMemaddrs wordAddress
-                                  · rw [if_pos hdom] at hM
+                                  · rw [ite_eq_left hdom] at hM
                                     let eventBytes :=
                                       HolByte.wordToBytes wordValue false ++
                                         HolByte.wordToBytes wordAddress false
@@ -1910,12 +1910,12 @@ private theorem mrecVisNondivAux {width : Nat} {σ : Type} [NeZero width] [Nonem
                                       hTreeOrig hMvis hX hXshape
                                       (shMemStoreCont_final (bstHOL s)
                                         [(0 : BitVec 8)] eventBytes)
-                                  · rw [if_neg hdom] at hM
+                                  · rw [ite_eq_right hdom] at hM
                                     exact (retNeTauIterVis hM).elim
-                                · rw [if_neg hb] at hM
+                                · rw [ite_eq_right hb] at hM
                                   by_cases hdom :
                                       (bstHOL s).shMemaddrs (panByteAlignHOL wordAddress)
-                                  · rw [if_pos hdom] at hM
+                                  · rw [ite_eq_left hdom] at hM
                                     let eventBytes :=
                                       (HolByte.wordToBytes wordValue false).take
                                           (nbOpHOL operation) ++
@@ -1937,7 +1937,7 @@ private theorem mrecVisNondivAux {width : Nat} {σ : Type} [NeZero width] [Nonem
                                       hTreeOrig hMvis hX hXshape
                                       (shMemStoreCont_final (bstHOL s)
                                         [BitVec.ofNat 8 (nbOpHOL operation)] eventBytes)
-                                  · rw [if_neg hdom] at hM
+                                  · rw [ite_eq_right hdom] at hM
                                     exact (retNeTauIterVis hM).elim
                         | rStruct _ =>
                             dsimp only at hM
@@ -2043,7 +2043,7 @@ private theorem mrecVisNondivAux {width : Nat} {σ : Type} [NeZero width] [Nonem
                                                                 simp only [hr2] at hM
                                                                 by_cases hExpl :
                                                                     functionName.explode ≠ []
-                                                                · rw [if_pos hExpl] at hM
+                                                                · rw [ite_eq_left hExpl] at hM
                                                                   let event : HolEv :=
                                                                     (HolFfiName.extCall
                                                                         functionName,
@@ -2075,7 +2075,7 @@ private theorem mrecVisNondivAux {width : Nat} {σ : Type} [NeZero width] [Nonem
                                                                       functionName arrayAddress
                                                                       configurationBytes
                                                                       arrayBytes)
-                                                                · rw [if_neg hExpl] at hM
+                                                                · rw [ite_eq_right hExpl] at hM
                                                                   exact (retNeTauIterVis hM).elim
                                                 | rStruct _ =>
                                                     dsimp only at hM

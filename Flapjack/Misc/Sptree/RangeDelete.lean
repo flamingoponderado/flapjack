@@ -26,9 +26,9 @@ theorem rangeDelete {α : Type} (h : Nat) (v : Spt α) :
   obtain ⟨n, hn⟩ := hw
   rw [sptLookup_sptDelete] at hn
   by_cases heq : n = h
-  · rw [if_pos heq] at hn
+  · rw [ite_eq_left heq] at hn
     simp at hn
-  · rw [if_neg heq] at hn
+  · rw [ite_eq_right heq] at hn
     exact ⟨n, hn⟩
 
 end Flapjack

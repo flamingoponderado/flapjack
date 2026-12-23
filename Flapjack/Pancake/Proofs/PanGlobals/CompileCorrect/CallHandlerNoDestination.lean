@@ -87,13 +87,13 @@ theorem compileCorrect_CallHandlerNoDestination {width : Nat} {σ : Type} [NeZer
     | some entry =>
       panGlobalsCallLookupStep
       · have htz : target.clock = 0 := hc ▸ hz
-        simp only [if_pos hz] at hev
+        simp only [ite_eq_left hz] at hev
         obtain ⟨rfl,rfl⟩ := Prod.mk.inj hev
-        exact ⟨emptyLocalsHOLFinite target,by simp only [if_pos htz],
+        exact ⟨emptyLocalsHOLFinite target,by simp only [ite_eq_left htz],
           (PanGlobalsStateRelationLocals.stateRelEmptyLocalsHOL context source target false).1 hrel⟩
       · have htz : target.clock ≠ 0 := hc ▸ hz
-        simp only [if_neg hz] at hev
-        simp only [if_neg htz]
+        simp only [ite_eq_right hz] at hev
+        simp only [ite_eq_right htz]
         have he := PanGlobalsStateRelationLocals.callEntryStateRelHOL context source
           target callee hrel
         rcases hb : evaluateHOLFiniteState (callEntryStateHOLFinite source callee) body with ⟨br,bs⟩
@@ -115,7 +115,7 @@ theorem compileCorrect_CallHandlerNoDestination {width : Nat} {σ : Type} [NeZer
               refine ⟨{bt with locals := target.locals}, ?_, ?_⟩
               · simp only [hbt, hs, ↓reduceIte]
               · simpa only [hlocals, goodResHOL] using hrestored
-            · exact errorPairImpossible (by simpa only [if_neg hs] using hev) hne
+            · exact errorPairImpossible (by simpa only [ite_eq_right hs] using hev) hne
           | exception eid value =>
             obtain ⟨bt, hbt, hr⟩ := hbody _ context (callEntryStateHOLFinite target callee) bs
               ⟨he, hb, by simp⟩
@@ -137,8 +137,8 @@ theorem compileCorrect_CallHandlerNoDestination {width : Nat} {σ : Type} [NeZer
                   simp only [isValidValueHOLExact, lookupKvarHOLExact, ← hlocals]
                 by_cases hv : (shapeEqHOL (shapeOfHOLExact value) handlerShape &&
                     isValidValueHOLExact source.toExact .local handlerVar value) = true
-                · simp only [if_pos hv] at hev
-                  simp only [hvalid, if_pos hv]
+                · simp only [ite_eq_left hv] at hev
+                  simp only [hvalid, ite_eq_left hv]
                   have hrestored := (PanGlobalsStateRelationLocals.stateRelChangeLocalsHOL
                     context bs bt true source.locals).2 hr
                   have hentry := PanGlobalsStateRelationLocals.stateRelSetVarHOL context
@@ -153,8 +153,8 @@ theorem compileCorrect_CallHandlerNoDestination {width : Nat} {σ : Type} [NeZer
                     (setVarHOLFinite handlerVar value {bt with locals := target.locals}) post
                     ⟨by simpa only [hlocals] using hentry, hev, hne⟩
                   exact ⟨handlerPost, hrun, hpost⟩
-                · exact errorPairImpossible (by simpa only [if_neg hv, ite_true] using hev) hne
-            · simp only [if_neg hid] at hev ⊢
+                · exact errorPairImpossible (by simpa only [ite_eq_right hv, ite_true] using hev) hne
+            · simp only [ite_eq_right hid] at hev ⊢
               obtain ⟨rfl, rfl⟩ := Prod.mk.inj hev
               exact ⟨emptyLocalsHOLFinite bt, rfl,
                 (PanGlobalsStateRelationLocals.stateRelEmptyLocalsHOL context bs bt false).2 hr⟩

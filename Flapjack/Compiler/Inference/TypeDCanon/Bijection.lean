@@ -67,11 +67,11 @@ theorem bijExtendBij (tids ids : Set Nat) (f g : Nat → Nat) (n : Nat) :
     change extendBij f g ids n x < n + ids.ncard
     rcases member with hx | hx
     · have absent : ¬ ids x := fun present => disjoint x hx present
-      simp only [extendBij, if_neg absent]
+      simp only [extendBij, ite_eq_right absent]
       have bound : f x < n := mapsF hx
       omega
     · change ids x at hx
-      simp only [extendBij, if_pos hx]
+      simp only [extendBij, ite_eq_left hx]
       have bound : g x < ids.ncard := mapsG hx
       omega
   · intro x hx y hy equal
@@ -102,7 +102,7 @@ theorem bijExtendBij (tids ids : Set Nat) (f g : Nat → Nat) (n : Nat) :
       obtain ⟨x, hx, equal⟩ := surjG shifted
       change ids x at hx
       refine ⟨x, Or.inr hx, ?_⟩
-      simp only [extendBij, if_pos hx, equal]
+      simp only [extendBij, ite_eq_left hx, equal]
       omega
 
 end Flapjack.Compiler.Inference.TypeDCanon

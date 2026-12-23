@@ -58,7 +58,7 @@ private theorem evalNestedSeqAssign {width : Nat} [NeZero width] {C F : Type}
     WordSemStateFiniteExact.evaluate (.seq (.seq (.assign key expr) body) tail) s =
       WordSemStateFiniteExact.evaluate (.seq body tail) (WordSemStateFiniteExact.setVar key v s) := by
   simp only [WordSemStateFiniteExact.evaluate, read, WordSemStateFiniteExact.fixClock,
-    WordSemStateFiniteExact.setVar, Nat.lt_irrefl, if_false]
+    WordSemStateFiniteExact.setVar, Nat.lt_irrefl, ite_false]
 
 /-- Select the equal-word branch inside a sequence; local infrastructure for the HOL proof, with no separate HOL declaration. -/
 private theorem evalSeqIteEqual {width : Nat} [NeZero width] {C F : Type}
@@ -258,12 +258,12 @@ private theorem evalDirectReturningCall {width : Nat} [NeZero width] {C F : Type
       (.call (some ([5,7], names, .skip, n, l)) (some location) regs none) s =
       (none, WordSemStateFiniteExact.setVars [5,7] [r1,r2] restored) := by
   rw [WordSemStateFiniteExact.evaluate]
-  simp only [args, wordSemBadDestArgs, Bool.false_eq_true, if_false, wordSemAddRetLoc,
-    wordSemFindCode, code, List.length_cons, if_true, live, not_false_eq_true,
+  simp only [args, wordSemBadDestArgs, Bool.false_eq_true, ite_false, wordSemAddRetLoc,
+    wordSemFindCode, code, List.length_cons, ite_true, live, not_false_eq_true,
     List.nodup_cons, List.mem_cons, List.mem_nil_iff, cut, clock]
   simp
   rw [WordSemStateFiniteExact.fix_clock_evaluate, run]
-  simp only [List.length_cons, List.length_nil, not_true_eq_false, false_or, if_false]
+  simp only [List.length_cons, List.length_nil, not_true_eq_false, false_or, ite_false]
   rw [pop]
   simp [domain, WordSemStateFiniteExact.evaluate]
 
@@ -533,8 +533,8 @@ theorem assignStringCmp_correct {width : Nat} [NeZero width] {C F : Type}
                         r7.store r7.memory r7.mdomain vars _ _
                       refine ⟨?_, good, ?_, ?_⟩
                       · simpa [vars] using r7Rel.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-                      · intro h; have eq := boolMatch.symm.trans h; simp only [out, eq, if_true]
-                      · intro h; have eq := boolMatch.symm.trans h; simp only [out, eq, Bool.false_eq_true, if_false]
+                      · intro h; have eq := boolMatch.symm.trans h; simp only [out, eq, ite_true]
+                      · intro h; have eq := boolMatch.symm.trans h; simp only [out, eq, Bool.false_eq_true, ite_false]
                     have finalRel := stateRel_insertRoot conf l1 l2 sourceNext r7 locs dest
                       (DataSem.boolValue (strCmp false cmp (.implode leftBytes) (.implode rightBytes))) (.word out)
                       r7Rel (by simpa [vars] using root)
@@ -628,7 +628,7 @@ theorem assignStringCmp_correct {width : Nat} [NeZero width] {C F : Type}
                       rw [evalSeqIteLower tmp9 7 5 _ _ _ _ r7at r5at]
                       by_cases less : (hd2 >>> (width - conf.lenSize - wordShiftAmount width)).toNat <
                           (hd1 >>> (width - conf.lenSize - wordShiftAmount width)).toNat
-                      · simp only [less, if_true]
+                      · simp only [less, ite_true]
                         have exp : WordSemStateFiniteExact.wordExp tmp9 (.var 7) =
                             some (.word (hd2 >>> (width - conf.lenSize - wordShiftAmount width))) := by
                           simpa [WordSemStateFiniteExact.wordExp] using r7at
@@ -642,7 +642,7 @@ theorem assignStringCmp_correct {width : Nat} [NeZero width] {C F : Type}
                             simp
                           simp only [t9, tmp9, minEq, WordSemStateFiniteExact.setVar, sptInsert_insert_shadow]
                         rw [same]
-                      · simp only [less, if_false]
+                      · simp only [less, ite_false]
                         have same : tmp9 = t9 := by
                           have le : (hd1 >>> (width - conf.lenSize - wordShiftAmount width)).toNat ≤
                               (hd2 >>> (width - conf.lenSize - wordShiftAmount width)).toNat := Nat.le_of_not_gt less
@@ -656,7 +656,7 @@ theorem assignStringCmp_correct {width : Nat} [NeZero width] {C F : Type}
                     refine ⟨none, WordSemStateFiniteExact.setVar (adjustVar dest) (.word out) r7, ?_, by simp, ?_⟩
                     · change WordSemStateFiniteExact.evaluate
                         (assignStringCmp conf n l dest (some names) false cmp a1 a2).1 target = _
-                      simp only [assignStringCmp, wordListSeq, Bool.false_eq_true, if_false]
+                      simp only [assignStringCmp, wordListSeq, Bool.false_eq_true, ite_false]
                       rw [evalSeqAssign target 1 _ _ _ exp1]
                       rw [evalSeqAssign t1 3 _ _ _ exp2]
                       rw [evalSeqAssign t3 5 _ _ _ exp5]
@@ -767,8 +767,8 @@ theorem assignStringCmp_correct {width : Nat} [NeZero width] {C F : Type}
                           r7.store r7.memory r7.mdomain vars _ _
                         refine ⟨?_, good, ?_, ?_⟩
                         · simpa [vars] using r7Rel.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-                        · intro h; have eq := boolMatch.symm.trans h; simp only [out, eq, if_true]
-                        · intro h; have eq := boolMatch.symm.trans h; simp only [out, eq, Bool.false_eq_true, if_false]
+                        · intro h; have eq := boolMatch.symm.trans h; simp only [out, eq, ite_true]
+                        · intro h; have eq := boolMatch.symm.trans h; simp only [out, eq, Bool.false_eq_true, ite_false]
                       have finalRel := stateRel_insertRoot conf l1 l2 sourceNext r7 locs dest
                         (DataSem.boolValue (strCmp true cmp (.implode leftBytes) (.implode rightBytes))) (.word out)
                         r7Rel (by simpa [vars] using root)
@@ -796,7 +796,7 @@ theorem assignStringCmp_correct {width : Nat} [NeZero width] {C F : Type}
                       refine ⟨none, WordSemStateFiniteExact.setVar (adjustVar dest) (.word out) r7, ?_, by simp, ?_⟩
                       · change WordSemStateFiniteExact.evaluate
                           (assignStringCmp conf n l dest (some names) true cmp a1 a2).1 target = _
-                        simp only [assignStringCmp, wordListSeq, if_true]
+                        simp only [assignStringCmp, wordListSeq, ite_true]
                         rw [evalSeqAssign target 1 _ _ _ exp1]
                         rw [evalSeqAssign t1 3 _ _ _ exp2]
                         rw [evalSeqAssign t3 5 _ _ _ exp5]
@@ -887,8 +887,8 @@ theorem assignStringCmp_correct {width : Nat} [NeZero width] {C F : Type}
                         t7.store t7.memory t7.mdomain vars _ _
                       refine ⟨?_, good, ?_, ?_⟩
                       · simpa [vars] using rel7.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-                      · intro h; have eq := boolMatch.symm.trans h; simp only [out, eq, if_true]
-                      · intro h; have eq := boolMatch.symm.trans h; simp only [out, eq, Bool.false_eq_true, if_false]
+                      · intro h; have eq := boolMatch.symm.trans h; simp only [out, eq, ite_true]
+                      · intro h; have eq := boolMatch.symm.trans h; simp only [out, eq, Bool.false_eq_true, ite_false]
                     have finalRel := stateRel_insertRoot conf l1 l2 sourceNext t7 locs dest
                       (DataSem.boolValue (strCmp true cmp (.implode leftBytes) (.implode rightBytes))) (.word out)
                       rel7 (by simpa [vars] using root)
@@ -897,8 +897,8 @@ theorem assignStringCmp_correct {width : Nat} [NeZero width] {C F : Type}
                         (assignStringCmp conf n l dest (some names) true cmp a1 a2).1 target = _
                       simp only [assignStringCmp, wordListSeq]
                       simp only [t1, t3, t5, WordSemStateFiniteExact.setVar] at exp2 exp5 exp7
-                      simp only [if_true, WordSemStateFiniteExact.evaluate, WordSemStateFiniteExact.fixClock,
-                        WordSemStateFiniteExact.setVar, Nat.lt_irrefl, if_false, exp1, exp2, exp5, exp7]
+                      simp only [ite_true, WordSemStateFiniteExact.evaluate, WordSemStateFiniteExact.fixClock,
+                        WordSemStateFiniteExact.setVar, Nat.lt_irrefl, ite_false, exp1, exp2, exp5, exp7]
                       have boolNe : ((hd1 >>> (width - conf.lenSize - wordShiftAmount width)) ==
                           (hd2 >>> (width - conf.lenSize - wordShiftAmount width))) = false := by
                         exact beq_eq_false_iff_ne.mpr equal

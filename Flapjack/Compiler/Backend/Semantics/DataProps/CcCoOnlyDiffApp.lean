@@ -92,8 +92,8 @@ theorem consumeSpace_castCompiler {C1 C2 F : Type} (amount : Nat) (s : State C1 
       (consumeSpace amount s).map (fun next => castCompiler next t) := by
   simp only [consumeSpace, castCompiler]
   by_cases short : s.space < amount
-  · simp only [short, if_true, Option.map_none]
-  · simp only [short, if_false, Option.map_some]
+  · simp only [short, ite_true, Option.map_none]
+  · simp only [short, ite_false, Option.map_some]
 
 /-- The space stage commutes with the rebuild. -/
 theorem doSpace_castCompiler {C1 C2 F : Type} (op : ClosLang.Op) (values : List DataSem.Value)
@@ -102,13 +102,13 @@ theorem doSpace_castCompiler {C1 C2 F : Type} (op : ClosLang.Op) (values : List 
       (doSpace op values s).map (fun next => castCompiler next t) := by
   simp only [doSpace, castCompiler]
   by_cases reset : DataLang.opSpaceReset op = true
-  · simp only [reset, if_true, Option.map_some]
+  · simp only [reset, ite_true, Option.map_some]
     rfl
   · simp only [reset]
     by_cases req : DataSpace.opSpaceReq op values.length = 0
-    · simp only [req, if_true]
+    · simp only [req, ite_true]
       rfl
-    · simp only [req, if_false]
+    · simp only [req, ite_false]
       exact consumeSpace_castCompiler _ _ _
 
 /-- The limit check reads only the limits and the safety flag. -/

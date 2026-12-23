@@ -26,7 +26,7 @@ theorem lookup_findIndex_none {α β : Type} [DecidableEq β] (env : List (β ×
     · have hbeq : (k == k') = true := by simp [same]
       simp [List.lookup, hbeq] at h
     · have hbeq : (k == k') = false := by simp [Ne.symm same]
-      simp only [List.lookup, hbeq, List.map_cons, findIndex, if_neg same] at h ⊢
+      simp only [List.lookup, hbeq, List.map_cons, findIndex, ite_eq_right same] at h ⊢
       exact ih (m + 1) h
 
 /-- Original `ALOOKUP_find_index_SOME`: a lookup hit is a first-match hit at the
@@ -55,7 +55,7 @@ theorem alookupFindIndexSome {α β : Type} [DecidableEq β] [Nonempty α] [None
       refine ⟨i + 1, ?_, ?_, ?_⟩
       · rw [List.map_cons]
         simp only [Flapjack.Misc.findIndex]
-        rw [if_neg]
+        rw [ite_eq_right]
         · rw [hshift, hi]
           rfl
         · intro heq

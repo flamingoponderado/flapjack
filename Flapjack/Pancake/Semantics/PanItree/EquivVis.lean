@@ -245,14 +245,14 @@ theorem constFfi_ite_branch {width : Nat} {σ : Type} [NeZero width]
   by_cases hw : w = 0
   · have hwn : ¬ (w ≠ 0) := by simp [hw]
     have hsel : (if w ≠ 0 then thenProgram else elseProgram) = elseProgram := by
-      rw [if_neg hwn]
+      rw [ite_eq_right hwn]
     rw [hsel]
-    rw [if_pos hw] at hEq
+    rw [ite_eq_left hw] at hEq
     simpa [state] using hEq
   · have hsel : (if w ≠ 0 then thenProgram else elseProgram) = thenProgram := by
-      rw [if_pos hw]
+      rw [ite_eq_left hw]
     rw [hsel]
-    rw [if_neg hw] at hEq
+    rw [ite_eq_right hw] at hEq
     simpa [state] using hEq
 
 theorem constFfi_while_body {width : Nat} {σ : Type} [NeZero width]
@@ -292,8 +292,8 @@ theorem constFfi_while_body {width : Nat} {σ : Type} [NeZero width]
     simp only [stateW]
     omega
   simp only [hGuardW] at hffiK
-  rw [if_pos hw] at hffiK
-  rw [if_neg hclockW] at hffiK
+  rw [ite_eq_left hw] at hffiK
+  rw [ite_eq_right hclockW] at hffiK
   rw [hentry] at hffiK
   cases hBody : evaluateHOLFiniteState state body with
   | mk res tBody =>
@@ -438,8 +438,8 @@ theorem constFfi_while_recurse {width : Nat} {σ : Type} [NeZero width]
   have hWhileEq := evaluateHOLFiniteState_while_total stateW guard body
   rw [hWhileEq] at hffiK
   simp only [hGuardW] at hffiK
-  rw [if_pos hw] at hffiK
-  rw [if_neg hclockW] at hffiK
+  rw [ite_eq_left hw] at hffiK
+  rw [ite_eq_right hclockW] at hffiK
   rw [hEntryEq] at hffiK
   rw [hShift'] at hffiK
   have hFixed : fixClockHOLFinite { s with clock := c + j }
@@ -450,7 +450,7 @@ theorem constFfi_while_recurse {width : Nat} {σ : Type} [NeZero width]
       ({ stateR with clock := j } : PanSemStateFiniteExact width σ).clock) := by
       change ¬ (c + j < j)
       omega
-    rw [if_neg hnot]
+    rw [ite_eq_right hnot]
   rw [hFixed] at hffiK
   have hffiK' : s.ffi = (PanSemStateFiniteExact.evaluateHOLFiniteState
       { stateR with clock := j } (.while guard body)).2.ffi := by
@@ -533,7 +533,7 @@ theorem constFfi_call_callee {width : Nat} {σ : Type} [NeZero width]
   dsimp only at hParent'
   rw [hLookCall] at hParent'
   dsimp only at hParent'
-  rw [if_neg hClockCall] at hParent'
+  rw [ite_eq_right hClockCall] at hParent'
   have hEntryEq : callEntryStateHOLFinite stateCall newLocals =
       { stateR with clock := j } := rfl
   rw [hEntryEq] at hParent'
@@ -562,7 +562,7 @@ theorem constFfi_call_callee {width : Nat} {σ : Type} [NeZero width]
             | returned value =>
                 dsimp only at hParent'
                 by_cases hshape : shapeEqHOL (shapeOfHOLExact value) returnShape = true
-                · rw [if_pos hshape] at hParent'
+                · rw [ite_eq_left hshape] at hParent'
                   cases callType with
                   | none =>
                       simpa [emptyLocalsHOLFinite] using hParent'.symm
@@ -576,13 +576,13 @@ theorem constFfi_call_callee {width : Nat} {σ : Type} [NeZero width]
                           dsimp only at hParent'
                           by_cases hvalid :
                               isValidValueHOLExact stateCall.toExact kind name value = true
-                          · rw [if_pos hvalid] at hParent'
+                          · rw [ite_eq_left hvalid] at hParent'
                             have h := hParent'.symm
                             rw [ffi_setKvarHOLFinite] at h
                             simpa using h
-                          · rw [if_neg hvalid] at hParent'
+                          · rw [ite_eq_right hvalid] at hParent'
                             simpa using hParent'.symm
-                · rw [if_neg hshape] at hParent'
+                · rw [ite_eq_right hshape] at hParent'
                   simpa using hParent'.symm
             | exception eid exn =>
                 dsimp only at hParent'
@@ -598,7 +598,7 @@ theorem constFfi_call_callee {width : Nat} {σ : Type} [NeZero width]
                         rcases handlerInfo with ⟨handlerId, handlerVar, handlerProgram⟩
                         dsimp only at hParent'
                         by_cases he : eid = handlerId
-                        · rw [if_pos he] at hParent'
+                        · rw [ite_eq_left he] at hParent'
                           cases hsl : s.eshapes.lookup eid with
                           | none =>
                               have hsl' : stateCall.eshapes.lookup eid = none := hsl
@@ -618,7 +618,7 @@ theorem constFfi_call_callee {width : Nat} {σ : Type} [NeZero width]
                                       isValidValueHOLExact stateCall.toExact .local
                                         handlerVar exn) = true := by
                                   simp [hcond.1, hcond.2]
-                                rw [if_pos hcondB] at hParent'
+                                rw [ite_eq_left hcondB] at hParent'
                                 cases hH : PanSemStateFiniteExact.evaluateHOLFiniteState
                                     (setVarHOLFinite handlerVar exn
                                       { tBody with locals := stateCall.locals })
@@ -645,9 +645,9 @@ theorem constFfi_call_callee {width : Nat} {σ : Type} [NeZero width]
                                   intro h
                                   apply hcond
                                   simpa [Bool.and_eq_true] using h
-                                rw [if_neg hcondB] at hParent'
+                                rw [ite_eq_right hcondB] at hParent'
                                 simpa using hParent'.symm
-                        · rw [if_neg he] at hParent'
+                        · rw [ite_eq_right he] at hParent'
                           simpa [emptyLocalsHOLFinite] using hParent'.symm
       have hGoal : (PanSemStateFiniteExact.evaluateHOLFiniteState
           { stateR with clock := j } calleeProgram).2.ffi = s.ffi := by
@@ -695,7 +695,7 @@ theorem constFfi_decCall_callee {width : Nat} {σ : Type} [NeZero width]
   dsimp only at hParent'
   rw [hLookCall] at hParent'
   dsimp only at hParent'
-  rw [if_neg hClockCall] at hParent'
+  rw [ite_eq_right hClockCall] at hParent'
   have hEntryEq : callEntryStateHOLFinite stateCall newLocals =
       { stateR with clock := j } := rfl
   rw [hEntryEq] at hParent'
@@ -732,7 +732,7 @@ theorem constFfi_decCall_callee {width : Nat} {σ : Type} [NeZero width]
                       (shapeEqHOL (shapeOfHOLExact value) shape &&
                         shapeEqHOL (shapeOfHOLExact value) returnShape) = true := by
                     simp [hshape.1, hshape.2]
-                  rw [if_pos hshapeB] at hParent'
+                  rw [ite_eq_left hshapeB] at hParent'
                   cases hH : PanSemStateFiniteExact.evaluateHOLFiniteState
                       (setVarHOLFinite resultVariable value
                         { tBody with locals := stateCall.locals })
@@ -759,7 +759,7 @@ theorem constFfi_decCall_callee {width : Nat} {σ : Type} [NeZero width]
                     have h' := h
                     rw [Bool.and_eq_true] at h'
                     exact ⟨h'.1, h'.2⟩
-                  rw [if_neg hshapeB] at hParent'
+                  rw [ite_eq_right hshapeB] at hParent'
                   simpa using hParent'.symm
       have hGoal : (PanSemStateFiniteExact.evaluateHOLFiniteState
           { stateR with clock := j } calleeProgram).2.ffi = s.ffi := by
@@ -850,7 +850,7 @@ theorem constFfi_call_handler_of_exception
   dsimp only at hParent'
   rw [hLookCall] at hParent'
   dsimp only at hParent'
-  rw [if_neg hClockCall] at hParent'
+  rw [ite_eq_right hClockCall] at hParent'
   have hEntryEq : callEntryStateHOLFinite stateCall newLocals =
       { s with clock := c + j, ffi := s.ffi, locals := newLocals } := rfl
   rw [hEntryEq] at hParent'
@@ -861,7 +861,7 @@ theorem constFfi_call_handler_of_exception
   rw [hCallType] at hParent'
   dsimp only at hParent'
   rw [hEqId] at hParent'
-  rw [if_pos rfl] at hParent'
+  rw [ite_eq_left rfl] at hParent'
   have hShapeLook' : s.eshapes.lookup handlerId = some sh := by
     rw [← hEqId]
     exact hShapeLook
@@ -881,7 +881,7 @@ theorem constFfi_call_handler_of_exception
         isValidValueHOLExact stateCall.toExact .local handlerVar exn) = true := by
     rw [hs]
     simp [hValidCall]
-  rw [if_pos hcondB] at hParent'
+  rw [ite_eq_left hcondB] at hParent'
   let stateHandlerCall : PanSemStateFiniteExact width σ :=
     setVarHOLFinite handlerVar exn
       { stateMid with clock := j, locals := stateCall.locals }
@@ -974,7 +974,7 @@ theorem constFfi_decCall_continuation_of_returned
   dsimp only at hParent'
   rw [hLookCall] at hParent'
   dsimp only at hParent'
-  rw [if_neg hClockCall] at hParent'
+  rw [ite_eq_right hClockCall] at hParent'
   have hEntryEq : callEntryStateHOLFinite stateCall newLocals =
       { s with clock := c + j, ffi := s.ffi, locals := newLocals } := rfl
   rw [hEntryEq] at hParent'
@@ -986,7 +986,7 @@ theorem constFfi_decCall_continuation_of_returned
       (shapeEqHOL (shapeOfHOLExact value) shape &&
         shapeEqHOL (shapeOfHOLExact value) returnShape) = true := by
     simp [hShape1, hShape2]
-  rw [if_pos hshapeB] at hParent'
+  rw [ite_eq_left hshapeB] at hParent'
   let stateContinuationCall : PanSemStateFiniteExact width σ :=
     setVarHOLFinite resultVariable value
       { stateMid with clock := j, locals := stateCall.locals }
@@ -1158,11 +1158,11 @@ private theorem shMemLoadSameLenRetContra {width : Nat} {σ : Type} [NeZero widt
                   (.val (.word (panWordOfBytesHOL false 0 newBytes))) s
                   newFfi)).2.ffi := by
     rcases hDomainCase with ⟨hb, hdom⟩ | ⟨hb, hdom⟩
-    · simp only [shMemLoadHOLFiniteExact, if_pos hb] at hEval0
-      rw [if_pos hdom] at hEval0
+    · simp only [shMemLoadHOLFiniteExact, ite_eq_left hb] at hEval0
+      rw [ite_eq_left hdom] at hEval0
       exact hEval0
-    · simp only [shMemLoadHOLFiniteExact, if_neg hb] at hEval0
-      rw [if_pos hdom] at hEval0
+    · simp only [shMemLoadHOLFiniteExact, ite_eq_right hb] at hEval0
+      rw [ite_eq_left hdom] at hEval0
       exact hEval0
   rw [panWordToBytes_eq_holByte] at hEvalMatched
   have hRet' : s.ffi.oracle (.sharedMem HolShmemOp.mappedRead) s.ffi.ffiState
@@ -1174,7 +1174,7 @@ private theorem shMemLoadSameLenRetContra {width : Nat} {σ : Type} [NeZero widt
   have hlen' : l.length =
       (HolByte.wordToBytes wordAddress false).length :=
     hLen.symm.trans (congrArg List.length hBytes)
-  rw [if_pos hlen'] at hEvalMatched
+  rw [ite_eq_left hlen'] at hEvalMatched
   dsimp only at hEvalMatched
   exact ffiNeAppendSelf s.ffi f
     { name := HolFfiName.sharedMem HolShmemOp.mappedRead
@@ -1241,18 +1241,18 @@ private theorem shMemStoreSameLenRetContra {width : Nat} {σ : Type} [NeZero wid
               ((none : Option (PanSemResultExact width)),
                 { s.toExact with ffi := newFfi })).2.ffi := by
     rcases hDomainCase with ⟨hb, hdom⟩ | ⟨hb, hdom⟩
-    · rw [if_pos hb] at hEval0 ⊢
-      rw [if_pos hdom] at hEval0
+    · rw [ite_eq_left hb] at hEval0 ⊢
+      rw [ite_eq_left hdom] at hEval0
       exact hEval0
-    · rw [if_neg hb] at hEval0 ⊢
-      rw [if_pos hdom] at hEval0
+    · rw [ite_eq_right hb] at hEval0 ⊢
+      rw [ite_eq_left hdom] at hEval0
       exact hEval0
   rw [hEventBytesEq] at hEvalMatched
   have hRet' : s.ffi.oracle (.sharedMem HolShmemOp.mappedWrite) s.ffi.ffiState
       [BitVec.ofNat 8 (nbOpHOL operation)] eventBytes = .ret f l := hRet
   rw [callFFIHOL_ret _ _ _ _ _ _ hne hRet'] at hEvalMatched
   have hlen' : l.length = eventBytes.length := hLen.symm
-  rw [if_pos hlen'] at hEvalMatched
+  rw [ite_eq_left hlen'] at hEvalMatched
   dsimp only at hEvalMatched
   exact ffiNeAppendSelf s.ffi f
     { name := HolFfiName.sharedMem HolShmemOp.mappedWrite
@@ -1322,7 +1322,7 @@ private theorem extCallSameLenRetContra {width : Nat} {σ : Type} [NeZero width]
     rfl
   have hcallVal := callFFIHOL_ret s.ffi (.extCall functionName)
     configurationBytes arrayBytes f l hne hRet
-  rw [if_pos hLen.symm] at hcallVal
+  rw [ite_eq_left hLen.symm] at hcallVal
   cases hcall : callFFIHOL s.ffi (.extCall functionName)
       configurationBytes arrayBytes with
   | final event =>
@@ -1637,9 +1637,9 @@ private theorem mrecVisNoTraceAux {width : Nat} {σ : Type} [NeZero width]
                 | word w =>
                     dsimp only at hM
                     by_cases hw : w = 0
-                    · simp only [hw, if_true] at hM
+                    · simp only [hw, ite_true] at hM
                       exact (retNeTauIterVis hM).elim
-                    · simp only [hw, if_false] at hM
+                    · simp only [hw, ite_false] at hM
                       let K : PanItreePayload width → HolPtree width := fun x =>
                         match x with
                         | .inl _ => ret (.inr (some .error, bstHOL s))
@@ -1882,7 +1882,7 @@ private theorem mrecVisNoTraceAux {width : Nat} {σ : Type} [NeZero width]
                                         ⟨handlerId, handlerVar, handlerProgram⟩
                                       dsimp only at hKvis
                                       by_cases he : eid = handlerId
-                                      · rw [if_pos he] at hKvis
+                                      · rw [ite_eq_left he] at hKvis
                                         cases hsl : (bstHOL s).eshapes.lookup eid with
                                         | none =>
                                             simp only [hsl] at hKvis
@@ -1982,7 +1982,7 @@ private theorem mrecVisNoTraceAux {width : Nat} {σ : Type} [NeZero width]
                                                       handlerVar exn = true) := hcond
                                               simp only [hneg, ite_false] at hKvis
                                               exact (retNeTauIterVis hKvis).elim
-                                      · rw [if_neg he] at hKvis
+                                      · rw [ite_eq_right he] at hKvis
                                         exact (retNeTauIterVis hKvis).elim
                           | error =>
                               dsimp only at hKvis
@@ -2086,7 +2086,7 @@ private theorem mrecVisNoTraceAux {width : Nat} {σ : Type} [NeZero width]
                                 (shapeEqHOL (shapeOfHOLExact returnValue) shape = true ∧
                                   shapeEqHOL (shapeOfHOLExact returnValue) resultShape =
                                     true)
-                              · rw [if_pos hc] at hKvis
+                              · rw [ite_eq_left hc] at hKvis
                                 cases hrem : m - m' with
                                 | zero =>
                                     rw [hrem, Function.iterate_zero_apply] at hKvis
@@ -2152,7 +2152,7 @@ private theorem mrecVisNoTraceAux {width : Nat} {σ : Type} [NeZero width]
                                         hMCont hConstCont hClockCont hXCont
                                     · simp only [K', holMrec_simps_ret] at hK'vis
                                       exact (retNeTauIterVis hK'vis).elim
-                              · rw [if_neg hc] at hKvis
+                              · rw [ite_eq_right hc] at hKvis
                                 exact (retNeTauIterVis hKvis).elim
                           | error =>
                               dsimp only at hKvis
@@ -2197,9 +2197,9 @@ private theorem mrecVisNoTraceAux {width : Nat} {σ : Type} [NeZero width]
                             | word kvarWord =>
                                 dsimp only at hM
                                 by_cases hb : nbOpHOL operation = 0
-                                · rw [if_pos hb] at hM
+                                · rw [ite_eq_left hb] at hM
                                   by_cases hdom : (bstHOL s).shMemaddrs wordAddress
-                                  · rw [if_pos hdom] at hM
+                                  · rw [ite_eq_left hdom] at hM
                                     have hev : (HolFfiName.sharedMem HolShmemOp.mappedRead,
                                         [(0 : BitVec 8)],
                                         HolByte.wordToBytes wordAddress false) = a :=
@@ -2234,12 +2234,12 @@ private theorem mrecVisNoTraceAux {width : Nat} {σ : Type} [NeZero width]
                                             show s.shMemaddrs wordAddress from hdom⟩)
                                           rfl hY hlen)
                                     simpa only [← hev] using hres
-                                  · rw [if_neg hdom] at hM
+                                  · rw [ite_eq_right hdom] at hM
                                     exact (retNeTauIterVis hM).elim
-                                · rw [if_neg hb] at hM
+                                · rw [ite_eq_right hb] at hM
                                   by_cases hdom :
                                       (bstHOL s).shMemaddrs (panByteAlignHOL wordAddress)
-                                  · rw [if_pos hdom] at hM
+                                  · rw [ite_eq_left hdom] at hM
                                     have hev : (HolFfiName.sharedMem HolShmemOp.mappedRead,
                                         [BitVec.ofNat 8 (nbOpHOL operation)],
                                         HolByte.wordToBytes wordAddress false) = a :=
@@ -2270,7 +2270,7 @@ private theorem mrecVisNoTraceAux {width : Nat} {σ : Type} [NeZero width]
                                               from hdom⟩)
                                           rfl hY hlen)
                                     simpa only [← hev] using hres
-                                  · rw [if_neg hdom] at hM
+                                  · rw [ite_eq_right hdom] at hM
                                     exact (retNeTauIterVis hM).elim
                         | rStruct _ =>
                             dsimp only at hM
@@ -2310,9 +2310,9 @@ private theorem mrecVisNoTraceAux {width : Nat} {σ : Type} [NeZero width]
                             | word wordValue =>
                                 dsimp only at hM
                                 by_cases hb : nbOpHOL operation = 0
-                                · rw [if_pos hb] at hM
+                                · rw [ite_eq_left hb] at hM
                                   by_cases hdom : (bstHOL s).shMemaddrs wordAddress
-                                  · rw [if_pos hdom] at hM
+                                  · rw [ite_eq_left hdom] at hM
                                     let eventBytes :=
                                       HolByte.wordToBytes wordValue false ++
                                         HolByte.wordToBytes wordAddress false
@@ -2344,14 +2344,14 @@ private theorem mrecVisNoTraceAux {width : Nat} {σ : Type} [NeZero width]
                                           hConst ha hv
                                           (Or.inl ⟨hb,
                                             show s.shMemaddrs wordAddress from hdom⟩)
-                                          (by rw [if_pos hb]) hY hlen)
+                                          (by rw [ite_eq_left hb]) hY hlen)
                                     simpa only [← hev] using hres
-                                  · rw [if_neg hdom] at hM
+                                  · rw [ite_eq_right hdom] at hM
                                     exact (retNeTauIterVis hM).elim
-                                · rw [if_neg hb] at hM
+                                · rw [ite_eq_right hb] at hM
                                   by_cases hdom :
                                       (bstHOL s).shMemaddrs (panByteAlignHOL wordAddress)
-                                  · rw [if_pos hdom] at hM
+                                  · rw [ite_eq_left hdom] at hM
                                     let eventBytes :=
                                       (HolByte.wordToBytes wordValue false).take
                                           (nbOpHOL operation) ++
@@ -2383,9 +2383,9 @@ private theorem mrecVisNoTraceAux {width : Nat} {σ : Type} [NeZero width]
                                           (Or.inr ⟨hb,
                                             show s.shMemaddrs (panByteAlignHOL wordAddress)
                                               from hdom⟩)
-                                          (by rw [if_neg hb]) hY hlen)
+                                          (by rw [ite_eq_right hb]) hY hlen)
                                     simpa only [← hev] using hres
-                                  · rw [if_neg hdom] at hM
+                                  · rw [ite_eq_right hdom] at hM
                                     exact (retNeTauIterVis hM).elim
                         | rStruct _ =>
                             dsimp only at hM
@@ -2487,7 +2487,7 @@ private theorem mrecVisNoTraceAux {width : Nat} {σ : Type} [NeZero width]
                                                                 simp only [hr2] at hM
                                                                 by_cases hExpl :
                                                                     functionName.explode ≠ []
-                                                                · rw [if_pos hExpl] at hM
+                                                                · rw [ite_eq_left hExpl] at hM
                                                                   have hev :
                                                                       (HolFfiName.extCall
                                                                           functionName,
@@ -2557,7 +2557,7 @@ private theorem mrecVisNoTraceAux {width : Nat} {σ : Type} [NeZero width]
                                                                           hRead1Full hRead2Full hY
                                                                           hlen)
                                                                   simpa only [← hev] using hres
-                                                                · rw [if_neg hExpl] at hM
+                                                                · rw [ite_eq_right hExpl] at hM
                                                                   exact (retNeTauIterVis hM).elim
                                                 | rStruct _ =>
                                                     dsimp only at hM

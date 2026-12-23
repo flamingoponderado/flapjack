@@ -135,9 +135,9 @@ theorem compFieldHOL_noLoadGlob {width : Nat} [NeZero width]
   | nil => exact noLoadGlobListHOL_const 0
   | cons shape shapes ih =>
       by_cases hindex : index = 0
-      · simp only [compFieldHOL, hindex, if_true]
+      · simp only [compFieldHOL, hindex, ite_true]
         exact noLoadGlobListHOL_take expressions h (sizeOfShapeHOL shape)
-      · simp only [compFieldHOL, hindex, if_false]
+      · simp only [compFieldHOL, hindex, ite_false]
         exact ih (index - 1) _
           (noLoadGlobListHOL_drop expressions h (sizeOfShapeHOL shape))
 
@@ -150,12 +150,12 @@ theorem loadShapeBytesHOLW_noLoadGlob {width : Nat} [NeZero width]
   | succ count ih =>
       simp only [loadShapeBytesHOLW]
       by_cases hzero : address == 0
-      · rw [if_pos hzero]
+      · rw [ite_eq_left hzero]
         refine noLoadGlobListHOL_append
           ([CrepExpHOL.load value] : List (CrepExpHOL width)) _
           (noLoadGlobListHOL_singleton _ (noLoadGlobHOL_load value h))
           (ih (address + BitVec.ofNat width (width / 8)))
-      · rw [if_neg hzero]
+      · rw [ite_eq_right hzero]
         refine noLoadGlobListHOL_append
           ([CrepExpHOL.load (CrepExpHOL.op BinOp.add [value, CrepExpHOL.const address])] :
             List (CrepExpHOL width)) _

@@ -31,7 +31,7 @@ theorem butlast_length {α : Type} (xs : List α) :
     | nil => rfl
     | cons y ys =>
       have h1 : holButlast (x :: y :: ys) = x :: holButlast (y :: ys) := by
-        simp only [holButlast, List.cons_ne_nil, if_false]
+        simp only [holButlast, List.cons_ne_nil, ite_false]
       rw [h1, List.length_cons, ih, List.length_cons]
       simp
 
@@ -46,7 +46,7 @@ theorem butlast_tl {α : Type} (xs : List α) :
     | nil => rfl
     | cons y ys =>
       have h1 : holButlast (x :: y :: ys) = x :: holButlast (y :: ys) := by
-        simp only [holButlast, List.cons_ne_nil, if_false]
+        simp only [holButlast, List.cons_ne_nil, ite_false]
       rw [h1]
       rfl
 
@@ -59,15 +59,15 @@ theorem butlast_append {α : Type} (xs ys : List α) :
   | nil =>
     cases ys with
     | nil => rfl
-    | cons y ys => simp only [List.nil_append, holButlast, List.cons_ne_nil, if_false]
+    | cons y ys => simp only [List.nil_append, holButlast, List.cons_ne_nil, ite_false]
   | cons x xs ih =>
     cases ys with
-    | nil => simp only [List.append_nil, holButlast, if_true]
+    | nil => simp only [List.append_nil, holButlast, ite_true]
     | cons y ys =>
       have h1 : holButlast (x :: (xs ++ y :: ys)) = x :: holButlast (xs ++ y :: ys) := by
-        simp only [holButlast, List.append_eq_nil_iff, List.cons_ne_nil, and_false, if_false]
+        simp only [holButlast, List.append_eq_nil_iff, List.cons_ne_nil, and_false, ite_false]
       rw [List.cons_append, h1, ih]
-      simp only [List.cons_ne_nil, if_false]
+      simp only [List.cons_ne_nil, ite_false]
       rfl
 
 /-- Exact port of HOL `list_size_butlast`
@@ -82,7 +82,7 @@ theorem list_size_butlast {α : Type} (xs : List α) (f : α → Nat) :
     | nil => simp [holButlast, listSizeHOL]
     | cons y ys =>
       have h1 : holButlast (x :: y :: ys) = x :: holButlast (y :: ys) := by
-        simp only [holButlast, List.cons_ne_nil, if_false]
+        simp only [holButlast, List.cons_ne_nil, ite_false]
       rw [h1]
       simp only [listSizeHOL] at ih ⊢
       omega

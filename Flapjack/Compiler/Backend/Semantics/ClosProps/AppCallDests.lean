@@ -145,7 +145,7 @@ theorem anyDests_callDests_appDests (xs : List Exp) :
     unfold appCallDests
     rw [ih1, ih2]
     simp only [Option.some.injEq, reduceIte, Bool.false_eq_true]
-    rw [if_neg (by simp)]
+    rw [ite_eq_right (by simp)]
     simp only [Set.empty_union, Set.union_assoc, Set.union_left_comm, Set.union_comm]
   · intro functions body ih1 ih2
     have hmap : (functions.attach.map (fun x => x.val.2)) = functions.map Prod.snd := by

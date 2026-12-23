@@ -52,7 +52,7 @@ theorem sptSize_sptDelete {α : Type} (n : Nat) (t : Spt α) :
   by_cases outside : sptLookup n t = none
   · have notmem : ¬ sptDomain t n := by
       simp [sptDomain, outside]
-    rw [if_pos outside]
+    rw [ite_eq_left outside]
     congr 1
     funext x
     apply propext
@@ -64,7 +64,7 @@ theorem sptSize_sptDelete {α : Type} (n : Nat) (t : Spt α) :
       intro same
       rw [same] at inside
       exact notmem inside
-  · rw [if_neg outside]
+  · rw [ite_eq_right outside]
     have mem : sptDomain t n := by
       cases h : sptLookup n t with
       | none => exact absurd h outside

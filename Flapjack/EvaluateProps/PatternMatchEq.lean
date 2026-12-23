@@ -87,7 +87,7 @@ private theorem pmatchEQ_con_none (envC : Namespace ModN ConN (Nat × Stamp))
     | none =>
       simp only [pmatch]
       by_cases hlen : xs.length = ys.length
-      · simp only [hlen, beq_iff_eq, if_true, ne_eq]
+      · simp only [hlen, beq_iff_eq, ite_true, ne_eq]
         constructor
         · intro h
           exact ⟨ys, rfl, rfl, h⟩
@@ -95,7 +95,7 @@ private theorem pmatchEQ_con_none (envC : Namespace ModN ConN (Nat × Stamp))
           obtain ⟨ys', hval, hlen', hpl⟩ := h
           cases hval
           exact hpl
-      · simp only [hlen, beq_iff_eq, if_false, ne_eq]
+      · simp only [hlen, beq_iff_eq, ite_false, ne_eq]
         constructor
         · intro h
           exact absurd h (by simp)

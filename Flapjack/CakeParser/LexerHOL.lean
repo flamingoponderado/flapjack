@@ -119,9 +119,9 @@ theorem readCharAs3Digits_reduces (str0 : List HolChar) (c : HolChar)
     str0.length = str.length + 3 := by
   unfold readCharAs3Digits at h
   by_cases hsmall : (str0.take 3).length < 3
-  · simp only [hsmall, if_true] at h
+  · simp only [hsmall, ite_true] at h
     exact absurd h (by simp)
-  · simp only [hsmall, if_false] at h
+  · simp only [hsmall, ite_false] at h
     cases hv : threeDigitsValue (str0.take 3) with
     | none =>
       simp only [hv] at h
@@ -129,7 +129,7 @@ theorem readCharAs3Digits_reduces (str0 : List HolChar) (c : HolChar)
     | some ci =>
       simp only [hv] at h
       by_cases hlt : ci < 256
-      · simp only [hlt, if_true] at h
+      · simp only [hlt, ite_true] at h
         have hpair : (BitVec.ofNat 8 ci, str0.drop 3) = (c, str) := Option.some.inj h
         obtain ⟨_, hstr⟩ := (Prod.mk.injEq ..).mp hpair
         rw [← hstr]
@@ -137,7 +137,7 @@ theorem readCharAs3Digits_reduces (str0 : List HolChar) (c : HolChar)
         have hge : 3 ≤ str0.length := by omega
         have hdrop : (str0.drop 3).length = str0.length - 3 := List.length_drop ..
         omega
-      · simp only [hlt, if_false] at h
+      · simp only [hlt, ite_false] at h
         exact absurd h (by simp)
 
 /-- The character produced by a backslash escape: `\\`, `\"`, and `\a`..`\r`;
@@ -216,17 +216,17 @@ theorem readStringHOL_thm :
       | c :: cs, hlen =>
         unfold readStringHOL at h
         by_cases hq : c = 34
-        · simp only [hq, if_true, Prod.mk.injEq] at h
+        · simp only [hq, ite_true, Prod.mk.injEq] at h
           obtain ⟨_, _, rfl⟩ := h
           simp only [List.length_cons]
           omega
-        · simp only [hq, if_false] at h
+        · simp only [hq, ite_false] at h
           by_cases hnl : c = 10
-          · simp only [hnl, if_true, Prod.mk.injEq] at h
+          · simp only [hnl, ite_true, Prod.mk.injEq] at h
             obtain ⟨_, _, rfl⟩ := h
             simp only [List.length_cons]
             omega
-          · simp only [hnl, if_false] at h
+          · simp only [hnl, ite_false] at h
             split at h
             · have hlt : cs.length < n := by
                 have : (c :: cs).length = n := hlen
@@ -256,13 +256,13 @@ theorem readStringHOL_thm :
                 | none =>
                   simp only [hv] at h
                   by_cases hd : holIsDigit x
-                  · simp only [hd, if_true] at h
+                  · simp only [hd, ite_true] at h
                     by_cases hshort : (x :: rest).length < 3
-                    · simp only [hshort, if_true, Prod.mk.injEq] at h
+                    · simp only [hshort, ite_true, Prod.mk.injEq] at h
                       obtain ⟨_, _, rfl⟩ := h
                       simp only [List.length_cons]
                       omega
-                    · simp only [hshort, if_false] at h
+                    · simp only [hshort, ite_false] at h
                       cases htv : threeDigitsValue (x :: rest) with
                       | none =>
                         simp only [htv] at h
@@ -272,7 +272,7 @@ theorem readStringHOL_thm :
                       | some ci =>
                         simp only [htv] at h
                         by_cases hci : ci < 256
-                        · simp only [hci, if_true] at h
+                        · simp only [hci, ite_true] at h
                           have hlt : ((x :: rest).drop 3).length < n := by
                             have h2 : ((x :: rest).drop 3).length =
                                 (x :: rest).length - 3 := List.length_drop ..
@@ -286,7 +286,7 @@ theorem readStringHOL_thm :
                             x1 x2 h
                           simp at this ⊢
                           omega
-                        · simp only [hci, if_false, Prod.mk.injEq] at h
+                        · simp only [hci, ite_false, Prod.mk.injEq] at h
                           obtain ⟨_, _, rfl⟩ := h
                           simp only [List.length_cons]
                           omega
@@ -335,7 +335,7 @@ theorem skipCommentHOL_thm :
       | x :: y :: xs, hlen =>
         simp only [skipCommentHOL] at h
         by_cases hopen : ([x, y] : List HolChar) = [40, 42]
-        · simp only [hopen, if_true] at h
+        · simp only [hopen, ite_true] at h
           have hlt : xs.length < n := by
             have : (x :: y :: xs).length = n := hlen
             simp at this ⊢
@@ -344,15 +344,15 @@ theorem skipCommentHOL_thm :
           have := hrec (d + 1) (nextLoc 2 l) l' str h
           simp at this ⊢
           omega
-        · simp only [hopen, if_false] at h
+        · simp only [hopen, ite_false] at h
           by_cases hclose : ([x, y] : List HolChar) = [42, 41]
-          · simp only [hclose, if_true] at h
+          · simp only [hclose, ite_true] at h
             by_cases hd : d = 0
-            · simp only [hd, if_true] at h
+            · simp only [hd, ite_true] at h
               cases h
               simp only [List.length_cons]
               omega
-            · simp only [hd, if_false] at h
+            · simp only [hd, ite_false] at h
               have hlt : xs.length < n := by
                 have : (x :: y :: xs).length = n := hlen
                 simp at this ⊢
@@ -361,18 +361,18 @@ theorem skipCommentHOL_thm :
               have := hrec (d - 1) (nextLoc 2 l) l' str h
               simp at this ⊢
               omega
-          · simp only [hclose, if_false] at h
+          · simp only [hclose, ite_false] at h
             have hlt : (y :: xs).length < n := by
               have : (x :: y :: xs).length = n := hlen
               simp at this ⊢
               omega
             have hrec := ih (y :: xs).length hlt (y :: xs) rfl
             by_cases hnl : x.toNat = 10
-            · simp only [hnl, if_true] at h
+            · simp only [hnl, ite_true] at h
               have := hrec d (nextLine l) l' str h
               simp at this ⊢
               omega
-            · simp only [hnl, if_false] at h
+            · simp only [hnl, ite_false] at h
               have := hrec d (nextLoc 1 l) l' str h
               simp at this ⊢
               omega
@@ -545,26 +545,26 @@ private theorem readIdentHOL_less_aux (n : Nat) :
       rfl
     | cons c str =>
       simp only [List.length_cons] at hlen
-      rw [if_neg (by simp)]
+      rw [ite_eq_right (by simp)]
       rw [readIdentHOL.eq_def] at h
       dsimp only at h
       by_cases hsingle : isSingleCharSymbol c = true
-      · rw [if_pos hsingle] at h
+      · rw [ite_eq_left hsingle] at h
         by_cases hempty : acc.isEmpty = true
-        · rw [if_pos hempty] at h
+        · rw [ite_eq_left hempty] at h
           simp only [Prod.mk.injEq] at h
           obtain ⟨_, _, hrest⟩ := h
           subst hrest
           simp only [List.length_cons]
           omega
-        · rw [if_neg hempty] at h
+        · rw [ite_eq_right hempty] at h
           simp only [Prod.mk.injEq] at h
           obtain ⟨_, _, hrest⟩ := h
           subst hrest
           simp only [List.length_cons]
           omega
       · by_cases hsym : isSymbolChar c = true
-        · rw [if_neg hsingle, if_pos hsym] at h
+        · rw [ite_eq_right hsingle, ite_eq_left hsym] at h
           cases hrw : readWhile isSymbolChar str [c] with
           | mk nw restw =>
             have hle := readWhile_thm isSymbolChar str [c] restw nw hrw
@@ -572,18 +572,18 @@ private theorem readIdentHOL_less_aux (n : Nat) :
             simp only [List.length_cons]
             unfold readIdentRetHOL at h
             by_cases hempty : acc.isEmpty = true
-            · rw [if_pos hempty] at h
+            · rw [ite_eq_left hempty] at h
               simp only [Prod.mk.injEq] at h
               obtain ⟨_, _, hrest⟩ := h
               subst hrest
               omega
-            · rw [if_neg hempty] at h
+            · rw [ite_eq_right hempty] at h
               simp only [Prod.mk.injEq] at h
               obtain ⟨_, _, hrest⟩ := h
               subst hrest
               omega
         · by_cases halpha : isAlphaChar c = true
-          · rw [if_neg hsingle, if_neg hsym, if_pos halpha] at h
+          · rw [ite_eq_right hsingle, ite_eq_right hsym, ite_eq_left halpha] at h
             simp only [List.length_cons]
             have hle := readWhile_thm isAlphaNumPrimeChar str [c]
               (readWhile isAlphaNumPrimeChar str [c]).2
@@ -592,12 +592,12 @@ private theorem readIdentHOL_less_aux (n : Nat) :
             case h_1 =>
               unfold readIdentRetHOL at h
               by_cases hempty : acc.isEmpty = true
-              · rw [if_pos hempty] at h
+              · rw [ite_eq_left hempty] at h
                 simp only [Prod.mk.injEq] at h
                 obtain ⟨_, _, hrest⟩ := h
                 subst hrest
                 omega
-              · rw [if_neg hempty] at h
+              · rw [ite_eq_right hempty] at h
                 simp only [Prod.mk.injEq] at h
                 obtain ⟨_, _, hrest⟩ := h
                 subst hrest
@@ -608,31 +608,31 @@ private theorem readIdentHOL_less_aux (n : Nat) :
               rw [hcons] at hle
               simp only [List.length_cons] at hle
               by_cases hdot : head = 46
-              · rw [if_pos hdot] at h
+              · rw [ite_eq_left hdot] at h
                 have hih := ih tail.length (by omega) tail rfl
                   (nextLoc (readWhile isAlphaNumPrimeChar str [c]).1.length loc)
                   ((readWhile isAlphaNumPrimeChar str [c]).1 :: acc) s l rest h
                 by_cases htail : tail = []
-                · rw [if_pos htail] at hih
+                · rw [ite_eq_left htail] at hih
                   subst hih
                   simp only [List.length_nil]
                   omega
-                · rw [if_neg htail] at hih
+                · rw [ite_eq_right htail] at hih
                   omega
-              · rw [if_neg hdot] at h
+              · rw [ite_eq_right hdot] at h
                 unfold readIdentRetHOL at h
                 by_cases hempty : acc.isEmpty = true
-                · rw [if_pos hempty] at h
+                · rw [ite_eq_left hempty] at h
                   simp only [Prod.mk.injEq] at h
                   obtain ⟨_, _, hrest⟩ := h
                   subst hrest
                   omega
-                · rw [if_neg hempty] at h
+                · rw [ite_eq_right hempty] at h
                   simp only [Prod.mk.injEq] at h
                   obtain ⟨_, _, hrest⟩ := h
                   subst hrest
                   omega
-          · rw [if_neg hsingle, if_neg hsym, if_neg halpha] at h
+          · rw [ite_eq_right hsingle, ite_eq_right hsym, ite_eq_right halpha] at h
             simp only [Prod.mk.injEq] at h
             obtain ⟨_, _, hrest⟩ := h
             subst hrest
@@ -748,7 +748,7 @@ private theorem readIdentHOL_snd_lt (xs : List HolChar) (l : Locn)
     (readIdentHOL xs l acc).2.2.length < xs.length := by
   have hless := readIdentHOL_less xs l acc (readIdentHOL xs l acc).1
     (readIdentHOL xs l acc).2.1 (readIdentHOL xs l acc).2.2 rfl
-  rw [if_neg hne] at hless
+  rw [ite_eq_right hne] at hless
   exact hless
 
 /-- Flapjack helper: the tail of a list is no longer than the list. -/
@@ -786,14 +786,14 @@ theorem nextSymHOL_less :
   | case3 c str loc hnl hsp ih =>
     intro s l' rest h
     rw [nextSymHOL] at h
-    rw [if_neg hnl, if_pos hsp] at h
+    rw [ite_eq_right hnl, ite_eq_left hsp] at h
     have := ih s l' rest h
     simp only [List.length_cons]
     omega
   | case4 c str loc tl hnl hsp hdig h0w htail =>
     intro s l' rest h
     rw [nextSymHOL] at h
-    rw [if_neg hnl, if_neg hsp, if_pos hdig, if_pos h0w] at h
+    rw [ite_eq_right hnl, ite_eq_right hsp, ite_eq_left hdig, ite_eq_left h0w] at h
     have htail' : str.tail = [] := htail
     rw [htail'] at h
     dsimp only at h
@@ -805,11 +805,11 @@ theorem nextSymHOL_less :
   | case5 c str loc tl hnl hsp hdig h0w x rest0 htail hdigx =>
     intro s l' rest h
     rw [nextSymHOL] at h
-    rw [if_neg hnl, if_neg hsp, if_pos hdig, if_pos h0w] at h
+    rw [ite_eq_right hnl, ite_eq_right hsp, ite_eq_left hdig, ite_eq_left h0w] at h
     have htail' : str.tail = x :: rest0 := htail
     rw [htail'] at h
     dsimp only at h
-    rw [if_pos hdigx] at h
+    rw [ite_eq_left hdigx] at h
     simp only [Option.some.injEq, Prod.mk.injEq] at h
     obtain ⟨_, _, hrest⟩ := h
     subst hrest
@@ -823,12 +823,12 @@ theorem nextSymHOL_less :
   | case6 c str loc tl hnl hsp hdig h0w rest0 htail hnd =>
     intro s l' rest h
     rw [nextSymHOL] at h
-    rw [if_neg hnl, if_neg hsp, if_pos hdig, if_pos h0w] at h
+    rw [ite_eq_right hnl, ite_eq_right hsp, ite_eq_left hdig, ite_eq_left h0w] at h
     have htail' : str.tail = 120 :: rest0 := htail
     rw [htail'] at h
     dsimp only at h
-    rw [if_neg hnd] at h
-    rw [if_pos rfl] at h
+    rw [ite_eq_right hnd] at h
+    rw [ite_eq_left rfl] at h
     simp only [Option.some.injEq, Prod.mk.injEq] at h
     obtain ⟨_, _, hrest⟩ := h
     subst hrest
@@ -842,12 +842,12 @@ theorem nextSymHOL_less :
   | case7 c str loc tl hnl hsp hdig h0w x rest0 htail hnd hx =>
     intro s l' rest h
     rw [nextSymHOL] at h
-    rw [if_neg hnl, if_neg hsp, if_pos hdig, if_pos h0w] at h
+    rw [ite_eq_right hnl, ite_eq_right hsp, ite_eq_left hdig, ite_eq_left h0w] at h
     have htail' : str.tail = x :: rest0 := htail
     rw [htail'] at h
     dsimp only at h
-    rw [if_neg hnd] at h
-    rw [if_neg hx] at h
+    rw [ite_eq_right hnd] at h
+    rw [ite_eq_right hx] at h
     simp only [Option.some.injEq, Prod.mk.injEq] at h
     obtain ⟨_, _, hrest⟩ := h
     subst hrest
@@ -860,7 +860,7 @@ theorem nextSymHOL_less :
   | case8 c str loc hnl hsp hdig h0w h0x =>
     intro s l' rest h
     rw [nextSymHOL] at h
-    rw [if_neg hnl, if_neg hsp, if_pos hdig, if_neg h0w, if_pos h0x] at h
+    rw [ite_eq_right hnl, ite_eq_right hsp, ite_eq_left hdig, ite_eq_right h0w, ite_eq_left h0x] at h
     simp only [Option.some.injEq, Prod.mk.injEq] at h
     obtain ⟨_, _, hrest⟩ := h
     subst hrest
@@ -871,7 +871,7 @@ theorem nextSymHOL_less :
   | case9 c str loc hnl hsp hdig h0w h0x =>
     intro s l' rest h
     rw [nextSymHOL] at h
-    rw [if_neg hnl, if_neg hsp, if_pos hdig, if_neg h0w, if_neg h0x] at h
+    rw [ite_eq_right hnl, ite_eq_right hsp, ite_eq_left hdig, ite_eq_right h0w, ite_eq_right h0x] at h
     simp only [Option.some.injEq, Prod.mk.injEq] at h
     obtain ⟨_, _, hrest⟩ := h
     subst hrest
@@ -881,7 +881,7 @@ theorem nextSymHOL_less :
   | case10 c str loc hnl hsp hnd htil =>
     intro s l' rest h
     rw [nextSymHOL] at h
-    rw [if_neg hnl, if_neg hsp, if_neg hnd, if_pos htil] at h
+    rw [ite_eq_right hnl, ite_eq_right hsp, ite_eq_right hnd, ite_eq_left htil] at h
     simp only [Option.some.injEq, Prod.mk.injEq] at h
     obtain ⟨_, _, hrest⟩ := h
     subst hrest
@@ -891,8 +891,8 @@ theorem nextSymHOL_less :
   | case11 str loc h1 h2 h3 h4 =>
     intro s l' rest h
     rw [nextSymHOL] at h
-    rw [if_neg h1, if_neg h2, if_neg h3, if_neg h4] at h
-    rw [if_pos rfl] at h
+    rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4] at h
+    rw [ite_eq_left rfl] at h
     simp only [Option.some.injEq, Prod.mk.injEq] at h
     obtain ⟨_, _, hrest⟩ := h
     subst hrest
@@ -902,8 +902,8 @@ theorem nextSymHOL_less :
   | case12 str loc h1 h2 h3 h4 h5 =>
     intro s l' rest h
     rw [nextSymHOL] at h
-    rw [if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5] at h
-    rw [if_pos rfl] at h
+    rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5] at h
+    rw [ite_eq_left rfl] at h
     simp only [Option.some.injEq, Prod.mk.injEq] at h
     obtain ⟨_, _, hrest⟩ := h
     subst hrest
@@ -914,8 +914,8 @@ theorem nextSymHOL_less :
   | case13 c str loc h1 h2 h3 h4 h5 h6 h7 =>
     intro s l' rest h
     rw [nextSymHOL] at h
-    rw [if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6] at h
-    rw [if_pos h7] at h
+    rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_right h6] at h
+    rw [ite_eq_left h7] at h
     simp only [Option.some.injEq, Prod.mk.injEq] at h
     obtain ⟨_, _, hrest⟩ := h
     subst hrest
@@ -925,8 +925,8 @@ theorem nextSymHOL_less :
   | case14 c str loc h1 h2 h3 h4 h5 h6 h7 h8 =>
     intro s l' rest h
     rw [nextSymHOL] at h
-    rw [if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6, if_neg h7] at h
-    rw [if_pos h8] at h
+    rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_right h6, ite_eq_right h7] at h
+    rw [ite_eq_left h8] at h
     simp only [Option.some.injEq, Prod.mk.injEq] at h
     obtain ⟨_, _, hrest⟩ := h
     subst hrest
@@ -938,9 +938,9 @@ theorem nextSymHOL_less :
   | case15 c str loc h1 h2 h3 h4 h5 h6 h7 h8 h9 =>
     intro s l' rest h
     rw [nextSymHOL] at h
-    rw [if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6, if_neg h7,
-      if_neg h8] at h
-    rw [if_pos h9] at h
+    rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_right h6, ite_eq_right h7,
+      ite_eq_right h8] at h
+    rw [ite_eq_left h9] at h
     simp only [Option.some.injEq, Prod.mk.injEq] at h
     obtain ⟨_, _, hrest⟩ := h
     subst hrest
@@ -951,9 +951,9 @@ theorem nextSymHOL_less :
   | case16 c str loc tl h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 =>
     intro s l' rest h
     rw [nextSymHOL] at h
-    rw [if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6, if_neg h7,
-      if_neg h8, if_neg h9] at h
-    rw [if_pos h10] at h
+    rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_right h6, ite_eq_right h7,
+      ite_eq_right h8, ite_eq_right h9] at h
+    rw [ite_eq_left h10] at h
     rw [h11] at h
     dsimp only at h
     simp only [Option.some.injEq, Prod.mk.injEq] at h
@@ -964,9 +964,9 @@ theorem nextSymHOL_less :
   | case17 c str loc tl h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 rest' loc' hsc ih =>
     intro s l' rest h
     rw [nextSymHOL] at h
-    rw [if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6, if_neg h7,
-      if_neg h8, if_neg h9] at h
-    rw [if_pos h10] at h
+    rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_right h6, ite_eq_right h7,
+      ite_eq_right h8, ite_eq_right h9] at h
+    rw [ite_eq_left h10] at h
     rw [hsc] at h
     dsimp only at h
     have hle := skipCommentHOL_thm str.tail 0 (nextLoc 2 loc) loc' rest' hsc
@@ -977,9 +977,9 @@ theorem nextSymHOL_less :
   | case18 str loc h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 =>
     intro s l' rest h
     rw [nextSymHOL] at h
-    rw [if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6, if_neg h7,
-      if_neg h8, if_neg h9, if_neg h10] at h
-    rw [if_pos rfl] at h
+    rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_right h6, ite_eq_right h7,
+      ite_eq_right h8, ite_eq_right h9, ite_eq_right h10] at h
+    rw [ite_eq_left rfl] at h
     simp only [Option.some.injEq, Prod.mk.injEq] at h
     obtain ⟨_, _, hrest⟩ := h
     subst hrest
@@ -988,8 +988,8 @@ theorem nextSymHOL_less :
   | case19 c str loc h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 =>
     intro s l' rest h
     rw [nextSymHOL] at h
-    rw [if_neg h1, if_neg h2, if_neg h3, if_neg h4, if_neg h5, if_neg h6, if_neg h7,
-      if_neg h8, if_neg h9, if_neg h10, if_neg h11] at h
+    rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5, ite_eq_right h6, ite_eq_right h7,
+      ite_eq_right h8, ite_eq_right h9, ite_eq_right h10, ite_eq_right h11] at h
     simp only [Option.some.injEq, Prod.mk.injEq] at h
     obtain ⟨_, _, hrest⟩ := h
     subst hrest
@@ -1126,7 +1126,7 @@ private theorem lexAux_length (acc : List (Token × Locs)) (depth : Nat)
       have hless := nextTokenHOL_less tok loc (.locs l1 l2) rest0 input htok
       rw [lexAux.eq_def, htok] at h
       simp only [] at h
-      rw [if_pos hsemi] at h
+      rw [ite_eq_left hsemi] at h
       simp only [Option.some.injEq, Prod.mk.injEq] at h
       obtain ⟨_, _, hrest⟩ := h
       subst hrest
@@ -1136,7 +1136,7 @@ private theorem lexAux_length (acc : List (Token × Locs)) (depth : Nat)
       have hless := nextTokenHOL_less tok loc (.locs l1 l2) rest0 input htok
       rw [lexAux.eq_def, htok] at h
       simp only [] at h
-      rw [if_neg hnsemi] at h
+      rw [ite_eq_right hnsemi] at h
       have hweak := (ih h).2
       exact ⟨fun _ => Nat.lt_of_le_of_lt hweak hless,
         Nat.le_trans hweak (Nat.le_of_lt hless)⟩
@@ -1289,13 +1289,13 @@ private theorem lexAuxAltThmGeneral (acc : List (Symbol × Locs)) (depth : Nat)
           some (((tok, .locs l1 l2) :: acc).reverse, nextLoc 1 l2, rest0) := by
         rw [lexAuxAlt.eq_def, htok]
         simp only []
-        rw [if_pos hsemi]
+        rw [ite_eq_left hsemi]
       have h2 : lexAux (acc.map tokenOfSymLoc) depth input loc =
           some (((tokenOfSymbol tok, .locs l1 l2) :: acc.map tokenOfSymLoc).reverse,
             nextLoc 1 l2, rest0) := by
         rw [lexAux.eq_def, hnt]
         simp only []
-        rw [if_pos htokT]
+        rw [ite_eq_left htokT]
       simp only [h1, h2, List.map_reverse,
         List.reverse_cons, List.map_append, List.map_cons, List.map_nil, tokenOfSymLoc]
   | case3 acc depth input loc tok l1 l2 rest0 htok =>
@@ -1325,13 +1325,13 @@ private theorem lexAuxAltThmGeneral (acc : List (Symbol × Locs)) (depth : Nat)
             (nextLoc 1 l2) := by
         rw [lexAuxAlt.eq_def, htok]
         simp only []
-        rw [if_neg hnsemi]
+        rw [ite_eq_right hnsemi]
       have h2 : lexAux (acc.map tokenOfSymLoc) depth input loc =
           lexAux ((tokenOfSymbol tok, .locs l1 l2) :: acc.map tokenOfSymLoc)
             (lexSymbolDepthAfter tok depth) rest0 (nextLoc 1 l2) := by
         rw [lexAux.eq_def, hnt]
         simp only []
-        rw [if_neg htokT]
+        rw [ite_eq_right htokT]
         rw [hd]
       simp only [h1, h2]
       exact ih
@@ -1392,7 +1392,7 @@ private theorem lexAuxAlt_length (acc : List (Symbol × Locs)) (depth : Nat)
       have hless := nextSymHOL_less input loc tok (.locs l1 l2) rest0 htok
       rw [lexAuxAlt.eq_def, htok] at h
       simp only [] at h
-      rw [if_pos hsemi] at h
+      rw [ite_eq_left hsemi] at h
       simp only [Option.some.injEq, Prod.mk.injEq] at h
       obtain ⟨_, _, hrest⟩ := h
       subst hrest
@@ -1402,7 +1402,7 @@ private theorem lexAuxAlt_length (acc : List (Symbol × Locs)) (depth : Nat)
       have hless := nextSymHOL_less input loc tok (.locs l1 l2) rest0 htok
       rw [lexAuxAlt.eq_def, htok] at h
       simp only [] at h
-      rw [if_neg hnsemi] at h
+      rw [ite_eq_right hnsemi] at h
       have hweak := (ih h).2
       exact ⟨fun _ => Nat.lt_of_le_of_lt hweak hless,
         Nat.le_trans hweak (Nat.le_of_lt hless)⟩

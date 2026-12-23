@@ -46,8 +46,8 @@ theorem storeAlloc_type_sound
     rw [show (tenvS.update (store.length, st)).lookup loc =
       FUPDATE tenvS.lookup (store.length, st) loc from rfl, FUPDATE]
     by_cases h : store.length = loc
-    · rw [if_pos (beq_iff_eq.mpr h), if_pos h.symm]
-    · rw [if_neg (beq_iff_eq.not.mpr h), if_neg (by omega)]
+    · rw [ite_eq_left (beq_iff_eq.mpr h), ite_eq_left h.symm]
+    · rw [ite_eq_right (beq_iff_eq.not.mpr h), ite_eq_right (by omega)]
   refine ⟨store ++ [sv], tenvS.update (store.length, st), store.length, ?_, ?_, ?_, ?_⟩
   · refine ⟨empty.update (store.length, st), ?_, ?_⟩
     · cases tenvS with
@@ -83,7 +83,7 @@ theorem storeAlloc_type_sound
         simp [storeLookup, List.getElem?_append, hlt]
       have htype : (tenvS.update (store.length, st)).lookup loc = tenvS.lookup loc := by
         rw [hupd]
-        exact if_neg (by omega)
+        exact ite_eq_right (by omega)
       refine ⟨?_, ?_⟩
       · rw [htype, hstore]
         exact (htypes loc).1
@@ -97,7 +97,7 @@ theorem storeAlloc_type_sound
           simp [storeLookup]
         have htype : (tenvS.update (store.length, st)).lookup store.length = some st := by
           rw [hupd]
-          exact if_pos rfl
+          exact ite_eq_left rfl
         refine ⟨?_, ?_⟩
         · constructor
           · intro _
@@ -121,11 +121,11 @@ theorem storeAlloc_type_sound
         have hstoreS : storeLookup loc store = none := by
           rw [storeLookup, List.getElem?_eq_none (by omega)]
         have hstore : storeLookup loc (store ++ [sv]) = none := by
-          rw [storeLookup, List.getElem?_append, if_neg (Nat.not_lt.mpr (Nat.le_of_lt hlt'))]
+          rw [storeLookup, List.getElem?_append, ite_eq_right (Nat.not_lt.mpr (Nat.le_of_lt hlt'))]
           exact hnil
         have htype : (tenvS.update (store.length, st)).lookup loc = tenvS.lookup loc := by
           rw [hupd]
-          exact if_neg (by omega)
+          exact ite_eq_right (by omega)
         refine ⟨?_, ?_⟩
         · constructor
           · intro h
@@ -142,7 +142,7 @@ theorem storeAlloc_type_sound
           rw [hstore] at hv
           exact absurd hv (by simp)
   · rw [hupd]
-    exact if_pos rfl
+    exact ite_eq_left rfl
 
 /-- Canonical-map codec witness for `store_alloc_type_sound`'s constructor map. -/
 theorem holFmapAsFiniteSupportParamWitness_storeAlloc_type_sound_ctMap

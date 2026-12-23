@@ -366,7 +366,7 @@ private theorem extCallEmptyAux {width : Nat} {σ : Type} [NeZero width]
   have hname : fname = Flapjack.Basis.Pure.MlString.MlString.implode [] := by
     rw [← Flapjack.Basis.Pure.MlString.MlString.implode_explode fname, hexp]
   rw [hname]
-  simp only [callFFIHOL, if_true]
+  simp only [callFFIHOL, ite_true]
   rw [ofExactMemExt]
   simp only [extHOL]
   rfl
@@ -494,7 +494,7 @@ private theorem extCallAux {width : Nat} {σ : Type} [NeZero width]
                                                   by_cases hne : fname.explode ≠ []
                                                   · simp only [h0, h1, h2,
                                                       h3, hb1, hb2] at h
-                                                    rw [if_pos hne] at h
+                                                    rw [ite_eq_left hne] at h
                                                     exact absurd h
                                                       (itree_distinct.2.1 _ _ _).symm
                                                   · have hexp : fname.explode = [] := by
@@ -503,7 +503,7 @@ private theorem extCallAux {width : Nat} {σ : Type} [NeZero width]
                                                       rw [hexp]
                                                       simp
                                                     simp only [h0, h1, h2, h3, hb1, hb2] at h
-                                                    rw [if_neg hneg] at h
+                                                    rw [ite_eq_right hneg] at h
                                                     exact extCallEmptyAux
                                                       s res t fname
                                                       configuration
@@ -889,11 +889,11 @@ private theorem shMemLoadAux {width : Nat} {σ : Type} [NeZero width]
                       cases lv with
                       | word _ =>
                           by_cases hbc : nbOpHOL operation = 0
-                          · simp only [haddr, hkv, hbc, if_true] at hr
+                          · simp only [haddr, hkv, hbc, ite_true] at hr
                             by_cases hmem : s.shMemaddrs addr
-                            · simp only [hmem, if_true] at hr
+                            · simp only [hmem, ite_true] at hr
                               exact absurd hr (itree_distinct.2.1 _ _ _).symm
-                            · rw [if_neg hmem] at hr
+                            · rw [ite_eq_right hmem] at hr
                               have hp := (itree_11.1 _ _).mp hr
                               simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
                               obtain ⟨hres, ht⟩ := hp
@@ -903,15 +903,15 @@ private theorem shMemLoadAux {width : Nat} {σ : Type} [NeZero width]
                                 simp only
                                     [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemLoad_source,
                                   PanSemStateFiniteExact.shMemLoadHOLFiniteExact, shMemaddrsExt,
-                                  if_true, if_false,
+                                  ite_true, ite_false,
                                   evalHOLFiniteExtClassical, lookupKvarExt, haddr, hkv, hbc,
                                       hmem],
                                 by simp, by simp, le_rfl⟩⟩
-                          · simp only [haddr, hkv, hbc, if_false] at hr
+                          · simp only [haddr, hkv, hbc, ite_false] at hr
                             by_cases hmem : s.shMemaddrs (panByteAlignHOL addr)
-                            · simp only [hmem, if_true] at hr
+                            · simp only [hmem, ite_true] at hr
                               exact absurd hr (itree_distinct.2.1 _ _ _).symm
-                            · rw [if_neg hmem] at hr
+                            · rw [ite_eq_right hmem] at hr
                               have hp := (itree_11.1 _ _).mp hr
                               simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
                               obtain ⟨hres, ht⟩ := hp
@@ -921,7 +921,7 @@ private theorem shMemLoadAux {width : Nat} {σ : Type} [NeZero width]
                                 simp only
                                     [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemLoad_source,
                                   PanSemStateFiniteExact.shMemLoadHOLFiniteExact, shMemaddrsExt,
-                                  if_false,
+                                  ite_false,
                                   evalHOLFiniteExtClassical, lookupKvarExt, haddr, hkv, hbc,
                                       hmem],
                                 by simp, by simp, le_rfl⟩⟩
@@ -1020,11 +1020,11 @@ private theorem shMemStoreAux {width : Nat} {σ : Type} [NeZero width]
                       cases wsv with
                       | word bytes =>
                           by_cases hbc : nbOpHOL operation = 0
-                          · simp only [hdst, hsrc, hbc, if_true] at hr
+                          · simp only [hdst, hsrc, hbc, ite_true] at hr
                             by_cases hmem : s.shMemaddrs addr
-                            · simp only [hmem, if_true] at hr
+                            · simp only [hmem, ite_true] at hr
                               exact absurd hr (itree_distinct.2.1 _ _ _).symm
-                            · rw [if_neg hmem] at hr
+                            · rw [ite_eq_right hmem] at hr
                               have hp := (itree_11.1 _ _).mp hr
                               simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
                               obtain ⟨hres, ht⟩ := hp
@@ -1034,14 +1034,14 @@ private theorem shMemStoreAux {width : Nat} {σ : Type} [NeZero width]
                                 simp only
                                     [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemStore_total,
                                   shMemStoreHOLExact, shMemaddrsExt,
-                                  if_true, if_false,
+                                  ite_true, ite_false,
                                   evalExtClassical, hdst, hsrc, hbc, hmem, ofExactExt],
                                 by simp, by simp, le_rfl⟩⟩
-                          · simp only [hdst, hsrc, hbc, if_false] at hr
+                          · simp only [hdst, hsrc, hbc, ite_false] at hr
                             by_cases hmem : s.shMemaddrs (panByteAlignHOL addr)
-                            · simp only [hmem, if_true] at hr
+                            · simp only [hmem, ite_true] at hr
                               exact absurd hr (itree_distinct.2.1 _ _ _).symm
-                            · rw [if_neg hmem] at hr
+                            · rw [ite_eq_right hmem] at hr
                               have hp := (itree_11.1 _ _).mp hr
                               simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
                               obtain ⟨hres, ht⟩ := hp
@@ -1051,7 +1051,7 @@ private theorem shMemStoreAux {width : Nat} {σ : Type} [NeZero width]
                                 simp only
                                     [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemStore_total,
                                   shMemStoreHOLExact, shMemaddrsExt,
-                                  if_false,
+                                  ite_false,
                                   evalExtClassical, hdst, hsrc, hbc, hmem, ofExactExt],
                                 by simp, by simp, le_rfl⟩⟩
                   | rStruct fields =>
@@ -1189,7 +1189,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
           simp only [hval] at hr
           cases hvalid : isValidValueBState s kind name v with
           | true =>
-              simp only [hvalid, if_true] at hr
+              simp only [hvalid, ite_true] at hr
               have hp := (itree_11.1 _ _).mp hr
               simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
               obtain ⟨hres, ht⟩ := hp
@@ -1287,7 +1287,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
           simp only [hval] at hr
           by_cases hsize : Flapjack.Pancake.PanLang.sizeOfShapeWithContextHOL s.structs
               (shapeOfHOLExact v) ≤ 32
-          · simp only [hsize, if_pos] at hr
+          · simp only [hsize, ite_eq_left] at hr
             have hp := (itree_11.1 _ _).mp hr
             simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
             obtain ⟨hres, ht⟩ := hp
@@ -1297,9 +1297,9 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
               have hc : Flapjack.Pancake.PanLang.sizeOfShapeWithContextHOL
                   (extHOL s 1 ffi).structs (shapeOfHOLExact v) ≤ 32 := hsize
               simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_return,
-                evalExtClassical, hval, hc, if_pos, emptyLocalsExt],
+                evalExtClassical, hval, hc, ite_eq_left, emptyLocalsExt],
               by simp, by simp, le_rfl⟩⟩
-          · simp only [hsize, if_false] at hr
+          · simp only [hsize, ite_false] at hr
             have hp := (itree_11.1 _ _).mp hr
             simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
             obtain ⟨hres, ht⟩ := hp
@@ -1309,7 +1309,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
               have hc : ¬ Flapjack.Pancake.PanLang.sizeOfShapeWithContextHOL
                   (extHOL s 1 ffi).structs (shapeOfHOLExact v) ≤ 32 := hsize
               simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_return,
-                evalExtClassical, hval, hc, if_false],
+                evalExtClassical, hval, hc, ite_false],
               by simp, by simp, le_rfl⟩⟩
   | store destination source =>
       simp only [hProg, hProgStore] at hr
@@ -1449,7 +1449,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
                         (shapeOfHOLExact v) ≤ 32 := by
                     rw [structsExt]
                     exact hcond
-                  rw [if_pos hcond'],
+                  rw [ite_eq_left hcond'],
                   by simp, by simp, le_rfl⟩⟩
               · simp only [hshape, hvalue, hc] at hr
                 have hp := (itree_11.1 _ _).mp hr
@@ -1469,7 +1469,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
                         (shapeOfHOLExact v) ≤ 32) := by
                     rw [structsExt]
                     exact hcond
-                  rw [if_neg hcond'],
+                  rw [ite_eq_right hcond'],
                   by simp, by simp, le_rfl⟩⟩
   | seq first second =>
       simp only [hProg, hProgSeq] at hr
@@ -1549,7 +1549,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
             subst ht
             exact ⟨1, 1, ⟨fun _ => by
               simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_dec_total,
-                evalExtClassical, hinit, hsFalse, Bool.false_eq_true, if_false],
+                evalExtClassical, hinit, hsFalse, Bool.false_eq_true, ite_false],
               by simp, by simp, le_rfl⟩⟩
   | «while» guard body =>
       rw [@holMrecWhile width ‹NeZero width› guard body s
@@ -1577,7 +1577,7 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
                   · have hz' : ¬(value ≠ 0) := by
                       rw [hz]
                       simp
-                    simp only [hg, hz, if_true] at h
+                    simp only [hg, hz, ite_true] at h
                     have hp := (itree_11.1 _ _).mp h
                     simp only [Sum.inr.injEq, Prod.mk.injEq] at hp
                     obtain ⟨hres, ht⟩ := hp
@@ -1586,9 +1586,9 @@ private theorem mrecRetEvaluateAux {width : Nat} {σ : Type} [NeZero width] :
                     exact ⟨1, 1, ⟨fun _ => by
                       rw [PanSemStateFiniteExact.evaluateHOLFiniteState_while_total]
                       rw [evalHOLFiniteExtClassical]
-                      simp only [hg, hz', if_false],
+                      simp only [hg, hz', ite_false],
                       by simp, by simp, le_rfl⟩⟩
-                  · simp only [hg, hz, if_false] at h
+                  · simp only [hg, hz, ite_false] at h
                     exact absurd h.symm (itree_distinct.1 _ _)
           | rStruct fields =>
               rw [hg] at h
@@ -1793,7 +1793,7 @@ private theorem holFixClockOfLe {width : Nat} {σ : Type} [NeZero width] {β : T
     (post : PanSemStateFiniteExact width σ) (h : post.clock ≤ state.clock) :
     PanSemStateFiniteExact.fixClockHOLFinite state (result, post) = (result, post) := by
   simp only [PanSemStateFiniteExact.fixClockHOLFinite]
-  rw [if_neg (Nat.not_lt.mpr h)]
+  rw [ite_eq_right (Nat.not_lt.mpr h)]
 
 /-- Shift a run of `p` from start clock `k` to start clock `k + c`; the final
     clock moves by `c`.  This is HOL `evaluate_add_clock_eq` at the `ext`-built
@@ -1961,23 +1961,23 @@ private theorem holFunpowRetIteStep {width : Nat} {σ : Type} [NeZero width]
           | word bits =>
               dsimp only at h
               by_cases hz : bits = 0
-              · rw [if_neg (by simp [hz])] at h
+              · rw [ite_eq_right (by simp [hz])] at h
                 obtain ⟨k1, k1', hEq1, hle1, hne1, hffi1⟩ :=
                   holFunpowRetIdStep m ih elseBranch s res t h
                 refine ⟨k1, k1', ?_, hle1, hne1, hffi1⟩
                 intro ffi
                 simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_ite,
                   evalExtClassical, hE]
-                rw [if_pos hz]
+                rw [ite_eq_left hz]
                 exact hEq1 ffi
-              · rw [if_pos hz] at h
+              · rw [ite_eq_left hz] at h
                 obtain ⟨k1, k1', hEq1, hle1, hne1, hffi1⟩ :=
                   holFunpowRetIdStep m ih thenBranch s res t h
                 refine ⟨k1, k1', ?_, hle1, hne1, hffi1⟩
                 intro ffi
                 simp only [PanSemStateFiniteExact.evaluateHOLFiniteState_ite,
                   evalExtClassical, hE]
-                rw [if_neg hz]
+                rw [ite_eq_right hz]
                 exact hEq1 ffi
       | rStruct fields =>
           dsimp only at h
@@ -2113,8 +2113,8 @@ private theorem holWhileEvalPrologue {width : Nat} {σ : Type} [NeZero width]
   rw [PanSemStateFiniteExact.evaluateHOLFiniteState_while_total,
     evalHOLFiniteExtClassical, hE]
   dsimp only
-  rw [if_pos hz]
-  rw [if_neg (by simp [extHOL])]
+  rw [ite_eq_left hz]
+  rw [ite_eq_right (by simp [extHOL])]
   rw [decClockExt, Nat.add_sub_cancel]
   rfl
 
@@ -2149,9 +2149,9 @@ private theorem holFunpowRetWhileStep {width : Nat} {σ : Type} [NeZero width]
           | word bits =>
               dsimp only at h
               by_cases hz : bits = 0
-              · rw [if_pos hz] at h
+              · rw [ite_eq_left hz] at h
                 exact absurd h (holRetNeTauIter _ _ _)
-              · rw [if_neg hz] at h
+              · rw [ite_eq_right hz] at h
                 have h2 := holTauInj h
                 obtain ⟨r, n', m2, hA, hk, hsum⟩ :=
                   holBindFunpowRet _ _ m ((.inr (res, t)) : PanItreePayload width) h2
@@ -2648,7 +2648,7 @@ private theorem holFunpowRetTickStep {width : Nat} {σ : Type} [NeZero width]
         intro ffi
         rw [evaluateHOLFiniteState_eq_evaluate_def]
         dsimp only
-        rw [if_neg (by simp [extHOL])]
+        rw [ite_eq_right (by simp [extHOL])]
         rw [decClockExt]) (by omega) (by simp) (by simp)
   | succ j =>
       rw [Function.iterate_succ_apply'] at h
@@ -2703,7 +2703,7 @@ private theorem holFunpowRetAssignStep {width : Nat} {σ : Type} [NeZero width]
                   dsimp only
                   rw [isValidValueExt]
                   rw [hK]
-                  rw [if_pos rfl]
+                  rw [ite_eq_left rfl]
                   rw [setKvarExt])
                 (by omega) (by simp) (by simp)
           | false =>
@@ -2792,7 +2792,7 @@ private theorem holFunpowRetReturnStep {width : Nat} {σ : Type} [NeZero width]
                 ret (.inr (some (.returned value), emptyLocalsBState s)) := by
               rw [holMrecReturn, evalBStateHOLFinite_classical, hV]
               dsimp only
-              rw [if_pos hS]
+              rw [ite_eq_left hS]
             exact holFunpowRetGenZero (ProgHOL.return expression) s
               (some (.returned value)) (emptyLocalsBState s) res t 0 0 hM h (by
                 intro ffi
@@ -2803,14 +2803,14 @@ private theorem holFunpowRetReturnStep {width : Nat} {σ : Type} [NeZero width]
                 rw [hV]
                 dsimp only
                 rw [structsExt]
-                rw [if_pos hS]
+                rw [ite_eq_left hS]
                 rw [emptyLocalsExt])
               (by omega) (by simp) (by simp)
           · have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
                 (ProgHOL.return expression) s = ret (.inr (some .error, s)) := by
               rw [holMrecReturn, evalBStateHOLFinite_classical, hV]
               dsimp only
-              rw [if_neg hS]
+              rw [ite_eq_right hS]
             exact holFunpowRetGenZero (ProgHOL.return expression) s (some .error) s
               res t 0 0 hM h (by
                 intro ffi
@@ -2821,7 +2821,7 @@ private theorem holFunpowRetReturnStep {width : Nat} {σ : Type} [NeZero width]
                 rw [hV]
                 dsimp only
                 rw [structsExt]
-                rw [if_neg hS])
+                rw [ite_eq_right hS])
               (by omega) (by simp) (by simp)
   | succ j =>
       rw [Function.iterate_succ_apply'] at h
@@ -2840,14 +2840,14 @@ private theorem holFunpowRetReturnStep {width : Nat} {σ : Type} [NeZero width]
                 ret (.inr (some (.returned value), emptyLocalsBState s)) := by
               rw [holMrecReturn, evalBStateHOLFinite_classical, hV]
               dsimp only
-              rw [if_pos hS]
+              rw [ite_eq_left hS]
             exact False.elim (holFunpowRetGenTau (ProgHOL.return expression) s
               (some (.returned value)) (emptyLocalsBState s) res t j hM h)
           · have hM : hProgMrec (β := HolFfiOutcome ⊕ List (BitVec 8))
                 (ProgHOL.return expression) s = ret (.inr (some .error, s)) := by
               rw [holMrecReturn, evalBStateHOLFinite_classical, hV]
               dsimp only
-              rw [if_neg hS]
+              rw [ite_eq_right hS]
             exact False.elim (holFunpowRetGenTau (ProgHOL.return expression) s
               (some .error) s res t j hM h)
 
@@ -2903,8 +2903,8 @@ private theorem holFunpowRetRaiseStep {width : Nat} {σ : Type} [NeZero width]
             dsimp only
             by_cases hp : shapeOfHOLExact value = shape ∧
                 sizeOfShapeWithContextHOL s.structs (shapeOfHOLExact value) ≤ 32
-            · simp only [if_pos hp, emptyLocalsExt]
-            · simp only [if_neg hp]
+            · simp only [ite_eq_left hp, emptyLocalsExt]
+            · simp only [ite_eq_right hp]
   cases m with
   | zero =>
       rw [Function.iterate_zero_apply] at h
@@ -2948,7 +2948,7 @@ private theorem holFunpowRetRaiseStep {width : Nat} {σ : Type} [NeZero width]
                   hM h (by
                     intro ffi
                     rw [hE0 ffi]
-                    simp only [hL, hV, if_pos hP])
+                    simp only [hL, hV, ite_eq_left hP])
                   (by omega) (by simp) (by simp)
               · have hC : ¬ (shapeEqHOL (shapeOfHOLExact value) shape = true ∧
                     sizeOfShapeWithContextHOL s.structs (shapeOfHOLExact value) ≤ 32) :=
@@ -2963,7 +2963,7 @@ private theorem holFunpowRetRaiseStep {width : Nat} {σ : Type} [NeZero width]
                   (some .error) s res t 0 0 hM h (by
                     intro ffi
                     rw [hE0 ffi]
-                    simp only [hL, hV, if_neg hP])
+                    simp only [hL, hV, ite_eq_right hP])
                   (by omega) (by simp) (by simp)
   | succ j =>
       rw [Function.iterate_succ_apply'] at h
@@ -3770,7 +3770,7 @@ private theorem holFunpowRetPrimitiveStep {width : Nat} {σ : Type} [NeZero widt
                       dsimp only
                       rw [isValidValueExt]
                       rw [hK]
-                      rw [if_pos rfl]
+                      rw [ite_eq_left rfl]
                       rw [setVarExt])
                     (by omega) (by simp) (by simp)
               | false =>
@@ -3896,7 +3896,7 @@ private theorem holFunpowRetShMemStoreStep {width : Nat} {σ : Type} [NeZero wid
                       | word wordValue =>
                           by_cases hb : nbOpHOL operation = 0
                           · by_cases hm : s.shMemaddrs wordAddress
-                            · simp only [ha, hv, hb, hm, if_true] at h
+                            · simp only [ha, hv, hb, hm, ite_true] at h
                               cases m with
                               | zero =>
                                   rw [Function.iterate_zero_apply] at h
@@ -3904,7 +3904,7 @@ private theorem holFunpowRetShMemStoreStep {width : Nat} {σ : Type} [NeZero wid
                               | succ j =>
                                   rw [Function.iterate_succ_apply'] at h
                                   exact absurd h (holVisNeTauIter _ _ _ _)
-                            · simp only [ha, hv, hb, hm, if_true] at h
+                            · simp only [ha, hv, hb, hm, ite_true] at h
                               have hE : ∀ ffi : HolFfiState σ,
                                   PanSemStateFiniteExact.evaluateHOLFiniteState
                                     (extHOL s 0 ffi)
@@ -3913,12 +3913,12 @@ private theorem holFunpowRetShMemStoreStep {width : Nat} {σ : Type} [NeZero wid
                                 intro ffi
                                 simp only
                                   [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemStore_total,
-                                  shMemStoreHOLExact, shMemaddrsExt, if_true, if_false,
+                                  shMemStoreHOLExact, shMemaddrsExt, ite_true, ite_false,
                                   evalExtClassical, ha, hv, hb, hm, ofExactExt]
                               exact holFunpowRetErrStep m
                                 (ProgHOL.shMemStore operation address value) s res t hE h
                           · by_cases hm : s.shMemaddrs (panByteAlignHOL wordAddress)
-                            · simp only [ha, hv, hb, hm, if_false, if_true] at h
+                            · simp only [ha, hv, hb, hm, ite_false, ite_true] at h
                               cases m with
                               | zero =>
                                   rw [Function.iterate_zero_apply] at h
@@ -3926,7 +3926,7 @@ private theorem holFunpowRetShMemStoreStep {width : Nat} {σ : Type} [NeZero wid
                               | succ j =>
                                   rw [Function.iterate_succ_apply'] at h
                                   exact absurd h (holVisNeTauIter _ _ _ _)
-                            · simp only [ha, hv, hb, hm, if_false] at h
+                            · simp only [ha, hv, hb, hm, ite_false] at h
                               have hE : ∀ ffi : HolFfiState σ,
                                   PanSemStateFiniteExact.evaluateHOLFiniteState
                                     (extHOL s 0 ffi)
@@ -3935,7 +3935,7 @@ private theorem holFunpowRetShMemStoreStep {width : Nat} {σ : Type} [NeZero wid
                                 intro ffi
                                 simp only
                                   [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemStore_total,
-                                  shMemStoreHOLExact, shMemaddrsExt, if_false,
+                                  shMemStoreHOLExact, shMemaddrsExt, ite_false,
                                   evalExtClassical, ha, hv, hb, hm, ofExactExt]
                               exact holFunpowRetErrStep m
                                 (ProgHOL.shMemStore operation address value) s res t hE h
@@ -4033,7 +4033,7 @@ private theorem holFunpowRetShMemLoadStep {width : Nat} {σ : Type} [NeZero widt
                       | word _ =>
                           by_cases hb : nbOpHOL operation = 0
                           · by_cases hm : s.shMemaddrs wordAddress
-                            · simp only [ha, hk, hb, hm, if_true] at h
+                            · simp only [ha, hk, hb, hm, ite_true] at h
                               cases m with
                               | zero =>
                                   rw [Function.iterate_zero_apply] at h
@@ -4041,7 +4041,7 @@ private theorem holFunpowRetShMemLoadStep {width : Nat} {σ : Type} [NeZero widt
                               | succ j =>
                                   rw [Function.iterate_succ_apply'] at h
                                   exact absurd h (holVisNeTauIter _ _ _ _)
-                            · simp only [ha, hk, hb, hm, if_true] at h
+                            · simp only [ha, hk, hb, hm, ite_true] at h
                               have hE : ∀ ffi : HolFfiState σ,
                                   PanSemStateFiniteExact.evaluateHOLFiniteState
                                     (extHOL s 0 ffi)
@@ -4051,12 +4051,12 @@ private theorem holFunpowRetShMemLoadStep {width : Nat} {σ : Type} [NeZero widt
                                 simp only
                                   [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemLoad_source,
                                   PanSemStateFiniteExact.shMemLoadHOLFiniteExact,
-                                  shMemaddrsExt, if_true, if_false,
+                                  shMemaddrsExt, ite_true, ite_false,
                                   evalHOLFiniteExtClassical, lookupKvarExt, ha, hk, hb, hm]
                               exact holFunpowRetErrStep m
                                 (ProgHOL.shMemLoad operation kind name address) s res t hE h
                           · by_cases hm : s.shMemaddrs (panByteAlignHOL wordAddress)
-                            · simp only [ha, hk, hb, hm, if_false, if_true] at h
+                            · simp only [ha, hk, hb, hm, ite_false, ite_true] at h
                               cases m with
                               | zero =>
                                   rw [Function.iterate_zero_apply] at h
@@ -4064,7 +4064,7 @@ private theorem holFunpowRetShMemLoadStep {width : Nat} {σ : Type} [NeZero widt
                               | succ j =>
                                   rw [Function.iterate_succ_apply'] at h
                                   exact absurd h (holVisNeTauIter _ _ _ _)
-                            · simp only [ha, hk, hb, hm, if_false] at h
+                            · simp only [ha, hk, hb, hm, ite_false] at h
                               have hE : ∀ ffi : HolFfiState σ,
                                   PanSemStateFiniteExact.evaluateHOLFiniteState
                                     (extHOL s 0 ffi)
@@ -4074,7 +4074,7 @@ private theorem holFunpowRetShMemLoadStep {width : Nat} {σ : Type} [NeZero widt
                                 simp only
                                   [PanSemStateFiniteExact.evaluateHOLFiniteState_shMemLoad_source,
                                   PanSemStateFiniteExact.shMemLoadHOLFiniteExact,
-                                  shMemaddrsExt, if_false,
+                                  shMemaddrsExt, ite_false,
                                   evalHOLFiniteExtClassical, lookupKvarExt, ha, hk, hb, hm]
                               exact holFunpowRetErrStep m
                                 (ProgHOL.shMemLoad operation kind name address) s res t hE h
@@ -4200,7 +4200,7 @@ private theorem holFunpowRetExtCallStep {width : Nat} {σ : Type} [NeZero width]
                                           | some arrBytes =>
                                               by_cases hne : fname.explode ≠ []
                                               · simp only [h0, h1, h2, h3, hb1, hb2] at h
-                                                rw [if_pos hne] at h
+                                                rw [ite_eq_left hne] at h
                                                 exact absurd h (holVisNeTauIter _ _ _ _)
                                               · have hexp : fname.explode = [] := by
                                                   simpa using hne
@@ -4208,7 +4208,7 @@ private theorem holFunpowRetExtCallStep {width : Nat} {σ : Type} [NeZero width]
                                                   rw [hexp]
                                                   simp
                                                 simp only [h0, h1, h2, h3, hb1, hb2] at h
-                                                rw [if_neg hneg] at h
+                                                rw [ite_eq_right hneg] at h
                                                 exact absurd h (holRetNeTauIter _ _ _)
                                   | .rStruct f3 =>
                                       simp only [h0, h1, h2, h3] at h
@@ -4369,7 +4369,7 @@ private theorem holFunpowRetCallStep {width : Nat} {σ : Type} [NeZero width]
               intro hffi
               obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
               rw [evaluateHOLFiniteState_call]
-              simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
+              simp only [hArgsEval, hLookEval, ite_eq_right hClockNe, hBodyEval hffi]
           | some r1 =>
               cases r1 with
               | error =>
@@ -4380,7 +4380,7 @@ private theorem holFunpowRetCallStep {width : Nat} {σ : Type} [NeZero width]
                   intro hffi
                   obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
                   rw [evaluateHOLFiniteState_call]
-                  simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
+                  simp only [hArgsEval, hLookEval, ite_eq_right hClockNe, hBodyEval hffi]
                   rw [emptyLocalsExt]
               | timeOut =>
                   exact absurd rfl hne1
@@ -4394,7 +4394,7 @@ private theorem holFunpowRetCallStep {width : Nat} {σ : Type} [NeZero width]
                   intro hffi
                   obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
                   rw [evaluateHOLFiniteState_call]
-                  simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
+                  simp only [hArgsEval, hLookEval, ite_eq_right hClockNe, hBodyEval hffi]
               | «continue» =>
                   dsimp only at hk
                   refine holFunpowRetCallRetStep m2 k1 k1'
@@ -4403,22 +4403,22 @@ private theorem holFunpowRetCallStep {width : Nat} {σ : Type} [NeZero width]
                   intro hffi
                   obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
                   rw [evaluateHOLFiniteState_call]
-                  simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
+                  simp only [hArgsEval, hLookEval, ite_eq_right hClockNe, hBodyEval hffi]
               | returned retv =>
                   dsimp only at hk
                   cases hse : shapeEqHOL (shapeOfHOLExact retv) resultShape with
                   | false =>
-                      simp only [hse, if_true] at hk
+                      simp only [hse, ite_true] at hk
                       refine holFunpowRetCallRetStep m2 k1 k1'
                         (ProgHOL.call info functionName arguments) s res t
                         (some .error) state1 (by simp) (by simp) hle1 hk ?_
                       intro hffi
                       obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
                       rw [evaluateHOLFiniteState_call]
-                      simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
-                      rw [if_neg (by simp [hse])]
+                      simp only [hArgsEval, hLookEval, ite_eq_right hClockNe, hBodyEval hffi]
+                      rw [ite_eq_right (by simp [hse])]
                   | true =>
-                      simp only [hse, Bool.true_eq_false, if_false] at hk
+                      simp only [hse, Bool.true_eq_false, ite_false] at hk
                       cases info with
                       | none =>
                           dsimp only at hk
@@ -4429,8 +4429,8 @@ private theorem holFunpowRetCallStep {width : Nat} {σ : Type} [NeZero width]
                           intro hffi
                           obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
                           rw [evaluateHOLFiniteState_call]
-                          simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
-                          rw [if_pos hse]
+                          simp only [hArgsEval, hLookEval, ite_eq_right hClockNe, hBodyEval hffi]
+                          rw [ite_eq_left hse]
                           rw [emptyLocalsExt]
                       | some inf =>
                           obtain ⟨rets, handler⟩ := inf
@@ -4444,8 +4444,8 @@ private theorem holFunpowRetCallStep {width : Nat} {σ : Type} [NeZero width]
                               intro hffi
                               obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
                               rw [evaluateHOLFiniteState_call]
-                              simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
-                              rw [if_pos hse]
+                              simp only [hArgsEval, hLookEval, ite_eq_right hClockNe, hBodyEval hffi]
+                              rw [ite_eq_left hse]
                               rfl
                           | some kn =>
                               obtain ⟨kind, name⟩ := kn
@@ -4463,14 +4463,14 @@ private theorem holFunpowRetCallStep {width : Nat} {σ : Type} [NeZero width]
                                   intro hffi
                                   obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
                                   rw [evaluateHOLFiniteState_call]
-                                  simp only [hArgsEval, hLookEval, if_neg hClockNe,
+                                  simp only [hArgsEval, hLookEval, ite_eq_right hClockNe,
                                     hBodyEval hffi]
-                                  rw [if_pos hse]
+                                  rw [ite_eq_left hse]
                                   have hvalExact : isValidValueHOLExact
                                       (extHOL s (k1 + 1) hffi).toExact kind name retv = true := by
                                     rw [isValidValueToExactExt]
                                     exact hval
-                                  rw [if_pos hvalExact]
+                                  rw [ite_eq_left hvalExact]
                                   rw [holExtWithLocals, setKvarExt]
                                   rfl
                               | false =>
@@ -4483,14 +4483,14 @@ private theorem holFunpowRetCallStep {width : Nat} {σ : Type} [NeZero width]
                                   intro hffi
                                   obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
                                   rw [evaluateHOLFiniteState_call]
-                                  simp only [hArgsEval, hLookEval, if_neg hClockNe,
+                                  simp only [hArgsEval, hLookEval, ite_eq_right hClockNe,
                                     hBodyEval hffi]
-                                  rw [if_pos hse]
+                                  rw [ite_eq_left hse]
                                   have hvalExact : isValidValueHOLExact
                                       (extHOL s (k1 + 1) hffi).toExact kind name retv = false := by
                                     rw [isValidValueToExactExt]
                                     exact hval
-                                  rw [if_neg (by simp [hvalExact])]
+                                  rw [ite_eq_right (by simp [hvalExact])]
               | exception eid exn =>
                   dsimp only at hk
                   cases info with
@@ -4503,7 +4503,7 @@ private theorem holFunpowRetCallStep {width : Nat} {σ : Type} [NeZero width]
                       intro hffi
                       obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
                       rw [evaluateHOLFiniteState_call]
-                      simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
+                      simp only [hArgsEval, hLookEval, ite_eq_right hClockNe, hBodyEval hffi]
                       rw [emptyLocalsExt]
                   | some inf =>
                       obtain ⟨rets, handler⟩ := inf
@@ -4517,12 +4517,12 @@ private theorem holFunpowRetCallStep {width : Nat} {σ : Type} [NeZero width]
                           intro hffi
                           obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
                           rw [evaluateHOLFiniteState_call]
-                          simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
+                          simp only [hArgsEval, hLookEval, ite_eq_right hClockNe, hBodyEval hffi]
                           rw [emptyLocalsExt]
                       | some hkn =>
                           obtain ⟨handlerId, handlerVar, handlerProgram⟩ := hkn
                           by_cases heq : eid = handlerId
-                          · simp only [if_pos heq] at hk
+                          · simp only [ite_eq_left heq] at hk
                             cases hsl : s.eshapes.lookup eid with
                             | none =>
                                 simp only [hsl] at hk
@@ -4535,10 +4535,10 @@ private theorem holFunpowRetCallStep {width : Nat} {σ : Type} [NeZero width]
                                 intro hffi
                                 obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
                                 rw [evaluateHOLFiniteState_call]
-                                simp only [hArgsEval, hLookEval, if_neg hClockNe,
+                                simp only [hArgsEval, hLookEval, ite_eq_right hClockNe,
                                   hBodyEval hffi]
                                 have heq' : eid = handlerId := heq
-                                simp only [eshapesExt, if_pos heq', hsl]
+                                simp only [eshapesExt, ite_eq_left heq', hsl]
                             | some declaredShape =>
                                 simp only [hsl] at hk
                                 by_cases hcond :
@@ -4662,7 +4662,7 @@ private theorem holFunpowRetCallStep {width : Nat} {σ : Type} [NeZero width]
                                             s.locals from rfl]
                                           exact hHandlerShift
                                         · omega
-                                · rw [if_neg hcond] at hk
+                                · rw [ite_eq_right hcond] at hk
                                   refine holFunpowRetCallRetStep m2 k1 k1'
                                     (ProgHOL.call
                                       (some (rets, some (handlerId, handlerVar, handlerProgram)))
@@ -4701,7 +4701,7 @@ private theorem holFunpowRetCallStep {width : Nat} {σ : Type} [NeZero width]
                                     (extHOL state1 k1' hffi) hArgsEval hLookEval hClockNe
                                     (hBodyEval hffi) heq hsl hinvalid
                           · dsimp only at hk
-                            rw [if_neg heq] at hk
+                            rw [ite_eq_right heq] at hk
                             refine holFunpowRetCallRetStep m2 k1 k1'
                               (ProgHOL.call
                                 (some (rets, some (handlerId, handlerVar, handlerProgram)))
@@ -4792,7 +4792,7 @@ private theorem holFunpowRetDecCallStep {width : Nat} {σ : Type} [NeZero width]
               intro hffi
               obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
               rw [evaluateHOLFiniteState_decCall_fixClockRewrite]
-              simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
+              simp only [hArgsEval, hLookEval, ite_eq_right hClockNe, hBodyEval hffi]
           | some r1 =>
               cases r1 with
               | error =>
@@ -4804,7 +4804,7 @@ private theorem holFunpowRetDecCallStep {width : Nat} {σ : Type} [NeZero width]
                   intro hffi
                   obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
                   rw [evaluateHOLFiniteState_decCall_fixClockRewrite]
-                  simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
+                  simp only [hArgsEval, hLookEval, ite_eq_right hClockNe, hBodyEval hffi]
                   rw [emptyLocalsExt]
               | timeOut =>
                   exact absurd rfl hne1
@@ -4818,7 +4818,7 @@ private theorem holFunpowRetDecCallStep {width : Nat} {σ : Type} [NeZero width]
                   intro hffi
                   obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
                   rw [evaluateHOLFiniteState_decCall_fixClockRewrite]
-                  simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
+                  simp only [hArgsEval, hLookEval, ite_eq_right hClockNe, hBodyEval hffi]
               | «continue» =>
                   dsimp only at hk
                   refine holFunpowRetCallRetStep m2 k1 k1'
@@ -4827,7 +4827,7 @@ private theorem holFunpowRetDecCallStep {width : Nat} {σ : Type} [NeZero width]
                   intro hffi
                   obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
                   rw [evaluateHOLFiniteState_decCall_fixClockRewrite]
-                  simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
+                  simp only [hArgsEval, hLookEval, ite_eq_right hClockNe, hBodyEval hffi]
               | exception eid exn =>
                   dsimp only at hk
                   refine holFunpowRetCallRetStep m2 k1 k1'
@@ -4837,13 +4837,13 @@ private theorem holFunpowRetDecCallStep {width : Nat} {σ : Type} [NeZero width]
                   intro hffi
                   obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
                   rw [evaluateHOLFiniteState_decCall_fixClockRewrite]
-                  simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
+                  simp only [hArgsEval, hLookEval, ite_eq_right hClockNe, hBodyEval hffi]
                   rw [emptyLocalsExt]
               | returned retv =>
                   dsimp only at hk
                   cases hse1 : shapeEqHOL (shapeOfHOLExact retv) shape with
                   | false =>
-                      simp only [hse1, Bool.false_eq_true, false_and, if_false] at hk
+                      simp only [hse1, Bool.false_eq_true, false_and, ite_false] at hk
                       refine holFunpowRetCallRetStep m2 k1 k1'
                         (ProgHOL.decCall resultVariable shape functionName arguments
                           continuation) s res t (some .error) state1
@@ -4851,8 +4851,8 @@ private theorem holFunpowRetDecCallStep {width : Nat} {σ : Type} [NeZero width]
                       intro hffi
                       obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
                       rw [evaluateHOLFiniteState_decCall_fixClockRewrite]
-                      simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
-                      rw [if_neg (by simp [hse1])]
+                      simp only [hArgsEval, hLookEval, ite_eq_right hClockNe, hBodyEval hffi]
+                      rw [ite_eq_right (by simp [hse1])]
                   | true =>
                       cases hse2 : shapeEqHOL (shapeOfHOLExact retv) resultShape with
                       | false =>
@@ -4864,10 +4864,10 @@ private theorem holFunpowRetDecCallStep {width : Nat} {σ : Type} [NeZero width]
                           intro hffi
                           obtain ⟨hArgsEval, hLookEval, hClockNe⟩ := hCallFacts hffi
                           rw [evaluateHOLFiniteState_decCall_fixClockRewrite]
-                          simp only [hArgsEval, hLookEval, if_neg hClockNe, hBodyEval hffi]
-                          rw [if_neg (by simp [hse2])]
+                          simp only [hArgsEval, hLookEval, ite_eq_right hClockNe, hBodyEval hffi]
+                          rw [ite_eq_right (by simp [hse2])]
                       | true =>
-                          simp only [hse1, hse2, and_self, if_true] at hk
+                          simp only [hse1, hse2, and_self, ite_true] at hk
                           let handlerState := setVarBState resultVariable retv
                             { state1 with locals := s.locals }
                           cases m2 with
@@ -4908,11 +4908,11 @@ private theorem holFunpowRetDecCallStep {width : Nat} {σ : Type} [NeZero width]
                                     { s with locals := newLocals } (some (.returned retv))
                                     state1 k1 k1' c hne1 hEq1 ffi
                                   rw [evaluateHOLFiniteState_decCall_fixClockRewrite]
-                                  simp only [hArgsEval, hLookEval, if_neg hClockNe]
+                                  simp only [hArgsEval, hLookEval, ite_eq_right hClockNe]
                                   rw [holCallEntryExt,
                                     show k1 + c + 1 - 1 = k1 + c by omega]
                                   rw [hBodyShift]
-                                  simp only [hse1, hse2, Bool.and_self, if_true]
+                                  simp only [hse1, hse2, Bool.and_self, ite_true]
                                   rw [holExtWithLocals, setVarExt]
                                   rw [show (extHOL s (k1 + c + 1) ffi).locals =
                                     s.locals from rfl]
@@ -4935,10 +4935,10 @@ private theorem holFunpowRetDecCallStep {width : Nat} {σ : Type} [NeZero width]
                                   rw [show k2 + (k1' - k2) = k1' by omega]
                                     at hHandlerShift
                                   rw [evaluateHOLFiniteState_decCall_fixClockRewrite]
-                                  simp only [hArgsEval, hLookEval, if_neg hClockNe]
+                                  simp only [hArgsEval, hLookEval, ite_eq_right hClockNe]
                                   rw [holCallEntryExt, show k1 + 1 - 1 = k1 by omega]
                                   rw [hEq1 ffi]
-                                  simp only [hse1, hse2, Bool.and_self, if_true]
+                                  simp only [hse1, hse2, Bool.and_self, ite_true]
                                   rw [holExtWithLocals, setVarExt]
                                   rw [show (extHOL s (k1 + 1) ffi).locals =
                                     s.locals from rfl]

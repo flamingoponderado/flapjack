@@ -25,7 +25,7 @@ theorem splitP_eq_self_iff {α : Type} (P : α → Bool) (l : List α) :
     by_cases hp : P h = true
     · simp [splitP, hp, List.any_cons]
     · have hpf : P h = false := by simpa using hp
-      rw [splitP, if_neg hp, List.any_cons, hpf, Bool.false_or, Prod.mk.injEq]
+      rw [splitP, ite_eq_right hp, List.any_cons, hpf, Bool.false_or, Prod.mk.injEq]
       constructor
       · rintro ⟨h1, h2⟩
         have hpair : splitP P t = (t, []) := by
@@ -46,7 +46,7 @@ theorem tokensHOL_append (P : HolChar → Bool) (l1 : List HolChar) (x : HolChar
     (l2 : List HolChar) (hx : P x = true) :
     tokensHOL P (l1 ++ x :: l2) = tokensHOL P l1 ++ tokensHOL P l2 := by
   have hxsplit : splitP P (x :: l2) = ([], x :: l2) := by
-    simp only [splitP, if_pos hx]
+    simp only [splitP, ite_eq_left hx]
   have key : ∀ n, ∀ l1 : List HolChar, l1.length = n →
       tokensHOL P (l1 ++ x :: l2) = tokensHOL P l1 ++ tokensHOL P l2 := by
     intro n
@@ -72,11 +72,11 @@ theorem tokensHOL_append (P : HolChar → Bool) (l1 : List HolChar) (x : HolChar
               have hne : ¬(P h = true) := by
                 rw [hpq]
                 simp
-              rw [splitP, if_neg hne, Prod.mk.injEq] at hp
+              rw [splitP, ite_eq_right hne, Prod.mk.injEq] at hp
               exact (List.cons_ne_nil h _ hp.1).elim
           have hr : r = h :: t := splitP_nil_fst P (h :: t) r hp
           have hsp2 : splitP P (h :: (t ++ x :: l2)) = ([], h :: (t ++ x :: l2)) := by
-            simp only [splitP, if_pos hph]
+            simp only [splitP, ite_eq_left hph]
           change tokensHOL P (h :: (t ++ x :: l2)) = tokensHOL P (h :: t) ++ tokensHOL P l2
           rw [tokensHOL_split_nil P h (t ++ x :: l2) _ hsp2,
             tokensHOL_split_nil P h t r hp]
@@ -117,7 +117,7 @@ theorem tokensHOL_append (P : HolChar → Bool) (l1 : List HolChar) (x : HolChar
               omega
             have hsp2 : splitP P (h :: (t ++ x :: l2)) = (a :: as, b :: bs ++ x :: l2) := by
               rw [← List.cons_append, splitP_append]
-              simp only [hany, if_pos, hp]
+              simp only [hany, ite_eq_left, hp]
             change tokensHOL P (h :: (t ++ x :: l2)) = tokensHOL P (h :: t) ++ tokensHOL P l2
             rw [tokensHOL_split_cons P h (t ++ x :: l2) a as (b :: bs ++ x :: l2) hsp2,
               tokensHOL_split_cons P h t a as (b :: bs) hp, List.cons_append]
@@ -133,7 +133,7 @@ theorem tokensHOL_append (P : HolChar → Bool) (l1 : List HolChar) (x : HolChar
 theorem tokensHOL_start (l : List HolChar) (a : HolChar) :
     tokensHOL (fun c => c == a) (a :: l) = tokensHOL (fun c => c == a) l := by
   have hsp : splitP (fun c => c == a) (a :: l) = ([], a :: l) := by
-    rw [splitP, if_pos (by simp)]
+    rw [splitP, ite_eq_left (by simp)]
   rw [tokensHOL_split_nil (fun c => c == a) a l (a :: l) hsp]
   simp
 
@@ -171,10 +171,10 @@ theorem splitP_fst_not {α : Type} (P : α → Bool) :
   | cons h t ih =>
     intro c hc
     by_cases hp : P h = true
-    · rw [splitP, if_pos hp] at hc
+    · rw [splitP, ite_eq_left hp] at hc
       simp at hc
     · have hpf : P h = false := by simpa using hp
-      rw [splitP, if_neg hp] at hc
+      rw [splitP, ite_eq_right hp] at hc
       rcases List.mem_cons.mp hc with rfl | hc
       · exact hpf
       · exact ih c hc

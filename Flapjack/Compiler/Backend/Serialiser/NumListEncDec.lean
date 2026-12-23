@@ -227,12 +227,12 @@ private theorem intDecInt_intEncNat (x : Int) : intDecInt (intEncNat x) = x := b
     have notNeg : ¬ (↑n : Int) < 0 := by simp
     have even : (2 * n) % 2 ≠ 1 := by omega
     have half : (2 * n) / 2 = n := by omega
-    simp only [Int.ofNat_eq_natCast, notNeg, if_false, Int.natAbs_natCast, even, half]
+    simp only [Int.ofNat_eq_natCast, notNeg, ite_false, Int.natAbs_natCast, even, half]
   | negSucc n =>
     have neg : Int.negSucc n < 0 := by omega
     have odd : (2 * (n + 1) + 1) % 2 = 1 := by omega
     have half : (2 * (n + 1) + 1) / 2 = n + 1 := by omega
-    simp only [neg, if_true, Int.natAbs_negSucc, odd, half]
+    simp only [neg, ite_true, Int.natAbs_negSucc, odd, half]
     rfl
 
 /-- Original `int_enc_dec_ok`. -/
@@ -593,9 +593,9 @@ theorem optionEncDecOk {α : Type} (e : α → AppList Nat) (d : List Nat → α
     | nil => simp [optionDec]
     | cons n ns =>
       by_cases h : n = 0
-      · simp only [optionDec, h, if_true, List.length_cons]
+      · simp only [optionDec, h, ite_true, List.length_cons]
         omega
-      · simp only [optionDec, h, if_false, List.length_cons]
+      · simp only [optionDec, h, ite_false, List.length_cons]
         rw [prodMap_snd some (d ns)]
         have step := bound ns
         omega
@@ -643,11 +643,11 @@ theorem sumEncDecOk {α β : Type} (e1 : α → AppList Nat) (d1 : List Nat → 
       omega
     | cons n ns =>
       by_cases h : n = 0
-      · simp only [sumDec, h, if_true, List.length_cons]
+      · simp only [sumDec, h, ite_true, List.length_cons]
         rw [prodMap_snd Sum.inl (d1 ns)]
         have step := b1 ns
         omega
-      · simp only [sumDec, h, if_false, List.length_cons]
+      · simp only [sumDec, h, ite_false, List.length_cons]
         rw [prodMap_snd Sum.inr (d2 ns)]
         have step := b2 ns
         omega
@@ -926,9 +926,9 @@ theorem sptEncDecOk {α : Type} (e : α → AppList Nat) (d : List Nat → α ×
     intro t
     dsimp only
     by_cases h : sptWf t = true
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       exact sptFromAList_sptToAList t h
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
   exact encDecOk_comp (e := sumEnc (listEnc (prodEnc numEnc e)) (sptEncPrimePrime e))
     (d := sumDec (listDec (prodDec numDec d)) (sptDecPrimePrime d))
     (f := fun x =>
@@ -1038,7 +1038,7 @@ private theorem namespaceDecPrime_bound_aux {α : Type} (d : List Nat → α × 
     have b1 := listOk a
     have b2 := ih hb
     simp only [ns, step1] at b2
-    simp only [namespaceDecPrime, hk, if_false]
+    simp only [namespaceDecPrime, hk, ite_false]
     omega
   · intro k hb
     simp [namespaceDecPrimeList]
@@ -1052,7 +1052,7 @@ private theorem namespaceDecPrime_bound_aux {α : Type} (d : List Nat → α × 
     have b3 := ih3 hb
     simp only [step1] at b2
     simp only [step2, step1] at b3
-    simp only [namespaceDecPrimeList, hk, if_false]
+    simp only [namespaceDecPrimeList, hk, ite_false]
     simp only [List.length_cons]
     omega
 
@@ -1093,7 +1093,7 @@ private theorem namespaceEncPrime_roundtrip_aux {α : Type} (e : α → AppList 
             (appListAppend (listEnc (prodEnc mlstringEnc e) xs)
               ++ (appListAppend (namespaceEncPrimeList e ys) ++ xs'))
             = (xs, appListAppend (namespaceEncPrimeList e ys) ++ xs') := lr xs _
-        simp only [namespaceDecPrime, if_neg (by omega : ¬ (l' + 1 = 0))]
+        simp only [namespaceDecPrime, ite_eq_right (by omega : ¬ (l' + 1 = 0))]
         rw [h1]
         simp only [Nat.add_sub_cancel]
         rw [ih xs' l' hys]
@@ -1130,7 +1130,7 @@ private theorem namespaceEncPrime_roundtrip_aux {α : Type} (e : α → AppList 
                 ++ (appListAppend (namespaceEncPrimeList e ys) ++ xs')))
             = (m, appListAppend (namespaceEncPrime e x)
                 ++ (appListAppend (namespaceEncPrimeList e ys) ++ xs')) := mlr m _
-        simp only [namespaceDecPrimeList, if_neg (by omega : ¬ (l' + 1 = 0))]
+        simp only [namespaceDecPrimeList, ite_eq_right (by omega : ¬ (l' + 1 = 0))]
         rw [h1]
         simp only [Nat.add_sub_cancel]
         rw [ih1 (appListAppend (namespaceEncPrimeList e ys) ++ xs') l' hx]
@@ -1259,10 +1259,10 @@ private theorem numsToChars_append :
       intro ys
       have hL : numsToChars (r :: (rs ++ ys)) = holChr (r + 32) :: numsToChars (rs ++ ys) := by
         rw [numsToChars]
-        rw [if_pos hlt]
+        rw [ite_eq_left hlt]
       have hR : numsToChars (r :: rs) = holChr (r + 32) :: numsToChars rs := by
         rw [numsToChars]
-        rw [if_pos hlt]
+        rw [ite_eq_left hlt]
       rw [List.cons_append, hL, hR, ih ys]
       simp only [List.cons_append]
   | case3 r rs hge ih =>
@@ -1270,11 +1270,11 @@ private theorem numsToChars_append :
       have hL : numsToChars (r :: (rs ++ ys))
           = holChr (r % 30 + 32 + 30) :: numsToChars (r / 30 :: (rs ++ ys)) := by
         rw [numsToChars]
-        rw [if_neg hge]
+        rw [ite_eq_right hge]
       have hR : numsToChars (r :: rs)
           = holChr (r % 30 + 32 + 30) :: numsToChars (r / 30 :: rs) := by
         rw [numsToChars]
-        rw [if_neg hge]
+        rw [ite_eq_right hge]
       have step : numsToChars (r / 30 :: (rs ++ ys))
           = numsToChars (r / 30 :: rs) ++ numsToChars ys := ih ys
       rw [List.cons_append, hL, hR, step]
@@ -1286,15 +1286,15 @@ private theorem numsToChars_single : ∀ n : Nat, numsToChars [n] = numToChars n
   induction n using numToChars.induct with
   | case1 x hlt =>
       rw [numsToChars]
-      rw [if_pos hlt]
+      rw [ite_eq_left hlt]
       rw [numToChars]
-      rw [if_pos hlt]
+      rw [ite_eq_left hlt]
       rw [numsToChars]
   | case2 x hge ih =>
       rw [numsToChars]
-      rw [if_neg hge]
+      rw [ite_eq_right hge]
       rw [numToChars]
-      rw [if_neg hge, ih]
+      rw [ite_eq_right hge, ih]
 
 /-- Original `dec_next_nums_to_chars`. -/
 @[hol "cakeml/compiler/backend/serialiser/num_list_enc_decScript.sml" "dec_next_nums_to_chars"]
@@ -1307,18 +1307,18 @@ theorem decNext_numsToChars : ∀ (h l : Nat) (ns : List Nat) (k : Nat),
     by_cases hlt : h < 30
     · have hchars : numsToChars (h :: ns) = holChr (h + 32) :: numsToChars ns := by
         rw [numsToChars]
-        rw [if_pos hlt]
+        rw [ite_eq_left hlt]
       have hm : (holChr (h + 32)).toNat - 32 = h := by
         simp only [holChr, BitVec.toNat_ofNat]
         rw [Nat.mod_eq_of_lt (by omega)]
         omega
       rw [hchars]
       simp only [decNext, hm]
-      rw [if_pos hlt]
+      rw [ite_eq_left hlt]
     · have hchars : numsToChars (h :: ns)
           = holChr (h % 30 + 32 + 30) :: numsToChars ((h / 30) :: ns) := by
         rw [numsToChars]
-        rw [if_neg hlt]
+        rw [ite_eq_right hlt]
       have hm : (holChr (h % 30 + 32 + 30)).toNat - 32 = h % 30 + 30 := by
         simp only [holChr, BitVec.toNat_ofNat]
         rw [Nat.mod_eq_of_lt (by omega)]
@@ -1330,7 +1330,7 @@ theorem decNext_numsToChars : ∀ (h l : Nat) (ns : List Nat) (k : Nat),
         rw [Nat.pow_succ, Nat.mul_assoc, ← Nat.mul_add, Nat.mod_add_div]
       rw [hchars]
       simp only [decNext, hm]
-      rw [if_neg (by omega : ¬ h % 30 + 30 < 30), hsub, hp]
+      rw [ite_eq_right (by omega : ¬ h % 30 + 30 < 30), hsub, hp]
       rw [ih (h / 30) (by omega) (l + 1) ns (k + 30 ^ l * (h % 30))]
       rw [Nat.add_assoc, key]
 
@@ -1345,7 +1345,7 @@ theorem charsToNums_numsToChars : ∀ ns : List Nat, charsToNums (numsToChars ns
       by_cases hlt : h < 30
       · have hchars : numsToChars (h :: t) = holChr (h + 32) :: numsToChars t := by
           rw [numsToChars]
-          rw [if_pos hlt]
+          rw [ite_eq_left hlt]
         have hdec := decNext_numsToChars h 0 t 0
         simp only [Nat.pow_zero, Nat.one_mul, Nat.zero_add] at hdec
         have hdec' : decNext 0 1 (holChr (h + 32) :: numsToChars t) = (h, numsToChars t) := by
@@ -1358,7 +1358,7 @@ theorem charsToNums_numsToChars : ∀ ns : List Nat, charsToNums (numsToChars ns
       · have hchars : numsToChars (h :: t)
             = holChr (h % 30 + 32 + 30) :: numsToChars ((h / 30) :: t) := by
           rw [numsToChars]
-          rw [if_neg hlt]
+          rw [ite_eq_right hlt]
         have hdec := decNext_numsToChars h 0 t 0
         simp only [Nat.pow_zero, Nat.one_mul, Nat.zero_add] at hdec
         have hdec' : decNext 0 1

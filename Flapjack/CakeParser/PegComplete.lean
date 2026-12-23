@@ -682,7 +682,7 @@ theorem leftInsert_node_eq_three (n : Rule) (loc : Locs) (sep c p' s' c' : Parse
     leftInsert (.node n loc [p', s', c']) n sep c =
       ParseTree.mkNode n [leftInsert p' n sep c, s', c'] := by
   rw [leftInsert.eq_def]
-  simp only [if_neg (show ¬ (n ≠ n) from fun h => h rfl)]
+  simp only [ite_eq_right (show ¬ (n ≠ n) from fun h => h rfl)]
 
 /-- Original `ptree_loc_left_insert` (`pegCompleteScript.sml:601`): inserting a
     tree at the leftmost position of a left-associative spine merges the
@@ -705,14 +705,14 @@ theorem location_leftInsert (bpt : ParseTree) (n : Rule) (sep c : ParseTree)
       cases subs with
       | nil =>
         rw [leftInsert.eq_def]
-        simp only [if_neg (show ¬ (m ≠ m) from fun h => h rfl)]
+        simp only [ite_eq_right (show ¬ (m ≠ m) from fun h => h rfl)]
         subst hloc
         simp only [ParseTree.location]
       | cons a as =>
         cases as with
         | nil =>
           rw [leftInsert.eq_def]
-          simp only [if_neg (show ¬ (m ≠ m) from fun h => h rfl)]
+          simp only [ite_eq_right (show ¬ (m ≠ m) from fun h => h rfl)]
           subst hloc
           simp only [ParseTree.location, ParseTree.mkNode, listLocation_cons_cons,
             listLocation_single, mergeLocs_snd]
@@ -720,25 +720,25 @@ theorem location_leftInsert (bpt : ParseTree) (n : Rule) (sep c : ParseTree)
           cases bs with
           | nil =>
             rw [leftInsert.eq_def]
-            simp only [if_neg (show ¬ (m ≠ m) from fun h => h rfl)]
+            simp only [ite_eq_right (show ¬ (m ≠ m) from fun h => h rfl)]
             subst hloc
             simp only [ParseTree.location]
           | cons d ds =>
             cases ds with
             | nil =>
               rw [leftInsert.eq_def]
-              simp only [if_neg (show ¬ (m ≠ m) from fun h => h rfl)]
+              simp only [ite_eq_right (show ¬ (m ≠ m) from fun h => h rfl)]
               subst hloc
               rw [location_mkNode_cons_cons,
                 ih a (by simp) (hchildren a (by simp)), mergeLocs_fst]
               simp only [ParseTree.location, listLocation_cons_cons, mergeLocs_snd]
             | cons e es =>
               rw [leftInsert.eq_def]
-              simp only [if_neg (show ¬ (m ≠ m) from fun h => h rfl)]
+              simp only [ite_eq_right (show ¬ (m ≠ m) from fun h => h rfl)]
               subst hloc
               simp only [ParseTree.location]
     · rw [leftInsert.eq_def]
-      simp only [if_pos hmn]
+      simp only [ite_eq_left hmn]
       subst hloc
       simp only [ParseTree.location]
   · intro x hx

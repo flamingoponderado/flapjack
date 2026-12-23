@@ -43,7 +43,7 @@ theorem compileInc_lemma (next1 : Nat) (prog1 : List (Nat × Nat × Bvl.Exp))
     · have nsZero : inNs 0 p := by
         rw [eq]
         simp [inNs, Nat.add_mod, bvlToBviNamespaces, hstub]
-      simp only [nsZero, if_true]
+      simp only [nsZero, ite_true]
       exact ⟨q, by simpa [Nat.mul_comm] using eq.symm⟩
     · have nsOne : inNs 1 p := by
         rw [eq]
@@ -51,7 +51,7 @@ theorem compileInc_lemma (next1 : Nat) (prog1 : List (Nat × Nat × Bvl.Exp))
       have notZero : ¬ inNs 0 p := by
         rw [eq]
         simp [inNs, Nat.add_mod, bvlToBviNamespaces, hstub]
-      simp only [notZero, if_false]
+      simp only [notZero, ite_false]
       refine ⟨nsOne, ?_, ?_⟩ <;> simp only [bvlToBviNamespaces] at eq ⊢ <;> omega
 
 open Classical in
@@ -82,12 +82,12 @@ theorem compileInc_nextRange (next1 : Nat) (prog1 : List (Nat × Nat × Bvl.Exp)
   have invariant := compileInc_lemma next1 prog1 next2 prog2 h.1
   have hx := invariant.2.2.2 x h.2
   by_cases hz : inNs 0 x
-  · simp only [hz, if_true] at hx
+  · simp only [hz, ite_true] at hx
     obtain ⟨q, eq⟩ := hx
     have ho : ¬ inNs 1 x := by
       unfold inNs at hz ⊢
       omega
-    simp only [ho, if_false]
+    simp only [ho, ite_false]
     refine ⟨hz, ?_, ?_⟩
     · omega
     · have heq : (x - bvlNumStubs) / bvlToBviNamespaces = q := by
@@ -97,6 +97,6 @@ theorem compileInc_nextRange (next1 : Nat) (prog1 : List (Nat × Nat × Bvl.Exp)
       apply invariant.2.2.1 q
       rw [eq]
       exact h.2
-  · simp only [hz, if_false] at hx
+  · simp only [hz, ite_false] at hx
     simp [hx.1, hx.2.1, hx.2.2]
 end Flapjack.Compiler.Backend.BvlToBvi.Proofs

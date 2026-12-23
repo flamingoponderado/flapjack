@@ -124,11 +124,11 @@ theorem getStore_update {width : Nat} [NeZero width]
   obtain ⟨key, offset, hlookup⟩ := hmem
   by_cases hkey : key = k
   · subst hkey
-    rw [lookup_updateEq, if_pos rfl] at hlookup
+    rw [lookup_updateEq, ite_eq_left rfl] at hlookup
     injection hlookup with hvalue
     subst hvalue
     simp
-  · rw [lookup_updateEq, if_neg hkey] at hlookup
+  · rw [lookup_updateEq, ite_eq_right hkey] at hlookup
     exact Or.inl (by
       show sptMem n (getStore store)
       exact (domain_getStore n store).mpr ⟨key, offset, hlookup⟩)
@@ -187,10 +187,10 @@ theorem getMemory_update {width : Nat} [NeZero width] (k : BitVec width)
   obtain ⟨address, offset, haddress, hlookup⟩ := hmem
   by_cases hsame : address = k
   · subst hsame
-    rw [if_pos rfl] at hlookup
+    rw [ite_eq_left rfl] at hlookup
     subst hlookup
     simp
-  · rw [if_neg hsame] at hlookup
+  · rw [ite_eq_right hsame] at hlookup
     exact Or.inl (by
       show sptMem n (getMemory memory mdomain)
       exact (domain_getMemory memory mdomain n).mpr ⟨address, offset, haddress, hlookup⟩)

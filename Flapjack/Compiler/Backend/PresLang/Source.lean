@@ -40,7 +40,7 @@ theorem char_ofNat_toNat_of_lt_256 (n : Nat) (h : n < 256) :
     simp [Nat.isValidChar]
     omega
   rw [Char.ofNat]
-  simp only [dif_pos hv]
+  simp only [dite_eq_left hv]
   show (BitVec.ofNatLT n _).toNat = n
   exact BitVec.toNat_ofNatLT n _
 

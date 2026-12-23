@@ -34,11 +34,11 @@ theorem lookupAnalyseWordCode {α β : Type} (code : List (Nat × α × WordLang
       obtain ⟨key, arity', prog'⟩ := head
       simp only [holAlookup, analyseWordCode] at found ⊢
       by_cases h : key = n
-      · rw [if_pos h] at found
+      · rw [ite_eq_left h] at found
         obtain ⟨rfl, rfl⟩ := Option.some.inj found
         rw [← h]
         exact sptLookup_sptInsert_same key (findWordRef prog) (analyseWordCode rest)
-      · rw [if_neg h] at found
+      · rw [ite_eq_right h] at found
         rw [sptLookup_sptInsert_ne key n (findWordRef prog') (analyseWordCode rest)
           (fun hnk => h hnk.symm)]
         exact ih found

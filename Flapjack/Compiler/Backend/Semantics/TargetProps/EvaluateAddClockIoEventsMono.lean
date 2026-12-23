@@ -33,7 +33,7 @@ theorem evaluateTargetAddClockIoEventsMono {width : Nat} [NeZero width]
         | exact List.prefix_refl _
         | (rw [← hlarge]; exact List.prefix_refl _)
         | (rw [← hsmall, ← hlarge]; exact ih _ _ _ _ hkn)
-        | (rename_i hguard; rw [if_pos hguard] at hlarge)
+        | (rename_i hguard; rw [ite_eq_left hguard] at hlarge)
         | (simp only [ite_and] at hsmall hlarge)
         | split at hsmall <;> (try simp_all only [↓reduceIte]))
 

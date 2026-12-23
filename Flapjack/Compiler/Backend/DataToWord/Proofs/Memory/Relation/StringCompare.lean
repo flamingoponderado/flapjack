@@ -272,12 +272,12 @@ theorem findDiffStrCmpThm2 {width : Nat} [NeZero width] (k : Nat) (vals1 vals2 :
           omega
         obtain ⟨r1,r2,eq,cmpEq⟩ := ih (k+1) ys b1 b2
         refine ⟨r1,r2, ?_, ?_⟩
-        · simp only [List.length_cons, Nat.succ_min_succ, List.take_succ_cons, findDiff, if_pos]
+        · simp only [List.length_cons, Nat.succ_min_succ, List.take_succ_cons, findDiff, ite_eq_left]
           simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using eq
         · simpa using (strCmpCons false cmp x (xs.map (fun x => BitVec.ofNat 8 x.toNat))
             (ys.map (fun x => BitVec.ofNat 8 x.toNat))).trans cmpEq
       · refine ⟨BitVec.ofNat width x.toNat, BitVec.ofNat width y.toNat, ?_, ?_⟩
-        · simp only [List.length_cons, Nat.succ_min_succ, List.take_succ_cons, findDiff, if_neg h]
+        · simp only [List.length_cons, Nat.succ_min_succ, List.take_succ_cons, findDiff, ite_eq_right h]
         · have hxmod := byteToWordMod (width := width) x good
           have hymod := byteToWordMod (width := width) y good
           have neNum : x.toNat ≠ y.toNat := fun heq => h (BitVec.eq_of_toNat_eq heq)

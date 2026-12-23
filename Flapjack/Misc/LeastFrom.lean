@@ -49,12 +49,12 @@ theorem leastThm (P : Nat → Prop) : holLeast {x | P x} = leastFrom P 0 := by
   classical
   unfold leastFrom
   by_cases h : ∃ x, P x ∧ 0 ≤ x
-  · rw [dif_pos h]
+  · rw [dite_eq_left h]
     congr 1
     apply Set.ext
     intro x
     exact ⟨fun hp => ⟨hp, Nat.zero_le x⟩, fun hq => hq.1⟩
-  · rw [dif_neg h]
+  · rw [dite_eq_right h]
 
 /-- HOL `least_from_thm` (`miscScript.sml:982`): `least_from` is the recursion
     `P n → n`, otherwise `least_from P (n+1)`. -/
@@ -65,20 +65,20 @@ theorem leastFrom_thm (P : Nat → Prop) (n : Nat) :
   unfold leastFrom
   by_cases hPn : P n
   · have hex : ∃ x, P x ∧ n ≤ x := ⟨n, hPn, Nat.le_refl n⟩
-    rw [dif_pos hex, if_pos hPn]
+    rw [dite_eq_left hex, ite_eq_left hPn]
     have hmem : n ∈ {x : Nat | P x ∧ n ≤ x} := ⟨hPn, Nat.le_refl n⟩
     have hle : holLeast {x : Nat | P x ∧ n ≤ x} ≤ n := Nat.sInf_le hmem
     have hge : n ≤ holLeast {x : Nat | P x ∧ n ≤ x} :=
       le_csInf ⟨n, hmem⟩ (fun y hy => hy.2)
     exact Nat.le_antisymm hle hge
-  · rw [if_neg hPn]
+  · rw [ite_eq_right hPn]
     by_cases hx : ∃ x, P x ∧ n ≤ x
     · have hx' : ∃ x, P x ∧ (n + 1) ≤ x := by
         obtain ⟨x, hp, hle⟩ := hx
         rcases Nat.eq_or_lt_of_le hle with he | hlt
         · exact absurd (he ▸ hp) hPn
         · exact ⟨x, hp, by omega⟩
-      rw [dif_pos hx, dif_pos hx']
+      rw [dite_eq_left hx, dite_eq_left hx']
       congr 1
       apply Set.ext
       intro x
@@ -94,7 +94,7 @@ theorem leastFrom_thm (P : Nat → Prop) (n : Nat) :
         intro h
         obtain ⟨x, hp, hle⟩ := h
         exact hx ⟨x, hp, by omega⟩
-      rw [dif_neg hx, dif_neg hx']
+      rw [dite_eq_right hx, dite_eq_right hx']
 
 /-- HOL `SUC_LEAST` (`miscScript.sml:1502`): the successor of the least `P`
 value is the least positive value whose predecessor satisfies `P`.  HOL's

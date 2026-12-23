@@ -283,7 +283,7 @@ theorem doInstall_codeExtension {C F : Type} (values : List Value) (z1 z2 : Stat
     subst values
     rw [resultEq, targetDef]
     simp only [doInstall, oracleEq, compileEq, clockEq, oracleRun, bytesRun, wordsRun]
-    rw [if_pos guard2]
+    rw [ite_eq_left guard2]
     simp [compileRun, nextConfigEq, nonempty]
     split
     · rfl
@@ -297,16 +297,16 @@ theorem doInstall_codeExtension {C F : Type} (values : List Value) (z1 z2 : Stat
           some value := hlook
       unfold drestrictRaw at hraw
       by_cases hcond : z1.code.lookup key ≠ none ∧ key ∈ {key | key ∉ auxiliary.map Prod.fst}
-      · rw [if_pos hcond] at hraw
+      · rw [ite_eq_left hcond] at hraw
         have hsub : z2.code.lookup key = some value := rel.2.1 key value hraw
         show drestrictRaw z2.code.lookup {key | key ∉ auxiliary.map Prod.fst} key = some value
         unfold drestrictRaw
         have hne : z2.code.lookup key ≠ none := by
           rw [hsub]
           simp
-        rw [if_pos ⟨hne, hcond.2⟩]
+        rw [ite_eq_left ⟨hne, hcond.2⟩]
         exact hsub
-      · rw [if_neg hcond] at hraw
+      · rw [ite_eq_right hcond] at hraw
         exact absurd hraw (by simp)
     have mono := submap_mono_fupdateList auxiliary z1.code z2.code agree
     rw [targetDef, nextEq]

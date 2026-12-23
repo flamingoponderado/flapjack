@@ -128,7 +128,7 @@ theorem upshiftDownshiftCallArgs {w1 : Nat} [NeZero w1] {w2 : Nat} [NeZero w2] (
           simp only [maxStackAlloc] at h ⊢
           omega
         have step := ih (n0 - maxStackAlloc) lt
-        rw [upshift, if_neg h]
+        rw [upshift, ite_eq_right h]
         rw [callArgs]
         exact ⟨by simp [callArgs], step.1⟩
     · by_cases h : n0 ≤ maxStackAlloc
@@ -137,7 +137,7 @@ theorem upshiftDownshiftCallArgs {w1 : Nat} [NeZero w1] {w2 : Nat} [NeZero w2] (
           simp only [maxStackAlloc] at h ⊢
           omega
         have step := ih (n0 - maxStackAlloc) lt
-        rw [downshift, if_neg h]
+        rw [downshift, ite_eq_right h]
         rw [callArgs]
         exact ⟨by simp [callArgs], step.2⟩
 

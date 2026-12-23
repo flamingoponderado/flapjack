@@ -279,7 +279,7 @@ private theorem singleton_motive :
     have hEs := ihEs hNo hFn
     simp only [getCodeLabels, codeLocs, appCallDests]
     rw [getCodeLabelsList_eq_map, hEs]
-    rw [if_neg (by simp : ¬ ((none : Option Bool) = some false))]
+    rw [ite_eq_right (by simp : ¬ ((none : Option Bool) = some false))]
     simp only [Set.insert_eq, Set.union_assoc, Set.union_comm]
   · intro a loc body es ihBody ihEs hNo hFn
     simp only [noLabels, everyFnSome] at hNo hFn
@@ -288,12 +288,12 @@ private theorem singleton_motive :
     cases loc with
     | none =>
       simp only [getCodeLabels, codeLocs, appCallDests]
-      rw [if_neg (by simp : ¬ ((none : Option Bool) = some true))]
+      rw [ite_eq_right (by simp : ¬ ((none : Option Bool) = some true))]
       rw [getCodeLabelsList_eq_map, hBody, hEs, setOf_append]
       simp only [Set.empty_union, Set.union_assoc, Set.union_left_comm, Set.union_comm]
     | some n =>
       simp only [getCodeLabels, codeLocs, appCallDests]
-      rw [if_neg (by simp : ¬ ((none : Option Bool) = some true))]
+      rw [ite_eq_right (by simp : ¬ ((none : Option Bool) = some true))]
       rw [getCodeLabelsList_eq_map, hBody, hEs, setOf_append]
       simp only [Set.union_assoc, Set.union_left_comm, Set.union_comm]
   · intro name loc a_1 a_2 body ih hNo hFn
