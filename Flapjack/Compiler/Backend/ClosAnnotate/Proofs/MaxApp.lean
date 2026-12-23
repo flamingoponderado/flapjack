@@ -82,7 +82,7 @@ theorem shiftFuns_obeysMaxApp (bound : Nat) (functions : List (Nat × Exp)) (cou
       exact ⟨shiftSing_obeysMaxApp bound body m (arity + count) i safe.1,
         shiftFuns_obeysMaxApp bound tail count m i safe.2⟩
 termination_by sizeOf functions
-decreasing_by all_goals subst_vars; simp_wf <;> omega
+decreasing_by all_goals subst_vars; all_goals simp_wf; all_goals omega
 end
 
 /-- Shifting preserves the application-arity bound for all expressions. -/

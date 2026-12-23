@@ -61,6 +61,7 @@ theorem related_primitives {maxApp : Nat} {f : HolFiniteMapExact Nat Nat}
     | block | byteVector | refPtr | closure | recclosure => contradiction
 
 
+set_option maxHeartbeats 400000 in
 /-- Successful word operations produce related results for canonical arguments. -/
 theorem doWordApp_primitives {maxApp : Nat} {f : HolFiniteMapExact Nat Nat}
     {refs : HolFiniteMapExact Nat (BvlSem.Ref BvlSem.Value)} {code : Spt (Nat × Bvl.Exp)}

@@ -29,7 +29,8 @@ noncomputable def compileSource : Option Config → List Exp → Option Config �
       (some { c with valApproxSpt := globals },
         ClosLetop.compileSource (ClosTicks.removeSource (eas.map Prod.fst)))
 
-/-- The executable closure optimizer uses the equivalent total traversals. -/
+/-- Executable kernel-checked replacement for the source optimizer; production
+calls `compileSource` and this replacement is installed by `@[csimp]`. -/
 def compile : Option Config → List Exp → Option Config × List Exp
   | none, es => (none, es)
   | some c, es =>
@@ -41,6 +42,12 @@ def compile : Option Config → List Exp → Option Config × List Exp
 @[simp] theorem compileSource_eq_compile (config : Option Config) (es : List Exp) :
     compileSource config es = compile config es := by
   cases config <;> simp [compileSource, compile]
+
+/-- Kernel-checked compiler replacement for the noncomputable source
+`compileSource` definition. -/
+@[csimp] theorem compileSource_eq_executable : @compileSource = @compile := by
+  funext config es
+  exact compileSource_eq_compile config es
 
 /-- Prepare the static settings for incremental known-function optimization. -/
 @[hol "cakeml/compiler/backend/clos_knownScript.sml" "known_static_conf_def"]
@@ -61,7 +68,8 @@ noncomputable def knownCompileIncSource {α : Type} (config : Option Config) (gl
       let p : List Exp × List α := ClosLetop.compileIncSource p
       (globals, p)
 
-/-- The executable incremental optimizer uses equivalent total traversals. -/
+/-- Executable replacement for the source incremental optimizer; production
+calls `knownCompileIncSource` and this replacement is installed by `@[csimp]`. -/
 def knownCompileInc {α : Type} (config : Option Config) (globals : Spt ValApprox)
     (program : List Exp × List α) : Spt ValApprox × (List Exp × List α) :=
   match config with
@@ -78,6 +86,13 @@ def knownCompileInc {α : Type} (config : Option Config) (globals : Spt ValAppro
     (globals : Spt ValApprox) (program : List Exp × List α) :
     knownCompileIncSource config globals program = knownCompileInc config globals program := by
   cases config <;> simp [knownCompileIncSource, knownCompileInc]
+
+/-- Kernel-checked compiler replacement for the noncomputable source
+`knownCompileIncSource` definition. -/
+@[csimp] theorem knownCompileIncSource_eq_executable :
+    @knownCompileIncSource = @knownCompileInc := by
+  funext α config globals program
+  exact knownCompileIncSource_eq (α := α) config globals program
 
 /-- Incremental known-function optimization retains the incoming global
 approximations, resets the inline factor, and discards incoming auxiliary

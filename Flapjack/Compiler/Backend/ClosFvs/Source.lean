@@ -153,12 +153,19 @@ noncomputable def compileSource (expressions : List Exp) : List Exp := removeSou
 theorem compileSource_eq_list (expressions : List Exp) : compileSource expressions = removeList 0 expressions := by
   simp [compileSource]
 
-/-- Executed free-variable removal uses the equivalent total traversal. -/
+/-- Executable kernel-checked replacement for the source traversal; production
+calls `compileSource` and this replacement is installed by `@[csimp]`. -/
 def compile (expressions : List Exp) : List Exp := removeList 0 expressions
 
 /-- Source and executable free-variable removal agree. -/
 @[simp] theorem compileSource_eq_compile (expressions : List Exp) : compileSource expressions = compile expressions := by
   simp [compileSource, compile]
+
+/-- Kernel-checked compiler replacement for the noncomputable source
+`compileSource` definition. -/
+@[csimp] theorem compileSource_eq_executable : @compileSource = @compile := by
+  funext expressions
+  exact compileSource_eq_compile expressions
 
 /-- Original incremental removal discards the auxiliary component. The input type and
 output auxiliary element type are independent as in HOL. -/
@@ -166,7 +173,8 @@ output auxiliary element type are independent as in HOL. -/
 noncomputable def compileIncSource {α β : Type} (program : List Exp × α) : List Exp × List β :=
   (compileSource program.1, [])
 
-/-- The executable incremental pass uses the equivalent total traversal. -/
+/-- Executable replacement for the source incremental pass; production calls
+`compileIncSource` and this replacement is installed by `@[csimp]`. -/
 def compileInc {α β : Type} (program : List Exp × α) : List Exp × List β :=
   (compile program.1, [])
 
@@ -179,6 +187,13 @@ theorem compileIncSource_eq_compileInc {α β : Type} (program : List Exp × α)
 @[simp] theorem compileIncSource_eq {α β : Type} :
     (compileIncSource : List Exp × α → List Exp × List β) = compileInc := by
   funext program
+  exact compileIncSource_eq_compileInc program
+
+/-- Kernel-checked compiler replacement for the noncomputable source
+`compileIncSource` definition. -/
+@[csimp] theorem compileIncSource_eq_executable :
+    @compileIncSource = @compileInc := by
+  funext α β program
   exact compileIncSource_eq_compileInc program
 
 end Flapjack.Compiler.Backend.ClosFvs

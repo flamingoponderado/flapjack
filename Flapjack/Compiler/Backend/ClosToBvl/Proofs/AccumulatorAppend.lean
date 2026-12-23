@@ -60,7 +60,7 @@ private theorem listAppend (m : Nat) (es : List ClosLang.Exp) (a s : Aux') :
   | cons e es =>
     simp [compileExpListHOL, expAppend m e, listAppend m es]
 termination_by sizeOf es
-decreasing_by all_goals simp_wf <;> omega
+decreasing_by all_goals simp_wf; all_goals omega
 
 /-- Flapjack infrastructure: recursive-body lists participate in the mutual induction. -/
 private theorem funsAppend (m : Nat) (fs : List (Nat × ClosLang.Exp)) (a s : Aux') :
@@ -73,7 +73,7 @@ private theorem funsAppend (m : Nat) (fs : List (Nat × ClosLang.Exp)) (a s : Au
     obtain ⟨arity, body⟩ := f
     simp [compileExpFunsHOL, expAppend m body, funsAppend m fs]
 termination_by sizeOf fs
-decreasing_by all_goals simp_wf <;> omega
+decreasing_by all_goals simp_wf; all_goals omega
 end
 
 /-- Appending a suffix to the input accumulator appends it to the compiled result. -/

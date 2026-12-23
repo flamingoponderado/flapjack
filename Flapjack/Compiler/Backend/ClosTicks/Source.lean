@@ -133,4 +133,18 @@ theorem compileIncSource_eq_compileInc {α β : Type} (program : List Exp × α)
   funext program
   exact compileIncSource_eq_compileInc program
 
+/-- Kernel-checked compiler replacement for the noncomputable source
+`removeSource` definition. -/
+@[csimp] theorem removeSource_eq_executable :
+    @removeSource = @removeList := by
+  funext expressions
+  exact removeSource_eq_list expressions
+
+/-- Kernel-checked compiler replacement for the noncomputable source
+`compileIncSource` definition. -/
+@[csimp] theorem compileIncSource_eq_executable :
+    @compileIncSource = @compileInc := by
+  funext α β program
+  exact compileIncSource_eq_compileInc program
+
 end Flapjack.Compiler.Backend.ClosTicks

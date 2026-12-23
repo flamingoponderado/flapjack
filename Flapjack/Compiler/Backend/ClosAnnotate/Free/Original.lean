@@ -2,7 +2,7 @@ module
 
 public import Flapjack.Compiler.Backend.ClosAnnotate.Free
 public import Flapjack.Misc.ListEl
-public import Mathlib.Tactic
+public import Lean.Elab.Tactic.Omega
 
 @[expose] public section
 

@@ -2380,42 +2380,6 @@
   "reviewer": "Compared compile_eq_typed: source compilation equals the singleton-derived list traversal at bound zero."
  },
 {
-  "hol_path": "cakeml/compiler/backend/clos_fvsScript.sml", "hol_name": "compile_def",
-  "lean_path": "Flapjack/Compiler/Backend/ClosFvs/Source.lean", "lean_name": "compile",
-  "statement_status": "documented_mismatch",
-  "reviewer": "The executed pass uses the singleton-derived list traversal. compileSource is the tagged source-shaped definition; compileSource_eq_compile proves agreement."
- },
-{
-  "hol_path": "cakeml/compiler/backend/clos_fvsScript.sml", "hol_name": "compile_inc_def",
-  "lean_path": "Flapjack/Compiler/Backend/ClosFvs/Source.lean", "lean_name": "compileInc",
-  "statement_status": "documented_mismatch",
-  "reviewer": "The executed pass uses executable compile. compileIncSource is the tagged source-shaped definition; compileIncSource_eq_compileInc proves agreement."
- },
-{
-  "hol_path": "cakeml/compiler/backend/clos_knownScript.sml", "hol_name": "known_compile_inc_def",
-  "lean_path": "Flapjack/Compiler/Backend/ClosKnown/Compile.lean", "lean_name": "knownCompileInc",
-  "statement_status": "documented_mismatch",
-  "reviewer": "The executed incremental optimizer uses executable tick and let-op passes. knownCompileIncSource is the tagged source definition, and knownCompileIncSource_eq proves agreement."
- },
-{
-  "hol_path": "cakeml/compiler/backend/clos_letopScript.sml", "hol_name": "compile_inc_def",
-  "lean_path": "Flapjack/Compiler/Backend/ClosLetop/Source.lean", "lean_name": "compileInc",
-  "statement_status": "documented_mismatch",
-  "reviewer": "The executed pass uses compileList rather than the HOL list recursion. compileIncSource is the tagged source-shaped definition, and compileIncSource_eq_compileInc proves equality."
- },
-{
-  "hol_path": "cakeml/compiler/backend/clos_ticksScript.sml", "hol_name": "compile_inc_def",
-  "lean_path": "Flapjack/Compiler/Backend/ClosTicks/Source.lean", "lean_name": "compileInc",
-  "statement_status": "documented_mismatch",
-  "reviewer": "The executed pass uses removeList rather than the HOL list recursion. compileIncSource is the tagged source-shaped definition, and compileIncSource_eq_compileInc proves equality."
- },
-{
-  "hol_path": "cakeml/compiler/backend/clos_knownScript.sml", "hol_name": "compile_def",
-  "lean_path": "Flapjack/Compiler/Backend/ClosKnown/Compile.lean", "lean_name": "compile",
-  "statement_status": "documented_mismatch",
-  "reviewer": "The executed optimizer uses the singleton-derived list traversals. compileSource is the tagged source-shaped definition, and compileSource_eq_compile proves equality."
- },
-{
   "hol_path": "cakeml/compiler/backend/clos_letopScript.sml", "hol_name": "let_op_def",
   "lean_path": "Flapjack/Compiler/Backend/ClosLetop/Source.lean", "lean_name": "compileSource",
   "statement_status": "reviewed_exact",
@@ -4431,7 +4395,7 @@
   "hol_path": "cakeml/compiler/backend/clos_to_bvlScript.sml", "hol_name": "extract_name_def",
   "lean_path": "Flapjack/Compiler/Backend/ClosToBvl/ExtractName/Original.lean", "lean_name": "extractNameSource",
   "statement_status": "reviewed_exact",
-  "reviewer": "Compared extract_name_def_typed: empty and cons clauses, optional HOL choice over a nonnegative integer constant and the singleton test agree. holOptionSome is the reviewed HOL some translation; the predicate's selected number is unique."
+  "reviewer": "Compared extract_name_def_typed: empty and cons clauses, optional HOL choice over a nonnegative integer constant and the singleton test agree. holOptionSome is the reviewed HOL some translation; the predicate's selected number is unique. The production path calls this tagged definition and the kernel-checked @[csimp] replacement extractNameSource_eq_executable evaluates it through extractName."
  },
 {
   "hol_path": "cakeml/compiler/backend/clos_to_bvlScript.sml", "hol_name": "extract_name_pmatch",
@@ -4449,13 +4413,13 @@
   "hol_path": "cakeml/compiler/backend/clos_annotateScript.sml", "hol_name": "compile_def",
   "lean_path": "Flapjack/Compiler/Backend/ClosAnnotate/Original.lean", "lean_name": "compileSource",
   "statement_status": "reviewed_exact",
-  "reviewer": "Compared compile_def_typed: the label carrier is polymorphic, the input and output tuples and source annotation head agree. The production implementation agrees by compileSource_eq_compile."
+  "reviewer": "Compared compile_def_typed: the label carrier is polymorphic, the input and output tuples and source annotation head agree. The production path calls this tagged definition and the kernel-checked @[csimp] replacement compileSource_eq_executable evaluates it through compile."
  },
 {
   "hol_path": "cakeml/compiler/backend/clos_annotateScript.sml", "hol_name": "compile_inc_def",
   "lean_path": "Flapjack/Compiler/Backend/ClosAnnotate/Original.lean", "lean_name": "compileIncSource",
   "statement_status": "reviewed_exact",
-  "reviewer": "Compared compile_inc_def_typed: the pair, polymorphic label carrier, source annotation and source compilation agree. The production implementation agrees by compileIncSource_eq_compileInc."
+  "reviewer": "Compared compile_inc_def_typed: the pair, polymorphic label carrier, source annotation and source compilation agree. The production path calls this tagged definition and the kernel-checked @[csimp] replacement compileIncSource_eq_executable evaluates it through compileInc."
  },
 {
   "hol_path": "cakeml/compiler/backend/clos_annotateScript.sml", "hol_name": "annotate_sing_eq",
@@ -14563,7 +14527,7 @@
     "lean_path": "Flapjack/Compiler/Backend/ClosLetop/Source.lean",
     "lean_name": "compileIncSource",
     "statement_status": "reviewed_exact",
-    "reviewer": "Compared compile_inc_typed: the independently polymorphic auxiliary input and empty output remain unchanged; compileIncSource_eq_compileInc proves agreement with the executed traversal."
+    "reviewer": "Compared compile_inc_typed: the independently polymorphic auxiliary input and empty output remain unchanged; the kernel-checked @[csimp] replacement compileIncSource_eq_executable evaluates this tagged definition through compileInc."
   },
 {
   "hol_path": "cakeml/compiler/backend/proofs/clos_ticksProofScript.sml",
@@ -14994,7 +14958,7 @@
     "lean_path": "Flapjack/Compiler/Backend/ClosTicks/Source.lean",
     "lean_name": "compileIncSource",
     "statement_status": "reviewed_exact",
-    "reviewer": "Compared compile_inc_typed: the independently polymorphic auxiliary input and empty output remain unchanged; compileIncSource_eq_compileInc proves agreement with the executed traversal."
+    "reviewer": "Compared compile_inc_typed: the independently polymorphic auxiliary input and empty output remain unchanged; the kernel-checked @[csimp] replacement compileIncSource_eq_executable evaluates this tagged definition through compileInc."
   },
 {
     "hol_path": "cakeml/compiler/backend/proofs/clos_ticksProofScript.sml",
@@ -15134,7 +15098,7 @@
     "lean_path": "Flapjack/Compiler/Backend/ClosFvs/Source.lean",
     "lean_name": "compileSource",
     "statement_status": "reviewed_exact",
-    "reviewer": "Compared compile_typed: the original pass applies removeSource at bound zero; compileSource_eq_compile proves agreement with the executable."
+    "reviewer": "Compared compile_typed: the original pass applies removeSource at bound zero; the production path calls this tagged definition and the kernel-checked @[csimp] replacement compileSource_eq_executable evaluates it through compile."
   },
 {
     "hol_path": "cakeml/compiler/backend/clos_fvsScript.sml",
@@ -15142,7 +15106,7 @@
     "lean_path": "Flapjack/Compiler/Backend/ClosFvs/Source.lean",
     "lean_name": "compileIncSource",
     "statement_status": "reviewed_exact",
-    "reviewer": "Compared compile_inc_typed: the original compile is applied to the first input and the output auxiliary list is empty, with independent input and output auxiliary types."
+    "reviewer": "Compared compile_inc_typed: the original compile is applied to the first input and the output auxiliary list is empty, with independent input and output auxiliary types; the kernel-checked @[csimp] replacement compileIncSource_eq_executable evaluates this tagged definition through compileInc."
   },
 {
     "hol_path": "cakeml/compiler/backend/proofs/clos_fvsProofScript.sml",
@@ -123709,14 +123673,6 @@
     "reviewer": "Compared generate_partial_app_closure_fn_def_typed in clos_to_bvl_state_relation_probe.out and the original HOL source, including all inferred carriers, clauses and operands."
   },
 {
-    "lean_path": "Flapjack/Compiler/Backend/ClosToBvl/ExtractName.lean",
-    "lean_name": "extractName",
-    "hol_path": "cakeml/compiler/backend/clos_to_bvlScript.sml",
-    "hol_name": "extract_name_def",
-    "statement_status": "documented_mismatch",
-    "reviewer": "Executable pattern matching follows extract_name_pmatch; HOL extract_name_def uses option choice. The separate source definition agrees by extractNameSource_eq_extractName."
-  },
-{
     "lean_path": "Flapjack/Compiler/Backend/ClosToBvl/Names.lean",
     "lean_name": "makeNameAlist",
     "hol_path": "cakeml/compiler/backend/clos_to_bvlScript.sml",
@@ -134251,7 +134207,7 @@
   "lean_path": "Flapjack/Compiler/Backend/ClosKnown/Compile.lean",
   "lean_name": "compileSource",
   "statement_status": "reviewed_exact",
-  "reviewer": "Compared known_compile_def_typed: both original configuration branches and source list passes agree. compileSource_eq_compile proves agreement with the executed optimizer."
+  "reviewer": "Compared known_compile_def_typed: both original configuration branches and source list passes agree. The production path calls this tagged definition and the kernel-checked @[csimp] replacement compileSource_eq_executable evaluates it through compile."
 },
 {
   "hol_path": "cakeml/compiler/backend/clos_knownScript.sml",
@@ -134267,7 +134223,7 @@
   "statement_status": "reviewed_exact",
   "hol_name": "known_compile_inc_def",
   "lean_name": "knownCompileIncSource",
-  "reviewer": "Compared known_compile_inc_typed in clos_letop_source_probe.out: input and output auxiliary lists have the same independently polymorphic element type, the intermediate closure-code list is fixed to natural-number triples containing closure expressions, and NONE returns the original tree and program. SOME runs free-variable cleanup, incremental known optimization, tick removal and let-operation cleanup in order, threading the approximation tree. compileIncFuel_eq_source proves the executed driver agrees at its concrete closure-code carrier after static configuration and configuration update. Source comparison and Lean checking do not establish cross-language equivalence."
+  "reviewer": "Compared known_compile_inc_typed in clos_letop_source_probe.out: input and output auxiliary lists have the same independently polymorphic element type, the intermediate closure-code list is fixed to natural-number triples containing closure expressions, and NONE returns the original tree and program. SOME runs free-variable cleanup, incremental known optimization, tick removal and let-operation cleanup in order, threading the approximation tree. The tagged definition is used alongside compileIncFuel_eq_source, which proves the executed driver agrees at its concrete closure-code carrier after static configuration and configuration update; the kernel-checked @[csimp] replacement knownCompileIncSource_eq_executable evaluates the tagged definition through knownCompileInc. Source comparison and Lean checking do not establish cross-language equivalence."
 },
 {
   "hol_path": "cakeml/compiler/backend/proofs/clos_fvsProofScript.sml",

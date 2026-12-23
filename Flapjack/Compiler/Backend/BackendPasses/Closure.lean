@@ -36,9 +36,10 @@ def captureClosure (fuel : Nat) (c : ClosToBvl.Config) (es : List ClosLang.Exp) 
   let loc := c.nextLoc + max 1 mti.length
   let loc := if loc % 2 = 0 then loc else loc + 1
   let (next, numbered) := ClosNumber.renumberList loc mti
-  let (knownConfig, known) := ClosKnown.compile c.knownConf numbered
+  let (knownConfig, known) := ClosKnown.compileSource c.knownConf numbered
   let (called, callState) := ClosCall.compile c.doCall known
-  let annotated := ClosAnnotate.compile (ClosToBvl.chainExps c.nextLoc called ++ callState.2)
+  let annotated := ClosAnnotate.compileSource
+    (ClosToBvl.chainExps c.nextLoc called ++ callState.2)
   let current := { c with start := c.nextLoc, nextLoc := next, knownConf := knownConfig, callState := callState }
   let n := ClosToBvl.numStubs current.maxApp
   let initial := (sptToAList (ClosToBvl.initCode current.maxApp)).map fun (loc, arity, code) => (loc, arity, code)

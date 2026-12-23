@@ -1,7 +1,8 @@
 module
 
 public import Flapjack.Compiler.Backend.ClosToBvl.Prepared
-public import Flapjack.Compiler.Backend.ClosToBvl.ExtractName
+public import Flapjack.Compiler.Backend.ClosToBvl.ExtractName.Original
+public import Flapjack.Compiler.Backend.ClosAnnotate.Original
 public import Flapjack.Compiler.Backend.Semantics.BvlSem.State
 public import Flapjack.Compiler.Backend.Semantics.ClosSem.State
 
@@ -30,8 +31,8 @@ def compileIncFuel? (fuel : Nat) (config : Config) (program : ClosSem.Program) :
     ClosCall.compileIncFuel? fuel config.callState.1 known
   else pure (config.callState.1, known)
   let nextConfig := { config with nextLoc := next, knownConf := knownConf, callState := (callSet, []) }
-  let annotated := ClosAnnotate.compileInc called
-  let (start, expressions) := extractName annotated.1
+  let annotated := ClosAnnotate.compileIncSource called
+  let (start, expressions) := extractNameSource annotated.1
   let compiled ← compileProg? config.maxApp (chainExps start expressions ++ annotated.2)
   pure (nextConfig, compiled)
 
