@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Misc.SetCoe
 public import Flapjack.Misc.PredSet
 public import Mathlib.Data.Set.Basic
 public import Mathlib.Data.Set.Card

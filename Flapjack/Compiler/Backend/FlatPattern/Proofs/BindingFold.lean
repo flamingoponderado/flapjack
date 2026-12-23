@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Misc.SetCoe
 public import Flapjack.Compiler.Backend.FlatPattern.Proofs.LookupRelation
 public import Flapjack.Compiler.Backend.Semantics.FlatSem.EvaluateExact
 public import Flapjack.Misc.Option

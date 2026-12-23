@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Misc.SetCoe
 public import Flapjack.NamespaceProps
 public import Flapjack.NamespaceProps.AlistLookup
 public import Flapjack.NamespaceProps.AppendLookup

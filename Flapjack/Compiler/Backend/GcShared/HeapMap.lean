@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Misc.SetCoe
 public import Flapjack.Compiler.Backend.GcShared.AddressMap
 public import Flapjack.FiniteMap.DomainExact
 public import Flapjack.Misc.FiniteMapApply

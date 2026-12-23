@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Misc.SetCoe
 public import Flapjack.Misc.BytesInMemory
 public import Mathlib.Data.Set.Basic
 public import Lean.Elab.Tactic.Omega

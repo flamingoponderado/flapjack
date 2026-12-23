@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Misc.SetCoe
 public import Flapjack.Compiler.Inference.TypeDCanon
 public import Mathlib.Data.Set.Card
 

@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Misc.SetCoe
 public import Flapjack.Compiler.Inference.Unify.ComputationalWalk
 public import Flapjack.Compiler.Inference.Unify.Walkstar.Induction
 

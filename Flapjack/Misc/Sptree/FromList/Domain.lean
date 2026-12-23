@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Misc.SetCoe
 public import Flapjack.Misc.Sptree.FromList
 public import Mathlib.Data.List.Forall2
 public import Mathlib.Data.List.Induction

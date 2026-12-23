@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Misc.SetCoe
 public import Flapjack.HOL.Unification.Term
 public import Mathlib.Data.Set.Finite.Basic
 

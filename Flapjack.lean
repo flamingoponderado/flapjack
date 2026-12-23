@@ -5210,7 +5210,6 @@ import Flapjack.Misc.Sptree.EvenDomain
 import Flapjack.Compiler.Backend.JsonLang
 import Flapjack.Compiler.Backend.LabToTarget.ByteWords
 import Flapjack.Misc.SetToList
-import Flapjack.Misc.SetCoe
 /-!
 # Flapjack in Lean
 

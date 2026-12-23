@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Misc.SetCoe
 public import Flapjack.Compiler.Backend.ClosToBvl.Common
 public import Flapjack.Compiler.Backend.ClosKnown.Proofs.CompileSemantics
 public import Flapjack.Compiler.Backend.Semantics.ClosProps.NoMti

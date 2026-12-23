@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Misc.SetCoe
 public import Flapjack.Compiler.Backend.ClosToBvl.Proofs.Oracle
 public import Flapjack.Compiler.Backend.BackendProps.OracleMonotonic
 public import Flapjack.Compiler.Backend.ClosMti.Proofs.GlobalTraversal

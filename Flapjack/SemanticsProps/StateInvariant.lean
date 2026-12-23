@@ -1,5 +1,6 @@
 module
 
+public import Flapjack.Misc.SetCoe
 public import Flapjack.TypeSoundInvariants.ValueTyping
 public import Flapjack.SemanticsHOL.Typed
 public import Flapjack.FiniteMap.ComposeExact
