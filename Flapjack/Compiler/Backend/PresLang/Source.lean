@@ -28,6 +28,9 @@ namespace Flapjack.Compiler.Backend.PresLang.Source
 open Flapjack.AstHOL Flapjack.NamespaceHOL Flapjack.Basis.Pure.MlString
 open Flapjack.Pancake.PanLang
 
+local instance (s : String) : Decidable (NameRanged s) :=
+  List.decidableBAll (fun c : Char => c.toNat < 256) s.toList
+
 /-- Embed each HOL character as the scalar with the same byte value. -/
 def byteString (s : MlString) : String :=
   String.ofList (s.explode.map (fun b => Char.ofNat b.toNat))

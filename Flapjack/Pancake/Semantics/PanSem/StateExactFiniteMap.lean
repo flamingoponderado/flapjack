@@ -3332,20 +3332,31 @@ theorem evaluateHOLFiniteState_decCall_total {width : Nat} {σ : Type}
     | none => (none, state)) = _
   rw [evalPanSemRecursiveCallFiniteContext.eq_6]
   cases hargs : evalListHOLFinite state arguments with
-  | none => simp [context]
+  | none =>
+      have hargsExact : @evalListHOLExact width σ _ state.toExact hmem arguments = none := by
+        simpa [context] using hargs
+      simp [context, hargsExact]
   | some values =>
+      have hargsExact : @evalListHOLExact width σ _ state.toExact hmem arguments = some values := by
+        simpa [context] using hargs
       have hargsContext : evalListHOLFinite context.state
           (h := context.memaddrsDecidable) arguments = some values := by
         simpa [context] using hargs
       cases hlookup : lookupCodeHOLFinite state.code.lookup function values with
-      | none => simp [context, hlookup]
+      | none =>
+          have hlookupCanonical : lookupCodeCanonicalHOL state.code function values = none := by
+            simpa [lookupCodeCanonicalHOL] using hlookup
+          simp [context, hargsExact, hlookupCanonical]
       | some entryData =>
           have hlookupContext : lookupCodeHOLFinite context.state.code.lookup
               function values = some entryData := by
             simpa [context] using hlookup
+          have hlookupCanonical : lookupCodeCanonicalHOL state.code function values =
+              some entryData := by
+            simpa [lookupCodeCanonicalHOL] using hlookup
           obtain ⟨body, callee, returnShape⟩ := entryData
           by_cases hclock : state.clock = 0
-          · simp [context, hlookup, hclock]
+          · simp [context, hargsExact, hlookupCanonical, hclock]
           · let entry := callEntryStateHOLFinite state callee
             have hclockContext : context.state.clock ≠ 0 := by
               simpa [context] using hclock
@@ -3373,8 +3384,9 @@ theorem evaluateHOLFiniteState_decCall_total {width : Nat} {σ : Type}
                 (bodyPair.1, bodyPair.2.state) := by
               simp [evaluateHOLFiniteState, evaluateHOLFiniteStateWithDeciders,
                 entryClassical, hbodyClassical]
-            simp only [hlookupContext, ite_eq_right hclockContext,
-              hbodyGenerated, entryContext, hbody, hlookup, ite_eq_right hclock]
+            simp only [hargsContext, hlookupContext, hlookup, lookupCodeCanonicalHOL,
+              ite_eq_right hclockContext, hbodyGenerated, entryContext, hbody,
+              ite_eq_right hclock]
             cases hresult : bodyPair.1 with
             | none => simp [hbodyState, hresult, context, entry,
                 fixClockHOLFinite, callFixedContextHOLFinite]
@@ -3618,6 +3630,7 @@ theorem evaluateHOLFiniteState_while_total {width : Nat} {σ : Type} [NeZero wid
     | some pair => (pair.1, pair.2.state)
     | none => (none, state)) = _
   rw [evalPanSemRecursiveCallFiniteContext.eq_4]
+  dsimp only
   rw [evalHOLFinite_eq_toExact context.state (h := context.memaddrsDecidable) condition]
   generalize hcond : @evalHOLExact width σ _ context.state.toExact
       context.memaddrsDecidable condition = conditionResult

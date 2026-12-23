@@ -16,6 +16,7 @@ public import Flapjack.FfiHOL
 public import Flapjack.Misc.DivItree
 public import Flapjack.Misc.Option
 public import Flapjack.Misc.Location
+public import Mathlib.Data.Set.BooleanAlgebra
 public import Mathlib.Order.FixedPoints
 
 @[expose] public section
