@@ -180,7 +180,7 @@ theorem stackSize_evaluate :
       simp only [noInstallSubprogsHOL, notCreatedSubprogsWithMemOp, Bool.and_eq_true] at hni
       rcases getVar r1 s with _ | x <;> rcases WordSemStateFiniteExact.getVarImm ri s with _ | y <;> simp only
       rcases wordSemWordCmp cmp x y with _ | _ | _ <;> simp only <;>
-        first | rfl | exact stackSize_evaluate c1 s hni.1 hc | exact stackSize_evaluate c2 s hni.2 hc
+        first | exact stackSize_evaluate c1 s hni.1 hc | exact stackSize_evaluate c2 s hni.2 hc
   | .loop names c exitNames, s, hni, hc => by
       have ht := (evaluate_def_rebound (width := width) (C := C) (F := F)).2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
       have hni' := hni
@@ -346,8 +346,8 @@ theorem noSpace_evaluate_const (s : WordSemStateFiniteExact width C F)
     (hni : noInstallSubprogsHOL p = true) (hna : noAllocSubprogsHOL p = true) :
     (evaluate p s).1 ≠ some .notEnoughSpace := by
   cases p <;> simp only [wordProgClockConst, Bool.false_eq_true] at hp <;>
-    (try simp [noInstallSubprogsHOL, notCreatedSubprogsWithMemOp] at hni) <;>
-    (try simp [noAllocSubprogsHOL, notCreatedSubprogsWithMemOp] at hna) <;>
+    (simp [noInstallSubprogsHOL, notCreatedSubprogsWithMemOp] at hni) <;>
+    (simp [noAllocSubprogsHOL, notCreatedSubprogsWithMemOp] at hna) <;>
     rw [evaluate] <;>
     (repeat' split) <;>
     first

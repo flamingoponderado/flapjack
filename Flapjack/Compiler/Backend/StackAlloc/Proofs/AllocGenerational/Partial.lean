@@ -435,32 +435,22 @@ theorem alloc_partial_result {width : Nat} [NeZero width] {C F : Type}
   generalize hmove : wordGenGcPartialMove (width := width) conf (holFapply S.store .globals, gs >>> wordShiftAmount width, other, curr, S.memory, S.mdomain, gs, endh - curr) = q0 at hf ht
   obtain ⟨root, i0, pa0, m0, c0⟩ := q0
   dsimp only [S, curr, other, gs, endh] at hmove
-  try rw [hmove] at hf
-  try rw [hmove] at ht
   dsimp only at hf ht
   generalize hroots : wordGenGcPartialMoveRootsBitmaps (width := width) (bitmapWidth := width) conf (S.stack.drop S.stackSpace, S.bitmaps, i0, pa0, curr, m0, S.mdomain, gs, endh - curr) = q1 at hf ht
   obtain ⟨roots, i1, pa1, m1, c1⟩ := q1
   dsimp only [S, curr, other, gs, endh] at hroots
-  try rw [hroots] at hf
-  try rw [hroots] at ht
   dsimp only at hf ht
   generalize hrefs : wordGenGcPartialMoveRefList (width := width) (2 ^ width) conf (endh, i1, pa1, curr, m1, S.mdomain, c0 && c1, gs, endh - curr, curr + wordSemTheWord (holFapply S.store .heapLength)) = q2 at hf ht
   obtain ⟨i2, pa2, m2, c2⟩ := q2
   dsimp only [S, curr, other, gs, endh] at hrefs
-  try rw [hrefs] at hf
-  try rw [hrefs] at ht
   dsimp only at hf ht
   generalize hdata : wordGenGcPartialMoveData (width := width) conf (2 ^ width) (other, i2, pa2, curr, m2, S.mdomain, gs, endh - curr) = q3 at hf ht
   obtain ⟨i3, pa3, m3, c3⟩ := q3
   dsimp only [S, curr, other, gs, endh] at hdata
-  try rw [hdata] at hf
-  try rw [hdata] at ht
   dsimp only at hf ht
   generalize hcopy : memcpy (width := width) ((pa3 - other) >>> wordShiftAmount width) other (curr + gs) m3 S.mdomain = q4 at hf ht
   obtain ⟨b1, m4, c4⟩ := q4
   dsimp only [S, curr, other, gs, endh] at hcopy
-  try rw [hcopy] at hf
-  try rw [hcopy] at ht
   dsimp only at hf ht
   simp only [StackSemAllocation.alloc, hg] at ha
   rw [ht] at ha
@@ -1378,32 +1368,22 @@ theorem partial_source_pipeline {width : Nat} [NeZero width] {C F : Type}
   generalize hmove : wordGenGcPartialMove (width := width) conf (holFapply S.store .globals, gs >>> wordShiftAmount width, other, curr, S.memory, S.mdomain, gs, endh - curr) = q0 at hf ht
   obtain ⟨root, i0, pa0, m0, c0⟩ := q0
   dsimp only [S, curr, other, gs, endh] at hmove
-  try rw [hmove] at hf
-  try rw [hmove] at ht
   dsimp only at hf ht
   generalize hroots : wordGenGcPartialMoveRootsBitmaps (width := width) (bitmapWidth := width) conf (S.stack.drop S.stackSpace, S.bitmaps, i0, pa0, curr, m0, S.mdomain, gs, endh - curr) = q1 at hf ht
   obtain ⟨roots, i1, pa1, m1, c1⟩ := q1
   dsimp only [S, curr, other, gs, endh] at hroots
-  try rw [hroots] at hf
-  try rw [hroots] at ht
   dsimp only at hf ht
   generalize hrefs : wordGenGcPartialMoveRefList (width := width) (2 ^ width) conf (endh, i1, pa1, curr, m1, S.mdomain, c0 && c1, gs, endh - curr, curr + wordSemTheWord (holFapply S.store .heapLength)) = q2 at hf ht
   obtain ⟨i2, pa2, m2, c2⟩ := q2
   dsimp only [S, curr, other, gs, endh] at hrefs
-  try rw [hrefs] at hf
-  try rw [hrefs] at ht
   dsimp only at hf ht
   generalize hdata : wordGenGcPartialMoveData (width := width) conf (2 ^ width) (other, i2, pa2, curr, m2, S.mdomain, gs, endh - curr) = q3 at hf ht
   obtain ⟨i3, pa3, m3, c3⟩ := q3
   dsimp only [S, curr, other, gs, endh] at hdata
-  try rw [hdata] at hf
-  try rw [hdata] at ht
   dsimp only at hf ht
   generalize hcopy : memcpy (width := width) ((pa3 - other) >>> wordShiftAmount width) other (curr + gs) m3 S.mdomain = q4 at hf ht
   obtain ⟨b1, m4, c4⟩ := q4
   dsimp only [S, curr, other, gs, endh] at hcopy
-  try rw [hcopy] at hf
-  try rw [hcopy] at ht
   dsimp only at hf ht
   rcases hf with ⟨hass, hc2, hc3, hc4, hend, htrig⟩
   subst c2
