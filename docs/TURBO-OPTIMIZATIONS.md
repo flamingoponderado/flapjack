@@ -337,11 +337,7 @@ includes the rows above it.
 
 ### Not done
 
-- **Conditional jump to a jump** (`stack_to_lab`; with rotation in place it is worth
-  about −0.9%, the rest of the experiment's −2.0%: the bottom test of a rotated loop is
-  `jcc L; jmp head; L: jmp exit`). Not attempted: it changes `flatten`, whose proofs
-  (`StackToLab/Proofs/FlattenCorrect/` `If.lean`, `Loop.lean`) reason about label
-  positions; estimated 400 to 800 lines.
+- **Conditional jump to a jump** (`stack_to_lab`): done later, see item 14.
 - **Three-address add and shift (`lea`)**. After item 11 the remaining copies before
   a two-address operation are `mov r,r; shl $i,r` 1.56%, `mov r,r; add $i,r` 0.70%,
   `mov r,r; add r,r` 0.13% of executed instructions (≤ 2.3% together). The x64 `asm`
@@ -375,15 +371,19 @@ includes the rows above it.
 Same branch, same three theorems with the same statements and axioms after every item.
 
 **Measure:** instructions executed (10^9 = G) by the single-process kernel checker
-`nm-pancake` (`/home/yoichi-bkp/nm-pancake`, commit `de038e0`; `build/full/nm.pnk`,
-15,195 lines of Pancake) on the lean-kernel-arena tests `init` and `std`; the verdict
-lines are compared too. The same `.pnk` translated to C and compiled with `gcc -O2`
-needs 20.228 G / 34.407 G. Each row includes the rows above it.
+`nm-pancake` (`/home/yoichi-bkp/nm-pancake`, commit `2298357`; `build/full/nm.pnk`) on
+the lean-kernel-arena tests `init` and `std`; the verdict lines are compared too
+(identical in every build). The same `.pnk` translated to C and compiled with `gcc -O2`
+needs 20.756 G / 35.389 G. Each row includes the rows above it. The benchmark moves:
+all rows were re-measured at `2298357` with the compiler of each row. At the earlier
+benchmark commit `de038e0` the same three compilers gave 28.073 / 48.062,
+26.896 / 46.142 and 26.611 / 45.608 (gcc 20.228 / 34.407).
 
 | # | optimization | init G | std G | step (init) | ratio to gcc (init / std) | compile time |
 |---|---|---|---|---|---|---|
-| | `cdc84d415e` (items 1 to 12) | 28.073 | 48.062 | | 1.388 / 1.397 | 2.3 s |
-| 13 | offset of a sub-word load folded into the load | 26.896 | 46.142 | −4.2% | 1.330 / 1.341 | 2.3 s |
+| | `cdc84d415e` (items 1 to 12) | 28.575 | 49.084 | | 1.377 / 1.387 | 2.5 s |
+| 13 | offset of a sub-word load folded into the load | 27.480 | 47.296 | −3.8% | 1.324 / 1.336 | 2.3 s |
+| 14 | `if c { break }` / `{ continue }` is the conditional jump itself | 27.195 | 46.758 | −1.0% | 1.310 / 1.321 | 2.3 s |
 <!-- ROWS3 -->
 
 ### 13. The offset of a sub-word load is folded into the load
@@ -415,7 +415,63 @@ needs 20.228 G / 34.407 G. Each row includes the rows above it.
   overwritten, so the rewrite needs either a base that is a variable or a liveness
   argument. After this item `add $k,r` directly before a memory access through `r` is
   0.19% of executed instructions (2.3% before).
-- **Impact:** 26.896 G init / 46.142 G std, −4.2% / −4.0%.
+- **Impact:** −3.8% init / −3.6% std (−4.2% / −4.0% at benchmark commit `de038e0`).
+
+### 14. A branch that only breaks or continues is the conditional jump itself
+
+- **Files:** `Compiler/Backend/StackToLab/Native.lean` (`jumpLabHOL`, two new clauses in
+  the `If` case of `flattenHOL`).
+- **What.** `If c (Break) q` was flattened as `jcc-not L; jmp exit; L: q`: a conditional
+  jump around an unconditional one. When a branch is a bare `Break` or `Continue`
+  (possibly behind `Skip;`), `flatten` now emits the single conditional jump to the loop
+  label and lets the other branch fall through, with no fresh label. The bottom test of
+  a rotated loop was `jcc L; jmp head; L: jmp exit` and is now `jcc exit; jmp head`.
+- **Proof.** The simulation invariant of `flatten` (`FlattenConcl`,
+  `Proofs/FlattenCorrect/Statement.lean`, repeated in `FlattenCorrect.lean`) said that
+  after a `Continue` the machine is poised at an unconditional jump line. It now says
+  what the loop case needs: one step from that state reaches the loop head
+  (`∀ p c, locToPc n1 n2 t2.code = some p → evaluate {t2 with clock := c+1} =
+  evaluate {t2 with pc := p, clock := c}`), which a taken conditional jump satisfies
+  as well. Changed: `Leaves.lean` (`Continue`), `Loop.lean` (`loopReentry`),
+  `If.lean` (two new shapes, `flattenConclJumpTaken`), `FlattenHelpers.lean`
+  (`jumpLabEvaluate`, `noRetCorrect`, label preservation), `LabelSets.lean`
+  (`jumpLab_getD_mem_rhs`, `complex_of_jumpLab`, `handler_of_jumpLab`),
+  `CodeInstalled.lean` (`jumpLabNoLabels`). 276 lines added, 47 removed, in 11 files.
+  This is an internal invariant; the end-to-end statements are unchanged.
+- **HOL correspondence.** `flattenHOL` deviates from `stack_to_lab$flatten` in these two
+  clauses.
+- **Impact:** 27.195 G init / 46.758 G std, −1.0% / −1.1%.
+
+### Measured and left alone (third round)
+
+- **Placement of frame set-up and stack check (shrink-wrapping).** From block-smoothed
+  samples: entries of functions with a frame are about 0.21% of executed instructions,
+  and at least half of these executions return without a call (`eval_c`, `eval_n`,
+  `fr_make_c`, `infer_val_full_x`, `tab_put`, `fr_make_n`, `apply_all`). At 4 to 6
+  instructions saved per such execution the bound is about 0.4 to 0.65%. In the
+  compiler this is a change to `word_to_stack` and `stack_alloc`, whose proofs are the
+  largest of the backend (about 60k lines); not attempted. A source author gets the
+  same effect by moving the slow path of a hot function into its own function.
+- **Allocator (unverified, behind the checker).** Three variants of the weights in
+  `X64/ColourAlloc.lean`: loop weight 16 (26.934 / 46.169), loop weight 4
+  (26.955 / 46.260), cold branches divided by 8 (26.900 / 46.147), against
+  26.896 / 46.142 at `de038e0`. No variant gains; the allocator is unchanged.
+  Rematerialising a constant instead of reloading it is not expressible as a colouring.
+  `movabs $addr, r; mov (r), r` for globals at 64-bit addresses is 3.3% of instructions:
+  several accesses share one `movabs` only if the source names the base
+  (`var t = BASE; ... ld64 (t + 8)`).
+- **Base+index addressing, `lea`.** `add r, r; access (r)` is 1.26% of instructions.
+  The trusted x86-64 model decodes no SIB form; adding one (decoder, encoder,
+  `asm_ok`, a new `Addr` shape through `word`, `stack`, `lab`) is estimated at 3 to 10k
+  lines and extends the trusted base. Not started.
+- **Stores with offset** (`st32 (e + k), v`, `st8`): 0.19% left after item 13.
+- **`nop` padding** (0.84% of instructions): every label is padded; padding only
+  address-taken labels changes `lab_to_target`'s layout proofs. Not started.
+- **Inlining.** The verified inliner already exists (`Pancake/CrepInline.lean`, port of
+  CakeML's `crep_inline`), driven by the source keyword `inline fun`; `nm.pnk` uses it
+  nowhere. Marking 15 tiny leaf functions `inline` compiled and checked, but cost
+  +0.4% (27.007 / 46.337 at `de038e0`): the inlined bodies raise register pressure in
+  hot callers. Selection is a source-level matter and needs measuring per function.
 
 ### Functional fix: locals under `ld32` and `st32`
 
