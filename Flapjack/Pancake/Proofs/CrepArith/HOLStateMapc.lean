@@ -747,7 +747,7 @@ private theorem crepShMemLoadExactHOL_mapc {width : Nat} [NeZero width] {σ : Ty
   subst hr
   unfold crepShMemLoadExactHOL
   simp only [CrepSemHOLState.mapc]
-  split <;> (try split) <;> (try split) <;> rfl
+  split <;> (split) <;> (try split) <;> rfl
 
 private theorem crepShMemStoreExactHOL_mapc {width : Nat} [NeZero width] {σ : Type}
     (f : MlString × (List Nat × CrepProgHOL width) → List Nat × CrepProgHOL width)

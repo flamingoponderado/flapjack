@@ -50,8 +50,8 @@ decreasing_by
     cases y
     all_goals simp_wf
     all_goals omega
-  all_goals have bound := sizeOf_map_snd_le functions
-  all_goals omega
+  have bound := sizeOf_map_snd_le functions
+  omega
 
 /-- The code locations recorded in a source expression list, in order. -/
 @[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "code_locs_def" 117]
@@ -83,8 +83,8 @@ decreasing_by
     cases y
     all_goals simp_wf
     all_goals omega
-  all_goals have bound := sizeOf_map_snd_le functions
-  all_goals omega
+  have bound := sizeOf_map_snd_le functions
+  omega
 
 /-- Location collection splits a cons cell at its head. -/
 @[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "code_locs_cons"]

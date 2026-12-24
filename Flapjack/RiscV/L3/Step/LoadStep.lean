@@ -234,9 +234,9 @@ theorem dfnLD (rd rs1 : BitVec 5) (offs : BitVec 12) (s : riscv_state)
   have bytes := ByteMemory.raw_read_expanded8 (if rs1 = 0 then BitVec.signExtend 64 offs else s.c_gpr s.procID rs1 + BitVec.signExtend 64 offs) s haligned
   simp only [BitVec.extractLsb'_eq_self] at bytes
   rw [bytes]
-  try { by_cases zero : rs1 = 0
-        · simp only [ite_eq_left zero]
-        · simp only [ite_eq_right zero] }
+  by_cases zero : rs1 = 0
+  · simp only [ite_eq_left zero]
+  · simp only [ite_eq_right zero]
 
 @[hol "HOL/examples/l3-machine-code/riscv/step/riscv_stepScript.sml" "LW"]
 theorem dfnLW (rd rs1 : BitVec 5) (offs : BitVec 12) (s : riscv_state)
@@ -252,9 +252,9 @@ theorem dfnLW (rd rs1 : BitVec 5) (offs : BitVec 12) (s : riscv_state)
     simp [holWordExtract, BitVec.extractLsb'_toNat]
   rw [extract]
   rw [bytes]
-  try { by_cases zero : rs1 = 0
-        · simp only [ite_eq_left zero]
-        · simp only [ite_eq_right zero] }
+  by_cases zero : rs1 = 0
+  · simp only [ite_eq_left zero]
+  · simp only [ite_eq_right zero]
 
 @[hol "HOL/examples/l3-machine-code/riscv/step/riscv_stepScript.sml" "LH"]
 theorem dfnLH (rd rs1 : BitVec 5) (offs : BitVec 12) (s : riscv_state)
@@ -270,9 +270,9 @@ theorem dfnLH (rd rs1 : BitVec 5) (offs : BitVec 12) (s : riscv_state)
     simp [holWordExtract, BitVec.extractLsb'_toNat]
   rw [extract]
   rw [bytes]
-  try { by_cases zero : rs1 = 0
-        · simp only [ite_eq_left zero]
-        · simp only [ite_eq_right zero] }
+  by_cases zero : rs1 = 0
+  · simp only [ite_eq_left zero]
+  · simp only [ite_eq_right zero]
 
 @[hol "HOL/examples/l3-machine-code/riscv/step/riscv_stepScript.sml" "LB"]
 theorem dfnLB (rd rs1 : BitVec 5) (offs : BitVec 12) (s : riscv_state)
@@ -305,9 +305,9 @@ theorem dfnLWU (rd rs1 : BitVec 5) (offs : BitVec 12) (s : riscv_state)
     simp [holWordExtract, BitVec.extractLsb'_toNat]
   rw [extract]
   rw [bytes]
-  try { by_cases zero : rs1 = 0
-        · simp only [ite_eq_left zero]
-        · simp only [ite_eq_right zero] }
+  by_cases zero : rs1 = 0
+  · simp only [ite_eq_left zero]
+  · simp only [ite_eq_right zero]
 
 @[hol "HOL/examples/l3-machine-code/riscv/step/riscv_stepScript.sml" "LHU"]
 theorem dfnLHU (rd rs1 : BitVec 5) (offs : BitVec 12) (s : riscv_state)
@@ -323,9 +323,9 @@ theorem dfnLHU (rd rs1 : BitVec 5) (offs : BitVec 12) (s : riscv_state)
     simp [holWordExtract, BitVec.extractLsb'_toNat]
   rw [extract]
   rw [bytes]
-  try { by_cases zero : rs1 = 0
-        · simp only [ite_eq_left zero]
-        · simp only [ite_eq_right zero] }
+  by_cases zero : rs1 = 0
+  · simp only [ite_eq_left zero]
+  · simp only [ite_eq_right zero]
 
 @[hol "HOL/examples/l3-machine-code/riscv/step/riscv_stepScript.sml" "LBU"]
 theorem dfnLBU (rd rs1 : BitVec 5) (offs : BitVec 12) (s : riscv_state)

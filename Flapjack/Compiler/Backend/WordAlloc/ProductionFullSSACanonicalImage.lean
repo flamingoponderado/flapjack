@@ -31,7 +31,7 @@ theorem ssaProgramCanonical {width : Nat} [NeZero width]
     simp only [hFirst] at front
     simp only [hSecond] at back
     simp_all +zetaDelta [ssaCcTrans, WordAllocatorProgramSetsWf]
-    all_goals exact ssaKeyMapsCanonical _ _
+    exact ssaKeyMapsCanonical _ _
   case case18 ptr len dptr dlen sets map n tables allNames names first mapFirst nFirst hFirst cut
       result mapResult nResult hResult second mapSecond nSecond hSecond =>
     have front := ssaRenameMoveCanonical (width := width) map (n + 2) names
@@ -39,14 +39,14 @@ theorem ssaProgramCanonical {width : Nat} [NeZero width]
     simp only [hFirst] at front
     simp only [hSecond] at back
     simp_all +zetaDelta [ssaCcTrans, WordAllocatorProgramSetsWf]
-    all_goals exact ssaKeyMapsCanonical _ _
+    exact ssaKeyMapsCanonical _ _
   case case21 index ptr1 len1 ptr2 len2 sets map n tables allNames names first mapFirst nFirst hFirst cut second mapSecond nSecond hSecond =>
     have front := ssaRenameMoveCanonical (width := width) map (n + 2) names
     have back := ssaRenameMoveCanonical (width := width) cut (nFirst + 2) names
     simp only [hFirst] at front
     simp only [hSecond] at back
     simp_all +zetaDelta [ssaCcTrans, WordAllocatorProgramSetsWf]
-    all_goals exact ssaKeyMapsCanonical _ _
+    exact ssaKeyMapsCanonical _ _
   case case22 target arguments handler map n tables =>
     rcases handler with _ | ⟨exception, body, l1, l2⟩ <;> simp_all [ssaCcTrans, WordAllocatorProgramSetsWf]
   case case23 ret sets body l1 l2 target arguments map n tables allNames names mapStack nStack cut
@@ -56,7 +56,7 @@ theorem ssaProgramCanonical {width : Nat} [NeZero width]
     simp only [hStack] at stack
     simp only [hRet] at back
     simp_all +zetaDelta [ssaCcTrans, WordAllocatorProgramSetsWf]
-    all_goals exact ssaKeyMapsCanonical _ _
+    exact ssaKeyMapsCanonical _ _
   case case24 ret sets retBody l1 l2 target arguments map n tables allNames names mapStack nStack cut
       retMove mapRet nRet hRetMove retNames mapNames nNames hRetNames outRet mapRetOut nRetOut hRetOut
       regs movRet exception excBody excL1 excL2 stackMove exceptionReg mapExc nExc hExcRename
@@ -68,7 +68,7 @@ theorem ssaProgramCanonical {width : Nat} [NeZero width]
     simp only [hRetMove] at back
     simp only [hFix] at helpers
     simp_all +zetaDelta [ssaCcTrans, WordAllocatorProgramSetsWf]
-    all_goals exact ssaKeyMapsCanonical _ _
+    exact ssaKeyMapsCanonical _ _
   case case27 live body exits map n tables setup mapSetup nSetup hSetup bodyMap out mapOut nOut hOut ih =>
     have setupCanonical := ssaLoopSetupCanonical (width := width) live exits map n
     have backCanonical := ssaReconcileCanonical (width := width) mapOut mapSetup live

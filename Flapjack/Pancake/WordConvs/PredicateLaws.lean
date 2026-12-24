@@ -108,9 +108,9 @@ theorem everyVarConj {width : Nat} [NeZero width] (P : Nat → Bool)
       rcases handler with - | ⟨value, body, label, entry⟩
       all_goals
         dsimp only at ihHandler
-        try rw [Bool.eq_iff_iff] at ihReturns
+        rw [Bool.eq_iff_iff] at ihReturns
         try rw [Bool.eq_iff_iff] at ihHandler
-        try simp only [Bool.and_eq_true] at ihReturns
+        simp only [Bool.and_eq_true] at ihReturns
         try simp only [Bool.and_eq_true] at ihHandler
         rw [Bool.eq_iff_iff]
         simp only [everyVarHOL, ← listConj arguments, ← listConj values,
@@ -121,6 +121,6 @@ theorem everyVarConj {width : Nat} [NeZero width] (P : Nat → Bool)
     simp only [Bool.and_eq_true] at *
     simp only [everyVarHOL, ← listConj, ← nameConj, ← immConj, ← everyVarExpConj,
       ← everyVarInstConj, Bool.and_eq_true]
-    try tauto
+    repeat' tauto
 
 end Flapjack.Pancake.WordConvs

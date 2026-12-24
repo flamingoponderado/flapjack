@@ -759,7 +759,7 @@ theorem holApplicationNotSharedMem {σ : Type} (op : Op) (env : SemEnv Value)
   unfold smallApplication at h
   repeat' first
     | split at h
-    | simp only [Option.some.injEq] at h
+    
     | simp at h
   case h_2 =>
     simp [smallReturn] at h
@@ -2908,7 +2908,7 @@ private theorem doAppStore_rel_basic {σ : Type} (st : Store Value)
           have hbasic : doAppBasic (st, ffi) .envId vs = some none := by
             rw [doAppBasic.eq_74]
             all_goals try exact hne1
-            try exact hne2
+            exact hne2
           simp [doApp, doAppNumericCore, hstore, hbasic, optionRel]
 
 /-- HOL `do_app_rel` (`itree_semanticsEquivScript.sml:53-71`).

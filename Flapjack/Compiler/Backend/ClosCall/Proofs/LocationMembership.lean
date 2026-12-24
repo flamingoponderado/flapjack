@@ -285,7 +285,7 @@ decreasing_by
   all_goals subst_vars
   all_goals simp_wf
   all_goals try omega
-  all_goals try have bound := sizeOf_map_snd_le fns
+  all_goals have bound := sizeOf_map_snd_le fns
   all_goals omega
 
 private theorem callsSingList_locationSome (es : List Exp) (s : State) :
@@ -323,7 +323,7 @@ decreasing_by
   all_goals subst_vars
   all_goals simp_wf
   all_goals try omega
-  all_goals try have bound := sizeOf_map_snd_le fns
+  all_goals have bound := sizeOf_map_snd_le fns
   all_goals omega
 
 private theorem callsSingList_varsNone (es : List Exp) (s : State) :

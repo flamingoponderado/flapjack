@@ -94,9 +94,9 @@ theorem evaluateAlignDM {width : Nat} [NeZero width] {C F : Type} :
     decClockAlignDM,incPcAlignDM,updPcAlignDM,updRegAlignDM]
   all_goals simp_all (config := { zetaDelta := true }) [alignDm,incPc,decClock,updPc,updReg,asmInstConsts,byteLoaderDomain hw,bytearrayWriteDomain hw]
   all_goals repeat' first | rfl | split | simp_all
-  try (split_ifs <;> simp_all)
-  try (set_option backward.dsimp.instances true in dsimp only [alignDm])
-  try rw [ite_eq_right (by tauto)]
+  (split_ifs <;> simp_all)
+  (set_option backward.dsimp.instances true in dsimp only [alignDm])
+  rw [ite_eq_right (by tauto)]
 
 /-- Flapjack-only projection form of the full source evaluation equation. -/
 private theorem evaluatePair {width : Nat} [NeZero width] {C F : Type}

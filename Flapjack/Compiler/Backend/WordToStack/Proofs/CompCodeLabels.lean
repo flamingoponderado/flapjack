@@ -176,7 +176,7 @@ theorem wordToStackCompCodeLabels {width : Nat} [NeZero width]
   all_goals try simp_all only [loadLabels, loadHandlers, getCodeLabels, stackGetHandlerLabels,
     write1LabelEquation, shareLabels, Set.empty_union, Set.image_union, true_implies,
     ite_self]
-  all_goals try simp only [Set.subset_def, Set.mem_insert_iff, Set.mem_union] at *
+  all_goals simp only [Set.subset_def, Set.mem_insert_iff, Set.mem_union] at *
   all_goals try solve | intro label member; cases member
   all_goals try solve | aesop (config := { enableSimp := false, maxRuleApplications := 30 })
 

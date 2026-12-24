@@ -64,7 +64,7 @@ theorem doApp_some_flatStateRel_copyStrStr {C F G : Type} (reachable : NumSet)
                 case intLit offset =>
                   cases third <;> try simp at run
                   case litv lit =>
-                    cases lit <;> try simp at run
+                    cases lit <;> simp at run
                     case intLit length =>
                       cases copied : copyArray (str.explode, offset) length none with
                       | none =>
@@ -120,7 +120,7 @@ theorem doApp_some_flatStateRel_copyAw8Str {C F G : Type} (reachable : NumSet)
               case intLit offset =>
                 cases third <;> try simp at run
                 case litv lit =>
-                  cases lit <;> try simp at run
+                  cases lit <;> simp at run
                   case intLit length =>
                     cases lookup : storeLookup address source.refs with
                     | none => simp [lookup] at run
@@ -175,7 +175,7 @@ theorem doApp_some_flatStateRel_xorAw8StrUnsafe {C F G : Type} (reachable : NumS
         case loc flag address =>
           cases second <;> try simp at run
           case litv lit =>
-            cases lit <;> try simp at run
+            cases lit <;> simp at run
             case strLit str =>
               cases lookup : storeLookup address source.refs with
               | none => simp [lookup] at run
@@ -231,7 +231,8 @@ theorem doApp_some_flatStateRel_copyStrAw8 {C F G : Type} (reachable : NumSet)
             cases rest with
             | cons other rest => simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory, FlatSem.doAppData, FlatSem.doAppCopy] at run
             | nil =>
-              cases first <;> try simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory, FlatSem.doAppData, FlatSem.doAppCopy] at run
+              cases first <;> simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory,
+                FlatSem.doAppData, FlatSem.doAppCopy] at run
               case litv lit =>
                 cases lit <;> try simp at run
                 case strLit str =>
@@ -247,7 +248,7 @@ theorem doApp_some_flatStateRel_copyStrAw8 {C F G : Type} (reachable : NumSet)
                           case loc flag address =>
                             cases fifth <;> try simp at run
                             case litv lit =>
-                              cases lit <;> try simp at run
+                              cases lit <;> simp at run
                               case intLit dstOffset =>
                                 cases lookup : storeLookup address source.refs with
                                 | none => simp [lookup] at run
@@ -310,7 +311,8 @@ theorem doApp_some_flatStateRel_copyAw8Aw8 {C F G : Type} (reachable : NumSet)
             cases rest with
             | cons other rest => simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory, FlatSem.doAppData, FlatSem.doAppCopy] at run
             | nil =>
-              cases first <;> try simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory, FlatSem.doAppData, FlatSem.doAppCopy] at run
+              cases first <;> simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory,
+                FlatSem.doAppData, FlatSem.doAppCopy] at run
               case loc sourceFlag sourceAddress =>
                 cases second <;> try simp at run
                 case litv lit =>
@@ -324,12 +326,12 @@ theorem doApp_some_flatStateRel_copyAw8Aw8 {C F G : Type} (reachable : NumSet)
                         case loc flag address =>
                           cases fifth <;> try simp at run
                           case litv lit =>
-                            cases lit <;> try simp at run
+                            cases lit <;> simp at run
                             case intLit dstOffset =>
                               cases sourceLookup : storeLookup sourceAddress source.refs with
                               | none => simp [sourceLookup] at run
                               | some sourceRef =>
-                                cases sourceRef <;> try simp [sourceLookup] at run
+                                cases sourceRef <;> simp [sourceLookup] at run
                                 case w8array sourceBytes =>
                                   cases lookup : storeLookup address source.refs with
                                   | none => simp [lookup] at run

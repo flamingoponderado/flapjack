@@ -154,14 +154,15 @@ private theorem integralWordResultSafe (op : ClosLang.WordOp) (args : List ClosS
     (value : ClosSem.Value) (run : doWordAppIntegral op args = some value) : vsgcFree value := by
   unfoldSplit doWordAppIntegral
   all_goals try simp_all only [Option.bind_eq_some_iff, Option.some.injEq]
-  all_goals try (solve | aesop (add simp [vsgcFree]) (add safe apply [vsgcFreeBool]))
+  all_goals (solve | aesop (add simp [vsgcFree]) (add safe apply [vsgcFreeBool]))
 
 /-- Floating-point and integral word operations return safe values. This is
 proof infrastructure for the source primitive-safety theorem. -/
 private theorem wordResultSafe (op : ClosLang.WordOp) (args : List ClosSem.Value)
     (value : ClosSem.Value) (run : doWordApp op args = some value) : vsgcFree value := by
   unfoldSplit doWordApp
-  all_goals try (solve | aesop (add simp [vsgcFree]) (add safe apply [vsgcFreeBool, integralWordResultSafe]))
+  all_goals
+    solve | aesop (add simp [vsgcFree]) (add safe apply [vsgcFreeBool, integralWordResultSafe])
 
 /-- Every word operation satisfies the complete primitive-safety result. -/
 @[hol "cakeml/compiler/backend/proofs/clos_knownProofScript.sml" "do_app_ssgc"
@@ -570,7 +571,7 @@ private theorem memoryElSafe {C F : Type} (args : List ClosSem.Value)
   unfold applyMemory at run
   repeat' split at run
   all_goals simp_all [vsgcFree]
-  all_goals try simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
+  all_goals simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
   all_goals try (solve | aesop (add safe apply [List.mem_of_getElem?]))
   rcases run with ⟨found, lookup, rfl, rfl⟩
   have arraySafe := stateSafe.2.1 _ _ (by assumption)
@@ -892,7 +893,7 @@ private theorem memorySimpleSafe {C F : Type} (op : ClosLang.MemOp) (args : List
   cases simple <;> unfold applyMemory at run <;> repeat' split at run <;> simp_all
   all_goals try simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
   all_goals try (solve | aesop (add simp [vsgcFree]) (add safe apply [vsgcFreeBool, vsgcFreeUnit]))
-  try (solve | rcases run with ⟨rfl, _⟩; apply listToValueSafe; simp [vsgcFree])
+  (solve | rcases run with ⟨rfl, _⟩; apply listToValueSafe; simp [vsgcFree])
 
 
 /-- Read-only and rejected memory operations preserve safety; this is a Lean

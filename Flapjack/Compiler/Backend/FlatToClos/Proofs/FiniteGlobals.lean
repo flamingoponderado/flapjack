@@ -43,7 +43,7 @@ theorem flatFiniteBagSetGlobals :
       simpa [FlatProps.elistGlobals, FlatProps.unionGlobalBag] using finiteBagUnion _ (flatSetFinite e) _ ih
 
 private theorem closOpFinite (op : ClosLang.Op) : finiteBag (ClosProps.opGlobalBag op) := by
-  cases op <;> try simp [ClosProps.opGlobalBag, FlatProps.emptyGlobalBag, finiteEmptyBag]
+  cases op <;> simp [ClosProps.opGlobalBag, FlatProps.emptyGlobalBag, finiteEmptyBag]
   case globOp op => cases op <;> simp [finiteEmptyBag, finiteSingleton]
 
 private theorem closSetFinite (e : ClosLang.Exp) : finiteBag (ClosProps.setGlobals e) := by

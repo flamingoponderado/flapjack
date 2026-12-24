@@ -180,7 +180,7 @@ theorem stackSize_evaluate :
       simp only [noInstallSubprogsHOL, notCreatedSubprogsWithMemOp, Bool.and_eq_true] at hni
       rcases getVar r1 s with _ | x <;> rcases WordSemStateFiniteExact.getVarImm ri s with _ | y <;> simp only
       rcases wordSemWordCmp cmp x y with _ | _ | _ <;> simp only <;>
-        first | exact stackSize_evaluate c1 s hni.1 hc | exact stackSize_evaluate c2 s hni.2 hc
+        first  | exact stackSize_evaluate c1 s hni.1 hc | exact stackSize_evaluate c2 s hni.2 hc
   | .loop names c exitNames, s, hni, hc => by
       have ht := (evaluate_def_rebound (width := width) (C := C) (F := F)).2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
       have hni' := hni

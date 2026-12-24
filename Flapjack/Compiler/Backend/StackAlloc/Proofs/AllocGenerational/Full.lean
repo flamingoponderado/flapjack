@@ -132,16 +132,19 @@ theorem full_source_pipeline {width : Nat} [NeZero width] {C F : Type}
     newEnd, curr, s.memory, s.mdomain) = q1 at hf
   obtain ⟨root, i1, pa1, ib1, pb1, m1, c1⟩ := q1
   dsimp only [curr, other, newEnd, len] at hm
+  
   dsimp only at hf
   generalize hr : wordGenGcMoveRootsBitmaps conf (s.stack.drop s.stackSpace,
     s.bitmaps, i1, pa1, ib1, pb1, curr, m1, s.mdomain) = q2 at hf
   obtain ⟨roots, i2, pa2, ib2, pb2, m2, c2⟩ := q2
   dsimp only [curr] at hr
+  
   dsimp only at hf
   generalize hl : wordGenGcMoveLoop conf len.toNat (other, i2, pa2, ib2, pb2,
     newEnd, curr, m2, s.mdomain) = q3 at hf
   obtain ⟨i3, pa3, ib3, pb3, m3, c3⟩ := q3
   dsimp only [curr, other, newEnd, len] at hl
+  
   dsimp only at hf
   obtain ⟨ha, hc1, hc2, hc3, ht⟩ := hf
   subst c1; subst c2; subst c3

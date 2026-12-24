@@ -33,7 +33,7 @@ theorem retN_callee (m S Ln Ld G X R : Option Nat) :
     rcases Ld with _ | Ld <;> rcases G with _ | G <;> rcases X with _ | X <;>
     rcases R with _ | R <;>
     simp only [wordSemOptionMax, wordSemOptionAdd, optionMap₂, optionLe]
-  all_goals omega
+  omega
 
 /-- Return-continuation bound below the goal bound (no handler). -/
 theorem retN_return (m S Ln Ld G X R : Option Nat) :
@@ -52,7 +52,7 @@ theorem retN_return (m S Ln Ld G X R : Option Nat) :
     rcases Ld with _ | Ld <;> rcases G with _ | G <;> rcases X with _ | X <;>
     rcases R with _ | R <;>
     simp only [wordSemOptionMax, wordSemOptionAdd, optionMap₂, optionLe]
-  all_goals omega
+  omega
 
 /-- Callee bound below the goal bound (with handler). -/
 theorem retS_callee (m S Ln Ld G X R H : Option Nat) :
@@ -69,7 +69,7 @@ theorem retS_callee (m S Ln Ld G X R H : Option Nat) :
     rcases Ld with _ | Ld <;> rcases G with _ | G <;> rcases X with _ | X <;>
     rcases R with _ | R <;> rcases H with _ | H <;>
     simp only [wordSemOptionMax, wordSemOptionAdd, optionMap₂, optionLe, Option.map]
-  all_goals omega
+  omega
 
 /-- Return-continuation bound below the goal bound (with handler). -/
 theorem retS_return (m S Ln Ld G X R H : Option Nat) :
@@ -88,7 +88,7 @@ theorem retS_return (m S Ln Ld G X R H : Option Nat) :
     rcases Ld with _ | Ld <;> rcases G with _ | G <;> rcases X with _ | X <;>
     rcases R with _ | R <;> rcases H with _ | H <;>
     simp only [wordSemOptionMax, wordSemOptionAdd, optionMap₂, optionLe, Option.map]
-  all_goals omega
+  omega
 
 /-- Exception-handler continuation bound below the goal bound. -/
 theorem retS_handler (m S Ln Ld G X R H : Option Nat) :
@@ -107,6 +107,6 @@ theorem retS_handler (m S Ln Ld G X R H : Option Nat) :
     rcases Ld with _ | Ld <;> rcases G with _ | G <;> rcases X with _ | X <;>
     rcases R with _ | R <;> rcases H with _ | H <;>
     simp only [wordSemOptionMax, wordSemOptionAdd, optionMap₂, optionLe, Option.map]
-  all_goals omega
+  omega
 
 end Flapjack.Compiler.Backend.WordDepthProof

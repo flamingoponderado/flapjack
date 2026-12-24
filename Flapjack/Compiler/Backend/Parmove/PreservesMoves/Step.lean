@@ -32,6 +32,6 @@ theorem stepPreservesMoves {α : Type} (first second : State α) :
         · exact ⟨none, Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩)), scratch⟩
       · exact ⟨y, Or.inr (Or.inr (Or.inr (Or.inr he))), nonself⟩
   | _ =>
-      simp_all [stateToList, List.mem_append, List.mem_cons] <;> grind
+      grind [stateToList]
 
 end Flapjack.Compiler.Backend.Parmove

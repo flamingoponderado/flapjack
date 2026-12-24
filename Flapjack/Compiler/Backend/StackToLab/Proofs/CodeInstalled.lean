@@ -842,7 +842,7 @@ private theorem flattenLabelsMem {width : Nat} [NeZero width] (l1 l2 sectionId :
   case case26 =>
     exfalso
     rw [StackSem.getLabelsExact] at h
-    all_goals first | exact h | assumption | skip
+    all_goals try (first | exact h | assumption)
     intro r t hd e
     subst e
     rcases r with _ | ⟨_, _, _, _⟩ <;> rcases hd with _ | ⟨_, _, _⟩ <;> solve_by_elim

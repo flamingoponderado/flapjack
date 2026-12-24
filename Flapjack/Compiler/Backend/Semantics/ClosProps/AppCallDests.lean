@@ -51,8 +51,8 @@ decreasing_by
   all_goals simp_wf
   all_goals try omega
   all_goals try (cases y <;> simp_wf <;> omega)
-  all_goals have bound := sizeOf_map_snd_le functions
-  all_goals omega
+  have bound := sizeOf_map_snd_le functions
+  omega
 
 /-- Destination collection distributes over list append. -/
 @[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "app_call_dests_append"]

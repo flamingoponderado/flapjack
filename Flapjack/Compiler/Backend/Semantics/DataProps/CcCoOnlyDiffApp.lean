@@ -156,7 +156,7 @@ theorem applyNonFfi_castCompiler {C1 C2 F : Type} (op : ClosLang.Op)
     applyNonFfi op values (castCompiler s t) =
       (applyNonFfi op values s).map (fun pair => (pair.1, castCompiler pair.2 t)) := by
   simp only [applyNonFfi, castCompiler]
-  all_goals repeat' (first | split | split)
+  repeat' split
   all_goals simp_all [Option.map_map, Function.comp_def]
   all_goals
     repeat' (first
@@ -191,7 +191,7 @@ theorem doAppAux_castCompiler {C1 C2 F : Type} (op : ClosLang.Op)
   cases op with
   | ffi name =>
     simp only [doAppAux]
-    all_goals repeat' (first | split | split)
+    repeat' split
     all_goals simp_all [mapResult, mapErrorResult]
   | install =>
     simp only [doAppAux]

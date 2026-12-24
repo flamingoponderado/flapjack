@@ -171,11 +171,11 @@ theorem evaluate_value_locals {C F : Type} (program : DataLang.Prog) (state next
           · simp [evaluate, read, found, unique] at run
 termination_by (state.clock, sizeOf program)
 decreasing_by
-  all_goals try subst program
+  all_goals subst program
   all_goals simp_wf
   all_goals simp_all [callEnv, decClock, pushEnv, setVar]
   all_goals try (apply Prod.Lex.left; omega)
   all_goals try (apply Prod.Lex.right; omega)
-  try omega
+  omega
 
 end Flapjack.Compiler.Backend.DataSem

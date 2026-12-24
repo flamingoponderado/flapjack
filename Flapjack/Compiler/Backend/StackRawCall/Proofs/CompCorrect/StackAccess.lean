@@ -51,7 +51,7 @@ theorem evaluate_codeUpdate {width : Nat} [NeZero width] {C F : Type}
       StackSemEvaluate.evaluate_stackStore, StackSemEvaluate.evaluate_stackStoreAny,
       StackSemEvaluate.evaluate_stackGetSize, StackSemEvaluate.evaluate_stackSetSize,
       StackSemEvaluate.evaluate_bitmapLoad, getVar, setVar, emptyEnv]
-  all_goals repeat' (first | rfl | (split <;> try simp_all))
+  all_goals repeat' (first  | (split <;> try simp_all))
 
 /-- Actual code relation preserves location observations, including the
 zero-offset domain branch and all labels inside compiled code entries. -/

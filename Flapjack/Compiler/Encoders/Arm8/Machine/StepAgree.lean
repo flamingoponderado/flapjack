@@ -13,8 +13,7 @@ registers, flags and failure flag, and the same bytes on `d`.  This module
 proves that one `arm8Next` step preserves that relation as long as the step
 stays inside `d`, and that a step leaves every byte outside `d` alone.  These
 are the step-agreement and framing facts an `encoder_correct` proof for the
-ARM8 target needs; they are the ARM8 analogue of the MIPS32
-`exec_agree`/`fetchExec_agree`/`next_agree` family.
+ARM8 target needs.
 
 ## The memory a step touches
 

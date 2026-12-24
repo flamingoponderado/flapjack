@@ -106,7 +106,7 @@ theorem dfnDIVU (rd rs1 rs2 : BitVec 5) (s : riscv_state)
   rcases hcases (s.c_MCSR s.procID).mcpuid.ArchBase with h | h | h | h
   all_goals simp_all [in32BitMode, curArch, architecture, MCSR, GPR, gpr,
     ne_eq, «write'GPR», «write'gpr», holWordExtract, ite_holUpdate_gpr]
-  all_goals by_cases h1 : rs1 = 0
+  by_cases h1 : rs1 = 0
   all_goals by_cases h2 : rs2 = 0
   all_goals simp_all
 

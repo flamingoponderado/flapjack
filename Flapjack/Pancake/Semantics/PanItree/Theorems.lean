@@ -2849,6 +2849,7 @@ theorem holMrecFunpowRetINR {width : Nat} [NeZero width]
                               simp only [hHandleCallRet] at hk
                               split_ifs at hk
                               all_goals
+                                
                                 simp only [holMrec_simps_ret] at hk
                                 exact ⟨_, (retEqTauIter _ _ _ hk).symm⟩
                           | exception exceptionId exceptionValue =>
@@ -2870,6 +2871,7 @@ theorem holMrecFunpowRetINR {width : Nat} [NeZero width]
                                      simp only [holMrec_simps_ret] at hk2
                                      exact ⟨_, (retEqTauIter _ _ _ hk2).symm⟩)
                               all_goals
+                                
                                 simp only [holMrec_simps_ret] at hk
                                 exact ⟨_, (retEqTauIter _ _ _ hk).symm⟩
                           | _ =>
@@ -2921,6 +2923,7 @@ theorem holMrecFunpowRetINR {width : Nat} [NeZero width]
                               simp only [holMrec_simps_ret] at hk2
                               exact ⟨_, (retEqTauIter _ _ _ hk2).symm⟩
                             case neg =>
+                              
                               simp only [holMrec_simps_ret] at hk
                               exact ⟨_, (retEqTauIter _ _ _ hk).symm⟩
                         | exception exceptionId exceptionValue =>

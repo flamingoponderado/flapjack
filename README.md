@@ -97,7 +97,8 @@ the historical raw byte artifact, use:
 lake exe flapjack-compile --hex program.pnk > program.riscv.hex
 ```
 
-The MIPS32 target has been removed; asking for it reports an unsupported-target error.
+The MIPS32 backend has been removed; `flapjack-compile --target=mips32` reports an
+unsupported-target error. `cake --target=mips` remains CakeML's own 64-bit target.
 
 For the x86-64 target, pass `--target=x64`; the output is a GNU x86-64
 assembler file in CakeML's `x64_export` frame (see [`docs/X64.md`](docs/X64.md)):

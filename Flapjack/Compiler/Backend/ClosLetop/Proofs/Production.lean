@@ -65,7 +65,7 @@ theorem compileFuel_eq_source (fuel : Nat) (expression result : Exp)
     all_goals simp only [compileSing]
     all_goals try (simp only [bind, Option.bind] at run)
     all_goals repeat' split at run
-    all_goals try simp_all [compileList_eq_map, compileFuns_eq_map]
+    all_goals simp_all [compileList_eq_map, compileFuns_eq_map]
     all_goals aesop (add safe apply mapM_eq_map)
 
 /-- The production retry returns the source traversal for every fuel value.

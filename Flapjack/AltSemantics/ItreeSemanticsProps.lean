@@ -1907,15 +1907,15 @@ private theorem doAppStore_rraise_state (s : Store Value) (op : Op)
   unfold doAppStore at h
   simp only [appBoundsFailure, appReadIndexed, appUpdateIndexed, thunkOpStore,
     storeLookup_source, storeAssign_source] at h
-  try split at h
+  split at h
   all_goals try split_ifs at h
   all_goals try simp_all
-  all_goals try split at h
+  all_goals split at h
   all_goals try split_ifs at h
   all_goals try simp_all
-  all_goals try split at h
+  all_goals split at h
   all_goals try split_ifs at h
-  all_goals try simp_all
+  all_goals simp_all
 
 private def matchOpFfi {α : Type} (op : Op) (f : MlString → α)
     (g : α) : α :=
@@ -2155,10 +2155,10 @@ theorem holApplicationNotEdone (op : Op) (env : SemEnv Value)
       by_cases hffi : ∃ n : MlString, op = .ffi n
       · obtain ⟨n, rfl⟩ := hffi
         simp only [getOpClass, storeLookup_source] at h
-        try split at h
+        split at h
         all_goals try split_ifs at h
-        all_goals try simp_all
-        all_goals try split at h
+        all_goals simp_all
+        all_goals split at h
         all_goals try split_ifs at h
         all_goals try simp_all
         all_goals
@@ -2187,14 +2187,14 @@ theorem holApplicationFfiResults (s : MlString) (env : SemEnv Value)
       holApplication (.ffi s) env st vs cs =
         .effi (.extCall s) conf ws lnum env st cs := by
   simp only [holApplicationThm, getOpClass, storeLookup_source]
-  try split
+  split
+  all_goals try split_ifs
+  all_goals simp_all
+  all_goals split
   all_goals try split_ifs
   all_goals try simp_all
-  all_goals try split
-  all_goals try split_ifs
-  all_goals try simp_all
-  all_goals try split
-  all_goals try simp_all
+  all_goals split
+  all_goals simp_all
 
 private theorem holContinue_eq_edone (s : Store Value) (v : Value)
     (cs : List Ctxt) : holContinue s v cs = .edone ↔ cs = [] := by
@@ -2610,11 +2610,11 @@ theorem holApplicationEqEffiFields (op : Op) (env : SemEnv Value)
     rw [ite_eq_left hffi'] at h
     dsimp only at h
     simp only [storeLookup_source] at h
-    try split at h
+    split at h
     all_goals try split_ifs at h
-    all_goals try simp_all
-    all_goals try split at h
-    all_goals try simp_all
+    all_goals simp_all
+    all_goals split at h
+    all_goals simp_all
   · exact False.elim (holApplication_ne_effi_of_not_ffi op env st vs cs
       s conf ws lnum env' st' cs' hffi h)
 

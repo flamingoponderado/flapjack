@@ -107,7 +107,7 @@ theorem compileSingSource_auxNameRange (start : Nat) (exp : Bvl.Exp) :
         (auxNameRange_fresh n3 (destLet body).1.length inner)
 termination_by expBudget exp
 decreasing_by
-  all_goals try simp only [expBudget]
+  all_goals simp only [expBudget]
   all_goals try (have := destLetBudget' body)
   all_goals omega
 

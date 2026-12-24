@@ -83,9 +83,7 @@ theorem evaluateCodeBitmapsCallReturn {width : Nat} [NeZero width] {C F : Type}
         exact execution.2 ▸ clamped
       | some value =>
         cases value <;> dsimp only at execution
-        all_goals first
-          | (simp only [Prod.mk.injEq] at execution; exact execution.2 ▸ clamped)
-          | skip
+        all_goals try (simp only [Prod.mk.injEq] at execution; exact execution.2 ▸ clamped)
         case result x =>
           by_cases equal : x = .loc l1 l2
           · subst x

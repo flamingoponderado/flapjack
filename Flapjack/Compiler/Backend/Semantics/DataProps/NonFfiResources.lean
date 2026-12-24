@@ -19,7 +19,8 @@ theorem applyNonFfi_successFields {C F : Type} (op : ClosLang.Op) (values : List
       some (value, {next with safeForSpace := safe'})) ∧
     next.ffi = state.ffi ∧ (next.safeForSpace = true → state.safeForSpace = true) := by
   simp only [applyNonFfi, Option.bind] at run ⊢
-  all_goals repeat' (first | split at run | split) <;> simp_all [withFreshTimestamp, checkLim, Option.bind]
-  all_goals try (aesop (config := {warnOnNonterminal := false}))
-  all_goals cases safe <;> (simp; try omega)
+  repeat' (split at run) <;> simp_all [withFreshTimestamp, checkLim, Option.bind]
+  all_goals (aesop (config := {warnOnNonterminal := false}))
+  all_goals cases safe <;> simp
+  repeat' omega
 end Flapjack.Compiler.Backend.DataSem

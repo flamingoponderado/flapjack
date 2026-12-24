@@ -14,9 +14,7 @@ import all Init.Data.Sum.Basic
 /-!
 # The ARM8 arithmetic encoder-correctness cases
 
-This file proves the `arith` cases of `encoder_correct arm8Target`, the ARM8
-analogue of `case_binop_reg`, `case_binop_imm`, `case_shift_imm` and `case_div`
-in `Flapjack/Mips32/TargetProof/Arith.lean`.
+This file proves the `arith` cases of `encoder_correct arm8Target`.
 
 Every `arith` form in the restricted `arm8Ast` (`Machine/Target.lean`) lowers to
 exactly one instruction (or to `noOp` for an unavailable operation), so each case

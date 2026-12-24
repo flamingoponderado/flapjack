@@ -33,8 +33,8 @@ theorem getCodeLabels_compile (n : Nat) (env : List Nat) (tail : Bool)
     | succ count ih => simpa [DataLang.mkTicks, DataSem.getCodeLabels] using ih
   fun_induction compileSource n env tail live xs <;>
     simp_all [DataSem.getCodeLabels, BviProps.getCodeLabels, BviProps.getCodeLabelsList,
-      Set.subset_def] <;> try aesop (config := { warnOnNonterminal := false })
-  all_goals try simp_all [DataSem.getCodeLabels, getCodeLabels_iAssign]
+      Set.subset_def] <;> aesop (config := { warnOnNonterminal := false })
+  all_goals simp_all [DataSem.getCodeLabels, getCodeLabels_iAssign]
   all_goals aesop
 
 end Flapjack.Compiler.Backend.BviToData

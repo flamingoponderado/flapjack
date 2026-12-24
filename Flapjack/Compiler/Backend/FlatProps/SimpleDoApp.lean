@@ -235,7 +235,7 @@ private theorem simpleDoTestTypes (test : Test) (typ : PrimType) (first second :
     all_goals repeat' (split at run) <;> simp_all
   | altCompare ordering =>
     cases typ <;> cases first <;> cases second <;> simp [doTest, checkType] at run ⊢
-    all_goals repeat' (split at run) <;> simp_all
+    repeat' (split at run) <;> simp_all
 
 private theorem simpleTest {C D F : Type} (vr : Value → Value → Prop)
     (sr : State C F → State D F → Prop) (simple : simpleValueRel vr)

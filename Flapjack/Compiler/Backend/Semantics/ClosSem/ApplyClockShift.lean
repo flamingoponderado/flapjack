@@ -50,7 +50,8 @@ theorem applyMemory_addClock {C F : Type} (op : ClosLang.MemOp) (args : List Val
   repeat' split
   all_goals simp_all [Option.map_bind, Function.comp_def]
   all_goals try omega
-  all_goals try (repeat' (congr 1; funext value; cases value <;> simp [Option.map_bind, Function.comp_def]))
+  all_goals (repeat' (congr 1; funext value; cases value <;>
+    simp [Option.map_bind, Function.comp_def]))
 
 
 /-- Add clock to the state in a successful primitive result. -/
@@ -115,10 +116,10 @@ theorem doInstall_success_addClock {C F : Type} (values : List Value) (state nex
   classical
   unfold doInstall at run
   repeat' first | split at run | simp_all
-  all_goals simp_all [doInstall]
-  all_goals try split
+  simp_all [doInstall]
+  split
   all_goals simp_all
-  all_goals try (rcases run with ⟨_, rfl⟩; simp; omega)
+  (rcases run with ⟨_, rfl⟩; simp; omega)
 
 
 /-- A non-timeout installation error is preserved by clock extension. -/

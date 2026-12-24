@@ -48,7 +48,7 @@ theorem compileOp_safe (t : Tra) (op : FlatLang.Op) (xs : List ClosLang.Exp)
       cases a <;> cases b
       all_goals try cases ‹Flapjack.AstHOL.WordSize›
       all_goals try cases ‹Flapjack.AstHOL.WordSize›
-      all_goals try simp [esgcFree, safe]
+      all_goals simp [esgcFree, safe]
       all_goals cases xs with
         | nil => simp [arg1, esgcFree, esgcFreeList]
         | cons x xs => cases xs <;> simp [arg1, esgcFree, esgcFreeList] at safe ⊢ <;> tauto
@@ -103,7 +103,7 @@ theorem compileOp_globals (t : Tra) (op : FlatLang.Op) (xs : List ClosLang.Exp) 
         | cons y ys =>
           cases ys <;> simp [arg2, setGlobals, elistGlobals, opGlobalBag,
             Flapjack.Compiler.Backend.FlatProps.unionGlobalBag, Flapjack.Compiler.Backend.FlatProps.emptyGlobalBag, Flapjack.bagUnion, Flapjack.emptyBag]
-          all_goals omega
+          repeat' omega
     case test test ty =>
       cases ty <;> cases test
       all_goals try cases ‹Flapjack.AstHOL.WordSize›
@@ -114,7 +114,7 @@ theorem compileOp_globals (t : Tra) (op : FlatLang.Op) (xs : List ClosLang.Exp) 
       cases a <;> cases b
       all_goals try cases ‹Flapjack.AstHOL.WordSize›
       all_goals try cases ‹Flapjack.AstHOL.WordSize›
-      all_goals try simp [setGlobals, opGlobalBag, Flapjack.Compiler.Backend.FlatProps.unionGlobalBag,
+      all_goals simp [setGlobals, opGlobalBag, Flapjack.Compiler.Backend.FlatProps.unionGlobalBag,
         Flapjack.Compiler.Backend.FlatProps.emptyGlobalBag, Flapjack.bagUnion, Flapjack.emptyBag]
       all_goals cases xs with
         | nil => simp [arg1, setGlobals, elistGlobals, opGlobalBag,

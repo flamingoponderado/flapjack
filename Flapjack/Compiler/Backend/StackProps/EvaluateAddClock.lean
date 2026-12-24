@@ -151,9 +151,7 @@ theorem addClock_measure {width : Nat} [NeZero width] {C F : Type} (extra : Nat)
   subst hm
   have gv : ∀ v, getVar v { s with clock := s.clock + extra } = getVar v s := fun _ => rfl
   cases p
-  all_goals first
-    | exact addClock_of_clockFree (clockFree_of_ctor _ rfl) s s' r extra h
-    | skip
+  all_goals try exact addClock_of_clockFree (clockFree_of_ctor _ rfl) s s' r extra h
   case inst i => exact addClock_of_clockFree (clockFree_inst i) s s' r extra h
   case alloc n => exact addClock_of_clockFree (clockFree_alloc n) s s' r extra h
   case storeConsts t1 t2 stub =>

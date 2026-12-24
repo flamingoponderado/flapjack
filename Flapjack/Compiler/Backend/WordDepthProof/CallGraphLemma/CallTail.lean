@@ -38,7 +38,7 @@ theorem tail_mem_bound (m sz ld g d t : Option Nat)
   rcases m with _ | m <;> rcases sz with _ | sz <;> rcases ld with _ | ld <;>
     rcases g with _ | g <;> rcases d with _ | d <;> rcases t with _ | t <;>
     simp only [wordSemOptionMax, wordSemOptionAdd, optionMap₂, optionLe] at h1 h2 ⊢
-  all_goals omega
+  omega
 
 /-- Arithmetic of the fresh tail call (Flapjack infrastructure). -/
 theorem tail_fresh_bound (m sz ld g g2 d t : Option Nat)
@@ -51,7 +51,7 @@ theorem tail_fresh_bound (m sz ld g g2 d t : Option Nat)
     rcases g with _ | g <;> rcases g2 with _ | g2 <;> rcases d with _ | d <;>
     rcases t with _ | t <;>
     simp only [wordSemOptionMax, wordSemOptionAdd, optionMap₂, optionLe] at h1 h2 ⊢
-  all_goals omega
+  omega
 
 /-- The tail-call (`ret = NONE`) part of the `Call` case, from the evaluator's
 tail-call induction hypothesis (Flapjack infrastructure; the tagged `Call` case

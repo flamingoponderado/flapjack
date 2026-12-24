@@ -84,7 +84,7 @@ private theorem sourceStore {width : Nat} [NeZero width] {C F : Type}
           | none => rfl
           | some value =>
             cases value <;> simp only [Option.bind_some,Option.map_none]
-            all_goals first | rfl | (split <;> simp_all [Option.map])
+            all_goals first  | (split <;> simp_all [Option.map])
   rw [equation] at executed
   cases expression : WordSemStateFiniteExact.wordExp source (.op .add [.var base,.const offset]) with
   | none => simp [expression] at executed
@@ -123,7 +123,7 @@ private theorem targetStore {width : Nat} [NeZero width] {C F : Type}
       | none => rfl
       | some value =>
         cases value <;> simp only [Option.join_some,Option.bind_some,Option.map_none]
-        all_goals first | rfl | (split <;> simp_all [Option.map])
+        all_goals first  | (split <;> simp_all [Option.map])
 
 /-- Flapjack common proof for the three HOL store cases. The internal selector
 is discharged by each public case, whose guards remain exactly the originals. -/

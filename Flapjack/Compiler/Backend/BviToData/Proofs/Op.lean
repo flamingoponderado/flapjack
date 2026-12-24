@@ -89,7 +89,7 @@ private theorem globalAux_noFallback {C F : Type} (op : ClosLang.GlobOp) (args :
   all_goals try (split <;> simp_all)
   all_goals simp only [Option.bind_eq_some_iff, not_exists, not_and]
   all_goals intros
-  all_goals try split
+  all_goals split
   all_goals try (split <;> simp)
   all_goals simp
 

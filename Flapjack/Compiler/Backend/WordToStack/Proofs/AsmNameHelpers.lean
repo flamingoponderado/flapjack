@@ -29,7 +29,7 @@ theorem callDestStackAsmName {width : Nat} [NeZero width]
       all_goals try split_ifs
       all_goals simp [wStackLoadNative, stackAsmName]
     simpa only [compiled] using safe
-  · cases target <;> simp_all <;> omega
+  · cases target <;> simp_all ; omega
 
 /-- Entire original live-bitmap naming implication; its reduced-count guard
 is retained although other configuration fields remain arbitrary. -/
@@ -45,7 +45,7 @@ theorem wLiveStackAsmName {width : Nat} [NeZero width]
   have safe : stackAsmName conf (wLiveNative live bs frame).1 := by
     simp only [wLiveNative]
     split <;> simp only [stackAsmName, instName, regName]
-    all_goals first | trivial | (constructor <;> first | trivial | omega)
+    first | (constructor <;> first | trivial | omega)
   simpa only [compiled] using safe
 
 /-- Full movement equivalence at arbitrary offsets and continuation, with

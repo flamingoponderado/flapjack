@@ -32,8 +32,9 @@ theorem flattenLeq {width : Nat} [NeZero width] :
     all_goals assumption
   all_goals
     rw [flattenHOL]
-    try simp (config := { zetaDelta := true }) only [*] at *
-  all_goals (try split_ifs) <;> (try simp_all) <;> omega
+    repeat' first | simp (config := { zetaDelta := true }) only [*] at *
+  all_goals (try split_ifs) <;> (try simp_all)
+  repeat' omega
 
 /-- A non-bad function return is present. -/
 @[hol "cakeml/compiler/backend/proofs/stack_to_labProofScript.sml" "NOT_bad_fun_return_IMP_SOME"
@@ -130,7 +131,7 @@ theorem noRetCorrect {width : Nat} [NeZero width] {C F : Type} :
     rw [flattenHOL] at hnr
     all_goals first | assumption | simp at hnr
   all_goals rw [flattenHOL] at hnr
-  all_goals try simp (config := { zetaDelta := true }) only [*] at *
+  all_goals simp (config := { zetaDelta := true }) only [*] at *
   all_goals try (simp at hnr; done)
   all_goals try simp at hnr
   case case3 => rw [StackSemEvaluate.evaluate_halt]; split <;> rfl

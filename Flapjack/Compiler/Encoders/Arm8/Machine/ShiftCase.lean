@@ -11,9 +11,7 @@ public import Flapjack.Compiler.Encoders.Arm8.Machine.ArithCase
 /-!
 # The ARM8 `shift` encoder-correctness cases
 
-This file proves the `arith (.shift ...)` cases of `encoder_correct arm8Target`,
-the ARM8 analogue of `case_shift_reg` and `case_shift_imm` in
-`Flapjack/Mips32/TargetProof/Arith.lean`.
+This file proves the `arith (.shift ...)` cases of `encoder_correct arm8Target`.
 
 ## The register-shift case
 

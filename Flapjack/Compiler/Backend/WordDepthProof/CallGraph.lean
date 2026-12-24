@@ -41,7 +41,7 @@ theorem full_graph_bound (m sz l d t : Option Nat)
   rcases m with _ | m <;> rcases sz with _ | sz <;> rcases l with _ | l <;>
     rcases d with _ | d <;> rcases t with _ | t <;>
     simp only [optionMap₂, optionLe] at h ⊢
-  all_goals omega
+  omega
 
 /-- Arithmetic of `max_depth_Call_NONE` (Flapjack infrastructure). -/
 theorem call_none_bound (m sz l d t : Option Nat)
@@ -52,7 +52,7 @@ theorem call_none_bound (m sz l d t : Option Nat)
   rcases m with _ | m <;> rcases sz with _ | sz <;> rcases l with _ | l <;>
     rcases d with _ | d <;> rcases t with _ | t <;>
     simp only [wordSemOptionMax, wordSemOptionAdd, optionMap₂, optionLe] at h ⊢
-  all_goals omega
+  omega
 
 /-- Full original `max_depth_call_graph` (`word_depthProofScript.sml:790-806`):
 `!prog s res s1 funs n a. evaluate (prog, s) = (res,s1) /\ subspt funs s.code /\
@@ -260,7 +260,7 @@ theorem call_some_clock_zero_bound (m l sz ss d : Option Nat) (h : optionLe ss d
   all_goals rcases ss with _ | ss
   all_goals rcases d with _ | d
   all_goals simp only [optionMap₂, optionLe] at *
-  all_goals omega
+  omega
 
 /-- Arithmetic of the recursive branch of `max_depth_Call_SOME`, composing
     `max_depth_call_graph` on the callee with the `call_env`/`push_env` bound.
@@ -278,7 +278,7 @@ theorem call_some_rec_bound (m l sz ss d t : Option Nat) (h1 : optionLe ss d)
   all_goals rcases d with _ | d
   all_goals rcases t with _ | t
   all_goals simp only [optionMap₂, optionLe] at *
-  all_goals omega
+  omega
 
 /-- Full original `max_depth_Call_SOME` (`word_depthProofScript.sml:808-856`):
     `evaluate (Call (SOME (n1,n2,Skip,n3,n4)) (SOME dest) args NONE, s) = (res,s1) /\

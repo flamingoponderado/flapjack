@@ -31,7 +31,7 @@ private theorem fixed (t : BackendCommon.Tra) (op : Op) (xs : List Exp)
         cases h : destOpConsts x y with
         | some p => obtain ⟨i,j⟩ := p; simp [hi]
         | none =>
-          cases op <;> try rfl
+          cases op <;> rfl
 
 /-- A constant operation is unchanged by the smart constructor. -/
 @[hol "cakeml/compiler/backend/proofs/clos_opProofScript.sml" "SmartOp_Const"]

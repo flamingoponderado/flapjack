@@ -54,7 +54,7 @@ theorem bVarBound_mono (n : Nat) (expressions : List Bvl.Exp) (m : Nat)
 termination_by expsWeight expressions
 decreasing_by
   all_goals simp_all only [expsWeight, expWeight]
-  all_goals try (have := BvlSem.expWeight_pos first)
+  all_goals (have := BvlSem.expWeight_pos first)
   all_goals omega
 
 /-- A list is bounded exactly when each member is bounded individually. -/

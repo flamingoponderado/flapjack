@@ -215,14 +215,14 @@ theorem wordEq_boundsAux {width : Nat} [NeZero width] (conf : Config)
     · intro clock w1 w2 result remaining remainingClock outcome
       rw [wordEq] at outcome
       repeat' first | split at outcome | contradiction
-      all_goals try simp_all
+      all_goals simp_all
       all_goals try omega
       have bounded := (ih (limit - 1) (by omega)).2 _ _ _ _ _ _ _ outcome
       omega
     · intro clock count a1 a2 result remaining remainingClock outcome
       rw [wordEqList] at outcome
       repeat' first | split at outcome | contradiction
-      all_goals try simp_all
+      all_goals simp_all
       all_goals have clamp := @fixClock_imp (BitVec width)
       all_goals try grind
       have resultBound := (ih _ ?_).2 _ _ _ _ _ _ _ outcome
@@ -310,7 +310,7 @@ theorem wordEqList_unclamped {width : Nat} [NeZero width] (conf : Config)
         | loc p q => rfl
         | word w2 =>
           have clamp := fixClock_wordEq conf store domain memory (limit - 1) (clock - 1) w1 w2
-          repeat' first | split | contradiction
+          repeat' first | split 
           all_goals simp_all
 
 
@@ -331,9 +331,9 @@ theorem wordEq_addClockAux {width : Nat} [NeZero width] (conf : Config)
     · intro clock w1 w2 result remaining remainingClock extra outcome
       rw [wordEq] at outcome ⊢
       repeat' first | split at outcome | contradiction
-      all_goals try simp_all
+      all_goals simp_all
       all_goals try (exact (ih (limit - 1) (by omega)).2 _ _ _ _ _ _ _ _ outcome)
-      try grind
+      grind
     · intro clock count a1 a2 result remaining remainingClock extra outcome
       by_cases zero : count = 0
       · simp [wordEqList_unclamped, zero] at outcome ⊢
@@ -347,10 +347,10 @@ theorem wordEq_addClockAux {width : Nat} [NeZero width] (conf : Config)
         have shifted : clock + extra - 1 = (clock - 1) + extra := by omega
         rw [wordEqList_unclamped] at outcome ⊢
         repeat' first | split at outcome | contradiction
-        all_goals try simp_all
+        all_goals simp_all
         all_goals have step := (ih (limit - 1) (by omega)).1 _ _ _ _ _ _ extra (by assumption)
         all_goals simp only [step]
-        all_goals try simp_all
+        all_goals simp_all
         have bound := (wordEq_boundsAux conf store domain memory (limit - 1)).1 _ _ _ _ _ _ (by assumption)
         exact (ih _ (by omega)).2 _ _ _ _ _ _ _ extra outcome
 

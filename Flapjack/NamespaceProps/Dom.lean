@@ -141,8 +141,10 @@ theorem nsDomMod_nsAppend_flat {M N V : Type} [DecidableEq M]
 domain without shadowing. -/
 @[hol "cakeml/semantics/proofs/namespacePropsScript.sml" "nsDom_nsAppend_flat"]
 theorem nsDom_nsAppend_flat {M N V : Type} [DecidableEq M] [DecidableEq N]
-    (n1 n2 : Namespace M N V) (flat : nsDomMod n1 = ({[]} : Set (List M))) :
-    Set.ofPred (nsDom (nsAppend n1 n2)) = (nsDom n1 ∪ nsDom n2 : Set (Ident M N)) := by
+    (n1 n2 : Namespace M N V)
+    (flat : Set.ofPred (nsDomMod n1) = ({[]} : Set (List M))) :
+    Set.ofPred (nsDom (nsAppend n1 n2)) =
+      Set.ofPred (nsDom n1) ∪ Set.ofPred (nsDom n2) := by
   apply Set.ext
   intro id
   change (∃ v, nsLookup (nsAppend n1 n2) id = some v) ↔
@@ -163,9 +165,11 @@ theorem nsDom_nsAppend_flat {M N V : Type} [DecidableEq M] [DecidableEq N]
         cases modFound : nsLookupMod n1 p1 with
         | none => rfl
         | some env =>
-          have member : nsDomMod n1 p1 := ⟨env, modFound⟩
+          have member : p1 ∈ Set.ofPred (nsDomMod n1) :=
+            Set.mem_ofPred_eq.mpr ⟨env, modFound⟩
           rw [flat] at member
-          exact absurd member ne
+          have empty : p1 = [] := by simpa using member
+          exact absurd empty ne
 
 /-- Appending an association-list namespace adds its short names to the value
 namespace's domain. -/
@@ -174,7 +178,7 @@ theorem nsDom_nsAppend_alist {M N V : Type} [DecidableEq M] [DecidableEq N]
     (x : Alist N V) (y : Namespace M N V) :
     Set.ofPred (nsDom (nsAppend (alistToNs x) y)) =
       Set.image (fun p : N × V => (.short p.1 : Ident M N)) {p | p ∈ x} ∪
-        (nsDom y : Set (Ident M N)) := by
+        Set.ofPred (nsDom y) := by
   apply Set.ext
   intro id
   have imageIff : id ∈ Set.image (fun p : N × V => (.short p.1 : Ident M N)) {p | p ∈ x} ↔

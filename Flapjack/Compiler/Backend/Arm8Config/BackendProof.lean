@@ -13,8 +13,7 @@ public import Mathlib.Tactic.IntervalCases
 /-!
 # `backend_config_ok` for the ARMv8 (AArch64) backend configuration
 
-The ARMv8 counterpart of `Flapjack/Compiler/Backend/Mips32Config/Proofs.lean`'s
-`mips32BackendConfigOk`: the 27 conjuncts of HOL
+The ARMv8 backend-configuration correctness theorem: the 27 conjuncts of HOL
 `backendProof$backend_config_ok_def` (`backendProofScript.sml:53-86`) at
 `Flapjack.Compiler.Encoders.Arm8.arm8Config` and the configuration Pancake compiles
 with, `pancake_backend_conf arm8_backend_config` (`compilerScript.sml:744-747`; the

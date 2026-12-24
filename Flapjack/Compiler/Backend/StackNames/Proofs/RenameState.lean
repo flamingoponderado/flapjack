@@ -611,7 +611,7 @@ theorem instRename {width : Nat} [NeZero width] {C F : Type} {c : C → List (Na
   · cases m <;> simp only [instHOL, instInteger, instFindNameHOL, Option.join_some,
       wordExp_addr_renameState hf, getVar_findName hf, memLoad_renameState,
       renameState_memory, renameState_mdomain, renameState_be] <;> ir_tac
-    all_goals try simp_all [memStore_renameState]
+    all_goals simp_all [memStore_renameState]
   · cases op <;> simp only [instHOL, instFp, instFpRegister, instFindNameHOL, instFpSqrt,
       instFpToInt, instFpFromInt, Option.join_some, getFpVar_renameState, getVar_findName hf] <;>
       ir_tac

@@ -430,8 +430,7 @@ theorem doApp_memory_viaBvl {C F : Type} (op : ClosLang.MemOp) (args : List Valu
     all_goals split <;> simp_all
   | _ =>
     simp [memoryDelegated, BviSem.doApp, BviSem.doAppFallback, BviSem.doAppAux, BvlSem.doApp] at *
-    try (split <;> simp_all)
-    all_goals split <;> simp_all
+    repeat' (split <;> simp_all)
 /-- Delegated memory operations report only type errors. -/
 theorem doApp_memory_viaBvl_error {C F : Type} (op : ClosLang.MemOp) (args : List Value)
     (state : BviSem.BviState C F) (delegated : memoryDelegated op = true)
@@ -645,8 +644,8 @@ theorem doApp_ffi_effect {C F : Type} (name : Flapjack.Basis.Pure.MlString.MlStr
           | some ref2 =>
             cases ref1 <;> cases ref2 <;> try simp
             rename_i xflag config yflag bytes
-            cases xflag <;> cases yflag <;> try simp
-            all_goals cases outcome : callFFIHOL state.ffi (.extCall name) config bytes <;>
+            cases xflag <;> cases yflag <;> simp
+            cases outcome : callFFIHOL state.ffi (.extCall name) config bytes <;>
               simp
 
 /-- A global-slot write reports only a type error. -/

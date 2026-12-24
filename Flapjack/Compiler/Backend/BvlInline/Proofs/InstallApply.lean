@@ -38,7 +38,7 @@ theorem doInstall_success_details {C F R : Type} (args : List BvlSem.Value)
         code := sptUnion state.code (sptFromAList (state.compileOracle 0).2)
         compileOracle := fun n => state.compileOracle (n + 1) } := by
   unfoldSplit doInstall
-  all_goals aesop
+  aesop
 
 /-- A successful source installation has a matching target installation and
 preserves the inlining state relation. This is the successful Install case of
@@ -117,7 +117,7 @@ theorem doInstall_error_is_typeError {C F R : Type} (args : List BvlSem.Value)
     (run : doInstall (R := R) args state = .err error) :
     error = .abort .typeError := by
   unfoldSplit doInstall
-  all_goals split at run <;> simp_all
+  split at run <;> simp_all
 
 /-- Primitive simulation for BVL inlining, including dynamic installation.
 The original local theorem and its inferred types are replayed in the probe. -/

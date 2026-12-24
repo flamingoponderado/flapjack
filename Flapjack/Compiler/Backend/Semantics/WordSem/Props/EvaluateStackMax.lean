@@ -238,8 +238,6 @@ theorem stackRel_evaluate_const (s : WordSemStateFiniteExact width C F)
            this.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1)
       | (rename_i h; have := jumpExcConst _ _ _ h
          exact StackRel.of_eq this.2.2.2.2.2.2.2.2.2.2.2.1 this.2.2.2.2.2.2.2.2.2.2.2.2.1)
-      | exact ⟨rfl, by simp [optionLe]⟩
-      | exact StackRel.of_eq rfl rfl
       | (dsimp only; split
          · exact ⟨rfl, by simp [optionLe]⟩
          · exact StackRel.refl _)
@@ -433,7 +431,7 @@ decreasing_by
     apply wordSemLex
     try (rcases hc with ⟨_, _⟩)
     try (rcases hc2 with ⟨_, _⟩)
-    try simp only [decClock, callEnv, setVars, setVar, pushEnv_clock, pushEnv_termdep,
+    simp only [decClock, callEnv, setVars, setVar, pushEnv_clock, pushEnv_termdep,
       true_and] at *
     omega
 
@@ -508,8 +506,9 @@ theorem evaluate_stack_limit_stack_max_eq {width : Nat} [NeZero width] {C : Type
   have hm := evaluate_stack_max c s1 res s2 h
   have hl := evaluate_stack_limit c s1 res s2 h
   rw [hl]
-  rcases h1 : s1.stackMax with _ | m <;> rcases h2 : s2.stackMax with _ | m2 <;>
-    (simp_all [miscThe]; try omega)
+  rcases h1 : s1.stackMax with _ | m <;> rcases h2 : s2.stackMax with _ | m2
+  all_goals simp_all [miscThe]
+  repeat' omega
 
 /-- Exact HOL `evaluate_stack_limit_stack_max` (`wordPropsScript.sml:4431-4441`).
     Inherits `reals_as_rational_cuts` through `evaluate`. -/
@@ -524,8 +523,9 @@ theorem evaluate_stack_limit_stack_max {width : Nat} [NeZero width] {C : Type} {
   have hm := evaluate_stack_max c s1 res s2 h
   have hl := evaluate_stack_limit c s1 res s2 h
   rw [hl]
-  rcases h1 : s1.stackMax with _ | m <;> rcases h2 : s2.stackMax with _ | m2 <;>
-    (simp_all [miscThe]; try omega)
+  rcases h1 : s1.stackMax with _ | m <;> rcases h2 : s2.stackMax with _ | m2
+  all_goals simp_all [miscThe]
+  repeat' omega
 
 /-- Exact HOL `evaluate_call_push_dec_option_le_stack_max`
     (`wordPropsScript.sml:4459-4470`): the stack maximum reached by calling into

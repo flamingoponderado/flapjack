@@ -96,7 +96,7 @@ theorem knownOpCorrectApproxGlobal {C F : Type} (index : Nat) (args : List ValAp
       cases xs with
       | nil =>
         cases x <;> simp_all [doApp, applyGlobal]
-        (try split at run) <;> simp_all [ValApproxVal.other]
+        (split at run) <;> simp_all [ValApproxVal.other]
       | cons x xs => simp [doApp, applyGlobal] at run
 
 /-- Updating an empty runtime global and its approximation preserves the

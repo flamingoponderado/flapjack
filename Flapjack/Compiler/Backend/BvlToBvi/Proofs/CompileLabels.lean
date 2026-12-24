@@ -252,7 +252,7 @@ private theorem singBound (start : Nat) (exp : Bvl.Exp) (x y : Nat) :
       · exact lifted (Or.inr auxLabel)
 termination_by expBudget exp
 decreasing_by
-  all_goals try simp only [expBudget.eq_3, expBudget.eq_4,
+  all_goals simp only [expBudget.eq_3, expBudget.eq_4,
     expBudget.eq_5, expBudget.eq_6, expBudget.eq_7, expBudget.eq_8, expBudget.eq_9]
   all_goals try (have := destLetBudget body)
   all_goals omega

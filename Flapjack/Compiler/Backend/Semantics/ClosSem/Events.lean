@@ -25,7 +25,7 @@ theorem applyBlock_ffi {C F : Type} (op : ClosLang.BlockOp) (args : List Value)
     (state next : State C F) (value : Value)
     (run : applyBlock op args state = some (value, next)) : next.ffi = state.ffi := by
   unfoldSplit applyBlock
-  all_goals try simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
+  all_goals simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
   all_goals aesop
 
 /-- Numeric primitives leave the FFI state unchanged. -/
@@ -42,7 +42,8 @@ theorem applyMemory_ffi {C F : Type} (op : ClosLang.MemOp) (args : List Value)
   unfoldSplit applyMemory
   all_goals try simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
   all_goals try (rcases run with ⟨entry, _, h⟩; cases entry <;> simp_all [Option.bind_eq_some_iff])
-  all_goals try (rcases h with ⟨entry, _, h⟩; cases entry <;> simp_all [Option.bind_eq_some_iff] <;> aesop)
+  all_goals try (rcases h with ⟨entry, _, h⟩; cases entry <;>
+    simp_all [Option.bind_eq_some_iff] ; aesop)
   all_goals aesop
 
 /-- Successful ordinary primitives extend the event trace. -/
@@ -95,8 +96,9 @@ theorem doApp_ioEvents_prefix {C F : Type} (op : ClosLang.Op) (args : List Value
     repeat' split at run
     all_goals simp_all
     all_goals try (solve | rcases run with ⟨_, rfl⟩; exact List.prefix_refl _)
-    all_goals rcases run with ⟨_, rfl⟩
-    all_goals apply callFFIHOL_return_ioEvents_prefix <;> assumption
+    repeat' first
+      | (rcases run with ⟨_, rfl⟩
+         apply callFFIHOL_return_ioEvents_prefix <;> assumption)
   | label | install => simp [doApp] at run
 
 /-- Ordinary primitive dispatch does not produce a timeout. -/

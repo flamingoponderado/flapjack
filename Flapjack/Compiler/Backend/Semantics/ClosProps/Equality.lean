@@ -67,7 +67,7 @@ theorem doEq_related (vr : Value → Value → Prop) (simple : simpleValRel vr)
     doEq left right = doEq nextLeft nextRight := by
   have firstView := simpleValRel_view vr simple left nextLeft first
   have secondView := simpleValRel_view vr simple right nextRight second
-  cases firstView <;> cases secondView <;> try (simp only [doEq])
+  cases firstView <;> cases secondView <;> (simp only [doEq])
   case block.block tagA fieldsA targetA relA tagB fieldsB targetB relB =>
     have fieldsEq : doEqList fieldsA fieldsB = doEqList targetA targetB := by
       have worker : ∀ {as_ as' : List Value}, List.Forall₂ vr as_ as' →

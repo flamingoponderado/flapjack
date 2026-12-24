@@ -25,10 +25,10 @@ theorem doIntAppRelated (vr : Value → Value → Prop) (simple : simpleValRel v
   | @cons a b _ _ head tail =>
     have first := simpleValRel_view vr simple a b head
     cases first <;> cases tail <;> simp_all [doIntApp]
-    all_goals
-      rename_i head2 tail2
-      have second := simpleValRel_view vr simple _ _ head2
-      cases second <;> cases tail2 <;> simp_all
+    repeat' first
+      | (rename_i head2 tail2
+         have second := simpleValRel_view vr simple _ _ head2
+         cases second <;> cases tail2 <;> simp_all)
 
 /-- A successful integer primitive returns values related to themselves.
 This is Flapjack proof infrastructure. -/
@@ -41,13 +41,13 @@ theorem doIntAppResultRelated (vr : Value → Value → Prop) (simple : simpleVa
   all_goals
     rename_i head tail
     cases head <;> cases tail <;> try simp_all
-    all_goals try (obtain ⟨_, rfl⟩ := run; exact simpleValRel_boolValue vr simple _)
-    all_goals
-      rename_i head2 tail2
-      cases head2 <;> cases tail2 <;> try simp_all
-      all_goals try (subst value; exact number _)
-      all_goals try (subst value; exact simpleValRel_boolValue vr simple _)
-      all_goals try (obtain ⟨_, rfl⟩ := run; exact number _)
+    try (obtain ⟨_, rfl⟩ := run; exact simpleValRel_boolValue vr simple _)
+    repeat' first
+      | (rename_i head2 tail2
+         cases head2 <;> cases tail2 <;> simp_all
+         try (subst value; exact number _)
+         repeat' first | (subst value; exact simpleValRel_boolValue vr simple _)
+         repeat' first | (obtain ⟨_, rfl⟩ := run; exact number _))
 
 /-- Integer-operation case of the reverse primitive simulation. -/
 @[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "simple_val_rel_do_app_rev"
@@ -81,10 +81,10 @@ theorem doWordAppRelated (vr : Value → Value → Prop) (simple : simpleValRel 
       rename_i head2 tail2
       have second := simpleValRel_view vr simple _ _ head2
       cases second <;> cases tail2 <;> try simp_all
-      all_goals
-        rename_i head3 tail3
-        have third := simpleValRel_view vr simple _ _ head3
-        cases third <;> cases tail3 <;> simp_all
+      repeat' first
+        | (rename_i head3 tail3
+           have third := simpleValRel_view vr simple _ _ head3
+           cases third <;> cases tail3 <;> simp_all)
 
 /-- A successful word primitive returns values related to themselves.
 This is Flapjack proof infrastructure. -/
@@ -105,15 +105,15 @@ theorem doWordAppResultRelated (vr : Value → Value → Prop) (simple : simpleV
         | split at run
         | simp_all
         | subst value
-        | exact number _
-        | exact word _
         | exact simpleValRel_boolValue vr simple _
     all_goals try simp_all
-    all_goals simp [intToByte] at run
-    all_goals split at run <;> simp_all
-    all_goals try (split at run <;> simp_all)
-    all_goals try (subst value; exact number _)
-    all_goals try (subst value; exact word _)
+    repeat' first
+      | (simp [intToByte] at run
+         split at run <;> simp_all
+         try (split at run <;> simp_all)
+         repeat' first
+           | (subst value; exact number _)
+           | (subst value; exact word _))
 
 /-- Word-operation cases of the reverse primitive simulation. -/
 @[hol "cakeml/compiler/backend/semantics/closPropsScript.sml" "simple_val_rel_do_app_rev"

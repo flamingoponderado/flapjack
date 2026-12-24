@@ -65,8 +65,8 @@ private theorem destConstant_noApp (maxApp : Nat) (e : ClosLang.Exp) (c : ClosLa
     | cons a rest => cases op <;> simp at decoded
     | nil =>
       cases op <;> try simp at decoded
-      case intOp op => cases op <;> try simp at decoded <;> simp [containsAppSomeExp, containsAppSome]
-      case blockOp op => cases op <;> try simp at decoded <;> simp [containsAppSomeExp, containsAppSome]
+      case intOp op => cases op <;> simp at decoded ; simp [containsAppSomeExp, containsAppSome]
+      case blockOp op => cases op <;> simp at decoded <;> simp [containsAppSomeExp, containsAppSome]
 
 private theorem destConstants_noApp (maxApp : Nat) (xs : List ClosLang.Exp) (cs : List ClosLang.Const)
     (decoded : destConstants xs = some cs) : ¬ containsAppSome maxApp xs := by

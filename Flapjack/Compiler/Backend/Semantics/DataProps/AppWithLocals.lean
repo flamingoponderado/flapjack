@@ -226,8 +226,8 @@ private theorem doAppAuxFfi_safeForSpace_of_false {C F : Type}
   rcases values with _ | ⟨_, _ | ⟨_, _ | ⟨_, _ | ⟨_, _⟩⟩⟩⟩ <;>
     simp only [doAppAux] at run ⊢
   all_goals repeat' (first | split at run | simp_all)
-  all_goals rcases run with ⟨_, rfl⟩
-  all_goals simp
+  rcases run with ⟨_, rfl⟩
+  simp
 
 /-- A successful auxiliary application cannot turn an unsafe state safe: every
     branch either keeps the flag or conjoins a further test with it, and the FFI
@@ -326,13 +326,13 @@ theorem doAppAux_safeSuccess {C F : Type} (op : ClosLang.Op)
     ∃ safe', doAppAux op values { state with safeForSpace := safe } =
       .val (value, { next with safeForSpace := safe' }) := by
   simp only [doAppAux] at run ⊢
-  all_goals repeat' (split at run <;> simp_all)
+  repeat' (split at run <;> simp_all)
   all_goals
     try
       obtain ⟨safe', result⟩ :=
         (applyNonFfi_successFields _ _ state next value safe (by assumption)).1
       simp_all
-  all_goals try aesop
+  aesop
 
 /-- Successful auxiliary application keeps its value, its stack maximum and its
     peak-heap estimate when those fields and the safety flag are replaced.

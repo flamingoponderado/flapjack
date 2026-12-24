@@ -13,8 +13,7 @@ public import Flapjack.Compiler.Encoders.Arm8.BitVecLemmas
 /-!
 # The ARM8 `const` encoder-correctness case
 
-This file proves the `.const r v` case of `encoder_correct arm8Target`, the ARM8
-analogue of `case_const` in `Flapjack/Mips32/TargetProof/Arith.lean`.  A constant
+This file proves the `.const r v` case of `encoder_correct arm8Target`.  A constant
 is a plain source instruction, so the case is stated at
 `HolAsm.inst (HolInst.const r v)`, i.e. `.inst (.const r v)`: `HolAsm` itself has
 no `const` constructor and `arm8_ast` matches the `.inst` clause first.

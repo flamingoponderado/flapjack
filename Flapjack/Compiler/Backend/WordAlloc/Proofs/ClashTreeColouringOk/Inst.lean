@@ -137,11 +137,11 @@ theorem instDelta {width : Nat} [NeZero width] (i : WordLangInst (BitVec width))
         | exact ⟨[], [], rfl, fun k => by simp [getWritesInst, sptDomain_ln_iff], rfl⟩
   | fp fo =>
       cases fo
-      all_goals first
+      all_goals try first
         | exact ⟨[], [], rfl, fun k => by simp [getWritesInst, sptDomain_ln_iff], rfl⟩
         | exact ⟨_, [], rfl, fun k => by simp [getWritesInst, sptDomain_sptInsert_iff,
             sptDomain_ln_iff], rfl⟩
-        | skip
+
       case fpMovToReg r1 r2 r3 =>
         by_cases h64 : width = 64
         · refine ⟨[r1], [], by simp [getDeltaInst, HolInst.ofWordLangInst, h64], fun k => by

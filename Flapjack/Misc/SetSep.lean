@@ -148,7 +148,7 @@ theorem writeFun2Set {α β : Type} (newValue : α) (address : β) (oldValue : �
     exact absent newValue member
 
 /-- Two function graphs on the same domain agree exactly when the functions
-agree on that domain. Shared by the Arm8 and Mips32 `Agree` projections;
+agree on that domain. Used by the Arm8 `Agree` projection;
 Flapjack proof infrastructure, with no separately named HOL declaration. -/
 theorem fun2Set_eq_iff {α β : Type} {f g : α → β} {d : α → Prop} :
     fun2Set (f, d) = fun2Set (g, d) ↔ ∀ a, d a → f a = g a := by

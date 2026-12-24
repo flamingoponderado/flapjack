@@ -39,7 +39,7 @@ theorem seq_bound (m ss g d1 d2 m1 m2 : Option Nat)
     rcases d1 with _ | d1 <;> rcases d2 with _ | d2 <;>
     rcases m1 with _ | m1 <;> rcases m2 with _ | m2 <;>
     simp only [optionMap₂, optionLe] at h1 h2 ⊢
-  all_goals omega
+  omega
 
 /-- `option_le` monotonicity for a run stopping in the first statement
 (Flapjack infrastructure). -/
@@ -49,7 +49,7 @@ theorem seq_bound_left (m ss g d1 d2 m1 : Option Nat)
   rcases m with _ | m <;> rcases ss with _ | ss <;> rcases g with _ | g <;>
     rcases d1 with _ | d1 <;> rcases d2 with _ | d2 <;> rcases m1 with _ | m1 <;>
     simp only [optionMap₂, optionLe] at h1 ⊢
-  all_goals omega
+  omega
 
 /-- `max_depth_call_graph_lemma`, `Seq` case. -/
 @[hol "cakeml/compiler/backend/proofs/word_depthProofScript.sml" "max_depth_call_graph_lemma"

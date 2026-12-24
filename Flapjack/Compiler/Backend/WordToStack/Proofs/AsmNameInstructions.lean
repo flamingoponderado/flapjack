@@ -105,7 +105,7 @@ theorem arithmeticName {width : Nat} [NeZero width] (conf : AsmConfigExact width
     | simpa only [or_assoc] using valid
     | (rcases valid with valid | valid
        all_goals try simp_all
-       all_goals omega)
+       omega)
 
 /-- Entire original Inst case of the naming theorem, with all seven original
 guards retained and the actual compiler output. All arithmetic, memory and FP

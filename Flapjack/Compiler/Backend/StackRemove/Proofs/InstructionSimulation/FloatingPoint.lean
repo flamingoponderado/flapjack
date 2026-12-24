@@ -53,14 +53,14 @@ theorem stateRelInstFp {width : Nat} [NeZero width] {C F : Type}
     repeat' (split at run)
     all_goals try contradiction
     all_goals simp_all
-    all_goals try subst postSource
+    all_goals subst postSource
     all_goals apply StateUpdates.stateRelSetFpVar
     all_goals exact relation
   all_goals clear fpEq
   all_goals repeat' (split at run)
   all_goals try contradiction
   all_goals simp_all
-  all_goals try subst postSource
+  all_goals subst postSource
   all_goals repeat' (first | exact relation |
     apply StateUpdates.stateRelSetFpVar |
     (apply StateUpdates.stateRelSetVar; constructor) | omega)

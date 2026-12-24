@@ -155,10 +155,10 @@ theorem holEvalTo_evalTo' {width : Nat} [NeZero width]
                     cases op with
                     | mappedRead =>
                         split_ifs
-                        all_goals try rfl
+                        all_goals rfl
                     | mappedWrite =>
                         split_ifs
-                        all_goals try rfl
+                        all_goals rfl
         | extCall name =>
             simp only [hname] at *
             cases hlook : sptAListLookup ffiIndex mc.mmioInfo with
@@ -175,7 +175,7 @@ theorem holEvalTo_evalTo' {width : Nat} [NeZero width]
                         | none => rfl
                         | some bytes2 =>
                             split_ifs
-                            all_goals try rfl
+                            all_goals rfl
 
 /-- HOL `eval_to'_step` (`target_itreePropsScript.sml:180-191`). -/
 @[hol "cakeml/compiler/backend/semantics/target_itreePropsScript.sml"
@@ -211,10 +211,10 @@ theorem holEvalTo'_step {width : Nat} [NeZero width]
                   cases op with
                   | mappedRead =>
                       split_ifs
-                      all_goals try rfl
+                      all_goals rfl
                   | mappedWrite =>
                       split_ifs
-                      all_goals try rfl
+                      all_goals rfl
       | extCall name =>
           simp only [hname] at *
           cases hlook : sptAListLookup ffiIndex mc.mmioInfo with
@@ -231,7 +231,7 @@ theorem holEvalTo'_step {width : Nat} [NeZero width]
                       | none => rfl
                       | some bytes2 =>
                           split_ifs
-                          all_goals try rfl
+                          all_goals rfl
 
 /-- HOL `eval_to'_step_alt` (`target_itreePropsScript.sml:193-205`). -/
 @[hol "cakeml/compiler/backend/semantics/target_itreePropsScript.sml"
@@ -452,7 +452,7 @@ private theorem holEvalTo'_one_not_finalFFI
   simp only [holEvalTo'] at h
   split_ifs at h
   all_goals try cases h
-  try simp at h
+  simp at h
   cases hfind : Misc.findIndex (mc.target.getPc ms) mc.ffiEntryPcs 0 with
   | none =>
       simp only [hfind] at h

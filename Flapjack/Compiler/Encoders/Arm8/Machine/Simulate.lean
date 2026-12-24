@@ -7,16 +7,14 @@ public import Flapjack.Compiler.Encoders.AsmProps.EncoderCorrect
 
 /-! # From an interference-free run to `encoder_correct` for the closed ARMv8 target
 
-This is the ARM8 analogue of `Flapjack/Mips32/TargetProof/Simulate.lean`. The
-closed ARM8 model has no `trapped` field and no delay slot: `arm8Next` performs
-exactly one decode-and-execute step, and a state that cannot decode simply gets
-`failed := true`. MIPS's `NextSafe` guards its `StepSafe` conjunct by
-`s.trapped = false` because a stopped MIPS machine stays put, so the step fact
-is not needed there. `arm8Next` always steps, so the ARM8 analogue keeps the
-step-safety conjunct unconditional; guarding it would make `next_agree'`
-unprovable at `failed` states and would lose the facts the run needs. The
-delay-slot conjunct is kept with the analogous `failed` control condition even
-though it is vacuous for the one-instruction ARM8 step. See `NextSafe` below.
+The closed ARM8 model has no `trapped` field and no delay slot: `arm8Next`
+performs exactly one decode-and-execute step, and a state that cannot decode
+simply gets `failed := true`. `arm8Next` always steps, so the ARM8 analogue
+keeps the step-safety conjunct unconditional; guarding it would make
+`next_agree'` unprovable at `failed` states and would lose the facts the run
+needs. The delay-slot conjunct is kept with the analogous `failed` control
+condition even though it is vacuous for the one-instruction ARM8 step. See
+`NextSafe` below.
 
 `encoderCase` reduces one constructor of `encoder_correct arm8Target` to facts
 about the interference-free trajectory `arm8Next^[k] ms`: every step stays

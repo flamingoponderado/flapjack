@@ -47,7 +47,8 @@ theorem applyMemory_code {C F : Type} (op : ClosLang.MemOp) (args : List Value)
   unfoldSplit applyMemory
   all_goals try simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
   all_goals try (rcases run with ⟨entry, _, h⟩; cases entry <;> simp_all [Option.bind_eq_some_iff])
-  all_goals try (rcases h with ⟨entry, _, h⟩; cases entry <;> simp_all [Option.bind_eq_some_iff] <;> aesop)
+  all_goals try (rcases h with ⟨entry, _, h⟩; cases entry <;>
+    simp_all [Option.bind_eq_some_iff] ; aesop)
   all_goals aesop
 
 /-- A successful installation unions in the current oracle program, advances
@@ -58,7 +59,7 @@ theorem doInstall_code {C F R : Type} (args : List Value)
     next.compile = state.compile ∧
     next.compileOracle = (fun n => state.compileOracle (n + 1)) := by
   unfoldSplit doInstall
-  all_goals aesop
+  aesop
 
 
 /-- A non-install primitive leaves code, compiler, and oracle unchanged.

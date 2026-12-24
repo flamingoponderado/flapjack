@@ -9,9 +9,8 @@ public import Flapjack.Compiler.Encoders.MemBytes
 /-!
 # The ARMv8 memory instruction cases of `encoder_correct`
 
-This is the ARM8 analogue of `Flapjack/Mips32/TargetProof/Mem.lean`: the eight
-`mem_op` forms (`load`/`load8`/`load16`/`load32` and the four stores) of
-`encoder_correct arm8Target`.
+This file proves the eight `mem_op` forms (`load`/`load8`/`load16`/`load32` and
+the four stores) of `encoder_correct arm8Target`.
 
 Each of them lowers (`loadStoreAst`) either to one `loadStoreImmediate` or, for
 an offset that is neither nine-bit signed nor a twelve-bit scaled unsigned

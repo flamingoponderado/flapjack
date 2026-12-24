@@ -53,8 +53,8 @@ theorem seqAssocNoInst {width : Nat} [NeZero width]
     fun_cases seqAssoc first second <;>
       simp_all +zetaDelta [everyInstSmartSeq, everyInst]
     all_goals repeat' first
-      | (apply ih; change sizeOf _ < sizeOf _; simp <;> omega)
-      | assumption
+      | (apply ih; change sizeOf _ < sizeOf _; simp)
+      | omega
       | constructor
       | split
       | simp_all [everyInst]
@@ -97,8 +97,8 @@ private theorem constFpLoopNoInst {width : Nat} [NeZero width]
       | apply And.intro
       | apply ih
       | (apply advance; assumption)
-    all_goals change sizeOf _ < sizeOf _
-    all_goals simp
+    change sizeOf _ < sizeOf _
+    simp
 
 /-- Constant folding preserves every original instruction predicate through the actual native state-threading loop. -/
 @[hol "cakeml/compiler/backend/proofs/wordConvsProofScript.sml" "every_inst_const_fp"
@@ -130,15 +130,15 @@ theorem tryIfHoist2NoInst {width : Nat} [NeZero width]
   | succ n ih =>
     cases first <;> simp only [tryIfHoist2] at run
     all_goals repeat' first | contradiction | (split at run)
-    all_goals try simp only [destIfEqSome, Option.some.injEq] at *
+    all_goals simp only [destIfEqSome, Option.some.injEq] at *
     all_goals subst_vars
-    all_goals try simp only [everyInst, Bool.and_eq_true] at firstValid ⊢
+    all_goals simp only [everyInst, Bool.and_eq_true] at firstValid ⊢
     all_goals repeat' first
       | assumption
       | exact firstValid.1
-      | exact firstValid.2
-      | exact firstValid.2.1
-      | exact firstValid.2.2
+      
+      
+      
       | apply And.intro
       | (apply everyInstConstFp; simp_all [everyInst])
       | (apply ih; assumption)
