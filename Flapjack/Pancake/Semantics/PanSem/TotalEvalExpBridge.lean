@@ -7,6 +7,7 @@ public import Flapjack.Pancake.Semantics.PanSem.StateExactFinite
 public import Flapjack.Pancake.Semantics.PanSem.Primop
 public import Flapjack.Pancake.PanStructsByteRanged
 public import Flapjack.Pancake.Semantics.PanProps
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -2099,23 +2100,17 @@ theorem evalPanValueExp_byteRanged {σ : Type}
       intro expression expressions memoryAccess ihHead ihTail he values h
       simp only [ListExpByteRanged] at he
       obtain ⟨heHead, heTail⟩ := he
-      simp only [evalPanValueExp.evalPanValueExps] at h
-      cases hvalue : evalPanValueExp state.structs state.locals state.globals state.memory
-          state.baseAddress state.topAddress panSemBitVec64BytesInWord expression
-          (memoryAccess := memoryAccess) with
-      | none => simp [hvalue] at h
-      | some head =>
-          cases hvalues : evalPanValueExp.evalPanValueExps state.structs state.locals
-              state.globals state.memory state.baseAddress state.topAddress
-              panSemBitVec64BytesInWord expressions (memoryAccess := memoryAccess) with
-          | none => simp [hvalue, hvalues] at h
-          | some tail =>
-              simp [hvalue, hvalues, Option.some.injEq] at h
-              subst h
-              intro v hv
-              rcases List.mem_cons.mp hv with rfl | hv
-              · exact ihHead heHead v hvalue
-              · exact ihTail heTail tail hvalues v hv)
+      simp only [evalPanValueExp.evalPanValueExps, bind, Option.bind] at h
+      case_eqs at h
+      dsimp only at h
+      case_eqs at h
+      dsimp only at h
+      simp only [pure] at h
+      case_eqs at h
+      intro v hv
+      rcases List.mem_cons.mp hv with rfl | hv
+      · exact ihHead heHead v (by assumption)
+      · exact ihTail heTail _ (by assumption) v hv)
     (by
       intro memoryAccess value he v h
       simp only [evalPanValueExp, Option.some.injEq] at h
@@ -2123,23 +2118,15 @@ theorem evalPanValueExp_byteRanged {σ : Type}
       simp only [PanValueByteRanged])
     (by
       intro memoryAccess name he v h
-      simp only [evalPanValueExp] at h
-      exact hranged.1 name v h)
+      exact hranged.1 name v (by simpa [evalPanValueExp] using h))
     (by
       intro memoryAccess name he v h
-      simp only [evalPanValueExp] at h
-      exact hranged.2.1 name v h)
+      exact hranged.2.1 name v (by simpa [evalPanValueExp] using h))
     (by
       intro fields memoryAccess ih he v h
-      simp only [evalPanValueExp] at h
-      cases hfields : evalPanValueExp.evalPanValueExps state.structs state.locals
-          state.globals state.memory state.baseAddress state.topAddress
-          panSemBitVec64BytesInWord fields (memoryAccess := memoryAccess) with
-      | none => simp [hfields] at h
-      | some values =>
-          simp [hfields, Option.some.injEq] at h
-          subst h
-          simpa only [PanValueByteRanged] using ih he values hfields)
+      simp only [evalPanValueExp, Option.map] at h
+      case_eqs at h
+      simpa only [PanValueByteRanged] using ih he _ (by assumption))
     (by
       intro index expression memoryAccess ih he v h
       cases hexpr : evalPanValueExp state.structs state.locals state.globals state.memory
@@ -2163,28 +2150,22 @@ theorem evalPanValueExp_byteRanged {σ : Type}
       intro name fields memoryAccess ih he v h
       simp only [ExpByteRanged] at he
       obtain ⟨hname, hfieldsRanged⟩ := he
-      cases hinfo : lookupInfo name state.structs with
-      | none => simp [evalPanValueExp, hinfo] at h
-      | some info =>
-          cases hvals : evalPanValueExp.evalPanValueFields state.structs state.locals
-              state.globals state.memory state.baseAddress state.topAddress
-              panSemBitVec64BytesInWord fields (memoryAccess := memoryAccess) with
-          | none => simp [evalPanValueExp, hinfo, hvals] at h
-          | some values =>
-              by_cases hcheck : panValueFieldsExactHOL state.structs info.fields values = true
-              · simp [evalPanValueExp, hinfo, hvals, hcheck, Option.some.injEq] at h
-                subst h
-                simp only [PanValueByteRanged]
-                refine ⟨hname, ?_⟩
-                have hnames := evalPanValueFields_names state.structs state.locals
-                  state.globals state.memory state.baseAddress state.topAddress
-                  panSemBitVec64BytesInWord memoryAccess fields values hvals
-                have hfieldNames : ∀ p ∈ fields, NameRanged p.1 :=
-                  listFieldByteRanged_names hfieldsRanged
-                have hvalsNames := names_ranged_of_map_fst_eq hfieldNames hnames
-                intro p hp
-                exact ⟨hvalsNames p hp, ih hfieldsRanged values hvals p hp⟩
-              · simp [evalPanValueExp, hinfo, hvals, hcheck] at h)
+      simp only [evalPanValueExp, bind, Option.bind] at h
+      case_eqs at h
+      dsimp only at h
+      case_eqs at h
+      try simp only [pure] at h
+      try case_eqs at h
+      simp only [PanValueByteRanged]
+      refine ⟨hname, ?_⟩
+      intro p hp
+      have hnames := evalPanValueFields_names state.structs state.locals
+        state.globals state.memory state.baseAddress state.topAddress
+        panSemBitVec64BytesInWord memoryAccess fields _ (by assumption)
+      have hfieldNames : ∀ p ∈ fields, NameRanged p.1 :=
+        listFieldByteRanged_names hfieldsRanged
+      have hvalsNames := names_ranged_of_map_fst_eq hfieldNames hnames
+      exact ⟨hvalsNames p hp, ih hfieldsRanged _ (by assumption) p hp⟩)
     (by
       intro name expression memoryAccess ih he v h
       simp only [ExpByteRanged] at he
@@ -2217,251 +2198,103 @@ theorem evalPanValueExp_byteRanged {σ : Type}
       intro shape address memoryAccess ih he v h
       simp only [ExpByteRanged] at he
       obtain ⟨hshape, _⟩ := he
-      cases haddr : evalPanValueExp state.structs state.locals state.globals state.memory
-          state.baseAddress state.topAddress panSemBitVec64BytesInWord address
-          (memoryAccess := memoryAccess) with
-      | none => simp [evalPanValueExp, haddr] at h
-      | some addrValue =>
-          cases addrValue with
-          | word addr =>
-              simp only [evalPanValueExp, haddr] at h
-              exact panValueFlatLoad_byteRanged state.structs state.memory
-                panSemBitVec64BytesInWord addr shape memoryAccess v
-                (ctxBR_of_structContextByteRanged state.structs hranged.2.2) hshape h
-          | rStruct fs => simp [evalPanValueExp, haddr] at h
-          | nStruct nm fs => simp [evalPanValueExp, haddr] at h)
+      simp only [evalPanValueExp, bind, Option.bind] at h
+      case_eqs at h
+      dsimp only at h
+      case_eqs at h
+      exact panValueFlatLoad_byteRanged state.structs state.memory
+        panSemBitVec64BytesInWord _ shape memoryAccess v
+        (ctxBR_of_structContextByteRanged state.structs hranged.2.2) hshape (by assumption))
     (by
       intro address memoryAccess ih he v h
-      cases haddr : evalPanValueExp state.structs state.locals state.globals state.memory
-          state.baseAddress state.topAddress panSemBitVec64BytesInWord address
-          (memoryAccess := memoryAccess) with
-      | none => simp [evalPanValueExp, haddr] at h
-      | some addrValue =>
-          cases addrValue with
-          | word addr =>
-              cases memoryAccess with
-              | none =>
-                  cases hread : state.memory addr with
-                  | none => simp [evalPanValueExp, haddr, hread] at h
-                  | some mv =>
-                      cases mv with
-                      | word w =>
-                          simp [evalPanValueExp, haddr, hread, Option.some.injEq] at h
-                          subst h
-                          simp only [PanValueByteRanged]
-                      | rStruct fs => simp [evalPanValueExp, haddr, hread] at h
-                      | nStruct nm fs => simp [evalPanValueExp, haddr, hread] at h
-              | some access =>
-                  cases hread : access.read32 access.domain state.memory
-                      panSemBitVec64BytesInWord addr with
-                  | none => simp [evalPanValueExp, haddr, hread] at h
-                  | some w =>
-                      simp [evalPanValueExp, haddr, hread, Option.some.injEq] at h
-                      subst h
-                      simp only [PanValueByteRanged]
-          | rStruct fs => simp [evalPanValueExp, haddr] at h
-          | nStruct nm fs => simp [evalPanValueExp, haddr] at h)
+      simp only [evalPanValueExp, bind, Option.bind] at h
+      case_eqs at h
+      all_goals try dsimp only at h
+      all_goals try case_eqs at h
+      all_goals try dsimp only at h
+      all_goals try case_eqs at h
+      all_goals try dsimp only at h
+      all_goals try case_eqs at h
+      all_goals try simp only [pure] at h
+      all_goals try case_eqs at h
+      all_goals simp_all [PanValueByteRanged]
+      all_goals rcases h with ⟨w, _, rfl⟩
+      all_goals simp [PanValueByteRanged])
     (by
       intro address memoryAccess ih he v h
-      cases haddr : evalPanValueExp state.structs state.locals state.globals state.memory
-          state.baseAddress state.topAddress panSemBitVec64BytesInWord address
-          (memoryAccess := memoryAccess) with
-      | none => simp [evalPanValueExp, haddr] at h
-      | some addrValue =>
-          cases addrValue with
-          | word addr =>
-              cases memoryAccess with
-              | none =>
-                  cases hread : state.memory addr with
-                  | none => simp [evalPanValueExp, haddr, hread] at h
-                  | some mv =>
-                      cases mv with
-                      | word w =>
-                          simp [evalPanValueExp, haddr, hread, Option.some.injEq] at h
-                          subst h
-                          simp only [PanValueByteRanged]
-                      | rStruct fs => simp [evalPanValueExp, haddr, hread] at h
-                      | nStruct nm fs => simp [evalPanValueExp, haddr, hread] at h
-              | some access =>
-                  cases hread : access.readByte access.domain state.memory
-                      panSemBitVec64BytesInWord addr with
-                  | none => simp [evalPanValueExp, haddr, hread] at h
-                  | some w =>
-                      simp [evalPanValueExp, haddr, hread, Option.some.injEq] at h
-                      subst h
-                      simp only [PanValueByteRanged]
-          | rStruct fs => simp [evalPanValueExp, haddr] at h
-          | nStruct nm fs => simp [evalPanValueExp, haddr] at h)
+      simp only [evalPanValueExp, bind, Option.bind] at h
+      case_eqs at h
+      all_goals try dsimp only at h
+      all_goals try case_eqs at h
+      all_goals try dsimp only at h
+      all_goals try case_eqs at h
+      all_goals try dsimp only at h
+      all_goals try case_eqs at h
+      all_goals try simp only [pure] at h
+      all_goals try case_eqs at h
+      all_goals simp_all [PanValueByteRanged]
+      all_goals rcases h with ⟨w, _, rfl⟩
+      all_goals simp [PanValueByteRanged])
     (by
       intro operator arguments memoryAccess ih he v h
-      cases hargs : evalPanValueExp.evalPanValueExps state.structs state.locals
-          state.globals state.memory state.baseAddress state.topAddress
-          panSemBitVec64BytesInWord arguments (memoryAccess := memoryAccess) with
-      | none => simp [evalPanValueExp, hargs] at h
-      | some values =>
-          cases memoryAccess with
-          | none =>
-              cases hmap : values.mapM panValueWordProjection with
-              | none => simp [evalPanValueExp, hargs, hmap] at h
-              | some words =>
-                  cases words with
-                  | nil => simp [evalPanValueExp, hargs, hmap] at h
-                  | cons a rest =>
-                      cases rest with
-                      | nil => simp [evalPanValueExp, hargs, hmap] at h
-                      | cons b rest2 =>
-                          cases rest2 with
-                          | nil =>
-                              simp [evalPanValueExp, hargs, hmap, Option.some.injEq] at h
-                              subst h
-                              simp only [PanValueByteRanged]
-                          | cons c rest3 => simp [evalPanValueExp, hargs, hmap] at h
-          | some access =>
-              cases hmap : values.mapM panValueWordProjection with
-              | none => simp [evalPanValueExp, hargs, hmap] at h
-              | some words =>
-                  cases hword : access.wordOp operator words with
-                  | none => simp [evalPanValueExp, hargs, hmap, hword] at h
-                  | some w =>
-                      simp [evalPanValueExp, hargs, hmap, hword, Option.some.injEq] at h
-                      subst h
-                      simp only [PanValueByteRanged])
+      simp only [evalPanValueExp, bind, Option.bind] at h
+      case_eqs at h
+      all_goals try dsimp only at h
+      all_goals try case_eqs at h
+      all_goals try dsimp only at h
+      all_goals try case_eqs at h
+      all_goals try dsimp only at h
+      all_goals try case_eqs at h
+      all_goals try simp only [pure] at h
+      all_goals try case_eqs at h
+      all_goals simp_all [PanValueByteRanged]
+      all_goals rcases h with ⟨w, _, rfl⟩
+      all_goals simp [PanValueByteRanged])
     (by
       intro operator arguments memoryAccess ih he v h
-      cases hargs : evalPanValueExp.evalPanValueExps state.structs state.locals
-          state.globals state.memory state.baseAddress state.topAddress
-          panSemBitVec64BytesInWord arguments (memoryAccess := memoryAccess) with
-      | none => simp [evalPanValueExp, hargs] at h
-      | some values =>
-          cases values with
-          | nil => simp [evalPanValueExp, hargs] at h
-          | cons first rest =>
-              cases rest with
-              | nil => simp [evalPanValueExp, hargs] at h
-              | cons second rest2 =>
-                  cases rest2 with
-                  | nil =>
-                      cases first with
-                      | word left =>
-                          cases second with
-                          | word right =>
-                              cases hpan : evalPanOp operator [left, right] with
-                              | none => simp [evalPanValueExp, hargs, hpan] at h
-                              | some w =>
-                                  simp [evalPanValueExp, hargs, hpan, Option.some.injEq] at h
-                                  subst h
-                                  simp only [PanValueByteRanged]
-                          | rStruct fs => simp [evalPanValueExp, hargs] at h
-                          | nStruct nm fs => simp [evalPanValueExp, hargs] at h
-                      | rStruct fs => simp [evalPanValueExp, hargs] at h
-                      | nStruct nm fs => simp [evalPanValueExp, hargs] at h
-                  | cons third rest3 => simp [evalPanValueExp, hargs] at h)
+      simp only [evalPanValueExp, bind, Option.bind] at h
+      case_eqs at h
+      all_goals try dsimp only at h
+      all_goals try case_eqs at h
+      all_goals try dsimp only at h
+      all_goals try case_eqs at h
+      all_goals try dsimp only at h
+      all_goals try case_eqs at h
+      all_goals try simp only [pure] at h
+      all_goals try case_eqs at h
+      all_goals simp_all [PanValueByteRanged]
+      all_goals rcases h with ⟨w, _, rfl⟩
+      all_goals simp [PanValueByteRanged])
     (by
       intro operator left right memoryAccess ihLeft ihRight he v h
-      simp only [ExpByteRanged] at he
-      obtain ⟨heLeft, heRight⟩ := he
-      cases memoryAccess with
-      | none =>
-          cases hleft : evalPanValueExp state.structs state.locals state.globals state.memory
-              state.baseAddress state.topAddress panSemBitVec64BytesInWord left
-              (memoryAccess := none) with
-          | none => simp [evalPanValueExp, hleft] at h
-          | some leftValue =>
-              cases hright : evalPanValueExp state.structs state.locals state.globals
-                  state.memory state.baseAddress state.topAddress
-                  panSemBitVec64BytesInWord right (memoryAccess := none) with
-              | none => simp [evalPanValueExp, hleft, hright] at h
-              | some rightValue =>
-                  cases leftValue with
-                  | word l =>
-                      cases rightValue with
-                      | word r =>
-                          simp [evalPanValueExp, hleft, hright, Option.some.injEq] at h
-                          subst h
-                          simp only [PanValueByteRanged]
-                      | rStruct fs => simp [evalPanValueExp, hleft, hright] at h
-                      | nStruct nm fs => simp [evalPanValueExp, hleft, hright] at h
-                  | rStruct fs => simp [evalPanValueExp, hleft, hright] at h
-                  | nStruct nm fs => simp [evalPanValueExp, hleft, hright] at h
-      | some access =>
-          cases hleft : evalPanValueExp state.structs state.locals state.globals state.memory
-              state.baseAddress state.topAddress panSemBitVec64BytesInWord left
-              (memoryAccess := some access) with
-          | none => simp [evalPanValueExp, hleft] at h
-          | some leftValue =>
-              cases hright : evalPanValueExp state.structs state.locals state.globals
-                  state.memory state.baseAddress state.topAddress
-                  panSemBitVec64BytesInWord right (memoryAccess := some access) with
-              | none => simp [evalPanValueExp, hleft, hright] at h
-              | some rightValue =>
-                  cases leftValue with
-                  | word l =>
-                      cases rightValue with
-                      | word r =>
-                          simp [evalPanValueExp, hleft, hright, Option.some.injEq] at h
-                          subst h
-                          simp only [PanValueByteRanged]
-                      | rStruct fs => simp [evalPanValueExp, hleft, hright] at h
-                      | nStruct nm fs => simp [evalPanValueExp, hleft, hright] at h
-                  | rStruct fs => simp [evalPanValueExp, hleft, hright] at h
-                  | nStruct nm fs => simp [evalPanValueExp, hleft, hright] at h)
+      simp only [evalPanValueExp, bind, Option.bind] at h
+      case_eqs at h
+      all_goals try dsimp only at h
+      all_goals try case_eqs at h
+      all_goals try dsimp only at h
+      all_goals try case_eqs at h
+      all_goals try dsimp only at h
+      all_goals try case_eqs at h
+      all_goals try simp only [pure] at h
+      all_goals try case_eqs at h
+      all_goals simp_all [PanValueByteRanged]
+      all_goals rcases h with ⟨w, _, rfl⟩
+      all_goals simp [PanValueByteRanged])
     (by
       intro operator left right memoryAccess ihLeft ihRight he v h
-      simp only [ExpByteRanged] at he
-      obtain ⟨heLeft, heRight⟩ := he
-      cases memoryAccess with
-      | none =>
-          cases hleft : evalPanValueExp state.structs state.locals state.globals state.memory
-              state.baseAddress state.topAddress panSemBitVec64BytesInWord left
-              (memoryAccess := none) with
-          | none => simp [evalPanValueExp, hleft] at h
-          | some leftValue =>
-              cases hright : evalPanValueExp state.structs state.locals state.globals
-                  state.memory state.baseAddress state.topAddress
-                  panSemBitVec64BytesInWord right (memoryAccess := none) with
-              | none => simp [evalPanValueExp, hleft, hright] at h
-              | some rightValue =>
-                  cases leftValue with
-                  | word l =>
-                      cases rightValue with
-                      | word r =>
-                          cases hshift : evalPanShift operator l r with
-                          | none => simp [evalPanValueExp, hleft, hright, hshift] at h
-                          | some w =>
-                              simp [evalPanValueExp, hleft, hright, hshift,
-                                Option.some.injEq] at h
-                              subst h
-                              simp only [PanValueByteRanged]
-                      | rStruct fs => simp [evalPanValueExp, hleft, hright] at h
-                      | nStruct nm fs => simp [evalPanValueExp, hleft, hright] at h
-                  | rStruct fs => simp [evalPanValueExp, hleft, hright] at h
-                  | nStruct nm fs => simp [evalPanValueExp, hleft, hright] at h
-      | some access =>
-          cases hleft : evalPanValueExp state.structs state.locals state.globals state.memory
-              state.baseAddress state.topAddress panSemBitVec64BytesInWord left
-              (memoryAccess := some access) with
-          | none => simp [evalPanValueExp, hleft] at h
-          | some leftValue =>
-              cases hright : evalPanValueExp state.structs state.locals state.globals
-                  state.memory state.baseAddress state.topAddress
-                  panSemBitVec64BytesInWord right (memoryAccess := some access) with
-              | none => simp [evalPanValueExp, hleft, hright] at h
-              | some rightValue =>
-                  cases leftValue with
-                  | word l =>
-                      cases rightValue with
-                      | word r =>
-                          cases hshift : access.shift operator l r with
-                          | none => simp [evalPanValueExp, hleft, hright, hshift] at h
-                          | some w =>
-                              simp [evalPanValueExp, hleft, hright, hshift,
-                                Option.some.injEq] at h
-                              subst h
-                              simp only [PanValueByteRanged]
-                      | rStruct fs => simp [evalPanValueExp, hleft, hright] at h
-                      | nStruct nm fs => simp [evalPanValueExp, hleft, hright] at h
-                  | rStruct fs => simp [evalPanValueExp, hleft, hright] at h
-                  | nStruct nm fs => simp [evalPanValueExp, hleft, hright] at h)
+      simp only [evalPanValueExp, bind, Option.bind] at h
+      case_eqs at h
+      all_goals try dsimp only at h
+      all_goals try case_eqs at h
+      all_goals try dsimp only at h
+      all_goals try case_eqs at h
+      all_goals try dsimp only at h
+      all_goals try case_eqs at h
+      all_goals try simp only [pure] at h
+      all_goals try case_eqs at h
+      all_goals simp_all [PanValueByteRanged]
+      all_goals rcases h with ⟨w, _, rfl⟩
+      all_goals simp [PanValueByteRanged])
     (by
       intro memoryAccess he v h
       simp only [evalPanValueExp, Option.some.injEq] at h
@@ -2479,31 +2312,22 @@ theorem evalPanValueExp_byteRanged {σ : Type}
       simp only [PanValueByteRanged])
     (by
       intro memoryAccess he values h
-      simp only [evalPanValueExp.evalPanValueFields, Option.some.injEq] at h
-      subst h
-      intro p hp
-      simp at hp)
+      simp_all [evalPanValueExp.evalPanValueFields])
     (by
       intro name expression fields memoryAccess ihHead ihTail he values h
       simp only [ListFieldByteRanged] at he
       obtain ⟨_, heHead, heTail⟩ := he
-      simp only [evalPanValueExp.evalPanValueFields] at h
-      cases hvalue : evalPanValueExp state.structs state.locals state.globals state.memory
-          state.baseAddress state.topAddress panSemBitVec64BytesInWord expression
-          (memoryAccess := memoryAccess) with
-      | none => simp [hvalue] at h
-      | some head =>
-          cases hvalues : evalPanValueExp.evalPanValueFields state.structs state.locals
-              state.globals state.memory state.baseAddress state.topAddress
-              panSemBitVec64BytesInWord fields (memoryAccess := memoryAccess) with
-          | none => simp [hvalue, hvalues] at h
-          | some tail =>
-              simp [hvalue, hvalues, Option.some.injEq] at h
-              subst h
-              intro p hp
-              rcases List.mem_cons.mp hp with rfl | hp
-              · exact ihHead heHead head hvalue
-              · exact ihTail heTail tail hvalues p hp)
+      simp only [evalPanValueExp.evalPanValueFields, bind, Option.bind] at h
+      case_eqs at h
+      dsimp only at h
+      case_eqs at h
+      dsimp only at h
+      simp only [pure] at h
+      case_eqs at h
+      intro p hp
+      rcases List.mem_cons.mp hp with rfl | hp
+      · exact ihHead heHead _ (by assumption)
+      · exact ihTail heTail _ (by assumption) p hp)
   exact hmain e access he v h
 
 /-! ## Unconditional all-constructor agreement -/
