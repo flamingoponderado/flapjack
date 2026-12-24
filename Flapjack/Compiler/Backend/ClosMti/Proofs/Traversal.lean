@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Compiler.Backend.ClosMti
 public import Flapjack.Compiler.Backend.ClosLang.Proofs.Budget
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -66,183 +67,114 @@ theorem introMultiFuel_step (fuel maxApp : Nat)
     subst r
     exact hVar trace index
   | raise trace body =>
-    cases step : introMultiFuel fuel maxApp body with
-    | none => simp [introMultiFuel, step] at run
-    | some next =>
-      have equal : .raise trace next = r := by simpa [introMultiFuel, step] using run
-      subst r
-      exact hRaise trace body next (ih body next step)
+    simp only [introMultiFuel, bind, Option.bind, pure] at run
+    case_eqs at run
+    exact hRaise trace body _ (ih body _ (by assumption))
   | tick trace body =>
-    cases step : introMultiFuel fuel maxApp body with
-    | none => simp [introMultiFuel, step] at run
-    | some next =>
-      have equal : .tick trace next = r := by simpa [introMultiFuel, step] using run
-      subst r
-      exact hTick trace body next (ih body next step)
+    simp only [introMultiFuel, bind, Option.bind, pure] at run
+    case_eqs at run
+    exact hTick trace body _ (ih body _ (by assumption))
   | ifThenElse trace condition yes no =>
-    cases hc : introMultiFuel fuel maxApp condition with
-    | none => simp [introMultiFuel, hc] at run
-    | some condition' =>
-      cases hy : introMultiFuel fuel maxApp yes with
-      | none => simp [introMultiFuel, hc, hy] at run
-      | some yes' =>
-        cases hn : introMultiFuel fuel maxApp no with
-        | none => simp [introMultiFuel, hc, hy, hn] at run
-        | some no' =>
-          have equal : .ifThenElse trace condition' yes' no' = r := by
-            simpa [introMultiFuel, hc, hy, hn] using run
-          subst r
-          exact hIf trace condition condition' yes yes' no no'
-            (ih condition condition' hc) (ih yes yes' hy) (ih no no' hn)
+    simp only [introMultiFuel, bind, Option.bind, pure] at run
+    case_eqs at run
+    dsimp only at run
+    case_eqs at run
+    dsimp only at run
+    case_eqs at run
+    exact hIf trace condition _ yes _ no _
+      (ih condition _ (by assumption)) (ih yes _ (by assumption))
+      (ih no _ (by assumption))
   | handle trace body handler =>
-    cases hb : introMultiFuel fuel maxApp body with
-    | none => simp [introMultiFuel, hb] at run
-    | some body' =>
-      cases hh : introMultiFuel fuel maxApp handler with
-      | none => simp [introMultiFuel, hb, hh] at run
-      | some handler' =>
-        have equal : .handle trace body' handler' = r := by
-          simpa [introMultiFuel, hb, hh] using run
-        subst r
-        exact hHandle trace body body' handler handler' (ih body body' hb) (ih handler handler' hh)
+    simp only [introMultiFuel, bind, Option.bind, pure] at run
+    case_eqs at run
+    dsimp only at run
+    case_eqs at run
+    exact hHandle trace body _ handler _
+      (ih body _ (by assumption)) (ih handler _ (by assumption))
   | «let» trace bindings body =>
-    cases hs : bindings.mapM (introMultiFuel fuel maxApp) with
-    | none => simp [introMultiFuel, hs] at run
-    | some bindings' =>
-      cases hb : introMultiFuel fuel maxApp body with
-      | none => simp [introMultiFuel, hs, hb] at run
-      | some body' =>
-        have equal : .let trace bindings' body' = r := by simpa [introMultiFuel, hs, hb] using run
-        subst r
-        exact hLet trace bindings bindings' body body'
-          (hList bindings bindings' hs) (ih body body' hb)
+    simp only [introMultiFuel, bind, Option.bind, pure] at run
+    case_eqs at run
+    dsimp only at run
+    case_eqs at run
+    exact hLet trace bindings _ body _
+      (hList bindings _ (by assumption)) (ih body _ (by assumption))
   | call trace ticks location args =>
-    cases hs : args.mapM (introMultiFuel fuel maxApp) with
-    | none => simp [introMultiFuel, hs] at run
-    | some args' =>
-      have equal : .call trace ticks location args' = r := by simpa [introMultiFuel, hs] using run
-      subst r
-      exact hCall trace ticks location args args' (hList args args' hs)
+    simp only [introMultiFuel, bind, Option.bind, pure] at run
+    case_eqs at run
+    exact hCall trace ticks location args _ (hList args _ (by assumption))
   | op trace op args =>
-    cases hs : args.mapM (introMultiFuel fuel maxApp) with
-    | none => simp [introMultiFuel, hs] at run
-    | some args' =>
-      have equal : .op trace op args' = r := by simpa [introMultiFuel, hs] using run
-      subst r
-      exact hOp trace op args args' (hList args args' hs)
+    simp only [introMultiFuel, bind, Option.bind, pure] at run
+    case_eqs at run
+    exact hOp trace op args _ (hList args _ (by assumption))
   | app trace location head args =>
     cases location with
     | some location =>
-      cases hh : introMultiFuel fuel maxApp head with
-      | none => simp [introMultiFuel, hh] at run
-      | some head' =>
-        cases ha : args.mapM (introMultiFuel fuel maxApp) with
-        | none => simp [introMultiFuel, hh, ha] at run
-        | some args' =>
-          have equal : .app trace (some location) head' args' = r := by
-            simpa [introMultiFuel, hh, ha] using run
-          subst r
-          exact hAppSome trace location head head' args args'
-            (ih head head' hh) (hList args args' ha)
+      simp only [introMultiFuel, bind, Option.bind, pure] at run
+      case_eqs at run
+      dsimp only at run
+      case_eqs at run
+      exact hAppSome trace location head _ args _
+        (ih head _ (by assumption)) (hList args _ (by assumption))
     | none =>
       cases collected : collectApps maxApp args head with
       | mk collectedArgs collectedHead =>
-        cases hh : introMultiFuel fuel maxApp collectedHead with
-        | none => simp [introMultiFuel, collected, hh] at run
-        | some head' =>
-          cases ha : collectedArgs.mapM (introMultiFuel fuel maxApp) with
-          | none => simp [introMultiFuel, collected, hh, ha] at run
-          | some args' =>
-            have equal : .app trace none head' args' = r := by
-              simpa [introMultiFuel, collected, hh, ha] using run
-            subst r
-            exact hAppNone trace args head collectedArgs collectedHead head' args' collected
-              (mapM_length collectedArgs (introMultiFuel fuel maxApp) args' ha)
-              (ih collectedHead head' hh) (hList collectedArgs args' ha)
+        simp only [introMultiFuel, collected, bind, Option.bind] at run
+        case_eqs at run
+        dsimp only at run
+        case_eqs at run
+        simp only [pure] at run
+        case_eqs at run
+        exact hAppNone trace args head collectedArgs collectedHead _ _
+          collected (mapM_length collectedArgs _ _ (by assumption))
+          (ih collectedHead _ (by assumption))
+          (hList collectedArgs _ (by assumption))
   | fn name location vars arity body =>
     cases location with
     | some location =>
-      cases hb : introMultiFuel fuel maxApp body with
-      | none =>
-        cases vars with
-        | some vars => simp [introMultiFuel, hb] at run
-        | none => simp [introMultiFuel, hb] at run
-      | some body' =>
-        cases vars with
-        | some vars =>
-          have equal : .fn name (some location) (some vars) arity body' = r := by
-            simpa [introMultiFuel, hb] using run
-          subst r
-          exact hFnSomeLoc name location (some vars) arity body body' (ih body body' hb)
-        | none =>
-          have equal : .fn name (some location) none arity body' = r := by
-            simpa [introMultiFuel, hb] using run
-          subst r
-          exact hFnSomeLoc name location none arity body body' (ih body body' hb)
+      simp only [introMultiFuel, bind, Option.bind, pure] at run
+      case_eqs at run
+      exact hFnSomeLoc name location vars arity body _
+        (ih body _ (by assumption))
     | none =>
       cases vars with
       | some vars =>
-        cases hb : introMultiFuel fuel maxApp body with
-        | none => simp [introMultiFuel, hb] at run
-        | some body' =>
-          have equal : .fn name none (some vars) arity body' = r := by
-            simpa [introMultiFuel, hb] using run
-          subst r
-          exact hFnSomeVars name vars arity body body' (ih body body' hb)
+        simp only [introMultiFuel, bind, Option.bind, pure] at run
+        case_eqs at run
+        exact hFnSomeVars name vars arity body _ (ih body _ (by assumption))
       | none =>
         cases collected : collectArgs maxApp arity body with
         | mk count remaining =>
-          cases hb : introMultiFuel fuel maxApp remaining with
-          | none => simp [introMultiFuel, collected, hb] at run
-          | some body' =>
-            have equal : .fn name none none count body' = r := by
-              simpa [introMultiFuel, collected, hb] using run
-            subst r
-            exact hFnNone name arity body count remaining body' collected (ih remaining body' hb)
+          simp only [introMultiFuel, collected, bind, Option.bind] at run
+          case_eqs at run
+          simp only [pure] at run
+          case_eqs at run
+          exact hFnNone name arity body count remaining _
+            collected (ih remaining _ (by assumption))
   | letrec names location vars functions body =>
     cases location with
     | some location =>
-      cases vars with
-      | some vars =>
-        cases hb : introMultiFuel fuel maxApp body with
-        | none => simp [introMultiFuel, hb] at run
-        | some body' =>
-          have equal : .letrec names (some location) (some vars) functions body' = r := by
-            simpa [introMultiFuel, hb] using run
-          subst r
-          exact hLetrecSomeLoc names location (some vars) functions body body' (ih body body' hb)
-      | none =>
-        cases hb : introMultiFuel fuel maxApp body with
-        | none => simp [introMultiFuel, hb] at run
-        | some body' =>
-          have equal : .letrec names (some location) none functions body' = r := by
-            simpa [introMultiFuel, hb] using run
-          subst r
-          exact hLetrecSomeLoc names location none functions body body' (ih body body' hb)
+      simp only [introMultiFuel, bind, Option.bind, pure] at run
+      case_eqs at run
+      exact hLetrecSomeLoc names location vars functions body _
+        (ih body _ (by assumption))
     | none =>
       cases vars with
       | some vars =>
-        cases hb : introMultiFuel fuel maxApp body with
-        | none => simp [introMultiFuel, hb] at run
-        | some body' =>
-          have equal : .letrec names none (some vars) functions body' = r := by
-            simpa [introMultiFuel, hb] using run
-          subst r
-          exact hLetrecSomeVars names vars functions body body' (ih body body' hb)
+        simp only [introMultiFuel, bind, Option.bind, pure] at run
+        case_eqs at run
+        exact hLetrecSomeVars names vars functions body _
+          (ih body _ (by assumption))
       | none =>
-        change (do
-          let fs ← functions.mapM (collectEntry maxApp fuel)
-          let b ← introMultiFuel fuel maxApp body
-          pure (.letrec names none none fs b)) = some r at run
-        cases hf : functions.mapM (collectEntry maxApp fuel) with
-        | none => simp [hf] at run
-        | some functions' =>
-          cases hb : introMultiFuel fuel maxApp body with
-          | none => simp [hf, hb] at run
-          | some body' =>
-            simp [hf, hb] at run
-            subst r
-            exact hLetrecNone names functions functions' body body'
-              (hFuns functions functions' hf) (ih body body' hb)
+        simp only [introMultiFuel, bind, Option.bind, pure] at run
+        case_eqs at run
+        all_goals try dsimp only at run
+        all_goals try case_eqs at run
+        all_goals try dsimp only at run
+        all_goals try case_eqs at run
+        all_goals try simp only [pure, Option.some.injEq] at run
+        all_goals try case_eqs at run
+        exact hLetrecNone names functions _ body _
+          (hFuns functions _ (by simpa [collectEntry] using (by assumption)))
+          (ih body _ (by assumption))
 
 end Flapjack.Compiler.Backend.ClosMti
