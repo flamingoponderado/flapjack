@@ -3873,167 +3873,65 @@ private theorem evaluateInvariantsCallBodyResultBranchesHOLFinite
           declaredShape, hexception, hinfo, heq, hshapeSome, hcondFalse⟩
       | ⟨exceptionId, value, returnInfo, handlerId, handlerVar, handlerProgram,
           declaredShape, hexception, hinfo, heq, hshapeSome, hcondTrue⟩
-  · simp only [hnone] at hcanonical
-    exact hfinish bodyPost (by simpa using congrArg Prod.snd hcanonical) hbodyFields
-  · simp only [hbreak] at hcanonical
-    exact hfinish bodyPost (by simpa using congrArg Prod.snd hcanonical) hbodyFields
-  · simp only [hcontinue] at hcanonical
-    exact hfinish bodyPost (by simpa using congrArg Prod.snd hcanonical) hbodyFields
-  · simp only [herror] at hcanonical
-    let empty := PanSemStateFiniteExact.emptyLocalsHOLFinite bodyPost
-    have hemptyFields :
-        empty.memaddrs = state.toPanSemFinite.memaddrs ∧
-        empty.shMemaddrs = state.toPanSemFinite.shMemaddrs ∧
-        empty.be = state.toPanSemFinite.be ∧
-        empty.eshapes = state.toPanSemFinite.eshapes ∧
-        empty.baseAddr = state.toPanSemFinite.baseAddr ∧
-        empty.structs = state.toPanSemFinite.structs ∧
-        empty.code = state.toPanSemFinite.code ∧
-        empty.ffi.oracle = state.toPanSemFinite.ffi.oracle := by
-      simpa [empty, PanSemStateFiniteExact.emptyLocalsHOLFinite] using hbodyFields
-    exact hfinish empty
-      (by simpa [empty, PanSemStateFiniteExact.emptyLocalsHOLFinite] using
-        congrArg Prod.snd hcanonical) hemptyFields
-  · simp only [htimeout] at hcanonical
-    let empty := PanSemStateFiniteExact.emptyLocalsHOLFinite bodyPost
-    have hemptyFields :
-        empty.memaddrs = state.toPanSemFinite.memaddrs ∧
-        empty.shMemaddrs = state.toPanSemFinite.shMemaddrs ∧
-        empty.be = state.toPanSemFinite.be ∧
-        empty.eshapes = state.toPanSemFinite.eshapes ∧
-        empty.baseAddr = state.toPanSemFinite.baseAddr ∧
-        empty.structs = state.toPanSemFinite.structs ∧
-        empty.code = state.toPanSemFinite.code ∧
-        empty.ffi.oracle = state.toPanSemFinite.ffi.oracle := by
-      simpa [empty, PanSemStateFiniteExact.emptyLocalsHOLFinite] using hbodyFields
-    exact hfinish empty
-      (by simpa [empty, PanSemStateFiniteExact.emptyLocalsHOLFinite] using
-        congrArg Prod.snd hcanonical) hemptyFields
-  · simp only [hffi] at hcanonical
-    let empty := PanSemStateFiniteExact.emptyLocalsHOLFinite bodyPost
-    have hemptyFields :
-        empty.memaddrs = state.toPanSemFinite.memaddrs ∧
-        empty.shMemaddrs = state.toPanSemFinite.shMemaddrs ∧
-        empty.be = state.toPanSemFinite.be ∧
-        empty.eshapes = state.toPanSemFinite.eshapes ∧
-        empty.baseAddr = state.toPanSemFinite.baseAddr ∧
-        empty.structs = state.toPanSemFinite.structs ∧
-        empty.code = state.toPanSemFinite.code ∧
-        empty.ffi.oracle = state.toPanSemFinite.ffi.oracle := by
-      simpa [empty, PanSemStateFiniteExact.emptyLocalsHOLFinite] using hbodyFields
-    exact hfinish empty
-      (by simpa [empty, PanSemStateFiniteExact.emptyLocalsHOLFinite] using
-        congrArg Prod.snd hcanonical) hemptyFields
-  · simp only [hreturn, hshapeFalse] at hcanonical
-    exact hfinish bodyPost (by simpa using congrArg Prod.snd hcanonical) hbodyFields
-  · simp only [hreturn, hshapeTrue, hinfo] at hcanonical
-    let empty := PanSemStateFiniteExact.emptyLocalsHOLFinite bodyPost
-    have hemptyFields :
-        empty.memaddrs = state.toPanSemFinite.memaddrs ∧
-        empty.shMemaddrs = state.toPanSemFinite.shMemaddrs ∧
-        empty.be = state.toPanSemFinite.be ∧
-        empty.eshapes = state.toPanSemFinite.eshapes ∧
-        empty.baseAddr = state.toPanSemFinite.baseAddr ∧
-        empty.structs = state.toPanSemFinite.structs ∧
-        empty.code = state.toPanSemFinite.code ∧
-        empty.ffi.oracle = state.toPanSemFinite.ffi.oracle := by
-      simpa [empty, PanSemStateFiniteExact.emptyLocalsHOLFinite] using hbodyFields
-    exact hfinish empty
-      (by simpa [empty, PanSemStateFiniteExact.emptyLocalsHOLFinite] using
-        congrArg Prod.snd hcanonical) hemptyFields
-  · simp only [hreturn, hshapeTrue, hinfo] at hcanonical
-    let restored := { bodyPost with locals := state.toPanSemFinite.locals }
-    have hrestoredFields :
-        restored.memaddrs = state.toPanSemFinite.memaddrs ∧
-        restored.shMemaddrs = state.toPanSemFinite.shMemaddrs ∧
-        restored.be = state.toPanSemFinite.be ∧
-        restored.eshapes = state.toPanSemFinite.eshapes ∧
-        restored.baseAddr = state.toPanSemFinite.baseAddr ∧
-        restored.structs = state.toPanSemFinite.structs ∧
-        restored.code = state.toPanSemFinite.code ∧
-        restored.ffi.oracle = state.toPanSemFinite.ffi.oracle := by
-      simpa [restored] using hbodyFields
-    exact hfinish restored
-      (by simpa [restored] using congrArg Prod.snd hcanonical) hrestoredFields
-  · simp only [hreturn, hshapeTrue, hinfo] at hcanonical
-    by_cases hvalid : isValidValueHOLExact
-        state.toPanSemFinite.toExact kind name value = true
-    · simp only [hvalid] at hcanonical
+  -- Routine result leaves: the body result only selects the returned state
+  -- (cleared or restored locals), leaving only the kvar and handler cases.
+  close_cases leaving inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr =>
+    first
+    | simp only [hexception, hinfo, ite_eq_left heq, hshapeNone] at hcanonical
+      exact hfinish bodyPost (by simpa using congrArg Prod.snd hcanonical) hbodyFields
+    | simp only [hexception, hinfo, ite_eq_left heq, hshapeSome, hcondFalse] at hcanonical
+      exact hfinish bodyPost (by simpa using congrArg Prod.snd hcanonical) hbodyFields
+    | simp only [hreturn, hshapeTrue, hinfo] at hcanonical
       let restored := { bodyPost with locals := state.toPanSemFinite.locals }
-      let output := PanSemStateFiniteExact.setKvarHOLFinite kind name value restored
-      have houtputFields :
-          output.memaddrs = state.toPanSemFinite.memaddrs ∧
-          output.shMemaddrs = state.toPanSemFinite.shMemaddrs ∧
-          output.be = state.toPanSemFinite.be ∧
-          output.eshapes = state.toPanSemFinite.eshapes ∧
-          output.baseAddr = state.toPanSemFinite.baseAddr ∧
-          output.structs = state.toPanSemFinite.structs ∧
-          output.code = state.toPanSemFinite.code ∧
-          output.ffi.oracle = state.toPanSemFinite.ffi.oracle := by
-        cases kind <;> simpa [output, PanSemStateFiniteExact.setKvarHOLFinite,
-          PanSemStateFiniteExact.setVarHOLFinite,
-          PanSemStateFiniteExact.setGlobalHOLFinite, restored] using hbodyFields
-      exact hfinish output
-        (by cases kind <;> simpa [output, PanSemStateFiniteExact.setKvarHOLFinite,
-          PanSemStateFiniteExact.setVarHOLFinite,
-          PanSemStateFiniteExact.setGlobalHOLFinite, restored] using
-          congrArg Prod.snd hcanonical) houtputFields
-    · have hinvalid : isValidValueHOLExact
-          state.toPanSemFinite.toExact kind name value = false := by
-        cases h : isValidValueHOLExact
-            state.toPanSemFinite.toExact kind name value <;> simp_all
-      simp only [hinvalid] at hcanonical
-      exact hfinish bodyPost
-        (by simpa using congrArg Prod.snd hcanonical) hbodyFields
-  · simp only [hexception, hinfo] at hcanonical
-    let empty := PanSemStateFiniteExact.emptyLocalsHOLFinite bodyPost
-    have hemptyFields :
-        empty.memaddrs = state.toPanSemFinite.memaddrs ∧
-        empty.shMemaddrs = state.toPanSemFinite.shMemaddrs ∧
-        empty.be = state.toPanSemFinite.be ∧
-        empty.eshapes = state.toPanSemFinite.eshapes ∧
-        empty.baseAddr = state.toPanSemFinite.baseAddr ∧
-        empty.structs = state.toPanSemFinite.structs ∧
-        empty.code = state.toPanSemFinite.code ∧
-        empty.ffi.oracle = state.toPanSemFinite.ffi.oracle := by
-      simpa [empty, PanSemStateFiniteExact.emptyLocalsHOLFinite] using hbodyFields
-    exact hfinish empty
-      (by simpa [empty, PanSemStateFiniteExact.emptyLocalsHOLFinite] using
-        congrArg Prod.snd hcanonical) hemptyFields
-  · simp only [hexception, hinfo] at hcanonical
-    let empty := PanSemStateFiniteExact.emptyLocalsHOLFinite bodyPost
-    have hemptyFields :
-        empty.memaddrs = state.toPanSemFinite.memaddrs ∧
-        empty.shMemaddrs = state.toPanSemFinite.shMemaddrs ∧
-        empty.be = state.toPanSemFinite.be ∧
-        empty.eshapes = state.toPanSemFinite.eshapes ∧
-        empty.baseAddr = state.toPanSemFinite.baseAddr ∧
-        empty.structs = state.toPanSemFinite.structs ∧
-        empty.code = state.toPanSemFinite.code ∧
-        empty.ffi.oracle = state.toPanSemFinite.ffi.oracle := by
-      simpa [empty, PanSemStateFiniteExact.emptyLocalsHOLFinite] using hbodyFields
-    exact hfinish empty
-      (by simpa [empty, PanSemStateFiniteExact.emptyLocalsHOLFinite] using
-        congrArg Prod.snd hcanonical) hemptyFields
-  · simp only [hexception, hinfo, ite_eq_right hne] at hcanonical
-    let empty := PanSemStateFiniteExact.emptyLocalsHOLFinite bodyPost
-    have hemptyFields :
-        empty.memaddrs = state.toPanSemFinite.memaddrs ∧
-        empty.shMemaddrs = state.toPanSemFinite.shMemaddrs ∧
-        empty.be = state.toPanSemFinite.be ∧
-        empty.eshapes = state.toPanSemFinite.eshapes ∧
-        empty.baseAddr = state.toPanSemFinite.baseAddr ∧
-        empty.structs = state.toPanSemFinite.structs ∧
-        empty.code = state.toPanSemFinite.code ∧
-        empty.ffi.oracle = state.toPanSemFinite.ffi.oracle := by
-      simpa [empty, PanSemStateFiniteExact.emptyLocalsHOLFinite] using hbodyFields
-    exact hfinish empty
-      (by simpa [empty, PanSemStateFiniteExact.emptyLocalsHOLFinite] using
-        congrArg Prod.snd hcanonical) hemptyFields
-  · simp only [hexception, hinfo, ite_eq_left heq, hshapeNone] at hcanonical
-    exact hfinish bodyPost (by simpa using congrArg Prod.snd hcanonical) hbodyFields
-  · simp only [hexception, hinfo, ite_eq_left heq, hshapeSome, hcondFalse] at hcanonical
-    exact hfinish bodyPost (by simpa using congrArg Prod.snd hcanonical) hbodyFields
+      have hrestoredFields :
+          restored.memaddrs = state.toPanSemFinite.memaddrs ∧
+          restored.shMemaddrs = state.toPanSemFinite.shMemaddrs ∧
+          restored.be = state.toPanSemFinite.be ∧
+          restored.eshapes = state.toPanSemFinite.eshapes ∧
+          restored.baseAddr = state.toPanSemFinite.baseAddr ∧
+          restored.structs = state.toPanSemFinite.structs ∧
+          restored.code = state.toPanSemFinite.code ∧
+          restored.ffi.oracle = state.toPanSemFinite.ffi.oracle := by
+        simpa [restored] using hbodyFields
+      exact hfinish restored
+        (by simpa [restored] using congrArg Prod.snd hcanonical) hrestoredFields
+    | simp only [hreturn, hshapeTrue, hinfo] at hcanonical
+      by_cases hvalid : isValidValueHOLExact
+          state.toPanSemFinite.toExact kind name value = true
+      · simp only [hvalid] at hcanonical
+        let restored := { bodyPost with locals := state.toPanSemFinite.locals }
+        let output := PanSemStateFiniteExact.setKvarHOLFinite kind name value restored
+        have houtputFields :
+            output.memaddrs = state.toPanSemFinite.memaddrs ∧
+            output.shMemaddrs = state.toPanSemFinite.shMemaddrs ∧
+            output.be = state.toPanSemFinite.be ∧
+            output.eshapes = state.toPanSemFinite.eshapes ∧
+            output.baseAddr = state.toPanSemFinite.baseAddr ∧
+            output.structs = state.toPanSemFinite.structs ∧
+            output.code = state.toPanSemFinite.code ∧
+            output.ffi.oracle = state.toPanSemFinite.ffi.oracle := by
+          cases kind <;> simpa [output, PanSemStateFiniteExact.setKvarHOLFinite,
+            PanSemStateFiniteExact.setVarHOLFinite,
+            PanSemStateFiniteExact.setGlobalHOLFinite, restored] using hbodyFields
+        exact hfinish output
+          (by cases kind <;> simpa [output, PanSemStateFiniteExact.setKvarHOLFinite,
+            PanSemStateFiniteExact.setVarHOLFinite,
+            PanSemStateFiniteExact.setGlobalHOLFinite, restored] using
+            congrArg Prod.snd hcanonical) houtputFields
+      · have hinvalid : isValidValueHOLExact
+            state.toPanSemFinite.toExact kind name value = false := by
+          cases h : isValidValueHOLExact
+              state.toPanSemFinite.toExact kind name value <;> simp_all
+        simp only [hinvalid] at hcanonical
+        exact hfinish bodyPost
+          (by simpa using congrArg Prod.snd hcanonical) hbodyFields
+    | simp only [*, ↓reduceIte, Bool.false_eq_true] at hcanonical
+      first
+      | exact hfinish bodyPost (by simpa using congrArg Prod.snd hcanonical) hbodyFields
+      | exact hfinish (PanSemStateFiniteExact.emptyLocalsHOLFinite bodyPost)
+          (by simpa [PanSemStateFiniteExact.emptyLocalsHOLFinite] using
+            congrArg Prod.snd hcanonical)
+          (by simpa [PanSemStateFiniteExact.emptyLocalsHOLFinite] using hbodyFields)
   · have hshapeEq : shapeEqHOL (shapeOfHOLExact value) declaredShape = true :=
       (Bool.and_eq_true_iff.mp hcondTrue).1
     have hvalid : isValidValueHOLExact state.toPanSemFinite.toExact
