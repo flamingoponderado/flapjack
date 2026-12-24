@@ -434,7 +434,7 @@ private theorem compileHOLExact_locValueFree {width : Nat} [NeZero width] :
               | none => [context.vmax + 2]
               | some names => names), live))
             (some (findLabExact context name)) (genTemps nextTemporary values.length)
-            (some (context.vmax + 1, .raise (context.vmax + 1), .skip, live))] := by
+            none] := by
         simp [holLoopProgListLocValueFree, holLoopProgLocValueFree]
       rw [compileHOLExact]
       simp only [hA]
@@ -446,7 +446,7 @@ private theorem compileHOLExact_locValueFree {width : Nat} [NeZero width] :
             | none => [context.vmax + 2]
             | some names => names), live))
           (some (findLabExact context name)) (genTemps nextTemporary values.length)
-          (some (context.vmax + 1, .raise (context.vmax + 1), .skip, live)))
+          none)
         hcode hAssignments hCall
   | context, live, .call (some (returns, some (exception, handler))) name arguments => by
       rcases hA : compileExpsHOLExact context (context.vmax + 1) live arguments with
@@ -669,7 +669,7 @@ theorem shrinkHOL_preserves_locValueFree {width : Nat} [NeZero width]
       have hfreeBody : holLoopProgLocValueFree body := by
         simpa [holLoopProgLocValueFree] using hfree
       cases hfp : fixedpointHOL lt liveIn .ln
-          (sptUnion liveIn (sptInter liveOut live)) body with
+          (sptUnion liveIn (sptInter liveOut live)) (sptInter liveOut live) body with
       | none =>
           have hbody := ihBody ((liveIn, sptInter liveOut live) :: lt)
             (sptUnion liveIn (sptInter liveOut live)) hfreeBody
@@ -678,10 +678,11 @@ theorem shrinkHOL_preserves_locValueFree {width : Nat} [NeZero width]
       | some result =>
           rcases result with ⟨body', liveBody⟩
           have hfixed := fixedpoint_thm lt liveIn .ln
-            (sptUnion liveIn (sptInter liveOut live)) body liveBody body' hfp
+            (sptUnion liveIn (sptInter liveOut live)) (sptInter liveOut live) body liveBody
+            body' hfp
           have hfreeBody' : holLoopProgLocValueFree body' := by
             have h := ihBody
-              ((sptInter liveIn liveBody, sptUnion liveIn (sptInter liveOut live)) :: lt)
+              ((sptInter liveIn liveBody, sptInter liveOut live) :: lt)
               (sptUnion liveIn (sptInter liveOut live)) hfreeBody
             rw [hfixed] at h
             exact h

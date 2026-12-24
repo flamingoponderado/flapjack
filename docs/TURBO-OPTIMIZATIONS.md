@@ -105,6 +105,7 @@ includes the rows above it.
 |---|---|---|---|---|---|
 | | `523368a19c` | 326.0 | 507.1 | | 226 s |
 | 5 | checked register colourings from an untrusted allocator | 294.7 | 458.5 | −9.6% | 38 s |
+| 6 | loop liveness: `break` keeps only what is live after the loop | 283.6 | 441.7 | −3.8% | 27 s |
 <!-- ROWS -->
 
 ### 5. Checked register colourings from an untrusted allocator
@@ -157,6 +158,33 @@ includes the rows above it.
   (`nextNOracle`).
 - **Compile time.** The verified allocator is about 90% of the 226 s. With
   colourings: dump 9 s, `ra4.py` 17 s (8 processes), compile 13 s.
+
+### 6. Loop liveness: `break` keeps only what is live after the loop
+
+- **File:** `Pancake/LoopLive.lean`, `shrinkHOL` (loop case) and `fixedpointHOL`.
+- **Change.** `loop_live` analyses a loop body with a live set for `continue` and one
+  for `break`. HOL's `shrink` uses `bex = union live_in (inter live_out l)` for
+  `break` in the fixed-point iteration. Every variable in the loop's entry cutset is
+  then live at each `break`, so at each use of the loop condition, so across the whole
+  body. Now `fixedpointHOL` takes the `break` set as a separate argument and `shrinkHOL`
+  passes `inter live_out l`, the cutset the shrunk loop applies when it exits. The
+  live set at the end of the body is still `bex`. Fewer variables are live in loops,
+  so the allocator spills less and the loop setup has fewer moves.
+- **Why it is sound.** A `break` ends the loop through `cut_res` with the shrunk
+  loop's exit cutset `inter live_out l`, so agreement on that set is all the exit
+  needs. The no-fixed-point branch of `shrink` already used it.
+- **Proof.** `loopLive_loop_core` (`Proofs/LoopLive/CompileCorrect.lean`) was already
+  parametric in the `break` set, for that second branch. The loop case now
+  instantiates it with `inter live_out l` in both branches. `fixedpoint_thm`
+  (`LoopLive/Fixedpoint.lean`) is restated with the extra argument. Two other proofs
+  mention `fixedpointHOL` (`CrepToLoop/Proofs/LocValueFree.lean`,
+  `Proofs/PanToWord/EveryInstOkLess.lean`). About 25 changed lines in all.
+- **HOL correspondence.** `shrinkHOL` and `fixedpoint_thm` are no longer literal ports;
+  their `@[hol]` tags are removed and the doc comments say how they differ.
+  `docs/HOL-THEOREM-MAP.json` still lists both and should be regenerated. The
+  `loopLive_compile_correct*` theorems keep their HOL statement shape, now about the
+  modified `shrinkHOL`.
+- **Alone on `523368a19c`** (verified allocator, no colourings): 310.5 G init / 483.4 G std (−4.8% / −4.6% against 326.0 / 507.0), compile 168 s.
 
 ### Functional fix: locals under `ld32` and `st32`
 

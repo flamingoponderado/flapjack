@@ -2872,10 +2872,8 @@ theorem loopLive_compile_correct_loop {width : Nat} [NeZero width] {F : Type} :
       | some (.finalFfi _) => new_locals = s1.locals
       | some .error => new_locals = s1.locals := by
   intro liveIn body liveOut v1 ihRe ihNone ihBody res s1 lt locals prog1 l1 l0 ⟨he, hne, hs, hsub⟩
-  have hbex : ∀ k, sptMem k (sptInter liveOut l0) →
-      sptMem k (sptUnion liveIn (sptInter liveOut l0)) :=
-    fun k hk => (sptMem_sptUnion' _ _ _).mpr (Or.inr hk)
-  cases hfp : fixedpointHOL lt liveIn .ln (sptUnion liveIn (sptInter liveOut l0)) body with
+  cases hfp : fixedpointHOL lt liveIn .ln (sptUnion liveIn (sptInter liveOut l0))
+      (sptInter liveOut l0) body with
   | some bl =>
     obtain ⟨b', l0'⟩ := bl
     have hsh : shrinkHOL lt (.loop liveIn body liveOut) l0 =
@@ -2884,10 +2882,10 @@ theorem loopLive_compile_correct_loop {width : Nat} [NeZero width] {F : Type} :
     rw [hsh, Prod.mk.injEq] at hs
     obtain ⟨rfl, rfl⟩ := hs
     exact loopLive_loop_core liveIn liveOut body v1 lt locals l0 (sptInter liveIn l0') l0'
-      (sptUnion liveIn (sptInter liveOut l0)) b' res s1 ihRe ihNone ihBody hsh
-      (fixedpoint_thm lt liveIn .ln _ body l0' b' hfp)
+      (sptInter liveOut l0) b' res s1 ihRe ihNone ihBody hsh
+      (fixedpoint_thm lt liveIn .ln _ _ body l0' b' hfp)
       (fun k hk => ((mem_inter_iff _ _ k).mp hk).1)
-      (fun k hk hki => (mem_inter_iff _ _ k).mpr ⟨hki, hk⟩) hbex hsub he hne
+      (fun k hk hki => (mem_inter_iff _ _ k).mpr ⟨hki, hk⟩) (fun _ hk => hk) hsub he hne
   | none =>
     rcases hb : shrinkHOL ((liveIn, sptInter liveOut l0) :: lt) body
       (sptUnion liveIn (sptInter liveOut l0)) with ⟨b, lb⟩

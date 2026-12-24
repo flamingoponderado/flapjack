@@ -51,8 +51,8 @@ theorem shrinkHOL_everyProg_loopInstOk {width : Nat} [NeZero width] {cWidth : Na
       everyProgHOL (loopInstOk c) p → everyProgHOL (loopInstOk c) (shrinkHOL lt p l).1 := by
   intro lt p l
   apply shrinkHOL.induct
-    (motive1 := fun lt liveIn l1 l2 body => everyProgHOL (loopInstOk c) body →
-      ∀ b l0, fixedpointHOL lt liveIn l1 l2 body = some (b, l0) →
+    (motive1 := fun lt liveIn l1 l2 brk body => everyProgHOL (loopInstOk c) body →
+      ∀ b l0, fixedpointHOL lt liveIn l1 l2 brk body = some (b, l0) →
         everyProgHOL (loopInstOk c) b)
     (motive2 := fun lt p l => everyProgHOL (loopInstOk c) p →
       everyProgHOL (loopInstOk c) (shrinkHOL lt p l).1)

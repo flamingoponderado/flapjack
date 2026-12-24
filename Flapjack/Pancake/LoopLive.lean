@@ -376,13 +376,17 @@ mutual
       (`cakeml/pancake/loop_liveScript.sml:142-150`): iterate `shrink` on the
       loop body until `inter live_in l0` stabilizes, returning the shrunk body
       and its live set, or `none` when no progress can be made.  This is the
-      untagged mutual half of the tagged `shrinkHOL` (analogous to
-      `varsOfExpListHOL`), since HOL has no separate `fixedpoint_def`. -/
+      mutual half of `shrinkHOL` (analogous to `varsOfExpListHOL`), since HOL
+      has no separate `fixedpoint_def`.
+
+      Flapjack deviation from HOL: the live set of `break` is the separate
+      argument `brk`. HOL uses `l2` (the live set at the end of the body) for
+      both. See `shrinkHOL`'s loop case. -/
   def fixedpointHOL {width : Nat} [NeZero width] :
-      List (NumSet × NumSet) → NumSet → NumSet → NumSet → HolLoopProg width →
+      List (NumSet × NumSet) → NumSet → NumSet → NumSet → NumSet → HolLoopProg width →
         Option (HolLoopProg width × NumSet)
-    | lt, liveIn, l1, l2, body =>
-        let (b, l0) := shrinkHOL ((sptInter liveIn l1, l2) :: lt) body l2
+    | lt, liveIn, l1, l2, brk, body =>
+        let (b, l0) := shrinkHOL ((sptInter liveIn l1, brk) :: lt) body l2
         if sptInter liveIn l0 = l1 then
           some (b, l0)
         else if h1 : sptSize (sptInter liveIn l0) ≤ sptSize l1 then
@@ -392,8 +396,8 @@ mutual
             sptSize_inter_le liveIn l0
           have _hlt : sptSize l1 < sptSize (sptInter liveIn l0) :=
             Nat.lt_of_not_le h1
-          fixedpointHOL lt liveIn (sptInter liveIn l0) l2 body
-  termination_by _lt liveIn l1 _l2 body =>
+          fixedpointHOL lt liveIn (sptInter liveIn l0) l2 brk body
+  termination_by _lt liveIn l1 _l2 _brk body =>
     (sizeOf body, 1, sptSize liveIn - sptSize l1)
   decreasing_by
     all_goals simp_wf
@@ -401,13 +405,19 @@ mutual
     all_goals simp
     all_goals omega
 
-  /-- Exact port of HOL's single `loop_live$shrink_def`
+  /-- Port of HOL's `loop_live$shrink_def`
       (`cakeml/pancake/loop_liveScript.sml:62-160`): shrink every cutset of
       `prog` and delete assignments to dead variables, returning the rewritten
       program and the resulting live set.  `lt` is the `break`/`continue`
       context, outermost first.  HOL declares `shrink` and `fixedpoint` in that
-      one mutual block; `fixedpointHOL` above is the untagged mutual half. -/
-  @[hol "cakeml/pancake/loop_liveScript.sml" "shrink_def" (words_as_type_indexed_bitvec)]
+      one mutual block; `fixedpointHOL` above is the mutual half.
+
+      Flapjack deviation from HOL (hence no `@[hol]` tag): in the loop case
+      with a fixed point, the live set of a `break` is `l2 = inter live_out l`,
+      the cutset the shrunk loop applies at its exit. HOL uses
+      `bex = union live_in l2` there, which keeps every loop-entry variable
+      live at each `break` and so across the whole body. The no-fixed-point
+      branch already used `l2`. -/
   def shrinkHOL {width : Nat} [NeZero width]
       (lt : List (NumSet × NumSet)) :
       HolLoopProg width → NumSet → HolLoopProg width × NumSet
@@ -418,7 +428,7 @@ mutual
     | .loop liveIn body liveOut, l =>
         let l2 := sptInter liveOut l
         let bex := sptUnion liveIn l2
-        match fixedpointHOL lt liveIn .ln bex body with
+        match fixedpointHOL lt liveIn .ln bex l2 body with
         | some (body', l0) =>
             let l' := sptInter liveIn l0
             (.loop l' body' l2, l')

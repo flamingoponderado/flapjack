@@ -58,22 +58,22 @@ private theorem sptInter_idem_left {α β : Type} :
         generalize sptInter r X2 = R at hIR ⊢
         cases L <;> cases R <;> simp_all [sptMkBS, sptInter]
 
-/-- Exact HOL `fixedpoint_thm` (`loop_liveScript.sml:167-170`):
-    `∀lt live_in l1 l2 (body:'a loopLang$prog) l0 b.
-      fixedpoint lt live_in l1 l2 body = SOME (b, l0) ⇒
-      shrink ((inter live_in l0, l2)::lt) body l2 = (b, l0)`. -/
-@[hol "cakeml/pancake/loop_liveScript.sml" "fixedpoint_thm" (words_as_type_indexed_bitvec)]
+/-- HOL `fixedpoint_thm` (`loop_liveScript.sml:167-170`) with Flapjack's separate
+    `break` live set `brk` (HOL has `l2` in its place):
+    `∀lt live_in l1 l2 brk (body:'a loopLang$prog) l0 b.
+      fixedpoint lt live_in l1 l2 brk body = SOME (b, l0) ⇒
+      shrink ((inter live_in l0, brk)::lt) body l2 = (b, l0)`. -/
 theorem fixedpoint_thm {width : Nat} [NeZero width] :
-    ∀ (lt : List (NumSet × NumSet)) (live_in l1 l2 : NumSet) (body : HolLoopProg width)
+    ∀ (lt : List (NumSet × NumSet)) (live_in l1 l2 brk : NumSet) (body : HolLoopProg width)
       (l0 : NumSet) (b : HolLoopProg width),
-      fixedpointHOL lt live_in l1 l2 body = some (b, l0) →
-      shrinkHOL ((sptInter live_in l0, l2) :: lt) body l2 = (b, l0) := by
-  intro lt live_in l1 l2 body
+      fixedpointHOL lt live_in l1 l2 brk body = some (b, l0) →
+      shrinkHOL ((sptInter live_in l0, brk) :: lt) body l2 = (b, l0) := by
+  intro lt live_in l1 l2 brk body
   induction hn : sptSize live_in - sptSize l1 using Nat.strongRecOn generalizing l1 with
   | ind n ih =>
     intro l0 b h
     rw [fixedpointHOL] at h
-    rcases hs : shrinkHOL ((sptInter live_in l1, l2) :: lt) body l2 with ⟨b', l0'⟩
+    rcases hs : shrinkHOL ((sptInter live_in l1, brk) :: lt) body l2 with ⟨b', l0'⟩
     rw [hs] at h
     simp only at h
     by_cases heq : sptInter live_in l0' = l1
