@@ -920,52 +920,23 @@ theorem convDecCall_byteRanged {width : Nat} (ofInt : Int → BitVec width) (fue
       ShapeByteRanged r.1 ∧ StringByteRanged r.2.1 ∧ StringByteRanged r.2.2.1 ∧
         ∀ e ∈ r.2.2.2, ExpByteRanged e := by
   intro tree ht r h
-  unfold convDecCall at h
-  cases hargs : tree.argsNT .decCall with
-  | none => simp [hargs] at h
-  | some children =>
-    cases children with
-    | nil => simp [hargs] at h
-    | cons shapeTree rest =>
-      cases rest with
-      | nil => simp [hargs] at h
-      | cons nameTree rest2 =>
-        cases rest2 with
-        | nil => simp [hargs] at h
-        | cons functionTree rest3 =>
-          simp only [hargs] at h
-          cases hs : convShape fuel shapeTree with
-          | none => simp [hs] at h
-          | some shape =>
-            simp only [hs] at h
-            cases hn : convIdent nameTree with
-            | none => simp [hn] at h
-            | some name =>
-              simp only [hn] at h
-              cases hf : convIdent functionTree with
-              | none => simp [hf] at h
-              | some fn =>
-                simp only [hf] at h
-                cases rest3 with
-                | nil =>
-                  simp only at h
-                  injection h with h; subst h
-                  exact ⟨convShape_byteRanged fuel shapeTree (argsNT_byteRanged ht hargs shapeTree (by simp)) shape hs,
-                         convIdent_byteRanged (argsNT_byteRanged ht hargs nameTree (by simp)) hn,
-                         convIdent_byteRanged (argsNT_byteRanged ht hargs functionTree (by simp)) hf,
-                         by intro e he; simp at he⟩
-                | cons argsTree rest4 =>
-                  simp only at h
-                  cases ha : convArgList ofInt fuel argsTree with
-                  | none => simp [ha] at h
-                  | some args =>
-                    simp only [ha] at h
-                    injection h with h; subst h
-                    exact ⟨convShape_byteRanged fuel shapeTree (argsNT_byteRanged ht hargs shapeTree (by simp)) shape hs,
-                           convIdent_byteRanged (argsNT_byteRanged ht hargs nameTree (by simp)) hn,
-                           convIdent_byteRanged (argsNT_byteRanged ht hargs functionTree (by simp)) hf,
-                           convArgList_byteRanged ofInt fuel (fun g _ => convExp_byteRanged ofInt g)
-                             argsTree (argsNT_byteRanged ht hargs argsTree (by simp)) args ha⟩
+  simp only [convDecCall, bind, Option.bind] at h
+  case_eqs at h
+  · rename_i _ shapeTree nameTree functionTree _ _ shape hs _ hargs _ _
+      name hn _ _ fn hf
+    exact ⟨convShape_byteRanged fuel shapeTree
+        (argsNT_byteRanged ht hargs shapeTree (by simp)) shape hs,
+      convIdent_byteRanged (argsNT_byteRanged ht hargs nameTree (by simp)) hn,
+      convIdent_byteRanged (argsNT_byteRanged ht hargs functionTree (by simp)) hf,
+      by intro e he; simp at he⟩
+  · rename_i _ shapeTree nameTree functionTree _ _ shape hs _ argsTree _ hargs
+      _ _ name hn _ _ fn hf _ _ args ha
+    exact ⟨convShape_byteRanged fuel shapeTree
+        (argsNT_byteRanged ht hargs shapeTree (by simp)) shape hs,
+      convIdent_byteRanged (argsNT_byteRanged ht hargs nameTree (by simp)) hn,
+      convIdent_byteRanged (argsNT_byteRanged ht hargs functionTree (by simp)) hf,
+      convArgList_byteRanged ofInt fuel (fun g _ => convExp_byteRanged ofInt g)
+        argsTree (argsNT_byteRanged ht hargs argsTree (by simp)) args ha⟩
 
 theorem convRet_byteRanged : ∀ (tree : ParseTree), ParseTreeByteRanged tree → ∀ r,
     convRet tree = some r → ∀ vk name, r = some (some (vk, name)) → StringByteRanged name := by
@@ -1591,69 +1562,32 @@ theorem convTopDec_byteRanged {width : Nat} (ofInt : Int → BitVec width) (loca
     ∀ tree, ParseTreeByteRanged tree → ∀ d, convTopDec ofInt locations fuel tree = some d →
       DeclByteRanged d := by
   intro tree ht decl h
-  unfold convTopDec at h
-  split at h
-  · rename_i inlineTree exportTree shapeTree nameTree paramsTree bodyTree hargs
-    cases hpl : paramsTree.argsNT .paramList with
-    | none => simp [hpl] at h
-    | some pchildren =>
-      cases hp : convParams fuel pchildren with
-      | none => simp [hpl, hp] at h
-      | some params =>
-        cases hb : convProg ofInt locations fuel bodyTree with
-        | none => simp [hpl, hp, hb] at h
-        | some body =>
-          cases hn : convIdent nameTree with
-          | none => simp [hpl, hp, hb, hn] at h
-          | some name =>
-            cases hi : convInline inlineTree with
-            | none => simp [hpl, hp, hb, hn, hi] at h
-            | some inline =>
-              cases he : convExport exportTree with
-              | none => simp [hpl, hp, hb, hn, hi, he] at h
-              | some exported =>
-                cases hs : convShape fuel shapeTree with
-                | none => simp [hpl, hp, hb, hn, hi, he, hs] at h
-                | some returnShape =>
-                  simp [hpl, hp, hb, hn, hi, he, hs] at h
-                  subst h
-                  refine ⟨?_, ?_, ?_, ?_⟩
-                  · simpa [NameRanged, StringByteRanged, CharsByteRanged]
-                      using convIdent_byteRanged
-                        (argsNT_byteRanged ht hargs nameTree (by simp)) hn
-                  · exact convParams_byteRanged fuel pchildren
-                      (argsNT_byteRanged
-                        (argsNT_byteRanged ht hargs paramsTree (by simp)) hpl) params hp
-                  · exact convProg_byteRanged ofInt locations fuel bodyTree
-                      (argsNT_byteRanged ht hargs bodyTree (by simp)) body hb
-                  · exact convShape_byteRanged fuel shapeTree
-                      (argsNT_byteRanged ht hargs shapeTree (by simp)) returnShape hs
-  · cases hd : convDecForm ofInt fuel .globalDec tree with
-    | none =>
-      simp only [hd] at h
-      cases hs : convStructName fuel tree with
-      | none =>
-        simp only [hs] at h
-        cases he : convExnDec fuel tree with
-        | none => simp [he] at h
-        | some r =>
-          simp only [he, Option.some.injEq] at h
-          subst h
-          obtain ⟨exception, shape⟩ := r
-          exact ⟨(convExnDec_byteRanged fuel tree ht _ he).1,
-            (convExnDec_byteRanged fuel tree ht _ he).2⟩
-      | some r =>
-        simp only [hs, Option.some.injEq] at h
-        subst h
-        obtain ⟨name, fields⟩ := r
-        exact ⟨(convStructName_byteRanged ht _ hs).1, (convStructName_byteRanged ht _ hs).2⟩
-    | some r =>
-      simp only [hd, Option.some.injEq] at h
-      subst h
-      obtain ⟨shape, name, value⟩ := r
-      exact ⟨(convDecForm_byteRanged ofInt fuel .globalDec tree ht _ hd).1,
-        (convDecForm_byteRanged ofInt fuel .globalDec tree ht _ hd).2.1,
-        (convDecForm_byteRanged ofInt fuel .globalDec tree ht _ hd).2.2⟩
+  simp only [convTopDec, bind, Option.bind] at h
+  case_eqs at h
+  · rename_i _ inlineTree exportTree shapeTree nameTree paramsTree bodyTree hargs
+      _ children hpl _ _ params hp _ _ body hb _ _ name hn _ _ inline hi
+      _ _ exported he _ _ shape hs
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · simpa [NameRanged, StringByteRanged, CharsByteRanged]
+        using convIdent_byteRanged
+          (argsNT_byteRanged ht hargs nameTree (by simp)) hn
+    · exact convParams_byteRanged fuel children
+        (argsNT_byteRanged
+          (argsNT_byteRanged ht hargs paramsTree (by simp)) hpl) params hp
+    · exact convProg_byteRanged ofInt locations fuel bodyTree
+        (argsNT_byteRanged ht hargs bodyTree (by simp)) body hb
+    · exact convShape_byteRanged fuel shapeTree
+        (argsNT_byteRanged ht hargs shapeTree (by simp)) shape hs
+  · rename_i _ _ shape name value hd
+    exact ⟨(convDecForm_byteRanged ofInt fuel .globalDec tree ht _ hd).1,
+      (convDecForm_byteRanged ofInt fuel .globalDec tree ht _ hd).2.1,
+      (convDecForm_byteRanged ofInt fuel .globalDec tree ht _ hd).2.2⟩
+  · rename_i _ _ _ hd _ name fields hs
+    exact ⟨(convStructName_byteRanged ht (name, fields) hs).1,
+      (convStructName_byteRanged ht (name, fields) hs).2⟩
+  · rename_i _ _ _ _ _ _ _ exception shape he
+    exact ⟨(convExnDec_byteRanged fuel tree ht (exception, shape) he).1,
+      (convExnDec_byteRanged fuel tree ht (exception, shape) he).2⟩
 
 theorem convTopDecList_byteRanged {width : Nat} (ofInt : Int → BitVec width)
     (locations : Bool) :
