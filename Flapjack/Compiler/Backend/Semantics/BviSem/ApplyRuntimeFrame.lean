@@ -47,7 +47,10 @@ theorem doAppAux_frame {C D F G : Type} (op : ClosLang.Op) (args : List Value)
       simp_all)
     all_goals try (split <;> simp_all)
     repeat' first
-      | (expose_names; cases val <;> simp_all; repeat' (split; all_goals simp_all))
+      | (expose_names
+         cases val <;> simp_all
+         repeat' (split
+                  all_goals simp_all))
 
 /-- Converting a framed BVI state retains its own arbitrary BVL fields
 while taking the source runtime fields. This helper has no standalone HOL declaration. -/

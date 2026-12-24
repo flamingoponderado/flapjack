@@ -150,7 +150,7 @@ theorem decode_congr (r r' : Nat → BitVec 8) (h : ∀ i, i < 16 → r i = r' i
   all_goals ((split <;> try rfl))
   all_goals
     first
-    
+
     | (rw [imm8_congr r r' _ (fun i hi => h i (by have h := hlen _ _ (by assumption); omega))])
     | (rw [imm32_congr r r' _ (fun i hi => h i (by have h := hlen _ _ (by assumption); omega))])
 

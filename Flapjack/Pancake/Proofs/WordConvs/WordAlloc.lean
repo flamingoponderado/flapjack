@@ -25,8 +25,8 @@ private theorem wordAlloc_cases {width : Nat} [NeZero width]
     unfold oracleColourOk at h
     split at h <;> try dsimp only at h
     · contradiction
-    · split at h 
-      · split at h 
+    · split at h
+      · split at h
         · cases h; exact ⟨_, rfl⟩
         · contradiction
       · contradiction

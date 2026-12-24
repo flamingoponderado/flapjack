@@ -370,7 +370,7 @@ theorem swap_evaluate :
       · rw [ite_eq_left hbad, ite_eq_left hbad]
         exact swap_map _ _ m hm
       rw [ite_eq_right hbad, ite_eq_right hbad]
-      
+
       rcases hf : wordSemFindCode dest (wordSemAddRetLoc ret xs) s.code s.stackSize with
         _ | ⟨args1, prog, ss⟩
       · exact swap_map _ _ m hm
@@ -441,7 +441,7 @@ theorem swap_evaluate :
         rw [hcv] at eq2 mem2
         dsimp only at eq2 mem2
         rw [eq2]
-        
+
         have hcl := evaluate_clock prog _ rc s2 hcv
         have code2 : s2.code = s.code :=
           (noInstallEvaluateConstCode prog _ rc s2 ⟨hcv, hprogI, hpre ▸ hic⟩).symm.trans hpre
@@ -606,7 +606,7 @@ theorem wordSemanticsMemoryUpdate {width : Nat} [NeZero width] {C F : Type}
   unfold semantics
   dsimp only
   simp only [hf]
-  
+
   congr 1
   case e_c =>
     apply propext

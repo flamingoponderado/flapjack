@@ -30,8 +30,8 @@ theorem doAppNumericCore_some_ffi {σ τ : Type} (refs : Store Value) (ffi : Hol
   all_goals (repeat' (first
     | split at h
     | split
-    
-    
+
+
     | simp only [Option.some.injEq] at h
     | simp only [Option.some.injEq]
     | simp only [Prod.mk.injEq] at h
@@ -39,8 +39,8 @@ theorem doAppNumericCore_some_ffi {σ τ : Type} (refs : Store Value) (ffi : Hol
     | simp only [Bind.bind] at h
     | rw [Option.bind_eq_some_iff] at h
     | obtain ⟨_, h⟩ := h
-    
-    
+
+
     ))
   all_goals (simp_all)
 
@@ -58,18 +58,18 @@ theorem doAppBasic_some_ffi {σ τ : Type} (refs : Store Value) (ffi : HolFfiSta
   all_goals (repeat' (first
     | split at h
     | split
-    
-    
+
+
     | simp only [Option.some.injEq] at h
-    
+
     | simp only [Prod.mk.injEq] at h
-    
+
     | simp only [Bind.bind] at h
     | rw [Option.bind_eq_some_iff] at h
     | rw [Option.map_eq_some_iff] at h
     | obtain ⟨_, h⟩ := h
     | simp only [Option.getD_some] at h
-    
+
     | simp [boundsFailure, readIndexed, updateIndexed, thunkOp] at h))
   all_goals ((simp [boundsFailure, readIndexed, updateIndexed, thunkOp]))
   all_goals (simp_all)

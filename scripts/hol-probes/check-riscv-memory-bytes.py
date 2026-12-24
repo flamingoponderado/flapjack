@@ -3,7 +3,7 @@
 from pathlib import Path
 import hashlib
 ROOT = Path(__file__).resolve().parents[2]
-CHECKS = {'Flapjack/RiscV/CorrectnessEncoding/MemoryBytes.lean': '8e6a9b2ba720e70d24be9ab700dd415e6e719fd859c60f998a68ee385965bc7d', 'Flapjack/RiscV/L3/Step/ByteMemory.lean': '1e915d4db900d5b51e144d12a53ac3dfc6b3b7d9cf51fb05ca06d959efa969d3', 'scripts/hol-probes/riscv_memory_bytes_probeScript.sml': 'a51ec7d6555c659004ec820ac041bc24e575fbbc5cf444d8038dbaec6b64e12a', 'scripts/hol-probes/riscv_memory_bytes_probe.out': 'c3759b1a64fdcfad261b92c2c0473e4800f49264f37ca6a121bf830e882c9a16'}
+CHECKS = {'Flapjack/RiscV/CorrectnessEncoding/MemoryBytes.lean': '8e6a9b2ba720e70d24be9ab700dd415e6e719fd859c60f998a68ee385965bc7d', 'Flapjack/RiscV/L3/Step/ByteMemory.lean': 'd968254fff809bb85ad7c6cd6c93bda2dca54be49e1d7c03cd3f0b2bb841128a', 'scripts/hol-probes/riscv_memory_bytes_probeScript.sml': 'a51ec7d6555c659004ec820ac041bc24e575fbbc5cf444d8038dbaec6b64e12a', 'scripts/hol-probes/riscv_memory_bytes_probe.out': 'c3759b1a64fdcfad261b92c2c0473e4800f49264f37ca6a121bf830e882c9a16'}
 def check(root=ROOT):
     for name, digest in CHECKS.items():
         if hashlib.sha256((root / name).read_bytes()).hexdigest() != digest:

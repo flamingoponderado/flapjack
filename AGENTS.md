@@ -47,7 +47,9 @@ missing `.olean` files, rebuilding anything whose inputs changed. A restored
 `.olean` is a hardlink into the content-addressed cache, so never edit a
 restored hardlinked `.olean` in place: that mutates the shared cache entry.
 Treat restored outputs as read-only and rebuild the affected module from source
-instead.
+instead. Restored modules carry synthetic `.trace` files whose logs omit
+diagnostics, so `scripts/check-warnings.sh` reports them; delete those `.trace`
+files and rebuild with `LAKE_ARTIFACT_CACHE=false lake build` to see warnings.
 
 ## Fleet workflow
 

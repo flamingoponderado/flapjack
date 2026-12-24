@@ -125,8 +125,9 @@ private theorem applyMemory_maxApp {C F : Type} (op : ClosLang.MemOp) (args : Li
   unfoldSplit applyMemory
   all_goals try simp_all only [Option.bind_eq_some_iff, Option.some.injEq, Prod.mk.injEq]
   all_goals try (rcases run with ⟨entry, _, h⟩; cases entry <;> simp_all [Option.bind_eq_some_iff])
-  all_goals try (rcases h with ⟨entry, _, h⟩; cases entry <;>
-    simp_all [Option.bind_eq_some_iff] ; aesop)
+  all_goals try (
+    rcases h with ⟨entry, _, h⟩; cases entry <;> simp_all [Option.bind_eq_some_iff]
+    aesop)
   all_goals aesop
 
 /-- The primitive dispatcher preserves the arity bound on success. This is

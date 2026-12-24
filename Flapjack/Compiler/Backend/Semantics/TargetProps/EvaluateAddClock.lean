@@ -25,12 +25,13 @@ theorem evaluateTargetAddClock {width : Nat} [NeZero width]
     exact False.elim (hnt h.1.symm)
   | succ k ih =>
     simp only [Nat.succ_add, evaluateTargetHOL] at h ⊢
-    
+
     repeat' (first
       | exact ih _ _ _ _ _ _ h hnt
-      
+
       | split at h <;> (try simp_all [-ih])
-      | cases ‹Compiler.Encoders.Asm.HolAddr width› ; (simp_all [-ih])
+      | cases ‹Compiler.Encoders.Asm.HolAddr width›
+        simp_all [-ih]
       | split <;> (simp_all [-ih]))
 
     all_goals try split_ifs at h ⊢

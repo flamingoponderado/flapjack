@@ -257,7 +257,11 @@ theorem introExp_fn_location (maxApp : Nat) (name : Flapjack.Basis.Pure.MlString
   let fuel := expBudget body + 1
   have hb := introExp_fuel fuel maxApp body (by dsimp [fuel]; omega)
   apply introExp_eq_of_fuel (fuel + 1)
-  cases vars <;> (rw [introMultiFuel]; dsimp only; rw [hb]; simp_all)
+  cases vars <;>
+    (rw [introMultiFuel]
+     dsimp only
+     rw [hb]
+     simp_all)
   all_goals simp_all
 
 /-- A function with an explicit free-variable list is transformed without
@@ -323,7 +327,11 @@ theorem introExp_letrec_location (maxApp : Nat) (names : List Flapjack.Basis.Pur
   let fuel := expBudget body + 1
   have hb := introExp_fuel fuel maxApp body (by dsimp [fuel]; omega)
   apply introExp_eq_of_fuel (fuel + 1)
-  cases vars <;> (rw [introMultiFuel]; dsimp only; rw [hb]; simp_all)
+  cases vars <;>
+    (rw [introMultiFuel]
+     dsimp only
+     rw [hb]
+     simp_all)
   all_goals simp_all
 
 /-- Recursive functions carrying explicit free variables retain their bundle. -/

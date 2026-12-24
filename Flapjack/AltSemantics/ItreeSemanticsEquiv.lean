@@ -759,7 +759,7 @@ theorem holApplicationNotSharedMem {σ : Type} (op : Op) (env : SemEnv Value)
   unfold smallApplication at h
   repeat' first
     | split at h
-    
+
     | simp at h
   case h_2 =>
     simp [smallReturn] at h

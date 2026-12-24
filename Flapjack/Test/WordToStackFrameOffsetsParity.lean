@@ -29,7 +29,8 @@ theorem forall₂All_eq_true {α β : Type} (R : α → β → Prop) [∀ a b, D
           | cons hr htail => exact htail
       · rw [ite_eq_right h]
         constructor
-        · intro hc; exact absurd hc (by simp)
+        · intro hc
+          exact absurd hc (by simp)
         · intro hc
           cases hc with
           | cons hr htail => exact absurd (decide_eq_true hr) h

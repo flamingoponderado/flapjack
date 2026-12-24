@@ -20,6 +20,10 @@ jobs:
   build:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: [self-hosted, linux, x64, flapjack-ci]
+    env:
+      # Read no artifact cache entries, so restored modules have no synthetic
+      # traces and the warning check below sees every diagnostic.
+      LAKE_ARTIFACT_CACHE: "false"
 
     steps:
       # The self-hosted runner reuses one workspace per repository, so the

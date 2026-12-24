@@ -27,13 +27,15 @@ theorem reg1Bounds (r : Nat) (frame : Nat × Nat × Nat) :
     (∀ x ∈ (wReg1 r frame).1, x.1 < frame.1 + 2) ∧
       (wReg1 r frame).2 < frame.1 + 2 := by
   simp only [wReg1]
-  split <;> simp_all ; omega
+  split <;> simp_all
+  omega
 
 theorem reg2Bounds (r : Nat) (frame : Nat × Nat × Nat) :
     (∀ x ∈ (wReg2 r frame).1, x.1 < frame.1 + 2) ∧
       (wReg2 r frame).2 < frame.1 + 2 := by
   simp only [wReg2]
-  split <;> simp_all ; omega
+  split <;> simp_all
+  omega
 
 theorem writeBound {width : Nat} [NeZero width] (g : Nat → HolProg width)
     (r : Nat) (frame : Nat × Nat × Nat)

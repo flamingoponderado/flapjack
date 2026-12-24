@@ -78,7 +78,7 @@ theorem idxRangeRel_type_free {C : Type}
   have separate := (allDisjoint_iff_bounded _).mp disjoint 0 3 (by simp) (by simp) (by decide)
   simp only [List.getElem_cons_zero, List.getElem_cons_succ] at separate
   have block : (start.tidx, IndexKind.type) ∈ idxBlock start finish := by
-    
+
     simp [idxBlock, fits]
   have unallocated : (start.tidx, IndexKind.type) ∉ genvAllocatedIndices genv := by
     intro allocated
@@ -611,9 +611,9 @@ theorem idxRangeRel_installTypeTable {C : Type}
       other (genvAllocatedIndices genv) (start.tidx, .type) disjoint
     · intro ⟨i, kind⟩ member
       change (i, kind) ∈ idxBlock { start with tidx := start.tidx + 1 } finish at member
-      
+
       cases kind <;> simp only [idxBlock, Set.mem_ofPred_eq] at member ⊢ <;> omega
-    · 
+    ·
       simp only [idxBlock, Set.mem_ofPred_eq]
       omega
     · simp only [idxBlock, Set.mem_ofPred_eq]

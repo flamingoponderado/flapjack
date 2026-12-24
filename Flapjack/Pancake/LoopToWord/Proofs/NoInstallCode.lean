@@ -62,7 +62,7 @@ theorem loop_to_word_comp_not_created {width : Nat} [NeZero width]
         and_true])
     all_goals
       repeat' first
-        
+
         | constructor
         | (apply sub; simp)
         | (exact sub' _ _ _ _ ‹_› (by simp; omega))

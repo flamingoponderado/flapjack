@@ -42,7 +42,10 @@ theorem notCreated_threeToTwoRegProg {width : Nat} [NeZero width] (P : WordLangP
     fun_cases threeToTwoReg program <;> simp_all +zetaDelta [notCreatedSubprogsHOL]
     all_goals
       repeat' first
-        | (apply ih; change sizeOf _ < sizeOf _; simp_wf; try omega)
+        | (apply ih
+           change sizeOf _ < sizeOf _
+           simp_wf
+           try omega)
         | assumption
         | simp_all +zetaDelta [notCreatedSubprogsHOL]
         | split
@@ -90,7 +93,10 @@ theorem notCreated_seqAssocRight {width : Nat} [NeZero width] (P : WordLangProgH
     all_goals
       repeat' first
         | (apply notCreated_simpSeq; constructor)
-        | (apply ih; change sizeOf _ < sizeOf _; simp_wf; try omega)
+        | (apply ih
+           change sizeOf _ < sizeOf _
+           simp_wf
+           try omega)
         | assumption
         | simp_all +zetaDelta only [notCreatedSubprogsHOL, Bool.and_eq_true]
         | split

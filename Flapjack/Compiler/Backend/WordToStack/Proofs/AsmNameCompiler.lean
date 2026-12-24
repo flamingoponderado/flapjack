@@ -218,7 +218,7 @@ theorem wordToStackStackAsmName {width : Nat} [NeZero width]
                         | exact hd.2
                         | exact hl
                         | exact handlerArgsName conf _ _ _ _
-                        
+
                         | (change frame.1 < conf.regCount - conf.avoidRegs.length; omega)
                         | exact hq
                         | trivial

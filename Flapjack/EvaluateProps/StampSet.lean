@@ -1269,7 +1269,7 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
               dsimp only
               rw [fixClockDoEvalRes]
               rw [doEvalResTypeStampEq, dec]
-              
+
             ·
               have h1' := stampMonoExnExp s env args.reverse m (.val values) h1
               have h2 : decoded.nextExnStamp = m.nextExnStamp := by
@@ -1281,7 +1281,7 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
               dsimp only
               rw [fixClockDoEvalRes]
               rw [doEvalResExnStampEq, dec]
-              
+
           | val pair =>
             obtain ⟨evalEnv, decs⟩ := pair
             simp only [fixClockEvaluateDecs] at hrun
@@ -1356,7 +1356,7 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
                       simp only [decClock] at key ⊢
                       rw [key.1 hn k]
                       simp only [denv, typeError]
-                      
+
                     ·
                       have h1' := stampMonoExnExp s env args.reverse m (.val values) h1
                       have h2 : decoded.nextExnStamp = m.nextExnStamp := by
@@ -1384,7 +1384,7 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
                       simp only [decClock] at key ⊢
                       rw [key.2 hn k]
                       simp only [denv, typeError]
-                      
+
                   | some found =>
                     obtain ⟨value, evalState⟩ := found
                     simp only [denv, Prod.mk.injEq] at hrun
@@ -1420,7 +1420,7 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
                       simp only [decClock] at key ⊢
                       rw [key.1 hn k]
                       simp only [denv]
-                      
+
                     ·
                       have hns : nst.nextExnStamp = s.nextExnStamp := by
                         dsimp only at heq
@@ -1451,7 +1451,7 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
                       simp only [decClock] at key ⊢
                       rw [key.2 hn k]
                       simp only [denv]
-                      
+
               | err error =>
                 by_cases zero : decoded.clock = 0
                 · rw [ite_eq_left zero] at hrun
@@ -1519,7 +1519,7 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
                         evalEnv decs ⟨h1, rfl, cls, dec, rfl, rfl, zero⟩ nst (.err (.abort a)) next
                       simp only [decClock] at key ⊢
                       rw [key.1 hn k]
-                      
+
                     ·
                       have h1' := stampMonoExnExp s env args.reverse m (.val values) h1
                       have h2 : decoded.nextExnStamp = m.nextExnStamp := by
@@ -1547,7 +1547,7 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
                         evalEnv decs ⟨h1, rfl, cls, dec, rfl, rfl, zero⟩ nst (.err (.abort a)) next
                       simp only [decClock] at key ⊢
                       rw [key.2 hn k]
-                      
+
                   | raise v =>
                     simp only [Prod.mk.injEq] at hrun
                     obtain ⟨rfl, rfl⟩ := hrun
@@ -1582,7 +1582,7 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
                         evalEnv decs ⟨h1, rfl, cls, dec, rfl, rfl, zero⟩ nst (.err (.raise v)) next
                       simp only [decClock] at key ⊢
                       rw [key.1 hn k]
-                      
+
                     ·
                       have hns : nst.nextExnStamp = s.nextExnStamp := by
                         dsimp only at heq
@@ -1613,7 +1613,7 @@ theorem stampSetApp {σ : Type} (s : State σ) (env : SemEnv Value) (op : Op) (a
                         evalEnv decs ⟨h1, rfl, cls, dec, rfl, rfl, zero⟩ nst (.err (.raise v)) next
                       simp only [decClock] at key ⊢
                       rw [key.2 hn k]
-                      
+
       | simple =>
         simp only [cls] at hrun ⊢
         cases app : doApp (m.refs, m.ffi) op values.reverse with
