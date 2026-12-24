@@ -4400,17 +4400,14 @@ theorem evaluateInvariantsTickCaseHOLFinite {width : Nat} {σ : Type} [NeZero wi
   intro state result post hRun
   simp only [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
     PanSemStateFiniteExact.evaluateHOLFiniteState_tick] at hRun
-  by_cases hclock : state.toPanSemFinite.clock = 0
-  · simp [hclock, PanPropsEvalStateFiniteExact.ofPanSemFinite,
-      PanSemStateFiniteExact.emptyLocalsHOLFinite] at hRun
-    rcases hRun with ⟨_, hpost⟩
-    cases hpost
-    simp [PanPropsEvalStateFiniteExact.toPanSemFinite]
-  · simp [hclock, PanPropsEvalStateFiniteExact.ofPanSemFinite,
-      PanSemStateFiniteExact.decClockHOLFinite] at hRun
-    rcases hRun with ⟨_, hpost⟩
-    cases hpost
-    simp [PanPropsEvalStateFiniteExact.toPanSemFinite]
+  -- A timeout clears locals; otherwise the clock is decremented.
+  case_eqs at hRun
+  close_cases =>
+    and_intros
+    all_goals simp [PanPropsEvalStateFiniteExact.ofPanSemFinite,
+      PanPropsEvalStateFiniteExact.toPanSemFinite,
+      PanSemStateFiniteExact.emptyLocalsHOLFinite,
+      PanSemStateFiniteExact.decClockHOLFinite]
 
 end Flapjack
 
@@ -4443,30 +4440,15 @@ theorem evaluateInvariantsReturnCaseHOLFinite {width : Nat} {σ : Type} [NeZero 
       post.ffi.oracle = state.ffi.oracle := by
   classical
   intro expression state result post hRun
-  cases heval : @evalHOLExact width σ _ state.toPanSemFinite.toExact
-      (fun address => Classical.propDecidable (state.toPanSemFinite.memaddrs address))
-      expression with
-  | none =>
-      simp [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
-        PanSemStateFiniteExact.evaluateHOLFiniteState_return, heval] at hRun
-      rcases hRun with ⟨_, hpost⟩
-      cases hpost
-      simp
-  | some value =>
-      by_cases hsize : Flapjack.Pancake.PanLang.sizeOfShapeWithContextHOL
-          state.toPanSemFinite.structs (shapeOfHOLExact value) ≤ 32
-      · simp [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
-          PanSemStateFiniteExact.evaluateHOLFiniteState_return, heval, hsize] at hRun
-        rcases hRun with ⟨_, hpost⟩
-        cases hpost
-        simp [PanPropsEvalStateFiniteExact.ofPanSemFinite,
-          PanPropsEvalStateFiniteExact.toPanSemFinite,
-          PanSemStateFiniteExact.emptyLocalsHOLFinite]
-      · simp [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
-          PanSemStateFiniteExact.evaluateHOLFiniteState_return, heval, hsize] at hRun
-        rcases hRun with ⟨_, hpost⟩
-        cases hpost
-        simp
+  simp only [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
+    PanSemStateFiniteExact.evaluateHOLFiniteState_return] at hRun
+  -- A successful return clears locals; failures preserve the input state.
+  case_eqs at hRun
+  close_cases =>
+    and_intros
+    all_goals simp [PanPropsEvalStateFiniteExact.ofPanSemFinite,
+      PanPropsEvalStateFiniteExact.toPanSemFinite,
+      PanSemStateFiniteExact.emptyLocalsHOLFinite]
 
 end Flapjack
 
@@ -4500,33 +4482,18 @@ theorem evaluateInvariantsAssignCaseHOLFinite {width : Nat} {σ : Type} [NeZero 
       post.ffi.oracle = state.ffi.oracle := by
   classical
   intro kind name source state result post hRun
-  cases heval : @evalHOLExact width σ _ state.toPanSemFinite.toExact
-      (fun address => Classical.propDecidable (state.toPanSemFinite.memaddrs address))
-      source with
-  | none =>
-      simp [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
-        PanSemStateFiniteExact.evaluateHOLFiniteState_assign, heval] at hRun
-      rcases hRun with ⟨_, rfl⟩
-      simp
-  | some value =>
-      by_cases hvalid : Flapjack.isValidValueHOLExact
-          state.toPanSemFinite.toExact kind name value = true
-      · simp [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
-          PanSemStateFiniteExact.evaluateHOLFiniteState_assign, heval, hvalid] at hRun
-        rcases hRun with ⟨_, hpost⟩
-        cases hpost
-        cases kind <;> simp [PanPropsEvalStateFiniteExact.ofPanSemFinite,
-          PanPropsEvalStateFiniteExact.toPanSemFinite,
-          PanSemStateFiniteExact.setKvarHOLFinite,
-          PanSemStateFiniteExact.setVarHOLFinite,
-          PanSemStateFiniteExact.setGlobalHOLFinite]
-      · have hinvalid : Flapjack.isValidValueHOLExact
-            state.toPanSemFinite.toExact kind name value = false :=
-          Bool.eq_false_iff.mpr hvalid
-        simp [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
-          PanSemStateFiniteExact.evaluateHOLFiniteState_assign, heval, hinvalid] at hRun
-        rcases hRun with ⟨_, rfl⟩
-        simp
+  simp only [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
+    PanSemStateFiniteExact.evaluateHOLFiniteState_assign] at hRun
+  -- Every branch returns the input state or updates only locals.
+  case_eqs at hRun
+  close_cases =>
+    cases kind
+    all_goals and_intros
+    all_goals simp [PanPropsEvalStateFiniteExact.ofPanSemFinite,
+      PanPropsEvalStateFiniteExact.toPanSemFinite,
+      PanSemStateFiniteExact.setKvarHOLFinite,
+      PanSemStateFiniteExact.setVarHOLFinite,
+      PanSemStateFiniteExact.setGlobalHOLFinite]
 
 end Flapjack
 
@@ -4560,40 +4527,15 @@ theorem evaluateInvariantsPrimitiveCaseHOLFinite {width : Nat} {σ : Type} [NeZe
       post.ffi.oracle = state.ffi.oracle := by
   classical
   intro name operator arguments state result post hRun
-  cases heval : @evalListHOLExact width σ _ state.toPanSemFinite.toExact
-      (fun address => Classical.propDecidable (state.toPanSemFinite.memaddrs address))
-      arguments with
-  | none =>
-      simp [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
-        PanSemStateFiniteExact.evaluateHOLFiniteState_primitive, heval] at hRun
-      rcases hRun with ⟨_, rfl⟩
-      simp
-  | some values =>
-      cases hprim : panPrimopHOLExact operator values with
-      | none =>
-          simp [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
-            PanSemStateFiniteExact.evaluateHOLFiniteState_primitive, heval, hprim] at hRun
-          rcases hRun with ⟨_, rfl⟩
-          simp
-      | some value =>
-          by_cases hvalid : Flapjack.isValidValueHOLExact
-              state.toPanSemFinite.toExact .local name value = true
-          · simp [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
-              PanSemStateFiniteExact.evaluateHOLFiniteState_primitive,
-              heval, hprim, hvalid] at hRun
-            rcases hRun with ⟨_, hpost⟩
-            cases hpost
-            simp [PanPropsEvalStateFiniteExact.ofPanSemFinite,
-              PanPropsEvalStateFiniteExact.toPanSemFinite,
-              PanSemStateFiniteExact.setVarHOLFinite]
-          · have hinvalid : Flapjack.isValidValueHOLExact
-                state.toPanSemFinite.toExact .local name value = false :=
-              Bool.eq_false_iff.mpr hvalid
-            simp [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
-              PanSemStateFiniteExact.evaluateHOLFiniteState_primitive,
-              heval, hprim, hinvalid] at hRun
-            rcases hRun with ⟨_, rfl⟩
-            simp
+  simp only [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
+    PanSemStateFiniteExact.evaluateHOLFiniteState_primitive] at hRun
+  -- Every branch returns the input state or updates only locals.
+  case_eqs at hRun
+  close_cases =>
+    and_intros
+    all_goals simp [PanPropsEvalStateFiniteExact.ofPanSemFinite,
+      PanPropsEvalStateFiniteExact.toPanSemFinite,
+      PanSemStateFiniteExact.setVarHOLFinite]
 
 end Flapjack
 
@@ -4768,51 +4710,15 @@ theorem evaluateInvariantsRaiseCaseHOLFinite {width : Nat} {σ : Type} [NeZero w
       post.ffi.oracle = state.ffi.oracle := by
   classical
   intro exceptionId expression state result post hRun
-  cases hshape : state.toPanSemFinite.eshapes.lookup exceptionId with
-  | none =>
-      cases heval : @evalHOLExact width σ _ state.toPanSemFinite.toExact
-          (fun address => Classical.propDecidable (state.toPanSemFinite.memaddrs address))
-          expression <;>
-        simp [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
-          PanSemStateFiniteExact.evaluateHOLFiniteState_raise, hshape, heval] at hRun <;>
-        rcases hRun with ⟨_, rfl⟩ <;> simp
-  | some shape =>
-      cases heval : @evalHOLExact width σ _ state.toPanSemFinite.toExact
-          (fun address => Classical.propDecidable (state.toPanSemFinite.memaddrs address))
-          expression with
-      | none =>
-          simp [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
-            PanSemStateFiniteExact.evaluateHOLFiniteState_raise, hshape, heval] at hRun
-          rcases hRun with ⟨_, rfl⟩
-          simp
-      | some value =>
-          by_cases heq : shapeOfHOLExact value = shape
-          · by_cases hsize : Flapjack.Pancake.PanLang.sizeOfShapeWithContextHOL
-                state.toPanSemFinite.structs (shapeOfHOLExact value) ≤ 32
-            · have hsizeShape : Flapjack.Pancake.PanLang.sizeOfShapeWithContextHOL
-                  state.toPanSemFinite.structs shape ≤ 32 := by
-                simpa [heq] using hsize
-              simp [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
-                PanSemStateFiniteExact.evaluateHOLFiniteState_raise,
-                hshape, heval, heq, hsizeShape] at hRun
-              rcases hRun with ⟨_, hpost⟩
-              cases hpost
-              simp [PanPropsEvalStateFiniteExact.ofPanSemFinite,
-                PanPropsEvalStateFiniteExact.toPanSemFinite,
-                PanSemStateFiniteExact.emptyLocalsHOLFinite]
-            · have hnotSize : ¬ Flapjack.Pancake.PanLang.sizeOfShapeWithContextHOL
-                  state.toPanSemFinite.structs shape ≤ 32 := by
-                simpa [heq] using hsize
-              simp [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
-                PanSemStateFiniteExact.evaluateHOLFiniteState_raise,
-                hshape, heval, heq, hnotSize] at hRun
-              rcases hRun with ⟨_, rfl⟩
-              simp
-          · simp [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
-              PanSemStateFiniteExact.evaluateHOLFiniteState_raise,
-              hshape, heval, heq] at hRun
-            rcases hRun with ⟨_, rfl⟩
-            simp
+  simp only [PanPropsEvalStateFiniteExact.evaluateHOLFinitePair,
+    PanSemStateFiniteExact.evaluateHOLFiniteState_raise] at hRun
+  -- Every branch returns the input state or clears only locals.
+  case_eqs at hRun
+  close_cases =>
+    and_intros
+    all_goals simp [PanPropsEvalStateFiniteExact.ofPanSemFinite,
+      PanPropsEvalStateFiniteExact.toPanSemFinite,
+      PanSemStateFiniteExact.emptyLocalsHOLFinite]
 
 end Flapjack
 
