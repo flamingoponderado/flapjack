@@ -299,13 +299,13 @@ theorem evaluate_no_Break_Continue {width : Nat} [NeZero width] {F : Type}
     | shMem op v ad =>
         rw [evaluate] at heval
         case_eqs at heval
-        all_goals first
-          | (simp [noBC]; done)
-          | (have hfst := congrArg Prod.fst heval
-             simp only at hfst
-             change noBC res
-             rw [← hfst]
-             exact shMemOp_noBC op v _ s)
+        all_goals simp [noBC]
+        all_goals
+          have hfst := congrArg Prod.fst heval
+          simp only at hfst
+          change noBC res
+          rw [← hfst]
+          exact shMemOp_noBC op v _ s
     | call returns target arguments handler =>
         rw [evaluate] at heval
         cases hgv : Flapjack.LoopSemStateFiniteExact.getVars arguments s with
