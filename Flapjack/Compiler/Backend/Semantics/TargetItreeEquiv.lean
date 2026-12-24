@@ -1369,59 +1369,7 @@ private theorem holEvalTo'_one_ret_evaluate' {width : Nat} [NeZero width]
   cases r with
   | finalFFI p o =>
     exact (holEvalTo'_Ret_FinalFFI 1 mc ms p o mc' ms' h).elim
-  | termination =>
-    simp only [holEvalTo', holEvaluate', evalOneResult] at h ⊢
-    by_cases hprog : mc.progAddresses (mc.target.getPc ms) ∧
-        mc.target.getPc ms ∉ mc.ffiEntryPcs
-    · simp only [ite_eq_left hprog] at h ⊢
-      split_ifs at h ⊢
-      all_goals simp_all
-    · simp only [ite_eq_right hprog] at h ⊢
-      by_cases hhalt : mc.target.getPc ms = mc.haltPc
-      · simp only [ite_eq_left hhalt] at h ⊢
-        split_ifs at h ⊢
-        all_goals simp_all
-      · simp only [ite_eq_right hhalt] at h ⊢
-        by_cases hcc : mc.target.getPc ms = mc.ccachePc
-        · simp only [ite_eq_left hcc] at h ⊢
-          simp_all
-        · simp only [ite_eq_right hcc] at h ⊢
-          cases hfind : Misc.findIndex (mc.target.getPc ms) mc.ffiEntryPcs 0 with
-          | none => simp_all
-          | some index =>
-            cases hname : holEl index mc.ffiNames with
-            | sharedMem op =>
-              cases hlook : sptAListLookup index mc.mmioInfo with
-              | none => simp_all
-              | some info =>
-                rcases info with ⟨nb, address, reg, pc'⟩
-                cases address with
-                | addr r off =>
-                  cases op with
-                  | mappedRead =>
-                    simp only [hfind, hname, hlook] at h ⊢
-                    split_ifs at h ⊢
-                    all_goals simp_all
-                  | mappedWrite =>
-                    simp only [hfind, hname, hlook] at h ⊢
-                    split_ifs at h ⊢
-                    all_goals simp_all
-            | extCall name =>
-              cases hlook : sptAListLookup index mc.mmioInfo with
-              | some entry => simp_all
-              | none =>
-                cases hread : readFfiBytearraysHOL mc ms with
-                | mk b1 b2 =>
-                  cases b1 with
-                  | none => simp_all
-                  | some bytes =>
-                    cases b2 with
-                    | none => simp_all
-                    | some bytes2 =>
-                      simp only [hfind, hname, hlook, hread] at h ⊢
-                      split_ifs at h ⊢
-                      all_goals simp_all
-  | outOfMemory =>
+  | termination | outOfMemory =>
     simp only [holEvalTo', holEvaluate', evalOneResult] at h ⊢
     by_cases hprog : mc.progAddresses (mc.target.getPc ms) ∧
         mc.target.getPc ms ∉ mc.ffiEntryPcs
