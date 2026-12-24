@@ -52,6 +52,43 @@ private theorem mem_genTemps {n k m : Nat} (h : m ∈ genTemps n k) : n ≤ m :=
   obtain ⟨x, _, rfl⟩ := h
   omega
 
+/-- `condBranchHOLExact` assigns no variable up to `vmax` that is outside the context's
+range, if its branches assign none (Flapjack infrastructure). -/
+theorem condBranch_not_mem_assigned (ctxt : CrepToLoopContextExact) (l : NumSet)
+    (e : CrepExpHOL width) (p1 p2 : HolLoopProg width) (n : Nat)
+    (hmax : crepToLoopCtxtMaxExact ctxt.vmax ctxt.vars)
+    (hne : ∀ v m, ctxt.vars.lookup v = some m → n ≠ m) (hn : n ≤ ctxt.vmax)
+    (h1 : n ∉ holLoopAssignedVars p1) (h2 : n ∉ holLoopAssignedVars p2) :
+    n ∉ holLoopAssignedVars (condBranchHOLExact ctxt l e p1 p2) := by
+  have hcode : n ∉ holLoopAssignedVars (loopNestedSeqHOL (condTestHOLExact ctxt l e).1) := by
+    unfold condTestHOLExact
+    split
+    · rename_i op left right
+      rcases hA : compileExpHOLExact ctxt (ctxt.vmax + 1) l left with ⟨c1, a, t1, o1⟩
+      rcases hB : compileExpHOLExact ctxt t1 o1 right with ⟨c2, v, t2, o2⟩
+      have hA1 := (compile_exp_out_rel ctxt _ l left c1 a t1 o1 hA).2.1
+      have hB1 := (compile_exp_out_rel ctxt t1 o1 right c2 v t2 o2 hB).2.1
+      have hnA := not_mem_assigned_mem_gt_comp_exp ctxt _ l left c1 a t1 o1 n
+        ⟨hA, hmax, hne, by omega⟩
+      have hnB := not_mem_assigned_mem_gt_comp_exp ctxt t1 o1 right c2 v t2 o2 n
+        ⟨hB, hmax, hne, by omega⟩
+      simp only [condTestCmpHOLExact, hA, hB, holAssignedVarsNestedSeqSplit, loopNestedSeqHOL,
+        holLoopAssignedVars, List.mem_append, List.mem_cons, List.not_mem_nil, or_false, not_or,
+        List.append_nil]
+      exact ⟨⟨hnA, hnB⟩, by omega, by omega⟩
+    · rcases hA : compileExpHOLExact ctxt (ctxt.vmax + 1) l e with ⟨c, v, t, o⟩
+      have hA1 := (compile_exp_out_rel ctxt _ l e c v t o hA).2.1
+      simp only [condTestDefaultHOLExact, hA, holAssignedVarsNestedSeqSplit, loopNestedSeqHOL,
+        holLoopAssignedVars, List.mem_append, List.mem_cons, List.not_mem_nil, or_false, not_or,
+        List.append_nil]
+      exact ⟨not_mem_assigned_mem_gt_comp_exp ctxt _ l e c v t o n ⟨hA, hmax, hne, by omega⟩,
+        by omega⟩
+  rcases hT : condTestHOLExact ctxt l e with ⟨code, op, tmp, ri⟩
+  rw [hT] at hcode
+  simp only [condBranchHOLExact, hT, holAssignedVarsNestedSeqSplit, loopNestedSeqHOL,
+    holLoopAssignedVars, List.mem_append, List.not_mem_nil, or_false, not_or, List.append_nil]
+  exact ⟨hcode, h1, h2⟩
+
 private theorem not_mem_context_assigned_aux :
     ∀ (ctxt : CrepToLoopContextExact) (l : NumSet) (p : CrepProgHOL width) (n : Nat),
       crepToLoopCtxtMaxExact ctxt.vmax ctxt.vars →
@@ -140,21 +177,15 @@ private theorem not_mem_context_assigned_aux :
         not_mem_context_assigned_aux ctxt l p2 n hmax hne hn⟩
   | ctxt, l, .ite cond p1 p2, n, hmax, hne, hn => by
       rw [compileHOLExact]
-      rcases hA : compileExpHOLExact ctxt (ctxt.vmax + 1) l cond with ⟨c, v, t, o⟩
-      have hA1 := (compile_exp_out_rel ctxt _ l cond c v t o hA).2.1
-      simp only [holAssignedVarsNestedSeqSplit, loopNestedSeqHOL, holLoopAssignedVars,
-        List.mem_append, List.mem_cons, List.not_mem_nil, or_false, not_or, List.append_nil]
-      exact ⟨not_mem_assigned_mem_gt_comp_exp ctxt _ l cond c v t o n ⟨hA, hmax, hne, by omega⟩,
-        by omega, not_mem_context_assigned_aux ctxt l p1 n hmax hne hn,
-        not_mem_context_assigned_aux ctxt l p2 n hmax hne hn⟩
+      exact condBranch_not_mem_assigned ctxt l cond _ _ n hmax hne hn
+        (not_mem_context_assigned_aux ctxt l p1 n hmax hne hn)
+        (not_mem_context_assigned_aux ctxt l p2 n hmax hne hn)
   | ctxt, l, .while cond body, n, hmax, hne, hn => by
       rw [compileHOLExact]
-      rcases hA : compileExpHOLExact ctxt (ctxt.vmax + 1) l cond with ⟨c, v, t, o⟩
-      have hA1 := (compile_exp_out_rel ctxt _ l cond c v t o hA).2.1
-      simp only [holAssignedVarsNestedSeqSplit, loopNestedSeqHOL, holLoopAssignedVars,
-        List.mem_append, List.mem_cons, List.not_mem_nil, or_false, not_or, List.append_nil]
-      exact ⟨not_mem_assigned_mem_gt_comp_exp ctxt _ l cond c v t o n ⟨hA, hmax, hne, by omega⟩,
-        by omega, not_mem_context_assigned_aux ctxt l body n hmax hne hn⟩
+      simp only [holLoopAssignedVars]
+      exact condBranch_not_mem_assigned ctxt l cond _ _ n hmax hne hn
+        (by simpa [holLoopAssignedVars] using not_mem_context_assigned_aux ctxt l body n hmax hne hn)
+        (by simp [holLoopAssignedVars])
   | ctxt, l, .dec name value body, n, hmax, hne, hn => by
       rw [compileHOLExact]
       rcases hA : compileExpHOLExact ctxt (ctxt.vmax + 1) l value with ⟨c, v, t, o⟩

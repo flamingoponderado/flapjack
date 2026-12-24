@@ -226,6 +226,46 @@ private theorem compileExpsHOLExact_codeLocValueFree {width : Nat} [NeZero width
   termination_by expressions => sizeOf expressions
 end
 
+private theorem condBranchHOLExact_locValueFree {width : Nat} [NeZero width]
+    (context : CrepToLoopContextExact) (live : NumSet) (condition : CrepExpHOL width)
+    (thenProgram elseProgram : HolLoopProg width)
+    (hthen : holLoopProgLocValueFree thenProgram)
+    (helse : holLoopProgLocValueFree elseProgram) :
+    holLoopProgLocValueFree
+      (condBranchHOLExact context live condition thenProgram elseProgram) := by
+  have hcode : holLoopProgListLocValueFree (condTestHOLExact context live condition).1 := by
+    unfold condTestHOLExact
+    split
+    · rename_i operator left right
+      rcases hL : compileExpHOLExact context (context.vmax + 1) live left with
+        ⟨leftCode, leftValue, leftNext, leftLive⟩
+      rcases hR : compileExpHOLExact context leftNext leftLive right with
+        ⟨rightCode, rightValue, rightNext, rightLive⟩
+      have hLfree := compileExpHOLExact_codeLocValueFree context (context.vmax + 1) live left
+      have hRfree := compileExpHOLExact_codeLocValueFree context leftNext leftLive right
+      rw [hL] at hLfree
+      rw [hR] at hRfree
+      simp only at hLfree hRfree
+      simp only [condTestCmpHOLExact, hL, hR]
+      exact holLoopProgListLocValueFree_append (leftCode ++ rightCode) _
+        (holLoopProgListLocValueFree_append leftCode rightCode hLfree hRfree)
+        (by simp [holLoopProgListLocValueFree, holLoopProgLocValueFree])
+    · rcases hC : compileExpHOLExact context (context.vmax + 1) live condition with
+        ⟨conditionCode, compiledCondition, temporary, outLive⟩
+      have hfree := compileExpHOLExact_codeLocValueFree context (context.vmax + 1) live
+        condition
+      rw [hC] at hfree
+      simp only at hfree
+      simp only [condTestDefaultHOLExact, hC]
+      exact holLoopProgListLocValueFree_append conditionCode _ hfree
+        (by simp [holLoopProgListLocValueFree, holLoopProgLocValueFree])
+  rcases hT : condTestHOLExact context live condition with ⟨code, operator, temporary, right⟩
+  rw [hT] at hcode
+  simp only [condBranchHOLExact, hT]
+  apply loopNestedSeqHOL_preserves_locValueFree
+  exact holLoopProgListLocValueFree_append code _ hcode
+    (by simp [holLoopProgListLocValueFree, holLoopProgLocValueFree, hthen, helse])
+
 private theorem compileHOLExact_locValueFree {width : Nat} [NeZero width] :
     ∀ (context : CrepToLoopContextExact) (live : NumSet)
       (program : CrepProgHOL width),
@@ -331,39 +371,15 @@ private theorem compileHOLExact_locValueFree {width : Nat} [NeZero width] :
       exact ⟨compileHOLExact_locValueFree context live first,
         compileHOLExact_locValueFree context live second⟩
   | context, live, .ite condition thenBranch elseBranch => by
-      rcases hC : compileExpHOLExact context (context.vmax + 1) live condition with
-        ⟨conditionCode, compiledCondition, temporary, outLive⟩
-      have hcode := compileExpHOLExact_codeLocValueFree context
-        (context.vmax + 1) live condition
-      rw [hC] at hcode
-      simp only at hcode
-      have hthen := compileHOLExact_locValueFree context live thenBranch
-      have helse := compileHOLExact_locValueFree context live elseBranch
-      simp only [compileHOLExact, hC]
-      apply loopNestedSeqHOL_preserves_locValueFree
-      have htail : holLoopProgListLocValueFree
-          [.assign temporary compiledCondition,
-           .ite .notEqual temporary (.imm (0 : BitVec width))
-             (compileHOLExact context live thenBranch)
-             (compileHOLExact context live elseBranch) live] := by
-        simp [holLoopProgListLocValueFree, holLoopProgLocValueFree, hthen, helse]
-      exact holLoopProgListLocValueFree_append conditionCode _ hcode htail
+      simp only [compileHOLExact]
+      exact condBranchHOLExact_locValueFree context live condition _ _
+        (compileHOLExact_locValueFree context live thenBranch)
+        (compileHOLExact_locValueFree context live elseBranch)
   | context, live, .while condition body => by
-      rcases hC : compileExpHOLExact context (context.vmax + 1) live condition with
-        ⟨conditionCode, compiledCondition, temporary, outLive⟩
-      have hcode := compileExpHOLExact_codeLocValueFree context
-        (context.vmax + 1) live condition
-      rw [hC] at hcode
-      simp only at hcode
       have hbody := compileHOLExact_locValueFree context live body
-      simp only [compileHOLExact, hC, holLoopProgLocValueFree]
-      apply loopNestedSeqHOL_preserves_locValueFree
-      have htail : holLoopProgListLocValueFree
-          [.assign temporary compiledCondition,
-           .ite .notEqual temporary (.imm (0 : BitVec width))
-             (.seq (compileHOLExact context live body) (.continue 0)) (.break 0) live] := by
-        simp [holLoopProgListLocValueFree, holLoopProgLocValueFree, hbody]
-      exact holLoopProgListLocValueFree_append conditionCode _ hcode htail
+      simp only [compileHOLExact, holLoopProgLocValueFree]
+      exact condBranchHOLExact_locValueFree context live condition _ _
+        (by simp [holLoopProgLocValueFree, hbody]) (by simp [holLoopProgLocValueFree])
   | context, live, .assign name value => by
       cases hname : context.vars.lookup name with
       | none => simp [compileHOLExact, hname, holLoopProgLocValueFree]

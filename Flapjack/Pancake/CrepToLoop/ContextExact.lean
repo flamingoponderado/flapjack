@@ -292,6 +292,53 @@ mutual
     all_goals first | sizeOf_list_dec | decreasing_trivial
 end
 
+/-- The default test of a condition: materialise its value and compare it with
+zero (HOL `compile_def`'s `If`/`While` clauses). Returns the code, and the
+comparison `temporary <operator> right` to branch on. -/
+def condTestDefaultHOLExact {width : Nat} [NeZero width]
+    (context : CrepToLoopContextExact) (live : NumSet) (condition : CrepExpHOL width) :
+    List (HolLoopProg width) × Cmp × Nat × RegImm (BitVec width) :=
+  let (code, compiledCondition, temporary, _) :=
+    compileExpHOLExact context (context.vmax + 1) live condition
+  (code ++ [.assign temporary compiledCondition], .notEqual, temporary,
+    .imm (0 : BitVec width))
+
+/-- The test of a comparison `left <operator> right`: branch on the comparison
+itself instead of materialising it as 0/1 and comparing that with zero. A constant
+right operand becomes an immediate; its assignment is then dead and `loop_live`
+removes it. Flapjack-specific; no HOL original. -/
+def condTestCmpHOLExact {width : Nat} [NeZero width]
+    (context : CrepToLoopContextExact) (live : NumSet) (operator : Cmp)
+    (left right : CrepExpHOL width) :
+    List (HolLoopProg width) × Cmp × Nat × RegImm (BitVec width) :=
+  let (leftCode, leftValue, leftNext, leftLive) :=
+    compileExpHOLExact context (context.vmax + 1) live left
+  let (rightCode, rightValue, rightNext, _) :=
+    compileExpHOLExact context leftNext leftLive right
+  (leftCode ++ rightCode ++
+      [.assign (rightNext + 1) leftValue, .assign (rightNext + 2) rightValue],
+    operator, rightNext + 1,
+    match rightValue with
+    | .const value => .imm value
+    | _ => .reg (rightNext + 2))
+
+/-- The code and the test a conditional branches on. Flapjack-specific; no HOL
+original. -/
+def condTestHOLExact {width : Nat} [NeZero width]
+    (context : CrepToLoopContextExact) (live : NumSet) (condition : CrepExpHOL width) :
+    List (HolLoopProg width) × Cmp × Nat × RegImm (BitVec width) :=
+  match condition with
+  | .cmp operator left right => condTestCmpHOLExact context live operator left right
+  | condition => condTestDefaultHOLExact context live condition
+
+/-- Branch to `thenProgram` if `condition` is nonzero and to `elseProgram` otherwise.
+Flapjack-specific; no HOL original. -/
+def condBranchHOLExact {width : Nat} [NeZero width]
+    (context : CrepToLoopContextExact) (live : NumSet) (condition : CrepExpHOL width)
+    (thenProgram elseProgram : HolLoopProg width) : HolLoopProg width :=
+  let (code, operator, temporary, right) := condTestHOLExact context live condition
+  loopNestedSeqHOL (code ++ [.ite operator temporary right thenProgram elseProgram live])
+
 /-- Exact HOL `compile_def` (`crep_to_loopScript.sml:120-213`) over the
 width-indexed `CrepProgHOL` and `HolLoopProg` carriers. The context's two map
 fields use the reviewed canonical finite-support translation, and word fields
@@ -377,25 +424,14 @@ def compileHOLExact {width : Nat} [NeZero width]
       .seq (loopNestedSeqHOL code)
         (.seq (.assign temporary compiledValue) (compileHOLExact bodyContext bodyLive body))
   | .ite condition thenBranch elseBranch =>
-      let (code, compiledCondition, temporary, _) :=
-        compileExpHOLExact context (context.vmax + 1) live condition
       let compiledThen := compileHOLExact context live thenBranch
       let compiledElse := compileHOLExact context live elseBranch
-      loopNestedSeqHOL
-        (code ++
-          [.assign temporary compiledCondition,
-           .ite .notEqual temporary (.imm (0 : BitVec width))
-             compiledThen compiledElse live])
+      condBranchHOLExact context live condition compiledThen compiledElse
   | .while condition body =>
-      let (code, compiledCondition, temporary, _) :=
-        compileExpHOLExact context (context.vmax + 1) live condition
       let compiledBody := compileHOLExact context live body
       .loop live
-        (loopNestedSeqHOL
-          (code ++
-            [.assign temporary compiledCondition,
-             .ite .notEqual temporary (.imm (0 : BitVec width))
-               (.seq compiledBody (.continue 0)) (.break 0) live]))
+        (condBranchHOLExact context live condition
+          (.seq compiledBody (.continue 0)) (.break 0))
         live
   | .call returnInfo name arguments =>
       let label := findLabExact context name

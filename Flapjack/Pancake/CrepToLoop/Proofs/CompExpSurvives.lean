@@ -184,6 +184,44 @@ theorem survives_zipWith_assign (n : Nat) :
       simp only [List.zipWith_cons_cons, loopNestedSeqHOL, survivesHOLExact, Bool.true_and]
       exact survives_zipWith_assign n xs vs
 
+/-- The code of a conditional test preserves every live variable (Flapjack
+infrastructure for `condBranchHOLExact`). -/
+theorem condTestHOLExact_survives (ct : CrepToLoopContextExact) (l : NumSet)
+    (e : CrepExpHOL width) (n : Nat) (h : (sptLookup n l).isSome = true) :
+    survivesHOLExact n (loopNestedSeqHOL (condTestHOLExact ct l e).1) = true := by
+  unfold condTestHOLExact
+  split
+  · rename_i op left right
+    have hc := compileExpHOLExact_survives ct (ct.vmax + 1) l left n h
+    have hdom := compileExpHOLExact_domain_mono ct (ct.vmax + 1) l left n h
+    rcases hA : compileExpHOLExact ct (ct.vmax + 1) l left with ⟨c, a, t, o⟩
+    rw [hA] at hc hdom; simp only at hc hdom
+    have hc2 := compileExpHOLExact_survives ct t o right n hdom
+    rcases hB : compileExpHOLExact ct t o right with ⟨c', v', t', o'⟩
+    rw [hB] at hc2; simp only at hc2
+    simp only [condTestCmpHOLExact, hA, hB]
+    exact survives_nested_seq_append n _ _ (survives_nested_seq_append n _ _ hc hc2)
+      (by simp [loopNestedSeqHOL, survivesHOLExact])
+  · have hc := compileExpHOLExact_survives ct (ct.vmax + 1) l e n h
+    rcases hA : compileExpHOLExact ct (ct.vmax + 1) l e with ⟨cc, v', t, o⟩
+    rw [hA] at hc; simp only at hc
+    simp only [condTestDefaultHOLExact, hA]
+    exact survives_nested_seq_append n _ _ hc (by simp [loopNestedSeqHOL, survivesHOLExact])
+
+/-- `condBranchHOLExact` preserves a live variable that both branches preserve. -/
+theorem condBranchHOLExact_survives (ct : CrepToLoopContextExact) (l : NumSet)
+    (e : CrepExpHOL width) (p1 p2 : HolLoopProg width) (n : Nat)
+    (h : (sptLookup n l).isSome = true) (h1 : survivesHOLExact n p1 = true)
+    (h2 : survivesHOLExact n p2 = true) :
+    survivesHOLExact n (condBranchHOLExact ct l e p1 p2) = true := by
+  have hc := condTestHOLExact_survives ct l e n h
+  rcases hT : condTestHOLExact ct l e with ⟨code, op, tmp, ri⟩
+  rw [hT] at hc; simp only at hc
+  simp only [condBranchHOLExact, hT]
+  refine survives_nested_seq_append n _ _ hc ?_
+  simp only [loopNestedSeqHOL, survivesHOLExact, Bool.and_true, Bool.and_eq_true]
+  exact ⟨⟨h1, h2⟩, h⟩
+
 theorem compileHOLExact_survives :
     ∀ (ctxt : CrepToLoopContextExact) (l : NumSet) (p : CrepProgHOL width) (n : Nat),
       (sptLookup n l).isSome = true → survivesHOLExact n (compileHOLExact ctxt l p) = true
@@ -245,23 +283,14 @@ theorem compileHOLExact_survives :
       refine ⟨hc, compileHOLExact_survives _ _ body n ?_⟩
       rw [sptLookup_sptInsert]; split <;> simp_all
   | ctxt, l, .ite c p1 p2, n, h => by
-      have hc := compileExpHOLExact_survives ctxt (ctxt.vmax + 1) l c n h
-      rcases hA : compileExpHOLExact ctxt (ctxt.vmax + 1) l c with ⟨cc, v', t, o⟩
-      rw [hA] at hc; simp only at hc
-      simp only [compileHOLExact, hA]
-      refine survives_nested_seq_append n _ _ hc ?_
-      simp only [loopNestedSeqHOL, survivesHOLExact, Bool.true_and, Bool.and_true,
-        Bool.and_eq_true]
-      exact ⟨⟨compileHOLExact_survives ctxt l p1 n h, compileHOLExact_survives ctxt l p2 n h⟩, h⟩
+      simp only [compileHOLExact]
+      exact condBranchHOLExact_survives ctxt l c _ _ n h
+        (compileHOLExact_survives ctxt l p1 n h) (compileHOLExact_survives ctxt l p2 n h)
   | ctxt, l, .while c body, n, h => by
-      have hc := compileExpHOLExact_survives ctxt (ctxt.vmax + 1) l c n h
-      rcases hA : compileExpHOLExact ctxt (ctxt.vmax + 1) l c with ⟨cc, v', t, o⟩
-      rw [hA] at hc; simp only at hc
-      simp only [compileHOLExact, hA, survivesHOLExact,
-        Bool.and_eq_true]
+      simp only [compileHOLExact, survivesHOLExact, Bool.and_eq_true]
       have hb := compileHOLExact_survives ctxt l body n h
-      refine ⟨⟨h, h⟩, survives_nested_seq_append n _ _ hc ?_⟩
-      simp_all [loopNestedSeqHOL, survivesHOLExact]
+      exact ⟨⟨h, h⟩, condBranchHOLExact_survives ctxt l c _ _ n h
+        (by simp [survivesHOLExact, hb]) (by simp [survivesHOLExact])⟩
   | ctxt, l, .call ri nm args, n, h => by
       have hc := compileExpsHOLExact_survives ctxt (ctxt.vmax + 1) l args n h
       rcases hA : compileExpsHOLExact ctxt (ctxt.vmax + 1) l args with ⟨cc, vs, t, o⟩

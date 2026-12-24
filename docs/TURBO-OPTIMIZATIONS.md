@@ -106,6 +106,7 @@ includes the rows above it.
 | | `523368a19c` | 326.0 | 507.1 | | 226 s |
 | 5 | checked register colourings from an untrusted allocator | 294.7 | 458.5 | −9.6% | 38 s |
 | 6 | loop liveness: `break` keeps only what is live after the loop | 283.6 | 441.7 | −3.8% | 27 s |
+| 7 | conditions that are comparisons branch on the comparison | 273.8 | 426.2 | −3.4% | 26 s |
 <!-- ROWS -->
 
 ### 5. Checked register colourings from an untrusted allocator
@@ -185,6 +186,34 @@ includes the rows above it.
   `loopLive_compile_correct*` theorems keep their HOL statement shape, now about the
   modified `shrinkHOL`.
 - **Alone on `523368a19c`** (verified allocator, no colourings): 310.5 G init / 483.4 G std (−4.8% / −4.6% against 326.0 / 507.0), compile 168 s.
+
+### 7. Conditions that are comparisons branch on the comparison
+
+- **File:** `Pancake/CrepToLoop/ContextExact.lean` (`condTestCmpHOLExact`,
+  `condTestHOLExact`, `condBranchHOLExact`; used by the `If` and `While` cases of
+  `compileHOLExact`).
+- **What.** HOL's `compile_def` evaluates every condition to a word and then branches
+  on `word ≠ 0`. For `If (a < b)` that is a compare, a materialised 0/1 (two
+  assignments and a branch in `loop`), and a second compare with zero. Now a condition
+  whose top is a comparison is tested directly: both operands are compiled, and the
+  `If` of `loop` compares them (`a` in a temporary; `b` as an immediate when it is a
+  constant, else in a second temporary). Other conditions are compiled as before.
+  A constant that does not fit an instruction is legalised by `word_to_stack`, as for
+  every other `If`.
+- **Why it is sound.** The comparison's value is `1` when it holds and `0` otherwise,
+  so "value ≠ 0" and "comparison holds" agree (`wordCmpResultHOL_ne_zero`).
+- **Proof.** New module `CrepToLoop/Proofs/NCompileCorrect/CondBranch.lean` (389
+  lines): `condTest_ok` says what the test code establishes and `condBranch_eval`
+  what the whole branch does, for any two branch programs. The `If` and `While` cases
+  of `ncompile_correct` (`Proofs/NcompileCorrect.lean`, `NCompileCorrect/While.lean`)
+  now go through `condBranch_eval` and are shorter than before. Four syntactic
+  invariants each get one lemma about `condBranchHOLExact`
+  (`CompExpSurvives.lean`, `NotMemContextAssigned.lean`, `LocValueFree.lean`,
+  `Proofs/PanToWord/EveryInstOkLess.lean`). The end-to-end statement is unchanged.
+- **HOL correspondence.** The `If` and `While` cases of `compileHOLExact` deviate from
+  `compile_def` for comparison conditions only; `Test/CrepToLoopCompileExactParity.lean`
+  still checks the HOL shape for other conditions.
+- **Impact** (on top of 5 and 6): 273.8 G init / 426.2 G std, -3.4% / -3.5%.
 
 ### Functional fix: locals under `ld32` and `st32`
 

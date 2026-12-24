@@ -347,6 +347,47 @@ theorem holFmapAsFiniteSupportWitness (context : CrepToLoopContextExact) :
 
 end CrepToLoopContextWitness
 
+/-- `condBranchHOLExact` satisfies `every_prog (loop_inst_ok c)` if its branches do
+(Flapjack infrastructure for the `If` and `While` cases below). -/
+theorem everyInstOkLessCondBranch {width : Nat} [NeZero width]
+    {cWidth : Nat} [NeZero cWidth] (c : AsmConfigExact cWidth)
+    (ctxt : CrepToLoopContextExact) (ns : NumSet) (e : CrepExpHOL width)
+    (p1 p2 : HolLoopProg width)
+    (h : ctxt.target = c.isa ∧
+      crepEveryExpHOL (fun x => ∀ op es, x = .crepOp op es → es.length = 2) e)
+    (h1 : everyProgHOL (loopInstOk c) p1) (h2 : everyProgHOL (loopInstOk c) p2) :
+    everyProgHOL (loopInstOk c) (condBranchHOLExact ctxt ns e p1 p2) := by
+  have hexp := fun n ns e h' =>
+    (everyInstOkLessCrepToLoopCompileExp (width := width) c).1 ctxt n ns e ⟨h.1, h'⟩
+  have hcode : ∀ p ∈ (condTestHOLExact ctxt ns e).1, everyProgHOL (loopInstOk c) p := by
+    have he := h.2
+    clear h
+    unfold condTestHOLExact
+    split
+    · rename_i op left right
+      unfold crepEveryExpHOL at he
+      have hL := hexp (ctxt.vmax + 1) ns left he.2.1
+      rcases hA : compileExpHOLExact ctxt (ctxt.vmax + 1) ns left with ⟨c1, lv, n1, l1⟩
+      have hR := hexp n1 l1 right he.2.2
+      rcases hB : compileExpHOLExact ctxt n1 l1 right with ⟨c2, rv, n2, l2⟩
+      rw [hA] at hL; rw [hB] at hR
+      simp only [condTestCmpHOLExact, hA, hB, List.forall_mem_append, List.forall_mem_cons]
+      exact ⟨⟨hL, hR⟩, by simp [everyProgHOL, loopInstOk], by simp [everyProgHOL, loopInstOk],
+        by simp⟩
+    · have hE := hexp (ctxt.vmax + 1) ns e he
+      rcases hA : compileExpHOLExact ctxt (ctxt.vmax + 1) ns e with ⟨c1, lv, n1, l1⟩
+      rw [hA] at hE
+      simp only [condTestDefaultHOLExact, hA, List.forall_mem_append, List.forall_mem_cons]
+      exact ⟨hE, by simp [everyProgHOL, loopInstOk], by simp⟩
+  rcases hT : condTestHOLExact ctxt ns e with ⟨code, op, tmp, ri⟩
+  rw [hT] at hcode
+  simp only [condBranchHOLExact, hT]
+  rw [everyProgLoopInstOkNestedSeq]
+  simp only [List.forall_mem_append, List.forall_mem_cons]
+  refine ⟨hcode, ?_, by simp⟩
+  unfold everyProgHOL
+  exact ⟨by simp [loopInstOk], h1, h2⟩
+
 /-- Full original every_inst_ok_less_crep_to_loop_compile
 (`pan_to_wordProofScript.sml:849-884`). -/
 @[hol "cakeml/pancake/proofs/pan_to_wordProofScript.sml"
@@ -444,23 +485,15 @@ theorem everyInstOkLessCrepToLoopCompile {width : Nat} [NeZero width]
     have hF := ih (sizeOf f) (by rw [← hs]; simp; omega) ctxt ns f rfl
       ⟨ht, fun e h => he e (by rw [crepExpsOfHOL]; simp [h])⟩
     rw [compileHOLExact.eq_def]; dsimp only
-    rw [everyProgLoopInstOkNestedSeq]
-    simp only [List.forall_mem_append, List.forall_mem_cons]
-    refine ⟨hexp _ _ _ hc, by simp [everyProgHOL, loopInstOk], ?_, by simp⟩
-    unfold everyProgHOL
-    exact ⟨by simp [loopInstOk], hT, hF⟩
+    exact everyInstOkLessCondBranch c ctxt ns cond _ _ ⟨ht, hc⟩ hT hF
   case «while» cond b =>
     have hc := he cond (by rw [crepExpsOfHOL]; simp)
     have hb := ih (sizeOf b) (by rw [← hs]; simp; omega) ctxt ns b rfl
       ⟨ht, fun e h => he e (by rw [crepExpsOfHOL]; simp [h])⟩
     rw [compileHOLExact.eq_def]; dsimp only
     unfold everyProgHOL
-    refine ⟨by simp [loopInstOk], ?_⟩
-    rw [everyProgLoopInstOkNestedSeq]
-    simp only [List.forall_mem_append, List.forall_mem_cons]
-    refine ⟨hexp _ _ _ hc, by simp [everyProgHOL, loopInstOk], ?_, by simp⟩
-    unfold everyProgHOL
-    refine ⟨by simp [loopInstOk], ?_, by simp [everyProgHOL, loopInstOk]⟩
+    refine ⟨by simp [loopInstOk],
+      everyInstOkLessCondBranch c ctxt ns cond _ _ ⟨ht, hc⟩ ?_ (by simp [everyProgHOL, loopInstOk])⟩
     unfold everyProgHOL
     exact ⟨by simp [loopInstOk], hb, by simp [everyProgHOL, loopInstOk]⟩
   case call ri name args =>

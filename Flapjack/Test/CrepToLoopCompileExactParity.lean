@@ -114,7 +114,8 @@ example : compileHOLExact context live
       .seq (.assign 5 (.const 1))
         (.seq (.ite .notEqual 5 (.imm (0 : BitVec 8)) (.break 2) .tick live)
           .skip) := by
-  simp [compileHOLExact, compileExpHOLExact, context, HolFiniteMapExact.empty,
+  simp [compileHOLExact, condBranchHOLExact, condTestHOLExact, condTestDefaultHOLExact,
+    compileExpHOLExact, context, HolFiniteMapExact.empty,
     loopNestedSeqHOL, live]
 
 example : compileHOLExact context live
@@ -123,7 +124,8 @@ example : compileHOLExact context live
         (.seq (.assign 5 (.const 1))
           (.seq (.ite .notEqual 5 (.imm (0 : BitVec 8))
             (.seq (.break 2) (.continue 0)) (.break 0) live) .skip)) live := by
-  simp [compileHOLExact, compileExpHOLExact, context, HolFiniteMapExact.empty,
+  simp [compileHOLExact, condBranchHOLExact, condTestHOLExact, condTestDefaultHOLExact,
+    compileExpHOLExact, context, HolFiniteMapExact.empty,
     loopNestedSeqHOL, live]
 
 example : compileHOLExact context live

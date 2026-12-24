@@ -2,6 +2,7 @@ module
 
 public import Flapjack.Pancake.CrepToLoop.Proofs.CompExpPreservesEval
 public import Flapjack.Pancake.CrepToLoop.Proofs.NCompileCorrect.Property
+public import Flapjack.Pancake.CrepToLoop.Proofs.NCompileCorrect.CondBranch
 public import Flapjack.Pancake.CrepToLoop.Proofs.NCompileCorrect.Seq
 public import Flapjack.Pancake.CrepToLoop.Proofs.NCompileCorrect.Primitive
 public import Flapjack.Pancake.Semantics.LoopProps.CompSyntaxOkLemmas
@@ -102,69 +103,19 @@ theorem crepToLoop_ncompile_correct_if {width : Nat} [NeZero width] {σ : Type} 
   cases x with
   | word w =>
   simp only [hev] at he
-  rcases hC : compileExpHOLExact ctxt (ctxt.vmax + 1) l e with ⟨np, le, tmp, nl⟩
-  obtain ⟨ck, st, h1, h1v, h1s, h1m, h1g, h1c, h1l⟩ :=
-    crepToLoop_comp_exp_preserves_eval v1 e (.word w) t ctxt (ctxt.vmax + 1) l np le tmp nl
-      ⟨hev, hs, hm, hg, hc, hl, hC, Nat.lt_succ_self _⟩
-  obtain ⟨hokA, htA, hlA⟩ := compile_exp_out_rel ctxt (ctxt.vmax + 1) l e np le tmp nl hC
-  -- `st with locals := insert tmp (Word w) st.locals` satisfies `locals_rel ctxt l`
-  have hl' : crepToLoopLocalsRelExact ctxt l v1.locals
-      (LoopSemStateFiniteExact.setVar tmp (.word w) st).locals := by
-    refine ⟨h1l.1, h1l.2.1, fun k hk => ?_, fun vn val hval => ?_⟩
-    · have hnl : sptDomain nl k := hlA ▸ cut_sets_union_domain_subset _ l hokA k hk
-      exact (sptMem_sptInsert k tmp _ _).mpr (Or.inr (h1l.2.2.1 k hnl))
-    · obtain ⟨n, hn1, hn2, _⟩ := hl.2.2.2 vn val hval
-      obtain ⟨n', hn1', _, hn3'⟩ := h1l.2.2.2 vn val hval
-      have hnn : n' = n := Option.some.inj (hn1'.symm.trans hn1)
-      subst hnn
-      have hle := h1l.2.1 vn n' hn1'
-      refine ⟨n', hn1', hn2, ?_⟩
-      simp only [LoopSemStateFiniteExact.setVar, sptLookup_sptInsert]
-      rw [ite_eq_right (by omega)]
-      exact hn3'
+  obtain ⟨ck, n, st, h1s, h1m, h1g, h1c, h1l, hbr⟩ :=
+    condBranch_eval ctxt l v1 e w t (compileHOLExact ctxt l c1) (compileHOLExact ctxt l c2)
+      hev hs hm hg hc hl
   obtain ⟨ck', res1, t1, h2, h2s, h2m, h2g, h2c, h2r, h2l⟩ :=
-    ih w hev res s1 (LoopSemStateFiniteExact.setVar tmp (.word w) st) ctxt l
-      he hne h1s h1m h1g h1c hl'
+    ih w hev res s1 st ctxt l he hne h1s h1m h1g h1c h1l
   have hcomp : compileHOLExact ctxt l (.ite e c1 c2) =
-      loopNestedSeqHOL (np ++
-        [.assign tmp le,
-         .ite .notEqual tmp (.imm (0 : BitVec width))
-           (compileHOLExact ctxt l c1) (compileHOLExact ctxt l c2) l]) := by
-    rw [compileHOLExact, hC]
+      condBranchHOLExact ctxt l e (compileHOLExact ctxt l c1) (compileHOLExact ctxt l c2) := by
+    rw [compileHOLExact]
+  have hsel : (if w ≠ 0 then compileHOLExact ctxt l c1 else compileHOLExact ctxt l c2) =
+      compileHOLExact ctxt l (if w ≠ 0 then c1 else c2) := by split <;> rfl
   rw [hcomp]
-  -- the `Assign tmp le; If NotEqual tmp (Imm 0w) ...` tail from any clock extension
-  have htail : ∀ k, LoopSemStateFiniteExact.evaluate
-      (loopNestedSeqHOL
-        [.assign tmp le,
-         .ite .notEqual tmp (.imm (0 : BitVec width))
-           (compileHOLExact ctxt l c1) (compileHOLExact ctxt l c2) l])
-      { st with clock := st.clock + k } =
-      LoopSemStateFiniteExact.cutRes l
-        (LoopSemStateFiniteExact.evaluate (compileHOLExact ctxt l (if w ≠ 0 then c1 else c2))
-          { LoopSemStateFiniteExact.setVar tmp (.word w) st with clock := st.clock + k }) := by
-    intro k
-    have hle : LoopSemStateFiniteExact.eval { st with clock := st.clock + k } le =
-        some (.word w) := by
-      rw [LoopSemStateFiniteExact.eval_upd_clock_eq]; simpa [wlabWlocExact] using h1v
-    simp only [loopNestedSeqHOL, LoopSemStateFiniteExact.evaluate_seq]
-    simp only [LoopSemStateFiniteExact.evaluate, hle]
-    simp only [LoopSemStateFiniteExact.setVar, sptLookup_sptInsert, ite_true,
-      LoopSemStateFiniteExact.getVarImm, Compiler.Encoders.Asm.wordCmpHOL]
-    by_cases hw : w = 0
-    · simp only [hw, beq_self_eq_true, Bool.not_true, Bool.false_eq_true, ite_false,
-        ne_eq, not_true_eq_false]
-      split <;> rename_i h <;> exact h.symm
-    · have hb : (w == 0) = false := by simpa using hw
-      simp only [hb, Bool.not_false, ite_true, ne_eq, hw, not_false_eq_true]
-      split <;> rename_i h <;> exact h.symm
-  have h1k : ∀ k, LoopSemStateFiniteExact.evaluate (loopNestedSeqHOL np)
-      { t with clock := t.clock + (ck + k) } = (none, { st with clock := st.clock + k }) := by
-    intro k
-    have := LoopSemStateFiniteExact.evaluate_add_clock_eq _ _ _ _ k h1 (by simp)
-    simpa [Nat.add_assoc] using this
   have h2' : LoopSemStateFiniteExact.evaluate (compileHOLExact ctxt l (if w ≠ 0 then c1 else c2))
-      { LoopSemStateFiniteExact.setVar tmp (.word w) st with clock := st.clock + ck' } =
-        (res1, t1) := h2
+      { st with clock := st.clock + ck' } = (res1, t1) := h2
   cases res with
   | none =>
     have hr1 : res1 = none := by simpa [resultToLoop] using h2r
@@ -172,38 +123,19 @@ theorem crepToLoop_ncompile_correct_if {width : Nat} [NeZero width] {σ : Type} 
     have h2l' : crepToLoopLocalsRelExact ctxt l s1.locals t1.locals := h2l
     have h2k : LoopSemStateFiniteExact.evaluate
         (compileHOLExact ctxt l (if w ≠ 0 then c1 else c2))
-        { LoopSemStateFiniteExact.setVar tmp (.word w) st with clock := st.clock + (ck' + 1) } =
-          (none, { t1 with clock := t1.clock + 1 }) := by
-      have := LoopSemStateFiniteExact.evaluate_add_clock_eq _ _ _ _ 1 h2' (by simp)
+        { st with clock := st.clock + (ck' + n) } =
+          (none, { t1 with clock := t1.clock + n }) := by
+      have := LoopSemStateFiniteExact.evaluate_add_clock_eq _ _ _ _ n h2' (by simp)
       simpa [Nat.add_assoc] using this
-    have hsub : LoopSemStateFiniteExact.sptSubsetLive l t1.locals := h2l'.2.2.1
-    have hcut : LoopSemStateFiniteExact.cutRes l (none, { t1 with clock := t1.clock + 1 }) =
-        (none, { t1 with locals := sptInter t1.locals l }) := by
-      rw [LoopSemStateFiniteExact.cutRes]
-      simp only
-      rw [LoopSemStateFiniteExact.cutState_of_subset l { t1 with clock := t1.clock + 1 } hsub]
-      simp [LoopSemStateFiniteExact.decClock]
-    refine ⟨ck + (ck' + 1), none, { t1 with locals := sptInter t1.locals l }, ?_, h2s, h2m,
-      h2g, h2c, rfl, ?_⟩
-    · rw [LoopSemStateFiniteExact.evaluate_nested_seq_append_none np _ _ _ (h1k (ck' + 1)),
-        htail, h2k, hcut]
-    · refine ⟨h2l'.1, h2l'.2.1, fun k hk => ?_, fun vn val hval => ?_⟩
-      · have hk' : (sptLookup k l).isSome := hk
-        show (sptLookup k (sptInter t1.locals l)).isSome
-        rw [sptLookup_sptInter, ite_eq_left hk']
-        exact hsub k hk
-      · obtain ⟨n, hn1, hn2, hn3⟩ := h2l'.2.2.2 vn val hval
-        have hnl : (sptLookup n l).isSome := hn2
-        refine ⟨n, hn1, hn2, ?_⟩
-        show sptLookup n (sptInter t1.locals l) = _
-        rw [sptLookup_sptInter, ite_eq_left hnl]
-        exact hn3
+    refine ⟨ck + (ck' + n), none, { t1 with locals := interN l n t1.locals }, ?_, h2s, h2m,
+      h2g, h2c, rfl, locals_rel_interN ctxt l s1.locals t1.locals n h2l'⟩
+    rw [hbr, hsel, h2k]
+    exact cutResN_none ctxt l s1.locals t1 h2l' n 0
   | some r =>
     obtain ⟨x, hx⟩ : ∃ x, res1 = some x := by
       cases r <;> simp only [resultToLoop] at h2r <;> exact ⟨_, h2r⟩
     refine ⟨ck + ck', res1, t1, ?_, h2s, h2m, h2g, h2c, h2r, h2l⟩
-    rw [LoopSemStateFiniteExact.evaluate_nested_seq_append_none np _ _ _ (h1k ck'), htail, h2', hx]
-    rfl
+    rw [hbr, hsel, h2', hx, cutResN_some]
 
 
 /-- `ncompile_correct`, case `Return es` (`crep_to_loopProofScript.sml:110-134`
@@ -671,23 +603,4 @@ theorem crepToLoop_ncompile_correct_assign {width : Nat} [NeZero width] {σ : Ty
           · simpa only [CrepSemHOLState.setVar, LoopSemStateFiniteExact.setVar] using hm'
           · simpa only [CrepSemHOLState.setVar, LoopSemStateFiniteExact.setVar] using hg'
           · simpa only [CrepSemHOLState.setVar, LoopSemStateFiniteExact.setVar] using hc'
-/-- The `locals_rel_def` / `domain_inter` step of HOL's While case: the
-locals relation survives intersection with the live set. This helper has no
-standalone HOL declaration. -/
-theorem locals_rel_inter {width : Nat} [NeZero width] (ctxt : CrepToLoopContextExact)
-    (l : NumSet) (sl : HolFiniteMapExact Nat (HolWordLab width)) (tl : Spt (WordLocW width))
-    (h : crepToLoopLocalsRelExact ctxt l sl tl) :
-    crepToLoopLocalsRelExact ctxt l sl (sptInter tl l) := by
-  refine ⟨h.1, h.2.1, fun k hk => ?_, fun vn val hval => ?_⟩
-  · have hk' : (sptLookup k l).isSome := hk
-    show (sptLookup k (sptInter tl l)).isSome
-    rw [sptLookup_sptInter, ite_eq_left hk']
-    exact h.2.2.1 k hk
-  · obtain ⟨n, hn1, hn2, hn3⟩ := h.2.2.2 vn val hval
-    have hnl : (sptLookup n l).isSome := hn2
-    refine ⟨n, hn1, hn2, ?_⟩
-    show sptLookup n (sptInter tl l) = _
-    rw [sptLookup_sptInter, ite_eq_left hnl]
-    exact hn3
-
 end Flapjack
