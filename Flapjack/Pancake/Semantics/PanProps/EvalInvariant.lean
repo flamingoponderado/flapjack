@@ -216,18 +216,8 @@ theorem evalHOLExact_emptyLocalsHOLExact {width : Nat} {σ : Type} [NeZero width
     | some values =>
         have hstate := evalListFieldsHOLExact_transfer_of_pointwise state fields values ih2 he
         rw [hstate] at heval; cases heval
-  case case9 =>
-    rename_i name fields info hlookup hnames fieldValues heval hcheck ih2
-    intro v h
-    cases he : evalListFieldsHOLExact (emptyLocalsHOLExact state) fields with
-    | none => simp only [evalHOLExact, emptyLocalsHOLExact_structs, hlookup, hnames, he] at h; cases h
-    | some fv' =>
-        have hstate := evalListFieldsHOLExact_transfer_of_pointwise state fields fv' ih2 he
-        simp only [evalHOLExact, emptyLocalsHOLExact_structs, hlookup, hnames, he] at h
-        simp only [evalHOLExact, hlookup, hnames, hstate]
-        exact h
-  case case10 =>
-    rename_i name fields info hlookup hnames fieldValues heval hcheckfalse ih2
+  case case9 | case10 =>
+    rename_i name fields info hlookup hnames fieldValues heval _ ih2
     intro v h
     cases he : evalListFieldsHOLExact (emptyLocalsHOLExact state) fields with
     | none => simp only [evalHOLExact, emptyLocalsHOLExact_structs, hlookup, hnames, he] at h; cases h
@@ -240,23 +230,8 @@ theorem evalHOLExact_emptyLocalsHOLExact {width : Nat} {σ : Type} [NeZero width
     rename_i name fields info hlookup hnotnames
     intro v h
     simp only [evalHOLExact, emptyLocalsHOLExact_structs, hlookup, hnotnames] at h; cases h
-  case case12 =>
-    rename_i name value structName values hstruct hisSome ih
-    intro v h
-    cases hw : evalHOLExact (emptyLocalsHOLExact state) value with
-    | none => rw [evalHOLExact, hw] at h; cases h
-    | some w =>
-        have hs := ih w hw
-        cases w with
-        | val wv =>
-            cases wv with
-            | word _ => rw [evalHOLExact, hw] at h; cases h
-        | rStruct vals => rw [evalHOLExact, hw] at h; cases h
-        | nStruct sn vals =>
-            simp only [evalHOLExact, hw, emptyLocalsHOLExact_structs] at h
-            simp only [evalHOLExact, hs]; exact h
-  case case13 =>
-    rename_i name value structName values hstruct hnotSome ih
+  case case12 | case13 =>
+    rename_i name value structName values hstruct _ ih
     intro v h
     cases hw : evalHOLExact (emptyLocalsHOLExact state) value with
     | none => rw [evalHOLExact, hw] at h; cases h
@@ -314,7 +289,7 @@ theorem evalHOLExact_emptyLocalsHOLExact {width : Nat} {σ : Type} [NeZero width
     rename_i shape address hnotwf
     intro v h
     simp only [evalHOLExact, emptyLocalsHOLExact_structs, hnotwf] at h; cases h
-  case case18 =>
+  case case18 | case20 =>
     rename_i address word hword ih
     intro v h
     cases hw : evalHOLExact (emptyLocalsHOLExact state) address with
@@ -330,7 +305,7 @@ theorem evalHOLExact_emptyLocalsHOLExact {width : Nat} {σ : Type} [NeZero width
                 simp only [evalHOLExact, hs]; exact h
         | rStruct vals => rw [evalHOLExact, hw] at h; cases h
         | nStruct nm vals => rw [evalHOLExact, hw] at h; cases h
-  case case19 =>
+  case case19 | case21 =>
     rename_i address hno ih
     intro v h
     cases hw : evalHOLExact (emptyLocalsHOLExact state) address with
@@ -342,36 +317,8 @@ theorem evalHOLExact_emptyLocalsHOLExact {width : Nat} {σ : Type} [NeZero width
             | word bits => exact (hno bits (ih (.val (.word bits)) hw)).elim
         | rStruct vals => rw [evalHOLExact, hw] at h; cases h
         | nStruct nm vals => rw [evalHOLExact, hw] at h; cases h
-  case case20 =>
-    rename_i address word hword ih
-    intro v h
-    cases hw : evalHOLExact (emptyLocalsHOLExact state) address with
-    | none => rw [evalHOLExact, hw] at h; cases h
-    | some w =>
-        have hs := ih w hw
-        cases w with
-        | val wv =>
-            cases wv with
-            | word _ =>
-                simp only [evalHOLExact, hw, emptyLocalsHOLExact_memaddrs,
-                  emptyLocalsHOLExact_memory, emptyLocalsHOLExact_be] at h
-                simp only [evalHOLExact, hs]; exact h
-        | rStruct vals => rw [evalHOLExact, hw] at h; cases h
-        | nStruct nm vals => rw [evalHOLExact, hw] at h; cases h
-  case case21 =>
-    rename_i address hno ih
-    intro v h
-    cases hw : evalHOLExact (emptyLocalsHOLExact state) address with
-    | none => rw [evalHOLExact, hw] at h; cases h
-    | some w =>
-        cases w with
-        | val wv =>
-            cases wv with
-            | word bits => exact (hno bits (ih (.val (.word bits)) hw)).elim
-        | rStruct vals => rw [evalHOLExact, hw] at h; cases h
-        | nStruct nm vals => rw [evalHOLExact, hw] at h; cases h
-  case case22 =>
-    rename_i operator arguments values heval hall ih3
+  case case22 | case23 | case25 | case26 =>
+    rename_i operator arguments values heval _ ih3
     intro v h
     cases he : evalListHOLExact (emptyLocalsHOLExact state) arguments with
     | none => rw [evalHOLExact, he] at h; cases h
@@ -381,18 +328,7 @@ theorem evalHOLExact_emptyLocalsHOLExact {width : Nat} {σ : Type} [NeZero width
         subst hv
         simp only [evalHOLExact, he] at h
         simp only [evalHOLExact, heval]; exact h
-  case case23 =>
-    rename_i operator arguments values heval hnotall ih3
-    intro v h
-    cases he : evalListHOLExact (emptyLocalsHOLExact state) arguments with
-    | none => rw [evalHOLExact, he] at h; cases h
-    | some values' =>
-        have hstate := evalListHOLExact_transfer_of_pointwise state arguments values' ih3 he
-        have hv : values' = values := by rw [hstate] at heval; exact Option.some.inj heval
-        subst hv
-        simp only [evalHOLExact, he] at h
-        simp only [evalHOLExact, heval]; exact h
-  case case24 =>
+  case case24 | case27 =>
     rename_i operator arguments hnone ih3
     intro v h
     cases he : evalListHOLExact (emptyLocalsHOLExact state) arguments with
@@ -400,37 +336,7 @@ theorem evalHOLExact_emptyLocalsHOLExact {width : Nat} {σ : Type} [NeZero width
     | some values' =>
         have hstate := evalListHOLExact_transfer_of_pointwise state arguments values' ih3 he
         rw [hstate] at hnone; cases hnone
-  case case25 =>
-    rename_i operator arguments values heval hall ih3
-    intro v h
-    cases he : evalListHOLExact (emptyLocalsHOLExact state) arguments with
-    | none => rw [evalHOLExact, he] at h; cases h
-    | some values' =>
-        have hstate := evalListHOLExact_transfer_of_pointwise state arguments values' ih3 he
-        have hv : values' = values := by rw [hstate] at heval; exact Option.some.inj heval
-        subst hv
-        simp only [evalHOLExact, he] at h
-        simp only [evalHOLExact, heval]; exact h
-  case case26 =>
-    rename_i operator arguments values heval hnotall ih3
-    intro v h
-    cases he : evalListHOLExact (emptyLocalsHOLExact state) arguments with
-    | none => rw [evalHOLExact, he] at h; cases h
-    | some values' =>
-        have hstate := evalListHOLExact_transfer_of_pointwise state arguments values' ih3 he
-        have hv : values' = values := by rw [hstate] at heval; exact Option.some.inj heval
-        subst hv
-        simp only [evalHOLExact, he] at h
-        simp only [evalHOLExact, heval]; exact h
-  case case27 =>
-    rename_i operator arguments hnone ih3
-    intro v h
-    cases he : evalListHOLExact (emptyLocalsHOLExact state) arguments with
-    | none => rw [evalHOLExact, he] at h; cases h
-    | some values' =>
-        have hstate := evalListHOLExact_transfer_of_pointwise state arguments values' ih3 he
-        rw [hstate] at hnone; cases hnone
-  case case28 =>
+  case case28 | case30 =>
     rename_i operator left right lw rw hright hleft ihL ihR
     intro v h
     cases hl : evalHOLExact (emptyLocalsHOLExact state) left with
@@ -455,57 +361,7 @@ theorem evalHOLExact_emptyLocalsHOLExact {width : Nat} {σ : Type} [NeZero width
                     | nStruct nm vals => simp only [evalHOLExact, hl, hr] at h; cases h
             | rStruct vals => simp only [evalHOLExact, hl, hr] at h; cases h
             | nStruct nm vals => simp only [evalHOLExact, hl, hr] at h; cases h
-  case case29 =>
-    rename_i operator left right hno ihL ihR
-    intro v h
-    cases hl : evalHOLExact (emptyLocalsHOLExact state) left with
-    | none => simp only [evalHOLExact, hl] at h; cases h
-    | some lv =>
-        have hsl := ihL lv hl
-        cases hr : evalHOLExact (emptyLocalsHOLExact state) right with
-        | none => simp only [evalHOLExact, hl, hr] at h; cases h
-        | some rv =>
-            have hsr := ihR rv hr
-            cases lv with
-            | val lwv =>
-                cases lwv with
-                | word _ =>
-                    cases rv with
-                    | val rwv =>
-                        cases rwv with
-                        | word _ =>
-                            simp only [evalHOLExact, hl, hr] at h
-                            simp only [evalHOLExact, hsl, hsr]; exact h
-                    | rStruct vals => simp only [evalHOLExact, hl, hr] at h; cases h
-                    | nStruct nm vals => simp only [evalHOLExact, hl, hr] at h; cases h
-            | rStruct vals => simp only [evalHOLExact, hl, hr] at h; cases h
-            | nStruct nm vals => simp only [evalHOLExact, hl, hr] at h; cases h
-  case case30 =>
-    rename_i operator left right lw rw hright hleft ihL ihR
-    intro v h
-    cases hl : evalHOLExact (emptyLocalsHOLExact state) left with
-    | none => simp only [evalHOLExact, hl] at h; cases h
-    | some lv =>
-        have hsl := ihL lv hl
-        cases hr : evalHOLExact (emptyLocalsHOLExact state) right with
-        | none => simp only [evalHOLExact, hl, hr] at h; cases h
-        | some rv =>
-            have hsr := ihR rv hr
-            cases lv with
-            | val lwv =>
-                cases lwv with
-                | word _ =>
-                    cases rv with
-                    | val rwv =>
-                        cases rwv with
-                        | word _ =>
-                            simp only [evalHOLExact, hl, hr] at h
-                            simp only [evalHOLExact, hsl, hsr]; exact h
-                    | rStruct vals => simp only [evalHOLExact, hl, hr] at h; cases h
-                    | nStruct nm vals => simp only [evalHOLExact, hl, hr] at h; cases h
-            | rStruct vals => simp only [evalHOLExact, hl, hr] at h; cases h
-            | nStruct nm vals => simp only [evalHOLExact, hl, hr] at h; cases h
-  case case31 =>
+  case case29 | case31 =>
     rename_i operator left right hno ihL ihR
     intro v h
     cases hl : evalHOLExact (emptyLocalsHOLExact state) left with
