@@ -388,7 +388,8 @@ theorem wordToStackStackAsmNameCodeBufferWrite {width : Nat} [NeZero width]
   subst perf
   simp only [compNative, wReg1, wReg2]
   split_ifs
-  all_goals simp only [loadName, stackAsmName, regName, List.append_nil, List.nil_append, List.cons_append]
+  all_goals simp only [loadName, stackAsmName, regName, List.append_nil, List.nil_append,
+    List.cons_append]
   all_goals repeat' apply And.intro
   all_goals first | trivial | omega
 
@@ -411,7 +412,8 @@ theorem wordToStackStackAsmNameDataBufferWrite {width : Nat} [NeZero width]
   subst perf
   simp only [compNative, wReg1, wReg2]
   split_ifs
-  all_goals simp only [loadName, stackAsmName, regName, List.append_nil, List.nil_append, List.cons_append]
+  all_goals simp only [loadName, stackAsmName, regName, List.append_nil, List.nil_append,
+    List.cons_append]
   all_goals repeat' apply And.intro
   all_goals first | trivial | omega
 

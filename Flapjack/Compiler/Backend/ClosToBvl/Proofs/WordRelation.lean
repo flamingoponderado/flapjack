@@ -90,7 +90,10 @@ theorem doWordApp_primitives {maxApp : Nat} {f : HolFiniteMapExact Nat Nat}
         repeat' first | (simp only [ClosSem.intToByte] at run ⊢)
         repeat' (split at run <;> simp_all)
         repeat' first | (rcases run with ⟨_, rfl⟩)
-        repeat' first | exact vRel.number _ | exact vRel.word64 _ | exact (vRel_bool_iff _ _ _ _ _ (.number 0) _).1.mpr rfl
+        repeat' first
+          | exact vRel.number _
+          | exact vRel.word64 _
+          | exact (vRel_bool_iff _ _ _ _ _ (.number 0) _).1.mpr rfl
       | cons c args =>
         cases args with
         | nil =>

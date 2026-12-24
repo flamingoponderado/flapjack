@@ -1370,7 +1370,8 @@ theorem opByteArrays {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F
   case inr.inr.inr.inl =>
     have originalApplied := applied
     rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨z, zs⟩⟩⟩
-    all_goals (repeat' first | simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied)
+    all_goals (repeat' first | simp [FlatSem.doApp, FlatSem.doAppNumeric,
+      FlatSem.doAppMemory] at applied)
     rcases forall₂_reverse_pair related with ⟨_, _, rfl, ptrRel, idxRel⟩
     cases ptrRel
     all_goals (repeat' first | simp at applied)
@@ -1395,7 +1396,8 @@ theorem opByteArrays {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F
   case inr.inr.inr.inr.inl =>
     have originalApplied := applied
     rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨q, _ | ⟨z, zs⟩⟩⟩⟩
-    all_goals (repeat' first | simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied)
+    all_goals (repeat' first | simp [FlatSem.doApp, FlatSem.doAppNumeric,
+      FlatSem.doAppMemory] at applied)
     rcases forall₂_reverse_triple related with ⟨_, _, _, rfl, ptrRel, idxRel, byteRel⟩
     cases ptrRel
     all_goals (repeat' first | simp at applied)
@@ -1432,7 +1434,8 @@ theorem opByteArrays {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F
   case inr.inr.inr.inr.inr =>
     have originalApplied := applied
     rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨q, _ | ⟨z, zs⟩⟩⟩⟩
-    all_goals (repeat' first | simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied)
+    all_goals (repeat' first | simp [FlatSem.doApp, FlatSem.doAppNumeric,
+      FlatSem.doAppMemory] at applied)
     rcases forall₂_reverse_triple related with ⟨_, _, _, rfl, ptrRel, idxRel, byteRel⟩
     cases ptrRel
     all_goals (repeat' first | simp at applied)
@@ -1512,7 +1515,8 @@ theorem opArrays {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
   case inr.inr.inr.inl =>
     have originalApplied := applied
     rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨z, zs⟩⟩⟩
-    all_goals (repeat' first | simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied)
+    all_goals (repeat' first | simp [FlatSem.doApp, FlatSem.doAppNumeric,
+      FlatSem.doAppMemory] at applied)
     rcases forall₂_reverse_pair related with ⟨_, _, rfl, ptrRel, idxRel⟩
     cases ptrRel
     all_goals (repeat' first | simp at applied)
@@ -1626,7 +1630,8 @@ theorem opArrays {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
   case inr.inr.inr.inr.inr.inr =>
     have originalApplied := applied
     rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨q, _ | ⟨z, zs⟩⟩⟩⟩
-    all_goals (repeat' first | simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied)
+    all_goals (repeat' first | simp [FlatSem.doApp, FlatSem.doAppNumeric,
+      FlatSem.doAppMemory] at applied)
     rcases forall₂_reverse_triple related with ⟨w, _, _, rfl, ptrRel, idxRel, valRel⟩
     cases ptrRel
     all_goals (repeat' first | simp at applied)
@@ -1675,7 +1680,8 @@ theorem opArrays {C F : Type} (op : FlatLang.Op) (source : FlatSem.State C F)
   case inr.inr.inr.inr.inr.inl =>
     have originalApplied := applied
     rcases vs with _ | ⟨v, _ | ⟨u, _ | ⟨q, _ | ⟨z, zs⟩⟩⟩⟩
-    all_goals (repeat' first | simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory] at applied)
+    all_goals (repeat' first | simp [FlatSem.doApp, FlatSem.doAppNumeric,
+      FlatSem.doAppMemory] at applied)
     rcases forall₂_reverse_triple related with ⟨w, _, _, rfl, ptrRel, idxRel, valRel⟩
     cases ptrRel
     all_goals (repeat' first | simp at applied)

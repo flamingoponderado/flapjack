@@ -34,7 +34,8 @@ theorem doApp_consExtend {C F : Type} (tag : Nat) (args : List DataSem.Value)
         cases rest with
         | nil => simp [BviSem.doApp, BviSem.doAppFallback, BviSem.doAppAux, BvlSem.doApp, BvlSem.applyBlock] at run
         | cons d tail =>
-          cases a <;> (simp [dataToBviValue, BviSem.doApp, BviSem.doAppFallback, BviSem.doAppAux, BvlSem.doApp, BvlSem.applyBlock] at run)
+          cases a <;> (simp [dataToBviValue, BviSem.doApp, BviSem.doAppFallback,
+            BviSem.doAppAux, BvlSem.doApp, BvlSem.applyBlock] at run)
           case block ts oldTag fields =>
             cases b <;> (simp [dataToBviValue] at run)
             case number lower =>

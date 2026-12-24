@@ -148,7 +148,13 @@ theorem wordToStackStackAsmRemove {width : Nat} [NeZero width]
                         popHandlerNative, stackAsmRemove, named, true_and,
                         stackHandlerArgsNative]
                       repeat' apply And.intro
-                      all_goals first | exact hd.1 | exact liveSafe  | apply argumentSafe | apply retSafe | apply handleSafe | trivial
+                      all_goals first
+                        | exact hd.1
+                        | exact liveSafe
+                        | apply argumentSafe
+                        | apply retSafe
+                        | apply handleSafe
+                        | trivial
   | _ =>
       simp only [compNative, wRegWrite1Native, wReg1, wReg2, seqStackFreeNative]
       try split_ifs

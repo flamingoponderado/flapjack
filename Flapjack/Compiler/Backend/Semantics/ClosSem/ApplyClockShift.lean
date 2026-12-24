@@ -50,7 +50,8 @@ theorem applyMemory_addClock {C F : Type} (op : ClosLang.MemOp) (args : List Val
   repeat' split
   all_goals simp_all [Option.map_bind, Function.comp_def]
   all_goals try omega
-  all_goals (repeat' (congr 1; funext value; cases value <;> simp [Option.map_bind, Function.comp_def]))
+  all_goals (repeat' (congr 1; funext value; cases value <;>
+    simp [Option.map_bind, Function.comp_def]))
 
 
 /-- Add clock to the state in a successful primitive result. -/

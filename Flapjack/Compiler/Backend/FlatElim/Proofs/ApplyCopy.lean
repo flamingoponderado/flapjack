@@ -231,7 +231,8 @@ theorem doApp_some_flatStateRel_copyStrAw8 {C F G : Type} (reachable : NumSet)
             cases rest with
             | cons other rest => simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory, FlatSem.doAppData, FlatSem.doAppCopy] at run
             | nil =>
-              cases first <;> simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory, FlatSem.doAppData, FlatSem.doAppCopy] at run
+              cases first <;> simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory,
+                FlatSem.doAppData, FlatSem.doAppCopy] at run
               case litv lit =>
                 cases lit <;> try simp at run
                 case strLit str =>
@@ -310,7 +311,8 @@ theorem doApp_some_flatStateRel_copyAw8Aw8 {C F G : Type} (reachable : NumSet)
             cases rest with
             | cons other rest => simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory, FlatSem.doAppData, FlatSem.doAppCopy] at run
             | nil =>
-              cases first <;> simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory, FlatSem.doAppData, FlatSem.doAppCopy] at run
+              cases first <;> simp [FlatSem.doApp, FlatSem.doAppNumeric, FlatSem.doAppMemory,
+                FlatSem.doAppData, FlatSem.doAppCopy] at run
               case loc sourceFlag sourceAddress =>
                 cases second <;> try simp at run
                 case litv lit =>

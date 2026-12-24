@@ -56,7 +56,8 @@ theorem applyMemory_setCode {C F : Type} (op : ClosLang.MemOp) (args : List BvlS
   repeat' split
   all_goals simp_all [Option.map_bind, Function.comp_def]
   all_goals try omega
-  all_goals (repeat' (congr 1; funext value; cases value <;> simp [Option.map_bind, Function.comp_def]))
+  all_goals (repeat' (congr 1; funext value; cases value <;>
+    simp [Option.map_bind, Function.comp_def]))
 
 
 

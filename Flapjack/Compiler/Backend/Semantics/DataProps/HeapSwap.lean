@@ -116,7 +116,9 @@ theorem doAppAux_error_resource {C F : Type} (op : ClosLang.Op)
   simp only [doAppAux] at run ⊢
   repeat' (split <;> simp_all)
   all_goals cases original : applyNonFfi op values state <;> simp_all
-  have changed := applyNonFfi_none_resource op values state safe peak mx stack localsSize locals space original; simp_all
+  have changed := applyNonFfi_none_resource op values state safe peak mx stack
+    localsSize locals space original
+  simp_all
 
 /-- The space-and-auxiliary path preserves errors under resource updates.
 This assembles the corresponding cases of the HOL primitive swap proof. -/

@@ -266,7 +266,8 @@ theorem wordToStackRegBoundInstall {width : Nat} [NeZero width]
   simp only [callArgConventionHOL, Bool.and_eq_true, beq_iff_eq] at calls
   simp only [compNative, wReg1, wReg2]
   split_ifs
-  all_goals simp only [wStackLoadNative, regBound, List.append_nil, List.nil_append, List.cons_append]
+  all_goals simp only [wStackLoadNative, regBound, List.append_nil, List.nil_append,
+    List.cons_append]
   all_goals repeat' apply And.intro
   all_goals first  | omega
 
@@ -282,7 +283,8 @@ theorem wordToStackRegBoundCodeBufferWrite {width : Nat} [NeZero width]
   subst perf
   simp only [compNative, wReg1, wReg2]
   split_ifs
-  all_goals simp only [wStackLoadNative, regBound, List.append_nil, List.nil_append, List.cons_append]
+  all_goals simp only [wStackLoadNative, regBound, List.append_nil, List.nil_append,
+    List.cons_append]
   all_goals repeat' apply And.intro
   all_goals first  | omega
 
@@ -298,7 +300,8 @@ theorem wordToStackRegBoundDataBufferWrite {width : Nat} [NeZero width]
   subst perf
   simp only [compNative, wReg1, wReg2]
   split_ifs
-  all_goals simp only [wStackLoadNative, regBound, List.append_nil, List.nil_append, List.cons_append]
+  all_goals simp only [wStackLoadNative, regBound, List.append_nil, List.nil_append,
+    List.cons_append]
   all_goals repeat' apply And.intro
   all_goals first  | omega
 

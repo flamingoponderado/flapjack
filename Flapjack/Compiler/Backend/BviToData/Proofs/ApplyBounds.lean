@@ -30,7 +30,8 @@ theorem doApp_boundsCheckByte {C F : Type} (loose : Bool) (args : List DataSem.V
       cases rest with
       | cons c rest => simp [BviSem.doApp, BviSem.doAppFallback, BviSem.doAppAux, BvlSem.doApp, BvlSem.applyMemory] at run
       | nil =>
-        cases a <;> (simp [dataToBviValue, BviSem.doApp, BviSem.doAppFallback, BviSem.doAppAux, BvlSem.doApp, BvlSem.applyMemory] at run)
+        cases a <;> (simp [dataToBviValue, BviSem.doApp, BviSem.doAppFallback,
+          BviSem.doAppAux, BvlSem.doApp, BvlSem.applyMemory] at run)
         case refPtr bit ptr =>
           cases b <;> (simp [dataToBviValue] at run)
           case number index =>
@@ -69,7 +70,8 @@ theorem doApp_boundsCheckArray {C F : Type} (args : List DataSem.Value)
       cases rest with
       | cons c rest => simp [BviSem.doApp, BviSem.doAppFallback, BviSem.doAppAux, BvlSem.doApp, BvlSem.applyMemory] at run
       | nil =>
-        cases a <;> (simp [dataToBviValue, BviSem.doApp, BviSem.doAppFallback, BviSem.doAppAux, BvlSem.doApp, BvlSem.applyMemory] at run)
+        cases a <;> (simp [dataToBviValue, BviSem.doApp, BviSem.doAppFallback,
+          BviSem.doAppAux, BvlSem.doApp, BvlSem.applyMemory] at run)
         case refPtr bit ptr =>
           cases b <;> (simp [dataToBviValue] at run)
           case number index =>
