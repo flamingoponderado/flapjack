@@ -9,6 +9,227 @@ public import Flapjack.Pancake.WordConvs.WfCutsets
 namespace Flapjack.WordConvs
 open Flapjack Flapjack.Compiler.Backend.WordInst Flapjack.Compiler.Encoders.Asm
 
+/-! ## `swapOps` keeps every syntactic convention
+
+`swapOps` only exchanges the two register operands of some `Binop` instructions, so
+each predicate below has the same value before and after. Flapjack extension. -/
+
+theorem swapOps_labPres {width : Nat} [NeZero width] (sw : Nat → Nat → Bool)
+    (program : WordLangProgHOL (BitVec width)) :
+    extractLabels (swapOps sw program) = extractLabels program := by
+  induction program using
+      (measure (fun p : WordLangProgHOL (BitVec width) => sizeOf p)).wf.induction with
+  | h program ih =>
+    fun_cases swapOps sw program
+    case case1 => simp [extractLabels]
+    case case2 => rfl
+    case case3 p1 p2 =>
+      simp only [extractLabels]
+      rw [ih p1 (by change sizeOf _ < sizeOf _; simp <;> omega), ih p2 (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case4 p1 =>
+      simp only [extractLabels]
+      rw [ih p1 (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case5 c1 c2 =>
+      simp only [extractLabels]
+      rw [ih c1 (by change sizeOf _ < sizeOf _; simp <;> omega), ih c2 (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case6 ret dest args handler retsel handlersel =>
+      rcases ret with _ | ⟨n, names, rh, l1, l2⟩ <;>
+        rcases handler with _ | ⟨hn, hb, hl1, hl2⟩ <;>
+        simp +zetaDelta only [extractLabels] <;>
+        (try rw [ih rh (by change sizeOf _ < sizeOf _; simp <;> omega)]) <;>
+        (try rw [ih hb (by change sizeOf _ < sizeOf _; simp <;> omega)])
+    case case7 names body exitNames =>
+      simp only [extractLabels]
+      rw [ih body (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case8 => rfl
+
+theorem swapOps_flatExpConventions {width : Nat} [NeZero width] (sw : Nat → Nat → Bool)
+    (program : WordLangProgHOL (BitVec width)) :
+    flatExpConventions (swapOps sw program) = flatExpConventions program := by
+  induction program using
+      (measure (fun p : WordLangProgHOL (BitVec width) => sizeOf p)).wf.induction with
+  | h program ih =>
+    fun_cases swapOps sw program
+    case case1 => simp [flatExpConventions]
+    case case2 => rfl
+    case case3 p1 p2 =>
+      simp only [flatExpConventions]
+      rw [ih p1 (by change sizeOf _ < sizeOf _; simp <;> omega), ih p2 (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case4 p1 =>
+      simp only [flatExpConventions]
+      rw [ih p1 (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case5 c1 c2 =>
+      simp only [flatExpConventions]
+      rw [ih c1 (by change sizeOf _ < sizeOf _; simp <;> omega), ih c2 (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case6 ret dest args handler retsel handlersel =>
+      rcases ret with _ | ⟨n, names, rh, l1, l2⟩ <;>
+        rcases handler with _ | ⟨hn, hb, hl1, hl2⟩ <;>
+        simp +zetaDelta only [flatExpConventions] <;>
+        (try rw [ih rh (by change sizeOf _ < sizeOf _; simp <;> omega)]) <;>
+        (try rw [ih hb (by change sizeOf _ < sizeOf _; simp <;> omega)])
+    case case7 names body exitNames =>
+      simp only [flatExpConventions]
+      rw [ih body (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case8 => rfl
+
+theorem swapOps_fullInstOkLessWith {width : Nat} [NeZero width] (sw : Nat → Nat → Bool)
+    (f : WordLangInst (BitVec width) → Bool) (g : HolMemop → BitVec width → Bool)
+    (hf : ∀ bop r1 r2 r3, f (.arith (.binop bop r1 r3 (.reg r2))) =
+      f (.arith (.binop bop r1 r2 (.reg r3))))
+    (program : WordLangProgHOL (BitVec width)) :
+    fullInstOkLessWith f g (swapOps sw program) = fullInstOkLessWith f g program := by
+  induction program using
+      (measure (fun p : WordLangProgHOL (BitVec width) => sizeOf p)).wf.induction with
+  | h program ih =>
+    fun_cases swapOps sw program
+    case case1 => simp only [fullInstOkLessWith, hf]
+    case case2 => rfl
+    case case3 p1 p2 =>
+      simp only [fullInstOkLessWith]
+      rw [ih p1 (by change sizeOf _ < sizeOf _; simp <;> omega), ih p2 (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case4 p1 =>
+      simp only [fullInstOkLessWith]
+      rw [ih p1 (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case5 c1 c2 =>
+      simp only [fullInstOkLessWith]
+      rw [ih c1 (by change sizeOf _ < sizeOf _; simp <;> omega), ih c2 (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case6 ret dest args handler retsel handlersel =>
+      rcases ret with _ | ⟨n, names, rh, l1, l2⟩ <;>
+        rcases handler with _ | ⟨hn, hb, hl1, hl2⟩ <;>
+        simp +zetaDelta only [fullInstOkLessWith] <;>
+        (try rw [ih rh (by change sizeOf _ < sizeOf _; simp <;> omega)]) <;>
+        (try rw [ih hb (by change sizeOf _ < sizeOf _; simp <;> omega)])
+    case case7 names body exitNames =>
+      simp only [fullInstOkLessWith]
+      rw [ih body (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case8 => rfl
+
+theorem swapOps_fullInstOkLess {width : Nat} [NeZero width] (sw : Nat → Nat → Bool)
+    (config : AsmConfigExact width) (program : WordLangProgHOL (BitVec width)) :
+    fullInstOkLessExact config (swapOps sw program) = fullInstOkLessExact config program :=
+  swapOps_fullInstOkLessWith sw _ _ (fun _ _ _ _ => rfl) program
+
+theorem swapOps_everyStackVar {width : Nat} [NeZero width] (sw : Nat → Nat → Bool)
+    (P : Nat → Bool) (program : WordLangProgHOL (BitVec width)) :
+    everyStackVarHOL P (swapOps sw program) = everyStackVarHOL P program := by
+  induction program using
+      (measure (fun p : WordLangProgHOL (BitVec width) => sizeOf p)).wf.induction with
+  | h program ih =>
+    fun_cases swapOps sw program
+    case case1 => simp [everyStackVarHOL]
+    case case2 => rfl
+    case case3 p1 p2 =>
+      simp only [everyStackVarHOL]
+      rw [ih p1 (by change sizeOf _ < sizeOf _; simp <;> omega), ih p2 (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case4 p1 =>
+      simp only [everyStackVarHOL]
+      rw [ih p1 (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case5 c1 c2 =>
+      simp only [everyStackVarHOL]
+      rw [ih c1 (by change sizeOf _ < sizeOf _; simp <;> omega), ih c2 (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case6 ret dest args handler retsel handlersel =>
+      rcases ret with _ | ⟨n, names, rh, l1, l2⟩ <;>
+        rcases handler with _ | ⟨hn, hb, hl1, hl2⟩ <;>
+        simp +zetaDelta only [everyStackVarHOL] <;>
+        (try rw [ih rh (by change sizeOf _ < sizeOf _; simp <;> omega)]) <;>
+        (try rw [ih hb (by change sizeOf _ < sizeOf _; simp <;> omega)])
+    case case7 names body exitNames =>
+      simp only [everyStackVarHOL]
+      rw [ih body (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case8 => rfl
+
+theorem swapOps_callArgConvention {width : Nat} [NeZero width] (sw : Nat → Nat → Bool)
+    (program : WordLangProgHOL (BitVec width)) :
+    callArgConventionHOL (swapOps sw program) = callArgConventionHOL program := by
+  induction program using
+      (measure (fun p : WordLangProgHOL (BitVec width) => sizeOf p)).wf.induction with
+  | h program ih =>
+    fun_cases swapOps sw program
+    case case1 => simp [callArgConventionHOL, instArgConvention]
+    case case2 => rfl
+    case case3 p1 p2 =>
+      simp only [callArgConventionHOL, instArgConvention]
+      rw [ih p1 (by change sizeOf _ < sizeOf _; simp <;> omega), ih p2 (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case4 p1 =>
+      simp only [callArgConventionHOL, instArgConvention]
+      rw [ih p1 (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case5 c1 c2 =>
+      simp only [callArgConventionHOL, instArgConvention]
+      rw [ih c1 (by change sizeOf _ < sizeOf _; simp <;> omega), ih c2 (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case6 ret dest args handler retsel handlersel =>
+      rcases ret with _ | ⟨n, names, rh, l1, l2⟩ <;>
+        rcases handler with _ | ⟨hn, hb, hl1, hl2⟩ <;>
+        simp +zetaDelta only [callArgConventionHOL, instArgConvention] <;>
+        (try rw [ih rh (by change sizeOf _ < sizeOf _; simp <;> omega)]) <;>
+        (try rw [ih hb (by change sizeOf _ < sizeOf _; simp <;> omega)])
+    case case7 names body exitNames =>
+      simp only [callArgConventionHOL, instArgConvention]
+      rw [ih body (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case8 => rfl
+
+theorem swapOps_preAllocConventions {width : Nat} [NeZero width] (sw : Nat → Nat → Bool)
+    (program : WordLangProgHOL (BitVec width)) :
+    preAllocConventionsHOL (swapOps sw program) = preAllocConventionsHOL program := by
+  simp only [preAllocConventionsHOL, swapOps_everyStackVar, swapOps_callArgConvention]
+
+theorem swapOps_wfCutsets {width : Nat} [NeZero width] (sw : Nat → Nat → Bool)
+    (program : WordLangProgHOL (BitVec width)) :
+    wfCutsets (swapOps sw program) ↔ wfCutsets program := by
+  induction program using
+      (measure (fun p : WordLangProgHOL (BitVec width) => sizeOf p)).wf.induction with
+  | h program ih =>
+    fun_cases swapOps sw program
+    case case1 => simp [wfCutsets]
+    case case2 => rfl
+    case case3 p1 p2 =>
+      simp only [wfCutsets]
+      rw [ih p1 (by change sizeOf _ < sizeOf _; simp <;> omega), ih p2 (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case4 p1 =>
+      simp only [wfCutsets]
+      rw [ih p1 (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case5 c1 c2 =>
+      simp only [wfCutsets]
+      rw [ih c1 (by change sizeOf _ < sizeOf _; simp <;> omega), ih c2 (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case6 ret dest args handler retsel handlersel =>
+      rcases ret with _ | ⟨n, names, rh, l1, l2⟩ <;>
+        rcases handler with _ | ⟨hn, hb, hl1, hl2⟩ <;>
+        simp +zetaDelta only [wfCutsets] <;>
+        (try rw [ih rh (by change sizeOf _ < sizeOf _; simp <;> omega)]) <;>
+        (try rw [ih hb (by change sizeOf _ < sizeOf _; simp <;> omega)])
+    case case7 names body exitNames =>
+      simp only [wfCutsets]
+      rw [ih body (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case8 => rfl
+
+theorem swapOps_goodHandlers {width : Nat} [NeZero width] (sw : Nat → Nat → Bool) (n : Nat)
+    (program : WordLangProgHOL (BitVec width)) :
+    goodHandlersHOL n (swapOps sw program) = goodHandlersHOL n program := by
+  induction program using
+      (measure (fun p : WordLangProgHOL (BitVec width) => sizeOf p)).wf.induction with
+  | h program ih =>
+    fun_cases swapOps sw program
+    case case1 => simp [goodHandlersHOL]
+    case case2 => rfl
+    case case3 p1 p2 =>
+      simp only [goodHandlersHOL]
+      rw [ih p1 (by change sizeOf _ < sizeOf _; simp <;> omega), ih p2 (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case4 p1 =>
+      simp only [goodHandlersHOL]
+      rw [ih p1 (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case5 c1 c2 =>
+      simp only [goodHandlersHOL]
+      rw [ih c1 (by change sizeOf _ < sizeOf _; simp <;> omega), ih c2 (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case6 ret dest args handler retsel handlersel =>
+      rcases ret with _ | ⟨n, names, rh, l1, l2⟩ <;>
+        rcases handler with _ | ⟨hn, hb, hl1, hl2⟩ <;>
+        simp +zetaDelta only [goodHandlersHOL] <;>
+        (try rw [ih rh (by change sizeOf _ < sizeOf _; simp <;> omega)]) <;>
+        (try rw [ih hb (by change sizeOf _ < sizeOf _; simp <;> omega)])
+    case case7 names body exitNames =>
+      simp only [goodHandlersHOL]
+      rw [ih body (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case8 => rfl
+
 /-- Original unconditional label preservation for the entire native optional
 three-to-two register pass, including both call-handler families. -/
 @[hol "cakeml/compiler/backend/proofs/wordConvsProofScript.sml"
@@ -17,6 +238,8 @@ theorem threeToTwoRegProg_labPres {width : Nat} [NeZero width]
     (enabled : Bool) (program : WordLangProgHOL (BitVec width)) :
     extractLabels program = extractLabels (threeToTwoRegProg enabled program) := by
   cases enabled <;> simp [threeToTwoRegProg]
+  rw [← swapOps_labPres (swapChoice (readCounts program)) program]
+  generalize swapOps (swapChoice (readCounts program)) program = program
   induction program using
       (measure (fun p : WordLangProgHOL (BitVec width) => sizeOf p)).wf.induction with
   | h program ih =>
@@ -39,6 +262,8 @@ theorem threeToTwoRegProg_flatExpConventions {width : Nat} [NeZero width]
     (source : flatExpConventions program = true) :
     flatExpConventions (threeToTwoRegProg enabled program) = true := by
   cases enabled <;> simp [threeToTwoRegProg, source]
+  rw [← swapOps_flatExpConventions (swapChoice (readCounts program)) program] at source
+  generalize swapOps (swapChoice (readCounts program)) program = program at source ⊢
   induction program using
       (measure (fun p : WordLangProgHOL (BitVec width) => sizeOf p)).wf.induction with
   | h program ih =>
@@ -62,6 +287,7 @@ theorem threeToTwoRegProg_twoRegInst {width : Nat} [NeZero width]
     (runPass : enabled = true) :
     everyInst twoRegInst (threeToTwoRegProg enabled program) = true := by
   cases enabled <;> simp_all [threeToTwoRegProg]
+  generalize swapOps (swapChoice (readCounts program)) program = program
   induction program using
       (measure (fun p : WordLangProgHOL (BitVec width) => sizeOf p)).wf.induction with
   | h program ih =>
@@ -89,6 +315,8 @@ theorem threeToTwoRegProg_fullInstOkLess {width : Nat} [NeZero width]
     (source : fullInstOkLessExact config program = true) :
     fullInstOkLessExact config (threeToTwoRegProg enabled program) = true := by
   cases enabled <;> simp [threeToTwoRegProg, source]
+  rw [← swapOps_fullInstOkLess (swapChoice (readCounts program)) config program] at source
+  generalize swapOps (swapChoice (readCounts program)) program = program at source ⊢
   induction program using
       (measure (fun p : WordLangProgHOL (BitVec width) => sizeOf p)).wf.induction with
   | h program ih =>
@@ -135,6 +363,8 @@ theorem threeToTwoRegProg_preAllocConventions {width : Nat} [NeZero width]
     (source : preAllocConventionsHOL program = true) :
     preAllocConventionsHOL (threeToTwoRegProg enabled program) = true := by
   cases enabled <;> simp [threeToTwoRegProg, source]
+  rw [← swapOps_preAllocConventions (swapChoice (readCounts program)) program] at source
+  generalize swapOps (swapChoice (readCounts program)) program = program at source ⊢
   induction program using
       (measure (fun p : WordLangProgHOL (BitVec width) => sizeOf p)).wf.induction with
   | h program ih =>
@@ -195,6 +425,8 @@ theorem threeToTwoRegProg_wfCutsets {width : Nat} [NeZero width] (b : Bool) :
     ∀ prog : WordLangProgHOL (BitVec width), wfCutsets prog → wfCutsets (threeToTwoRegProg b prog) := by
   intro program source
   cases b <;> simp [threeToTwoRegProg, source]
+  rw [← swapOps_wfCutsets (swapChoice (readCounts program)) program] at source
+  generalize swapOps (swapChoice (readCounts program)) program = program at source ⊢
   induction program using
       (measure (fun p : WordLangProgHOL (BitVec width) => sizeOf p)).wf.induction with
   | h program ih =>

@@ -27,6 +27,35 @@ open Flapjack Flapjack.Compiler.Backend.WordInst Flapjack.Compiler.Backend.WordU
 
 variable {width : Nat} [NeZero width]
 
+theorem swapOps_notCreated (sw : Nat → Nat → Bool) (P : WordLangProgHOL (BitVec width) → Bool)
+    (program : WordLangProgHOL (BitVec width)) :
+    notCreatedSubprogsHOL P (swapOps sw program) = notCreatedSubprogsHOL P program := by
+  induction program using
+      (measure (fun p : WordLangProgHOL (BitVec width) => sizeOf p)).wf.induction with
+  | h program ih =>
+    fun_cases swapOps sw program
+    case case1 => simp [notCreatedSubprogsHOL]
+    case case2 => rfl
+    case case3 p1 p2 =>
+      simp only [notCreatedSubprogsHOL]
+      rw [ih p1 (by change sizeOf _ < sizeOf _; simp <;> omega), ih p2 (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case4 p1 =>
+      simp only [notCreatedSubprogsHOL]
+      rw [ih p1 (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case5 c1 c2 =>
+      simp only [notCreatedSubprogsHOL]
+      rw [ih c1 (by change sizeOf _ < sizeOf _; simp <;> omega), ih c2 (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case6 ret dest args handler retsel handlersel =>
+      rcases ret with _ | ⟨n, names, rh, l1, l2⟩ <;>
+        rcases handler with _ | ⟨hn, hb, hl1, hl2⟩ <;>
+        simp +zetaDelta only [notCreatedSubprogsHOL] <;>
+        (try rw [ih rh (by change sizeOf _ < sizeOf _; simp <;> omega)]) <;>
+        (try rw [ih hb (by change sizeOf _ < sizeOf _; simp <;> omega)])
+    case case7 names body exitNames =>
+      simp only [notCreatedSubprogsHOL]
+      rw [ih body (by change sizeOf _ < sizeOf _; simp <;> omega)]
+    case case8 => rfl
+
 /-- HOL `three_to_two_reg_prog_not_created_subprogs` (`wordConvsProofScript.sml:2204-2213`);
     HOL's free flag `b` follows `P`. -/
 @[hol "cakeml/compiler/backend/proofs/wordConvsProofScript.sml"
@@ -36,6 +65,8 @@ theorem notCreated_threeToTwoRegProg {width : Nat} [NeZero width] (P : WordLangP
       notCreatedSubprogsHOL P (threeToTwoRegProg b prog) = true := by
   intro program source
   cases b <;> simp [threeToTwoRegProg, source]
+  rw [← swapOps_notCreated (swapChoice (readCounts program)) P program] at source
+  generalize swapOps (swapChoice (readCounts program)) program = program at source ⊢
   induction program using
       (measure (fun p : WordLangProgHOL (BitVec width) => sizeOf p)).wf.induction with
   | h program ih =>

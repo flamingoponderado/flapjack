@@ -110,6 +110,7 @@ includes the rows above it.
 | 8 | `&` and `|` of comparisons short-circuit in conditions | 266.8 | 416.0 | −2.6% | 26 s |
 | 9 | bit tests `x & mask` and `(x >> k) & 1` in conditions as test-with-mask | 262.4 | 409.2 | −1.6% | 24 s |
 | 10 | allocator built into `x64main` (no Python) | 262.8 | 409.6 | +0.15% (noise) | 27 s |
+| 11 | commutative operands exchanged before two-address conversion | 258.4 | 402.2 | −1.7% | 21 s |
 <!-- ROWS -->
 
 ### 5. Checked register colourings from an untrusted allocator
@@ -277,6 +278,33 @@ includes the rows above it.
   `crepBitShift_sound`, about 75 more lines in `CondBranch.lean`.
 - **Impact** (on top of 5 to 8): 262.4 G init / 409.2 G std, −1.6% / −1.6%
   (266.0 / 414.3 without the shifted-bit case).
+
+### 11. Commutative operands exchanged before two-address conversion
+
+- **Files:** `Compiler/Backend/WordInst.lean` (`swapOps`, `binopComm`, `readNames`,
+  `readCounts`, `swapChoice`; `threeToTwoRegProg` now runs `swapOps` first).
+- **What.** x86-64 arithmetic is two-address, so `three_to_two_reg` turns
+  `r1 := r2 op r3` into `r1 := r2; r1 := r1 op r3`. The move disappears only when the
+  allocator can give `r1` and `r2` one register, that is when `r2` dies here. For
+  `add`, `and`, `or`, `xor` the pass now first rewrites the instruction to
+  `r1 := r3 op r2` when `r3` is read exactly once in the function and `r2` more than
+  once (and `r1 ≠ r2`), so the destination starts from the operand that dies. Typical
+  case: `x + 0x13981001220` with `x` used again, where the constant's temporary dies
+  (`movabs $c,%rax; mov %rsi,%rdi; add %rax,%rdi` becomes `movabs $c,%rax; add %rsi,%rax`).
+- **Why it is sound.** The exchange is sound for every choice function `sw`; the read
+  counts are only a heuristic and nothing is proved about them.
+- **Proof.** `evaluate_binop_comm`, `swapOps_correct` (with `swapOps_Loop` and
+  `swapOps_call_some`, which follow the three `three_to_two_reg` proofs line by line)
+  and `swapOps_distinctTarReg` in `WordInst/Proofs/ThreeToTwo.lean` (about 300 lines);
+  `evaluate_three_to_two_reg_prog` keeps its statement. Eight syntactic invariants
+  each get one equation `P (swapOps sw p) = P p`
+  (`Pancake/Proofs/WordConvs/ThreeToTwo.lean`, `NotCreatedTail.lean`; about 260
+  lines), and the `threeToTwoRegProg_*` theorems keep their statements. End-to-end
+  statement unchanged.
+- **HOL correspondence.** `threeToTwoRegProg` is no longer a literal port of
+  `three_to_two_reg_prog_def`; its `@[hol]` tag is removed. `threeToTwoReg` is
+  unchanged.
+- **Impact** (on top of 5 to 10): 258.4 G init / 402.2 G std, −1.7% / −1.8%.
 
 ### Not done
 

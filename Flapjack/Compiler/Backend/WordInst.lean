@@ -319,11 +319,80 @@ def threeToTwoReg {width : Nat} [NeZero width] :
   | .loop names body exitNames => .loop names (threeToTwoReg body) exitNames
   | prog => prog
 
-/-- Exact HOL `three_to_two_reg_prog_def` (`word_instScript.sml:470-473`). -/
-@[hol "cakeml/compiler/backend/word_instScript.sml" "three_to_two_reg_prog_def"
-  (words_as_type_indexed_bitvec)]
+/-- Operators whose two operands may be exchanged. -/
+def binopComm : BinOp → Bool
+  | .add | .and | .or | .xor => true
+  | .sub => false
+
+/-- Exchange the operands of commutative `r1 := r2 op r3` where `sw r2 r3` says so.
+`three_to_two_reg` then starts the destination from `r3` instead of `r2`. Flapjack
+extension, no HOL counterpart; sound for every `sw`. -/
+def swapOps {width : Nat} [NeZero width] (sw : Nat → Nat → Bool) :
+    WordLangProgHOL (BitVec width) → WordLangProgHOL (BitVec width)
+  | .inst (.arith (.binop bop r1 r2 (.reg r3))) =>
+      if binopComm bop && r1 != r2 && sw r2 r3 then
+        .inst (.arith (.binop bop r1 r3 (.reg r2)))
+      else .inst (.arith (.binop bop r1 r2 (.reg r3)))
+  | .seq p1 p2 => .seq (swapOps sw p1) (swapOps sw p2)
+  | .mustTerminate p1 => .mustTerminate (swapOps sw p1)
+  | .ite cmp r1 ri c1 c2 => .ite cmp r1 ri (swapOps sw c1) (swapOps sw c2)
+  | .call ret dest args handler =>
+      let retsel :=
+        match ret with
+        | none => none
+        | some (n, names, retHandler, l1, l2) => some (n, names, swapOps sw retHandler, l1, l2)
+      let handlersel :=
+        match handler with
+        | none => none
+        | some (n, h, l1, l2) => some (n, swapOps sw h, l1, l2)
+      .call retsel dest args handlersel
+  | .loop names body exitNames => .loop names (swapOps sw body) exitNames
+  | prog => prog
+
+/-- The names a program reads, with repetition (an approximation: enough for the
+heuristic `swapChoice`, which nothing depends on for correctness). -/
+def readNames {width : Nat} [NeZero width] :
+    WordLangProgHOL (BitVec width) → List Nat → List Nat
+  | .inst (.arith (.binop _ _ r2 (.reg r3))), acc => r2 :: r3 :: acc
+  | .inst (.arith (.binop _ _ r2 (.imm _))), acc => r2 :: acc
+  | .inst (.arith (.shift _ _ r2 (.reg r3))), acc => r2 :: r3 :: acc
+  | .inst (.arith (.shift _ _ r2 (.imm _))), acc => r2 :: acc
+  | .inst (.arith (.longMul _ _ a b)), acc => a :: b :: acc
+  | .inst (.mem _ r (.addr b _)), acc => r :: b :: acc
+  | .move _ mv, acc => mv.map Prod.snd ++ acc
+  | .ite _ r ri a b, acc =>
+      r :: (match ri with | .reg x => [x] | .imm _ => []) ++ readNames a (readNames b acc)
+  | .seq a b, acc => readNames a (readNames b acc)
+  | .mustTerminate a, acc => readNames a acc
+  | .loop names b _, acc => (sptToAList names).map Prod.fst ++ readNames b acc
+  | .call ret _ args h, acc =>
+      let acc := match h with
+        | none => acc
+        | some (_, b, _, _) => readNames b acc
+      let acc := match ret with
+        | none => acc
+        | some (_, _, b, _, _) => readNames b acc
+      args ++ acc
+  | .return a l, acc => a :: l ++ acc
+  | .raise a, acc => a :: acc
+  | .store _ v, acc => v :: acc
+  | _, acc => acc
+
+/-- How often each name is read (see `readNames`). -/
+def readCounts {width : Nat} [NeZero width] (prog : WordLangProgHOL (BitVec width)) : Spt Nat :=
+  (readNames prog []).foldl
+    (fun t v => sptInsert v ((sptLookup v t).getD 0 + 1) t) (Spt.ln : Spt Nat)
+
+/-- Start the destination from the right operand when that operand is read only once
+in the function and the left operand is read again: the right operand then dies at
+this instruction, so its register can be reused without a move. -/
+def swapChoice (counts : Spt Nat) (r2 r3 : Nat) : Bool :=
+  (sptLookup r3 counts).getD 0 == 1 && (sptLookup r2 counts).getD 0 > 1
+
+/-- HOL `three_to_two_reg_prog_def` (`word_instScript.sml:470-473`), preceded by
+`swapOps` (a Flapjack deviation, so no longer a literal port). -/
 def threeToTwoRegProg {width : Nat} [NeZero width] (b : Bool)
     (prog : WordLangProgHOL (BitVec width)) : WordLangProgHOL (BitVec width) :=
-  if b then threeToTwoReg prog else prog
+  if b then threeToTwoReg (swapOps (swapChoice (readCounts prog)) prog) else prog
 
 end Flapjack.Compiler.Backend.WordInst

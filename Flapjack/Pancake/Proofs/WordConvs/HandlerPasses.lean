@@ -77,6 +77,8 @@ theorem goodHandlers_threeToTwoRegProg {width : Nat} [NeZero width] (n : Nat)
   have equal : goodHandlersHOL n (threeToTwoRegProg enabled program) =
       goodHandlersHOL n program := by
     cases enabled <;> simp [threeToTwoRegProg]
+    rw [← swapOps_goodHandlers (swapChoice (readCounts program)) n program]
+    generalize swapOps (swapChoice (readCounts program)) program = program
     induction program using
         (measure (fun p : WordLangProgHOL (BitVec width) => sizeOf p)).wf.induction with
     | h program ih =>

@@ -502,6 +502,305 @@ decreasing_by
   all_goals (try simp only [Option.some.sizeOf_spec, Prod.mk.sizeOf_spec])
   all_goals omega
 
+/-! ## `swapOps`
+
+`swapOps sw` exchanges the operands of some commutative `Binop` instructions; it runs
+before `three_to_two_reg` in `threeToTwoRegProg`. Flapjack extension, no HOL counterpart.
+`swapOps_Loop`, `swapOps_call_some` and `swapOps_correct` follow `three_to_two_reg_Loop`,
+`ttr_call_some` and `three_to_two_reg_correct` line by line; only the instruction case
+differs. -/
+
+section SwapOps
+
+variable {sw : Nat → Nat → Bool}
+
+theorem evaluate_binop_comm {width : Nat} [NeZero width] {C : Type} {F : Type}
+    (bop : BinOp) (hc : binopComm bop = true) (r1 r2 r3 : Nat)
+    (s : WordSemStateFiniteExact width C F) :
+    evaluate (.inst (.arith (.binop bop r1 r3 (.reg r2)))) s =
+      evaluate (.inst (.arith (.binop bop r1 r2 (.reg r3)))) s := by
+  have hne : bop ≠ .sub := by rintro rfl; simp [binopComm] at hc
+  have hw : wordExp s (.op bop [.var r3, .var r2]) = wordExp s (.op bop [.var r2, .var r3]) := by
+    rw [wordExp_op, wordExp_op]
+    simp only [List.map]
+    rcases wordExp s (.var r2) with _ | (a | ⟨_, _⟩) <;>
+      rcases wordExp s (.var r3) with _ | (b | ⟨_, _⟩) <;>
+      simp [theWords, wordOpHOL_comm2 bop hne]
+  rw [evaluate_inst_eq, evaluate_inst_eq]
+  simp only [inst, assign, hw]
+
+theorem swapOps_distinctTarReg {width : Nat} [NeZero width] :
+    ∀ prog : WordLangProgHOL (BitVec width), everyInst distinctTarReg prog = true →
+      everyInst distinctTarReg (swapOps sw prog) = true := by
+  intro program
+  induction program using
+      (measure (fun p : WordLangProgHOL (BitVec width) => sizeOf p)).wf.induction with
+  | h program ih =>
+    intro source
+    fun_cases swapOps sw program <;> simp_all +zetaDelta [everyInst, distinctTarReg]
+    all_goals
+      repeat' first
+        | (apply ih; change sizeOf _ < sizeOf _; simp <;> omega)
+        | assumption
+        | exact source.1
+        | exact source.2
+        | (rename_i h; exact fun e => h.1.2 e.symm)
+        | simp_all +zetaDelta [everyInst]
+        | split
+        | constructor
+
+set_option linter.unusedSimpArgs false in
+theorem swapOps_Loop {width : Nat} [NeZero width] {C : Type} {F : Type} :
+    ∀ (s : WordSemStateFiniteExact width C F) (names : WordLangNumSetHOL)
+      (prog : WordLangProgHOL (BitVec width)) (exit_names : WordLangNumSetHOL)
+      (res : Option (WordSemResult width)) (s' : WordSemStateFiniteExact width C F),
+      (∀ (v : WordSemStateFiniteExact width C F) (res : Option (WordSemResult width))
+          (s' : WordSemStateFiniteExact width C F),
+          evaluate prog v = (res, s') ∧ res ≠ some .error →
+          evaluate (swapOps sw prog) v = (res, s')) ∧
+        evaluate (.loop names prog exit_names) s = (res, s') ∧ res ≠ some .error →
+      evaluate (.loop names (swapOps sw prog) exit_names) s = (res, s') := by
+  intro s
+  generalize hn : s.clock = n
+  induction n using Nat.strongRecOn generalizing s with
+  | _ n IH =>
+  rintro names prog exitNames res s' ⟨ih, he, herr⟩
+  have ht := (evaluate_def_rebound (width := width) (C := C) (F := F)).2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  rw [ht] at he ⊢
+  rcases hcs : cutState (names, .ln) s with _ | x
+  · rw [hcs] at he; exact he
+  rw [hcs] at he
+  simp only at he ⊢
+  rcases hb : evaluate prog x with ⟨r1, s1⟩
+  rw [hb] at he
+  have hr1 : r1 ≠ some .error := by
+    rintro rfl
+    simp [wordSemContLoop, wordSemExitLoop] at he
+    exact herr he.1.symm
+  rw [ih x r1 s1 ⟨hb, hr1⟩]
+  simp only
+  by_cases hcont : wordSemContLoop r1 = true
+  · simp only [hcont, ite_true] at he ⊢
+    by_cases hz : s1.clock = 0
+    · simp only [hz, ite_true] at he ⊢; exact he
+    · simp only [hz, ite_false] at he ⊢
+      have hc1 := evaluate_clock prog x r1 s1 hb
+      have hcx := cutState_clock_termdep _ _ _ hcs
+      have hlt : (decClock s1).clock < n := by
+        simp only [decClock]; omega
+      exact IH _ hlt (decClock s1) rfl names prog exitNames res s' ⟨ih, he, herr⟩
+  · simp only [hcont, Bool.false_eq_true, ite_false] at he ⊢
+    exact he
+
+set_option linter.unusedSimpArgs false in
+theorem swapOps_call_some {width : Nat} [NeZero width] {C : Type} {F : Type}
+    (n : List Nat) (names : WordLangCutsetsHOL) (retHandler : WordLangProgHOL (BitVec width))
+    (l1 l2 : Nat) (dest : Option Nat) (args : List Nat)
+    (handler : Option (Nat × WordLangProgHOL (BitVec width) × Nat × Nat))
+    (s : WordSemStateFiniteExact width C F) (res : Option (WordSemResult width))
+    (s' : WordSemStateFiniteExact width C F)
+    (hd : everyInst distinctTarReg (.call (some (n, names, retHandler, l1, l2)) dest args handler) = true)
+    (he : evaluate (.call (some (n, names, retHandler, l1, l2)) dest args handler) s = (res, s'))
+    (herr : res ≠ some .error)
+    (ihr : ∀ (s : WordSemStateFiniteExact width C F) (res : Option (WordSemResult width))
+      (s' : WordSemStateFiniteExact width C F),
+      everyInst distinctTarReg retHandler = true ∧ evaluate retHandler s = (res, s') ∧
+        res ≠ some .error → evaluate (swapOps sw retHandler) s = (res, s'))
+    (ihh : ∀ (n' : Nat) (hp : WordLangProgHOL (BitVec width)) (l1' l2' : Nat),
+      handler = some (n', hp, l1', l2') →
+      ∀ (s : WordSemStateFiniteExact width C F) (res : Option (WordSemResult width))
+        (s' : WordSemStateFiniteExact width C F),
+        everyInst distinctTarReg hp = true ∧ evaluate hp s = (res, s') ∧ res ≠ some .error →
+        evaluate (swapOps sw hp) s = (res, s')) :
+    evaluate (swapOps sw (.call (some (n, names, retHandler, l1, l2)) dest args handler)) s =
+      (res, s') := by
+  have ht := (evaluate_def_rebound (width := width) (C := C) (F := F)).2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
+  have hdr : everyInst distinctTarReg retHandler = true := by
+    rcases handler with _ | ⟨_, _, _, _⟩ <;>
+      simp only [everyInst, Bool.and_eq_true] at hd <;> first | exact hd | exact hd.1
+  have hsel : swapOps sw (.call (some (n, names, retHandler, l1, l2)) dest args handler) =
+      .call (some (n, names, swapOps sw retHandler, l1, l2)) dest args
+        (handler.map (fun hv => (hv.1, swapOps sw hv.2.1, hv.2.2.1, hv.2.2.2))) := by
+    rcases handler with _ | ⟨_, _, _, _⟩ <;> rfl
+  have hpm : ∀ (envs : Spt (WordLocW width) × Spt (WordLocW width))
+      (t : WordSemStateFiniteExact width C F),
+      pushEnv envs (handler.map (fun hv => (hv.1, swapOps sw hv.2.1, hv.2.2.1, hv.2.2.2)))
+        t = pushEnv envs handler t := by
+    intro envs t
+    rcases handler with _ | ⟨_, _, _, _⟩ <;> rfl
+  rw [hsel]
+  rw [ht] at he ⊢
+  rcases hg : WordSemStateFiniteExact.getVars args s with _ | xs
+  · simp only [hg, Prod.mk.injEq] at he; exact absurd he.1.symm herr
+  simp only [hg] at he ⊢
+  by_cases hbad : wordSemBadDestArgs dest args = true
+  · simp only [hbad, ite_true, Prod.mk.injEq] at he; exact absurd he.1.symm herr
+  simp only [hbad, Bool.false_eq_true, ite_false] at he ⊢
+  simp only [wordSemAddRetLoc] at he ⊢
+  rcases hf : wordSemFindCode dest (.loc l1 l2 :: xs) s.code s.stackSize with
+    _ | ⟨args1, prog, ss⟩
+  · simp only [hf, Prod.mk.injEq] at he; exact absurd he.1.symm herr
+  simp only [hf] at he ⊢
+  by_cases hdc : sptDomainEmpty names.fst ∨ ¬ n.Nodup
+  · simp only [hdc, ite_true, Prod.mk.injEq] at he; exact absurd he.1.symm herr
+  simp only [hdc, ite_false] at he ⊢
+  rcases hce : wordSemCutEnvs names s.locals with _ | envs
+  · simp only [hce, Prod.mk.injEq] at he; exact absurd he.1.symm herr
+  simp only [hce] at he ⊢
+  simp only [hpm]
+  by_cases hz : s.clock = 0
+  · rw [ite_eq_left hz] at he ⊢; exact he
+  rw [ite_eq_right hz] at he ⊢
+  rcases hcv : evaluate prog
+      (WordSemStateFiniteExact.callEnv args1 ss (pushEnv envs handler (decClock s))) with
+    ⟨rc, s2⟩
+  rw [hcv] at he
+  rcases rc with _ | ⟨x, ys⟩ | ⟨x, y⟩ | k | k | _ | _ | _ | _
+  rotate_left
+  · simp only at he ⊢
+    by_cases hx : x ≠ WordLocW.loc l1 l2 ∨ ys.length ≠ n.length
+    · simp only [hx, ite_true] at he ⊢; exact he
+    simp only [hx, ite_false] at he ⊢
+    rcases hp : popEnv s2 with _ | s1
+    · simp only [hp] at he ⊢; exact he
+    simp only [hp] at he ⊢
+    by_cases hdom : sptDomainEqUnion s1.locals envs.fst envs.snd
+    · simp only [hdom, ite_true] at he ⊢
+      exact ihr _ res s' ⟨hdr, he, herr⟩
+    · simp only [hdom, ite_false] at he ⊢; exact he
+  · cases handler with
+    | none => exact he
+    | some hdl =>
+      obtain ⟨n', hprog, l1', l2'⟩ := hdl
+      have hdh : everyInst distinctTarReg hprog = true := by
+        simp only [everyInst, Bool.and_eq_true] at hd
+        exact hd.2
+      simp only [Option.map_some] at he ⊢
+      by_cases hx : x ≠ WordLocW.loc l1' l2'
+      · rw [ite_eq_left hx] at he ⊢; exact he
+      rw [ite_eq_right hx] at he ⊢
+      by_cases hdom : sptDomainEqUnion s2.locals envs.fst envs.snd
+      · rw [ite_eq_left hdom] at he ⊢
+        exact ihh n' hprog l1' l2' rfl _ res s' ⟨hdh, he, herr⟩
+      · rw [ite_eq_right hdom] at he ⊢; exact he
+  all_goals exact he
+
+set_option linter.unusedSimpArgs false in
+theorem swapOps_correct {width : Nat} [NeZero width] {C : Type} {F : Type} :
+    ∀ (prog : WordLangProgHOL (BitVec width)) (s : WordSemStateFiniteExact width C F)
+      (res : Option (WordSemResult width)) (s' : WordSemStateFiniteExact width C F),
+      everyInst distinctTarReg prog = true ∧ evaluate prog s = (res, s') ∧ res ≠ some .error →
+      evaluate (swapOps sw prog) s = (res, s')
+  | .inst i, s, res, s', ⟨hd, he, herr⟩ => by
+      rcases i with _ | _ | a | _ | _
+      any_goals exact he
+      rcases a with ⟨bop, r1, r2, ri⟩ | _ | _ | _ | _ | _ | _ | _
+      any_goals exact he
+      cases ri with
+      | imm w => exact he
+      | reg r3 =>
+        show evaluate (if binopComm bop && r1 != r2 && sw r2 r3 then _ else _) s = _
+        split
+        · rename_i hc
+          simp only [Bool.and_eq_true] at hc
+          rw [evaluate_binop_comm bop hc.1.1]; exact he
+        · exact he
+  | .opCurrHeap bop r1 r2, s, res, s', ⟨_, he, herr⟩ => he
+  | .seq p1 p2, s, res, s', ⟨hd, he, herr⟩ => by
+      have hq := (evaluate_def_rebound (width := width) (C := C) (F := F)).2.2.2.2.2.2.2.2.2.2.2.2.1
+      simp only [everyInst, Bool.and_eq_true] at hd
+      rw [hq] at he
+      show evaluate (.seq (swapOps sw p1) (swapOps sw p2)) s = _
+      rw [hq]
+      rcases h1 : evaluate p1 s with ⟨r1, s1⟩
+      rw [h1] at he
+      have hr1 : r1 ≠ some .error := by
+        rintro rfl; simp only [Prod.mk.injEq] at he; exact herr he.1.symm
+      rw [swapOps_correct p1 s r1 s1 ⟨hd.1, h1, hr1⟩]
+      cases r1 with
+      | none => exact swapOps_correct p2 s1 res s' ⟨hd.2, he, herr⟩
+      | some x => exact he
+  | .mustTerminate p, s, res, s', ⟨hd, he, herr⟩ => by
+      have hm := (evaluate_def_rebound (width := width) (C := C) (F := F)).2.2.2.2.2.2.2.2.2.2.2.1
+      simp only [everyInst] at hd
+      rw [hm] at he
+      show evaluate (.mustTerminate (swapOps sw p)) s = _
+      rw [hm]
+      by_cases hz : s.termdep = 0
+      · rw [ite_eq_left hz] at he ⊢; exact he
+      rw [ite_eq_right hz] at he ⊢
+      rcases hq : evaluate p { s with
+          clock := wordSemMustTerminateLimit width
+          termdep := s.termdep - 1 } with ⟨r1, s1⟩
+      rw [hq] at he
+      have hr1 : r1 ≠ some .error := by
+        rintro rfl; simp only [Prod.mk.injEq] at he; exact herr he.1.symm
+      rw [swapOps_correct p _ r1 s1 ⟨hd, hq, hr1⟩]
+      exact he
+  | .ite cmp r1 ri c1 c2, s, res, s', ⟨hd, he, herr⟩ => by
+      have hi := (evaluate_def_rebound (width := width) (C := C) (F := F)).2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+      simp only [everyInst, Bool.and_eq_true] at hd
+      rw [hi] at he
+      show evaluate (.ite cmp r1 ri (swapOps sw c1) (swapOps sw c2)) s = _
+      rw [hi]
+      rcases hx : getVar r1 s with _ | x
+      · simp only [hx] at he ⊢; exact he
+      rcases hy : WordSemStateFiniteExact.getVarImm ri s with _ | y
+      · simp only [hx, hy] at he ⊢; exact he
+      simp only [hx, hy] at he ⊢
+      rcases hw : wordSemWordCmp cmp x y with _ | (_ | _)
+      · simp only [hw] at he ⊢; exact he
+      · simp only [hw] at he ⊢; exact swapOps_correct c2 s res s' ⟨hd.2, he, herr⟩
+      · simp only [hw] at he ⊢; exact swapOps_correct c1 s res s' ⟨hd.1, he, herr⟩
+  | .loop names body exitNames, s, res, s', ⟨hd, he, herr⟩ => by
+      simp only [everyInst] at hd
+      exact swapOps_Loop s names body exitNames res s'
+        ⟨fun v r s'' ⟨h1, h2⟩ => swapOps_correct body v r s'' ⟨hd, h1, h2⟩, he, herr⟩
+  | .call none dest args handler, s, res, s', ⟨hd, he, herr⟩ => by
+      have ht := (evaluate_def_rebound (width := width) (C := C) (F := F)).2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
+      rcases handler with _ | hv
+      · exact he
+      · exfalso
+        rw [ht] at he
+        rcases hg : WordSemStateFiniteExact.getVars args s with _ | xs <;> simp only [hg] at he
+        · simp only [Prod.mk.injEq] at he; exact herr he.1.symm
+        by_cases hbad : wordSemBadDestArgs dest args = true
+        · simp only [hbad, ite_true, Prod.mk.injEq] at he; exact herr he.1.symm
+        simp only [hbad, Bool.false_eq_true, ite_false] at he
+        rcases hf : wordSemFindCode dest (wordSemAddRetLoc (none : Option (List Nat × WordLangCutsetsHOL × WordLangProgHOL (BitVec width) × Nat × Nat)) xs) s.code s.stackSize with
+          _ | ⟨a1, pr, ss⟩ <;> simp only [hf, Prod.mk.injEq] at he <;> exact herr he.1.symm
+  | .call (some (n, names, retHandler, l1, l2)) dest args handler, s, res, s', ⟨hd, he, herr⟩ =>
+      swapOps_call_some n names retHandler l1 l2 dest args handler s res s' hd he herr
+        (fun s r s'' h => swapOps_correct retHandler s r s'' h)
+        (fun n' hp l1' l2' _ s r s'' h => swapOps_correct hp s r s'' h)
+  | .skip, _, _, _, ⟨_, he, _⟩ => he
+  | .move a b, _, _, _, ⟨_, he, _⟩ => he
+  | .assign a b, _, _, _, ⟨_, he, _⟩ => he
+  | .get a b, _, _, _, ⟨_, he, _⟩ => he
+  | .set a b, _, _, _, ⟨_, he, _⟩ => he
+  | .store a b, _, _, _, ⟨_, he, _⟩ => he
+  | .alloc a b, _, _, _, ⟨_, he, _⟩ => he
+  | .storeConsts a b d e f, _, _, _, ⟨_, he, _⟩ => he
+  | .raise a, _, _, _, ⟨_, he, _⟩ => he
+  | WordLangProgHOL.return a b, _, _, _, ⟨_, he, _⟩ => he
+  | WordLangProgHOL.break a, _, _, _, ⟨_, he, _⟩ => he
+  | WordLangProgHOL.continue a, _, _, _, ⟨_, he, _⟩ => he
+  | .tick, _, _, _, ⟨_, he, _⟩ => he
+  | .locValue a b, _, _, _, ⟨_, he, _⟩ => he
+  | .install a b d e f, _, _, _, ⟨_, he, _⟩ => he
+  | .codeBufferWrite a b, _, _, _, ⟨_, he, _⟩ => he
+  | .dataBufferWrite a b, _, _, _, ⟨_, he, _⟩ => he
+  | .ffi a b d e f g, _, _, _, ⟨_, he, _⟩ => he
+  | .shareInst a b d, _, _, _, ⟨_, he, _⟩ => he
+termination_by p => sizeOf p
+decreasing_by
+  all_goals simp_wf
+  all_goals (try subst_vars)
+  all_goals (try simp only [Option.some.sizeOf_spec, Prod.mk.sizeOf_spec])
+  all_goals omega
+
+end SwapOps
+
 /-- Exact HOL `evaluate_three_to_two_reg_prog` (`word_instProofScript.sml:1245-1254`);
     HOL's free variables are explicit binders. -/
 @[hol "cakeml/compiler/backend/proofs/word_instProofScript.sml" "evaluate_three_to_two_reg_prog"
@@ -514,7 +813,8 @@ theorem evaluate_three_to_two_reg_prog {width : Nat} [NeZero width] {C : Type} {
   rintro ⟨he, herr, hd⟩
   cases t
   · exact he
-  · exact three_to_two_reg_correct prog s res s' ⟨hd, he, herr⟩
+  · exact three_to_two_reg_correct _ s res s'
+      ⟨swapOps_distinctTarReg prog hd, swapOps_correct prog s res s' ⟨hd, he, herr⟩, herr⟩
 
 end Compiler.Backend.WordInst
 
