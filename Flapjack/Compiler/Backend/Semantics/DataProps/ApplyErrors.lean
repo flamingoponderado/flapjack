@@ -27,6 +27,6 @@ theorem doApp_err {C F : Type} (op : ClosLang.Op) (values : List DataSem.Value)
   simp only [doApp] at run
   repeat' (split at run <;> try simp_all)
   all_goals try (have h := doAppAux_err _ _ _ _ run; simpa only [exists_and_left, exists_and_right] using h)
-  try (simp only [doInstall] at run)
+  (simp only [doInstall] at run)
   repeat' (split at run <;> try simp_all)
 end Flapjack.Compiler.Backend.DataProps

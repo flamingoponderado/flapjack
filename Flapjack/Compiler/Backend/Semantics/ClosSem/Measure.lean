@@ -42,7 +42,7 @@ end
 
 /-- Every expression has positive weight. -/
 theorem expWeight_pos (exp : ClosLang.Exp) : 0 < expWeight exp := by
-  cases exp <;> try (simp [expWeight] <;> omega)
+  cases exp <;> try (simp only [expWeight] ; omega)
   case op trace op args =>
     cases op <;> try (simp [expWeight] ; omega)
     case thunkOp operation => cases operation <;> simp [expWeight] <;> omega

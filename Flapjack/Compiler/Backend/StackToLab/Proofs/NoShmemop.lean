@@ -42,7 +42,7 @@ theorem stackRawcallCompNoShmemop {width : Nat} [NeZero width] :
       simp only [StackRawCall.comp, StackRawCall.compSeq, StackRawCall.destCase]
       split <;> simp_all [noShmemop]
       split <;> try simp_all [noShmemop]
-      split <;> try simp_all [noShmemop]
+      split <;> simp_all [noShmemop]
   | _ => intro h; simp_all [StackRawCall.comp, noShmemop]
 
 /-- HOL `stack_rawcall_comp_top_no_shmemop`. -/

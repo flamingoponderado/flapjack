@@ -110,7 +110,7 @@ private theorem doAppAux_ffi_final {C F : Type}
         cases a <;> cases b <;> simp only [DataSem.doAppAux] at run
         all_goals try (simp only [SemanticPrimitivesHOL.Result.err.injEq,
           SemanticPrimitivesHOL.ErrorResult.abort.injEq, reduceCtorEq] at run)
-        split at run <;> try contradiction
+        split at run
         all_goals try (simp only [SemanticPrimitivesHOL.Result.err.injEq,
           SemanticPrimitivesHOL.ErrorResult.abort.injEq, reduceCtorEq] at run)
         split at run <;> try contradiction

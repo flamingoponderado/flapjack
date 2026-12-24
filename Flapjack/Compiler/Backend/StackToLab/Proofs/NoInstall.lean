@@ -42,7 +42,7 @@ theorem stackRawcallCompNoInstall {width : Nat} [NeZero width] :
       simp only [StackRawCall.comp, StackRawCall.compSeq, StackRawCall.destCase]
       split <;> simp_all [noInstall]
       split <;> try simp_all [noInstall]
-      split <;> try simp_all [noInstall]
+      split <;> simp_all [noInstall]
   | _ => intro h; simp_all [StackRawCall.comp, noInstall]
 
 /-- HOL `stack_rawcall_comp_top_no_install`. -/

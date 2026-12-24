@@ -143,8 +143,8 @@ theorem decode_congr (r r' : Nat → BitVec 8) (h : ∀ i, i < 16 → r i = r' i
       decodeSSE_congr r r' 3 0xF3 true _ _ _ (fun i hi => h i (by omega)),
       decodeSSE_congr r r' 2 0xF3 false false false false (fun i hi => h i (by omega))]
   split <;> try rfl
-  (try (split <;> try rfl))
-  (try (split <;> try rfl))
+  (split <;> try rfl)
+  (split <;> try rfl)
   all_goals ((split <;> try rfl))
   all_goals ((split <;> try rfl))
   all_goals ((split <;> try rfl))

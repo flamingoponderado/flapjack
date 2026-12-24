@@ -134,7 +134,7 @@ theorem doAppAux_adjustOracle {C D F : Type} (compiler : Compiler D) (f : C → 
   all_goals (cases hg : state.global <;> simp_all)
   all_goals (rename_i ptr; cases hr : state.refs.lookup ptr <;> simp_all)
   all_goals (rename_i value; cases value <;> simp_all)
-  try (split <;> simp_all)
+  (split <;> simp_all)
   
 
 /-- A handled BVI primitive leaves the callback and future oracle unchanged. -/

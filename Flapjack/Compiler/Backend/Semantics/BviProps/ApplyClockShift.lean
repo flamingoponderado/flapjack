@@ -27,7 +27,7 @@ theorem doAppAux_setClock {C F : Type} (op : ClosLang.Op) (args : List Value)
   all_goals (cases hg : state.global <;> simp_all)
   all_goals (rename_i ptr; cases hr : state.refs.lookup ptr <;> simp_all)
   all_goals (rename_i value; cases value <;> simp_all)
-  try (split <;> simp_all)
+  (split <;> simp_all)
   
 
 /-- Flapjack helper: replace the clock in a successful BVI result. -/

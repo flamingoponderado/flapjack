@@ -18,7 +18,7 @@ theorem doInstall_code_mono {C F R : Type} (args : List Value)
   unfoldSplit doInstall
   repeat' split at run
   all_goals simp_all
-  try (rcases run with ⟨rfl, rfl⟩; exact sptSubsptUnion _ _)
+  (rcases run with ⟨rfl, rfl⟩; exact sptSubsptUnion _ _)
 
 /-- Flapjack helper: handled BVI-specific operations do not alter code. -/
 theorem doAppAux_code {C F : Type} (op : ClosLang.Op) (args : List Value)

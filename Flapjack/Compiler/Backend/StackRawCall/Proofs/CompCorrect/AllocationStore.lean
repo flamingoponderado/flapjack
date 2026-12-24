@@ -16,7 +16,7 @@ theorem gc_codeUpdate {width : Nat} [NeZero width] {C F : Type}
       (StackSemAllocation.gc source).map (fun post => { post with code := code }) := by
   simp only [StackSemAllocation.gc]
   split_ifs <;> simp_all
-  repeat' (first | rfl | (split <;> try simp_all))
+  repeat' (split <;> try simp_all)
 
 /-- A successful original optional stub check yields the target stub through
 stateRel's actual per-entry compilation witness. It is not invariant under an
@@ -53,7 +53,7 @@ theorem alloc_codeUpdate {width : Nat} [NeZero width] {C F : Type}
   cases h : StackSemAllocation.gc (setStore .allocSize (.word amount) source) <;>
     simp only [setStore] at h
   all_goals simp only [h, Option.map_none, Option.map_some]
-  repeat' (first | rfl | (split <;> try simp_all [emptyEnv]))
+  repeat' (split <;> simp_all [emptyEnv])
 
 /-- Unconditional actual Alloc evaluator transport. -/
 theorem evaluateAlloc_codeUpdate {width : Nat} [NeZero width] {C F : Type}

@@ -116,9 +116,9 @@ theorem doInstall_success_addClock {C F : Type} (values : List Value) (state nex
   unfold doInstall at run
   repeat' first | split at run | simp_all
   simp_all [doInstall]
-  try split
+  split
   all_goals simp_all
-  try (rcases run with ⟨_, rfl⟩; simp; omega)
+  (rcases run with ⟨_, rfl⟩; simp; omega)
 
 
 /-- A non-timeout installation error is preserved by clock extension. -/

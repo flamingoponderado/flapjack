@@ -332,7 +332,7 @@ theorem doAppAux_safeSuccess {C F : Type} (op : ClosLang.Op)
       obtain ⟨safe', result⟩ :=
         (applyNonFfi_successFields _ _ state next value safe (by assumption)).1
       simp_all
-  try aesop
+  aesop
 
 /-- Successful auxiliary application keeps its value, its stack maximum and its
     peak-heap estimate when those fields and the safety flag are replaced.

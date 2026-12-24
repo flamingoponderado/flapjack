@@ -20,7 +20,7 @@ private theorem doAppAux_safeSuccess {C F : Type} (op : ClosLang.Op) (values : L
   simp only [doAppAux] at run ⊢
   repeat' (split at run <;> simp_all)
   all_goals try (obtain ⟨safe', result⟩ := (applyNonFfi_successFields _ _ state next value safe (by assumption)).1; simp_all)
-  try aesop
+  aesop
 
 /-- Auxiliary primitive success is preserved by updating resource fields. -/
 @[hol "cakeml/compiler/backend/semantics/dataPropsScript.sml" "do_app_aux_sm_safe_peak_swap"]

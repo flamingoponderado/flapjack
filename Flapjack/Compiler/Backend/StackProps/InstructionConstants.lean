@@ -91,7 +91,7 @@ theorem instWithClock {width : Nat} [NeZero width] {C : Type} {F : Type}
     assignWithClock, wordExpWithClock, getVar, StackSemStateOps.getVars, getFpVar,
     memLoad, memStore, setVar, setFpVar]
   all_goals repeat' (split <;> try simp_all)
-  try simp_all
+  simp_all
 
 /-- Full original two-implication conjunction, retaining its arbitrary t and
 both the successful-result and semantic-failure branches. -/
@@ -114,7 +114,7 @@ private theorem instWithFfi {width : Nat} [NeZero width] {C : Type} {F : Type} {
     assignWithFfi, wordExpWithFfi, getVar, StackSemStateOps.getVars, getFpVar,
     memLoad, memStore, setVar, setFpVar]
   all_goals repeat' (split <;> try simp_all)
-  try simp_all
+  simp_all
 
 /-- Full original FFI-update conjunction, with both success and NONE cases.
 The updated FFI state has the original arbitrary host carrier. -/

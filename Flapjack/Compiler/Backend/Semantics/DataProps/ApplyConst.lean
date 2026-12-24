@@ -26,7 +26,7 @@ theorem doApp_const {C F : Type} (op : ClosLang.Op) (values : List DataSem.Value
   simp only [doApp] at run
   repeat' (split at run <;> try simp_all)
   all_goals try (have aux := doAppAux_const _ _ _ _ _ run; have space := spaceCompile _ _ _ _ (by assumption); simpa [doStack, doLimSafe] using aux.2.2.2.2.trans space)
-  try (simp only [doInstall] at run)
+  (simp only [doInstall] at run)
   repeat' (split at run <;> try simp_all)
   obtain ⟨_, rfl⟩ := run
   rfl
