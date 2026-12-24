@@ -6,6 +6,7 @@ public import Flapjack.Pancake.PanLang.Shape
 public import Flapjack.Pancake.PanLang.Exp
 public import Flapjack.Pancake.PanLang.Prog
 public import Flapjack.Pancake.PanLang.Decl
+import Flapjack.Misc.ProofTactics.Cases
 
 @[expose] public section
 
@@ -1159,181 +1160,95 @@ theorem convNonRecStmt_byteRanged {width : Nat} (ofInt : Int → BitVec width) (
     have ht' : ∀ c ∈ children, ParseTreeByteRanged c := by simpa [ParseTreeByteRanged] using ht
     cases nonterminal
     case nd.assign =>
-      cases children with
-      | nil => simp [convNonRecStmt] at h
-      | cons n0 rest =>
-        cases rest with
-        | nil => simp [convNonRecStmt] at h
-        | cons n1 rest =>
-          cases rest with
-          | nil =>
-            simp only [convNonRecStmt] at h
-            cases h0 : convIdent n0 with
-            | none => simp [h0] at h
-            | some v0 =>
-              simp [h0] at h
-              cases h1 : convExp ofInt fuel n1 with
-              | none => simp [h1] at h
-              | some v1 =>
-                simp [h1] at h
-                subst h
-                exact ⟨by simpa [NameRanged, StringByteRanged, CharsByteRanged] using convIdent_byteRanged (ht' n0 (by simp)) h0,
-                       convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ h1⟩
-          | cons n2 rest => simp [convNonRecStmt] at h
+      rcases children with _ | ⟨n0, _ | ⟨n1, _ | ⟨_, _⟩⟩⟩
+      all_goals try simp [convNonRecStmt] at h
+      simp only [Option.bind] at h
+      case_eqs at h
+      dsimp only at h
+      case_eqs at h
+      simp only [ProgByteRanged]
+      exact ⟨by
+          simpa [NameRanged, StringByteRanged, CharsByteRanged] using
+            convIdent_byteRanged (ht' n0 (by simp)) (by assumption),
+        convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ (by assumption)⟩
     case nd.store =>
-      cases children with
-      | nil => simp [convNonRecStmt] at h
-      | cons n0 rest =>
-        cases rest with
-        | nil => simp [convNonRecStmt] at h
-        | cons n1 rest =>
-          cases rest with
-          | nil =>
-            simp only [convNonRecStmt] at h
-            cases h0 : convExp ofInt fuel n0 with
-            | none => simp [h0] at h
-            | some v0 =>
-              simp [h0] at h
-              cases h1 : convExp ofInt fuel n1 with
-              | none => simp [h1] at h
-              | some v1 =>
-                simp [h1] at h
-                subst h
-                exact ⟨convExp_byteRanged ofInt fuel n0 (ht' n0 (by simp)) _ h0,
-                       convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ h1⟩
-          | cons n2 rest => simp [convNonRecStmt] at h
+      rcases children with _ | ⟨n0, _ | ⟨n1, _ | ⟨_, _⟩⟩⟩
+      all_goals try simp [convNonRecStmt] at h
+      simp only [Option.bind] at h
+      case_eqs at h
+      dsimp only at h
+      case_eqs at h
+      simp only [ProgByteRanged]
+      exact ⟨convExp_byteRanged ofInt fuel n0 (ht' n0 (by simp)) _ (by assumption),
+        convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ (by assumption)⟩
     case nd.storeByte =>
-      cases children with
-      | nil => simp [convNonRecStmt] at h
-      | cons n0 rest =>
-        cases rest with
-        | nil => simp [convNonRecStmt] at h
-        | cons n1 rest =>
-          cases rest with
-          | nil =>
-            simp only [convNonRecStmt] at h
-            cases h0 : convExp ofInt fuel n0 with
-            | none => simp [h0] at h
-            | some v0 =>
-              simp [h0] at h
-              cases h1 : convExp ofInt fuel n1 with
-              | none => simp [h1] at h
-              | some v1 =>
-                simp [h1] at h
-                subst h
-                exact ⟨convExp_byteRanged ofInt fuel n0 (ht' n0 (by simp)) _ h0,
-                       convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ h1⟩
-          | cons n2 rest => simp [convNonRecStmt] at h
+      rcases children with _ | ⟨n0, _ | ⟨n1, _ | ⟨_, _⟩⟩⟩
+      all_goals try simp [convNonRecStmt] at h
+      simp only [Option.bind] at h
+      case_eqs at h
+      dsimp only at h
+      case_eqs at h
+      simp only [ProgByteRanged]
+      exact ⟨convExp_byteRanged ofInt fuel n0 (ht' n0 (by simp)) _ (by assumption),
+        convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ (by assumption)⟩
     case nd.store32 =>
-      cases children with
-      | nil => simp [convNonRecStmt] at h
-      | cons n0 rest =>
-        cases rest with
-        | nil => simp [convNonRecStmt] at h
-        | cons n1 rest =>
-          cases rest with
-          | nil =>
-            simp only [convNonRecStmt] at h
-            cases h0 : convExp ofInt fuel n0 with
-            | none => simp [h0] at h
-            | some v0 =>
-              simp [h0] at h
-              cases h1 : convExp ofInt fuel n1 with
-              | none => simp [h1] at h
-              | some v1 =>
-                simp [h1] at h
-                subst h
-                exact ⟨convExp_byteRanged ofInt fuel n0 (ht' n0 (by simp)) _ h0,
-                       convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ h1⟩
-          | cons n2 rest => simp [convNonRecStmt] at h
+      rcases children with _ | ⟨n0, _ | ⟨n1, _ | ⟨_, _⟩⟩⟩
+      all_goals try simp [convNonRecStmt] at h
+      simp only [Option.bind] at h
+      case_eqs at h
+      dsimp only at h
+      case_eqs at h
+      simp only [ProgByteRanged]
+      exact ⟨convExp_byteRanged ofInt fuel n0 (ht' n0 (by simp)) _ (by assumption),
+        convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ (by assumption)⟩
     case nd.sharedLoad =>
-      cases children with
-      | nil => simp [convNonRecStmt] at h
-      | cons n0 rest =>
-        cases rest with
-        | nil => simp [convNonRecStmt] at h
-        | cons n1 rest =>
-          cases rest with
-          | nil =>
-            simp only [convNonRecStmt, convNonRecStmt.convSharedLoad] at h
-            cases h0 : convIdent n0 with
-            | none => simp [h0] at h
-            | some v0 =>
-              simp [h0] at h
-              cases h1 : convExp ofInt fuel n1 with
-              | none => simp [h1] at h
-              | some v1 =>
-                simp [h1] at h
-                subst h
-                exact ⟨by simpa [NameRanged, StringByteRanged, CharsByteRanged] using convIdent_byteRanged (ht' n0 (by simp)) h0,
-                       convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ h1⟩
-          | cons n2 rest => simp [convNonRecStmt] at h
+      rcases children with _ | ⟨n0, _ | ⟨n1, _ | ⟨_, _⟩⟩⟩
+      all_goals try simp [convNonRecStmt, convNonRecStmt.convSharedLoad] at h
+      simp only [Option.bind] at h
+      case_eqs at h
+      dsimp only at h
+      case_eqs at h
+      simp only [ProgByteRanged]
+      exact ⟨by
+          simpa [NameRanged, StringByteRanged, CharsByteRanged] using
+            convIdent_byteRanged (ht' n0 (by simp)) (by assumption),
+        convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ (by assumption)⟩
     case nd.sharedLoadByte =>
-      cases children with
-      | nil => simp [convNonRecStmt] at h
-      | cons n0 rest =>
-        cases rest with
-        | nil => simp [convNonRecStmt] at h
-        | cons n1 rest =>
-          cases rest with
-          | nil =>
-            simp only [convNonRecStmt, convNonRecStmt.convSharedLoad] at h
-            cases h0 : convIdent n0 with
-            | none => simp [h0] at h
-            | some v0 =>
-              simp [h0] at h
-              cases h1 : convExp ofInt fuel n1 with
-              | none => simp [h1] at h
-              | some v1 =>
-                simp [h1] at h
-                subst h
-                exact ⟨by simpa [NameRanged, StringByteRanged, CharsByteRanged] using convIdent_byteRanged (ht' n0 (by simp)) h0,
-                       convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ h1⟩
-          | cons n2 rest => simp [convNonRecStmt] at h
+      rcases children with _ | ⟨n0, _ | ⟨n1, _ | ⟨_, _⟩⟩⟩
+      all_goals try simp [convNonRecStmt, convNonRecStmt.convSharedLoad] at h
+      simp only [Option.bind] at h
+      case_eqs at h
+      dsimp only at h
+      case_eqs at h
+      simp only [ProgByteRanged]
+      exact ⟨by
+          simpa [NameRanged, StringByteRanged, CharsByteRanged] using
+            convIdent_byteRanged (ht' n0 (by simp)) (by assumption),
+        convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ (by assumption)⟩
     case nd.sharedLoad16 =>
-      cases children with
-      | nil => simp [convNonRecStmt] at h
-      | cons n0 rest =>
-        cases rest with
-        | nil => simp [convNonRecStmt] at h
-        | cons n1 rest =>
-          cases rest with
-          | nil =>
-            simp only [convNonRecStmt, convNonRecStmt.convSharedLoad] at h
-            cases h0 : convIdent n0 with
-            | none => simp [h0] at h
-            | some v0 =>
-              simp [h0] at h
-              cases h1 : convExp ofInt fuel n1 with
-              | none => simp [h1] at h
-              | some v1 =>
-                simp [h1] at h
-                subst h
-                exact ⟨by simpa [NameRanged, StringByteRanged, CharsByteRanged] using convIdent_byteRanged (ht' n0 (by simp)) h0,
-                       convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ h1⟩
-          | cons n2 rest => simp [convNonRecStmt] at h
+      rcases children with _ | ⟨n0, _ | ⟨n1, _ | ⟨_, _⟩⟩⟩
+      all_goals try simp [convNonRecStmt, convNonRecStmt.convSharedLoad] at h
+      simp only [Option.bind] at h
+      case_eqs at h
+      dsimp only at h
+      case_eqs at h
+      simp only [ProgByteRanged]
+      exact ⟨by
+          simpa [NameRanged, StringByteRanged, CharsByteRanged] using
+            convIdent_byteRanged (ht' n0 (by simp)) (by assumption),
+        convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ (by assumption)⟩
     case nd.sharedLoad32 =>
-      cases children with
-      | nil => simp [convNonRecStmt] at h
-      | cons n0 rest =>
-        cases rest with
-        | nil => simp [convNonRecStmt] at h
-        | cons n1 rest =>
-          cases rest with
-          | nil =>
-            simp only [convNonRecStmt, convNonRecStmt.convSharedLoad] at h
-            cases h0 : convIdent n0 with
-            | none => simp [h0] at h
-            | some v0 =>
-              simp [h0] at h
-              cases h1 : convExp ofInt fuel n1 with
-              | none => simp [h1] at h
-              | some v1 =>
-                simp [h1] at h
-                subst h
-                exact ⟨by simpa [NameRanged, StringByteRanged, CharsByteRanged] using convIdent_byteRanged (ht' n0 (by simp)) h0,
-                       convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ h1⟩
-          | cons n2 rest => simp [convNonRecStmt] at h
+      rcases children with _ | ⟨n0, _ | ⟨n1, _ | ⟨_, _⟩⟩⟩
+      all_goals try simp [convNonRecStmt, convNonRecStmt.convSharedLoad] at h
+      simp only [Option.bind] at h
+      case_eqs at h
+      dsimp only at h
+      case_eqs at h
+      simp only [ProgByteRanged]
+      exact ⟨by
+          simpa [NameRanged, StringByteRanged, CharsByteRanged] using
+            convIdent_byteRanged (ht' n0 (by simp)) (by assumption),
+        convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ (by assumption)⟩
     case nd.sharedStore =>
       cases children with
       | nil => simp [convNonRecStmt] at h
@@ -1423,88 +1338,56 @@ theorem convNonRecStmt_byteRanged {width : Nat} (ofInt : Int → BitVec width) (
                        convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ h1⟩
           | cons n2 rest => simp [convNonRecStmt] at h
     case nd.throwNT =>
-      cases children with
-      | nil => simp [convNonRecStmt] at h
-      | cons n0 rest =>
-        cases rest with
-        | nil => simp [convNonRecStmt] at h
-        | cons n1 rest =>
-          cases rest with
-          | nil =>
-            simp only [convNonRecStmt] at h
-            cases h0 : convIdent n0 with
-            | none => simp [h0] at h
-            | some v0 =>
-              simp [h0] at h
-              cases h1 : convExp ofInt fuel n1 with
-              | none => simp [h1] at h
-              | some v1 =>
-                simp [h1] at h
-                subst h
-                exact ⟨by simpa [NameRanged, StringByteRanged, CharsByteRanged] using convIdent_byteRanged (ht' n0 (by simp)) h0,
-                       convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ h1⟩
-          | cons n2 rest => simp [convNonRecStmt] at h
+      rcases children with _ | ⟨n0, _ | ⟨n1, _ | ⟨_, _⟩⟩⟩
+      all_goals try simp [convNonRecStmt] at h
+      simp only [Option.bind] at h
+      case_eqs at h
+      dsimp only at h
+      case_eqs at h
+      simp only [ProgByteRanged]
+      exact ⟨by
+          simpa [NameRanged, StringByteRanged, CharsByteRanged] using
+            convIdent_byteRanged (ht' n0 (by simp)) (by assumption),
+        convExp_byteRanged ofInt fuel n1 (ht' n1 (by simp)) _ (by assumption)⟩
     case nd.returnNT =>
-      cases children with
-      | nil => simp [convNonRecStmt] at h
-      | cons valueTree rest =>
-        cases rest with
-        | nil =>
-          simp only [convNonRecStmt] at h
-          cases hv : convExp ofInt fuel valueTree with
-          | none => simp [hv] at h
-          | some value =>
-            simp [hv] at h
-            subst h
-            exact convExp_byteRanged ofInt fuel valueTree (ht' valueTree (by simp)) _ hv
-        | cons extra rest => simp [convNonRecStmt] at h
+      rcases children with _ | ⟨valueTree, _ | ⟨_, _⟩⟩
+      all_goals try simp [convNonRecStmt] at h
+      case_eqs at h
+      simpa only [ProgByteRanged] using
+        convExp_byteRanged ofInt fuel valueTree (ht' valueTree (by simp)) _ (by assumption)
     case nd.extCall =>
-      cases children with
-      | nil => simp [convNonRecStmt] at h
-      | cons nameTree rest0 =>
-        cases rest0 with
-        | nil => simp [convNonRecStmt] at h
-        | cons configurationTree rest1 =>
-          cases rest1 with
-          | nil => simp [convNonRecStmt] at h
-          | cons configurationLengthTree rest2 =>
-            cases rest2 with
-            | nil => simp [convNonRecStmt] at h
-            | cons arrayTree rest3 =>
-              cases rest3 with
-              | nil => simp [convNonRecStmt] at h
-              | cons arrayLengthTree rest4 =>
-                cases rest4 with
-                | nil =>
-                  simp only [convNonRecStmt] at h
-                  cases hf : convFfiIdent nameTree with
-                  | none => simp [hf] at h
-                  | some function =>
-                    simp [hf] at h
-                    cases hc : convExp ofInt fuel configurationTree with
-                    | none => simp [hc] at h
-                    | some configuration =>
-                      simp [hc] at h
-                      cases hl : convExp ofInt fuel configurationLengthTree with
-                      | none => simp [hl] at h
-                      | some configurationLength =>
-                        simp [hl] at h
-                        cases ha : convExp ofInt fuel arrayTree with
-                        | none => simp [ha] at h
-                        | some array =>
-                          simp [ha] at h
-                          cases hal : convExp ofInt fuel arrayLengthTree with
-                          | none => simp [hal] at h
-                          | some arrayLength =>
-                            simp [hal] at h
-                            subst h
-                            simp only [ProgByteRanged]
-                            exact ⟨by simpa [NameRanged, StringByteRanged, CharsByteRanged] using convFfiIdent_byteRanged (ht' nameTree (by simp)) hf,
-                              convExp_byteRanged ofInt fuel configurationTree (ht' configurationTree (by simp)) _ hc,
-                              convExp_byteRanged ofInt fuel configurationLengthTree (ht' configurationLengthTree (by simp)) _ hl,
-                              convExp_byteRanged ofInt fuel arrayTree (ht' arrayTree (by simp)) _ ha,
-                              convExp_byteRanged ofInt fuel arrayLengthTree (ht' arrayLengthTree (by simp)) _ hal⟩
-                | cons extra rest => simp [convNonRecStmt] at h
+      rcases children with
+        _ | ⟨nameTree, _ | ⟨configurationTree, _ | ⟨configurationLengthTree, _ |
+          ⟨arrayTree, _ | ⟨arrayLengthTree, _ | ⟨_, _⟩⟩⟩⟩⟩⟩
+      all_goals try simp [convNonRecStmt] at h
+      simp only [Option.bind] at h
+      case_eqs at h
+      all_goals try dsimp only at h
+      all_goals try case_eqs at h
+      all_goals try dsimp only at h
+      all_goals try case_eqs at h
+      all_goals try dsimp only at h
+      all_goals try case_eqs at h
+      all_goals try dsimp only at h
+      all_goals try case_eqs at h
+      all_goals try dsimp only at h
+      all_goals try case_eqs at h
+      all_goals try dsimp only at h
+      all_goals try case_eqs at h
+      all_goals try simp only [pure] at h
+      all_goals try case_eqs at h
+      simp only [ProgByteRanged]
+      exact ⟨by
+          simpa [NameRanged, StringByteRanged, CharsByteRanged] using
+            convFfiIdent_byteRanged (ht' nameTree (by simp)) (by assumption),
+        convExp_byteRanged ofInt fuel configurationTree
+          (ht' configurationTree (by simp)) _ (by assumption),
+        convExp_byteRanged ofInt fuel configurationLengthTree
+          (ht' configurationLengthTree (by simp)) _ (by assumption),
+        convExp_byteRanged ofInt fuel arrayTree
+          (ht' arrayTree (by simp)) _ (by assumption),
+        convExp_byteRanged ofInt fuel arrayLengthTree
+          (ht' arrayLengthTree (by simp)) _ (by assumption)⟩
     all_goals (simp [convNonRecStmt] at h)
 
 
