@@ -3503,23 +3503,11 @@ private theorem localsLN_if {C F : Type} (name : Nat) (yes no : DataLang.Prog)
     (noIH : LocalsLNOrRaiseAt no state) :
     LocalsLNOrRaiseAt (.ifThenElse name yes no) state := by
   intro res next run hne hty
-  cases read : getVar name state.locals with
-  | none =>
-    simp only [evaluate, read, typeError, Prod.mk.injEq] at run
-    obtain ⟨rfl, rfl⟩ := run
-    exact absurd rfl hty
-  | some value =>
-    by_cases yesValue : isBool true value
-    · have branch : evaluate yes state = (res, next) := by
-        simpa [evaluate, read, yesValue] using run
-      exact yesIH res next branch hne hty
-    · by_cases noValue : isBool false value
-      · have branch : evaluate no state = (res, next) := by
-          simpa [evaluate, read, yesValue, noValue] using run
-        exact noIH res next branch hne hty
-      · simp only [evaluate, read, yesValue, noValue, typeError] at run
-        obtain ⟨rfl, rfl⟩ := run
-        exact absurd rfl hty
+  rw [evaluate] at run
+  simp only [typeError] at run
+  case_eqs at run
+  · exact yesIH res next run hne hty
+  · exact noIH res next run hne hty
 
 /-- The `Seq` case. Flapjack infrastructure toward the port of HOL
     `evaluate_locals_LN_lemma`; no separate HOL original. -/
@@ -3528,35 +3516,17 @@ private theorem localsLN_seq {C F : Type} (first second : DataLang.Prog)
     (secondIH : ∀ mid : State C F, mid.clock ≤ state.clock → LocalsLNOrRaiseAt second mid) :
     LocalsLNOrRaiseAt (.seq first second) state := by
   intro res next run hne hty
-  cases firstRun : evaluate first state with
-  | mk outcome mid =>
-    have midClock : mid.clock ≤ state.clock := by
-      simpa only [firstRun] using evaluate_clock_le first state
-    cases outcome with
-    | some stopped =>
-      have clamp : fixClock state (evaluate first state) = (some stopped, mid) := by
-        rw [fixClockEvaluate, firstRun]
-      simp only [evaluate, clamp, Prod.mk.injEq] at run
-      obtain ⟨hres, hnext⟩ := run
-      have hne1 : (some stopped : Option (Result (List DataSem.Value) DataSem.Value)) ≠
-          none := by
-        intro h
-        exact hne (hres.symm.trans h)
-      have hty1 : (some stopped : Option (Result (List DataSem.Value) DataSem.Value)) ≠
-          some (.err (.abort .typeError)) := by
-        intro h
-        exact hty (hres.symm.trans h)
-      rcases firstIH (some stopped) mid firstRun hne1 hty1 with hln | ⟨v, hv⟩
-      · left
-        rw [← hnext]
-        exact hln
-      · right
-        exact ⟨v, hres.symm.trans hv⟩
-    | none =>
-      have clamp : fixClock state (evaluate first state) = (none, mid) := by
-        rw [fixClockEvaluate, firstRun]
-      simp only [evaluate, clamp] at run
-      exact secondIH mid midClock res next run hne hty
+  rw [evaluate] at run
+  case_eqs at run
+  · rw [fixClockEvaluate] at *
+    have midClock : (evaluate first state).snd.clock ≤ state.clock := by
+      simpa using evaluate_clock_le first state
+    exact secondIH _ midClock res next run hne hty
+  · rw [fixClockEvaluate] at *
+    have hrun : evaluate first state =
+        (some _, (evaluate first state).snd) :=
+      Prod.ext ‹(evaluate first state).fst = some _› rfl
+    exact firstIH _ _ hrun hne hty
 
 /-- The `Force` case. Flapjack infrastructure toward the port of HOL
     `evaluate_locals_LN_lemma`; no separate HOL original. -/
