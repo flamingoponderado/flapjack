@@ -359,10 +359,11 @@ theorem everyInstOkLessCondBranchBase {width : Nat} [NeZero width]
     everyProgHOL (loopInstOk c) (condBranchBaseHOLExact ctxt ns e p1 p2) := by
   have hexp := fun n ns e h' =>
     (everyInstOkLessCrepToLoopCompileExp (width := width) c).1 ctxt n ns e ⟨h.1, h'⟩
-  have hcode : ∀ p ∈ (condTestHOLExact ctxt ns e).1, everyProgHOL (loopInstOk c) p := by
-    have he := h.2
-    clear h
-    unfold condTestHOLExact
+  have hplain : ∀ e : CrepExpHOL width,
+      crepEveryExpHOL (fun x => ∀ op es, x = .crepOp op es → es.length = 2) e →
+      ∀ p ∈ (condTestPlainHOLExact ctxt ns e).1, everyProgHOL (loopInstOk c) p := by
+    intro e he
+    unfold condTestPlainHOLExact
     split
     · rename_i op left right
       unfold crepEveryExpHOL at he
@@ -379,6 +380,23 @@ theorem everyInstOkLessCondBranchBase {width : Nat} [NeZero width]
       rw [hA] at hE
       simp only [condTestDefaultHOLExact, hA, List.forall_mem_append, List.forall_mem_cons]
       exact ⟨hE, by simp [everyProgHOL, loopInstOk], by simp⟩
+  have hcode : ∀ p ∈ (condTestHOLExact ctxt ns e).1, everyProgHOL (loopInstOk c) p := by
+    have hand : ∀ (x : CrepExpHOL width) (m : BitVec width),
+        crepEveryExpHOL (fun x => ∀ op es, x = .crepOp op es → es.length = 2)
+          (.op .and [x, .const m]) →
+        crepEveryExpHOL (fun x => ∀ op es, x = .crepOp op es → es.length = 2) x := by
+      intro x m hh
+      unfold crepEveryExpHOL at hh
+      exact (crepEveryExpListHOL_iff _ _).mp hh.2 x (by simp)
+    rcases condTestHOLExact_code_cases ctxt ns e with hh | ⟨op, x, m, hpat, hh⟩
+    · rw [hh]; exact hplain e h.2
+    · rw [hh]
+      refine hplain x ?_
+      have he := h.2
+      rcases condBitPattern_shape e op x m hpat with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩
+      · unfold crepEveryExpHOL at he; exact hand x m he.2.1
+      · unfold crepEveryExpHOL at he; exact hand x m he.2.1
+      · exact hand x m he
   rcases hT : condTestHOLExact ctxt ns e with ⟨code, op, tmp, ri⟩
   rw [hT] at hcode
   simp only [condBranchBaseHOLExact, hT]

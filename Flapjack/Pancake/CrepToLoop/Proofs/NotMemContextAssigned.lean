@@ -60,8 +60,10 @@ theorem condBranchBase_not_mem_assigned (ctxt : CrepToLoopContextExact) (l : Num
     (hne : ∀ v m, ctxt.vars.lookup v = some m → n ≠ m) (hn : n ≤ ctxt.vmax)
     (h1 : n ∉ holLoopAssignedVars p1) (h2 : n ∉ holLoopAssignedVars p2) :
     n ∉ holLoopAssignedVars (condBranchBaseHOLExact ctxt l e p1 p2) := by
-  have hcode : n ∉ holLoopAssignedVars (loopNestedSeqHOL (condTestHOLExact ctxt l e).1) := by
-    unfold condTestHOLExact
+  have hplain : ∀ e : CrepExpHOL width,
+      n ∉ holLoopAssignedVars (loopNestedSeqHOL (condTestPlainHOLExact ctxt l e).1) := by
+    intro e
+    unfold condTestPlainHOLExact
     split
     · rename_i op left right
       rcases hA : compileExpHOLExact ctxt (ctxt.vmax + 1) l left with ⟨c1, a, t1, o1⟩
@@ -83,6 +85,9 @@ theorem condBranchBase_not_mem_assigned (ctxt : CrepToLoopContextExact) (l : Num
         List.append_nil]
       exact ⟨not_mem_assigned_mem_gt_comp_exp ctxt _ l e c v t o n ⟨hA, hmax, hne, by omega⟩,
         by omega⟩
+  have hcode : n ∉ holLoopAssignedVars (loopNestedSeqHOL (condTestHOLExact ctxt l e).1) := by
+    rcases condTestHOLExact_code_cases ctxt l e with hh | ⟨_, x, _, _, hh⟩ <;> rw [hh] <;>
+      exact hplain _
   rcases hT : condTestHOLExact ctxt l e with ⟨code, op, tmp, ri⟩
   rw [hT] at hcode
   simp only [condBranchBaseHOLExact, hT, holAssignedVarsNestedSeqSplit, loopNestedSeqHOL,

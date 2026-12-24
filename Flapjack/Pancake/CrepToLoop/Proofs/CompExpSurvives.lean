@@ -186,10 +186,10 @@ theorem survives_zipWith_assign (n : Nat) :
 
 /-- The code of a conditional test preserves every live variable (Flapjack
 infrastructure for `condBranchHOLExact`). -/
-theorem condTestHOLExact_survives (ct : CrepToLoopContextExact) (l : NumSet)
+theorem condTestPlainHOLExact_survives (ct : CrepToLoopContextExact) (l : NumSet)
     (e : CrepExpHOL width) (n : Nat) (h : (sptLookup n l).isSome = true) :
-    survivesHOLExact n (loopNestedSeqHOL (condTestHOLExact ct l e).1) = true := by
-  unfold condTestHOLExact
+    survivesHOLExact n (loopNestedSeqHOL (condTestPlainHOLExact ct l e).1) = true := by
+  unfold condTestPlainHOLExact
   split
   · rename_i op left right
     have hc := compileExpHOLExact_survives ct (ct.vmax + 1) l left n h
@@ -207,6 +207,12 @@ theorem condTestHOLExact_survives (ct : CrepToLoopContextExact) (l : NumSet)
     rw [hA] at hc; simp only at hc
     simp only [condTestDefaultHOLExact, hA]
     exact survives_nested_seq_append n _ _ hc (by simp [loopNestedSeqHOL, survivesHOLExact])
+
+theorem condTestHOLExact_survives (ct : CrepToLoopContextExact) (l : NumSet)
+    (e : CrepExpHOL width) (n : Nat) (h : (sptLookup n l).isSome = true) :
+    survivesHOLExact n (loopNestedSeqHOL (condTestHOLExact ct l e).1) = true := by
+  rcases condTestHOLExact_code_cases ct l e with hh | ⟨_, x, _, _, hh⟩ <;> rw [hh] <;>
+    exact condTestPlainHOLExact_survives ct l _ n h
 
 /-- `condBranchHOLExact` preserves a live variable that both branches preserve. -/
 theorem condBranchBaseHOLExact_survives (ct : CrepToLoopContextExact) (l : NumSet)

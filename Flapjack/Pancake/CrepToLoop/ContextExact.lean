@@ -322,14 +322,98 @@ def condTestCmpHOLExact {width : Nat} [NeZero width]
     | .const value => .imm value
     | _ => .reg (rightNext + 2))
 
-/-- The code and the test a conditional branches on. Flapjack-specific; no HOL
-original. -/
-def condTestHOLExact {width : Nat} [NeZero width]
+/-- The test of a condition that is not a bit test: a comparison is tested directly,
+anything else through its value. Flapjack-specific; no HOL original. -/
+def condTestPlainHOLExact {width : Nat} [NeZero width]
     (context : CrepToLoopContextExact) (live : NumSet) (condition : CrepExpHOL width) :
     List (HolLoopProg width) × Cmp × Nat × RegImm (BitVec width) :=
   match condition with
   | .cmp operator left right => condTestCmpHOLExact context live operator left right
   | condition => condTestDefaultHOLExact context live condition
+
+/-- Is the expression a comparison? -/
+def crepIsCmp {width : Nat} [NeZero width] : CrepExpHOL width → Bool
+  | .cmp _ _ _ => true
+  | _ => false
+
+/-- Conditions that test `value & mask` for a constant mask: `value & mask`,
+`(value & mask) != 0` and `(value & mask) == 0`. Returns the test (`NotTest` or
+`Test`), `value` and `mask`. Flapjack-specific. -/
+def condBitPattern {width : Nat} [NeZero width] :
+    CrepExpHOL width → Option (Cmp × CrepExpHOL width × BitVec width)
+  | .cmp .equal (.op .and [value, .const mask]) (.const zero) =>
+      if zero = 0 then some (.test, value, mask) else none
+  | .cmp .notEqual (.op .and [value, .const mask]) (.const zero) =>
+      if zero = 0 then some (.notTest, value, mask) else none
+  | .op .and [value, .const mask] => some (.notTest, value, mask)
+  | _ => none
+
+/-- The code and the test a conditional branches on. A bit test `value & mask`
+becomes the machine's test-with-mask on `value` (no `and`, no 0/1 value); everything
+else is `condTestPlainHOLExact`. Flapjack-specific; no HOL original. -/
+def condTestHOLExact {width : Nat} [NeZero width]
+    (context : CrepToLoopContextExact) (live : NumSet) (condition : CrepExpHOL width) :
+    List (HolLoopProg width) × Cmp × Nat × RegImm (BitVec width) :=
+  match condBitPattern condition with
+  | some (operator, value, mask) =>
+      if crepIsCmp value then condTestPlainHOLExact context live condition
+      else
+        let test := condTestDefaultHOLExact context live value
+        (test.1, operator, test.2.2.1, .imm mask)
+  | none => condTestPlainHOLExact context live condition
+
+theorem condBitPattern_shape {width : Nat} [NeZero width] (e : CrepExpHOL width) (op : Cmp)
+    (x : CrepExpHOL width) (c : BitVec width) (h : condBitPattern e = some (op, x, c)) :
+    (e = .cmp .equal (.op .and [x, .const c]) (.const 0) ∧ op = .test) ∨
+    (e = .cmp .notEqual (.op .and [x, .const c]) (.const 0) ∧ op = .notTest) ∨
+    (e = .op .and [x, .const c] ∧ op = .notTest) := by
+  unfold condBitPattern at h
+  split at h
+  · split at h
+    · rename_i hz
+      simp only [Option.some.injEq, Prod.mk.injEq] at h
+      obtain ⟨rfl, rfl, rfl⟩ := h
+      subst hz
+      exact Or.inl ⟨rfl, rfl⟩
+    · simp at h
+  · split at h
+    · rename_i hz
+      simp only [Option.some.injEq, Prod.mk.injEq] at h
+      obtain ⟨rfl, rfl, rfl⟩ := h
+      subst hz
+      exact Or.inr (Or.inl ⟨rfl, rfl⟩)
+    · simp at h
+  · simp only [Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl, rfl⟩ := h
+    exact Or.inr (Or.inr ⟨rfl, rfl⟩)
+  · simp at h
+
+theorem condTestPlainHOLExact_of_not_cmp {width : Nat} [NeZero width]
+    (ctxt : CrepToLoopContextExact) (l : NumSet) (x : CrepExpHOL width)
+    (h : ¬ crepIsCmp x = true) :
+    condTestPlainHOLExact ctxt l x = condTestDefaultHOLExact ctxt l x := by
+  unfold condTestPlainHOLExact
+  split
+  · simp [crepIsCmp] at h
+  · rfl
+
+/-- The code of a test is the plain test code of the condition or, for a bit test,
+of the tested value. -/
+theorem condTestHOLExact_code_cases {width : Nat} [NeZero width]
+    (ctxt : CrepToLoopContextExact) (l : NumSet) (e : CrepExpHOL width) :
+    (condTestHOLExact ctxt l e).1 = (condTestPlainHOLExact ctxt l e).1 ∨
+    ∃ op x c, condBitPattern e = some (op, x, c) ∧
+      (condTestHOLExact ctxt l e).1 = (condTestPlainHOLExact ctxt l x).1 := by
+  cases hp : condBitPattern e with
+  | none => exact Or.inl (by simp only [condTestHOLExact, hp])
+  | some r =>
+    obtain ⟨op, x, c⟩ := r
+    by_cases hx : crepIsCmp x = true
+    · exact Or.inl (by simp only [condTestHOLExact, hp, hx, if_true])
+    · refine Or.inr ⟨op, x, c, rfl, ?_⟩
+      rw [condTestPlainHOLExact_of_not_cmp ctxt l x hx]
+      simp only [condTestHOLExact, hp, hx]
+      rfl
 
 /-- Branch to `thenProgram` if `condition` is nonzero and to `elseProgram` otherwise,
 evaluating the whole condition. Flapjack-specific; no HOL original. -/

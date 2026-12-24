@@ -324,6 +324,140 @@ theorem condTestCmp_ok (ctxt : CrepToLoopContextExact) (l : NumSet)
     | _ => simp [s3, LoopSemStateFiniteExact.getVarImm, LoopSemStateFiniteExact.setVar,
         sptLookup_sptInsert]
 
+theorem condTestPlain_ok (ctxt : CrepToLoopContextExact) (l : NumSet)
+    (v : CrepSemHOLState width σ) (e : CrepExpHOL width) (w : BitVec width)
+    (t : LoopSemStateFiniteExact width σ)
+    (hev : evalCrepSemHOLExp v e = some (.word w))
+    (hs : crepToLoopStateRelExact v t)
+    (hm : crepToLoopMemRelHOLExact v.memory t.memory v.memaddrs)
+    (hg : crepToLoopGlobalsRelHOLExact v.globals t.globals)
+    (hc : crepToLoopCodeRelExact ctxt v.code t.code)
+    (hl : crepToLoopLocalsRelExact ctxt l v.locals t.locals) :
+    CondTestOk ctxt l v w t (condTestPlainHOLExact ctxt l e) := by
+  unfold condTestPlainHOLExact
+  split
+  · exact condTestCmp_ok ctxt l v _ _ _ w t hev hs hm hg hc hl
+  · exact condTestDefault_ok ctxt l v _ w t hev hs hm hg hc hl
+
+/-- The operands of a binary `&` or `|` that has a value have values. -/
+theorem eval_op2 (v : CrepSemHOLState width σ) (op : BinOp) (c1 c2 : CrepExpHOL width)
+    (w : BitVec width) (hev : evalCrepSemHOLExp v (.op op [c1, c2]) = some (.word w)) :
+    ∃ w1 w2, evalCrepSemHOLExp v c1 = some (.word w1) ∧
+      evalCrepSemHOLExp v c2 = some (.word w2) ∧ wordOpHOL op [w1, w2] = some w := by
+  cases he1 : evalCrepSemHOLExp v c1 with
+  | none => simp [evalCrepSemHOLExp, he1] at hev
+  | some a1 =>
+  cases a1 with
+  | word w1 =>
+  cases he2 : evalCrepSemHOLExp v c2 with
+  | none => simp [evalCrepSemHOLExp, he1, he2] at hev
+  | some a2 =>
+  cases a2 with
+  | word w2 =>
+  refine ⟨w1, w2, rfl, rfl, ?_⟩
+  simp [evalCrepSemHOLExp, he1, he2] at hev
+  exact hev
+
+/-- The operands of a comparison that has a value have values. -/
+theorem eval_cmp2 (v : CrepSemHOLState width σ) (op : Cmp) (e1 e2 : CrepExpHOL width)
+    (w : BitVec width) (hev : evalCrepSemHOLExp v (.cmp op e1 e2) = some (.word w)) :
+    ∃ w1 w2, evalCrepSemHOLExp v e1 = some (.word w1) ∧
+      evalCrepSemHOLExp v e2 = some (.word w2) ∧
+      w = Compiler.Encoders.Asm.wordCmpResultHOL op w1 w2 := by
+  cases he1 : evalCrepSemHOLExp v e1 with
+  | none => simp [evalCrepSemHOLExp, he1] at hev
+  | some a1 =>
+  cases a1 with
+  | word w1 =>
+  cases he2 : evalCrepSemHOLExp v e2 with
+  | none => simp [evalCrepSemHOLExp, he1, he2] at hev
+  | some a2 =>
+  cases a2 with
+  | word w2 =>
+  refine ⟨w1, w2, rfl, rfl, ?_⟩
+  simp [evalCrepSemHOLExp, he1, he2] at hev
+  exact hev.symm
+
+theorem and_const_eval (v : CrepSemHOLState width σ) (x : CrepExpHOL width)
+    (c w : BitVec width)
+    (hev : evalCrepSemHOLExp v (.op .and [x, .const c]) = some (.word w)) :
+    ∃ a, evalCrepSemHOLExp v x = some (.word a) ∧ w = a &&& c := by
+  obtain ⟨w1, w2, h1, h2, hw⟩ := eval_op2 v .and x (.const c) w hev
+  have h2' : c = w2 := by simpa [evalCrepSemHOLExp] using h2
+  subst h2'
+  refine ⟨w1, h1, ?_⟩
+  simp [wordOpHOL, wordOp] at hw
+  rw [← hw]
+  show w1 &&& (c &&& BitVec.allOnes width) = _
+  simp
+
+/-- A bit-test pattern is sound: the machine test on the value and the mask is the
+truth of the condition. -/
+theorem condBitPattern_sound (v : CrepSemHOLState width σ) (e : CrepExpHOL width)
+    (w : BitVec width) (op : Cmp) (x : CrepExpHOL width) (c : BitVec width)
+    (hp : condBitPattern e = some (op, x, c))
+    (hev : evalCrepSemHOLExp v e = some (.word w)) :
+    ∃ a, evalCrepSemHOLExp v x = some (.word a) ∧
+      Compiler.Encoders.Asm.wordCmpHOL op a c = decide (w ≠ 0) := by
+  rcases condBitPattern_shape e op x c hp with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · obtain ⟨wi, w0, hi, h0, rfl⟩ := eval_cmp2 v .equal _ _ w hev
+    have h0' : 0 = w0 := by simpa [evalCrepSemHOLExp] using h0
+    subst h0'
+    obtain ⟨a, ha, rfl⟩ := and_const_eval v x c wi hi
+    refine ⟨a, ha, ?_⟩
+    rw [← wordCmpResultHOL_ne_zero]
+    rfl
+  · obtain ⟨wi, w0, hi, h0, rfl⟩ := eval_cmp2 v .notEqual _ _ w hev
+    have h0' : 0 = w0 := by simpa [evalCrepSemHOLExp] using h0
+    subst h0'
+    obtain ⟨a, ha, rfl⟩ := and_const_eval v x c wi hi
+    refine ⟨a, ha, ?_⟩
+    rw [← wordCmpResultHOL_ne_zero]
+    rfl
+  · obtain ⟨a, ha, rfl⟩ := and_const_eval v x c w hev
+    refine ⟨a, ha, ?_⟩
+    show ((a &&& c) != 0) = decide (a &&& c ≠ 0)
+    by_cases h : a &&& c = 0
+    · simp [h]
+    · have hb : ((a &&& c) != 0) = true := bne_iff_ne.mpr h
+      exact hb.trans (decide_eq_true (show a &&& c ≠ 0 from h)).symm
+
+/-- The default test code leaves the value of the condition in its temporary. -/
+theorem condTestDefault_run (ctxt : CrepToLoopContextExact) (l : NumSet)
+    (v : CrepSemHOLState width σ) (e : CrepExpHOL width) (w : BitVec width)
+    (t : LoopSemStateFiniteExact width σ)
+    (hev : evalCrepSemHOLExp v e = some (.word w))
+    (hs : crepToLoopStateRelExact v t)
+    (hm : crepToLoopMemRelHOLExact v.memory t.memory v.memaddrs)
+    (hg : crepToLoopGlobalsRelHOLExact v.globals t.globals)
+    (hc : crepToLoopCodeRelExact ctxt v.code t.code)
+    (hl : crepToLoopLocalsRelExact ctxt l v.locals t.locals) :
+    ∃ (ck : Nat) (st : LoopSemStateFiniteExact width σ),
+      LoopSemStateFiniteExact.evaluate (loopNestedSeqHOL (condTestDefaultHOLExact ctxt l e).1)
+          { t with clock := t.clock + ck } = (none, st) ∧
+      sptLookup (condTestDefaultHOLExact ctxt l e).2.2.1 st.locals = some (.word w) ∧
+      crepToLoopStateRelExact v st ∧
+      crepToLoopMemRelHOLExact v.memory st.memory v.memaddrs ∧
+      crepToLoopGlobalsRelHOLExact v.globals st.globals ∧
+      crepToLoopCodeRelExact ctxt v.code st.code ∧
+      crepToLoopLocalsRelExact ctxt l v.locals st.locals := by
+  rcases hC : compileExpHOLExact ctxt (ctxt.vmax + 1) l e with ⟨np, le, tmp, nl⟩
+  obtain ⟨ck, st, h1, h1v, h1s, h1m, h1g, h1c, h1l⟩ :=
+    crepToLoop_comp_exp_preserves_eval v e (.word w) t ctxt (ctxt.vmax + 1) l np le tmp nl
+      ⟨hev, hs, hm, hg, hc, hl, hC, Nat.lt_succ_self _⟩
+  obtain ⟨hokA, htA, hlA⟩ := compile_exp_out_rel ctxt (ctxt.vmax + 1) l e np le tmp nl hC
+  have hlnl : ∀ k, sptDomain l k → sptDomain nl k :=
+    fun k hk => hlA ▸ cut_sets_union_domain_subset _ l hokA k hk
+  have htmp : ctxt.vmax < tmp := Nat.lt_of_lt_of_le (Nat.lt_succ_self _) htA
+  simp only [condTestDefaultHOLExact, hC]
+  refine ⟨ck, LoopSemStateFiniteExact.setVar tmp (.word w) st, ?_, ?_,
+    h1s, h1m, h1g, h1c,
+    locals_rel_insert_tmp ctxt l nl v.locals t.locals st.locals hl h1l hlnl tmp htmp _⟩
+  · rw [LoopSemStateFiniteExact.evaluate_nested_seq_append_none np _ _ _ h1,
+      evaluate_nested_seq_singleton,
+      evaluate_assign_some tmp le st (.word w) (by simpa [wlabWlocExact] using h1v)]
+  · simp [LoopSemStateFiniteExact.setVar, sptLookup_sptInsert]
+
 theorem condTest_ok (ctxt : CrepToLoopContextExact) (l : NumSet)
     (v : CrepSemHOLState width σ) (e : CrepExpHOL width) (w : BitVec width)
     (t : LoopSemStateFiniteExact width σ)
@@ -336,8 +470,14 @@ theorem condTest_ok (ctxt : CrepToLoopContextExact) (l : NumSet)
     CondTestOk ctxt l v w t (condTestHOLExact ctxt l e) := by
   unfold condTestHOLExact
   split
-  · exact condTestCmp_ok ctxt l v _ _ _ w t hev hs hm hg hc hl
-  · exact condTestDefault_ok ctxt l v _ w t hev hs hm hg hc hl
+  · rename_i op x c hp
+    split
+    · exact condTestPlain_ok ctxt l v e w t hev hs hm hg hc hl
+    · obtain ⟨a, hx, hcmp⟩ := condBitPattern_sound v e w op x c hp hev
+      obtain ⟨ck, st, h1, ha, r1, r2, r3, r4, r5⟩ :=
+        condTestDefault_run ctxt l v x a t hx hs hm hg hc hl
+      exact ⟨ck, st, a, c, h1, ha, rfl, hcmp, r1, r2, r3, r4, r5⟩
+  · exact condTestPlain_ok ctxt l v e w t hev hs hm hg hc hl
 
 /-- The compiled branch on a condition of value `w`: after `ck` ticks for the test it
 runs the chosen program from a state `st` that is related to the source state as the
@@ -383,25 +523,6 @@ theorem condBranchBase_eval (ctxt : CrepToLoopContextExact) (l : NumSet)
     split <;> rename_i h <;> exact h.symm ▸ rfl
   · simp only [ne_eq, hw, not_false_eq_true, decide_true, ite_true]
     split <;> rename_i h <;> exact h.symm ▸ rfl
-
-/-- The operands of a binary `&` or `|` that has a value have values. -/
-theorem eval_op2 (v : CrepSemHOLState width σ) (op : BinOp) (c1 c2 : CrepExpHOL width)
-    (w : BitVec width) (hev : evalCrepSemHOLExp v (.op op [c1, c2]) = some (.word w)) :
-    ∃ w1 w2, evalCrepSemHOLExp v c1 = some (.word w1) ∧
-      evalCrepSemHOLExp v c2 = some (.word w2) ∧ wordOpHOL op [w1, w2] = some w := by
-  cases he1 : evalCrepSemHOLExp v c1 with
-  | none => simp [evalCrepSemHOLExp, he1] at hev
-  | some a1 =>
-  cases a1 with
-  | word w1 =>
-  cases he2 : evalCrepSemHOLExp v c2 with
-  | none => simp [evalCrepSemHOLExp, he1, he2] at hev
-  | some a2 =>
-  cases a2 with
-  | word w2 =>
-  refine ⟨w1, w2, rfl, rfl, ?_⟩
-  simp [evalCrepSemHOLExp, he1, he2] at hev
-  exact hev
 
 theorem wordCmpResultHOL_bool (op : Cmp) (w1 w2 : BitVec width) :
     Compiler.Encoders.Asm.wordCmpResultHOL op w1 w2 = 0 ∨

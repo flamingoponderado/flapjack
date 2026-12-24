@@ -233,8 +233,10 @@ private theorem condBranchBaseHOLExact_locValueFree {width : Nat} [NeZero width]
     (helse : holLoopProgLocValueFree elseProgram) :
     holLoopProgLocValueFree
       (condBranchBaseHOLExact context live condition thenProgram elseProgram) := by
-  have hcode : holLoopProgListLocValueFree (condTestHOLExact context live condition).1 := by
-    unfold condTestHOLExact
+  have hplain : ∀ condition : CrepExpHOL width,
+      holLoopProgListLocValueFree (condTestPlainHOLExact context live condition).1 := by
+    intro condition
+    unfold condTestPlainHOLExact
     split
     · rename_i operator left right
       rcases hL : compileExpHOLExact context (context.vmax + 1) live left with
@@ -259,6 +261,9 @@ private theorem condBranchBaseHOLExact_locValueFree {width : Nat} [NeZero width]
       simp only [condTestDefaultHOLExact, hC]
       exact holLoopProgListLocValueFree_append conditionCode _ hfree
         (by simp [holLoopProgListLocValueFree, holLoopProgLocValueFree])
+  have hcode : holLoopProgListLocValueFree (condTestHOLExact context live condition).1 := by
+    rcases condTestHOLExact_code_cases context live condition with hh | ⟨_, x, _, _, hh⟩ <;>
+      rw [hh] <;> exact hplain _
   rcases hT : condTestHOLExact context live condition with ⟨code, operator, temporary, right⟩
   rw [hT] at hcode
   simp only [condBranchBaseHOLExact, hT]

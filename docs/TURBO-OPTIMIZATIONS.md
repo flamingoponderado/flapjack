@@ -108,6 +108,7 @@ includes the rows above it.
 | 6 | loop liveness: `break` keeps only what is live after the loop | 283.6 | 441.7 | −3.8% | 27 s |
 | 7 | conditions that are comparisons branch on the comparison | 273.8 | 426.2 | −3.4% | 26 s |
 | 8 | `&` and `|` of comparisons short-circuit in conditions | 266.8 | 416.0 | −2.6% | 26 s |
+| 9 | bit tests `x & mask` in conditions as test-with-mask | 266.0 | 414.3 | −0.3% | 24 s |
 <!-- ROWS -->
 
 ### 5. Checked register colourings from an untrusted allocator
@@ -231,13 +232,30 @@ includes the rows above it.
   values; skipping the second one loses nothing because expressions have no effects.
   Operands that are 0/1-valued (`crepIsBool_eval`) make `a & b ≠ 0` the same as
   `a ≠ 0 ∧ b ≠ 0`; for `|` this holds for all words.
-- **Proof.** `CrepToLoop/Proofs/NCompileCorrect/CondBranch.lean` grows to 597 lines:
+- **Proof.** `CrepToLoop/Proofs/NCompileCorrect/CondBranch.lean` grows to 572 lines:
   `condBranchBase_eval` is item 7's theorem, and `condBranch_eval` (same statement, so
   the `If` and `While` proofs are untouched) follows by induction on the size of the
   condition; the nested conditionals are why its conclusion counts `n` conditionals
   to leave (`cutResN`). The four syntactic invariants use one generic lemma,
   `condBranchHOLExact_preserves` (`ContextExact.lean`). End-to-end statement unchanged.
 - **Impact** (on top of 5 to 7): 266.8 G init / 416.0 G std, −2.6% / −2.4%.
+
+### 9. Bit tests in conditions as test-with-mask
+
+- **File:** `Pancake/CrepToLoop/ContextExact.lean` (`condBitPattern`,
+  `condTestHOLExact`; the previous test is `condTestPlainHOLExact`).
+- **What.** The conditions `x & c`, `(x & c) != 0` and `(x & c) == 0` with a constant
+  `c` compile to the `Test`/`NotTest` comparison of `loop`'s `If` on `x` and the
+  immediate `c` (x86 `test`), instead of an `and` into a temporary followed by a
+  compare with zero (and, for the last two, a materialised 0/1).
+- **Proof.** `condBitPattern_sound` and `condTestDefault_run` in
+  `CrepToLoop/Proofs/NCompileCorrect/CondBranch.lean` (about 110 new lines);
+  `condTest_ok` keeps its statement, so nothing above it changes. The syntactic
+  invariants use `condTestHOLExact_code_cases` (`ContextExact.lean`): the code of a
+  bit test is the plain test code of `x`. End-to-end statement unchanged.
+- **Impact** (on top of 5 to 8): 266.0 G init / 414.3 G std, −0.3% / −0.4%.
+  The unverified experiment measured −1.6%; it also turned `(x >> k) & 1` into
+  `test x, 1 << k`, which this item does not do.
 
 ### Functional fix: locals under `ld32` and `st32`
 
