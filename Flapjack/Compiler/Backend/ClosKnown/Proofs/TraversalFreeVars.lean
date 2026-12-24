@@ -179,7 +179,8 @@ private theorem work (c : Config) (xs : List Exp) (env : List ValApprox)
         exact ⟨ra, by simpa using rf⟩
     have argBound : ea.length ≤ n + outArgs.length := by
       dsimp [outArgs]
-      split <;> (simp <;> omega)
+      split <;> simp
+      omega
     have widened : fvMax (n + outArgs.length) [be] :=
       fvMaxLess ea.length (n + outArgs.length) [be] ⟨by simpa using rb, argBound⟩
     have tickBound : fvMax (n + outArgs.length) [ticks t 1 ea.length be] :=

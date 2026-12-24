@@ -92,7 +92,7 @@ theorem wordToStackRegBoundGet {width : Nat} [NeZero width]
     regBound (compNative conf perf (.get v name) bs frame).1 (frame.1 + 2) := by
   subst perf
   simp only [compNative, wRegWrite1Native]
-  try split_ifs
+  split_ifs
   all_goals simp only [regBound]
   all_goals repeat' apply And.intro
   all_goals first  | omega
@@ -151,7 +151,7 @@ theorem wordToStackRegBoundStoreConsts {width : Nat} [NeZero width]
     regBound (compNative conf perf (.storeConsts r1 r2 r3 r4 ws) bs frame).1 (frame.1 + 2) := by
   subst perf
   simp only [compNative, regBound, regBoundInst]
-  first | trivial | (constructor <;> omega)
+  first | (constructor <;> omega)
 
 /-- Full original Raise case: all fields and all original guards retained. -/
 @[hol "cakeml/compiler/backend/proofs/word_to_stackProofScript.sml"
@@ -177,7 +177,7 @@ theorem wordToStackRegBoundReturn {width : Nat} [NeZero width]
     regBound (compNative conf perf (.return v vs) bs frame).1 (frame.1 + 2) := by
   subst perf
   simp only [compNative, wReg1, seqStackFreeNative]
-  try split_ifs
+  split_ifs
   all_goals simp only [wStackLoadNative, regBound]
   all_goals repeat' apply And.intro
   all_goals first | trivial | omega
@@ -229,7 +229,7 @@ theorem wordToStackRegBoundOpCurrHeap {width : Nat} [NeZero width]
     regBound (compNative conf perf (.opCurrHeap op v src) bs frame).1 (frame.1 + 2) := by
   subst perf
   simp only [compNative, wRegWrite1Native, wReg1]
-  try split_ifs
+  split_ifs
   all_goals simp only [wStackLoadNative, regBound]
   all_goals repeat' apply And.intro
   all_goals first  | omega
@@ -245,7 +245,7 @@ theorem wordToStackRegBoundLocValue {width : Nat} [NeZero width]
     regBound (compNative conf perf (.locValue v label) bs frame).1 (frame.1 + 2) := by
   subst perf
   simp only [compNative, wRegWrite1Native]
-  try split_ifs
+  split_ifs
   all_goals simp only [regBound]
   all_goals repeat' apply And.intro
   all_goals first  | omega
@@ -265,7 +265,7 @@ theorem wordToStackRegBoundInstall {width : Nat} [NeZero width]
   have calls := convention.2.2
   simp only [callArgConventionHOL, Bool.and_eq_true, beq_iff_eq] at calls
   simp only [compNative, wReg1, wReg2]
-  try split_ifs
+  split_ifs
   all_goals simp only [wStackLoadNative, regBound, List.append_nil, List.nil_append, List.cons_append]
   all_goals repeat' apply And.intro
   all_goals first  | omega
@@ -281,7 +281,7 @@ theorem wordToStackRegBoundCodeBufferWrite {width : Nat} [NeZero width]
     regBound (compNative conf perf (.codeBufferWrite r1 r2) bs frame).1 (frame.1 + 2) := by
   subst perf
   simp only [compNative, wReg1, wReg2]
-  try split_ifs
+  split_ifs
   all_goals simp only [wStackLoadNative, regBound, List.append_nil, List.nil_append, List.cons_append]
   all_goals repeat' apply And.intro
   all_goals first  | omega
@@ -297,7 +297,7 @@ theorem wordToStackRegBoundDataBufferWrite {width : Nat} [NeZero width]
     regBound (compNative conf perf (.dataBufferWrite r1 r2) bs frame).1 (frame.1 + 2) := by
   subst perf
   simp only [compNative, wReg1, wReg2]
-  try split_ifs
+  split_ifs
   all_goals simp only [wStackLoadNative, regBound, List.append_nil, List.nil_append, List.cons_append]
   all_goals repeat' apply And.intro
   all_goals first  | omega

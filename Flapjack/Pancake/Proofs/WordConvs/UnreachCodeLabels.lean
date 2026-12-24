@@ -51,9 +51,6 @@ theorem getCodeLabels_simpSeq {width : Nat} [NeZero width]
     getCodeLabelsHOL (simpSeq p q) ⊆ getCodeLabelsHOL p ∪ getCodeLabelsHOL q := by
   fun_cases simpSeq p q <;> simp_all +zetaDelta [getCodeLabelsHOL]
   first
-    | exact Set.subset_union_left
-    | exact Set.subset_union_right
-    | exact Set.empty_subset _
     | exact subset_of_destSeqMove q _ ⟨_, _, by assumption⟩
 
 /-- Original recursive right-association label containment: the reassociated
