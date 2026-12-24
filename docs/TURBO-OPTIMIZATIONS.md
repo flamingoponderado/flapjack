@@ -107,6 +107,7 @@ includes the rows above it.
 | 5 | checked register colourings from an untrusted allocator | 294.7 | 458.5 | −9.6% | 38 s |
 | 6 | loop liveness: `break` keeps only what is live after the loop | 283.6 | 441.7 | −3.8% | 27 s |
 | 7 | conditions that are comparisons branch on the comparison | 273.8 | 426.2 | −3.4% | 26 s |
+| 8 | `&` and `|` of comparisons short-circuit in conditions | 266.8 | 416.0 | −2.6% | 26 s |
 <!-- ROWS -->
 
 ### 5. Checked register colourings from an untrusted allocator
@@ -213,7 +214,30 @@ includes the rows above it.
 - **HOL correspondence.** The `If` and `While` cases of `compileHOLExact` deviate from
   `compile_def` for comparison conditions only; `Test/CrepToLoopCompileExactParity.lean`
   still checks the HOL shape for other conditions.
-- **Impact** (on top of 5 and 6): 273.8 G init / 426.2 G std, -3.4% / -3.5%.
+- **Impact** (on top of 5 and 6): 273.8 G init / 426.2 G std, −3.4% / −3.5%.
+
+### 8. `&` and `|` of comparisons short-circuit in conditions
+
+- **File:** `Pancake/CrepToLoop/ContextExact.lean` (`crepIsBool`, `loopSizeHOL`,
+  `condBranchHOLExact`; the previous whole-condition branch is now
+  `condBranchBaseHOLExact`).
+- **What.** For a condition `a & b` whose operands are comparisons (or `&`/`|` of
+  comparisons), the branch is `if a then (if b then T else E) else E`; for `a | b` it
+  is `if a then T else (if b then T else E)`. The second operand is not evaluated
+  when the first decides, and no 0/1 values are built. The duplicated branch (`E` for
+  `&`, `T` for `|`) must be small (`loopSizeHOL ≤ 4`, loops and handler calls count
+  as large); otherwise the condition is compiled as in item 7.
+- **Why it is sound.** The source semantics evaluates both operands, so both have
+  values; skipping the second one loses nothing because expressions have no effects.
+  Operands that are 0/1-valued (`crepIsBool_eval`) make `a & b ≠ 0` the same as
+  `a ≠ 0 ∧ b ≠ 0`; for `|` this holds for all words.
+- **Proof.** `CrepToLoop/Proofs/NCompileCorrect/CondBranch.lean` grows to 597 lines:
+  `condBranchBase_eval` is item 7's theorem, and `condBranch_eval` (same statement, so
+  the `If` and `While` proofs are untouched) follows by induction on the size of the
+  condition; the nested conditionals are why its conclusion counts `n` conditionals
+  to leave (`cutResN`). The four syntactic invariants use one generic lemma,
+  `condBranchHOLExact_preserves` (`ContextExact.lean`). End-to-end statement unchanged.
+- **Impact** (on top of 5 to 7): 266.8 G init / 416.0 G std, −2.6% / −2.4%.
 
 ### Functional fix: locals under `ld32` and `st32`
 

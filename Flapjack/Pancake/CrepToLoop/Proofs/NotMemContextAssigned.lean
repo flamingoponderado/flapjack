@@ -54,12 +54,12 @@ private theorem mem_genTemps {n k m : Nat} (h : m ∈ genTemps n k) : n ≤ m :=
 
 /-- `condBranchHOLExact` assigns no variable up to `vmax` that is outside the context's
 range, if its branches assign none (Flapjack infrastructure). -/
-theorem condBranch_not_mem_assigned (ctxt : CrepToLoopContextExact) (l : NumSet)
+theorem condBranchBase_not_mem_assigned (ctxt : CrepToLoopContextExact) (l : NumSet)
     (e : CrepExpHOL width) (p1 p2 : HolLoopProg width) (n : Nat)
     (hmax : crepToLoopCtxtMaxExact ctxt.vmax ctxt.vars)
     (hne : ∀ v m, ctxt.vars.lookup v = some m → n ≠ m) (hn : n ≤ ctxt.vmax)
     (h1 : n ∉ holLoopAssignedVars p1) (h2 : n ∉ holLoopAssignedVars p2) :
-    n ∉ holLoopAssignedVars (condBranchHOLExact ctxt l e p1 p2) := by
+    n ∉ holLoopAssignedVars (condBranchBaseHOLExact ctxt l e p1 p2) := by
   have hcode : n ∉ holLoopAssignedVars (loopNestedSeqHOL (condTestHOLExact ctxt l e).1) := by
     unfold condTestHOLExact
     split
@@ -85,9 +85,22 @@ theorem condBranch_not_mem_assigned (ctxt : CrepToLoopContextExact) (l : NumSet)
         by omega⟩
   rcases hT : condTestHOLExact ctxt l e with ⟨code, op, tmp, ri⟩
   rw [hT] at hcode
-  simp only [condBranchHOLExact, hT, holAssignedVarsNestedSeqSplit, loopNestedSeqHOL,
+  simp only [condBranchBaseHOLExact, hT, holAssignedVarsNestedSeqSplit, loopNestedSeqHOL,
     holLoopAssignedVars, List.mem_append, List.not_mem_nil, or_false, not_or, List.append_nil]
   exact ⟨hcode, h1, h2⟩
+
+/-- `condBranchHOLExact` assigns no variable up to `vmax` that is outside the context's
+range, if its branches assign none (Flapjack infrastructure). -/
+theorem condBranch_not_mem_assigned (ctxt : CrepToLoopContextExact) (l : NumSet)
+    (e : CrepExpHOL width) (p1 p2 : HolLoopProg width) (n : Nat)
+    (hmax : crepToLoopCtxtMaxExact ctxt.vmax ctxt.vars)
+    (hne : ∀ v m, ctxt.vars.lookup v = some m → n ≠ m) (hn : n ≤ ctxt.vmax)
+    (h1 : n ∉ holLoopAssignedVars p1) (h2 : n ∉ holLoopAssignedVars p2) :
+    n ∉ holLoopAssignedVars (condBranchHOLExact ctxt l e p1 p2) :=
+  condBranchHOLExact_preserves ctxt l (fun _ => True) (fun p => n ∉ holLoopAssignedVars p)
+    (fun _ _ _ => ⟨trivial, trivial⟩) (fun _ _ _ => ⟨trivial, trivial⟩)
+    (fun e p1 p2 _ h1 h2 => condBranchBase_not_mem_assigned ctxt l e p1 p2 n hmax hne hn h1 h2)
+    (sizeOf e) e p1 p2 (Nat.le_refl _) trivial h1 h2
 
 private theorem not_mem_context_assigned_aux :
     ∀ (ctxt : CrepToLoopContextExact) (l : NumSet) (p : CrepProgHOL width) (n : Nat),

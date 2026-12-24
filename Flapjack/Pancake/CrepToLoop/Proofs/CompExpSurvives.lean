@@ -209,18 +209,29 @@ theorem condTestHOLExact_survives (ct : CrepToLoopContextExact) (l : NumSet)
     exact survives_nested_seq_append n _ _ hc (by simp [loopNestedSeqHOL, survivesHOLExact])
 
 /-- `condBranchHOLExact` preserves a live variable that both branches preserve. -/
+theorem condBranchBaseHOLExact_survives (ct : CrepToLoopContextExact) (l : NumSet)
+    (e : CrepExpHOL width) (p1 p2 : HolLoopProg width) (n : Nat)
+    (h : (sptLookup n l).isSome = true) (h1 : survivesHOLExact n p1 = true)
+    (h2 : survivesHOLExact n p2 = true) :
+    survivesHOLExact n (condBranchBaseHOLExact ct l e p1 p2) = true := by
+  have hc := condTestHOLExact_survives ct l e n h
+  rcases hT : condTestHOLExact ct l e with ⟨code, op, tmp, ri⟩
+  rw [hT] at hc; simp only at hc
+  simp only [condBranchBaseHOLExact, hT]
+  refine survives_nested_seq_append n _ _ hc ?_
+  simp only [loopNestedSeqHOL, survivesHOLExact, Bool.and_true, Bool.and_eq_true]
+  exact ⟨⟨h1, h2⟩, h⟩
+
+/-- `condBranchHOLExact` preserves a live variable that both branches preserve. -/
 theorem condBranchHOLExact_survives (ct : CrepToLoopContextExact) (l : NumSet)
     (e : CrepExpHOL width) (p1 p2 : HolLoopProg width) (n : Nat)
     (h : (sptLookup n l).isSome = true) (h1 : survivesHOLExact n p1 = true)
     (h2 : survivesHOLExact n p2 = true) :
-    survivesHOLExact n (condBranchHOLExact ct l e p1 p2) = true := by
-  have hc := condTestHOLExact_survives ct l e n h
-  rcases hT : condTestHOLExact ct l e with ⟨code, op, tmp, ri⟩
-  rw [hT] at hc; simp only at hc
-  simp only [condBranchHOLExact, hT]
-  refine survives_nested_seq_append n _ _ hc ?_
-  simp only [loopNestedSeqHOL, survivesHOLExact, Bool.and_true, Bool.and_eq_true]
-  exact ⟨⟨h1, h2⟩, h⟩
+    survivesHOLExact n (condBranchHOLExact ct l e p1 p2) = true :=
+  condBranchHOLExact_preserves ct l (fun _ => True) (fun p => survivesHOLExact n p = true)
+    (fun _ _ _ => ⟨trivial, trivial⟩) (fun _ _ _ => ⟨trivial, trivial⟩)
+    (fun e p1 p2 _ h1 h2 => condBranchBaseHOLExact_survives ct l e p1 p2 n h h1 h2)
+    (sizeOf e) e p1 p2 (Nat.le_refl _) trivial h1 h2
 
 theorem compileHOLExact_survives :
     ∀ (ctxt : CrepToLoopContextExact) (l : NumSet) (p : CrepProgHOL width) (n : Nat),

@@ -349,14 +349,14 @@ end CrepToLoopContextWitness
 
 /-- `condBranchHOLExact` satisfies `every_prog (loop_inst_ok c)` if its branches do
 (Flapjack infrastructure for the `If` and `While` cases below). -/
-theorem everyInstOkLessCondBranch {width : Nat} [NeZero width]
+theorem everyInstOkLessCondBranchBase {width : Nat} [NeZero width]
     {cWidth : Nat} [NeZero cWidth] (c : AsmConfigExact cWidth)
     (ctxt : CrepToLoopContextExact) (ns : NumSet) (e : CrepExpHOL width)
     (p1 p2 : HolLoopProg width)
     (h : ctxt.target = c.isa ∧
       crepEveryExpHOL (fun x => ∀ op es, x = .crepOp op es → es.length = 2) e)
     (h1 : everyProgHOL (loopInstOk c) p1) (h2 : everyProgHOL (loopInstOk c) p2) :
-    everyProgHOL (loopInstOk c) (condBranchHOLExact ctxt ns e p1 p2) := by
+    everyProgHOL (loopInstOk c) (condBranchBaseHOLExact ctxt ns e p1 p2) := by
   have hexp := fun n ns e h' =>
     (everyInstOkLessCrepToLoopCompileExp (width := width) c).1 ctxt n ns e ⟨h.1, h'⟩
   have hcode : ∀ p ∈ (condTestHOLExact ctxt ns e).1, everyProgHOL (loopInstOk c) p := by
@@ -381,12 +381,37 @@ theorem everyInstOkLessCondBranch {width : Nat} [NeZero width]
       exact ⟨hE, by simp [everyProgHOL, loopInstOk], by simp⟩
   rcases hT : condTestHOLExact ctxt ns e with ⟨code, op, tmp, ri⟩
   rw [hT] at hcode
-  simp only [condBranchHOLExact, hT]
+  simp only [condBranchBaseHOLExact, hT]
   rw [everyProgLoopInstOkNestedSeq]
   simp only [List.forall_mem_append, List.forall_mem_cons]
   refine ⟨hcode, ?_, by simp⟩
   unfold everyProgHOL
   exact ⟨by simp [loopInstOk], h1, h2⟩
+
+/-- `condBranchHOLExact` satisfies `every_prog (loop_inst_ok c)` if its branches do
+(Flapjack infrastructure for the `If` and `While` cases below). -/
+theorem everyInstOkLessCondBranch {width : Nat} [NeZero width]
+    {cWidth : Nat} [NeZero cWidth] (c : AsmConfigExact cWidth)
+    (ctxt : CrepToLoopContextExact) (ns : NumSet) (e : CrepExpHOL width)
+    (p1 p2 : HolLoopProg width)
+    (h : ctxt.target = c.isa ∧
+      crepEveryExpHOL (fun x => ∀ op es, x = .crepOp op es → es.length = 2) e)
+    (h1 : everyProgHOL (loopInstOk c) p1) (h2 : everyProgHOL (loopInstOk c) p2) :
+    everyProgHOL (loopInstOk c) (condBranchHOLExact ctxt ns e p1 p2) := by
+  have hargs : ∀ (op : BinOp) (c1 c2 : CrepExpHOL width),
+      crepEveryExpHOL (fun x => ∀ op es, x = .crepOp op es → es.length = 2)
+        (.op op [c1, c2]) →
+      crepEveryExpHOL (fun x => ∀ op es, x = .crepOp op es → es.length = 2) c1 ∧
+      crepEveryExpHOL (fun x => ∀ op es, x = .crepOp op es → es.length = 2) c2 := by
+    intro op c1 c2 hh
+    unfold crepEveryExpHOL at hh
+    have hall := (crepEveryExpListHOL_iff _ _).mp hh.2
+    exact ⟨hall c1 (by simp), hall c2 (by simp)⟩
+  exact condBranchHOLExact_preserves ctxt ns
+    (crepEveryExpHOL (fun x => ∀ op es, x = .crepOp op es → es.length = 2))
+    (everyProgHOL (loopInstOk c)) (hargs .and) (hargs .or)
+    (fun e p1 p2 he h1 h2 => everyInstOkLessCondBranchBase c ctxt ns e p1 p2 ⟨h.1, he⟩ h1 h2)
+    (sizeOf e) e p1 p2 (Nat.le_refl _) h.2 h1 h2
 
 /-- Full original every_inst_ok_less_crep_to_loop_compile
 (`pan_to_wordProofScript.sml:849-884`). -/

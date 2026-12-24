@@ -10,7 +10,7 @@ public import Flapjack.Pancake.Semantics.LoopProps.CompSyntaxOkLemmas
 # crep_to_loop: semantics of the compiled conditional branch
 
 `compileHOLExact` compiles the conditions of `If` and `While` with
-`condBranchHOLExact`, which branches on a comparison directly
+`condBranchBaseHOLExact`, which branches on a comparison directly
 (`condTestCmpHOLExact`) instead of materialising it as 0/1 and comparing that with
 zero as HOL's `compile_def` does (`condTestDefaultHOLExact`). This module proves what
 the `If` and `While` cases of `ncompile_correct` need: `condBranch_eval`. Flapjack
@@ -342,6 +342,210 @@ theorem condTest_ok (ctxt : CrepToLoopContextExact) (l : NumSet)
 /-- The compiled branch on a condition of value `w`: after `ck` ticks for the test it
 runs the chosen program from a state `st` that is related to the source state as the
 start state was, and then leaves `n` conditionals. -/
+theorem condBranchBase_eval (ctxt : CrepToLoopContextExact) (l : NumSet)
+    (v : CrepSemHOLState width σ) (e : CrepExpHOL width) (w : BitVec width)
+    (t : LoopSemStateFiniteExact width σ) (p1 p2 : HolLoopProg width)
+    (hev : evalCrepSemHOLExp v e = some (.word w))
+    (hs : crepToLoopStateRelExact v t)
+    (hm : crepToLoopMemRelHOLExact v.memory t.memory v.memaddrs)
+    (hg : crepToLoopGlobalsRelHOLExact v.globals t.globals)
+    (hc : crepToLoopCodeRelExact ctxt v.code t.code)
+    (hl : crepToLoopLocalsRelExact ctxt l v.locals t.locals) :
+    ∃ (ck n : Nat) (st : LoopSemStateFiniteExact width σ),
+      crepToLoopStateRelExact v st ∧
+      crepToLoopMemRelHOLExact v.memory st.memory v.memaddrs ∧
+      crepToLoopGlobalsRelHOLExact v.globals st.globals ∧
+      crepToLoopCodeRelExact ctxt v.code st.code ∧
+      crepToLoopLocalsRelExact ctxt l v.locals st.locals ∧
+      ∀ k, LoopSemStateFiniteExact.evaluate (condBranchBaseHOLExact ctxt l e p1 p2)
+          { t with clock := t.clock + (ck + k) } =
+        cutResN l n (LoopSemStateFiniteExact.evaluate (if w ≠ 0 then p1 else p2)
+          { st with clock := st.clock + k }) := by
+  obtain ⟨ck, st, a, b, h1, ha, hb, hcmp, h1s, h1m, h1g, h1c, h1l⟩ :=
+    condTest_ok ctxt l v e w t hev hs hm hg hc hl
+  rcases hT : condTestHOLExact ctxt l e with ⟨code, op, tmp, ri⟩
+  rw [hT] at h1 ha hb hcmp
+  simp only at h1 ha hb hcmp
+  refine ⟨ck, 1, st, h1s, h1m, h1g, h1c, h1l, fun k => ?_⟩
+  have h1k : LoopSemStateFiniteExact.evaluate (loopNestedSeqHOL code)
+      { t with clock := t.clock + (ck + k) } = (none, { st with clock := st.clock + k }) := by
+    have := LoopSemStateFiniteExact.evaluate_add_clock_eq _ _ _ _ k h1 (by simp)
+    simpa [Nat.add_assoc] using this
+  have hb' : LoopSemStateFiniteExact.getVarImm ri { st with clock := st.clock + k } =
+      some (.word b) := by
+    cases ri <;> exact hb
+  simp only [condBranchBaseHOLExact, hT, cutResN]
+  rw [LoopSemStateFiniteExact.evaluate_nested_seq_append_none code _ _ _ h1k,
+    evaluate_nested_seq_singleton,
+    evaluate_ite_words op tmp ri p1 p2 l { st with clock := st.clock + k } a b ha hb', hcmp]
+  by_cases hw : w = 0
+  · simp only [hw, ne_eq, not_true_eq_false, decide_false, Bool.false_eq_true, ite_false]
+    split <;> rename_i h <;> exact h.symm ▸ rfl
+  · simp only [ne_eq, hw, not_false_eq_true, decide_true, ite_true]
+    split <;> rename_i h <;> exact h.symm ▸ rfl
+
+/-- The operands of a binary `&` or `|` that has a value have values. -/
+theorem eval_op2 (v : CrepSemHOLState width σ) (op : BinOp) (c1 c2 : CrepExpHOL width)
+    (w : BitVec width) (hev : evalCrepSemHOLExp v (.op op [c1, c2]) = some (.word w)) :
+    ∃ w1 w2, evalCrepSemHOLExp v c1 = some (.word w1) ∧
+      evalCrepSemHOLExp v c2 = some (.word w2) ∧ wordOpHOL op [w1, w2] = some w := by
+  cases he1 : evalCrepSemHOLExp v c1 with
+  | none => simp [evalCrepSemHOLExp, he1] at hev
+  | some a1 =>
+  cases a1 with
+  | word w1 =>
+  cases he2 : evalCrepSemHOLExp v c2 with
+  | none => simp [evalCrepSemHOLExp, he1, he2] at hev
+  | some a2 =>
+  cases a2 with
+  | word w2 =>
+  refine ⟨w1, w2, rfl, rfl, ?_⟩
+  simp [evalCrepSemHOLExp, he1, he2] at hev
+  exact hev
+
+theorem wordCmpResultHOL_bool (op : Cmp) (w1 w2 : BitVec width) :
+    Compiler.Encoders.Asm.wordCmpResultHOL op w1 w2 = 0 ∨
+      Compiler.Encoders.Asm.wordCmpResultHOL op w1 w2 = 1 := by
+  unfold Compiler.Encoders.Asm.wordCmpResultHOL
+  cases Compiler.Encoders.Asm.wordCmpHOL op w1 w2 <;> simp
+
+/-- A 0/1-valued expression evaluates to 0 or 1. -/
+theorem crepIsBool_eval (v : CrepSemHOLState width σ) :
+    ∀ (n : Nat) (e : CrepExpHOL width) (w : BitVec width), sizeOf e ≤ n →
+      crepIsBool e = true → evalCrepSemHOLExp v e = some (.word w) → w = 0 ∨ w = 1 := by
+  intro n
+  induction n with
+  | zero => intro e w hn; cases e <;> simp at hn
+  | succ n ih =>
+    intro e w hn hb hev
+    unfold crepIsBool at hb
+    split at hb
+    · rename_i op e1 e2
+      cases he1 : evalCrepSemHOLExp v e1 with
+      | none => simp [evalCrepSemHOLExp, he1] at hev
+      | some a1 =>
+      cases a1 with
+      | word w1 =>
+      cases he2 : evalCrepSemHOLExp v e2 with
+      | none => simp [evalCrepSemHOLExp, he1, he2] at hev
+      | some a2 =>
+      cases a2 with
+      | word w2 =>
+      have hvx : w = Compiler.Encoders.Asm.wordCmpResultHOL op w1 w2 := by
+        simp [evalCrepSemHOLExp, he1, he2] at hev; exact hev.symm
+      rw [hvx]; exact wordCmpResultHOL_bool op w1 w2
+    · rename_i a b
+      simp only [Bool.and_eq_true] at hb
+      obtain ⟨w1, w2, h1, h2, hw⟩ := eval_op2 v .and a b w hev
+      have hs : sizeOf a ≤ n ∧ sizeOf b ≤ n := by simp at hn; omega
+      have hw' : w = w1 &&& w2 := by
+        simp [wordOpHOL, wordOp] at hw
+        rw [← hw]
+        show w1 &&& (w2 &&& BitVec.allOnes width) = _
+        simp
+      rcases ih a w1 hs.1 hb.1 h1 with rfl | rfl <;>
+        rcases ih b w2 hs.2 hb.2 h2 with rfl | rfl <;> simp [hw']
+    · rename_i a b
+      simp only [Bool.and_eq_true] at hb
+      obtain ⟨w1, w2, h1, h2, hw⟩ := eval_op2 v .or a b w hev
+      have hs : sizeOf a ≤ n ∧ sizeOf b ≤ n := by simp at hn; omega
+      have hw' : w = w1 ||| (w2 ||| 0) := by
+        simp [wordOpHOL, wordOp] at hw; exact hw.symm
+      rcases ih a w1 hs.1 hb.1 h1 with rfl | rfl <;>
+        rcases ih b w2 hs.2 hb.2 h2 with rfl | rfl <;> simp [hw']
+    · simp at hb
+
+/-- `condBranch_eval`, by induction on a bound for the size of the condition. -/
+theorem condBranch_eval_sized (ctxt : CrepToLoopContextExact) (l : NumSet)
+    (v : CrepSemHOLState width σ) :
+    ∀ (m : Nat) (e : CrepExpHOL width) (w : BitVec width)
+      (t : LoopSemStateFiniteExact width σ) (p1 p2 : HolLoopProg width), sizeOf e ≤ m →
+    evalCrepSemHOLExp v e = some (.word w) →
+    crepToLoopStateRelExact v t →
+    crepToLoopMemRelHOLExact v.memory t.memory v.memaddrs →
+    crepToLoopGlobalsRelHOLExact v.globals t.globals →
+    crepToLoopCodeRelExact ctxt v.code t.code →
+    crepToLoopLocalsRelExact ctxt l v.locals t.locals →
+    ∃ (ck n : Nat) (st : LoopSemStateFiniteExact width σ),
+      crepToLoopStateRelExact v st ∧
+      crepToLoopMemRelHOLExact v.memory st.memory v.memaddrs ∧
+      crepToLoopGlobalsRelHOLExact v.globals st.globals ∧
+      crepToLoopCodeRelExact ctxt v.code st.code ∧
+      crepToLoopLocalsRelExact ctxt l v.locals st.locals ∧
+      ∀ k, LoopSemStateFiniteExact.evaluate (condBranchHOLExact ctxt l e p1 p2)
+          { t with clock := t.clock + (ck + k) } =
+        cutResN l n (LoopSemStateFiniteExact.evaluate (if w ≠ 0 then p1 else p2)
+          { st with clock := st.clock + k }) := by
+  intro m
+  induction m with
+  | zero => intro e w t p1 p2 hn; cases e <;> simp at hn
+  | succ m ih =>
+    intro e w t p1 p2 hn hev hs hm hg hc hl
+    rcases condBranchHOLExact_cases ctxt l e p1 p2 with h | ⟨c1, c2, rfl, hb1, hb2, h⟩ |
+      ⟨c1, c2, rfl, h⟩
+    · rw [h]; exact condBranchBase_eval ctxt l v e w t p1 p2 hev hs hm hg hc hl
+    · rw [h]
+      have hsz : sizeOf c1 ≤ m ∧ sizeOf c2 ≤ m := by simp at hn; omega
+      obtain ⟨w1, w2, he1, he2, hw⟩ := eval_op2 v .and c1 c2 w hev
+      have hw' : w = w1 &&& w2 := by
+        simp [wordOpHOL, wordOp] at hw
+        rw [← hw]
+        show w1 &&& (w2 &&& BitVec.allOnes width) = _
+        simp
+      have hbool1 := crepIsBool_eval v _ c1 w1 (Nat.le_refl _) hb1 he1
+      have hbool2 := crepIsBool_eval v _ c2 w2 (Nat.le_refl _) hb2 he2
+      obtain ⟨ck1, n1, st1, h1s, h1m, h1g, h1c, h1l, hbr1⟩ :=
+        ih c1 w1 t (condBranchHOLExact ctxt l c2 p1 p2) p2 hsz.1 he1 hs hm hg hc hl
+      by_cases hw1 : w1 = 0
+      · have hw0 : w = 0 := by rw [hw', hw1]; simp
+        refine ⟨ck1, n1, st1, h1s, h1m, h1g, h1c, h1l, fun k => ?_⟩
+        rw [hbr1 k, hw1, hw0]
+        simp
+      · have hw11 : w1 = 1 := by rcases hbool1 with h0 | h1; exact absurd h0 hw1; exact h1
+        have hiff : (w ≠ 0) ↔ (w2 ≠ 0) := by
+          rw [hw', hw11]
+          rcases hbool2 with rfl | rfl <;> simp
+        obtain ⟨ck2, n2, st2, h2s, h2m, h2g, h2c, h2l, hbr2⟩ :=
+          ih c2 w2 st1 p1 p2 hsz.2 he2 h1s h1m h1g h1c h1l
+        refine ⟨ck1 + ck2, n1 + n2, st2, h2s, h2m, h2g, h2c, h2l, fun k => ?_⟩
+        have e1 := hbr1 (ck2 + k)
+        rw [if_pos hw1] at e1
+        have e2 := hbr2 k
+        have hclk : t.clock + (ck1 + ck2 + k) = t.clock + (ck1 + (ck2 + k)) := by omega
+        rw [hclk, e1, e2, cutResN_add]
+        by_cases hw2 : w2 = 0
+        · rw [if_neg (Classical.not_not.mpr hw2), if_neg (fun h => (hiff.mp h) hw2)]
+        · rw [if_pos hw2, if_pos (hiff.mpr hw2)]
+    · rw [h]
+      have hsz : sizeOf c1 ≤ m ∧ sizeOf c2 ≤ m := by simp at hn; omega
+      obtain ⟨w1, w2, he1, he2, hw⟩ := eval_op2 v .or c1 c2 w hev
+      have hw' : w = w1 ||| (w2 ||| 0) := by
+        simp [wordOpHOL, wordOp] at hw; exact hw.symm
+      obtain ⟨ck1, n1, st1, h1s, h1m, h1g, h1c, h1l, hbr1⟩ :=
+        ih c1 w1 t p1 (condBranchHOLExact ctxt l c2 p1 p2) hsz.1 he1 hs hm hg hc hl
+      by_cases hw1 : w1 = 0
+      · have hiff : (w ≠ 0) ↔ (w2 ≠ 0) := by rw [hw', hw1]; simp
+        obtain ⟨ck2, n2, st2, h2s, h2m, h2g, h2c, h2l, hbr2⟩ :=
+          ih c2 w2 st1 p1 p2 hsz.2 he2 h1s h1m h1g h1c h1l
+        refine ⟨ck1 + ck2, n1 + n2, st2, h2s, h2m, h2g, h2c, h2l, fun k => ?_⟩
+        have e1 := hbr1 (ck2 + k)
+        rw [if_neg (Classical.not_not.mpr hw1)] at e1
+        have e2 := hbr2 k
+        have hclk : t.clock + (ck1 + ck2 + k) = t.clock + (ck1 + (ck2 + k)) := by omega
+        rw [hclk, e1, e2, cutResN_add]
+        by_cases hw2 : w2 = 0
+        · rw [if_neg (Classical.not_not.mpr hw2), if_neg (fun h => (hiff.mp h) hw2)]
+        · rw [if_pos hw2, if_pos (hiff.mpr hw2)]
+      · have hwn : w ≠ 0 := by
+          rw [hw']
+          intro h0
+          exact hw1 (BitVec.or_eq_zero_iff.mp h0).1
+        refine ⟨ck1, n1, st1, h1s, h1m, h1g, h1c, h1l, fun k => ?_⟩
+        rw [hbr1 k, if_pos hw1, if_pos hwn]
+
+/-- The compiled branch on a condition of value `w`: after `ck` ticks for the tests
+it runs the chosen program from a state `st` that is related to the source state as
+the start state was, and then leaves `n` conditionals. -/
 theorem condBranch_eval (ctxt : CrepToLoopContextExact) (l : NumSet)
     (v : CrepSemHOLState width σ) (e : CrepExpHOL width) (w : BitVec width)
     (t : LoopSemStateFiniteExact width σ) (p1 p2 : HolLoopProg width)
@@ -360,29 +564,8 @@ theorem condBranch_eval (ctxt : CrepToLoopContextExact) (l : NumSet)
       ∀ k, LoopSemStateFiniteExact.evaluate (condBranchHOLExact ctxt l e p1 p2)
           { t with clock := t.clock + (ck + k) } =
         cutResN l n (LoopSemStateFiniteExact.evaluate (if w ≠ 0 then p1 else p2)
-          { st with clock := st.clock + k }) := by
-  obtain ⟨ck, st, a, b, h1, ha, hb, hcmp, h1s, h1m, h1g, h1c, h1l⟩ :=
-    condTest_ok ctxt l v e w t hev hs hm hg hc hl
-  rcases hT : condTestHOLExact ctxt l e with ⟨code, op, tmp, ri⟩
-  rw [hT] at h1 ha hb hcmp
-  simp only at h1 ha hb hcmp
-  refine ⟨ck, 1, st, h1s, h1m, h1g, h1c, h1l, fun k => ?_⟩
-  have h1k : LoopSemStateFiniteExact.evaluate (loopNestedSeqHOL code)
-      { t with clock := t.clock + (ck + k) } = (none, { st with clock := st.clock + k }) := by
-    have := LoopSemStateFiniteExact.evaluate_add_clock_eq _ _ _ _ k h1 (by simp)
-    simpa [Nat.add_assoc] using this
-  have hb' : LoopSemStateFiniteExact.getVarImm ri { st with clock := st.clock + k } =
-      some (.word b) := by
-    cases ri <;> exact hb
-  simp only [condBranchHOLExact, hT, cutResN]
-  rw [LoopSemStateFiniteExact.evaluate_nested_seq_append_none code _ _ _ h1k,
-    evaluate_nested_seq_singleton,
-    evaluate_ite_words op tmp ri p1 p2 l { st with clock := st.clock + k } a b ha hb', hcmp]
-  by_cases hw : w = 0
-  · simp only [hw, ne_eq, not_true_eq_false, decide_false, Bool.false_eq_true, ite_false]
-    split <;> rename_i h <;> exact h.symm ▸ rfl
-  · simp only [ne_eq, hw, not_false_eq_true, decide_true, ite_true]
-    split <;> rename_i h <;> exact h.symm ▸ rfl
+          { st with clock := st.clock + k }) :=
+  condBranch_eval_sized ctxt l v (sizeOf e) e w t p1 p2 (Nat.le_refl _) hev hs hm hg hc hl
 
 end CondBranch
 

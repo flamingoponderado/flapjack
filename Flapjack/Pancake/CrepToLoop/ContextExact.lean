@@ -331,13 +331,134 @@ def condTestHOLExact {width : Nat} [NeZero width]
   | .cmp operator left right => condTestCmpHOLExact context live operator left right
   | condition => condTestDefaultHOLExact context live condition
 
-/-- Branch to `thenProgram` if `condition` is nonzero and to `elseProgram` otherwise.
-Flapjack-specific; no HOL original. -/
-def condBranchHOLExact {width : Nat} [NeZero width]
+/-- Branch to `thenProgram` if `condition` is nonzero and to `elseProgram` otherwise,
+evaluating the whole condition. Flapjack-specific; no HOL original. -/
+def condBranchBaseHOLExact {width : Nat} [NeZero width]
     (context : CrepToLoopContextExact) (live : NumSet) (condition : CrepExpHOL width)
     (thenProgram elseProgram : HolLoopProg width) : HolLoopProg width :=
   let (code, operator, temporary, right) := condTestHOLExact context live condition
   loopNestedSeqHOL (code ++ [.ite operator temporary right thenProgram elseProgram live])
+
+/-- An expression whose value, when it has one, is 0 or 1: comparisons and their
+`&`/`|` combinations. Flapjack-only (used by `condBranchHOLExact`). -/
+def crepIsBool {width : Nat} [NeZero width] : CrepExpHOL width → Bool
+  | .cmp _ _ _ => true
+  | .op .and [a, b] => crepIsBool a && crepIsBool b
+  | .op .or [a, b] => crepIsBool a && crepIsBool b
+  | _ => false
+
+/-- A size bound for the code a short-circuit branch duplicates; loops and calls
+with handlers count as large. Flapjack-only. -/
+def loopSizeHOL {width : Nat} [NeZero width] : HolLoopProg width → Nat
+  | .seq a b => loopSizeHOL a + loopSizeHOL b
+  | .ite _ _ _ a b _ => 1 + loopSizeHOL a + loopSizeHOL b
+  | .loop _ _ _ => 1000
+  | .mark b => loopSizeHOL b
+  | .call _ _ _ (some _) => 1000
+  | .skip => 0
+  | _ => 1
+
+/-- Branch on a condition. `a & b` and `a | b` of 0/1-valued operands short-circuit
+(the second operand is not evaluated when the first decides) when the branch that
+gets duplicated is small; everything else is `condBranchBaseHOLExact`.
+
+**Deviation from HOL4** (`crep_to_loopScript.sml` `compile_def`, `If`/`While`): HOL
+always evaluates the whole condition to a word. -/
+def condBranchHOLExact {width : Nat} [NeZero width]
+    (context : CrepToLoopContextExact) (live : NumSet) :
+    CrepExpHOL width → HolLoopProg width → HolLoopProg width → HolLoopProg width
+  | .op .and [c1, c2], thenP, elseP =>
+      if crepIsBool c1 && crepIsBool c2 && decide (loopSizeHOL elseP ≤ 4) then
+        condBranchHOLExact context live c1 (condBranchHOLExact context live c2 thenP elseP) elseP
+      else condBranchBaseHOLExact context live (.op .and [c1, c2]) thenP elseP
+  | .op .or [c1, c2], thenP, elseP =>
+      if crepIsBool c1 && crepIsBool c2 && decide (loopSizeHOL thenP ≤ 4) then
+        condBranchHOLExact context live c1 thenP (condBranchHOLExact context live c2 thenP elseP)
+      else condBranchBaseHOLExact context live (.op .or [c1, c2]) thenP elseP
+  | condition, thenP, elseP => condBranchBaseHOLExact context live condition thenP elseP
+termination_by condition => sizeOf condition
+decreasing_by
+  all_goals simp_wf
+  all_goals omega
+
+theorem condBranchHOLExact_and {width : Nat} [NeZero width] (ctxt : CrepToLoopContextExact) (l : NumSet)
+    (c1 c2 : CrepExpHOL width) (p1 p2 : HolLoopProg width) :
+    condBranchHOLExact ctxt l (.op .and [c1, c2]) p1 p2 =
+      if crepIsBool c1 && crepIsBool c2 && decide (loopSizeHOL p2 ≤ 4) then
+        condBranchHOLExact ctxt l c1 (condBranchHOLExact ctxt l c2 p1 p2) p2
+      else condBranchBaseHOLExact ctxt l (.op .and [c1, c2]) p1 p2 := by
+  rw [condBranchHOLExact]
+
+theorem condBranchHOLExact_or {width : Nat} [NeZero width] (ctxt : CrepToLoopContextExact) (l : NumSet)
+    (c1 c2 : CrepExpHOL width) (p1 p2 : HolLoopProg width) :
+    condBranchHOLExact ctxt l (.op .or [c1, c2]) p1 p2 =
+      if crepIsBool c1 && crepIsBool c2 && decide (loopSizeHOL p1 ≤ 4) then
+        condBranchHOLExact ctxt l c1 p1 (condBranchHOLExact ctxt l c2 p1 p2)
+      else condBranchBaseHOLExact ctxt l (.op .or [c1, c2]) p1 p2 := by
+  rw [condBranchHOLExact]
+
+theorem condBranchHOLExact_other {width : Nat} [NeZero width] (ctxt : CrepToLoopContextExact) (l : NumSet)
+    (e : CrepExpHOL width) (p1 p2 : HolLoopProg width)
+    (h1 : ∀ c1 c2, e ≠ .op .and [c1, c2]) (h2 : ∀ c1 c2, e ≠ .op .or [c1, c2]) :
+    condBranchHOLExact ctxt l e p1 p2 = condBranchBaseHOLExact ctxt l e p1 p2 := by
+  unfold condBranchHOLExact
+  split
+  · exact absurd rfl (h1 _ _)
+  · exact absurd rfl (h2 _ _)
+  · rfl
+
+/-- The three shapes of `condBranchHOLExact`. -/
+theorem condBranchHOLExact_cases {width : Nat} [NeZero width] (ctxt : CrepToLoopContextExact) (l : NumSet)
+    (e : CrepExpHOL width) (p1 p2 : HolLoopProg width) :
+    condBranchHOLExact ctxt l e p1 p2 = condBranchBaseHOLExact ctxt l e p1 p2 ∨
+    (∃ c1 c2, e = .op .and [c1, c2] ∧ crepIsBool c1 = true ∧ crepIsBool c2 = true ∧
+      condBranchHOLExact ctxt l e p1 p2 =
+        condBranchHOLExact ctxt l c1 (condBranchHOLExact ctxt l c2 p1 p2) p2) ∨
+    (∃ c1 c2, e = .op .or [c1, c2] ∧
+      condBranchHOLExact ctxt l e p1 p2 =
+        condBranchHOLExact ctxt l c1 p1 (condBranchHOLExact ctxt l c2 p1 p2)) := by
+  by_cases ha : ∃ c1 c2, e = .op .and [c1, c2]
+  · obtain ⟨c1, c2, rfl⟩ := ha
+    by_cases h : (crepIsBool c1 && crepIsBool c2 && decide (loopSizeHOL p2 ≤ 4)) = true
+    · have hh := h
+      simp only [Bool.and_eq_true] at hh
+      exact Or.inr (Or.inl ⟨c1, c2, rfl, hh.1.1, hh.1.2, by rw [condBranchHOLExact_and, if_pos h]⟩)
+    · exact Or.inl (by rw [condBranchHOLExact_and, if_neg h])
+  · by_cases ho : ∃ c1 c2, e = .op .or [c1, c2]
+    · obtain ⟨c1, c2, rfl⟩ := ho
+      by_cases h : (crepIsBool c1 && crepIsBool c2 && decide (loopSizeHOL p1 ≤ 4)) = true
+      · exact Or.inr (Or.inr ⟨c1, c2, rfl, by rw [condBranchHOLExact_or, if_pos h]⟩)
+      · exact Or.inl (by rw [condBranchHOLExact_or, if_neg h])
+    · exact Or.inl (condBranchHOLExact_other ctxt l e p1 p2 (fun c1 c2 h => ha ⟨c1, c2, h⟩)
+        (fun c1 c2 h => ho ⟨c1, c2, h⟩))
+
+/-- Any property of loop programs that `condBranchBaseHOLExact` preserves under a
+hypothesis on the condition that passes to the operands of `&` and `|` is preserved
+by `condBranchHOLExact`. -/
+theorem condBranchHOLExact_preserves {width : Nat} [NeZero width] (ctxt : CrepToLoopContextExact) (l : NumSet)
+    (H : CrepExpHOL width → Prop) (R : HolLoopProg width → Prop)
+    (hand : ∀ c1 c2, H (.op .and [c1, c2]) → H c1 ∧ H c2)
+    (hor : ∀ c1 c2, H (.op .or [c1, c2]) → H c1 ∧ H c2)
+    (hbase : ∀ e p1 p2, H e → R p1 → R p2 → R (condBranchBaseHOLExact ctxt l e p1 p2)) :
+    ∀ (n : Nat) (e : CrepExpHOL width) (p1 p2 : HolLoopProg width), sizeOf e ≤ n →
+      H e → R p1 → R p2 → R (condBranchHOLExact ctxt l e p1 p2) := by
+  intro n
+  induction n with
+  | zero =>
+    intro e p1 p2 hn
+    cases e <;> simp at hn
+  | succ n ih =>
+    intro e p1 p2 hn he h1 h2
+    rcases condBranchHOLExact_cases ctxt l e p1 p2 with h | ⟨c1, c2, rfl, -, -, h⟩ | ⟨c1, c2, rfl, h⟩
+    · rw [h]; exact hbase e p1 p2 he h1 h2
+    · rw [h]
+      have hs : sizeOf c1 ≤ n ∧ sizeOf c2 ≤ n := by simp at hn; omega
+      obtain ⟨hc1, hc2⟩ := hand c1 c2 he
+      exact ih c1 _ p2 hs.1 hc1 (ih c2 p1 p2 hs.2 hc2 h1 h2) h2
+    · rw [h]
+      have hs : sizeOf c1 ≤ n ∧ sizeOf c2 ≤ n := by simp at hn; omega
+      obtain ⟨hc1, hc2⟩ := hor c1 c2 he
+      exact ih c1 p1 _ hs.1 hc1 h1 (ih c2 p1 p2 hs.2 hc2 h1 h2)
 
 /-- Exact HOL `compile_def` (`crep_to_loopScript.sml:120-213`) over the
 width-indexed `CrepProgHOL` and `HolLoopProg` carriers. The context's two map

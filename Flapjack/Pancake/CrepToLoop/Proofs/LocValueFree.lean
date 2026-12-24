@@ -226,13 +226,13 @@ private theorem compileExpsHOLExact_codeLocValueFree {width : Nat} [NeZero width
   termination_by expressions => sizeOf expressions
 end
 
-private theorem condBranchHOLExact_locValueFree {width : Nat} [NeZero width]
+private theorem condBranchBaseHOLExact_locValueFree {width : Nat} [NeZero width]
     (context : CrepToLoopContextExact) (live : NumSet) (condition : CrepExpHOL width)
     (thenProgram elseProgram : HolLoopProg width)
     (hthen : holLoopProgLocValueFree thenProgram)
     (helse : holLoopProgLocValueFree elseProgram) :
     holLoopProgLocValueFree
-      (condBranchHOLExact context live condition thenProgram elseProgram) := by
+      (condBranchBaseHOLExact context live condition thenProgram elseProgram) := by
   have hcode : holLoopProgListLocValueFree (condTestHOLExact context live condition).1 := by
     unfold condTestHOLExact
     split
@@ -261,10 +261,22 @@ private theorem condBranchHOLExact_locValueFree {width : Nat} [NeZero width]
         (by simp [holLoopProgListLocValueFree, holLoopProgLocValueFree])
   rcases hT : condTestHOLExact context live condition with ⟨code, operator, temporary, right⟩
   rw [hT] at hcode
-  simp only [condBranchHOLExact, hT]
+  simp only [condBranchBaseHOLExact, hT]
   apply loopNestedSeqHOL_preserves_locValueFree
   exact holLoopProgListLocValueFree_append code _ hcode
     (by simp [holLoopProgListLocValueFree, holLoopProgLocValueFree, hthen, helse])
+
+private theorem condBranchHOLExact_locValueFree {width : Nat} [NeZero width]
+    (context : CrepToLoopContextExact) (live : NumSet) (condition : CrepExpHOL width)
+    (thenProgram elseProgram : HolLoopProg width)
+    (hthen : holLoopProgLocValueFree thenProgram)
+    (helse : holLoopProgLocValueFree elseProgram) :
+    holLoopProgLocValueFree
+      (condBranchHOLExact context live condition thenProgram elseProgram) :=
+  condBranchHOLExact_preserves context live (fun _ => True) holLoopProgLocValueFree
+    (fun _ _ _ => ⟨trivial, trivial⟩) (fun _ _ _ => ⟨trivial, trivial⟩)
+    (fun e p1 p2 _ h1 h2 => condBranchBaseHOLExact_locValueFree context live e p1 p2 h1 h2)
+    (sizeOf condition) condition thenProgram elseProgram (Nat.le_refl _) trivial hthen helse
 
 private theorem compileHOLExact_locValueFree {width : Nat} [NeZero width] :
     ∀ (context : CrepToLoopContextExact) (live : NumSet)
